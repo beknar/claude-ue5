@@ -291,6 +291,15 @@ void FRDWildWorld::AssignBiomes()
 			if (bCoast ? (C < 0.f || C > 0.075f) : C < 0.1f) continue;
 			bool bTown = false; for (const FRDWildTown& T : Towns) if (FVector2D::Distance(T.Site, S) < CellM * 1.6) bTown = true;
 			if (bTown) continue;
+			// (the list of 2026-12-14, PR 4's review: the jungles' fallback cell never in Brokenspire's 3 x 3 either: a neighbour's site can
+			// stand 1.85 cells from the town's, past the 1.6 above)
+			if (FCString::Strcmp(P.N, TEXT("jungles")) == 0)
+			{
+				bool bHome28 = false;
+				for (const FRDWildTown& Tw28 : Towns)
+					if (Tw28.Style == 0 && FMath::Abs(K / CellsY - FMath::FloorToInt((Tw28.Site.X - Xs) / CellM)) <= 1 && FMath::Abs(K % CellsY - FMath::FloorToInt((Tw28.Site.Y - Yw) / CellM)) <= 1) bHome28 = true;
+				if (bHome28) continue;
+			}
 			float T, M; Climate(S.X, S.Y, T, M);
 			const float Sc = FMath::Square(T - P.T) * 4.f + FMath::Square(M - P.M) * 2.f + (float)(FVector2D::Distance(S, FVector2D::ZeroVector) / (400000.0 * WorldK()));
 			// (a cell that is the only one of its own kind is kept)

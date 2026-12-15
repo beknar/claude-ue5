@@ -589,13 +589,28 @@ A continent of 150 x 150 km round Brokenspire (300 x 300 km until the list of 20
 - **A scatter of whole cells from a corner leaves the far sides bare**: `floor(chunk / spacing)` cells from a chunk's -X / -Y corner
   left up to a spacing on its +X / +Y sides empty of that entry (the forests' pines, 12.65 m every 250 m). It hid as a test's
   "too few near another chunk"; read each entry's spacing against the chunk (`RDWildCells28` stretches it with the rules on).
+- **A drawn water reaches past its last wet sample**: a pine forest's path walked along a river's bank with every point dry by the
+  world's sample, and lay under the river's drawn water in the picture. A thing that must stay dry keeps clear of the water by its
+  width and a margin (a trail: 2.5 m either side), sampled across it.
+- **A rule given only to some entries misses the plants of the others**: the trails' path rule was on the trail biomes' entries, and a
+  boreal path still had the cold steppes' bearberry and the moorland's heather on it, blended in from next door. What a new feature
+  keeps clear, it keeps clear of every entry (a default by kind in the chunk for the entries with no rule of their own).
+- **A rule written in shared data runs whatever the feature's switch**: the trails' keep-off as `layers28.json` path rules also
+  thinned those entries along every road and track with `rd.Trails28` 0, and made them neighbourhood entries. A feature's own rule
+  sits behind its own switch (the chunk's keep-off by kind), so the switch off is the world as before.
+- **An A/B of a switch that changes two things measures neither**: the trail's contrast with `rd.Trails28` 1 against 0 could pass on
+  the plants taken away with the ribbon drawn invisible. The ribbon is pictured hidden alone (`rd.TrailRibbons28` 0) as well.
+- **A picture's measure reads the HUD too, and one measure misses a look**: the side boxes of the trail's pictures took in the HUD's
+  panels and read darker than the middle with no trail at all; with the HUD hidden, brightness alone read 0.05 across a trail plain in
+  the picture and up to 0.45 across grass with none. The trail is grey where grass is green and smooth where a forest floor is mottled:
+  measure each way it differs, each against itself with no trail.
 - **A test of agreement between chunks must be able to fail**: two orders of making gave the same instances even with the margin's
   code taken out (each chunk is a function of the world). Judge the margin by pairs across an edge, measured.
 
 ## The list of 2026-12-14 (PR 4: the jungles, the relief, `RD/RDList28b.cpp`, `888 world28`)
 
 - **A biome is appended, never inserted**: `887 data` lays the biomes in the json's order and every cell, river and place keeps a biome's index; a biome put among the others would renumber every one after it. `FRDWildWorld::Biome(Name)` returns 0 (the first biome) for a name the table lacks: a rule for a new biome asks `BiomeIndex.Find` and keeps the old choice when it is missing.
-- **A new feature added after the old ones keeps the old ones' draws**: the jungles' streams are sources appended after every other river's and their hashes salted apart (`Seed + 2801u`...), so the rivers of before keep their numbers and courses; the lakes take the jungles where they took the meadows.
+- **A new feature added after the old ones keeps the old ones' draws**: the jungles' streams are sources appended after every other river's and their hashes salted apart (`Seed + 2801u`...), so the rivers of before keep their sources and numbers; the lakes take the jungles where they took the meadows. Their courses do not all stay: `MakeRivers` traces them over `LandHeight`, and the meadows', savannahs' and jungles' new relief turns a river through them (PR #265's review); the save's version is why that is no fault. **A version bump clears every list kept by the old world's ids**: `DropOldWorld` had not been told of lists 16 and 22 (the attuned mouths, the towers' keys and climbs, the caves' maps, contracts and rescued, the towers found): a mouth attuned in the old world was found again every tick.
 - **Relief by region goes in both heights**: the swales and drainage lines are one function (`SwaleDrain28`) called by `LandHeight` and `Sample`; one of them alone is a seam between her feet and the drawn ground.
 - **Measure the world before against the world after in one probe**: `RDWildProbe -NoWorld28` takes the jungles out and puts the meadows' and savannahs' relief and the savannahs' channel rule back as they were (the jungles must be the table's last biome).
 - **`890 fauna` writes the wild animals anew**: the herds' farm animals (`926 fauna`) and the Tripo hare (`915 level`) went with it,

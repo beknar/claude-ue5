@@ -34,6 +34,34 @@ def lumas(path, box=(0.0, 0.0, 1.0, 1.0), every=2):
                 yield ((x - x0) / max(x1 - x0, 1), (y - y0) / max(y1 - y0, 1), 0.2126 * line[o] + 0.7152 * line[o + 1] + 0.0722 * line[o + 2])
 
 
+def rgb_mean(path, box=(0.0, 0.0, 1.0, 1.0), every=2):
+    """the mean red, green and blue (0-255) of a part of a PNG (a box in fractions of its size), every `every`th pixel"""
+    data = open(path, "rb").read(); pos = 8; w = h = 0; ct = 6; idat = b""
+    while pos + 8 <= len(data):
+        ln, typ = struct.unpack(">I4s", data[pos:pos + 8]); body = data[pos + 8:pos + 8 + ln]; pos += 12 + ln
+        if typ == b"IHDR": w, h, bd, ct = struct.unpack(">IIBB", body[:10])
+        elif typ == b"IDAT": idat += body
+        elif typ == b"IEND": break
+    bpp = 4 if ct == 6 else 3; raw = zlib.decompress(idat); stride = w * bpp
+    x0, y0 = int(box[0] * w), int(box[1] * h); x1, y1 = min(w, int(box[2] * w)), min(h, int(box[3] * h))
+    prev = bytearray(stride); i = 0; sr = sg = sb = 0.0; n = 0
+    for y in range(min(h, y1)):
+        f = raw[i]; line = bytearray(raw[i + 1:i + 1 + stride]); i += 1 + stride
+        for x in range(stride):
+            a = line[x - bpp] if x >= bpp else 0; b = prev[x]; c = prev[x - bpp] if x >= bpp else 0
+            if f == 1: line[x] = (line[x] + a) & 255
+            elif f == 2: line[x] = (line[x] + b) & 255
+            elif f == 3: line[x] = (line[x] + (a + b) // 2) & 255
+            elif f == 4:
+                p_ = a + b - c; pa, pb, pc = abs(p_ - a), abs(p_ - b), abs(p_ - c)
+                line[x] = (line[x] + (a if pa <= pb and pa <= pc else b if pb <= pc else c)) & 255
+        prev = line
+        if y >= y0 and (y - y0) % every == 0:
+            for x in range(x0, x1, every):
+                sr += line[x * bpp]; sg += line[x * bpp + 1]; sb += line[x * bpp + 2]; n += 1
+    return (sr / n, sg / n, sb / n) if n else (0.0, 0.0, 0.0)
+
+
 def pixels(path, box_px):
     """the luma of every pixel of a box given in pixels (x0, y0, x1, y1) of a PNG, as rows"""
     data = open(path, "rb").read(); pos = 8; w = h = 0; ct = 6; idat = b""

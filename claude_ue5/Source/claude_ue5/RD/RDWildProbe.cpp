@@ -290,7 +290,11 @@ int32 URDWildProbeCommandlet::Main(const FString& Params)
 		W28.Init(Seed, Bs);
 		FString Txt = FString::Printf(TEXT("seed|%u\nmap|%s\n"), Seed, *Map);
 		const double T1 = FPlatformTime::Seconds();
-		RDWildLayers28Probe(W28, Bs, Want, X, Y, Lh, Gen->WildChunkM, Gen->WildStepM, Txt);
+		// (-Layers28Trails: B's, C's and the reverse order's chunks with PR 5's trails, as the game's are with rd.Trails28 1, and the
+		// paths statistic with them; without it none, as before PR 5)
+		const int32 Tr28 = FParse::Param(*Params, TEXT("Layers28Trails")) ? 1 : 0;
+		Txt += FString::Printf(TEXT("trails28|%d\n"), Tr28);
+		RDWildLayers28Probe(W28, Bs, Want, X, Y, Lh, Gen->WildChunkM, Gen->WildStepM, Txt, Tr28);
 		UE_LOG(LogRDWildProbe, Display, TEXT("RDWILDPROBE layers28: %d biomes, %.1f s"), Want.Num(), FPlatformTime::Seconds() - T1);
 		bOk &= FFileHelper::SaveStringToFile(Txt, *(Out / TEXT("layers28.txt")));
 	}

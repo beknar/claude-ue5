@@ -286,7 +286,7 @@ TArray<FString> ARDDungeonGenerator::GetWildLayers28Lines(const FString& Mesh, f
 // world's own functions, not the rule's lattices: the curvature (RDWildCurve28 at the instance), the water (the world's samples on the 2 m
 // grid, rings out to the rule's reach), the trees (the run's own tree instances), the paths (RDWildPathDist28), the least distance (every
 // pair of the entry's instances, those across a chunk's edge apart) and the edge's band (the sample at the instance)
-static FString RDL28NeighStats(const FRDWildWorld& W, const TArray<FRDWildBiome>& Biomes, const TArray<FRDWChunkData>& RB, const TArray<FRDWChunkData>& RC, int32 Bi, int32 Fi, double ChunkM, const FString& Bn, const FString& Mn)
+static FString RDL28NeighStats(const FRDWildWorld& W, const TArray<FRDWildBiome>& Biomes, const TArray<FRDWChunkData>& RB, const TArray<FRDWChunkData>& RC, int32 Bi, int32 Fi, double ChunkM, const FString& Bn, const FString& Mn, bool bTrails)
 {
 	const FRDWildLayer28& L = Biomes[Bi].Foliage[Fi].Layer28;
 	struct FP { double X, Y; float S; int32 Cx, Cy; };
@@ -376,7 +376,7 @@ static FString RDL28NeighStats(const FRDWildWorld& W, const TArray<FRDWildBiome>
 		for (int32 R = 0; R < 2; ++R)
 			for (int32 K = 0; K < P[R].Num(); K += Stride)
 			{
-				const float Pd = RDWildPathDist28(W, P[R][K].X, P[R][K].Y, 30.f);
+				const float Pd = RDWildPathDist28(W, P[R][K].X, P[R][K].Y, 30.f, bTrails);
 				if (Pd < L.PathDistM) ++In[R]; else if (Pd < L.PathDistM + L.PathSoftM) ++Soft[R];
 				if (R == 1) MinC = FMath::Min(MinC, Pd);
 			}
@@ -428,7 +428,7 @@ static FString RDL28NeighStats(const FRDWildWorld& W, const TArray<FRDWildBiome>
 // ways on the workers: A rd.WildLayers28 0, B 1 with every rule cleared, C 1 with the level's rules. Per entry with a rule: its counts,
 // whether C is within B (by place), the share of each in its height and slope bands (against the world's own Height and a slope from it
 // 2 m each way), its scale's spread and colour's spread, and the three runs' times; a digest of A for comparing builds.
-bool RDWildLayers28Probe(const FRDWildWorld& W, const TArray<FRDWildBiome>& Biomes, const TArray<FString>& Want, double X, double Y, double Half, double ChunkM, double StepM, FString& Out)
+bool RDWildLayers28Probe(const FRDWildWorld& W, const TArray<FRDWildBiome>& Biomes, const TArray<FString>& Want, double X, double Y, double Half, double ChunkM, double StepM, FString& Out, int32 Trails28)
 {
 	TArray<FRDWildBiome> Bare = Biomes;
 	for (FRDWildBiome& B : Bare) for (FRDWildFoliage& F : B.Foliage) F.Layer28 = FRDWildLayer28();
@@ -462,6 +462,7 @@ bool RDWildLayers28Probe(const FRDWildWorld& W, const TArray<FRDWildBiome>& Biom
 				FRDWChunkData& D = Runs[R][K];
 				D.Coord = FIntPoint(C0x + K / Nc, C0y + K % Nc); D.ChunkM = ChunkM; D.StepM = StepM; D.bCollision = false;
 				D.Layers28 = R == 0 ? 0 : 1; D.Rules28 = R == 1 ? TB : R == 2 ? TC : TSharedPtr<const FRDWLayers28, ESPMode::ThreadSafe>();
+				D.Trails28 = R == 0 ? 0 : Trails28;          // (A the wilds before the list; B and C as asked)
 				RDWildComputeChunk(W, D);
 			});
 			Ms[R] = (FPlatformTime::Seconds() - T0) * 1000.0;
@@ -498,7 +499,7 @@ bool RDWildLayers28Probe(const FRDWildWorld& W, const TArray<FRDWildBiome>& Biom
 			{
 				FRDWChunkData& D = Rev[K];
 				D.Coord = FIntPoint(C0x + K / Nc, C0y + K % Nc); D.ChunkM = ChunkM; D.StepM = StepM; D.bCollision = false;
-				D.Layers28 = 1; D.Rules28 = TC;
+				D.Layers28 = 1; D.Rules28 = TC; D.Trails28 = Trails28;
 				RDWildComputeChunk(W, D);
 			}
 			int32 Nc1 = 0, Nc2 = 0;
@@ -545,7 +546,7 @@ bool RDWildLayers28Probe(const FRDWildWorld& W, const TArray<FRDWildBiome>& Biom
 				Acc[1].N ? (float)Acc[1].InH / Acc[1].N : 0.f, Acc[2].N ? (float)Acc[2].InH / Acc[2].N : 0.f,
 				Acc[1].N ? (float)Acc[1].InS / Acc[1].N : 0.f, Acc[2].N ? (float)Acc[2].InS / Acc[2].N : 0.f,
 				Pct(Acc[1].Sc, 0.1f), Pct(Acc[2].Sc, 0.1f), Pct(Acc[1].Sc, 0.9f), Pct(Acc[2].Sc, 0.9f), Pct(Acc[2].Ti, 0.1f), Pct(Acc[2].Ti, 0.9f));
-			if (E.bNeigh) Out += RDL28NeighStats(W, Biomes, Runs[1], Runs[2], Bi, Fi, ChunkM, Bn, Mn) + TEXT("\n");
+			if (E.bNeigh) Out += RDL28NeighStats(W, Biomes, Runs[1], Runs[2], Bi, Fi, ChunkM, Bn, Mn, Trails28 != 0) + TEXT("\n");
 		}
 	}
 	return true;
@@ -602,7 +603,7 @@ float RDWildCurve28(const FRDWildWorld& W, double X, double Y, float RadiusM)
 
 // (RDWildTrailDist28: PR 5's trails, RDList28c.cpp)
 
-float RDWildPathDist28(const FRDWildWorld& W, double X, double Y, float MaxM)
+float RDWildPathDist28(const FRDWildWorld& W, double X, double Y, float MaxM, bool bTrails)
 {
 	const double R = FMath::Max(0.0, (double)MaxM) + RDL28bMajorHalfM;
 	const FVector2D P(X, Y);
@@ -620,7 +621,7 @@ float RDWildPathDist28(const FRDWildWorld& W, double X, double Y, float MaxM)
 				const double Hw = W.Roads[Ri].bTrack ? RDL28bTrackHalfM : RDL28bMajorHalfM;
 				Best = FMath::Min(Best, FMath::Max(0.0, RDL28bSegDist(P, W.Roads[Ri].P[Sg], W.Roads[Ri].P[Sg + 1]) - Hw));
 			}
-	return FMath::Min((float)Best, RDWildTrailDist28(W, X, Y, MaxM));
+	return bTrails ? FMath::Min((float)Best, RDWildTrailDist28(W, X, Y, MaxM)) : (float)Best;
 }
 
 // ---- the job's state
