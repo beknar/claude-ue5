@@ -5729,6 +5729,28 @@ public:
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List28") FString GetWildLayer28At(const FString& Biome, const FString& Mesh, float Xm, float Ym) const;
 	/** tests: every instance of a mesh (by name) on the wild chunks within MaxM of her: "<x>|<y>|<z>|<scale>|<tint or ->|<end cull cm>|<far 0/1>|<near set 0/1>" (cm) */
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List28") TArray<FString> GetWildLayers28Lines(const FString& Mesh, float MaxM) const;
+	// ---- the list of 2026-12-14's PR 5 (RDList28c.cpp, rd.Trails28): the trails drawn as ribbons on the drawn ground near her
+	/** the trails' worn earth (977 trails: M_RD_WildTrail28) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|Wild") TObjectPtr<UMaterialInterface> WildTrailMaterial28 = nullptr;
+	/** the ribbons' components, kept and used again as chunks come and go (none attached to a chunk) */
+	UPROPERTY(Transient) TArray<TObjectPtr<UProceduralMeshComponent>> WildTrailPool28;
+	UPROPERTY(Transient) TObjectPtr<AActor> WildTrailCam28 = nullptr;
+	TSharedPtr<struct FRDWTrailsRt28, ESPMode::ThreadSafe> WildTrailsRt28;
+	void TickWildTrails28(float Dt, const FVector2D& Her);
+	void ReleaseWildTrails28();
+	/** tests: "<switch>|<ribbons shown>|<triangles>|<jobs in flight>|<built>|<longest build ms>|<longest apply ms>|<material>|<trail sets cached>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List28") FString GetWildTrails28Info() const;
+	/** tests: every trail with a point within Rm of (Xm, Ym): "<kind>|<half width m>|<id>|<fade a>|<fade b>|<x>,<y>;<x>,<y>;..." (m) */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List28") TArray<FString> GetWildTrails28Near(float Xm, float Ym, float Rm) const;
+	/** tests: a trail's point in a biome (its weight 0.6 or more there, dry, 12 m from the trail's ends and 25 m from another trail) nearest
+	 *  (Xm, Ym) within MaxKm (Kind -1 any): "ok|<x>|<y>|<kind>|<half width>|<dir x>|<dir y>|<id>" or "none|<why>" (game thread: it makes the
+	 *  cells it asks for) */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List28") FString FindWildTrail28(const FString& Biome, float Xm, float Ym, float MaxKm, int32 Kind = -1);
+	/** tests: the ribbons' vertices within Rm of (Xm, Ym) against the drawn ground under each (its chunk's triangles): "<vertices>|<min dz cm>|
+	 *  <max dz cm>|<under 0>|<over 10 cm>|<triangles facing down>|<ribbons>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List28") FString GetWildTrailRibbons28(float Xm, float Ym, float Rm) const;
+	/** tests: the view from a camera UpM over the drawn ground at (Xm, Ym) looking straight down, its top toward Yaw; UpM 0 gives her view back */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List28") bool ViewFromAbove28(float Xm, float Ym, float UpM, float Yaw);
 	double WildLod1M16 = 250.0, WildLod2M16 = 500.0;
 	int32 WildRegridMax16 = 4, WildRegridInFlight16 = 0, WildRegrids16 = 0;
 	double WildRegridMsMax16 = 0.0;

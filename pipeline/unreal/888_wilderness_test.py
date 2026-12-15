@@ -12558,3 +12558,202 @@ def step_world28():
 
 
 STEPS["world28"] = step_world28
+
+
+# ================================================================================================ the list of 2026-12-14, PR 5
+T28_BIOMES = [("farms", 0), ("grasslands", 1), ("plains", 1), ("meadows", 1), ("savannahs", 1), ("jungles", 1), ("pine forests", 2),
+              ("boreal pine forest", 2), ("taigas", 2), ("temperate autumn forests", 2), ("temperate aspen", 2)]
+
+
+def t28_seg(px, py, a, b):
+    dx, dy = b[0] - a[0], b[1] - a[1]; l2 = dx * dx + dy * dy
+    u = 0.0 if l2 < 1e-9 else max(0.0, min(1.0, ((px - a[0]) * dx + (py - a[1]) * dy) / l2))
+    return math.hypot(px - a[0] - u * dx, py - a[1] - u * dy)
+
+
+def t28_trail(tid, pt):
+    """the trail of that id near the point (GetWildTrails28Near): (kind, half width, its points in m), or None"""
+    for ln in G["gen"].get_wild_trails28_near(pt[0], pt[1], 60.0):
+        q = str(ln).split("|")
+        if q[0] == "clearing" or len(q) < 6 or q[2] != str(tid): continue
+        pts = [tuple(float(v) for v in s.split(",")) for s in q[5].split(";") if "," in s]
+        return int(q[0]), float(q[1]), pts
+    return None
+
+
+def t28_on(lines, pts, half, pt, along_m=12.0):
+    """the instances standing on the trail (within its half width of its line) within along_m of the point: their count by mesh"""
+    by = {}
+    for (mesh, _, _), v in lines.items():
+        x, y = v["x"] / 100.0, v["y"] / 100.0
+        if math.hypot(x - pt[0], y - pt[1]) > along_m: continue
+        if min(t28_seg(x, y, pts[i], pts[i + 1]) for i in range(len(pts) - 1)) <= half: by[mesh.split("/")[-1].split(".")[0]] = by.get(mesh.split("/")[-1].split(".")[0], 0) + 1
+    return by
+
+
+def t28_box(wpts):
+    """the screen box (fractions) over world points (cm): the bounding box of their projections, None when one is off screen"""
+    vs = unreal.WidgetLayoutLibrary.get_viewport_size(G["w"])
+    xs, ys = [], []
+    for w_ in wpts:
+        pr_ = unreal.GameplayStatics.project_world_to_screen(G["pc"], w_, False)
+        okp, sp = (pr_[0], pr_[1]) if isinstance(pr_, tuple) else (pr_ is not None, pr_)
+        if not okp or vs.x <= 0: return None
+        xs.append(sp.x / vs.x); ys.append(sp.y / vs.y)
+    b = (min(xs), min(ys), max(xs), max(ys))
+    if b[0] < 0.0 or b[1] < 0.0 or b[2] > 1.0 or b[3] > 1.0 or b[2] - b[0] < 0.004 or b[3] - b[1] < 0.004: return None
+    return b
+
+
+def t28_contrast(fp, pt, d, half, z_cm, side_m, len_m):
+    """the luma on the trail against beside it in a picture from above: a box over the trail's middle third across (len_m along it) and
+    one each side side_m past its edge; (on, sides' mean, |on - sides| / sides), how much less saturated the middle is ("s": the worn
+    earth is grey where the grass is green, and its brightness can be the grass's: luma alone read 0.05 across a trail plain in the
+    picture and 0.1 across grass with none) and how much smoother ("t", the luma's deviation: a forest's floor with no trail is mottled
+    by the trees' shadows, which the trail's own clearing takes away)"""
+    nx, ny = -d[1], d[0]
+    def quad(cx, cy, w_):
+        return [V((cx + a_ * d[0] * len_m + b_ * nx * w_) * 100.0, (cy + a_ * d[1] * len_m + b_ * ny * w_) * 100.0, z_cm) for a_ in (-0.5, 0.5) for b_ in (-1, 1)]
+    on_b = t28_box(quad(pt[0], pt[1], half / 3.0))
+    sides = [t28_box(quad(pt[0] + s_ * nx * (half + side_m), pt[1] + s_ * ny * (half + side_m), half / 3.0)) for s_ in (-1, 1)]
+    if not fp or not on_b or None in sides: return None
+    st_on = png_stats(fp, on_b); st_sd = [png_stats(fp, b_) for b_ in sides]
+    on = st_on[0]; sd = sum(s_[0] for s_ in st_sd) / 2.0
+    dv_on = st_on[1]; dv_sd = sum(s_[1] for s_ in st_sd) / 2.0
+    def sat(rgb):
+        return (max(rgb) - min(rgb)) / max(max(rgb), 1.0)
+    rgb_on = kit().rgb_mean(fp, on_b, 2)
+    s_on = sat(rgb_on); s_sd = sum(sat(kit().rgb_mean(fp, b_, 2)) for b_ in sides) / 2.0
+    return {"on": round(on, 1), "rgb_on": [round(v_, 1) for v_ in rgb_on], "sides": round(sd, 1), "c": round(abs(on - sd) / max(sd, 1.0), 4),
+            "s_on": round(s_on, 3), "s_sides": round(s_sd, 3), "s": round((s_sd - s_on) / max(s_sd, 0.02), 4),
+            "dev_on": round(dv_on, 1), "dev_sides": round(dv_sd, 1), "t": round((dv_sd - dv_on) / max(dv_sd, 1.0), 4),
+            "boxes": [[round(v_, 3) for v_ in on_b]] + [[round(v_, 3) for v_ in b_] for b_ in sides]}
+
+
+def t28_seen(c1, c0):
+    """a trail told from the ground beside it by one measure at least (its brightness's difference, how much less saturated, how much
+    smoother): with it 0.15 or more and 0.08 more than the same boxes read with no trail (each measure against itself: taking the larger
+    of two each way failed a pine forest's trail plain in its saturation, its shadows' brightness the larger with no trail)"""
+    return any(c1.get(k_, 0.0) >= 0.15 and c1.get(k_, 0.0) >= c0.get(k_, 0.0) + 0.08 for k_ in ("c", "s", "t"))
+
+
+def t28_ribbons_settle(pt, sec=25.0):
+    """the ribbons near her laid: no job in flight and the chunk under her carrying one (or sec gone)"""
+    t0 = time.time(); info = ""
+    while time.time() - t0 < sec:
+        info = str(G["gen"].get_wild_trails28_info()); q = info.split("|")
+        rb = str(G["gen"].get_wild_trail_ribbons28(pt[0], pt[1], 20.0)).split("|")
+        if len(q) > 3 and q[3] == "0" and len(rb) > 6 and int(rb[6]) > 0: break
+        yield from rwait(0.5)
+    yield from rwait(1.0)
+    return info
+
+
+def step_trails28():
+    """the list of 2026-12-14, PR 5 (RD/RDList28c.cpp, rd.Trails28, 977 trails, layers28.json's trail rules): in each trail biome
+    (trails28=<biome>+<biome> some; the biomes' names with _ for spaces) a trail of its kind (a farmstead's footpath in the farms, an
+    animal trail in the open biomes, a forest path in the forests) found near a point of it (FindWildTrail28: 12 m from its ends, no
+    other trail or road near) and she put on it. With rd.Trails28 1: the plants standing on it (within its half width of its line,
+    within 12 m) counted, its ribbon's vertices against the drawn ground under them (GetWildTrailRibbons28: none under it, none over
+    10 cm, no triangle facing down), and two pictures from straight above (3 m and 40 m, her body hidden, the trail up the picture) read
+    across it (its brightness, saturation and smoothness against beside it), the 3 m one again with the ribbons hidden
+    (rd.TrailRibbons28 0). Then rd.Trails28 0, the chunks made again: the same count and pictures. Ok: in every biome a trail found,
+    fewer plants on it with the switch (a quarter or less where there were 4 or more), the ribbons on the ground, the trail's middle
+    another colour with its ribbon than with it hidden, a contrast across it at 3 m greater with the switch than without, and in most
+    biomes at 40 m too"""
+    g = G["gen"]; res = {"biomes": {}}; ok = False; quiet(True)
+    want = G.get("look_only") or [b for b, _ in T28_BIOMES]
+    kinds = dict(T28_BIOMES)
+    try:
+        yield from wait_ready(90)
+        q27_cvar("rd.Trails28", 1); q27_cvar("rd.WildLayers28", 1)
+        res["info0"] = str(g.get_wild_trails28_info())
+        for bn in want:
+            r = {}; res["biomes"][bn] = r
+            p0 = find_biome_point(bn)
+            if not p0: r["found"] = "no point of the biome"; continue
+            t0 = time.time()
+            f = str(g.find_wild_trail28(bn, p0[0], p0[1], 40.0, kinds.get(bn, -1))).split("|")
+            r["find_s"] = round(time.time() - t0, 1); r["find"] = "|".join(f)
+            if f[0] != "ok": continue
+            pt = (float(f[1]), float(f[2])); d = (float(f[5]), float(f[6])); tid = f[7]
+            r["kind"] = int(f[3]); r["half"] = float(f[4])
+            tr = t28_trail(tid, pt)
+            if not tr: r["trail"] = "not read back"; continue
+            r["points"] = len(tr[2])
+            yaw = math.degrees(math.atan2(d[1], d[0]))
+            for sw in (1, 0):
+                q27_cvar("rd.Trails28", sw)
+                G["l28_pt"] = pt
+                yield from l28_put(pt)
+                g.set_town_hour(12.0); g.set_weather(1, True)
+                if sw: r["info"] = yield from t28_ribbons_settle(pt)
+                else: yield from rwait(2.0)
+                lines = l28_lines("", pt, 14.0)
+                on = t28_on(lines, tr[2], tr[1], pt)
+                r[f"plants_{sw}"] = sum(on.values()); r[f"plants_{sw}_by"] = on; r[f"lines_{sw}"] = len(lines)
+                if sw: r["ribbons"] = str(g.get_wild_trail_ribbons28(pt[0], pt[1], 30.0))
+                sz = sample(*pt)["z"]
+                G["pawn"].set_actor_hidden_in_game(True)
+                hud = G["pc"].get_hud(); hud.set_editor_property("show_hud", False)
+                try:
+                    for up, side, ln in ((3.0, 0.8, 1.2), (40.0, 3.0, 8.0)):
+                        # (straight down, the picture's top toward the trail's way: the trail runs up the picture, its sides left and right)
+                        g.view_from_above28(pt[0], pt[1], up, yaw); yield from rwait(2.5)
+                        fp = yield from shot_wait13(f"trails28_{bn.replace(' ', '_')}_{int(up)}m_{sw}")
+                        r[f"c{int(up)}_{sw}"] = t28_contrast(fp, pt, d, tr[1], sz, side, ln)
+                        if sw and up < 10.0:
+                            # (the same view with the ribbons hidden (rd.TrailRibbons28 0) and the plants still off the trail: the
+                            # ribbon's own colour against the bare drawn ground's, so the picture's difference is not the plants' alone)
+                            q27_cvar("rd.TrailRibbons28", 0); yield from rwait(2.0)
+                            try:
+                                fph = yield from shot_wait13(f"trails28_{bn.replace(' ', '_')}_{int(up)}m_1h")
+                                r["c3_1h"] = t28_contrast(fph, pt, d, tr[1], sz, side, ln)
+                            finally:
+                                q27_cvar("rd.TrailRibbons28", 1)
+                            yield from rwait(1.0)
+                finally:
+                    g.view_from_above28(0.0, 0.0, 0.0, 0.0)
+                    G["pawn"].set_actor_hidden_in_game(False); hud.set_editor_property("show_hud", True)
+            rb = r.get("ribbons", "").split("|")
+            c3 = [r.get("c3_1"), r.get("c3_0")]; c40 = [r.get("c40_1"), r.get("c40_0")]
+            n1, n0 = r.get("plants_1", 0), r.get("plants_0", 0)
+            # (no plant on the trail's line with the switch off: nothing to take away there, said so, not failed)
+            r["plants_measured"] = n0 > 0
+            r["conds"] = {"fewer_plants": (n1 < n0 and (n0 < 4 or n1 <= 0.25 * n0)) if n0 > 0 else n1 == 0,
+                          "ribbons_laid": len(rb) > 6 and int(rb[0]) > 0,
+                          "none_buried": len(rb) > 6 and int(rb[3]) == 0,
+                          "none_high": len(rb) > 6 and int(rb[4]) == 0,
+                          "none_down": len(rb) > 6 and int(rb[5]) == 0,
+                          # (the trail told from the ground beside it by its brightness or its colour, by more than the same boxes
+                          # differ with no trail: the greater of the two measures each way)
+                          "contrast_3m": None not in c3 and t28_seen(c3[0], c3[1]),
+                          # (the ribbon drawn: the trail's middle another colour with it than with it hidden, 8 or more of 255)
+                          "ribbon_drawn": bool(r.get("c3_1") and r.get("c3_1h")) and
+                                          math.dist(r["c3_1"]["rgb_on"], r["c3_1h"]["rgb_on"]) >= 8.0}
+            if r.get("c3_1") and r.get("c3_1h"): r["ribbon_rgb_dist"] = round(math.dist(r["c3_1"]["rgb_on"], r["c3_1h"]["rgb_on"]), 1)
+            r["contrast_40m"] = None not in c40 and t28_seen(c40[0], c40[1])
+            r["failed"] = [k for k, v_ in r["conds"].items() if not v_]
+        found = [b for b in want if res["biomes"].get(b, {}).get("find", "").startswith("ok")]
+        res["found"] = found
+        n40 = sum(1 for b in found if res["biomes"][b].get("contrast_40m"))
+        conds = {"every_biome_a_trail": len(found) == len(want),
+                 "every_biome_passes": all(not res["biomes"][b].get("failed") for b in found),
+                 "contrast_40m_most": n40 * 2 >= len(found) and bool(found)}
+        res["info1"] = str(g.get_wild_trails28_info())
+        res["failed"] = [k for k, v_ in conds.items() if not v_]
+        ok = not res["failed"]
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        try:
+            q27_cvar("rd.Trails28", 1); q27_cvar("rd.TrailRibbons28", 1); G["gen"].view_from_above28(0.0, 0.0, 0.0, 0.0); G["pawn"].set_actor_hidden_in_game(False)
+            G["pc"].get_hud().set_editor_property("show_hud", True)
+        except Exception: pass
+        quiet(False)
+    res.setdefault("failed", [])
+    step_result("trails28", ok and "error" not in res, **res)
+
+
+STEPS["trails28"] = step_trails28

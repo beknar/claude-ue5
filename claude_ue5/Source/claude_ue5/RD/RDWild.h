@@ -355,6 +355,9 @@ struct FRDWFarm
 	uint8 Stage = 0;
 };
 
+struct FRDWTrailSet28;          // (the list of 2026-12-14, PR 5: RDList28c.cpp)
+struct FRDWTrailCache28;
+
 /** the world's model (see the file's head) */
 class CLAUDE_UE5_API FRDWildWorld
 {
@@ -543,6 +546,13 @@ public:
 	 *  the layers of the list of 2026-11-20's tenth phase stand clear of all of them (PR #102's review) */
 	bool ClearOfPlaces15(const FVector2D& S, double R, bool bLookouts) const;
 	struct FLookoutCache { FCriticalSection Lock; TMap<FIntPoint, FRDWildPlace> Cells; };
+	/** the list of 2026-12-14, PR 5 (RDList28c.cpp): the trails (a farmstead's footpaths to its plots' gates, the animal trails between
+	 *  cover and water, the forest paths and their clearings), no height of their own and on no map: each farmstead's made when first asked
+	 *  (its great field's cell), the others per TrailCellM28 cell, kept behind locks (never at Init: Init empties them); any thread */
+	void TrailsIn28(const FBox2D& B, TArray<TSharedPtr<const struct FRDWTrailSet28>>& Out) const;
+	static constexpr double TrailCellM28 = 4000.0;
+	TSharedPtr<struct FRDWTrailCache28> TrailCache28;
+	static TSharedPtr<struct FRDWTrailCache28> NewTrailCache28();
 	TSharedPtr<FLookoutCache> LookoutCache = MakeShared<FLookoutCache>();
 	/** the list of 2026-11-20's sixteenth phase (RDList15o.cpp): a waystone beside the major road nearest each region's cell's middle, 12 m
 	 *  off it, 1.5 km from a town and 80 m from every other place; places of kind "waystone", ids WaystoneIdBase + (cell x << 10 | cell y),
