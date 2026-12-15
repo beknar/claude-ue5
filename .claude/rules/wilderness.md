@@ -685,3 +685,21 @@ A continent of 150 x 150 km round Brokenspire (300 x 300 km until the list of 20
   1 m across, read as a puddle in the pictures. Cap the width, and look at the edge plants in a picture, not their counts.
 - **A farmhouse's roof has no collision**: a trace up from inside one meets nothing. A stand point in the open is judged by the
   walls round it at chest height and a clear line to what it pictures.
+
+## The list of 2026-12-14 (PR 10: grasslands and meadows, `RD/RDList28h.cpp`, `977 meadows`, `888 grass28,meadow28`)
+
+- **Read a mesh's three sizes before laying it to a height**: `SM_CommonYellow` is 5 cm high and a metre across; laid to
+  0.35 m (a scale of 7) it stood as yellow discs 7 m across. A ground flower is laid at about its own size.
+- **A curvature rule's depth is the ground's**: the plains' rises and hollows are 1 to 5 cm at 8 m. At a depth of 0.35 m
+  every point read as flat, and the tall grass's share on the flats was the ground's (0.352 against 0.341). A rule meant to
+  tell a rise from a hollow takes a depth about the ground's own (6 cm).
+- **Every base-colour picture compared with another is taken still** (`w28_still`: TSR, anti-aliasing off, the sway off):
+  with the jitter two pictures alike differed in 10 to 45 % of a band's pixels, and a meadow's cover read 0.31 that was
+  0.084. Take the first picture again until two agree, and count only what they agree on.
+- **A box 90 pixels wide at 5 m is one tuft**: the cover read 0.41, then 0.03, from one plant moved by its lean. Read a band
+  across the picture.
+- **A dispersion index needs plants enough in a square**: on 8 m squares with 0.3 plants each, patchy flowers read 1.0 to
+  1.3, as if random. On squares the size of the patches (16 m against the noise's 20 to 24 m), and with the patches dense,
+  2.2 to 4.4.
+- **A picture's control is the same box twice**: a box beside the tree moved with the grass and the clouds (4.6 against the
+  tree's 9.0). Picture it shown, hidden and shown again, and judge the change against the two shown.

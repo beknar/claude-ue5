@@ -1,0 +1,346 @@
+{
+ "tag": "m28e",
+ "plan": [
+  "meadow28"
+ ],
+ "level": "brokenspire",
+ "steps": [
+  {
+   "step": "meadow28",
+   "ok": true,
+   "only_meshes": [
+    "SM_Bush1",
+    "SM_Bush2",
+    "SM_FlowerMeadow1",
+    "SM_FlowerMeadow3",
+    "SM_Gorse1",
+    "SM_Lupin2"
+   ],
+   "plain_meshes": 142,
+   "meadow": [
+    5196,
+    3000
+   ],
+   "at": [
+    3354,
+    3779
+   ],
+   "info_0": {
+    "grass": 1,
+    "meadows": 0,
+    "layers": 1,
+    "gates": 1,
+    "groups": 3,
+    "appended": 40,
+    "laid": 28,
+    "landmark": 6,
+    "kinds": {
+     "outcrop": [
+      "2",
+      "16",
+      "3"
+     ],
+     "lone_tree": [
+      "2",
+      "3",
+      "1"
+     ],
+     "tree_cluster": [
+      "2",
+      "10",
+      "6"
+     ]
+    }
+   },
+   "n_0": 2026,
+   "only_0": 0,
+   "compute_ms_0": 187.6,
+   "sites_0": 0,
+   "cover_0": {
+    "boxes": {
+     "5": [
+      0.1,
+      0.49,
+      0.9,
+      0.55
+     ],
+     "20": [
+      0.1,
+      0.377,
+      0.9,
+      0.437
+     ],
+     "60": [
+      0.1,
+      0.268,
+      0.9,
+      0.328
+     ]
+    },
+    "settle": [
+     0.007
+    ],
+    "cover_5": 0.084,
+    "cover_20": 0.084,
+    "cover_60": 0.124
+   },
+   "info_1": {
+    "grass": 1,
+    "meadows": 1,
+    "layers": 1,
+    "gates": 3,
+    "groups": 4,
+    "appended": 40,
+    "laid": 40,
+    "landmark": 6,
+    "kinds": {
+     "outcrop": [
+      "2",
+      "16",
+      "3"
+     ],
+     "lone_tree": [
+      "2",
+      "3",
+      "1"
+     ],
+     "tree_cluster": [
+      "2",
+      "10",
+      "6"
+     ],
+     "rock_bush": [
+      "1",
+      "12",
+      "4"
+     ]
+    }
+   },
+   "n_1": 2421,
+   "only_1": 78,
+   "compute_ms_1": 229.2,
+   "rock_bush_whys": {
+    "road": 1,
+    "ok": 17,
+    "place": 2
+   },
+   "cover_1": {
+    "boxes": {
+     "5": [
+      0.1,
+      0.49,
+      0.9,
+      0.55
+     ],
+     "20": [
+      0.1,
+      0.377,
+      0.9,
+      0.437
+     ],
+     "60": [
+      0.1,
+      0.268,
+      0.9,
+      0.328
+     ]
+    },
+    "settle": [
+     0.009
+    ],
+    "cover_5": 0.087,
+    "cover_20": 0.088,
+    "cover_60": 0.069
+   },
+   "plain_n": 7,
+   "hollows": {
+    "ground": 0.47,
+    "lush": 0.632,
+    "lush_n": 323
+   },
+   "grass2": {
+    "hollow_0": 430,
+    "hollow_1": 353,
+    "rise_0": 80,
+    "rise_1": 77
+   },
+   "flowers": {
+    "hollow_share_0": 0.63,
+    "hollow_share_1": 0.705,
+    "n_0": 54,
+    "n_1": 44
+   },
+   "wildflowers": {
+    "n": 78,
+    "disp": 4.418
+   },
+   "green2": {
+    "n": 225,
+    "disp": 2.609
+   },
+   "steep": {
+    "share_0": 0.699,
+    "share_1": 0.885,
+    "n_0": 103,
+    "n_1": 52
+   },
+   "groves": {
+    "n_0": 2514,
+    "n_1": 480,
+    "new_1": 0
+   },
+   "paths": {
+    "near_0": 11,
+    "near_1": 0
+   },
+   "sites": {
+    "rock_bush": 17
+   },
+   "members_planned": 99,
+   "members_found": 99,
+   "sites_sample": [
+    {
+     "kind": "rock_bush",
+     "x": 3111.59,
+     "y": 3894.55,
+     "planned": 6,
+     "found": 6,
+     "path": 30.0,
+     "water": 41.0
+    },
+    {
+     "kind": "rock_bush",
+     "x": 3270.46,
+     "y": 3278.85,
+     "planned": 6,
+     "found": 6,
+     "path": 30.0,
+     "water": 41.0
+    },
+    {
+     "kind": "rock_bush",
+     "x": 3304.4,
+     "y": 4544.08,
+     "planned": 4,
+     "found": 4,
+     "path": 30.0,
+     "water": 41.0
+    },
+    {
+     "kind": "rock_bush",
+     "x": 3383.48,
+     "y": 3372.71,
+     "planned": 6,
+     "found": 6,
+     "path": 30.0,
+     "water": 41.0
+    },
+    {
+     "kind": "rock_bush",
+     "x": 3372.17,
+     "y": 4550.18,
+     "planned": 8,
+     "found": 8,
+     "path": 30.0,
+     "water": 41.0
+    },
+    {
+     "kind": "rock_bush",
+     "x": 3464.08,
+     "y": 3176.17,
+     "planned": 7,
+     "found": 7,
+     "path": 30.0,
+     "water": 41.0
+    },
+    {
+     "kind": "rock_bush",
+     "x": 3444.03,
+     "y": 4380.62,
+     "planned": 7,
+     "found": 7,
+     "path": 30.0,
+     "water": 41.0
+    },
+    {
+     "kind": "rock_bush",
+     "x": 3537.39,
+     "y": 4391.79,
+     "planned": 7,
+     "found": 7,
+     "path": 30.0,
+     "water": 41.0
+    },
+    {
+     "kind": "rock_bush",
+     "x": 3853.08,
+     "y": 4183.98,
+     "planned": 7,
+     "found": 7,
+     "path": 30.0,
+     "water": 41.0
+    },
+    {
+     "kind": "rock_bush",
+     "x": 3844.72,
+     "y": 4368.09,
+     "planned": 4,
+     "found": 4,
+     "path": 30.0,
+     "water": 41.0
+    },
+    {
+     "kind": "rock_bush",
+     "x": 3921.31,
+     "y": 3406.45,
+     "planned": 4,
+     "found": 4,
+     "path": 30.0,
+     "water": 41.0
+    },
+    {
+     "kind": "rock_bush",
+     "x": 3907.65,
+     "y": 3899.19,
+     "planned": 4,
+     "found": 4,
+     "path": 30.0,
+     "water": 41.0
+    }
+   ],
+   "failed": [],
+   "conds": {
+    "off_none": true,
+    "on_some": true,
+    "plain_same": true,
+    "lush_in_hollows": true,
+    "grass_thinned_in_hollows": true,
+    "grass_kept_on_rises": true,
+    "flowers_to_hollows": true,
+    "wildflower_patches": true,
+    "colour_patches": true,
+    "rocks_on_slopes": true,
+    "groves_sparse": true,
+    "paths_cleared": true,
+    "rock_bush_members_laid": true,
+    "rock_bush_off_paths": true,
+    "rock_bush_found": true,
+    "rock_bush_mixed": true,
+    "cover": true
+   }
+  }
+ ],
+ "windows_hidden": "claude_ue5 - Unreal Editor, Message Log",
+ "square_dyn_res_found": 1,
+ "shots": [
+  "wd_m28e_m28_meadow_0_shown.png",
+  "wd_m28e_m28_meadow_0_shown0.png",
+  "wd_m28e_m28_meadow_0_bare.png",
+  "wd_m28e_m28_meadow_1_shown.png",
+  "wd_m28e_m28_meadow_1_shown0.png",
+  "wd_m28e_m28_meadow_1_bare.png"
+ ],
+ "error": null,
+ "saves_put_back": 1,
+ "windows_shown_again": 2
+}

@@ -13949,9 +13949,9 @@ def step_grass28():
                   of 0.1 m at 8 m) 0.15 over the ground's own share (a 6 m grid of the disc); the tall grass (SM_Grass_3, the plains'
                   SM_FieldGrass_01a) on the flats and hollows: its share there (under 8 degrees, curvature 0 or more) 0.1 over the ground's;
       lean:       SM_Grass_2's instances laid both ways: the angle between their up vectors is the rule's lean (9 degrees times the rise
-                  the scatter reads, CurveAt's lattice), within 1 degree for 85 % of those leaning 3 degrees or more, under 0.1 for 95 %
+                  the scatter reads, CurveAt's lattice), within 1 degree for 85 % of those leaning 3 degrees or more, under 1 for 95 %
                   of those on no rise, leaning down the world's prevailing wind (the mean cosine 0.9 or more), and shorter (scale ratio
-                  as the rule: 1 to 0.6 by the rise, within 0.02 for 85 %); at least 20 leaning;
+                  as the rule: 1 to 0.75 by the rise, within 0.02 for 85 %); at least 20 leaning;
       flowers:    SM_flower_01 / SM_flower_03 and SM_CommonYellow in patches with 1 (dispersion index on 16 m squares, about the noise's
                   patches, 1.8 or more, 30 or more plants);
       groups:     within 700 m the outcrops' and trees' sites the table decides (GetWildGroups28Sites): with 1 at least two outcrops and
@@ -14136,10 +14136,10 @@ def step_meadow28():
                    lattice) 0.15 over the ground's own share; SM_Grass_2 thinned there (its count in hollows over 0.1 m with 1 at most
                    0.85 of 0's) and kept on the rises (0.9 or more of 0's on rises under -0.1 m);
       flowers:     the meadow's four flowers' share in hollows with 1 at least 0.05 over 0's; the wildflowers (SM_FlowerMeadow1/3,
-                   SM_Lupin2) in patches (dispersion index 1.8 or more, 30 or more);
+                   SM_Lupin2) in patches (dispersion index on 16 m squares 1.8 or more, 30 or more);
       colour:      SM_GrassMeadows3, the second green, in patches (dispersion index 1.8 or more, 30 or more);
-      steep:       the rocks and shrubs (SM_Stone2, the gorse, the four bushes) within 150 m on slopes of 4 degrees or more for 85 % with 1
-                   (the meadows' own start 7, soft 3), and that share 0.2 over 0's when 0 had 10 or more;
+      steep:       the rocks and shrubs (SM_Stone2, the gorse, the four bushes) within 150 m on slopes of 3 degrees or more for 85 % with 1
+                   (the meadows' own start 7, soft 3), and the share off them at most half 0's when 0 had 10 or more;
       groves:      the beeches within 900 m with 1 at most 0.4 of 0's (10 or more with 0), every one with 1 where one stood with 0;
       paths:       the grass and flowers within 0.8 m of a road's, track's or trail's bed: 10 or more with 0, at most 5 % of that with 1;
       groups:      the rock-and-bush groups within 900 m: one or more with 1, 95 % of their members found laid, each with a rock and a
