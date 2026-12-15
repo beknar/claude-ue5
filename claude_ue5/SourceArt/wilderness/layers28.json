@@ -51,6 +51,48 @@
     "pine forests|SM_MossClump_01": {"_why": "the moss on the steeper banks", "slope": {"min_deg": 10, "max_deg": 90, "soft_deg": 6, "prefer": 0.5}},
     "pine forests|SM_Pine_Big_1_": {"scale": {"scale_m": 60, "min": 0.88, "max": 1.15}}
   },
+  "_gated28": "PR 10's (C++ RD/RDList28h.cpp; wild_layers28.apply's gated): each switch's keys (rd.Grass28: the grasslands and plains; rd.Meadows28: the meadows), merged over the entry's own rule into its gated rule (FRDWildFoliage.Layer28Gated), the jobs taking it while the switch is on; with the switch 0 the entry's own rule as before. Keys naming 977 meadows' appended entries (meadows28.json) name nothing until it runs. Two rules of PR 10's own: landmark {dist_m, soft_m, near, far} (the open lands' broken towers and the regions' landmarks, the world's own sites) and curve's lean_deg (on a full rise, leaning down the world's prevailing wind). The meadows' rock-slope start: 7 degrees, the 90th percentile of their slopes after PR 4 (wilderness.md: 6.8), where the ground's rock layer begins at 31, above every meadow slope.",
+  "gated28": {
+    "Grass28": {
+      "grasslands,plains|SM_Grass_2": {"_why": "the base grass: shorter on the rises and leaning with the wind there, thinner on the steeper slopes where the short grass takes over", "curve": {"radius_m": 8, "depth_m": 0.35, "amount": 0.0, "sign": 1, "rise_scale": 0.75, "lean_deg": 9}, "slope": {"min_deg": 0, "max_deg": 16, "soft_deg": 8, "prefer": 0.45}},
+      "grasslands|SM_Grass_3": {"_why": "the tall grass in the flats and hollows", "slope": {"min_deg": 0, "max_deg": 8, "soft_deg": 5, "prefer": 1}, "curve": {"radius_m": 8, "depth_m": 0.06, "amount": 0.9, "sign": 1}},
+      "plains|SM_FieldGrass_01a": {"_why": "the plains' tall grass in the flats and hollows", "slope": {"min_deg": 0, "max_deg": 8, "soft_deg": 5, "prefer": 1}, "curve": {"radius_m": 8, "depth_m": 0.06, "amount": 0.9, "sign": 1}},
+      "grasslands,plains|SM_GrassMeadows2": {"_why": "the short grass: on the rises and the steeper slopes only, leaning with the wind", "curve": {"radius_m": 8, "depth_m": 0.35, "amount": 1.0, "sign": -1, "lean_deg": 11}, "slope": {"min_deg": 6, "max_deg": 40, "soft_deg": 5, "prefer": 0.85}, "paths": {"dist_m": 0.6, "soft_m": 2.5}},
+      "grasslands|SM_flower_01": {"_why": "flowers in patches, gathered by the water and the landmarks", "noise": {"scale_m": 20, "contrast": 4.5, "threshold": 0.3}, "water": {"dist_m": 15, "soft_m": 15, "near": 1, "far": 0.4}, "landmark": {"dist_m": 120, "soft_m": 60, "near": 1, "far": 0.55}, "paths": {"dist_m": 0.8, "soft_m": 2}},
+      "plains|SM_flower_03": {"noise": {"scale_m": 20, "contrast": 4.5, "threshold": 0.3}, "water": {"dist_m": 15, "soft_m": 15, "near": 1, "far": 0.4}, "landmark": {"dist_m": 120, "soft_m": 60, "near": 1, "far": 0.55}, "paths": {"dist_m": 0.8, "soft_m": 2}},
+      "grasslands,plains|SM_CommonYellow": {"noise": {"scale_m": 24, "contrast": 4.5, "threshold": 0.35}, "water": {"dist_m": 15, "soft_m": 15, "near": 1, "far": 0.4}, "paths": {"dist_m": 0.8, "soft_m": 2}},
+      "grasslands,plains|SM_Lupin1": {"_why": "the detail by the water", "water": {"dist_m": 12, "soft_m": 8, "near": 1, "far": 0}, "noise": {"scale_m": 12, "contrast": 2.0, "threshold": 0.0}},
+      "grasslands,plains|SM_Daisy": {"_why": "the detail at the landmarks", "landmark": {"dist_m": 120, "soft_m": 50, "near": 1, "far": 0}, "noise": {"scale_m": 10, "contrast": 2.0, "threshold": 0.0}, "paths": {"dist_m": 0.8, "soft_m": 2}},
+      "grasslands,plains|SM_Stone5b": {"_why": "small stones at the landmarks, off the trails", "landmark": {"dist_m": 100, "soft_m": 40, "near": 1, "far": 0}, "paths": {"dist_m": 2, "soft_m": 2}},
+      "grasslands|SM_Small_Rock_A": {"_why": "the rocks scattered by noise off the trails", "noise": {"scale_m": 120, "contrast": 2.5, "threshold": 0.1}, "paths": {"dist_m": 2.5, "soft_m": 2}},
+      "grasslands|SM_GorseBushSmall_01": {"_why": "sparse low bushes", "noise": {"scale_m": 90, "contrast": 2.0, "threshold": 0.15}, "least_m": 9},
+      "grasslands,plains|SM_Bush01": {"_why": "sparse low bushes", "noise": {"scale_m": 90, "contrast": 2.0, "threshold": 0.2}, "least_m": 8, "paths": {"dist_m": 3, "soft_m": 3}},
+      "grasslands,plains|SM_Bush02": {"noise": {"scale_m": 90, "contrast": 2.0, "threshold": 0.2}, "least_m": 8, "paths": {"dist_m": 3, "soft_m": 3}},
+      "grasslands,plains|SM_bush": {"noise": {"scale_m": 90, "contrast": 2.0, "threshold": 0.2}, "least_m": 8, "paths": {"dist_m": 3, "soft_m": 3}},
+      "grasslands,plains|SM_Bush_02": {"noise": {"scale_m": 90, "contrast": 2.0, "threshold": 0.2}, "least_m": 8, "paths": {"dist_m": 3, "soft_m": 3}},
+      "grasslands|SM_Tree03": {"_why": "the scattered trees sparser: the lone trees and clusters are the groups' (meadows28.json)", "noise": {"scale_m": 200, "contrast": 2.0, "threshold": 0.3}},
+      "plains|SM_Tree06": {"noise": {"scale_m": 200, "contrast": 2.0, "threshold": 0.3}}
+    },
+    "Meadows28": {
+      "meadows|SM_Grass_2": {"_why": "the meadow's grass thinner in the hollows (the lush short grass there) and off the paths", "curve": {"radius_m": 8, "depth_m": 0.3, "amount": 0.55, "sign": -1, "rise_scale": 0.75}, "paths": {"dist_m": 1.0, "soft_m": 2.5}},
+      "meadows|SM_GrassMeadows1": {"_why": "shorter, lusher grass in the hollows", "curve": {"radius_m": 8, "depth_m": 0.3, "amount": 1.0, "sign": 1}, "paths": {"dist_m": 1.0, "soft_m": 2.5}},
+      "meadows|SM_GrassMeadows3": {"_why": "a second green in patches by noise", "noise": {"scale_m": 30, "contrast": 4.0, "threshold": 0.1}, "paths": {"dist_m": 1.0, "soft_m": 2.5}},
+      "meadows|SM_flower_01": {"_why": "the wildflowers held to the hollows, off the paths", "noise": {"scale_m": 18, "contrast": 3.0, "threshold": 0.1}, "curve": {"radius_m": 8, "depth_m": 0.25, "amount": 0.9, "sign": 1}, "paths": {"dist_m": 1.2, "soft_m": 2}},
+      "meadows|SM_flower_02": {"noise": {"scale_m": 18, "contrast": 3.0, "threshold": 0.1}, "curve": {"radius_m": 8, "depth_m": 0.25, "amount": 0.9, "sign": 1}, "paths": {"dist_m": 1.2, "soft_m": 2}},
+      "meadows|SM_flower_03": {"noise": {"scale_m": 22, "contrast": 3.0, "threshold": 0.15}, "curve": {"radius_m": 8, "depth_m": 0.25, "amount": 0.9, "sign": 1}, "paths": {"dist_m": 1.2, "soft_m": 2}},
+      "meadows|SM_flower_04": {"noise": {"scale_m": 22, "contrast": 3.0, "threshold": 0.15}, "curve": {"radius_m": 8, "depth_m": 0.25, "amount": 0.9, "sign": 1}, "paths": {"dist_m": 1.2, "soft_m": 2}},
+      "meadows|SM_FlowerMeadow1": {"noise": {"scale_m": 24, "contrast": 4.5, "threshold": 0.3}, "curve": {"radius_m": 8, "depth_m": 0.25, "amount": 1.0, "sign": 1}, "paths": {"dist_m": 1.2, "soft_m": 2}},
+      "meadows|SM_FlowerMeadow3": {"noise": {"scale_m": 24, "contrast": 4.5, "threshold": 0.3}, "curve": {"radius_m": 8, "depth_m": 0.25, "amount": 1.0, "sign": 1}, "paths": {"dist_m": 1.2, "soft_m": 2}},
+      "meadows|SM_Lupin2": {"noise": {"scale_m": 24, "contrast": 4.5, "threshold": 0.35}, "curve": {"radius_m": 8, "depth_m": 0.25, "amount": 1.0, "sign": 1}, "paths": {"dist_m": 1.2, "soft_m": 2}},
+      "meadows|SM_Stone2": {"_why": "rocks few, on the steeper slopes: from the meadows' own start, 7 degrees", "slope": {"min_deg": 7, "max_deg": 40, "soft_deg": 3, "prefer": 1}, "paths": {"dist_m": 2, "soft_m": 2}},
+      "meadows|SM_GorseBushFlowerSmall_01": {"_why": "shrubs few, on the steeper slopes", "slope": {"min_deg": 7, "max_deg": 30, "soft_deg": 3, "prefer": 1}, "paths": {"dist_m": 2, "soft_m": 2}},
+      "meadows|SM_Bush01": {"slope": {"min_deg": 7, "max_deg": 30, "soft_deg": 3, "prefer": 1}, "paths": {"dist_m": 2, "soft_m": 2}},
+      "meadows|SM_Bush02": {"slope": {"min_deg": 7, "max_deg": 30, "soft_deg": 3, "prefer": 1}, "paths": {"dist_m": 2, "soft_m": 2}},
+      "meadows|SM_bush": {"slope": {"min_deg": 7, "max_deg": 30, "soft_deg": 3, "prefer": 1}, "paths": {"dist_m": 2, "soft_m": 2}},
+      "meadows|SM_Bush_02": {"slope": {"min_deg": 7, "max_deg": 30, "soft_deg": 3, "prefer": 1}, "paths": {"dist_m": 2, "soft_m": 2}},
+      "meadows|SM_EuropeanBeech_M_01": {"_why": "the groves very sparse", "noise": {"scale_m": 160, "contrast": 2.0, "threshold": 0.35}, "paths": {"dist_m": 3, "soft_m": 3}}
+    }
+  },
   "tests": {
     "noise": {"place": "meadows", "mesh": "SM_Grass_2", "rule": {"noise": {"scale_m": 20, "contrast": 4.0, "threshold": 0.0}}},
     "height": {"place": "meadows", "mesh": "SM_Grass_2", "rule": {"height": {"from_median": true, "min_m": -100, "max_m": 0, "soft_m": 0, "prefer": 1}}},

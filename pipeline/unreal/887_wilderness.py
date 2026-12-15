@@ -127,6 +127,21 @@ def water_ripples():
     return mpc
 
 
+def farms_mpc():
+    """MPC_RD_Farms28: Broad0..Broad3, one float a crop of the farms biome (16 at most): 1 where the crop is sown broadcast and the list of
+    2026-12-14's farms are on (rd.Farms28), so the ground paints no furrows under it; the game sets them (RD/RDList28g.cpp)"""
+    p = f"{D}/MPC_RD_Farms28"
+    if not eal.does_asset_exist(p):
+        at.create_asset("MPC_RD_Farms28", D, unreal.MaterialParameterCollection, unreal.MaterialParameterCollectionFactoryNew())
+    mpc = unreal.load_asset(p)
+    vs = []
+    for nm in ("Broad0", "Broad1", "Broad2", "Broad3"):
+        v = unreal.CollectionVectorParameter(); v.set_editor_property("parameter_name", nm); v.set_editor_property("default_value", unreal.LinearColor(0, 0, 0, 0)); vs.append(v)
+    mpc.set_editor_property("vector_parameters", vs)
+    eal.save_loaded_asset(mpc, only_if_is_dirty=False)
+    return mpc
+
+
 def materials():
     if not eal.does_directory_exist(D): eal.make_directory(D)
     S = "/Game/Hive_Sherwood/Textures/"
@@ -143,7 +158,11 @@ def materials():
     # (the road's own layer since the list of 2026-11-04: "the road outside brokenspire is ... not visible in the wilderness":
     # it was 80 % of the mud. UV3's U, the lake village's soil road)
     uv3 = b.n(unreal.MaterialExpressionTextureCoordinate, -1500, coordinate_index=3)
-    rock_s = b.mask(uv1, "", r=True); snow_s = b.mask(uv1, "", g=True); sand = b.mask(uv2, "", r=True); mud_s = b.mask(uv2, "", g=True); road = b.mask(uv3, "", r=True)
+    rock_s = b.mask(uv1, "", r=True); snow_s = b.mask(uv1, "", g=True); sand_s = b.mask(uv2, "", r=True); mud_s = b.mask(uv2, "", g=True); road = b.mask(uv3, "", r=True)
+    # (the list of 2026-12-14's PR 6, PR #267's review: with rd.Ground28 a major road's cobbles are UV2's U below 0, the sand max(U, 0))
+    sand = b.n(unreal.MaterialExpressionMax, -1250); b.c(sand_s, "", sand, "A"); sand.set_editor_property("const_b", 0.0)
+    negs = b.n(unreal.MaterialExpressionMultiply, -1350); b.c(sand_s, "", negs, "A"); negs.set_editor_property("const_b", -1.0)
+    cob2 = b.n(unreal.MaterialExpressionMax, -1250); b.c(negs, "", cob2, "A"); cob2.set_editor_property("const_b", 0.0)
     # (the list of 2026-12-14's PR 6, RD/RDList28d.cpp: three new layers on the negative side of an old layer's channel, as the cobbles
     # below: the rock max(UV1.u, 0) and the leaf litter max(-UV1.u, 0), the snow max(UV1.v, 0) and the wet soil and moss max(-UV1.v, 0),
     # the mud max(UV2.v, 0) and the tilled soil max(-UV2.v, 0). With rd.Ground28 0 every channel is 0 or more and the ground is as before)
@@ -156,7 +175,9 @@ def materials():
     # cobbles max(-V, 0), the field max(V, 0))
     uv3v = b.mask(uv3, "", g=True)
     negv = b.n(unreal.MaterialExpressionMultiply, -1350); b.c(uv3v, "", negv, "A"); negv.set_editor_property("const_b", -1.0)
-    cobble = b.n(unreal.MaterialExpressionMax, -1250); b.c(negv, "", cobble, "A"); cobble.set_editor_property("const_b", 0.0)
+    cob3 = b.n(unreal.MaterialExpressionMax, -1250); b.c(negv, "", cob3, "A"); cob3.set_editor_property("const_b", 0.0)
+    # (the cobbles from UV3's V (rd.Ground28 0) or UV2's U (1); a vertex carries them in one of the two)
+    cobble = b.n(unreal.MaterialExpressionAdd, -1150); b.c(cob3, "", cobble, "A"); b.c(cob2, "", cobble, "B")
     fieldw = b.n(unreal.MaterialExpressionMax, -1250); b.c(uv3v, "", fieldw, "A"); fieldw.set_editor_property("const_b", 0.0)
     uvc = b.n(unreal.MaterialExpressionMultiply, -1350); b.c(uv0, "", uvc, "A"); uvc.set_editor_property("const_b", 2.0)
     # (the list of 2026-11-07: a farm field's rows at every pixel. The chunk gives each vertex its field's way (UV0's U, of half a
@@ -172,22 +193,33 @@ def materials():
     cases = "".join(f"{'else ' if i else ''}if (k == {i}) {{ rowm = {float(c.get('row', 1.0)):.3f}; cover = {float(c.get('cover', 0.5)):.3f}; soil = float3({lin(c['soil'])}); leaf = float3({lin(c['leaf'])}); }}\n"
                     for i, c in enumerate(farms.get("crops", [])))
     rows = b.n(unreal.MaterialExpressionCustom, -100)
-    rows.set_editor_property("code", "float wt = saturate(Wt);\nif (wt <= 0.001) return float4(1, 1, 1, 1);\nint k = (int)floor(F.y * 16.0);\n"
+    # (the list of 2026-12-14's PR 6: with rd.Ground28 the chunk writes the way and crop times the field's weight, the crop negative:
+    # divided by the weight read here, a triangle at a field's edge reads its field vertices' own way and crop, no band of others)
+    # (the list of 2026-12-14's PR 9: a crop sown broadcast paints no furrows while the game says so (MPC_RD_Farms28's Broad0..3, a float a
+    # crop): its band is its cover, the rows' colour the field's average)
+    rows.set_editor_property("code", "float wt = saturate(Wt);\nif (wt <= 0.001) return float4(1, 1, 1, 1);\n"
+                             "float2 Fd = F.y < 0.0 ? float2(F.x, -F.y) / max(Wt, 1e-4) : F;\nint k = clamp((int)floor(Fd.y * 16.0), 0, 15);\n"
+                             "float4 Bq = k < 4 ? B0 : (k < 8 ? B1 : (k < 12 ? B2 : B3));\nint kj = k - (k / 4) * 4;\n"
+                             "float br = saturate(kj == 0 ? Bq.x : (kj == 1 ? Bq.y : (kj == 2 ? Bq.z : Bq.w)));\n"
                              "float rowm = 1.0; float cover = 0.5; float3 soil = float3(0.1, 0.07, 0.04); float3 leaf = float3(0.07, 0.13, 0.03);\n" + cases +
-                             "float ang = F.x * 3.14159265;\nfloat2 acr = float2(-sin(ang), cos(ang));\nfloat ph = dot(P.xy * 0.01, acr) / rowm;\n"
+                             "float ang = Fd.x * 3.14159265;\nfloat2 acr = float2(-sin(ang), cos(ang));\nfloat ph = dot(P.xy * 0.01, acr) / rowm;\n"
                              "float fw = max(fwidth(ph), 1e-5);\nfloat d = abs(frac(ph) - 0.5) * 2.0;\nfloat s = max(0.12, fw * 1.5);\n"
-                             "float band = 1.0 - smoothstep(cover - s, cover + s, d);\nfloat aa = saturate(1.6 - fw * 4.0);\n"
+                             "float band = 1.0 - smoothstep(cover - s, cover + s, d);\nband = lerp(band, cover, br);\nfloat aa = saturate(1.6 - fw * 4.0);\n"
                              "float3 avg = lerp(soil, leaf, cover);\nfloat3 rc = lerp(soil, leaf, band);\n"
                              "float sh = lerp(1.0 - cover, 1.0 - band, aa);\nsh = lerp(1.0, sh, saturate(wt / 0.05));\n"
                              "return float4(lerp(float3(1, 1, 1), rc / max(avg, 0.005), wt * aa), sh);")
     rows.set_editor_property("output_type", unreal.CustomMaterialOutputType.CMOT_FLOAT4)
     ins = []
-    for nm in ("P", "F", "Wt"):
+    for nm in ("P", "F", "Wt", "B0", "B1", "B2", "B3"):
         ci = unreal.CustomInput(); ci.set_editor_property("input_name", nm); ins.append(ci)
     rows.set_editor_property("inputs", ins)
     uvf = b.n(unreal.MaterialExpressionTextureCoordinate, -1500, coordinate_index=0)
     fw_ = fieldw
     b.c(wpos, "", rows, "P"); b.c(uvf, "", rows, "F"); b.c(fw_, "", rows, "Wt")
+    fmpc = farms_mpc()
+    for i in range(4):
+        cp = b.n(unreal.MaterialExpressionCollectionParameter, -400, collection=fmpc, parameter_name=f"Broad{i}")
+        b.c(cp, "", rows, f"B{i}")
     rows_rgb = b.mask(rows, "", r=True, g=True, b=True); soil_sh = b.mask(rows, "", a=True)
     tilled = b.mul(tilled0, soil_sh, x=-1150)
     ML = "/Game/Medieval_Lake_Village/Textures/"
@@ -462,7 +494,9 @@ def data():
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import importlib, wild_layers28
     importlib.reload(wild_layers28)
-    wild_layers28.apply(g, wild_layers28.load()["rules"], REPORT, strict=False)
+    L28 = wild_layers28.load()
+    # (PR 10: the switches' gated rules too; the entries 977 meadows appends are gone until it runs again)
+    wild_layers28.apply(g, L28["rules"], REPORT, strict=False, gated=L28.get("gated28"))
 
 
     # (the list of 2026-12-14, PR 4: the jungles' animals and swarms until PR 13 gives them their own: the forest's deer and squirrels,

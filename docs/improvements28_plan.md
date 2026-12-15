@@ -300,14 +300,62 @@ Its test is `888 ground28 -Light`.
   a field's edge pictured from above (no band of garbage crops).
 
 Written (branch `l28-ground`, on `l28-base`): `RD/RDList28d.cpp` (`rd.Ground28`, the weights, the fresh water's lattice,
-`RDWildGround28Dilate`, the test's `GetWildGround28At`, `FindWildGround28`, `GetWildGround28Mesh`), `FRDWGroundLayers28` through
+the rows' way and crop times the field's weight, the test's `GetWildGround28At`, `FindWildGround28`, `GetWildGround28Mesh`), `FRDWGroundLayers28` through
 `RDWildGroundVertex`, `FRDWSample::Jungle28`, the jobs stamped in `AskWildChunk`, `WildPutHer` and `AskWildRegrid16`, `887 materials`'
 ground (the three layers, the rows' soil share), `888 ground28`. The encoding chosen: the tangent is not free (the ground's normal is
 the packs' normal maps, in tangent space) and a second section doubles the ground's draws, so each layer is the negative side of a
 channel an old layer holds (litter `UV1.u` under the rock's, wet `UV1.v` under the snow's, tilled `UV2.v` under the mud's), as the
 cobbles are `UV3.v`'s; a new layer gives way to its old one at 0.3, so a crossing passes through 0 and every weight interpolates
 cleanly. The textures: Hive Sherwood's `T_ForestFloor`, Wildlands' `T_Soil`, PureNature Asian Valley's `T_MudWet`, chosen by name,
-not yet by pictures. Not yet built or run; the Done line waits for the test.
+then judged in the test's pictures.
+
+Done (2026-12-15, `test_g28g.json`): every check passes. On each layer the vertices within 12 m carry it with the switch and none
+without: the forest's 113 of 113, the bank's 93 of 113, the field's 143 of 152, the jungle's 134 of 134. The base colour picture
+straight down changes on the layer: its brightness by 6.5, 4.9 and 9.7, and its grain (`rd_testkit.grain`) by 21 %, 73 % and 78 %.
+The tilled soil keeps the field's own colour (brightness 0.5) and is seen by its grain alone: 10.6 % against 0.1 % at its point off.
+Off the layer: no picture changed by more than 0.4. The field's edge over 150 m: 2269 band triangles without the switch, 0 with it.
+The old layers at 0.3 or more were as many both ways, and the chunks' workers took 115 to 178 ms either way. The rounds before it
+changed four things:
+- **The rows' way and crop are stored times the field's weight, and the material divides them back** (the crop negative to say
+  so). The first fix, copying each outside vertex's heaviest field neighbour's crop, left 210 band triangles (r6c): a vertex between
+  two fields touches both.
+- **Base-colour pictures are taken under TSR** (`basecolor_shot`, the upscaler set back after). The buffer view under DLSS took the
+  editor down twice (r6a at 960 x 960, r6b at the window's size).
+- **A layer is "seen" by its grain as well as its brightness**: the material keeps the world's hue and changes the texture's detail.
+- **The finder (`FindWildGround28`) searches wider:**
+  - Across a biome's blend the canopy and the jungles' share change over hundreds of metres, so a layer's edges are roads, fields
+    and water.
+  - A coarse pass reaches out to 1.5 km.
+  - A biome's own mud share no longer refuses a point: the forests' 0.1 and the jungles' 0.2 had refused every point.
+  - A point off a layer needs four off neighbours first, then two (a road under 8 m wide), and is then judged nearer its middle.
+  - The jungle has no edge (its moss is 0.35 or more everywhere in it), so a point well on it is found instead
+    (`FindWildGround28On`, out to 6 km), and judged against the other cases' points off.
+
+`RDWildProbe -Ground28Find=<layer>,<x>,<y>` prints why each point off a layer was refused. It found the litter's 268 of 270 refused
+by the ring alone. It also found that `rd.GoToBiome jungles` lands where the jungles' share is 0: their share is at most 0.76, 3.7 km
+on (`TODO.md`).
+
+The review (PR #267) found three faults, and all three are fixed:
+- **A field beside a major road read the wrong crop.** A cobble vertex's `-Cobble` in UV3's V lowered the field weight that the
+  material divides by, so the crop and the rows' way came out too large. With the switch on, the cobbles are now `UV2.u` below 0 (the
+  sand 0 where they lie), and UV3's V is the field's weight alone. The test now reads the weight the way the GPU interpolates it, and
+  counts each cobble channel.
+- **A new layer was subtracted from an old one below 0.3.** A taiga bank's snow of 0.25 fell to 0.18, and a wet farm's mud to nothing.
+  A vertex now carries the stronger of the two.
+- **The test did not put things back as it found them.** It now restores the weather and shows again only the plants it hid.
+
+`test_g28h.json`, the review's fixes, run on PR 7's branch with this one merged in, passes every check:
+- the litter changed by 6.6 and its grain by 21 %;
+- the bank changed by 4.9 and 73 %;
+- the jungle changed by 10.1 and 81 %;
+- the tilled grain changed by 10.5 %;
+- off the layer, no change exceeded 0.5;
+- the band went from 2269 to 0;
+- no cobble vertex was left in the field's channel.
+
+Not changed:
+- the wet layer under fresh water's edge, a wet bed;
+- the landforms' rims, which take no new layer, in a litter-tinted forest.
 
 ### PR 7: decals in the wilds (C++ `RDList28e.cpp`; `977 decals`)
 
@@ -331,7 +379,60 @@ Written (branch `l28-decals`, on `l28-base`): `RD/RDList28e.cpp`, `FRDWildDecal2
 `977 decals`, `888 decals28`. The placements are a road's line (the dirt roads), a major road's shoulder, a farmstead's gate,
 under trees, by water, in hollows, a field's headland, PR 5's trails and anywhere; "under a trough" is not one (the troughs
 are laid in play by the farmsteads' designs, not by the world's model, so no place for them is a function of the seed).
-Not yet built or run; the Done line waits for the test.
+
+Done (2026-12-15, `test_d28f.json`): every check passes.
+- **The materials:** all ten kinds have one, and none failed in the log. Six are the packs' own decals (Medieval Lake Village's dirt,
+  prints, puddle and erosion, Rivervale's mud road, Riverside European Village's moss); the leaf piles use our own `M_W28_LeafPile`.
+- **Each kind is laid and seen:** each was laid where the workers put it. Pictured straight down on the base colour with the decals
+  on and off, 8 % (the leaf piles) to 32 % (the tracks by water) of its box's 16-pixel blocks changed; the same picture taken twice
+  changed none.
+- **The cap held:** at a cap of 24, 51 were wanted, 24 were laid and the pool stayed at 24.
+- **The same marks came back:** after she went 200 m off and returned, the same 5 decals were laid within 35 m, moved 0 cm.
+- **Only the ground takes them:** 15 primitives were swept besides the instanced plants.
+- **The cost:** the GPU's frame with, without and with the decals again cost -0.1 ms (0.6 ms in the run before), within its noise.
+
+The rounds before it changed four things:
+- **The compile check counted its own marker line as a failure.** The line names the material and says "Failed to compile", so
+  every look was refused, the packs' and list 26's town decals among them (r7a).
+- **Our own materials set the blend mode before the decal domain.** The other order compiled once as an opaque decal and logged a
+  failure.
+- **A gate's decal is refused only with its middle on a floor.** Padded by its own size, every gate decal stood on a yard building's
+  floor (4 of 4). Only the ground takes decals, so an edge over a floor draws nothing there.
+- **The picture test was rebuilt:**
+  - From 9 m with her camera, a decal was a strip near the top of the picture, and the grass in the wind changed the band round it
+    as much as the decal.
+  - Per pixel, the base colour of a picture taken twice changed in 20 to 40 % of its pixels: the ground's fine texture moves by a
+    pixel.
+  - Its blocks' means do not move, so the decal is now judged by them. The cap is tested at 24: eight times the candidates wanted
+    51 there, short of 160.
+
+PR #268's review found these, fixed before the merge:
+- **Trail decals and `rd.Trails28`:** with the trails off, decals were still laid along trails nobody drew. The switch is now part of
+  the kinds' version, so flipping it works the cells out again. The test turns it off on a trail's decal and counts none.
+- **Merged major roads:** both roads keep a line where they were merged, so the shoulders' decals came twice as dense there. A slot
+  whose road point lies within 1 m of an earlier road's line now belongs to that road, as the signs already treated it.
+- **The receivers sweep missed some things:** the road signs' own actors, the generator's waystones, posts, landmarks and lookouts,
+  and a farm's or ruin's parts standing past their chunk's square. All of these are swept now. The test's own measure also changed:
+  it used to count only what the sweep visits, so it could not see a miss. It now reads every primitive in the world whose bounds meet
+  a laid decal's box.
+- **A pack instance's broken base passed the material check:** the stage now recompiles the base after the marker line. The test also
+  reads each material's compile errors from the renderer, not only the log.
+- **The town's square:** it now refuses decals on every tick, not once at laying. A town that loads after its decals (a teleport
+  beside it, a respawn) took them over its streets.
+- **Farms not laid yet:** a chunk whose farmstead is still queued waits, so its floors' clears are there before its decals are laid.
+- **The GPU's cost is measured near the cap:** 30 times the candidates. It was measured with 6 decals laid.
+- **The cap check:** it no longer asks for the pool's size, which never shrinks.
+
+Measured again with the fixes (`test_d28j.json`): every check passes.
+- **The materials:** all ten compiled, with 0 errors read from the renderer.
+- **Only the ground takes them:** no other primitive in the world takes a laid decal.
+- **Trail decals:** with the trails off, none; with them back on, 3.
+- **The GPU's cost:** 0.03 ms with 160 laid.
+- **Seen:** 8 to 32 % of the blocks changed, against none for the same picture taken twice.
+
+Two runs on the way (d28g, d28i) ended on UE 5.9's Lumen mesh-card OBB assertion (`TODO.md`). Both came after the sweep began
+touching the generator's own primitives, the 400 km sky domes among them. Those over 2 km across are left alone now, and the next run
+passed. One run is no proof that this was the cause.
 
 ### PR 8: wind in the trees and tall grass (`977 wind`; C++ `RDList28f.cpp`)
 
@@ -361,8 +462,71 @@ C++ `RD/RDList28f.cpp`: `WildWindComp28` on every plant component of the chunks 
 Rigid by `rd.WildWindShadow28` 1), `ApplyWildWind28` from `ApplySky7` (`Sway28`, `Dir28`, the packs' intensities and
 the switches onto the chunks made). The voxelised foliage: 5.9's `NaniteVertexFactory.ush` sends a voxel cluster's
 points through the same offset as a triangle's (`DeformLocalNaniteVoxelVertex`, then `TransformNaniteVerts` with WPO),
-so they should sway; the test's trees' cells in the pine forest answer it. Not yet built or run; the Done line waits
-for the test.
+so they should sway; the test's trees' cells in the pine forest answer it.
+
+Done (2026-12-15, `test_w28d.json`): every check passes.
+- **The level:** 61 swaying materials and four pack collections driven.
+- **What moves:** in both places every swaying component within 60 m has its offset on at 80 m and its shadows cached (Rigid) at 1,
+  and every one is off at 0.
+- **The pine forest:**
+
+  | Share of cells moved | Light wind | Storm |
+  |---|---|---|
+  | Trees | 34 % | 55 % |
+  | Grasses | 17 % | 33 % |
+  | Either, sway off | 0 | 0 |
+
+  Its trees are voxelised (5.9's Nanite foliage) and sway: the voxel clusters take the offset.
+- **The savannah's grasses:** 2.1 % in a light wind and 3.6 % in a storm, against 0.04 % off.
+- **The packs:** their collections are driven 3.5 to 4.5 times harder in the storm than in the light wind.
+- **The frame rate:** read with the sway on, off and on again; recorded, not judged. In the forest 54.2 / 53.9 / 55.9, and 57.4 with
+  the shadows redrawn. In the savannah 54.4 / 56.2 / 55.4.
+
+The rounds before it changed two things:
+- **The pack's own fade-out:** Wildlands' `M_Foliage_01` fades its wind out at "Wind Distance" ("Set Distance in meters to fade out
+  wind"). Its pines' needles set it to 9.4 m and their bark to 0, so the pines stood still past 9 m with their collection driven
+  (w28b). `977 wind` now lays an instance of ours over a driven slot whose fade is nearer than `wind28.json`'s `pack_fade` (80 m),
+  needles and bark alike (`MI28F_<name>_<crc>`).
+- **The pictures:**
+  - Lit, per pixel, 20 to 29 % of the plants' cells changed between two pictures with the sway off, as much as with it on: TSR's
+    jitter, the clouds' light and the rain (w28a).
+  - On the base colour with anti-aliasing off, a still plant changes no pixel (0 to 0.04 %).
+  - The flash rule for lightning was dropped there: it had thrown out the storm's moving pairs. Eight pairs, their mean: three caught
+    the sway at a few phases and read the storm under the light wind.
+
+PR #269's review found these, fixed before the merge:
+- **The test passed on either kind of sway alone:** it now judges our copies' cells and the driven packs' cells apart. Each must move
+  in the storm at least twice as much as with the switch off, and each must be measured in at least one place. The light wind must
+  read twice the still case plus 0.5 %. A place with no driven pack fails instead of being skipped.
+- **A mesh dropped from the sway kept our copies:** for example a biome taken off the list. `977 wind` now gives such an entry its
+  recorded materials back.
+- **A half-made copy stayed:** a copy whose sway failed half way is deleted, and a rebuild that cannot delete the folder stops.
+- **The test's clean-up:**
+  - The anti-aliasing and buffer settings are put back in a `finally` with no `yield`.
+  - The switches and the camera are put back as they were found.
+- **`wind28_before.json` is committed.** A later `890` puts its own sway back on some grasses: run `977 wind` again after it.
+- **Two limits went to `TODO.md`:** the scenery's own acacias and pines, and the town's plants on the same packs' collections.
+
+Measured again with the fixes (`test_w28f`, after `977 wind` again; run on PR 9's branch, which holds this one):
+
+- **Every condition passed.**
+- **Our copies are judged in the savannahs only.** In the pine forests the trees in view are the pack's pines (988 cells driven,
+  0 of ours); in the savannahs the acacias and tall grass are ours in 9 cells, the threshold 8.
+- **The savannahs' copies moved in:**
+
+  | Case | Share moving |
+  |---|---|
+  | Light wind | 0.047 |
+  | Storm | 0.130 |
+  | Sway off | 0.0006 |
+
+- **The pine forests' driven pines moved in:** 0.35 of their cells in light wind, 0.50 in the storm, 0 with the sway off.
+- **The frame rates, sway on and off:**
+
+  | Place | On | Off | On again |
+  |---|---|---|---|
+  | Pine forests | 56.0 | 57.4 | 57.7 |
+  | Savannahs | 54.2 | 52.6 | 55.6 |
 
 ### PR 9: the farms (C++ `RDList28g.cpp`; `977 farms`, `977 farmyard`)
 
@@ -385,6 +549,61 @@ Its test is `888 farms28 -Light`.
   walkable); the rows' deviation from their line with the switch at 0 and 1; the broadcast crops' cover in a picture;
   pictures from the yard and from 40 m.
 
+Written (branch `l28-farms`, on `l28-base9`): `RD/RDList28g.cpp` (`rd.Farms28`, read with the farms' tables into each chunk's
+job by `StampWildFarms28` beside the other switches; 0 or no tables, the old rows untouched). The crops (`RDWildFarms28Chunk`,
+in place of the old field pass when on): each field's crop by `farms28.json`'s layout: `rows` (peas, beans, corn, potatoes,
+cabbages, sunflowers: the rows of before, each a little off its line by a noise along it (at most 40 cm), gaps where another
+noise along the row is below -0.3), `broadcast` (wheat, barley, oats, rye, flax, hemp: a jittered grid on the world's axes as dense as
+the rows were), `patches` (pumpkins: clusters under a noise, bare soil between); every layout thinning toward the field's edge
+by the field's weight without its furrows (0.45 to 0.9); all on the world's grids and the world's functions, so no chunk's edge
+shows. The edges (the same pass): weeds, wildflowers and tall grasses on the world's 0.8 m jittered grid where a field's weight
+is 0.42 or less within 3.5 m of a 2 m vertex of 0.55 or more (the weights read over a border of two vertices round the chunk),
+thinning outward, in clumps, each role's share wandering; off yards, roads, water, terraces, snow, steep ground, the
+scenery's clearings and PR 5's trails; the plants are farms-biome entries with no density that the scatter passes by. The
+farmyard (`LayWildFarm28`, from `SpawnWildFarm11` once the farm's pieces stand; the layout of its buildings, pens, gardens,
+gates and yard things recorded as it is laid): troughs outside a pen's side (a round pen's opposite its gate), a manure heap
+by the barn's, shed's or coop's side wall (else behind a pen), 1 or 2 yard groups on a ring 24 to 31 m round the yard's
+middle, up to 2 gate groups where the farm's footpaths (PR 5) end at its fields, each by the farm's seed, kept off the
+buildings, doors (2.5 m), pens, gates, yard things and fallen fences, on ground with no field, road, water, terrace or
+trail and a foot level within 45 cm, its parts laid on the lowest ground under them and its plants cleared; one instanced
+component a mesh. The fences: each piece of a pen's or garden's fence whole, leaning 5 to 14 degrees, fallen (82, laid on
+the ground, no collision) or missing by a hash of the farm, fence and piece, each fence its own wear (a garden's half).
+The designs were not made by a PCG graph: `977 farmyard` makes them in Python by the same kind of rules (an anchor,
+items set beside it at their kinds' gaps along a direction with a spread, no two footprints meeting; seeded by the
+design's name) and writes them to `SourceArt/wilderness/farmyard28.json`, not `layers28.json` (the brief: this
+feature's rules apart). The tests' hooks `GetWildFarms28Info`, `GetWildFarms28Pieces`, `GetWildFarmCrop28`,
+`RefreshWildFarms28`. `888 farms28`.
+
+Done (`test_f28g`, every condition passed; run after `887 materials`, `977 farms` and `977 wind`). What the rounds found
+and changed:
+
+- **A broadcast crop still showed rows** (f28a): the ground's painted furrows stood under it. The ground's `rows` node now
+  reads `MPC_RD_Farms28` (`Broad0`..`Broad3`, a flag a crop, made by `887 materials`), set by the game from the crops'
+  layouts (`ApplyWildFarmsMpc28`, logged "the ground's furrows: 6 broadcast crops without"). The picture straight down over
+  flax: the columns' repeat at the rows' spacing 0.93 with the switch off, 0.07 on.
+- **Every n-th plant hides a row's wander** (f28a, f28b): the test samples whole 30 m squares (ordered by a CRC) and smooths
+  each row over 5 m; 10 m squares were shorter than the wander's own scale.
+- **The wander and gaps were too faint to see**: at 12 cm the rows' wander (each row's smoothed deviation off its line) read
+  0.0083 m off and 0.0135 m on; the wander is 40 cm at most (0.0285 m on; a row's deviation 5.6 % of the spacing at most) and the
+  gaps below -0.3 (2.9 against 1.1).
+- **Two meadow flowers lay as discs** (f28e's pictures): the Pure Nature `CommonYellow` and `CommonBlue` are 5 cm ground
+  flowers 50 cm across scaled to 45 cm; they were taken out. Every edge plant is scaled to its height with its width capped
+  (35 cm a flower, 1.2 m otherwise, `width_m` in the json: the daisy and poppy patches keep 0.9 and 1.0 m).
+- **The yard's picture stood inside a farmhouse**: the farmhouses' roofs have no collision, so a trace up met nothing. The
+  stand point is one with walls on no more than 4 of 8 ways within 7 m and a clear line to the group and to the camera's
+  place.
+
+| Measure | Off | On |
+|---|---|---|
+| Rows' wander (smoothed deviation off the line, m) | 0.0083 | 0.0285 |
+| Gaps in rows | 1.1 | 2.9 |
+| Broadcast crops keeping to rows (coherence) | 0.98 | 0.05 |
+| Plants under 0.75 of their field's weight | 0.18 | 0.08 |
+
+The three farmsteads laid 13 to 17 pieces each (2 yard groups each, 0 to 2 gate groups, 1 or 2 troughs, a manure heap); 2193
+edge plants stood in the band. One of the three yard pictures is half a building's wall: the stand rule takes the side walls
+as open.
+
 ### PR 10: grasslands and meadows (C++ `RDList28h.cpp`; `977 meadows`)
 
 Its test is `888 grass28,meadow28 -Light`.
@@ -401,6 +620,17 @@ Its test is `888 grass28,meadow28 -Light`.
 - **Switch:** `rd.Meadows28`, `rd.Grass28` (0: as before).
 - **The test:** the rules' statistics per biome against the ground; the lone trees pictured from 1 km; the ground's
   cover by grass read in base-colour pictures at 5, 20 and 60 m; the detail near water against far.
+
+Written (branch `l28-meadows`, on `l28-base9`): `RD/RDList28h.cpp` (`rd.Grass28`, `rd.Meadows28`; the landmarks' sites
+moved into the world, `FRDWildWorld::TowerSite28`, `RegionLandmark28`, `LandmarksIn28`, with `WildTowerSite13` and
+`RegionLandmarkOf15` asking them; the table's gated rules, a landmark rule and the grass's lean on the rises in
+`RDList28a.cpp` and `RDWildChunk.cpp`; the groups `FRDWildGroup28` laid whole by the chunk holding their site;
+`GetWildGroups28Info`, `GetWildGroups28Sites`, `GetWildMeadow28At`, `GetWildGrass28Lines`, `GetWildLandmarks28`),
+`SourceArt/wilderness/meadows28.json` (the entries appended for a switch, Pure Nature's grasses, flowers, stones and
+trees, and four groups), `layers28.json`'s `gated28`, `wild_layers28.py`'s gated rules, `977 meadows`, `888 grass28` and
+`888 meadow28`. The designs of the groups are drawn offline by the stage in Python (seeded, roles at a least distance),
+not by a PCG graph. The animal trails and dirt-track decals of the grasslands are PR 5's trails and PR 7's decals (the
+wheel tracks and animal tracks in every biome); this PR adds none. Not yet built or run; the Done line waits for the test.
 
 ### PR 11: the forests (C++ `RDList28i.cpp`; `977 forests`)
 

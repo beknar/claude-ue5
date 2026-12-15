@@ -31,6 +31,8 @@ struct FRDWLayers28
 		 *  and outside (bOpen when either is under 1); debris along the slope, its yaw off the contour, its jitter and its bottom's sink */
 		bool bForest = false, bOpen = false, bDebris = false;
 		float OpenIn = 1.f, OpenOut = 1.f, DebrisYaw = 0.f, DebrisJitter = 0.f, DebrisSink = 0.f, DebrisReach = 0.f;
+		/** (PR 10) an entry appended for a switch (FRDWildFoliage::bGateOnly28) whose switch is off: laid nowhere */
+		bool bOff = false;
 	};
 	TArray<TArray<FEntry>> By;          // [biome][entry], as WildBiomes
 	int32 Rules = 0;                    // entries with a rule
@@ -41,9 +43,30 @@ struct FRDWLayers28
 	/** (PR 3) entries with a neighbourhood rule, and the widest of each kind (m, capped): the margins the jobs look into */
 	int32 Neigh = 0;
 	float MaxLeastM = 0.f, MaxTreeM = 0.f, MaxWaterM = 0.f, MaxPathM = 0.f;
+	/** (PR 10, RDList28h.cpp) the switches on as the table was made (RDWildGates28: 1 rd.Grass28, 2 rd.Meadows28), the entries with a
+	 *  landmark rule and their widest reach (m), and the groups of the switches on, each resolved to its biomes' entries */
+	uint32 Gates = 0;
+	int32 Landmark = 0;
+	float MaxLandmarkM = 0.f;
+	struct FGroup
+	{
+		FString Name;
+		uint32 Salt = 0;
+		float CellM = 80.f, Chance = 0.2f, MinWeight = 0.7f, NoiseScaleM = 0.f, NoiseThreshold = 0.f, NoiseContrast = 2.f;
+		float SlopeMinDeg = 0.f, SlopeMaxDeg = 30.f, WaterM = 0.f, WaterMul = 1.f, LandmarkM = 0.f, LandmarkMul = 1.f, PathM = 4.f;
+		/** the design's reach (m: its farthest member's distance) */
+		float ReachM = 0.f;
+		TArray<int32> Biomes;
+		/** [biome of Biomes][slot]: the biome's entry of the slot's mesh (-1 none: that member left out) */
+		TArray<TArray<int32>> Entry;
+		struct FMember { int32 Slot = 0; float Dx = 0.f, Dy = 0.f, S = 1.f, Yaw = 0.f; };
+		TArray<TArray<FMember>> Designs;
+	};
+	TArray<FGroup> Groups;
 };
-/** a rule's factors at a point: the share kept (noise x height x slope), each part, the scale's multiplier and the colour's shift */
-struct FRDWLayer28Eval { float Keep = 1.f, Noise = 1.f, Height = 1.f, Slope = 1.f, Scale = 1.f, Tint = 0.f; };
+/** a rule's factors at a point: the share kept (noise x height x slope), each part, the scale's multiplier and the colour's shift; (PR 10)
+ *  Rise how much of a full rise the curve rule found (0-1) */
+struct FRDWLayer28Eval { float Keep = 1.f, Noise = 1.f, Height = 1.f, Slope = 1.f, Scale = 1.f, Tint = 0.f, Rise = 0.f; };
 FRDWLayer28Eval RDWildLayer28Eval(const FRDWildLayer28& L, uint32 Salt, double Xm, double Ym, float Hm, float SlopeDeg);
 
 /** a foliage entry's cells in a chunk of Cm metres: their spacing Sp (m) and Ng a side. bWhole (rd.WildLayers28 on, as the job was
@@ -56,9 +79,30 @@ inline void RDWildCells28(double Cm, float Density, bool bWhole, double& Sp, int
 	Ng = FMath::Max(1, FMath::RoundToInt(Cm / Sp));
 	Sp = Cm / Ng;
 }
-/** the table from a biome list (game thread: it reads the meshes' paths). bForests28 (PR 11): the forests' table, each entry's Forest28
- *  taken where it is on (its density, its rules over Layer28, its clearings' shares, its debris); false: exactly the table before PR 11 */
-TSharedPtr<const FRDWLayers28, ESPMode::ThreadSafe> RDWildLayers28Build(const TArray<FRDWildBiome>& Biomes, int32 Version = 0, bool bForests28 = false);
+/** the table from a biome list (game thread: it reads the meshes' paths); (PR 10) Gates the switches on (an entry's gated rule, an
+ *  appended entry laid or not) and the groups of those switches; bForests28 (PR 11): the forests' table, each entry's Forest28
+ *  taken where it is on (its density, its rules over the entry's rule, its clearings' shares, its debris); false: the table before PR 11 */
+TSharedPtr<const FRDWLayers28, ESPMode::ThreadSafe> RDWildLayers28Build(const TArray<FRDWildBiome>& Biomes, int32 Version = 0, uint32 Gates = 0, const TArray<FRDWildGroup28>* Groups = nullptr,
+	bool bForests28 = false);
+/** (PR 10, RDList28h.cpp) rd.Grass28 (bit 1) and rd.Meadows28 (bit 2) as they are now (game thread); a switch's bit by its name (0 none) */
+uint32 RDWildGates28();
+uint32 RDWildGateBit28(const FString& Gate);
+/** (PR 10) the groups of the switches on into the table, each design parsed and its meshes found among its biomes' entries */
+void RDWildGroups28Fill(FRDWLayers28& T, const TArray<FRDWildBiome>& Biomes, const TArray<FRDWildGroup28>& Groups, uint32 Gates);
+/** (PR 10) the landmark rule's share kept at a point, its landmarks' sites near (from LandmarksIn28 over the chunk and the reach) */
+float RDWildLandmark28Factor(const FRDWildLayer28& L, const TArray<FVector2D>& Sites, double X, double Y);
+/** (PR 10) the world's prevailing wind (a unit vector from its seed) and a lean of Deg down it */
+FVector2D RDWildPrevailing28(const FRDWildWorld& W);
+FQuat RDWildLean28(const FRDWildWorld& W, float Deg);
+/** (PR 10) a group's member as laid: its entry (biome, index), its world place (m), ground z (cm), scale and yaw */
+struct FRDWGroupMember28 { int32 Biome = -1, Foliage = -1; double X = 0.0, Y = 0.0; float Z = 0.f, S = 1.f, Yaw = 0.f; FVector N = FVector::UpVector; };
+/** (PR 10) a group's site in a cell of its kind: false when there is none; its members as laid (water, roads and steep ground left out),
+ *  its site (m) and Why ("ok" laid, else the rule that refused it: draw, continent, biome, water, road, terrace, field, ground, slope,
+ *  town, path, place, members) */
+bool RDWildGroupSite28(const FRDWildWorld& W, const FRDWLayers28& T, int32 Kind, int32 Ci, int32 Cj, bool bTrails, TArray<FRDWGroupMember28>& Out, FVector2D& Site, FString& Why);
+struct FRDWChunkData;
+/** (PR 10) a chunk's groups: every site in it of every kind the job's table has, its members into the chunk's instances */
+void RDWildGroups28Chunk(const FRDWildWorld& W, FRDWChunkData& D);
 /** rd.WildLayers28 (1 by default; 0: the rules ignored and the scatter's hash the entry's index, the wilds as before the list) */
 int32 RDWildLayers28Switch();
 /** (PR 11, RDList28i.cpp) rd.Forests28 (1 by default; 0: the forests as before PR 11). Read only with rd.WildLayers28 on */
@@ -73,6 +117,7 @@ float RDWildForestOpen28(const FRDWildWorld& W, double X, double Y, const TArray
 /** (PR 11) an entry's share kept at that openness */
 inline float RDWildForest28Keep(const FRDWLayers28::FEntry& E, float Open) { return FMath::Lerp(E.OpenOut, E.OpenIn, FMath::Clamp(Open, 0.f, 1.f)); }
 
+struct FRDWFarms28;          // (PR 9, RDList28g.cpp: below)
 struct FRDWChunkData
 {
 	FIntPoint Coord = FIntPoint::ZeroValue;
@@ -139,7 +184,56 @@ struct FRDWChunkData
 	int32 Ground28 = 0;
 	int32 Ground28Samples = 0;
 	double Ground28Ms = 0.0;
+	/** (PR 9, RDList28g.cpp) rd.Farms28 as the job was asked (StampWildFarms28, on the game thread) and the farms' table it was given; 0
+	 *  (or no table): the fields' crops in their rows as before the list, no plants at their edges. The crops laid by layout, the edges'
+	 *  plants, and the time (ms) */
+	int32 Farms28 = 0;
+	TSharedPtr<const FRDWFarms28, ESPMode::ThreadSafe> FarmRules28;
+	int32 Farms28Crops = 0, Farms28Edge = 0;
+	double Farms28Ms = 0.0;
+	/** (PR 10, RDList28h.cpp) the groups laid in this job (their sites and members) and their time (ms) */
+	int32 Groups28Sites = 0, Groups28Members = 0;
+	double Groups28Ms = 0.0;
 };
+
+/** (PR 9, RDList28g.cpp) the farms' rules as a job reads them, made on the game thread from the generator's WildFarmCrops28,
+ *  WildFarmParams28 and WildFarmEdge28 (977 farms) and never changed after */
+struct FRDWFarms28
+{
+	/** a crop's layout (by the farms biome's Crops index): 0 (a crop with no line in WildFarmCrops28) and 1 rows with a noise off the
+	 *  line and gaps (the rows before the list only with rd.Farms28 0), 2 broadcast (an even scatter, no rows), 3 patches (sprawling
+	 *  clusters) */
+	struct FCrop { uint8 Layout = 0; float Density = 1.f; };
+	TArray<FCrop> Crops;
+	float WobbleM = 0.12f, WobbleScaleM = 9.f, GapScaleM = 6.f, GapBelow = -0.42f, GapSoft = 0.1f, RowJitter = 0.12f;
+	float BroadJitter = 0.45f;
+	float PatchScaleM = 6.f, PatchAbove = 0.02f, PatchSoft = 0.18f, PatchSpacing = 0.85f;
+	/** the thinning toward a field's edge: the share kept from ThinLo (none) to ThinHi (all) of the field's weight without its furrows */
+	float ThinLo = 0.4f, ThinHi = 0.9f;
+	/** the edges' band: a point whose own field weight is MaxField or less with a field of NeedField or more at a 2 m vertex round it */
+	float EdgeSpacingM = 0.75f, EdgeMaxField = 0.42f, EdgeNeedField = 0.55f, EdgeBandM = 3.5f, EdgeKeep = 0.75f, EdgeClumpM = 4.f, EdgeClump = 0.5f, EdgeTrailM = 0.3f, EdgeSlopeMax = 35.f;
+	/** the edges' plants: entries of the farms biome (Density 0, so the scatter passes them by), each by its weight */
+	struct FEdge { int32 Foliage = -1; float Weight = 1.f; uint8 Role = 0; };          // (Role: 0 a weed, 1 a wildflower, 2 a tall grass)
+	TArray<FEdge> Edge;
+	float EdgeWsum = 0.f;
+	int32 Version = 0;
+};
+/** (PR 9) a chunk's samples and lookups, lent to the farms' pass on its worker */
+struct FRDWFarmCtx28
+{
+	const TArray<FRDWSample>& S;
+	const TArray<float>& Z;
+	const TArray<float>& FineSlope;
+	int32 Nv, Nb;
+	double St, X0, Y0, Cm;
+	/** the trails' edge distance (x m, y m, cap m, woody) and the scenery's clearings (x m, y m), as the chunk's own scatter asks */
+	TFunctionRef<double(double, double, double, bool)> TrailEdge;
+	TFunctionRef<bool(double, double)> InClear;
+};
+/** (PR 9) the fields' crops by their layouts and the plants of the fields' edges, on a chunk's worker (rd.Farms28 1 as the job was asked) */
+void RDWildFarms28Chunk(const FRDWildWorld& W, FRDWChunkData& D, const FRDWFarmCtx28& X);
+/** (PR 9) rd.Farms28 (1 by default; 0: the farms as before the list) */
+int32 RDWildFarms28Switch();
 
 /** (PR 3) a chunk's cell of an entry with a neighbourhood rule: kept or not, and the rule's factors for its laying */
 struct FRDWScatter28Own { bool bKeep = false; FRDWLayer28Eval E; };
@@ -186,9 +280,11 @@ int32 RDWildGround28Switch();
 FRDWGroundLayers28 RDWildGround28Weights(const FRDWildWorld& W, const FRDWSample& Q, double X, double Y, float FreshM);
 /** (PR 6) every vertex's layers of a chunk's 2 m grid (Nv x Nv, its samples S with their border of one), on its worker */
 void RDWildGround28Chunk(const FRDWildWorld& W, FRDWChunkData& D, const TArray<FRDWSample>& S, TArray<FRDWGroundLayers28>& Out);
-/** (PR 6) the drawn grid's (M x M) field rows' way and crop (UV0) given to each vertex outside a field (UV3's V 0) from its heaviest
- *  field neighbour across a triangle's edge: a triangle at a field's edge no longer interpolates the crop toward 0 */
-void RDWildGround28Dilate(TArray<FVector2D>& U0, const TArray<FVector2D>& U3, int32 M);
+/** (PR 6's test, RDList28d.cpp) a layer's edge near a point ("1|on x|on y|off x|off y|on|off|cells" or "0|..."), a point well on it, and
+ *  RDWildProbe's -Ground28Find: both, with why the points off it were refused and the jungles' share round the point */
+FString RDWildGround28Find(const FRDWildWorld& W, int32 Layer, double X, double Y, double RadiusM);
+FString RDWildGround28FindOn(const FRDWildWorld& W, int32 Layer, double X, double Y);
+void RDWildGround28FindProbe(const FRDWildWorld& W, int32 Layer, double X, double Y, double RadiusM, FString& Out);
 /** RDWildProbe's -Layers28 (RDList28a.cpp): each biome asked, at a point of it, its square's chunks computed with the switch off, on
  *  with the rules cleared and on with the table's rules; the rules' statistics as lines into Out */
 bool RDWildLayers28Probe(const FRDWildWorld& W, const TArray<FRDWildBiome>& Biomes, const TArray<FString>& Want, double X, double Y, double Half, double ChunkM, double StepM, FString& Out, int32 Trails28);

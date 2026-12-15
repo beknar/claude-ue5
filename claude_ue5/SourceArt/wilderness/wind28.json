@@ -16,5 +16,7 @@
     "MPC_Wind": {"intensity": "Wind_intensity", "dir": "Wind_Direction"}
   },
   "pack_ref": 0.3,
-  "pack_max": 3.0
+  "pack_max": 3.0,
+  "_pack_fade": "a driven material's own fade-out distance (its parameter by name, in the pack's units) raised to at least this where its instance holds less: Wildlands' M_Foliage_01 'Wind Distance' (\"Set Distance in meters to fade out wind\"), 9.4 m on its pines' needles and 0 on their bark, so the pines stood still past 9 m (w28b). An instance of ours over the pack's instance (MI28F_<name>_<crc>), the needles and the bark alike",
+  "pack_fade": {"Wind Distance": 80}
 }
