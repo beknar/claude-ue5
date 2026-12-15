@@ -453,7 +453,15 @@ void RDWildComputeChunk(const FRDWildWorld& W, FRDWChunkData& D)
 	// pumpkins": each field in the chunk planted in rows along its own way, RowM apart, a plant every StepM along a row (the
 	// crop's kinds mixed by their Density), on the world's grid of rows so that a field goes on across the chunks' edges; a
 	// plant where the field is whole (Field 0.5 or more: its hedgerow left bare), off roads, water and steep ground
-	if (W.Biomes.IsValidIndex(W.FarmsBiome) && W.Biomes[W.FarmsBiome].Crops.Num() > 0)
+	// (the list of 2026-12-14's PR 9 (RDList28g.cpp): with rd.Farms28 1 as the job was asked, each crop laid by its layout (rows with a
+	// noise and gaps, broadcast, patches), thinning toward its field's edge, and the edges' weeds, wildflowers and tall grass; 0, the rows
+	// below as before)
+	if (D.Farms28 != 0 && D.FarmRules28.IsValid() && D.FarmRules28->Crops.Num() > 0 && W.Biomes.IsValidIndex(W.FarmsBiome) && W.Biomes[W.FarmsBiome].Crops.Num() > 0)
+	{
+		const FRDWFarmCtx28 Fx{ S, Z, FineSlope, Nv, Nb, St, X0, Y0, Cm, Trail28Edge, InClear };
+		RDWildFarms28Chunk(W, D, Fx);
+	}
+	else if (W.Biomes.IsValidIndex(W.FarmsBiome) && W.Biomes[W.FarmsBiome].Crops.Num() > 0)
 	{
 		const int32 Bi = W.FarmsBiome;
 		const FRDWildBiome& B = W.Biomes[Bi];

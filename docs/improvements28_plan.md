@@ -385,6 +385,31 @@ Its test is `888 farms28 -Light`.
   walkable); the rows' deviation from their line with the switch at 0 and 1; the broadcast crops' cover in a picture;
   pictures from the yard and from 40 m.
 
+Written (branch `l28-farms`, on `l28-base9`): `RD/RDList28g.cpp` (`rd.Farms28`, read with the farms' tables into each chunk's
+job by `StampWildFarms28` beside the other switches; 0 or no tables, the old rows untouched). The crops (`RDWildFarms28Chunk`,
+in place of the old field pass when on): each field's crop by `farms28.json`'s layout: `rows` (peas, beans, corn, potatoes,
+cabbages, sunflowers: the rows of before, each a little off its line by a noise along it (at most 12 cm), gaps where another
+noise along the row is low), `broadcast` (wheat, barley, oats, rye, flax, hemp: a jittered grid on the world's axes as dense as
+the rows were), `patches` (pumpkins: clusters under a noise, bare soil between); every layout thinning toward the field's edge
+by the field's weight without its furrows (0.45 to 0.9); all on the world's grids and the world's functions, so no chunk's edge
+shows. The edges (the same pass): weeds, wildflowers and tall grasses on the world's 0.8 m jittered grid where a field's weight
+is 0.42 or less within 3.5 m of a 2 m vertex of 0.55 or more (the weights read over a border of two vertices round the chunk),
+thinning outward, in clumps, each role's share wandering; off yards, roads, water, terraces, snow, steep ground, the
+scenery's clearings and PR 5's trails; the plants are farms-biome entries with no density that the scatter passes by. The
+farmyard (`LayWildFarm28`, from `SpawnWildFarm11` once the farm's pieces stand; the layout of its buildings, pens, gardens,
+gates and yard things recorded as it is laid): troughs outside a pen's side (a round pen's opposite its gate), a manure heap
+by the barn's, shed's or coop's side wall (else behind a pen), 1 or 2 yard groups on a ring 24 to 31 m round the yard's
+middle, up to 2 gate groups where the farm's footpaths (PR 5) end at its fields, each by the farm's seed, kept off the
+buildings, doors (2.5 m), pens, gates, yard things and fallen fences, on ground with no field, road, water, terrace or
+trail and a foot level within 45 cm, its parts laid on the lowest ground under them and its plants cleared; one instanced
+component a mesh. The fences: each piece of a pen's or garden's fence whole, leaning 5 to 14 degrees, fallen (82, laid on
+the ground, no collision) or missing by a hash of the farm, fence and piece, each fence its own wear (a garden's half).
+The designs were not made by a PCG graph: `977 farmyard` makes them in Python by the same kind of rules (an anchor,
+items set beside it at their kinds' gaps along a direction with a spread, no two footprints meeting; seeded by the
+design's name) and writes them to `SourceArt/wilderness/farmyard28.json`, not `layers28.json` (the brief: this
+feature's rules apart). The tests' hooks `GetWildFarms28Info`, `GetWildFarms28Pieces`, `GetWildFarmCrop28`,
+`RefreshWildFarms28`. `888 farms28`. Not yet built or run; the Done line waits for the test.
+
 ### PR 10: grasslands and meadows (C++ `RDList28h.cpp`; `977 meadows`)
 
 Its test is `888 grass28,meadow28 -Light`.

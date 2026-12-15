@@ -52,6 +52,7 @@ TSharedPtr<const FRDWLayers28, ESPMode::ThreadSafe> RDWildLayers28Build(const TA
 /** rd.WildLayers28 (1 by default; 0: the rules ignored and the scatter's hash the entry's index, the wilds as before the list) */
 int32 RDWildLayers28Switch();
 
+struct FRDWFarms28;          // (PR 9, RDList28g.cpp: below)
 struct FRDWChunkData
 {
 	FIntPoint Coord = FIntPoint::ZeroValue;
@@ -116,7 +117,52 @@ struct FRDWChunkData
 	int32 Ground28 = 0;
 	int32 Ground28Samples = 0;
 	double Ground28Ms = 0.0;
+	/** (PR 9, RDList28g.cpp) rd.Farms28 as the job was asked (StampWildFarms28, on the game thread) and the farms' table it was given; 0
+	 *  (or no table): the fields' crops in their rows as before the list, no plants at their edges. The crops laid by layout, the edges'
+	 *  plants, and the time (ms) */
+	int32 Farms28 = 0;
+	TSharedPtr<const FRDWFarms28, ESPMode::ThreadSafe> FarmRules28;
+	int32 Farms28Crops = 0, Farms28Edge = 0;
+	double Farms28Ms = 0.0;
 };
+
+/** (PR 9, RDList28g.cpp) the farms' rules as a job reads them, made on the game thread from the generator's WildFarmCrops28,
+ *  WildFarmParams28 and WildFarmEdge28 (977 farms) and never changed after */
+struct FRDWFarms28
+{
+	/** a crop's layout (by the farms biome's Crops index): 0 rows as before the list, 1 rows with a noise off the line and gaps, 2
+	 *  broadcast (an even scatter, no rows), 3 patches (sprawling clusters) */
+	struct FCrop { uint8 Layout = 0; float Density = 1.f; };
+	TArray<FCrop> Crops;
+	float WobbleM = 0.12f, WobbleScaleM = 9.f, GapScaleM = 6.f, GapBelow = -0.42f, GapSoft = 0.1f, RowJitter = 0.12f;
+	float BroadJitter = 0.45f;
+	float PatchScaleM = 6.f, PatchAbove = 0.02f, PatchSoft = 0.18f, PatchSpacing = 0.85f;
+	/** the thinning toward a field's edge: the share kept from ThinLo (none) to ThinHi (all) of the field's weight without its furrows */
+	float ThinLo = 0.4f, ThinHi = 0.9f;
+	/** the edges' band: a point whose own field weight is MaxField or less with a field of NeedField or more at a 2 m vertex round it */
+	float EdgeSpacingM = 0.75f, EdgeMaxField = 0.42f, EdgeNeedField = 0.55f, EdgeBandM = 3.5f, EdgeKeep = 0.75f, EdgeClumpM = 4.f, EdgeClump = 0.5f, EdgeTrailM = 0.3f, EdgeSlopeMax = 35.f;
+	/** the edges' plants: entries of the farms biome (Density 0, so the scatter passes them by), each by its weight */
+	struct FEdge { int32 Foliage = -1; float Weight = 1.f; uint8 Role = 0; };          // (Role: 0 a weed, 1 a wildflower, 2 a tall grass)
+	TArray<FEdge> Edge;
+	float EdgeWsum = 0.f;
+	int32 Version = 0;
+};
+/** (PR 9) a chunk's samples and lookups, lent to the farms' pass on its worker */
+struct FRDWFarmCtx28
+{
+	const TArray<FRDWSample>& S;
+	const TArray<float>& Z;
+	const TArray<float>& FineSlope;
+	int32 Nv, Nb;
+	double St, X0, Y0, Cm;
+	/** the trails' edge distance (x m, y m, cap m, woody) and the scenery's clearings (x m, y m), as the chunk's own scatter asks */
+	TFunctionRef<double(double, double, double, bool)> TrailEdge;
+	TFunctionRef<bool(double, double)> InClear;
+};
+/** (PR 9) the fields' crops by their layouts and the plants of the fields' edges, on a chunk's worker (rd.Farms28 1 as the job was asked) */
+void RDWildFarms28Chunk(const FRDWildWorld& W, FRDWChunkData& D, const FRDWFarmCtx28& X);
+/** (PR 9) rd.Farms28 (1 by default; 0: the farms as before the list) */
+int32 RDWildFarms28Switch();
 
 /** (PR 3) a chunk's cell of an entry with a neighbourhood rule: kept or not, and the rule's factors for its laying */
 struct FRDWScatter28Own { bool bKeep = false; FRDWLayer28Eval E; };

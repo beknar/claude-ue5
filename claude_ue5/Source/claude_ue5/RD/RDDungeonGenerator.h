@@ -5820,6 +5820,67 @@ public:
 	 *  (a new layer's vertex: 0.05 or more of it; an old layer's (rock, snow, mud): 0.3 or more, where a new one gives way wholly; a band triangle: a point inside it, where the rows are drawn (its field weight over 0.001),
 	 *  reads a crop none of its field vertices has; between: the same where its field vertices have two crops) */
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List28") FString GetWildGround28Mesh(float MaxM) const;
+
+	// ---- the list of 2026-12-14's PR 9 (RDList28g.cpp, rd.Farms28): the farms (crops by layout, the fields' edges, the farmyard groups,
+	// troughs and manure piles, broken fences and leaning posts)
+	/** 977 farms: each crop's layout, "<crop name>|<before|rows|broadcast|patches>|<density>" */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|Wild") TArray<FString> WildFarmCrops28;
+	/** 977 farms: the numbers, "<key>=<value>" (the rows' noise, the broadcast's jitter, the patches, the thinning, the edges' band, the
+	 *  fences' shares, the groups' counts) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|Wild") TArray<FString> WildFarmParams28;
+	/** 977 farms: the edges' plants, "<mesh path>|<weight>|<role>": entries of the farms biome with Density 0 (the scatter passes them by) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|Wild") TArray<FString> WildFarmEdge28;
+	/** 977 farmyard: the meshes the groups take (hard references, so a cooked game has them); the designs index them */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|Wild") TArray<TObjectPtr<UStaticMesh>> WildFarmMeshes28;
+	/** 977 farmyard: the groups' designs (SourceArt/wilderness/farmyard28.json), "<name>|<use: yard, gate, trough, manure>|<radius m>|
+	 *  <mesh>,<x m>,<y m>,<yaw>,<pitch>,<roll>,<scale>,<collide>;..." in the group's own frame (+X along it) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|Wild") TArray<FString> WildFarmyard28;
+	TSharedPtr<const struct FRDWFarms28, ESPMode::ThreadSafe> WildFarms28Snap;
+	TSharedPtr<struct FRDFarmyard28Set> WildFarmyard28Set;
+	int32 WildFarms28Version = 0;
+	/** a chunk job's farms switch and table, read once as it is asked (from StampWildJob28) */
+	void StampWildFarms28(struct FRDWChunkData& D);
+	/** the farms' tables made again from the properties above (a test that changed them; 977 writes them in the level); the crops' layouts */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List28") int32 RefreshWildFarms28();
+	/** a farmstead's layout in its own frame (m), gathered as its parts are laid, for its troughs, manure and groups: its pens and gardens
+	 *  (u, v, half u, half v; a round one's half v < 0) and their gates' sides (0-3 a pen's, -1 a round pen's (facing the middle), -2 - side
+	 *  a garden's), its buildings (u, v, half x, half y), their yaws and kinds, its doors, its yard things (u, v, radius) */
+	struct FRDFarmLayout28
+	{
+		TArray<FVector4> Pens; TArray<int32> PenGate;
+		TArray<FVector4> Blds; TArray<float> BldYaw; TArray<FName> BldKind;
+		TArray<FVector2D> Doors;
+		TArray<FVector> Things;
+	};
+	/** a piece PR 9 laid (or left out: a fence's missing section), for the tests: its farm, use (yard, gate, trough, manure, fence), design,
+	 *  its instance, its fence state (0 whole, 1 leaning, 2 fallen, 3 missing), where it was asked (cm) and the ground's rules there */
+	struct FRDFarmPiece28
+	{
+		int32 Farm = 0; FName Use; FName Design;
+		TWeakObjectPtr<class UInstancedStaticMeshComponent> Comp; int32 Index = -1;
+		uint8 State = 0; FVector At = FVector::ZeroVector; float RadiusM = 0.f;
+		float TrailM = -1.f, Field = 0.f, Road = 0.f, DoorM = -1.f;
+	};
+	TArray<FRDFarmPiece28> WildFarmPieces28;
+	int32 WildFarms28Groups[4] = { 0, 0, 0, 0 };          // (laid: yard, gate, trough, manure)
+	int32 WildFarms28Refused = 0;
+	TMap<FName, int32> WildFarms28Why;          // (each try refused, by its reason)
+	/** rd.Farms28 on the game thread */
+	bool WildFarms28On() const;
+	/** a fence's piece (its farm, the farm's fence count, the piece along it): 0 whole, 1 leaning (OutDeg its lean), 2 fallen, 3 missing */
+	int32 WildFence28(int32 FarmId, int32 Fence, int32 Piece, bool bGarden, float& OutDeg) const;
+	/** the farmstead's troughs, manure piles and groups (after its parts, before its family) */
+	void LayWildFarm28(ARDWildChunk* C, const FRDWildPlace& P, FRDWildFarmRec& Rec, const FRDFarmLayout28& L);
+	/** tests: "<switch>|<crops with a layout>|<edge plants resolved>|<designs yard>|<gate>|<trough>|<manure>|<meshes>|<pieces recorded>|
+	 *  <groups yard>|<gate>|<trough>|<manure>|<refused>|<fences whole>|<leaning>|<fallen>|<missing>|<table version>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List28") FString GetWildFarms28Info() const;
+	/** tests: every piece recorded within Rm of (Xm, Ym), measured now on its instance: "<farm>|<use>|<design>|<mesh>|<state>|<x cm>|<y cm>|
+	 *  <bottom z cm>|<ground min cm>|<ground max cm>|<tilt deg>|<radius m>|<trail m>|<field>|<road>|<door m>|<shown 0/1>" (a missing
+	 *  fence's: its mesh "-", its place, the ground there) */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List28") TArray<FString> GetWildFarms28Pieces(float Xm, float Ym, float Rm) const;
+	/** tests: the field at a point as PR 9 reads it: "<crop name or ->|<layout 0-3>|<row m>|<step m>|<field angle rad>|<field cell x>|
+	 *  <field cell y>|<field without furrows>|<farm kind>|<edge band 0/1>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List28") FString GetWildFarmCrop28(float Xm, float Ym) const;
 	double WildLod1M16 = 250.0, WildLod2M16 = 500.0;
 	int32 WildRegridMax16 = 4, WildRegridInFlight16 = 0, WildRegrids16 = 0;
 	double WildRegridMsMax16 = 0.0;
