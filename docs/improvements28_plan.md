@@ -717,9 +717,9 @@ Its test is `888 savannah28 -Light`.
   pictures at 5, 20 and 60 m; the shrubs' and rocks' distance to trees and trails against a random scatter's;
   pictures.
 
-Written (branch `l28-savannah`, on `l28-base9`): `977 savannah` from `SourceArt/wilderness/savannah28.json`: its seven
-entries (two more forms of the tall dry grass, the steppes' short dry grass, two shrubs, a second small rock and a
-plains boulder, each mesh chosen by its path and checked to exist, none seen in a picture before the test) appended
+Written (branch `l28-savannah`, on `l28-base9`): `977 savannah` from `SourceArt/wilderness/savannah28.json`: its eight
+entries (two tall wild grasses in clumps and a low clump, the steppes' short dry grass, two shrubs, a second small rock
+and a plains boulder, each mesh chosen by its path and checked to exist) appended
 last to the savannahs' table as savannah-only entries (`bSavannahOnly28`, laid only with `rd.Savannah28` 1, so no other
 entry's salt or plants move with it 0), and its rules on the savannahs' entries' own `SavannahLayer28`
 (`bSavannahRule28`), which `rd.Savannah28`'s table (`WildSavannah28Snap`, built beside `WildLayers28Snap`) takes
@@ -734,7 +734,20 @@ Both new rules are `FRDWScatter28`'s, decided over the chunk's margin. The switc
 `888 savannah28`; `RDWildProbe -Savannah28` (the table without PR 12 against the switch at 0: the same plants; the
 order: the same; the acacias' pairs, slopes, the shrubs' and rocks' distances and the grasses at 0 and 1). Its order:
 `887 data`, `920 meadows`, `926 scenery`, `977 layers`, `977 savannah`, then `977 wind` (the new tall grasses' sway),
-`927 collide fix`, `944 nanite_wild` and `869`. Not yet built or run; the Done line waits for the test.
+`927 collide fix`, `944 nanite_wild` and `869`.
+
+Done (`test_sv28d.json`, a savannah's heart, the switch at 1 against 0): no acacia pair under 15.5 m (one with 0), the
+nearest 18.3 m (6.9); the shrubs' median distance to a tree or a trail 0.44 of random points' (1.10) and the rocks' 0.49
+(0.86); 4663 grasses within 60 m (1034), the tall grass's heights 2.1 to 1 and its colour spread 0.45 (0); the ground
+covered 13 %, 55 % and 67 % at 5, 20 and 60 m (2, 3 and 5 %); the new tall grasses sway. The first rounds: the docks' two
+tall grass forms were wisps 40 to 100 cm across of 73 and 194 vertices, and at 600 a hectare the grass covered 4 % of the
+ground 5 m off: the lake pack's wild grass clumps (1 to 1.7 m) and a 2.2 m low clump took their place, the short grass
+600 to 3000 a hectare; the first trail lay where the savannah was under 0.8 of the blend and the grasslands' gorse (the
+same mesh, no savannah rule) stood in the disc: the trail is sought from a savannah's heart and the shrubs, rocks and
+random points counted where it is 0.8 of the blend; a 2.4 by 2 m box 5 m ahead held one tuft or none (5 by 3 m). The forest
+test ended the editor twice on Lumen's mesh cards' box assertion; `rd.Degen28` (a scan of the game world's primitives,
+0 by default) named the blood system's hidden drops and sprays, scaled 0.0001 (their axes at the engine's SMALL_NUMBER):
+hidden at 1 % since. The renderer's InverseFast ensure is still logged in the wilds (14 to 291 a run), without a crash.
 
 ### PR 13: the jungle dressed (C++ `RDList28k.cpp`; `977 jungle`)
 

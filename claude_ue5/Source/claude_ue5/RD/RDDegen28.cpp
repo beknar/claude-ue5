@@ -54,8 +54,11 @@ namespace
 			*C->GetComponentLocation().ToCompactString());
 	}
 
-	void RDDegen28Scan()
+	void RDDegen28Scan(const UWorld* Game)
 	{
+		// (PR #273's review: each play session logs its own offenders)
+		static TWeakObjectPtr<const UWorld> Last;
+		if (Last.Get() != Game) { Last = Game; RDDegen28Seen.Reset(); RDDegen28Logged = 0; }
 		int32 Comps = 0, Insts = 0;
 		const double T0 = FPlatformTime::Seconds();
 		for (TObjectIterator<UPrimitiveComponent> It; It; ++It)
@@ -112,9 +115,9 @@ namespace
 				const double Now = FPlatformTime::Seconds();
 				if (Now < Next) return true;
 				Next = Now + Every;
-				bool bGame = false;
-				for (const FWorldContext& Wc : GEngine->GetWorldContexts()) if (Wc.World() && Wc.World()->IsGameWorld()) bGame = true;
-				if (bGame) RDDegen28Scan();
+				const UWorld* Game = nullptr;
+				for (const FWorldContext& Wc : GEngine->GetWorldContexts()) if (Wc.World() && Wc.World()->IsGameWorld()) Game = Wc.World();
+				if (Game) RDDegen28Scan(Game);
 				return true;
 			}));
 		}

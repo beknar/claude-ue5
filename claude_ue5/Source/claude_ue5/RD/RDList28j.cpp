@@ -125,7 +125,9 @@ FString ARDDungeonGenerator::GetWildSavannah28Info() const
 				*RDL28jWhat(F.bSavannahRule28 ? F.SavannahLayer28 : F.Layer28));
 		}
 	return FString::Printf(TEXT("%d|%d|%d|%d|%d|%d|%d"), RDWildSavannah28Switch(), WildLayers28Version, Only, Ruled,
-		WildSavannah28Snap.IsValid() ? WildSavannah28Snap->Rules : -1, WildSavannah28Snap.IsValid() ? WildSavannah28Snap->Neigh : -1,
+		// (PR #273's review: the table the jobs take with both switches as they are, rd.Forests28's too: WildLayers28SnapFS28 by default)
+		WildLayers28Pick(RDWildForests28Switch() != 0, true).IsValid() ? WildLayers28Pick(RDWildForests28Switch() != 0, true)->Rules : -1,
+		WildLayers28Pick(RDWildForests28Switch() != 0, true).IsValid() ? WildLayers28Pick(RDWildForests28Switch() != 0, true)->Neigh : -1,
 		WildLayers28Snap.IsValid() ? WildLayers28Snap->Rules : -1) + Rest;
 }
 
@@ -174,7 +176,8 @@ bool RDWildSavannah28Probe(const FRDWildWorld& W, const FRDWildWorld& W0, const 
 	const int32 C0x = FMath::FloorToInt((Px - Half) / ChunkM), C0y = FMath::FloorToInt((Py - Half) / ChunkM);
 	const int32 Nc = FMath::Max(1, FMath::CeilToInt(2.0 * Half / ChunkM));
 	// (0 the table without PR 12 on its own world, 1 rd.Savannah28 0, 2 rd.Savannah28 1, 3 the same in the reverse order one at a time;
-	// each with rd.WildLayers28 1 and rd.Trails28 1, the game's defaults)
+	// each with rd.WildLayers28 1 and rd.Trails28 1; the tables without PR 10's gates and groups and PR 11's forests' table: the
+	// savannahs carry none of them)
 	TArray<FRDWChunkData> Runs[4];
 	double Ms[4] = { 0, 0, 0, 0 };
 	for (int32 R = 0; R < 4; ++R)
