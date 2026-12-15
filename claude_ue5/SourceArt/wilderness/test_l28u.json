@@ -1,0 +1,442 @@
+{
+ "tag": "l28u",
+ "plan": [
+  "layers28",
+  "layers28b"
+ ],
+ "level": "brokenspire",
+ "steps": [
+  {
+   "step": "layers28",
+   "ok": true,
+   "places": {
+    "meadows": {
+     "at_m": [
+      5196,
+      3000
+     ],
+     "off0_n": 1644,
+     "off0_end_n": 1644,
+     "off0_same": true
+    },
+    "pine forests": {
+     "at_m": [
+      31547,
+      -17343
+     ],
+     "off0_n": 543,
+     "off0_end_n": 543,
+     "off0_same": true
+    },
+    "savannahs": {
+     "at_m": [
+      -8000,
+      -13856
+     ],
+     "off0_n": 777,
+     "off0_end_n": 777,
+     "off0_same": true
+    }
+   },
+   "tests": {
+    "noise": {
+     "place": "meadows",
+     "mesh": "SM_Grass_2",
+     "rule": {
+      "noise": {
+       "scale_m": 20,
+       "contrast": 4.0,
+       "threshold": 0.0
+      }
+     },
+     "rules_set": 7,
+     "n_a": 1249,
+     "n_b": 537,
+     "b_not_in_a": 0,
+     "a_not_in_b": 712,
+     "noise_asked": 1249,
+     "a_noise_zero_share": 0.408,
+     "a_noise_one_share": 0.294,
+     "b_at_zero": 0,
+     "b_kept_of_one": 1.0,
+     "b_expected": 548.2,
+     "b_sigma": 7.8
+    },
+    "height": {
+     "place": "meadows",
+     "mesh": "SM_Grass_2",
+     "rule": {
+      "height": {
+       "min_m": 28.752,
+       "max_m": 128.752,
+       "soft_m": 0,
+       "prefer": 1
+      }
+     },
+     "rules_set": 7,
+     "n_a": 1249,
+     "n_b": 623,
+     "b_not_in_a": 0,
+     "a_not_in_b": 626,
+     "median_h": 128.75,
+     "b_measured": 623,
+     "b_over_share": 0.0,
+     "a_over_share": 0.4691,
+     "b_per_a_under": 1.0
+    },
+    "color": {
+     "place": "meadows",
+     "mesh": "SM_Grass_2",
+     "rule": {
+      "color": {
+       "scale_m": 20,
+       "amount": 0.3
+      }
+     },
+     "rules_set": 7,
+     "n_a": 1249,
+     "n_b": 1249,
+     "b_not_in_a": 0,
+     "a_not_in_b": 0,
+     "b_tinted": 1249,
+     "a_tinted": 0,
+     "tint_min": -0.3,
+     "tint_max": 0.3,
+     "tint_p10": -0.1888,
+     "tint_p90": 0.155,
+     "tint_near_diff": 0.017255747126436773,
+     "tint_random_diff": 0.14998829999999996,
+     "pairs": 522,
+     "amount": 0.3
+    },
+    "slope": {
+     "place": "pine forests",
+     "mesh": "SM_EagleFern_01",
+     "rule": {
+      "slope": {
+       "min_deg": -82.89,
+       "max_deg": 7.11,
+       "soft_deg": 0,
+       "prefer": 1
+      }
+     },
+     "rules_set": 8,
+     "n_a": 110,
+     "n_b": 54,
+     "b_not_in_a": 0,
+     "a_not_in_b": 56,
+     "median_slope": 7.11,
+     "b_measured": 51,
+     "b_over_share": 0.0,
+     "a_over_share": 0.2115
+    },
+    "scale": {
+     "place": "savannahs",
+     "mesh": "SM_DryGrassMid_v1",
+     "rule": {
+      "scale": {
+       "scale_m": 15,
+       "min": 0.5,
+       "max": 1.5
+      }
+     },
+     "rules_set": 1,
+     "n_a": 523,
+     "n_b": 523,
+     "b_not_in_a": 0,
+     "a_not_in_b": 0,
+     "ratio_min": 0.4999,
+     "ratio_max": 1.5,
+     "ratio_p10": 0.653,
+     "ratio_p90": 1.2803,
+     "ratio_near_diff": 0.036490356950070274,
+     "ratio_random_diff": 0.2718858266215806,
+     "pairs": 44,
+     "ratio_off_rule": 0,
+     "ratio_checked": 400
+    },
+    "cull": {
+     "place": "savannahs",
+     "mesh": "SM_DryGrassMid_v1",
+     "rule": {
+      "cull_m": 12
+     },
+     "rules_set": 1,
+     "n_a": 523,
+     "n_b": 523,
+     "b_not_in_a": 0,
+     "a_not_in_b": 0,
+     "b_culls": [
+      1200
+     ],
+     "a_culls": [
+      6000
+     ]
+    },
+    "far": {
+     "place": "savannahs",
+     "mesh": "SM_DryGrassMid_v1",
+     "rule": {
+      "far": {
+       "cull_m": 30,
+       "share": 0.4
+      }
+     },
+     "rules_set": 1,
+     "n_a": 523,
+     "n_b": 523,
+     "b_not_in_a": 0,
+     "a_not_in_b": 0,
+     "far_share": 0.4054,
+     "far_culls": [
+      3000
+     ],
+     "rest_culls": [
+      6000
+     ],
+     "a_culls": [
+      6000
+     ]
+    }
+   },
+   "info_level": "1|1|68|274|68;grasslands|SM_Grass_2|noise,scale,paths;grasslands|SM_Grass_3|noise,paths;grasslands|SM_flower_01|paths;grasslands|SM_GorseBushSmall_01|paths,least;meadows|SM_Grass_2|noise,scale,color,curve,paths;meadows|SM_flower_01|noise,curve,paths;meadows|SM_flower_02|noise,curve,paths;meadows|SM_flower_03|noise,curve,paths;meadows|SM_flower_04|noise,curve,paths;meadows|SM_GorseBushFlowerSmall_01|slope,trees,paths,least;farms|SM_Grass_2|paths,edge;savannahs|SM_DryGrassMid_v1|noise,slope,scale,paths;savannahs|SM_Grass_Dry_Tall_01a|noise,far,trees,paths;savannahs|SM_GorseBushSmall_01|cull,paths;savannahs|SM_DryGrassLarge_v1|scale,far,paths;plains|SM_Grass_2|noise,scale,paths;plains|SM_FieldGrass_01a|noise,paths;plains|SM_flower_03|paths;pine forests|SM_Pine_Big_1_|scale,paths;pine forests|SM_Pine_Big_2_|paths;pine forests|SM_Pine_Big_3_|paths;pine forests|SM_Pine_Medium_1_|paths;pine forests|SM_Bush_Pine|paths,least;pine forests|SM_Pine_Fallen|paths;pine forests|SM_EagleFern_01|noise,slope,scale,paths;pine forests|SM_MossClump_01|slope,paths;pine forests|SM_EagleFern_01|noise,slope,scale,paths;temperate autumn forests|SM_AutumnTree01|paths;temperate autumn forests|SM_AutumnTree02|paths;temperate autumn forests|SM_AutumnTree03|paths;temperate autumn forests|SM_AutumnTree04|paths;temperate autumn forests|SM_Dead_Leaves_1|paths;temperate autumn forests|SM_EuropeanBeech_Log_01|paths;temperate autumn forests|SM_EagleFern_02|paths;wetlands|SM_Grass_2|water;boreal pine forest|SM_Pin",
+   "info_restored": "0|14|68|274|68;grasslands|SM_Grass_2|noise,scale,paths;grasslands|SM_Grass_3|noise,paths;grasslands|SM_flower_01|paths;grasslands|SM_GorseBushSmall_01|paths,least;meadows|SM_Grass_2|noise,scale,color,curve,paths;meadows|SM_flower_01|noise,curve,paths;meadows|SM_flower_02|noise,curve,paths;meadows|SM",
+   "build_0": {
+    "streamed": 24,
+    "step_ms_max": 22.9,
+    "frame_build_ms_max": 26.1,
+    "chunk_ms_max": 25.7,
+    "parts": {
+     "ground": 1.7,
+     "collision": 2.1,
+     "water": 0.0,
+     "wade": 0.0,
+     "plants": 0.2,
+     "places": 22.9
+    },
+    "compute_ms": 111.9
+   },
+   "build_1": {
+    "streamed": 24,
+    "step_ms_max": 22.3,
+    "frame_build_ms_max": 25.6,
+    "chunk_ms_max": 24.8,
+    "parts": {
+     "ground": 2.0,
+     "collision": 2.3,
+     "water": 0.0,
+     "wade": 0.0,
+     "plants": 0.2,
+     "places": 22.3
+    },
+    "compute_ms": 145.0
+   },
+   "failed": []
+  },
+  {
+   "step": "layers28b",
+   "ok": true,
+   "tests": {
+    "curve": {
+     "place": "meadows",
+     "mesh": "SM_Grass_2",
+     "at_m": [
+      5250.0,
+      3000.0
+     ],
+     "rule": {
+      "curve": {
+       "radius_m": 6,
+       "amount": 0.8,
+       "sign": 1,
+       "rise_scale": 0.6,
+       "depth_m": 0.1549
+      }
+     },
+     "rules_set": 7,
+     "n_a": 844,
+     "n_b": 602,
+     "b_not_in_a": 0,
+     "depth_m": 0.1549,
+     "kept_hollow": 0.9439,
+     "n_hollow": 392,
+     "kept_rise": 0.25,
+     "n_rise": 132,
+     "scale_rise_median": 0.6785,
+     "scale_hollow_median": 1.0
+    },
+    "water": {
+     "place": "wetlands",
+     "mesh": "SM_Grass_2",
+     "at_m": [
+      17495.2,
+      16524.1
+     ],
+     "rule": {
+      "water": {
+       "dist_m": 8,
+       "soft_m": 0,
+       "near": 1,
+       "far": 0.2
+      }
+     },
+     "rules_set": 7,
+     "n_a": 178,
+     "n_b": 92,
+     "b_not_in_a": 0,
+     "wet_points": 2136,
+     "kept_near": 1.0,
+     "n_near": 56,
+     "kept_far": 0.1711,
+     "n_far": 76
+    },
+    "trees": {
+     "place": "pine forests",
+     "mesh": "SM_EagleFern_01",
+     "at_m": [
+      31500.0,
+      -17250.0
+     ],
+     "rule": {
+      "trees": {
+       "dist_m": 6,
+       "soft_m": 0,
+       "near": 1,
+       "far": 0.15
+      }
+     },
+     "rules_set": 8,
+     "n_a": 521,
+     "n_b": 355,
+     "b_not_in_a": 0,
+     "trees_read": 564,
+     "kept_near_own": 1.0,
+     "n_near_own": 287,
+     "kept_near_other": 1.0,
+     "n_near_other": 4,
+     "kept_far": 0.2158,
+     "n_far": 190
+    },
+    "paths": {
+     "place": "grasslands",
+     "mesh": "SM_Grass_2",
+     "at_m": [
+      4473.3,
+      80.0
+     ],
+     "rule": {
+      "paths": {
+       "dist_m": 3,
+       "soft_m": 2
+      }
+     },
+     "rules_set": 7,
+     "n_a": 397,
+     "n_b": 322,
+     "b_not_in_a": 0,
+     "bed_points": 308,
+     "a_within": 15,
+     "b_within": 0,
+     "b_nearest_m": 3.87,
+     "kept_soft": 0.1923,
+     "n_soft": 26
+    },
+    "least": {
+     "place": "meadows",
+     "mesh": "SM_flower_01",
+     "at_m": [
+      5250.0,
+      3000.0
+     ],
+     "rule": {
+      "least_m": 6
+     },
+     "rules_set": 2,
+     "n_a": 333,
+     "n_b": 223,
+     "b_not_in_a": 0,
+     "a_close": 139,
+     "a_across": 9,
+     "a_nearest": 0.6988919802095485,
+     "b_close": 0,
+     "b_across": 0,
+     "b_nearest": 6.02165508809656,
+     "chunks": [
+      "(20, 11)",
+      "(20, 12)",
+      "(21, 11)",
+      "(21, 12)"
+     ]
+    },
+    "edge": {
+     "place": "farms",
+     "mesh": "SM_Grass_2",
+     "at_m": [
+      655.5,
+      2060.7
+     ],
+     "rule": {
+      "edge": {
+       "lo": 0.02,
+       "hi": 0.3,
+       "soft": 0,
+       "near": 1,
+       "far": 0.15
+      }
+     },
+     "rules_set": 7,
+     "n_a": 472,
+     "n_b": 140,
+     "b_not_in_a": 0,
+     "kept_in": 1.0,
+     "n_in": 47,
+     "kept_out": 0.1878,
+     "n_out": 394,
+     "kept_by_field": 0.717,
+     "n_by_field": 53,
+     "kept_off_field": 0.276,
+     "n_off_field": 250
+    }
+   },
+   "info_level": "1|15|68|274|68;grasslands|SM_Grass_2|noise,scale,paths;grasslands|SM_Grass_3|noise,paths;grasslands|SM_flower_01|paths;grasslands|SM_GorseBushSmall_01|paths,least;meadows|SM_Grass_2|noise,scale,color,curve,paths;meadows|SM_flower_01|noise,curve,paths;meadows|SM_flower_02|noise,curve,paths;meadows|SM_flower_03|noise,curve,paths;meadows|SM_flower_04|noise,curve,paths;meadows|SM_GorseBushFlowerSmall_01|slope,trees,paths,least;farms|SM_Grass_2|paths,edge;savannahs|SM_DryGrassMid_v1|noise,slope,scale,paths;savannahs|SM_Grass_Dry_Tall_01a|noise,far,trees,paths;savannahs|SM_GorseBushSmall_01|cull,paths;savannahs|SM_DryGrassLarge_v1|scale,far,paths;plains|SM_Grass_2|noise,scale,paths;plains|SM_FieldGrass_01a|noise,paths;plains|SM_flower_03|paths;pine forests|SM_Pine_Big_1_|scale,paths;pine forests|SM_Pine_Big_2_|paths;pine forests|SM_Pine_Big_3_|paths;pine forests|SM_Pine_Medium_1_|paths;pine forests|SM_Bush_Pine|paths,least;pine forests|SM_Pine_Fallen|paths;pine forests|SM_EagleFern_01|noise,slope,scale,paths;pine forests|SM_MossClump_01|slope,paths;pine forests|SM_EagleFern_01|noise,slope,scale,paths;temperate autumn forests|SM_AutumnTree01|paths;temperate autumn forests|SM_AutumnTree02|paths;temperate autumn forests|SM_AutumnTree03|paths;temperate autumn forests|SM_AutumnTree04|paths;temperate autumn forests|SM_Dead_Leaves_1|paths;temperate autumn forests|SM_EuropeanBeech_Log_01|paths;temperate autumn forests|SM_EagleFern_02|paths;wetlands|SM_Grass_2|water;boreal pine forest|SM_Pi",
+   "cells": {
+    "1": {
+     "n": 167,
+     "near_sides": 16,
+     "far_sides": 17,
+     "far_per_near": 1.062
+    },
+    "0": {
+     "n": 135,
+     "near_sides": 16,
+     "far_sides": 0,
+     "far_per_near": 0.0
+    }
+   },
+   "order_rules": 68,
+   "order_n": [
+    1291,
+    1291
+   ],
+   "order_same": true,
+   "build_cleared": {
+    "streamed": 24,
+    "frame_build_ms_max": 35.4,
+    "chunk_ms_max": 35.4,
+    "compute_ms": 75.2
+   },
+   "build_level": {
+    "streamed": 24,
+    "frame_build_ms_max": 37.3,
+    "chunk_ms_max": 37.2,
+    "compute_ms": 108.5
+   },
+   "failed": []
+  }
+ ],
+ "windows_hidden": "claude_ue5 - Unreal Editor, Message Log",
+ "square_dyn_res_found": 1,
+ "error": null,
+ "saves_put_back": 1,
+ "windows_shown_again": 2
+}

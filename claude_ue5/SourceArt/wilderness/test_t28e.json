@@ -1,0 +1,816 @@
+{
+ "tag": "t28e",
+ "plan": [
+  "trails28=pine_forests+boreal_pine_forest+taigas+temperate_autumn_forests+temperate_aspen"
+ ],
+ "level": "brokenspire",
+ "steps": [
+  {
+   "step": "trails28",
+   "ok": true,
+   "biomes": {
+    "pine forests": {
+     "find_s": 0.8,
+     "find": "ok|31604.47|-17485.05|2|0.515|0.9301|0.3673|1960944052",
+     "kind": 2,
+     "half": 0.515,
+     "points": 43,
+     "info": "1|4|4279|0|8|10.9|0.3|/Game/RandomDungeon/Wild/M_RD_WildTrail28.M_RD_WildTrail28|113 13 (made 113 13, longest 34 164 ms, mean 3 70 ms)",
+     "plants_1": 0,
+     "plants_1_by": {},
+     "lines_1": 23,
+     "ribbons": "1083|2.50|2.50|0|0|0|4",
+     "c3_1": {
+      "on": 117.2,
+      "sides": 80.8,
+      "c": 0.4502,
+      "s_on": 0.216,
+      "s_sides": 0.356,
+      "s": 0.3919,
+      "dev_on": 22.3,
+      "dev_sides": 19.7,
+      "t": -0.136,
+      "boxes": [
+       [
+        0.459,
+        0.246,
+        0.541,
+        0.754
+       ],
+       [
+        0.144,
+        0.246,
+        0.226,
+        0.754
+       ],
+       [
+        0.774,
+        0.246,
+        0.856,
+        0.754
+       ]
+      ]
+     },
+     "c40_1": {
+      "on": 66.0,
+      "sides": 101.0,
+      "c": 0.3464,
+      "s_on": 0.67,
+      "s_sides": 0.48,
+      "s": -0.3953,
+      "dev_on": 21.5,
+      "dev_sides": 29.0,
+      "t": 0.259,
+      "boxes": [
+       [
+        0.497,
+        0.373,
+        0.503,
+        0.627
+       ],
+       [
+        0.434,
+        0.373,
+        0.44,
+        0.627
+       ],
+       [
+        0.56,
+        0.373,
+        0.566,
+        0.627
+       ]
+      ]
+     },
+     "plants_0": 1,
+     "plants_0_by": {
+      "SM_EagleFern_01": 1
+     },
+     "lines_0": 28,
+     "c3_0": {
+      "on": 121.2,
+      "sides": 81.6,
+      "c": 0.4854,
+      "s_on": 0.301,
+      "s_sides": 0.357,
+      "s": 0.1553,
+      "dev_on": 23.4,
+      "dev_sides": 18.5,
+      "t": -0.2653,
+      "boxes": [
+       [
+        0.459,
+        0.246,
+        0.541,
+        0.754
+       ],
+       [
+        0.144,
+        0.246,
+        0.226,
+        0.754
+       ],
+       [
+        0.774,
+        0.246,
+        0.856,
+        0.754
+       ]
+      ]
+     },
+     "c40_0": {
+      "on": 65.7,
+      "sides": 101.0,
+      "c": 0.3492,
+      "s_on": 0.697,
+      "s_sides": 0.482,
+      "s": -0.445,
+      "dev_on": 20.2,
+      "dev_sides": 29.3,
+      "t": 0.3091,
+      "boxes": [
+       [
+        0.497,
+        0.373,
+        0.503,
+        0.627
+       ],
+       [
+        0.434,
+        0.373,
+        0.44,
+        0.627
+       ],
+       [
+        0.56,
+        0.373,
+        0.566,
+        0.627
+       ]
+      ]
+     },
+     "plants_measured": true,
+     "conds": {
+      "fewer_plants": true,
+      "ribbons_laid": true,
+      "none_buried": true,
+      "none_high": true,
+      "none_down": true,
+      "contrast_3m": true
+     },
+     "contrast_40m": false,
+     "failed": []
+    },
+    "boreal pine forest": {
+     "find_s": 0.6,
+     "find": "ok|50104.37|-20676.04|2|0.512|0.9971|0.0761|4049453237",
+     "kind": 2,
+     "half": 0.512,
+     "points": 59,
+     "info": "1|2|3698|0|11|10.9|0.3|/Game/RandomDungeon/Wild/M_RD_WildTrail28.M_RD_WildTrail28|186 22 (made 186 22, longest 34 269 ms, mean 2 68 ms)",
+     "plants_1": 0,
+     "plants_1_by": {},
+     "lines_1": 34,
+     "ribbons": "974|2.50|2.50|0|0|0|2",
+     "c3_1": {
+      "on": 107.8,
+      "sides": 92.6,
+      "c": 0.164,
+      "s_on": 0.162,
+      "s_sides": 0.213,
+      "s": 0.2388,
+      "dev_on": 3.5,
+      "dev_sides": 15.5,
+      "t": 0.7739,
+      "boxes": [
+       [
+        0.459,
+        0.247,
+        0.541,
+        0.754
+       ],
+       [
+        0.145,
+        0.247,
+        0.227,
+        0.754
+       ],
+       [
+        0.773,
+        0.247,
+        0.854,
+        0.754
+       ]
+      ]
+     },
+     "c40_1": {
+      "on": 111.8,
+      "sides": 122.3,
+      "c": 0.0863,
+      "s_on": 0.159,
+      "s_sides": 0.174,
+      "s": 0.0878,
+      "dev_on": 9.9,
+      "dev_sides": 27.7,
+      "t": 0.6441,
+      "boxes": [
+       [
+        0.497,
+        0.373,
+        0.503,
+        0.627
+       ],
+       [
+        0.434,
+        0.373,
+        0.44,
+        0.627
+       ],
+       [
+        0.56,
+        0.373,
+        0.566,
+        0.627
+       ]
+      ]
+     },
+     "plants_0": 4,
+     "plants_0_by": {
+      "SM_Wild_Birch_A": 1,
+      "SM_HeatherBush_01": 1,
+      "SM_Bearberry_02": 1,
+      "SM_EagleFern_01": 1
+     },
+     "lines_0": 41,
+     "c3_0": {
+      "on": 70.8,
+      "sides": 47.5,
+      "c": 0.4905,
+      "s_on": 0.243,
+      "s_sides": 0.294,
+      "s": 0.1733,
+      "dev_on": 31.1,
+      "dev_sides": 13.3,
+      "t": -1.3486,
+      "boxes": [
+       [
+        0.459,
+        0.247,
+        0.541,
+        0.754
+       ],
+       [
+        0.145,
+        0.247,
+        0.227,
+        0.754
+       ],
+       [
+        0.773,
+        0.247,
+        0.854,
+        0.754
+       ]
+      ]
+     },
+     "c40_0": {
+      "on": 67.5,
+      "sides": 128.4,
+      "c": 0.4741,
+      "s_on": 0.286,
+      "s_sides": 0.164,
+      "s": -0.7413,
+      "dev_on": 29.6,
+      "dev_sides": 28.1,
+      "t": -0.0536,
+      "boxes": [
+       [
+        0.497,
+        0.373,
+        0.503,
+        0.627
+       ],
+       [
+        0.434,
+        0.373,
+        0.44,
+        0.627
+       ],
+       [
+        0.56,
+        0.373,
+        0.566,
+        0.627
+       ]
+      ]
+     },
+     "plants_measured": true,
+     "conds": {
+      "fewer_plants": true,
+      "ribbons_laid": true,
+      "none_buried": true,
+      "none_high": true,
+      "none_down": true,
+      "contrast_3m": true
+     },
+     "contrast_40m": true,
+     "failed": []
+    },
+    "taigas": {
+     "find_s": 1.1,
+     "find": "ok|65624.48|17841.00|2|0.518|-0.1954|0.9807|1984870249",
+     "kind": 2,
+     "half": 0.518,
+     "points": 37,
+     "info": "1|2|3506|0|13|10.9|0.3|/Game/RandomDungeon/Wild/M_RD_WildTrail28.M_RD_WildTrail28|251 31 (made 251 31, longest 34 295 ms, mean 1 82 ms)",
+     "plants_1": 0,
+     "plants_1_by": {},
+     "lines_1": 28,
+     "ribbons": "1166|2.50|2.50|0|0|0|2",
+     "c3_1": {
+      "on": 133.2,
+      "sides": 142.0,
+      "c": 0.062,
+      "s_on": 0.144,
+      "s_sides": 0.205,
+      "s": 0.2972,
+      "dev_on": 8.4,
+      "dev_sides": 17.0,
+      "t": 0.5019,
+      "boxes": [
+       [
+        0.458,
+        0.247,
+        0.54,
+        0.754
+       ],
+       [
+        0.143,
+        0.247,
+        0.226,
+        0.754
+       ],
+       [
+        0.773,
+        0.247,
+        0.855,
+        0.754
+       ]
+      ]
+     },
+     "c40_1": {
+      "on": 130.3,
+      "sides": 161.2,
+      "c": 0.1916,
+      "s_on": 0.149,
+      "s_sides": 0.189,
+      "s": 0.2084,
+      "dev_on": 11.6,
+      "dev_sides": 6.2,
+      "t": -0.8717,
+      "boxes": [
+       [
+        0.497,
+        0.373,
+        0.503,
+        0.627
+       ],
+       [
+        0.434,
+        0.373,
+        0.44,
+        0.627
+       ],
+       [
+        0.56,
+        0.373,
+        0.566,
+        0.627
+       ]
+      ]
+     },
+     "plants_0": 1,
+     "plants_0_by": {
+      "SM_DeadWeed01": 1
+     },
+     "lines_0": 29,
+     "c3_0": {
+      "on": 160.8,
+      "sides": 140.3,
+      "c": 0.1465,
+      "s_on": 0.187,
+      "s_sides": 0.208,
+      "s": 0.1042,
+      "dev_on": 10.3,
+      "dev_sides": 16.7,
+      "t": 0.3818,
+      "boxes": [
+       [
+        0.458,
+        0.247,
+        0.54,
+        0.754
+       ],
+       [
+        0.143,
+        0.247,
+        0.226,
+        0.754
+       ],
+       [
+        0.773,
+        0.247,
+        0.855,
+        0.754
+       ]
+      ]
+     },
+     "c40_0": {
+      "on": 163.7,
+      "sides": 160.2,
+      "c": 0.0216,
+      "s_on": 0.183,
+      "s_sides": 0.19,
+      "s": 0.0356,
+      "dev_on": 6.0,
+      "dev_sides": 6.1,
+      "t": 0.0102,
+      "boxes": [
+       [
+        0.497,
+        0.373,
+        0.503,
+        0.627
+       ],
+       [
+        0.434,
+        0.373,
+        0.44,
+        0.627
+       ],
+       [
+        0.56,
+        0.373,
+        0.566,
+        0.627
+       ]
+      ]
+     },
+     "plants_measured": true,
+     "conds": {
+      "fewer_plants": true,
+      "ribbons_laid": true,
+      "none_buried": true,
+      "none_high": true,
+      "none_down": true,
+      "contrast_3m": true
+     },
+     "contrast_40m": true,
+     "failed": []
+    },
+    "temperate autumn forests": {
+     "find_s": 1.1,
+     "find": "ok|11272.45|-38134.20|2|0.787|0.9875|0.1574|2184895857",
+     "kind": 2,
+     "half": 0.787,
+     "points": 47,
+     "info": "1|2|4167|0|17|10.9|0.3|/Game/RandomDungeon/Wild/M_RD_WildTrail28.M_RD_WildTrail28|322 40 (made 322 40, longest 34 295 ms, mean 1 90 ms)",
+     "plants_1": 0,
+     "plants_1_by": {},
+     "lines_1": 45,
+     "ribbons": "1188|2.50|2.50|0|0|0|2",
+     "c3_1": {
+      "on": 148.1,
+      "sides": 114.0,
+      "c": 0.2997,
+      "s_on": 0.274,
+      "s_sides": 0.505,
+      "s": 0.4561,
+      "dev_on": 12.6,
+      "dev_sides": 23.9,
+      "t": 0.4725,
+      "boxes": [
+       [
+        0.437,
+        0.247,
+        0.562,
+        0.753
+       ],
+       [
+        0.058,
+        0.247,
+        0.183,
+        0.753
+       ],
+       [
+        0.816,
+        0.247,
+        0.941,
+        0.753
+       ]
+      ]
+     },
+     "c40_1": {
+      "on": 139.2,
+      "sides": 140.6,
+      "c": 0.0097,
+      "s_on": 0.319,
+      "s_sides": 0.458,
+      "s": 0.3032,
+      "dev_on": 17.1,
+      "dev_sides": 23.9,
+      "t": 0.2871,
+      "boxes": [
+       [
+        0.495,
+        0.373,
+        0.505,
+        0.627
+       ],
+       [
+        0.427,
+        0.373,
+        0.437,
+        0.627
+       ],
+       [
+        0.563,
+        0.373,
+        0.573,
+        0.627
+       ]
+      ]
+     },
+     "plants_0": 4,
+     "plants_0_by": {
+      "SM_AutumnTree02": 1,
+      "SM_Grass_2": 3
+     },
+     "lines_0": 49,
+     "c3_0": {
+      "on": 128.6,
+      "sides": 95.6,
+      "c": 0.3462,
+      "s_on": 0.464,
+      "s_sides": 0.51,
+      "s": 0.0892,
+      "dev_on": 32.8,
+      "dev_sides": 28.3,
+      "t": -0.1612,
+      "boxes": [
+       [
+        0.437,
+        0.247,
+        0.562,
+        0.753
+       ],
+       [
+        0.058,
+        0.247,
+        0.183,
+        0.753
+       ],
+       [
+        0.816,
+        0.247,
+        0.941,
+        0.753
+       ]
+      ]
+     },
+     "c40_0": {
+      "on": 79.8,
+      "sides": 99.3,
+      "c": 0.1957,
+      "s_on": 0.434,
+      "s_sides": 0.459,
+      "s": 0.0544,
+      "dev_on": 30.5,
+      "dev_sides": 27.2,
+      "t": -0.12,
+      "boxes": [
+       [
+        0.495,
+        0.373,
+        0.505,
+        0.627
+       ],
+       [
+        0.427,
+        0.373,
+        0.437,
+        0.627
+       ],
+       [
+        0.563,
+        0.373,
+        0.573,
+        0.627
+       ]
+      ]
+     },
+     "plants_measured": true,
+     "conds": {
+      "fewer_plants": true,
+      "ribbons_laid": true,
+      "none_buried": true,
+      "none_high": true,
+      "none_down": true,
+      "contrast_3m": true
+     },
+     "contrast_40m": true,
+     "failed": []
+    },
+    "temperate aspen": {
+     "find_s": 0.9,
+     "find": "ok|29619.40|5992.29|2|0.638|0.9784|-0.2065|727624297",
+     "kind": 2,
+     "half": 0.638,
+     "points": 41,
+     "info": "1|3|3102|0|21|10.9|0.3|/Game/RandomDungeon/Wild/M_RD_WildTrail28.M_RD_WildTrail28|388 49 (made 388 49, longest 34 303 ms, mean 1 91 ms)",
+     "plants_1": 0,
+     "plants_1_by": {},
+     "lines_1": 68,
+     "ribbons": "1156|2.50|2.50|0|0|0|3",
+     "c3_1": {
+      "on": 149.5,
+      "sides": 119.0,
+      "c": 0.2557,
+      "s_on": 0.28,
+      "s_sides": 0.486,
+      "s": 0.424,
+      "dev_on": 18.9,
+      "dev_sides": 18.8,
+      "t": -0.0083,
+      "boxes": [
+       [
+        0.449,
+        0.246,
+        0.551,
+        0.754
+       ],
+       [
+        0.105,
+        0.246,
+        0.207,
+        0.754
+       ],
+       [
+        0.793,
+        0.246,
+        0.895,
+        0.754
+       ]
+      ]
+     },
+     "c40_1": {
+      "on": 125.3,
+      "sides": 157.9,
+      "c": 0.2064,
+      "s_on": 0.297,
+      "s_sides": 0.427,
+      "s": 0.3054,
+      "dev_on": 32.9,
+      "dev_sides": 32.6,
+      "t": -0.0075,
+      "boxes": [
+       [
+        0.496,
+        0.373,
+        0.504,
+        0.627
+       ],
+       [
+        0.431,
+        0.373,
+        0.439,
+        0.627
+       ],
+       [
+        0.561,
+        0.373,
+        0.569,
+        0.627
+       ]
+      ]
+     },
+     "plants_0": 4,
+     "plants_0_by": {
+      "SM_Grass_2": 4
+     },
+     "lines_0": 74,
+     "c3_0": {
+      "on": 161.7,
+      "sides": 116.5,
+      "c": 0.3885,
+      "s_on": 0.42,
+      "s_sides": 0.487,
+      "s": 0.1378,
+      "dev_on": 23.7,
+      "dev_sides": 19.2,
+      "t": -0.2353,
+      "boxes": [
+       [
+        0.449,
+        0.246,
+        0.551,
+        0.754
+       ],
+       [
+        0.105,
+        0.246,
+        0.207,
+        0.754
+       ],
+       [
+        0.793,
+        0.246,
+        0.895,
+        0.754
+       ]
+      ]
+     },
+     "c40_0": {
+      "on": 150.7,
+      "sides": 155.5,
+      "c": 0.0309,
+      "s_on": 0.437,
+      "s_sides": 0.43,
+      "s": -0.0151,
+      "dev_on": 28.4,
+      "dev_sides": 34.4,
+      "t": 0.1744,
+      "boxes": [
+       [
+        0.496,
+        0.373,
+        0.504,
+        0.627
+       ],
+       [
+        0.431,
+        0.373,
+        0.439,
+        0.627
+       ],
+       [
+        0.561,
+        0.373,
+        0.569,
+        0.627
+       ]
+      ]
+     },
+     "plants_measured": true,
+     "conds": {
+      "fewer_plants": true,
+      "ribbons_laid": true,
+      "none_buried": true,
+      "none_high": true,
+      "none_down": true,
+      "contrast_3m": true
+     },
+     "contrast_40m": true,
+     "failed": []
+    }
+   },
+   "info0": "1|0|0|0|4|0.0|0.0|/Game/RandomDungeon/Wild/M_RD_WildTrail28.M_RD_WildTrail28|35 4 (made 35 4, longest 34 83 ms, mean 9 41 ms)",
+   "found": [
+    "pine forests",
+    "boreal pine forest",
+    "taigas",
+    "temperate autumn forests",
+    "temperate aspen"
+   ],
+   "info1": "0|0|0|0|21|10.9|0.3|/Game/RandomDungeon/Wild/M_RD_WildTrail28.M_RD_WildTrail28|388 49 (made 388 49, longest 34 303 ms, mean 1 91 ms)",
+   "failed": []
+  }
+ ],
+ "windows_hidden": "claude_ue5 - Unreal Editor, Message Log",
+ "square_dyn_res_found": 1,
+ "shots": [
+  "wd_t28e_trails28_pine_forests_3m_1.png",
+  "wd_t28e_trails28_pine_forests_40m_1.png",
+  "wd_t28e_trails28_pine_forests_3m_0.png",
+  "wd_t28e_trails28_pine_forests_40m_0.png",
+  "wd_t28e_trails28_boreal_pine_forest_3m_1.png",
+  "wd_t28e_trails28_boreal_pine_forest_40m_1.png",
+  "wd_t28e_trails28_boreal_pine_forest_3m_0.png",
+  "wd_t28e_trails28_boreal_pine_forest_40m_0.png",
+  "wd_t28e_trails28_taigas_3m_1.png",
+  "wd_t28e_trails28_taigas_40m_1.png",
+  "wd_t28e_trails28_taigas_3m_0.png",
+  "wd_t28e_trails28_taigas_40m_0.png",
+  "wd_t28e_trails28_temperate_autumn_forests_3m_1.png",
+  "wd_t28e_trails28_temperate_autumn_forests_40m_1.png",
+  "wd_t28e_trails28_temperate_autumn_forests_3m_0.png",
+  "wd_t28e_trails28_temperate_autumn_forests_40m_0.png",
+  "wd_t28e_trails28_temperate_aspen_3m_1.png",
+  "wd_t28e_trails28_temperate_aspen_40m_1.png",
+  "wd_t28e_trails28_temperate_aspen_3m_0.png",
+  "wd_t28e_trails28_temperate_aspen_40m_0.png"
+ ],
+ "error": null,
+ "saves_put_back": 1,
+ "windows_shown_again": 2
+}

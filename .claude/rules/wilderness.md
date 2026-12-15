@@ -589,6 +589,16 @@ A continent of 150 x 150 km round Brokenspire (300 x 300 km until the list of 20
 - **A scatter of whole cells from a corner leaves the far sides bare**: `floor(chunk / spacing)` cells from a chunk's -X / -Y corner
   left up to a spacing on its +X / +Y sides empty of that entry (the forests' pines, 12.65 m every 250 m). It hid as a test's
   "too few near another chunk"; read each entry's spacing against the chunk (`RDWildCells28` stretches it with the rules on).
+- **A drawn water reaches past its last wet sample**: a pine forest's path walked along a river's bank with every point dry by the
+  world's sample, and lay under the river's drawn water in the picture. A thing that must stay dry keeps clear of the water by its
+  width and a margin (a trail: 2.5 m either side), sampled across it.
+- **A rule given only to some entries misses the plants of the others**: the trails' path rule was on the trail biomes' entries, and a
+  boreal path still had the cold steppes' bearberry and the moorland's heather on it, blended in from next door. What a new feature
+  keeps clear, it keeps clear of every entry (a default by kind in the chunk for the entries with no rule of their own).
+- **A picture's measure reads the HUD too, and one measure misses a look**: the side boxes of the trail's pictures took in the HUD's
+  panels and read darker than the middle with no trail at all; with the HUD hidden, brightness alone read 0.05 across a trail plain in
+  the picture and up to 0.45 across grass with none. The trail is grey where grass is green and smooth where a forest floor is mottled:
+  measure each way it differs, each against itself with no trail.
 - **A test of agreement between chunks must be able to fail**: two orders of making gave the same instances even with the margin's
   code taken out (each chunk is a function of the world). Judge the margin by pairs across an edge, measured.
 
