@@ -669,9 +669,9 @@ void RDWildComputeChunk(const FRDWildWorld& W, FRDWChunkData& D)
 		for (int32 I = In.X.Num() - 1; I >= 0; --I)
 		{
 			const FTransform& Tx = In.X[I];
-			const FVector S = Tx.GetScale3D();
-			if (Tx.IsValid() && !Tx.ContainsNaN() && S.GetAbsMin() > 1e-3 && FMath::Abs(Tx.GetRotation().Size() - 1.0) < 1e-3) continue;
-			if (Bad++ == 0) BadS = S;
+			const FVector Sc28 = Tx.GetScale3D();
+			if (Tx.IsValid() && !Tx.ContainsNaN() && Sc28.GetAbsMin() > 1e-3 && FMath::Abs(Tx.GetRotation().Size() - 1.0) < 1e-3) continue;
+			if (Bad++ == 0) BadS = Sc28;
 			In.X.RemoveAt(I, 1, EAllowShrinking::No);
 			if (bTint) In.Tint28.RemoveAt(I, 1, EAllowShrinking::No);
 		}
