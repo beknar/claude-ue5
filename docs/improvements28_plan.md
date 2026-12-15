@@ -406,6 +406,23 @@ The rounds before it changed four things:
   - Its blocks' means do not move, so the decal is now judged by them. The cap is tested at 24: eight times the candidates wanted
     51 there, short of 160.
 
+PR #268's review found these, fixed before the merge:
+- **Trail decals and `rd.Trails28`:** with the trails off, decals were still laid along trails nobody drew. The switch is now part of
+  the kinds' version, so flipping it works the cells out again. The test turns it off on a trail's decal and counts none.
+- **Merged major roads:** both roads keep a line where they were merged, so the shoulders' decals came twice as dense there. A slot
+  whose road point lies within 1 m of an earlier road's line now belongs to that road, as the signs already treated it.
+- **The receivers sweep missed some things:** the road signs' own actors, the generator's waystones, posts, landmarks and lookouts,
+  and a farm's or ruin's parts standing past their chunk's square. All of these are swept now. The test's own measure also changed:
+  it used to count only what the sweep visits, so it could not see a miss. It now reads every primitive in the world whose bounds meet
+  a laid decal's box.
+- **A pack instance's broken base passed the material check:** the stage now recompiles the base after the marker line. The test also
+  reads each material's compile errors from the renderer, not only the log.
+- **The town's square:** it now refuses decals on every tick, not once at laying. A town that loads after its decals (a teleport
+  beside it, a respawn) took them over its streets.
+- **Farms not laid yet:** a chunk whose farmstead is still queued waits, so its floors' clears are there before its decals are laid.
+- **The GPU's cost is measured near the cap:** 30 times the candidates. It was measured with 6 decals laid.
+- **The cap check:** it no longer asks for the pool's size, which never shrinks.
+
 ### PR 8: wind in the trees and tall grass (`977 wind`; C++ `RDList28f.cpp`)
 
 Its test is `888 wind28 -Light`.
