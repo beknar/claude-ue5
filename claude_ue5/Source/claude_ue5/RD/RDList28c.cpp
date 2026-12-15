@@ -40,6 +40,7 @@ namespace
 }
 
 int32 RDWildTrails28Switch() { return CVarRDTrails28.GetValueOnAnyThread(); }
+TAutoConsoleVariable<int32> CVarRDTrailRibbons28(TEXT("rd.TrailRibbons28"), 1, TEXT("The trails' ribbons shown (1), or hidden (0: the trails still keep the plants off them; the test's picture of the ground without the ribbon)"));
 
 // ================================================================================================ the trails' store
 /** one trail: its line (world m), the running length at each point, its half width (m), its kind (0 a farmstead's footpath, 1 an animal
@@ -324,8 +325,9 @@ namespace
 		return Out;
 	}
 
-	/** a trail checked again every 1.5 m (the world's sample and the discs) and cut where it fails; the pieces of MinLen or more kept, each
-	 *  fading where it was cut (unless at a road's band: it joins the road there), simplified to 20 cm */
+	/** a trail checked again every 1.5 m (the world's sample and the discs, and no water within its half width and 2.5 m to either side:
+	 *  a river's or lake's drawn water reaches past the last wet sample, and a trail along a bank lay under it) and cut where it fails; the
+	 *  pieces of MinLen or more kept, each fading where it was cut (unless at a road's band: it joins the road there), simplified to 20 cm */
 	void RDL28cVerifyAdd(const FRDWildWorld& W, FRDL28cObst& O, const FRDWTrail28& T, float FieldMax, double MinLen, FRDWTrailSet28& Set)
 	{
 		if (T.P.Num() < 2) return;
@@ -343,6 +345,17 @@ namespace
 			FRDWSample S;
 			const int32 G = RDL28cGround(W, D[I].X, D[I].Y, S, FieldMax, 0.08f);
 			Bad[I] = G == 2 ? 2 : G != 0 ? 1 : (O.Blocked(D[I]) ? 1 : 0);
+			if (Bad[I] == 0)
+			{
+				const FVector2D Tg = (D[FMath::Min(I + 1, D.Num() - 1)] - D[FMath::Max(I - 1, 0)]).GetSafeNormal();
+				const FVector2D Nr(-Tg.Y, Tg.X);
+				const double Clear = T.HalfW + 2.5;
+				for (const double Sd : { -Clear, Clear })
+				{
+					FRDWSample Sw; W.Sample(D[I].X + Nr.X * Sd, D[I].Y + Nr.Y * Sd, Sw, false);
+					if (Sw.WaterKind != 0) { Bad[I] = 1; break; }
+				}
+			}
 		}
 		auto NoCheck = [](const FVector2D&, const FVector2D&) { return true; };
 		int32 S0 = -1;
@@ -1025,6 +1038,12 @@ void ARDDungeonGenerator::TickWildTrails28(float Dt, const FVector2D& Her)
 			if (!Rc) continue;
 			Rc->bPending = false;
 			if (!bOn || Rc->Want != J->Key) continue;
+			{
+				// (its chunk gone or being made again since the job was asked: dropped; the record goes on the next pass)
+				TObjectPtr<ARDWildChunk>* Cp = WildChunks.Find(J->Coord);
+				const ARDWildChunk* Cc = Cp ? Cp->Get() : nullptr;
+				if (!IsValid(Cc) || Cc->bMaking) continue;
+			}
 			const double T0 = FPlatformTime::Seconds();
 			++R.Built; R.BuildMsMax = FMath::Max(R.BuildMsMax, J->Ms);
 			Rc->Key = J->Key;
@@ -1044,13 +1063,18 @@ void ARDDungeonGenerator::TickWildTrails28(float Dt, const FVector2D& Her)
 			P->SetWorldLocationAndRotation(J->Org, FRotator::ZeroRotator);
 			P->CreateMeshSection(0, J->V, J->T, J->Nr, J->UV, J->Col, J->Tan, false);
 			if (WildTrailMaterial28) P->SetMaterial(0, WildTrailMaterial28);
-			P->SetVisibility(true);
+			P->SetVisibility(CVarRDTrailRibbons28.GetValueOnGameThread() != 0);
 			Rc->Comp = P; Rc->Tris = J->T.Num() / 3;
 			++R.Applied; R.ApplyMsMax = FMath::Max(R.ApplyMsMax, (FPlatformTime::Seconds() - T0) * 1000.0);
 			break;
 		}
 	}
 	if (!bOn) { if (R.Recs.Num() > 0) ReleaseWildTrails28(); return; }
+	{
+		const bool bShow = CVarRDTrailRibbons28.GetValueOnGameThread() != 0;
+		for (auto& Kv : R.Recs)
+			if (UProceduralMeshComponent* P = Kv.Value.Comp.Get()) if (Kv.Value.Tris > 0 && P->IsVisible() != bShow) P->SetVisibility(bShow);
+	}
 	R.Timer -= Dt;
 	if (R.Timer > 0.f) return;
 	R.Timer = 0.25f;

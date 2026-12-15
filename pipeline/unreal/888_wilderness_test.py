@@ -12607,15 +12607,34 @@ def t28_box(wpts):
 
 def t28_contrast(fp, pt, d, half, z_cm, side_m, len_m):
     """the luma on the trail against beside it in a picture from above: a box over the trail's middle third across (len_m along it) and
-    one each side side_m past its edge; (on, sides' mean, |on - sides| / sides)"""
+    one each side side_m past its edge; (on, sides' mean, |on - sides| / sides), how much less saturated the middle is ("s": the worn
+    earth is grey where the grass is green, and its brightness can be the grass's: luma alone read 0.05 across a trail plain in the
+    picture and 0.1 across grass with none) and how much smoother ("t", the luma's deviation: a forest's floor with no trail is mottled
+    by the trees' shadows, which the trail's own clearing takes away)"""
     nx, ny = -d[1], d[0]
     def quad(cx, cy, w_):
         return [V((cx + a_ * d[0] * len_m + b_ * nx * w_) * 100.0, (cy + a_ * d[1] * len_m + b_ * ny * w_) * 100.0, z_cm) for a_ in (-0.5, 0.5) for b_ in (-1, 1)]
     on_b = t28_box(quad(pt[0], pt[1], half / 3.0))
     sides = [t28_box(quad(pt[0] + s_ * nx * (half + side_m), pt[1] + s_ * ny * (half + side_m), half / 3.0)) for s_ in (-1, 1)]
     if not fp or not on_b or None in sides: return None
-    on = png_stats(fp, on_b)[0]; sd = sum(png_stats(fp, b_)[0] for b_ in sides) / 2.0
-    return {"on": round(on, 1), "sides": round(sd, 1), "c": round(abs(on - sd) / max(sd, 1.0), 4), "boxes": [[round(v_, 3) for v_ in on_b]] + [[round(v_, 3) for v_ in b_] for b_ in sides]}
+    st_on = png_stats(fp, on_b); st_sd = [png_stats(fp, b_) for b_ in sides]
+    on = st_on[0]; sd = sum(s_[0] for s_ in st_sd) / 2.0
+    dv_on = st_on[1]; dv_sd = sum(s_[1] for s_ in st_sd) / 2.0
+    def sat(rgb):
+        return (max(rgb) - min(rgb)) / max(max(rgb), 1.0)
+    rgb_on = kit().rgb_mean(fp, on_b, 2)
+    s_on = sat(rgb_on); s_sd = sum(sat(kit().rgb_mean(fp, b_, 2)) for b_ in sides) / 2.0
+    return {"on": round(on, 1), "rgb_on": [round(v_, 1) for v_ in rgb_on], "sides": round(sd, 1), "c": round(abs(on - sd) / max(sd, 1.0), 4),
+            "s_on": round(s_on, 3), "s_sides": round(s_sd, 3), "s": round((s_sd - s_on) / max(s_sd, 0.02), 4),
+            "dev_on": round(dv_on, 1), "dev_sides": round(dv_sd, 1), "t": round((dv_sd - dv_on) / max(dv_sd, 1.0), 4),
+            "boxes": [[round(v_, 3) for v_ in on_b]] + [[round(v_, 3) for v_ in b_] for b_ in sides]}
+
+
+def t28_seen(c1, c0):
+    """a trail told from the ground beside it by one measure at least (its brightness's difference, how much less saturated, how much
+    smoother): with it 0.15 or more and 0.08 more than the same boxes read with no trail (each measure against itself: taking the larger
+    of two each way failed a pine forest's trail plain in its saturation, its shadows' brightness the larger with no trail)"""
+    return any(c1.get(k_, 0.0) >= 0.15 and c1.get(k_, 0.0) >= c0.get(k_, 0.0) + 0.08 for k_ in ("c", "s", "t"))
 
 
 def t28_ribbons_settle(pt, sec=25.0):
@@ -12637,9 +12656,11 @@ def step_trails28():
     other trail or road near) and she put on it. With rd.Trails28 1: the plants standing on it (within its half width of its line,
     within 12 m) counted, its ribbon's vertices against the drawn ground under them (GetWildTrailRibbons28: none under it, none over
     10 cm, no triangle facing down), and two pictures from straight above (3 m and 40 m, her body hidden, the trail up the picture) read
-    across it (the luma on it against beside it). Then rd.Trails28 0, the chunks made again: the same count and pictures. Ok: in every
-    biome a trail found, fewer plants on it with the switch (a quarter or less where there were 4 or more), the ribbons on the ground,
-    a contrast across it at 3 m greater with the switch than without, and in most biomes at 40 m too"""
+    across it (its brightness, saturation and smoothness against beside it), the 3 m one again with the ribbons hidden
+    (rd.TrailRibbons28 0). Then rd.Trails28 0, the chunks made again: the same count and pictures. Ok: in every biome a trail found,
+    fewer plants on it with the switch (a quarter or less where there were 4 or more), the ribbons on the ground, the trail's middle
+    another colour with its ribbon than with it hidden, a contrast across it at 3 m greater with the switch than without, and in most
+    biomes at 40 m too"""
     g = G["gen"]; res = {"biomes": {}}; ok = False; quiet(True)
     want = G.get("look_only") or [b for b, _ in T28_BIOMES]
     kinds = dict(T28_BIOMES)
@@ -12674,25 +12695,44 @@ def step_trails28():
                 if sw: r["ribbons"] = str(g.get_wild_trail_ribbons28(pt[0], pt[1], 30.0))
                 sz = sample(*pt)["z"]
                 G["pawn"].set_actor_hidden_in_game(True)
+                hud = G["pc"].get_hud(); hud.set_editor_property("show_hud", False)
                 try:
                     for up, side, ln in ((3.0, 0.8, 1.2), (40.0, 3.0, 8.0)):
                         # (straight down, the picture's top toward the trail's way: the trail runs up the picture, its sides left and right)
                         g.view_from_above28(pt[0], pt[1], up, yaw); yield from rwait(2.5)
                         fp = yield from shot_wait13(f"trails28_{bn.replace(' ', '_')}_{int(up)}m_{sw}")
                         r[f"c{int(up)}_{sw}"] = t28_contrast(fp, pt, d, tr[1], sz, side, ln)
+                        if sw and up < 10.0:
+                            # (the same view with the ribbons hidden (rd.TrailRibbons28 0) and the plants still off the trail: the
+                            # ribbon's own colour against the bare drawn ground's, so the picture's difference is not the plants' alone)
+                            q27_cvar("rd.TrailRibbons28", 0); yield from rwait(2.0)
+                            try:
+                                fph = yield from shot_wait13(f"trails28_{bn.replace(' ', '_')}_{int(up)}m_1h")
+                                r["c3_1h"] = t28_contrast(fph, pt, d, tr[1], sz, side, ln)
+                            finally:
+                                q27_cvar("rd.TrailRibbons28", 1)
+                            yield from rwait(1.0)
                 finally:
                     g.view_from_above28(0.0, 0.0, 0.0, 0.0)
-                    G["pawn"].set_actor_hidden_in_game(False)
+                    G["pawn"].set_actor_hidden_in_game(False); hud.set_editor_property("show_hud", True)
             rb = r.get("ribbons", "").split("|")
             c3 = [r.get("c3_1"), r.get("c3_0")]; c40 = [r.get("c40_1"), r.get("c40_0")]
             n1, n0 = r.get("plants_1", 0), r.get("plants_0", 0)
-            r["conds"] = {"fewer_plants": n1 < n0 and (n0 < 4 or n1 <= 0.25 * n0),
+            # (no plant on the trail's line with the switch off: nothing to take away there, said so, not failed)
+            r["plants_measured"] = n0 > 0
+            r["conds"] = {"fewer_plants": (n1 < n0 and (n0 < 4 or n1 <= 0.25 * n0)) if n0 > 0 else n1 == 0,
                           "ribbons_laid": len(rb) > 6 and int(rb[0]) > 0,
                           "none_buried": len(rb) > 6 and int(rb[3]) == 0,
                           "none_high": len(rb) > 6 and int(rb[4]) == 0,
                           "none_down": len(rb) > 6 and int(rb[5]) == 0,
-                          "contrast_3m": None not in c3 and c3[0]["c"] > c3[1]["c"]}
-            r["contrast_40m"] = None not in c40 and c40[0]["c"] > c40[1]["c"]
+                          # (the trail told from the ground beside it by its brightness or its colour, by more than the same boxes
+                          # differ with no trail: the greater of the two measures each way)
+                          "contrast_3m": None not in c3 and t28_seen(c3[0], c3[1]),
+                          # (the ribbon drawn: the trail's middle another colour with it than with it hidden, 8 or more of 255)
+                          "ribbon_drawn": bool(r.get("c3_1") and r.get("c3_1h")) and
+                                          math.dist(r["c3_1"]["rgb_on"], r["c3_1h"]["rgb_on"]) >= 8.0}
+            if r.get("c3_1") and r.get("c3_1h"): r["ribbon_rgb_dist"] = round(math.dist(r["c3_1"]["rgb_on"], r["c3_1h"]["rgb_on"]), 1)
+            r["contrast_40m"] = None not in c40 and t28_seen(c40[0], c40[1])
             r["failed"] = [k for k, v_ in r["conds"].items() if not v_]
         found = [b for b in want if res["biomes"].get(b, {}).get("find", "").startswith("ok")]
         res["found"] = found
@@ -12708,7 +12748,8 @@ def step_trails28():
         res["error"] = str(e_) + traceback.format_exc()[-800:]
     finally:
         try:
-            q27_cvar("rd.Trails28", 1); G["gen"].view_from_above28(0.0, 0.0, 0.0, 0.0); G["pawn"].set_actor_hidden_in_game(False)
+            q27_cvar("rd.Trails28", 1); q27_cvar("rd.TrailRibbons28", 1); G["gen"].view_from_above28(0.0, 0.0, 0.0, 0.0); G["pawn"].set_actor_hidden_in_game(False)
+            G["pc"].get_hud().set_editor_property("show_hud", True)
         except Exception: pass
         quiet(False)
     res.setdefault("failed", [])
