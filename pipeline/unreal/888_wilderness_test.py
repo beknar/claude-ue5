@@ -13086,6 +13086,24 @@ def d28_changed(on_p, off_p, box):
     return round(ci / max(ni, 1), 4), round(co / max(no, 1), 4), ni
 
 
+def d28_blocks(on_p, off_p, box, blk=16, thr=8.0):
+    """the share of the box's 16-pixel blocks whose mean luma changed by more than 8 between the two pictures: the ground's fine texture
+    moves by a pixel between two pictures of the same view (d28e: 20 to 40 % of the pixels of a decal pictured twice changed by more
+    than 6), its blocks' means do not"""
+    x0, y0, x1, y1 = box
+    a = kit().pixels(on_p, box); b = kit().pixels(off_p, box)
+    h = min(len(a), len(b)); w = min(len(a[0]), len(b[0])) if h else 0
+    n = ch = 0
+    for by in range(0, h - blk + 1, blk):
+        for bx in range(0, w - blk + 1, blk):
+            sa = sb = 0.0
+            for j in range(by, by + blk):
+                ra, rb = a[j], b[j]
+                for i in range(bx, bx + blk): sa += ra[i]; sb += rb[i]
+            n += 1; ch += abs(sa - sb) / (blk * blk) > thr
+    return round(ch / max(n, 1), 4), n
+
+
 def d28_gpu(sec=4.0):
     """the GPU's frame (RHIGetGPUFrameCycles, as the square map reads it) over sec of real time: its median (ms)"""
     vals = []; t0 = time.time()
@@ -13168,7 +13186,10 @@ def step_decals28():
             rk["laid_n"] = len(near); rk["laid_other_kinds"] = sum(1 for l in d28_lines(80.0) if l["kind"] != k["name"])
             rk["decal"] = mine
             rk["off_m"] = round(math.hypot(mine["x"] / 100.0 - sx, mine["y"] / 100.0 - sy), 2) if mine else None
-            if not mine or rk["off_m"] > 1.5: continue
+            # (a gate's decals are spread round it and the one the finder names can stand on a yard building's floor (refused by its
+            # middle): the nearest laid within the spread, 5 m (d28e: 3.5 m))
+            rk["near_m"] = 5.0 if k["at"] == "gate" else 1.5
+            if not mine or rk["off_m"] > rk["near_m"]: continue
             G["pawn"].set_actor_hidden_in_game(True)
             try:
                 yield from rwait(1.5)
@@ -13203,8 +13224,10 @@ def step_decals28():
                 finally:
                     g28_plants(True); G["pawn"].set_actor_hidden_in_game(False); hud.set_editor_property("show_hud", True)
                 if bbox and b_on and b_on2 and b_off:
-                    rk["inside"], rk["band"], rk["inside_px"] = d28_changed(b_on, b_off, bbox)
-                    rk["noise"] = d28_changed(b_on, b_on2, bbox)[0]
+                    rk["px_inside"], rk["px_band"], rk["inside_px"] = d28_changed(b_on, b_off, bbox)
+                    rk["px_noise"] = d28_changed(b_on, b_on2, bbox)[0]
+                    rk["inside"], rk["blocks"] = d28_blocks(b_on, b_off, bbox)
+                    rk["noise"] = d28_blocks(b_on, b_on2, bbox)[0]
             if first_area is None and k["at"] not in ("road", "road_edge", "gate", "trail"): first_area = (st[0], st[1], k["name"])
         q27_cvar("rd.WildDecals28Only", "all")
         # ---- every kind at the first area kind's place: the cap, the same marks after 200 m, the receivers, the GPU's frame
@@ -13258,11 +13281,11 @@ def step_decals28():
             if not rk.get("found") and k["at"] == "trail":
                 rk["judged"] = "NOT JUDGED: no trail found (PR 5 lays them)"; continue
             conds[f"{n}_found"] = bool(rk.get("found"))
-            conds[f"{n}_laid_there"] = rk.get("off_m") is not None and rk["off_m"] <= 1.5
+            conds[f"{n}_laid_there"] = rk.get("off_m") is not None and rk["off_m"] <= rk.get("near_m", 1.5)
             conds[f"{n}_only_its_kind"] = rk.get("laid_other_kinds", 1) == 0
             conds[f"{n}_off_none"] = rk.get("laid_when_off", 1) == 0
-            # (the base colour inside the decal's box changed against the decal pictured twice: 4 % of its pixels or more, three times its
-            # noise and 1 % more)
+            # (the base colour inside the decal's box changed against the decal pictured twice: 4 % of its 16-pixel blocks or more, three
+            # times its noise and 1 % more)
             conds[f"{n}_seen"] = rk.get("inside", 0) >= 0.04 and rk.get("inside", 0) >= 3.0 * rk.get("noise", 1) + 0.01
         conds["area_place"] = first_area is not None
         if first_area:
