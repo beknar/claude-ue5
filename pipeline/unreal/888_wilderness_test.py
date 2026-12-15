@@ -12819,8 +12819,13 @@ def step_ground28():
     sw0 = unreal.SystemLibrary.get_console_variable_int_value("rd.Ground28")
     hour0 = g.get_town_hour(); start = G["pawn"].get_actor_location()
     hud = G["pc"].get_hud()
+    # (the base colour buffer is drawn only under TSR: ShowFlag.VisualizeBuffer with DLSS as the upscaler failed DLSS's assertion (its
+    # screen percentage method not TemporalUpscale) and took the editor down twice. rd.Upscaler sets it for the session without keeping
+    # it; the choice found is set back in the finally)
+    up0 = int(str(g.get_upscaler31()).split("|")[0]); res["upscaler0"] = up0
     try:
         yield from wait_ready(90)
+        if up0 != 0: unreal.SystemLibrary.execute_console_command(G["w"], "rd.Upscaler 0"); yield from rwait(2.0)
         g.set_town_hour(12.0); g.set_weather(1, True)
         # ---- the places: each layer's start, then its edge
         starts = {"litter": clear_spot("temperate autumn forests") or clear_spot("pine forests"), "tilled": clear_spot("farms")}
@@ -12902,6 +12907,7 @@ def step_ground28():
         q27_cvar("rd.Ground28", sw0)
         try:
             unreal.SystemLibrary.execute_console_command(G["w"], "ShowFlag.VisualizeBuffer 0")
+            if up0 != 0: unreal.SystemLibrary.execute_console_command(G["w"], "rd.Upscaler %d" % up0)
             g28_plants(True); G["pawn"].set_actor_hidden_in_game(False); hud.set_editor_property("show_hud", True)
             g.set_town_hour(hour0 if hour0 >= 0 else 12.0); g.set_weather(1, True)
             g.wild_drop_all(); g.wild_put_her(start.x / 100.0, start.y / 100.0)
