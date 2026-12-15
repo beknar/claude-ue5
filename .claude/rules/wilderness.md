@@ -703,3 +703,13 @@ A continent of 150 x 150 km round Brokenspire (300 x 300 km until the list of 20
   2.2 to 4.4.
 - **A picture's control is the same box twice**: a box beside the tree moved with the grass and the clouds (4.6 against the
   tree's 9.0). Picture it shown, hidden and shown again, and judge the change against the two shown.
+
+## The forests (the list of 2026-12-14's PR 11: `977 forests`, `RD/RDList28i.cpp`, `888 forest28`)
+
+- **A control must meet what it controls for**: a capsule swept 15 m beside the forest path, to show the sweep meets
+  trees, crossed none in two forests (a 24 m line 70 cm wide meets 0.6 trunks at their density). Swept through the
+  nearest trunks, it met every one.
+- **The curvature rule's depth is the forests' too**: at 1 m deep the hollow rule moved the pines nothing (1.05 against
+  1.04), the forests' 20 m hollows being 15 to 50 cm; at 0.3 m and 0.7 strong, 2.7 against 1.1.
+- **A band near the trees is a small share of a circle**: within 2.5 m of a sparse autumn forest's trees, a 40 m circle
+  held 6 undergrowth plants and a 60 m one 13; read over 80 m (and the trees with it), 20.
