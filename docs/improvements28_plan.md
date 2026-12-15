@@ -325,6 +325,14 @@ Its test is `888 decals28 -Light`.
   on and off where it lies; the cap held; the same marks at the same places after she leaves and comes back; the GPU's
   time with and without.
 
+Written (branch `l28-decals`, on `l28-base`): `RD/RDList28e.cpp`, `FRDWildDecal28` and the generator's `WildDecals28`, the
+`bReceivesDecals` off on the wilds' instanced components where they are made (`RDWildGame.cpp`, `RDList28a.cpp`'s
+`WildInstComp28`) and the rest swept, `layers28.json`'s `decal_looks` and `decals` (ten kinds of eight looks), `wild_decals28.py`,
+`977 decals`, `888 decals28`. The placements are a road's line (the dirt roads), a major road's shoulder, a farmstead's gate,
+under trees, by water, in hollows, a field's headland, PR 5's trails and anywhere; "under a trough" is not one (the troughs
+are laid in play by the farmsteads' designs, not by the world's model, so no place for them is a function of the seed).
+Not yet built or run; the Done line waits for the test.
+
 ### PR 8: wind in the trees and tall grass (`977 wind`; C++ `RDList28f.cpp`)
 
 Its test is `888 wind28 -Light`.
