@@ -29,8 +29,6 @@
   {"path": "/Game/BefourStudios/RiversideEuropeanVillage/Meshes/Foliage/SM_NettleA", "kind": "grass", "height_m": 0.75, "weight": 0.8, "role": "weed", "why": "nettles: the weed of field margins and muck heaps"},
   {"path": "/Game/BefourStudios/RiversideEuropeanVillage/Meshes/Foliage/SM_NettleB", "kind": "grass", "height_m": 0.7, "weight": 0.6, "role": "weed", "why": "the second nettle"},
   {"path": "/Game/PureNature_Meadows/Models/Plants/Meshes/SM_Daisy", "kind": "flower", "height_m": 0.4, "weight": 0.9, "role": "flower", "why": "ox-eye daisies, a wildflower of hedge banks and field edges"},
-  {"path": "/Game/PureNature_Meadows/Models/Plants/Meshes/SM_CommonYellow", "kind": "flower", "height_m": 0.45, "weight": 0.8, "role": "flower", "why": "a yellow meadow flower (buttercup-like)"},
-  {"path": "/Game/PureNature_Meadows/Models/Plants/Meshes/SM_CommonBlue", "kind": "flower", "height_m": 0.5, "weight": 0.6, "role": "flower", "why": "a blue wildflower (cornflower-like, the cornfield weed)"},
   {"path": "/Game/Medieval_Mansion/Meshes/Props/SM_Poppy", "kind": "flower", "height_m": 0.55, "weight": 0.8, "role": "flower", "why": "the field poppy, the cornfield's own weed"},
   {"path": "/Game/Medieval_Mansion/Meshes/Props/SM_Dandelion", "kind": "flower", "height_m": 0.25, "weight": 0.5, "role": "flower", "why": "dandelions of the margins"},
   {"path": "/Game/PureNature_Meadows/Models/Plants/Meshes/SM_GrassMeadows1", "kind": "grass", "height_m": 1.0, "weight": 1.4, "role": "tall", "why": "a tall meadow grass for the uncut margin (977 wind sways it, 80 cm or more)"},

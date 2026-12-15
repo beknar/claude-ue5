@@ -13784,6 +13784,20 @@ def f28_px_per_m(x_m, y_m, z_cm, ang):
     return math.hypot((out[1].x - out[0].x) / vs.x * 1280.0, (out[1].y - out[0].y) / vs.y * 720.0)
 
 
+def f28_open(x_cm, y_cm):
+    """nothing over a spot and 80 cm round it within 15 m (no roof, no wall's top): a stand point for a picture under the sky"""
+    z = g_ground_z28(x_cm, y_cm)
+    for dx, dy in ((0, 0), (80, 0), (-80, 0), (0, 80), (0, -80)):
+        h = unreal.SystemLibrary.line_trace_single(G["w"], V(x_cm + dx, y_cm + dy, z + 150.0), V(x_cm + dx, y_cm + dy, z + 1500.0),
+                                                   unreal.TraceTypeQuery.ECC_VISIBILITY, False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
+        if h and h.to_tuple()[0]: return False
+    return True
+
+
+def g_ground_z28(x_cm, y_cm):
+    return G["gen"].wild_ground_z(V(x_cm, y_cm, 0))
+
+
 def f28_groups(pcs):
     """the groups among the pieces: a farm's pieces of one use and design within twice the design's radius of each other"""
     gs = []
@@ -13957,10 +13971,20 @@ def step_farms28():
                     gy = next((g_ for g_ in f28_groups(passes.get((1, fid), [])) if g_["use"] == "yard"), None)
                     tx, ty = (gy["parts"][0]["x"] / 100.0, gy["parts"][0]["y"] / 100.0) if gy else (fx + 25.0, fy)
                     dx_, dy_ = tx - fx, ty - fy; dn = math.hypot(dx_, dy_) or 1.0
-                    st_at = V((tx - dx_ / dn * 9.0) * 100.0, (ty - dy_ / dn * 9.0) * 100.0, 0)
-                    put(st_at, yaw=math.degrees(math.atan2(dy_, dx_)), z=g.wild_ground_z(st_at))
+                    a0 = math.atan2(dy_, dx_); yaw_ = math.degrees(a0); sx, sy = tx - dx_ / dn * 9.0, ty - dy_ / dn * 9.0
+                    # (a stand point under the open sky: 9 m before the group toward the farm's middle, else turned round the group or
+                    # nearer or farther; the first open one)
+                    for dd in (9.0, 7.0, 12.0, 5.0):
+                        hit_ = None
+                        for da in (0, 35, -35, 70, -70, 110, -110, 180):
+                            a_ = a0 + math.radians(da); cx_, cy_ = tx - math.cos(a_) * dd, ty - math.sin(a_) * dd
+                            if f28_open(cx_ * 100.0, cy_ * 100.0): hit_ = (cx_, cy_, math.degrees(a_)); break
+                        if hit_: sx, sy, yaw_ = hit_; break
+                    r[f"yard_stand_open_{sw}"] = bool(hit_)
+                    st_at = V(sx * 100.0, sy * 100.0, 0)
+                    put(st_at, yaw=yaw_, z=g.wild_ground_z(st_at))
                     G["pawn"].get_movement_component().stop_movement_immediately()
-                    G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-12, yaw=math.degrees(math.atan2(dy_, dx_)))); yield from rwait(2.0)
+                    G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-12, yaw=yaw_)); yield from rwait(2.0)
                     r[f"shot_yard_{sw}"] = os.path.basename((yield from shot_wait13(f"farms28_{k}_yard_{sw}")) or "")
                     st_at = V((fx - 40.0) * 100.0, fy * 100.0, 0)
                     put(st_at, yaw=0.0, z=g.wild_ground_z(st_at)); G["pawn"].get_movement_component().stop_movement_immediately()

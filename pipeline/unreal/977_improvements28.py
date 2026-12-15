@@ -748,7 +748,11 @@ def farms():
     for e in J["edge"]:
         m = unreal.load_asset(e["path"])
         h = mesh_height28(m)
-        sc = float(e["height_m"]) * 100.0 / h
+        # (scaled to its height, but never wider than a plant of its role: the meadows' 5 cm ground flowers scaled to 45 cm lay as flat
+        # discs 50 cm across in f28e's pictures, read as puddles; they were taken out, and the width keeps any other from it)
+        bb = m.get_bounding_box(); wd = max(bb.max.x - bb.min.x, bb.max.y - bb.min.y, 1.0)
+        wcap = float(e.get("width_m", 0.35 if e["role"] == "flower" else 1.2)) * 100.0
+        sc = min(float(e["height_m"]) * 100.0 / h, wcap / wd)
         F = unreal.RDWildFoliage()
         F.set_editor_property("mesh", m); F.set_editor_property("kind", e["kind"]); F.set_editor_property("density", 0.0)
         F.set_editor_property("scale_min", sc * 0.8); F.set_editor_property("scale_max", sc * 1.2)
@@ -759,7 +763,7 @@ def farms():
         if e["path"] in kept_mats: F.set_editor_property("materials", kept_mats[e["path"]])
         keep.append(F)
         edge_lines.append(f"{e['path']}|{float(e['weight']):g}|{e['role']}")
-        took.append(f"{e['path'].rsplit('/', 1)[-1]} ({e['role']}, {h:.0f} cm -> {e['height_m']} m x{sc:.2f})")
+        took.append(f"{e['path'].rsplit('/', 1)[-1]} ({e['role']}, {h:.0f} cm high {wd:.0f} cm wide -> x{sc:.2f}: {h * sc / 100.0:.2f} m, {wd * sc / 100.0:.2f} m wide)")
     B.set_editor_property("foliage", keep); bios[bi] = B
     g.set_editor_property("wild_biomes", bios)
     g.set_editor_property("wild_farm_crops28", lines)
