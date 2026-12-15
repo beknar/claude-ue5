@@ -461,7 +461,8 @@ FString ARDDungeonGenerator::FindWildJungle28(float Xm, float Ym, float MaxKm, f
 			if (S.Jungle28 >= 0.6f) Cands.Add({X, Y, S.Jungle28});
 		}
 	Cands.Sort([](const FCand& A, const FCand& B) { return A.Share > B.Share; });
-	if (Cands.Num() > 40) Cands.SetNum(40);
+	// (round r12d: the 40 highest (0.96) were all dry and flat; 300 are judged, the highest share with both kinds of ground first)
+	if (Cands.Num() > 300) Cands.SetNum(300);
 	double Best = -1.0; FString BestS = TEXT("none|no jungle point");
 	int32 Tried = 0;
 	for (const FCand& Cd : Cands)
