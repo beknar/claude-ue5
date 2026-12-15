@@ -420,7 +420,7 @@ FString ARDDungeonGenerator::GetWildGround28Mesh(float MaxM) const
 	if (!P) return TEXT("0");
 	const FVector2D At(P->GetActorLocation().X, P->GetActorLocation().Y);
 	const double R2 = FMath::Square((double)MaxM * 100.0);
-	int32 Chunks = 0, Verts = 0, Lv = 0, Wv = 0, Tv = 0, Rv = 0, Sv = 0, Mv = 0, Edge = 0, Band = 0, Between = 0;
+	int32 Chunks = 0, Verts = 0, Lv = 0, Wv = 0, Tv = 0, Rv = 0, Sv = 0, Mv = 0, Edge = 0, Band = 0, Between = 0, Cob3 = 0, Cob2 = 0, CobField = 0;
 	float MostL = 0.f, MostW = 0.f, MostT = 0.f;
 	for (const auto& Kv : WildChunks)
 	{
@@ -451,21 +451,26 @@ FString ARDDungeonGenerator::GetWildGround28Mesh(float MaxM) const
 		}
 		if (!bAny) continue;
 		++Chunks;
+		// (PR #267's review: the cobbles' channel, every vertex of the chunk: UV3's V below 0 with rd.Ground28 0, UV2's U with 1)
+		for (const FProcMeshVertex& V : Vb) { if (V.UV3.Y < -0.01) ++Cob3; if (V.UV2.X < -0.01) ++Cob2; }
 		const TArray<uint32>& Ib = Sec->ProcIndexBuffer;
 		for (int32 T = 0; T + 2 < Ib.Num(); T += 3)
 		{
 			const int32 Ks[3] = { (int32)Ib[T], (int32)Ib[T + 1], (int32)Ib[T + 2] };
 			if (!Vb.IsValidIndex(Ks[0]) || !Vb.IsValidIndex(Ks[1]) || !Vb.IsValidIndex(Ks[2]) || !Near[Ks[0]]) continue;
-			float Wt[3], Vv[3]; int32 Crops[3]; int32 Nw = 0;
+			// (the weight interpolated as the GPU does, then max(, 0) as 887's material: a cobble vertex's -Cobble in UV3's V lowers it
+			// across the triangle (PR #267's review))
+			float Wt[3], Wr[3], Vv[3]; int32 Crops[3]; int32 Nw = 0;
 			TArray<int32, TInlineAllocator<3>> Set;
 			for (int32 Q = 0; Q < 3; ++Q)
 			{
-				Wt[Q] = FMath::Max((float)Vb[Ks[Q]].UV3.Y, 0.f); Vv[Q] = (float)Vb[Ks[Q]].UV0.Y;
+				Wr[Q] = (float)Vb[Ks[Q]].UV3.Y; Wt[Q] = FMath::Max(Wr[Q], 0.f); Vv[Q] = (float)Vb[Ks[Q]].UV0.Y;
 				// (as 887's material: a negative V is the crop times the field's weight (rd.Ground28 1))
 				Crops[Q] = FMath::FloorToInt((Vv[Q] < 0.f ? -Vv[Q] / FMath::Max(Wt[Q], 1e-4f) : Vv[Q]) * (float)FRDWildWorld::MaxCrops);
 				if (Wt[Q] > 0.001f) { ++Nw; Set.AddUnique(Crops[Q]); }
 			}
 			if (Nw == 0) continue;
+			if (Wr[0] < -0.01f || Wr[1] < -0.01f || Wr[2] < -0.01f) ++CobField;
 			if (Nw == 3 && Set.Num() == 1) continue;          // (inside one field: one crop throughout)
 			++Edge;
 			// (the points where the material draws the rows (the weight over 0.001): the crop it reads there, by fifths along the triangle)
@@ -474,7 +479,7 @@ FString ARDDungeonGenerator::GetWildGround28Mesh(float MaxM) const
 				for (int32 B = 0; A + B <= 5 && !bBad; ++B)
 				{
 					const float Ba = A / 5.f, Bb = B / 5.f, Bc = 1.f - Ba - Bb;
-					const float Wp = Ba * Wt[0] + Bb * Wt[1] + Bc * Wt[2];
+					const float Wp = FMath::Max(Ba * Wr[0] + Bb * Wr[1] + Bc * Wr[2], 0.f);
 					if (Wp <= 0.001f) continue;
 					const float Vp = Ba * Vv[0] + Bb * Vv[1] + Bc * Vv[2];
 					const int32 Kp = FMath::FloorToInt((Vp < 0.f ? -Vp / FMath::Max(Wp, 1e-4f) : Vp) * (float)FRDWildWorld::MaxCrops);
@@ -483,5 +488,6 @@ FString ARDDungeonGenerator::GetWildGround28Mesh(float MaxM) const
 			if (bBad) { if (Set.Num() > 1) ++Between; else ++Band; }
 		}
 	}
-	return FString::Printf(TEXT("%d|%d|%d|%d|%d|%d|%d|%d|%.4f|%.4f|%.4f|%d|%d|%d"), Chunks, Verts, Lv, Wv, Tv, Edge, Band, Between, MostL, MostW, MostT, Rv, Sv, Mv);
+	return FString::Printf(TEXT("%d|%d|%d|%d|%d|%d|%d|%d|%.4f|%.4f|%.4f|%d|%d|%d|%d|%d|%d"), Chunks, Verts, Lv, Wv, Tv, Edge, Band, Between, MostL, MostW, MostT, Rv, Sv, Mv,
+		Cob3, Cob2, CobField);
 }

@@ -12761,7 +12761,8 @@ STEPS["trails28"] = step_trails28
 
 
 # ---- the list of 2026-12-14's PR 6 (RD/RDList28d.cpp, rd.Ground28): the ground's new layers
-G28_KEYS = ["chunks", "verts", "litter_v", "wet_v", "tilled_v", "edge_tris", "band", "between", "most_litter", "most_wet", "most_tilled", "rock_v", "snow_v", "mud_v"]
+G28_KEYS = ["chunks", "verts", "litter_v", "wet_v", "tilled_v", "edge_tris", "band", "between", "most_litter", "most_wet", "most_tilled", "rock_v", "snow_v", "mud_v",
+            "cob3_v", "cob2_v", "cob_field_tris"]
 G28_AT = ["switch", "litter", "wet", "tilled", "fresh_m", "jungle", "canopy", "field", "stage", "crop", "water"]
 G28_LAYER = {"litter": 0, "wet_bank": 1, "wet_jungle": 1, "tilled": 2}
 G28_BOX = (0.3, 0.3, 0.7, 0.7)          # (the picture's middle straight down: about 3 m of ground round her feet)
@@ -12778,12 +12779,25 @@ def g28_at(x, y):
     return {a: (float(b) if "." in b else int(b)) for a, b in zip(G28_AT, p)} if len(p) >= len(G28_AT) else {}
 
 
+G28_HID = []
+
+
 def g28_plants(show):
-    """every instanced plant and rock of the wild chunks shown or hidden (the ground's own pictures see the ground)"""
+    """every instanced plant and rock of the wild chunks hidden (the ground's own pictures see the ground), or those it hid shown again:
+    a component the game had hidden (a sprung scarecrow's) is left hidden (PR #267's review)"""
     n = 0
+    if show:
+        for c in G28_HID:
+            try:
+                c.set_visibility(True, False); n += 1
+            except Exception:
+                pass
+        G28_HID.clear()
+        return n
     for ch in GS.get_all_actors_of_class(G["w"], unreal.RDWildChunk):
         for c in ch.get_components_by_class(unreal.InstancedStaticMeshComponent):
-            c.set_visibility(show, False); n += 1
+            if c.is_visible():
+                c.set_visibility(False, False); G28_HID.append(c); n += 1
     return n
 
 
@@ -12830,6 +12844,7 @@ def step_ground28():
     g = G["gen"]; res = {"cases": {}}; ok = False; quiet(True)
     sw0 = unreal.SystemLibrary.get_console_variable_int_value("rd.Ground28")
     hour0 = g.get_town_hour(); start = G["pawn"].get_actor_location()
+    weather0 = g.get_weather(); held0 = g.get_editor_property("weather_held")
     hud = G["pc"].get_hud()
     # (the base colour buffer is drawn only under TSR: ShowFlag.VisualizeBuffer with DLSS as the upscaler failed DLSS's assertion (its
     # screen percentage method not TemporalUpscale) and took the editor down twice. rd.Upscaler sets it for the session without keeping
@@ -12947,6 +12962,9 @@ def step_ground28():
         f0, f1 = tc.get("field_mesh_0", {}), tc.get("field_mesh_1", {})
         conds["band_seen_0"] = f0.get("band", 0) >= 1
         conds["band_gone_1"] = bool(f1) and f1.get("band", 1) == 0 and f1.get("edge_tris", 0) > 0
+        # (PR #267's review: with the switch the cobbles are in the sand's channel, none in UV3's V, and no field triangle meets a cobble
+        # vertex's negative weight; with 0 they are where they were)
+        conds["cobbles_moved_1"] = bool(f1) and f1.get("cob3_v", 1) == 0 and f1.get("cob_field_tris", 1) == 0 and (f0 or {}).get("cob2_v", 1) == 0
         res["failed"] = [k for k, v in conds.items() if not v]
         ok = not res["failed"]
     except Exception as e_:
@@ -12958,7 +12976,8 @@ def step_ground28():
             unreal.SystemLibrary.execute_console_command(G["w"], "ShowFlag.VisualizeBuffer 0")
             if up0 != 0: unreal.SystemLibrary.execute_console_command(G["w"], "rd.Upscaler %d" % up0)
             g28_plants(True); G["pawn"].set_actor_hidden_in_game(False); hud.set_editor_property("show_hud", True)
-            g.set_town_hour(hour0 if hour0 >= 0 else 12.0); g.set_weather(1, True)
+            g.set_town_hour(hour0 if hour0 >= 0 else 12.0); g.set_weather(weather0, True); g.set_editor_property("weather_held", held0)
+            unreal.SystemLibrary.execute_console_command(G["w"], "r.BufferVisualizationTarget FinalImage")
             g.wild_drop_all(); g.wild_put_her(start.x / 100.0, start.y / 100.0)
         except Exception: pass
         quiet(False)

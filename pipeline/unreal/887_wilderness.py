@@ -143,7 +143,11 @@ def materials():
     # (the road's own layer since the list of 2026-11-04: "the road outside brokenspire is ... not visible in the wilderness":
     # it was 80 % of the mud. UV3's U, the lake village's soil road)
     uv3 = b.n(unreal.MaterialExpressionTextureCoordinate, -1500, coordinate_index=3)
-    rock_s = b.mask(uv1, "", r=True); snow_s = b.mask(uv1, "", g=True); sand = b.mask(uv2, "", r=True); mud_s = b.mask(uv2, "", g=True); road = b.mask(uv3, "", r=True)
+    rock_s = b.mask(uv1, "", r=True); snow_s = b.mask(uv1, "", g=True); sand_s = b.mask(uv2, "", r=True); mud_s = b.mask(uv2, "", g=True); road = b.mask(uv3, "", r=True)
+    # (the list of 2026-12-14's PR 6, PR #267's review: with rd.Ground28 a major road's cobbles are UV2's U below 0, the sand max(U, 0))
+    sand = b.n(unreal.MaterialExpressionMax, -1250); b.c(sand_s, "", sand, "A"); sand.set_editor_property("const_b", 0.0)
+    negs = b.n(unreal.MaterialExpressionMultiply, -1350); b.c(sand_s, "", negs, "A"); negs.set_editor_property("const_b", -1.0)
+    cob2 = b.n(unreal.MaterialExpressionMax, -1250); b.c(negs, "", cob2, "A"); cob2.set_editor_property("const_b", 0.0)
     # (the list of 2026-12-14's PR 6, RD/RDList28d.cpp: three new layers on the negative side of an old layer's channel, as the cobbles
     # below: the rock max(UV1.u, 0) and the leaf litter max(-UV1.u, 0), the snow max(UV1.v, 0) and the wet soil and moss max(-UV1.v, 0),
     # the mud max(UV2.v, 0) and the tilled soil max(-UV2.v, 0). With rd.Ground28 0 every channel is 0 or more and the ground is as before)
@@ -156,7 +160,9 @@ def materials():
     # cobbles max(-V, 0), the field max(V, 0))
     uv3v = b.mask(uv3, "", g=True)
     negv = b.n(unreal.MaterialExpressionMultiply, -1350); b.c(uv3v, "", negv, "A"); negv.set_editor_property("const_b", -1.0)
-    cobble = b.n(unreal.MaterialExpressionMax, -1250); b.c(negv, "", cobble, "A"); cobble.set_editor_property("const_b", 0.0)
+    cob3 = b.n(unreal.MaterialExpressionMax, -1250); b.c(negv, "", cob3, "A"); cob3.set_editor_property("const_b", 0.0)
+    # (the cobbles from UV3's V (rd.Ground28 0) or UV2's U (1); a vertex carries them in one of the two)
+    cobble = b.n(unreal.MaterialExpressionAdd, -1150); b.c(cob3, "", cobble, "A"); b.c(cob2, "", cobble, "B")
     fieldw = b.n(unreal.MaterialExpressionMax, -1250); b.c(uv3v, "", fieldw, "A"); fieldw.set_editor_property("const_b", 0.0)
     uvc = b.n(unreal.MaterialExpressionMultiply, -1350); b.c(uv0, "", uvc, "A"); uvc.set_editor_property("const_b", 2.0)
     # (the list of 2026-11-07: a farm field's rows at every pixel. The chunk gives each vertex its field's way (UV0's U, of half a
