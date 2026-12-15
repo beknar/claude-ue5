@@ -1324,6 +1324,18 @@ Its fourteenth PR gives the grasses, flowers and reeds the ground's colour at th
   - **The pictures:** base-colour pictures under TSR with anti-aliasing off, her body and the HUD hidden, the camera turned to the most marked roots 3 to 14 m off. The plants are pictured with the switch at 1 and at 0 (twice: the control), then with the plants hidden. At the roots' points the plants cover, the step between the ground and the plants with 1 must be at most 0.8 of the step with 0. The blades' tops must not change.
   - **The cost:** the frame rate and the video memory the RHI counts, with the custom data's bytes, on, off and on again in the grassland.
 
+Measured (`test_bl28d.json`):
+
+| | grasslands | plains | meadows |
+|---|---|---|---|
+| Stored colours checked, largest error against the world's / the drawn ground's | 400, 0.000 / 0.002 | 400, 0.000 / 0.002 | 400, 0.000 / 0.002 |
+| The step between the ground and the plants at the roots, 0 then 1 (grey levels) | 63 to 23 | 88 to 34 | 66 to 33 |
+| The roots' change, the tops' change | 45, 4 | 56, 11 | 40, 5 |
+| The controls (the plants twice, the ground) | 3.4, 2.6 | 1.5, 2.1 | 2.3, 1.6 |
+| Custom data with 1 | 1.15 MB | 1.26 MB | 1.23 MB |
+
+The frame rate in the grassland: 48.2 on, 48.7 off, 48.3 on again. The root's colour is the ground's vertex colour: the macro variation the ground material multiplies in is not in it. What of the step left is that variation and what the plant's own colour was not measured; RVT is NOT DONE.
+
 ## The list of 2026-12-14: the jungle dressed (PR 13)
 
 Its thirteenth PR dresses the jungles that PR 4 added with a forest's plants as stand-ins (`977 jungle`, `SourceArt/wilderness/jungle28.json`; C++ `RD/RDList28k.cpp`). Everything is behind `rd.Jungle28` (1); at 0 the jungles are exactly as PR 4 left them.

@@ -862,7 +862,14 @@ it, and the grass reading it. None of these can be made or checked without the e
 it would be a switch that does nothing. `rd.WildRvt28` is not made. It is worth doing only if the per-instance
 colour's pictures show the macro variation's step at the roots.
 
-Not yet built or run; the Done line waits for the test.
+Done (`test_bl28d.json`, the grasslands, the plains and the meadows, the switch at 1 against 0): 400 stored colours a
+place, each within 0.000 of the world's and 0.002 of the drawn ground's; the step between the ground and the plants at
+the roots from 63 to 23, 88 to 34 and 66 to 33 grey levels (52, 39 and 41 covered roots), the tops changed 4 to 11
+levels against the roots' 40 to 56 (the blend at the foot only); the controls 1.5 to 3.4 levels; 1.15 to 1.26 MB of
+custom data a place with 1 and none with 0; the frame rate 48.2, 48.7 and 48.3 on, off and on again (no cost seen);
+the chunk 148 to 222 ms with 0 and 161 to 229 with 1 on its worker. What of the step left (23 to 34 levels) is the
+ground's macro variation and what the plant's own colour was not measured: RVT stays NOT DONE. The first rounds: the controls' limit of 1 level was under a still picture's
+noise on grass (0 to 4 levels): 0.12 of the roots' change; 29 covered roots of 37 against 30 asked: 25.
 
 ### PR 15: PCG at run time (C++ `RDList28m.cpp`; `977 pcg`)
 
