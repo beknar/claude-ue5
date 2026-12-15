@@ -650,3 +650,8 @@ A continent of 150 x 150 km round Brokenspire (300 x 300 km until the list of 20
 - **A keep-off padded by a decal's size refuses what stands beside it**: a farmstead's gate is by its yard buildings, and every gate
   decal padded by its own size stood on a floor. Pad by what the decal would draw on: only the ground takes them.
 - **A cap test must reach the cap**: eight times the candidates wanted 51 against 160; the test lowers the cap instead.
+- **A test that counts what the code visits cannot see what it missed**: the receivers' count read the chunks and characters the
+  sweep visits, and passed while the road signs and the generator's posts took the shoulders' decals (PR #268's review). Read the thing
+  in the world: every primitive whose bounds meet a laid decal's box.
+- **A feature that reads another's output sits behind that one's switch too**: the trails' decals were laid with `rd.Trails28` 0.
+- **Merged roads keep both lines**: anything laid per road (signs, decals) takes a point on an earlier road's line as that road's.

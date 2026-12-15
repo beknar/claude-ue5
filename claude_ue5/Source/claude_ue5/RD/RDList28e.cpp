@@ -45,6 +45,9 @@
 #include "Async/Async.h"
 #include "Async/ParallelFor.h"
 #include "UObject/UObjectHash.h"
+#include "UObject/UObjectIterator.h"
+#include "MaterialShared.h"
+#include "RHIGlobals.h"
 DEFINE_LOG_CATEGORY_STATIC(LogRDList28e, Log, All);
 
 namespace
@@ -100,6 +103,7 @@ namespace
 	struct FRDL28eShared
 	{
 		TArray<FRDL28eKind> Kinds; uint32 Seed = 0; int32 Version = 0; float Mul = 1.f;
+		bool bTrails = true;          // (rd.Trails28 as the version was made: with it 0 no trail is drawn and none takes a decal (PR #268's review))
 		/** a farmstead's id -> its own minor road (its first point the yard's gate) */
 		TMap<int32, int32> FarmRoad;
 	};
@@ -217,7 +221,10 @@ namespace
 				if (!bRoads[Ri0])
 				{
 					bRoads[Ri0] = true;
-					const double Mg = FMath::Max(K.Offset, 6.f) + 2.0;
+					// (the widest margin of every kind of this placement: the list is shared by them (PR #268's review))
+					double Mg = 8.0;
+					for (const FRDL28eKind& K2 : Sh.Kinds)
+						if ((K2.At == ERDL28eAt::Road ? 0 : (K2.At == ERDL28eAt::RoadEdge ? 1 : -1)) == Ri0) Mg = FMath::Max(Mg, FMath::Abs((double)K2.Offset) + 2.0);
 					W.RoadsIn(FBox2D(Box.Min - FVector2D(Mg, Mg), Box.Max + FVector2D(Mg, Mg)), K.At == ERDL28eAt::Road, Roads[Ri0]);
 					Roads[Ri0].Sort(); for (int32 I = Roads[Ri0].Num() - 1; I > 0; --I) if (Roads[Ri0][I] == Roads[Ri0][I - 1]) Roads[Ri0].RemoveAt(I);
 				}
@@ -247,6 +254,29 @@ namespace
 							const double Off = K.At == ERDL28eAt::Road ? (U2 * 2.f - 1.f) * K.Offset : (U2 < 0.5f ? -1.f : 1.f) * K.Offset;
 							const FVector2D P = A + D * T + Side * Off;
 							if (!InCell(P)) continue;
+							// (the major roads are merged where they ran together (MergeMajorRoads): a later road's points moved onto an earlier
+							// road's line, both keeping a line there. A slot whose road point lies within 1 m of an earlier road of this
+							// placement is that road's, as the signs take it (PR #268's review: the shoulders' decals twice as dense))
+							if (K.At == ERDL28eAt::RoadEdge)
+							{
+								const FVector2D Base = A + D * T;
+								bool bEarlier = false;
+								for (const int32 Rj : Roads[Ri0])
+								{
+									if (Rj >= Ri || !W.Roads.IsValidIndex(Rj)) continue;
+									const FRDWildWorld::FRoad& Rr = W.Roads[Rj];
+									if (Rr.bMinor || Rr.bTrack) continue;
+									for (int32 Sj = 0; Sj + 1 < Rr.P.Num() && !bEarlier; ++Sj)
+									{
+										const FVector2D Ea = Rr.P[Sj], Eb = Rr.P[Sj + 1], Ed = Eb - Ea;
+										const double Ll = Ed.SizeSquared();
+										const double Tq = Ll > 1e-6 ? FMath::Clamp(FVector2D::DotProduct(Base - Ea, Ed) / Ll, 0.0, 1.0) : 0.0;
+										if (FVector2D::DistSquared(Base, Ea + Ed * Tq) < 1.0) bEarlier = true;
+									}
+									if (bEarlier) break;
+								}
+								if (bEarlier) continue;
+							}
 							const float Turn = FMath::DegreesToRadians((RDL28eU(Id ^ 0x77u) * 2.f - 1.f) * K.YawJitter);
 							const FVector2D Dr(D.X * FMath::Cos(Turn) - D.Y * FMath::Sin(Turn), D.X * FMath::Sin(Turn) + D.Y * FMath::Cos(Turn));
 							Cands.Add({ P, Dr, Id });
@@ -354,7 +384,7 @@ namespace
 					}
 					break;
 				}
-				case ERDL28eAt::Trail: bOk = RDWildTrailDist28(W, X, Y, K.Param + 1.f) <= FMath::Max(0.5f, K.Param); break;
+				case ERDL28eAt::Trail: bOk = Sh.bTrails && RDWildTrailDist28(W, X, Y, K.Param + 1.f) <= FMath::Max(0.5f, K.Param); break;
 				default: break;
 				}
 				if (!bOk) continue;
@@ -401,10 +431,10 @@ struct FRDWDecals28
 
 namespace
 {
-	TSharedPtr<const FRDL28eShared, ESPMode::ThreadSafe> RDL28eBuild(const TArray<FRDWildDecal28>& Defs, const FRDWildWorld& W, float Mul, int32 Version)
+	TSharedPtr<const FRDL28eShared, ESPMode::ThreadSafe> RDL28eBuild(const TArray<FRDWildDecal28>& Defs, const FRDWildWorld& W, float Mul, int32 Version, bool bTrails)
 	{
 		TSharedPtr<FRDL28eShared, ESPMode::ThreadSafe> S = MakeShared<FRDL28eShared, ESPMode::ThreadSafe>();
-		S->Seed = W.Seed; S->Version = Version; S->Mul = FMath::Max(0.01f, Mul);
+		S->Seed = W.Seed; S->Version = Version; S->Mul = FMath::Max(0.01f, Mul); S->bTrails = bTrails;
 		for (const FRDWildDecal28& D : Defs)
 		{
 			FRDL28eKind K;
@@ -472,12 +502,13 @@ void ARDDungeonGenerator::TickWildDecals28(float Dt, const FVector2D& AtM)
 	FRDWDecals28& St = *WildDecals28State;
 	// ---- the kinds' version: made again when the world's seed or the test's density changed (the cells worked out again)
 	const float Mul = FMath::Max(0.01f, CVarRDWildDecals28Density.GetValueOnGameThread());
-	if (!St.Sh.IsValid() || St.Sh->Seed != Wild->Seed || !FMath::IsNearlyEqual(St.Sh->Mul, Mul) || St.Sh->Kinds.Num() != WildDecals28.Num())
+	const bool bTrails = RDWildTrails28Switch() != 0;
+	if (!St.Sh.IsValid() || St.Sh->Seed != Wild->Seed || !FMath::IsNearlyEqual(St.Sh->Mul, Mul) || St.Sh->Kinds.Num() != WildDecals28.Num() || St.Sh->bTrails != bTrails)
 	{
 		const int32 V = ++St.VersionSeq;
 		ReleaseWildDecals28();
 		St.Cache.Reset(); St.Asked.Reset(); St.Refused.Reset();
-		St.Sh = RDL28eBuild(WildDecals28, *Wild, Mul, V);
+		St.Sh = RDL28eBuild(WildDecals28, *Wild, Mul, V, bTrails);
 		UE_LOG(LogRDList28e, Log, TEXT("RDDECALS28 kinds version %d: %d kinds, seed %u, density x%.2f"), V, St.Sh->Kinds.Num(), St.Sh->Seed, Mul);
 	}
 	const int32 Ver = St.Sh->Version;
@@ -553,6 +584,10 @@ void ARDDungeonGenerator::TickWildDecals28(float Dt, const FVector2D& AtM)
 	}
 	// ---- the nearest within the reach chosen (those laid held 6 m longer, so none flickers at the edge), the cap's nearest kept
 	TArray<TPair<double, const FRDL28eSpot*>> Want;
+	const ARDSection* TownW = GetSection(FIntPoint::ZeroValue);
+	const FVector TownC = GridOrigin;
+	const double TownHalfW = SectionTiles * TileSize * 0.5 + 1000.0;
+	St.RefTown = 0;
 	{
 		const double R1 = Reach + 6.0;
 		const int32 I0 = FMath::FloorToInt((AtM.X - R1) / RDL28eCellM), I1 = FMath::FloorToInt((AtM.X + R1) / RDL28eCellM);
@@ -566,6 +601,9 @@ void ARDDungeonGenerator::TickWildDecals28(float Dt, const FVector2D& AtM)
 				{
 					if (St.Only != -1 && S.Kind != St.Only) continue;
 					if (!WildDecals28.IsValidIndex(S.Kind) || !WildDecals28[S.Kind].Material || St.Refused.Contains(S.Key)) continue;
+					// (a loaded town's square takes none, those laid before it loaded too: the town can come after the decals (a teleport
+					// beside it, a respawn), and a refusal kept would outlast the town (PR #268's review))
+					if (TownW && FMath::Abs(S.At.X * 100.0 - TownC.X) < TownHalfW && FMath::Abs(S.At.Y * 100.0 - TownC.Y) < TownHalfW) { ++St.RefTown; continue; }
 					const bool bLaid = St.ByKey.Contains(S.Key);
 					const double D = FVector2D::Distance(S.At, AtM) - (bLaid ? 6.0 : 0.0);
 					if (D > Reach) continue;
@@ -610,16 +648,21 @@ void ARDDungeonGenerator::TickWildDecals28(float Dt, const FVector2D& AtM)
 	const ARDSection* Town = GetSection(FIntPoint::ZeroValue);
 	const double TownHalf = SectionTiles * TileSize * 0.5 + 1000.0;
 	St.Waiting = 0;
+	TSet<const ARDWildChunk*> FarmPending;
+	for (const auto& Fq : WildFarmQueue) if (const ARDWildChunk* Fc = Fq.Key.Get()) FarmPending.Add(Fc);
 	int32 Free = 0;
 	for (const auto& Wd : Want)
 	{
 		const FRDL28eSpot& S = *Wd.Value;
 		if (St.ByKey.Contains(S.Key)) continue;
 		const FVector P(S.At.X * 100.0, S.At.Y * 100.0, S.Z);
-		if (Town && FMath::Abs(P.X - GridOrigin.X) < TownHalf && FMath::Abs(P.Y - GridOrigin.Y) < TownHalf) { St.Refused.Add(S.Key, 1); ++St.RefTown; continue; }
+		if (Town && FMath::Abs(P.X - GridOrigin.X) < TownHalf && FMath::Abs(P.Y - GridOrigin.Y) < TownHalf) { ++St.RefTown; continue; }
 		const FIntPoint Ck(FMath::FloorToInt(S.At.X / WildChunkM), FMath::FloorToInt(S.At.Y / WildChunkM));
 		ARDWildChunk* C = WildChunks.FindRef(Ck);
 		if (!C || C->bMaking || C->DrawEvery16 != 1) { ++St.Waiting; continue; }
+		// (a farmstead is laid from its queue one a frame after its chunk is made: its floors' clears come then, and a decal laid
+		// before them would be refused on the next visit (PR #268's review))
+		if (FarmPending.Contains(C)) { ++St.Waiting; continue; }
 		// (a house's room or a farm building's floor: its clears, in the chunk's frame)
 		const FVector Lc = C->GetActorTransform().InverseTransformPosition(P);
 		// (a farmstead's gate stands by its yard's buildings: padded by its own size every gate decal was refused (d28b: 4 of 4). Only the
@@ -687,9 +730,36 @@ void ARDDungeonGenerator::TickWildDecals28(float Dt, const FVector2D& AtM)
 			if (!C) continue;
 			const double X0 = Kv.Key.X * Cm, Y0 = Kv.Key.Y * Cm;
 			const double Ex = FMath::Max3(X0 - AtM.X, 0.0, AtM.X - (X0 + Cm)), Ey = FMath::Max3(Y0 - AtM.Y, 0.0, AtM.Y - (Y0 + Cm));
-			if (Ex * Ex + Ey * Ey > R * R) continue;
+			// (a farm's or a ruin's parts can stand past their chunk's square: chunks within 70 m more (PR #268's review))
+			if (Ex * Ex + Ey * Ey > FMath::Square(R + 70.0)) continue;
 			Sweep(C);
 			for (AActor* Pa : C->Props) Sweep(Pa);
+		}
+		// (the road signs' own actors, and the generator's own primitives near her (the waystones and crossroads posts, the landmarks
+		// and lookouts): the review found them taking the shoulders' decals. Not the procedural meshes (the ground, the trails' ribbons,
+		// the far land), nor what stands in a loaded town's square (list 26's decals are the town's))
+		for (const auto& Sa : WildSignActors14)
+		{
+			AActor* A = Sa.Value.Get();
+			if (!A) continue;
+			const FVector L = A->GetActorLocation();
+			if (FMath::Square(L.X / 100.0 - AtM.X) + FMath::Square(L.Y / 100.0 - AtM.Y) <= R * R) Sweep(A);
+		}
+		{
+			const ARDSection* Tw = GetSection(FIntPoint::ZeroValue);
+			const double Th = SectionTiles * TileSize * 0.5 + 1000.0;
+			TInlineComponentArray<UPrimitiveComponent*> Ps(this);
+			for (UPrimitiveComponent* Pc : Ps)
+			{
+				if (!Pc || !Pc->bReceivesDecals || !Pc->IsRegistered() || Pc->IsA<UProceduralMeshComponent>()) continue;
+				const FBox Bx = Pc->Bounds.GetBox();
+				if (!Bx.IsValid) continue;
+				const double Dx = FMath::Max3(Bx.Min.X / 100.0 - AtM.X, 0.0, AtM.X - Bx.Max.X / 100.0), Dy = FMath::Max3(Bx.Min.Y / 100.0 - AtM.Y, 0.0, AtM.Y - Bx.Max.Y / 100.0);
+				if (Dx * Dx + Dy * Dy > R * R) continue;
+				const FVector Bc = Bx.GetCenter();
+				if (Tw && FMath::Abs(Bc.X - GridOrigin.X) < Th && FMath::Abs(Bc.Y - GridOrigin.Y) < Th) continue;
+				Pc->SetReceivesDecals(false); ++St.ReceiversOff;
+			}
 		}
 		TArray<UObject*> Sk;
 		GetObjectsOfClass(USkinnedMeshComponent::StaticClass(), Sk, true, RF_ClassDefaultObject, EInternalObjectFlags::Garbage);
@@ -786,6 +856,54 @@ TArray<FString> ARDDungeonGenerator::FindWildDecals28(const FString& Kind, float
 	All.Sort([](const TPair<double, FRDL28eSpot>& A, const TPair<double, FRDL28eSpot>& B) { return A.Key < B.Key; });
 	for (int32 I = 0; I < All.Num() && I < FMath::Max(1, MaxN); ++I)
 		Out.Add(FString::Printf(TEXT("%.2f|%.2f|%.1f|%.2f|%.1f|%llu"), All[I].Value.At.X, All[I].Value.At.Y, All[I].Value.Z, All[I].Value.Size, All[I].Key, All[I].Value.Key));
+	return Out;
+}
+
+TArray<FString> ARDDungeonGenerator::GetWildDecals28Takers() const
+{
+	TArray<FString> Out;
+	const FRDWDecals28* St = WildDecals28State.Get();
+	UWorld* World = GetWorld();
+	if (!St || !World) return Out;
+	TArray<FBox> Boxes;
+	for (int32 I = 0; I < St->Slots.Num(); ++I)
+		if (St->Slots[I].bUsed && WildDecalPool28.IsValidIndex(I) && WildDecalPool28[I] && WildDecalPool28[I]->IsVisible())
+			Boxes.Add(WildDecalPool28[I]->Bounds.GetBox());
+	if (Boxes.Num() == 0) return Out;
+	FBox All(ForceInit); for (const FBox& B : Boxes) All += B;
+	for (TObjectIterator<UPrimitiveComponent> It; It; ++It)
+	{
+		const UPrimitiveComponent* Pc = *It;
+		if (!Pc || Pc->GetWorld() != World || !Pc->IsRegistered() || !Pc->bReceivesDecals || !Pc->IsVisible() || Pc->IsA<UProceduralMeshComponent>()) continue;
+		if (Pc->HasAnyFlags(RF_ClassDefaultObject)) continue;
+		const FBox Bx = Pc->Bounds.GetBox();
+		if (!Bx.IsValid || !Bx.Intersect(All)) continue;
+		// (a sky's or a volume's bounds round the world meet every box: a primitive over 2 km across is no thing on the ground)
+		if (Bx.GetSize().GetMax() > 200000.0) continue;
+		bool bMeet = false;
+		for (const FBox& B : Boxes) if (Bx.Intersect(B)) { bMeet = true; break; }
+		if (!bMeet) continue;
+		const AActor* A = Pc->GetOwner();
+		Out.Add(FString::Printf(TEXT("%s|%s|%s"), A ? *A->GetName() : TEXT("-"), *Pc->GetName(), *Pc->GetClass()->GetName()));
+	}
+	return Out;
+}
+
+TArray<FString> ARDDungeonGenerator::GetWildDecals28MatErrors() const
+{
+	TArray<FString> Out;
+	for (const FRDWildDecal28& D : WildDecals28)
+	{
+		const UMaterialInterface* M = D.Material;
+		if (!M) { Out.Add(FString::Printf(TEXT("%s|-|-1|no material"), *D.Name.ToString())); continue; }
+		const FMaterialResource* Rs = M->GetMaterialResource(GMaxRHIFeatureLevel);
+		int32 Ne = -1; FString First;
+#if WITH_EDITOR
+		if (Rs) { const TArray<FString>& E = Rs->GetCompileErrors(); Ne = E.Num(); if (Ne > 0) First = E[0].Left(160); }
+#endif
+		const bool bDone = Rs && Rs->IsCompilationFinished();
+		Out.Add(FString::Printf(TEXT("%s|%s|%d|%d|%s"), *D.Name.ToString(), *M->GetName(), Ne, bDone ? 1 : 0, *First));
+	}
 	return Out;
 }
 

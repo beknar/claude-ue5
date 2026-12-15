@@ -13158,6 +13158,7 @@ def step_decals28():
         res["kinds_list"] = kinds
         mats = sorted({k["mat"].rsplit("/", 1)[-1].split(".")[0] for k in kinds if k["mat"] != "-"})
         res["log_failures"] = d28_log_failures(mats)
+        res["mat_errors"] = [str(s_) for s_ in g.get_wild_decals28_mat_errors()]
         ring = [(r * math.cos(math.radians(a)), r * math.sin(math.radians(a))) for r in (1200.0, 2500.0, 4000.0) for a in range(0, 360, 45)]
         bpts = {}
         first_area = None
@@ -13223,6 +13224,16 @@ def step_decals28():
                     q27_cvar("rd.WildDecals28", 1); yield from rwait(1.0)
                 finally:
                     g28_plants(True); G["pawn"].set_actor_hidden_in_game(False); hud.set_editor_property("show_hud", True)
+                # (with rd.Trails28 0 no trail is drawn and none takes a decal (PR #268's review))
+                if k["at"] == "trail":
+                    q27_cvar("rd.Trails28", 0)
+                    try:
+                        yield from d28_settle()
+                        rk["laid_trails_off"] = sum(1 for l in d28_lines(60.0) if l["kind"] == k["name"])
+                    finally:
+                        q27_cvar("rd.Trails28", 1)
+                    yield from d28_settle()
+                    rk["laid_trails_on_again"] = sum(1 for l in d28_lines(60.0) if l["kind"] == k["name"])
                 if bbox and b_on and b_on2 and b_off:
                     rk["px_inside"], rk["px_band"], rk["inside_px"] = d28_changed(b_on, b_off, bbox)
                     rk["px_noise"] = d28_changed(b_on, b_on2, bbox)[0]
@@ -13242,6 +13253,11 @@ def step_decals28():
             res["place"]["normal_z_min"] = round(min([l["n"][2] for l in A] or [0.0]), 3)
             res["place"]["by_kind"] = {n_: sum(1 for l in A if l["kind"] == n_) for n_ in sorted({l["kind"] for l in A})}
             res["receivers"] = str(g.get_wild_decals28_receivers(60.0)).split("|")
+            # (every primitive in the world whose bounds meet a laid decal's box and takes decals: the thing itself, not the set the sweep
+            # visits (PR #268's review: the signposts and the generator's posts were never swept))
+            yield from rwait(1.5)
+            tk = [str(s_) for s_ in g.get_wild_decals28_takers()]
+            res["takers"] = {"n": len(tk), "first": tk[:12]}
             away = (pt[0] + 200.0, pt[1])
             yield from l28_put(away)
             yield from d28_settle()
@@ -13267,15 +13283,25 @@ def step_decals28():
                 q27_cvar("rd.WildDecals28Density", 1); q27_cvar("rd.WildDecals28Max", cap0)
             yield from d28_settle()
             # (the GPU's frame: with, without, with; the place and the view held)
-            G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-25, yaw=0.0)); yield from rwait(2.0)
-            g1 = yield from d28_gpu(); q27_cvar("rd.WildDecals28", 0); yield from rwait(1.5)
-            g0 = yield from d28_gpu(); q27_cvar("rd.WildDecals28", 1); yield from d28_settle()
-            g2 = yield from d28_gpu()
-            res["gpu_ms"] = {"on": g1, "off": g0, "on_again": g2, "laid": d28_info().get("laid"), "cost": round((g1 + g2) / 2.0 - g0, 3)}
+            # (near the cap: at the place's density 6 were laid (d28f), so the candidates times 30 (PR #268's review))
+            q27_cvar("rd.WildDecals28Density", 30)
+            try:
+                yield from d28_settle(40.0)
+                G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-25, yaw=0.0)); yield from rwait(2.0)
+                laid_g = d28_info().get("laid")
+                g1 = yield from d28_gpu(); q27_cvar("rd.WildDecals28", 0); yield from rwait(1.5)
+                g0 = yield from d28_gpu(); q27_cvar("rd.WildDecals28", 1); yield from d28_settle()
+                g2 = yield from d28_gpu()
+            finally:
+                q27_cvar("rd.WildDecals28Density", 1)
+            yield from d28_settle()
+            res["gpu_ms"] = {"on": g1, "off": g0, "on_again": g2, "laid": laid_g, "cost": round((g1 + g2) / 2.0 - g0, 3)}
         # ---- judged
         conds = {"kinds_on_generator": len(kinds) >= 8,
                  "every_kind_a_decal_material": all(k["mat"] != "-" and k["decal"] for k in kinds),
-                 "no_compile_failure": isinstance(res["log_failures"], dict) and "log" not in res["log_failures"] and not any(res["log_failures"].values())}
+                 "no_compile_failure": isinstance(res["log_failures"], dict) and "log" not in res["log_failures"] and not any(res["log_failures"].values()),
+                 # (the renderer's own errors for each kind's material, its base's included: the log may not hold its compile)
+                 "materials_compiled": bool(res.get("mat_errors")) and all(e_.split("|")[2] == "0" and e_.split("|")[3] == "1" for e_ in res["mat_errors"])}
         for k in kinds:
             rk = res["kinds"].get(k["name"], {}); n = k["name"]
             if not rk.get("found") and k["at"] == "trail":
@@ -13284,13 +13310,16 @@ def step_decals28():
             conds[f"{n}_laid_there"] = rk.get("off_m") is not None and rk["off_m"] <= rk.get("near_m", 1.5)
             conds[f"{n}_only_its_kind"] = rk.get("laid_other_kinds", 1) == 0
             conds[f"{n}_off_none"] = rk.get("laid_when_off", 1) == 0
+            if k["at"] == "trail" and rk.get("kept_on_put"):
+                conds[f"{n}_none_trails_off"] = rk.get("laid_trails_off", 1) == 0 and rk.get("laid_trails_on_again", 0) > 0
             # (the base colour inside the decal's box changed against the decal pictured twice: 4 % of its 16-pixel blocks or more, three
             # times its noise and 1 % more)
             conds[f"{n}_seen"] = rk.get("inside", 0) >= 0.04 and rk.get("inside", 0) >= 3.0 * rk.get("noise", 1) + 0.01
         conds["area_place"] = first_area is not None
         if first_area:
             ci = res.get("cap_info", {}); rv = res.get("revisit", {}); rc = res.get("receivers", [])
-            conds["cap_held"] = ci.get("wanted", 0) > ci.get("cap", 0) and ci.get("laid") == ci.get("cap") and ci.get("pool", 999) <= ci.get("cap", 0)
+            # (the pool never shrinks: the laid count against the cap, not the pool's size (PR #268's review))
+            conds["cap_held"] = ci.get("wanted", 0) > ci.get("cap", 0) and ci.get("laid") == ci.get("cap")
             conds["laid_before"] = rv.get("first", 0) >= 5
             # (each faded by its size on the screen, its box no deeper than 2.5 m, turned to ground under 45 degrees)
             pl = res.get("place", {})
@@ -13299,10 +13328,10 @@ def step_decals28():
             conds["gone_away"] = res.get("away_still_laid", 1) == 0
             conds["same_marks_back"] = rv.get("first", 0) > 0 and rv.get("first_not_back", 1) == 0 and rv.get("back_not_first", 1) == 0 and rv.get("moved_cm", 99) <= 1.0 and rv.get("dz_cm", 99) <= 2.0
             conds["cells_worked_out_again"] = bool(rv.get("computed_again"))
-            conds["only_ground_takes"] = len(rc) >= 4 and int(rc[0]) > 0 and int(rc[1]) == 0 and int(rc[3]) == 0
+            conds["only_ground_takes"] = len(rc) >= 4 and int(rc[0]) > 0 and int(rc[1]) == 0 and int(rc[3]) == 0 and res.get("takers", {}).get("n", 1) == 0
             gm = res.get("gpu_ms", {})
             conds["gpu_measured"] = gm.get("on", 0) > 0 and gm.get("off", 0) > 0 and gm.get("on_again", 0) > 0
-            conds["gpu_cost_under_2ms"] = gm.get("cost", 99) < 2.0
+            conds["gpu_cost_under_2ms"] = gm.get("cost", 99) < 2.0 and (gm.get("laid") or 0) >= 40
         res["failed"] = [k_ for k_, v_ in conds.items() if not v_]
         ok = not res["failed"]
     except Exception as e_:
