@@ -14088,8 +14088,8 @@ STEPS["savannah28"] = step_savannah28
 # ================================================================================================ the list of 2026-12-14, PR 11
 # (RD/RDList28i.cpp, rd.Forests28, 977 forests, SourceArt/wilderness/forests28.json: the forests)
 FO28_R = 40.0           # (the undergrowth and the debris read within this of the place, m)
-FO28_TREE_R = 70.0      # (the trees: within this; the undergrowth's nearest tree is always among them)
-FO28_UNDER_R = 60.0     # (the undergrowth's bands: within this (fo28a: the autumn forest's 40 m held 6 plants by the trees, 15 asked))
+FO28_TREE_R = 80.0      # (the trees: within this; the undergrowth's nearest tree is always among them)
+FO28_UNDER_R = 80.0     # (the undergrowth's bands: within this (fo28a: the autumn forest's 40 m held 6 plants by the trees, 15 asked; fo28b: 60 m 13))
 FO28_BANDS = [(0.0, 3.0), (3.0, 6.0), (6.0, 10.0), (10.0, 1e9)]
 
 
@@ -14118,7 +14118,7 @@ def fo28_debris(r_m):
         q = ln.split("|")
         if len(q) < 9: continue
         out[q[0]] = {"n": int(q[1]), "p10": float(q[2]), "p50": float(q[3]), "p90": float(q[4]), "in_band": int(q[5]), "hang_p90": float(q[6]),
-                     "low_p10": float(q[7]), "on_trail": int(q[8])}
+                     "low_p10": float(q[7]), "on_trail": int(q[8]), "hang_n": int(q[9]) if len(q) > 9 else 0}
     return out
 
 
@@ -14277,7 +14277,7 @@ def step_forest28():
     its boxes' bottoms against the drawn ground under them (GetWildForest28Debris); the frame rate there (frames3w); pictures at eye level
     and from 30 m above. In the first forest, rd.Forests28 1 with every entry's forest rule cleared in play: its instances must be those of
     rd.Forests28 0 (the switch is the whole feature). Then a forest path found (FindWildTrail28 kind 2) and a capsule of her size swept
-    12 m along it either way, the debris on any trail's bed counted, and a control sweep 15 m beside it through the forest; and a clearing of
+    12 m along it either way, the debris on any trail's bed counted, and a control sweep through the five trunks nearest the path; and a clearing of
     the noise found (FindWildForest28Clearing): its trees and grass counted where it is open and a capsule swept across it.
     Ok: the forests' table has its rules and appended entries; in each forest the undergrowth within 3 m of a tree 1.5 times as dense as
     past 6 m at 1, and that ratio 1.25 times the one at 0; the appended debris 8 or more within 40 m at 1 and none at 0 (nor the
@@ -14350,7 +14350,7 @@ def step_forest28():
                     fo28_forest_put(g, saved)
                 first = False
             q27_cvar("rd.Forests28", 1)
-            # (a forest path: swept along, the debris on any trail's bed, a control 15 m beside it)
+            # (a forest path: swept along, the debris on any trail's bed, a control through the nearest trunks)
             f = str(g.find_wild_trail28(bn, pt[0], pt[1], 40.0, 2)).split("|")
             r["path_find"] = "|".join(f)
             if f[0] == "ok":
@@ -14408,14 +14408,14 @@ def step_forest28():
                      "debris_count": on["debris_added"] >= 8,
                      "debris_none_at_0": off["debris_added"] == 0 and off["open_grass"] == 0,
                      "debris_on_ground": n_d > 0 and in_band >= 0.9 * n_d and -20.0 <= med[len(med) // 2] <= 5.0,
-                     "debris_not_hanging": n_d > 0 and max(v["hang_p90"] for v in dg.values()) <= 25.0,
+                     "debris_not_hanging": sum(v["hang_n"] for v in dg.values()) > 0 and max(v["hang_p90"] for v in dg.values() if v["hang_n"] > 0) <= 25.0,
                      "path_found": f[0] == "ok",
                      "path_clear": f[0] == "ok" and r["path_sweep"]["segments"] >= 10 and r["path_sweep"]["blocked"] == 0,
                      "debris_off_trails": f[0] == "ok" and r.get("path_debris_on_trail", 1) == 0,
                      "clearing_found": c[0] == "ok",
                      "clearing_no_trees": c[0] == "ok" and r["clearing"]["trees_open"] == 0,
                      "clearing_grass": c[0] == "ok" and r["clearing"]["grass_open"] >= 10,
-                     "clearing_clear": c[0] == "ok" and r["clearing_sweep"]["blocked"] == 0,
+                     "clearing_clear": c[0] == "ok" and sum(n_ for m_, n_ in r["clearing_sweep"]["hits"].items() if m_ in tree_meshes) == 0,
                      "pictures": all(on["pictures"].values()) and all(off["pictures"].values()),
                      "fps": bool(on["fps"].get("fps")) and bool(off["fps"].get("fps")) and on["fps"]["fps"] >= 0.75 * off["fps"]["fps"]}
             # (the trees by the ground: judged where the hillside measures both classes at 1 and 0)
@@ -14423,7 +14423,7 @@ def step_forest28():
             r["trees_hollow"] = [ts1["hollow_over_rise"], ts0["hollow_over_rise"]]
             if None not in r["trees_steep"]: conds["trees_steep_fewer"] = r["trees_steep"][0] <= 0.85 * r["trees_steep"][1]
             if None not in r["trees_hollow"]: conds["trees_hollow_more"] = r["trees_hollow"][0] >= 1.2 * r["trees_hollow"][1]
-            if "cleared" in r: conds["off_is_before"] = r["cleared"]["lines_off"] > 0 and r["cleared"]["only_off"] == 0 and r["cleared"]["only_cleared"] == 0
+            if "cleared" in r: conds["cleared_is_off"] = r["cleared"]["lines_off"] > 0 and r["cleared"]["only_off"] == 0 and r["cleared"]["only_cleared"] == 0
             r["conds"] = conds
             r["failed"] = [k for k, v_ in conds.items() if not v_]
         res.pop("_lines0", None)

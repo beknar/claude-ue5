@@ -346,7 +346,9 @@ void RDWildComputeChunk(const FRDWildWorld& W, FRDWChunkData& D)
 	// bushes 0.8 m, trees, logs and rocks 1.2 m, each thinning over a soft band past that (1.2, 1.5 and 1.0 m), the woody ones out of its
 	// clearings too; nothing where no trail reaches the chunk, nor with rd.Trails28 0 as the job was asked: the wilds then as before)
 	TArray<FVector4> Tr28Segs; TArray<double> Tr28Half; TArray<FVector> Tr28Clear;
-	if (D.Trails28 != 0) RDWildTrailSegs28(W, FBox2D(FVector2D(X0 - 4.0, Y0 - 4.0), FVector2D(X0 + Cm + 4.0, Y0 + Cm + 4.0)), Tr28Segs, Tr28Half, Tr28Clear);
+	// (PR 11, PR #272's review: and as far as the forests' longest debris keeps off a trail: a log rooted by the edge lay across one past it)
+	const double Tr28Mg = 4.0 + (D.Rules28.IsValid() ? (double)D.Rules28->MaxDebrisKeepM : 0.0);
+	if (D.Trails28 != 0) RDWildTrailSegs28(W, FBox2D(FVector2D(X0 - Tr28Mg, Y0 - Tr28Mg), FVector2D(X0 + Cm + Tr28Mg, Y0 + Cm + Tr28Mg)), Tr28Segs, Tr28Half, Tr28Clear);
 	// (the distance from the nearest trail's edge, CapM when none is nearer; 0 inside a clearing for the woody ones)
 	auto Trail28Edge = [&](double Px, double Py, double CapM, bool bWoody) -> double
 	{
