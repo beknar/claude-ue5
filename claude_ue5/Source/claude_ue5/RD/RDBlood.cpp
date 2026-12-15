@@ -9,6 +9,11 @@
 #include "Kismet/GameplayStatics.h"
 #include "Materials/MaterialInterface.h"
 
+// (the list of 2026-12-14, round r12d: a hidden drop or spray scaled 0.0001 has axes of squared length 1e-8, the engine's
+// SMALL_NUMBER: the renderer's InverseFast ensured on them (10 to 348 times a run, rd.Degen28 named the blood's Sphere and Plane
+// instances) and Lumen's mesh cards asserted on their boxes. Hidden at 1 % (a 1 cm drop 3 m under the floor) they invert)
+static const float RDBloodHide28 = 0.01f;
+
 static const int32 RDBloodSeed = 73113;
 
 URDBloodComponent::URDBloodComponent()
@@ -38,7 +43,7 @@ void URDBloodComponent::Init(ARDDungeonGenerator* InGenerator)
 		C->SetupAttachment(Generator->GetRootComponent());
 		C->RegisterComponent();
 		// (a fixed set of instances; the ones not in use sit under the floor, too small to see)
-		Xf.Init(FTransform(FQuat::Identity, Hide, FVector(0.0001f)), Count);
+		Xf.Init(FTransform(FQuat::Identity, Hide, FVector(RDBloodHide28)), Count);
 		C->AddInstances(Xf, false, true);
 		return C;
 	};
@@ -138,8 +143,8 @@ void URDBloodComponent::Clear()
 	for (UDecalComponent* D : Decals) if (IsValid(D)) D->DestroyComponent();
 	Decals.Reset(); Pools.Reset();
 	const FVector Hide = Generator ? Generator->GetActorLocation() + FVector(0, 0, -300.f) : FVector(0, 0, -300.f);
-	for (int32 I = 0; I < Drops.Num(); ++I) { Drops[I].bAlive = false; DropXf[I] = FTransform(FQuat::Identity, Hide, FVector(0.0001f)); }
-	for (int32 I = 0; I < Sprays.Num(); ++I) { Sprays[I].bAlive = false; SprayXf[I] = FTransform(FQuat::Identity, Hide, FVector(0.0001f)); }
+	for (int32 I = 0; I < Drops.Num(); ++I) { Drops[I].bAlive = false; DropXf[I] = FTransform(FQuat::Identity, Hide, FVector(RDBloodHide28)); }
+	for (int32 I = 0; I < Sprays.Num(); ++I) { Sprays[I].bAlive = false; SprayXf[I] = FTransform(FQuat::Identity, Hide, FVector(RDBloodHide28)); }
 	if (DropMesh) DropMesh->BatchUpdateInstancesTransforms(0, DropXf, true, true, true);
 	if (SprayMesh) SprayMesh->BatchUpdateInstancesTransforms(0, SprayXf, true, true, true);
 	NextDrop = NextSpray = 0; bDropsDirty = bSpraysDirty = false;
@@ -184,7 +189,7 @@ void URDBloodComponent::TickComponent(float Dt, ELevelTick TickType, FActorCompo
 				DropXf[I] = FTransform(FRotationMatrix::MakeFromX(D.V.GetSafeNormal(1e-4f, FVector::UpVector)).ToQuat(), D.P, FVector(S * (1.f + FMath::Min(Speed / 160.f, 4.f)), S, S));
 				bAny = true;
 			}
-			else DropXf[I] = FTransform(FQuat::Identity, FVector(D.P.X, D.P.Y, FloorZ - 300.f), FVector(0.0001f));
+			else DropXf[I] = FTransform(FQuat::Identity, FVector(D.P.X, D.P.Y, FloorZ - 300.f), FVector(RDBloodHide28));
 		}
 		DropMesh->BatchUpdateInstancesTransforms(0, DropXf, true, true, false);
 		bDropsDirty = bAny;
@@ -202,7 +207,7 @@ void URDBloodComponent::TickComponent(float Dt, ELevelTick TickType, FActorCompo
 			if (S.Age >= S.Life)
 			{
 				S.bAlive = false;
-				SprayXf[I] = FTransform(FQuat::Identity, FVector(S.P.X, S.P.Y, FloorZ - 300.f), FVector(0.0001f));
+				SprayXf[I] = FTransform(FQuat::Identity, FVector(S.P.X, S.P.Y, FloorZ - 300.f), FVector(RDBloodHide28));
 				SprayMesh->SetCustomDataValue(I, 0, 0.f, false);
 				continue;
 			}

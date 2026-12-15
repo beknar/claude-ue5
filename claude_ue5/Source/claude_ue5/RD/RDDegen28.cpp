@@ -3,7 +3,7 @@
 // (RDWILDSANE28 found none), so every primitive of the game's world is: its transform (not finite, a scale near 0, a rotation not unit),
 // its bounds (not finite or past 1e8 cm), each instance of an instanced mesh (its matrix's determinant near 0 or not finite) and a decal's
 // size. Each offender is logged once (RDDEGEN28) with its class, owner, mesh and what was wrong, so the code that laid it is named.
-// rd.Degen28 the seconds between scans in the editor (0: none; a packaged game never scans).
+// rd.Degen28 the seconds between scans (0, the default: none; round r12d found the blood's hidden drops with it).
 
 #include "CoreMinimal.h"
 #include "Engine/Engine.h"
@@ -22,11 +22,7 @@
 DEFINE_LOG_CATEGORY_STATIC(LogRDDegen28, Log, All);
 
 static TAutoConsoleVariable<float> CVarRDDegen28(TEXT("rd.Degen28"),
-#if WITH_EDITOR
-	3.0f,
-#else
-	0.0f,
-#endif
+0.0f,
 	TEXT("seconds between scans of the game world's primitives for a degenerate transform, bounds or instance (RDDEGEN28 in the log); 0 none"));
 
 namespace
