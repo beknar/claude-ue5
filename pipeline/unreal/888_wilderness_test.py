@@ -12607,15 +12607,33 @@ def t28_box(wpts):
 
 def t28_contrast(fp, pt, d, half, z_cm, side_m, len_m):
     """the luma on the trail against beside it in a picture from above: a box over the trail's middle third across (len_m along it) and
-    one each side side_m past its edge; (on, sides' mean, |on - sides| / sides)"""
+    one each side side_m past its edge; (on, sides' mean, |on - sides| / sides), how much less saturated the middle is ("s": the worn
+    earth is grey where the grass is green, and its brightness can be the grass's: luma alone read 0.05 across a trail plain in the
+    picture and 0.1 across grass with none) and how much smoother ("t", the luma's deviation: a forest's floor with no trail is mottled
+    by the trees' shadows, which the trail's own clearing takes away)"""
     nx, ny = -d[1], d[0]
     def quad(cx, cy, w_):
         return [V((cx + a_ * d[0] * len_m + b_ * nx * w_) * 100.0, (cy + a_ * d[1] * len_m + b_ * ny * w_) * 100.0, z_cm) for a_ in (-0.5, 0.5) for b_ in (-1, 1)]
     on_b = t28_box(quad(pt[0], pt[1], half / 3.0))
     sides = [t28_box(quad(pt[0] + s_ * nx * (half + side_m), pt[1] + s_ * ny * (half + side_m), half / 3.0)) for s_ in (-1, 1)]
     if not fp or not on_b or None in sides: return None
-    on = png_stats(fp, on_b)[0]; sd = sum(png_stats(fp, b_)[0] for b_ in sides) / 2.0
-    return {"on": round(on, 1), "sides": round(sd, 1), "c": round(abs(on - sd) / max(sd, 1.0), 4), "boxes": [[round(v_, 3) for v_ in on_b]] + [[round(v_, 3) for v_ in b_] for b_ in sides]}
+    st_on = png_stats(fp, on_b); st_sd = [png_stats(fp, b_) for b_ in sides]
+    on = st_on[0]; sd = sum(s_[0] for s_ in st_sd) / 2.0
+    dv_on = st_on[1]; dv_sd = sum(s_[1] for s_ in st_sd) / 2.0
+    def sat(rgb):
+        return (max(rgb) - min(rgb)) / max(max(rgb), 1.0)
+    s_on = sat(kit().rgb_mean(fp, on_b, 2)); s_sd = sum(sat(kit().rgb_mean(fp, b_, 2)) for b_ in sides) / 2.0
+    return {"on": round(on, 1), "sides": round(sd, 1), "c": round(abs(on - sd) / max(sd, 1.0), 4),
+            "s_on": round(s_on, 3), "s_sides": round(s_sd, 3), "s": round((s_sd - s_on) / max(s_sd, 0.02), 4),
+            "dev_on": round(dv_on, 1), "dev_sides": round(dv_sd, 1), "t": round((dv_sd - dv_on) / max(dv_sd, 1.0), 4),
+            "boxes": [[round(v_, 3) for v_ in on_b]] + [[round(v_, 3) for v_ in b_] for b_ in sides]}
+
+
+def t28_seen(c1, c0):
+    """a trail told from the ground beside it by one measure at least (its brightness's difference, how much less saturated, how much
+    smoother): with it 0.15 or more and 0.08 more than the same boxes read with no trail (each measure against itself: taking the larger
+    of two each way failed a pine forest's trail plain in its saturation, its shadows' brightness the larger with no trail)"""
+    return any(c1.get(k_, 0.0) >= 0.15 and c1.get(k_, 0.0) >= c0.get(k_, 0.0) + 0.08 for k_ in ("c", "s", "t"))
 
 
 def t28_ribbons_settle(pt, sec=25.0):
@@ -12694,8 +12712,10 @@ def step_trails28():
                           "none_buried": len(rb) > 6 and int(rb[3]) == 0,
                           "none_high": len(rb) > 6 and int(rb[4]) == 0,
                           "none_down": len(rb) > 6 and int(rb[5]) == 0,
-                          "contrast_3m": None not in c3 and c3[0]["c"] > c3[1]["c"]}
-            r["contrast_40m"] = None not in c40 and c40[0]["c"] > c40[1]["c"]
+                          # (the trail told from the ground beside it by its brightness or its colour, by more than the same boxes
+                          # differ with no trail: the greater of the two measures each way)
+                          "contrast_3m": None not in c3 and t28_seen(c3[0], c3[1])}
+            r["contrast_40m"] = None not in c40 and t28_seen(c40[0], c40[1])
             r["failed"] = [k for k, v_ in r["conds"].items() if not v_]
         found = [b for b in want if res["biomes"].get(b, {}).get("find", "").startswith("ok")]
         res["found"] = found
