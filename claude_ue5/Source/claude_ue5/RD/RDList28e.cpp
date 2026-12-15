@@ -834,7 +834,7 @@ TArray<FString> ARDDungeonGenerator::FindWildDecals28(const FString& Kind, float
 	TArray<FString> Out;
 	if (!Wild.IsValid() || !Wild->bReady) return Out;
 	TSharedPtr<const FRDL28eShared, ESPMode::ThreadSafe> Sh = WildDecals28State.IsValid() && WildDecals28State->Sh.IsValid() ? WildDecals28State->Sh
-		: RDL28eBuild(WildDecals28, *Wild, FMath::Max(0.01f, CVarRDWildDecals28Density.GetValueOnGameThread()), 0);
+		: RDL28eBuild(WildDecals28, *Wild, FMath::Max(0.01f, CVarRDWildDecals28Density.GetValueOnGameThread()), 0, RDWildTrails28Switch() != 0);
 	int32 Ki = -1;
 	for (int32 I = 0; I < Sh->Kinds.Num(); ++I) if (Sh->Kinds[I].Name.ToString().Equals(Kind, ESearchCase::IgnoreCase)) Ki = I;
 	if (Ki < 0) return Out;
