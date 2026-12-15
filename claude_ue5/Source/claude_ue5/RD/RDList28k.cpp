@@ -465,7 +465,29 @@ FString ARDDungeonGenerator::FindWildJungle28(float Xm, float Ym, float MaxKm, f
 	if (Cands.Num() > 300) Cands.SetNum(300);
 	double Best = -1.0; FString BestS = TEXT("none|no jungle point");
 	int32 Tried = 0;
+	// (round r12e: the 300 highest were dry and flat at their own point; a jungle's water is a river or a lake between them. Each
+	// candidate's 500 m square is read on a 50 m grid for water, and the round is judged 45 m from each wet point found (up to four),
+	// toward the candidate, as well as at the candidate itself)
+	TArray<FCand> Spots;
 	for (const FCand& Cd : Cands)
+	{
+		Spots.Add(Cd);
+		int32 Wets = 0;
+		for (int32 I = -5; I <= 5 && Wets < 4; ++I)
+			for (int32 J = -5; J <= 5 && Wets < 4; ++J)
+			{
+				const double Wx = Cd.X + I * 50.0, Wy = Cd.Y + J * 50.0;
+				FRDWSample Q; W.Sample(Wx, Wy, Q, false);
+				if (Q.WaterKind == 0 || Q.WaterKind == 1) continue;
+				const FVector2D D = FVector2D(Cd.X - Wx, Cd.Y - Wy).GetSafeNormal();
+				const FVector2D Dd = D.IsNearlyZero() ? FVector2D(1.0, 0.0) : D;
+				FRDWSample Q2; W.Sample(Wx + Dd.X * 45.0, Wy + Dd.Y * 45.0, Q2, false);
+				if (Q2.WaterKind != 0 || Q2.Jungle28 < 0.6f) continue;
+				Spots.Add({Wx + Dd.X * 45.0, Wy + Dd.Y * 45.0, Q2.Jungle28}); ++Wets;
+			}
+		if (Spots.Num() > 900) break;
+	}
+	for (const FCand& Cd : Spots)
 	{
 		const double X = Cd.X, Y = Cd.Y;
 		++Tried;
@@ -494,8 +516,8 @@ FString ARDDungeonGenerator::FindWildJungle28(float Xm, float Ym, float MaxKm, f
 		const double Fn = (double)Near / Land, Fs = (double)Steep / Land;
 		const FString Line = FString::Printf(TEXT("%.1f|%.1f|%.3f|%.3f|%d|%.3f"), X, Y, Fn, Fs, Tried, Cd.Share);
 		if (Fn >= 0.06 && Fs >= 0.06) return TEXT("ok|") + Line;
-		// (the best keeps the share first: a point with both kinds of ground but little jungle measures the jungle's density badly)
-		const double Score = FMath::Min(Fn, Fs) + Cd.Share;
+		// (the best: both kinds of ground first, then either, then the share)
+		const double Score = 4.0 * FMath::Min(Fn, Fs) + FMath::Max(Fn, Fs) + 0.5 * Cd.Share;
 		if (Score > Best) { Best = Score; BestS = TEXT("best|") + Line; }
 	}
 	if (Best < 0.0 && TopShare > 0.0) return FString::Printf(TEXT("none|%.1f|%.1f|top share %.3f"), TopAt.X, TopAt.Y, TopShare);
