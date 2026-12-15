@@ -60,6 +60,7 @@ void ARDDungeonGenerator::AskWildRegrid16(ARDWildChunk* C, int32 Every, bool bCo
 	D->RegridSeq = ++C->RegridSeq16;
 	D->DrawEvery = Every; D->bCollision = bCollision && !C->GroundCollision; D->bGroundOnly = true; D->bSyncCollision = bNow;
 	WildTownHole(*D);
+	StampWildGround28(*D);          // (the list of 2026-12-14's PR 6: the ground drawn again takes rd.Ground28 as a new chunk would)
 	C->bRegrid16 = true;
 	++WildRegrids16;
 	if (bNow) { RDWildComputeChunk(*Wild, *D); ApplyWildRegrid16(*D); return; }

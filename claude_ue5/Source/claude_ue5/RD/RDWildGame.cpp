@@ -275,6 +275,7 @@ void ARDDungeonGenerator::AskWildChunk(FIntPoint C)
 	}
 	WildTownHole(*D);
 	StampWildJob28(*D);          // (the list of 2026-12-14: rd.WildLayers28 and the rules' table, read once for the job)
+	StampWildGround28(*D);       // (PR 6: rd.Ground28, the ground's new layers)
 	WildInFlight.Add(C);
 	TSharedPtr<FRDWildWorld, ESPMode::ThreadSafe> W = Wild;
 	TSharedPtr<FRDWStream, ESPMode::ThreadSafe> St = WildStream;
@@ -758,6 +759,7 @@ bool ARDDungeonGenerator::WildPutHer(float Xm, float Ym)
 			D->Coord = C; D->ChunkM = WildChunkM; D->StepM = WildStepM; D->bSyncCollision = true; D->bPutOn = true; D->Ticket = ++WildTicket;
 			WildTownHole(*D);
 			StampWildJob28(*D);
+			StampWildGround28(*D);
 			RDWildComputeChunk(*Wild, *D);
 			BuildWildChunk(D);
 		}

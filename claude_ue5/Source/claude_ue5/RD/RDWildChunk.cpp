@@ -33,7 +33,7 @@ namespace
 	FORCEINLINE float RDWCSmooth(float A, float B, float X) { const float T = FMath::Clamp((X - A) / (B - A), 0.f, 1.f); return T * T * (3.f - 2.f * T); }
 }
 
-FRDWGroundVertex RDWildGroundVertex(const FRDWSample& Q, const FVector& Nr, const FLinearColor& Forest, float ForestShare)
+FRDWGroundVertex RDWildGroundVertex(const FRDWSample& Q, const FVector& Nr, const FLinearColor& Forest, float ForestShare, const FRDWGroundLayers28* Layers28)
 {
 	FRDWGroundVertex G;
 	G.Slope = FMath::RadiansToDegrees(FMath::Acos(FMath::Clamp((float)Nr.Z, 0.f, 1.f)));
@@ -44,20 +44,59 @@ FRDWGroundVertex RDWildGroundVertex(const FRDWSample& Q, const FVector& Nr, cons
 	if (ForestShare > 0.f && Q.WaterKind == 0) C = FMath::Lerp(C, Forest, FMath::Clamp(Q.Canopy * ForestShare, 0.f, 1.f));
 	if (Rk > Q.Rock && Q.WaterKind == 0) C = FMath::Lerp(C, Q.RockColor, (Rk - Q.Rock) * 0.85f);
 	if (Sn < Q.Snow && Q.WaterKind == 0) C = FMath::Lerp(C, Q.RockColor, (Q.Snow - Sn) * 0.7f);
+	// (the list of 2026-12-14's PR 6: the new layers, each on the negative side of an old layer's channel and giving way to it where it is
+	// 0.3 or more (the rock's slopes keep no litter, the snow no moss, the mud's hollows no tilled soil); their hue in the vertex colour
+	// (the ground material's textures give the detail as brightness against their own average, the hue is the world's: a forest floor's
+	// brown, a damp moss's dark green), the tilled soil's the field's own soil already)
+	float Lt = 0.f, Wt = 0.f, Tl = 0.f;
+	if (Layers28)
+	{
+		Lt = FMath::Clamp(Layers28->Litter, 0.f, 1.f) * (1.f - RDWCSmooth(0.f, 0.3f, Rk));
+		Wt = FMath::Clamp(Layers28->Wet, 0.f, 1.f) * (1.f - RDWCSmooth(0.f, 0.3f, Sn));
+		Tl = FMath::Clamp(Layers28->Tilled, 0.f, 1.f) * (1.f - RDWCSmooth(0.f, 0.3f, Q.Mud));
+		if (Q.WaterKind == 0)
+		{
+			C = FMath::Lerp(C, FLinearColor(0.115f, 0.068f, 0.030f), Lt * 0.5f);
+			C = FMath::Lerp(C, FLinearColor(0.045f, 0.062f, 0.024f), Wt * 0.45f);
+		}
+	}
 	C.A = Q.Lava;
 	G.C = C;
 	// (UV0, which the ground material no longer reads for its detail (the world position does): the list of 2026-11-07's
 	// field rows, their way (0-1 of half a turn) and their crop (/ 8); UV3's V their weight)
 	// (the crop / 16: thirteen crops since the list of 2026-11-08b (887's ground material reads floor(v x 16)))
 	G.UV0 = FVector2D(Q.FieldAng / PI, Q.FieldCrop >= 0 ? (Q.FieldCrop + 0.5) / double(FRDWildWorld::MaxCrops) : 0.0);
-	G.UV1 = FVector2D(Rk, Sn);
+	// (the list of 2026-12-14's PR 6: the rows' way and crop times the field's weight (UV3's V), the crop negative to say so, the material
+	// dividing both by the weight it reads: within a triangle the way and crop it reads are its field vertices' own (a vertex off every
+	// field gives none), where interpolating the plain values toward a vertex off the field read the crops between them (a band of other
+	// crops along every field's edge) and turned the rows. A copy of a neighbour's (r6c) left 210 triangles of 2269: a vertex between two
+	// fields touches both)
+	if (Layers28)
+	{
+		const float Fw = Q.Cobble > 0.01f ? 0.f : (Q.FieldCrop >= 0 ? Q.Field * (1.f - Q.Road) : 0.f);
+		G.UV0 = Fw > 0.f ? FVector2D(G.UV0.X * Fw, -G.UV0.Y * Fw) : FVector2D(0.0, 0.0);
+	}
+	// (one side of a channel a vertex: the stronger of the old layer and the new one, the other 0 there (PR #267's review: their
+	// difference had taken a taiga bank's snow of 0.25 to 0.18 and a wet farm's mud to nothing); across a triangle the channel still
+	// passes through 0 between them)
+	auto Side28 = [](float Old, float New) { return New > Old ? -New : Old; };
+	G.UV1 = Layers28 ? FVector2D(Side28(Rk, Lt), Side28(Sn, Wt)) : FVector2D(Rk, Sn);          // (887's ground material: the rock max(U, 0), the litter max(-U, 0); the snow max(V, 0), the wet max(-V, 0))
 	// (the list of 2026-11-04: "the road outside brokenspire is visible on the map, but it is indistinguishable and not
 	// visible in the wilderness": it was 80 % of the mud layer, 3 m wide, on a 2 m grid. It has a layer of its own now: a
 	// trodden earth road, darker in its wheel ruts)
-	G.UV2 = FVector2D(Q.Sand, Q.Mud);
+	G.UV2 = FVector2D(Q.Sand, Layers28 ? Side28(Q.Mud, Tl) : Q.Mud);          // (the mud max(V, 0), the tilled soil max(-V, 0))
 	// (the fourteenth phase: a major road's cobbles as UV3's V below 0: a field never lies on a road (its weight there is 0), and the
 	// procedural mesh has four UV channels, all taken; 887's ground material reads max(V, 0) the field, max(-V, 0) the cobbles)
 	G.UV3 = FVector2D(Q.Road, Q.Cobble > 0.01f ? -Q.Cobble : (Q.FieldCrop >= 0 ? Q.Field * (1.f - Q.Road) : 0.f));
+	// (the list of 2026-12-14's PR 6, PR #267's review: with the rows' way and crop divided by the field's weight, a cobble vertex's
+	// -Cobble in the same channel lowered the weight a field's pixel read beside a major road, and the crop and way came out too large
+	// (another crop, or none). With the layers the cobbles go to the sand's channel's negative side (the sand 0 where they lie: a paved
+	// road shows no sand) and UV3's V is the field's weight alone; 887's ground material reads the cobbles from both)
+	if (Layers28 && Q.Cobble > 0.01f)
+	{
+		G.UV2.X = -Q.Cobble;
+		G.UV3.Y = 0.0;
+	}
 	return G;
 }
 
@@ -155,6 +194,9 @@ void RDWildComputeChunk(const FRDWildWorld& W, FRDWChunkData& D)
 	D.UV0.SetNumUninitialized(Nv * Nv); D.UV1.SetNumUninitialized(Nv * Nv); D.UV2.SetNumUninitialized(Nv * Nv); D.UV3.SetNumUninitialized(Nv * Nv);
 	D.Slope.SetNumUninitialized(Nv * Nv); D.Tan.SetNumUninitialized(Nv * Nv);
 	const double U0 = (X0 - W.Xs) / 4.0, V0 = (Y0 - W.Yw) / 4.0;      // (the detail textures: one repeat every 4 m, from the continent's corner)
+	// (the list of 2026-12-14's PR 6: the ground's new layers at every vertex, from the world's functions, when the job was stamped so)
+	TArray<FRDWGroundLayers28> Ly28;
+	if (D.Ground28 != 0) RDWildGround28Chunk(W, D, S, Ly28);
 	for (int32 I = 0; I < Nv; ++I)
 		for (int32 J = 0; J < Nv; ++J)
 		{
@@ -167,7 +209,7 @@ void RDWildComputeChunk(const FRDWildWorld& W, FRDWChunkData& D)
 			D.N[K] = Nr;
 			// (the detail textures' U runs along X: the tangent is X made square to the normal)
 			D.Tan[K] = FProcMeshTangent((FVector(1, 0, 0) - Nr * Nr.X).GetSafeNormal(), false);
-			const FRDWGroundVertex G = RDWildGroundVertex(Q, Nr);
+			const FRDWGroundVertex G = RDWildGroundVertex(Q, Nr, FLinearColor::Black, 0.f, Ly28.Num() == Nv * Nv ? &Ly28[K] : nullptr);
 			D.Slope[K] = G.Slope;
 			D.C[K] = G.C;
 			D.UV0[K] = G.UV0; D.UV1[K] = G.UV1; D.UV2[K] = G.UV2; D.UV3[K] = G.UV3;

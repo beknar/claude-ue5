@@ -299,6 +299,64 @@ Its test is `888 ground28 -Light`.
 - **The test:** a picture across each layer's edge with the switch at 0 and 1, the contrast read where the layer is;
   a field's edge pictured from above (no band of garbage crops).
 
+Written (branch `l28-ground`, on `l28-base`): `RD/RDList28d.cpp` (`rd.Ground28`, the weights, the fresh water's lattice,
+the rows' way and crop times the field's weight, the test's `GetWildGround28At`, `FindWildGround28`, `GetWildGround28Mesh`), `FRDWGroundLayers28` through
+`RDWildGroundVertex`, `FRDWSample::Jungle28`, the jobs stamped in `AskWildChunk`, `WildPutHer` and `AskWildRegrid16`, `887 materials`'
+ground (the three layers, the rows' soil share), `888 ground28`. The encoding chosen: the tangent is not free (the ground's normal is
+the packs' normal maps, in tangent space) and a second section doubles the ground's draws, so each layer is the negative side of a
+channel an old layer holds (litter `UV1.u` under the rock's, wet `UV1.v` under the snow's, tilled `UV2.v` under the mud's), as the
+cobbles are `UV3.v`'s; a new layer gives way to its old one at 0.3, so a crossing passes through 0 and every weight interpolates
+cleanly. The textures: Hive Sherwood's `T_ForestFloor`, Wildlands' `T_Soil`, PureNature Asian Valley's `T_MudWet`, chosen by name,
+then judged in the test's pictures.
+
+Done (2026-12-15, `test_g28g.json`): every check passes. On each layer the vertices within 12 m carry it with the switch and none
+without: the forest's 113 of 113, the bank's 93 of 113, the field's 143 of 152, the jungle's 134 of 134. The base colour picture
+straight down changes on the layer: its brightness by 6.5, 4.9 and 9.7, and its grain (`rd_testkit.grain`) by 21 %, 73 % and 78 %.
+The tilled soil keeps the field's own colour (brightness 0.5) and is seen by its grain alone: 10.6 % against 0.1 % at its point off.
+Off the layer: no picture changed by more than 0.4. The field's edge over 150 m: 2269 band triangles without the switch, 0 with it.
+The old layers at 0.3 or more were as many both ways, and the chunks' workers took 115 to 178 ms either way. The rounds before it
+changed four things:
+- **The rows' way and crop are stored times the field's weight, and the material divides them back** (the crop negative to say
+  so). The first fix, copying each outside vertex's heaviest field neighbour's crop, left 210 band triangles (r6c): a vertex between
+  two fields touches both.
+- **Base-colour pictures are taken under TSR** (`basecolor_shot`, the upscaler set back after). The buffer view under DLSS took the
+  editor down twice (r6a at 960 x 960, r6b at the window's size).
+- **A layer is "seen" by its grain as well as its brightness**: the material keeps the world's hue and changes the texture's detail.
+- **The finder (`FindWildGround28`) searches wider:**
+  - Across a biome's blend the canopy and the jungles' share change over hundreds of metres, so a layer's edges are roads, fields
+    and water.
+  - A coarse pass reaches out to 1.5 km.
+  - A biome's own mud share no longer refuses a point: the forests' 0.1 and the jungles' 0.2 had refused every point.
+  - A point off a layer needs four off neighbours first, then two (a road under 8 m wide), and is then judged nearer its middle.
+  - The jungle has no edge (its moss is 0.35 or more everywhere in it), so a point well on it is found instead
+    (`FindWildGround28On`, out to 6 km), and judged against the other cases' points off.
+
+`RDWildProbe -Ground28Find=<layer>,<x>,<y>` prints why each point off a layer was refused. It found the litter's 268 of 270 refused
+by the ring alone. It also found that `rd.GoToBiome jungles` lands where the jungles' share is 0: their share is at most 0.76, 3.7 km
+on (`TODO.md`).
+
+The review (PR #267) found three faults, and all three are fixed:
+- **A field beside a major road read the wrong crop.** A cobble vertex's `-Cobble` in UV3's V lowered the field weight that the
+  material divides by, so the crop and the rows' way came out too large. With the switch on, the cobbles are now `UV2.u` below 0 (the
+  sand 0 where they lie), and UV3's V is the field's weight alone. The test now reads the weight the way the GPU interpolates it, and
+  counts each cobble channel.
+- **A new layer was subtracted from an old one below 0.3.** A taiga bank's snow of 0.25 fell to 0.18, and a wet farm's mud to nothing.
+  A vertex now carries the stronger of the two.
+- **The test did not put things back as it found them.** It now restores the weather and shows again only the plants it hid.
+
+`test_g28h.json`, the review's fixes, run on PR 7's branch with this one merged in, passes every check:
+- the litter changed by 6.6 and its grain by 21 %;
+- the bank changed by 4.9 and 73 %;
+- the jungle changed by 10.1 and 81 %;
+- the tilled grain changed by 10.5 %;
+- off the layer, no change exceeded 0.5;
+- the band went from 2269 to 0;
+- no cobble vertex was left in the field's channel.
+
+Not changed:
+- the wet layer under fresh water's edge, a wet bed;
+- the landforms' rims, which take no new layer, in a litter-tinted forest.
+
 ### PR 7: decals in the wilds (C++ `RDList28e.cpp`; `977 decals`)
 
 Its test is `888 decals28 -Light`.
