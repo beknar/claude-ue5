@@ -1778,6 +1778,32 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|Sky") TObjectPtr<UNiagaraSystem> SnowFx = nullptr;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|Sky") TObjectPtr<UNiagaraSystem> WindFx = nullptr;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|Sky") TObjectPtr<class UMaterialParameterCollection> WindCollection = nullptr;
+	// ---- the list of 2026-12-14's PR 8 (RDList28f.cpp, 977 wind, rd.WildWind28): the wind in the wilds' trees and tall grasses
+	/** every material of the dressed biomes' plants that sways (977 wind's copies, the packs' own wind it drives, 890's grass): a component
+	 *  of the wilds with one of them is tagged rdw_wind28 and given the WPO distance and the shadow cache's rule */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|Wild") TArray<TObjectPtr<UMaterialInterface>> WildWindMats28;
+	/** the packs' own wind (their parameter collections) driven from the sky's wind: each with "<intensity parameter>|<its default>|<direction
+	 *  parameter or ->" in WildWindPackParams28 at the same index */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|Wild") TArray<TObjectPtr<class UMaterialParameterCollection>> WildWindPackMpcs28;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|Wild") TArray<FString> WildWindPackParams28;
+	/** a pack's intensity is its default x the sky's wind / WildWindPackRef28, at most x WildWindPackMax28 */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|Wild") float WildWindPackRef28 = 0.3f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|Wild") float WildWindPackMax28 = 3.f;
+	TSet<const UMaterialInterface*> WildWindSet28;
+	int32 WildWindSetNum28 = -1;
+	float WildWindAppliedSwitch28 = -1.f;
+	int32 WildWindAppliedDist28 = -1, WildWindAppliedShadow28 = -1;
+	float WildWindLast28 = 0.f;
+	/** a wild plants' component given its wind before it is registered: tagged rdw_wind28 when a material of its sways, its offset off past
+	 *  rd.WildWindDist28 and off at rd.WildWind28 0, its shadow cached by rd.WildWindShadow28; true when it sways */
+	bool WildWindComp28(class UHierarchicalInstancedStaticMeshComponent* H);
+	/** the sky's wind (ApplySky7, four times a second) onto the collection's Sway28 and Dir28 and the packs' own collections; the switches'
+	 *  changes onto every chunk's swaying components */
+	void ApplyWildWind28(float Wind);
+	/** tests: "<switch>|<dist m>|<shadow rule>|<materials>|<packs>|<components swaying>|<with offset on>|<wind>|<sway28>|<pack values ;-joined>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List28") FString GetWildWind28Info() const;
+	/** tests: each chunk component within MaxM of her that sways: "<mesh>|<materials ,-joined>|<offset on 0/1>|<disable distance cm>|<shadow rule>|<instances>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List28") TArray<FString> GetWildWind28Lines(float MaxM) const;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|Sky") FVector2D WeatherSeconds = FVector2D(240.f, 540.f);
 	/** the birds in the sky and the insects round her (the list's "birds of different sizes and types", "animals and insects
 	 *  that are appropriate for that biome") and the wild animals that flee */

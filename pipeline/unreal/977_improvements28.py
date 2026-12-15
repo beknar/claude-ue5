@@ -19,19 +19,40 @@ its stage on `brokenspire` (play stopped; the level is loaded if another is open
              else list 26's), the kinds (placement, biomes, density, size) on the generator's WildDecals28, then the level saved. Add
              "rebuild" (977 decals rebuild) to make our materials again. Assets only; no 869. In play rd.WildDecals28 0 lays none
              (RDList28e.cpp); its test is 888 decals28 -Light
-Args: [parts] [rebuild] e.g.  python ue_exec.py 977_improvements28.py layers,trails,decals"""
-import os, sys, gc
+  wind       (PR 8) the wind in the trees and tall grasses of SourceArt/wilderness/wind28.json's biomes (the farms, grasslands, plains,
+             meadows, savannahs, the pine, boreal, taiga, autumn and aspen forests, the jungles): every tree, every grass or reed 80 cm
+             high or more (the short base grass SM_Grass_2 keeps 890's sway) and the jungles' plants 40 cm or more. A material whose base
+             reads a pack's own wind collection (Wildlands' and the scanned foliage's MPC_GlobalFoliage_01 through MF_Wind_01, the
+             tropical and jungle MPC_Wind) is left as it is and the collection is driven in play from the sky's wind (RDList28f.cpp);
+             any other base is copied under /Game/RandomDungeon/Wild/Wind28 (M28W_<base>_<crc>) with its world position offset ours
+             (a Custom node on MPC_RD_Wind's Strength x Sway28 along Dir28: bent by the height over the pivot to the 1.5, gusts that
+             travel with the wind, the leaves fluttering; on a material-attributes master through a Set Material Attributes node,
+             URDWind28::SetAttributesWpo28), its instances copied level by level onto it (<mi>_W28<t|g|p>_<crc>) with the profile's
+             numbers. MPC_RD_Wind gets Sway28 and Dir28 beside 890's Strength. Each biome's entry is written back into its list and the
+             list into the generator, with WildWindMats28 (every swaying material of the wilds' plants: the components that carry
+             one take the WPO distance and the shadow rule) and the packs' collections; the level saved, loaded again and read back.
+             The entries' materials before it are kept in SourceArt/wilderness/wind28_before.json for wind_off. Run it after 890 wind
+             (MPC_RD_Wind), 887 data, 920 meadows and 926 scenery, then 944 nanite_wild (the moving materials' Nanite bound) and 869.
+             `wind,rebuild` takes the copies off (wind_off), deletes the folder and makes them again (a copy is otherwise kept as made:
+             a stage never deletes what the level uses). In play rd.WildWind28 scales the sway (0 still), rd.WildWindDist28 the
+             distance past which it stands still, rd.WildWindShadow28 the shadows' rule; its test is 888 wind28 -Light
+  wind_off   (PR 8) every entry 977 wind changed given its materials back from wind28_before.json, the generator's WildWindMats28 and
+             the packs' collections emptied (the copies are left on disk), the level saved
+Args: [parts] [rebuild] e.g.  python ue_exec.py 977_improvements28.py layers,trails,decals   |   977_improvements28.py decals rebuild   |   977_improvements28.py wind   |   977_improvements28.py wind_off"""
+import os, sys, gc, json, zlib
 import unreal
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import importlib, wild_layers28, wild_decals28
+import importlib, wild_layers28, wild_decals28, rd_nanite
 importlib.reload(wild_layers28)          # (ue_exec keeps a module imported between runs)
 importlib.reload(wild_decals28)
+importlib.reload(rd_nanite)
 
 MAP = "/Game/RandomDungeon/Maps/brokenspire"
 D = "/Game/RandomDungeon/Wild"
 PARTS = [p.strip() for p in (sys.argv[1] if len(sys.argv) > 1 else "layers").split(",") if p.strip()]
-REBUILD = len(sys.argv) > 2 and sys.argv[2] == "rebuild"
+# (PR 8: `wind,rebuild` a part; PR 7: `decals rebuild` the second argument)
+REBUILD = "rebuild" in PARTS or (len(sys.argv) > 2 and sys.argv[2] == "rebuild")
 les = unreal.get_editor_subsystem(unreal.LevelEditorSubsystem); ues = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem)
 eas = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
 eal = unreal.EditorAssetLibrary; MEL = unreal.MaterialEditingLibrary; at = unreal.AssetToolsHelpers.get_asset_tools()
@@ -179,12 +200,497 @@ def decals():
                                          for d in g.get_editor_property("wild_decals28")) + f" ({n})")
 
 
+# ================================================================================================ PR 8: the wind
+REPO = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
+WIND_JSON = os.path.join(REPO, "claude_ue5", "SourceArt", "wilderness", "wind28.json")
+BEFORE_JSON = os.path.join(REPO, "claude_ue5", "SourceArt", "wilderness", "wind28_before.json")
+WILD = "/Game/RandomDungeon/Wild"
+W28 = WILD + "/Wind28"
+PLANTS = ("tree", "bush", "grass", "flower", "reed", "crop")
+EAL = unreal.EditorAssetLibrary
+MEL = unreal.MaterialEditingLibrary
+PROF_TAG = {"tree": "t", "grass": "g", "plant": "p"}
+# (the sway: P the vertex's world position, W its offset from the instance's pivot in the world's axes, T the time, S the wind
+# (Strength x Sway28), D the way it blows; a tree (Kind 0) bent by (h / RefH)^1.5 up to 3 x RefH, a grass or plant (Kind 1) by
+# saturate(h / RefH)^1.5; the bend leans along the wind and a little across it, eased down by the square of the bend over twice the
+# height (the vertex keeps about its distance from the pivot); gust fronts 24 m apart travel downwind at about 6.5 m/s; the leaves
+# flutter by their own place; every offset at most MaxO (the materials' Nanite bound is 200 cm))
+SWAY_HLSL = r"""float s = max(S, 0.0);
+float2 dd = D.xy;
+float dl = length(dd);
+dd = dl > 0.01 ? dd / dl : float2(1.0, 0.0);
+float2 cr = float2(-dd.y, dd.x);
+float3 pv = P - W;
+float ph = frac(dot(pv.xy, float2(0.000131, 0.000173))) * 6.2832;
+float h = max(W.z, 0.0);
+float r = h / max(RefH, 1.0);
+float wt = Kind > 0.5 ? pow(saturate(r), 1.5) : pow(min(r, 3.0), 1.5);
+float gf = 0.5 + 0.5 * sin(dot(pv.xy, dd) * 0.0026 - T * 1.7 + ph * 0.15);
+float amp = (1.0 - 0.5 * Gust) + Gust * gf;
+float osc = 0.62 + 0.38 * sin(T * Freq + ph);
+float b = Bend * s * amp * osc * wt;
+float c = Bend * s * amp * wt * 0.22 * sin(T * Freq * 1.37 + ph * 2.0);
+float3 o = float3(dd * b + cr * c, 0.0);
+o.z = -(b * b + c * c) / (2.0 * max(h, 10.0));
+float a = T * (6.0 + 2.0 * Freq) + dot(W, float3(0.013, 0.017, 0.011)) + ph;
+float fl = Flutter * s * saturate(r * 2.0) * (0.5 + 0.5 * amp);
+o += fl * float3(sin(a), sin(a * 1.31 + 1.0), 0.6 * sin(a * 0.73 + 2.0));
+float L = length(o);
+o *= L > MaxO ? MaxO / L : 1.0;
+return o;"""
+PARAMS = (("W28Bend", 0.0), ("W28RefH", 1000.0), ("W28Freq", 1.0), ("W28Gust", 0.5), ("W28Flutter", 0.0), ("W28Kind", 0.0))
+
+
+def pkg(o):
+    return o.get_path_name().split(".")[0]
+
+
+def crc(s):
+    return f"{zlib.crc32(s.encode('utf-8')) & 0xffff:04x}"
+
+
+def is_ours(m):
+    """a copy of ours (Wind28) or 890's swaying grass (<mi>_Wind in the wilds' folder): never a source"""
+    if not m: return False
+    p = m.get_path_name()
+    return p.startswith(W28 + "/") or (p.startswith(WILD + "/") and m.get_name().endswith("_Wind"))
+
+
+def mesh_slots(m):
+    return [s.get_editor_property("material_interface") for s in m.get_editor_property("static_materials")]
+
+
+def height_cm(F, m):
+    """the plant's height as laid: its mesh's top over its pivot times its mean scale"""
+    bb = m.get_bounding_box()
+    return max(1.0, bb.max.z) * 0.5 * (F.get_editor_property("scale_min") + F.get_editor_property("scale_max"))
+
+
+def profile_of(bn, F, m, cfg):
+    k = str(F.get_editor_property("kind"))
+    if k == "tree": return "tree"
+    if m.get_name() in cfg["short_grass"]: return None
+    h = height_cm(F, m)
+    if bn == "jungles" and k in ("grass", "bush", "reed") and h >= cfg["jungle_plant_cm"]: return "plant"
+    if k in ("grass", "reed") and h >= cfg["tall_cm"]: return "grass"
+    return None
+
+
+def load_before():
+    if os.path.exists(BEFORE_JSON):
+        return json.load(open(BEFORE_JSON, encoding="utf-8"))
+    return {"_doc": "977 wind's record (the list of 2026-12-14, PR 8): each changed entry's materials before it ('<biome>|<index>|<mesh>': its Materials, '' an empty slot), for 977 wind_off", "entries": {}}
+
+
+def save_before(d):
+    with open(BEFORE_JSON, "w", encoding="utf-8", newline="\n") as f:
+        json.dump(d, f, indent=1, ensure_ascii=False, sort_keys=True); f.write("\n")
+
+
+AR = None
+DEP_OPT = None
+
+
+def pack_mpcs(base, packs):
+    """the packs' wind collections a base material reads (its package's hard dependencies, through its functions and layers, 5 deep):
+    {collection path: its asset name}"""
+    global AR, DEP_OPT
+    if AR is None:
+        AR = unreal.AssetRegistryHelpers.get_asset_registry()
+        DEP_OPT = unreal.AssetRegistryDependencyOptions(include_soft_package_references=False, include_hard_package_references=True,
+                                                         include_searchable_names=False, include_soft_management_references=False,
+                                                         include_hard_management_references=False)
+    found, seen, todo = {}, set(), [(pkg(base), 0)]
+    while todo:
+        p, d = todo.pop()
+        if p in seen: continue
+        seen.add(p)
+        for dep in AR.get_dependencies(p, DEP_OPT) or []:
+            ds = str(dep)
+            if not ds.startswith("/Game/"): continue
+            nm = ds.rsplit("/", 1)[-1]
+            cls = ""
+            try:
+                ads = AR.get_assets_by_package_name(ds) or []
+                cls = str(ads[0].asset_class_path.asset_name) if ads else ""
+            except Exception:
+                pass
+            if cls == "MaterialParameterCollection":
+                if nm in packs: found[ds] = nm
+            elif d < 5 and cls.startswith("Material"):
+                todo.append((ds, d + 1))
+    return found
+
+
+def ensure_mpc(g):
+    """MPC_RD_Wind (890's) with Sway28 (the switch, 1) and Dir28 (the way, +X) beside its Strength; 890's own kept as they are"""
+    mp = f"{WILD}/MPC_RD_Wind"
+    if not EAL.does_asset_exist(mp): raise RuntimeError("977 wind: no MPC_RD_Wind (890 wind makes it: run it first)")
+    mpc = unreal.load_asset(mp)
+    sps = list(mpc.get_editor_property("scalar_parameters")); vps = list(mpc.get_editor_property("vector_parameters"))
+    sn = {str(s.get_editor_property("parameter_name")) for s in sps}; vn = {str(v.get_editor_property("parameter_name")) for v in vps}
+    if "Strength" not in sn: raise RuntimeError("977 wind: MPC_RD_Wind has no Strength (890 wind makes it)")
+    ch = []
+    if "Sway28" not in sn:
+        sp = unreal.CollectionScalarParameter(); sp.set_editor_property("parameter_name", "Sway28"); sp.set_editor_property("default_value", 1.0)
+        mpc.set_editor_property("scalar_parameters", sps + [sp]); ch.append("Sway28")
+    if "Dir28" not in vn:
+        vp = unreal.CollectionVectorParameter(); vp.set_editor_property("parameter_name", "Dir28"); vp.set_editor_property("default_value", unreal.LinearColor(1.0, 0.0, 0.0, 0.0))
+        mpc.set_editor_property("vector_parameters", vps + [vp]); ch.append("Dir28")
+    if ch: EAL.save_loaded_asset(mpc, only_if_is_dirty=False)
+    if g.get_editor_property("wind_collection") != mpc: g.set_editor_property("wind_collection", mpc)
+    REPORT.append("wind: MPC_RD_Wind " + (f"given {', '.join(ch)}" if ch else "had Sway28 and Dir28"))
+    return mpc
+
+
+def sway_graph(m, mpc, cfg):
+    """our world position offset in a copy of a base: the Custom node and its inputs (each node's desc 'rdw28'); a material-attributes
+    master takes it through a Set Material Attributes node after its own attributes"""
+    x0, y0 = -3200, 2600
+    def n(cls, dx, dy, **pr):
+        e = MEL.create_material_expression(m, cls, x0 + dx, y0 + dy)
+        for k, v in pr.items(): e.set_editor_property(k, v)
+        try: e.set_editor_property("desc", "rdw28")
+        except Exception: pass
+        return e
+    wp = n(unreal.MaterialExpressionWorldPosition, 0, 0)
+    wp.set_editor_property("world_position_shader_offset", unreal.WorldPositionIncludedOffsets.WPT_EXCLUDE_ALL_SHADER_OFFSETS)
+    lp = n(unreal.MaterialExpressionLocalPosition, 0, 120)
+    tv = n(unreal.MaterialExpressionTransform, 220, 120)
+    tv.set_editor_property("transform_source_type", unreal.MaterialVectorCoordTransformSource.TRANSFORMSOURCE_LOCAL)
+    tv.set_editor_property("transform_type", unreal.MaterialVectorCoordTransform.TRANSFORM_WORLD)
+    MEL.connect_material_expressions(lp, "", tv, "")
+    tm = n(unreal.MaterialExpressionTime, 0, 240)
+    st = n(unreal.MaterialExpressionCollectionParameter, 0, 360, collection=mpc, parameter_name="Strength")
+    sw = n(unreal.MaterialExpressionCollectionParameter, 0, 480, collection=mpc, parameter_name="Sway28")
+    s = n(unreal.MaterialExpressionMultiply, 220, 420)
+    MEL.connect_material_expressions(st, "", s, "A"); MEL.connect_material_expressions(sw, "", s, "B")
+    dr = n(unreal.MaterialExpressionCollectionParameter, 0, 600, collection=mpc, parameter_name="Dir28")
+    cu = n(unreal.MaterialExpressionCustom, 600, 600)
+    cu.set_editor_property("code", SWAY_HLSL)
+    cu.set_editor_property("output_type", unreal.CustomMaterialOutputType.CMOT_FLOAT3)
+    cu.set_editor_property("description", "Wind28")
+    names = ["P", "W", "T", "S", "D"] + [nm[3:] for nm, _ in PARAMS] + ["MaxO"]
+    ins = []
+    for nm in names:
+        ci = unreal.CustomInput(); ci.set_editor_property("input_name", nm); ins.append(ci)
+    cu.set_editor_property("inputs", ins)
+    for src, nm in ((wp, "P"), (tv, "W"), (tm, "T"), (s, "S"), (dr, "D")):
+        MEL.connect_material_expressions(src, "", cu, nm)
+    for i, (nm, dv) in enumerate(PARAMS):
+        sp = n(unreal.MaterialExpressionScalarParameter, 0, 720 + 120 * i, parameter_name=nm, default_value=dv)
+        try: sp.set_editor_property("group", "Wind28")
+        except Exception: pass
+        MEL.connect_material_expressions(sp, "", cu, nm[3:])
+    mo = n(unreal.MaterialExpressionConstant, 0, 720 + 120 * len(PARAMS), r=float(cfg["max_offset_cm"]))
+    MEL.connect_material_expressions(mo, "", cu, "MaxO")
+    if m.get_editor_property("use_material_attributes"):
+        before = unreal.RDWind28.root_attributes28(m)
+        sma = n(unreal.MaterialExpressionSetMaterialAttributes, 1000, 0)
+        if not unreal.RDWind28.set_attributes_wpo28(m, sma, cu):
+            raise RuntimeError(f"977 wind: {m.get_name()}'s attributes ({before!r}) not given the offset")
+    else:
+        MEL.connect_material_property(cu, "", unreal.MaterialProperty.MP_WORLD_POSITION_OFFSET)
+
+
+BASES = {}          # base path -> the copy (or None: not copied)
+STATS = {"bases_made": 0, "bases_kept": 0, "instances": 0, "errors": []}
+
+
+def base_copy(base, mpc, cfg):
+    bp = base.get_path_name()
+    if bp in BASES: return BASES[bp]
+    dst = f"{W28}/M28W_{base.get_name()}_{crc(bp)}"
+    c = None; made = False
+    try:
+        if EAL.does_asset_exist(dst):
+            c = unreal.load_asset(dst); STATS["bases_kept"] += 1
+        else:
+            if not bp.startswith("/Game/"): raise RuntimeError("not the project's")
+            c = EAL.duplicate_asset(pkg(base), dst); made = True
+            sway_graph(c, mpc, cfg)
+            STATS["bases_made"] += 1
+        c.set_editor_property("used_with_instanced_static_meshes", True)
+        # (944's rule on a moving material: Nanite's bounds grown by its largest offset; ours is clamped to max_offset_cm under it)
+        c.set_editor_property("max_world_position_offset_displacement", float(cfg["bound_cm"]))
+        errs = MEL.recompile_material(c) or []
+        if errs: STATS["errors"].append(f"{c.get_name()}: {list(errs)[:3]}")
+        EAL.save_loaded_asset(c, only_if_is_dirty=False)
+    except Exception as e:
+        STATS["errors"].append(f"{base.get_name()}: {e}")
+        # (a copy whose sway failed half made is deleted: a rerun would find it and keep a base with no sway (PR #269's review))
+        if made and EAL.does_asset_exist(dst):
+            try: EAL.delete_asset(dst)
+            except Exception as e2: STATS["errors"].append(f"{dst}: not deleted ({e2})")
+        c = None
+    BASES[bp] = c
+    return c
+
+
+COPIES = {}
+
+
+def chain_copy(mi, base_new, tag):
+    """a material instance copied onto our base, each parent instance copied too (890 copied only the last one: its parents' values
+    were lost); None if the chain is not of constant instances"""
+    key = (mi.get_path_name(), tag)
+    if key in COPIES: return COPIES[key]
+    if not isinstance(mi, unreal.MaterialInstanceConstant): return None
+    par = mi.get_editor_property("parent")
+    pc = base_new if (par is None or isinstance(par, unreal.Material)) else chain_copy(par, base_new, tag)
+    if pc is None: return None
+    dst = f"{W28}/{mi.get_name()}_W28{tag}_{crc(mi.get_path_name())}"
+    c = unreal.load_asset(dst) if EAL.does_asset_exist(dst) else EAL.duplicate_asset(pkg(mi), dst)
+    if not c: return None
+    if c.get_editor_property("parent") != pc: MEL.set_material_instance_parent(c, pc)
+    EAL.save_loaded_asset(c, only_if_is_dirty=False)
+    COPIES[key] = c; STATS["instances"] += 1
+    return c
+
+
+def top_instance(src, base_new, tag):
+    """the slot's own instance on our base: its instance chain copied, or an instance of ours over a bare base"""
+    if isinstance(src, unreal.MaterialInstance): return chain_copy(src, base_new, tag)
+    key = (src.get_path_name(), tag)
+    if key in COPIES: return COPIES[key]
+    nm = f"MI28W_{src.get_name()}_{tag}_{crc(src.get_path_name())}"
+    dst = f"{W28}/{nm}"
+    if EAL.does_asset_exist(dst): c = unreal.load_asset(dst)
+    else: c = unreal.AssetToolsHelpers.get_asset_tools().create_asset(nm, W28, unreal.MaterialInstanceConstant, unreal.MaterialInstanceConstantFactoryNew())
+    if c.get_editor_property("parent") != base_new: MEL.set_material_instance_parent(c, base_new)
+    EAL.save_loaded_asset(c, only_if_is_dirty=False)
+    COPIES[key] = c; STATS["instances"] += 1
+    return c
+
+
+def leafy(src):
+    """leaves: a masked or two-sided material (the trees' cards, the grasses' blades)"""
+    b = src.get_base_material()
+    try: two = bool(b.get_editor_property("two_sided"))
+    except Exception: two = False
+    return rd_nanite.blend_of(src) == unreal.BlendMode.BLEND_MASKED or two
+
+
+PARAMS_SET = set()
+
+
+def set_params(c, src, p, cfg):
+    if (c.get_path_name(), p) in PARAMS_SET: return
+    PARAMS_SET.add((c.get_path_name(), p))
+    pr = cfg["profiles"][p]
+    fl = pr["flutter_cm"] if (p != "tree" or leafy(src)) else pr.get("bark_flutter_cm", 0.0)
+    vals = {"W28Bend": pr["bend_cm"], "W28RefH": pr["ref_h_cm"], "W28Freq": pr["freq"], "W28Gust": pr["gust"], "W28Flutter": fl, "W28Kind": 0.0 if p == "tree" else 1.0}
+    for k, v in vals.items(): MEL.set_material_instance_scalar_parameter_value(c, k, float(v))
+    EAL.save_loaded_asset(c, only_if_is_dirty=False)
+
+
+FADED = {}
+
+
+def faded(src, cfg):
+    """a driven slot whose instance fades the pack's wind out nearer than wind28.json's pack_fade: an instance of ours over it with the
+    distance raised (w28b: the pines' wind faded out at 9.4 m, their bark's at 0); else the slot as it is"""
+    want = cfg.get("pack_fade") or {}
+    if not want or not isinstance(src, unreal.MaterialInstance): return src
+    key = src.get_path_name()
+    if key in FADED: return FADED[key]
+    b = src.get_base_material()
+    have = {str(n) for n in MEL.get_scalar_parameter_names(b)} if b else set()
+    low = {}
+    for pn, v in want.items():
+        if pn not in have: continue
+        cur = MEL.get_material_instance_scalar_parameter_value(src, pn)
+        if cur < float(v): low[pn] = (cur, float(v))
+    if not low: FADED[key] = src; return src
+    nm = f"MI28F_{src.get_name()}_{crc(key)}"; dst = f"{W28}/{nm}"
+    c = unreal.load_asset(dst) if EAL.does_asset_exist(dst) else unreal.AssetToolsHelpers.get_asset_tools().create_asset(nm, W28, unreal.MaterialInstanceConstant, unreal.MaterialInstanceConstantFactoryNew())
+    if c.get_editor_property("parent") != src: MEL.set_material_instance_parent(c, src)
+    for pn, (cur, v) in low.items(): MEL.set_material_instance_scalar_parameter_value(c, pn, v)
+    EAL.save_loaded_asset(c, only_if_is_dirty=False)
+    STATS["instances"] += 1
+    REPORT.append(f"wind: {src.get_name()} faded nearer: " + ", ".join(f"{pn} {cur:g} -> {v:g}" for pn, (cur, v) in low.items()))
+    FADED[key] = c
+    return c
+
+
+def swaying_set(g):
+    """every material of the wilds' plants that moves its vertices, as the entries lay them (an entry's own, else its mesh's)"""
+    out = {}
+    for B in g.get_editor_property("wild_biomes"):
+        for F in B.get_editor_property("foliage"):
+            m = F.get_editor_property("mesh")
+            if not m or str(F.get_editor_property("kind")) not in PLANTS: continue
+            ov = list(F.get_editor_property("materials")); sm = mesh_slots(m)
+            for i, s in enumerate(sm):
+                x = ov[i] if i < len(ov) and ov[i] else s
+                if x and rd_nanite.moves_vertices(x): out[x.get_path_name()] = x
+    return list(out.values())
+
+
+def wind():
+    cfg = json.load(open(WIND_JSON, encoding="utf-8"))
+    if REBUILD:
+        wind_off()
+        if EAL.does_directory_exist(W28) and not EAL.delete_directory(W28):
+            raise RuntimeError(f"977 wind rebuild: {W28} not deleted (an asset in use?): the old copies would stay")
+        REPORT.append("wind: rebuild: the copies taken off and deleted")
+    g = generator()
+    mpc = ensure_mpc(g)
+    before = load_before()
+    bios = list(g.get_editor_property("wild_biomes"))
+    # (the meshes that sway and their profile: from the listed biomes, the first found)
+    prof = {}
+    for B in bios:
+        bn = str(B.get_editor_property("name"))
+        if bn not in cfg["biomes"]: continue
+        for F in B.get_editor_property("foliage"):
+            m = F.get_editor_property("mesh")
+            if not m or str(F.get_editor_property("kind")) not in PLANTS: continue
+            p = profile_of(bn, F, m, cfg)
+            if p and pkg(m) not in prof: prof[pkg(m)] = p
+    # (each entry of those meshes in every biome: its materials as they were before any of ours (recorded when it has none of ours)
+    # are its sources, a slot with none its mesh's own)
+    plan = []
+    for bi, B in enumerate(bios):
+        bn = str(B.get_editor_property("name"))
+        for fi, F in enumerate(B.get_editor_property("foliage")):
+            m = F.get_editor_property("mesh")
+            if not m or pkg(m) not in prof: continue
+            key = f"{bn}|{fi}|{pkg(m)}"
+            cur = [x.get_path_name() if x else "" for x in F.get_editor_property("materials")]
+            if not any(c_.startswith(W28 + "/") for c_ in cur): before["entries"][key] = cur
+            rec = before["entries"].get(key, cur)
+            ov = [unreal.load_asset(p_) if p_ else None for p_ in rec]
+            sm = mesh_slots(m)
+            srcs = [(ov[i] if i < len(ov) and ov[i] and not is_ours(ov[i]) else s) for i, s in enumerate(sm)]
+            plan.append((bi, fi, key, srcs, prof[pkg(m)], m))
+    save_before(before)      # (written before anything changes: wind_off can always put it back)
+    # (each slot: driven (its base reads a pack's wind: left), copied, or left; a mesh with a driven slot keeps its other slots)
+    kinds, driven, new_of = {}, {}, {}
+    for bi, fi, key, srcs, p, m in plan:
+        cls = []
+        for s in srcs:
+            b = s.get_base_material() if s else None
+            if not b: cls.append("none"); continue
+            bp = b.get_path_name()
+            if bp not in kinds:
+                mp = pack_mpcs(b, cfg["packs"])
+                kinds[bp] = ("driven", mp) if (mp and rd_nanite.moves_vertices(b)) else ("copy", None)
+            cls.append(kinds[bp][0])
+            if kinds[bp][0] == "driven": driven.update(kinds[bp][1])
+        new = []
+        for s, k in zip(srcs, cls):
+            if k == "driven": new.append(faded(s, cfg)); continue
+            if k != "copy" or "driven" in cls: new.append(s); continue
+            bn_ = base_copy(s.get_base_material(), mpc, cfg)
+            c = top_instance(s, bn_, PROF_TAG[p]) if bn_ else None
+            if c: set_params(c, s, p, cfg)
+            new.append(c or s)
+        new_of[(bi, fi)] = (new, srcs, key, p, cls)
+    # (written back: each entry into its biome's list, each list into the biome, the biomes into the generator (a struct read out of
+    # a list is a copy: 890's wind wrote nothing back until the list of 2026-11-11))
+    by_prof, n_set, n_back = {}, 0, 0
+    for bi, B in enumerate(bios):
+        fol = list(B.get_editor_property("foliage")); ch = False
+        for fi, F in enumerate(fol):
+            if (bi, fi) not in new_of:
+                # (a mesh dropped from the sway (a biome taken off the list, tall_cm raised) keeps our copies unless they are taken off
+                # here: its recorded materials, or none (its mesh's own) (PR #269's review))
+                cur = [x for x in F.get_editor_property("materials") if x]
+                if any(x.get_path_name().startswith(W28 + "/") for x in cur):
+                    mm = F.get_editor_property("mesh")
+                    key = f"{str(B.get_editor_property('name'))}|{fi}|{pkg(mm) if mm else '-'}"
+                    rec = before["entries"].get(key, [])
+                    F.set_editor_property("materials", [unreal.load_asset(p_) if p_ else None for p_ in rec])
+                    fol[fi] = F; ch = True; n_back += 1
+                continue
+            new, srcs, key, p, cls = new_of[(bi, fi)]
+            rec = before["entries"].get(key, [])
+            if all(a == b_ for a, b_ in zip(new, srcs)):
+                out = [unreal.load_asset(p_) if p_ else None for p_ in rec]
+            else:
+                out = new
+                n_set += 1; by_prof[p] = by_prof.get(p, 0) + 1
+            F.set_editor_property("materials", out); fol[fi] = F; ch = True
+        if ch: B.set_editor_property("foliage", fol); bios[bi] = B
+    g.set_editor_property("wild_biomes", bios)
+    # (the packs' collections and their numbers as made: the intensity's default, the way's if it is one (a unit-ish vector))
+    mpcs, lines = [], []
+    for path, nm in sorted(driven.items()):
+        c = unreal.load_asset(path)
+        if not c: continue
+        pk = cfg["packs"][nm]
+        sv = {str(x.get_editor_property("parameter_name")): x.get_editor_property("default_value") for x in c.get_editor_property("scalar_parameters")}
+        vv = {str(x.get_editor_property("parameter_name")): x.get_editor_property("default_value") for x in c.get_editor_property("vector_parameters")}
+        if pk["intensity"] not in sv: STATS["errors"].append(f"{path}: no {pk['intensity']!r} (has {sorted(sv)})"); continue
+        dname = "-"
+        dv = vv.get(pk.get("dir") or "")
+        if dv is not None and 0.5 <= (dv.r ** 2 + dv.g ** 2 + dv.b ** 2) ** 0.5 <= 1.5: dname = pk["dir"]
+        mpcs.append(c); lines.append(f"{pk['intensity']}|{float(sv[pk['intensity']]):.4f}|{dname}")
+    g.set_editor_property("wild_wind_pack_mpcs28", mpcs)
+    g.set_editor_property("wild_wind_pack_params28", lines)
+    g.set_editor_property("wild_wind_pack_ref28", float(cfg["pack_ref"]))
+    g.set_editor_property("wild_wind_pack_max28", float(cfg["pack_max"]))
+    sw = swaying_set(g)
+    g.set_editor_property("wild_wind_mats28", sw)
+    g.modify(); les.save_current_level()
+    REPORT.append(f"wind: {len(prof)} meshes sway ({sorted(set(prof.values()))}), {n_set} entries given copies {by_prof}, {n_back} given back, "
+                  f"{STATS['bases_made']} bases made and {STATS['bases_kept']} kept, {STATS['instances']} instances; driven: "
+                  + "; ".join(f"{p_.rsplit('/', 1)[-1]} {l_}" for p_, l_ in zip([x.get_path_name() for x in mpcs], lines))
+                  + f"; {len(sw)} swaying materials")
+    for bp, (k, _x) in sorted(kinds.items()): REPORT.append(f"wind: base {bp.rsplit('/', 1)[-1].split('.')[0]}: {k}")
+    if STATS["errors"]: REPORT.append("wind: ERRORS " + " | ".join(STATS["errors"]))
+    read_back(cfg)
+
+
+def read_back(cfg):
+    """the level loaded again: what it holds (each listed biome's entries with our copies, the swaying materials, the packs)"""
+    try: les.load_level(MAP)
+    except Exception as e: REPORT.append(f"wind: the level not loaded again ({e}): read from the open one")
+    g = next(a for a in eas.get_all_level_actors() if isinstance(a, unreal.RDDungeonGenerator))
+    by = {}
+    for B in g.get_editor_property("wild_biomes"):
+        bn = str(B.get_editor_property("name"))
+        k = sum(1 for F in B.get_editor_property("foliage") if any(x and x.get_path_name().startswith(W28 + "/") for x in F.get_editor_property("materials")))
+        if k: by[bn] = k
+    REPORT.append(f"wind: read back: entries with our sway by biome {by}; {len(g.get_editor_property('wild_wind_mats28'))} swaying materials; packs "
+                  + ", ".join(f"{x.get_name()} {l_}" for x, l_ in zip(g.get_editor_property("wild_wind_pack_mpcs28"), g.get_editor_property("wild_wind_pack_params28")))
+                  + f"; listed biomes without: {[b for b in cfg['biomes'] if b not in by]}")
+
+
+def wind_off():
+    g = generator()
+    before = load_before()
+    bios = list(g.get_editor_property("wild_biomes")); n, lost = 0, 0
+    for bi, B in enumerate(bios):
+        bn = str(B.get_editor_property("name"))
+        fol = list(B.get_editor_property("foliage")); ch = False
+        for fi, F in enumerate(fol):
+            m = F.get_editor_property("mesh")
+            cur = [x.get_path_name() if x else "" for x in F.get_editor_property("materials")]
+            if not m or not any(c_.startswith(W28 + "/") for c_ in cur): continue
+            rec = before["entries"].get(f"{bn}|{fi}|{pkg(m)}")
+            if rec is None: rec = [("" if c_.startswith(W28 + "/") else c_) for c_ in cur]; lost += 1
+            F.set_editor_property("materials", [unreal.load_asset(p_) if p_ else None for p_ in rec]); fol[fi] = F; ch = True; n += 1
+        if ch: B.set_editor_property("foliage", fol); bios[bi] = B
+    g.set_editor_property("wild_biomes", bios)
+    g.set_editor_property("wild_wind_mats28", [])
+    g.set_editor_property("wild_wind_pack_mpcs28", [])
+    g.set_editor_property("wild_wind_pack_params28", [])
+    g.modify(); les.save_current_level()
+    REPORT.append(f"wind_off: {n} entries given their materials back ({lost} with no record: the mesh's own), the swaying set and the packs emptied")
+
+
 for part in PARTS:
     if part == "layers": layers()
     elif part == "trails": trails()
     elif part == "decals": decals()
+    elif part == "wind": wind()
+    elif part == "wind_off": wind_off()
+    elif part == "rebuild": continue
     else: raise RuntimeError(f"977: unknown part {part!r}")
 
 print("977 " + " | ".join(REPORT))
-del les, ues, eas, eal, MEL, at
+del les, ues, eas, eal, MEL, at, AR, DEP_OPT
+BASES.clear(); COPIES.clear()
 gc.collect()

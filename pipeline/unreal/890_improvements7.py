@@ -380,8 +380,13 @@ def wind():
     mp = f"{WILD}/MPC_RD_Wind"
     if not eal.does_asset_exist(mp): at.create_asset("MPC_RD_Wind", WILD, unreal.MaterialParameterCollection, unreal.MaterialParameterCollectionFactoryNew())
     mpc = unreal.load_asset(mp)
-    sp = unreal.CollectionScalarParameter(); sp.set_editor_property("parameter_name", "Strength"); sp.set_editor_property("default_value", 0.3)
-    mpc.set_editor_property("scalar_parameters", [sp]); eal.save_loaded_asset(mpc, only_if_is_dirty=False)
+    # (the list of 2026-12-14, PR 8: the collection's other parameters (977 wind's Sway28 and Dir28) and Strength's own id kept: a
+    # material's collection parameter is found by its id, and 977's copies read Strength too)
+    sps = list(mpc.get_editor_property("scalar_parameters"))
+    sp = next((x for x in sps if str(x.get_editor_property("parameter_name")) == "Strength"), None)
+    if sp is None: sp = unreal.CollectionScalarParameter(); sp.set_editor_property("parameter_name", "Strength"); sps.insert(0, sp)
+    sp.set_editor_property("default_value", 0.3)
+    mpc.set_editor_property("scalar_parameters", sps); eal.save_loaded_asset(mpc, only_if_is_dirty=False)
     fn = unreal.load_asset("/Engine/Functions/Engine_MaterialFunctions01/WorldPositionOffset/SimpleGrassWind")
     made = {}
     for src, dst in (("/Game/Hive_Sherwood/Materials/M_Clasters", f"{WILD}/M_RD_Clasters_Wind"), ("/Game/Hive_Sherwood/Materials/M_Foliage_01", f"{WILD}/M_RD_Foliage01_Wind")):

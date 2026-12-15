@@ -448,6 +448,86 @@ Its test is `888 wind28 -Light`.
 - **The test:** written back and read from the level; two pictures 0.5 s apart in a light wind and a storm, the
   moving pixels counted on the trees with the switch at 0 and 1; the frame rate with and without in one place.
 
+Written (branch `l28-wind`, on `l28-base`): `977 wind` / `wind_off` from `SourceArt/wilderness/wind28.json` (the eleven
+biomes, the profiles, the packs' collections by name); a material whose base reads a pack's own wind collection
+(`MPC_GlobalFoliage_01` through `MF_Wind_01`: Wildlands' pines and bushes, the scanned beech and fern; `MPC_Wind`: the
+tropical palms' fronds, the jungle kit's plants) is left and its collection driven from the sky's wind (its intensity's
+default x wind / 0.3, at most x 3); every other base is copied with our offset (a Custom node: bent by the height over the
+pivot to the 1.5 by profile, gust fronts travelling downwind, the leaves fluttering; on a material-attributes master
+through a Set Material Attributes node, `URDWind28::SetAttributesWpo28`, which Python cannot make) and its instances
+copied level by level onto the copy. A mesh with a driven slot keeps its other slots (a palm's bark stays with its
+fronds). `MPC_RD_Wind` gains `Sway28` and `Dir28` (the high clouds' way); `890 wind` now keeps them and Strength's id.
+C++ `RD/RDList28f.cpp`: `WildWindComp28` on every plant component of the chunks before it is registered (tag
+`rdw_wind28`, `SetWorldPositionOffsetDisableDistance` by `rd.WildWindDist28` 80 m, `ShadowCacheInvalidationBehavior`
+Rigid by `rd.WildWindShadow28` 1), `ApplyWildWind28` from `ApplySky7` (`Sway28`, `Dir28`, the packs' intensities and
+the switches onto the chunks made). The voxelised foliage: 5.9's `NaniteVertexFactory.ush` sends a voxel cluster's
+points through the same offset as a triangle's (`DeformLocalNaniteVoxelVertex`, then `TransformNaniteVerts` with WPO),
+so they should sway; the test's trees' cells in the pine forest answer it.
+
+Done (2026-12-15, `test_w28d.json`): every check passes.
+- **The level:** 61 swaying materials and four pack collections driven.
+- **What moves:** in both places every swaying component within 60 m has its offset on at 80 m and its shadows cached (Rigid) at 1,
+  and every one is off at 0.
+- **The pine forest:**
+
+  | Share of cells moved | Light wind | Storm |
+  |---|---|---|
+  | Trees | 34 % | 55 % |
+  | Grasses | 17 % | 33 % |
+  | Either, sway off | 0 | 0 |
+
+  Its trees are voxelised (5.9's Nanite foliage) and sway: the voxel clusters take the offset.
+- **The savannah's grasses:** 2.1 % in a light wind and 3.6 % in a storm, against 0.04 % off.
+- **The packs:** their collections are driven 3.5 to 4.5 times harder in the storm than in the light wind.
+- **The frame rate:** read with the sway on, off and on again; recorded, not judged. In the forest 54.2 / 53.9 / 55.9, and 57.4 with
+  the shadows redrawn. In the savannah 54.4 / 56.2 / 55.4.
+
+The rounds before it changed two things:
+- **The pack's own fade-out:** Wildlands' `M_Foliage_01` fades its wind out at "Wind Distance" ("Set Distance in meters to fade out
+  wind"). Its pines' needles set it to 9.4 m and their bark to 0, so the pines stood still past 9 m with their collection driven
+  (w28b). `977 wind` now lays an instance of ours over a driven slot whose fade is nearer than `wind28.json`'s `pack_fade` (80 m),
+  needles and bark alike (`MI28F_<name>_<crc>`).
+- **The pictures:**
+  - Lit, per pixel, 20 to 29 % of the plants' cells changed between two pictures with the sway off, as much as with it on: TSR's
+    jitter, the clouds' light and the rain (w28a).
+  - On the base colour with anti-aliasing off, a still plant changes no pixel (0 to 0.04 %).
+  - The flash rule for lightning was dropped there: it had thrown out the storm's moving pairs. Eight pairs, their mean: three caught
+    the sway at a few phases and read the storm under the light wind.
+
+PR #269's review found these, fixed before the merge:
+- **The test passed on either kind of sway alone:** it now judges our copies' cells and the driven packs' cells apart. Each must move
+  in the storm at least twice as much as with the switch off, and each must be measured in at least one place. The light wind must
+  read twice the still case plus 0.5 %. A place with no driven pack fails instead of being skipped.
+- **A mesh dropped from the sway kept our copies:** for example a biome taken off the list. `977 wind` now gives such an entry its
+  recorded materials back.
+- **A half-made copy stayed:** a copy whose sway failed half way is deleted, and a rebuild that cannot delete the folder stops.
+- **The test's clean-up:**
+  - The anti-aliasing and buffer settings are put back in a `finally` with no `yield`.
+  - The switches and the camera are put back as they were found.
+- **`wind28_before.json` is committed.** A later `890` puts its own sway back on some grasses: run `977 wind` again after it.
+- **Two limits went to `TODO.md`:** the scenery's own acacias and pines, and the town's plants on the same packs' collections.
+
+Measured again with the fixes (`test_w28f`, after `977 wind` again; run on PR 9's branch, which holds this one):
+
+- **Every condition passed.**
+- **Our copies are judged in the savannahs only.** In the pine forests the trees in view are the pack's pines (988 cells driven,
+  0 of ours); in the savannahs the acacias and tall grass are ours in 9 cells, the threshold 8.
+- **The savannahs' copies moved in:**
+
+  | Case | Share moving |
+  |---|---|
+  | Light wind | 0.047 |
+  | Storm | 0.130 |
+  | Sway off | 0.0006 |
+
+- **The pine forests' driven pines moved in:** 0.35 of their cells in light wind, 0.50 in the storm, 0 with the sway off.
+- **The frame rates, sway on and off:**
+
+  | Place | On | Off | On again |
+  |---|---|---|---|
+  | Pine forests | 56.0 | 57.4 | 57.7 |
+  | Savannahs | 54.2 | 52.6 | 55.6 |
+
 ### PR 9: the farms (C++ `RDList28g.cpp`; `977 farms`, `977 farmyard`)
 
 Its test is `888 farms28 -Light`.
