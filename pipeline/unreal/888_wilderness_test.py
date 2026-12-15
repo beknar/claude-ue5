@@ -12792,7 +12792,9 @@ def g28_down(name, basecolor):
     G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-89.0, yaw=0.0)); yield from rwait(0.8)
     if basecolor: cmd("r.BufferVisualizationTarget BaseColor"); cmd("ShowFlag.VisualizeBuffer 1"); yield from rwait(0.8)
     try:
-        fp = yield from shot_wait13(name, "960x960")
+        # (the window's own shape: a 960 x 960 HighResShot with DLSS as the editor's upscaler failed DLSS's assertion (its screen
+        # percentage method not TemporalUpscale) and took the editor down)
+        fp = yield from shot_wait13(name)
     finally:
         if basecolor: cmd("ShowFlag.VisualizeBuffer 0")
     return fp
