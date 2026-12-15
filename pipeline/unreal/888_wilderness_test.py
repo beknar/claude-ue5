@@ -13750,7 +13750,7 @@ def step_jungle28():
         p0 = find_biome_point("jungles", 150)
         if not p0: raise RuntimeError("no jungle found within 150 km")
         fj = str(g.find_wild_jungle28(p0[0], p0[1], 30.0, steep)).split("|"); res["find"] = "|".join(fj)
-        pt = (float(fj[1]), float(fj[2])) if fj[0] in ("ok", "best") else p0
+        pt = (float(fj[1]), float(fj[2])) if fj[0] in ("ok", "best") or (fj[0] == "none" and len(fj) > 3) else p0
         res["at_m"] = [round(pt[0]), round(pt[1])]
         for sw in (1, 0):
             sd = {}; res["sides"][sw] = sd
@@ -13871,6 +13871,15 @@ def s28_slope(x, y):
     return math.degrees(math.atan(math.hypot(hx / 4.0, hy / 4.0)))
 
 
+S28_PURE = 0.8
+
+
+def s28_pure(x_m, y_m):
+    """the savannah 0.8 or more of the blend there"""
+    s_ = sample(x_m, y_m)
+    return s_["biome"] == "savannahs" and s_["w1"] >= S28_PURE
+
+
 def s28_cover(fp_plants, fp_bare, boxes, thr):
     """each box's share of pixels the plants changed (luma over thr) between the base colour with the plants and without: {name: share}"""
     A = list(kit().lumas(fp_plants, (0.0, 0.0, 1.0, 1.0), 2)); B = list(kit().lumas(fp_bare, (0.0, 0.0, 1.0, 1.0), 2))
@@ -13941,7 +13950,7 @@ def step_savannah28():
             a_ = rnd.random() * 2.0 * math.pi; r_ = R_ * math.sqrt(rnd.random())
             x_, y_ = pt[0] + r_ * math.cos(a_), pt[1] + r_ * math.sin(a_)
             s_ = sample(x_, y_)
-            if s_["biome"] == "savannahs" and not s_["water"] and s_["road"] < 0.15: rpts.append((x_, y_))
+            if s_["biome"] == "savannahs" and s_["w1"] >= S28_PURE and not s_["water"] and s_["road"] < 0.15: rpts.append((x_, y_))
             if len(rpts) % 50 == 0: yield
         res["random_points"] = len(rpts)
         ground_sl = [s28_slope(x_, y_) for x_, y_ in rpts[:300]]
@@ -13984,8 +13993,10 @@ def step_savannah28():
             rnd_d = [near_of(x_, y_) for x_, y_ in rpts]
             r["random_median"] = round(l28_pct(rnd_d, 0.5) or 0.0, 2)
             for kind, ms in (("shrubs", shrub_m), ("rocks", rock_m)):
+                # (only those on ground the savannah holds 0.8 or more of: the next biome lays the same gorse and rocks with no
+                # savannah rule, and they stood in the disc (s28a: 134 gorse with 0, 68 with 1, their median no nearer))
                 ds = [near_of(v["x"] / 100.0, v["y"] / 100.0) for (m, _, _), v in lines.items()
-                      if m in ms and math.hypot(v["x"] / 100.0 - pt[0], v["y"] / 100.0 - pt[1]) <= R_]
+                      if m in ms and math.hypot(v["x"] / 100.0 - pt[0], v["y"] / 100.0 - pt[1]) <= R_ and s28_pure(v["x"] / 100.0, v["y"] / 100.0)]
                 md = l28_pct(ds, 0.5)
                 r[kind] = {"n": len(ds), "median": round(md, 2) if md is not None else None,
                            "ratio": round(md / r["random_median"], 3) if md is not None and r["random_median"] > 0 else None,
@@ -14019,13 +14030,14 @@ def step_savannah28():
                         corners.append(V(x_ * 100.0, y_ * 100.0, sample(x_, y_)["z"]))
                 boxes[f"{dm}m"] = t28_box(corners)
             r["boxes"] = {k: ([round(v_, 3) for v_ in b] if b else None) for k, b in boxes.items()}
-            cmd("r.BufferVisualizationTarget BaseColor"); cmd("ShowFlag.VisualizeBuffer 1"); yield from rwait(1.0)
+            st_ = {}
+            yield from w28_still(True, st_)
             try:
                 fp1 = yield from shot_wait13(f"s28_base_plants_{sw}")
                 g28_plants(False); yield from rwait(1.2)
                 fp0 = yield from shot_wait13(f"s28_base_bare_{sw}")
             finally:
-                g28_plants(True); cmd("ShowFlag.VisualizeBuffer 0")
+                g28_plants(True); w28_still_off(st_)
             r["cover"] = s28_cover(fp1, fp0, boxes, thr) if fp1 and fp0 else None
             yield from rwait(1.0)
             yield from shot_wait13(f"s28_eye_{sw}")

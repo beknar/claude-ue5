@@ -445,6 +445,9 @@ FString ARDDungeonGenerator::FindWildJungle28(float Xm, float Ym, float MaxKm, f
 	const double Step = 250.0, Rmax = FMath::Clamp((double)MaxKm, 0.5, 100.0) * 1000.0;
 	double Best = -1.0; FString BestS = TEXT("none|no jungle point");
 	int32 Tried = 0;
+	// (round r12a: the jungles' share of the blend reaches about 0.76 (PR 6's find): 0.85 found no point within 30 km. A point is taken
+	// at 0.6 or more; the highest share seen is kept for the line when none is)
+	double TopShare = 0.0; FVector2D TopAt(Xm, Ym);
 	for (double R = 0.0; R <= Rmax && Tried < 240; R += Step)
 	{
 		const int32 Na = FMath::Max(1, FMath::RoundToInt(2.0 * UE_DOUBLE_PI * R / Step));
@@ -452,7 +455,8 @@ FString ARDDungeonGenerator::FindWildJungle28(float Xm, float Ym, float MaxKm, f
 		{
 			const double Ang = 2.0 * UE_DOUBLE_PI * A / Na, X = Xm + R * FMath::Cos(Ang), Y = Ym + R * FMath::Sin(Ang);
 			FRDWSample S; W.Sample(X, Y, S, false);
-			if (S.Jungle28 < 0.85f || S.WaterKind != 0 || S.Road > 0.05f) continue;
+			if (S.WaterKind == 0 && S.Road <= 0.05f && S.Jungle28 > TopShare) { TopShare = S.Jungle28; TopAt = FVector2D(X, Y); }
+			if (S.Jungle28 < 0.6f || S.WaterKind != 0 || S.Road > 0.05f) continue;
 			++Tried;
 			// (its 60 m round on a 6 m grid, the water's mask 12 m beyond)
 			const int32 Ng = 21, Mg = 2, Nw = Ng + 2 * Mg;
@@ -477,11 +481,12 @@ FString ARDDungeonGenerator::FindWildJungle28(float Xm, float Ym, float MaxKm, f
 				}
 			if (Land == 0) continue;
 			const double Fn = (double)Near / Land, Fs = (double)Steep / Land;
-			const FString Line = FString::Printf(TEXT("%.1f|%.1f|%.3f|%.3f|%d"), X, Y, Fn, Fs, Tried);
+			const FString Line = FString::Printf(TEXT("%.1f|%.1f|%.3f|%.3f|%d|%.3f"), X, Y, Fn, Fs, Tried, S.Jungle28);
 			if (Fn >= 0.06 && Fs >= 0.06) return TEXT("ok|") + Line;
 			if (FMath::Min(Fn, Fs) > Best) { Best = FMath::Min(Fn, Fs); BestS = TEXT("best|") + Line; }
 		}
 	}
+	if (Best < 0.0 && TopShare > 0.0) return FString::Printf(TEXT("none|%.1f|%.1f|top share %.3f"), TopAt.X, TopAt.Y, TopShare);
 	return BestS;
 }
 
