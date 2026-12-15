@@ -13770,6 +13770,9 @@ def m28_cover(tag, yaw):
         if 0.05 < u < 0.95 and 0.05 < v < 0.95: boxes[d] = (u - 0.035, v - 0.03, u + 0.035, v + 0.03)
     out["boxes"] = {d: [round(b, 3) for b in bx] for d, bx in boxes.items()}
     G["pawn"].set_actor_hidden_in_game(True); hud.set_editor_property("show_hud", False)
+    # (under TSR, as basecolor_shot: the base colour buffer with DLSS as the upscaler fails DLSS's assertion and takes the editor down)
+    up = int(str(G["gen"].get_upscaler31()).split("|")[0])
+    if up != 0: cmd("rd.Upscaler 0"); yield from rwait(1.0)
     cmd("r.BufferVisualizationTarget BaseColor"); cmd("ShowFlag.VisualizeBuffer 1"); yield from rwait(0.8)
     try:
         a = yield from shot_wait13(f"m28_{tag}_shown")
@@ -13777,6 +13780,7 @@ def m28_cover(tag, yaw):
         b = yield from shot_wait13(f"m28_{tag}_bare")
     finally:
         g28_plants(True); cmd("ShowFlag.VisualizeBuffer 0")
+        if up != 0: cmd("rd.Upscaler %d" % up)
         G["pawn"].set_actor_hidden_in_game(False); hud.set_editor_property("show_hud", True)
     if a and b:
         for d, bx in boxes.items():
