@@ -12761,7 +12761,8 @@ STEPS["trails28"] = step_trails28
 
 
 # ---- the list of 2026-12-14's PR 6 (RD/RDList28d.cpp, rd.Ground28): the ground's new layers
-G28_KEYS = ["chunks", "verts", "litter_v", "wet_v", "tilled_v", "edge_tris", "band", "between", "most_litter", "most_wet", "most_tilled", "rock_v", "snow_v", "mud_v"]
+G28_KEYS = ["chunks", "verts", "litter_v", "wet_v", "tilled_v", "edge_tris", "band", "between", "most_litter", "most_wet", "most_tilled", "rock_v", "snow_v", "mud_v",
+            "cob3_v", "cob2_v", "cob_field_tris"]
 G28_AT = ["switch", "litter", "wet", "tilled", "fresh_m", "jungle", "canopy", "field", "stage", "crop", "water"]
 G28_LAYER = {"litter": 0, "wet_bank": 1, "wet_jungle": 1, "tilled": 2}
 G28_BOX = (0.3, 0.3, 0.7, 0.7)          # (the picture's middle straight down: about 3 m of ground round her feet)
@@ -12961,6 +12962,9 @@ def step_ground28():
         f0, f1 = tc.get("field_mesh_0", {}), tc.get("field_mesh_1", {})
         conds["band_seen_0"] = f0.get("band", 0) >= 1
         conds["band_gone_1"] = bool(f1) and f1.get("band", 1) == 0 and f1.get("edge_tris", 0) > 0
+        # (PR #267's review: with the switch the cobbles are in the sand's channel, none in UV3's V, and no field triangle meets a cobble
+        # vertex's negative weight; with 0 they are where they were)
+        conds["cobbles_moved_1"] = bool(f1) and f1.get("cob3_v", 1) == 0 and f1.get("cob_field_tris", 1) == 0 and (f0 or {}).get("cob2_v", 1) == 0
         res["failed"] = [k for k, v in conds.items() if not v]
         ok = not res["failed"]
     except Exception as e_:
