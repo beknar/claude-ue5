@@ -13759,6 +13759,13 @@ def step_jungle28():
             sd["counts"] = j28_counts(pt, r_m, steep)
             sd["day"] = j28_info(); sd["fx_day"] = j28_fx()
             sd["shot_day"] = yield from shot_wait13(f"jungle28_{sw}_day")
+            # (round r15a: a bright green lump stood before the camera with 1, unnamed: what stands in its first 12 m, by mesh)
+            fr_ = {}
+            for (m_, _, _), v_ in l28_lines("", pt, 15.0).items():
+                dx_, dy_ = v_["x"] / 100.0 - pt[0], v_["y"] / 100.0 - pt[1]
+                if 0.5 <= dx_ <= 12.0 and abs(dy_) <= 0.7 * dx_ + 1.0:
+                    e_ = fr_.setdefault(m_, [0, 0.0]); e_[0] += 1; e_[1] = max(e_[1], v_["s"])
+            sd["before_camera"] = {k_: {"n": a_, "s_max": round(b_, 2)} for k_, (a_, b_) in sorted(fr_.items(), key=lambda kv: -kv[1][0])}
             sd["fps"] = yield from frames3w(4.0)
             if sw == 1:
                 # (the mist and the shafts screened by day, each aimed at)
