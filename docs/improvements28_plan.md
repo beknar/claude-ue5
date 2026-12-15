@@ -426,6 +426,25 @@ Its test is `888 savannah28 -Light`.
   pictures at 5, 20 and 60 m; the shrubs' and rocks' distance to trees and trails against a random scatter's;
   pictures.
 
+Written (branch `l28-savannah`, on `l28-base9`): `977 savannah` from `SourceArt/wilderness/savannah28.json`: its seven
+entries (two more forms of the tall dry grass, the steppes' short dry grass, two shrubs, a second small rock and a
+plains boulder, each mesh chosen by its path and checked to exist, none seen in a picture before the test) appended
+last to the savannahs' table as savannah-only entries (`bSavannahOnly28`, laid only with `rd.Savannah28` 1, so no other
+entry's salt or plants move with it 0), and its rules on the savannahs' entries' own `SavannahLayer28`
+(`bSavannahRule28`), which `rd.Savannah28`'s table (`WildSavannah28Snap`, built beside `WildLayers28Snap`) takes
+instead of `layers28.json`'s shared rule: the grasses' noise kept most of the ground, their heights 0.6 to 1.5 times
+and colour by noise, the tall ones' far form (half culled at 40 m); the acacias 16 m apart across both meshes (a
+least distance by a named group, `LeastGroup`) and on the flatter ground (0 to 6 degrees, eased over 5); the shrubs and
+rocks kept within 8 to 10 m of a tree or 4 to 5 m of a trail's edge, eased to 0.12 and 0.2 beyond (the near-trails
+rule, `bUseNearTrails`: PR 5's trails alone, the nearer of a tree and a trail counting where the tree rule is set too).
+Both new rules are `FRDWScatter28`'s, decided over the chunk's margin. The switch is read as a job is asked
+(`StampWildJob28`, `FRDWChunkData::Savannah28`). C++ `RD/RDList28j.cpp` (`rd.Savannah28`, `GetWildSavannah28Info`,
+`ViewSavannah28`, the probe), the rules in `RDList28a.cpp`; `wild_layers28.py`'s `near_trails` and `least_group`;
+`888 savannah28`; `RDWildProbe -Savannah28` (the table without PR 12 against the switch at 0: the same plants; the
+order: the same; the acacias' pairs, slopes, the shrubs' and rocks' distances and the grasses at 0 and 1). Its order:
+`887 data`, `920 meadows`, `926 scenery`, `977 layers`, `977 savannah`, then `977 wind` (the new tall grasses' sway),
+`927 collide fix`, `944 nanite_wild` and `869`. Not yet built or run; the Done line waits for the test.
+
 ### PR 13: the jungle dressed (C++ `RDList28k.cpp`; `977 jungle`)
 
 Its test is `888 jungle28 -Light`.
