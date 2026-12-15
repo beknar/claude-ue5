@@ -296,6 +296,28 @@ void RDWildComputeChunk(const FRDWildWorld& W, FRDWChunkData& D)
 		TArray<int32> Pr; Present.GetKeys(Pr);
 		N28 = MakeUnique<FRDWScatter28>(W, D, S, Clears, Pr);
 	}
+	// (the list of 2026-12-14's PR 5 (RDList28c.cpp): a trail's own keep-off for every plant whose entry has no path rule of its own (a
+	// neighbouring biome's heather, bearberry or fern blended over a forest path stood on it): grass and flowers off its bed and 0.15 m,
+	// bushes 0.8 m, trees, logs and rocks 1.2 m, the woody ones out of its clearings too; nothing where no trail reaches the chunk, nor with
+	// rd.Trails28 0 as the job was asked)
+	TArray<FVector4> Tr28Segs; TArray<double> Tr28Half; TArray<FVector> Tr28Clear;
+	if (D.Trails28 != 0) RDWildTrailSegs28(W, FBox2D(FVector2D(X0 - 4.0, Y0 - 4.0), FVector2D(X0 + Cm + 4.0, Y0 + Cm + 4.0)), Tr28Segs, Tr28Half, Tr28Clear);
+	auto Trail28Off = [&](double Px, double Py, double KeepM, bool bWoody) -> bool
+	{
+		const FVector2D Pt(Px, Py);
+		for (int32 K = 0; K < Tr28Segs.Num(); ++K)
+		{
+			const FVector4& Sg = Tr28Segs[K];
+			const double Rr = Tr28Half[K] + KeepM;
+			if (Px < FMath::Min(Sg.X, Sg.Z) - Rr || Px > FMath::Max(Sg.X, Sg.Z) + Rr || Py < FMath::Min(Sg.Y, Sg.W) - Rr || Py > FMath::Max(Sg.Y, Sg.W) + Rr) continue;
+			const FVector2D A(Sg.X, Sg.Y), Bv(Sg.Z, Sg.W), Ab = Bv - A;
+			const double L2 = Ab.SizeSquared();
+			const double Tt = L2 > 1e-9 ? FMath::Clamp(FVector2D::DotProduct(Pt - A, Ab) / L2, 0.0, 1.0) : 0.0;
+			if (FVector2D::Distance(Pt, A + Ab * Tt) < Rr) return true;
+		}
+		if (bWoody) for (const FVector& Cl : Tr28Clear) if (FVector2D::Distance(Pt, FVector2D(Cl.X, Cl.Y)) < Cl.Z) return true;
+		return false;
+	};
 	for (const auto& Kv : Present)
 	{
 		const int32 Bi = Kv.Key;
@@ -316,6 +338,10 @@ void RDWildComputeChunk(const FRDWildWorld& W, FRDWChunkData& D)
 			FRDWChunkData::FInst Far28; Far28.Biome = Bi; Far28.Foliage = Fi; Far28.bNear = F.bNearOnly; Far28.bFar28 = true;
 			if (R28) { Ins.Cull28 = FMath::Max(0.f, R28->CullM) * 100.f; Far28.Cull28 = FMath::Clamp(R28->FarCullM, 0.f, 40.f) * 100.f; }
 			const bool bFar28 = R28 && Far28.Cull28 > 0.f && R28->FarShare > 0.f;
+			// (PR 5: the trails' keep-off for an entry with no path rule; its distance and whether it is woody, by its kind)
+			const bool bTr28 = (Tr28Segs.Num() > 0 || Tr28Clear.Num() > 0) && !(R28 && R28->bUsePaths);
+			const bool bTr28Woody = bTree || F.Kind == TEXT("bush") || F.Kind == TEXT("log");
+			const double Tr28Keep = (bTree || F.Kind == TEXT("log") || F.Kind == TEXT("rock")) ? 1.2 : F.Kind == TEXT("bush") ? 0.8 : 0.15;
 			// (PR 3: an entry with a neighbourhood rule decided over the chunk and a margin round it, as each chunk decides its own)
 			TArray<FRDWScatter28Own> Own28;
 			const bool bN28 = N28.IsValid() && L28 && L28->bNeigh && N28->Own(Bi, Fi, Own28);
@@ -366,6 +392,7 @@ void RDWildComputeChunk(const FRDWildWorld& W, FRDWChunkData& D)
 						}
 						if (FRDWildWorld::Rand01(Wx, Wy, Hs + 4u) > Wb) continue;
 					}
+					if (bTr28 && Trail28Off(X0 + Lx, Y0 + Ly, Tr28Keep, bTr28Woody)) continue;
 					// (its height: the ground's, from the quad's corners)
 					const int32 I0 = FMath::Clamp(FMath::FloorToInt(Lx / St), 0, Nv - 2), J0 = FMath::Clamp(FMath::FloorToInt(Ly / St), 0, Nv - 2);
 					const float Fx = (float)(Lx / St - I0), Fy = (float)(Ly / St - J0);

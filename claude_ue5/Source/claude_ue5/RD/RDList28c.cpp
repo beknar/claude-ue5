@@ -324,8 +324,9 @@ namespace
 		return Out;
 	}
 
-	/** a trail checked again every 1.5 m (the world's sample and the discs) and cut where it fails; the pieces of MinLen or more kept, each
-	 *  fading where it was cut (unless at a road's band: it joins the road there), simplified to 20 cm */
+	/** a trail checked again every 1.5 m (the world's sample and the discs, and no water within its half width and 2.5 m to either side:
+	 *  a river's or lake's drawn water reaches past the last wet sample, and a trail along a bank lay under it) and cut where it fails; the
+	 *  pieces of MinLen or more kept, each fading where it was cut (unless at a road's band: it joins the road there), simplified to 20 cm */
 	void RDL28cVerifyAdd(const FRDWildWorld& W, FRDL28cObst& O, const FRDWTrail28& T, float FieldMax, double MinLen, FRDWTrailSet28& Set)
 	{
 		if (T.P.Num() < 2) return;
@@ -343,6 +344,17 @@ namespace
 			FRDWSample S;
 			const int32 G = RDL28cGround(W, D[I].X, D[I].Y, S, FieldMax, 0.08f);
 			Bad[I] = G == 2 ? 2 : G != 0 ? 1 : (O.Blocked(D[I]) ? 1 : 0);
+			if (Bad[I] == 0)
+			{
+				const FVector2D Tg = (D[FMath::Min(I + 1, D.Num() - 1)] - D[FMath::Max(I - 1, 0)]).GetSafeNormal();
+				const FVector2D Nr(-Tg.Y, Tg.X);
+				const double Clear = T.HalfW + 2.5;
+				for (const double Sd : { -Clear, Clear })
+				{
+					FRDWSample Sw; W.Sample(D[I].X + Nr.X * Sd, D[I].Y + Nr.Y * Sd, Sw, false);
+					if (Sw.WaterKind != 0) { Bad[I] = 1; break; }
+				}
+			}
 		}
 		auto NoCheck = [](const FVector2D&, const FVector2D&) { return true; };
 		int32 S0 = -1;

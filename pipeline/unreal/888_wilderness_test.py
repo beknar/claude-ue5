@@ -12674,6 +12674,7 @@ def step_trails28():
                 if sw: r["ribbons"] = str(g.get_wild_trail_ribbons28(pt[0], pt[1], 30.0))
                 sz = sample(*pt)["z"]
                 G["pawn"].set_actor_hidden_in_game(True)
+                hud = G["pc"].get_hud(); hud.set_editor_property("show_hud", False)
                 try:
                     for up, side, ln in ((3.0, 0.8, 1.2), (40.0, 3.0, 8.0)):
                         # (straight down, the picture's top toward the trail's way: the trail runs up the picture, its sides left and right)
@@ -12682,11 +12683,13 @@ def step_trails28():
                         r[f"c{int(up)}_{sw}"] = t28_contrast(fp, pt, d, tr[1], sz, side, ln)
                 finally:
                     g.view_from_above28(0.0, 0.0, 0.0, 0.0)
-                    G["pawn"].set_actor_hidden_in_game(False)
+                    G["pawn"].set_actor_hidden_in_game(False); hud.set_editor_property("show_hud", True)
             rb = r.get("ribbons", "").split("|")
             c3 = [r.get("c3_1"), r.get("c3_0")]; c40 = [r.get("c40_1"), r.get("c40_0")]
             n1, n0 = r.get("plants_1", 0), r.get("plants_0", 0)
-            r["conds"] = {"fewer_plants": n1 < n0 and (n0 < 4 or n1 <= 0.25 * n0),
+            # (no plant on the trail's line with the switch off: nothing to take away there, said so, not failed)
+            r["plants_measured"] = n0 > 0
+            r["conds"] = {"fewer_plants": (n1 < n0 and (n0 < 4 or n1 <= 0.25 * n0)) if n0 > 0 else n1 == 0,
                           "ribbons_laid": len(rb) > 6 and int(rb[0]) > 0,
                           "none_buried": len(rb) > 6 and int(rb[3]) == 0,
                           "none_high": len(rb) > 6 and int(rb[4]) == 0,
@@ -12709,6 +12712,7 @@ def step_trails28():
     finally:
         try:
             q27_cvar("rd.Trails28", 1); G["gen"].view_from_above28(0.0, 0.0, 0.0, 0.0); G["pawn"].set_actor_hidden_in_game(False)
+            G["pc"].get_hud().set_editor_property("show_hud", True)
         except Exception: pass
         quiet(False)
     res.setdefault("failed", [])
