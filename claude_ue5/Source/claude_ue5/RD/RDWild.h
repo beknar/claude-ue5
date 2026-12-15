@@ -120,6 +120,36 @@ struct FRDWildLayer28
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) float CurveLeanDeg = 0.f;
 };
 
+/** the list of 2026-12-14's PR 11 (RDList28i.cpp, rd.Forests28; SourceArt/wilderness/forests28.json, keyed "<biome>|<mesh>" or
+ *  "<biome>|*<kind>", written by 977 forests through wild_layers28.apply_forests): the forests' rule on one biome's copy of an entry. It is
+ *  read only into the forests' table of rules (RDWildLayers28Build's bForests28), which a chunk's job is given when rd.Forests28 is on as
+ *  it is asked (StampWildJob28); with the switch at 0 (or rd.WildLayers28 0) nothing here is read and the forests are as before. bAdded:
+ *  an entry 977 forests appended (its own Density 0, so with the switch off it lays nothing; the stage takes it away and appends again) */
+USTRUCT(BlueprintType)
+struct FRDWildForest28
+{
+	GENERATED_BODY()
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) bool bOn = false;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) bool bAdded = false;
+	/** its density with the switch on (a hectare; 0: the entry's own) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float Density = 0.f;
+	/** rules laid over the entry's Layer28: each group set here (its bUse..., a cull, a far form, a least distance) replaces Layer28's */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) FRDWildLayer28 Layer;
+	/** the share kept where the forest opens (a clearing: RDWildForestOpen28 1) and where it is closed (0), eased between */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float OpenIn = 1.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float OpenOut = 1.f;
+	/** debris lying along the slope: turned to the drawn triangle's normal, its +X turned by DebrisYawDeg along the contour (within
+	 *  DebrisJitterDeg either way, and either end first), its box's bottom DebrisSink (cm at scale 1: the mesh's lowest z plus its
+	 *  embedding, measured by the stage) under its pivot along that normal */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) bool bDebris = false;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float DebrisYawDeg = 0.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float DebrisJitterDeg = 25.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float DebrisSink = 0.f;
+	/** its reach from its pivot across (cm at scale 1: the farthest corner of its box in plan, measured by the stage): kept that much
+	 *  farther off a trail than its kind, so no piece lies across one */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float DebrisReach = 0.f;
+};
+
 /** a kind of plant, rock or prop a biome scatters */
 USTRUCT(BlueprintType)
 struct FRDWildFoliage
@@ -158,6 +188,9 @@ struct FRDWildFoliage
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) float Grove = 0.f;
 	/** the list of 2026-12-14 (RDList28a.cpp): the scatter's rules on this biome's copy of the entry (layers28.json) */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) FRDWildLayer28 Layer28;
+	/** the list of 2026-12-14's PR 11 (RDList28i.cpp): the forests' rule on this biome's copy of the entry (forests28.json), read only with
+	 *  rd.Forests28 on */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) FRDWildForest28 Forest28;
 	/** the list of 2026-12-14's PR 10 (RDList28h.cpp, layers28.json's "gated28", 977 meadows): the switch the entry answers to ("Grass28":
 	 *  rd.Grass28, "Meadows28": rd.Meadows28; "" none). With it on the jobs take Layer28Gated (the entry's rule with the switch's own merged
 	 *  in) instead of Layer28; bGateOnly28 (an entry 977 meadows appended) is laid only with its switch and rd.WildLayers28 on */

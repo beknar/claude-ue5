@@ -13659,6 +13659,374 @@ def step_wind28():
 STEPS["wind28"] = step_wind28
 
 
+# ================================================================================================ the list of 2026-12-14, PR 11
+# (RD/RDList28i.cpp, rd.Forests28, 977 forests, SourceArt/wilderness/forests28.json: the forests)
+FO28_R = 40.0           # (the undergrowth and the debris read within this of the place, m)
+FO28_TREE_R = 80.0      # (the trees: within this; the undergrowth's nearest tree is always among them)
+FO28_UNDER_R = 80.0     # (the undergrowth's bands: within this (fo28a: the autumn forest's 40 m held 6 plants by the trees, 15 asked; fo28b: 60 m 13))
+FO28_BANDS = [(0.0, 3.0), (3.0, 6.0), (6.0, 10.0), (10.0, 1e9)]
+
+
+def fo28_info(g):
+    s = str(g.get_wild_forests28_info()).split(";")
+    h = s[0].split("|")
+    head = {"switch": int(h[0]), "layers": int(h[1]), "version": int(h[2]), "forest": int(h[3]), "added": int(h[4])} if len(h) >= 5 else {}
+    ents = []
+    for e in s[1:]:
+        q = e.split("|")
+        if len(q) < 13: continue
+        ents.append({"biome": q[0], "mesh": q[1], "kind": q[2], "role": q[3], "own": float(q[4]), "dens": float(q[5]), "open_in": float(q[6]),
+                     "open_out": float(q[7]), "debris": q[8] == "1", "yaw": float(q[9]), "sink": float(q[10]), "rules": q[11], "added": q[12] == "1"})
+    return head, ents
+
+
+def fo28_at(x, y):
+    q = str(G["gen"].get_wild_forest28_at(float(x), float(y))).split("|")
+    if len(q) < 8: return None
+    return {"open": float(q[0]), "noise": float(q[1]), "trail": float(q[2]), "curve": float(q[3]), "slope": float(q[4]), "biome": q[5], "w": float(q[6]), "bed": q[7] == "1"}
+
+
+def fo28_debris(r_m):
+    out = {}
+    for ln in str(G["gen"].get_wild_forest28_debris(r_m)).split(";"):
+        q = ln.split("|")
+        if len(q) < 9: continue
+        out[q[0]] = {"n": int(q[1]), "p10": float(q[2]), "p50": float(q[3]), "p90": float(q[4]), "in_band": int(q[5]), "hang_p90": float(q[6]),
+                     "low_p10": float(q[7]), "on_trail": int(q[8]), "hang_n": int(q[9]) if len(q) > 9 else 0}
+    return out
+
+
+def fo28_kinds(g):
+    """mesh name -> its kinds in the generator's tables"""
+    k = {}
+    for B in g.get_editor_property("wild_biomes"):
+        for F in B.get_editor_property("foliage"):
+            m = F.get_editor_property("mesh")
+            if m: k.setdefault(m.get_name(), set()).add(str(F.get_editor_property("kind")))
+    return k
+
+
+def fo28_spot(bn, p0):
+    """a hillside of the biome near p0 (a 7 x 7 grid 150 m apart): the biome whole there (weight 0.8 or more), its slope 12 to 22 degrees,
+    so the 70 m round it holds both steep and gentle ground; p0 when none"""
+    best = None
+    for i in range(-3, 4):
+        for j in range(-3, 4):
+            x, y = p0[0] + i * 150.0, p0[1] + j * 150.0
+            a = fo28_at(x, y)
+            if not a or a["biome"] != bn or a["w"] < 0.8 or a["bed"]: continue
+            if 12.0 <= a["slope"] <= 22.0 and (best is None or abs(a["slope"] - 17.0) < best[0]): best = (abs(a["slope"] - 17.0), (x, y))
+    return best[1] if best else p0
+
+
+def fo28_band(d):
+    for k, (lo, hi) in enumerate(FO28_BANDS):
+        if lo <= d < hi: return k
+    return len(FO28_BANDS) - 1
+
+
+def fo28_under(trees, under, pt, r_m=FO28_R):
+    """the undergrowth's density by its distance to the nearest tree: the ground round the place on a 1 m grid shared into the bands by
+    its own nearest tree (the bands' areas), the undergrowth's instances counted into the same bands; each band's instances a 100 sq m"""
+    th = l28b_hash(trees)
+    area = [0] * len(FO28_BANDS); cnt = [0] * len(FO28_BANDS)
+    n = int(r_m)
+    for i in range(-n, n + 1):
+        for j in range(-n, n + 1):
+            if math.hypot(i, j) > r_m: continue
+            area[fo28_band(l28b_nearest(None, pt[0] + i, pt[1] + j, grid=th))] += 1
+    for (x, y) in under:
+        if math.hypot(x - pt[0], y - pt[1]) > r_m: continue
+        cnt[fo28_band(l28b_nearest(None, x, y, grid=th))] += 1
+    dens = [round(100.0 * c / a, 3) if a else None for c, a in zip(cnt, area)]
+    far_a, far_c = area[2] + area[3], cnt[2] + cnt[3]
+    near = 100.0 * cnt[0] / area[0] if area[0] >= 50 else None
+    far = 100.0 * far_c / far_a if far_a >= 50 else None
+    return {"area_m2": area, "count": cnt, "per_100m2": dens, "near": near, "far": far,
+            "ratio": (near / max(far, 1e-3)) if (near is not None and far is not None) else None}
+
+
+def fo28_trees(trees, pt, r_m=FO28_TREE_R, step_m=4.0):
+    """the trees by the ground under them against the ground itself: a 4 m grid round the place and every tree read from the world
+    (GetWildForest28At: the slope, the bare ground's curvature at 20 m); trees a grid point in each class (gentle under 10 degrees, steep
+    18 or more; a hollow over +0.15 m, a rise under -0.15 m) and the two ratios"""
+    def cls(a):
+        return ("gentle" if a["slope"] < 10.0 else "steep" if a["slope"] >= 18.0 else None,
+                "hollow" if a["curve"] > 0.15 else "rise" if a["curve"] < -0.15 else None)
+    grid = {"gentle": 0, "steep": 0, "hollow": 0, "rise": 0}; tr = dict.fromkeys(grid, 0)
+    n = int(r_m // step_m)
+    for i in range(-n, n + 1):
+        for j in range(-n, n + 1):
+            if math.hypot(i * step_m, j * step_m) > r_m: continue
+            a = fo28_at(pt[0] + i * step_m, pt[1] + j * step_m)
+            if not a: continue
+            for c in cls(a):
+                if c: grid[c] += 1
+    nt = 0
+    for (x, y) in trees:
+        if math.hypot(x - pt[0], y - pt[1]) > r_m: continue
+        a = fo28_at(x, y)
+        if not a: continue
+        nt += 1
+        for c in cls(a):
+            if c: tr[c] += 1
+    def ratio(a_, b_):
+        if grid[a_] < 20 or grid[b_] < 20 or nt < 30: return None
+        da, db = tr[a_] / grid[a_], tr[b_] / grid[b_]
+        return round(da / max(db, 1e-4), 4)
+    return {"trees": nt, "grid": grid, "trees_in": tr, "steep_over_gentle": ratio("steep", "gentle"), "hollow_over_rise": ratio("hollow", "rise")}
+
+
+def fo28_sweep(pts_m, hh=88.0, rad=35.0):
+    """a capsule of her size swept from point to point (m), its foot 20 cm over the drawn ground at each (traced): what blocks it there
+    (an instanced tree, log or rock with collision), by mesh"""
+    hits = {}; n = 0; prev = None
+    for (x, y) in pts_m:
+        s = sample(x, y)
+        zg = l28_ground(x * 100.0, y * 100.0, s["z"])
+        c = V(x * 100.0, y * 100.0, (s["z"] if zg is None else zg) + hh + 20.0)
+        if prev is not None:
+            hs = unreal.SystemLibrary.capsule_trace_multi(G["w"], prev, c, rad, hh, unreal.TraceTypeQuery.ECC_VISIBILITY, False, [G["pawn"]],
+                                                          unreal.DrawDebugTrace.NONE, True) or []
+            for h in hs:
+                t = h.to_tuple()
+                comp = t[10]
+                if isinstance(comp, unreal.InstancedStaticMeshComponent):
+                    nm = comp.static_mesh.get_name() if comp.static_mesh else "?"
+                    hits[nm] = hits.get(nm, 0) + 1
+            n += 1
+        prev = c
+    return {"segments": n, "hits": hits, "blocked": sum(hits.values())}
+
+
+def fo28_along(pts, center, reach=12.0, step=1.0):
+    """a trail's line resampled every metre, the points within reach of the center, in order"""
+    out = []
+    for i in range(len(pts) - 1):
+        a, b = pts[i], pts[i + 1]
+        L = math.hypot(b[0] - a[0], b[1] - a[1]); k = max(1, int(L / step))
+        for s in range(k):
+            p = (a[0] + (b[0] - a[0]) * s / k, a[1] + (b[1] - a[1]) * s / k)
+            if math.hypot(p[0] - center[0], p[1] - center[1]) <= reach: out.append(p)
+    return out
+
+
+def fo28_pictures(name, yaw):
+    """her view at eye level toward yaw and from 30 m straight above, her body and the HUD hidden (the window's own size)"""
+    g = G["gen"]; hud = G["pc"].get_hud(); out = {}
+    G["pawn"].set_actor_hidden_in_game(True); hud.set_editor_property("show_hud", False)
+    try:
+        G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-8.0, yaw=float(yaw))); yield from rwait(2.0)
+        out["eye"] = yield from shot_wait13(f"{name}_eye")
+        p = G["pawn"].get_actor_location()
+        g.view_from_above28(p.x / 100.0, p.y / 100.0, 30.0, float(yaw)); yield from rwait(2.5)
+        out["above"] = yield from shot_wait13(f"{name}_above")
+    finally:
+        g.view_from_above28(0.0, 0.0, 0.0, 0.0)
+        G["pawn"].set_actor_hidden_in_game(False); hud.set_editor_property("show_hud", True)
+    return out
+
+
+def fo28_forest_saved(g):
+    return [[F.get_editor_property("forest28") for F in B.get_editor_property("foliage")] for B in g.get_editor_property("wild_biomes")]
+
+
+def fo28_forest_put(g, saved=None):
+    """every entry's forest rule cleared (saved None) or put back as saved; the whole array written back, the tables made again"""
+    bios = list(g.get_editor_property("wild_biomes"))
+    for bi, B in enumerate(bios):
+        fol = list(B.get_editor_property("foliage"))
+        for fi, F in enumerate(fol):
+            F.set_editor_property("forest28", unreal.RDWildForest28() if saved is None else saved[bi][fi]); fol[fi] = F
+        B.set_editor_property("foliage", fol); bios[bi] = B
+    g.set_editor_property("wild_biomes", bios); g.refresh_wild_layers28()
+
+
+def step_forest28():
+    """the list of 2026-12-14's PR 11 (RD/RDList28i.cpp, rd.Forests28, 977 forests, SourceArt/wilderness/forests28.json): the forests.
+    In each forest (forest28=<biome>+<biome>; pine forests and temperate autumn forests by default) on a hillside of it (fo28_spot), at
+    noon in fair weather, with rd.Forests28 1 and then 0, the chunks made again: every instance within 70 m read (GetWildLayers28Lines);
+    the undergrowth's density by its distance to the nearest tree (0-3, 3-6, 6-10, 10+ m, each band's own area on a 1 m grid); the trees
+    against the ground under them (steep against gentle, hollows against rises, by the world's slope and curvature); the debris's count and
+    its boxes' bottoms against the drawn ground under them (GetWildForest28Debris); the frame rate there (frames3w); pictures at eye level
+    and from 30 m above. In the first forest, rd.Forests28 1 with every entry's forest rule cleared in play: its instances must be those of
+    rd.Forests28 0 (the switch is the whole feature). Then a forest path found (FindWildTrail28 kind 2) and a capsule of her size swept
+    12 m along it either way, the debris on any trail's bed counted, and a control sweep through the five trunks nearest the path; and a clearing of
+    the noise found (FindWildForest28Clearing): its trees and grass counted where it is open and a capsule swept across it.
+    Ok: the forests' table has its rules and appended entries; in each forest the undergrowth within 3 m of a tree 1.5 times as dense as
+    past 6 m at 1, and that ratio 1.25 times the one at 0; the appended debris 8 or more within 40 m at 1 and none at 0 (nor the
+    clearings' grass); 90 % of the debris's bottoms within -30..+8 cm of the drawn ground, their median within -20..+5, their corners'
+    90th percentile no higher than 25 cm; no debris on a trail's bed; the path's sweep and the clearing's sweep blocked by nothing; no tree
+    where the clearing is open and 10 or more of its grass; where the hillside measures them (20 grid points a class, 30 trees), steep over
+    gentle at 1 at most 0.85 times that at 0 and hollow over rise at least 1.2 times; one forest at least measured each way; a control
+    sweep blocked somewhere; the instances alike with the rules cleared; the frame rate at 1 at least 0.75 of that at 0; every picture taken"""
+    g = G["gen"]; res = {"biomes": {}}; ok = False; quiet(True)
+    hour0 = g.get_town_hour(); want = G.get("look_only") or ["pine forests", "temperate autumn forests"]
+    try:
+        yield from wait_ready(90)
+        q27_cvar("rd.WildLayers28", 1); q27_cvar("rd.Trails28", 1); q27_cvar("rd.Forests28", 1); q27_cvar("rd.Weather", "fair")
+        g.refresh_wild_layers28()
+        head, ents = fo28_info(g)
+        res["info"] = head; res["entries"] = len(ents)
+        kinds = fo28_kinds(g)
+        tree_meshes = {m for m, k in kinds.items() if "tree" in k}
+        # (a mesh some biome's own table lays besides (a rock of the mountains') is no sign of the appended entries at rd.Forests28 0)
+        own_meshes = {F.get_editor_property("mesh").get_name() for B in g.get_editor_property("wild_biomes") for F in B.get_editor_property("foliage")
+                      if F.get_editor_property("mesh") and not F.get_editor_property("forest28").get_editor_property("added")}
+        g.set_town_hour(12.0)
+        first = True
+        for bn in want:
+            r = {}; res["biomes"][bn] = r
+            mine = [e for e in ents if e["biome"] == bn]
+            under = {e["mesh"] for e in mine if e["role"] == "under"}
+            debris_added = {e["mesh"] for e in mine if e["role"] == "debris" and e["added"]} - own_meshes
+            debris_all = {e["mesh"] for e in mine if e["role"] == "debris"}
+            opengrass = {e["mesh"] for e in mine if e["role"] == "open"} - own_meshes
+            r["not_judged_at_0"] = sorted(({e["mesh"] for e in mine if e["added"]}) & own_meshes)
+            r["roles"] = {k_: sorted(e["mesh"] for e in mine if e["role"] == k_) for k_ in ("tree", "under", "debris", "open", "other")}
+            p0 = find_biome_point(bn)
+            if not p0: r["error"] = "no point of the biome"; continue
+            pt = fo28_spot(bn, p0); r["at"] = [round(pt[0], 1), round(pt[1], 1)]; r["at_forest"] = fo28_at(*pt)
+            per = {}
+            for sw in (1, 0):
+                q27_cvar("rd.Forests28", sw)
+                G["l28_pt"] = pt
+                yield from l28_put(pt)
+                g.set_town_hour(12.0)
+                G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-8.0, yaw=0.0)); yield from rwait(1.0)
+                lines = l28_lines("", pt, FO28_TREE_R)
+                trees = [(v["x"] / 100.0, v["y"] / 100.0) for (m, _, _), v in lines.items() if m in tree_meshes]
+                und = [(v["x"] / 100.0, v["y"] / 100.0) for (m, _, _), v in lines.items() if m in under]
+                near40 = {k_: v for k_, v in lines.items() if math.hypot(v["x"] / 100.0 - pt[0], v["y"] / 100.0 - pt[1]) <= FO28_R}
+                q = {"lines": len(lines), "trees": len(trees), "under": len(und)}
+                q["debris_added"] = sum(1 for (m, _, _) in near40 if m in debris_added)
+                q["debris_by"] = {m: sum(1 for (m2, _, _) in near40 if m2 == m) for m in sorted(debris_all)}
+                q["open_grass"] = sum(1 for (m, _, _) in near40 if m in opengrass)
+                q["under_bands"] = fo28_under(trees, und, pt, FO28_UNDER_R)
+                q["trees_ground"] = fo28_trees(trees, pt)
+                q["debris_ground"] = fo28_debris(FO28_R)
+                q["fps"] = yield from frames3w(3.0)
+                q["pictures"] = yield from fo28_pictures(f"forest28_{bn.replace(' ', '_')}_{sw}", 0.0)
+                per[sw] = q
+                if sw == 0: res.setdefault("_lines0", {})[bn] = sorted(v["line"] for v in near40.values())
+            r["on"], r["off"] = per[1], per[0]
+            if first:
+                # (the switch is the whole feature: rd.Forests28 1 with every forest rule cleared lays what rd.Forests28 0 laid)
+                saved = fo28_forest_saved(g)
+                try:
+                    fo28_forest_put(g, None)
+                    q27_cvar("rd.Forests28", 1); yield from l28_put(pt)
+                    lc = l28_lines("", pt, FO28_R)
+                    a_, b_ = set(res["_lines0"][bn]), set(v["line"] for v in lc.values())
+                    r["cleared"] = {"lines_off": len(a_), "lines_cleared": len(b_), "only_off": len(a_ - b_), "only_cleared": len(b_ - a_),
+                                    "examples": sorted(a_ ^ b_)[:6]}
+                finally:
+                    fo28_forest_put(g, saved)
+                first = False
+            q27_cvar("rd.Forests28", 1)
+            # (a forest path: swept along, the debris on any trail's bed, a control through the nearest trunks)
+            f = str(g.find_wild_trail28(bn, pt[0], pt[1], 40.0, 2)).split("|")
+            r["path_find"] = "|".join(f)
+            if f[0] == "ok":
+                p2 = (float(f[1]), float(f[2])); d = (float(f[5]), float(f[6]))
+                G["l28_pt"] = p2
+                yield from l28_put(p2)
+                tr = t28_trail(f[7], p2)
+                path = fo28_along(tr[2], p2) if tr else [(p2[0] + d[0] * s_, p2[1] + d[1] * s_) for s_ in range(-12, 13)]
+                r["path_points"] = len(path)
+                r["path_sweep"] = fo28_sweep(path)
+                # (the control: the same sweep through the trunks of the five trees nearest the trail's point, 3 m each side; fo28a's
+                # line 15 m beside the trail crossed none (a 24 m line 70 cm wide meets 0.6 trunks at the forests' density))
+                lt = l28_lines("", p2, 20.0)
+                tn = sorted(((v["x"] / 100.0, v["y"] / 100.0) for (m, _, _), v in lt.items() if m in tree_meshes),
+                            key=lambda t_: math.hypot(t_[0] - p2[0], t_[1] - p2[1]))[:5]
+                cs = {"segments": 0, "hits": {}, "blocked": 0, "trees": len(tn)}
+                for (tx, ty) in tn:
+                    one = fo28_sweep([(tx - 3.0, ty), (tx + 3.0, ty)])
+                    cs["segments"] += one["segments"]; cs["blocked"] += one["blocked"]
+                    for k_, v_ in one["hits"].items(): cs["hits"][k_] = cs["hits"].get(k_, 0) + v_
+                r["control_sweep"] = cs
+                dg = fo28_debris(FO28_R)
+                r["path_debris_on_trail"] = sum(v["on_trail"] for v in dg.values())
+                r["path_debris_n"] = sum(v["n"] for v in dg.values())
+            # (a clearing of the noise: its trees and grass where it is open, a capsule swept across)
+            c = str(g.find_wild_forest28_clearing(bn, pt[0], pt[1], 3.0)).split("|")
+            r["clearing_find"] = "|".join(c)
+            if c[0] == "ok":
+                cx, cy, xa, xb = float(c[1]), float(c[2]), float(c[3]), float(c[4])
+                G["l28_pt"] = (cx, cy)
+                yield from l28_put((cx, cy))
+                lines = l28_lines("", (cx, cy), 60.0)
+                inside_trees, inside_grass, inside_n = 0, 0, 0
+                for (m, _, _), v in lines.items():
+                    if m not in tree_meshes and m not in opengrass: continue
+                    a = fo28_at(v["x"] / 100.0, v["y"] / 100.0)
+                    if not a or a["open"] < 0.95: continue
+                    inside_n += 1
+                    if m in tree_meshes: inside_trees += 1
+                    else: inside_grass += 1
+                r["clearing"] = {"width_m": round(xb - xa, 1), "trees_open": inside_trees, "grass_open": inside_grass}
+                span = xb - xa
+                r["clearing_sweep"] = fo28_sweep([(xa + span * (0.15 + 0.7 * k_ / 20.0), cy) for k_ in range(21)])
+                r["clearing_pictures"] = yield from fo28_pictures(f"forest28_{bn.replace(' ', '_')}_clearing", 0.0)
+            # (judged)
+            on, off = r["on"], r["off"]
+            ub1, ub0 = on["under_bands"], off["under_bands"]
+            dg = on["debris_ground"]
+            n_d = sum(v["n"] for v in dg.values())
+            in_band = sum(v["in_band"] for v in dg.values())
+            med = sorted(v["p50"] for v in dg.values())
+            ts1, ts0 = on["trees_ground"], off["trees_ground"]
+            conds = {"under_near_trees": ub1["ratio"] is not None and ub1["count"][0] >= 15 and ub1["ratio"] >= 1.5,
+                     "under_more_than_before": ub1["ratio"] is not None and ub0["ratio"] is not None and ub1["ratio"] >= 1.25 * ub0["ratio"],
+                     "debris_count": on["debris_added"] >= 8,
+                     "debris_none_at_0": off["debris_added"] == 0 and off["open_grass"] == 0,
+                     "debris_on_ground": n_d > 0 and in_band >= 0.9 * n_d and -20.0 <= med[len(med) // 2] <= 5.0,
+                     "debris_not_hanging": sum(v["hang_n"] for v in dg.values()) > 0 and max(v["hang_p90"] for v in dg.values() if v["hang_n"] > 0) <= 25.0,
+                     "path_found": f[0] == "ok",
+                     "path_clear": f[0] == "ok" and r["path_sweep"]["segments"] >= 10 and r["path_sweep"]["blocked"] == 0,
+                     "debris_off_trails": f[0] == "ok" and r.get("path_debris_on_trail", 1) == 0,
+                     "clearing_found": c[0] == "ok",
+                     "clearing_no_trees": c[0] == "ok" and r["clearing"]["trees_open"] == 0,
+                     "clearing_grass": c[0] == "ok" and r["clearing"]["grass_open"] >= 10,
+                     "clearing_clear": c[0] == "ok" and sum(n_ for m_, n_ in r["clearing_sweep"]["hits"].items() if m_ in tree_meshes) == 0,
+                     "pictures": all(on["pictures"].values()) and all(off["pictures"].values()),
+                     "fps": bool(on["fps"].get("fps")) and bool(off["fps"].get("fps")) and on["fps"]["fps"] >= 0.75 * off["fps"]["fps"]}
+            # (the trees by the ground: judged where the hillside measures both classes at 1 and 0)
+            r["trees_steep"] = [ts1["steep_over_gentle"], ts0["steep_over_gentle"]]
+            r["trees_hollow"] = [ts1["hollow_over_rise"], ts0["hollow_over_rise"]]
+            if None not in r["trees_steep"]: conds["trees_steep_fewer"] = r["trees_steep"][0] <= 0.85 * r["trees_steep"][1]
+            if None not in r["trees_hollow"]: conds["trees_hollow_more"] = r["trees_hollow"][0] >= 1.2 * r["trees_hollow"][1]
+            if "cleared" in r: conds["cleared_is_off"] = r["cleared"]["lines_off"] > 0 and r["cleared"]["only_off"] == 0 and r["cleared"]["only_cleared"] == 0
+            r["conds"] = conds
+            r["failed"] = [k for k, v_ in conds.items() if not v_]
+        res.pop("_lines0", None)
+        bs = [b for b in want if "conds" in res["biomes"].get(b, {})]
+        conds = {"table": res["info"].get("forest", 0) > 0 and res["info"].get("added", 0) > 0,
+                 "every_forest_measured": len(bs) == len(want),
+                 "every_forest_passes": bool(bs) and all(not res["biomes"][b]["failed"] for b in bs),
+                 "steep_measured": any("trees_steep_fewer" in res["biomes"][b]["conds"] for b in bs),
+                 "hollow_measured": any("trees_hollow_more" in res["biomes"][b]["conds"] for b in bs),
+                 "control_sweep_blocked": any(res["biomes"][b].get("control_sweep", {}).get("blocked", 0) > 0 for b in bs)}
+        res["failed"] = [k for k, v_ in conds.items() if not v_]
+        ok = not res["failed"]
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        try:
+            res.pop("_lines0", None)
+            q27_cvar("rd.Forests28", 1); q27_cvar("rd.Weather", "auto"); G["gen"].view_from_above28(0.0, 0.0, 0.0, 0.0)
+            G["pawn"].set_actor_hidden_in_game(False); G["pc"].get_hud().set_editor_property("show_hud", True); G["gen"].set_town_hour(hour0)
+        except Exception: pass
+        quiet(False)
+    res.setdefault("failed", [])
+    step_result("forest28", ok and "error" not in res, **res)
+
+
+STEPS["forest28"] = step_forest28
+
+
 # ------------------------------------------------------------------------------------------------ the list of 2026-12-14, PR 10: grasslands and meadows
 M28_KEYS = ["grass", "meadows", "layers", "gates", "groups", "appended", "laid", "landmark"]
 M28_R = 60.0          # (the instances read within this of the place's point, m)

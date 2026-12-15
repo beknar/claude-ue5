@@ -1304,6 +1304,38 @@ Its eighth PR sets the dressed biomes' trees and tall grasses moving with the sk
     - The frame rate was the same within its noise.
 - **A pack's own fade-out raised**: a driven pack material that fades its wind out nearer than `wind28.json`'s `pack_fade` (Wildlands' "Wind Distance", 9.4 m on its pines' needles and 0 on their bark) gets an instance of ours with it at 80 m (`MI28F_*`).
 
+## The list of 2026-12-14: the forests (PR 11)
+
+Its eleventh PR dresses the five forests, the pine forests, the boreal pine forest, the taigas, the temperate autumn forests and the temperate aspen (`977 forests`, `SourceArt/wilderness/forests28.json`; C++ `RD/RDList28i.cpp`).
+
+- **The trees by the ground**: denser by 1.3, fewer on slopes over 12 degrees (to a quarter at 28), more in the bare ground's hollows at 20 m and fewer on its rises (PR 3's slope and curvature rules on each tree entry, laid over its own `Layer28`).
+- **The undergrowth in their shade**: the bushes, ferns and moss 1.6 times as dense and thinned away from the trees (PR 3's tree rule: whole within 2.5 m of a tree, to 0.3 past 8.5 m).
+- **The debris**: Wildlands' fallen trees (the taiga's snowy one), branches, the stump, cut wood and a wood pile, Foliage Meshingun's and Rivervale's leaves, Wildlands' and Rivervale's rocks and stones, each by its own noise (in patches). Each lies on the drawn triangle under it: turned to its normal, its longest side along the contour (across the fall line, turned up to 25 degrees, either way round), its box's bottom on the ground along the normal less 5 cm or a share of its height (`DebrisSink`, measured by the stage on the mesh). It keeps off a trail by its reach (its box's farthest corner from its pivot, `DebrisReach`) besides its kind's 1.2 m. The forests' own fallen logs lie the same way.
+- **The clearings**: where the forest's noise at 140 m is under -0.36 and round the forest paths' meeting places (PR 5's clearings, 5 to 9 m), eased over 3 m. In them no tree, a third of the bushes, two fifths of the ferns, and Foliage Meshingun's patchy grass, which grows nowhere else.
+- **Behind its switch**: the rules are on each entry's `Forest28`, read only into a second table (`WildLayers28SnapF28`) that the chunks' jobs take while `rd.Forests28` is 1 (with `rd.WildLayers28` on). At 0 they take the table of before, and the appended entries (their own density 0) lay nothing: the forests as before.
+- **The stage**: `977 forests` takes the last run's appended entries away, resets every entry's `Forest28`, puts the rules on and appends the entries. Every mesh is named by its path and checked to exist; one under 15 cm, or a lying one taller than 0.6 of its length, is refused and said so. The level is saved, loaded again and read back; the new logs' and rocks' meshes are made Nanite by 944's rule. Run it after `887 data` (which makes the table again without it), `920 meadows`, `926 scenery` and `977 layers`; then `977 wind`, `944 nanite_wild` and `869`.
+- **Its test**: `888 forest28 -Light` (pine forests and temperate autumn forests, or `forest28=<biome>+<biome>`). On a hillside of each, at noon in fair weather, with the switch at 1 and at 0, it measures:
+  - the undergrowth's density by its distance to the nearest tree, each band over its own area;
+  - the trees against the ground (steep against gentle, hollows against rises);
+  - the debris's count and its boxes' bottoms and corners against the drawn ground;
+  - the frame rate;
+  - pictures at eye level and from 30 m.
+
+  In the first forest, the switch at 1 with every forest rule cleared must lay what the switch at 0 laid. A capsule of her size is swept 12 m along a forest path, through the five trunks nearest it as a control, and across a noise clearing; the clearing's trees and grass are counted where it is open.
+- **Measured** (`test_fo28c.json`; the switch at 1 against 0):
+
+  | | Pine forests | Temperate autumn forests |
+  |---|---|---|
+  | Trees in hollows against rises (per ground) | 2.69 (1.10) | 2.16 (0.70) |
+  | Trees on steep against gentle ground | 0.43 (1.05) | no steep ground |
+  | Undergrowth near the trees against far, within 80 m | 3.13 (0.92) | 2.64 (1.07) |
+  | Debris within 40 m | 23, bottoms 1 to 32 cm in | 34, bottoms 1 to 6 cm in |
+  | Path and clearing swept | clear; the control met 5 of 5 trunks | clear; 2 of 2 |
+  | Clearing | 103 m, no tree, 181 patches of grass | 37 m, no tree, 169 |
+  | Frames a second | 50.0 (51.4) | 44.7 (43.9) |
+
+  With every forest rule cleared and the switch at 1, the same 280 instances as at 0.
+
 ## The list of 2026-12-14: the farms (PR 9)
 
 Its ninth PR changes how the fields are sown and dresses the farmsteads (`977 farms,farmyard`, `SourceArt/wilderness/farms28.json`; C++ `RD/RDList28g.cpp`). `rd.Farms28` 0 gives the farms of before: the switch is read with the farms' tables into each chunk's job as it is asked, and the farmsteads read it as they are built.

@@ -25,12 +25,24 @@ struct FRDWLayers28
 		bool bAny = false;
 		/** (PR 3) a neighbourhood rule: the entry is scattered by FRDWScatter28 */
 		bool bNeigh = false;
+		/** (PR 11, RDList28i.cpp) the density the scatter uses (a hectare): the entry's own, or its forest rule's in the forests' table */
+		float Density = 0.f;
+		/** (PR 11) the forest rule taken (the forests' table only): L is Layer28 with the rule's groups over it; the share kept in a clearing
+		 *  and outside (bOpen when either is under 1); debris along the slope, its yaw off the contour, its jitter and its bottom's sink */
+		bool bForest = false, bOpen = false, bDebris = false;
+		float OpenIn = 1.f, OpenOut = 1.f, DebrisYaw = 0.f, DebrisJitter = 0.f, DebrisSink = 0.f, DebrisReach = 0.f;
 		/** (PR 10) an entry appended for a switch (FRDWildFoliage::bGateOnly28) whose switch is off: laid nowhere */
 		bool bOff = false;
 	};
 	TArray<TArray<FEntry>> By;          // [biome][entry], as WildBiomes
 	int32 Rules = 0;                    // entries with a rule
 	int32 Version = 0;
+	/** (PR 11) the forests' table (made with bForests28) and its entries with a forest rule */
+	bool bForests = false;
+	int32 Forest = 0;
+	/** (PR 11, PR #272's review) the farthest any debris keeps off a trail (m: its reach at its largest scale and its kind's 1.2 m, plus
+	 *  the soft band's 1 m): the chunk gathers the trails this far round it, so a log rooted by its edge sees a trail past it */
+	float MaxDebrisKeepM = 0.f;
 	/** (PR 3) entries with a neighbourhood rule, and the widest of each kind (m, capped): the margins the jobs look into */
 	int32 Neigh = 0;
 	float MaxLeastM = 0.f, MaxTreeM = 0.f, MaxWaterM = 0.f, MaxPathM = 0.f;
@@ -71,8 +83,10 @@ inline void RDWildCells28(double Cm, float Density, bool bWhole, double& Sp, int
 	Sp = Cm / Ng;
 }
 /** the table from a biome list (game thread: it reads the meshes' paths); (PR 10) Gates the switches on (an entry's gated rule, an
- *  appended entry laid or not) and the groups of those switches */
-TSharedPtr<const FRDWLayers28, ESPMode::ThreadSafe> RDWildLayers28Build(const TArray<FRDWildBiome>& Biomes, int32 Version = 0, uint32 Gates = 0, const TArray<FRDWildGroup28>* Groups = nullptr);
+ *  appended entry laid or not) and the groups of those switches; bForests28 (PR 11): the forests' table, each entry's Forest28
+ *  taken where it is on (its density, its rules over the entry's rule, its clearings' shares, its debris); false: the table before PR 11 */
+TSharedPtr<const FRDWLayers28, ESPMode::ThreadSafe> RDWildLayers28Build(const TArray<FRDWildBiome>& Biomes, int32 Version = 0, uint32 Gates = 0, const TArray<FRDWildGroup28>* Groups = nullptr,
+	bool bForests28 = false);
 /** (PR 10, RDList28h.cpp) rd.Grass28 (bit 1) and rd.Meadows28 (bit 2) as they are now (game thread); a switch's bit by its name (0 none) */
 uint32 RDWildGates28();
 uint32 RDWildGateBit28(const FString& Gate);
@@ -94,6 +108,17 @@ struct FRDWChunkData;
 void RDWildGroups28Chunk(const FRDWildWorld& W, FRDWChunkData& D);
 /** rd.WildLayers28 (1 by default; 0: the rules ignored and the scatter's hash the entry's index, the wilds as before the list) */
 int32 RDWildLayers28Switch();
+/** (PR 11, RDList28i.cpp) rd.Forests28 (1 by default; 0: the forests as before PR 11). Read only with rd.WildLayers28 on */
+int32 RDWildForests28Switch();
+/** (PR 11) a rule's groups laid over another's: each group Over sets (its bUse..., a cull, a far form, a least distance) replaces Base's */
+FRDWildLayer28 RDWildForest28Merge(const FRDWildLayer28& Base, const FRDWildLayer28& Over);
+/** (PR 11) how open the forest is at a point (0 closed to 1 a clearing): the larger of a clearing round the lows of the world's noise (its
+ *  own salt off the world's seed) and of a forest path's clearing where three paths meet (TrailClear: x, y, radius m, as RDWildTrailSegs28
+ *  gives them; empty with rd.Trails28 0 as the job was asked), each eased over its edge. A pure function of the world and the point.
+ *  OutNoise / OutTrail: each part */
+float RDWildForestOpen28(const FRDWildWorld& W, double X, double Y, const TArray<FVector>& TrailClear, float* OutNoise = nullptr, float* OutTrail = nullptr);
+/** (PR 11) an entry's share kept at that openness */
+inline float RDWildForest28Keep(const FRDWLayers28::FEntry& E, float Open) { return FMath::Lerp(E.OpenOut, E.OpenIn, FMath::Clamp(Open, 0.f, 1.f)); }
 
 struct FRDWFarms28;          // (PR 9, RDList28g.cpp: below)
 struct FRDWChunkData
@@ -154,6 +179,8 @@ struct FRDWChunkData
 	double Neigh28Ms = 0.0;
 	/** (PR 5, RDList28c.cpp) rd.Trails28 as the job was asked (read once, on the game thread): 0 the scatter's path rule sees no trail */
 	int32 Trails28 = 0;
+	/** (PR 11, RDList28i.cpp) rd.Forests28 as the job was asked (only with Layers28 on): 1 its Rules28 is the forests' table */
+	int32 Forests28 = 0;
 	/** (PR 6, RDList28d.cpp) rd.Ground28 as the job was asked (StampWildGround28, on the game thread): 0 (a job nobody stamped too: the
 	 *  probe's) the ground's vertices as before the list; 1 the new layers and the field rows' crop carried to a field's edge. The world
 	 *  samples the layers took beyond the chunk's own (the fresh water's lattice in its margin) and their time (ms) */
@@ -264,7 +291,7 @@ void RDWildGround28FindProbe(const FRDWildWorld& W, int32 Layer, double X, doubl
 /** RDWildProbe's -Layers28 (RDList28a.cpp): each biome asked, at a point of it, its square's chunks computed with the switch off, on
  *  with the rules cleared and on with the table's rules; the rules' statistics as lines into Out */
 bool RDWildLayers28Probe(const FRDWildWorld& W, const TArray<FRDWildBiome>& Biomes, const TArray<FString>& Want, double X, double Y, double Half, double ChunkM, double StepM, FString& Out, int32 Trails28,
-	uint32 Gates28 = 0, const TArray<FRDWildGroup28>* Groups28 = nullptr);
+	uint32 Gates28 = 0, const TArray<FRDWildGroup28>* Groups28 = nullptr, bool bForests28 = false);
 /** RDWildProbe's -Trails28 (RDList28c.cpp): each trail biome's square (Half m round the region's site nearest (X, Y)): its trails by kind,
  *  their share of the biome's ground, and what they cross (fields, roads, water, terraces, yards: each should be 0), as lines into Out */
 bool RDWildTrails28Probe(const FRDWildWorld& W, const TArray<FString>& Want, double X, double Y, double Half, FString& Out);

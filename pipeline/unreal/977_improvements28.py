@@ -38,6 +38,16 @@ its stage on `brokenspire` (play stopped; the level is loaded if another is open
              distance past which it stands still, rd.WildWindShadow28 the shadows' rule; its test is 888 wind28 -Light
   wind_off   (PR 8) every entry 977 wind changed given its materials back from wind28_before.json, the generator's WildWindMats28 and
              the packs' collections emptied (the copies are left on disk), the level saved
+  forests    (PR 11) SourceArt/wilderness/forests28.json through wild_layers28.apply_forests: in the five forests (pine forests, boreal
+             pine forest, taigas, temperate autumn forests, temperate aspen) each entry's forest rule (FRDWildForest28: the trees by
+             slope and hollows, the undergrowth near the trees, the logs along the slope, none of the trees in a clearing) and the
+             debris and clearings' grass appended as entries of their own (their own density 0, Forest28.added; a run takes the last
+             run's away first): Wildlands' fallen trees, branches, stumps, cut wood and rocks, Foliage Meshingun's and Rivervale's leaves
+             and stones, Foliage Meshingun's patchy grass. Every mesh is checked to exist and measured (too small, or standing where it
+             should lie: refused and said so); the level saved, loaded again and read back; the appended logs' and rocks' meshes made
+             Nanite (944's rule). Run it after 887 data (which makes the table again without it), 920 meadows, 926 scenery and
+             977 layers; then 977 wind (the new grasses' sway), 944 nanite_wild and 869. In play rd.Forests28 0 (or rd.WildLayers28 0)
+             reads none of it: the forests as before (RDList28i.cpp); its test is 888 forest28 -Light
   farms      (PR 9) the farms' rules of SourceArt/wilderness/farms28.json (kept apart from layers28.json): each field crop's layout
              (rows, broadcast, patches) and its density on the generator's WildFarmCrops28 (every name must be a crop of the farms
              biome), the numbers on WildFarmParams28 (the rows' noise and gaps, the broadcast's jitter, the patches, the thinning toward
@@ -685,6 +695,51 @@ def read_back(cfg):
                   + f"; listed biomes without: {[b for b in cfg['biomes'] if b not in by]}")
 
 
+def forests():
+    """PR 11: forests28.json on the five forests' entries (Forest28) and their appended debris and clearings' grass, the level saved and
+    loaded again and read back; then the appended logs' and rocks' meshes made Nanite by 944 nanite_wild's rule (plain Nanite unless a
+    material is see-through or moves its vertices, which 944 bounds first: those are left to it and said so)"""
+    g = generator()
+    cfg = wild_layers28.load_forests()
+    wild_layers28.apply_forests(g, cfg, REPORT, strict=True)
+    g.modify(); les.save_current_level()
+    try: les.load_level(MAP)
+    except Exception as e: REPORT.append(f"forests: the level not loaded again ({e}): read from the open one")
+    g = next(a for a in eas.get_all_level_actors() if isinstance(a, unreal.RDDungeonGenerator))
+    want = set(b.lower() for b in cfg["biomes"])
+    by, outside = {}, []
+    for B in g.get_editor_property("wild_biomes"):
+        bn = str(B.get_editor_property("name"))
+        on = [F for F in B.get_editor_property("foliage") if wild_layers28.forest_on(F)]
+        if not on: continue
+        if bn.lower() not in want: outside.append(bn)
+        by[bn] = f"{len(on)} ruled, {sum(1 for F in on if wild_layers28.forest_added(F))} appended, {sum(1 for F in on if F.get_editor_property('forest28').get_editor_property('debris'))} debris"
+    REPORT.append(f"forests: read back {by}" + (f"; OUTSIDE THE FORESTS {outside}" if outside else "") + f"; forest biomes without: {[b for b in cfg['biomes'] if b not in by]}")
+    if outside: raise RuntimeError(f"forests: rules outside the five forests {outside}")
+    # (the new logs and rocks Nanite, by 944's rule)
+    made, already, left = [], 0, []
+    seen = set()
+    for B in g.get_editor_property("wild_biomes"):
+        for F in B.get_editor_property("foliage"):
+            if not wild_layers28.forest_added(F) or str(F.get_editor_property("kind")) not in ("log", "rock"): continue
+            m = F.get_editor_property("mesh")
+            if not m or m.get_path_name() in seen: continue
+            seen.add(m.get_path_name())
+            mats = [s.get_editor_property("material_interface") for s in m.get_editor_property("static_materials")] + [x for x in F.get_editor_property("materials") if x]
+            if not m.get_path_name().startswith("/Game/") or rd_nanite.see_through(mats) or any(x and rd_nanite.moves_vertices(x) for x in mats):
+                left.append(m.get_name()); continue
+            ns = m.get_editor_property("nanite_settings")
+            if ns.enabled: already += 1; continue
+            ns.set_editor_property("enabled", True)
+            try: ns.set_editor_property("shape_preservation", rd_nanite.shape_of(False))
+            except Exception: pass
+            m.set_editor_property("nanite_settings", ns)
+            eal.save_loaded_asset(m, only_if_is_dirty=False)
+            if m.get_editor_property("nanite_settings").enabled: made.append(m.get_name())
+            else: left.append(m.get_name() + " (not taken)")
+    REPORT.append(f"forests: Nanite made {made}, {already} already; left to 944 nanite_wild {left}")
+
+
 def wind_off():
     g = generator()
     before = load_before()
@@ -1094,6 +1149,7 @@ for part in PARTS:
     elif part == "decals": decals()
     elif part == "wind": wind()
     elif part == "wind_off": wind_off()
+    elif part == "forests": forests()
     elif part == "farms": farms()
     elif part == "farmyard": farmyard()
     elif part == "meadows": meadows()

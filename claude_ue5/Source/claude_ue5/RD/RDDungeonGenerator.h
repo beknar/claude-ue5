@@ -5769,6 +5769,8 @@ public:
 	// ---- the list of 2026-12-14's PR 2 (RDList28a.cpp, rd.WildLayers28): the scatter's local rules (FRDWildLayer28 on each entry)
 	/** the rules' table the chunk jobs are given (made from WildBiomes when first asked, and again by RefreshWildLayers28) */
 	TSharedPtr<const struct FRDWLayers28, ESPMode::ThreadSafe> WildLayers28Snap;
+	/** (PR 11, RDList28i.cpp) the forests' table (each entry's Forest28 taken where on), made beside it; a job asked with rd.Forests28 1 gets it */
+	TSharedPtr<const struct FRDWLayers28, ESPMode::ThreadSafe> WildLayers28SnapF28;
 	int32 WildLayers28Version = 0;
 	/** a chunk job's switch and rules, read once as it is asked (AskWildChunk, WildPutHer) */
 	void StampWildJob28(struct FRDWChunkData& D);
@@ -5828,6 +5830,22 @@ public:
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List28") FString GetWildTrailRibbons28(float Xm, float Ym, float Rm) const;
 	/** tests: the view from a camera UpM over the drawn ground at (Xm, Ym) looking straight down, its top toward Yaw; UpM 0 gives her view back */
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List28") bool ViewFromAbove28(float Xm, float Ym, float UpM, float Yaw);
+	// ---- the list of 2026-12-14's PR 11 (RDList28i.cpp, rd.Forests28, 977 forests): the forests
+	/** tests: "<rd.Forests28>|<rd.WildLayers28>|<table version>|<entries with a forest rule in the forests' table>|<entries 977 forests
+	 *  appended>" then ";<biome>|<mesh>|<kind>|<role: tree, under, debris, open, other>|<own density>|<density on>|<open in>|<open out>|
+	 *  <debris 0/1>|<debris yaw>|<debris sink cm>|<rules>|<added 0/1>" for each entry whose forest rule is on */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List28") FString GetWildForests28Info() const;
+	/** tests: the forest at a world point (m), from the world's functions: "<open>|<noise's clearing>|<paths' clearing>|<curvature at 20 m
+	 *  (m, > 0 a hollow)>|<slope deg>|<biome>|<its weight>|<on a trail's bed 0/1>" (the paths' clearings only with rd.Trails28 1) */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List28") FString GetWildForest28At(float Xm, float Ym) const;
+	/** tests: a clearing of the noise in a biome nearest (Xm, Ym) within MaxKm (its middle open 0.97 or more, dry, off roads, the biome's
+	 *  weight 0.8 or more, 24 m steps outward): "ok|<x>|<y>|<west x>|<east x>|<south y>|<north y>" (m: where its openness falls under 0.95
+	 *  along the lines through it), or "none|<points tried>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List28") FString FindWildForest28Clearing(const FString& Biome, float Xm, float Ym, float MaxKm) const;
+	/** tests: every instance of a debris entry's mesh (the forests' table's) on the wild chunks within MaxM of her, its box's bottom against
+	 *  the drawn ground under it (its chunk's triangles): per mesh "<mesh>|<instances>|<bottom's middle dz p10 cm>|<median>|<p90>|<middles
+	 *  within -30..+8 cm>|<the bottom's corners (drawn in to 0.7) highest dz p90>|<lowest dz p10>|<on a trail's bed>", joined by ";" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List28") FString GetWildForest28Debris(float MaxM) const;
 
 	// ---- the list of 2026-12-14's PR 6 (RDList28d.cpp, rd.Ground28): the ground's new layers (leaf litter, wet soil and moss, tilled soil)
 	/** a chunk job's ground switch, read once as it is asked (AskWildChunk, WildPutHer, AskWildRegrid16) */

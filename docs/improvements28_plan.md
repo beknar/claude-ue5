@@ -677,6 +677,35 @@ Its test is `888 forest28 -Light`.
 - **The test:** the undergrowth's density by distance to the nearest tree; the debris's count and bottoms on the
   ground; a capsule swept along a path and across a clearing; the frame rate with and without; pictures.
 
+Written (branch `l28-forests`, on `l28-base9`): `977 forests` puts `SourceArt/wilderness/forests28.json` on the five
+forests' entries through `wild_layers28.apply_forests` (each entry's `Forest28`: its density, its clearings' shares and a
+rule laid over its `Layer28` group by group) and appends the debris and the clearings' grass as entries of their own
+(their own density 0, `Forest28.added`, taken away and made again by each run): Wildlands' fallen trees, branches,
+stump, cut wood, wood pile and rocks, Foliage Meshingun's leaves and patchy grass, Rivervale's leaves and stones, each
+by its path, checked to exist and measured (too small or standing where it should lie: refused and said so); the
+appended logs' and rocks' meshes made plain Nanite by 944's rule. It runs after `887 data` (which makes the table again
+without it), `920 meadows`, `926 scenery` and `977 layers`, then `977 wind`, `944 nanite_wild` and `869`. The trees: x1.3,
+fewer on slopes over 12 degrees, more in hollows of the bare ground at 20 m (PR 3's curvature); the bushes, ferns and
+moss: x1.6 near the trees (PR 3's tree rule, 2.5 m); the debris by noise, laid on the drawn triangle's normal with its
+long axis along the contour, its box's bottom on the ground less 5 cm (or a share of its height), kept off a trail by its
+reach besides its kind's; clearings where the noise at 140 m is under -0.36 and where forest paths meet (PR 5's
+clearings), eased over 3 m, no tree in them, a few bushes, the patchy grass only there. C++ `RD/RDList28i.cpp`
+(`rd.Forests28`, 1; with `rd.WildLayers28` on: a second table, `WildLayers28SnapF28`, is stamped on the chunks' jobs,
+so at 0 the jobs take the table of before and the appended entries, their density 0, lay nothing), the clearings in
+`RDWildChunk.cpp` and `FRDWScatter28::Decide` alike, the test's readers `GetWildForests28Info`, `GetWildForest28At`,
+`FindWildForest28Clearing`, `GetWildForest28Debris`. Its test `888 forest28 -Light` (or `forest28=<biome>+<biome>`).
+
+Done (`test_fo28c.json`, the pine forests and the temperate autumn forests, the switch at 1 against 0): the pines 2.69
+times as dense in the hollows as on the rises (1.10 before) and 0.43 times on steep ground against gentle (1.05); the
+autumn trees 2.16 in the hollows (0.70); the undergrowth near the trees against far 3.13 and 2.64 (0.92 and 1.07); 23 and
+34 pieces of debris within 40 m, their bottoms 1 to 32 cm into the ground, none hanging, none on a trail; the path and a
+37 m and a 103 m clearing swept clear while the control sweep met all five and both trunks it crossed; no tree in the
+clearings and 169 to 181 patches of their grass; the frame rate 50.0 against 51.4 and 44.7 against 43.9; with every
+forest rule cleared and the switch at 1 the same 280 instances as at 0. The first rounds: the hollow rule 1 m deep moved
+the pines nothing (1.05 against 1.04: the forests' 20 m hollows are 15 to 50 cm), 0.3 m deep and 0.7 strong; a control
+15 m beside the path crossed no trunk (a 24 m line meets 0.6 at the forests' density), through the nearest trunks; the
+autumn forest's undergrowth near its sparse trees 6 and then 13 plants within 40 and 60 m (15 asked), read over 80 m.
+
 ### PR 12: the savannahs (C++ `RDList28j.cpp`; `977 savannah`)
 
 Its test is `888 savannah28 -Light`.
