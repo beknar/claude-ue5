@@ -5920,6 +5920,20 @@ public:
 	 *  6 % of its ground or more and SteepDeg slopes on 6 % or more: "ok|<x>|<y>|<near water share>|<steep share>", or "best|..." / "none" */
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List28") FString FindWildJungle28(float Xm, float Ym, float MaxKm, float SteepDeg) const;
 
+	// ---- the list of 2026-12-14's PR 14 (RDList28l.cpp, 977 blend, rd.Blend28): the grass's colour from the ground. The marked entries
+	// (FRDWildFoliage::bBlend28) carry the ground's colour at each instance's root in its custom data (FRDWChunkData::FInst::Root28, filled on
+	// the chunk's worker); their materials (977 blend's copies) blend their foot toward it
+	/** tests: the marked instances within MaxM of her, MaxN of them checked against the world's vertex colours at their root (computed again
+	 *  from the world's functions) and against the drawn ground's own (where its chunk is drawn at every vertex):
+	 *  "<switch>|<components>|<instances>|<custom data bytes>|<checked>|<world max err>|<world mean err>|<world over 0.02>|<drawn checked>|
+	 *  <drawn max err>|<drawn mean err>|<drawn over 0.02>|<strength min>|<strength max>|<tinted>|<rd.Ground28>" then ";" and the five worst,
+	 *  "<x cm>|<y cm>|<stored rgb>|<world rgb>|<drawn rgb or ->|<err>"; "-1" before the wilds */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List28") FString GetWildBlend28(float MaxM, int32 MaxN) const;
+	/** tests: "<switch>|<marked entries>|<marked components>|<their instances>|<their custom data bytes>|<RHI buffers MB>|<RHI textures MB>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List28") FString GetWildBlend28Info() const;
+	/** tests: the plants of the wild chunks between MinM and MaxM of her (shown components; MaxN at most): "<mesh>|<x cm>|<y cm>|<z cm>|
+	 *  <height cm as laid>|<marked 0/1>" */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List28") TArray<FString> GetWildBlend28Roots(float MinM, float MaxM, int32 MaxN) const;
 	// ---- the list of 2026-12-14's PR 15 (RDList28m.cpp, 977 pcg, rd.WildPcg28): PCG at run time. The entries of the layer kinds that have a
 	// graph laid by it instead of the C++ scatter (rd.WildPcg28 1; 0 the default: the scatter), a UPCGComponent a kind on each chunk
 	/** 977 pcg: the layer kinds the graphs lay ("grass", "flower", ...), and each one's graph (PCG_W28_<kind>), in the same order */

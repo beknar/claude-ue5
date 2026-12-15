@@ -1,0 +1,877 @@
+{
+ "tag": "fo28c",
+ "plan": [
+  "forest28"
+ ],
+ "level": "brokenspire",
+ "steps": [
+  {
+   "step": "forest28",
+   "ok": true,
+   "biomes": {
+    "pine forests": {
+     "not_judged_at_0": [],
+     "roles": {
+      "tree": [
+       "SM_Pine_Big_1_",
+       "SM_Pine_Big_2_",
+       "SM_Pine_Big_3_",
+       "SM_Pine_Medium_1_"
+      ],
+      "under": [
+       "SM_Bush01",
+       "SM_Bush02",
+       "SM_Bush_02",
+       "SM_Bush_Pine",
+       "SM_EagleFern_01",
+       "SM_EagleFern_01",
+       "SM_MossClump_01",
+       "SM_bush"
+      ],
+      "debris": [
+       "SM_Branch_big1",
+       "SM_Branch_big2",
+       "SM_Branch_medium1",
+       "SM_Branch_medium2",
+       "SM_Branches",
+       "SM_Cutted_Trunk_Base",
+       "SM_Leaves_01a",
+       "SM_Leaves_01b",
+       "SM_Medium_Rock_1",
+       "SM_Medium_Rock_2",
+       "SM_Pine_Fallen",
+       "SM_Small_Rock_1",
+       "SM_Small_Rock_2",
+       "SM_Small_Rock_3",
+       "SM_Stone_A",
+       "SM_Stone_B",
+       "SM_wood_cutted_half_1",
+       "SM_wood_cutted_medium_1",
+       "SM_wood_cutted_small_1",
+       "SM_wood_pile_1"
+      ],
+      "open": [
+       "SM_Patchy_Grass_01",
+       "SM_Patchy_Grass_02"
+      ],
+      "other": []
+     },
+     "at": [
+      31997.0,
+      -16893.1
+     ],
+     "at_forest": {
+      "open": 0.0,
+      "noise": 0.0,
+      "trail": 0.0,
+      "curve": 0.0035,
+      "slope": 14.95,
+      "biome": "pine forests",
+      "w": 0.881,
+      "bed": false
+     },
+     "on": {
+      "lines": 1309,
+      "trees": 124,
+      "under": 288,
+      "debris_added": 23,
+      "debris_by": {
+       "SM_Branch_big1": 0,
+       "SM_Branch_big2": 0,
+       "SM_Branch_medium1": 1,
+       "SM_Branch_medium2": 0,
+       "SM_Branches": 2,
+       "SM_Cutted_Trunk_Base": 1,
+       "SM_Leaves_01a": 6,
+       "SM_Leaves_01b": 7,
+       "SM_Medium_Rock_1": 1,
+       "SM_Medium_Rock_2": 1,
+       "SM_Pine_Fallen": 1,
+       "SM_Small_Rock_1": 2,
+       "SM_Small_Rock_2": 0,
+       "SM_Small_Rock_3": 1,
+       "SM_Stone_A": 0,
+       "SM_Stone_B": 1,
+       "SM_wood_cutted_half_1": 0,
+       "SM_wood_cutted_medium_1": 0,
+       "SM_wood_cutted_small_1": 0,
+       "SM_wood_pile_1": 0
+      },
+      "open_grass": 3,
+      "under_bands": {
+       "area_m2": [
+        3126,
+        6283,
+        5992,
+        4680
+       ],
+       "count": [
+        77,
+        127,
+        61,
+        23
+       ],
+       "per_100m2": [
+        2.463,
+        2.021,
+        1.018,
+        0.491
+       ],
+       "near": 2.4632117722328855,
+       "far": 0.7871064467766117,
+       "ratio": 3.129451908722542
+      },
+      "trees_ground": {
+       "trees": 124,
+       "grid": {
+        "gentle": 844,
+        "steep": 69,
+        "hollow": 534,
+        "rise": 492
+       },
+       "trees_in": {
+        "gentle": 86,
+        "steep": 3,
+        "hollow": 76,
+        "rise": 26
+       },
+       "steep_over_gentle": 0.4267,
+       "hollow_over_rise": 2.6932
+      },
+      "debris_ground": {
+       "SM_Pine_Fallen": {
+        "n": 1,
+        "p10": -3.9,
+        "p50": -3.9,
+        "p90": -3.9,
+        "in_band": 1,
+        "hang_p90": -3.4,
+        "low_p10": -4.3,
+        "on_trail": 0
+       },
+       "SM_Branch_medium1": {
+        "n": 1,
+        "p10": -1.8,
+        "p50": -1.8,
+        "p90": -1.8,
+        "in_band": 1,
+        "hang_p90": -1.8,
+        "low_p10": -1.8,
+        "on_trail": 0
+       },
+       "SM_Branches": {
+        "n": 2,
+        "p10": -1.8,
+        "p50": -1.8,
+        "p90": -1.8,
+        "in_band": 2,
+        "hang_p90": -1.8,
+        "low_p10": -1.9,
+        "on_trail": 0
+       },
+       "SM_Cutted_Trunk_Base": {
+        "n": 1,
+        "p10": -9.3,
+        "p50": -9.3,
+        "p90": -9.3,
+        "in_band": 1,
+        "hang_p90": -9.3,
+        "low_p10": -9.5,
+        "on_trail": 0
+       },
+       "SM_Small_Rock_1": {
+        "n": 2,
+        "p10": -7.8,
+        "p50": -7.8,
+        "p90": -7.8,
+        "in_band": 2,
+        "hang_p90": -7.6,
+        "low_p10": -7.8,
+        "on_trail": 0
+       },
+       "SM_Small_Rock_3": {
+        "n": 1,
+        "p10": -4.9,
+        "p50": -4.9,
+        "p90": -4.9,
+        "in_band": 1,
+        "hang_p90": -4.6,
+        "low_p10": -5.5,
+        "on_trail": 0
+       },
+       "SM_Medium_Rock_1": {
+        "n": 1,
+        "p10": -28.8,
+        "p50": -28.8,
+        "p90": -28.8,
+        "in_band": 1,
+        "hang_p90": -28.5,
+        "low_p10": -28.8,
+        "on_trail": 0
+       },
+       "SM_Medium_Rock_2": {
+        "n": 1,
+        "p10": -32.3,
+        "p50": -32.3,
+        "p90": -32.3,
+        "in_band": 0,
+        "hang_p90": -32.1,
+        "low_p10": -32.3,
+        "on_trail": 0
+       },
+       "SM_Stone_B": {
+        "n": 1,
+        "p10": -31.8,
+        "p50": -31.8,
+        "p90": -31.8,
+        "in_band": 0,
+        "hang_p90": -31.6,
+        "low_p10": -31.8,
+        "on_trail": 0
+       },
+       "SM_Leaves_01a": {
+        "n": 6,
+        "p10": -1.4,
+        "p50": -1.2,
+        "p90": -1.0,
+        "in_band": 6,
+        "hang_p90": -0.2,
+        "low_p10": -2.4,
+        "on_trail": 0
+       },
+       "SM_Leaves_01b": {
+        "n": 7,
+        "p10": -1.2,
+        "p50": -1.0,
+        "p90": -1.0,
+        "in_band": 7,
+        "hang_p90": 0.4,
+        "low_p10": -2.2,
+        "on_trail": 0
+       }
+      },
+      "fps": {
+       "fps": 50.0,
+       "p95_ms": 23.8,
+       "fps_all": [
+        49.3,
+        50.0,
+        50.8
+       ],
+       "rereads": 0
+      },
+      "pictures": {
+       "eye": "E:\\code\\claude-ue5\\claude_ue5\\Saved\\Screenshots\\WindowsEditor\\wd_fo28c_forest28_pine_forests_1_eye.png",
+       "above": "E:\\code\\claude-ue5\\claude_ue5\\Saved\\Screenshots\\WindowsEditor\\wd_fo28c_forest28_pine_forests_1_above.png"
+      }
+     },
+     "off": {
+      "lines": 1136,
+      "trees": 169,
+      "under": 268,
+      "debris_added": 0,
+      "debris_by": {
+       "SM_Branch_big1": 0,
+       "SM_Branch_big2": 0,
+       "SM_Branch_medium1": 0,
+       "SM_Branch_medium2": 0,
+       "SM_Branches": 0,
+       "SM_Cutted_Trunk_Base": 0,
+       "SM_Leaves_01a": 0,
+       "SM_Leaves_01b": 0,
+       "SM_Medium_Rock_1": 0,
+       "SM_Medium_Rock_2": 0,
+       "SM_Pine_Fallen": 1,
+       "SM_Small_Rock_1": 0,
+       "SM_Small_Rock_2": 0,
+       "SM_Small_Rock_3": 0,
+       "SM_Stone_A": 0,
+       "SM_Stone_B": 0,
+       "SM_wood_cutted_half_1": 0,
+       "SM_wood_cutted_medium_1": 0,
+       "SM_wood_cutted_small_1": 0,
+       "SM_wood_pile_1": 0
+      },
+      "open_grass": 0,
+      "under_bands": {
+       "area_m2": [
+        4233,
+        8200,
+        6279,
+        1369
+       ],
+       "count": [
+        50,
+        120,
+        82,
+        16
+       ],
+       "per_100m2": [
+        1.181,
+        1.463,
+        1.306,
+        1.169
+       ],
+       "near": 1.1811953697141506,
+       "far": 1.2813807531380754,
+       "ratio": 0.9218145089361044
+      },
+      "trees_ground": {
+       "trees": 169,
+       "grid": {
+        "gentle": 844,
+        "steep": 69,
+        "hollow": 534,
+        "rise": 492
+       },
+       "trees_in": {
+        "gentle": 116,
+        "steep": 10,
+        "hollow": 74,
+        "rise": 62
+       },
+       "steep_over_gentle": 1.0545,
+       "hollow_over_rise": 1.0997
+      },
+      "debris_ground": {
+       "SM_Pine_Fallen": {
+        "n": 1,
+        "p10": -22.8,
+        "p50": -22.8,
+        "p90": -22.8,
+        "in_band": 1,
+        "hang_p90": -21.5,
+        "low_p10": -22.9,
+        "on_trail": 0
+       }
+      },
+      "fps": {
+       "fps": 51.4,
+       "p95_ms": 22.8,
+       "fps_all": [
+        50.4,
+        51.4,
+        51.5
+       ],
+       "rereads": 0
+      },
+      "pictures": {
+       "eye": "E:\\code\\claude-ue5\\claude_ue5\\Saved\\Screenshots\\WindowsEditor\\wd_fo28c_forest28_pine_forests_0_eye.png",
+       "above": "E:\\code\\claude-ue5\\claude_ue5\\Saved\\Screenshots\\WindowsEditor\\wd_fo28c_forest28_pine_forests_0_above.png"
+      }
+     },
+     "cleared": {
+      "lines_off": 280,
+      "lines_cleared": 280,
+      "only_off": 0,
+      "only_cleared": 0,
+      "examples": []
+     },
+     "path_find": "ok|31881.05|-17411.30|2|0.515|-0.2660|-0.9640|791693345",
+     "path_points": 22,
+     "path_sweep": {
+      "segments": 21,
+      "hits": {},
+      "blocked": 0
+     },
+     "control_sweep": {
+      "segments": 5,
+      "hits": {
+       "SM_Pine_Big_1_": 1,
+       "SM_Pine_Big_2_": 2,
+       "SM_Pine_Medium_1_": 2
+      },
+      "blocked": 5,
+      "trees": 5
+     },
+     "path_debris_on_trail": 0,
+     "path_debris_n": 21,
+     "clearing_find": "ok|31949.0|-16869.1|31859.0|31962.0|-16887.1|-16838.1",
+     "clearing": {
+      "width_m": 103.0,
+      "trees_open": 0,
+      "grass_open": 181
+     },
+     "clearing_sweep": {
+      "segments": 20,
+      "hits": {},
+      "blocked": 0
+     },
+     "clearing_pictures": {
+      "eye": "E:\\code\\claude-ue5\\claude_ue5\\Saved\\Screenshots\\WindowsEditor\\wd_fo28c_forest28_pine_forests_clearing_eye.png",
+      "above": "E:\\code\\claude-ue5\\claude_ue5\\Saved\\Screenshots\\WindowsEditor\\wd_fo28c_forest28_pine_forests_clearing_above.png"
+     },
+     "trees_steep": [
+      0.4267,
+      1.0545
+     ],
+     "trees_hollow": [
+      2.6932,
+      1.0997
+     ],
+     "conds": {
+      "under_near_trees": true,
+      "under_more_than_before": true,
+      "debris_count": true,
+      "debris_none_at_0": true,
+      "debris_on_ground": true,
+      "debris_not_hanging": true,
+      "path_found": true,
+      "path_clear": true,
+      "debris_off_trails": true,
+      "clearing_found": true,
+      "clearing_no_trees": true,
+      "clearing_grass": true,
+      "clearing_clear": true,
+      "pictures": true,
+      "fps": true,
+      "trees_steep_fewer": true,
+      "trees_hollow_more": true,
+      "off_is_before": true
+     },
+     "failed": []
+    },
+    "temperate autumn forests": {
+     "not_judged_at_0": [],
+     "roles": {
+      "tree": [
+       "SM_AutumnTree01",
+       "SM_AutumnTree02",
+       "SM_AutumnTree03",
+       "SM_AutumnTree04"
+      ],
+      "under": [
+       "SM_Bush01",
+       "SM_Bush02",
+       "SM_Bush_02",
+       "SM_EagleFern_02",
+       "SM_bush"
+      ],
+      "debris": [
+       "SM_Branch_big1",
+       "SM_Branch_big2",
+       "SM_Branch_medium1",
+       "SM_Branch_medium2",
+       "SM_Branches",
+       "SM_Cutted_Trunk_Base",
+       "SM_EuropeanBeech_Log_01",
+       "SM_FALLEN_Tree_1",
+       "SM_Leaves_01a",
+       "SM_Leaves_01b",
+       "SM_Medium_Rock_1",
+       "SM_Medium_Rock_2",
+       "SM_Small_Rock_1",
+       "SM_Small_Rock_2",
+       "SM_Small_Rock_3",
+       "SM_Stone_A",
+       "SM_Stone_B",
+       "SM_wood_cutted_half_1",
+       "SM_wood_cutted_medium_1",
+       "SM_wood_cutted_small_1",
+       "SM_wood_pile_1"
+      ],
+      "open": [
+       "SM_Patchy_Grass_01",
+       "SM_Patchy_Grass_02"
+      ],
+      "other": []
+     },
+     "at": [
+      11203.3,
+      -38399.1
+     ],
+     "at_forest": {
+      "open": 0.0,
+      "noise": 0.0,
+      "trail": 0.0,
+      "curve": -0.1208,
+      "slope": 2.66,
+      "biome": "temperate autumn forests",
+      "w": 0.601,
+      "bed": false
+     },
+     "on": {
+      "lines": 1604,
+      "trees": 86,
+      "under": 102,
+      "debris_added": 34,
+      "debris_by": {
+       "SM_Branch_big1": 1,
+       "SM_Branch_big2": 2,
+       "SM_Branch_medium1": 3,
+       "SM_Branch_medium2": 1,
+       "SM_Branches": 1,
+       "SM_Cutted_Trunk_Base": 0,
+       "SM_EuropeanBeech_Log_01": 1,
+       "SM_FALLEN_Tree_1": 0,
+       "SM_Leaves_01a": 12,
+       "SM_Leaves_01b": 11,
+       "SM_Medium_Rock_1": 0,
+       "SM_Medium_Rock_2": 0,
+       "SM_Small_Rock_1": 1,
+       "SM_Small_Rock_2": 0,
+       "SM_Small_Rock_3": 1,
+       "SM_Stone_A": 0,
+       "SM_Stone_B": 0,
+       "SM_wood_cutted_half_1": 0,
+       "SM_wood_cutted_medium_1": 0,
+       "SM_wood_cutted_small_1": 1,
+       "SM_wood_pile_1": 0
+      },
+      "open_grass": 0,
+      "under_bands": {
+       "area_m2": [
+        2288,
+        5094,
+        6298,
+        6401
+       ],
+       "count": [
+        20,
+        40,
+        24,
+        18
+       ],
+       "per_100m2": [
+        0.874,
+        0.785,
+        0.381,
+        0.281
+       ],
+       "near": 0.8741258741258742,
+       "far": 0.3307347035199622,
+       "ratio": 2.642982017982018
+      },
+      "trees_ground": {
+       "trees": 86,
+       "grid": {
+        "gentle": 1194,
+        "steep": 0,
+        "hollow": 517,
+        "rise": 409
+       },
+       "trees_in": {
+        "gentle": 83,
+        "steep": 0,
+        "hollow": 41,
+        "rise": 15
+       },
+       "steep_over_gentle": null,
+       "hollow_over_rise": 2.1623
+      },
+      "debris_ground": {
+       "SM_EuropeanBeech_Log_01": {
+        "n": 1,
+        "p10": -4.6,
+        "p50": -4.6,
+        "p90": -4.6,
+        "in_band": 1,
+        "hang_p90": -4.6,
+        "low_p10": -5.0,
+        "on_trail": 0
+       },
+       "SM_Branch_big1": {
+        "n": 1,
+        "p10": -3.6,
+        "p50": -3.6,
+        "p90": -3.6,
+        "in_band": 1,
+        "hang_p90": -2.7,
+        "low_p10": -4.8,
+        "on_trail": 0
+       },
+       "SM_Branch_big2": {
+        "n": 2,
+        "p10": -3.0,
+        "p50": -3.0,
+        "p90": -3.0,
+        "in_band": 2,
+        "hang_p90": -2.5,
+        "low_p10": -3.0,
+        "on_trail": 0
+       },
+       "SM_Branch_medium1": {
+        "n": 3,
+        "p10": -2.4,
+        "p50": -2.4,
+        "p90": -2.4,
+        "in_band": 3,
+        "hang_p90": -2.4,
+        "low_p10": -3.0,
+        "on_trail": 0
+       },
+       "SM_Branch_medium2": {
+        "n": 2,
+        "p10": -2.7,
+        "p50": -2.7,
+        "p90": -2.7,
+        "in_band": 2,
+        "hang_p90": -2.3,
+        "low_p10": -3.7,
+        "on_trail": 0
+       },
+       "SM_Branches": {
+        "n": 1,
+        "p10": -1.8,
+        "p50": -1.8,
+        "p90": -1.8,
+        "in_band": 1,
+        "hang_p90": -1.8,
+        "low_p10": -1.8,
+        "on_trail": 0
+       },
+       "SM_Small_Rock_1": {
+        "n": 1,
+        "p10": -6.3,
+        "p50": -6.3,
+        "p90": -6.3,
+        "in_band": 1,
+        "hang_p90": -6.0,
+        "low_p10": -6.4,
+        "on_trail": 0
+       },
+       "SM_Small_Rock_3": {
+        "n": 1,
+        "p10": -4.7,
+        "p50": -4.7,
+        "p90": -4.7,
+        "in_band": 1,
+        "hang_p90": -4.7,
+        "low_p10": -4.7,
+        "on_trail": 0
+       },
+       "SM_wood_cutted_small_1": {
+        "n": 1,
+        "p10": -2.3,
+        "p50": -2.3,
+        "p90": -2.3,
+        "in_band": 1,
+        "hang_p90": -2.3,
+        "low_p10": -2.3,
+        "on_trail": 0
+       },
+       "SM_Leaves_01a": {
+        "n": 12,
+        "p10": -1.2,
+        "p50": -1.1,
+        "p90": -0.9,
+        "in_band": 12,
+        "hang_p90": -0.2,
+        "low_p10": -1.9,
+        "on_trail": 0
+       },
+       "SM_Leaves_01b": {
+        "n": 11,
+        "p10": -1.2,
+        "p50": -1.1,
+        "p90": -0.9,
+        "in_band": 11,
+        "hang_p90": 0.2,
+        "low_p10": -3.7,
+        "on_trail": 0
+       }
+      },
+      "fps": {
+       "fps": 44.7,
+       "p95_ms": 26.5,
+       "fps_all": [
+        43.8,
+        44.7,
+        45.3
+       ],
+       "rereads": 0
+      },
+      "pictures": {
+       "eye": "E:\\code\\claude-ue5\\claude_ue5\\Saved\\Screenshots\\WindowsEditor\\wd_fo28c_forest28_temperate_autumn_forests_1_eye.png",
+       "above": "E:\\code\\claude-ue5\\claude_ue5\\Saved\\Screenshots\\WindowsEditor\\wd_fo28c_forest28_temperate_autumn_forests_1_above.png"
+      }
+     },
+     "off": {
+      "lines": 1560,
+      "trees": 104,
+      "under": 133,
+      "debris_added": 0,
+      "debris_by": {
+       "SM_Branch_big1": 0,
+       "SM_Branch_big2": 0,
+       "SM_Branch_medium1": 0,
+       "SM_Branch_medium2": 0,
+       "SM_Branches": 0,
+       "SM_Cutted_Trunk_Base": 0,
+       "SM_EuropeanBeech_Log_01": 1,
+       "SM_FALLEN_Tree_1": 0,
+       "SM_Leaves_01a": 0,
+       "SM_Leaves_01b": 0,
+       "SM_Medium_Rock_1": 0,
+       "SM_Medium_Rock_2": 0,
+       "SM_Small_Rock_1": 0,
+       "SM_Small_Rock_2": 0,
+       "SM_Small_Rock_3": 0,
+       "SM_Stone_A": 0,
+       "SM_Stone_B": 0,
+       "SM_wood_cutted_half_1": 0,
+       "SM_wood_cutted_medium_1": 0,
+       "SM_wood_cutted_small_1": 0,
+       "SM_wood_pile_1": 0
+      },
+      "open_grass": 0,
+      "under_bands": {
+       "area_m2": [
+        2637,
+        5846,
+        7070,
+        4528
+       ],
+       "count": [
+        18,
+        41,
+        57,
+        17
+       ],
+       "per_100m2": [
+        0.683,
+        0.701,
+        0.806,
+        0.375
+       ],
+       "near": 0.6825938566552902,
+       "far": 0.6380410415588894,
+       "ratio": 1.069827506687575
+      },
+      "trees_ground": {
+       "trees": 104,
+       "grid": {
+        "gentle": 1194,
+        "steep": 0,
+        "hollow": 517,
+        "rise": 409
+       },
+       "trees_in": {
+        "gentle": 98,
+        "steep": 0,
+        "hollow": 37,
+        "rise": 42
+       },
+       "steep_over_gentle": null,
+       "hollow_over_rise": 0.6969
+      },
+      "debris_ground": {
+       "SM_EuropeanBeech_Log_01": {
+        "n": 1,
+        "p10": -22.5,
+        "p50": -22.5,
+        "p90": -22.5,
+        "in_band": 1,
+        "hang_p90": -22.5,
+        "low_p10": -23.1,
+        "on_trail": 0
+       }
+      },
+      "fps": {
+       "fps": 43.9,
+       "p95_ms": 26.9,
+       "fps_all": [
+        43.2,
+        43.9,
+        44.6
+       ],
+       "rereads": 0
+      },
+      "pictures": {
+       "eye": "E:\\code\\claude-ue5\\claude_ue5\\Saved\\Screenshots\\WindowsEditor\\wd_fo28c_forest28_temperate_autumn_forests_0_eye.png",
+       "above": "E:\\code\\claude-ue5\\claude_ue5\\Saved\\Screenshots\\WindowsEditor\\wd_fo28c_forest28_temperate_autumn_forests_0_above.png"
+      }
+     },
+     "path_find": "ok|11272.45|-38134.20|2|0.787|0.9875|0.1574|2184895857",
+     "path_points": 22,
+     "path_sweep": {
+      "segments": 21,
+      "hits": {},
+      "blocked": 0
+     },
+     "control_sweep": {
+      "segments": 2,
+      "hits": {
+       "SM_AutumnTree04": 1,
+       "SM_AutumnTree02": 1
+      },
+      "blocked": 2,
+      "trees": 2
+     },
+     "path_debris_on_trail": 0,
+     "path_debris_n": 27,
+     "clearing_find": "ok|12547.3|-38159.1|12511.3|12548.3|-38249.1|-38159.1",
+     "clearing": {
+      "width_m": 37.0,
+      "trees_open": 0,
+      "grass_open": 169
+     },
+     "clearing_sweep": {
+      "segments": 20,
+      "hits": {},
+      "blocked": 0
+     },
+     "clearing_pictures": {
+      "eye": "E:\\code\\claude-ue5\\claude_ue5\\Saved\\Screenshots\\WindowsEditor\\wd_fo28c_forest28_temperate_autumn_forests_clearing_eye.png",
+      "above": "E:\\code\\claude-ue5\\claude_ue5\\Saved\\Screenshots\\WindowsEditor\\wd_fo28c_forest28_temperate_autumn_forests_clearing_above.png"
+     },
+     "trees_steep": [
+      null,
+      null
+     ],
+     "trees_hollow": [
+      2.1623,
+      0.6969
+     ],
+     "conds": {
+      "under_near_trees": true,
+      "under_more_than_before": true,
+      "debris_count": true,
+      "debris_none_at_0": true,
+      "debris_on_ground": true,
+      "debris_not_hanging": true,
+      "path_found": true,
+      "path_clear": true,
+      "debris_off_trails": true,
+      "clearing_found": true,
+      "clearing_no_trees": true,
+      "clearing_grass": true,
+      "clearing_clear": true,
+      "pictures": true,
+      "fps": true,
+      "trees_hollow_more": true
+     },
+     "failed": []
+    }
+   },
+   "info": {
+    "switch": 1,
+    "layers": 1,
+    "version": 2,
+    "forest": 142,
+    "added": 95
+   },
+   "entries": 142,
+   "failed": []
+  }
+ ],
+ "windows_hidden": "claude_ue5 - Unreal Editor, Message Log",
+ "square_dyn_res_found": 1,
+ "shots": [
+  "wd_fo28c_forest28_pine_forests_1_eye.png",
+  "wd_fo28c_forest28_pine_forests_1_above.png",
+  "wd_fo28c_forest28_pine_forests_0_eye.png",
+  "wd_fo28c_forest28_pine_forests_0_above.png",
+  "wd_fo28c_forest28_pine_forests_clearing_eye.png",
+  "wd_fo28c_forest28_pine_forests_clearing_above.png",
+  "wd_fo28c_forest28_temperate_autumn_forests_1_eye.png",
+  "wd_fo28c_forest28_temperate_autumn_forests_1_above.png",
+  "wd_fo28c_forest28_temperate_autumn_forests_0_eye.png",
+  "wd_fo28c_forest28_temperate_autumn_forests_0_above.png",
+  "wd_fo28c_forest28_temperate_autumn_forests_clearing_eye.png",
+  "wd_fo28c_forest28_temperate_autumn_forests_clearing_above.png"
+ ],
+ "error": null,
+ "saves_put_back": 1,
+ "windows_shown_again": 2
+}

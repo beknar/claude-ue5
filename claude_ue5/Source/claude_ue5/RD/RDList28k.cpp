@@ -442,46 +442,63 @@ FString ARDDungeonGenerator::FindWildJungle28(float Xm, float Ym, float MaxKm, f
 {
 	if (!Wild.IsValid() || !Wild->bReady) return TEXT("none|no world");
 	const FRDWildWorld& W = *Wild;
-	const double Step = 250.0, Rmax = FMath::Clamp((double)MaxKm, 0.5, 100.0) * 1000.0;
+	// (round r12c: a ring search from the first jungle point covered its 1.5 km and found a share of 0.62 at most there; the jungles'
+	// share is highest in their cells' hearts, tens of km off. The whole disc is read on a 1 km grid first, the land points of a share
+	// of 0.6 or more kept, and the 40 highest judged for water and steep ground, the highest share first)
+	const double Rmax = FMath::Clamp((double)MaxKm, 0.5, 200.0) * 1000.0, Grid = 1000.0;
+	struct FCand { double X, Y; float Share; };
+	TArray<FCand> Cands;
+	double TopShare = 0.0; FVector2D TopAt(Xm, Ym);
+	const int32 Nr = FMath::CeilToInt(Rmax / Grid);
+	for (int32 I = -Nr; I <= Nr; ++I)
+		for (int32 J = -Nr; J <= Nr; ++J)
+		{
+			if (FMath::Square((double)I) + FMath::Square((double)J) > FMath::Square((double)Nr)) continue;
+			const double X = Xm + I * Grid, Y = Ym + J * Grid;
+			FRDWSample S; W.Sample(X, Y, S, false);
+			if (S.WaterKind != 0 || S.Road > 0.05f) continue;
+			if (S.Jungle28 > TopShare) { TopShare = S.Jungle28; TopAt = FVector2D(X, Y); }
+			if (S.Jungle28 >= 0.6f) Cands.Add({X, Y, S.Jungle28});
+		}
+	Cands.Sort([](const FCand& A, const FCand& B) { return A.Share > B.Share; });
+	// (round r12d: the 40 highest (0.96) were all dry and flat; 300 are judged, the highest share with both kinds of ground first)
+	if (Cands.Num() > 300) Cands.SetNum(300);
 	double Best = -1.0; FString BestS = TEXT("none|no jungle point");
 	int32 Tried = 0;
-	for (double R = 0.0; R <= Rmax && Tried < 240; R += Step)
+	for (const FCand& Cd : Cands)
 	{
-		const int32 Na = FMath::Max(1, FMath::RoundToInt(2.0 * UE_DOUBLE_PI * R / Step));
-		for (int32 A = 0; A < Na && Tried < 240; ++A)
-		{
-			const double Ang = 2.0 * UE_DOUBLE_PI * A / Na, X = Xm + R * FMath::Cos(Ang), Y = Ym + R * FMath::Sin(Ang);
-			FRDWSample S; W.Sample(X, Y, S, false);
-			if (S.Jungle28 < 0.85f || S.WaterKind != 0 || S.Road > 0.05f) continue;
-			++Tried;
-			// (its 60 m round on a 6 m grid, the water's mask 12 m beyond)
-			const int32 Ng = 21, Mg = 2, Nw = Ng + 2 * Mg;
-			TArray<uint8> Wet; Wet.SetNumZeroed(Nw * Nw);
-			for (int32 I = 0; I < Nw; ++I)
-				for (int32 J = 0; J < Nw; ++J)
-				{
-					FRDWSample Q; W.Sample(X - 60.0 + (I - Mg) * 6.0, Y - 60.0 + (J - Mg) * 6.0, Q, false);
-					Wet[I * Nw + J] = Q.WaterKind != 0 && Q.WaterKind != 1 ? 1 : 0;
-				}
-			int32 Land = 0, Near = 0, Steep = 0;
-			for (int32 I = 0; I < Ng; ++I)
-				for (int32 J = 0; J < Ng; ++J)
-				{
-					if (FMath::Square(I - 10) + FMath::Square(J - 10) > 100) continue;
-					if (Wet[(I + Mg) * Nw + (J + Mg)]) continue;
-					++Land;
-					bool bNear = false;
-					for (int32 Di = -Mg; Di <= Mg && !bNear; ++Di) for (int32 Dj = -Mg; Dj <= Mg && !bNear; ++Dj) if (Wet[(I + Mg + Di) * Nw + (J + Mg + Dj)]) bNear = true;
-					if (bNear) ++Near;
-					else if (RDL28kSlope(W, X - 60.0 + I * 6.0, Y - 60.0 + J * 6.0) >= SteepDeg) ++Steep;
-				}
-			if (Land == 0) continue;
-			const double Fn = (double)Near / Land, Fs = (double)Steep / Land;
-			const FString Line = FString::Printf(TEXT("%.1f|%.1f|%.3f|%.3f|%d"), X, Y, Fn, Fs, Tried);
-			if (Fn >= 0.06 && Fs >= 0.06) return TEXT("ok|") + Line;
-			if (FMath::Min(Fn, Fs) > Best) { Best = FMath::Min(Fn, Fs); BestS = TEXT("best|") + Line; }
-		}
+		const double X = Cd.X, Y = Cd.Y;
+		++Tried;
+		// (its 60 m round on a 6 m grid, the water's mask 12 m beyond)
+		const int32 Ng = 21, Mg = 2, Nw = Ng + 2 * Mg;
+		TArray<uint8> Wet; Wet.SetNumZeroed(Nw * Nw);
+		for (int32 I = 0; I < Nw; ++I)
+			for (int32 J = 0; J < Nw; ++J)
+			{
+				FRDWSample Q; W.Sample(X - 60.0 + (I - Mg) * 6.0, Y - 60.0 + (J - Mg) * 6.0, Q, false);
+				Wet[I * Nw + J] = Q.WaterKind != 0 && Q.WaterKind != 1 ? 1 : 0;
+			}
+		int32 Land = 0, Near = 0, Steep = 0;
+		for (int32 I = 0; I < Ng; ++I)
+			for (int32 J = 0; J < Ng; ++J)
+			{
+				if (FMath::Square(I - 10) + FMath::Square(J - 10) > 100) continue;
+				if (Wet[(I + Mg) * Nw + (J + Mg)]) continue;
+				++Land;
+				bool bNear = false;
+				for (int32 Di = -Mg; Di <= Mg && !bNear; ++Di) for (int32 Dj = -Mg; Dj <= Mg && !bNear; ++Dj) if (Wet[(I + Mg + Di) * Nw + (J + Mg + Dj)]) bNear = true;
+				if (bNear) ++Near;
+				else if (RDL28kSlope(W, X - 60.0 + I * 6.0, Y - 60.0 + J * 6.0) >= SteepDeg) ++Steep;
+			}
+		if (Land == 0) continue;
+		const double Fn = (double)Near / Land, Fs = (double)Steep / Land;
+		const FString Line = FString::Printf(TEXT("%.1f|%.1f|%.3f|%.3f|%d|%.3f"), X, Y, Fn, Fs, Tried, Cd.Share);
+		if (Fn >= 0.06 && Fs >= 0.06) return TEXT("ok|") + Line;
+		// (the best keeps the share first: a point with both kinds of ground but little jungle measures the jungle's density badly)
+		const double Score = FMath::Min(Fn, Fs) + Cd.Share;
+		if (Score > Best) { Best = Score; BestS = TEXT("best|") + Line; }
 	}
+	if (Best < 0.0 && TopShare > 0.0) return FString::Printf(TEXT("none|%.1f|%.1f|top share %.3f"), TopAt.X, TopAt.Y, TopShare);
 	return BestS;
 }
 

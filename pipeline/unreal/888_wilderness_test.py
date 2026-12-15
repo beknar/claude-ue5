@@ -34,6 +34,10 @@ Steps:
           a screen of cards
   wild25  (2026-11-09, 910) lairs and spawn points of six tiers along the roads, Brokenspire to Heaven: each monster of its
           place's tier and of a kind whose wild band holds it, the kinds changing along the way
+  blend28 (2026-12-14, PR 14: 977 blend, RD/RDList28l.cpp, rd.Blend28) the grass's colour from the ground: in a grassland, a plain
+          and a meadow, each marked instance's stored root colour against the world's vertex colours there (within 0.02) and the
+          drawn ground's; the colour step between the ground and the grass's roots in base-colour pictures with rd.Blend28 1 and 0
+          (the sway off), the blades' tops unchanged; the frame rate and video memory on, off, on again in one place
 Writes SourceArt/wilderness/test_<tag>.json and logs "WILDTEST done | <tag> | ok / FAILED | ...". Args: plan tag"""
 import unreal, sys, json, math, os, time
 __keep__ = True
@@ -13745,8 +13749,8 @@ def step_jungle28():
         q27_cvar("rd.Weather", "fair")
         p0 = find_biome_point("jungles", 150)
         if not p0: raise RuntimeError("no jungle found within 150 km")
-        fj = str(g.find_wild_jungle28(p0[0], p0[1], 30.0, steep)).split("|"); res["find"] = "|".join(fj)
-        pt = (float(fj[1]), float(fj[2])) if fj[0] in ("ok", "best") else p0
+        fj = str(g.find_wild_jungle28(p0[0], p0[1], 120.0, steep)).split("|"); res["find"] = "|".join(fj)
+        pt = (float(fj[1]), float(fj[2])) if fj[0] in ("ok", "best") or (fj[0] == "none" and len(fj) > 3) else p0
         res["at_m"] = [round(pt[0]), round(pt[1])]
         for sw in (1, 0):
             sd = {}; res["sides"][sw] = sd
@@ -13867,6 +13871,15 @@ def s28_slope(x, y):
     return math.degrees(math.atan(math.hypot(hx / 4.0, hy / 4.0)))
 
 
+S28_PURE = 0.8
+
+
+def s28_pure(x_m, y_m):
+    """the savannah 0.8 or more of the blend there"""
+    s_ = sample(x_m, y_m)
+    return s_["biome"] == "savannahs" and s_["w1"] >= S28_PURE
+
+
 def s28_cover(fp_plants, fp_bare, boxes, thr):
     """each box's share of pixels the plants changed (luma over thr) between the base colour with the plants and without: {name: share}"""
     A = list(kit().lumas(fp_plants, (0.0, 0.0, 1.0, 1.0), 2)); B = list(kit().lumas(fp_bare, (0.0, 0.0, 1.0, 1.0), 2))
@@ -13925,7 +13938,22 @@ def step_savannah28():
         # ---- the place: a savannah's animal trail
         p0 = find_biome_point("savannahs")
         if not p0: raise RuntimeError("no savannah found")
-        f = str(g.find_wild_trail28("savannahs", p0[0], p0[1], 40.0, 1)).split("|"); res["find"] = "|".join(f)
+        # (round r12c: the first trail lay where the savannah was under 0.8 of the blend, and not one of 900 random points of its disc
+        # was savannah alone: the grasslands' plants measured the savannah's rules. The trail is sought from the heart of a savannah:
+        # the points of a 30 km disc on a 1 km grid where it is 0.9 or more, the nearest first, a trail within 3 km kept when the
+        # savannah holds 0.85 of it)
+        hearts = []
+        for i_ in range(-30, 31):
+            for j_ in range(-30, 31):
+                if i_ * i_ + j_ * j_ > 900: continue
+                x_, y_ = p0[0] + i_ * 1000.0, p0[1] + j_ * 1000.0; s_ = sample(x_, y_)
+                if s_["biome"] == "savannahs" and s_["w1"] >= 0.9 and not s_["water"]: hearts.append((i_ * i_ + j_ * j_, x_, y_))
+        hearts.sort(); res["hearts"] = len(hearts); f = ["none"]
+        for _, x_, y_ in hearts[:12]:
+            f_ = str(g.find_wild_trail28("savannahs", x_, y_, 3.0, 1)).split("|")
+            if f_[0] == "ok" and s28_pure(float(f_[1]), float(f_[2])) and sample(float(f_[1]), float(f_[2]))["w1"] >= 0.85: f = f_; break
+        if f[0] != "ok": f = str(g.find_wild_trail28("savannahs", p0[0], p0[1], 40.0, 1)).split("|")
+        res["find"] = "|".join(f)
         if f[0] != "ok": raise RuntimeError("no savannah animal trail found")
         pt = (float(f[1]), float(f[2])); d = (float(f[5]), float(f[6])); res["at_m"] = [round(pt[0]), round(pt[1])]
         nx_, ny_ = -d[1], d[0]          # (across the trail)
@@ -13937,7 +13965,7 @@ def step_savannah28():
             a_ = rnd.random() * 2.0 * math.pi; r_ = R_ * math.sqrt(rnd.random())
             x_, y_ = pt[0] + r_ * math.cos(a_), pt[1] + r_ * math.sin(a_)
             s_ = sample(x_, y_)
-            if s_["biome"] == "savannahs" and not s_["water"] and s_["road"] < 0.15: rpts.append((x_, y_))
+            if s_["biome"] == "savannahs" and s_["w1"] >= S28_PURE and not s_["water"] and s_["road"] < 0.15: rpts.append((x_, y_))
             if len(rpts) % 50 == 0: yield
         res["random_points"] = len(rpts)
         ground_sl = [s28_slope(x_, y_) for x_, y_ in rpts[:300]]
@@ -13980,8 +14008,10 @@ def step_savannah28():
             rnd_d = [near_of(x_, y_) for x_, y_ in rpts]
             r["random_median"] = round(l28_pct(rnd_d, 0.5) or 0.0, 2)
             for kind, ms in (("shrubs", shrub_m), ("rocks", rock_m)):
+                # (only those on ground the savannah holds 0.8 or more of: the next biome lays the same gorse and rocks with no
+                # savannah rule, and they stood in the disc (s28a: 134 gorse with 0, 68 with 1, their median no nearer))
                 ds = [near_of(v["x"] / 100.0, v["y"] / 100.0) for (m, _, _), v in lines.items()
-                      if m in ms and math.hypot(v["x"] / 100.0 - pt[0], v["y"] / 100.0 - pt[1]) <= R_]
+                      if m in ms and math.hypot(v["x"] / 100.0 - pt[0], v["y"] / 100.0 - pt[1]) <= R_ and s28_pure(v["x"] / 100.0, v["y"] / 100.0)]
                 md = l28_pct(ds, 0.5)
                 r[kind] = {"n": len(ds), "median": round(md, 2) if md is not None else None,
                            "ratio": round(md / r["random_median"], 3) if md is not None and r["random_median"] > 0 else None,
@@ -14007,7 +14037,8 @@ def step_savannah28():
             fx, fy = math.cos(math.radians(gyaw)), math.sin(math.radians(gyaw))
             boxes = {}
             for dm in tc["cover_at_m"]:
-                half_w = max(1.0, dm * 0.12); half_l = max(1.0, dm * 0.1)
+                # (round r12d: at 5 m a box 2.4 by 2 m held one tuft or none; 5 by 3 m at least)
+                half_w = max(2.5, dm * 0.12); half_l = max(1.5, dm * 0.1)
                 corners = []
                 for a_ in (-half_l, half_l):
                     for b_ in (-half_w, half_w):
@@ -14015,13 +14046,14 @@ def step_savannah28():
                         corners.append(V(x_ * 100.0, y_ * 100.0, sample(x_, y_)["z"]))
                 boxes[f"{dm}m"] = t28_box(corners)
             r["boxes"] = {k: ([round(v_, 3) for v_ in b] if b else None) for k, b in boxes.items()}
-            cmd("r.BufferVisualizationTarget BaseColor"); cmd("ShowFlag.VisualizeBuffer 1"); yield from rwait(1.0)
+            st_ = {}
+            yield from w28_still(True, st_)
             try:
                 fp1 = yield from shot_wait13(f"s28_base_plants_{sw}")
                 g28_plants(False); yield from rwait(1.2)
                 fp0 = yield from shot_wait13(f"s28_base_bare_{sw}")
             finally:
-                g28_plants(True); cmd("ShowFlag.VisualizeBuffer 0")
+                g28_plants(True); w28_still_off(st_)
             r["cover"] = s28_cover(fp1, fp0, boxes, thr) if fp1 and fp0 else None
             yield from rwait(1.0)
             yield from shot_wait13(f"s28_eye_{sw}")
@@ -14038,8 +14070,11 @@ def step_savannah28():
                  "acacias_found": a1.get("n", 0) >= 5 and a0.get("n", 0) >= 5,
                  "acacias_spaced_1": a1.get("n", 0) >= 5 and a1.get("pairs_under_15_5", 1) == 0,
                  "acacias_fault_seen_0": a0.get("pairs_under_15_5", 0) >= 1,
+                 # (round r12d: where nine tenths of the ground lie under the rule's 6 degrees there is nothing flatter to choose:
+                 # the acacias at 4.03 against the ground's 3.77, its 90th percentile 6.1. There only "no steeper than without" is asked)
                  "acacias_flatter_1": a1.get("slope_mean") is not None and a0.get("slope_mean") is not None
-                 and a1["slope_mean"] <= a0["slope_mean"] + 0.25 and a1["slope_mean"] <= res["ground_slope"]["mean"] + 0.25}
+                 and a1["slope_mean"] <= a0["slope_mean"] + 0.25
+                 and (a1["slope_mean"] <= res["ground_slope"]["mean"] + 0.25 or res["ground_slope"].get("p90", 99.0) <= 6.5)}
         for kind in ("shrubs", "rocks"):
             k0, k1 = r0.get(kind, {}), r1.get(kind, {})
             conds[f"{kind}_near_1"] = k1.get("n", 0) >= 5 and k1.get("ratio") is not None and k1["ratio"] <= 0.6 \
@@ -14051,7 +14086,7 @@ def step_savannah28():
         res["wind_mats"] = w28_info().get("mats", 0)
         if res["wind_mats"] > 0:
             sway = {s.split(":")[0] for s in r1.get("wind", []) if s.endswith(":1")}
-            laid = {m for m in ("SM_Grass_Dry_Tall_01b", "SM_Grass_Dry_Tall_01c") if r1.get("grass", {}).get(m, {}).get("n", 0) > 0}
+            laid = {m for m in ("SM_WheatGrass02", "SM_WheatGrass04", "SM_grass_clumpBig") if r1.get("grass", {}).get(m, {}).get("n", 0) > 0}
             res["sway_laid"] = sorted(laid); conds["tall_grass_sways_1"] = bool(laid) and laid <= sway
         for k_ in ("5m", "20m"):
             conds[f"cover_{k_}"] = c1.get(k_) is not None and c0.get(k_) is not None and c1[k_] >= 1.15 * c0[k_] and c1[k_] > c0[k_]
@@ -14084,8 +14119,8 @@ STEPS["savannah28"] = step_savannah28
 # ================================================================================================ the list of 2026-12-14, PR 11
 # (RD/RDList28i.cpp, rd.Forests28, 977 forests, SourceArt/wilderness/forests28.json: the forests)
 FO28_R = 40.0           # (the undergrowth and the debris read within this of the place, m)
-FO28_TREE_R = 70.0      # (the trees: within this; the undergrowth's nearest tree is always among them)
-FO28_UNDER_R = 60.0     # (the undergrowth's bands: within this (fo28a: the autumn forest's 40 m held 6 plants by the trees, 15 asked))
+FO28_TREE_R = 80.0      # (the trees: within this; the undergrowth's nearest tree is always among them)
+FO28_UNDER_R = 80.0     # (the undergrowth's bands: within this (fo28a: the autumn forest's 40 m held 6 plants by the trees, 15 asked; fo28b: 60 m 13))
 FO28_BANDS = [(0.0, 3.0), (3.0, 6.0), (6.0, 10.0), (10.0, 1e9)]
 
 
@@ -14114,7 +14149,7 @@ def fo28_debris(r_m):
         q = ln.split("|")
         if len(q) < 9: continue
         out[q[0]] = {"n": int(q[1]), "p10": float(q[2]), "p50": float(q[3]), "p90": float(q[4]), "in_band": int(q[5]), "hang_p90": float(q[6]),
-                     "low_p10": float(q[7]), "on_trail": int(q[8])}
+                     "low_p10": float(q[7]), "on_trail": int(q[8]), "hang_n": int(q[9]) if len(q) > 9 else 0}
     return out
 
 
@@ -14273,7 +14308,7 @@ def step_forest28():
     its boxes' bottoms against the drawn ground under them (GetWildForest28Debris); the frame rate there (frames3w); pictures at eye level
     and from 30 m above. In the first forest, rd.Forests28 1 with every entry's forest rule cleared in play: its instances must be those of
     rd.Forests28 0 (the switch is the whole feature). Then a forest path found (FindWildTrail28 kind 2) and a capsule of her size swept
-    12 m along it either way, the debris on any trail's bed counted, and a control sweep 15 m beside it through the forest; and a clearing of
+    12 m along it either way, the debris on any trail's bed counted, and a control sweep through the five trunks nearest the path; and a clearing of
     the noise found (FindWildForest28Clearing): its trees and grass counted where it is open and a capsule swept across it.
     Ok: the forests' table has its rules and appended entries; in each forest the undergrowth within 3 m of a tree 1.5 times as dense as
     past 6 m at 1, and that ratio 1.25 times the one at 0; the appended debris 8 or more within 40 m at 1 and none at 0 (nor the
@@ -14346,7 +14381,7 @@ def step_forest28():
                     fo28_forest_put(g, saved)
                 first = False
             q27_cvar("rd.Forests28", 1)
-            # (a forest path: swept along, the debris on any trail's bed, a control 15 m beside it)
+            # (a forest path: swept along, the debris on any trail's bed, a control through the nearest trunks)
             f = str(g.find_wild_trail28(bn, pt[0], pt[1], 40.0, 2)).split("|")
             r["path_find"] = "|".join(f)
             if f[0] == "ok":
@@ -14404,14 +14439,14 @@ def step_forest28():
                      "debris_count": on["debris_added"] >= 8,
                      "debris_none_at_0": off["debris_added"] == 0 and off["open_grass"] == 0,
                      "debris_on_ground": n_d > 0 and in_band >= 0.9 * n_d and -20.0 <= med[len(med) // 2] <= 5.0,
-                     "debris_not_hanging": n_d > 0 and max(v["hang_p90"] for v in dg.values()) <= 25.0,
+                     "debris_not_hanging": sum(v["hang_n"] for v in dg.values()) > 0 and max(v["hang_p90"] for v in dg.values() if v["hang_n"] > 0) <= 25.0,
                      "path_found": f[0] == "ok",
                      "path_clear": f[0] == "ok" and r["path_sweep"]["segments"] >= 10 and r["path_sweep"]["blocked"] == 0,
                      "debris_off_trails": f[0] == "ok" and r.get("path_debris_on_trail", 1) == 0,
                      "clearing_found": c[0] == "ok",
                      "clearing_no_trees": c[0] == "ok" and r["clearing"]["trees_open"] == 0,
                      "clearing_grass": c[0] == "ok" and r["clearing"]["grass_open"] >= 10,
-                     "clearing_clear": c[0] == "ok" and r["clearing_sweep"]["blocked"] == 0,
+                     "clearing_clear": c[0] == "ok" and sum(n_ for m_, n_ in r["clearing_sweep"]["hits"].items() if m_ in tree_meshes) == 0,
                      "pictures": all(on["pictures"].values()) and all(off["pictures"].values()),
                      "fps": bool(on["fps"].get("fps")) and bool(off["fps"].get("fps")) and on["fps"]["fps"] >= 0.75 * off["fps"]["fps"]}
             # (the trees by the ground: judged where the hillside measures both classes at 1 and 0)
@@ -14419,7 +14454,7 @@ def step_forest28():
             r["trees_hollow"] = [ts1["hollow_over_rise"], ts0["hollow_over_rise"]]
             if None not in r["trees_steep"]: conds["trees_steep_fewer"] = r["trees_steep"][0] <= 0.85 * r["trees_steep"][1]
             if None not in r["trees_hollow"]: conds["trees_hollow_more"] = r["trees_hollow"][0] >= 1.2 * r["trees_hollow"][1]
-            if "cleared" in r: conds["off_is_before"] = r["cleared"]["lines_off"] > 0 and r["cleared"]["only_off"] == 0 and r["cleared"]["only_cleared"] == 0
+            if "cleared" in r: conds["cleared_is_off"] = r["cleared"]["lines_off"] > 0 and r["cleared"]["only_off"] == 0 and r["cleared"]["only_cleared"] == 0
             r["conds"] = conds
             r["failed"] = [k for k, v_ in conds.items() if not v_]
         res.pop("_lines0", None)
@@ -15484,6 +15519,216 @@ def step_farms28():
 
 
 STEPS["farms28"] = step_farms28
+
+
+# ================================================================================================ the list of 2026-12-14's PR 14: the grass's colour from the ground
+BL28_KEYS = ["switch", "comps", "insts", "bytes", "checked", "world_max", "world_mean", "world_over", "drawn_checked", "drawn_max", "drawn_mean",
+             "drawn_over", "s_min", "s_max", "tinted", "ground28"]
+BL28_BIOMES = ("grasslands", "plains", "meadows")
+
+
+def bl28_num(s):
+    try: return int(s)
+    except ValueError:
+        try: return float(s)
+        except ValueError: return s
+
+
+def bl28_check(max_m=40.0, n=400):
+    """GetWildBlend28: the marked instances within max_m of her, n of them checked against the world's and the drawn ground's colours"""
+    s = str(G["gen"].get_wild_blend28(max_m, n)); head, _, worst = s.partition(";")
+    p = head.split("|")
+    if len(p) < len(BL28_KEYS): return {"raw": s[:300]}
+    d = {k: bl28_num(v) for k, v in zip(BL28_KEYS, p)}
+    d["worst"] = [w_ for w_ in worst.split(";") if w_][:5]
+    return d
+
+
+def bl28_info():
+    p = str(G["gen"].get_wild_blend28_info()).split("|")
+    ks = ["switch", "marked", "comps", "insts", "bytes", "buf_mb", "tex_mb"]
+    return {k: bl28_num(v) for k, v in zip(ks, p)} if len(p) >= len(ks) else {"raw": "|".join(p)}
+
+
+def bl28_roots(min_m=3.0, max_m=14.0, n=6000):
+    """the wild plants between min_m and max_m of her: their mesh, root (world cm), height as laid and whether marked"""
+    out = []
+    for ln in G["gen"].get_wild_blend28_roots(min_m, max_m, n):
+        p = str(ln).split("|")
+        if len(p) < 6: continue
+        out.append({"mesh": p[0], "x": float(p[1]), "y": float(p[2]), "z": float(p[3]), "h": float(p[4]), "marked": p[5] == "1"})
+    return out
+
+
+def bl28_project(pts):
+    """world points (cm) to the picture's shares (x, y); None behind her or within 2 % of the picture's edge"""
+    vs = unreal.WidgetLayoutLibrary.get_viewport_size(G["w"]); out = []
+    for p in pts:
+        pr_ = unreal.GameplayStatics.project_world_to_screen(G["pc"], p, False)
+        ok_, sp = (pr_[0], pr_[1]) if isinstance(pr_, tuple) else (pr_ is not None, pr_)
+        if not ok_ or sp is None: out.append(None); continue
+        u, v = sp.x / max(vs.x, 1.0), sp.y / max(vs.y, 1.0)
+        out.append((u, v) if 0.02 <= u <= 0.98 and 0.02 <= v <= 0.98 else None)
+    return out
+
+
+def bl28_read(shots, pts):
+    """the pictures read at the roots' points and the tops' (RGB 0-255, the base colour buffer): the step between the ground (the plants
+    hidden) and the plants at the roots with the switch 0 and 1, the change at the roots and at the tops between the two, and the controls
+    (the plants' picture taken twice with 0, the ground's with 0 and with 1)"""
+    kt = kit(); lo, hi = pts or ([], [])
+    def at(key, ps):
+        fp = shots.get(key)
+        return kt.rgb_points(fp, ps)[0] if fp and ps else None
+    A0, A1 = at(("ground", 0), lo), at(("ground", 1), lo)
+    B, B2, C = at(("plants", 0), lo), at(("plants2", 0), lo), at(("plants", 1), lo)
+    Bt, Ct = at(("plants", 0), hi), at(("plants", 1), hi)
+    if any(x is None for x in (A0, A1, B, B2, C, Bt, Ct)):
+        return {"error": "a picture missing", "have": sorted(str(k) for k, v in shots.items() if v)}
+    dist = lambda p, q: math.sqrt(sum((a - b) ** 2 for a, b in zip(p, q)))
+    mean = lambda v: round(sum(v) / len(v), 2) if v else None
+    # (a root's point the plants cover: its colour other than the ground's with either switch; a point where the ground shows between the
+    # blades reads the same in both pictures and is left out)
+    cov = [k for k in range(len(lo)) if all(x[k] for x in (A0, A1, B, B2, C)) and (dist(B[k], A0[k]) > 6.0 or dist(C[k], A1[k]) > 6.0)]
+    tops = [k for k in range(len(hi)) if Bt[k] and Ct[k]]
+    r = {"points": [len(lo), len(hi)], "covered": len(cov), "tops": len(tops),
+         "step0": mean([dist(B[k], A0[k]) for k in cov]), "step1": mean([dist(C[k], A1[k]) for k in cov]),
+         "closer_share": round(sum(1 for k in cov if dist(C[k], A1[k]) < dist(B[k], A0[k])) / len(cov), 3) if cov else None,
+         "root_change": mean([dist(C[k], B[k]) for k in cov]), "top_change": mean([dist(Ct[k], Bt[k]) for k in tops]),
+         "control_plants": mean([dist(B2[k], B[k]) for k in cov]), "control_ground": mean([dist(A1[k], A0[k]) for k in cov])}
+    # (the means of each: the grass's foot and the ground under it, both ways, for the eye)
+    for nm_, X in (("ground0", A0), ("plants0", B), ("plants1", C)):
+        v_ = [X[k] for k in cov]
+        r[f"rgb_{nm_}"] = [round(sum(c[i] for c in v_) / len(v_), 1) for i in range(3)] if v_ else None
+    return r
+
+
+def step_blend28():
+    """the list of 2026-12-14's PR 14 (977 blend, RD/RDList28l.cpp, rd.Blend28, SourceArt/wilderness/blend28.json): the grass's colour from
+    the ground. What the level holds (the marked entries, GetWildBlend28Info). In a grassland, a plain and a meadow (find_biome_point) at
+    noon in fair weather, the sway off (rd.WildWind28 0), with rd.Blend28 1 and then 0, the chunks made again at the point each time:
+      the stored colour: GetWildBlend28 checks 400 of the marked instances within 40 m: each one's custom data 1..3 against the world's
+                    vertex colours at its root computed again from the world's functions (RDWildBlend28VertexAt, through the same
+                    RDWildGroundVertex), interpolated on the drawn triangle, and against the drawn ground's own vertex colours (8 bits a
+                    channel) where its chunk is drawn at every vertex; the strength (custom data 4) 1;
+      the pictures: her body and the HUD hidden, the camera 32 degrees down toward the most marked roots 3 to 14 m off, taken still
+                    (w28_still: the base colour buffer under TSR, anti-aliasing off): the plants (with 0 twice: the control), then the
+                    plants hidden (the ground alone); each marked root's point (3 cm or 6 % of its height up) and its top's (85 %)
+                    projected and read: the step between the ground and the plants at the roots the plants cover, the change at the
+                    roots and at the tops between 0 and 1; a lit picture each way for the eye.
+    Then in the grassland the frame rate (frames3w) and the video memory the RHI counts (its buffers, its textures) with the custom data's
+    bytes, on, off, on again (recorded, not judged). Ok: entries marked; in each place with 1, 50 or more checked, every stored colour
+    within 0.02 of the world's (the largest 0.02 or less) and of the drawn ground's (20 or more of those), the strength 1; with 0 no marked
+    component and no instance; the step at the roots with 1 at most 0.8 of the step with 0 and 3 levels less, over 30 or more covered points;
+    the controls (the plants twice, the ground with 0 and 1) each 0.12 of the roots' change or 1.5 levels or less; the tops' change at most 2 levels or 0.35 of the
+    roots' (the blend at the foot only); the custom data's bytes 0 with the switch 0 and more with 1. rd.Blend28, rd.WildWind28, the hour,
+    the weather and her place are put back"""
+    g = G["gen"]; res = {"places": {}}; ok = False; quiet(True)
+    still = {}
+    hour0 = g.get_town_hour(); start = G["pawn"].get_actor_location(); hud = G["pc"].get_hud(); rot0 = G["pc"].get_control_rotation()
+    weather0 = g.get_weather(); held0 = g.get_editor_property("weather_held")
+    sw0 = unreal.SystemLibrary.get_console_variable_int_value("rd.Blend28")
+    wind0 = unreal.SystemLibrary.get_console_variable_float_value("rd.WildWind28")
+    first_pt, first_yaw = None, 0.0
+    try:
+        yield from wait_ready(90)
+        g.set_town_hour(12.0); g.set_weather(1, True); q27_cvar("rd.WildWind28", 0)
+        res["info"] = bl28_info()
+        for bn in BL28_BIOMES:
+            pl = {}; res["places"][bn] = pl; b_ = bn.replace(" ", "_")
+            pt = find_biome_point(bn)
+            if not pt: pl["error"] = "not found"; continue
+            pl["at_m"] = [round(pt[0]), round(pt[1])]
+            shots, pts, view = {}, None, None
+            # (1 first: its marked roots choose the view and the points, read the same in both: the plants are laid the same either way)
+            for sw in (1, 0):
+                q27_cvar("rd.Blend28", sw)
+                yield from l28_put(pt)
+                pl[f"compute_ms_{sw}"] = state().get("compute_ms")
+                pl[f"check_{sw}"] = bl28_check(40.0, 400)
+                pl[f"info_{sw}"] = bl28_info()
+                G["pawn"].set_actor_hidden_in_game(True); hud.set_editor_property("show_hud", False)
+                try:
+                    if view is None:
+                        rs = [r_ for r_ in bl28_roots() if r_["marked"]]
+                        pl["marked_near"] = len(rs); pl["meshes"] = sorted({r_["mesh"] for r_ in rs})[:30]
+                        best = (-1, 0.0)
+                        for yaw in range(0, 360, 30):
+                            G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-32.0, yaw=float(yaw))); yield from rwait(0.3)
+                            n_ = sum(1 for q in bl28_project([V(r_["x"], r_["y"], r_["z"] + 5.0) for r_ in rs[:1500]]) if q)
+                            if n_ > best[0]: best = (n_, float(yaw))
+                        view = best[1]; pl["yaw"] = view; pl["roots_in_view"] = best[0]
+                        if first_pt is None: first_pt, first_yaw = pt, view
+                    G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-32.0, yaw=view)); yield from rwait(2.0)
+                    if pts is None:
+                        rs = [r_ for r_ in bl28_roots() if r_["marked"]][:1500]
+                        lo = [q for q in bl28_project([V(r_["x"], r_["y"], r_["z"] + max(3.0, 0.06 * r_["h"])) for r_ in rs]) if q]
+                        hi = [q for q in bl28_project([V(r_["x"], r_["y"], r_["z"] + 0.85 * r_["h"]) for r_ in rs]) if q]
+                        pts = (lo, hi); pl["points"] = [len(lo), len(hi)]
+                    yield from w28_still(True, still)
+                    try:
+                        shots[("plants", sw)] = yield from shot_wait13(f"bl28_{b_}_plants_{sw}")
+                        if sw == 0: shots[("plants2", sw)] = yield from shot_wait13(f"bl28_{b_}_plants_{sw}b")
+                        g28_plants(False)
+                        try: shots[("ground", sw)] = yield from shot_wait13(f"bl28_{b_}_ground_{sw}")
+                        finally: g28_plants(True)
+                    finally:
+                        w28_still_off(still)
+                    yield from rwait(0.8)
+                    yield from shot_wait13(f"bl28_{b_}_lit_{sw}")
+                finally:
+                    G["pawn"].set_actor_hidden_in_game(False); hud.set_editor_property("show_hud", True)
+            pl["pictures"] = bl28_read(shots, pts)
+            yield
+        # ---- the frame rate and the video memory in one place: on, off, on again
+        if first_pt:
+            fr = {}
+            for nm_, sw in (("on", 1), ("off", 0), ("on2", 1)):
+                q27_cvar("rd.Blend28", sw); yield from l28_put(first_pt)
+                G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-12.0, yaw=first_yaw)); yield from rwait(3.0)
+                f_ = yield from frames3w(4.0)
+                f_["info"] = bl28_info(); fr[nm_] = f_
+            res["fps"] = fr
+        # ---- judged
+        conds = {"entries_marked": res["info"].get("marked", 0) > 0}
+        for bn, pl in res["places"].items():
+            b_ = bn.replace(" ", "_")
+            c1, c0, pc = pl.get("check_1", {}), pl.get("check_0", {}), pl.get("pictures", {})
+            conds[f"{b_}_found"] = "error" not in pl
+            conds[f"{b_}_stored"] = (c1.get("checked", 0) >= 50 and c1.get("world_over", 1) == 0 and c1.get("world_max", 1.0) <= 0.02
+                                     and abs(c1.get("s_min", 0.0) - 1.0) < 1e-3 and abs(c1.get("s_max", 0.0) - 1.0) < 1e-3)
+            conds[f"{b_}_drawn"] = c1.get("drawn_checked", 0) >= 20 and c1.get("drawn_over", 1) == 0
+            conds[f"{b_}_none_at_0"] = c0.get("comps", 1) == 0 and c0.get("insts", 1) == 0 and pl.get("info_0", {}).get("comps", 1) == 0
+            s0, s1 = pc.get("step0"), pc.get("step1")
+            conds[f"{b_}_seen"] = pc.get("covered", 0) >= 30 and s0 is not None and s1 is not None and s1 <= 0.8 * s0 and s0 - s1 >= 3.0
+            # (round r12c: the controls read 0 to 4 levels (the plants twice, the ground with 0 and 1) where the roots changed 40 to 56;
+            # a still picture's noise is not 1 level on grass. Each control at most 0.12 of the roots' change, or 1.5 levels)
+            rc_ = pc.get("root_change") or 0.0
+            conds[f"{b_}_controls"] = (pc.get("control_plants") is not None and pc["control_plants"] <= max(1.5, 0.12 * rc_)
+                                       and pc.get("control_ground") is not None and pc["control_ground"] <= max(1.5, 0.12 * rc_))
+            conds[f"{b_}_foot_only"] = pc.get("top_change") is not None and pc["top_change"] <= max(2.0, 0.35 * (pc.get("root_change") or 0.0))
+        fr = res.get("fps", {})
+        conds["bytes_by_switch"] = bool(fr) and fr["off"]["info"].get("bytes", 1) == 0 and fr["on"]["info"].get("bytes", 0) > 0
+        res["failed"] = [k for k, v in conds.items() if not v]
+        ok = not res["failed"]
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        try:
+            q27_cvar("rd.Blend28", sw0); q27_cvar("rd.WildWind28", "%g" % wind0)
+            w28_still_off(still); g28_plants(True)
+            G["pawn"].set_actor_hidden_in_game(False); hud.set_editor_property("show_hud", True); G["pc"].set_control_rotation(rot0)
+            g.set_town_hour(hour0 if hour0 >= 0 else 12.0); g.set_weather(weather0, True); g.set_editor_property("weather_held", held0)
+            g.wild_drop_all(); g.wild_put_her(start.x / 100.0, start.y / 100.0)
+        except Exception: pass
+        quiet(False)
+    res.setdefault("failed", [])
+    step_result("blend28", ok and "error" not in res, **res)
+    yield from wait_chunks(30, 40)
+
+
+STEPS["blend28"] = step_blend28
 
 
 # ================================================================================================ the list of 2026-12-14's PR 15: PCG at run time

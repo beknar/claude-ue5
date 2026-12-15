@@ -694,7 +694,17 @@ clearings), eased over 3 m, no tree in them, a few bushes, the patchy grass only
 so at 0 the jobs take the table of before and the appended entries, their density 0, lay nothing), the clearings in
 `RDWildChunk.cpp` and `FRDWScatter28::Decide` alike, the test's readers `GetWildForests28Info`, `GetWildForest28At`,
 `FindWildForest28Clearing`, `GetWildForest28Debris`. Its test `888 forest28 -Light` (or `forest28=<biome>+<biome>`).
-Not yet built or run; the Done line waits for the test.
+
+Done (`test_fo28c.json`, the pine forests and the temperate autumn forests, the switch at 1 against 0): the pines 2.69
+times as dense in the hollows as on the rises (1.10 before) and 0.43 times on steep ground against gentle (1.05); the
+autumn trees 2.16 in the hollows (0.70); the undergrowth near the trees against far 3.13 and 2.64 (0.92 and 1.07); 23 and
+34 pieces of debris within 40 m, their bottoms 1 to 32 cm into the ground, none hanging, none on a trail; the path and a
+37 m and a 103 m clearing swept clear while the control sweep met all five and both trunks it crossed; no tree in the
+clearings and 169 to 181 patches of their grass; the frame rate 50.0 against 51.4 and 44.7 against 43.9; with every
+forest rule cleared and the switch at 1 the same 280 instances as at 0. The first rounds: the hollow rule 1 m deep moved
+the pines nothing (1.05 against 1.04: the forests' 20 m hollows are 15 to 50 cm), 0.3 m deep and 0.7 strong; a control
+15 m beside the path crossed no trunk (a 24 m line meets 0.6 at the forests' density), through the nearest trunks; the
+autumn forest's undergrowth near its sparse trees 6 and then 13 plants within 40 and 60 m (15 asked), read over 80 m.
 
 ### PR 12: the savannahs (C++ `RDList28j.cpp`; `977 savannah`)
 
@@ -801,6 +811,45 @@ Its test is `888 blend28 -Light`.
 - **Switch:** `rd.Blend28` (0: as before).
 - **The test:** the colour step between the ground and the grass's roots in pictures with each and neither; the
   frame rate and video memory in one place.
+
+Written (branch `l28-blend`, on `l28-jungle`): the per-instance colour. RVT is NOT DONE (below).
+
+`977 blend` reads `SourceArt/wilderness/blend28.json`. It takes every grass, flower and reed entry of the wilds'
+biomes, field crops aside. Each slot's material is copied under `/Game/RandomDungeon/Wild/Blend28`:
+- The base copy `M28B_<base>_<crc>` gets a Custom node `Blend28` between its base colour and what fed it. The node
+  lerps toward the instance's custom data 1..3 by custom data 4 times an eased falloff over the lowest `B28Band`
+  (0.35) of the mesh's height `B28HeightCm`.
+- The feed is found in C++ by `URDBlend28::BlendBaseColor28` (`RD/RDList28l.cpp`). Substrate is on in this project, so
+  a legacy material's base colour may sit on the root's pin, on the conversion's Shading Models node, or on the UE4
+  legacy function's first input. A material-attributes master goes through Get and Set Material Attributes nodes, with
+  977 wind's offset carried.
+- The instance chain is copied, and an instance a mesh height (5 cm steps) sets `B28HeightCm`, `B28Band` and
+  `B28Gain`.
+- The entry is marked `FRDWildFoliage::bBlend28`.
+
+The materials before it are kept in `blend28_before.json`; `977 blend_off` puts them back. The stage runs after
+`977 wind`; run `blend_off` before `977 wind` again, then `blend`. Then `944 nanite_wild` and `869`.
+
+C++ `RD/RDList28l.cpp`:
+- `rd.Blend28` (1) is stamped by `StampWildJob28` into `FRDWChunkData::Blend28`.
+- The chunk keeps its 2 m grid's vertex colours before the drawn ground's levels of detail take them. After the
+  scatter, it gives every marked entry's instances, whatever laid them, the colour on the drawn triangle under each
+  root (`FInst::Root28`), split as the ground mesh is.
+- `AddWildInsts28` writes five custom floats: PR 2's tint, the root's colour and the strength 1. They go on a component
+  of the entry's own (`rdw_blend28`). A component without them reads 0 for the strength and draws as before.
+- `GetWildBlend28` checks the stored colours against the world's vertex colours computed again from the world's
+  functions, and against the drawn ground's own. `GetWildBlend28Info` gives the counts, the custom data's bytes and
+  the RHI's buffers and textures. `GetWildBlend28Roots` gives the roots for the pictures.
+
+The macro variation the ground material multiplies in (0.82 to 1.12, a texture at UV0 x 0.025) and its detail
+textures are not in the vertex colour, so the root's colour is the ground's mean, not its texel.
+
+**RVT: NOT DONE.** The comparison needs a runtime virtual texture asset and volume, the ground material writing to
+it, and the grass reading it. None of these can be made or checked without the editor and a compile, and half-wired
+it would be a switch that does nothing. `rd.WildRvt28` is not made. It is worth doing only if the per-instance
+colour's pictures show the macro variation's step at the roots.
+
+Not yet built or run; the Done line waits for the test.
 
 ### PR 15: PCG at run time (C++ `RDList28m.cpp`; `977 pcg`)
 

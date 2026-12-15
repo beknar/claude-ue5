@@ -168,6 +168,13 @@ void ARDDungeonGenerator::StampWildGround28(FRDWChunkData& D)
 	D.Ground28 = RDWildGround28Switch();
 }
 
+FRDWGroundLayers28 RDWildGround28At(const FRDWildWorld& W, const FRDWSample& Q, double X, double Y)
+{
+	// (PR 14's test: as GetWildGround28At, the lattice's nodes the world's own samples: the same at a node whichever chunk asks)
+	FRDL28dFresh F(W, X, Y, X, Y, nullptr);
+	return RDWildGround28Weights(W, Q, X, Y, F.Dist(X, Y));
+}
+
 FString ARDDungeonGenerator::GetWildGround28At(float Xm, float Ym) const
 {
 	if (!Wild.IsValid() || !IsWildReady()) return TEXT("-1");

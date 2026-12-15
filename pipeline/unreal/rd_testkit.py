@@ -89,6 +89,38 @@ def pixels(path, box_px):
     return out
 
 
+def rgb_points(path, pts):
+    """the red, green and blue (0-255) of a PNG at each (x share, y share) of pts (None outside it), and its size: ([rgb or None], (w, h));
+    one decoding, only the rows asked kept (the list of 2026-12-14's PR 14: the grass's roots against the ground, point by point)"""
+    data = open(path, "rb").read(); pos = 8; w = h = 0; ct = 6; idat = b""
+    while pos + 8 <= len(data):
+        ln, typ = struct.unpack(">I4s", data[pos:pos + 8]); body = data[pos + 8:pos + 8 + ln]; pos += 12 + ln
+        if typ == b"IHDR": w, h, bd, ct = struct.unpack(">IIBB", body[:10])
+        elif typ == b"IDAT": idat += body
+        elif typ == b"IEND": break
+    bpp = 4 if ct == 6 else 3; raw = zlib.decompress(idat); stride = w * bpp
+    want = {}
+    for k, (u, v) in enumerate(pts):
+        x, y = int(u * w), int(v * h)
+        if 0 <= x < w and 0 <= y < h: want.setdefault(y, []).append((k, x))
+    out = [None] * len(pts); prev = bytearray(stride); i = 0
+    for y in range(h):
+        if not want: break
+        f = raw[i]; line = bytearray(raw[i + 1:i + 1 + stride]); i += 1 + stride
+        for x in range(stride):
+            a = line[x - bpp] if x >= bpp else 0; b = prev[x]; c = prev[x - bpp] if x >= bpp else 0
+            if f == 1: line[x] = (line[x] + a) & 255
+            elif f == 2: line[x] = (line[x] + b) & 255
+            elif f == 3: line[x] = (line[x] + (a + b) // 2) & 255
+            elif f == 4:
+                p_ = a + b - c; pa, pb, pc = abs(p_ - a), abs(p_ - b), abs(p_ - c)
+                line[x] = (line[x] + (a if pa <= pb and pa <= pc else b if pb <= pc else c)) & 255
+        prev = line
+        for k, x in want.pop(y, []):
+            o = x * bpp; out[k] = (line[o], line[o + 1], line[o + 2])
+    return out, (w, h)
+
+
 def shifted_diff(a, b, reach=3, margin=6, hole=0):
     """the least mean absolute luma difference between two equal boxes of pixels (rows) over whole-pixel shifts of b within reach, the
     box's margin left out, and a square hole of that half size at its middle (what is drawn at a fixed place on the screen, the minimap's

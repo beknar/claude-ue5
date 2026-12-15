@@ -42,6 +42,9 @@ struct FRDWLayers28
 	/** (PR 11) the forests' table (made with bForests28) and its entries with a forest rule */
 	bool bForests = false;
 	int32 Forest = 0;
+	/** (PR 11, PR #272's review) the farthest any debris keeps off a trail (m: its reach at its largest scale and its kind's 1.2 m, plus
+	 *  the soft band's 1 m): the chunk gathers the trails this far round it, so a log rooted by its edge sees a trail past it */
+	float MaxDebrisKeepM = 0.f;
 	/** (PR 3) entries with a neighbourhood rule, and the widest of each kind (m, capped): the margins the jobs look into */
 	int32 Neigh = 0;
 	float MaxLeastM = 0.f, MaxTreeM = 0.f, MaxWaterM = 0.f, MaxPathM = 0.f;
@@ -165,10 +168,13 @@ struct FRDWChunkData
 	// the plants and rocks: per biome and table entry
 	// (the list of 2026-12-14: Cull28 its own cull distance (cm; 0 the entry's), bFar28 an entry's far form, Tint28 each instance's colour
 	// shift (empty: none); any of them puts its instances on a component of their own, RDList28a.cpp)
+	// (PR 14, RDList28l.cpp: Root28 each instance's ground colour at its root (linear RGB; empty: none, the entry not marked or rd.Blend28 0):
+	// a component of their own too, with RDWildBlend28Floats custom floats)
 	struct FInst
 	{
 		int32 Biome = 0, Foliage = 0; bool bNear = false; TArray<FTransform> X; float Cull28 = 0.f; bool bFar28 = false; TArray<float> Tint28;
-		bool Own28() const { return Cull28 > 0.f || bFar28 || Tint28.Num() > 0; }
+		TArray<FVector3f> Root28;
+		bool Own28() const { return Cull28 > 0.f || bFar28 || Tint28.Num() > 0 || Root28.Num() > 0; }
 	};
 	TArray<FInst> Inst;
 	TArray<FRDWildPlace> Places;
@@ -205,6 +211,11 @@ struct FRDWChunkData
 	int32 Ground28 = 0;
 	int32 Ground28Samples = 0;
 	double Ground28Ms = 0.0;
+	/** (PR 14, RDList28l.cpp) rd.Blend28 as the job was asked (StampWildJob28, on the game thread): 0 (a job nobody stamped too: the probe's)
+	 *  no root colour; 1 every marked entry's instances given the ground's colour at their root (FInst::Root28). How many, and the time (ms) */
+	int32 Blend28 = 0;
+	int32 Blend28Insts = 0;
+	double Blend28Ms = 0.0;
 	/** (PR 13, RDList28k.cpp) rd.Jungle28 as the job was asked (StampWildJob28, on the game thread): 0 (a job nobody stamped too: the
 	 *  probe's) PR 4's jungle, its stand-ins laid and the dressing not; 1 the dressing laid and the stand-ins not (FRDWildFoliage::Jungle28) */
 	int32 Jungle28 = 0;
@@ -349,6 +360,23 @@ int32 RDWildGround28Switch();
 FRDWGroundLayers28 RDWildGround28Weights(const FRDWildWorld& W, const FRDWSample& Q, double X, double Y, float FreshM);
 /** (PR 6) every vertex's layers of a chunk's 2 m grid (Nv x Nv, its samples S with their border of one), on its worker */
 void RDWildGround28Chunk(const FRDWildWorld& W, FRDWChunkData& D, const TArray<FRDWSample>& S, TArray<FRDWGroundLayers28>& Out);
+/** (PR 14's test, RDList28d.cpp) the layers at one point of the world as a chunk's vertex there takes them (its sample Q; the fresh water's
+ *  lattice asked of the world) */
+FRDWGroundLayers28 RDWildGround28At(const FRDWildWorld& W, const FRDWSample& Q, double X, double Y);
+/** (PR 14, RDList28l.cpp) rd.Blend28 (1 by default; 0: no root colour stored, the wilds as before) */
+int32 RDWildBlend28Switch();
+/** (PR 14) the custom floats of a component of marked instances: [0] PR 2's tint, [1..3] the root's colour, [4] the blend's strength */
+constexpr int32 RDWildBlend28Floats = 5;
+/** (PR 14) a point (m, the chunk's frame) on the 2 m grid: its quad's corner (clamped inside) and the shares across it, as the plants' height */
+void RDWildBlend28Cell(double Lx, double Ly, double St, int32 Nv, int32& I0, int32& J0, float& Fx, float& Fy);
+/** (PR 14) a value of the quad's corners (A (i, j), B (i+1, j), C (i, j+1), E (i+1, j+1)) on the drawn triangle under (Fx, Fy) */
+FLinearColor RDWildBlend28Tri(const FLinearColor& A, const FLinearColor& B, const FLinearColor& C, const FLinearColor& E, float Fx, float Fy);
+/** (PR 14) every marked entry's instances given the ground's colour at their root, from the chunk's 2 m grid's vertex colours (FineC,
+ *  Nv x Nv, RDWildGroundVertex's), on its worker after the scatter */
+void RDWildBlend28Chunk(const FRDWildWorld& W, FRDWChunkData& D, const TArray<FLinearColor>& FineC);
+/** (PR 14's test) a chunk's vertex (I, J) of the 2 m grid computed again from the world's functions, as RDWildComputeChunk computes it (the
+ *  loaded towns' sunk ground aside) */
+FLinearColor RDWildBlend28VertexAt(const FRDWildWorld& W, double X0, double Y0, int32 I, int32 J, double St, bool bGround28);
 /** (PR 6's test, RDList28d.cpp) a layer's edge near a point ("1|on x|on y|off x|off y|on|off|cells" or "0|..."), a point well on it, and
  *  RDWildProbe's -Ground28Find: both, with why the points off it were refused and the jungles' share round the point */
 FString RDWildGround28Find(const FRDWildWorld& W, int32 Layer, double X, double Y, double RadiusM);
@@ -357,7 +385,7 @@ void RDWildGround28FindProbe(const FRDWildWorld& W, int32 Layer, double X, doubl
 /** RDWildProbe's -Layers28 (RDList28a.cpp): each biome asked, at a point of it, its square's chunks computed with the switch off, on
  *  with the rules cleared and on with the table's rules; the rules' statistics as lines into Out */
 bool RDWildLayers28Probe(const FRDWildWorld& W, const TArray<FRDWildBiome>& Biomes, const TArray<FString>& Want, double X, double Y, double Half, double ChunkM, double StepM, FString& Out, int32 Trails28,
-	uint32 Gates28 = 0, const TArray<FRDWildGroup28>* Groups28 = nullptr);
+	uint32 Gates28 = 0, const TArray<FRDWildGroup28>* Groups28 = nullptr, bool bForests28 = false);
 /** RDWildProbe's -Trails28 (RDList28c.cpp): each trail biome's square (Half m round the region's site nearest (X, Y)): its trails by kind,
  *  their share of the biome's ground, and what they cross (fields, roads, water, terraces, yards: each should be 0), as lines into Out */
 bool RDWildTrails28Probe(const FRDWildWorld& W, const TArray<FString>& Want, double X, double Y, double Half, FString& Out);

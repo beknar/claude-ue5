@@ -229,6 +229,9 @@ void RDWildComputeChunk(const FRDWildWorld& W, FRDWChunkData& D)
 	if (D.bCollision) { D.CV = D.V; D.CT = D.T; }
 	const TArray<FVector> FineN = D.N;
 	const TArray<float> FineSlope = D.Slope;
+	// (the list of 2026-12-14's PR 14 (RDList28l.cpp): the 2 m grid's colours, for the marked plants' roots after the scatter)
+	TArray<FLinearColor> FineC28;
+	if (D.Blend28 != 0) FineC28 = D.C;
 	RDWildDrawGround16(D, Nv);
 	if (D.bGroundOnly) { D.Ms = (FPlatformTime::Seconds() - T0) * 1000.0; return; }
 	// ---- water: a surface over every quad under water (fresh, sea, hot spring), lava over the lava; a floor to wade on
@@ -343,7 +346,9 @@ void RDWildComputeChunk(const FRDWildWorld& W, FRDWChunkData& D)
 	// bushes 0.8 m, trees, logs and rocks 1.2 m, each thinning over a soft band past that (1.2, 1.5 and 1.0 m), the woody ones out of its
 	// clearings too; nothing where no trail reaches the chunk, nor with rd.Trails28 0 as the job was asked: the wilds then as before)
 	TArray<FVector4> Tr28Segs; TArray<double> Tr28Half; TArray<FVector> Tr28Clear;
-	if (D.Trails28 != 0) RDWildTrailSegs28(W, FBox2D(FVector2D(X0 - 4.0, Y0 - 4.0), FVector2D(X0 + Cm + 4.0, Y0 + Cm + 4.0)), Tr28Segs, Tr28Half, Tr28Clear);
+	// (PR 11, PR #272's review: and as far as the forests' longest debris keeps off a trail: a log rooted by the edge lay across one past it)
+	const double Tr28Mg = 4.0 + (D.Rules28.IsValid() ? (double)D.Rules28->MaxDebrisKeepM : 0.0);
+	if (D.Trails28 != 0) RDWildTrailSegs28(W, FBox2D(FVector2D(X0 - Tr28Mg, Y0 - Tr28Mg), FVector2D(X0 + Cm + Tr28Mg, Y0 + Cm + Tr28Mg)), Tr28Segs, Tr28Half, Tr28Clear);
 	// (the distance from the nearest trail's edge, CapM when none is nearer; 0 inside a clearing for the woody ones)
 	auto Trail28Edge = [&](double Px, double Py, double CapM, bool bWoody) -> double
 	{
@@ -659,5 +664,28 @@ void RDWildComputeChunk(const FRDWildWorld& W, FRDWChunkData& D)
 		for (int32 Ci = N0.X; Ci <= N1.X; ++Ci) for (int32 Cj = N0.Y; Cj <= N1.Y; ++Cj) W.SceneryIn(FIntPoint(Ci, Cj), Scen);
 		for (const FRDWildPlace& P : Scen) if (P.At.X >= X0 && P.At.X < X0 + Cm && P.At.Y >= Y0 && P.At.Y < Y0 + Cm) D.Places.Add(P);
 	}
+	// (the list of 2026-12-14, round r12a: no instance laid with a scale near 0 or a transform not finite (the renderer's InverseFast
+	// asserted 16 to 243 times a run once the savannahs' and jungles' entries were in, and one run ended): such an instance is dropped
+	// with its tint, and its biome, entry and scale logged, so the entry that made it is named)
+	for (FRDWChunkData::FInst& In : D.Inst)
+	{
+		const bool bTint = In.Tint28.Num() == In.X.Num();
+		int32 Bad = 0; FVector BadS = FVector::ZeroVector;
+		for (int32 I = In.X.Num() - 1; I >= 0; --I)
+		{
+			const FTransform& Tx = In.X[I];
+			const FVector Sc28 = Tx.GetScale3D();
+			if (Tx.IsValid() && !Tx.ContainsNaN() && Sc28.GetAbsMin() > 1e-3 && FMath::Abs(Tx.GetRotation().Size() - 1.0) < 1e-3) continue;
+			if (Bad++ == 0) BadS = Sc28;
+			In.X.RemoveAt(I, 1, EAllowShrinking::No);
+			if (bTint) In.Tint28.RemoveAt(I, 1, EAllowShrinking::No);
+		}
+		if (Bad > 0)
+			UE_LOG(LogTemp, Warning, TEXT("RDWILDSANE28 chunk (%d, %d): %d instances of biome %d entry %d dropped (scale %s)"), D.Coord.X, D.Coord.Y, Bad, In.Biome, In.Foliage, *BadS.ToString());
+	}
+	D.Inst.RemoveAll([](const FRDWChunkData::FInst& In) { return In.X.Num() == 0; });
+	// ---- the list of 2026-12-14's PR 14 (RDList28l.cpp): every marked entry's instances (whatever laid them) given the ground's colour at
+	// their root, on the drawn triangle under it
+	if (D.Blend28 != 0 && FineC28.Num() == Nv * Nv) RDWildBlend28Chunk(W, D, FineC28);
 	D.Ms = (FPlatformTime::Seconds() - T0) * 1000.0;
 }

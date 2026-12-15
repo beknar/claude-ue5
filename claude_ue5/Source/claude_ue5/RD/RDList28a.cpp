@@ -151,6 +151,8 @@ TSharedPtr<const FRDWLayers28, ESPMode::ThreadSafe> RDWildLayers28Build(const TA
 				E.bOpen = E.OpenIn < 1.f || E.OpenOut < 1.f;
 				E.bDebris = Fo.bDebris; E.DebrisYaw = Fo.DebrisYawDeg; E.DebrisJitter = FMath::Clamp(Fo.DebrisJitterDeg, 0.f, 180.f); E.DebrisSink = Fo.DebrisSink;
 				E.DebrisReach = FMath::Clamp(Fo.DebrisReach, 0.f, 2000.f);
+				if (E.bDebris)
+					T->MaxDebrisKeepM = FMath::Max(T->MaxDebrisKeepM, 2.2f + E.DebrisReach / 100.f * F.ScaleMax * (E.L.bUseScale ? FMath::Max(1.f, E.L.ScaleMulMax) : 1.f));
 			}
 			if (!E.L.LeastGroup.IsEmpty()) E.Group = HashCombine(FCrc::StrCrc32(*E.L.LeastGroup.ToLower()), 0x28A91u);          // (PR 12)
 			E.bAny = RDL28Any(E.L);
@@ -180,6 +182,7 @@ void ARDDungeonGenerator::StampWildJob28(FRDWChunkData& D)
 	D.Trails28 = RDWildTrails28Switch();          // (PR 5: the trails in the scatter's path rule, read once for the job)
 	D.Jungle28 = RDWildJungle28Switch();          // (PR 13: the jungle's dressing or PR 4's stand-ins, read once for the job, whatever the layers' switch)
 	D.Jungle28Density = RDWildJungle28Density();
+	D.Blend28 = RDWildBlend28Switch();            // (PR 14, RDList28l.cpp: the marked plants' root colour, read once for the job, whatever the layers' switch)
 	StampWildFarms28(D);                          // (PR 9, RDList28g.cpp: rd.Farms28 and the farms' table, read once for the job)
 	D.Layers28 = RDWildLayers28Switch();
 	D.Forests28 = 0;
@@ -214,8 +217,9 @@ UHierarchicalInstancedStaticMeshComponent* ARDDungeonGenerator::WildInstComp28(A
 	if (!C || !F.Mesh || !D.Inst.IsValidIndex(K)) return nullptr;
 	const FRDWChunkData::FInst& In = D.Inst[K];
 	const bool bTint = In.Tint28.Num() > 0;
+	const bool bBlend = In.Root28.Num() > 0;          // (PR 14, RDList28l.cpp: the root's colour beside the tint)
 	const float End = In.Cull28 > 0.f ? In.Cull28 : F.CullDistance;
-	const int32 Var = (In.bFar28 ? 1 : 0) | (bTint ? 2 : 0) | (FMath::RoundToInt(End / 10.f) << 2);
+	const int32 Var = (In.bFar28 ? 1 : 0) | (bTint ? 2 : 0) | (bBlend ? 4 : 0) | (FMath::RoundToInt(End / 10.f) << 3);
 	UHierarchicalInstancedStaticMeshComponent*& H = Cache.FindOrAdd(TPair<UStaticMesh*, int32>(F.Mesh, Var));
 	if (H) return H;
 	H = NewObject<UHierarchicalInstancedStaticMeshComponent>(C);
@@ -229,7 +233,8 @@ UHierarchicalInstancedStaticMeshComponent* ARDDungeonGenerator::WildInstComp28(A
 	if (F.bCollision && !bNearSet) H->ComponentTags.Add(TEXT("rdw_col"));
 	H->ComponentTags.Add(TEXT("rdw_l28"));
 	if (In.bFar28) H->ComponentTags.Add(TEXT("rdw_far28"));
-	if (bTint) H->SetNumCustomDataFloats(1);
+	if (bBlend) { H->SetNumCustomDataFloats(RDWildBlend28Floats); H->ComponentTags.Add(TEXT("rdw_blend28")); }
+	else if (bTint) H->SetNumCustomDataFloats(1);
 	for (int32 Sl = 0; Sl < F.Materials.Num(); ++Sl) if (F.Materials[Sl]) H->SetMaterial(Sl, F.Materials[Sl]);
 	WildWindComp28(H);          // (PR 8: a swaying plant's offset distance and shadow rule, RDList28f.cpp)
 	H->RegisterComponent();
@@ -242,11 +247,13 @@ int32 ARDDungeonGenerator::AddWildInsts28(ARDWildChunk* C, UHierarchicalInstance
 	if (!C || !H || !D.Inst.IsValidIndex(K)) return 0;
 	const FRDWChunkData::FInst& In = D.Inst[K];
 	const bool bTint = In.Tint28.Num() == In.X.Num() && In.Tint28.Num() > 0;
+	const bool bBlend = In.Root28.Num() == In.X.Num() && In.Root28.Num() > 0;
 	const bool bPal = PalisadeOverChunk22(C);
 	const bool bCl = bClears && C->Clears.Num() > 0;
 	const FTransform Gt = C->Ground ? C->Ground->GetComponentTransform() : C->GetActorTransform();
 	TArray<FTransform> Keep; Keep.Reserve(N);
 	TArray<float> Tk; if (bTint) Tk.Reserve(N);
+	TArray<FVector3f> Rk; if (bBlend) Rk.Reserve(N);
 	for (int32 I = From; I < From + N && I < In.X.Num(); ++I)
 	{
 		const FTransform& X = In.X[I];
@@ -255,11 +262,22 @@ int32 ARDDungeonGenerator::AddWildInsts28(ARDWildChunk* C, UHierarchicalInstance
 		if (bPal) { const FVector Wp = Gt.TransformPosition(X.GetLocation()); if (InPalisadeClear22(FVector2D(Wp.X, Wp.Y))) continue; }
 		Keep.Add(X);
 		if (bTint) Tk.Add(In.Tint28[I]);
+		if (bBlend) Rk.Add(In.Root28[I]);
 	}
 	if (Keep.Num() == 0) return 0;
 	const int32 First = H->GetInstanceCount();
 	H->AddInstances(Keep, false, false, false);
-	if (bTint && H->NumCustomDataFloats > 0)
+	if (bBlend && H->NumCustomDataFloats >= RDWildBlend28Floats)
+	{
+		// (PR 14: [0] the tint (0 untinted), [1..3] the root's colour, [4] the blend's strength)
+		for (int32 Q = 0; Q < Rk.Num(); ++Q)
+		{
+			const float Cd[RDWildBlend28Floats] = { bTint ? Tk[Q] : 0.f, Rk[Q].X, Rk[Q].Y, Rk[Q].Z, 1.f };
+			H->SetCustomData(First + Q, TArrayView<const float>(Cd, RDWildBlend28Floats), false);
+		}
+		H->MarkRenderStateDirty();
+	}
+	else if (bTint && H->NumCustomDataFloats > 0)
 	{
 		for (int32 Q = 0; Q < Tk.Num(); ++Q) H->SetCustomDataValue(First + Q, 0, Tk[Q], false);
 		H->MarkRenderStateDirty();
@@ -483,13 +501,13 @@ static FString RDL28NeighStats(const FRDWildWorld& W, const TArray<FRDWildBiome>
 // whether C is within B (by place), the share of each in its height and slope bands (against the world's own Height and a slope from it
 // 2 m each way), its scale's spread and colour's spread, and the three runs' times; a digest of A for comparing builds.
 bool RDWildLayers28Probe(const FRDWildWorld& W, const TArray<FRDWildBiome>& Biomes, const TArray<FString>& Want, double X, double Y, double Half, double ChunkM, double StepM, FString& Out, int32 Trails28,
-	uint32 Gates28, const TArray<FRDWildGroup28>* Groups28)
+	uint32 Gates28, const TArray<FRDWildGroup28>* Groups28, bool bForests28)
 {
 	TArray<FRDWildBiome> Bare = Biomes;
 	for (FRDWildBiome& B : Bare) for (FRDWildFoliage& F : B.Foliage) F.Layer28 = FRDWildLayer28();
 	// (PR 10: C with the switches asked (-Layers28Gates=, 0 none) and their groups, so its order| digest covers them too)
-	const TSharedPtr<const FRDWLayers28, ESPMode::ThreadSafe> TB = RDWildLayers28Build(Bare, 1), TC = RDWildLayers28Build(Biomes, 2, Gates28, Groups28);
-	Out += FString::Printf(TEXT("layers28|rules %d|switches %u|groups %d\n"), TC->Rules, Gates28, TC->Groups.Num());
+	const TSharedPtr<const FRDWLayers28, ESPMode::ThreadSafe> TB = RDWildLayers28Build(Bare, 1), TC = RDWildLayers28Build(Biomes, 2, Gates28, Groups28, bForests28);          // (PR 11's review: -Layers28Forests, the forests' table)
+	Out += FString::Printf(TEXT("layers28|rules %d|switches %u|groups %d|forests %d\n"), TC->Rules, Gates28, TC->Groups.Num(), TC->Forest);
 	for (const FString& Bn : Want)
 	{
 		const int32 Bi = Biomes.IndexOfByPredicate([&](const FRDWildBiome& B) { return B.Name.Equals(Bn, ESearchCase::IgnoreCase); });

@@ -222,6 +222,9 @@ struct FRDWildFoliage
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) FString Gate28;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) bool bGateOnly28 = false;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) FRDWildLayer28 Layer28Gated;
+	/** the list of 2026-12-14's PR 14 (RDList28l.cpp, 977 blend): its materials blend their foot toward the ground's colour at the root, which
+	 *  its instances carry in their custom data (with rd.Blend28 1); set by 977 blend on the grasses, flowers and reeds it gave the blend */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) bool bBlend28 = false;
 	/** the list of 2026-11-27 (RDList18.cpp): its mesh's box across and up (cm at scale 1), read on the game thread when the world is asked
 	 *  for (the chunks are made on workers, which read no mesh) */
 	float Radius18 = 0.f, Height18 = 0.f;
