@@ -4491,6 +4491,11 @@ public:
 	/** tests: what can take a decal within MaxM of her: "<chunk primitives>|<of them not the ground taking decals>|<characters' primitives>|
 	 *  <of them taking decals>|<names of up to 8 that take them>" */
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List28") FString GetWildDecals28Receivers(float MaxM) const;
+	/** PR #268's review, for the test: every visible primitive in the world but the procedural meshes whose bounds meet a laid decal's
+	 *  box and that takes decals ("owner|component|class"): none should */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List28") TArray<FString> GetWildDecals28Takers() const;
+	/** each kind's material's compile errors as the renderer holds them ("kind|material|errors|finished|first error") */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List28") TArray<FString> GetWildDecals28MatErrors() const;
 	void RevealWild(const FVector2D& AtM, float RadiusM);
 	bool IsWildRevealed(double Xm, double Ym) const;
 	/** the ground's z (cm) under a world point in the wilderness (the town's 0 inside a loaded town) */
