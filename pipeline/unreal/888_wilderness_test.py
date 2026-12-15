@@ -13090,7 +13090,8 @@ def d28_log_failures(names):
         start = 0
         for i, ln in enumerate(lines):
             if f"RDDECALS28 final compile of {n} " in ln: start = i
-        out[n] = [ln.strip()[:200] for ln in lines[start:] if "Failed to compile" in ln and n in ln][:3]
+        # (the marker line itself names the material and says "Failed to compile": not a failure (r7a))
+        out[n] = [ln.strip()[:200] for ln in lines[start:] if "Failed to compile" in ln and n in ln and "RDDECALS28" not in ln][:3]
     return out
 
 
