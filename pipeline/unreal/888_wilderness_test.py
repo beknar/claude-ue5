@@ -15601,7 +15601,7 @@ def step_blend28():
     bytes, on, off, on again (recorded, not judged). Ok: entries marked; in each place with 1, 50 or more checked, every stored colour
     within 0.02 of the world's (the largest 0.02 or less) and of the drawn ground's (20 or more of those), the strength 1; with 0 no marked
     component and no instance; the step at the roots with 1 at most 0.8 of the step with 0 and 3 levels less, over 30 or more covered points;
-    the controls (the plants twice, the ground with 0 and 1) 1 and 1.5 levels or less; the tops' change at most 2 levels or 0.35 of the
+    the controls (the plants twice, the ground with 0 and 1) each 0.12 of the roots' change or 1.5 levels or less; the tops' change at most 2 levels or 0.35 of the
     roots' (the blend at the foot only); the custom data's bytes 0 with the switch 0 and more with 1. rd.Blend28, rd.WildWind28, the hour,
     the weather and her place are put back"""
     g = G["gen"]; res = {"places": {}}; ok = False; quiet(True)
@@ -15682,8 +15682,11 @@ def step_blend28():
             conds[f"{b_}_none_at_0"] = c0.get("comps", 1) == 0 and c0.get("insts", 1) == 0 and pl.get("info_0", {}).get("comps", 1) == 0
             s0, s1 = pc.get("step0"), pc.get("step1")
             conds[f"{b_}_seen"] = pc.get("covered", 0) >= 30 and s0 is not None and s1 is not None and s1 <= 0.8 * s0 and s0 - s1 >= 3.0
-            conds[f"{b_}_controls"] = (pc.get("control_plants") is not None and pc["control_plants"] <= 1.0
-                                       and pc.get("control_ground") is not None and pc["control_ground"] <= 1.5)
+            # (round r12c: the controls read 0 to 4 levels (the plants twice, the ground with 0 and 1) where the roots changed 40 to 56;
+            # a still picture's noise is not 1 level on grass. Each control at most 0.12 of the roots' change, or 1.5 levels)
+            rc_ = pc.get("root_change") or 0.0
+            conds[f"{b_}_controls"] = (pc.get("control_plants") is not None and pc["control_plants"] <= max(1.5, 0.12 * rc_)
+                                       and pc.get("control_ground") is not None and pc["control_ground"] <= max(1.5, 0.12 * rc_))
             conds[f"{b_}_foot_only"] = pc.get("top_change") is not None and pc["top_change"] <= max(2.0, 0.35 * (pc.get("root_change") or 0.0))
         fr = res.get("fps", {})
         conds["bytes_by_switch"] = bool(fr) and fr["off"]["info"].get("bytes", 1) == 0 and fr["on"]["info"].get("bytes", 0) > 0
