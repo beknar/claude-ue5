@@ -442,12 +442,14 @@ static FString RDL28NeighStats(const FRDWildWorld& W, const TArray<FRDWildBiome>
 // ways on the workers: A rd.WildLayers28 0, B 1 with every rule cleared, C 1 with the level's rules. Per entry with a rule: its counts,
 // whether C is within B (by place), the share of each in its height and slope bands (against the world's own Height and a slope from it
 // 2 m each way), its scale's spread and colour's spread, and the three runs' times; a digest of A for comparing builds.
-bool RDWildLayers28Probe(const FRDWildWorld& W, const TArray<FRDWildBiome>& Biomes, const TArray<FString>& Want, double X, double Y, double Half, double ChunkM, double StepM, FString& Out, int32 Trails28)
+bool RDWildLayers28Probe(const FRDWildWorld& W, const TArray<FRDWildBiome>& Biomes, const TArray<FString>& Want, double X, double Y, double Half, double ChunkM, double StepM, FString& Out, int32 Trails28,
+	uint32 Gates28, const TArray<FRDWildGroup28>* Groups28)
 {
 	TArray<FRDWildBiome> Bare = Biomes;
 	for (FRDWildBiome& B : Bare) for (FRDWildFoliage& F : B.Foliage) F.Layer28 = FRDWildLayer28();
-	const TSharedPtr<const FRDWLayers28, ESPMode::ThreadSafe> TB = RDWildLayers28Build(Bare, 1), TC = RDWildLayers28Build(Biomes, 2);
-	Out += FString::Printf(TEXT("layers28|rules %d\n"), TC->Rules);
+	// (PR 10: C with the switches asked (-Layers28Gates=, 0 none) and their groups, so its order| digest covers them too)
+	const TSharedPtr<const FRDWLayers28, ESPMode::ThreadSafe> TB = RDWildLayers28Build(Bare, 1), TC = RDWildLayers28Build(Biomes, 2, Gates28, Groups28);
+	Out += FString::Printf(TEXT("layers28|rules %d|switches %u|groups %d\n"), TC->Rules, Gates28, TC->Groups.Num());
 	for (const FString& Bn : Want)
 	{
 		const int32 Bi = Biomes.IndexOfByPredicate([&](const FRDWildBiome& B) { return B.Name.Equals(Bn, ESearchCase::IgnoreCase); });

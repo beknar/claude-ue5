@@ -11801,13 +11801,21 @@ def l28_rules(g, rules):
     wild_layers28.apply(g, rules, None, strict=True); return g.refresh_wild_layers28()
 
 
+def l28_save(g):
+    """every entry's rule, switch and gated rule as they stand (wild_layers28.apply without gated clears the last two: PR #271's review)"""
+    return [[(F.get_editor_property("layer28"), F.get_editor_property("gate28"), F.get_editor_property("layer28_gated"))
+             for F in B.get_editor_property("foliage")] for B in g.get_editor_property("wild_biomes")]
+
+
 def l28_restore(g, saved):
-    """every entry's rule put back as the step found it (the whole array written back), the jobs' table made again"""
+    """every entry's rule, switch and gated rule put back as the step found them (the whole array written back), the jobs' table made again"""
     bios = list(g.get_editor_property("wild_biomes"))
     for bi, B in enumerate(bios):
         fol = list(B.get_editor_property("foliage"))
         for fi, F in enumerate(fol):
-            if bi < len(saved) and fi < len(saved[bi]): F.set_editor_property("layer28", saved[bi][fi]); fol[fi] = F
+            if bi < len(saved) and fi < len(saved[bi]):
+                l_, gt_, lg_ = saved[bi][fi]
+                F.set_editor_property("layer28", l_); F.set_editor_property("gate28", gt_); F.set_editor_property("layer28_gated", lg_); fol[fi] = F
         B.set_editor_property("foliage", fol); bios[bi] = B
     g.set_editor_property("wild_biomes", bios); g.refresh_wild_layers28()
 
@@ -11862,7 +11870,7 @@ def step_layers28():
     g = G["gen"]; res = {"places": {}, "tests": {}}; quiet(True); ok = False
     T = wild_layers28.load(); tests = T.get("tests", {})
     sw0 = unreal.SystemLibrary.get_console_variable_int_value("rd.WildLayers28")
-    saved = [[F.get_editor_property("layer28") for F in B.get_editor_property("foliage")] for B in g.get_editor_property("wild_biomes")]
+    saved = l28_save(g)
     hour0 = g.get_town_hour(); start = G["pawn"].get_actor_location()
     resolved = {}
     try:
@@ -12213,7 +12221,7 @@ def step_layers28b():
     g = G["gen"]; res = {"tests": {}}; quiet(True); ok = False
     T = wild_layers28.load(); tests = T.get("tests_b", {})
     sw0 = unreal.SystemLibrary.get_console_variable_int_value("rd.WildLayers28")
-    saved = [[F.get_editor_property("layer28") for F in B.get_editor_property("foliage")] for B in g.get_editor_property("wild_biomes")]
+    saved = l28_save(g)
     hour0 = g.get_town_hour(); start = G["pawn"].get_actor_location()
     conds = {}
     try:
@@ -13980,7 +13988,7 @@ def step_grass28():
         # ---- the landmarks: the world's sites against the generator's
         home = find_biome_point("grasslands") or find_biome_point("plains")
         lms = [str(x).split("|") for x in g.get_wild_landmarks28(home[0], home[1], 8000.0)] if home else []
-        res["landmarks"] = {"n": len(lms), "disagree": [l for l in lms if l[3] != "1"]}
+        res["landmarks"] = {"n": len(lms), "disagree": [l for l in lms if l[3] != "1" or len(l) < 5 or l[4] != "1"]}  # (l[4]: against the rules before PR 10)
         conds["landmarks_agree"] = len(lms) > 0 and not res["landmarks"]["disagree"]
         trees_sites = []
         for bn, tall in (("grasslands", "SM_Grass_3"), ("plains", "SM_FieldGrass_01a")):
