@@ -296,7 +296,10 @@ int32 URDWildProbeCommandlet::Main(const FString& Params)
 		// paths statistic with them; without it none, as before PR 5)
 		const int32 Tr28 = FParse::Param(*Params, TEXT("Layers28Trails")) ? 1 : 0;
 		Txt += FString::Printf(TEXT("trails28|%d\n"), Tr28);
-		RDWildLayers28Probe(W28, Bs, Want, X, Y, Lh, Gen->WildChunkM, Gen->WildStepM, Txt, Tr28);
+		// (PR 10: -Layers28Gates=<n>, rd.Grass28 bit 1 and rd.Meadows28 bit 2: C made with those switches on and their groups)
+		int32 Gt28 = 0; FParse::Value(*Params, TEXT("Layers28Gates="), Gt28);
+		Txt += FString::Printf(TEXT("gates28|%d\n"), Gt28);
+		RDWildLayers28Probe(W28, Bs, Want, X, Y, Lh, Gen->WildChunkM, Gen->WildStepM, Txt, Tr28, (uint32)Gt28, &Gen->WildGroups28);
 		UE_LOG(LogRDWildProbe, Display, TEXT("RDWILDPROBE layers28: %d biomes, %.1f s"), Want.Num(), FPlatformTime::Seconds() - T1);
 		bOk &= FFileHelper::SaveStringToFile(Txt, *(Out / TEXT("layers28.txt")));
 	}

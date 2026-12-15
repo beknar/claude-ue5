@@ -574,15 +574,58 @@ TArray<FString> ARDDungeonGenerator::GetWildLandmarks28(float Xm, float Ym, floa
 	if (!Wild.IsValid() || !IsWildReady()) return Out;
 	const FRDWildWorld& W = *Wild;
 	const FVector2D H(Xm, Ym);
+	// (PR #271's review: the generator's WildTowerSite13 and RegionLandmarkOf15 ask the world's functions now, so they agree by
+	// construction; each site is also checked against the rules as they stood before PR 10 (RDWildScenery13.cpp's and RDList15i.cpp's,
+	// copied here unchanged), with the generator's own cell size, biomes and parsed kinds)
+	auto TowerOld = [&](int32 I, int32 J, FVector2D& S) -> bool
+	{
+		const uint32 Hh = FRDWildWorld::Hash(I, J, W.Seed + 913u);
+		S = FVector2D((I + 0.2 + 0.6 * ((Hh & 1023u) / 1023.0)) * WildLandmarkCellM, (J + 0.2 + 0.6 * (((Hh >> 10) & 1023u) / 1023.0)) * WildLandmarkCellM);
+		FRDWSample Sq; W.Sample(S.X, S.Y, Sq, false);
+		bool bOk = !(Sq.WaterKind != 0 || Sq.Road > 0.1f || Sq.Lava > 0.05f || !WildLandmarkBiomes.Contains(W.BiomeName(Sq.Biome)));
+		if (bOk) { double Dt2 = 1e12; W.NearestTown(S.X, S.Y, Dt2); bOk = Dt2 >= 1500.0; }
+		return bOk;
+	};
+	auto RegionOld = [&](FIntPoint Cell, int32 Slot, FVector2D& At, float& Yaw) -> int32
+	{
+		int32 Got = -1;
+		const double X0 = W.Xs + Cell.X * W.CellM, Y0 = W.Yw + Cell.Y * W.CellM;
+		if (X0 >= W.Xs && Y0 >= W.Yw && X0 + W.CellM <= W.Xn && Y0 + W.CellM <= W.Ye)
+			for (int32 Try = 0; Try < 6 && Got < 0; ++Try)
+			{
+				const FVector2D S(X0 + (0.5 * Slot + 0.08 + 0.34 * FRDWildWorld::Rand01(Cell.X * 13 + Try, Cell.Y, W.Seed + 1601u + 7u * Slot)) * W.CellM, Y0 + (0.12 + 0.76 * FRDWildWorld::Rand01(Cell.X, Cell.Y * 13 + Try, W.Seed + 1602u + 7u * Slot)) * W.CellM);
+				FRDWSample Q; W.Sample(S.X, S.Y, Q, false);
+				const FString Bn = W.BiomeName(Q.Biome);
+				const int32 Line = RegionLandmarkParsed15.IndexOfByPredicate([&](const FRegionLandmarkKind15& K) { return K.Biomes.Contains(Bn); });
+				if (Line < 0) break;
+				if (Q.WaterKind != 0 || Q.Lava > 0.05f || Q.Road > 0.02f || Q.Field > 0.05f) continue;
+				bool bRing = true;
+				for (int32 K = 0; K < 8 && bRing; ++K)
+				{
+					FRDWSample Qr; W.Sample(S.X + 70.0 * FMath::Cos(K * PI / 4.0), S.Y + 70.0 * FMath::Sin(K * PI / 4.0), Qr, false);
+					bRing = Qr.WaterKind == 0 && Qr.Road <= 0.02f && Qr.Field <= 0.05f;
+				}
+				if (!bRing) continue;
+				double Dt = 1e12; W.NearestTown(S.X, S.Y, Dt);
+				if (Dt < 2500.0 || !W.ClearOfPlaces15(S, 160.0, true)) continue;
+				Got = Line; At = S;
+				Yaw = (float)(FRDWildWorld::Hash(Cell.X, Cell.Y, W.Seed + 1603u + 7u * Slot) % 360u);
+			}
+		return Got;
+	};
+	const bool bCellSame = FMath::IsNearlyEqual((double)WildLandmarkCellM, FRDWildWorld::LandmarkCellM28);
 	const int32 I0 = FMath::FloorToInt((Xm - MaxM) / FRDWildWorld::LandmarkCellM28), I1 = FMath::FloorToInt((Xm + MaxM) / FRDWildWorld::LandmarkCellM28);
 	const int32 J0 = FMath::FloorToInt((Ym - MaxM) / FRDWildWorld::LandmarkCellM28), J1 = FMath::FloorToInt((Ym + MaxM) / FRDWildWorld::LandmarkCellM28);
 	for (int32 I = I0; I <= I1; ++I) for (int32 J = J0; J <= J1; ++J)
 	{
-		FVector2D S, S2;
+		FVector2D S, S2, S3;
 		const bool bW = W.LandmarkBiomes28.Num() > 0 && W.TowerSite28(I, J, S);
 		const bool bG = WildLandmarkBiomes.Num() > 0 && WildTowerSite13(I, J, S2);
-		if ((bW && FVector2D::Distance(S, H) <= MaxM) || (bG && FVector2D::Distance(S2, H) <= MaxM))
-			Out.Add(FString::Printf(TEXT("tower|%.1f|%.1f|%d"), bW ? S.X : S2.X, bW ? S.Y : S2.Y, (bW == bG && (!bW || FVector2D::Distance(S, S2) < 0.01)) ? 1 : 0));
+		const bool bO = WildLandmarkBiomes.Num() > 0 && TowerOld(I, J, S3);
+		if ((bW && FVector2D::Distance(S, H) <= MaxM) || (bG && FVector2D::Distance(S2, H) <= MaxM) || (bO && FVector2D::Distance(S3, H) <= MaxM))
+			Out.Add(FString::Printf(TEXT("tower|%.1f|%.1f|%d|%d"), bW ? S.X : (bO ? S3.X : S2.X), bW ? S.Y : (bO ? S3.Y : S2.Y),
+				(bW == bG && (!bW || FVector2D::Distance(S, S2) < 0.01)) ? 1 : 0,
+				(bCellSame && bW == bO && (!bW || FVector2D::Distance(S, S3) < 0.01)) ? 1 : 0));
 	}
 	if (RegionLandmarkLines15.Num() > 0)
 	{
@@ -596,8 +639,12 @@ TArray<FString> ARDDungeonGenerator::GetWildLandmarks28(float Xm, float Ym, floa
 				const int32 Line = W.RegionLandmark28(FIntPoint(I, J), Slot, S, Yaw);
 				FRegionLandmark15 L;
 				const bool bG = RegionLandmarkOf15(FIntPoint(I, J), Slot, L);
-				if ((Line >= 0 && FVector2D::Distance(S, H) <= MaxM) || (bG && FVector2D::Distance(L.At, H) <= MaxM))
-					Out.Add(FString::Printf(TEXT("region|%.1f|%.1f|%d"), Line >= 0 ? S.X : L.At.X, Line >= 0 ? S.Y : L.At.Y, ((Line >= 0) == bG && (Line < 0 || (L.Line == Line && FVector2D::Distance(S, L.At) < 0.01))) ? 1 : 0));
+				FVector2D So; float Yo = 0.f;
+				const int32 Lo = RegionOld(FIntPoint(I, J), Slot, So, Yo);
+				if ((Line >= 0 && FVector2D::Distance(S, H) <= MaxM) || (bG && FVector2D::Distance(L.At, H) <= MaxM) || (Lo >= 0 && FVector2D::Distance(So, H) <= MaxM))
+					Out.Add(FString::Printf(TEXT("region|%.1f|%.1f|%d|%d"), Line >= 0 ? S.X : (Lo >= 0 ? So.X : L.At.X), Line >= 0 ? S.Y : (Lo >= 0 ? So.Y : L.At.Y),
+						((Line >= 0) == bG && (Line < 0 || (L.Line == Line && FVector2D::Distance(S, L.At) < 0.01))) ? 1 : 0,
+						(Lo == Line && (Line < 0 || (FVector2D::Distance(S, So) < 0.01 && FMath::IsNearlyEqual(Yaw, Yo)))) ? 1 : 0));
 			}
 	}
 	return Out;
