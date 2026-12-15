@@ -5787,6 +5787,25 @@ public:
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List28") FString GetWildLayer28At(const FString& Biome, const FString& Mesh, float Xm, float Ym) const;
 	/** tests: every instance of a mesh (by name) on the wild chunks within MaxM of her: "<x>|<y>|<z>|<scale>|<tint or ->|<end cull cm>|<far 0/1>|<near set 0/1>" (cm) */
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List28") TArray<FString> GetWildLayers28Lines(const FString& Mesh, float MaxM) const;
+	// ---- the list of 2026-12-14's PR 10 (RDList28h.cpp, rd.Grass28, rd.Meadows28): the grasslands and meadows
+	/** the groups laid whole (977 meadows, from meadows28.json): outcrops, lone trees, clusters, a meadow's rock-and-bush groups */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List28") TArray<FRDWildGroup28> WildGroups28;
+	/** tests: "<rd.Grass28>|<rd.Meadows28>|<rd.WildLayers28>|<table's switches>|<groups in the table>|<entries appended for a switch>|<of them
+	 *  laid (their switch on)>|<entries with a landmark rule>" then ";<group>|<biomes resolved>|<designs>|<members of its first design>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List28") FString GetWildGroups28Info() const;
+	/** tests: every group's site within MaxM of (Xm, Ym) as the table the jobs are given decides it: "<group>|<site x>|<site y>|<why: ok or the
+	 *  rule that refused it>|<members planned>|<members found laid within 30 cm>|<path m>|<water m>|<landmark m>" then ";<mesh>,<x>,<y>,<z cm>,
+	 *  <laid 0/1>" for each member (m; refused sites only when bRefused) */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List28") TArray<FString> GetWildGroups28Sites(float Xm, float Ym, float MaxM, bool bRefused) const;
+	/** tests: the world's own measures at a point: "<curvature m (RDWildCurve28 at RadiusM; > 0 a hollow)>|<road, track or trail bed m (30 at
+	 *  most)>|<water m (40 at most, 2 m rings; -1 unless bFull)>|<landmark m (5000 at most; -1 unless bFull)>|<prevailing wind x>|<y>|<biome>|
+	 *  <biome weight>|<slope degrees (the world's height 2 m each way)>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List28") FString GetWildMeadow28At(float Xm, float Ym, float RadiusM, bool bFull) const;
+	/** tests: every instance of a mesh (by name; "" every mesh) on the wild chunks within MaxM of her with its turn: "<mesh>|<x>|<y>|<z>|<scale>|
+	 *  <up x>|<up y>|<up z>|<end cull cm>" (cm) */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List28") TArray<FString> GetWildGrass28Lines(const FString& Mesh, float MaxM) const;
+	/** tests: the landmarks' sites within MaxM of (Xm, Ym): "<tower|region>|<x>|<y>|<the generator's own site agrees 1/0>" (m) */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List28") TArray<FString> GetWildLandmarks28(float Xm, float Ym, float MaxM) const;
 	// ---- the list of 2026-12-14's PR 5 (RDList28c.cpp, rd.Trails28): the trails drawn as ribbons on the drawn ground near her
 	/** the trails' worn earth (977 trails: M_RD_WildTrail28) */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|Wild") TObjectPtr<UMaterialInterface> WildTrailMaterial28 = nullptr;

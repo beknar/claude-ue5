@@ -637,6 +637,33 @@ Its test is `888 grass28,meadow28 -Light`.
 - **The test:** the rules' statistics per biome against the ground; the lone trees pictured from 1 km; the ground's
   cover by grass read in base-colour pictures at 5, 20 and 60 m; the detail near water against far.
 
+Written (branch `l28-meadows`, on `l28-base9`): `RD/RDList28h.cpp` (`rd.Grass28`, `rd.Meadows28`; the landmarks' sites
+moved into the world, `FRDWildWorld::TowerSite28`, `RegionLandmark28`, `LandmarksIn28`, with `WildTowerSite13` and
+`RegionLandmarkOf15` asking them; the table's gated rules, a landmark rule and the grass's lean on the rises in
+`RDList28a.cpp` and `RDWildChunk.cpp`; the groups `FRDWildGroup28` laid whole by the chunk holding their site;
+`GetWildGroups28Info`, `GetWildGroups28Sites`, `GetWildMeadow28At`, `GetWildGrass28Lines`, `GetWildLandmarks28`),
+`SourceArt/wilderness/meadows28.json` (the entries appended for a switch, Pure Nature's grasses, flowers, stones and
+trees, and four groups), `layers28.json`'s `gated28`, `wild_layers28.py`'s gated rules, `977 meadows`, `888 grass28` and
+`888 meadow28`. The designs of the groups are drawn offline by the stage in Python (seeded, roles at a least distance),
+not by a PCG graph. The animal trails and dirt-track decals of the grasslands are PR 5's trails and PR 7's decals (the
+wheel tracks and animal tracks in every biome); this PR adds none.
+
+Done (`test_gr28e`, `test_m28e`, every condition passed, after five rounds). The grasslands' short grass stood on the rises
+and slopes at 1.0 (the ground 0.975), the plains' at 0.857 (0.707); the tall grass on the flats and hollows at 0.143 (0.038)
+and 0.474 (0.341). The lean matched the rule on 258 of 268 plants and left 650 of 650 still off the rises; the flowers'
+dispersion rose from 0.85-0.88 to 2.2-2.9, the meadow's wildflowers' to 4.4; every group member was found laid (311);
+the detail by the water 3.7 times as dense near it; 367 daisies at a landmark. The first rounds found:
+
+- **A flat mat laid to a height**: `SM_CommonYellow` is 5 cm high and a metre across; laid to 0.35 m, it stood as discs 7 m
+  across. The ground flowers are laid at about their own size (0.06 and 0.1 m).
+- **A curvature rule deeper than the ground's**: the plains' rises and hollows are 1 to 5 cm at 8 m; at a depth of 0.35 m
+  every point read flat and the tall grass's share on the flats was the ground's (0.352 against 0.341). At 6 cm it is 0.474.
+- **The test's pictures were not still**: with the anti-aliasing's jitter two pictures alike differed in 10 to 45 % of a
+  band's pixels, and the meadow's cover read 0.31 with the switch 0 (0.084 still). The cover was read over a box 90 pixels
+  wide, one tuft at 5 m (0.41, then 0.03 with the switch 1). The cover now reads a band across the picture with
+  anti-aliasing off and the sway still, and the plains' and meadows' cover is unchanged by the switches: their green is
+  mostly the ground's own, and the short grass on the rises shows little in the pictures.
+
 ### PR 11: the forests (C++ `RDList28i.cpp`; `977 forests`)
 
 Its test is `888 forest28 -Light`.
