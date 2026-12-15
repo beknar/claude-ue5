@@ -13380,7 +13380,8 @@ def w28_cvar(name, v):
 
 def w28_plants(cam, yaw, max_m=60.0, grass_m=30.0):
     """the swaying plants' instances (components tagged rdw_wind28, shown) before the camera, within 75 degrees of its way: [(base, top,
-    tree)] world cm (a tree: 3 m or more as laid; the grasses within grass_m)"""
+    tree, ours)] world cm (a tree: 3 m or more as laid; the grasses within grass_m; ours: the component wears one of 977's copies with
+    our sway (Wind28's, not an MI28F over a driven pack's material), else the packs' own driven wind)"""
     out = []; r = max_m * 100.0
     box = unreal.Box(min=V(cam.x - r, cam.y - r, cam.z - 30000.0), max=V(cam.x + r, cam.y + r, cam.z + 30000.0))
     fx, fy = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
@@ -13389,6 +13390,8 @@ def w28_plants(cam, yaw, max_m=60.0, grass_m=30.0):
             if not hm.component_has_tag("rdw_wind28") or not hm.is_visible(): continue
             sm = hm.static_mesh
             if not sm: continue
+            mps = [m_.get_path_name() for m_ in (hm.get_materials() or []) if m_]
+            ours = any("/Wind28/" in m_ and "/MI28F_" not in m_ for m_ in mps)
             hz = max(1.0, sm.get_bounding_box().max.z)
             for i in hm.get_instances_overlapping_box(box, True) or []:
                 t = hm.get_instance_transform(i, True); t = t[1] if isinstance(t, tuple) else t
@@ -13397,21 +13400,21 @@ def w28_plants(cam, yaw, max_m=60.0, grass_m=30.0):
                 h = hz * t.scale3d.z; tree = h >= 300.0
                 if d < 300.0 or d > (r if tree else grass_m * 100.0): continue
                 if (dx * fx + dy * fy) / d < math.cos(math.radians(75.0)): continue
-                out.append((V(q.x, q.y, q.z), V(q.x, q.y, q.z + h), tree))
+                out.append((V(q.x, q.y, q.z), V(q.x, q.y, q.z + h), tree, ours))
     return out
 
 
 def w28_mask(plants):
     """the picture's cells each plant covers (its base to its top projected, as wide as a third of its height on the screen, at least a
-    cell): (tree cells, grass cells)"""
+    cell): (tree cells, grass cells, our copies' cells, the driven packs' cells; the last two without the cells both cover)"""
     nx, ny = W28_GRID
     vs = unreal.WidgetLayoutLibrary.get_viewport_size(G["w"])
-    trees, grass = set(), set()
+    trees, grass, ours_c, driven_c = set(), set(), set(), set()
     def proj(p):
         pr_ = unreal.GameplayStatics.project_world_to_screen(G["pc"], p, False)
         ok_, sp = (pr_[0], pr_[1]) if isinstance(pr_, tuple) else (pr_ is not None, pr_)
         return (sp.x / max(vs.x, 1.0), sp.y / max(vs.y, 1.0)) if ok_ and sp is not None else None
-    for base, top, tree in plants:
+    for base, top, tree, ours in plants:
         a, b = proj(base), proj(top)
         if not a or not b: continue
         hw = max(1.0 / nx, abs(b[1] - a[1]) * 0.33 * (vs.y / max(vs.x, 1.0)))
@@ -13420,8 +13423,9 @@ def w28_mask(plants):
             if tree and k < 2: continue          # (a tree's foot: the trunk's lowest fifth bends least, and the grass grows there)
             for cx in range(int((u - hw) * nx), int((u + hw) * nx) + 1):
                 cy = int(v * ny)
-                if 0 <= cx < nx and 0 <= cy < ny: (trees if tree else grass).add((cx, cy))
-    return trees, grass - trees
+                if 0 <= cx < nx and 0 <= cy < ny:
+                    (trees if tree else grass).add((cx, cy)); (ours_c if ours else driven_c).add((cx, cy))
+    return trees, grass - trees, ours_c - driven_c, driven_c - ours_c
 
 
 def w28_pair(name, gap=0.5, res="960x540"):
@@ -13455,24 +13459,33 @@ def w28_still(on, st):
         cmd("r.AntiAliasingMethod 0"); cmd("r.BufferVisualizationTarget BaseColor"); cmd("ShowFlag.VisualizeBuffer 1")
         yield from rwait(1.0)
     else:
-        cmd("ShowFlag.VisualizeBuffer 0"); cmd("r.BufferVisualizationTarget FinalImage")
-        if "aa" in st: cmd("r.AntiAliasingMethod %d" % st.pop("aa"))
-        up = st.pop("up", 0)
-        if up: cmd("rd.Upscaler %d" % up)
+        w28_still_off(st)
         yield from rwait(0.5)
 
 
-def w28_moving(pa, pb, trees, grass, thr=6.0):
-    """the share of pixels whose luma changed by more than thr between two pictures, in the trees' cells, the grasses' and the rest"""
+def w28_still_off(st):
+    """w28_still's settings put back, with no yield (for a finally)"""
+    cmd = lambda c: unreal.SystemLibrary.execute_console_command(G["w"], c)
+    cmd("ShowFlag.VisualizeBuffer 0"); cmd("r.BufferVisualizationTarget FinalImage")
+    if "aa" in st: cmd("r.AntiAliasingMethod %d" % st.pop("aa"))
+    up = st.pop("up", 0)
+    if up: cmd("rd.Upscaler %d" % up)
+
+
+def w28_moving(pa, pb, trees, grass, ours_c=(), driven_c=(), thr=6.0):
+    """the share of pixels whose luma changed by more than thr between two pictures, in the trees' cells, the grasses' and the rest;
+    and apart, in our copies' cells and the driven packs' cells"""
     nx, ny = W28_GRID
     A = list(kit().lumas(pa, (0.0, 0.0, 1.0, 1.0), 2)); B = list(kit().lumas(pb, (0.0, 0.0, 1.0, 1.0), 2))
     if not A or len(A) != len(B): return None
-    cnt = {"tree": [0, 0], "grass": [0, 0], "other": [0, 0]}
+    cnt = {"tree": [0, 0], "grass": [0, 0], "other": [0, 0], "ours": [0, 0], "driven": [0, 0]}
     for (u, v, la), (_u, _v, lb) in zip(A, B):
         c = (min(nx - 1, int(u * nx)), min(ny - 1, int(v * ny)))
         k = "tree" if c in trees else "grass" if c in grass else "other"
-        cnt[k][1] += 1
-        if abs(la - lb) > thr: cnt[k][0] += 1
+        mv = abs(la - lb) > thr
+        cnt[k][1] += 1; cnt[k][0] += 1 if mv else 0
+        for k2, s2 in (("ours", ours_c), ("driven", driven_c)):
+            if c in s2: cnt[k2][1] += 1; cnt[k2][0] += 1 if mv else 0
     return {k: (round(a / b, 4) if b else None) for k, (a, b) in cnt.items()}
 
 
@@ -13494,6 +13507,9 @@ def step_wind28():
     hour0 = g.get_town_hour(); hud = G["pc"].get_hud()
     rn = _shared("rd_nanite")
     still = {}
+    sw0 = unreal.SystemLibrary.get_console_variable_float_value("rd.WildWind28")
+    sh0 = unreal.SystemLibrary.get_console_variable_int_value("rd.WildWindShadow28")
+    rot0 = G["pc"].get_control_rotation()
     try:
         yield from wait_ready(90)
         res["level"] = {"mats": len(g.get_editor_property("wild_wind_mats28")), "packs": [x.get_name() for x in g.get_editor_property("wild_wind_pack_mpcs28")],
@@ -13513,14 +13529,15 @@ def step_wind28():
             for yaw in range(0, 360, 30):
                 G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-6.0, yaw=float(yaw))); yield from rwait(0.3)
                 cam = G["pc"].player_camera_manager.get_camera_location()
-                n = sum(1 for b_, t_, tr in w28_plants(cam, yaw, 50.0, 20.0) if 800.0 <= math.hypot(b_.x - cam.x, b_.y - cam.y))
+                n = sum(1 for b_, t_, tr, _o in w28_plants(cam, yaw, 50.0, 20.0) if 800.0 <= math.hypot(b_.x - cam.x, b_.y - cam.y))
                 if n > best[0]: best = (n, float(yaw))
             yaw = best[1]; pl["yaw"] = yaw; pl["plants_ahead"] = best[0]
             G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-6.0, yaw=yaw)); yield from rwait(2.0)
             cam = G["pc"].player_camera_manager.get_camera_location()
             plants = w28_plants(cam, yaw)
-            trees, grass = w28_mask(plants)
-            pl["mask_cells"] = {"tree": len(trees), "grass": len(grass), "plants": len(plants), "trees": sum(1 for p_ in plants if p_[2])}
+            trees, grass, ours_c, driven_c = w28_mask(plants)
+            pl["mask_cells"] = {"tree": len(trees), "grass": len(grass), "plants": len(plants), "trees": sum(1 for p_ in plants if p_[2]),
+                                "ours": len(ours_c), "driven": len(driven_c), "ours_plants": sum(1 for p_ in plants if p_[3])}
             lines = w28_lines(60.0)
             pl["components"] = len(lines)
             pl["meshes"] = sorted({f"{l_['mesh']}: {','.join(l_['mats'])}" for l_ in lines})[:40]
@@ -13547,14 +13564,15 @@ def step_wind28():
                         for k in range(8):
                             fs = yield from w28_pair(f"wind28_{bn.replace(' ', '_')}_{wname}_{sw}_{k}")
                             if not fs: r["pairs"].append(None); continue
-                            r["pairs"].append(w28_moving(fs[0], fs[1], trees, grass))
+                            r["pairs"].append(w28_moving(fs[0], fs[1], trees, grass, ours_c, driven_c))
                             yield from rwait(0.6)
                     finally:
-                        yield from w28_still(False, still)
+                        w28_still_off(still)
+                    yield from rwait(0.5)
                     # (the base colour has no lightning: no pair is left out (w28c: the pines' own sway past the mask moved the rest over
                     # the old 30 % and two of three storm pairs were dropped as flashes))
                     good = [p_ for p_ in r["pairs"] if p_]
-                    for part in ("tree", "grass", "other"):
+                    for part in ("tree", "grass", "other", "ours", "driven"):
                         v_ = [p_[part] for p_ in good if p_.get(part) is not None]
                         r[part] = round(sum(v_) / len(v_), 4) if v_ else None
                     pl[f"{wname}_{sw}"] = r
@@ -13583,7 +13601,15 @@ def step_wind28():
             ps1, ps0, pf1, pf0 = plant_share(s1), plant_share(s0), plant_share(f1), plant_share(f0)
             pl["plant_moving"] = {"storm_1": ps1, "storm_0": ps0, "fair_1": pf1, "fair_0": pf0}
             conds[f"{b_}_storm_sways"] = ps1 is not None and ps0 is not None and ps1 >= 2.0 * ps0 and ps1 >= ps0 + 0.01
-            conds[f"{b_}_light_sways"] = pf1 is not None and pf0 is not None and pf1 > pf0
+            conds[f"{b_}_light_sways"] = pf1 is not None and pf0 is not None and pf1 >= 2.0 * pf0 + 0.005
+            # (our copies and the driven packs judged apart where 20 cells or more of each stand (the review: either alone passed the place))
+            mc = pl.get("mask_cells", {})
+            for part in ("ours", "driven"):
+                if mc.get(part, 0) < 20: continue
+                a1, a0 = s1.get(part), s0.get(part)
+                ok_ = a1 is not None and a0 is not None and a1 >= 2.0 * a0 and a1 >= a0 + 0.005
+                conds[f"{b_}_{part}_sway"] = ok_
+                res.setdefault("parts_judged", []).append(f"{bn}:{part}")
             conds[f"{b_}_storm_more"] = ps1 is not None and pf1 is not None and ps1 > pf1
             # (the packs: driven harder in the storm; none to drive is no failure)
             def pack_vals(r_):
@@ -13595,10 +13621,14 @@ def step_wind28():
                 return out
             pv_s, pv_f = pack_vals(s1), pack_vals(f1)
             pl["packs_storm_fair"] = [pv_s, pv_f]
-            if pv_s and pv_f: conds[f"{b_}_packs_driven"] = all(a > b for a, b in zip(pv_s, pv_f))
+            conds[f"{b_}_packs_driven"] = bool(pv_s) and bool(pv_f) and all(a > b for a, b in zip(pv_s, pv_f))
             # (the voxel answer: the trees' cells in the storm)
             tr1, tr0 = s1.get("tree"), s0.get("tree")
             pl["voxel_trees_move"] = (tr1 > max(2.0 * (tr0 or 0.0), (tr0 or 0.0) + 0.01)) if (tr1 is not None and any(pl.get("tree_meshes_voxel", {}).values())) else None
+        # (both kinds measured somewhere: our copies' sway and the packs' own)
+        pj = res.get("parts_judged", [])
+        conds["copies_measured"] = any(x.endswith(":ours") for x in pj)
+        conds["driven_measured"] = any(x.endswith(":driven") for x in pj)
         res["failed"] = [k for k, v_ in conds.items() if not v_]
         ok = not res["failed"]
     except Exception as e_:
@@ -13606,13 +13636,11 @@ def step_wind28():
         res["error"] = str(e_) + traceback.format_exc()[-800:]
     finally:
         try:
-            w28_cvar("rd.WildWind28", 1); w28_cvar("rd.WildWindShadow28", 1); w28_cvar("rd.Weather", "auto")
+            w28_cvar("rd.WildWind28", "%g" % sw0); w28_cvar("rd.WildWindShadow28", sh0); w28_cvar("rd.Weather", "auto")
             G["pawn"].set_actor_hidden_in_game(False); hud.set_editor_property("show_hud", True); G["gen"].set_town_hour(hour0)
+            G["pc"].set_control_rotation(rot0)
             # (the pictures' settings, if a pair stopped half way: no yield here)
-            cmd_ = lambda c: unreal.SystemLibrary.execute_console_command(G["w"], c)
-            cmd_("ShowFlag.VisualizeBuffer 0"); cmd_("r.BufferVisualizationTarget FinalImage")
-            if "aa" in still: cmd_("r.AntiAliasingMethod %d" % still.pop("aa"))
-            if still.get("up"): cmd_("rd.Upscaler %d" % still.pop("up"))
+            w28_still_off(still)
         except Exception: pass
         quiet(False)
     res.setdefault("failed", [])

@@ -401,13 +401,13 @@ def base_copy(base, mpc, cfg):
     bp = base.get_path_name()
     if bp in BASES: return BASES[bp]
     dst = f"{W28}/M28W_{base.get_name()}_{crc(bp)}"
-    c = None
+    c = None; made = False
     try:
         if EAL.does_asset_exist(dst):
             c = unreal.load_asset(dst); STATS["bases_kept"] += 1
         else:
             if not bp.startswith("/Game/"): raise RuntimeError("not the project's")
-            c = EAL.duplicate_asset(pkg(base), dst)
+            c = EAL.duplicate_asset(pkg(base), dst); made = True
             sway_graph(c, mpc, cfg)
             STATS["bases_made"] += 1
         c.set_editor_property("used_with_instanced_static_meshes", True)
@@ -417,7 +417,12 @@ def base_copy(base, mpc, cfg):
         if errs: STATS["errors"].append(f"{c.get_name()}: {list(errs)[:3]}")
         EAL.save_loaded_asset(c, only_if_is_dirty=False)
     except Exception as e:
-        STATS["errors"].append(f"{base.get_name()}: {e}"); c = None
+        STATS["errors"].append(f"{base.get_name()}: {e}")
+        # (a copy whose sway failed half made is deleted: a rerun would find it and keep a base with no sway (PR #269's review))
+        if made and EAL.does_asset_exist(dst):
+            try: EAL.delete_asset(dst)
+            except Exception as e2: STATS["errors"].append(f"{dst}: not deleted ({e2})")
+        c = None
     BASES[bp] = c
     return c
 
@@ -526,7 +531,8 @@ def wind():
     cfg = json.load(open(WIND_JSON, encoding="utf-8"))
     if REBUILD:
         wind_off()
-        if EAL.does_directory_exist(W28): EAL.delete_directory(W28)
+        if EAL.does_directory_exist(W28) and not EAL.delete_directory(W28):
+            raise RuntimeError(f"977 wind rebuild: {W28} not deleted (an asset in use?): the old copies would stay")
         REPORT.append("wind: rebuild: the copies taken off and deleted")
     g = generator()
     mpc = ensure_mpc(g)
@@ -583,11 +589,21 @@ def wind():
         new_of[(bi, fi)] = (new, srcs, key, p, cls)
     # (written back: each entry into its biome's list, each list into the biome, the biomes into the generator (a struct read out of
     # a list is a copy: 890's wind wrote nothing back until the list of 2026-11-11))
-    by_prof, n_set = {}, 0
+    by_prof, n_set, n_back = {}, 0, 0
     for bi, B in enumerate(bios):
         fol = list(B.get_editor_property("foliage")); ch = False
         for fi, F in enumerate(fol):
-            if (bi, fi) not in new_of: continue
+            if (bi, fi) not in new_of:
+                # (a mesh dropped from the sway (a biome taken off the list, tall_cm raised) keeps our copies unless they are taken off
+                # here: its recorded materials, or none (its mesh's own) (PR #269's review))
+                cur = [x for x in F.get_editor_property("materials") if x]
+                if any(x.get_path_name().startswith(W28 + "/") for x in cur):
+                    mm = F.get_editor_property("mesh")
+                    key = f"{str(B.get_editor_property('name'))}|{fi}|{pkg(mm) if mm else '-'}"
+                    rec = before["entries"].get(key, [])
+                    F.set_editor_property("materials", [unreal.load_asset(p_) if p_ else None for p_ in rec])
+                    fol[fi] = F; ch = True; n_back += 1
+                continue
             new, srcs, key, p, cls = new_of[(bi, fi)]
             rec = before["entries"].get(key, [])
             if all(a == b_ for a, b_ in zip(new, srcs)):
@@ -618,7 +634,7 @@ def wind():
     sw = swaying_set(g)
     g.set_editor_property("wild_wind_mats28", sw)
     g.modify(); les.save_current_level()
-    REPORT.append(f"wind: {len(prof)} meshes sway ({sorted(set(prof.values()))}), {n_set} entries given copies {by_prof}, "
+    REPORT.append(f"wind: {len(prof)} meshes sway ({sorted(set(prof.values()))}), {n_set} entries given copies {by_prof}, {n_back} given back, "
                   f"{STATS['bases_made']} bases made and {STATS['bases_kept']} kept, {STATS['instances']} instances; driven: "
                   + "; ".join(f"{p_.rsplit('/', 1)[-1]} {l_}" for p_, l_ in zip([x.get_path_name() for x in mpcs], lines))
                   + f"; {len(sw)} swaying materials")
