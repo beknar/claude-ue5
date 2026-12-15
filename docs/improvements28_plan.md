@@ -507,6 +507,27 @@ PR #269's review found these, fixed before the merge:
 - **`wind28_before.json` is committed.** A later `890` puts its own sway back on some grasses: run `977 wind` again after it.
 - **Two limits went to `TODO.md`:** the scenery's own acacias and pines, and the town's plants on the same packs' collections.
 
+Measured again with the fixes (`test_w28f`, after `977 wind` again; run on PR 9's branch, which holds this one):
+
+- **Every condition passed.**
+- **Our copies are judged in the savannahs only.** In the pine forests the trees in view are the pack's pines (988 cells driven,
+  0 of ours); in the savannahs the acacias and tall grass are ours in 9 cells, the threshold 8.
+- **The savannahs' copies moved in:**
+
+  | Case | Share moving |
+  |---|---|
+  | Light wind | 0.047 |
+  | Storm | 0.130 |
+  | Sway off | 0.0006 |
+
+- **The pine forests' driven pines moved in:** 0.35 of their cells in light wind, 0.50 in the storm, 0 with the sway off.
+- **The frame rates, sway on and off:**
+
+  | Place | On | Off | On again |
+  |---|---|---|---|
+  | Pine forests | 56.0 | 57.4 | 57.7 |
+  | Savannahs | 54.2 | 52.6 | 55.6 |
+
 ### PR 9: the farms (C++ `RDList28g.cpp`; `977 farms`, `977 farmyard`)
 
 Its test is `888 farms28 -Light`.
