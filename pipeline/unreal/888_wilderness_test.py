@@ -12778,12 +12778,25 @@ def g28_at(x, y):
     return {a: (float(b) if "." in b else int(b)) for a, b in zip(G28_AT, p)} if len(p) >= len(G28_AT) else {}
 
 
+G28_HID = []
+
+
 def g28_plants(show):
-    """every instanced plant and rock of the wild chunks shown or hidden (the ground's own pictures see the ground)"""
+    """every instanced plant and rock of the wild chunks hidden (the ground's own pictures see the ground), or those it hid shown again:
+    a component the game had hidden (a sprung scarecrow's) is left hidden (PR #267's review)"""
     n = 0
+    if show:
+        for c in G28_HID:
+            try:
+                c.set_visibility(True, False); n += 1
+            except Exception:
+                pass
+        G28_HID.clear()
+        return n
     for ch in GS.get_all_actors_of_class(G["w"], unreal.RDWildChunk):
         for c in ch.get_components_by_class(unreal.InstancedStaticMeshComponent):
-            c.set_visibility(show, False); n += 1
+            if c.is_visible():
+                c.set_visibility(False, False); G28_HID.append(c); n += 1
     return n
 
 
@@ -12830,6 +12843,7 @@ def step_ground28():
     g = G["gen"]; res = {"cases": {}}; ok = False; quiet(True)
     sw0 = unreal.SystemLibrary.get_console_variable_int_value("rd.Ground28")
     hour0 = g.get_town_hour(); start = G["pawn"].get_actor_location()
+    weather0 = g.get_weather(); held0 = g.get_editor_property("weather_held")
     hud = G["pc"].get_hud()
     # (the base colour buffer is drawn only under TSR: ShowFlag.VisualizeBuffer with DLSS as the upscaler failed DLSS's assertion (its
     # screen percentage method not TemporalUpscale) and took the editor down twice. rd.Upscaler sets it for the session without keeping
@@ -12958,7 +12972,8 @@ def step_ground28():
             unreal.SystemLibrary.execute_console_command(G["w"], "ShowFlag.VisualizeBuffer 0")
             if up0 != 0: unreal.SystemLibrary.execute_console_command(G["w"], "rd.Upscaler %d" % up0)
             g28_plants(True); G["pawn"].set_actor_hidden_in_game(False); hud.set_editor_property("show_hud", True)
-            g.set_town_hour(hour0 if hour0 >= 0 else 12.0); g.set_weather(1, True)
+            g.set_town_hour(hour0 if hour0 >= 0 else 12.0); g.set_weather(weather0, True); g.set_editor_property("weather_held", held0)
+            unreal.SystemLibrary.execute_console_command(G["w"], "r.BufferVisualizationTarget FinalImage")
             g.wild_drop_all(); g.wild_put_her(start.x / 100.0, start.y / 100.0)
         except Exception: pass
         quiet(False)

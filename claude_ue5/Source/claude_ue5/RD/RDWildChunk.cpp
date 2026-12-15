@@ -76,14 +76,27 @@ FRDWGroundVertex RDWildGroundVertex(const FRDWSample& Q, const FVector& Nr, cons
 		const float Fw = Q.Cobble > 0.01f ? 0.f : (Q.FieldCrop >= 0 ? Q.Field * (1.f - Q.Road) : 0.f);
 		G.UV0 = Fw > 0.f ? FVector2D(G.UV0.X * Fw, -G.UV0.Y * Fw) : FVector2D(0.0, 0.0);
 	}
-	G.UV1 = FVector2D(Rk - Lt, Sn - Wt);          // (887's ground material: the rock max(U, 0), the litter max(-U, 0); the snow max(V, 0), the wet max(-V, 0))
+	// (one side of a channel a vertex: the stronger of the old layer and the new one, the other 0 there (PR #267's review: their
+	// difference had taken a taiga bank's snow of 0.25 to 0.18 and a wet farm's mud to nothing); across a triangle the channel still
+	// passes through 0 between them)
+	auto Side28 = [](float Old, float New) { return New > Old ? -New : Old; };
+	G.UV1 = Layers28 ? FVector2D(Side28(Rk, Lt), Side28(Sn, Wt)) : FVector2D(Rk, Sn);          // (887's ground material: the rock max(U, 0), the litter max(-U, 0); the snow max(V, 0), the wet max(-V, 0))
 	// (the list of 2026-11-04: "the road outside brokenspire is visible on the map, but it is indistinguishable and not
 	// visible in the wilderness": it was 80 % of the mud layer, 3 m wide, on a 2 m grid. It has a layer of its own now: a
 	// trodden earth road, darker in its wheel ruts)
-	G.UV2 = FVector2D(Q.Sand, Q.Mud - Tl);          // (the mud max(V, 0), the tilled soil max(-V, 0))
+	G.UV2 = FVector2D(Q.Sand, Layers28 ? Side28(Q.Mud, Tl) : Q.Mud);          // (the mud max(V, 0), the tilled soil max(-V, 0))
 	// (the fourteenth phase: a major road's cobbles as UV3's V below 0: a field never lies on a road (its weight there is 0), and the
 	// procedural mesh has four UV channels, all taken; 887's ground material reads max(V, 0) the field, max(-V, 0) the cobbles)
 	G.UV3 = FVector2D(Q.Road, Q.Cobble > 0.01f ? -Q.Cobble : (Q.FieldCrop >= 0 ? Q.Field * (1.f - Q.Road) : 0.f));
+	// (the list of 2026-12-14's PR 6, PR #267's review: with the rows' way and crop divided by the field's weight, a cobble vertex's
+	// -Cobble in the same channel lowered the weight a field's pixel read beside a major road, and the crop and way came out too large
+	// (another crop, or none). With the layers the cobbles go to the sand's channel's negative side (the sand 0 where they lie: a paved
+	// road shows no sand) and UV3's V is the field's weight alone; 887's ground material reads the cobbles from both)
+	if (Layers28 && Q.Cobble > 0.01f)
+	{
+		G.UV2.X = -Q.Cobble;
+		G.UV3.Y = 0.0;
+	}
 	return G;
 }
 
