@@ -13413,6 +13413,26 @@ def w28_pair(name, gap=0.5, res="960x540"):
     return None
 
 
+def w28_still(on, st):
+    """the pairs' pictures without anything that moves but the plants (w28a: per pixel 20 to 29 % of the plants' cells changed with the
+    sway off as on: TSR's jitter, the clouds' light, the rain): the base colour buffer under TSR (rd.Upscaler 0 for the session; DLSS
+    fails on VisualizeBuffer, r6b), anti-aliasing off (no jitter: a still thing draws the same pixels, G25a's rule). st keeps what was
+    set, to put back"""
+    cmd = lambda c: unreal.SystemLibrary.execute_console_command(G["w"], c)
+    if on:
+        st["up"] = int(str(G["gen"].get_upscaler31()).split("|")[0])
+        st["aa"] = unreal.SystemLibrary.get_console_variable_int_value("r.AntiAliasingMethod")
+        if st["up"] != 0: cmd("rd.Upscaler 0")
+        cmd("r.AntiAliasingMethod 0"); cmd("r.BufferVisualizationTarget BaseColor"); cmd("ShowFlag.VisualizeBuffer 1")
+        yield from rwait(1.0)
+    else:
+        cmd("ShowFlag.VisualizeBuffer 0"); cmd("r.BufferVisualizationTarget FinalImage")
+        if "aa" in st: cmd("r.AntiAliasingMethod %d" % st.pop("aa"))
+        up = st.pop("up", 0)
+        if up: cmd("rd.Upscaler %d" % up)
+        yield from rwait(0.5)
+
+
 def w28_moving(pa, pb, trees, grass, thr=6.0):
     """the share of pixels whose luma changed by more than thr between two pictures, in the trees' cells, the grasses' and the rest"""
     nx, ny = W28_GRID
@@ -13444,6 +13464,7 @@ def step_wind28():
     g = G["gen"]; res = {"places": {}}; ok = False; quiet(True); w = G["w"]
     hour0 = g.get_town_hour(); hud = G["pc"].get_hud()
     rn = _shared("rd_nanite")
+    still = {}
     try:
         yield from wait_ready(90)
         res["level"] = {"mats": len(g.get_editor_property("wild_wind_mats28")), "packs": [x.get_name() for x in g.get_editor_property("wild_wind_pack_mpcs28")],
@@ -13490,11 +13511,15 @@ def step_wind28():
                     r = {"info": w28_info(), "lines": None, "pairs": []}
                     ls = w28_lines(60.0)
                     r["lines"] = {"n": len(ls), "on": sum(1 for l_ in ls if l_["on"]), "dist_cm": sorted({l_["dist_cm"] for l_ in ls}), "shadow": sorted({l_["shadow"] for l_ in ls})}
-                    for k in range(3):
-                        fs = yield from w28_pair(f"wind28_{bn.replace(' ', '_')}_{wname}_{sw}_{k}")
-                        if not fs: r["pairs"].append(None); continue
-                        r["pairs"].append(w28_moving(fs[0], fs[1], trees, grass))
-                        yield from rwait(0.6)
+                    yield from w28_still(True, still)
+                    try:
+                        for k in range(3):
+                            fs = yield from w28_pair(f"wind28_{bn.replace(' ', '_')}_{wname}_{sw}_{k}")
+                            if not fs: r["pairs"].append(None); continue
+                            r["pairs"].append(w28_moving(fs[0], fs[1], trees, grass))
+                            yield from rwait(0.6)
+                    finally:
+                        yield from w28_still(False, still)
                     good = [p_ for p_ in r["pairs"] if p_ and (p_.get("other") or 0.0) <= 0.30]
                     r["flashes"] = sum(1 for p_ in r["pairs"] if p_) - len(good)
                     if not good: good = [p_ for p_ in r["pairs"] if p_]          # (every pair past the limit: the rain's own share; all of them)
@@ -13552,6 +13577,11 @@ def step_wind28():
         try:
             w28_cvar("rd.WildWind28", 1); w28_cvar("rd.WildWindShadow28", 1); w28_cvar("rd.Weather", "auto")
             G["pawn"].set_actor_hidden_in_game(False); hud.set_editor_property("show_hud", True); G["gen"].set_town_hour(hour0)
+            # (the pictures' settings, if a pair stopped half way: no yield here)
+            cmd_ = lambda c: unreal.SystemLibrary.execute_console_command(G["w"], c)
+            cmd_("ShowFlag.VisualizeBuffer 0"); cmd_("r.BufferVisualizationTarget FinalImage")
+            if "aa" in still: cmd_("r.AntiAliasingMethod %d" % still.pop("aa"))
+            if still.get("up"): cmd_("rd.Upscaler %d" % still.pop("up"))
         except Exception: pass
         quiet(False)
     res.setdefault("failed", [])
