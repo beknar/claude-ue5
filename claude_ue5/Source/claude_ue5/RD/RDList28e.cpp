@@ -753,7 +753,9 @@ void ARDDungeonGenerator::TickWildDecals28(float Dt, const FVector2D& AtM)
 			{
 				if (!Pc || !Pc->bReceivesDecals || !Pc->IsRegistered() || Pc->IsA<UProceduralMeshComponent>()) continue;
 				const FBox Bx = Pc->Bounds.GetBox();
-				if (!Bx.IsValid) continue;
+				// (the sky domes and anything over 2 km across are no thing on the ground: their render state made again on a 400 km box
+				// is the suspect of two runs that ended on Lumen's mesh cards' OBB assertion (d28g, d28i))
+				if (!Bx.IsValid || Bx.GetSize().GetMax() > 200000.0) continue;
 				const double Dx = FMath::Max3(Bx.Min.X / 100.0 - AtM.X, 0.0, AtM.X - Bx.Max.X / 100.0), Dy = FMath::Max3(Bx.Min.Y / 100.0 - AtM.Y, 0.0, AtM.Y - Bx.Max.Y / 100.0);
 				if (Dx * Dx + Dy * Dy > R * R) continue;
 				const FVector Bc = Bx.GetCenter();
