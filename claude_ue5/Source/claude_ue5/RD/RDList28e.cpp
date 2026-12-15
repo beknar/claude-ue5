@@ -624,7 +624,7 @@ void ARDDungeonGenerator::TickWildDecals28(float Dt, const FVector2D& AtM)
 		const FVector Lc = C->GetActorTransform().InverseTransformPosition(P);
 		// (a farmstead's gate stands by its yard's buildings: padded by its own size every gate decal was refused (d28b: 4 of 4). Only the
 		// ground takes decals (the sweep), so a gate's edge over a floor draws nothing there: refused only with its middle on a floor)
-		const float Pad = WildDecals28[S.Kind].At == ERDL28eAt::Gate ? 0.f : S.Size * 50.f * FMath::Max(1.f, WildDecals28[S.Kind].Aspect);
+		const float Pad = RDL28eAtOf(WildDecals28[S.Kind].At) == ERDL28eAt::Gate ? 0.f : S.Size * 50.f * FMath::Max(1.f, WildDecals28[S.Kind].Aspect);
 		if (C->Clears.ContainsByPredicate([&](const ARDWildChunk::FClear& Cl) { return Cl.Contains(Lc, Pad); })) { St.Refused.Add(S.Key, 2); ++St.RefClear; continue; }
 		FVector On = P;
 		if (CVarRDWildDecals28Surface.GetValueOnGameThread() != 0 && C->GroundCollision && C->bCollisionOn)
