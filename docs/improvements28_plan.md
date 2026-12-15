@@ -549,6 +549,77 @@ Its test is `888 farms28 -Light`.
   walkable); the rows' deviation from their line with the switch at 0 and 1; the broadcast crops' cover in a picture;
   pictures from the yard and from 40 m.
 
+Written (branch `l28-farms`, on `l28-base9`): `RD/RDList28g.cpp` (`rd.Farms28`, read with the farms' tables into each chunk's
+job by `StampWildFarms28` beside the other switches; 0 or no tables, the old rows untouched). The crops (`RDWildFarms28Chunk`,
+in place of the old field pass when on): each field's crop by `farms28.json`'s layout: `rows` (peas, beans, corn, potatoes,
+cabbages, sunflowers: the rows of before, each a little off its line by a noise along it (at most 40 cm), gaps where another
+noise along the row is below -0.3), `broadcast` (wheat, barley, oats, rye, flax, hemp: a jittered grid on the world's axes as dense as
+the rows were), `patches` (pumpkins: clusters under a noise, bare soil between); every layout thinning toward the field's edge
+by the field's weight without its furrows (0.45 to 0.9); all on the world's grids and the world's functions, so no chunk's edge
+shows. The edges (the same pass): weeds, wildflowers and tall grasses on the world's 0.8 m jittered grid where a field's weight
+is 0.42 or less within 3.5 m of a 2 m vertex of 0.55 or more (the weights read over a border of two vertices round the chunk),
+thinning outward, in clumps, each role's share wandering; off yards, roads, water, terraces, snow, steep ground, the
+scenery's clearings and PR 5's trails; the plants are farms-biome entries with no density that the scatter passes by. The
+farmyard (`LayWildFarm28`, from `SpawnWildFarm11` once the farm's pieces stand; the layout of its buildings, pens, gardens,
+gates and yard things recorded as it is laid): troughs outside a pen's side (a round pen's opposite its gate), a manure heap
+by the barn's, shed's or coop's side wall (else behind a pen), 1 or 2 yard groups on a ring 24 to 31 m round the yard's
+middle, up to 2 gate groups where the farm's footpaths (PR 5) end at its fields, each by the farm's seed, kept off the
+buildings, doors (2.5 m), pens, gates, yard things and fallen fences, on ground with no field, road, water, terrace or
+trail and a foot level within 45 cm, its parts laid on the lowest ground under them and its plants cleared; one instanced
+component a mesh. The fences: each piece of a pen's or garden's fence whole, leaning 5 to 14 degrees, fallen (82, laid on
+the ground, no collision) or missing by a hash of the farm, fence and piece, each fence its own wear (a garden's half).
+The designs were not made by a PCG graph: `977 farmyard` makes them in Python by the same kind of rules (an anchor,
+items set beside it at their kinds' gaps along a direction with a spread, no two footprints meeting; seeded by the
+design's name) and writes them to `SourceArt/wilderness/farmyard28.json`, not `layers28.json` (the brief: this
+feature's rules apart). The tests' hooks `GetWildFarms28Info`, `GetWildFarms28Pieces`, `GetWildFarmCrop28`,
+`RefreshWildFarms28`. `888 farms28`.
+
+Done (`test_f28g`, its record since replaced by `test_f28h`, every condition passed; run after `887 materials`, `977 farms` and `977 wind`). What the rounds found
+and changed:
+
+- **A broadcast crop still showed rows** (f28a): the ground's painted furrows stood under it. The ground's `rows` node now
+  reads `MPC_RD_Farms28` (`Broad0`..`Broad3`, a flag a crop, made by `887 materials`), set by the game from the crops'
+  layouts (`ApplyWildFarmsMpc28`, logged "the ground's furrows: 6 broadcast crops without"). The picture straight down over
+  flax: the columns' repeat at the rows' spacing 0.93 with the switch off, 0.07 on.
+- **Every n-th plant hides a row's wander** (f28a, f28b): the test samples whole 30 m squares (ordered by a CRC) and smooths
+  each row over 5 m; 10 m squares were shorter than the wander's own scale.
+- **The wander and gaps were too faint to see**: at 12 cm the rows' wander (each row's smoothed deviation off its line) read
+  0.0083 m off and 0.0135 m on; the wander is 40 cm at most (0.0285 m on; a row's deviation 5.6 % of the spacing at most) and the
+  gaps below -0.3 (2.9 against 1.1).
+- **Two meadow flowers lay as discs** (f28e's pictures): the Pure Nature `CommonYellow` and `CommonBlue` are 5 cm ground
+  flowers 50 cm across scaled to 45 cm; they were taken out. Every edge plant is scaled to its height with its width capped
+  (35 cm a flower, 1.2 m otherwise, `width_m` in the json: the daisy and poppy patches keep 0.9 and 1.0 m).
+- **The yard's picture stood inside a farmhouse**: the farmhouses' roofs have no collision, so a trace up met nothing. The
+  stand point is one with walls on no more than 4 of 8 ways within 7 m and a clear line to the group and to the camera's
+  place.
+
+| Measure | Off | On |
+|---|---|---|
+| Rows' wander (smoothed deviation off the line, m) | 0.0083 | 0.0285 |
+| Gaps in rows | 1.1 | 2.9 |
+| Broadcast crops keeping to rows (coherence) | 0.98 | 0.05 |
+| Plants under 0.75 of their field's weight | 0.18 | 0.08 |
+
+The three farmsteads laid 13 to 17 pieces each (2 yard groups each, 0 to 2 gate groups, 1 or 2 troughs, a manure heap); 2193
+edge plants stood in the band. One of the three yard pictures is half a building's wall: the stand rule takes the side walls
+as open.
+
+PR #270's review found these, fixed and measured again (`test_f28h`, every condition passed):
+
+- **A double pen's gates**: it recorded one gate at its middle, the end of its middle fence, and the real gates (each half's
+  side) stood 3 m from it unguarded; both are kept clear now.
+- **The furrows' MPC is one for every chunk**: after a flip of `rd.Farms28` in play the chunks made before it kept the other
+  layouts under it. A flip makes the chunks standing again at once (`ApplyWildFarmsSwitch28`, from the sky's tick), those
+  round her before the next frame without moving her.
+- **A field gate is a footpath's end at a sown plot**: a path cut by a blocked sample is faded too; 12 such ends were refused
+  at the first farm ("end not at a plot").
+- **A group across a chunk's edge** stood in the neighbour's plants, laid before or after it: a group is kept whole inside its
+  farm's chunk (24 refused "chunk edge" at the first farm; every farm still laid its two yard groups).
+- **The fields' draws take the world's seed**; the rows' wander read 0.0456 m with it (0.0083 off), the broadcast's coherence
+  0.06, the plants under 0.75 of their field's weight 0.072.
+- **The test**: the ground under a piece read on a 5 x 5 grid (it is laid on a 3 x 3 one), the footprint's corners checked
+  against trails, fields, roads, water and crops, the switch and the weather put back as found.
+
 ### PR 10: grasslands and meadows (C++ `RDList28h.cpp`; `977 meadows`)
 
 Its test is `888 grass28,meadow28 -Light`.

@@ -673,3 +673,15 @@ A continent of 150 x 150 km round Brokenspire (300 x 300 km until the list of 20
   storm's moving pairs on the base colour, where there is no lightning and the swaying crowns spill past their mask.
 - **A sway is sampled at many phases**: three pairs 0.5 s apart read the storm under the light wind in both places; eight pairs'
   mean read it 1.6 times over.
+
+## The list of 2026-12-14 (PR 9: the farms, `RD/RDList28g.cpp`, `977 farms,farmyard`, `888 farms28`)
+
+- **The ground draws rows of its own**: a broadcast crop sown on a jittered grid still read as rows from above, because the ground
+  material paints furrows along the field's way under every crop. The game tells the material which crops have none
+  (`MPC_RD_Farms28`); a picture straight down over the field is the measure (its columns' repeat at the rows' spacing).
+- **A sample of every n-th plant cannot see a row's wander**: the neighbours along a row were never both sampled. Sample whole
+  squares larger than the wander's scale (30 m against about 9 m) and smooth each row before measuring it.
+- **A plant scaled to a height takes its width with it**: a 5 cm ground flower 50 cm across scaled to 45 cm lay as a flat disc
+  1 m across, read as a puddle in the pictures. Cap the width, and look at the edge plants in a picture, not their counts.
+- **A farmhouse's roof has no collision**: a trace up from inside one meets nothing. A stand point in the open is judged by the
+  walls round it at chest height and a clear line to what it pictures.
