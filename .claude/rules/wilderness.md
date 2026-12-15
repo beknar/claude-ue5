@@ -713,3 +713,15 @@ A continent of 150 x 150 km round Brokenspire (300 x 300 km until the list of 20
   1.04), the forests' 20 m hollows being 15 to 50 cm; at 0.3 m and 0.7 strong, 2.7 against 1.1.
 - **A band near the trees is a small share of a circle**: within 2.5 m of a sparse autumn forest's trees, a 40 m circle
   held 6 undergrowth plants and a 60 m one 13; read over 80 m (and the trees with it), 20.
+
+## The savannahs (the list of 2026-12-14's PR 12: `977 savannah`, `RD/RDList28j.cpp`, `888 savannah28`)
+
+- **Look at a mesh's size before raising its density**: the docks' two tall dry grass forms were wisps 40 to 100 cm
+  across of 73 and 194 vertices; five times their density covered 4 % of the ground 5 m off. List the candidates by
+  their bounds and vertices (`probe_drygrass`'s way) and take clumps.
+- **A place at a biome's edge measures the next biome**: the first trail lay where the savannah was under 0.8 of the
+  blend; not one of 900 random points was savannah alone and the grasslands' gorse (the same mesh, no savannah rule)
+  stood in the disc. Seek the place from a biome's heart and count a mesh another biome lays only on the biome's ground.
+- **A hidden instance at scale 0.0001 is not invertible**: its axes' squared length is the engine's SMALL_NUMBER. The
+  blood's hidden drops made the renderer's InverseFast ensure and Lumen's mesh cards' box assertion ended the editor
+  twice; `rd.Degen28` (a scan of the game world's primitives, `RDDEGEN28`) named them. Hide at 1 % or by visibility.

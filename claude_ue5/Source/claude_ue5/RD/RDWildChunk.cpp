@@ -670,6 +670,7 @@ void RDWildComputeChunk(const FRDWildWorld& W, FRDWChunkData& D)
 	for (FRDWChunkData::FInst& In : D.Inst)
 	{
 		const bool bTint = In.Tint28.Num() == In.X.Num();
+		if (!bTint && In.Tint28.Num() > 0) In.Tint28.Reset();          // (PR #273's review: never left a different length)
 		int32 Bad = 0; FVector BadS = FVector::ZeroVector;
 		for (int32 I = In.X.Num() - 1; I >= 0; --I)
 		{

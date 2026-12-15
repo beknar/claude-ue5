@@ -13924,6 +13924,7 @@ def step_savannah28():
     try:
         yield from wait_ready(90)
         if up0 != 0: cmd("rd.Upscaler 0"); yield from rwait(2.0)
+        weather0 = g.get_weather(); held0 = g.get_editor_property("weather_held")
         g.set_town_hour(12.0); g.set_weather(1, True)
         # ---- the table
         info = str(g.get_wild_savannah28_info()).split(";"); res["info"] = info[0]; res["info_entries"] = info[1:]
@@ -13969,7 +13970,8 @@ def step_savannah28():
             if len(rpts) % 50 == 0: yield
         res["random_points"] = len(rpts)
         ground_sl = [s28_slope(x_, y_) for x_, y_ in rpts[:300]]
-        res["ground_slope"] = {"mean": round(sum(ground_sl) / max(1, len(ground_sl)), 3), "p90": round(l28_pct(ground_sl, 0.9) or 0.0, 3)}
+        res["ground_slope"] = {"mean": round(sum(ground_sl) / max(1, len(ground_sl)), 3), "p90": round(l28_pct(ground_sl, 0.9) or 0.0, 3),
+                               "steep_share": round(sum(1 for v_ in ground_sl if v_ > 6.0) / max(1, len(ground_sl)), 3)}
         sw_res = {}
         for sw in (0, 1):
             q27_cvar("rd.Savannah28", sw)
@@ -14002,7 +14004,8 @@ def step_savannah28():
             sl = [s28_slope(x_, y_) for x_, y_ in ac]
             r["acacias"] = {"n": len(ac), "nn_min": round(min(nn), 2) if nn else None, "nn_p10": round(l28_pct(nn, 0.1) or 0.0, 2), "nn_median": round(l28_pct(nn, 0.5) or 0.0, 2),
                             "pairs_under_15_5": len(pairs), "pairs": sorted(pairs)[:20],
-                            "slope_mean": round(sum(sl) / len(sl), 3) if sl else None, "slope_p90": round(l28_pct(sl, 0.9) or 0.0, 3)}
+                            "slope_mean": round(sum(sl) / len(sl), 3) if sl else None, "slope_p90": round(l28_pct(sl, 0.9) or 0.0, 3),
+                            "steep_share": round(sum(1 for v_ in sl if v_ > 6.0) / len(sl), 3) if sl else None}
             yield
             # ---- the shrubs and rocks against random points
             rnd_d = [near_of(x_, y_) for x_, y_ in rpts]
@@ -14070,21 +14073,30 @@ def step_savannah28():
                  "acacias_found": a1.get("n", 0) >= 5 and a0.get("n", 0) >= 5,
                  "acacias_spaced_1": a1.get("n", 0) >= 5 and a1.get("pairs_under_15_5", 1) == 0,
                  "acacias_fault_seen_0": a0.get("pairs_under_15_5", 0) >= 1,
-                 # (round r12d: where nine tenths of the ground lie under the rule's 6 degrees there is nothing flatter to choose:
-                 # the acacias at 4.03 against the ground's 3.77, its 90th percentile 6.1. There only "no steeper than without" is asked)
-                 "acacias_flatter_1": a1.get("slope_mean") is not None and a0.get("slope_mean") is not None
-                 and a1["slope_mean"] <= a0["slope_mean"] + 0.25
-                 and (a1["slope_mean"] <= res["ground_slope"]["mean"] + 0.25 or res["ground_slope"].get("p90", 99.0) <= 6.5)}
+                 }
+        # (PR #273's review: on flat ground "no steeper than without" passes a random scatter too. The acacias' share on ground
+        # over the rule's 6 degrees with 1 is at most half its share with 0 and the ground's; where under 5 % of the ground is over
+        # 6 degrees (r12d: 3.8 on the mean, 6.1 at its 90th percentile) it cannot be shown, and the step says NOT CHECKED)
+        gs_ = res["ground_slope"].get("steep_share", 0.0)
+        if gs_ >= 0.05:
+            conds["acacias_flatter_1"] = (a1.get("steep_share") is not None and a0.get("steep_share") is not None
+                                          and a1["steep_share"] <= 0.5 * max(a0["steep_share"], gs_) + 0.02)
+        else:
+            res["not_checked"] = res.get("not_checked", []) + ["acacias_flatter_1: under 5 %% of the ground over 6 degrees (%.3f)" % gs_]
         for kind in ("shrubs", "rocks"):
             k0, k1 = r0.get(kind, {}), r1.get(kind, {})
             conds[f"{kind}_near_1"] = k1.get("n", 0) >= 5 and k1.get("ratio") is not None and k1["ratio"] <= 0.6 \
                 and k0.get("ratio") is not None and k1["ratio"] <= k0["ratio"] - 0.15
         conds["grass_more_1"] = r1.get("grass_n", 0) >= 1.3 * max(1, r0.get("grass_n", 0))
         t1 = r1.get("grass", {}).get("SM_Grass_Dry_Tall_01a", {})
-        conds["grass_heights_1"] = (t1.get("scale_ratio") or 0.0) >= 1.6
-        conds["grass_colour_1"] = (t1.get("tinted") or 0.0) >= 0.95 and (t1.get("tint_spread") or 0.0) >= 0.15
+        # (PR #273's review: judged against the switch at 0, whose own heights spread 1.52 to 1 with no rule)
+        t0_ = r0.get("grass", {}).get("SM_Grass_Dry_Tall_01a", {})
+        conds["grass_heights_1"] = (t1.get("scale_ratio") or 0.0) >= max(1.6, 1.25 * (t0_.get("scale_ratio") or 0.0))
+        conds["grass_colour_1"] = ((t1.get("tinted") or 0.0) >= 0.95 and (t1.get("tint_spread") or 0.0) >= 0.15
+                                   and (t1.get("tint_spread") or 0.0) >= (t0_.get("tint_spread") or 0.0) + 0.15)
         res["wind_mats"] = w28_info().get("mats", 0)
-        if res["wind_mats"] > 0:
+        if res["wind_mats"] == 0: conds["tall_grass_sways_1"] = False; res["sway_why"] = "977 wind has not run (no wind materials)"
+        else:
             sway = {s.split(":")[0] for s in r1.get("wind", []) if s.endswith(":1")}
             laid = {m for m in ("SM_WheatGrass02", "SM_WheatGrass04", "SM_grass_clumpBig") if r1.get("grass", {}).get(m, {}).get("n", 0) > 0}
             res["sway_laid"] = sorted(laid); conds["tall_grass_sways_1"] = bool(laid) and laid <= sway
@@ -14104,7 +14116,8 @@ def step_savannah28():
             if up0 != 0: cmd("rd.Upscaler %d" % up0)
             g.view_savannah28(0.0, 0.0, 0.0, 0.0, 0.0)
             g28_plants(True); G["pawn"].set_actor_hidden_in_game(False); hud.set_editor_property("show_hud", True)
-            g.set_town_hour(hour0 if hour0 >= 0 else 12.0); g.set_weather(1, True)
+            g.set_town_hour(hour0 if hour0 >= 0 else 12.0)
+            if "weather0" in dir(): g.set_weather(weather0, True); g.set_editor_property("weather_held", held0)
             g.wild_drop_all(); g.wild_put_her(start.x / 100.0, start.y / 100.0)
         except Exception: pass
         quiet(False)
