@@ -38,8 +38,20 @@ its stage on `brokenspire` (play stopped; the level is loaded if another is open
              distance past which it stands still, rd.WildWindShadow28 the shadows' rule; its test is 888 wind28 -Light
   wind_off   (PR 8) every entry 977 wind changed given its materials back from wind28_before.json, the generator's WildWindMats28 and
              the packs' collections emptied (the copies are left on disk), the level saved
-Args: [parts] [rebuild] e.g.  python ue_exec.py 977_improvements28.py layers,trails,decals   |   977_improvements28.py decals rebuild   |   977_improvements28.py wind   |   977_improvements28.py wind_off"""
-import os, sys, gc, json, zlib
+  meadows    (PR 10) the grasslands', plains' and meadows' entries and groups of SourceArt/wilderness/meadows28.json: every mesh it names
+             checked first (one missing: nothing is written); the entries an earlier run appended (FRDWildFoliage.bGateOnly28) taken
+             off, the json's appended after every other entry of their biome (as 887 data makes one: its height by the mesh's own, the
+             list7 multipliers, slope, sink and cull by kind), each answering to its switch (Gate28 "Grass28" / "Meadows28"), a group's
+             members with density 0 (laid only by their groups); the groups' designs drawn offline (seeded by the group's name: members
+             by role at a least distance within the design's radius) into the generator's WildGroups28 and written to
+             SourceArt/wilderness/groups28_designs.json; then layers28.json's rules and its "gated28" (every gated key must name an
+             entry now), the level saved and read back. Run it after 887 data, 920 meadows and 926 scenery (887 data makes the biomes'
+             lists anew and takes the appended entries away: run 977 meadows again after it), after 977 layers (or instead: it puts the
+             same rules), then 977 wind (the new plants' sway), 944 nanite_wild and 869 (meshes new to the wilds' lists). In play
+             rd.Grass28 and rd.Meadows28 (RDList28h.cpp; 0: the wilds as before; rd.WildLayers28 0 lays none of it); its tests are
+             888 grass28,meadow28 -Light
+Args: [parts] [rebuild] e.g.  python ue_exec.py 977_improvements28.py layers,trails,decals   |   977_improvements28.py decals rebuild   |   977_improvements28.py wind   |   977_improvements28.py wind_off   |   977_improvements28.py meadows"""
+import os, sys, gc, json, zlib, math, random
 import unreal
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -66,7 +78,8 @@ def generator():
 
 def layers():
     g = generator()
-    n = wild_layers28.apply(g, wild_layers28.load()["rules"], REPORT, strict=True)
+    L28 = wild_layers28.load()
+    n = wild_layers28.apply(g, L28["rules"], REPORT, strict=True, gated=L28.get("gated28"))          # (PR 10: the switches' gated rules)
     g.modify(); les.save_current_level()
     # (read from the level as saved: the rules per biome)
     by = {}
@@ -635,12 +648,177 @@ def wind_off():
     REPORT.append(f"wind_off: {n} entries given their materials back ({lost} with no record: the mesh's own), the swaying set and the packs emptied")
 
 
+# ================================================================================================ PR 10: grasslands and meadows
+MEADOWS_JSON = os.path.join(REPO, "claude_ue5", "SourceArt", "wilderness", "meadows28.json")
+DESIGNS_JSON = os.path.join(REPO, "claude_ue5", "SourceArt", "wilderness", "groups28_designs.json")
+BIOMES_JSON = os.path.join(REPO, "claude_ue5", "SourceArt", "wilderness", "biomes.json")
+CULL10 = {"tree": 110000, "ice": 110000, "rock": 60000, "bush": 25000, "log": 20000, "grass": 6000, "flower": 5000, "reed": 9000, "crop": 7000}          # (887's CULL)
+GATES10 = ("Grass28", "Meadows28")
+
+
+def m10_mesh(path):
+    m = unreal.load_asset(path)
+    return m if isinstance(m, unreal.StaticMesh) else None
+
+
+def m10_height(m):
+    bb = m.get_bounding_box()
+    return max(1.0, bb.max.z - bb.min.z)
+
+
+def m10_entry(path, kind, dens, hm, flags, row, L7):
+    """a foliage entry as 887 data makes one (its scale from the mesh's own height, list7's multipliers, slope, sink and cull by kind),
+    answering to its switch"""
+    DENS = L7.get("density", {}); SCALE = L7.get("scale", {})
+    m = m10_mesh(path); sc = hm * 100.0 / m10_height(m)
+    gate = row.get("gate", "")
+    if gate not in GATES10: raise RuntimeError(f"977 meadows: {path}'s gate {gate!r} is not one of {GATES10}")
+    group = bool(row.get("group", 0))
+    F = unreal.RDWildFoliage()
+    F.set_editor_property("mesh", m); F.set_editor_property("kind", kind)
+    F.set_editor_property("density", 0.0 if group else float(dens) * float(DENS.get(kind, 1.0)))
+    lo, hi = SCALE.get(kind, [0.8, 1.2])
+    if group: lo, hi = 0.9, 1.1          # (a group's member: its design gives the size, the entry a little spread)
+    F.set_editor_property("scale_min", sc * lo); F.set_editor_property("scale_max", sc * hi)
+    s = 30.0
+    if "s" in flags:
+        i = flags.index("s"); s = float("".join(ch for ch in flags[i + 1:] if ch.isdigit()) or 30)
+    elif kind in ("grass", "flower", "reed", "crop"): s = 38.0
+    elif kind == "tree": s = 32.0
+    elif kind in ("rock", "ice"): s = 55.0
+    F.set_editor_property("slope_max", s)
+    sink_cm = {"tree": 20.0, "rock": hm * 100 * 0.2, "ice": hm * 100 * 0.25, "log": 8.0}.get(kind, 3.0)
+    F.set_editor_property("sink", sink_cm / sc)
+    F.set_editor_property("cull_distance", float(CULL10.get(kind, 30000) if not (kind == "rock" and hm < 1.5) else 20000))
+    F.set_editor_property("collision", "c" in flags); F.set_editor_property("align", "a" in flags)
+    F.set_editor_property("near_only", "n" in flags); F.set_editor_property("clump", 0.8 if "k" in flags else 0.0)
+    F.set_editor_property("near_water", -1.0 if "W" in flags else (1.0 if "w" in flags else 0.0))
+    F.set_editor_property("gate28", gate); F.set_editor_property("gate_only28", True)
+    return F
+
+
+def m10_designs(gk):
+    """a group's designs drawn offline, seeded by its name: each role's members (their slots, count, scale) at a least distance from each
+    other within the design's radius (an inner role within its share of it, an outer one beyond the rest), the members min..max kept;
+    "<slot>,<dx>,<dy>,<scale>,<yaw>;..." (m, degrees)"""
+    d = gk["design"]; nsl = len(gk["meshes"])
+    rng = random.Random(zlib.crc32(gk["name"].encode("utf-8")) ^ 0x28A10)
+    R = float(d.get("radius_m", 0.0)); least = float(d.get("least_m", 0.0)); lo, hi = d.get("members", [1, 1])
+    out = []
+    for k in range(int(d.get("n", 1))):
+        mem = []
+        for _attempt in range(40):
+            mem = []
+            for role in d["roles"]:
+                each = role["slots"] == "each"
+                slots = [k % nsl] if each else list(role["slots"])
+                cnt = rng.randint(*role["count"])
+                r0, r1 = 0.0, R
+                if "inner" in role: r1 = R * float(role["inner"])
+                if "outer" in role: r0 = R * (1.0 - float(role["outer"]))
+                for _ in range(cnt):
+                    for _try in range(60):
+                        if R <= 0.0: x = y = 0.0
+                        else:
+                            a = rng.uniform(0.0, 2.0 * math.pi); rr = math.sqrt(rng.uniform((r0 / R) ** 2, (r1 / R) ** 2)) * R
+                            x, y = rr * math.cos(a), rr * math.sin(a)
+                        if all(math.hypot(x - m_[1], y - m_[2]) >= least for m_ in mem):
+                            mem.append((rng.choice(slots), x, y, rng.uniform(*role["scale"]), rng.uniform(0.0, 360.0))); break
+            if lo <= len(mem) <= hi: break
+        if not (lo <= len(mem) <= hi): raise RuntimeError(f"977 meadows: group {gk['name']}'s design {k} has {len(mem)} members, not {lo}..{hi}")
+        out.append(";".join(f"{sl},{x:.2f},{y:.2f},{sc:.3f},{yw:.1f}" for sl, x, y, sc, yw in mem))
+    return out
+
+
+def meadows():
+    g = generator()
+    J = json.load(open(MEADOWS_JSON, encoding="utf-8"))
+    L7 = json.load(open(BIOMES_JSON, encoding="utf-8")).get("list7", {})
+    # (every mesh named, checked before anything is written)
+    paths = [r[0] for bn, rows in J["entries"].items() if not bn.startswith("_") for r in rows]
+    paths += [p_ for gk in J["groups"] for p_ in gk["meshes"]]
+    missing = sorted({p_ for p_ in paths if not m10_mesh(p_)})
+    if missing: raise RuntimeError(f"977 meadows: meshes missing: {missing}")
+    bios = list(g.get_editor_property("wild_biomes"))
+    names = [B.get_editor_property("name") for B in bios]
+    for bn in J["entries"]:
+        if not bn.startswith("_") and bn not in names: raise RuntimeError(f"977 meadows: no biome {bn!r} on the generator")
+    took = 0; added = {}
+    for bi, B in enumerate(bios):
+        bn = B.get_editor_property("name")
+        fol = list(B.get_editor_property("foliage"))
+        # (an appended entry stands after every other: one made between them since would move the others' occurrences when taken off)
+        first = next((i for i, F in enumerate(fol) if F.get_editor_property("gate_only28")), len(fol))
+        if any(not F.get_editor_property("gate_only28") for F in fol[first:]):
+            REPORT.append(f"meadows: {bn}: an entry made after 977 meadows' last run stood behind its entries (run 977 meadows after the stages that append)")
+        kept = [F for F in fol if not F.get_editor_property("gate_only28")]
+        took += len(fol) - len(kept)
+        for r in J["entries"].get(bn, []):
+            path, kind, dens, hm, flags = r[:5]
+            kept.append(m10_entry(path, kind, dens, hm, flags, r[5] if len(r) > 5 else {}, L7))
+            added[bn] = added.get(bn, 0) + 1
+        B.set_editor_property("foliage", kept); bios[bi] = B
+    g.set_editor_property("wild_biomes", bios)
+    # (the groups: their designs drawn offline; each group's every mesh an appended entry of each of its biomes)
+    groups = []
+    rec = {"_doc": "Written by 977 meadows (PR 10) from meadows28.json's groups: each group's designs as the generator's WildGroups28 holds them, '<slot>,<dx m>,<dy m>,<scale>,<yaw>' a member, the slot an index into its meshes.", "groups": {}}
+    for gk in J["groups"]:
+        if gk.get("gate") not in GATES10: raise RuntimeError(f"977 meadows: group {gk['name']}'s gate {gk.get('gate')!r}")
+        for bn in gk["biomes"]:
+            if bn not in names: raise RuntimeError(f"977 meadows: group {gk['name']}'s biome {bn!r} is not on the generator")
+            have = {F.get_editor_property("mesh").get_path_name().split(".")[0] for F in bios[names.index(bn)].get_editor_property("foliage")
+                    if F.get_editor_property("gate_only28") and F.get_editor_property("mesh")}
+            lost = [p_ for p_ in gk["meshes"] if p_.split(".")[0] not in have]
+            if lost: raise RuntimeError(f"977 meadows: group {gk['name']}'s meshes {lost} are no appended entry of {bn}")
+        ds = m10_designs(gk)
+        nz = gk.get("noise", {}); sl = gk.get("slope", [0, 30])
+        Gp = unreal.RDWildGroup28()
+        for k_, v_ in (("name", gk["name"]), ("gate", gk["gate"]), ("biomes", list(gk["biomes"])), ("meshes", [m10_mesh(p_) for p_ in gk["meshes"]]), ("designs", ds),
+                       ("cell_m", float(gk["cell_m"])), ("chance", float(gk["chance"])), ("min_weight", float(gk.get("min_weight", 0.7))),
+                       ("noise_scale_m", float(nz.get("scale_m", 0.0))), ("noise_threshold", float(nz.get("threshold", 0.0))), ("noise_contrast", float(nz.get("contrast", 2.0))),
+                       ("slope_min_deg", float(sl[0])), ("slope_max_deg", float(sl[1])), ("water_m", float(gk.get("water_m", 0.0))), ("water_mul", float(gk.get("water_mul", 1.0))),
+                       ("landmark_m", float(gk.get("landmark_m", 0.0))), ("landmark_mul", float(gk.get("landmark_mul", 1.0))), ("path_m", float(gk.get("path_m", 4.0)))):
+            Gp.set_editor_property(k_, v_)
+        groups.append(Gp)
+        rec["groups"][gk["name"]] = {"meshes": gk["meshes"], "designs": ds, "members": [len(d_.split(";")) for d_ in ds]}
+    g.set_editor_property("wild_groups28", groups)
+    with open(DESIGNS_JSON, "w", encoding="utf-8", newline="\n") as f_:
+        json.dump(rec, f_, indent=1); f_.write("\n")
+    # (the rules: layers28.json's and its switches'; every gated key must name an entry now)
+    L28 = wild_layers28.load()
+    n = wild_layers28.apply(g, L28["rules"], REPORT, strict=True, gated=L28.get("gated28"))
+    gmiss = []
+    for gate, gr in L28.get("gated28", {}).items():
+        if gate.startswith("_"): continue
+        for key in gr:
+            if key.startswith("_"): continue
+            bs, mesh = wild_layers28.split_key(key)
+            if not any(B.get_editor_property("name").lower() in bs and wild_layers28._mesh_is(F.get_editor_property("mesh"), mesh)
+                       for B in g.get_editor_property("wild_biomes") for F in B.get_editor_property("foliage")):
+                gmiss.append(f"{gate}:{key}")
+    if gmiss: raise RuntimeError(f"977 meadows: gated keys naming no entry: {gmiss}")
+    g.modify(); les.save_current_level()
+    # (read back from the level as saved)
+    bk = {}; n_app = 0
+    for B in g.get_editor_property("wild_biomes"):
+        a = sum(1 for F in B.get_editor_property("foliage") if F.get_editor_property("gate_only28"))
+        q = sum(1 for F in B.get_editor_property("foliage") if str(F.get_editor_property("gate28")))
+        n_app += a
+        if a or q: bk[B.get_editor_property("name")] = f"{a} appended, {q} with a switch"
+    got = len(g.get_editor_property("wild_groups28"))
+    if got != len(groups): raise RuntimeError(f"977 meadows: {len(groups)} groups set, {got} read back")
+    if n_app != sum(added.values()): raise RuntimeError(f"977 meadows: {added} appended, {n_app} read back")
+    gd = ", ".join(f"{k}: {len(v['designs'])} designs of {min(v['members'])}-{max(v['members'])}" for k, v in rec["groups"].items())
+    REPORT.append(f"meadows: {took} earlier entries taken off, {added} appended; {got} groups ({gd}); {n} entries ruled; by biome {bk}")
+
+
 for part in PARTS:
     if part == "layers": layers()
     elif part == "trails": trails()
     elif part == "decals": decals()
     elif part == "wind": wind()
     elif part == "wind_off": wind_off()
+    elif part == "meadows": meadows()
     elif part == "rebuild": continue
     else: raise RuntimeError(f"977: unknown part {part!r}")
 

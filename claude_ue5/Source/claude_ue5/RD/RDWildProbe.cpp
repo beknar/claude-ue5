@@ -71,6 +71,7 @@ int32 URDWildProbeCommandlet::Main(const FString& Params)
 			if (R.StartsWith(TEXT("biomes=savannahs;")) && R.Contains(TEXT("name=dry riverbed"))) R = TEXT("biomes=savannahs;n=2;len=900-2200;w=14-24;d=1.4-2.4;wall=0.3;turn=9;name=dry riverbed");
 		UE_LOG(LogRDWildProbe, Display, TEXT("RDWILDPROBE -NoWorld28: the world before the list of 2026-12-14's PR 4 (%d biomes)"), Table.Num());
 	}
+	RDWildLandmarks28Set(W, Gen->WildLandmarkBiomes, Gen->RegionLandmarkLines15);          // (the list of 2026-12-14, PR 10: the landmarks' sites the world's own)
 	W.Init(Seed, Table);
 	UE_LOG(LogRDWildProbe, Display, TEXT("RDWILDPROBE the world made: seed %u, %d biomes, %d towns, %d roads, %d channels, %d crossroads, %.2f s"), Seed, W.Biomes.Num(), W.Towns.Num(), W.Roads.Num(), W.Channels.Num(), W.Crossroads.Num(), W.InitSeconds);
 	for (const FVector2D& Q : W.Crossroads) UE_LOG(LogRDWildProbe, Display, TEXT("RDWILDPROBE crossroads at (%.0f, %.0f)"), Q.X, Q.Y);
@@ -287,6 +288,7 @@ int32 URDWildProbeCommandlet::Main(const FString& Params)
 		// (the places, structures and scenery as the game's StartWild gives them: their clears take plants away)
 		W28.PoiKinds = Gen->WildPoiKinds; W28.PoiFill = Gen->WildPoiFill; W28.SiteKinds = Gen->WildSiteKinds; W28.SiteFill = Gen->WildSiteFill;
 		W28.SceneryKinds = Gen->WildSceneryKinds; W28.SceneryFill = Gen->WildSceneryFill;
+		W28.LandmarkBiomes28 = W.LandmarkBiomes28; W28.RegionLmBiomes28 = W.RegionLmBiomes28;          // (PR 10)
 		W28.Init(Seed, Bs);
 		FString Txt = FString::Printf(TEXT("seed|%u\nmap|%s\n"), Seed, *Map);
 		const double T1 = FPlatformTime::Seconds();
@@ -312,6 +314,7 @@ int32 URDWildProbeCommandlet::Main(const FString& Params)
 		W5.bPortSea = W.bPortSea; W5.ChannelRules = W.ChannelRules; W5.bTerraces15 = W.bTerraces15; W5.bTerraceGroundOff = W.bTerraceGroundOff;
 		W5.PoiKinds = Gen->WildPoiKinds; W5.PoiFill = Gen->WildPoiFill; W5.SiteKinds = Gen->WildSiteKinds; W5.SiteFill = Gen->WildSiteFill;
 		W5.SceneryKinds = Gen->WildSceneryKinds; W5.SceneryFill = Gen->WildSceneryFill;
+		W5.LandmarkBiomes28 = W.LandmarkBiomes28; W5.RegionLmBiomes28 = W.RegionLmBiomes28;          // (PR 10)
 		W5.Init(Seed, Table);
 		FString Txt = FString::Printf(TEXT("seed|%u\nmap|%s\n"), Seed, *Map);
 		const double T1 = FPlatformTime::Seconds();

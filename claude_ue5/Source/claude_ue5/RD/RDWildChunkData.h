@@ -25,6 +25,8 @@ struct FRDWLayers28
 		bool bAny = false;
 		/** (PR 3) a neighbourhood rule: the entry is scattered by FRDWScatter28 */
 		bool bNeigh = false;
+		/** (PR 10) an entry appended for a switch (FRDWildFoliage::bGateOnly28) whose switch is off: laid nowhere */
+		bool bOff = false;
 	};
 	TArray<TArray<FEntry>> By;          // [biome][entry], as WildBiomes
 	int32 Rules = 0;                    // entries with a rule
@@ -32,9 +34,30 @@ struct FRDWLayers28
 	/** (PR 3) entries with a neighbourhood rule, and the widest of each kind (m, capped): the margins the jobs look into */
 	int32 Neigh = 0;
 	float MaxLeastM = 0.f, MaxTreeM = 0.f, MaxWaterM = 0.f, MaxPathM = 0.f;
+	/** (PR 10, RDList28h.cpp) the switches on as the table was made (RDWildGates28: 1 rd.Grass28, 2 rd.Meadows28), the entries with a
+	 *  landmark rule and their widest reach (m), and the groups of the switches on, each resolved to its biomes' entries */
+	uint32 Gates = 0;
+	int32 Landmark = 0;
+	float MaxLandmarkM = 0.f;
+	struct FGroup
+	{
+		FString Name;
+		uint32 Salt = 0;
+		float CellM = 80.f, Chance = 0.2f, MinWeight = 0.7f, NoiseScaleM = 0.f, NoiseThreshold = 0.f, NoiseContrast = 2.f;
+		float SlopeMinDeg = 0.f, SlopeMaxDeg = 30.f, WaterM = 0.f, WaterMul = 1.f, LandmarkM = 0.f, LandmarkMul = 1.f, PathM = 4.f;
+		/** the design's reach (m: its farthest member's distance) */
+		float ReachM = 0.f;
+		TArray<int32> Biomes;
+		/** [biome of Biomes][slot]: the biome's entry of the slot's mesh (-1 none: that member left out) */
+		TArray<TArray<int32>> Entry;
+		struct FMember { int32 Slot = 0; float Dx = 0.f, Dy = 0.f, S = 1.f, Yaw = 0.f; };
+		TArray<TArray<FMember>> Designs;
+	};
+	TArray<FGroup> Groups;
 };
-/** a rule's factors at a point: the share kept (noise x height x slope), each part, the scale's multiplier and the colour's shift */
-struct FRDWLayer28Eval { float Keep = 1.f, Noise = 1.f, Height = 1.f, Slope = 1.f, Scale = 1.f, Tint = 0.f; };
+/** a rule's factors at a point: the share kept (noise x height x slope), each part, the scale's multiplier and the colour's shift; (PR 10)
+ *  Rise how much of a full rise the curve rule found (0-1) */
+struct FRDWLayer28Eval { float Keep = 1.f, Noise = 1.f, Height = 1.f, Slope = 1.f, Scale = 1.f, Tint = 0.f, Rise = 0.f; };
 FRDWLayer28Eval RDWildLayer28Eval(const FRDWildLayer28& L, uint32 Salt, double Xm, double Ym, float Hm, float SlopeDeg);
 
 /** a foliage entry's cells in a chunk of Cm metres: their spacing Sp (m) and Ng a side. bWhole (rd.WildLayers28 on, as the job was
@@ -47,8 +70,28 @@ inline void RDWildCells28(double Cm, float Density, bool bWhole, double& Sp, int
 	Ng = FMath::Max(1, FMath::RoundToInt(Cm / Sp));
 	Sp = Cm / Ng;
 }
-/** the table from a biome list (game thread: it reads the meshes' paths) */
-TSharedPtr<const FRDWLayers28, ESPMode::ThreadSafe> RDWildLayers28Build(const TArray<FRDWildBiome>& Biomes, int32 Version = 0);
+/** the table from a biome list (game thread: it reads the meshes' paths); (PR 10) Gates the switches on (an entry's gated rule, an
+ *  appended entry laid or not) and the groups of those switches */
+TSharedPtr<const FRDWLayers28, ESPMode::ThreadSafe> RDWildLayers28Build(const TArray<FRDWildBiome>& Biomes, int32 Version = 0, uint32 Gates = 0, const TArray<FRDWildGroup28>* Groups = nullptr);
+/** (PR 10, RDList28h.cpp) rd.Grass28 (bit 1) and rd.Meadows28 (bit 2) as they are now (game thread); a switch's bit by its name (0 none) */
+uint32 RDWildGates28();
+uint32 RDWildGateBit28(const FString& Gate);
+/** (PR 10) the groups of the switches on into the table, each design parsed and its meshes found among its biomes' entries */
+void RDWildGroups28Fill(FRDWLayers28& T, const TArray<FRDWildBiome>& Biomes, const TArray<FRDWildGroup28>& Groups, uint32 Gates);
+/** (PR 10) the landmark rule's share kept at a point, its landmarks' sites near (from LandmarksIn28 over the chunk and the reach) */
+float RDWildLandmark28Factor(const FRDWildLayer28& L, const TArray<FVector2D>& Sites, double X, double Y);
+/** (PR 10) the world's prevailing wind (a unit vector from its seed) and a lean of Deg down it */
+FVector2D RDWildPrevailing28(const FRDWildWorld& W);
+FQuat RDWildLean28(const FRDWildWorld& W, float Deg);
+/** (PR 10) a group's member as laid: its entry (biome, index), its world place (m), ground z (cm), scale and yaw */
+struct FRDWGroupMember28 { int32 Biome = -1, Foliage = -1; double X = 0.0, Y = 0.0; float Z = 0.f, S = 1.f, Yaw = 0.f; FVector N = FVector::UpVector; };
+/** (PR 10) a group's site in a cell of its kind: false when there is none; its members as laid (water, roads and steep ground left out),
+ *  its site (m) and Why ("ok" laid, else the rule that refused it: draw, continent, biome, water, road, terrace, field, ground, slope,
+ *  town, path, place, members) */
+bool RDWildGroupSite28(const FRDWildWorld& W, const FRDWLayers28& T, int32 Kind, int32 Ci, int32 Cj, bool bTrails, TArray<FRDWGroupMember28>& Out, FVector2D& Site, FString& Why);
+struct FRDWChunkData;
+/** (PR 10) a chunk's groups: every site in it of every kind the job's table has, its members into the chunk's instances */
+void RDWildGroups28Chunk(const FRDWildWorld& W, FRDWChunkData& D);
 /** rd.WildLayers28 (1 by default; 0: the rules ignored and the scatter's hash the entry's index, the wilds as before the list) */
 int32 RDWildLayers28Switch();
 
@@ -116,6 +159,9 @@ struct FRDWChunkData
 	int32 Ground28 = 0;
 	int32 Ground28Samples = 0;
 	double Ground28Ms = 0.0;
+	/** (PR 10, RDList28h.cpp) the groups laid in this job (their sites and members) and their time (ms) */
+	int32 Groups28Sites = 0, Groups28Members = 0;
+	double Groups28Ms = 0.0;
 };
 
 /** (PR 3) a chunk's cell of an entry with a neighbourhood rule: kept or not, and the rule's factors for its laying */

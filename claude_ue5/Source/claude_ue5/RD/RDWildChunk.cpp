@@ -341,6 +341,14 @@ void RDWildComputeChunk(const FRDWildWorld& W, FRDWChunkData& D)
 		}
 		return Best;
 	};
+	// (the list of 2026-12-14's PR 10 (RDList28h.cpp): the landmarks' sites within the widest landmark rule's reach of the chunk, when the job's
+	// table has one)
+	TArray<FVector2D> Lm28;
+	if (D.Layers28 != 0 && D.Rules28.IsValid() && D.Rules28->Landmark > 0)
+	{
+		const double Mr = D.Rules28->MaxLandmarkM + 1.0;
+		W.LandmarksIn28(FBox2D(FVector2D(X0 - Mr, Y0 - Mr), FVector2D(X0 + Cm + Mr, Y0 + Cm + Mr)), Lm28);
+	}
 	for (const auto& Kv : Present)
 	{
 		const int32 Bi = Kv.Key;
@@ -357,6 +365,8 @@ void RDWildComputeChunk(const FRDWildWorld& W, FRDWChunkData& D)
 			// (the list of 2026-12-14's PR 2 (RDList28a.cpp): with rd.WildLayers28 on as the job was asked, the entry's own salt (its biome, mesh
 			// and which of that mesh's entries) instead of its index, and its rules; off, nothing below differs from before)
 			const FRDWLayers28::FEntry* L28 = (D.Layers28 != 0 && D.Rules28.IsValid() && D.Rules28->By.IsValidIndex(Bi) && D.Rules28->By[Bi].IsValidIndex(Fi)) ? &D.Rules28->By[Bi][Fi] : nullptr;
+			// (PR 10, RDList28h.cpp: an entry appended for rd.Grass28 or rd.Meadows28 is laid only with its switch and the rules on)
+			if (F.bGateOnly28 && (!L28 || L28->bOff)) continue;
 			const FRDWildLayer28* R28 = L28 && L28->bAny ? &L28->L : nullptr;
 			FRDWChunkData::FInst Far28; Far28.Biome = Bi; Far28.Foliage = Fi; Far28.bNear = F.bNearOnly; Far28.bFar28 = true;
 			if (R28) { Ins.Cull28 = FMath::Max(0.f, R28->CullM) * 100.f; Far28.Cull28 = FMath::Clamp(R28->FarCullM, 0.f, 40.f) * 100.f; }
@@ -418,6 +428,8 @@ void RDWildComputeChunk(const FRDWildWorld& W, FRDWChunkData& D)
 						}
 						if (FRDWildWorld::Rand01(Wx, Wy, Hs + 4u) > Wb) continue;
 					}
+					// (PR 10: near the landmarks, a draw of the point's own after its other rules, whichever way they were decided)
+					if (R28 && R28->bUseLandmark && FRDWildWorld::Rand01(Wx, Wy, Hs + 0x2810u) > RDWildLandmark28Factor(*R28, Lm28, X0 + Lx, Y0 + Ly)) continue;
 					if (bTr28)
 					{
 						// (none within its distance of the edge, thinning to none taken past the soft band: a draw of the point's own)
@@ -438,6 +450,8 @@ void RDWildComputeChunk(const FRDWildWorld& W, FRDWChunkData& D)
 					if (R28) Sc *= E28.Scale;          // (the list of 2026-12-14: patches of tall and short)
 					const float Yaw = FRDWildWorld::Rand01(Wx, Wy, Hs + 6u) * 360.f;
 					FQuat Rq = FQuat(FVector::UpVector, FMath::DegreesToRadians(Yaw));
+					// (PR 10: on a rise, leaning down the prevailing wind by the curve rule's share of a full rise)
+					if (R28 && R28->bUseCurve && R28->CurveLeanDeg > 0.f && E28.Rise > 0.f) Rq = RDWildLean28(W, R28->CurveLeanDeg * E28.Rise) * Rq;
 					if (F.bAlign || RDScrub18Align(F)) Rq = FQuat::FindBetweenNormals(FVector::UpVector, FineN[I * Nv + J]) * Rq;
 					const FTransform Xf(Rq, FVector(Lx * 100.0, Ly * 100.0, Zc - F.Sink * Sc - RDScrub18ExtraSink(F, Sc, FineN[I * Nv + J])), FVector(Sc));
 					// (the list of 2026-12-14: a far form's share on its own component, culled farther; the colour's shift beside each)
@@ -449,6 +463,9 @@ void RDWildComputeChunk(const FRDWildWorld& W, FRDWChunkData& D)
 			if (Far28.X.Num() > 0) D.Inst.Add(MoveTemp(Far28));
 		}
 	}
+	// ---- the list of 2026-12-14's PR 10 (RDList28h.cpp): the groups of rd.Grass28 and rd.Meadows28 (outcrops, lone trees, clusters, a
+	// meadow's rock-and-bush groups) whose site is in the chunk, by the world's functions alone
+	if (D.Layers28 != 0 && D.Rules28.IsValid() && D.Rules28->Groups.Num() > 0) RDWildGroups28Chunk(W, D);
 	// ---- the list of 2026-11-07: "the farm terrain should have regular lines of crops, like corn, cabbages, potatoes,
 	// pumpkins": each field in the chunk planted in rows along its own way, RowM apart, a plant every StepM along a row (the
 	// crop's kinds mixed by their Density), on the world's grid of rows so that a field goes on across the chunks' edges; a

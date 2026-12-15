@@ -13431,3 +13431,544 @@ def step_wind28():
 
 
 STEPS["wind28"] = step_wind28
+
+
+# ------------------------------------------------------------------------------------------------ the list of 2026-12-14, PR 10: grasslands and meadows
+M28_KEYS = ["grass", "meadows", "layers", "gates", "groups", "appended", "laid", "landmark"]
+M28_R = 60.0          # (the instances read within this of the place's point, m)
+
+
+def m28_info():
+    p = str(G["gen"].get_wild_groups28_info()).split(";")
+    out = {}
+    for a, b in zip(M28_KEYS, p[0].split("|")):
+        try: out[a] = int(b)
+        except ValueError: out[a] = b
+    out["kinds"] = {q.split("|")[0]: q.split("|")[1:] for q in p[1:] if q}
+    return out
+
+
+def m28_at(x, y, r=8.0, full=False):
+    """the world's own measures at a point (GetWildMeadow28At): curvature at r, the paths' bed, water and landmark (full only), the wind,
+    the biome, its weight, the slope"""
+    p = str(G["gen"].get_wild_meadow28_at(x, y, r, full)).split("|")
+    if len(p) < 9: return None
+    return {"curve": float(p[0]), "path": float(p[1]), "water": float(p[2]), "lm": float(p[3]), "wind": (float(p[4]), float(p[5])),
+            "biome": p[6], "w": float(p[7]), "slope": float(p[8])}
+
+
+def m28_curve_lat(x, y, r, cache):
+    """the curvature as the scatter reads it (RDList28a.cpp's CurveAt): the exact value at a lattice of r / 2, bilinear between"""
+    st = r / 2.0; fx, fy = x / st, y / st; i, j = math.floor(fx), math.floor(fy); ax, ay = fx - i, fy - j
+    def c(a, b):
+        if (a, b) not in cache: cache[(a, b)] = m28_at(a * st, b * st, r)["curve"]
+        return cache[(a, b)]
+    return (c(i, j) * (1 - ax) + c(i + 1, j) * ax) * (1 - ay) + (c(i, j + 1) * (1 - ax) + c(i + 1, j + 1) * ax) * ay
+
+
+def m28_up(mesh, pt, r_m):
+    """every instance of the mesh ("" every mesh) within r_m of the point (she stands there) with its up vector: {(mesh, x, y): {...}}"""
+    out = {}
+    for ln in G["gen"].get_wild_grass28_lines(mesh, r_m + 300.0):
+        p = str(ln).split("|")
+        if len(p) < 9: continue
+        x, y = float(p[1]), float(p[2])
+        if math.hypot(x / 100.0 - pt[0], y / 100.0 - pt[1]) > r_m: continue
+        out[(p[0], p[1], p[2])] = {"mesh": p[0], "x": x, "y": y, "z": float(p[3]), "s": float(p[4]), "up": (float(p[5]), float(p[6]), float(p[7])), "cull": int(p[8])}
+    return out
+
+
+def m28_mesh_sets(g, gate):
+    """the meshes only the switch's appended entries lay (none of them elsewhere), and the meshes no switch touches and no entry's rule
+    reads the trees round it for (laid the same with the switch 0 and 1)"""
+    only, other, plain, ruled = set(), set(), set(), set()
+    for B in g.get_editor_property("wild_biomes"):
+        for F in B.get_editor_property("foliage"):
+            m = F.get_editor_property("mesh")
+            if not m: continue
+            n = m.get_name(); gt = str(F.get_editor_property("gate28"))
+            if F.get_editor_property("gate_only28") and gt == gate: only.add(n)
+            else: other.add(n)
+            if not gt and not F.get_editor_property("gate_only28"): plain.add(n)
+            else: ruled.add(n)
+            if F.get_editor_property("layer28").get_editor_property("use_trees"): ruled.add(n)
+    return only - other, plain - ruled
+
+
+def m28_sites(x, y, r_m, refused=False):
+    out = []
+    for ln in G["gen"].get_wild_groups28_sites(x, y, r_m, refused):
+        p = str(ln).split(";"); h = p[0].split("|")
+        if len(h) < 9: continue
+        mem = []
+        for q in p[1:]:
+            v = q.split(",")
+            if len(v) >= 5: mem.append({"mesh": v[0], "x": float(v[1]), "y": float(v[2]), "z": float(v[3]), "laid": v[4] == "1"})
+        out.append({"kind": h[0], "x": float(h[1]), "y": float(h[2]), "why": h[3], "planned": int(h[4]), "found": int(h[5]),
+                    "path": float(h[6]), "water": float(h[7]), "lm": float(h[8]), "members": mem})
+    return out
+
+
+def m28_disp(pts, cell_m=8.0, r_m=M28_R, at=(0.0, 0.0)):
+    """the dispersion index (variance over mean) of the counts in cell_m squares inside the disc: 1 at random, more in patches"""
+    n = int(r_m // cell_m); cnt = {}
+    for i in range(-n, n):
+        for j in range(-n, n):
+            if math.hypot((i + 0.5) * cell_m, (j + 0.5) * cell_m) <= r_m - cell_m: cnt[(i, j)] = 0
+    for x, y in pts:
+        k = (math.floor((x - at[0]) / cell_m), math.floor((y - at[1]) / cell_m))
+        if k in cnt: cnt[k] += 1
+    v = list(cnt.values())
+    if not v: return None
+    m = sum(v) / len(v)
+    return round(sum((a - m) ** 2 for a in v) / len(v) / m, 3) if m > 0 else None
+
+
+def m28_grid(pt, r_m=M28_R, step_m=6.0, full=False):
+    """the world's measures on a grid over the disc"""
+    out = []; n = int(r_m // step_m)
+    for i in range(-n, n + 1):
+        for j in range(-n, n + 1):
+            if math.hypot(i * step_m, j * step_m) > r_m: continue
+            a = m28_at(pt[0] + i * step_m, pt[1] + j * step_m, 8.0, full)
+            if a: out.append(a)
+    return out
+
+
+def m28_cover(tag, yaw):
+    """the ground's cover by plants ahead of her: base-colour pictures (her body and the HUD hidden) with the plants shown and hidden, the
+    camera at pitch -14 on her yaw; in a box round where the ground 5, 20 and 60 m ahead of her projects, the share of pixels whose luma
+    the plants change by more than 8. The pictures at the window's own size (shot_wait13's default)"""
+    cmd = lambda c: unreal.SystemLibrary.execute_console_command(G["w"], c)
+    hud = G["pc"].get_hud(); at = G["pawn"].get_actor_location(); out = {}
+    G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-14.0, yaw=yaw)); yield from rwait(1.0)
+    vs = unreal.WidgetLayoutLibrary.get_viewport_size(G["w"]); boxes = {}
+    for d in (5, 20, 60):
+        x, y = at.x / 100.0 + d * math.cos(math.radians(yaw)), at.y / 100.0 + d * math.sin(math.radians(yaw))
+        pr_ = unreal.GameplayStatics.project_world_to_screen(G["pc"], V(x * 100.0, y * 100.0, sample(x, y)["z"]), False)
+        ok_, sp = (pr_[0], pr_[1]) if isinstance(pr_, tuple) else (pr_ is not None, pr_)
+        if not ok_ or sp is None: continue
+        u, v = sp.x / max(vs.x, 1.0), sp.y / max(vs.y, 1.0)
+        if 0.05 < u < 0.95 and 0.05 < v < 0.95: boxes[d] = (u - 0.035, v - 0.03, u + 0.035, v + 0.03)
+    out["boxes"] = {d: [round(b, 3) for b in bx] for d, bx in boxes.items()}
+    G["pawn"].set_actor_hidden_in_game(True); hud.set_editor_property("show_hud", False)
+    cmd("r.BufferVisualizationTarget BaseColor"); cmd("ShowFlag.VisualizeBuffer 1"); yield from rwait(0.8)
+    try:
+        a = yield from shot_wait13(f"m28_{tag}_shown")
+        g28_plants(False); yield from rwait(0.8)
+        b = yield from shot_wait13(f"m28_{tag}_bare")
+    finally:
+        g28_plants(True); cmd("ShowFlag.VisualizeBuffer 0")
+        G["pawn"].set_actor_hidden_in_game(False); hud.set_editor_property("show_hud", True)
+    if a and b:
+        for d, bx in boxes.items():
+            la = [l for _, _, l in kit().lumas(a, bx, 1)]; lb = [l for _, _, l in kit().lumas(b, bx, 1)]
+            n = min(len(la), len(lb))
+            out[f"cover_{d}"] = round(sum(1 for i in range(n) if abs(la[i] - lb[i]) > 8.0) / max(1, n), 3)
+    return out
+
+
+def m28_find(pred, pt, rmax_m=3000.0, step_m=60.0):
+    """the nearest point round pt (rings step_m apart) whose sample pred accepts, or None"""
+    for k in range(1, int(rmax_m / step_m)):
+        r = k * step_m; n = max(8, int(2 * math.pi * r / step_m))
+        for i in range(n):
+            a = 2 * math.pi * i / n; x, y = pt[0] + r * math.cos(a), pt[1] + r * math.sin(a)
+            if pred(x, y): return (x, y)
+        if k % 4 == 0: yield
+    return None
+
+
+def m28_switch(cv, sw):
+    q27_cvar(cv, sw); G["gen"].refresh_wild_layers28()
+
+
+def m28_common(g, cv, gate, pt, rc, sw, only, plain):
+    """at the place (she put there with the switch sw): every instance within 60 m, the switch's own meshes, the plain meshes' lines"""
+    rc[f"info_{sw}"] = m28_info()
+    lines = l28_lines("", pt, M28_R)
+    rc[f"n_{sw}"] = len(lines)
+    rc[f"only_{sw}"] = sum(1 for k in lines if k[0] in only)
+    rc[f"plain_lines_{sw}"] = sorted(v["line"] for k, v in lines.items() if k[0] in plain)
+    rc[f"compute_ms_{sw}"] = state().get("compute_ms")
+    return lines
+
+
+def m28_groups_judge(rc, sites1, kinds, conds, tag):
+    """the groups' sites as the table decides them, their members found laid within 30 cm"""
+    ok_sites = [s for s in sites1 if s["why"] == "ok" and s["kind"] in kinds]
+    rc["sites"] = {k: sum(1 for s in ok_sites if s["kind"] == k) for k in kinds}
+    mem = sum(s["planned"] for s in ok_sites); found = sum(s["found"] for s in ok_sites)
+    rc["members_planned"] = mem; rc["members_found"] = found
+    rc["sites_sample"] = [{k: s[k] for k in ("kind", "x", "y", "planned", "found", "path", "water")} for s in ok_sites[:12]]
+    conds[f"{tag}_members_laid"] = mem > 0 and found >= 0.95 * mem
+    conds[f"{tag}_off_paths"] = all(s["path"] >= 4.0 for s in ok_sites)
+    return ok_sites
+
+
+def m28_tree_shot(g, cv, site, rc, conds):
+    """a lone tree pictured from about 900 m, with the switch 0 and 1: its instance (laid with 1, none with 0) and its box's change"""
+    tx, ty = site["x"], site["y"]; mem = site["members"][0] if site["members"] else None
+    rc["tree"] = {"at": [round(tx), round(ty)], "mesh": mem["mesh"] if mem else None}
+    hT = sample(tx, ty)["h"]
+    best = None
+    for k in range(16):
+        a = 2 * math.pi * k / 16; px, py = tx + 900.0 * math.cos(a), ty + 900.0 * math.sin(a)
+        s = sample(px, py)
+        if s["water"] > 0 or s["road"] > 0.1: continue
+        eye = s["h"] + 2.0; top = hT + 8.0
+        if all(sample(px + (tx - px) * t, py + (ty - py) * t)["h"] <= eye + (top - eye) * t - 1.0 for t in [i / 20.0 for i in range(1, 20)]):
+            best = (px, py); break
+    rc["tree"]["stand"] = [round(best[0]), round(best[1])] if best else None
+    if not best or not mem: conds["tree_stand_found"] = False; return
+    shots = {}; inst = {}
+    hud = G["pc"].get_hud()
+    for sw in (0, 1):
+        m28_switch(cv, sw)
+        yield from l28_put(best)
+        here = G["pawn"].get_actor_location()
+        inst[sw] = [ln for ln in g.get_wild_grass28_lines(mem["mesh"], 1000.0) if math.hypot(float(str(ln).split("|")[1]) / 100.0 - mem["x"], float(str(ln).split("|")[2]) / 100.0 - mem["y"]) < 0.5]
+        yaw = math.degrees(math.atan2(ty - best[1], tx - best[0]))
+        dist = math.hypot(tx - best[0], ty - best[1])
+        pitch = math.degrees(math.atan2((sample(tx, ty)["z"] + 600.0) - (here.z + 150.0), dist * 100.0))
+        G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=pitch, yaw=yaw)); yield from rwait(1.5)
+        G["pawn"].set_actor_hidden_in_game(True); hud.set_editor_property("show_hud", False)
+        try:
+            shots[sw] = yield from shot_wait13(f"m28_tree_{sw}")
+            vs = unreal.WidgetLayoutLibrary.get_viewport_size(G["w"])
+            def pj(z):
+                pr_ = unreal.GameplayStatics.project_world_to_screen(G["pc"], V(tx * 100.0, ty * 100.0, z), False)
+                ok_, sp = (pr_[0], pr_[1]) if isinstance(pr_, tuple) else (pr_ is not None, pr_)
+                return (sp.x, sp.y) if ok_ and sp is not None else None
+            zb = sample(tx, ty)["z"]; b0, b1 = pj(zb), pj(zb + 1300.0)
+            rc["tree"][f"screen_{sw}"] = [b0, b1, [vs.x, vs.y]]
+        finally:
+            G["pawn"].set_actor_hidden_in_game(False); hud.set_editor_property("show_hud", True)
+    rc["tree"]["inst"] = {sw: [str(x) for x in inst[sw]] for sw in (0, 1)}
+    sc = rc["tree"].get("screen_1")
+    conds["tree_laid_1"] = len(inst[1]) == 1 and int(str(inst[1][0]).split("|")[8]) >= 100000
+    conds["tree_absent_0"] = len(inst[0]) == 0
+    if shots.get(0) and shots.get(1) and sc and sc[0] and sc[1]:
+        # (the shot is at the window's size; the projection in the viewport's pixels: scaled to the picture's 1280 x 720)
+        fx, fy = 1280.0 / max(sc[2][0], 1.0), 720.0 / max(sc[2][1], 1.0)
+        u = sc[0][0] * fx; v0, v1 = sc[1][1] * fy, sc[0][1] * fy
+        hgt = max(6.0, v1 - v0); half = max(4.0, 0.35 * hgt)
+        box = (int(u - half), int(v0 - 2), int(u + half + 1), int(v1 + 2))
+        side = (box[0] + int(4 * 2 * half), box[1], box[2] + int(4 * 2 * half), box[3])
+        def bdiff(bx):
+            pa, pb = kit().pixels(shots[0], bx), kit().pixels(shots[1], bx)
+            n = sum(len(r) for r in pa)
+            return sum(abs(x - y) for ra, rb in zip(pa, pb) for x, y in zip(ra, rb)) / max(1, n)
+        rc["tree"]["box_px"] = list(box); rc["tree"]["box_diff"] = round(bdiff(box), 2); rc["tree"]["side_diff"] = round(bdiff(side), 2)
+        conds["tree_seen_1km"] = rc["tree"]["box_diff"] >= 4.0 and rc["tree"]["box_diff"] >= 2.5 * rc["tree"]["side_diff"]
+    else:
+        conds["tree_seen_1km"] = False
+
+
+def step_grass28():
+    """the list of 2026-12-14's PR 10 (RD/RDList28h.cpp, rd.Grass28, 977 meadows, meadows28.json, layers28.json's "gated28"): the
+    grasslands and plains. rd.WildLayers28 1 throughout; at a grassland's and a plains' point (find_biome_point) the chunks made with
+    rd.Grass28 0, then 1 (l28_put), every instance read within 60 m. Ok:
+      switch:     with 0 none of the switch's own meshes (laid only by its appended entries) and no group in the table, with 1 some at
+                  both places; the meshes no switch touches laid exactly the same both ways;
+      heights:    the short grass (SM_GrassMeadows2) on the rises and steeper slopes: its share there (slope 6 degrees or more, or a rise
+                  of 0.1 m at 8 m) 0.15 over the ground's own share (a 6 m grid of the disc); the tall grass (SM_Grass_3, the plains'
+                  SM_FieldGrass_01a) on the flats and hollows: its share there (under 8 degrees, curvature 0 or more) 0.1 over the ground's;
+      lean:       SM_Grass_2's instances laid both ways: the angle between their up vectors is the rule's lean (9 degrees times the rise
+                  the scatter reads, CurveAt's lattice), within 1 degree for 85 % of those leaning 3 degrees or more, under 0.1 for 95 %
+                  of those on no rise, leaning down the world's prevailing wind (the mean cosine 0.9 or more), and shorter (scale ratio
+                  as the rule: 1 to 0.6 by the rise, within 0.02 for 85 %); at least 20 leaning;
+      flowers:    SM_flower_01 / SM_flower_03 and SM_CommonYellow in patches with 1 (dispersion index on 8 m squares 1.8 or more, 30 or
+                  more plants);
+      groups:     within 700 m the outcrops' and trees' sites the table decides (GetWildGroups28Sites): with 1 at least two outcrops and
+                  one lone tree or cluster over both places, 95 % of their members found laid (within 30 cm), every site 4 m or more off
+                  a road's, track's or trail's bed, 80 % of the outcrops of three to seven rocks; with 0 none;
+      water:      by a lake's or river's water in those biomes (the nearest within 3 km): the detail (lupins, the flowers) within 15 m of
+                  the water against beyond 30 m, by the dry ground's share of each (a 4 m grid): 3 times as dense or more with 1; every
+                  lupin within 22 m of the water;
+      landmarks:  the world's landmark sites within 8 km agree with the generator's (WildTowerSite13, RegionLandmarkOf15) one by one;
+                  at the nearest in those biomes, daisies laid with 1 (10 or more), none with 0, every one within 172 m of a landmark;
+      cover:      the plants' cover of the ground in base-colour pictures 5, 20 and 60 m ahead: with 1 at 5 and 20 m 0.35 or more and no
+                  more than 0.1 under the switch 0's (the 60 m one recorded: the grass's cull);
+      lone tree:  a lone tree's site 900 m from her, the ground between not hiding it: its instance laid with 1 (its cull 1000 m or
+                  more), none with 0, its box in the pictures changed 4 or more and 2.5 times a box beside it.
+    The switches, the hour, the weather and her place are put back"""
+    g = G["gen"]; res = {"places": {}}; ok = False; quiet(True); conds = {}
+    sw0 = unreal.SystemLibrary.get_console_variable_int_value("rd.Grass28"); lay0 = unreal.SystemLibrary.get_console_variable_int_value("rd.WildLayers28")
+    hour0 = g.get_town_hour(); start = G["pawn"].get_actor_location()
+    try:
+        yield from wait_ready(90)
+        g.set_town_hour(12.0); g.set_weather(1, True)
+        q27_cvar("rd.WildLayers28", 1)
+        only, plain = m28_mesh_sets(g, "Grass28")
+        res["only_meshes"] = sorted(only); res["plain_meshes"] = len(plain)
+        # ---- the landmarks: the world's sites against the generator's
+        home = find_biome_point("grasslands") or find_biome_point("plains")
+        lms = [str(x).split("|") for x in g.get_wild_landmarks28(home[0], home[1], 8000.0)] if home else []
+        res["landmarks"] = {"n": len(lms), "disagree": [l for l in lms if l[3] != "1"]}
+        conds["landmarks_agree"] = len(lms) > 0 and not res["landmarks"]["disagree"]
+        trees_sites = []
+        for bn, tall in (("grasslands", "SM_Grass_3"), ("plains", "SM_FieldGrass_01a")):
+            pt = find_biome_point(bn); rc = res["places"].setdefault(bn, {"at": [round(pt[0]), round(pt[1])] if pt else None})
+            if not pt: conds[f"{bn}_found"] = False; continue
+            G["l28_pt"] = pt
+            L = {}; U = {}
+            for sw in (0, 1):
+                m28_switch("rd.Grass28", sw)
+                yield from l28_put(pt)
+                L[sw] = m28_common(g, "rd.Grass28", "Grass28", pt, rc, sw, only, plain)
+                U[sw] = m28_up("SM_Grass_2", pt, M28_R)
+                if sw == 0:
+                    rc["sites_0"] = sum(1 for s in m28_sites(pt[0], pt[1], 700.0) if s["kind"] in ("outcrop", "lone_tree", "tree_cluster"))
+                    rc["cover_0"] = yield from m28_cover(f"{bn}_0", 30.0)
+                else:
+                    sites = m28_sites(pt[0], pt[1], 700.0)
+                    trees_sites += [s for s in sites if s["why"] == "ok" and s["kind"] in ("lone_tree", "tree_cluster")]
+                    rc["outcrop_sizes"] = [s["planned"] for s in sites if s["why"] == "ok" and s["kind"] == "outcrop"]
+                    m28_groups_judge(rc, sites, ("outcrop", "lone_tree", "tree_cluster"), conds, bn)
+                    rc["cover_1"] = yield from m28_cover(f"{bn}_1", 30.0)
+            # (the other switch's groups stay in the table: only this switch's are asked about)
+            conds[f"{bn}_off_none"] = rc["only_0"] == 0 and not set(rc["info_0"]["kinds"]) & set(("outcrop", "lone_tree", "tree_cluster")) and rc["sites_0"] == 0 and not (rc["info_0"]["gates"] & 1)
+            conds[f"{bn}_on_some"] = rc["only_1"] > 0 and set(("outcrop", "lone_tree", "tree_cluster")) <= set(rc["info_1"]["kinds"]) and bool(rc["info_1"]["gates"] & 1)
+            conds[f"{bn}_plain_same"] = rc["plain_lines_0"] == rc["plain_lines_1"]
+            rc["plain_n"] = len(rc["plain_lines_0"]); rc.pop("plain_lines_0"); rc.pop("plain_lines_1")
+            # (heights by slope and rise, against the ground's own shares)
+            grid = m28_grid(pt); yield
+            gs_rise = sum(1 for a in grid if a["slope"] >= 6.0 or a["curve"] <= -0.1) / max(1, len(grid))
+            gs_flat = sum(1 for a in grid if a["slope"] < 8.0 and a["curve"] >= 0.0) / max(1, len(grid))
+            def share(mesh, f):
+                vs_ = [v for k, v in L[1].items() if k[0] == mesh][:300]
+                ms = [m28_at(v["x"] / 100.0, v["y"] / 100.0) for v in vs_]
+                return (sum(1 for a in ms if a and f(a)) / max(1, len(ms)), len(ms))
+            sh, nsh = share("SM_GrassMeadows2", lambda a: a["slope"] >= 6.0 or a["curve"] <= -0.1)
+            tl, ntl = share(tall, lambda a: a["slope"] < 8.0 and a["curve"] >= 0.0)
+            rc["heights"] = {"ground_rise": round(gs_rise, 3), "short_rise": round(sh, 3), "short_n": nsh, "ground_flat": round(gs_flat, 3), "tall_flat": round(tl, 3), "tall_n": ntl}
+            conds[f"{bn}_short_on_rises"] = nsh >= 20 and sh >= gs_rise + 0.15
+            conds[f"{bn}_tall_on_flats"] = ntl >= 20 and tl >= min(1.0, gs_flat + 0.1) - 1e-6
+            yield
+            # (the lean: the same plants both ways)
+            cache = {}; wind = m28_at(pt[0], pt[1])["wind"]; lean_ok = rest_ok = n_lean = n_rest = 0; cos_ = []; sc_ok = 0
+            for k, v1 in list(U[1].items())[:600]:
+                v0 = U[0].get(k)
+                if not v0: continue
+                cv = m28_curve_lat(v1["x"] / 100.0, v1["y"] / 100.0, 8.0, cache)
+                rise = min(1.0, max(0.0, -cv / 0.35)); exp_ = 9.0 * rise
+                a0, a1 = v0["up"], v1["up"]
+                ang = math.degrees(math.acos(max(-1.0, min(1.0, sum(p * q for p, q in zip(a0, a1))))))
+                if exp_ >= 3.0:
+                    n_lean += 1; lean_ok += abs(ang - exp_) <= 1.0
+                    dx, dy = a1[0] - a0[0], a1[1] - a0[1]; dl = math.hypot(dx, dy)
+                    if dl > 1e-6: cos_.append((dx * wind[0] + dy * wind[1]) / dl)
+                    sc_ok += abs(v1["s"] / max(1e-6, v0["s"]) - (1.0 + (0.6 - 1.0) * rise)) <= 0.02
+                elif rise <= 0.0:
+                    n_rest += 1; rest_ok += ang < 0.1
+            rc["lean"] = {"n_lean": n_lean, "lean_ok": lean_ok, "n_rest": n_rest, "rest_ok": rest_ok, "cos_mean": round(sum(cos_) / len(cos_), 3) if cos_ else None, "scale_ok": sc_ok}
+            conds[f"{bn}_lean"] = n_lean >= 20 and lean_ok >= 0.85 * n_lean and (n_rest == 0 or rest_ok >= 0.95 * n_rest) and cos_ and sum(cos_) / len(cos_) >= 0.9 and sc_ok >= 0.85 * n_lean
+            # (the flowers in patches)
+            fl = [(v["x"] / 100.0, v["y"] / 100.0) for k, v in L[1].items() if k[0] in ("SM_flower_01", "SM_flower_03", "SM_CommonYellow")]
+            rc["flowers"] = {"n_1": len(fl), "disp_1": m28_disp(fl, at=pt),
+                             "disp_0": m28_disp([(v["x"] / 100.0, v["y"] / 100.0) for k, v in L[0].items() if k[0] in ("SM_flower_01", "SM_flower_03")], at=pt)}
+            conds[f"{bn}_flower_patches"] = len(fl) >= 30 and (rc["flowers"]["disp_1"] or 0) >= 1.8
+            yield
+        allsites = sum(sum(r.get("sites", {}).values()) for r in res["places"].values())
+        conds["outcrops_found"] = sum(r.get("sites", {}).get("outcrop", 0) for r in res["places"].values()) >= 2
+        conds["trees_found"] = len(trees_sites) >= 1
+        sizes = [n for r in res["places"].values() for n in r.get("outcrop_sizes", [])]
+        conds["outcrop_sizes"] = bool(sizes) and all(1 <= n <= 7 for n in sizes) and sum(1 for n in sizes if 3 <= n <= 7) >= 0.8 * len(sizes)
+        res["sites_total"] = allsites
+        # ---- the detail by the water
+        rw = res["water"] = {}
+        wp = None
+        if home:
+            wp = yield from m28_find(lambda x, y: sample(x, y)["water"] in (2.0, 3.0) and all(sample(x + dx, y + dy)["biome"] in ("grasslands", "plains") for dx, dy in ((40, 0), (-40, 0), (0, 40), (0, -40))), home, 4000.0, 60.0)
+        rw["at"] = [round(wp[0]), round(wp[1])] if wp else None
+        conds["water_found"] = wp is not None
+        if wp:
+            grid = m28_grid(wp, M28_R, 4.0, True); yield
+            near_a = sum(1 for a in grid if 0.0 < a["water"] <= 15.0); far_a = sum(1 for a in grid if a["water"] > 30.0)
+            rw["grid_near"] = near_a; rw["grid_far"] = far_a
+            for sw in (0, 1):
+                m28_switch("rd.Grass28", sw)
+                yield from l28_put(wp)
+                det = [v for k, v in l28_lines("", wp, M28_R).items() if k[0] in ("SM_Lupin1", "SM_flower_01", "SM_flower_03", "SM_CommonYellow")]
+                wd = [(k_, m28_at(v["x"] / 100.0, v["y"] / 100.0, 8.0, True)["water"]) for k_, v in enumerate(det)]
+                n_near = sum(1 for _, d in wd if 0.0 < d <= 15.0); n_far = sum(1 for _, d in wd if d > 30.0)
+                dens = lambda n, a: n / max(1, a)
+                rw[f"near_{sw}"] = n_near; rw[f"far_{sw}"] = n_far
+                rw[f"ratio_{sw}"] = round(dens(n_near, near_a) / max(1e-6, dens(n_far, far_a)), 2) if far_a and near_a else None
+                if sw == 1:
+                    lup = [m28_at(v["x"] / 100.0, v["y"] / 100.0, 8.0, True)["water"] for k, v in l28_lines("SM_Lupin1", wp, M28_R).items()]
+                    rw["lupins"] = len(lup); rw["lupins_far"] = sum(1 for d in lup if d > 22.0)
+                yield
+            conds["water_detail"] = near_a > 0 and far_a > 0 and (rw.get("ratio_1") or 0) >= 3.0
+            conds["lupins_by_water"] = rw.get("lupins", 0) > 0 and rw.get("lupins_far", 1) == 0
+        # ---- the detail at a landmark
+        rl = res["landmark"] = {}
+        cand = sorted((math.hypot(float(l[1]) - home[0], float(l[2]) - home[1]), float(l[1]), float(l[2])) for l in lms
+                      if sample(float(l[1]), float(l[2]))["biome"] in ("grasslands", "plains")) if home else []
+        if cand:
+            _, lx, ly = cand[0]
+            d_ = math.hypot(home[0] - lx, home[1] - ly) or 1.0
+            stand = (lx + (home[0] - lx) / d_ * 40.0, ly + (home[1] - ly) / d_ * 40.0); rl["at"] = [round(lx), round(ly)]
+            for sw in (0, 1):
+                m28_switch("rd.Grass28", sw)
+                yield from l28_put(stand)
+                ds = l28_lines("SM_Daisy", stand, 120.0)
+                rl[f"daisies_{sw}"] = len(ds)
+                if sw == 1:
+                    rl["daisy_lm_max"] = round(max([m28_at(v["x"] / 100.0, v["y"] / 100.0, 8.0, True)["lm"] for v in ds.values()] or [0.0]), 1)
+            conds["landmark_detail"] = rl.get("daisies_1", 0) >= 10 and rl.get("daisies_0", 1) == 0 and rl.get("daisy_lm_max", 999) <= 172.0
+        else:
+            conds["landmark_found"] = False
+        # ---- the cover
+        for bn, rc in res["places"].items():
+            c0, c1 = rc.get("cover_0", {}), rc.get("cover_1", {})
+            conds[f"{bn}_cover"] = all(c1.get(f"cover_{d}", 0) >= 0.35 and c1.get(f"cover_{d}", 0) >= c0.get(f"cover_{d}", 1) - 0.1 for d in (5, 20))
+        # ---- a lone tree from 900 m
+        lone = [s for s in trees_sites if s["kind"] == "lone_tree" and s["members"]]
+        if lone: yield from m28_tree_shot(g, "rd.Grass28", lone[0], res, conds)
+        else: conds["lone_tree_found"] = False
+        res["failed"] = [k for k, v in conds.items() if not v]
+        ok = not res["failed"]
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        try:
+            q27_cvar("rd.Grass28", sw0); q27_cvar("rd.WildLayers28", lay0); g.refresh_wild_layers28()
+            unreal.SystemLibrary.execute_console_command(G["w"], "ShowFlag.VisualizeBuffer 0")
+            g28_plants(True); G["pawn"].set_actor_hidden_in_game(False); G["pc"].get_hud().set_editor_property("show_hud", True)
+            g.set_town_hour(hour0 if hour0 >= 0 else 12.0); g.set_weather(1, True)
+            g.wild_drop_all(); g.wild_put_her(start.x / 100.0, start.y / 100.0)
+        except Exception: pass
+        quiet(False)
+    res["conds"] = conds; res.setdefault("failed", [])
+    step_result("grass28", ok and "error" not in res, **res)
+    yield from wait_chunks(30, 40)
+
+
+STEPS["grass28"] = step_grass28
+
+
+def step_meadow28():
+    """the list of 2026-12-14's PR 10 (RD/RDList28h.cpp, rd.Meadows28, 977 meadows): the meadows. rd.WildLayers28 1 throughout; at a
+    meadow's point by a road (find_biome_point, then the nearest point 3 km round with a road's bed) the chunks made with rd.Meadows28 0,
+    then 1, every instance read within 60 m (the beeches within 900 m, the rocks and shrubs within 150 m). Ok:
+      switch:      as grass28's (none of the switch's own meshes with 0, some with 1; the untouched meshes the same);
+      hollows:     the lush short grass (SM_GrassMeadows1) in the hollows: its share at a curvature over 0.03 m (8 m, the scatter's
+                   lattice) 0.15 over the ground's own share; SM_Grass_2 thinned there (its count in hollows over 0.1 m with 1 at most
+                   0.85 of 0's) and kept on the rises (0.9 or more of 0's on rises under -0.1 m);
+      flowers:     the meadow's four flowers' share in hollows with 1 at least 0.05 over 0's; the wildflowers (SM_FlowerMeadow1/3,
+                   SM_Lupin2) in patches (dispersion index 1.8 or more, 30 or more);
+      colour:      SM_GrassMeadows3, the second green, in patches (dispersion index 1.8 or more, 30 or more);
+      steep:       the rocks and shrubs (SM_Stone2, the gorse, the four bushes) within 150 m on slopes of 4 degrees or more for 85 % with 1
+                   (the meadows' own start 7, soft 3), and that share 0.2 over 0's when 0 had 10 or more;
+      groves:      the beeches within 900 m with 1 at most 0.4 of 0's (10 or more with 0), every one with 1 where one stood with 0;
+      paths:       the grass and flowers within 0.8 m of a road's, track's or trail's bed: 10 or more with 0, at most 5 % of that with 1;
+      groups:      the rock-and-bush groups within 900 m: one or more with 1, 95 % of their members found laid, each with a rock and a
+                   bush, 4 m or more off the paths; none with 0;
+      cover:       as grass28's, at 5 and 20 m.
+    The switches, the hour, the weather and her place are put back"""
+    g = G["gen"]; res = {}; ok = False; quiet(True); conds = {}
+    sw0 = unreal.SystemLibrary.get_console_variable_int_value("rd.Meadows28"); lay0 = unreal.SystemLibrary.get_console_variable_int_value("rd.WildLayers28")
+    hour0 = g.get_town_hour(); start = G["pawn"].get_actor_location()
+    try:
+        yield from wait_ready(90)
+        g.set_town_hour(12.0); g.set_weather(1, True)
+        q27_cvar("rd.WildLayers28", 1)
+        only, plain = m28_mesh_sets(g, "Meadows28")
+        res["only_meshes"] = sorted(only); res["plain_meshes"] = len(plain)
+        mp = find_biome_point("meadows")
+        res["meadow"] = [round(mp[0]), round(mp[1])] if mp else None
+        if not mp: raise RuntimeError("no meadow found")
+        pt = yield from m28_find(lambda x, y: sample(x, y)["biome"] == "meadows" and 0.2 < sample(x, y)["road"] < 0.9 and sample(x + 50, y)["biome"] == "meadows", mp, 3000.0, 40.0)
+        pt = pt or mp; res["at"] = [round(pt[0]), round(pt[1])]; G["l28_pt"] = pt
+        L = {}; F = {}; T = {}
+        for sw in (0, 1):
+            m28_switch("rd.Meadows28", sw)
+            yield from l28_put(pt)
+            L[sw] = m28_common(g, "rd.Meadows28", "Meadows28", pt, res, sw, only, plain)
+            F[sw] = l28_lines("", pt, 150.0)
+            T[sw] = m28_up("SM_EuropeanBeech_M_01", pt, 900.0)
+            res[f"sites_{sw}"] = [s for s in m28_sites(pt[0], pt[1], 900.0) if s["kind"] == "rock_bush"]
+            res[f"cover_{sw}"] = yield from m28_cover(f"meadow_{sw}", 30.0)
+        conds["off_none"] = res["only_0"] == 0 and "rock_bush" not in res["info_0"]["kinds"] and not res["sites_0"] and not (res["info_0"]["gates"] & 2)
+        conds["on_some"] = res["only_1"] > 0 and "rock_bush" in res["info_1"]["kinds"] and bool(res["info_1"]["gates"] & 2)
+        conds["plain_same"] = res["plain_lines_0"] == res["plain_lines_1"]
+        res["plain_n"] = len(res["plain_lines_0"]); res.pop("plain_lines_0"); res.pop("plain_lines_1")
+        cache = {}
+        def curve(v): return m28_curve_lat(v["x"] / 100.0, v["y"] / 100.0, 8.0, cache)
+        # (the hollows)
+        grid = m28_grid(pt); yield
+        g_hol = sum(1 for a in grid if a["curve"] > 0.03) / max(1, len(grid))
+        lush = [curve(v) for k, v in L[1].items() if k[0] == "SM_GrassMeadows1"][:400]
+        res["hollows"] = {"ground": round(g_hol, 3), "lush": round(sum(1 for c in lush if c > 0.03) / max(1, len(lush)), 3), "lush_n": len(lush)}
+        conds["lush_in_hollows"] = len(lush) >= 20 and res["hollows"]["lush"] >= g_hol + 0.15
+        def count(sw, mesh, f): return sum(1 for k, v in L[sw].items() if k[0] == mesh and f(curve(v)))
+        h0, h1 = count(0, "SM_Grass_2", lambda c: c > 0.1), count(1, "SM_Grass_2", lambda c: c > 0.1)
+        r0, r1 = count(0, "SM_Grass_2", lambda c: c < -0.1), count(1, "SM_Grass_2", lambda c: c < -0.1)
+        res["grass2"] = {"hollow_0": h0, "hollow_1": h1, "rise_0": r0, "rise_1": r1}
+        conds["grass_thinned_in_hollows"] = h0 >= 20 and h1 <= 0.85 * h0
+        conds["grass_kept_on_rises"] = r0 == 0 or r1 >= 0.9 * r0
+        yield
+        # (the flowers)
+        four = ("SM_flower_01", "SM_flower_02", "SM_flower_03", "SM_flower_04")
+        fs = {sw: [curve(v) for k, v in L[sw].items() if k[0] in four][:500] for sw in (0, 1)}
+        res["flowers"] = {f"hollow_share_{sw}": round(sum(1 for c in fs[sw] if c > 0.03) / max(1, len(fs[sw])), 3) for sw in (0, 1)}
+        res["flowers"].update({f"n_{sw}": len(fs[sw]) for sw in (0, 1)})
+        conds["flowers_to_hollows"] = len(fs[1]) >= 20 and res["flowers"]["hollow_share_1"] >= res["flowers"]["hollow_share_0"] + 0.05
+        wild = [(v["x"] / 100.0, v["y"] / 100.0) for k, v in L[1].items() if k[0] in ("SM_FlowerMeadow1", "SM_FlowerMeadow3", "SM_Lupin2")]
+        res["wildflowers"] = {"n": len(wild), "disp": m28_disp(wild, at=pt)}
+        conds["wildflower_patches"] = len(wild) >= 30 and (res["wildflowers"]["disp"] or 0) >= 1.8
+        green = [(v["x"] / 100.0, v["y"] / 100.0) for k, v in L[1].items() if k[0] == "SM_GrassMeadows3"]
+        res["green2"] = {"n": len(green), "disp": m28_disp(green, at=pt)}
+        conds["colour_patches"] = len(green) >= 30 and (res["green2"]["disp"] or 0) >= 1.8
+        yield
+        # (the rocks and shrubs on the steeper slopes)
+        steep_m = ("SM_Stone2", "SM_GorseBushFlowerSmall_01", "SM_Bush01", "SM_Bush02", "SM_bush", "SM_Bush_02")
+        st = {}
+        for sw in (0, 1):
+            sl = [m28_at(v["x"] / 100.0, v["y"] / 100.0)["slope"] for k, v in F[sw].items() if k[0] in steep_m]
+            st[sw] = (sum(1 for s in sl if s >= 4.0) / max(1, len(sl)), len(sl))
+        res["steep"] = {f"share_{sw}": round(st[sw][0], 3) for sw in (0, 1)}; res["steep"].update({f"n_{sw}": st[sw][1] for sw in (0, 1)})
+        conds["rocks_on_slopes"] = st[1][1] > 0 and st[1][0] >= 0.85 and (st[0][1] < 10 or st[1][0] >= st[0][0] + 0.2)
+        # (the groves)
+        res["groves"] = {"n_0": len(T[0]), "n_1": len(T[1]), "new_1": sum(1 for k in T[1] if k not in T[0])}
+        conds["groves_sparse"] = len(T[0]) >= 10 and len(T[1]) <= 0.4 * len(T[0]) and res["groves"]["new_1"] == 0
+        # (the paths)
+        pm = ("SM_Grass_2", "SM_GrassMeadows1", "SM_GrassMeadows3") + four + ("SM_FlowerMeadow1", "SM_FlowerMeadow3", "SM_Lupin2")
+        pn = {}
+        for sw in (0, 1):
+            pn[sw] = sum(1 for k, v in L[sw].items() if k[0] in pm and m28_at(v["x"] / 100.0, v["y"] / 100.0)["path"] < 0.8)
+            yield
+        res["paths"] = {"near_0": pn[0], "near_1": pn[1]}
+        conds["paths_cleared"] = pn[0] >= 10 and pn[1] <= 0.05 * pn[0]
+        # (the rock-and-bush groups)
+        ok_sites = m28_groups_judge(res, res["sites_1"], ("rock_bush",), conds, "rock_bush")
+        rocks = ("SM_Stone1", "SM_Stone3", "SM_Stone4"); bushes = ("SM_Bush1", "SM_Bush2", "SM_Gorse1")
+        conds["rock_bush_found"] = len(ok_sites) >= 1
+        conds["rock_bush_mixed"] = bool(ok_sites) and all(any(m["mesh"] in rocks for m in s["members"]) and any(m["mesh"] in bushes for m in s["members"]) for s in ok_sites)
+        res.pop("sites_1"); res["sites_0"] = len(res["sites_0"])
+        # (the cover)
+        c0, c1 = res.get("cover_0", {}), res.get("cover_1", {})
+        conds["cover"] = all(c1.get(f"cover_{d}", 0) >= 0.35 and c1.get(f"cover_{d}", 0) >= c0.get(f"cover_{d}", 1) - 0.1 for d in (5, 20))
+        res["failed"] = [k for k, v in conds.items() if not v]
+        ok = not res["failed"]
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        try:
+            q27_cvar("rd.Meadows28", sw0); q27_cvar("rd.WildLayers28", lay0); g.refresh_wild_layers28()
+            unreal.SystemLibrary.execute_console_command(G["w"], "ShowFlag.VisualizeBuffer 0")
+            g28_plants(True); G["pawn"].set_actor_hidden_in_game(False); G["pc"].get_hud().set_editor_property("show_hud", True)
+            g.set_town_hour(hour0 if hour0 >= 0 else 12.0); g.set_weather(1, True)
+            g.wild_drop_all(); g.wild_put_her(start.x / 100.0, start.y / 100.0)
+        except Exception: pass
+        quiet(False)
+    res["conds"] = conds; res.setdefault("failed", [])
+    step_result("meadow28", ok and "error" not in res, **res)
+    yield from wait_chunks(30, 40)
+
+
+STEPS["meadow28"] = step_meadow28

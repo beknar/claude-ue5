@@ -462,7 +462,9 @@ def data():
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import importlib, wild_layers28
     importlib.reload(wild_layers28)
-    wild_layers28.apply(g, wild_layers28.load()["rules"], REPORT, strict=False)
+    L28 = wild_layers28.load()
+    # (PR 10: the switches' gated rules too; the entries 977 meadows appends are gone until it runs again)
+    wild_layers28.apply(g, L28["rules"], REPORT, strict=False, gated=L28.get("gated28"))
 
 
     # (the list of 2026-12-14, PR 4: the jungles' animals and swarms until PR 13 gives them their own: the forest's deer and squirrels,

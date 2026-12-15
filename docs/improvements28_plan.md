@@ -402,6 +402,17 @@ Its test is `888 grass28,meadow28 -Light`.
 - **The test:** the rules' statistics per biome against the ground; the lone trees pictured from 1 km; the ground's
   cover by grass read in base-colour pictures at 5, 20 and 60 m; the detail near water against far.
 
+Written (branch `l28-meadows`, on `l28-base9`): `RD/RDList28h.cpp` (`rd.Grass28`, `rd.Meadows28`; the landmarks' sites
+moved into the world, `FRDWildWorld::TowerSite28`, `RegionLandmark28`, `LandmarksIn28`, with `WildTowerSite13` and
+`RegionLandmarkOf15` asking them; the table's gated rules, a landmark rule and the grass's lean on the rises in
+`RDList28a.cpp` and `RDWildChunk.cpp`; the groups `FRDWildGroup28` laid whole by the chunk holding their site;
+`GetWildGroups28Info`, `GetWildGroups28Sites`, `GetWildMeadow28At`, `GetWildGrass28Lines`, `GetWildLandmarks28`),
+`SourceArt/wilderness/meadows28.json` (the entries appended for a switch, Pure Nature's grasses, flowers, stones and
+trees, and four groups), `layers28.json`'s `gated28`, `wild_layers28.py`'s gated rules, `977 meadows`, `888 grass28` and
+`888 meadow28`. The designs of the groups are drawn offline by the stage in Python (seeded, roles at a least distance),
+not by a PCG graph. The animal trails and dirt-track decals of the grasslands are PR 5's trails and PR 7's decals (the
+wheel tracks and animal tracks in every biome); this PR adds none. Not yet built or run; the Done line waits for the test.
+
 ### PR 11: the forests (C++ `RDList28i.cpp`; `977 forests`)
 
 Its test is `888 forest28 -Light`.

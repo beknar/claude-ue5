@@ -91,8 +91,11 @@ void ARDDungeonGenerator::StartWild()
 	const TArray<FRDWildSiteKind> Sites = WildSiteKinds; const float SFill = WildSiteFill;          // (the list of 2026-11-12: the structures)
 	// (the list of 2026-11-14: the biomes' scenery and the dry channels)
 	const TArray<FRDWildSceneryKind> Scen = WildSceneryKinds; const float NFill = WildSceneryFill; const TArray<FString> Chans = WildChannelRules;
-	WildStream->Init = Async(EAsyncExecution::Thread, [W, Biomes, Seed, Pois, Fill, bPortSea, bTerr15, Sites, SFill, Scen, NFill, Chans]()
+	// (the list of 2026-12-14's PR 10 (RDList28h.cpp): the landmarks' sites the world's own, from the open lands' biomes and the regions' kinds)
+	const TArray<FString> LmBiomes = WildLandmarkBiomes, LmLines = RegionLandmarkLines15;
+	WildStream->Init = Async(EAsyncExecution::Thread, [W, Biomes, Seed, Pois, Fill, bPortSea, bTerr15, Sites, SFill, Scen, NFill, Chans, LmBiomes, LmLines]()
 	{
+		RDWildLandmarks28Set(*W, LmBiomes, LmLines);
 		W->PoiKinds = Pois; W->PoiFill = Fill; W->SiteKinds = Sites; W->SiteFill = SFill; W->SceneryKinds = Scen; W->SceneryFill = NFill; W->ChannelRules = Chans;
 		W->bPortSea = bPortSea; W->bTerraces15 = bTerr15; W->Init(Seed, Biomes);
 	});
