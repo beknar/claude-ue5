@@ -379,7 +379,32 @@ Written (branch `l28-decals`, on `l28-base`): `RD/RDList28e.cpp`, `FRDWildDecal2
 `977 decals`, `888 decals28`. The placements are a road's line (the dirt roads), a major road's shoulder, a farmstead's gate,
 under trees, by water, in hollows, a field's headland, PR 5's trails and anywhere; "under a trough" is not one (the troughs
 are laid in play by the farmsteads' designs, not by the world's model, so no place for them is a function of the seed).
-Not yet built or run; the Done line waits for the test.
+
+Done (2026-12-15, `test_d28f.json`): every check passes.
+- **The materials:** all ten kinds have one, and none failed in the log. Six are the packs' own decals (Medieval Lake Village's dirt,
+  prints, puddle and erosion, Rivervale's mud road, Riverside European Village's moss); the leaf piles use our own `M_W28_LeafPile`.
+- **Each kind is laid and seen:** each was laid where the workers put it. Pictured straight down on the base colour with the decals
+  on and off, 8 % (the leaf piles) to 32 % (the tracks by water) of its box's 16-pixel blocks changed; the same picture taken twice
+  changed none.
+- **The cap held:** at a cap of 24, 51 were wanted, 24 were laid and the pool stayed at 24.
+- **The same marks came back:** after she went 200 m off and returned, the same 5 decals were laid within 35 m, moved 0 cm.
+- **Only the ground takes them:** 15 primitives were swept besides the instanced plants.
+- **The cost:** the GPU's frame with, without and with the decals again cost -0.1 ms (0.6 ms in the run before), within its noise.
+
+The rounds before it changed four things:
+- **The compile check counted its own marker line as a failure.** The line names the material and says "Failed to compile", so
+  every look was refused, the packs' and list 26's town decals among them (r7a).
+- **Our own materials set the blend mode before the decal domain.** The other order compiled once as an opaque decal and logged a
+  failure.
+- **A gate's decal is refused only with its middle on a floor.** Padded by its own size, every gate decal stood on a yard building's
+  floor (4 of 4). Only the ground takes decals, so an edge over a floor draws nothing there.
+- **The picture test was rebuilt:**
+  - From 9 m with her camera, a decal was a strip near the top of the picture, and the grass in the wind changed the band round it
+    as much as the decal.
+  - Per pixel, the base colour of a picture taken twice changed in 20 to 40 % of its pixels: the ground's fine texture moves by a
+    pixel.
+  - Its blocks' means do not move, so the decal is now judged by them. The cap is tested at 24: eight times the candidates wanted
+    51 there, short of 160.
 
 ### PR 8: wind in the trees and tall grass (`977 wind`; C++ `RDList28f.cpp`)
 
