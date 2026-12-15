@@ -26,8 +26,10 @@ The json: {"rules": {key: rule}, "tests": {name: {key: rule}}}; keys starting wi
           "edge":   {"biome", "lo", "hi", "soft", "near", "far"}     kept `near` in the band lo..hi of the field's weight (or the
                                                                       biome's own blend weight with "biome": true), `far` outside
 apply() resets every entry's rule first, so running it twice gives the same table; it writes the whole array back and reads it
-from the generator again (890's wind wrote copies and nothing swayed for nine days: wilderness.md)."""
-import json, os
+from the generator again (890's wind wrote copies and nothing swayed for nine days: wilderness.md).
+PR 11: apply_forests() puts SourceArt/wilderness/forests28.json on each entry's Forest28 (`forest28`, read by the game only with
+rd.Forests28 on) and appends the forests' debris and clearings' grass (977 forests; 888 forest28 reads it); apply() leaves Forest28 alone."""
+import json, os, math
 import unreal
 
 REPO = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
@@ -129,3 +131,132 @@ def apply(g, rules, report=None, strict=True):
     if got != want: raise RuntimeError(f"layers28: {want} rules set, {got} read back from the generator")
     if strict and unmatched: raise RuntimeError(f"layers28: keys naming no entry: {unmatched}")
     return got
+
+
+# ================================================================================================ PR 11: the forests
+FOREST_JSON = os.path.join(REPO, "claude_ue5", "SourceArt", "wilderness", "forests28.json")
+
+
+def load_forests(path=None):
+    with open(path or FOREST_JSON, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def forest_on(F):
+    Fo = F.get_editor_property("forest28")
+    return bool(Fo.get_editor_property("on"))
+
+
+def forest_added(F):
+    return bool(F.get_editor_property("forest28").get_editor_property("added"))
+
+
+def _extent(mesh):
+    bb = mesh.get_bounding_box()
+    return bb.min, (bb.max.x - bb.min.x, bb.max.y - bb.min.y, bb.max.z - bb.min.z)
+
+
+def _forest_of(rec, mesh, own_density):
+    """a forest rule (an RDWildForest28, on) from a record: its density, its clearings' shares, its rule's groups, its debris (the sink
+    and the long axis measured on the mesh: its box's lowest z plus embed_cm (or embed_frac of its height), +X along the contour when
+    the box is longer in X)"""
+    Fo = unreal.RDWildForest28()
+    Fo.set_editor_property("on", True)
+    if "density" in rec: Fo.set_editor_property("density", float(rec["density"]))
+    elif "density_mul" in rec: Fo.set_editor_property("density", float(own_density) * float(rec["density_mul"]))
+    Fo.set_editor_property("open_in", float(rec.get("open_in", 1.0)))
+    Fo.set_editor_property("open_out", float(rec.get("open_out", 1.0)))
+    if rec.get("rule"): Fo.set_editor_property("layer", make_layer(rec["rule"]))
+    if rec.get("debris"):
+        mn, (ex, ey, ez) = _extent(mesh)
+        embed = float(rec["embed_cm"]) if "embed_cm" in rec else float(rec.get("embed_frac", 0.0)) * ez
+        Fo.set_editor_property("debris", True)
+        Fo.set_editor_property("debris_sink", round(float(mn.z) + embed, 2))
+        Fo.set_editor_property("debris_yaw_deg", float(rec["debris_yaw_deg"]) if "debris_yaw_deg" in rec else (0.0 if ex >= ey else 90.0))
+        Fo.set_editor_property("debris_jitter_deg", float(rec.get("debris_jitter_deg", 25.0)))
+        bb = mesh.get_bounding_box()
+        Fo.set_editor_property("debris_reach", round(max(math.hypot(x, y) for x in (bb.min.x, bb.max.x) for y in (bb.min.y, bb.max.y)), 1))
+    return Fo
+
+
+def _forest_key(key):
+    bs, mesh = split_key(key)
+    return bs, (mesh[1:].lower() if mesh.startswith("*") else None), (None if mesh.startswith("*") else mesh)
+
+
+def apply_forests(g, cfg, report=None, strict=True):
+    """PR 11 (forests28.json): every entry's Forest28 reset and the entries a run before appended (Forest28.added) taken away; then
+    the rules on the biomes' own entries (keys in the file's order, a later key's fields over an earlier one's, its 'rule' merged group
+    by group) and the entries appended to the biomes they name, their own density 0 and their forest rule on, each mesh by its path:
+    a mesh that is missing is an error (strict), one too small or standing when it should lie is refused and said so. The whole array
+    written back and read again. Returns (entries with a forest rule, appended)"""
+    checks = cfg.get("checks", {})
+    min_cm = float(checks.get("min_extent_cm", 15.0)); lie_k = float(checks.get("lying_max_h_ratio", 0.6))
+    keys = [(k, _forest_key(k), r) for k, r in cfg.get("rules", {}).items() if not k.startswith("_")]
+    hits = {k: 0 for k, _, _ in keys}
+    # (the appended entries' meshes, each loaded and measured once)
+    meshes, missing, refused, sizes = {}, [], [], {}
+    for rec in cfg.get("entries", []):
+        p = rec["mesh"]
+        if p in meshes or p in missing: continue
+        m = unreal.load_asset(p)
+        if not m or not isinstance(m, unreal.StaticMesh): missing.append(p); continue
+        _, (ex, ey, ez) = _extent(m)
+        sizes[m.get_name()] = f"{round(ex)}x{round(ey)}x{round(ez)} cm"
+        if max(ex, ey, ez) < min_cm: refused.append(f"{m.get_name()} {sizes[m.get_name()]}: under {min_cm} cm"); continue
+        if rec.get("lying") and ez > lie_k * max(ex, ey): refused.append(f"{m.get_name()} {sizes[m.get_name()]}: stands (lying asked)"); continue
+        meshes[p] = m
+    biomes = list(g.get_editor_property("wild_biomes"))
+    want_on, want_added, removed = 0, 0, 0
+    for bi, B in enumerate(biomes):
+        bn = str(B.get_editor_property("name")).lower()
+        old = list(B.get_editor_property("foliage"))
+        fol = [F for F in old if not forest_added(F)]
+        removed += len(old) - len(fol)
+        for fi, F in enumerate(fol):
+            m = F.get_editor_property("mesh"); kind = str(F.get_editor_property("kind")).lower()
+            rec = {}
+            for k, (bs, want_kind, want_mesh), r in keys:
+                if bn not in bs: continue
+                if want_kind is not None and kind != want_kind: continue
+                if want_mesh is not None and not _mesh_is(m, want_mesh): continue
+                hits[k] += 1
+                rule = dict(rec.get("rule", {})); rule.update(r.get("rule", {}))
+                rec.update(r)
+                if rule: rec["rule"] = rule
+            if rec and m:
+                F.set_editor_property("forest28", _forest_of(rec, m, F.get_editor_property("density"))); want_on += 1
+            else:
+                F.set_editor_property("forest28", unreal.RDWildForest28())
+            fol[fi] = F
+        for rec in cfg.get("entries", []):
+            m = meshes.get(rec["mesh"])
+            if m is None or bn not in [b.lower() for b in rec["biomes"]]: continue
+            F = unreal.RDWildFoliage()
+            F.set_editor_property("mesh", m); F.set_editor_property("kind", rec["kind"]); F.set_editor_property("density", 0.0)
+            lo, hi = rec.get("scale", [0.8, 1.2])
+            F.set_editor_property("scale_min", float(lo)); F.set_editor_property("scale_max", float(hi))
+            F.set_editor_property("slope_max", float(rec.get("slope_max", 30.0)))
+            F.set_editor_property("sink", float(rec.get("sink_cm", 2.0)))
+            F.set_editor_property("cull_distance", float(rec.get("cull_m", 60.0)) * 100.0)
+            F.set_editor_property("collision", bool(rec.get("collision", False)))
+            F.set_editor_property("align", bool(rec.get("align", False)))
+            F.set_editor_property("near_only", bool(rec.get("near_only", False)))
+            Fo = _forest_of(rec, m, 0.0); Fo.set_editor_property("added", True)
+            F.set_editor_property("forest28", Fo)
+            fol.append(F); want_on += 1; want_added += 1
+        B.set_editor_property("foliage", fol)
+        biomes[bi] = B
+    g.set_editor_property("wild_biomes", biomes)
+    # (read back from the generator)
+    got_on = sum(1 for B in g.get_editor_property("wild_biomes") for F in B.get_editor_property("foliage") if forest_on(F))
+    got_added = sum(1 for B in g.get_editor_property("wild_biomes") for F in B.get_editor_property("foliage") if forest_added(F))
+    unmatched = [k for k, n in hits.items() if n == 0]
+    msg = (f"forests28: {got_on} entries with a forest rule ({want_on} set), {got_added} appended ({want_added}), {removed} earlier ones taken away; "
+           f"sizes {sizes}" + (f"; REFUSED {refused}" if refused else "") + (f"; MISSING {missing}" if missing else "")
+           + (f"; keys naming no entry: {unmatched}" if unmatched else ""))
+    if report is not None: report.append(msg)
+    unreal.log(msg)
+    if got_on != want_on or got_added != want_added: raise RuntimeError(f"forests28: {want_on} / {want_added} set, {got_on} / {got_added} read back from the generator")
+    if strict and (missing or unmatched): raise RuntimeError(f"forests28: missing meshes {missing}, keys naming no entry {unmatched}")
+    return got_on, got_added
