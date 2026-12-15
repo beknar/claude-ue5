@@ -66,14 +66,37 @@ FRDWGroundVertex RDWildGroundVertex(const FRDWSample& Q, const FVector& Nr, cons
 	// field rows, their way (0-1 of half a turn) and their crop (/ 8); UV3's V their weight)
 	// (the crop / 16: thirteen crops since the list of 2026-11-08b (887's ground material reads floor(v x 16)))
 	G.UV0 = FVector2D(Q.FieldAng / PI, Q.FieldCrop >= 0 ? (Q.FieldCrop + 0.5) / double(FRDWildWorld::MaxCrops) : 0.0);
-	G.UV1 = FVector2D(Rk - Lt, Sn - Wt);          // (887's ground material: the rock max(U, 0), the litter max(-U, 0); the snow max(V, 0), the wet max(-V, 0))
+	// (the list of 2026-12-14's PR 6: the rows' way and crop times the field's weight (UV3's V), the crop negative to say so, the material
+	// dividing both by the weight it reads: within a triangle the way and crop it reads are its field vertices' own (a vertex off every
+	// field gives none), where interpolating the plain values toward a vertex off the field read the crops between them (a band of other
+	// crops along every field's edge) and turned the rows. A copy of a neighbour's (r6c) left 210 triangles of 2269: a vertex between two
+	// fields touches both)
+	if (Layers28)
+	{
+		const float Fw = Q.Cobble > 0.01f ? 0.f : (Q.FieldCrop >= 0 ? Q.Field * (1.f - Q.Road) : 0.f);
+		G.UV0 = Fw > 0.f ? FVector2D(G.UV0.X * Fw, -G.UV0.Y * Fw) : FVector2D(0.0, 0.0);
+	}
+	// (one side of a channel a vertex: the stronger of the old layer and the new one, the other 0 there (PR #267's review: their
+	// difference had taken a taiga bank's snow of 0.25 to 0.18 and a wet farm's mud to nothing); across a triangle the channel still
+	// passes through 0 between them)
+	auto Side28 = [](float Old, float New) { return New > Old ? -New : Old; };
+	G.UV1 = Layers28 ? FVector2D(Side28(Rk, Lt), Side28(Sn, Wt)) : FVector2D(Rk, Sn);          // (887's ground material: the rock max(U, 0), the litter max(-U, 0); the snow max(V, 0), the wet max(-V, 0))
 	// (the list of 2026-11-04: "the road outside brokenspire is visible on the map, but it is indistinguishable and not
 	// visible in the wilderness": it was 80 % of the mud layer, 3 m wide, on a 2 m grid. It has a layer of its own now: a
 	// trodden earth road, darker in its wheel ruts)
-	G.UV2 = FVector2D(Q.Sand, Q.Mud - Tl);          // (the mud max(V, 0), the tilled soil max(-V, 0))
+	G.UV2 = FVector2D(Q.Sand, Layers28 ? Side28(Q.Mud, Tl) : Q.Mud);          // (the mud max(V, 0), the tilled soil max(-V, 0))
 	// (the fourteenth phase: a major road's cobbles as UV3's V below 0: a field never lies on a road (its weight there is 0), and the
 	// procedural mesh has four UV channels, all taken; 887's ground material reads max(V, 0) the field, max(-V, 0) the cobbles)
 	G.UV3 = FVector2D(Q.Road, Q.Cobble > 0.01f ? -Q.Cobble : (Q.FieldCrop >= 0 ? Q.Field * (1.f - Q.Road) : 0.f));
+	// (the list of 2026-12-14's PR 6, PR #267's review: with the rows' way and crop divided by the field's weight, a cobble vertex's
+	// -Cobble in the same channel lowered the weight a field's pixel read beside a major road, and the crop and way came out too large
+	// (another crop, or none). With the layers the cobbles go to the sand's channel's negative side (the sand 0 where they lie: a paved
+	// road shows no sand) and UV3's V is the field's weight alone; 887's ground material reads the cobbles from both)
+	if (Layers28 && Q.Cobble > 0.01f)
+	{
+		G.UV2.X = -Q.Cobble;
+		G.UV3.Y = 0.0;
+	}
 	return G;
 }
 
@@ -93,8 +116,6 @@ void RDWildDrawGround16(FRDWChunkData& D, int32 Nv)
 		V.Add(At); N.Add(D.N[K]); U0.Add(D.UV0[K]); U1.Add(D.UV1[K]); U2.Add(D.UV2[K]); U3.Add(D.UV3[K]); C.Add(D.C[K]); Tg.Add(D.Tan[K]);
 	};
 	for (int32 A = 0; A < M; ++A) for (int32 B = 0; B < M; ++B) { const int32 K = Ix[A] * Nv + Ix[B]; Copy(K, D.V[K]); }
-	// (the list of 2026-12-14's PR 6: the field rows' crop carried to the vertices just outside a field, before the skirts copy them)
-	if (D.Ground28 != 0) RDWildGround28Dilate(U0, U3, M);
 	T.Reserve((M - 1) * (M - 1) * 6 + Sk * 6);
 	for (int32 A = 0; A + 1 < M; ++A)
 		for (int32 B = 0; B + 1 < M; ++B)
@@ -341,6 +362,14 @@ void RDWildComputeChunk(const FRDWildWorld& W, FRDWChunkData& D)
 		}
 		return Best;
 	};
+	// (the list of 2026-12-14's PR 10 (RDList28h.cpp): the landmarks' sites within the widest landmark rule's reach of the chunk, when the job's
+	// table has one)
+	TArray<FVector2D> Lm28;
+	if (D.Layers28 != 0 && D.Rules28.IsValid() && D.Rules28->Landmark > 0)
+	{
+		const double Mr = D.Rules28->MaxLandmarkM + 1.0;
+		W.LandmarksIn28(FBox2D(FVector2D(X0 - Mr, Y0 - Mr), FVector2D(X0 + Cm + Mr, Y0 + Cm + Mr)), Lm28);
+	}
 	for (const auto& Kv : Present)
 	{
 		const int32 Bi = Kv.Key;
@@ -349,15 +378,20 @@ void RDWildComputeChunk(const FRDWildWorld& W, FRDWChunkData& D)
 		for (int32 Fi = 0; Fi < B.Foliage.Num(); ++Fi)
 		{
 			const FRDWildFoliage& F = B.Foliage[Fi];
-			if (F.Density <= 0.f || F.Crop >= 0) continue;          // (a field crop goes in its rows: below)
-			if (F.bSavannahOnly28 && D.Savannah28 == 0) continue;   // (the list of 2026-12-14's PR 12, RDList28j.cpp: laid only with rd.Savannah28)
-			double Sp; int32 Ng; RDWildCells28(Cm, F.Density, D.Layers28 != 0, Sp, Ng);
-			FRDWChunkData::FInst Ins; Ins.Biome = Bi; Ins.Foliage = Fi; Ins.bNear = F.bNearOnly;
-			const bool bTree = F.Kind == TEXT("tree");
-			const bool bCrop = F.Kind == TEXT("crop");
 			// (the list of 2026-12-14's PR 2 (RDList28a.cpp): with rd.WildLayers28 on as the job was asked, the entry's own salt (its biome, mesh
 			// and which of that mesh's entries) instead of its index, and its rules; off, nothing below differs from before)
 			const FRDWLayers28::FEntry* L28 = (D.Layers28 != 0 && D.Rules28.IsValid() && D.Rules28->By.IsValidIndex(Bi) && D.Rules28->By[Bi].IsValidIndex(Fi)) ? &D.Rules28->By[Bi][Fi] : nullptr;
+			// (PR 10, RDList28h.cpp: an entry appended for rd.Grass28 or rd.Meadows28 is laid only with its switch and the rules on)
+			if (F.bGateOnly28 && (!L28 || L28->bOff)) continue;
+			if (F.bSavannahOnly28 && D.Savannah28 == 0) continue;   // (the list of 2026-12-14's PR 12, RDList28j.cpp: laid only with rd.Savannah28)
+			// (PR 11 (RDList28i.cpp): the table's density, the entry's own but in the forests' table (rd.Forests28 1), where 977 forests'
+			// entries (their own 0) take theirs)
+			const float Dn28 = L28 ? L28->Density : F.Density;
+			if (Dn28 <= 0.f || F.Crop >= 0) continue;          // (a field crop goes in its rows: below)
+			double Sp; int32 Ng; RDWildCells28(Cm, Dn28, D.Layers28 != 0, Sp, Ng);
+			FRDWChunkData::FInst Ins; Ins.Biome = Bi; Ins.Foliage = Fi; Ins.bNear = F.bNearOnly;
+			const bool bTree = F.Kind == TEXT("tree");
+			const bool bCrop = F.Kind == TEXT("crop");
 			const FRDWildLayer28* R28 = L28 && L28->bAny ? &L28->L : nullptr;
 			FRDWChunkData::FInst Far28; Far28.Biome = Bi; Far28.Foliage = Fi; Far28.bNear = F.bNearOnly; Far28.bFar28 = true;
 			if (R28) { Ins.Cull28 = FMath::Max(0.f, R28->CullM) * 100.f; Far28.Cull28 = FMath::Clamp(R28->FarCullM, 0.f, 40.f) * 100.f; }
@@ -367,7 +401,9 @@ void RDWildComputeChunk(const FRDWildWorld& W, FRDWChunkData& D)
 			const bool bTr28 = (Tr28Segs.Num() > 0 || Tr28Clear.Num() > 0) && !(R28 && R28->bUsePaths);
 			const bool bTr28Woody = bTree || F.Kind == TEXT("bush") || F.Kind == TEXT("log");
 			const bool bTr28Big = bTree || F.Kind == TEXT("log") || F.Kind == TEXT("rock");
-			const double Tr28Keep = bTr28Big ? 1.2 : F.Kind == TEXT("bush") ? 0.8 : 0.15;
+			// (PR 11: debris (the forests' table only) kept off by its whole length besides: a fallen tree's point 1.2 m off a path lay across it)
+			const double Tr28Keep = (bTr28Big ? 1.2 : F.Kind == TEXT("bush") ? 0.8 : 0.15)
+				+ (L28 && L28->bDebris ? L28->DebrisReach / 100.0 * F.ScaleMax * (R28 && R28->bUseScale ? FMath::Max(1.f, R28->ScaleMulMax) : 1.f) : 0.0);
 			const double Tr28Soft = bTr28Big ? 1.0 : F.Kind == TEXT("bush") ? 1.5 : 1.2;
 			// (PR 3: an entry with a neighbourhood rule decided over the chunk and a margin round it, as each chunk decides its own)
 			TArray<FRDWScatter28Own> Own28;
@@ -417,8 +453,17 @@ void RDWildComputeChunk(const FRDWildWorld& W, FRDWChunkData& D)
 							Wb *= E28.Keep;
 							if (Wb <= 0.f) continue;
 						}
+						// (PR 11 (RDList28i.cpp): the forests' clearings, the noise's lows and the forest paths' meeting places; as
+						// FRDWScatter28's Decide takes them)
+						if (L28 && L28->bOpen)
+						{
+							Wb *= RDWildForest28Keep(*L28, RDWildForestOpen28(W, X0 + Lx, Y0 + Ly, Tr28Clear));
+							if (Wb <= 0.f) continue;
+						}
 						if (FRDWildWorld::Rand01(Wx, Wy, Hs + 4u) > Wb) continue;
 					}
+					// (PR 10: near the landmarks, a draw of the point's own after its other rules, whichever way they were decided)
+					if (R28 && R28->bUseLandmark && FRDWildWorld::Rand01(Wx, Wy, Hs + 0x2810u) > RDWildLandmark28Factor(*R28, Lm28, X0 + Lx, Y0 + Ly)) continue;
 					if (bTr28)
 					{
 						// (none within its distance of the edge, thinning to none taken past the soft band: a draw of the point's own)
@@ -439,8 +484,30 @@ void RDWildComputeChunk(const FRDWildWorld& W, FRDWChunkData& D)
 					if (R28) Sc *= E28.Scale;          // (the list of 2026-12-14: patches of tall and short)
 					const float Yaw = FRDWildWorld::Rand01(Wx, Wy, Hs + 6u) * 360.f;
 					FQuat Rq = FQuat(FVector::UpVector, FMath::DegreesToRadians(Yaw));
+					// (PR 10: on a rise, leaning down the prevailing wind by the curve rule's share of a full rise)
+					if (R28 && R28->bUseCurve && R28->CurveLeanDeg > 0.f && E28.Rise > 0.f) Rq = RDWildLean28(W, R28->CurveLeanDeg * E28.Rise) * Rq;
 					if (F.bAlign || RDScrub18Align(F)) Rq = FQuat::FindBetweenNormals(FVector::UpVector, FineN[I * Nv + J]) * Rq;
-					const FTransform Xf(Rq, FVector(Lx * 100.0, Ly * 100.0, Zc - F.Sink * Sc - RDScrub18ExtraSink(F, Sc, FineN[I * Nv + J])), FVector(Sc));
+					FVector Loc(Lx * 100.0, Ly * 100.0, Zc - F.Sink * Sc - RDScrub18ExtraSink(F, Sc, FineN[I * Nv + J]));
+					// (PR 11 (RDList28i.cpp): debris lying along the slope: on the drawn triangle's normal, its long axis along the contour
+					// (a log at rest across the fall line), its box's bottom on the ground along that normal)
+					if (L28 && L28->bDebris && F.NearWater >= 0.f)
+					{
+						FVector Nt = FineN[I * Nv + J];
+						if (RDScrub18On())
+						{
+							const float Sc100 = (float)(St * 100.0);
+							const float Gx = Fx + Fy <= 1.f ? (Zat(I0 + 1, J0) - Zat(I0, J0)) / Sc100 : (Zat(I0 + 1, J0 + 1) - Zat(I0, J0 + 1)) / Sc100;
+							const float Gy = Fx + Fy <= 1.f ? (Zat(I0, J0 + 1) - Zat(I0, J0)) / Sc100 : (Zat(I0 + 1, J0 + 1) - Zat(I0 + 1, J0)) / Sc100;
+							Nt = FVector(-Gx, -Gy, 1.f).GetSafeNormal();
+						}
+						const double Hn = FVector2D(Nt.X, Nt.Y).Size();
+						float Yd = Hn > 0.02 ? FMath::RadiansToDegrees(FMath::Atan2((float)Nt.Y, (float)Nt.X)) + 90.f : Yaw;
+						Yd += L28->DebrisYaw + (FRDWildWorld::Rand01(Wx, Wy, Hs + 0x28E1u) * 2.f - 1.f) * L28->DebrisJitter;
+						if (FRDWildWorld::Rand01(Wx, Wy, Hs + 0x28E2u) < 0.5f) Yd += 180.f;
+						Rq = FQuat::FindBetweenNormals(FVector::UpVector, Nt) * FQuat(FVector::UpVector, FMath::DegreesToRadians(Yd));
+						Loc = FVector(Lx * 100.0, Ly * 100.0, Zc) - Nt * (double)(L28->DebrisSink * Sc);
+					}
+					const FTransform Xf(Rq, Loc, FVector(Sc));
 					// (the list of 2026-12-14: a far form's share on its own component, culled farther; the colour's shift beside each)
 					FRDWChunkData::FInst& To = bFar28 && FRDWildWorld::Rand01(Wx, Wy, Hs + 8u) < R28->FarShare ? Far28 : Ins;
 					To.X.Add(Xf);
@@ -450,11 +517,22 @@ void RDWildComputeChunk(const FRDWildWorld& W, FRDWChunkData& D)
 			if (Far28.X.Num() > 0) D.Inst.Add(MoveTemp(Far28));
 		}
 	}
+	// ---- the list of 2026-12-14's PR 10 (RDList28h.cpp): the groups of rd.Grass28 and rd.Meadows28 (outcrops, lone trees, clusters, a
+	// meadow's rock-and-bush groups) whose site is in the chunk, by the world's functions alone
+	if (D.Layers28 != 0 && D.Rules28.IsValid() && D.Rules28->Groups.Num() > 0) RDWildGroups28Chunk(W, D);
 	// ---- the list of 2026-11-07: "the farm terrain should have regular lines of crops, like corn, cabbages, potatoes,
 	// pumpkins": each field in the chunk planted in rows along its own way, RowM apart, a plant every StepM along a row (the
 	// crop's kinds mixed by their Density), on the world's grid of rows so that a field goes on across the chunks' edges; a
 	// plant where the field is whole (Field 0.5 or more: its hedgerow left bare), off roads, water and steep ground
-	if (W.Biomes.IsValidIndex(W.FarmsBiome) && W.Biomes[W.FarmsBiome].Crops.Num() > 0)
+	// (the list of 2026-12-14's PR 9 (RDList28g.cpp): with rd.Farms28 1 as the job was asked, each crop laid by its layout (rows with a
+	// noise and gaps, broadcast, patches), thinning toward its field's edge, and the edges' weeds, wildflowers and tall grass; 0, the rows
+	// below as before)
+	if (D.Farms28 != 0 && D.FarmRules28.IsValid() && D.FarmRules28->Crops.Num() > 0 && W.Biomes.IsValidIndex(W.FarmsBiome) && W.Biomes[W.FarmsBiome].Crops.Num() > 0)
+	{
+		const FRDWFarmCtx28 Fx{ S, Z, FineSlope, Nv, Nb, St, X0, Y0, Cm, Trail28Edge, InClear };
+		RDWildFarms28Chunk(W, D, Fx);
+	}
+	else if (W.Biomes.IsValidIndex(W.FarmsBiome) && W.Biomes[W.FarmsBiome].Crops.Num() > 0)
 	{
 		const int32 Bi = W.FarmsBiome;
 		const FRDWildBiome& B = W.Biomes[Bi];

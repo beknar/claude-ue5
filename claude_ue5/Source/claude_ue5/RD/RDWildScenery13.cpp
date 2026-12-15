@@ -1264,11 +1264,9 @@ bool ARDDungeonGenerator::WildTowerSite13(int32 I, int32 J, FVector2D& S) const
 	// town (the list of 2026-11-20's tenth phase: one rule for the nearest, laid whole, and the far ones laid as silhouettes))
 	// (worked out once a square: asked every 2 s for the nearest and the far ones)
 	if (const FVector* Got = WildTowerSites13.Find(FIntPoint(I, J))) { S = FVector2D(Got->X, Got->Y); return Got->Z > 0.5; }
-	const uint32 Hh = FRDWildWorld::Hash(I, J, Wild->Seed + 913u);
-	S = FVector2D((I + 0.2 + 0.6 * ((Hh & 1023u) / 1023.0)) * WildLandmarkCellM, (J + 0.2 + 0.6 * (((Hh >> 10) & 1023u) / 1023.0)) * WildLandmarkCellM);
-	FRDWSample Sq; Wild->Sample(S.X, S.Y, Sq, false);
-	bool bOk = !(Sq.WaterKind != 0 || Sq.Road > 0.1f || Sq.Lava > 0.05f || !WildLandmarkBiomes.Contains(Wild->BiomeName(Sq.Biome)));
-	if (bOk) { double Dt2 = 1e12; Wild->NearestTown(S.X, S.Y, Dt2); bOk = Dt2 >= 1500.0; }
+	// (the list of 2026-12-14's PR 10: the world's own function (RDList28h.cpp), the same rule, so a chunk's worker reads the sites too;
+	// the world holds WildLandmarkBiomes since StartWild)
+	const bool bOk = Wild->TowerSite28(I, J, S);
 	WildTowerSites13.Add(FIntPoint(I, J), FVector(S.X, S.Y, bOk ? 1.0 : 0.0));
 	return bOk;
 }

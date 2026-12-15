@@ -4517,6 +4517,11 @@ public:
 	/** tests: what can take a decal within MaxM of her: "<chunk primitives>|<of them not the ground taking decals>|<characters' primitives>|
 	 *  <of them taking decals>|<names of up to 8 that take them>" */
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List28") FString GetWildDecals28Receivers(float MaxM) const;
+	/** PR #268's review, for the test: every visible primitive in the world but the procedural meshes whose bounds meet a laid decal's
+	 *  box and that takes decals ("owner|component|class"): none should */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List28") TArray<FString> GetWildDecals28Takers() const;
+	/** each kind's material's compile errors as the renderer holds them ("kind|material|errors|finished|first error") */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List28") TArray<FString> GetWildDecals28MatErrors() const;
 	void RevealWild(const FVector2D& AtM, float RadiusM);
 	bool IsWildRevealed(double Xm, double Ym) const;
 	/** the ground's z (cm) under a world point in the wilderness (the town's 0 inside a loaded town) */
@@ -5764,10 +5769,16 @@ public:
 	// ---- the list of 2026-12-14's PR 2 (RDList28a.cpp, rd.WildLayers28): the scatter's local rules (FRDWildLayer28 on each entry)
 	/** the rules' table the chunk jobs are given (made from WildBiomes when first asked, and again by RefreshWildLayers28) */
 	TSharedPtr<const struct FRDWLayers28, ESPMode::ThreadSafe> WildLayers28Snap;
+	/** (PR 11, RDList28i.cpp) the forests' table (each entry's Forest28 taken where on), made beside it; a job asked with rd.Forests28 1 gets it */
+	TSharedPtr<const struct FRDWLayers28, ESPMode::ThreadSafe> WildLayers28SnapF28;
 	int32 WildLayers28Version = 0;
 	// ---- the list of 2026-12-14's PR 12 (RDList28j.cpp, rd.Savannah28): the savannahs
 	/** rd.Savannah28's table (the savannah-only entries ruled, each entry's SavannahLayer28 where it has one), made beside WildLayers28Snap */
 	TSharedPtr<const struct FRDWLayers28, ESPMode::ThreadSafe> WildSavannah28Snap;
+	/** (the merge of PRs 11 and 12) the table with rd.Forests28 and rd.Savannah28 both on; WildLayers28Pick the jobs' table for a pair */
+	TSharedPtr<const struct FRDWLayers28, ESPMode::ThreadSafe> WildLayers28SnapFS28;
+	const TSharedPtr<const struct FRDWLayers28, ESPMode::ThreadSafe>& WildLayers28Pick(bool bForests, bool bSavannah) const
+	{ return bForests ? (bSavannah ? WildLayers28SnapFS28 : WildLayers28SnapF28) : (bSavannah ? WildSavannah28Snap : WildLayers28Snap); }
 	/** tests: "<switch>|<table version>|<savannah-only entries>|<entries with a savannah rule>|<rules in rd.Savannah28's table>|<neighbourhood
 	 *  rules in it>|<rules in the table before>" then ";<biome>|<mesh>|<only 0/1>|<rule 0/1>|<its rules in rd.Savannah28's table>" for each
 	 *  entry with either */
@@ -5792,6 +5803,25 @@ public:
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List28") FString GetWildLayer28At(const FString& Biome, const FString& Mesh, float Xm, float Ym) const;
 	/** tests: every instance of a mesh (by name) on the wild chunks within MaxM of her: "<x>|<y>|<z>|<scale>|<tint or ->|<end cull cm>|<far 0/1>|<near set 0/1>" (cm) */
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List28") TArray<FString> GetWildLayers28Lines(const FString& Mesh, float MaxM) const;
+	// ---- the list of 2026-12-14's PR 10 (RDList28h.cpp, rd.Grass28, rd.Meadows28): the grasslands and meadows
+	/** the groups laid whole (977 meadows, from meadows28.json): outcrops, lone trees, clusters, a meadow's rock-and-bush groups */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List28") TArray<FRDWildGroup28> WildGroups28;
+	/** tests: "<rd.Grass28>|<rd.Meadows28>|<rd.WildLayers28>|<table's switches>|<groups in the table>|<entries appended for a switch>|<of them
+	 *  laid (their switch on)>|<entries with a landmark rule>" then ";<group>|<biomes resolved>|<designs>|<members of its first design>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List28") FString GetWildGroups28Info() const;
+	/** tests: every group's site within MaxM of (Xm, Ym) as the table the jobs are given decides it: "<group>|<site x>|<site y>|<why: ok or the
+	 *  rule that refused it>|<members planned>|<members found laid within 30 cm>|<path m>|<water m>|<landmark m>" then ";<mesh>,<x>,<y>,<z cm>,
+	 *  <laid 0/1>" for each member (m; refused sites only when bRefused) */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List28") TArray<FString> GetWildGroups28Sites(float Xm, float Ym, float MaxM, bool bRefused) const;
+	/** tests: the world's own measures at a point: "<curvature m (RDWildCurve28 at RadiusM; > 0 a hollow)>|<road, track or trail bed m (30 at
+	 *  most)>|<water m (40 at most, 2 m rings; -1 unless bFull)>|<landmark m (5000 at most; -1 unless bFull)>|<prevailing wind x>|<y>|<biome>|
+	 *  <biome weight>|<slope degrees (the world's height 2 m each way)>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List28") FString GetWildMeadow28At(float Xm, float Ym, float RadiusM, bool bFull) const;
+	/** tests: every instance of a mesh (by name; "" every mesh) on the wild chunks within MaxM of her with its turn: "<mesh>|<x>|<y>|<z>|<scale>|
+	 *  <up x>|<up y>|<up z>|<end cull cm>" (cm) */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List28") TArray<FString> GetWildGrass28Lines(const FString& Mesh, float MaxM) const;
+	/** tests: the landmarks' sites within MaxM of (Xm, Ym): "<tower|region>|<x>|<y>|<the generator's own site agrees 1/0>" (m) */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List28") TArray<FString> GetWildLandmarks28(float Xm, float Ym, float MaxM) const;
 	// ---- the list of 2026-12-14's PR 5 (RDList28c.cpp, rd.Trails28): the trails drawn as ribbons on the drawn ground near her
 	/** the trails' worn earth (977 trails: M_RD_WildTrail28) */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|Wild") TObjectPtr<UMaterialInterface> WildTrailMaterial28 = nullptr;
@@ -5814,6 +5844,22 @@ public:
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List28") FString GetWildTrailRibbons28(float Xm, float Ym, float Rm) const;
 	/** tests: the view from a camera UpM over the drawn ground at (Xm, Ym) looking straight down, its top toward Yaw; UpM 0 gives her view back */
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List28") bool ViewFromAbove28(float Xm, float Ym, float UpM, float Yaw);
+	// ---- the list of 2026-12-14's PR 11 (RDList28i.cpp, rd.Forests28, 977 forests): the forests
+	/** tests: "<rd.Forests28>|<rd.WildLayers28>|<table version>|<entries with a forest rule in the forests' table>|<entries 977 forests
+	 *  appended>" then ";<biome>|<mesh>|<kind>|<role: tree, under, debris, open, other>|<own density>|<density on>|<open in>|<open out>|
+	 *  <debris 0/1>|<debris yaw>|<debris sink cm>|<rules>|<added 0/1>" for each entry whose forest rule is on */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List28") FString GetWildForests28Info() const;
+	/** tests: the forest at a world point (m), from the world's functions: "<open>|<noise's clearing>|<paths' clearing>|<curvature at 20 m
+	 *  (m, > 0 a hollow)>|<slope deg>|<biome>|<its weight>|<on a trail's bed 0/1>" (the paths' clearings only with rd.Trails28 1) */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List28") FString GetWildForest28At(float Xm, float Ym) const;
+	/** tests: a clearing of the noise in a biome nearest (Xm, Ym) within MaxKm (its middle open 0.97 or more, dry, off roads, the biome's
+	 *  weight 0.8 or more, 24 m steps outward): "ok|<x>|<y>|<west x>|<east x>|<south y>|<north y>" (m: where its openness falls under 0.95
+	 *  along the lines through it), or "none|<points tried>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List28") FString FindWildForest28Clearing(const FString& Biome, float Xm, float Ym, float MaxKm) const;
+	/** tests: every instance of a debris entry's mesh (the forests' table's) on the wild chunks within MaxM of her, its box's bottom against
+	 *  the drawn ground under it (its chunk's triangles): per mesh "<mesh>|<instances>|<bottom's middle dz p10 cm>|<median>|<p90>|<middles
+	 *  within -30..+8 cm>|<the bottom's corners (drawn in to 0.7) highest dz p90>|<lowest dz p10>|<on a trail's bed>", joined by ";" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List28") FString GetWildForest28Debris(float MaxM) const;
 
 	// ---- the list of 2026-12-14's PR 6 (RDList28d.cpp, rd.Ground28): the ground's new layers (leaf litter, wet soil and moss, tilled soil)
 	/** a chunk job's ground switch, read once as it is asked (AskWildChunk, WildPutHer, AskWildRegrid16) */
@@ -5825,11 +5871,81 @@ public:
 	 *  more, its four 4 m neighbours 0.5) and one off it (0.05 or less, its neighbours 0.1) 8 to 30 m from it:
 	 *  "1|<on x>|<on y>|<off x>|<off y>|<on>|<off>|<points>" (m), or "0|<points>|<most>" */
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List28") FString FindWildGround28(int32 Layer, float Xm, float Ym, float RadiusM) const;
+	/** (PR 6's test) the nearest fair point well on a layer (0.6 or more, its four 4 m neighbours 0.5 or more) within 1.5 km: "1|x|y|weight"
+	 *  or "0|...". The jungles' moss lies everywhere in them (0.35 or more), so it has no edge to find */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List28") FString FindWildGround28On(int32 Layer, float Xm, float Ym) const;
 	/** tests: the drawn ground of the wild chunks within MaxM of her read from their meshes: "<chunks>|<vertices>|<litter v>|<wet v>|
 	 *  <tilled v>|<field edge triangles>|<band triangles>|<between triangles>|<most litter>|<most wet>|<most tilled>|<rock v>|<snow v>|<mud v>"
 	 *  (a new layer's vertex: 0.05 or more of it; an old layer's (rock, snow, mud): 0.3 or more, where a new one gives way wholly; a band triangle: a point inside it, where the rows are drawn (its field weight over 0.001),
 	 *  reads a crop none of its field vertices has; between: the same where its field vertices have two crops) */
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List28") FString GetWildGround28Mesh(float MaxM) const;
+
+	// ---- the list of 2026-12-14's PR 9 (RDList28g.cpp, rd.Farms28): the farms (crops by layout, the fields' edges, the farmyard groups,
+	// troughs and manure piles, broken fences and leaning posts)
+	/** 977 farms: each crop's layout, "<crop name>|<before|rows|broadcast|patches>|<density>" */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|Wild") TArray<FString> WildFarmCrops28;
+	/** 977 farms: the numbers, "<key>=<value>" (the rows' noise, the broadcast's jitter, the patches, the thinning, the edges' band, the
+	 *  fences' shares, the groups' counts) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|Wild") TArray<FString> WildFarmParams28;
+	/** 977 farms: the edges' plants, "<mesh path>|<weight>|<role>": entries of the farms biome with Density 0 (the scatter passes them by) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|Wild") TArray<FString> WildFarmEdge28;
+	/** 977 farmyard: the meshes the groups take (hard references, so a cooked game has them); the designs index them */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|Wild") TArray<TObjectPtr<UStaticMesh>> WildFarmMeshes28;
+	/** 977 farmyard: the groups' designs (SourceArt/wilderness/farmyard28.json), "<name>|<use: yard, gate, trough, manure>|<radius m>|
+	 *  <mesh>,<x m>,<y m>,<yaw>,<pitch>,<roll>,<scale>,<collide>;..." in the group's own frame (+X along it) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|Wild") TArray<FString> WildFarmyard28;
+	TSharedPtr<const struct FRDWFarms28, ESPMode::ThreadSafe> WildFarms28Snap;
+	TSharedPtr<struct FRDFarmyard28Set> WildFarmyard28Set;
+	int32 WildFarms28Version = 0;
+	/** a chunk job's farms switch and table, read once as it is asked (from StampWildJob28) */
+	void StampWildFarms28(struct FRDWChunkData& D);
+	/** MPC_RD_Farms28's Broad0..3 (the ground's furrows left out under a broadcast crop) from the crops' layouts and rd.Farms28, when either changed */
+	void ApplyWildFarmsMpc28();
+	/** (PR #270's review) a flip of rd.Farms28 seen (called with the sky): the chunks standing made again; -1 none seen yet */
+	void ApplyWildFarmsSwitch28();
+	int32 WildFarmsSeen28 = -1;
+	int32 WildFarmsMpcKey28 = -1;
+	/** the farms' tables made again from the properties above (a test that changed them; 977 writes them in the level); the crops' layouts */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List28") int32 RefreshWildFarms28();
+	/** a farmstead's layout in its own frame (m), gathered as its parts are laid, for its troughs, manure and groups: its pens and gardens
+	 *  (u, v, half u, half v; a round one's half v < 0) and their gates' sides (0-3 a pen's, -1 a round pen's (facing the middle), -2 - side
+	 *  a garden's), its buildings (u, v, half x, half y), their yaws and kinds, its doors, its yard things (u, v, radius) */
+	struct FRDFarmLayout28
+	{
+		TArray<FVector4> Pens; TArray<int32> PenGate;
+		TArray<FVector4> Blds; TArray<float> BldYaw; TArray<FName> BldKind;
+		TArray<FVector2D> Doors;
+		TArray<FVector> Things;
+	};
+	/** a piece PR 9 laid (or left out: a fence's missing section), for the tests: its farm, use (yard, gate, trough, manure, fence), design,
+	 *  its instance, its fence state (0 whole, 1 leaning, 2 fallen, 3 missing), where it was asked (cm) and the ground's rules there */
+	struct FRDFarmPiece28
+	{
+		int32 Farm = 0; FName Use; FName Design;
+		TWeakObjectPtr<class UInstancedStaticMeshComponent> Comp; int32 Index = -1;
+		uint8 State = 0; FVector At = FVector::ZeroVector; float RadiusM = 0.f;
+		float TrailM = -1.f, Field = 0.f, Road = 0.f, DoorM = -1.f;
+	};
+	TArray<FRDFarmPiece28> WildFarmPieces28;
+	int32 WildFarms28Groups[4] = { 0, 0, 0, 0 };          // (laid: yard, gate, trough, manure)
+	int32 WildFarms28Refused = 0;
+	TMap<FName, int32> WildFarms28Why;          // (each try refused, by its reason)
+	/** rd.Farms28 on the game thread */
+	bool WildFarms28On() const;
+	/** a fence's piece (its farm, the farm's fence count, the piece along it): 0 whole, 1 leaning (OutDeg its lean), 2 fallen, 3 missing */
+	int32 WildFence28(int32 FarmId, int32 Fence, int32 Piece, bool bGarden, float& OutDeg) const;
+	/** the farmstead's troughs, manure piles and groups (after its parts, before its family) */
+	void LayWildFarm28(ARDWildChunk* C, const FRDWildPlace& P, FRDWildFarmRec& Rec, const FRDFarmLayout28& L);
+	/** tests: "<switch>|<crops with a layout>|<edge plants resolved>|<designs yard>|<gate>|<trough>|<manure>|<meshes>|<pieces recorded>|
+	 *  <groups yard>|<gate>|<trough>|<manure>|<refused>|<fences whole>|<leaning>|<fallen>|<missing>|<table version>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List28") FString GetWildFarms28Info() const;
+	/** tests: every piece recorded within Rm of (Xm, Ym), measured now on its instance: "<farm>|<use>|<design>|<mesh>|<state>|<x cm>|<y cm>|
+	 *  <bottom z cm>|<ground min cm>|<ground max cm>|<tilt deg>|<radius m>|<trail m>|<field>|<road>|<door m>|<shown 0/1>" (a missing
+	 *  fence's: its mesh "-", its place, the ground there) */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List28") TArray<FString> GetWildFarms28Pieces(float Xm, float Ym, float Rm) const;
+	/** tests: the field at a point as PR 9 reads it: "<crop name or ->|<layout 0-3>|<row m>|<step m>|<field angle rad>|<field cell x>|
+	 *  <field cell y>|<field without furrows>|<farm kind>|<edge band 0/1>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List28") FString GetWildFarmCrop28(float Xm, float Ym) const;
 	double WildLod1M16 = 250.0, WildLod2M16 = 500.0;
 	int32 WildRegridMax16 = 4, WildRegridInFlight16 = 0, WildRegrids16 = 0;
 	double WildRegridMsMax16 = 0.0;

@@ -616,3 +616,90 @@ A continent of 150 x 150 km round Brokenspire (300 x 300 km until the list of 20
 - **`890 fauna` writes the wild animals anew**: the herds' farm animals (`926 fauna`) and the Tripo hare (`915 level`) went with it,
   and `926 scenery` stopped on a herd that was no wild animal. A biome's animals come from `887 data` too; after `890 fauna` run
   `926 fauna`, `915 level`, `933 level` (the horse `915` sets) and `929 animals` (the pens `915` sets).
+
+## The list of 2026-12-14 (PR 6: the ground's new layers, `RD/RDList28d.cpp`, `888 ground28`)
+
+- **Pictures under DLSS take the editor down**: a `HighResShot` at another size than the window's and the base colour buffer's view
+  (`ShowFlag.VisualizeBuffer 1`) each failed the DLSS plugin's assertion (its screen percentage method not `TemporalUpscale`). The
+  user's choice is DLSS Performance (`Upscaler=4`): take such pictures under TSR by `rd.Upscaler 0` (for the session, never kept;
+  `SetUpscaler31` writes the user's setting) and set the found mode back (`888`'s `basecolor_shot`).
+- **A layer that keeps the world's hue is seen in its grain, not its brightness**: the ground material takes a texture's detail
+  against its own average and the colour from the vertex; the tilled soil moved a field's base colour 0.5 and its grain 10.6 %.
+- **Weights carried by the vertices are interpolated by the triangle**: a value meant per field (its crop) read between two
+  vertices is a third value. Write it times its weight and divide by the weight the pixel reads: a vertex off the field adds
+  nothing. Copying a neighbour's value fails at a vertex that touches two fields.
+- **A layer following a biome's blend has no edge**: the canopy and the jungles' share change over hundreds of metres, so a
+  layer's edges near her are roads, fields and water, under 8 m wide in a forest. A finder of edges says why it refused
+  (`RDWildProbe -Ground28Find`): the offline probe answered in two minutes what three rounds in play had not.
+- **A biome's own layer share is not a layer over a point**: the forests' mud is 0.1 and the jungles' 0.2; a picture spot refused
+  at mud over 0.1 refused every forest and jungle. Refuse where the new layer gives way (0.3).
+- **`rd.GoToBiome <biome>` is not the biome alone**: for the jungles it lands where their share of the blend is 0 (at most 0.76
+  within 6 km). A test of a biome's look finds its point by the share.
+
+## The list of 2026-12-14 (PR 7: decals in the wilds, `RD/RDList28e.cpp`, `wild_decals28.py`, `888 decals28`)
+
+- **A marker line is no log entry of the thing it names**: "RDDECALS28 final compile of <name> (a 'Failed to compile' after this
+  line is real)" names the material and holds "Failed to compile": a reader of failures by name took every look's own marker as its
+  failure and refused all of them. Leave the marker out of what is read.
+- **A material's blend mode before its domain**: set to the deferred decal domain while still opaque, a new material compiles once
+  and logs "Failed to compile" (the domain takes only the translucent blends) though its final compile passes.
+- **Judge a decal on the base colour straight down over it, by blocks**: from her camera 9 m off, a decal is a strip near the top
+  of the picture and the grass in the wind changes the band round it as much. On the base colour per pixel, the same picture taken
+  twice changed in 20 to 40 % of the pixels (the ground's fine texture moves by a pixel); the means of 16-pixel blocks changed in
+  none, and every decal in 8 to 32 % of them.
+- **A keep-off padded by a decal's size refuses what stands beside it**: a farmstead's gate is by its yard buildings, and every gate
+  decal padded by its own size stood on a floor. Pad by what the decal would draw on: only the ground takes them.
+- **A cap test must reach the cap**: eight times the candidates wanted 51 against 160; the test lowers the cap instead.
+- **A test that counts what the code visits cannot see what it missed**: the receivers' count read the chunks and characters the
+  sweep visits, and passed while the road signs and the generator's posts took the shoulders' decals (PR #268's review). Read the thing
+  in the world: every primitive whose bounds meet a laid decal's box.
+- **A feature that reads another's output sits behind that one's switch too**: the trails' decals were laid with `rd.Trails28` 0.
+- **Merged roads keep both lines**: anything laid per road (signs, decals) takes a point on an earlier road's line as that road's.
+- **Leave a primitive the size of the world alone**: the sweep that turned decals off on the generator's own primitives near her
+  took in the sky domes (400 km), and two of four runs then ended on Lumen's mesh-card OBB assertion. With anything over 2 km across
+  left out, the next run passed. A test's world scan skips them too (no thing on the ground).
+- **`UMaterialInterface::GetMaterialResource(ERHIFeatureLevel)` is final and returns NULL**: ask by the shader platform
+  (`GMaxRHIShaderPlatform`), which the material and the instance override.
+
+## The list of 2026-12-14 (PR 8: wind in the trees and tall grasses, `RD/RDList28f.cpp`, `977 wind`, `888 wind28`)
+
+- **A pack that is driven can still be still**: Wildlands' foliage master fades its own wind out at "Wind Distance" (meters), and the
+  pack's pines set it to 9.4 m, their bark to 0. Driving its collection moved nothing past 9 m. Read a driven material's own limits (a
+  parameter's description in the function says what it does: `AssetExportTask` writes a material function as text).
+- **Motion is measured where nothing else moves**: lit, per pixel, TSR's jitter, the clouds' light and the rain changed 20 to 29 % of
+  the plants' cells with the sway off. On the base colour with `r.AntiAliasingMethod 0` (and `rd.Upscaler 0` for the session) a still
+  plant changes no pixel. Put both back in a `finally` with no `yield`.
+- **A filter written for one kind of picture throws out the signal in another**: the lightning rule (the rest over 30 %) dropped the
+  storm's moving pairs on the base colour, where there is no lightning and the swaying crowns spill past their mask.
+- **A sway is sampled at many phases**: three pairs 0.5 s apart read the storm under the light wind in both places; eight pairs'
+  mean read it 1.6 times over.
+
+## The list of 2026-12-14 (PR 9: the farms, `RD/RDList28g.cpp`, `977 farms,farmyard`, `888 farms28`)
+
+- **The ground draws rows of its own**: a broadcast crop sown on a jittered grid still read as rows from above, because the ground
+  material paints furrows along the field's way under every crop. The game tells the material which crops have none
+  (`MPC_RD_Farms28`); a picture straight down over the field is the measure (its columns' repeat at the rows' spacing).
+- **A sample of every n-th plant cannot see a row's wander**: the neighbours along a row were never both sampled. Sample whole
+  squares larger than the wander's scale (30 m against about 9 m) and smooth each row before measuring it.
+- **A plant scaled to a height takes its width with it**: a 5 cm ground flower 50 cm across scaled to 45 cm lay as a flat disc
+  1 m across, read as a puddle in the pictures. Cap the width, and look at the edge plants in a picture, not their counts.
+- **A farmhouse's roof has no collision**: a trace up from inside one meets nothing. A stand point in the open is judged by the
+  walls round it at chest height and a clear line to what it pictures.
+
+## The list of 2026-12-14 (PR 10: grasslands and meadows, `RD/RDList28h.cpp`, `977 meadows`, `888 grass28,meadow28`)
+
+- **Read a mesh's three sizes before laying it to a height**: `SM_CommonYellow` is 5 cm high and a metre across; laid to
+  0.35 m (a scale of 7) it stood as yellow discs 7 m across. A ground flower is laid at about its own size.
+- **A curvature rule's depth is the ground's**: the plains' rises and hollows are 1 to 5 cm at 8 m. At a depth of 0.35 m
+  every point read as flat, and the tall grass's share on the flats was the ground's (0.352 against 0.341). A rule meant to
+  tell a rise from a hollow takes a depth about the ground's own (6 cm).
+- **Every base-colour picture compared with another is taken still** (`w28_still`: TSR, anti-aliasing off, the sway off):
+  with the jitter two pictures alike differed in 10 to 45 % of a band's pixels, and a meadow's cover read 0.31 that was
+  0.084. Take the first picture again until two agree, and count only what they agree on.
+- **A box 90 pixels wide at 5 m is one tuft**: the cover read 0.41, then 0.03, from one plant moved by its lean. Read a band
+  across the picture.
+- **A dispersion index needs plants enough in a square**: on 8 m squares with 0.3 plants each, patchy flowers read 1.0 to
+  1.3, as if random. On squares the size of the patches (16 m against the noise's 20 to 24 m), and with the patches dense,
+  2.2 to 4.4.
+- **A picture's control is the same box twice**: a box beside the tree moved with the grass and the clouds (4.6 against the
+  tree's 9.0). Picture it shown, hidden and shown again, and judge the change against the two shown.

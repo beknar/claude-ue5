@@ -170,7 +170,7 @@ bool RDWildSavannah28Probe(const FRDWildWorld& W, const FRDWildWorld& W0, const 
 			if (S.Biome == Si && S.W1 >= 0.85f && !S.WaterKind && S.Road < 0.05f && S.Field < 0.3f) { Px = Qx; Py = Qy; bFound = true; }
 		}
 	if (!bFound) { Out += TEXT("savannah|no point within 80 km\n"); return false; }
-	const TSharedPtr<const FRDWLayers28, ESPMode::ThreadSafe> T0 = RDWildLayers28Build(Biomes0, 1), TOff = RDWildLayers28Build(Biomes, 2), TOn = RDWildLayers28Build(Biomes, 3, true);
+	const TSharedPtr<const FRDWLayers28, ESPMode::ThreadSafe> T0 = RDWildLayers28Build(Biomes0, 1), TOff = RDWildLayers28Build(Biomes, 2), TOn = RDWildLayers28Build(Biomes, 3, 0, nullptr, false, true);
 	const int32 C0x = FMath::FloorToInt((Px - Half) / ChunkM), C0y = FMath::FloorToInt((Py - Half) / ChunkM);
 	const int32 Nc = FMath::Max(1, FMath::CeilToInt(2.0 * Half / ChunkM));
 	// (0 the table without PR 12 on its own world, 1 rd.Savannah28 0, 2 rd.Savannah28 1, 3 the same in the reverse order one at a time;

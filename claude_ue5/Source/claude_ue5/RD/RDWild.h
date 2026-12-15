@@ -119,6 +119,47 @@ struct FRDWildLayer28
 	/** the least distance taken across every entry with the same group's name instead of the mesh's alone ("" the mesh's: two acacias of
 	 *  two meshes stood 2 m apart under a least distance of each) */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) FString LeastGroup;
+	// ---- PR 10 (RDList28h.cpp): grasslands and meadows
+	/** near the landmarks (the open lands' broken towers and the regions' landmarks, the world's own sites: FRDWildWorld::LandmarksIn28):
+	 *  LandmarkNear kept within LandmarkDistM of one, eased over LandmarkSoftM to LandmarkFar beyond (400 m at most); a draw of the point's
+	 *  own after the other rules */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) bool bUseLandmark = false;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float LandmarkDistM = 120.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float LandmarkSoftM = 40.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float LandmarkNear = 1.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float LandmarkFar = 0.3f;
+	/** with the curve rule: on a rise, leaning down the world's prevailing wind (RDWildPrevailing28) by up to CurveLeanDeg on a full rise */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float CurveLeanDeg = 0.f;
+};
+
+/** the list of 2026-12-14's PR 11 (RDList28i.cpp, rd.Forests28; SourceArt/wilderness/forests28.json, keyed "<biome>|<mesh>" or
+ *  "<biome>|*<kind>", written by 977 forests through wild_layers28.apply_forests): the forests' rule on one biome's copy of an entry. It is
+ *  read only into the forests' table of rules (RDWildLayers28Build's bForests28), which a chunk's job is given when rd.Forests28 is on as
+ *  it is asked (StampWildJob28); with the switch at 0 (or rd.WildLayers28 0) nothing here is read and the forests are as before. bAdded:
+ *  an entry 977 forests appended (its own Density 0, so with the switch off it lays nothing; the stage takes it away and appends again) */
+USTRUCT(BlueprintType)
+struct FRDWildForest28
+{
+	GENERATED_BODY()
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) bool bOn = false;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) bool bAdded = false;
+	/** its density with the switch on (a hectare; 0: the entry's own) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float Density = 0.f;
+	/** rules laid over the entry's Layer28: each group set here (its bUse..., a cull, a far form, a least distance) replaces Layer28's */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) FRDWildLayer28 Layer;
+	/** the share kept where the forest opens (a clearing: RDWildForestOpen28 1) and where it is closed (0), eased between */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float OpenIn = 1.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float OpenOut = 1.f;
+	/** debris lying along the slope: turned to the drawn triangle's normal, its +X turned by DebrisYawDeg along the contour (within
+	 *  DebrisJitterDeg either way, and either end first), its box's bottom DebrisSink (cm at scale 1: the mesh's lowest z plus its
+	 *  embedding, measured by the stage) under its pivot along that normal */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) bool bDebris = false;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float DebrisYawDeg = 0.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float DebrisJitterDeg = 25.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float DebrisSink = 0.f;
+	/** its reach from its pivot across (cm at scale 1: the farthest corner of its box in plan, measured by the stage): kept that much
+	 *  farther off a trail than its kind, so no piece lies across one */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float DebrisReach = 0.f;
 };
 
 /** a kind of plant, rock or prop a biome scatters */
@@ -165,10 +206,58 @@ struct FRDWildFoliage
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) bool bSavannahOnly28 = false;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) bool bSavannahRule28 = false;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) FRDWildLayer28 SavannahLayer28;
+	/** the list of 2026-12-14's PR 11 (RDList28i.cpp): the forests' rule on this biome's copy of the entry (forests28.json), read only with
+	 *  rd.Forests28 on */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) FRDWildForest28 Forest28;
+	/** the list of 2026-12-14's PR 10 (RDList28h.cpp, layers28.json's "gated28", 977 meadows): the switch the entry answers to ("Grass28":
+	 *  rd.Grass28, "Meadows28": rd.Meadows28; "" none). With it on the jobs take Layer28Gated (the entry's rule with the switch's own merged
+	 *  in) instead of Layer28; bGateOnly28 (an entry 977 meadows appended) is laid only with its switch and rd.WildLayers28 on */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) FString Gate28;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) bool bGateOnly28 = false;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) FRDWildLayer28 Layer28Gated;
 	/** the list of 2026-11-27 (RDList18.cpp): its mesh's box across and up (cm at scale 1), read on the game thread when the world is asked
 	 *  for (the chunks are made on workers, which read no mesh) */
 	float Radius18 = 0.f, Height18 = 0.f;
 };
+
+/** the list of 2026-12-14's PR 10 (RDList28h.cpp, meadows28.json's "groups", written by 977 meadows): a kind of group laid whole (a
+ *  grassland's outcrop of three to seven rocks, a lone tree, a cluster of trees, a meadow's rock-and-bush group): one at most in each
+ *  CellM square of the world, by its hash, Chance of them, in its biomes, by a noise, a band of slope, off water, roads, fields, terraces,
+ *  places and PathM of a road's, track's or trail's bed, Chance raised near water and the landmarks; its design one of Designs (members
+ *  "<slot>,<dx m>,<dy m>,<scale>,<yaw>;..." made offline by the stage), each member an instance of the biome's entry of Meshes[slot] */
+USTRUCT(BlueprintType)
+struct FRDWildGroup28
+{
+	GENERATED_BODY()
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) FString Name;
+	/** the switch it answers to ("Grass28", "Meadows28") */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) FString Gate;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) TArray<FString> Biomes;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) TArray<TObjectPtr<UStaticMesh>> Meshes;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) TArray<FString> Designs;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float CellM = 80.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float Chance = 0.2f;
+	/** the biome's weight at the site at least this */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float MinWeight = 0.7f;
+	/** kept by 0.5 + (n - NoiseThreshold) * NoiseContrast, n the world's Perlin at 1 / NoiseScaleM (NoiseScaleM 0: none) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float NoiseScaleM = 0.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float NoiseThreshold = 0.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float NoiseContrast = 2.f;
+	/** the slope at the site (degrees, the world's height 2 m each way) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float SlopeMinDeg = 0.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float SlopeMaxDeg = 30.f;
+	/** Chance times WaterMul within WaterM of water (0: none), times LandmarkMul within LandmarkM of a landmark (0: none); 1 at most */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float WaterM = 0.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float WaterMul = 1.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float LandmarkM = 0.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float LandmarkMul = 1.f;
+	/** none within PathM (plus the design's reach) of a road's, track's or trail's bed */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float PathM = 4.f;
+};
+class FRDWildWorld;
+/** (PR 10, RDList28h.cpp) the landmarks' rules given to the world before its Init: the open lands' biomes (the generator's
+ *  WildLandmarkBiomes) and each region kind's biomes (RegionLandmarkLines15's second field, in its order) */
+void RDWildLandmarks28Set(FRDWildWorld& W, const TArray<FString>& TowerBiomes, const TArray<FString>& RegionLines);
 /** the list of 2026-11-27 (RDList18.cpp, rd.Scrub18): a bush's extra sink on a slope (its downhill edge at the ground), and the steepest
  *  ground a plant grows on under that rule */
 bool RDScrub18On();
@@ -625,6 +714,20 @@ public:
 	TSharedPtr<struct FRDWTrailCache28> TrailCache28;
 	static TSharedPtr<struct FRDWTrailCache28> NewTrailCache28();
 	TSharedPtr<FLookoutCache> LookoutCache = MakeShared<FLookoutCache>();
+	/** the list of 2026-12-14, PR 10 (RDList28h.cpp): the landmarks' sites as the world's own functions, so a chunk's worker reads them (the
+	 *  generator's WildTowerSite13 and RegionLandmarkOf15 ask these): the open lands' broken tower of a LandmarkCellM28 square (on dry
+	 *  ground off the roads in one of LandmarkBiomes28, 1.5 km from a town), and a region's cell's two landmarks (a kind whose biomes,
+	 *  RegionLmBiomes28 in the generator's RegionLandmarkLines15's order, name the region's; its index, or -1). Both set before Init from
+	 *  the generator's WildLandmarkBiomes and RegionLandmarkLines15 (RDWildLandmarks28Set); worked out once and kept, any thread */
+	static constexpr double LandmarkCellM28 = 6000.0;
+	TArray<FString> LandmarkBiomes28;
+	TArray<TArray<FString>> RegionLmBiomes28;
+	bool TowerSite28(int32 I, int32 J, FVector2D& S) const;
+	int32 RegionLandmark28(FIntPoint Cell, int32 Slot, FVector2D& S, float& Yaw) const;
+	/** every landmark's site within the box (world m) */
+	void LandmarksIn28(const FBox2D& B, TArray<FVector2D>& Out) const;
+	TSharedPtr<struct FRDWLandmarkCache28> LandmarkCache28 = NewLandmarkCache28();
+	static TSharedPtr<struct FRDWLandmarkCache28> NewLandmarkCache28();
 	/** the list of 2026-11-20's sixteenth phase (RDList15o.cpp): a waystone beside the major road nearest each region's cell's middle, 12 m
 	 *  off it, 1.5 km from a town and 80 m from every other place; places of kind "waystone", ids WaystoneIdBase + (cell x << 10 | cell y),
 	 *  above the lookouts'; worked out once a cell (none: Id 0) */

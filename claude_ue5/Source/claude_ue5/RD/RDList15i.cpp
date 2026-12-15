@@ -320,30 +320,11 @@ bool ARDDungeonGenerator::RegionLandmarkOf15(FIntPoint Cell, int32 Slot, FRegion
 	if (const FRegionLandmark15* Got = RegionLandmarkSites15.Find(Key)) { Out = *Got; return Got->Line >= 0; }
 	FRegionLandmark15 L;
 	const FRDWildWorld& W = *Wild;
-	const double X0 = W.Xs + Cell.X * W.CellM, Y0 = W.Yw + Cell.Y * W.CellM;
-	if (X0 >= W.Xs && Y0 >= W.Yw && X0 + W.CellM <= W.Xn && Y0 + W.CellM <= W.Ye)
-		for (int32 Try = 0; Try < 6 && L.Line < 0; ++Try)
-		{
-			// (each slot a half of the cell (west, east), so the two stand apart)
-			const FVector2D S(X0 + (0.5 * Slot + 0.08 + 0.34 * FRDWildWorld::Rand01(Cell.X * 13 + Try, Cell.Y, W.Seed + 1601u + 7u * Slot)) * W.CellM, Y0 + (0.12 + 0.76 * FRDWildWorld::Rand01(Cell.X, Cell.Y * 13 + Try, W.Seed + 1602u + 7u * Slot)) * W.CellM);
-			FRDWSample Q; W.Sample(S.X, S.Y, Q, false);
-			const FString Bn = W.BiomeName(Q.Biome);
-			const int32 Line = RegionLandmarkParsed15.IndexOfByPredicate([&](const FRegionLandmarkKind15& K) { return K.Biomes.Contains(Bn); });
-			if (Line < 0) break;          // (a region with no kind of its own: the open lands)
-			if (Q.WaterKind != 0 || Q.Lava > 0.05f || Q.Road > 0.02f || Q.Field > 0.05f) continue;
-			// (its foot's ring clear of roads, water and fields too: the pieces are up to 110 m across)
-			bool bRing = true;
-			for (int32 K = 0; K < 8 && bRing; ++K)
-			{
-				FRDWSample Qr; W.Sample(S.X + 70.0 * FMath::Cos(K * PI / 4.0), S.Y + 70.0 * FMath::Sin(K * PI / 4.0), Qr, false);
-				bRing = Qr.WaterKind == 0 && Qr.Road <= 0.02f && Qr.Field <= 0.05f;
-			}
-			if (!bRing) continue;
-			double Dt = 1e12; W.NearestTown(S.X, S.Y, Dt);
-			if (Dt < 2500.0 || !W.ClearOfPlaces15(S, 160.0, true)) continue;
-			L.Line = Line; L.At = S; L.Z = W.ToZ(W.Height(S.X, S.Y));
-			L.Yaw = (float)(FRDWildWorld::Hash(Cell.X, Cell.Y, W.Seed + 1603u + 7u * Slot) % 360u);
-		}
+	// (the list of 2026-12-14's PR 10: the site is the world's own function (RDList28h.cpp: the same rule, its kinds' biomes copied from
+	// RegionLandmarkLines15 at StartWild in the same order), so a chunk's worker reads it too)
+	FVector2D S; float Yaw = 0.f;
+	const int32 Line = W.RegionLandmark28(Cell, Slot, S, Yaw);
+	if (Line >= 0) { L.Line = Line; L.At = S; L.Z = W.ToZ(W.Height(S.X, S.Y)); L.Yaw = Yaw; }
 	RegionLandmarkSites15.Add(Key, L);
 	Out = L;
 	return L.Line >= 0;
