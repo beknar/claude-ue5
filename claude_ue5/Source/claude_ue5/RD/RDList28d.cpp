@@ -17,9 +17,10 @@
 //
 // The fields' rows: a vertex just outside a field (its weight 0) kept UV0 (0, 0), so a triangle across a field's edge interpolated the
 // crop's number from the field's down to 0 and the rows drew every crop below it in a band along the edge (a field of crop 9 drew crops 8
-// to 0 in its last metres). With the switch the drawn grid's vertices outside a field take the way and crop of their heaviest field
-// neighbour across a triangle's edge (RDWildGround28Dilate): every triangle at a field's edge holds one crop. Where two fields of other
-// crops meet within one triangle (a coarse chunk's 8 m) the band is between them and stays.
+// to 0 in its last metres). With the switch each vertex's way and crop are times its field weight, the crop negative to say so, and the
+// material divides them by the weight it reads (RDWildGroundVertex): within a triangle the way and crop are its field vertices' own, a
+// vertex off every field adding nothing. Where two fields of other crops meet within one triangle (a coarse chunk's 8 m) the band is
+// between them and stays.
 #include "RD/RDDungeonGenerator.h"
 #include "RD/RDWild.h"
 #include "RD/RDWildChunkData.h"
@@ -162,30 +163,6 @@ void RDWildGround28Chunk(const FRDWildWorld& W, FRDWChunkData& D, const TArray<F
 	D.Ground28Ms = (FPlatformTime::Seconds() - T0) * 1000.0;
 }
 
-void RDWildGround28Dilate(TArray<FVector2D>& U0, const TArray<FVector2D>& U3, int32 M)
-{
-	// (the drawn grid's triangles are (A, B), (A, B + 1), (A + 1, B) and (A + 1, B), (A, B + 1), (A + 1, B + 1): a vertex shares a
-	// triangle with its four neighbours and with (A + 1, B - 1), (A - 1, B + 1))
-	if (M <= 1 || U0.Num() < M * M || U3.Num() < M * M) return;
-	const TArray<FVector2D> Src(U0.GetData(), M * M);
-	static const int32 RDL28dNb[6][2] = { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 }, { 1, -1 }, { -1, 1 } };
-	for (int32 A = 0; A < M; ++A)
-		for (int32 B = 0; B < M; ++B)
-		{
-			const int32 K = A * M + B;
-			if (U3[K].Y > 0.001f) continue;          // (in a field, or on a cobbled road (its V below 0): kept)
-			float Best = 0.001f; int32 Bk = -1;
-			for (const int32* O : RDL28dNb)
-			{
-				const int32 A2 = A + O[0], B2 = B + O[1];
-				if (A2 < 0 || B2 < 0 || A2 >= M || B2 >= M) continue;
-				const int32 K2 = A2 * M + B2;
-				if (U3[K2].Y > Best) { Best = U3[K2].Y; Bk = K2; }
-			}
-			if (Bk >= 0) U0[K] = Src[Bk];
-		}
-}
-
 void ARDDungeonGenerator::StampWildGround28(FRDWChunkData& D)
 {
 	D.Ground28 = RDWildGround28Switch();
@@ -203,12 +180,64 @@ FString ARDDungeonGenerator::GetWildGround28At(float Xm, float Ym) const
 		(int32)Q.FieldStage, Q.FieldCrop, Q.WaterKind);
 }
 
+namespace
+{
+	FString RDL28dFindNear(const FRDWildWorld& W, int32 Layer, double Xm, double Ym, double RadiusM);
+}
+
 FString ARDDungeonGenerator::FindWildGround28(int32 Layer, float Xm, float Ym, float RadiusM) const
 {
 	if (!Wild.IsValid() || !IsWildReady()) return TEXT("0|0|0");
 	const FRDWildWorld& W = *Wild;
 	Layer = FMath::Clamp(Layer, 0, 2);
-	const double R = FMath::Clamp((double)RadiusM, 20.0, 800.0);
+	const FString Near = RDL28dFindNear(W, Layer, Xm, Ym, RadiusM);
+	if (Near.StartsWith(TEXT("1|"))) return Near;
+	// (r6c: across a biome's blend the canopy and the jungles' share change over hundreds of metres, and a layer that follows them never
+	// falls from 0.6 to 0.05 within 30 m: its edges are a road's, a field's or the water's. A coarse pass (12 m, the plain samples, no
+	// water distance) out to 1.5 km finds where the layer is high with none 36 m off, the nearest first, and the near search runs there)
+	constexpr double Gm = 12.0, Far = 1500.0;
+	const int32 N = FMath::CeilToInt(Far / Gm), Side = 2 * N + 1;
+	TArray<float> Cv; Cv.SetNumUninitialized(Side * Side);
+	for (int32 I = 0; I < Side; ++I)
+		for (int32 J = 0; J < Side; ++J)
+		{
+			const double X = Xm + (I - N) * Gm, Y = Ym + (J - N) * Gm;
+			FRDWSample Q; W.Sample(X, Y, Q, false);
+			Cv[I * Side + J] = Q.WaterKind != 0 ? -1.f : RDL28dPick(RDWildGround28Weights(W, Q, X, Y, 99.f), Layer);
+		}
+	TArray<FIntPoint> Cand;
+	for (int32 I = 3; I < Side - 3; ++I)
+		for (int32 J = 3; J < Side - 3; ++J)
+		{
+			if (Cv[I * Side + J] < 0.7f) continue;
+			bool bOff = false;
+			for (int32 Di = -3; Di <= 3 && !bOff; ++Di)
+				for (int32 Dj = -3; Dj <= 3 && !bOff; ++Dj)
+				{
+					const float V = Cv[(I + Di) * Side + J + Dj];
+					bOff = V >= 0.f && V <= 0.03f;
+				}
+			if (bOff) Cand.Add(FIntPoint(I, J));
+		}
+	Cand.Sort([N](const FIntPoint& A, const FIntPoint& B) { return FMath::Square(A.X - N) + FMath::Square(A.Y - N) < FMath::Square(B.X - N) + FMath::Square(B.Y - N); });
+	for (int32 K = 0, Tried = 0; K < Cand.Num() && Tried < 8; ++K)
+	{
+		// (candidates a few cells apart: the next is not the same place again)
+		bool bNear = false;
+		for (int32 P = 0; P < K && !bNear; ++P) bNear = FMath::Abs(Cand[P].X - Cand[K].X) <= 6 && FMath::Abs(Cand[P].Y - Cand[K].Y) <= 6;
+		if (bNear) continue;
+		++Tried;
+		const FString S = RDL28dFindNear(W, Layer, Xm + (Cand[K].X - N) * Gm, Ym + (Cand[K].Y - N) * Gm, 80.0);
+		if (S.StartsWith(TEXT("1|"))) return S;
+	}
+	return Near + FString::Printf(TEXT("|coarse %d"), Cand.Num());
+}
+
+namespace
+{
+FString RDL28dFindNear(const FRDWildWorld& W, int32 Layer, double Xm, double Ym, double RadiusM)
+{
+	const double R = FMath::Clamp(RadiusM, 20.0, 800.0);
 	const int32 N = FMath::CeilToInt(R / RDL28dLatM), Side = 2 * N + 1;
 	const int32 Lc = FMath::RoundToInt(Xm / RDL28dLatM), Mc = FMath::RoundToInt(Ym / RDL28dLatM);
 	// (every node's sample first, on the fresh water's own lattice: the water's search takes them)
@@ -231,30 +260,38 @@ FString ARDDungeonGenerator::FindWildGround28(int32 Layer, float Xm, float Ym, f
 			Wv[I * Side + J] = RDL28dPick(RDWildGround28Weights(W, Qs[I * Side + J], X, Y, F.Dist(X, Y)), Layer);
 			Most = FMath::Max(Most, Wv[I * Side + J]);
 		}
-	// (a fair place for a picture: dry, gentle (under 20 degrees to each 4 m neighbour: no rock face), no snow, mud or old layer over it)
-	auto Fair = [&](int32 I, int32 J) -> bool
+	// (a fair place for a picture: dry, gentle (under 20 degrees to each 4 m neighbour on land: a bank's drop into its water is no rock
+	// face), no snow, mud or old layer over it; a point off the layer may be a road's (the road is drawn over every new layer alike: r6c
+	// found a forest's litter and a jungle's moss edged by nothing else within reach))
+	auto Fair = [&](int32 I, int32 J, bool bOff) -> bool
 	{
 		if (I < 1 || J < 1 || I >= Side - 1 || J >= Side - 1) return false;
 		const FRDWSample& Q = Qs[I * Side + J];
-		if (Q.WaterKind != 0 || Q.Rock > 0.1f || Q.Snow > 0.1f || Q.Mud > 0.1f || Q.Lava > 0.f || Q.Road > 0.05f) return false;
+		if (Q.WaterKind != 0 || Q.Rock > 0.1f || Q.Snow > 0.1f || Q.Mud > 0.1f || Q.Lava > 0.f || (!bOff && Q.Road > 0.05f)) return false;
 		for (const int32* O : RDL28dFour)
-			if (FMath::Abs(Qs[(I + O[0]) * Side + J + O[1]].H - Q.H) > RDL28dLatM * 0.364f) return false;          // (tan 20 degrees)
+		{
+			const FRDWSample& Qn = Qs[(I + O[0]) * Side + J + O[1]];
+			if (Qn.WaterKind == 0 && FMath::Abs(Qn.H - Q.H) > RDL28dLatM * 0.364f) return false;          // (tan 20 degrees)
+		}
 		return true;
 	};
-	auto Ring = [&](int32 I, int32 J, float Lo, float Hi) -> bool
+	// (its four neighbours within the bounds, all of them off the layer, three of them on it: a lake's wet bank is 5 m wide, and the
+	// neighbour 4 m inland of a point on it is not (r6c found none with four))
+	auto Ring = [&](int32 I, int32 J, float Lo, float Hi, int32 Need) -> bool
 	{
+		int32 In = 0;
 		for (const int32* O : RDL28dFour)
 		{
 			const float V = Wv[(I + O[0]) * Side + J + O[1]];
-			if (V < Lo || V > Hi) return false;
+			if (V >= Lo && V <= Hi) ++In;
 		}
-		return true;
+		return In >= Need;
 	};
 	// (the on points nearest the asked point first; for each the nearest off point 8 to 30 m from it)
 	TArray<FIntPoint> On;
 	for (int32 I = 1; I < Side - 1; ++I)
 		for (int32 J = 1; J < Side - 1; ++J)
-			if (Wv[I * Side + J] >= 0.6f && Ring(I, J, 0.5f, 1.f) && Fair(I, J)) On.Add(FIntPoint(I, J));
+			if (Wv[I * Side + J] >= 0.6f && Ring(I, J, 0.5f, 1.f, 3) && Fair(I, J, false)) On.Add(FIntPoint(I, J));
 	On.Sort([N](const FIntPoint& A, const FIntPoint& B) { return FMath::Square(A.X - N) + FMath::Square(A.Y - N) < FMath::Square(B.X - N) + FMath::Square(B.Y - N); });
 	const int32 Reach = FMath::CeilToInt(30.0 / RDL28dLatM);
 	for (const FIntPoint& P : On)
@@ -267,7 +304,7 @@ FString ARDDungeonGenerator::FindWildGround28(int32 Layer, float Xm, float Ym, f
 				if (Dm < 8.0 || Dm > 30.0 || Dm >= BestD) continue;
 				const int32 I = P.X + Di, J = P.Y + Dj;
 				if (I < 1 || J < 1 || I >= Side - 1 || J >= Side - 1) continue;
-				if (Wv[I * Side + J] > 0.05f || !Ring(I, J, 0.f, 0.1f) || !Fair(I, J)) continue;
+				if (Wv[I * Side + J] > 0.05f || !Ring(I, J, 0.f, 0.1f, 4) || !Fair(I, J, true)) continue;
 				BestD = Dm; Bo = FIntPoint(I, J);
 			}
 		if (Bo.X < 0) continue;
@@ -275,6 +312,7 @@ FString ARDDungeonGenerator::FindWildGround28(int32 Layer, float Xm, float Ym, f
 			Wv[P.X * Side + P.Y], Wv[Bo.X * Side + Bo.Y], Side * Side);
 	}
 	return FString::Printf(TEXT("0|%d|%.4f"), Side * Side, Most);
+}
 }
 
 FString ARDDungeonGenerator::GetWildGround28Mesh(float MaxM) const
@@ -324,7 +362,8 @@ FString ARDDungeonGenerator::GetWildGround28Mesh(float MaxM) const
 			for (int32 Q = 0; Q < 3; ++Q)
 			{
 				Wt[Q] = FMath::Max((float)Vb[Ks[Q]].UV3.Y, 0.f); Vv[Q] = (float)Vb[Ks[Q]].UV0.Y;
-				Crops[Q] = FMath::FloorToInt(Vv[Q] * (float)FRDWildWorld::MaxCrops);
+				// (as 887's material: a negative V is the crop times the field's weight (rd.Ground28 1))
+				Crops[Q] = FMath::FloorToInt((Vv[Q] < 0.f ? -Vv[Q] / FMath::Max(Wt[Q], 1e-4f) : Vv[Q]) * (float)FRDWildWorld::MaxCrops);
 				if (Wt[Q] > 0.001f) { ++Nw; Set.AddUnique(Crops[Q]); }
 			}
 			if (Nw == 0) continue;
@@ -338,7 +377,8 @@ FString ARDDungeonGenerator::GetWildGround28Mesh(float MaxM) const
 					const float Ba = A / 5.f, Bb = B / 5.f, Bc = 1.f - Ba - Bb;
 					const float Wp = Ba * Wt[0] + Bb * Wt[1] + Bc * Wt[2];
 					if (Wp <= 0.001f) continue;
-					const int32 Kp = FMath::FloorToInt((Ba * Vv[0] + Bb * Vv[1] + Bc * Vv[2]) * (float)FRDWildWorld::MaxCrops);
+					const float Vp = Ba * Vv[0] + Bb * Vv[1] + Bc * Vv[2];
+					const int32 Kp = FMath::FloorToInt((Vp < 0.f ? -Vp / FMath::Max(Wp, 1e-4f) : Vp) * (float)FRDWildWorld::MaxCrops);
 					if (!Set.Contains(Kp)) bBad = true;
 				}
 			if (bBad) { if (Set.Num() > 1) ++Between; else ++Band; }

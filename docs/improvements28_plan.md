@@ -300,7 +300,7 @@ Its test is `888 ground28 -Light`.
   a field's edge pictured from above (no band of garbage crops).
 
 Written (branch `l28-ground`, on `l28-base`): `RD/RDList28d.cpp` (`rd.Ground28`, the weights, the fresh water's lattice,
-`RDWildGround28Dilate`, the test's `GetWildGround28At`, `FindWildGround28`, `GetWildGround28Mesh`), `FRDWGroundLayers28` through
+the rows' way and crop times the field's weight, the test's `GetWildGround28At`, `FindWildGround28`, `GetWildGround28Mesh`), `FRDWGroundLayers28` through
 `RDWildGroundVertex`, `FRDWSample::Jungle28`, the jobs stamped in `AskWildChunk`, `WildPutHer` and `AskWildRegrid16`, `887 materials`'
 ground (the three layers, the rows' soil share), `888 ground28`. The encoding chosen: the tangent is not free (the ground's normal is
 the packs' normal maps, in tangent space) and a second section doubles the ground's draws, so each layer is the negative side of a

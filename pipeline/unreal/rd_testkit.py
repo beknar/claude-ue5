@@ -109,6 +109,17 @@ def shifted_diff(a, b, reach=3, margin=6, hole=0):
     return best
 
 
+def grain(path, box=(0.0, 0.0, 1.0, 1.0)):
+    """a picture's grain in a box (fractions of its size): the mean absolute difference of each pixel's luma from its 5 x 5 neighbourhood's
+    mean. A texture changed under the same colour (the ground's layers keep the world's hue and change only the detail) changes it where
+    the box's mean luma hardly moves (the list of 2026-12-14's PR 6: a field's tilled soil 0.107 of it, its mean luma 0.4)"""
+    from PIL import Image, ImageFilter
+    im = Image.open(path).convert("L"); w, h = im.size
+    im = im.crop((int(box[0] * w), int(box[1] * h), int(box[2] * w), int(box[3] * h)))
+    a = list(im.getdata()); b = list(im.filter(ImageFilter.BoxBlur(2)).getdata())
+    return sum(abs(x - y) for x, y in zip(a, b)) / max(1, len(a))
+
+
 def grid(path, box=(0.0, 0.0, 1.0, 1.0), nx=8, ny=6, every=2):
     """the mean luma of each of nx x ny cells over the box"""
     S = [[0.0] * nx for _ in range(ny)]; N = [[0] * nx for _ in range(ny)]

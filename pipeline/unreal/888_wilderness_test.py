@@ -12808,8 +12808,9 @@ def step_ground28():
     vertices carry within 12 m (GetWildGround28Mesh), a picture straight down of the base colour buffer with the plants, her body and the HUD
     hidden (its middle's luma), and a lit picture from the point on toward the point off (for the eye). Ok:
       on the layer: with the switch 1 the vertices there carry it (25 % of them 0.05 or more), with 0 none; the base colour's middle
-                    changes (the mean of its cells' differences 2 or more, and 3 times the off point's change);
-      off the layer: the vertices carry none of it either way, the picture changes under 1.5;
+                    changes (the mean of its cells' differences 2 or more, and 3 times the off point's change; or its grain by 6 % or
+                    more, 3 times the off point's and 1 % more: a layer keeps the world's hue and changes the texture's detail);
+      off the layer: the vertices within 4 m carry none of it either way, the picture changes under 1.5;
       the field's edge: over 150 m round it, with the switch 0 a band of other crops in the field's edge triangles (the probe sees the
                     fault: one or more), with 1 none (the band where two fields of other crops share a triangle is counted apart);
       no old layer lost: the vertices with 0.3 or more of rock, snow or mud within 12 m (where a new layer gives way to it wholly) with
@@ -12856,7 +12857,9 @@ def step_ground28():
                 for spot, pt in (("on", on), ("off", off)):
                     if spot == "off": ground_put(*pt); yield from rwait(1.5)
                     rc[f"{spot}_at_{sw}"] = g28_at(*pt)
-                    rc[f"{spot}_mesh_{sw}"] = g28_mesh(12.0)
+                    # (off the layer: the vertices round her feet, as the picture's box sees; 12 m round a point 8 m off the field
+                    # took the field's own vertices (r6c: 27 of 116))
+                    rc[f"{spot}_mesh_{sw}"] = g28_mesh(12.0 if spot == "on" else 4.0)
                     G["pawn"].set_actor_hidden_in_game(True); hud.set_editor_property("show_hud", False); g28_plants(False)
                     try:
                         shots[(case, spot, sw)] = yield from g28_down(f"g28_{case}_{spot}_{sw}_base", True)
@@ -12884,12 +12887,17 @@ def step_ground28():
                 a, b = shots.get((case, spot, 0)), shots.get((case, spot, 1))
                 if a and b:
                     rc[f"{spot}_diff"] = kt.luma_diff(a, b)
+                    g0_, g1_ = kt.grain(a, G28_BOX), kt.grain(b, G28_BOX)
+                    rc[f"{spot}_grain"] = [round(g0_, 3), round(g1_, 3)]; rc[f"{spot}_grain_rel"] = round(abs(g1_ - g0_) / max(g0_, 0.5), 4)
                     rc[f"{spot}_stats"] = [[round(v, 1) for v in png_stats(a, G28_BOX)], [round(v, 1) for v in png_stats(b, G28_BOX)]]
             m0, m1 = rc.get("on_mesh_0", {}), rc.get("on_mesh_1", {})
             o0, o1 = rc.get("off_mesh_0", {}), rc.get("off_mesh_1", {})
             conds[f"{case}_carried"] = m1.get("verts", 0) > 0 and m1.get(lk, 0) >= 0.25 * m1["verts"] and m0.get(lk, 1) == 0
             conds[f"{case}_off_clear"] = o1.get(lk, 1) <= 0.05 * max(1, o1.get("verts", 0)) and o0.get(lk, 1) == 0
-            conds[f"{case}_seen"] = rc.get("on_diff", 0) >= 2.0 and rc.get("on_diff", 0) >= 3.0 * rc.get("off_diff", 99)
+            # (seen by the brightness, or by the grain: a layer keeps the world's hue and changes the texture's detail (r6c: the tilled
+            # soil's luma 0.44, its grain 0.107 against the off point's 0.001))
+            conds[f"{case}_seen"] = ((rc.get("on_diff", 0) >= 2.0 and rc.get("on_diff", 0) >= 3.0 * rc.get("off_diff", 99))
+                                     or (rc.get("on_grain_rel", 0) >= 0.06 and rc.get("on_grain_rel", 0) >= 3.0 * rc.get("off_grain_rel", 99) + 0.01))
             conds[f"{case}_off_same"] = rc.get("off_diff", 99) < 1.5
             conds[f"{case}_old_kept"] = all(m1.get(k, 0) >= m0.get(k, 0) for k in ("rock_v", "snow_v", "mud_v")) if m0 and m1 else False
         for case in G28_LAYER:
