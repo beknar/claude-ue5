@@ -12916,7 +12916,9 @@ def step_ground28():
             conds[f"{case}_carried"] = m1.get("verts", 0) > 0 and m1.get(lk, 0) >= 0.25 * m1["verts"] and m0.get(lk, 1) == 0
             if off is None: continue
             noise["diff"] = max(noise["diff"], rc.get("off_diff", 0)); noise["grain_rel"] = max(noise["grain_rel"], rc.get("off_grain_rel", 0))
-            conds[f"{case}_off_clear"] = o1.get(lk, 1) <= 0.05 * max(1, o1.get("verts", 0)) and o0.get(lk, 1) == 0
+            # (15 % of the vertices within 4 m: a point off the layer is 0.05 or less with two neighbours 4 m off at 0.1 or less, so a
+            # vertex 3 m off can carry a little (r6e: 1 of 13 at a bank's point off))
+            conds[f"{case}_off_clear"] = o1.get(lk, 1) <= 0.15 * max(1, o1.get("verts", 0)) and o0.get(lk, 1) == 0
             # (seen by the brightness, or by the grain: a layer keeps the world's hue and changes the texture's detail (r6c: the tilled
             # soil's luma 0.44, its grain 0.107 against the off point's 0.001))
             conds[f"{case}_seen"] = ((rc.get("on_diff", 0) >= 2.0 and rc.get("on_diff", 0) >= 3.0 * rc.get("off_diff", 99))

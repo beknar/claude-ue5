@@ -184,11 +184,11 @@ namespace
 {
 	FString RDL28dFindNear(const FRDWildWorld& W, int32 Layer, double Xm, double Ym, double RadiusM, bool bOnOnly = false, FString* Why = nullptr);
 
-	/** the coarse pass: 12 m, the plain samples, no water distance, out to 1.5 km; the cells at MinOn or more (with one at OffMax or less
-	 *  within 36 m when OffMax >= 0), the nearest first, a few cells apart */
-	TArray<FVector2D> RDL28dCoarse(const FRDWildWorld& W, int32 Layer, double Xm, double Ym, float MinOn, float OffMax, int32 Most, int32& Found)
+	/** the coarse pass: Gm apart, the plain samples, no water distance, out to Far; the cells at MinOn or more (with one at OffMax or less
+	 *  within 3 cells when OffMax >= 0), the nearest first, a few cells apart */
+	TArray<FVector2D> RDL28dCoarse(const FRDWildWorld& W, int32 Layer, double Xm, double Ym, float MinOn, float OffMax, int32 Most, int32& Found,
+		double Gm = 12.0, double Far = 1500.0)
 	{
-		constexpr double Gm = 12.0, Far = 1500.0;
 		const int32 N = FMath::CeilToInt(Far / Gm), Side = 2 * N + 1;
 		TArray<float> Cv; Cv.SetNumUninitialized(Side * Side);
 		for (int32 I = 0; I < Side; ++I)
@@ -244,7 +244,8 @@ FString RDWildGround28FindOn(const FRDWildWorld& W, int32 Layer, double Xm, doub
 	const FString Near = RDL28dFindNear(W, Layer, Xm, Ym, 120.0, true);
 	if (Near.StartsWith(TEXT("1|"))) return Near;
 	int32 Found = 0;
-	for (const FVector2D& C : RDL28dCoarse(W, Layer, Xm, Ym, 0.75f, -1.f, 8, Found))
+	// (out to 6 km: rd.GoToBiome's jungle point lies where the jungles' share is 0, its most 0.76 3.7 km on (the probe's -Ground28Find))
+	for (const FVector2D& C : RDL28dCoarse(W, Layer, Xm, Ym, 0.75f, -1.f, 8, Found, 20.0, 6000.0))
 	{
 		const FString S = RDL28dFindNear(W, Layer, C.X, C.Y, 60.0, true);
 		if (S.StartsWith(TEXT("1|"))) return S;
@@ -374,7 +375,9 @@ FString RDL28dFindNear(const FRDWildWorld& W, int32 Layer, double Xm, double Ym,
 				if (Dm < 8.0 || Dm > 30.0 || Dm >= BestD) continue;
 				const int32 I = P.X + Di, J = P.Y + Dj;
 				if (I < 1 || J < 1 || I >= Side - 1 || J >= Side - 1) continue;
-				if (Wv[I * Side + J] > 0.05f || !Ring(I, J, 0.f, 0.1f, 4) || !Fair(I, J, true)) continue;
+				// (two of its four neighbours off too: a forest's litter is edged by roads and tracks under 8 m wide, and every point off
+				// it near the forest's start failed a ring of four (268 of 270, the probe's -Ground28Find))
+				if (Wv[I * Side + J] > 0.05f || !Ring(I, J, 0.f, 0.1f, 2) || !Fair(I, J, true)) continue;
 				BestD = Dm; Bo = FIntPoint(I, J);
 			}
 		if (Bo.X < 0) continue;
@@ -393,7 +396,7 @@ FString RDL28dFindNear(const FRDWildWorld& W, int32 Layer, double Xm, double Ym,
 				if (I < 1 || J < 1 || I >= Side - 1 || J >= Side - 1) { ++Bounds; continue; }
 				const FRDWSample& Q = Qs[I * Side + J];
 				if (Q.WaterKind != 0) { ++Water; continue; }
-				if (!Ring(I, J, 0.f, 0.1f, 4)) { ++RingNo; continue; }
+				if (!Ring(I, J, 0.f, 0.1f, 2)) { ++RingNo; continue; }
 				if (Q.Rock > 0.1f) { ++Rock; continue; }
 				if (Q.Snow > 0.1f) { ++Snow; continue; }
 				if (Q.Mud > 0.25f) { ++Mud; continue; }
