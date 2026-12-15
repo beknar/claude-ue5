@@ -656,5 +656,25 @@ void RDWildComputeChunk(const FRDWildWorld& W, FRDWChunkData& D)
 		for (int32 Ci = N0.X; Ci <= N1.X; ++Ci) for (int32 Cj = N0.Y; Cj <= N1.Y; ++Cj) W.SceneryIn(FIntPoint(Ci, Cj), Scen);
 		for (const FRDWildPlace& P : Scen) if (P.At.X >= X0 && P.At.X < X0 + Cm && P.At.Y >= Y0 && P.At.Y < Y0 + Cm) D.Places.Add(P);
 	}
+	// (the list of 2026-12-14, round r12a: no instance laid with a scale near 0 or a transform not finite (the renderer's InverseFast
+	// asserted 16 to 243 times a run once the savannahs' and jungles' entries were in, and one run ended): such an instance is dropped
+	// with its tint, and its biome, entry and scale logged, so the entry that made it is named)
+	for (FRDWChunkData::FInst& In : D.Inst)
+	{
+		const bool bTint = In.Tint28.Num() == In.X.Num();
+		int32 Bad = 0; FVector BadS = FVector::ZeroVector;
+		for (int32 I = In.X.Num() - 1; I >= 0; --I)
+		{
+			const FTransform& Tx = In.X[I];
+			const FVector S = Tx.GetScale3D();
+			if (Tx.IsValid() && !Tx.ContainsNaN() && S.GetAbsMin() > 1e-3 && FMath::Abs(Tx.GetRotation().Size() - 1.0) < 1e-3) continue;
+			if (Bad++ == 0) BadS = S;
+			In.X.RemoveAt(I, 1, EAllowShrinking::No);
+			if (bTint) In.Tint28.RemoveAt(I, 1, EAllowShrinking::No);
+		}
+		if (Bad > 0)
+			UE_LOG(LogTemp, Warning, TEXT("RDWILDSANE28 chunk (%d, %d): %d instances of biome %d entry %d dropped (scale %s)"), D.Coord.X, D.Coord.Y, Bad, In.Biome, In.Foliage, *BadS.ToString());
+	}
+	D.Inst.RemoveAll([](const FRDWChunkData::FInst& In) { return In.X.Num() == 0; });
 	D.Ms = (FPlatformTime::Seconds() - T0) * 1000.0;
 }
