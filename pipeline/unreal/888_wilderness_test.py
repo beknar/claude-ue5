@@ -13746,7 +13746,7 @@ def step_jungle28():
         p0 = find_biome_point("jungles", 150)
         if not p0: raise RuntimeError("no jungle found within 150 km")
         fj = str(g.find_wild_jungle28(p0[0], p0[1], 30.0, steep)).split("|"); res["find"] = "|".join(fj)
-        pt = (float(fj[1]), float(fj[2])) if fj[0] in ("ok", "best") else p0
+        pt = (float(fj[1]), float(fj[2])) if fj[0] in ("ok", "best") or (fj[0] == "none" and len(fj) > 3) else p0
         res["at_m"] = [round(pt[0]), round(pt[1])]
         for sw in (1, 0):
             sd = {}; res["sides"][sw] = sd
