@@ -13749,7 +13749,7 @@ def step_jungle28():
         q27_cvar("rd.Weather", "fair")
         p0 = find_biome_point("jungles", 150)
         if not p0: raise RuntimeError("no jungle found within 150 km")
-        fj = str(g.find_wild_jungle28(p0[0], p0[1], 30.0, steep)).split("|"); res["find"] = "|".join(fj)
+        fj = str(g.find_wild_jungle28(p0[0], p0[1], 120.0, steep)).split("|"); res["find"] = "|".join(fj)
         pt = (float(fj[1]), float(fj[2])) if fj[0] in ("ok", "best") or (fj[0] == "none" and len(fj) > 3) else p0
         res["at_m"] = [round(pt[0]), round(pt[1])]
         for sw in (1, 0):
@@ -13938,7 +13938,22 @@ def step_savannah28():
         # ---- the place: a savannah's animal trail
         p0 = find_biome_point("savannahs")
         if not p0: raise RuntimeError("no savannah found")
-        f = str(g.find_wild_trail28("savannahs", p0[0], p0[1], 40.0, 1)).split("|"); res["find"] = "|".join(f)
+        # (round r12c: the first trail lay where the savannah was under 0.8 of the blend, and not one of 900 random points of its disc
+        # was savannah alone: the grasslands' plants measured the savannah's rules. The trail is sought from the heart of a savannah:
+        # the points of a 30 km disc on a 1 km grid where it is 0.9 or more, the nearest first, a trail within 3 km kept when the
+        # savannah holds 0.85 of it)
+        hearts = []
+        for i_ in range(-30, 31):
+            for j_ in range(-30, 31):
+                if i_ * i_ + j_ * j_ > 900: continue
+                x_, y_ = p0[0] + i_ * 1000.0, p0[1] + j_ * 1000.0; s_ = sample(x_, y_)
+                if s_["biome"] == "savannahs" and s_["w1"] >= 0.9 and not s_["water"]: hearts.append((i_ * i_ + j_ * j_, x_, y_))
+        hearts.sort(); res["hearts"] = len(hearts); f = ["none"]
+        for _, x_, y_ in hearts[:12]:
+            f_ = str(g.find_wild_trail28("savannahs", x_, y_, 3.0, 1)).split("|")
+            if f_[0] == "ok" and s28_pure(float(f_[1]), float(f_[2])) and sample(float(f_[1]), float(f_[2]))["w1"] >= 0.85: f = f_; break
+        if f[0] != "ok": f = str(g.find_wild_trail28("savannahs", p0[0], p0[1], 40.0, 1)).split("|")
+        res["find"] = "|".join(f)
         if f[0] != "ok": raise RuntimeError("no savannah animal trail found")
         pt = (float(f[1]), float(f[2])); d = (float(f[5]), float(f[6])); res["at_m"] = [round(pt[0]), round(pt[1])]
         nx_, ny_ = -d[1], d[0]          # (across the trail)
