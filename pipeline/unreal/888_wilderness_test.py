@@ -14225,7 +14225,8 @@ STEPS["meadow28"] = step_meadow28
 
 
 # ---- the list of 2026-12-14's PR 9 (RD/RDList28g.cpp, rd.Farms28, 977 farms,farmyard, farms28.json, farmyard28.json): the farms
-F28_PIECE = ["farm", "use", "design", "mesh", "state", "x", "y", "bottom", "gmin", "gmax", "tilt", "radius", "trail", "field", "road", "door", "shown"]
+F28_PIECE = ["farm", "use", "design", "mesh", "state", "x", "y", "bottom", "gmin", "gmax", "tilt", "radius", "trail", "field", "road", "door", "shown",
+             "hx", "hy"]
 F28_CROP = ["name", "layout", "row", "step", "ang", "cellx", "celly", "own", "farmkind", "band", "near"]
 F28_INFO = ["switch", "layouts", "edges", "yard_d", "gate_d", "trough_d", "manure_d", "meshes", "pieces", "g_yard", "g_gate", "g_trough", "g_manure",
             "refused", "f_whole", "f_lean", "f_fallen", "f_missing", "version"]
@@ -14423,6 +14424,9 @@ def step_farms28():
     and roads; the second 1 the same pieces as the first"""
     g = G["gen"]; res = {"farms": {}}; ok = False; quiet(True)
     hour0 = g.get_town_hour(); hud = G["pc"].get_hud()
+    # (put back as found: the switch, the weather and its hold (PR #270's review))
+    sw_found = unreal.SystemLibrary.get_console_variable_int_value("rd.Farms28")
+    wx0, wh0 = g.get_weather(), g.get_editor_property("weather_held")
     try:
         yield from wait_ready(90)
         crop_m, edge_m = f28_meshes()
@@ -14435,6 +14439,7 @@ def step_farms28():
         passes = {}
         for sw in (1, 0, 2):
             q27_cvar("rd.Farms28", 1 if sw else 0)
+            yield from rwait(1.5)          # (the sky's tick sees the flip and makes the chunks standing again (ApplyWildFarmsSwitch28) before the puts)
             for k, f in enumerate(fs):
                 fid, fx, fy = int(f[0]), float(f[2]), float(f[3])
                 r = res["farms"].setdefault(fid, {"name": f[1], "at": [round(fx), round(fy)]})
@@ -14509,12 +14514,16 @@ def step_farms28():
                     tag = f"{p['design']}:{p['mesh']}"
                     if p["bottom"] - p["gmin"] > 6.0: bad["floating"].append((tag, round(p["bottom"] - p["gmin"], 1)))
                     if p["gmax"] - p["bottom"] > 45.0: bad["buried"].append((tag, round(p["gmax"] - p["bottom"], 1)))
-                    if f28_off_trail(x, y, trails) < 0.2: bad["on_trail"].append(tag)
-                    s0 = sample(x, y)
-                    if s0["field"] >= 0.15: bad["in_field"].append((tag, round(s0["field"], 2)))
-                    if s0["road"] > 0.02: bad["on_road"].append(tag)
-                    if s0["water"] > 0: bad["in_water"].append(tag)
-                    if cxy and min(math.hypot(x - a_, y - b_) for a_, b_ in cxy) < 0.4: bad["on_crop"].append(tag)
+                    # (the piece's middle and its footprint's corners (PR #270's review: its middle alone let a tool's tines over a trail pass))
+                    hx_, hy_ = p["hx"] / 100.0, p["hy"] / 100.0
+                    pts_ = [(x, y)] + [(x + sx_ * hx_, y + sy_ * hy_) for sx_ in (-1, 1) for sy_ in (-1, 1)]
+                    if min(f28_off_trail(a_, b_, trails) for a_, b_ in pts_) < 0.2: bad["on_trail"].append(tag)
+                    ss_ = [sample(a_, b_) for a_, b_ in pts_]
+                    fmax_ = max(s_["field"] for s_ in ss_)
+                    if fmax_ >= 0.15: bad["in_field"].append((tag, round(fmax_, 2)))
+                    if max(s_["road"] for s_ in ss_) > 0.02: bad["on_road"].append(tag)
+                    if any(s_["water"] > 0 for s_ in ss_): bad["in_water"].append(tag)
+                    if cxy and any(abs(a_ - x) <= hx_ + 0.2 and abs(b_ - y) <= hy_ + 0.2 for a_, b_ in cxy): bad["on_crop"].append(tag)
                     if doors and min(math.hypot(p["x"] - dx, p["y"] - dy) for dx, dy in doors) < 200.0: bad["doorway"].append(tag)
                     if not int(p["shown"]): bad["hidden"].append(tag)
                 gs = f28_groups(pcs)
@@ -14632,8 +14641,9 @@ def step_farms28():
         res["error"] = str(e_) + traceback.format_exc()[-800:]
     finally:
         try:
-            q27_cvar("rd.Farms28", 1); g.view_from_above28(0.0, 0.0, 0.0, 0.0)
+            q27_cvar("rd.Farms28", sw_found); g.view_from_above28(0.0, 0.0, 0.0, 0.0)
             G["pawn"].set_actor_hidden_in_game(False); hud.set_editor_property("show_hud", True); g.set_town_hour(hour0)
+            g.set_weather(wx0, True); g.set_editor_property("weather_held", wh0)
         except Exception: pass
         G.pop("f28_edges", None); G.pop("f28_flags", None)
         quiet(False)

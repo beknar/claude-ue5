@@ -906,11 +906,13 @@ void ARDDungeonGenerator::SpawnWildFarm11(ARDWildChunk* C, const FRDWildPlace& P
 		{
 			UStaticMesh* M = Pick(TEXT("paddock"), TEXT("fence"));
 			const TArray<TPair<FString, int32>> Ak = RDWF11Animals(Pt.Animals);
-			// (PR 9: the pen for its trough and manure: a round one's half v < 0, its gate facing the middle)
+			// (PR 9: the pen for its trough and manure: a round one's half v < 0, its gate facing the middle; a double one's side + 4:
+			// a gate in each half's side, at U -/+ Hu/2 (PR #270's review: recorded at the middle, the real gates 3 m from it))
 			{
 				const int32 G28 = GateSide(Pt.U, Pt.V);
+				const bool bDouble28 = Pt.Shape == 1 && Ak.Num() >= 2;
 				L28.Pens.Add(FVector4(Pt.U, Pt.V, Pt.Hu, Pt.Shape == 2 ? -1.f : Pt.Hv));
-				L28.PenGate.Add(Pt.Shape == 2 ? -1 : (Pt.Shape == 1 && Ak.Num() >= 2 && G28 < 2) ? 2 + (Pt.V > 0.f ? 0 : 1) : G28);
+				L28.PenGate.Add(Pt.Shape == 2 ? -1 : bDouble28 ? 4 + (G28 < 2 ? 2 + (Pt.V > 0.f ? 0 : 1) : G28) : G28);
 			}
 			if (Pt.Shape == 2)
 			{

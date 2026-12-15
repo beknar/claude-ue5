@@ -437,6 +437,8 @@ void ARDDungeonGenerator::ApplySky7()
 	if (WindCollection) UKismetMaterialLibrary::SetScalarParameterValue(this, WindCollection, TEXT("Strength"), Wind);
 	// (the list of 2026-12-14, PR 8: the same wind onto the trees' and tall grasses' sway, the packs' own wind and the switches (RDList28f.cpp))
 	ApplyWildWind28(Wind);
+	// (PR 9's switch flipped in play: the chunks made again under the ground's one table of furrows (RDList28g.cpp))
+	ApplyWildFarmsSwitch28();
 	// (the rain's and the wind's sounds: loops, not placed)
 	auto Loop = [&](TObjectPtr<UAudioComponent>& A, const TCHAR* Key, float Vol)
 	{

@@ -176,8 +176,9 @@ struct FRDWChunkData
  *  WildFarmParams28 and WildFarmEdge28 (977 farms) and never changed after */
 struct FRDWFarms28
 {
-	/** a crop's layout (by the farms biome's Crops index): 0 rows as before the list, 1 rows with a noise off the line and gaps, 2
-	 *  broadcast (an even scatter, no rows), 3 patches (sprawling clusters) */
+	/** a crop's layout (by the farms biome's Crops index): 0 (a crop with no line in WildFarmCrops28) and 1 rows with a noise off the
+	 *  line and gaps (the rows before the list only with rd.Farms28 0), 2 broadcast (an even scatter, no rows), 3 patches (sprawling
+	 *  clusters) */
 	struct FCrop { uint8 Layout = 0; float Density = 1.f; };
 	TArray<FCrop> Crops;
 	float WobbleM = 0.12f, WobbleScaleM = 9.f, GapScaleM = 6.f, GapBelow = -0.42f, GapSoft = 0.1f, RowJitter = 0.12f;

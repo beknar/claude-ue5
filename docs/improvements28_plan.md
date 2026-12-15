@@ -583,8 +583,9 @@ and changed:
   flax: the columns' repeat at the rows' spacing 0.93 with the switch off, 0.07 on.
 - **Every n-th plant hides a row's wander** (f28a, f28b): the test samples whole 30 m squares (ordered by a CRC) and smooths
   each row over 5 m; 10 m squares were shorter than the wander's own scale.
-- **The wander and gaps were too faint to see**: at 12 cm the rows' deviation read 0.0083 off and 0.0135 on; the wander is 40 cm
-  at most (0.0285 on, 5.6 % of the spacing at most) and the gaps below -0.3 (2.9 against 1.1).
+- **The wander and gaps were too faint to see**: at 12 cm the rows' wander (each row's smoothed deviation off its line) read
+  0.0083 m off and 0.0135 m on; the wander is 40 cm at most (0.0285 m on; a row's deviation 5.6 % of the spacing at most) and the
+  gaps below -0.3 (2.9 against 1.1).
 - **Two meadow flowers lay as discs** (f28e's pictures): the Pure Nature `CommonYellow` and `CommonBlue` are 5 cm ground
   flowers 50 cm across scaled to 45 cm; they were taken out. Every edge plant is scaled to its height with its width capped
   (35 cm a flower, 1.2 m otherwise, `width_m` in the json: the daisy and poppy patches keep 0.9 and 1.0 m).
@@ -594,7 +595,7 @@ and changed:
 
 | Measure | Off | On |
 |---|---|---|
-| Rows' wander (smoothed deviation over spacing) | 0.0083 | 0.0285 |
+| Rows' wander (smoothed deviation off the line, m) | 0.0083 | 0.0285 |
 | Gaps in rows | 1.1 | 2.9 |
 | Broadcast crops keeping to rows (coherence) | 0.98 | 0.05 |
 | Plants under 0.75 of their field's weight | 0.18 | 0.08 |

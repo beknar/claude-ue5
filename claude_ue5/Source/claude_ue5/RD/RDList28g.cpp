@@ -167,7 +167,7 @@ void RDWildFarms28Chunk(const FRDWildWorld& W, FRDWChunkData& D, const FRDWFarmC
 		const FVector2D Dir(FMath::Cos(Fd.Ang), FMath::Sin(Fd.Ang)), Acr(-Dir.Y, Dir.X);
 		const FBox2D Bx(Fd.Box.Min - FVector2D(St), Fd.Box.Max + FVector2D(St));
 		// (a salt of its own: the rows' old salt 0xC809 is the rows before the list)
-		const uint32 Hs = HashCombine(GetTypeHash(Kv.Key), 0xC80928u);
+		const uint32 Hs = HashCombine(HashCombine(GetTypeHash(Kv.Key), 0xC80928u), W.Seed);
 		const double Hf = (double)(Hs & 0xFFFF) / 65536.0 * 977.0;
 		// one plant at a world point (A, Bk its grid's cell for its draws): the checks every layout shares, its kind, its laying
 		auto Plant = [&](int32 A, int32 Bk, double Wx, double Wy) -> bool
@@ -344,6 +344,38 @@ void ARDDungeonGenerator::StampWildFarms28(FRDWChunkData& D)
 	D.FarmRules28 = WildFarms28Snap;
 }
 
+void ARDDungeonGenerator::ApplyWildFarmsSwitch28()
+{
+	// (PR #270's review: MPC_RD_Farms28 is one for every chunk, while each chunk's crops were laid by the switch as its job was asked: after a
+	// flip the chunks made before it would keep their layouts under the other ground. The chunks standing are made again at once, those round
+	// her before the next frame, as WildPutHer makes them, without moving her)
+	const int32 Sw = RDWildFarms28Switch();
+	if (Sw == WildFarmsSeen28) return;
+	const int32 Was = WildFarmsSeen28;
+	WildFarmsSeen28 = Sw;
+	if (Was < 0 || !IsWildReady() || WildChunks.Num() == 0) return;
+	APawn* Her = UGameplayStatics::GetPlayerPawn(this, 0);
+	const FVector L = Her ? Her->GetActorLocation() : FVector::ZeroVector;
+	UE_LOG(LogRDList28g, Log, TEXT("RDFARMS28 rd.Farms28 %d -> %d: the %d chunks standing made again"), Was, Sw, WildChunks.Num());
+	WildDropAll();
+	if (Sw != 0 && !WildFarms28Snap.IsValid()) RefreshWildFarms28();
+	ApplyWildFarmsMpc28();
+	if (!Her) return;
+	const double Cm = WildChunkM;
+	const int32 Ic = FMath::FloorToInt(L.X / 100.0 / Cm), Jc = FMath::FloorToInt(L.Y / 100.0 / Cm);
+	for (int32 I = Ic - 1; I <= Ic + 1; ++I)
+		for (int32 J = Jc - 1; J <= Jc + 1; ++J)
+		{
+			TSharedPtr<FRDWChunkData, ESPMode::ThreadSafe> D = MakeShared<FRDWChunkData, ESPMode::ThreadSafe>();
+			D->Coord = FIntPoint(I, J); D->ChunkM = WildChunkM; D->StepM = WildStepM; D->bSyncCollision = true; D->Ticket = ++WildTicket;
+			WildTownHole(*D);
+			StampWildJob28(*D);
+			StampWildGround28(*D);
+			RDWildComputeChunk(*Wild, *D);
+			BuildWildChunk(D);
+		}
+}
+
 void ARDDungeonGenerator::ApplyWildFarmsMpc28()
 {
 	// (the ground paints a field's furrows from its crop; a crop sown broadcast has none: MPC_RD_Farms28's Broad0..3 hold 1 for each such
@@ -472,7 +504,7 @@ int32 ARDDungeonGenerator::WildFence28(int32 FarmId, int32 Fence, int32 Piece, b
 	const FRDFarmyard28Set* Y = WildFarmyard28Set.Get();
 	if (!Y || !Wild.IsValid()) return 0;
 	const uint32 S = Wild->Seed;
-	// (each fence its own wear: one kept, the next let go; a garden's low fence tended better)
+	// (each fence its own wear: its shares times a draw between 0.4 and 1.6; a garden's low fence tended better)
 	const float Wear = FMath::Lerp(1.f - Y->Worn, 1.f + Y->Worn, FRDWildWorld::Rand01(Fence, FarmId, S + 0x28F1u)) * (bGarden ? Y->GardenMul : 1.f);
 	const int32 K = Fence * 4096 + Piece;
 	const float U = FRDWildWorld::Rand01(K, FarmId, S + 0x28F2u);
@@ -503,8 +535,11 @@ void ARDDungeonGenerator::LayWildFarm28(ARDWildChunk* C, const FRDWildPlace& P, 
 		const FVector4& Pn = L.Pens[K];
 		const int32 G = L.PenGate.IsValidIndex(K) ? L.PenGate[K] : 0;
 		if (Pn.W < 0.f) { Gates.Add(FVector2D(Pn.X, Pn.Y) - FVector2D(Pn.X, Pn.Y).GetSafeNormal() * Pn.Z); continue; }
-		const int32 S = G <= -2 ? -2 - G : G;
-		Gates.Add(FVector2D(Pn.X, Pn.Y) + (S == 0 ? FVector2D(-Pn.Z, 0.f) : S == 1 ? FVector2D(Pn.Z, 0.f) : S == 2 ? FVector2D(0.f, -Pn.W) : FVector2D(0.f, Pn.W)));
+		const bool bDouble = G >= 4;
+		const int32 S = G <= -2 ? -2 - G : bDouble ? G - 4 : G;
+		const FVector2D Off = S == 0 ? FVector2D(-Pn.Z, 0.f) : S == 1 ? FVector2D(Pn.Z, 0.f) : S == 2 ? FVector2D(0.f, -Pn.W) : FVector2D(0.f, Pn.W);
+		if (bDouble) { Gates.Add(FVector2D(Pn.X - Pn.Z * 0.5f, Pn.Y) + Off); Gates.Add(FVector2D(Pn.X + Pn.Z * 0.5f, Pn.Y) + Off); }
+		else Gates.Add(FVector2D(Pn.X, Pn.Y) + Off);
 	}
 	struct FLaid { FVector2D Wm; float R; };
 	TArray<FLaid> Laid;
@@ -595,6 +630,10 @@ void ARDDungeonGenerator::LayWildFarm28(ARDWildChunk* C, const FRDWildPlace& P, 
 		const float R = Dg.RadiusM;
 		if (!Clear(Uv, R, OwnPen, OwnBld)) return false;
 		const FVector2D Wm = At(Uv);
+		{
+			const double Cm = WildChunkM, X0c = C->Coord.X * Cm, Y0c = C->Coord.Y * Cm, Rr = R + 0.5;
+			if (Wm.X - Rr < X0c || Wm.X + Rr > X0c + Cm || Wm.Y - Rr < Y0c || Wm.Y + Rr > Y0c + Cm) return Why(TEXT("chunk edge"));
+		}
 		if (!Ground(Wm, R)) return false;
 		const float Gy = P.Yaw + YawF;
 		const FQuat Gq(FVector::UpVector, FMath::DegreesToRadians(Gy));
@@ -624,8 +663,9 @@ void ARDDungeonGenerator::LayWildFarm28(ARDWildChunk* C, const FRDWildPlace& P, 
 			const FVector2D Pw(Wm.X * 100.0 + Pr.X * 100.0, Wm.Y * 100.0 + Pr.Y * 100.0);
 			const FVector2D Fc = Fp.GetCenter(), Fh = Fp.GetExtent() * 0.9;
 			float Zg = 1e9f;
-			for (const FVector2D& O : { FVector2D(0, 0), FVector2D(Fh.X, Fh.Y), FVector2D(-Fh.X, Fh.Y), FVector2D(Fh.X, -Fh.Y), FVector2D(-Fh.X, -Fh.Y) })
-				Zg = FMath::Min(Zg, WildGroundZ(FVector(Pw.X + Fc.X + O.X, Pw.Y + Fc.Y + O.Y, 0.0)));
+			for (int32 Gi = -1; Gi <= 1; ++Gi)
+				for (int32 Gj = -1; Gj <= 1; ++Gj)
+					Zg = FMath::Min(Zg, WildGroundZ(FVector(Pw.X + Fc.X + Gi * Fh.X, Pw.Y + Fc.Y + Gj * Fh.Y, 0.0)));
 			const FVector Loc(Pw.X, Pw.Y, Zg - Zlo - 2.0);
 			UInstancedStaticMeshComponent* Is = WildFarmInstance(C, Rec, M, FTransform(Q, Loc, Pt.Scale), Pt.bCollide, nullptr);
 			FRDFarmPiece28 Rp; Rp.Farm = P.Id; Rp.Use = FName(RDL28gUses[Use]); Rp.Design = Dg.Name;
@@ -648,8 +688,9 @@ void ARDDungeonGenerator::LayWildFarm28(ARDWildChunk* C, const FRDWildPlace& P, 
 	int32 Nt = 0;
 	for (int32 Pn = 0; Pn < L.Pens.Num() && Nt < Y->TroughMax; ++Pn)
 	{
-		const int32 G = L.PenGate.IsValidIndex(Pn) ? L.PenGate[Pn] : 0;
-		if (G <= -2) continue;          // (a garden)
+		const int32 G0 = L.PenGate.IsValidIndex(Pn) ? L.PenGate[Pn] : 0;
+		if (G0 <= -2) continue;          // (a garden)
+		const int32 G = G0 >= 4 ? G0 - 4 : G0;          // (a double pen's gates' side)
 		const int32 Di = PickDesign(2, 2896u + Pn);
 		if (Di < 0) break;
 		const FRDFarmyard28Set::FDesign& Dg = Y->Designs[Di];
@@ -711,8 +752,9 @@ void ARDDungeonGenerator::LayWildFarm28(ARDWildChunk* C, const FRDWildPlace& P, 
 		}
 		for (int32 Pn = 0; Pn < L.Pens.Num() && !bOk; ++Pn)
 		{
-			const int32 G = L.PenGate.IsValidIndex(Pn) ? L.PenGate[Pn] : 0;
-			if (G <= -2 || L.Pens[Pn].W < 0.f) continue;
+			const int32 G0 = L.PenGate.IsValidIndex(Pn) ? L.PenGate[Pn] : 0;
+			if (G0 <= -2 || L.Pens[Pn].W < 0.f) continue;
+			const int32 G = G0 >= 4 ? G0 - 4 : G0;
 			const FVector4& Pv = L.Pens[Pn];
 			const int32 S = G == 0 ? 1 : G == 1 ? 0 : G == 2 ? 3 : 2;          // (the side across from its gate)
 			const FVector2D Nn = S == 0 ? FVector2D(-1, 0) : S == 1 ? FVector2D(1, 0) : S == 2 ? FVector2D(0, -1) : FVector2D(0, 1);
@@ -740,6 +782,16 @@ void ARDDungeonGenerator::LayWildFarm28(ARDWildChunk* C, const FRDWildPlace& P, 
 	// field, a little back along the path if need be; with no footpath near, the first sown plot out along rays from the yard
 	struct FEnd { FVector2D At; FVector2D Dir; };
 	TArray<FEnd> Ends;
+	const float Fw0 = W.FarmWeight(P.At.X, P.At.Y);
+	auto AtPlot = [&](const FVector2D& Pe, const FVector2D& Dn) -> bool
+	{
+		for (float Rr = 0.f; Rr <= 6.f; Rr += 1.5f)
+		{
+			FRDWFarm Fm; W.FarmAt(Pe.X + Dn.X * Rr, Pe.Y + Dn.Y * Rr, Fw0, Fm);
+			if (Fm.Kind == 2 && Fm.Crop >= 0 && Fm.Field > 0.5f) return true;
+		}
+		return false;
+	};
 	for (const FString& Ln : GetWildTrails28Near(P.At.X, P.At.Y, 240.f))
 	{
 		TArray<FString> F; Ln.ParseIntoArray(F, TEXT("|"), false);
@@ -750,11 +802,12 @@ void ARDDungeonGenerator::LayWildFarm28(ARDWildChunk* C, const FRDWildPlace& P, 
 		Pts.Last().Split(TEXT(","), &A, &Bq); Pe = FVector2D(FCString::Atof(*A), FCString::Atof(*Bq));
 		Pts[Pts.Num() - 2].Split(TEXT(","), &A, &Bq); Pp = FVector2D(FCString::Atof(*A), FCString::Atof(*Bq));
 		if (FVector2D::Distance(Pe, P.At) > 220.0) continue;
-		Ends.Add({ Pe, (Pe - Pp).GetSafeNormal() });
+		const FVector2D Dn = (Pe - Pp).GetSafeNormal();
+		if (!AtPlot(Pe, Dn)) { WildFarms28Why.FindOrAdd(FName(TEXT("end not at a plot")))++; continue; }
+		Ends.Add({ Pe, Dn });
 	}
 	if (Ends.Num() == 0)
 	{
-		const float Fw0 = W.FarmWeight(P.At.X, P.At.Y);
 		for (int32 K = 0; K < 16; ++K)
 		{
 			const float A = Ya + K * PI / 8.f;
@@ -837,13 +890,14 @@ TArray<FString> ARDDungeonGenerator::GetWildFarms28Pieces(float Xm, float Ym, fl
 			bShown = Is->IsVisible() && !Is->bHiddenInGame;
 		}
 		float Gmin = 1e9f, Gmax = -1e9f;
-		for (const FVector2D& O : { FVector2D(0, 0), FVector2D(Half.X, Half.Y), FVector2D(-Half.X, Half.Y), FVector2D(Half.X, -Half.Y), FVector2D(-Half.X, -Half.Y) })
-		{
-			const float Z = WildGroundZ(FVector(Mid.X + O.X, Mid.Y + O.Y, 0.0));
-			Gmin = FMath::Min(Gmin, Z); Gmax = FMath::Max(Gmax, Z);
-		}
-		Out.Add(FString::Printf(TEXT("%d|%s|%s|%s|%d|%.1f|%.1f|%.1f|%.1f|%.1f|%.1f|%.2f|%.2f|%.3f|%.3f|%.2f|%d"), Fp.Farm, *Fp.Use.ToString(), *Fp.Design.ToString(), *Mesh,
-			(int32)Fp.State, Mid.X, Mid.Y, Bottom, Gmin, Gmax, Tilt, Fp.RadiusM, Fp.TrailM, Fp.Field, Fp.Road, Fp.DoorM, bShown ? 1 : 0));
+		for (int32 Gi = -2; Gi <= 2; ++Gi)
+			for (int32 Gj = -2; Gj <= 2; ++Gj)
+			{
+				const float Z = WildGroundZ(FVector(Mid.X + Half.X * Gi * 0.5f, Mid.Y + Half.Y * Gj * 0.5f, 0.0));
+				Gmin = FMath::Min(Gmin, Z); Gmax = FMath::Max(Gmax, Z);
+			}
+		Out.Add(FString::Printf(TEXT("%d|%s|%s|%s|%d|%.1f|%.1f|%.1f|%.1f|%.1f|%.1f|%.2f|%.2f|%.3f|%.3f|%.2f|%d|%.1f|%.1f"), Fp.Farm, *Fp.Use.ToString(), *Fp.Design.ToString(), *Mesh,
+			(int32)Fp.State, Mid.X, Mid.Y, Bottom, Gmin, Gmax, Tilt, Fp.RadiusM, Fp.TrailM, Fp.Field, Fp.Road, Fp.DoorM, bShown ? 1 : 0, Half.X, Half.Y));
 	}
 	return Out;
 }
