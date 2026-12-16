@@ -55,7 +55,7 @@ namespace
 	bool RDL28kJungleAt(const FRDWildWorld& W, double X, double Y, float MinShare, FRDWSample& S)
 	{
 		W.Sample(X, Y, S, false);
-		return S.Jungle28 >= MinShare && S.Road < 0.3f && S.Terrace <= 0.f && S.Field < 0.3f;
+		return S.Jungle28 >= MinShare && S.Road < 0.3f && S.Terrace <= 0.f && S.Field < 0.3f && S.FarmKind != 4;          // (not in a farmyard: PR #274's review)
 	}
 
 	/** water within R m of a point (the sample there and 8 round it at R) */
@@ -99,9 +99,12 @@ float RDWildJungle28Density() { return FMath::Clamp(CVarRDJungle28Density.GetVal
 
 float ARDDungeonGenerator::JungleNum28(const TCHAR* Name, float Default)
 {
-	if (JungleFxNumOf28 != JungleFx28.Num())
+	// (by the lines' text, not their count: a line changed in play is read again, PR #274's review)
+	uint32 H = 0;
+	for (const FString& L : JungleFx28) H = HashCombineFast(H, GetTypeHash(L));
+	if (JungleFxNumOf28 != int32(H))
 	{
-		JungleFxNumOf28 = JungleFx28.Num(); JungleFxNum28.Reset();
+		JungleFxNumOf28 = int32(H); JungleFxNum28.Reset();
 		for (const FString& L : JungleFx28)
 		{
 			FString K, V;

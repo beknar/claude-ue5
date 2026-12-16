@@ -180,10 +180,12 @@ TSharedPtr<const FRDWLayers28, ESPMode::ThreadSafe> RDWildLayers28Build(const TA
 void ARDDungeonGenerator::StampWildJob28(FRDWChunkData& D)
 {
 	D.Trails28 = RDWildTrails28Switch();          // (PR 5: the trails in the scatter's path rule, read once for the job)
-	D.Jungle28 = RDWildJungle28Switch();          // (PR 13: the jungle's dressing or PR 4's stand-ins, read once for the job, whatever the layers' switch)
 	D.Jungle28Density = RDWildJungle28Density();
 	StampWildFarms28(D);                          // (PR 9, RDList28g.cpp: rd.Farms28 and the farms' table, read once for the job)
 	D.Layers28 = RDWildLayers28Switch();
+	// (PR 13: the jungle's dressing or PR 4's stand-ins, read once for the job; with the layers' switch at 0 PR 4's, the wilds before
+	// the list, as PR 12's savannahs: PR #274's review)
+	D.Jungle28 = D.Layers28 != 0 ? RDWildJungle28Switch() : 0;
 	D.Forests28 = 0;
 	D.Savannah28 = 0;
 	if (D.Layers28 == 0) return;
