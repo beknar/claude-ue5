@@ -51,7 +51,7 @@ namespace
 	/** (PR 3) a neighbourhood rule: the entry is decided by FRDWScatter28 (below) */
 	bool RDL28Neigh(const FRDWildLayer28& L)
 	{
-		return L.bUseCurve || L.bUseWater || L.bUseTrees || L.bUsePaths || L.LeastM > 0.f || L.bUseEdge;
+		return L.bUseCurve || L.bUseWater || L.bUseTrees || L.bUsePaths || L.LeastM > 0.f || L.bUseEdge || L.bUseNearTrails;          // (PR 12: near trails)
 	}
 
 	bool RDL28Any(const FRDWildLayer28& L)
@@ -68,6 +68,7 @@ namespace
 		if (L.FarCullM > 0.f && L.FarShare > 0.f) W.Add(TEXT("far"));
 		if (L.bUseCurve) W.Add(TEXT("curve")); if (L.bUseWater) W.Add(TEXT("water")); if (L.bUseTrees) W.Add(TEXT("trees"));
 		if (L.bUsePaths) W.Add(TEXT("paths")); if (L.LeastM > 0.f) W.Add(TEXT("least")); if (L.bUseEdge) W.Add(TEXT("edge"));
+		if (L.bUseNearTrails) W.Add(TEXT("neartrails")); if (!L.LeastGroup.IsEmpty()) W.Add(TEXT("group"));          // (PR 12)
 		if (L.bUseLandmark) W.Add(TEXT("landmark")); if (L.bUseCurve && L.CurveLeanDeg > 0.f) W.Add(TEXT("lean"));          // (PR 10)
 		return FString::Join(W, TEXT(","));
 	}
@@ -104,12 +105,13 @@ FRDWLayer28Eval RDWildLayer28Eval(const FRDWildLayer28& L, uint32 Salt, double X
 	return E;
 }
 
-TSharedPtr<const FRDWLayers28, ESPMode::ThreadSafe> RDWildLayers28Build(const TArray<FRDWildBiome>& Biomes, int32 Version, uint32 Gates, const TArray<FRDWildGroup28>* Groups, bool bForests28)
+TSharedPtr<const FRDWLayers28, ESPMode::ThreadSafe> RDWildLayers28Build(const TArray<FRDWildBiome>& Biomes, int32 Version, uint32 Gates, const TArray<FRDWildGroup28>* Groups, bool bForests28, bool bSavannah28)
 {
 	TSharedPtr<FRDWLayers28, ESPMode::ThreadSafe> T = MakeShared<FRDWLayers28, ESPMode::ThreadSafe>();
 	T->Version = Version;
 	T->Gates = Gates;          // (PR 10, RDList28h.cpp: the switches on as it is made)
 	T->bForests = bForests28;
+	T->bSavannah28 = bSavannah28;          // (PR 12, RDList28j.cpp)
 	T->By.SetNum(Biomes.Num());
 	for (int32 Bi = 0; Bi < Biomes.Num(); ++Bi)
 	{
@@ -125,12 +127,16 @@ TSharedPtr<const FRDWLayers28, ESPMode::ThreadSafe> RDWildLayers28Build(const TA
 			FRDWLayers28::FEntry& E = Es[Fi];
 			E.Salt = HashCombine(HashCombine(Bh, FCrc::StrCrc32(*Mk)), (uint32)Occ * 0x9E3779B9u + 0x28u);
 			E.Field = HashCombine(FCrc::StrCrc32(*Mk), 0x28F1E1Du);
+			E.Group = E.Field;
 			// (PR 10, RDList28h.cpp: an entry answering to a switch that is on takes its gated rule; one appended for a switch that is off is laid
 			// nowhere (no rule, no neighbourhood, no margin))
 			const bool bGateOn = !F.Gate28.IsEmpty() && (Gates & RDWildGateBit28(F.Gate28)) != 0;
-			const FRDWildLayer28& Lr = bGateOn ? F.Layer28Gated : F.Layer28;
 			E.bOff = F.bGateOnly28 && !bGateOn;
 			if (E.bOff) continue;
+			// (PR 12, RDList28j.cpp: a savannah-only entry has no rule in a table without rd.Savannah28 (it is not laid then: its salt above
+			// is still counted, so it moves no other entry); with it, an entry's SavannahLayer28 where it has one, else its rule as above)
+			if (F.bSavannahOnly28 && !bSavannah28) { E.bOff = true; continue; }
+			const FRDWildLayer28& Lr = bSavannah28 && F.bSavannahRule28 ? F.SavannahLayer28 : bGateOn ? F.Layer28Gated : F.Layer28;
 			E.L = Lr;
 			E.Density = F.Density;
 			// (PR 11, RDList28i.cpp: in the forests' table only, an entry's forest rule: its density, its groups over its rule (the gated one
@@ -148,6 +154,7 @@ TSharedPtr<const FRDWLayers28, ESPMode::ThreadSafe> RDWildLayers28Build(const TA
 				if (E.bDebris)
 					T->MaxDebrisKeepM = FMath::Max(T->MaxDebrisKeepM, 2.2f + E.DebrisReach / 100.f * F.ScaleMax * (E.L.bUseScale ? FMath::Max(1.f, E.L.ScaleMulMax) : 1.f));
 			}
+			if (!E.L.LeastGroup.IsEmpty()) E.Group = HashCombine(FCrc::StrCrc32(*E.L.LeastGroup.ToLower()), 0x28A91u);          // (PR 12)
 			E.bAny = RDL28Any(E.L);
 			if (E.bAny) ++T->Rules;
 			if (Lr.bUseLandmark) { ++T->Landmark; T->MaxLandmarkM = FMath::Max(T->MaxLandmarkM, FMath::Clamp(Lr.LandmarkDistM + FMath::Max(0.f, Lr.LandmarkSoftM), 0.f, 400.f)); }
@@ -157,6 +164,7 @@ TSharedPtr<const FRDWLayers28, ESPMode::ThreadSafe> RDWildLayers28Build(const TA
 			{
 				const FRDWildLayer28& L = E.L;
 				++T->Neigh;
+				if (L.bUseNearTrails) T->MaxTrailM = FMath::Max(T->MaxTrailM, FMath::Clamp(L.NearTrailDistM + FMath::Max(0.f, L.NearTrailSoftM), 0.f, 30.f));
 				T->MaxLeastM = FMath::Max(T->MaxLeastM, FMath::Clamp(L.LeastM, 0.f, 16.f));
 				if (L.bUseTrees) T->MaxTreeM = FMath::Max(T->MaxTreeM, FMath::Clamp(L.TreeDistM + FMath::Max(0.f, L.TreeSoftM), 0.f, 30.f));
 				if (L.bUseWater) T->MaxWaterM = FMath::Max(T->MaxWaterM, FMath::Clamp(L.WaterDistM + FMath::Max(0.f, L.WaterSoftM), 0.f, 30.f));
@@ -175,12 +183,16 @@ void ARDDungeonGenerator::StampWildJob28(FRDWChunkData& D)
 	StampWildFarms28(D);                          // (PR 9, RDList28g.cpp: rd.Farms28 and the farms' table, read once for the job)
 	D.Layers28 = RDWildLayers28Switch();
 	D.Forests28 = 0;
+	D.Savannah28 = 0;
 	if (D.Layers28 == 0) return;
 	// (PR 10, RDList28h.cpp: rd.Grass28 and rd.Meadows28 as they are now: tables made with others are made again)
-	if (!WildLayers28Snap.IsValid() || !WildLayers28SnapF28.IsValid() || WildLayers28Snap->Gates != RDWildGates28()) RefreshWildLayers28();
-	// (PR 11: rd.Forests28 picks the forests' table; at 0 the table before PR 11)
+	if (!WildLayers28Snap.IsValid() || !WildLayers28SnapF28.IsValid() || !WildSavannah28Snap.IsValid() || !WildLayers28SnapFS28.IsValid() || WildLayers28Snap->Gates != RDWildGates28())
+		RefreshWildLayers28();
+	// (PR 11: rd.Forests28 picks the forests' table; PR 12 (RDList28j.cpp): rd.Savannah28 the savannahs'; both read once for the job,
+	// the table for the pair of them (at 0 and 0 the table before PRs 11 and 12))
 	D.Forests28 = RDWildForests28Switch() != 0 ? 1 : 0;
-	D.Rules28 = D.Forests28 ? WildLayers28SnapF28 : WildLayers28Snap;
+	D.Savannah28 = RDWildSavannah28Switch() != 0 ? 1 : 0;
+	D.Rules28 = WildLayers28Pick(D.Forests28 != 0, D.Savannah28 != 0);
 }
 
 int32 ARDDungeonGenerator::RefreshWildLayers28()
@@ -188,6 +200,8 @@ int32 ARDDungeonGenerator::RefreshWildLayers28()
 	const uint32 Gates28 = RDWildGates28();
 	WildLayers28Snap = RDWildLayers28Build(WildBiomes, ++WildLayers28Version, Gates28, &WildGroups28);
 	WildLayers28SnapF28 = RDWildLayers28Build(WildBiomes, WildLayers28Version, Gates28, &WildGroups28, true);          // (PR 11: the forests' table, RDList28i.cpp)
+	WildSavannah28Snap = RDWildLayers28Build(WildBiomes, WildLayers28Version, Gates28, &WildGroups28, false, true);          // (PR 12: rd.Savannah28's table, RDList28j.cpp)
+	WildLayers28SnapFS28 = RDWildLayers28Build(WildBiomes, WildLayers28Version, Gates28, &WildGroups28, true, true);          // (both switches on)
 	UE_LOG(LogRDList28, Log, TEXT("RDL28 the scatter's rules: table %d, %d entries with a rule (%d with a neighbourhood rule), rd.WildLayers28 %d, switches %u, %d groups; the forests' table %d entries with a forest rule, rd.Forests28 %d"),
 		WildLayers28Version, WildLayers28Snap->Rules, WildLayers28Snap->Neigh, RDWildLayers28Switch(), Gates28, WildLayers28Snap->Groups.Num(), WildLayers28SnapF28->Forest, RDWildForests28Switch());
 	return WildLayers28Snap->Rules;
@@ -266,15 +280,17 @@ FString ARDDungeonGenerator::GetWildLayer28At(const FString& Biome, const FStrin
 {
 	// (the rule the jobs are given (the table), at the world's own ground: its height from Height, its slope from Height 2 m each way, as
 	// the chunks' 2 m grid reads it)
-	if (!Wild.IsValid() || !IsWildReady() || !WildLayers28Snap.IsValid()) return TEXT("0");
+	// (PR 12: the table a job would be given now, for rd.Forests28 and rd.Savannah28 as they are)
+	const TSharedPtr<const FRDWLayers28, ESPMode::ThreadSafe>& Snap = WildLayers28Pick(RDWildForests28Switch() != 0, RDWildSavannah28Switch() != 0);
+	if (!Wild.IsValid() || !IsWildReady() || !Snap.IsValid()) return TEXT("0");
 	for (int32 Bi = 0; Bi < WildBiomes.Num(); ++Bi)
 	{
 		if (!WildBiomes[Bi].Name.Equals(Biome, ESearchCase::IgnoreCase)) continue;
 		for (int32 Fi = 0; Fi < WildBiomes[Bi].Foliage.Num(); ++Fi)
 		{
 			if (!RDL28MeshIs(WildBiomes[Bi].Foliage[Fi].Mesh, Mesh)) continue;
-			if (!WildLayers28Snap->By.IsValidIndex(Bi) || !WildLayers28Snap->By[Bi].IsValidIndex(Fi)) return TEXT("0");
-			const FRDWLayers28::FEntry& E = WildLayers28Snap->By[Bi][Fi];
+			if (!Snap->By.IsValidIndex(Bi) || !Snap->By[Bi].IsValidIndex(Fi)) return TEXT("0");
+			const FRDWLayers28::FEntry& E = Snap->By[Bi][Fi];
 			const FRDWildWorld& W = *Wild;
 			const float H = W.Height(Xm, Ym);
 			const float Gx = (W.Height(Xm + 2.0, Ym) - W.Height(Xm - 2.0, Ym)) / 4.f, Gy = (W.Height(Xm, Ym + 2.0) - W.Height(Xm, Ym - 2.0)) / 4.f;
@@ -690,6 +706,8 @@ struct FRDWScatter28::FImpl
 	TArray<FVector> TrailClear;
 	/** the trees round the chunk, as their own chunks lay them, in 8 m cells */
 	bool bTrees = false; TArray<FVector2D> Trees; TMap<FIntPoint, TArray<int32>> TreeCells;
+	/** (PR 12) PR 5's trails alone over the box grown by the widest near-trails rule (none with rd.Trails28 0 as the job was asked) */
+	bool bTrSegs = false; TArray<FVector4> TrSegs; TArray<double> TrHalf; TArray<FVector> TrClear;
 
 	struct FFlags { bool bTree = false, bRock = false, bIce = false, bGrassy = false, bWoody = false; };
 	struct FCand { double X = 0.0, Y = 0.0; float Pri = 0.f; int32 Wx = 0, Wy = 0; int32 Cell = -1; bool bOwn = false; bool bMine = true; float Lm = 0.f; FRDWLayer28Eval E; };
@@ -828,6 +846,27 @@ struct FRDWScatter28::FImpl
 		return (float)Best;
 	}
 
+	// ---- (PR 12) the trails near: the distance from the nearest trail's edge (roads and tracks not counted), MaxM when none is nearer
+	float NearTrailDist(double X, double Y, float MaxM)
+	{
+		if (!bTrSegs)
+		{
+			bTrSegs = true;
+			const double Tm = (T ? T->MaxTrailM : 0.0) + 4.0;
+			if (D.Trails28 != 0) RDWildTrailSegs28(W, FBox2D(Box.Min - FVector2D(Tm), Box.Max + FVector2D(Tm)), TrSegs, TrHalf, TrClear);
+		}
+		const FVector2D Pt(X, Y);
+		double Best = MaxM;
+		for (int32 K = 0; K < TrSegs.Num(); ++K)
+		{
+			const FVector4& Sg = TrSegs[K];
+			const double Rr = Best + TrHalf[K];
+			if (X < FMath::Min(Sg.X, Sg.Z) - Rr || X > FMath::Max(Sg.X, Sg.Z) + Rr || Y < FMath::Min(Sg.Y, Sg.W) - Rr || Y > FMath::Max(Sg.Y, Sg.W) + Rr) continue;
+			Best = FMath::Min(Best, FMath::Max(0.0, RDL28bSegDist(Pt, FVector2D(Sg.X, Sg.Y), FVector2D(Sg.Z, Sg.W)) - TrHalf[K]));
+		}
+		return (float)Best;
+	}
+
 	// ---- (PR 11) the forests' openness: the forest paths' clearings over the box (and 4 m more, past a clearing's soft edge), with
 	// rd.Trails28 as the job was asked, then RDWildForestOpen28 as the chunk's own loop asks it
 	bool bFo28 = false; TArray<FVector> Fo28Clear;
@@ -940,11 +979,23 @@ struct FRDWScatter28::FImpl
 				const float Near = 1.f - RDL28bSmooth(Wd, Wd + Ws, WaterDist(X, Y, FMath::Min(30.f, Wd + Ws)));
 				Fn *= FMath::Lerp(FMath::Clamp(L.WaterFar, 0.f, 1.f), FMath::Clamp(L.WaterNear, 0.f, 1.f), Near);
 			}
-			if (L.bUseTrees && bTreeRule && !Fl.bTree && Fn * Wb >= Dr)
+			// (PR 12: near trails too; with the tree rule, the nearer of a tree and a trail, the tree rule's factor)
+			const bool bTr = L.bUseTrees && bTreeRule && !Fl.bTree, bTl = L.bUseNearTrails;
+			if ((bTr || bTl) && Fn * Wb >= Dr)
 			{
-				const float Td = FMath::Max(0.f, L.TreeDistM), Ts = FMath::Max(0.f, L.TreeSoftM);
-				const float Near = 1.f - RDL28bSmooth(Td, Td + Ts, TreeDist(X, Y, FMath::Min(30.f, Td + Ts)));
-				Fn *= FMath::Lerp(FMath::Clamp(L.TreeFar, 0.f, 1.f), FMath::Clamp(L.TreeNear, 0.f, 1.f), Near);
+				float Near = 0.f;
+				if (bTr)
+				{
+					const float Td = FMath::Max(0.f, L.TreeDistM), Ts = FMath::Max(0.f, L.TreeSoftM);
+					Near = 1.f - RDL28bSmooth(Td, Td + Ts, TreeDist(X, Y, FMath::Min(30.f, Td + Ts)));
+				}
+				if (bTl && Near < 1.f)
+				{
+					const float Nd = FMath::Max(0.f, L.NearTrailDistM), Ns = FMath::Max(0.f, L.NearTrailSoftM);
+					Near = FMath::Max(Near, 1.f - RDL28bSmooth(Nd, Nd + Ns, NearTrailDist(X, Y, FMath::Min(30.f, Nd + Ns))));
+				}
+				Fn *= bTr ? FMath::Lerp(FMath::Clamp(L.TreeFar, 0.f, 1.f), FMath::Clamp(L.TreeNear, 0.f, 1.f), Near)
+					: FMath::Lerp(FMath::Clamp(L.NearTrailFar, 0.f, 1.f), FMath::Clamp(L.NearTrailNear, 0.f, 1.f), Near);
 			}
 			if (L.bUseCurve && Fn * Wb >= Dr)
 			{
@@ -972,6 +1023,7 @@ struct FRDWScatter28::FImpl
 		const FRDWildFoliage& F = W.Biomes[Bi].Foliage[Fi];
 		const FRDWLayers28::FEntry* L28 = EntryOf(Bi, Fi);
 		if (F.bGateOnly28 && (!L28 || L28->bOff)) return;          // (PR 10: an entry appended for a switch that is off)
+		if (F.bSavannahOnly28 && D.Savannah28 == 0) return;          // (PR 12: not laid without rd.Savannah28, as the chunk's own loop)
 		const float Dn = L28 ? L28->Density : F.Density;          // (PR 11: the forests' table's density)
 		if (Dn <= 0.f || F.Crop >= 0) return;
 		double Sp; int32 Ng; RDWildCells28(Cm, Dn, true, Sp, Ng);        // (made only with rd.WildLayers28 on: whole cells)
@@ -1045,7 +1097,8 @@ struct FRDWScatter28::FImpl
 				{
 					if (Bj == Bi && Fj == Fi) continue;
 					const FRDWLayers28::FEntry* O = EntryOf(Bj, Fj);
-					if (!O || !O->bNeigh || O->L.LeastM <= 0.f || O->Field != L28->Field || !W.Biomes.IsValidIndex(Bj) || !W.Biomes[Bj].Foliage.IsValidIndex(Fj)) continue;
+					// (PR 12: by the entries' group (the mesh's Field unless a rule names a LeastGroup): the two acacias thinned together)
+					if (!O || !O->bNeigh || O->L.LeastM <= 0.f || O->Group != L28->Group || !W.Biomes.IsValidIndex(Bj) || !W.Biomes[Bj].Foliage.IsValidIndex(Fj)) continue;
 					Others.Add(FIntPoint(Bj, Fj)); Lg = FMath::Max(Lg, FMath::Clamp(O->L.LeastM, 0.f, 16.f));
 				}
 		const FBox2D Bx(Area.Min - FVector2D(Lg + Extra), Area.Max + FVector2D(Lg + Extra));

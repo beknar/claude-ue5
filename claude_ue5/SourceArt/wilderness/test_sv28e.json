@@ -1,0 +1,356 @@
+{
+ "tag": "sv28e",
+ "plan": [
+  "savannah28"
+ ],
+ "level": "brokenspire",
+ "steps": [
+  {
+   "step": "savannah28",
+   "ok": false,
+   "upscaler0": 4,
+   "info": "1|1|8|15|245|152|110",
+   "info_entries": [
+    "savannahs|SM_DryGrassMid_v1|0|1|noise,slope,scale,color",
+    "savannahs|SM_Grass_Dry_Tall_01a|0|1|noise,scale,color,far,trees",
+    "savannahs|SM_Wild_Acacia_A|0|1|slope,scale,least,group=savannah acacias",
+    "savannahs|SM_Wild_Acacia_B|0|1|slope,scale,least,group=savannah acacias",
+    "savannahs|SM_Small_Rock_B|0|1|trees,neartrails",
+    "savannahs|SM_GorseBushSmall_01|0|1|cull,trees,neartrails",
+    "savannahs|SM_DryGrassLarge_v1|0|1|noise,scale,color,far",
+    "savannahs|SM_WheatGrass02|1|1|noise,scale,color,far",
+    "savannahs|SM_WheatGrass04|1|1|noise,scale,color,far",
+    "savannahs|SM_grass_clumpBig|1|1|noise,scale,color",
+    "savannahs|SM_DryGrassSmall_v1|1|1|noise,scale,color",
+    "savannahs|SM_Tree_Bush|1|1|trees,least,neartrails",
+    "savannahs|SM_dead_bush|1|1|trees,least,neartrails",
+    "savannahs|SM_Small_Rock_D|1|1|trees,neartrails",
+    "savannahs|SM_LargePlainsBoulder002|1|1|trees,neartrails"
+   ],
+   "table_only": [
+    "SM_DryGrassSmall_v1",
+    "SM_LargePlainsBoulder002",
+    "SM_Small_Rock_D",
+    "SM_Tree_Bush",
+    "SM_WheatGrass02",
+    "SM_WheatGrass04",
+    "SM_dead_bush",
+    "SM_grass_clumpBig"
+   ],
+   "table_ruled": [
+    "SM_DryGrassLarge_v1",
+    "SM_DryGrassMid_v1",
+    "SM_DryGrassSmall_v1",
+    "SM_GorseBushSmall_01",
+    "SM_Grass_Dry_Tall_01a",
+    "SM_LargePlainsBoulder002",
+    "SM_Small_Rock_B",
+    "SM_Small_Rock_D",
+    "SM_Tree_Bush",
+    "SM_WheatGrass02",
+    "SM_WheatGrass04",
+    "SM_Wild_Acacia_A",
+    "SM_Wild_Acacia_B",
+    "SM_dead_bush",
+    "SM_grass_clumpBig"
+   ],
+   "hearts": 4,
+   "find": "ok|-10102.92|-35668.48|1|0.450|0.6781|0.7349|3254872706",
+   "at_m": [
+    -10103,
+    -35668
+   ],
+   "random_points": 900,
+   "ground_slope": {
+    "mean": 3.766,
+    "p90": 6.147,
+    "steep_share": 0.113
+   },
+   "off": {
+    "info": "0|1|8|15|245|152|110",
+    "trees": 53,
+    "trails": 2,
+    "acacias": {
+     "n": 44,
+     "nn_min": 6.87,
+     "nn_p10": 18.28,
+     "nn_median": 31.86,
+     "pairs_under_15_5": 1,
+     "pairs": [
+      6.87
+     ],
+     "slope_mean": 4.152,
+     "slope_p90": 6.387,
+     "steep_share": 0.159
+    },
+    "random_median": 23.35,
+    "shrubs": {
+     "n": 110,
+     "median": 25.58,
+     "ratio": 1.095,
+     "by_mesh": {
+      "SM_GorseBushSmall_01": 147,
+      "SM_Tree_Bush": 0,
+      "SM_dead_bush": 0
+     }
+    },
+    "rocks": {
+     "n": 37,
+     "median": 19.96,
+     "ratio": 0.855,
+     "by_mesh": {
+      "SM_LargePlainsBoulder002": 0,
+      "SM_Small_Rock_B": 45,
+      "SM_Small_Rock_D": 0
+     }
+    },
+    "grass_n": 1034,
+    "grass": {
+     "SM_DryGrassLarge_v1": {
+      "n": 139,
+      "far": 48,
+      "scale_ratio": 1.57,
+      "tinted": 1.0,
+      "tint_spread": 0.0
+     },
+     "SM_DryGrassMid_v1": {
+      "n": 871,
+      "far": 0,
+      "scale_ratio": 1.616,
+      "tinted": 1.0,
+      "tint_spread": 0.0
+     },
+     "SM_DryGrassSmall_v1": {
+      "n": 0,
+      "far": 0,
+      "scale_ratio": null,
+      "tinted": null,
+      "tint_spread": null
+     },
+     "SM_Grass_Dry_Tall_01a": {
+      "n": 24,
+      "far": 8,
+      "scale_ratio": 1.521,
+      "tinted": 1.0,
+      "tint_spread": 0.0
+     },
+     "SM_WheatGrass02": {
+      "n": 0,
+      "far": 0,
+      "scale_ratio": null,
+      "tinted": null,
+      "tint_spread": null
+     },
+     "SM_WheatGrass04": {
+      "n": 0,
+      "far": 0,
+      "scale_ratio": null,
+      "tinted": null,
+      "tint_spread": null
+     },
+     "SM_grass_clumpBig": {
+      "n": 0,
+      "far": 0,
+      "scale_ratio": null,
+      "tinted": null,
+      "tint_spread": null
+     }
+    },
+    "wind": [
+     "SM_Bush01:1",
+     "SM_CommonYellow:1",
+     "SM_DryGrassLarge_v1:1",
+     "SM_DryGrassMid_v1:1",
+     "SM_FieldGrass_01a:1",
+     "SM_GorseBushSmall_01:1",
+     "SM_GrassMeadows2:1",
+     "SM_Grass_Dry_Tall_01a:1",
+     "SM_Wild_Acacia_A:1",
+     "SM_Wild_Acacia_B:1",
+     "SM_bush:1"
+    ],
+    "boxes": {
+     "5m": [
+      0.023,
+      0.558,
+      0.968,
+      0.902
+     ],
+     "20m": [
+      0.401,
+      0.374,
+      0.599,
+      0.415
+     ],
+     "60m": [
+      0.403,
+      0.29,
+      0.597,
+      0.306
+     ]
+    },
+    "cover": {
+     "5m": 0.0218,
+     "20m": 0.0233,
+     "60m": 0.0656
+    }
+   },
+   "on": {
+    "info": "1|1|8|15|245|152|110",
+    "trees": 51,
+    "trails": 2,
+    "acacias": {
+     "n": 42,
+     "nn_min": 18.28,
+     "nn_p10": 25.21,
+     "nn_median": 34.56,
+     "pairs_under_15_5": 0,
+     "pairs": [],
+     "slope_mean": 4.029,
+     "slope_p90": 6.306,
+     "steep_share": 0.143
+    },
+    "random_median": 23.55,
+    "shrubs": {
+     "n": 72,
+     "median": 10.37,
+     "ratio": 0.44,
+     "by_mesh": {
+      "SM_GorseBushSmall_01": 28,
+      "SM_Tree_Bush": 23,
+      "SM_dead_bush": 33
+     }
+    },
+    "rocks": {
+     "n": 34,
+     "median": 11.42,
+     "ratio": 0.485,
+     "by_mesh": {
+      "SM_LargePlainsBoulder002": 4,
+      "SM_Small_Rock_B": 11,
+      "SM_Small_Rock_D": 24
+     }
+    },
+    "grass_n": 4663,
+    "grass": {
+     "SM_DryGrassLarge_v1": {
+      "n": 131,
+      "far": 78,
+      "scale_ratio": 1.925,
+      "tinted": 1.0,
+      "tint_spread": 0.4207
+     },
+     "SM_DryGrassMid_v1": {
+      "n": 1136,
+      "far": 0,
+      "scale_ratio": 2.042,
+      "tinted": 1.0,
+      "tint_spread": 0.3785
+     },
+     "SM_DryGrassSmall_v1": {
+      "n": 2816,
+      "far": 0,
+      "scale_ratio": 1.79,
+      "tinted": 1.0,
+      "tint_spread": 0.2895
+     },
+     "SM_Grass_Dry_Tall_01a": {
+      "n": 72,
+      "far": 34,
+      "scale_ratio": 2.114,
+      "tinted": 1.0,
+      "tint_spread": 0.4527
+     },
+     "SM_WheatGrass02": {
+      "n": 101,
+      "far": 56,
+      "scale_ratio": 1.863,
+      "tinted": 1.0,
+      "tint_spread": 0.411
+     },
+     "SM_WheatGrass04": {
+      "n": 131,
+      "far": 58,
+      "scale_ratio": 1.834,
+      "tinted": 1.0,
+      "tint_spread": 0.4045
+     },
+     "SM_grass_clumpBig": {
+      "n": 276,
+      "far": 0,
+      "scale_ratio": 1.622,
+      "tinted": 1.0,
+      "tint_spread": 0.3834
+     }
+    },
+    "wind": [
+     "SM_Bush01:1",
+     "SM_CommonYellow:1",
+     "SM_DryGrassLarge_v1:1",
+     "SM_DryGrassMid_v1:1",
+     "SM_DryGrassSmall_v1:1",
+     "SM_FieldGrass_01a:1",
+     "SM_GorseBushSmall_01:1",
+     "SM_GrassMeadows2:1",
+     "SM_Grass_Dry_Tall_01a:1",
+     "SM_Tree_Bush:1",
+     "SM_WheatGrass02:1",
+     "SM_WheatGrass04:1",
+     "SM_Wild_Acacia_A:1",
+     "SM_Wild_Acacia_B:1",
+     "SM_bush:1",
+     "SM_grass_clumpBig:1"
+    ],
+    "boxes": {
+     "5m": [
+      0.023,
+      0.558,
+      0.968,
+      0.902
+     ],
+     "20m": [
+      0.401,
+      0.374,
+      0.599,
+      0.415
+     ],
+     "60m": [
+      0.403,
+      0.29,
+      0.597,
+      0.306
+     ]
+    },
+    "cover": {
+     "5m": 0.1252,
+     "20m": 0.5397,
+     "60m": 0.6858
+    }
+   },
+   "wind_mats": 135,
+   "sway_laid": [
+    "SM_WheatGrass02",
+    "SM_WheatGrass04",
+    "SM_grass_clumpBig"
+   ],
+   "failed": [
+    "acacias_flatter_1"
+   ]
+  }
+ ],
+ "windows_hidden": "claude_ue5 - Unreal Editor, Message Log",
+ "square_dyn_res_found": 1,
+ "shots": [
+  "wd_sv28e_s28_base_plants_0.png",
+  "wd_sv28e_s28_base_bare_0.png",
+  "wd_sv28e_s28_eye_0.png",
+  "wd_sv28e_s28_above_0.png",
+  "wd_sv28e_s28_base_plants_1.png",
+  "wd_sv28e_s28_base_bare_1.png",
+  "wd_sv28e_s28_eye_1.png",
+  "wd_sv28e_s28_above_1.png"
+ ],
+ "error": null,
+ "saves_put_back": 1,
+ "windows_shown_again": 2
+}

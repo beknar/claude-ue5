@@ -385,6 +385,7 @@ void RDWildComputeChunk(const FRDWildWorld& W, FRDWChunkData& D)
 			const FRDWLayers28::FEntry* L28 = (D.Layers28 != 0 && D.Rules28.IsValid() && D.Rules28->By.IsValidIndex(Bi) && D.Rules28->By[Bi].IsValidIndex(Fi)) ? &D.Rules28->By[Bi][Fi] : nullptr;
 			// (PR 10, RDList28h.cpp: an entry appended for rd.Grass28 or rd.Meadows28 is laid only with its switch and the rules on)
 			if (F.bGateOnly28 && (!L28 || L28->bOff)) continue;
+			if (F.bSavannahOnly28 && D.Savannah28 == 0) continue;   // (the list of 2026-12-14's PR 12, RDList28j.cpp: laid only with rd.Savannah28)
 			// (PR 11 (RDList28i.cpp): the table's density, the entry's own but in the forests' table (rd.Forests28 1), where 977 forests'
 			// entries (their own 0) take theirs)
 			const float Dn28 = L28 ? L28->Density : F.Density;
@@ -653,5 +654,26 @@ void RDWildComputeChunk(const FRDWildWorld& W, FRDWChunkData& D)
 		for (int32 Ci = N0.X; Ci <= N1.X; ++Ci) for (int32 Cj = N0.Y; Cj <= N1.Y; ++Cj) W.SceneryIn(FIntPoint(Ci, Cj), Scen);
 		for (const FRDWildPlace& P : Scen) if (P.At.X >= X0 && P.At.X < X0 + Cm && P.At.Y >= Y0 && P.At.Y < Y0 + Cm) D.Places.Add(P);
 	}
+	// (the list of 2026-12-14, round r12a: no instance laid with a scale near 0 or a transform not finite (the renderer's InverseFast
+	// asserted 16 to 243 times a run once the savannahs' and jungles' entries were in, and one run ended): such an instance is dropped
+	// with its tint, and its biome, entry and scale logged, so the entry that made it is named)
+	for (FRDWChunkData::FInst& In : D.Inst)
+	{
+		const bool bTint = In.Tint28.Num() == In.X.Num();
+		if (!bTint && In.Tint28.Num() > 0) In.Tint28.Reset();          // (PR #273's review: never left a different length)
+		int32 Bad = 0; FVector BadS = FVector::ZeroVector;
+		for (int32 I = In.X.Num() - 1; I >= 0; --I)
+		{
+			const FTransform& Tx = In.X[I];
+			const FVector Sc28 = Tx.GetScale3D();
+			if (Tx.IsValid() && !Tx.ContainsNaN() && Sc28.GetAbsMin() > 1e-3 && FMath::Abs(Tx.GetRotation().Size() - 1.0) < 1e-3) continue;
+			if (Bad++ == 0) BadS = Sc28;
+			In.X.RemoveAt(I, 1, EAllowShrinking::No);
+			if (bTint) In.Tint28.RemoveAt(I, 1, EAllowShrinking::No);
+		}
+		if (Bad > 0)
+			UE_LOG(LogTemp, Warning, TEXT("RDWILDSANE28 chunk (%d, %d): %d instances of biome %d entry %d dropped (scale %s)"), D.Coord.X, D.Coord.Y, Bad, In.Biome, In.Foliage, *BadS.ToString());
+	}
+	D.Inst.RemoveAll([](const FRDWChunkData::FInst& In) { return In.X.Num() == 0; });
 	D.Ms = (FPlatformTime::Seconds() - T0) * 1000.0;
 }

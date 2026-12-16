@@ -327,6 +327,31 @@ int32 URDWildProbeCommandlet::Main(const FString& Params)
 		UE_LOG(LogRDWildProbe, Display, TEXT("RDWILDPROBE trails28: %d biomes, %.1f s"), Want.Num(), FPlatformTime::Seconds() - T1);
 		bOk &= FFileHelper::SaveStringToFile(Txt, *(Out / TEXT("trails28.txt")));
 	}
+	// (the list of 2026-12-14's PR 12, -Savannah28: the savannahs (RDList28j.cpp) on a square of the biome (-Savannah28Half=, 600 m) round its
+	// first point from (X, Y): rd.Savannah28 0 against the table without PR 12 (the same instances), 1 against 1 in the reverse order, the
+	// acacias' spacing and ground, the shrubs' and rocks' distance to the trees and trails against a random scatter's, into savannah28.txt;
+	// the plants' footprints and the places, structures and scenery as the game's StartWild gives them, the trails as rd.Trails28 1's)
+	if (FParse::Param(*Params, TEXT("Savannah28")))
+	{
+		double Sh = 600.0; FParse::Value(*Params, TEXT("Savannah28Half="), Sh);
+		TArray<FRDWildBiome> Bs = Table;
+		for (FRDWildBiome& Bm : Bs) for (FRDWildFoliage& Fo : Bm.Foliage)
+			if (Fo.Mesh) { const FBoxSphereBounds Bd = Fo.Mesh->GetBounds(); Fo.Radius18 = FMath::Max(Bd.BoxExtent.X, Bd.BoxExtent.Y); Fo.Height18 = 2.f * Bd.BoxExtent.Z; }
+		const TArray<FRDWildBiome> Bs0 = RDWildSavannah28Strip(Bs);
+		FRDWildWorld Ws, Ws0;
+		for (FRDWildWorld* Wp : { &Ws, &Ws0 })
+		{
+			Wp->bPortSea = W.bPortSea; Wp->ChannelRules = W.ChannelRules; Wp->bTerraces15 = W.bTerraces15; Wp->bTerraceGroundOff = W.bTerraceGroundOff;
+			Wp->PoiKinds = Gen->WildPoiKinds; Wp->PoiFill = Gen->WildPoiFill; Wp->SiteKinds = Gen->WildSiteKinds; Wp->SiteFill = Gen->WildSiteFill;
+			Wp->SceneryKinds = Gen->WildSceneryKinds; Wp->SceneryFill = Gen->WildSceneryFill;
+		}
+		Ws.Init(Seed, Bs); Ws0.Init(Seed, Bs0);
+		FString Txt = FString::Printf(TEXT("seed|%u\nmap|%s\n"), Seed, *Map);
+		const double T1 = FPlatformTime::Seconds();
+		bOk &= RDWildSavannah28Probe(Ws, Ws0, Bs, Bs0, X, Y, Sh, Gen->WildChunkM, Gen->WildStepM, Txt);
+		UE_LOG(LogRDWildProbe, Display, TEXT("RDWILDPROBE savannah28: %.1f s"), FPlatformTime::Seconds() - T1);
+		bOk &= FFileHelper::SaveStringToFile(Txt, *(Out / TEXT("savannah28.txt")));
+	}
 	// (the list of 2026-12-14's PR 6, -Ground28Find=<layer>,<x>,<y>[;<layer>,<x>,<y>...]: 888 ground28's finder at each point (a layer's
 	// edge, a point well on it), why the points off it were refused, the jungles' share round it, into ground28find.txt)
 	{

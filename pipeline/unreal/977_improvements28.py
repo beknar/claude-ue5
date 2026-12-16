@@ -74,7 +74,17 @@ its stage on `brokenspire` (play stopped; the level is loaded if another is open
              same rules), then 977 wind (the new plants' sway), 944 nanite_wild and 869 (meshes new to the wilds' lists). In play
              rd.Grass28 and rd.Meadows28 (RDList28h.cpp; 0: the wilds as before; rd.WildLayers28 0 lays none of it); its tests are
              888 grass28,meadow28 -Light
-Args: [parts] [rebuild] e.g.  python ue_exec.py 977_improvements28.py layers,trails,decals   |   977_improvements28.py farms,farmyard   |   977_improvements28.py meadows   |   977_improvements28.py decals rebuild   |   977_improvements28.py wind   |   977_improvements28.py wind_off"""
+  savannah   (PR 12) the savannahs of SourceArt/wilderness/savannah28.json (RDList28j.cpp, rd.Savannah28): its "entries" (more tall and
+             short dry grass, two shrubs, two rocks; each mesh checked to exist, the part stops naming any missing) appended to the
+             savannahs' foliage as savannah-only entries (bSavannahOnly28: laid only with rd.Savannah28 1), an earlier run's taken out
+             first and every savannah-only entry put last (so with the switch 0 no other entry's salt or plants move; a swaying material
+             977 wind gave an earlier run's entry of the same mesh kept), and its "rules" (layers28.json's fields with PR 12's near_trails
+             and least_group) on each named entry's SavannahLayer28 (bSavannahRule28: the table rd.Savannah28 1 gives the jobs takes it
+             instead of Layer28); every key must name an entry. The level saved and the entries read back. 887 data writes the table
+             anew and drops them: run it after 887 data, 920 meadows, 926 scenery and 977 layers, then 977 wind (the appended tall
+             grasses' sway), 927 collide fix (the new rocks' collision), 944 nanite_wild and 869. Its test is 888 savannah28 -Light;
+             offline, RDWildProbe -Savannah28
+Args: [parts] [rebuild] e.g.  python ue_exec.py 977_improvements28.py layers,trails,decals   |   977_improvements28.py farms,farmyard   |   977_improvements28.py meadows   |   977_improvements28.py savannah   |   977_improvements28.py decals rebuild   |   977_improvements28.py wind   |   977_improvements28.py wind_off"""
 import os, sys, gc, json, zlib, math, random
 import unreal
 
@@ -1143,6 +1153,98 @@ def farmyard():
                   + " | designs: " + "; ".join(f"{d['name']} r{d['radius_m']} {'+'.join(d['kinds'])}" for d in designs))
 
 
+# ================================================================================================ PR 12: the savannahs
+SAV_JSON = os.path.join(REPO, "claude_ue5", "SourceArt", "wilderness", "savannah28.json")
+BIOMES_JSON = os.path.join(REPO, "claude_ue5", "SourceArt", "wilderness", "biomes.json")
+# (887's: the cull by kind (a rock under 1.5 m 200 m) and the steepest ground by kind)
+SAV_CULL = {"tree": 110000, "ice": 110000, "rock": 60000, "bush": 25000, "log": 20000, "grass": 6000, "flower": 5000, "reed": 9000, "crop": 7000}
+
+
+def sav_entry(e, scale_by_kind):
+    """an entry of savannah28.json as 887 data makes biomes.json's (its density as given: list 7's multipliers not applied)"""
+    m = unreal.load_asset(e["mesh"])
+    kind, hm, flags = e["kind"], float(e["height_m"]), e.get("flags", "")
+    bb = m.get_bounding_box(); sc = hm * 100.0 / max(1.0, bb.max.z - bb.min.z)
+    F = unreal.RDWildFoliage()
+    F.set_editor_property("mesh", m); F.set_editor_property("kind", kind); F.set_editor_property("density", float(e["density"]))
+    lo, hi = scale_by_kind.get(kind, [0.8, 1.2])
+    F.set_editor_property("scale_min", sc * lo); F.set_editor_property("scale_max", sc * hi)
+    s = 30.0
+    if "s" in flags:
+        i = flags.index("s"); s = float("".join(ch for ch in flags[i + 1:] if ch.isdigit()) or 30)
+    elif kind in ("grass", "flower", "reed", "crop"): s = 38.0
+    elif kind == "tree": s = 32.0
+    elif kind in ("rock", "ice"): s = 55.0
+    F.set_editor_property("slope_max", s)
+    sink_cm = {"tree": 20.0, "rock": hm * 100 * 0.2, "ice": hm * 100 * 0.25, "log": 8.0}.get(kind, 3.0)
+    F.set_editor_property("sink", sink_cm / sc)
+    F.set_editor_property("cull_distance", float(SAV_CULL.get(kind, 30000) if not (kind == "rock" and hm < 1.5) else 20000))
+    F.set_editor_property("collision", "c" in flags); F.set_editor_property("align", "a" in flags)
+    F.set_editor_property("near_only", "n" in flags); F.set_editor_property("clump", 0.8 if "k" in flags else 0.0)
+    F.set_editor_property("savannah_only28", True)
+    return F
+
+
+def savannah():
+    cfg = json.load(open(SAV_JSON, encoding="utf-8"))
+    scale_by_kind = json.load(open(BIOMES_JSON, encoding="utf-8")).get("list7", {}).get("scale", {})
+    # (every mesh by its path, before anything changes)
+    missing = [e["mesh"] for e in cfg["entries"] if not isinstance(unreal.load_asset(e["mesh"]), unreal.StaticMesh)]
+    if missing: raise RuntimeError(f"977 savannah: meshes not found: {missing}")
+    g = generator()
+    bios = list(g.get_editor_property("wild_biomes"))
+    names = [str(B.get_editor_property("name")).lower() for B in bios]
+    if cfg["biome"].lower() not in names: raise RuntimeError(f"977 savannah: no biome {cfg['biome']!r} in the generator's table")
+    keys = [(k, wild_layers28.split_key(k), r) for k, r in cfg["rules"].items() if not k.startswith("_")]
+    hits = {k: 0 for k, _, _ in keys}
+    n_old = n_moved = n_rule = 0
+    for bi, B in enumerate(bios):
+        bn = names[bi]
+        fol = list(B.get_editor_property("foliage"))
+        # (an earlier run's entries out, their swaying materials kept by mesh; a savannah-only entry followed by another entry is
+        # counted: put last again here, the other entries' salts are the table's before PR 12)
+        olds = [F for F in fol if F.get_editor_property("savannah_only28")]
+        last_other = max([i for i, F in enumerate(fol) if not F.get_editor_property("savannah_only28")], default=-1)
+        n_moved += sum(1 for i, F in enumerate(fol) if F.get_editor_property("savannah_only28") and i < last_other)
+        kept_mats = {pkg(F.get_editor_property("mesh")): list(F.get_editor_property("materials")) for F in olds if F.get_editor_property("mesh")}
+        n_old += len(olds)
+        fol = [F for F in fol if not F.get_editor_property("savannah_only28")]
+        if bn == cfg["biome"].lower():
+            for e in cfg["entries"]:
+                F = sav_entry(e, scale_by_kind)
+                mats = kept_mats.get(pkg(F.get_editor_property("mesh")))
+                if mats: F.set_editor_property("materials", mats)
+                fol.append(F)
+        for fi, F in enumerate(fol):
+            L = None
+            for k, (bs, mesh), r in keys:
+                if bn in bs and wild_layers28._mesh_is(F.get_editor_property("mesh"), mesh):
+                    L = wild_layers28.make_layer(r, L if L is not None else unreal.RDWildLayer28()); hits[k] += 1
+            F.set_editor_property("savannah_rule28", L is not None)
+            F.set_editor_property("savannah_layer28", L if L is not None else unreal.RDWildLayer28())
+            if L is not None: n_rule += 1
+            fol[fi] = F
+        B.set_editor_property("foliage", fol)
+        bios[bi] = B
+    unmatched = [k for k, n in hits.items() if n == 0]
+    if unmatched: raise RuntimeError(f"977 savannah: keys naming no entry: {unmatched}")
+    g.set_editor_property("wild_biomes", bios)
+    g.modify(); les.save_current_level()
+    # (read back from the generator: copies written nowhere would read 0)
+    only = rule = 0; order_ok = True; laid = []
+    for B in g.get_editor_property("wild_biomes"):
+        seen_only = False
+        for F in B.get_editor_property("foliage"):
+            if F.get_editor_property("savannah_only28"):
+                only += 1; seen_only = True; laid.append(F.get_editor_property("mesh").get_name())
+            elif seen_only: order_ok = False
+            if F.get_editor_property("savannah_rule28") and wild_layers28.layer_any(F.get_editor_property("savannah_layer28")): rule += 1
+    if only != len(cfg["entries"]) or rule != n_rule or not order_ok:
+        raise RuntimeError(f"977 savannah: read back {only} savannah-only entries (want {len(cfg['entries'])}), {rule} rules (want {n_rule}), last {order_ok}")
+    REPORT.append(f"savannah: {only} entries appended to {cfg['biome']} ({', '.join(laid)}; {n_old} of an earlier run taken out, {n_moved} of them were not last),"
+                  f" {rule} entries with a savannah rule; run 977 wind, 927 collide fix, 944 nanite_wild and 869 after it")
+
+
 for part in PARTS:
     if part == "layers": layers()
     elif part == "trails": trails()
@@ -1153,6 +1255,7 @@ for part in PARTS:
     elif part == "farms": farms()
     elif part == "farmyard": farmyard()
     elif part == "meadows": meadows()
+    elif part == "savannah": savannah()
     elif part == "rebuild": continue
     else: raise RuntimeError(f"977: unknown part {part!r}")
 

@@ -25,6 +25,8 @@ struct FRDWLayers28
 		bool bAny = false;
 		/** (PR 3) a neighbourhood rule: the entry is scattered by FRDWScatter28 */
 		bool bNeigh = false;
+		/** (PR 12, RDList28j.cpp) the entries thinned together by a least distance: the mesh's Field, or its rule's LeastGroup's own */
+		uint32 Group = 0;
 		/** (PR 11, RDList28i.cpp) the density the scatter uses (a hectare): the entry's own, or its forest rule's in the forests' table */
 		float Density = 0.f;
 		/** (PR 11) the forest rule taken (the forests' table only): L is Layer28 with the rule's groups over it; the share kept in a clearing
@@ -46,6 +48,9 @@ struct FRDWLayers28
 	/** (PR 3) entries with a neighbourhood rule, and the widest of each kind (m, capped): the margins the jobs look into */
 	int32 Neigh = 0;
 	float MaxLeastM = 0.f, MaxTreeM = 0.f, MaxWaterM = 0.f, MaxPathM = 0.f;
+	/** (PR 12) the widest near-trails rule (m, capped at 30), and whether the table is rd.Savannah28's (the savannahs' entries and rules) */
+	float MaxTrailM = 0.f;
+	bool bSavannah28 = false;
 	/** (PR 10, RDList28h.cpp) the switches on as the table was made (RDWildGates28: 1 rd.Grass28, 2 rd.Meadows28), the entries with a
 	 *  landmark rule and their widest reach (m), and the groups of the switches on, each resolved to its biomes' entries */
 	uint32 Gates = 0;
@@ -84,9 +89,13 @@ inline void RDWildCells28(double Cm, float Density, bool bWhole, double& Sp, int
 }
 /** the table from a biome list (game thread: it reads the meshes' paths); (PR 10) Gates the switches on (an entry's gated rule, an
  *  appended entry laid or not) and the groups of those switches; bForests28 (PR 11): the forests' table, each entry's Forest28
- *  taken where it is on (its density, its rules over the entry's rule, its clearings' shares, its debris); false: the table before PR 11 */
+ *  taken where it is on (its density, its rules over the entry's rule, its clearings' shares, its debris); false: the table before PR 11
+ *  bSavannah28 (PR 12): rd.Savannah28's table, each entry's SavannahLayer28 where it has one and the savannah-only entries ruled;
+ *  without it those entries have no rule (they are not laid) */
 TSharedPtr<const FRDWLayers28, ESPMode::ThreadSafe> RDWildLayers28Build(const TArray<FRDWildBiome>& Biomes, int32 Version = 0, uint32 Gates = 0, const TArray<FRDWildGroup28>* Groups = nullptr,
-	bool bForests28 = false);
+	bool bForests28 = false, bool bSavannah28 = false);
+/** (PR 12, RDList28j.cpp) rd.Savannah28 (1 by default; 0: the savannahs as before PR 12: no savannah-only entry laid, every rule Layer28) */
+int32 RDWildSavannah28Switch();
 /** (PR 10, RDList28h.cpp) rd.Grass28 (bit 1) and rd.Meadows28 (bit 2) as they are now (game thread); a switch's bit by its name (0 none) */
 uint32 RDWildGates28();
 uint32 RDWildGateBit28(const FString& Gate);
@@ -187,6 +196,9 @@ struct FRDWChunkData
 	int32 Ground28 = 0;
 	int32 Ground28Samples = 0;
 	double Ground28Ms = 0.0;
+	/** (PR 12, RDList28j.cpp) rd.Savannah28 as the job was asked (StampWildJob28; 0 with rd.WildLayers28 0): 0 (a job nobody stamped too)
+	 *  no savannah-only entry laid and the table Layer28's; 1 the savannahs' entries laid and Rules28 rd.Savannah28's table */
+	int32 Savannah28 = 0;
 	/** (PR 9, RDList28g.cpp) rd.Farms28 as the job was asked (StampWildFarms28, on the game thread) and the farms' table it was given; 0
 	 *  (or no table): the fields' crops in their rows as before the list, no plants at their edges. The crops laid by layout, the edges'
 	 *  plants, and the time (ms) */
@@ -295,3 +307,10 @@ bool RDWildLayers28Probe(const FRDWildWorld& W, const TArray<FRDWildBiome>& Biom
 /** RDWildProbe's -Trails28 (RDList28c.cpp): each trail biome's square (Half m round the region's site nearest (X, Y)): its trails by kind,
  *  their share of the biome's ground, and what they cross (fields, roads, water, terraces, yards: each should be 0), as lines into Out */
 bool RDWildTrails28Probe(const FRDWildWorld& W, const TArray<FString>& Want, double X, double Y, double Half, FString& Out);
+/** RDWildProbe's -Savannah28 (RDList28j.cpp): a savannah square (Half m round its first point from (X, Y)) computed with rd.Savannah28 0 on the
+ *  level's table and on the table without PR 12's entries and rules (the same instances: "off|"), with 1 and with 1 in the reverse order
+ *  ("order|"), and the acacias' spacing and ground, the shrubs' and rocks' distance to the trees and trails against a random scatter's, the
+ *  grasses' count and spread, as lines into Out. W0 is the world made from the table without PR 12's entries */
+bool RDWildSavannah28Probe(const FRDWildWorld& W, const FRDWildWorld& W0, const TArray<FRDWildBiome>& Biomes, const TArray<FRDWildBiome>& Biomes0, double X, double Y, double Half, double ChunkM, double StepM, FString& Out);
+/** (PR 12) a biome table without PR 12: the savannah-only entries taken out and every SavannahLayer28 left unused (the level before 977 savannah) */
+TArray<FRDWildBiome> RDWildSavannah28Strip(const TArray<FRDWildBiome>& Biomes);
