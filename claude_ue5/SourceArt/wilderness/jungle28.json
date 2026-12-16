@@ -76,7 +76,7 @@
           "_why": "ElvenWatchtower's first: FrozenNorse's mist masters draw dark smoke (wilderness.md); the second only if the first is missing"},
  "shaft": {"mesh": "/Game/Wildlands/MESH/FX/SM_FX_Godrays", "materials": ["/Game/Wildlands/VFX/Materials/MI_FX_Godrays", "/Game/Wildlands/VFX/Materials/MI_FX_Godrays2", "/Game/Wildlands/MATERIALS/MI_God_Rays"]},
  "effects": {
-  "mist_cell_m": 26, "mist_reach_m": 70, "mist_share": 0.55, "mist_chance_day": 0.3, "mist_chance_night": 0.7, "mist_water_bonus": 0.3, "mist_z_m": 0.3, "mist_scale": 1.5, "mist_max": 14,
+  "mist_cell_m": 26, "mist_reach_m": 70, "mist_share": 0.55, "mist_chance_day": 0.3, "mist_chance_night": 0.7, "mist_water_bonus": 0.3, "mist_z_m": 0.3, "mist_scale": 2.5, "mist_max": 14,
   "shaft_cell_m": 18, "shaft_reach_m": 50, "shaft_share": 0.6, "shaft_canopy": 0.55, "shaft_chance": 0.35, "shaft_height_m": 16, "shaft_width": 1.0, "shaft_max": 10,
   "shaft_min_day": 0.45, "shaft_max_rain": 0.3, "shaft_min_sun_z": 0.3
  },

@@ -13734,9 +13734,35 @@ def j28_mist_stand(mists, J):
     return best
 
 
-def j28_seen(name, cvar):
+def j28_fx_boxes(kind, half_cm, up_cm, reach_m=45.0):
+    """the screen's boxes (fractions of the picture) of the live spots of a kind in front of the camera within reach_m: each spot's box
+    of half_cm round it and up_cm over it, its eight corners projected (round r15d: over the whole picture the leaves' own change, 0.3
+    levels with the sway off, hid a mist 5 m off; read where the mist is)"""
+    vs = unreal.WidgetLayoutLibrary.get_viewport_size(G["w"])
+    if vs.x <= 0: return []
+    cam = G["pc"].player_camera_manager.get_camera_location(); out = []
+    for f_ in j28_fx():
+        if f_["kind"] != kind or not f_.get("on", True): continue
+        x, y, z = f_["at"]
+        if math.dist((x, y, z), (cam.x, cam.y, cam.z)) > reach_m * 100.0: continue
+        us, vs_ = [], []
+        for dx in (-half_cm, half_cm):
+            for dy in (-half_cm, half_cm):
+                for dz in (0.0, up_cm):
+                    pr = unreal.GameplayStatics.project_world_to_screen(G["pc"], V(x + dx, y + dy, z + dz), False)
+                    ok_, sp = (pr[0], pr[1]) if isinstance(pr, tuple) else (pr is not None, pr)
+                    if not ok_ or sp is None: continue
+                    us.append(sp.x / vs.x); vs_.append(sp.y / vs.y)
+        if len(us) < 8: continue
+        b = (max(0.0, min(us)), max(0.0, min(vs_)), min(1.0, max(us)), min(1.0, max(vs_)))
+        if b[2] - b[0] >= 0.02 and b[3] - b[1] >= 0.02: out.append([round(v_, 3) for v_ in b])
+    return out
+
+
+def j28_seen(name, cvar, boxes=None):
     """an effect screened where it plays: two pictures with it (their difference the pictures' own noise), one without; seen when the
-    difference without it is twice the noise and 0.2 grey levels more (the cells' mean luma, rd_testkit.luma_diff)"""
+    difference without it is twice the noise and 0.2 grey levels more (the cells' mean luma, rd_testkit.luma_diff; with boxes, the
+    cells of each box (4 x 3) averaged over the boxes)"""
     # (round r15b: with the canopy swaying and TSR's jitter two pictures with it differed 0.6 to 1.2 levels, as much as the shafts
     # plainly seen in them made: the sway off and anti-aliasing off for the three pictures, G25a's rule)
     wind0 = unreal.SystemLibrary.get_console_variable_float_value("rd.WildWind28")
@@ -13751,6 +13777,16 @@ def j28_seen(name, cvar):
     finally:
         q27_cvar("rd.WildWind28", "%g" % wind0); q27_cvar("r.AntiAliasingMethod", aa0)
     if not (a and b and c): return {"error": "a picture missing"}
+    if boxes:
+        def bd(p, q):
+            s_ = n_ = 0
+            for bx in boxes:
+                ga, gb = kit().grid(p, tuple(bx), nx=4, ny=3, every=2), kit().grid(q, tuple(bx), nx=4, ny=3, every=2)
+                s_ += sum(abs(ga[j][i] - gb[j][i]) for j in range(3) for i in range(4)); n_ += 12
+            return round(s_ / max(n_, 1), 2)
+        ctrl, diff = bd(a, b), bd(a, c)
+        return {"noise": ctrl, "diff": diff, "seen": diff >= 2.0 * ctrl + 0.2, "boxes": boxes,
+                "whole": {"noise": kit().luma_diff(a, b), "diff": kit().luma_diff(a, c)}}
     ctrl, diff = kit().luma_diff(a, b), kit().luma_diff(a, c)
     return {"noise": ctrl, "diff": diff, "seen": diff >= 2.0 * ctrl + 0.2}
 
@@ -13822,7 +13858,8 @@ def step_jungle28():
                         sd["mist_yaw"] = j28_aim(ms_["mist"]["at"], -12.0); yield from rwait(1.5)
                     else:
                         sd["mist_yaw"] = j28_aim(mist[0]["at"], -10.0); yield from rwait(1.5)
-                    sd["mist_seen"] = yield from j28_seen("jungle28_mist", "rd.Jungle28Mist")
+                    mb_ = j28_fx_boxes("mist", 150.0 * float(J["effects"].get("mist_scale", 1.5)), 200.0)
+                    sd["mist_seen"] = yield from j28_seen("jungle28_mist", "rd.Jungle28Mist", mb_ or None)
                     if ms_:
                         ground_put(*pt); yield from rwait(2.0)
                 if shafts:
