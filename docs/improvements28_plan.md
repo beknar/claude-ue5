@@ -956,8 +956,23 @@ of chosen layer kinds by PCG at run time, not every layer the wilds lay.
     `WildBuildBudgetMs` (5 ms, list 16's).
   - `-RDWildPcg28=<n>` sets the switch from the command line.
 
-Not yet built or run. The C++ was written against 5.9's PCG source but not compiled. NOT FAST or FAST waits for the
-gate. Until it reads FAST, `rd.WildPcg28` stays 0 (its default), and the Done line waits for the test and the gate.
+Done, NOT FAST. In the editor (`test_pc28a.json`) the graphs laid the same plants as the C++ scatter: the rules'
+statistics the same within 0 %, no fallback. In the grasslands they laid 4105 points and a chunk took 104 ms on the
+mean; in the pine forest 19166 and 150 ms. Flown at 50 m/s, the frames' median was the C++ path's within 1.2 ms and the 99th
+percentile within 7 ms.
+
+The gate in the Development package (`builds\list28pcg`, 2026-12-16) says FAIL:
+
+| | grasslands, 0 | grasslands, 1 | pine forests, 0 | pine forests, 1 |
+|---|---|---|---|---|
+| The kinds' plants within 50 m | 1367 | 0 | 722 | 0 |
+| Worst frame walked, frames over 50 ms | 531 ms, 12 | 1035 ms, 31 | 511 ms, 5 | 1007 ms, 37 |
+| Points laid, a chunk's time | | 4105, 284 ms | | 247380, 510 ms |
+| Laying in a frame (most) | | 0.07 ms | | 2.42 ms |
+
+Its worst frames are twice the C++ path's, with two to seven times as many over 50 ms: NOT FAST. In the cooked game the
+graphs said they laid their points, but none stood within 50 m of her; the editor counted the same plants either way.
+Why is not found, and it is in `TODO.md`. `rd.WildPcg28` stays 0 (its default): the wilds are laid by the C++ scatter.
 
 ### PR 16: the Shipping package and the measures
 
