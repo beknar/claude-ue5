@@ -5953,6 +5953,7 @@ public:
 	/** a job's plants laid into its chunk for up to BudgetMs (the spawner's and the fallback's one way); true once all are laid */
 	bool LayWildPcg28(struct FRDWPcgJob28& J, double BudgetMs);
 	void TickWildPcg28Gate();
+	void EndPlayPcg28();          // (the graphs' jobs let go as play ends: RDList28m.cpp)
 	/** tests: "<switch>|<queued>|<generating>|<laying>|<done>|<dropped>|<fallbacks>|<cached>|<points>|<laid>|<candidates>|<chunk ms worst>|
 	 *  <chunk ms mean>|<points ms worst>|<points ms mean>|<slice ms worst>|<laying a frame ms worst>|<skipped by the scatter>|<jobs>|<slices>|
 	 *  <pcg.Cache.Runtime.Enabled>|<laying a chunk ms worst>|<last fallback>" (the chunk's ms: from its graph's start to its last plant laid; bReset clears the counts) */

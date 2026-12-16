@@ -151,7 +151,7 @@ public static class RDWin {
 #  grasslands and a pine forest point with rd.WildPcg28 0 then 1, the plants of 977 pcg's kinds counted, a set line walked at 30 m/s for
 #  50 s each time; "pcg28|fast|..." or "pcg28|notfast|..." (no mark when the rules' counts differ by more than 10 % or the graphs laid
 #  nothing); the run ends at its mark, its "RDPCG28 gate" lines shown)
-@{ name = "pcg28"; args = @("-RDStartHero=Warrior", "-RDWildPcg28Gate", "-RDMarkFile=$mark"); secs = 600; castle = $true; want = "pcg28|*|Warrior*"; dev = $true; stopOnMark = $true; gatelog = "RDPCG28 (gate|cover)"; saves = $true },
+@{ name = "pcg28"; args = @("-RDStartHero=Warrior", "-RDWildPcg28Gate", "-RDMarkFile=$mark"); secs = 600; castle = $true; want = "pcg28|*|Warrior*"; dev = $true; stopOnMark = $true; gatelog = "RDPCG28"; saves = $true },
               @{ name = "ashenreach"; args = @("-RDStartHero=Warrior", "-RDTownGo=town:ashenreach", "-RDMarkFile=$mark"); secs = 150; castle = $true; want = "town|Ashenreach|Warrior*" },
               @{ name = "graymourne"; args = @("-RDStartHero=Warrior", "-RDTownGo=town:graymourne", "-RDMarkFile=$mark"); secs = 150; castle = $true; want = "town|Graymourne|Warrior*" },
 # (the list of 2026-12-01: "when teleporting to graymourne, the fps drops below the target of 30, but then climbs above after a few minutes. is

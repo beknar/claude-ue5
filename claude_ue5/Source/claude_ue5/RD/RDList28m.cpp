@@ -30,6 +30,7 @@
 #include "Components/HierarchicalInstancedStaticMeshComponent.h"
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/Pawn.h"
+#include "Kismet/GameplayStatics.h"
 #include "GameFramework/PawnMovementComponent.h"
 #include "HAL/IConsoleManager.h"
 #include "Misc/CommandLine.h"
@@ -905,6 +906,21 @@ void ARDDungeonGenerator::TickWildPcg28Gate()
 		}
 		Gt.Count[Gt.Pass] = N;
 		UE_LOG(LogRDList28m, Log, TEXT("RDPCG28 gate pass %d counts within %.0f m: %d (%s)"), Gt.Pass, RDL28mGateCountR, N, *Lines);
+		{
+			// (PR 15's review: where she was, the chunks round the place and whether they were near, what the put's graphs did)
+			const APawn* Pw = UGameplayStatics::GetPlayerPawn(this, 0);
+			const FVector Pl = Pw ? Pw->GetActorLocation() : FVector::ZeroVector;
+			int32 Cn = 0, Cnear = 0, Cmaking = 0;
+			for (const auto& Kv : WildChunks)
+			{
+				const ARDWildChunk* C = Kv.Value; if (!C) continue;
+				const double Cx = (Kv.Key.X + 0.5) * WildChunkM, Cy = (Kv.Key.Y + 0.5) * WildChunkM;
+				if (FMath::Abs(Cx - At.X) > RDL28mGateCountR + WildChunkM || FMath::Abs(Cy - At.Y) > RDL28mGateCountR + WildChunkM) continue;
+				++Cn; if (C->bNear) ++Cnear; if (C->bMaking) ++Cmaking;
+			}
+			UE_LOG(LogRDList28m, Log, TEXT("RDPCG28 gate pass %d at the count: she %.0f m from the place, chunks %d (near %d, making %d); the put's graphs: %s"),
+				Gt.Pass, FVector2D::Distance(FVector2D(Pl.X / 100.0, Pl.Y / 100.0), At), Cn, Cnear, Cmaking, *GetWildPcg28Stats(false));
+		}
 		GetWildPcg28Stats(true);
 		Gt.WalkStart = Now; Gt.LastReal = Now; Gt.Stage = 3;
 		return;
@@ -959,4 +975,11 @@ void ARDDungeonGenerator::TickWildPcg28Gate()
 		WriteTestMark(TEXT("pcg28"), FString::Printf(TEXT("%s|%d/%d|%.0f/%.0f"), bFast ? TEXT("fast") : TEXT("notfast"), Gt.Count[0], Gt.Count[1], Gt.Worst[0], Gt.Worst[1]));
 		Gt.Stage = 9;
 	}
+}
+
+void ARDDungeonGenerator::EndPlayPcg28()
+{
+	// (PR 15's review: the graphs' jobs and their fields let go as play ends, not kept by the file's map until the process ends)
+	RDL28mJobs.Reset();
+	WildPcgJobs28.Reset();
 }
