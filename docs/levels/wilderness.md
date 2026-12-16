@@ -1304,6 +1304,55 @@ Its eighth PR sets the dressed biomes' trees and tall grasses moving with the sk
     - The frame rate was the same within its noise.
 - **A pack's own fade-out raised**: a driven pack material that fades its wind out nearer than `wind28.json`'s `pack_fade` (Wildlands' "Wind Distance", 9.4 m on its pines' needles and 0 on their bark) gets an instance of ours with it at 80 m (`MI28F_*`).
 
+## The list of 2026-12-14: the jungle dressed (PR 13)
+
+Its thirteenth PR dresses the jungles that PR 4 added with a forest's plants as stand-ins (`977 jungle`, `SourceArt/wilderness/jungle28.json`; C++ `RD/RDList28k.cpp`). Everything is behind `rd.Jungle28` (1); at 0 the jungles are exactly as PR 4 left them.
+
+- **The plants** (56 entries, appended to the jungles' foliage and marked `FRDWildFoliage::Jungle28` 1, each with its layer in `JungleLayer28`):
+  - the canopy: Jungle Ruins' three trees and two palms, Tropical Island's palms 3 and 4 and its two broadleaf trees, the Asian Valley's bamboo 4 and 7;
+  - the understorey: bonnetia, osmanthus and the Asian Valley's two big bushes;
+  - ferns and broadleaf plants: eight of Jungle Ruins' plants, three of Tropical Island's, Volstok's large fern and Dicranopteris, and the Cyrtomium;
+  - vines by the trees: Old Windmill's ivy groups and Volstok's ivies;
+  - ground cover: money plant, creeping jenny, grass bunches, lily turf, and lotus on the ponds;
+  - mossy rocks and stumps.
+
+  They are built as `887 data` builds a `biomes.json` row, with list 7's density and size by kind. The bushes have culls of their own (70 to 200 m), and the ground cover is near only.
+- **The stand-ins:** PR 4's eight forest entries (the beeches, the lake village's two trees, the bracken, the moss clump, Hive's grass, the beech log) are marked `Jungle28` 2 and are laid only with the switch off. PR 4's six tropical entries are laid either way.
+- **The switch is read once per chunk:** a chunk's job reads `rd.Jungle28` when it is asked (`StampWildJob28`: `FRDWChunkData::Jungle28`). The chunk's scatter, PR 3's neighbourhood candidates and its trees then lay one side or the other (`RDWildJungle28Lays`). A change reaches the chunks asked after it (`rd.Wild drop`, or a walk). `rd.Jungle28Density` (1) keeps a share of the dressing by a draw of its own, so the same plants stay at every density: it is the cost's measure.
+- **Where they grow:** layers28 rules in the same json, on the dressing's own meshes and never on PR 4's (the stage refuses a rule that reaches one).
+  - Ferns, ground cover and understorey are at full density within 10 m of water, and at 0.45 of it past 20 m.
+  - They thin from 14 to 28 degrees (0.15 of themselves on the steep ground).
+  - They keep off the roads' and trails' beds.
+  - The canopy leans to the flats and the water, and the bamboo grows by the water.
+  - The vines grow within 3 to 6 m of a tree.
+
+  `wild_layers28.load` merges these rules into layers28.json's, so `887 data`, `977 layers` and `977 jungle` all put them, and a strict apply passes over them until the dressing is there.
+- **Moss and wet feet:** the rocks', logs' and broadleaf trunks' materials are copied under `/Game/RandomDungeon/Wild/Jungle28` (`M28J_*`, their instance chains copied onto them) with `MF_RD_JungleMoss28` between their base colour and roughness and their inputs. It adds green moss on the faces turned up (the vertex normal eased from 0.3 to 0.85), broken by a world-position noise, and makes the foot darker and smoother up to 70 cm over the pivot (`J28Moss`, `J28Wet`, `J28WetH`, `J28MossColor`). A tree's leaves (masked or two-sided) are left alone, and so is a material-attributes master.
+- **The mist:** ElvenWatchtower's `NS_Mist01` (FrozenNorse's draws dark smoke). It is laid 30 cm over the ground or the water at a spot a 26 m cell, within 70 m of her, where the jungles' share is 0.55 or more: a cell's chance is 0.3 by day and 0.7 at night, and 0.3 more within 12 m of fresh water. The nearest 14 are drawn from a pool of components laid again as she moves.
+- **The light shafts:** Wildlands' god-ray mesh in its `MI_FX_Godrays`, 16 m tall. There is one spot an 18 m cell within 50 m of her, a cell in three, where the canopy is closed (0.55) and the jungles' share is 0.6. They are laid by day only (`DayLight` 0.45), not in rain, and leaned toward the sun; at most 10.
+- **The insects:** the swarms' table's jungle rows (`FRDWildSwarm::Jungle28` 1): butterflies by day, fireflies at night and flies always, more of them and lower. With the switch on they take the place of every biome's rows in the jungles; with it off they are never laid, and the other rows draw as before. The mist and the jungle's swarms are asked to compile at play's start: a pack's effect shows nothing while it compiles.
+- **By the world's seed:** every plant, mist and shaft is a function of the seed and its cell. None stands inside a town's walls.
+- **Switches:** `rd.Jungle28` (0: PR 4's jungle), `rd.Jungle28Density`, `rd.Jungle28Mist`, `rd.Jungle28Shafts`.
+- **Measured offline:** `RDWildProbe -Jungle28` (`-Jungle28Half=`, `-Jungle28Steep=`) computes a jungle square's chunks with the switch at 0 against a world made from the table without the PR (layers on and off). If they differ, the run is FAILED: the switch's 0 is not PR 4's jungle. With the switch at 1 it counts the layers a hectare, near water, on the steep ground and on the rest, into `jungle28.txt`.
+- **Its test:** `888 jungle28 -Light` runs at a jungle point with water and steep ground near (`FindWildJungle28`).
+  - With the switch at 1 and 0, by day and at night in fair weather, her body and the HUD hidden, it reads each layer's plants a hectare against the ground's classes (`GetWildJungle28Counts`), the mist, shafts and jungle swarms live, a picture, and the frame rate.
+  - The mist and the shafts are each screened by day, aimed at, with and without.
+  - It also reads the frame rate at half density and in a pine forest.
+  - The limits are `jungle28.json`'s `tests`: each layer at least a share of its table's density; the water layers 1.5 times denser by water than on the steep ground; mist and shafts by day, more mist at night, no shafts at night; nothing of the dressing at 0; the frame rate at least 0.6 of the forest's.
+- **Choosing by pictures:** `977 jungle_sheet <dir>` pictures each of the dressing's and the stand-ins' meshes alone (a contact sheet).
+
+Measured (`test_j28l.json`, a jungle point at (-20.3, -38.5) km where the jungles are 0.72 of the blend, 0.42 ha of land within 45 m, 0.09 by water and 0.20 steep):
+
+| A hectare of the ground that is not steep, `rd.Jungle28` 1 | |
+|---|---|
+| Canopy, understorey, ferns, vines | 91, 50, 173, 36 |
+| Ground cover, rocks, logs | 510, 9, 5 |
+| The water layers by water against on the steep ground | 927 against 397 (2.33 times) |
+| Mist spots by day / at night, shafts by day, the jungle's swarms | 8 / 10, 4, 9 |
+| Frames a second: 1, 0, half density, a pine forest | 42, 44, 46, 51 |
+
+With 0 the dressing, the mist, the shafts and the jungle's swarms are none, and PR 4's stand-ins 728 a hectare. Each layer's limit is a share of the table's density times the jungles' share at the point, read on the ground that is not steep (the ferns and the understorey keep off steep ground by their rules). The mist and the shafts are pictured with the sway and anti-aliasing off (the mist from a stand with the fewest plants on the line to it): two pictures with the effect, one without, one with again, each read in the effect's own boxes on the screen, the noise the larger of the first two's difference and half the first against the last. The light shafts are seen (2.42 and 2.51 grey levels against 0.44). NOT SHOWN: the mist lives (8 spots by day, 10 at night) but is not seen (1.83 against a noise of 1.23, and none in the pictures); the test says so without failing.
+
 ## The list of 2026-12-14: the savannahs (PR 12)
 
 Its twelfth PR dresses the savannahs (`977 savannah`, `SourceArt/wilderness/savannah28.json`; C++ `RD/RDList28j.cpp`, the rules in `RD/RDList28a.cpp`).
@@ -1327,7 +1376,7 @@ Measured (`test_sv28d.json`, a savannah's heart at (-10.1, -35.7) km whose groun
 | The tall grass's heights (largest over smallest), colour spread | 1.52, 0 | 2.11, 0.45 |
 | The ground covered 5, 20 and 60 m ahead | 2 %, 3 %, 5 % | 13 %, 55 %, 67 % |
 
-The appended tall grasses sway (`977 wind`). Where under 5 % of the ground is over 6 degrees (where the rule keeps 0.15) there is nothing flatter for them to choose: the test says NOT CHECKED there (elsewhere their share over 6 degrees with the rule is at most half of it without). A known limit (PR #273's review): a shrub's least distance (4 m) is thinned against candidates the trail's keep-off drops later, so along a trail a shrub can give way to one that is never laid; the shrubs measured 0.44 of the random points' distance all the same.
+The acacias' flatter ground is 0 to 3 degrees eased over 3 (0.15 kept from 6): with 0 to 6 eased over 5 (`test_sv28e.json`) they stood on ground over 6 degrees as often as the ground did (0.14 against 0.11); with the narrower rule (round r15c) 0.036 of them did, against 0.159 with the switch at 0, and 28 acacias stood within 220 m against 44. The appended tall grasses sway (`977 wind`). Where under 5 % of the ground is over 6 degrees (where the rule keeps 0.15) there is nothing flatter for them to choose: the test says NOT CHECKED there (elsewhere their share over 6 degrees with the rule is at most half of it without). A known limit (PR #273's review): a shrub's least distance (4 m) is thinned against candidates the trail's keep-off drops later, so along a trail a shrub can give way to one that is never laid; the shrubs measured 0.44 of the random points' distance all the same.
 
 ## The list of 2026-12-14: the forests (PR 11)
 

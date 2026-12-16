@@ -200,6 +200,13 @@ struct FRDWildFoliage
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) float Grove = 0.f;
 	/** the list of 2026-12-14 (RDList28a.cpp): the scatter's rules on this biome's copy of the entry (layers28.json) */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) FRDWildLayer28 Layer28;
+	/** the list of 2026-12-14's PR 13 (RDList28k.cpp, 977 jungle): which side of rd.Jungle28 lays it: 0 either (every entry before the PR),
+	 *  1 only with the switch on (the jungle's dressing, appended after PR 4's entries), 2 only with it off (PR 4's forest stand-ins). A job
+	 *  reads the switch once as it is asked (FRDWChunkData::Jungle28) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) int32 Jungle28 = 0;
+	/** (PR 13) its layer of the jungle's dressing ("canopy", "understorey", "fern", "vine", "ground", "rock", "log"; none for every other
+	 *  entry): the test's counts by layer */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) FName JungleLayer28;
 	/** the list of 2026-12-14's PR 12 (RDList28j.cpp, rd.Savannah28; SourceArt/wilderness/savannah28.json, written by 977 savannah): an entry
 	 *  appended for the savannahs, laid only with rd.Savannah28 on (bSavannahOnly28; off, as if it were not there), and the rule taken
 	 *  instead of Layer28 with rd.Savannah28 on (bSavannahRule28, SavannahLayer28); off, Layer28 as before */

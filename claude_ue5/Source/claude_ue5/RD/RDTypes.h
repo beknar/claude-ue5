@@ -1921,6 +1921,9 @@ struct FRDWildSwarm
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) int32 Count = 3;
 	/** not near the coast (0), or only near it (1: within 3 km of the sea), or anywhere (2) */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) int32 Coast = 2;
+	/** the list of 2026-12-14's PR 13 (977 jungle, RDList28k.cpp): 1 a jungle's own swarm, laid only with rd.Jungle28 on, and then in the
+	 *  jungles in place of the rows of every biome (0: every row before the PR, as it was) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) int32 Jungle28 = 0;
 };
 
 /** Brokenspire: a quest. Its Goal is a counter the game keeps across the levels (URDGameInstance::Counters): "talk:<role>",

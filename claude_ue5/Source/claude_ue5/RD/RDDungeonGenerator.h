@@ -5880,6 +5880,46 @@ public:
 	 *  reads a crop none of its field vertices has; between: the same where its field vertices have two crops) */
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List28") FString GetWildGround28Mesh(float MaxM) const;
 
+	// ---- the list of 2026-12-14's PR 13 (RDList28k.cpp, 977 jungle, rd.Jungle28): the jungle dressed. The plants are FRDWildFoliage entries
+	// (Jungle28 1 the dressing, 2 PR 4's stand-ins); here the low mist near her and the light shafts under the canopy by day
+	/** the low mist (977 jungle: ElvenWatchtower's NS_Mist01, screened) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|Wild") TObjectPtr<UNiagaraSystem> JungleMist28 = nullptr;
+	/** the light shafts under the canopy (977 jungle: Wildlands' SM_FX_Godrays with its MI_FX_Godrays) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|Wild") TObjectPtr<UStaticMesh> JungleShaftMesh28 = nullptr;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|Wild") TObjectPtr<UMaterialInterface> JungleShaftMaterial28 = nullptr;
+	/** the effects' numbers, "<name>=<value>" (977 jungle from SourceArt/wilderness/jungle28.json's "effects"; RDList28k.cpp names them) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|Wild") TArray<FString> JungleFx28;
+	/** the mist's and the shafts' components, kept and used again (one let go is hidden and laid again elsewhere) */
+	UPROPERTY(Transient) TArray<TObjectPtr<class UNiagaraComponent>> JungleMistPool28;
+	UPROPERTY(Transient) TArray<TObjectPtr<class UStaticMeshComponent>> JungleShaftPool28;
+	/** each pool slot's spot (its cell's key; 0 free) */
+	TArray<uint64> JungleMistKey28, JungleShaftKey28;
+	TMap<FString, float> JungleFxNum28;
+	int32 JungleFxNumOf28 = -1;
+	double JungleNext28 = 0.0;
+	FVector2D JungleLast28 = FVector2D(1e12, 1e12);
+	int32 JungleLastSwitch28 = -1;
+	bool bJungleWarmed28 = false;
+	float JungleShare28 = 0.f, JungleCanopy28 = 0.f;
+	/** a number of JungleFx28 (its default when it has none) */
+	float JungleNum28(const TCHAR* Name, float Default);
+	/** each frame from TickWild: the mist and the shafts round her laid, by the switch, the hour and the weather */
+	void TickWildJungle28(float Dt, const FVector2D& Her);
+	void ReleaseWildJungle28();
+	/** tests: "<switch>|<density>|<mist shown>|<mist active>|<shafts shown>|<jungle swarms live>|<jungle share here>|<canopy here>|<day light>|
+	 *  <mist system>|<shaft mesh>|<dressed entries>|<stand-in entries>|<rain>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List28") FString GetWildJungle28Info() const;
+	/** tests: every mist and shaft laid: "mist|<x>|<y>|<z>|<active 0/1>|<shown 0/1>" and "shaft|<x>|<y>|<z>|<shown 0/1>|<height cm>|<pitch>" (cm) */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List28") TArray<FString> GetWildJungle28Fx() const;
+	/** tests: the plants of the wild chunks within Rm of (Xm, Ym) by the jungles' layers, against the ground's classes on a 2 m grid (near water:
+	 *  within 10 m of water; steep: SteepDeg or more; on a trail: within 1.5 m of one; the rest): "area|<ha>|<near water ha>|<steep ha>|<trail
+	 *  ha>|<other ha>|<water ha>" then "layer|<layer>|<n>|<per ha>|<near water per ha>|<steep per ha>|<trail per ha>|<other per ha>" and
+	 *  "side|<dressed n>|<stand-in n>|<other n>" (game thread; the instances as laid, each counted once) */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List28") TArray<FString> GetWildJungle28Counts(float Xm, float Ym, float Rm, float SteepDeg) const;
+	/** tests: a jungle point (its share 0.85 or more, dry, off roads) nearest (Xm, Ym) within MaxKm whose 60 m round has water near (10 m) on
+	 *  6 % of its ground or more and SteepDeg slopes on 6 % or more: "ok|<x>|<y>|<near water share>|<steep share>", or "best|..." / "none" */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List28") FString FindWildJungle28(float Xm, float Ym, float MaxKm, float SteepDeg) const;
+
 	// ---- the list of 2026-12-14's PR 9 (RDList28g.cpp, rd.Farms28): the farms (crops by layout, the fields' edges, the farmyard groups,
 	// troughs and manure piles, broken fences and leaning posts)
 	/** 977 farms: each crop's layout, "<crop name>|<before|rows|broadcast|patches>|<density>" */

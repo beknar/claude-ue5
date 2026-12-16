@@ -11798,7 +11798,8 @@ def l28_measure(lines, every=1):
 
 
 def l28_rules(g, rules):
-    wild_layers28.apply(g, rules, None, strict=True); return g.refresh_wild_layers28()
+    # (PR 13: the jungle's dressing's keys, merged by load(), name nothing before 977 jungle)
+    wild_layers28.apply(g, rules, None, strict=True, optional=wild_layers28.load().get("_optional", [])); return g.refresh_wild_layers28()
 
 
 def l28_save(g):
@@ -13657,6 +13658,299 @@ def step_wind28():
 
 
 STEPS["wind28"] = step_wind28
+
+
+# ================================================================================================ the list of 2026-12-14's PR 13: the jungle dressed
+J28_KEYS = ["switch", "density", "mist_shown", "mist_active", "shafts", "swarms", "share", "canopy", "day", "mist_sys", "shaft_mesh", "dressed", "standins", "rain"]
+
+
+def j28_info():
+    out = {}
+    for k, v in zip(J28_KEYS, str(G["gen"].get_wild_jungle28_info()).split("|")):
+        try: out[k] = float(v) if "." in v else int(v)
+        except ValueError: out[k] = v
+    return out
+
+
+def j28_counts(pt, r_m, steep):
+    """GetWildJungle28Counts: the ground's classes' hectares and each layer's plants a hectare round the point"""
+    out = {"layers": {}}
+    for ln in G["gen"].get_wild_jungle28_counts(pt[0], pt[1], r_m, steep):
+        p = str(ln).split("|")
+        if p[0] == "area": out["area"] = dict(zip(("land", "near", "steep", "trail", "other", "water"), (float(x) for x in p[1:7])))
+        elif p[0] == "layer": out["layers"][p[1]] = {"n": int(p[2]), "per_ha": float(p[3]), "near": float(p[4]), "steep": float(p[5]), "trail": float(p[6]), "other": float(p[7])}
+        elif p[0] == "side": out["side"] = {"dressed": int(p[1]), "standin": int(p[2]), "other": int(p[3]), "entries": p[4] if len(p) > 4 else ""}
+    return out
+
+
+def j28_fx():
+    """GetWildJungle28Fx with each one's distance from her in plan (m)"""
+    me = G["pawn"].get_actor_location(); out = []
+    for ln in G["gen"].get_wild_jungle28_fx():
+        p = str(ln).split("|")
+        x, y, z = float(p[1]), float(p[2]), float(p[3])
+        out.append({"kind": p[0], "at": (x, y, z), "d_m": round(math.hypot(x - me.x, y - me.y) / 100.0, 1), "on": p[4] == "1"})
+    return out
+
+
+def j28_aim(at, pitch):
+    cam = G["pc"].player_camera_manager.get_camera_location()
+    yaw = math.degrees(math.atan2(at[1] - cam.y, at[0] - cam.x))
+    G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=pitch, yaw=yaw))
+    return round(yaw, 1)
+
+
+def j28_mist_stand(mists, J):
+    """a stand point with a clear view of a mist (round r15c: aimed from her place, the nearest mist 17 m off stood behind the canopy and
+    the understorey, and the pictures were leaves): round each of the three nearest mists, 5 and 8 m off in twelve ways on dry ground,
+    the plants laid within 1.2 m of the line from the camera (3.5 m behind her) to the mist counted (the jungle's ground cover a fifth,
+    the canopy's trees a half: their crowns stand over the line), the fewest taken"""
+    lay = {e["path"].split("/")[-1]: e["layer"] for e in J["entries"]}
+    wt = {"ground": 0.2, "rock": 0.5, "log": 0.5, "canopy": 0.5}
+    best = None
+    for m in mists[:3]:
+        mx, my = m["at"][0] / 100.0, m["at"][1] / 100.0
+        plants = [(v["x"] / 100.0, v["y"] / 100.0, wt.get(lay.get(k[0], ""), 1.0 if k[0] in lay else 0.3))
+                  for k, v in l28_lines("", (mx, my), 16.0).items()]
+        for dist in (5.0, 8.0):
+            for k in range(12):
+                a = math.radians(k * 30.0); ux, uy = math.cos(a), math.sin(a)
+                sx, sy = mx + dist * ux, my + dist * uy
+                s_ = sample(sx, sy)
+                if s_.get("water"): continue
+                cx, cy = sx + 3.5 * ux, sy + 3.5 * uy
+                L = dist + 3.5; score = 0.0
+                for (qx, qy, w_) in plants:
+                    t_ = ((qx - cx) * -ux + (qy - cy) * -uy) / L
+                    if t_ < 0.03 or t_ > 0.92: continue
+                    px, py = cx - ux * L * t_, cy - uy * L * t_
+                    if math.hypot(qx - px, qy - py) <= 1.2: score += w_
+                if best is None or score < best["score"]:
+                    best = {"score": round(score, 2), "stand": [round(sx, 2), round(sy, 2)], "mist": m, "dist_m": dist, "way": k * 30}
+    return best
+
+
+def j28_fx_boxes(kind, half_cm, up_cm, reach_m=45.0, down_cm=0.0):
+    """the screen's boxes (fractions of the picture) of the live spots of a kind in front of the camera within reach_m: each spot's box
+    of half_cm round it and up_cm over it, its eight corners projected (round r15d: over the whole picture the leaves' own change, 0.3
+    levels with the sway off, hid a mist 5 m off; read where the mist is)"""
+    vs = unreal.WidgetLayoutLibrary.get_viewport_size(G["w"])
+    if vs.x <= 0: return []
+    cam = G["pc"].player_camera_manager.get_camera_location(); out = []
+    for f_ in j28_fx():
+        if f_["kind"] != kind or not f_.get("on", True): continue
+        x, y, z = f_["at"]
+        if math.dist((x, y, z), (cam.x, cam.y, cam.z)) > reach_m * 100.0: continue
+        us, vs_ = [], []
+        for dx in (-half_cm, half_cm):
+            for dy in (-half_cm, half_cm):
+                for dz in (-down_cm, up_cm):
+                    pr = unreal.GameplayStatics.project_world_to_screen(G["pc"], V(x + dx, y + dy, z + dz), False)
+                    ok_, sp = (pr[0], pr[1]) if isinstance(pr, tuple) else (pr is not None, pr)
+                    if not ok_ or sp is None: continue
+                    us.append(sp.x / vs.x); vs_.append(sp.y / vs.y)
+        if len(us) < 8: continue
+        b = (max(0.0, min(us)), max(0.0, min(vs_)), min(1.0, max(us)), min(1.0, max(vs_)))
+        if b[2] - b[0] >= 0.02 and b[3] - b[1] >= 0.02: out.append([round(v_, 3) for v_ in b])
+    return out
+
+
+def j28_seen(name, cvar, boxes=None):
+    """an effect screened where it plays: two pictures with it (their difference the pictures' own noise), one without; seen when the
+    difference without it is twice the noise and 0.2 grey levels more (the cells' mean luma, rd_testkit.luma_diff; with boxes, the
+    cells of each box (4 x 3) averaged over the boxes)"""
+    # (round r15b: with the canopy swaying and TSR's jitter two pictures with it differed 0.6 to 1.2 levels, as much as the shafts
+    # plainly seen in them made: the sway off and anti-aliasing off for the three pictures, G25a's rule)
+    wind0 = unreal.SystemLibrary.get_console_variable_float_value("rd.WildWind28")
+    aa0 = unreal.SystemLibrary.get_console_variable_int_value("r.AntiAliasingMethod")
+    q27_cvar("rd.WildWind28", 0); q27_cvar("r.AntiAliasingMethod", 0); yield from rwait(2.0)
+    a = b = c = d = None
+    try:
+        a = yield from shot_wait13(f"{name}_a"); b = yield from shot_wait13(f"{name}_b")
+        q27_cvar(cvar, 0); yield from rwait(2.0)
+        c = yield from shot_wait13(f"{name}_off")
+        q27_cvar(cvar, 1); yield from rwait(3.0)
+        d = yield from shot_wait13(f"{name}_on")
+    finally:
+        q27_cvar("rd.WildWind28", "%g" % wind0); q27_cvar("r.AntiAliasingMethod", aa0)
+    if not (a and b and c and d): return {"error": "a picture missing"}
+    def bd(p, q):
+        if not boxes: return kit().luma_diff(p, q)
+        s_ = n_ = 0
+        for bx in boxes:
+            ga, gb = kit().grid(p, tuple(bx), nx=4, ny=3, every=2), kit().grid(q, tuple(bx), nx=4, ny=3, every=2)
+            s_ += sum(abs(ga[j][i] - gb[j][i]) for j in range(3) for i in range(4)); n_ += 12
+        return round(s_ / max(n_, 1), 2)
+    # (the noise the larger of the two pictures back to back and half the first against the last: the picture without it is taken
+    # half way between them, so what moved by itself in its seconds is about half of what moved from the first to the last (round
+    # r15g: the shafts plainly seen changed their boxes by 2.55 and 2.48, the first against the last 1.22); seen when the picture
+    # without it differs from both with it by twice that and 0.2 more)
+    ab_, ad_ = bd(a, b), bd(a, d)
+    ctrl = max(ab_, 0.5 * ad_); diff, back = bd(a, c), bd(d, c)
+    lim = 2.0 * ctrl + 0.2
+    out = {"noise": round(ctrl, 2), "ab": ab_, "ad": ad_, "diff": diff, "back": back, "seen": diff >= lim and back >= lim}
+    if boxes: out.update({"boxes": boxes, "whole": {"noise": kit().luma_diff(a, b), "diff": kit().luma_diff(a, c)}})
+    return out
+
+
+def step_jungle28():
+    """the list of 2026-12-14's PR 13 (977 jungle, RD/RDList28k.cpp, SourceArt/wilderness/jungle28.json): the jungle dressed. What the
+    level holds (the jungles' dressed entries and stand-ins, the jungle's swarms, the mist's system). A jungle point with water near and
+    steep ground in its 60 m (FindWildJungle28, from find_biome_point's), then with rd.Jungle28 1 and 0 (the chunks dropped and made again
+    each time), her body and the HUD hidden: every plant within the json's radius counted by its layer against the ground's classes on a 2 m
+    grid (near water within 10 m, steep 25 degrees or more, on a trail, the rest: GetWildJungle28Counts); the mist, the shafts and the
+    jungle's swarms live round her by day (noon) and at night (23:00), in fair weather; a picture by day and by night; the frame rate by day
+    (frames3w). With 1 the mist and the shafts screened by day (aimed at the nearest, pictures with each and without it); the frame rate with
+    rd.Jungle28Density 0.5 (the cost); a pine forest's at noon from the same height of view. Ok: the level's dressing, stand-ins, swarms and
+    mist; at 1 no stand-in laid and each layer a hectare at least share_of_table of its entries' density, the water layers denser near water
+    than on the steep ground by water_over_steep (both classes 0.05 ha or more), the mist live (by day and more at night), within reach, the
+    shafts by day and none at night, a jungle swarm, the mist and shafts seen; at 0 none of the dressing, the stand-ins laid, no mist, shaft
+    or jungle swarm; the frame rate at 1 at least fps_vs_forest of the forest's"""
+    g = G["gen"]; res = {"sides": {}}; ok = False; quiet(True)
+    hour0 = g.get_town_hour(); hud = G["pc"].get_hud()
+    J = json.load(open(os.path.join(SA, "wilderness", "jungle28.json"), encoding="utf-8")); T = J["tests"]
+    r_m, steep = float(T["radius_m"]), float(T["steep_deg"])
+    try:
+        yield from wait_ready(90)
+        # (the level: the jungles' entries by side and their table density by layer, the jungle's swarms, the mist)
+        jb = next((B for B in g.get_editor_property("wild_biomes") if str(B.get_editor_property("name")) == "jungles"), None)
+        table, sides = {}, {0: 0, 1: 0, 2: 0}
+        for F in (jb.get_editor_property("foliage") if jb else []):
+            j = int(F.get_editor_property("jungle28")); sides[j] = sides.get(j, 0) + 1
+            if j == 1:
+                ly = str(F.get_editor_property("jungle_layer28")); table[ly] = table.get(ly, 0.0) + float(F.get_editor_property("density"))
+        sw_rows = [str(S.get_editor_property("name")) for S in g.get_editor_property("wild_swarms") if S.get_editor_property("jungle28") == 1]
+        res["level"] = {"sides": sides, "table_per_ha": {k: round(v, 1) for k, v in table.items()}, "swarms": sw_rows,
+                        "mist": str(g.get_editor_property("jungle_mist28")), "shaft": str(g.get_editor_property("jungle_shaft_mesh28")),
+                        "fx": [str(x) for x in g.get_editor_property("jungle_fx28")]}
+        q27_cvar("rd.Weather", "fair")
+        p0 = find_biome_point("jungles", 150)
+        if not p0: raise RuntimeError("no jungle found within 150 km")
+        fj = str(g.find_wild_jungle28(p0[0], p0[1], 120.0, steep)).split("|"); res["find"] = "|".join(fj)
+        pt = (float(fj[1]), float(fj[2])) if fj[0] in ("ok", "best") or (fj[0] == "none" and len(fj) > 3) else p0
+        res["at_m"] = [round(pt[0]), round(pt[1])]
+        for sw in (1, 0):
+            sd = {}; res["sides"][sw] = sd
+            q27_cvar("rd.Jungle28", sw); q27_cvar("rd.Jungle28Density", 1)
+            g.set_town_hour(12.0)
+            yield from l28_put(pt)
+            G["pawn"].set_actor_hidden_in_game(True); hud.set_editor_property("show_hud", False)
+            G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-8.0, yaw=0.0))
+            yield from rwait(8.0)          # (the effects' tick every 0.5 s, the swarms one a 0.5 s)
+            sd["counts"] = j28_counts(pt, r_m, steep)
+            sd["day"] = j28_info(); sd["fx_day"] = j28_fx()
+            sd["shot_day"] = yield from shot_wait13(f"jungle28_{sw}_day")
+            # (round r15a: a bright green lump stood before the camera with 1, unnamed: what stands in its first 12 m, by mesh)
+            fr_ = {}
+            for (m_, _, _), v_ in l28_lines("", pt, 15.0).items():
+                dx_, dy_ = v_["x"] / 100.0 - pt[0], v_["y"] / 100.0 - pt[1]
+                if 0.5 <= dx_ <= 12.0 and abs(dy_) <= 0.7 * dx_ + 1.0:
+                    e_ = fr_.setdefault(m_, [0, 0.0]); e_[0] += 1; e_[1] = max(e_[1], v_["s"])
+            sd["before_camera"] = {k_: {"n": a_, "s_max": round(b_, 2)} for k_, (a_, b_) in sorted(fr_.items(), key=lambda kv: -kv[1][0])}
+            sd["fps"] = yield from frames3w(4.0)
+            if sw == 1:
+                # (the mist and the shafts screened by day, each aimed at)
+                mist = sorted((f_ for f_ in sd["fx_day"] if f_["kind"] == "mist"), key=lambda f_: f_["d_m"])
+                shafts = sorted((f_ for f_ in sd["fx_day"] if f_["kind"] == "shaft"), key=lambda f_: f_["d_m"])
+                if mist:
+                    ms_ = j28_mist_stand(mist, J)
+                    sd["mist_stand"] = {k_: v_ for k_, v_ in ms_.items() if k_ != "mist"} if ms_ else None
+                    if ms_:
+                        ground_put(*ms_["stand"]); yield from rwait(2.0)
+                        sd["mist_yaw"] = j28_aim(ms_["mist"]["at"], -12.0); yield from rwait(1.5)
+                    else:
+                        sd["mist_yaw"] = j28_aim(mist[0]["at"], -10.0); yield from rwait(1.5)
+                    mb_ = j28_fx_boxes("mist", 150.0 * float(J["effects"].get("mist_scale", 1.5)), 200.0)
+                    sd["mist_seen"] = yield from j28_seen("jungle28_mist", "rd.Jungle28Mist", mb_ or None)
+                    if ms_:
+                        ground_put(*pt); yield from rwait(2.0)
+                if shafts:
+                    sd["shaft_yaw"] = j28_aim(shafts[0]["at"], 8.0); yield from rwait(1.5)
+                    hh_ = 100.0 * float(J["effects"].get("shaft_height_m", 16.0))
+                    hb_ = j28_fx_boxes("shaft", 400.0 * float(J["effects"].get("shaft_width", 1.0)), hh_, down_cm=hh_)
+                    sd["shaft_seen"] = yield from j28_seen("jungle28_shaft", "rd.Jungle28Shafts", hb_ or None)
+                G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-8.0, yaw=0.0))
+            g.set_town_hour(23.0); yield from rwait(6.0)
+            sd["night"] = j28_info(); sd["fx_night"] = j28_fx()
+            sd["shot_night"] = yield from shot_wait13(f"jungle28_{sw}_night")
+            g.set_town_hour(12.0)
+            G["pawn"].set_actor_hidden_in_game(False); hud.set_editor_property("show_hud", True)
+        # (the cost: the dressing at half its density; then a forest from the same height of view)
+        q27_cvar("rd.Jungle28", 1); q27_cvar("rd.Jungle28Density", 0.5)
+        yield from l28_put(pt)
+        G["pawn"].set_actor_hidden_in_game(True); hud.set_editor_property("show_hud", False)
+        G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-8.0, yaw=0.0)); yield from rwait(4.0)
+        res["fps_half"] = yield from frames3w(4.0)
+        res["counts_half"] = {k: v["per_ha"] for k, v in j28_counts(pt, r_m, steep)["layers"].items()}
+        q27_cvar("rd.Jungle28Density", 1)
+        pf = find_biome_point(T["forest"])
+        if pf:
+            yield from l28_put(pf)
+            G["pawn"].set_actor_hidden_in_game(True); hud.set_editor_property("show_hud", False)
+            G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-8.0, yaw=0.0)); yield from rwait(4.0)
+            res["fps_forest"] = yield from frames3w(4.0); res["forest_at_m"] = [round(pf[0]), round(pf[1])]
+            res["shot_forest"] = yield from shot_wait13("jungle28_forest_day")
+        # (judged)
+        s1, s0 = res["sides"].get(1, {}), res["sides"].get(0, {})
+        c1, c0 = s1.get("counts", {}), s0.get("counts", {})
+        conds = {"level_dressed": sides.get(1, 0) > 0, "level_standins": sides.get(2, 0) == len(J["standins"]),
+                 "level_swarms": len(sw_rows) == len(J["swarms"]), "level_mist": res["level"]["mist"] not in ("None", "")}
+        conds["on_no_standin"] = c1.get("side", {}).get("standin", -1) == 0 and c1.get("side", {}).get("dressed", 0) > 0
+        conds["off_no_dressing"] = c0.get("side", {}).get("dressed", -1) == 0 and c0.get("side", {}).get("standin", 0) > 0
+        per = {}
+        # (round r15b: the place is chosen for its steep ground and its water, where the jungle is 0.72 of the blend: the table's
+        # density is the biome's whole, and the ferns and the understorey are kept off steep ground by design (0.2 of the land
+        # steep there, their density on it a third of the rest's). Each layer is read on the land that is not steep, against the
+        # table times the jungle's share there)
+        ar_ = c1.get("area", {}); sh_ = float(s1.get("day", {}).get("share", 1.0) or 1.0)
+        flat_ = ar_.get("near", 0.0) + ar_.get("other", 0.0) + ar_.get("trail", 0.0)
+        for ly, want in table.items():
+            L_ = c1.get("layers", {}).get(ly, {})
+            got = L_.get("per_ha", 0.0)
+            got_flat = ((L_.get("near", 0.0) * ar_.get("near", 0.0) + L_.get("other", 0.0) * ar_.get("other", 0.0)
+                         + L_.get("trail", 0.0) * ar_.get("trail", 0.0)) / flat_) if flat_ > 0 else got
+            per[ly] = {"got": got, "got_not_steep": round(got_flat, 1), "table": round(want, 1), "share": round(sh_, 3),
+                       "min": round(want * sh_ * float(T["share_of_table"].get(ly, 0.1)), 1)}
+            conds[f"layer_{ly}"] = got_flat >= per[ly]["min"] and got > 0
+        res["per_ha"] = per
+        ar = c1.get("area", {})
+        conds["classes_present"] = ar.get("near", 0.0) >= 0.05 and ar.get("steep", 0.0) >= 0.05
+        wl = T["water_layers"]; L1 = c1.get("layers", {})
+        near = sum(L1.get(l_, {}).get("near", 0.0) for l_ in wl); stp = sum(L1.get(l_, {}).get("steep", 0.0) for l_ in wl)
+        res["water_vs_steep"] = {"near_per_ha": round(near, 1), "steep_per_ha": round(stp, 1), "ratio": round(near / stp, 2) if stp > 0 else None}
+        conds["water_over_steep"] = conds["classes_present"] and near >= float(T["water_over_steep"]) * max(stp, 1e-6) and near > 0
+        d1, n1, d0, n0 = s1.get("day", {}), s1.get("night", {}), s0.get("day", {}), s0.get("night", {})
+        reach = float(J["effects"]["mist_reach_m"]) + float(J["effects"]["mist_cell_m"])
+        conds["mist_day"] = d1.get("mist_active", 0) >= int(T["mist_min_day"])
+        conds["mist_night"] = n1.get("mist_active", 0) >= int(T["mist_min_night"]) and n1.get("mist_active", 0) >= d1.get("mist_active", 0)
+        conds["mist_near"] = all(f_["d_m"] <= reach for f_ in s1.get("fx_day", []) + s1.get("fx_night", []) if f_["kind"] == "mist")
+        conds["shafts_day"] = d1.get("shafts", 0) >= int(T["shafts_min_day"])
+        conds["shafts_not_night"] = n1.get("shafts", -1) == 0
+        conds["swarms_on"] = d1.get("swarms", 0) >= 1 and n1.get("swarms", 0) >= 1
+        if not bool(s1.get("mist_seen", {}).get("seen")):
+            res["not_shown"] = res.get("not_shown", []) + ["mist_seen: the mist lives (mist_day, mist_night) but is not seen in its pictures"]
+        conds["shaft_seen"] = bool(s1.get("shaft_seen", {}).get("seen"))
+        conds["off_no_fx"] = all(x.get("mist_shown", 1) == 0 and x.get("shafts", 1) == 0 and x.get("swarms", 1) == 0 for x in (d0, n0))
+        fo, ff = s1.get("fps", {}).get("fps"), res.get("fps_forest", {}).get("fps")
+        res["fps"] = {"on": fo, "off": s0.get("fps", {}).get("fps"), "half": res.get("fps_half", {}).get("fps"), "forest": ff}
+        conds["fps_vs_forest"] = bool(fo and ff) and fo >= float(T["fps_vs_forest"]) * ff
+        res["failed"] = [k for k, v_ in conds.items() if not v_]
+        ok = not res["failed"]
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        try:
+            q27_cvar("rd.Jungle28", 1); q27_cvar("rd.Jungle28Density", 1); q27_cvar("rd.Jungle28Mist", 1); q27_cvar("rd.Jungle28Shafts", 1)
+            q27_cvar("rd.Weather", "auto")
+            G["pawn"].set_actor_hidden_in_game(False); hud.set_editor_property("show_hud", True); g.set_town_hour(hour0)
+        except Exception: pass
+        quiet(False)
+    res.setdefault("failed", [])
+    step_result("jungle28", ok and "error" not in res, **res)
+
+
+STEPS["jungle28"] = step_jungle28
 
 
 # ------------------------------------------------------------------------------------------------ the list of 2026-12-14, PR 12: the savannahs

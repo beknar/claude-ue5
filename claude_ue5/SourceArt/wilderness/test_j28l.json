@@ -1,0 +1,795 @@
+{
+ "tag": "j28l",
+ "plan": [
+  "jungle28"
+ ],
+ "level": "brokenspire",
+ "steps": [
+  {
+   "step": "jungle28",
+   "ok": true,
+   "sides": {
+    "1": {
+     "counts": {
+      "layers": {
+       "pr4_bush": {
+        "n": 12,
+        "per_ha": 28.8,
+        "near": 32.3,
+        "steep": 15.3,
+        "trail": 0.0,
+        "other": 39.4
+       },
+       "canopy": {
+        "n": 29,
+        "per_ha": 69.7,
+        "near": 86.2,
+        "steep": 40.7,
+        "trail": 0.0,
+        "other": 94.6
+       },
+       "understorey": {
+        "n": 17,
+        "per_ha": 40.9,
+        "near": 86.2,
+        "steep": 30.5,
+        "trail": 0.0,
+        "other": 23.7
+       },
+       "fern": {
+        "n": 53,
+        "per_ha": 127.4,
+        "near": 204.7,
+        "steep": 71.3,
+        "trail": 0.0,
+        "other": 149.8
+       },
+       "rock": {
+        "n": 4,
+        "per_ha": 9.6,
+        "near": 10.8,
+        "steep": 10.2,
+        "trail": 0.0,
+        "other": 7.9
+       },
+       "pr4_grass": {
+        "n": 24,
+        "per_ha": 57.7,
+        "near": 86.2,
+        "steep": 66.2,
+        "trail": 0.0,
+        "other": 23.7
+       },
+       "vine": {
+        "n": 11,
+        "per_ha": 26.4,
+        "near": 43.1,
+        "steep": 15.3,
+        "trail": 0.0,
+        "other": 31.5
+       },
+       "ground": {
+        "n": 196,
+        "per_ha": 471.2,
+        "near": 635.8,
+        "steep": 295.3,
+        "trail": 0.0,
+        "other": 418.0
+       },
+       "other": {
+        "n": 288,
+        "per_ha": 692.3,
+        "near": 754.3,
+        "steep": 590.6,
+        "trail": 0.0,
+        "other": 717.7
+       },
+       "log": {
+        "n": 1,
+        "per_ha": 2.4,
+        "near": 0.0,
+        "steep": 0.0,
+        "trail": 0.0,
+        "other": 7.9
+       }
+      },
+      "area": {
+       "land": 0.416,
+       "near": 0.0928,
+       "steep": 0.1964,
+       "trail": 0.0,
+       "other": 0.1268,
+       "water": 0.2144
+      },
+      "side": {
+       "dressed": 311,
+       "standin": 0,
+       "other": 324,
+       "entries": "entries 56 8"
+      }
+     },
+     "day": {
+      "switch": 1,
+      "density": 1.0,
+      "mist_shown": 8,
+      "mist_active": 8,
+      "shafts": 4,
+      "swarms": 9,
+      "share": 0.724,
+      "canopy": 0.591,
+      "day": 1.0,
+      "mist_sys": "/Game/ElvenWatchtower/Particles/NS_Mist01.NS_Mist01",
+      "shaft_mesh": "SM_FX_Godrays",
+      "dressed": 56,
+      "standins": 8,
+      "rain": 0.0
+     },
+     "fx_day": [
+      {
+       "kind": "mist",
+       "at": [
+        -2029715.0,
+        -3852644.0,
+        -1278.0
+       ],
+       "d_m": 17.2,
+       "on": true
+      },
+      {
+       "kind": "mist",
+       "at": [
+        -2029967.0,
+        -3854238.0,
+        -1391.0
+       ],
+       "d_m": 25.7,
+       "on": true
+      },
+      {
+       "kind": "mist",
+       "at": [
+        -2025996.0,
+        -3855365.0,
+        -1391.0
+       ],
+       "d_m": 34.2,
+       "on": true
+      },
+      {
+       "kind": "mist",
+       "at": [
+        -2025927.0,
+        -3849408.0,
+        234.0
+       ],
+       "d_m": 38.0,
+       "on": true
+      },
+      {
+       "kind": "mist",
+       "at": [
+        -2024157.0,
+        -3854349.0,
+        -1374.0
+       ],
+       "d_m": 42.3,
+       "on": true
+      },
+      {
+       "kind": "mist",
+       "at": [
+        -2029861.0,
+        -3856666.0,
+        -1391.0
+       ],
+       "d_m": 44.8,
+       "on": true
+      },
+      {
+       "kind": "mist",
+       "at": [
+        -2026553.0,
+        -3857684.0,
+        -1391.0
+       ],
+       "d_m": 53.0,
+       "on": true
+      },
+      {
+       "kind": "mist",
+       "at": [
+        -2023387.0,
+        -3856927.0,
+        -1391.0
+       ],
+       "d_m": 63.3,
+       "on": true
+      },
+      {
+       "kind": "shaft",
+       "at": [
+        -2028882.0,
+        -3849255.0,
+        1254.0
+       ],
+       "d_m": 34.5,
+       "on": true
+      },
+      {
+       "kind": "shaft",
+       "at": [
+        -2029855.0,
+        -3849444.0,
+        1113.0
+       ],
+       "d_m": 36.5,
+       "on": true
+      },
+      {
+       "kind": "shaft",
+       "at": [
+        -2032110.0,
+        -3853293.0,
+        60.0
+       ],
+       "d_m": 41.7,
+       "on": true
+      },
+      {
+       "kind": "shaft",
+       "at": [
+        -2031716.0,
+        -3848811.0,
+        1362.0
+       ],
+       "d_m": 53.0,
+       "on": true
+      }
+     ],
+     "shot_day": "E:\\code\\claude-ue5\\claude_ue5\\Saved\\Screenshots\\WindowsEditor\\wd_j28l_jungle28_1_day.png",
+     "before_camera": {
+      "SM_Grass_2": {
+       "n": 5,
+       "s_max": 1.07
+      },
+      "SM_grass_bunch1": {
+       "n": 3,
+       "s_max": 1.88
+      },
+      "SM_CommonYellow": {
+       "n": 3,
+       "s_max": 1.31
+      },
+      "SM_Jenny_1": {
+       "n": 2,
+       "s_max": 0.36
+      },
+      "SM_bonnetia03": {
+       "n": 1,
+       "s_max": 0.39
+      },
+      "SM_plant_06": {
+       "n": 1,
+       "s_max": 0.72
+      },
+      "SM_plant_07": {
+       "n": 1,
+       "s_max": 0.85
+      },
+      "SM_Dicranopteris_Ferns_NN_01a": {
+       "n": 1,
+       "s_max": 2.49
+      },
+      "SM_Ivy_02a": {
+       "n": 1,
+       "s_max": 0.25
+      },
+      "SM_Money_1": {
+       "n": 1,
+       "s_max": 1.01
+      },
+      "SM_Money_2": {
+       "n": 1,
+       "s_max": 0.86
+      },
+      "SM_GrassMeadows2": {
+       "n": 1,
+       "s_max": 0.49
+      },
+      "SM_Lupin1": {
+       "n": 1,
+       "s_max": 0.67
+      }
+     },
+     "fps": {
+      "fps": 41.7,
+      "p95_ms": 30.5,
+      "fps_all": [
+       37.7,
+       41.7,
+       42.3
+      ],
+      "rereads": 0
+     },
+     "mist_stand": {
+      "score": 0.0,
+      "stand": [
+       -20292.82,
+       -38523.94
+      ],
+      "dist_m": 5.0,
+      "way": 30
+     },
+     "mist_yaw": -113.2,
+     "mist_seen": {
+      "noise": 1.23,
+      "ab": 0.48,
+      "ad": 2.45,
+      "diff": 1.83,
+      "back": 1.65,
+      "seen": false,
+      "boxes": [
+       [
+        0.409,
+        0.806,
+        0.602,
+        1.0
+       ]
+      ],
+      "whole": {
+       "noise": 0.3,
+       "diff": 0.42
+      }
+     },
+     "shaft_yaw": 108.6,
+     "shaft_seen": {
+      "noise": 0.44,
+      "ab": 0.39,
+      "ad": 0.88,
+      "diff": 2.42,
+      "back": 2.51,
+      "seen": true,
+      "boxes": [
+       [
+        0.402,
+        0.0,
+        0.538,
+        0.784
+       ],
+       [
+        0.526,
+        0.012,
+        0.679,
+        0.818
+       ]
+      ],
+      "whole": {
+       "noise": 0.3,
+       "diff": 0.99
+      }
+     },
+     "night": {
+      "switch": 1,
+      "density": 1.0,
+      "mist_shown": 10,
+      "mist_active": 10,
+      "shafts": 0,
+      "swarms": 10,
+      "share": 0.724,
+      "canopy": 0.591,
+      "day": 0.0,
+      "mist_sys": "/Game/ElvenWatchtower/Particles/NS_Mist01.NS_Mist01",
+      "shaft_mesh": "SM_FX_Godrays",
+      "dressed": 56,
+      "standins": 8,
+      "rain": 0.0
+     },
+     "fx_night": [
+      {
+       "kind": "mist",
+       "at": [
+        -2029715.0,
+        -3852644.0,
+        -1278.0
+       ],
+       "d_m": 17.2,
+       "on": true
+      },
+      {
+       "kind": "mist",
+       "at": [
+        -2029967.0,
+        -3854238.0,
+        -1391.0
+       ],
+       "d_m": 25.7,
+       "on": true
+      },
+      {
+       "kind": "mist",
+       "at": [
+        -2029861.0,
+        -3856666.0,
+        -1391.0
+       ],
+       "d_m": 44.8,
+       "on": true
+      },
+      {
+       "kind": "mist",
+       "at": [
+        -2025996.0,
+        -3855365.0,
+        -1391.0
+       ],
+       "d_m": 34.2,
+       "on": true
+      },
+      {
+       "kind": "mist",
+       "at": [
+        -2025927.0,
+        -3849408.0,
+        234.0
+       ],
+       "d_m": 38.0,
+       "on": true
+      },
+      {
+       "kind": "mist",
+       "at": [
+        -2024157.0,
+        -3854349.0,
+        -1374.0
+       ],
+       "d_m": 42.3,
+       "on": true
+      },
+      {
+       "kind": "mist",
+       "at": [
+        -2026553.0,
+        -3857684.0,
+        -1391.0
+       ],
+       "d_m": 53.0,
+       "on": true
+      },
+      {
+       "kind": "mist",
+       "at": [
+        -2023387.0,
+        -3856927.0,
+        -1391.0
+       ],
+       "d_m": 63.3,
+       "on": true
+      },
+      {
+       "kind": "mist",
+       "at": [
+        -2027080.0,
+        -3858957.0,
+        -1391.0
+       ],
+       "d_m": 64.3,
+       "on": true
+      },
+      {
+       "kind": "mist",
+       "at": [
+        -2027018.0,
+        -3845966.0,
+        531.0
+       ],
+       "d_m": 67.0,
+       "on": true
+      }
+     ],
+     "shot_night": "E:\\code\\claude-ue5\\claude_ue5\\Saved\\Screenshots\\WindowsEditor\\wd_j28l_jungle28_1_night.png"
+    },
+    "0": {
+     "counts": {
+      "layers": {
+       "standin": {
+        "n": 303,
+        "per_ha": 728.4,
+        "near": 754.3,
+        "steep": 712.8,
+        "trail": 0.0,
+        "other": 686.1
+       },
+       "pr4_bush": {
+        "n": 12,
+        "per_ha": 28.8,
+        "near": 32.3,
+        "steep": 15.3,
+        "trail": 0.0,
+        "other": 39.4
+       },
+       "pr4_grass": {
+        "n": 24,
+        "per_ha": 57.7,
+        "near": 86.2,
+        "steep": 66.2,
+        "trail": 0.0,
+        "other": 23.7
+       },
+       "other": {
+        "n": 288,
+        "per_ha": 692.3,
+        "near": 754.3,
+        "steep": 590.6,
+        "trail": 0.0,
+        "other": 717.7
+       }
+      },
+      "area": {
+       "land": 0.416,
+       "near": 0.0928,
+       "steep": 0.1964,
+       "trail": 0.0,
+       "other": 0.1268,
+       "water": 0.2144
+      },
+      "side": {
+       "dressed": 0,
+       "standin": 303,
+       "other": 324,
+       "entries": "entries 56 8"
+      }
+     },
+     "day": {
+      "switch": 0,
+      "density": 1.0,
+      "mist_shown": 0,
+      "mist_active": 0,
+      "shafts": 0,
+      "swarms": 0,
+      "share": 0.724,
+      "canopy": 0.591,
+      "day": 1.0,
+      "mist_sys": "/Game/ElvenWatchtower/Particles/NS_Mist01.NS_Mist01",
+      "shaft_mesh": "SM_FX_Godrays",
+      "dressed": 56,
+      "standins": 8,
+      "rain": 0.0
+     },
+     "fx_day": [],
+     "shot_day": "E:\\code\\claude-ue5\\claude_ue5\\Saved\\Screenshots\\WindowsEditor\\wd_j28l_jungle28_0_day.png",
+     "before_camera": {
+      "SM_Grass_3": {
+       "n": 6,
+       "s_max": 3.76
+      },
+      "SM_Grass_2": {
+       "n": 5,
+       "s_max": 1.07
+      },
+      "SM_MossClump_01": {
+       "n": 3,
+       "s_max": 3.2
+      },
+      "SM_CommonYellow": {
+       "n": 3,
+       "s_max": 1.31
+      },
+      "SM_EagleFern_01": {
+       "n": 1,
+       "s_max": 0.75
+      },
+      "SM_GrassMeadows2": {
+       "n": 1,
+       "s_max": 0.49
+      },
+      "SM_Lupin1": {
+       "n": 1,
+       "s_max": 0.67
+      }
+     },
+     "fps": {
+      "fps": 44.0,
+      "p95_ms": 28.5,
+      "fps_all": [
+       35.8,
+       44.0,
+       44.1
+      ],
+      "rereads": 0
+     },
+     "night": {
+      "switch": 0,
+      "density": 1.0,
+      "mist_shown": 0,
+      "mist_active": 0,
+      "shafts": 0,
+      "swarms": 0,
+      "share": 0.724,
+      "canopy": 0.591,
+      "day": 0.0,
+      "mist_sys": "/Game/ElvenWatchtower/Particles/NS_Mist01.NS_Mist01",
+      "shaft_mesh": "SM_FX_Godrays",
+      "dressed": 56,
+      "standins": 8,
+      "rain": 0.0
+     },
+     "fx_night": [],
+     "shot_night": "E:\\code\\claude-ue5\\claude_ue5\\Saved\\Screenshots\\WindowsEditor\\wd_j28l_jungle28_0_night.png"
+    }
+   },
+   "level": {
+    "sides": {
+     "0": 6,
+     "1": 56,
+     "2": 8
+    },
+    "table_per_ha": {
+     "canopy": 228.0,
+     "understorey": 225.0,
+     "fern": 993.0,
+     "vine": 208.0,
+     "ground": 1888.0,
+     "rock": 9.5,
+     "log": 4.0
+    },
+    "swarms": [
+     "Jungle butterflies",
+     "Jungle fireflies",
+     "Jungle flies"
+    ],
+    "mist": "<Object '/Game/ElvenWatchtower/Particles/NS_Mist01.NS_Mist01' (0x000001FB259C4000) Class 'NiagaraSystem'>",
+    "shaft": "<Object '/Game/Wildlands/MESH/FX/SM_FX_Godrays.SM_FX_Godrays' (0x000001FAF3BEF000) Class 'StaticMesh'>",
+    "fx": [
+     "mist_cell_m=26",
+     "mist_reach_m=70",
+     "mist_share=0.55",
+     "mist_chance_day=0.3",
+     "mist_chance_night=0.7",
+     "mist_water_bonus=0.3",
+     "mist_z_m=0.3",
+     "mist_scale=2.5",
+     "mist_max=14",
+     "shaft_cell_m=18",
+     "shaft_reach_m=50",
+     "shaft_share=0.6",
+     "shaft_canopy=0.55",
+     "shaft_chance=0.35",
+     "shaft_height_m=16",
+     "shaft_width=1.0",
+     "shaft_max=10",
+     "shaft_min_day=0.45",
+     "shaft_max_rain=0.3",
+     "shaft_min_sun_z=0.3"
+    ]
+   },
+   "find": "ok|-20280.0|-38525.9|0.255|0.348|30|0.724",
+   "at_m": [
+    -20280,
+    -38526
+   ],
+   "fps_half": {
+    "fps": 46.3,
+    "p95_ms": 25.0,
+    "fps_all": [
+     45.0,
+     46.3,
+     47.5
+    ],
+    "rereads": 0
+   },
+   "counts_half": {
+    "pr4_bush": 28.8,
+    "canopy": 43.3,
+    "understorey": 16.8,
+    "fern": 52.9,
+    "rock": 2.4,
+    "pr4_grass": 57.7,
+    "vine": 9.6,
+    "ground": 245.2,
+    "other": 692.3,
+    "log": 2.4
+   },
+   "fps_forest": {
+    "fps": 50.7,
+    "p95_ms": 22.6,
+    "fps_all": [
+     50.5,
+     50.7,
+     50.8
+    ],
+    "rereads": 0
+   },
+   "forest_at_m": [
+    31547,
+    -17343
+   ],
+   "shot_forest": "E:\\code\\claude-ue5\\claude_ue5\\Saved\\Screenshots\\WindowsEditor\\wd_j28l_jungle28_forest_day.png",
+   "per_ha": {
+    "canopy": {
+     "got": 69.7,
+     "got_not_steep": 91.1,
+     "table": 228.0,
+     "share": 0.724,
+     "min": 41.3
+    },
+    "understorey": {
+     "got": 40.9,
+     "got_not_steep": 50.1,
+     "table": 225.0,
+     "share": 0.724,
+     "min": 32.6
+    },
+    "fern": {
+     "got": 127.4,
+     "got_not_steep": 173.0,
+     "table": 993.0,
+     "share": 0.724,
+     "min": 143.8
+    },
+    "vine": {
+     "got": 26.4,
+     "got_not_steep": 36.4,
+     "table": 208.0,
+     "share": 0.724,
+     "min": 15.1
+    },
+    "ground": {
+     "got": 471.2,
+     "got_not_steep": 510.0,
+     "table": 1888.0,
+     "share": 0.724,
+     "min": 273.4
+    },
+    "rock": {
+     "got": 9.6,
+     "got_not_steep": 9.1,
+     "table": 9.5,
+     "share": 0.724,
+     "min": 1.0
+    },
+    "log": {
+     "got": 2.4,
+     "got_not_steep": 4.6,
+     "table": 4.0,
+     "share": 0.724,
+     "min": 0.3
+    }
+   },
+   "water_vs_steep": {
+    "near_per_ha": 926.7,
+    "steep_per_ha": 397.1,
+    "ratio": 2.33
+   },
+   "not_shown": [
+    "mist_seen: the mist lives (mist_day, mist_night) but is not seen in its pictures"
+   ],
+   "fps": {
+    "on": 41.7,
+    "off": 44.0,
+    "half": 46.3,
+    "forest": 50.7
+   },
+   "failed": []
+  }
+ ],
+ "windows_hidden": "claude_ue5 - Unreal Editor, Message Log",
+ "square_dyn_res_found": 1,
+ "shots": [
+  "wd_j28l_jungle28_1_day.png",
+  "wd_j28l_jungle28_mist_a.png",
+  "wd_j28l_jungle28_mist_b.png",
+  "wd_j28l_jungle28_mist_off.png",
+  "wd_j28l_jungle28_mist_on.png",
+  "wd_j28l_jungle28_shaft_a.png",
+  "wd_j28l_jungle28_shaft_b.png",
+  "wd_j28l_jungle28_shaft_off.png",
+  "wd_j28l_jungle28_shaft_on.png",
+  "wd_j28l_jungle28_1_night.png",
+  "wd_j28l_jungle28_0_day.png",
+  "wd_j28l_jungle28_0_night.png",
+  "wd_j28l_jungle28_forest_day.png"
+ ],
+ "error": null,
+ "saves_put_back": 1,
+ "windows_shown_again": 2
+}

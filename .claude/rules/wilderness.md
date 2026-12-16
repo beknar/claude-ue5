@@ -725,3 +725,11 @@ A continent of 150 x 150 km round Brokenspire (300 x 300 km until the list of 20
 - **A hidden instance at scale 0.0001 is not invertible**: its axes' squared length is the engine's SMALL_NUMBER. The
   blood's hidden drops made the renderer's InverseFast ensure and Lumen's mesh cards' box assertion ended the editor
   twice; `rd.Degen28` (a scan of the game world's primitives, `RDDEGEN28`) named them. Hide at 1 % or by visibility.
+
+## The jungle (the list of 2026-12-14's PR 13: `977 jungle`, `RD/RDList28k.cpp`, `888 jungle28`)
+
+- **A table's density is the biome whole**: at a point chosen for its water and steep ground the jungles were 0.72 of the blend and a fifth of the land steep, where the ferns and the understorey keep off by their own rules. Read a layer on the ground its rules allow, against the table times the biome's share there.
+- **List 7's densities read as a park for a jungle**: 13 to 32 trees a hectare. Judge a biome's density in its picture, not by the table's first values.
+- **A whole picture's change hides a small effect among leaves**: two pictures with the mist differed 0.3 to 1.2 grey levels (the leaves' own sway, TSR's jitter), as much as the mist. Take the pictures with the sway and anti-aliasing off, and read the effect in its own boxes on the screen (`j28_fx_boxes`). A box's change is not the effect seen: look at the crop.
+- **A picture without the effect taken after the two with it reads what moved meanwhile** (PR #274's review): the mist's "2.0 levels" were clouds and leaves moving in those seconds. Take a fourth picture with it after, and count half the first against the last as noise (the one without it is half way): the mist then read 1.83 against 1.23, NOT SHOWN, and the shafts plainly seen 2.4 against 0.4.
+- **Where an effect's component stands is not where it is drawn**: the shafts' component is at their middle; a box from it up missed them.
