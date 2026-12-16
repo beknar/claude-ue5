@@ -8454,3 +8454,48 @@ against the rule parked (Enabled at the static share, which draws as off does) a
 - **A switch of the most share is a slow spell**: the A/B's fixed shares change the rule's most share (50 to 42 %, 35 back to 50), and
   4 readings in 28 after each read the GPU at 1.3 to 2.9 times the parked one; play's own switch (parked to on and back, the most share
   always the static one) read none in 829.
+
+## List 28: the biomes dressed
+
+The Shipping package at 3840x2160 on NVIDIA GeForce RTX 3060, the game's defaults (DLSS Ultra Performance), noon, each place settled 20 s and measured 15 s: before the list (perf_LIST28_before_3840x2160.txt, 2026-12-14 08:47) and after it (perf_LIST28_after_3840x2160.txt, 2026-12-15 23:20), the same places (`perf_mistward.ps1 -PlacesFrom`; where the ground stands at another height the world's change of PR 4 moved it). A dressed biome's floor is 90% of its frame rate before the list ([the plan](improvements28_plan.md)).
+
+| Biome | FPS before | FPS after | After / before | Floor | p99 ms before | p99 ms after | GPU ms before | GPU ms after |
+|---|---|---|---|---|---|---|---|---|
+| boreal pine forest | 41.3 | 43.5 | 105% | held | 26.2 | 24.9 | 23.2 | 22.0 |
+| farms | 40.4 | 41.3 | 102% | held | 26.4 | 25.9 | 23.8 | 23.2 |
+| grasslands | 41.6 | 41.9 | 101% | held | 26.4 | 25.2 | 23.1 | 22.8 |
+| meadows | 44.0 | 46.6 | 106% | held | 24.6 | 22.7 | 21.7 | 20.5 |
+| pine forests | 42.3 | 46.0 | 109% | held | 25.7 | 24.1 | 22.7 | 20.7 |
+| plains | 41.6 | 41.3 | 99% | held | 26.0 | 26.0 | 23.1 | 23.3 |
+| savannahs | 42.5 | 40.6 | 96% | held | 25.4 | 26.1 | 22.7 | 23.7 |
+| taigas | 41.4 | 37.5 | 91% | held | 26.2 | 29.3 | 23.3 | 25.7 |
+| temperate aspen | 45.0 | 44.3 | 98% | held | 24.6 | 24.3 | 21.3 | 21.5 |
+| temperate autumn forests | 40.0 | 39.2 | 98% | held | 28.9 | 28.5 | 23.9 | 24.3 |
+
+10 of 10 dressed biomes hold their floor.
+
+The biomes the run before did not measure, after only (the jungles are new with the list's PR 4):
+
+| Biome | FPS after | p99 ms | GPU ms |
+|---|---|---|---|
+| arctic regions | 41.4 | 25.6 | 23.2 |
+| burned plain | 44.0 | 24.4 | 21.6 |
+| canyon networks | 50.7 | 21.3 | 18.5 |
+| canyons | 43.3 | 24.6 | 22.2 |
+| coastal regions | 42.1 | 25.3 | 22.7 |
+| cold steppes | 42.4 | 24.8 | 22.7 |
+| geothermal caldera | 38.3 | 27.6 | 25.0 |
+| glacial | 31.3 | 36.1 | 30.7 |
+| highland moorland | 41.9 | 25.6 | 22.9 |
+| hills | 40.5 | 26.1 | 23.8 |
+| jungles (new) | 42.1 | 27.7 | 22.5 |
+| marshes | 43.7 | 24.4 | 21.9 |
+| mesas | 43.4 | 24.6 | 22.1 |
+| mountains | 47.2 | 22.7 | 20.1 |
+| mountains and peaks | 47.3 | 22.4 | 20.1 |
+| rocky coastal | 53.9 | 20.1 | 17.6 |
+| tundras | 41.0 | 26.1 | 23.2 |
+| volcanic tundra | 41.1 | 25.7 | 23.2 |
+| volcanoes | 22.6 | 49.2 | 18.8 |
+| wetlands | 40.6 | 26.5 | 23.6 |
+
