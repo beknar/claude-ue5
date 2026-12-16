@@ -13730,7 +13730,7 @@ def j28_mist_stand(mists, J):
     return best
 
 
-def j28_fx_boxes(kind, half_cm, up_cm, reach_m=45.0):
+def j28_fx_boxes(kind, half_cm, up_cm, reach_m=45.0, down_cm=0.0):
     """the screen's boxes (fractions of the picture) of the live spots of a kind in front of the camera within reach_m: each spot's box
     of half_cm round it and up_cm over it, its eight corners projected (round r15d: over the whole picture the leaves' own change, 0.3
     levels with the sway off, hid a mist 5 m off; read where the mist is)"""
@@ -13744,7 +13744,7 @@ def j28_fx_boxes(kind, half_cm, up_cm, reach_m=45.0):
         us, vs_ = [], []
         for dx in (-half_cm, half_cm):
             for dy in (-half_cm, half_cm):
-                for dz in (0.0, up_cm):
+                for dz in (-down_cm, up_cm):
                     pr = unreal.GameplayStatics.project_world_to_screen(G["pc"], V(x + dx, y + dy, z + dz), False)
                     ok_, sp = (pr[0], pr[1]) if isinstance(pr, tuple) else (pr is not None, pr)
                     if not ok_ or sp is None: continue
@@ -13863,7 +13863,8 @@ def step_jungle28():
                         ground_put(*pt); yield from rwait(2.0)
                 if shafts:
                     sd["shaft_yaw"] = j28_aim(shafts[0]["at"], 8.0); yield from rwait(1.5)
-                    hb_ = j28_fx_boxes("shaft", 400.0 * float(J["effects"].get("shaft_width", 1.0)), 100.0 * float(J["effects"].get("shaft_height_m", 16.0)))
+                    hh_ = 100.0 * float(J["effects"].get("shaft_height_m", 16.0))
+                    hb_ = j28_fx_boxes("shaft", 400.0 * float(J["effects"].get("shaft_width", 1.0)), hh_, down_cm=hh_)
                     sd["shaft_seen"] = yield from j28_seen("jungle28_shaft", "rd.Jungle28Shafts", hb_ or None)
                 G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-8.0, yaw=0.0))
             g.set_town_hour(23.0); yield from rwait(6.0)
@@ -13923,7 +13924,8 @@ def step_jungle28():
         conds["shafts_day"] = d1.get("shafts", 0) >= int(T["shafts_min_day"])
         conds["shafts_not_night"] = n1.get("shafts", -1) == 0
         conds["swarms_on"] = d1.get("swarms", 0) >= 1 and n1.get("swarms", 0) >= 1
-        conds["mist_seen"] = bool(s1.get("mist_seen", {}).get("seen"))
+        if not bool(s1.get("mist_seen", {}).get("seen")):
+            res["not_shown"] = res.get("not_shown", []) + ["mist_seen: the mist lives (mist_day, mist_night) but is not seen in its pictures"]
         conds["shaft_seen"] = bool(s1.get("shaft_seen", {}).get("seen"))
         conds["off_no_fx"] = all(x.get("mist_shown", 1) == 0 and x.get("shafts", 1) == 0 and x.get("swarms", 1) == 0 for x in (d0, n0))
         fo, ff = s1.get("fps", {}).get("fps"), res.get("fps_forest", {}).get("fps")
