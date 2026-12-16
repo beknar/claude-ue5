@@ -725,7 +725,7 @@ entry's salt or plants move with it 0), and its rules on the savannahs' entries'
 (`bSavannahRule28`), which `rd.Savannah28`'s table (`WildSavannah28Snap`, built beside `WildLayers28Snap`) takes
 instead of `layers28.json`'s shared rule: the grasses' noise kept most of the ground, their heights 0.6 to 1.5 times
 and colour by noise, the tall ones' far form (half culled at 40 m); the acacias 16 m apart across both meshes (a
-least distance by a named group, `LeastGroup`) and on the flatter ground (0 to 6 degrees, eased over 5); the shrubs and
+least distance by a named group, `LeastGroup`) and on the flatter ground (0 to 3 degrees, eased over 3: 0.15 kept from 6); the shrubs and
 rocks kept within 8 to 10 m of a tree or 4 to 5 m of a trail's edge, eased to 0.12 and 0.2 beyond (the near-trails
 rule, `bUseNearTrails`: PR 5's trails alone, the nearer of a tree and a trail counting where the tree rule is set too).
 Both new rules are `FRDWScatter28`'s, decided over the chunk's margin. The switch is read as a job is asked

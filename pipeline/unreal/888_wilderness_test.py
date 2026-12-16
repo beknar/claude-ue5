@@ -14097,7 +14097,7 @@ def step_savannah28():
                  "acacias_fault_seen_0": a0.get("pairs_under_15_5", 0) >= 1,
                  }
         # (PR #273's review: on flat ground "no steeper than without" passes a random scatter too. The acacias' share on ground
-        # over the rule's 6 degrees with 1 is at most half its share with 0 and the ground's; where under 5 % of the ground is over
+        # over 6 degrees (the rule keeps 0.15 there) with 1 is at most half its share with 0 and the ground's; where under 5 % of the ground is over
         # 6 degrees (r12d: 3.8 on the mean, 6.1 at its 90th percentile) it cannot be shown, and the step says NOT CHECKED)
         gs_ = res["ground_slope"].get("steep_share", 0.0)
         if gs_ >= 0.05:
