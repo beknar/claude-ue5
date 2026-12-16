@@ -1,0 +1,1000 @@
+{
+ "tag": "pc28b",
+ "plan": [
+  "pcg28"
+ ],
+ "level": "brokenspire",
+ "steps": [
+  {
+   "step": "pcg28",
+   "ok": true,
+   "biomes": {
+    "grasslands": {
+     "at_m": [
+      4000,
+      0
+     ],
+     "sides": {
+      "0": {
+       "drained": true,
+       "counts": {
+        "meshes": {
+         "SM_Grass_2": {
+          "kind": "grass",
+          "n": 1097,
+          "per_ha": 1396.7,
+          "slope": [
+           0.058,
+           0.758,
+           0.184,
+           0.0
+          ],
+          "height": [
+           0.175,
+           0.356,
+           0.253,
+           0.216
+          ],
+          "least_m": 0.03,
+          "nn_m": 1.56,
+          "scale": 1.048
+         },
+         "SM_GrassMeadows2": {
+          "kind": "grass",
+          "n": 786,
+          "per_ha": 1000.8,
+          "slope": [
+           0.062,
+           0.751,
+           0.187,
+           0.0
+          ],
+          "height": [
+           0.155,
+           0.372,
+           0.214,
+           0.26
+          ],
+          "least_m": 0.2,
+          "nn_m": 1.8,
+          "scale": 0.407
+         },
+         "SM_CommonYellow": {
+          "kind": "flower",
+          "n": 40,
+          "per_ha": 50.9,
+          "slope": [
+           0.025,
+           0.675,
+           0.3,
+           0.0
+          ],
+          "height": [
+           0.3,
+           0.35,
+           0.025,
+           0.325
+          ],
+          "least_m": 0.9,
+          "nn_m": 3.03,
+          "scale": 1.154
+         },
+         "SM_Grass_3": {
+          "kind": "grass",
+          "n": 14,
+          "per_ha": 17.8,
+          "slope": [
+           0.0,
+           1.0,
+           0.0,
+           0.0
+          ],
+          "height": [
+           0.214,
+           0.286,
+           0.286,
+           0.214
+          ],
+          "least_m": 2.22,
+          "nn_m": 5.97,
+          "scale": 2.847
+         },
+         "SM_flower_01": {
+          "kind": "flower",
+          "n": 2,
+          "per_ha": 2.5,
+          "slope": [
+           0.0,
+           0.5,
+           0.5,
+           0.0
+          ],
+          "height": [
+           0.5,
+           0.0,
+           0.5,
+           0.0
+          ],
+          "least_m": -1.0,
+          "nn_m": -1.0,
+          "scale": 0.456
+         }
+        },
+        "area": {
+         "ha": 0.785,
+         "h_min": 133.07,
+         "h_max": 155.45
+        },
+        "others": 19,
+        "n": 1939
+       },
+       "stats_put": {
+        "switch": 0,
+        "queued": 0,
+        "generating": 0,
+        "laying": 0,
+        "done": 0,
+        "dropped": 0,
+        "fallbacks": 0,
+        "cached": 0,
+        "points": 0,
+        "laid": 0,
+        "cands": 0,
+        "chunk_ms_max": 0.0,
+        "chunk_ms_mean": 0.0,
+        "points_ms_max": 0.0,
+        "points_ms_mean": 0.0,
+        "slice_ms_max": 0.0,
+        "frame_lay_ms_max": 0.0,
+        "skipped": 0,
+        "jobs": 0,
+        "slices": 0,
+        "cache_on": 0,
+        "chunk_lay_ms_max": 0.0,
+        "last_fallback": "-"
+       },
+       "walk": {
+        "frames": 596,
+        "frame_ms_p50": 23.7,
+        "frame_ms_p99": 108.6,
+        "frame_ms_max": 125.0,
+        "over_50ms": 21,
+        "build": {
+         "streamed": 24,
+         "step_ms_max": 18.8,
+         "frame_build_ms_max": 21.6,
+         "chunk_ms_max": 21.5,
+         "building": 0,
+         "parts": {
+          "ground": 1.6,
+          "collision": 1.7,
+          "water": 0.1,
+          "wade": 0.4,
+          "plants": 0.4,
+          "places": 18.8
+         },
+         "trims": 1
+        },
+        "pcg": {
+         "switch": 0,
+         "queued": 0,
+         "generating": 0,
+         "laying": 0,
+         "done": 0,
+         "dropped": 0,
+         "fallbacks": 0,
+         "cached": 0,
+         "points": 0,
+         "laid": 0,
+         "cands": 0,
+         "chunk_ms_max": 0.0,
+         "chunk_ms_mean": 0.0,
+         "points_ms_max": 0.0,
+         "points_ms_mean": 0.0,
+         "slice_ms_max": 0.0,
+         "frame_lay_ms_max": 0.0,
+         "skipped": 0,
+         "jobs": 0,
+         "slices": 0,
+         "cache_on": 0,
+         "chunk_lay_ms_max": 0.0,
+         "last_fallback": "-"
+        }
+       }
+      },
+      "1": {
+       "drained": true,
+       "counts": {
+        "meshes": {
+         "SM_Grass_2": {
+          "kind": "grass",
+          "n": 1097,
+          "per_ha": 1396.7,
+          "slope": [
+           0.058,
+           0.758,
+           0.184,
+           0.0
+          ],
+          "height": [
+           0.175,
+           0.356,
+           0.253,
+           0.216
+          ],
+          "least_m": 0.03,
+          "nn_m": 1.56,
+          "scale": 1.048
+         },
+         "SM_GrassMeadows2": {
+          "kind": "grass",
+          "n": 786,
+          "per_ha": 1000.8,
+          "slope": [
+           0.062,
+           0.751,
+           0.187,
+           0.0
+          ],
+          "height": [
+           0.155,
+           0.372,
+           0.214,
+           0.26
+          ],
+          "least_m": 0.2,
+          "nn_m": 1.8,
+          "scale": 0.407
+         },
+         "SM_CommonYellow": {
+          "kind": "flower",
+          "n": 40,
+          "per_ha": 50.9,
+          "slope": [
+           0.025,
+           0.675,
+           0.3,
+           0.0
+          ],
+          "height": [
+           0.3,
+           0.35,
+           0.025,
+           0.325
+          ],
+          "least_m": 0.9,
+          "nn_m": 3.03,
+          "scale": 1.154
+         },
+         "SM_Grass_3": {
+          "kind": "grass",
+          "n": 14,
+          "per_ha": 17.8,
+          "slope": [
+           0.0,
+           1.0,
+           0.0,
+           0.0
+          ],
+          "height": [
+           0.214,
+           0.286,
+           0.286,
+           0.214
+          ],
+          "least_m": 2.22,
+          "nn_m": 5.97,
+          "scale": 2.847
+         },
+         "SM_flower_01": {
+          "kind": "flower",
+          "n": 2,
+          "per_ha": 2.5,
+          "slope": [
+           0.0,
+           0.5,
+           0.5,
+           0.0
+          ],
+          "height": [
+           0.5,
+           0.0,
+           0.5,
+           0.0
+          ],
+          "least_m": -1.0,
+          "nn_m": -1.0,
+          "scale": 0.456
+         }
+        },
+        "area": {
+         "ha": 0.785,
+         "h_min": 133.07,
+         "h_max": 155.45
+        },
+        "others": 19,
+        "n": 1939
+       },
+       "stats_put": {
+        "switch": 1,
+        "queued": 0,
+        "generating": 0,
+        "laying": 0,
+        "done": 118,
+        "dropped": 0,
+        "fallbacks": 0,
+        "cached": 0,
+        "points": 4105,
+        "laid": 4105,
+        "cands": 20000,
+        "chunk_ms_max": 616.6,
+        "chunk_ms_mean": 113.5,
+        "points_ms_max": 6.72,
+        "points_ms_mean": 0.22,
+        "slice_ms_max": 0.01,
+        "frame_lay_ms_max": 0.01,
+        "skipped": 8,
+        "jobs": 118,
+        "slices": 118,
+        "cache_on": 0,
+        "chunk_lay_ms_max": 0.01,
+        "last_fallback": "-"
+       },
+       "walk": {
+        "frames": 648,
+        "frame_ms_p50": 22.2,
+        "frame_ms_p99": 61.5,
+        "frame_ms_max": 125.0,
+        "over_50ms": 18,
+        "build": {
+         "streamed": 24,
+         "step_ms_max": 17.6,
+         "frame_build_ms_max": 20.8,
+         "chunk_ms_max": 20.8,
+         "building": 0,
+         "parts": {
+          "ground": 0.9,
+          "collision": 1.4,
+          "water": 0.1,
+          "wade": 0.2,
+          "plants": 0.4,
+          "places": 17.6
+         },
+         "trims": 2
+        },
+        "pcg": {
+         "switch": 1,
+         "queued": 0,
+         "generating": 0,
+         "laying": 0,
+         "done": 31,
+         "dropped": 0,
+         "fallbacks": 0,
+         "cached": 0,
+         "points": 17625,
+         "laid": 17625,
+         "cands": 55000,
+         "chunk_ms_max": 152.1,
+         "chunk_ms_mean": 73.2,
+         "points_ms_max": 1.51,
+         "points_ms_mean": 0.74,
+         "slice_ms_max": 0.01,
+         "frame_lay_ms_max": 0.01,
+         "skipped": 22,
+         "jobs": 31,
+         "slices": 31,
+         "cache_on": 0,
+         "chunk_lay_ms_max": 0.01,
+         "last_fallback": "-"
+        }
+       }
+      }
+     },
+     "rel": 0.0,
+     "meshes_off": {}
+    },
+    "pine forests": {
+     "at_m": [
+      31547,
+      -17343
+     ],
+     "sides": {
+      "0": {
+       "drained": true,
+       "counts": {
+        "meshes": {
+         "SM_Grass_2": {
+          "kind": "grass",
+          "n": 208,
+          "per_ha": 264.8,
+          "slope": [
+           0.712,
+           0.284,
+           0.005,
+           0.0
+          ],
+          "height": [
+           0.111,
+           0.212,
+           0.486,
+           0.192
+          ],
+          "least_m": 0.36,
+          "nn_m": 3.41,
+          "scale": 1.04
+         },
+         "SM_GrassMeadows2": {
+          "kind": "grass",
+          "n": 185,
+          "per_ha": 235.5,
+          "slope": [
+           0.562,
+           0.422,
+           0.016,
+           0.0
+          ],
+          "height": [
+           0.092,
+           0.189,
+           0.459,
+           0.259
+          ],
+          "least_m": 0.89,
+          "nn_m": 3.16,
+          "scale": 0.416
+         },
+         "SM_EagleFern_01": {
+          "kind": "grass",
+          "n": 46,
+          "per_ha": 58.6,
+          "slope": [
+           0.543,
+           0.457,
+           0.0,
+           0.0
+          ],
+          "height": [
+           0.239,
+           0.13,
+           0.348,
+           0.283
+          ],
+          "least_m": 1.0,
+          "nn_m": 3.99,
+          "scale": 0.843
+         },
+         "SM_MossClump_01": {
+          "kind": "grass",
+          "n": 25,
+          "per_ha": 31.8,
+          "slope": [
+           0.76,
+           0.24,
+           0.0,
+           0.0
+          ],
+          "height": [
+           0.16,
+           0.2,
+           0.56,
+           0.08
+          ],
+          "least_m": 4.57,
+          "nn_m": 6.95,
+          "scale": 3.062
+         },
+         "SM_Leaves_01a": {
+          "kind": "grass",
+          "n": 7,
+          "per_ha": 8.9,
+          "slope": [
+           0.571,
+           0.429,
+           0.0,
+           0.0
+          ],
+          "height": [
+           0.143,
+           0.286,
+           0.429,
+           0.143
+          ],
+          "least_m": 6.39,
+          "nn_m": 6.39,
+          "scale": 1.079
+         },
+         "SM_Leaves_01b": {
+          "kind": "grass",
+          "n": 8,
+          "per_ha": 10.2,
+          "slope": [
+           0.75,
+           0.25,
+           0.0,
+           0.0
+          ],
+          "height": [
+           0.125,
+           0.25,
+           0.375,
+           0.25
+          ],
+          "least_m": 10.19,
+          "nn_m": 10.19,
+          "scale": 1.062
+         },
+         "SM_Patchy_Grass_01": {
+          "kind": "grass",
+          "n": 31,
+          "per_ha": 39.5,
+          "slope": [
+           0.097,
+           0.903,
+           0.0,
+           0.0
+          ],
+          "height": [
+           0.258,
+           0.355,
+           0.226,
+           0.161
+          ],
+          "least_m": 2.0,
+          "nn_m": 4.65,
+          "scale": 0.994
+         },
+         "SM_Patchy_Grass_02": {
+          "kind": "grass",
+          "n": 31,
+          "per_ha": 39.5,
+          "slope": [
+           0.194,
+           0.71,
+           0.097,
+           0.0
+          ],
+          "height": [
+           0.323,
+           0.226,
+           0.29,
+           0.161
+          ],
+          "least_m": 1.94,
+          "nn_m": 4.13,
+          "scale": 0.979
+         },
+         "SM_FieldGrass_01a": {
+          "kind": "grass",
+          "n": 23,
+          "per_ha": 29.3,
+          "slope": [
+           0.826,
+           0.174,
+           0.0,
+           0.0
+          ],
+          "height": [
+           0.087,
+           0.348,
+           0.478,
+           0.087
+          ],
+          "least_m": 2.51,
+          "nn_m": 6.21,
+          "scale": 0.376
+         },
+         "SM_CommonYellow": {
+          "kind": "flower",
+          "n": 3,
+          "per_ha": 3.8,
+          "slope": [
+           0.333,
+           0.667,
+           0.0,
+           0.0
+          ],
+          "height": [
+           0.667,
+           0.333,
+           0.0,
+           0.0
+          ],
+          "least_m": 4.48,
+          "nn_m": 4.48,
+          "scale": 1.258
+         }
+        },
+        "area": {
+         "ha": 0.785,
+         "h_min": 149.51,
+         "h_max": 159.81
+        },
+        "others": 61,
+        "n": 567
+       },
+       "stats_put": {
+        "switch": 0,
+        "queued": 0,
+        "generating": 0,
+        "laying": 0,
+        "done": 0,
+        "dropped": 0,
+        "fallbacks": 0,
+        "cached": 0,
+        "points": 0,
+        "laid": 0,
+        "cands": 0,
+        "chunk_ms_max": 0.0,
+        "chunk_ms_mean": 0.0,
+        "points_ms_max": 0.0,
+        "points_ms_mean": 0.0,
+        "slice_ms_max": 0.0,
+        "frame_lay_ms_max": 0.0,
+        "skipped": 0,
+        "jobs": 0,
+        "slices": 0,
+        "cache_on": 0,
+        "chunk_lay_ms_max": 0.0,
+        "last_fallback": "-"
+       },
+       "walk": {
+        "frames": 670,
+        "frame_ms_p50": 20.3,
+        "frame_ms_p99": 74.0,
+        "frame_ms_max": 125.0,
+        "over_50ms": 25,
+        "build": {
+         "streamed": 24,
+         "step_ms_max": 112.0,
+         "frame_build_ms_max": 115.2,
+         "chunk_ms_max": 115.2,
+         "building": 0,
+         "parts": {
+          "ground": 1.6,
+          "collision": 1.6,
+          "water": 0.0,
+          "wade": 0.0,
+          "plants": 0.3,
+          "places": 112.0
+         },
+         "trims": 3
+        },
+        "pcg": {
+         "switch": 0,
+         "queued": 0,
+         "generating": 0,
+         "laying": 0,
+         "done": 0,
+         "dropped": 0,
+         "fallbacks": 0,
+         "cached": 0,
+         "points": 0,
+         "laid": 0,
+         "cands": 0,
+         "chunk_ms_max": 0.0,
+         "chunk_ms_mean": 0.0,
+         "points_ms_max": 0.0,
+         "points_ms_mean": 0.0,
+         "slice_ms_max": 0.0,
+         "frame_lay_ms_max": 0.0,
+         "skipped": 0,
+         "jobs": 0,
+         "slices": 0,
+         "cache_on": 0,
+         "chunk_lay_ms_max": 0.0,
+         "last_fallback": "-"
+        }
+       }
+      },
+      "1": {
+       "drained": true,
+       "counts": {
+        "meshes": {
+         "SM_Grass_2": {
+          "kind": "grass",
+          "n": 208,
+          "per_ha": 264.8,
+          "slope": [
+           0.712,
+           0.284,
+           0.005,
+           0.0
+          ],
+          "height": [
+           0.111,
+           0.212,
+           0.486,
+           0.192
+          ],
+          "least_m": 0.36,
+          "nn_m": 3.41,
+          "scale": 1.04
+         },
+         "SM_GrassMeadows2": {
+          "kind": "grass",
+          "n": 185,
+          "per_ha": 235.5,
+          "slope": [
+           0.562,
+           0.422,
+           0.016,
+           0.0
+          ],
+          "height": [
+           0.092,
+           0.189,
+           0.459,
+           0.259
+          ],
+          "least_m": 0.89,
+          "nn_m": 3.16,
+          "scale": 0.416
+         },
+         "SM_EagleFern_01": {
+          "kind": "grass",
+          "n": 46,
+          "per_ha": 58.6,
+          "slope": [
+           0.543,
+           0.457,
+           0.0,
+           0.0
+          ],
+          "height": [
+           0.239,
+           0.13,
+           0.348,
+           0.283
+          ],
+          "least_m": 1.0,
+          "nn_m": 3.99,
+          "scale": 0.843
+         },
+         "SM_MossClump_01": {
+          "kind": "grass",
+          "n": 25,
+          "per_ha": 31.8,
+          "slope": [
+           0.76,
+           0.24,
+           0.0,
+           0.0
+          ],
+          "height": [
+           0.16,
+           0.2,
+           0.56,
+           0.08
+          ],
+          "least_m": 4.57,
+          "nn_m": 6.95,
+          "scale": 3.062
+         },
+         "SM_Leaves_01a": {
+          "kind": "grass",
+          "n": 7,
+          "per_ha": 8.9,
+          "slope": [
+           0.571,
+           0.429,
+           0.0,
+           0.0
+          ],
+          "height": [
+           0.143,
+           0.286,
+           0.429,
+           0.143
+          ],
+          "least_m": 6.39,
+          "nn_m": 6.39,
+          "scale": 1.079
+         },
+         "SM_Leaves_01b": {
+          "kind": "grass",
+          "n": 8,
+          "per_ha": 10.2,
+          "slope": [
+           0.75,
+           0.25,
+           0.0,
+           0.0
+          ],
+          "height": [
+           0.125,
+           0.25,
+           0.375,
+           0.25
+          ],
+          "least_m": 10.19,
+          "nn_m": 10.19,
+          "scale": 1.062
+         },
+         "SM_FieldGrass_01a": {
+          "kind": "grass",
+          "n": 23,
+          "per_ha": 29.3,
+          "slope": [
+           0.826,
+           0.174,
+           0.0,
+           0.0
+          ],
+          "height": [
+           0.087,
+           0.348,
+           0.478,
+           0.087
+          ],
+          "least_m": 2.51,
+          "nn_m": 6.21,
+          "scale": 0.376
+         },
+         "SM_CommonYellow": {
+          "kind": "flower",
+          "n": 3,
+          "per_ha": 3.8,
+          "slope": [
+           0.333,
+           0.667,
+           0.0,
+           0.0
+          ],
+          "height": [
+           0.667,
+           0.333,
+           0.0,
+           0.0
+          ],
+          "least_m": 4.48,
+          "nn_m": 4.48,
+          "scale": 1.258
+         },
+         "SM_Patchy_Grass_01": {
+          "kind": "grass",
+          "n": 31,
+          "per_ha": 39.5,
+          "slope": [
+           0.097,
+           0.903,
+           0.0,
+           0.0
+          ],
+          "height": [
+           0.258,
+           0.355,
+           0.226,
+           0.161
+          ],
+          "least_m": 2.0,
+          "nn_m": 4.65,
+          "scale": 0.994
+         },
+         "SM_Patchy_Grass_02": {
+          "kind": "grass",
+          "n": 31,
+          "per_ha": 39.5,
+          "slope": [
+           0.194,
+           0.71,
+           0.097,
+           0.0
+          ],
+          "height": [
+           0.323,
+           0.226,
+           0.29,
+           0.161
+          ],
+          "least_m": 1.94,
+          "nn_m": 4.13,
+          "scale": 0.979
+         }
+        },
+        "area": {
+         "ha": 0.785,
+         "h_min": 149.51,
+         "h_max": 159.81
+        },
+        "others": 61,
+        "n": 567
+       },
+       "stats_put": {
+        "switch": 1,
+        "queued": 0,
+        "generating": 0,
+        "laying": 0,
+        "done": 64,
+        "dropped": 0,
+        "fallbacks": 0,
+        "cached": 0,
+        "points": 19178,
+        "laid": 19166,
+        "cands": 236672,
+        "chunk_ms_max": 573.0,
+        "chunk_ms_mean": 147.0,
+        "points_ms_max": 2.19,
+        "points_ms_mean": 0.82,
+        "slice_ms_max": 0.28,
+        "frame_lay_ms_max": 0.58,
+        "skipped": 128,
+        "jobs": 64,
+        "slices": 64,
+        "cache_on": 0,
+        "chunk_lay_ms_max": 0.28,
+        "last_fallback": "-"
+       },
+       "walk": {
+        "frames": 655,
+        "frame_ms_p50": 20.7,
+        "frame_ms_p99": 75.4,
+        "frame_ms_max": 125.0,
+        "over_50ms": 29,
+        "build": {
+         "streamed": 24,
+         "step_ms_max": 125.3,
+         "frame_build_ms_max": 129.2,
+         "chunk_ms_max": 129.2,
+         "building": 0,
+         "parts": {
+          "ground": 0.9,
+          "collision": 1.5,
+          "water": 0.0,
+          "wade": 0.0,
+          "plants": 0.4,
+          "places": 125.3
+         },
+         "trims": 4
+        },
+        "pcg": {
+         "switch": 1,
+         "queued": 0,
+         "generating": 0,
+         "laying": 0,
+         "done": 44,
+         "dropped": 0,
+         "fallbacks": 0,
+         "cached": 0,
+         "points": 22477,
+         "laid": 22477,
+         "cands": 243512,
+         "chunk_ms_max": 275.9,
+         "chunk_ms_mean": 124.2,
+         "points_ms_max": 2.27,
+         "points_ms_mean": 0.87,
+         "slice_ms_max": 0.01,
+         "frame_lay_ms_max": 0.03,
+         "skipped": 88,
+         "jobs": 44,
+         "slices": 44,
+         "cache_on": 0,
+         "chunk_lay_ms_max": 0.01,
+         "last_fallback": "-"
+        }
+       }
+      }
+     },
+     "rel": 0.0,
+     "meshes_off": {}
+    }
+   },
+   "info": {
+    "switch": 0,
+    "kinds": "grass,flower",
+    "graphs": 2,
+    "covered": 63,
+    "left_to_cpp": 55,
+    "max": 8
+   },
+   "budget_ms": 5.0,
+   "speed": "FAST",
+   "why_slow": [],
+   "failed": []
+  }
+ ],
+ "windows_hidden": "claude_ue5 - Unreal Editor, Message Log",
+ "square_dyn_res_found": 1,
+ "error": null,
+ "saves_put_back": 1,
+ "windows_shown_again": 2
+}

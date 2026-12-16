@@ -189,7 +189,7 @@ void ARDDungeonGenerator::StampWildJob28(FRDWChunkData& D)
 	D.Jungle28 = D.Layers28 != 0 ? RDWildJungle28Switch() : 0;
 	D.Forests28 = 0;
 	D.Savannah28 = 0;
-	if (D.Layers28 == 0) return;
+	if (D.Layers28 == 0) { StampWildPcg28(D); return; }          // (PR 15, RDList28m.cpp: rd.WildPcg28 and the graphs' cover, read once for the job)
 	// (PR 10, RDList28h.cpp: rd.Grass28 and rd.Meadows28 as they are now: tables made with others are made again)
 	if (!WildLayers28Snap.IsValid() || !WildLayers28SnapF28.IsValid() || !WildSavannah28Snap.IsValid() || !WildLayers28SnapFS28.IsValid() || WildLayers28Snap->Gates != RDWildGates28())
 		RefreshWildLayers28();
@@ -198,6 +198,7 @@ void ARDDungeonGenerator::StampWildJob28(FRDWChunkData& D)
 	D.Forests28 = RDWildForests28Switch() != 0 ? 1 : 0;
 	D.Savannah28 = RDWildSavannah28Switch() != 0 ? 1 : 0;
 	D.Rules28 = WildLayers28Pick(D.Forests28 != 0, D.Savannah28 != 0);
+	StampWildPcg28(D);          // (PR 15, RDList28m.cpp: after the table, whose neighbourhood rules and debris it leaves to the C++ scatter)
 }
 
 int32 ARDDungeonGenerator::RefreshWildLayers28()

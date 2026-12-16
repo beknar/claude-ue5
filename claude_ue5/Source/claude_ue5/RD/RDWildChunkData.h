@@ -130,6 +130,18 @@ float RDWildForestOpen28(const FRDWildWorld& W, double X, double Y, const TArray
 inline float RDWildForest28Keep(const FRDWLayers28::FEntry& E, float Open) { return FMath::Lerp(E.OpenOut, E.OpenIn, FMath::Clamp(Open, 0.f, 1.f)); }
 
 struct FRDWFarms28;          // (PR 9, RDList28g.cpp: below)
+/** (PR 15, RDList28m.cpp) which entries the PCG graphs lay, made on the game thread from the generator's WildPcgKinds28 / WildPcgGraphs28
+ *  and the job's rules table (StampWildPcg28) and never changed after: By[biome][entry] 0 the C++ scatter's, k + 1 the graph of Kinds[k]
+ *  (an entry of a kind with a graph, not a crop, with no neighbourhood rule (PR 3) and no debris (PR 11): those look past the chunk) */
+struct FRDWPcgCover28
+{
+	TArray<TArray<uint8>> By;
+	TArray<FString> Kinds;
+	int32 Covered = 0, LeftNeigh = 0;
+	const void* Table = nullptr;
+	int32 Layers28 = 0, Graphs = 0;
+};
+struct FRDWPcgField28;
 struct FRDWChunkData
 {
 	FIntPoint Coord = FIntPoint::ZeroValue;
@@ -222,7 +234,27 @@ struct FRDWChunkData
 	/** (PR 10, RDList28h.cpp) the groups laid in this job (their sites and members) and their time (ms) */
 	int32 Groups28Sites = 0, Groups28Members = 0;
 	double Groups28Ms = 0.0;
+	/** (PR 15, RDList28m.cpp) rd.WildPcg28 as the job was asked (StampWildPcg28, on the game thread): 0 (a job nobody stamped too: the
+	 *  probe's) every entry by the C++ scatter; 1 the entries Pcg28Cover gives a graph skipped by the scatter (counted in Pcg28Skipped)
+	 *  and the chunk's field kept for their graphs (Pcg28Field, taken by StartWildPcg28 once the chunk is made) */
+	int32 Pcg28 = 0;
+	TSharedPtr<const FRDWPcgCover28, ESPMode::ThreadSafe> Pcg28Cover;
+	TSharedPtr<const FRDWPcgField28, ESPMode::ThreadSafe> Pcg28Field;
+	int32 Pcg28Skipped = 0;
 };
+
+/** (PR 15) whether the job's PCG graphs lay the entry (the C++ scatter then passes it by) */
+inline bool RDWildPcg28Covers(const FRDWChunkData& D, int32 Bi, int32 Fi)
+{
+	return D.Pcg28 != 0 && D.Pcg28Cover.IsValid() && D.Pcg28Cover->By.IsValidIndex(Bi) && D.Pcg28Cover->By[Bi].IsValidIndex(Fi) && D.Pcg28Cover->By[Bi][Fi] != 0;
+}
+/** (PR 15, RDList28m.cpp) the chunk's field for its graphs, on its worker, from what the scatter reads (the 2 m grid's samples, heights,
+ *  normals, slopes and water mask; the clearings, trails and landmarks; the biomes present) */
+void RDWildPcg28Field(const FRDWildWorld& W, FRDWChunkData& D, const TArray<FRDWSample>& S, const TArray<float>& Z, int32 Nb, const TArray<FVector>& FineN,
+	const TArray<float>& FineSlope, const TArray<uint8>& Wet, const TArray<FVector4>& Clears, const TArray<FVector4>& TrSegs, const TArray<double>& TrHalf,
+	const TArray<FVector>& TrClear, const TArray<FVector2D>& Lm, const TMap<int32, int32>& Present);
+/** (PR 15) rd.WildPcg28 (0 by default: the C++ scatter; 1 the graphs of 977 pcg lay the entries they cover) */
+int32 RDWildPcg28Switch();
 
 /** (PR 13) whether a job with that rd.Jungle28 lays the entry: an entry of either side always, the dressing (1) only on, the stand-ins
  *  (2) only off. Every pass that scatters or counts the scattered (the chunk's loop, the neighbourhood's candidates and its trees) asks it */

@@ -117,7 +117,19 @@ its stage on `brokenspire` (play stopped; the level is loaded if another is open
              comparison is NOT DONE (the plan says why)
   blend_off  (PR 14) every entry 977 blend marked given its materials back from blend28_before.json and unmarked, WildWindMats28 made again
              when it was made, the level saved (the copies are left on disk)
-Args: [parts] [rebuild] e.g.  python ue_exec.py 977_improvements28.py layers,trails,decals   |   977_improvements28.py farms,farmyard   |   977_improvements28.py meadows   |   977_improvements28.py savannah   |   977_improvements28.py decals rebuild   |   977_improvements28.py wind   |   977_improvements28.py wind_off   |   977_improvements28.py jungle   |   977_improvements28.py jungle_sheet D:/scratch/j28   |   977_improvements28.py blend   |   977_improvements28.py blend_off"""
+  pcg        (PR 15) PCG at run time: a graph a layer kind under /Game/RandomDungeon/Wild/PCG28 (PCG_W28_<kind>: RDWildPcgPoints28
+             (the chunk's candidates decided by its entries' rules on the field its worker kept, on PCG's workers) -> RDWildPcgSpawn28
+             (the plants handed to the chunk's instanced components and near set, on the game thread in slices) -> the output), the
+             kinds and graphs on the generator's WildPcgKinds28 / WildPcgGraphs28 (the same order), the level saved and read back.
+             The kinds: `977 pcg kinds=grass,flower` (the default, the first round's narrow attempt: the meadows' and grasslands' grass
+             and flowers; any of tree, bush, grass, flower, reed, rock, ice, log). A graph kept when it exists (`pcg,rebuild`: made
+             again under a new name; the old one left, the level may point at it). The entries of those kinds with a neighbourhood
+             rule (PR 3) or debris (PR 11) and the field crops stay with the C++ scatter. Needs the C++ of PR 15 (RD/RDList28m.cpp);
+             run it after 887 data and 977 layers (it reads the kinds, not the entries: no order with the others), then 869. In play
+             rd.WildPcg28 1 lays them by PCG (0, the default, the C++ scatter); its test is 888 pcg28 -Light, the package's gate
+             `package_mistward.ps1 -Config Development -Test -Only pcg28` (-RDWildPcg28Gate)
+  pcg_off    (PR 15) the generator's WildPcgKinds28 and WildPcgGraphs28 emptied (rd.WildPcg28 1 then lays nothing by PCG), the level saved
+Args: [parts] [rebuild] e.g.  python ue_exec.py 977_improvements28.py layers,trails,decals   |   977_improvements28.py farms,farmyard   |   977_improvements28.py meadows   |   977_improvements28.py savannah   |   977_improvements28.py decals rebuild   |   977_improvements28.py wind   |   977_improvements28.py wind_off   |   977_improvements28.py jungle   |   977_improvements28.py jungle_sheet D:/scratch/j28   |   977_improvements28.py blend   |   977_improvements28.py blend_off   |   977_improvements28.py pcg   |   977_improvements28.py pcg kinds=grass,flower,bush"""
 import os, sys, gc, json, zlib, math, random
 import unreal
 
@@ -1844,6 +1856,86 @@ def blend_off():
     REPORT.append(f"blend_off: {n} entries given their materials back and unmarked ({lost} with no record: the mesh's own); swaying set {nsw}")
 
 
+# ================================================================================================ PR 15: PCG at run time
+PCG28_DIR = D + "/PCG28"
+PCG28_KINDS = ("tree", "bush", "grass", "flower", "reed", "rock", "ice", "log")
+
+
+def pcg28_add_node(graph, cls):
+    """975's: a node of the class and its settings (add_node_of_type gives a tuple or the node, by the engine's version)"""
+    r = graph.add_node_of_type(cls)
+    if isinstance(r, (tuple, list)):
+        node = next((x for x in r if isinstance(x, unreal.PCGNode)), None)
+        st = next((x for x in r if isinstance(x, unreal.PCGSettings)), None)
+    else:
+        node, st = r, None
+    if node and not st:
+        try: st = node.get_settings()
+        except Exception: st = None
+    return node, st
+
+
+def pcg28_kinds():
+    arg = next((a for a in sys.argv[2:] if a.startswith("kinds=")), "kinds=grass,flower")
+    ks = [k.strip().lower() for k in arg.split("=", 1)[1].split(",") if k.strip()]
+    bad = [k for k in ks if k not in PCG28_KINDS]
+    if bad or not ks: raise RuntimeError(f"977 pcg: kinds {bad or ks} not among {PCG28_KINDS}")
+    return ks
+
+
+def pcg28_graph(kind):
+    """the kind's graph: points -> spawn -> output, both nodes' Kind set; kept when it exists (rebuild: a new name)"""
+    name = f"PCG_W28_{kind}"; path = f"{PCG28_DIR}/{name}"
+    if eal.does_asset_exist(path) and not REBUILD:
+        return unreal.load_asset(path), "kept"
+    if eal.does_asset_exist(path): name += "_r" + format(zlib.crc32(str(random.random()).encode()) & 0xFFFF, "04x"); path = f"{PCG28_DIR}/{name}"
+    gph = at.create_asset(name, PCG28_DIR, unreal.PCGGraph, unreal.PCGGraphFactory())
+    if not gph: raise RuntimeError(f"977 pcg: {path} not created")
+    pts, pst = pcg28_add_node(gph, unreal.RDWildPcgPoints28Settings)
+    spn, sps = pcg28_add_node(gph, unreal.RDWildPcgSpawn28Settings)
+    if not (pts and pst and spn and sps): raise RuntimeError(f"977 pcg: {name}: the nodes not made ({pts}, {pst}, {spn}, {sps})")
+    pst.set_editor_property("kind", kind); sps.set_editor_property("kind", kind)
+    gph.add_edge(pts, "Out", spn, "In")
+    gph.add_edge(spn, "Out", gph.get_output_node(), "Out")
+    eal.save_loaded_asset(gph, False)
+    return gph, "made"
+
+
+def pcg():
+    if not hasattr(unreal, "PCGGraph"): raise RuntimeError("977 pcg: no PCG in Python (is the PCG plugin enabled?)")
+    if not hasattr(unreal, "RDWildPcgPoints28Settings"): raise RuntimeError("977 pcg: no RDWildPcgPoints28Settings: the C++ of PR 15 (RD/RDList28m.cpp) is not built")
+    g = generator()
+    ks = pcg28_kinds()
+    if not eal.does_directory_exist(PCG28_DIR): eal.make_directory(PCG28_DIR)
+    # (the entries each kind would take, from the generator's table: a kind with no entry is said, not refused)
+    n_by = {k: 0 for k in ks}
+    for B in g.get_editor_property("wild_biomes"):
+        for F in B.get_editor_property("foliage"):
+            k = str(F.get_editor_property("kind")).lower()
+            if k in n_by and int(F.get_editor_property("crop")) < 0: n_by[k] += 1
+    graphs, how = [], []
+    for k in ks:
+        gr, h = pcg28_graph(k); graphs.append(gr); how.append(f"{k} {h} ({gr.get_name()}, {n_by[k]} entries)")
+    g.set_editor_property("wild_pcg_kinds28", ks)
+    g.set_editor_property("wild_pcg_graphs28", graphs)
+    g.modify(); les.save_current_level()
+    # (read back from the level as saved)
+    rk = [str(x) for x in g.get_editor_property("wild_pcg_kinds28")]
+    rg = [x.get_path_name() if x else None for x in g.get_editor_property("wild_pcg_graphs28")]
+    if rk != ks or len(rg) != len(ks) or None in rg: raise RuntimeError(f"977 pcg: read back {rk} {rg} against {ks}")
+    try: info = str(g.get_wild_pcg28_info())
+    except Exception as e_: info = f"(GetWildPcg28Info: {str(e_)[:80]})"
+    REPORT.append("pcg: " + "; ".join(how) + f"; the generator's info {info} (switch|kinds|graphs|entries covered|left to C++|max at once)")
+
+
+def pcg_off():
+    g = generator()
+    g.set_editor_property("wild_pcg_kinds28", [])
+    g.set_editor_property("wild_pcg_graphs28", [])
+    g.modify(); les.save_current_level()
+    REPORT.append("pcg_off: the generator's kinds and graphs emptied")
+
+
 for part in PARTS:
     if part == "layers": layers()
     elif part == "trails": trails()
@@ -1858,6 +1950,8 @@ for part in PARTS:
     elif part == "jungle": jungle()
     elif part == "blend": blend()
     elif part == "blend_off": blend_off()
+    elif part == "pcg": pcg()
+    elif part == "pcg_off": pcg_off()
     elif part == "jungle_sheet": jungle_sheet(sys.argv[2] if len(sys.argv) > 2 else os.path.join(REPO, "renders", "jungle28_sheet"))
     elif part == "rebuild": continue
     else: raise RuntimeError(f"977: unknown part {part!r}")

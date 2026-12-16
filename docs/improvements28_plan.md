@@ -914,6 +914,71 @@ Its test is `888 pcg28 -Light` and the package's gate run.
   instances). If the graphs' worst frame or chunk time miss the C++ path's by more than the gate (50 ms worst frame,
   the chunk within list 16's budget), `rd.WildPcg28` stays 0 and the plan says NOT FAST.
 
+Written (branch `l28-pcg`, on `l28-jungle`). It is the narrowest real attempt, complete: the scatter's own entries
+of chosen layer kinds by PCG at run time, not every layer the wilds lay.
+- **What PCG lays:** the entries of the kinds `977 pcg` gives a graph (`kinds=grass,flower` by default: the first
+  round's). The rest stay with the C++ scatter:
+  - an entry with a neighbourhood rule (PR 3) or debris (PR 11): their rules decide a margin of candidates round the
+    chunk (`FRDWScatter28`), which the graph's field does not hold;
+  - the field crops (PR 9's layouts);
+  - PR 10's groups.
+  `GetWildPcg28Info` and the log's `RDPCG28 cover` line say how many entries each side takes.
+- **The field:** `rd.WildPcg28` is read once as a job is asked (`StampWildPcg28`, from `StampWildJob28`, with the
+  graphs' cover of its rules' table). With 1, the chunk's worker keeps what the scatter reads in an immutable
+  `FRDWPcgField28`: the 2 m grid's samples, heights, normals, slopes and water mask; the clearings, trails and
+  landmarks; the stamps. The covered entries are passed by in the C++ loop.
+- **The graph's two nodes** (`RD/RDList28m.h`):
+  - `RDWildPcgPoints28` runs on PCG's workers (`CanExecuteOnlyOnMainThread` false). It is cacheable: the chunk's key
+    (its place, the world's seed, the stamps and the table's version) is in its CRC. It decides every candidate by the
+    entry's rules, the C++ scatter's branch without a neighbourhood rule copied: the same cells, hash draws, height,
+    scale, turn, lean and far form. The points are the same plants, not only the same statistics.
+  - `RDWildPcgSpawn28` runs on the game thread. It groups the points as the chunk's entries and lays them through
+    `WildInstComp28` / `AddWildInsts28` in slices of `rd.WildPcg28SliceMs` (2 ms), returning false to be called again.
+    The near set's entries go into the chunk's kept data, laid at once if she is near.
+- **The driver:** a `UPCGComponent` a covered kind on each made chunk (GenerateOnDemand, not partitioned), at most
+  `rd.WildPcg28Max` (8) generating at once. A graph past `rd.WildPcg28Timeout` (10 s), or one that ends with plants
+  not laid, is cancelled and its plants laid by the fallback: the same rules on the thread pool, then laid from where
+  the spawner stopped. A chunk gets its plants once either way, and each fallback is logged and counted.
+- **Not on the GPU:** a C++ element runs on the CPU in 5.9. PCG's GPU execution is its compute-kernel nodes (HLSL),
+  which cannot call the world's functions, so the rules would have to be written again as kernels over textures of the
+  field. Not attempted.
+- **The cache:** PCG's runtime cache is off by default (`pcg.Cache.Runtime.Enabled` 0, 128 MB when on). A chunk made
+  again then runs its points again; the stats' `cached` counts the runs that took the cache.
+- **The stage** `977 pcg [kinds=...]` makes `PCG_W28_<kind>` (points -> spawn -> output) and sets the generator's
+  `WildPcgKinds28` / `WildPcgGraphs28`. `977 pcg_off` empties them.
+- **The test** `888 pcg28 -Light`. It visits a grasslands and a pine forest point with the switch 0 then 1:
+  - counts the kinds' plants within 50 m mesh by mesh (`GetWildPcg28Counts`: n, the shares in four slope bands and the
+    ground's height quarters, least and mean nearest distance);
+  - reads the graphs' numbers (`GetWildPcg28Stats`);
+  - flies a set line, east at 50 m/s for 15 s.
+  It judges the rules (within 10 %, the shares within 0.05) and no fallback. It records FAST or NOT FAST without
+  failing.
+- **The gate** is `package_mistward.ps1 -Config Development -Test -Only pcg28` (`-RDWildPcg28Gate`, Development
+  only). The same two places with 0 then 1, the plants counted, a 1.5 km line walked at 30 m/s. Its verdict is the
+  log's `RDPCG28 gate verdict FAST` / `NOT FAST` and the mark `pcg28|fast|...` / `pcg28|notfast|...`. There is no mark
+  when the counts differ by more than 10 % or the graphs laid nothing.
+  - NOT FAST: the graphs' worst frame over 50 ms and over the C++ path's, or their laying a frame over
+    `WildBuildBudgetMs` (5 ms, list 16's).
+  - `-RDWildPcg28=<n>` sets the switch from the command line.
+
+Done, NOT FAST. In the editor (`test_pc28a.json`) the graphs laid the same plants as the C++ scatter: the rules'
+statistics the same within 0 %, no fallback. In the grasslands they laid 4105 points and a chunk took 104 ms on the
+mean; in the pine forest 19166 and 150 ms. Flown at 50 m/s, the frames' median was the C++ path's within 1.2 ms and the 99th
+percentile within 7 ms.
+
+The gate in the Development package (`builds\list28pcg`, 2026-12-16) says FAIL:
+
+| | grasslands, 0 | grasslands, 1 | pine forests, 0 | pine forests, 1 |
+|---|---|---|---|---|
+| The kinds' plants within 50 m | 1367 | 0 | 722 | 0 |
+| Worst frame walked, frames over 50 ms | 531 ms, 12 | 1035 ms, 31 | 511 ms, 5 | 1007 ms, 37 |
+| Points laid, a chunk's time | | 4105, 284 ms | | 247380, 510 ms |
+| Laying in a frame (most) | | 0.07 ms | | 2.42 ms |
+
+Its worst frames are twice the C++ path's, with two to seven times as many over 50 ms: NOT FAST. In the cooked game the
+graphs said they laid their points, but none stood within 50 m of her; the editor counted the same plants either way.
+Why is not found, and it is in `TODO.md`. `rd.WildPcg28` stays 0 (its default): the wilds are laid by the C++ scatter.
+
 ### PR 16: the Shipping package and the measures
 
 No stage. `869`, the full cook, then `package_mistward.ps1 -Test` into `builds\list28`.

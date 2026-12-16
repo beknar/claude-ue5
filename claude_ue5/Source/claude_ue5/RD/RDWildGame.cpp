@@ -231,6 +231,7 @@ void ARDDungeonGenerator::TickWild(float Dt, APlayerController* PC)
 	TickWildTrails28(Dt, FVector2D(Xm, Ym));          // (the list of 2026-12-14, PR 5: the trails' ribbons on the chunks near her)
 	TickWildDecals28(Dt, FVector2D(Xm, Ym));          // (the list of 2026-12-14, PR 7: the decals on the ground round her (RDList28e.cpp))
 	TickWildJungle28(Dt, FVector2D(Xm, Ym));          // (the list of 2026-12-14, PR 13: the jungle's mist and light shafts round her (RDList28k.cpp))
+	TickWildPcg28(Dt);          // (the list of 2026-12-14, PR 15: the chunks' PCG graphs started, watched and their fallbacks laid (RDList28m.cpp))
 	// ---- the map's fog lifted round her; the places she comes to found (four times a second)
 	WildLookTimer -= Dt;
 	if (WildLookTimer <= 0.f)
@@ -429,6 +430,7 @@ bool ARDDungeonGenerator::StepWildBuild(FWildBuild& B)
 		// (what the chunk keeps: its near plants and its places)
 		D->Inst.RemoveAll([](const FRDWChunkData::FInst& In) { return !In.bNear; });
 		WildKept.Add(D->Coord, B.D);
+		StartWildPcg28(C, B.D);          // (the list of 2026-12-14's PR 15: the covered entries' graphs run for the chunk, RDList28m.cpp)
 		SpawnWildPlaces(C, D->Places);
 		ClearPalisadeChunk22(C);          // (the list of 2026-12-03: its places' patches and pieces kept off a village palisade's ring, RDList22f.cpp)
 		if (WildSteamFx)

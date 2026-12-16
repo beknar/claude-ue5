@@ -147,6 +147,11 @@ public static class RDWin {
 @{ name = "horse"; args = @("-RDStartHero=Warrior", "-RDTownGo=horse", "-RDMarkFile=$mark"); secs = 150; castle = $true; want = "horse|*|1|Warrior*"; minM = 20; saves = $true },
 @{ name = "village"; args = @("-RDStartHero=Warrior", "-RDTownGo=village", "-RDMarkFile=$mark"); secs = 150; castle = $true; want = "village|*|*|Warrior*"; saves = $true },
 @{ name = "cavetower"; args = @("-RDStartHero=Warrior", "-RDTownGo=cavetower", "-RDMarkFile=$mark"); secs = 180; castle = $true; map = "caves"; saves = $true },
+# (the list of 2026-12-14's PR 15 (RD/RDList28m.cpp): PCG at run time's gate, in a Development package only (its verdict is in the log): a
+#  grasslands and a pine forest point with rd.WildPcg28 0 then 1, the plants of 977 pcg's kinds counted, a set line walked at 30 m/s for
+#  50 s each time; "pcg28|fast|..." or "pcg28|notfast|..." (no mark when the rules' counts differ by more than 10 % or the graphs laid
+#  nothing); the run ends at its mark, its "RDPCG28 gate" lines shown)
+@{ name = "pcg28"; args = @("-RDStartHero=Warrior", "-RDWildPcg28Gate", "-RDMarkFile=$mark"); secs = 600; castle = $true; want = "pcg28|*|Warrior*"; dev = $true; stopOnMark = $true; gatelog = "RDPCG28"; saves = $true },
               @{ name = "ashenreach"; args = @("-RDStartHero=Warrior", "-RDTownGo=town:ashenreach", "-RDMarkFile=$mark"); secs = 150; castle = $true; want = "town|Ashenreach|Warrior*" },
               @{ name = "graymourne"; args = @("-RDStartHero=Warrior", "-RDTownGo=town:graymourne", "-RDMarkFile=$mark"); secs = 150; castle = $true; want = "town|Graymourne|Warrior*" },
 # (the list of 2026-12-01: "when teleporting to graymourne, the fps drops below the target of 30, but then climbs above after a few minutes. is
@@ -183,6 +188,9 @@ public static class RDWin {
               #  rate every 30 s; it writes "stage|..." lines and ends with "result|ok". The run ends when the result is written.)
               @{ name = "wild"; args = @("-RDStartHero=Warrior", "-RDWildTest=$wtest", "-RDWildTestMinutes=20"); secs = 2700; wild = $true })
     if ($Only.Count) { $Only = @($Only | ForEach-Object { $_ -split "," }); $runs = @($runs | Where-Object { $Only -contains $_.name }) }
+    # (the list of 2026-12-14's PR 15: a gate that reads its verdict from the game's log runs in a Development package only)
+    $devOnly = @($runs | Where-Object { $_.dev -and $Config -ne "Development" })
+    if ($devOnly.Count) { "runs left out of a $Config package (Development only): $(($devOnly | ForEach-Object { $_.name }) -join ', ')"; $runs = @($runs | Where-Object { -not $_.dev -or $Config -eq "Development" }) }
     try {
     foreach ($run in $runs) {
         $before = @(Get-ChildItem $crashes -Directory -ErrorAction SilentlyContinue).Count
@@ -214,7 +222,9 @@ public static class RDWin {
         [long]$peak = 0; $mem = @()
         if ($p) { for ($s = 0; $s -lt $run.secs -and -not $p.HasExited; $s += 5) { Start-Sleep 5; $p.Refresh(); if (-not $p.HasExited) { $peak = [math]::Max($peak, $p.WorkingSet64); if (-not $run.wild -or $s % 60 -eq 0) { $mem += [int]($p.WorkingSet64 / 1MB) } }
             # (the wild run is over when its result is written)
-            if ($run.wild -and (Test-Path $wtest) -and (Select-String -Path $wtest -Pattern '^result\|' -Quiet)) { break } } }
+            if ($run.wild -and (Test-Path $wtest) -and (Select-String -Path $wtest -Pattern '^result\|' -Quiet)) { break }
+            # (PR 15: a run over once its mark is written)
+            if ($run.stopOnMark -and (Test-Path $mark) -and ((Get-Content $mark -Raw).Trim() -like $run.want)) { break } } }
         $alive = $p -and -not $p.HasExited
         if ($run.window -and $alive) {
             [void][RDWin]::SetThreadDpiAwarenessContext([IntPtr](-4)); $r = New-Object RDWin+RECT
@@ -266,6 +276,12 @@ public static class RDWin {
         #  bent tunnels and floors were all of them in list 20's package (258 in the cave's first set: no floor to stand on, the
         #  user's "holes"; 945 cpu21). Any such line fails the run; after the wild run's own result (PR #172's review: it set $ok
         #  anew), and only from a log this run's game wrote (one that never started left the last run's))
+        if ($run.gatelog) {
+            # (PR 15: the gate's own lines from this run's log)
+            $glog = Join-Path $Out "Windows\claude_ue5\Saved\Logs\claude_ue5.log"
+            if ((Test-Path $glog) -and (Get-Item $glog).LastWriteTime -ge $t0) { Select-String -Path $glog -Pattern $run.gatelog | ForEach-Object { "    $($_.Line)" } }
+            else { "    no log of this run's game" }
+        }
         if ($Config -eq "Development") {
             $glog = Join-Path $Out "Windows\claude_ue5\Saved\Logs\claude_ue5.log"
             $tri = if ((Test-Path $glog) -and (Get-Item $glog).LastWriteTime -ge $t0) { @(Select-String -Path $glog -Pattern "GetPhysicsTriMeshData: Triangle data from '([^']+)'") } else { @() }
