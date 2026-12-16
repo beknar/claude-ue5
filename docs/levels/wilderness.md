@@ -1373,6 +1373,18 @@ Its thirteenth PR dresses the jungles that PR 4 added with a forest's plants as 
   - The limits are `jungle28.json`'s `tests`: each layer at least a share of its table's density; the water layers 1.5 times denser by water than on the steep ground; mist and shafts by day, more mist at night, no shafts at night; nothing of the dressing at 0; the frame rate at least 0.6 of the forest's.
 - **Choosing by pictures:** `977 jungle_sheet <dir>` pictures each of the dressing's and the stand-ins' meshes alone (a contact sheet).
 
+Measured (`test_j28i.json`, a jungle point at (-20.3, -38.5) km where the jungles are 0.72 of the blend, 0.42 ha of land within 45 m, 0.09 by water and 0.20 steep):
+
+| A hectare of the ground that is not steep, `rd.Jungle28` 1 | |
+|---|---|
+| Canopy, understorey, ferns, vines | 91, 50, 173, 36 |
+| Ground cover, rocks, logs | 510, 9, 5 |
+| The water layers by water against on the steep ground | 927 against 397 (2.33 times) |
+| Mist spots by day / at night, shafts by day, the jungle's swarms | 8 / 10, 4, 9 |
+| Frames a second: 1, 0, half density, a pine forest | 43, 53, 51, 58 |
+
+With 0 the dressing, the mist, the shafts and the jungle's swarms are none, and PR 4's stand-ins 728 a hectare. Each layer's limit is a share of the table's density times the jungles' share at the point, read on the ground that is not steep (the ferns and the understorey keep off steep ground by their rules). The mist and the shafts are pictured with the sway and anti-aliasing off; the mist from a stand with the fewest plants on the line to it, read in its own boxes on the screen. NOT SHOWN: the mist changes its box by 2.0 grey levels (0.45 between two pictures with it) but is not seen as mist in the pictures.
+
 ## The list of 2026-12-14: the savannahs (PR 12)
 
 Its twelfth PR dresses the savannahs (`977 savannah`, `SourceArt/wilderness/savannah28.json`; C++ `RD/RDList28j.cpp`, the rules in `RD/RDList28a.cpp`).
@@ -1396,7 +1408,7 @@ Measured (`test_sv28d.json`, a savannah's heart at (-10.1, -35.7) km whose groun
 | The tall grass's heights (largest over smallest), colour spread | 1.52, 0 | 2.11, 0.45 |
 | The ground covered 5, 20 and 60 m ahead | 2 %, 3 %, 5 % | 13 %, 55 %, 67 % |
 
-The appended tall grasses sway (`977 wind`). Where under 5 % of the ground is over 6 degrees (where the rule keeps 0.15) there is nothing flatter for them to choose: the test says NOT CHECKED there (elsewhere their share over 6 degrees with the rule is at most half of it without). A known limit (PR #273's review): a shrub's least distance (4 m) is thinned against candidates the trail's keep-off drops later, so along a trail a shrub can give way to one that is never laid; the shrubs measured 0.44 of the random points' distance all the same.
+The acacias' flatter ground is 0 to 3 degrees eased over 3 (0.15 kept from 6): with 0 to 6 eased over 5 (`test_sv28e.json`) they stood on ground over 6 degrees as often as the ground did (0.14 against 0.11); with the narrower rule (round r15c) 0.036 of them did, against 0.159 with the switch at 0, and 28 acacias stood within 220 m against 44. The appended tall grasses sway (`977 wind`). Where under 5 % of the ground is over 6 degrees (where the rule keeps 0.15) there is nothing flatter for them to choose: the test says NOT CHECKED there (elsewhere their share over 6 degrees with the rule is at most half of it without). A known limit (PR #273's review): a shrub's least distance (4 m) is thinned against candidates the trail's keep-off drops later, so along a trail a shrub can give way to one that is never laid; the shrubs measured 0.44 of the random points' distance all the same.
 
 ## The list of 2026-12-14: the forests (PR 11)
 

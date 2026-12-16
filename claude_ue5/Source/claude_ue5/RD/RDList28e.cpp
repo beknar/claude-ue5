@@ -904,7 +904,10 @@ TArray<FString> ARDDungeonGenerator::GetWildDecals28MatErrors() const
 #if WITH_EDITOR
 		if (Rs) { const TArray<FString>& E = Rs->GetCompileErrors(); Ne = E.Num(); if (Ne > 0) First = E[0].Left(160); }
 #endif
-		const bool bDone = Rs && Rs->IsCompilationFinished();
+		bool bDone = Rs != nullptr;          // (a cooked game's materials are compiled; IsCompilationFinished is the editor's)
+#if WITH_EDITOR
+		bDone = Rs && Rs->IsCompilationFinished();
+#endif
 		Out.Add(FString::Printf(TEXT("%s|%s|%d|%d|%s"), *D.Name.ToString(), *M->GetName(), Ne, bDone ? 1 : 0, *First));
 	}
 	return Out;
