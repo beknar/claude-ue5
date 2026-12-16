@@ -1341,7 +1341,7 @@ Its thirteenth PR dresses the jungles that PR 4 added with a forest's plants as 
   - The limits are `jungle28.json`'s `tests`: each layer at least a share of its table's density; the water layers 1.5 times denser by water than on the steep ground; mist and shafts by day, more mist at night, no shafts at night; nothing of the dressing at 0; the frame rate at least 0.6 of the forest's.
 - **Choosing by pictures:** `977 jungle_sheet <dir>` pictures each of the dressing's and the stand-ins' meshes alone (a contact sheet).
 
-Measured (`test_j28i.json`, a jungle point at (-20.3, -38.5) km where the jungles are 0.72 of the blend, 0.42 ha of land within 45 m, 0.09 by water and 0.20 steep):
+Measured (`test_j28l.json`, a jungle point at (-20.3, -38.5) km where the jungles are 0.72 of the blend, 0.42 ha of land within 45 m, 0.09 by water and 0.20 steep):
 
 | A hectare of the ground that is not steep, `rd.Jungle28` 1 | |
 |---|---|
@@ -1349,9 +1349,9 @@ Measured (`test_j28i.json`, a jungle point at (-20.3, -38.5) km where the jungle
 | Ground cover, rocks, logs | 510, 9, 5 |
 | The water layers by water against on the steep ground | 927 against 397 (2.33 times) |
 | Mist spots by day / at night, shafts by day, the jungle's swarms | 8 / 10, 4, 9 |
-| Frames a second: 1, 0, half density, a pine forest | 43, 53, 51, 58 |
+| Frames a second: 1, 0, half density, a pine forest | 42, 44, 46, 51 |
 
-With 0 the dressing, the mist, the shafts and the jungle's swarms are none, and PR 4's stand-ins 728 a hectare. Each layer's limit is a share of the table's density times the jungles' share at the point, read on the ground that is not steep (the ferns and the understorey keep off steep ground by their rules). The mist and the shafts are pictured with the sway and anti-aliasing off; the mist from a stand with the fewest plants on the line to it, read in its own boxes on the screen. NOT SHOWN: the mist changes its box by 2.0 grey levels (0.45 between two pictures with it) but is not seen as mist in the pictures.
+With 0 the dressing, the mist, the shafts and the jungle's swarms are none, and PR 4's stand-ins 728 a hectare. Each layer's limit is a share of the table's density times the jungles' share at the point, read on the ground that is not steep (the ferns and the understorey keep off steep ground by their rules). The mist and the shafts are pictured with the sway and anti-aliasing off (the mist from a stand with the fewest plants on the line to it): two pictures with the effect, one without, one with again, each read in the effect's own boxes on the screen, the noise the larger of the first two's difference and half the first against the last. The light shafts are seen (2.42 and 2.51 grey levels against 0.44). NOT SHOWN: the mist lives (8 spots by day, 10 at night) but is not seen (1.83 against a noise of 1.23, and none in the pictures); the test says so without failing.
 
 ## The list of 2026-12-14: the savannahs (PR 12)
 
