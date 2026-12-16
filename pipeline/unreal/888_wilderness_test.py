@@ -11875,6 +11875,8 @@ def step_layers28():
     g = G["gen"]; res = {"places": {}, "tests": {}}; quiet(True); ok = False
     T = wild_layers28.load(); tests = T.get("tests", {})
     sw0 = unreal.SystemLibrary.get_console_variable_int_value("rd.WildLayers28")
+    # (PR 12's savannah table replaces the shared rules on the savannahs' entries: this step measures the shared ones, with it off)
+    sv0 = unreal.SystemLibrary.get_console_variable_int_value("rd.Savannah28"); q27_cvar("rd.Savannah28", 0)
     saved = l28_save(g)
     hour0 = g.get_town_hour(); start = G["pawn"].get_actor_location()
     resolved = {}
@@ -12052,6 +12054,7 @@ def step_layers28():
         try:
             l28_restore(g, saved)
             q27_cvar("rd.WildLayers28", sw0)
+            q27_cvar("rd.Savannah28", sv0)
             g.set_town_hour(hour0)
             g.wild_drop_all(); g.wild_put_her(start.x / 100.0, start.y / 100.0)
         except Exception as e2:
@@ -12226,6 +12229,8 @@ def step_layers28b():
     g = G["gen"]; res = {"tests": {}}; quiet(True); ok = False
     T = wild_layers28.load(); tests = T.get("tests_b", {})
     sw0 = unreal.SystemLibrary.get_console_variable_int_value("rd.WildLayers28")
+    # (PR 12's savannah table replaces the shared rules on the savannahs' entries: this step measures the shared ones, with it off)
+    sv0 = unreal.SystemLibrary.get_console_variable_int_value("rd.Savannah28"); q27_cvar("rd.Savannah28", 0)
     saved = l28_save(g)
     hour0 = g.get_town_hour(); start = G["pawn"].get_actor_location()
     conds = {}
@@ -12423,6 +12428,7 @@ def step_layers28b():
         try:
             l28_restore(g, saved)
             q27_cvar("rd.WildLayers28", sw0)
+            q27_cvar("rd.Savannah28", sv0)
             g.set_town_hour(hour0)
             g.wild_drop_all(); g.wild_put_her(start.x / 100.0, start.y / 100.0)
         except Exception as e2:
