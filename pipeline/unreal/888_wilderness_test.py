@@ -13700,6 +13700,36 @@ def j28_aim(at, pitch):
     return round(yaw, 1)
 
 
+def j28_mist_stand(mists, J):
+    """a stand point with a clear view of a mist (round r15c: aimed from her place, the nearest mist 17 m off stood behind the canopy and
+    the understorey, and the pictures were leaves): round each of the three nearest mists, 5 and 8 m off in twelve ways on dry ground,
+    the plants laid within 1.2 m of the line from the camera (3.5 m behind her) to the mist counted (the jungle's ground cover a fifth,
+    the canopy's trees a half: their crowns stand over the line), the fewest taken"""
+    lay = {e["path"].split("/")[-1]: e["layer"] for e in J["entries"]}
+    wt = {"ground": 0.2, "rock": 0.5, "log": 0.5, "canopy": 0.5}
+    best = None
+    for m in mists[:3]:
+        mx, my = m["at"][0] / 100.0, m["at"][1] / 100.0
+        plants = [(v["x"] / 100.0, v["y"] / 100.0, wt.get(lay.get(k[0], ""), 1.0 if k[0] in lay else 0.3))
+                  for k, v in l28_lines("", (mx, my), 16.0).items()]
+        for dist in (5.0, 8.0):
+            for k in range(12):
+                a = math.radians(k * 30.0); ux, uy = math.cos(a), math.sin(a)
+                sx, sy = mx + dist * ux, my + dist * uy
+                s_ = sample(sx, sy)
+                if s_.get("water"): continue
+                cx, cy = sx + 3.5 * ux, sy + 3.5 * uy
+                L = dist + 3.5; score = 0.0
+                for (qx, qy, w_) in plants:
+                    t_ = ((qx - cx) * -ux + (qy - cy) * -uy) / L
+                    if t_ < 0.03 or t_ > 0.92: continue
+                    px, py = cx - ux * L * t_, cy - uy * L * t_
+                    if math.hypot(qx - px, qy - py) <= 1.2: score += w_
+                if best is None or score < best["score"]:
+                    best = {"score": round(score, 2), "stand": [round(sx, 2), round(sy, 2)], "mist": m, "dist_m": dist, "way": k * 30}
+    return best
+
+
 def j28_seen(name, cvar):
     """an effect screened where it plays: two pictures with it (their difference the pictures' own noise), one without; seen when the
     difference without it is twice the noise and 0.2 grey levels more (the cells' mean luma, rd_testkit.luma_diff)"""
@@ -13781,8 +13811,16 @@ def step_jungle28():
                 mist = sorted((f_ for f_ in sd["fx_day"] if f_["kind"] == "mist"), key=lambda f_: f_["d_m"])
                 shafts = sorted((f_ for f_ in sd["fx_day"] if f_["kind"] == "shaft"), key=lambda f_: f_["d_m"])
                 if mist:
-                    sd["mist_yaw"] = j28_aim(mist[0]["at"], -10.0); yield from rwait(1.5)
+                    ms_ = j28_mist_stand(mist, J)
+                    sd["mist_stand"] = {k_: v_ for k_, v_ in ms_.items() if k_ != "mist"} if ms_ else None
+                    if ms_:
+                        ground_put(*ms_["stand"]); yield from rwait(2.0)
+                        sd["mist_yaw"] = j28_aim(ms_["mist"]["at"], -12.0); yield from rwait(1.5)
+                    else:
+                        sd["mist_yaw"] = j28_aim(mist[0]["at"], -10.0); yield from rwait(1.5)
                     sd["mist_seen"] = yield from j28_seen("jungle28_mist", "rd.Jungle28Mist")
+                    if ms_:
+                        ground_put(*pt); yield from rwait(2.0)
                 if shafts:
                     sd["shaft_yaw"] = j28_aim(shafts[0]["at"], 8.0); yield from rwait(1.5)
                     sd["shaft_seen"] = yield from j28_seen("jungle28_shaft", "rd.Jungle28Shafts")
