@@ -13768,27 +13768,30 @@ def j28_seen(name, cvar, boxes=None):
     wind0 = unreal.SystemLibrary.get_console_variable_float_value("rd.WildWind28")
     aa0 = unreal.SystemLibrary.get_console_variable_int_value("r.AntiAliasingMethod")
     q27_cvar("rd.WildWind28", 0); q27_cvar("r.AntiAliasingMethod", 0); yield from rwait(2.0)
-    a = b = c = None
+    a = b = c = d = None
     try:
         a = yield from shot_wait13(f"{name}_a"); b = yield from shot_wait13(f"{name}_b")
         q27_cvar(cvar, 0); yield from rwait(2.0)
         c = yield from shot_wait13(f"{name}_off")
         q27_cvar(cvar, 1); yield from rwait(3.0)
+        d = yield from shot_wait13(f"{name}_on")
     finally:
         q27_cvar("rd.WildWind28", "%g" % wind0); q27_cvar("r.AntiAliasingMethod", aa0)
-    if not (a and b and c): return {"error": "a picture missing"}
-    if boxes:
-        def bd(p, q):
-            s_ = n_ = 0
-            for bx in boxes:
-                ga, gb = kit().grid(p, tuple(bx), nx=4, ny=3, every=2), kit().grid(q, tuple(bx), nx=4, ny=3, every=2)
-                s_ += sum(abs(ga[j][i] - gb[j][i]) for j in range(3) for i in range(4)); n_ += 12
-            return round(s_ / max(n_, 1), 2)
-        ctrl, diff = bd(a, b), bd(a, c)
-        return {"noise": ctrl, "diff": diff, "seen": diff >= 2.0 * ctrl + 0.2, "boxes": boxes,
-                "whole": {"noise": kit().luma_diff(a, b), "diff": kit().luma_diff(a, c)}}
-    ctrl, diff = kit().luma_diff(a, b), kit().luma_diff(a, c)
-    return {"noise": ctrl, "diff": diff, "seen": diff >= 2.0 * ctrl + 0.2}
+    if not (a and b and c and d): return {"error": "a picture missing"}
+    def bd(p, q):
+        if not boxes: return kit().luma_diff(p, q)
+        s_ = n_ = 0
+        for bx in boxes:
+            ga, gb = kit().grid(p, tuple(bx), nx=4, ny=3, every=2), kit().grid(q, tuple(bx), nx=4, ny=3, every=2)
+            s_ += sum(abs(ga[j][i] - gb[j][i]) for j in range(3) for i in range(4)); n_ += 12
+        return round(s_ / max(n_, 1), 2)
+    # (the noise the larger of the two pictures back to back and the first against the last, 5 s apart; seen when the picture without
+    # it differs from both with it by twice that and 0.2 more)
+    ctrl = max(bd(a, b), bd(a, d)); diff, back = bd(a, c), bd(d, c)
+    lim = 2.0 * ctrl + 0.2
+    out = {"noise": ctrl, "diff": diff, "back": back, "seen": diff >= lim and back >= lim}
+    if boxes: out.update({"boxes": boxes, "whole": {"noise": kit().luma_diff(a, b), "diff": kit().luma_diff(a, c)}})
+    return out
 
 
 def step_jungle28():
@@ -13864,7 +13867,8 @@ def step_jungle28():
                         ground_put(*pt); yield from rwait(2.0)
                 if shafts:
                     sd["shaft_yaw"] = j28_aim(shafts[0]["at"], 8.0); yield from rwait(1.5)
-                    sd["shaft_seen"] = yield from j28_seen("jungle28_shaft", "rd.Jungle28Shafts")
+                    hb_ = j28_fx_boxes("shaft", 400.0 * float(J["effects"].get("shaft_width", 1.0)), 100.0 * float(J["effects"].get("shaft_height_m", 16.0)))
+                    sd["shaft_seen"] = yield from j28_seen("jungle28_shaft", "rd.Jungle28Shafts", hb_ or None)
                 G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-8.0, yaw=0.0))
             g.set_town_hour(23.0); yield from rwait(6.0)
             sd["night"] = j28_info(); sd["fx_night"] = j28_fx()
