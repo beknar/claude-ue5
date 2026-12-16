@@ -811,12 +811,13 @@ C++ `RD/RDList28k.cpp`:
 The culls (bushes 70-200 m, ground cover near only) are first values, measured by the test's frame rates at full and
 half density.
 
-Done (`test_j28i.json`, a jungle point at (-20.3, -38.5) km, the jungles 0.72 of the blend there, 0.42 ha of land within
+Done (`test_j28l.json`, a jungle point at (-20.3, -38.5) km, the jungles 0.72 of the blend there, 0.42 ha of land within
 45 m: 0.09 by water, 0.20 steep). With the switch at 1, a hectare of the ground that is not steep holds 91 canopy trees,
 50 understorey bushes, 173 ferns, 36 vines, 510 ground plants, 9 rocks and 5 logs; with 0, PR 4's 728 stand-ins and
 none of the dressing. The water layers stand 927 a hectare by water against 397 on the steep ground (2.33 times). The
 mist lives on 8 spots by day and 10 at night, the shafts on 4 by day and none at night, the jungle's swarms 9 and 10;
-none with 0. 43 frames a second with 1, 53 with 0, 51 at half density, 58 in a pine forest (0.75 of it: the limit).
+none with 0. 42 frames a second with 1, 44 with 0, 46 at half density, 51 in a pine forest (0.75 of it: the limit;
+the frame rates of one session, which varied 28 to 53 with the switch at 1 over the rounds' sessions).
 
 The rounds before it:
 - The canopy and the understorey were first at list 7's densities: 13 to 32 trees a hectare read as parkland in the
@@ -828,11 +829,15 @@ The rounds before it:
   the jungles' share there.
 - The mist and the shafts were judged on the whole picture, whose leaves sway and jitter under TSR as much as the
   effects change it: the pictures are taken with the sway and anti-aliasing off; the mist from a stand with the fewest
-  plants on the line to it, read in its own boxes on the screen (2.0 grey levels against 0.45 between two pictures
-  with it); the mist is drawn at 2.5 times.
+  plants on the line to it; each read in its own boxes on the screen; the mist is drawn at 2.5 times.
+- PR #274's review: the picture without the effect came seconds after the two with it, so what moved by itself in
+  those seconds read as the effect (the mist's "2.0 grey levels" of r15e). A fourth picture with it is taken after, and
+  the noise is the larger of the first two's difference and half the first against the last (the picture without it
+  is taken half way). The shafts' boxes stand about the component's middle (from it up they missed the shafts).
+- The light shafts are seen: 2.42 and 2.51 grey levels in their boxes against a noise of 0.44.
 
-NOT SHOWN: the mist reads 2.0 grey levels in its box, but in the pictures it is not seen as mist (a faint change under
-the leaves). A small bright green thing stands on the ground in the day picture; it was not named (the test lists what
+NOT SHOWN: the mist lives (8 spots by day, 10 at night) but is not seen: its box changed 1.83 without it against a
+noise of 1.23, and no mist is seen in the pictures. The test says so without failing; `TODO.md` has it. A small bright green thing stands on the ground in the day picture; it was not named (the test lists what
 stands within 12 m of the camera, and nothing there is drawn large).
 
 ### PR 14: the grass's colour from the ground (C++ `RDList28l.cpp`; `977 blend`)
