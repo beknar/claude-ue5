@@ -988,6 +988,14 @@ No stage. `869`, the full cook, then `package_mistward.ps1 -Test` into `builds\l
 - `docs/improvements28_report.md`: what each PR did and showed, pictures of each biome before and after
   (`docs/images/list28/`, the game's own frames), what is NOT SHOWN or NOT FAST, and what was cut to keep a floor.
 
+Done (2026-12-16, [the report](improvements28_report.md)): `869`, then the Shipping package with a full cook, 0 cook
+errors, 37,234 MB in `builds\list28`. All 29 of `package_mistward.ps1 -Test`'s runs passed with no crash report; the
+20-minute walk in the wilds held its memory (10,819 then 10,771 MB in use). At 4K the ten biomes measured before the list
+all hold their 90 % floor (the taigas lowest at 91 %, 37.5 against 41.4 fps; the pine forests 109 %), so nothing was cut
+(`docs/performance.md`'s "List 28: the biomes dressed", `perf_doc.py`'s `list28_section`; the run at the same places,
+`-PlacesFrom`). The jungles, new, 42.1 fps. The pictures before and after are in the report. Near her the grasslands,
+meadows and plains read sparser than before: the report says so and leaves the densities to the user.
+
 ## The order
 
 1. PR 1, the plan.

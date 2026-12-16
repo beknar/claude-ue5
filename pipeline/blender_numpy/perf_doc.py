@@ -22,6 +22,8 @@ line names it in its heading, and each place's "cpu25|<kind>|<name>|<hour>|<key>
 lines give three more tables under its run's table (threads and cores, the game thread by system, the GPU by pass); several runs at one
 resolution (crowd Low and High, people hidden) get the squares side by side. The baseline's heading is "Before list 25".
 
+Under a heading starting "List 28" (the list of 2026-12-14, docs/improvements28.txt, PR 16) the two files are the run before the list
+and the run after it at the same places: each dressed biome against its floor (90 %), the biomes measured only after apart.
 Under the heading "List 27: Lumen and shadows at High" (the list of 2026-12-11, docs/improvements27.txt, PR 1, RD/RDList27a.cpp) the files
 are the same places run with rd.Quality27 off (`..._q27off_<WxH>.txt`: `perf_mistward.ps1 -Quality27 0`) and on (`..._q27on_<WxH>.txt`:
 `-Quality27 1`), side by side in the same way, each row also giving the groups (GI / reflections / shadows) the place was measured at in the
@@ -366,6 +368,45 @@ QUALITY_INTRO = ("Written {stamp} from the Shipping package's `-RDPerf` run (`pi
                  "them there); a place whose groups read 3/3/3 there was measured at Epic in both runs.")
 
 
+LIST28_FLOOR = 0.9          # (docs/improvements28_plan.md: a dressed biome keeps 90 % of its frame rate before the list)
+
+
+def list28_section(heading, files):
+    """the list of 2026-12-14 (docs/improvements28.txt, PR 16): the files are the run before the list (its biomes the dressed ones
+    measured at the plan's start) and the run after it, the same places replayed (-PlacesFrom). Each biome of the first against its
+    floor; the biomes the first did not measure (the jungles new with PR 4) after only"""
+    (ib, rb), (ia, ra) = read(files[0]), read(files[1])
+    key = lambda r: (r["kind"], r["name"], r["hour"])
+    before = {key(r): r for r in rb if r["kind"] == "biome" and "fps" in r}
+    after = {key(r): r for r in ra if r["kind"] == "biome" and "fps" in r}
+    out = [f"## {heading}", "",
+           f"The Shipping package at {ia.get('res', '?')} on {ia.get('gpu', '?')}, the game's defaults (DLSS Ultra Performance), noon, "
+           f"each place settled 20 s and measured 15 s: before the list ({os.path.basename(files[0])}, {ib.get('when', '?')}) and after it "
+           f"({os.path.basename(files[1])}, {ia.get('when', '?')}), the same places (`perf_mistward.ps1 -PlacesFrom`; where the ground "
+           f"stands at another height the world's change of PR 4 moved it). A dressed biome's floor is {LIST28_FLOOR:.0%} of its frame rate "
+           "before the list ([the plan](improvements28_plan.md)).", "",
+           "| Biome | FPS before | FPS after | After / before | Floor | p99 ms before | p99 ms after | GPU ms before | GPU ms after |",
+           "|---|---|---|---|---|---|---|---|---|"]
+    held = 0
+    for k in sorted(before, key=lambda k: k[1]):
+        b_, a_ = before[k], after.get(k)
+        if not a_:
+            out.append(f"| {k[1]} | {b_['fps']:.1f} | not measured | | | {b_['p99']:.1f} | | {b_['gpu']:.1f} | |")
+            continue
+        s = a_["fps"] / b_["fps"]; ok = s >= LIST28_FLOOR; held += ok
+        out.append(f"| {k[1]} | {b_['fps']:.1f} | {a_['fps']:.1f} | {s:.0%} | {'held' if ok else '**missed**'} | {b_['p99']:.1f} | "
+                   f"{a_['p99']:.1f} | {b_['gpu']:.1f} | {a_['gpu']:.1f} |")
+    out += ["", f"{held} of {len(before)} dressed biomes hold their floor.", "",
+            "The biomes the run before did not measure, after only (the jungles are new with the list's PR 4):", "",
+            "| Biome | FPS after | p99 ms | GPU ms |", "|---|---|---|---|"]
+    for k in sorted(after, key=lambda k: k[1]):
+        if k in before:
+            continue
+        a_ = after[k]
+        out.append(f"| {k[1]}{' (new)' if k[1] == 'jungles' else ''} | {a_['fps']:.1f} | {a_['p99']:.1f} | {a_['gpu']:.1f} |")
+    return "\n".join(out) + "\n"
+
+
 def main():
     doc, heading, files = sys.argv[1], sys.argv[2], sys.argv[3:]
     text = open(doc, encoding="utf-8").read() if os.path.exists(doc) else "# Performance\n\nThe packaged game's frame rate in every city and every biome, measured before and after the list of 2026-11-22 ([improvements16.txt](improvements16.txt)).\n\n"
@@ -376,6 +417,8 @@ def main():
         new = closed_section(heading, files, DLSS_PAIR, DLSS_INTRO)
     elif heading.lower().startswith("list 27: lumen"):
         new = closed_section(heading, files, QUALITY_PAIR, QUALITY_INTRO)
+    elif heading.lower().startswith("list 28"):
+        new = list28_section(heading, files)
     else:
         new = section(heading, files, before)
     # (the section of exactly this heading (not one that only starts with it); the new text put in as it is, not as a pattern)
