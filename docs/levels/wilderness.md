@@ -1324,6 +1324,18 @@ Its fourteenth PR gives the grasses, flowers and reeds the ground's colour at th
   - **The pictures:** base-colour pictures under TSR with anti-aliasing off, her body and the HUD hidden, the camera turned to the most marked roots 3 to 14 m off. The plants are pictured with the switch at 1 and at 0 (twice: the control), then with the plants hidden. At the roots' points the plants cover, the step between the ground and the plants with 1 must be at most 0.8 of the step with 0. The blades' tops must not change.
   - **The cost:** the frame rate and the video memory the RHI counts, with the custom data's bytes, on, off and on again in the grassland.
 
+Measured (`test_bl28d.json`):
+
+| | grasslands | plains | meadows |
+|---|---|---|---|
+| Stored colours checked, largest error against the world's / the drawn ground's | 400, 0.000 / 0.002 | 400, 0.000 / 0.002 | 400, 0.000 / 0.002 |
+| The step between the ground and the plants at the roots, 0 then 1 (grey levels) | 63 to 23 | 88 to 34 | 66 to 33 |
+| The roots' change, the tops' change | 45, 4 | 56, 11 | 40, 5 |
+| The controls (the plants twice, the ground) | 3.4, 2.6 | 1.5, 2.1 | 2.3, 1.6 |
+| Custom data with 1 | 1.15 MB | 1.26 MB | 1.23 MB |
+
+The frame rate in the grassland: 48.2 on, 48.7 off, 48.3 on again. The root's colour is the ground's vertex colour: the macro variation the ground material multiplies in is not in it. What of the step left is that variation and what the plant's own colour was not measured; RVT is NOT DONE.
+
 ## The list of 2026-12-14: the jungle dressed (PR 13)
 
 Its thirteenth PR dresses the jungles that PR 4 added with a forest's plants as stand-ins (`977 jungle`, `SourceArt/wilderness/jungle28.json`; C++ `RD/RDList28k.cpp`). Everything is behind `rd.Jungle28` (1); at 0 the jungles are exactly as PR 4 left them.
@@ -1366,7 +1378,7 @@ Its thirteenth PR dresses the jungles that PR 4 added with a forest's plants as 
 Its twelfth PR dresses the savannahs (`977 savannah`, `SourceArt/wilderness/savannah28.json`; C++ `RD/RDList28j.cpp`, the rules in `RD/RDList28a.cpp`).
 
 - **Grass near-continuous**: two tall wild grasses in clumps 1 to 1.7 m across (Medieval Lake Village's `SM_WheatGrass02` and `04`, 260 a hectare each), a low clump 2.2 m across (Alchemy Hut's `SM_grass_clumpBig`, 300) and the steppes' short dry grass (`SM_DryGrassSmall_v1`, 3000) beside the savannahs' own three (Grant Pier's second and third forms of the tall dry grass, wisps 40 to 100 cm across, covered 4 % of the ground 5 m off at 600 a hectare and were taken out); every grass's noise keeps most of the ground (the shared rule of `layers28.json` kept about half the mid grass), its heights 0.6 to 1.5 times by a noise of 16 to 26 m patches, its colour by a noise of its own (custom data 0: no wild material reads it until PR 14), the tall ones' far form (half of each culled at 40 m, the rest at the grass's 60 m). The tall grasses sway with PR 8's wind once `977 wind` has run after this stage.
-- **Acacias spaced, on the flatter ground**: none within 16 m of another of either mesh (a least distance taken across a named group, `FRDWildLayer28::LeastGroup` "savannah acacias": by the mesh alone the two meshes thinned apart and stood any distance from each other), and kept on ground of 0 to 6 degrees (eased over 5 degrees, 0.15 of them kept beyond).
+- **Acacias spaced, on the flatter ground**: none within 16 m of another of either mesh (a least distance taken across a named group, `FRDWildLayer28::LeastGroup` "savannah acacias": by the mesh alone the two meshes thinned apart and stood any distance from each other), and kept on ground of 0 to 3 degrees (eased over 3 degrees, 0.15 of them kept from 6).
 - **Shrubs and rocks near the trees and the trails**: two shrubs (Canyon Desert's `SM_Tree_Bush`, Sci-Fi Valley Village's `SM_dead_bush`), a second small rock (`SM_Small_Rock_D`) and a plains boulder (`SM_LargePlainsBoulder002`) beside the gorse and the small rock; all kept within 8 m of a tree (rocks 10 m) or 4 m of a trail's edge (rocks 5 m) and eased to 0.12 (rocks 0.2) beyond. The near-trails rule (`bUseNearTrails`) is PR 5's trails alone (the roads are the paths rule's); with the tree rule the nearer of a tree and a trail counts. PR 5's keep-off still holds them off the trail's own bed. Both rules are `FRDWScatter28`'s, decided over the chunk's margin as every neighbourhood rule: no seam whatever order the chunks come in.
 - **The switch is the whole feature**: `rd.Savannah28` (1; 0 the savannahs as before), read as a chunk's job is asked (`StampWildJob28`, `FRDWChunkData::Savannah28`) and never by a worker. The stage's entries are savannah-only (`bSavannahOnly28`) and last in the savannahs' table: with the switch 0 they are not laid and every other entry keeps its salt and plants. Its rules are on the entries' own `SavannahLayer28` (`bSavannahRule28`), which the switch's table (`WildSavannah28Snap`, built beside `WildLayers28Snap`) takes instead of the shared rule; with 0 the shared rule runs as before. Changes reach the chunks asked after.
 - **Its stage**: `977 savannah` checks every mesh exists, takes an earlier run's entries out (keeping a sway `977 wind` gave them), appends the json's, puts the rules on, saves the level and reads it back. `887 data` writes the table anew and drops them: run it after `887 data`, `920 meadows`, `926 scenery` and `977 layers`, then `977 wind`, `927 collide fix` (the new rocks), `944 nanite_wild` and `869`.
@@ -1384,7 +1396,7 @@ Measured (`test_sv28d.json`, a savannah's heart at (-10.1, -35.7) km whose groun
 | The tall grass's heights (largest over smallest), colour spread | 1.52, 0 | 2.11, 0.45 |
 | The ground covered 5, 20 and 60 m ahead | 2 %, 3 %, 5 % | 13 %, 55 %, 67 % |
 
-The appended tall grasses sway (`977 wind`). Where under 5 % of the ground is over the acacias' 6 degrees there is nothing flatter for them to choose: the test says NOT CHECKED there (elsewhere their share over 6 degrees with the rule is at most half of it without). A known limit (PR #273's review): a shrub's least distance (4 m) is thinned against candidates the trail's keep-off drops later, so along a trail a shrub can give way to one that is never laid; the shrubs measured 0.44 of the random points' distance all the same.
+The appended tall grasses sway (`977 wind`). Where under 5 % of the ground is over 6 degrees (where the rule keeps 0.15) there is nothing flatter for them to choose: the test says NOT CHECKED there (elsewhere their share over 6 degrees with the rule is at most half of it without). A known limit (PR #273's review): a shrub's least distance (4 m) is thinned against candidates the trail's keep-off drops later, so along a trail a shrub can give way to one that is never laid; the shrubs measured 0.44 of the random points' distance all the same.
 
 ## The list of 2026-12-14: the forests (PR 11)
 

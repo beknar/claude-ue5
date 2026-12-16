@@ -13707,10 +13707,19 @@ def j28_aim(at, pitch):
 def j28_seen(name, cvar):
     """an effect screened where it plays: two pictures with it (their difference the pictures' own noise), one without; seen when the
     difference without it is twice the noise and 0.2 grey levels more (the cells' mean luma, rd_testkit.luma_diff)"""
-    a = yield from shot_wait13(f"{name}_a"); b = yield from shot_wait13(f"{name}_b")
-    q27_cvar(cvar, 0); yield from rwait(2.0)
-    c = yield from shot_wait13(f"{name}_off")
-    q27_cvar(cvar, 1); yield from rwait(3.0)
+    # (round r15b: with the canopy swaying and TSR's jitter two pictures with it differed 0.6 to 1.2 levels, as much as the shafts
+    # plainly seen in them made: the sway off and anti-aliasing off for the three pictures, G25a's rule)
+    wind0 = unreal.SystemLibrary.get_console_variable_float_value("rd.WildWind28")
+    aa0 = unreal.SystemLibrary.get_console_variable_int_value("r.AntiAliasingMethod")
+    q27_cvar("rd.WildWind28", 0); q27_cvar("r.AntiAliasingMethod", 0); yield from rwait(2.0)
+    a = b = c = None
+    try:
+        a = yield from shot_wait13(f"{name}_a"); b = yield from shot_wait13(f"{name}_b")
+        q27_cvar(cvar, 0); yield from rwait(2.0)
+        c = yield from shot_wait13(f"{name}_off")
+        q27_cvar(cvar, 1); yield from rwait(3.0)
+    finally:
+        q27_cvar("rd.WildWind28", "%g" % wind0); q27_cvar("r.AntiAliasingMethod", aa0)
     if not (a and b and c): return {"error": "a picture missing"}
     ctrl, diff = kit().luma_diff(a, b), kit().luma_diff(a, c)
     return {"noise": ctrl, "diff": diff, "seen": diff >= 2.0 * ctrl + 0.2}
@@ -13810,10 +13819,20 @@ def step_jungle28():
         conds["on_no_standin"] = c1.get("side", {}).get("standin", -1) == 0 and c1.get("side", {}).get("dressed", 0) > 0
         conds["off_no_dressing"] = c0.get("side", {}).get("dressed", -1) == 0 and c0.get("side", {}).get("standin", 0) > 0
         per = {}
+        # (round r15b: the place is chosen for its steep ground and its water, where the jungle is 0.72 of the blend: the table's
+        # density is the biome's whole, and the ferns and the understorey are kept off steep ground by design (0.2 of the land
+        # steep there, their density on it a third of the rest's). Each layer is read on the land that is not steep, against the
+        # table times the jungle's share there)
+        ar_ = c1.get("area", {}); sh_ = float(s1.get("day", {}).get("share", 1.0) or 1.0)
+        flat_ = ar_.get("near", 0.0) + ar_.get("other", 0.0) + ar_.get("trail", 0.0)
         for ly, want in table.items():
-            got = c1.get("layers", {}).get(ly, {}).get("per_ha", 0.0)
-            per[ly] = {"got": got, "table": round(want, 1), "min": round(want * float(T["share_of_table"].get(ly, 0.1)), 1)}
-            conds[f"layer_{ly}"] = got >= per[ly]["min"] and got > 0
+            L_ = c1.get("layers", {}).get(ly, {})
+            got = L_.get("per_ha", 0.0)
+            got_flat = ((L_.get("near", 0.0) * ar_.get("near", 0.0) + L_.get("other", 0.0) * ar_.get("other", 0.0)
+                         + L_.get("trail", 0.0) * ar_.get("trail", 0.0)) / flat_) if flat_ > 0 else got
+            per[ly] = {"got": got, "got_not_steep": round(got_flat, 1), "table": round(want, 1), "share": round(sh_, 3),
+                       "min": round(want * sh_ * float(T["share_of_table"].get(ly, 0.1)), 1)}
+            conds[f"layer_{ly}"] = got_flat >= per[ly]["min"] and got > 0
         res["per_ha"] = per
         ar = c1.get("area", {})
         conds["classes_present"] = ar.get("near", 0.0) >= 0.05 and ar.get("steep", 0.0) >= 0.05
@@ -14082,7 +14101,7 @@ def step_savannah28():
                  "acacias_fault_seen_0": a0.get("pairs_under_15_5", 0) >= 1,
                  }
         # (PR #273's review: on flat ground "no steeper than without" passes a random scatter too. The acacias' share on ground
-        # over the rule's 6 degrees with 1 is at most half its share with 0 and the ground's; where under 5 % of the ground is over
+        # over 6 degrees (the rule keeps 0.15 there) with 1 is at most half its share with 0 and the ground's; where under 5 % of the ground is over
         # 6 degrees (r12d: 3.8 on the mean, 6.1 at its 90th percentile) it cannot be shown, and the step says NOT CHECKED)
         gs_ = res["ground_slope"].get("steep_share", 0.0)
         if gs_ >= 0.05:
