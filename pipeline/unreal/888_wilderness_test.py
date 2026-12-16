@@ -13781,11 +13781,14 @@ def j28_seen(name, cvar, boxes=None):
             ga, gb = kit().grid(p, tuple(bx), nx=4, ny=3, every=2), kit().grid(q, tuple(bx), nx=4, ny=3, every=2)
             s_ += sum(abs(ga[j][i] - gb[j][i]) for j in range(3) for i in range(4)); n_ += 12
         return round(s_ / max(n_, 1), 2)
-    # (the noise the larger of the two pictures back to back and the first against the last, 5 s apart; seen when the picture without
-    # it differs from both with it by twice that and 0.2 more)
-    ctrl = max(bd(a, b), bd(a, d)); diff, back = bd(a, c), bd(d, c)
+    # (the noise the larger of the two pictures back to back and half the first against the last: the picture without it is taken
+    # half way between them, so what moved by itself in its seconds is about half of what moved from the first to the last (round
+    # r15g: the shafts plainly seen changed their boxes by 2.55 and 2.48, the first against the last 1.22); seen when the picture
+    # without it differs from both with it by twice that and 0.2 more)
+    ab_, ad_ = bd(a, b), bd(a, d)
+    ctrl = max(ab_, 0.5 * ad_); diff, back = bd(a, c), bd(d, c)
     lim = 2.0 * ctrl + 0.2
-    out = {"noise": ctrl, "diff": diff, "back": back, "seen": diff >= lim and back >= lim}
+    out = {"noise": round(ctrl, 2), "ab": ab_, "ad": ad_, "diff": diff, "back": back, "seen": diff >= lim and back >= lim}
     if boxes: out.update({"boxes": boxes, "whole": {"noise": kit().luma_diff(a, b), "diff": kit().luma_diff(a, c)}})
     return out
 
