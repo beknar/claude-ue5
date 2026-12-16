@@ -1,5 +1,5 @@
 {
- "tag": "j28i",
+ "tag": "j28l",
  "plan": [
   "jungle28"
  ],
@@ -246,7 +246,7 @@
        "on": true
       }
      ],
-     "shot_day": "E:\\code\\claude-ue5\\claude_ue5\\Saved\\Screenshots\\WindowsEditor\\wd_j28i_jungle28_1_day.png",
+     "shot_day": "E:\\code\\claude-ue5\\claude_ue5\\Saved\\Screenshots\\WindowsEditor\\wd_j28l_jungle28_1_day.png",
      "before_camera": {
       "SM_Grass_2": {
        "n": 5,
@@ -302,12 +302,12 @@
       }
      },
      "fps": {
-      "fps": 43.1,
-      "p95_ms": 27.1,
+      "fps": 41.7,
+      "p95_ms": 30.5,
       "fps_all": [
-       41.9,
-       43.1,
-       48.9
+       37.7,
+       41.7,
+       42.3
       ],
       "rereads": 0
      },
@@ -322,9 +322,12 @@
      },
      "mist_yaw": -113.2,
      "mist_seen": {
-      "noise": 0.45,
-      "diff": 2.0,
-      "seen": true,
+      "noise": 1.23,
+      "ab": 0.48,
+      "ad": 2.45,
+      "diff": 1.83,
+      "back": 1.65,
+      "seen": false,
       "boxes": [
        [
         0.409,
@@ -334,15 +337,36 @@
        ]
       ],
       "whole": {
-       "noise": 0.31,
-       "diff": 0.51
+       "noise": 0.3,
+       "diff": 0.42
       }
      },
      "shaft_yaw": 108.6,
      "shaft_seen": {
-      "noise": 0.22,
-      "diff": 0.95,
-      "seen": true
+      "noise": 0.44,
+      "ab": 0.39,
+      "ad": 0.88,
+      "diff": 2.42,
+      "back": 2.51,
+      "seen": true,
+      "boxes": [
+       [
+        0.402,
+        0.0,
+        0.538,
+        0.784
+       ],
+       [
+        0.526,
+        0.012,
+        0.679,
+        0.818
+       ]
+      ],
+      "whole": {
+       "noise": 0.3,
+       "diff": 0.99
+      }
      },
      "night": {
       "switch": 1,
@@ -462,7 +486,7 @@
        "on": true
       }
      ],
-     "shot_night": "E:\\code\\claude-ue5\\claude_ue5\\Saved\\Screenshots\\WindowsEditor\\wd_j28i_jungle28_1_night.png"
+     "shot_night": "E:\\code\\claude-ue5\\claude_ue5\\Saved\\Screenshots\\WindowsEditor\\wd_j28l_jungle28_1_night.png"
     },
     "0": {
      "counts": {
@@ -532,7 +556,7 @@
       "rain": 0.0
      },
      "fx_day": [],
-     "shot_day": "E:\\code\\claude-ue5\\claude_ue5\\Saved\\Screenshots\\WindowsEditor\\wd_j28i_jungle28_0_day.png",
+     "shot_day": "E:\\code\\claude-ue5\\claude_ue5\\Saved\\Screenshots\\WindowsEditor\\wd_j28l_jungle28_0_day.png",
      "before_camera": {
       "SM_Grass_3": {
        "n": 6,
@@ -564,12 +588,12 @@
       }
      },
      "fps": {
-      "fps": 53.0,
-      "p95_ms": 21.2,
+      "fps": 44.0,
+      "p95_ms": 28.5,
       "fps_all": [
-       52.6,
-       53.0,
-       53.3
+       35.8,
+       44.0,
+       44.1
       ],
       "rereads": 0
      },
@@ -590,7 +614,7 @@
       "rain": 0.0
      },
      "fx_night": [],
-     "shot_night": "E:\\code\\claude-ue5\\claude_ue5\\Saved\\Screenshots\\WindowsEditor\\wd_j28i_jungle28_0_night.png"
+     "shot_night": "E:\\code\\claude-ue5\\claude_ue5\\Saved\\Screenshots\\WindowsEditor\\wd_j28l_jungle28_0_night.png"
     }
    },
    "level": {
@@ -613,8 +637,8 @@
      "Jungle fireflies",
      "Jungle flies"
     ],
-    "mist": "<Object '/Game/ElvenWatchtower/Particles/NS_Mist01.NS_Mist01' (0x000001E974F28000) Class 'NiagaraSystem'>",
-    "shaft": "<Object '/Game/Wildlands/MESH/FX/SM_FX_Godrays.SM_FX_Godrays' (0x000001E991D25000) Class 'StaticMesh'>",
+    "mist": "<Object '/Game/ElvenWatchtower/Particles/NS_Mist01.NS_Mist01' (0x000001FB259C4000) Class 'NiagaraSystem'>",
+    "shaft": "<Object '/Game/Wildlands/MESH/FX/SM_FX_Godrays.SM_FX_Godrays' (0x000001FAF3BEF000) Class 'StaticMesh'>",
     "fx": [
      "mist_cell_m=26",
      "mist_reach_m=70",
@@ -644,12 +668,12 @@
     -38526
    ],
    "fps_half": {
-    "fps": 51.0,
-    "p95_ms": 22.4,
+    "fps": 46.3,
+    "p95_ms": 25.0,
     "fps_all": [
-     48.7,
-     51.0,
-     51.7
+     45.0,
+     46.3,
+     47.5
     ],
     "rereads": 0
    },
@@ -666,12 +690,12 @@
     "log": 2.4
    },
    "fps_forest": {
-    "fps": 57.7,
-    "p95_ms": 19.8,
+    "fps": 50.7,
+    "p95_ms": 22.6,
     "fps_all": [
-     56.5,
-     57.7,
-     58.5
+     50.5,
+     50.7,
+     50.8
     ],
     "rereads": 0
    },
@@ -679,7 +703,7 @@
     31547,
     -17343
    ],
-   "shot_forest": "E:\\code\\claude-ue5\\claude_ue5\\Saved\\Screenshots\\WindowsEditor\\wd_j28i_jungle28_forest_day.png",
+   "shot_forest": "E:\\code\\claude-ue5\\claude_ue5\\Saved\\Screenshots\\WindowsEditor\\wd_j28l_jungle28_forest_day.png",
    "per_ha": {
     "canopy": {
      "got": 69.7,
@@ -736,11 +760,14 @@
     "steep_per_ha": 397.1,
     "ratio": 2.33
    },
+   "not_shown": [
+    "mist_seen: the mist lives (mist_day, mist_night) but is not seen in its pictures"
+   ],
    "fps": {
-    "on": 43.1,
-    "off": 53.0,
-    "half": 51.0,
-    "forest": 57.7
+    "on": 41.7,
+    "off": 44.0,
+    "half": 46.3,
+    "forest": 50.7
    },
    "failed": []
   }
@@ -748,17 +775,19 @@
  "windows_hidden": "claude_ue5 - Unreal Editor, Message Log",
  "square_dyn_res_found": 1,
  "shots": [
-  "wd_j28i_jungle28_1_day.png",
-  "wd_j28i_jungle28_mist_a.png",
-  "wd_j28i_jungle28_mist_b.png",
-  "wd_j28i_jungle28_mist_off.png",
-  "wd_j28i_jungle28_shaft_a.png",
-  "wd_j28i_jungle28_shaft_b.png",
-  "wd_j28i_jungle28_shaft_off.png",
-  "wd_j28i_jungle28_1_night.png",
-  "wd_j28i_jungle28_0_day.png",
-  "wd_j28i_jungle28_0_night.png",
-  "wd_j28i_jungle28_forest_day.png"
+  "wd_j28l_jungle28_1_day.png",
+  "wd_j28l_jungle28_mist_a.png",
+  "wd_j28l_jungle28_mist_b.png",
+  "wd_j28l_jungle28_mist_off.png",
+  "wd_j28l_jungle28_mist_on.png",
+  "wd_j28l_jungle28_shaft_a.png",
+  "wd_j28l_jungle28_shaft_b.png",
+  "wd_j28l_jungle28_shaft_off.png",
+  "wd_j28l_jungle28_shaft_on.png",
+  "wd_j28l_jungle28_1_night.png",
+  "wd_j28l_jungle28_0_day.png",
+  "wd_j28l_jungle28_0_night.png",
+  "wd_j28l_jungle28_forest_day.png"
  ],
  "error": null,
  "saves_put_back": 1,
