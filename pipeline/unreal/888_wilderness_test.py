@@ -12231,6 +12231,8 @@ def step_layers28b():
     sw0 = unreal.SystemLibrary.get_console_variable_int_value("rd.WildLayers28")
     # (PR 12's savannah table replaces the shared rules on the savannahs' entries: this step measures the shared ones, with it off)
     sv0 = unreal.SystemLibrary.get_console_variable_int_value("rd.Savannah28"); q27_cvar("rd.Savannah28", 0)
+    # (and PR 11's forest rules are merged over the shared ones on the forests' entries: off too)
+    fo0 = unreal.SystemLibrary.get_console_variable_int_value("rd.Forests28"); q27_cvar("rd.Forests28", 0)
     saved = l28_save(g)
     hour0 = g.get_town_hour(); start = G["pawn"].get_actor_location()
     conds = {}
@@ -12429,6 +12431,7 @@ def step_layers28b():
             l28_restore(g, saved)
             q27_cvar("rd.WildLayers28", sw0)
             q27_cvar("rd.Savannah28", sv0)
+            q27_cvar("rd.Forests28", fo0)
             g.set_town_hour(hour0)
             g.wild_drop_all(); g.wild_put_her(start.x / 100.0, start.y / 100.0)
         except Exception as e2:
