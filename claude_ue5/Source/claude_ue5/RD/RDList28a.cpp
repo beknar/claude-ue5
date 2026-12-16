@@ -236,6 +236,7 @@ UHierarchicalInstancedStaticMeshComponent* ARDDungeonGenerator::WildInstComp28(A
 	if (In.bFar28) H->ComponentTags.Add(TEXT("rdw_far28"));
 	if (bBlend) { H->SetNumCustomDataFloats(RDWildBlend28Floats); H->ComponentTags.Add(TEXT("rdw_blend28")); }
 	else if (bTint) H->SetNumCustomDataFloats(1);
+	if (bTint) H->ComponentTags.Add(TEXT("rdw_tint28"));          // (float 0 a tint: PR #275's review, a blend's untinted 0 is none)
 	for (int32 Sl = 0; Sl < F.Materials.Num(); ++Sl) if (F.Materials[Sl]) H->SetMaterial(Sl, F.Materials[Sl]);
 	WildWindComp28(H);          // (PR 8: a swaying plant's offset distance and shadow rule, RDList28f.cpp)
 	H->RegisterComponent();
@@ -341,7 +342,7 @@ TArray<FString> ARDDungeonGenerator::GetWildLayers28Lines(const FString& Mesh, f
 				if (!H || !RDL28MeshIs(H->GetStaticMesh(), Mesh)) continue;
 				const FString Mn = H->GetStaticMesh()->GetName();
 				const bool bFar = H->ComponentHasTag(TEXT("rdw_far28"));
-				const int32 Nc = H->NumCustomDataFloats;
+				const int32 Nc = H->ComponentHasTag(TEXT("rdw_tint28")) ? H->NumCustomDataFloats : 0;          // (only a tinted component's float 0 is a tint)
 				for (int32 I = 0; I < H->GetInstanceCount(); ++I)
 				{
 					FTransform T; if (!H->GetInstanceTransform(I, T, true)) continue;

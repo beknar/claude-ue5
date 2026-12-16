@@ -111,8 +111,9 @@ its stage on `brokenspire` (play stopped; the level is loaded if another is open
              material sways), the level saved, loaded again and read back. The entries' materials before it are kept in
              SourceArt/wilderness/blend28_before.json for blend_off. Run it after 977 wind (its copies' offset kept) and the stages that
              add grasses (887 data, 920 meadows, 926 scenery, 977 meadows, savannah, jungle, forests, farms); before running 977 wind again,
-             run blend_off, then blend after it. Then 944 nanite_wild and 869. `blend,rebuild` takes the copies off, deletes the folder and
-             makes them again. In play rd.Blend28 0 stores no root colour (RDList28l.cpp); its test is 888 blend28 -Light. The plan's RVT
+             run blend_off, then blend after it (977 wind refuses while an entry holds the copies). A base copy is made once and kept:
+             after 977 wind,rebuild or a change to the blend's code, run blend,rebuild. Then 944 nanite_wild and 869. `blend,rebuild`
+             takes the copies off, deletes the folder and makes them again. In play rd.Blend28 0 stores no root colour (RDList28l.cpp); its test is 888 blend28 -Light. The plan's RVT
              comparison is NOT DONE (the plan says why)
   blend_off  (PR 14) every entry 977 blend marked given its materials back from blend28_before.json and unmarked, WildWindMats28 made again
              when it was made, the level saved (the copies are left on disk)
@@ -608,6 +609,12 @@ def swaying_set(g):
 
 def wind():
     cfg = json.load(open(WIND_JSON, encoding="utf-8"))
+    # (PR #275's review: over 977 blend's copies, wind would record them as the materials before and copy them to sway twice)
+    for B_ in generator().get_editor_property("wild_biomes"):
+        for F_ in B_.get_editor_property("foliage"):
+            if F_.get_editor_property("blend28") or any(m_ and "/Wild/Blend28/" in m_.get_path_name() for m_ in (F_.get_editor_property("materials") or [])):
+                raise RuntimeError("977 wind: an entry holds 977 blend's copies (%s): run 977 blend_off first, then wind, then blend"
+                                   % F_.get_editor_property("mesh").get_name())
     if REBUILD:
         wind_off()
         if EAL.does_directory_exist(W28) and not EAL.delete_directory(W28):
