@@ -809,7 +809,31 @@ C++ `RD/RDList28k.cpp`:
   the layers a hectare by the ground's classes.
 
 The culls (bushes 70-200 m, ground cover near only) are first values, measured by the test's frame rates at full and
-half density. Not yet built or run; the Done line waits for the test.
+half density.
+
+Done (`test_j28i.json`, a jungle point at (-20.3, -38.5) km, the jungles 0.72 of the blend there, 0.42 ha of land within
+45 m: 0.09 by water, 0.20 steep). With the switch at 1, a hectare of the ground that is not steep holds 91 canopy trees,
+50 understorey bushes, 173 ferns, 36 vines, 510 ground plants, 9 rocks and 5 logs; with 0, PR 4's 728 stand-ins and
+none of the dressing. The water layers stand 927 a hectare by water against 397 on the steep ground (2.33 times). The
+mist lives on 8 spots by day and 10 at night, the shafts on 4 by day and none at night, the jungle's swarms 9 and 10;
+none with 0. 43 frames a second with 1, 53 with 0, 51 at half density, 58 in a pine forest (0.75 of it: the limit).
+
+The rounds before it:
+- The canopy and the understorey were first at list 7's densities: 13 to 32 trees a hectare read as parkland in the
+  pictures (r15a). The canopy is 2.5 times and the understorey twice that.
+- The finder took the first spot with both kinds of ground at 0.06 of the land: 0.03 ha steep, under the test's 0.05.
+  Both at 0.12 now, and the first at a share of 0.85 taken, else the highest share; steep is 18 degrees.
+- The layers were read against the biome's whole table at a spot the jungles are 0.72 of, a fifth of it steep, where the
+  ferns and the understorey keep off by design. Each is read on the ground that is not steep, against the table times
+  the jungles' share there.
+- The mist and the shafts were judged on the whole picture, whose leaves sway and jitter under TSR as much as the
+  effects change it: the pictures are taken with the sway and anti-aliasing off; the mist from a stand with the fewest
+  plants on the line to it, read in its own boxes on the screen (2.0 grey levels against 0.45 between two pictures
+  with it); the mist is drawn at 2.5 times.
+
+NOT SHOWN: the mist reads 2.0 grey levels in its box, but in the pictures it is not seen as mist (a faint change under
+the leaves). A small bright green thing stands on the ground in the day picture; it was not named (the test lists what
+stands within 12 m of the camera, and nothing there is drawn large).
 
 ### PR 14: the grass's colour from the ground (C++ `RDList28l.cpp`; `977 blend`)
 
