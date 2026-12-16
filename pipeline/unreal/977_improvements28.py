@@ -99,7 +99,25 @@ its stage on `brokenspire` (play stopped; the level is loaded if another is open
              PR 4's jungle (RDList28k.cpp); its test is 888 jungle28 -Light, its offline measure RDWildProbe -Jungle28
   jungle_sheet (PR 13) `977 jungle_sheet <dir>`: each of the dressing's and the stand-ins' meshes pictured alone (a SceneCapture2D 5 km
              over the level's origin) into <dir> as <layer>_<mesh>.png, with index.txt; nothing saved
-Args: [parts] [rebuild] e.g.  python ue_exec.py 977_improvements28.py layers,trails,decals   |   977_improvements28.py farms,farmyard   |   977_improvements28.py meadows   |   977_improvements28.py savannah   |   977_improvements28.py decals rebuild   |   977_improvements28.py wind   |   977_improvements28.py wind_off   |   977_improvements28.py jungle   |   977_improvements28.py jungle_sheet D:/scratch/j28"""
+  blend      (PR 14) the grass's colour from the ground (SourceArt/wilderness/blend28.json): every grass, flower and reed entry of the
+             wilds' biomes (no field crop) has each slot's material copied under /Game/RandomDungeon/Wild/Blend28 (the base M28B_<base>_<crc>
+             with a Custom node "Blend28" between its base colour and what fed it: lerped toward the instance's custom data 1..3 (the
+             ground's colour at its root) by its custom data 4 (the strength; 0 where a component has none: as before) times an eased
+             falloff over the lowest B28Band (0.35) of the mesh's height B28HeightCm; the feed found by URDBlend28::BlendBaseColor28: the
+             root's pin, the Substrate conversion's Shading Models node or the UE4 legacy function's input, or on a material-attributes
+             master through Get / Set Material Attributes nodes, the world position offset (977 wind's) carried; its instances' chain
+             copied (<mi>_B28_<crc>) and an instance a mesh height over it (MI28B_<src>_h<cm>_<crc>) with B28HeightCm, B28Band and
+             B28Gain), the entry marked bBlend28; written back, WildWindMats28 made again when 977 wind made it (a copy of a swaying
+             material sways), the level saved, loaded again and read back. The entries' materials before it are kept in
+             SourceArt/wilderness/blend28_before.json for blend_off. Run it after 977 wind (its copies' offset kept) and the stages that
+             add grasses (887 data, 920 meadows, 926 scenery, 977 meadows, savannah, jungle, forests, farms); before running 977 wind again,
+             run blend_off, then blend after it (977 wind refuses while an entry holds the copies). A base copy is made once and kept:
+             after 977 wind,rebuild or a change to the blend's code, run blend,rebuild. Then 944 nanite_wild and 869. `blend,rebuild`
+             takes the copies off, deletes the folder and makes them again. In play rd.Blend28 0 stores no root colour (RDList28l.cpp); its test is 888 blend28 -Light. The plan's RVT
+             comparison is NOT DONE (the plan says why)
+  blend_off  (PR 14) every entry 977 blend marked given its materials back from blend28_before.json and unmarked, WildWindMats28 made again
+             when it was made, the level saved (the copies are left on disk)
+Args: [parts] [rebuild] e.g.  python ue_exec.py 977_improvements28.py layers,trails,decals   |   977_improvements28.py farms,farmyard   |   977_improvements28.py meadows   |   977_improvements28.py savannah   |   977_improvements28.py decals rebuild   |   977_improvements28.py wind   |   977_improvements28.py wind_off   |   977_improvements28.py jungle   |   977_improvements28.py jungle_sheet D:/scratch/j28   |   977_improvements28.py blend   |   977_improvements28.py blend_off"""
 import os, sys, gc, json, zlib, math, random
 import unreal
 
@@ -591,6 +609,12 @@ def swaying_set(g):
 
 def wind():
     cfg = json.load(open(WIND_JSON, encoding="utf-8"))
+    # (PR #275's review: over 977 blend's copies, wind would record them as the materials before and copy them to sway twice)
+    for B_ in generator().get_editor_property("wild_biomes"):
+        for F_ in B_.get_editor_property("foliage"):
+            if F_.get_editor_property("blend28") or any(m_ and "/Wild/Blend28/" in m_.get_path_name() for m_ in (F_.get_editor_property("materials") or [])):
+                raise RuntimeError("977 wind: an entry holds 977 blend's copies (%s): run 977 blend_off first, then wind, then blend"
+                                   % F_.get_editor_property("mesh").get_name())
     if REBUILD:
         wind_off()
         if EAL.does_directory_exist(W28) and not EAL.delete_directory(W28):
@@ -1573,6 +1597,252 @@ def jungle_sheet(out_dir):
         f.write("\n".join(made) + "\n")
     REPORT.append(f"jungle_sheet: {len(made)} pictures in {out_dir}")
 
+# ================================================================================================ PR 14: the grass's colour from the ground
+BLEND_JSON = os.path.join(REPO, "claude_ue5", "SourceArt", "wilderness", "blend28.json")
+BLEND_BEFORE_JSON = os.path.join(REPO, "claude_ue5", "SourceArt", "wilderness", "blend28_before.json")
+B28 = WILD + "/Blend28"
+# (Base the base colour before it, Root the ground's colour at the root (custom data 1..3), S the blend's strength (custom data 4: 0 on a
+# component without it, the material as before), P the vertex's local position (the mesh's own frame: z over the pivot), H the mesh's height
+# (cm), Band the share of it the blend fades over, Gain the strength's scale: full at the foot, eased out to none at Band of the height)
+BLEND_HLSL = r"""float3 b = (float3)Base;
+float h = saturate(P.z / max(H, 1.0));
+float w = 1.0 - smoothstep(0.0, max(Band, 0.01), h);
+float s = saturate(S * Gain) * w;
+return lerp(b, Root, s);"""
+B28_PARAMS = (("B28HeightCm", "H", 100.0), ("B28Band", "Band", 0.35), ("B28Gain", "Gain", 1.0))
+B28_BASES = {}
+B28_COPIES = {}
+B28_TOPS = {}
+B28_STATS = {"bases_made": 0, "bases_kept": 0, "instances": 0, "errors": [], "feeds": {}}
+
+
+def b28_load_before():
+    if os.path.exists(BLEND_BEFORE_JSON):
+        return json.load(open(BLEND_BEFORE_JSON, encoding="utf-8"))
+    return {"_doc": "977 blend's record (the list of 2026-12-14, PR 14): each changed entry's materials before it ('<biome>|<index>|<mesh>': its Materials, '' an empty slot), for 977 blend_off", "entries": {}}
+
+
+def b28_save_before(d):
+    with open(BLEND_BEFORE_JSON, "w", encoding="utf-8", newline="\n") as f:
+        json.dump(d, f, indent=1, ensure_ascii=False, sort_keys=True); f.write("\n")
+
+
+def b28_graph(m):
+    """the blend in a copy of a base: a Custom node (its first input "Base", taken by URDBlend28::BlendBaseColor28 from what fed the base
+    colour) on the instance's custom data and the local position; each node's desc 'rdb28'. What fed the base colour, as it was"""
+    x0, y0 = -3200, 4400
+    def n(cls, dx, dy, **pr):
+        e = MEL.create_material_expression(m, cls, x0 + dx, y0 + dy)
+        for k, v in pr.items(): e.set_editor_property(k, v)
+        try: e.set_editor_property("desc", "rdb28")
+        except Exception: pass
+        return e
+    feed = unreal.RDBlend28.base_color_feed28(m)
+    lp = n(unreal.MaterialExpressionLocalPosition, 0, 0)
+    root = n(unreal.MaterialExpressionPerInstanceCustomData3Vector, 0, 120, data_index=1)
+    st = n(unreal.MaterialExpressionPerInstanceCustomData, 0, 240, data_index=4, const_default_value=0.0)
+    cu = n(unreal.MaterialExpressionCustom, 600, 120)
+    cu.set_editor_property("code", BLEND_HLSL)
+    cu.set_editor_property("output_type", unreal.CustomMaterialOutputType.CMOT_FLOAT3)
+    cu.set_editor_property("description", "Blend28")
+    ins = []
+    for nm in ["Base", "Root", "S", "P"] + [inp for _p, inp, _d in B28_PARAMS]:
+        ci = unreal.CustomInput(); ci.set_editor_property("input_name", nm); ins.append(ci)
+    cu.set_editor_property("inputs", ins)
+    for src, nm in ((root, "Root"), (st, "S"), (lp, "P")):
+        MEL.connect_material_expressions(src, "", cu, nm)
+    for i, (pn, inp, dv) in enumerate(B28_PARAMS):
+        sp = n(unreal.MaterialExpressionScalarParameter, 0, 360 + 120 * i, parameter_name=pn, default_value=dv)
+        try: sp.set_editor_property("group", "Blend28")
+        except Exception: pass
+        MEL.connect_material_expressions(sp, "", cu, inp)
+    if m.get_editor_property("use_material_attributes"):
+        ga = n(unreal.MaterialExpressionGetMaterialAttributes, 900, -200)
+        sa = n(unreal.MaterialExpressionSetMaterialAttributes, 1200, -200)
+        ok = unreal.RDBlend28.blend_base_color28(m, cu, ga, sa)
+    else:
+        ok = unreal.RDBlend28.blend_base_color28(m, cu, None, None)
+    if not ok:
+        raise RuntimeError(f"977 blend: {m.get_name()}'s base colour ({feed!r}) not taken")
+    return feed
+
+
+def b28_base_copy(base):
+    bp = base.get_path_name()
+    if bp in B28_BASES: return B28_BASES[bp]
+    dst = f"{B28}/M28B_{base.get_name()}_{crc(bp)}"
+    c = None; made = False
+    try:
+        if EAL.does_asset_exist(dst):
+            c = unreal.load_asset(dst); B28_STATS["bases_kept"] += 1
+        else:
+            if not bp.startswith("/Game/"): raise RuntimeError("not the project's")
+            c = EAL.duplicate_asset(pkg(base), dst); made = True
+            B28_STATS["feeds"][c.get_name()] = b28_graph(c)
+            B28_STATS["bases_made"] += 1
+        c.set_editor_property("used_with_instanced_static_meshes", True)
+        errs = MEL.recompile_material(c) or []
+        if errs: B28_STATS["errors"].append(f"{c.get_name()}: {list(errs)[:3]}")
+        EAL.save_loaded_asset(c, only_if_is_dirty=False)
+    except Exception as e:
+        B28_STATS["errors"].append(f"{base.get_name()}: {e}")
+        # (a copy whose blend failed half made is deleted: a rerun would find it and keep a base with no blend)
+        if made and EAL.does_asset_exist(dst):
+            try: EAL.delete_asset(dst)
+            except Exception as e2: B28_STATS["errors"].append(f"{dst}: not deleted ({e2})")
+        c = None
+    B28_BASES[bp] = c
+    return c
+
+
+def b28_chain(mi, base_new):
+    """a material instance's chain copied onto the blend's base (each parent instance too, so their values are kept); None if the chain is
+    not of constant instances"""
+    key = mi.get_path_name()
+    if key in B28_COPIES: return B28_COPIES[key]
+    if not isinstance(mi, unreal.MaterialInstanceConstant): return None
+    par = mi.get_editor_property("parent")
+    pc = base_new if (par is None or isinstance(par, unreal.Material)) else b28_chain(par, base_new)
+    if pc is None: return None
+    dst = f"{B28}/{mi.get_name()}_B28_{crc(key)}"
+    c = unreal.load_asset(dst) if EAL.does_asset_exist(dst) else EAL.duplicate_asset(pkg(mi), dst)
+    if not c: return None
+    if c.get_editor_property("parent") != pc: MEL.set_material_instance_parent(c, pc)
+    EAL.save_loaded_asset(c, only_if_is_dirty=False)
+    B28_COPIES[key] = c; B28_STATS["instances"] += 1
+    return c
+
+
+def b28_top(src, base_new, hcm, cfg):
+    """the slot's instance for a mesh height: an instance of ours over the source's copied chain (or over the base copy, for a bare
+    material) with B28HeightCm, B28Band and B28Gain"""
+    mid = b28_chain(src, base_new) if isinstance(src, unreal.MaterialInstance) else base_new
+    if mid is None: return None
+    key = (src.get_path_name(), hcm)
+    if key in B28_TOPS: return B28_TOPS[key]
+    nm = f"MI28B_{src.get_name()}_h{hcm}_{crc(src.get_path_name())}"
+    dst = f"{B28}/{nm}"
+    c = unreal.load_asset(dst) if EAL.does_asset_exist(dst) else unreal.AssetToolsHelpers.get_asset_tools().create_asset(nm, B28, unreal.MaterialInstanceConstant, unreal.MaterialInstanceConstantFactoryNew())
+    if not c: return None
+    if c.get_editor_property("parent") != mid: MEL.set_material_instance_parent(c, mid)
+    for pn, v in (("B28HeightCm", float(hcm)), ("B28Band", float(cfg["band"])), ("B28Gain", float(cfg["gain"]))):
+        MEL.set_material_instance_scalar_parameter_value(c, pn, v)
+    EAL.save_loaded_asset(c, only_if_is_dirty=False)
+    B28_TOPS[key] = c; B28_STATS["instances"] += 1
+    return c
+
+
+def b28_wind_set(g):
+    """977 wind's swaying set made again when it was made (a blend copy of a swaying material sways: its components take the offset's
+    distance and the shadow rule); left empty when 977 wind never made it"""
+    if len(g.get_editor_property("wild_wind_mats28")) == 0: return 0
+    sw = swaying_set(g)
+    g.set_editor_property("wild_wind_mats28", sw)
+    return len(sw)
+
+
+def blend():
+    cfg = json.load(open(BLEND_JSON, encoding="utf-8"))
+    if REBUILD:
+        blend_off()
+        if EAL.does_directory_exist(B28) and not EAL.delete_directory(B28):
+            raise RuntimeError(f"977 blend rebuild: {B28} not deleted (an asset in use?): the old copies would stay")
+        REPORT.append("blend: rebuild: the copies taken off and deleted")
+    g = generator()
+    before = b28_load_before()
+    kinds = set(cfg["kinds"]); which = cfg.get("biomes", "all"); step = max(1, int(cfg.get("height_step_cm", 5)))
+    bios = list(g.get_editor_property("wild_biomes"))
+    # (the entries: their materials as they were before any of ours (recorded when they have none of ours) are their sources, a slot with
+    # none its mesh's own; 977 wind's copies are sources like any other (their offset is kept in the blend's copy))
+    plan = []
+    for bi, B in enumerate(bios):
+        bn = str(B.get_editor_property("name"))
+        if which != "all" and bn not in which: continue
+        for fi, F in enumerate(B.get_editor_property("foliage")):
+            m = F.get_editor_property("mesh")
+            if not m or str(F.get_editor_property("kind")) not in kinds or int(F.get_editor_property("crop")) >= 0: continue
+            key = f"{bn}|{fi}|{pkg(m)}"
+            cur = [x.get_path_name() if x else "" for x in F.get_editor_property("materials")]
+            if not any(c_.startswith(B28 + "/") for c_ in cur): before["entries"][key] = cur
+            plan.append((bi, fi, key, m))
+    b28_save_before(before)      # (written before anything changes: blend_off can always put it back)
+    new_of, by_feed, failed = {}, {}, []
+    for bi, fi, key, m in plan:
+        rec = before["entries"].get(key, [])
+        ov = [unreal.load_asset(p_) if p_ else None for p_ in rec]
+        srcs = [(ov[i] if i < len(ov) and ov[i] else s) for i, s in enumerate(mesh_slots(m))]
+        hcm = max(step, int(round(max(1.0, m.get_bounding_box().max.z) / step)) * step)
+        new, n_ok = [], 0
+        for s in srcs:
+            b = s.get_base_material() if s else None
+            bc = b28_base_copy(b) if b else None
+            c = b28_top(s, bc, hcm, cfg) if bc else None
+            new.append(c or s); n_ok += 1 if c else 0
+        if n_ok == 0: failed.append(key)
+        new_of[(bi, fi)] = (new if n_ok else None, rec)
+    n_set = 0
+    for bi, B in enumerate(bios):
+        fol = list(B.get_editor_property("foliage")); ch = False
+        for fi, F in enumerate(fol):
+            if (bi, fi) not in new_of: continue
+            new, rec = new_of[(bi, fi)]
+            if new is None:
+                F.set_editor_property("materials", [unreal.load_asset(p_) if p_ else None for p_ in rec]); F.set_editor_property("blend28", False)
+            else:
+                F.set_editor_property("materials", new); F.set_editor_property("blend28", True); n_set += 1
+            fol[fi] = F; ch = True
+        if ch: B.set_editor_property("foliage", fol); bios[bi] = B
+    g.set_editor_property("wild_biomes", bios)
+    nsw = b28_wind_set(g)
+    g.modify(); les.save_current_level()
+    for k_, v_ in B28_STATS["feeds"].items():
+        kind = str(v_).split("|")[0] if v_ else "-"
+        by_feed[kind] = by_feed.get(kind, 0) + 1
+    REPORT.append(f"blend: {len(plan)} entries of {sorted(kinds)}, {n_set} marked, {len(failed)} left as they were {failed[:8]}; "
+                  f"{B28_STATS['bases_made']} bases made ({by_feed}) and {B28_STATS['bases_kept']} kept, {B28_STATS['instances']} instances; "
+                  f"swaying set {nsw if nsw else 'not made by 977 wind: left'}")
+    for nm_, fd in sorted(B28_STATS["feeds"].items()): REPORT.append(f"blend: base {nm_}: fed by {fd}")
+    if B28_STATS["errors"]: REPORT.append("blend: ERRORS " + " | ".join(B28_STATS["errors"]))
+    # (the level loaded again: what it holds)
+    try: les.load_level(MAP)
+    except Exception as e: REPORT.append(f"blend: the level not loaded again ({e}): read from the open one")
+    g = next(a for a in eas.get_all_level_actors() if isinstance(a, unreal.RDDungeonGenerator))
+    by, mism = {}, []
+    for B in g.get_editor_property("wild_biomes"):
+        bn = str(B.get_editor_property("name"))
+        for F in B.get_editor_property("foliage"):
+            mk = bool(F.get_editor_property("blend28"))
+            ours = any(x and x.get_path_name().startswith(B28 + "/") for x in F.get_editor_property("materials"))
+            if mk: by[bn] = by.get(bn, 0) + 1
+            if mk != ours: mism.append(f"{bn}:{F.get_editor_property('mesh').get_name() if F.get_editor_property('mesh') else '-'}")
+    REPORT.append(f"blend: read back: marked entries by biome {by}; marked without copies or copies unmarked {mism[:8]}")
+    if sum(by.values()) != n_set or mism:
+        raise RuntimeError("977 blend: the level read back other than written")
+
+
+def blend_off():
+    g = generator()
+    before = b28_load_before()
+    bios = list(g.get_editor_property("wild_biomes")); n, lost = 0, 0
+    for bi, B in enumerate(bios):
+        bn = str(B.get_editor_property("name"))
+        fol = list(B.get_editor_property("foliage")); ch = False
+        for fi, F in enumerate(fol):
+            m = F.get_editor_property("mesh")
+            cur = [x.get_path_name() if x else "" for x in F.get_editor_property("materials")]
+            ours = any(c_.startswith(B28 + "/") for c_ in cur)
+            if not m or not (ours or F.get_editor_property("blend28")): continue
+            if ours:
+                rec = before["entries"].get(f"{bn}|{fi}|{pkg(m)}")
+                if rec is None: rec = [("" if c_.startswith(B28 + "/") else c_) for c_ in cur]; lost += 1
+                F.set_editor_property("materials", [unreal.load_asset(p_) if p_ else None for p_ in rec])
+            F.set_editor_property("blend28", False); fol[fi] = F; ch = True; n += 1
+        if ch: B.set_editor_property("foliage", fol); bios[bi] = B
+    g.set_editor_property("wild_biomes", bios)
+    nsw = b28_wind_set(g)
+    g.modify(); les.save_current_level()
+    REPORT.append(f"blend_off: {n} entries given their materials back and unmarked ({lost} with no record: the mesh's own); swaying set {nsw}")
+
 
 for part in PARTS:
     if part == "layers": layers()
@@ -1586,11 +1856,13 @@ for part in PARTS:
     elif part == "meadows": meadows()
     elif part == "savannah": savannah()
     elif part == "jungle": jungle()
+    elif part == "blend": blend()
+    elif part == "blend_off": blend_off()
     elif part == "jungle_sheet": jungle_sheet(sys.argv[2] if len(sys.argv) > 2 else os.path.join(REPO, "renders", "jungle28_sheet"))
     elif part == "rebuild": continue
     else: raise RuntimeError(f"977: unknown part {part!r}")
 
 print("977 " + " | ".join(REPORT))
 del les, ues, eas, eal, MEL, at, AR, DEP_OPT
-BASES.clear(); COPIES.clear()
+BASES.clear(); COPIES.clear(); B28_BASES.clear(); B28_COPIES.clear(); B28_TOPS.clear()
 gc.collect()

@@ -1,0 +1,8 @@
+{
+ "_doc": "977 blend (the list of 2026-12-14, PR 14; docs/improvements28_plan.md): the grass's colour from the ground. Every entry of the wilds' biomes of these kinds (no field crop) has its materials copied under /Game/RandomDungeon/Wild/Blend28 with its base colour lerped toward the ground's colour at its root (the instance's custom data 1..3, by its strength 4, which RDList28l.cpp writes) over the lowest band of its mesh's height (B28HeightCm, the mesh's own top over its pivot rounded to height_step_cm), and is marked bBlend28. biomes: 'all' or a list of names. gain scales the strength (1: the root's colour at the very foot).",
+ "kinds": ["grass", "flower", "reed"],
+ "biomes": "all",
+ "band": 0.35,
+ "gain": 1.0,
+ "height_step_cm": 5
+}

@@ -854,6 +854,52 @@ Its test is `888 blend28 -Light`.
 - **The test:** the colour step between the ground and the grass's roots in pictures with each and neither; the
   frame rate and video memory in one place.
 
+Written (branch `l28-blend`, on `l28-jungle`): the per-instance colour. RVT is NOT DONE (below).
+
+`977 blend` reads `SourceArt/wilderness/blend28.json`. It takes every grass, flower and reed entry of the wilds'
+biomes, field crops aside. Each slot's material is copied under `/Game/RandomDungeon/Wild/Blend28`:
+- The base copy `M28B_<base>_<crc>` gets a Custom node `Blend28` between its base colour and what fed it. The node
+  lerps toward the instance's custom data 1..3 by custom data 4 times an eased falloff over the lowest `B28Band`
+  (0.35) of the mesh's height `B28HeightCm`.
+- The feed is found in C++ by `URDBlend28::BlendBaseColor28` (`RD/RDList28l.cpp`). Substrate is on in this project, so
+  a legacy material's base colour may sit on the root's pin, on the conversion's Shading Models node, or on the UE4
+  legacy function's first input. A material-attributes master goes through Get and Set Material Attributes nodes, with
+  977 wind's offset carried.
+- The instance chain is copied, and an instance a mesh height (5 cm steps) sets `B28HeightCm`, `B28Band` and
+  `B28Gain`.
+- The entry is marked `FRDWildFoliage::bBlend28`.
+
+The materials before it are kept in `blend28_before.json`; `977 blend_off` puts them back. The stage runs after
+`977 wind`; run `blend_off` before `977 wind` again, then `blend`. Then `944 nanite_wild` and `869`.
+
+C++ `RD/RDList28l.cpp`:
+- `rd.Blend28` (1) is stamped by `StampWildJob28` into `FRDWChunkData::Blend28`.
+- The chunk keeps its 2 m grid's vertex colours before the drawn ground's levels of detail take them. After the
+  scatter, it gives every marked entry's instances, whatever laid them, the colour on the drawn triangle under each
+  root (`FInst::Root28`), split as the ground mesh is.
+- `AddWildInsts28` writes five custom floats: PR 2's tint, the root's colour and the strength 1. They go on a component
+  of the entry's own (`rdw_blend28`). A component without them reads 0 for the strength and draws as before.
+- `GetWildBlend28` checks the stored colours against the world's vertex colours computed again from the world's
+  functions, and against the drawn ground's own. `GetWildBlend28Info` gives the counts, the custom data's bytes and
+  the RHI's buffers and textures. `GetWildBlend28Roots` gives the roots for the pictures.
+
+The macro variation the ground material multiplies in (0.82 to 1.12, a texture at UV0 x 0.025) and its detail
+textures are not in the vertex colour, so the root's colour is the ground's mean, not its texel.
+
+**RVT: NOT DONE.** The comparison needs a runtime virtual texture asset and volume, the ground material writing to
+it, and the grass reading it. None of these can be made or checked without the editor and a compile, and half-wired
+it would be a switch that does nothing. `rd.WildRvt28` is not made. It is worth doing only if the per-instance
+colour's pictures show the macro variation's step at the roots.
+
+Done (`test_bl28d.json`, the grasslands, the plains and the meadows, the switch at 1 against 0): 400 stored colours a
+place, each within 0.000 of the world's and 0.002 of the drawn ground's; the step between the ground and the plants at
+the roots from 63 to 23, 88 to 34 and 66 to 33 grey levels (52, 39 and 41 covered roots), the tops changed 4 to 11
+levels against the roots' 40 to 56 (the blend at the foot only); the controls 1.5 to 3.4 levels; 1.15 to 1.26 MB of
+custom data a place with 1 and none with 0; the frame rate 48.2, 48.7 and 48.3 on, off and on again (no cost seen);
+the chunk 148 to 222 ms with 0 and 161 to 229 with 1 on its worker. What of the step left (23 to 34 levels) is the
+ground's macro variation and what the plant's own colour was not measured: RVT stays NOT DONE. The first rounds: the controls' limit of 1 level was under a still picture's
+noise on grass (0 to 4 levels): 0.12 of the roots' change; 29 covered roots of 37 against 30 asked: 25.
+
 ### PR 15: PCG at run time (C++ `RDList28m.cpp`; `977 pcg`)
 
 Its test is `888 pcg28 -Light` and the package's gate run.

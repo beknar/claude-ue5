@@ -181,6 +181,7 @@ void ARDDungeonGenerator::StampWildJob28(FRDWChunkData& D)
 {
 	D.Trails28 = RDWildTrails28Switch();          // (PR 5: the trails in the scatter's path rule, read once for the job)
 	D.Jungle28Density = RDWildJungle28Density();
+	D.Blend28 = RDWildBlend28Switch();            // (PR 14, RDList28l.cpp: the marked plants' root colour, read once for the job, whatever the layers' switch)
 	StampWildFarms28(D);                          // (PR 9, RDList28g.cpp: rd.Farms28 and the farms' table, read once for the job)
 	D.Layers28 = RDWildLayers28Switch();
 	// (PR 13: the jungle's dressing or PR 4's stand-ins, read once for the job; with the layers' switch at 0 PR 4's, the wilds before
@@ -217,8 +218,9 @@ UHierarchicalInstancedStaticMeshComponent* ARDDungeonGenerator::WildInstComp28(A
 	if (!C || !F.Mesh || !D.Inst.IsValidIndex(K)) return nullptr;
 	const FRDWChunkData::FInst& In = D.Inst[K];
 	const bool bTint = In.Tint28.Num() > 0;
+	const bool bBlend = In.Root28.Num() > 0;          // (PR 14, RDList28l.cpp: the root's colour beside the tint)
 	const float End = In.Cull28 > 0.f ? In.Cull28 : F.CullDistance;
-	const int32 Var = (In.bFar28 ? 1 : 0) | (bTint ? 2 : 0) | (FMath::RoundToInt(End / 10.f) << 2);
+	const int32 Var = (In.bFar28 ? 1 : 0) | (bTint ? 2 : 0) | (bBlend ? 4 : 0) | (FMath::RoundToInt(End / 10.f) << 3);
 	UHierarchicalInstancedStaticMeshComponent*& H = Cache.FindOrAdd(TPair<UStaticMesh*, int32>(F.Mesh, Var));
 	if (H) return H;
 	H = NewObject<UHierarchicalInstancedStaticMeshComponent>(C);
@@ -232,7 +234,9 @@ UHierarchicalInstancedStaticMeshComponent* ARDDungeonGenerator::WildInstComp28(A
 	if (F.bCollision && !bNearSet) H->ComponentTags.Add(TEXT("rdw_col"));
 	H->ComponentTags.Add(TEXT("rdw_l28"));
 	if (In.bFar28) H->ComponentTags.Add(TEXT("rdw_far28"));
-	if (bTint) H->SetNumCustomDataFloats(1);
+	if (bBlend) { H->SetNumCustomDataFloats(RDWildBlend28Floats); H->ComponentTags.Add(TEXT("rdw_blend28")); }
+	else if (bTint) H->SetNumCustomDataFloats(1);
+	if (bTint) H->ComponentTags.Add(TEXT("rdw_tint28"));          // (float 0 a tint: PR #275's review, a blend's untinted 0 is none)
 	for (int32 Sl = 0; Sl < F.Materials.Num(); ++Sl) if (F.Materials[Sl]) H->SetMaterial(Sl, F.Materials[Sl]);
 	WildWindComp28(H);          // (PR 8: a swaying plant's offset distance and shadow rule, RDList28f.cpp)
 	H->RegisterComponent();
@@ -245,11 +249,13 @@ int32 ARDDungeonGenerator::AddWildInsts28(ARDWildChunk* C, UHierarchicalInstance
 	if (!C || !H || !D.Inst.IsValidIndex(K)) return 0;
 	const FRDWChunkData::FInst& In = D.Inst[K];
 	const bool bTint = In.Tint28.Num() == In.X.Num() && In.Tint28.Num() > 0;
+	const bool bBlend = In.Root28.Num() == In.X.Num() && In.Root28.Num() > 0;
 	const bool bPal = PalisadeOverChunk22(C);
 	const bool bCl = bClears && C->Clears.Num() > 0;
 	const FTransform Gt = C->Ground ? C->Ground->GetComponentTransform() : C->GetActorTransform();
 	TArray<FTransform> Keep; Keep.Reserve(N);
 	TArray<float> Tk; if (bTint) Tk.Reserve(N);
+	TArray<FVector3f> Rk; if (bBlend) Rk.Reserve(N);
 	for (int32 I = From; I < From + N && I < In.X.Num(); ++I)
 	{
 		const FTransform& X = In.X[I];
@@ -258,11 +264,22 @@ int32 ARDDungeonGenerator::AddWildInsts28(ARDWildChunk* C, UHierarchicalInstance
 		if (bPal) { const FVector Wp = Gt.TransformPosition(X.GetLocation()); if (InPalisadeClear22(FVector2D(Wp.X, Wp.Y))) continue; }
 		Keep.Add(X);
 		if (bTint) Tk.Add(In.Tint28[I]);
+		if (bBlend) Rk.Add(In.Root28[I]);
 	}
 	if (Keep.Num() == 0) return 0;
 	const int32 First = H->GetInstanceCount();
 	H->AddInstances(Keep, false, false, false);
-	if (bTint && H->NumCustomDataFloats > 0)
+	if (bBlend && H->NumCustomDataFloats >= RDWildBlend28Floats)
+	{
+		// (PR 14: [0] the tint (0 untinted), [1..3] the root's colour, [4] the blend's strength)
+		for (int32 Q = 0; Q < Rk.Num(); ++Q)
+		{
+			const float Cd[RDWildBlend28Floats] = { bTint ? Tk[Q] : 0.f, Rk[Q].X, Rk[Q].Y, Rk[Q].Z, 1.f };
+			H->SetCustomData(First + Q, TArrayView<const float>(Cd, RDWildBlend28Floats), false);
+		}
+		H->MarkRenderStateDirty();
+	}
+	else if (bTint && H->NumCustomDataFloats > 0)
 	{
 		for (int32 Q = 0; Q < Tk.Num(); ++Q) H->SetCustomDataValue(First + Q, 0, Tk[Q], false);
 		H->MarkRenderStateDirty();
@@ -325,7 +342,7 @@ TArray<FString> ARDDungeonGenerator::GetWildLayers28Lines(const FString& Mesh, f
 				if (!H || !RDL28MeshIs(H->GetStaticMesh(), Mesh)) continue;
 				const FString Mn = H->GetStaticMesh()->GetName();
 				const bool bFar = H->ComponentHasTag(TEXT("rdw_far28"));
-				const int32 Nc = H->NumCustomDataFloats;
+				const int32 Nc = H->ComponentHasTag(TEXT("rdw_tint28")) ? H->NumCustomDataFloats : 0;          // (only a tinted component's float 0 is a tint)
 				for (int32 I = 0; I < H->GetInstanceCount(); ++I)
 				{
 					FTransform T; if (!H->GetInstanceTransform(I, T, true)) continue;

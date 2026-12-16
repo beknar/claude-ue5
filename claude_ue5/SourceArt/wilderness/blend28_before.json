@@ -1,0 +1,198 @@
+{
+ "_doc": "977 blend's record (the list of 2026-12-14, PR 14): each changed entry's materials before it ('<biome>|<index>|<mesh>': its Materials, '' an empty slot), for 977 blend_off",
+ "entries": {
+  "boreal pine forest|25|/Game/Foliage_Meshingun/Foliage_01_General/Mesh/Grass/SM_Patchy_Grass_01": [],
+  "boreal pine forest|26|/Game/Foliage_Meshingun/Foliage_01_General/Mesh/Grass/SM_Patchy_Grass_02": [],
+  "boreal pine forest|5|/Game/Hivemind/Medieval_Docks/Static_Meshes/Foliage/SM_MossClump_02": [],
+  "boreal pine forest|9|/Game/CastleofEternalMist/Scanned_Foliage/Objects/Foliage/EagleFern/SM_EagleFern_01": [],
+  "burned plain|5|/Game/SnowTown/Meshes/SM_DeadWeed01": [],
+  "burned plain|6|/Game/SnowTown/Meshes/SM_DeadWeed02": [],
+  "canyon networks|0|/Game/SilentZonePack/Assets/SM/SM_DryGrassSmall_v1": [],
+  "canyon networks|3|/Game/SilentZonePack/Assets/SM/SM_DryGrassLarge_v1": [
+   "/Game/RandomDungeon/Wild/Wind28/MI_DryGrass_v1_W28g_dd8d.MI_DryGrass_v1_W28g_dd8d"
+  ],
+  "canyons|0|/Game/SilentZonePack/Assets/SM/SM_DryGrassSmall_v1": [],
+  "canyons|4|/Game/SilentZonePack/Assets/SM/SM_DryGrassLarge_v1": [
+   "/Game/RandomDungeon/Wild/Wind28/MI_DryGrass_v1_W28g_dd8d.MI_DryGrass_v1_W28g_dd8d"
+  ],
+  "coastal regions|0|/Game/Docks/VOL3_GrantPier/Meshes/SM_Plant_Beach_Grass_01a": [],
+  "coastal regions|1|/Game/Docks/VOL3_GrantPier/Meshes/SM_Grass_Dry_Tall_01b": [],
+  "cold steppes|0|/Game/SilentZonePack/Assets/SM/SM_DryGrassLarge_v1": [
+   "/Game/RandomDungeon/Wild/Wind28/MI_DryGrass_v1_W28g_dd8d.MI_DryGrass_v1_W28g_dd8d"
+  ],
+  "cold steppes|6|/Game/SilentZonePack/Assets/SM/SM_DryGrassLarge_v1": [
+   "/Game/RandomDungeon/Wild/Wind28/MI_DryGrass_v1_W28g_dd8d.MI_DryGrass_v1_W28g_dd8d"
+  ],
+  "farms|29|/Game/Hive_Sherwood/Meshes/SM_Grass_2": [],
+  "farms|36|/Game/Wildlands/MESH/SM_Weed_1": [],
+  "farms|37|/Game/Wildlands/MESH/SM_Weed_2": [],
+  "farms|38|/Game/BefourStudios/RiversideEuropeanVillage/Meshes/Foliage/SM_NettleA": [],
+  "farms|39|/Game/BefourStudios/RiversideEuropeanVillage/Meshes/Foliage/SM_NettleB": [],
+  "farms|40|/Game/PureNature_Meadows/Models/Plants/Meshes/SM_Daisy": [],
+  "farms|41|/Game/Medieval_Mansion/Meshes/Props/SM_Poppy": [],
+  "farms|42|/Game/Medieval_Mansion/Meshes/Props/SM_Dandelion": [],
+  "farms|43|/Game/PureNature_Meadows/Models/Plants/Meshes/SM_GrassMeadows1": [
+   "/Game/RandomDungeon/Wild/Wind28/MI_BK_GrassMeadowShrub_W28g_0196.MI_BK_GrassMeadowShrub_W28g_0196"
+  ],
+  "farms|44|/Game/PureNature_Meadows/Models/Plants/Meshes/SM_GrassMeadows3": [
+   "/Game/RandomDungeon/Wild/Wind28/MI_BK_GrassMeadow_W28g_d2d9.MI_BK_GrassMeadow_W28g_d2d9"
+  ],
+  "farms|45|/Game/TheMessenger/Meshes/Vegetation/SM_TallGrass_01": [
+   "/Game/RandomDungeon/Wild/Wind28/MI28W_M_Foliage_Master_02_g_dabb.MI28W_M_Foliage_Master_02_g_dabb"
+  ],
+  "geothermal caldera|1|/Game/SnowTown/Meshes/SM_DeadWeed01": [],
+  "geothermal caldera|2|/Game/Hive_Sherwood/Meshes/SM_Grass_3": [
+   "/Game/RandomDungeon/Wild/Wind28/MI_Clasters_Grass_varient_W28g_c744.MI_Clasters_Grass_varient_W28g_c744"
+  ],
+  "grasslands|0|/Game/Hive_Sherwood/Meshes/SM_Grass_2": [],
+  "grasslands|10|/Game/PureNature_Meadows/Models/Plants/Meshes/SM_GrassMeadows2": [],
+  "grasslands|11|/Game/PureNature_Meadows/Models/Plants/Meshes/SM_CommonYellow": [],
+  "grasslands|12|/Game/PureNature_Meadows/Models/Plants/Meshes/SM_Lupin1": [],
+  "grasslands|13|/Game/PureNature_Meadows/Models/Plants/Meshes/SM_Daisy": [],
+  "grasslands|1|/Game/Hive_Sherwood/Meshes/SM_Grass_3": [
+   "/Game/RandomDungeon/Wild/Wind28/MI_Clasters_Grass_varient_W28g_c744.MI_Clasters_Grass_varient_W28g_c744"
+  ],
+  "grasslands|2|/Game/Flower_meadows/meshes/Grass/SM_flower_01": [],
+  "highland moorland|1|/Game/TheMessenger/Meshes/Vegetation/SM_HeatherFlower_01": [],
+  "highland moorland|2|/Game/Hive_Sherwood/Meshes/SM_Grass_3": [
+   "/Game/RandomDungeon/Wild/Wind28/MI_Clasters_Grass_varient_W28g_c744.MI_Clasters_Grass_varient_W28g_c744"
+  ],
+  "hills|0|/Game/Hive_Sherwood/Meshes/SM_Grass_2": [],
+  "jungles|10|/Game/CastleofEternalMist/Scanned_Foliage/Objects/Foliage/EagleFern/SM_EagleFern_01": [],
+  "jungles|11|/Game/Hivemind/Medieval_Docks/Static_Meshes/Foliage/SM_MossClump_01": [],
+  "jungles|12|/Game/Hive_Sherwood/Meshes/SM_Grass_3": [
+   "/Game/RandomDungeon/Wild/Wind28/MI_Clasters_Grass_varient_W28g_c744.MI_Clasters_Grass_varient_W28g_c744"
+  ],
+  "jungles|42|/Game/PureNature_AsianValley/Models/Plants/SM_Cyrtomium_3": [
+   "/Game/RandomDungeon/Wild/Wind28/MI_Cyrtomium_W28p_117c.MI_Cyrtomium_W28p_117c"
+  ],
+  "jungles|43|/Game/PureNature_AsianValley/Models/Plants/SM_CyrtomiumDark_1": [
+   "/Game/RandomDungeon/Wild/Wind28/MI_Cyrtomium_dark_W28p_6252.MI_Cyrtomium_dark_W28p_6252"
+  ],
+  "jungles|44|/Game/PureNature_AsianValley/Models/Plants/SM_CyrtomiumDark_2": [
+   "/Game/RandomDungeon/Wild/Wind28/MI_Cyrtomium_dark_W28p_6252.MI_Cyrtomium_dark_W28p_6252"
+  ],
+  "jungles|45|/Game/Volstok_District/Meshes/Foliage/SM_Dicranopteris_Ferns_NN_01a": [
+   "/Game/RandomDungeon/Wild/Wind28/MI_Dicranopeteris_Fern_01a_W28p_ac2c.MI_Dicranopeteris_Fern_01a_W28p_ac2c"
+  ],
+  "jungles|46|/Game/Volstok_District/Meshes/Foliage/SM_Dicranopteris_Ferns_NN_02a": [
+   "/Game/RandomDungeon/Wild/Wind28/MI_Dicranopeteris_Fern_01a_W28p_ac2c.MI_Dicranopeteris_Fern_01a_W28p_ac2c"
+  ],
+  "jungles|47|/Game/Volstok_District/Meshes/Foliage/SM_Dicranopteris_Ferns_NN_03a": [
+   "/Game/RandomDungeon/Wild/Wind28/MI_Dicranopeteris_Fern_01a_W28p_ac2c.MI_Dicranopeteris_Fern_01a_W28p_ac2c"
+  ],
+  "jungles|52|/Game/Volstok_District/Meshes/Foliage/SM_Ivy_02a": [],
+  "jungles|53|/Game/Volstok_District/Meshes/Foliage/SM_Ivy_01a": [],
+  "jungles|54|/Game/PureNature_AsianValley/Models/Plants/SM_Money_1": [],
+  "jungles|55|/Game/PureNature_AsianValley/Models/Plants/SM_Money_2": [],
+  "jungles|56|/Game/PureNature_AsianValley/Models/Plants/SM_Jenny_1": [],
+  "jungles|57|/Game/PureNature_AsianValley/Models/Plants/SM_Jenny_2": [],
+  "jungles|58|/Game/TropicalBiome/Meshes/SM_grass_bunch1": [
+   "/Game/RandomDungeon/Wild/Wind28/SM_grass_bunch_Mat_W28p_d232.SM_grass_bunch_Mat_W28p_d232"
+  ],
+  "jungles|59|/Game/TropicalBiome/Meshes/SM_grass_bunch_2": [
+   "/Game/RandomDungeon/Wild/Wind28/SM_grass_bunch_Mat_W28p_d232.SM_grass_bunch_Mat_W28p_d232"
+  ],
+  "jungles|60|/Game/Volstok_District/Meshes/Foliage/SM_Lily_Turf_01a": [],
+  "jungles|61|/Game/PureNature_AsianValley/Models/Plants/SM_Lotus_1": [],
+  "jungles|62|/Game/PureNature_AsianValley/Models/Plants/SM_Lotus_3": [],
+  "jungles|8|/Game/PureNature_AsianValley/Models/Plants/SM_Cyrtomium_1": [
+   "/Game/RandomDungeon/Wild/Wind28/MI_Cyrtomium_W28p_117c.MI_Cyrtomium_W28p_117c"
+  ],
+  "jungles|9|/Game/PureNature_AsianValley/Models/Plants/SM_Cyrtomium_2": [
+   "/Game/RandomDungeon/Wild/Wind28/MI_Cyrtomium_W28p_117c.MI_Cyrtomium_W28p_117c"
+  ],
+  "marshes|0|/Game/BoneTemple/Meshes/SM_GrassSky06_Cattail01": [],
+  "marshes|1|/Game/BefourStudios/RiversideEuropeanVillage/Meshes/Foliage/SM_ReedA": [],
+  "marshes|2|/Game/Wildlands/MESH/SM_Water_Lielies_1": [],
+  "marshes|3|/Game/Hive_Sherwood/Meshes/SM_Grass_3": [
+   "/Game/RandomDungeon/Wild/Wind28/MI_Clasters_Grass_varient_W28g_c744.MI_Clasters_Grass_varient_W28g_c744"
+  ],
+  "meadows|0|/Game/Hive_Sherwood/Meshes/SM_Grass_2": [],
+  "meadows|1|/Game/Flower_meadows/meshes/Grass/SM_flower_01": [],
+  "meadows|28|/Game/PureNature_Meadows/Models/Plants/Meshes/SM_GrassMeadows1": [
+   "/Game/RandomDungeon/Wild/Wind28/MI_BK_GrassMeadowShrub_W28g_0196.MI_BK_GrassMeadowShrub_W28g_0196"
+  ],
+  "meadows|29|/Game/PureNature_Meadows/Models/Plants/Meshes/SM_GrassMeadows3": [
+   "/Game/RandomDungeon/Wild/Wind28/MI_BK_GrassMeadow_W28g_d2d9.MI_BK_GrassMeadow_W28g_d2d9"
+  ],
+  "meadows|2|/Game/Flower_meadows/meshes/Grass/SM_flower_02": [],
+  "meadows|30|/Game/PureNature_Meadows/Models/Plants/Meshes/SM_FlowerMeadow1": [],
+  "meadows|31|/Game/PureNature_Meadows/Models/Plants/Meshes/SM_FlowerMeadow3": [],
+  "meadows|32|/Game/PureNature_Meadows/Models/Plants/Meshes/SM_Lupin2": [],
+  "meadows|3|/Game/Flower_meadows/meshes/Grass/SM_flower_03": [],
+  "meadows|4|/Game/Flower_meadows/meshes/Grass/SM_flower_04": [],
+  "mesas|0|/Game/SilentZonePack/Assets/SM/SM_DryGrassSmall_v1": [],
+  "mesas|4|/Game/SilentZonePack/Assets/SM/SM_DryGrassLarge_v1": [
+   "/Game/RandomDungeon/Wild/Wind28/MI_DryGrass_v1_W28g_dd8d.MI_DryGrass_v1_W28g_dd8d"
+  ],
+  "mountains|0|/Game/Hive_Sherwood/Meshes/SM_Grass_3": [
+   "/Game/RandomDungeon/Wild/Wind28/MI_Clasters_Grass_varient_W28g_c744.MI_Clasters_Grass_varient_W28g_c744"
+  ],
+  "pine forests|12|/Game/CastleofEternalMist/Scanned_Foliage/Objects/Foliage/EagleFern/SM_EagleFern_01": [],
+  "pine forests|23|/Game/Foliage_Meshingun/Foliage_01_General/Mesh/Ground_Debris/SM_Leaves_01a": [],
+  "pine forests|24|/Game/Foliage_Meshingun/Foliage_01_General/Mesh/Ground_Debris/SM_Leaves_01b": [],
+  "pine forests|32|/Game/Foliage_Meshingun/Foliage_01_General/Mesh/Grass/SM_Patchy_Grass_01": [],
+  "pine forests|33|/Game/Foliage_Meshingun/Foliage_01_General/Mesh/Grass/SM_Patchy_Grass_02": [],
+  "pine forests|6|/Game/CastleofEternalMist/Scanned_Foliage/Objects/Foliage/EagleFern/SM_EagleFern_01": [],
+  "pine forests|7|/Game/Hivemind/Medieval_Docks/Static_Meshes/Foliage/SM_MossClump_01": [],
+  "plains|0|/Game/Hive_Sherwood/Meshes/SM_Grass_2": [],
+  "plains|10|/Game/PureNature_Meadows/Models/Plants/Meshes/SM_Lupin1": [],
+  "plains|11|/Game/PureNature_Meadows/Models/Plants/Meshes/SM_Daisy": [],
+  "plains|1|/Game/MERIDIAN/VOL12_HolyPinesChurch/Meshes/Landscape/SM_FieldGrass_01a": [],
+  "plains|2|/Game/Flower_meadows/meshes/Grass/SM_flower_03": [],
+  "plains|8|/Game/PureNature_Meadows/Models/Plants/Meshes/SM_GrassMeadows2": [],
+  "plains|9|/Game/PureNature_Meadows/Models/Plants/Meshes/SM_CommonYellow": [],
+  "rocky coastal|2|/Game/Docks/VOL3_GrantPier/Meshes/SM_Plant_Beach_Grass_01b": [],
+  "savannahs|0|/Game/SilentZonePack/Assets/SM/SM_DryGrassMid_v1": [],
+  "savannahs|10|/Game/SilentZonePack/Assets/SM/SM_DryGrassSmall_v1": [
+   ""
+  ],
+  "savannahs|1|/Game/Docks/VOL3_GrantPier/Meshes/SM_Grass_Dry_Tall_01a": [
+   "/Game/RandomDungeon/Wild/Wind28/MI_Grass_Dry_Tall_01a_W28g_d586.MI_Grass_Dry_Tall_01a_W28g_d586"
+  ],
+  "savannahs|6|/Game/SilentZonePack/Assets/SM/SM_DryGrassLarge_v1": [
+   "/Game/RandomDungeon/Wild/Wind28/MI_DryGrass_v1_W28g_dd8d.MI_DryGrass_v1_W28g_dd8d"
+  ],
+  "savannahs|7|/Game/Docks/VOL3_GrantPier/Meshes/SM_Grass_Dry_Tall_01b": [
+   "/Game/RandomDungeon/Wild/Wind28/MI_Grass_Dry_Tall_01a_W28g_d586.MI_Grass_Dry_Tall_01a_W28g_d586"
+  ],
+  "savannahs|7|/Game/Medieval_Lake_Village/Meshs/Foliage/SM_WheatGrass02": [
+   "/Game/RandomDungeon/Wild/Wind28/MI_WheatGrassSet_W28g_6f4a.MI_WheatGrassSet_W28g_6f4a"
+  ],
+  "savannahs|8|/Game/Docks/VOL3_GrantPier/Meshes/SM_Grass_Dry_Tall_01c": [
+   "/Game/RandomDungeon/Wild/Wind28/MI_Grass_Dry_Tall_01a_W28g_d586.MI_Grass_Dry_Tall_01a_W28g_d586"
+  ],
+  "savannahs|8|/Game/Medieval_Lake_Village/Meshs/Foliage/SM_WheatGrass04": [
+   "/Game/RandomDungeon/Wild/Wind28/MI_WheatGrassSet_W28g_6f4a.MI_WheatGrassSet_W28g_6f4a"
+  ],
+  "savannahs|9|/Game/Alchemy_Hut/Meshes/SM_grass_clumpBig": [],
+  "savannahs|9|/Game/SilentZonePack/Assets/SM/SM_DryGrassSmall_v1": [],
+  "taigas|20|/Game/Foliage_Meshingun/Foliage_01_General/Mesh/Grass/SM_Patchy_Grass_01": [],
+  "taigas|21|/Game/Foliage_Meshingun/Foliage_01_General/Mesh/Grass/SM_Patchy_Grass_02": [],
+  "taigas|4|/Game/SnowTown/Meshes/SM_DeadWeed01": [],
+  "taigas|8|/Game/CastleofEternalMist/Scanned_Foliage/Objects/Foliage/EagleFern/SM_EagleFern_01": [],
+  "temperate aspen|20|/Game/Foliage_Meshingun/Foliage_01_General/Mesh/Ground_Debris/SM_Leaves_01a": [],
+  "temperate aspen|21|/Game/Foliage_Meshingun/Foliage_01_General/Mesh/Ground_Debris/SM_Leaves_01b": [],
+  "temperate aspen|29|/Game/Foliage_Meshingun/Foliage_01_General/Mesh/Grass/SM_Patchy_Grass_01": [],
+  "temperate aspen|2|/Game/Hive_Sherwood/Meshes/SM_Grass_2": [],
+  "temperate aspen|30|/Game/Foliage_Meshingun/Foliage_01_General/Mesh/Grass/SM_Patchy_Grass_02": [],
+  "temperate aspen|3|/Game/CastleofEternalMist/Scanned_Foliage/Objects/Foliage/EagleFern/SM_EagleFern_01": [],
+  "temperate aspen|8|/Game/CastleofEternalMist/Scanned_Foliage/Objects/Foliage/EagleFern/SM_EagleFern_01": [],
+  "temperate autumn forests|11|/Game/CastleofEternalMist/Scanned_Foliage/Objects/Foliage/EagleFern/SM_EagleFern_01": [],
+  "temperate autumn forests|23|/Game/Foliage_Meshingun/Foliage_01_General/Mesh/Ground_Debris/SM_Leaves_01a": [],
+  "temperate autumn forests|24|/Game/Foliage_Meshingun/Foliage_01_General/Mesh/Ground_Debris/SM_Leaves_01b": [],
+  "temperate autumn forests|32|/Game/Foliage_Meshingun/Foliage_01_General/Mesh/Grass/SM_Patchy_Grass_01": [],
+  "temperate autumn forests|33|/Game/Foliage_Meshingun/Foliage_01_General/Mesh/Grass/SM_Patchy_Grass_02": [],
+  "temperate autumn forests|4|/Game/Wildlands/MESH/SM_Dead_Leaves_1": [],
+  "temperate autumn forests|6|/Game/CastleofEternalMist/Scanned_Foliage/Objects/Foliage/EagleFern/SM_EagleFern_02": [],
+  "tundras|1|/Game/SnowTown/Meshes/SM_DeadWeed01": [],
+  "volcanic tundra|1|/Game/VolcanoLand/Meshes/Pebbles/SM_Pebble03": [],
+  "volcanic tundra|2|/Game/SnowTown/Meshes/SM_DeadWeed02": [],
+  "volcanoes|4|/Game/VolcanoLand/Meshes/Pebbles/SM_Pebble01": [],
+  "wetlands|0|/Game/BefourStudios/RiversideEuropeanVillage/Meshes/Foliage/SM_ReedB": [],
+  "wetlands|1|/Game/BoneTemple/Meshes/SM_GrassSky06_Cattail02": [],
+  "wetlands|2|/Game/Wildlands/MESH/SM_Water_Lielies_2": [],
+  "wetlands|3|/Game/Hive_Sherwood/Meshes/SM_Grass_2": []
+ }
+}

@@ -417,7 +417,7 @@ bool ARDDungeonGenerator::StepWildBuild(FWildBuild& B)
 			C->Instances += Added;
 			if (F.Kind == TEXT("tree")) C->Trees += Added;
 			B.InstAt += N;
-			if (B.InstAt >= In.X.Num()) { In.X.Empty(); In.Tint28.Empty(); ++B.Inst; B.InstAt = 0; }
+			if (B.InstAt >= In.X.Num()) { In.X.Empty(); In.Tint28.Empty(); In.Root28.Empty(); ++B.Inst; B.InstAt = 0; }
 			break;
 		}
 		if (B.Inst >= D->Inst.Num()) B.Step = 5;

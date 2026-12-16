@@ -1304,6 +1304,38 @@ Its eighth PR sets the dressed biomes' trees and tall grasses moving with the sk
     - The frame rate was the same within its noise.
 - **A pack's own fade-out raised**: a driven pack material that fades its wind out nearer than `wind28.json`'s `pack_fade` (Wildlands' "Wind Distance", 9.4 m on its pines' needles and 0 on their bark) gets an instance of ours with it at 80 m (`MI28F_*`).
 
+## The list of 2026-12-14: the grass's colour from the ground (PR 14)
+
+Its fourteenth PR gives the grasses, flowers and reeds the ground's colour at their foot, so a blade does not stand out of the ground in another colour where it meets it (`977 blend`, `SourceArt/wilderness/blend28.json`; C++ `RD/RDList28l.cpp`). Everything is behind `rd.Blend28` (1); at 0 no colour is stored and the wilds are as before.
+
+- **Which plants:** every grass, flower and reed entry of the wilds' biomes, field crops aside. `977 blend` marks them `FRDWildFoliage::bBlend28` and gives them its materials.
+- **The colour at the root:** the drawn ground's own. The chunk keeps its 2 m grid's vertex colours (`RDWildGroundVertex`'s, with PR 6's layers) before the drawn ground's levels of detail take them. After the scatter, on the chunk's worker, every marked entry's instances get the colour on the drawn triangle under their root, whatever laid them (the scatter, the crops, PR 9's edges, PR 10's groups). Nothing is sampled again.
+- **In the instance:** five custom floats on a component of the entry's own (`rdw_blend28`): PR 2's tint (0 untinted), the root's colour (linear, as the ground material reads the vertex colour), and the blend's strength 1.
+- **In the material:** each slot's material is copied under `/Game/RandomDungeon/Wild/Blend28`. A Custom node between the base colour and what fed it lerps toward the root's colour by the strength, eased out over the lowest 35 % of the mesh's height (`B28Band`, `B28HeightCm` set a mesh height by an instance of ours, `B28Gain`).
+  - Substrate is on, so the feed is found in C++ (`URDBlend28::BlendBaseColor28`): the root's pin, the conversion's Shading Models node or the UE4 legacy function's input.
+  - A material-attributes master goes through Get and Set Material Attributes nodes, with 977 wind's offset carried. A component without the custom data reads strength 0 and draws as before.
+- **Written back:** the entries are written into their biomes and the generator. `WildWindMats28` is made again when 977 wind made it, because a blend copy of a swaying material sways. The level is saved, loaded again and read back.
+  - The materials before it are in `SourceArt/wilderness/blend28_before.json`. `977 blend_off` puts them back (the copies stay on disk); `977 blend,rebuild` takes them off, deletes the folder and makes them again.
+  - Run it after `977 wind`; run `blend_off` before `977 wind` again, then `blend`.
+- **Not reproduced:** the ground material's macro variation (0.82 to 1.12) and its detail textures. The root takes the ground's mean colour, not its texel.
+- **RVT, NOT DONE:** a runtime virtual texture of the ground read by the grass was the plan's comparison. It needs an asset, a volume following her and the ground material writing to it, none of which could be checked in this PR. `rd.WildRvt28` is not made.
+- **Its test:** `888 blend28 -Light`, in a grassland, a plain and a meadow at noon in fair weather, with the sway off (`rd.WildWind28 0`).
+  - **The stored colour:** with the switch at 1, 400 marked instances within 40 m. Each stored colour is checked against the world's vertex colours at its root, computed again from the world's functions (`RDWildBlend28VertexAt`), and against the drawn ground's own where its chunk is drawn at every vertex: within 0.02 a channel. With the switch at 0 there is no marked component.
+  - **The pictures:** base-colour pictures under TSR with anti-aliasing off, her body and the HUD hidden, the camera turned to the most marked roots 3 to 14 m off. The plants are pictured with the switch at 1 and at 0 (twice: the control), then with the plants hidden. At the roots' points the plants cover, the step between the ground and the plants with 1 must be at most 0.8 of the step with 0. The blades' tops must not change.
+  - **The cost:** the frame rate and the video memory the RHI counts, with the custom data's bytes, on, off and on again in the grassland.
+
+Measured (`test_bl28d.json`):
+
+| | grasslands | plains | meadows |
+|---|---|---|---|
+| Stored colours checked, largest error against the world's / the drawn ground's | 400, 0.000 / 0.002 | 400, 0.000 / 0.002 | 400, 0.000 / 0.002 |
+| The step between the ground and the plants at the roots, 0 then 1 (grey levels) | 63 to 23 | 88 to 34 | 66 to 33 |
+| The roots' change, the tops' change | 45, 4 | 56, 11 | 40, 5 |
+| The controls (the plants twice, the ground) | 3.4, 2.6 | 1.5, 2.1 | 2.3, 1.6 |
+| Custom data with 1 | 1.15 MB | 1.26 MB | 1.23 MB |
+
+The frame rate in the grassland: 48.2 on, 48.7 off, 48.3 on again. The root's colour is the ground's vertex colour: the macro variation the ground material multiplies in is not in it. What of the step left is that variation and what the plant's own colour was not measured; RVT is NOT DONE.
+
 ## The list of 2026-12-14: the jungle dressed (PR 13)
 
 Its thirteenth PR dresses the jungles that PR 4 added with a forest's plants as stand-ins (`977 jungle`, `SourceArt/wilderness/jungle28.json`; C++ `RD/RDList28k.cpp`). Everything is behind `rd.Jungle28` (1); at 0 the jungles are exactly as PR 4 left them.

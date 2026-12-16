@@ -1,0 +1,456 @@
+{
+ "tag": "bl28e",
+ "plan": [
+  "blend28"
+ ],
+ "level": "brokenspire",
+ "steps": [
+  {
+   "step": "blend28",
+   "ok": true,
+   "places": {
+    "grasslands": {
+     "at_m": [
+      4000,
+      0
+     ],
+     "compute_ms_1": 272.0,
+     "check_1": {
+      "switch": 1,
+      "comps": 20,
+      "insts": 1260,
+      "bytes": 1151860,
+      "checked": 400,
+      "world_max": 0.0,
+      "world_mean": 0.0,
+      "world_over": 0,
+      "drawn_checked": 400,
+      "drawn_max": 0.0019,
+      "drawn_mean": 0.0013,
+      "drawn_over": 0,
+      "s_min": 1.0,
+      "s_max": 1.0,
+      "tinted": 0,
+      "ground28": 1,
+      "worst": [
+       "398100|1519|0.1702,0.2107,0.0494|0.1702,0.2107,0.0494|0.1686,0.2118,0.0510|0.000",
+       "396259|-1021|0.1694,0.2102,0.0489|0.1694,0.2102,0.0489|0.1686,0.2118,0.0471|0.000",
+       "396423|-243|0.1696,0.2104,0.0490|0.1696,0.2104,0.0490|0.1686,0.2118,0.0475|0.000",
+       "396473|-1376|0.1695,0.2103,0.0489|0.1695,0.2103,0.0489|0.1686,0.2118,0.0471|0.000",
+       "396770|-2031|0.1697,0.2104,0.0490|0.1697,0.2104,0.0490|0.1686,0.2118,0.0504|0.000"
+      ]
+     },
+     "info_1": {
+      "switch": 1,
+      "marked": 124,
+      "comps": 20,
+      "insts": 57593,
+      "bytes": 1151860,
+      "buf_mb": 13186.4,
+      "tex_mb": 3676.5
+     },
+     "marked_near": 158,
+     "meshes": [
+      "SM_GrassMeadows2",
+      "SM_Grass_2",
+      "SM_Grass_3"
+     ],
+     "yaw": 210.0,
+     "roots_in_view": 69,
+     "points": [
+      69,
+      68
+     ],
+     "compute_ms_0": 188.3,
+     "check_0": {
+      "switch": 0,
+      "comps": 0,
+      "insts": 0,
+      "bytes": 0,
+      "checked": 0,
+      "world_max": 0.0,
+      "world_mean": 0.0,
+      "world_over": 0,
+      "drawn_checked": 0,
+      "drawn_max": 0.0,
+      "drawn_mean": 0.0,
+      "drawn_over": 0,
+      "s_min": 0.0,
+      "s_max": 0.0,
+      "tinted": 0,
+      "ground28": 1,
+      "worst": []
+     },
+     "info_0": {
+      "switch": 0,
+      "marked": 124,
+      "comps": 0,
+      "insts": 0,
+      "bytes": 0,
+      "buf_mb": 13174.4,
+      "tex_mb": 3678.5
+     },
+     "pictures": {
+      "points": [
+       69,
+       68
+      ],
+      "covered": 51,
+      "tops": 68,
+      "step0": 62.97,
+      "step1": 23.25,
+      "closer_share": 0.941,
+      "root_change": 46.09,
+      "top_change": 5.54,
+      "control_plants": 2.71,
+      "control_ground": 1.82,
+      "rgb_ground0": [
+       113.5,
+       124.5,
+       63.8
+      ],
+      "rgb_plants0": [
+       94.3,
+       87.1,
+       36.6
+      ],
+      "rgb_plants1": [
+       107.8,
+       115.0,
+       56.6
+      ]
+     }
+    },
+    "plains": {
+     "at_m": [
+      -2052,
+      -5638
+     ],
+     "compute_ms_1": 181.9,
+     "check_1": {
+      "switch": 1,
+      "comps": 31,
+      "insts": 1141,
+      "bytes": 1256140,
+      "checked": 400,
+      "world_max": 0.0,
+      "world_mean": 0.0,
+      "world_over": 0,
+      "drawn_checked": 400,
+      "drawn_max": 0.0019,
+      "drawn_mean": 0.0016,
+      "drawn_over": 0,
+      "s_min": 1.0,
+      "s_max": 1.0,
+      "tinted": 0,
+      "ground28": 1,
+      "worst": [
+       "-203716|-561521|0.2639,0.2380,0.0807|0.2639,0.2380,0.0807|0.2627,0.2392,0.0824|0.000",
+       "-209071|-563492|0.2636,0.2377,0.0805|0.2636,0.2377,0.0805|0.2627,0.2392,0.0824|0.000",
+       "-208797|-565296|0.2641,0.2384,0.0812|0.2641,0.2384,0.0812|0.2627,0.2392,0.0824|0.000",
+       "-208812|-564825|0.2641,0.2384,0.0811|0.2641,0.2384,0.0811|0.2627,0.2392,0.0824|0.000",
+       "-208933|-564485|0.2639,0.2381,0.0809|0.2639,0.2381,0.0809|0.2627,0.2392,0.0824|0.000"
+      ]
+     },
+     "info_1": {
+      "switch": 1,
+      "marked": 124,
+      "comps": 31,
+      "insts": 62807,
+      "bytes": 1256140,
+      "buf_mb": 13045.5,
+      "tex_mb": 3684.9
+     },
+     "marked_near": 138,
+     "meshes": [
+      "SM_CommonYellow",
+      "SM_FieldGrass_01a",
+      "SM_GrassMeadows2",
+      "SM_Grass_2"
+     ],
+     "yaw": 150.0,
+     "roots_in_view": 54,
+     "points": [
+      54,
+      48
+     ],
+     "compute_ms_0": 233.9,
+     "check_0": {
+      "switch": 0,
+      "comps": 0,
+      "insts": 0,
+      "bytes": 0,
+      "checked": 0,
+      "world_max": 0.0,
+      "world_mean": 0.0,
+      "world_over": 0,
+      "drawn_checked": 0,
+      "drawn_max": 0.0,
+      "drawn_mean": 0.0,
+      "drawn_over": 0,
+      "s_min": 0.0,
+      "s_max": 0.0,
+      "tinted": 0,
+      "ground28": 1,
+      "worst": []
+     },
+     "info_0": {
+      "switch": 0,
+      "marked": 124,
+      "comps": 0,
+      "insts": 0,
+      "bytes": 0,
+      "buf_mb": 13043.6,
+      "tex_mb": 3685.3
+     },
+     "pictures": {
+      "points": [
+       54,
+       48
+      ],
+      "covered": 39,
+      "tops": 48,
+      "step0": 87.29,
+      "step1": 35.27,
+      "closer_share": 0.949,
+      "root_change": 57.49,
+      "top_change": 10.7,
+      "control_plants": 3.83,
+      "control_ground": 2.08,
+      "rgb_ground0": [
+       138.9,
+       132.9,
+       80.7
+      ],
+      "rgb_plants0": [
+       92.5,
+       86.6,
+       35.5
+      ],
+      "rgb_plants1": [
+       121.1,
+       113.8,
+       65.3
+      ]
+     }
+    },
+    "meadows": {
+     "at_m": [
+      5196,
+      3000
+     ],
+     "compute_ms_1": 346.8,
+     "check_1": {
+      "switch": 1,
+      "comps": 56,
+      "insts": 1234,
+      "bytes": 1228700,
+      "checked": 400,
+      "world_max": 0.0,
+      "world_mean": 0.0,
+      "world_over": 0,
+      "drawn_checked": 400,
+      "drawn_max": 0.0019,
+      "drawn_mean": 0.0013,
+      "drawn_over": 0,
+      "s_min": 1.0,
+      "s_max": 1.0,
+      "tinted": 199,
+      "ground28": 1,
+      "worst": [
+       "522056|297939|0.1710,0.2283,0.0520|0.1710,0.2283,0.0520|0.1725,0.2275,0.0510|0.000",
+       "515891|299908|0.1624,0.2227,0.0495|0.1624,0.2227,0.0495|0.1608,0.2235,0.0510|0.000",
+       "516775|297184|0.1622,0.2224,0.0496|0.1622,0.2224,0.0496|0.1608,0.2235,0.0510|0.000",
+       "516757|298452|0.1627,0.2228,0.0496|0.1627,0.2228,0.0496|0.1639,0.2235,0.0510|0.000",
+       "516907|298015|0.1627,0.2228,0.0497|0.1627,0.2228,0.0497|0.1629,0.2235,0.0510|0.000"
+      ]
+     },
+     "info_1": {
+      "switch": 1,
+      "marked": 124,
+      "comps": 56,
+      "insts": 61435,
+      "bytes": 1228700,
+      "buf_mb": 13081.9,
+      "tex_mb": 3745.3
+     },
+     "marked_near": 144,
+     "meshes": [
+      "SM_FlowerMeadow1",
+      "SM_FlowerMeadow3",
+      "SM_GrassMeadows1",
+      "SM_GrassMeadows2",
+      "SM_GrassMeadows3",
+      "SM_Grass_2",
+      "SM_Grass_3",
+      "SM_flower_01",
+      "SM_flower_03",
+      "SM_flower_04"
+     ],
+     "yaw": 120.0,
+     "roots_in_view": 60,
+     "points": [
+      60,
+      60
+     ],
+     "compute_ms_0": 201.0,
+     "check_0": {
+      "switch": 0,
+      "comps": 0,
+      "insts": 0,
+      "bytes": 0,
+      "checked": 0,
+      "world_max": 0.0,
+      "world_mean": 0.0,
+      "world_over": 0,
+      "drawn_checked": 0,
+      "drawn_max": 0.0,
+      "drawn_mean": 0.0,
+      "drawn_over": 0,
+      "s_min": 0.0,
+      "s_max": 0.0,
+      "tinted": 0,
+      "ground28": 1,
+      "worst": []
+     },
+     "info_0": {
+      "switch": 0,
+      "marked": 124,
+      "comps": 0,
+      "insts": 0,
+      "bytes": 0,
+      "buf_mb": 13079.0,
+      "tex_mb": 3747.5
+     },
+     "pictures": {
+      "points": [
+       60,
+       60
+      ],
+      "covered": 40,
+      "tops": 60,
+      "step0": 67.16,
+      "step1": 33.3,
+      "closer_share": 0.875,
+      "root_change": 40.92,
+      "top_change": 7.26,
+      "control_plants": 1.35,
+      "control_ground": 2.02,
+      "rgb_ground0": [
+       109.5,
+       125.4,
+       62.1
+      ],
+      "rgb_plants0": [
+       109.5,
+       111.3,
+       53.4
+      ],
+      "rgb_plants1": [
+       117.7,
+       128.3,
+       64.6
+      ]
+     }
+    }
+   },
+   "info": {
+    "switch": 1,
+    "marked": 124,
+    "comps": 0,
+    "insts": 0,
+    "bytes": 0,
+    "buf_mb": 13486.7,
+    "tex_mb": 3607.8
+   },
+   "fps": {
+    "on": {
+     "fps": 44.5,
+     "p95_ms": 30.3,
+     "fps_all": [
+      41.6,
+      44.5,
+      46.4
+     ],
+     "rereads": 0,
+     "info": {
+      "switch": 1,
+      "marked": 124,
+      "comps": 20,
+      "insts": 57593,
+      "bytes": 1151860,
+      "buf_mb": 13175.0,
+      "tex_mb": 3691.9
+     }
+    },
+    "off": {
+     "fps": 50.0,
+     "p95_ms": 23.4,
+     "fps_all": [
+      48.0,
+      50.0,
+      50.1
+     ],
+     "rereads": 0,
+     "info": {
+      "switch": 0,
+      "marked": 124,
+      "comps": 0,
+      "insts": 0,
+      "bytes": 0,
+      "buf_mb": 13175.9,
+      "tex_mb": 3691.9
+     }
+    },
+    "on2": {
+     "fps": 50.1,
+     "p95_ms": 23.2,
+     "fps_all": [
+      49.7,
+      50.1,
+      50.3
+     ],
+     "rereads": 0,
+     "info": {
+      "switch": 1,
+      "marked": 124,
+      "comps": 20,
+      "insts": 57593,
+      "bytes": 1151860,
+      "buf_mb": 13176.5,
+      "tex_mb": 3691.9
+     }
+    }
+   },
+   "failed": []
+  }
+ ],
+ "windows_hidden": "claude_ue5 - Unreal Editor, Message Log",
+ "square_dyn_res_found": 1,
+ "shots": [
+  "wd_bl28e_bl28_grasslands_plants_1.png",
+  "wd_bl28e_bl28_grasslands_ground_1.png",
+  "wd_bl28e_bl28_grasslands_lit_1.png",
+  "wd_bl28e_bl28_grasslands_plants_0.png",
+  "wd_bl28e_bl28_grasslands_plants_0b.png",
+  "wd_bl28e_bl28_grasslands_ground_0.png",
+  "wd_bl28e_bl28_grasslands_lit_0.png",
+  "wd_bl28e_bl28_plains_plants_1.png",
+  "wd_bl28e_bl28_plains_ground_1.png",
+  "wd_bl28e_bl28_plains_lit_1.png",
+  "wd_bl28e_bl28_plains_plants_0.png",
+  "wd_bl28e_bl28_plains_plants_0b.png",
+  "wd_bl28e_bl28_plains_ground_0.png",
+  "wd_bl28e_bl28_plains_lit_0.png",
+  "wd_bl28e_bl28_meadows_plants_1.png",
+  "wd_bl28e_bl28_meadows_ground_1.png",
+  "wd_bl28e_bl28_meadows_lit_1.png",
+  "wd_bl28e_bl28_meadows_plants_0.png",
+  "wd_bl28e_bl28_meadows_plants_0b.png",
+  "wd_bl28e_bl28_meadows_ground_0.png",
+  "wd_bl28e_bl28_meadows_lit_0.png"
+ ],
+ "error": null,
+ "saves_put_back": 1,
+ "windows_shown_again": 2
+}

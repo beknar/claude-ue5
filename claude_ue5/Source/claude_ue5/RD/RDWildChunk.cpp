@@ -229,6 +229,9 @@ void RDWildComputeChunk(const FRDWildWorld& W, FRDWChunkData& D)
 	if (D.bCollision) { D.CV = D.V; D.CT = D.T; }
 	const TArray<FVector> FineN = D.N;
 	const TArray<float> FineSlope = D.Slope;
+	// (the list of 2026-12-14's PR 14 (RDList28l.cpp): the 2 m grid's colours, for the marked plants' roots after the scatter)
+	TArray<FLinearColor> FineC28;
+	if (D.Blend28 != 0) FineC28 = D.C;
 	RDWildDrawGround16(D, Nv);
 	if (D.bGroundOnly) { D.Ms = (FPlatformTime::Seconds() - T0) * 1000.0; return; }
 	// ---- water: a surface over every quad under water (fresh, sea, hot spring), lava over the lava; a floor to wade on
@@ -677,5 +680,8 @@ void RDWildComputeChunk(const FRDWildWorld& W, FRDWChunkData& D)
 			UE_LOG(LogTemp, Warning, TEXT("RDWILDSANE28 chunk (%d, %d): %d instances of biome %d entry %d dropped (scale %s)"), D.Coord.X, D.Coord.Y, Bad, In.Biome, In.Foliage, *BadS.ToString());
 	}
 	D.Inst.RemoveAll([](const FRDWChunkData::FInst& In) { return In.X.Num() == 0; });
+	// ---- the list of 2026-12-14's PR 14 (RDList28l.cpp): every marked entry's instances (whatever laid them) given the ground's colour at
+	// their root, on the drawn triangle under it
+	if (D.Blend28 != 0 && FineC28.Num() == Nv * Nv) RDWildBlend28Chunk(W, D, FineC28);
 	D.Ms = (FPlatformTime::Seconds() - T0) * 1000.0;
 }
