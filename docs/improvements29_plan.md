@@ -332,6 +332,8 @@ Its test is `884 stutter29 -Light`.
   - The jerk is each walker's frame-to-frame speed change over its mean speed. The 95th percentile is read with the switch off and on: on, under 0.5 of off.
   - A short picture series.
 
+**Done** (2026-12-18): the stuttering line was the procession's file: its leader's distance grew in 20 cm steps of his trail, each walker behind caught up at 110 cm/s and stood, and a walker's step under 3 cm a frame played its stand clip and restarted its walk from its first frame. Now the leader's distance is continuous, each walker keeps the one before's speed and eases its gap at a bounded rate, and a walker's clip follows its distance's speed (walk from 12 cm/s, stand under 4); the townsfolk and the square's crowd drawn within 40 m (`rd.Smooth29Reach`) step every frame, their thinking still at the significance interval. `884 stutter29` (`test_b29b.json`), three runs in one session at 11:00 (off, on, off): the 95th percentile of the jerk 0.84 and 0.60 off against 0.21 on; the procession's walkers stood still in 23 % and 27 % of their frames off (5 of 6 stuttering) and in none on.
+
 ### PR 9: the square at dawn and dusk (C++ `RDList29h.cpp`)
 
 Its test is `884 dusk29 -Light`; the measure is a packaged run at 4K.

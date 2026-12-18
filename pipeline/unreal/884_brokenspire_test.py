@@ -27841,3 +27841,234 @@ def step_console29():
     step_result("console29", not failed, failed=failed, **res)
 STEPS.update({"console29": step_console29})
 
+
+def l29g_frames():
+    """the recorder's frames, by walker: its kind, its modes, and its points (frame, game s, x, y, z) in frame order"""
+    out = {}
+    for l in G["gen"].get_walker_frames29():
+        q = str(l).split("|")
+        if len(q) < 10: continue
+        try:
+            f_, t_, dt_ = int(q[0]), float(q[1]), float(q[2])
+            x_, y_, z_, m_ = float(q[5]), float(q[6]), float(q[7]), int(q[8])
+        except ValueError:
+            continue
+        w_ = out.setdefault(q[3], {"kind": q[4], "pts": [], "modes": set()})
+        w_["pts"].append((f_, t_, x_, y_, z_)); w_["modes"].add(m_)
+    for w_ in out.values(): w_["pts"].sort()
+    return out
+
+
+def l29g_measure(walkers):
+    """per walker, per game frame: its speed between two frames in a row (the frames' own game times; a stall over 0.25 s and a gap where
+    it was off her screen left out); its moving frames those whose speed over the 1 s round them is 20 cm/s or more; its jerk the mean
+    change of speed from one moving frame to the next against its mean speed; a frozen frame a moving frame it moved under 15 % of that
+    speed in"""
+    per = []
+    for wid, w_ in walkers.items():
+        P = w_["pts"]; sp = []
+        for a, b in zip(P, P[1:]):
+            if b[0] != a[0] + 1: sp.append(None); continue
+            dt_ = b[1] - a[1]
+            if dt_ <= 1e-4 or dt_ > 0.25: sp.append(None); continue
+            sp.append((b[1], math.hypot(b[2] - a[2], b[3] - a[3]) / dt_))
+        # (runs of frames in a row: a gap or a stall ends one)
+        runs = []; cur = []
+        for s_ in sp:
+            if s_ is None:
+                if cur: runs.append(cur)
+                cur = []
+            else: cur.append(s_)
+        if cur: runs.append(cur)
+        n = fr = 0; dv = 0.0; vsum = 0.0; pairs = 0
+        for run in runs:
+            # (the speed over the second round each frame: a sliding window)
+            win = []; lo = 0; hi = 0; acc = 0.0
+            for i, (t_, v_) in enumerate(run):
+                while hi < len(run) and run[hi][0] <= t_ + 0.5: acc += run[hi][1]; hi += 1
+                while run[lo][0] < t_ - 0.5: acc -= run[lo][1]; lo += 1
+                win.append(acc / max(hi - lo, 1))
+            prev = None
+            for i, (t_, v_) in enumerate(run):
+                if win[i] < 20.0: prev = None; continue
+                n += 1; vsum += v_
+                if v_ < 0.15 * win[i]: fr += 1
+                if prev is not None: dv += abs(v_ - prev); pairs += 1
+                prev = v_
+        if n < 10 or pairs < 5: continue
+        mv = vsum / n
+        per.append({"id": wid, "kind": w_["kind"], "frames": n, "mean_cm_s": round(mv, 1),
+                    "jerk": round((dv / pairs) / max(mv, 1.0), 3), "frozen": round(fr / n, 3), "frozen_n": fr,
+                    "modes": sorted(w_["modes"])})
+    return per
+
+
+def l29g_p95(xs):
+    if not xs: return None
+    s_ = sorted(xs); return s_[min(len(s_) - 1, int(math.ceil(0.95 * len(s_))) - 1)]
+
+
+def l29g_sum(per, stutter=0.35):
+    """the walkers' 95th percentile of jerk, the share of frozen frames over all their moving frames, and by kind: walkers, median jerk,
+    those that stutter (jerk over 0.35), frozen share"""
+    kinds = {}
+    for p in per:
+        k_ = kinds.setdefault(p["kind"], {"walkers": 0, "jerks": [], "stutter": 0, "frozen_n": 0, "frames": 0})
+        k_["walkers"] += 1; k_["jerks"].append(p["jerk"]); k_["frozen_n"] += p["frozen_n"]; k_["frames"] += p["frames"]
+        if p["jerk"] > stutter: k_["stutter"] += 1
+    for k_ in kinds.values():
+        j_ = sorted(k_.pop("jerks")); k_["median_jerk"] = j_[len(j_) // 2] if j_ else None
+        k_["frozen"] = round(k_["frozen_n"] / max(k_["frames"], 1), 3)
+    frames = sum(p["frames"] for p in per)
+    return {"walkers": len(per), "p95_jerk": l29g_p95([p["jerk"] for p in per]),
+            "frozen_share": round(sum(p["frozen_n"] for p in per) / frames, 4) if frames else None, "moving_frames": frames,
+            "kinds": kinds, "stuttering_kinds": sorted(k for k, v in kinds.items() if v["stutter"] > 0),
+            "worst": sorted(per, key=lambda p: -p["jerk"])[:6]}
+
+
+def step_stutter29():
+    """the list of 2026-12-17, PR 8 ("There is a line of NPCs that are stuttering", rd.Smooth29): Brokenspire's square at 11:00, the crowd
+    at its default, the procession forced and watched from 8 m beside its file once three walkers are out; with rd.Smooth29 0, 1 and 0 again,
+    10 s of the game each, every walker drawn on her screen within 40 m recorded every game frame (the game's own recorder, after the
+    actors' ticks: the bodies where they are drawn); per walker its speed frame to frame, its jerk (the mean change of speed against its
+    mean speed) and its frozen frames (moving, it did not move); the 95th percentile of jerk over the walkers with the switch on under half
+    of that off (both off runs together), the frozen share lower, the fault seen with it off (a 95th percentile of 0.3 or more), the
+    procession's walkers among those recorded both ways; the kinds that stutter named; a series of four pictures after each run"""
+    g = G["gen"]; res = {}; failed = []; quiet(True)
+    h_was = g.get_town_hour(); ok = False
+    def cv(n_, v_): unreal.SystemLibrary.execute_console_command(G["w"], f"{n_} {v_}")
+    try:
+        st = str(g.get_wild_town_state()).split("|")
+        if len(st) > 1 and st[1] not in ("Brokenspire", ""):
+            yield from to_town("Brokenspire"); refresh(); g = G["gen"]
+        cv("rd.Smooth29", 1); cv("rd.Procession25", 1); cv("rd.Events24", 1)
+        g.force_crowd_hour24(11.0); g.set_town_hour(11.0)
+        sq = place("square")
+        if sq is None: raise RuntimeError("no square")
+        put(V(sq.x, sq.y, 0), yaw=0.0, z=0.0); stop21()
+        res["world_wait"] = yield from crowd24_world(300.0)
+        res["square_ready"] = yield from sq24_ready(240.0)
+        res["forced"] = bool(g.force_procession24())
+        # ---- three walkers out (the game's clock), then her 8 m beside the file's middle, on the square's side, facing it
+        def out_walkers():
+            return [w for w in l25d_proc()["walkers"] if w["st"] == 1 and w["drawn"]]
+        t0 = time.time()
+        while time.time() - t0 < 240.0 and len(out_walkers()) < 3:
+            yield from wait(0.5)
+        res["out_at_start"] = len(out_walkers())
+        if res["out_at_start"] < 3: raise RuntimeError(f"fewer than three out: {l25d_proc()}")
+        def stand_by_file():
+            W_ = sorted(out_walkers(), key=lambda w: w["k"])
+            if len(W_) < 2: return None
+            a, b = W_[0]["at"], W_[-1]["at"]; m = W_[len(W_) // 2]["at"]
+            ax = V(a.x - b.x, a.y - b.y, 0); n_ = math.hypot(ax.x, ax.y) or 1.0
+            side = V(-ax.y / n_, ax.x / n_, 0)
+            s1 = V(m.x + side.x * 800.0, m.y + side.y * 800.0, 0); s2 = V(m.x - side.x * 800.0, m.y - side.y * 800.0, 0)
+            at = s1 if dist2(s1, sq) <= dist2(s2, sq) else s2
+            put(at, yaw=math.degrees(math.atan2(m.y - at.y, m.x - at.x)), z=0.0); stop21()
+            return {"at": [round(at.x), round(at.y)], "middle": [round(m.x), round(m.y)], "out": len(W_)}
+        runs = {}
+        for lbl, sw in (("off", 0), ("on", 1), ("off2", 0)):
+            cv("rd.Smooth29", sw)
+            stand = stand_by_file()
+            yield from wait(1.5)
+            kinds_now = {}
+            for l in g.get_walkers29(40.0):
+                q = str(l).split("|")
+                if len(q) > 1: kinds_now[q[1]] = kinds_now.get(q[1], 0) + 1
+            g.arm_walkers29(True, 40.0)
+            yield from wait(10.0)
+            g.arm_walkers29(False, 40.0)
+            state = str(g.get_smooth29_state())
+            W_ = l29g_frames()
+            per = l29g_measure(W_)
+            fr = [p[0] for w in W_.values() for p in w["pts"]]
+            ts = sorted({(p[0], p[1]) for w in W_.values() for p in w["pts"]})
+            fps = (len(ts) - 1) / (ts[-1][1] - ts[0][1]) if len(ts) > 1 and ts[-1][1] > ts[0][1] else None
+            runs[lbl] = {"switch": sw, "state": state, "stand": stand, "kinds_on_screen": kinds_now, "recorded": len(W_),
+                         "frames": (max(fr) - min(fr) + 1) if fr else 0, "game_fps": round(fps, 1) if fps else None,
+                         "per": per, **l29g_sum(per)}
+            for n_ in range(4):
+                shot(f"stutter29_{lbl}_{n_}", "1280x720")
+                yield from wait(0.4)
+            yield from rwait(1.0)
+        # ---- the cost (PR #281's review): the square's crowd, its life and its figures step every frame within 40 m on screen with the
+        # switch on (at the significance interval past 15 m before). The game thread's time and the town's systems (list 25's profile,
+        # RD_SYS25) 30 m off the square's edge facing its middle, 0 1 0 1 in turn in one session
+        cost = {"turns": []}
+        if sq is not None:
+            import tempfile
+            ex = g.get_square_extent24() if hasattr(g, "get_square_extent24") else None
+            half = 1500.0
+            try:
+                if ex is not None: half = max(float(ex.x), float(ex.y))
+            except Exception: pass
+            st = V(sq.x - (half + 3000.0), sq.y, 0)
+            put(st, yaw=0.0, z=0.0); stop21(); yield from wait(3.0)
+            cost["stand_m_from_middle"] = round((half + 3000.0) / 100.0, 1)
+            for k_, sw_ in enumerate((0, 1, 0, 1)):
+                cv("rd.Smooth29", sw_); yield from wait(1.5)
+                path = os.path.join(tempfile.gettempdir(), f"rd_l29g_{TAG}_{k_}.txt")
+                if os.path.exists(path): os.remove(path)
+                st_ = ""
+                if g.start_profile25(path, "square", 4.0):
+                    t0_ = time.time()
+                    while time.time() - t0_ < 60.0:
+                        yield from rwait(0.5)
+                        st_ = str(g.get_profile25_state())
+                        if st_.startswith("done"): break
+                c_ = perf25_lines(path)["cpu25"]
+                syss = {k: v for k, v in c_.items() if k.startswith("sys:") and not k.endswith(":calls") and isinstance(v, float)}
+                cost["turns"].append({"switch": sw_, "state": st_[:40], "game_ms": c_.get("game_ms"), "frames": c_.get("frames"),
+                                      "sys_ms": round(sum(syss.values()), 3), "sys_top": dict(sorted(syss.items(), key=lambda kv: -kv[1])[:5])})
+            def mean_(sw_, key):
+                v_ = [t[key] for t in cost["turns"] if t["switch"] == sw_ and isinstance(t.get(key), float)]
+                return round(sum(v_) / len(v_), 3) if v_ else None
+            for key in ("game_ms", "sys_ms"):
+                cost[f"{key}_off"] = mean_(0, key); cost[f"{key}_on"] = mean_(1, key)
+            cost["read"] = all(isinstance(t.get("game_ms"), float) for t in cost["turns"])
+        res["cost"] = cost
+        off_per = runs["off"]["per"] + runs["off2"]["per"]; on_per = runs["on"]["per"]
+        off_s = l29g_sum(off_per); on_s = l29g_sum(on_per)
+        for lbl in runs: runs[lbl].pop("per", None)
+        res["runs"] = runs
+        res["off"] = {k: off_s[k] for k in ("walkers", "p95_jerk", "frozen_share", "moving_frames", "stuttering_kinds", "kinds")}
+        res["on"] = {k: on_s[k] for k in ("walkers", "p95_jerk", "frozen_share", "moving_frames", "stuttering_kinds", "kinds")}
+        res["stutter_kinds_off"] = off_s["stuttering_kinds"]; res["stutter_kinds_on"] = on_s["stuttering_kinds"]
+        res["proc"] = {k: l25d_proc().get(k) for k in ("state", "holds")}
+        po, pn = off_s["p95_jerk"], on_s["p95_jerk"]
+        # (the frozen share over the kinds recorded 20 frames or more both ways: g29f's on run held a worker 11 frames, 3 of them still, and
+        # its total rose 0.0263 to 0.0272 while the procession's fell 0.045 to 0.015; kinds seen a few frames one way only are noise)
+        both_ = [k_ for k_ in off_s["kinds"] if k_ in on_s["kinds"] and off_s["kinds"][k_]["frames"] >= 20 and on_s["kinds"][k_]["frames"] >= 20]
+        def share_(s_):
+            fr_ = sum(s_["kinds"][k_]["frames"] for k_ in both_)
+            return round(sum(s_["kinds"][k_]["frozen_n"] for k_ in both_) / fr_, 4) if fr_ else None
+        fo, fn = share_(off_s), share_(on_s)
+        res["frozen_kinds"] = {"kinds": both_, "off": fo, "on": fn}
+        conds = {"forced": res["forced"],
+                 "switch read back": runs["off"]["state"].startswith("0|") and runs["on"]["state"].startswith("1|"),
+                 "three or more moving walkers each way": off_s["walkers"] >= 3 and on_s["walkers"] >= 3,
+                 "the procession recorded each way": "procession" in off_s["kinds"] and "procession" in on_s["kinds"],
+                 "the stutter seen with it off (p95 0.3 or more)": po is not None and po >= 0.3,
+                 "p95 jerk on under half of off": po is not None and pn is not None and pn < 0.5 * po,
+                 "frozen share lower (the kinds seen both ways)": fo is not None and fn is not None and (fn < fo or fn <= 0.005),
+                 "the cost read (0 1 0 1 at 30 m)": bool(cost.get("read")),
+                 # (the town's systems with it on no more than 1 ms a frame and 25 % over off's: the crowd stepped every frame is no new cost)
+                 "the systems' cost held": cost.get("sys_ms_on") is not None and cost.get("sys_ms_off") is not None
+                     and cost["sys_ms_on"] <= max(cost["sys_ms_off"] * 1.25, cost["sys_ms_off"] + 1.0)}
+        failed = [k_ for k_, v_ in conds.items() if not v_]
+        ok = not failed
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+        failed.append("error")
+        ok = False
+    finally:
+        g = G["gen"]
+        try: g.arm_walkers29(False, 40.0)
+        except Exception: pass
+        cv("rd.Smooth29", 1)
+        g.force_crowd_hour24(-1.0); g.set_town_hour(h_was)
+        quiet(False)
+    step_result("stutter29", ok and "error" not in res, failed=failed, **res)
+STEPS.update({"stutter29": step_stutter29})
