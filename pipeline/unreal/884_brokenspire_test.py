@@ -27846,6 +27846,7 @@ STEPS.update({"console29": step_console29})
 EDGE29_RES = "1280x720"
 EDGE29_OUT_M = 12.0          # (she stands this far outside the section's edge, on the farms' side, looking in across it)
 EDGE29_OFF_MIN = 3.0         # (rd.EdgeBlend29 0: the edge's step at least this many times the steps either side: the line seen)
+# (g29f: the colours met across the edge on every side (5 rows each way 3 to 6 apart) and the ratio still read 4.2 to 6.0 on three: a line 3 rows dark (-X, -Y) or light (+X) at the edge's row, fading over the 2 m out to the chunk's next vertex: the rim's normals leant toward the hole's sunk ground, the chunks' Edge29Rim since)
 EDGE29_ON_MAX = 4.0          # (rd.EdgeBlend29 1: no more than this (b29b measured 1.7 to 3.9 on the sides whose edge is the ground alone, 8 to 16 off)
 EDGE29_RGB_ON = 10.0         # (or the ground's colour either side of the edge within this (0-255, summed over r, g, b): a crop field's own edge on the line
                              # (b29b's minus_x: oats to the edge, 156,183,144 against 155,183,140 on) keeps its step whatever the ground does)

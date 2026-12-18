@@ -19,6 +19,12 @@
 // the band's triangles. The world's samples are taken on the thread pool (a hundred thousand or so a town), the band made on the game thread
 // when they are in. rd.EdgeBlend29 0 gives the town ground its triangles back and hides the band at once: the hard edge as before.
 //
+// The rim (g29f: the colours met across the edge on every side, and a line 2 m wide still lay along it, dark on the -X and -Y sides, light
+// on +X): the chunks' ground outside the hole took its normals from the sunk heights, so the vertex on the square's edge leant ~30 degrees
+// toward the 2.2 m drop 2 m inside it and the strip out to the next vertex was lit as a slope. With rd.EdgeBlend29 1 as a chunk's job is
+// asked (WildTownHole stamps FRDWChunkData::Edge29Rim) the ground outside the hole and on its rim takes its normals from the land's own
+// heights (RDWildComputeChunk); a chunk made before the switch changed keeps the normals it was made with.
+//
 // Inside the wall nothing changes. The plants are not part of it: the wilds' plants still stop 6 m past the square's edge (RDWildChunk.cpp's
 // town cut) and the town grows none of its own grass outside its wall.
 #include "RD/RDDungeonGenerator.h"
@@ -176,6 +182,7 @@ static void RDE29Compute(FRDEdge29Job& J)
 }
 
 static bool RDEdgeBlend29On() { return CVarRDEdgeBlend29.GetValueOnGameThread() != 0; }
+int32 RDEdgeBlend29Switch() { return CVarRDEdgeBlend29.GetValueOnAnyThread(); }
 
 // ================================================================================================ the section's side
 void ARDSection::ResetEdge29()

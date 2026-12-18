@@ -151,6 +151,10 @@ struct FRDWChunkData
 	bool bTownHole = false;
 	FVector2D TownAt = FVector2D::ZeroVector;
 	double TownHalfM = 252.0;
+	/** (the list of 2026-12-17's PR 6, RDList29e.cpp) rd.EdgeBlend29 as the job was asked (WildTownHole, on the game thread): 1 the normals
+	 *  of the ground outside the hole and on its rim from the land's own heights, not the sunk ones (the rim's normals had tilted ~30
+	 *  degrees toward the sunk ground: a 2 m strip lit apart along the town's square, the line the band left, g29f); 0 as before */
+	int32 Edge29Rim = 0;
 	// the ground (positions relative to the chunk's corner, cm)
 	TArray<FVector> V, N;
 	TArray<int32> T;
@@ -355,6 +359,8 @@ struct FRDWStream
 void RDWildComputeChunk(const FRDWildWorld& W, FRDWChunkData& D);
 /** (PR 6, RDList28d.cpp) rd.Ground28 (1 by default; 0: the ground's new layers at 0 and the field rows as before) */
 int32 RDWildGround28Switch();
+/** (the list of 2026-12-17's PR 6, RDList29e.cpp) rd.EdgeBlend29 (1 by default) */
+int32 RDEdgeBlend29Switch();
 /** (PR 6) the new layers at a point from the world's functions: its sample, the distance to the nearest fresh water (m: a lake, a river,
  *  a pond, a marsh pool; FreshM capped at the search's reach) */
 FRDWGroundLayers28 RDWildGround28Weights(const FRDWildWorld& W, const FRDWSample& Q, double X, double Y, float FreshM);
