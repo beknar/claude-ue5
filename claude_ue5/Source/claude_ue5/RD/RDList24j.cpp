@@ -81,7 +81,7 @@ namespace
 // (the list of 2026-12-17, PR 2 (RDList29a.cpp): a wall piece with posts set on the ground, its height squeezed under the eaves; false: its
 // posts cannot stand there (OutWhy))
 bool RDAwningStand29(const ARDDungeonGenerator* G, const ARDSection* S, const AActor* Self, FName Piece, float Yaw, const FVector& WallAt, int32 Storeys,
-	TFunctionRef<bool(const FVector&)> FootFree, FVector& InOutAt, FVector& OutScale, FString& OutWhy);
+	TFunctionRef<bool(const FVector&, FString&)> FootFree, FVector& InOutAt, FVector& OutScale, FString& OutWhy);
 
 bool RDClutter24On() { return CVarRDClutter24.GetValueOnGameThread() != 0; }
 bool RDAnimals24On() { return CVarRDAnimals24.GetValueOnGameThread() != 0; }
@@ -723,7 +723,7 @@ void ARDSquareLife24::LayClutter()
 				// flat things keep off and off the solid pieces (RDList29a.cpp; rd.Awning29 0 hangs it at its height as before))
 				FVector Sc29(1.f); FString Why29;
 				if (!RDAwningStand29(G, S, this, Pc, RDJ24Yaw(WOut[Wi]), WAt[Wi], B.Storeys,
-					[&](const FVector& Foot29) { return S->Clutter24Why(Foot29, 15.f, true).IsEmpty() && ApartFrom(Foot29, 15.f, true); }, At, Sc29, Why29))
+					[&](const FVector& Foot29, FString& FootWhy29) { FootWhy29 = S->Clutter24Why(Foot29, 15.f, true); if (FootWhy29.IsEmpty() && !ApartFrom(Foot29, 15.f, true)) FootWhy29 = TEXT("a solid piece"); return FootWhy29.IsEmpty(); }, At, Sc29, Why29))
 				{ Refuse(Why29); continue; }
 				AddWant(FName(K.Name), Pc, At, FRotator(0.f, RDJ24Yaw(WOut[Wi]), 0.f), Sc29, 0.f, 5, false, 0.f);
 				++Made;
