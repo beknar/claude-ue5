@@ -468,3 +468,7 @@ Every rule a switch on the generator ("Mistward2" category), on in Mistward and 
 - **A door still swinging at the save is compared by its target**: four doors opened just before the save stood at 3 degrees with their target open; the load lays them where their swing ends (95 degrees), and a27a read them as wrong. Compare the target, the angle only for doors at rest, and count the doors opened against those still open at the save.
 - **A switch at 0 must show the fault, or the step says NOT SHOWN**: with `rd.KeepTaken27 0` nothing taken came back either (the index keys held in the case the step made); the record says so (`fault_shown`) rather than claim the keys fixed it.
 - **A line split on its display text cuts a field that holds the separator**: the save cards split "<name>: <place>, <date>" at the first ", ", and a place "the wilds: Forest, 3 km from Brokenspire" lost its half. Read the menu line's own fields.
+
+## The list of 2026-12-17, PR 17: blunt weapons (`979 blunt`, `RD/RDList29w.cpp`, `868 blunt29`)
+
+- **Relaxing a chain's links leaves it long in a fast swing**: eight relaxations of the flail's links left a fast swing's chain 2.75 cm over its links' length (round h29h, `flail_no_stretch`). A last pass from the haft out puts each link at its length, each point moved along its own link so the swing's shape is kept; round i29h read no stretch.
