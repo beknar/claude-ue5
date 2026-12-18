@@ -16007,6 +16007,11 @@ STEPS["pcg28"] = step_pcg28
 # ------------------------------------------------------------------------------------------------ the list of 2026-12-17, PR 19: loot tied to each place
 PL29_BATCH = 9          # (the 54 kinds (34 structures, then 20 ruins) in six batches: placeloot29=<1..6>, or placeloot29=<kind>+<kind>)
 PL29_OLD_TRIES = 2          # (kinds a batch that look for a second place of theirs when their own has one chest only)
+# (run h29d: a place's chest also takes the other PRs' finds on streams of their own after its place's part: PR 22's potions, PR 23's wards
+# (the cave's and aerie's "Rune Blank"), PR 25's rewards. The step judges the place's part alone, so those are off while it runs)
+PL29_OTHERS = ("rd.Potions29", "rd.Wards29", "rd.Rewards29")
+# (run h29d: the ice cave's chest named nothing from 1.1 m +X (F "", her place not recorded): the stands tried in turn, each read back)
+PL29_STANDS = ((110.0, 0.0), (-110.0, 0.0), (0.0, 110.0), (0.0, -110.0), (80.0, 80.0), (-80.0, -80.0), (80.0, -80.0), (-80.0, 80.0))
 
 
 def pl29_kinds(g):
@@ -16040,17 +16045,30 @@ def pl29_visit(g, at):
 
 
 def pl29_open(g, b):
-    """F on one chest from 1.1 m before it; what she holds after against before, item by item (the measure: what she was given)"""
+    """F on one chest from a stand round it; what she holds after against before, item by item (the measure: what she was given). The
+    stands are tried in turn (PL29_STANDS): she is put there, stopped, and her place read back; F is pressed only where she stayed within
+    F's reach of the chest (180 cm in plan, 210 cm in height: WildDoorNear's 190 and 220), and the next stand tried when F named nothing.
+    Every try is recorded (her distance and height off the chest, the prompt, F's answer)"""
     c = cb(); names = G["pl29_names"]
     before = {n: c.get_item_count(n) for n in names}
-    G["pawn"].set_actor_location(V(b["x"] + 110.0, b["y"], b["z"] + 100.0), False, True); yield from rwait(0.6)
-    f0 = str(g.interact_nearest(G["pawn"].get_actor_location())); yield from rwait(0.8)
+    f0 = ""; tries = []
+    for dx, dy in PL29_STANDS:
+        put(V(b["x"] + dx, b["y"] + dy, 0), yaw=math.degrees(math.atan2(-dy, -dx)), z=b["z"])
+        G["pawn"].get_movement_component().stop_movement_immediately(); yield from rwait(0.6)
+        q = G["pawn"].get_actor_location()
+        tr = {"stand": [dx, dy], "d_cm": round(math.hypot(q.x - b["x"], q.y - b["y"])), "dz_cm": round(q.z - b["z"]),
+              "prompt": str(g.describe_nearest(q))}
+        tries.append(tr)
+        if tr["d_cm"] >= 180 or abs(tr["dz_cm"]) >= 210: continue
+        f0 = str(g.interact_nearest(q)); tr["f"] = f0; yield from rwait(0.8)
+        if f0: break
     got = {}
     for n in names:
         d = c.get_item_count(n) - before[n]
         if d: got[n] = d
     for n, d in got.items(): G["pl29_got"][n] = G["pl29_got"].get(n, 0) + d
-    return {"key": b["key"], "f": f0, "got": got, "last": str(g.get_last_place_loot29()), "noted": str(g.get_place_box_kind29(b["key"]))}
+    return {"key": b["key"], "f": f0, "got": got, "last": str(g.get_last_place_loot29()), "noted": str(g.get_place_box_kind29(b["key"])),
+            "tries": tries}
 
 
 def pl29_judge(o, head, allowed, flag):
@@ -16069,7 +16087,8 @@ def step_placeloot29():
     nearest place of the kind visited and its first chest opened by F with rd.PlaceLoot29 1: the chest noted for its kind, the last place
     line its own (flag 1), and every thing she was given (what she holds after against before, item by item) on the kind's list, a recipe
     (its '@recipe') or the structure's named ring; then a second chest (of the same place, else of a second place of the kind for the first
-    two kinds of the batch that need one) opened with rd.PlaceLoot29 0: flag 0 and every thing given on the place's old string. The switch,
+    two kinds of the batch that need one) opened with rd.PlaceLoot29 0: flag 0 and every thing given on the place's old string. The other
+    finds a chest takes after its place's part (PL29_OTHERS: the potions', wards' and rewards' streams) are off while it runs. The switches,
     and what she was given, put back in the finally"""
     g = G["gen"]; res = {"kinds": {}}; quiet(True)
     yield from wait_ready(90)
@@ -16077,7 +16096,13 @@ def step_placeloot29():
     except Exception: sw0 = 1
     res["switch_found"] = sw0
     G["pl29_got"] = {}
+    others0 = {}
+    for cv in PL29_OTHERS:
+        try: others0[cv] = unreal.SystemLibrary.get_console_variable_int_value(cv)
+        except Exception: others0[cv] = 1
+    res["others_found"] = dict(others0)
     try:
+        for cv in PL29_OTHERS: unreal.SystemLibrary.execute_console_command(G["w"], f"{cv} 0")
         its = list(g.get_editor_property("items"))
         G["pl29_names"] = [str(i.get_editor_property("name")) for i in its]
         recipes = {str(i.get_editor_property("name")) for i in its if i.get_editor_property("kind") == unreal.RDItemKind.RECIPE}
@@ -16148,6 +16173,9 @@ def step_placeloot29():
     finally:
         try: unreal.SystemLibrary.execute_console_command(G["w"], f"rd.PlaceLoot29 {sw0}")
         except Exception: pass
+        for cv, v0 in others0.items():
+            try: unreal.SystemLibrary.execute_console_command(G["w"], f"{cv} {v0}")
+            except Exception: pass
         try:
             c = cb(); back = {}
             for n, d in G.pop("pl29_got", {}).items():
