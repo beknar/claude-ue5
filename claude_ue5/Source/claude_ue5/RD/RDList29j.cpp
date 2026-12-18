@@ -13,8 +13,12 @@
 //     here): a splash where she (RDWild11.cpp), a monster or the horse comes into water; her wake and the horse's while they move in it;
 //     a stream on each steep run of a river (12 m runs, WaterStreamSlope29) and a fall where a river drops WaterFallDrop29 in a run; the
 //     hot springs' steam; the rain's impacts on the water round her (the harbour, lakes, rivers, ponds and the marsh pools) while it
-//     rains; a spray over the cities' fountains (Vel Morrath's and Heaven's). All near her (WaterFxReach29), capped by kind, from a pool
-//     of components (a splash from Niagara's own pool).
+//     rains; a spray over the cities' fountains (Vel Morrath's and Heaven's). All near her (WaterFxReach29), capped by kind (the fountains
+//     by rd.WaterFountainMax29), from a pool of components: one no longer wanted is deactivated and its particles die out, a component is
+//     taken again only once its system has ended, and one playing keeps its place until a newcomer is 15 % nearer (the review of PR #283);
+//     the splashes and the rain's impacts are Niagara's own pool's, each played to its end.
+//   - The review of PR #283: a save records the world it was made in (version 8 with the pools, 7 without: URDSaveGame::WorldVersionFor29),
+//     and the test's SetMarsh29World flips the flag only once no chunk, regrid or far land job is in flight (TryFlipMarsh29).
 //   - NOT DONE (item 8 of the plan's review): the wells (still water: the pack has no system for it), the dungeons' fountain rooms
 //     (their heal, speed and mana fountains keep their own effects, Mistward2), the sewers' channels and the caves' flooded tunnels
 //     (other levels, with no water face the generator records to lay an effect on).
@@ -44,12 +48,15 @@ namespace
 		TEXT("The marshes' pools of the list of 2026-12-17 (wider, deeper, in the walked ground; their wet spots) when the wilds' world is made (1), or list 28's marshes (0: the world as before; read at the world's making)"));
 	TAutoConsoleVariable<int32> CVarRDWaterFx29(TEXT("rd.WaterFx29"), 1,
 		TEXT("Nature Water FX's effects at the wilds' water: splashes, wakes, streams, falls, steam, rain impacts, fountains (1), or none (0)"));
+	TAutoConsoleVariable<int32> CVarRDWaterFountainMax29(TEXT("rd.WaterFountainMax29"), 4,
+		TEXT("The cities' fountains' sprays playing at once near her, the nearest (as the rivers', springs' and rain's are capped; the review of PR #283)"));
 
 	thread_local int32 GRDL29jNoMarsh = 0;
 
 	constexpr float RDL29jPoolThr = -0.05f;          // (the pools' noise under this is still water: about a third of a whole marsh)
 	constexpr int32 RDL29jPoolMax = 48;               // (the pool's components at most)
 	constexpr float RDL29jRunM = 12.f;                // (a river's run: a fall's drop and a stream's slope are read over it)
+	constexpr double RDL29jHyst = 1.15;               // (the review of PR #283: one playing keeps its place until a newcomer is this much nearer, or it is this much past the reach)
 
 	const FName RDL29jStream(TEXT("stream")), RDL29jFall(TEXT("fall")), RDL29jSteam(TEXT("steam")), RDL29jRain(TEXT("rain")), RDL29jFountain(TEXT("fountain"));
 	const FName RDL29jWake(TEXT("wake")), RDL29jWakeHorse(TEXT("wake_horse")), RDL29jSplash(TEXT("splash"));
@@ -65,27 +72,54 @@ namespace
 		FName Kind; uint64 Key = 0; FVector P = FVector::ZeroVector; float Yaw = 0.f; float Scale = 1.f; UNiagaraSystem* Sys = nullptr; double D2 = 0.0;
 	};
 
-	/** the nearest N of a kind (by D2) kept */
-	void RDL29jCap(TArray<FRDL29jWant>& A, int32 N)
+	/** the nearest N of a kind (by D2) kept; one playing now (Live) counts as RDL29jHyst times nearer, so two near the cap's edge do not swap
+	 *  at every look (the review of PR #283) */
+	void RDL29jCap(TArray<FRDL29jWant>& A, int32 N, const TSet<uint64>& Live)
 	{
-		A.Sort([](const FRDL29jWant& X, const FRDL29jWant& Y) { return X.D2 < Y.D2; });
+		auto Eff = [&Live](const FRDL29jWant& X) { return Live.Contains(X.Key) ? X.D2 / (RDL29jHyst * RDL29jHyst) : X.D2; };
+		A.Sort([&Eff](const FRDL29jWant& Xa, const FRDL29jWant& Xb) { return Eff(Xa) < Eff(Xb); });
 		if (A.Num() > FMath::Max(0, N)) A.SetNum(FMath::Max(0, N));
 	}
 
+	/** within the reach (D2 in square metres); one playing now kept to RDL29jHyst times the reach */
+	bool RDL29jInReach(uint64 Key, double D2, double Reach, const TSet<uint64>& Live)
+	{
+		const double R = Live.Contains(Key) ? Reach * RDL29jHyst : Reach;
+		return D2 <= R * R;
+	}
+
+	/** a rain impact spawned from Niagara's pool still ours: alive, of the rain's system, where it was put (the pool gives a finished one to
+	 *  any other spawn) */
+	UNiagaraComponent* RDL29jRainOurs(const TWeakObjectPtr<UNiagaraComponent>& Cw, const FVector& At, const UNiagaraSystem* Sys)
+	{
+		UNiagaraComponent* C = Cw.Get();
+		if (!C || !Sys || !C->IsActive() || C->GetAsset() != Sys || FVector::DistSquared(C->GetComponentLocation(), At) > 4.0) return nullptr;
+		return C;
+	}
+
 	/** a river's runs from its first point (the same windows at every call: the keys stay): each run's first and last point, length and
-	 *  drop (m) */
+	 *  drop (m). The river's last run shorter than half a run is merged into the run before it, or left out where it is the river's only
+	 *  one (the review of PR #283: a few metres' leftover passed the slope test on a small drop) */
 	template <typename F> void RDL29jRuns(const FRDWildWorld::FRiver& R, F&& Fn)
 	{
 		const int32 Np = R.P.Num();
-		int32 I = 0;
+		int32 I = 0, Pi = -1, Pj = -1;
+		double Pl = 0.0;
 		while (I + 1 < Np)
 		{
 			double L = 0.0; int32 J = I;
 			while (J + 1 < Np && L < RDL29jRunM) { L += FVector2D::Distance(R.P[J], R.P[J + 1]); ++J; }
 			if (J == I || L < 0.5) break;
-			Fn(I, J, L, R.S[I] - R.S[J]);
+			if (J + 1 >= Np && L < 0.5 * RDL29jRunM)
+			{
+				if (Pi >= 0) { Pj = J; Pl += L; }
+				break;
+			}
+			if (Pi >= 0) Fn(Pi, Pj, Pl, R.S[Pi] - R.S[Pj]);
+			Pi = I; Pj = J; Pl = L;
 			I = J;
 		}
+		if (Pi >= 0) Fn(Pi, Pj, Pl, R.S[Pi] - R.S[Pj]);
 	}
 }
 
@@ -264,8 +298,12 @@ void ARDDungeonGenerator::TickWaterFx29(float Dt, const FVector& Her)
 	WaterFxClock29 -= Dt;
 	if (WaterFxClock29 > 0.f) return;
 	WaterFxClock29 = 0.35f;
+	const float Now = Wd->GetTimeSeconds();
 	TArray<FRDL29jWant> Want;
 	WaterFxCand29.Reset();
+	// (the review of PR #283: the keys playing now, kept a margin past the reach and the caps)
+	TSet<uint64> Live;
+	for (const uint64 Lk : WaterFxKey29) if (Lk != 0) Live.Add(Lk);
 	if (bOn)
 	{
 		const FVector2D H2(Her.X / 100.0, Her.Y / 100.0);
@@ -290,38 +328,39 @@ void ARDDungeonGenerator::TickWaterFx29(float Dt, const FVector& Her)
 		for (int32 Ri = 0; Ri < W.Rivers.Num(); ++Ri)
 		{
 			const FRDWildWorld::FRiver& R = W.Rivers[Ri];
-			if (!R.Box.ExpandBy(Reach + 50.0).IsInside(H2)) continue;
+			if (!R.Box.ExpandBy(Reach * RDL29jHyst + 50.0).IsInside(H2)) continue;
 			RDL29jRuns(R, [&](int32 I, int32 J, double L, float Drop)
 			{
 				const bool bFall = Drop >= WaterFallDrop29, bStream = !bFall && Drop / (float)L >= WaterStreamSlope29;
 				if (!bFall && !bStream) return;
 				const FVector2D Pt = bFall ? R.P[I] : (R.P[I] + R.P[J]) * 0.5;
 				const double D2 = FVector2D::DistSquared(Pt, H2);
-				if (D2 > Reach * Reach) return;
+				const uint64 Kx = RDL29jKey(bFall ? 1 : 2, (uint32)Ri, (uint32)I);
+				if (!RDL29jInReach(Kx, D2, Reach, Live)) return;
 				const FVector Pw(Pt.X * 100.0, Pt.Y * 100.0, 0.0);
 				if (IsInLoadedTown(Pw)) return;
 				FRDWSample Q; W.Sample(Pt.X, Pt.Y, Q, true);
 				if (Q.WaterKind == 0 || Q.Lava > 0.3f) return;
 				const FVector2D Dir = (R.P[J] - R.P[I]).GetSafeNormal();
-				FRDL29jWant Wn; Wn.D2 = D2; Wn.P = FVector(Pw.X, Pw.Y, W.ToZ(Q.Water) + 3.f); Wn.Yaw = FMath::RadiansToDegrees(FMath::Atan2(Dir.Y, Dir.X));
+				FRDL29jWant Wn; Wn.D2 = D2; Wn.Key = Kx; Wn.P = FVector(Pw.X, Pw.Y, W.ToZ(Q.Water) + 3.f); Wn.Yaw = FMath::RadiansToDegrees(FMath::Atan2(Dir.Y, Dir.X));
 				const float Wm = R.W.IsValidIndex(I) ? R.W[I] : 8.f;
 				if (bFall)
 				{
 					const bool bBig = WaterFallBig29 && (Wm > 20.f || Drop > 5.f);
-					Wn.Kind = RDL29jFall; Wn.Key = RDL29jKey(1, (uint32)Ri, (uint32)I); Wn.Sys = bBig ? WaterFallBig29.Get() : WaterFall29.Get();
+					Wn.Kind = RDL29jFall; Wn.Sys = bBig ? WaterFallBig29.Get() : WaterFall29.Get();
 					Wn.Scale = WaterFallScale29 * FMath::Clamp(FMath::Max(Wm / 10.f, Drop / 4.f), 0.6f, 3.f);
 					if (Wn.Sys) Falls.Add(Wn);
 				}
 				else
 				{
-					Wn.Kind = RDL29jStream; Wn.Key = RDL29jKey(2, (uint32)Ri, (uint32)I); Wn.Sys = WaterStream29.Get();
+					Wn.Kind = RDL29jStream; Wn.Sys = WaterStream29.Get();
 					Wn.Scale = WaterStreamScale29 * FMath::Clamp(Wm / 8.f, 0.5f, 2.5f);
 					if (Wn.Sys) Streams.Add(Wn);
 				}
 			});
 		}
 		WaterFxCand29.Add(RDL29jFall, Falls.Num()); WaterFxCand29.Add(RDL29jStream, Streams.Num());
-		RDL29jCap(Falls, WaterFallMax29); RDL29jCap(Streams, WaterStreamMax29);
+		RDL29jCap(Falls, WaterFallMax29, Live); RDL29jCap(Streams, WaterStreamMax29, Live);
 		Want.Append(Falls); Want.Append(Streams);
 		// ---- the hot springs' steam
 		if (WaterSteam29)
@@ -332,75 +371,100 @@ void ARDDungeonGenerator::TickWaterFx29(float Dt, const FVector& Her)
 				const FRDWildWorld::FLake& Pd = W.Ponds[Pi];
 				if (Pd.Kind != 6) continue;
 				const double D2 = FVector2D::DistSquared(Pd.C, H2);
-				if (D2 > Reach * Reach) continue;
-				FRDL29jWant Wn; Wn.Kind = RDL29jSteam; Wn.Key = RDL29jKey(3, (uint32)Pi, 0); Wn.D2 = D2; Wn.Sys = WaterSteam29.Get();
+				const uint64 Kx = RDL29jKey(3, (uint32)Pi, 0);
+				if (!RDL29jInReach(Kx, D2, Reach, Live)) continue;
+				FRDL29jWant Wn; Wn.Kind = RDL29jSteam; Wn.Key = Kx; Wn.D2 = D2; Wn.Sys = WaterSteam29.Get();
 				Wn.P = FVector(Pd.C.X * 100.0, Pd.C.Y * 100.0, W.ToZ(Pd.Level) + 20.f); Wn.Scale = WaterSteamScale29 * FMath::Clamp(Pd.R / 12.f, 0.7f, 2.5f);
 				Steam.Add(Wn);
 			}
 			WaterFxCand29.Add(RDL29jSteam, Steam.Num());
-			RDL29jCap(Steam, WaterSteamMax29); Want.Append(Steam);
+			RDL29jCap(Steam, WaterSteamMax29, Live); Want.Append(Steam);
 		}
-		// ---- the rain's impacts on the water round her (the harbour's too: WaterFaceAt), new places every tick
-		if (WaterRain29 && SkyRain >= WaterRainMin29 && !bSkySnowing)
-		{
-			const uint32 Slot = (uint32)FMath::FloorToInt(Wd->GetTimeSeconds() / 0.35f);
-			const float Rr = FMath::Clamp(WaterRainReach29, 4.f, 80.f) * 100.f;
-			int32 Got = 0;
-			for (int32 K = 0; K < WaterRainMax29 * 3 && Got < WaterRainMax29; ++K)
-			{
-				const float A = FRDWildWorld::Rand01((int32)Slot, K, W.Seed + 2905u) * 2.f * PI, Rd = Rr * FMath::Sqrt(FRDWildWorld::Rand01((int32)Slot, K, W.Seed + 2906u));
-				const FVector P(Her.X + Rd * FMath::Cos(A), Her.Y + Rd * FMath::Sin(A), Her.Z);
-				float Fz = 0.f;
-				if (!WaterFaceAt(P, Fz)) continue;
-				FRDL29jWant Wn; Wn.Kind = RDL29jRain; Wn.Key = RDL29jKey(4, Slot, (uint32)K); Wn.Sys = WaterRain29.Get(); Wn.P = FVector(P.X, P.Y, Fz + 1.f);
-				Wn.Scale = WaterRainScale29 * (0.7f + 0.6f * SkyRain); Wn.D2 = (double)(Rd * Rd) / 1e4;
-				Want.Add(Wn); ++Got;
-			}
-			WaterFxCand29.Add(RDL29jRain, Got);
-		}
-		// ---- the cities' fountains (a town's TS_Fountain spots: Vel Morrath's and Heaven's), a spray over each near her
+		// ---- the cities' fountains (a town's TS_Fountain spots: Vel Morrath's and Heaven's), a spray over each near her, the nearest
+		// rd.WaterFountainMax29 (the review of PR #283: they had no cap of their own)
 		if (WaterFountain29)
 			if (const ARDSection* S = GetSection(FIntPoint::ZeroValue))
 			{
 				const FRDPiece* Fp = nullptr;
 				if (!S->Theme.IsNone()) Fp = Piece(FName(*(S->Theme.ToString() + TEXT(".Holy.Fountain"))));
 				if (!Fp) Fp = Piece(TEXT("Holy.Fountain"));
-				int32 Nf = 0;
+				TArray<FRDL29jWant> Fountains;
 				for (int32 Si = 0; Si < S->TownSpots.Num(); ++Si)
 				{
 					const ARDSection::FTownSpot& Sp = S->TownSpots[Si];
 					if (Sp.Kind != TS_Fountain) continue;
 					const double D2 = FVector::DistSquared2D(Sp.At, Her) / 1e4;
-					if (D2 > Reach * Reach) continue;
-					FRDL29jWant Wn; Wn.Kind = RDL29jFountain; Wn.Key = RDL29jKey(5, (uint32)Si, GetTypeHash(S->GetFName()) & 0xFFFFFFF); Wn.Sys = WaterFountain29.Get(); Wn.D2 = D2;
+					const uint64 Kx = RDL29jKey(5, (uint32)Si, GetTypeHash(S->GetFName()) & 0xFFFFFFF);
+					if (!RDL29jInReach(Kx, D2, Reach, Live)) continue;
+					FRDL29jWant Wn; Wn.Kind = RDL29jFountain; Wn.Key = Kx; Wn.Sys = WaterFountain29.Get(); Wn.D2 = D2;
 					Wn.P = Sp.At + FVector(0.f, 0.f, (Fp ? Fp->Size.Z : 200.f) * WaterFountainZ29); Wn.Yaw = Sp.Yaw; Wn.Scale = WaterFountainScale29;
-					Want.Add(Wn); ++Nf;
+					Fountains.Add(Wn);
 				}
-				WaterFxCand29.Add(RDL29jFountain, Nf);
+				WaterFxCand29.Add(RDL29jFountain, Fountains.Num());
+				RDL29jCap(Fountains, CVarRDWaterFountainMax29.GetValueOnGameThread(), Live); Want.Append(Fountains);
 			}
 	}
-	// ---- the pool: what is no longer wanted let go, what is new given a free component
+	// ---- the rain's impacts on the water round her (the harbour's too: WaterFaceAt), each from Niagara's own pool and played to its end
+	// (the review of PR #283: keyed by its 0.35 s slot, every look had let all of them go and cut each ring off), WaterRainMax29 a second
+	if (bOn && WaterRain29 && SkyRain >= WaterRainMin29 && !bSkySnowing)
+	{
+		const float El = WaterRainT29 >= 0.f ? FMath::Clamp(Now - WaterRainT29, 0.f, 1.f) : 0.35f;
+		WaterRainT29 = Now;
+		const float PerS = (float)FMath::Max(0, WaterRainMax29);
+		WaterRainCarry29 = FMath::Min(WaterRainCarry29 + PerS * El, FMath::Max(1.f, PerS));
+		const int32 Due = FMath::FloorToInt(WaterRainCarry29);
+		WaterRainCarry29 -= (float)Due;
+		const int32 Slot = (int32)(++WaterRainSeq29 & 0x7FFFFFFF);
+		const float Rr = FMath::Clamp(WaterRainReach29, 4.f, 80.f) * 100.f;
+		int32 Got = 0;
+		for (int32 K = 0; K < Due * 3 && Got < Due; ++K)
+		{
+			const float A = FRDWildWorld::Rand01(Slot, K, W.Seed + 2905u) * 2.f * PI, Rd = Rr * FMath::Sqrt(FRDWildWorld::Rand01(Slot, K, W.Seed + 2906u));
+			const FVector Pr(Her.X + Rd * FMath::Cos(A), Her.Y + Rd * FMath::Sin(A), Her.Z);
+			float Fz = 0.f;
+			if (!WaterFaceAt(Pr, Fz)) continue;
+			const FVector At(Pr.X, Pr.Y, Fz + 1.f);
+			UNiagaraComponent* Rc = UNiagaraFunctionLibrary::SpawnSystemAtLocation(this, WaterRain29.Get(), At, FRotator::ZeroRotator, FVector(WaterRainScale29 * (0.7f + 0.6f * SkyRain)),
+				true, true, ENCPoolMethod::AutoRelease, true);
+			++Got; ++WaterFxMade29.FindOrAdd(RDL29jRain);
+			if (Rc) WaterRainLive29.Add({ Rc, At, Now });
+		}
+		WaterFxCand29.Add(RDL29jRain, Got);
+	}
+	else { WaterRainT29 = -1.f; WaterRainCarry29 = 0.f; }
+	// (their records kept 8 s, 96 at most, for the test's lines; with rd.WaterFx29 0 every one still ours put out at once)
+	WaterRainLive29.RemoveAll([Now](const FRDRain29& Rw) { return !Rw.C.IsValid() || Now - Rw.T > 8.f; });
+	if (WaterRainLive29.Num() > 96) WaterRainLive29.RemoveAt(0, WaterRainLive29.Num() - 96);
+	if (!bOn)
+	{
+		for (const FRDRain29& Rw : WaterRainLive29) if (UNiagaraComponent* Rc = RDL29jRainOurs(Rw.C, Rw.At, WaterRain29)) Rc->DeactivateImmediate();
+		WaterRainLive29.Reset();
+	}
+	// ---- the pool: what is no longer wanted deactivated and its particles let die out (the review of PR #283: hidden at once, a fall or a
+	// stream popped out of sight), a component given a new effect only once its system has ended; with rd.WaterFx29 0 all put out at once
 	TSet<uint64> Keep; for (const FRDL29jWant& Wn : Want) Keep.Add(Wn.Key);
 	for (int32 I = 0; I < WaterFxKey29.Num(); ++I)
-		if (WaterFxKey29[I] != 0 && !Keep.Contains(WaterFxKey29[I]))
-		{
-			WaterFxKey29[I] = 0; WaterFxKind29[I] = NAME_None;
-			if (UNiagaraComponent* C = WaterFxPool29.IsValidIndex(I) ? WaterFxPool29[I].Get() : nullptr) { C->Deactivate(); C->SetVisibility(false); }
-		}
+	{
+		UNiagaraComponent* Pc = WaterFxPool29.IsValidIndex(I) ? WaterFxPool29[I].Get() : nullptr;
+		if (!bOn) { WaterFxKey29[I] = 0; WaterFxKind29[I] = NAME_None; if (Pc && Pc->IsActive()) Pc->DeactivateImmediate(); continue; }
+		if (WaterFxKey29[I] != 0 && !Keep.Contains(WaterFxKey29[I])) { WaterFxKey29[I] = 0; WaterFxKind29[I] = NAME_None; if (Pc) Pc->Deactivate(); }
+	}
 	for (const FRDL29jWant& Wn : Want)
 	{
 		if (!Wn.Sys || WaterFxKey29.Contains(Wn.Key)) continue;
-		int32 Free = WaterFxKey29.IndexOfByKey(0);
+		int32 Free = INDEX_NONE;
+		for (int32 I = 0; I < WaterFxKey29.Num() && Free == INDEX_NONE; ++I)
+			if (WaterFxKey29[I] == 0 && WaterFxPool29.IsValidIndex(I) && WaterFxPool29[I] && !WaterFxPool29[I]->IsActive()) Free = I;
 		if (Free == INDEX_NONE)
 		{
 			if (WaterFxPool29.Num() >= RDL29jPoolMax) continue;
-			UNiagaraComponent* C = NewObject<UNiagaraComponent>(this, NAME_None, RF_Transient);
-			if (USceneComponent* Root = GetRootComponent()) C->SetupAttachment(Root);
-			C->SetUsingAbsoluteLocation(true); C->SetUsingAbsoluteRotation(true); C->SetUsingAbsoluteScale(true);
-			C->SetAutoActivate(false);
-			C->ComponentTags.Add(TEXT("rd_waterfx29"));
-			C->RegisterComponent();
-			WaterFxPool29.Add(C); WaterFxKind29.Add(NAME_None); Free = WaterFxKey29.Add(0);
+			UNiagaraComponent* Nc = NewObject<UNiagaraComponent>(this, NAME_None, RF_Transient);
+			if (USceneComponent* Root = GetRootComponent()) Nc->SetupAttachment(Root);
+			Nc->SetUsingAbsoluteLocation(true); Nc->SetUsingAbsoluteRotation(true); Nc->SetUsingAbsoluteScale(true);
+			Nc->SetAutoActivate(false);
+			Nc->ComponentTags.Add(TEXT("rd_waterfx29"));
+			Nc->RegisterComponent();
+			WaterFxPool29.Add(Nc); WaterFxKind29.Add(NAME_None); Free = WaterFxKey29.Add(0);
 		}
 		UNiagaraComponent* C = WaterFxPool29[Free].Get();
 		if (!C) continue;
@@ -435,6 +499,11 @@ TArray<FString> ARDDungeonGenerator::GetWaterFx29Lines() const
 		if (C->IsActive()) ++Count.FindOrAdd(Kind);
 	};
 	for (int32 I = 0; I < WaterFxKey29.Num(); ++I) if (WaterFxKey29[I] != 0 && WaterFxPool29.IsValidIndex(I)) Line(WaterFxKind29[I], WaterFxPool29[I].Get());
+	// (the review of PR #283: the rain's impacts are Niagara's pool's, read where they were put; the pool's components let go and dying out)
+	for (const FRDRain29& Rw : WaterRainLive29) if (UNiagaraComponent* Rc = RDL29jRainOurs(Rw.C, Rw.At, WaterRain29)) Line(RDL29jRain, Rc);
+	int32 Fading = 0;
+	for (int32 I = 0; I < WaterFxKey29.Num(); ++I) if (WaterFxKey29[I] == 0 && WaterFxPool29.IsValidIndex(I) && WaterFxPool29[I] && WaterFxPool29[I]->IsActive()) ++Fading;
+	Out.Add(FString::Printf(TEXT("fading|%d|%d"), Fading, WaterFxPool29.Num()));
 	if (WaterWakeComp29 && WaterWakeComp29->IsActive()) Line(RDL29jWake, WaterWakeComp29.Get());
 	if (WaterWakeHorseComp29 && WaterWakeHorseComp29->IsActive()) Line(RDL29jWakeHorse, WaterWakeHorseComp29.Get());
 	for (const FName& K : { RDL29jStream, RDL29jFall, RDL29jSteam, RDL29jRain, RDL29jFountain, RDL29jWake, RDL29jWakeHorse })
@@ -454,7 +523,7 @@ TArray<FString> ARDDungeonGenerator::GetMarsh29Lines(float Xm, float Ym, float R
 	TArray<FString> Out;
 	if (!Wild.IsValid() || !IsWildReady()) { Out.Add(TEXT("none")); return Out; }
 	const FRDWildWorld& W = *Wild;
-	Out.Add(FString::Printf(TEXT("world|%d|%d"), W.bMarsh29 ? 1 : 0, URDSaveGame::WorldVersion));
+	Out.Add(FString::Printf(TEXT("world|%d|%d"), W.bMarsh29 ? 1 : 0, WildWorldVersion29()));
 	const double St = FMath::Max(1.0, (double)StepM), R = FMath::Clamp((double)RadiusM, 5.0, 400.0);
 	const int32 N = FMath::FloorToInt(2.0 * R / St) + 1;
 	for (int32 Wi = 0; Wi < 2; ++Wi)
@@ -561,7 +630,46 @@ bool ARDDungeonGenerator::SetMarsh29World(bool bOn)
 {
 	if (!Wild.IsValid()) return false;
 	const bool bWas = Wild->bMarsh29;
-	Wild->bMarsh29 = bOn;
-	UE_LOG(LogRDList29j, Log, TEXT("RDMARSH29 the world's marsh pools %s (were %s): the chunks made from now on"), bOn ? TEXT("on") : TEXT("off"), bWas ? TEXT("on") : TEXT("off"));
+	// (the review of PR #283: the flag is read by the chunks', the regrids' and the far land's workers; flipped under them a chunk was made
+	// half one way and half the other. The chunks asked are let go (their results thrown away, WildStale), no new job is asked, and the flip
+	// waits in TickWild for the last one in flight (TryFlipMarsh29); then every chunk is dropped and those round her made again at once.
+	// What Init made from the world (the rivers, lakes, ponds, roads, the towns' and places' sites) keeps the setting the world was made with,
+	// as does every cache built from it until it is built again (the trails' cells; the decals' are, on bMarsh29's change))
+	if (!IsWildReady())
+	{
+		UE_LOG(LogRDList29j, Warning, TEXT("RDMARSH29 the world's marsh pools not switched: the world is not made yet"));
+		return bWas;
+	}
+	if (bOn == bWas && Marsh29Pending29 < 0) return bWas;
+	Marsh29Pending29 = bOn ? 1 : 0;
+	for (const FIntPoint& Ck : WildInFlight) WildStale.Add(Ck);
+	UE_LOG(LogRDList29j, Log, TEXT("RDMARSH29 the world's marsh pools to %s (are %s): waiting for %d chunk jobs, %d regrids, the far land's %s"),
+		bOn ? TEXT("on") : TEXT("off"), bWas ? TEXT("on") : TEXT("off"), WildInFlight.Num(), WildRegridInFlight16, FarLandJobRunning29() ? TEXT("job") : TEXT("none"));
+	TryFlipMarsh29();
 	return bWas;
+}
+
+bool ARDDungeonGenerator::TryFlipMarsh29()
+{
+	if (Marsh29Pending29 < 0) return true;
+	if (!Wild.IsValid()) { Marsh29Pending29 = -1; return true; }
+	if (WildInFlight.Num() > 0 || WildRegridInFlight16 > 0 || FarLandJobRunning29()) return false;
+	const bool bOn = Marsh29Pending29 != 0;
+	Marsh29Pending29 = -1;
+	Wild->bMarsh29 = bOn;
+	const int32 Dropped = WildChunks.Num();
+	WildDropAll();
+	FarLandRemake29();
+	// (the chunks round her made again at once, as a put does; in a town's walls its own floor holds her)
+	if (APawn* Her = UGameplayStatics::GetPlayerPawn(this, 0); Her && !IsInTownWalls(Her->GetActorLocation()))
+		WildPutHer(Her->GetActorLocation().X / 100.0, Her->GetActorLocation().Y / 100.0);
+	UE_LOG(LogRDList29j, Log, TEXT("RDMARSH29 the world's marsh pools %s: %d chunks dropped and those round her made again"), bOn ? TEXT("on") : TEXT("off"), Dropped);
+	return true;
+}
+
+int32 ARDDungeonGenerator::WildWorldVersion29() const
+{
+	// (the review of PR #283: the pools move the rivers, lakes and roads, so a world made without them is version 7's: as the world was made
+	// (not the test's flip of its chunks), else as it would be made now)
+	return URDSaveGame::WorldVersionFor29(WildMarsh29Made29 >= 0 ? WildMarsh29Made29 != 0 : RDWildMarsh29Switch() != 0);
 }

@@ -16075,6 +16075,23 @@ def w29_wet_rim(px, py, sx, sy):
     return None
 
 
+def w29_flip_wait(sec=60.0):
+    """PR #283's review: SetMarsh29World's flip waits in the game (TryFlipMarsh29) until no chunk, regrid or far land job is in flight, then
+    drops every chunk and makes those round her again; the seconds it took, or None when it never came"""
+    t0 = time.time()
+    while time.time() - t0 < sec:
+        if G["gen"].get_marsh29_pending() < 0: return round(time.time() - t0, 2)
+        yield
+    return None
+
+
+def w29_half():
+    """her capsule's half height (cm) and where it was read: her character's capsule_component (a capsule is not found by class from
+    Python: wilderness.md's giants), else 90"""
+    try: return float(G["pawn"].get_editor_property("capsule_component").get_scaled_capsule_half_height()), "capsule"
+    except Exception: return 90.0, "assumed"
+
+
 def w29_marsh_point(res):
     """a marsh point with pools near: rd.GoToBiome marshes, else the first marsh found from Brokenspire; (x, y) m or None"""
     r = gb_run("marshes"); res["goto"] = "|".join(r)
@@ -16096,7 +16113,9 @@ def step_marsh29():
     A marsh by rd.GoToBiome marshes (or the first found from Brokenspire) and its nearest pool 0.3 m deep or more (FindMarshPool29). The model
     round it (GetMarsh29Lines, 120 m, every 2 m) as the world was made and with the marshes of before (FRDWNoMarsh29): the marsh's water and
     pools' shares, its wet share, the deepest pool, the walked ground against the drawn. Then with the world's pools on and off
-    (SetMarsh29World, the chunks made again each time), by day in fair weather, she put on a dry stand by the pool: the pool's water there
+    (SetMarsh29World, the chunks made again each time: PR #283's review, the flip waits for the jobs in flight, and what Init made from the
+    world (rivers, lakes, ponds, roads, the places' sites) keeps the setting the world was made with), by day in fair weather, she put on a
+    dry stand by the pool: the pool's water there
     (the world's sample), the walked ground traced under it (its floor under the face), the ground's wet layer on the rim
     (GetWildGround28At), the marshes' decals laid within 40 m ("marsh_wet29"), a picture of the pool; with it on, she stands in the pool:
     wading (her feet under the face, not swimming). Ok: the version 8; on, water at least water_min of the marsh and water_over_before times
@@ -16114,6 +16133,8 @@ def step_marsh29():
         if not pt: raise RuntimeError("no marsh found")
         res["marsh_at_m"] = [round(pt[0]), round(pt[1])]
         res["model"] = w29_marsh(pt[0], pt[1])
+        res["init_note"] = ("SetMarsh29World makes the chunks (and the far land) again each way; what Init made from the world (rivers, lakes, "
+                            "ponds, roads, the places' sites, the trails' cells) keeps the setting the world was made with")
         if not f: raise RuntimeError("no marsh pool within 400 m: " + json.dumps(res["model"]))
         px, py, depth, facez, sx, sy = float(f[1]), float(f[2]), float(f[3]), float(f[5]), float(f[6]), float(f[7])
         res["pool"] = {"at_m": [round(px, 1), round(py, 1)], "depth_m": depth, "face_z": facez, "stand_m": [round(sx, 1), round(sy, 1)]}
@@ -16122,6 +16143,8 @@ def step_marsh29():
             sd = {}; res["sides"][sw] = sd
             sd["was"] = g.set_marsh29_world(sw == 1)
             if sw == 1: res["world_as_made"] = bool(sd["was"])
+            sd["flip_wait_s"] = yield from w29_flip_wait()
+            if sd["flip_wait_s"] is None: raise RuntimeError(f"the marsh flip to {sw} never came (jobs in flight)")
             yield from l28_put((sx, sy)); yield from d28_settle()
             q = sample(px, py); sd["pool_sample"] = {"water": q["water"], "water_m": q["water_m"], "h": q["h"], "mud": q["mud"]}
             # (the walked ground under the pool's point: traced down from 3 m over its face)
@@ -16169,7 +16192,9 @@ def step_marsh29():
         res["error"] = str(e_) + traceback.format_exc()[-800:]
     finally:
         try:
-            g.set_marsh29_world(res.get("world_as_made", True)); g.wild_drop_all()
+            g.set_marsh29_world(res.get("world_as_made", True))
+            res["flip_back_s"] = yield from w29_flip_wait(30.0)
+            g.wild_drop_all()
             q27_cvar("rd.Weather", "auto"); g.set_town_hour(hour0)
             G["pawn"].set_actor_hidden_in_game(False); hud.set_editor_property("show_hud", True)
         except Exception: pass
@@ -16211,8 +16236,9 @@ def w29_site(name, x, y, kind, half_cm, up_cm, down_cm, first=None):
 def step_waterfx29():
     """the list of 2026-12-17's PR 11 (978 water, RD/RDList29j.cpp, rd.WaterFx29; "import the water effects in the Nature Water FX pack into
     the game for all water/wet areas"), by day in fair weather but for the rain: the pack's systems on the generator; in a marsh pool, her
-    splash where she drops in (2 m over its face) and her wake as she is walked through it, then the same with rd.WaterFx29 0 (none); the
-    rain's impacts on the water round her with rd.Weather rain (each on water), and none with rd.WaterFx29 0; the nearest river fall
+    splash where she drops in (her feet put 2 m over its face, read back as she is put: PR #283's review) and her wake as she is walked
+    through it, then the same with rd.WaterFx29 0 (none); the rain's impacts on the water round her with rd.Weather rain (each Niagara's
+    own, played to its end; each on water), and none with rd.WaterFx29 0; the nearest river fall
     (FindRiverFx29 with a fall, 60 km), steep run and hot spring (FindHotSpring29, 150 km) each looked at from a dry stand (w29_site): the
     effect live within 4 m of the place, screened in its pictures, none with rd.WaterFx29 0. A place the world lacks within reach is NOT
     SHOWN, not failed; the monsters' and the horse's splashes and the cities' fountains are NOT SHOWN here (nothing drives them in this step)"""
@@ -16232,7 +16258,11 @@ def step_waterfx29():
             q27_cvar("rd.WaterFx29", sw)
             yield from l28_put((sx, sy)); yield from rwait(1.5)
             m0 = w29_fx()["made"]
-            put(V(px * 100.0, py * 100.0, 0.0), z=facez + 100.0); yield from rwait(2.5)
+            # (put() sets her middle 100 cm over z: her feet 200 cm over the face are her middle at the face + 200 + her half height)
+            half, sd["half_from"] = w29_half()
+            put(V(px * 100.0, py * 100.0, 0.0), z=facez + 100.0 + half)
+            sd["drop_feet_over_face_cm"] = round(G["pawn"].get_actor_location().z - half - facez, 1)
+            yield from rwait(2.5)
             fx = w29_fx()
             sd["splash_made"] = fx["made"].get("splash", 0) - m0.get("splash", 0)
             sp = [s_ for s_ in fx["splash"] if s_["who"] == "her" and s_["ago"] < 4.0]
@@ -16281,6 +16311,7 @@ def step_waterfx29():
         conds = {"systems": all(res["sys"].get(k_, "None") != "None" for k_ in ("splash", "wake", "stream", "fall", "steam", "rain", "fountain")),
                  "splash_on": s1.get("splash_made", 0) >= 1 and (s1.get("splash_off_m") if s1.get("splash_off_m") is not None else 99) <= 3.0,
                  "splash_off": s0.get("splash_made", 1) == 0,
+                 "drop_2m": all(190.0 <= (sd_.get("drop_feet_over_face_cm") or 0.0) <= 210.0 for sd_ in (s1, s0)),
                  "wake_on": s1.get("wake", {}).get("n", 0) >= 1 and (s1.get("wake", {}).get("off_m") if s1.get("wake", {}).get("off_m") is not None else 99) <= 2.0,
                  "wake_off": s0.get("wake", {}).get("n", 1) == 0,
                  "rain_on": res["rain"]["count"] >= 3 and res["rain"]["on_water"] == res["rain"]["live"],
