@@ -16217,7 +16217,13 @@ def step_float29():
                 conds[f"{b_}_masters_still"] = iw.get("master_comps", 0) > 0 and iw.get("master_wpo_on", 1) == 0
                 shown[f"{b_}_wpo"] = a1 is not None and a0 is not None and a0 >= a1 + 3
             s1, s0 = bl.get("specks_wpo1", {}).get("specks"), bl.get("specks_wpo0", {}).get("specks")
-            conds[f"{b_}_specks_no_worse"] = s1 is not None and s0 is not None and s1 <= s0
+            # (each case's two pictures read apart by up to 5 specks of 1278 sky points (d29c's plains: 6 and 1 with the offset, 5 and 4
+            # without): the lower of each case's two, within 2)
+            def s29_low(k):
+                d_ = bl.get(k, {}); xs = [d_.get(w, {}).get("specks") for w in ("first", "second")]; xs = [x for x in xs if x is not None]
+                return min(xs) if xs else d_.get("specks")
+            l1, l0 = s29_low("specks_wpo1"), s29_low("specks_wpo0")
+            conds[f"{b_}_specks_no_worse"] = l1 is not None and l0 is not None and l1 <= l0 + 2
             shown[f"{b_}_specks_wpo"] = s1 is not None and s0 is not None and s0 >= s1 + 3
             sl = bl.get("specks_wpo0_noleaves", {}).get("specks")
             shown[f"{b_}_specks_leaves"] = s0 is not None and sl is not None and s0 >= sl + 3
@@ -16333,7 +16339,8 @@ def step_logs29():
             w_.update({k: lg[k] for k in ("where", "mesh", "src", "how", "len", "wid")}); res["walks"].append(w_)
         # ---- the switch off: the first walked into again
         if picked:
-            lg = picked[0]
+            # (the tallest walked: one under her step height (45 cm) is stepped over with the switch off too, and shows nothing (d29c's 25 cm))
+            lg = max(picked, key=lambda l_: l_["top"] - l_["bottom"])
             q27_cvar("rd.Logs29", 0); yield from rwait(1.0)
             near = [l_ for l_ in f29_logs(300.0) if abs(l_["x"] - lg["x"]) < 30.0 and abs(l_["y"] - lg["y"]) < 30.0]
             res["off_solid"] = near[0]["solid"] if near else None
@@ -16373,7 +16380,7 @@ def f29_croft(name, fid):
             continue
         elif p[0] == "bld" and len(p) >= 8:
             blds.append({"kind": p[1], "style": p[2], "x": float(p[3]), "y": float(p[4]), "hx": float(p[5]), "hy": float(p[6]), "yaw": float(p[7])})
-        elif p[0] == "piece" and len(p) >= 13:
+        elif p[0] == "piece" and len(p) >= 12:          # (piece and its 11 fields (d29c read none at 13))
             pcs.append({"mesh": p[1], "role": p[2], "x": float(p[3]), "y": float(p[4]), "bottom": float(p[5]), "top": float(p[6]), "glo": float(p[7]),
                         "ghi": float(p[8]), "in": p[9] == "1", "held": p[10] == "1", "hangs": float(p[11])})
     return farm, blds, pcs

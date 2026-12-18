@@ -205,6 +205,9 @@ UStaticMeshComponent* ARDDungeonGenerator::LayRuinPiece(ARDWildChunk* C, UStatic
 	if (!bCollide) Sm->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	Sm->RegisterComponent();
 	C->PlaceProps.Add(Sm);
+	// (the list of 2026-12-17's PR 3: the parts' logs and big branches laid without collision solid as LayWildPiece's (d29c: an abandoned
+	// camp's tent design laid its firewood branches here, and she walked through them))
+	if (!bCollide) { extern void RDLogs29Piece(UStaticMeshComponent*, const FString&, bool); RDLogs29Piece(Sm, FString(), false); }
 	return Sm;
 }
 
