@@ -128,6 +128,8 @@ bool ARDDungeonGenerator::ClickMapAt(FVector2D Screen)
 	if (!MapScreenToWorld(Screen, W)) { LastMapClick = TEXT("off the map"); return false; }
 	if (bMapClickTeleport)
 	{
+		// (the list of 2026-12-17, PR 5: on the wilds' map every mark drawn a target, revealed or not, the bare ground as before (RDList29d.cpp))
+		if (MapXKind == 1 && MapAnyTp29()) { const int32 R29 = ClickMapMark29(Screen); if (R29 >= 0) return R29 > 0; }
 		if (!bMapRevealAll)
 		{
 			LastMapClick = TEXT("refused: reveal the map first (rd.RevealMap)");
