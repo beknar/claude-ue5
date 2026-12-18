@@ -1,0 +1,67 @@
+
+in the Brokenspire town square, there are some structures like a floating wooden platform that looks like it has no support underneath it
+
+outside of Brokenspire, there is a straight line that delineates the separation between brokenspire and farmland. this picture demonstrates: "E:\tmp\shadow1.png".  this should be a more gradual merging and blending into the next farmland biome.
+
+when breaking a lock on a chest or picking the lock on the chest in a wilderness house on a farm, the player should get a warning before they break the chest and alert the farmers
+
+player should be able to teleport to any map locations on the overhead map, including a Broken Tower
+
+in the wilderness, in an abandoned village, NPCs can walk through staircases leading to house doorways
+
+in tobin's croft, there are some thatch parts that appear to float with no support underneath them, that are not part of a house.
+
+in Brokenspire, there is a structure that doesn't appear to be supported by anything pictured here: "E:\tmp\weird-struct1.png"
+
+in Brokenspire, there is a shimmer on some solid wood buildings, which disappears when the player gets close, as depicted here circled in red: "E:\tmp\shimmer1.png" and in vel morrath: "E:\tmp\shimmer2.png"
+
+the shimmer effect appears in any city where the building is lit on the inside, is dark on the outside, and the player is far enough away.  this needs to be fixed like the thatched buildings were.
+
+in the hills biome, there should be a collision layer on large branches or logs on the ground, as depicted here: "E:\tmp\hills1.png"
+
+in the wilderness, in a village, even when all doors are closed and there are no windows, when there is no possible line of sight, a villager can notice a player stealing something
+
+in the plains, there are bushes or brush that look like they are floating that move from the ground the to the air as depicted here: "E:\tmp\plains1.png"
+
+marshes do not appear to wet at all, they should have more wet spots and places that are still water
+
+the console's long lines do not appear to wrap, like the list of biomes
+
+the arctic regions also have bushes or brush that look like they are floating that move from the ground to the air, like in the plains
+
+in the volcanoes area, the performance drops off drastically, all the way to 14.  investigate why this is and implement solutions that don't impact graphical quality.
+
+the volcanoes area doesn't have any areas that look like rivers or pools of lava, and the areas that are glowing orange or red do any harm to the player.  import the lava assets so that it looks like there are large rivers or pools of lava in the biome.  there should also be flakes of ashes floating down in most of the areas, as well as burned trees, burned grass, burned plants, burned ruins, burning houses, etc.
+
+import the water effects in the Nature Water FX pack into the game for all water/wet areas.
+
+the grasslands also have have bushes or brush that look like they are floating that move from the ground to the air, like in the plains
+
+early evening in Brokenspire has graphical slowdowns at around 17:00, 18:00, 07:00, in the town square, where there are a lot of shadows near the fires.  fix these performance problems without dropping graphical quality.
+
+sometimes a line of NPCs will stutter when trying to move.  look in this pic for reference: "E:\tmp\stutter1.png"
+
+in the console, typing in help <console command> will give you the help text for it.  example: 'help rd.GoTo' will output its help entry
+
+the peaks biome looks good but is devoid of livelihood and life.  it needs more activity, like wind, animal life, birds, etc.  not all of these need to be active everywhere, but need to be active where the player can see it.
+
+Vary these changes to these wilderness encounters:
+1. Loot tied to each place: a mine drops ore and tools, a witch's hut drops reagents and curses, a shipwreck drops sea goods, a temple drops scrolls.  Create the assets for these in the image server if necessary for every place that drops something.
+2. One special mechanic per structure type: a puzzle or lever, a trap gauntlet, defending against waves, climbing, or a timed escape.  The trap gauntlet should be easily visible when it is set off
+3. Wilds-only enemies or enemy behaviours, so fights differ by place and not only by tier.  This will require more creature and enemy models.  Scan the asset lists and locations for models that aren't currently being used and ascertain their appropriateness for a dark fantasy open world game that encompasses both fantasy and sci-fi elements.  If there are not enough models, use blender to modify bodies to monstrous forms in I:\game assets\3d blender assets addons, texture them, animate them for both ranged and melee attacks.  For giant-sized enemies, scale the new monsters for those encounters.  If there are giant-sized encounters, the encounters should have no more than 4 at a time.
+
+Assign damage types to every weapon.  Swords can do slashing damage, daggers do piercing damage, bows and other ranged weapons can do piercing damage, maces / hammers / mauls /staffs / flails can do blunt damage.  There are currently no blunt damage type weapons - search the asset directories for those models, and create animations for every character for their use.  Then, assign damage types to every monster's physical and non-magic ranged attacks.  Then, assign damage resistance to every weapon by Tier.  For example, chain mail can be resistant to piercing but not blunt.  DR numbers go up gradually by Tier, with a maximum of 75% DR for that type of damage.
+
+Assign damage types to every attack spell.  For example, fire spells do fire damage.  The magic damage types are as follows: fire, cold, lightning, wind, shadow, necrotic, radiant, force, psychic.  Then, assign damage types to every monster using magic attacks.  Then, assign damage resistance to every monster that uses that damage type.  For example, a fire elemental would be resistant to fire.  The amount of DR is dependent on Tier, with a maximum of 75% DR for that type of damage.  Some very high Tier monsters would have more than one magic DR.
+
+Once damage types have been assigned to weapons, armor, and magic, now build resistance potions whose effectiveness is Tier based, which is based on the Tier of the terrain they're in.  These resistance potions can only be found in the Wilderness in a terrain type they're appropriate for.  For example, a fire resistance potion or the ingredients for the fire resistance potion can be found in Volcanic areas, a cold resistance potion can be found in the arctic regions, and so on and so forth.  All damage resistance potions, their recipes and their components to build them can only be found in the wilderness.  Use the image server to build the potions and their components' assets.  There can also be any mixture of multiple types of damage resistance potions.  Build every permutation of resistance for these potions with a maximum of 75% for any kind of damage.  Build every permutation of resistance effectiveness for these potions.  For example, one potion can be 10% to fire and 5% resistant to cold, and yet another potion can be 10% resistant to blunt and 20% resistant to cold.  Multi-effect potions can also have vulnerabilities.  For example, a potion can have 5% resistance to fire but 10% vulnerability to cold.  If there are no matching elemental tag for that resistance, then that potion and its components for its recipe can be found anywhere.
+
+Once damage types have been added to weapons, armor, and spell, now build damage resistance enhancing items, their recipes and components for weapons, armor, and spells.  These recipes and components can only be found in the Wilderness.  The resistance enhancing items should be found according to their elemental tag in that tier.  For example, an item adding fire resistance and its components can be found in the volcanic regions, and the one for cold can be found in the arctic regions.  If there are no matching elemental tag for that resistance, then that item and its components for its recipe can be found anywhere.  Only one kind of damage resistance item can be applied to a weapon, armor and spell.  Use the image server to build the potions and their components' assets.  There can also be any mixture of multiple types of damage resistance item.  Build every permutation of resistance for these item with a maximum of 75% for any kind of damage.  Build every permutation of resistance effectiveness for these item.  For example, one item can be 10% to fire and 5% resistant to cold, and yet another item can be 10% resistant to blunt and 20% resistant to cold.  Multi-effect items can also have vulnerabilities.  For example, an item can have 5% resistance to fire but 10% vulnerability to cold.
+
+Put in quests, books, and references to the new resistance and vulnerability potions and items in the dungeons and cities, pointing out where they can be found.  Quests should give a reward for the components or actual items in the wilderness, but should also give the exact location, which can then be found on the map.
+
+Use the new items to vary rewards from quests, encounters, and points of interest in the Wilderness.
+
+break up these changes into appropriate pieces, formulate a plan to implement it, write that plan to an MD file in the docs directory, review the plan, then create a PR for reasonably sized portions of the plan and execute each PR in an order that would be most efficient and makes sense.  If there are opportunities to do parallel actions.  once the PR is merged, build the shipping binary.  do not stop until the last PR is finished in the plan MD file.
+
+

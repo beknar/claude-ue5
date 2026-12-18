@@ -1,0 +1,870 @@
+# The list of 2026-12-17: plan (`docs/improvements29.txt`)
+
+The list has 31 items in six areas:
+
+- **Things that float or pass through each other:**
+  - an awning on posts in mid-air in Brokenspire's square (lines 2 and 14: one piece);
+  - thatch over Tobin's croft;
+  - bushes in the plains, arctic regions and grasslands;
+  - villagers walking through the abandoned village's steps;
+  - the hills' logs and branches, which have no collision.
+- **Small fixes:**
+  - a straight line where Brokenspire's ground meets the farms;
+  - a warning before a lock is picked or broken near farmers;
+  - villagers noticing a theft through walls;
+  - the map teleporting to any place, a Broken Tower included;
+  - the console's long lines wrapping, and `help <command>`;
+  - a line of NPCs that stutters.
+- **Looks and speed in the towns:**
+  - the shimmer on dark wooden walls lit from inside, at a distance, in every city;
+  - Brokenspire's square slowing at 07:00, 17:00 and 18:00 near the fires.
+- **Biomes:**
+  - the marshes made wet;
+  - Nature Water FX in every water and wet place;
+  - the peaks given life;
+  - the volcanoes made fast, then given rivers and pools of lava that hurt, falling ash, and burned trees, grass, ruins and burning houses.
+- **Wilderness encounters:**
+  - loot tied to each place (with new items and their pictures);
+  - one special mechanic per structure kind (lever puzzle, trap gauntlet seen when it springs, waves, climbing, timed escape);
+  - wilds-only enemies and behaviours from unused models (made in Blender if too few), giants at most four at a time.
+- **Damage types:**
+  - slash, pierce and blunt on every weapon (blunt weapons new, with clips for every hero);
+  - the nine magic types on every attack spell;
+  - types on every monster's attack;
+  - resistances on armour by kind and tier, and on monsters by their magic and tier, at most 75 %;
+  - resistance potions and resistance enhancements (with vulnerabilities), rolled by rule, found by terrain in the wilds only;
+  - quests, books and references to them in the dungeons and cities, with exact places on the map;
+  - the new things varied through the wilds' rewards.
+
+The plan follows the lists before it:
+
+- **Work:** a PR a piece.
+  - Each PR is written in a worktree of its own (`E:\code\claude-ue5-l29<x>`) when PRs can be written side by side.
+  - Each PR is tested in the main tree (one editor at a time), then merged by itself.
+  - Writer agents write code in the worktrees; only I build, run the editor and test.
+- **Code:**
+  - C++ goes in `RD/RDList29*.cpp`.
+  - The stage is `978_improvements29.py <part>`, plus `979_damage29.py <part>` for the damage types and their items.
+  - Blender scripts are `pipeline/blender_numpy/*29*.py`.
+  - Data goes in `SourceArt/list29/*.json`.
+- **Tests:**
+  - Test steps are `884 ...29 -Light` (the towns), `888 ...29 -Light` (the wilds) and `868 ...29` (the dungeons).
+  - Each step lists its false conditions by name (`failed`).
+  - Every fix is first shown failing with its switch off (`rd.<Name>29 0` puts back the rule before).
+- **The cost:**
+  - Measured in the Shipping package at 4K with `perf_mistward.ps1`.
+  - It covers the volcanoes and the square at dusk before and after, and every biome a PR dresses.
+  - The results go in `docs/performance.md` as "List 29".
+
+## How the list was read
+
+- **Lines 2 and 14** are one piece. The picture `weird-struct1.png` is the square's wall awning: list 24's `Town.Clutter24.Awning`, the shack pack's `SM_Awning_01` with its own posts, laid 250 cm up a wall. Both lines are fixed by one rule (PR 2).
+- **"Damage resistance to every weapon by Tier" (line 53)** means armour. Its example is chain mail. The user confirmed this on 2026-12-17.
+- **"Every permutation" (lines 57 and 59)** is rolled by rule. The user chose this on 2026-12-17.
+  - A potion or an enhancement is one item kind per family. It rolls its own mix of types and strengths, as resistances and vulnerabilities, from its tier and the terrain it was found or made in. So every mix can occur.
+  - Each piece carries its roll the way a socket stone's bonus is carried (`FRDCarry`).
+  - Each damage type has one painted picture. A mixed piece is drawn as its first type's picture with small badges for the others.
+- **Damage types:** twelve, in two groups.
+  - Physical: slash, pierce, blunt.
+  - Magic: fire, cold, lightning, wind, shadow, necrotic, radiant, force, psychic.
+  - Today's spell elements map onto them: frost → cold, shock → lightning. Today's "shadow" spells are split between shadow and necrotic by what they do: life drain, bone and corpse spells are necrotic.
+  - Poison stays what it is: a damage over time with its own guard, `PoisonGuard`.
+  - The climate's bite stays as it is.
+- **Line 59's "applied to a weapon, armor and spell"** reads as a socket. Each weapon, each armour set and each learned spell has one enhancement slot, as list 16's socket stones are one stone a gear.
+  - On a weapon or armour, the enhancement gives its resistances while that gear is held or worn.
+  - On a spell, it gives them while that spell is the one readied.
+  - Only one enhancement per piece.
+- **"Blunt weapons ... create animations for every character for their use" (line 53):**
+  - The Warrior, Warlock and Rogue get maces, hammers, mauls and flails.
+  - The Mage, the Summoner and the Martial Artist get staffs, so every hero has a blunt weapon. Today the Mage and the Summoner wield none of the table's weapons. Their staffs are melee weapons beside their spells, not casting foci.
+  - Flails: no pack has a ball and chain. The one flail-like mesh is MartialArtWeapons' three-section staff (library only). A flail is built in Blender (handle, chain links, spiked head), its chain hanging from a bone the clip swings.
+- **"Use the image server" (lines 49, 57, 59):**
+  - The image server is the user's InvokeAI on the LAN (`ui_art.json`'s `invoke.host`), driven by `rdm4_ui_gen.py` / `rdm4_ui_cut.py`.
+  - Every new item kind gets a picture. Prompts are in positive terms only (`dungeon-heroes.md`), and every picture is looked at for marks.
+- **"Wilds-only enemies ... use blender to modify bodies ... if there are not enough models" (line 51):**
+  - The survey found enough unused models with clips. In Content these are Creatures_10, Fantasy_Enemies' demon, devil, befouler and executioner, Humanoid_Creatures, Creatures_Insects, the werewolf, the Fantasy dragon and InfernalSkeletons' Death Knight. In the library there are ten SculptiqStudios packs with their own clips.
+  - Blender is used only for ranged and cast clips, which are scarce: only the dragon's fire, Alfa's and the Nun's scream exist.
+  - The M.S Creature parts in `I:\game assets\3d blender assets addons` are for personal, non-commercial use: not used.
+- **Nature Water FX (line 36):**
+  - It holds fountains, geysers, splashes, streams, wakes and waterfalls. It has no ripples or drips.
+  - It goes where water meets something: her entering water and swimming (wakes, splashes), the rivers' falls and steep runs (streams, waterfalls), the harbour's and lakes' edges, and the volcanoes' geysers (steam).
+  - The marshes' still water and wet spots are PR 11's.
+
+## What the code does now (read before the plan was written)
+
+1. **The square's wall clutter:** `RD/RDList24j.cpp:671-721` (`ARDSquareLife24::LayClutter`'s wall pass) lays `Highs[0]` "Awning" at `Ground + 250 cm` against a wall, refused over doors and ruins.
+   - Its pieces (`SourceArt/list24/clutter24.json:17`) are `SM_Awning_01` (with posts) and `SM_Canopy_01`. Neither has a height scale.
+   - Test: `884 clutter24` requires an awning (`884_brokenspire_test.py:17744`).
+2. **The town's ground:**
+   - `ARDSection::TownGround` (`RD/RDTownPlan.cpp:2949-3130`) is a procedural mesh with `TownGroundMaterial` or `TownGroundMat26`, drawing the town's grass outside the wall.
+   - The wild chunks sink under the section's square (`RD/RDWildChunk.cpp:172-187`, `RDWildTown.cpp:41-47`).
+   - Easing is `EaseM` 1150 (`RD/RDWild.h:355`, `RDWildWorld.cpp:809-844`).
+   - Two materials meet on the square's straight edge with no blend.
+3. **Locks** (`RD/RDList14i.cpp`):
+   - The prompt (`:45-51`) says only "pick the lock" / "break the lock". A break is at once (`:53-83`); a pick takes 2 s (`:85-105`).
+   - `AlertWildFolk14` (`:107-134`) hears within 30 m by distance alone: through walls, from a closed house, for a quiet pick.
+   - Seeing needs a line (`WildSeesHer14`, `:136-169`).
+   - The hotel's rule (`RDList27g.cpp`) hears only a break, only on her storey.
+4. **The map's teleport** (`RD/RDList12.cpp:70-157`, `rd.MapTeleport`): the hover picks only `WildFound` places (`RDWildHUD.cpp:143-153`).
+   - Landmark towers (`TowersFound22`), lookouts and quest places are drawn but not clickable.
+   - Plain travel (`WildFastTravel`, `RDWildMap.cpp:382-411`) refuses unknown places.
+5. **The abandoned village** (`sites12.json` "village", `L=ring;p=house;n=4`): the house steps are colliding cubes (`RD/RDWild10.cpp:154-173`).
+   - Its folk and list 22's villagers move by `SetActorLocation` with no sweep. Their way ends at `DoorOut15` at ground height, under the flight (`RDList14f.cpp:55-99`, `RDList22g.cpp:236-285`, `:1108-1117`).
+   - Its guards move the same way (`RDMonster.cpp:743, 757, 1121`).
+6. **Farmstead buildings** (`RD/RDWildFarm11.cpp:246-414`, `WildKitBuilding`): styles Timber, Stone, Thatch.
+   - The gables are wall pieces at `Top + Lv*M`; the hay is laid by its box bottom (`:734-744`, `:999-1006`).
+   - 46 of 60 designs' parts are thatch (`farm_designs.json`).
+   - The floating thatch is not yet seen: the PR pictures Tobin's croft first.
+7. **Plants on slopes:**
+   - `RD/RDList18.cpp:52-68` sinks a "bush" by its footprint, at most a third of its height, and lays mats along the slope.
+   - List 28's per-entry scale (`RDWildChunk.cpp:496`) and lean (`:500`) apply after the sink. Clumped entries ("k") are not special-cased.
+   - Far chunks drawn at 4 or 8 m lay plants on the 2 m ground's height (`RDList18.cpp:7-8`).
+8. **Debris collision:**
+   - Foliage collides only by its entry's `bCollision` (`RD/RDWild.h:182`, default false), switched on near her (`RDWildGame.cpp:484-499`).
+   - The meadows' branches and leaf piles are "litter" (no collision). The POI props' branches are `collide 0`.
+   - Logs on the pack's mesh rather than list 14's Solid copy may have no simple collision.
+9. **Interior lights and the shimmer** (`RD/RDList26c.cpp`, `RD/RDList27i.cpp`):
+   - Lights inside shadow within 18 m (`rd.TorchShadow26`).
+   - Only thatched buildings get shadows to 45 m (`RDL27iThatched`, `:39-44`).
+   - Timber and stone buildings lit inside leak light through their walls' thin gaps between 18 and 45 m.
+10. **The square at dusk:**
+    - `ApplyDayNight` (`RD/RDTownDay.cpp:105-156`) reapplies sky, fog and exposure 4 times a second.
+    - At 07:00 and 17:00-18:00, three things coincide: the crowd fades in and out (`rd.CrowdStep24`), building lights switch on (`TickTownLights`, `rd.LitWhenIn`), and the low sun casts long shadows.
+    - Fire lights shadow within 18 m (`rd.TorchShadow26`, `rd.ForgeShadow25`).
+    - Not yet measured by hour.
+11. **The stutter:**
+    - Townsfolk past 15 m step at their significance interval (`rd.SigFolk25`, `RD/RDList25c.cpp:62-75`) and animate at 1/15 s (`rd.CrowdMidRate24`).
+    - A queue waits on its leader (`rd.Unstick25`, `RD/RDList25d.cpp:44-47`).
+12. **The console** (`RD/RDConsole.cpp`):
+    - Rows are `STextBlock`s without wrap (`:72-79`).
+    - `help` / `?` lists every `rd.*` by its first sentence (`:356-371`). `help X` goes to the engine.
+13. **The volcanoes:** 14 to 19 fps whatever the upscaler (`TODO.md:110`; `docs/performance.md`).
+    - One 53 ms frame against game 21, draw 8, RHI 12 and GPU 21 ms: a wait, cause not found.
+    - Lava is a ground kind (`RDWildWorld.cpp:1111`, `M_RD_WildLava`); nothing hurts.
+14. **Marshes:** `biomes.json` marshes (mud 0.4, ponds 3) and wetlands (mud 0.3, ponds 4).
+    - Pools are noise below -0.12 and water below -0.16 (`RDWildWorld.cpp:1031-1043`).
+    - The wet layer is only within 2.5-9 m of fresh water (`RDList28d.cpp:35-45`).
+15. **Peaks:** "mountains and peaks" has three foliage entries.
+    - Its fauna is the wolf. Its swarms are the bird flock.
+    - No wind sway (`wind28.json` leaves it out) and no effects.
+16. **Damage** (the third survey; `docs` of the answer of 2026-12-17):
+    - Hits on monsters: every hit goes through `ARDMonster::ApplyDamageEx` (`RD/RDMonster.cpp:276-287`). Only raising factors apply; there are no resistances.
+    - Hit tags: the generator's `HitElement` (`RDDungeonGenerator.h:234`) tags a hit "weapon", a spell's element (fire, frost, shock, shadow) or "magic" (`RDCombat.h:54-67`), and is set at about 15 places (`RDCombat.cpp:516, 2733`, `RDSpells.cpp:307-314`, `RDMistward2.cpp:804, 960`, ...).
+    - Hits on her: `URDCombatComponent::ApplyDamage` (`RDCombat.cpp:553`) cuts every blow by one share (`:609`): armour, skin, blessing, the resist buff (capped 0.5, `RDList14e.cpp:149-155`), the guard stones and charms, capped at 0.95.
+    - Monster attacks:
+      - `FRDMonsterDef` (`RDTypes.h:210-342`) has blows, shots (`bShoots`, `RangedFx`, `RangedTheme`), Aurorim's beam and fists, medics' heals, and abilities (Poison, Weaken, Slow).
+      - Casters are shooters with a magic effect (the five Kethrys kinds, `V5:Lightning01`, `V5:Orb02`).
+      - Defs come from `791`, `859` (`monster_gallery/monsters.json`), `879`, `889`, `895`, `897`, `907`, `909`, `947`, `951 giants`, copied to every map by `910`.
+    - Weapons:
+      - `FRDWeaponDef` is at `RDTypes.h:383-502`.
+      - `weapons_table.json` has 29 weapons with no blunt type: short blades, one-handed, short and two-handed swords, curved and eastern swords, ranged. Three of them are blunt meshes named as blades.
+      - `855` builds them; `910` copies the Fine to Divine bands; the caves' five weapons come from `945`.
+    - Spells: `FRDSpellDef::Element` (`RDTypes.h:768`) is set by `918` from `list11_spells.json`. There are 19 attack spells: fire 6, frost 2, shock 1, shadow 10.
+    - Armour:
+      - The 27 sets of `summoner3/armour.json` have one share each, 0.05 to 0.5.
+      - `910` raises it by band; `GetArmour()` is at `RDCombat.cpp:1318`.
+      - The caves' armour perks are `FRDArmourPerk16`.
+    - Items and buffs:
+      - `ERDItemKind` is at `RDTypes.h:884-930`, with its effect-only kinds appended last.
+      - Effects (`FEffect`) are carried between levels by `FRDCarry`.
+      - Recipes are `FRDRecipe`, at the tables' stations (`RDList14c.cpp`).
+      - Sockets are `FRDSocket16`, one stone per gear (`RDCave16c.cpp:36-52`; spells excluded at `:31`).
+    - Wild loot:
+      - Loot is a string per ruin, site or scenery kind, opened by `OpenWildBox` (`RDWildFarm11.cpp:164-196`) through `ResolveWildLoot14` and `RollWildThings`.
+      - The structures' named rings are `AddPlaceItem15`.
+      - Region draws exist for collectibles, the climate's herbs and the caves' regions (`CaveRegion16`).
+    - Quests:
+      - `quests12.json` has 25 with a stage DSL (talk, goto, kill, collect, defend, survive...), in `RDWildQuest12.cpp`.
+      - Town quests are `FRDQuestDef`; contracts are list 15's.
+      - The wilds' map marks named things (`RDWildHUD.cpp:176`), but a quest's target has no mark.
+      - No readable book item exists. The bookshelves' searches, the story letters and the tomes are the precedents.
+    - Structures (`RDWildSite12.cpp`):
+      - Guards; prisoners in cages (F frees them); traps that are spikes laid 6-12 m out, springing within 90 cm with no warning or effect; the beastback.
+      - The dungeons have 14 trap kinds (`RDTraps.cpp`), the trap gauntlet, arena and vault rooms, and Brokenspire's portcullis lever (`RDTown7.cpp:244`).
+      - The quest DSL has `defend` with waves and `survive` with a time.
+    - Wild enemies:
+      - Drawn by tier band alone (`WildKindsForTier`, `RDWildPlaces.cpp:72-84`). There is no per-biome choice.
+      - Roamers, giants (`giants18.json`) and contracts are list 15's and 18's.
+17. **Assets** (the asset survey):
+    - **Lava:**
+      - Full lava is in the library only: VolcanoLand (`BP_LavaRiver` from a spline, `MI_SimpleLavaFlow`, `MI_StaticLava` for pools, `NS_LavaFountain`, smoke, heat distortion) and PureNature_Volcano (`MM_LavaStream`, cooled lava, burned trees `SM_Burntree1-8`, dead bushes, volcanic grass, rubble).
+      - In Content there is only part of VolcanoLand (rocks), LiquidSurfaceFX's `M_Lava` and MysticDungeon's `M_Lava`.
+    - **Ash and embers:** WW2City's `NS_Ash` and `NS_Ambient_Embers` (library); DwarvenCitadel's `NS_Embers` (Content).
+    - **Burning houses:** only VDB packs (sparse volume textures: heavy). VolcanoLand's `NS_Fire` and `NS_FireLoop` are plain Niagara.
+    - **Water:** Nature Water FX is in the library (`WaterNat36fd89902f26V1`). Puddle decals in Content: Medieval_Lake_Village `MI_Decal_Dirt_Puddle_01-03`, the game's `M_D26_Puddle` and `M_D26_WetPatch`, MERIDIAN's ripple.
+    - **Blunt meshes in Content:** maces, warhammers, clubs and staffs from Medieval_Weapons, Vikings, Fantasy_Pack, Dwarf_Pack, Orcs_Pack, Primitive_Characters, Aliens_Warrior and HouseForge (15 blunt, 4 staffs).
+    - **Peaks:** no skeletal birds, ibex or bears anywhere. Crow flocks (`NS_Crows_01`) and blowing snow are in the library; the project's own goat (`SK_Tripo_Goat`) and wolf can be used.
+
+## The plan's PRs
+
+The PRs are ordered by what touches what. PRs that change the same files go one after the other.
+
+### PR 0: this plan (docs only)
+
+### PR 1: the console wraps its lines, and `help <command>` (C++ `RDConsole.cpp`)
+
+Its test is `884 console29 -Light`.
+
+- **What:**
+  - The console's rows wrap at its width (`AutoWrapText`), and the scroll counts wrapped lines.
+  - `help <name>` (and `? <name>`) prints the full help of a console variable or command: the game's `rd.*` and the engine's. It is read from `IConsoleManager`'s `GetHelp`, and its lines are wrapped.
+  - A name that is not found says so, and lists up to ten names that contain it.
+- **Switch:** none (a console's text); `rd.ConsoleWrap29 0` keeps the rows unwrapped for the old test.
+- **The test:**
+  - Run `rd.GoToBiome nowhere` (its "could be ..." list is long). The step reads the console's laid-out rows: no row's text is wider than the console (each row's desired width read from Slate), and the whole message is there.
+  - `help rd.GoTo` prints the variable's help text, compared with `IConsoleManager`'s.
+
+### PR 2: the square's awning stands on the ground or hangs from the wall (C++ `RDList29a.cpp`; `978 awning`)
+
+Its test is `884 awning29 -Light`.
+
+- **What:**
+  - Measure the awning pieces' meshes (`978 awning`): `SM_Awning_01`'s posts reach its bottom; `SM_Canopy_01` has none. Record each piece's post foot.
+  - A piece with posts is laid with its foot on the ground (the posts reach the ground before the wall), its roof under the eaves.
+  - A piece without posts hangs on the wall at 250 cm as before.
+  - The other roofed pieces laid in the towns (the stalls' lean-tos, list 26's clutter) are checked by the same rule: a piece whose lowest vertices are posts must stand on the ground.
+- **Switch:** `rd.Awning29` (0: list 24's height).
+- **The test:**
+  - Every awning-like piece in the square: each post's foot is traced to the ground below it. The gap must be under 10 cm (`post_gap_cm`).
+  - It must be shown failing with `rd.Awning29 0` (250 cm).
+  - A picture of each from the square.
+
+### PR 3: the wilds' floating plants and thatch, and colliding logs (C++ `RDList29b.cpp`; `978 debris`)
+
+Its tests are `888 float29,logs29,croft29 -Light`.
+
+- **What:**
+  - **Bushes:**
+    - List 28's scale and lean are applied before list 18's sink, and the sink is taken from the scaled footprint.
+    - Clumped bushes ("k") are sunk as bushes.
+    - In far chunks drawn at 4 or 8 m, a plant's height is the drawn triangle's (list 18's rule extended to every chunk level), so no plant stands on the finer ground's height over a coarse chord.
+    - The picture's red bushes (bearberry and its like in the plains, arctic and grasslands) are found by mesh name and measured.
+  - **Logs and branches:** every lying log, branch and fallen tree that is longer than 1 m and stands over 25 cm collides.
+    - It uses list 14's Solid copy or its own simple collision, measured by `927 collide`.
+    - Leaf litter and twigs stay without.
+    - In the hills, the meadows' debris kinds "litter" whose mesh is a branch over 1 m become "c".
+  - **Tobin's croft:**
+    - The step finds the farmstead named Tobin's croft (any farmstead whose name has "Tobin") and pictures it.
+    - Each thatch piece is checked against the walls under it. The floating ones are found by measure: a roof or gable piece whose bottom stands over 30 cm above every wall top under it.
+    - The rule that lays them is fixed (the gable fill at the croft's own wall height, the hay on its lowest corner).
+- **Switch:** `rd.Float29` (0: the plants as list 28 laid them); `rd.Logs29` (0: no new collision); `rd.Croft29` (0: the old gables).
+- **The test:**
+  - In plains, arctic and grasslands chunks near her and far, every bush and clump instance's lowest corner is traced to the drawn ground under it. The gap is counted over 15 cm (`floating`), and must be 0.
+  - The logs: walk into five logs and five branches over 1 m in the hills (blocked) and into litter (not blocked).
+  - The croft: no thatch piece floats; pictures before and after.
+
+### PR 4: locks, witnesses and the villagers' steps (C++ `RDList29c.cpp`)
+
+Its tests are `888 lockwarn29,witness29,steps29 -Light`.
+
+- **What:**
+  - **A warning before a lock:**
+    - The prompt names the risk: "break the lock: loud, the farmers will hear" / "pick the lock: quiet, X can see you".
+    - Picking or breaking with someone in reach needs F held (or F twice within 2 s) after a warning line naming who would notice.
+    - With nobody in reach the warning says "nobody near".
+  - **Hearing:** a pick is quiet, heard within 3 m only. A break is loud.
+    - Hearing is cut by walls: a closed house's door between her and the listener halves the reach, and two walls stop it (traced on the town and wild pieces' collision, as the hotel's storey rule).
+    - Seeing keeps its line of sight.
+    - The villagers' and farmers' own rule asks the same.
+  - **The steps:**
+    - The villagers', farm folk's and guards' way to a house ends at the stair's foot (`DoorOut15` moved out past the flight, measured from the step cubes).
+    - Walkers climb the flight along its middle, their height from the step under them.
+    - The step cubes are blocked cells in list 22's grid.
+- **Switch:** `rd.LockWarn29`, `rd.Hear29`, `rd.Steps29` (each 0: the rule before).
+- **The test:**
+  - The warning line names a farmer standing 10 m off, and no lock is opened by one F press.
+  - A farmer inside a closed house 8 m off does not hear a pick and does not hear a break through two walls. A farmer in the open 20 m off hears the break.
+  - A villager's walk to each house door: the walker's feet never pass inside a step cube's box (sampled every tick).
+
+### PR 5: the map teleports to any place on it (C++ `RDList29d.cpp`)
+
+Its test is `888 maptp29 -Light`.
+
+- **What:**
+  - With `rd.MapTeleport` on, every mark the map draws is a target: found places, landmark towers (the Broken Tower is one: `TowersFound22` and the landmarks' own marks), lookouts, cave mouths, waystones, quest places, roamers' and giants' marks, and any point of ground.
+  - The hover names the nearest mark within its pick radius.
+  - A tower's target is its foot's door side (`WildTowerSite13`), or its cave mouth when one stands there.
+- **Switch:** `rd.MapAnyTp29` (0: found places only).
+- **The test:**
+  - For each mark kind on the map near her, the step clicks on it with teleport on: she lands within 30 m of it on dry walkable ground.
+  - A Broken Tower is among them, its name read from the hover.
+
+### PR 6: Brokenspire's ground blends into the farms (C++ `RDList29e.cpp`; `887 materials`)
+
+Its test is `884 edge29 -Light`.
+
+- **What:**
+  - Past the town wall, the town's ground mesh fades over a 30 m band to the wilds' ground colour and layers.
+    - At the section's edge, the town ground's vertex colour carries the wild ground's sample: biome tint, grass and earth, and the fields' rows.
+    - The material blends to the wild ground's look by a fade weight in the vertex alpha.
+  - The wild chunks under the section's edge are no longer sunk within the blend band: their own ground shows, and the town's ground is cut short of it.
+- **Switch:** `rd.EdgeBlend29` (0: the hard edge).
+- **The test:**
+  - Pictures across the edge from the farms' side, at the four sides of Brokenspire's wall.
+  - The colour step at the section's edge is read on a line of pixels across it (the step against the gradient either side): with the switch off the step shows; on, it is within the band's gradient.
+
+### PR 7: no shimmer on dark walls lit from inside (C++ `RDList29f.cpp`)
+
+Its tests are `884 shimmer29,shimmer29v -Light` (Brokenspire, Vel Morrath).
+
+- **What:** list 27's far shadows for thatched buildings are extended to every building lit inside: timber, stone, and every city's style.
+  - Lights inside a building cast shadows out to 45 m.
+  - Beyond that, a building's inside lights are off when she cannot see in (no open door, no window toward her), as `rd.LitWhenIn`.
+  - The walls' own material is checked for MegaLights' noise: `rd.TorchMega26`'s rule is extended to the interiors' lights.
+  - Measured by the pan probe of list 23 (`sparkle_hf`) on the user's two spots (Brokenspire's apothecary side, Vel Morrath's street at 05:16) at 20, 30 and 40 m.
+- **Switch:** `rd.Shimmer29` (0: list 27's rule).
+- **The test:**
+  - A slow pan at night across a lit timber house at 30 m, the sparkle read on the wall's box with the switch off and on.
+  - It must be shown failing off. NOT SHOWN is written if no difference is measured.
+
+### PR 8: no stutter in a walking line (C++ `RDList29g.cpp`)
+
+Its test is `884 stutter29 -Light`.
+
+- **What:**
+  - Townsfolk and the square's shoppers on screen within 40 m move every frame along their path (their significance interval keeps their thinking, not their steps), with the step's speed spread over the interval.
+  - A walker behind another keeps the leader's speed and a gap, not stop-and-go (`rd.Unstick25`'s wait eased).
+- **Switch:** `rd.Smooth29` (0: steps at the interval).
+- **The test:**
+  - In Brokenspire's square at 11:00, the step records the positions of every walker on screen within 40 m for 10 s.
+  - The jerk is each walker's frame-to-frame speed change over its mean speed. The 95th percentile is read with the switch off and on: on, under 0.5 of off.
+  - A short picture series.
+
+### PR 9: the square at dawn and dusk (C++ `RDList29h.cpp`)
+
+Its test is `884 dusk29 -Light`; the measure is a packaged run at 4K.
+
+- **What:** first measured by hour.
+  - Brokenspire's square at 07:00, 11:00, 17:00 and 18:00, at the fire baskets.
+  - Read with `-RDPerf`'s `gpu25|` passes and `cpu25|` systems (a Development package), and with `rd.Hide25`'s parts.
+  - The cause named by the measure is fixed without lowering the look. The likely ones:
+    - the fire lights' shadows recast every frame as they flicker: shadows cached, the flicker in the intensity only;
+    - shadow-casting lights switching on together at dusk;
+    - the crowd's churn.
+- **Switch:** `rd.Dusk29` (0: as before).
+- **The measure:** fps by hour before and after in the Shipping package (`perf_mistward.ps1 -Hours 7,11,17,18`, a new option). The pictures at each hour are compared for the look.
+
+### PR 10: the volcanoes' frame rate (C++ `RDList29i.cpp`)
+
+Its test is `888 volcano29 -Light`; the measure is the Shipping package at 4K.
+
+- **What:**
+  - First found: a trace (`-RDTrace25`) of the volcanoes' frame against the hills'.
+    - The frame is longer than every thread: a wait. The candidates are the lava's emissive ground, steam and ember Niagara, the cone's chunk streaming and its far land, and `rd.QualityBiomes27`.
+  - The cause the trace names is fixed without lowering the look.
+- **Switch:** `rd.Volcano29` (0: as before).
+- **The measure:** fps at the volcanoes' places of `-RDPerf` before and after (13.8 to 22.6 now). Written in `docs/performance.md`, NOT FAST if under 25.
+
+### PR 11: the marshes wet, and Nature Water FX (stage `978 water`; C++ `RDList29j.cpp`)
+
+Its tests are `888 marsh29,waterfx29 -Light`.
+
+- **What:**
+  - **Marshes and wetlands:**
+    - More still water: pools where the noise is under -0.02, sizes 4 to 30 m, the water at the pool's rim height.
+    - Wet ground over the whole biome: list 28's wet layer by the marsh's share, wetter in hollows.
+    - Puddle and wet patch decals in 32 m cells (list 28's decal pool, `M_D26_Puddle` and Medieval_Lake_Village's puddles).
+    - Reeds at the pools' edges.
+  - **Nature Water FX:**
+    - `978 water` imports the pack (from the library, `WaterNat36fd89902f26V1`) and compiles its systems (`952`).
+    - The game plays:
+      - its splash where she or a monster enters water;
+      - its wake behind her while she swims or wades, and behind the horse;
+      - its streams on the rivers' steep runs and its waterfalls where a river drops over 2 m;
+      - its small geysers' steam in the hot springs of the geothermal caldera;
+      - an impact splash where rain falls on the harbour and the lakes near her.
+    - Every system is screened on the water it plays on, by day (`graymourne.md`'s rule).
+- **Switch:** `rd.Marsh29` (0: list 28's marshes), `rd.WaterFx29` (0: no pack effects).
+- **The test:**
+  - A marsh chunk's share of water and of wet ground, against the switch off.
+  - Pictures.
+  - The effects: each kind counted alive where its rule puts it (her splash on entering, the wake while swimming, a fall's stream). Each kind's picture on the water.
+- **The measure:** fps in the marshes and the harbour, with and without.
+
+### PR 12: the peaks alive (stage `978 peaks`; C++ `RDList29k.cpp`)
+
+Its test is `888 peaks29 -Light`.
+
+- **What:** in the "mountains and peaks" (and the plain "mountains"), near her and where she looks:
+  - **Wind:** blowing snow off the ridges (a Niagara from the library's snow packs or our own), the pines swaying (`wind28.json` takes the peaks), gusts heard.
+  - **Birds:** crow flocks (`NS_Crows_01`, imported) circling the crags, and a lone soaring bird.
+    - The soaring bird is a skeletal eagle made in Blender (`blender_numpy/eagle29.py`: a body, wings and a glide-and-flap clip) if no pack has one.
+  - **Animals:** mountain goats on the ledges (the project's Tripo goat, its herd rule from list 13) and wolves.
+  - These spawn only within sight: in the cone of her view within 400 m, and none behind her.
+- **Switch:** `rd.Peaks29` (0: as before).
+- **The test:** standing on a peak for 30 s: blowing snow, a flock and a herd within her view, counted. A picture.
+- **The measure:** fps on the peaks with and without.
+
+### PR 13: lava, ash and burned land in the volcanoes (stage `978 volcano`; C++ `RDList29l.cpp`)
+
+Its test is `888 lava29 -Light`; after PR 10.
+
+- **What:**
+  - **Import:** `978 volcano` imports VolcanoLand's lava (`M_LavaMaster`, `MI_SimpleLavaFlow`, `MI_StaticLava`, `NS_LavaFountain`, smoke) and PureNature_Volcano's burned trees, dead bushes, volcanic grass and cooled lava from the library. Then `869`.
+  - **Rivers and pools:**
+    - Lava rivers follow the world's own drainage in the volcanoes (the rivers' model with lava in place of water): long ribbons on the ground, made per chunk with the flow material laid along them.
+    - Lava pools are the volcanic biome's ponds.
+    - Both glow and light the ground near.
+  - **Harm:**
+    - Standing in lava burns her (fire damage once PR 14's types exist; until then a burn), at a rate by tier. It counts with her fire resistance.
+    - The glowing ground near lava (2 m) heats her.
+    - Monsters keep out of it.
+  - **Ash:** ash flakes fall round her in most of the volcanoes (one Niagara on her, its density by the biome's share), embers near the lava.
+  - **Burned land:**
+    - Burned trees and dead bushes replace the volcanoes' trees.
+    - Burned grass covers the ground.
+    - The ruins and houses in the volcanoes are the burned kinds (list 18's burned cottage, charred beams).
+    - Some houses are burning: plain Niagara fires in their windows and on their roofs (VolcanoLand's `NS_FireLoop`, not the VDB packs).
+- **Switch:** `rd.Lava29` (0: list 28's volcanoes).
+- **The test:**
+  - Lava rivers and pools counted near her (length and area).
+  - She stands in lava and loses hit points at the rate; with a fire resistance of 50 %, at half.
+  - A monster's path round a pool.
+  - Ash particles alive.
+  - Burned meshes counted against the green ones.
+  - Pictures by day and by night.
+- **The measure:** fps in the volcanoes after PR 10, with and without this PR, at 4K. It must hold PR 10's gain within 10 %.
+
+### PR 14: damage types (C++ `RDList29m.cpp`; stage `979_damage29.py types`)
+
+Its test is `868 types29`, `888 types29 -Light`.
+
+- **What:** the frame for everything after it.
+  - `ERDDamageType` holds: None, Slash, Pierce, Blunt, Fire, Cold, Lightning, Wind, Shadow, Necrotic, Radiant, Force, Psychic.
+  - A hit carries its type. The generator's `HitElement` becomes the type, set at every place a hit is made. "weapon" becomes the weapon's own type, so Brittle Bones still takes every weapon type.
+  - Elemental Ruin's elements map onto the new types.
+  - **Weapons:** `FRDWeaponDef::DamageType`, written by `979 types` from the weapon's type:
+    - swords, curved swords and axes slash;
+    - daggers, short blades, spears, bows and crossbows pierce;
+    - the blunt types (PR 17) are blunt;
+    - the Martial Artist's fists are blunt and her chi attacks force.
+  - **Spells:** `FRDSpellDef::DamageType`. Every attack spell, curse and Rogue art with damage has one:
+    - fire spells fire;
+    - Frost Shard and Blizzard cold;
+    - Chain Lightning lightning;
+    - Shadow Lash, Dark Fire and Void Rift shadow;
+    - Bone Spear, Life Drain, Plague Cloud, Blood Nova, Corpse Explosion and Soul Rend necrotic;
+    - Singularity force;
+    - Starfall radiant;
+    - a wind and a psychic spell where one exists (the list's "every attack spell": none of today's is wind or psychic, so `979` also adds a wind spell (Gale) and a psychic one (Mind Spike) to the Mage's and Warlock's tomes).
+  - **Monster attacks** (`FRDMonsterDef::BlowType`, `ShotType`):
+    - each kind's blow by its weapon or body: claws and blades slash, fangs, spears and stings pierce, fists, clubs and bodies blunt;
+    - each shot by its effect: an arrow pierce, a fireball fire, a lightning bolt lightning, an orb force, a dark bolt shadow;
+    - Aurorim's beam radiant and his fists wind;
+    - written by `979 types` from the kinds' weapon meshes, clips and `RangedFx`, a table in `SourceArt/list29/monster_types29.json` (each kind's reason written beside it).
+  - **The HUD:** a weapon's and a spell's type in its line, and the damage numbers' colour by type.
+- **Switch:** `rd.Types29` (0: every hit untyped, as before).
+- **The test:**
+  - Every weapon, spell and monster kind on every map has a type (none missing).
+  - A hit of each kind's attack logs its type at `ApplyDamageEx` and her `ApplyDamage`.
+  - Elemental Ruin and Brittle Bones still work (`868 spells11`).
+
+### PR 15: resistances on armour and monsters (C++ `RDList29n.cpp`; `979 resist`)
+
+Its tests are `868 resist29`, `888 resist29 -Light`; after PR 14.
+
+- **What:**
+  - **Armour:** each set's resistance to slash, pierce and blunt, by its kind, rising by tier to at most 75 %, kept beside its flat share. For example:
+    - chain: pierce 25 % at tier 1 rising to 60 %, blunt little;
+    - plate: slash high, pierce middle, blunt low;
+    - padded and leather: blunt better than slash;
+    - scale: slash and pierce.
+  - Written to `SourceArt/list29/armour_resist29.json` (the kinds, the curve by tier, `910`'s bands).
+  - On her, the flat share and the type's resistance multiply: (1 - share) × (1 - resist).
+  - **Monsters:** each kind that uses a magic type resists it, by tier:
+    - 10 % at tier 1, rising to 75 % at tier 30;
+    - a fire elemental, the Infernal kinds and Ashenreach's fire beasts resist fire;
+    - an ice kind resists cold.
+  - Very high tiers (25 to 30) have a second magic resistance, by their look:
+    - demons: fire and shadow;
+    - undead: necrotic and cold;
+    - machines: lightning and force.
+  - Bodies resist by their nature: skeletons resist pierce, are weak to blunt.
+  - Weakness is a negative resistance, at most 50 %.
+  - Contract beasts keep their 75 % weakness, now given a type by their words.
+  - **The HUD:** a monster's resistance and weakness are shown in its name line once she has hit it with that type.
+- **Switch:** `rd.Resist29` (0: no resistances).
+- **The test:**
+  - For each armour kind at tiers 1, 10, 20 and 30, a blow of each physical type: her loss read against the expected.
+  - For a fire resister and a skeleton: her fire, blunt and pierce hits read against the expected.
+  - No resistance over 75 %.
+
+### PR 16: the damage numbers on the cards and the balance check (stage `979 balance`; `docs/damage_types.md`)
+
+Its test is `868 balance29`; after PR 15.
+
+- **What:**
+  - The tables of every weapon's, spell's and monster's type and every armour's and monster's resistance, written by `blender_numpy/damage29_doc.py`.
+  - A balance run (list 12's trials, `880`): each hero against each tier's monsters with and without types. A tier whose fights grow over 25 % longer has its resistances eased.
+- **Switch:** none.
+- **The test:** the trials' times with and without.
+
+### PR 17: blunt weapons (stage `979 blunt`; Blender `blender_numpy/flail29.py`; C++ for the flail's chain)
+
+Its test is `868 blunt29`.
+
+- **What:**
+  - **New rows in `weapons_table.json`** from the meshes in Content:
+    - Mace, Viking Club, Spiked Mace, Troll's Maul (two-handed), Warhammer (Bedvar's), Orc Warhammer, Bone Club, Alien Mace, Scrap Club;
+    - Staffs: the Wizard's Staff, the Shaman's Totem Staff, the Primitive Shaman's Staff;
+    - two Flails built in Blender.
+  - Today's three blunt meshes named as blades (Toothed Bone Sword, Obsidian Knife, Bone Blade) get blunt types and names.
+  - Types: mace, hammer, maul (two-handed), flail, staff (two-handed).
+  - `who`: the Warrior all; the Warlock maces, hammers and staffs; the Rogue clubs and the flail; the Mage, the Summoner and the Martial Artist staffs.
+  - Their grips are measured on their meshes (`854`), their bands copied by `910`, and their sounds the blunt thud (list 15's `items15.json` thud and the pack's hits).
+  - **The flail's chain:** a skeletal mesh whose head swings on its chain by its bone (AnimDynamics, or a physics constraint in play), measured so the head follows the swing.
+- **Switch:** `rd.Blunt29` (0: the new rows have weight 0 in every draw).
+- **The test:** each new weapon is found, held (its grip under her palm, `792`'s rule) and swung by each hero who can wield it; its hit's type is blunt.
+
+### PR 18: blunt clips for every hero (Blender `blender_numpy/blunt29_clips.py` through `tripo_build.py`; `979 bluntclips`)
+
+Its test is `868 bluntclips29`; after PR 17.
+
+- **What:**
+  - Three clips per hero: an overhead smash, a side swing, a thrust or jab.
+  - The two-handed maul and the staffs use two-handed versions (`weapon5_clips.py`'s `solve2`, the long arms of list 10, the wrists within limits, the arms clear of the body).
+  - Made for the Warrior (Warrior3), Warlock, Rogue (Rogue2), Mage, Summoner (Summoner5) and the Martial Artist (MartialArtist3).
+  - The heroes' clip maps take them by the weapon's type.
+- **Switch:** none (the clips are taken by type).
+- **The test:**
+  - Each hero swings each kind: her palm on the grip during the swing (the in-between measure of `dungeon-heroes.md`), and the wrists' strain under the limits.
+  - Pictures at the blow, side and three-quarter.
+
+### PR 19: loot tied to each place (stage `978 placeloot`; C++ `RDList29o.cpp`; icons)
+
+Its test is `888 placeloot29 -Light`.
+
+- **What:** each of the 34 structure kinds and 20 ruin kinds gets a loot list of its own (`SourceArt/list29/place_loot29.json`). For example:
+  - the mine: ores, ingots, a miner's pick, tools;
+  - the witch's hut: reagents, curse scrolls, hexed charms;
+  - the shipwreck: sea goods (list 21's sea foods, salt, rope, a captain's compass);
+  - the temple, shrine and abbey: scrolls, holy water, blessed rune stones;
+  - the smugglers' den: coins and contraband;
+  - the logging camp: lumber, axes;
+  - the tomb: grave goods.
+
+  Every kind's list is written, from the items that exist and new ones. The new items are pictured on the image server (`rdm4_ui_gen.py`, its prompts in `SourceArt/list29/art29.json`) and looked at.
+- **Switch:** `rd.PlaceLoot29` (0: the old strings).
+- **The test:** each kind's chests opened (a kind a batch): every draw is one of its list's.
+
+### PR 20: one special mechanic per structure kind (C++ `RDList29p.cpp`, `RDList29q.cpp`; stage `978 mechanics`)
+
+Its tests are `888 lever29,gauntlet29,waves29,climb29,escape29 -Light`.
+
+- **What:** each of the 34 kinds gets one of five mechanics, by what it is (`SourceArt/list29/mechanics29.json`):
+  - **Lever puzzle:** three to five levers (Brokenspire's lever piece) open a sealed door or cage, in an order told by marks on the walls; a wrong pull resets them and springs a dart.
+    - For the fortress, dam, mine, tomb, watchtower and bridge.
+  - **Trap gauntlet:** a lane of the dungeons' traps (darts, blades, fire jets, crushers: `RDTraps.cpp`) to the treasure.
+    - Each trap, when it springs, flashes its outline and plays its effect, so it is seen.
+    - For the cave, canyon, sinkhole and catacomb-like kinds.
+  - **Waves:** the treasure is held by a ward; defend it while three waves come (the quest DSL's `defend`).
+    - For the village, palisade, outpost, waystation and logging camp.
+  - **Climbing:** the treasure is on a height reached by ledges and ladders she climbs (the scenery's climb use, extended to laid ledge pieces).
+    - For the aerie, spire, great tree, glacier, waterfall and titan.
+  - **Timed escape:** taking the treasure sets off a collapse or flood; she must get out in a time, the way marked.
+    - For the shipwreck, sea cave, caldera, swamp, rift and floating ruin.
+- **Switch:** `rd.Mechanics29` (0: none).
+- **The test:** a step per mechanic, played by the test:
+  - the levers in the right order open the door, and a wrong order springs the dart;
+  - each gauntlet trap's flash is counted when it springs;
+  - three waves come and the ward holds;
+  - she climbs and reaches the chest;
+  - the timer runs, and leaving in time is a success while staying hurts.
+
+  Pictures of each.
+
+### PR 21: wilds-only enemies (stage `978 monsters`; Blender for cast clips; C++ `RDList29r.cpp`)
+
+Its test is `888 wildfoes29 -Light`; after PR 15.
+
+- **What:**
+  - **Import and make kinds** of the unused models, judged on a contact sheet for a dark fantasy world with sci-fi:
+    - from Content: Creatures_10's ten fiends, Fantasy_Enemies' demon, devil, befouler and executioner, Humanoid_Creatures (its clips from the library), the insect men, the werewolf, the Fantasy dragon (ground and flying fire), the Death Knight;
+    - from the library: the Infernal King, Archmage, Destroyer and Voidheart, the Hellborn Warlord, the Possessed Nun, the Swine Brute and the Hell Brute.
+  - **Ranged and cast attacks:** caster clips borrowed from the casters (the Kethrys kinds' Mystic Dungeon clips), or made in Blender on their rigs (`blender_numpy/cast29_clips.py`: a two-hand cast and a throw).
+  - **Each kind is wild-only** (weight 0 in the dungeons), has its damage types and resistances (PR 14 and 15), and is placed by biome (`SourceArt/list29/wildfoes29.json`):
+    - demons in the volcanoes;
+    - insect men in the jungles and savannahs;
+    - the werewolf in the forests at night;
+    - the Nun in the ruins;
+    - the dragon in the peaks;
+    - the Death Knight at the tombs.
+  - **Behaviours of the wilds:**
+    - pack hunters that circle and flank (wolves, werewolves);
+    - ambushers that rise from the ground or drop from trees;
+    - casters that keep distance and teleport back;
+    - chargers that knock her down;
+    - fliers that swoop (the dragon).
+  - **Giants:** the new large kinds scaled as giants (list 18's rule); a giant's encounter is at most four giants at a time.
+- **Switch:** `rd.WildFoes29` (0: the tier draw alone).
+- **The test:**
+  - Each kind is spawned in its biome: it walks, strikes or casts at her (her loss read), and dies.
+  - Each behaviour is measured: the circle's angle round her, the ambusher rising, the caster's distance kept, the knock-down, the swoop's height.
+  - Giant encounters counted: at most four.
+
+### PR 22: resistance potions (stage `979 potions`; C++ `RDList29s.cpp`; icons)
+
+Its test is `888 potions29 -Light`; after PR 15.
+
+- **What:**
+  - **A resistance potion** is one item kind per family:
+    - Ward Draught: one type;
+    - Twin Ward: two types;
+    - Volatile Ward: resistances with a vulnerability.
+  - Each carries its roll: a list of (type, share), the share -75 to +75 %, rolled from the potion's tier (the land's tier where it was found or brewed) and the terrain's types.
+    - The roll's range by tier: tier 1 5-15 %, rising to 40-75 % at tier 30.
+    - A potion's types come from where it was found or brewed:
+      - volcanoes: fire;
+      - arctic regions, tundras and glacial: cold;
+      - peaks and highland moorland: wind and lightning;
+      - marshes and wetlands: necrotic and poison;
+      - burned plain: fire and radiant;
+      - the jungles: pierce (thorns) and psychic;
+      - the forests: slash;
+      - the mesas and canyons: blunt;
+      - the ruins: shadow;
+      - the shrines: radiant;
+      - the rifts: force.
+    - Types with no terrain are found anywhere.
+  - **Components:**
+    - one per type: an ash root in the volcanoes, frost lichen in the arctic, storm moss on the peaks, bog lily in the marshes...;
+    - gathered from their biome's scenery and herb spots, or found in its chests;
+    - only in the wilds (weight 0 in every dungeon's and town's draw).
+  - **Recipes:** found only in the wilds, at the alchemist's table.
+    - A recipe's types are its components' types.
+    - Its strengths come from the tier where it is brewed.
+    - Mixing two components makes a Twin Ward; mixing with a "volatile" component (sulfur, nightshade) adds a vulnerability and raises the resistances.
+  - **On her:** the potion's resistances are effects (`FEffect` with the roll), carried between levels. Several potions' resistances add up, capped at 75 % per type.
+  - **Pictures:** one per type (12) and the component pictures, painted on the image server.
+    - A mixed potion's picture is its first type's with small badges of the others, drawn by the HUD.
+- **Switch:** `rd.Potions29` (0: no potions drawn).
+- **The test:**
+  - Potions found in the volcanoes carry fire. One found at tier 25 rolls within its range.
+  - Brewing with two components makes a Twin Ward of both types.
+  - Drunk, it reduces a fire hit by its share; with a vulnerability, a cold hit grows.
+  - No potion or component is drawn in a dungeon or town over 200 draws.
+
+### PR 23: resistance enhancements (stage `979 wards`; C++ `RDList29t.cpp`; icons)
+
+Its test is `888 wards29 -Light`; after PR 22.
+
+- **What:**
+  - **An enhancement** (a "ward rune") is set into a weapon, an armour set or a learned spell, one per piece.
+    - It replaces a socket stone's place on gear.
+    - Spells get a slot of their own.
+  - **Its roll** is the same rule as the potions': its types, resistances and vulnerabilities by tier and terrain. Its strengths are a little lower than a potion's at the same tier (it lasts).
+  - **Components:** a rune blank and a type's essence (by terrain). Found only in the wilds, and made at the anvil (weapons, armour) or the librarian's table (spells).
+  - **While active:** while the gear is held or worn, or the spell is readied, its resistances count, with the potions', capped at 75 % per type.
+  - **The inventory:** the piece's enhancement and its roll in the piece's line, the slot's set and taken out as the sockets'.
+- **Switch:** `rd.Wards29` (0: none drawn).
+- **The test:**
+  - Set a ward into a sword, an armour and a spell. Each counts only while held, worn or readied.
+  - Only one per piece (a second is refused).
+  - Its resistances add with a potion's and stop at 75 %.
+
+### PR 24: quests, books and references (C++ `RDList29u.cpp`; stage `979 lore`)
+
+Its tests are `884 lore29 -Light`, `868 lore29`, `888 questmark29 -Light`; after PR 23.
+
+- **What:**
+  - **Books:** a readable item kind with a page of text (`ERDItemKind::Book`, its text in the item's `Looks`, read from the inventory with F).
+    - Found on the dungeons' bookshelves (the shelves' search) and in the cities' libraries, shops and temples.
+    - Each names a potion's or a ward's type, its components and the terrain they grow in, and one exact place in the wilds where a component or a recipe is (a structure or a point, by the world's seed).
+    - Reading it marks that place on the wilds' map.
+  - **Quests:** the cities' boards and the wilds' quest givers offer "bring me" and "find" quests whose reward is a recipe, a potion or a ward.
+    - The goal is an exact place, marked on the map with a quest mark (new: a target mark beside list 15's named marks), drawn on the minimap's edge when far.
+  - **References:** the townsfolk's lines (list 10's 34 a role) gain lines about the potions and wards and where their components grow.
+- **Switch:** `rd.Lore29` (0: none).
+- **The test:**
+  - A book found and read marks its place: the mark's place is the book's, and the component is there.
+  - A board quest taken: its mark is drawn; going there finds the reward's place; handing in gives the reward.
+
+### PR 25: the wilds' rewards varied with the new things (stage `979 rewards`; C++ `RDList29v.cpp`)
+
+Its test is `888 rewards29 -Light`; after PRs 19, 22 and 23.
+
+- **What:**
+  - The wild quests' rewards (`quests12.json` `things`), the encounters' gifts (the director's travellers, the stories), the POIs' loot and the structures' place loot gain the potions, wards, components and recipes, by the place's terrain and tier.
+  - A share of every reward is drawn from them (`rewards29` table).
+- **Switch:** `rd.Rewards29` (0: the rewards before).
+- **The test:** 200 rewards drawn per source: the share of new things in each against its table, by terrain.
+
+### PR 26: the Shipping package and the measures
+
+- **What:**
+  - `869`, the full cook, `package_mistward.ps1 -Test` into `builds\list29`, its runs (and the list's new: `lava`, `marsh`, `peaks`).
+  - The measures at 4K: the volcanoes, the square at 07, 11, 17 and 18, the marshes, the peaks, before and after.
+  - `docs/improvements29_report.md` with the game's pictures.
+
+## The order
+
+1. PR 0 (this plan).
+2. PRs 1, 2, 5 side by side: the console, the awning, the map. No shared files.
+3. PRs 3, 4: the wilds' floating pieces, then the locks and steps. They share `RDWild10.cpp` and the villages' code.
+4. PRs 6, 7, 8 side by side: the edge, the shimmer, the stutter. They touch different files; `884` steps are appended.
+5. PR 9, then PR 10 (both measured in a package; one package can serve both).
+6. PRs 11, 12 side by side (the marshes and water, the peaks: different biome rules), then PR 13 (the volcanoes, after PR 10).
+7. PR 14, then PR 15, then PR 16 (damage types, resistances, balance).
+8. PR 17, then PR 18 (the blunt weapons, then their clips). PR 17 may be written beside PR 15.
+9. PR 19 (place loot), then PR 20 (mechanics), then PR 21 (wild foes, after PR 15).
+10. PR 22, then PR 23, then PR 24, then PR 25.
+11. PR 26.
+
+The order puts the plain fixes first (small and quick), then the biomes' looks and speed, then the damage types, which everything after them reads.
+
+## The review
+
+A review agent read the list, this plan, the process skill, CLAUDE.md, the rules files and the code the plan names. It looked at three of the user's pictures and edited nothing. Its 29 findings and what each changed are below. Where a finding changes a PR above, this section is the one that holds.
+
+### What the list asks that the plan had left out
+
+1. **PR 20 gives every kind a mechanic.**
+   - The plan gave mechanics to 25 of `sites12.json`'s 34 kinds and named two that are not kinds ("outpost", "catacomb-like").
+   - The nine left out now get one as well:
+     - pass and den: the gauntlet;
+     - fairyring, lakeisland and shrine: the lever puzzle;
+     - cabin and witchhut: waves;
+     - smugglers: the timed escape;
+     - beastback: climbing.
+   - `mechanics29.json` names all 34, and the test goes through every kind.
+2. **PR 20's gauntlet is judged by being seen, not by its flash counted.**
+   - Each trap's spring is pictured from the gauntlet's start, by day and at night.
+   - The change is read in the trap's projected screen box against the same box unsprung.
+3. **PR 20's climbing is walked, never teleported.**
+   - She has no climb today: scenery13's `do=climb` puts her on the top.
+   - A climbing site is a route of ledges, steps, ramps and ladders, each within her step and jump heights. The test walks and jumps it with no teleport.
+4. **PR 19 covers every place that drops something:** the 34 structures, the 20 ruins, the POIs (`poi.json`), the lairs, the tent caches (`tents18.json`) and the scenery kinds with a `loot=`.
+   - The test checks that every listed item shows its own picture, not a placeholder.
+5. **PR 24's quests give their rewards in the wilds** (the list's "can only be found in the Wilderness").
+   - A town quest's reward is a cache laid at its exact wild place and marked on the map. Nothing is handed over in a town or dungeon.
+   - Books in towns and dungeons only point to places.
+6. **PR 22: a potion rolls from its components.**
+   - Each component carries its own type and tier, from where it was found.
+   - A potion brewed at any table rolls from its components, not from the table's town.
+7. **PR 22: only the elements the list ties to a land get a terrain.**
+   - Fire: volcanoes and the burned plain.
+   - Cold: the arctic, tundras and glacial.
+   - Lightning and wind: peaks and the highland moorland.
+   - Necrotic: marshes and wetlands.
+   - Radiant: the deserts' sun.
+   - Shadow: the jungles' and forests' deep shade.
+   - Slash, pierce, blunt, force and psychic have none and are found anywhere in the wilds.
+   - Places (ruins, shrines, rifts) are no terrain, and poison stays out.
+   - The test finds an untagged type in at least three biomes.
+8. **PR 11: Nature Water FX at every water and wet place.** Besides the wilds' water, it also goes at:
+   - the towns' fountains and wells;
+   - the dungeons' fountain (list 26);
+   - the sewers' channels;
+   - the caves' flooded tunnels;
+   - rain on the marsh pools.
+
+   Any place left out is written NOT DONE with the reason.
+9. **PR 13 starts from list 13's volcanoes.**
+   - `lava_flow` and `lava_lake` scenery already exist with `kind=heat` hazards, and the eruption has its ash and smouldering ground.
+   - The PR first measures why the user's glowing ground did no harm: the lava ground kind (`RDWildWorld.cpp:1111`) has no hazard, while the heat hazards are scenery's.
+   - It extends those hazards to the ground and the new rivers. It adds no second set.
+
+### Tests that would have measured something else
+
+10. **PR 3's bushes float metres up, not centimetres.**
+    - `plains1.png` shows the red bearberry tilted, metres above the ground, and the user says the bushes move from the ground into the air.
+    - That is no sink of 15 cm. It points to the material moving the vertices (list 28's sway copies, `944`'s bound) or to Nanite foliage.
+    - The test finds the bush's red pixels above the ground line in still base-colour pictures at 10, 30 and 80 m, with and without each of: `rd.WildWind28 0`, `977 wind_off`, `r.Nanite.Foliage 0`, `rd.WildLod 0`.
+    - The green specks in the sky in both pictures are found the same way.
+    - The trace of each instance against the ground stays as a second check.
+11. **PR 4's witnesses are tested in both modes.**
+    - In Closed Structures the inside stands 20 km up (`rd.Far30`), so a sight line from the ground meets no wall. A 2D distance would also fail across storeys (list 27's hotel).
+    - `witness29` runs in Immersive and in Closed, and its distances are 3D.
+12. **PR 11's pools and PR 13's lava rivers are world changes.**
+    - They move `Sample` and `Height`, places shift, and a save's wild state is keyed by place ids.
+    - As list 28's PR 4 did:
+      - the world's `WorldVersion` becomes 8, and a version 7 save loads at Brokenspire;
+      - `RDWildProbe -NoWorld29` and `wild_seams.py` check the seams;
+      - the run-time switches cover only what is drawn (the wetness, the effects, the decals).
+13. **PRs 12 and 13's effects are judged on the screen.** The snow, the flocks and the ash are each boxed where they project, and compared shown against hidden.
+14. **PR 14's test is the hits' own logs.** The data "every kind has a type" is read only to list what is missing.
+
+### Items and their rolls
+
+15. **A roll is carried in the item's name.**
+    - Every path keys items by name: `FRDCarry.Things`, the storage, the quick bar's `#item`, the stores, death piles, the anvil and the saves.
+    - So a rolled potion or ward is the name `<base>#<type><+/-share>,...`, for example `Ward Draught#fire+12,cold-5`. It resolves to its base definition for its picture, kind and weight. The roll is read from the name.
+    - A new PR 22a comes before PR 22. It adds:
+      - the name's parse;
+      - the resolve at every lookup (`FindItemDef`);
+      - the HUD's line;
+      - the save and the carry with the wards on spells (`TMap<FName, FName>`), empty in an old save, which loads.
+16. **PR 22 tests every permutation offline.**
+    - 10,000 rolls must give all 12 types and all 66 pairs, with vulnerabilities.
+    - The strengths are checked at tiers 1, 10, 20 and 30.
+    - None may exceed 75 %.
+17. **One damage formula, written in PR 15:**
+    - the flat share, capped at 0.95 as now;
+    - times (1 - the type's resistance);
+    - the type's resistance is the sum of the armour's, the potions' and the wards' for that type, capped at 75 %;
+    - a vulnerability is a negative share applied after the cap, so it is never eaten by it;
+    - list 14's resist buff stays in the flat share, as now.
+18. **PR 23's ward has a slot of its own**, beside the socket stone, on weapons and armour. The sockets are left as they are.
+
+### PR sizes
+
+19. **Split:**
+    - PR 13 into 13a (lava, its rivers and pools, its harm) and 13b (ash, burned land, burning houses);
+    - PR 18 into 18a (the Warrior, Warlock and Rogue) and 18b (the staffs for the Mage, Summoner and Martial Artist, whose skeletons and cloaks differ);
+    - PR 20 into 20a (levers, the gauntlet) and 20b (waves, climbing, the timed escape);
+    - PR 21 into 21a (the kinds, imports, biome placement, giants at most four) and 21b (the behaviours: pack circling, ambush, the caster's distance, the charge's knock-down, the swoop).
+20. **PR 17's swing test moves to PR 18.** PR 17 tests the weapons found, held under the palm and their hits blunt, by the heroes whose clips exist (the Warrior's and Warlock's one-handed). The rest come in PR 18.
+
+### Order
+
+21. **PR 13a comes after PR 14** (fire damage). The halving by fire resistance is tested in PR 22.
+22. **PR 16's balance comes after PR 21.** It measures her damage taken as well as the fights' length.
+23. **PRs 11 and 12 run one after the other.**
+    - Both edit `biomes.json` and `978`, both need `887 data`, and `887 data` asks for `916`, `924`, `926` and `951` again.
+    - Each PR's last stage run is listed with its re-run chain.
+24. **The re-run chains:**
+    - **Weapons:** `979 types` and `979 blunt` write their fields into `weapons_table.json` and `armour.json` themselves, then `855` → `858` → `910` → `905` → `945 items` (`855` wipes what `858` set).
+    - **Monsters:** after `978 monsters` and `979 types`, run `910`, `935` and `945 level`.
+    - **Spells:** the two added spells (Gale, Mind Spike) run after `910` and `905`, as `918`'s rule. They are additions of this plan, for the list's "wind" and "psychic", which no spell had: the report says so.
+    - **Packs:** each import (PRs 11, 12, 13, 21) is followed by `952` and `869`.
+25. **PR 7's cost is measured in the package**, at dusk too. Any far light switched off is a change of look, kept behind `rd.Shimmer29` and shown in pictures.
+
+### The engine
+
+26. **Packs from the library:**
+    - Under Substrate a material may fall back to the default: each import's log is read for "Default Material will be used". Decals need a Substrate blend mode.
+    - Their Niagara is compiled by `952` and screened in play.
+    - The flail is a static head on a static handle, its chain a separate component swung in code. This keeps the static weapon path (grip measure, holster, drops, the anvil).
+    - The lava's light is its emissive through Lumen, not point lights.
+    - PR 10 does not touch `rd.QualityBiomes27` (that lowers the look). Its "before" numbers are `builds\list28`'s.
+27. **The image server:**
+    - If InvokeAI cannot be reached, the pictures are written NOT DONE, not filled with placeholders.
+    - The badges are drawn by the HUD (`FRDUIDraw`) and by `rdm4_ui_draw.py` alike.
+
+### The project's rules
+
+28. **Who wields the blunt weapons.** The list says "create animations for every character for their use". That reads as every hero wielding one, which changes `dungeon-heroes.md`'s rules for the Mage, the Summoner and the Rogue.
+    - The plan follows the list's words:
+      - the Warrior and the Warlock wield every blunt weapon (the Warlock "wields all weapons");
+      - the Rogue gets the light club and the flail;
+      - the Mage, the Summoner and the Martial Artist get staffs only.
+    - `heroes.json`, `summoner_hero.json`, `weapons_table.json`'s `who`, `rdm5_tables_doc.py` and `dungeon-heroes.md` change together in PR 17.
+    - The pictures and converted sounds are ignored (rules first).
+    - Each PR's docs are CLAUDE.md's `978` / `979` ranges, its level document, the rules file, `TODO.md` and this plan's "Done".
+29. **PR 2 checks every piece in the square, not only the awning.** Line 2's "floating wooden platform" may be another piece. Every piece in every city's square whose lowest face stands over 20 cm above the ground with nothing under it is listed and fixed by the same rule.
+
+### The order after the review
+
+1. PR 0.
+2. PRs 1, 2, 5.
+3. PR 3, then PR 4.
+4. PRs 6, 7, 8.
+5. PR 9, then PR 10.
+6. PR 11, then PR 12.
+7. PR 14, then PR 13a, then PR 13b.
+8. PR 15.
+9. PR 17, then PR 18a, then PR 18b.
+10. PR 19, then PR 20a, then PR 20b, then PR 21a, then PR 21b.
+11. PR 16.
+12. PR 22a, then PR 22, then PR 23, then PR 24, then PR 25.
+13. PR 26.
