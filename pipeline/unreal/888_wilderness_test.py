@@ -19332,3 +19332,225 @@ def step_wards29():
 
 
 STEPS["wards29"] = step_wards29
+
+
+# ======================================================================================== the list of 2026-12-17, PR 25: the wilds' rewards
+RW29_SOURCES = ["quest", "traveller", "story", "encounter", "poi", "place", "contract"]
+RW29_TERRAIN = {"volcanoes": "Fire", "arctic regions": "Cold", "marshes": "Necrotic"}
+RW29_TIERS = (3, 25)
+RW29_N = 200
+
+
+def rw29_first_type(n):
+    """a rolled potion's or ward's first type ("Ward Rune#fire+9,cold-5": Fire)"""
+    rest = n.split("#", 1)[1] if "#" in n else ""
+    w = ""
+    for ch in rest:
+        if not ch.isalpha(): break
+        w += ch
+    return w.capitalize()
+
+
+def rw29_expected(RJ, src, biome, tier, terrain_biomes):
+    """the json's share of a source at a biome and a game tier, as the game reads its table"""
+    s = next(x for x in RJ["sources"] if x["source"] == src)
+    a = (min(max(int(tier), 1), 30) - 1) / 29.0
+    tm = RJ["tier_mul"][0] + (RJ["tier_mul"][1] - RJ["tier_mul"][0]) * a
+    return min(max(float(s["share"]) * (float(RJ["terrain_mul"]) if biome in terrain_biomes else 1.0) * tm, 0.0), 1.0)
+
+
+def rw29_samples(g, new_names):
+    """a reward of each source to draw from, of the game's own items (a food and a healing potion, never one of the new things): its
+    things and its gold before the land's tier (a quest 60 as quests12.json pays, a contract the board's 80, the others none)"""
+    its = list(g.get_editor_property("items"))
+    def first(kind, pref):
+        names = [str(i.get_editor_property("name")) for i in its if i.get_editor_property("kind") == kind and str(i.get_editor_property("name")) not in new_names]
+        return next((n for n in pref if n in names), names[0] if names else None)
+    food = first(unreal.RDItemKind.FOOD, ("Bread", "Hardtack", "Jerky"))
+    heal = first(unreal.RDItemKind.HEALING, ("Small Healing Potion",))
+    if not food or not heal: raise RuntimeError(f"no food or healing potion on brokenspire to make a reward of: {food}, {heal}")
+    out = {s: (f"{food}|2;{heal}|1", 0) for s in RW29_SOURCES}
+    out["quest"] = (f"{heal}|2", 60); out["contract"] = ("", 80)
+    return out
+
+
+def rw29_expand(things):
+    out = []
+    for e in [x for x in things.split(";") if x]:
+        nm, _, cn = e.partition("|"); out += [nm] * max(1, int(cn or 1))
+    return out
+
+
+def step_rewards29():
+    """the list of 2026-12-17, PR 25: the wilds' rewards varied with the new things (C++ RD/RDList29v.cpp, 979 rewards on brokenspire after
+    979 potions and 979 wards; SourceArt/list29/rewards29.json). Every reward drawn through the game's own hook (test_roll_rewards29 calls
+    RollReward29, the function each source calls where it makes its reward), deterministic by its seed:
+    - for each of the seven sources (quest, traveller, story, encounter, poi, place, contract), in three terrains (volcanoes, arctic regions,
+      marshes) at game tiers 3 and 25: 200 rewards from one reward of its kind (a quest's healing potions and 60 gold, a contract's 80 gold,
+      the others a food and a healing potion): the game's share is the json's (by the source, the terrain's factor and the tier's), the
+      share drawn within 3 sigma of it (plus half a draw), every reward drawn holds a new thing, its value kept (a gold source keeps keep x
+      its gold at least; a thing source lost one old thing a new thing), every reward not drawn unchanged;
+    - the new things' types match the terrain: every rolled potion or ward has the terrain's type first (fire in the volcanoes, cold in the
+      arctic, necrotic in the marshes), every component and essence is the terrain's type, an anywhere type or a volatile herb of the biome,
+      every other new thing a blank or a recipe; the terrain's type the most common of the typed things in each terrain;
+    - none outside the wilds' sources: a "town" and a "dungeon" source draw nothing; drawn at a point inside Brokenspire's walls nothing
+      (NOT MEASURED where she does not stand inside them); 200 draws of the dungeons' and towns' own rules (test_potion_draws29,
+      test_ward_draws29) give none of the new things;
+    - rd.Rewards29 0: no source draws, every reward unchanged;
+    - one real reward in play: a structure's chest opened by F through the game's own open with rd.Rewards29Share 1: the last reward the
+      place's, keyed by the chest, and every new thing of it in her pack.
+    Put back in a finally: rd.Rewards29 1, rd.Rewards29Share -1, rd.PlaceLoot29, the new things she was given"""
+    res = {"cells": {}, "types": {}}; g = G["gen"]; quiet(True); given = {}
+    RJ = json.load(open(os.path.join(SA, "list29", "rewards29.json"), encoding="utf-8"))
+    PJ = json.load(open(os.path.join(SA, "list29", "potions29.json"), encoding="utf-8"))
+    terrain_biomes = {b for bs in PJ["terrain"].values() for b in bs}
+    anyw = set(PJ["anywhere"])
+    sw_pl = cvget29("rd.PlaceLoot29", 1)
+    yield from wait_ready(90)
+    try:
+        for cv in ("rd.Types29", "rd.Resist29", "rd.Potions29", "rd.Wards29", "rd.Rewards29"): q27_cvar(cv, 1)
+        q27_cvar("rd.Rewards29Share", -1); yield from rwait(0.2)
+        lines = [str(x) for x in g.get_editor_property("rewards29")]; res["table_lines"] = len(lines)
+        if not any(l.startswith("source|") for l in lines): raise RuntimeError("brokenspire has no Rewards29 table: 979 rewards has not run on it")
+        comps = {str(k): str(v) for k, v in g.get_editor_property("potions29_components").items()}
+        ess = {str(k): str(v) for k, v in g.get_editor_property("wards29_essences").items()}
+        volb = {str(k): str(v).split(";") for k, v in g.get_editor_property("potions29_volatile_biomes").items()}
+        new_names = set(comps) | set(ess) | {str(x) for x in g.get_editor_property("potions29_families")} | {str(x) for x in g.get_editor_property("wards29_families")} \
+            | {str(x) for x in g.get_editor_property("potions29_recipes")} | {str(x) for x in g.get_editor_property("wards29_recipes")} | {str(g.get_editor_property("wards29_blank"))}
+        S = rw29_samples(g, new_names); res["samples"] = S
+        keep = {s["source"]: (s["replaces"], float(s["keep"])) for s in RJ["sources"]}
+        # ---- 200 rewards a source, terrain and tier
+        seed = 2925
+        for b, terr in RW29_TERRAIN.items():
+            tcount = {}; tbad = []
+            for t in RW29_TIERS:
+                for src in RW29_SOURCES:
+                    seed += 1
+                    things, gold = S[src]; base = rw29_expand(things)
+                    out = [str(x) for x in g.test_roll_rewards29(src, b, t, seed, RW29_N, things, gold, False, 0.0, 0.0)]
+                    head = out[0].split("|"); p = float(head[1]); rows = [l.split("|", 3) for l in out[1:]]
+                    exp = rw29_expected(RJ, src, b, t, terrain_biomes)
+                    drawn = [r for r in rows if r[0] == "1"]; undrawn = [r for r in rows if r[0] != "1"]
+                    sig = math.sqrt(max(p * (1.0 - p), 1e-9) / RW29_N)
+                    share = len(drawn) / float(RW29_N)
+                    rep, kp = keep[src]
+                    vbad = 0
+                    for r in drawn:
+                        new = [n for n in r[2].split(",") if n]; after = [n for n in r[3].split(",") if n]
+                        old_after = after[:len(after) - len(new)]          # (the new things are appended last)
+                        if rep == "gold" and gold > 0: ok = int(r[1]) >= math.ceil(gold * kp) and int(r[1]) <= gold
+                        else: ok = len(old_after) == max(len(base) - len(new), 0) and int(r[1]) <= gold
+                        if not ok or not new: vbad += 1
+                        for n in new:
+                            kd = str(g.get_reward_kind_of29(n)); ty = None; good = True
+                            if kd in ("potion", "ward"): ty = rw29_first_type(n); good = ty == terr
+                            elif kd == "component":
+                                ty = comps.get(n, "?"); good = ty == terr or ty in anyw or (ty.lower() == "volatile" and b in volb.get(n, []))
+                                if ty.lower() == "volatile": ty = None
+                            elif kd == "essence": ty = ess.get(n, "?"); good = ty == terr or ty in anyw
+                            elif kd in ("blank", "recipe"): good = True
+                            else: good = False
+                            if ty: tcount[ty] = tcount.get(ty, 0) + 1
+                            if not good and len(tbad) < 12: tbad.append(f"{src}@{t}:{n}({kd})")
+                    unchanged = sum(1 for r in undrawn if int(r[1]) == gold and [n for n in r[3].split(",") if n] == base and not r[2])
+                    res["cells"][f"{src}|{b}|{t}"] = {"share": round(share, 4), "game": round(p, 4), "json": round(exp, 4), "sigma3": round(3 * sig + 0.5 / RW29_N, 4),
+                                                       "drawn": len(drawn), "value_bad": vbad, "unchanged": unchanged, "undrawn": len(undrawn),
+                                                       "some": [r[2] for r in drawn[:3]]}
+            top = max(tcount, key=tcount.get) if tcount else None
+            res["types"][b] = {"terrain": terr, "counts": tcount, "top": top, "bad": tbad}
+        # ---- none outside the wilds' sources
+        things, gold = S["place"]
+        res["town_source"] = sum(1 for l in g.test_roll_rewards29("town", "volcanoes", 10, 77, RW29_N, things, gold, False, 0.0, 0.0)[1:] if str(l).startswith("1|"))
+        res["dungeon_source"] = sum(1 for l in g.test_roll_rewards29("dungeon", "volcanoes", 10, 78, RW29_N, things, gold, False, 0.0, 0.0)[1:] if str(l).startswith("1|"))
+        d = list(g.test_potion_draws29(200, 25)); w = list(g.test_ward_draws29(200, 25))
+        res["draws"] = {"potions": dict(zip(["loot_hit", "loot_draws", "recipe_hit", "recipe_draws", "stock_hit", "stall_hit", "allowed", "containers_hit", "containers"], d)),
+                        "wards": dict(zip(["loot_hit", "loot_draws", "recipe_hit", "recipe_draws", "stock_hit", "stall_hit", "allowed", "containers_hit", "containers"], w))}
+        # (inside Brokenspire's walls, with every source's share forced to 1)
+        g.wild_put_her(0.0, 0.0); yield from wait_chunks(30, 40); yield from rwait(1.0)
+        her = G["pawn"].get_actor_location(); inw = bool(g.is_in_town_walls(her))
+        q27_cvar("rd.Rewards29Share", 1); yield from rwait(0.1)
+        res["walls"] = {"in_walls": inw, "at_m": [round(her.x / 100.0), round(her.y / 100.0)],
+                        "drawn": sum(1 for l in g.test_roll_rewards29("place", "volcanoes", 10, 79, 50, things, gold, True, her.x / 100.0, her.y / 100.0)[1:] if str(l).startswith("1|"))}
+        q27_cvar("rd.Rewards29Share", -1)
+        # ---- rd.Rewards29 0
+        q27_cvar("rd.Rewards29", 0); yield from rwait(0.1)
+        off = {}
+        for src in RW29_SOURCES:
+            things, gold = S[src]; base = rw29_expand(things)
+            out = [str(x).split("|", 3) for x in g.test_roll_rewards29(src, "volcanoes", 25, 80, RW29_N, things, gold, False, 0.0, 0.0)[1:]]
+            off[src] = {"drawn": sum(1 for r in out if r[0] == "1"), "changed": sum(1 for r in out if int(r[1]) != gold or [n for n in r[3].split(",") if n] != base)}
+        res["off"] = off
+        q27_cvar("rd.Rewards29", 1); yield from rwait(0.1)
+        # ---- one real reward: a structure's chest opened by F, every source's share 1
+        q27_cvar("rd.Rewards29Share", 1); q27_cvar("rd.PlaceLoot29", 1); yield from rwait(0.2)
+        real = {"tried": []}; chest = None
+        for grp, kd in [k for k in pl29_kinds(g) if k[0] == "site"][:8]:
+            at = pl29_find(g, "site", kd)
+            if not at: real["tried"].append(f"{kd}:none"); continue
+            yield from pl29_visit(g, at)
+            ch = pl29_chests("site", at)
+            real["tried"].append(f"{kd}:{len(ch)}")
+            if ch: chest = ch[0]; real["kind"] = kd; real["place"] = {"id": at["id"], "at_km": [round(at["x"] / 1000.0, 2), round(at["y"] / 1000.0, 2)]}; break
+        if chest:
+            c = cb()
+            names = {str(i.get_editor_property("name")) for i in g.get_editor_property("items")} | {str(x).split("|")[1] for x in c.get_inventory_lines() if len(str(x).split("|")) > 1}
+            before = {n: c.get_item_count(n) for n in names}
+            log0 = len(list(g.get_reward_log29()))
+            G["pawn"].set_actor_location(V(chest["x"] + 110.0, chest["y"], chest["z"] + 100.0), False, True); yield from rwait(0.6)
+            real["f"] = str(g.interact_nearest(G["pawn"].get_actor_location())); yield from rwait(0.8)
+            last = str(g.get_last_reward29()).split("|"); real["last"] = "|".join(last)
+            new = [n for n in (last[3].split(",") if len(last) > 3 else []) if n]
+            k = int(chest["key"]); hk = (k & 0xFFFFFFFF) ^ ((k >> 32) & 0xFFFFFFFF)
+            got = {}
+            for n in set(new):
+                dlt = c.get_item_count(n) - before.get(n, 0); got[n] = dlt
+                if dlt > 0: given[n] = given.get(n, 0) + dlt
+            real.update({"key": k, "seed_want": hk, "new": new, "got": got, "log_grew": len(list(g.get_reward_log29())) - log0,
+                         "kinds": {n: str(g.get_reward_kind_of29(n)) for n in set(new)}, "place_loot": str(g.get_last_place_loot29())})
+            # (the same hook at her point in the wilds, the share 1: every reward drawn there)
+            hp = G["pawn"].get_actor_location()
+            real["wild_point"] = {"in_walls": bool(g.is_in_town_walls(hp)),
+                                  "drawn": sum(1 for l in g.test_roll_rewards29("place", "volcanoes", 10, 81, 50, things, gold, True, hp.x / 100.0, hp.y / 100.0)[1:] if str(l).startswith("1|"))}
+        res["real"] = real
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        for cv, v in (("rd.Rewards29", 1), ("rd.Rewards29Share", -1), ("rd.PlaceLoot29", sw_pl)):
+            try: q27_cvar(cv, v)
+            except Exception: pass
+        try:
+            c_ = cb()
+            for n, d_ in given.items(): c_.remove_item(n, d_)
+            res["given_back"] = given
+        except Exception as e_: res["given_back"] = str(e_)
+        quiet(False)
+    cells = res.get("cells", {}); ty = res.get("types", {}); dr = res.get("draws", {}); off = res.get("off", {}); real = res.get("real", {}); wl = res.get("walls", {})
+    last = real.get("last", "").split("|")
+    conds = {"no_error": "error" not in res,
+             "cells_all": len(cells) == len(RW29_SOURCES) * len(RW29_TERRAIN) * len(RW29_TIERS),
+             "share_is_json": bool(cells) and all(abs(v["game"] - v["json"]) <= 1e-3 for v in cells.values()),
+             "share_3sigma": bool(cells) and all(abs(v["share"] - v["game"]) <= v["sigma3"] for v in cells.values()),
+             "drawn_some": bool(cells) and all(v["drawn"] > 0 for v in cells.values()),
+             "value_kept": bool(cells) and all(v["value_bad"] == 0 for v in cells.values()),
+             "undrawn_unchanged": bool(cells) and all(v["unchanged"] == v["undrawn"] for v in cells.values()),
+             "types_terrain": bool(ty) and all(not v["bad"] for v in ty.values()),
+             "types_top": bool(ty) and all(v["top"] == v["terrain"] for v in ty.values()),
+             "not_town_dungeon": res.get("town_source") == 0 and res.get("dungeon_source") == 0,
+             "town_draws_none": bool(dr) and all(x["loot_draws"] > 0 and not any(x[k] for k in ("loot_hit", "recipe_hit", "stock_hit", "stall_hit", "allowed", "containers_hit")) for x in dr.values()),
+             "walls_none": (wl.get("drawn") == 0) if wl.get("in_walls") else "NOT MEASURED (she did not stand inside Brokenspire's walls)",
+             "off_none": bool(off) and all(v["drawn"] == 0 and v["changed"] == 0 for v in off.values()),
+             "real_found": bool(real.get("kind")),
+             "real_chest": real.get("f") == "container" and len(last) > 3 and last[0] == "place" and last[1] == str(real.get("seed_want")) and real.get("log_grew") == 1,
+             "real_new_in_pack": bool(real.get("new")) and all(real["got"].get(n, 0) >= real["new"].count(n) for n in set(real["new"]))
+                                 and all(k_ in ("potion", "ward", "component", "essence", "blank", "recipe") for k_ in real.get("kinds", {}).values()),
+             "wild_point_all": (real.get("wild_point", {}).get("drawn") == 50) if not real.get("wild_point", {}).get("in_walls", True) else "NOT MEASURED (the chest's place inside a town's walls)"}
+    res["failed"] = [k for k, v in conds.items() if v is not True and not (isinstance(v, str) and v.startswith("NOT MEASURED"))]
+    res["conds"] = conds
+    step_result("rewards29", not res["failed"], **res)
+
+
+STEPS["rewards29"] = with_cvars29(step_rewards29, {"rd.Mechanics29": 0})          # (a structure's chest opened would start its escape)
+# (the older steps that count what a wild reward gives measure something else: run with the new things' share off)
+for _s in ("placeloot29", "quests12", "contracts15", "stories15", "poi7", "events11", "rewards15", "sites12", "ruins12", "lairs12", "tents18", "travellers10"):
+    if _s in STEPS: STEPS[_s] = with_cvars29(STEPS[_s], {"rd.Rewards29": 0})

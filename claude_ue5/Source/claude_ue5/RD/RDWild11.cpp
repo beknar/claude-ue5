@@ -121,11 +121,17 @@ bool ARDDungeonGenerator::GiveWildGift(ARDTownsfolk* T)
 			if (!L.Split(TEXT("|"), &Nm, &Rest)) Nm = L;
 			if (FindItem(FName(*Nm)) >= 0) { Got.Add(FName(*Nm)); break; }
 		}
+	// (the list of 2026-12-17, PR 25: varied with the new things, a story's person's as a story's (RDList29v.cpp))
+	int32 GiftGold = T->WildGiftGold;
+	{
+		const bool bStory = Stories15.ContainsByPredicate([T](const FStory15& S) { return S.Person.Get() == T; });
+		RollRewardAt29(bStory ? TEXT("story") : TEXT("traveller"), T->GetActorLocation(), HashCombine(T->GetUniqueID(), 0x2925u), Got, GiftGold);
+	}
 	TArray<FName> Order; TMap<FName, int32> N;
 	for (const FName& G : Got) { if (!N.Contains(G)) Order.Add(G); N.FindOrAdd(G)++; }
 	for (const FName& G : Order) PlayerCombat->AddItem(G, N[G]);
 	if (Order.Num() > 0) { LastFound = Order[0]; LastFoundList = Order; LastFoundTime = GetWorld()->GetTimeSeconds(); ItemsFound += Order.Num(); }
-	const int32 Gold = WildGoldAt(T->WildGiftGold, T->GetActorLocation());
+	const int32 Gold = WildGoldAt(GiftGold, T->GetActorLocation());
 	if (Gold > 0) AddGold(Gold, FString::Printf(TEXT("from %s"), *T->Title.ToLower()));
 	T->WildGift.Empty(); T->WildGiftGold = 0; T->bWildGiven = true;
 	WildEngagements.Add(FString::Printf(TEXT("%.1f|given|%s|%d things, %d gold"), GetWorld()->GetTimeSeconds(), *T->Title, Got.Num(), Gold));

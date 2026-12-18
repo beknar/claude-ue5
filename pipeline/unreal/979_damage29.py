@@ -108,11 +108,17 @@ Run order:
   ward29_<type>.png a rune stone a type, ward29c_<name>.png the blank and each essence) imported as T_RDM4_<key> and put in every map's
   UIArt; the blank and the essences given theirs (a rolled ward takes its first type's stone in the HUD, the families keep their like's
   picture as a fallback). Those not in the folder are said NOT DONE. Run after `wards`.
+- `rewards` (PR 25, C++ RD/RDList29v.cpp: rd.Rewards29, rd.Rewards29Share): SourceArt/list29/rewards29.json on brokenspire (its "maps":
+  the wilds are only there) as the generator's Rewards29 lines: the new things' worth by kind ("worth|potion=..,ward=..,..."), the
+  terrain's and the tiers' factors ("mod|terrain=..,tier1=..,tier30=.."), and a line a source ("source|<quest|traveller|story|encounter|
+  poi|place|contract>|share=..,replaces=gold|thing,keep=..,count=..,potions=..,wards=..,recipes=.."). It asserts the potions' and the
+  wards' tables are on the map (it draws through their finds); saved, the map loaded again and its lines read back. Run order: after
+  `979 potions` and `979 wards`; again after either.
 C++ first (RDList29m.cpp: rd.Types29, rd.Types29Log; RDList29n.cpp: rd.Resist29, rd.Resist29Log; RDList29w.cpp: rd.Blunt29, rd.Flail29;
-RDList29s.cpp: rd.Potions29; RDList29t.cpp: rd.Wards29).
-Args: [spells,types,resist,blunt,potions,potions_icons <dir>,wards,wards_icons <dir>] [<map> ...]   (no argument: spells,types on every
-map of the game; resist, blunt, potions, potions_icons, wards and wards_icons only when named; blunt's maps: random_dungeonmagic_level5
-and the game's)"""
+RDList29s.cpp: rd.Potions29; RDList29t.cpp: rd.Wards29; RDList29v.cpp: rd.Rewards29).
+Args: [spells,types,resist,blunt,potions,potions_icons <dir>,wards,wards_icons <dir>,rewards] [<map> ...]   (no argument: spells,types on
+every map of the game; resist, blunt, potions, potions_icons, wards, wards_icons and rewards only when named; blunt's maps:
+random_dungeonmagic_level5 and the game's)"""
 import os, sys, json, re, gc, unreal
 MAPS = "/Game/RandomDungeon/Maps/"
 GAME_MAPS = ["brokenspire", "mistward_castle", "vel_morrath", "war_engine", "sewers", "kethrys_spire", "heaven_fortress", "caves", "martial_arts"]
@@ -1159,6 +1165,53 @@ def wards_icons(folder):
     REPORT.append("979 wards_icons: " + (f"NOT DONE for {len(not_done)}: {', '.join(not_done)}" if not_done else f"all {len(keys)} pictures"))
 
 
+# ---------------------------------------------------------------- PR 25: the wilds' rewards varied with the new things
+RWJ = json.load(open(os.path.join(SA, "list29", "rewards29.json"), encoding="utf-8")) if "rewards" in PARTS else None
+REWARD_SOURCES = ["quest", "traveller", "story", "encounter", "poi", "place", "contract"]
+REWARD_KINDS = ["potion", "ward", "component", "essence", "blank", "recipe"]
+REWARD_REREAD = []
+
+
+def reward_lines():
+    """the json as the generator's Rewards29 lines (RDList29v.cpp's RDL29vParse reads them)"""
+    def n(v): return f"{float(v):g}"
+    out = ["worth|" + ",".join(f"{k}={n(RWJ['worth'][k])}" for k in REWARD_KINDS),
+           f"mod|terrain={n(RWJ['terrain_mul'])},tier1={n(RWJ['tier_mul'][0])},tier30={n(RWJ['tier_mul'][1])}"]
+    for s in RWJ["sources"]:
+        m = s["mix"]
+        out.append(f"source|{s['source']}|share={n(s['share'])},replaces={s['replaces']},keep={n(s['keep'])},count={int(s['count'])},"
+                   f"potions={n(m['potions'])},wards={n(m['wards'])},recipes={n(m['recipes'])}")
+    return out
+
+
+def rewards(g):
+    srcs = [s["source"] for s in RWJ["sources"]]
+    assert sorted(srcs) == sorted(REWARD_SOURCES), ("979 rewards: one line a source", srcs)
+    assert sorted(RWJ["worth"]) == sorted(REWARD_KINDS), ("979 rewards: a worth a kind", sorted(RWJ["worth"]))
+    for s in RWJ["sources"]:
+        assert s["replaces"] in ("gold", "thing") and 0.0 <= float(s["share"]) <= 1.0 and 0.0 <= float(s["keep"]) <= 1.0 and 1 <= int(s["count"]) <= 4, ("979 rewards: a source's numbers", s)
+        assert sum(float(v) for v in s["mix"].values()) > 0 and sorted(s["mix"]) == ["potions", "recipes", "wards"], ("979 rewards: a source's mix", s)
+    # (it draws through the potions' and the wards' finds: their tables must be on the map)
+    assert [str(x) for x in g.get_editor_property("potions29_families")] and len(g.get_editor_property("potions29_terrain")) > 0, \
+        "979 rewards: run 979 potions on this map first"
+    assert [str(x) for x in g.get_editor_property("wards29_families")] and str(g.get_editor_property("wards29_blank")) not in ("", "None"), \
+        "979 rewards: run 979 wards on this map first"
+    L = reward_lines()
+    g.set_editor_property("rewards29", L)
+    got = [str(x) for x in g.get_editor_property("rewards29")]
+    assert got == L, ("979 rewards: read back", got)
+    top = max(float(s["share"]) for s in RWJ["sources"]) * float(RWJ["terrain_mul"]) * max(float(x) for x in RWJ["tier_mul"])
+    return (f"{len(srcs)} sources ({', '.join(srcs)}), the worth of {len(RWJ['worth'])} kinds, the terrain x{RWJ['terrain_mul']}, the tiers "
+            f"x{RWJ['tier_mul'][0]} to x{RWJ['tier_mul'][1]}; the largest share {min(top, 1.0):.3f}")
+
+
+def rewards_reread(g):
+    """the map loaded again after its save: its lines are the json's"""
+    ok = [str(x) for x in g.get_editor_property("rewards29")] == reward_lines()
+    REWARD_REREAD.append(ok)
+    return "kept" if ok else "LOST after its save: " + str([str(x) for x in g.get_editor_property("rewards29")][:3])
+
+
 OBJ = {o["id"]: o for o in json.load(open(os.path.join(SA, "object_gallery", "objects.json"), encoding="utf-8"))["objects"]} if "blunt" in PARTS else {}
 
 if "spells" in PARTS: each(add_spells, "spells", ONLY)
@@ -1189,6 +1242,11 @@ if "wards" in PARTS:
     les.load_level(MAPS + "mistward_castle")
 if "wards_icons" in PARTS:
     wards_icons(WARD_DIR)
+    les.load_level(MAPS + "mistward_castle")
+if "rewards" in PARTS:
+    each(rewards, "rewards", [m for m in ONLY if m in RWJ["maps"]])
+    each(rewards_reread, "rewards reread", [m for m in ONLY if m in RWJ["maps"]])
+    REPORT.append("979 rewards reread: " + ("every map kept them" if REWARD_REREAD and all(REWARD_REREAD) else "FAILED on " + str(REWARD_REREAD.count(False)) + " maps"))
     les.load_level(MAPS + "mistward_castle")
 for r in REPORT: print(r)
 del REPORT

@@ -410,10 +410,18 @@ void ARDDungeonGenerator::FinishWildQuest(FQuestRun& Run, bool bWon)
 	if (!Q) return;
 	if (bWon)
 	{
-		const int32 Gold = WildGoldAt(Q->Gold, FVector(Run.P.At.X * 100.0, Run.P.At.Y * 100.0, 0.0));
-		if (Gold > 0) AddGold(Gold, Q->Title.ToLower());
+		// (the list of 2026-12-17, PR 25: its things and gold varied with the new things, on a stream of its own (RDList29v.cpp))
+		const FVector QAt(Run.P.At.X * 100.0, Run.P.At.Y * 100.0, 0.0);
+		TArray<FName> QThings;
 		TArray<FString> Ts; Q->Things.ParseIntoArray(Ts, TEXT(";"), true);
-		for (const FString& T : Ts) { FString Nm, Cn; if (!T.Split(TEXT("|"), &Nm, &Cn)) { Nm = T; Cn = TEXT("1"); } if (FindItem(FName(*Nm)) >= 0 && PlayerCombat) PlayerCombat->AddItem(FName(*Nm), FMath::Max(1, FCString::Atoi(*Cn))); }
+		for (const FString& T : Ts) { FString Nm, Cn; if (!T.Split(TEXT("|"), &Nm, &Cn)) { Nm = T; Cn = TEXT("1"); } if (FindItem(FName(*Nm)) >= 0) for (int32 K = 0; K < FMath::Max(1, FCString::Atoi(*Cn)); ++K) QThings.Add(FName(*Nm)); }
+		int32 QGold = Q->Gold;
+		RollRewardAt29(TEXT("quest"), QAt, HashCombine((uint32)Run.Site, GetTypeHash(Q->Name)), QThings, QGold);
+		const int32 Gold = WildGoldAt(QGold, QAt);
+		if (Gold > 0) AddGold(Gold, Q->Title.ToLower());
+		TMap<FName, int32> QN; TArray<FName> QOrder;
+		for (const FName& G : QThings) { if (!QN.Contains(G)) QOrder.Add(G); QN.FindOrAdd(G)++; }
+		if (PlayerCombat) for (const FName& G : QOrder) PlayerCombat->AddItem(G, QN[G]);
 		TownCount(TEXT("wild:quests"));
 		if (PlayerCombat) PlayerCombat->ShowMessage(FString::Printf(TEXT("Quest done: %s (%d gold)"), *Q->Title, Gold));
 		Run.GoldGiven = Gold;

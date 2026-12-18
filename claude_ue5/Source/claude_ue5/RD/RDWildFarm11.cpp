@@ -178,6 +178,7 @@ void ARDDungeonGenerator::OpenWildBox(ARDWildChunk* C, int32 Index)
 	FRandomStream R((int32)HashCombine(GetTypeHash(D.Key), 0xF00Du ^ (uint32)(IsWildReady() ? Wild->Seed : 0u)));
 	TArray<FName> Got = RollWildThings(Lines, R);
 	ApplyPlaceLoot29(D.Key, D.At, Lines, Got);          // (the list of 2026-12-17, PR 19: a structure's or ruin's own list, on a stream of its own)
+	if (PlaceBoxKind29.Contains(D.Key)) { int32 NoGold = 0; RollRewardAt29(TEXT("place"), D.At, GetTypeHash(D.Key), Got, NoGold); }          // (the list of 2026-12-17, PR 25: a place's chest varied with the new things, RDList29v.cpp)
 	AddPlaceItem15(D.At, D.Key, Got);          // (the list of 2026-11-20's twelfth phase: a structure's named item, once)
 	AddPotionFinds29(D.At, D.Key, Got);          // (the list of 2026-12-17, PR 22: a resistance potion, a component or a ward's recipe, on a stream of its own)
 	AddWardFinds29(D.At, D.Key, Got);          // (the list of 2026-12-17, PR 23: a rune or glyph, a blank, an essence or a ward's recipe, on a stream of its own)
