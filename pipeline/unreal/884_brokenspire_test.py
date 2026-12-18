@@ -27841,6 +27841,136 @@ def step_console29():
     step_result("console29", not failed, failed=failed, **res)
 STEPS.update({"console29": step_console29})
 
+# ---------------------------------------------------------------- the list of 2026-12-17, PR 2 (RD/RDList29a.cpp, 978 awning, rd.Awning29)
+AWN29_CITIES = ("Brokenspire", "Vel Morrath", "Ashenreach", "Graymourne", "Kethrys Spire")
+
+
+def float29_lines():
+    """every piece of the square and its frontages measured where it is drawn (GetSquareFloat29): its lowest point, the highest thing
+    traced under its footprint, the gap and what holds it up (ground, thing, piece, hung, wall, line or none)"""
+    out = []
+    for l in G["gen"].get_square_float29():
+        q = str(l).split("|")
+        if len(q) < 10: continue
+        out.append({"name": q[0], "gap": float(q[1]), "at": V(float(q[2]), float(q[3]), float(q[4])), "support": q[5], "layer": q[6],
+                    "posted": q[7] == "1", "ground": float(q[8]), "walk": float(q[9])})
+    return out
+
+
+def float29_brief(p):
+    return {"name": p["name"], "layer": p["layer"], "gap": round(p["gap"], 1), "support": p["support"], "posted": p["posted"],
+            "at": [round(p["at"].x), round(p["at"].y), round(p["at"].z)], "ground": round(p["ground"], 1), "walk": round(p["walk"], 1)}
+
+
+def float29_relay(g):
+    """list 24's square laid again (its clutter, with the switches as set) and settled"""
+    lays0 = clutter24_lines()["state"].get("lays", 0)
+    n = g.rebuild_square_life24(); yield from rwait(1.0)
+    t0 = time.time()
+    while time.time() - t0 < 10.0:
+        st_ = clutter24_lines()["state"]
+        if st_.get("lays", 0) > lays0 and abs(st_.get("laid_share", -1.0) - st_.get("share", -2.0)) < 0.01: break
+        yield from rwait(0.5)
+    return n
+
+
+def float29_awnings(L):
+    return [p for p in L if ".Clutter24.Awning" in p["name"]]
+
+
+def float29_shots(res, tag, Lc, n=2):
+    """pictures of the awnings from the square: 9 m before each, 3 m to its side, a little down; she hidden"""
+    got = []
+    for i_, p in enumerate([p for p in Lc["pieces"] if p["kind"] == "Awning"][:n]):
+        a = math.radians(p["yaw"]); fx, fy = math.cos(a), math.sin(a)
+        stand = V(p["at"].x + fx * 900.0 - fy * 300.0, p["at"].y + fy * 900.0 + fx * 300.0, 0)
+        look_at19(stand, V(p["at"].x, p["at"].y, 0), -6.0); stop21()
+        yield from rwait(1.0)
+        f_ = yield from shot_file19(f"awning29_{tag}_{i_}")
+        got.append(bool(f_))
+        if G["pawn"]: G["pawn"].set_actor_hidden_in_game(False)
+    res[f"shots_{tag}"] = got
+
+
+def step_awning29(cities=AWN29_CITIES, name="awning29"):
+    """the list of 2026-12-17, PR 2: "There is a floating wooden platform in the middle of the Brokenspire town square" and "weird
+    unsupported structure" (a timber roof on posts in mid-air against a wall): in each city's square at noon, High, a market day, every
+    piece laid by the square's clutter (lists 24 and 26), the events' pillory, stocks, gallows and booths, the places of work and the stands'
+    parts measured where it is drawn (GetSquareFloat29): none more than 10 cm over the highest thing traced under its footprint with nothing
+    holding it up (another piece under or over it, a wall beside it, a line it hangs on); the awnings with posts stand on them (the measure
+    978 awning wrote, GetAwning29Info); the fault shown in Brokenspire with rd.Awning29 0 (the awnings 50 cm or more over the ground, as list
+    24 hung them), the square laid again with it on; pictures of the awnings from the square, on and off"""
+    g = G["gen"]; res = {}; quiet(True); ok = False; failed = []
+    h_was = g.get_town_hour(); set_was = g.get_crowd_setting24()
+    try:
+        info = [str(l) for l in g.get_awning29_info()]
+        res["awning_info"] = info
+        posted_pieces = [l.split("|")[0] for l in info if l.split("|")[1] == "1"]
+        if not any(".Clutter24.Awning" in p for p in posted_pieces): failed.append("awning_measured_posted")
+        clutter24_cvar("rd.Clutter24", 1); clutter24_cvar("rd.MarketDay24", 1); clutter24_cvar("rd.Awning29", 1)
+        for city in cities:
+            tag = city.replace(" ", "").lower()
+            r = {}; res[tag] = r
+            try:
+                st_ = str(G["gen"].get_wild_town_state()).split("|")
+                if not (len(st_) > 3 and st_[1] == city and st_[3] == "1"): yield from to_town(city)
+                refresh(); g = G["gen"]
+                g.set_town_hour(12.0); g.force_crowd_hour24(12.0); g.set_crowd_setting24(2, False)
+                sq = place("square")
+                if sq: put(V(sq.x, sq.y, 0), yaw=0.0, z=0.0); stop21()
+                yield from rwait(3.0)
+                r["laid"] = yield from float29_relay(g)
+                L = float29_lines(); Lc = clutter24_lines()
+                by_layer, by_support = {}, {}
+                for p in L:
+                    by_layer[p["layer"]] = by_layer.get(p["layer"], 0) + 1
+                    by_support[p["support"]] = by_support.get(p["support"], 0) + 1
+                bad = [p for p in L if p["support"] == "none" and p["gap"] > 10.0]
+                aw = float29_awnings(L)
+                r.update({"pieces": len(L), "by_layer": by_layer, "by_support": by_support, "floating": [float29_brief(p) for p in bad[:25]],
+                          "floating_n": len(bad), "awnings_laid": sum(1 for p in Lc["pieces"] if p["kind"] == "Awning"),
+                          "awnings": [float29_brief(p) for p in aw[:8]], "refused": Lc.get("refused", {})})
+                if not L: failed.append(f"{tag}_measured")
+                if bad: failed.append(f"{tag}_no_floating")
+                if any(p["posted"] and p["gap"] > 10.0 for p in aw): failed.append(f"{tag}_awnings_on_ground")
+                if city == "Brokenspire" and not aw: failed.append(f"{tag}_awnings_laid")
+                if aw: yield from float29_shots(r, tag, Lc)
+                # ---- the fault shown where the user saw it: the awnings hung at list 24's 250 cm with the switch off
+                if city == "Brokenspire":
+                    clutter24_cvar("rd.Awning29", 0)
+                    yield from float29_relay(g)
+                    L0 = float29_lines(); aw0 = float29_awnings(L0)
+                    r["off"] = {"awnings": [float29_brief(p) for p in aw0[:8]], "floating_n": sum(1 for p in L0 if p["support"] == "none" and p["gap"] > 10.0),
+                                "max_awning_gap": round(max([p["gap"] for p in aw0] or [0.0]), 1)}
+                    if not any(p["gap"] > 50.0 and p["support"] == "none" for p in aw0): failed.append("fault_shown_off")
+                    if aw0: yield from float29_shots(r, tag + "_off", clutter24_lines(), 1)
+                    clutter24_cvar("rd.Awning29", 1)
+                    yield from float29_relay(g)
+                    L1 = float29_lines()
+                    # (round g29f recorded only the count here: its 3 were the same tipped sacks as the first pass's, measured from under the
+                    # cobbles (GetSquareFloat29's lines now start over the walked ground); the pieces are kept for the next reading)
+                    bad1 = [p for p in L1 if p["support"] == "none" and p["gap"] > 10.0]
+                    r["on_again_floating_n"] = len(bad1); r["on_again_floating"] = [float29_brief(p) for p in bad1[:25]]
+                    if r["on_again_floating_n"]: failed.append(f"{tag}_on_again")
+            except Exception as e_:
+                import traceback
+                r["error"] = str(e_) + traceback.format_exc()[-600:]
+                failed.append(f"{tag}_error")
+        ok = not failed
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        g = G["gen"]
+        clutter24_cvar("rd.Awning29", 1); clutter24_cvar("rd.Clutter24", 1); clutter24_cvar("rd.MarketDay24", -1)
+        g.force_crowd_hour24(-1.0); g.set_town_hour(h_was); g.set_crowd_setting24(set_was, False)
+        if G["pawn"]: G["pawn"].set_actor_hidden_in_game(False)
+        quiet(False)
+    step_result(name, ok and "error" not in res, failed=failed, **res)
+
+
+STEPS.update({"awning29": step_awning29, "awning29h": lambda: step_awning29(("Heaven",), "awning29h")})
+
 
 # ------------------------------------------------------------------------------------------------ the list of 2026-12-17, PR 6: the town's edge
 EDGE29_RES = "1280x720"
