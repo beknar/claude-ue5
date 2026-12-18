@@ -461,10 +461,11 @@ float FRDWildWorld::LandHeight(double X, double Y, bool bDetail, int32* OutB, in
 {
 	int32 Bi[4]; float W[4]; FVector2D Si[4];
 	const int32 N = Blend(X, Y, Bi, W, Si);
-	float H = 0.f, Rocky = 0.f, Farm = 0.f;
+	float H = 0.f, Rocky = 0.f, Farm = 0.f, Marsh29 = 0.f;
 	for (int32 Q = 0; Q < N; ++Q)
 	{
 		H += W[Q] * ShapeHeight(Bi[Q], X, Y, Si[Q], bDetail);
+		if (Biomes[Bi[Q]].Shape == ERDWShape::Marsh) Marsh29 += W[Q];          // (the list of 2026-12-17, PR 11: the marshes' pools, RDList29j.cpp)
 		// (the list of 2026-11-14: a biome's swales, low rises some 400 m apart, so a crest hides what lies beyond it ("rolling swales
 		// that hide what's over the next rise"), weighed as its shape is: no seam where it meets another)
 		// (the list of 2026-12-14, PR 4: and its drainage lines; one function with Sample's (RDList28b.cpp))
@@ -484,7 +485,8 @@ float FRDWildWorld::LandHeight(double X, double Y, bool bDetail, int32* OutB, in
 	if (C >= 0.f)
 	{
 		const float Kc = FMath::Lerp(0.05f, 0.007f, FMath::Clamp(Rocky, 0.f, 1.f));
-		return 1.f + (H - 1.f) * RDWSmooth(0.f, Kc, C);
+		const float Hc = 1.f + (H - 1.f) * RDWSmooth(0.f, Kc, C);
+		return Marsh29 > 0.f && Marsh29On() ? MarshPools29(X, Y, Marsh29, Hc, nullptr, nullptr) : Hc;          // (the list of 2026-12-17, PR 11: what she walks on is in the pools too)
 	}
 	return 1.f - 2.5f * RDWSmooth(0.f, 0.004f, -C) - SeaDepth * RDWSmooth(0.004f, 0.05f, -C);
 }
@@ -1034,7 +1036,22 @@ void FRDWildWorld::Sample(double X, double Y, FRDWSample& O, bool bDetail, float
 	if (C > -0.01f && C < 0.03f && H < 4.f && Rocky < 0.5f) Sand = FMath::Max(Sand, 1.f - RDWSmooth(1.5f, 4.f, H));
 	// marsh pools (the marsh shapes): water in a noise's low patches
 	float Water = -1e9f; int32 Kind = 0;
-	if (Marsh > 0.45f)
+	O.Marsh29 = 0.f;
+	if (Marsh29On())
+	{
+		// (the list of 2026-12-17, PR 11 (RDList29j.cpp): wider, deeper pools, in the walked ground too (LandHeight, on the land side of
+		// the coast as there), and wet spots)
+		if (Marsh > 0.f && C >= 0.f)
+		{
+			float Wet29 = 0.f;
+			H = MarshPools29(X, Y, Marsh, H, &Water, &Wet29);
+			if (Water > -1e8f) { Kind = 5; Mud = FMath::Max(Mud, 0.6f); }
+			Mud = FMath::Max(Mud, 0.75f * Wet29);
+			O.Marsh29 = Wet29;
+		}
+		Mud = FMath::Max(Mud, 0.35f * Marsh);
+	}
+	else if (Marsh > 0.45f)
 	{
 		const float Pn = Fbm(X, Y, 1.0 / 170.0, 3, Seed + 84u);
 		if (Pn < -0.12f)

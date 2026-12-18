@@ -106,6 +106,7 @@ void ARDDungeonGenerator::TickWildLod16(const FVector2D& At)
 {
 	// (each chunk's step by its distance, the nearest first, a few jobs at a time; every chunk keeps the collision it was made with
 	// (WildCollisionFor16: collision only near her was measured and dropped, PR #112))
+	if (Marsh29Pending29 >= 0) return;          // (the list of 2026-12-17, PR 11's review: no regrid asked while the marshes' flip waits for the jobs in flight)
 	struct FWant { double D; ARDWildChunk* C; int32 Every; };
 	TArray<FWant> Wants;
 	for (auto& Kv : WildChunks)

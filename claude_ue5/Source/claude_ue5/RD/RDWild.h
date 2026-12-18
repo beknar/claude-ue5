@@ -473,6 +473,9 @@ struct FRDWSample
 	// lava pools' share, and the share the chunk's lava sheet draws (the cones' gullies and the pools); -1: Lava's, as before)
 	float LavaRiver29 = 0.f, LavaPool29 = 0.f, LavaSheet29 = -1.f;
 	float Sheet29() const { return LavaSheet29 < 0.f ? Lava : LavaSheet29; }
+	// (the list of 2026-12-17, PR 11 (RDList29j.cpp): the marshes' wet ground, 0 to 1, round their pools and in wet spots: the
+	// ground's wet layer and the marsh decals; 0 where the world was made without them (bMarsh29))
+	float Marsh29 = 0.f;
 };
 
 /** the list of 2026-11-20 (item 26, "cut flat ledges into the hillsides"): a village's level ground: a house's or its square's
@@ -482,6 +485,16 @@ struct FRDWTerraces { FVector2D Mid = FVector2D::ZeroVector; double R = 0.0; int
 /** while one is in scope on a thread, the ground is the land without the villages' terraces (a village is placed on it, and its pads'
  *  heights read from it: no terrace may ask for itself) */
 struct FRDWNoTerrace { FRDWNoTerrace(); ~FRDWNoTerrace(); static bool On(); };
+
+/** the list of 2026-12-17, PR 11 (RDList29j.cpp): while one is in scope on a thread, the marshes are the list of 2026-12-14's (their
+ *  old pools, no new ones), whatever the world was made with: the test hook's and the probe's "before" on the same world */
+struct FRDWNoMarsh29 { FRDWNoMarsh29(); ~FRDWNoMarsh29(); static bool On(); };
+/** rd.Marsh29 (read as the wilds' world is made: FRDWildWorld::bMarsh29) and rd.WaterFx29 (the pack's water effects, read live) */
+int32 RDWildMarsh29Switch();
+int32 RDWildWaterFx29Switch();
+class FRDWildWorld;
+/** RDWildProbe -Marsh29: the marsh cells' water against the world before (Wo: made without the pools), into Txt; false when a world is not ready */
+bool RDWildMarsh29Probe(const FRDWildWorld& Wn, const FRDWildWorld& Wo, int32 Squares, double HalfM, double StepM, FString& Txt);
 
 /** a ground vertex as the ground material reads it: its colour (the lava in its alpha), UV0 the field rows' way and crop, UV1
  *  rock and snow, UV2 sand and mud, UV3 the road and the field's weight. One rule for the chunks (RDWildChunk.cpp) and the far
@@ -782,7 +795,7 @@ public:
 	bool bPortSea = false;
 	// ---- the list of 2026-12-17, PR 13a (RDList29l.cpp): lava rivers and pools in the volcanic biomes (Volcano, Caldera, LavaField shapes),
 	// made at Init after the rivers, lakes and ponds are hashed, behind bLava29 (set before Init from rd.Lava29, as bPortSea is; false: none,
-	// the world as before). The save's WorldVersion is not raised here (PR 11's version 8 will be the one)
+	// the world as before). The save's world version counts it with PR 11's pools (URDSaveGame::WorldVersionFor29: 8 with both)
 	bool bLava29 = false;
 	/** a lava river: its line (world m), its width and running length at each point; Pool the pool it ends in (-1 none) */
 	struct FLavaRiver29 { TArray<FVector2D> P; TArray<float> W; TArray<float> L; FBox2D Box = FBox2D(ForceInit); int32 Pool = -1; };
@@ -807,6 +820,16 @@ public:
 	float LavaFeature29(double X, double Y, float H, float& OutRiver, float& OutPool) const;
 	/** whether fresh water (a river, a lake, a pond) or the sea lies within M metres (Init's: the lava keeps off water) */
 	bool NearWater29(const FVector2D& P, double M) const;
+	/** the list of 2026-12-17, PR 11 (RDList29j.cpp; "marshes do not appear to wet at all, they should have more wet spots and places
+	 *  that are still water"): set before Init from rd.Marsh29 (the save's world version 8): the marshes' pools, wider, deeper (to
+	 *  wade, up to 1 m) and in the walked ground too, and their wet spots (FRDWSample::Marsh29). Off: list 28's marshes */
+	bool bMarsh29 = false;
+	/** the marshes' ground at a point (m): H (the land after the coast) lowered under a pool; its still water's face (or -1e9) and
+	 *  kind 5 in OutWater / OutKind, the wet share in OutWet. Marsh is the marsh shapes' weight there. One function for LandHeight
+	 *  (walked, roads, rivers) and Sample (drawn) */
+	float MarshPools29(double X, double Y, float Marsh, float H, float* OutWater, float* OutWet) const;
+	/** whether the pools are on here and now (bMarsh29, and no FRDWNoMarsh29 on this thread) */
+	bool Marsh29On() const;
 	// ---- the list of 2026-11-20's seventh phase (RDList15f.cpp): the villages' terraces (the generator's bVillageTerraces15), on only
 	// once Init has made the world (its roads are made from heights before every place is final)
 	bool bTerraces15 = false, bTerracesReady = false;

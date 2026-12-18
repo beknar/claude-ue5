@@ -27,7 +27,7 @@ FIELDS = {          # json field -> (struct property, kind)
     "depth": ("depth_m", float), "slope_max": ("slope_max_deg", float), "offset": ("offset_m", float), "yaw_jitter": ("yaw_jitter_deg", float),
     "param": ("param", float), "param2": ("param2", float), "noise_m": ("noise_scale_m", float),
 }
-PLACES = {"road", "road_edge", "gate", "trees", "water", "hollow", "field_edge", "trail", "any"}
+PLACES = {"road", "road_edge", "gate", "trees", "water", "hollow", "field_edge", "trail", "marsh", "any"}          # ("marsh": the list of 2026-12-17's PR 11, RDList29j.cpp)
 
 
 def load():
