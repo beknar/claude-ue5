@@ -474,3 +474,8 @@ Every rule a switch on the generator ("Mistward2" category), on in Mistward and 
 - **Work the expected number out of the data, not the code's own curve**: the step reads each armour kind's ends and each monster kind's `Resists29` entries and computes the share itself; `GetResist29Table` (the code's curve) is read only for the 75 % check, where a number read back would test the code against itself.
 - **The old number is the same blow with the switch at 0**: a blow of 20 on her passes her flat share and her other rules first, a hit on a monster its own factors; the step takes the switch-0 reading as its base and multiplies that, and checks the switch-0 multiplier is 1.
 - **Measure the case where an order matters**: fire terms of +60, +50 and -20 % read 6.0 with the weakness after the cap (20 x 0.25 x 1.2) and would read 5.0 summed first; a case where both orders agree shows nothing.
+
+## The list of 2026-12-17, PR 14: damage types (`979 spells,types`, `RD/RDDamage29.h`, `RD/RDList29m.cpp`, `868 types29`, `888 types29`)
+
+- **Every weapon fit strikes, the held things too**: rounds g29d and g29e found 147 item fits with no type: 132 shields', the torch's, the road flare's and the ankh's. Rules by a weapon's type and name took none of them; a shield held bashes, a torch and a flare burn, the ankh shines. A rule for "every weapon" is checked against every fit the game lays, by the game's own list (`GetTypes29Missing`).
+- **`str()` of an engine enum is not its name**: `str(unreal.RDDamageType.FIRE)` is "<RDDamageType.FIRE: 4>"; split at its last dot it read "FIRE: 4>", which matched no type, and no monster would have been given its own magic's Tier resistance (h29f). Read the entry's `.name`.
