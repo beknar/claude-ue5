@@ -353,7 +353,7 @@ void ARDDungeonGenerator::TickWildScenery13(float Dt, const FVector& Her)
 				// (smouldering ground: a burn every second she stands on it)
 				if (!bIn || Now < Hz.ReadyAt) continue;
 				Hz.ReadyAt = Now + 1.f; ++Hz.Sprung; ++WildHazardsSprung;
-				PlayerCombat->HurtByTrap(0.025f * Hz.P, 0.f, 0.f, RDS13Msg(Hz.Msg, TEXT("The ground smoulders under you")));
+				PlayerCombat->HurtByTrap(0.025f * Hz.P, 0.f, 0.f, RDS13Msg(Hz.Msg, TEXT("The ground smoulders under you")), ERDDamageType::Fire);
 			}
 			else if (Hz.Kind == TEXT("bog"))
 			{
@@ -395,7 +395,7 @@ void ARDDungeonGenerator::TickWildScenery13(float Dt, const FVector& Her)
 				if (!bIn || Now < Hz.ReadyAt) continue;
 				Hz.ReadyAt = Now + 1.5f;
 				if (Hz.In <= 0.f) { Hz.In = 1.f; ++Hz.Sprung; ++WildHazardsSprung; }
-				PlayerCombat->HurtByTrap(0.06f * Hz.P, 0.3f, 1.f, RDS13Msg(Hz.Msg, TEXT("Boiling water scalds you"), 1));
+				PlayerCombat->HurtByTrap(0.06f * Hz.P, 0.3f, 1.f, RDS13Msg(Hz.Msg, TEXT("Boiling water scalds you"), 1), ERDDamageType::Fire);
 				if (ACharacter* Pc = UGameplayStatics::GetPlayerCharacter(this, 0)) Pc->LaunchCharacter(FVector(0.f, 0.f, 650.f), false, true);
 			}
 			// (the seventh phase: "gas pockets: low hollows where CO2 collects and kills animals that wander in": after a breath and a half in it,
@@ -415,7 +415,7 @@ void ARDDungeonGenerator::TickWildScenery13(float Dt, const FVector& Her)
 			{
 				if (!bIn || WildScenerySprung.Contains(Hz.Id)) continue;
 				WildScenerySprung.Add(Hz.Id); ++Hz.Sprung; ++WildHazardsSprung;
-				PlayerCombat->HurtByTrap(0.12f * Hz.P, 0.4f, 2.f, RDS13Msg(Hz.Msg, TEXT("The crust breaks: boiling water to your shins")));
+				PlayerCombat->HurtByTrap(0.12f * Hz.P, 0.4f, 2.f, RDS13Msg(Hz.Msg, TEXT("The crust breaks: boiling water to your shins")), ERDDamageType::Fire);
 				PlayerCombat->SlowBy(0.5f, 2.f);
 			}
 			// (the seventh phase: "eruption warnings like tremors, ash fall": while she is near, every 25 s the ground shudders (her steps slowed
@@ -438,7 +438,7 @@ void ARDDungeonGenerator::TickWildScenery13(float Dt, const FVector& Her)
 				Hz.In += Dt;
 				if (Hz.In < 1.f || Now < Hz.ReadyAt) continue;
 				Hz.ReadyAt = Now + 30.f; ++Hz.Sprung; ++WildHazardsSprung;
-				PlayerCombat->HurtByTrap(0.12f * Hz.P, 0.6f, 3.f, RDS13Msg(Hz.Msg, TEXT("The ice gives way: freezing water to your waist")));
+				PlayerCombat->HurtByTrap(0.12f * Hz.P, 0.6f, 3.f, RDS13Msg(Hz.Msg, TEXT("The ice gives way: freezing water to your waist")), ERDDamageType::Cold);
 			}
 			// (the eighth phase: "snow drifts and sastrugi: wind-carved ridges that make walking hard": slowed while she is in them, told once
 			// each time she comes in)

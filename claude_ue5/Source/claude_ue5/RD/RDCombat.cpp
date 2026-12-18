@@ -726,11 +726,13 @@ void URDCombatComponent::TickFallDamage()
 	if (Health <= 0.f) Fall();
 }
 
-void URDCombatComponent::HurtByTrap(float Share, float SlowShare, float SlowSecs, const FString& Msg)
+void URDCombatComponent::HurtByTrap(float Share, float SlowShare, float SlowSecs, const FString& Msg, ERDDamageType Type29)
 {
 	if (bDead || !Generator) return;
 	const float Now = GetWorld()->GetTimeSeconds();
-	const float Amount = MaxHealth * FMath::Clamp(Share, 0.f, 1.f);
+	// (the list of 2026-12-17, PR 15: a typed hurt through her resistance and weakness to its type; untyped, as before)
+	if (Type29 != ERDDamageType::None) { LastResistMul29 = ResistMul29(Type29); IncomingType29 = Type29; }
+	const float Amount = MaxHealth * FMath::Clamp(Share, 0.f, 1.f) * (Type29 != ERDDamageType::None ? LastResistMul29 : 1.f);
 	Health = FMath::Max(0.f, Health - Amount);
 	if (Health <= 0.f && Now < PactUntil) { Health = FMath::Max(1.f, MaxHealth * PactShare); PactUntil = Now; ++PactSaves; SetAura(ERDSpellKind::Pact, nullptr, false); }
 	DamageTaken += Amount; LastHurtTime = Now; ++TrapsHurt;

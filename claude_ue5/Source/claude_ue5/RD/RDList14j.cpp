@@ -181,7 +181,7 @@ int32 ARDDungeonGenerator::Strike14(const FVector& Aim)
 	{
 		// (the list of 2026-12-17, PR 14: a bolt of lightning, noted as her hit's type (a trap's hurt reads none))
 		NoteHitType29(TEXT("her"), RDTypes29On() ? ERDDamageType::Lightning : ERDDamageType::None, RDStormAt(StrikeHurtShare14, S, 0.2f) * PlayerCombat->GetMaxHealth());
-		PlayerCombat->HurtByTrap(RDStormAt(StrikeHurtShare14, S, 0.2f), 0.f, 0.f, TEXT("Struck by lightning"));
+		PlayerCombat->HurtByTrap(RDStormAt(StrikeHurtShare14, S, 0.2f), 0.f, 0.f, TEXT("Struck by lightning"), ERDDamageType::Lightning);
 		++LightningOnHer14; ++Hit;
 	}
 	for (ARDMonster* Mo : GetMonsters())
