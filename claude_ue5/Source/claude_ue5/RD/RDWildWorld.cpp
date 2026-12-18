@@ -729,6 +729,9 @@ float FRDWildWorld::Feature(double X, double Y, float H, FRDWSample* Out) const
 			if (D < Rr + 6.0 && H < L.Level) { Water = L.Level; Kind = L.Kind; }
 		}
 	}
+	// (the list of 2026-12-17, PR 13a: the lava pools' floors and the lava rivers' troughs (RDList29l.cpp; nothing unless bLava29))
+	float LavaR29 = 0.f, LavaP29 = 0.f;
+	if (bLava29) H = LavaFeature29(X, Y, H, LavaR29, LavaP29);
 	// the dry channels (the list of 2026-11-14: "arroyos and dry creek beds that cut hidden paths below the horizon"): cut down into
 	// the land by their depth, a flat bed to Wall's share of the half width, then the wall up to the ground; eased in over the first
 	// and last 12 % of their length
@@ -850,6 +853,7 @@ float FRDWildWorld::Feature(double X, double Y, float H, FRDWSample* Out) const
 		if (Terr >= 1.f) { Water = -1e9f; Kind = 0; }
 	}
 	if (Out) { Out->Terrace = Terr; Out->Water = Water; Out->WaterKind = Kind; Out->Road = Road; Out->Cobble = Cobble; Out->Chan = Road > 0.3f ? 0.f : Chan; Out->ChanKind = ChanKind; }
+	if (Out) { Out->LavaRiver29 = LavaR29; Out->LavaPool29 = LavaP29; }          // (the list of 2026-12-17, PR 13a)
 	return H;
 }
 
@@ -1111,6 +1115,22 @@ void FRDWildWorld::Sample(double X, double Y, FRDWSample& O, bool bDetail, float
 		for (const FRDWildTown& Tw : Towns) if (Tw.EaseM > 1150.f) Lava *= RDWSmooth(2500.f, 3500.f, (float)FVector2D::Distance(FVector2D(X, Y), Tw.Site));
 		Lava *= 1.f - RDWSmooth(0.02f, 0.1f, Fs.Road);
 	}
+	// (the list of 2026-12-17, PR 13a (RDList29l.cpp): the lava rivers and pools, off a road's bed as the gullies' lava is; the chunk's sheet
+	// draws the gullies and the pools, the ribbons the rivers; no snow on them. Nothing in a world made with rd.Lava29 0)
+	float LavaSheet29 = -1.f, LavaRiv29 = 0.f, LavaPool29 = 0.f;
+	if (bLava29)
+	{
+		LavaSheet29 = Lava;
+		if (Fs.LavaRiver29 > 0.f || Fs.LavaPool29 > 0.f)
+		{
+			const float Rf = 1.f - RDWSmooth(0.02f, 0.1f, Fs.Road);
+			LavaRiv29 = Fs.LavaRiver29 * Rf; LavaPool29 = Fs.LavaPool29 * Rf;
+			LavaSheet29 = FMath::Max(LavaSheet29, LavaPool29);
+			Lava = FMath::Max(Lava, FMath::Max(LavaRiv29, LavaPool29));
+			Snow *= 1.f - FMath::Clamp(FMath::Max(LavaRiv29, LavaPool29), 0.f, 1.f);
+		}
+	}
+	O.LavaRiver29 = LavaRiv29; O.LavaPool29 = LavaPool29; O.LavaSheet29 = LavaSheet29 < 0.f ? -1.f : FMath::Clamp(LavaSheet29, 0.f, 1.f);
 	if (Lava > 0.f) G = FMath::Lerp(G, FLinearColor(0.35f, 0.07f, 0.02f), FMath::Clamp(Lava, 0.f, 1.f));
 	if (Snow > 0.f) G = FMath::Lerp(G, FLinearColor(0.78f, 0.80f, 0.84f), FMath::Clamp(Snow, 0.f, 1.f));
 	if (Fs.Road > 0.f) G = FMath::Lerp(G, FLinearColor(0.31f, 0.25f, 0.17f), Fs.Road);
@@ -1530,6 +1550,7 @@ void FRDWildWorld::Init(uint32 InSeed, const TArray<FRDWildBiome>& InBiomes)
 		if (CropCum.Num() > FRDWildWorld::MaxCrops) UE_LOG(LogRDWildWorld, Error, TEXT("RDWILD %d crops in the farms: the ground's rows hold %d (the chunk's UV0 v is the crop / %d)"), CropCum.Num(), FRDWildWorld::MaxCrops, FRDWildWorld::MaxCrops);
 	}
 	Rivers.Reset(); Lakes.Reset(); Roads.Reset(); SegHash.Reset(); LakeHash.Reset();
+	LavaRivers29.Reset(); LavaPools29.Reset(); LavaSegHash29.Reset(); LavaPoolHash29.Reset();          // (the list of 2026-12-17, PR 13a: none until MakeLava29)
 	PlaceTowns();
 	MakeTierChain();
 	AssignBiomes();
@@ -1555,6 +1576,7 @@ void FRDWildWorld::Init(uint32 InSeed, const TArray<FRDWildBiome>& InBiomes)
 	// (the channels after the rivers and lakes are hashed: they stop at water (PR #65's review: cut before, they ran across rivers
 	// and cut a lake's shore under its level, dry))
 	HashSegments();
+	MakeLava29();          // (the list of 2026-12-17, PR 13a: the lava rivers and pools off that water (RDList29l.cpp; none unless bLava29))
 	MakeChannels();
 	MakeRoads();
 	HashSegments();
