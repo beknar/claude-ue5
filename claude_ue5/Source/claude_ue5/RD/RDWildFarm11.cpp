@@ -177,6 +177,7 @@ void ARDDungeonGenerator::OpenWildBox(ARDWildChunk* C, int32 Index)
 	FRandomStream R((int32)HashCombine(GetTypeHash(D.Key), 0xF00Du ^ (uint32)(IsWildReady() ? Wild->Seed : 0u)));
 	TArray<FName> Got = RollWildThings(Lines, R);
 	AddPlaceItem15(D.At, D.Key, Got);          // (the list of 2026-11-20's twelfth phase: a structure's named item, once)
+	AddPotionFinds29(D.At, D.Key, Got);          // (the list of 2026-12-17, PR 22: a resistance potion, a component or a ward's recipe, on a stream of its own)
 	if (Got.Num() == 0)
 		for (const FString& L : Lines)
 		{
