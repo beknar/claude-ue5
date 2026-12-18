@@ -411,3 +411,15 @@ The starting town: a Save As copy of mistward_castle whose generator has `bTown`
 - **A search for a wall goes past the farthest wall**: the step walked in from the section's edge while the band drew, up to 80 m; on the -Y and +Y sides of b29b the band ran to the cap (79 and 76 m), so its "outside the wall" point stood in the band at full weight and its "inside" point read the band (`wall_not_town_look`, `inside_changed`): the test's fault, not the band's. Searched to 200 m the band ran 38 to 83 m (g29f, h29i).
 - **A step at a crop field's edge is the field's**: on b29b's -X side oats grew to the edge, and the edge's step read 8.2 on with the line's two ends the same colour (156,183,144 against 155,183,140). The step is judged with the colours at the line's ends (`EDGE29_RGB_ON`).
 - **A colour blended is not a seam gone: the normals can draw the line**: in g29f the colours met across the edge (5 rows each way 3.2 to 5.8 apart on three sides) and the step still read 4.2 to 6.0 on three: a strip 3 rows dark or light along the edge. The chunks outside the town's hole took their normals from the sunk heights inside it, the edge's vertex leaning about 30 degrees toward a 2.2 m drop 2 m away. A rim's normals come from the land's own heights.
+
+## The list of 2026-12-17, PR 8: no stutter in a walking line (`RD/RDList29g.cpp`, `884 stutter29`)
+
+- **A follower that catches up and stands stutters**: the procession's walkers kept their gap by walking at a fixed speed and stopping, and their leader's distance came in 20 cm steps; each stood and walked about four times a second. Keep the leader's speed and ease the gap's error at a bounded rate.
+- **A clip chosen by one frame's step flickers**: a step under 3 cm in a frame played the stand clip, and the next frame's walk clip started again from its first frame. Choose a walker's clip by its speed over time with a gap between the two thresholds (walk from 12 cm/s, stand under 4).
+- **Measure a stutter on the walkers' own frames**: the jerk (each frame's change of speed over the walker's mean) and the share of frames it stood still, per kind of walker, with the switch off, on and off in one session.
+
+## The list of 2026-12-17, PR 9: the square at dawn and dusk (`RD/RDList29h.cpp`, `884 dusk29`)
+
+- **A measure that sets the hour every frame holds the sun still**: `-RDPerf`'s places by hour set the town's hour each frame, so a cost that comes from the clock turning the sun (four times a second) was never in any measure by hour. Measure it with the clock running (`-RDPerfClock29`, the test's `rd.TimeSpeed` 1) and once with it stopped.
+- **A turn whose GPU median is near 0 was not drawn**: 07:00's first turn after the hour was set read 55 ms a frame with the GPU's median 2.3 ms, and another turn 0.6 ms; their medians and p95s are no measure. Read the GPU's median beside every turn's frame times.
+- **Read the spread of one setting before a gain**: in the editor at 7 frames a second two turns of the same setting differed by up to 26 ms in their medians, more than any difference between the rule on and off. A frame-time gain at the squares is judged in the package.
