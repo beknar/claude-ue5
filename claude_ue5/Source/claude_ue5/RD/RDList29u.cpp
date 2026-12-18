@@ -75,7 +75,8 @@ FString ARDDungeonGenerator::LoreText29(const FString& Key, uint32 Pick, const T
 	{
 		Out.ReplaceInline(*FString::Printf(TEXT("{%s}"), *Tk.Key), *Tk.Value, ESearchCase::CaseSensitive);
 		const FString CapKey = RDL29uCap(Tk.Key);
-		if (CapKey != Tk.Key) Out.ReplaceInline(*FString::Printf(TEXT("{%s}"), *CapKey), *RDL29uCap(Tk.Value), ESearchCase::CaseSensitive);
+		// (FString's != ignores case: "Thing" != "thing" was false and no capitalised token was ever filled (i29g))
+		if (!CapKey.Equals(Tk.Key, ESearchCase::CaseSensitive)) Out.ReplaceInline(*FString::Printf(TEXT("{%s}"), *CapKey), *RDL29uCap(Tk.Value), ESearchCase::CaseSensitive);
 	}
 	RDL29uArticles(Out);
 	return Out;
