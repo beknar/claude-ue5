@@ -56,7 +56,11 @@ def T(name):
 
 
 def tname(e):
-    s = str(e).split(".")[-1]
+    """an engine enum value's type name ("Fire"; "None")
+    (PR 21a's test: str() of an unreal enum value is "<RDDamageType.FIRE: 4>", so the last part after a dot was "FIRE: 4>" and no
+    blow, shot or beam type was ever in MAGIC: no kind on any map was given the Tier resistance of the magic it deals; its entry's name)"""
+    n = getattr(e, "name", None)
+    s = str(n) if n is not None else str(e).strip("<>").split(":")[0].split(".")[-1].strip()
     return s[:1] + s[1:].lower() if s else "None"
 
 
