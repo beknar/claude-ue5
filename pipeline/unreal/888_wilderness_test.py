@@ -16137,6 +16137,35 @@ def l29_at(x, y):
     p = str(G["gen"].get_lava29_at(x, y)).split("|")
     if len(p) < 6: return {"lava": 0.0, "in": 0}
     return {"lava": float(p[0]), "river": float(p[1]), "pool": float(p[2]), "sheet": float(p[3]), "z": float(p[4]), "in": int(p[5])}
+def l29_banks(x, y, n=3):
+    """PR #290's review (a pool on a slope was dug as a pit with walls): the steepest ground round the n pools nearest (x, y) (m). From each
+    pool's middle 16 ways: its edge where the game's own pool share falls under 0.5 (walked out in 25 cm steps), then 30 m past it in 1 m
+    steps, the world's ground height there (GetLava29At's z: the Height the chunks' walked and drawn ground are built from); the steepest
+    1 m step of every way in degrees, where (way, metres past the edge), and the most any way climbs"""
+    p = str(G["gen"].get_lava29_pools(x, y, 150.0, n)).split(";"); out = []
+    for e in p[1:]:
+        f = e.split("|")
+        if len(f) < 4: continue
+        cx, cy, r = float(f[0]), float(f[1]), float(f[2])
+        worst = 0.0; worst_at = None; rises = []; ways = 0
+        for k in range(16):
+            ux, uy = math.cos(k * math.pi / 8), math.sin(k * math.pi / 8)
+            d = r * 0.7; edge = None
+            while d < r * 1.3 + 2.0:
+                if l29_at(cx + ux * d, cy + uy * d)["pool"] < 0.5: edge = d; break
+                d += 0.25
+            if edge is None: continue
+            ways += 1
+            z0 = zp = l29_at(cx + ux * (edge + 0.5), cy + uy * (edge + 0.5))["z"]
+            for s in range(1, 31):
+                dd = edge + 0.5 + s; z = l29_at(cx + ux * dd, cy + uy * dd)["z"]
+                deg = math.degrees(math.atan2(abs(z - zp), 100.0))
+                if deg > worst: worst, worst_at = deg, (k, round(dd - edge, 1))
+                zp = z
+            rises.append(round((zp - z0) / 100.0, 2))
+        out.append({"c": (round(cx, 1), round(cy, 1)), "r": r, "ways": ways, "steepest_deg": round(worst, 1), "at": worst_at,
+                    "rise_m": max(rises) if rises else None})
+    return out
 def l29_face(x, y, tx, ty, pitch=-14.0):
     """her on the ground at (x, y) m, turned to (tx, ty), still"""
     ground_put(x, y); yaw = math.degrees(math.atan2(ty - y, tx - x))
@@ -16155,6 +16184,10 @@ def step_lava29():
       1.3 m out of its edge (where its share under her falls under 0.5, walked out to from its middle) the heat (near), Lava29HeatShare's;
     - a fire resistance: none in the game yet (PR 15): recorded, not failed;
     - a monster laid beyond the lava hunting her across it: sampled every 0.2 s for 20 s, never in the lava (it walks round, LavaSteer29);
+    - PR #290's review: the ground round the nearest pools no steeper than 31 degrees in any 1 m step 30 m out from the edge (l29_banks);
+      a monster laid by the game's own spawn at a point in the lava stands out of it (SpawnWildMonsterAt's LavaClearCm29), and set into
+      the lava there it walks out within 8 s and stays out (LavaSteer29's way out); the burn and heat read the rivers' and pools' shares
+      alone (the gullies as before), so the edge is found by those;
     - pictures from the stand point by day and by night;
     - with rd.Lava29 0 (live): no ribbon, no light, no harm in the lava, the monster straight through (the fault shown, or NOT SHOWN).
     Put back in a finally: rd.Lava29 1, rd.Types29Log 0, the hour, her health, aggro, the monsters it laid"""
@@ -16182,6 +16215,39 @@ def step_lava29():
         out = {"laid": True, "kind": str(m.monster_name), "samples": n, "in_lava": n_in, "nearest_m": round(near, 1), "turns": int(getattr(m, "lava_turns29", 0)), "way": way[:30]}
         drop_(); yield from rwait(0.3)
         return out
+    def escape_(at, sec=10.0):
+        """PR #290's review: a monster laid by the game's own spawn at a point in the lava (where it stands after is recorded: moved to dry
+        ground), then set into the lava at that point, hunting her at the stand: every 0.2 s whether it stands in the lava (the game's
+        LavaAt29 at its place), when it first stood out of it, and whether it went in again after"""
+        c = cb(); quiet(False)
+        a0 = l29_at(at[0], at[1]); gz = g.wild_ground_z(V(at[0] * 100.0, at[1] * 100.0, 0.0))
+        m = g.spawn_test_ambusher(V(at[0] * 100.0, at[1] * 100.0, gz), 1, True)
+        if not t29_alive(m): quiet(True); return {"laid": False, "point": a0}
+        spawned.append(m); yield from rwait(0.3)
+        ml = m.get_actor_location(); s0 = l29_at(ml.x / 100.0, ml.y / 100.0)
+        out = {"laid": True, "kind": str(m.monster_name), "point_in": int(a0["in"]), "laid_in": int(s0["in"]),
+               "laid_off_m": round(math.hypot(ml.x / 100.0 - at[0], ml.y / 100.0 - at[1]), 2)}
+        hh = m.capsule_component.get_scaled_capsule_half_height()
+        m.set_actor_location(V(at[0] * 100.0, at[1] * 100.0, gz + hh + 10.0), False, True)
+        try: m.get_movement_component().stop_movement_immediately()
+        except Exception: pass
+        ml = m.get_actor_location(); out["set_in"] = int(l29_at(ml.x / 100.0, ml.y / 100.0)["in"])
+        o0 = int(getattr(m, "lava_outs29", 0)); t0 = time.time(); n = n_in = n_after = 0; out_s = None; way = []
+        while time.time() - t0 < sec and t29_alive(m):
+            c.set_health(c.get_max_health()); yield from rwait(0.2)
+            if not t29_alive(m): break
+            ml = m.get_actor_location(); a = l29_at(ml.x / 100.0, ml.y / 100.0); n += 1
+            if a["in"]:
+                n_in += 1
+                if out_s is not None: n_after += 1
+            elif out_s is None: out_s = round(time.time() - t0, 2)
+            if n % 3 == 0: way.append((round(ml.x / 100.0, 1), round(ml.y / 100.0, 1), int(a["in"])))
+            if out_s is not None and time.time() - t0 > out_s + 3.0: break
+        quiet(True)
+        out.update({"out_s": out_s, "samples": n, "in_samples": n_in, "in_after_out": n_after,
+                    "outs": int(getattr(m, "lava_outs29", 0)) - o0, "way": way[:30]})
+        drop_(); yield from rwait(0.3)
+        return out
     try:
         yield from wait_ready(90)
         if str(g.get_editor_property("current_hero")) != "Warrior": g.switch_hero("Warrior"); yield from rwait(1.0); refresh(); g = G["gen"]
@@ -16197,6 +16263,8 @@ def step_lava29():
         near = l29_lines(sx, sy, 500.0)
         res["near"] = {k: near[k] for k in ("river_m", "pool_area", "pools_n", "rivers_n", "ribbons", "tris", "lights", "material")}
         res["biome"] = sample(lx, ly)["biome"]; res["tier"] = int(sample(lx, ly)["tier"]); res["at_lava"] = l29_at(lx, ly)
+        # ---- the pools' banks (PR #290's review): the world's ground round the nearest three
+        res["banks"] = l29_banks(lx, ly, 3)
         # ---- pictures by day and by night from the stand point
         res["shots"] = {}
         for nm, hr in (("day", 12.0), ("night", 23.0)):
@@ -16229,7 +16297,8 @@ def step_lava29():
         heat_m = float(g.get_editor_property("lava29_heat_m")); out_m = 0.65 * heat_m
         edge_m = None; r_ = 0.0
         while r_ < dl:
-            if l29_at(lx + ux * r_, ly + uy * r_)["lava"] < 0.5: edge_m = round(r_, 2); break
+            a_ = l29_at(lx + ux * r_, ly + uy * r_)
+            if max(a_["river"], a_["pool"]) < 0.5: edge_m = round(r_, 2); break          # (PR #290's review: the harm reads these alone)
             r_ += 0.1
         er = (edge_m if edge_m is not None else half) + out_m; ex, ey = lx + ux * er, ly + uy * er
         l29_face(sx, sy, lx, ly); c.set_health(mx); yield from wait(2.6)
@@ -16244,6 +16313,10 @@ def step_lava29():
         # ---- a monster beyond the lava hunting her across it
         l29_face(sx, sy, lx, ly); c.set_health(mx); yield from rwait(1.0)
         res["monster"] = yield from chase_("on", (bx, by), (sx, sy))
+        # ---- a monster laid in the lava (PR #290's review): 0.4 of the way from the lava's middle to its edge on her side
+        em = edge_m if edge_m is not None else half
+        l29_face(sx, sy, lx, ly); c.set_health(mx); yield from rwait(1.0)
+        res["escape"] = yield from escape_((lx + ux * 0.4 * em, ly + uy * 0.4 * em))
         # ---- rd.Lava29 0: the fault
         q27_cvar("rd.Lava29", 0); yield from rwait(1.5)
         o = l29_lines(sx, sy, 500.0); c.set_health(mx); o0 = l29_lines(lx, ly, 10.0)
@@ -16267,6 +16340,7 @@ def step_lava29():
         except Exception: pass
         quiet(False)
     i_ = res.get("in", {}); n_ = res.get("near", {}); m_ = res.get("monster", {}); a_ = res.get("again", {}); e_ = res.get("edge", {})
+    es_ = res.get("escape", {}); bk_ = [b for b in res.get("banks", []) if b.get("ways", 0) > 0]
     pb, wpb = i_.get("per_burn"), i_.get("want_per_burn")
     conds = {"no_error": "error" not in res,
              "lava_near": (n_.get("river_m", 0) > 0 or n_.get("pool_area", 0) > 0),
@@ -16281,6 +16355,9 @@ def step_lava29():
              "edge_found": e_.get("edge_m") is not None,
              "edge_heat": e_.get("state") == "near" and e_.get("heats", 0) >= 1 and e_.get("burns", 1) == 0,
              "monster_out": m_.get("laid") is True and m_.get("in_lava", 1) == 0,
+             "pool_banks": len(bk_) > 0 and all(b["steepest_deg"] <= 31.0 for b in bk_),
+             "spawn_out": es_.get("laid") is True and es_.get("point_in") == 1 and es_.get("laid_in") == 0,
+             "escape_out": es_.get("set_in") == 1 and es_.get("out_s") is not None and es_["out_s"] <= 8.0 and es_.get("in_after_out", 1) == 0,
              "off_no_ribbon": res.get("off", {}).get("ribbons", 1) == 0 and res.get("off", {}).get("lights", 1) == 0,
              "off_no_harm": res.get("off", {}).get("burns", 1) == 0}
     res["failed"] = [k for k, v in conds.items() if v is not True]

@@ -391,6 +391,12 @@ void ARDDungeonGenerator::SpawnWildMonsters(ARDWildChunk* C, const FRDWildPlace&
 				At = FVector(Cover->At.X * 100.0 + FMath::Cos(A2) * D2, Cover->At.Y * 100.0 + FMath::Sin(A2) * D2, 0.0);
 				At.Z = WildGroundZ(At) + Def.CapsuleHalfHeight + 10.f;
 			}
+		// (the list of 2026-12-17, PR 13a (PR #290's review): never in a lava river or pool: moved to the nearest dry ground, or not laid)
+		if (LavaAtCm29(At, 100.f))
+		{
+			if (!LavaClearCm29(At, 100.f)) continue;
+			At.Z = WildGroundZ(FVector(At.X, At.Y, 0.0)) + Def.CapsuleHalfHeight + 10.f;
+		}
 		FActorSpawnParameters Sp; Sp.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AdjustIfPossibleButAlwaysSpawn;
 		ARDMonster* M = GetWorld()->SpawnActor<ARDMonster>(ARDMonster::StaticClass(), FTransform(FRotator(0, Yaw, 0), At), Sp);
 		if (!M) continue;

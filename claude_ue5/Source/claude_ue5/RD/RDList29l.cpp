@@ -7,24 +7,33 @@
 //     biomes, come within 40 m of fresh water or the sea, or near a town (3.5 km of a city, a town's eased ground and 600 m more); a river
 //     that finds no lower ground ends in a pool. Their own salts (Seed + 29xx) and their own hash (LavaSegHash29): the rivers, lakes, ponds,
 //     channels and roads made before or after are drawn as they were;
-//   - lava pools: 2 to 4 a volcanic region (and one where a river ends), 7 to 20 m across, on ground no steeper than 0.35 m a metre across
-//     them, their lava level the lowest of their middle and rim less 0.3 m (dug into the slope), off water and the towns as the rivers;
-//   - in Feature, a pool's floor at its level (its bank eased over 12 m) and a river's shallow trough (0.3 m); in Sample, their shares (off a
-//     road's bed, as the gullies' lava) in Lava (the ground's colour and glow, the map, the places' refusals) and apart: LavaRiver29 (drawn
-//     as ribbons), LavaSheet29 (the chunk's lava sheet: the gullies and the pools).
+//   - lava pools: 2 to 4 a volcanic region (and one where a river ends), 7 to 20 m across, on ground rising RDL29lPoolRiseM (3 m) at most
+//     across their rim and standing 1 m or more under their bank's line where it ends (RDL29lPoolBankM past the edge), their lava level the
+//     lowest of their middle and rim less 0.3 m (dug into the ground), their banks apart, off water and the towns as the rivers;
+//   - in Feature, a pool's floor at its level, its bank the ground cut to a line rising RDL29lBankSlope (19 degrees) from the lava's edge as
+//     far as the ground stands over it, and a river's shallow trough (0.3 m); in Sample, their shares (off a road's bed, as the gullies' lava)
+//     in Lava (the ground's colour and glow, the map, the places' refusals) and apart: LavaRiver29 (drawn as ribbons), LavaSheet29 (the
+//     chunk's lava sheet: the gullies and the pools);
+//   - the places, structures, points of interest and scenery keep their footprint off the rivers and pools (LavaNear29: the distance to the
+//     rivers' segments and the pools' circles, not one sample's share).
 // In play (the generator, rd.Lava29 read live):
 //   - the rivers' ribbons: on each chunk within rd.Lava29RibbonM of her, a strip of five vertices across every 2 m along each river, each on
 //     the chunk's drawn ground (12 cm over it), its alpha the river's share there; built on a worker from a copy of the drawn grid, laid one a
 //     tick on pooled procedural mesh components (no collision, no shadow) in LavaFlowMaterial29 (978 volcano's MI_SimpleLavaFlow), the
 //     texture's V along the flow;
 //   - the lava's lights: up to rd.Lava29Lights point lights (no shadow) at the nearest lava points within 60 m of her, 10 m apart at least;
-//   - the harm: standing in lava (its share 0.5 or more under her feet, on the ground, not riding) burns her Lava29BurnShare of her health a
+//   - all of it released when the wilds' chunks are dropped (WildDropAll), with no pawn, and inside a town's walls (off there, as the decals);
+//   - the harm: standing in a lava river or pool (their share 0.5 or more under her feet, on the ground, not riding; the cones' gullies burn
+//     no one, as before this PR) burns her Lava29BurnShare of her health a
 //     second by the area's tier, typed Fire (FRDHitTypeScope29: the type the hit is noted with), through HurtByTrap as every hazard's hurt;
 //     within Lava29HeatM of it the heat burns Lava29HeatShare. Counted once each entry (out 2 s before another). A scenery heat hazard that
 //     has her already burns alone (no second set). The package's quiet walk (WildTest.AggroWas set) spares her. HurtByTrap takes no
 //     type: a fire resistance (PR 15) must read HitType29 there;
 //   - the monsters out in the wilds keep out of the rivers and pools: a way ahead of lava (1.5 m and 0.7 m) is turned by 15 degree steps up to
-//     105, the side last taken first (LavaSteer29); a wander's point in lava is drawn again (LavaAtCm29). The cones' gullies are not asked.
+//     105, the side last taken first (LavaSteer29); one standing in lava walks out of it the nearest way (RDL29lWayOut: out of a pool away from
+//     its middle, across a river away from its line, else the nearest dry point of rings out to 30 m); a wander's point in lava is drawn again
+//     (LavaAtCm29); the wilds' monsters are laid out of it (LavaClearCm29, in SpawnWildMonsterAt and SpawnWildMonsters: moved to the nearest
+//     dry ground, or not laid). The cones' gullies are not asked.
 #include "RD/RDDungeonGenerator.h"
 #include "RD/RDWild.h"
 #include "RD/RDCombat.h"
@@ -49,7 +58,9 @@ namespace
 	TAutoConsoleVariable<int32> CVarRDLava29Lights(TEXT("rd.Lava29Lights"), 4, TEXT("How many point lights the lava near her lights the ground with (0: its own glow alone)"));
 	TAutoConsoleVariable<float> CVarRDLava29RibbonM(TEXT("rd.Lava29RibbonM"), 300.f, TEXT("The lava rivers' ribbons are laid on the chunks within this of her (m)"));
 
-	constexpr float RDL29lPoolBankM = 12.f;          // (a pool's bank eased over this past its edge)
+	constexpr float RDL29lPoolBankM = 30.f;          // (a pool's bank reaches this far past its edge at most: AddPool keeps the ground there under its line)
+	constexpr float RDL29lBankSlope = 0.35f;         // (a pool's bank: metres up a metre out, 19 degrees)
+	constexpr float RDL29lPoolRiseM = 3.f;           // (a pool's ground: the most it rises across its rim)
 	constexpr float RDL29lStepM = 30.f;              // (a river's trace step)
 	constexpr int32 RDL29lMaxSteps = 160;            // (4.8 km at most)
 	constexpr int32 RDL29lMaxRivers = 240;
@@ -77,6 +88,47 @@ namespace
 	{
 		float S, C; FMath::SinCos(&S, &C, FMath::DegreesToRadians(Deg));
 		return FVector2D(V.X * C - V.Y * S, V.X * S + V.Y * C);
+	}
+
+	/** the way out of the lava from P (m), for a monster standing in it or one laid there (PR #290's review): out of a pool away from its
+	 *  middle, across a river away from its line (either side), the nearest of those points MarginM past the edge that is dry; else the
+	 *  nearest dry point of rings every 2 m out to 30 m (16 ways). OutAt that point; false: none */
+	bool RDL29lWayOut(const FRDWildWorld& W, const FVector2D& P, float MarginM, FVector2D& OutAt)
+	{
+		double BestD = 1e18; bool bGot = false;
+		auto Take = [&W, &P, &BestD, &bGot, &OutAt, MarginM](const FVector2D& Q)
+		{
+			const double Dq = FVector2D::Distance(P, Q);
+			if (Dq < BestD && !W.LavaAt29(Q.X, Q.Y, MarginM)) { BestD = Dq; OutAt = Q; bGot = true; }
+		};
+		const FIntPoint Hc(FMath::FloorToInt(P.X / W.HashM), FMath::FloorToInt(P.Y / W.HashM));
+		for (auto It = W.LavaPoolHash29.CreateConstKeyIterator(Hc); It; ++It)
+		{
+			const FRDWildWorld::FLavaPool29& Pl = W.LavaPools29[It.Value()];
+			const double Dc = FVector2D::Distance(P, Pl.C);
+			if (Dc > Pl.R * 1.2 + MarginM + 1.0) continue;
+			const FVector2D Away = Dc > 0.01 ? (P - Pl.C) / Dc : FVector2D(1.0, 0.0);
+			Take(Pl.C + Away * (Pl.R * 1.12 + MarginM + 1.5));          // (past its edge's widest, LavaPoolR29)
+		}
+		for (auto It = W.LavaSegHash29.CreateConstKeyIterator(Hc); It; ++It)
+		{
+			const uint32 V = It.Value(); const int32 Ri = (int32)(V >> 16), Sg = (int32)(V & 0xFFFFu);
+			const FRDWildWorld::FLavaRiver29& Rv = W.LavaRivers29[Ri];
+			double T; const double Ds = RDL29lSegDist(P, Rv.P[Sg], Rv.P[Sg + 1], T);
+			const float Half = 0.5f * FMath::Lerp(Rv.W[Sg], Rv.W[Sg + 1], (float)T);
+			if (Ds > Half + MarginM + 1.0) continue;
+			const FVector2D On = FMath::Lerp(Rv.P[Sg], Rv.P[Sg + 1], T);
+			const FVector2D Ab = (Rv.P[Sg + 1] - Rv.P[Sg]).GetSafeNormal();
+			FVector2D Side = Ds > 0.01 ? (P - On) / Ds : FVector2D(-Ab.Y, Ab.X);
+			// (across its line, not along it: off a segment's end the nearest point lies ahead)
+			if (FMath::Abs(FVector2D::DotProduct(Side, Ab)) > 0.7) Side = FVector2D(-Ab.Y, Ab.X) * (FVector2D::CrossProduct(Ab, P - On) >= 0.0 ? 1.0 : -1.0);
+			const double Off = Half + MarginM + 1.5;
+			Take(On + Side * Off); Take(On - Side * Off);
+		}
+		if (bGot) return true;
+		for (double Rr = 2.0; Rr <= 30.0 && !bGot; Rr += 2.0)
+			for (int32 K = 0; K < 16; ++K) Take(P + FVector2D(FMath::Cos(K * PI / 8.0), FMath::Sin(K * PI / 8.0)) * Rr);
+		return bGot;
 	}
 }
 
@@ -153,6 +205,35 @@ bool FRDWildWorld::LavaAt29(double X, double Y, float MarginM) const
 	return false;
 }
 
+bool FRDWildWorld::LavaNear29(double X, double Y, double RadiusM) const
+{
+	// (PR #290's review: a place that spreads was refused by the lava share at its point alone, and laid over a river or pool round it. The
+	// distance to every river's segment (its wider end's half width) and every pool's circle (its edge's widest, LavaPoolR29) in the hash's
+	// cells the radius reaches: exact, and cheaper than a ring of samples. Pure: the world's own data)
+	if (!bLava29 || (LavaRivers29.Num() == 0 && LavaPools29.Num() == 0)) return false;
+	const FVector2D P(X, Y);
+	const int32 I0 = FMath::FloorToInt((X - RadiusM) / HashM), I1 = FMath::FloorToInt((X + RadiusM) / HashM);
+	const int32 J0 = FMath::FloorToInt((Y - RadiusM) / HashM), J1 = FMath::FloorToInt((Y + RadiusM) / HashM);
+	for (int32 I = I0; I <= I1; ++I)
+		for (int32 J = J0; J <= J1; ++J)
+		{
+			const FIntPoint Hc(I, J);
+			for (auto It = LavaPoolHash29.CreateConstKeyIterator(Hc); It; ++It)
+			{
+				const FLavaPool29& Pl = LavaPools29[It.Value()];
+				if (FVector2D::Distance(P, Pl.C) < Pl.R * 1.12 + RadiusM) return true;
+			}
+			for (auto It = LavaSegHash29.CreateConstKeyIterator(Hc); It; ++It)
+			{
+				const uint32 V = It.Value(); const int32 Ri = (int32)(V >> 16), Sg = (int32)(V & 0xFFFFu);
+				const FLavaRiver29& Rv = LavaRivers29[Ri];
+				double T; const double D = RDL29lSegDist(P, Rv.P[Sg], Rv.P[Sg + 1], T);
+				if (D < 0.5 * FMath::Max(Rv.W[Sg], Rv.W[Sg + 1]) + RadiusM) return true;
+			}
+		}
+	return false;
+}
+
 float FRDWildWorld::LavaFeature29(double X, double Y, float H, float& OutRiver, float& OutPool) const
 {
 	OutRiver = 0.f; OutPool = 0.f;
@@ -166,11 +247,14 @@ float FRDWildWorld::LavaFeature29(double X, double Y, float H, float& OutRiver, 
 		if (D > Pl.R * 1.2 + RDL29lPoolBankM + 1.0) continue;
 		const float Rr = LavaPoolR29(Pl, X, Y);
 		if (D < Rr) H = Pl.Level;
-		else
+		else if (D - Rr < RDL29lPoolBankM)
 		{
-			// (its bank: down to the lava from the ground round it, 0.3 m a metre, let go of by RDL29lPoolBankM)
-			const float Hb = Pl.Level + (float)(D - Rr) * 0.3f;
-			if (H > Hb) H = FMath::Lerp(H, Hb, 1.f - RDL29lSmooth(Rr + 2.f, Rr + RDL29lPoolBankM, (float)D));
+			// (its bank: the ground cut down to a line rising RDL29lBankSlope a metre from the lava's edge wherever it stands over that line,
+			// so the bank reaches as far as the ground it climbs to is high and is nowhere steeper than the line or the ground; let go of over
+			// its last 4 m, where AddPool keeps the ground under the line (PR #290's review: eased back to the ground within 12 m whatever the
+			// height, a pool's bank on a slope was a wall))
+			const float Hb = Pl.Level + (float)(D - Rr) * RDL29lBankSlope;
+			if (H > Hb) H = FMath::Lerp(Hb, H, RDL29lSmooth(RDL29lPoolBankM - 4.f, RDL29lPoolBankM, (float)(D - Rr)));
 		}
 		OutPool = FMath::Max(OutPool, 1.f - RDL29lSmooth(Rr - 1.5f, Rr + 0.5f, (float)D));
 	}
@@ -237,11 +321,14 @@ void FRDWildWorld::MakeLava29()
 		}
 		return true;
 	};
-	auto PoolClear = [this](const FVector2D& C, float R) { for (const FLavaPool29& Q : LavaPools29) if (FVector2D::Distance(C, Q.C) < R + Q.R + 12.0) return false; return true; };
+	// (their banks apart: one pool's bank cut into another's floor would tilt its lava)
+	auto PoolClear = [this](const FVector2D& C, float R) { for (const FLavaPool29& Q : LavaPools29) if (FVector2D::Distance(C, Q.C) < R * 1.12 + Q.R * 1.12 + 2.0 * RDL29lPoolBankM) return false; return true; };
 	auto AddPool = [&](const FVector2D& C, float R, uint32 Sh) -> int32
 	{
-		// (its level: the lowest of its middle and 8 points round it just past its edge, less 0.3 m: dug into the ground, never over it; on
-		// ground steeper than 0.35 m a metre across it, none)
+		// (its level: the lowest of its middle and 8 points round it just past its edge, less 0.3 m: dug into the ground, never over it. None
+		// where that ground rises more than RDL29lPoolRiseM across it, or where the ground at its bank's end (RDL29lPoolBankM past its edge, on
+		// both rings its edge wavers between, 12 points each) stands less than 1 m under the bank's line: its bank meets the ground within its
+		// reach every way (PR #290's review: a rise of 0.35 m a metre across it was taken, and dug as a pit with walls))
 		float Lo = LandHeight(C.X, C.Y, false), Hi = Lo;
 		for (int32 K = 0; K < 8; ++K)
 		{
@@ -249,8 +336,15 @@ void FRDWildWorld::MakeLava29()
 			const float Hk = LandHeight(C.X + FMath::Cos(A) * (R + 4.0), C.Y + FMath::Sin(A) * (R + 4.0), false);
 			Lo = FMath::Min(Lo, Hk); Hi = FMath::Max(Hi, Hk);
 		}
-		if (Hi - Lo > 0.35f * (2.f * R + 8.f)) { ++Steep; return -1; }
-		FLavaPool29 Pl; Pl.C = C; Pl.R = R; Pl.Level = Lo - 0.3f; Pl.Shape = Sh;
+		if (Hi - Lo > RDL29lPoolRiseM) { ++Steep; return -1; }
+		const float Lv = Lo - 0.3f, LvTop = Lv + RDL29lPoolBankM * RDL29lBankSlope - 1.f;
+		for (const float Rb : { R * 0.82f + RDL29lPoolBankM, R * 1.12f + RDL29lPoolBankM })
+			for (int32 K = 0; K < 12; ++K)
+			{
+				const double A = K * PI / 6.0;
+				if (LandHeight(C.X + FMath::Cos(A) * Rb, C.Y + FMath::Sin(A) * Rb, false) > LvTop) { ++Steep; return -1; }
+			}
+		FLavaPool29 Pl; Pl.C = C; Pl.R = R; Pl.Level = Lv; Pl.Shape = Sh;
 		return LavaPools29.Add(Pl);
 	};
 	// (down the land from P in RDL29lStepM steps: the lowest of seven ways ahead, a little dearer the more it turns; false when it found no
@@ -515,7 +609,9 @@ void ARDDungeonGenerator::TickWildLava29(float Dt, const FVector2D& Her)
 {
 	if (!WildLavaRt29.IsValid()) WildLavaRt29 = MakeShared<FRDLavaRt29, ESPMode::ThreadSafe>();
 	FRDLavaRt29& R = *WildLavaRt29;
-	const bool bOn = CVarRDLava29.GetValueOnGameThread() != 0 && Wild.IsValid() && Wild->bReady && Wild->bLava29 && (Wild->LavaRivers29.Num() > 0 || Wild->LavaPools29.Num() > 0);
+	// (off inside a town's walls, as the decals (PR #290's review: the lights and ribbons stayed on wherever the wilds stopped ticking; they are
+	// also released by WildDropAll and with no pawn, RDWildGame.cpp))
+	const bool bOn = CVarRDLava29.GetValueOnGameThread() != 0 && !bInTownWalls && Wild.IsValid() && Wild->bReady && Wild->bLava29 && (Wild->LavaRivers29.Num() > 0 || Wild->LavaPools29.Num() > 0);
 	auto Release = [&R](FRDLavaRt29::FRec& Rc)
 	{
 		if (UProceduralMeshComponent* P = Rc.Comp.Get()) { P->ClearAllMeshSections(); P->SetVisibility(false); R.Free.Add(P); }
@@ -714,16 +810,18 @@ void ARDDungeonGenerator::TickWildLava29(float Dt, const FVector2D& Her)
 	int32 St = 0;
 	if (bOnGround)
 	{
-		if (S.Lava >= 0.5f) St = 2;
+		// (the rivers' and pools' shares alone (PR #290's review): the cones' gullies' lava sheet, which burned no one before this PR and which
+		// the monsters are not kept out of, burns no one still)
+		if (FMath::Max(S.LavaRiver29, S.LavaPool29) >= 0.5f) St = 2;
 		else
 		{
 			const bool bVolcanic = (W.Biomes.IsValidIndex(S.Biome) && RDL29lVolcanic((int32)W.Biomes[S.Biome].Shape)) || (W.Biomes.IsValidIndex(S.Biome2) && RDL29lVolcanic((int32)W.Biomes[S.Biome2].Shape));
-			if (bVolcanic || S.Lava > 0.f)
+			if (bVolcanic || S.LavaRiver29 > 0.f || S.LavaPool29 > 0.f)
 				for (int32 K = 0; K < 8 && St == 0; ++K)
 				{
 					const double A = K * PI / 4.0;
 					FRDWSample Q; W.Sample(L.X / 100.0 + FMath::Cos(A) * Lava29HeatM, L.Y / 100.0 + FMath::Sin(A) * Lava29HeatM, Q, false);
-					if (Q.Lava >= 0.5f) St = 1;
+					if (FMath::Max(Q.LavaRiver29, Q.LavaPool29) >= 0.5f) St = 1;
 				}
 		}
 	}
@@ -769,11 +867,34 @@ bool ARDDungeonGenerator::LavaAtCm29(const FVector& At, float MarginCm) const
 	return Wild->LavaAt29(At.X / 100.0, At.Y / 100.0, MarginCm / 100.f);
 }
 
+bool ARDDungeonGenerator::LavaClearCm29(FVector& At, float MarginCm) const
+{
+	// (a wild monster's spot (PR #290's review): out of a river or pool to the nearest dry ground (its X and Y moved; its height is the caller's
+	// to find again); false: none within 30 m, not laid)
+	if (!LavaAtCm29(At, MarginCm)) return true;
+	FVector2D OutAt29;
+	if (!RDL29lWayOut(*Wild, FVector2D(At.X / 100.0, At.Y / 100.0), MarginCm / 100.f, OutAt29)) return false;
+	At.X = OutAt29.X * 100.0; At.Y = OutAt29.Y * 100.0;
+	return true;
+}
+
 FVector ARDDungeonGenerator::LavaSteer29(ARDMonster* M, const FVector& L, const FVector& Dir) const
 {
 	if (!M || Dir.IsNearlyZero() || CVarRDLava29.GetValueOnGameThread() == 0 || !Wild.IsValid() || !Wild->bReady || !Wild->bLava29) return Dir;
 	const FRDWildWorld& W = *Wild;
 	if (W.LavaRivers29.Num() == 0 && W.LavaPools29.Num() == 0) return Dir;
+	// (standing in a river or pool already (pushed in, laid there before this): out of it the nearest way. Every way ahead is lava there, and
+	// it walked backwards the way it came (PR #290's review))
+	if (W.LavaAt29(L.X / 100.0, L.Y / 100.0, 0.f))
+	{
+		const FVector2D Here29(L.X / 100.0, L.Y / 100.0);
+		FVector2D OutAt29;
+		if (RDL29lWayOut(W, Here29, 0.8f, OutAt29))
+		{
+			const FVector2D Wy = (OutAt29 - Here29).GetSafeNormal();
+			if (!Wy.IsNearlyZero()) { ++M->LavaOuts29; return FVector(Wy.X, Wy.Y, 0.0); }
+		}
+	}
 	auto Bad = [&W, &L](const FVector& D2)
 	{
 		const FVector A = L + D2 * 150.f, B = L + D2 * 70.f;
@@ -851,6 +972,27 @@ FString ARDDungeonGenerator::GetLava29Lines(float Xm, float Ym, float Rm) const
 	return FString::Printf(TEXT("%d|%d|%d|%d|%.1f|%.1f|%d|%d|%d|%d|%d|%s|%d|%.2f|%.4f|%s|%d|%d|%d|%d|%s|%s"), Sw, W.bLava29 ? 1 : 0, W.LavaRivers29.Num(), W.LavaPools29.Num(),
 		RiverM, PoolA, PoolsN, RiversN, Shown, Tris, Lights, States[FMath::Clamp(St, 0, 2)], Ent, LastHp, LastShare, RDDamageTypeName(Ty), Burns, Heats, Spared, Turns,
 		Fm ? *Fm->GetPathName() : TEXT("none"), *W.LavaStats29);
+}
+
+FString ARDDungeonGenerator::GetLava29Pools(float Xm, float Ym, float MaxKm, int32 N) const
+{
+	if (!Wild.IsValid() || !Wild->bReady) return TEXT("0");
+	const FRDWildWorld& W = *Wild;
+	const FVector2D P(Xm, Ym);
+	TArray<TPair<double, int32>> Near;
+	for (int32 I = 0; I < W.LavaPools29.Num(); ++I)
+	{
+		const double D = FVector2D::Distance(P, W.LavaPools29[I].C);
+		if (D <= MaxKm * 1000.0) Near.Add(TPair<double, int32>(D, I));
+	}
+	Near.Sort([](const TPair<double, int32>& A, const TPair<double, int32>& B) { return A.Key < B.Key; });
+	FString Out = FString::Printf(TEXT("%d"), Near.Num());
+	for (int32 K = 0; K < Near.Num() && K < FMath::Max(N, 0); ++K)
+	{
+		const FRDWildWorld::FLavaPool29& Pl = W.LavaPools29[Near[K].Value];
+		Out += FString::Printf(TEXT(";%.2f|%.2f|%.2f|%.2f|%d"), Pl.C.X, Pl.C.Y, Pl.R, Pl.Level, Near[K].Value);
+	}
+	return Out;
 }
 
 FString ARDDungeonGenerator::FindLava29(float Xm, float Ym, float MaxKm) const

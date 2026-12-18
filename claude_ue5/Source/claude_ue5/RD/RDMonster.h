@@ -230,6 +230,8 @@ public:
 	 *  the times it was turned (tests) */
 	int32 LavaSide29 = 0;
 	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List29") int32 LavaTurns29 = 0;
+	/** the ticks it was steered out of the lava it stood in (tests) */
+	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List29") int32 LavaOuts29 = 0;
 private:
 	float C11Until[(int32)ERDCurseEffect::Count] = {};
 	float C11Amount[(int32)ERDCurseEffect::Count] = {};

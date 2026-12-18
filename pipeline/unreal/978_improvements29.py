@@ -27,7 +27,7 @@ def gen():
     if les.is_in_play_in_editor(): raise RuntimeError("978: stop play first")
     w = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world()
     if w is None or w.get_name() != LEVEL:
-        les.load_level(MAPS + LEVEL); unreal.SystemLibrary.execute_console_command(None, "obj gc")
+        les.load_level(MAPS + LEVEL, unsaved_changes_policy=unreal.LevelEditorUnsavedChangesPolicy.DISCARD); unreal.SystemLibrary.execute_console_command(None, "obj gc")
     return next((a for a in eas.get_all_level_actors() if isinstance(a, unreal.RDDungeonGenerator)), None)
 
 
@@ -77,7 +77,7 @@ def volcano():
     fp, pp = flow.get_path_name(), pool.get_path_name()
     g = None; gc.collect()
     # (loaded again and read back)
-    les.load_level(MAPS + LEVEL); unreal.SystemLibrary.execute_console_command(None, "obj gc")
+    les.load_level(MAPS + LEVEL, unsaved_changes_policy=unreal.LevelEditorUnsavedChangesPolicy.DISCARD); unreal.SystemLibrary.execute_console_command(None, "obj gc")
     g = next((a for a in eas.get_all_level_actors() if isinstance(a, unreal.RDDungeonGenerator)), None)
     f2 = g.get_editor_property("lava_flow_material29") if g else None; p2 = g.get_editor_property("lava_pool_material29") if g else None
     ok = f2 is not None and p2 is not None and f2.get_path_name() == fp and p2.get_path_name() == pp

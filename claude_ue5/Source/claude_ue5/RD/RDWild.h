@@ -800,6 +800,9 @@ public:
 	void LavaShare29(double X, double Y, float& OutRiver, float& OutPool, int32* OutRi = nullptr, int32* OutSeg = nullptr) const;
 	/** whether a point lies in a lava river or pool grown by MarginM (the monsters' keep-out; the cones' gullies are not asked) */
 	bool LavaAt29(double X, double Y, float MarginM = 0.f) const;
+	/** whether a lava river or pool comes within RadiusM of a point (a place's, a structure's, a point of interest's or a scenery's footprint:
+	 *  the distance to the rivers' segments and the pools' circles, pure; false in a world made without them) */
+	bool LavaNear29(double X, double Y, double RadiusM) const;
 	/** the ground under the lava (Feature's): a pool's floor at its level, its bank eased; a river's shallow trough. The shares out */
 	float LavaFeature29(double X, double Y, float H, float& OutRiver, float& OutPool) const;
 	/** whether fresh water (a river, a lake, a pond) or the sea lies within M metres (Init's: the lava keeps off water) */

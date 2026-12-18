@@ -140,7 +140,7 @@ void ARDDungeonGenerator::TickWild(float Dt, APlayerController* PC)
 	TickWildFarms();
 	TickWildSigns14();          // (the list of 2026-11-16's fourteenth phase: the roads' signs near her)
 	APawn* P = PC ? PC->GetPawn() : nullptr;
-	if (!P) return;
+	if (!P) { ReleaseWildLava29(); return; }          // (the list of 2026-12-17, PR 13a (PR #290's review): no lava's lights or ribbons left on while nothing ticks them)
 	TickWildRunSpeed(P);          // (the list of 2026-11-07: rd.WildRunSpeed)
 	TickWildSelfTest(P);          // (the TODO sweep of 2026-11-14: the packaged game's -RDWildTest)
 	const FVector L = P->GetActorLocation();
@@ -800,6 +800,7 @@ void ARDDungeonGenerator::WildDropAll()
 	for (auto& Kv : WildChunks) if (Kv.Value) Kv.Value->Destroy();
 	DropWildSigns14();
 	DropWaystonesAndPosts15();          // (the list of 2026-11-20's sixteenth phase: the waystones and crossroads posts laid (PR #108's review))
+	ReleaseWildLava29();          // (the list of 2026-12-17, PR 13a (PR #290's review): the lava's ribbons and lights with the chunks they lay on)
 	WildDropped += WildChunks.Num();
 	WildChunks.Reset(); WildKept.Reset(); WildBuilding.Reset();
 }

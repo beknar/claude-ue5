@@ -5936,10 +5936,13 @@ public:
 	void TickWildLava29(float Dt, const FVector2D& Her);
 	void ReleaseWildLava29();
 	/** a monster's way Dir (a unit vector) out in the wilds turned off a lava river or pool 1.5 m ahead of it (by 15 degree steps up to 105,
-	 *  the side it last took first); Dir itself with rd.Lava29 0 or no lava near */
+	 *  the side it last took first); standing in one, the way out of it the nearest way; Dir itself with rd.Lava29 0 or no lava near */
 	FVector LavaSteer29(class ARDMonster* M, const FVector& L, const FVector& Dir) const;
 	/** whether a point (cm) lies in a lava river or pool grown by MarginCm (false with rd.Lava29 0 or a world made without them) */
 	bool LavaAtCm29(const FVector& At, float MarginCm = 0.f) const;
+	/** a wild monster's spot (cm) kept out of the lava: true when it lies in no river or pool grown by MarginCm, or was moved (its X and Y) to
+	 *  the nearest dry ground within 30 m; false: none, it is not laid (the wilds' spawns: SpawnWildMonsterAt, SpawnWildMonsters) */
+	bool LavaClearCm29(FVector& At, float MarginCm = 100.f) const;
 	/** tests: "<rd.Lava29>|<world made with it>|<rivers>|<pools>|<rivers' length m within Rm of (Xm, Ym)>|<pools' area sq m within Rm>|
 	 *  <pools within Rm>|<rivers within Rm>|<ribbons shown>|<ribbon triangles>|<lights on>|<her state: in, near or out>|<entries>|
 	 *  <last burn's hp>|<its share>|<its type>|<burns>|<heats>|<spared (quiet)>|<monster turns>|<flow material>|<world's stats>" */
@@ -5948,6 +5951,8 @@ public:
 	 *  river>|<index>|<lava x>|<lava y>|<stand x>|<stand y>|<radius or half width m>|<the lava's middle on the line to the far side x>|<y>|
 	 *  <a point beyond it x>|<y>" (m) or "none|<why>" */
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") FString FindLava29(float Xm, float Ym, float MaxKm) const;
+	/** tests: the lava pools within MaxKm of (Xm, Ym), the nearest N: "<pools within MaxKm>;<x>|<y>|<radius>|<level>|<index>;..." (m) */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") FString GetLava29Pools(float Xm, float Ym, float MaxKm, int32 N) const;
 	/** tests: the world's lava share at a point: "<lava>|<river>|<pool>|<sheet>|<ground z cm>|<in lava now 0/1>" (m) */
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") FString GetLava29At(float Xm, float Ym) const;
 	// ---- the list of 2026-12-14's PR 11 (RDList28i.cpp, rd.Forests28, 977 forests): the forests
