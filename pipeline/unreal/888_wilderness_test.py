@@ -19130,7 +19130,10 @@ def step_escape29():
     she stands at the chest: past the time she is hurt every second (MechEscapeHurts29 +2 or more in 4 s, her hit points lower), then
     walks out (the state "late"); with rd.Mechanics29 0 none laid. (Run h29e: both variants ran in a game paused by the alchemist's
     table waves29's F had opened: every panel is shut and the game unpaused before each variant and after, F is pressed from a stand
-    within its reach (mech29_open_at), and the game's own clock is read over the stay ("game_s": the escape's time is the world's))"""
+    within its reach (mech29_open_at), and the game's own clock is read over the stay ("game_s": the escape's time is the world's). Run
+    i29e: the caldera's way led into stone and she pushed at it 64 s; the way is measured again in the world as the escape begins, read
+    again after F, and none of its points may block her ("way_clear"); the flood's water is told laid by its own field (its height -8798
+    read as "none") and must begin within 1 m under the chest, not at the lowest ground 24 m out)"""
     g = G["gen"]; res = {"failed": [], "runs": {}}; quiet(True)
     try:
         yield from wait_ready(90)
@@ -19151,18 +19154,32 @@ def step_escape29():
             sx, sy = used
             yield from rwait(0.5)
             e1 = mech29_row(sid, "escape")
-            r["begun"] = {"state": int(e1[2]), "left_s": float(e1[4]), "lights": int(e1[10]), "way": len(way), "water0": float(e1[9])}
-            yield from rwait(3.0); mech29_face(w0)
+            # (run i29e: the way laid with the structure led into stone 5.5 m out and she pushed at it 64 s: the escape measures its way again
+            # in the world as it begins (MechWorldWay29), so the way is read again here, and its blocked points ("way_bad") kept)
+            way0 = way
+            way = [V(float(p[3]), float(p[4]), float(p[5])) for p in mech29_lines(sid) if p[0] == "way"]
+            w1 = way[0] if way else w0
+            ox, oy = w1.x - chest.x, w1.y - chest.y; ol = math.hypot(ox, oy) or 1.0
+            # (run i29e: the water's height -1 meant none, and the shipwreck's water at -8798 cm read as none: its own field says it is laid)
+            has_water = len(e1) > 11 and e1[11] == "1"
+            r["begun"] = {"state": int(e1[2]), "left_s": float(e1[4]), "lights": int(e1[10]), "way": len(way), "water0": float(e1[9]),
+                          "water_laid": has_water, "way_bad": int(e1[12]) if len(e1) > 12 else None,
+                          "way_turned_deg": round(math.degrees(math.atan2(ox * (w0.y - chest.y) - oy * (w0.x - chest.x), ox * (w0.x - chest.x) + oy * (w0.y - chest.y))), 1) if way0 else None,
+                          "water0_under_chest_cm": round(chest.z - float(e1[9]), 1) if has_water else None}
+            yield from rwait(3.0); mech29_face(w1)
             fp = yield from shot_wait13(f"escape29_{variant}"); r["shot"] = bool(fp)
-            e2 = mech29_row(sid, "escape"); r["after3"] = {"rocks": int(e2[8]), "water_rise_cm": round(float(e2[9]) - float(e1[9]), 1) if float(e1[9]) > -1 else None}
-            t0 = time.time()
-            for q in way + [V(chest.x + ox / ol * (radius + 500.0), chest.y + oy / ol * (radius + 500.0), chest.z)]:
+            e2 = mech29_row(sid, "escape"); r["after3"] = {"rocks": int(e2[8]), "water_rise_cm": round(float(e2[9]) - float(e1[9]), 1) if has_water else None}
+            t0 = time.time(); r["walk"] = []
+            for i_, q in enumerate(way + [V(chest.x + ox / ol * (radius + 500.0), chest.y + oy / ol * (radius + 500.0), chest.z)]):
                 mech29_full()
-                yield from mech29_walk(q, 80.0, 8.0)
+                ok_ = yield from mech29_walk(q, 80.0, 8.0)
+                p_ = her29(); r["walk"].append({"i": i_, "reached": bool(ok_), "off_chest_cm": round(math.hypot(p_.x - chest.x, p_.y - chest.y)),
+                                                "off_point_cm": round(math.hypot(p_.x - q.x, p_.y - q.y))})
                 if int(mech29_row(sid, "escape")[2]) != 1: break
             r["walked_s"] = round(time.time() - t0, 1)
-            e3 = mech29_row(sid, "escape"); c1 = mech29_counts()
-            r["out"] = {"state": int(e3[2]), "escapes": c1["escapes"] - c0["escapes"], "lights_after": int(e3[10])}
+            e3 = mech29_row(sid, "escape"); c1 = mech29_counts(); p_ = her29()
+            r["out"] = {"state": int(e3[2]), "escapes": c1["escapes"] - c0["escapes"], "lights_after": int(e3[10]),
+                        "off_chest_cm": round(math.hypot(p_.x - chest.x, p_.y - chest.y)), "radius_cm": round(radius)}
             # (begun again, she stays)
             yield from rwait(1.0)
             put(V(sx, sy, 0), z=chest.z); G["pawn"].get_movement_component().stop_movement_immediately(); mech29_face(chest); yield from rwait(0.4)
@@ -19175,6 +19192,7 @@ def step_escape29():
                          "started": started, "game_s": round(GS.get_time_seconds(G["w"]) - gs0, 2), "paused": bool(GS.is_game_paused(G["w"])),
                          "dead": bool(cb().is_dead()), "her_off_chest_cm": round(math.hypot(q.x - chest.x, q.y - chest.y)), "unpanel": u2}
             mech29_full()
+            way = [V(float(p[3]), float(p[4]), float(p[5])) for p in mech29_lines(sid) if p[0] == "way"] or way
             for q in way + [V(chest.x + ox / ol * (radius + 500.0), chest.y + oy / ol * (radius + 500.0), chest.z)]:
                 yield from mech29_walk(q, 80.0, 8.0); mech29_full()
                 if int(mech29_row(sid, "escape")[2]) != 1: break
@@ -19192,7 +19210,12 @@ def step_escape29():
         B = r.get("begun") or {}; A = r.get("after3") or {}; O = r.get("out") or {}; S = r.get("stay") or {}
         conds = {"opened": r.get("open_f") == "container" and r.get("chest_looted"), "kind": r.get("kind_row") == variant,
                  "begun": B.get("state") == 1 and B.get("left_s", 0) > 10.0 and B.get("lights", 0) == B.get("way", -1) and B.get("way", 0) >= 3,
-                 "effect": (A.get("rocks", 0) > 0) if variant == "collapse" else ((A.get("water_rise_cm") or 0) > 15.0),
+                 # (the way out walkable: none of its points blocked for her, measured in the world as it began)
+                 "way_clear": B.get("way_bad") == 0,
+                 # (the flood's water laid, risen over 15 cm in 3 s, and begun at the place (within 100 cm under the chest), not under it: run
+                 # i29e's began at -8798 cm, the lowest ground 24 m out with the sea beside it, and its picture at 3.5 s showed no flood water)
+                 "effect": (A.get("rocks", 0) > 0) if variant == "collapse" else (bool(B.get("water_laid")) and (A.get("water_rise_cm") or 0) > 15.0
+                                                                                  and B.get("water0_under_chest_cm") is not None and B.get("water0_under_chest_cm") <= 100.0),
                  "out_in_time": O.get("state") == 2 and O.get("escapes") == 1 and O.get("lights_after") == 0,
                  "stay_hurts": S.get("state") == 1 and S.get("hurts", 0) >= 2 and S.get("hp_lost", 0) > 0, "late": r.get("late_state") == 3,
                  "picture": r.get("shot"), "off_none": (r.get("off") or {}).get("site_row") is False}

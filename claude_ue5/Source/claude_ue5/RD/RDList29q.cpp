@@ -21,6 +21,9 @@
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
+#include "Engine/OverlapResult.h"
+#include "GameFramework/Character.h"
+#include "Components/CapsuleComponent.h"
 #include "NiagaraComponent.h"
 #include "NiagaraFunctionLibrary.h"
 #include "NiagaraSystem.h"
@@ -205,20 +208,100 @@ void ARDDungeonGenerator::LayMechEscape29(ARDWildChunk* C, const FRDWildPlace& P
 	UE_LOG(LogRDList29q, Log, TEXT("RDMECH29 escape at site %d (%s): the way out %d points, %d in the way, state %d"), P.Id, Mc.bFlood ? TEXT("flood") : TEXT("collapse"), Mc.Way.Num(), Bad, Mc.State);
 }
 
+FVector ARDDungeonGenerator::MechWorldWay29(const FVector& From, const FVector& Toward, float LenM, int32& Bad) const
+{
+	// (run i29e: laid with the structure, the caldera's way was checked against the place's own record (MechClearWay29: "0 in the way") and its
+	// points ran into stone 5.5 m out; she pushed into it 64 s and never got out. This asks the world what blocks her own capsule, with every
+	// piece round it laid by the time the escape begins)
+	const UWorld* Wd29 = GetWorld();
+	const ACharacter* Her29 = PlayerCombat ? Cast<ACharacter>(PlayerCombat->GetOwner()) : nullptr;
+	const UCapsuleComponent* Cap29 = Her29 ? Her29->GetCapsuleComponent() : nullptr;
+	const float Cr29 = Cap29 ? Cap29->GetScaledCapsuleRadius() : 42.f, Hh29 = Cap29 ? Cap29->GetScaledCapsuleHalfHeight() : 92.f;
+	const FCollisionShape Shape29 = FCollisionShape::MakeCapsule(Cr29, Hh29);
+	FCollisionQueryParams Qp29(SCENE_QUERY_STAT(RDMechWorldWay29), false);
+	if (Her29) Qp29.AddIgnoredActor(Her29);
+	// (the floor under a point: what blocks her there, traced down from 2.2 m over the wild ground (a pawn's top is no floor); started inside
+	// something, the point is in it)
+	auto FloorAt29 = [&](const FVector& Q, bool& bIn) -> double
+	{
+		const double Zg = WildGroundZ(Q);
+		bIn = false;
+		if (!Wd29) return Zg;
+		FHitResult H29;
+		if (Wd29->LineTraceSingleByChannel(H29, FVector(Q.X, Q.Y, Zg + 220.0), FVector(Q.X, Q.Y, Zg - 200.0), ECC_Pawn, Qp29))
+		{
+			if (H29.bStartPenetrating) { bIn = true; return Zg; }
+			if (!Cast<APawn>(H29.GetActor())) return H29.ImpactPoint.Z;
+		}
+		return Zg;
+	};
+	FVector2D U0 = FVector2D(Toward - From);
+	if (U0.SizeSquared() < 1.0) U0 = FVector2D(1.0, 0.0);
+	U0.Normalize();
+	const float A0 = FMath::Atan2(U0.Y, U0.X);
+	FVector BestU(U0.X, U0.Y, 0.0); Bad = MAX_int32;
+	for (int32 J = 0; J < 16; ++J)
+	{
+		const float A = A0 + FMath::DegreesToRadians(22.5f) * ((J + 1) / 2) * (J % 2 ? 1.f : -1.f);
+		const FVector Uw(FMath::Cos(A), FMath::Sin(A), 0.0);
+		int32 Nb = 0; bool bIn0 = false; double Zp = FloorAt29(From, bIn0);
+		for (float Dm = 1.5f; Dm <= LenM + 0.01f; Dm += 1.f)
+		{
+			const FVector Q = From + Uw * (Dm * 100.0);
+			bool bIn = false;
+			const double Zf = FloorAt29(Q, bIn);
+			bool bBlocked = bIn || FMath::Abs(Zf - Zp) > 60.0;
+			if (!bBlocked && Wd29)
+			{
+				// (her capsule stood 45 cm over the floor: what she steps over is no block, a slope too steep to walk is)
+				TArray<FOverlapResult> Ov29;
+				Wd29->OverlapMultiByChannel(Ov29, FVector(Q.X, Q.Y, Zf + 45.0 + Hh29), FQuat::Identity, ECC_Pawn, Shape29, Qp29);
+				for (const FOverlapResult& O29 : Ov29) if (O29.bBlockingHit && !Cast<APawn>(O29.GetActor())) { bBlocked = true; break; }
+			}
+			if (!bBlocked && Wild) { FRDWSample S; Wild->Sample(Q.X / 100.0, Q.Y / 100.0, S, false); if (S.WaterKind != 0) bBlocked = true; }
+			if (bBlocked) ++Nb;
+			Zp = Zf;
+		}
+		if (Nb < Bad) { Bad = Nb; BestU = Uw; }
+		if (Bad == 0) break;
+	}
+	return BestU;
+}
+
 void ARDDungeonGenerator::MechStartEscape29(FRDMech29& Mc, float Secs)
 {
 	ARDWildChunk* C = Mc.Chunk.Get();
 	if (!C) return;
 	const float Now = GetWorld()->GetTimeSeconds();
 	MechEndEscape29(Mc, true);
+	// (the way out measured again as it begins, against what blocks her in the world (MechWorldWay29), the way laid with the structure tried
+	// first; its lights go where it goes)
+	if (Mc.Way.Num() > 0)
+	{
+		const float Lm29 = MechNum29(Mc.Ps, TEXT("radius_m"), 24.f) + 6.f;
+		int32 Bad29 = 0;
+		const FVector Uw29 = MechWorldWay29(Mc.Chest, Mc.Exit, Lm29, Bad29);
+		Mc.WayBad = Bad29;
+		Mc.Exit = Mc.Chest + Uw29 * (Lm29 * 100.f); Mc.Exit.Z = WildGroundZ(Mc.Exit);
+		Mc.Way.Reset();
+		for (float Dm = 2.f; Dm <= Lm29 + 0.01f; Dm += 4.f) { FVector Q = Mc.Chest + Uw29 * (Dm * 100.f); Q.Z = WildGroundZ(Q); Mc.Way.Add(Q); }
+		UE_LOG(LogRDList29q, Log, TEXT("RDMECH29 escape at site %d: the way out measured in the world, %d points, %d blocked, toward (%.2f, %.2f)"), Mc.Site, Mc.Way.Num(), Bad29, Uw29.X, Uw29.Y);
+	}
 	Mc.State = 1; Mc.T0 = Now; Mc.T1 = Now + Secs; Mc.NextRock = Now + 0.5f; Mc.NextHurt = Now + Secs; Mc.EndAt = -1.f;
 	for (const FVector& W : Mc.Way) if (UNiagaraComponent* Nc = MechFx29(C, Mc, MechWay29, W + FVector(0, 0, 30.f), 1.f, true)) Mc.Marks.Add(Nc);
 	if (Mc.bFlood && MechWaterPlane29)
 	{
 		const float Rr = MechNum29(Mc.Ps, TEXT("radius_m"), 24.f) * 100.f;
+		// (from the land's lowest round it, never the sea's floor and never more than 60 cm under the chest: run i29e's shipwreck began its
+		// water at -8798 cm, the lowest of the eight points 24 m out with the sea beside it, and its picture at 3.5 s shows no flood water)
 		float Lo = Mc.Chest.Z;
-		for (int32 K = 0; K < 8; ++K) Lo = FMath::Min(Lo, (float)WildGroundZ(Mc.Chest + FVector(FMath::Cos(K * PI / 4.f), FMath::Sin(K * PI / 4.f), 0.0) * Rr));
-		Mc.WaterZ0 = Lo - 10.f;
+		for (int32 K = 0; K < 8; ++K)
+		{
+			const FVector E = Mc.Chest + FVector(FMath::Cos(K * PI / 4.f), FMath::Sin(K * PI / 4.f), 0.0) * Rr;
+			if (Wild) { FRDWSample S; Wild->Sample(E.X / 100.0, E.Y / 100.0, S, false); if (S.WaterKind != 0) continue; }
+			Lo = FMath::Min(Lo, (float)WildGroundZ(E));
+		}
+		Mc.WaterZ0 = FMath::Max(Lo, Mc.Chest.Z - 60.f) - 10.f;
 		if (UStaticMeshComponent* Wp = MechBoxComp29(C, Mc, MechWaterPlane29, FVector(Mc.Chest.X, Mc.Chest.Y, Mc.WaterZ0), FRotator::ZeroRotator, FVector(Rr * 2.f, Rr * 2.f, 0.f), false, true))
 		{
 			if (WildWaterMaterial) Wp->SetMaterial(0, WildWaterMaterial);
@@ -389,8 +472,9 @@ void ARDDungeonGenerator::MechLinesQ29(const FRDMech29& Mc, TArray<FString>& Out
 	{
 		const UStaticMeshComponent* Wp = Mc.Water.Get();
 		int32 Marks = 0; for (const TWeakObjectPtr<UNiagaraComponent>& W : Mc.Marks) if (W.IsValid() && W->IsActive()) ++Marks;
-		Out.Add(FString::Printf(TEXT("escape|%d|%d|%s|%.1f|%.0f|%.0f|%.0f|%d|%.0f|%d"), Mc.Site, Mc.State, Mc.bFlood ? TEXT("flood") : TEXT("collapse"), Mc.State == 1 ? Mc.T1 - Now : 0.f,
-			MechNum29(Mc.Ps, TEXT("radius_m"), 24.f) * 100.f, Mc.Exit.X, Mc.Exit.Y, Mc.Rocks, Wp ? Wp->GetComponentLocation().Z : -1.f, Marks));
+		// (the water's height and whether it is laid apart: -1 is a height too (run i29e's water stood at -8798 and read as "none"))
+		Out.Add(FString::Printf(TEXT("escape|%d|%d|%s|%.1f|%.0f|%.0f|%.0f|%d|%.0f|%d|%d|%d"), Mc.Site, Mc.State, Mc.bFlood ? TEXT("flood") : TEXT("collapse"), Mc.State == 1 ? Mc.T1 - Now : 0.f,
+			MechNum29(Mc.Ps, TEXT("radius_m"), 24.f) * 100.f, Mc.Exit.X, Mc.Exit.Y, Mc.Rocks, Wp ? Wp->GetComponentLocation().Z : -1.f, Marks, Wp ? 1 : 0, Mc.WayBad));
 		for (int32 I = 0; I < Mc.Way.Num(); ++I) Out.Add(FString::Printf(TEXT("way|%d|%d|%.0f|%.0f|%.0f"), Mc.Site, I, Mc.Way[I].X, Mc.Way[I].Y, Mc.Way[I].Z));
 	}
 }
