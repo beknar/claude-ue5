@@ -13159,6 +13159,9 @@ def b29_fight(hero, gt, on, pack_n, secs):
         if end: pack.append(g.spawn_monster_named(names[(gt * 7 + k * 3) % len(names)], end, lt, 1.0, 1.0, 1.0))
     pack = [m for m in pack if m]
     if not pack: return {"error": "no pack laid"}
+    # (round i29m: read after the fight, a member destroyed by then (the Warrior at tier 25) raised "ObjectInstance is null" and every later
+    # fight was lost; the names are read as the pack is laid)
+    kinds = [str(m.monster_name) for m in pack]
     hp_all = sum(m.get_max_health() for m in pack)
     mtier = sorted({int(str(g.get_monster_resist_line29(m)).split("|")[0]) for m in pack})          # (their game tier, as the resistances read it)
     c.set_health(c.get_max_health()); c.set_mana(c.get_max_mana())
@@ -13171,7 +13174,7 @@ def b29_fight(hero, gt, on, pack_n, secs):
     est = r["secs"] if r["won"] else round(min(r["secs"] / max(frac, 0.05), r["secs"] * 10.0), 1)
     lines = r29_lines(lp)
     resisted = sum(1 for l in lines for m_ in [B29_LINE.match(l)] if m_ and abs(float(m_.group(1)) - 1.0) > 1e-3)
-    out = {"on": on, "kinds": [str(m.monster_name) for m in pack], "monster_tier": mtier, "hp_all": round(hp_all),
+    out = {"on": on, "kinds": kinds, "monster_tier": mtier, "hp_all": round(hp_all),
            "won": r["won"], "down": r["down"], "secs": r["secs"], "share_taken_off": round(frac, 3), "est_secs": est,
            "taken": r["taken"], "dealt": r["dealt"], "hp_left": r["hp_left"], "low": r["low"], "used": r["used"],
            "taken_per_s": round(r["taken"] / max(r["secs"], 0.1), 2), "her_tier": g.console_tier_now(), "armour": arm, "armour_kind_at_tier": kind,
