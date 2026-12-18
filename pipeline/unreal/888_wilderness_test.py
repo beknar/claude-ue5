@@ -16004,6 +16004,124 @@ def step_pcg28():
 STEPS["pcg28"] = step_pcg28
 
 
+# ======================================================================================== the list of 2026-12-17, PR 14: damage types
+def t29_from():
+    """the log's place now (its bytes): the lines after it are read by t29_lines"""
+    p = os.path.join(unreal.Paths.project_log_dir(), "claude_ue5.log"); return (p, os.path.getsize(p))
+def t29_lines(lp):
+    """the RDTYPE29 lines written since lp, as (who, type, amount)"""
+    p, n0 = lp; out = []
+    try:
+        with open(p, "rb") as f: f.seek(n0); tail = f.read().decode("utf-8", errors="replace")
+    except Exception: return out
+    for l in tail.splitlines():
+        i = l.find("RDTYPE29 ")
+        if i < 0: continue
+        try: wt, a = l[i + 9:].strip().rsplit(" ", 1); w, t = wt.rsplit(" ", 1); out.append((w, t, float(a)))
+        except ValueError: pass
+    return out
+def t29_seen(lp, who, ty): return any(w == who and t == ty for w, t, _ in t29_lines(lp))
+def t29_name(e): return str(unreal.RDDungeonGenerator.damage_type_name29(e))
+def t29_alive(m):
+    try: return m is not None and unreal.SystemLibrary.is_valid(m) and not m.is_dead()
+    except Exception: return False
+
+
+def step_types29():
+    """the list of 2026-12-17, PR 14: damage types in the wilds (C++ RD/RDList29m.cpp, 979 types on brokenspire). With rd.Types29Log 1
+    every hit writes "RDTYPE29 <who> <type> <amount>"; the step reads them from the log, the Warrior on the wilds' ground:
+    - brokenspire's weapons (the level's, the heroes', the items' fits), spells, Rogue arts and monster kinds all typed
+      (GetTypes29Missing: each one missing a named failure);
+    - her sword on a wild ambusher (its kind laid as the wilds lay it): its line her weapon's type;
+    - the ambusher's blow on her (hunting her): her line its kind's blow type;
+    - a shooter of the map's kinds (spawn_monster_named) shooting her (test_shot_at_her29): its shot type (NOT MEASURED when none is laid);
+    - the two receivers fed directly (test_hit29 Lightning, test_hurt_her29 Wind);
+    - with rd.Types29 0 a direct hit and a hurt log None and no typed line comes.
+    Put back in a finally: rd.Types29 1, rd.Types29Log 0, aggro, the monsters it laid"""
+    res = {}; spawned = []
+    def ahead_(cm):
+        p = G["pawn"]; L = p.get_actor_location(); f = p.get_actor_forward_vector(); at = V(L.x + f.x * cm, L.y + f.y * cm, 0)
+        return V(at.x, at.y, G["gen"].wild_ground_z(at))
+    def drop_():
+        for m in spawned:
+            if t29_alive(m): m.apply_damage(1e7, None)
+        spawned.clear()
+    try:
+        g = G["gen"]
+        if str(g.get_editor_property("current_hero")) != "Warrior": g.switch_hero("Warrior"); yield from rwait(1.0); refresh(); g = G["gen"]
+        c = cb(); quiet(True)
+        q27_cvar("rd.Types29", 1); q27_cvar("rd.Types29Log", 1)
+        res["missing"] = [str(x) for x in g.get_types29_missing()]
+        defs = {str(d.name): d for d in g.get_editor_property("monsters")}
+        # ---- her blow on a wild ambusher
+        c.set_health(c.get_max_health())
+        m = g.spawn_test_ambusher(ahead_(170), 1, False); spawned.append(m); yield from rwait(0.8)
+        if not t29_alive(m): raise RuntimeError("no ambusher laid")
+        kind = str(m.monster_name); res["kind"] = kind; res["blow_type"] = t29_name(defs[kind].blow_type) if kind in defs else None
+        l0 = m.get_actor_location(); her = G["pawn"].get_actor_location()
+        put(V(her.x, her.y, her.z - 100.0), yaw=math.degrees(math.atan2(l0.y - her.y, l0.x - her.x))); yield from rwait(0.3)
+        wi = c.get_weapon_index(); W = g.get_editor_property("weapons")[wi]; wt = t29_name(W.damage_type)
+        lp = t29_from(); h0 = m.get_health()
+        for _ in range(4):
+            if t29_seen(lp, kind, wt) or not t29_alive(m): break
+            c.start_attack_with(wi); yield from rwait(1.6)
+        res["blow"] = {"weapon": str(W.name), "weapon_type": wt, "hp_lost": round(h0 - (m.get_health() if t29_alive(m) else 0.0), 1),
+                       "seen": t29_seen(lp, kind, wt), "lines": [x for x in t29_lines(lp) if x[0] == kind][:4]}
+        drop_(); yield from rwait(0.3)
+        # ---- an ambusher's blow on her
+        m = g.spawn_test_ambusher(ahead_(200), 1, True); spawned.append(m); quiet(False)
+        kind2 = str(m.monster_name) if t29_alive(m) else ""; bt = t29_name(defs[kind2].blow_type) if kind2 in defs else "?"
+        lp = t29_from(); t0 = time.time()
+        while time.time() - t0 < 15.0 and not t29_seen(lp, "her", bt):
+            c.set_health(c.get_max_health()); yield from rwait(0.3)
+        quiet(True)
+        res["on_her"] = {"kind": kind2, "blow_type": bt, "seen": t29_seen(lp, "her", bt), "kept": t29_name(c.last_hit_type29),
+                         "lines": [x for x in t29_lines(lp) if x[0] == "her"][:4]}
+        # ---- the receivers fed directly
+        lp = t29_from()
+        g.test_hit29(m, 5.0, unreal.RDDamageType.LIGHTNING); g.test_hurt_her29(5.0, None, unreal.RDDamageType.WIND); yield from rwait(0.4)
+        res["direct"] = {"monster_lightning": t29_seen(lp, kind2, "Lightning"), "her_wind": t29_seen(lp, "her", "Wind")}
+        # ---- the switch at 0
+        q27_cvar("rd.Types29", 0); yield from rwait(0.2)
+        lp = t29_from(); c.set_health(c.get_max_health())
+        g.test_hit29(m, 5.0, unreal.RDDamageType.FIRE); g.test_hurt_her29(5.0, None, unreal.RDDamageType.FIRE); yield from rwait(0.4)
+        off = t29_lines(lp)
+        res["off"] = {"lines": off[:8], "monster_none": any(w == kind2 and t == "None" for w, t, _ in off),
+                      "her_none": any(w == "her" and t == "None" for w, t, _ in off), "typed": [x for x in off if x[1] != "None"]}
+        q27_cvar("rd.Types29", 1); drop_()
+        # ---- a shooter's shot
+        shooter = next((n for n, d in defs.items() if d.shoots and t29_name(d.shot_type) != "None"), None)
+        ms = g.spawn_monster_named(shooter, ahead_(600), 1, 30.0, 0.0, 1.0) if shooter else None
+        if t29_alive(ms):
+            spawned.append(ms); yield from rwait(0.6); c.set_health(c.get_max_health())
+            lp = t29_from(); st = t29_name(defs[shooter].shot_type)
+            res["shot_fired"] = bool(g.test_shot_at_her29(ms, 5.0)); t0 = time.time()
+            while time.time() - t0 < 5.0 and not t29_seen(lp, "her", st): yield from rwait(0.2)
+            res["shot"] = {"kind": shooter, "shot_type": st, "seen": t29_seen(lp, "her", st), "lines": [x for x in t29_lines(lp) if x[0] == "her"][:4]}
+        else: res["shot"] = {"kind": shooter, "NOT MEASURED": "no shooter laid"}
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-700:]
+    finally:
+        try: q27_cvar("rd.Types29", 1); q27_cvar("rd.Types29Log", 0)
+        except Exception: pass
+        try: drop_()
+        except Exception: pass
+        quiet(False)
+    conds = {"no_error": "error" not in res, "none_missing": not res.get("missing"),
+             "blow_typed": res.get("blow", {}).get("seen") and res.get("blow", {}).get("weapon_type") != "None",
+             "on_her_typed": res.get("on_her", {}).get("seen") and res.get("on_her", {}).get("blow_type") not in ("None", "?"),
+             "direct_monster": res.get("direct", {}).get("monster_lightning"), "direct_her": res.get("direct", {}).get("her_wind"),
+             "off_monster_none": res.get("off", {}).get("monster_none"), "off_her_none": res.get("off", {}).get("her_none"),
+             "off_no_typed": "off" in res and not res["off"]["typed"],
+             "shot_typed": True if "NOT MEASURED" in res.get("shot", {}) else res.get("shot", {}).get("seen")}
+    res["failed"] = [k for k, v in conds.items() if v is not True] + [f"missing:{x}" for x in res.get("missing", [])[:80]]
+    step_result("types29", not res["failed"], **res)
+
+
+STEPS["types29"] = step_types29
+
+
 
 # ------------------------------------------------------------------------------------------------ the list of 2026-12-17, PR 5
 MTP29_FIRST = ("tower", "cave", "lookout", "waystone", "landmark", "roamer", "giant", "contract", "horse")

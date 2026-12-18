@@ -1495,6 +1495,13 @@ Its fifteenth PR lays the wilds' plants of chosen layer kinds by PCG at run time
 - **Its test** `888 pcg28 -Light`: a grasslands and a pine forest point with the switch 0 then 1, the kinds' plants within 50 m mesh by mesh (`GetWildPcg28Counts`), the graphs' numbers (`GetWildPcg28Stats`), a set line flown; FAST or NOT FAST recorded. **The package's gate** `package_mistward.ps1 -Config Development -Test -Only pcg28` (`-RDWildPcg28Gate`): its verdict in the log (`RDPCG28 gate verdict`) and the mark `pcg28|fast|...` or `pcg28|notfast|...`.
 - **NOT FAST** (the Development package of 2026-12-16): walked with the graphs, the worst frame was 1035 and 1007 ms against the C++ path's 531 and 511, with 31 and 37 frames over 50 ms against 12 and 5; a chunk took 284 and 510 ms. In the cooked game none of the plants the graphs said they laid stood within 50 m of her (1367 and 722 with the C++ path); in the editor (`test_pc28a.json`) they were the same plants. `rd.WildPcg28` stays 0.
 
+## The list of 2026-12-17: damage types in the wilds (PR 14)
+
+Its fourteenth PR (`979_damage29.py types` on `brokenspire` with every map of the game; C++ `RD/RDList29m.cpp`) gives every hit a type by [mistward_castle.md](mistward_castle.md#the-list-of-2026-12-17-damage-types-pr-14)'s rules, behind `rd.Types29`.
+
+- **In the wilds**: brokenspire's monster kinds take `monster_types29.json`'s types (the caves copy them as text: `979 types` runs before `935` and `945 level`); the wilds' people's blows on her are blunt; the town guards' and the militia's swords slash; a bolt of lightning is lightning.
+- **Measured** (`888 types29 -Light`, round h29b, `test_h29b.json`, the Warrior on the wilds' ground, on the list's test build): nothing untyped on `brokenspire`; her dagger on a Rat laid as the wilds lay it logged Pierce (14.3); the Rat's bite on her Pierce (9.0); a Medic's dart at her Pierce; the receivers fed directly Lightning and Wind; with `rd.Types29 0` a hit and a hurt logged None and no typed line came.
+
 ## The list of 2026-12-17: the map's teleport to any mark (PR 5)
 
 Its fifth PR makes every mark of the wilds' map a target of the map's teleport, behind `rd.MapAnyTp29` (1 by default; 0: found places only) (C++ `RD/RDList29d.cpp`).

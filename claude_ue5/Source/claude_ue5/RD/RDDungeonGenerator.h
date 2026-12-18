@@ -232,6 +232,29 @@ public:
 	/** the element of the spell whose hurt is being dealt now (none: a weapon's blow, a slash, a burn); Brittle Bones and
 	 *  Elemental Ruin read it */
 	FName HitElement = NAME_None;
+	// ---- the list of 2026-12-17, PR 14 (RDList29m.cpp, RDDamage29.h): damage types
+	/** the type of the hit being dealt now, set by the place that makes it (FRDHitTypeScope29); None: resolved by HitTypeOn29 */
+	ERDDamageType HitType29 = ERDDamageType::None;
+	/** the type of the hit a receiver has just taken, for the damage number added after it (AddHitText reads it in the same frame) */
+	ERDDamageType ShownType29 = ERDDamageType::None;
+	uint64 ShownFrame29 = 0;
+	/** the type of a hit from From now: rd.Types29 0 None; HitType29 when set; her weapon's for a blow of hers (HitElement "weapon");
+	 *  a monster's blow's (no element); else its element's (fire Fire, frost Cold, shock Lightning, shadow Shadow) */
+	ERDDamageType HitTypeOn29(const AActor* From) const;
+	/** a receiver took a hit of type T: kept for the damage number, and the log line "RDTYPE29 <who> <type> <amount>" (rd.Types29Log) */
+	void NoteHitType29(const FString& Who, ERDDamageType T, float Amount);
+	/** her weapon Index's type as the HUD shows it: its spell's when it is a spell of the table, else its own */
+	ERDDamageType WeaponType29(int32 Index) const;
+	/** tests: a hit on a monster from her of a type (as a spell's hurt: no weapon, no element); what it took */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List29") float TestHit29(class ARDMonster* M, float Amount, ERDDamageType Type);
+	/** tests: a hit on her from From (a monster: its blow's type when Type is None) of a type; what she took */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List29") float TestHurtHer29(float Amount, AActor* From, ERDDamageType Type);
+	/** tests: a monster's shot (its ShotType) fired at her from where it stands; false when it has none */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List29") bool TestShotAtHer29(class ARDMonster* M, float Damage);
+	/** tests: what the data leaves untyped: "weapon|<name>", "hero|<hero>|<weapon>", "item|<item>|<weapon>", "spell|<name>",
+	 *  "art|<name>", "monster|<kind>|blow", "monster|<kind>|shot", "monster|<kind>|beam" (a weapon or spell that hurts nothing is passed by) */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List29") TArray<FString> GetTypes29Missing() const;
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") static FString DamageTypeName29(ERDDamageType Type);
 	int32 KinGroupNext = 0;
 	/** a crit's chance on Mark of the Hunted and Brittle Bones (the game has no crits otherwise): her blows twice as hard */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List11") float CurseCritChance = 0.1f;
@@ -1225,6 +1248,8 @@ public:
 		TWeakObjectPtr<ARDMonster> From; bool bAlly = false; FVector At = FVector::ZeroVector, Vel = FVector::ZeroVector;
 		float Damage = 0.f, Life = 0.f; TWeakObjectPtr<UFXSystemComponent> Fx; TObjectPtr<UFXSystemAsset> HitFx = nullptr; float FxScale = 1.f;
 		FName Kind; FString Theme;
+		/** the list of 2026-12-17, PR 14: its damage type (its shooter's ShotType when it left) */
+		ERDDamageType Type29 = ERDDamageType::None;
 		/** the final boss's lance: a mesh flying along the shot's way (its rotation from the way's, then MeshRot) */
 		TWeakObjectPtr<AActor> Mesh; FQuat MeshRot = FQuat::Identity; FVector MeshPivot = FVector::ZeroVector;
 	};
@@ -1379,6 +1404,7 @@ public:
 	{
 		TWeakObjectPtr<ARDMonster> From; FVector At = FVector::ZeroVector; float Left = 0.f, Radius = 200.f, Damage = 0.f, FxScale = 1.f; bool bFxUser = false, bHitUser = false;
 		TObjectPtr<UFXSystemAsset> Fx = nullptr; TObjectPtr<UFXSystemAsset> HitFx = nullptr; TWeakObjectPtr<UFXSystemComponent> Mark;
+		ERDDamageType Type29 = ERDDamageType::None;          // (the list of 2026-12-17, PR 14: its caster's BeamType)
 	};
 	TArray<FSkyBeam> SkyBeams;
 	/** the final boss set again on the way back into the castle (placed, not slain, before she left): once a room of the tier
@@ -3979,7 +4005,7 @@ public:
 	void MeanMonsterFactors(float& Health, float& Damage, FIntPoint Section = FIntPoint(0, 0)) const;
 	void OnMonsterKilled(ARDMonster* Monster);
 	/** a number that floats up where a blow landed (HUD) */
-	struct FHitText { FVector At; float Amount; float Time; bool bOnPlayer; };
+	struct FHitText { FVector At; float Amount; float Time; bool bOnPlayer; ERDDamageType Type29 = ERDDamageType::None; };
 	TArray<FHitText> HitTexts;
 	void AddHitText(const FVector& At, float Amount, bool bOnPlayer);
 	/** demo reels and tests: the dungeon as it is when play begins (the start section's doors, containers and monsters

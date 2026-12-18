@@ -277,7 +277,10 @@ bool ARDTownsfolk::TickHostile14(float Dt, float Now)
 			{
 				// (counted and heard only when it hurt her: a roll, stealth, a veil or a shield takes it whole (PR #87's review))
 				const float Hp0 = Pc->GetHealth();
-				Pc->ApplyDamage(WildBlow14, this);
+				{
+					FRDHitTypeScope29 Ts(Gen->HitType29, ERDDamageType::Blunt);          // (the list of 2026-12-17, PR 14: a person's fists or cudgel)
+					Pc->ApplyDamage(WildBlow14, this);
+				}
 				if (Pc->GetHealth() < Hp0)
 				{
 					++WildBlowsLanded14; ++Gen->WildFolkBlowsOnHer14;
