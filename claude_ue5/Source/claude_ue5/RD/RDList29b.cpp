@@ -331,7 +331,9 @@ void RDLogs29Piece(UStaticMeshComponent* Sm, const FString& Prefix, bool bCollid
 	const bool bByName = Prefix.StartsWith(TEXT("branch")) || Prefix.StartsWith(TEXT("log")) || RDL29bLogName(M, FString());
 	if (!bByName || !RDL29bBig(M, Sm->GetComponentScale())) return;
 	Sm->ComponentTags.AddUnique(RDL29bPlaceTag);
-	if (RDL29bHasSimple(M)) { RDL29bSolid(Sm, true); return; }
+	// (a branch's own simple shapes are a few hulls round its thickest limbs: d29c walked through SM_Branch_medium2 "solid by its shape" 11 cm
+	// from its middle. A branch takes the box over it; a log or a trunk its own shape)
+	if (RDL29bHasSimple(M) && !M->GetName().ToLower().Contains(TEXT("branch"))) { RDL29bSolid(Sm, true); return; }
 	const FBox Bb = M->GetBoundingBox();
 	UBoxComponent* Bx = NewObject<UBoxComponent>(Sm->GetOwner() ? (UObject*)Sm->GetOwner() : (UObject*)Sm);
 	Bx->SetupAttachment(Sm);
