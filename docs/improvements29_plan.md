@@ -291,6 +291,8 @@ Its test is `888 maptp29 -Light`.
   - For each mark kind on the map near her, the step clicks on it with teleport on: she lands within 30 m of it on dry walkable ground.
   - A Broken Tower is among them, its name read from the hover.
 
+**Done** (2026-12-18): every mark of the wilds' map named by the hover and taken by a click with `rd.MapTeleport` on, revealed or not; a tower's target its foot by its cave's mouth; every other a stand toward where she was, clear of the thing, put down as the map's teleport puts her and her capsule tested there; where no stand within the rings is dry ground she can stand on, the search goes out to 200, 500 and 1000 m and says how far (`GetLastMapTp29`'s ninth field). `888 maptp29` (`test_d29b.json`): fourteen kinds clicked, a Broken Tower among them ("teleported to tower Broken Tower", landed 26.8 m from its middle, outside its foot); the cave, waystone, village, camp, body, nest, wall, grave, house, herb patch and spawn within 22 m; the lair 44.9 m off (its search went to 45 m); the lookout "Grey Lookout" and the landmark "Beacon Stone" 268 and 313 m off: nothing within 200 m of them was ground she can stand on (the first round, d29a, refused both with "nothing to stand on"). The two far landings are in `TODO.md`.
+
 ### PR 6: Brokenspire's ground blends into the farms (C++ `RDList29e.cpp`; `887 materials`)
 
 Its test is `884 edge29 -Light`.
