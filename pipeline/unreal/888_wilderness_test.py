@@ -38,6 +38,9 @@ Steps:
           and a meadow, each marked instance's stored root colour against the world's vertex colours there (within 0.02) and the
           drawn ground's; the colour step between the ground and the grass's roots in base-colour pictures with rd.Blend28 1 and 0
           (the sway off), the blades' tops unchanged; the frame rate and video memory on, off, on again in one place
+  maptp29 (2026-12-17, PR 5: RD/RDList29d.cpp, rd.MapAnyTp29) rd.MapTeleport to every mark the wilds' map draws: rd.Pois' towers,
+          lookouts and waystones, rd.GoToPoi "Broken Tower"; the tower's mark named and clicked from 2 km (by its foot, outside it),
+          the old rule refused; each other kind of mark clicked (within 30 m, dry, on the ground); the bare ground once revealed
 Writes SourceArt/wilderness/test_<tag>.json and logs "WILDTEST done | <tag> | ok / FAILED | ...". Args: plan tag"""
 import unreal, sys, json, math, os, time
 __keep__ = True
@@ -15999,3 +16002,251 @@ def step_pcg28():
 
 
 STEPS["pcg28"] = step_pcg28
+
+
+
+# ------------------------------------------------------------------------------------------------ the list of 2026-12-17, PR 5
+MTP29_FIRST = ("tower", "cave", "lookout", "waystone", "landmark", "roamer", "giant", "contract", "horse")
+MTP29_FOOT_M = 18.7          # (a landmark tower's foot: CaveFootRadius15, 1870 cm; inside it she stands in the tower)
+
+
+def mtp29_ex(c): unreal.SystemLibrary.execute_console_command(G["w"], c)
+
+
+def mtp29_marks():
+    """the marks the wilds' map draws in its view (GetMapMarks29): kind, name, x m, y m, the stand's reach from the mark, screen x, y"""
+    out = []
+    for l in G["gen"].get_map_marks29():
+        p = str(l).split("|")
+        if len(p) >= 7: out.append({"kind": p[0], "name": p[1], "x": float(p[2]), "y": float(p[3]), "reach": float(p[4]), "sx": float(p[5]), "sy": float(p[6])})
+    return out
+
+
+def mtp29_listing():
+    """rd.Pois' listing (GetConsolePlaceLines), the nearest first: n, name, kind, x m, y m, found, km from her"""
+    out = []
+    for l in G["gen"].get_console_place_lines():
+        p = str(l).split("|")
+        if len(p) >= 7: out.append({"n": int(p[0]), "name": p[1], "kind": p[2], "x": float(p[3]), "y": float(p[4]), "found": p[5] == "1", "km": float(p[6])})
+    return out
+
+
+def mtp29_landing(mx, my):
+    """where she stands after a teleport: metres from the mark, the water there, swimming, her feet against the ground traced under her
+    and the world model's ground, the rise round her over 3 m"""
+    a = G["pawn"].get_actor_location(); x, y = a.x / 100.0, a.y / 100.0
+    s = sample(x, y)
+    cap = G["pawn"].get_component_by_class(unreal.CapsuleComponent)
+    half = cap.get_scaled_capsule_half_height() if cap else 90.0
+    hit = unreal.SystemLibrary.line_trace_single(G["w"], V(a.x, a.y, a.z + 50.0), V(a.x, a.y, a.z - 5000.0), unreal.TraceTypeQuery.ECC_VISIBILITY,
+                                                 False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
+    t = hit.to_tuple() if hit else None
+    gz = t[4].z if t and t[0] else None
+    feet = a.z - half
+    rise = max(abs(sample(x + 3.0 * math.cos(k * math.pi / 4.0), y + 3.0 * math.sin(k * math.pi / 4.0))["h"] - s["h"]) for k in range(8))
+    return {"at_m": [round(x, 1), round(y, 1)], "off_m": round(math.hypot(x - mx, y - my), 1), "water": int(s["water"]), "swimming": bool(G["gen"].is_swimming()),
+            "feet_over_ground_m": round((feet - gz) / 100.0, 2) if gz is not None else None, "feet_over_model_m": round((feet - s["z"]) / 100.0, 2),
+            "rise_3m": round(rise, 2)}
+
+
+def mtp29_bad(L, tol):
+    """what is wrong with a landing (empty: none): farther than tol from the mark, in water, swimming, off the ground by more than 1 m"""
+    why = []
+    if L["off_m"] > tol: why.append(f"off {L['off_m']} m (limit {tol})")
+    if L["water"] != 0 or L["swimming"]: why.append("in water")
+    if L["feet_over_ground_m"] is None or abs(L["feet_over_ground_m"]) > 1.0: why.append(f"feet over the ground traced {L['feet_over_ground_m']} m")
+    if abs(L["feet_over_model_m"]) > 1.0: why.append(f"feet over the ground's height {L['feet_over_model_m']} m")
+    if L["rise_3m"] > 3.5: why.append(f"rise {L['rise_3m']} m over 3 m")
+    return why
+
+
+def mtp29_view(x, y, mpp=8.0):
+    """the big map open over (x, y) m (a teleport shuts it), its tiles waited for"""
+    g = G["gen"]
+    if not g.get_editor_property("map_open"): g.set_map_open(True); yield from rwait(0.6)
+    g.set_wild_map_view(x + 150.0, y + 100.0, mpp); yield from wait_tiles(6)
+
+
+def mtp29_click(x, y):
+    """a click at the world point (m) on the map as last drawn (ClickMapAtWorld29: ClickMapAt with its screen point); the outcome and the
+    mark taken"""
+    g = G["gen"]; n0 = g.get_editor_property("map_teleports"); lt0 = str(g.get_last_map_tp29())
+    g.click_map_at_world29(x, y); yield from wait_chunks(20, 30); yield from rwait(1.5)
+    lt = str(g.get_last_map_tp29())
+    return {"click": str(g.get_editor_property("last_map_click")), "teleports": g.get_editor_property("map_teleports") - n0, "tp": lt if lt != lt0 else ""}
+
+
+def step_maptp29():
+    """the list of 2026-12-17, PR 5 (RD/RDList29d.cpp, rd.MapAnyTp29): "player should be able to teleport to any map locations on the
+    overhead map, including a Broken Tower". With rd.MapTeleport on, the map not revealed:
+    - rd.Pois lists the landmark towers ("Broken Tower"), their caves, the lookouts and the waystones; rd.GoToPoi "Broken Tower" puts her
+      by the nearest tower's foot (within 30 m of it, outside its 18.7 m foot), rd.GoToPoi a lookout's and a waystone's name by theirs;
+    - from 2 km off, the map over the tower: the hover held over it names it ("Broken Tower", picture); with rd.MapAnyTp29 0 nothing is
+      named and the click is refused (the old rule: the map not revealed; picture), and with the map revealed the old click is recorded
+      (where it put her against the tower's foot); with it on, the click puts her by the tower's foot (picture of the tower from there);
+    - each other kind of mark rd.Pois' listing and the map draw (the lookouts, waystones, caves, the places' kinds, roamers, giants,
+      contracts, her horse; the towns' travel is list12's), the nearest of it: the map over it, a click on it: she lands within 30 m of it
+      (a region's landmark: past its foot) on dry ground she can stand on, her feet within 1 m of the ground traced and of the world's;
+    - the bare ground: a click away from every mark refused while the map is not revealed, revealed it puts her there.
+    The loading cover is off for the step (as map22's)"""
+    g = G["gen"]; res = {"console": {}, "kinds": {}}; quiet(True); ok = False; conds = {}
+    found0 = [str(l) for l in g.get_towers_found22()]
+    mtp29_ex("rd.LoadingCover 0")
+    try:
+        yield from wait_ready(90)
+        mtp29_ex("rd.MapAnyTp29 1"); mtp29_ex("rd.RevealMap off"); mtp29_ex("rd.MapTeleport")
+        g.wild_put_her(900.0, -700.0); yield from wait_chunks(30, 50); ground_put(900.0, -700.0); yield from rwait(1.0)
+        # ---- the console: rd.Pois' listing, rd.GoToPoi by name
+        t0 = time.time(); n = g.console_show_places(True); res["listing_s"] = round(time.time() - t0, 2)
+        lst = mtp29_listing()
+        res["listing"] = {"n": n, "kinds": {k: sum(1 for p in lst if p["kind"] == k) for k in sorted(set(p["kind"] for p in lst))}}
+        for k in ("tower", "lookout", "waystone"):
+            conds[f"listing_{k}"] = res["listing"]["kinds"].get(k, 0) > 0
+        firsts = {}
+        for p in lst:
+            firsts.setdefault(p["kind"], p)
+        for k, nm in (("tower", "Broken Tower"), ("lookout", None), ("waystone", None)):
+            p = firsts.get(k)
+            if not p: continue
+            nm = nm or p["name"]
+            # (the nearest of that whole name in the listing is the one taken)
+            want = next(q for q in lst if q["name"].lower() == nm.lower())
+            mtp29_ex(f'rd.GoToPoi "{nm}"'); yield from wait_chunks(30, 50); yield from rwait(1.5)
+            L = mtp29_landing(want["x"], want["y"])
+            rc = {"name": nm, "want_m": [round(want["x"]), round(want["y"])], "tp": str(g.get_last_map_tp29()), "landing": L, "bad": mtp29_bad(L, 30.0)}
+            if k == "tower": rc["outside_foot"] = L["off_m"] > MTP29_FOOT_M
+            res["console"][k] = rc
+            conds[f"gotopoi_{k}"] = not rc["bad"] and (k != "tower" or rc["outside_foot"])
+        # (the tower she was put by is laid within 2 s and found within 300 m of it)
+        tw = res["console"].get("tower")
+        tower = (tw["want_m"][0], tw["want_m"][1]) if tw else None
+        if tower:
+            g.wild_put_her(tower[0] + 60.0, tower[1]); yield from wait_chunks(20, 30); ground_put(tower[0] + 60.0, tower[1])
+            t0 = time.time()
+            while time.time() - t0 < 10.0 and len(g.get_towers_found22()) <= len(found0): yield from rwait(0.4)
+            res["tower_laid"] = str(g.get_wild_landmark()); res["towers_found"] = [str(l) for l in g.get_towers_found22()]
+        # ---- the tower from the map, 2 km off
+        if tower:
+            away = None
+            for a in range(0, 360, 45):
+                x, y = tower[0] + 2000.0 * math.cos(math.radians(a)), tower[1] + 2000.0 * math.sin(math.radians(a))
+                if int(sample(x, y)["water"]) == 0: away = (x, y); break
+            res["away_m"] = [round(away[0]), round(away[1])] if away else None
+            if away:
+                def go_away():
+                    g.wild_put_her(*away); yield from wait_chunks(20, 30); ground_put(*away); yield from rwait(1.0)
+                yield from go_away()
+                yield from mtp29_view(*tower)
+                # (the hover held over it: named, ringed; a picture of the map)
+                g.hover_map_at_world29(tower[0], tower[1], True); yield from rwait(0.6)
+                res["hover"] = {"mark": str(g.get_map_hover29()), "line": str(g.get_map_tp_line29()),
+                                "in_view": [m for m in mtp29_marks() if m["kind"] == "tower" and math.hypot(m["x"] - tower[0], m["y"] - tower[1]) < 50.0][:2]}
+                res["hover"]["shot"] = (yield from shot_wait13("maptp29_hover_tower")) is not None
+                # (the old rule: rd.MapAnyTp29 0, the map not revealed: no mark named, the click refused, she not moved)
+                mtp29_ex("rd.MapAnyTp29 0"); yield from rwait(0.6)
+                ms = map_state()
+                old = {"mark": str(g.get_map_hover29()), "found_hover": ms["hover_name"], "line_drawn": str(g.get_map_tp_line29())}
+                old["shot"] = (yield from shot_wait13("maptp29_hover_tower_old")) is not None
+                g.hover_map_at_world29(0.0, 0.0, False)
+                b0 = G["pawn"].get_actor_location()
+                old["click"] = (yield from mtp29_click(*tower))
+                old["moved_m"] = round(dist2(G["pawn"].get_actor_location(), b0) / 100.0, 1)
+                # (and revealed, as the old rule wanted: the click's point taken as bare ground; where it put her against the tower's foot)
+                mtp29_ex("rd.RevealMap"); yield from mtp29_view(*tower)
+                old["revealed_click"] = (yield from mtp29_click(*tower)); yield from rwait(2.5)
+                old["revealed_landing"] = mtp29_landing(*tower)
+                old["revealed_inside_foot"] = old["revealed_landing"]["off_m"] < MTP29_FOOT_M
+                res["old"] = old
+                mtp29_ex("rd.RevealMap off"); mtp29_ex("rd.MapAnyTp29 1")
+                # (the new rule: a click on the tower's mark, from 2 km off again)
+                yield from go_away(); yield from mtp29_view(*tower)
+                c = yield from mtp29_click(*tower); yield from rwait(2.5)
+                L = mtp29_landing(*tower)
+                res["tower_click"] = {**c, "landing": L, "bad": mtp29_bad(L, 30.0), "outside_foot": L["off_m"] > MTP29_FOOT_M, "laid": str(g.get_wild_landmark())}
+                here = G["pawn"].get_actor_location()
+                G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=12, yaw=math.degrees(math.atan2(tower[1] - here.y / 100.0, tower[0] - here.x / 100.0))))
+                yield from rwait(1.5)
+                res["tower_click"]["shot"] = (yield from shot_wait13("maptp29_tower_landed")) is not None
+                H, O, T = res["hover"], res["old"], res["tower_click"]
+                conds["hover_names_tower"] = H["mark"].startswith("tower|Broken Tower|") and "Broken Tower" in H["line"] and H["shot"]
+                conds["old_names_nothing"] = O["mark"] == "" and O["found_hover"] != "Broken Tower" and O["line_drawn"] == ""
+                conds["old_click_refused"] = O["click"]["click"].startswith("refused") and O["click"]["teleports"] == 0 and O["moved_m"] < 1.0
+                conds["tower_click_taken"] = T["click"].startswith("teleported to tower") and T["teleports"] == 1
+                conds["tower_click_landing"] = not T["bad"] and T["outside_foot"]
+        conds["tower_tested"] = "tower_click" in res
+        # ---- every other kind of mark: the nearest of each from rd.Pois' listing and the map's own marks (roamers, giants, contracts, horse)
+        her = G["pawn"].get_actor_location(); hx, hy = her.x / 100.0, her.y / 100.0
+        cand = {}
+        for p in lst:
+            if p["kind"] in ("town", "city", "tower"): continue
+            q = cand.get(p["kind"])
+            if q is None or math.hypot(p["x"] - hx, p["y"] - hy) < math.hypot(q["x"] - hx, q["y"] - hy): cand[p["kind"]] = p
+        yield from mtp29_view(hx, hy, 40.0)
+        for m in mtp29_marks():
+            if m["kind"] in ("roamer", "giant", "contract", "horse") and m["kind"] not in cand: cand[m["kind"]] = m
+        order = [k for k in MTP29_FIRST if k in cand] + sorted((k for k in cand if k not in MTP29_FIRST), key=lambda k: -res["listing"]["kinds"].get(k, 0))
+        res["kinds_present"] = order
+        for k in order[:14]:
+            p = cand[k]; rc = {"want": [p["name"], round(p["x"]), round(p["y"])]}
+            res["kinds"][k] = rc
+            yield from mtp29_view(p["x"], p["y"])
+            ms_ = [m for m in mtp29_marks() if m["kind"] == k]
+            if not ms_: rc["drawn"] = False; conds[f"{k}_drawn"] = False; continue
+            m = min(ms_, key=lambda m: math.hypot(m["x"] - p["x"], m["y"] - p["y"]))
+            rc["drawn"] = True; rc["mark"] = [m["name"], round(m["x"], 1), round(m["y"], 1)]
+            c = yield from mtp29_click(m["x"], m["y"]); rc.update(c)
+            # (the mark the click took (the nearest within the pick's radius: another may lie over it), judged against its own place)
+            tp = c["tp"].split("|")
+            tk, tx_, ty_ = (tp[0], float(tp[2]), float(tp[3])) if len(tp) >= 8 else (None, m["x"], m["y"])
+            rc["taken_kind"] = tk
+            # (a landmark's stand is past its foot; a tower's cave's on the tower's foot ring, round the tower's middle, not the mouth's)
+            tol = 30.0 if tk not in ("landmark", "cave") else max(30.0, m["reach"] + 2.0)
+            L = mtp29_landing(tx_, ty_); rc["landing"] = L; rc["bad"] = mtp29_bad(L, tol)
+            conds[f"{k}_taken"] = c["click"].startswith("teleported") and c["teleports"] == 1
+            conds[f"{k}_landing"] = not rc["bad"]
+        conds["kinds_clicked"] = sum(1 for k in res["kinds"] if res["kinds"][k].get("drawn")) >= 3
+        # ---- the bare ground: away from every mark on the screen, dry and flat
+        her = G["pawn"].get_actor_location(); hx, hy = her.x / 100.0, her.y / 100.0
+        bare = None
+        for d in (1500.0, 2200.0, 3000.0):
+            for a in range(0, 360, 30):
+                x, y = hx + d * math.cos(math.radians(a)), hy + d * math.sin(math.radians(a))
+                s = sample(x, y)
+                if int(s["water"]) != 0: continue
+                if max(abs(sample(x + 3.0 * math.cos(k * math.pi / 4.0), y + 3.0 * math.sin(k * math.pi / 4.0))["h"] - s["h"]) for k in range(8)) > 2.0: continue
+                yield from mtp29_view(x, y)
+                sc = to_screen(map_frame(), x * 100.0, y * 100.0)
+                if all(math.hypot(m["sx"] - sc[0], m["sy"] - sc[1]) > 60.0 for m in mtp29_marks()): bare = (x, y); break
+            if bare: break
+        res["bare_m"] = [round(bare[0]), round(bare[1])] if bare else None
+        if bare:
+            b0 = G["pawn"].get_actor_location()
+            c0 = yield from mtp29_click(*bare)
+            res["bare_unrevealed"] = {**c0, "moved_m": round(dist2(G["pawn"].get_actor_location(), b0) / 100.0, 1)}
+            mtp29_ex("rd.RevealMap"); yield from mtp29_view(*bare)
+            c1 = yield from mtp29_click(*bare)
+            L = mtp29_landing(*bare)
+            res["bare_revealed"] = {**c1, "landing": L, "bad": mtp29_bad(L, 15.0)}
+            mtp29_ex("rd.RevealMap off")
+            conds["bare_refused_unrevealed"] = c0["click"].startswith("refused: reveal") and res["bare_unrevealed"]["moved_m"] < 1.0
+            conds["bare_teleported"] = c1["click"].startswith("teleported") and c1["teleports"] == 1 and not res["bare_revealed"]["bad"]
+        else: conds["bare_found"] = False
+        res["failed"] = [k for k, v_ in conds.items() if not v_]
+        ok = not res["failed"]
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        try:
+            g.hover_map_at_world29(0.0, 0.0, False)
+            if g.get_editor_property("map_open"): g.set_map_open(False)
+            g.console_show_places(False)
+            if not found0: g.forget_towers_found22()
+        except Exception: pass
+        for c in ("rd.MapTeleport off", "rd.RevealMap off", "rd.MapAnyTp29 1", "rd.LoadingCover 1"): mtp29_ex(c)
+        quiet(False)
+    failed = res.pop("failed", [k for k, v_ in conds.items() if not v_])
+    step_result("maptp29", ok and "error" not in res, failed=failed, **res)
+
+
+STEPS.update({"maptp29": step_maptp29})
