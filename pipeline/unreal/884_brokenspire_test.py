@@ -28690,3 +28690,163 @@ def with_shimmer29_off(step):
 
 STEPS.update({"shimmer29": step_shimmer29, "shimmer29v": step_shimmer29v,
               "thatch26": with_shimmer29_off(step_thatch26), "thatch27": with_shimmer29_off(step_thatch27)})
+
+
+DUSK29_HEAD = ("dusk29", "sun_mode", "sun_low", "sun_step", "clutter", "hour", "elev", "sun_casting", "sun_turns_s", "sun_turns", "sun_held",
+               "force_now", "force_held", "force_changes", "clutter_static", "clutter_eligible", "clutter_wpo", "lights", "casting", "vis_casting",
+               "moved_s", "recast_s", "intens_s", "frames_s", "frames", "secs", "in_walls", "tracking")
+
+
+def dusk29_lines():
+    """GetDusk29Lines (RD/RDList29h.cpp) read: its summary line by name, and each square light (nearest her first) with its counts since
+    ResetDusk29"""
+    out = {"head": {}, "lights": []}
+    for x in G["gen"].get_dusk29_lines():
+        p = str(x).split("|")
+        if p[0] == "dusk29" and len(p) >= len(DUSK29_HEAD) + 1:
+            out["head"] = {n: float(v) for n, v in zip(DUSK29_HEAD, p[1:])}
+        elif p[0] == "l29" and len(p) >= 16:
+            out["lights"].append({"kind": p[1], "at": V(float(p[2]), float(p[3]), float(p[4])), "dist_cm": float(p[5]), "cast": p[6] == "1",
+                                  "vis": p[7] == "1", "mega": p[8] == "1", "intensity": float(p[9]), "moved": int(p[10]), "recast": int(p[11]),
+                                  "intens": int(p[12])})
+    return out
+
+
+def dusk29_frames(sec):
+    """the editor's frames over sec real seconds: each frame's time (ms, between two of the slate's ticks) and the engine's GPU time"""
+    ts, gpu = [], []
+    t0 = tl = time.time()
+    while time.time() - t0 < sec:
+        yield
+        t = time.time(); ts.append((t - tl) * 1000.0); tl = t
+        try: gpu.append(float(unreal.RDSquareDynResLib.get_gpu_ms()))
+        except Exception: pass
+    s = sorted(ts) or [0.0]; gs = sorted(gpu) or [0.0]
+    def q(a, f): return round(a[min(len(a) - 1, int(len(a) * f))], 2)
+    return {"n": len(ts), "median_ms": q(s, 0.5), "p95_ms": q(s, 0.95), "max_ms": round(s[-1], 2), "gpu_median_ms": q(gs, 0.5), "gpu_p95_ms": q(gs, 0.95)}
+
+
+def step_dusk29():
+    """the list of 2026-12-17, PR 9: "early evening in Brokenspire has graphical slowdowns at around 17:00, 18:00, 07:00, in the town square,
+    where there are a lot of shadows near the fires. fix these performance problems without dropping graphical quality" (RD/RDList29h.cpp,
+    rd.Dusk29). Brokenspire, clear weather, rd.SquareDynRes 0 (run() sets it for every step but the dynres steps; asserted and set here too),
+    she stands 4.5 m from the square's fire basket nearest its middle, facing it (the fires, their shadows and the crowd in view). At 07:00,
+    11:00, 17:00 and 18:00, the day's clock running (rd.TimeSpeed 1: the sun turned four times a second as in play), turns of rd.Dusk29 0 and
+    1 in alternation (the order swapped every other hour), then one each of rd.Dusk29Sun 0, rd.Dusk29Clutter 0, rd.Dusk29Sun 2 (the sun in
+    steps: a look change, measured only) and rd.Dusk29 0 with the clock stopped (rd.TimeSpeed 0: the sun still, the moving sun's share);
+    each turn settled 3 s, then 4 s of frames (median, p95, longest; the GPU's median) and the rule's lines over the same frames: the sun's
+    height, its turns, whether r.Shadow.Virtual.Cache.ForceInvalidateDirectional was held by the rule, the clutter cached as static, and every
+    light of the square (fire, torch, other) with the frames it moved and the frames it was cast again (a new proxy, or its shadow, visibility
+    or MegaLights flag changed); a picture of each hour's first turns of 0 and 1.
+    failed: an error, no fire basket's light or no light tracked, a turn without its frames; with rd.Dusk29 1 a light of the square cast again
+    in 90 % of the frames or more (every frame), or moved as often while it casts (a moving light with no shadow, a juggler's ball, is
+    counted apart: it draws no shadow map); the sun's rule not held at 07:00, 17:00 or 18:00 with rd.Dusk29 1 (the
+    low sun turning, she inside the walls), held at 11:00 (the sun high) or held with rd.Dusk29 0. The frame times are recorded, not judged
+    (the editor's own; the package's are perf_mistward.ps1 -Hours 7,11,17,18 -Clock -Dusk29 0|1)"""
+    g = G["gen"]; res = {"hours": {}}; quiet(True); failed = []
+    def cmd(c_): unreal.SystemLibrary.execute_console_command(G["w"], c_)
+    def cvf(n):
+        try: return unreal.SystemLibrary.get_console_variable_float_value(n)
+        except Exception: return None
+    NAMES = ("rd.Dusk29", "rd.Dusk29Sun", "rd.Dusk29Clutter", "rd.Dusk29Track", "rd.TimeSpeed")
+    was = {n: cvf(n) for n in NAMES}
+    res["found"] = was
+    h0 = g.get_town_hour()
+    try: wk0 = g.get_weather()
+    except Exception: wk0 = None
+    sdr0 = cvf("rd.SquareDynRes")
+    res["square_dyn_res_found"] = sdr0
+    HOURS = (7.0, 11.0, 17.0, 18.0)
+    BASE = (("rd.Dusk29Sun", 1), ("rd.Dusk29Clutter", 1), ("rd.TimeSpeed", 1))
+    TURNS = (("off", (("rd.Dusk29", 0),)), ("on", (("rd.Dusk29", 1),)), ("off", (("rd.Dusk29", 0),)), ("on", (("rd.Dusk29", 1),)),
+             ("on_sun0", (("rd.Dusk29", 1), ("rd.Dusk29Sun", 0))), ("on_clutter0", (("rd.Dusk29", 1), ("rd.Dusk29Clutter", 0))),
+             ("on_sunstep", (("rd.Dusk29", 1), ("rd.Dusk29Sun", 2))), ("off_still", (("rd.Dusk29", 0), ("rd.TimeSpeed", 0))))
+    try:
+        if sdr0 is None or int(sdr0) != 0: cmd("rd.SquareDynRes 0")
+        st = str(g.get_wild_town_state()).split("|")
+        if not (len(st) > 3 and st[1] == "Brokenspire" and st[2] == "0" and st[3] == "1"):
+            yield from to_town("Brokenspire")
+        refresh(); g = G["gen"]; quiet(True)
+        res["cover_waited_s"] = yield from cover26_wait(90.0)
+        res["square_dyn_res"] = cvf("rd.SquareDynRes")
+        g.set_weather(0, True); g.set_town_hour(17.0)
+        sq = place("square")
+        if sq is None: raise RuntimeError("no square")
+        put(sq, yaw=0.0); yield from rwait(3.0)
+        cmd("rd.Dusk29Track 1"); g.reset_dusk29(True); yield from rwait(2.5)          # (the square's lights gathered every 2 s)
+        L0 = dusk29_lines()
+        res["lights_found"] = {k: sum(1 for l in L0["lights"] if l["kind"] == k) for k in ("fire", "torch", "other")}
+        fires = [l for l in L0["lights"] if l["kind"] == "fire"]
+        if not fires: raise RuntimeError("no fire basket's light in the square")
+        fire = min(fires, key=lambda l: dist2(l["at"], sq))
+        d = V(sq.x - fire["at"].x, sq.y - fire["at"].y, 0); n = math.hypot(d.x, d.y)
+        if n < 1.0: d, n = V(1, 0, 0), 1.0
+        stand = V(fire["at"].x + d.x / n * 450.0, fire["at"].y + d.y / n * 450.0, sq.z)
+        yaw = math.degrees(math.atan2(fire["at"].y - stand.y, fire["at"].x - stand.x))
+        put(stand, yaw=yaw); G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-10, yaw=yaw))
+        res["fire"] = [round(fire["at"].x), round(fire["at"].y), round(fire["at"].z)]; res["stand"] = [round(stand.x), round(stand.y)]
+        yield from rwait(2.0)
+        for hi, hour in enumerate(HOURS):
+            hr = {"turns": []}
+            turns = TURNS if hi % 2 == 0 else (TURNS[1], TURNS[0], TURNS[3], TURNS[2]) + TURNS[4:]
+            shot_done = set()
+            for name, cv in turns:
+                for k_, v_ in BASE + cv: cmd(f"{k_} {v_}")
+                g.set_weather(0, True); g.set_town_hour(hour)
+                yield from rwait(3.0)          # (the rule's change made, the shadow caches settled, the exposure adapted)
+                g.reset_dusk29(True)
+                fr = yield from dusk29_frames(4.0)
+                Lx = dusk29_lines(); hd = Lx["head"]
+                frames = hd.get("frames", 0.0)
+                # (every frame: cast again in 90 % of the frames or more, or moved as often while casting; a light that casts nothing moving
+                # (the jugglers' balls, RDList24h.cpp) draws no shadow map: recorded apart)
+                every = [l for l in Lx["lights"] if frames > 0 and (l["recast"] >= 0.9 * frames or (l["cast"] and l["moved"] >= 0.9 * frames))]
+                moving_unshadowed = [l for l in Lx["lights"] if frames > 0 and not l["cast"] and l["moved"] >= 0.9 * frames]
+                some = [l for l in Lx["lights"] if l["moved"] > 0 or l["recast"] > 0]
+                def brief(l): return {"kind": l["kind"], "dist_m": round(l["dist_cm"] / 100.0, 1), "cast": l["cast"], "vis": l["vis"], "mega": l["mega"],
+                                      "moved": l["moved"], "recast": l["recast"], "intens": l["intens"]}
+                t = {"turn": name, "cvars": dict(BASE + cv), "frames": fr, "head": hd, "every_frame": [brief(l) for l in every], "moving_unshadowed": len(moving_unshadowed),
+                     "moved_or_recast": [brief(l) for l in some][:12], "nearest": [brief(l) for l in Lx["lights"][:8]],
+                     "by_kind": {k: {"n": sum(1 for l in Lx["lights"] if l["kind"] == k), "casting": sum(1 for l in Lx["lights"] if l["kind"] == k and l["cast"]),
+                                     "moved": sum(l["moved"] for l in Lx["lights"] if l["kind"] == k), "recast": sum(l["recast"] for l in Lx["lights"] if l["kind"] == k),
+                                     "intens": sum(l["intens"] for l in Lx["lights"] if l["kind"] == k)} for k in ("fire", "torch", "other")}}
+                hr["turns"].append(t)
+                tag = f"{hour:g}"
+                if not fr["n"]: failed.append(f"{tag}_{name}_no_frames")
+                if not Lx["lights"]: failed.append(f"{tag}_{name}_no_lights")
+                if name.startswith("on") and every: failed.append(f"{tag}_{name}_lights_every_frame")
+                if name in ("on", "on_clutter0"):
+                    held = hd.get("force_held") == 1.0
+                    if hour == 11.0 and held: failed.append(f"{tag}_{name}_sun_rule_held_high")
+                    if hour != 11.0 and not held: failed.append(f"{tag}_{name}_sun_rule_not_held")
+                if name.startswith("off") and hd.get("force_held") == 1.0: failed.append(f"{tag}_{name}_sun_rule_held_off")
+                if name in ("off", "on") and name not in shot_done:
+                    shot_done.add(name); shot(f"dusk29_{int(hour):02d}_{name}", "1280x720"); yield from rwait(1.5)
+            def mean_of(nm, key):
+                v = [t["frames"][key] for t in hr["turns"] if t["turn"] == nm and t["frames"]["n"]]
+                return round(sum(v) / len(v), 2) if v else None
+            hr["summary"] = {nm: {"median_ms": mean_of(nm, "median_ms"), "p95_ms": mean_of(nm, "p95_ms"), "gpu_median_ms": mean_of(nm, "gpu_median_ms")}
+                             for nm in ("off", "on", "on_sun0", "on_clutter0", "on_sunstep", "off_still")}
+            off_, on_ = hr["summary"]["off"]["median_ms"], hr["summary"]["on"]["median_ms"]
+            hr["on_vs_off_median"] = round(on_ / off_, 3) if off_ and on_ else None
+            res["hours"][f"{hour:g}"] = hr
+        res["by_hour"] = {h: {"on_vs_off_median": v.get("on_vs_off_median"), "off": v["summary"]["off"], "on": v["summary"]["on"],
+                              "off_still": v["summary"]["off_still"]} for h, v in res["hours"].items()}
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        for n_, v_ in was.items():
+            if v_ is not None: cmd(f"{n_} {v_:g}")
+        try: G["gen"].reset_dusk29(False)
+        except Exception: pass
+        if sdr0 is not None: cmd(f"rd.SquareDynRes {sdr0:g}")
+        try:
+            G["gen"].set_town_hour(h0)
+            if wk0 is not None: G["gen"].set_weather(wk0, True)
+        except Exception: pass
+        if G["pawn"]: G["pawn"].set_actor_hidden_in_game(False)
+        quiet(False)
+    if "error" in res: failed.insert(0, "error")
+    step_result("dusk29", not failed, failed=failed, **res)
+STEPS.update({"dusk29": step_dusk29})

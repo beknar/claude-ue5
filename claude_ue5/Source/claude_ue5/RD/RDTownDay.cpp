@@ -125,7 +125,8 @@ void ARDDungeonGenerator::ApplyDayNight()
 	const float SunUp = RDTDSmooth(-3.f, 4.f, Elev);
 	// (the list of 2026-11-04: the weather's clouds dim the sun, the moon and the sky light)
 	const float Cv = bSky7 ? SkyCover : 0.f;
-	DaySun->SetWorldRotation(RDTDLightFrom(FMath::Max(Elev, -10.f), Azim));
+	const FRotator SunRot = RDTDLightFrom(FMath::Max(Elev, -10.f), Azim);
+	if (DuskSunTurn29(SunRot)) DaySun->SetWorldRotation(SunRot);          // (the list of 2026-12-17, PR 9: rd.Dusk29Sun 2 turns a low sun in steps: RDList29h.cpp)
 	DaySun->SetIntensity(DaySunLux * SunUp * FMath::Lerp(0.55f, 1.f, RDTDSmooth(0.f, 25.f, Elev)) * FMath::Lerp(1.f, 0.28f, Cv * Cv));
 	const FLinearColor Low(1.f, 0.55f, 0.28f), High(1.f, 0.96f, 0.9f);
 	DaySun->SetLightColor(FMath::Lerp(Low, High, RDTDSmooth(2.f, 30.f, Elev)) * DaySunColor);
