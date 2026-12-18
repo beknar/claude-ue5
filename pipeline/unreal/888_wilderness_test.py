@@ -16066,11 +16066,30 @@ def mtp29_bad(L, tol, tp_rec=""):
     return why
 
 
-def mtp29_view(x, y, mpp=8.0):
-    """the big map open over (x, y) m (a teleport shuts it), its tiles waited for"""
+def mtp29_view(x, y, mpp=8.0, sec=30.0):
+    """the big map open over (x, y) m (a teleport shuts it), drawn there by the HUD, its tiles waited for. The marks (GetMapMarks29) and a
+    click (ClickMapAtWorld29) go through the map's frame as last drawn (MapXKind, MapXVw, MapXK): h29a read the marks of six views in
+    the 5 s after the lookout's teleport while play stood still (the editor holds the world while the new place's assets compile: the
+    pointer's switch, a tick of her controller, came 5.9 s after the teleport, while the test had opened it and read the views), so the frame was still the minimap's (kind 0) and
+    no mark was there to find. The view is waited for until the HUD has drawn it (sec at most); the frame read last is returned"""
     g = G["gen"]
     if not g.get_editor_property("map_open"): g.set_map_open(True); yield from rwait(0.6)
-    g.set_wild_map_view(x + 150.0, y + 100.0, mpp); yield from wait_tiles(6)
+    g.set_wild_map_view(x + 150.0, y + 100.0, mpp)
+    want = map_state()["mpp"]
+    t0 = time.time(); f = map_frame()
+    while time.time() - t0 < sec:
+        f = map_frame()
+        if (f["kind"] == 1 and abs(f["vx"] - (x + 150.0) * 100.0) < 100.0 and abs(f["vy"] - (y + 100.0) * 100.0) < 100.0
+                and f["k"] > 0.0 and abs(1.0 / (f["k"] * 100.0) - want) < 0.01 * want): break
+        yield
+    yield from wait_tiles(6)
+    return mtp29_frame_rec()
+
+
+def mtp29_frame_rec():
+    """the map's frame as last drawn (its kind: 1 the wilds', 0 none drawn), its view's middle in m and its metres a pixel"""
+    f = map_frame()
+    return {"kind": f["kind"], "view_m": [round(f["vx"] / 100.0, 1), round(f["vy"] / 100.0, 1)], "mpp": round(1.0 / (f["k"] * 100.0), 2) if f["k"] > 0.0 else None}
 
 
 def mtp29_click(x, y):
@@ -16202,9 +16221,12 @@ def step_maptp29():
         for k in order[:14]:
             p = cand[k]; rc = {"want": [p["name"], round(p["x"]), round(p["y"])]}
             res["kinds"][k] = rc
-            yield from mtp29_view(p["x"], p["y"])
-            ms_ = [m for m in mtp29_marks() if m["kind"] == k]
-            if not ms_: rc["drawn"] = False; conds[f"{k}_drawn"] = False; continue
+            rc["frame"] = yield from mtp29_view(p["x"], p["y"])
+            rc["frame_drawn"] = rc["frame"]["kind"] == 1 and math.hypot(rc["frame"]["view_m"][0] - (p["x"] + 150.0), rc["frame"]["view_m"][1] - (p["y"] + 100.0)) < 1.0
+            all_ = mtp29_marks()
+            ms_ = [m for m in all_ if m["kind"] == k]
+            # (not drawn: what the map's frame did hold (none drawn over the mark, or no mark of the kind among the others there))
+            if not ms_: rc["drawn"] = False; rc["marks_in_view"] = len(all_); rc["kinds_in_view"] = sorted({m["kind"] for m in all_}); conds[f"{k}_drawn"] = False; continue
             m = min(ms_, key=lambda m: math.hypot(m["x"] - p["x"], m["y"] - p["y"]))
             rc["drawn"] = True; rc["mark"] = [m["name"], round(m["x"], 1), round(m["y"], 1)]
             c = yield from mtp29_click(m["x"], m["y"]); rc.update(c)
