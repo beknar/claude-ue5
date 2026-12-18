@@ -256,11 +256,18 @@ bool ARDDungeonGenerator::TeleportToMark29(const FMapMark29& M, FVector2D& To, i
 		if (Q.X < Wild->Xs || Q.X > Wild->Xn || Q.Y < Wild->Yw || Q.Y > Wild->Ye || FVector2D::Distance(Q, C) < MinR - 0.01) continue;
 		if (WildStandableNear(Q, 0.0)) Good.Add(Q);
 	}
-	// (none round it: the old rule's, the nearest dry ground within 200 m of the stand wanted)
-	if (Good.Num() == 0) { FVector2D Q = Pref; if (WildStandableNear(Q, 200.0)) Good.Add(Q); }
+	// (none round it: the nearest dry ground she can stand on, searched out to 200 m, then 500 m and 1 km from the stand wanted (a lookout
+	// on a peak and a landmark on a crag stand on ground steeper than 3.5 m over 3 m all round: the first run refused both); how far it
+	// had to search is the record's last field, so a landing past the mark's ring is told from a wrong one)
+	double Searched = 0.0;
+	for (const double Far : { 200.0, 500.0, 1000.0 })
+	{
+		if (Good.Num() > 0) break;
+		FVector2D Q = Pref; if (WildStandableNear(Q, Far)) { Good.Add(Q); Searched = FVector2D::Distance(Q, C); }
+	}
 	if (Good.Num() == 0)
 	{
-		LastMapTp29 = FString::Printf(TEXT("%s|%s|%.1f|%.1f|0|0|0|0"), *M.Kind, *M.Name, M.At.X, M.At.Y);
+		LastMapTp29 = FString::Printf(TEXT("%s|%s|%.1f|%.1f|0|0|0|0|0"), *M.Kind, *M.Name, M.At.X, M.At.Y);
 		UE_LOG(LogRDList29d, Log, TEXT("RDMAPTP29 %s %s (%.0f, %.0f) m: no dry ground to stand on near it"), *M.Kind, *M.Name, M.At.X, M.At.Y);
 		return false;
 	}
@@ -286,11 +293,11 @@ bool ARDDungeonGenerator::TeleportToMark29(const FMapMark29& M, FVector2D& To, i
 	if (bPut && !bClear && WildPutDownNear(Good[0])) To = Good[0];
 	if (!bPut)
 	{
-		LastMapTp29 = FString::Printf(TEXT("%s|%s|%.1f|%.1f|0|0|%d|0"), *M.Kind, *M.Name, M.At.X, M.At.Y, Puts);
+		LastMapTp29 = FString::Printf(TEXT("%s|%s|%.1f|%.1f|0|0|%d|0|%.0f"), *M.Kind, *M.Name, M.At.X, M.At.Y, Puts, Searched);
 		return false;
 	}
 	ShowCover16(TEXT("teleport"));
-	LastMapTp29 = FString::Printf(TEXT("%s|%s|%.1f|%.1f|%.1f|%.1f|%d|%d"), *M.Kind, *M.Name, M.At.X, M.At.Y, To.X, To.Y, Puts, bClear ? 1 : 0);
+	LastMapTp29 = FString::Printf(TEXT("%s|%s|%.1f|%.1f|%.1f|%.1f|%d|%d|%.0f"), *M.Kind, *M.Name, M.At.X, M.At.Y, To.X, To.Y, Puts, bClear ? 1 : 0, Searched);
 	UE_LOG(LogRDList29d, Log, TEXT("RDMAPTP29 %s %s (%.0f, %.0f) m: put at (%.0f, %.0f) m, %.1f m from its middle, %d put down%s"), *M.Kind, *M.Name, M.At.X, M.At.Y,
 		To.X, To.Y, FVector2D::Distance(To, C), Puts, bClear ? TEXT("") : TEXT(", none clear of what collides there"));
 	return true;
