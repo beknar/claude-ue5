@@ -13,7 +13,15 @@
 #include "GameFramework/Character.h"
 #include "Kismet/GameplayStatics.h"
 #include "RD/RDTown.h"
+#include "HAL/IConsoleManager.h"
 DEFINE_LOG_CATEGORY_STATIC(LogRDWildTables14, Log, All);
+
+// (the list of 2026-12-17, PR 20's run h29e: an abandoned village's alchemist's table was laid within F's reach of the structure's chest:
+// she pressed F 1.4 m from the chest and the table, the nearer, opened its panel (which pauses the game) instead of the ward's words. A
+// table is laid no nearer than this to any container of its chunk or any lever of a structure's mechanic; standing by the chest she is
+// nearer it than the table, so F names the chest)
+static TAutoConsoleVariable<float> CVarRDL14dTableClear29(TEXT("rd.TableClear29"), 300.f,
+	TEXT("The list of 2026-12-17, PR 20: a wild table's middle kept this far (cm) from every container of its chunk and every lever of its structure's mechanic, so F by a chest names the chest; 0 = as before (read as a table is laid)"));
 
 TArray<FName> ARDDungeonGenerator::WildTablesOf14(const FRDWildPlace& P) const
 {
@@ -109,6 +117,8 @@ void ARDDungeonGenerator::LayWildTables14(ARDWildChunk* C, const FRDWildPlace& P
 		if (!Pc || !Pc->Mesh) { UE_LOG(LogRDWildTables14, Warning, TEXT("RDWILDTABLES14 no piece for the %s's table"), *K.ToString()); continue; }
 		const float A0 = R.FRandRange(0.f, 360.f);
 		bool bLaid = false;
+		const float Clr29 = FMath::Max(CVarRDL14dTableClear29.GetValueOnGameThread(), 0.f);
+		int32 Refused29 = 0;
 		for (int32 Ring = 0; Ring < 5 && !bLaid; ++Ring)
 			for (int32 I = 0; I < 16 && !bLaid; ++I)
 			{
@@ -124,6 +134,15 @@ void ARDDungeonGenerator::LayWildTables14(ARDWildChunk* C, const FRDWildPlace& P
 				// (the box from just over the lowest ground up: a fallen stone or a floor slab lower than the highest ground is seen
 				// (PR #82's review: from over the highest it was not); the ground itself is left out of the test)
 				if (!WildSpotFree14(C, FVector(Mid.X, Mid.Y, Zmin + 4.f + Hz), Yaw, FVector(Hx + 25.f, Hy + 25.f, Hz))) continue;
+				// (the list of 2026-12-17, PR 20: clear of the chunk's containers and the structure's levers, F's other targets)
+				if (Clr29 > 0.f)
+				{
+					bool bNearF29 = false;
+					for (const ARDWildChunk::FDoor& D29 : C->Doors) if (D29.bBox && FVector::Dist2D(D29.At, Mid) < Clr29) { bNearF29 = true; break; }
+					for (const FRDMech29& Mc29 : Mechs29)
+						if (Mc29.Site == P.Id) for (const FRDMech29::FLever& Lv29 : Mc29.Levers) if (FVector::Dist2D(Lv29.At, Mid) < Clr29) bNearF29 = true;
+					if (bNearF29) { ++Refused29; continue; }
+				}
 				// (the table's foot on the ground's middle height; its legs take the rest)
 				const FVector Loc(Mid.X, Mid.Y, (Zmin + Zmax) * 0.5f);
 				UStaticMeshComponent* Sm = NewObject<UStaticMeshComponent>(C);
@@ -138,8 +157,9 @@ void ARDDungeonGenerator::LayWildTables14(ARDWildChunk* C, const FRDWildPlace& P
 				ARDWildChunk::FStation14 St; St.At = Loc; St.Yaw = Yaw; St.Kind = K; St.Owner = P.Id; St.Comp = Sm;
 				C->Stations14.Add(St);
 				bLaid = true;
+				if (Refused29 > 0) UE_LOG(LogRDWildTables14, Log, TEXT("RDWILDTABLES14 the %s's table at %s (%s) laid %.0f cm or more from its chunk's containers and levers: %d places nearer refused"), *K.ToString(), *P.Name, *P.Kind, Clr29, Refused29);
 			}
-		if (!bLaid) UE_LOG(LogRDWildTables14, Log, TEXT("RDWILDTABLES14 no room for the %s's table at %s (%s)"), *K.ToString(), *P.Name, *P.Kind);
+		if (!bLaid) UE_LOG(LogRDWildTables14, Log, TEXT("RDWILDTABLES14 no room for the %s's table at %s (%s; %d places refused as within %.0f cm of a container or lever)"), *K.ToString(), *P.Name, *P.Kind, Refused29, Clr29);
 	}
 }
 
