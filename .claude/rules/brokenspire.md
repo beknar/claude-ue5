@@ -411,3 +411,9 @@ The starting town: a Save As copy of mistward_castle whose generator has `bTown`
 - **A follower that catches up and stands stutters**: the procession's walkers kept their gap by walking at a fixed speed and stopping, and their leader's distance came in 20 cm steps; each stood and walked about four times a second. Keep the leader's speed and ease the gap's error at a bounded rate.
 - **A clip chosen by one frame's step flickers**: a step under 3 cm in a frame played the stand clip, and the next frame's walk clip started again from its first frame. Choose a walker's clip by its speed over time with a gap between the two thresholds (walk from 12 cm/s, stand under 4).
 - **Measure a stutter on the walkers' own frames**: the jerk (each frame's change of speed over the walker's mean) and the share of frames it stood still, per kind of walker, with the switch off, on and off in one session.
+
+## The list of 2026-12-17, PR 9: the square at dawn and dusk (`RD/RDList29h.cpp`, `884 dusk29`)
+
+- **A measure that sets the hour every frame holds the sun still**: `-RDPerf`'s places by hour set the town's hour each frame, so a cost that comes from the clock turning the sun (four times a second) was never in any measure by hour. Measure it with the clock running (`-RDPerfClock29`, the test's `rd.TimeSpeed` 1) and once with it stopped.
+- **A turn whose GPU median is near 0 was not drawn**: 07:00's first turn after the hour was set read 55 ms a frame with the GPU's median 2.3 ms, and another turn 0.6 ms; their medians and p95s are no measure. Read the GPU's median beside every turn's frame times.
+- **Read the spread of one setting before a gain**: in the editor at 7 frames a second two turns of the same setting differed by up to 26 ms in their medians, more than any difference between the rule on and off. A frame-time gain at the squares is judged in the package.
