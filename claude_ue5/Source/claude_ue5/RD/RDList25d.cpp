@@ -20,6 +20,7 @@
 //     for her when she stands in it, they turn back in their own order (the last out the first in), they are shown inside the door and
 //     taken away inside it, and only where she cannot see them (out of her view or behind what blocks sight).
 #include "RD/RDList25d.h"
+#include "RD/RDList29g.h"
 #include "RD/RDCrowd24.h"
 #include "RD/RDSquare24.h"
 #include "RD/RDDungeonGenerator.h"
@@ -675,6 +676,7 @@ void ARDSquare24::TickProcession25(FRDSqEvent24& E, float Dt)
 	if (!G || !S) return;
 	const float T = Now();
 	const int32 Nw = E.Figs.Num();
+	RDSmooth29ProcBegin(this, ProcS25, Dt);          // (the list of 2026-12-17, PR 8: the distances before this frame's steps)
 	auto Caps = [&](bool bOff)
 	{
 		// (the capsules on the drawn walkers nearest her: her capsule stops at them; nothing else does)
@@ -762,9 +764,20 @@ void ARDSquare24::TickProcession25(FRDSqEvent24& E, float Dt)
 		if (ProcDepth25 <= 1.f || Sv < -ProcDepth25 - 10.f || Sv > 100.f || Dir.IsNearlyZero()) return false;
 		return S->OpenDoorAhead(F.Pos, Dir, 160.f, true) == 0;
 	};
-	auto MoveTo = [&](FRDSqFig24& F, const FVector& To)
+	auto MoveTo = [&](FRDSqFig24& F, const FVector& To, int32 K)
 	{
 		const float D = FVector::Dist2D(To, F.Pos);
+		// (the list of 2026-12-17, PR 8 (rd.Smooth29): it walks while its distance moves and stands once it stops, whatever its step of the
+		// frame; a step under 3 cm (75 cm/s at 25 frames a second or more) had turned it to its stand clip and the next frame's step started its
+		// walk clip again from its start)
+		if (RDSmooth29On())
+		{
+			float V = 0.f;
+			const bool bWalk = RDSmooth29ProcWalking(this, K, ProcS25[K], Dt, V);
+			if (bWalk ? D > 0.5f : D > 30.f) { F.Line = { Ground(To) }; F.Speed = FMath::Clamp(FMath::Max(D / FMath::Max(Dt, 1e-3f), V), 20.f, 140.f); F.MoveClip = TEXT("Walk"); }
+			else F.Line.Reset();
+			return;
+		}
 		if (D > 3.f) { F.Line = { Ground(To) }; F.Speed = FMath::Clamp(D / FMath::Max(Dt, 1e-3f), 20.f, 140.f); F.MoveClip = TEXT("Walk"); }
 		else F.Line.Reset();
 	};
@@ -816,7 +829,7 @@ void ARDSquare24::TickProcession25(FRDSqEvent24& E, float Dt)
 					const bool bHeld = bProcHold25 || HerIn(*F, Dir) || DoorWait(*F, ProcS25[0], Dir);
 					if (bHeld) { ++ProcHolds25; F->Line.Reset(); continue; }
 					ProcS25[0] = FMath::Min(ProcS25[0] + RDL25dWalk * Dt, 0.f);
-					MoveTo(*F, ProcWay25(ProcS25[0]));
+					MoveTo(*F, ProcWay25(ProcS25[0]), 0);
 					if (ProcS25[0] >= 0.f && FVector::Dist2D(F->Pos, ProcDoor25) < 40.f)
 					{
 						bProcLeaderOut25 = true;
@@ -825,7 +838,9 @@ void ARDSquare24::TickProcession25(FRDSqEvent24& E, float Dt)
 					}
 					continue;
 				}
-				ProcS25[0] = TrailLen;
+				// (the list of 2026-12-17, PR 8 (rd.Smooth29): his way since the trail's last point counted too; the trail alone grew in steps of
+				// 20 cm, and every walker behind caught up and stood four times a second)
+				ProcS25[0] = RDSmooth29LeaderS(TrailLen, Trail.Num() ? Trail.Last() : F->Pos, F->Pos);
 				// (held for her: his way kept aside, he stands; given back once she has gone)
 				const FVector Dir = F->Line.Num() > 0 ? (F->Line[0] - F->Pos).GetSafeNormal2D() : (ProcLine25.Num() > 0 ? (ProcLine25[0] - F->Pos).GetSafeNormal2D() : FVector::ZeroVector);
 				const bool bHeld = bProcHold25 || (!Dir.IsNearlyZero() && HerIn(*F, Dir));
@@ -844,9 +859,11 @@ void ARDSquare24::TickProcession25(FRDSqEvent24& E, float Dt)
 			const float Want = ProcS25[K - 1] - RDL25dGap;
 			const FVector Dir = DirAt(ProcS25[K], 1.f);
 			const bool bHeld = bProcHold25 || HerIn(*F, Dir) || DoorWait(*F, ProcS25[K], Dir);
-			if (bHeld) ++ProcHolds25;
+			if (bHeld) { ++ProcHolds25; RDSmooth29ProcHeld(this, K); }
+			// (the list of 2026-12-17, PR 8 (rd.Smooth29): the one before's speed kept and the gap's error eased, not caught up at 110 cm/s and stood)
+			else if (RDSmooth29On()) ProcS25[K] = RDSmooth29ProcFollow(this, K, ProcS25[K], ProcS25[K - 1], RDL25dGap, RDL25dCatch, Dt);
 			else if (Want > ProcS25[K]) ProcS25[K] = FMath::Min(ProcS25[K] + RDL25dCatch * Dt, Want);
-			MoveTo(*F, ProcWay25(ProcS25[K]));
+			MoveTo(*F, ProcWay25(ProcS25[K]), K);
 		}
 		if (E.State == 1 && T - E.StateAt > 15.f) TurnBack();          // (a while across the square, then back the way they came)
 	}
@@ -887,8 +904,10 @@ void ARDSquare24::TickProcession25(FRDSqEvent24& E, float Dt)
 			const bool bHeld = bProcHold25 || HerIn(*F, Dir) || DoorWait(*F, ProcS25[K], Dir);
 			if (bHeld) ++ProcHolds25;
 			else if (ProcS25[K] > Floor) ProcS25[K] = FMath::Max(ProcS25[K] - RDL25dWalk * Dt, Floor);
-			MoveTo(*F, ProcWay25(ProcS25[K]));
-			if (ProcS25[K] <= -ProcDepth25 + 1.f && FVector::Dist2D(F->Pos, ProcWay25(-ProcDepth25)) < 20.f) { ProcSt25[K] = 2; F->Line.Reset(); }
+			MoveTo(*F, ProcWay25(ProcS25[K]), K);
+			// (PR #281's review: with rd.Smooth29 a standing walker keeps its line only past 30 cm (MoveTo), so one that stopped 20 to 30 cm short
+			// of the end never came within 20 and stood in the doorway; its end is the stand margin then)
+			if (ProcS25[K] <= -ProcDepth25 + 1.f && FVector::Dist2D(F->Pos, ProcWay25(-ProcDepth25)) < (RDSmooth29On() ? 32.f : 20.f)) { ProcSt25[K] = 2; F->Line.Reset(); }
 			Next = K;
 		}
 	}

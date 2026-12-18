@@ -26,6 +26,7 @@
 //     hands its idle ones to the pool's own actor (unregistered), up to the High crowd's size (CrowdCounts24.Z) and a few, for the next town.
 #include "RD/RDList25c.h"
 #include "RD/RDList25b.h"
+#include "RD/RDList29g.h"
 #include "RD/RDDungeonGenerator.h"
 #include "RD/RDSection.h"
 #include "RD/RDTown.h"
@@ -722,6 +723,9 @@ void ARDDungeonGenerator::ApplySig25()
 			// (stepped by the generator: SigStepDt25 reads the mode and interval)
 			if (!bTick) { E->Mode = -1; E->Interval = 0.f; break; }
 			E->Mode = Decide(E, Off, I); E->Interval = I;
+			// (the list of 2026-12-17, PR 8 (rd.Smooth29): drawn within its reach, stepped every frame: at an interval its walkers moved every
+			// second or third frame)
+			if (E->Mode == 1 && RDSmooth29Full(E->Dist, E->bOnScreen)) { E->Mode = 0; E->Interval = 0.f; }
 			break;
 		}
 		case ERDSig25::Square:
@@ -729,7 +733,8 @@ void ARDDungeonGenerator::ApplySig25()
 			AActor* A = Cast<AActor>(T);
 			if (!A) break;
 			if (!bTick) { if (E->Mode >= 0) Restore(E); break; }
-			const int8 Mode = Decide(E, Off, I);
+			int8 Mode = Decide(E, Off, I);
+			if (Mode == 1 && RDSmooth29Full(E->Dist, E->bOnScreen)) { Mode = 0; I = 0.f; }          // (the list of 2026-12-17, PR 8: its figures every frame)
 			if (Mode == 2) { if (A->IsActorTickEnabled()) A->SetActorTickEnabled(false); if (!E->bOffByMe) E->LastBeat = W->GetTimeSeconds(); E->bOffByMe = true; }
 			else
 			{
