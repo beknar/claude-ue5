@@ -6755,6 +6755,26 @@ public:
 	 *  triangles drawn>|<the ground's triangles in all>|<samples>|<water samples>|<ms on the pool>|<shown>|<why>|<town tint>|<earth tint>|
 	 *  <wall points>" */
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") FString GetEdgeInfo29() const;
+	// ---- the list of 2026-12-17, PR 8 (RDList29g.h, RDList29g.cpp): no stutter in a walking line (rd.Smooth29, rd.Smooth29Reach)
+	/** every frame after the actors' ticks (the world's post-actor tick): the townsfolk thinking at an interval, drawn within the reach, their
+	 *  bodies drawn between their last step and their new one; the recorder */
+	void TickSmooth29(float Dt);
+	/** a line each drawn walker within RadiusCm of the camera (in its view, shown): "<Prefix><id>|<kind>|<x>|<y>|<z>|<its significance mode,
+	 *  -1 none>|<its interval s>"; ids "folk:<name>", "crowd:<id>", "fig:<id>"; kinds folk, worker, pedestrian (townsfolk), crowd, shopper,
+	 *  porter, leader, trolley, child, wanderer (the square's crowd), procession, figure (the square's figures) */
+	void GatherWalkers29(float RadiusCm, TArray<FString>& Out, const FString& Prefix) const;
+	/** tests: the recorder cleared and armed for the walkers drawn within RadiusM (every game frame, after the actors' ticks), or stopped */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List29") void ArmWalkers29(bool bOn, float RadiusM);
+	/** tests: the frames recorded, a line a walker a frame: "<frame>|<game s>|<frame's dt>|<id>|<kind>|<x>|<y>|<z>|<mode>|<interval>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") TArray<FString> GetWalkerFrames29() const;
+	/** tests: the walkers drawn within RadiusM now (each NPC's kind): "<id>|<kind>|<x>|<y>|<z>|<mode>|<interval>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") TArray<FString> GetWalkers29(float RadiusM) const;
+	/** tests: "<rd.Smooth29>|<reach m>|<townsfolk smoothed this frame>|<ever>|<snapped>|<recorder on>|<frames recorded>|<lines>|<squares>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") FString GetSmooth29State() const;
+	bool bWalkers29 = false;
+	float WalkersR29 = 4000.f;
+	TArray<FString> WalkerFrames29;
+	int32 WalkerFrameN29 = 0, Smooth29Now = 0, Smooth29Ever = 0, Smooth29Snaps = 0;
 };
 
 /** the list of 2026-12-09, PR 3 (RDList26c.cpp): a town torch's light (tagged by AddTorch, or in a build saved before it by its colour and
