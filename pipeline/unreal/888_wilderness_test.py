@@ -16386,9 +16386,26 @@ def f29_croft(name, fid):
     return farm, blds, pcs
 
 
-def f29_croft_count(pcs):
+def f29_in_bld(blds, x, y):
+    """a point (cm) inside a building's rectangle, its eaves and gables 1.2 m past its walls (GetWildCroft29's own rule)"""
+    for b_ in blds:
+        a_ = math.radians(b_["yaw"]); dx, dy = x - b_["x"], y - b_["y"]
+        u_, v_ = dx * math.cos(a_) + dy * math.sin(a_), -dx * math.sin(a_) + dy * math.cos(a_)
+        if abs(u_) <= b_["hx"] + 120.0 and abs(v_) <= b_["hy"] + 120.0: return True
+    return False
+
+
+def f29_croft_count(pcs, blds=None):
     """what floats: the house kit's pieces held by nothing, its thatch outside every building, the yard's piles hanging over 25 cm, other pieces
-    held by nothing; a few of each named"""
+    held by nothing; a few of each named. A yard pile's inside a building is asked by its box's middle (the x, y of its line), not by the instance's
+    origin as the hook's flag does: h29a's three flagged piles were all SM_Hay (Medieval Lake Village's pile, a mesh laid at a fraction of
+    its size) in the barns: by their boxes at the barns' back walls (compact-35's two 6.1 m apart along it, as a 5-tile barn lays its two
+    hays), their bottoms on the barn's floor line (-488 where the same barn's SM_HayPiles_01a lay at -498 in g29a), yet read as outside and
+    "hanging" 71 to 103 cm over the slope the floor stands over, while the barns' SM_HayPiles_01a and troughs, judged by what holds them
+    since 875973f3, passed. Where the two disagree it is counted (in_by_origin), so a run shows it"""
+    if blds is not None:
+        for p_ in pcs:
+            if p_["role"].startswith("yard:"): p_["in_hook"] = p_["in"]; p_["in"] = f29_in_bld(blds, p_["x"], p_["y"])
     kitp = [p_ for p_ in pcs if p_["role"] not in ("-", "cube") and not p_["role"].startswith("yard:")]
     fl = [p_ for p_ in kitp if not p_["held"]]
     th = [p_ for p_ in kitp if p_["role"].startswith("Thatch_") and not p_["in"]]
@@ -16398,8 +16415,10 @@ def f29_croft_count(pcs):
           and ((not p_["in"] and p_["hangs"] > 25.0) or (p_["in"] and not p_["held"]))]
     ot = [p_ for p_ in pcs if p_["role"] in ("-",) and not p_["held"]]
     name = lambda L: [f"{p_['role']}:{p_['mesh']}@{round(p_['x'])},{round(p_['y'])} b{round(p_['bottom'])} g{round(p_['glo'])}..{round(p_['ghi'])} h{round(p_['hangs'])}" for p_ in L[:12]]
+    differ = [p_ for p_ in pcs if "in_hook" in p_ and p_["in_hook"] != p_["in"]]
     return {"pieces": len(pcs), "kit": len(kitp), "floating_kit": len(fl), "thatch_outside": len(th), "yard_hanging": len(yd), "other_unheld": len(ot),
-            "floating_names": name(fl), "thatch_names": name(th), "yard_names": name(yd), "other_names": name(ot)}
+            "floating_names": name(fl), "thatch_names": name(th), "yard_names": name(yd), "other_names": name(ot),
+            "in_by_origin": len(differ), "in_by_origin_names": [f"{p_['role']}:{p_['mesh']}@{round(p_['x'])},{round(p_['y'])} box {'in' if p_['in'] else 'out'}" + (" held" if p_["held"] else "") for p_ in differ[:8]]}
 
 
 def step_croft29():
@@ -16442,7 +16461,7 @@ def step_croft29():
                 cr[f"rebuilt_{sw}"] = bool(g.rebuild_wild_farm29(fm["id"])); yield from rwait(1.5)
                 _, blds, pcs = f29_croft(fm["name"], fm["id"])
                 cr["buildings"] = [f"{b_['kind']}:{b_['style']}" for b_ in blds]
-                cr[f"count_{sw}"] = f29_croft_count(pcs)
+                cr[f"count_{sw}"] = f29_croft_count(pcs, blds)
                 # (four pictures round it, 28 m off, toward its middle)
                 G["pawn"].set_actor_hidden_in_game(True); hud.set_editor_property("show_hud", False)
                 try:
