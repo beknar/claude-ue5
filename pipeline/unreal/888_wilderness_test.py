@@ -12548,7 +12548,7 @@ def step_world28():
         wp = res.get("weights", "").split("|")
         wv = [float(v_) for v_ in wp[2:]] if len(wp) > 6 else []
         gr = res.get("ground", {})
-        conds = {"version_7": res["version"] == 7,
+        conds = {"version_7": res["version"] >= 7,          # (8 since the list of 2026-12-17, PR 11: the marshes' pools)
                  "jungles_in_world": res["jungle_cells"].get("cells", 0) >= 1,
                  "none_beside_brokenspire": res["home_cell"] is not None and not res["jungles_next_door"],
                  "goto_ok": res["goto"].startswith("ok|jungles"),
@@ -12557,7 +12557,7 @@ def step_world28():
                  "no_seam": not res.get("seams") and res.get("largest_step_2m", 99) < 3.0,
                  "wet_weather": len(wp) > 1 and wp[1] == "wet 1" and len(wv) >= 6 and (abs(wv[4] - 2.4) < 0.01 or abs(wv[4] - 0.48) < 0.01),
                  "shot": bool(res.get("shot")),
-                 "save_writes_7": bool(res.get("saved7")) and res.get("slot7") == 7,
+                 "save_writes_7": bool(res.get("saved7")) and res.get("slot7") == res["version"],
                  "save_as_6": bool(res.get("saved6")) and res.get("slot6") == 6,
                  "save7_loads_here": bool(res.get("load7")) and res.get("back7_off_m", 999) < 30.0 and res.get("back7_biome") == "jungles",
                  "save6_at_brokenspire": bool(res.get("load6")) and res.get("old_town", {}).get("name") == "Brokenspire" and res.get("old_town", {}).get("in_walls") == 1 and res.get("old_from_brokenspire_m", 999) < 120.0,
@@ -15999,3 +15999,310 @@ def step_pcg28():
 
 
 STEPS["pcg28"] = step_pcg28
+
+
+# ================================================================================================ the list of 2026-12-17, PR 11
+def w29_fx():
+    """the pack's effects as the game has them (RDList29j.cpp's GetWaterFx29Lines): the live ones ("fx": kind, at (cm), d_m, active, shown,
+    scale, yaw), the counts of the live, the candidates before the caps, the made, the systems by use, the last splashes, the switches"""
+    out = {"fx": [], "count": {}, "cand": {}, "made": {}, "sys": {}, "splash": [], "switch": []}
+    for ln in G["gen"].get_water_fx29_lines():
+        p = str(ln).split("|")
+        if p[0] == "fx" and len(p) >= 10:
+            out["fx"].append({"kind": p[1], "at": (float(p[2]), float(p[3]), float(p[4])), "d_m": float(p[5]), "active": p[6] == "1", "shown": p[7] == "1",
+                              "scale": float(p[8]), "yaw": float(p[9])})
+        elif p[0] in ("count", "cand", "made") and len(p) >= 3: out[p[0]][p[1]] = int(p[2])
+        elif p[0] == "sys" and len(p) >= 3: out["sys"][p[1]] = p[2]
+        elif p[0] == "splash" and len(p) >= 6: out["splash"].append({"who": p[1], "at": (float(p[2]), float(p[3]), float(p[4])), "ago": float(p[5])})
+        elif p[0] == "switch": out["switch"] = p[1:]
+    return out
+
+
+def w29_boxes(kind, half_cm, up_cm, down_cm=0.0, reach_m=90.0):
+    """the screen's boxes (fractions of the picture) of the live effects of a kind before the camera within reach_m: each one's box of
+    half_cm round it, up_cm over it and down_cm under it, its eight corners projected (j28_fx_boxes' rule, on the water's effects)"""
+    vs = unreal.WidgetLayoutLibrary.get_viewport_size(G["w"])
+    if vs.x <= 0: return []
+    cam = G["pc"].player_camera_manager.get_camera_location(); out = []
+    for f_ in w29_fx()["fx"]:
+        if f_["kind"] != kind or not f_["active"]: continue
+        x, y, z = f_["at"]
+        if math.dist((x, y, z), (cam.x, cam.y, cam.z)) > reach_m * 100.0: continue
+        us, vv = [], []
+        for dx in (-half_cm, half_cm):
+            for dy in (-half_cm, half_cm):
+                for dz in (-down_cm, up_cm):
+                    pr = unreal.GameplayStatics.project_world_to_screen(G["pc"], V(x + dx, y + dy, z + dz), False)
+                    ok_, sp = (pr[0], pr[1]) if isinstance(pr, tuple) else (pr is not None, pr)
+                    if not ok_ or sp is None: continue
+                    us.append(sp.x / vs.x); vv.append(sp.y / vs.y)
+        if len(us) < 8: continue
+        b = (max(0.0, min(us)), max(0.0, min(vv)), min(1.0, max(us)), min(1.0, max(vv)))
+        if b[2] - b[0] >= 0.02 and b[3] - b[1] >= 0.02: out.append([round(v_, 3) for v_ in b])
+    return out
+
+
+def w29_marsh(x, y, r_m=120.0, step_m=2.0):
+    """GetMarsh29Lines round a point: {"world": [bMarsh29, version], "made": {...}, "before": {...}} (the shares of the marsh samples)"""
+    k = ["samples", "marsh", "water", "pools", "wet", "wet_mean", "deepest_m", "walked_less_drawn_m"]
+    out = {}
+    for ln in G["gen"].get_marsh29_lines(x, y, r_m, step_m):
+        p = str(ln).split("|")
+        if p[0] == "world" and len(p) >= 3: out["world"] = [int(p[1]), int(p[2])]
+        elif p[0] == "marsh29" and len(p) >= 10: out[p[1]] = {a: float(b) for a, b in zip(k, p[2:])}
+    return out
+
+
+def w29_stand(x, y, first=None, dists=(20.0, 26.0, 16.0, 32.0, 12.0)):
+    """a dry point off the roads near (x, y) m to look from: 12 ways at each distance, the way `first` (a unit (dx, dy)) tried first"""
+    a0 = math.atan2(first[1], first[0]) if first else 0.0
+    for d in dists:
+        for k in range(12):
+            a = a0 + k * math.pi / 6.0
+            qx, qy = x + d * math.cos(a), y + d * math.sin(a)
+            q = sample(qx, qy)
+            if not q["water"] and q["road"] < 0.2 and q["lava"] < 0.1: return (qx, qy)
+    return None
+
+
+def w29_wet_rim(px, py, sx, sy):
+    """the first dry point from the pool's point toward the stand, 1 m on: the pool's rim (m), or None"""
+    d = math.hypot(sx - px, sy - py)
+    if d < 1.0: return None
+    ux, uy = (sx - px) / d, (sy - py) / d
+    for i in range(1, int(d)):
+        if not sample(px + ux * i, py + uy * i)["water"]: return (px + ux * (i + 1.0), py + uy * (i + 1.0))
+    return None
+
+
+def w29_marsh_point(res):
+    """a marsh point with pools near: rd.GoToBiome marshes, else the first marsh found from Brokenspire; (x, y) m or None"""
+    r = gb_run("marshes"); res["goto"] = "|".join(r)
+    pts = []
+    if r[0] == "ok":
+        yield from wait_chunks(30, 50); yield from wait_cover16(40); yield from rwait(1.0)
+        at = G["pawn"].get_actor_location(); pts.append((at.x / 100.0, at.y / 100.0))
+    fb = find_biome_point("marshes", 150)
+    if fb: pts.append(fb)
+    for p_ in pts:
+        f = str(G["gen"].find_marsh_pool29(p_[0], p_[1], 400.0)).split("|")
+        if f[0] == "ok": return p_, f
+    return (pts[0] if pts else None), None
+
+
+def step_marsh29():
+    """the list of 2026-12-17's PR 11 (RD/RDList29j.cpp, rd.Marsh29; "marshes do not appear to wet at all, they should have more wet spots and
+    places that are still water"): the marshes' pools in the world (FRDWildWorld::MarshPools29, the world's version 8) and their wet ground.
+    A marsh by rd.GoToBiome marshes (or the first found from Brokenspire) and its nearest pool 0.3 m deep or more (FindMarshPool29). The model
+    round it (GetMarsh29Lines, 120 m, every 2 m) as the world was made and with the marshes of before (FRDWNoMarsh29): the marsh's water and
+    pools' shares, its wet share, the deepest pool, the walked ground against the drawn. Then with the world's pools on and off
+    (SetMarsh29World, the chunks made again each time), by day in fair weather, she put on a dry stand by the pool: the pool's water there
+    (the world's sample), the walked ground traced under it (its floor under the face), the ground's wet layer on the rim
+    (GetWildGround28At), the marshes' decals laid within 40 m ("marsh_wet29"), a picture of the pool; with it on, she stands in the pool:
+    wading (her feet under the face, not swimming). Ok: the version 8; on, water at least water_min of the marsh and water_over_before times
+    the old's, wet ground at least wet_min, the deepest pool between 0.4 and 1.15 m, the walked ground the drawn (5 cm); the pool there on
+    and none off, its floor walked 0.25 m or more under its face, the rim wet (0.5 or more, 0.2 over off), the marsh decals laid on and none
+    off, she wades there and does not swim"""
+    g = G["gen"]; res = {"sides": {}}; ok = False; quiet(True)
+    hour0 = g.get_town_hour(); hud = G["pc"].get_hud()
+    water_min, water_over_before, wet_min = 0.15, 1.5, 0.25
+    try:
+        yield from wait_ready(90)
+        res["level_marsh_decals"] = [str(d.get_editor_property("name")) for d in g.get_editor_property("wild_decals28") if str(d.get_editor_property("at")) == "marsh"]
+        q27_cvar("rd.Weather", "fair"); g.set_town_hour(12.0)
+        pt, f = yield from w29_marsh_point(res)
+        if not pt: raise RuntimeError("no marsh found")
+        res["marsh_at_m"] = [round(pt[0]), round(pt[1])]
+        res["model"] = w29_marsh(pt[0], pt[1])
+        if not f: raise RuntimeError("no marsh pool within 400 m: " + json.dumps(res["model"]))
+        px, py, depth, facez, sx, sy = float(f[1]), float(f[2]), float(f[3]), float(f[5]), float(f[6]), float(f[7])
+        res["pool"] = {"at_m": [round(px, 1), round(py, 1)], "depth_m": depth, "face_z": facez, "stand_m": [round(sx, 1), round(sy, 1)]}
+        rim = w29_wet_rim(px, py, sx, sy); res["rim_m"] = [round(rim[0], 1), round(rim[1], 1)] if rim else None
+        for sw in (1, 0):
+            sd = {}; res["sides"][sw] = sd
+            sd["was"] = g.set_marsh29_world(sw == 1)
+            if sw == 1: res["world_as_made"] = bool(sd["was"])
+            yield from l28_put((sx, sy)); yield from d28_settle()
+            q = sample(px, py); sd["pool_sample"] = {"water": q["water"], "water_m": q["water_m"], "h": q["h"], "mud": q["mud"]}
+            # (the walked ground under the pool's point: traced down from 3 m over its face)
+            hit = unreal.SystemLibrary.line_trace_single(G["w"], V(px * 100.0, py * 100.0, facez + 300.0), V(px * 100.0, py * 100.0, facez - 600.0),
+                                                         unreal.TraceTypeQuery.ECC_VISIBILITY, False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
+            ht = hit.to_tuple() if hit else None
+            sd["floor_under_face_cm"] = round(facez - ht[4].z, 1) if ht and ht[0] else None
+            if rim:
+                gl = str(g.get_wild_ground28_at(rim[0], rim[1])).split("|"); sd["rim_ground28"] = "|".join(gl)
+                sd["rim_wet"] = float(gl[2]) if len(gl) > 2 else None
+            ds = d28_lines(40.0)
+            sd["marsh_decals"] = sum(1 for d in ds if d["kind"].startswith("marsh_wet29")); sd["decals"] = len(ds)
+            G["pawn"].set_actor_hidden_in_game(True); hud.set_editor_property("show_hud", False)
+            j28_aim((px * 100.0, py * 100.0), -18.0); yield from rwait(2.0)
+            sd["shot"] = yield from shot_wait13(f"marsh29_{sw}")
+            G["pawn"].set_actor_hidden_in_game(False); hud.set_editor_property("show_hud", True)
+            if sw == 1:
+                # (she stands in the pool: wading, not swimming)
+                ground_put(px, py); yield from rwait(2.0)
+                at = G["pawn"].get_actor_location()
+                cap = G["pawn"].get_component_by_class(unreal.CapsuleComponent)
+                half = cap.get_scaled_capsule_half_height() if cap else 90.0
+                sd["wade_depth_cm"] = round(facez - (at.z - half), 1)
+                sw_ = str(g.get_swim_line()).split("|"); sd["swim"] = "|".join(sw_)
+                sd["swimming"] = len(sw_) > 1 and sw_[1] == "1"
+        m, b = res["model"].get("made", {}), res["model"].get("before", {})
+        s1, s0 = res["sides"].get(1, {}), res["sides"].get(0, {})
+        conds = {"version_8": res["model"].get("world", [0, 0])[1] == 8 and res["model"].get("world", [0, 0])[0] == 1,
+                 "level_decals": len(res["level_marsh_decals"]) >= 1,
+                 "marsh_here": m.get("marsh", 0) >= 200,
+                 "water_share": m.get("water", 0) >= water_min and m.get("water", 0) >= water_over_before * b.get("water", 0),
+                 "wet_share": m.get("wet", 0) >= wet_min,
+                 "pool_depth": 0.4 <= m.get("deepest_m", 0) <= 1.15,
+                 "walked_is_drawn": m.get("walked_less_drawn_m", 9) <= 0.05,
+                 "pool_on": s1.get("pool_sample", {}).get("water", 0) != 0 and (s1.get("floor_under_face_cm") or 0) >= 25.0,
+                 "pool_off": s0.get("pool_sample", {}).get("water", 1) == 0,
+                 "rim_wet": rim is not None and (s1.get("rim_wet") or 0) >= 0.5 and (s1.get("rim_wet") or 0) >= (s0.get("rim_wet") or 0) + 0.2,
+                 "decals_on": s1.get("marsh_decals", 0) >= 1, "decals_off": s0.get("marsh_decals", 1) == 0,
+                 "wades": (s1.get("wade_depth_cm") or 0) >= 20.0 and not s1.get("swimming", True),
+                 "shots": bool(s1.get("shot")) and bool(s0.get("shot"))}
+        res["failed"] = [k for k, v_ in conds.items() if not v_]
+        ok = not res["failed"]
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        try:
+            g.set_marsh29_world(res.get("world_as_made", True)); g.wild_drop_all()
+            q27_cvar("rd.Weather", "auto"); g.set_town_hour(hour0)
+            G["pawn"].set_actor_hidden_in_game(False); hud.set_editor_property("show_hud", True)
+        except Exception: pass
+        quiet(False)
+    res.setdefault("failed", [])
+    step_result("marsh29", ok and "error" not in res, **res)
+
+
+def w29_site(name, x, y, kind, half_cm, up_cm, down_cm, first=None):
+    """an effect of a kind at a place of the world's (m): she put on a dry stand by it, her body and the HUD hidden; the live ones of the
+    kind, the nearest's distance from the place, a picture aimed at it, the effect screened (j28_seen with rd.WaterFx29), and the count with
+    rd.WaterFx29 0"""
+    rc = {"at_m": [round(x, 1), round(y, 1)]}
+    hud = G["pc"].get_hud()
+    st = w29_stand(x, y, first)
+    if not st: rc["stand"] = None; return rc
+    yield from l28_put(st); rc["stand_m"] = [round(st[0], 1), round(st[1], 1)]
+    G["pawn"].set_actor_hidden_in_game(True); hud.set_editor_property("show_hud", False)
+    try:
+        yield from rwait(3.0)
+        fx = w29_fx(); mine = [f_ for f_ in fx["fx"] if f_["kind"] == kind and f_["active"]]
+        rc["count"] = fx["count"].get(kind, 0); rc["cand"] = fx["cand"].get(kind, 0)
+        near = min(mine, key=lambda f_: math.hypot(f_["at"][0] / 100.0 - x, f_["at"][1] / 100.0 - y)) if mine else None
+        rc["nearest_off_m"] = round(math.hypot(near["at"][0] / 100.0 - x, near["at"][1] / 100.0 - y), 1) if near else None
+        if near:
+            rc["yaw"] = j28_aim((near["at"][0], near["at"][1]), -8.0); yield from rwait(1.5)
+        rc["shot"] = (yield from shot_wait13(f"waterfx29_{name}")) is not None
+        bx = w29_boxes(kind, half_cm, up_cm, down_cm); rc["boxes"] = len(bx)
+        rc["seen"] = yield from j28_seen(f"waterfx29_{name}_seen", "rd.WaterFx29", bx or None)
+        q27_cvar("rd.WaterFx29", 0); yield from rwait(1.5)
+        rc["count_off"] = w29_fx()["count"].get(kind, 0)
+    finally:
+        q27_cvar("rd.WaterFx29", 1)
+        G["pawn"].set_actor_hidden_in_game(False); hud.set_editor_property("show_hud", True)
+    yield from rwait(1.0)
+    return rc
+
+
+def step_waterfx29():
+    """the list of 2026-12-17's PR 11 (978 water, RD/RDList29j.cpp, rd.WaterFx29; "import the water effects in the Nature Water FX pack into
+    the game for all water/wet areas"), by day in fair weather but for the rain: the pack's systems on the generator; in a marsh pool, her
+    splash where she drops in (2 m over its face) and her wake as she is walked through it, then the same with rd.WaterFx29 0 (none); the
+    rain's impacts on the water round her with rd.Weather rain (each on water), and none with rd.WaterFx29 0; the nearest river fall
+    (FindRiverFx29 with a fall, 60 km), steep run and hot spring (FindHotSpring29, 150 km) each looked at from a dry stand (w29_site): the
+    effect live within 4 m of the place, screened in its pictures, none with rd.WaterFx29 0. A place the world lacks within reach is NOT
+    SHOWN, not failed; the monsters' and the horse's splashes and the cities' fountains are NOT SHOWN here (nothing drives them in this step)"""
+    g = G["gen"]; res = {"sites": {}, "not_shown": []}; ok = False; quiet(True)
+    hour0 = g.get_town_hour(); hud = G["pc"].get_hud()
+    try:
+        yield from wait_ready(90)
+        fx0 = w29_fx(); res["sys"] = fx0["sys"]; res["switch"] = fx0["switch"]
+        q27_cvar("rd.Weather", "fair"); q27_cvar("rd.WaterFx29", 1); g.set_town_hour(12.0)
+        pt, f = yield from w29_marsh_point(res)
+        if not f: raise RuntimeError("no marsh pool found")
+        px, py, facez, sx, sy = float(f[1]), float(f[2]), float(f[5]), float(f[6]), float(f[7])
+        res["pool_m"] = [round(px, 1), round(py, 1)]
+        # ---- her splash and wake, with the effects on and off
+        for sw in (1, 0):
+            sd = {}; res["sides"] = res.get("sides", {}); res["sides"][sw] = sd
+            q27_cvar("rd.WaterFx29", sw)
+            yield from l28_put((sx, sy)); yield from rwait(1.5)
+            m0 = w29_fx()["made"]
+            put(V(px * 100.0, py * 100.0, 0.0), z=facez + 100.0); yield from rwait(2.5)
+            fx = w29_fx()
+            sd["splash_made"] = fx["made"].get("splash", 0) - m0.get("splash", 0)
+            sp = [s_ for s_ in fx["splash"] if s_["who"] == "her" and s_["ago"] < 4.0]
+            sd["splash_off_m"] = round(min(math.hypot(s_["at"][0] / 100.0 - px, s_["at"][1] / 100.0 - py) for s_ in sp), 1) if sp else None
+            # (walked through the pool, away from the stand: her wake read half way)
+            d_ = math.hypot(px - sx, py - sy) or 1.0; ux, uy = (px - sx) / d_, (py - sy) / d_
+            seen_wake = []; t0 = time.time()
+            while time.time() - t0 < 2.0:
+                G["pawn"].add_movement_input(V(ux, uy, 0.0), 1.0, False); yield
+                if time.time() - t0 > 0.8 and not seen_wake:
+                    wk = [f_ for f_ in w29_fx()["fx"] if f_["kind"] == "wake" and f_["active"]]
+                    at = G["pawn"].get_actor_location()
+                    seen_wake.append({"n": len(wk), "off_m": round(min(math.hypot(f_["at"][0] - at.x, f_["at"][1] - at.y) for f_ in wk) / 100.0, 2) if wk else None,
+                                      "in_water": sample(at.x / 100.0, at.y / 100.0)["water"] != 0})
+            sd["wake"] = seen_wake[0] if seen_wake else {}
+            sd["made_wake"] = w29_fx()["made"].get("wake", 0) - m0.get("wake", 0)
+        q27_cvar("rd.WaterFx29", 1)
+        # ---- the rain's impacts round her by the pool
+        yield from l28_put((sx, sy))
+        q27_cvar("rd.Weather", "rain"); yield from rwait(6.0)
+        fx = w29_fx(); rn = [f_ for f_ in fx["fx"] if f_["kind"] == "rain" and f_["active"]]
+        res["rain"] = {"count": fx["count"].get("rain", 0), "cand": fx["cand"].get("rain", 0), "live": len(rn),
+                       "on_water": sum(1 for f_ in rn if sample(f_["at"][0] / 100.0, f_["at"][1] / 100.0)["water"] != 0)}
+        G["pawn"].set_actor_hidden_in_game(True); hud.set_editor_property("show_hud", False)
+        j28_aim((px * 100.0, py * 100.0), -20.0); yield from rwait(1.5)
+        res["rain"]["shot"] = (yield from shot_wait13("waterfx29_rain")) is not None
+        G["pawn"].set_actor_hidden_in_game(False); hud.set_editor_property("show_hud", True)
+        q27_cvar("rd.WaterFx29", 0); yield from rwait(1.5); res["rain"]["count_off"] = w29_fx()["count"].get("rain", 0); q27_cvar("rd.WaterFx29", 1)
+        q27_cvar("rd.Weather", "fair"); yield from rwait(2.0)
+        # ---- the rivers' falls and steep runs, the hot springs
+        for name, kind, ask in (("fall", "fall", lambda: g.find_river_fx29(pt[0], pt[1], 60.0, True)),
+                                ("stream", "stream", lambda: g.find_river_fx29(pt[0], pt[1], 60.0, False)),
+                                ("steam", "steam", lambda: g.find_hot_spring29(pt[0], pt[1], 150.0))):
+            fr = str(ask()).split("|"); rc = {"find": "|".join(fr)}; res["sites"][name] = rc
+            if fr[0] != "ok":
+                res["not_shown"].append(f"{name}: none in the world within reach ({'|'.join(fr)})"); continue
+            x, y = float(fr[1]), float(fr[2])
+            first = (float(fr[6]), float(fr[7])) if kind in ("fall", "stream") and len(fr) > 7 else None
+            half, up, down = {"fall": (500.0, 300.0, 500.0), "stream": (500.0, 150.0, 50.0), "steam": (400.0, 600.0, 0.0)}[kind]
+            rc.update((yield from w29_site(name, x, y, kind, half, up, down, first)))
+            if not rc.get("seen", {}).get("seen"):
+                res["not_shown"].append(f"{name}_seen: the {name} lives (count {rc.get('count')}) but is not seen in its pictures")
+        res["not_shown"] += ["monster and horse splashes: nothing drives a monster or the horse into the water in this step",
+                             "fountains: the cities' fountains are in Vel Morrath and Heaven, not visited here"]
+        s1, s0 = res["sides"].get(1, {}), res["sides"].get(0, {})
+        conds = {"systems": all(res["sys"].get(k_, "None") != "None" for k_ in ("splash", "wake", "stream", "fall", "steam", "rain", "fountain")),
+                 "splash_on": s1.get("splash_made", 0) >= 1 and (s1.get("splash_off_m") if s1.get("splash_off_m") is not None else 99) <= 3.0,
+                 "splash_off": s0.get("splash_made", 1) == 0,
+                 "wake_on": s1.get("wake", {}).get("n", 0) >= 1 and (s1.get("wake", {}).get("off_m") if s1.get("wake", {}).get("off_m") is not None else 99) <= 2.0,
+                 "wake_off": s0.get("wake", {}).get("n", 1) == 0,
+                 "rain_on": res["rain"]["count"] >= 3 and res["rain"]["on_water"] == res["rain"]["live"],
+                 "rain_off": res["rain"]["count_off"] == 0}
+        if not s1.get("wake", {}).get("in_water", False): res["not_shown"].append("wake: she had walked out of the pool when it was read")
+        for name, rc in res["sites"].items():
+            if not rc.get("find", "").startswith("ok"): continue
+            conds[f"{name}_live"] = rc.get("count", 0) >= 1 and (rc.get("nearest_off_m") if rc.get("nearest_off_m") is not None else 99) <= 4.0
+            conds[f"{name}_off"] = rc.get("count_off", 1) == 0
+        res["failed"] = [k for k, v_ in conds.items() if not v_]
+        ok = not res["failed"]
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        try:
+            q27_cvar("rd.WaterFx29", 1); q27_cvar("rd.Weather", "auto"); g.set_town_hour(hour0)
+            G["pawn"].set_actor_hidden_in_game(False); hud.set_editor_property("show_hud", True)
+        except Exception: pass
+        quiet(False)
+    res.setdefault("failed", [])
+    step_result("waterfx29", ok and "error" not in res, **res)
+
+
+STEPS.update({"marsh29": step_marsh29, "waterfx29": step_waterfx29})

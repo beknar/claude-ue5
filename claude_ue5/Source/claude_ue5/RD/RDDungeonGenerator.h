@@ -6681,6 +6681,82 @@ public:
 	FString PlaceState27 = TEXT("none");
 	/** a save made before the tier was kept: its tier read from its game once, by its slot and its head's line */
 	mutable TMap<FString, TPair<FString, int32>> SaveTierCache27;
+
+public:
+	// ================================================================================================ the list of 2026-12-17, PR 11
+	// (RDList29j.cpp): the marshes wet (the world's pools, FRDWildWorld::MarshPools29, rd.Marsh29) and the Nature Water FX pack's
+	// systems at the wilds' water (rd.WaterFx29; 978 water writes them)
+	/** the pack's systems by use: a splash where she, a monster or the horse comes into water (NS_Impact_Medium; a hard fall or the
+	 *  horse NS_Impact_Large), her wake (NS_Wake_Small) and the horse's (NS_Wake_Medium), the rivers' steep runs (NS_Stream_Medium),
+	 *  their falls of WaterFallDrop29 or more (NS_Waterfall_Medium; NS_Waterfall_Large for a wide or tall one), the hot springs' steam
+	 *  (NS_Geyser_Small), the rain's impacts on the water near her (NS_Impact_Small), the cities' fountains (NS_Fountain_1) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") TObjectPtr<UNiagaraSystem> WaterSplash29 = nullptr;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") TObjectPtr<UNiagaraSystem> WaterSplashBig29 = nullptr;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") TObjectPtr<UNiagaraSystem> WaterWake29 = nullptr;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") TObjectPtr<UNiagaraSystem> WaterWakeHorse29 = nullptr;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") TObjectPtr<UNiagaraSystem> WaterStream29 = nullptr;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") TObjectPtr<UNiagaraSystem> WaterFall29 = nullptr;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") TObjectPtr<UNiagaraSystem> WaterFallBig29 = nullptr;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") TObjectPtr<UNiagaraSystem> WaterSteam29 = nullptr;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") TObjectPtr<UNiagaraSystem> WaterRain29 = nullptr;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") TObjectPtr<UNiagaraSystem> WaterFountain29 = nullptr;
+	/** the numbers: how far from her the rivers', springs' and fountains' effects live (m), how many of each at most, a fall's least
+	 *  drop within a 12 m run (m), a steep run's least slope, the rain's reach (m), its least strength (SkyRain) and its impacts at
+	 *  once, each use's scale, a fountain's spray at this share of its piece's height */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") float WaterFxReach29 = 150.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") int32 WaterStreamMax29 = 8;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") int32 WaterFallMax29 = 3;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") int32 WaterSteamMax29 = 4;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") int32 WaterRainMax29 = 12;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") float WaterFallDrop29 = 2.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") float WaterStreamSlope29 = 0.035f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") float WaterRainReach29 = 25.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") float WaterRainMin29 = 0.3f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") float WaterSplashScale29 = 1.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") float WaterWakeScale29 = 1.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") float WaterStreamScale29 = 1.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") float WaterFallScale29 = 1.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") float WaterSteamScale29 = 1.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") float WaterRainScale29 = 0.5f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") float WaterFountainScale29 = 1.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") float WaterFountainZ29 = 0.8f;
+	/** a splash of the pack's at a point of the water's face (Hard 0 to 1: how hard she fell in; bBig: the horse); six a second at
+	 *  most, none farther than 60 m from her; Who for the test's lines */
+	void WaterFxSplash29(const FVector& At, float Hard, bool bBig, FName Who = FName(TEXT("her")));
+	/** every wild tick (TickWild11): the wakes each frame; the rivers', springs', rain's and fountains' effects and the monsters'
+	 *  and horse's splashes every 0.35 s, from a pool of components */
+	void TickWaterFx29(float Dt, const FVector& Her);
+	/** tests: "switch|<rd.WaterFx29>|<rd.Marsh29>|<the world's bMarsh29>", "sys|<use>|<asset>", "fx|<kind>|<x>|<y>|<z>|<d m>|<active>|<shown>|<scale>|<yaw>"
+	 *  for every live one (the wakes' too), "count|<kind>|<n>", "cand|<kind>|<n>" (before the caps), "made|<kind>|<n>",
+	 *  "splash|<who>|<x>|<y>|<z>|<s ago>" for the last 16 */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") TArray<FString> GetWaterFx29Lines() const;
+	/** tests: the marsh round a point (m) on a grid, as the world was made and with the marshes of before (FRDWNoMarsh29): "world|<bMarsh29>|<version>",
+	 *  "marsh29|made|before, <samples>|<marsh samples>|<water share>|<pool share>|<wet share (0.3 or more)>|<wet mean>|<deepest pool m>|<walked less drawn, largest m>" (shares of the marsh samples) */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List29") TArray<FString> GetMarsh29Lines(float Xm, float Ym, float RadiusM, float StepM) const;
+	/** tests: the nearest marsh pool 0.3 m deep or more within RadiusM of a point (m): "ok|<x>|<y>|<depth m>|<dist m>|<face z cm>|<stand x>|<stand y>"
+	 *  (a dry point 3 m back from its edge toward the point asked), or "none" */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List29") FString FindMarshPool29(float Xm, float Ym, float RadiusM) const;
+	/** tests: the nearest river fall (bFall) or steep run within MaxKm of a point (m), drawn water out of the towns:
+	 *  "ok|<x>|<y>|<drop m>|<slope>|<width m>|<dir x>|<dir y>|<km>" or "none|<runs looked at>" */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List29") FString FindRiverFx29(float Xm, float Ym, float MaxKm, bool bFall) const;
+	/** tests: the nearest hot spring within MaxKm: "ok|<x>|<y>|<face z cm>|<radius m>|<km>" or "none" */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List29") FString FindHotSpring29(float Xm, float Ym, float MaxKm) const;
+	/** tests: the world's marsh pools on or off where she plays (the flag rd.Marsh29 set when the world was made); the chunks are to
+	 *  be dropped and made again after it (wild_drop_all). The previous value */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List29") bool SetMarsh29World(bool bOn);
+private:
+	UPROPERTY(Transient) TArray<TObjectPtr<class UNiagaraComponent>> WaterFxPool29;
+	UPROPERTY(Transient) TObjectPtr<class UNiagaraComponent> WaterWakeComp29;
+	UPROPERTY(Transient) TObjectPtr<class UNiagaraComponent> WaterWakeHorseComp29;
+	TArray<uint64> WaterFxKey29;
+	TArray<FName> WaterFxKind29;
+	TMap<FName, int32> WaterFxMade29, WaterFxCand29;
+	struct FRDSplash29 { FName Who; FVector At = FVector::ZeroVector; float T = 0.f; };
+	TArray<FRDSplash29> WaterSplashes29;
+	TSet<TWeakObjectPtr<class ARDMonster>> MonstersWet29;
+	float WaterFxClock29 = 0.f;
+	bool bHorseWet29 = false;
+	FVector HorseWas29 = FVector::ZeroVector;
 };
 
 /** the list of 2026-12-09, PR 3 (RDList26c.cpp): a town torch's light (tagged by AddTorch, or in a build saved before it by its colour and
