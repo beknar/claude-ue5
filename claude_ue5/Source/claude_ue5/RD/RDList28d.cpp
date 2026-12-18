@@ -128,6 +128,7 @@ FRDWGroundLayers28 RDWildGround28Weights(const FRDWildWorld& W, const FRDWSample
 		const float N = FMath::Clamp(0.5f + 0.5f * FRDWildWorld::Fbm(X, Y, 1.0 / 31.0, 3, W.Seed + 2802u), 0.f, 1.f);
 		Jg = RDL28dSmooth(0.35f, 0.8f, Q.Jungle28) * FMath::Lerp(0.35f, 1.f, RDL28dSmooth(0.3f, 0.7f, N));
 	}
+	Jg = FMath::Max(Jg, Q.Marsh29);          // (the list of 2026-12-17, PR 11: the marshes' wet spots and pools' rims, RDList29j.cpp)
 	L.Wet = FMath::Max(Bank * 0.95f, Jg) * RoadOff * (1.f - FMath::Clamp(Q.Cobble, 0.f, 1.f)) * (1.f - Q.Lava) * (1.f - 0.7f * Q.Sand);
 	// ---- tilled soil: a field's ground (its rows' soil share is the material's), a fallow field's; not a burned one
 	if (Q.Field > 0.f && Q.FieldStage != 3 && (Q.FieldCrop >= 0 || Q.FieldStage == 2))

@@ -55,7 +55,7 @@ float FRDWildWorld::DrainDepth28(double X, double Y) const
 }
 
 // ------------------------------------------------------------------------------------------------ the tests' reads (888 world28)
-int32 ARDDungeonGenerator::GetWorldVersion28() const { return URDSaveGame::WorldVersion; }
+int32 ARDDungeonGenerator::GetWorldVersion28() const { return WildWorldVersion29(); }          // (the list of 2026-12-17, PR 11's review: 7 for a world made without the marshes' pools)
 
 int32 ARDDungeonGenerator::GetSlotWorldVersion28(const FString& Slot) const
 {

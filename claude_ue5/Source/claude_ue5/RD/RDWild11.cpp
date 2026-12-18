@@ -165,6 +165,7 @@ void ARDDungeonGenerator::TickWild11(float Dt, const FVector& Her)
 				if (UNiagaraComponent* C = UNiagaraFunctionLibrary::SpawnSystemAtLocation(this, WaterSplashFx, LastSplashAt, FRotator::ZeroRotator, FVector(WaterSplashScale * (0.7f + 0.8f * Hard)), true, true, ENCPoolMethod::None))
 					WaterFxMade.Add({ C, WaterFxLife });
 			PlaySoundAt(TEXT("Player.Splash"), LastSplashAt);
+			WaterFxSplash29(LastSplashAt, Hard, false);          // (the list of 2026-12-17, PR 11: Nature Water FX's splash, RDList29j.cpp)
 			MakeWaterRing(LastSplashAt, WaterRingRadius.X * 1.5f, WaterRingRadius.Y * (1.6f + Hard), WaterRingLife * 1.4f, 1.f);
 			AddWaterRipple(LastSplashAt, 0.7f + 0.3f * Hard);          // (2026-11-12: the water's own face displaced round her)
 			++WaterSplashes; WaterWakeClock = 0.f;
@@ -201,6 +202,7 @@ void ARDDungeonGenerator::TickWild11(float Dt, const FVector& Her)
 		}
 	}
 	TickWaterRings(Dt);
+	TickWaterFx29(Dt, Her);          // (the list of 2026-12-17, PR 11: the pack's wakes, streams, falls, steam and rain on the water, RDList29j.cpp)
 	for (int32 I = WaterFxMade.Num() - 1; I >= 0; --I)
 	{
 		WaterFxMade[I].Value -= Dt;
