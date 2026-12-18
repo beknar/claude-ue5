@@ -51,8 +51,8 @@ DEFINE_LOG_CATEGORY_STATIC(LogRDList29h, Log, All);
 
 namespace
 {
-	TAutoConsoleVariable<int32> CVarRDDusk29(TEXT("rd.Dusk29"), 1,
-		TEXT("The list of 2026-12-17 (PR 9): the town square at dawn and dusk: 1 the low sun's shadow cache kept steady while it turns (rd.Dusk29Sun) and the still clutter's shadows cached (rd.Dusk29Clutter); 0 everything as before; -RDDusk29=<n> on the command line"));
+	TAutoConsoleVariable<int32> CVarRDDusk29(TEXT("rd.Dusk29"), 0,
+		TEXT("The list of 2026-12-17 (PR 9): the town square at dawn and dusk: 1 the low sun's shadow cache kept steady while it turns (rd.Dusk29Sun) and the still clutter's shadows cached (rd.Dusk29Clutter); 0 everything as before (the default: its gain NOT SHOWN in the editor, PR #282's review; the Shipping package's by-hour measure decides); -RDDusk29=<n> on the command line"));
 	TAutoConsoleVariable<int32> CVarRDDusk29Sun(TEXT("rd.Dusk29Sun"), 1,
 		TEXT("rd.Dusk29: the low sun (under rd.Dusk29SunLow) turning inside a town's walls: 0 as before; 1 r.Shadow.Virtual.Cache.ForceInvalidateDirectional 1 while it turns (every frame drawn the one way, not two heavy frames a turn; the look unchanged); 2 the sun turned only every rd.Dusk29SunStep s (its shadows step: for measuring only); -RDDusk29Sun=<n> on the command line"));
 	TAutoConsoleVariable<float> CVarRDDusk29SunLow(TEXT("rd.Dusk29SunLow"), 30.f,
