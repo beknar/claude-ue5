@@ -278,10 +278,16 @@ void ARDDungeonGenerator::WildKitBuilding(ARDWildChunk* C, const FRDWildPlace& P
 		WildFarmInstance(C, Rec, Ms, W, bCollide, Mat, bUnseen);
 		return true;
 	};
+	// (the list of 2026-12-17, PR 4: its walls, gables and doorways stop a lock's sound (their batches tagged, RDList29c.cpp); its floor, roof,
+	// pillars and furniture do not)
+	const FName WallPn29[] = { Pn(TEXT("Wall")), Pn(TEXT("WallWindow")), Pn(TEXT("Doorway")), Pn(TEXT("GableNeg")), Pn(TEXT("GablePos")) };
 	auto Put = [&](FName Name, const FTransform& T) -> bool
 	{
 		const FRDPiece* Pc = Piece(Name);
-		return Pc && Pc->Mesh && Mesh(Pc->Mesh, Pc->Adjust * T, Pc->bCollision, Pc->Material);
+		if (!Pc || !Pc->Mesh) return false;
+		UInstancedStaticMeshComponent* Is29 = WildFarmInstance(C, Rec, Pc->Mesh, Pc->Adjust * T, Pc->bCollision, Pc->Material);
+		for (const FName& Wn : WallPn29) if (Is29 && Name == Wn) { Is29->ComponentTags.AddUnique(TEXT("RDWall29")); break; }
+		return true;
 	};
 	// (the user's of 2026-11-29, piece 3: the farm's batches as the building begins, its shell the instances added up to its furniture)
 	TMap<FString, int32> Snap19;
@@ -293,7 +299,9 @@ void ARDDungeonGenerator::WildKitBuilding(ARDWildChunk* C, const FRDWildPlace& P
 		if (!Pc || !Pc->Mesh) return;
 		const FTransform L = Pc->Adjust * T;
 		const FBox B = Pc->Mesh->GetBoundingBox();
-		Mesh(RDWF11Cube(), FTransform(L.GetRotation(), L.TransformPosition(B.GetCenter()), B.GetSize() * L.GetScale3D() / 100.f), true, nullptr, true);
+		// (the list of 2026-12-17, PR 4: a window wall's collider is its wall to a lock's sound, RDList29c.cpp)
+		if (UInstancedStaticMeshComponent* Is29 = WildFarmInstance(C, Rec, RDWF11Cube(), FTransform(L.GetRotation(), L.TransformPosition(B.GetCenter()), B.GetSize() * L.GetScale3D() / 100.f), true, nullptr, true))
+			Is29->ComponentTags.AddUnique(TEXT("RDWall29"));
 	};
 	// a wall piece: its middle on the wall's line, its outside +X
 	auto WallT = [&](const FVector2D& Pl, const FVector2D& Out, float Z)
@@ -397,6 +405,7 @@ void ARDDungeonGenerator::WildKitBuilding(ARDWildChunk* C, const FRDWildPlace& P
 		Leaf->SetupAttachment(Pv);
 		Leaf->SetRelativeTransform(Dl->Adjust);
 		if (Dp->Material) Leaf->SetMaterial(0, Dp->Material);
+		Leaf->ComponentTags.Add(TEXT("RDWall29"));          // (the list of 2026-12-17, PR 4: a shut door stops a lock's sound, RDList29c.cpp)
 		Leaf->RegisterComponent();
 		C->PlaceProps.Add(Leaf);
 		Keep(Bd); Keep(Pv); Keep(Leaf);
@@ -716,6 +725,7 @@ void ARDDungeonGenerator::SpawnWildFarm11(ARDWildChunk* C, const FRDWildPlace& P
 	FRDFarmLayout28 L28;
 	FRDWildFarmRec Rec; Rec.Id = P.Id; Rec.Name = P.Name; Rec.At = P.At; Rec.Yaw = P.Yaw; Rec.Chunk = C; Rec.Design = Design;
 	Rec.Door0 = C->Doors.Num(); Rec.House0 = C->Houses.Num(); Rec.Clear0 = C->Clears.Num();
+	Rec.Step0_29 = C->Steps29.Num(); Rec.Stair0_29 = C->Stairs29.Num();          // (the list of 2026-12-17, PR 4: its steps and flights, RDList29c.cpp)
 	auto Keep = [&](UActorComponent* X) { if (X) Rec.Comps.Add(X); };
 	auto ScaleOf = [&](const UStaticMesh* M) { const float* Ks = WildPieceScale.Find(FName(*M->GetName())); return Ks ? *Ks : 1.f; };
 	// (a piece at a transform relative to the chunk's corner: an instance of the farm's batch of its mesh)
@@ -885,6 +895,7 @@ void ARDDungeonGenerator::SpawnWildFarm11(ARDWildChunk* C, const FRDWildPlace& P
 		const FString K = Pt.Kind.ToString();
 		if (K == TEXT("house") || K == TEXT("barn") || K == TEXT("shed") || K == TEXT("coop") || K == TEXT("granary"))
 		{
+			const int32 Steps0_29 = C->Steps29.Num();          // (the list of 2026-12-17, PR 4: this building's own steps from here, RDList29c.cpp)
 			WildKitBuilding(C, P, Pt, Pi, Rec);
 			// (where its door is, for the family's places: 1.8 m before the +X wall, at the door's place across it (PR #49's review))
 			const float Hx = FMath::Clamp(Pt.Nx, 2, 6) * TileSize * 0.5f / 100.f, Dy = RDWF11DoorY(Pt.Kind, Pt.Ny, TileSize) / 100.f;
@@ -900,7 +911,7 @@ void ARDDungeonGenerator::SpawnWildFarm11(ARDWildChunk* C, const FRDWildPlace& P
 				HouseDoorPt = FVector(Dw.X * 100.0, Dw.Y * 100.0, WildGroundZ(FVector(Dw.X * 100.0, Dw.Y * 100.0, 0.0)));
 				HouseInPt = FVector(Iw.X * 100.0, Iw.Y * 100.0, Rec.HouseFloor14);
 				HouseOut14 = FVector(Fw.X, Fw.Y, 0.f);
-				{ const FVector2D Ow29 = RDWF11At(P, Door.X, Door.Y) - RDWF11At(P, Door.X - Fw.X, Door.Y - Fw.Y); HouseDoorPt = WildStairFoot29(C, HouseDoorPt, FVector(Ow29.X, Ow29.Y, 0.f)); }          // (the list of 2026-12-17, PR 4: past its flight's foot (the way out turned by the farm's yaw), RDList29c.cpp)
+				{ const FVector2D Ow29 = RDWF11At(P, Door.X, Door.Y) - RDWF11At(P, Door.X - Fw.X, Door.Y - Fw.Y); HouseDoorPt = WildStairFoot29(C, HouseDoorPt, FVector(Ow29.X, Ow29.Y, 0.f), Steps0_29); }          // (the list of 2026-12-17, PR 4: past its flight's foot (the way out turned by the farm's yaw), RDList29c.cpp)
 			}
 			if (K == TEXT("barn") && BarnDoor.X > 1e8f) BarnDoor = Door;
 		}
@@ -1011,6 +1022,7 @@ void ARDDungeonGenerator::SpawnWildFarm11(ARDWildChunk* C, const FRDWildPlace& P
 	// clears among the farm's own)
 	if (bF28) LayWildFarm28(C, P, Rec, L28);
 	Rec.Door1 = C->Doors.Num(); Rec.House1 = C->Houses.Num(); Rec.Clear1 = C->Clears.Num();
+	Rec.Step1_29 = C->Steps29.Num(); Rec.Stair1_29 = C->Stairs29.Num();
 	// ---- the family (the old layout's): the farmer at a sown plot's edge, the farmwife at the first pen's gate, a farmhand before
 	// the barn's door, a child by the well (or the house's door)
 	TArray<int32> Men, Women, Kids;
@@ -1106,12 +1118,16 @@ bool ARDDungeonGenerator::RemoveWildFarm(int32 Id)
 		if (F.Clear1 <= C->Clears.Num() && F.Clear0 < F.Clear1) C->Clears.RemoveAt(F.Clear0, F.Clear1 - F.Clear0);
 		if (F.House1 <= C->Houses.Num() && F.House0 < F.House1) C->Houses.RemoveAt(F.House0, F.House1 - F.House0);
 		if (F.Door1 <= C->Doors.Num() && F.Door0 < F.Door1) C->Doors.RemoveAt(F.Door0, F.Door1 - F.Door0);
+		// (the list of 2026-12-17, PR 4: its step cubes and flights (PR #288's review: left, a design laid after it at the same spot found them))
+		if (F.Step1_29 <= C->Steps29.Num() && F.Step0_29 < F.Step1_29) C->Steps29.RemoveAt(F.Step0_29, F.Step1_29 - F.Step0_29);
+		if (F.Stair1_29 <= C->Stairs29.Num() && F.Stair0_29 < F.Stair1_29) C->Stairs29.RemoveAt(F.Stair0_29, F.Stair1_29 - F.Stair0_29);
 		// (the ranges of the chunk's other farms after it move down with what was taken out (PR #49's review))
 		for (FRDWildFarmRec& O : WildFarms)
 		{
 			if (&O == &F || O.Chunk.Get() != C) continue;
 			auto Shift = [](int32& A, int32& B, int32 A0, int32 B0) { const int32 N = B0 - A0; if (N > 0 && A >= B0) { A -= N; B -= N; } };
 			Shift(O.Clear0, O.Clear1, F.Clear0, F.Clear1); Shift(O.House0, O.House1, F.House0, F.House1); Shift(O.Door0, O.Door1, F.Door0, F.Door1);
+			Shift(O.Step0_29, O.Step1_29, F.Step0_29, F.Step1_29); Shift(O.Stair0_29, O.Stair1_29, F.Stair0_29, F.Stair1_29);
 		}
 		// (the list of 2026-11-20: its hearth's crackle goes with its fire (PR #98's review))
 		for (const TWeakObjectPtr<UActorComponent>& W : F.Comps)

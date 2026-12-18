@@ -54,6 +54,7 @@ bool ARDDungeonGenerator::FitWildHouse(ARDWildChunk* C, UStaticMeshComponent* Sm
 	if (!bWildHouseInsides || !C || !Sm || !Sm->GetStaticMesh()) return false;
 	const FRDWildHouse* H = WildHouses.FindByPredicate([&](const FRDWildHouse& X) { return X.Mesh == Sm->GetStaticMesh(); });
 	if (!H) return false;
+	Sm->ComponentTags.AddUnique(TEXT("RDWall29"));          // (the list of 2026-12-17, PR 4: its walls stop a lock's sound, RDList29c.cpp)
 	FRandomStream R((int32)Salt);
 	const int32 Before = C->PlaceProps.Num();
 	const float Sc = Sm->GetComponentScale().X;
@@ -119,6 +120,7 @@ bool ARDDungeonGenerator::FitWildHouse(ARDWildChunk* C, UStaticMeshComponent* Sm
 		UStaticMeshComponent* L = NewObject<UStaticMeshComponent>(C);
 		L->SetStaticMesh(D.Leaf);
 		L->SetupAttachment(Pv);
+		L->ComponentTags.Add(TEXT("RDWall29"));          // (the list of 2026-12-17, PR 4: a shut door stops a lock's sound, RDList29c.cpp)
 		L->RegisterComponent();
 		C->PlaceProps.Add(L);
 		// (a door on an X wall: the outward way, the swing, the steps and the back wall are read from it (PR #43's review); the list
@@ -149,8 +151,10 @@ bool ARDDungeonGenerator::FitWildHouse(ARDWildChunk* C, UStaticMeshComponent* Sm
 		{
 			const FVector Ow = Dr.Out.GetSafeNormal2D(), Out = Dr.At + Ow * 140.f, In = Dr.At - Ow * 160.f;
 			Rec.DoorOut15 = FVector(Out.X, Out.Y, WildGroundZ(Out)); Rec.DoorIn15 = FVector(In.X, In.Y, Base + 1.f); Rec.bDoor15 = true;
+			Rec.DoorFoot29 = Rec.DoorOut15;
 		}
 		++Rec.Doors;
+		const int32 Steps0_29 = C->Steps29.Num();          // (the list of 2026-12-17, PR 4: this door's own steps from here, RDList29c.cpp)
 		// (a step or two before a door where the ground outside lies lower than the sill)
 		const FVector Fr = T.TransformPosition(D.Pivot + Lead + Outw * (60.f / Sc));
 		const float Drop = Base - WildGroundZ(Fr);
@@ -172,7 +176,9 @@ bool ARDDungeonGenerator::FitWildHouse(ARDWildChunk* C, UStaticMeshComponent* Sm
 				if (St29) NoteWildStep29(C, St29->GetComponentTransform(), St29->GetStaticMesh());          // (the list of 2026-12-17, PR 4: each step recorded, RDList29c.cpp)
 			}
 		}
-		if (Rec.Doors == 1) Rec.DoorOut15 = WildStairFoot29(C, Rec.DoorOut15, Dr.Out);          // (the list of 2026-12-17, PR 4: the first door's point past its flight's foot, RDList29c.cpp)
+		// (the list of 2026-12-17, PR 4: the household's walk point past the first door's own flight's foot; the door point kept for its lamp
+		// (PR #288's review: moved, the lamp hung in the air before the steps), RDList29c.cpp)
+		if (Rec.Doors == 1) Rec.DoorFoot29 = WildStairFoot29(C, Rec.DoorOut15, Dr.Out, Steps0_29);
 	}
 	if (!bInside) { C->Houses.Add(Rec); return true; }
 	// ---- the plinth: stone from the floor down to the lowest ground under the house, where the ground falls away

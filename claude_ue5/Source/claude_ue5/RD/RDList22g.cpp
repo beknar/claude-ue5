@@ -526,9 +526,13 @@ void ARDDungeonGenerator::LayVillageWork22(ARDWildChunk* C, const FRDWildPlace& 
 		for (const ARDWildChunk::FHouse& Hs : C->Houses)
 		{
 			if (!Hs.bDoor15) continue;
-			const FVector2D Dd = FVector2D(Hs.DoorOut15) / 100.f - Q;
-			const float Ex = FMath::Max(FMath::Abs(FVector2D::DotProduct(Dd, Ux)) - HxM, 0.f), Ey = FMath::Max(FMath::Abs(FVector2D::DotProduct(Dd, Uy)) - HyM, 0.f);
-			Best = FMath::Min(Best, FMath::Sqrt(Ex * Ex + Ey * Ey));
+			// (the list of 2026-12-17, PR 4: the door's point and its household's walk point past its flight (the same with no flight))
+			for (const FVector& Dp : { Hs.DoorOut15, Hs.DoorFoot29.IsZero() ? Hs.DoorOut15 : Hs.DoorFoot29 })
+			{
+				const FVector2D Dd = FVector2D(Dp) / 100.f - Q;
+				const float Ex = FMath::Max(FMath::Abs(FVector2D::DotProduct(Dd, Ux)) - HxM, 0.f), Ey = FMath::Max(FMath::Abs(FVector2D::DotProduct(Dd, Uy)) - HyM, 0.f);
+				Best = FMath::Min(Best, FMath::Sqrt(Ex * Ex + Ey * Ey));
+			}
 		}
 		return Best;
 	};

@@ -8,18 +8,25 @@
 //    notice a player stealing something": the cause was RDList14i.cpp's AlertWildFolk14, its bHeard (line 120): every person within
 //    WildHearCm14 (30 m) of the box heard a pick or a break, a plain 3D distance with no trace, through any wall and shut door, indoors or
 //    in bed (only its seeing traced a line). Now a pick is heard within 3 m and a break within WildHearCm14, each traced from the lock to
-//    the listener's ear on the wild pieces' collision (static and dynamic, the people, animals and piles passed over, the box's own parts
-//    left out): one wall or shut door between halves the reach, two stop it. A point inside a Closed Structures building's lifted inside
-//    (20 km up) is traced at the ground, through its shell's walls and door (rd.Hear29).
+//    the listener's ear, counting only walls and doors (PR #288's review: tables, beds, barrels, fences and the ground had counted): a
+//    village house's own mesh and its door leaves, a farm building's wall, gable and doorway pieces, their hidden window colliders and its
+//    door leaf (tagged RDWall29 as they are laid), and Closed Structures' copies up there (RDHouse30, RDShell19): one wall or shut door
+//    between halves the reach, two stop it. Two points up in the same Closed Structures building's lifted inside (20 km up) are traced
+//    there; a line with one end up there, or between two buildings, is traced at the ground, through the shells' walls and doors
+//    (rd.Hear29).
 //  - "in an abandoned village, NPCs can walk through staircases leading to house doorways": the causes were the household's door point
 //    (FHouse::DoorOut15, set in RDWild10.cpp's FitWildHouse 140 cm out of the doorway on the ground, before the flight that runs 8 + 42 cm a
 //    step out of it, up to 6.2 m: inside the flight from its fourth step; the farmhouse's HouseDoorPt in RDWildFarm11.cpp 1.8 m out of its
 //    wall, the same), every walk home ending at it (RDList14f.cpp's straight Path.Add(WildDoorOut), RDList22g.cpp's way to it and the
 //    straight rest), and the walkers' height the ground's under them (RDTownGame.cpp's Step.Z = WildGroundZ + 94: their feet in the cubes).
-//    Now each step cube is recorded on its chunk, the door point is moved past the flight's foot (measured from the cubes), a walker home at
-//    the foot climbs the flight's middle to its top step and goes in from there, and a walker's height is the highest step top within its
-//    feet's reach (rd.Steps29). The cubes were already blocked cells of list 22's grid: they are PlaceProps with collision
-//    (RDWild10.cpp's Mesh lambda; RDList22g.cpp's RDL22gBuildStep marks them).
+//    Now each step cube is recorded on its chunk; the household's walk point (FHouse::DoorFoot29; the farmhouse's HouseDoorPt) is past its
+//    own flight's foot, measured from that door's own cubes (the door point DoorOut15 kept for the door lamp); a walker home at the foot
+//    climbs the flight's middle to its top step and goes in from there, put in after RDL29cClimbTries climbs that never reach the top; and
+//    a walker climbing its own flight takes the highest step top within its feet's reach, its step along still swept but 45 cm higher (its
+//    capsule's foot over the next riser; she, people, door leaves and walls still stop it), then set at the step's height; every other
+//    walker keeps the ground's height (rd.Steps29). The cubes were already blocked cells of list 22's grid: they are PlaceProps with
+//    collision (RDWild10.cpp's Mesh lambda; RDList22g.cpp's RDL22gBuildStep marks them). A farm's steps and flights are taken out with it
+//    (RemoveWildFarm).
 // Each switch 0: the rule before.
 #include "RD/RDDungeonGenerator.h"
 #include "RD/RDWild.h"
@@ -47,8 +54,17 @@ static bool RDL29cStepsOn() { return CVarRDL29cSteps.GetValueOnGameThread() != 0
 
 // (a pick's reach (cm); hits along one line closer than this are one wall (a wall's two pieces, a door and its frame); a second F within
 // this many seconds; the door point this far past the flight's last step (list 22's grid grows a box by 40 cm, her capsule is 34); a
-// walker's feet reach a step top this far round them, and step up at most this much)
+// walker's feet reach a step top this far round them, and step up at most this much (a climber's swept step along is taken this much
+// higher: RDTownGame.cpp's TickStep25); a household put in after this many climbs from its flight's foot that never reached the top)
 static constexpr float RDL29cPickHearCm = 300.f, RDL29cMergeCm = 40.f, RDL29cAgainS = 2.f, RDL29cFootCm = 90.f, RDL29cFeetCm = 30.f, RDL29cStepUpCm = 45.f;
+static constexpr int32 RDL29cClimbTries = 3;
+
+/** a hit hearing counts as a wall: a wild wall or door (RDWall29, tagged as laid) or a Closed Structures copy of a shell up there */
+static bool RDL29cIsWall(const UPrimitiveComponent* P)
+{
+	static const FName Wall29(TEXT("RDWall29")), House30(TEXT("RDHouse30")), Shell19(TEXT("RDShell19"));
+	return P && (P->ComponentHasTag(Wall29) || P->ComponentHasTag(House30) || P->ComponentHasTag(Shell19));
+}
 
 /** a point up in a Closed Structures building's lifted inside, taken down to its shell on the ground */
 static FVector RDL29cLow(const FVector& P)
@@ -106,14 +122,14 @@ int32 ARDDungeonGenerator::WildWallsBetween29(const FVector& A, const FVector& B
 	O.AddObjectTypesToQuery(ECC_WorldStatic);
 	O.AddObjectTypesToQuery(ECC_WorldDynamic);
 	// (an object query's multi trace gives every shape it enters (CollisionQueryFilterCallback.cpp: a block becomes a touch in a multi
-	// object query); each way, its entries merged within RDL29cMergeCm; the more of the two ways (a line that starts inside a piece misses
-	// that piece one way))
+	// object query); only walls and doors counted (RDL29cIsWall: furniture, fences, hay, the steps and the ground stop no sound); each way,
+	// its entries merged within RDL29cMergeCm; the more of the two ways (a line that starts inside a piece misses that piece one way))
 	auto Count = [&](const FVector& P0, const FVector& P1) -> int32
 	{
 		TArray<FHitResult> Hits;
 		W->LineTraceMultiByObjectType(Hits, P0, P1, O, Q);
 		TArray<float> Ds;
-		for (const FHitResult& H : Hits) if (!H.bStartPenetrating && H.Distance > 1.f) Ds.Add(H.Distance);
+		for (const FHitResult& H : Hits) if (!H.bStartPenetrating && H.Distance > 1.f && RDL29cIsWall(H.GetComponent())) Ds.Add(H.Distance);
 		Ds.Sort();
 		int32 N = 0; float Last = -1e9f;
 		for (const float D : Ds) { if (D - Last > RDL29cMergeCm) ++N; Last = D; }
@@ -124,9 +140,15 @@ int32 ARDDungeonGenerator::WildWallsBetween29(const FVector& A, const FVector& B
 
 bool ARDDungeonGenerator::WildHearsAt29(const FVector& Ear, const FVector& At, bool bBreak, int32& Walls, float& Dist, float& Reach) const
 {
-	// (her lock at At (a box's place on its floor), a listener whose body's middle is at Ear: both taken down to the ground's shells when
-	// up in a lifted inside; heard within the reach, halved by one wall or shut door, stopped by two)
-	const FVector E = RDL29cLow(Ear), S = RDL29cLow(At);
+	// (her lock at At (a box's place on its floor), a listener whose body's middle is at Ear: both up in the same lifted inside, traced up
+	// there (its inner doors and the copies of its shell); else each taken down to the ground's shells (a line out of a lifted inside crosses
+	// its shell on the ground: PR #288's review); heard within the reach, halved by one wall or shut door, stopped by two)
+	const double Half30 = ARDSection::Far30Up * 0.5;
+	bool bUpThere = false;
+	if (Ear.Z > Half30 && At.Z > Half30)
+		for (int32 Ri = 0; Ri < WildBlds17.Num() && !bUpThere; ++Ri)
+			bUpThere = WildBlds17[Ri].bFar30 && WildInsideXY19(Ri, Ear, 20.f) && WildInsideXY19(Ri, At, 20.f);
+	const FVector E = bUpThere ? Ear : RDL29cLow(Ear), S = bUpThere ? At : RDL29cLow(At);
 	Dist = FVector::Dist(E, S);
 	const float Full = bBreak ? WildHearCm14 : RDL29cPickHearCm;
 	Walls = -1; Reach = Full;
@@ -228,19 +250,21 @@ void ARDDungeonGenerator::NoteWildStep29(ARDWildChunk* C, const FTransform& W, c
 	C->Steps29.Add(FTransform(W.GetRotation(), W.TransformPosition(B.GetCenter()), B.GetExtent() * W.GetScale3D().GetAbs()));
 }
 
-FVector ARDDungeonGenerator::WildStairFoot29(ARDWildChunk* C, const FVector& Pt, const FVector& Out)
+FVector ARDDungeonGenerator::WildStairFoot29(ARDWildChunk* C, const FVector& Pt, const FVector& Out, int32 FirstStep)
 {
-	// (the steps of C along the line through the door point Pt the outward way Out (within 60 cm of it across, turned along it): the door
-	// point moved RDL29cFootCm past the last one's outer face, on the ground; the flight kept (its foot and the top of the step by the door),
-	// also with rd.Steps29 0 (for the tests: nobody reads it then) when the point is left where it was)
+	// (this door's own steps (C's Steps29 from FirstStep: those laid for it, PR #288's review: a facing neighbour's or a back door's flight on
+	// the same line was taken), along the line through the door point Pt the outward way Out (within 60 cm of it across, turned along it):
+	// the point moved RDL29cFootCm past the last one's outer face, on the ground; the flight kept (its foot and the top of the step by the
+	// door), also with rd.Steps29 0 (for the tests: nobody reads it then) when the point is left where it was)
 	if (!C) return Pt;
 	const FVector Ow = Out.GetSafeNormal2D();
 	if (Ow.IsNearlyZero()) return Pt;
 	const FVector Sd(-Ow.Y, Ow.X, 0.f);
 	float Far = -1e9f, Near = 1e9f;
 	FVector Top = FVector::ZeroVector;
-	for (const FTransform& S : C->Steps29)
+	for (int32 Si = FMath::Max(FirstStep, 0); Si < C->Steps29.Num(); ++Si)
 	{
+		const FTransform& S = C->Steps29[Si];
 		const FVector Ax = S.GetRotation().GetAxisX().GetSafeNormal2D();
 		if (FMath::Abs(FVector::DotProduct(Ax, Ow)) < 0.95f) continue;
 		const FVector Dv = S.GetLocation() - Pt;
@@ -312,14 +336,26 @@ bool ARDDungeonGenerator::WildStairClimb29(ARDTownsfolk* T, const FVector& L)
 	{
 		T->Path.Reset();
 		T->SetActorLocation(T->WildIn);
-		T->bWildIndoors = true; T->HomeFails = 0;
+		T->bWildIndoors = true; T->HomeFails = 0; T->StairFails29 = 0; T->bClimb29 = false;
 		++WildStairIns29;
 		return true;
 	}
 	if (FVector::Dist2D(L, T->WildDoorOut) < 150.f)
 	{
 		T->Path.Reset();
+		// (PR #288's review: a walker that cannot get up was sent up again on every retry, and the put-in after three stops was never reached:
+		// after RDL29cClimbTries climbs that never reached the top, in, as a walker stopped on its way is)
+		if (++T->StairFails29 > RDL29cClimbTries)
+		{
+			T->SetActorLocation(T->WildIn);
+			T->bWildIndoors = true; T->HomeFails = 0; T->StairFails29 = 0; T->bClimb29 = false;
+			++WildStairPutIns29;
+			return true;
+		}
+		// (onto the foot first, then up the flight's middle: from the side it would meet a step's riser)
+		T->Path.Add(T->WildDoorOut);
 		T->Path.Add(FVector(Top.X, Top.Y, Top.Z + 94.f));
+		T->bClimb29 = true;
 		++WildStairClimbs29;
 		return true;
 	}
@@ -338,10 +374,11 @@ bool ARDDungeonGenerator::WildNearHomeDoor29(const ARDTownsfolk* T) const
 // ================================================================================================ tests
 TArray<FString> ARDDungeonGenerator::GetWildSteps29(FVector At, float R) const
 {
-	// ("steps29|<rd.Steps29>|<climbs begun>|<gone in from the top>", then "step|<cx>|<cy>|<cz>|<yaw>|<half x (along the way out)>|<half y>|
-	// <half z>" for each step cube within R (cm, plan) of At, "stair|<foot x>|<y>|<z>|<top x>|<y>|<z (the top step's face)>" for each flight)
+	// ("steps29|<rd.Steps29>|<climbs begun>|<gone in from the top>|<put in after RDL29cClimbTries climbs>", then "step|<cx>|<cy>|<cz>|<yaw>|
+	// <half x (along the way out)>|<half y>|<half z>" for each step cube within R (cm, plan) of At, "stair|<foot x>|<y>|<z>|<top x>|<y>|<z (the
+	// top step's face)>" for each flight)
 	TArray<FString> Out;
-	Out.Add(FString::Printf(TEXT("steps29|%d|%d|%d"), RDL29cStepsOn() ? 1 : 0, WildStairClimbs29, WildStairIns29));
+	Out.Add(FString::Printf(TEXT("steps29|%d|%d|%d|%d"), RDL29cStepsOn() ? 1 : 0, WildStairClimbs29, WildStairIns29, WildStairPutIns29));
 	for (const auto& Kv : WildChunks)
 	{
 		const ARDWildChunk* C = Kv.Value;

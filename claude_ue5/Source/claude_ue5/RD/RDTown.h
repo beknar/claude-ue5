@@ -178,6 +178,10 @@ public:
 	void SetWildFarmHome(const FVector& DoorOut, const FVector& In) { WildDoorOut = DoorOut; WildIn = In; bWildFarm = true; }
 	/** the list of 2026-12-17, PR 4 (RDList29c.cpp): the top step of its house's flight (its face), climbed from its door point (zero: none) */
 	FVector WildStairTop29 = FVector::ZeroVector;
+	/** climbing its own flight (sent up from its foot, until it is in or its evening ends: only then its height is the steps'), and the climbs
+	 *  begun this evening (PR #288's review: put in after three that never reached the top) */
+	bool bClimb29 = false;
+	int32 StairFails29 = 0;
 	/** the user's of 2026-11-30 (RDList30.cpp): a wild building's inside lifted Up: its place inside, its bed and (indoors) where it stands
 	 *  go up with it, those In takes; how many of them moved */
 	int32 Lift30(double Up, TFunctionRef<bool(const FVector&)> In);

@@ -4630,6 +4630,8 @@ public:
 		int32 Design = -1, Buildings = 0, Boxes = 0;
 		TArray<TWeakObjectPtr<UActorComponent>> Comps;
 		int32 Door0 = 0, Door1 = 0, House0 = 0, House1 = 0, Clear0 = 0, Clear1 = 0;
+		/** the list of 2026-12-17, PR 4 (PR #288's review): its ranges in its chunk's Steps29 and Stairs29 (RDList29c.cpp), taken out with it */
+		int32 Step0_29 = 0, Step1_29 = 0, Stair0_29 = 0, Stair1_29 = 0;
 		/** the list of 2026-11-16's seventh phase: its farmhouse's beds (each bed's middle on the floor and its yaw: the foot +X) and the
 		 *  house's floor height */
 		TArray<FTransform> Beds14; float HouseFloor14 = 0.f;
@@ -6743,8 +6745,9 @@ public:
 	bool WildLockGate29(class ARDWildChunk* C, int32 Index);
 	/** a house's or farm building's step cube laid (its world transform, its mesh): recorded on its chunk */
 	void NoteWildStep29(class ARDWildChunk* C, const FTransform& W, const UStaticMesh* M);
-	/** a house's door point Pt (outward Out) moved past its flight's foot, the flight recorded; Pt with no flight or rd.Steps29 0 */
-	FVector WildStairFoot29(class ARDWildChunk* C, const FVector& Pt, const FVector& Out);
+	/** a house's door point Pt (outward Out) moved past its own flight's foot (C's Steps29 from FirstStep: the steps laid for that door), the
+	 *  flight recorded; Pt with no flight or rd.Steps29 0 */
+	FVector WildStairFoot29(class ARDWildChunk* C, const FVector& Pt, const FVector& Out, int32 FirstStep);
 	/** the top step of the flight whose foot is DoorOut (zero: none) */
 	FVector WildStairTopFor29(const FVector& DoorOut) const;
 	/** a walker's height at At (its feet at FeetZ): the ground's, or the step's under its feet (bOnStair) */
@@ -6769,6 +6772,8 @@ public:
 	/** tests: the households' climbs begun at a flight's foot, and those gone in from its top */
 	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List29") int32 WildStairClimbs29 = 0;
 	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List29") int32 WildStairIns29 = 0;
+	/** tests: the households put in after three climbs that never reached the top (PR #288's review) */
+	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List29") int32 WildStairPutIns29 = 0;
 	int64 LockWarnKey29 = -1;
 	float LockWarnAt29 = -100.f;
 	mutable int64 LockDescKey29 = -1;
