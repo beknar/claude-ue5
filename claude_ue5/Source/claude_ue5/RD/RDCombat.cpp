@@ -662,6 +662,11 @@ void URDCombatComponent::TickFallDamage()
 	const UCharacterMovementComponent* Cm = Ch ? Ch->GetCharacterMovement() : nullptr;
 	if (!Cm) return;
 	const float Z = Ch->GetActorLocation().Z;
+	// (the list of 2026-12-17, PR 5's test: a map teleport from a hilltop down to a village was taken for a fall of 1.37 km and killed
+	// her (RDFALL 137038 cm): the height she was put from stayed her fall's top. Every put of the game calls ForgetFall; a move of more
+	// than 50 m in one tick is no fall either (no fall is that fast at any frame rate the game plays at), so it starts the fall again)
+	if (bFallZSeen29 && FMath::Abs(Z - LastFallZ29) > 5000.f) { bInAir = false; AirTopZ = Z; }
+	LastFallZ29 = Z; bFallZSeen29 = true;
 	if (Cm->IsFalling())
 	{
 		if (!bInAir) { bInAir = true; AirTopZ = Z; }
@@ -818,6 +823,7 @@ void URDCombatComponent::Revive(bool bToStart)
 		O->SetActorLocation(At + FVector(0, 0, 100.f), false, nullptr, ETeleportType::TeleportPhysics);
 		if (ACharacter* C = Cast<ACharacter>(O)) C->GetCharacterMovement()->StopMovementImmediately();
 	}
+	ForgetFall();
 }
 
 void URDCombatComponent::TickComponent(float Dt, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
