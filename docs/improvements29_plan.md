@@ -229,6 +229,8 @@ Its test is `884 awning29 -Light`.
   - It must be shown failing with `rd.Awning29 0` (250 cm).
   - A picture of each from the square.
 
+**Done** (2026-12-18): the floating structure was list 24's awning (the shack pack's `SM_Awning_01`, a roof on four posts of its own), which the square's wall pass hung 250 cm up a wall like the other wall pieces: its posts' feet stood 2.5 m over the cobbles. `978 awning` measures the wall pieces on their own vertices (`SourceArt/list29/awning29.json`, the generator's `Awnings29`): the awning's posts are 16 clusters of 10 to 20 cm in the lowest quarter of its height, 0.8 % of its footprint, each reaching 30 % of its height or more; the banners are hung by design and the sign has no posts. A posted piece now stands on its feet traced down where they stand, set on the lowest, its height squeezed (to 75 % at most) to keep its top under the eaves, a foot refused only by what it would stand on or in; a piece without posts hangs as before. `884 awning29` (`test_h29i.json`) measured every piece of the five medieval cities' squares where it is drawn (359 to 485 a city: the review's item 29): none more than 10 cm over what is traced under it with nothing holding it up, and the awnings laid (1 to 3 a city) on their posts. With `rd.Awning29 0` Brokenspire's 5 awnings were the square's only floating pieces, 250 cm over the ground; laid again with it on, none floated. The rule lays fewer awnings (Brokenspire 1 against 5 off). Heaven's square (`884 awning29h`) was not run.
+
 ### PR 3: the wilds' floating plants and thatch, and colliding logs (C++ `RDList29b.cpp`; `978 debris`)
 
 Its tests are `888 float29,logs29,croft29 -Light`.
