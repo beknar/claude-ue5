@@ -249,12 +249,16 @@ Learning spells (the cards' "learns"): a spell tome found in a container teaches
 | short blades, short sword, one handed sword, curved and eastern sword, two handed sword | 2 Steel Ingot, 3 Iron Ingot, 2 Cured Leather Strip |
 | bow | 3 Timber, 2 Glue, 3 Straw Rope |
 | crossbow | 3 Hardwood, 2 Steel Ingot, 2 Epoxy |
+| mace, hammer, maul, flail | 3 Iron Ingot, 1 Steel Ingot, 1 Cured Leather Strip |
+| staff | 3 Timber, 1 Glue, 1 Straw Rope |
 <!-- /rdm5:breakdown -->
 
 <!-- rdm5:weapons -->
 | Weapon | Type | Speed (1-10) | Damage (1-10) | Damage a hit | An attack every | Durability | Rarity | Tiers | Wielded by |
 |---|---|---|---|---|---|---|---|---|---|
 | Eastern Sabre | curved and eastern sword | 7 | 4 | 20 | 0.90 s | 78 | 33 | 1 | Warrior, Warlock |
+| Mace | mace | 5 | 6 | 26 | 1.13 s | 92 | 33 | 1 | Warrior, Warlock |
+| Viking Club | mace | 6 | 5 | 23 | 1.02 s | 84 | 33 | 1 | Warrior, Warlock, Rogue |
 | Arming Sword | one handed sword | 5 | 6 | 26 | 1.13 s | 86 | 33 | 1 | Warrior, Warlock |
 | Longsword | one handed sword | 4 | 7 | 29 | 1.25 s | 87 | 33 | 1 | Warrior, Warlock |
 | Viking Sword | one handed sword | 4 | 7 | 29 | 1.25 s | 88 | 33 | 1 | Warrior, Warlock |
@@ -263,8 +267,12 @@ Learning spells (the cards' "learns"): a spell tome found in a container teaches
 | Leaf-Blade Knife | short blades | 10 | 1 | 11 | 0.55 s | 53 | 33 | 1 | Warrior, Warlock, Rogue |
 | Sherwood Sword | short sword | 7 | 4 | 20 | 0.90 s | 68 | 33 | 1 | Warrior, Warlock |
 | Viking Shortsword | short sword | 7 | 4 | 20 | 0.90 s | 67 | 33 | 1 | Warrior, Warlock |
+| Primitive Shaman's Staff | staff | 5 | 6 | 26 | 1.13 s | 87 | 33 | 1 | Warrior, Warlock, Mage, Summoner, MartialArtist |
 | Plate Knight's Sword | two handed sword | 2 | 9 | 35 | 1.48 s | 97 | 33 | 1 | Warrior, Warlock |
 | Katana | curved and eastern sword | 6 | 5 | 23 | 1.02 s | 79 | 33 | 2 | Warrior, Warlock |
+| Footman's Flail | flail | 4 | 7 | 29 | 1.25 s | 90 | 33 | 2 | Warrior, Warlock, Rogue |
+| Bone Club | mace | 6 | 5 | 23 | 1.02 s | 82 | 33 | 2 | Warrior, Warlock, Rogue |
+| Spiked Mace | mace | 4 | 7 | 29 | 1.25 s | 94 | 33 | 2 | Warrior, Warlock |
 | Templar Sword | one handed sword | 3 | 8 | 32 | 1.37 s | 90 | 33 | 2 | Warrior, Warlock |
 | Veteran's Sword | one handed sword | 3 | 8 | 32 | 1.37 s | 89 | 33 | 2 | Warrior, Warlock |
 | Viking Bow | ranged | 7 | 4 | 20 | 0.90 s | 73 | 33 | 2 | Warrior, Warlock, Rogue |
@@ -272,16 +280,24 @@ Learning spells (the cards' "learns"): a spell tome found in a container teaches
 | Obsidian Knife | short blades | 10 | 1 | 11 | 0.55 s | 54 | 33 | 2 | Warrior, Warlock, Rogue |
 | Orc Cleaver | short sword | 6 | 5 | 23 | 1.02 s | 69 | 33 | 2 | Warrior, Warlock |
 | Toothed Bone Sword | short sword | 5 | 6 | 26 | 1.13 s | 70 | 33 | 2 | Warrior, Warlock |
+| Wizard's Staff | staff | 5 | 6 | 26 | 1.13 s | 88 | 33 | 2 | Warrior, Warlock, Mage, Summoner, MartialArtist |
 | Paladin's Sword | two handed sword | 2 | 9 | 35 | 1.48 s | 98 | 33 | 2 | Warrior, Warlock |
 | Wakizashi | curved and eastern sword | 5 | 6 | 26 | 1.13 s | 80 | 33 | 3 | Warrior, Warlock |
+| Bedvar's Warhammer | hammer | 3 | 8 | 32 | 1.37 s | 98 | 33 | 3 | Warrior, Warlock |
+| Scrap Club | mace | 5 | 6 | 26 | 1.13 s | 83 | 33 | 3 | Warrior, Warlock, Rogue |
 | Crossbow | ranged | 6 | 5 | 23 | 1.02 s | 74 | 33 | 3 | Warrior, Warlock, Rogue |
 | Combat Knife | short blades | 9 | 2 | 14 | 0.67 s | 56 | 33 | 3 | Warrior, Warlock, Rogue |
 | Survival Knife | short blades | 9 | 2 | 14 | 0.67 s | 57 | 33 | 3 | Warrior, Warlock, Rogue |
+| Shaman's Totem Staff | staff | 4 | 7 | 29 | 1.25 s | 89 | 33 | 3 | Warrior, Warlock, Mage, Summoner, MartialArtist |
 | Dark Knight's Sword | two handed sword | 1 | 10 | 38 | 1.60 s | 99 | 33 | 3 | Warrior, Warlock |
+| Knight's Flail | flail | 2 | 9 | 35 | 1.48 s | 95 | 33 | 4 | Warrior, Warlock |
+| Orc Warhammer | hammer | 3 | 8 | 32 | 1.37 s | 97 | 33 | 4 | Warrior, Warlock |
+| Troll's Maul | maul | 1 | 10 | 38 | 1.60 s | 104 | 33 | 4, 5 | Warrior, Warlock |
 | Dwarf Crossbow | ranged | 5 | 6 | 26 | 1.13 s | 75 | 33 | 4, 5 | Warrior, Warlock, Rogue |
 | Kukri | short blades | 8 | 3 | 17 | 0.78 s | 58 | 33 | 4 | Warrior, Warlock, Rogue |
 | Sniper's Knife | short blades | 8 | 3 | 17 | 0.78 s | 59 | 33 | 4 | Warrior, Warlock, Rogue |
 | Ursag's Horn Blade | two handed sword | 1 | 10 | 38 | 1.60 s | 100 | 33 | 4, 5 | Warrior, Warlock |
+| Alien Mace | mace | 3 | 8 | 32 | 1.37 s | 96 | 33 | 5 | Warrior, Warlock |
 | Wrist Blade | short blades | 8 | 3 | 17 | 0.78 s | 60 | 33 | 5 | Warrior, Warlock, Rogue |
 <!-- /rdm5:weapons -->
 

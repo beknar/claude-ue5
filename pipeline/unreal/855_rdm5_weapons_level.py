@@ -28,6 +28,7 @@ with warrior3_clips.py: W5_Bow, W5_Shoot, her own Slash and slash.json).
   clip played at its length / that); reach and arc by type; durability; the sounds of the weapon it is like
 - an item per weapon (kind Weapon): its durability as Amount, its rarity as Weight (as level 4's item table), the tiers
   its rooms are in, a line of what it is
+- the blunt rows (mace, hammer, maul, flail, staff: the list of 2026-12-17, PR 17) are left to 979 blunt, run after this
 - the generator: MaxTier 5, the containers of every section hold items (bLootAllSections)
 Prints each weapon's numbers per hero and saves the level. Args: none"""
 import json, math, os, unreal
@@ -196,6 +197,7 @@ bow_bolt = ML.compose_transforms(unreal.Transform(V(0, 0, 0), ML.make_rot_from_z
 items = [it for it in gen.get_editor_property("items") if it.kind != unreal.RDItemKind.WEAPON]
 report = []
 for w in T["weapons"]:
+    if w["type"] in ("mace", "hammer", "maul", "flail", "staff"): continue          # (the list of 2026-12-17, PR 17: 979 blunt makes the blunt rows, after this)
     k = key_of(w); typ = w["type"]; fr = FR[k]; mesh = unreal.load_asset(fr["mesh"]); assert mesh, fr["mesh"]
     fits = []
     for hero in ("Warrior", "Warlock", "Rogue"):
