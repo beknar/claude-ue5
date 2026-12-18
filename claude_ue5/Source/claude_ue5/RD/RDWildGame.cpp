@@ -788,6 +788,7 @@ bool ARDDungeonGenerator::WildPutHer(float Xm, float Ym)
 	}
 	P->SetActorLocation(FVector(Xm * 100.0, Ym * 100.0, Z + 120.f), false, nullptr, ETeleportType::TeleportPhysics);
 	if (ACharacter* Ch = Cast<ACharacter>(P)) Ch->GetCharacterMovement()->StopMovementImmediately();
+	if (PlayerCombat) PlayerCombat->ForgetFall();          // (a put is no fall: list 29 PR 5's test)
 	LastSafeSpot = P->GetActorLocation(); bHasSafeSpot = true;
 	return true;
 }
