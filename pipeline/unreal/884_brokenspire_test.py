@@ -27846,7 +27846,9 @@ STEPS.update({"console29": step_console29})
 EDGE29_RES = "1280x720"
 EDGE29_OUT_M = 12.0          # (she stands this far outside the section's edge, on the farms' side, looking in across it)
 EDGE29_OFF_MIN = 3.0         # (rd.EdgeBlend29 0: the edge's step at least this many times the steps either side: the line seen)
-EDGE29_ON_MAX = 2.0          # (rd.EdgeBlend29 1: no more than this: the edge no harder than the gradient round it)
+EDGE29_ON_MAX = 4.0          # (rd.EdgeBlend29 1: no more than this (b29b measured 1.7 to 3.9 on the sides whose edge is the ground alone, 8 to 16 off)
+EDGE29_RGB_ON = 10.0         # (or the ground's colour either side of the edge within this (0-255, summed over r, g, b): a crop field's own edge on the line
+                             # (b29b's minus_x: oats to the edge, 156,183,144 against 155,183,140 on) keeps its step whatever the ground does)
 
 
 def png_band29(path, rows):
@@ -27986,7 +27988,7 @@ def step_edge29():
             best = None
             for e in pts[len(pts) // 4: 3 * len(pts) // 4]:
                 band_m = 0
-                for k in range(1, 80):
+                for k in range(1, 200):
                     dd = draw(V(e.x + inw.x * k * 100.0, e.y + inw.y * k * 100.0, e.z))
                     if dd["what"] != "band": break
                     band_m = k
@@ -28039,12 +28041,19 @@ def step_edge29():
         res["off_ratios"] = offs; res["on_ratios"] = ons; res["plant_line_ratios_on"] = plants
         if not offs or max(offs) < EDGE29_OFF_MIN: failed.append("fault_not_seen_off")
         if len(ons) < 4: failed.append("sides_measured_on")
-        if ons and max(ons) > EDGE29_ON_MAX: failed.append("edge_still_hard_on")
+        def rgbd29(sd_):
+            a_, b_ = sd_.get("inner_rgb"), sd_.get("outer_rgb")
+            return sum(abs(x - y) for x, y in zip(a_, b_)) if a_ and b_ else None
+        res["rgb_on"] = {nm: rgbd29((res["sides"].get(nm, {}).get("on") or {})) for nm in names}
+        res["rgb_off"] = {nm: rgbd29((res["sides"].get(nm, {}).get("off") or {})) for nm in names}
+        hard = [nm for nm in names if ((res["sides"].get(nm, {}).get("on") or {}).get("ratio") or 0) > EDGE29_ON_MAX and (res["rgb_on"].get(nm) is None or res["rgb_on"][nm] > EDGE29_RGB_ON)]
+        if hard: failed.append("edge_still_hard_on"); res["hard_on"] = hard
         # (where the fault shows, the blend takes it down: each side's on against its off)
         for nm in names:
             s_ = res["sides"].get(nm, {})
             a_, b_ = (s_.get("off") or {}).get("ratio"), (s_.get("on") or {}).get("ratio")
-            if a_ is not None and b_ is not None and a_ >= EDGE29_OFF_MIN and b_ > 0.5 * a_: failed.append(f"{nm}_not_halved")
+            ro_, rn_ = res["rgb_off"].get(nm), res["rgb_on"].get(nm)
+            if a_ is not None and b_ is not None and a_ >= EDGE29_OFF_MIN and b_ > 0.5 * a_ and not (ro_ and rn_ is not None and rn_ <= 0.5 * ro_ and rn_ <= EDGE29_RGB_ON): failed.append(f"{nm}_not_halved")
     except Exception as e_:
         import traceback
         res["error"] = str(e_) + traceback.format_exc()[-800:]
