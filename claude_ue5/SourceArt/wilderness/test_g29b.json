@@ -1,0 +1,547 @@
+{
+ "tag": "g29b",
+ "plan": [
+  "lockwarn29",
+  "witness29",
+  "steps29",
+  "locks14"
+ ],
+ "level": "brokenspire",
+ "steps": [
+  {
+   "step": "lockwarn29",
+   "ok": true,
+   "failed": [],
+   "farm": 268436478,
+   "box": {
+    "kind": "wardrobe",
+    "key": 1133871496963,
+    "x": 14830.0,
+    "y": -57495.0,
+    "z": -159.0
+   },
+   "farmer": "farmer of Odric's Croft",
+   "stand_prompt": "break the lock of the wardrobe: loud, farmer of Odric's Croft, farmwife of Odric's Croft and 1 more can see you",
+   "placed": {
+    "d_her_m": 10.0,
+    "d_box_m": 11.12,
+    "hear": {
+     "heard": true,
+     "walls": 1,
+     "dist_m": 11.12,
+     "reach_m": 15.0,
+     "rule": 1
+    },
+    "sees": true
+   },
+   "prompt": "break the lock of the wardrobe: loud, farmer of Odric's Croft will hear, farmwife of Odric's Croft and farmhand of Odric's Croft can see you",
+   "f1": "warn29",
+   "after_f1": {
+    "looted": false,
+    "alpha": 0.0,
+    "broken": 0,
+    "warns": 1,
+    "line": "Careful: farmer of Odric's Croft will hear, farmwife of Odric's Croft and farmhand of Odric's Croft can see you. F again to break the lock of the wardrobe"
+   },
+   "f2": "break",
+   "after_f2": {
+    "looted": true,
+    "broken": 1,
+    "taken": 1
+   },
+   "reset_nobody": true,
+   "moved_away": 3,
+   "prompt_nobody": "break the lock of the wardrobe: loud, nobody near",
+   "f_nobody": "break",
+   "nobody_opened": true,
+   "nobody_broken": 1,
+   "reset_off": true,
+   "placed_off": {
+    "d_her_m": 10.0,
+    "d_box_m": 11.12,
+    "hear": {
+     "heard": true,
+     "walls": 1,
+     "dist_m": 11.12,
+     "reach_m": 15.0,
+     "rule": 1
+    },
+    "sees": true
+   },
+   "prompt_off": "break the lock of the wardrobe",
+   "f_off": "break",
+   "off_case": "SHOWN"
+  },
+  {
+   "step": "witness29",
+   "ok": false,
+   "failed": [
+    "immersive: the open case could not be set up ({'door': {'x': 17049.0, 'y': -58751.0, 'z': -186.0, 'alpha': 0.0, 'to': 0.0}, 'door_prompt': 'open the door', 'door_f': 'door', 'door_after': {'alpha': 1.0, 'to': 1.0}, 'tried': 235, 'no_spot': True})"
+   ],
+   "modes": {
+    "immersive": {
+     "sleeper_indoors": true,
+     "box_up": false,
+     "sleeper_up": false,
+     "game_walls": 2,
+     "on": {
+      "rule": 1,
+      "sleeper": {
+       "title": "farmer of Odric's Croft",
+       "indoors": true,
+       "in_bed": true,
+       "d3_m": 26.82,
+       "d3_raw_m": 26.82,
+       "z": -27,
+       "box_z": -185
+      },
+      "game_pick": {
+       "heard": false,
+       "walls": -1,
+       "dist_m": 26.83,
+       "reach_m": 3.0,
+       "rule": 1
+      },
+      "game_break": {
+       "heard": false,
+       "walls": 2,
+       "dist_m": 26.83,
+       "reach_m": 0.0,
+       "rule": 1
+      },
+      "reset_pick": true,
+      "pick_prompt": "pick the lock of the crate",
+      "pick_f": "pick",
+      "picked": 1,
+      "pick_heard": 0,
+      "pick_seen": 0,
+      "after_pick": {
+       "found": true,
+       "hostile": false,
+       "by": ""
+      },
+      "reset_break": true,
+      "sleeper_before_break": {
+       "indoors": true,
+       "d3_m": 26.82
+      },
+      "break_prompt": "break the lock of the crate",
+      "break_f": "break",
+      "broken": 1,
+      "break_heard": 0,
+      "break_seen": 0,
+      "after_break": {
+       "found": true,
+       "hostile": false,
+       "by": ""
+      }
+     },
+     "off": {
+      "rule": 0,
+      "sleeper": {
+       "title": "farmer of Odric's Croft",
+       "indoors": true,
+       "in_bed": true,
+       "d3_m": 26.82,
+       "d3_raw_m": 26.82,
+       "z": -27,
+       "box_z": -185
+      },
+      "game_pick": {
+       "heard": true,
+       "walls": -1,
+       "dist_m": 26.83,
+       "reach_m": 30.0,
+       "rule": 0
+      },
+      "game_break": {
+       "heard": true,
+       "walls": 2,
+       "dist_m": 26.83,
+       "reach_m": 30.0,
+       "rule": 0
+      },
+      "reset_pick": true,
+      "pick_prompt": "pick the lock of the crate",
+      "pick_f": "pick",
+      "picked": 1,
+      "pick_heard": 2,
+      "pick_seen": 0,
+      "after_pick": {
+       "found": true,
+       "hostile": true,
+       "by": "heard"
+      },
+      "reset_break": true,
+      "sleeper_before_break": {
+       "indoors": true,
+       "d3_m": 26.82
+      },
+      "break_prompt": "break the lock of the crate",
+      "break_f": "break",
+      "broken": 1,
+      "break_heard": 2,
+      "break_seen": 0,
+      "after_break": {
+       "found": true,
+       "hostile": true,
+       "by": "heard"
+      }
+     },
+     "open": {
+      "door": {
+       "x": 17049.0,
+       "y": -58751.0,
+       "z": -186.0,
+       "alpha": 0.0,
+       "to": 0.0
+      },
+      "door_prompt": "open the door",
+      "door_f": "door",
+      "door_after": {
+       "alpha": 1.0,
+       "to": 1.0
+      },
+      "tried": 235,
+      "no_spot": true
+     },
+     "off_case": "SHOWN",
+     "open_case": "NOT SET UP"
+    },
+    "closed": {
+     "sleeper_indoors": true,
+     "box_up": true,
+     "sleeper_up": true,
+     "game_walls": 2,
+     "on": {
+      "rule": 1,
+      "sleeper": {
+       "title": "farmer of Odric's Croft",
+       "indoors": true,
+       "in_bed": true,
+       "d3_m": 26.82,
+       "d3_raw_m": 26.82,
+       "z": 1999969,
+       "box_z": 1999815
+      },
+      "game_pick": {
+       "heard": false,
+       "walls": -1,
+       "dist_m": 26.82,
+       "reach_m": 3.0,
+       "rule": 1
+      },
+      "game_break": {
+       "heard": false,
+       "walls": 2,
+       "dist_m": 26.82,
+       "reach_m": 0.0,
+       "rule": 1
+      },
+      "reset_pick": true,
+      "pick_prompt": "pick the lock of the crate",
+      "pick_f": "pick",
+      "picked": 1,
+      "pick_heard": 0,
+      "pick_seen": 0,
+      "after_pick": {
+       "found": true,
+       "hostile": false,
+       "by": ""
+      },
+      "reset_break": true,
+      "sleeper_before_break": {
+       "indoors": true,
+       "d3_m": 26.82
+      },
+      "break_prompt": "break the lock of the crate",
+      "break_f": "break",
+      "broken": 1,
+      "break_heard": 0,
+      "break_seen": 0,
+      "after_break": {
+       "found": true,
+       "hostile": false,
+       "by": ""
+      }
+     },
+     "off": {
+      "rule": 0,
+      "sleeper": {
+       "title": "farmer of Odric's Croft",
+       "indoors": true,
+       "in_bed": true,
+       "d3_m": 26.82,
+       "d3_raw_m": 26.82,
+       "z": 1999969,
+       "box_z": 1999815
+      },
+      "game_pick": {
+       "heard": true,
+       "walls": -1,
+       "dist_m": 26.82,
+       "reach_m": 30.0,
+       "rule": 0
+      },
+      "game_break": {
+       "heard": true,
+       "walls": 2,
+       "dist_m": 26.82,
+       "reach_m": 30.0,
+       "rule": 0
+      },
+      "reset_pick": true,
+      "pick_prompt": "pick the lock of the crate",
+      "pick_f": "pick",
+      "picked": 1,
+      "pick_heard": 2,
+      "pick_seen": 0,
+      "after_pick": {
+       "found": true,
+       "hostile": true,
+       "by": "heard"
+      },
+      "reset_break": true,
+      "sleeper_before_break": {
+       "indoors": true,
+       "d3_m": 26.82
+      },
+      "break_prompt": "break the lock of the crate",
+      "break_f": "break",
+      "broken": 1,
+      "break_heard": 2,
+      "break_seen": 0,
+      "after_break": {
+       "found": true,
+       "hostile": true,
+       "by": "heard"
+      }
+     },
+     "open": {
+      "door": {
+       "x": 17049.0,
+       "y": -58751.0,
+       "z": -186.0,
+       "alpha": 0.0,
+       "to": 0.0
+      },
+      "door_prompt": "open the door",
+      "door_f": "door",
+      "door_after": {
+       "alpha": 1.0,
+       "to": 1.0
+      },
+      "tried": 235,
+      "no_spot": true
+     },
+     "off_case": "SHOWN",
+     "open_case": "NOT SET UP"
+    }
+   },
+   "pair": {
+    "box": {
+     "kind": "crate",
+     "x": 17245.0,
+     "y": -58424.0,
+     "z": -185.0,
+     "alpha": 0.0,
+     "looted": false,
+     "key": 1133871496969,
+     "locked": true
+    },
+    "sleeper": "farmer of Odric's Croft",
+    "d3_m": 26.82,
+    "walls": 2
+   },
+   "farm": 268436478
+  },
+  {
+   "step": "steps29",
+   "ok": false,
+   "failed": [
+    "rd.Steps29 1: no flight climbed",
+    "rd.Steps29 1: no climb begun",
+    "rd.Steps29 1: 1 of 1 not indoors at the end",
+    "rd.Steps29 0: no sample inside a step cube (the fault NOT SHOWN)"
+   ],
+   "runs": {
+    "1": {
+     "steps": 25,
+     "flights": 4,
+     "head0": {
+      "on": 1,
+      "climbs": 0,
+      "ins": 0
+     },
+     "seconds": 150.0,
+     "samples": 7799,
+     "inside": 0,
+     "inside_samples": [],
+     "on_step_samples": 0,
+     "flights_foot_reached": [],
+     "flights_climbed": [],
+     "people": 1,
+     "indoors_end": 0,
+     "head1": {
+      "on": 1,
+      "climbs": 0,
+      "ins": 0
+     }
+    },
+    "0": {
+     "steps": 25,
+     "flights": 4,
+     "head0": {
+      "on": 0,
+      "climbs": 0,
+      "ins": 0
+     },
+     "seconds": 150.0,
+     "samples": 8264,
+     "inside": 0,
+     "inside_samples": [],
+     "on_step_samples": 0,
+     "flights_foot_reached": [],
+     "flights_climbed": [],
+     "people": 1,
+     "indoors_end": 0,
+     "head1": {
+      "on": 0,
+      "climbs": 0,
+      "ins": 0
+     }
+    }
+   },
+   "looked": [
+    [
+     "site",
+     "An abandoned village",
+     4,
+     1,
+     25
+    ]
+   ],
+   "place": {
+    "kind": "site",
+    "name": "An abandoned village",
+    "x": 1366.9,
+    "y": 1870.6
+   },
+   "off_case": "NOT SHOWN"
+  },
+  {
+   "step": "locks14",
+   "ok": true,
+   "boxes_seen": 18,
+   "locked_share": 0.5,
+   "gardens_locked": 0,
+   "farm": 268436478,
+   "rogue_box_raised": true,
+   "mage": {
+    "open_prompt": "open the chest",
+    "open_f": "container",
+    "opened": true,
+    "locked_prompt": "the barrel is locked",
+    "locked_f": "locked",
+    "locked_stayed_shut": true,
+    "refused": 1,
+    "hostile_after": 0
+   },
+   "rogue": {
+    "prompt": "pick the lock of the crate",
+    "people_found": 20,
+    "buildings": 5,
+    "hidden_spots": {
+     "of": 84,
+     "game": 49,
+     "test": 49
+    },
+    "lines_out_stopped": {
+     "of": 12,
+     "s": 0,
+     "sd": 7,
+     "vis": 7,
+     "examples": {
+      "sd": [
+       6.3,
+       "InstancedStaticMeshComponent",
+       "<CollisionChannel.ECC_WORLD_DYNAMIC: 1>"
+      ],
+      "vis": [
+       6.3,
+       "InstancedStaticMeshComponent",
+       "<CollisionChannel.ECC_WORLD_DYNAMIC: 1>"
+      ]
+     }
+    },
+    "piece_types": {
+     "StaticMeshComponent|<CollisionChannel.ECC_WORLD_DYNAMIC: 1>|<CollisionEnabled.QUERY_AND_PHYSICS: 3>": 46
+    },
+    "placed": {
+     "heard": {
+      "title": "farmer of Elsa's Holding",
+      "i": 0,
+      "d_box_m": 15.6,
+      "d_her_m": 14.0,
+      "line": false,
+      "test_line": false,
+      "hostile": true,
+      "by": "heard"
+     },
+     "seen": {
+      "title": "farmwife of Elsa's Holding",
+      "i": 1,
+      "d_box_m": 33.3,
+      "d_her_m": 32.0,
+      "line": true,
+      "test_line": true,
+      "hostile": true,
+      "by": "seen"
+     },
+     "hidden": {
+      "title": "farmhand of Elsa's Holding",
+      "i": 2,
+      "d_box_m": 33.6,
+      "d_her_m": 32.0,
+      "line": false,
+      "test_line": false,
+      "hostile": false,
+      "by": ""
+     },
+     "far": {
+      "title": "farmer of Odric's Croft",
+      "i": 4,
+      "d_box_m": 57.6,
+      "d_her_m": 56.0,
+      "line": false,
+      "test_line": false,
+      "hostile": false,
+      "by": ""
+     }
+    },
+    "f": "pick",
+    "opened_early": false,
+    "opened": true,
+    "picked": 1,
+    "heard": 2,
+    "seen": 2,
+    "blows_on_her": 2,
+    "her_hp_lost": 12.0
+   },
+   "warrior": {
+    "prompt": "break the lock of the barrel",
+    "f": "break",
+    "opened_at_once": true,
+    "broken": 1
+   }
+  }
+ ],
+ "windows_hidden": "claude_ue5 - Unreal Editor, Message Log",
+ "square_dyn_res_found": 1,
+ "shots": [
+  "wd_g29b_locks14_hostile.png"
+ ],
+ "error": null,
+ "saves_put_back": 1,
+ "windows_shown_again": 2
+}
