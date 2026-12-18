@@ -241,9 +241,9 @@ bool ARDDungeonGenerator::PlaceLore29(FLoreEntry29& E, const FVector2D& Anchor) 
 					const int32 N = FMath::Max(8, FMath::CeilToInt(2.0 * PI * R / 2000.0));
 					for (int32 K = 0; K < N && !bOk; ++K)
 					{
-						const double A = A0 + K * 2.0 * PI / N;
-						const FVector2D Q = Anchor + FVector2D(FMath::Cos(A), FMath::Sin(A)) * R;
-						if (Good(Q, true, true)) { P = Q; bOk = true; }
+						const double AK = A0 + K * 2.0 * PI / N;
+						const FVector2D QK = Anchor + FVector2D(FMath::Cos(AK), FMath::Sin(AK)) * R;
+						if (Good(QK, true, true)) { P = QK; bOk = true; }
 					}
 				}
 			}
