@@ -1,0 +1,40 @@
+{
+ "_note": "The list of 2026-12-17, PR 23: resistance enhancements, the wards (C++ RD/RDList29t.cpp, rd.Wards29; 979 wards writes this on every map of the game, after 979 potions). A ward is set into one piece and counts while that piece is in use: a rune (made at the anvil) into a weapon or a set of armour, in a slot of its own beside the socket stone (the plan's review, 18: the sockets are left as they are), counting while the weapon is in her hands or the armour on her; a glyph (made at the librarian's table where the map has tables, else at the anvil) into a learned spell, counting while that spell is the one in her hands (readied). One ward a piece: a second is refused until the first is taken out (U, L3 on the pad, on the piece's line in the inventory). Six families, three of each slot as the potions': one type (Ward Rune, Ward Glyph), two (Twin Rune, Twin Glyph), one raised by volatile_raise and a vulnerability to its opposite (Volatile Rune, Volatile Glyph). A ward's roll is in its name as a potion's, '<family>#<type><+/-share>,...' ('Ward Rune#fire+9', 'Volatile Glyph#cold+20,fire-12'); FindItem takes the part before '#'. Its shares are a little lower than a potion's at the same tier (it lasts): range lo / hi at the game's tier 1 and 30, straight between, none over cap. Its resistances count with the armour's and the potions' (ResistSum29), capped at 75 % a type, a vulnerability after the cap (the review, 17). The types' terrain, the anywhere types and the opposites are the potions' (potions29.json: Potions29Terrain, Potions29Anywhere, Potions29Opposite); the volatile herbs are the potions' too. Found only in the wilds: a wild chest's own stream (box_chance; a finished ward box_ward of the time, a glyph spell_share of those; else a part: a rune blank blank_share of the time, else an essence; a family's recipe by recipe_chance) and a resource spot's (herb_chance: an essence). A ward found takes its first type from the biome's terrain types where the biome has any, its others from those and the anywhere types; an essence is of the biome's own type by biome_bias, else of an anywhere type. Every name here weighs 0 in every draw of the dungeons and towns (CaveItemAllowed16, RecipeOfTier14).",
+ "maps": ["brokenspire", "mistward_castle", "vel_morrath", "war_engine", "sewers", "kethrys_spire", "heaven_fortress", "caves", "martial_arts"],
+ "range": {"lo": [0.03, 0.30], "hi": [0.10, 0.60]},
+ "cap": 0.75,
+ "volatile_raise": 1.25,
+ "finds": {"box_chance": 0.2, "box_ward": 0.25, "spell_share": 0.35, "blank_share": 0.4, "recipe_chance": 0.06, "herb_chance": 0.3, "biome_bias": 0.6, "family_weights": [0.55, 0.3, 0.15]},
+ "families": [
+  {"name": "Ward Rune", "slot": "gear", "types": 1, "like": "Frostleaf", "looks": "a rune of one kind of harm cut in a small stone disc: set into a weapon or a set of armour, it guards against that harm while the weapon is in your hands or the armour on you"},
+  {"name": "Twin Rune", "slot": "gear", "types": 2, "like": "Frostleaf", "looks": "a stone disc cut with two runes: set into a weapon or a set of armour, it guards against two kinds of harm while the weapon is in your hands or the armour on you"},
+  {"name": "Volatile Rune", "slot": "gear", "types": 1, "volatile": true, "like": "Frostleaf", "looks": "a cracked rune stone that hums: set into a weapon or a set of armour, it guards harder against one kind of harm and leaves you open to its opposite"},
+  {"name": "Ward Glyph", "slot": "spell", "types": 1, "like": "Frostleaf", "looks": "a glyph of one kind of harm inked on a strip of vellum: bound to a spell you know, it guards against that harm while the spell is readied"},
+  {"name": "Twin Glyph", "slot": "spell", "types": 2, "like": "Frostleaf", "looks": "a strip of vellum inked with two glyphs: bound to a spell you know, it guards against two kinds of harm while the spell is readied"},
+  {"name": "Volatile Glyph", "slot": "spell", "types": 1, "volatile": true, "like": "Frostleaf", "looks": "a glyph whose ink still smokes: bound to a spell you know, it guards harder against one kind of harm while the spell is readied, and leaves you open to its opposite"}
+ ],
+ "blank": {"name": "Rune Blank", "like": "Frostleaf", "looks": "a smooth disc of pale stone, ready for a rune or a glyph: found only in the wilds"},
+ "recipe_item": {"suffix": " Recipe", "weight": 0.0, "icons": {"gear": "recipe_item", "spell": "recipe_scroll"}},
+ "recipes": [
+  {"item": "Ward Rune", "parts": [["a rune blank", "@blank", 1], ["a ward essence", "@essences", 1]]},
+  {"item": "Twin Rune", "parts": [["a rune blank", "@blank", 1], ["a ward essence", "@essences", 1], ["a second ward essence", "@essences", 1]]},
+  {"item": "Volatile Rune", "parts": [["a rune blank", "@blank", 1], ["a ward essence", "@essences", 1], ["a volatile herb", "@volatile", 1]]},
+  {"item": "Ward Glyph", "parts": [["a rune blank", "@blank", 1], ["a ward essence", "@essences", 1]]},
+  {"item": "Twin Glyph", "parts": [["a rune blank", "@blank", 1], ["a ward essence", "@essences", 1], ["a second ward essence", "@essences", 1]]},
+  {"item": "Volatile Glyph", "parts": [["a rune blank", "@blank", 1], ["a ward essence", "@essences", 1], ["a volatile herb", "@volatile", 1]]}
+ ],
+ "essences": [
+  {"name": "Edgesteel Essence", "type": "Slash", "like": "Frostleaf", "looks": "a few grains of bright metal that cut the skin of anyone who rubs them: cut into a ward, it turns blades"},
+  {"name": "Thornpoint Essence", "type": "Pierce", "like": "Frostleaf", "looks": "a tiny bundle of hard dark thorns that never dull: cut into a ward, it turns points"},
+  {"name": "Anvilstone Essence", "type": "Blunt", "like": "Frostleaf", "looks": "a chip of dense grey stone far heavier than its size: cut into a ward, it dulls the blows of clubs and hammers"},
+  {"name": "Cinder Essence", "type": "Fire", "like": "Frostleaf", "looks": "a glowing coal that never goes out, raked from the ash of a fire mountain: cut into a ward, it keeps fire off"},
+  {"name": "Rime Essence", "type": "Cold", "like": "Frostleaf", "looks": "a shard of ice that never melts, from the frozen north: cut into a ward, it keeps the deep cold out"},
+  {"name": "Stormglass Essence", "type": "Lightning", "like": "Frostleaf", "looks": "a twist of glass made where lightning struck sand on a high peak: cut into a ward, it grounds the spark"},
+  {"name": "Galeheart Essence", "type": "Wind", "like": "Frostleaf", "looks": "a pale feather that floats against any wind, from the high passes: cut into a ward, it steadies against the gale"},
+  {"name": "Umbral Essence", "type": "Shadow", "like": "Frostleaf", "looks": "a drop of darkness held in a bead, gathered under the deepest canopy: cut into a ward, it lets the dark pass through"},
+  {"name": "Gravemist Essence", "type": "Necrotic", "like": "Frostleaf", "looks": "a wisp of grey mist held in a bubble of bog water: cut into a ward, it holds rot and death at bay"},
+  {"name": "Dawnlight Essence", "type": "Radiant", "like": "Frostleaf", "looks": "a golden grain of desert sand that glows at dusk: cut into a ward, it bears the burning light"},
+  {"name": "Lodestar Essence", "type": "Force", "like": "Frostleaf", "looks": "a dark pebble that pulls at iron and at the hand: cut into a ward, it steadies the body against blows of force"},
+  {"name": "Dreamglass Essence", "type": "Psychic", "like": "Frostleaf", "looks": "a pearl of milky glass in which faint pictures move: cut into a ward, it shields the mind"}
+ ]
+}

@@ -413,6 +413,80 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List29") TArray<int32> TestPotionDraws29(int32 N, int32 Seed) const;
 	/** tests: a recipe known or forgotten; whether it was known */
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List29") bool TestSetRecipeKnown29(FName InItem, bool bKnown);
+	// ---- the list of 2026-12-17, PR 23 (RDList29t.cpp): resistance enhancements, the wards (979 wards, SourceArt/list29/wards29.json)
+	/** the six families' items, in order: the runes (set into a weapon or a set of armour, made at the anvil) of one type, of two, of one
+	 *  raised with a vulnerability to its opposite (the Ward Rune, the Twin Rune, the Volatile Rune), then the glyphs (bound to a learned
+	 *  spell, made at the librarian's table) of the same three kinds (the Ward Glyph, the Twin Glyph, the Volatile Glyph); a ward's roll is
+	 *  in its name as a potion's ("Ward Rune#fire+9"), FindItem takes the part before '#' */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") TArray<FName> Wards29Families;
+	/** each essence's type by its name ("Fire"); the rune blank every ward is cut in; the recipe items that teach the families (found
+	 *  only in the wilds' chests) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") TMap<FName, FString> Wards29Essences;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") FName Wards29Blank;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") TArray<FName> Wards29Recipes;
+	/** a share's range: Lo1..Hi1 at the game's tier 1, Lo30..Hi30 at tier 30, straight between (a little under a potion's: it lasts); no
+	 *  share over Cap; a volatile ward's resistances times VolatileRaise */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") float Wards29Lo1 = 0.03f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") float Wards29Hi1 = 0.10f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") float Wards29Lo30 = 0.30f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") float Wards29Hi30 = 0.60f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") float Wards29Cap = 0.75f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") float Wards29VolatileRaise = 1.25f;
+	/** a wild chest's chance of a find, the share of finds that are finished wards (of those, glyphs SpellShare), of the rest the rune
+	 *  blanks' share (else an essence), its chance of a family's recipe; a resource spot's chance of an essence; an essence's chance of
+	 *  the biome's own type; the three kinds' weights (one type, two, volatile) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") float Wards29BoxChance = 0.2f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") float Wards29BoxWard = 0.25f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") float Wards29SpellShare = 0.35f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") float Wards29BlankShare = 0.4f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") float Wards29RecipeChance = 0.06f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") float Wards29HerbChance = 0.3f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") float Wards29BiomeBias = 0.6f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") FVector Wards29FamilyWeights = FVector(0.55, 0.3, 0.15);
+	/** rd.Wards29 (1 by default; 0: none drawn, the families' recipes refused, none set, those set counting nothing) */
+	static bool Wards29On();
+	/** a rolled ward's family's item (its name less "#..."; -1: not one); a family's index of a family's or a rolled ward's name (3 and
+	 *  up: a glyph) */
+	int32 FindWardBase29(FName InItem) const;
+	int32 WardFamily29(FName InItem) const;
+	/** a family, a rolled ward, the blank, an essence or a family's recipe item: out of every draw of the dungeons and towns */
+	bool IsWardThing29(FName InItem) const;
+	/** the same for an item of the table, by name alone (for the draws' loops, which ask it of every item) */
+	bool IsWardDef29(FName InItem) const { return (Wards29Families.Num() > 0 || Wards29Essences.Num() > 0) && (Wards29Families.Contains(InItem) || Wards29Essences.Contains(InItem) || Wards29Recipes.Contains(InItem) || (!Wards29Blank.IsNone() && InItem == Wards29Blank)); }
+	void WardRange29(int32 InGameTier, float& OutLo, float& OutHi) const;
+	/** a type's essence on this map (none: None) */
+	FName WardEssenceOf29(ERDDamageType T) const;
+	/** a family rolled at a game tier, its first type of InFirst (empty: any), a second (a twin's) of InOthers (empty: any) */
+	FString RollWard29(int32 InFamily, int32 InGameTier, const TArray<ERDDamageType>& InFirst, const TArray<ERDDamageType>& InOthers, FRandomStream& R) const;
+	/** a find of a biome at a game tier: a ward or a blank (not for a resource spot), or an essence */
+	FName RollWardFind29(const FString& InBiome, int32 InGameTier, bool bInHerb, FRandomStream& R) const;
+	/** a wild chest's wards, blanks, essences and recipes, on a stream of its own by its key; a resource spot's essence by its id */
+	void AddWardFinds29(const FVector& At, int64 Key, TArray<FName>& Got) const;
+	void AddWardHerb29(const struct FRDWildPlace& P, TArray<FName>& Got) const;
+	/** what a ward's recipe makes of the parts taken (a family's roll of the essences' types at BrewTier29; any other recipe its item) */
+	FName MakeWardName29(const FRDRecipe& Rc, const TMap<FName, int32>& Take) const;
+	/** a family's recipe refused with rd.Wards29 0 ("": allowed, or not a family) */
+	FString WardRefusal29(FName InItem) const;
+	/** an unset ward's words in the inventory; its picture (its first type's rune stone) */
+	FString WardWords29(FName InItem) const;
+	FName WardIcon29(FName InItem) const;
+	/** tests: a share's range at a game tier (lo, hi) */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") FVector2D GetWardRange29(int32 InGameTier) const;
+	/** tests: a family's ward of given terms ("fire+40,cold-10"), each share kept within the cap, as its name ("": no family or no term) */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") FString TestWardOf29(int32 InFamily, const FString& InTerms) const;
+	/** tests: a family rolled at a game tier as a biome's find (InBiome empty: of every type) */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List29") FString TestWardRoll29(int32 InFamily, int32 InGameTier, const FString& InBiome, int32 Seed) const;
+	/** tests: N finds as the wilds roll them (each on its own stream), of InBiome at InGameTier, or of the land at (InX, InY) m where
+	 *  InBiome is empty or InGameTier 0: "biome|<name>|tier|<t>", then each find's name ("-": none; every one with rd.Wards29 0) */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List29") TArray<FString> TestWardFinds29(const FString& InBiome, double InX, double InY, int32 InGameTier, int32 Seed, int32 N, bool bInHerb) const;
+	/** tests: N rolls of the six families at tiers 1 to 30 from every type: "made|n", "types|n", "pairs|n", "vulns|n", "max|share",
+	 *  "bad|n|<some>", "tier|<t>|<least>|<greatest>|<lo>|<hi>" (a Ward Rune's shares) for tiers 1, 10, 20, 30 */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List29") TArray<FString> TestWardRolls29(int32 N, int32 Seed) const;
+	/** tests: {container picks of a ward thing, picks, recipe draws of one, draws, the towns' stock's, the stalls', the ward things
+	 *  CaveItemAllowed16 lets in, the standing sections' containers' ward things, their things} */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List29") TArray<int32> TestWardDraws29(int32 N, int32 Seed) const;
+	/** tests: N wild chests' ward finds round her as OpenWildBox adds them, each by its own key: {finds, wards, blanks, essences, recipes} */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List29") TArray<int32> TestWardBoxes29(int32 N, int32 Seed) const;
 	int32 KinGroupNext = 0;
 	/** a crit's chance on Mark of the Hunted and Brittle Bones (the game has no crits otherwise): her blows twice as hard */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List11") float CurseCritChance = 0.1f;

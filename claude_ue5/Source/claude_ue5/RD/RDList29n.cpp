@@ -201,6 +201,7 @@ void URDCombatComponent::ResistSum29(ERDDamageType InType, float& OutArmour, flo
 			if (Tm.Share >= 0.f) OutPos += Tm.Share; else OutNeg -= Tm.Share;
 		}
 	PotionResist29(InType, OutPos, OutNeg);          // (the list of 2026-12-17, PR 22: the potions drunk, by their names' terms)
+	WardResist29(InType, OutPos, OutNeg);          // (the list of 2026-12-17, PR 23: the wards in the weapon in her hands, the armour on her, the spell readied)
 }
 
 float URDCombatComponent::ResistMul29(ERDDamageType InType) const
