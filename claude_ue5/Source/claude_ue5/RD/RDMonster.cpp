@@ -106,6 +106,7 @@ void ARDMonster::Setup(ARDSection* InSection, const FRDMonsterDef& Def, int32 In
 		SetupHeal(Def);            // (the list of 2026-11-22's phase 25: a medic)
 		SetupBoss(Def);            // (the final boss: levitating, the beam from above, the lance, wind round its fists)
 		SetupTypes29(Def);         // (the list of 2026-12-17, PR 14: its blow's, shot's and beam's damage types)
+		SetupResist29(Def);        // (the list of 2026-12-17, PR 15 (RDList29n.cpp): its resistances and weaknesses)
 	}
 	// (level 5: parts made on its skeleton follow its body; a weapon in its hand)
 	for (USkeletalMesh* PartMesh : Def.Parts)
@@ -285,13 +286,19 @@ bool ARDMonster::ApplyDamageEx(float Amount, AActor* From, const FVector* At, bo
 		if (LastHitType29 != ERDDamageType::None) ++TypedHits29;
 		Section->Generator->NoteHitType29(MonsterName.ToString(), LastHitType29, Amount);
 	}
+	// (the list of 2026-12-17, PR 15 (RDList29n.cpp): its resistance or weakness to the hit's type; 1 with rd.Resist29 0 or no type)
+	LastResistMul29 = ResistMul29(LastHitType29);
+	if (LastResistMul29 != 1.f) Amount *= LastResistMul29;
+	RDResistNote29(MonsterName.ToString(), LastHitType29, Amount, LastResistMul29);
 	Amount *= 1.f + GetCurseShare();            // (cursed: it takes more)
 	// (the list of 2026-11-12's seventh phase: its armour eaten by the Rogue's acid, more from everyone; marked for death, more
 	// from her)
 	Amount *= 1.f + GetExposedShare();
 	const bool bFromHer = From && Section && Section->Generator && Section->Generator->GetPlayerCombat() && From == Section->Generator->GetPlayerCombat()->GetOwner();
+	if (bFromHer && LastHitType29 != ERDDamageType::None) HerHitTypes29 |= 1u << (uint32)LastHitType29;          // (the list of 2026-12-17, PR 15: she knows it by now)
 	if (MarkUntil > 0.f && bFromHer) Amount *= 1.f + GetMarkShare();
-	if (WeakShare15 > 0.f && bFromHer) Amount *= 1.f + WeakShare15;          // (the list of 2026-11-20's thirteenth phase: a contract's beast, its weakness known)
+	// (the list of 2026-11-20's thirteenth phase: a contract's beast, its weakness known; the list of 2026-12-17, PR 15: of its words' type)
+	if (WeakShare15 > 0.f && bFromHer && ContractWeakHits29(LastHitType29)) Amount *= 1.f + WeakShare15;
 	Amount = CurseDamageIn(Amount, From);       // (the list of 2026-11-11: the Warlock's curses, the Sunder slash)
 	Health = FMath::Max(0.f, Health - Amount);
 	CurseAfterHit(Amount);

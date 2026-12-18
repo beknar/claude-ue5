@@ -27,6 +27,26 @@
   It writes each weapon's type into SourceArt/random_dungeon_magic5/weapons_table.json too ("damage_type", one line each), which
   855 reads (finish()).
 Each map's untyped leftovers are printed ("979 ... missing") as the game's GetTypes29Missing lists them.
+- `resist` (PR 15, C++ RD/RDList29n.cpp: rd.Resist29, rd.Resist29Log): on every map of the game, the resistances:
+  - the armour's: SourceArt/list29/armour_resist29.json (written with this stage's defaults when missing, else read): its kinds
+    (plate, chain, scale, leather, padded: slash, pierce and blunt at the game's tier 1 and 30, a curve between) into the generator's
+    ArmourResist29, every armour item's kind into ArmourKinds29 (its name less a quality's word; the caves' sets by name; the user's
+    sets by key; a cave copy by its like; else its armour_type), the caps into Resist29Cap / Resist29HerWeakCap;
+  - the monsters': every kind's FRDMonsterDef::Resists29, by the plan's rules, written with the reasons to
+    SourceArt/list29/monster_resist29.json:
+    - each magic type its blow, shot or beam deals (979 types' BlowType, ShotType, BeamType): Tier (10 % at the game's tier 1 rising to
+      75 % at tier 30: Resist29TierLo, Resist29TierHi);
+    - a fire kind by its name (fire, flame, ember, magma, lava, infernal, cinder, ash...) fire, an ice kind (ice, frost, frozen, snow,
+      glacial, rime, yeti...) cold, by the same curve;
+    - its second magic by its look at tiers 25-30 (HighTier, from Resist29HighFrom): demons fire and shadow, undead necrotic and cold,
+      machines lightning and force;
+    - its body by its nature (Fixed): skeletons pierce +30 %, blunt -30 %; machines' metal slash and pierce +20 %; shells slash +20 %,
+      blunt -20 %; undead and demons radiant -25 % (a weakness at most 50 %: Resist29WeakCap);
+  - the contracts' beasts' weakness's type by their words (CONTRACT_TYPES; else keywords) into ContractWeakTypes29.
+  Each map is read back (GetResist29Table at tiers 1, 25 and 30): a share over 75 % or a weakness over 50 % is printed as a failure.
+  It runs after 910 and 979 types (it reads the kinds' types 979 types wrote); run it again after any stage that writes a map's
+  armour items or monster kinds anew (857, 910, 935, 945 items, 945 level, 947 monsters, 951 giants, 978 monsters). 910 and 935 copy
+  the kinds' Resists29 with the structs once it has run before them.
 Run order:
 - run it after 910 and 905, and after 918 (918's spells3 gives every spell an element again: Gale and Mind Spike have none);
 - run it again, last, after any stage that writes a map's weapons, spells, items, arts or monsters anew: 855, 858, 872, 876, 880,
@@ -34,8 +54,8 @@ Run order:
   with the structs, so 935 (the caves copy brokenspire's monsters as text) and 910 (every dungeon's kinds on every map) carry them
   once 979 has run before them; the monsters' chain is 979 types, then 910, 935 and 945 level.
 - the weapons' chain from the table: 979 types (the json), then 855, 858, 910, 905 and 945 items; then 979 again.
-C++ first (RDList29m.cpp: rd.Types29, rd.Types29Log).
-Args: [spells,types] [<map> ...]   (no argument: spells,types on every map of the game)"""
+C++ first (RDList29m.cpp: rd.Types29, rd.Types29Log; RDList29n.cpp: rd.Resist29, rd.Resist29Log).
+Args: [spells,types,resist] [<map> ...]   (no argument: spells,types on every map of the game; resist only when named)"""
 import os, sys, json, re, gc, unreal
 MAPS = "/Game/RandomDungeon/Maps/"
 GAME_MAPS = ["brokenspire", "mistward_castle", "vel_morrath", "war_engine", "sewers", "kethrys_spire", "heaven_fortress", "caves", "martial_arts"]
@@ -350,11 +370,246 @@ def write_table():
     REPORT.append(f"979 types weapons_table.json: {n} lines" + (f", untyped {left}" if left else ""))
 
 
+# ---------------------------------------------------------------- resist (PR 15)
+ARMOUR_JSON = os.path.join(SA, "list29", "armour_resist29.json")
+MONRES_JSON = os.path.join(SA, "list29", "monster_resist29.json")
+PHYS = ["Slash", "Pierce", "Blunt"]
+MAGIC = [t for t in TYPES if t not in PHYS]
+QUALITIES = [q + " " for q in T25["qualities"]]          # (910's copies' words; 945's bands are the same)
+# (written when the json is missing: the same table as SourceArt/list29/armour_resist29.json's first version)
+ARMOUR_DEFAULT = {
+    "_doc": "The list of 2026-12-17's PR 15: each armour set's resistance to slash, pierce and blunt by its kind and the game's tier "
+            "(979 resist). See the committed file's _doc.",
+    "tiers": 30, "cap": 0.75, "her_weak_cap": 0.75,
+    "kinds": {"plate": {"slash": [0.20, 0.70], "pierce": [0.10, 0.45], "blunt": [0.05, 0.20], "curve": 1.0},
+              "chain": {"slash": [0.20, 0.60], "pierce": [0.25, 0.60], "blunt": [0.03, 0.12], "curve": 1.0},
+              "scale": {"slash": [0.20, 0.60], "pierce": [0.15, 0.55], "blunt": [0.05, 0.20], "curve": 1.0},
+              "leather": {"slash": [0.05, 0.30], "pierce": [0.05, 0.25], "blunt": [0.10, 0.40], "curve": 1.0},
+              "padded": {"slash": [0.05, 0.25], "pierce": [0.10, 0.30], "blunt": [0.15, 0.50], "curve": 1.0}},
+    "type_kinds": {"full plate": "plate", "heavy": "plate", "partial": "plate", "medium": "scale", "light": "leather", "orc": "leather"},
+    "sets": {}, "items": {}}
+# (a monster's look: its nature by its name's words, or by name; its body)
+FIRE_WORDS = ("fire", "flame", "ember", "magma", "lava", "infernal", "cinder", "pyre", "ash", "blaze", "molten")
+ICE_WORDS = ("ice", "frost", "frozen", "snow", "glacial", "glacier", "rime", "yeti", "winter", "frigid")
+NATURE_WORDS = {"demon": ("daemon", "demon", "devil", "imp", "infernal", "fiend", "hell"),
+                "undead": ("skeleton", "zombie", "drowned", "lich", "ghoul", "ghost", "wraith", "undead", "mummy", "revenant", "vampire", "bone"),
+                "machine": ("robot", "mech", "golem", "colossus", "drone", "tank", "turret", "automaton", "engine", "scrap")}
+NATURE_NAMES = {"Hunter": "demon", "Horned": "demon", "Drinker": "undead", "Chicken": "undead", "Half_Creature_04": "undead",
+                "Half_Creature_05": "undead", "Kratos_Flamer": "machine", "Kratos_Gunner": "machine", "Scrap_Mutant": None,
+                "Flayed_Mechanic": None}          # (a mutant and a man with an axe, not machines: "scrap", "mech" in their names)
+SECOND = {"demon": ["Fire", "Shadow"], "undead": ["Necrotic", "Cold"], "machine": ["Lightning", "Force"]}
+BODY_WORDS = {"skeleton": ("skeleton",), "shell": ("shell", "shellclaw", "bug", "pangolin", "insect", "crab", "beetle", "scorpion", "chitin")}
+BODY = {"skeleton": [("Pierce", 0.30, "bones: a point passes between them"), ("Blunt", -0.30, "bones shatter under a blow")],
+        "metal": [("Slash", 0.20, "a metal body turns an edge"), ("Pierce", 0.20, "a metal body turns a point")],
+        "shell": [("Slash", 0.20, "a shell turns an edge"), ("Blunt", -0.20, "a shell cracks under a blow")]}
+NATURE_WEAK = {"undead": [("Radiant", -0.25, "the dead fear the light")], "demon": [("Radiant", -0.25, "a demon burns in holy light")]}
+# (the contracts' beasts, contracts15.json: what their words' weakness takes)
+CONTRACT_TYPES = {"The Gloamhound": ("Pierce", "an old spear wound never closed: a point finds it"),
+                  "Old Quillmaw": ("Pierce", "its belly is soft under the scales: a point between them"),
+                  "The Bog Troll of the Mere": ("Slash", "fresh cuts do not close on it"),
+                  "Silkwidow": ("Slash", "its joints are thin: a blade takes the legs"),
+                  "Redclaw": ("Slash", "its neck is open when it leaps: a blade across it"),
+                  "The Carrion King": ("Blunt", "its shell is cracked: a blow breaks it open")}
+# (the C++ fallback's keywords, RDL29nWordsType, for a beast not in the table)
+WORD_TYPES = [("fire", "Fire"), ("flame", "Fire"), ("burn", "Fire"), ("frost", "Cold"), ("cold", "Cold"), ("ice", "Cold"),
+              ("lightning", "Lightning"), ("storm", "Lightning"), ("silver", "Radiant"), ("holy", "Radiant"),
+              ("crack", "Blunt"), ("crush", "Blunt"), ("shell", "Blunt"), ("fall", "Blunt"),
+              ("spear", "Pierce"), ("stab", "Pierce"), ("thrust", "Pierce"), ("pierc", "Pierce"), ("arrow", "Pierce"), ("belly", "Pierce"),
+              ("cut", "Slash"), ("slash", "Slash"), ("blade", "Slash"), ("joint", "Slash"), ("neck", "Slash")]
+MONRES = {}          # (kind -> its entry for the json, the same on every map)
+RES_FAIL = []
+
+
+def norm(s): return str(s).replace("\u2019", "'").strip()
+
+
+def armour_table():
+    """armour_resist29.json: read, or written with the defaults when missing; checked (no share over the cap)"""
+    if not os.path.exists(ARMOUR_JSON):
+        J = dict(ARMOUR_DEFAULT)
+        J["bands"] = {m: [b + 1, b + 5] for m, (b, _) in T25["maps"].items() if m not in ("brokenspire",)}
+        open(ARMOUR_JSON, "w", encoding="utf-8", newline="\r\n").write(json.dumps(J, indent=1, ensure_ascii=False) + "\n")
+        REPORT.append(f"979 resist: wrote {ARMOUR_JSON}")
+    J = json.load(open(ARMOUR_JSON, encoding="utf-8"))
+    for k, v in J["kinds"].items():
+        for t in ("slash", "pierce", "blunt"):
+            lo, hi = v[t]
+            if max(lo, hi) > J["cap"] + 1e-6 or min(lo, hi) < -0.5: RES_FAIL.append(f"armour {k} {t} {lo}..{hi} beyond the caps")
+    return J
+
+
+AJ = None
+TITLE_KEY = {}
+CAVE_LIKE = {}
+
+
+def load_armour_refs():
+    """the user's sets' titles -> keys (summoner3/armour.json), the caves' armour -> its like (caves/treasure16.json)"""
+    global AJ
+    AJ = armour_table()
+    for s in json.load(open(os.path.join(SA, "summoner3", "armour.json"), encoding="utf-8"))["sets"]: TITLE_KEY[norm(s["title"])] = s["key"]
+    def walk(x):
+        if isinstance(x, dict):
+            for a in x.get("armour", []) if isinstance(x.get("armour"), list) else []:
+                if isinstance(a, dict) and a.get("name") and a.get("like"): CAVE_LIKE[norm(a["name"])] = norm(a["like"])
+            for v in x.values(): walk(v)
+        elif isinstance(x, list):
+            for v in x: walk(v)
+    p = os.path.join(SA, "caves", "treasure16.json")
+    if os.path.exists(p): walk(json.load(open(p, encoding="utf-8")))
+
+
+def armour_kind(name, armour_type, depth=0):
+    """(kind, how) of an armour item by its name"""
+    base = norm(name)
+    for q in QUALITIES:
+        if base.startswith(q): base = base[len(q):]; break
+    items = {norm(k): v for k, v in AJ.get("items", {}).items()}
+    if base in items: return items[base]["kind"], "items"
+    key = TITLE_KEY.get(base)
+    if key and key in AJ.get("sets", {}): return AJ["sets"][key]["kind"], "sets"
+    if base in CAVE_LIKE and depth < 3: return armour_kind(CAVE_LIKE[base], armour_type, depth + 1)[0], "like"
+    at = str(armour_type).lower()
+    for w, k in AJ["type_kinds"].items():
+        if w in at: return k, "type"
+    return "leather", "default"
+
+
+def nature_of(n):
+    """(nature or None, body or None) of a monster kind by its name"""
+    ws = words(n)
+    nat = NATURE_NAMES.get(n, "")
+    if nat == "":
+        nat = next((k for k, keys in NATURE_WORDS.items() if any(w.startswith(x) for w in ws for x in keys)), None)
+    body = next((k for k, keys in BODY_WORDS.items() if any(w.startswith(x) for w in ws for x in keys)), None)
+    if body is None and nat == "machine": body = "metal"
+    return nat, body
+
+
+def monster_resists(d):
+    """(nature, body, [(type, share, rule, why)]) of a monster def, by the plan's rules"""
+    n = str(d.get_editor_property("name")); ws = words(n)
+    ents = []; tiered = set()
+    def add(t, s, rule, why):
+        if rule != "Fixed":
+            if t in tiered: return
+            tiered.add(t)
+        ents.append((t, float(s), rule, why))
+    for which, prop in (("blow", "blow_type"), ("shot", "shot_type"), ("beam", "beam_type")):
+        t = tname(d.get_editor_property(prop))
+        if t in MAGIC: add(t, 1.0, "Tier", f"its {which} deals {t.lower()}")
+    if any(w.startswith(x) for w in ws for x in FIRE_WORDS): add("Fire", 1.0, "Tier", "a fire kind by its name")
+    if any(w.startswith(x) for w in ws for x in ICE_WORDS): add("Cold", 1.0, "Tier", "an ice kind by its name")
+    nat, body = nature_of(n)
+    for t in SECOND.get(nat, []): add(t, 1.0, "HighTier", f"a {nat}: its second magic at tiers 25-30")
+    for t, s, why in BODY.get(body, []): add(t, s, "Fixed", why)
+    for t, s, why in NATURE_WEAK.get(nat, []): add(t, s, "Fixed", why)
+    return nat, body, ents
+
+
+def contract_type(name, weak):
+    if name in CONTRACT_TYPES: return CONTRACT_TYPES[name]
+    lw = str(weak).lower()
+    return next(((t, f"keyword '{w}'") for w, t in WORD_TYPES if w in lw), (None, "no keyword"))
+
+
+def resist(g):
+    lo, hi, high = 0.1, 0.75, 25
+    g.set_editor_property("resist29_cap", float(AJ["cap"])); g.set_editor_property("resist29_her_weak_cap", float(AJ.get("her_weak_cap", 0.75)))
+    g.set_editor_property("resist29_weak_cap", 0.5)
+    g.set_editor_property("resist29_tier_lo", lo); g.set_editor_property("resist29_tier_hi", hi); g.set_editor_property("resist29_high_from", high)
+    # the armour's kinds
+    rows = []
+    for k, v in AJ["kinds"].items():
+        r = unreal.RDArmourResist29(); r.set_editor_property("kind", k)
+        for t in ("slash", "pierce", "blunt"):
+            r.set_editor_property(t + "1", float(v[t][0])); r.set_editor_property(t + "30", float(v[t][1]))
+        r.set_editor_property("curve", float(v.get("curve", 1.0)))
+        rows.append(r)
+    g.set_editor_property("armour_resist29", rows)
+    # every armour item's kind
+    kinds = {}; how = {}
+    for it in g.get_editor_property("items"):
+        if it.get_editor_property("kind") != unreal.RDItemKind.ARMOUR: continue
+        k, h = armour_kind(str(it.get_editor_property("name")), it.get_editor_property("armour_type"))
+        kinds[unreal.Name(str(it.get_editor_property("name")))] = unreal.Name(k); how[h] = how.get(h, 0) + 1
+    g.set_editor_property("armour_kinds29", kinds)
+    # the monsters
+    mons = list(g.get_editor_property("monsters")); nres = 0
+    for d in mons:
+        nat, body, ents = monster_resists(d)
+        out = []
+        for t, s, rule, why in ents:
+            e = unreal.RDResist29(); e.set_editor_property("type", T(t)); e.set_editor_property("share", s)
+            e.set_editor_property("rule", {"Fixed": unreal.RDResistRule29.FIXED, "Tier": unreal.RDResistRule29.TIER, "HighTier": unreal.RDResistRule29.HIGH_TIER}[rule])
+            out.append(e)
+        d.set_editor_property("resists29", out); nres += 1 if out else 0
+        nm = str(d.get_editor_property("name"))
+        MONRES[nm] = {"name": nm, "nature": nat, "body": body,
+                      "resists": [{"type": t, "share": s, "rule": rule, "why": why} for t, s, rule, why in ents]}
+    g.set_editor_property("monsters", mons)
+    # the contracts' beasts
+    cw = {}
+    cj = os.path.join(SA, "wilderness", "contracts15.json")
+    if os.path.exists(cj):
+        for b in json.load(open(cj, encoding="utf-8")).get("beasts", []):
+            t, _ = contract_type(b["name"], b.get("weakness", ""))
+            if t: cw[b["name"]] = T(t)
+    g.set_editor_property("contract_weak_types29", cw)
+    # read back: what the map holds now, and the caps
+    over = []
+    for tier in (1, 10, 20, 25, 30):
+        for l in g.get_resist29_table(tier):
+            f = str(l).split("|")
+            if f[0] == "armour" and max(float(x) for x in f[2:5]) > AJ["cap"] + 1e-4: over.append(f"t{tier} {l}")
+            if f[0] == "monster" and (float(f[3]) > AJ["cap"] + 1e-4 or float(f[4]) > 0.5 + 1e-4): over.append(f"t{tier} {l}")
+    RES_FAIL.extend(over)
+    back = (len(g.get_editor_property("armour_resist29")), len(g.get_editor_property("armour_kinds29")),
+            sum(1 for d in g.get_editor_property("monsters") if len(d.get_editor_property("resists29")) > 0))
+    return f"armour kinds {back[0]}, items {back[1]} ({how}), monster kinds with resistances {back[2]}/{len(mons)}, contracts {len(cw)}, over the caps {over[:10]}"
+
+
+def write_monres():
+    """monster_resist29.json: every kind's resistances and their reasons (the maps' union), one kind a line"""
+    contracts = []
+    cj = os.path.join(SA, "wilderness", "contracts15.json")
+    if os.path.exists(cj):
+        for b in json.load(open(cj, encoding="utf-8")).get("beasts", []):
+            t, why = contract_type(b["name"], b.get("weakness", ""))
+            contracts.append({"name": b["name"], "kind": b.get("kind"), "weakness": b.get("weakness"), "type": t, "why": why})
+    head = {"_doc": "The list of 2026-12-17's PR 15 (docs/improvements29_plan.md): each monster kind's resistances (share > 0) and weaknesses "
+                    "(share < 0) by type, written by 979 resist onto FRDMonsterDef::Resists29 on every map of the game. rule Tier: the "
+                    "curve from 10 % at the game's tier 1 to 75 % at tier 30, times share; HighTier: the same from tier 25 (the second "
+                    "magic by its look); Fixed: share at every tier (a body's nature). A type's resistances are summed and capped at "
+                    "75 %, its weaknesses at 50 %, applied after the cap. contracts: the contracts' beasts' weakness's type (their 75 % "
+                    "of contracts15.json, now of that type).",
+            "curve": {"lo": 0.1, "hi": 0.75, "high_from": 25, "cap": 0.75, "weak_cap": 0.5}}
+    lines = ["{"] + [f' {json.dumps(k)}: {json.dumps(v, ensure_ascii=False)},' for k, v in head.items()]
+    lines.append(' "monsters": [')
+    ms = [MONRES[k] for k in sorted(MONRES)]
+    lines += [f"  {json.dumps(m, ensure_ascii=False)}" + ("," if i < len(ms) - 1 else "") for i, m in enumerate(ms)]
+    lines.append(" ],")
+    lines.append(' "contracts": [')
+    lines += [f"  {json.dumps(c, ensure_ascii=False)}" + ("," if i < len(contracts) - 1 else "") for i, c in enumerate(contracts)]
+    lines.append(" ]")
+    lines.append("}")
+    out = "\r\n".join(lines) + "\r\n"
+    json.loads(out)
+    open(MONRES_JSON, "wb").write(out.encode("utf-8"))
+    REPORT.append(f"979 resist: {len(ms)} kinds and {len(contracts)} contracts into {MONRES_JSON}")
+
+
 if "spells" in PARTS: each(add_spells, "spells", ONLY)
 if "types" in PARTS:
     each(types, "types", ONLY)
     menu_types()
     write_table()
+    les.load_level(MAPS + "mistward_castle")
+if "resist" in PARTS:
+    load_armour_refs()
+    each(resist, "resist", ONLY)
+    write_monres()
+    REPORT.append(f"979 resist: {'FAILED ' + str(RES_FAIL[:30]) if RES_FAIL else 'no share over 75 %, no weakness over 50 %'}")
     les.load_level(MAPS + "mistward_castle")
 for r in REPORT: print(r)
 del REPORT

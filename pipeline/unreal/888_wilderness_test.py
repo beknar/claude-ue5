@@ -16117,3 +16117,175 @@ def step_types29():
 
 
 STEPS["types29"] = step_types29
+
+
+# ======================================================================================== the list of 2026-12-17, PR 15: resistances
+R29_PHYS = ["Slash", "Pierce", "Blunt"]
+R29_TYPES = ["Slash", "Pierce", "Blunt", "Fire", "Cold", "Lightning", "Wind", "Shadow", "Necrotic", "Radiant", "Force", "Psychic"]
+def r29_t(name): return getattr(unreal.RDDamageType, name.upper())
+def r29_armour_at(row, ty, tier):
+    lo, hi = row[ty]; a = ((min(max(int(tier), 1), 30) - 1) / 29.0) ** max(row["curve"], 0.05)
+    return lo + (hi - lo) * a
+def r29_def_sums(g, d, ty, tier):
+    """a kind's resistances and weaknesses to a type at a game tier from its def's entries and the map's curve: (pos, neg)"""
+    lo = g.get_editor_property("resist29_tier_lo"); hi = g.get_editor_property("resist29_tier_hi"); hf = g.get_editor_property("resist29_high_from")
+    pos = neg = 0.0; t = min(max(int(tier), 1), 30)
+    for e in d.resists29:
+        if t29_name(e.type) != ty: continue
+        if e.rule == unreal.RDResistRule29.FIXED: s = e.share
+        elif e.rule == unreal.RDResistRule29.HIGH_TIER and t < hf: continue
+        else: s = e.share * (lo + (hi - lo) * (t - 1) / 29.0)
+        if s >= 0: pos += s
+        else: neg -= s
+    return pos, neg
+def r29_mul(pos, neg, cap, wcap): return (1.0 - min(max(pos, 0.0), cap)) * (1.0 + min(max(neg, 0.0), wcap))
+def r29_has(d, ty, rule): return any(t29_name(e.type) == ty and e.rule == rule for e in d.resists29)
+
+
+def step_resist29():
+    """the list of 2026-12-17, PR 15: resistances in the wilds (C++ RD/RDList29n.cpp, 979 resist on brokenspire). The expected numbers
+    come from brokenspire's own tables (the armour kinds' rows, the kinds' Resists29, the curve's ends), every blow through the real
+    receivers (test_hurt_her29, test_hit29), the Warrior on the wilds' ground:
+    - the tables: no armour kind's share over 75 % at tiers 1 to 30, no monster kind's resistances over 75 % nor weakness over 50 %;
+    - her with no armour on and each armour kind as her worn set's at the game's tiers 1, 10, 20 and 30: a blow of each physical type
+      against the old number (the same blow with rd.Resist29 0) x (1 - the kind's share);
+    - a fire resister and a skeleton laid in the wilds at tiers 1 and 30: fire, blunt and pierce against the old number x its multiplier,
+      the name line's marks after her hits; a wild ambusher as the wilds lay it: a slash and a fire hit the same way;
+    - the contracts' beasts: each one's weakness typed (get_contract_weak29), and a beast weak to that type taking 75 % more from it only;
+    - rd.Resist29 0: the old numbers; the feature shown, else NOT SHOWN.
+    Put back in a finally: rd.Resist29 1, rd.Resist29Log 0, the test armour and terms, aggro, the monsters it laid"""
+    res = {}; spawned = []; A = 20.0
+    def ahead_(cm):
+        p = G["pawn"]; L = p.get_actor_location(); f = p.get_actor_forward_vector(); at = V(L.x + f.x * cm, L.y + f.y * cm, 0)
+        return V(at.x, at.y, G["gen"].wild_ground_z(at))
+    def drop_():
+        for m in spawned:
+            if t29_alive(m): m.apply_damage(1e7, None)
+        spawned.clear()
+    def blow(c, g, ty):
+        c.set_health(c.get_max_health()); return round(g.test_hurt_her29(A, None, r29_t(ty)), 4)
+    def hits(g, m, d, tier, cap, wcap, types):
+        """each type's hit off and on: (lost, expected, ok) by type"""
+        out = {}
+        for ty in types:
+            q27_cvar("rd.Resist29", 0); off = round(g.test_hit29(m, 100.0, r29_t(ty)), 3); om = m.last_resist_mul29
+            q27_cvar("rd.Resist29", 1)
+            p, q = r29_def_sums(g, d, ty, tier); em = r29_mul(p, q, cap, wcap)
+            on = round(g.test_hit29(m, 100.0, r29_t(ty)), 3)
+            out[ty] = {"off": off, "off_mul": round(om, 4), "on": on, "expected": round(off * em, 3), "mul": round(m.last_resist_mul29, 4),
+                       "ok": abs(on - off * em) <= 0.05 and abs(m.last_resist_mul29 - em) <= 1e-3 and abs(om - 1.0) <= 1e-4}
+        return out
+    try:
+        g = G["gen"]
+        if str(g.get_editor_property("current_hero")) != "Warrior": g.switch_hero("Warrior"); yield from rwait(1.0); refresh(); g = G["gen"]
+        c = cb(); quiet(True)
+        q27_cvar("rd.Types29", 1); q27_cvar("rd.Resist29", 1); q27_cvar("rd.Resist29Log", 1); yield from rwait(0.2)
+        g.test_clear_resist29()
+        cap = g.get_editor_property("resist29_cap"); wcap = g.get_editor_property("resist29_weak_cap")
+        K = {}
+        for r in g.get_editor_property("armour_resist29"):
+            K[str(r.kind)] = {"Slash": (r.slash1, r.slash30), "Pierce": (r.pierce1, r.pierce30), "Blunt": (r.blunt1, r.blunt30), "curve": r.curve}
+        res["kinds"] = sorted(K)
+        if not K: raise RuntimeError("no armour kinds on brokenspire: 979 resist has not run on it")
+        defs = {str(d.name): d for d in g.get_editor_property("monsters")}
+        # ---- the tables
+        over = [f"armour {k} {ty} t{t}" for k, row in K.items() for ty in R29_PHYS for t in range(1, 31) if r29_armour_at(row, ty, t) > 0.75 + 1e-4]
+        for n, d in defs.items():
+            for ty in R29_TYPES:
+                for t in (1, 24, 25, 30):
+                    p, q = r29_def_sums(g, d, ty, t)
+                    if p > 0.75 + 1e-4 or q > 0.5 + 1e-4: over.append(f"monster {n} {ty} t{t} +{p:.3f} -{q:.3f}")
+        for t in (1, 25, 30):
+            for l in g.get_resist29_table(t):
+                f = str(l).split("|")
+                if f[0] == "armour" and max(float(x) for x in f[2:5]) > 0.75 + 1e-4: over.append(f"table t{t} {l}")
+                if f[0] == "monster" and (float(f[3]) > 0.75 + 1e-4 or float(f[4]) > 0.5 + 1e-4): over.append(f"table t{t} {l}")
+        res["over_75"] = over[:40]
+        res["kinds_with_resists"] = sum(1 for d in defs.values() if len(d.resists29) > 0)
+        # ---- her
+        c.take_off_armour(); yield from rwait(0.2)
+        q27_cvar("rd.Resist29", 0); base = blow(c, g, "Slash"); q27_cvar("rd.Resist29", 1)
+        res["her"] = {"flat": round(c.get_flat_share29(), 4), "base": base}
+        if base <= 0: raise RuntimeError(f"a blow of {A} took nothing off her")
+        grid = []; bad = []
+        for k, row in K.items():
+            for t in (1, 10, 20, 30):
+                g.set_test_armour29(k, t)
+                for ty in R29_PHYS:
+                    lost = blow(c, g, ty); exp = base * (1 - min(r29_armour_at(row, ty, t), cap))
+                    grid.append([k, t, ty, lost, round(exp, 4)])
+                    if abs(lost - exp) > 0.02: bad.append([k, t, ty, lost, round(exp, 4)])
+        g.set_test_armour29("plate" if "plate" in K else sorted(K)[0], 30)
+        q27_cvar("rd.Resist29", 0); res["her_off"] = {ty: blow(c, g, ty) for ty in R29_PHYS}; q27_cvar("rd.Resist29", 1)
+        g.test_clear_resist29()
+        res["grid"] = grid; res["grid_bad"] = bad
+        # ---- a fire resister and a skeleton in the wilds
+        fire = next((n for n in ("Daemon", "Hunter") if n in defs and r29_has(defs[n], "Fire", unreal.RDResistRule29.TIER)), None) \
+            or next((n for n, d in defs.items() if r29_has(d, "Fire", unreal.RDResistRule29.TIER)), None)
+        skel = next((n for n, d in defs.items() if "skeleton" in n.lower() and r29_has(d, "Pierce", unreal.RDResistRule29.FIXED)), None)
+        res["fire_kind"] = fire; res["skeleton_kind"] = skel; res["monsters"] = {}
+        for kind in [x for x in (fire, skel) if x]:
+            for lt in (1, 30):
+                m = g.spawn_monster_named(kind, ahead_(400), lt, 60.0, 0.0, 1.0); spawned.append(m); yield from rwait(0.6)
+                if not t29_alive(m): res["monsters"][f"{kind}@{lt}"] = {"error": "not laid"}; continue
+                l0 = str(g.get_monster_resist_line29(m)).split("|"); tier = int(l0[0])
+                r = {"tier": tier, "marks_before": l0[1], "hits": hits(g, m, defs[kind], tier, cap, wcap, ("Fire", "Blunt", "Pierce"))}
+                r["marks_after"] = str(g.get_monster_resist_line29(m)).split("|")[1]
+                res["monsters"][f"{kind}@{lt}"] = r
+                drop_(); yield from rwait(0.3)
+        # ---- a wild ambusher as the wilds lay it
+        m = g.spawn_test_ambusher(ahead_(300), 1, False); spawned.append(m); yield from rwait(0.8)
+        if t29_alive(m):
+            ka = str(m.monster_name); tier = int(str(g.get_monster_resist_line29(m)).split("|")[0])
+            res["ambusher"] = {"kind": ka, "tier": tier, "hits": hits(g, m, defs[ka], tier, cap, wcap, ("Slash", "Fire")) if ka in defs else {}}
+            # ---- the contracts: each beast's weakness typed; the ambusher made a beast weak to the first one's type
+            cw = [str(x).split("|") for x in g.get_contract_weak29()]
+            res["contracts"] = cw
+            wt = next((x[-1] for x in cw if len(x) > 3 and x[-1] not in ("", "None")), None)
+            if wt:
+                other = next(t for t in R29_PHYS if t != wt)
+                q27_cvar("rd.Resist29", 1)
+                b_w = round(g.test_hit29(m, 100.0, r29_t(wt)), 3); b_o = round(g.test_hit29(m, 100.0, r29_t(other)), 3)
+                g.test_contract_weak29(m, 0.75, r29_t(wt))
+                w_w = round(g.test_hit29(m, 100.0, r29_t(wt)), 3); w_o = round(g.test_hit29(m, 100.0, r29_t(other)), 3)
+                g.test_contract_weak29(m, 0.0, unreal.RDDamageType.NONE)
+                res["contract_hit"] = {"type": wt, "other": other, "before": [b_w, b_o], "weak": [w_w, w_o],
+                                       "ok": abs(w_w - b_w * 1.75) <= 0.1 and abs(w_o - b_o) <= 0.05}
+        else: res["ambusher"] = {"error": "not laid"}
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-700:]
+    finally:
+        try: q27_cvar("rd.Resist29", 1); q27_cvar("rd.Resist29Log", 0)
+        except Exception: pass
+        try:
+            G["gen"].test_clear_resist29(); c_ = cb()
+            if c_: c_.take_off_armour()
+        except Exception: pass
+        try: drop_()
+        except Exception: pass
+        quiet(False)
+    mons = res.get("monsters", {})
+    amb = res.get("ambusher", {})
+    allh = [h for r in mons.values() if "error" not in r for h in r["hits"].values()] + list(amb.get("hits", {}).values())
+    cw = res.get("contracts", [])
+    shown_her = any(abs(x[3] - res.get("her", {}).get("base", x[3])) > 0.02 for x in res.get("grid", []) if x[1] == 30)
+    shown_mon = any(abs(h["on"] - h["off"]) > 0.05 for h in allh)
+    conds = {"no_error": "error" not in res, "none_over_75": not res.get("over_75"),
+             "her_grid": bool(res.get("grid")) and not res.get("grid_bad"),
+             "off_her_old": bool(res.get("her_off")) and all(abs(v - res["her"]["base"]) <= 0.02 for v in res["her_off"].values()),
+             "fire_resister": True if res.get("fire_kind") else "NOT MEASURED (no kind with a fire curve)",
+             "skeleton": True if res.get("skeleton_kind") else "NOT MEASURED (no skeleton on brokenspire)",
+             "monster_hits": bool(allh) and all(h["ok"] for h in allh),
+             "monster_marks": bool(mons) and all("error" not in r and r["marks_before"] == "" and
+                                                 (r["marks_after"] != "" or all(abs(h["mul"] - 1) < 0.005 for h in r["hits"].values())) for r in mons.values()),
+             "ambusher": "error" not in amb or "NOT MEASURED (no ambusher laid)",
+             "contracts_typed": bool(cw) and all(len(x) > 3 and x[-1] not in ("", "None") for x in cw),
+             "contract_hit": res.get("contract_hit", {}).get("ok") if "contract_hit" in res else "NOT MEASURED (no typed contract or no ambusher)",
+             "shown": (shown_her and shown_mon) or f"NOT SHOWN (her {shown_her}, monsters {shown_mon})"}
+    res["failed"] = [k for k, v in conds.items() if v is not True and not (isinstance(v, str) and v.startswith("NOT MEASURED"))]
+    res["conds"] = conds
+    step_result("resist29", not res["failed"], **res)
+
+
+STEPS["resist29"] = step_resist29

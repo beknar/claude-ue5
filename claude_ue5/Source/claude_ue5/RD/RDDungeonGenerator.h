@@ -255,6 +255,62 @@ public:
 	 *  "art|<name>", "monster|<kind>|blow", "monster|<kind>|shot", "monster|<kind>|beam" (a weapon or spell that hurts nothing is passed by) */
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List29") TArray<FString> GetTypes29Missing() const;
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") static FString DamageTypeName29(ERDDamageType Type);
+	// ---- the list of 2026-12-17, PR 15 (RDList29n.cpp): resistances on armour and monsters (979 resist)
+	/** the armour kinds' resistances to slash, pierce and blunt at tiers 1 and 30 (SourceArt/list29/armour_resist29.json) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") TArray<FRDArmourResist29> ArmourResist29;
+	/** each armour item's kind (its name -> an ArmourResist29 kind); an item not here: its name less a quality's word, then its ArmourType */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") TMap<FName, FName> ArmourKinds29;
+	/** the cap on a type's resistances summed (her and a monster), the caps on the vulnerabilities summed (a monster's, hers), and a
+	 *  monster's magic curve (Lo at the game's tier 1 to Hi at 30; the second magic from tier HighFrom) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") float Resist29Cap = 0.75f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") float Resist29WeakCap = 0.5f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") float Resist29HerWeakCap = 0.75f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") float Resist29TierLo = 0.1f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") float Resist29TierHi = 0.75f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") int32 Resist29HighFrom = 25;
+	/** a contract's beast's weakness's type by the beast's name (979 resist from its words); a beast not here: its words' keywords */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") TMap<FString, ERDDamageType> ContractWeakTypes29;
+	/** tests: her armour taken as this kind at this game tier instead of the worn set's (None: the worn set's) */
+	FName TestArmourKind29 = NAME_None;
+	int32 TestArmourTier29 = 1;
+	/** the table's summary logged once (RDRESIST29 table) */
+	mutable bool bResistLogged29 = false;
+	/** an armour kind's resistances (slash, pierce, blunt) at a game tier, uncapped (none: zero) */
+	FVector ArmourResistAt29(FName InKind, int32 InGameTier) const;
+	/** an armour item's kind and game tier (its Tiers' lowest; none: 1); bMapped false when the kind came from a fallback */
+	FName ArmourKindOf29(FName InItem, bool* bMapped = nullptr) const;
+	int32 ArmourTierOf29(FName InItem) const;
+	/** a monster kind's resistance entry's share at a game tier */
+	float ResistShareOf29(const FRDResist29& InR, int32 InGameTier) const;
+	/** a contract's beast's weakness type: ContractWeakTypes29 by its name, else its words' keywords (None: none found) */
+	ERDDamageType ContractWeakType29(const FString& InName, const FString& InWords) const;
+	/** the inventory's words for an armour item's resistances ("" with rd.Resist29 0 or none) */
+	FString ArmourResistWords29(FName InItem) const;
+	void LogResistTable29() const;
+	/** tests: an armour kind's (slash, pierce, blunt) at a game tier, uncapped */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") FVector GetArmourResist29(FName InKind, int32 InGameTier) const;
+	/** tests: an armour item's line "item|kind|tier|slash|pierce|blunt|mapped" (its kind's at its tier) */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") FString GetArmourResistLine29(FName InItem) const;
+	/** tests: her armour taken as InKind at InGameTier (None: the worn set's again) */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List29") void SetTestArmour29(FName InKind, int32 InGameTier);
+	/** tests: her resistance to a type now, as one less the multiplier (a vulnerability negative) */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") float GetHerResist29(ERDDamageType InType) const;
+	/** tests: "type|armour|pos|neg|mult|flat|armour item|kind|tier" for her now */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") FString GetHerResistLine29(ERDDamageType InType) const;
+	/** tests: a resistance (InShare > 0) or a vulnerability (< 0) on her for Seconds (<= 0: until cleared), source "test"; and all cleared */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List29") void TestAddResist29(ERDDamageType InType, float InShare, float Seconds);
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List29") void TestClearResist29();
+	/** tests: a monster's resistance to a type now, as one less the multiplier (a weakness negative) */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") float GetMonsterResist29(class ARDMonster* Mon, ERDDamageType InType) const;
+	/** tests: "tier|marks|<Type>:<pos>:<neg>,..." of a monster (its game tier, its name line's marks, its entries' sums at that tier) */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") FString GetMonsterResistLine29(class ARDMonster* Mon) const;
+	/** tests: the tables at a game tier, uncapped: "armour|<kind>|<slash>|<pierce>|<blunt>", "item|<name>|<kind>|<tier>|<mapped>" for every
+	 *  armour item, "monster|<kind>|<Type>|<pos>|<neg>" for every kind's type with an entry */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") TArray<FString> GetResist29Table(int32 InGameTier) const;
+	/** tests: the contracts' beasts' weaknesses "name|kind|words|type" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") TArray<FString> GetContractWeak29() const;
+	/** tests: a monster made a contract's beast whose weakness she knows: InShare more from her blows of InType (None: of every type) */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List29") void TestContractWeak29(class ARDMonster* Mon, float InShare, ERDDamageType InType);
 	int32 KinGroupNext = 0;
 	/** a crit's chance on Mark of the Hunted and Brittle Bones (the game has no crits otherwise): her blows twice as hard */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List11") float CurseCritChance = 0.1f;
@@ -3733,7 +3789,8 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List15") int32 ContractsPerBoard15 = 2;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List15") float ContractWeakShare15 = 0.75f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List15") float ContractGold15 = 80.f;
-	struct FContractKind15 { FString Name, Weak, Offer; FName Kind; float Hp = 2.f; int32 TierUp = 2, Monster = -1; TArray<FString> Signs; };
+	struct FContractKind15 { FString Name, Weak, Offer; FName Kind; float Hp = 2.f; int32 TierUp = 2, Monster = -1; TArray<FString> Signs;
+		ERDDamageType WeakType29 = ERDDamageType::None; };          // (the list of 2026-12-17, PR 15 (RDList29n.cpp): its weakness's type)
 	struct FContract15 { int32 Id = -1, Town = -1, Line = -1, Tier = 1; FVector2D Lair = FVector2D::ZeroVector; FVector2D Sign[3]; };
 	mutable TArray<FContractKind15> ContractKinds15;
 	mutable bool bContractsParsed15 = false;
