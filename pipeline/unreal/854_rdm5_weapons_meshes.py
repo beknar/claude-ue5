@@ -270,7 +270,9 @@ marks = (tt(hand_m) - xt["back_t"], xt["top_at"](tt(hand_m)) - dot(sub(hand_m, c
 XBOW_MARKS = {"template_crossbow": marks, "Crossbow": marks, "DwarfCrossbow": (marks[0], marks[1], 15.0, 17.0)}
 print("W5MESH template crossbow: the hand %.1f cm from the butt, %.1f below the rail; the muzzle %.1f, the bolt's tip %.1f behind the front" % marks)
 items = [(k_, p_, kind_) for k_, (p_, kind_) in TEMPLATES.items()]
+BLUNT29 = ("mace", "hammer", "maul", "flail", "staff")          # (the list of 2026-12-17, PR 17: 979 blunt measures these, its frames kept below)
 for w in T["weapons"]:
+    if w["type"] in BLUNT29: continue
     o = OBJ[w["gallery"]]; mesh = o["meshes"][0].split(".")[0]; k = key(w["name"])
     if "/SK_" in mesh: mesh = static_copy(mesh, k)
     kind = "crossbow" if "crossbow" in w["name"].lower() else KIND(w["type"])
@@ -290,6 +292,10 @@ for k, mesh, kind in items:
     extra = f"single-edged {fr['single_edged']} (edges {fr['edge_thickness']}), handle {fr['handle']:.0f} cm, blade {fr['blade_len']:.0f} x {fr['blade_width']:.1f}" if kind == "blade" else \
             (f"depth {fr['depth']:.1f}" if kind == "bow" else f"muzzle {[round(v, 1) for v in fr['muzzle']]}")
     print(f"W5MESH {k:20s} {kind:8s} {len(P):6d} verts, {fr['length']:.0f} cm | origin {[round(v, 1) for v in fr['origin']]} x {[round(v, 2) for v in fr['x']]} y {[round(v, 2) for v in fr['y']]} | {extra}")
+# (979 blunt's frames (kind "blunt") kept as they were: 854 does not measure the blunt types)
+if os.path.exists(OUT):
+    for k_, v_ in json.load(open(OUT, encoding="utf-8")).get("weapons", {}).items():
+        if v_.get("kind") == "blunt" and k_ not in res["weapons"]: res["weapons"][k_] = v_
 json.dump(res, open(OUT, "w", encoding="utf-8"), indent=1)
 print("W5MESH wrote", OUT, len(res["weapons"]), "weapons")
 import gc
