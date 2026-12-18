@@ -6724,6 +6724,75 @@ public:
 	FString PlaceState27 = TEXT("none");
 	/** a save made before the tier was kept: its tier read from its game once, by its slot and its head's line */
 	mutable TMap<FString, TPair<FString, int32>> SaveTierCache27;
+
+	// ---- the list of 2026-12-17, PR 9 (RDList29h.cpp): the town square at dawn and dusk (rd.Dusk29; 0 everything as before)
+public:
+	/** a town's frame (TickTown, after the day's clock): the low sun's virtual shadow cache kept steady while it turns (rd.Dusk29Sun 1:
+	 *  r.Shadow.Virtual.Cache.ForceInvalidateDirectional held, what it was put back after), the still clutter's movable instanced pieces cached
+	 *  as static shadow casters (rd.Dusk29Clutter), the square's lights tracked for the tests (rd.Dusk29Track or ResetDusk29(true)) */
+	void TickDusk29(float Dt);
+	/** the world's post-actor tick (once every actor has ticked, as the frame is drawn): the sun's turns and the rule's variable, the lights */
+	void PostTickDusk29();
+	FDelegateHandle DuskTickHandle29;
+	uint64 DuskTickFrame29 = 0;
+	/** ApplyDayNight: whether the sun is turned to Want now (false only with rd.Dusk29Sun 2: a low sun turned less than rd.Dusk29SunStep ago) */
+	bool DuskSunTurn29(const FRotator& Want);
+	/** EndPlay: the engine's variable and the clutter's shadow behaviour put back */
+	void EndPlayDusk29();
+	/** -RDPerf (RDList16.cpp): -RDPerfHours=<h,...> each city's square and street measured at those hours instead of noon and midnight */
+	void PerfHours29();
+	/** -RDPerfClock29: the town's clock runs while a place is measured (without it the hour is held every frame, the sun still, as before) */
+	bool PerfClock29() const;
+	/** -RDPerf: a place's measure begins (the counts from zero); its line "dusk29|<kind>|<name>|<hour>|<rd.Dusk29>|<sun mode>|<clock runs>|
+	 *  <sun elevation>|<sun casting>|<frames>|<sun turns>|<frames the variable was held>|<clutter static>/<eligible>" */
+	void PerfDuskBegin29();
+	FString PerfDuskLine29(const FString& Kind, const FString& Name, float Hour) const;
+	/** tests: "dusk29|<rd.Dusk29>|<sun mode>|<sun low>|<sun step>|<clutter>|<hour>|<sun elevation>|<sun casting>|<sun turns last s>|<sun turns
+	 *  since reset>|<turns held (mode 2)>|<ForceInvalidateDirectional now>|<held by the rule>|<its changes>|<clutter static>|<clutter eligible>|
+	 *  <clutter with offset>|<lights>|<casting>|<visible casting>|<moved last s>|<re-cast last s>|<intensity changes last s>|<frames last s>|
+	 *  <frames since reset>|<seconds since reset>|<in the walls>|<tracking>", then a line a square light nearest her first "l29|<fire|torch|
+	 *  other>|<x>|<y>|<z>|<distance cm>|<casting>|<visible>|<megalights>|<intensity>|<moved>|<re-cast>|<intensity changes>|<moved last s>|
+	 *  <re-cast last s>|<intensity changes last s>" (a re-cast: its proxy made again, or its shadow, visibility or MegaLights flag changed) */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") TArray<FString> GetDusk29Lines() const;
+	/** tests: the counts from zero, the square's lights gathered again; bTrack: tracked every frame (as rd.Dusk29Track 1) */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List29") void ResetDusk29(bool bTrack);
+	struct FDuskLight29 { TWeakObjectPtr<class UPointLightComponent> L; uint8 Kind = 2; FVector Loc = FVector::ZeroVector; const void* Proxy = nullptr;
+		bool bCast = false, bVis = false, bMega = false; float Intensity = 0.f;
+		int32 Moved = 0, Recast = 0, Intens = 0, MovedS = 0, RecastS = 0, IntensS = 0, MovedP = 0, RecastP = 0, IntensP = 0; };
+	TArray<FDuskLight29> DuskLights29;
+	/** a clutter component: its instance count and since when it held, its behaviour as found (EShadowCacheInvalidationBehavior), whether its
+	 *  material moves its vertices, whether the rule holds it static */
+	struct FDuskIsm29 { TWeakObjectPtr<class UInstancedStaticMeshComponent> C; int32 Count = -1; double Since = 0.0; uint8 Was = 0; bool bWpo = false, bStatic = false; };
+	TArray<FDuskIsm29> DuskIsms29;
+	FQuat DuskSunQuat29 = FQuat::Identity;
+	bool bDuskSunSeen29 = false, bDuskTrack29 = false, bDuskInWalls29 = false;
+	double DuskSunTurnAt29 = -100.0, DuskSunStepAt29 = -100.0, DuskWindow29 = 0.0, DuskReset29 = 0.0, DuskLightScan29 = -100.0, DuskIsmScan29 = -100.0;
+	/** what ForceInvalidateDirectional held when the rule set it (-1: not set by the rule) */
+	int32 DuskForceWas29 = -1, DuskForceChanges29 = 0;
+	int32 DuskSunTurnsS29 = 0, DuskSunTurnsPub29 = 0, DuskSunTurnsAll29 = 0, DuskSunHeld29 = 0, DuskFramesS29 = 0, DuskFramesPub29 = 0, DuskFramesAll29 = 0;
+	int32 DuskPerfFrames29 = 0, DuskPerfTurns29 = 0, DuskPerfForced29 = 0;
+	float DuskElev29 = 0.f, DuskSquareR29 = 0.f;
+	FVector DuskSquare29 = FVector::ZeroVector;
+	// ---- the list of 2026-12-17, PR 8 (RDList29g.h, RDList29g.cpp): no stutter in a walking line (rd.Smooth29, rd.Smooth29Reach)
+	/** every frame after the actors' ticks (the world's post-actor tick): the townsfolk thinking at an interval, drawn within the reach, their
+	 *  bodies drawn between their last step and their new one; the recorder */
+	void TickSmooth29(float Dt);
+	/** a line each drawn walker within RadiusCm of the camera (in its view, shown): "<Prefix><id>|<kind>|<x>|<y>|<z>|<its significance mode,
+	 *  -1 none>|<its interval s>"; ids "folk:<name>", "crowd:<id>", "fig:<id>"; kinds folk, worker, pedestrian (townsfolk), crowd, shopper,
+	 *  porter, leader, trolley, child, wanderer (the square's crowd), procession, figure (the square's figures) */
+	void GatherWalkers29(float RadiusCm, TArray<FString>& Out, const FString& Prefix) const;
+	/** tests: the recorder cleared and armed for the walkers drawn within RadiusM (every game frame, after the actors' ticks), or stopped */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List29") void ArmWalkers29(bool bOn, float RadiusM);
+	/** tests: the frames recorded, a line a walker a frame: "<frame>|<game s>|<frame's dt>|<id>|<kind>|<x>|<y>|<z>|<mode>|<interval>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") TArray<FString> GetWalkerFrames29() const;
+	/** tests: the walkers drawn within RadiusM now (each NPC's kind): "<id>|<kind>|<x>|<y>|<z>|<mode>|<interval>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") TArray<FString> GetWalkers29(float RadiusM) const;
+	/** tests: "<rd.Smooth29>|<reach m>|<townsfolk smoothed this frame>|<ever>|<snapped>|<recorder on>|<frames recorded>|<lines>|<squares>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") FString GetSmooth29State() const;
+	bool bWalkers29 = false;
+	float WalkersR29 = 4000.f;
+	TArray<FString> WalkerFrames29;
+	int32 WalkerFrameN29 = 0, Smooth29Now = 0, Smooth29Ever = 0, Smooth29Snaps = 0;
 };
 
 /** the list of 2026-12-09, PR 3 (RDList26c.cpp): a town torch's light (tagged by AddTorch, or in a build saved before it by its colour and
