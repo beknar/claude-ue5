@@ -61,22 +61,58 @@ static float RDL29nTierT(int32 GameTier)
 /** the quality words a copy of an item is named with (910's qualities, 945's bands) */
 static const TCHAR* const RDL29nQualities[] = { TEXT("Fine "), TEXT("Masterwork "), TEXT("Exalted "), TEXT("Celestial "), TEXT("Divine ") };
 
-/** a contract's words' type by keywords (the stage's table comes first): an element's word, then a blunt, a piercing or a cutting one */
+/** a text's words: lowercased, split on anything not a letter a to z (979's contract_type splits the same) */
+static TArray<FString> RDL29nSplitWords(const FString& Text)
+{
+	TArray<FString> Out;
+	FString Cur;
+	const FString Lw = Text.ToLower();
+	for (int32 Ci = 0; Ci < Lw.Len(); ++Ci)
+	{
+		const TCHAR Ch = Lw[Ci];
+		if (Ch >= TCHAR('a') && Ch <= TCHAR('z')) Cur.AppendChar(Ch);
+		else if (!Cur.IsEmpty()) { Out.Add(Cur); Cur.Reset(); }
+	}
+	if (!Cur.IsEmpty()) Out.Add(Cur);
+	return Out;
+}
+
+/** a contract's words' type by keywords (the stage's table comes first): an element's word, then a blunt, a piercing or a cutting one.
+ *  Whole words only ("ice" is not in "slice", "cut" not in "execute", "fall" not in "fallen"): each keyword's forms are listed
+ *  ('|' between them, no prefix match), a form of several words matching the same words in a row; 979's WORD_TYPES is the same table */
 static ERDDamageType RDL29nWordsType(const FString& Words)
 {
-	const FString Lw = Words.ToLower();
-	struct FRDL29nKw { const TCHAR* Word; ERDDamageType Type; };
+	struct FRDL29nKw { const TCHAR* Forms; ERDDamageType Type; };
 	static const FRDL29nKw Keys[] = {
-		{ TEXT("fire"), ERDDamageType::Fire }, { TEXT("flame"), ERDDamageType::Fire }, { TEXT("burn"), ERDDamageType::Fire },
+		{ TEXT("fire|fires"), ERDDamageType::Fire }, { TEXT("flame|flames"), ERDDamageType::Fire },
+		{ TEXT("burn|burns|burned|burnt|burning"), ERDDamageType::Fire },
 		{ TEXT("frost"), ERDDamageType::Cold }, { TEXT("cold"), ERDDamageType::Cold }, { TEXT("ice"), ERDDamageType::Cold },
-		{ TEXT("lightning"), ERDDamageType::Lightning }, { TEXT("storm"), ERDDamageType::Lightning },
-		{ TEXT("silver"), ERDDamageType::Radiant }, { TEXT("holy"), ERDDamageType::Radiant },
-		{ TEXT("crack"), ERDDamageType::Blunt }, { TEXT("crush"), ERDDamageType::Blunt }, { TEXT("shell"), ERDDamageType::Blunt }, { TEXT("fall"), ERDDamageType::Blunt },
-		{ TEXT("spear"), ERDDamageType::Pierce }, { TEXT("stab"), ERDDamageType::Pierce }, { TEXT("thrust"), ERDDamageType::Pierce }, { TEXT("pierc"), ERDDamageType::Pierce },
-		{ TEXT("arrow"), ERDDamageType::Pierce }, { TEXT("belly"), ERDDamageType::Pierce },
-		{ TEXT("cut"), ERDDamageType::Slash }, { TEXT("slash"), ERDDamageType::Slash }, { TEXT("blade"), ERDDamageType::Slash }, { TEXT("joint"), ERDDamageType::Slash },
-		{ TEXT("neck"), ERDDamageType::Slash } };
-	for (const FRDL29nKw& K : Keys) if (Lw.Contains(K.Word)) return K.Type;
+		{ TEXT("lightning"), ERDDamageType::Lightning }, { TEXT("storm|storms"), ERDDamageType::Lightning },
+		{ TEXT("silver|silvered"), ERDDamageType::Radiant }, { TEXT("holy"), ERDDamageType::Radiant },
+		{ TEXT("crack|cracks|cracked|cracking"), ERDDamageType::Blunt }, { TEXT("crush|crushes|crushed|crushing"), ERDDamageType::Blunt },
+		{ TEXT("shell|shells"), ERDDamageType::Blunt }, { TEXT("fall|falls"), ERDDamageType::Blunt },
+		{ TEXT("spear|spears"), ERDDamageType::Pierce }, { TEXT("stab|stabs|stabbed|stabbing"), ERDDamageType::Pierce },
+		{ TEXT("thrust|thrusts|thrusting"), ERDDamageType::Pierce }, { TEXT("pierce|pierces|pierced|piercing"), ERDDamageType::Pierce },
+		{ TEXT("arrow|arrows"), ERDDamageType::Pierce }, { TEXT("belly|bellies"), ERDDamageType::Pierce },
+		{ TEXT("cut|cuts|cutting"), ERDDamageType::Slash }, { TEXT("slash|slashes|slashed|slashing"), ERDDamageType::Slash },
+		{ TEXT("blade|blades"), ERDDamageType::Slash }, { TEXT("joint|joints"), ERDDamageType::Slash }, { TEXT("neck|necks"), ERDDamageType::Slash } };
+	const TArray<FString> Ws = RDL29nSplitWords(Words);
+	for (const FRDL29nKw& K : Keys)
+	{
+		TArray<FString> Forms;
+		FString(K.Forms).ParseIntoArray(Forms, TEXT("|"));
+		for (const FString& Form : Forms)
+		{
+			const TArray<FString> Fw = RDL29nSplitWords(Form);
+			if (Fw.Num() == 0) continue;
+			for (int32 Wi = 0; Wi + Fw.Num() <= Ws.Num(); ++Wi)
+			{
+				bool bAll = true;
+				for (int32 Fi = 0; Fi < Fw.Num() && bAll; ++Fi) bAll = Ws[Wi + Fi] == Fw[Fi];
+				if (bAll) return K.Type;
+			}
+		}
+	}
 	return ERDDamageType::None;
 }
 

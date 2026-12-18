@@ -438,12 +438,21 @@ CONTRACT_TYPES = {"The Gloamhound": ("Pierce", "an old spear wound never closed:
                   "Silkwidow": ("Slash", "its joints are thin: a blade takes the legs"),
                   "Redclaw": ("Slash", "its neck is open when it leaps: a blade across it"),
                   "The Carrion King": ("Blunt", "its shell is cracked: a blow breaks it open")}
-# (the C++ fallback's keywords, RDL29nWordsType, for a beast not in the table)
-WORD_TYPES = [("fire", "Fire"), ("flame", "Fire"), ("burn", "Fire"), ("frost", "Cold"), ("cold", "Cold"), ("ice", "Cold"),
-              ("lightning", "Lightning"), ("storm", "Lightning"), ("silver", "Radiant"), ("holy", "Radiant"),
-              ("crack", "Blunt"), ("crush", "Blunt"), ("shell", "Blunt"), ("fall", "Blunt"),
-              ("spear", "Pierce"), ("stab", "Pierce"), ("thrust", "Pierce"), ("pierc", "Pierce"), ("arrow", "Pierce"), ("belly", "Pierce"),
-              ("cut", "Slash"), ("slash", "Slash"), ("blade", "Slash"), ("joint", "Slash"), ("neck", "Slash")]
+# (the C++ fallback's keywords, RDL29nWordsType, for a beast not in the table: the same order and forms. Matched on whole
+#  words only ("ice" not in "slice", "cut" not in "execute", "fall" not in "fallen"); a keyword's inflections are listed,
+#  no prefix match: (keyword, type, its forms). A form of several words matches the same words in a row.)
+WORD_TYPES = [("fire", "Fire", ("fire", "fires")), ("flame", "Fire", ("flame", "flames")),
+              ("burn", "Fire", ("burn", "burns", "burned", "burnt", "burning")),
+              ("frost", "Cold", ("frost",)), ("cold", "Cold", ("cold",)), ("ice", "Cold", ("ice",)),
+              ("lightning", "Lightning", ("lightning",)), ("storm", "Lightning", ("storm", "storms")),
+              ("silver", "Radiant", ("silver", "silvered")), ("holy", "Radiant", ("holy",)),
+              ("crack", "Blunt", ("crack", "cracks", "cracked", "cracking")), ("crush", "Blunt", ("crush", "crushes", "crushed", "crushing")),
+              ("shell", "Blunt", ("shell", "shells")), ("fall", "Blunt", ("fall", "falls")),
+              ("spear", "Pierce", ("spear", "spears")), ("stab", "Pierce", ("stab", "stabs", "stabbed", "stabbing")),
+              ("thrust", "Pierce", ("thrust", "thrusts", "thrusting")), ("pierc", "Pierce", ("pierce", "pierces", "pierced", "piercing")),
+              ("arrow", "Pierce", ("arrow", "arrows")), ("belly", "Pierce", ("belly", "bellies")),
+              ("cut", "Slash", ("cut", "cuts", "cutting")), ("slash", "Slash", ("slash", "slashes", "slashed", "slashing")),
+              ("blade", "Slash", ("blade", "blades")), ("joint", "Slash", ("joint", "joints")), ("neck", "Slash", ("neck", "necks"))]
 MONRES = {}          # (kind -> its entry for the json, the same on every map)
 RES_FAIL = []
 
@@ -537,8 +546,11 @@ def monster_resists(d):
 
 def contract_type(name, weak):
     if name in CONTRACT_TYPES: return CONTRACT_TYPES[name]
-    lw = str(weak).lower()
-    return next(((t, f"keyword '{w}'") for w, t in WORD_TYPES if w in lw), (None, "no keyword"))
+    ws = re.findall(r"[a-z]+", str(weak).lower())          # (whole words: letters only, as RDL29nWordsType splits them)
+    def has(form):
+        fw = form.split()
+        return any(ws[i:i + len(fw)] == fw for i in range(len(ws) - len(fw) + 1))
+    return next(((t, f"keyword '{w}'") for w, t, forms in WORD_TYPES if any(has(f) for f in forms)), (None, "no keyword"))
 
 
 def resist(g):
@@ -598,13 +610,34 @@ def resist(g):
 
 
 def write_monres():
-    """monster_resist29.json: every kind's resistances and their reasons (the maps' union), one kind a line"""
+    """monster_resist29.json: every kind's resistances and their reasons (the maps' union), one kind a line. Merged: the kinds
+    and contracts worked out now replace theirs by name, every other the file holds is kept (979 resist <map> sees only its maps)"""
     contracts = []
     cj = os.path.join(SA, "wilderness", "contracts15.json")
     if os.path.exists(cj):
         for b in json.load(open(cj, encoding="utf-8")).get("beasts", []):
             t, why = contract_type(b["name"], b.get("weakness", ""))
             contracts.append({"name": b["name"], "kind": b.get("kind"), "weakness": b.get("weakness"), "type": t, "why": why})
+    old_ms, old_cs = [], []
+    if os.path.exists(MONRES_JSON):
+        try:
+            old = json.load(open(MONRES_JSON, encoding="utf-8"))
+            old_ms, old_cs = list(old.get("monsters", [])), list(old.get("contracts", []))
+        except ValueError as e:
+            RES_FAIL.append(f"{MONRES_JSON} unreadable, not written: {e}")
+            return
+    allm = {m["name"]: m for m in old_ms}
+    m_new = sum(1 for k in MONRES if k not in allm); m_kept = sum(1 for k in allm if k not in MONRES)
+    allm.update(MONRES)
+    ms = [allm[k] for k in sorted(allm)]
+    now_c = {c["name"]: c for c in contracts}
+    c_kept = [c for c in old_cs if c["name"] not in now_c]
+    seen = set(); merged_c = []
+    for c in old_cs:          # (the file's order, each replaced by its new entry; the new ones after)
+        if c["name"] in seen: continue
+        seen.add(c["name"]); merged_c.append(now_c.get(c["name"], c))
+    merged_c += [c for c in contracts if c["name"] not in seen]
+    contracts = merged_c
     head = {"_doc": "The list of 2026-12-17's PR 15 (docs/improvements29_plan.md): each monster kind's resistances (share > 0) and weaknesses "
                     "(share < 0) by type, written by 979 resist onto FRDMonsterDef::Resists29 on every map of the game. rule Tier: the "
                     "curve from 10 % at the game's tier 1 to 75 % at tier 30, times share; HighTier: the same from tier 25 (the second "
@@ -614,7 +647,6 @@ def write_monres():
             "curve": {"lo": 0.1, "hi": 0.75, "high_from": 25, "cap": 0.75, "weak_cap": 0.5}}
     lines = ["{"] + [f' {json.dumps(k)}: {json.dumps(v, ensure_ascii=False)},' for k, v in head.items()]
     lines.append(' "monsters": [')
-    ms = [MONRES[k] for k in sorted(MONRES)]
     lines += [f"  {json.dumps(m, ensure_ascii=False)}" + ("," if i < len(ms) - 1 else "") for i, m in enumerate(ms)]
     lines.append(" ],")
     lines.append(' "contracts": [')
@@ -624,7 +656,8 @@ def write_monres():
     out = "\r\n".join(lines) + "\r\n"
     json.loads(out)
     open(MONRES_JSON, "wb").write(out.encode("utf-8"))
-    REPORT.append(f"979 resist: {len(ms)} kinds and {len(contracts)} contracts into {MONRES_JSON}")
+    REPORT.append(f"979 resist: {MONRES_JSON}: {len(MONRES)} kinds updated ({m_new} new), {m_kept} kept from other maps, {len(ms)} in all; "
+                  f"{len(now_c)} contracts updated, {len(c_kept)} kept, {len(contracts)} in all")
 
 
 if "spells" in PARTS: each(add_spells, "spells", ONLY)
