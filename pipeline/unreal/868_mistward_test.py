@@ -12528,6 +12528,161 @@ def step_types29():
 STEPS.update({"types29": step_types29})
 
 
+# ======================================================================================== the list of 2026-12-17, PR 17: blunt weapons
+B29_TYPES = ("mace", "hammer", "maul", "flail", "staff")
+
+
+def b29_palm(c, fr, body, palm_local):
+    """her right palm point (the grips' own, carried by her hand bone as posed) against the drawn weapon's handle line (854's frame on
+    its component): (cm off the line, cm along it from the frame's origin)"""
+    wm = c.get_weapon_mesh()
+    if not wm or not fr: return None
+    wt = wm.get_world_transform(); o = wt.transform_location(V(*fr["origin"])); x = wt.transform_direction(V(*fr["x"])).normal()
+    p = body.get_socket_transform("hand_r", unreal.RelativeTransformSpace.RTS_WORLD).transform_location(palm_local)
+    d = p - o; al = d.dot(x)
+    return round((d - x * al).length(), 2), round(al, 1)
+
+
+def step_blunt29():
+    """the list of 2026-12-17, PR 17: the blunt weapons (979 blunt, C++ RD/RDList29w.cpp). On the map played:
+    - every blunt row of the weapons table is an item here, flagged blunt29, with a fit for each hero it names who has the clips (the
+      Warrior, the Warlock, the Rogue for hers; the staffs' Mage, Summoner and Martial Artist come with PR 18);
+    - held: the Warrior and the Warlock take and draw every row of theirs, the Rogue hers: the drawn mesh is the frame's mesh, and her
+      right palm (the grips' palm point, 6.5 cm past the wrist and 2.5 cm under in her reference pose, carried by her hand bone) lies
+      within 6 cm of the handle's line and 30 cm of the frame's origin along it, over half a second;
+    - blunt hits: the Warrior swings one row of each kind (mace, hammer, maul, staff, flail) at a monster laid before her: with
+      rd.Types29Log 1 its RDTYPE29 line says Blunt and it lost hit points;
+    - the flail: drawn and still, its head hangs under the chain's top by at least half the chain; swung, no link stretched over 1 cm,
+      the head over 10 cm from where a rigid chain would hold it and the chain's angle to the haft varying over 15 degrees; with
+      rd.Flail29 0 (the chain held rigid: the unfixed case) under 2 cm;
+    - the draws: 4000 of tier 2 by the containers' rule (test_draw_blunt29): some blunt weapons with rd.Blunt29 1, none drawn and none
+      in the pool with 0.
+    Put back in a finally: rd.Blunt29 1, rd.Flail29 1, rd.Types29Log 0, the monsters it laid"""
+    res = {"held": {}, "hits": {}, "flail": {}}; spawned = []
+    APE = unreal.AnimPoseExtensions; SP = unreal.AnimPoseSpaces.WORLD
+    WTJ = json.load(open(os.path.join(SA, "random_dungeon_magic5", "weapons_table.json"), encoding="utf-8"))
+    rows = [w for w in WTJ["weapons"] if w["type"] in B29_TYPES]
+    frames = json.load(open(os.path.join(SA, "random_dungeon_magic5", "weapon_frames.json"), encoding="utf-8"))["weapons"]
+    def fkey(n): return "".join(ch for ch in n.title() if ch.isalnum())
+    def lay(kind, cm):
+        m = G["gen"].spawn_monster_named(kind, ahead(cm), 1, 30.0, 0.0, 1.0); spawned.append(m); return m
+    def widx(g, n): return next((k for k, d in enumerate(g.get_editor_property("weapons")) if str(d.name) == n), -1)
+    try:
+        c = yield from restart("Warrior"); g = G["gen"]; quiet(True)
+        cvar27("rd.Blunt29", 1); cvar27("rd.Flail29", 1); cvar27("rd.Types29Log", 1)
+        items = {str(it.name): it for it in g.get_editor_property("items")}
+        res["items"] = {}
+        for w in rows:
+            it = items.get(w["name"])
+            want = [h for h in w.get("who", []) if h in ("Warrior", "Warlock", "Rogue")]
+            got = sorted(str(f.hero) for f in it.weapon_fits) if it else []
+            res["items"][w["name"]] = {"found": bool(it), "flag": bool(it and it.blunt29), "fits": got, "want": want,
+                                       "frame": fkey(w["name"]) in frames, "fits_ok": bool(it) and all(h in got for h in want)}
+        # ---- held, by each hero
+        for hero in ("Warrior", "Warlock", "Rogue"):
+            mine = [w for w in rows if hero in w.get("who", []) and res["items"].get(w["name"], {}).get("fits_ok")]
+            if not mine: continue
+            c = yield from restart(hero); g = G["gen"]; quiet(True)
+            body = G["pawn"].get_editor_property("mesh")
+            ref = APE.get_reference_pose(body.get_editor_property("skeletal_mesh_asset").get_editor_property("skeleton"))
+            h = APE.get_bone_pose(ref, "hand_r", SP); lo = APE.get_bone_pose(ref, "lowerarm_r", SP)
+            fore = (h.translation - lo.translation).normal()
+            palm_local = h.inverse_transform_location(h.translation + fore * 6.5 + V(0, 0, -2.5))
+            for w in mine:
+                r = {}
+                c.add_item(w["name"], 1); yield from rwait(0.2)
+                wi = widx(g, w["name"]); r["index"] = wi
+                if wi < 0: r["error"] = "not among her weapons"; res["held"][f"{hero}|{w['name']}"] = r; continue
+                c.select_weapon(wi); yield from rwait(0.5)
+                fr = frames.get(fkey(w["name"])); wm = c.get_weapon_mesh()
+                mp = wm.get_editor_property("static_mesh").get_path_name().split(".")[0] if wm and wm.get_editor_property("static_mesh") else None
+                r["mesh"] = mp; r["mesh_ok"] = bool(fr) and mp == fr["mesh"]
+                samples = []; t0 = time.time()
+                while time.time() - t0 < 0.5:
+                    s = b29_palm(c, fr, body, palm_local)
+                    if s: samples.append(s)
+                    yield
+                if samples:
+                    r["palm_off_cm"] = max(s[0] for s in samples); r["palm_along_cm"] = [min(s[1] for s in samples), max(s[1] for s in samples)]
+                r["ok"] = bool(r["mesh_ok"] and samples and r["palm_off_cm"] <= 6.0 and max(abs(r["palm_along_cm"][0]), abs(r["palm_along_cm"][1])) <= 30.0)
+                res["held"][f"{hero}|{w['name']}"] = r
+        # ---- a blow of each kind by the Warrior
+        c = yield from restart("Warrior"); g = G["gen"]; quiet(True); cvar27("rd.Types29Log", 1)
+        defs = {str(d.name): d for d in g.get_editor_property("monsters")}
+        melee = next((n for n in defs if not defs[n].shoots and not defs[n].sky_beam), list(defs)[0])
+        res["kind"] = melee
+        for ty in B29_TYPES:
+            w = next((x for x in rows if x["type"] == ty and "Warrior" in x.get("who", []) and res["items"].get(x["name"], {}).get("fits_ok")), None)
+            if not w: res["hits"][ty] = {"error": "no row of the kind for her"}; continue
+            r = {"weapon": w["name"]}
+            if widx(g, w["name"]) < 0: c.add_item(w["name"], 1); yield from rwait(0.2)
+            wi = widx(g, w["name"]); c.select_weapon(wi); yield from rwait(0.5)
+            m = lay(melee, 160); yield from rwait(0.6)
+            lp = t29_from(); h0 = hp(m)
+            for _ in range(4):
+                if t29_seen(lp, melee, "Blunt") or not alive(m): break
+                c.start_attack_with(wi); yield from rwait(1.8)
+            r["hp_lost"] = round(h0 - hp(m), 1); r["seen"] = t29_seen(lp, melee, "Blunt")
+            r["lines"] = [x for x in t29_lines(lp) if x[0] == melee][:3]
+            res["hits"][ty] = r
+            drop(spawned); spawned.clear(); yield from rwait(0.3)
+        # ---- the flail swung, then held rigid
+        fl = next((x for x in rows if x["type"] == "flail" and res["items"].get(x["name"], {}).get("fits_ok")), None)
+        if fl:
+            wi = widx(g, fl["name"])
+            if wi < 0: c.add_item(fl["name"], 1); yield from rwait(0.2); wi = widx(g, fl["name"])
+            c.select_weapon(wi); yield from rwait(1.2)
+            c.mark_flail29(); yield from rwait(0.6)
+            still = [round(x, 2) for x in c.get_flail29_stats()]
+            res["flail"]["still"] = still
+            c.mark_flail29()
+            for _ in range(2): c.start_attack_with(wi); yield from rwait(1.6)
+            res["flail"]["swung"] = [round(x, 2) for x in c.get_flail29_stats()]
+            cvar27("rd.Flail29", 0); yield from rwait(0.3); c.mark_flail29()
+            for _ in range(2): c.start_attack_with(wi); yield from rwait(1.6)
+            res["flail"]["rigid"] = [round(x, 2) for x in c.get_flail29_stats()]
+            cvar27("rd.Flail29", 1)
+            res["flail"]["weapon"] = fl["name"]
+            ff = frames.get(fkey(fl["name"]), {}).get("flail", {})
+            res["flail"]["chain_cm"] = round(float(ff.get("pitch", 0)) * int(ff.get("links", 0)), 1)
+        # ---- the draws
+        on = list(g.test_draw_blunt29(2, 4000, 29))
+        cvar27("rd.Blunt29", 0); yield from rwait(0.2)
+        off = list(g.test_draw_blunt29(2, 4000, 29))
+        cvar27("rd.Blunt29", 1); yield from rwait(0.2)
+        back = list(g.test_draw_blunt29(2, 4000, 29))
+        res["draws"] = {"on": on, "off": off, "back": back}
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-700:]
+    finally:
+        try: cvar27("rd.Blunt29", 1); cvar27("rd.Flail29", 1); cvar27("rd.Types29Log", 0)
+        except Exception: pass
+        try: drop(spawned)
+        except Exception: pass
+        quiet(False)
+    fs = res["flail"]; st, sw, rg = fs.get("still", []), fs.get("swung", []), fs.get("rigid", [])
+    ch = fs.get("chain_cm") or 0.0
+    conds = {"no_error": "error" not in res,
+             "items": all(v["found"] and v["flag"] and v["frame"] for v in res.get("items", {}).values()) and len(res.get("items", {})) == len(rows),
+             "fits": all(v["fits_ok"] for v in res.get("items", {}).values()),
+             "held": bool(res["held"]) and all(v.get("ok") for v in res["held"].values()),
+             "hits_blunt": all(v.get("seen") and v.get("hp_lost", 0) > 0 for v in res["hits"].values()) and len(res["hits"]) == len(B29_TYPES),
+             "flail_hangs": len(st) >= 8 and st[4] == 1.0 and st[3] >= 0.5 * ch,
+             "flail_no_stretch": len(sw) >= 8 and sw[2] <= 1.0,
+             "flail_swings": len(sw) >= 8 and sw[1] > 10.0 and sw[7] - sw[6] > 15.0,
+             "flail_rigid_unswung": len(rg) >= 8 and rg[5] == 0.0 and rg[1] < 2.0,
+             "draws_on": res.get("draws", {}).get("on", [0, 0, 0])[0] > 0 and res["draws"]["on"][2] > 0,
+             "draws_off": res.get("draws", {}).get("off", [1, 0, 1])[0] == 0 and res["draws"]["off"][2] == 0 and res["draws"]["off"][1] > 0,
+             "draws_back": res.get("draws", {}).get("back") == res.get("draws", {}).get("on")}
+    res["failed"] = [k for k, v in conds.items() if v is not True] + [f"held:{k}" for k, v in res["held"].items() if not v.get("ok")] + \
+                    [f"hit:{k}" for k, v in res["hits"].items() if not v.get("seen")]
+    step_result("blunt29", not res["failed"], **res)
+
+
+STEPS.update({"blunt29": step_blunt29})
+
+
 # ======================================================================================== the list of 2026-12-17, PR 15: resistances
 R29_TYPES = ["Slash", "Pierce", "Blunt", "Fire", "Cold", "Lightning", "Wind", "Shadow", "Necrotic", "Radiant", "Force", "Psychic"]
 R29_PHYS = ["Slash", "Pierce", "Blunt"]

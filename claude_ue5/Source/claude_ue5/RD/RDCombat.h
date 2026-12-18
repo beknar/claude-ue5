@@ -510,6 +510,18 @@ public:
 	ERDDamageType WeaponType29() const;
 	/** the type of a spell she casts (FRDSpellDef::DamageType; untyped: its element's) */
 	static ERDDamageType SpellType29(const struct FRDSpellDef* S);
+	// ---- the list of 2026-12-17, PR 17 (RDList29w.cpp, RDList29w.h): the blunt weapons
+	/** the weapon she draws (SelectWeapon): a flail's chain and head on her URDFlail29Component (made the first time), else none */
+	void UpdateFlail29(const FRDWeaponDef& W);
+	/** tests: the flail's records from now on (its greatest lag and stretch) */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List29") void MarkFlail29();
+	/** tests: the flail drawn: {links, the head's greatest distance from where a rigid chain would hold it (cm) since MarkFlail29, the
+	 *  chain's greatest stretch of a link's pitch (cm) since then, the head's height under the chain's top now (cm), shown (1 / 0),
+	 *  the swing on (rd.Flail29: 1 / 0), the least and the greatest angle between the chain and the haft since then (degrees)};
+	 *  none drawn: empty */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List29") TArray<float> GetFlail29Stats() const;
+	/** tests: the flail's head now (world); zero when none */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List29") FVector GetFlailHead29() const;
 	// ---- the list of 2026-12-17, PR 15 (RDList29n.cpp): resistances
 	/** her flat share of a blow: her armour's, iron skin, a blessing, an elixir's or a meal's resistance, a guard stone and a charm,
 	 *  capped at 0.95 (ApplyDamage takes it off first, as before) */

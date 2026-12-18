@@ -4,7 +4,8 @@
   "damage": "8 + 3 x the damage rating (1: 11 ... 10: 38)",
   "cycle": "one attack every 1.6 - (speed rating - 1) x 1.05 / 9 seconds (1: 1.6 s ... 10: 0.55 s): her clip is played at its own length / this",
   "durability": "1 off for every blow or bolt that hits a monster; at 0 it breaks and is gone",
-  "who": {"Warrior": "all", "Warlock": "all", "Rogue": ["short blades", "ranged"], "Mage": [], "Summoner": []}
+  "who": {"Warrior": "all", "Warlock": "all", "Rogue": ["short blades", "ranged"], "Mage": [], "Summoner": []},
+  "blunt": "the list of 2026-12-17, PR 17: the blunt types mace, hammer, flail (one-handed), maul and staff (two-handed) are made by 979 blunt, not 854 / 855 (their frames measured there into weapon_frames.json); a row's own 'who' names the heroes who wield it (the Warrior and the Warlock all; the Rogue the clubs and the Footman's Flail; the Mage, the Summoner and the Martial Artist the staffs: their fits come with their clips, PR 18); a flail's 'flail' is its design in SourceArt/list29/flail29.json (blender_numpy/flail29.py)"
  },
  "weapons": [
   {"name": "Viking Shortsword",    "type": "short sword",               "speed": 7,  "damage": 4,  "tiers": [1],    "durability": 67,  "rarity": 33, "gallery": "vikings_viking_seax"},
@@ -35,6 +36,20 @@
   {"name": "Longbow",              "type": "ranged",                    "speed": 7,  "damage": 4,  "tiers": [1],    "durability": 72,  "rarity": 33, "gallery": "medieval_weapons_longbow"},
   {"name": "Viking Bow",           "type": "ranged",                    "speed": 7,  "damage": 4,  "tiers": [2],    "durability": 73,  "rarity": 33, "gallery": "houseforge_01_viking_bow"},
   {"name": "Crossbow",             "type": "ranged",                    "speed": 6,  "damage": 5,  "tiers": [3],    "durability": 74,  "rarity": 33, "gallery": "medieval_weapons_crossbow"},
-  {"name": "Dwarf Crossbow",       "type": "ranged",                    "speed": 5,  "damage": 6,  "tiers": [4, 5], "durability": 75,  "rarity": 33, "gallery": "dwarf_pack_dwarf_crossbow"}
+  {"name": "Dwarf Crossbow",       "type": "ranged",                    "speed": 5,  "damage": 6,  "tiers": [4, 5], "durability": 75,  "rarity": 33, "gallery": "dwarf_pack_dwarf_crossbow"},
+  {"name": "Mace",                 "type": "mace",                      "speed": 5,  "damage": 6,  "tiers": [1],    "durability": 92,  "rarity": 33, "gallery": "medieval_weapons_mace", "who": ["Warrior", "Warlock"]},
+  {"name": "Viking Club",          "type": "mace",                      "speed": 6,  "damage": 5,  "tiers": [1],    "durability": 84,  "rarity": 33, "gallery": "vikings_viking_club", "who": ["Warrior", "Warlock", "Rogue"]},
+  {"name": "Bone Club",            "type": "mace",                      "speed": 6,  "damage": 5,  "tiers": [2],    "durability": 82,  "rarity": 33, "gallery": "primitive_characters_pack_bone_club", "who": ["Warrior", "Warlock", "Rogue"]},
+  {"name": "Spiked Mace",          "type": "mace",                      "speed": 4,  "damage": 7,  "tiers": [2],    "durability": 94,  "rarity": 33, "gallery": "fantasy_pack_barbarian_cleaver", "who": ["Warrior", "Warlock"]},
+  {"name": "Scrap Club",           "type": "mace",                      "speed": 5,  "damage": 6,  "tiers": [3],    "durability": 83,  "rarity": 33, "gallery": "post_apocalypse_pack_scrap_gun", "who": ["Warrior", "Warlock", "Rogue"]},
+  {"name": "Alien Mace",           "type": "mace",                      "speed": 3,  "damage": 8,  "tiers": [5],    "durability": 96,  "rarity": 33, "gallery": "aliens_warrior_pack_alien_mace", "who": ["Warrior", "Warlock"]},
+  {"name": "Bedvar's Warhammer",   "type": "hammer",                    "speed": 3,  "damage": 8,  "tiers": [3],    "durability": 98,  "rarity": 33, "gallery": "dwarf_pack_bedvar_s_warhammer", "who": ["Warrior", "Warlock"]},
+  {"name": "Orc Warhammer",        "type": "hammer",                    "speed": 3,  "damage": 8,  "tiers": [4],    "durability": 97,  "rarity": 33, "gallery": "orcs_pack_orc_hand_axe", "who": ["Warrior", "Warlock"]},
+  {"name": "Troll's Maul",         "type": "maul",                      "speed": 1,  "damage": 10, "tiers": [4, 5], "durability": 104, "rarity": 33, "gallery": "fantasy_pack_troll_s_cudgel", "who": ["Warrior", "Warlock"]},
+  {"name": "Primitive Shaman's Staff", "type": "staff",                 "speed": 5,  "damage": 6,  "tiers": [1],    "durability": 87,  "rarity": 33, "gallery": "primitive_characters_pack_shaman_s_staff", "who": ["Warrior", "Warlock", "Mage", "Summoner", "MartialArtist"]},
+  {"name": "Wizard's Staff",       "type": "staff",                     "speed": 5,  "damage": 6,  "tiers": [2],    "durability": 88,  "rarity": 33, "gallery": "medieval_weapons_wizard_s_staff", "who": ["Warrior", "Warlock", "Mage", "Summoner", "MartialArtist"]},
+  {"name": "Shaman's Totem Staff", "type": "staff",                     "speed": 4,  "damage": 7,  "tiers": [3],    "durability": 89,  "rarity": 33, "gallery": "orcs_pack_shaman_s_totem_staff", "who": ["Warrior", "Warlock", "Mage", "Summoner", "MartialArtist"]},
+  {"name": "Footman's Flail",      "type": "flail",                     "speed": 4,  "damage": 7,  "tiers": [2],    "durability": 90,  "rarity": 33, "flail": "Footman", "who": ["Warrior", "Warlock", "Rogue"]},
+  {"name": "Knight's Flail",       "type": "flail",                     "speed": 2,  "damage": 9,  "tiers": [4],    "durability": 95,  "rarity": 33, "flail": "Knight", "who": ["Warrior", "Warlock"]}
  ]
 }
