@@ -853,7 +853,7 @@ void ARDDungeonGenerator::TickWildLava29(float Dt, const FVector2D& Her)
 		if (Ty != ERDDamageType::None) ++PlayerCombat->TypedHits29;
 		NoteHitType29(TEXT("her"), Ty, PlayerCombat->GetMaxHealth() * Share);
 		R.LastType = Ty;
-		PlayerCombat->HurtByTrap(Share, 0.f, 0.f, St == 2 ? FString(TEXT("The lava burns you")) : FString(TEXT("The heat off the lava scorches you")));
+		PlayerCombat->HurtByTrap(Share, 0.f, 0.f, St == 2 ? FString(TEXT("The lava burns you")) : FString(TEXT("The heat off the lava scorches you")), ERDDamageType::Fire);
 	}
 	R.LastHp = H0 - PlayerCombat->GetHealth(); R.LastShare = Share;
 	if (St == 2) ++R.Burns; else ++R.Heats;

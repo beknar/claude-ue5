@@ -1086,7 +1086,7 @@ public:
 	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List11") int32 SlashTrails = 0;
 	/** the list of 2026-11-12: a trap stepped on: Share of her hit points (no blow: no dodge, shield or armour takes it, as a
 	 *  fall), and her speed slowed by SlowShare for SlowSecs */
-	void HurtByTrap(float Share, float SlowShare, float SlowSecs, const FString& Msg);
+	void HurtByTrap(float Share, float SlowShare, float SlowSecs, const FString& Msg, ERDDamageType Type29 = ERDDamageType::None);          // (Type29: the list of 2026-12-17, PR 15: a typed hurt (lava's fire, a strike's lightning) taken through her resistance)
 	/** the list of 2026-11-14's third phase: her speed slowed by Share for Secs with no harm, no sound, no line (wading a bog) */
 	void SlowBy(float Share, float Secs) { if (bDead || !GetWorld()) return; const float Now = GetWorld()->GetTimeSeconds(); SlowMeShare = FMath::Max(Now < SlowMeUntil ? SlowMeShare : 0.f, Share); SlowMeUntil = FMath::Max(SlowMeUntil, Now + Secs); }
 	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|Wild12") int32 TrapsHurt = 0;
