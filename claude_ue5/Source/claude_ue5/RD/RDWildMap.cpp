@@ -375,7 +375,9 @@ void ARDDungeonGenerator::TickWildMapInput(APlayerController* PC, float Dt)
 	// C (the right stick pressed): back over her
 	if (Hit(EKeys::C) || Hit(EKeys::Gamepad_RightThumbstick)) OpenWildMap();
 	// travel to the place under the view's middle (F, Enter, the pad's A)
-	if (WildMapHover >= 0 && (Hit(EKeys::F) || Hit(EKeys::Enter) || Hit(EKeys::Gamepad_FaceButton_Bottom))) WildFastTravel(WildMapHover);
+	// (the list of 2026-12-17, PR 5: with rd.MapTeleport on, a teleport to the mark named instead (RDList29d.cpp))
+	if (bMapHover29 && bMapClickTeleport && MapAnyTp29() && (Hit(EKeys::F) || Hit(EKeys::Enter) || Hit(EKeys::Gamepad_FaceButton_Bottom))) ClickMapMark29(MapWorldToScreen29(MapHover29.At));
+	else if (WildMapHover >= 0 && (Hit(EKeys::F) || Hit(EKeys::Enter) || Hit(EKeys::Gamepad_FaceButton_Bottom))) WildFastTravel(WildMapHover);
 }
 
 // ------------------------------------------------------------------------------------------------ fast travel

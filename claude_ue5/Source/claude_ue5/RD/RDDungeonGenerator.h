@@ -5667,7 +5667,7 @@ public:
 	// ---- the list of 2026-11-12 (docs/improvements12.txt), its first phase (RD/RDList12.cpp): the mouse on the big map, a click
 	// to teleport there (the console's rd.MapTeleport, once the map is revealed)
 	/** the pointer is up over the big map: the town's and the wilds' always, any map while rd.MapTeleport is on */
-	bool WantsMapPointer() const { return bMapOpen && bTacticalMaps && (bTown || (bMapClickTeleport && bMapRevealAll)); }
+	bool WantsMapPointer() const { return bMapOpen && bTacticalMaps && (bTown || (bMapClickTeleport && (bMapRevealAll || (MapAnyTp29() && IsWildMapShown())))); }   // (list 29, PR 5: the wilds' marks clicked unrevealed)
 	/** the pointer leads the wilds' map's pick (it moved or clicked since the keys or the pad last moved the map): else the cross
 	 *  does, as before (PR #54's review: the pad's A travelled to the place under a resting pointer) */
 	bool bMapPointerLead = false;
@@ -5702,6 +5702,49 @@ public:
 	bool WildStandableNear(FVector2D& Wm, double MaxM) const;
 	/** the wilds: put her down on dry ground within 200 m of Wm (metres), a town far behind her let go; never a town's travel */
 	bool WildPutDownNear(FVector2D Wm);
+	// ---- the list of 2026-12-17, PR 5 (RDList29d.cpp): with rd.MapTeleport on, every mark the wilds' map draws a target (rd.MapAnyTp29)
+	/** a mark of the wilds' map: a place (found, marked, a quest's, rd.Pois'), a landmark tower, a known cave, a roamer, a giant, a
+	 *  contract's sign, her horse; At in metres; Id the place's (0: none); Town the town's index (-1: none) */
+	struct FMapMark29 { FString Kind, Name; FVector2D At = FVector2D::ZeroVector; int32 Id = 0, Town = -1; };
+	/** rd.MapAnyTp29 (1: every mark a target; 0: as before, only the found places travelled to) */
+	static bool MapAnyTp29();
+	/** every mark of the wilds' map on its sheet as last drawn, with its point on the screen (Known: the places the HUD drew, else
+	 *  looked up) */
+	void ForEachMapMark29(const TArray<FRDWildPlace>* Known, TFunctionRef<void(const FMapMark29&, const FVector2D&)> Each) const;
+	/** the HUD's: the nearest mark within PickPx of PickAt, with rd.MapTeleport and rd.MapAnyTp29 on (else none) */
+	void HoverMapMarks29(const TArray<FRDWildPlace>& Known, FVector2D PickAt, float PickPx);
+	bool MapHoverScreen29(FVector2D& S) const;
+	/** the key's line while rd.MapTeleport and rd.MapAnyTp29 are on (the mark under the pointer named), else empty */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") FString GetMapTpLine29() const;
+	/** a click at a screen point: -1 no mark there (the bare ground's rule then), 0 refused, 1 teleported */
+	int32 ClickMapMark29(FVector2D Screen);
+	/** to a mark: a town by its travel; anywhere else dry ground she can stand on, clear of the thing itself (a tower's foot by its
+	 *  cave's mouth) and of what collides there; To where she was put (m) */
+	bool TeleportToMark29(const FMapMark29& M, FVector2D& To, int32& Puts);
+	bool TeleportToPlace29(const FRDWildPlace& P);
+	/** a mark's stand: C the thing's middle, Pref the stand wanted, between MinR and MaxR of C (m) */
+	void StandFor29(const FMapMark29& M, const FVector2D& HerM, FVector2D& C, FVector2D& Pref, double& MinR, double& MaxR) const;
+	bool TowerOfMark29(const FMapMark29& M, FIntPoint& Cell, FVector2D& Site) const;
+	float LandmarkRadius29(int32 Id) const;
+	/** rd.Pois' listing: the landmark towers and their caves (the whole continent), the lookouts, waystones and regions' landmarks
+	 *  within 60 km of her */
+	void AddConsolePlaces29(const FVector2D& HerM, TFunctionRef<void(const FRDWildPlace&)> Add) const;
+	FVector2D MapWorldToScreen29(const FVector2D& Wm) const;
+	FMapMark29 MapHover29;
+	bool bMapHover29 = false, bMapHoverForce29 = false;
+	FVector2D MapHoverForceM29 = FVector2D::ZeroVector;
+	float MapPickPx29 = 34.f;
+	FString LastMapTp29;
+	/** tests: the marks on the wilds' map as last drawn, "kind|name|x m|y m|stand's reach m|screen x|screen y" */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List29") TArray<FString> GetMapMarks29() const;
+	/** tests: the mark under the map's pick, "kind|name|x m|y m", or empty */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") FString GetMapHover29() const;
+	/** tests: the map's pick held over this world point (m) while bOn, as the pointer would be */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List29") void HoverMapAtWorld29(float Xm, float Ym, bool bOn);
+	/** tests: a click on the wilds' map at this world point (m), as ClickMapAt takes the mouse's */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List29") bool ClickMapAtWorld29(float Xm, float Ym);
+	/** tests: the last teleport to a mark, "kind|name|mark x|mark y|to x|to y|puts|clear 0/1", or empty */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") FString GetLastMapTp29() const { return LastMapTp29; }
 	// ---- the list of 2026-11-22's seventh phase (RDList16e.cpp): the towns' interiors batched by building and hidden unless seen
 	static bool InteriorBatch16();
 	void TickTownInteriors16(float Dt);
