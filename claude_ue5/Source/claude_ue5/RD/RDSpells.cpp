@@ -310,7 +310,12 @@ void URDCombatComponent::SpellHurt(ARDMonster* Mo, float Dmg, const FVector& Whe
 	// (the list of 2026-11-11: a spell's hurt carries its element (Elemental Ruin), and is no weapon's blow (Brittle Bones))
 	const FName WasElement = Generator->HitElement;
 	Generator->HitElement = CurrentSpellElement.IsNone() ? FName(TEXT("magic")) : CurrentSpellElement;
-	const bool bKilled = Mo->ApplyDamageEx(Dmg, GetOwner(), &Where, bWound, bWound);
+	// (the list of 2026-12-17, PR 14: the spell's damage type (its callers set it beside the element), else its element's)
+	bool bKilled;
+	{
+		FRDHitTypeScope29 Ts(Generator->HitType29, CurrentSpellType29 != ERDDamageType::None ? CurrentSpellType29 : RDDamageTypeOfElement(CurrentSpellElement));
+		bKilled = Mo->ApplyDamageEx(Dmg, GetOwner(), &Where, bWound, bWound);
+	}
 	Generator->HitElement = WasElement;
 	Generator->AddHitText(Mo->GetActorLocation() + FVector(0, 0, Mo->GetCapsuleComponent()->GetScaledCapsuleHalfHeight()), Dmg, false);
 	CountSpellDamage(Dmg);
@@ -356,7 +361,7 @@ void URDCombatComponent::SpellPierce(FBolt& B, ARDMonster* Mo, const FVector& At
 	const FRDSpellDef* S = Generator && Generator->Spells.IsValidIndex(B.Spell) ? &Generator->Spells[B.Spell] : nullptr;
 	if (!S || !Mo) return;
 	if (!PayFreeBolt(B, At, Mo, 0.f)) return;          // (the list of 2026-11-11: a free chi pays when it meets one)
-	CurrentSpellElement = S->Element;
+	CurrentSpellElement = S->Element; CurrentSpellType29 = SpellType29(S);
 	const float Dmg = B.Dmg >= 0.f ? B.Dmg : (Generator->Weapons.IsValidIndex(B.Weapon) ? GetDamageOf(B.Weapon) : S->Damage);
 	SpellHurt(Mo, Dmg, At, true);
 	if (S->Slow > 0.f) Mo->SlowFor(S->Slow, S->Duration > 0.f ? S->Duration : 2.f);
@@ -380,7 +385,7 @@ void URDCombatComponent::SpellBurst(FBolt& B, const FVector& At, ARDMonster* Dir
 	if (UPointLightComponent* L = B.Light.Get()) { L->SetWorldLocation(At); Flashes.Add({ L, 0.f, S->LightIntensity * 3.f }); }
 	// (the list of 2026-11-11: a free chi pays when it meets one, or does no harm)
 	if (!PayFreeBolt(B, At, Direct, FMath::Max(S->Radius, S->Splash))) { ++BoltsElsewhere; LastBurstAt = At; return; }
-	CurrentSpellElement = S->Element;
+	CurrentSpellElement = S->Element; CurrentSpellType29 = SpellType29(S);
 	// (what stays on a monster it struck: a slow, a burn that gives some back to her)
 	auto Hold = [&](ARDMonster* Mo)
 	{
@@ -458,8 +463,9 @@ void URDCombatComponent::ReleaseSpell(int32 Wi)
 	SpellsReleased.FindOrAdd(S->Name)++;
 	Generator->PlaySoundAt(FName(*FString::Printf(TEXT("Player.Cast.%s"), *S->SoundKey.ToString())), Hand);
 	// (the list of 2026-11-11: its element on its hurt; a spell that is no curse is the element Elemental Ruin then takes)
-	CurrentSpellElement = S->Element;
+	CurrentSpellElement = S->Element; CurrentSpellType29 = SpellType29(S);
 	if (S->Kind != ERDSpellKind::Curse && !S->Element.IsNone()) LastCastElement = S->Element;
+	if (S->Kind != ERDSpellKind::Curse && S->DamageType != ERDDamageType::None) LastCastType29 = S->DamageType;          // (Elemental Ruin's type)
 	auto Around = [&](const FVector& C, float R, TFunctionRef<void(ARDMonster*)> Do)
 	{
 		for (ARDMonster* Mo : Generator->GetMonsters())
@@ -761,7 +767,7 @@ void URDCombatComponent::TickSpells(float Dt, float Now)
 			{
 				DrainTick = 0.25f;
 				const float D = DrainDps * 0.25f;
-				CurrentSpellElement = S->Element;
+				CurrentSpellElement = S->Element; CurrentSpellType29 = SpellType29(S);
 				SpellHurt(T, D, T->GetActorLocation(), false);
 				HealBy(D * DrainShare);
 			}
@@ -795,7 +801,7 @@ void URDCombatComponent::TickSpells(float Dt, float Now)
 		if (Ar.Dps > 0.f && (Ar.HurtTimer -= Dt) <= 0.f)
 		{
 			Ar.HurtTimer = 0.5f;
-			CurrentSpellElement = S->Element;
+			CurrentSpellElement = S->Element; CurrentSpellType29 = SpellType29(S);
 			for (ARDMonster* Mo : Generator->GetMonsters())
 			{
 				if (!Mo || Mo->IsDead()) continue;

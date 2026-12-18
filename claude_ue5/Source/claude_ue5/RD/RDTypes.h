@@ -2,6 +2,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "RDDamage29.h"          // (the list of 2026-12-17, PR 14: ERDDamageType)
 #include "RDTypes.generated.h"
 
 /** the game's last tier (Heaven's dungeon's last: the list of 2026-11-12's sixth phase; 25 before): the town's prices and gold, the
@@ -339,6 +340,11 @@ struct FRDMonsterDef
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) float HealFxScale = 1.f;
 	/** its look's variant: these materials slot by slot over its mesh's own (none: the mesh's); a kind's colour or design */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) TArray<TObjectPtr<class UMaterialInterface>> Materials;
+	/** the list of 2026-12-17, PR 14 (979 types, SourceArt/list29/monster_types29.json): the damage types of its blows, of its shot
+	 *  (bShoots) and of its beam from above (bSkyBeam) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) ERDDamageType BlowType = ERDDamageType::None;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) ERDDamageType ShotType = ERDDamageType::None;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) ERDDamageType BeamType = ERDDamageType::None;
 };
 
 /** Sounds for one occasion ("Player.Hurt", "Env.DoorOpen", "Monster.Troll.Roar"...): one of them is played each time,
@@ -499,6 +505,9 @@ struct FRDWeaponDef
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) bool bScroll = false;
 	/** the list of 2026-11-20 (item 13): her bare hands (no mesh; its attack refused): a weapon put away */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) bool bUnarmed15 = false;
+	/** the list of 2026-12-17, PR 14 (979 types): what its blows (or its bolts) deal: swords and axes slash, blades, spears, bows and
+	 *  crossbows pierce, clubs and fists blunt; a spell weapon its spell's (FRDSpellDef::DamageType comes first) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) ERDDamageType DamageType = ERDDamageType::None;
 };
 
 /** mistward_castle (docs/improvements2.txt): what a slash does with a hit, besides its bonus damage */
@@ -766,6 +775,8 @@ struct FRDSpellDef
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) ERDCurseEffect CurseEffect = ERDCurseEffect::None;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) TArray<FName> OnlyHeroes;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) FName Element = NAME_None;
+	/** the list of 2026-12-17, PR 14 (979 types): what its hurt deals (None: a spell that hurts nothing, a protection or a summoning) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) ERDDamageType DamageType = ERDDamageType::None;
 };
 
 /** the list of 2026-11-11: a spell's own cast clip on a hero (Starfall, Singularity, Soul Rend): the clip, its release (s), its end */
@@ -1308,6 +1319,8 @@ struct FRDSecondaryDef
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) TObjectPtr<UMaterialInterface> Material = nullptr;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) FLinearColor Tint = FLinearColor::White;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) FName Clip;
+	/** the list of 2026-12-17, PR 14 (979 types): what a Rogue art's hits deal (None: her blade's or bolt's, Pierce) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) ERDDamageType DamageType = ERDDamageType::None;
 };
 
 /** random_dungeonmagic_level5: how heavy a set of armour is; each hero wears only some weights (FRDHeroDef::Wears) */

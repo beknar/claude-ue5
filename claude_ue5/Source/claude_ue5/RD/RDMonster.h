@@ -214,6 +214,17 @@ public:
 	void TickCurses11(float Dt);
 	/** afraid: a step away from her (true: the frame is taken) */
 	bool TickFear(float Dt);
+	// ---- the list of 2026-12-17, PR 14 (RDList29m.cpp): damage types
+	/** its kind's types (FRDMonsterDef::BlowType, ShotType, BeamType), set in Setup */
+	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List29") ERDDamageType BlowType29 = ERDDamageType::None;
+	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List29") ERDDamageType ShotType29 = ERDDamageType::None;
+	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List29") ERDDamageType BeamType29 = ERDDamageType::None;
+	/** the type of the last hit it took (ApplyDamageEx), and how many hits it has taken of each type (tests) */
+	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List29") ERDDamageType LastHitType29 = ERDDamageType::None;
+	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List29") int32 TypedHits29 = 0;
+	/** Elemental Ruin's type (from the last spell she cast; None: the element's compare, as before) */
+	ERDDamageType RuinType29 = ERDDamageType::None;
+	void SetupTypes29(const FRDMonsterDef& Def);
 private:
 	float C11Until[(int32)ERDCurseEffect::Count] = {};
 	float C11Amount[(int32)ERDCurseEffect::Count] = {};

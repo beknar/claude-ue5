@@ -163,6 +163,7 @@ def finish(wd, w, sound):
     wd.durability = float(w["durability"]); wd.speed_rating = w["speed"]; wd.damage_rating = w["damage"]; wd.weapon_type = w["type"]
     wd.sound_key = sound; wd.mana_cost = 0.0; wd.alongside = False; wd.icon = "None"
     wd.holster_bone = "None"; wd.off_hand_holster_bone = "None"
+    if w.get("damage_type"): wd.set_editor_property("damage_type", getattr(unreal.RDDamageType, w["damage_type"].upper()))          # (979 types: the list of 2026-12-17, PR 14)
     return wd
 
 

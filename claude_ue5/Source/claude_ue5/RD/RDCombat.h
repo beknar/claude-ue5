@@ -497,6 +497,19 @@ public:
 	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List11") FName LastCastElement = TEXT("shadow");
 	/** the element of the spell whose hurt SpellHurt deals (its callers set it) */
 	FName CurrentSpellElement = NAME_None;
+	// ---- the list of 2026-12-17, PR 14 (RDList29m.cpp): damage types
+	/** the damage type of the spell whose hurt SpellHurt deals (set beside CurrentSpellElement; a turned blow: the blow's own) */
+	ERDDamageType CurrentSpellType29 = ERDDamageType::None;
+	/** the type of the last offense spell she cast (Elemental Ruin's, beside LastCastElement) */
+	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List29") ERDDamageType LastCastType29 = ERDDamageType::None;
+	/** the type of the hit she is taking now (ApplyDamage), and of the last she took; how many typed hits she took (tests) */
+	ERDDamageType IncomingType29 = ERDDamageType::None;
+	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List29") ERDDamageType LastHitType29 = ERDDamageType::None;
+	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List29") int32 TypedHits29 = 0;
+	/** the type of her blow now: the weapon she swings (AttackWeapon), else the one she holds; a spell weapon its spell's */
+	ERDDamageType WeaponType29() const;
+	/** the type of a spell she casts (FRDSpellDef::DamageType; untyped: its element's) */
+	static ERDDamageType SpellType29(const struct FRDSpellDef* S);
 	/** tests: her doubled blows, the Echo slash's echoes, the slashes' kills (Rally, Soulfire) */
 	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List11") int32 CritsDealt = 0;
 	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List11") TMap<FName, int32> CursesCast;
@@ -893,8 +906,8 @@ public:
 	/** her blade's blow and her crossbow's, as her growth makes them (the arts' damage) */
 	float ArtBlade() const;
 	float ArtBolt() const;
-	/** an art's blow on a monster (counted as hers: kills, damage) */
-	void ArtHit(ARDMonster* Mo, float Dmg);
+	/** an art's blow on a monster (counted as hers: kills, damage); Type the art's damage type (None: her blade's or bolt's, Pierce) */
+	void ArtHit(ARDMonster* Mo, float Dmg, ERDDamageType Type = ERDDamageType::None);
 	/** an art that strikes out of stealth: ends it as an attack does, unless the vanishing act still spares blows */
 	void ArtStrikeFromHiding();
 	/** her ambush bonus on an art struck out of hiding */
