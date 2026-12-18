@@ -93,6 +93,11 @@ def rwait(sec):
     while time.time() - t0 < sec: yield
 def press(name, hold=0.12):
     cb().simulate_key(key(name), True); yield from rwait(hold); cb().simulate_key(key(name), False); yield from rwait(0.1)
+def mech29_kw(res):
+    """(h29d: a mechanic step's record carries the place's "name", which step_result takes as its own argument: kept as place_name)"""
+    return {("place_name" if k == "name" else k): v for k, v in res.items()}
+
+
 def step_result(name, ok, **kw):
     R["steps"].append({"step": name, "ok": bool(ok), **kw})
     unreal.log(f"WILDTEST step {name}: {'ok' if ok else 'FAILED'} {json.dumps(kw, ensure_ascii=False, default=str)[:2400]}")
@@ -18857,7 +18862,7 @@ def step_lever29():
              "chest_opened": res.get("open_f") == "container" and res.get("chest_looted"),
              "off_none": (res.get("off") or {}).get("site_row") is False and (res.get("off") or {}).get("mech_of_kind") == "", "picture": res.get("shot")}
     res["failed"] = [k for k, v in conds.items() if not v]
-    step_result("lever29", not res["failed"] and "error" not in res, **res)
+    step_result("lever29", not res["failed"] and "error" not in res, **mech29_kw(res))
 
 
 def step_gauntlet29():
@@ -18932,7 +18937,7 @@ def step_gauntlet29():
              "stood_hurt": (res.get("stood") or {}).get("hits", 0) >= 1 and (res.get("stood") or {}).get("hp_lost", 0) > 0,
              "off_none": (res.get("off") or {}).get("site_row") is False}
     res["failed"] = [k for k, v in conds.items() if not v] + [f"unseen:{k}" for k, v in T.items() if not v.get("seen")]
-    step_result("gauntlet29", not res["failed"] and "error" not in res, **res)
+    step_result("gauntlet29", not res["failed"] and "error" not in res, **mech29_kw(res))
 
 
 def step_waves29():
@@ -18996,7 +19001,7 @@ def step_waves29():
              "ward_hidden": A.get("ward_shown") == 0, "chest_opened": res.get("open_f") == "container" and res.get("chest_looted"),
              "picture": res.get("shot"), "off_none": (res.get("off") or {}).get("site_row") is False}
     res["failed"] = [k for k, v in conds.items() if not v]
-    step_result("waves29", not res["failed"] and "error" not in res, **res)
+    step_result("waves29", not res["failed"] and "error" not in res, **mech29_kw(res))
 
 
 def step_climb29():
@@ -19059,7 +19064,7 @@ def step_climb29():
              "chest_opened": res.get("open_f") == "container" and res.get("chest_looted"), "picture": res.get("shot"),
              "off_none": (res.get("off") or {}).get("site_row") is False}
     res["failed"] = [k for k, v in conds.items() if not v]
-    step_result("climb29", not res["failed"] and "error" not in res, **res)
+    step_result("climb29", not res["failed"] and "error" not in res, **mech29_kw(res))
 
 
 def step_escape29():
@@ -19131,7 +19136,7 @@ def step_escape29():
                  "stay_hurts": S.get("state") == 1 and S.get("hurts", 0) >= 2 and S.get("hp_lost", 0) > 0, "late": r.get("late_state") == 3,
                  "picture": r.get("shot"), "off_none": (r.get("off") or {}).get("site_row") is False}
         res["failed"] += [f"{variant}:{k}" for k, v in conds.items() if not v]
-    step_result("escape29", not res["failed"] and "error" not in res and bool(res["runs"]), **res)
+    step_result("escape29", not res["failed"] and "error" not in res and bool(res["runs"]), **mech29_kw(res))
 
 
 STEPS.update({"lever29": step_lever29, "gauntlet29": step_gauntlet29, "waves29": step_waves29, "climb29": step_climb29, "escape29": step_escape29})
