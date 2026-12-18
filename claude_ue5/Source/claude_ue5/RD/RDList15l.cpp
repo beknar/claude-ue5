@@ -124,7 +124,7 @@ int32 ARDDungeonGenerator::AddContractLines15(TFunctionRef<void(const FString& A
 		FContract15 C;
 		if (!ContractOf15(Id, C) || (GI && GI->ContractsPaid15.Contains(Id))) continue;
 		const FContractKind15& K = ContractKinds15[C.Line];
-		const int32 Gold = ContractGoldOf15(C);
+		const int32 Gold = FMath::Max(1, ContractGoldOf15(C) - ContractRewardOff29(Id, C));          // (the list of 2026-12-17, PR 25: less the new things taken from the beast)
 		++Lines;
 		const double Km = FVector2D::Distance(C.Lair, Wild->Towns[Town].Site) / 1000.0;
 		if (GI && GI->ContractsDone15.Contains(Id))
@@ -164,7 +164,7 @@ bool ARDDungeonGenerator::TownContract15(FName Act, const FString& Arg)
 	{
 		if (!GI->ContractsDone15.Contains(Id) || GI->ContractsPaid15.Contains(Id)) return false;
 		GI->ContractsPaid15.AddUnique(Id);
-		const int32 Gold = ContractGoldOf15(C);
+		const int32 Gold = FMath::Max(1, ContractGoldOf15(C) - ContractRewardOff29(Id, C));          // (the list of 2026-12-17, PR 25: less the new things taken from the beast)
 		AddGold(Gold, TEXT("a contract's bounty"));
 		SetTownNote(FString::Printf(TEXT("The bounty on %s: %d gold."), *K.Name, Gold));
 		TownCount(TEXT("contracts_paid"));
@@ -306,6 +306,7 @@ bool ARDDungeonGenerator::OnContractKilled15(ARDMonster* Monster, bool bHers)
 	FContract15 C;
 	if (!bHers || !GI || !ContractOf15(Id, C)) return true;
 	GI->ContractsDone15.AddUnique(Id);
+	ContractReward29(Id, C, Monster->GetActorLocation());          // (the list of 2026-12-17, PR 25: a share of the bounty as new things on the beast, RDList29v.cpp)
 	if (PlayerCombat && Wild->Towns.IsValidIndex(C.Town))
 		PlayerCombat->ShowMessage(FString::Printf(TEXT("%s is dead: claim its bounty at %s's board"), *ContractKinds15[C.Line].Name, *Wild->Towns[C.Town].Name));
 	UE_LOG(LogRDList15l, Log, TEXT("RDCONTRACT15 %s killed (%d)"), *ContractKinds15[C.Line].Name, Id);
