@@ -656,12 +656,12 @@ TArray<FString> ARDDungeonGenerator::GetWildCroft29(const FString& NamePart) con
 			if (!Is || !Is->GetStaticMesh() || Kv.Key.EndsWith(TEXT("|1")) || !Is->IsVisible()) continue;          // (the hidden colliders)
 			const UStaticMesh* M = Is->GetStaticMesh();
 			const FString* Rp = RoleOf.Find(M);
-			const FString Role = M == Cube ? FString(TEXT("cube")) : Rp ? *Rp : FString(TEXT("-"));
+			const FString RoleS = M == Cube ? FString(TEXT("cube")) : Rp ? *Rp : FString(TEXT("-"));
 			const FBox Bb = M->GetBoundingBox();
 			for (int32 I = 0; I < Is->GetInstanceCount(); ++I)
 			{
 				FTransform X; Is->GetInstanceTransform(I, X, true);
-				FPc P; P.Mesh = M->GetName(); P.Role = Role; P.B = Bb.TransformBy(X);
+				FPc P; P.Mesh = M->GetName(); P.Role = RoleS; P.B = Bb.TransformBy(X);
 				P.Glo = 1e9f; P.Ghi = -1e9f;
 				const FVector Mid = Bb.GetCenter(), E = Bb.GetExtent() * 0.8;
 				for (int32 Sx = -1; Sx <= 1; ++Sx)
