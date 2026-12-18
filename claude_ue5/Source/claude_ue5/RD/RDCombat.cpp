@@ -2587,7 +2587,8 @@ void URDCombatComponent::LaunchBolt()
 	const FRDSpellDef* S = SpellOf(AttackIndex);
 	if (S) { B.Spell = W->SpellIndex; B.bPierce = S->bPierce; B.ChainLeft = S->Count > 0 && S->Radius > 0.f ? S->Count : 0; }
 	if (S && !S->Element.IsNone()) LastCastElement = S->Element;          // (the list of 2026-11-11: Elemental Ruin's element)
-	if (S && S->DamageType != ERDDamageType::None) LastCastType29 = S->DamageType;          // (the list of 2026-12-17: its type)
+	// (the list of 2026-12-17: its type, from the same spell as the element: its own, else its element's (PR #287's review))
+	if (S && (!S->Element.IsNone() || S->DamageType != ERDDamageType::None)) LastCastType29 = SpellType29(S);
 	if (Grown) { Grown->SetWorldLocationAndRotation(B.At, R); B.Fx = Grown; }
 	else if (W->BoltEffect) B.Fx = S ? SpawnSpellFx(W->BoltEffect, B.At, R, W->BoltEffectScale, S) : SpawnFx(W->BoltEffect, B.At, R, W->BoltEffectScale);
 	if (W->BoltCoreEffect) B.Core = SpawnFx(W->BoltCoreEffect, B.At, R, W->BoltCoreEffectScale);

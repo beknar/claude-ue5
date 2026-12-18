@@ -500,7 +500,8 @@ public:
 	// ---- the list of 2026-12-17, PR 14 (RDList29m.cpp): damage types
 	/** the damage type of the spell whose hurt SpellHurt deals (set beside CurrentSpellElement; a turned blow: the blow's own) */
 	ERDDamageType CurrentSpellType29 = ERDDamageType::None;
-	/** the type of the last offense spell she cast (Elemental Ruin's, beside LastCastElement) */
+	/** the type of the last offense spell she cast (Elemental Ruin's; its own, else its element's; set with LastCastElement by the same
+	 *  spell) */
 	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List29") ERDDamageType LastCastType29 = ERDDamageType::None;
 	/** the type of the hit she is taking now (ApplyDamage), and of the last she took; how many typed hits she took (tests) */
 	ERDDamageType IncomingType29 = ERDDamageType::None;

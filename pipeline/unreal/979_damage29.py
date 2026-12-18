@@ -5,7 +5,9 @@
   - Mind Spike (psychic), copied from Bone Spear's.
   Each takes its name, number (501, 502), damage type, colours and line. It is kept to the two heroes (OnlyHeroes) and has a place of
   its own (Slot): 910 keeps a hero's own spell where it is. Its tome is copied from its source's, in the game's tier of its place. An
-  earlier run's are replaced.
+  earlier run's are replaced where they stand (a weapon points at its spell by place, FRDWeaponDef::SpellIndex: taken out and
+  appended again after a stage that appended spells, every later spell's weapons would point at another; PR #287's review), and
+  appended only when absent.
 - `types`: on every map of the game and the hero menu's, every weapon's, spell's, Rogue art's and monster kind's damage type, by
   the plan's rules:
   - weapons: her heroes' (weapons, locked, later), the level's (her runtime list) and every item's weapon fits:
@@ -215,10 +217,21 @@ NEW_SPELLS = [
 NT = int(T25["tiers"]["count"])
 
 
+def first_at(xs):
+    """{name: the place of its first entry} of a list of structs"""
+    at = {}
+    for i, x in enumerate(xs): at.setdefault(str(x.get_editor_property("name")), i)
+    return at
+
+
 def add_spells(g):
-    spells = [s for s in g.get_editor_property("spells") if str(s.get_editor_property("name")) not in {e["name"] for e in NEW_SPELLS}]
-    by = {str(s.get_editor_property("name")): s for s in spells}
-    made, miss = [], []
+    # (replaced where they stand, never taken out and appended again: the weapons, the heroes' weapons, locked and later, and the
+    # items' fits point at their spells by place (spell_index), and rd_spell_index.repoint_spell_weapons repoints only the weapons
+    # named as their spell on the heroes' weapons, locked weapons and the level's)
+    spells = list(g.get_editor_property("spells"))
+    at = first_at(spells)
+    by = {n: spells[i] for n, i in at.items()}
+    made, miss, kept = [], [], []
     for e in NEW_SPELLS:
         src = by.get(e["from"])
         if src is None: miss.append(f"no {e['from']}"); continue
@@ -233,11 +246,16 @@ def add_spells(g):
         s.set_editor_property("slow", 0.0); s.set_editor_property("burn", 0.0); s.set_editor_property("drain", 0.0)          # (no frost's slow, no bone's drain: its own hurt only)
         s.set_editor_property("damage", float(src.get_editor_property("damage")) * e["damage"])
         s.set_editor_property("mana", float(src.get_editor_property("mana")) * e["mana"])
-        spells.append(s); made.append(e["name"])
+        if e["name"] in at: spells[at[e["name"]]] = s; kept.append(e["name"])
+        else: at[e["name"]] = len(spells); spells.append(s)
+        made.append(e["name"])
     g.set_editor_property("spells", spells)
-    # (their tomes: the source's tome copied, in the game's tier of its place)
-    items = [it for it in g.get_editor_property("items") if str(it.get_editor_property("name")) not in {"Tome of " + e["name"] for e in NEW_SPELLS}]
-    tomes = {str(it.get_editor_property("spell")): it for it in items if it.get_editor_property("kind") == unreal.RDItemKind.TOME}
+    # (their tomes: the source's tome copied, in the game's tier of its place; an earlier run's replaced where it stands too)
+    items = list(g.get_editor_property("items"))
+    iat = first_at(items)
+    tomes = {}
+    for it in items:
+        if it.get_editor_property("kind") == unreal.RDItemKind.TOME: tomes.setdefault(str(it.get_editor_property("spell")), it)
     nt = 0
     for e in NEW_SPELLS:
         if e["name"] not in made: continue
@@ -246,9 +264,12 @@ def add_spells(g):
         t = copy_struct(unreal.RDItemDef, src)
         t.set_editor_property("name", "Tome of " + e["name"]); t.set_editor_property("spell", e["name"])
         t.set_editor_property("tiers", [min(int(e["slot"]), NT)])
-        items.append(t); nt += 1
+        tn = "Tome of " + e["name"]
+        if tn in iat: items[iat[tn]] = t
+        else: iat[tn] = len(items); items.append(t)
+        nt += 1
     g.set_editor_property("items", items)
-    return f"spells {made}, tomes {nt}" + (f", MISSING {miss}" if miss else "")
+    return f"spells {made} (in place {kept}), tomes {nt}" + (f", MISSING {miss}" if miss else "")
 
 
 # ---------------------------------------------------------------- types
