@@ -16237,8 +16237,14 @@ def step_witness29():
         g.calm_wild_folk14()
         if r["after_break"].get("hostile") or not indoors(sleeper): yield from settle([sleeper], 40.0)
         return r
+    def trace_down29(q, z0, z1):
+        """the first blocking face under q between z0 and z1 (cm), or None"""
+        h_ = unreal.SystemLibrary.line_trace_single(G["w"], V(q.x, q.y, z0), V(q.x, q.y, z1), unreal.TraceTypeQuery.ECC_VISIBILITY, False, [G["pawn"]],
+                                                    unreal.DrawDebugTrace.NONE, True)
+        if not h_: return None
+        return h_.to_tuple()[4].z
     def open_case(key, fx, fy, mode):
-        """by day: the box's building's door opened, a grown-up in the open 18 to 22 m from the box with nothing between; the break"""
+        """by day: the box's building's door opened, a grown-up 4 to 28 m from the box (the farthest found) with nothing between; the break"""
         cv29("rd.Hear29", 1); r = {}
         g.set_town_hour(11.0); yield from rwait(1.5)
         b = box_now29(key)
@@ -16263,11 +16269,15 @@ def step_witness29():
         a_door = math.atan2(door["y"] - bl.y, door["x"] - bl.x) if door else 0.0
         angs = ([a_door + math.radians(d_) for d_ in (0, 1, -1, 2, -2, 3, -3, 4, -4, 6, -6)] if door else []) + [math.radians(10.0 * k_) for k_ in range(36)]
         r["tried"] = 0
-        for r_ in range(1800, 2250, 100):
+        # (the farthest spot 4 to 28 m off that the game hears with no wall between: g29b found none at 18 to 22 m, the box in a back room
+        # whose only clear lines stay in the house; inside a house the ear is over its floor, traced down, not the ground's)
+        for r_ in list(range(2800, 1700, -100)) + list(range(1600, 300, -200)):
             for a_ in angs:
-                q = V(bl.x + math.cos(a_) * r_, bl.y + math.sin(a_) * r_, 0); q.z = g.wild_ground_z(q) + 92.0; r["tried"] += 1
+                q = V(bl.x + math.cos(a_) * r_, bl.y + math.sin(a_) * r_, 0); gz_ = g.wild_ground_z(q)
+                hit_ = trace_down29(q, bp.z + 300.0, gz_ - 50.0) if bp.z > gz_ + 30.0 else None
+                q.z = (hit_ if hit_ is not None else gz_) + 92.0; r["tried"] += 1
                 d_ = d3_29(q, bp)
-                if not 1800.0 <= d_ <= 2200.0: continue
+                if not 400.0 <= d_ <= 2800.0: continue
                 h_ = hear29(q, key, True)
                 if h_ and h_["heard"] and h_["walls"] == 0: spot = (q, d_, h_); break
             if spot: break
@@ -16337,7 +16347,7 @@ def step_witness29():
                 m["open_case"] = "NOT SET UP"
                 if mode == "immersive": fail(f"{mode}: the open case could not be set up ({op})")
             elif not (op.get("broken") == 1 and op.get("after", {}).get("hostile") and op["after"].get("by") == "heard"):
-                fail(f"{mode}: the grown-up 18 to 22 m off in the open did not hear the break ({op.get('after')}, broken {op.get('broken')})")
+                fail(f"{mode}: the grown-up {op.get('spot', {}).get('d3_m')} m off with nothing between did not hear the break ({op.get('after')}, broken {op.get('broken')})")
     except Exception as e_:
         import traceback
         res["error"] = str(e_) + traceback.format_exc()[-600:]
@@ -16457,9 +16467,13 @@ def step_steps29():
             yield from lay(x, y)
             st, stairs, head = steps_near(x * 100.0, y * 100.0, 9500.0)
             ppl = village_people(name) if kind == "village" else farm_people(x, y)
+            # (people who go indoors at night: a village's households, a farmstead's family; the abandoned village's one person of g29b
+            # had no home and never came near a flight: kept only when no lived-in place has a flight)
+            homed = kind != "site"
             looked.append([kind, name, len(stairs), len(ppl), len(st)])
-            if stairs and ppl and (place is None or len(st) > place[4]): place = (kind, name, x, y, len(st))
-            if place and place[4] >= 12: break
+            score = (1 if homed else 0, len(st))
+            if stairs and ppl and (place is None or score > place[5]): place = (kind, name, x, y, len(st), score)
+            if place and place[5][0] == 1 and place[4] >= 12: break
         res["looked"] = looked
         if place: place = place[:4]
         if not place:
