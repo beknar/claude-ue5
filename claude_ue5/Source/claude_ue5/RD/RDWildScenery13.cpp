@@ -864,7 +864,11 @@ void ARDDungeonGenerator::SpawnSceneryMonsters(ARDWildChunk* C, const FString& W
 		const float A = Rm.FRandRange(0.f, 2.f * PI), D = Ring > 0.f ? Ring : N > 1 ? Rm.FRandRange(100.f, 350.f) : 0.f;
 		FVector L(At.X + FMath::Cos(A) * D, At.Y + FMath::Sin(A) * D, 0.f); L.Z = WildGroundZ(L);
 		const float Yaw = Ring > 0.f ? FMath::RadiansToDegrees(A) + 180.f : Her ? FMath::RadiansToDegrees(FMath::Atan2(Her->GetActorLocation().Y - L.Y, Her->GetActorLocation().X - L.X)) : 0.f;
-		if (ARDMonster* Mo = SpawnWildMonsterAt(Monsters[Kinds[Rm.RandRange(0, Kinds.Num() - 1)]], L, Yaw, (int32)Rm.GetUnsignedInt(), Wild->TierAt(A2.X, A2.Y), Hp, Named))
+		// (the list of 2026-12-17, PR 21a: a guardian not named by the scenery may be one of the wilds' own kinds (RDList29r.cpp); the
+		// stream's draws as before)
+		if (ARDMonster* Mo = SpawnWildMonsterAt(Monsters[Named2.Num() > 0 ? Kinds[Rm.RandRange(0, Kinds.Num() - 1)]
+			: WildFoeSwap29(Kinds[Rm.RandRange(0, Kinds.Num() - 1)], A2, Wild->TierAt(A2.X, A2.Y), FRDWildWorld::Hash((int32)Salt, I, 2903u), nullptr, TEXT("scenery"))],
+			L, Yaw, (int32)Rm.GetUnsignedInt(), Wild->TierAt(A2.X, A2.Y), Hp, Named))
 		{ Mo->bHunting = true; Mo->HuntUntil = Now + Hunt; if (C) C->Props.Add(Mo); }
 	}
 }

@@ -298,7 +298,9 @@ void ARDDungeonGenerator::TickWildEncounters(float Dt, const FVector& Her)
 		TArray<int32> Kinds; WildKindsForTier(Tier, Kinds);
 		if (Ws_ && Kinds.Num() > 0)
 		{
-			const FRDMonsterDef& Def = Monsters[Kinds[Rs.RandRange(0, Kinds.Num() - 1)]];
+			// (the list of 2026-12-17, PR 21a: the ambush may be one of the wilds' own kinds (RDList29r.cpp), on a stream of its own)
+			const FRDMonsterDef& Def = Monsters[WildFoeSwap29(Kinds[Rs.RandRange(0, Kinds.Num() - 1)], FVector2D(At.X / 100.0, At.Y / 100.0), Tier,
+				FRDWildWorld::Hash((int32)(At.X / 100.0), (int32)(At.Y / 100.0), 2904u), nullptr, TEXT("ambush"))];
 			for (int32 I = 0; I < DifficultyCount(K.Monsters); ++I)          // (the list of 2026-11-11: hell's quarter more)
 			{
 				const float A = Rs.FRandRange(0.f, 2.f * PI), D = Rs.FRandRange(200.f, 600.f);

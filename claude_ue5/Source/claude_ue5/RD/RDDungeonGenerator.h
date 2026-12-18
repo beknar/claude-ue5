@@ -487,6 +487,40 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List29") TArray<int32> TestWardDraws29(int32 N, int32 Seed) const;
 	/** tests: N wild chests' ward finds round her as OpenWildBox adds them, each by its own key: {finds, wards, blanks, essences, recipes} */
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List29") TArray<int32> TestWardBoxes29(int32 N, int32 Seed) const;
+	// ---- the list of 2026-12-17, PR 21a (RDList29r.cpp, 980 monsters, SourceArt/list29/wildfoes29.json): the wilds-only enemies
+	/** the wilds' own kinds (rd.WildFoes29): each a Monsters def out of every tier draw, drawn here by biome, place, band and hour */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") TArray<FRDWildFoe29> WildFoes29;
+	/** the share of a wild draw that one of them takes where one fits, and of a giant's cell in one of their giants' biomes */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") float WildFoes29Share = 0.5f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") float WildFoes29GiantShare = 0.5f;
+	/** a wild draw's kind Kind, swapped for one of WildFoes29's that fits its place (P, else the point AtM's biome), tier, the hour and
+	 *  the draw's kind (Ctx: "place", "roam", "ambush", "scenery"), on streams of its own by Salt; bNightFoe given: a night kind allowed at
+	 *  any hour (a roamer's cached cell) and said */
+	int32 WildFoeSwap29(int32 Kind, const FVector2D& AtM, int32 Tier, uint32 Salt, const struct FRDWildPlace* P, const TCHAR* Ctx, bool* bNightFoe = nullptr) const;
+	/** WildFoes29's index a draw takes, or -1 */
+	int32 WildFoePick29(const FString& Biome, int32 Tier, bool bNight, bool bAnyHour, const TArray<FString>& Tokens, uint32 Salt) const;
+	/** a def named in WildFoes29; one of its giants laid at a point at a tier (its biome and band, rd.WildFoes29 on) */
+	bool IsWildFoeGiant29(FName Def) const;
+	bool WildGiantOk29(FName Def, const FVector2D& AtM, int32 Tier) const;
+	/** the giants standing; whether rd.Giants29Max of them stand */
+	int32 LiveGiants29() const;
+	bool GiantCapped29() const;
+	static bool WildFoes29On();
+	static int32 Giants29Max();
+	/** the roamers' and giants' caches emptied when rd.WildFoes29 changes (from TickGiants18) */
+	void WildFoesTick29();
+	int32 WildFoesSeen29 = -1;
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List29") void ResetWildFoes29();
+	/** tests: the table with its defs as the level holds them (RDList29r.cpp's line) */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") TArray<FString> GetWildFoes29() const;
+	/** tests: N draws in a biome at a tier and hour (below 0: the game's) with a draw's tokens (comma separated): the kinds' names */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List29") TArray<FString> TestDrawWildFoes29(const FString& Biome, int32 Tier, float Hour, const FString& Place, int32 N, int32 Seed) const;
+	/** tests: one of the table's kinds laid at a point (a giant of the table as a test giant) */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List29") class ARDMonster* SpawnWildFoe29(FName Def, float Xm, float Ym, int32 Tier);
+	/** tests: the giants standing ("<id>|<def>|<title>|<x>|<y>|<z>|<test>"), their count; a group of N of a giant kind laid under the cap */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") int32 CountLiveGiants29() const;
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") TArray<FString> GetLiveGiants29() const;
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List29") int32 SpawnGiantGroup29(FName Def, float Xm, float Ym, int32 Tier, int32 N);
 	int32 KinGroupNext = 0;
 	/** a crit's chance on Mark of the Hunted and Brittle Bones (the game has no crits otherwise): her blows twice as hard */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List11") float CurseCritChance = 0.1f;
