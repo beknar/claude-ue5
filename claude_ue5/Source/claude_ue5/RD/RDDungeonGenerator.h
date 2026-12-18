@@ -6061,6 +6061,14 @@ public:
 	 *  <fires active>|<fires particles>|<fire lights on>|<volcanic share where she stands>|<nearest lava m (-1 none within 2 km)>|<ash system>|
 	 *  <embers system>|<fire system>|<burnt material>|<burned places recorded>" */
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") FString GetAsh29Info() const;
+	/** the list of 2026-12-17, PR 10 (RDList29i.cpp): each frame from TickWild: the volcanoes' frame rate's fixes round her (rd.Volcano29) */
+	void TickWildVolcano29(float Dt, const FVector2D& Her);
+	/** tests: the volcanoes' fixes applied at once: "state29|<rd.Volcano29>|<active>|<why>|<biome>|<effects paused>|<skeletal meshes changed>|
+	 *  <lights without shadow>|<pass ms>|<pass ms most>|<passes>" */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List29") FString ApplyVolcano29Now();
+	/** tests: what stands round her, "volcano29|<key>=<value>|..." (RDList29i.cpp's census: the skeletal meshes, the effects, the lights, the
+	 *  instances, the procedural meshes, the actors, the chunks and the threads' times) */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List29") FString GetVolcano29Census();
 	/** tests: within Rm of (Xm, Ym): "ok|<rd.Lava29>|<burned entries>|<green entries>|<burned plants>|<green plants>|<plants of either at a
 	 *  volcanic share of 0.5 or more>|<chunks>|<burned places>|<props charred>|<slots charred>|<beams>|<houses>|<burning>|<fire spots>|
 	 *  <measured window holes>" (the plants counted where the volcanic share is 0.5 or more) */

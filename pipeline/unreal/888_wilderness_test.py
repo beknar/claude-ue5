@@ -18684,3 +18684,341 @@ def step_placeloot29():
 
 
 STEPS["placeloot29"] = step_placeloot29
+
+
+# ------------------------------------------------------------------------------------------------ the list of 2026-12-17, PR 10: the volcanoes' frame rate
+# (RD/RDList29i.cpp: rd.Volcano29 and its fixes, each behind a switch of its own; GetVolcano29Census, ApplyVolcano29Now)
+V29_FIXES = (("fx", "rd.Volcano29Fx"), ("anim", "rd.Volcano29Anim"), ("shadow", "rd.Volcano29Shadow"))
+# (the lava's and the ash's own switches (RDList29l.cpp, RDList29x.cpp): they take away what she sees, so they are no fix; each set to
+# none alone, from everything off, reads its cost)
+V29_PROBES = (("ash", "rd.Ash29"), ("fires", "rd.Lava29Fires"), ("fire_lights", "rd.Lava29FireLights"), ("lava_lights", "rd.Lava29Lights"),
+              ("ribbons", "rd.Lava29RibbonM"))
+V29_VIEWS = (("v0", 0.0), ("v120", 120.0), ("v240", 240.0))
+V29_PITCH = -8.0
+V29_PERF_AT = (61600.0, -55500.0)          # (docs/performance.md's volcano place, -RDPerf's seed: used when it is still a volcano)
+V29_GAIN = 0.25
+V29_FAST = 25.0
+V29_SETTLE = 2.0
+V29_FPS_SEC = 3.0
+V29_NEAR = (0.30, 0.62, 0.70, 0.92)          # (the ground before her, under the middle of the picture: she stands at its middle)
+V29_FAR = (0.30, 0.22, 0.70, 0.50)          # (the land toward the horizon)
+V29_PTS = [((i + 0.5) / 64.0, (j + 0.5) / 36.0) for j in range(36) for i in range(64)]
+
+
+def v29_census():
+    """GetVolcano29Census: its key=value pairs, numbers where they read as numbers"""
+    out = {}
+    for kv in str(G["gen"].get_volcano29_census()).split("|")[1:]:
+        if "=" not in kv: continue
+        k, v = kv.split("=", 1)
+        try: out[k] = float(v) if "." in v else int(v)
+        except ValueError: out[k] = v
+    return out
+
+
+def v29_state(s):
+    p = str(s).split("|")
+    k = ("mode", "active", "why", "biome", "fx_paused", "anim_changed", "shadow_off", "pass_ms", "pass_ms_max", "passes")
+    d = dict(zip(k, p[1:]))
+    for a in ("mode", "active", "fx_paused", "anim_changed", "shadow_off", "passes"):
+        if a in d: d[a] = int(d[a])
+    return d
+
+
+def v29_set(cfg, mode=1):
+    """a configuration: "off" (rd.Volcano29 0, every fix's switch at its default 1), one fix's name (that fix alone), "all"; applied at once"""
+    for nm, cv in V29_FIXES: q27_cvar(cv, 1 if cfg in ("all", "off") or cfg == nm else 0)
+    q27_cvar("rd.Volcano29", 0 if cfg == "off" else mode)
+    return v29_state(G["gen"].apply_volcano29_now())
+
+
+def v29_read(cfg, mode=1, census=False):
+    """a configuration set, settled V29_SETTLE s, then its frames (frames3w: three readings of V29_FPS_SEC s, their medians), the GPU's
+    frame (its median over 1.5 s), the game and drawing threads' last frame (the engine's own; the drawing thread's is unreliable in the
+    editor: several windows present a frame) and the fixes' state"""
+    v29_set(cfg, mode)
+    yield from rwait(V29_SETTLE)
+    st = v29_state(G["gen"].apply_volcano29_now())
+    f = yield from frames3w(V29_FPS_SEC)
+    gpu = yield from d28_gpu(1.5)
+    c = v29_census()
+    out = {"cfg": cfg, "mode": mode, "fps": f.get("fps", 0.0), "fps_all": f.get("fps_all"), "p95_ms": f.get("p95_ms"), "gpu_ms": gpu,
+           "game_ms": c.get("game_ms"), "render_ms": c.get("render_ms"), "state": st}
+    if census: out["census"] = c
+    return out
+
+
+def v29_view(yaw):
+    G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=V29_PITCH, yaw=yaw))
+    try: G["pawn"].get_movement_component().stop_movement_immediately()
+    except Exception: pass
+    yield from rwait(1.5)
+
+
+def v29_still(st):
+    """lit pictures that draw a still thing on the same pixels: anti-aliasing off and TSR (G25a's rule; DLSS fails some captures); st keeps
+    what was set, put back by w28_still_off"""
+    cmd = lambda c: unreal.SystemLibrary.execute_console_command(G["w"], c)
+    st["up"] = int(str(G["gen"].get_upscaler31()).split("|")[0])
+    st["aa"] = unreal.SystemLibrary.get_console_variable_int_value("r.AntiAliasingMethod")
+    if st["up"] != 0: cmd("rd.Upscaler 0")
+    cmd("r.AntiAliasingMethod 0")
+    yield from rwait(1.0)
+
+
+def v29_grain(rows):
+    """the mean absolute difference of each pixel's luma from its 5 x 5 neighbourhood's mean (rd_testkit's grain, on rows already read):
+    the edges and the detail of a part of a picture"""
+    h, w = len(rows), min((len(r) for r in rows), default=0)
+    if h < 5 or w < 5: return 0.0
+    S = [[0.0] * (w + 1) for _ in range(h + 1)]
+    for y in range(h):
+        acc = 0.0; ry = rows[y]; Sy = S[y + 1]; Sp = S[y]
+        for x in range(w):
+            acc += ry[x]; Sy[x + 1] = Sp[x + 1] + acc
+    tot = 0.0; n = 0
+    for y in range(2, h - 2):
+        for x in range(2, w - 2):
+            m = (S[y + 3][x + 3] - S[y - 2][x + 3] - S[y + 3][x - 2] + S[y - 2][x - 2]) / 25.0
+            tot += abs(rows[y][x] - m); n += 1
+    return tot / max(1, n)
+
+
+def v29_measure(fp):
+    """a picture's measures in three decodings: the colours at 64 x 36 points (their means over the whole, the near box and the far box)
+    and the near and far boxes' grain (their edges)"""
+    if not fp: return None
+    kt = kit()
+    cols, (w, h) = kt.rgb_points(fp, V29_PTS)
+    def mean_in(box):
+        sel = [c for (u, v), c in zip(V29_PTS, cols) if c is not None and box[0] <= u < box[2] and box[1] <= v < box[3]]
+        n = max(len(sel), 1)
+        return (sum(c[0] for c in sel) / n, sum(c[1] for c in sel) / n, sum(c[2] for c in sel) / n)
+    lum = [None if c is None else 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2] for c in cols]
+    def grain_of(box):
+        return v29_grain(kt.pixels(fp, (box[0] * w, box[1] * h, box[2] * w, box[3] * h)))
+    return {"all": mean_in((0.0, 0.0, 1.0, 1.0)), "near": mean_in(V29_NEAR), "far": mean_in(V29_FAR), "lum": lum,
+            "grain_near": grain_of(V29_NEAR), "grain_far": grain_of(V29_FAR)}
+
+
+def v29_compare(a, b):
+    """two pictures' measures against each other: the mean colours' differences (grey levels, the mean of the three channels' absolute
+    differences) over the whole, the near box and the far box; the points' mean absolute luma difference; the boxes' grain, relative"""
+    if not a or not b: return None
+    pts = [abs(x - y) for x, y in zip(a["lum"], b["lum"]) if x is not None and y is not None]
+    return {"rgb": round(f29_diff(a["all"], b["all"]), 2), "rgb_near": round(f29_diff(a["near"], b["near"]), 2),
+            "rgb_far": round(f29_diff(a["far"], b["far"]), 2), "points": round(sum(pts) / max(len(pts), 1), 2),
+            "edge_near": round(abs(a["grain_near"] - b["grain_near"]) / max(a["grain_near"], 0.5), 4),
+            "edge_far": round(abs(a["grain_far"] - b["grain_far"]) / max(a["grain_far"], 0.5), 4)}
+
+
+def v29_kept(on, floor):
+    """the look kept: each measure of the fixes' picture against everything off within twice the floor (everything off pictured twice: what
+    moves by itself, the smoke, the ash, the embers, the lava's glow) plus a margin, and never under a fixed bound: 3 grey levels of the
+    mean colour over the whole and the near box (1.2 % of the range: a whole picture's mean that changes by less is not seen), 6 of the
+    points' luma, 5 % of the near box's edges and 8 % of the far box's (a paused plume far off keeps its shape, frozen)"""
+    if not on or not floor: return None, {}
+    lim = {"rgb": max(3.0, 2.0 * floor["rgb"] + 1.0), "rgb_near": max(3.0, 2.0 * floor["rgb_near"] + 1.0),
+           "rgb_far": max(4.0, 2.0 * floor["rgb_far"] + 1.5), "points": max(6.0, 2.0 * floor["points"] + 2.0),
+           "edge_near": max(0.05, 2.0 * floor["edge_near"] + 0.02), "edge_far": max(0.08, 2.0 * floor["edge_far"] + 0.03)}
+    bad = {k: (on[k], round(v, 3)) for k, v in lim.items() if on[k] > v}
+    return not bad, {"limits": {k: round(v, 3) for k, v in lim.items()}, "over": bad}
+
+
+def v29_profile(tag):
+    """list 25's profile (StartProfile25: the same lines as the package's -RDPerf places) of 6 s where she stands: its cpu25 lines (the
+    threads' busy shares, the workers', the game thread's systems) and gpu25 lines (the GPU's frame, draw calls, primitives, skeletal
+    meshes drawn and, where the build has ProfileGPU, its passes)"""
+    import tempfile
+    path = os.path.join(tempfile.gettempdir(), f"rd_volcano29_{TAG}_{tag}.txt")
+    if os.path.exists(path): os.remove(path)
+    out = {"file": path}
+    if not G["gen"].start_profile25(path, f"volcano29_{tag}", 6.0): out["error"] = "not started"; return out
+    t0 = time.time(); stt = ""
+    while time.time() - t0 < 120.0:
+        yield from rwait(0.5)
+        stt = str(G["gen"].get_profile25_state())
+        if stt.startswith("done"): break
+    out["state"] = stt; out["s"] = round(time.time() - t0, 1)
+    L = {"cpu25": {}, "gpu25": {}}
+    if os.path.exists(path):
+        with open(path, encoding="utf-8") as f_:
+            for line in f_:
+                p = line.rstrip("\n").split("|")
+                if len(p) >= 6 and p[0] in L:
+                    v = "|".join(p[5:])
+                    try: v = float(v)
+                    except ValueError: pass
+                    L[p[0]][p[4]] = v
+    c = L["cpu25"]
+    keep = ("frames", "game_ms", "render_ms", "rhi_ms", "gpu_ms", "thread_game", "thread_render", "thread_rhi", "workers_n", "workers_busy",
+            "workers_max", "process_cores", "cores", "core_mean", "core_max")
+    out["cpu"] = {k: c[k] for k in keep if k in c}
+    out["sys"] = dict(sorted(((k, v) for k, v in c.items() if k.startswith("sys:") and not k.endswith(":calls") and isinstance(v, float)), key=lambda kv: -kv[1])[:10])
+    out["threads"] = dict(sorted(((k, v) for k, v in c.items() if k.startswith("thread:") and isinstance(v, float)), key=lambda kv: -kv[1])[:8])
+    out["gpu"] = L["gpu25"]
+    return out
+
+
+def v29_cv(name):
+    try: return unreal.SystemLibrary.get_console_variable_float_value(name)
+    except Exception: return None
+
+
+def step_volcano29():
+    """the list of 2026-12-17, PR 10 (RD/RDList29i.cpp, rd.Volcano29): "the volcano biome is ~14 fps: raise it without hurting the graphics".
+    The cause found here, not assumed: at a volcano (docs/performance.md's place when it is still one, else find_biome_point), out of any
+    town's walls, at noon in fair weather with the clock held (rd.TimeSpeed 0), she standing, the chunks made and their levels of detail
+    settled, the monsters' aggro off; in three views (yaw 0, 120, 240, pitch -8):
+      pictures: lit, anti-aliasing off and TSR, the HUD hidden: everything off, every fix on, everything off again;
+      frames:   everything off, each fix alone (rd.Volcano29Fx: far effects paused; rd.Volcano29Anim: far skeletal meshes' pose only while
+                drawn; rd.Volcano29Shadow: far wild lights without shadow), all of them, everything off again: each its frames a second
+                (frames3w), the GPU's frame, the threads' last frame and the fixes' state; GetVolcano29Census with everything off and all on
+                in the first view (what stands round her: skeletal meshes ticking unseen, effects running far, shadowed lights, instances,
+                procedural triangles, actors ticking, the chunks' regrids);
+    in the first view, from everything off: each of the lava's and the ash's own switches set to none alone (their cost: they take away what
+    she sees, so they are measures, not fixes), and list 25's 6 s profile with everything off and all on (the threads' busy shares, the
+    workers', the game thread's systems, the GPU's passes where the build has ProfileGPU); then in the hills at the same hour the same three
+    views off and all on with rd.Volcano29 2 (the fixes everywhere) and with 1 (none applied: not volcanic).
+    The costliest part: the fix or the measure whose taking away gains the most frames a second. Ok: a volcano and the hills found, the fixes
+    applied there and none in the hills with rd.Volcano29 1, everything put back with it 0, everything off steady (its two readings within
+    10 % in each view), every fix on at least 25 % more frames a second than off (the mean over the views), the look kept in every view
+    (v29_kept: each measure within twice everything off's own floor plus a margin, and never under fixed bounds), the profiles read. The
+    verdict: FAST with every fix on at 25 frames a second or more in the editor's window (the package's 4K Shipping run is the real one),
+    else NOT FAST. About ten minutes"""
+    g = G["gen"]; res = {"volcano": {"views": {}}, "hills": {"views": {}}}; conds = {}; quiet(True)
+    hour0 = g.get_town_hour(); rot0 = G["pc"].get_control_rotation(); hud = G["pc"].get_hud()
+    weather0 = g.get_weather(); held0 = g.get_editor_property("weather_held")
+    names = ["rd.Volcano29", "rd.TimeSpeed"] + [cv for _, cv in V29_FIXES] + [cv for _, cv in V29_PROBES]
+    old = {n: v29_cv(n) for n in names}
+    still = {}
+    try:
+        yield from wait_ready(90)
+        g.set_town_hour(12.0); g.set_weather(1, True); q27_cvar("rd.TimeSpeed", 0)
+        # ---- the volcano
+        VO = res["volcano"]
+        pt = V29_PERF_AT if sample(V29_PERF_AT[0], V29_PERF_AT[1])["biome"] == "volcanoes" else find_biome_point("volcanoes", 120)
+        VO["point_km"] = [round(pt[0] / 1000.0, 2), round(pt[1] / 1000.0, 2)] if pt else None
+        VO["perf_place"] = bool(pt) and tuple(pt) == V29_PERF_AT
+        conds["volcano_found"] = bool(pt)
+        if pt:
+            yield from q27_put(pt[0], pt[1], VO); yield from f29_lod_settle(); yield from rwait(3.0)
+            conds["volcano_out_of_walls"] = VO.get("in_walls") is False
+            for vn, yaw in V29_VIEWS:
+                vw = {}; VO["views"][vn] = vw
+                yield from v29_view(yaw)
+                # ---- the pictures: off, all, off again
+                hud.set_editor_property("show_hud", False)
+                yield from v29_still(still)
+                try:
+                    shots = {}
+                    for cfg, nm in (("off", "off"), ("all", "on"), ("off", "off2")):
+                        v29_set(cfg); yield from rwait(V29_SETTLE); g.apply_volcano29_now()
+                        shots[nm] = yield from shot_wait13(f"volcano29_{vn}_{nm}")
+                finally:
+                    w28_still_off(still); hud.set_editor_property("show_hud", True)
+                yield from rwait(0.5)
+                m = {k: v29_measure(v) for k, v in shots.items()}
+                vw["shots"] = {k: bool(v) for k, v in shots.items()}
+                vw["floor"] = v29_compare(m.get("off"), m.get("off2")); vw["look"] = v29_compare(m.get("off"), m.get("on"))
+                vw["kept"], vw["kept_why"] = v29_kept(vw["look"], vw["floor"])
+                # ---- the frames: off, each fix alone, all, off again
+                rows = []
+                for cfg in ("off",) + tuple(nm for nm, _ in V29_FIXES) + ("all", "off"):
+                    r_ = yield from v29_read(cfg, 1, census=(vn == "v0" and cfg in ("off", "all") and not any(x["cfg"] == cfg for x in rows)))
+                    rows.append(r_)
+                vw["reads"] = rows
+                o1, o2 = rows[0]["fps"], rows[-1]["fps"]; om = (o1 + o2) / 2.0
+                vw["off_fps"] = round(om, 2); vw["off_drift"] = round(abs(o2 - o1) / max(om, 0.1), 3)
+                vw["gain"] = {r_["cfg"]: round(r_["fps"] / max(om, 0.1) - 1.0, 3) for r_ in rows[1:-1]}
+                vw["all_fps"] = rows[-2]["fps"]
+                vw["all_state"] = rows[-2]["state"]; vw["off_state"] = rows[-1]["state"]
+                if vn == "v0":
+                    VO["census_off"] = rows[0].get("census"); VO["census_all"] = rows[-2].get("census")
+                    # ---- the lava's and the ash's own switches, each to none from everything off: their cost
+                    base = yield from v29_read("off")
+                    pr = {"base_fps": base["fps"]}
+                    for nm, cv in V29_PROBES:
+                        was = v29_cv(cv)
+                        q27_cvar(cv, 0)
+                        try: r_ = yield from v29_read("off")
+                        finally: q27_cvar(cv, "%g" % was if was is not None else 1)
+                        pr[nm] = {"fps": r_["fps"], "gain": round(r_["fps"] / max(base["fps"], 0.1) - 1.0, 3), "gpu_ms": r_["gpu_ms"]}
+                    VO["probes"] = pr
+                    # ---- list 25's profile, off and all
+                    prof = {}
+                    for cfg in ("off", "all"):
+                        v29_set(cfg); yield from rwait(V29_SETTLE)
+                        prof[cfg] = yield from v29_profile(cfg)
+                    VO["profile"] = prof
+            # ---- summed up
+            vs = list(VO["views"].values())
+            VO["off_fps"] = round(sum(x["off_fps"] for x in vs) / max(len(vs), 1), 2)
+            VO["all_fps"] = round(sum(x["all_fps"] for x in vs) / max(len(vs), 1), 2)
+            gm = {nm: round(sum(x["gain"].get(nm, 0.0) for x in vs) / max(len(vs), 1), 3) for nm in [n_ for n_, _ in V29_FIXES] + ["all"]}
+            VO["gain_mean"] = gm
+            parts = {f"fix:{k}": v for k, v in gm.items() if k != "all"}
+            parts.update({f"measure:{k}": v["gain"] for k, v in VO.get("probes", {}).items() if isinstance(v, dict)})
+            VO["parts"] = parts
+            VO["costliest"] = max(parts.items(), key=lambda kv: kv[1])[0] if parts else None
+            c0, c1 = VO.get("census_off") or {}, VO.get("census_all") or {}
+            VO["census_named"] = {"skeletal_unseen_ticking_off": c0.get("skel_always_unseen"), "skeletal_changed_all": c1.get("anim_changed"),
+                                 "effects_far_running_off": c0.get("nia_far_running"), "effects_paused_all": c1.get("fx_paused"),
+                                 "lights_shadow_far_off": c0.get("lights_shadow_far"), "lights_shadow_off_all": c1.get("shadow_off"),
+                                 "regrids": c0.get("lod16"), "skel_by": c0.get("skel_by"), "nia_by": c0.get("nia_by")}
+            conds["volcano_fixes_applied"] = all(x["all_state"].get("active") == 1 for x in vs) and \
+                any(x["all_state"].get("fx_paused", 0) + x["all_state"].get("anim_changed", 0) + x["all_state"].get("shadow_off", 0) > 0 for x in vs)
+            conds["volcano_off_puts_back"] = all(x["off_state"].get("active") == 0 and x["off_state"].get("fx_paused") == 0 and
+                                                 x["off_state"].get("anim_changed") == 0 and x["off_state"].get("shadow_off") == 0 for x in vs)
+            conds["volcano_off_steady"] = all(x["off_drift"] <= 0.10 for x in vs)
+            conds["volcano_gain_25"] = gm.get("all", 0.0) >= V29_GAIN
+            conds["volcano_look_kept"] = all(x["kept"] is True for x in vs)
+            conds["volcano_profiles_read"] = all(len(p_.get("cpu", {})) >= 5 for p_ in VO.get("profile", {}).values()) and len(VO.get("profile", {})) == 2
+            res["verdict"] = "FAST" if VO["all_fps"] >= V29_FAST else "NOT FAST"
+        # ---- the hills at the same hour: everything off and every fix on everywhere (rd.Volcano29 2); with 1 none applied
+        H = res["hills"]
+        hp = find_biome_point("hills", 80)
+        H["point_km"] = [round(hp[0] / 1000.0, 2), round(hp[1] / 1000.0, 2)] if hp else None
+        conds["hills_found"] = bool(hp)
+        if hp:
+            yield from q27_put(hp[0], hp[1], H); yield from f29_lod_settle(); yield from rwait(3.0)
+            g.set_town_hour(12.0)
+            H["mode1_state"] = v29_set("all", 1)
+            conds["hills_not_applied_mode1"] = H["mode1_state"].get("active") == 0 and H["mode1_state"].get("fx_paused") == 0 and \
+                H["mode1_state"].get("anim_changed") == 0 and H["mode1_state"].get("shadow_off") == 0
+            for vn, yaw in V29_VIEWS:
+                yield from v29_view(yaw)
+                rows = []
+                for cfg in ("off", "all", "off"):
+                    r_ = yield from v29_read(cfg, 2, census=(vn == "v0" and cfg == "all"))
+                    rows.append(r_)
+                o1, o2 = rows[0]["fps"], rows[-1]["fps"]; om = (o1 + o2) / 2.0
+                H["views"][vn] = {"reads": rows, "off_fps": round(om, 2), "all_fps": rows[1]["fps"], "gain_all": round(rows[1]["fps"] / max(om, 0.1) - 1.0, 3)}
+                if vn == "v0": H["census_off"] = v29_census()
+            hv = list(H["views"].values())
+            H["off_fps"] = round(sum(x["off_fps"] for x in hv) / max(len(hv), 1), 2)
+            H["all_fps"] = round(sum(x["all_fps"] for x in hv) / max(len(hv), 1), 2)
+            if "off_fps" in VO and H["off_fps"] > 0:
+                res["volcano_against_hills_off"] = round(VO["off_fps"] / H["off_fps"], 3)
+                res["volcano_against_hills_all"] = round(VO["all_fps"] / max(H["all_fps"], 0.1), 3)
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        try: w28_still_off(still); hud.set_editor_property("show_hud", True)
+        except Exception: pass
+        for n, v in old.items():
+            if v is not None: q27_cvar(n, "%g" % v)
+        try:
+            g.apply_volcano29_now()
+            g.set_town_hour(hour0 if hour0 >= 0 else 12.0); g.set_weather(weather0, True); g.set_editor_property("weather_held", held0)
+            G["pc"].set_control_rotation(rot0)
+        except Exception: pass
+        quiet(False)
+    conds["no_error"] = "error" not in res
+    res["failed"] = [k for k, v in conds.items() if v is not True]
+    res["conds"] = conds
+    step_result("volcano29", not res["failed"], **res)
+
+
+STEPS["volcano29"] = step_volcano29

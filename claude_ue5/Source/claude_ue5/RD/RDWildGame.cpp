@@ -243,6 +243,7 @@ void ARDDungeonGenerator::TickWild(float Dt, APlayerController* PC)
 	TickWildPcg28(Dt);          // (the list of 2026-12-14, PR 15: the chunks' PCG graphs started, watched and their fallbacks laid (RDList28m.cpp))
 	TickWildLava29(Dt, FVector2D(Xm, Ym));          // (the list of 2026-12-17, PR 13a: the lava rivers' ribbons, the lava's lights and its harm round her (RDList29l.cpp))
 	TickWildAsh29(Dt, FVector2D(Xm, Ym));          // (the list of 2026-12-17, PR 13b: the ash, the embers and the burning houses' fires round her (RDList29x.cpp))
+	TickWildVolcano29(Dt, FVector2D(Xm, Ym));          // (the list of 2026-12-17, PR 10: the volcanoes' frame rate's fixes round her (RDList29i.cpp))
 	// ---- the map's fog lifted round her; the places she comes to found (four times a second)
 	WildLookTimer -= Dt;
 	if (WildLookTimer <= 0.f)
