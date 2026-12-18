@@ -1,0 +1,580 @@
+{
+ "_about": "The list of 2026-12-17, PR 2 (978 awning; RD/RDList29a.cpp): the square's wall pieces measured on their own vertices in the frame list 24 lays them in (the piece's Adjust): the bounds, the share of the footprint's 10 cm cells holding a vertex of the lowest quarter of the height, its clusters (cells and cm across, middle, whether a triangle reaches 30 % of the height from it), posted (every cluster 50 cm or less across and reaching up, the share 0.2 or less), the feet (the clusters' middles). Written by the stage; the generator's Awnings29 is made from it.",
+ "pieces": {
+  "Town.Clutter24.Awning": {
+   "vertices": 6546,
+   "posted": true,
+   "share": 0.008,
+   "clusters": [
+    {
+     "cells": [
+      1,
+      2
+     ],
+     "cm": [
+      10.0,
+      20.0
+     ],
+     "middle": [
+      192.8,
+      -287.7
+     ],
+     "reach": true
+    },
+    {
+     "cells": [
+      1,
+      1
+     ],
+     "cm": [
+      10.0,
+      10.0
+     ],
+     "middle": [
+      192.8,
+      -310.7
+     ],
+     "reach": true
+    },
+    {
+     "cells": [
+      2,
+      2
+     ],
+     "cm": [
+      20.0,
+      20.0
+     ],
+     "middle": [
+      215.8,
+      -287.7
+     ],
+     "reach": true
+    },
+    {
+     "cells": [
+      2,
+      1
+     ],
+     "cm": [
+      20.0,
+      10.0
+     ],
+     "middle": [
+      215.8,
+      -310.7
+     ],
+     "reach": true
+    },
+    {
+     "cells": [
+      1,
+      2
+     ],
+     "cm": [
+      10.0,
+      20.0
+     ],
+     "middle": [
+      192.8,
+      311.4
+     ],
+     "reach": true
+    },
+    {
+     "cells": [
+      1,
+      1
+     ],
+     "cm": [
+      10.0,
+      10.0
+     ],
+     "middle": [
+      192.8,
+      288.5
+     ],
+     "reach": true
+    },
+    {
+     "cells": [
+      2,
+      2
+     ],
+     "cm": [
+      20.0,
+      20.0
+     ],
+     "middle": [
+      215.8,
+      311.4
+     ],
+     "reach": true
+    },
+    {
+     "cells": [
+      2,
+      1
+     ],
+     "cm": [
+      20.0,
+      10.0
+     ],
+     "middle": [
+      215.8,
+      288.5
+     ],
+     "reach": true
+    },
+    {
+     "cells": [
+      1,
+      1
+     ],
+     "cm": [
+      10.0,
+      10.0
+     ],
+     "middle": [
+      -195.7,
+      306.0
+     ],
+     "reach": true
+    },
+    {
+     "cells": [
+      1,
+      2
+     ],
+     "cm": [
+      10.0,
+      20.0
+     ],
+     "middle": [
+      -195.7,
+      283.1
+     ],
+     "reach": true
+    },
+    {
+     "cells": [
+      1,
+      1
+     ],
+     "cm": [
+      10.0,
+      10.0
+     ],
+     "middle": [
+      -172.8,
+      306.0
+     ],
+     "reach": true
+    },
+    {
+     "cells": [
+      1,
+      2
+     ],
+     "cm": [
+      10.0,
+      20.0
+     ],
+     "middle": [
+      -172.8,
+      283.1
+     ],
+     "reach": true
+    },
+    {
+     "cells": [
+      2,
+      1
+     ],
+     "cm": [
+      20.0,
+      10.0
+     ],
+     "middle": [
+      -184.9,
+      -289.5
+     ],
+     "reach": true
+    },
+    {
+     "cells": [
+      2,
+      1
+     ],
+     "cm": [
+      20.0,
+      10.0
+     ],
+     "middle": [
+      -184.9,
+      -312.5
+     ],
+     "reach": true
+    },
+    {
+     "cells": [
+      1,
+      1
+     ],
+     "cm": [
+      10.0,
+      10.0
+     ],
+     "middle": [
+      -162.0,
+      -289.5
+     ],
+     "reach": true
+    },
+    {
+     "cells": [
+      1,
+      1
+     ],
+     "cm": [
+      10.0,
+      10.0
+     ],
+     "middle": [
+      -162.0,
+      -312.5
+     ],
+     "reach": true
+    }
+   ],
+   "feet": [
+    [
+     192.8,
+     -287.7
+    ],
+    [
+     192.8,
+     -310.7
+    ],
+    [
+     215.8,
+     -287.7
+    ],
+    [
+     215.8,
+     -310.7
+    ],
+    [
+     192.8,
+     311.4
+    ],
+    [
+     192.8,
+     288.5
+    ],
+    [
+     215.8,
+     311.4
+    ],
+    [
+     215.8,
+     288.5
+    ],
+    [
+     -195.7,
+     306.0
+    ],
+    [
+     -195.7,
+     283.1
+    ],
+    [
+     -172.8,
+     306.0
+    ],
+    [
+     -172.8,
+     283.1
+    ],
+    [
+     -184.9,
+     -289.5
+    ],
+    [
+     -184.9,
+     -312.5
+    ],
+    [
+     -162.0,
+     -289.5
+    ],
+    [
+     -162.0,
+     -312.5
+    ]
+   ],
+   "why": "posts",
+   "bounds": [
+    -224.1,
+    224.1,
+    -347.7,
+    347.7,
+    0.0,
+    337.2
+   ],
+   "foot_z": 0.0,
+   "mesh": "/Game/ModularWoodenBuildings/StaticMeshes/WoodenShacks/SM_Awning_01",
+   "size": [
+    448.3,
+    695.5,
+    337.2
+   ]
+  },
+  "Town.Clutter24.Banner": {
+   "vertices": 22,
+   "posted": false,
+   "share": 0.1667,
+   "clusters": [
+    {
+     "cells": [
+      1,
+      1
+     ],
+     "cm": [
+      10.0,
+      10.0
+     ],
+     "middle": [
+      -39.0,
+      0.0
+     ],
+     "reach": true
+    },
+    {
+     "cells": [
+      1,
+      1
+     ],
+     "cm": [
+      10.0,
+      10.0
+     ],
+     "middle": [
+      0.0,
+      0.0
+     ],
+     "reach": true
+    },
+    {
+     "cells": [
+      1,
+      1
+     ],
+     "cm": [
+      10.0,
+      10.0
+     ],
+     "middle": [
+      39.0,
+      0.0
+     ],
+     "reach": true
+    }
+   ],
+   "feet": [],
+   "why": "hung by design (not an awning)",
+   "bounds": [
+    -39.0,
+    39.0,
+    -0.0,
+    0.0,
+    0.0,
+    220.0
+   ],
+   "foot_z": 0.0,
+   "mesh": "/Game/Hearthvale/Meshes/Fabric/SM_Banner_a",
+   "size": [
+    78.0,
+    0.0,
+    220.0
+   ]
+  },
+  "Town.Clutter24.Banner_2": {
+   "vertices": 39,
+   "posted": false,
+   "share": 0.1364,
+   "clusters": [
+    {
+     "cells": [
+      1,
+      1
+     ],
+     "cm": [
+      10.0,
+      10.0
+     ],
+     "middle": [
+      -45.2,
+      0.0
+     ],
+     "reach": true
+    },
+    {
+     "cells": [
+      1,
+      1
+     ],
+     "cm": [
+      10.0,
+      10.0
+     ],
+     "middle": [
+      0.0,
+      0.0
+     ],
+     "reach": true
+    },
+    {
+     "cells": [
+      1,
+      1
+     ],
+     "cm": [
+      10.0,
+      10.0
+     ],
+     "middle": [
+      45.3,
+      0.0
+     ],
+     "reach": true
+    }
+   ],
+   "feet": [],
+   "why": "hung by design (not an awning)",
+   "bounds": [
+    -47.9,
+    47.9,
+    -0.0,
+    0.0,
+    0.0,
+    220.0
+   ],
+   "foot_z": 0.0,
+   "mesh": "/Game/Hearthvale/Meshes/Fabric/SM_Banner_b",
+   "size": [
+    95.8,
+    0.0,
+    220.0
+   ]
+  },
+  "Town.Clutter24.Banner_3": {
+   "vertices": 22,
+   "posted": false,
+   "share": 0.15,
+   "clusters": [
+    {
+     "cells": [
+      1,
+      1
+     ],
+     "cm": [
+      10.0,
+      10.0
+     ],
+     "middle": [
+      0.2,
+      0.0
+     ],
+     "reach": true
+    },
+    {
+     "cells": [
+      1,
+      1
+     ],
+     "cm": [
+      10.0,
+      10.0
+     ],
+     "middle": [
+      -40.8,
+      0.0
+     ],
+     "reach": true
+    },
+    {
+     "cells": [
+      1,
+      1
+     ],
+     "cm": [
+      10.0,
+      10.0
+     ],
+     "middle": [
+      40.8,
+      0.0
+     ],
+     "reach": true
+    }
+   ],
+   "feet": [],
+   "why": "hung by design (not an awning)",
+   "bounds": [
+    -40.8,
+    40.8,
+    -0.0,
+    0.0,
+    0.0,
+    220.0
+   ],
+   "foot_z": 0.0,
+   "mesh": "/Game/Hearthvale/Meshes/Fabric/SM_Banner_c",
+   "size": [
+    81.5,
+    0.0,
+    220.0
+   ]
+  },
+  "Town.Sign": {
+   "vertices": 978,
+   "posted": false,
+   "share": 0.1875,
+   "clusters": [
+    {
+     "cells": [
+      6,
+      1
+     ],
+     "cm": [
+      60.0,
+      10.0
+     ],
+     "middle": [
+      89.7,
+      -0.1
+     ],
+     "reach": true
+    }
+   ],
+   "feet": [],
+   "why": "a cluster wider than 50 cm",
+   "bounds": [
+    -0.3,
+    146.9,
+    -3.1,
+    3.1,
+    -114.7,
+    2.0
+   ],
+   "foot_z": -114.7,
+   "mesh": "/Game/Hivemind/Medieval_Docks/Static_Meshes/Props/SM_TavernSign_01",
+   "size": [
+    145.9,
+    6.1,
+    116.6
+   ]
+  }
+ }
+}

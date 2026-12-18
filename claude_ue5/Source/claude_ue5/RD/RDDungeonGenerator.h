@@ -6100,6 +6100,16 @@ public:
 	/** tests: the field at a point as PR 9 reads it: "<crop name or ->|<layout 0-3>|<row m>|<step m>|<field angle rad>|<field cell x>|
 	 *  <field cell y>|<field without furrows>|<farm kind>|<edge band 0/1>" */
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List28") FString GetWildFarmCrop28(float Xm, float Ym) const;
+	// ---- the list of 2026-12-17's PR 2 (RDList29a.cpp, 978 awning, rd.Awning29): the square's wall pieces with posts stand on them
+	/** 978 awning: each wall piece's measure, "<piece>|<posted 0/1>|<foot z cm>|<share>|<x>,<y>;<x>,<y>..." (its posts' feet in the piece's
+	 *  frame after its Adjust); a piece with none here is measured in play where the engine keeps its vertices, else hung as before */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") TArray<FString> Awnings29;
+	/** tests: every piece of the town's square and its frontages laid by list 24's and list 26's clutter, the events' spectacle and booths,
+	 *  the places of work and the stands, measured where it is drawn: "<name>|<gap cm>|<x>|<y>|<lowest z>|<support>|<layer>|<posted 0/1>|
+	 *  <ground z under it>|<walked ground z>" (support: ground, thing, piece, hung, wall, line or none) */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List29") TArray<FString> GetSquareFloat29() const;
+	/** tests: each wall piece's measure as play reads it: "<piece>|<posted 0/1>|<from: data, mesh or none>|<share>|<feet>|<foot z>" */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List29") TArray<FString> GetAwning29Info() const;
 	double WildLod1M16 = 250.0, WildLod2M16 = 500.0;
 	int32 WildRegridMax16 = 4, WildRegridInFlight16 = 0, WildRegrids16 = 0;
 	double WildRegridMsMax16 = 0.0;
