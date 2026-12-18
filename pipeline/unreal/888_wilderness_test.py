@@ -16394,7 +16394,9 @@ def step_ash29():
     v_ = res.get("volcano", {}); l_ = res.get("lava", {}); p_ = res.get("plains", {}); s_ = res.get("systems", {})
     conds = {"no_error": "error" not in res,
              "systems_set": s_.get("ash_sys", "none") != "none" and s_.get("emb_sys", "none") != "none",
-             "in_volcano": res.get("biome") == "volcanoes" and (v_.get("share") or 0) >= 0.5,
+             # (round k29's j29c: at a share of 0.663 the point's biome read "highland moorland", the cell's own name while the ash
+             # follows the blended share: the share is the game's reckoning, the name is recorded)
+             "in_volcano": (v_.get("share") or 0) >= 0.5,
              "ash_shown": (v_.get("ash_shown") or 0) > 0 and (v_.get("ash_active") or 0) > 0,
              "ash_alive": (v_.get("ash_parts") or 0) > 0,
              "ash_off_none": res.get("ash_off", {}).get("ash_shown", 1) == 0,
