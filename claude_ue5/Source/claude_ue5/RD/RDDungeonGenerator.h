@@ -6681,6 +6681,27 @@ public:
 	FString PlaceState27 = TEXT("none");
 	/** a save made before the tier was kept: its tier read from its game once, by its slot and its head's line */
 	mutable TMap<FString, TPair<FString, int32>> SaveTierCache27;
+
+	// ---- the list of 2026-12-17, PR 6 (RDList29e.cpp, rd.EdgeBlend29, 887 edge29, 884 edge29): the straight line between a town's drawn ground
+	// and the wilds' (the town's material ran on outside its wall to its section's square edge) eased into the wilds' ground over 30 m
+public:
+	/** the town's grass outside its wall as the wilds' ground material draws it (a linear tint: M_IV_Ground's grass and forest-floor
+	 *  patches, its brightness, over the wilds' macro: measured by 887 edge29; the default a guess from the pictures) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") FLinearColor EdgeTownTint29 = FLinearColor(0.075f, 0.085f, 0.035f, 1.f);
+	/** the town's earth roads' tint in the band (its A layer, the forest floor's tan; 887 edge29) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") FLinearColor EdgeEarthTint29 = FLinearColor(0.17f, 0.11f, 0.05f, 1.f);
+	/** TickWild: every section's band (ARDSection::TickEdge29) */
+	void TickEdge29();
+	/** tests: the town section's ground at its square's edge, a point a tile (world cm, the drawn ground's own vertices): Side 0 -X, 1 +X,
+	 *  2 -Y, 3 +Y */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") TArray<FVector> GetEdgePoints29(int32 Side) const;
+	/** tests: what draws at a point: "<what>|<s>|<a wild chunk there>|<the band shown>|<inside the wall>", what "out" (outside the town's
+	 *  square: the wilds' chunk), "band" (in the band: its weight s, 0 at the wall's foot, 1 at the edge), "town" (the town ground) */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") FString GetEdgeDraw29(FVector At) const;
+	/** tests: "edge29|<switch>|<band m>|<state: 0 waiting, 1 sampling, 2 made, 3 none>|<band vertices>|<band triangles>|<the ground's
+	 *  triangles drawn>|<the ground's triangles in all>|<samples>|<water samples>|<ms on the pool>|<shown>|<why>|<town tint>|<earth tint>|
+	 *  <wall points>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") FString GetEdgeInfo29() const;
 };
 
 /** the list of 2026-12-09, PR 3 (RDList26c.cpp): a town torch's light (tagged by AddTorch, or in a build saved before it by its colour and
