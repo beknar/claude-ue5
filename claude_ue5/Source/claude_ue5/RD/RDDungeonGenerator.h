@@ -7008,6 +7008,164 @@ public:
 	/** tests: the world's marsh pools on or off where she plays (the flag rd.Marsh29 set when the world was made); the chunks are to
 	 *  be dropped and made again after it (wild_drop_all). The previous value */
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List29") bool SetMarsh29World(bool bOn);
+	// ================================================================================================ the list of 2026-12-17, PR 20
+	// (RDList29p.cpp: the levers, the gauntlet, the table and the hooks; RDList29q.cpp: the waves, the climb, the escape; 978 mechanics
+	// from SourceArt/list29/mechanics29.json; rd.Mechanics29, rd.MechFlash29): one special mechanic per structure kind, laid with the
+	// structure (LayWildSite's end), its state for good in WildKilled under (15 << 40) + id x 8 + n (0 the levers solved, 1 the ward held)
+	/** "mech|<mechanic>|<k=v;...>" each mechanic's numbers, "kind|<site kind>|<mechanic>|<k=v;...>" a kind's own over them,
+	 *  "sound|<use>|<sound key>" */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") TArray<FString> Mechanics29;
+	/** the parts (978 mechanics: the json's "assets"): the engine's cube for the solid boxes (hidden), the plates, the ring's plane, the
+	 *  dart, the blade, the stone and wood looks of posts, pillars and ledges, the cage, the tablets and their studs, the falling rocks,
+	 *  the flood's plane; the red outline and ring, the studs' glow; the fire, dust, ward and the way's lights */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") TObjectPtr<UStaticMesh> MechBox29 = nullptr;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") TObjectPtr<UStaticMesh> MechPlate29 = nullptr;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") TObjectPtr<UStaticMesh> MechRing29 = nullptr;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") TObjectPtr<UStaticMesh> MechDartMesh29 = nullptr;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") TObjectPtr<UStaticMesh> MechBlade29 = nullptr;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") TObjectPtr<UStaticMesh> MechStone29 = nullptr;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") TObjectPtr<UStaticMesh> MechWood29 = nullptr;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") TObjectPtr<UStaticMesh> MechCage29 = nullptr;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") TObjectPtr<UStaticMesh> MechPlaque29 = nullptr;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") TObjectPtr<UStaticMesh> MechPip29 = nullptr;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") TObjectPtr<UStaticMesh> MechRock29 = nullptr;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") TObjectPtr<UStaticMesh> MechWaterPlane29 = nullptr;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") TObjectPtr<UMaterialInterface> MechOutline29 = nullptr;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") TObjectPtr<UMaterialInterface> MechRingMat29 = nullptr;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") TObjectPtr<UMaterialInterface> MechPipMat29 = nullptr;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") TObjectPtr<UNiagaraSystem> MechFire29 = nullptr;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") TObjectPtr<UNiagaraSystem> MechDust29 = nullptr;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") TObjectPtr<UNiagaraSystem> MechWard29 = nullptr;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") TObjectPtr<UNiagaraSystem> MechWay29 = nullptr;
+	/** a sprung gauntlet trap's red light (candelas: the dungeon's TrapGlowCandelas is for a torch-lit room, this one is seen by day) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") float MechGlowCandelas29 = 1500.f;
+	/** tests: the mechanics' counts this play */
+	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List29") int32 MechLeverPulls29 = 0;
+	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List29") int32 MechLeversSolved29 = 0;
+	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List29") int32 MechDarts29 = 0;
+	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List29") int32 MechDartHits29 = 0;
+	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List29") int32 MechTrapsSprung29 = 0;
+	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List29") int32 MechTrapHits29 = 0;
+	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List29") int32 MechHeld29 = 0;
+	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List29") int32 MechWaves29 = 0;
+	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List29") int32 MechWardsHeld29 = 0;
+	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List29") int32 MechWardsBroken29 = 0;
+	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List29") int32 MechClimbsReached29 = 0;
+	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List29") int32 MechEscapes29 = 0;
+	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List29") int32 MechEscapesLate29 = 0;
+	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List29") int32 MechEscapeHurts29 = 0;
+	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List29") int32 MechRocks29 = 0;
+	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List29") int32 MechRockHits29 = 0;
+	/** a structure kind's mechanic ("levers", "gauntlet", "waves", "climb", "escape"; empty: none, or rd.Mechanics29 0) */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") FString MechOfKind29(const FString& SiteKind) const;
+	/** tests: "switch|<rd.Mechanics29>|<rd.MechFlash29>|<table lines>", "counts|<k=v>|...", and for each laid site (SiteId 0: all):
+	 *  "site|<id>|<kind>|<mechanic>|<state>|<chest x>|<y>|<z>|<chest key>|<parts>"; the levers' "levers|<id>|<next>|<n>|<solved>|<springing back>",
+	 *  "lever|<id>|<i>|<x>|<y>|<z>|<mark: its place in the order>|<thrown 0..1>|<stand x>|<stand y>", "seal|<id>|<cage lifted cm>|<lift 0..1>|<solid>";
+	 *  the gauntlet's "lane|<id>|<start x>|<y>|<z>|<way x>|<way y>|<traps>", "trap|<id>|<i>|<kind>|<x>|<y>|<z>|<springs>|<hits>|<meshes outlined>|<meshes>|<ring shown>|<light shown>|<s to set again>";
+	 *  the waves' "waves|<id>|<state>|<wave>|<waves>|<ward>|<alive>|<start cm>|<ward shown>|<s to rise again>", "foe|<id>|<x>|<y>|<z>|<dead>";
+	 *  the climb's "top|<id>|<x>|<y>|<z>|<reached>|<pillar half cm>", "ledge|<id>|<i>|<x>|<y>|<top z>|<a jump>";
+	 *  the escape's "escape|<id>|<state>|<kind>|<s left>|<radius cm>|<exit x>|<exit y>|<rocks>|<water z>|<lights>", "way|<id>|<i>|<x>|<y>|<z>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") TArray<FString> GetMech29Lines(int32 SiteId) const;
+	/** tests: a gauntlet's trap sprung as her step on its plate springs it (its flash and effect; its hurt only if she is on it) */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List29") bool SpringMechTrap29(int32 SiteId, int32 Index);
+	/** tests: an escape begun again with Secs to get out (0: its table's) */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List29") bool StartMechEscape29(int32 SiteId, float Secs);
+	/** tests: a structure's mechanic's saved state and its chests' looting forgotten (a run before solved it); the keys taken away. Its
+	 *  chunks are to be laid again after it (wild_drop_all) */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List29") int32 ForgetMech29(int32 SiteId);
+	/** a laid structure's mechanic and its state (states: levers 0 caged, 1 solved; waves 0 waiting, 1 running, 2 held, 3 broken; climb
+	 *  0, 1 reached; escape 0 waiting, 1 running, 2 out in time, 3 out late, 4 its chest emptied before) */
+	struct FRDMech29
+	{
+		int32 Site = 0, Tier = 1, Mech = 0, State = 0;
+		FName Kind;
+		TMap<FString, FString> Ps;
+		TWeakObjectPtr<ARDWildChunk> Chunk;
+		int64 BoxKey = -1;
+		FVector Chest = FVector::ZeroVector, Mid = FVector::ZeroVector;
+		TArray<TWeakObjectPtr<USceneComponent>> Made;
+		struct FLever { TWeakObjectPtr<USceneComponent> Arm; FVector At = FVector::ZeroVector, Out = FVector::ZeroVector; FQuat Closed = FQuat::Identity; float Alpha = 0.f, Target = 0.f; int32 Mark = 0; };
+		TArray<FLever> Levers;
+		TArray<int32> Order;
+		int32 Next = 0;
+		float ResetAt = -1.f, SealLift = 0.f;
+		TWeakObjectPtr<USceneComponent> Seal;
+		TWeakObjectPtr<UStaticMeshComponent> SealCol;
+		FVector SealAt = FVector::ZeroVector;
+		struct FDart { TWeakObjectPtr<USceneComponent> Comp; FVector From = FVector::ZeroVector, To = FVector::ZeroVector; float T0 = 0.f, Dur = 0.35f, U = 0.f, Share = 0.f; FString Msg; bool bDone = false; };
+		TArray<FDart> Darts;
+		struct FTrap
+		{
+			FName Kind; FVector At = FVector::ZeroVector, Across = FVector::ZeroVector;
+			TArray<TWeakObjectPtr<UStaticMeshComponent>> Meshes;
+			TWeakObjectPtr<USceneComponent> Mover; FVector MoverAt = FVector::ZeroVector; FQuat MoverRot = FQuat::Identity;
+			TWeakObjectPtr<UStaticMeshComponent> Ring; TWeakObjectPtr<class UPointLightComponent> Light; TWeakObjectPtr<class UNiagaraComponent> Fx;
+			float ReadyAt = 0.f, SprungAt = -100.f, FlashUntil = -100.f; int32 Springs = 0, Hits = 0; bool bForced = false, bHitDone = true, bDust = false;
+		};
+		TArray<FTrap> Traps;
+		FVector Start = FVector::ZeroVector, Lane = FVector::ZeroVector;
+		int32 Wave = 0, Tries = 0;
+		float Ward = 100.f, NextAt = -1.f, RetryAt = 0.f;
+		TArray<TWeakObjectPtr<class ARDMonster>> Foes;
+		TWeakObjectPtr<class UNiagaraComponent> WardFx;
+		TArray<FVector> Ledges;
+		TArray<int32> Jumps;
+		FVector Top = FVector::ZeroVector;
+		float T0 = 0.f, T1 = 0.f, NextRock = 0.f, NextHurt = 0.f, EndAt = -1.f, WaterZ0 = 0.f;
+		int32 Rocks = 0;
+		bool bFlood = false;
+		FVector Exit = FVector::ZeroVector;
+		TArray<FVector> Way;
+		TArray<TWeakObjectPtr<class UNiagaraComponent>> Marks;
+		TWeakObjectPtr<UStaticMeshComponent> Water;
+		struct FRock { TWeakObjectPtr<UStaticMeshComponent> Comp; FVector From = FVector::ZeroVector, To = FVector::ZeroVector; float T0 = 0.f; bool bDown = false; };
+		TArray<FRock> Falling;
+	};
+	TArray<FRDMech29> Mechs29;
+	static bool MechOn29();
+	static int64 MechKey29(int32 SiteId, int32 N);
+	static float MechNum29(const TMap<FString, FString>& Ps, const TCHAR* Name, float Def);
+	bool MechParams29(const FString& SiteKind, FString& Mech, TMap<FString, FString>& Ps) const;
+	FName MechSound29(const TCHAR* Use) const;
+	FRDMech29* MechOf29(int32 SiteId);
+	UStaticMeshComponent* MechBoxComp29(ARDWildChunk* C, FRDMech29& Mc, UStaticMesh* Ms, const FVector& Centre, const FRotator& Rot, const FVector& SizeCm, bool bCollide, bool bShown, USceneComponent* Parent = nullptr);
+	USceneComponent* MechPivot29(ARDWildChunk* C, FRDMech29& Mc, const FTransform& World);
+	class UNiagaraComponent* MechFx29(ARDWildChunk* C, FRDMech29& Mc, UNiagaraSystem* Sys, const FVector& At, float Scale, bool bOn);
+	int32 MechChestIndex29(const FRDMech29& Mc) const;
+	void MechDrop29(FRDMech29& Mc);
+	/** LayWildSite's end: the structure kind's mechanic laid (nothing with rd.Mechanics29 0) */
+	void LayMech29(ARDWildChunk* C, const FRDWildPlace& P, FName SiteKind, const FRuinLaid& Rec);
+	FVector MechClearWay29(const FRuinLaid& Rec, const FVector& From, const FVector& Toward, float LenM, float RadiusCm, int32& Bad) const;
+	void LayMechLevers29(ARDWildChunk* C, const FRDWildPlace& P, const FRuinLaid& Rec, FRDMech29& Mc, bool bOpen);
+	void MechSealUp29(FRDMech29& Mc, float Lift);
+	void MechDart29(FRDMech29& Mc, const FVector& From, const FVector& To, float Share, const FString& Msg);
+	void TickMechDarts29(FRDMech29& Mc, float Now);
+	void TickMechLevers29(FRDMech29& Mc, float Dt, float Now);
+	FString MechPullLever29(FRDMech29& Mc, int32 Index);
+	void LayMechGauntlet29(ARDWildChunk* C, const FRDWildPlace& P, const FRuinLaid& Rec, FRDMech29& Mc);
+	void MechSpring29(FRDMech29& Mc, int32 Index, bool bForced);
+	void TickMechGauntlet29(FRDMech29& Mc, const FVector& Her, float Now);
+	void LayMechWaves29(ARDWildChunk* C, const FRDWildPlace& P, FRDMech29& Mc);
+	void MechSpawnWave29(FRDMech29& Mc, float Now);
+	void TickMechWaves29(FRDMech29& Mc, float Dt, const FVector& Her, float Now);
+	void LayMechClimb29(ARDWildChunk* C, const FRDWildPlace& P, const FRuinLaid& Rec, FRDMech29& Mc);
+	void LayMechEscape29(ARDWildChunk* C, const FRDWildPlace& P, const FRuinLaid& Rec, FRDMech29& Mc);
+	void MechStartEscape29(FRDMech29& Mc, float Secs);
+	void MechEndEscape29(FRDMech29& Mc, bool bAll);
+	void TickMechEscape29(FRDMech29& Mc, float Dt, const FVector& Her, float Now);
+	void MechTickQ29(FRDMech29& Mc, float Dt, const FVector& Her, float Now);
+	void MechLinesQ29(const FRDMech29& Mc, TArray<FString>& Out, float Now) const;
+	/** F at a lever (InteractNearest), its words (DescribeNearest) */
+	FString MechInteract29(const FVector& From);
+	FString MechDescribe29(const FVector& From) const;
+	/** a structure's chest held by its mechanic (caged, a ward up): F's words, or empty (WildDoorDescribe); MechBoxHold29 says them and
+	 *  returns "held29" (WildDoorInteract, before its lock) */
+	FString MechBoxWords29(int64 Key) const;
+	FString MechBoxHold29(int64 Key);
+	/** OpenWildBox: a chest opened (an escape begins) */
+	void MechBoxOpened29(int64 Key);
+	/** every wild tick, with TickWildSites12 */
+	void TickMech29(float Dt, const FVector& Her);
 private:
 	UPROPERTY(Transient) TArray<TObjectPtr<class UNiagaraComponent>> WaterFxPool29;
 	UPROPERTY(Transient) TObjectPtr<class UNiagaraComponent> WaterWakeComp29;
