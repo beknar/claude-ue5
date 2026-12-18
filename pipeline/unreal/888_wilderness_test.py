@@ -16370,7 +16370,11 @@ def step_steps29():
     person outdoors is read and its feet (its middle less 94 cm) tested against every step cube's box (turned, 2 cm in from its sides, 3 cm
     under its top). With rd.Steps29 1: no sample inside a cube, every flight whose foot was reached climbed (a sample's feet on one of its
     steps' tops), a climb begun and every one indoors at the end; with rd.Steps29 0 (laid anew) a sample inside a cube (the fault; NOT SHOWN
-    fails the step)"""
+    fails the step). Then the morning at 05:57, the game at its own speed, until each is out and walking: a household comes out at its door
+    point (RDList14f.cpp's morning puts it there), so with rd.Steps29 0 that point lies on its flight (the farmhouse's 1.8 m out, its fifth
+    step; a house's 1.4 m, its fourth) and its feet stand in the step's cube; with 1 at the flight's foot, none. h29a watched the evening
+    alone and showed nothing off: the walk home is swept against the cubes (RDTownGame.cpp's SetActorLocation(L + Step, !bStair29)), so a
+    walker stopped at the flight's foot and was put in after three tries, never inside a cube"""
     g = G["gen"]; w = G["w"]; res = {"failed": [], "runs": {}}; quiet(True)
     st0 = cvget29("rd.Steps29"); hour0 = g.get_town_hour()
     def fail(n): res["failed"].append(n)
@@ -16449,6 +16453,35 @@ def step_steps29():
                   "flights_foot_reached": sorted(at_foot), "flights_climbed": sorted(climbed), "people": len(fl), "indoors_end": sum(1 for f in fl if f["indoors"]),
                   "head1": steps_near(cx * 100.0, cy * 100.0, 9500.0)[2]})
         return r
+    def morning(people, cx, cy, sec=40.0):
+        # (after the evening's watch, every one indoors: 05:57 at the game's own speed; each person's first place out (its door point) and
+        # every sample out tested as the evening's, until each has been out 6 s)
+        st, stairs, head = steps_near(cx * 100.0, cy * 100.0, 9500.0)
+        r = {"steps": len(st), "flights": len(stairs)}
+        G["pawn"].set_actor_hidden_in_game(True); G["pawn"].set_actor_enable_collision(False)
+        GS.set_global_time_dilation(w, 1.0); g.set_town_hour(5.95)
+        samples, n_in, ins, first, t0, fl = 0, 0, [], {}, time.time(), []
+        try:
+            while time.time() - t0 < sec:
+                yield
+                fl = people()
+                for k_, f in enumerate(fl):
+                    if f["indoors"] or f["dormant"]: continue
+                    samples += 1; fz = f["z"] - 94.0
+                    hit = inside(st, f["x"], f["y"], fz)
+                    if (f["title"], k_) not in first:
+                        fd = min([math.hypot(f["x"] - s_[0], f["y"] - s_[1]) for s_ in stairs] or [None]) if stairs else None
+                        first[(f["title"], k_)] = {"t": round(time.time() - t0, 2), "at": [round(f["x"]), round(f["y"]), round(fz)], "inside": hit,
+                                                   "foot_cm": round(fd) if fd is not None else None}
+                    if hit:
+                        n_in += 1
+                        if len(ins) < 25: ins.append([f["title"], round(f["x"]), round(f["y"]), round(fz)] + hit)
+                if fl and len(first) >= len(fl) and time.time() - t0 > max(v_["t"] for v_ in first.values()) + 6.0: break
+        finally:
+            G["pawn"].set_actor_hidden_in_game(False); G["pawn"].set_actor_enable_collision(True)
+        r.update({"seconds": round(time.time() - t0, 1), "hour_end": round(g.get_town_hour(), 2), "samples": samples, "inside": n_in, "inside_samples": ins,
+                  "people": len(fl), "came_out": len(first), "first_out": [[k_[0]] + [v_[n_] for n_ in ("t", "at", "inside", "foot_cm")] for k_, v_ in first.items()]})
+        return r
     try:
         yield from wait_ready(90)
         # ---- a place with flights: the abandoned villages (the user's), then the villages, then the farmsteads (d29d: the nearest farmstead's
@@ -16485,6 +16518,7 @@ def step_steps29():
             cv29("rd.Steps29", sv)
             yield from lay(x, y)
             r = yield from watch(people, x, y)
+            r["morning"] = yield from morning(people, x, y)
             res["runs"][str(sv)] = r
         on, off = res["runs"]["1"], res["runs"]["0"]
         if on["flights"] < 1: fail("rd.Steps29 1: no flight recorded")
@@ -16494,8 +16528,12 @@ def step_steps29():
         if set(on["flights_foot_reached"]) - set(on["flights_climbed"]): fail(f"rd.Steps29 1: flights reached at the foot and not climbed: {sorted(set(on['flights_foot_reached']) - set(on['flights_climbed']))}")
         if (on.get("head1") or {}).get("climbs", 0) - (on.get("head0") or {}).get("climbs", 0) < 1: fail("rd.Steps29 1: no climb begun")
         if on["indoors_end"] < on["people"]: fail(f"rd.Steps29 1: {on['people'] - on['indoors_end']} of {on['people']} not indoors at the end")
-        res["off_case"] = "SHOWN" if off["inside"] > 0 else "NOT SHOWN"
-        if off["inside"] == 0: fail("rd.Steps29 0: no sample inside a step cube (the fault NOT SHOWN)")
+        om, fm = on["morning"], off["morning"]
+        if om["came_out"] < 1: fail(f"rd.Steps29 1: nobody came out in the morning ({om['came_out']} of {om['people']})")
+        if om["inside"] > 0: fail(f"rd.Steps29 1: {om['inside']} morning samples with the feet inside a step cube")
+        if fm["came_out"] < 1: fail(f"rd.Steps29 0: nobody came out in the morning ({fm['came_out']} of {fm['people']})")
+        res["off_case"] = "SHOWN" if off["inside"] + fm["inside"] > 0 else "NOT SHOWN"
+        if off["inside"] + fm["inside"] == 0: fail("rd.Steps29 0: no sample inside a step cube, evening or morning (the fault NOT SHOWN)")
     except Exception as e_:
         import traceback
         res["error"] = str(e_) + traceback.format_exc()[-600:]
