@@ -321,6 +321,12 @@ public:
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") TArray<FString> GetContractWeak29() const;
 	/** tests: a monster made a contract's beast whose weakness she knows: InShare more from her blows of InType (None: of every type) */
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List29") void TestContractWeak29(class ARDMonster* Mon, float InShare, ERDDamageType InType);
+	// ---- the list of 2026-12-17, PR 16 (RDList29z.cpp): the damage numbers on the cards (rd.Cards29)
+	/** what an item's line in the inventory adds for its damage: a found weapon's blow and type by her hero's fit, a scroll's spell's type
+	 *  ("": another kind, nothing that hurts, or rd.Cards29 0) */
+	FString CardWords29(const FRDItemDef& It) const;
+	/** tests: CardWords29 of an item by its name */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") FString GetCardWords29(FName InItem) const;
 	// ---- the list of 2026-12-17, PR 22 (RDList29s.cpp): resistance potions (979 potions, SourceArt/list29/potions29.json)
 	/** the three families' items, in order: one type (the Ward Draught), two (the Twin Ward), one raised and a vulnerability to its
 	 *  opposite (the Volatile Ward); a potion's roll is in its name ("Ward Draught#fire+12"), FindItem takes the part before '#' */
