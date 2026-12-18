@@ -554,6 +554,49 @@ public:
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") TArray<FString> GetPotionsCarried29() const;
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") TArray<FString> GetPotionEffects29() const;
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List29") void ClearPotions29();
+	// ---- the list of 2026-12-17, PR 23 (RDList29t.cpp): the wards
+	/** a ward in a weapon's or a set of armour's own slot, beside its socket (gear item or weapon name -> the rolled ward), and a ward bound
+	 *  to a learned spell (the spell's name -> the rolled ward); carried and saved (FRDCarry::GearWards29, SpellWards29) */
+	UPROPERTY() TMap<FName, FName> GearWards29;
+	UPROPERTY() TMap<FName, FName> SpellWards29;
+	/** the wards set and the sets refused (a second in one piece, no piece, the wrong slot) */
+	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List29") int32 WardsSet29 = 0;
+	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List29") int32 WardsRefused29 = 0;
+	/** weapon Index's learned spell (its spell's name; none for a weapon, a bow or a scroll's), and its gear key for a ward (WeaponGear16's;
+	 *  none for a spell) */
+	FName WardSpellOf29(int32 Index) const;
+	FName WardGearOf29(int32 Index) const;
+	/** a piece of hers: a spell she knows, or a weapon of hers or a set of armour she carries or wears */
+	bool WardPieceIsHers29(FName InPiece, bool bSpell) const;
+	/** a ward she carries set where its family goes (UseItem): a rune into the weapon in her hands if its slot is empty, else the armour she
+	 *  wears; a glyph into the spell in her hands; refused, said, when that piece holds a ward (one a piece) */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List29") bool SetWard29(FName InWard);
+	/** a ward she carries set into a named piece of hers (bSpell: a spell she knows; else a weapon's gear key or an armour item), in use or
+	 *  not; refused when the piece holds one, the slot is the other family's, or the piece is not hers */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List29") bool SetWardInto29(FName InWard, FName InPiece, bool bSpell);
+	/** a piece's ward taken out, back in her pack */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List29") bool TakeWardOut29(FName InPiece, bool bSpell);
+	/** the inventory's chosen line's piece's ward taken out (U, L3 on the pad) */
+	bool TakeWardOutOfLine29();
+	/** a gear piece lost (sold, broken down, broken): its ward back in her pack */
+	void ReturnWard29(FName InGear);
+	/** the wards' terms in use of a type, added to the resistances (OutPos) and vulnerabilities (OutNeg) (ResistSum29) */
+	void WardResist29(ERDDamageType InType, float& OutPos, float& OutNeg) const;
+	/** the inventory's words: a row's tag ("   WARD FIRE +9%"), a piece's paragraph, a weapon line's (its spell's or its gear's), an
+	 *  armour or weapon item's */
+	FString WardTag29(FName InPiece, bool bSpell) const;
+	FString WardPieceWords29(FName InPiece, bool bSpell) const;
+	FString WardWeaponWords29(int32 Index) const;
+	FString WardWeaponTag29(int32 Index) const;
+	FString WardItemWords29(FName InItem) const;
+	/** tests: "gear|<piece>|<ward>|<in use 0/1>", "spell|<spell>|<ward>|<readied 0/1>" for each ward set */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") TArray<FString> GetWards29() const;
+	/** tests: "weapon|<index>|<gear>", "spell|<index>|<spell>" for her weapons, "armour|<item>|<worn 0/1>" for the sets she carries */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") TArray<FString> GetWardTargets29() const;
+	/** tests: the wards' terms in use of a type now (resistances, vulnerabilities), uncapped */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") FVector2D GetWardResist29(ERDDamageType InType) const;
+	/** tests: every ward set taken away (bCarried: and every ward thing she carries) */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List29") void ClearWards29(bool bCarried);
 	/** tests: her doubled blows, the Echo slash's echoes, the slashes' kills (Rally, Soulfire) */
 	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List11") int32 CritsDealt = 0;
 	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List11") TMap<FName, int32> CursesCast;

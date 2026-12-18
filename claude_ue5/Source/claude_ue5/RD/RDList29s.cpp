@@ -272,7 +272,7 @@ int32 ARDDungeonGenerator::BrewTier29() const
 FName ARDDungeonGenerator::BrewName29(const FRDRecipe& Rc, const TMap<FName, int32>& Take) const
 {
 	const int32 Fam = Potions29Families.IndexOfByKey(Rc.Item);
-	if (Fam == INDEX_NONE) return Rc.Item;
+	if (Fam == INDEX_NONE) return MakeWardName29(Rc, Take);          // (the list of 2026-12-17, PR 23: a ward's roll of the essences taken; any other recipe its item)
 	const int32 Gt = BrewTier29();
 	float Lo = 0.f, Hi = 0.f; PotionRange29(Gt, Lo, Hi);
 	FRandomStream R((int32)HashCombine(FPlatformTime::Cycles(), HashCombine(GetTypeHash(Rc.Item), (uint32)(PlayerCombat ? PlayerCombat->ItemsCrafted : 0))));

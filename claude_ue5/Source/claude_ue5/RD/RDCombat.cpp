@@ -1047,6 +1047,7 @@ void URDCombatComponent::ClearItems()
 	TakeOffArmour();
 	WornRings.Reset(); UpdateMaxima();
 	Sockets16.Reset();          // (the list of 2026-11-22's caves: a new game's gear holds no stones; RestoreCarry gives hers back after)
+	GearWards29.Reset(); SpellWards29.Reset(); WardsSet29 = WardsRefused29 = 0;          // (the list of 2026-12-17, PR 23: nor wards)
 	ReadyAt.Reset(); SpellsLearned = WeaponsBrokenDown = 0;
 	Carried.Reset(); CarriedOrder.Reset(); ArmourWear.Reset();
 	Spares.Reset(); WornShield = NAME_None; bTorchHeld = false; TorchItem = NAME_None; ShieldBlocks = ShieldsBroken = GearBrokenDown = 0; HeldUntil = -100.f; bHeldOn = false;
@@ -1087,6 +1088,13 @@ void URDCombatComponent::RemoveCarried(FName Name, int32 Count)
 			AddItem(Back, 1);
 			SetMessage(FString::Printf(TEXT("The %s comes out of the %s: back in your pack"), *Back.ToString().ToLower(), *Name.ToString()));
 		}
+		// (the list of 2026-12-17, PR 23: its ward too, as its stone, unless a weapon of hers is still that gear)
+		if (GearWards29.Contains(Name))
+		{
+			bool bStill29 = false;
+			if (Generator) for (int32 W29 = 0; W29 < Generator->Weapons.Num() && !bStill29; ++W29) bStill29 = WardGearOf29(W29) == Name;
+			if (!bStill29) ReturnWard29(Name);
+		}
 		// (a ring she no longer has is not on her)
 		for (auto It = WornRings.CreateIterator(); It; ++It) if (It->Value == Name) { It.RemoveCurrent(); UpdateMaxima(); break; }
 		// (mistward: nor a set, a shield or a torch)
@@ -1118,6 +1126,7 @@ bool URDCombatComponent::UseItem(FName Name)
 	const FRDItemDef& It = Generator->Items[Ix];
 	const FString Lb = RDItemLabel(Name);
 	if (Generator->PotionFamily29(Name) >= 0) return DrinkPotion29(Name);          // (the list of 2026-12-17, PR 22: a resistance potion drunk for its roll)
+	if (Generator->WardFamily29(Name) >= 0) return SetWard29(Name);          // (the list of 2026-12-17, PR 23: a ward set into the piece in use)
 	if (It.Kind == ERDItemKind::Armour) return WearArmour(Name);          // (worn, not used up)
 	if (Generator->SocketStones16.Contains(Name)) return SetSocket16(Name);          // (the list of 2026-11-22's caves: a socket stone set)
 	if (const int32 Ct = Generator->UseCaveThing16(Name); Ct >= 0) { if (Ct > 0) RemoveItem(Name, 1); return Ct > 0; }          // (phase 16: a cave's map, a fragment)
@@ -2320,6 +2329,8 @@ void URDCombatComponent::TickInventory(APlayerController* PC)
 		}
 		if (Generator->bBossSlashes && Wi >= 0 && Pressed({ EKeys::T, EKeys::Gamepad_FaceButton_Left })) RemoveSlash(Wi);
 	}
+	// (the list of 2026-12-17, PR 23: U (L3 on the pad) takes the ward out of the chosen line's weapon, spell or armour)
+	if (Generator && Generator->Wards29Families.Num() > 0 && Pressed({ EKeys::U, EKeys::Gamepad_LeftThumbstick })) TakeWardOutOfLine29();
 	if (bUse) UseInventoryEntry();
 }
 
