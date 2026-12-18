@@ -1,0 +1,1029 @@
+{
+ "tag": "h29b",
+ "plan": [
+  "types29",
+  "resist29",
+  "lava29"
+ ],
+ "level": "brokenspire",
+ "steps": [
+  {
+   "step": "types29",
+   "ok": true,
+   "missing": [],
+   "kind": "Rat",
+   "blow_type": "Pierce",
+   "blow": {
+    "weapon": "Dagger",
+    "weapon_type": "Pierce",
+    "hp_lost": 14.3,
+    "seen": true,
+    "lines": [
+     [
+      "Rat",
+      "Pierce",
+      14.3
+     ]
+    ]
+   },
+   "on_her": {
+    "kind": "Rat",
+    "blow_type": "Pierce",
+    "seen": true,
+    "kept": "Pierce",
+    "lines": [
+     [
+      "her",
+      "Pierce",
+      9.0
+     ]
+    ]
+   },
+   "direct": {
+    "monster_lightning": true,
+    "her_wind": true
+   },
+   "off": {
+    "lines": [
+     [
+      "Rat",
+      "None",
+      5.0
+     ],
+     [
+      "her",
+      "None",
+      5.0
+     ]
+    ],
+    "monster_none": true,
+    "her_none": true,
+    "typed": []
+   },
+   "shot_fired": true,
+   "shot": {
+    "kind": "Medic",
+    "shot_type": "Pierce",
+    "seen": true,
+    "lines": [
+     [
+      "her",
+      "Pierce",
+      5.0
+     ]
+    ]
+   },
+   "failed": []
+  },
+  {
+   "step": "resist29",
+   "ok": false,
+   "kinds": [
+    "chain",
+    "leather",
+    "padded",
+    "plate",
+    "scale"
+   ],
+   "over_75": [],
+   "kinds_with_resists": 62,
+   "her": {
+    "flat": 0.0,
+    "base": 20.0
+   },
+   "her_off": {
+    "Slash": 20.0,
+    "Pierce": 20.0,
+    "Blunt": 20.0
+   },
+   "grid": [
+    [
+     "plate",
+     1,
+     "Slash",
+     16.0,
+     16.0
+    ],
+    [
+     "plate",
+     1,
+     "Pierce",
+     18.0,
+     18.0
+    ],
+    [
+     "plate",
+     1,
+     "Blunt",
+     19.0,
+     19.0
+    ],
+    [
+     "plate",
+     10,
+     "Slash",
+     12.8966,
+     12.8966
+    ],
+    [
+     "plate",
+     10,
+     "Pierce",
+     15.8276,
+     15.8276
+    ],
+    [
+     "plate",
+     10,
+     "Blunt",
+     18.069,
+     18.069
+    ],
+    [
+     "plate",
+     20,
+     "Slash",
+     9.4483,
+     9.4483
+    ],
+    [
+     "plate",
+     20,
+     "Pierce",
+     13.4138,
+     13.4138
+    ],
+    [
+     "plate",
+     20,
+     "Blunt",
+     17.0345,
+     17.0345
+    ],
+    [
+     "plate",
+     30,
+     "Slash",
+     6.0,
+     6.0
+    ],
+    [
+     "plate",
+     30,
+     "Pierce",
+     11.0,
+     11.0
+    ],
+    [
+     "plate",
+     30,
+     "Blunt",
+     16.0,
+     16.0
+    ],
+    [
+     "chain",
+     1,
+     "Slash",
+     16.0,
+     16.0
+    ],
+    [
+     "chain",
+     1,
+     "Pierce",
+     15.0,
+     15.0
+    ],
+    [
+     "chain",
+     1,
+     "Blunt",
+     19.4,
+     19.4
+    ],
+    [
+     "chain",
+     10,
+     "Slash",
+     13.5172,
+     13.5172
+    ],
+    [
+     "chain",
+     10,
+     "Pierce",
+     12.8276,
+     12.8276
+    ],
+    [
+     "chain",
+     10,
+     "Blunt",
+     18.8414,
+     18.8414
+    ],
+    [
+     "chain",
+     20,
+     "Slash",
+     10.7586,
+     10.7586
+    ],
+    [
+     "chain",
+     20,
+     "Pierce",
+     10.4138,
+     10.4138
+    ],
+    [
+     "chain",
+     20,
+     "Blunt",
+     18.2207,
+     18.2207
+    ],
+    [
+     "chain",
+     30,
+     "Slash",
+     8.0,
+     8.0
+    ],
+    [
+     "chain",
+     30,
+     "Pierce",
+     8.0,
+     8.0
+    ],
+    [
+     "chain",
+     30,
+     "Blunt",
+     17.6,
+     17.6
+    ],
+    [
+     "scale",
+     1,
+     "Slash",
+     16.0,
+     16.0
+    ],
+    [
+     "scale",
+     1,
+     "Pierce",
+     17.0,
+     17.0
+    ],
+    [
+     "scale",
+     1,
+     "Blunt",
+     19.0,
+     19.0
+    ],
+    [
+     "scale",
+     10,
+     "Slash",
+     13.5172,
+     13.5172
+    ],
+    [
+     "scale",
+     10,
+     "Pierce",
+     14.5172,
+     14.5172
+    ],
+    [
+     "scale",
+     10,
+     "Blunt",
+     18.069,
+     18.069
+    ],
+    [
+     "scale",
+     20,
+     "Slash",
+     10.7586,
+     10.7586
+    ],
+    [
+     "scale",
+     20,
+     "Pierce",
+     11.7586,
+     11.7586
+    ],
+    [
+     "scale",
+     20,
+     "Blunt",
+     17.0345,
+     17.0345
+    ],
+    [
+     "scale",
+     30,
+     "Slash",
+     8.0,
+     8.0
+    ],
+    [
+     "scale",
+     30,
+     "Pierce",
+     9.0,
+     9.0
+    ],
+    [
+     "scale",
+     30,
+     "Blunt",
+     16.0,
+     16.0
+    ],
+    [
+     "leather",
+     1,
+     "Slash",
+     19.0,
+     19.0
+    ],
+    [
+     "leather",
+     1,
+     "Pierce",
+     19.0,
+     19.0
+    ],
+    [
+     "leather",
+     1,
+     "Blunt",
+     18.0,
+     18.0
+    ],
+    [
+     "leather",
+     10,
+     "Slash",
+     17.4483,
+     17.4483
+    ],
+    [
+     "leather",
+     10,
+     "Pierce",
+     17.7586,
+     17.7586
+    ],
+    [
+     "leather",
+     10,
+     "Blunt",
+     16.1379,
+     16.1379
+    ],
+    [
+     "leather",
+     20,
+     "Slash",
+     15.7241,
+     15.7241
+    ],
+    [
+     "leather",
+     20,
+     "Pierce",
+     16.3793,
+     16.3793
+    ],
+    [
+     "leather",
+     20,
+     "Blunt",
+     14.069,
+     14.069
+    ],
+    [
+     "leather",
+     30,
+     "Slash",
+     14.0,
+     14.0
+    ],
+    [
+     "leather",
+     30,
+     "Pierce",
+     15.0,
+     15.0
+    ],
+    [
+     "leather",
+     30,
+     "Blunt",
+     12.0,
+     12.0
+    ],
+    [
+     "padded",
+     1,
+     "Slash",
+     19.0,
+     19.0
+    ],
+    [
+     "padded",
+     1,
+     "Pierce",
+     18.0,
+     18.0
+    ],
+    [
+     "padded",
+     1,
+     "Blunt",
+     17.0,
+     17.0
+    ],
+    [
+     "padded",
+     10,
+     "Slash",
+     17.7586,
+     17.7586
+    ],
+    [
+     "padded",
+     10,
+     "Pierce",
+     16.7586,
+     16.7586
+    ],
+    [
+     "padded",
+     10,
+     "Blunt",
+     14.8276,
+     14.8276
+    ],
+    [
+     "padded",
+     20,
+     "Slash",
+     16.3793,
+     16.3793
+    ],
+    [
+     "padded",
+     20,
+     "Pierce",
+     15.3793,
+     15.3793
+    ],
+    [
+     "padded",
+     20,
+     "Blunt",
+     12.4138,
+     12.4138
+    ],
+    [
+     "padded",
+     30,
+     "Slash",
+     15.0,
+     15.0
+    ],
+    [
+     "padded",
+     30,
+     "Pierce",
+     14.0,
+     14.0
+    ],
+    [
+     "padded",
+     30,
+     "Blunt",
+     10.0,
+     10.0
+    ]
+   ],
+   "grid_bad": [],
+   "fire_kind": "Demon_Lava_Devil29",
+   "skeleton_kind": "Infernal_Skeleton_King29",
+   "monsters": {
+    "Demon_Lava_Devil29@1": {
+     "tier": 1,
+     "marks_before": "",
+     "hits": {
+      "Fire": {
+       "off": 100.0,
+       "off_mul": 1.0,
+       "on": 90.0,
+       "expected": 90.0,
+       "mul": 0.9,
+       "ok": true
+      },
+      "Blunt": {
+       "off": 100.0,
+       "off_mul": 1.0,
+       "on": 100.0,
+       "expected": 100.0,
+       "mul": 1.0,
+       "ok": true
+      },
+      "Pierce": {
+       "off": 100.0,
+       "off_mul": 1.0,
+       "on": 100.0,
+       "expected": 100.0,
+       "mul": 1.0,
+       "ok": true
+      }
+     },
+     "marks_after": "RESISTS FIRE 10%"
+    },
+    "Demon_Lava_Devil29@30": {
+     "tier": 30,
+     "marks_before": "",
+     "hits": {
+      "Fire": {
+       "off": 100.0,
+       "off_mul": 1.0,
+       "on": 25.0,
+       "expected": 25.0,
+       "mul": 0.25,
+       "ok": true
+      },
+      "Blunt": {
+       "off": 100.0,
+       "off_mul": 1.0,
+       "on": 100.0,
+       "expected": 100.0,
+       "mul": 1.0,
+       "ok": true
+      },
+      "Pierce": {
+       "off": 100.0,
+       "off_mul": 1.0,
+       "on": 100.0,
+       "expected": 100.0,
+       "mul": 1.0,
+       "ok": true
+      }
+     },
+     "marks_after": "RESISTS FIRE 75%"
+    },
+    "Infernal_Skeleton_King29@1": {
+     "tier": 1,
+     "marks_before": "",
+     "hits": {
+      "Fire": {
+       "off": 100.0,
+       "off_mul": 1.0,
+       "on": 90.0,
+       "expected": 90.0,
+       "mul": 0.9,
+       "ok": true
+      },
+      "Blunt": {
+       "off": 100.0,
+       "off_mul": 1.0,
+       "on": 130.0,
+       "expected": 130.0,
+       "mul": 1.3,
+       "ok": true
+      },
+      "Pierce": {
+       "off": 100.0,
+       "off_mul": 1.0,
+       "on": 70.0,
+       "expected": 70.0,
+       "mul": 0.7,
+       "ok": true
+      }
+     },
+     "marks_after": "RESISTS PIERCE 30%  WEAK TO BLUNT 30%  RESISTS FIRE 10%"
+    },
+    "Infernal_Skeleton_King29@30": {
+     "tier": 30,
+     "marks_before": "",
+     "hits": {
+      "Fire": {
+       "off": 100.0,
+       "off_mul": 1.0,
+       "on": 25.0,
+       "expected": 25.0,
+       "mul": 0.25,
+       "ok": true
+      },
+      "Blunt": {
+       "off": 100.0,
+       "off_mul": 1.0,
+       "on": 130.0,
+       "expected": 130.0,
+       "mul": 1.3,
+       "ok": true
+      },
+      "Pierce": {
+       "off": 100.0,
+       "off_mul": 1.0,
+       "on": 70.0,
+       "expected": 70.0,
+       "mul": 0.7,
+       "ok": true
+      }
+     },
+     "marks_after": "RESISTS PIERCE 30%  WEAK TO BLUNT 30%  RESISTS FIRE 75%"
+    }
+   },
+   "ambusher": {
+    "kind": "Rat",
+    "tier": 1,
+    "hits": {
+     "Slash": {
+      "off": 40.0,
+      "off_mul": 1.0,
+      "on": 0.0,
+      "expected": 40.0,
+      "mul": 1.0,
+      "ok": false
+     },
+     "Fire": {
+      "off": 0.0,
+      "off_mul": 1.0,
+      "on": 0.0,
+      "expected": 0.0,
+      "mul": 1.0,
+      "ok": true
+     }
+    }
+   },
+   "contracts": [
+    [
+     "The Gloamhound",
+     "Devourer",
+     "it guards its left flank, where an old spear wound never closed",
+     "Pierce"
+    ],
+    [
+     "Old Quillmaw",
+     "Pangolin",
+     "its belly is soft under the scales, bared when it rears",
+     "Pierce"
+    ],
+    [
+     "The Bog Troll of the Mere",
+     "Troll",
+     "fresh cuts do not close on it while its hide is dry",
+     "Slash"
+    ],
+    [
+     "Silkwidow",
+     "Spider",
+     "its joints are thin where the legs meet the body",
+     "Slash"
+    ],
+    [
+     "Redclaw",
+     "Fantasy_Animal_raptor_mount",
+     "it overreaches when it leaps, and its neck is open",
+     "Slash"
+    ],
+    [
+     "The Carrion King",
+     "Bug",
+     "its shell is cracked across the back from an old fall",
+     "Blunt"
+    ]
+   ],
+   "contract_hit": {
+    "type": "Pierce",
+    "other": "Slash",
+    "before": [
+     0.0,
+     0.0
+    ],
+    "weak": [
+     0.0,
+     0.0
+    ],
+    "ok": true
+   },
+   "failed": [
+    "monster_hits"
+   ],
+   "conds": {
+    "no_error": true,
+    "none_over_75": true,
+    "her_grid": true,
+    "off_her_old": true,
+    "fire_resister": true,
+    "skeleton": true,
+    "monster_hits": false,
+    "monster_marks": true,
+    "ambusher": true,
+    "contracts_typed": true,
+    "contract_hit": true,
+    "shown": true
+   }
+  },
+  {
+   "step": "lava29",
+   "ok": false,
+   "world": {
+    "switch": 1.0,
+    "world": 1.0,
+    "rivers": 8.0,
+    "pools": 43.0,
+    "material": "/Game/VolcanoLand/Materials/Lava/MI_SimpleLavaFlow.MI_SimpleLavaFlow",
+    "stats": "cells 13 rivers 8 (3.4 km) pools 43 (no start 1, short 9, steep 0, pool tries 43) 4 ms"
+   },
+   "find": [
+    "ok",
+    "pool",
+    "2",
+    "27924.33",
+    "-41709.19",
+    "27936.83",
+    "-41709.19",
+    "7.39",
+    "27924.33",
+    "-41709.19",
+    "27905.83",
+    "-41709.19"
+   ],
+   "near": {
+    "river_m": 0.0,
+    "pool_area": 171.7,
+    "pools_n": 1.0,
+    "rivers_n": 0.0,
+    "ribbons": 0.0,
+    "tris": 0.0,
+    "lights": 1.0,
+    "material": "/Game/VolcanoLand/Materials/Lava/MI_SimpleLavaFlow.MI_SimpleLavaFlow"
+   },
+   "biome": "geothermal caldera",
+   "tier": 30,
+   "at_lava": {
+    "lava": 1.0,
+    "river": 0.0,
+    "pool": 1.0,
+    "sheet": 1.0,
+    "z": 31859.7,
+    "in": 1
+   },
+   "shots": {
+    "day": "E:\\code\\claude-ue5\\claude_ue5\\Saved\\Screenshots\\WindowsEditor\\wd_h29b_lava29_day.png",
+    "night": "E:\\code\\claude-ue5\\claude_ue5\\Saved\\Screenshots\\WindowsEditor\\wd_h29b_lava29_night.png"
+   },
+   "in": {
+    "state": "in",
+    "burns": 3,
+    "entries": 1,
+    "hp_lost": 54.6,
+    "max": 140.0,
+    "share": 0.13,
+    "want_share": 0.12999999523162842,
+    "per_burn": 18.2,
+    "want_per_burn": 18.2,
+    "type": "Fire",
+    "kept": "Fire",
+    "typed_line": true,
+    "spared": 0
+   },
+   "again": {
+    "entries": 1,
+    "state": "in"
+   },
+   "edge": {
+    "at": {
+     "lava": 0.0,
+     "river": 0.0,
+     "pool": 0.0,
+     "sheet": 0.0,
+     "z": 31913.2,
+     "in": 0
+    },
+    "state": "out",
+    "heats": 0,
+    "burns": 0,
+    "hp_lost": 0.0,
+    "share": 0.13,
+    "want_share": 0.02500000037252903
+   },
+   "resistance": "no resistance yet (PR 15 reads HitType29 in HurtByTrap): not measured",
+   "monster": {
+    "laid": true,
+    "kind": "Rat",
+    "samples": 80,
+    "in_lava": 0,
+    "nearest_m": 9.2,
+    "turns": 102,
+    "way": [
+     [
+      27907.3,
+      -41709.2,
+      0
+     ],
+     [
+      27909.2,
+      -41709.2,
+      0
+     ],
+     [
+      27911.0,
+      -41709.2,
+      0
+     ],
+     [
+      27912.8,
+      -41709.2,
+      0
+     ],
+     [
+      27914.7,
+      -41709.2,
+      0
+     ],
+     [
+      27915.8,
+      -41710.5,
+      0
+     ],
+     [
+      27916.5,
+      -41712.2,
+      0
+     ],
+     [
+      27917.5,
+      -41713.7,
+      0
+     ],
+     [
+      27918.7,
+      -41715.0,
+      0
+     ],
+     [
+      27920.0,
+      -41716.1,
+      0
+     ],
+     [
+      27921.6,
+      -41716.9,
+      0
+     ],
+     [
+      27923.4,
+      -41717.4,
+      0
+     ],
+     [
+      27925.1,
+      -41717.5,
+      0
+     ],
+     [
+      27926.9,
+      -41717.2,
+      0
+     ],
+     [
+      27928.5,
+      -41716.4,
+      0
+     ],
+     [
+      27929.9,
+      -41715.3,
+      0
+     ]
+    ]
+   },
+   "off": {
+    "ribbons": 0.0,
+    "lights": 0.0,
+    "burns": 0,
+    "hp_lost": 0.0,
+    "shot": "E:\\code\\claude-ue5\\claude_ue5\\Saved\\Screenshots\\WindowsEditor\\wd_h29b_lava29_off.png",
+    "monster": {
+     "laid": true,
+     "kind": "Rat",
+     "samples": 83,
+     "in_lava": 45,
+     "nearest_m": 2.5,
+     "turns": 0,
+     "way": [
+      [
+       27907.8,
+       -41709.2,
+       0
+      ],
+      [
+       27910.0,
+       -41709.2,
+       0
+      ],
+      [
+       27911.7,
+       -41709.2,
+       0
+      ],
+      [
+       27913.4,
+       -41709.2,
+       0
+      ],
+      [
+       27915.2,
+       -41709.2,
+       0
+      ],
+      [
+       27916.8,
+       -41709.2,
+       1
+      ],
+      [
+       27918.5,
+       -41709.2,
+       1
+      ],
+      [
+       27920.2,
+       -41709.2,
+       1
+      ],
+      [
+       27921.8,
+       -41709.2,
+       1
+      ],
+      [
+       27923.4,
+       -41709.2,
+       1
+      ],
+      [
+       27925.1,
+       -41709.2,
+       1
+      ],
+      [
+       27926.7,
+       -41709.2,
+       1
+      ],
+      [
+       27928.4,
+       -41709.2,
+       1
+      ],
+      [
+       27930.0,
+       -41709.2,
+       1
+      ],
+      [
+       27931.7,
+       -41709.2,
+       0
+      ],
+      [
+       27933.3,
+       -41709.2,
+       0
+      ]
+     ]
+    }
+   },
+   "off_fault": "SHOWN",
+   "failed": [
+    "edge_heat"
+   ]
+  }
+ ],
+ "windows_hidden": "claude_ue5 - Unreal Editor, Message Log",
+ "square_dyn_res_found": 1,
+ "shots": [
+  "wd_h29b_lava29_day.png",
+  "wd_h29b_lava29_night.png",
+  "wd_h29b_lava29_off.png"
+ ],
+ "error": null,
+ "saves_put_back": 0,
+ "windows_shown_again": 2
+}
