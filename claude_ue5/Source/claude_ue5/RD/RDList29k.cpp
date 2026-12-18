@@ -7,9 +7,13 @@
 //   - The ground is read in cells of PeaksCellM29 (50 m), classified on a worker from the world's own functions (FRDWildWorld is pure:
 //     the chunks are made on workers too): a ridge (a high point over its 25 m round), a crag (a steep round, rock), a ledge (gentle
 //     under its middle with a drop of 6 m or more within 25 m), gentle ground.
-//   - Blowing snow off the ridges (PeaksSnowFx29, along the high wind's way), crow flocks circling over the crags (PeaksCrowsFx29: 978
-//     peaks sets NS_Crows_01 when the project has it), each from a small pool of components; a lone soaring bird (PeaksEagleMesh29, a
-//     static or skeletal mesh moved on a circle here; none set: no bird, said once in the log); a herd of mountain goats on a ledge
+//   - Blowing snow off the ridges along the high wind's way: plumes of our own (PeaksSnowPuffMaterial29, a soft disc 978 peaks makes,
+//     on camera-facing quads of one instanced component moved each frame here: PeaksPuffsPerPlume29 puffs a plume carried downwind,
+//     rising, spreading and growing, faded in and out; PeaksSnowMode29 0 a Niagara system PeaksSnowFx29 instead when one is set), crow
+//     flocks circling over the crags (PeaksCrowsFx29: 978 peaks sets NS_Crows_01 when the project has it), the Niagara ones each from a
+//     small pool of components; a lone soaring bird (PeaksEagleMesh29: 978 peaks imports eagle29.py's skeletal eagle with its glide and
+//     its wingbeats (PeaksEagleFlap29, two beats now and then); a static mesh is moved the same way; none set: no bird, said once in the
+//     log) on a circle here; a herd of mountain goats on a ledge
 //     (PeaksGoatKind29, the wild animals' kind: the Tripo goat of 915 / 926 fauna) and a pair of wolves (PeaksWolfKind29) on gentle
 //     ground, by a hash of the cell; the gusts heard (the sound set PeaksGustSet29, every PeaksGustWait29 s).
 //   - The goats and wolves are wild animals (SpawnWildAnimalAt) marked as a herd of their own (HerdId >= 0, HerdIndex -1): the loose
@@ -22,8 +26,12 @@
 #include "Engine/StaticMesh.h"
 #include "Engine/SkeletalMesh.h"
 #include "Animation/AnimationAsset.h"
+#include "Animation/AnimSequenceBase.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/SkeletalMeshComponent.h"
+#include "Components/InstancedStaticMeshComponent.h"
+#include "Materials/MaterialInterface.h"
+#include "Materials/MaterialInstanceDynamic.h"
 #include "Camera/PlayerCameraManager.h"
 #include "Kismet/GameplayStatics.h"
 #include "NiagaraComponent.h"
@@ -146,9 +154,113 @@ void ARDDungeonGenerator::DropPeaks29(const TCHAR* Why)
 	PeaksGoatCell29 = PeaksWolfCell29 = FIntPoint(MIN_int32, MIN_int32);
 	if (PeaksEagleComp29 && PeaksEagleComp29->IsVisible()) { PeaksEagleComp29->SetVisibility(false); ++N; }
 	bPeaksEagleOn29 = false;
+	PeaksFlapAt29 = PeaksFlapUntil29 = -1.f;
+	N += PeaksPlumes29.Num();
+	PeaksPlumes29.Reset();
+	if (PeaksPuffIsm29 && PeaksPuffIsm29->GetInstanceCount() > 0) PeaksPuffIsm29->ClearInstances();
+	if (PeaksPuffIsm29) PeaksPuffIsm29->SetVisibility(false);
+	PeaksPuffInst29 = 0;
 	PeaksGustAt29 = -1.f;
 	if (bPeaksLive29 || N > 0) UE_LOG(LogRDList29k, Log, TEXT("RDPEAKS29 dropped (%s): %d things"), Why ? Why : TEXT("?"), N);
 	bPeaksLive29 = false;
+}
+
+namespace
+{
+	/** the plumes' wind: the high wind's way (unit, in plan) and its speed (m/s) */
+	FVector RDL29kWindDir(const FVector2D& Dir)
+	{
+		const FVector D(Dir.X, Dir.Y, 0.f);
+		return D.SizeSquared() > 1e-6 ? D.GetSafeNormal() : FVector(1.f, 0.f, 0.f);
+	}
+	/** a number in [0, 1) from a plume's draw, a puff and its round */
+	float RDL29kPuffRand(uint32 Seed, int32 K, int32 Round, uint32 Salt)
+	{
+		return (float)(FRDWildWorld::Hash(K * 7919 + Round, (int32)(Seed & 0x7FFFFFFFu), Salt) % 100000u) / 100000.f;
+	}
+}
+
+FVector ARDDungeonGenerator::PeakPlumeMid29(const FRDPeakPlume29& P) const
+{
+	const FVector D = RDL29kWindDir(SkyHighWindDir);
+	const float Speed = FMath::Max(0.5f, PeaksPuffSpeed29) * FMath::Lerp(0.6f, 1.4f, FMath::Clamp(SkyWind, 0.f, 1.f));
+	return P.Base + D * (Speed * FMath::Max(0.5f, PeaksPuffLife29) * 50.f) + FVector(0.f, 0.f, PeaksPuffRise29 * 50.f);
+}
+
+void ARDDungeonGenerator::TickPeakPuffs29(float Now)
+{
+	const int32 N = FMath::Clamp(PeaksPuffsPerPlume29, 2, 40);
+	const int32 Want = PeaksPlumes29.Num() * N;
+	if (Want == 0)
+	{
+		if (PeaksPuffIsm29 && PeaksPuffInst29 > 0) { PeaksPuffIsm29->ClearInstances(); PeaksPuffIsm29->SetVisibility(false); PeaksPuffInst29 = 0; }
+		return;
+	}
+	if (!PeaksPuffIsm29)
+	{
+		UStaticMesh* Quad = PeaksSnowPuffMesh29 ? PeaksSnowPuffMesh29.Get() : LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Plane.Plane"));
+		if (!Quad || !PeaksSnowPuffMaterial29) { PeaksPlumes29.Reset(); return; }
+		UInstancedStaticMeshComponent* Ism = NewObject<UInstancedStaticMeshComponent>(this, NAME_None, RF_Transient);
+		if (USceneComponent* Root = GetRootComponent()) Ism->SetupAttachment(Root);
+		Ism->SetUsingAbsoluteLocation(true); Ism->SetUsingAbsoluteRotation(true); Ism->SetUsingAbsoluteScale(true);
+		Ism->SetStaticMesh(Quad);
+		Ism->NumCustomDataFloats = 1;          // (each puff's opacity: the material's PerInstanceCustomData 0)
+		Ism->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		Ism->SetCanEverAffectNavigation(false);
+		Ism->SetCastShadow(false);
+		Ism->bReceivesDecals = false;
+		Ism->ComponentTags.Add(TEXT("rd_peaks29"));
+		Ism->ComponentTags.Add(TEXT("rd_peaks29_puffs"));
+		Ism->RegisterComponent();
+		PeaksPuffMid29 = UMaterialInstanceDynamic::Create(PeaksSnowPuffMaterial29, this);
+		if (PeaksPuffMid29) Ism->SetMaterial(0, PeaksPuffMid29.Get()); else Ism->SetMaterial(0, PeaksSnowPuffMaterial29.Get());
+		PeaksPuffIsm29 = Ism;
+	}
+	UInstancedStaticMeshComponent* Ism = PeaksPuffIsm29;
+	const APlayerCameraManager* Cam = UGameplayStatics::GetPlayerCameraManager(this, 0);
+	const FVector CamAt = Cam ? Cam->GetCameraLocation() : PeaksPlumes29[0].Base + FVector(0.f, 0.f, 5000.f);
+	const FVector D = RDL29kWindDir(SkyHighWindDir), S(-D.Y, D.X, 0.f);
+	const float Wind = FMath::Clamp(SkyWind, 0.f, 1.f);
+	const float Speed = FMath::Max(0.5f, PeaksPuffSpeed29) * FMath::Lerp(0.6f, 1.4f, Wind) * 100.f;          // (cm/s)
+	const float Life = FMath::Max(0.5f, PeaksPuffLife29);
+	const float S0 = FMath::Max(0.2f, (float)PeaksPuffSize29.X), S1 = FMath::Max(S0, (float)PeaksPuffSize29.Y);
+	const float Strength = FMath::Lerp(0.55f, 1.f, Wind);
+	TArray<FTransform> Xf; Xf.Reserve(Want);
+	TArray<float> Alpha; Alpha.Reserve(Want);
+	for (const FRDPeakPlume29& P : PeaksPlumes29)
+	{
+		const float Grown = FMath::Clamp((Now - P.Born) / 1.5f, 0.f, 1.f);          // (a new plume fades in)
+		for (int32 K = 0; K < N; ++K)
+		{
+			const float Cycle = (Now - P.Born) / Life + (float)K / (float)N + RDL29kPuffRand(P.Seed, K, 0, 0x51u);
+			const int32 Round = FMath::FloorToInt(Cycle);
+			const float Tn = Cycle - (float)Round;          // (the puff's age, 0 to 1 of its life)
+			const float Along = (RDL29kPuffRand(P.Seed, K, Round, 0xA1u) - 0.5f) * 1600.f;          // (where along the ridge it leaves: 16 m)
+			const float Side = RDL29kPuffRand(P.Seed, K, Round, 0xB2u) - 0.5f;
+			const float Lift = RDL29kPuffRand(P.Seed, K, Round, 0xC3u);
+			const FVector At = P.Base + S * (Along + Side * PeaksPuffSpread29 * 200.f * Tn) + D * (Speed * Life * Tn)
+				+ FVector(0.f, 0.f, (PeaksPuffRise29 * (0.6f + 0.8f * Lift) * Tn + 0.3f * FMath::Sin(Now * 1.7f + K)) * 100.f);
+			const float Size = FMath::Lerp(S0, S1, FMath::Sqrt(Tn)) * (0.75f + 0.5f * Lift);          // (m: the quad is a metre)
+			const FVector ToCam = (CamAt - At).GetSafeNormal();
+			const FQuat Face = FRotationMatrix::MakeFromZ(ToCam.IsNearlyZero() ? FVector::UpVector : ToCam).ToQuat();
+			const FQuat Spin(ToCam.IsNearlyZero() ? FVector::UpVector : ToCam, (Side * 2.f + Tn * 0.6f) * PI);
+			Xf.Add(FTransform(Spin * Face, At, FVector(Size, Size, 1.f)));
+			const float In = FMath::Clamp(Tn / 0.15f, 0.f, 1.f), Out = FMath::Clamp((1.f - Tn) / 0.45f, 0.f, 1.f);
+			Alpha.Add(In * Out * Strength * Grown);
+		}
+	}
+	if (PeaksPuffInst29 != Want || Ism->GetInstanceCount() != Want)
+	{
+		Ism->ClearInstances();
+		Ism->SetWorldLocation(PeaksPlumes29[0].Base);          // (near the plumes: the instances' float places stay fine 100 km out)
+		Ism->AddInstances(Xf, false, true);
+		PeaksPuffInst29 = Ism->GetInstanceCount();
+	}
+	else Ism->BatchUpdateInstancesTransforms(0, Xf, true, false, true);
+	for (int32 I = 0; I < Alpha.Num() && I < PeaksPuffInst29; ++I) Ism->SetCustomDataValue(I, 0, Alpha[I], false);
+	Ism->UpdateBounds();
+	Ism->MarkRenderStateDirty();
+	if (!Ism->IsVisible()) Ism->SetVisibility(true);
 }
 
 void ARDDungeonGenerator::TickPeaks29(float Dt, const FVector& Her)
@@ -178,7 +290,26 @@ void ARDDungeonGenerator::TickPeaks29(float Dt, const FVector& Her)
 		const FVector P = PeaksEagleC29 + FVector(FMath::Cos(PeaksEagleA29) * R, FMath::Sin(PeaksEagleA29) * R, FMath::Sin(Now * 0.23f) * 250.f);
 		const float TangentYaw = FMath::RadiansToDegrees(PeaksEagleA29) + 90.f;
 		PeaksEagleComp29->SetWorldLocationAndRotation(P, FRotator(0.f, TangentYaw + PeaksEagleYaw29, PeaksEagleBank29));
+		// (a skeletal bird beats its wings now and then: two beats of PeaksEagleFlap29, then its glide again)
+		if (USkeletalMeshComponent* Kc = Cast<USkeletalMeshComponent>(PeaksEagleComp29.Get()); Kc && PeaksEagleFlap29)
+		{
+			const float FlapLo = FMath::Max(1.f, (float)PeaksFlapWait29.X), FlapHi = FMath::Max(FlapLo, (float)PeaksFlapWait29.Y);
+			if (PeaksFlapUntil29 > 0.f && Now >= PeaksFlapUntil29)
+			{
+				PeaksFlapUntil29 = -1.f;
+				if (PeaksEagleAnim29) Kc->PlayAnimation(PeaksEagleAnim29, true);
+				PeaksFlapAt29 = Now + FMath::FRandRange(FlapLo, FlapHi);
+			}
+			else if (PeaksFlapUntil29 < 0.f && (PeaksFlapAt29 < 0.f || PeaksFlapAt29 > Now + FlapHi)) PeaksFlapAt29 = Now + FMath::FRandRange(FlapLo * 0.3f, FlapHi);
+			else if (PeaksFlapUntil29 < 0.f && Now >= PeaksFlapAt29)
+			{
+				Kc->PlayAnimation(PeaksEagleFlap29, true);
+				const UAnimSequenceBase* Flap = Cast<UAnimSequenceBase>(PeaksEagleFlap29.Get());
+				PeaksFlapUntil29 = Now + 2.f * FMath::Max(0.3f, Flap ? Flap->GetPlayLength() : 0.8f);
+			}
+		}
 	}
+	TickPeakPuffs29(Now);
 
 	PeaksClock29 -= Dt;
 	if (PeaksClock29 > 0.f) return;
@@ -280,7 +411,11 @@ void ARDDungeonGenerator::TickPeaks29(float Dt, const FVector& Her)
 
 	// ---- the effects: the snow off the ridges, the flocks over the crags (from the pool)
 	{
-		const int32 SnowMax = PeaksSnowFx29 ? FMath::Clamp(PeaksSnowMax29, 0, RDL29kPoolMax) : 0;
+		// (the snow: a Niagara system (PeaksSnowMode29 2, or 0 with one set) or the plumes of our own (1, or 0 with none set))
+		const bool bSnowFx = PeaksSnowFx29 && (PeaksSnowMode29 == 2 || PeaksSnowMode29 == 0);
+		const bool bSnowPuffs = !bSnowFx && PeaksSnowMode29 != 2 && PeaksSnowPuffMaterial29;
+		const int32 SnowMax = bSnowFx ? FMath::Clamp(PeaksSnowMax29, 0, RDL29kPoolMax) : 0;
+		const int32 PlumeMax = bSnowPuffs ? FMath::Clamp(PeaksSnowMax29, 0, 8) : 0;
 		const int32 CrowMax = PeaksCrowsFx29 ? FMath::Clamp(PeaksCrowsMax29, 0, RDL29kPoolMax - SnowMax) : 0;
 		const bool bBirds = DayLight > 0.3f;          // (the crows roost at night)
 		while (PeaksFxCell29.Num() < PeaksFxPool29.Num()) PeaksFxCell29.Add(FIntPoint(MIN_int32, MIN_int32));
@@ -295,7 +430,21 @@ void ARDDungeonGenerator::TickPeaks29(float Dt, const FVector& Her)
 			if (bStay) { ++Live[Kd]; continue; }
 			C->Deactivate(); C->SetVisibility(false); PeaksFxKind29[I] = 0; PeaksFxCell29[I] = FIntPoint(MIN_int32, MIN_int32);
 		}
-		auto Taken = [&](const FIntPoint& Ce) { for (int32 I = 0; I < PeaksFxCell29.Num(); ++I) if (PeaksFxKind29[I] != 0 && PeaksFxCell29[I] == Ce) return true; return false; };
+		{
+			// (a plume stays while its middle is kept, as a laid thing: then out of her sight)
+			int32 Plumes = 0;
+			for (int32 I = PeaksPlumes29.Num() - 1; I >= 0; --I)
+			{
+				if (Plumes < PlumeMax && Kept(PeakPlumeMid29(PeaksPlumes29[I]))) { ++Plumes; continue; }
+				PeaksPlumes29.RemoveAt(I);
+			}
+		}
+		auto Taken = [&](const FIntPoint& Ce)
+		{
+			for (int32 I = 0; I < PeaksFxCell29.Num(); ++I) if (PeaksFxKind29[I] != 0 && PeaksFxCell29[I] == Ce) return true;
+			for (const FRDPeakPlume29& Pl : PeaksPlumes29) if (Pl.Cell == Ce) return true;
+			return false;
+		};
 		auto Lay = [&](uint8 Kd, UNiagaraSystem* Sys, const FRDL29kCand& Cd, const FVector& At, float Yaw, float Scale)
 		{
 			int32 Slot = INDEX_NONE;
@@ -324,10 +473,16 @@ void ARDDungeonGenerator::TickPeaks29(float Dt, const FVector& Her)
 		const float WindYaw = FMath::RadiansToDegrees(FMath::Atan2(SkyHighWindDir.Y, SkyHighWindDir.X));
 		for (const FRDL29kCand& Cd : Ridges)
 		{
-			if (Live[1] >= SnowMax) break;
+			if (bSnowFx ? Live[1] >= SnowMax : PeaksPlumes29.Num() >= PlumeMax) break;
 			if (Cd.D < PeaksSnowMinM29 || Taken(Cd.Cell)) continue;
-			Lay(1, PeaksSnowFx29, Cd, CellW(*Cd.C, 80.f), WindYaw, FMath::Max(0.05f, PeaksSnowScale29) * FMath::Lerp(0.7f, 1.3f, FMath::Clamp(SkyWind, 0.f, 1.f)));
+			if (bSnowFx) { Lay(1, PeaksSnowFx29, Cd, CellW(*Cd.C, 80.f), WindYaw, FMath::Max(0.05f, PeaksSnowScale29) * FMath::Lerp(0.7f, 1.3f, FMath::Clamp(SkyWind, 0.f, 1.f))); continue; }
+			FRDPeakPlume29 Pl;
+			Pl.Cell = Cd.Cell; Pl.Base = CellW(*Cd.C, 120.f); Pl.Born = Now;
+			Pl.Seed = FRDWildWorld::Hash(Cd.Cell.X, Cd.Cell.Y, W.Seed ^ 0x5A0Fu);
+			PeaksPlumes29.Add(Pl);
+			++PeaksMade29.FindOrAdd(RDL29kSnow);
 		}
+		if (PeaksPuffMid29) PeaksPuffMid29->SetScalarParameterValue(TEXT("Light"), FMath::Lerp(0.12f, 1.f, FMath::Clamp(DayLight, 0.f, 1.f)));
 		TArray<FVector, TInlineAllocator<4>> FlockAt;
 		for (int32 I = 0; I < PeaksFxPool29.Num(); ++I) if (PeaksFxKind29[I] == 2 && PeaksFxPool29[I]) FlockAt.Add(PeaksFxPool29[I]->GetComponentLocation());
 		for (const FRDL29kCand& Cd : (Crags.Num() > 0 ? Crags : Ridges))
@@ -442,6 +597,12 @@ void ARDDungeonGenerator::TickPeaks29(float Dt, const FVector& Her)
 				PeaksEagleA29 = (float)(FRDWildWorld::Hash(Cd.Cell.X, Cd.Cell.Y, W.Seed ^ 0xEA61u) % 628u) / 100.f;
 				PeaksEagleComp29->SetWorldScale3D(FVector(FMath::Max(0.05f, PeaksEagleScale29)));
 				PeaksEagleComp29->SetVisibility(true);
+				PeaksFlapAt29 = -1.f;
+				if (PeaksFlapUntil29 > 0.f)
+				{
+					PeaksFlapUntil29 = -1.f;
+					if (USkeletalMeshComponent* Kc = Cast<USkeletalMeshComponent>(PeaksEagleComp29.Get()); Kc && PeaksEagleAnim29) Kc->PlayAnimation(PeaksEagleAnim29, true);
+				}
 				bPeaksEagleOn29 = true;
 				++PeaksMade29.FindOrAdd(RDL29kEagle);
 				UE_LOG(LogRDList29k, Log, TEXT("RDPEAKS29 a soaring bird over (%.0f, %.0f) m, %.0f m off"), Cd.C->P.X, Cd.C->P.Y, Cd.D);
@@ -473,6 +634,8 @@ TArray<FString> ARDDungeonGenerator::GetPeaks29Lines() const
 	const FRDSoundSet* Gs = Sounds.Find(PeaksGustSet29);
 	auto Kind = [this](FName K) { for (const FRDWildFauna& F : WildFauna) if (F.Name == K) return F.Mesh ? 1 : 0; return 0; };
 	L.Add(FString::Printf(TEXT("sys|snow|%s|%d"), *RDL29kPath(PeaksSnowFx29), PeaksSnowFx29 ? 1 : 0));
+	L.Add(FString::Printf(TEXT("sys|snow_puffs|%s|%d"), *RDL29kPath(PeaksSnowPuffMaterial29), PeaksSnowPuffMaterial29 ? 1 : 0));
+	L.Add(FString::Printf(TEXT("sys|eagle_flap|%s|%d"), *RDL29kPath(PeaksEagleFlap29), PeaksEagleFlap29 ? 1 : 0));
 	L.Add(FString::Printf(TEXT("sys|crows|%s|%d"), *RDL29kPath(PeaksCrowsFx29), PeaksCrowsFx29 ? 1 : 0));
 	L.Add(FString::Printf(TEXT("sys|eagle|%s|%d"), *RDL29kPath(PeaksEagleMesh29), PeaksEagleMesh29 ? 1 : 0));
 	L.Add(FString::Printf(TEXT("sys|eagle_anim|%s|%d"), *RDL29kPath(PeaksEagleAnim29), PeaksEagleAnim29 ? 1 : 0));
@@ -504,6 +667,8 @@ TArray<FString> ARDDungeonGenerator::GetPeaks29Lines() const
 		if (!C || Kd == 0) continue;
 		Thing(Kd == 1 ? RDL29kSnow : RDL29kCrows, C->GetComponentLocation(), C->IsActive() && C->IsVisible());
 	}
+	const bool bPuffsShown = PeaksPuffIsm29 && PeaksPuffIsm29->IsVisible() && PeaksPuffInst29 > 0;
+	for (const FRDPeakPlume29& Pl : PeaksPlumes29) Thing(RDL29kSnow, PeakPlumeMid29(Pl), bPuffsShown);
 	for (const TWeakObjectPtr<ARDWildAnimal>& Wp : PeaksGoats29) if (const ARDWildAnimal* An = Wp.Get()) Thing(RDL29kGoat, An->GetActorLocation(), !An->IsDead());
 	for (const TWeakObjectPtr<ARDWildAnimal>& Wp : PeaksWolves29) if (const ARDWildAnimal* An = Wp.Get()) Thing(RDL29kWolf, An->GetActorLocation(), !An->IsDead());
 	if (bPeaksEagleOn29 && PeaksEagleComp29) Thing(RDL29kEagle, PeaksEagleComp29->GetComponentLocation(), PeaksEagleComp29->IsVisible());
@@ -519,7 +684,9 @@ TArray<FString> ARDDungeonGenerator::GetPeaks29Lines() const
 	L.Add(FString::Printf(TEXT("cells|%d|%d|%d|%d|%d|%d|%d"), PeaksCells29.Num(), Nr, Nc, Nl, Ng, PeaksBatch29.IsValid() ? PeaksBatch29->Ask.Num() : 0, PeaksClassified29));
 	const UWorld* Wd = GetWorld();
 	L.Add(FString::Printf(TEXT("gusts|%d|%.1f"), PeaksGusts29, PeaksGustAt29 < 0.f || !Wd ? -1.f : PeaksGustAt29 - Wd->GetTimeSeconds()));
-	L.Add(FString::Printf(TEXT("eagle|%d|%.0f|%.0f|%.0f|%.0f|%d"), bPeaksEagleOn29 ? 1 : 0, PeaksEagleC29.X, PeaksEagleC29.Y, PeaksEagleC29.Z, PeaksEagleR29, bPeaksEagleSaid29 ? 1 : 0));
+	L.Add(FString::Printf(TEXT("eagle|%d|%.0f|%.0f|%.0f|%.0f|%d|%d"), bPeaksEagleOn29 ? 1 : 0, PeaksEagleC29.X, PeaksEagleC29.Y, PeaksEagleC29.Z, PeaksEagleR29, bPeaksEagleSaid29 ? 1 : 0, PeaksFlapUntil29 > 0.f ? 1 : 0));
+	const bool bFxSnow = PeaksSnowFx29 && (PeaksSnowMode29 == 2 || PeaksSnowMode29 == 0);
+	L.Add(FString::Printf(TEXT("puffs|%d|%d|%d|%d"), PeaksPlumes29.Num(), PeaksPuffIsm29 ? PeaksPuffIsm29->GetInstanceCount() : 0, PeaksSnowMode29, (!bFxSnow && PeaksSnowMode29 != 2 && PeaksSnowPuffMaterial29) ? 1 : 0));
 	return L;
 }
 

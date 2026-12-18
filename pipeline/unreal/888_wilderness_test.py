@@ -16312,7 +16312,7 @@ STEPS.update({"marsh29": step_marsh29, "waterfx29": step_waterfx29})
 def p29_lines():
     """the peaks' things as the game has them (RDList29k.cpp's GetPeaks29Lines): "things" (kind, at (cm), d_m, in view, live, angle from the
     view's way), the counts (live, in view) by kind, the made and the candidates in view, the systems, the view, the cells, the gusts, the bird"""
-    out = {"things": [], "count": {}, "made": {}, "cand": {}, "sys": {}, "switch": [], "view": [], "cells": [], "gusts": [], "eagle": []}
+    out = {"things": [], "count": {}, "made": {}, "cand": {}, "sys": {}, "switch": [], "view": [], "cells": [], "gusts": [], "eagle": [], "puffs": []}
     for ln in G["gen"].get_peaks29_lines():
         p = str(ln).split("|")
         if p[0] == "thing" and len(p) >= 9:
@@ -16321,12 +16321,13 @@ def p29_lines():
         elif p[0] == "count" and len(p) >= 4: out["count"][p[1]] = (int(p[2]), int(p[3]))
         elif p[0] in ("made", "cand") and len(p) >= 3: out[p[0]][p[1]] = int(p[2])
         elif p[0] == "sys" and len(p) >= 4: out["sys"][p[1]] = {"asset": p[2], "there": int(p[3])}
-        elif p[0] in ("switch", "view", "cells", "gusts", "eagle"): out[p[0]] = p[1:]
+        elif p[0] in ("switch", "view", "cells", "gusts", "eagle", "puffs"): out[p[0]] = p[1:]
     return out
 
 
 def p29_boxes(kind, half_cm, up_cm, down_cm=0.0, reach_m=420.0):
-    """the screen's boxes (fractions of the picture) of the live things of a kind in her view: w29_boxes' rule on the peaks' lines"""
+    """the screen's boxes (fractions of the picture) of the live things of a kind in her view: w29_boxes' rule on the peaks' lines (a plume of
+    the snow of our own stands at its middle: half its way downwind)"""
     vs = unreal.WidgetLayoutLibrary.get_viewport_size(G["w"])
     if vs.x <= 0: return []
     cam = G["pc"].player_camera_manager.get_camera_location(); out = []
@@ -16363,7 +16364,8 @@ def step_peaks29():
     and nothing live outside the cone; rd.Peaks29 0 lays nothing. Ok: the snow, a flock and a goat herd (2 or more) in her view, nothing
     ever laid outside the cone (its half and the keep's 30 degrees, 5 more), the first view's things gone once she turned, none with 0,
     a picture, the effects seen, the frame rate with them at least 0.8 of without; the gusts and the bird when their assets are there
-    (else NOT SHOWN, named)"""
+    (else NOT SHOWN, named). The snow is the plumes of our own when no Niagara system is set (PeaksSnowMode29 0): they count as snow, and
+    their instances must be drawn while they are laid (puffs_drawn); the bird's wingbeats are recorded (flapped), not required"""
     g = G["gen"]; res = {"not_shown": []}; ok = False; quiet(True)
     hour0 = g.get_town_hour(); hud = G["pc"].get_hud()
     sw0 = unreal.SystemLibrary.get_console_variable_int_value("rd.Peaks29")
@@ -16390,12 +16392,14 @@ def step_peaks29():
                         "cells_ridge_crag_ledge": [int(st[6]), int(st[7]), int(st[8])], "yaw": yaw, "in_view": [int(st[10]), int(st[11]), int(st[12])]}
         yield from l28_put((sx, sy)); p29_look(yaw); yield from d28_settle()
         # ---- 30 s looking that way
-        most = {}; worst_ang = 0.0; outside = []; g0 = None; t0 = time.time(); reads = 0
+        most = {}; worst_ang = 0.0; outside = []; g0 = None; t0 = time.time(); reads = 0; puffs_most = [0, 0]; flapped = 0
         while time.time() - t0 < 30.0:
             p29_look(yaw)
             L = p29_lines(); reads += 1
             if g0 is None: g0 = int(L["gusts"][0]) if L["gusts"] else 0
             for k_, (live_, inv_) in L["count"].items(): most[k_] = max(most.get(k_, 0), inv_)
+            if len(L["puffs"]) >= 2: puffs_most = [max(puffs_most[0], int(L["puffs"][0])), max(puffs_most[1], int(L["puffs"][1]))]
+            if len(L["eagle"]) >= 7 and L["eagle"][6] == "1": flapped += 1
             for f_ in L["things"]:
                 if not f_["live"]: continue
                 worst_ang = max(worst_ang, f_["ang"])
@@ -16405,6 +16409,8 @@ def step_peaks29():
         res["most_in_view"] = most; res["worst_angle"] = round(worst_ang, 1); res["outside"] = outside[:10]; res["reads"] = reads
         res["made"] = L["made"]; res["cand"] = L["cand"]; res["cells"] = L["cells"]; res["eagle"] = L["eagle"]; res["switch"] = L["switch"]
         res["gusts_heard"] = (int(L["gusts"][0]) if L["gusts"] else 0) - (g0 or 0)
+        res["puffs"] = {"line": L["puffs"], "most_plumes": puffs_most[0], "most_instances": puffs_most[1]}; res["flapped_reads"] = flapped
+        plumes = len(L["puffs"]) >= 4 and L["puffs"][3] == "1"
         first = [f_ for f_ in L["things"] if f_["live"]]
         res["first_view"] = [{"kind": f_["kind"], "d_m": f_["d_m"], "ang": f_["ang"]} for f_ in first]
         # ---- a picture and the effects screened, her body and the HUD hidden
@@ -16412,7 +16418,8 @@ def step_peaks29():
         try:
             p29_look(yaw); yield from rwait(1.5)
             res["shot"] = (yield from shot_wait13("peaks29_view")) is not None
-            bx = p29_boxes("snow", 800.0, 800.0, 100.0) + p29_boxes("crows", 1500.0, 900.0, 900.0)
+            # (a plume reaches about 15 m either side of its middle downwind, up to 12 m over it; a Niagara system's snow its 8 m round)
+            bx = (p29_boxes("snow", 2000.0, 1200.0, 400.0) if plumes else p29_boxes("snow", 800.0, 800.0, 100.0)) + p29_boxes("crows", 1500.0, 900.0, 900.0)
             res["boxes"] = len(bx)
             res["seen"] = (yield from j28_seen("peaks29_seen", "rd.Peaks29", bx)) if bx else {"error": "no box on the screen"}
             # ---- the frame rate with, without and with again (the same place and view)
@@ -16437,15 +16444,17 @@ def step_peaks29():
                          "outside": [{"kind": f_["kind"], "ang": f_["ang"]} for f_ in now_ if f_["ang"] > half + keep + 5.0]}
         s_ = L["sys"]
         def there(k_): return s_.get(k_, {}).get("there", 0) > 0
-        conds = {"snow_system": there("snow"), "crows_system": there("crows"), "goat_kind": there("goat"),
+        conds = {"snow_system": there("snow") or there("snow_puffs"), "crows_system": there("crows"), "goat_kind": there("goat"),
                  "snow_in_view": most.get("snow", 0) >= 1, "flock_in_view": most.get("crows", 0) >= 1, "herd_in_view": most.get("goat", 0) >= 2,
                  "none_outside_cone": not outside, "first_view_gone": not res["turned"]["kept"] and not res["turned"]["outside"],
                  "none_with_0": sum(res.get("off_count", {}).values()) == 0,
                  "shot": bool(res.get("shot")), "seen": bool(res.get("seen", {}).get("seen")),
                  "cost_small": (res["fps"]["with"] or 0) >= 0.8 * (res["fps"]["without"] or 1e9)}
+        if plumes: conds["puffs_drawn"] = puffs_most[0] >= 1 and puffs_most[1] >= puffs_most[0] * 2
         if there("gust"): conds["gusts_heard"] = res["gusts_heard"] >= 1
         else: res["not_shown"].append("gusts: no gust set on the generator (978 peaks found no sound wave for it)")
         if there("eagle"): conds["bird_soaring"] = most.get("eagle", 0) >= 1
+        if not there("eagle_flap"): res["not_shown"].append("the bird's wingbeats: no flap clip on the generator (eagle29 not imported)")
         else: res["not_shown"].append("soaring bird: no mesh on the generator (978 peaks found none)")
         res["not_shown"].append("wolves: counted (most_in_view), not required: a pack is laid by a hash of the gentle cells, 0.35 of them")
         res["failed"] = [k for k, v_ in conds.items() if not v_]
