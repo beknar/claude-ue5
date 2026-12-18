@@ -226,7 +226,7 @@ void ARDDungeonGenerator::MechStartEscape29(FRDMech29& Mc, float Secs)
 			Mc.Water = Wp;
 		}
 	}
-	if (PlayerCombat) PlayerCombat->ShowMessage(FString::Printf(Mc.bFlood ? TEXT("Water pours in! Get out within %d seconds: follow the green lights") : TEXT("The ground shakes and rocks begin to fall! Get out within %d seconds: follow the green lights"), FMath::RoundToInt(Secs)));
+	if (PlayerCombat) PlayerCombat->ShowMessage(Mc.bFlood ? FString::Printf(TEXT("Water pours in! Get out within %d seconds: follow the green lights"), FMath::RoundToInt(Secs)) : FString::Printf(TEXT("The ground shakes and rocks begin to fall! Get out within %d seconds: follow the green lights"), FMath::RoundToInt(Secs)));
 	UE_LOG(LogRDList29q, Log, TEXT("RDMECH29 escape begun at site %d: %.0f s"), Mc.Site, Secs);
 }
 
