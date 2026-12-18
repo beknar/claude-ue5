@@ -18873,6 +18873,18 @@ def rw29_samples(g, new_names):
     return out
 
 
+def rw29_names(s):
+    """a comma-joined list of the game's things as names: a rolled Twin or Volatile potion or ward carries a comma of its own
+    ("Twin Ward#fire+14,pierce+18"), so a piece that is only a type's term ("pierce+18") belongs to the name before it (h29g split
+    them, read "pierce+18" as a thing of no kind and counted one new thing too many against the old ones)"""
+    import re
+    out = []
+    for p in [x for x in str(s).split(",") if x]:
+        if out and "#" in out[-1] and re.fullmatch(r"[a-z]+[+-]\d+", p): out[-1] += "," + p
+        else: out.append(p)
+    return out
+
+
 def rw29_expand(things):
     out = []
     for e in [x for x in things.split(";") if x]:
@@ -18935,7 +18947,7 @@ def step_rewards29():
                     rep, kp = keep[src]
                     vbad = 0
                     for r in drawn:
-                        new = [n for n in r[2].split(",") if n]; after = [n for n in r[3].split(",") if n]
+                        new = rw29_names(r[2]); after = rw29_names(r[3])
                         old_after = after[:len(after) - len(new)]          # (the new things are appended last)
                         if rep == "gold" and gold > 0: ok = int(r[1]) >= math.ceil(gold * kp) and int(r[1]) <= gold
                         else: ok = len(old_after) == max(len(base) - len(new), 0) and int(r[1]) <= gold
@@ -18994,17 +19006,27 @@ def step_rewards29():
             c = cb()
             names = {str(i.get_editor_property("name")) for i in g.get_editor_property("items")} | {str(x).split("|")[1] for x in c.get_inventory_lines() if len(str(x).split("|")) > 1}
             before = {n: c.get_item_count(n) for n in names}
-            log0 = len(list(g.get_reward_log29()))
             G["pawn"].set_actor_location(V(chest["x"] + 110.0, chest["y"], chest["z"] + 100.0), False, True); yield from rwait(0.6)
-            real["f"] = str(g.interact_nearest(G["pawn"].get_actor_location())); yield from rwait(0.8)
-            last = str(g.get_last_reward29()).split("|"); real["last"] = "|".join(last)
-            new = [n for n in (last[3].split(",") if len(last) > 3 else []) if n]
-            k = int(chest["key"]); hk = (k & 0xFFFFFFFF) ^ ((k >> 32) & 0xFFFFFFFF)
+            # (the chest's own reward: keyed by the chest as the game hashes an int64 (GetTypeHash: low + high x 23), read from the log at
+            # once after F (h29g read the last reward 0.8 s later: a point of interest laid round her as the chunks came had drawn since,
+            # and the log, kept to its last 64, had not grown by its count); its line "source|seed|1|new|replaced|gold0|gold|share|biome|tier")
+            k = int(chest["key"]); hk = ((k & 0xFFFFFFFF) + ((k >> 32) & 0xFFFFFFFF) * 23) & 0xFFFFFFFF
+            log_before = [str(x) for x in g.get_reward_log29()]
+            real["f"] = str(g.interact_nearest(G["pawn"].get_actor_location()))
+            mine = []; t0 = time.time()
+            while True:
+                mine = [str(l) for l in g.get_reward_log29() if str(l).startswith(f"place|{hk}|")]
+                if mine or time.time() - t0 > 2.0: break
+                yield from rwait(0.05)
+            last = (mine[-1] if mine else str(g.get_last_reward29())).split("|", 4); real["last"] = "|".join(last)
+            real["log_place"] = len(mine) - sum(1 for l in log_before if l.startswith(f"place|{hk}|"))
+            yield from rwait(0.8)
+            new = rw29_names(last[3]) if len(last) > 3 else []
             got = {}
             for n in set(new):
                 dlt = c.get_item_count(n) - before.get(n, 0); got[n] = dlt
                 if dlt > 0: given[n] = given.get(n, 0) + dlt
-            real.update({"key": k, "seed_want": hk, "new": new, "got": got, "log_grew": len(list(g.get_reward_log29())) - log0,
+            real.update({"key": k, "seed_want": hk, "new": new, "got": got,
                          "kinds": {n: str(g.get_reward_kind_of29(n)) for n in set(new)}, "place_loot": str(g.get_last_place_loot29())})
             # (the same hook at her point in the wilds, the share 1: every reward drawn there)
             hp = G["pawn"].get_actor_location()
@@ -19040,7 +19062,7 @@ def step_rewards29():
              "walls_none": (wl.get("drawn") == 0) if wl.get("in_walls") else "NOT MEASURED (she did not stand inside Brokenspire's walls)",
              "off_none": bool(off) and all(v["drawn"] == 0 and v["changed"] == 0 for v in off.values()),
              "real_found": bool(real.get("kind")),
-             "real_chest": real.get("f") == "container" and len(last) > 3 and last[0] == "place" and last[1] == str(real.get("seed_want")) and real.get("log_grew") == 1,
+             "real_chest": real.get("f") == "container" and len(last) > 3 and last[0] == "place" and last[1] == str(real.get("seed_want")) and real.get("log_place") == 1,
              "real_new_in_pack": bool(real.get("new")) and all(real["got"].get(n, 0) >= real["new"].count(n) for n in set(real["new"]))
                                  and all(k_ in ("potion", "ward", "component", "essence", "blank", "recipe") for k_ in real.get("kinds", {}).values()),
              "wild_point_all": (real.get("wild_point", {}).get("drawn") == 50) if not real.get("wild_point", {}).get("in_walls", True) else "NOT MEASURED (the chest's place inside a town's walls)"}
