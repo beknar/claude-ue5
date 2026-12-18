@@ -1,0 +1,954 @@
+{
+ "_doc": "980 monsters' measures of the kinds of wildfoes29.json (written by the stage)",
+ "kinds": [
+  {
+   "name": "Demon_Horned_Fiend29",
+   "mesh": "/Game/Creatures_10_Pack/Mesh_UE4/SK_Creature_01",
+   "clip_pack": "/Game/Fantasy_Pack/Animations/",
+   "bone_share": 0.986,
+   "raw_cm": 192.0,
+   "scale": 1.146,
+   "height_cm": 220.0,
+   "half_height": 110.0,
+   "radius": 28.0,
+   "clip_speed": 131.3,
+   "walk_speed": 150.4,
+   "sound": "Daemon",
+   "health_factor": 1.1330000162124634,
+   "damage_factor": 1.1330000162124634,
+   "clips": {
+    "idle": "Anim_Idle_Without_Weapon",
+    "walk": "Anim_Walk_Without_Weapon",
+    "attacks": [
+     "Anim_Warrior_Attack_1",
+     "Anim_Warrior_Attack_2",
+     "Anim_Warrior_Attack_5"
+    ],
+    "hit": "Anim_Get_Hit_1_Without_Weapon",
+    "death": "Anim_Dead_1_Without_Weapon",
+    "shot": null
+   },
+   "default_material_slots": []
+  },
+  {
+   "name": "Demon_Ram_Fiend29",
+   "mesh": "/Game/Creatures_10_Pack/Mesh_UE4/SK_Creature_02",
+   "clip_pack": "/Game/Fantasy_Pack/Animations/",
+   "bone_share": 0.986,
+   "raw_cm": 185.7,
+   "scale": 1.239,
+   "height_cm": 230.0,
+   "half_height": 115.0,
+   "radius": 28.0,
+   "clip_speed": 131.3,
+   "walk_speed": 162.6,
+   "sound": "Daemon",
+   "health_factor": 1.1330000162124634,
+   "damage_factor": 1.1330000162124634,
+   "clips": {
+    "idle": "Anim_Idle_2_Without_Weapon",
+    "walk": "Anim_Walk_Without_Weapon",
+    "attacks": [
+     "Anim_Warrior_Attack_3",
+     "Anim_Warrior_Attack_4",
+     "Anim_Warrior_Attack_6"
+    ],
+    "hit": "Anim_Get_Hit_2_Without_Weapon",
+    "death": "Anim_Dead_2_Without_Weapon",
+    "shot": null
+   },
+   "default_material_slots": []
+  },
+  {
+   "name": "Demon_Tendril_Fiend29",
+   "mesh": "/Game/Creatures_10_Pack/Mesh_UE4/SK_Creature_03",
+   "clip_pack": "/Game/Fantasy_Pack/Animations/",
+   "bone_share": 0.986,
+   "raw_cm": 186.2,
+   "scale": 1.182,
+   "height_cm": 220.0,
+   "half_height": 110.0,
+   "radius": 28.0,
+   "clip_speed": 131.3,
+   "walk_speed": 155.1,
+   "sound": "Daemon",
+   "health_factor": 1.1330000162124634,
+   "damage_factor": 1.1330000162124634,
+   "clips": {
+    "idle": "Anim_Idle_Without_Weapon",
+    "walk": "Anim_Walk_Without_Weapon",
+    "attacks": [
+     "Anim_Warrior_Attack_1",
+     "Anim_Warrior_Attack_2",
+     "Anim_Warrior_Attack_5"
+    ],
+    "hit": "Anim_Get_Hit_1_Without_Weapon",
+    "death": "Anim_Dead_1_Without_Weapon",
+    "shot": null
+   },
+   "default_material_slots": []
+  },
+  {
+   "name": "Demon_Scythe_Fiend29",
+   "mesh": "/Game/Creatures_10_Pack/Mesh_UE4/SK_Creature_04",
+   "clip_pack": "/Game/Fantasy_Pack/Animations/",
+   "bone_share": 0.986,
+   "raw_cm": 198.5,
+   "scale": 1.209,
+   "height_cm": 240.0,
+   "half_height": 120.0,
+   "radius": 28.0,
+   "clip_speed": 141.9,
+   "walk_speed": 171.6,
+   "sound": "Daemon",
+   "health_factor": 1.1330000162124634,
+   "damage_factor": 1.246000051498413,
+   "clips": {
+    "idle": "Anim_Warrior_Idle",
+    "walk": "Anim_Warrior_Walk",
+    "attacks": [
+     "Anim_Warrior_Attack_1",
+     "Anim_Warrior_Attack_7",
+     "Anim_Warrior_Attack_8"
+    ],
+    "hit": "Anim_Warrior_Get_Hit_1",
+    "death": "Anim_Warrior_Dead_1",
+    "shot": null
+   },
+   "default_material_slots": []
+  },
+  {
+   "name": "Demon_Blade_Fiend29",
+   "mesh": "/Game/Creatures_10_Pack/Mesh_UE4/SK_Creature_05",
+   "clip_pack": "/Game/Fantasy_Pack/Animations/",
+   "bone_share": 0.986,
+   "raw_cm": 184.3,
+   "scale": 1.248,
+   "height_cm": 230.0,
+   "half_height": 115.0,
+   "radius": 32.4,
+   "clip_speed": 141.9,
+   "walk_speed": 177.2,
+   "sound": "Daemon",
+   "health_factor": 1.1330000162124634,
+   "damage_factor": 1.246000051498413,
+   "clips": {
+    "idle": "Anim_Warrior_Idle",
+    "walk": "Anim_Warrior_Walk",
+    "attacks": [
+     "Anim_Warrior_Attack_2",
+     "Anim_Warrior_Attack_3",
+     "Anim_Warrior_Attack_6"
+    ],
+    "hit": "Anim_Warrior_Get_Hit_2",
+    "death": "Anim_Warrior_Dead_2",
+    "shot": null
+   },
+   "default_material_slots": []
+  },
+  {
+   "name": "Demon_Bloated_Fiend29",
+   "mesh": "/Game/Creatures_10_Pack/Mesh_UE4/SK_Creature_06",
+   "clip_pack": "/Game/Fantasy_Pack/Animations/",
+   "bone_share": 0.986,
+   "raw_cm": 205.7,
+   "scale": 1.118,
+   "height_cm": 230.0,
+   "half_height": 115.0,
+   "radius": 29.4,
+   "clip_speed": 131.3,
+   "walk_speed": 146.8,
+   "sound": "Daemon",
+   "health_factor": 1.3600000143051147,
+   "damage_factor": 1.0199999809265137,
+   "clips": {
+    "idle": "Anim_Idle_2_Without_Weapon",
+    "walk": "Anim_Walk_Without_Weapon",
+    "attacks": [
+     "Anim_Warrior_Attack_3",
+     "Anim_Warrior_Attack_4",
+     "Anim_Warrior_Attack_6"
+    ],
+    "hit": "Anim_Get_Hit_2_Without_Weapon",
+    "death": "Anim_Dead_2_Without_Weapon",
+    "shot": null
+   },
+   "default_material_slots": []
+  },
+  {
+   "name": "Demon_Imp29",
+   "mesh": "/Game/Creatures_10_Pack/Mesh_UE4/SK_Creature_07",
+   "clip_pack": "/Game/Fantasy_Pack/Animations/",
+   "bone_share": 0.986,
+   "raw_cm": 188.1,
+   "scale": 0.691,
+   "height_cm": 130.0,
+   "half_height": 65.0,
+   "radius": 28.0,
+   "clip_speed": 131.3,
+   "walk_speed": 90.7,
+   "sound": "Daemon",
+   "health_factor": 0.746999979019165,
+   "damage_factor": 0.8539999723434448,
+   "clips": {
+    "idle": "Anim_Idle_Without_Weapon",
+    "walk": "Anim_Walk_Without_Weapon",
+    "attacks": [
+     "Anim_Warrior_Attack_1",
+     "Anim_Warrior_Attack_2",
+     "Anim_Warrior_Attack_5"
+    ],
+    "hit": "Anim_Get_Hit_1_Without_Weapon",
+    "death": "Anim_Dead_1_Without_Weapon",
+    "shot": "Anim_Warrior_Attack_2"
+   },
+   "default_material_slots": []
+  },
+  {
+   "name": "Demon_Crowned_Fiend29",
+   "mesh": "/Game/Creatures_10_Pack/Mesh_UE4/SK_Creature_08",
+   "clip_pack": "/Game/Fantasy_Pack/Animations/",
+   "bone_share": 0.986,
+   "raw_cm": 190.8,
+   "scale": 1.31,
+   "height_cm": 250.0,
+   "half_height": 125.0,
+   "radius": 28.0,
+   "clip_speed": 141.9,
+   "walk_speed": 185.9,
+   "sound": "Daemon",
+   "health_factor": 1.3600000143051147,
+   "damage_factor": 1.246000051498413,
+   "clips": {
+    "idle": "Anim_Warrior_Idle",
+    "walk": "Anim_Warrior_Walk",
+    "attacks": [
+     "Anim_Warrior_Attack_1",
+     "Anim_Warrior_Attack_7",
+     "Anim_Warrior_Attack_8"
+    ],
+    "hit": "Anim_Warrior_Get_Hit_1",
+    "death": "Anim_Warrior_Dead_1",
+    "shot": null
+   },
+   "default_material_slots": []
+  },
+  {
+   "name": "Demon_Medusa_Fiend29",
+   "mesh": "/Game/Creatures_10_Pack/Mesh_UE4/SK_Creature_09",
+   "clip_pack": "/Game/Fantasy_Pack/Animations/",
+   "bone_share": 0.986,
+   "raw_cm": 186.1,
+   "scale": 1.182,
+   "height_cm": 220.0,
+   "half_height": 110.0,
+   "radius": 31.3,
+   "clip_speed": 131.3,
+   "walk_speed": 155.1,
+   "sound": "Daemon",
+   "health_factor": 0.9629999995231628,
+   "damage_factor": 1.1330000162124634,
+   "clips": {
+    "idle": "Anim_Idle_2_Without_Weapon",
+    "walk": "Anim_Walk_Without_Weapon",
+    "attacks": [
+     "Anim_Warrior_Attack_3",
+     "Anim_Warrior_Attack_4",
+     "Anim_Warrior_Attack_6"
+    ],
+    "hit": "Anim_Get_Hit_2_Without_Weapon",
+    "death": "Anim_Dead_2_Without_Weapon",
+    "shot": "Anim_Warrior_Attack_3"
+   },
+   "default_material_slots": []
+  },
+  {
+   "name": "Demon_Skull_Fiend29",
+   "mesh": "/Game/Creatures_10_Pack/Mesh_UE4/SK_Creature_10",
+   "clip_pack": "/Game/Fantasy_Pack/Animations/",
+   "bone_share": 0.986,
+   "raw_cm": 189.9,
+   "scale": 1.159,
+   "height_cm": 220.0,
+   "half_height": 110.0,
+   "radius": 28.0,
+   "clip_speed": 131.3,
+   "walk_speed": 152.1,
+   "sound": "Daemon",
+   "health_factor": 1.1330000162124634,
+   "damage_factor": 1.1330000162124634,
+   "clips": {
+    "idle": "Anim_Idle_Without_Weapon",
+    "walk": "Anim_Walk_Without_Weapon",
+    "attacks": [
+     "Anim_Warrior_Attack_1",
+     "Anim_Warrior_Attack_2",
+     "Anim_Warrior_Attack_5"
+    ],
+    "hit": "Anim_Get_Hit_1_Without_Weapon",
+    "death": "Anim_Dead_1_Without_Weapon",
+    "shot": null
+   },
+   "default_material_slots": []
+  },
+  {
+   "name": "Demon_Lord29",
+   "mesh": "/Game/Fantasy_Enemies_Pack/Meshes/Demon/Mesh_UE4/Full/SK_Demon_Full",
+   "clip_pack": "/Game/Fantasy_Pack/Animations/",
+   "bone_share": 0.986,
+   "raw_cm": 201.6,
+   "scale": 1.587,
+   "height_cm": 320.0,
+   "half_height": 160.0,
+   "radius": 52.4,
+   "clip_speed": 141.9,
+   "walk_speed": 220.0,
+   "sound": "Daemon",
+   "health_factor": 1.156000018119812,
+   "damage_factor": 1.156000018119812,
+   "clips": {
+    "idle": "Anim_Warrior_Idle",
+    "walk": "Anim_Warrior_Walk",
+    "attacks": [
+     "Anim_Warrior_Attack_2",
+     "Anim_Warrior_Attack_3",
+     "Anim_Warrior_Attack_6"
+    ],
+    "hit": "Anim_Warrior_Get_Hit_2",
+    "death": "Anim_Warrior_Dead_2",
+    "shot": null
+   },
+   "default_material_slots": []
+  },
+  {
+   "name": "Demon_Lava_Devil29",
+   "mesh": "/Game/Fantasy_Enemies_Pack/Meshes/Devil/Mesh_UE4/Full/SK_Devil_Full",
+   "clip_pack": "/Game/Fantasy_Pack/Animations/",
+   "bone_share": 0.986,
+   "raw_cm": 196.9,
+   "scale": 1.27,
+   "height_cm": 250.0,
+   "half_height": 125.0,
+   "radius": 42.4,
+   "clip_speed": 141.9,
+   "walk_speed": 180.2,
+   "sound": "Daemon",
+   "health_factor": 1.1330000162124634,
+   "damage_factor": 1.1330000162124634,
+   "clips": {
+    "idle": "Anim_Warrior_Idle",
+    "walk": "Anim_Warrior_Walk",
+    "attacks": [
+     "Anim_Warrior_Attack_1",
+     "Anim_Warrior_Attack_7",
+     "Anim_Warrior_Attack_8"
+    ],
+    "hit": "Anim_Warrior_Get_Hit_1",
+    "death": "Anim_Warrior_Dead_1",
+    "shot": "Anim_Warrior_Attack_8"
+   },
+   "default_material_slots": []
+  },
+  {
+   "name": "Demon_Befouler29",
+   "mesh": "/Game/Fantasy_Enemies_Pack/Meshes/Befouler/Mesh_UE4/Full/SK_Befouler_Full_01",
+   "clip_pack": "/Game/Fantasy_Pack/Animations/",
+   "bone_share": 0.986,
+   "raw_cm": 200.1,
+   "scale": 1.299,
+   "height_cm": 260.0,
+   "half_height": 130.0,
+   "radius": 65.0,
+   "clip_speed": 131.3,
+   "walk_speed": 170.5,
+   "sound": "Daemon",
+   "health_factor": 1.3600000143051147,
+   "damage_factor": 1.1330000162124634,
+   "clips": {
+    "idle": "Anim_Idle_2_Without_Weapon",
+    "walk": "Anim_Walk_Without_Weapon",
+    "attacks": [
+     "Anim_Warrior_Attack_3",
+     "Anim_Warrior_Attack_4",
+     "Anim_Warrior_Attack_6"
+    ],
+    "hit": "Anim_Get_Hit_2_Without_Weapon",
+    "death": "Anim_Dead_2_Without_Weapon",
+    "shot": "Anim_Warrior_Attack_3"
+   },
+   "default_material_slots": []
+  },
+  {
+   "name": "Hell_Executioner29",
+   "mesh": "/Game/Fantasy_Enemies_Pack/Meshes/Executioner/Mesh_UE4/Full/SK_Executioner_Full",
+   "clip_pack": "/Game/Fantasy_Pack/Animations/",
+   "bone_share": 0.986,
+   "raw_cm": 184.6,
+   "scale": 1.246,
+   "height_cm": 230.0,
+   "half_height": 115.0,
+   "radius": 42.9,
+   "clip_speed": 141.9,
+   "walk_speed": 176.8,
+   "sound": "Daemon",
+   "health_factor": 1.1330000162124634,
+   "damage_factor": 1.3029999732971191,
+   "clips": {
+    "idle": "Anim_Warrior_Idle",
+    "walk": "Anim_Warrior_Walk",
+    "attacks": [
+     "Anim_Warrior_Attack_2",
+     "Anim_Warrior_Attack_3",
+     "Anim_Warrior_Attack_6"
+    ],
+    "hit": "Anim_Warrior_Get_Hit_2",
+    "death": "Anim_Warrior_Dead_2",
+    "shot": null
+   },
+   "default_material_slots": []
+  },
+  {
+   "name": "Hellborn_Warlord29",
+   "mesh": "/Game/SculptiqStudios/HellbornWarlord/Meshes/SK_HellbornWarlord_1",
+   "clip_pack": "/Game/SculptiqStudios/HellbornWarlord/Animations",
+   "raw_cm": 207.2,
+   "scale": 1.255,
+   "height_cm": 260.0,
+   "half_height": 130.0,
+   "radius": 33.4,
+   "clip_speed": 115.2,
+   "walk_speed": 144.5,
+   "sound": "Daemon",
+   "health_factor": 1.4160000085830688,
+   "damage_factor": 1.3029999732971191,
+   "clips": {
+    "idle": "AS_Idle02",
+    "walk": "AS_Walk01",
+    "attacks": [
+     "AS_Attack01",
+     "AS_Attack02",
+     "AS_Attack03"
+    ],
+    "hit": "AS_Hit01",
+    "death": "AS_Death01",
+    "shot": null
+   },
+   "default_material_slots": []
+  },
+  {
+   "name": "Infernal_Skeleton_King29",
+   "mesh": "/Game/SculptiqStudios/InfernalSkeletons/King/Meshes/SKM_InfernalKing",
+   "clip_pack": "/Game/SculptiqStudios/InfernalSkeletons/King/Animations",
+   "raw_cm": 214.7,
+   "scale": 1.118,
+   "height_cm": 240.0,
+   "half_height": 120.0,
+   "radius": 28.0,
+   "clip_speed": 115.2,
+   "walk_speed": 128.7,
+   "sound": "Daemon",
+   "health_factor": 1.3600000143051147,
+   "damage_factor": 1.1330000162124634,
+   "clips": {
+    "idle": "AS_Idle02",
+    "walk": "AS_Walk01",
+    "attacks": [
+     "AS_Attack01",
+     "AS_Attack03",
+     "AS_Attack04"
+    ],
+    "hit": "AS_Hit01",
+    "death": "AS_Death02",
+    "shot": null
+   },
+   "default_material_slots": []
+  },
+  {
+   "name": "Infernal_Skeleton_Archmage29",
+   "mesh": "/Game/SculptiqStudios/InfernalSkeletons/Archmage/Meshes/SKM_InfernalArchmage",
+   "clip_pack": "/Game/SculptiqStudios/InfernalSkeletons/Archmage/Animations",
+   "raw_cm": 205.9,
+   "scale": 1.093,
+   "height_cm": 225.0,
+   "half_height": 112.5,
+   "radius": 28.0,
+   "clip_speed": 115.2,
+   "walk_speed": 125.8,
+   "sound": "Daemon",
+   "health_factor": 1.2000000476837158,
+   "damage_factor": 1.2000000476837158,
+   "clips": {
+    "idle": "AS_Idle02",
+    "walk": "AS_Walk01",
+    "attacks": [
+     "AS_Attack01",
+     "AS_Attack02",
+     "AS_Attack03"
+    ],
+    "hit": "AS_Hit01",
+    "death": "AS_Death01",
+    "shot": "AS_Attack02"
+   },
+   "default_material_slots": []
+  },
+  {
+   "name": "Infernal_Skeleton_Destroyer29",
+   "mesh": "/Game/SculptiqStudios/InfernalSkeletons/Destroyer/Meshes/SKM_InfernalDestroyer",
+   "clip_pack": "/Game/SculptiqStudios/InfernalSkeletons/Destroyer/Animations",
+   "raw_cm": 208.4,
+   "scale": 1.248,
+   "height_cm": 260.0,
+   "half_height": 130.0,
+   "radius": 28.0,
+   "clip_speed": 115.2,
+   "walk_speed": 143.7,
+   "sound": "Daemon",
+   "health_factor": 1.3600000143051147,
+   "damage_factor": 1.246000051498413,
+   "clips": {
+    "idle": "AS_Idle02",
+    "walk": "AS_Walk01",
+    "attacks": [
+     "AS_Attack01",
+     "AS_Attack03",
+     "AS_Attack04"
+    ],
+    "hit": "AS_Hit01",
+    "death": "AS_Death02",
+    "shot": null
+   },
+   "default_material_slots": []
+  },
+  {
+   "name": "Infernal_Skeleton_Voidheart29",
+   "mesh": "/Game/SculptiqStudios/InfernalSkeletons/Voidheart/Meshes/SKM_InfernalVoidheart",
+   "clip_pack": "/Game/SculptiqStudios/InfernalSkeletons/Voidheart/Animations",
+   "raw_cm": 206.5,
+   "scale": 1.138,
+   "height_cm": 235.0,
+   "half_height": 117.5,
+   "radius": 28.0,
+   "clip_speed": 115.2,
+   "walk_speed": 131.1,
+   "sound": "Daemon",
+   "health_factor": 1.2000000476837158,
+   "damage_factor": 1.2000000476837158,
+   "clips": {
+    "idle": "AS_Idle02",
+    "walk": "AS_Walk01",
+    "attacks": [
+     "AS_Attack01",
+     "AS_Attack02",
+     "AS_Attack03"
+    ],
+    "hit": "AS_Hit01",
+    "death": "AS_Death01",
+    "shot": "AS_Attack03"
+   },
+   "default_material_slots": []
+  },
+  {
+   "name": "Insect_Beetle_Warrior29",
+   "mesh": "/Game/Creatures_Insects_Pack/Mesh/SK_Creature_Insect_01",
+   "clip_pack": "/Game/Fantasy_Pack/Animations/",
+   "bone_share": 0.812,
+   "raw_cm": 213.3,
+   "scale": 1.031,
+   "height_cm": 220.0,
+   "half_height": 110.0,
+   "radius": 33.6,
+   "clip_speed": 141.9,
+   "walk_speed": 146.4,
+   "sound": "Horned",
+   "health_factor": 1.2519999742507935,
+   "damage_factor": 1.1380000114440918,
+   "clips": {
+    "idle": "Anim_Warrior_Idle",
+    "walk": "Anim_Warrior_Walk",
+    "attacks": [
+     "Anim_Warrior_Attack_1",
+     "Anim_Warrior_Attack_7",
+     "Anim_Warrior_Attack_8"
+    ],
+    "hit": "Anim_Warrior_Get_Hit_1",
+    "death": "Anim_Warrior_Dead_1",
+    "shot": null
+   },
+   "default_material_slots": []
+  },
+  {
+   "name": "Insect_Locust29",
+   "mesh": "/Game/Creatures_Insects_Pack/Mesh/SK_Creature_Insect_02",
+   "clip_pack": "/Game/Fantasy_Pack/Animations/",
+   "bone_share": 0.812,
+   "raw_cm": 222.7,
+   "scale": 0.943,
+   "height_cm": 210.0,
+   "half_height": 105.0,
+   "radius": 29.9,
+   "clip_speed": 131.3,
+   "walk_speed": 123.8,
+   "sound": "Horned",
+   "health_factor": 1.0240000486373901,
+   "damage_factor": 1.1380000114440918,
+   "clips": {
+    "idle": "Anim_Idle_Without_Weapon",
+    "walk": "Anim_Walk_Without_Weapon",
+    "attacks": [
+     "Anim_Warrior_Attack_1",
+     "Anim_Warrior_Attack_2",
+     "Anim_Warrior_Attack_5"
+    ],
+    "hit": "Anim_Get_Hit_1_Without_Weapon",
+    "death": "Anim_Dead_1_Without_Weapon",
+    "shot": null
+   },
+   "default_material_slots": []
+  },
+  {
+   "name": "Insect_Carapace_Reaper29",
+   "mesh": "/Game/Creatures_Insects_Pack/Mesh/SK_Creature_Insect_03",
+   "clip_pack": "/Game/Fantasy_Pack/Animations/",
+   "bone_share": 0.812,
+   "raw_cm": 185.7,
+   "scale": 1.292,
+   "height_cm": 240.0,
+   "half_height": 120.0,
+   "radius": 30.1,
+   "clip_speed": 141.9,
+   "walk_speed": 183.4,
+   "sound": "Horned",
+   "health_factor": 1.1380000114440918,
+   "damage_factor": 1.2519999742507935,
+   "clips": {
+    "idle": "Anim_Warrior_Idle",
+    "walk": "Anim_Warrior_Walk",
+    "attacks": [
+     "Anim_Warrior_Attack_2",
+     "Anim_Warrior_Attack_3",
+     "Anim_Warrior_Attack_6"
+    ],
+    "hit": "Anim_Warrior_Get_Hit_2",
+    "death": "Anim_Warrior_Dead_2",
+    "shot": null
+   },
+   "default_material_slots": []
+  },
+  {
+   "name": "Insect_Antlered_Caster29",
+   "mesh": "/Game/Creatures_Insects_Pack/Mesh/SK_Creature_Insect_04",
+   "clip_pack": "/Game/Fantasy_Pack/Animations/",
+   "bone_share": 0.812,
+   "raw_cm": 206.0,
+   "scale": 1.068,
+   "height_cm": 220.0,
+   "half_height": 110.0,
+   "radius": 28.0,
+   "clip_speed": 131.3,
+   "walk_speed": 140.2,
+   "sound": "Horned",
+   "health_factor": 0.9670000076293945,
+   "damage_factor": 1.1380000114440918,
+   "clips": {
+    "idle": "Anim_Idle_2_Without_Weapon",
+    "walk": "Anim_Walk_Without_Weapon",
+    "attacks": [
+     "Anim_Warrior_Attack_3",
+     "Anim_Warrior_Attack_4",
+     "Anim_Warrior_Attack_6"
+    ],
+    "hit": "Anim_Get_Hit_2_Without_Weapon",
+    "death": "Anim_Dead_2_Without_Weapon",
+    "shot": "Anim_Warrior_Attack_3"
+   },
+   "default_material_slots": []
+  },
+  {
+   "name": "Insect_Mantis29",
+   "mesh": "/Game/Creatures_Insects_Pack/Mesh/SK_Creature_Insect_05",
+   "clip_pack": "/Game/Fantasy_Pack/Animations/",
+   "bone_share": 0.812,
+   "raw_cm": 217.6,
+   "scale": 1.057,
+   "height_cm": 230.0,
+   "half_height": 115.0,
+   "radius": 31.2,
+   "clip_speed": 141.9,
+   "walk_speed": 150.0,
+   "sound": "Horned",
+   "health_factor": 1.1380000114440918,
+   "damage_factor": 1.2519999742507935,
+   "clips": {
+    "idle": "Anim_Warrior_Idle",
+    "walk": "Anim_Warrior_Walk",
+    "attacks": [
+     "Anim_Warrior_Attack_1",
+     "Anim_Warrior_Attack_7",
+     "Anim_Warrior_Attack_8"
+    ],
+    "hit": "Anim_Warrior_Get_Hit_1",
+    "death": "Anim_Warrior_Dead_1",
+    "shot": null
+   },
+   "default_material_slots": []
+  },
+  {
+   "name": "Mutant_Horn_Growth29",
+   "mesh": "/Game/Humanoid_Creatures/Mesh/SK_Creature_01",
+   "clip_pack": "/Game/Fantasy_Pack/Animations/",
+   "bone_share": 1.0,
+   "raw_cm": 228.4,
+   "scale": 0.876,
+   "height_cm": 200.0,
+   "half_height": 100.0,
+   "radius": 28.0,
+   "clip_speed": 131.3,
+   "walk_speed": 114.9,
+   "sound": "Mutant",
+   "health_factor": 1.0889999866485596,
+   "damage_factor": 1.0889999866485596,
+   "clips": {
+    "idle": "Anim_Idle_Without_Weapon",
+    "walk": "Anim_Walk_Without_Weapon",
+    "attacks": [
+     "Anim_Warrior_Attack_1",
+     "Anim_Warrior_Attack_2",
+     "Anim_Warrior_Attack_5"
+    ],
+    "hit": "Anim_Get_Hit_1_Without_Weapon",
+    "death": "Anim_Dead_1_Without_Weapon",
+    "shot": null
+   },
+   "default_material_slots": []
+  },
+  {
+   "name": "Mutant_Tentacle_Head29",
+   "mesh": "/Game/Humanoid_Creatures/Mesh/SK_Creature_02",
+   "clip_pack": "/Game/Fantasy_Pack/Animations/",
+   "bone_share": 1.0,
+   "raw_cm": 207.9,
+   "scale": 0.986,
+   "height_cm": 205.0,
+   "half_height": 102.5,
+   "radius": 28.2,
+   "clip_speed": 141.9,
+   "walk_speed": 139.9,
+   "sound": "Mutant",
+   "health_factor": 1.0889999866485596,
+   "damage_factor": 1.0889999866485596,
+   "clips": {
+    "idle": "Anim_Warrior_Idle",
+    "walk": "Anim_Warrior_Walk",
+    "attacks": [
+     "Anim_Warrior_Attack_1",
+     "Anim_Warrior_Attack_7",
+     "Anim_Warrior_Attack_8"
+    ],
+    "hit": "Anim_Warrior_Get_Hit_1",
+    "death": "Anim_Warrior_Dead_1",
+    "shot": null
+   },
+   "default_material_slots": []
+  },
+  {
+   "name": "Mutant_Pustule29",
+   "mesh": "/Game/Humanoid_Creatures/Mesh/SK_Creature_03",
+   "clip_pack": "/Game/Fantasy_Pack/Animations/",
+   "bone_share": 1.0,
+   "raw_cm": 188.7,
+   "scale": 1.033,
+   "height_cm": 195.0,
+   "half_height": 97.5,
+   "radius": 28.0,
+   "clip_speed": 131.3,
+   "walk_speed": 135.6,
+   "sound": "Mutant",
+   "health_factor": 0.9800000190734863,
+   "damage_factor": 1.0889999866485596,
+   "clips": {
+    "idle": "Anim_Idle_2_Without_Weapon",
+    "walk": "Anim_Walk_Without_Weapon",
+    "attacks": [
+     "Anim_Warrior_Attack_3",
+     "Anim_Warrior_Attack_4",
+     "Anim_Warrior_Attack_6"
+    ],
+    "hit": "Anim_Get_Hit_2_Without_Weapon",
+    "death": "Anim_Dead_2_Without_Weapon",
+    "shot": "Anim_Warrior_Attack_4"
+   },
+   "default_material_slots": []
+  },
+  {
+   "name": "Mutant_Tumour29",
+   "mesh": "/Game/Humanoid_Creatures/Mesh/SK_Creature_04",
+   "clip_pack": "/Game/Fantasy_Pack/Animations/",
+   "bone_share": 1.0,
+   "raw_cm": 203.5,
+   "scale": 0.983,
+   "height_cm": 200.0,
+   "half_height": 100.0,
+   "radius": 33.4,
+   "clip_speed": 131.3,
+   "walk_speed": 129.0,
+   "sound": "Mutant",
+   "health_factor": 1.2519999742507935,
+   "damage_factor": 1.0889999866485596,
+   "clips": {
+    "idle": "Anim_Idle_2_Without_Weapon",
+    "walk": "Anim_Walk_Without_Weapon",
+    "attacks": [
+     "Anim_Warrior_Attack_3",
+     "Anim_Warrior_Attack_4",
+     "Anim_Warrior_Attack_6"
+    ],
+    "hit": "Anim_Get_Hit_2_Without_Weapon",
+    "death": "Anim_Dead_2_Without_Weapon",
+    "shot": null
+   },
+   "default_material_slots": []
+  },
+  {
+   "name": "Mutant_Lurker29",
+   "mesh": "/Game/Humanoid_Creatures/Mesh/SK_Creature_05",
+   "clip_pack": "/Game/Fantasy_Pack/Animations/",
+   "bone_share": 1.0,
+   "raw_cm": 185.9,
+   "scale": 1.103,
+   "height_cm": 205.0,
+   "half_height": 102.5,
+   "radius": 28.0,
+   "clip_speed": 131.3,
+   "walk_speed": 144.8,
+   "sound": "Mutant",
+   "health_factor": 1.0889999866485596,
+   "damage_factor": 1.1979999542236328,
+   "clips": {
+    "idle": "Anim_Idle_Without_Weapon",
+    "walk": "Anim_Walk_Without_Weapon",
+    "attacks": [
+     "Anim_Warrior_Attack_1",
+     "Anim_Warrior_Attack_2",
+     "Anim_Warrior_Attack_5"
+    ],
+    "hit": "Anim_Get_Hit_1_Without_Weapon",
+    "death": "Anim_Dead_1_Without_Weapon",
+    "shot": null
+   },
+   "default_material_slots": []
+  },
+  {
+   "name": "Werewolf29",
+   "mesh": "/Game/Fantasy_Pack/Characters/Werewolf/Mesh/SK_Werewolf_Full_01",
+   "clip_pack": "/Game/Fantasy_Pack/Animations/",
+   "raw_cm": 191.4,
+   "scale": 1.254,
+   "height_cm": 240.0,
+   "half_height": 120.0,
+   "radius": 28.0,
+   "clip_speed": 131.3,
+   "walk_speed": 164.6,
+   "sound": "Horned",
+   "health_factor": 1.2879999876022339,
+   "damage_factor": 1.2319999933242798,
+   "clips": {
+    "idle": "Anim_Idle_Without_Weapon",
+    "walk": "Anim_Walk_Without_Weapon",
+    "attacks": [
+     "Anim_Warrior_Attack_1",
+     "Anim_Warrior_Attack_2",
+     "Anim_Warrior_Attack_5"
+    ],
+    "hit": "Anim_Get_Hit_1_Without_Weapon",
+    "death": "Anim_Dead_1_Without_Weapon",
+    "shot": null
+   },
+   "default_material_slots": []
+  },
+  {
+   "name": "Possessed_Nun29",
+   "mesh": "/Game/SculptiqStudios/DualForm_PossessedNun/Meshes/SKM_Nun",
+   "clip_pack": "/Game/SculptiqStudios/DualForm_PossessedNun/Animations",
+   "raw_cm": 184.6,
+   "scale": 0.975,
+   "height_cm": 180.0,
+   "half_height": 90.0,
+   "radius": 28.0,
+   "clip_speed": 115.2,
+   "walk_speed": 112.3,
+   "sound": "Horned",
+   "health_factor": 1.0,
+   "damage_factor": 1.0,
+   "clips": {
+    "idle": "AS_Idle01",
+    "walk": "AS_Walk01",
+    "attacks": [
+     "AS_Attack01",
+     "AS_Attack02",
+     "AS_Attack03"
+    ],
+    "hit": "AS_Hit01",
+    "death": "AS_Death01",
+    "shot": "AS_Scream"
+   },
+   "default_material_slots": []
+  },
+  {
+   "name": "Skeleton_Death_Knight29",
+   "mesh": "/Game/SculptiqStudios/InfernalSkeletons/DeathKnight/Meshes/SKM_InfernalDeathKnight",
+   "clip_pack": "/Game/SculptiqStudios/InfernalSkeletons/DeathKnight/Animations",
+   "raw_cm": 208.0,
+   "scale": 1.106,
+   "height_cm": 230.0,
+   "half_height": 115.0,
+   "radius": 28.0,
+   "clip_speed": 115.2,
+   "walk_speed": 127.3,
+   "sound": "Horned",
+   "health_factor": 1.0670000314712524,
+   "damage_factor": 0.9779999852180481,
+   "clips": {
+    "idle": "AS_Idle02",
+    "walk": "AS_Walk01",
+    "attacks": [
+     "AS_Attack01",
+     "AS_Attack03",
+     "AS_Attack04"
+    ],
+    "hit": "AS_Hit01",
+    "death": "AS_Death02",
+    "shot": null
+   },
+   "default_material_slots": []
+  },
+  {
+   "name": "Fire_Dragon29",
+   "mesh": "/Game/Animals_Pack/Mesh/Fantasy_Dragon/SK_Fantasy_Dragon_Full",
+   "clip_pack": "/Game/Animals_Pack/Animations/Fantasy_Dragon/",
+   "raw_cm": 307.7,
+   "scale": 1.04,
+   "height_cm": 320.0,
+   "half_height": 160.0,
+   "radius": 90.0,
+   "clip_speed": 298.4,
+   "walk_speed": 220.0,
+   "sound": "Troll",
+   "health_factor": 1.0399999618530273,
+   "damage_factor": 1.0399999618530273,
+   "clips": {
+    "idle": "Anim_Fantasy_Dragon_Set_01_Idle_01",
+    "walk": "Anim_Fantasy_Dragon_Set_01_Walk",
+    "attacks": [
+     "Anim_Fantasy_Dragon_Set_01_Attack_01",
+     "Anim_Fantasy_Dragon_Set_01_Attack_02",
+     "Anim_Fantasy_Dragon_Set_01_Attack_03"
+    ],
+    "hit": "Anim_Fantasy_Dragon_Set_01_Get_Hit_01",
+    "death": "Anim_Fantasy_Dragon_Set_01_Dead",
+    "shot": "Anim_Fantasy_Dragon_Set_02_Attack_Fire"
+   },
+   "default_material_slots": []
+  }
+ ],
+ "dropped": []
+}
