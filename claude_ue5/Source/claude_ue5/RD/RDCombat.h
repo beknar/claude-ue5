@@ -1027,9 +1027,12 @@ public:
 	{
 		return FString::Printf(TEXT("%d|%.1f|%.2f"), FallsHurt, LastFallDrop, LastFallDamage);
 	}
+	/** (the list of 2026-12-17, PR 5's test: a teleport is no fall) she was put somewhere: the fall under way, if any, starts where she is now */
+	void ForgetFall() { bInAir = false; AirTopZ = 0.f; bFallZSeen29 = false; }
 private:
 	bool bInAir = false;
 	float AirTopZ = 0.f, LastFallDrop = 0.f, LastFallDamage = 0.f;
+	float LastFallZ29 = 0.f; bool bFallZSeen29 = false;
 	int32 FallsHurt = 0;
 	void TickFallDamage();
 	FName SlashWith;

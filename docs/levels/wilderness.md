@@ -1501,3 +1501,12 @@ Its fourteenth PR (`979_damage29.py types` on `brokenspire` with every map of th
 
 - **In the wilds**: brokenspire's monster kinds take `monster_types29.json`'s types (the caves copy them as text: `979 types` runs before `935` and `945 level`); the wilds' people's blows on her are blunt; the town guards' and the militia's swords slash; a bolt of lightning is lightning.
 - **Measured** (`888 types29 -Light`, round h29b, `test_h29b.json`, the Warrior on the wilds' ground, on the list's test build): nothing untyped on `brokenspire`; her dagger on a Rat laid as the wilds lay it logged Pierce (14.3); the Rat's bite on her Pierce (9.0); a Medic's dart at her Pierce; the receivers fed directly Lightning and Wind; with `rd.Types29 0` a hit and a hurt logged None and no typed line came.
+
+## The list of 2026-12-17: the map's teleport to any mark (PR 5)
+
+Its fifth PR makes every mark of the wilds' map a target of the map's teleport, behind `rd.MapAnyTp29` (1 by default; 0: found places only) (C++ `RD/RDList29d.cpp`).
+
+- **What**: with `rd.MapTeleport` on, every mark the map draws (landmark towers such as a Broken Tower, lookouts, caves, waystones, quests' places, roamers', giants' and contracts' marks), revealed or not, is named on the key's line by the hover and ringed; a click takes her to it. Bare ground keeps the old rule (revealed first, then the point clicked).
+- **Where she lands**: a tower's (or its cave's) target is its foot by its cave's mouth; every other mark's a stand toward where she was, clear of the thing. Each stand is put down as the map's teleport and `rd.GoToBiome` put her (dry ground she can stand on, the chunks made at once), then her capsule is tested against what collides there and the next stand tried. Where none of the rings is ground she can stand on the search goes out to 200, 500 and 1000 m.
+- **The console**: `rd.Pois` lists the landmark towers and their caves over the whole continent and the lookouts, waystones and landmarks within 30 km; `rd.GoToPoi` takes a whole name first ("Broken Tower": the nearest tower) and puts her down as a click does.
+- **Its test** `888 maptp29 -Light` (`test_d29b.json`): fourteen kinds clicked, landed within 22 m for most, the Broken Tower 26.8 m from its middle outside its foot, the lair 44.9 m; a lookout and a landmark on ground she cannot stand on 268 and 313 m off.
