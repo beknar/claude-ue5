@@ -10,8 +10,19 @@ its stage on `brokenspire` (play stopped; the level is loaded if another is open
              "marsh_wet29": the marshes' wet ground, placement "marsh"); the level saved, loaded again and read back. Then 869 (the pack's
              materials in a packaged game). In play rd.WaterFx29 0 shows none of the pack's effects, rd.Marsh29 0 (read as the wilds'
              world is made) gives list 28's marshes; its tests are 888 marsh29,waterfx29 -Light; offline RDWildProbe -Marsh29
-Args: <parts> (default water)."""
-import os, sys, gc, shutil
+  peaks      (PR 12) "the mountain peaks are empty": the assets of the peaks' life found by name under /Game (nothing copied: a pack the
+             project lacks is said in the report) and written onto the generator (C++ RD/RDList29k.cpp): PeaksCrowsFx29 (NS_Crows_01, else
+             a crow flock, else a birds' flock as a stand-in), PeaksSnowFx29 (a Niagara system named for snow blown: Snow with Blow, Drift,
+             Wind, Gust, Blizzard or Spindrift; none: left empty), PeaksEagleMesh29 (an eagle's, hawk's, falcon's, vulture's or condor's
+             mesh, else Medieval_Lake_Village's SM_Bird as a stand-in, scaled by its bounds to a 2 m span: PeaksEagleScale29) and a skeletal
+             one's glide clip (PeaksEagleAnim29), the gusts' set Env.Gust29 in Sounds (a sound wave named for a gust, a howl or a whoosh
+             of wind, not looping, 15 s or shorter; none: the set left out and said); the wild animals' kinds Goat and Wolf checked among
+             WildFauna (926 fauna and 890 make them). key=value args after the parts name an asset outright (snow=, crows=, eagle=,
+             eagle_anim=, gust=). The level saved, loaded again and read back. Then 869 (the assets in a packaged game); wind28.json's
+             biomes take the mountains and the peaks: 977 wind, then 944 nanite_wild and 869, sway their pines. In play rd.Peaks29 0
+             lays nothing; its test is 888 peaks29 -Light
+Args: <parts> [key=value ...] (default water)."""
+import os, re, sys, gc, shutil
 import unreal
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -30,6 +41,7 @@ USES = [("water_splash29", "NS_Impact_Medium"), ("water_splash_big29", "NS_Impac
         ("water_fall_big29", "NS_Waterfall_Large"), ("water_steam29", "NS_Geyser_Small"), ("water_rain29", "NS_Impact_Small"),
         ("water_fountain29", "NS_Fountain_1")]
 PARTS = [p.strip() for p in (sys.argv[1] if len(sys.argv) > 1 else "water").split(",") if p.strip()]
+OPTS = dict(a.split("=", 1) for a in sys.argv[2:] if "=" in a)          # (peaks: an asset named outright, snow=/Game/...)
 les = unreal.get_editor_subsystem(unreal.LevelEditorSubsystem); ues = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem)
 eas = unreal.get_editor_subsystem(unreal.EditorActorSubsystem); eal = unreal.EditorAssetLibrary
 REPORT = []
@@ -105,8 +117,122 @@ def water():
     del systems, by_name, back, marsh
 
 
+PEAKS_CROWS = ["NS_Crows_01", "NS_Crow_Flock"]          # (in order; then any "crow", then a birds' flock as a stand-in)
+PEAKS_BIRDS = ["NS_Flying_Birds_01a", "NS_BirdFlock"]
+PEAKS_SNOW = re.compile(r"(?i)snow.*(blow|drift|wind|gust|blizzard|spindrift)|(blow|drift|wind|gust|blizzard|spindrift).*snow")
+PEAKS_EAGLE = re.compile(r"(?i)(eagle|hawk|falcon|vulture|condor|buzzard)")
+PEAKS_EAGLE_STANDIN = "/Game/Medieval_Lake_Village/Meshs/SM_Bird"
+PEAKS_GUST = re.compile(r"(?i)gust|howl|whoosh|wind_?blow|blizzard")
+PEAKS_SPAN_CM = 200.0          # (the soaring bird's wings, an eagle's)
+
+
+def peaks_assets(cls_pkg, cls_name):
+    ar = unreal.AssetRegistryHelpers.get_asset_registry()
+    flt = unreal.ARFilter(class_paths=[unreal.TopLevelAssetPath(cls_pkg, cls_name)], package_paths=["/Game"], recursive_paths=True)
+    return sorted((str(a.asset_name), str(a.package_name)) for a in ar.get_assets(flt))
+
+
+def peaks_load(path, what):
+    a = eal.load_asset(path) if path and eal.does_asset_exist(path) else None
+    if path and not a: REPORT.append(f"peaks: {what} {path} named but not found")
+    return a
+
+
+def peaks():
+    g = generator()
+    # ---- the crows over the crags
+    ns = peaks_assets("/Script/Niagara", "NiagaraSystem")
+    by = {}
+    for n, p in ns: by.setdefault(n, p)
+    crows = OPTS.get("crows") or next((by[n] for n in PEAKS_CROWS if n in by), None) \
+        or next((p for n, p in ns if "crow" in n.lower() and "/RandomDungeon/" not in p), None)
+    stand_crows = False
+    if not crows:
+        crows = next((by[n] for n in PEAKS_BIRDS if n in by), None); stand_crows = bool(crows)
+    crows_a = peaks_load(crows, "the crows")
+    REPORT.append("peaks: crows " + (f"{crows}" + (" (A STAND-IN: no crow flock in the project; NS_Crows_01 is in the vault's Mansion, CastleTown, MedievalCastle, Viking_Village packs)" if stand_crows else "") if crows_a else "NOT FOUND"))
+    # ---- the snow blown off the ridges
+    snow = OPTS.get("snow") or next((p for n, p in ns if PEAKS_SNOW.search(n)), None)
+    snow_a = peaks_load(snow, "the snow")
+    REPORT.append("peaks: blowing snow " + (snow if snow_a else "NOT FOUND (no Niagara system under /Game is named for snow blown; the vault's packs have snowfall only: Castle_kit NS_Snow, Wildlands NS_snow, Legendary_Forge NS_snow; left empty, no snow laid)"))
+    # ---- the soaring bird
+    eagle = OPTS.get("eagle")
+    if not eagle:
+        for cls in (("/Script/Engine", "SkeletalMesh"), ("/Script/Engine", "StaticMesh")):
+            eagle = next((p for n, p in peaks_assets(*cls) if PEAKS_EAGLE.search(n) and "fern" not in n.lower()), None)
+            if eagle: break
+    stand_eagle = False
+    if not eagle and eal.does_asset_exist(PEAKS_EAGLE_STANDIN): eagle = PEAKS_EAGLE_STANDIN; stand_eagle = True
+    eagle_a = peaks_load(eagle, "the soaring bird")
+    anim_a = None
+    scale = 1.0
+    if isinstance(eagle_a, unreal.SkeletalMesh):
+        sk = eagle_a.get_editor_property("skeleton")
+        an = OPTS.get("eagle_anim")
+        if not an:
+            for n, p in peaks_assets("/Script/Engine", "AnimSequence"):
+                if not re.search(r"(?i)glide|soar|fly", n): continue
+                s = eal.load_asset(p)
+                if s and sk and s.get_editor_property("skeleton") == sk: an = p; break
+        anim_a = peaks_load(an, "the bird's clip")
+        box = eagle_a.get_bounds().box_extent if hasattr(eagle_a, "get_bounds") else None
+        span = 2.0 * max(box.x, box.y) if box else 0.0
+    elif isinstance(eagle_a, unreal.StaticMesh):
+        bb = eagle_a.get_bounding_box()
+        span = max(bb.max.x - bb.min.x, bb.max.y - bb.min.y)
+    else:
+        span = 0.0
+    if span > 1.0: scale = round(PEAKS_SPAN_CM / span, 3)
+    REPORT.append("peaks: soaring bird " + (f"{eagle} ({type(eagle_a).__name__}, span {span:.0f} cm, scale {scale})" + (" (A STAND-IN: no eagle, hawk or vulture mesh in the project; its yaw PeaksEagleYaw29 0 until it is seen)" if stand_eagle else "")
+                                            + (f", clip {anim_a.get_name()}" if anim_a else (", no glide clip (held in its pose)" if isinstance(eagle_a, unreal.SkeletalMesh) else "")) if eagle_a else "NOT FOUND (no bird laid)"))
+    # ---- the gusts heard
+    gust = OPTS.get("gust")
+    waves = []
+    if gust: waves = [w for w in [peaks_load(gust, "the gust")] if w]
+    else:
+        for n, p in peaks_assets("/Script/Engine", "SoundWave"):
+            if not PEAKS_GUST.search(n) or "wind" not in (n + p).lower() and not re.search(r"(?i)gust|blizzard", n): continue
+            w = eal.load_asset(p)
+            if not w or w.get_editor_property("looping"): continue
+            d = float(w.get_editor_property("duration"))
+            if 0.5 <= d <= 15.0: waves.append(w)
+            if len(waves) >= 4: break
+    snd = g.get_editor_property("sounds")
+    key = unreal.Name(str(g.get_editor_property("peaks_gust_set29")))
+    if waves:
+        s = unreal.RDSoundSet(); s.set_editor_property("sounds", waves)
+        s.set_editor_property("volume", 0.8); s.set_editor_property("pitch_variation", 0.08)
+        s.set_editor_property("inner_radius", 600.0); s.set_editor_property("falloff_distance", 6000.0); s.set_editor_property("b2d", False)
+        snd[key] = s; g.set_editor_property("sounds", snd)
+        REPORT.append(f"peaks: gusts {key}: " + ", ".join(f"{w.get_name()} {float(w.get_editor_property('duration')):.1f} s" for w in waves))
+    else:
+        REPORT.append(f"peaks: gusts NOT FOUND (no sound wave under /Game named for a gust or a howl of wind, not looping, 15 s or shorter: the wind loops (Weather.Wind, UltimateHorsePack's ambiance) would never stop as a one-shot); the set {key} left out")
+    # ---- the generator's assets
+    g.set_editor_property("peaks_crows_fx29", crows_a if isinstance(crows_a, unreal.NiagaraSystem) else None)
+    g.set_editor_property("peaks_snow_fx29", snow_a if isinstance(snow_a, unreal.NiagaraSystem) else None)
+    g.set_editor_property("peaks_eagle_mesh29", eagle_a if isinstance(eagle_a, (unreal.StaticMesh, unreal.SkeletalMesh)) else None)
+    g.set_editor_property("peaks_eagle_anim29", anim_a)
+    g.set_editor_property("peaks_eagle_scale29", float(scale))
+    # ---- the herds' kinds (made by 926 fauna and 890: checked, not made here)
+    fauna = {str(f.get_editor_property("name")): f for f in g.get_editor_property("wild_fauna")}
+    for prop in ("peaks_goat_kind29", "peaks_wolf_kind29"):
+        k = str(g.get_editor_property(prop)); f = fauna.get(k)
+        REPORT.append(f"peaks: {prop} {k}: " + ("a wild animal with a mesh" if f and f.get_editor_property("mesh") else ("THERE WITHOUT A MESH" if f else "NOT AMONG WildFauna (926 fauna / 890 first)")))
+    g.modify(); les.save_current_level()
+    # (read back from the level as saved, loaded again)
+    les.load_level(MAP)
+    g = generator()
+    back = {p: g.get_editor_property(p) for p in ("peaks_crows_fx29", "peaks_snow_fx29", "peaks_eagle_mesh29", "peaks_eagle_anim29")}
+    gone = [p for p, a in (("peaks_crows_fx29", crows_a), ("peaks_snow_fx29", snow_a), ("peaks_eagle_mesh29", eagle_a), ("peaks_eagle_anim29", anim_a)) if a and not back[p]]
+    if gone: raise RuntimeError(f"978 peaks: not saved on the generator: {gone}")
+    has_gust = str(key) in [str(k_) for k_ in g.get_editor_property("sounds").keys()]
+    REPORT.append("peaks: the generator's: " + ", ".join(f"{p}={v.get_name() if v else 'none'}" for p, v in back.items()) + f", scale {g.get_editor_property('peaks_eagle_scale29')}, gust set {'there' if has_gust else 'none'}")
+    del back, ns, by, waves, snd, fauna
+
+
 for part in PARTS:
     if part == "water": water()
+    elif part == "peaks": peaks()
     else: raise RuntimeError(f"978: unknown part {part!r}")
 
 print("978 " + " | ".join(REPORT))
