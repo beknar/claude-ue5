@@ -17721,11 +17721,12 @@ def mech29_unpanel():
 # (run h29e: F at the escape's chest from 130 cm, her height the wild ground's, named nothing (her place not recorded); placeloot29's way
 # (e06fc9f3): the stand toward the way out first, then eight round the chest, each at the chest's height, read back)
 MECH29_STANDS = ((110.0, 0.0), (-110.0, 0.0), (0.0, 110.0), (0.0, -110.0), (80.0, 80.0), (-80.0, -80.0), (80.0, -80.0), (-80.0, 80.0))
-def mech29_open_at(chest, toward=None):
+def mech29_open_at(chest, toward=None, want=("container",), avoid=()):
     """F at a chest from a stand within its reach: 130 cm toward `toward` first, then MECH29_STANDS; she is put at each at the chest's
     height, stopped, her place read back (her distance in plan and height off the chest, the prompt), and F pressed only within F's reach
-    (180 cm in plan, 210 in height: WildDoorNear's 190 and 220); an answer other than "container" (a table's panel, which pauses the
-    game) shut again before the next. (F's answer, the stand (x, y) it was pressed from or the first, every try)"""
+    (180 cm in plan, 210 in height: WildDoorNear's 190 and 220) and 180 cm or more from every point of avoid (a lever: F takes a lever
+    within 170 cm before a chest); it stops on an answer in want, and any other (a table's panel, which pauses the game) is shut again
+    before the next. (F's answer, the stand (x, y) it was pressed from or the first, every try: what the prompt and F named there)"""
     stands = []
     if toward is not None:
         ox, oy = toward.x - chest.x, toward.y - chest.y; ol = math.hypot(ox, oy) or 1.0
@@ -17741,11 +17742,15 @@ def mech29_open_at(chest, toward=None):
         tries.append(tr)
         if used is None: used = (q.x, q.y)
         if tr["d_cm"] >= 180 or abs(tr["dz_cm"]) >= 210: continue
+        if any(math.hypot(q.x - a.x, q.y - a.y) < 180.0 for a in avoid): tr["near_avoid"] = True; continue
         f = f29(); tr["f"] = f; yield from rwait(0.5)
-        if f == "container": used = (q.x, q.y); break
+        if f in want: used = (q.x, q.y); break
         u = mech29_unpanel()
         if u: tr["unpanel"] = u
     return f, used, tries
+def mech29_named(tries, f):
+    """the prompt where F was pressed and answered f (what F named), or the last prompt"""
+    return next((x.get("prompt", "") for x in tries if "f" in x and x["f"] == f), tries[-1].get("prompt", "") if tries else "")
 def mech29_go(mech, prefer=(), near=32.0):
     """the nearest structure (within 150 km) of a kind whose mechanic is mech (prefer's kinds first), its saved state forgotten
     (ForgetMech29: a run before solved it), laid anew round her: she is put near m before its front on gentle ground; its id, kind,
@@ -17846,9 +17851,9 @@ def step_lever29():
             q = x["stand"]; put(V(q.x, q.y, sample(q.x / 100.0, q.y / 100.0)["z"])); mech29_face(x["at"])
         # (the caged chest: F refused)
         away = (lv[0]["at"] - chest) if lv else V(150, 0, 0); al = math.hypot(away.x, away.y) or 1.0
-        put(V(chest.x + away.x / al * 150.0, chest.y + away.y / al * 150.0, sample((chest.x + away.x / al * 150.0) / 100.0, (chest.y + away.y / al * 150.0) / 100.0)["z"])); mech29_face(chest)
-        yield from rwait(0.6)
-        res["chest_words"] = describe29(); res["chest_f"] = f29(); yield from rwait(0.4)
+        lever_at = [x["at"] for x in lv]
+        res["chest_f"], _u, res["chest_tries"] = yield from mech29_open_at(chest, V(chest.x + away.x, chest.y + away.y, 0), ("held29", "container"), lever_at)
+        res["chest_words"] = mech29_named(res["chest_tries"], res["chest_f"]); yield from rwait(0.4)
         b = box_now29(key_); res["chest_shut"] = bool(b) and not b["looted"]
         # (a wrong one)
         c0 = mech29_counts(); wrong = next((x for x in lv if x["mark"] == 2), None)
@@ -17871,7 +17876,7 @@ def step_lever29():
         # (the cage up: a picture from the chest's side, then F at the chest)
         put(V(chest.x + away.x / al * 150.0, chest.y + away.y / al * 150.0, sample((chest.x + away.x / al * 150.0) / 100.0, (chest.y + away.y / al * 150.0) / 100.0)["z"])); mech29_face(chest)
         yield from rwait(1.0); fp = yield from shot_wait13("lever29_open"); res["shot"] = bool(fp)
-        res["open_f"] = f29(); yield from rwait(0.6)
+        res["open_f"], _u, res["open_tries"] = yield from mech29_open_at(chest, V(chest.x + away.x, chest.y + away.y, 0), ("container",), lever_at); yield from rwait(0.6)
         b = box_now29(key_); res["chest_looted"] = bool(b) and b["looted"]
         res["off"] = yield from mech29_off(sid)
     except Exception as e_:
@@ -17985,10 +17990,9 @@ def step_waves29():
         c0 = mech29_counts()
         quiet(False)
         # (F at the chest: refused; standing there begins the defence)
-        p = her29(); dx, dy = p.x - chest.x, p.y - chest.y; dl = math.hypot(dx, dy) or 1.0
-        sx, sy = chest.x + dx / dl * 140.0, chest.y + dy / dl * 140.0
-        put(V(sx, sy, sample(sx / 100.0, sy / 100.0)["z"])); mech29_face(chest); yield from rwait(0.6)
-        res["chest_words"] = describe29(); res["chest_f"] = f29()
+        p = her29()
+        res["chest_f"], (sx, sy), res["chest_tries"] = yield from mech29_open_at(chest, p, ("held29", "container"))
+        res["chest_words"] = mech29_named(res["chest_tries"], res["chest_f"])
         t0 = time.time(); shot_done = False; ward_min = 1e9; seen_waves = {}
         while time.time() - t0 < 150.0:
             mech29_full()
@@ -18011,8 +18015,7 @@ def step_waves29():
         res["waves"] = seen_waves; res["ward_min"] = round(ward_min, 1) if ward_min < 1e9 else None
         res["counts"] = {"held": c1["wardsheld"] - c0["wardsheld"], "broken": c1["wardsbroken"] - c0["wardsbroken"], "begun": c1["waves"] - c0["waves"]}
         yield from rwait(1.0); quiet(True)
-        put(V(sx, sy, sample(sx / 100.0, sy / 100.0)["z"])); mech29_face(chest); yield from rwait(0.6)
-        res["open_f"] = f29(); yield from rwait(0.6)
+        res["open_f"], _u, res["open_tries"] = yield from mech29_open_at(chest, V(sx, sy, 0)); yield from rwait(0.6)
         b = box_now29(key_); res["chest_looted"] = bool(b) and b["looted"]
         res["off"] = yield from mech29_off(sid)
     except Exception as e_:
@@ -18073,7 +18076,12 @@ def step_climb29():
             sp = max(sp, math.hypot(b[1] - a[1], b[2] - a[2]) / dt / 100.0); up = max(up, b[3] - a[3])
         res["max_speed_mps"] = round(sp, 2); res["max_rise_frame_cm"] = round(up, 1); res["frames"] = len(track)
         mech29_face(chest); yield from rwait(0.4)
-        res["open_f"] = f29(); yield from rwait(0.8)
+        res["open_prompt"] = describe29(); res["open_f"] = f29(); yield from rwait(0.8)
+        if res["open_f"] != "container":
+            # (not the chest from where she stands: what took F shut again, and the chest tried from stands on the top (recorded only:
+            # chest_opened still asks F from her own place))
+            res["open_unpanel"] = mech29_unpanel()
+            res["open_f2"], _u, res["open_tries"] = yield from mech29_open_at(chest)
         b = box_now29(key_); res["chest_looted"] = bool(b) and b["looted"]
         G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-30, yaw=math.degrees(math.atan2(st["c"][1] * 100.0 - top.y, st["c"][0] * 100.0 - top.x))))
         yield from rwait(0.8); fp = yield from shot_wait13("climb29_top"); res["shot"] = bool(fp)
