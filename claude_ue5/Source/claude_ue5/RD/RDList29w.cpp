@@ -234,6 +234,15 @@ void URDFlail29Component::TickComponent(float Dt, ELevelTick TickType, FActorCom
 					else if (I + 1 == Links) { P[I] += Fix * (2.f / 3.f); P[I + 1] -= Fix * (1.f / 3.f); }
 					else { P[I] += Fix * 0.5f; P[I + 1] -= Fix * 0.5f; }
 				}
+			// (a last pass from the haft out puts every link at its length: 8 relaxations left a fast swing's chain 2.75 cm long (h29h);
+			//  each point moved along its link only, so the swing's shape is kept)
+			for (int32 I = 0; I < Links; ++I)
+			{
+				const FVector D = P[I + 1] - P[I];
+				const float Len = (float)D.Size();
+				if (Len < KINDA_SMALL_NUMBER) continue;
+				P[I + 1] = P[I] + D * (L / Len);
+			}
 		}
 	}
 	// (the records for the test)
