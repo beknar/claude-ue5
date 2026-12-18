@@ -1,0 +1,168 @@
+{
+ "tag": "a29c",
+ "plan": [
+  "console29",
+  "console"
+ ],
+ "level": "brokenspire",
+ "steps": [
+  {
+   "step": "console29",
+   "ok": true,
+   "failed": [],
+   "off": {
+    "widest": 3708.0,
+    "avail": 1883.3,
+    "columns": 100000,
+    "long_len": 412,
+    "rows": 3,
+    "missing_words": [],
+    "sample": [
+     "The game's console. Type a command and Enter; help lists the game's own.",
+     "> rd.GoToBiome",
+     "rd.GoToBiome <name>: grasslands, meadows, farms, savannahs, hills, mountains, tundras, plains, pine forests, temperate autumn forests, marshes, wetlands, mountains and peaks, volcanoes, coastal regions, arctic regions, canyons, mesas, canyon networks, cold steppes, highland moorland, boreal pine forest, temperate aspen, volcanic tundra, burned plain, geothermal caldera, glacial, taigas, rocky coastal, jungles"
+    ]
+   },
+   "on": {
+    "widest": 1827.0,
+    "avail": 1883.3,
+    "columns": 208,
+    "long_len": 412,
+    "rows": 9,
+    "missing_words": [],
+    "sample": [
+     "  arctic regions, canyons, mesas, canyon networks, cold steppes, highland moorland, boreal pine forest, temperate aspen, volcanic tundra, burned plain, geothermal caldera, glacial, taigas, rocky coastal,",
+     "  jungles",
+     "> rd.GoToBiome",
+     "rd.GoToBiome <name>: grasslands, meadows, farms, savannahs, hills, mountains, tundras, plains, pine forests, temperate autumn forests, marshes, wetlands, mountains and peaks, volcanoes, coastal regions,",
+     "  arctic regions, canyons, mesas, canyon networks, cold steppes, highland moorland, boreal pine forest, temperate aspen, volcanic tundra, burned plain, geothermal caldera, glacial, taigas, rocky coastal,",
+     "  jungles"
+    ]
+   },
+   "help": {
+    "lines": [
+     "rd.GoTo (a command)",
+     "  For testing: out to a major city by fast travel (found or not): rd.GoTo <brokenspire|velmorrath|ashenreach|graymourne|kethrys|heaven>"
+    ],
+    "first": "rd.GoTo (a command)",
+    "want": "out to a major city by fast travel"
+   },
+   "help_none": [
+    "No console variable or command is named rd.NoSuchName29 (an engine command without a name in the console's list has no help here)."
+   ],
+   "help_near": [
+    "No console variable or command is named rd.Gat (an engine command without a name in the console's list has no help here).",
+    "1 names contain it:",
+    "  rd.Gates18"
+   ]
+  },
+  {
+   "step": "console",
+   "ok": true,
+   "key": "sent",
+   "checks": {
+    "enabled": {
+     "ok": true,
+     "what": "rd.GameConsole 1 in UEDPIE_0_brokenspire (editor)"
+    },
+    "opens": {
+     "ok": true,
+     "what": "open 1, the line has the keyboard 1, the line \"\" (the key's ` not typed)"
+    },
+    "runs": {
+     "ok": true,
+     "what": "typed \"rd.WildRunSpeed 10\", Enter: rd.WildRunSpeed 10.0, the line emptied 1, still open with the keyboard 1; printed: \"rd.WildRunSpeed = \"10\"\""
+    },
+    "reads": {
+     "ok": true,
+     "what": "rd.WildRunSpeed printed \"rd.WildRunSpeed = \"10\"      LastSetBy: Console\"; t.MaxFPS printed \"t.MaxFPS = \"0\"      LastSetBy: Scalability\""
+    },
+    "recalls": {
+     "ok": true,
+     "what": "Up \"t.MaxFPS\", Up \"rd.WildRunSpeed\", Down \"t.MaxFPS\""
+    },
+    "completes": {
+     "ok": true,
+     "what": "rd.WildR and Tab: \"rd.WildRunSpeed \""
+    },
+    "unknown": {
+     "ok": true,
+     "what": "printed \"Command not recognized: nosuchcommand\""
+    },
+    "help": {
+     "ok": true,
+     "what": "\"rd.WildRunSpeed = 10    Her running speed in the wilderness and its towns, for testing: 1, 2, 3, 5, 10, 15, 20, 30 or 40 (another number takes the nearest).\" / \"rd.GameConsole = 1    The game's own console, opened with the console key (`): 1 on, 0 off.\""
+    },
+    "help_name": {
+     "ok": true,
+     "what": "\"The game's own console, opened with the console key (`): 1 on, 0 off. On in a Shipping game, which has no engine console; elsewhere the engine's console has the key and this is for testing.\""
+    },
+    "wraps": {
+     "ok": true,
+     "what": "the widest row 1872 of 1883, 208 columns"
+    },
+    "picture": {
+     "ok": true,
+     "what": "E:\\code\\claude-ue5\\claude_ue5\\Saved\\Screenshots\\WindowsEditor\\bs_a29c_console.png"
+    },
+    "game_untouched": {
+     "ok": true,
+     "what": "W held 1.2 s under it: the game saw it down 0, she moved 0 cm"
+    },
+    "escape": {
+     "ok": true,
+     "what": "Escape: open 0, the game's view has the keyboard 1"
+    },
+    "toggles": {
+     "ok": true,
+     "what": "` opened it 1, ` again shut it 1"
+    },
+    "game_back": {
+     "ok": true,
+     "what": "W held 1 s with it shut: the game saw it down 1, she moved 943 cm"
+    }
+   },
+   "lines": [
+    "  rd.Wear26 = 1    The list of 2026-12-09, PR 9: wear and ambience in the medieval cities (the clutter's layer \"wear\": mud, puddles, footprints, ruts, stains, damp, moss, ivy, broken planks, middens, chimney smoke, dust and flies); 0 none.",
+    "  rd.WearDecals26 = 260    The most decals the wear layer lays a town (its share of rd.ClutterDecals26; each drawn within 40 m only).",
+    "  rd.Weather    The weather at once, held: rd.Weather <clear|fair|cloudy|overcast|rain|storm|snow|fog|whiteout|dust|cloudless|0-10> [light|moderate|strong|violent|0-3]; whiteout and dust: the cold lands' and the dry lands' own; cloudless: no clouds at all, not even on the horizon (never chosen by itself); rd.Weather auto lets it change again",
+    "  rd.WildDecals28 = 1    The list of 2026-12-14, PR 7: decals on the wilds' ground round her (wheel tracks, worn ground, leaves, dirt paths, animal tracks, moss, water stains, wet patches) (1), or none (0)",
+    "  rd.WildDecals28Density = 1    Tests: the wild decals' candidates multiplied (the cap's test); the cells worked out again",
+    "  rd.WildDecals28FadeM = 60    Where a wild decal is faded out by its size on the screen (m; it fades from two thirds of it)",
+    "  rd.WildDecals28Max = 160    The most wild decals laid at once (the nearest)",
+    "  rd.WildDecals28Only =     Tests: only this kind of wild decal laid (its name; empty, * or all: every kind)",
+    "  rd.WildDecals28Reach = 60    How far from her the wild decals are laid (m)",
+    "  rd.WildDecals28Receivers = 1    The near chunks' primitives but the ground, and the characters near her, made not to take decals once a second (1), or left (0)",
+    "  rd.WildDecals28Surface = 1    A wild decal laid only where a line along its normal meets its chunk's ground collision, moved onto it (1); at the drawn ground's height as worked out (0)",
+    "  rd.WildLayers28 = 1    The wilds' scatter rules of layers28.json and each entry's hash salted by its mesh (1), or the scatter as before the list of 2026-12-14 (0); chunks asked after the change",
+    "  rd.WildLod = 1    The wilds' ground in levels of detail by distance (1), or every chunk drawn at 2 m (0); every chunk keeps its collision either way",
+    "  rd.WildPcg28 = 0    The wilds' scatter for the layer kinds with a graph (977 pcg): 1 PCG at run time (a UPCGComponent a kind on each chunk; its points node on PCG's workers, its spawner on the game thread in slices), 0 the C++ scatter (the default).",
+    "  rd.WildPcg28Max = 8    rd.WildPcg28: the chunks' graphs generating at once (the rest wait their turn, nearest first by their asking)",
+    "  rd.WildPcg28SliceMs = 2    rd.WildPcg28: the spawner's (and the fallback's) laying a call on the game thread, ms (PCG calls it again while plants are left)",
+    "  rd.WildPcg28Timeout = 10    rd.WildPcg28: seconds a chunk's graph may run before it is cancelled and its plants laid by the fallback (the same rules)",
+    "  rd.WildRunSpeed = 10    Her running speed in the wilderness and its towns, for testing: 1, 2, 3, 5, 10, 15, 20, 30 or 40 (another number takes the nearest).",
+    "  rd.WildWind28 = 1    The wind in the wilds' trees and tall grasses (977 wind): the sway's scale (1 as made; 0 still: the offset off on every swaying component and the packs' own wind at 0)",
+    "  rd.WildWindDist28 = 80    The distance (m) past which a swaying plant of the wilds stands still (its world position offset off, a component's WorldPositionOffsetDisableDistance); 0: never",
+    "  rd.WildWindShadow28 = 1    The swaying plants' shadows: 1 kept in the shadow cache (Rigid: they do not follow the sway, no virtual shadow map page redrawn by it); 0 the engine's Auto (redrawn every frame they sway)",
+    "  rd.Windows18 = 1    Closed Structures' windows: glass left as it is and every other window boarded outside and in (1), or list 17's room pictures and street views (0); a town or house laid after the change",
+    "  rd.Work24 = 1    The squares' workers and their places of work (1), or none (0); taken on the next laying of the town's people",
+    "  help, clear    this list; empty the console",
+    "  help <name>    the whole help of a game or engine variable or command",
+    "The engine's console variables are read and set the same way (t.MaxFPS 60).",
+    "> help rd.GameConsole",
+    "rd.GameConsole = 1",
+    "  The game's own console, opened with the console key (`): 1 on, 0 off. On in a Shipping game, which has no engine console; elsewhere the engine's console has the key and this is for testing.",
+    "long: word00 word01 word02 word03 word04 word05 word06 word07 word08 word09 word10 word11 word12 word13 word14 word15 word16 word17 word18 word19 word20 word21 word22 word23 word24 word25 word26 word27 word28 word29 word30 word31 word32 word33 word34 word35 word36 word37 word38 word39 "
+   ]
+  }
+ ],
+ "windows_hidden": "claude_ue5 - Unreal Editor",
+ "square_dyn_res_found": 1,
+ "shots": [
+  "bs_a29c_console29_wrap.png",
+  "bs_a29c_console29_help.png"
+ ],
+ "error": null,
+ "saves_put_back": 0,
+ "windows_shown_again": 1
+}
