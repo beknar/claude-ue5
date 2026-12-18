@@ -82,7 +82,9 @@ namespace
 // posts cannot stand there (OutWhy))
 FString RDAwningFootWhy29(const FString& Why);
 bool RDAwningStand29(const ARDDungeonGenerator* G, const ARDSection* S, const AActor* Self, FName Piece, float Yaw, const FVector& WallAt, int32 Storeys,
-	TFunctionRef<bool(const FVector&, FString&)> FootFree, FVector& InOutAt, FVector& OutScale, FString& OutWhy);
+	TFunctionRef<bool(const FVector&, FString&)> FootFree, FVector& InOutAt, FVector& OutScale, FString& OutWhy, TArray<FVector>* OutFeet = nullptr);
+/** a posted piece's post: its footprint's radius (the review of PR #284) */
+constexpr float RDAwPost29R = 15.f;
 
 bool RDClutter24On() { return CVarRDClutter24.GetValueOnGameThread() != 0; }
 bool RDAnimals24On() { return CVarRDAnimals24.GetValueOnGameThread() != 0; }
@@ -127,12 +129,12 @@ void ARDSection::SquareWalls24(TArray<FVector>& At, TArray<FVector>& Out, TArray
 		}
 }
 
-FString ARDSection::Clutter24Why(const FVector& P, float R, bool bFlat, bool bStallTiles26) const
+FString ARDSection::Clutter24Why(const FVector& P, float R, bool bFlat, bool bStallTiles26, bool bPost29) const
 {
 	const FIntPoint T = WorldToLocal(P);
 	if (!In(T) || Type.Num() != N * N) return TEXT("off the town");
 	const bool bInSquare = TownSquare.Contains(T);
-	if (!bInSquare && !FIntRect(TownSquare.Min - FIntPoint(RDJ24Ext, RDJ24Ext), TownSquare.Max + FIntPoint(RDJ24Ext, RDJ24Ext)).Contains(T)) return TEXT("off the square");
+	if (!bPost29 && !bInSquare && !FIntRect(TownSquare.Min - FIntPoint(RDJ24Ext, RDJ24Ext), TownSquare.Max + FIntPoint(RDJ24Ext, RDJ24Ext)).Contains(T)) return TEXT("off the square");
 	if (!IsWalkable(T))
 	{
 		const bool bBlk26 = Blocked.IsValidIndex(Idx(T)) && Blocked[Idx(T)];
@@ -154,32 +156,37 @@ FString ARDSection::Clutter24Why(const FVector& P, float R, bool bFlat, bool bSt
 	if (!Owner.IsValidIndex(Idx(T)) || Owner[Idx(T)] != 1000) return TEXT("not the open ground");
 	if (!InsideTownBorder(FVector2D(P.X, P.Y))) return TEXT("outside the wall");
 	// (round the square: a solid piece on no road's tile, a flat one where it likes)
-	if (!bInSquare && !bFlat && TownRoadMask.IsValidIndex(Idx(T)) && TownRoadMask[Idx(T)] != 0) return TEXT("a road by the square");
+	if (!bPost29 && !bInSquare && !bFlat && TownRoadMask.IsValidIndex(Idx(T)) && TownRoadMask[Idx(T)] != 0) return TEXT("a road by the square");
 	const float M = TileSize24();
-	// (the straight roads through the square: none of their tiles for a solid piece, their middle line for a flat one)
-	for (const FIntRect& Rr : TownRoads)
+	// (a post's foot (the list of 2026-12-17, PR 2) is asked only what it would stand on or in: the ways' rules below, returned first, would
+	// hide a footprint, a stand or a door beside them (the review of PR #284))
+	if (!bPost29)
 	{
-		if (!Rr.Contains(T)) continue;
-		const int32 W = Rr.Width(), H = Rr.Height();
-		if (FMath::Min(W, H) > 5 || (Rr.Min == TownSquare.Min && Rr.Max == TownSquare.Max)) continue;
-		if (!bFlat) return TEXT("a road through the square");
-		const bool bAlongY = W <= H;
-		if ((bAlongY && T.X == Rr.Min.X + W / 2) || (!bAlongY && T.Y == Rr.Min.Y + H / 2)) return TEXT("a road's middle");
-	}
-	// (the mouths of the square's roads, where the crowd comes in)
-	for (int32 Dx = -1; Dx <= 1; ++Dx)
-		for (int32 Dy = -1; Dy <= 1; ++Dy)
+		// (the straight roads through the square: none of their tiles for a solid piece, their middle line for a flat one)
+		for (const FIntRect& Rr : TownRoads)
 		{
-			const FIntPoint E = T + FIntPoint(Dx, Dy);
-			if (!TownSquare.Contains(E)) continue;
-			if (E.X != TownSquare.Min.X && E.Y != TownSquare.Min.Y && E.X != TownSquare.Max.X - 1 && E.Y != TownSquare.Max.Y - 1) continue;
-			for (const FIntPoint& D : RDJ24Dir4)
-			{
-				const FIntPoint O = E + D;
-				if (TownSquare.Contains(O) || !In(O)) continue;
-				if (IsWalkable(O) && TownRoadMask.IsValidIndex(Idx(O)) && TownRoadMask[Idx(O)] != 0) return TEXT("a mouth of the square's roads");
-			}
+			if (!Rr.Contains(T)) continue;
+			const int32 W = Rr.Width(), H = Rr.Height();
+			if (FMath::Min(W, H) > 5 || (Rr.Min == TownSquare.Min && Rr.Max == TownSquare.Max)) continue;
+			if (!bFlat) return TEXT("a road through the square");
+			const bool bAlongY = W <= H;
+			if ((bAlongY && T.X == Rr.Min.X + W / 2) || (!bAlongY && T.Y == Rr.Min.Y + H / 2)) return TEXT("a road's middle");
 		}
+		// (the mouths of the square's roads, where the crowd comes in)
+		for (int32 Dx = -1; Dx <= 1; ++Dx)
+			for (int32 Dy = -1; Dy <= 1; ++Dy)
+			{
+				const FIntPoint E = T + FIntPoint(Dx, Dy);
+				if (!TownSquare.Contains(E)) continue;
+				if (E.X != TownSquare.Min.X && E.Y != TownSquare.Min.Y && E.X != TownSquare.Max.X - 1 && E.Y != TownSquare.Max.Y - 1) continue;
+				for (const FIntPoint& D : RDJ24Dir4)
+				{
+					const FIntPoint O = E + D;
+					if (TownSquare.Contains(O) || !In(O)) continue;
+					if (IsWalkable(O) && TownRoadMask.IsValidIndex(Idx(O)) && TownRoadMask[Idx(O)] != 0) return TEXT("a mouth of the square's roads");
+				}
+			}
+	}
 	const FVector2D Q(P.X, P.Y);
 	for (const FFoot& F : TownFeet)
 	{
@@ -203,7 +210,7 @@ FString ARDSection::Clutter24Why(const FVector& P, float R, bool bFlat, bool bSt
 		if (D < Need + R) return FString::Printf(TEXT("a spot (%s)"), *RDTownSpotName(Sp.Kind));
 	}
 	for (const FTownPost& Po : TownPosts) if (FVector::Dist2D(Po.At, P) < 90.f + R) return TEXT("a post");
-	for (const FTownWork& W : TownWorks) if (FVector::Dist2D(W.At, P) < 100.f + R) return FString::Printf(TEXT("a place of work (%s)"), *W.Kind.ToString());
+	if (!bPost29) for (const FTownWork& W : TownWorks) if (FVector::Dist2D(W.At, P) < 100.f + R) return FString::Printf(TEXT("a place of work (%s)"), *W.Kind.ToString());
 	for (const FTownBld& B : TownBlds)
 	{
 		if (B.DoorSide < 0 || B.DoorSide > 3) continue;
@@ -454,8 +461,12 @@ void ARDSquareLife24::LayClutter()
 		for (const ARDSection::FTownWork& Wk : S->TownWorks) if (FVector::Dist2D(Wk.At, P) < 80.f + R) return TEXT("a place of work, by its size");
 		return FString();
 	};
+	// (the list of 2026-12-17, PR 2: each posted awning's feet, by its want (the review of PR #284: the awning's own record is on a wall, R 0,
+	// and kept nothing off its posts))
+	TArray<TPair<int32, FVector>> PostFeet29;
 	auto ApartFrom = [&](const FVector& P, float R, bool bSolidOnly) -> bool
 	{
+		for (const TPair<int32, FVector>& Pf : PostFeet29) if (FVector::Dist2D(Pf.Value, P) < RDAwPost29R + R + 15.f) return false;
 		for (const FWant& Wn : Want)
 		{
 			if (bSolidOnly && !Wn.Rec.bSolid) continue;
@@ -722,11 +733,13 @@ void ARDSquareLife24::LayClutter()
 				FVector At = Ground(WAt[Wi]) + WOut[Wi] * (K.Out + (K.Out > 0.f ? 0.f : Depth + 12.f)) + FVector(0, 0, K.Z);
 				// (the list of 2026-12-17, PR 2: a piece with posts of its own stands on them, its top under the eaves; its feet off what the
 				// flat things keep off and off the solid pieces (RDList29a.cpp; rd.Awning29 0 hangs it at its height as before))
-				FVector Sc29(1.f); FString Why29;
+				FVector Sc29(1.f); FString Why29; TArray<FVector> Feet29;
 				if (!RDAwningStand29(G, S, this, Pc, RDJ24Yaw(WOut[Wi]), WAt[Wi], B.Storeys,
-					[&](const FVector& Foot29, FString& FootWhy29) { FootWhy29 = RDAwningFootWhy29(S->Clutter24Why(Foot29, 15.f, true)); if (FootWhy29.IsEmpty() && !ApartFrom(Foot29, 15.f, true)) FootWhy29 = TEXT("a solid piece"); return FootWhy29.IsEmpty(); }, At, Sc29, Why29))
+					[&](const FVector& Foot29, FString& FootWhy29) { FootWhy29 = RDAwningFootWhy29(S->Clutter24Why(Foot29, RDAwPost29R, true, false, true)); if (FootWhy29.IsEmpty() && !ApartFrom(Foot29, RDAwPost29R, true)) FootWhy29 = TEXT("a solid piece"); return FootWhy29.IsEmpty(); }, At, Sc29, Why29, &Feet29))
 				{ Refuse(Why29); continue; }
 				AddWant(FName(K.Name), Pc, At, FRotator(0.f, RDJ24Yaw(WOut[Wi]), 0.f), Sc29, 0.f, 5, false, 0.f);
+				// (a posted one's feet kept off by what comes after: the poles here, list 26's clutter by their records and footprints)
+				for (const FVector& F29 : Feet29) PostFeet29.Add(TPair<int32, FVector>(Want.Num() - 1, F29));
 				++Made;
 			}
 		}
@@ -900,6 +913,13 @@ void ARDSquareLife24::LayClutter()
 		ByPiece.FindOrAdd(Wn.Piece).Add(Wn.Xf);
 		Laid.Add(Wn.Rec);
 		if (Wn.Rec.bSolid && Wn.Rec.R > 0.f) S->AddClutter24Foot(Wn.Kind, Wn.Rec.At, Wn.Rec.R);
+		for (const TPair<int32, FVector>& Pf : PostFeet29)
+		{
+			if (Pf.Key != I) continue;
+			FRDClutter24 Rp; Rp.Kind = TEXT("AwningPost"); Rp.Piece = Wn.Piece; Rp.At = Pf.Value; Rp.Yaw = Wn.Rec.Yaw; Rp.R = RDAwPost29R; Rp.Place = 6; Rp.bSolid = true;
+			Laid.Add(Rp);
+			S->AddClutter24Foot(Rp.Kind, Rp.At, Rp.R);
+		}
 	}
 	// (the lines kept: those whose parts were kept)
 	{

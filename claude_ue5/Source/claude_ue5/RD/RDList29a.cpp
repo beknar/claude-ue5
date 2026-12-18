@@ -4,9 +4,10 @@
 // wall), and the awning's piece, the shack pack's SM_Awning_01, has posts of its own: their feet stood 2.5 m over the cobbles.
 //   - a wall piece whose mesh has posts reaching its bottom (978 awning's measure on the generator's Awnings29; without it the mesh's own
 //     vertices measured here, when the engine keeps them on the CPU) is laid with its posts' feet on the ground: each foot traced down where it
-//     stands, the piece set on the lowest, its top kept under the building's eaves (its height squeezed to 75 % at most); its feet keep off what
-//     the flat things keep off (doors, stands and their queues, the well, the posts, the places of work) and off the solid pieces, else the wall
-//     is refused. A piece without posts hangs at its height as before.
+//     stands, the piece set on the lowest, its top kept under the building's eaves (its height squeezed to 75 % at most, else the wall is
+//     refused); its feet keep off what a thing standing there would meet (a building's tile, a blocked tile, doors, footprints, stands and
+//     their queues, the well, the posts, the solid pieces, anything traced over the walked ground), else the wall is refused; each laid post
+//     a footprint and a record (Place 6) the later clutter keeps off. A piece without posts hangs at its height as before.
 //   - rd.Awning29 0: list 24's rule unchanged (the posted pieces hung at their height).
 //   - tests: GetSquareFloat29, every piece of the square and its frontages (lists 24 and 26's clutter, the events' pillory, stocks, gallows and
 //     booths, the places of work, the stands' parts) measured where it is drawn: its lowest point, the ground or thing traced under it, and what
@@ -44,8 +45,10 @@ namespace
 		FString From = TEXT("none");
 	};
 
-	/** the meshes measured in play, once each (by mesh and piece) */
+	/** the meshes measured in play, once each (by mesh and piece); a mesh not ready (compiling, no vertices yet in the editor) is not kept
+	 *  (the review of PR #284: a 'none' kept from play's first moment hung the piece for good), only said once */
 	TMap<FString, FRDAw29> GRDAw29Measured;
+	TSet<FString> GRDAw29Told;
 
 	constexpr float RDAw29Cell = 10.f;
 	/** a town building's storey (TownShellBuilding's WH) */
@@ -141,7 +144,8 @@ namespace
 		// (no measure of the stage's: the mesh's own vertices, where the engine keeps them on the CPU (the editor); a cooked game keeps
 		// none without "Allow CPU Access", and the piece hangs as before there until 978 awning has measured it)
 		FRDAw29 R;
-		const FStaticMeshRenderData* RD = P->Mesh->GetRenderData();
+		bool bKeep = true;
+		const FStaticMeshRenderData* RD = P->Mesh->IsCompiling() ? nullptr : P->Mesh->GetRenderData();
 		if (RD && RD->LODResources.Num() > 0)
 		{
 			const FPositionVertexBuffer& PB = RD->LODResources[0].VertexBuffers.PositionVertexBuffer;
@@ -153,6 +157,17 @@ namespace
 				for (int32 I = 0; I < Num; ++I) Vs.Add(P->Adjust.TransformPosition(FVector(PB.VertexPosition(I))));
 				R = RDAw29FromPoints(Vs);
 			}
+			else if (!FPlatformProperties::RequiresCookedData()) bKeep = false;
+		}
+		else if (!FPlatformProperties::RequiresCookedData()) bKeep = false;
+		if (!bKeep)
+		{
+			if (!GRDAw29Told.Contains(MKey))
+			{
+				GRDAw29Told.Add(MKey);
+				UE_LOG(LogRDList29a, Log, TEXT("RDAWNING29 %s not measured yet (its mesh compiling or without vertices): hung as before, measured again at the next lay"), *Name.ToString());
+			}
+			return R;
 		}
 		UE_LOG(LogRDList29a, Log, TEXT("RDAWNING29 %s measured in play (%s): posted %d, share %.2f, %d feet%s"), *Name.ToString(), *R.From, R.bPosted ? 1 : 0, R.Share, R.Feet.Num(),
 			R.From == TEXT("none") ? TEXT(" (no vertices on the CPU: run 978 awning)") : TEXT(""));
@@ -181,23 +196,37 @@ namespace
 		return false;
 	}
 
-	/** the ground under a point: the first thing traced down within 60 cm of the walked ground's height there, else that height (a barrel
-	 *  or a stand's counter is not the ground) */
-	float RDAw29GroundZ(const ARDSection* S, const AActor* Self, const FVector& P)
+	/** a post's foot: no more than this over the walked ground is the ground (the cobbles' relief); higher is a thing it would stand on */
+	constexpr float RDAw29OnGround = 15.f;
+
+	/** the ground under a point: the first thing traced down, within RDAw29OnGround over the walked ground's height there and 60 cm under it,
+	 *  else that height; false (OutWhy) where the first thing met stands higher: a crate, a counter or a pile is not the ground (the review of
+	 *  PR #284: within 60 cm over it they were taken for it) */
+	bool RDAw29GroundZ(const ARDSection* S, const AActor* Self, const FVector& P, float& OutZ, FString& OutWhy)
 	{
 		const float Walk = S->CrowdGroundZ24(FVector2D(P));
+		OutZ = Walk;
 		const UWorld* W = S->GetWorld();
-		if (!W) return Walk;
+		if (!W) return true;
 		FCollisionQueryParams Qp(SCENE_QUERY_STAT(RDAwning29), true, Self);
 		FVector From(P.X, P.Y, Walk + 150.f);
 		for (int32 K = 0; K < 8; ++K)
 		{
 			FHitResult H;
 			if (!W->LineTraceSingleByChannel(H, From, FVector(P.X, P.Y, Walk - 400.f), ECC_Visibility, Qp)) break;
-			if (!RDAw29IsPawn(H) && !H.bStartPenetrating && FMath::Abs(H.ImpactPoint.Z - Walk) <= 60.f) return (float)H.ImpactPoint.Z;
-			if (H.GetComponent()) Qp.AddIgnoredComponent(H.GetComponent()); else break;
+			if (RDAw29IsPawn(H) || H.bStartPenetrating) { if (H.GetComponent()) { Qp.AddIgnoredComponent(H.GetComponent()); continue; } break; }
+			const float Dz = (float)H.ImpactPoint.Z - Walk;
+			if (Dz > RDAw29OnGround)
+			{
+				OutWhy = TEXT("a thing over the ground");
+				UE_LOG(LogRDList29a, Verbose, TEXT("RDAWNING29 a post's foot at (%.0f, %.0f) on %s, %.0f cm over the walked ground"), P.X, P.Y,
+					H.GetComponent() ? *H.GetComponent()->GetPathName() : TEXT("?"), Dz);
+				return false;
+			}
+			if (Dz >= -60.f) OutZ = (float)H.ImpactPoint.Z;
+			return true;
 		}
-		return Walk;
+		return true;
 	}
 }
 
@@ -208,17 +237,21 @@ bool RDAwning29On() { return CVarRDAwning29.GetValueOnGameThread() != 0; }
 // ground across a way, not for a post against a wall: with them every one of the first round's 36 tries was refused)
 FString RDAwningFootWhy29(const FString& Why)
 {
-	static const TCHAR* Hard[] = { TEXT("a blocked tile"), TEXT("before a door"), TEXT("over a door"), TEXT("something stands there"), TEXT("a footprint"),
-		TEXT("a stand"), TEXT("a spot"), TEXT("a post") };
+	// (the review of PR #284: a building's room tile, beside a door, no ground, outside the wall and off the town are hard too; Clutter24Why's
+	// post mode (bPost29) asks none of the ways' rules, so none hides these)
+	static const TCHAR* Hard[] = { TEXT("a blocked tile"), TEXT("before a door"), TEXT("over a door"), TEXT("beside a door"), TEXT("something stands there"),
+		TEXT("a footprint"), TEXT("a stand"), TEXT("a spot"), TEXT("a post"), TEXT("not the open ground"), TEXT("no ground"), TEXT("outside the wall"),
+		TEXT("off the town") };
 	for (const TCHAR* H : Hard) if (Why.StartsWith(H)) return Why;
 	return FString();
 }
 
 // ================================================================================================ list 24's wall pass (RDList24j.cpp)
 bool RDAwningStand29(const ARDDungeonGenerator* G, const ARDSection* S, const AActor* Self, FName Piece, float Yaw, const FVector& WallAt, int32 Storeys,
-	TFunctionRef<bool(const FVector&, FString&)> FootFree, FVector& InOutAt, FVector& OutScale, FString& OutWhy)
+	TFunctionRef<bool(const FVector&, FString&)> FootFree, FVector& InOutAt, FVector& OutScale, FString& OutWhy, TArray<FVector>* OutFeet)
 {
 	OutScale = FVector(1.f); OutWhy.Reset();
+	if (OutFeet) OutFeet->Reset();
 	if (!RDAwning29On() || !G || !S) return true;
 	const FRDPiece* P = G->Piece(Piece);
 	if (!P || !P->Mesh) return true;
@@ -233,21 +266,31 @@ bool RDAwningStand29(const ARDDungeonGenerator* G, const ARDSection* S, const AA
 		Feet = { FVector2D(Hx, -Hy), FVector2D(Hx, Hy) };
 	}
 	float Low = MAX_flt, High = -MAX_flt;
+	TArray<FVector> At;
 	for (const FVector2D& F : Feet)
 	{
 		const FVector Wf = InOutAt + Rot.RotateVector(FVector(F.X, F.Y, 0.f));
 		FString FootWhy;
 		if (!FootFree(Wf, FootWhy)) { OutWhy = TEXT("its posts on something: ") + FootWhy; return false; }
-		const float Gz = RDAw29GroundZ(S, Self, Wf);
+		float Gz = 0.f;
+		if (!RDAw29GroundZ(S, Self, Wf, Gz, FootWhy)) { OutWhy = TEXT("its posts on something: ") + FootWhy; return false; }
 		Low = FMath::Min(Low, Gz); High = FMath::Max(High, Gz);
+		At.Add(FVector(Wf.X, Wf.Y, Gz));
 	}
 	// (posts a step apart in height would stand one in the air or one deep in the ground)
 	if (High - Low > 40.f) { OutWhy = TEXT("its posts on uneven ground"); return false; }
-	// (its top under the eaves: the building's storeys over the wall's ground, 10 cm under them; its height squeezed to 75 % at most)
+	// (its top under the eaves: the building's storeys over the wall's ground, 10 cm under them; its height squeezed to 75 % at most, else refused)
 	const float Eave = S->CrowdGroundZ24(FVector2D(WallAt)) + FMath::Max(Storeys, 1) * RDAw29Storey - 10.f;
 	const float H = (float)P->Size.Z;
-	if (H > 1.f && Low + H > Eave) OutScale.Z = FMath::Clamp((Eave - Low) / H, 0.75f, 1.f);
+	if (H > 1.f && Low + H > Eave)
+	{
+		// (the review of PR #284: squeezed to 75 % and still over the eaves, it would stand through the roof: the wall is refused)
+		const float Fit = (Eave - Low) / H;
+		if (Fit < 0.75f) { OutWhy = TEXT("too tall for its eaves"); return false; }
+		OutScale.Z = FMath::Min(Fit, 1.f);
+	}
 	InOutAt.Z = Low - Ms.FootZ * OutScale.Z;
+	if (OutFeet) *OutFeet = MoveTemp(At);
 	return true;
 }
 
