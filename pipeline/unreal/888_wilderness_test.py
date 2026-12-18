@@ -16098,6 +16098,12 @@ def step_maptp29():
     g = G["gen"]; res = {"console": {}, "kinds": {}}; quiet(True); ok = False; conds = {}
     found0 = [str(l) for l in g.get_towers_found22()]
     mtp29_ex("rd.LoadingCover 0")
+    # (a teleport is no fall: d29c's put from Beacon Stone's crag down to Coldford was taken for a fall of 1.37 km and killed her, and
+    # every mark after it was clicked from Brokenspire's square. Her falls that hurt are counted over the step, each named by the click)
+    falls0 = int(str(cb().get_fall_state()).split("|")[0]); res["falls"] = []
+    def fall_after(what):
+        n = int(str(cb().get_fall_state()).split("|")[0])
+        if n > falls0 + len(res["falls"]) or cb().is_dead(): res["falls"].append({"after": what, "state": str(cb().get_fall_state()), "dead": cb().is_dead()})
     try:
         yield from wait_ready(90)
         mtp29_ex("rd.MapAnyTp29 1"); mtp29_ex("rd.RevealMap off"); mtp29_ex("rd.MapTeleport")
@@ -16123,6 +16129,7 @@ def step_maptp29():
             if k == "tower": rc["outside_foot"] = L["off_m"] > MTP29_FOOT_M
             res["console"][k] = rc
             conds[f"gotopoi_{k}"] = not rc["bad"] and (k != "tower" or rc["outside_foot"])
+            fall_after(f"gotopoi {k}")
         # (the tower she was put by is laid within 2 s and found within 300 m of it)
         tw = res["console"].get("tower")
         tower = (tw["want_m"][0], tw["want_m"][1]) if tw else None
@@ -16210,6 +16217,7 @@ def step_maptp29():
             L = mtp29_landing(tx_, ty_); rc["landing"] = L; rc["bad"] = mtp29_bad(L, tol, c["tp"])
             conds[f"{k}_taken"] = c["click"].startswith("teleported") and c["teleports"] == 1
             conds[f"{k}_landing"] = not rc["bad"]
+            fall_after(f"click {k}")
         conds["kinds_clicked"] = sum(1 for k in res["kinds"] if res["kinds"][k].get("drawn")) >= 3
         # ---- the bare ground: away from every mark on the screen, dry and flat
         her = G["pawn"].get_actor_location(); hx, hy = her.x / 100.0, her.y / 100.0
@@ -16236,7 +16244,9 @@ def step_maptp29():
             mtp29_ex("rd.RevealMap off")
             conds["bare_refused_unrevealed"] = c0["click"].startswith("refused: reveal") and res["bare_unrevealed"]["moved_m"] < 1.0
             conds["bare_teleported"] = c1["click"].startswith("teleported") and c1["teleports"] == 1 and not res["bare_revealed"]["bad"]
+            fall_after("click bare")
         else: conds["bare_found"] = False
+        conds["no_fall_from_a_teleport"] = not res["falls"]
         res["failed"] = [k for k, v_ in conds.items() if not v_]
         ok = not res["failed"]
     except Exception as e_:
