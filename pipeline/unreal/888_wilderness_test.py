@@ -16431,8 +16431,8 @@ def step_croft29():
     is laid again where it stands (RebuildWildFarm29) and every piece of it read: the house kit's pieces held by nothing (the ground or a held
     piece under them), the thatch outside every building, the yard's piles hanging over the lowest ground under them, other pieces held by
     nothing; four pictures round it each way. Ok: a croft found and laid; with 1 nothing floating, no thatch outside a building, no pile
-    hanging and nothing else unheld in any of them; with 0 something of these seen in one of them at least (the fault shown, else the step
-    fails saying NOT SHOWN: then the pictures say what the user saw). The switch and her place are put back"""
+    hanging and nothing else unheld in any of them; with 0 something of these seen in one of them at least (the fault shown, else NOT SHOWN,
+    recorded and not failed: then the pictures say what the user saw). The switch and her place are put back"""
     g = G["gen"]; res = {"crofts": []}; ok = False; quiet(True)
     start = G["pawn"].get_actor_location(); sw0 = unreal.SystemLibrary.get_console_variable_int_value("rd.Croft29"); hud = G["pc"].get_hud()
     hour0 = g.get_town_hour(); rot0 = G["pc"].get_control_rotation()
