@@ -182,6 +182,7 @@ void ARDDungeonGenerator::StampWildJob28(FRDWChunkData& D)
 	D.Trails28 = RDWildTrails28Switch();          // (PR 5: the trails in the scatter's path rule, read once for the job)
 	D.Jungle28Density = RDWildJungle28Density();
 	D.Blend28 = RDWildBlend28Switch();            // (PR 14, RDList28l.cpp: the marked plants' root colour, read once for the job, whatever the layers' switch)
+	D.Lava29 = RDLava29Switch();                  // (the list of 2026-12-17's PR 13b, RDList29x.cpp: the burned land, read once for the job, whatever the layers' switch)
 	StampWildFarms28(D);                          // (PR 9, RDList28g.cpp: rd.Farms28 and the farms' table, read once for the job)
 	D.Layers28 = RDWildLayers28Switch();
 	// (PR 13: the jungle's dressing or PR 4's stand-ins, read once for the job; with the layers' switch at 0 PR 4's, the wilds before
@@ -1032,6 +1033,7 @@ struct FRDWScatter28::FImpl
 			if (Wb <= 0.f || Dr > Wb) return false;
 		}
 		if (RDWildJungle28Thinned(F, D.Jungle28Density, Wx, Wy, Hs)) return false;          // (PR 13: as the chunk's own loop thins it)
+		if (RDWildLava29Thinned(F, D.Lava29, Wx, Wy, Hs)) return false;          // (the list of 2026-12-17's PR 13b: as the chunk's own loop thins it)
 		Out.X = Xc0 + Lx; Out.Y = Yc0 + Ly; Out.Wx = Wx; Out.Wy = Wy; Out.E = E;
 		Out.Pri = FRDWildWorld::Rand01(Wx, Wy, Hs + 0x28B1u);
 		Out.Lm = L28 && L28->bNeigh ? FMath::Clamp(L28->L.LeastM, 0.f, 16.f) : 0.f;
@@ -1048,6 +1050,7 @@ struct FRDWScatter28::FImpl
 		if (F.bGateOnly28 && (!L28 || L28->bOff)) return;          // (PR 10: an entry appended for a switch that is off)
 		if (F.bSavannahOnly28 && D.Savannah28 == 0) return;          // (PR 12: not laid without rd.Savannah28, as the chunk's own loop)
 		if (!RDWildJungle28Lays(F, D.Jungle28)) return;          // (PR 13: an entry the job does not lay is no neighbour either)
+		if (!RDWildLava29Lays(F, D.Lava29)) return;          // (the list of 2026-12-17's PR 13b: as the chunk's own loop)
 		const float Dn = L28 ? L28->Density : F.Density;          // (PR 11: the forests' table's density)
 		if (Dn <= 0.f || F.Crop >= 0) return;
 		double Sp; int32 Ng; RDWildCells28(Cm, Dn, true, Sp, Ng);        // (made only with rd.WildLayers28 on: whole cells)
@@ -1150,7 +1153,7 @@ struct FRDWScatter28::FImpl
 			{
 				const FRDWildFoliage& F = W.Biomes[Bi].Foliage[Fi];
 				const FRDWLayers28::FEntry* Et = EntryOf(Bi, Fi);
-				if (F.Kind != TEXT("tree") || (Et ? Et->Density : F.Density) <= 0.f || F.Crop >= 0 || !RDWildJungle28Lays(F, D.Jungle28)) continue;
+				if (F.Kind != TEXT("tree") || (Et ? Et->Density : F.Density) <= 0.f || F.Crop >= 0 || !RDWildJungle28Lays(F, D.Jungle28) || !RDWildLava29Lays(F, D.Lava29)) continue;
 				TArray<FCand> Cs;
 				const float Lt = GatherGroup(Bi, Fi, FBox2D(Tb.Min, Tb.Max), 0.0, false, Cs);
 				D.Neigh28Cands += Cs.Num();

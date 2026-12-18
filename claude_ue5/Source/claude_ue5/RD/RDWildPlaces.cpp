@@ -102,6 +102,7 @@ void ARDDungeonGenerator::SpawnWildPlaces(ARDWildChunk* C, const TArray<FRDWildP
 			continue;
 		}
 		FRandomStream R((int32)FRDWildWorld::Hash(P.Id, 77, Wild->Seed));
+		const int32 Props29 = C->PlaceProps.Num(), Houses29 = C->Houses.Num();          // (the list of 2026-12-17, PR 13b: what this place lays, for BurnWildPlace29)
 		const FVector O = C->GetActorLocation();
 		int32 Laid = 0;
 		// one prop: a piece of the kind (by prefix), at a point (world metres), turned, sunk, scaled
@@ -290,6 +291,7 @@ void ARDDungeonGenerator::SpawnWildPlaces(ARDWildChunk* C, const TArray<FRDWildP
 		const int32 RuinK = P.Kind == TEXT("ruins") ? WildRuinKindOf(P) : -1;
 		if (P.Kind == TEXT("spawn") || P.Kind == TEXT("lair") || !P.Quest.IsEmpty() || (RuinK >= 0 && WildRuinKinds[RuinK].Guards > 0)) SpawnWildMonsters(C, P);
 		if (HallowedKinds.Num() > 0) LayHallowedStone(C, P);          // (the sixth phase: the Angel Tokens' stone)
+		BurnWildPlace29(C, P, Props29, Houses29);          // (the list of 2026-12-17, PR 13b: in the volcanic biomes charred, beams strewn, some houses burning (RDList29x.cpp))
 		UE_LOG(LogRDWildPlace, Verbose, TEXT("RDWILD %s (%s): %d props"), *P.Name, *P.Kind, Laid);
 	}
 }
