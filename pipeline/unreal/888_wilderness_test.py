@@ -16149,7 +16149,7 @@ def step_lava29():
     - the ribbons laid on the chunks near a river (their material 978's), the lights on within 60 m;
     - she stands in the lava 3.2 s of game time: her health lost a second is the burn share of her tier's band (Lava29BurnShare) times
       her health, Fire typed (its RDTYPE29 line with rd.Types29Log 1), counted once for the entry; out 2.5 s and in again: a second entry;
-      by its edge (1.3 m out) the heat (near), Lava29HeatShare's;
+      1.3 m out of its edge (where its share under her falls under 0.5, walked out to from its middle) the heat (near), Lava29HeatShare's;
     - a fire resistance: none in the game yet (PR 15): recorded, not failed;
     - a monster laid beyond the lava hunting her across it: sampled every 0.2 s for 20 s, never in the lava (it walks round, LavaSteer29);
     - pictures from the stand point by day and by night;
@@ -16217,11 +16217,24 @@ def step_lava29():
         l29_face(sx, sy, lx, ly); c.set_health(mx); yield from wait(2.6)
         e0 = l29_lines(lx, ly, 10.0); ground_put(lx, ly); yield from wait(0.8); e1 = l29_lines(lx, ly, 10.0)
         res["again"] = {"entries": int(e1["entries"] - e0["entries"]), "state": e1["state"]}
-        # ---- by its edge: the heat
-        dx, dy = sx - lx, sy - ly; dl = max(math.hypot(dx, dy), 1e-3); ex, ey = lx + dx / dl * (half + 1.3), ly + dy / dl * (half + 1.3)
+        # ---- by its edge: the heat. The edge is where the lava's share under her falls under 0.5 (the game's "in"), walked out to from
+        #      the middle toward the stand: a pool's edge wanders 0.82 to 1.12 times its radius (LavaPoolR29), and h29b's stand at the
+        #      find's radius + 1.3 m (8.69 m of 7.39) stood where the lava's own edge on that side lay between 5.7 and 7.4 m (its off run's Rat
+        #      in it at 5.67 m, out at 7.37 m): the heat's ring 2 m in reached share 0.5 only if that edge lay past 7.19 m. Her feet over the
+        #      ground and the ring's inner point are recorded
+        dx, dy = sx - lx, sy - ly; dl = max(math.hypot(dx, dy), 1e-3); ux, uy = dx / dl, dy / dl
+        heat_m = float(g.get_editor_property("lava29_heat_m")); out_m = 0.65 * heat_m
+        edge_m = None; r_ = 0.0
+        while r_ < dl:
+            if l29_at(lx + ux * r_, ly + uy * r_)["lava"] < 0.5: edge_m = round(r_, 2); break
+            r_ += 0.1
+        er = (edge_m if edge_m is not None else half) + out_m; ex, ey = lx + ux * er, ly + uy * er
         l29_face(sx, sy, lx, ly); c.set_health(mx); yield from wait(2.6)
         k0 = l29_lines(lx, ly, 10.0); ground_put(ex, ey); hk0 = c.get_health(); yield from wait(2.2); k1 = l29_lines(lx, ly, 10.0)
-        res["edge"] = {"at": l29_at(ex, ey), "state": k1["state"], "heats": int(k1["heats"] - k0["heats"]), "burns": int(k1["burns"] - k0["burns"]),
+        pl_ = G["pawn"].get_actor_location(); feet_ = pl_.z - G["pawn"].capsule_component.get_scaled_capsule_half_height()
+        res["edge"] = {"feet_over_ground_cm": round(feet_ - g.wild_ground_z(V(pl_.x, pl_.y, 0.0)), 1), "half": half, "edge_m": edge_m, "heat_m": heat_m, "stand_m": round(er, 2), "at": l29_at(ex, ey),
+                       "ring_in": l29_at(ex - ux * heat_m, ey - uy * heat_m),
+                       "state": k1["state"], "heats": int(k1["heats"] - k0["heats"]), "burns": int(k1["burns"] - k0["burns"]),
                        "hp_lost": round(hk0 - c.get_health(), 2), "share": k1["last_share"], "want_share": want_h}
         # ---- a fire resistance (PR 15): none yet
         res["resistance"] = "no resistance yet (PR 15 reads HitType29 in HurtByTrap): not measured"
@@ -16262,6 +16275,7 @@ def step_lava29():
              "burn_share": i_.get("want_share") is not None and abs((i_.get("share") or 0) - i_["want_share"]) < 1e-3,
              "fire_typed": i_.get("type") == "Fire" and i_.get("typed_line") is True,
              "entry_once": i_.get("entries") == 1, "entry_again": a_.get("entries") == 1,
+             "edge_found": e_.get("edge_m") is not None,
              "edge_heat": e_.get("state") == "near" and e_.get("heats", 0) >= 1 and e_.get("burns", 1) == 0,
              "monster_out": m_.get("laid") is True and m_.get("in_lava", 1) == 0,
              "off_no_ribbon": res.get("off", {}).get("ribbons", 1) == 0 and res.get("off", {}).get("lights", 1) == 0,
