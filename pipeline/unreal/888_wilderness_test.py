@@ -18719,11 +18719,57 @@ def mech29_feet():
 def mech29_full():
     try: cb().set_health(cb().get_max_health())
     except Exception: pass
+def mech29_unpanel():
+    """(run h29e: F at the waves' chest, 140 cm off, named an abandoned village's alchemist's table, the nearer; its panel pauses the game
+    and nothing shut it: it stood open through climb29 and escape29 (their pictures show it, "the game is paused", the clock at 08:06 in
+    both), so the escape's clock never ran (begun with 5 s, still running 9 s later, no hurt) and she never walked out) every panel or menu
+    that pauses the game shut, and the game unpaused; what was found open, or {}"""
+    g = G["gen"]; found = {}
+    try:
+        c = cb()
+        if c:
+            if c.is_crafting_open(): found["crafting"] = True; c.set_crafting_open(False)
+            if c.is_inventory_open(): found["inventory"] = True; c.set_inventory_open(False)
+            if c.is_message_log_open(): found["log"] = True; c.set_message_log_open(False)
+        if g.is_town_panel_open(): found["town_panel"] = True; g.close_town_panel()
+        if g.is_menu_open(): found["menu"] = True; g.set_menu_open(False)
+        if GS.is_game_paused(G["w"]): found["paused"] = True; GS.set_game_paused(G["w"], False)
+    except Exception as e_:
+        found["error"] = str(e_)
+    return found
+# (run h29e: F at the escape's chest from 130 cm, her height the wild ground's, named nothing (her place not recorded); placeloot29's way
+# (e06fc9f3): the stand toward the way out first, then eight round the chest, each at the chest's height, read back)
+MECH29_STANDS = ((110.0, 0.0), (-110.0, 0.0), (0.0, 110.0), (0.0, -110.0), (80.0, 80.0), (-80.0, -80.0), (80.0, -80.0), (-80.0, 80.0))
+def mech29_open_at(chest, toward=None):
+    """F at a chest from a stand within its reach: 130 cm toward `toward` first, then MECH29_STANDS; she is put at each at the chest's
+    height, stopped, her place read back (her distance in plan and height off the chest, the prompt), and F pressed only within F's reach
+    (180 cm in plan, 210 in height: WildDoorNear's 190 and 220); an answer other than "container" (a table's panel, which pauses the
+    game) shut again before the next. (F's answer, the stand (x, y) it was pressed from or the first, every try)"""
+    stands = []
+    if toward is not None:
+        ox, oy = toward.x - chest.x, toward.y - chest.y; ol = math.hypot(ox, oy) or 1.0
+        stands.append((ox / ol * 130.0, oy / ol * 130.0))
+    stands += list(MECH29_STANDS)
+    f = ""; tries = []; used = None
+    for dx, dy in stands:
+        put(V(chest.x + dx, chest.y + dy, 0), yaw=math.degrees(math.atan2(-dy, -dx)), z=chest.z)
+        G["pawn"].get_movement_component().stop_movement_immediately(); mech29_face(chest); yield from rwait(0.6)
+        q = her29()
+        tr = {"stand": [round(dx), round(dy)], "d_cm": round(math.hypot(q.x - chest.x, q.y - chest.y)), "dz_cm": round(q.z - chest.z),
+              "prompt": describe29()}
+        tries.append(tr)
+        if used is None: used = (q.x, q.y)
+        if tr["d_cm"] >= 180 or abs(tr["dz_cm"]) >= 210: continue
+        f = f29(); tr["f"] = f; yield from rwait(0.5)
+        if f == "container": used = (q.x, q.y); break
+        u = mech29_unpanel()
+        if u: tr["unpanel"] = u
+    return f, used, tries
 def mech29_go(mech, prefer=(), near=32.0):
     """the nearest structure (within 150 km) of a kind whose mechanic is mech (prefer's kinds first), its saved state forgotten
     (ForgetMech29: a run before solved it), laid anew round her: she is put near m before its front on gentle ground; its id, kind,
-    middle (m) and its "site" row, or None"""
-    g = G["gen"]
+    middle (m) and its "site" row, or None. Any panel a step before left open (it pauses the game) is shut first ("unpanel")"""
+    g = G["gen"]; unp = mech29_unpanel()
     kinds = [str(k.get_editor_property("name")) for k in g.get_editor_property("wild_site_kinds")]
     cand = [k for k in list(prefer) + kinds if str(g.mech_of_kind29(k)) == mech]
     seen = set()
@@ -18747,7 +18793,7 @@ def mech29_go(mech, prefer=(), near=32.0):
         g.wild_drop_all(); yield from rwait(0.5)
         g.wild_put_her(*spot); yield from wait_chunks(30, 50); yield from rwait(2.0)
         row = mech29_row(sid, "site")
-        if row: return {"id": sid, "kind": kd, "name": nm, "c": (cx, cy), "yaw": yw, "spot": spot, "row": row}
+        if row: return {"id": sid, "kind": kd, "name": nm, "c": (cx, cy), "yaw": yw, "spot": spot, "row": row, "unpanel": unp}
     return None
 def mech29_off(sid):
     """rd.Mechanics29 0, the chunks laid again round her: the structure's mechanic is not laid (its "site" row gone); put back to 1"""
@@ -19074,7 +19120,9 @@ def step_escape29():
     and 2 m over the whole time, a tenth of it in 3 s of 30); she walks the way out by her
     own movement and gets past its radius in time (MechEscapes29 +1, the state "in time"); begun again with 5 s (StartMechEscape29) and
     she stands at the chest: past the time she is hurt every second (MechEscapeHurts29 +2 or more in 4 s, her hit points lower), then
-    walks out (the state "late"); with rd.Mechanics29 0 none laid"""
+    walks out (the state "late"); with rd.Mechanics29 0 none laid. (Run h29e: both variants ran in a game paused by the alchemist's
+    table waves29's F had opened: every panel is shut and the game unpaused before each variant and after, F is pressed from a stand
+    within its reach (mech29_open_at), and the game's own clock is read over the stay ("game_s": the escape's time is the world's))"""
     g = G["gen"]; res = {"failed": [], "runs": {}}; quiet(True)
     try:
         yield from wait_ready(90)
@@ -19087,12 +19135,13 @@ def step_escape29():
             site = mech29_row(sid, "site"); chest = V(float(site[5]), float(site[6]), float(site[7])); key_ = int(site[8])
             way = [V(float(p[3]), float(p[4]), float(p[5])) for p in mech29_lines(sid) if p[0] == "way"]
             e0 = mech29_row(sid, "escape"); r["kind_row"] = e0[3]; radius = float(e0[5])
+            r["unpanel"] = st.get("unpanel") or {}; r["paused"] = bool(GS.is_game_paused(G["w"]))
             w0 = way[0] if way else V(chest.x + 200.0, chest.y, chest.z)
             ox, oy = w0.x - chest.x, w0.y - chest.y; ol = math.hypot(ox, oy) or 1.0
-            sx, sy = chest.x + ox / ol * 130.0, chest.y + oy / ol * 130.0
-            put(V(sx, sy, sample(sx / 100.0, sy / 100.0)["z"])); mech29_face(chest); yield from rwait(0.6)
             c0 = mech29_counts(); mech29_full()
-            r["open_f"] = f29(); yield from rwait(0.5)
+            r["open_f"], used, r["open_tries"] = yield from mech29_open_at(chest, w0)
+            sx, sy = used
+            yield from rwait(0.5)
             e1 = mech29_row(sid, "escape")
             r["begun"] = {"state": int(e1[2]), "left_s": float(e1[4]), "lights": int(e1[10]), "way": len(way), "water0": float(e1[9])}
             yield from rwait(3.0); mech29_face(w0)
@@ -19108,16 +19157,20 @@ def step_escape29():
             r["out"] = {"state": int(e3[2]), "escapes": c1["escapes"] - c0["escapes"], "lights_after": int(e3[10])}
             # (begun again, she stays)
             yield from rwait(1.0)
-            put(V(sx, sy, sample(sx / 100.0, sy / 100.0)["z"])); mech29_face(chest); yield from rwait(0.4)
-            g.start_mech_escape29(sid, 5.0); mech29_full(); hp0 = cb().get_health(); c2 = mech29_counts()
+            put(V(sx, sy, 0), z=chest.z); G["pawn"].get_movement_component().stop_movement_immediately(); mech29_face(chest); yield from rwait(0.4)
+            u2 = mech29_unpanel()
+            gs0 = GS.get_time_seconds(G["w"])
+            started = bool(g.start_mech_escape29(sid, 5.0)); mech29_full(); hp0 = cb().get_health(); c2 = mech29_counts()
             yield from rwait(9.0)
-            c3 = mech29_counts(); e4 = mech29_row(sid, "escape")
-            r["stay"] = {"state": int(e4[2]), "hurts": c3["escapehurts"] - c2["escapehurts"], "hp_lost": round(hp0 - cb().get_health(), 1)}
+            c3 = mech29_counts(); e4 = mech29_row(sid, "escape"); q = her29()
+            r["stay"] = {"state": int(e4[2]), "hurts": c3["escapehurts"] - c2["escapehurts"], "hp_lost": round(hp0 - cb().get_health(), 1),
+                         "started": started, "game_s": round(GS.get_time_seconds(G["w"]) - gs0, 2), "paused": bool(GS.is_game_paused(G["w"])),
+                         "dead": bool(cb().is_dead()), "her_off_chest_cm": round(math.hypot(q.x - chest.x, q.y - chest.y)), "unpanel": u2}
             mech29_full()
             for q in way + [V(chest.x + ox / ol * (radius + 500.0), chest.y + oy / ol * (radius + 500.0), chest.z)]:
                 yield from mech29_walk(q, 80.0, 8.0); mech29_full()
                 if int(mech29_row(sid, "escape")[2]) != 1: break
-            r["late_state"] = int(mech29_row(sid, "escape")[2])
+            q = her29(); r["late_state"] = int(mech29_row(sid, "escape")[2]); r["late_off_chest_cm"] = round(math.hypot(q.x - chest.x, q.y - chest.y))
             b = box_now29(key_); r["chest_looted"] = bool(b) and b["looted"]
             r["off"] = yield from mech29_off(sid)
             res["runs"][variant] = r
@@ -19125,7 +19178,7 @@ def step_escape29():
         import traceback
         res["error"] = str(e_) + traceback.format_exc()[-600:]
     finally:
-        cv29("rd.Mechanics29", 1); quiet(False); mech29_full()
+        cv29("rd.Mechanics29", 1); quiet(False); mech29_full(); res["unpanel_after"] = mech29_unpanel()
     for variant, r in res["runs"].items():
         if not r.get("found", True): res["failed"].append(f"{variant}:not_found"); continue
         B = r.get("begun") or {}; A = r.get("after3") or {}; O = r.get("out") or {}; S = r.get("stay") or {}
