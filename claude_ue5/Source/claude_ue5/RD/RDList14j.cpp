@@ -179,6 +179,8 @@ int32 ARDDungeonGenerator::Strike14(const FVector& Aim)
 	// killed her three times and the walk measured the town she came back in (builds\list20's wild run, 2026-12-01))
 	if (PlayerCombat && Her && !PlayerCombat->IsDead() && WildTest.AggroWas < 0.f && Near(Her->GetActorLocation()) && !IsSheltered14(Her->GetActorLocation(), Her))
 	{
+		// (the list of 2026-12-17, PR 14: a bolt of lightning, noted as her hit's type (a trap's hurt reads none))
+		NoteHitType29(TEXT("her"), RDTypes29On() ? ERDDamageType::Lightning : ERDDamageType::None, RDStormAt(StrikeHurtShare14, S, 0.2f) * PlayerCombat->GetMaxHealth());
 		PlayerCombat->HurtByTrap(RDStormAt(StrikeHurtShare14, S, 0.2f), 0.f, 0.f, TEXT("Struck by lightning"));
 		++LightningOnHer14; ++Hit;
 	}
@@ -186,7 +188,9 @@ int32 ARDDungeonGenerator::Strike14(const FVector& Aim)
 		if (IsValid(Mo) && !Mo->IsDead() && Mo->bOpenGround && Near(Mo->GetActorLocation()) && !IsSheltered14(Mo->GetActorLocation(), Mo))
 		{
 			// (no kill of hers, nor a blow that wakes it (PR #88's review: it was sent after her and its death paid her))
-			bNotHerKill14 = true; Mo->ApplyDamageEx(Dmg, nullptr, &At, true, false); bNotHerKill14 = false;
+			bNotHerKill14 = true;
+			{ FRDHitTypeScope29 Ts(HitType29, ERDDamageType::Lightning); Mo->ApplyDamageEx(Dmg, nullptr, &At, true, false); }
+			bNotHerKill14 = false;
 			AddHitText(Mo->GetActorLocation() + FVector(0, 0, 100.f), Dmg, false); ++LightningOnOthers14; ++Hit;
 		}
 	for (ARDTownsfolk* T : WildPeople14())

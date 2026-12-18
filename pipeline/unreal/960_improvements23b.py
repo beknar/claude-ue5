@@ -274,7 +274,7 @@ def open_map23():
     w = ues.get_editor_world()
     if not w.get_path_name().startswith(MAP + "."):
         if "/RandomLevel/Test/rl_scratch" in w.get_path_name():
-            try: les.load_level(MAP, unsaved_changes_policy=unreal.UnsavedChangesPolicy.DISCARD)
+            try: les.load_level(MAP, unsaved_changes_policy=unreal.LevelEditorUnsavedChangesPolicy.DISCARD)
             except Exception:
                 unreal.EditorLoadingAndSavingUtils.new_blank_map(False); les.load_level(MAP)
         else: les.load_level(MAP)
