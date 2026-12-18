@@ -1703,6 +1703,11 @@ public:
 	double Edge29Ms = 0.0, Edge29Look = 0.0;
 	bool bEdge29Shown = false;
 	FString Edge29Why;
+	/** (the review of PR #285) the town ground TownGround made last and which of its vertices it sank out of sight (under a floor or Heaven's
+	 *  streets, the harbour's bed), set where it is made (RDTownPlan.cpp): the band takes its ground and its sunk vertices from here, not by a
+	 *  name or a depth. A ground saved with the level has neither: the band finds it by its name and tells its sunk vertices by their heights */
+	TWeakObjectPtr<class UProceduralMeshComponent> TownGroundMesh29;
+	TArray<uint8> TownGroundSunk29;
 private:
 	/** the list of 2026-11-27's fourth phase (RDList18c.cpp): the square's stands' designs (by the stand's place), matched once a town */
 	void PickStalls18();

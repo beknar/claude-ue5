@@ -71,12 +71,20 @@ namespace
 		return Dm;
 	}
 
-	UProceduralMeshComponent* RDE29FindGround(const AActor* A)
+	/** the section's town ground: the one TownGround made last (the review of PR #285: matched by its whole name it was not found where the
+	 *  clutter's finders, RDClutter26.cpp and RDClutter26Wear.cpp, find it by the name's start); a ground saved with the level by its name */
+	UProceduralMeshComponent* RDE29FindGround(const ARDSection* A)
 	{
+		if (UProceduralMeshComponent* G = A->TownGroundMesh29.Get(); IsValid(G)) return G;
 		TInlineComponentArray<UProceduralMeshComponent*> Cs(A);
-		for (UProceduralMeshComponent* C : Cs) if (C && C->GetName() == TEXT("TownGround")) return C;
+		for (UProceduralMeshComponent* C : Cs) if (IsValid(C) && C->GetName().StartsWith(TEXT("TownGround"))) return C;
 		return nullptr;
 	}
+
+	/** a vertex TownGround sank out of sight, told by its height where its flags are not kept (a ground saved with the level): under a floor or
+	 *  Heaven's streets exactly -40, the harbour's bed exactly -260, with no bump or lift added; the open ground's ruts reach -6.5 cm and its
+	 *  hollows -TownLiftAmp (140 cm), so no depth below the ground tells them apart */
+	bool RDE29SunkZ(double Z) { return FMath::Abs(Z + 40.0) < 1e-4 || FMath::Abs(Z + 260.0) < 1e-4; }
 }
 
 /** one town ground's band, computed on the thread pool from copies of what it needs */
@@ -86,6 +94,7 @@ struct FRDEdge29Job
 	TArray<FVector> P, Nr;
 	TArray<FColor> C;
 	TArray<uint32> Idx;
+	TArray<uint8> Sunk;                       // (TownGround's own sunk flags, a vertex each; empty: told by RDE29SunkZ)
 	TArray<FVector2D> Border;
 	FTransform Xf;
 	float Side = 0.f, BandCm = 3000.f;
@@ -115,11 +124,14 @@ static void RDE29Compute(FRDEdge29Job& J)
 	const FRDWildWorld& W = *J.W;
 	TArray<FRDWGroundVertex> Gv; Gv.SetNum(Nv);
 	std::atomic<int32> Samples { 0 }, Water { 0 };
+	const bool bFlags = J.Sunk.Num() == Nv;
 	ParallelFor(Nv, [&](int32 K)
 	{
 		const FVector& P = J.P[K];
-		// (sunk: under a building's floor, the harbour's bed; the harbour and its quays are the town's own)
-		if (P.Z < -5.0) return;
+		// (sunk: under a building's floor or Heaven's streets, the harbour's bed; the harbour and its quays are the town's own. The review of
+		// PR #285: told by depth (P.Z < -5 cm) the ruts' lows and the hollows outside the wall were taken for sunk, and their triangles left
+		// specks of the town's look in the band)
+		if (bFlags ? J.Sunk[K] != 0 : RDE29SunkZ(P.Z)) return;
 		if (J.bHarb && J.Harb.IsInside(FVector2D(P.X, P.Y))) return;
 		const FVector Wp = J.Xf.TransformPosition(P);
 		const FVector2D W2(Wp.X, Wp.Y);
@@ -244,6 +256,8 @@ void ARDSection::TickEdge29()
 		J->P.SetNumUninitialized(Nv); J->Nr.SetNumUninitialized(Nv); J->C.SetNumUninitialized(Nv);
 		for (int32 K = 0; K < Nv; ++K) { const FProcMeshVertex& V = Sec->ProcVertexBuffer[K]; J->P[K] = V.Position; J->Nr[K] = V.Normal; J->C[K] = V.Color; }
 		J->Idx = Sec->ProcIndexBuffer;
+		// (the vertices TownGround sank, from where it made them: only for that very ground and its vertex count)
+		if (G == TownGroundMesh29.Get() && TownGroundSunk29.Num() == Nv) J->Sunk = TownGroundSunk29;
 		Edge29Full = Sec->ProcIndexBuffer;
 		J->Border = TownBorder;
 		J->Xf = G->GetComponentTransform();
@@ -288,8 +302,9 @@ void ARDSection::TickEdge29()
 		Edge29Band = B;
 		Edge29Cut = MoveTemp(J->Cut);
 		Edge29State = 2;
-		UE_LOG(LogRDEdge29, Log, TEXT("RDEDGE29 %s: band %d vertices, %d triangles over %.0f m; %d samples (%d water) in %.0f ms on the pool, made in %.1f ms"),
-			*GetName(), Edge29Verts, Edge29Tris, J->BandCm / 100.f, Edge29Samples, Edge29Water, Edge29Ms, (FPlatformTime::Seconds() - T0) * 1000.0);
+		UE_LOG(LogRDEdge29, Log, TEXT("RDEDGE29 %s: band %d vertices, %d triangles over %.0f m; %d samples (%d water) in %.0f ms on the pool, made in %.1f ms; sunk told by %s"),
+			*GetName(), Edge29Verts, Edge29Tris, J->BandCm / 100.f, Edge29Samples, Edge29Water, Edge29Ms, (FPlatformTime::Seconds() - T0) * 1000.0,
+			J->Sunk.Num() > 0 ? TEXT("the ground's flags") : TEXT("their heights"));
 		ApplyEdge29(bOn);
 		return;
 	}

@@ -19,7 +19,9 @@ brokenspire level (play stopped). Parts (argv, default "materials,data,level"):
              from each broken instance's textures (rock with snow on top, pale ice), set on the meshes (the pack's own copy here)
   edge29     (not in the default parts; the list of 2026-12-17, PR 6, RD/RDList29e.cpp, rd.EdgeBlend29) a measure, no material
              changed: the town ground's grass and earth as the wilds' ground material draws them (the textures' and macros' averages
-             drawn by probe materials into a render target), set on the generator as EdgeTownTint29 and EdgeEarthTint29, the level saved
+             drawn by probe materials into a render target), set on the generator as EdgeTownTint29 and EdgeEarthTint29, the level saved;
+             each probe's shaders finished first (RDEditorPlay.finish_asset_compiles: needs the C++ of PR #285's review),
+             every wire checked, and means outside the textures' plausible colours refused before anything is set or saved
 Args: [parts] e.g.  python ue_exec.py 887_wilderness.py data,level"""
 import unreal, json, os, sys, gc
 
@@ -668,9 +670,32 @@ def edge29_probe(name, build):
         m = unreal.load_asset(p); MEL.delete_all_material_expressions(m)
     else: m = at.create_asset(name, EDGE29_DIR, unreal.Material, unreal.MaterialFactoryNew())
     m.set_editor_property("shading_model", unreal.MaterialShadingModel.MSM_UNLIT)
-    MEL.connect_material_property(build(m), "", unreal.MaterialProperty.MP_EMISSIVE_COLOR)
+    if not MEL.connect_material_property(build(m), "", unreal.MaterialProperty.MP_EMISSIVE_COLOR):
+        raise RuntimeError(f"edge29: {name}'s emissive not connected")
     MEL.recompile_material(m)
+    edge29_compiled(m, name)
     return m, p
+
+
+def edge29_link(a, out, b, inp):
+    """a probe's wire, checked (the review of PR #285): connect_material_expressions returns False on a wrong pin's name, and the probe would
+    draw a constant (a lerp's 0.5 alpha) and save it as a measure"""
+    if not MEL.connect_material_expressions(a, out, b, inp):
+        raise RuntimeError(f"edge29: {a.get_name()}.{out or '(out)'} -> {b.get_name()}.{inp or '(in)'} not connected")
+
+
+def edge29_compiled(m, name):
+    """the probe's shaders finished before it is drawn (the review of PR #285: drawn straight after recompile_material it could be drawn with
+    the default material while its shaders compiled): every compile the editor has finished (RDEditorPlay.finish_asset_compiles: the shader
+    and asset compiling managers' FinishAllCompilation; a wait in Python on the game thread would not take their results in), then the material's
+    own statistics read: no pixel shader, no measure"""
+    fin = getattr(unreal.RDEditorPlay, "finish_asset_compiles", None)
+    if fin is None:
+        raise RuntimeError("edge29: this editor's build has no RDEditorPlay.finish_asset_compiles (the review of PR #285): build the C++, then run it again")
+    left = fin()
+    n = MEL.get_statistics(m).num_pixel_shader_instructions
+    if n <= 0: raise RuntimeError(f"edge29: {name} has no pixel shader after the compiles finished ({left} were left): not compiled")
+    REPORT.append(f"edge29 {name}: {n} pixel shader instructions ({left} compiles waited for)")
 
 
 def edge29_mean(w, m):
@@ -721,7 +746,7 @@ def edge29():
             s.set_editor_property("texture", t); s.set_editor_property("sampler_type", sampler_type(t))
             msk = MEL.create_material_expression(m, unreal.MaterialExpressionComponentMask, -200, 0)
             for k in ("r", "g", "b"): msk.set_editor_property(k, True)
-            MEL.connect_material_expressions(s, "", msk, "")
+            edge29_link(s, "", msk, "")
             return msk
         return build
 
@@ -731,15 +756,15 @@ def edge29():
         s = MEL.create_material_expression(m, unreal.MaterialExpressionTextureSample, -900, 0)
         s.set_editor_property("texture", t); s.set_editor_property("sampler_type", sampler_type(t))
         ss = MEL.create_material_expression(m, unreal.MaterialExpressionSmoothStep, -700, -100)
-        ss.set_editor_property("const_min", 0.5); ss.set_editor_property("const_max", 0.72); MEL.connect_material_expressions(s, "R", ss, "Value")
+        ss.set_editor_property("const_min", 0.5); ss.set_editor_property("const_max", 0.72); edge29_link(s, "R", ss, "Value")
         br = MEL.create_material_expression(m, unreal.MaterialExpressionLinearInterpolate, -700, 0)
-        br.set_editor_property("const_a", 0.84); br.set_editor_property("const_b", 1.12); MEL.connect_material_expressions(s, "G", br, "Alpha")
+        br.set_editor_property("const_a", 0.84); br.set_editor_property("const_b", 1.12); edge29_link(s, "G", br, "Alpha")
         wm = MEL.create_material_expression(m, unreal.MaterialExpressionLinearInterpolate, -700, 100)
-        wm.set_editor_property("const_a", 0.82); wm.set_editor_property("const_b", 1.12); MEL.connect_material_expressions(s, "R", wm, "Alpha")
+        wm.set_editor_property("const_a", 0.82); wm.set_editor_property("const_b", 1.12); edge29_link(s, "R", wm, "Alpha")
         a1 = MEL.create_material_expression(m, unreal.MaterialExpressionAppendVector, -500, 0)
-        MEL.connect_material_expressions(ss, "", a1, "A"); MEL.connect_material_expressions(br, "", a1, "B")
+        edge29_link(ss, "", a1, "A"); edge29_link(br, "", a1, "B")
         a2 = MEL.create_material_expression(m, unreal.MaterialExpressionAppendVector, -300, 0)
-        MEL.connect_material_expressions(a1, "", a2, "A"); MEL.connect_material_expressions(wm, "", a2, "B")
+        edge29_link(a1, "", a2, "A"); edge29_link(wm, "", a2, "B")
         return a2
 
     made = []
@@ -752,9 +777,20 @@ def edge29():
         p_lush, bright, wmac = means["macro"]
         if not (0.0 <= p_lush <= 1.0 and 0.5 < bright < 1.5 and 0.5 < wmac < 1.5):
             raise RuntimeError(f"edge29: the macro's probe read {means['macro']}: nothing drawn?")
+        # (the review of PR #285: each mean checked against what the textures can be before anything is set or saved: Hive Sherwood's grass an
+        # olive (its blue the least), the forest floor a tan (its red over its blue), neither black nor white; the first run read the grass and
+        # floor as tints of 0.0975, 0.1034, 0.0289 and 0.2026, 0.1324, 0.0745)
+        bad = []
+        for key in ("grass", "forest"):
+            c = means[key]
+            if not all(0.005 <= x <= 0.8 for x in c) or max(c) < 0.03: bad.append(f"{key} {c} out of 0.005..0.8 or dark")
+        if means["grass"][2] >= min(means["grass"][0], means["grass"][1]): bad.append(f"grass {means['grass']} not olive (its blue not the least)")
+        if means["forest"][0] <= means["forest"][2]: bad.append(f"forest floor {means['forest']} not tan (its red not over its blue)")
         town = [((1.0 - p_lush) * means["grass"][k] + p_lush * means["forest"][k]) * bright / wmac for k in range(3)]
         earth = [means["forest"][k] * bright / wmac for k in range(3)]
-        if max(town) <= 0.0 or max(earth) <= 0.0: raise RuntimeError(f"edge29: a black tint ({town}, {earth}): nothing drawn?")
+        for nm, c in (("EdgeTownTint29", town), ("EdgeEarthTint29", earth)):
+            if not all(0.005 <= x <= 0.6 for x in c): bad.append(f"{nm} {tuple(round(x, 4) for x in c)} out of 0.005..0.6")
+        if bad: raise RuntimeError("edge29: refused, nothing set or saved: " + "; ".join(bad))
         g.set_editor_property("edge_town_tint29", unreal.LinearColor(town[0], town[1], town[2], 1.0))
         g.set_editor_property("edge_earth_tint29", unreal.LinearColor(earth[0], earth[1], earth[2], 1.0))
         REPORT.append(f"edge29: patches {p_lush:.3f}, brightness {bright:.3f}, the wilds' macro {wmac:.3f}; "
