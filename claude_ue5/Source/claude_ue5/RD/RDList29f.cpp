@@ -203,13 +203,16 @@ void ARDDungeonGenerator::Shimmer29(ARDSection* S, const FVector& Cam, bool bLod
 		if (!L) continue;
 		L->ComponentTags.AddUnique(RDL29fTag);          // (rd.TownLod's near rule leaves it alone while tagged)
 		const float DLod = bLodOn ? RDL29fLodDraw : T.Draw0, FLod = bLodOn ? RDL29fLodFade : T.Fade0;
+		// (a draw distance of 0 is unlimited: with rd.TownLod off a light built with none is read at rd.TownLod's 45 m for its shadow and
+		// the cut, as list 27's rule reads it (the review of PR #286: read as 0, it never cast and was never cut))
+		const float DEff = DLod > 0.f ? DLod : RDL29fLodDraw;
 		const bool bSeenIn = ShimmerBlds29.IsValidIndex(T.Fi) && ShimmerBlds29[T.Fi].bSeen;
-		T.bCut = !bSeenIn && ShadowM < DLod;
+		T.bCut = !bSeenIn && ShadowM < DEff;
 		const float Dr = T.bCut ? ShadowM : DLod, Fd = T.bCut ? FMath::Min(RDL29fCutFade, ShadowM * 0.5f) : FLod;
 		if (L->MaxDrawDistance != Dr || L->MaxDistanceFadeRange != Fd) { L->MaxDrawDistance = Dr; L->MaxDistanceFadeRange = Fd; L->MarkRenderStateDirty(); }
 		// (the shadow as far as the light is drawn, 2 m to let go: no flicker on the line (list 27's 1))
 		const float D = FVector::Dist(L->GetComponentLocation(), Cam);
-		const bool bWant = D < Dr + (L->CastShadows ? 200.f : 0.f);
+		const bool bWant = D < (Dr > 0.f ? Dr : DEff) + (L->CastShadows ? 200.f : 0.f);
 		if (bWant != L->CastShadows) L->SetCastShadows(bWant);
 		RDL29fMega(L, bWant, Mega);
 		if (bWant) ++Casting;

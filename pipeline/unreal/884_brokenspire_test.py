@@ -7592,8 +7592,10 @@ def step_dist16():
     is within 20 m of the camera and none built to shadow within 18 m is left without; every light but the street lamps drawn to 45 m;
     each townsperson's and animal's animation rate its band's by its distance (full under 15 m ... not drawn beyond 110 m); those
     beyond 110 m still move over 20 s (their day goes on); in Heaven the dome not drawn from inside it and drawn from outside; the frame
-    rate with rd.TownLod 1 and 0"""
+    rate with rd.TownLod 1 and 0. Run with rd.Shimmer29 0 and rd.ThatchFar27 0 (with_shimmer29_off: the review of PR #286): their rules cast
+    the lit buildings' inside lights as far as they are drawn (45 m), which is not rd.TownLod's 20 m; "switches" records what it ran with"""
     g = G["gen"]; res = {}; quiet(True); w = UES.get_game_world()
+    res["switches"] = {n_: unreal.SystemLibrary.get_console_variable_int_value(n_) for n_ in ("rd.Shimmer29", "rd.ThatchFar27", "rd.TownLod")}
     try:
         g.set_town_hour(23.0)
         for name in ("Brokenspire", "Vel Morrath", "Ashenreach", "Graymourne", "Kethrys Spire", "Heaven"):
@@ -28268,21 +28270,24 @@ def step_shimmer29v():
     yield from shimmer29_run("shimmer29v", "Vel Morrath", 5.0 + 16.0 / 60.0, prefer)
 
 
-def with_shimmer29_off(step):
+def with_shimmer29_off(step, thatch_far27_off=False):
     """list 27's rule (rd.Shimmer29 0) for the steps that measure it: thatch26's torches by rd.TorchShadow26 within 18 m and thatch27's
-    rd.ThatchFar27 (rd.Shimmer29 1 stands it down and casts every lit building's lights to 45 m); put back after"""
+    rd.ThatchFar27 (rd.Shimmer29 1 stands it down and casts every lit building's lights to 45 m); with thatch_far27_off rd.ThatchFar27 0 too,
+    rd.TownLod's rule alone (dist16: no light casting beyond 20 m; the review of PR #286); put back after"""
     def run_():
-        v0 = unreal.SystemLibrary.get_console_variable_int_value("rd.Shimmer29")
-        unreal.SystemLibrary.execute_console_command(G["w"], "rd.Shimmer29 0")
+        names = ["rd.Shimmer29"] + (["rd.ThatchFar27"] if thatch_far27_off else [])
+        v0 = {n_: unreal.SystemLibrary.get_console_variable_int_value(n_) for n_ in names}
+        for n_ in names: unreal.SystemLibrary.execute_console_command(G["w"], "%s 0" % n_)
         try:
             yield from step()
         finally:
-            unreal.SystemLibrary.execute_console_command(G["w"], "rd.Shimmer29 %d" % v0)
+            for n_ in names: unreal.SystemLibrary.execute_console_command(G["w"], "%s %d" % (n_, v0[n_]))
     return run_
 
 
 STEPS.update({"shimmer29": step_shimmer29, "shimmer29v": step_shimmer29v,
-              "thatch26": with_shimmer29_off(step_thatch26), "thatch27": with_shimmer29_off(step_thatch27)})
+              "thatch26": with_shimmer29_off(step_thatch26), "thatch27": with_shimmer29_off(step_thatch27),
+              "dist16": with_shimmer29_off(step_dist16, thatch_far27_off=True)})
 
 DUSK29_HEAD = ("dusk29", "sun_mode", "sun_low", "sun_step", "clutter", "hour", "elev", "sun_casting", "sun_turns_s", "sun_turns", "sun_held",
                "force_now", "force_held", "force_changes", "clutter_static", "clutter_eligible", "clutter_wpo", "lights", "casting", "vis_casting",
