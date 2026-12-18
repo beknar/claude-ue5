@@ -7064,7 +7064,8 @@ public:
 	 *  the gauntlet's "lane|<id>|<start x>|<y>|<z>|<way x>|<way y>|<traps>", "trap|<id>|<i>|<kind>|<x>|<y>|<z>|<springs>|<hits>|<meshes outlined>|<meshes>|<ring shown>|<light shown>|<s to set again>";
 	 *  the waves' "waves|<id>|<state>|<wave>|<waves>|<ward>|<alive>|<start cm>|<ward shown>|<s to rise again>", "foe|<id>|<x>|<y>|<z>|<dead>";
 	 *  the climb's "top|<id>|<x>|<y>|<z>|<reached>|<pillar half cm>", "ledge|<id>|<i>|<x>|<y>|<top z>|<a jump>";
-	 *  the escape's "escape|<id>|<state>|<kind>|<s left>|<radius cm>|<exit x>|<exit y>|<rocks>|<water z>|<lights>", "way|<id>|<i>|<x>|<y>|<z>" */
+	 *  the escape's "escape|<id>|<state>|<kind>|<s left>|<radius cm>|<exit x>|<exit y>|<rocks>|<water z (-1 with none)>|<lights>|<water laid>|<the way's
+	 *  points blocked, measured in the world as it began (-1: not begun)>", "way|<id>|<i>|<x>|<y>|<z>" */
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") TArray<FString> GetMech29Lines(int32 SiteId) const;
 	/** tests: a gauntlet's trap sprung as her step on its plate springs it (its flash and effect; its hurt only if she is on it) */
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List29") bool SpringMechTrap29(int32 SiteId, int32 Index);
@@ -7112,7 +7113,7 @@ public:
 		TArray<int32> Jumps;
 		FVector Top = FVector::ZeroVector;
 		float T0 = 0.f, T1 = 0.f, NextRock = 0.f, NextHurt = 0.f, EndAt = -1.f, WaterZ0 = 0.f;
-		int32 Rocks = 0;
+		int32 Rocks = 0, WayBad = -1;
 		bool bFlood = false;
 		FVector Exit = FVector::ZeroVector;
 		TArray<FVector> Way;
@@ -7136,6 +7137,9 @@ public:
 	/** LayWildSite's end: the structure kind's mechanic laid (nothing with rd.Mechanics29 0) */
 	void LayMech29(ARDWildChunk* C, const FRDWildPlace& P, FName SiteKind, const FRuinLaid& Rec);
 	FVector MechClearWay29(const FRuinLaid& Rec, const FVector& From, const FVector& Toward, float LenM, float RadiusCm, int32& Bad) const;
+	/** the clearest of sixteen ways out of From measured in the world: her own capsule, at every metre from 1.5 m to LenM m, against every
+	 *  collision that blocks her (pawns aside), the floor traced, a step over 60 cm or water counted; Toward's first; Bad its blocked points */
+	FVector MechWorldWay29(const FVector& From, const FVector& Toward, float LenM, int32& Bad) const;
 	void LayMechLevers29(ARDWildChunk* C, const FRDWildPlace& P, const FRuinLaid& Rec, FRDMech29& Mc, bool bOpen);
 	void MechSealUp29(FRDMech29& Mc, float Lift);
 	void MechDart29(FRDMech29& Mc, const FVector& From, const FVector& To, float Share, const FString& Msg);
