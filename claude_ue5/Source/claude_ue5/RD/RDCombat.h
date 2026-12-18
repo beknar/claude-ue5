@@ -510,6 +510,28 @@ public:
 	ERDDamageType WeaponType29() const;
 	/** the type of a spell she casts (FRDSpellDef::DamageType; untyped: its element's) */
 	static ERDDamageType SpellType29(const struct FRDSpellDef* S);
+	// ---- the list of 2026-12-17, PR 15 (RDList29n.cpp): resistances
+	/** her flat share of a blow: her armour's, iron skin, a blessing, an elixir's or a meal's resistance, a guard stone and a charm,
+	 *  capped at 0.95 (ApplyDamage takes it off first, as before) */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") float GetFlatShare29() const;
+	/** her worn set's resistance to a physical type, by its kind and tier (the generator's test armour instead while it is set); a worn
+	 *  out set's half, as its flat share */
+	float ArmourResist29(ERDDamageType InType) const;
+	/** her resistance to a type now: the armour's (OutArmour) and every term's, the resistances summed (OutPos) and the
+	 *  vulnerabilities summed as a positive share (OutNeg), uncapped; all 0 with rd.Resist29 0 or no type */
+	void ResistSum29(ERDDamageType InType, float& OutArmour, float& OutPos, float& OutNeg) const;
+	/** the multiplier on a blow of a type after the flat share (the one formula: RDResistMul29 with the generator's Resist29Cap and
+	 *  Resist29HerWeakCap); 1 with rd.Resist29 0 or no type */
+	float ResistMul29(ERDDamageType InType) const;
+	/** a resistance (Share > 0) or a vulnerability (Share < 0) to one type on her for a time (Until in game seconds; < 0: until taken
+	 *  away), from a source (PR 22's potions and PR 23's wards add theirs here; tests) */
+	struct FResistTerm29 { ERDDamageType Type = ERDDamageType::None; float Share = 0.f; float Until = -1.f; FName Source; };
+	TArray<FResistTerm29> ResistTerms29;
+	void AddResistTerm29(ERDDamageType InType, float InShare, float Seconds, FName InSource);
+	/** her terms taken away: those of a source, or every one (None) */
+	void ClearResistTerms29(FName InSource = NAME_None);
+	/** the multiplier the last blow on her took for its type (tests) */
+	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List29") float LastResistMul29 = 1.f;
 	/** tests: her doubled blows, the Echo slash's echoes, the slashes' kills (Rally, Soulfire) */
 	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List11") int32 CritsDealt = 0;
 	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List11") TMap<FName, int32> CursesCast;

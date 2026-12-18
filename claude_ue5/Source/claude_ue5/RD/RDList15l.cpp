@@ -34,6 +34,7 @@ void ARDDungeonGenerator::ParseContracts15() const
 		FContractKind15 K;
 		K.Name = F[0]; K.Kind = FName(*F[1]); K.Hp = FCString::Atof(*F[2]); K.TierUp = FCString::Atoi(*F[3]); K.Weak = F[4]; K.Offer = F[5];
 		F[6].ParseIntoArray(K.Signs, TEXT("~"), true);
+		K.WeakType29 = ContractWeakType29(K.Name, K.Weak);          // (the list of 2026-12-17, PR 15 (RDList29n.cpp): its weakness's type)
 		K.Monster = Monsters.IndexOfByPredicate([&](const FRDMonsterDef& D) { return D.Name == K.Kind; });
 		if (K.Monster < 0 || K.Signs.Num() != 3) { UE_LOG(LogRDList15l, Warning, TEXT("RDCONTRACT15 %s: no kind %s or not three signs"), *K.Name, *F[1]); continue; }
 		ContractKinds15.Add(K);
@@ -217,7 +218,7 @@ void ARDDungeonGenerator::TickContracts15(float Dt, const FVector& Her)
 				UE_LOG(LogRDList15l, Log, TEXT("RDCONTRACT15 %s (%s, tier %d) out at its lair (%.0f, %.0f)"), *K.Name, *K.Kind.ToString(), C.Tier, C.Lair.X, C.Lair.Y);
 			}
 		}
-		if (M && !M->IsDead()) M->WeakShare15 = ContractSignsRead15(Id) >= 3 ? ContractWeakShare15 : 0.f;
+		if (M && !M->IsDead()) { M->WeakShare15 = ContractSignsRead15(Id) >= 3 ? ContractWeakShare15 : 0.f; M->WeakType29 = K.WeakType29; }
 		// (the list of 2026-11-22's caves: struck under half its hit points with a broken tower within ContractCaveKm16 of its lair, it
 		// retreats underground into the tower's cave; the contract is finished there)
 		if (M && !M->IsDead() && M->GetHealth() < 0.5f * M->GetMaxHealth() && WildLandmarkMesh)
@@ -284,7 +285,9 @@ FString ARDDungeonGenerator::ReadContractSign15(int32 Key)
 	const FContractKind15& K = ContractKinds15[C.Line];
 	const int32 N = ContractSignsRead15(Id);
 	if (PlayerCombat)
-		PlayerCombat->ShowMessage(N >= 3 ? FString::Printf(TEXT("%s  You know %s now: %s (it takes %d%% more from your blows)"), *K.Signs[S], *K.Name, *K.Weak, FMath::RoundToInt(ContractWeakShare15 * 100.f))
+		// (the list of 2026-12-17, PR 15: from her blows of its weakness's type)
+		PlayerCombat->ShowMessage(N >= 3 ? FString::Printf(TEXT("%s  You know %s now: %s (it takes %d%% more from your %sblows)"), *K.Signs[S], *K.Name, *K.Weak, FMath::RoundToInt(ContractWeakShare15 * 100.f),
+				RDResist29On() && RDTypes29On() && K.WeakType29 != ERDDamageType::None ? *FString::Printf(TEXT("%s "), *FString(RDDamageTypeName(K.WeakType29)).ToLower()) : TEXT(""))
 			: FString::Printf(TEXT("%s  (signs of %s: %d of 3)"), *K.Signs[S], *K.Name, N));
 	UE_LOG(LogRDList15l, Log, TEXT("RDCONTRACT15 %s: sign %d read (%d of 3)"), *K.Name, S, N);
 	WildAutosave(TEXT("found"));

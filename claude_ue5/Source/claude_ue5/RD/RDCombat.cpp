@@ -618,7 +618,13 @@ void URDCombatComponent::ApplyDamage(float Amount, AActor* From)
 	if (O && Now < RuneUntil && FVector::Dist2D(O->GetActorLocation(), RuneAt) <= RuneRadius) { Amount *= 1.f - RuneShare; ++ZoneBlocks; }
 	// (her armour takes its share off; Iron Skin adds to it)
 	LastBlowBefore = Amount;
-	Amount *= 1.f - FMath::Clamp(GetArmour() + GetSkinBonus() + GetBlessArmour() + GetResistBuff14() + GetSocketBonus16(TEXT("guard")) + GetCharm16(TEXT("guard")), 0.f, 0.95f);          // (the caves: a white stone)          // (the list of 2026-11-16: an elixir's or a meal's resistance)
+	// (the caves: a white stone; the list of 2026-11-16: an elixir's or a meal's resistance; all in GetFlatShare29, as they were here)
+	Amount *= 1.f - GetFlatShare29();
+	// (the list of 2026-12-17, PR 15 (RDList29n.cpp): times one less her resistance to the blow's type (her armour's by its kind and
+	// tier, her timed terms'), capped at 0.75, then a vulnerability; 1 with rd.Resist29 0 or no type)
+	LastResistMul29 = ResistMul29(IncomingType29);
+	if (LastResistMul29 != 1.f) Amount *= LastResistMul29;
+	RDResistNote29(TEXT("her"), IncomingType29, Amount, LastResistMul29);
 	// (mistward: her shield takes its share of what is left, and wears by what it took; the third list: blocking with it, a
 	// share more, and it wears BlockWear times as fast)
 	LastShieldTook = 0.f; LastGuardTook24 = 0.f;

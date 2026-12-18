@@ -230,6 +230,26 @@ public:
 	 *  the times it was turned (tests) */
 	int32 LavaSide29 = 0;
 	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List29") int32 LavaTurns29 = 0;
+	// ---- the list of 2026-12-17, PR 15 (RDList29n.cpp): resistances
+	/** its kind's resistances and weaknesses (FRDMonsterDef::Resists29), set in Setup */
+	TArray<FRDResist29> Resists29;
+	/** the types she has hit it with (a bit by ERDDamageType): its name line shows its resistance or weakness to those */
+	uint32 HerHitTypes29 = 0;
+	/** a contract's beast: the type its weakness takes (from its words; None: every blow of hers, as before) */
+	ERDDamageType WeakType29 = ERDDamageType::None;
+	/** the multiplier the last hit took for its type (tests) */
+	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List29") float LastResistMul29 = 1.f;
+	void SetupResist29(const FRDMonsterDef& Def);
+	/** its game tier (the generator's GlobalTier of its rooms' tier), 1 to 30 */
+	int32 ResistTier29() const;
+	/** its resistances (Pos) and weaknesses (Neg, as a positive share) to a type at its tier, summed, uncapped (rd.Resist29 0: none) */
+	void ResistSum29(ERDDamageType InType, float& OutPos, float& OutNeg) const;
+	/** the multiplier on a hit of a type: RDResistMul29 with the generator's Resist29Cap and Resist29WeakCap (1: no type, or rd.Resist29 0) */
+	float ResistMul29(ERDDamageType InType) const;
+	/** a contract's known weakness counts for a hit of this type (rd.Resist29 0, rd.Types29 0 or an untyped weakness: every hit of hers) */
+	bool ContractWeakHits29(ERDDamageType InType) const;
+	/** its name line's marks: "  RESISTS FIRE 40%", "  WEAK TO BLUNT 30%" for each type she has hit it with (none with rd.Resist29 0) */
+	FString ResistMarks29() const;
 private:
 	float C11Until[(int32)ERDCurseEffect::Count] = {};
 	float C11Amount[(int32)ERDCurseEffect::Count] = {};
