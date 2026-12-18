@@ -311,6 +311,12 @@ public:
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") TArray<FString> GetContractWeak29() const;
 	/** tests: a monster made a contract's beast whose weakness she knows: InShare more from her blows of InType (None: of every type) */
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List29") void TestContractWeak29(class ARDMonster* Mon, float InShare, ERDDamageType InType);
+	// ---- the list of 2026-12-17, PR 16 (RDList29z.cpp): the damage numbers on the cards (rd.Cards29)
+	/** what an item's line in the inventory adds for its damage: a found weapon's blow and type by her hero's fit, a scroll's spell's type
+	 *  ("": another kind, nothing that hurts, or rd.Cards29 0) */
+	FString CardWords29(const FRDItemDef& It) const;
+	/** tests: CardWords29 of an item by its name */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") FString GetCardWords29(FName InItem) const;
 	// ---- the list of 2026-12-17, PR 17 (RDList29w.cpp): the blunt weapons
 	/** rd.Blunt29 on this generator's items: 1 the blunt weapons (FRDItemDef::bBlunt29) at their own weights, 0 at weight 0 in every
 	 *  draw; at BeginPlay and whenever the switch changes. Blunt29Weights: each one's weight as the data gave it, to put back */

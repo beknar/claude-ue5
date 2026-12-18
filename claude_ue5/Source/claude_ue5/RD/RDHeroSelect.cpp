@@ -565,8 +565,10 @@ void ARDHeroSelectHUD::DrawHUD()
 			}
 			float Bonus = !W.bSpell ? H.MeleeBonus : (W.BoltMesh ? H.RangedBonus : 0.f);
 			if (!W.bSpell || W.BoltMesh) if (const float* Tb = H.TypeBonus.Find(W.WeaponType)) Bonus += *Tb;
-			FString What = !W.bSpell ? FString::Printf(TEXT("%.0f damage a blow, reach %.1f m"), W.Damage * (1.f + Bonus), W.Reach / 100.f)
-			                         : FString::Printf(TEXT("%.0f damage a %s, flies %.0f m"), W.Damage * (1.f + Bonus), W.BoltMesh ? TEXT("bolt") : TEXT("cast"), W.Reach / 100.f);
+			// (the list of 2026-12-17, PR 16: its damage's type, "23 Slash damage a blow"; 979 types writes the menu's heroes' types)
+			const FString Ty29 = RDCardTypeWord29(W.DamageType);
+			FString What = !W.bSpell ? FString::Printf(TEXT("%.0f %sdamage a blow, reach %.1f m"), W.Damage * (1.f + Bonus), *Ty29, W.Reach / 100.f)
+			                         : FString::Printf(TEXT("%.0f %sdamage a %s, flies %.0f m"), W.Damage * (1.f + Bonus), *Ty29, W.BoltMesh ? TEXT("bolt") : TEXT("cast"), W.Reach / 100.f);
 			if (W.ManaCost > 0.f) What += FString::Printf(TEXT(", %.0f mana"), W.ManaCost);
 			// (a summoning is no bolt: "0 damage a cast, flies 14 m" said nothing of what it does)
 			if (W.ManaShare > 0.f)
