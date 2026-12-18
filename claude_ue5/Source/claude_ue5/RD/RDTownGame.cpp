@@ -158,6 +158,7 @@ void ARDDungeonGenerator::TownLinePool(int32 InDef, ERDTownRole InRole, TArray<F
 	for (const FRDRoleLines& L : RoleLines)
 	{
 		if (L.Role != Rn) continue;
+		if (!Lore29On() && L.ExceptTown.Contains(TEXT("lore29"))) continue;          // (the list of 2026-12-17, PR 24: 979 lore's references, marked "lore29")
 		if (L.Town.IsEmpty() ? bOnlyHere : L.Town != Here) continue;
 		if (!L.ExceptTown.IsEmpty())
 		{
@@ -587,6 +588,7 @@ int32 ARDDungeonGenerator::PriceOf(FName Item) const
 	case ERDItemKind::Torch: Base = 6.f; break;
 	case ERDItemKind::Slash: Base = 100.f; break;
 	case ERDItemKind::Scroll: Base = 25.f; break;
+	case ERDItemKind::Book: Base = 20.f; break;          // (the list of 2026-12-17, PR 24: a gatherer's notebook in a store)
 	case ERDItemKind::Recipe: Base = 90.f; break;          // (the list of 2026-11-16's sixth phase: read once, its price not grown as the used-up things')
 	default: return 0;                   // (teleport rings, keys: not for sale)
 	}
@@ -1668,6 +1670,7 @@ FString ARDDungeonGenerator::TownInteract(const FVector& From)
 		Wf->FaceToward(From, 8.f);
 		// (the list of 2026-11-12: a structure's prisoner freed, a quest's person spoken to)
 		if (const FString Did = WildSiteTalk(Wf); !Did.IsEmpty()) return Did;
+		if (const FString Lt = WildLoreTalk29(Wf); !Lt.IsEmpty()) return Lt;          // (the list of 2026-12-17, PR 24: a wild giver's quest, the first time)
 		// (a farm's people only: the director's travellers are not farm folk (PR #50's review))
 		if (!WildRoamFolk.Contains(TWeakObjectPtr<ARDTownsfolk>(Wf))) TownCount(TEXT("talk:farm"));
 		const FString Line = Wf->NextLine();
@@ -1929,6 +1932,7 @@ TArray<FString> ARDDungeonGenerator::GetQuestLines() const
 		const FRDWildQuestDef* Wq = WildQuests.FindByPredicate([&](const FRDWildQuestDef& D) { return D.Name.ToString() == F[2]; });
 		Out.Add(FString::Printf(TEXT("wq12:%s|Wild|%s|taken|%s|%s|%s"), *F[1], Wq ? *Wq->Title : *F[2], *F[5], *F[6], *F[14]));
 	}
+	AddLoreQuestLines29(Out);          // (the list of 2026-12-17, PR 24: the notices and givers' quests taken)
 	return Out;
 }
 
@@ -2139,6 +2143,8 @@ void ARDDungeonGenerator::BuildTownLines()
 			Add(TEXT("ask"), Q, FString(), A, true, FString::FromInt(I));
 		}
 		QuestLinesOf(FName(*RDTRoleName(Who->TownRole)));
+		if (Who->TownRole == ERDTownRole::Monk || Who->TownRole == ERDTownRole::Scholar)          // (the list of 2026-12-17, PR 24: the library's book of the day)
+			AddLoreTownLines29(TEXT("library"), [&](const FString& Act, const FString& Label, const FString& Tag, const FString& Detail, bool bOn, const FString& Arg) { Add(FName(*Act), Label, Tag, Detail, bOn, Arg); });
 		Add(TEXT("bye"), TEXT("Farewell"), FString(), FString());
 	}
 	else if (TownPanel == TEXT("board"))
@@ -2148,8 +2154,9 @@ void ARDDungeonGenerator::BuildTownLines()
 		// (Brokenspire's bounties are Brokenspire's: a small town's board has only old notices)
 		// (the list of 2026-11-20's thirteenth phase: every wild town's board posts its contracts)
 		const int32 Posted = !bWild ? 0 : AddContractLines15([&](const FString& Act, const FString& Label, const FString& Tag, const FString& Detail, bool bOn, const FString& Arg) { Add(FName(*Act), Label, Tag, Detail, bOn, Arg); });
+		const int32 Lore29 = !bWild ? 0 : AddLoreBoardLines29([&](const FString& Act, const FString& Label, const FString& Tag, const FString& Detail, bool bOn, const FString& Arg) { Add(FName(*Act), Label, Tag, Detail, bOn, Arg); });          // (the list of 2026-12-17, PR 24: the gatherers' notices)
 		if (bTownHome || Quests.ContainsByPredicate([&](const FRDQuestDef& Q) { return Q.Giver == TEXT("Board") && Q.Town == HereQ; })) QuestLinesOf(TEXT("Board"));
-		else if (Posted == 0) Add(TEXT("none"), TEXT("Only faded notices"), FString(), TEXT("Lost cats, a cart for sale, a wedding long past. Nothing asks for your sword here."), false);
+		else if (Posted + Lore29 == 0) Add(TEXT("none"), TEXT("Only faded notices"), FString(), TEXT("Lost cats, a cart for sale, a wedding long past. Nothing asks for your sword here."), false);
 		Add(TEXT("bye"), TEXT("Step away"), FString(), FString());
 	}
 	else if (TownPanel == TEXT("store"))
@@ -2195,6 +2202,7 @@ void ARDDungeonGenerator::BuildTownLines()
 				Add(TEXT("buy"), It.ToString(), FString::Printf(TEXT("%d g"), P), Ix >= 0 && !Items[Ix].Looks.IsEmpty() ? Items[Ix].Looks : FString::Printf(TEXT("You carry %d"), PlayerCombat ? PlayerCombat->GetItemCount(It) : 0), Gold >= P, It.ToString());
 			}
 		else if (PlayerCombat) RDTownThingLines(this, PlayerCombat, TownLines, TEXT("sell"), true);
+		if (TownTab == 0 && !bStall && !InHeaven21()) AddLoreTownLines29(TEXT("shop"), [&](const FString& Act, const FString& Label, const FString& Tag, const FString& Detail, bool bOn, const FString& Arg) { Add(FName(*Act), Label, Tag, Detail, bOn, Arg); });          // (the list of 2026-12-17, PR 24: a gatherer's notebook for sale)
 		// (the list of 2026-11-22's caves: the city's collector buys raw gems and old coins at double)
 		if (IsCollectorTown16()) Add(TEXT("none"), TEXT("A collector keeps a stall here"), TEXT("x2"), TEXT("Raw gems and the old coins of a dead kingdom sell here for twice what any other trader pays."), false);
 		Add(TEXT("bye"), TEXT("Leave"), FString(), FString());
@@ -2276,6 +2284,7 @@ void ARDDungeonGenerator::BuildTownLines()
 		Add(TEXT("donate"), TEXT("Give an offering"), TEXT("5 g"), TEXT("For the refugees' bread"), Gold >= 5);
 		// (the list of 2026-11-20's twelfth phase: the wilds' collectibles offered for something that lasts)
 		AddCollectibleTrades15([&](const FString& Act, const FString& Label, const FString& Tag, const FString& Detail, bool bOn, const FString& Arg) { Add(FName(*Act), Label, Tag, Detail, bOn, Arg); });
+		if (!InHeaven21()) AddLoreTownLines29(TEXT("temple"), [&](const FString& Act, const FString& Label, const FString& Tag, const FString& Detail, bool bOn, const FString& Arg) { Add(FName(*Act), Label, Tag, Detail, bOn, Arg); });          // (the list of 2026-12-17, PR 24: the alms shelf's pilgrim's book)
 		Add(TEXT("bye"), TEXT("Leave"), FString(), FString());
 	}
 	else if (TownPanel == TEXT("stable"))
@@ -2416,6 +2425,7 @@ bool ARDDungeonGenerator::ActivateTownEntry(int32 Line)
 	else if (E.Act == TEXT("fossil16")) bOk = TownFossilTrade16(E.Arg);          // (a region's fossil set)
 	else if (E.Act == TEXT("forge16")) bOk = TownForge16(E.Arg);          // (phase 17: the one city's smith who works dragonglass or blackstone)
 	else if (E.Act == TEXT("contract") || E.Act == TEXT("claim")) bOk = TownContract15(E.Act, E.Arg);          // (the thirteenth phase)
+	else if (E.Act == TEXT("lore29") || E.Act == TEXT("lorebook29")) bOk = TownLore29(E.Act, E.Arg);          // (the list of 2026-12-17, PR 24: a notice taken, a book taken)
 	else if (E.Act == TEXT("donate")) { AddGold(-5, TEXT("an offering")); TownCount(TEXT("offerings")); SetTownNote(TEXT("The priest bows his head: \"They will eat tonight.\"")); bOk = true; }
 	else if (E.Act == TEXT("deposit")) bOk = TownDeposit(E.Arg);
 	else if (E.Act == TEXT("withdraw")) bOk = TownWithdraw(FCString::Atoi(*E.Arg));

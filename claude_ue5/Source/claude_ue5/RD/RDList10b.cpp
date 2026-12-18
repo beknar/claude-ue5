@@ -120,6 +120,7 @@ FString ARDDungeonGenerator::BossPortUse(const FVector& From)
 TArray<FName> ARDDungeonGenerator::ShelfLootOf(FIntPoint Section, int32 Index) const
 {
 	TArray<FName> Out;
+	if (const FName Bk29 = LoreShelfBook29(Section, Index); !Bk29.IsNone()) Out.Add(Bk29);          // (the list of 2026-12-17, PR 24: a book, on a stream of its own)
 	const int32 T = GlobalTier(TierOf(Section));
 	// (of this tier or below: an item of no tiers is of every tier)
 	auto Low = [T](const FRDItemDef& It) { if (It.Tiers.Num() == 0) return true; for (const int32 X : It.Tiers) if (X <= T) return true; return false; };

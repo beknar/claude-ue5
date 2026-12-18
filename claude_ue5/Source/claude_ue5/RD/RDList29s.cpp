@@ -323,6 +323,7 @@ FString ARDDungeonGenerator::PotionRefusal29(FName InItem) const
 // ================================================================================================ words and pictures
 FString ARDDungeonGenerator::ItemShown29(const FString& InItem) const
 {
+	if (InItem.Contains(TEXT("#")) && IsBook29(FName(*InItem))) return BookTitle29(FName(*InItem));          // (the list of 2026-12-17, PR 24: a book its title)
 	int32 Hash = INDEX_NONE;
 	if (!InItem.FindChar(TEXT('#'), Hash) || Hash <= 0) return InItem;
 	FString BaseS; TArray<FPotionTerm29> Terms;

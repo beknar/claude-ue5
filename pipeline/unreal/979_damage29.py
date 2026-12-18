@@ -110,6 +110,15 @@ Run order:
   ward29_<type>.png a rune stone a type, ward29c_<name>.png the blank and each essence) imported as T_RDM4_<key> and put in every map's
   UIArt; the blank and the essences given theirs (a rolled ward takes its first type's stone in the HUD, the families keep their like's
   picture as a fallback). Those not in the folder are said NOT DONE. Run after `wards`.
+- `lore` (PR 24): SourceArt/list29/lore29.json on every map of its "maps":
+  - the books' kinds, items of kind Book (weight 0: drawn only by their own rules: the dungeons' shelves, the temples' alms shelf, the
+    libraries, the stores; a book's name is "<kind>#<seed>"), their picture the json's (the first tome's where the map has none);
+  - the generator's Lore29Books, Lore29Subjects, Lore29Text (each key's alternatives joined by "||") and Lore29Num;
+  - where the map has role lines (brokenspire): the references, one RoleLines entry a role of the json's, its ExceptTown "lore29,Heaven"
+    (the mark an earlier run's are taken out by; Heaven's people say none); each role checked against ERDTownRole.
+  Each map is read back, then loaded again after its save and read back. It reads the potions' and the wards' tables (asserted on each
+  map). Run order: after `979 potions` and `979 wards`, and after every stage that writes the role lines (`914 lines`, `882`, the cities'
+  stages, `967 lines`), which would take the references out.
 - `bluntclips` (PR 18): every hero's blunt clips (blender_numpy/blunt29_clips.py through tripo_build.py, one run a hero: its
   docstring) imported onto her skeleton and put on the blunt weapons' fits on random_dungeonmagic_level5 and every map of the game:
   - the clips: claude_ue5/SourceArt/list29/blunt29_clips/<tag>/ (the Warrior's, the Warlock's and the Mage's FBX as 855 and 918
@@ -127,10 +136,10 @@ Run order:
   Run order: the six heroes' Blender runs first; then after 979 blunt (which copies the fits from their likes again: run bluntclips
   after every 979 blunt); then 858, 910, 905, 945 items and 979 types as for blunt (910 copies the fits into the bands).
 C++ first (RDList29m.cpp: rd.Types29, rd.Types29Log; RDList29n.cpp: rd.Resist29, rd.Resist29Log; RDList29s.cpp: rd.Potions29;
-RDList29t.cpp: rd.Wards29).
-Args: [spells,types,resist,blunt,bluntclips,potions,potions_icons <dir>,wards,wards_icons <dir>] [<map> ...]   (no argument: spells,types
-on every map of the game; resist, blunt, bluntclips, potions, potions_icons, wards and wards_icons only when named; blunt's and
-bluntclips' maps: random_dungeonmagic_level5 and the game's)"""
+RDList29t.cpp: rd.Wards29; RDList29u.cpp: rd.Lore29).
+Args: [spells,types,resist,blunt,bluntclips,potions,potions_icons <dir>,wards,wards_icons <dir>,lore] [<map> ...]   (no argument:
+spells,types on every map of the game; resist, blunt, bluntclips, potions, potions_icons, wards, wards_icons and lore only when named;
+blunt's and bluntclips' maps: random_dungeonmagic_level5 and the game's)"""
 import os, sys, json, re, gc, unreal
 MAPS = "/Game/RandomDungeon/Maps/"
 GAME_MAPS = ["brokenspire", "mistward_castle", "vel_morrath", "war_engine", "sewers", "kethrys_spire", "heaven_fortress", "caves", "martial_arts"]
@@ -1405,6 +1414,87 @@ def wards_icons(folder):
     REPORT.append("979 wards_icons: " + (f"NOT DONE for {len(not_done)}: {', '.join(not_done)}" if not_done else f"all {len(keys)} pictures"))
 
 
+# ---- PR 24: books, quests and references to the potions and the wards
+LJ = json.load(open(os.path.join(SA, "list29", "lore29.json"), encoding="utf-8")) if "lore" in PARTS else None
+LORE_MARK = "lore29"
+LORE_REREAD = []
+
+
+def lore_check():
+    """the json against itself and the engine: the roles ERDTownRole has, every word key the C++ asks for, the numbers"""
+    known = {n for n in dir(unreal.RDTownRole) if n.isupper()}
+    bad = [r["role"] for r in LJ["role_lines"] if re.sub(r"(?<!^)(?=[A-Z])", "_", r["role"]).upper() not in known]
+    assert not bad, ("979 lore: roles the game does not have", bad)
+    want = ["page.potion.open", "page.ward.open", "page.terrain", "page.anywhere", "page.place", "page.noplace", "page.recipe", "page.close",
+            "place.site", "place.point", "read.wild", "read.dungeon", "read.again", "read.off", "quest.find.title", "quest.find.text",
+            "quest.bring.title", "quest.bring.text", "quest.taken", "giver.offer", "board.label", "temple.label", "temple.detail",
+            "library.label", "library.detail", "shop.detail", "cache.describe", "cache.open", "cache.done"]
+    want += ["title." + b["name"] for b in LJ["books"]]
+    missing = [k for k in want if not LJ["text"].get(k)]
+    assert not missing, ("979 lore: words missing", missing)
+    assert all(b["subject"] in ("potion", "ward", "any") for b in LJ["books"]), "979 lore: a book's subject is potion, ward or any"
+    assert all("|" not in s for v in LJ["text"].values() for s in v), "979 lore: no '|' in the words (the panels' and tests' lines split on it)"
+
+
+def lore(g):
+    assert len(g.get_editor_property("potions29_components")) > 0 and len(g.get_editor_property("potions29_terrain")) > 0, \
+        "979 lore: run 979 potions on this map first (the components and their regions it names)"
+    assert len(g.get_editor_property("wards29_essences")) > 0, "979 lore: run 979 wards on this map first (the essences it names)"
+    books = [b["name"] for b in LJ["books"]]
+    its = [i for i in g.get_editor_property("items") if str(i.get_editor_property("name")) not in set(books)]
+    art = {str(k) for k in g.get_editor_property("ui_art").keys()}
+    tome = next((i for i in its if i.get_editor_property("kind") == unreal.RDItemKind.TOME), None)
+    added = []; borrowed = []
+    for B in LJ["books"]:
+        d = unreal.RDItemDef(); icon = B["icon"]
+        if icon not in art and tome is not None: icon = str(tome.get_editor_property("icon")); borrowed.append(B["name"])
+        for fld, v in (("name", B["name"]), ("kind", unreal.RDItemKind.BOOK), ("amount", 0.0), ("seconds", 0.0), ("weight", 0.0), ("tiers", []),
+                       ("icon", unreal.Name(icon)), ("looks", B["looks"]), ("found_max", 0)):
+            d.set_editor_property(fld, v)
+        added.append(d)
+    g.set_editor_property("items", its + added)
+    g.set_editor_property("lore29_books", [unreal.Name(b) for b in books])
+    g.set_editor_property("lore29_subjects", [b["subject"] for b in LJ["books"]])
+    g.set_editor_property("lore29_text", {k: "||".join(v) for k, v in LJ["text"].items()})
+    g.set_editor_property("lore29_num", {k: float(v) for k, v in LJ["numbers"].items()})
+    # (the references: an earlier run's taken out by their mark; only where the map has role lines (its towns))
+    rl0 = list(g.get_editor_property("role_lines"))
+    rl = [r for r in rl0 if LORE_MARK not in str(r.get_editor_property("except_town")).split(",")]
+    gone = len(rl0) - len(rl)
+    lines = 0
+    if rl:
+        for R in LJ["role_lines"]:
+            e = unreal.RDRoleLines()
+            e.set_editor_property("role", unreal.Name(R["role"])); e.set_editor_property("town", ""); e.set_editor_property("only", False)
+            e.set_editor_property("except_town", LORE_MARK + ",Heaven"); e.set_editor_property("lines", list(R["lines"]))
+            rl.append(e); lines += len(R["lines"])
+        g.set_editor_property("role_lines", rl)
+    # (read back)
+    have = {str(i.get_editor_property("name")): i for i in g.get_editor_property("items")}
+    lost = [b for b in books if b not in have or have[b].get_editor_property("kind") != unreal.RDItemKind.BOOK]
+    assert not lost, ("979 lore: read back", lost)
+    assert [str(x) for x in g.get_editor_property("lore29_books")] == books and len(g.get_editor_property("lore29_text")) == len(LJ["text"])
+    assert len(g.get_editor_property("lore29_num")) == len(LJ["numbers"])
+    if rl:
+        marked = [r for r in g.get_editor_property("role_lines") if LORE_MARK in str(r.get_editor_property("except_town")).split(",")]
+        assert len(marked) == len(LJ["role_lines"]), ("979 lore: the references read back", len(marked))
+    return (f"{len(books)} books, {len(LJ['text'])} word keys, {len(LJ['numbers'])} numbers, "
+            + (f"{len(LJ['role_lines'])} roles' references ({lines} lines; {gone} of an earlier run's taken out)" if rl else "no role lines on this map: no references")
+            + (f"; the first tome's picture for {borrowed}" if borrowed else ""))
+
+
+def lore_reread(g):
+    """each map loaded again after its save: the books, the tables and the references are there"""
+    books = [b["name"] for b in LJ["books"]]
+    have = {str(i.get_editor_property("name")) for i in g.get_editor_property("items") if i.get_editor_property("kind") == unreal.RDItemKind.BOOK}
+    rl = list(g.get_editor_property("role_lines"))
+    marked = sum(1 for r in rl if LORE_MARK in str(r.get_editor_property("except_town")).split(","))
+    ok = all(b in have for b in books) and [str(x) for x in g.get_editor_property("lore29_books")] == books and len(g.get_editor_property("lore29_text")) == len(LJ["text"]) \
+        and (not rl or marked == len(LJ["role_lines"]))
+    LORE_REREAD.append(ok)
+    return "kept" if ok else f"LOST after its save: books {sorted(have)}, references {marked}"
+
+
 OBJ = {o["id"]: o for o in json.load(open(os.path.join(SA, "object_gallery", "objects.json"), encoding="utf-8"))["objects"]} if "blunt" in PARTS else {}
 
 if "spells" in PARTS: each(add_spells, "spells", ONLY)
@@ -1438,6 +1528,12 @@ if "wards" in PARTS:
     les.load_level(MAPS + "mistward_castle", unsaved_changes_policy=unreal.LevelEditorUnsavedChangesPolicy.DISCARD)
 if "wards_icons" in PARTS:
     wards_icons(WARD_DIR)
+    les.load_level(MAPS + "mistward_castle", unsaved_changes_policy=unreal.LevelEditorUnsavedChangesPolicy.DISCARD)
+if "lore" in PARTS:
+    lore_check()
+    each(lore, "lore", [m for m in ONLY if m in LJ["maps"]])
+    each(lore_reread, "lore reread", [m for m in ONLY if m in LJ["maps"]])
+    REPORT.append("979 lore reread: " + ("every map kept them" if LORE_REREAD and all(LORE_REREAD) else "FAILED on " + str(LORE_REREAD.count(False)) + " maps"))
     les.load_level(MAPS + "mistward_castle", unsaved_changes_policy=unreal.LevelEditorUnsavedChangesPolicy.DISCARD)
 for r in REPORT: print(r)
 del REPORT

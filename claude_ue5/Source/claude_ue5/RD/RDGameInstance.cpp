@@ -26,6 +26,7 @@ void URDGameInstance::NewGame(FName Hero)
 	HorsesTamed = 0; bRideTamed = false; bTamedOnly = false;          // (the list of 2026-11-12's tamed horse goes with the game)
 	LootedItems.Reset();          // (the list of 2026-11-10: the forge makes what she has looted in this game (PR #40's review))
 	KnownRecipes.Reset();          // (the list of 2026-11-16's sixth phase: a new game knows only the plain recipes)
+	LoreBooks29.Reset(); LoreQuests29.Reset(); LoreCaches29.Reset();          // (the list of 2026-12-17, PR 24: no book read, no quest taken)
 	// (a new continent each game: the seed from the clock)
 	WildSeed = (int32)(FDateTime::Now().GetTicks() % 1999999999) + 1;
 	if (IsPerfRun16()) WildSeed = PerfSeed16;          // (the list of 2026-11-22: the measuring run's world the same every run)
