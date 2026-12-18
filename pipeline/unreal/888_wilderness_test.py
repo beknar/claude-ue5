@@ -19059,7 +19059,8 @@ STEPS["wildfoes29"] = step_wildfoes29
 
 def behave29_line(m):
     """ARDMonster::BehaveLine29 through the generator, as a dict"""
-    k = ["kind", "buried", "hidden", "lift", "role", "phase", "blinks", "charges", "swoops", "rises", "aggro", "bottom", "max_lift", "min_dive", "branch"]
+    k = ["kind", "buried", "hidden", "lift", "role", "phase", "blinks", "charges", "swoops", "rises", "aggro", "bottom", "max_lift", "min_dive", "branch",
+         "charge_blows", "spent"]
     f = str(G["gen"].get_behave_of29(m)).split("|")
     if len(f) < len(k): return {}
     return {a: (b if a in ("kind", "role", "branch") else float(b)) for a, b in zip(k, f)}
@@ -19155,6 +19156,7 @@ def step_behave29():
                 quiet(False)
                 for m in ms: hunt_(m)
                 gaps, roles, t0 = [], {}, time.time()
+                ring, samp = [], 0
                 while time.time() - t0 < 12.0:
                     c.set_health(c.get_max_health()); G["pawn"].get_movement_component().stop_movement_immediately()
                     yield from rwait(0.5)
@@ -19163,8 +19165,15 @@ def step_behave29():
                     if time.time() - t0 >= 4.0:
                         gp, cnt = behave29_gap(her_(), ms)
                         if gp is not None and cnt >= 3: gaps.append(gp)
+                        # (each member's distance from her (m) and bearing round her (degrees), its role: where the ring stands, every 2 s)
+                        samp += 1
+                        if samp % 4 == 1:
+                            hl_ = her_()
+                            ring.append([[round(math.hypot(m.get_actor_location().x - hl_.x, m.get_actor_location().y - hl_.y) / 100.0, 1),
+                                          round(math.degrees(math.atan2(m.get_actor_location().y - hl_.y, m.get_actor_location().x - hl_.x)) % 360.0),
+                                          behave29_line(m).get("role", "")] for m in ms if t29_alive(m)])
                 r["pack"].update({"gaps": gaps, "median_gap": sorted(gaps)[len(gaps) // 2] if gaps else None, "roles": roles,
-                                  "alive": sum(1 for m in ms if t29_alive(m))})
+                                  "alive": sum(1 for m in ms if t29_alive(m)), "ring": ring})
                 quiet(True); drop_(); yield from rwait(0.5)
             # ---- the ambushers
             for kind, prefer in (("rise", ["Insect_Mantis29", "Insect_Beetle_Warrior29", "Insect_Carapace_Reaper29", "Insect_Locust29", "Mutant_Lurker29"]),
@@ -19214,10 +19223,14 @@ def step_behave29():
                 if m:
                     yield from rwait(0.6); g.reset_behave29()
                     h0 = her_(); quiet(False); hunt_(m)
-                    rise = way = 0.0; held = False; t0 = time.time(); tk = None
+                    rise = way = 0.0; held = False; t0 = time.time(); tk = None; near = None; roles_c = []
                     while time.time() - t0 < 10.0 and t29_alive(m):
                         c.set_health(c.get_max_health()); yield from rwait(0.1)
                         hl = her_(); rise = max(rise, hl.z - h0.z); way = max(way, math.hypot(hl.x - h0.x, hl.y - h0.y))
+                        if t29_alive(m):
+                            ml_ = m.get_actor_location(); d_ = math.hypot(ml_.x - hl.x, ml_.y - hl.y); near = d_ if near is None else min(near, d_)
+                            ro_ = behave29_line(m).get("role", "")
+                            if not roles_c or roles_c[-1] != ro_: roles_c.append(ro_)
                         held = held or bool(c.is_held())
                         kn = str(g.get_knock29()).split("|")
                         if int(kn[0]) > 0 and tk is None: tk = time.time()
@@ -19225,7 +19238,9 @@ def step_behave29():
                     kn = str(g.get_knock29()).split("|")
                     bl = behave29_line(m) if t29_alive(m) else {}
                     r["charge"].update({"charges": bl.get("charges"), "knocks": int(kn[0]), "knock_by": kn[2], "knock_v": [float(x) for x in kn[3:6]],
-                                        "passed_by": int(kn[7]) if len(kn) > 7 else None, "rise_cm": round(rise), "way_cm": round(way), "held": held})
+                                        "passed_by": int(kn[7]) if len(kn) > 7 else None, "rise_cm": round(rise), "way_cm": round(way), "held": held,
+                                        "charge_blows": bl.get("charge_blows"), "spent": bl.get("spent"), "near_cm": round(near) if near is not None else None,
+                                        "roles": roles_c[:20]})
                 else: r["charge"]["error"] = "not laid"
                 quiet(True); drop_(); yield from rwait(0.4)
             # ---- the dragon

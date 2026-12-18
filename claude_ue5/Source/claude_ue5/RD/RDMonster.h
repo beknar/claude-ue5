@@ -259,6 +259,7 @@ public:
 		float PhaseT = 0.f, Angle = 0.f, ChargeLeft = 0.f, ChargeWait = 0.f, BlinkWait = 0.f, MaxLift = 0.f, MinLiftDive = 0.f;
 		FVector ChargeDir = FVector::ZeroVector;
 		int32 KnockHits = 0, Blinks = 0, Charges = 0, Swoops = 0, Rises = 0;
+		int32 ChargeBlows = 0, ChargeSpent = 0;          // (tests: charges that came to a blow at her, and those that ran out before)
 		FName Role = NAME_None;
 	};
 	FBehave29 B29;
@@ -282,7 +283,8 @@ public:
 	bool TickBehave29(AActor* P, bool bFoePlayer, const FVector& D, float Dist, float Dz, float Gap, float Dt);
 	/** a caster away from her to Keep (false: no ground to stand on there) */
 	bool Blink29(const FVector& Pl, float Keep);
-	/** tests: "kind|buried|hidden|lift|role|phase|blinks|charges|swoops|rises|aggro|mesh bottom over its feet|max lift|min lift in a dive|branch" */
+	/** tests: "kind|buried|hidden|lift|role|phase|blinks|charges|swoops|rises|aggro|mesh bottom over its feet|max lift|min lift in a dive|branch|
+	 *  charge blows|charges spent" */
 	FString BehaveLine29() const;
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") bool IsBuried29() const { return B29.bBuried; }
 	// ---- the list of 2026-12-17, PR 13a (RDList29l.cpp): kept out of lava
