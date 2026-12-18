@@ -19,12 +19,15 @@
 //     facing the camera); when she cannot, drawn only to rd.Shimmer29ShadowM (4500 cm, the default: the same 45 m, so nothing is cut; a
 //     smaller value is the cheaper candidate: off beyond it when she cannot see in, as rd.LitWhenIn keeps a building dark she is not in);
 //   - each casting its shadow as far as it is drawn (list 27's 1: 2 m to let go);
-//   - a casting light out of MegaLights by rd.TorchMega26's rule (list 26: MegaLights' few-sample shadow smoothed by TSR sparkles), now for
-//     every inside light, not only the torches: rd.Shimmer29Mega -1 follows rd.TorchMega26 (1 by default), 0 MegaLights' own shadow,
-//     1 the renderer's own light and shadow map, 2 MegaLights with virtual shadow maps.
+//   - a casting light through MegaLights with its own shadow (rd.Shimmer29Mega 0, the default); -1 follows rd.TorchMega26 (list 26's
+//     rule: out of MegaLights), 1 the renderer's own light and shadow map, 2 MegaLights with virtual shadow maps.
 //   While rd.Shimmer29 is on, rd.ThatchFar27 stands down (its lights given back) and this rule takes the thatched buildings too. What a light
 //   was built with (its shadow, draw distance, MegaLights) is read at the gather and given back when the switch goes to 0, the section
-//   changes, or rd.TownLod gathers again. The measure is 884 shimmer29 / shimmer29v (list 23's slow pan, sparkle_hf, 20 to 40 m).
+//   changes, or rd.TownLod gathers again. The measure is 884 shimmer29 / shimmer29v at 22:00 from 20, 30 and 40 m: the light that leaks
+//   through a lit building's walls (leak) and the bright specks the pan leaves (speck), each setting twice, with its frame rate (list 23's
+//   sparkle_hf did not tell the fault from the fix). h29j: Brokenspire off leak 1.2, specks 0.71, 24.0 fps; Mega 0 0.3, 0.18, 24.6 fps;
+//   out of MegaLights (Mega 1) 0.35, 0.20 at 19.7 fps. Vel Morrath off 10.3, 3.47, 22.0 fps; Mega 0 1.3, 0.07, 22.2 fps; Mega 1 2.6, 2.27
+//   at 12.4 fps.
 #include "RD/RDDungeonGenerator.h"
 #include "RD/RDSection.h"
 #include "RD/RDTown.h"
@@ -38,11 +41,11 @@ DEFINE_LOG_CATEGORY_STATIC(LogRDList29f, Log, All);
 namespace
 {
 	TAutoConsoleVariable<int32> CVarRDShimmer29(TEXT("rd.Shimmer29"), 1,
-		TEXT("The lights inside the town's buildings seen from far away: list 27's rule (rd.ThatchFar27 over the thatched buildings alone) (0); every building lit inside but Heaven's, its lights casting their shadows as far as they are drawn and out of MegaLights by rd.TorchMega26's rule (1, the default); Heaven's buildings too (2)"));
+		TEXT("The lights inside the town's buildings seen from far away: list 27's rule (rd.ThatchFar27 over the thatched buildings alone) (0); every building lit inside but Heaven's, its lights casting their shadows as far as they are drawn, through MegaLights as rd.Shimmer29Mega says (1, the default); Heaven's buildings too (2)"));
 	TAutoConsoleVariable<float> CVarRDShimmer29ShadowM(TEXT("rd.Shimmer29ShadowM"), 4500.f,
 		TEXT("rd.Shimmer29: how far (cm) from the camera a building's inside lights are drawn (and cast) while she cannot see in (no open door, no window toward the camera, the camera outside); 4500 (rd.TownLod's own draw distance) cuts none"));
-	TAutoConsoleVariable<int32> CVarRDShimmer29Mega(TEXT("rd.Shimmer29Mega"), -1,
-		TEXT("rd.Shimmer29: an inside light casting its shadow drawn as rd.TorchMega26 says (-1, the default); through MegaLights with its own shadow (0); out of MegaLights (1); MegaLights with virtual shadow maps (2)"));
+	TAutoConsoleVariable<int32> CVarRDShimmer29Mega(TEXT("rd.Shimmer29Mega"), 0,
+		TEXT("rd.Shimmer29: an inside light casting its shadow drawn as rd.TorchMega26 says (-1); through MegaLights with its own shadow (0, the default: measured the cheapest that fixes it); out of MegaLights (1); MegaLights with virtual shadow maps (2)"));
 	const FName RDL29fTag(TEXT("RDShimmer29"));
 	const FName RDL29fForgeTaken(TEXT("RDForgeTaken23"));
 	constexpr float RDL29fStorey = 300.f;          // (TownShellBuilding's WH)

@@ -28178,7 +28178,7 @@ def shimmer29_run(name, city, hour_h, prefer):
         try: G["gen"].set_thatch_lit26(-1, -1)
         except Exception: pass
         cv25(f"rd.Shimmer29 {d_sh if d_sh is not None else 1}")
-        cv25(f"rd.Shimmer29Mega {mg0 if mg0 is not None else -1}"); cv25(f"rd.Shimmer29ShadowM {sm0 if sm0 is not None else 4500.0}")
+        cv25(f"rd.Shimmer29Mega {mg0 if mg0 is not None else 0}"); cv25(f"rd.Shimmer29ShadowM {sm0 if sm0 is not None else 4500.0}")
         cv25(f"rd.TimeSpeed {ts0 if ts0 is not None else 1.0}")
         cv25(f"r.EyeAdaptationQuality {eye0 if eye0 is not None else 2}"); cv25(f"rd.Hide25 {hide0 or 0}")
         if st0 is not None: cv25(f"rd.Structures17 {st0}")
