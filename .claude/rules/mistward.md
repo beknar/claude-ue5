@@ -468,3 +468,9 @@ Every rule a switch on the generator ("Mistward2" category), on in Mistward and 
 - **A door still swinging at the save is compared by its target**: four doors opened just before the save stood at 3 degrees with their target open; the load lays them where their swing ends (95 degrees), and a27a read them as wrong. Compare the target, the angle only for doors at rest, and count the doors opened against those still open at the save.
 - **A switch at 0 must show the fault, or the step says NOT SHOWN**: with `rd.KeepTaken27 0` nothing taken came back either (the index keys held in the case the step made); the record says so (`fault_shown`) rather than claim the keys fixed it.
 - **A line split on its display text cuts a field that holds the separator**: the save cards split "<name>: <place>, <date>" at the first ", ", and a place "the wilds: Forest, 3 km from Brokenspire" lost its half. Read the menu line's own fields.
+
+## The list of 2026-12-17, PR 15: resistances (`RD/RDList29n.cpp`, `979 resist`, `868 resist29`)
+
+- **Work the expected number out of the data, not the code's own curve**: the step reads each armour kind's ends and each monster kind's `Resists29` entries and computes the share itself; `GetResist29Table` (the code's curve) is read only for the 75 % check, where a number read back would test the code against itself.
+- **The old number is the same blow with the switch at 0**: a blow of 20 on her passes her flat share and her other rules first, a hit on a monster its own factors; the step takes the switch-0 reading as its base and multiplies that, and checks the switch-0 multiplier is 1.
+- **Measure the case where an order matters**: fire terms of +60, +50 and -20 % read 6.0 with the weakness after the cap (20 x 0.25 x 1.2) and would read 5.0 summed first; a case where both orders agree shows nothing.
