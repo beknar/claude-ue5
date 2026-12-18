@@ -1128,7 +1128,7 @@ if "blunt" in PARTS:
     les.load_level(MAPS + "mistward_castle", unsaved_changes_policy=unreal.LevelEditorUnsavedChangesPolicy.DISCARD)
 if "bluntclips" in PARTS:
     bluntclips()
-    les.load_level(MAPS + "mistward_castle")
+    les.load_level(MAPS + "mistward_castle", unsaved_changes_policy=unreal.LevelEditorUnsavedChangesPolicy.DISCARD)
 for r in REPORT: print(r)
 del REPORT
 gc.collect()
