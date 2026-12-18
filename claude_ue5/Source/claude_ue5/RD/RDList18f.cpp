@@ -75,6 +75,11 @@ bool ARDDungeonGenerator::GiantOf18(FIntPoint Cell, FGiant18& Out) const
 			const uint32 H = FRDWildWorld::Hash(Cell.X, Cell.Y, W.Seed + 1804u);
 			TArray<int32> Ks;
 			for (int32 I = 0; I < GiantKinds18.Num(); ++I) if (Monsters.ContainsByPredicate([&](const FRDMonsterDef& D) { return D.Name == GiantKinds18[I].Def && D.Mesh; })) Ks.Add(I);
+			// (the list of 2026-12-17, PR 21a (RDList29r.cpp): the wilds' own giants only in their biomes and band with rd.WildFoes29 on,
+			// where one of them takes the cell WildFoes29GiantShare of the time (a stream of its own); else the cell's old draw)
+			TArray<int32> Kf;
+			Ks.RemoveAll([&](int32 I) { if (!IsWildFoeGiant29(GiantKinds18[I].Def)) return false; if (WildGiantOk29(GiantKinds18[I].Def, C, W.TierAt(C.X, C.Y))) Kf.Add(I); return true; });
+			if (Kf.Num() > 0 && FRDWildWorld::Rand01(Cell.X, Cell.Y, W.Seed + 2911u) < WildFoes29GiantShare) Ks = Kf;
 			if (Ks.Num() == 0) break;
 			// (peaceful a share of the time (GiantPeacefulShare18), by a draw of its own: a hostile kind else, each as likely)
 			TArray<int32> Kp, Kh;
@@ -157,6 +162,7 @@ void ARDDungeonGenerator::TickGiants18(float Dt, const FVector& Her)
 {
 	// (its steps shake her view within GiantShakeM18: every frame, the nearest giant's)
 	ShakeGiants18(Dt, Her);
+	WildFoesTick29();          // (the list of 2026-12-17, PR 21a: the caches drawn again when rd.WildFoes29 changes)
 	GiantLook18 -= Dt;
 	if (GiantLook18 > 0.f || !IsWildReady() || GiantKinds18.Num() == 0) return;
 	GiantLook18 = 1.f;
@@ -179,7 +185,8 @@ void ARDDungeonGenerator::TickGiants18(float Dt, const FVector& Her)
 		const float D = FVector2D::Distance(M ? FVector2D(M->GetActorLocation()) / 100.0 : P, H2);
 		const bool bWant = !bSlain && D < (M ? GiantDropM18 : GiantReachM18);
 		if (bWant || bBusy) Near.Add(R.Id);
-		if (bWant && !M)
+		// (the list of 2026-12-17, PR 21a: none laid while rd.Giants29Max stand (RDList29r.cpp))
+		if (bWant && !M && !GiantCapped29())
 		{
 			const FVector Ground(P.X * 100.0, P.Y * 100.0, WildGroundZ(FVector(P.X * 100.0, P.Y * 100.0, 0.0)));
 			M = LayGiant18(R, Ground, GiantKinds18[R.Kind].Title);
