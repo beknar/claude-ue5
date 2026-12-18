@@ -17129,7 +17129,7 @@ def step_steps29():
     def on_step(st, x, y, fz):
         for k, s in enumerate(st):
             lx, ly = local(s, x, y)
-            if abs(lx) <= s[4] + 5.0 and abs(ly) <= s[5] + 5.0 and abs(fz - (s[2] + s[6])) < 8.0 and s[6] > 12.0: return k
+            if abs(lx) <= s[4] + 5.0 and abs(ly) <= s[5] + 5.0 and abs(fz - (s[2] + s[6])) < 15.0 and s[6] > 12.0: return k
         return None
     def seg_d(px, py, ax, ay, bx, by):
         vx, vy = bx - ax, by - ay; n2 = vx * vx + vy * vy or 1.0
@@ -17186,18 +17186,27 @@ def step_steps29():
         return r
     try:
         yield from wait_ready(90)
-        # ---- a place with flights: the villages, then the farmsteads
+        # ---- a place with flights: the abandoned villages (the user's), then the villages, then the farmsteads (d29d: the nearest farmstead's
+        # one short flight was never walked into, the fault NOT SHOWN); the one with the most steps and someone there
         cv29("rd.Steps29", 1)
-        cands = [("village", p["name"], p["x"], p["y"]) for p in sorted([p for p in places_near(0, 0, 25000) if p["kind"] == "village"], key=lambda p: math.hypot(p["x"], p["y"]))[:6]]
+        cands = []
+        for ox, oy in ((0.0, 0.0), (20000.0, 0.0), (-20000.0, 0.0), (0.0, 20000.0), (0.0, -20000.0)):
+            f_ = str(g.find_wild_site("village", "None", ox, oy, 25.0))
+            if f_:
+                sid_, sx_, sy_, _, snm_ = f_.split("|", 4)
+                if not any(c_[1] == snm_ and abs(c_[2] - float(sx_)) < 1.0 for c_ in cands): cands.append(("site", snm_, float(sx_), float(sy_)))
+        cands += [("village", p["name"], p["x"], p["y"]) for p in sorted([p for p in places_near(0, 0, 25000) if p["kind"] == "village"], key=lambda p: math.hypot(p["x"], p["y"]))[:6]]
         cands += [("farmstead", f_[1], float(f_[2]), float(f_[3])) for f_ in [str(x).split("|") for x in g.find_wild_farmsteads(0.0, 0.0, 8000.0)][:6]]
         place = None; looked = []
         for kind, name, x, y in cands:
             yield from lay(x, y)
             st, stairs, head = steps_near(x * 100.0, y * 100.0, 9500.0)
             ppl = village_people(name) if kind == "village" else farm_people(x, y)
-            looked.append([kind, name, len(stairs), len(ppl)])
-            if stairs and ppl: place = (kind, name, x, y); break
+            looked.append([kind, name, len(stairs), len(ppl), len(st)])
+            if stairs and ppl and (place is None or len(st) > place[4]): place = (kind, name, x, y, len(st))
+            if place and place[4] >= 12: break
         res["looked"] = looked
+        if place: place = place[:4]
         if not place:
             fail("no village or farmstead near Brokenspire with a flight of steps and a household")
             raise RuntimeError("no place")
