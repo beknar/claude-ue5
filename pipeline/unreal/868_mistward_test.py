@@ -13362,7 +13362,7 @@ def step_cards29():
             st_ = s.get_editor_property("type")
             if hurt is None and st_ in (unreal.RDSpellType.OFFENSE, unreal.RDSpellType.CURSE) and s.damage_type != unreal.RDDamageType.NONE: hurt = (it, s)
             if prot is None and st_ == unreal.RDSpellType.PROTECTION: prot = (it, s)
-        def tn(e): s_ = str(e).split(".")[-1]; return s_[:1] + s_[1:].lower()
+        def tn(e): s_ = str(e).split(".")[-1].split(":")[0].strip("<> "); return s_[:1] + s_[1:].lower()   # (Python prints the enum as "<RDDamageType.SLASH: 1>": i29h read "Slash: 1>")
         def read():
             out = {}
             if wpn: out["weapon"] = str(g.get_card_words29(wpn[0].name))
