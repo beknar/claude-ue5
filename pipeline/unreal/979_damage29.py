@@ -1014,17 +1014,24 @@ def bc_clips():
             row = []
             for n in names:
                 src_a = next((a for k, a in imported.items() if k.endswith(n)), None)
-                assert src_a, (ch, n, sorted(imported)[:12])
                 dst = f"{BC_AD}/{ch}/AS_{ch}_{n}"
-                if eal.does_asset_exist(dst): eal.delete_asset(dst)
-                eal.rename_asset(src_a.get_path_name().split(".")[0], dst); a = unreal.load_asset(dst)
-                a.set_editor_property("enable_root_motion", False); a.set_editor_property("force_root_lock", True)
-                cloak = hero_rigs.hang_cloak(a, unreal.load_asset(skel), "979 bluntclips") if ch in BC_CLOAK else 0
-                eal.save_loaded_asset(a, False)
+                kept = False
+                if src_a is None:
+                    # (round j29: a re-solve of some of a hero's clips (B29_CLIPS) writes a file holding only those; the others keep
+                    # their earlier import, said in the report; none earlier is a failure)
+                    assert eal.does_asset_exist(dst), (ch, n, "not in the file and never imported", sorted(imported)[:12])
+                    a = unreal.load_asset(dst); kept = True; cloak = 0
+                else:
+                    if eal.does_asset_exist(dst): eal.delete_asset(dst)
+                    eal.rename_asset(src_a.get_path_name().split(".")[0], dst); a = unreal.load_asset(dst)
+                    a.set_editor_property("enable_root_motion", False); a.set_editor_property("force_root_lock", True)
+                    cloak = hero_rigs.hang_cloak(a, unreal.load_asset(skel), "979 bluntclips") if ch in BC_CLOAK else 0
+                    eal.save_loaded_asset(a, False)
                 m = r["clips"][n]; L = round(a.get_play_length(), 3)
                 end = min(L, float(m["keys"]["follow"]) + BC_HOLD)
                 row.append((a, float(m["hit_s"]), end))
-                lines.append(f"{n} {L} s (Blender {m['length_s']}), hit {m['hit_s']}, end {round(end, 3)}" + (f", cloak {cloak} bones" if cloak else ""))
+                lines.append(f"{n} {L} s (Blender {m['length_s']}), hit {m['hit_s']}, end {round(end, 3)}" + (f", cloak {cloak} bones" if cloak else "")
+                             + (" (kept from its earlier import)" if kept else ""))
                 if abs(L - float(m["length_s"])) > 0.05: REPORT.append(f"979 bluntclips {ch} {n}: LENGTH {L} s against Blender's {m['length_s']}")
             got[hand] = row
         imported = None
