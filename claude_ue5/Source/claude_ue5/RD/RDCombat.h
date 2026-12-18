@@ -566,6 +566,9 @@ public:
 	 *  none for a spell) */
 	FName WardSpellOf29(int32 Index) const;
 	FName WardGearOf29(int32 Index) const;
+	/** the spell readied: the one in her hands, else the one cast alongside the weapon drawn (the Warlock's fire, always at hand: the
+	 *  number keys never draw it); none if neither */
+	FName WardReadySpell29() const;
 	/** a piece of hers: a spell she knows, or a weapon of hers or a set of armour she carries or wears */
 	bool WardPieceIsHers29(FName InPiece, bool bSpell) const;
 	/** a ward she carries set where its family goes (UseItem): a rune into the weapon in her hands if its slot is empty, else the armour she

@@ -5,7 +5,8 @@
 //     and a vulnerability to its opposite), made at the anvil, set into a weapon or a set of armour: a slot of its own beside the socket
 //     stone (the plan's review, 18: the sockets are left as they are; GearWards29, gear item or weapon name -> the rolled ward);
 //   - glyphs (3..5: the Ward Glyph, the Twin Glyph, the Volatile Glyph), made at the librarian's table where the map has tables (else at
-//     the anvil), bound to a learned spell (SpellWards29, the spell's name -> the rolled ward).
+//     the anvil), bound to a learned spell (SpellWards29, the spell's name -> the rolled ward); the spell readied is the one in her hands,
+//     else the one cast alongside the weapon drawn (WardReadySpell29: the Warlock's fire).
 // A ward's roll is in its name as a potion's ("Ward Rune#fire+9", "Volatile Glyph#cold+20,fire-12"): ParsePotion29 and FormatPotion29
 // read and write it, FindItem takes the part before '#' (FindWardBase29), the HUD shows it (ItemShown29) with the badges of its other types.
 // Its shares are a little lower than a potion's at the same tier (it lasts): Wards29Lo1..Hi30, straight between tier 1 and 30, none over
@@ -300,6 +301,14 @@ FName URDCombatComponent::WardGearOf29(int32 Index) const
 	return WeaponGear16(Index);
 }
 
+FName URDCombatComponent::WardReadySpell29() const
+{
+	// (a spell cast alongside is readied with whatever weapon is drawn: without it the Warlock could bind no glyph to her fire, nor would
+	// one count (h29g: the glyph refused, "take a spell you know in your hands", her fire never in her hands))
+	if (const FName Drawn = WardSpellOf29(WeaponIndex); !Drawn.IsNone()) return Drawn;
+	return WardSpellOf29(GetAlongsideSpell());
+}
+
 bool URDCombatComponent::WardPieceIsHers29(FName InPiece, bool bSpell) const
 {
 	if (!Generator || InPiece.IsNone()) return false;
@@ -318,7 +327,7 @@ bool URDCombatComponent::SetWard29(FName InWard)
 	if (!ARDDungeonGenerator::Wards29On()) { ShowMessage(FString::Printf(TEXT("The %s's marks are dull (rd.Wards29 0)"), *Generator->ItemShown29(InWard.ToString()).ToLower())); return false; }
 	if (Fam >= 3)
 	{
-		const FName Sp = WardSpellOf29(WeaponIndex);
+		const FName Sp = WardReadySpell29();
 		if (Sp.IsNone()) { ShowMessage(TEXT("Take a spell you know in your hands to bind the glyph to it")); ++WardsRefused29; return false; }
 		return SetWardInto29(InWard, Sp, true);
 	}
@@ -431,11 +440,11 @@ void URDCombatComponent::WardResist29(ERDDamageType InType, float& OutPos, float
 		for (const ARDDungeonGenerator::FPotionTerm29& Tm : Terms)
 			if (Tm.Type == InType) { if (Tm.Share >= 0.f) OutPos += Tm.Share; else OutNeg -= Tm.Share; }
 	};
-	// (the weapon in her hands, the armour on her, the spell in her hands: each its own ward)
+	// (the weapon in her hands, the armour on her, the spell readied (in her hands, or cast alongside): each its own ward)
 	const FName Hand = WardGearOf29(WeaponIndex);
 	if (!Hand.IsNone()) Add(GearWards29.Find(Hand));
 	if (!WornArmour.IsNone() && WornArmour != Hand) Add(GearWards29.Find(WornArmour));
-	if (const FName Sp = WardSpellOf29(WeaponIndex); !Sp.IsNone()) Add(SpellWards29.Find(Sp));
+	if (const FName Sp = WardReadySpell29(); !Sp.IsNone()) Add(SpellWards29.Find(Sp));
 }
 
 FString URDCombatComponent::WardTag29(FName InPiece, bool bSpell) const
@@ -487,7 +496,7 @@ FString URDCombatComponent::WardItemWords29(FName InItem) const
 TArray<FString> URDCombatComponent::GetWards29() const
 {
 	TArray<FString> Out;
-	const FName Hand = WardGearOf29(WeaponIndex), Sp = WardSpellOf29(WeaponIndex);
+	const FName Hand = WardGearOf29(WeaponIndex), Sp = WardReadySpell29();
 	for (const TPair<FName, FName>& Kv : GearWards29)
 		Out.Add(FString::Printf(TEXT("gear|%s|%s|%d"), *Kv.Key.ToString(), *Kv.Value.ToString(), (Kv.Key == Hand || Kv.Key == WornArmour) ? 1 : 0));
 	for (const TPair<FName, FName>& Kv : SpellWards29)

@@ -47,9 +47,10 @@ Steps:
   potions29 (2026-12-17, PR 22: 979 potions, RD/RDList29s.cpp, rd.Potions29) resistance potions: the volcanoes' finds carry fire, an
           untagged type in 3 biomes, tier 25's and 10,000 rolls in range, Twin and Volatile Wards brewed through Craft, drunk against
           a fire and a cold blow, rd.Potions29 0's old numbers, 200 dungeon and town draws with none of them
-  wards29 (2026-12-17, PR 23: 979 wards, RD/RDList29t.cpp, rd.Wards29) the wards, as the Warlock: a sword's rune counts only while the
-          sword is held, an armour's only while worn (a volatile one's vulnerability raises the hit), a spell's glyph only while it is
-          readied, a second ward refused, a ward and a potion of one type add and stop at 75 %, 200 dungeon and town draws with none,
+  wards29 (2026-12-17, PR 23: 979 wards, RD/RDList29t.cpp, rd.Wards29) the wards: a rune counts only while its weapon is drawn (the
+          Rogue's daggers against her crossbow), a glyph only while its spell is readied (the Mage's two spells), the Warlock's glyph
+          on her fire cast alongside her sword, an armour's rune only while worn (a volatile one's vulnerability raises the hit), a
+          second ward refused, a ward and a potion of one type add and stop at 75 %, 200 dungeon and town draws with none,
           wild chests with some, the runes at the anvil and the glyphs at the librarian's table crafted at tier 20, a save and a load
           keeping the three, rd.Wards29 0 counting none
 Writes SourceArt/wilderness/test_<tag>.json and logs "WILDTEST done | <tag> | ok / FAILED | ...". Args: plan tag"""
@@ -18602,14 +18603,18 @@ def w29_wards(c):
 
 def step_wards29():
     """the list of 2026-12-17, PR 23: the wards (C++ RD/RDList29t.cpp, 979 wards on brokenspire after 979 potions; SourceArt/list29/wards29.json).
-    The Warlock (a sword and her spells), every blow through the real receiver (test_hurt_her29), each ward set through the real use of the
-    item (use_item: a rune into the weapon in her hands, else the armour she wears; a glyph into the spell in her hands), every resistance
-    read from the game (get_her_resist29) and each blow against the same blow with nothing set (x (1 - r) / (1 - r0)):
-    - a Ward Rune of fire +30 % in her sword: it counts while the sword is in her hands; with her spell readied it is gone;
+    Every blow through the real receiver (test_hurt_her29), each ward set through the real use of the item (use_item: a rune into the
+    weapon in her hands, else the armour she wears; a glyph into the spell readied), every resistance read from the game
+    (get_her_resist29) and each blow against the same blow with nothing set (x (1 - r) / (1 - r0)):
+    - the Rogue (two weapons she draws, the daggers and the crossbow): a Ward Rune of fire +30 % in the first counts while it is drawn and
+      is gone with the other drawn; the Mage (two spells she readies): a Ward Glyph of lightning +40 % bound to the first counts while it
+      is readied and is gone with the other readied (h29g: the Warlock readies no spell instead of her sword: her fire is cast alongside
+      it, and select_weapon never draws it);
+    - the Warlock (her sword, her fire cast alongside): a Ward Rune of fire +30 % in her sword counts while it is in her hands;
     - a second rune for the sword refused (it holds one), set_ward_into29 refused too, the rune kept in her pack;
-    - a Volatile Rune (cold +25 %, shadow -20 %) used with her spell in hand goes into the armour she wears: cold less and shadow more while
-      it is worn (the vulnerability raises the hit), nothing once it is off;
-    - a Ward Glyph (lightning +40 %) bound to the spell in her hands: it counts while the spell is readied, not with the sword;
+    - a Volatile Rune (cold +25 %, shadow -20 %) used with the sword's slot full goes into the armour she wears: cold less and shadow more
+      while it is worn (the vulnerability raises the hit), nothing once it is off;
+    - a Ward Glyph (lightning +40 %) bound to her fire, readied alongside the sword in her hands: it counts (WardReadySpell29);
     - the sword's ward and a resistance potion of the same type add (fire +30 and +20: 0.50 over her own) and stop at 75 % (+30 and +60);
     - 200 draws of the dungeons' and towns' rules (test_ward_draws29): no ward, blank, essence or recipe in containers, recipe draws, the
       towns' stock, the stalls or the sections' containers, none let in by CaveItemAllowed16; 200 wild chests round her
@@ -18618,8 +18623,9 @@ def step_wards29():
       tier 20 through the real Craft: a Twin Rune of Cinder and Rime Essence fire and cold in the range, a Ward Glyph of Dawnlight radiant,
       their parts used up;
     - a save and a load keep the three wards (sword, armour, spell);
-    - rd.Wards29 0: none of them counts, a ward is not set, no wild chest gives one.
-    Put back in a finally: rd.Wards29 1, the brew tier, the recipes it taught, her wards, ward things and potions, the armour, her hero"""
+    - rd.Wards29 0: none of them counts (her fire resistance less the wards' share it had), a ward is not set, no wild chest gives one.
+    Put back in a finally: rd.Wards29 1, the brew tier, the recipes it taught, her wards, ward things and potions, the armour, her hero
+    (each of the Mage's and the Rogue's wards and ward things taken away before the next hero)"""
     res = {}; A = 20.0; known = {}; hero0 = None; armour = None
     WJ = json.load(open(os.path.join(SA, "list29", "wards29.json"), encoding="utf-8"))
     ess_of = {e["type"]: e["name"] for e in WJ["essences"]}; blank = WJ["blank"]["name"]
@@ -18634,14 +18640,15 @@ def step_wards29():
         exp = round(base[ty] * (1 - r) / max(1 - r0[ty], 1e-6), 4)
         return {"blow": b, "r": r, "exp": exp, "ward": [round(wr.x, 4), round(wr.y, 4)], "ok": abs(b - exp) <= 0.02}
     def craft(c, fam, parts):
-        before = {str(x) for x in c.get_inventory_lines()}
+        # (every tab's lines: a ward is a component, and get_inventory_lines gives the open tab's alone (h29g: made null, the log's
+        # "RDWARD29 make Twin Rune at tier 20 -> Twin Rune#fire+33,cold+24"))
+        before = {str(x) for x in c.get_all_inventory_lines()}
         for n in parts: c.add_item(n, 1)
         ok = c.craft(fam)
-        made = [str(x).split("|")[1] for x in c.get_inventory_lines() if str(x) not in before and len(str(x).split("|")) > 1 and str(x).split("|")[1].startswith(fam + "#")]
+        made = [str(x).split("|")[1] for x in c.get_all_inventory_lines() if str(x) not in before and len(str(x).split("|")) > 1 and str(x).split("|")[1].startswith(fam + "#")]
         return ok, (made[0] if made else None), {n: c.get_item_count(n) for n in parts}
     try:
         g = G["gen"]; hero0 = str(g.get_editor_property("current_hero"))
-        if hero0 != "Warlock": g.switch_hero("Warlock"); yield from rwait(1.0); refresh(); g = G["gen"]
         c = cb(); quiet(True)
         for cv in ("rd.Types29", "rd.Resist29", "rd.Potions29", "rd.Wards29"): q27_cvar(cv, 1)
         yield from rwait(0.2)
@@ -18649,13 +18656,40 @@ def step_wards29():
         if fams != W29_FAMS: raise RuntimeError(f"brokenspire's ward families {fams}: 979 wards has not run on it")
         if [str(x) for x in g.get_editor_property("potions29_families")] != P29_FAMS: raise RuntimeError("979 potions has not run on brokenspire")
         cap = g.get_editor_property("wards29_cap"); wcap = g.get_editor_property("resist29_her_weak_cap")
-        c.clear_wards29(True); c.clear_potions29(); g.test_clear_resist29(); c.take_off_armour(); yield from rwait(0.2)
+        TY = ("Fire", "Cold", "Shadow", "Lightning")
+        # ---- a piece's ward only while it is drawn or readied, on heroes who draw another instead: the Mage's two spells (a glyph), the
+        #      Rogue's daggers and crossbow (a rune); each hero's wards and ward things taken away before the next
+        res["drawn"] = {}
+        for hero_, slot_ in (("Mage", "spell"), ("Rogue", "gear")):
+            if str(g.get_editor_property("current_hero")) != hero_: g.switch_hero(hero_); yield from rwait(1.0); refresh(); g = G["gen"]
+            c = cb(); c.clear_wards29(True); c.clear_potions29(); g.test_clear_resist29(); c.take_off_armour(); yield from rwait(0.2)
+            ws_ = list(g.get_editor_property("weapons"))
+            tg_ = [str(x).split("|") for x in c.get_ward_targets29()]
+            two = []
+            for t in tg_:
+                i_ = int(t[1]) if len(t) > 2 and t[1].lstrip("-").isdigit() else -1
+                if t[0] == ("spell" if slot_ == "spell" else "weapon") and 0 <= i_ < len(ws_) and not ws_[i_].alongside and not ws_[i_].scroll \
+                        and t[2] not in [n_ for _, n_ in two]:
+                    two.append((i_, t[2]))
+            d_ = {"hero": hero_, "pieces": two}; res["drawn"][slot_] = d_
+            if len(two) < 2: raise RuntimeError(f"the {hero_} has no two {slot_} pieces to draw in turn: {tg_}")
+            ty_ = "Lightning" if slot_ == "spell" else "Fire"
+            d_["drawn_first"] = sel(c, two[0][0]); yield from rwait(0.3)
+            b0 = {ty_: blow(c, g, ty_)}; q0 = {ty_: rz(g, ty_)}; d_["base"] = b0[ty_]
+            w_ = str(g.test_ward_of29(3 if slot_ == "spell" else 0, "lightning+40" if slot_ == "spell" else "fire+30")); c.add_item(w_, 1)
+            d_["ward"] = w_; d_["used"] = c.use_item(w_); yield from rwait(0.2)
+            d_["set"] = w29_wards(c).get((slot_, two[0][1])); d_["in_use"] = look(c, g, ty_, b0, q0)
+            d_["drawn_other"] = sel(c, two[1][0]); yield from rwait(0.3)
+            d_["other"] = look(c, g, ty_, b0, q0)
+            c.clear_wards29(True); yield from rwait(0.1)
+        if str(g.get_editor_property("current_hero")) != "Warlock": g.switch_hero("Warlock"); yield from rwait(1.0); refresh(); g = G["gen"]
+        c = cb(); c.clear_wards29(True); c.clear_potions29(); g.test_clear_resist29(); c.take_off_armour(); yield from rwait(0.2)
+        ws_ = list(g.get_editor_property("weapons"))
         tg = [str(x).split("|") for x in c.get_ward_targets29()]
         sword = next(((int(t[1]), t[2]) for t in tg if t[0] == "weapon"), None)
         spell = next(((int(t[1]), t[2]) for t in tg if t[0] == "spell"), None)
-        res["targets"] = {"sword": sword, "spell": spell}
+        res["targets"] = {"sword": sword, "spell": spell, "spell_alongside": bool(spell) and 0 <= spell[0] < len(ws_) and bool(ws_[spell[0]].alongside)}
         if not sword or not spell: raise RuntimeError(f"the Warlock has no weapon or no spell to set a ward in: {tg}")
-        TY = ("Fire", "Cold", "Shadow", "Lightning")
         sel(c, sword[0]); yield from rwait(0.3)
         base = {t: blow(c, g, t) for t in TY}; r0 = {t: rz(g, t) for t in TY}
         res["base"] = base; res["r0"] = r0
@@ -18664,9 +18698,6 @@ def step_wards29():
         rune = str(g.test_ward_of29(0, "fire+30")); c.add_item(rune, 1)
         set_ok = c.use_item(rune); yield from rwait(0.2)
         res["sword"] = {"ward": rune, "used": set_ok, "set": w29_wards(c).get(("gear", sword[1])), "held": look(c, g, "Fire", base, r0)}
-        sel(c, spell[0]); yield from rwait(0.3)
-        res["sword"]["spell_readied"] = look(c, g, "Fire", base, r0)
-        sel(c, sword[0]); yield from rwait(0.3)
         # ---- a second rune for the sword refused (no armour on, so use_item has nowhere else to put it)
         rune2 = str(g.test_ward_of29(0, "fire+20")); c.add_item(rune2, 1)
         n_ref = c.get_editor_property("wards_refused29")
@@ -18674,7 +18705,7 @@ def step_wards29():
         res["second"] = {"ward": rune2, "use": u2, "into": i2, "refused": c.get_editor_property("wards_refused29") - n_ref,
                          "kept": c.get_item_count(rune2), "still": w29_wards(c).get(("gear", sword[1]))}
         c.remove_item(rune2, c.get_item_count(rune2))
-        # ---- the armour's volatile rune: set with the spell in hand, counts while worn
+        # ---- the armour's volatile rune: the sword's slot full, it goes into the armour; counts while worn
         for it in g.get_editor_property("items"):
             if it.get_editor_property("kind") != unreal.RDItemKind.ARMOUR: continue
             nm = str(it.get_editor_property("name")); c.add_item(nm, 1)
@@ -18684,18 +18715,16 @@ def step_wards29():
         yield from rwait(0.3)
         base_a = {t: blow(c, g, t) for t in TY}; r0_a = {t: rz(g, t) for t in TY}          # (the armour's own resistances in the reference)
         res["base_a"] = base_a; res["r0_a"] = r0_a
-        sel(c, spell[0]); yield from rwait(0.3)
         vr = str(g.test_ward_of29(2, "cold+25,shadow-20")); c.add_item(vr, 1)
         va = c.use_item(vr); yield from rwait(0.2)
         res["armour"] = {"item": armour, "ward": vr, "used": va, "set": w29_wards(c).get(("gear", armour)),
                          "cold": look(c, g, "Cold", base_a, r0_a), "shadow": look(c, g, "Shadow", base_a, r0_a)}
         res["armour"]["shadow_raised"] = res["armour"]["shadow"]["blow"] > base_a["Shadow"]
-        # ---- the spell's glyph: counts while readied
+        # ---- the glyph on her fire, cast alongside the sword in her hands: readied with it, it counts
         gl = str(g.test_ward_of29(3, "lightning+40")); c.add_item(gl, 1)
         gu = c.use_item(gl); yield from rwait(0.2)
-        res["spell"] = {"ward": gl, "used": gu, "set": w29_wards(c).get(("spell", spell[1])), "readied": look(c, g, "Lightning", base_a, r0_a)}
-        sel(c, sword[0]); yield from rwait(0.3)
-        res["spell"]["sword_held"] = look(c, g, "Lightning", base_a, r0_a)
+        res["spell"] = {"ward": gl, "used": gu, "set": w29_wards(c).get(("spell", spell[1])), "weapon": c.get_weapon_index(),
+                        "alongside": look(c, g, "Lightning", base_a, r0_a)}
         # ---- the armour taken off: its ward gone
         c.take_off_armour(); yield from rwait(0.3)
         res["armour"]["off"] = {"cold": look(c, g, "Cold", base, r0), "shadow": look(c, g, "Shadow", base, r0)}
@@ -18715,12 +18744,14 @@ def step_wards29():
         res["volcano"] = {"finds": sum(1 for x in f if x != "-"), "wards": len(wf), "fire_first": sum(1 for x in wf if x.split("#")[1].startswith("fire")),
                           "terrain": "volcanoes" in {str(k) for k in g.get_editor_property("potions29_terrain").keys()}}
         # ---- the recipes at tier 20: where they are made, and made through Craft
+        for f_ in W29_FAMS: known[f_] = g.test_set_recipe_known29(f_, True)
+        g.set_editor_property("test_brew_tier29", 20); rg20 = g.get_ward_range29(20)
+        # (read once they are known: get_station_recipes14 lists a station's recipes whose refusal is empty, and a recipe not found is
+        # refused (h29g: all three lists empty, read before))
         tables = bool(g.get_editor_property("tables14"))
         lib = {str(x) for x in g.get_station_recipes14("Librarian")}; anv = {str(x) for x in g.get_station_recipes14("None")}
         res["stations"] = {"tables": tables, "glyphs_librarian": sorted(f_ for f_ in W29_FAMS[3:] if f_ in lib), "runes_anvil": sorted(f_ for f_ in W29_FAMS[:3] if f_ in anv),
                            "glyphs_anvil": sorted(f_ for f_ in W29_FAMS[3:] if f_ in anv)}
-        for f_ in W29_FAMS: known[f_] = g.test_set_recipe_known29(f_, True)
-        g.set_editor_property("test_brew_tier29", 20); rg20 = g.get_ward_range29(20)
         def terms_of(nm): return {str(t).split("|")[0]: float(str(t).split("|")[1]) for t in g.get_potion_terms29(nm) if not str(t).startswith("base|")}
         ok_t, twin, left_t = craft(c, "Twin Rune", [blank, ess_of["Fire"], ess_of["Cold"]])
         tt = terms_of(twin) if twin else {}
@@ -18740,10 +18771,11 @@ def step_wards29():
         res["kept"] = bool(before) and after == before and len(before) == 3
         # ---- rd.Wards29 0
         sel(c, sword[0]); yield from rwait(0.3)
-        on_ = rz(g, "Fire"); q27_cvar("rd.Wards29", 0); yield from rwait(0.1)
+        on_ = rz(g, "Fire"); wr1 = c.get_ward_resist29(r29_t("Fire")); q27_cvar("rd.Wards29", 0); yield from rwait(0.1)
         off_ = rz(g, "Fire"); wr0 = c.get_ward_resist29(r29_t("Fire"))
         r3 = str(g.test_ward_of29(0, "cold+10")); c.add_item(r3, 1)
-        res["off"] = {"r_on": on_, "r_off": off_, "ward_off": [round(wr0.x, 4), round(wr0.y, 4)], "set_off": c.set_ward_into29(r3, spell[1], True) or c.use_item(r3),
+        res["off"] = {"r_on": on_, "ward_on": [round(wr1.x, 4), round(wr1.y, 4)], "r_off": off_, "ward_off": [round(wr0.x, 4), round(wr0.y, 4)],
+                      "set_off": c.set_ward_into29(r3, spell[1], True) or c.use_item(r3),
                       "boxes_off": list(g.test_ward_boxes29(200, 2932))[0]}
         q27_cvar("rd.Wards29", 1)
     except Exception as e_:
@@ -18765,16 +18797,22 @@ def step_wards29():
         quiet(False)
     sw = res.get("sword", {}); sc = res.get("second", {}); ar = res.get("armour", {}); sp = res.get("spell", {}); wp = res.get("with_potion", {})
     dr = res.get("draws", {}); bx = res.get("boxes", {}); vo = res.get("volcano", {}); st = res.get("stations", {}); of = res.get("off", {})
+    dg = res.get("drawn", {}).get("gear", {}); ds = res.get("drawn", {}).get("spell", {})
+    def drawn_ok(d, share):
+        return bool(d.get("other")) and d["drawn_first"] and d["drawn_other"] and d["used"] and d["set"] == d["ward"] and d["in_use"]["ok"] \
+            and abs(d["in_use"]["ward"][0] - share) <= 1e-3 and d["in_use"]["blow"] < d["base"] - 0.02 \
+            and d["other"]["ward"] == [0.0, 0.0] and abs(d["other"]["blow"] - d["base"]) <= 0.02
     conds = {"no_error": "error" not in res,
+             "rune_only_drawn": drawn_ok(dg, 0.30),
+             "glyph_only_readied": drawn_ok(ds, 0.40),
              "sword_held": bool(sw) and sw["used"] and sw["set"] == sw["ward"] and sw["held"]["ok"] and abs(sw["held"]["ward"][0] - 0.30) <= 1e-3 and sw["held"]["blow"] < res["base"]["Fire"],
-             "sword_gone_with_spell": bool(sw.get("spell_readied")) and sw["spell_readied"]["ward"] == [0.0, 0.0] and abs(sw["spell_readied"]["blow"] - res["base"]["Fire"]) <= 0.02,
              "second_refused": bool(sc) and not sc["use"] and not sc["into"] and sc["refused"] >= 2 and sc["kept"] == 1 and sc["still"] == sw.get("ward"),
              "armour_worn": bool(ar) and ar["used"] and ar["set"] == ar["ward"] and ar["cold"]["ok"] and abs(ar["cold"]["ward"][0] - 0.25) <= 1e-3,
              "volatile_raises": bool(ar) and ar["shadow"]["ok"] and ar["shadow_raised"] and abs(ar["shadow"]["ward"][1] - 0.20) <= 1e-3,
              "armour_off": bool(ar.get("off")) and ar["off"]["cold"]["ward"] == [0.0, 0.0] and abs(ar["off"]["cold"]["blow"] - res["base"]["Cold"]) <= 0.02
                            and abs(ar["off"]["shadow"]["blow"] - res["base"]["Shadow"]) <= 0.02,
-             "spell_readied": bool(sp) and sp["used"] and sp["set"] == sp["ward"] and sp["readied"]["ok"] and abs(sp["readied"]["ward"][0] - 0.40) <= 1e-3,
-             "spell_not_with_sword": bool(sp.get("sword_held")) and sp["sword_held"]["ward"] == [0.0, 0.0] and sp["sword_held"]["ok"],
+             "glyph_alongside": bool(sp.get("alongside")) and res["targets"]["spell_alongside"] and sp["used"] and sp["set"] == sp["ward"] and sp["weapon"] == res["targets"]["sword"][0]
+                                and sp["alongside"]["ok"] and abs(sp["alongside"]["ward"][0] - 0.40) <= 1e-3 and sp["alongside"]["blow"] < res["base_a"]["Lightning"] - 0.02,
              "ward_potion_add": bool(wp) and all(x["drunk"] and x["ok"] and x["r_ok"] for x in wp.values()) and any(x["exp_r"] == 0.75 for x in wp.values()),
              "draws_none": bool(dr) and dr["loot_draws"] > 0 and dr["recipe_draws"] == 200 and not any(dr[k] for k in ("loot_hit", "recipe_hit", "stock_hit", "stall_hit", "allowed", "containers_hit")),
              "wilds_some": bool(bx) and bx["finds"] > 0 and bx["wards"] > 0,
@@ -18783,7 +18821,9 @@ def step_wards29():
              "craft_twin": res.get("craft_twin", {}).get("ok") is True,
              "craft_glyph": res.get("craft_glyph", {}).get("ok") is True,
              "save_load_kept": res.get("kept") is True and bool(res.get("saved")),
-             "off_counts_none": bool(of) and of["ward_off"] == [0.0, 0.0] and abs(of["r_off"] - res.get("r0_a", {}).get("Fire", -9)) <= 0.006 and of["r_on"] > of["r_off"] + 0.2
+             # (r_off against r_on less the wards' fire share it had: r0_a's fire held the sword's rune (h29g: 0.3 against 0.0))
+             "off_counts_none": bool(of) and of["ward_off"] == [0.0, 0.0] and of["ward_on"][0] >= 0.2
+                                and abs(of["r_off"] - (of["r_on"] - of["ward_on"][0] + of["ward_on"][1])) <= 0.006 and of["r_on"] > of["r_off"] + 0.2
                                 and not of["set_off"] and of["boxes_off"] == 0}
     res["failed"] = [k for k, v in conds.items() if v is not True and not (isinstance(v, str) and v.startswith("NOT MEASURED"))]
     res["conds"] = conds
