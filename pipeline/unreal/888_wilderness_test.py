@@ -44,6 +44,9 @@ Steps:
   maptp29 (2026-12-17, PR 5: RD/RDList29d.cpp, rd.MapAnyTp29) rd.MapTeleport to every mark the wilds' map draws: rd.Pois' towers,
           lookouts and waystones, rd.GoToPoi "Broken Tower"; the tower's mark named and clicked from 2 km (by its foot, outside it),
           the old rule refused; each other kind of mark clicked (within 30 m, dry, on the ground); the bare ground once revealed
+  potions29 (2026-12-17, PR 22: 979 potions, RD/RDList29s.cpp, rd.Potions29) resistance potions: the volcanoes' finds carry fire, an
+          untagged type in 3 biomes, tier 25's and 10,000 rolls in range, Twin and Volatile Wards brewed through Craft, drunk against
+          a fire and a cold blow, rd.Potions29 0's old numbers, 200 dungeon and town draws with none of them
 Writes SourceArt/wilderness/test_<tag>.json and logs "WILDTEST done | <tag> | ok / FAILED | ...". Args: plan tag"""
 import unreal, sys, json, math, os, time
 __keep__ = True
@@ -18151,3 +18154,177 @@ def step_resist29():
 
 
 STEPS["resist29"] = step_resist29
+# ======================================================================================== the list of 2026-12-17, PR 22: resistance potions
+P29_FAMS = ["Ward Draught", "Twin Ward", "Volatile Ward"]
+def p29_terms(g, name):
+    """a potion's family and terms as the game reads its name: (family, {Type: share}) in the name's order"""
+    out = {}; fam = None
+    for l in g.get_potion_terms29(name):
+        f = str(l).split("|")
+        if f[0] == "base": fam = f[1]
+        else: out[f[0]] = float(f[1])
+    return fam, out
+def p29_range(PJ, tier):
+    a = (min(max(int(tier), 1), 30) - 1) / 29.0; lo, hi = PJ["range"]["lo"], PJ["range"]["hi"]
+    return lo[0] + (lo[1] - lo[0]) * a, hi[0] + (hi[1] - hi[0]) * a
+def p29_carried(c): return [str(x).split("|")[0] for x in c.get_potions_carried29()]
+
+
+def step_potions29():
+    """the list of 2026-12-17, PR 22: resistance potions (C++ RD/RDList29s.cpp, 979 potions on brokenspire; SourceArt/list29/potions29.json).
+    The Warrior with no armour on, every blow through the real receiver (test_hurt_her29), every roll read back through the game's own
+    reading of a name (get_potion_terms29):
+    - the volcanoes (rd.GoToBiome volcanoes, else the first found from Brokenspire): 400 finds as the wilds roll them where she stands
+      (test_potion_finds29): every potion found has fire first, and half the finds or more carry fire (a fire potion or Ash Root);
+    - an untagged type (the json's anywhere types) found in 3 biomes or more of volcanoes, marshes, grasslands and arctic regions;
+    - tier 25: the game's range against the json's, and 40 rolls of each family inside it (a Twin Ward two types, a Volatile Ward's
+      resistance raised and a vulnerability inside the range);
+    - 10,000 offline rolls (test_potion_rolls29): all 12 types, all 66 pairs, vulnerabilities, none over 75 %, none out of its range, the
+      Ward Draught's shares at tiers 1, 10, 20 and 30 inside theirs;
+    - brewing at tier 20 (test_brew_tier29) through the real Craft: Ash Root and Frost Lichen make a Twin Ward of fire and cold, both used
+      up; Ash Root and a volatile herb a Volatile Ward of fire with a cold vulnerability;
+    - drunk: a fire blow against the same blow before x (1 - its fire share); with the Volatile Ward a cold blow x (1 + its vulnerability);
+      with rd.Potions29 0 the old numbers;
+    - 200 draws of the dungeons' and towns' rules (test_potion_draws29): no potion, component or recipe in containers, recipe draws, the
+      towns' stock, the stalls or the sections' containers, and none let in by CaveItemAllowed16.
+    Put back in a finally: rd.Potions29 1, the brew tier, the recipes it taught, her potions and terms, aggro"""
+    res = {}; A = 20.0; known = {}; tiers_ok = False
+    PJ = json.load(open(os.path.join(SA, "list29", "potions29.json"), encoding="utf-8"))
+    raise_ = float(PJ["volatile_raise"])
+    def blow(c, g, ty):
+        c.set_health(c.get_max_health()); return round(g.test_hurt_her29(A, None, r29_t(ty)), 4)
+    def brew(c, g, fam, parts):
+        before = set(p29_carried(c))
+        for n in parts: c.add_item(n, 1)
+        ok = c.craft(fam)
+        new = [n for n in p29_carried(c) if n.startswith(fam + "#") and n not in before]
+        left = {n: c.get_item_count(n) for n in parts}
+        return ok, (new[0] if new else None), left
+    try:
+        g = G["gen"]
+        if str(g.get_editor_property("current_hero")) != "Warrior": g.switch_hero("Warrior"); yield from rwait(1.0); refresh(); g = G["gen"]
+        c = cb(); quiet(True)
+        q27_cvar("rd.Types29", 1); q27_cvar("rd.Resist29", 1); q27_cvar("rd.Potions29", 1); yield from rwait(0.2)
+        fams = [str(x) for x in g.get_editor_property("potions29_families")]
+        res["families"] = fams
+        if fams != P29_FAMS: raise RuntimeError(f"brokenspire's families {fams}: 979 potions has not run on it")
+        comps = {str(k): str(v) for k, v in g.get_editor_property("potions29_components").items()}
+        by_type = {v: k for k, v in comps.items() if v != "volatile"}
+        vol = sorted(k for k, v in comps.items() if v == "volatile")
+        cap = g.get_editor_property("potions29_cap"); wcap = g.get_editor_property("resist29_her_weak_cap")
+        anyw = set(PJ["anywhere"])
+        c.clear_potions29(); g.test_clear_resist29(); c.take_off_armour(); yield from rwait(0.2)
+        # ---- the volcanoes' finds where she stands
+        r = gb_run("volcanoes"); res["goto"] = "|".join(r); xy = None
+        if r[0] == "ok":
+            yield from wait_chunks(30, 50); yield from wait_cover16(40); yield from rwait(1.0)
+            at = G["pawn"].get_actor_location(); xy = (at.x / 100.0, at.y / 100.0)
+        else: xy = find_biome_point("volcanoes", 150)
+        if xy:
+            f = [str(x) for x in g.test_potion_finds29("", xy[0], xy[1], 0, 2922, 400, False)]
+            head = f[0].split("|"); finds = [x for x in f[1:] if x != "-"]
+            pots = [x for x in finds if "#" in x]
+            firsts = [next(iter(p29_terms(g, x)[1]), None) for x in pots]
+            carry = [x for x in finds if ("#" in x and "Fire" in p29_terms(g, x)[1]) or comps.get(x) == "Fire"]
+            res["volcano"] = {"at": [round(xy[0]), round(xy[1])], "biome": head[1], "tier": int(head[3]), "finds": len(finds), "potions": len(pots),
+                              "fire_first": firsts.count("Fire"), "carry_fire": len(carry), "some": finds[:8]}
+        else: res["volcano"] = {"error": "no volcano found"}
+        # ---- an untagged type in 3 biomes or more
+        untag = {}
+        for bn in ("volcanoes", "marshes", "grasslands", "arctic regions"):
+            f = [str(x) for x in g.test_potion_finds29(bn, 0.0, 0.0, 10, 2923, 200, False)][1:]
+            hit = [x for x in f if x != "-" and ((comps.get(x) in anyw) or ("#" in x and set(p29_terms(g, x)[1]) & anyw))]
+            untag[bn] = len(hit)
+        res["untagged"] = untag
+        # ---- tier 25
+        lo, hi = p29_range(PJ, 25); gr = g.get_potion_range29(25)
+        res["range25"] = {"json": [round(lo, 4), round(hi, 4)], "game": [round(gr.x, 4), round(gr.y, 4)]}
+        bad25 = []; n25 = 0
+        for fam in range(3):
+            for sd in range(40):
+                nm = str(g.test_potion_roll29(fam, 25, "", 2500 + sd)); fm, tm = p29_terms(g, nm); n25 += 1
+                pos = {k: v for k, v in tm.items() if v >= 0}; neg = {k: v for k, v in tm.items() if v < 0}
+                top = min(hi * (raise_ if fam == 2 else 1.0), cap) + 0.0051
+                ok = fm == P29_FAMS[fam] and all(lo - 0.0051 <= v <= top for v in pos.values()) and all(lo - 0.0051 <= -v <= hi + 0.0051 for v in neg.values())
+                ok = ok and (len(pos) == 2 if fam == 1 else len(pos) == 1) and (len(neg) == 1 if fam == 2 else not neg)
+                if not ok: bad25.append(nm)
+        res["rolls25"] = {"n": n25, "bad": bad25[:10]}
+        # ---- 10,000 offline rolls
+        R10 = {}
+        for l in g.test_potion_rolls29(10000, 29):
+            f = str(l).split("|")
+            if f[0] == "tier": R10[f"tier{f[1]}"] = [float(x) for x in f[2:6]]
+            elif f[0] == "bad": R10["bad"] = int(f[1]); R10["bad_some"] = f[2] if len(f) > 2 else ""
+            elif f[0] == "max": R10["max"] = float(f[1])
+            else: R10[f[0]] = int(f[1])
+        res["rolls10k"] = R10
+        tiers_ok = all((lambda v, lh: v[0] >= lh[0] - 0.0051 and v[1] <= lh[1] + 0.0051 and v[1] > v[0])(R10.get(f"tier{t}", [-1, -1, 0, 0]), p29_range(PJ, t)) for t in (1, 10, 20, 30))
+        # ---- brewing at tier 20 through Craft
+        for f_ in P29_FAMS: known[f_] = g.test_set_recipe_known29(f_, True)
+        g.set_editor_property("test_brew_tier29", 20); lo20, hi20 = p29_range(PJ, 20)
+        ok_t, twin, left_t = brew(c, g, "Twin Ward", [by_type["Fire"], by_type["Cold"]])
+        tt = p29_terms(g, twin)[1] if twin else {}
+        res["twin"] = {"craft": ok_t, "made": twin, "terms": tt, "left": left_t,
+                       "ok": bool(ok_t and twin and set(tt) == {"Fire", "Cold"} and all(lo20 - 0.0051 <= v <= hi20 + 0.0051 for v in tt.values()) and not any(left_t.values()))}
+        ok_v, vola, left_v = brew(c, g, "Volatile Ward", [by_type["Fire"], vol[0]])
+        tv = p29_terms(g, vola)[1] if vola else {}
+        res["volatile"] = {"craft": ok_v, "made": vola, "terms": tv, "left": left_v,
+                           "ok": bool(ok_v and vola and tv.get("Fire", 0) >= lo20 * raise_ - 0.011 and tv.get("Fire", 1) <= min(hi20 * raise_, cap) + 0.0051
+                                      and lo20 - 0.0051 <= -tv.get("Cold", 0) <= hi20 + 0.0051 and not any(left_v.values()))}
+        # ---- drunk
+        base_f = blow(c, g, "Fire"); base_c = blow(c, g, "Cold")
+        res["base"] = {"Fire": base_f, "Cold": base_c}
+        if base_f <= 0 or base_c <= 0: raise RuntimeError(f"a blow of {A} took nothing off her")
+        if twin:
+            drunk = c.use_item(twin); yield from rwait(0.2)
+            fire = blow(c, g, "Fire"); cold = blow(c, g, "Cold")
+            res["twin_drunk"] = {"used": drunk, "effects": [str(x) for x in c.get_potion_effects29()], "fire": fire, "cold": cold,
+                                 "fire_exp": round(base_f * (1 - min(tt.get("Fire", 0), cap)), 4), "cold_exp": round(base_c * (1 - min(tt.get("Cold", 0), cap)), 4)}
+            q27_cvar("rd.Potions29", 0); res["twin_drunk"]["fire_off"] = blow(c, g, "Fire"); q27_cvar("rd.Potions29", 1)
+            c.remove_effects_of15(twin)          # (the Volatile Ward she carries is kept for the next part)
+        if vola:
+            drunk = c.use_item(vola); yield from rwait(0.2)
+            fire = blow(c, g, "Fire"); cold = blow(c, g, "Cold")
+            res["volatile_drunk"] = {"used": drunk, "fire": fire, "cold": cold, "fire_exp": round(base_f * (1 - min(tv.get("Fire", 0), cap)), 4),
+                                     "cold_exp": round(base_c * (1 + min(-tv.get("Cold", 0), wcap)), 4)}
+            c.clear_potions29()
+        # ---- 200 draws of the dungeons' and towns' rules
+        d = list(g.test_potion_draws29(200, 22))
+        res["draws"] = dict(zip(["loot_hit", "loot_draws", "recipe_hit", "recipe_draws", "stock_hit", "stall_hit", "allowed", "containers_hit", "containers"], d))
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-700:]
+    finally:
+        try: q27_cvar("rd.Potions29", 1)
+        except Exception: pass
+        try:
+            g_ = G["gen"]; g_.set_editor_property("test_brew_tier29", 0); g_.test_clear_resist29()
+            for f_, was in known.items():
+                if not was: g_.test_set_recipe_known29(f_, False)
+            c_ = cb()
+            if c_: c_.clear_potions29()
+        except Exception: pass
+        quiet(False)
+    vo = res.get("volcano", {}); dr = res.get("draws", {}); R10 = res.get("rolls10k", {}); td = res.get("twin_drunk", {}); vd = res.get("volatile_drunk", {})
+    gr = res.get("range25", {})
+    conds = {"no_error": "error" not in res,
+             "volcano_biome": vo.get("biome") == "volcanoes" if "error" not in vo else "NOT MEASURED (no volcano found)",
+             "volcano_fire_first": bool(vo.get("potions")) and vo.get("fire_first") == vo.get("potions") if "error" not in vo else "NOT MEASURED (no volcano found)",
+             "volcano_carry_fire": bool(vo.get("finds")) and vo.get("carry_fire", 0) >= 0.5 * vo["finds"] if "error" not in vo else "NOT MEASURED (no volcano found)",
+             "untagged_3_biomes": sum(1 for v in res.get("untagged", {}).values() if v > 0) >= 3,
+             "range25": bool(gr) and all(abs(a - b) <= 1e-3 for a, b in zip(gr["json"], gr["game"])),
+             "rolls25": res.get("rolls25", {}).get("n", 0) == 120 and not res["rolls25"]["bad"],
+             "rolls10k": R10.get("made") == 10000 and R10.get("types") == 12 and R10.get("pairs") == 66 and R10.get("vulns", 0) > 0
+                         and R10.get("max", 1) <= 0.75 + 1e-4 and R10.get("bad", 1) == 0 and tiers_ok if R10 else False,
+             "brew_twin": res.get("twin", {}).get("ok") is True,
+             "brew_volatile": res.get("volatile", {}).get("ok") is True,
+             "drunk_fire": bool(td) and td["used"] and abs(td["fire"] - td["fire_exp"]) <= 0.02 and abs(td["cold"] - td["cold_exp"]) <= 0.02 and td["fire"] < res["base"]["Fire"],
+             "drunk_off": bool(td) and abs(td.get("fire_off", -1) - res["base"]["Fire"]) <= 0.02,
+             "volatile_cold": bool(vd) and vd["used"] and abs(vd["cold"] - vd["cold_exp"]) <= 0.02 and vd["cold"] > res["base"]["Cold"] and abs(vd["fire"] - vd["fire_exp"]) <= 0.02,
+             "draws_none": bool(dr) and dr["loot_draws"] > 0 and dr["recipe_draws"] == 200 and not any(dr[k] for k in ("loot_hit", "recipe_hit", "stock_hit", "stall_hit", "allowed", "containers_hit"))}
+    res["failed"] = [k for k, v in conds.items() if v is not True and not (isinstance(v, str) and v.startswith("NOT MEASURED"))]
+    res["conds"] = conds
+    step_result("potions29", not res["failed"], **res)
+
+
+STEPS["potions29"] = step_potions29
