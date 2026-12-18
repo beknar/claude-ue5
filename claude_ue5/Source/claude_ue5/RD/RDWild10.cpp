@@ -168,9 +168,11 @@ bool ARDDungeonGenerator::FitWildHouse(ARDWildChunk* C, UStaticMeshComponent* Sm
 				const float G = WildGroundZ(W), Top = Base - 26.f * K;
 				if (K > 0 && Top <= G + 15.f) break;
 				const float Z0 = G - 20.f;
-				Mesh(RDW10Cube(), FTransform(FRotator(0.f, Yaw + (bXWall ? 0.f : 90.f), 0.f), FVector(W.X, W.Y, (Top + Z0) * 0.5f), FVector(Depth / 100.f, 2.f, FMath::Max(Top - Z0, 5.f) / 100.f)), true, WildPlinthMaterial);
+				UStaticMeshComponent* St29 = Mesh(RDW10Cube(), FTransform(FRotator(0.f, Yaw + (bXWall ? 0.f : 90.f), 0.f), FVector(W.X, W.Y, (Top + Z0) * 0.5f), FVector(Depth / 100.f, 2.f, FMath::Max(Top - Z0, 5.f) / 100.f)), true, WildPlinthMaterial);
+				if (St29) NoteWildStep29(C, St29->GetComponentTransform(), St29->GetStaticMesh());          // (the list of 2026-12-17, PR 4: each step recorded, RDList29c.cpp)
 			}
 		}
+		if (Rec.Doors == 1) Rec.DoorOut15 = WildStairFoot29(C, Rec.DoorOut15, Dr.Out);          // (the list of 2026-12-17, PR 4: the first door's point past its flight's foot, RDList29c.cpp)
 	}
 	if (!bInside) { C->Houses.Add(Rec); return true; }
 	// ---- the plinth: stone from the floor down to the lowest ground under the house, where the ground falls away
@@ -474,7 +476,7 @@ FString ARDDungeonGenerator::WildDoorDescribe(const FVector& From) const
 	if (const ARDWildChunk* C = WildDoorNear(From, 190.f, I))
 	{
 		const ARDWildChunk::FDoor& D = C->Doors[I];
-		if (D.bBox && IsWildBoxLocked14(D.Kind, D.Key)) return WildLockDescribe14(D.Kind);          // (the list of 2026-11-16's ninth phase)
+		if (D.bBox && IsWildBoxLocked14(D.Kind, D.Key)) return WildLockDescribe29(C, I);          // (the list of 2026-11-16's ninth phase; the list of 2026-12-17, PR 4: the risk named, RDList29c.cpp)
 		if (D.bBox) return D.Kind == TEXT("garden") ? FString(TEXT("harvest the garden")) : FString::Printf(TEXT("open the %s"), *D.Kind.ToString());
 		// (the list of 2026-12-03: a village palisade's gate says so (RDList22f.cpp))
 		const TCHAR* Wd = D.Kind == TEXT("gate") ? TEXT("gate") : TEXT("door");

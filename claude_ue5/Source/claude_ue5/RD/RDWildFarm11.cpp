@@ -419,7 +419,8 @@ void ARDDungeonGenerator::WildKitBuilding(ARDWildChunk* C, const FRDWildPlace& P
 				const float G = WildGroundZ(W), Top = Base - 26.f * K;
 				if (K > 0 && Top <= G + 15.f) break;
 				const float Z0 = G - 20.f;
-				Mesh(RDWF11Cube(), FTransform(Rot, FVector(W.X, W.Y, (Top + Z0) * 0.5f), FVector(Depth / 100.f, 2.f, FMath::Max(Top - Z0, 5.f) / 100.f)), true, WildPlinthMaterial);
+				const FTransform St29(Rot, FVector(W.X, W.Y, (Top + Z0) * 0.5f), FVector(Depth / 100.f, 2.f, FMath::Max(Top - Z0, 5.f) / 100.f));
+				if (Mesh(RDWF11Cube(), St29, true, WildPlinthMaterial)) NoteWildStep29(C, St29, RDWF11Cube());          // (the list of 2026-12-17, PR 4: each step recorded, RDList29c.cpp)
 			}
 	}
 	// ---- its inside, by its kind (the room inside the walls; the door's wall +X, the back wall -X; a piece's front is its +X)
@@ -899,6 +900,7 @@ void ARDDungeonGenerator::SpawnWildFarm11(ARDWildChunk* C, const FRDWildPlace& P
 				HouseDoorPt = FVector(Dw.X * 100.0, Dw.Y * 100.0, WildGroundZ(FVector(Dw.X * 100.0, Dw.Y * 100.0, 0.0)));
 				HouseInPt = FVector(Iw.X * 100.0, Iw.Y * 100.0, Rec.HouseFloor14);
 				HouseOut14 = FVector(Fw.X, Fw.Y, 0.f);
+				{ const FVector2D Ow29 = RDWF11At(P, Door.X, Door.Y) - RDWF11At(P, Door.X - Fw.X, Door.Y - Fw.Y); HouseDoorPt = WildStairFoot29(C, HouseDoorPt, FVector(Ow29.X, Ow29.Y, 0.f)); }          // (the list of 2026-12-17, PR 4: past its flight's foot (the way out turned by the farm's yaw), RDList29c.cpp)
 			}
 			if (K == TEXT("barn") && BarnDoor.X > 1e8f) BarnDoor = Door;
 		}
