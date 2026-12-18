@@ -203,6 +203,17 @@ namespace
 
 bool RDAwning29On() { return CVarRDAwning29.GetValueOnGameThread() != 0; }
 
+// (a post's foot is refused only by what it would stand on or in: a blocked tile, a doorway, a thing or a stand there; the flat clutter's
+// rules for the square's ways (a place of work, a road's mouth or middle, a performer's ring, off the square) are for what lies on the
+// ground across a way, not for a post against a wall: with them every one of the first round's 36 tries was refused)
+FString RDAwningFootWhy29(const FString& Why)
+{
+	static const TCHAR* Hard[] = { TEXT("a blocked tile"), TEXT("before a door"), TEXT("over a door"), TEXT("something stands there"), TEXT("a footprint"),
+		TEXT("a stand"), TEXT("a spot"), TEXT("a post") };
+	for (const TCHAR* H : Hard) if (Why.StartsWith(H)) return Why;
+	return FString();
+}
+
 // ================================================================================================ list 24's wall pass (RDList24j.cpp)
 bool RDAwningStand29(const ARDDungeonGenerator* G, const ARDSection* S, const AActor* Self, FName Piece, float Yaw, const FVector& WallAt, int32 Storeys,
 	TFunctionRef<bool(const FVector&, FString&)> FootFree, FVector& InOutAt, FVector& OutScale, FString& OutWhy)
