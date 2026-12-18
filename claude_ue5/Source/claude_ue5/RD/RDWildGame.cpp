@@ -140,6 +140,7 @@ void ARDDungeonGenerator::TickWild(float Dt, APlayerController* PC)
 	TickWildLoad();
 	TickWildFarms();
 	TickWildSigns14();          // (the list of 2026-11-16's fourteenth phase: the roads' signs near her)
+	TickEdge29();          // (the list of 2026-12-17, PR 6: the town's ground eased into the wilds' outside its wall, RDList29e.cpp)
 	APawn* P = PC ? PC->GetPawn() : nullptr;
 	if (!P) return;
 	TickWildRunSpeed(P);          // (the list of 2026-11-07: rd.WildRunSpeed)
