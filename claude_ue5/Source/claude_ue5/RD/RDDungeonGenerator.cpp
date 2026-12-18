@@ -1670,6 +1670,7 @@ FString ARDDungeonGenerator::InteractNearest(FVector From, float MaxDistance)
 	if (bCave16 && PaintingFirst16(From, MaxDistance, Best ? BestD : MaxDistance)) { const FString Pn = StudyPainting16(From, MaxDistance); if (!Pn.IsEmpty()) return Pn; }
 	if (bCave16 && TravellerFirst16(From, MaxDistance, Best ? BestD : MaxDistance)) { const FString Tr = FreeTraveller16(From, MaxDistance); if (!Tr.IsEmpty()) return Tr; }          // (phase 16: a lost traveller)
 	if (bWild) { const FString Tw = TowerInteract16(From, MaxDistance); if (!Tw.IsEmpty()) return Tw; }          // (phase 16: the broken tower's lift and top)
+	if (bWild) { const FString Ml = MechInteract29(From); if (!Ml.IsEmpty()) return Ml; }          // (the list of 2026-12-17, PR 20: a structure's lever (RDList29p.cpp))
 	if (LootPiles.Num() > 0 && TakeLootNear(From, 260.f)) return TEXT("loot");
 	// (the list of 2026-11-20's ninth phase: a landmark tower's cave mouth)
 	if (bWild && CaveMouthFirst15(From) && EnterCave15()) return TEXT("cave");
@@ -1796,6 +1797,7 @@ FString ARDDungeonGenerator::DescribeNearest(FVector From, float MaxDistance) co
 	// (the list of 2026-11-22's caves: a painting nearer than everything else F reaches (PR #122's review), as F takes it)
 	if (bCave16 && PaintingFirst16(From, MaxDistance, Best ? BestD : MaxDistance)) return TEXT("study the cave painting");
 	if (bCave16 && TravellerFirst16(From, MaxDistance, Best ? BestD : MaxDistance)) return TEXT("help the lost traveller out");          // (phase 16)
+	if (bWild && !bMounted) { const FString Ml = MechDescribe29(From); if (!Ml.IsEmpty()) return Ml; }          // (the list of 2026-12-17, PR 20: a structure's lever)
 	if (bWild && !bMounted) { const FString Tw = TowerDescribe16(From, MaxDistance); if (!Tw.IsEmpty()) return Tw; }          // (phase 16: the broken tower; mounted, F gets her off first (PR #123's review))
 	// (mistward: her dropped things, a pad, a trap she sees)
 	// (the nearest within reach, the one F takes (TakeLootNear): the first in the list named another pile beside it, the PR

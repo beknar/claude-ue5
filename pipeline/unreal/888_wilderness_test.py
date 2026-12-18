@@ -47,6 +47,16 @@ Steps:
   potions29 (2026-12-17, PR 22: 979 potions, RD/RDList29s.cpp, rd.Potions29) resistance potions: the volcanoes' finds carry fire, an
           untagged type in 3 biomes, tier 25's and 10,000 rolls in range, Twin and Volatile Wards brewed through Craft, drunk against
           a fire and a cold blow, rd.Potions29 0's old numbers, 200 dungeon and town draws with none of them
+  lever29 (2026-12-17, PR 20: 978 mechanics, RD/RDList29p.cpp, rd.Mechanics29) a structure's lever puzzle: F at the caged chest
+          refused, a lever out of order a dart and every lever thrown back, the levers in their marks' order the cage lifted, the
+          chest opened; with rd.Mechanics29 0 none laid
+  gauntlet29 (PR 20) a structure's trap gauntlet seen: each trap pictured from the lane's start by day and at night, unsprung twice
+          and sprung, its projected box changed and its meshes outlined, ring and light shown; walked, each springs; stood on, a hurt
+  waves29 (PR 20) a structure's ward: three waves, each larger, the ward held, the chest held then opened
+  climb29 (PR 20) a structure's climb walked and jumped ledge by ledge to the chest on its pillar, no teleport (speed and rise per
+          frame), the chest opened at the top
+  escape29 (PR 20) a structure's timed escape, a collapse and a flood: the chest opened starts it, rocks or water, out in time along
+          the lights; begun again with 5 s and stayed, hurt every second, then out late
 Writes SourceArt/wilderness/test_<tag>.json and logs "WILDTEST done | <tag> | ok / FAILED | ...". Args: plan tag"""
 import unreal, sys, json, math, os, time
 __keep__ = True
@@ -18676,3 +18686,442 @@ def step_potions29():
 
 
 STEPS["potions29"] = step_potions29
+# ------------------------------------------------------------------------------------------------ the list of 2026-12-17, PR 20
+# (RD/RDList29p.cpp, RDList29q.cpp, 978 mechanics, rd.Mechanics29): one special mechanic per structure kind. The older steps that visit the
+# structures measure something else: run with the mechanics off (a ward's waves, a lever beside a cage or a gauntlet's plates would meet
+# them)
+for _s in ("sites12", "quests12", "npc14", "rewards15", "waystation23", "steps29", "modes30w"):
+    if _s in STEPS: STEPS[_s] = with_cvars29(STEPS[_s], {"rd.Mechanics29": 0})
+def mech29_lines(sid):
+    return [str(l).split("|") for l in G["gen"].get_mech29_lines(sid)]
+def mech29_counts():
+    p = next((l for l in mech29_lines(-1) if l[0] == "counts"), [])
+    return {a: int(b) for a, b in (x.split("=") for x in p[1:])}
+def mech29_row(sid, kind):
+    return next((l for l in mech29_lines(sid) if l[0] == kind), None)
+def mech29_feet():
+    return her29().z - G["pawn"].capsule_component.get_scaled_capsule_half_height()
+def mech29_full():
+    try: cb().set_health(cb().get_max_health())
+    except Exception: pass
+def mech29_go(mech, prefer=(), near=32.0):
+    """the nearest structure (within 150 km) of a kind whose mechanic is mech (prefer's kinds first), its saved state forgotten
+    (ForgetMech29: a run before solved it), laid anew round her: she is put near m before its front on gentle ground; its id, kind,
+    middle (m) and its "site" row, or None"""
+    g = G["gen"]
+    kinds = [str(k.get_editor_property("name")) for k in g.get_editor_property("wild_site_kinds")]
+    cand = [k for k in list(prefer) + kinds if str(g.mech_of_kind29(k)) == mech]
+    seen = set()
+    for kd in cand:
+        if kd in seen: continue
+        seen.add(kd)
+        f = str(g.find_wild_site(kd, "None", 0.0, 0.0, 150.0))
+        if not f: continue
+        sid, cx, cy, yw, nm = f.split("|", 4); sid = int(sid); cx = float(cx); cy = float(cy); yw = float(yw)
+        def gentle(x, y):
+            s0 = sample(x, y)
+            return not s0["water"] and all(abs(sample(x + dx, y + dy)["h"] - s0["h"]) < 1.2 for dx, dy in ((3, 0), (-3, 0), (0, 3), (0, -3)))
+        spot = None
+        for rr in (near, near + 10.0, near - 6.0):
+            for a in [yw + d_ for d_ in (0, 40, -40, 80, -80, 120, -120, 180)]:
+                sx, sy = cx + rr * math.cos(math.radians(a)), cy + rr * math.sin(math.radians(a))
+                if gentle(sx, sy): spot = (sx, sy); break
+            if spot: break
+        spot = spot or (cx + near, cy)
+        g.forget_mech29(sid)
+        g.wild_drop_all(); yield from rwait(0.5)
+        g.wild_put_her(*spot); yield from wait_chunks(30, 50); yield from rwait(2.0)
+        row = mech29_row(sid, "site")
+        if row: return {"id": sid, "kind": kd, "name": nm, "c": (cx, cy), "yaw": yw, "spot": spot, "row": row}
+    return None
+def mech29_off(sid):
+    """rd.Mechanics29 0, the chunks laid again round her: the structure's mechanic is not laid (its "site" row gone); put back to 1"""
+    g = G["gen"]; old = cvget29("rd.Mechanics29")
+    cv29("rd.Mechanics29", 0)
+    try:
+        g.wild_drop_all(); yield from rwait(0.5)
+        p = her29(); g.wild_put_her(p.x / 100.0, p.y / 100.0); yield from wait_chunks(30, 50); yield from rwait(1.5)
+        return {"site_row": mech29_row(sid, "site") is not None, "mech_of_kind": str(g.mech_of_kind29("cave"))}
+    finally:
+        cv29("rd.Mechanics29", old)
+def mech29_face(at):
+    p = her29(); yaw = math.degrees(math.atan2(at.y - p.y, at.x - p.x))
+    G["pawn"].set_actor_rotation(unreal.Rotator(roll=0, pitch=0, yaw=yaw), True); G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-12, yaw=yaw))
+def mech29_walk(to, tol=60.0, sec=12.0, track=None, jump_to=None):
+    """walk her toward to (2D) by her own movement, pushed every frame; jump_to: a top (cm) she jumps for while her feet are under it
+    near it; each frame's (time, place) kept in track; True once within tol"""
+    t0 = time.time(); last_jump = 0.0
+    while time.time() - t0 < sec:
+        p = her29(); dx, dy = to.x - p.x, to.y - p.y; d = math.hypot(dx, dy)
+        if track is not None: track.append((time.time(), p.x, p.y, p.z))
+        if d < tol and (jump_to is None or mech29_feet() > jump_to - 20.0): return True
+        if d > 1.0: G["pawn"].add_movement_input(V(dx / d, dy / d, 0), 1.0, False)
+        if jump_to is not None and d < 260.0 and mech29_feet() < jump_to - 15.0 and time.time() - last_jump > 0.6:
+            G["pawn"].jump(); last_jump = time.time()
+        yield
+    return False
+def mech29_box(at, half=90.0, top=250.0):
+    """the screen box (shares of the view) of a box half cm round at, up to top cm over it; None off screen"""
+    xs, ys = [], []
+    vp = unreal.WidgetLayoutLibrary.get_viewport_size(G["w"]); vw, vh = max(vp.x, 1.0), max(vp.y, 1.0)
+    for dx in (-half, half):
+        for dy in (-half, half):
+            for dz in (0.0, top):
+                r_ = GS.project_world_to_screen(G["pc"], V(at.x + dx, at.y + dy, at.z + dz), False)
+                if r_ is None: return None
+                ok_, sc_ = (r_[0], r_[-1]) if isinstance(r_, tuple) else (True, r_)
+                if not ok_ or sc_ is None: return None
+                xs.append(sc_.x / vw); ys.append(sc_.y / vh)
+    b = (max(0.0, min(xs)), max(0.0, min(ys)), min(1.0, max(xs)), min(1.0, max(ys)))
+    return b if b[2] - b[0] > 0.01 and b[3] - b[1] > 0.01 else None
+def mech29_change(a, b, box):
+    """the mean change of luma in the box between two pictures, and of its red over its green and blue"""
+    k = kit()
+    la = [v for _x, _y, v in k.lumas(a, box, 2, 2)]; lb = [v for _x, _y, v in k.lumas(b, box, 2, 2)]
+    n = min(len(la), len(lb)) or 1
+    ra, rb = k.rgb_mean(a, box), k.rgb_mean(b, box)
+    return round(sum(abs(la[i] - lb[i]) for i in range(n)) / n, 2), round((rb[0] - (rb[1] + rb[2]) / 2.0) - (ra[0] - (ra[1] + ra[2]) / 2.0), 2)
+
+
+def step_lever29():
+    """the list of 2026-12-17, PR 20 (RD/RDList29p.cpp): the lever puzzle. At the nearest structure whose kind has the levers (its state
+    forgotten, laid anew): 3 to 5 levers round the chest, each with a tablet of as many studs as its place in the order (the "lever" rows'
+    marks are each place once); F at the caged chest is refused ("held29", the chest shut, the words name the cage); a lever out of order
+    pulled with F from its stand: a dart (MechDarts29 +1, her hit points lower), the levers thrown back (all arms at 0, the order's count
+    at 0); then each pulled in its marks' order: solved (MechLeversSolved29 +1), the cage lifted over 2.5 m and not solid, a picture;
+    F at the chest opens it; with rd.Mechanics29 0 the structure is laid without them"""
+    g = G["gen"]; res = {"failed": []}; quiet(True)
+    try:
+        yield from wait_ready(90)
+        st = yield from mech29_go("levers", ("watchtower", "tomb", "fortress"))
+        if not st: raise RuntimeError("no structure with levers within 150 km")
+        sid = st["id"]; res.update({"kind": st["kind"], "id": sid, "name": st["name"]})
+        L = mech29_lines(sid)
+        lv = [{"i": int(p[2]), "at": V(float(p[3]), float(p[4]), float(p[5])), "mark": int(p[6]), "alpha": float(p[7]), "stand": V(float(p[8]), float(p[9]), 0)} for p in L if p[0] == "lever"]
+        site = mech29_row(sid, "site"); chest = V(float(site[5]), float(site[6]), float(site[7])); key_ = int(site[8])
+        res["levers"] = len(lv); res["marks"] = sorted(x["mark"] for x in lv)
+        def stand_at(x):
+            q = x["stand"]; put(V(q.x, q.y, sample(q.x / 100.0, q.y / 100.0)["z"])); mech29_face(x["at"])
+        # (the caged chest: F refused)
+        away = (lv[0]["at"] - chest) if lv else V(150, 0, 0); al = math.hypot(away.x, away.y) or 1.0
+        put(V(chest.x + away.x / al * 150.0, chest.y + away.y / al * 150.0, sample((chest.x + away.x / al * 150.0) / 100.0, (chest.y + away.y / al * 150.0) / 100.0)["z"])); mech29_face(chest)
+        yield from rwait(0.6)
+        res["chest_words"] = describe29(); res["chest_f"] = f29(); yield from rwait(0.4)
+        b = box_now29(key_); res["chest_shut"] = bool(b) and not b["looted"]
+        # (a wrong one)
+        c0 = mech29_counts(); wrong = next((x for x in lv if x["mark"] == 2), None)
+        mech29_full(); hp0 = cb().get_health()
+        if wrong:
+            stand_at(wrong); yield from rwait(0.5)
+            res["lever_words"] = describe29(); res["wrong_f"] = f29(); yield from rwait(1.6)
+            c1 = mech29_counts(); lr = mech29_row(sid, "levers")
+            res["wrong"] = {"darts": c1["darts"] - c0["darts"], "dart_hits": c1["darthits"] - c0["darthits"], "hp_lost": round(hp0 - cb().get_health(), 1),
+                            "next": int(lr[2]), "arms": [float(p[7]) for p in mech29_lines(sid) if p[0] == "lever"]}
+        # (in order)
+        mech29_full()
+        for m_ in range(1, len(lv) + 1):
+            x = next(x for x in lv if x["mark"] == m_)
+            stand_at(x); yield from rwait(0.4); r_ = f29(); yield from rwait(0.6)
+            res.setdefault("pulls", []).append(r_)
+        yield from rwait(2.5)
+        c2 = mech29_counts(); lr = mech29_row(sid, "levers"); sl = mech29_row(sid, "seal")
+        res["solved"] = {"count": c2["solved"] - c0["solved"], "state": int(lr[4]), "cage_lifted_cm": float(sl[2]), "cage_solid": int(sl[4])}
+        # (the cage up: a picture from the chest's side, then F at the chest)
+        put(V(chest.x + away.x / al * 150.0, chest.y + away.y / al * 150.0, sample((chest.x + away.x / al * 150.0) / 100.0, (chest.y + away.y / al * 150.0) / 100.0)["z"])); mech29_face(chest)
+        yield from rwait(1.0); fp = yield from shot_wait13("lever29_open"); res["shot"] = bool(fp)
+        res["open_f"] = f29(); yield from rwait(0.6)
+        b = box_now29(key_); res["chest_looted"] = bool(b) and b["looted"]
+        res["off"] = yield from mech29_off(sid)
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-600:]
+    finally:
+        cv29("rd.Mechanics29", 1); quiet(False); mech29_full()
+    w = res.get("wrong") or {}
+    conds = {"levers_3_to_5": 3 <= res.get("levers", 0) <= 5, "marks_each_place": res.get("marks") == list(range(1, res.get("levers", 0) + 1)),
+             "chest_held": res.get("chest_f") == "held29" and res.get("chest_shut") and "cage" in res.get("chest_words", ""),
+             "lever_words": "lever" in res.get("lever_words", ""), "wrong_dart": w.get("darts") == 1 and w.get("hp_lost", 0) > 0,
+             "wrong_reset": w.get("next") == 0 and bool(w.get("arms")) and max(w.get("arms") or [1]) < 0.05,
+             "in_order_solved": (res.get("solved") or {}).get("count") == 1 and (res.get("solved") or {}).get("state") == 1,
+             "cage_lifted": (res.get("solved") or {}).get("cage_lifted_cm", 0) > 250 and (res.get("solved") or {}).get("cage_solid") == 0,
+             "chest_opened": res.get("open_f") == "container" and res.get("chest_looted"),
+             "off_none": (res.get("off") or {}).get("site_row") is False and (res.get("off") or {}).get("mech_of_kind") == "", "picture": res.get("shot")}
+    res["failed"] = [k for k, v in conds.items() if not v]
+    step_result("lever29", not res["failed"] and "error" not in res, **res)
+
+
+def step_gauntlet29():
+    """the list of 2026-12-17, PR 20 (RD/RDList29p.cpp): the trap gauntlet, judged by being seen (the review's first finding). At the
+    nearest structure whose kind has the gauntlet: from the lane's start, looking down it to the chest, by day (12:00) and at night (0:00),
+    each trap pictured twice unsprung and once 0.25 s after it springs (SpringMechTrap29): while it springs every one of its meshes is
+    outlined and its ring and light shown, and in its own box on the screen (projected) the picture changes by more than twice the change
+    between the two unsprung ones and by 3 grey levels or more; walked down the lane by her own movement every trap springs; standing on a
+    set plate she is hurt (MechTrapHits29 +1, her hit points lower); with rd.Mechanics29 0 none laid"""
+    g = G["gen"]; res = {"failed": [], "traps": {}}; quiet(True)
+    hour0 = g.get_town_hour(); flash0 = None
+    try:
+        flash0 = unreal.SystemLibrary.get_console_variable_float_value("rd.MechFlash29")
+        yield from wait_ready(90)
+        st = yield from mech29_go("gauntlet", ("cave", "canyon"))
+        if not st: raise RuntimeError("no structure with a gauntlet within 150 km")
+        sid = st["id"]; res.update({"kind": st["kind"], "id": sid, "name": st["name"]})
+        ln = mech29_row(sid, "lane"); start = V(float(ln[2]), float(ln[3]), float(ln[4])); ux, uy = float(ln[5]), float(ln[6])
+        traps = [{"i": int(p[2]), "kind": p[3], "at": V(float(p[4]), float(p[5]), float(p[6]))} for p in mech29_lines(sid) if p[0] == "trap"]
+        res["kinds"] = [t_["kind"] for t_ in traps]
+        cv29("rd.MechFlash29", 2.0)
+        for when, hr in (("day", 12.0), ("night", 0.0)):
+            g.set_town_hour(hr); yield from rwait(3.0)
+            put(V(start.x, start.y, sample(start.x / 100.0, start.y / 100.0)["z"]), yaw=math.degrees(math.atan2(-uy, -ux)))
+            G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-14, yaw=math.degrees(math.atan2(-uy, -ux)))); yield from rwait(2.0)
+            for t_ in traps:
+                i = t_["i"]; r = {}
+                box = mech29_box(t_["at"])
+                a0 = yield from shot_wait13(f"gauntlet29_{when}{i}a"); a1 = yield from shot_wait13(f"gauntlet29_{when}{i}n")
+                g.spring_mech_trap29(sid, i); yield from rwait(0.25)
+                row = next(p for p in mech29_lines(sid) if p[0] == "trap" and int(p[2]) == i)
+                r["outlined"] = int(row[9]) == int(row[10]) and int(row[10]) > 0; r["ring"] = row[11] == "1"; r["light"] = row[12] == "1"
+                b1 = yield from shot_wait13(f"gauntlet29_{when}{i}b")
+                if box and a0 and a1 and b1:
+                    r["box"] = [round(v, 3) for v in box]
+                    r["noise"], _ = mech29_change(a0, a1, box); r["change"], r["red"] = mech29_change(a0, b1, box)
+                    r["seen"] = r["change"] >= max(3.0, 2.0 * r["noise"])
+                else: r["seen"] = False; r["why"] = "off screen" if not box else "no picture"
+                res["traps"][f"{when}{i}"] = r
+                yield from rwait(2.5)
+        g.set_town_hour(12.0)
+        # (walked down the lane: each springs)
+        yield from rwait(4.5)
+        s0 = {int(p[2]): int(p[7]) for p in mech29_lines(sid) if p[0] == "trap"}
+        put(V(start.x, start.y, sample(start.x / 100.0, start.y / 100.0)["z"]), yaw=math.degrees(math.atan2(-uy, -ux))); yield from rwait(0.6)
+        mech29_full()
+        far = sorted(traps, key=lambda q: math.hypot(q["at"].x - start.x, q["at"].y - start.y))
+        for t_ in far:
+            yield from mech29_walk(t_["at"], 50.0, 8.0); mech29_full()
+        s1 = {int(p[2]): int(p[7]) for p in mech29_lines(sid) if p[0] == "trap"}
+        res["walk_sprung"] = {i: s1.get(i, 0) - s0.get(i, 0) for i in s0}
+        # (standing on a set plate)
+        yield from rwait(4.5); t0_ = far[0]
+        mech29_full(); hp0 = cb().get_health(); c0 = mech29_counts()
+        put(V(t0_["at"].x, t0_["at"].y, t0_["at"].z)); yield from rwait(2.0)
+        c1 = mech29_counts()
+        res["stood"] = {"kind": t0_["kind"], "hits": c1["traphits"] - c0["traphits"], "hp_lost": round(hp0 - cb().get_health(), 1)}
+        res["off"] = yield from mech29_off(sid)
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-600:]
+    finally:
+        cv29("rd.Mechanics29", 1)
+        if flash0 is not None: cv29("rd.MechFlash29", flash0)
+        g.set_town_hour(hour0 if hour0 >= 0 else 12.0); quiet(False); mech29_full()
+    T = res["traps"]
+    conds = {"traps": len(res.get("kinds", [])) >= 3, "four_kinds": len(set(res.get("kinds", []))) >= min(4, len(res.get("kinds", []))),
+             "all_outlined": bool(T) and all(v.get("outlined") and v.get("ring") and v.get("light") for v in T.values()),
+             "all_seen_day": bool(T) and all(v.get("seen") for k, v in T.items() if k.startswith("day")),
+             "all_seen_night": bool(T) and all(v.get("seen") for k, v in T.items() if k.startswith("night")),
+             "walk_springs_each": bool(res.get("walk_sprung")) and all(v >= 1 for v in res["walk_sprung"].values()),
+             "stood_hurt": (res.get("stood") or {}).get("hits", 0) >= 1 and (res.get("stood") or {}).get("hp_lost", 0) > 0,
+             "off_none": (res.get("off") or {}).get("site_row") is False}
+    res["failed"] = [k for k, v in conds.items() if not v] + [f"unseen:{k}" for k, v in T.items() if not v.get("seen")]
+    step_result("gauntlet29", not res["failed"] and "error" not in res, **res)
+
+
+def step_waves29():
+    """the list of 2026-12-17, PR 20 (RD/RDList29q.cpp): the waves. At the nearest structure whose kind has them (a village first): the
+    ward over the chest shown and waiting; F at the chest refused ("held29"); within start_m the defence begins and three waves come, each
+    of more than the last, the next only once the last has fallen (the monsters near the chest killed with a blow as each wave stands 1.5 s;
+    her hit points kept full); the ward holds through them (above 0, never broken: MechWardsBroken29 unchanged), the state held, the ward
+    hidden, MechWardsHeld29 +1; a picture during a wave; F at the chest then opens it; with rd.Mechanics29 0 none laid"""
+    g = G["gen"]; res = {"failed": [], "waves": []}
+    try:
+        yield from wait_ready(90)
+        quiet(True)
+        st = yield from mech29_go("waves", ("village", "waystation"), near=40.0)
+        if not st: raise RuntimeError("no structure with waves within 150 km")
+        sid = st["id"]; res.update({"kind": st["kind"], "id": sid, "name": st["name"]})
+        site = mech29_row(sid, "site"); chest = V(float(site[5]), float(site[6]), float(site[7])); key_ = int(site[8])
+        w0 = mech29_row(sid, "waves"); res["before"] = {"state": int(w0[2]), "ward_shown": int(w0[8])}
+        c0 = mech29_counts()
+        quiet(False)
+        # (F at the chest: refused; standing there begins the defence)
+        p = her29(); dx, dy = p.x - chest.x, p.y - chest.y; dl = math.hypot(dx, dy) or 1.0
+        sx, sy = chest.x + dx / dl * 140.0, chest.y + dy / dl * 140.0
+        put(V(sx, sy, sample(sx / 100.0, sy / 100.0)["z"])); mech29_face(chest); yield from rwait(0.6)
+        res["chest_words"] = describe29(); res["chest_f"] = f29()
+        t0 = time.time(); shot_done = False; ward_min = 1e9; seen_waves = {}
+        while time.time() - t0 < 150.0:
+            mech29_full()
+            w = mech29_row(sid, "waves")
+            if not w: break
+            stt, wave, ward, alive = int(w[2]), int(w[3]), float(w[5]), int(w[6])
+            if stt == 1: ward_min = min(ward_min, ward)
+            if stt == 1 and alive > 0: seen_waves[wave] = max(seen_waves.get(wave, 0), alive)
+            if stt != 1 and stt != 0: break
+            if stt == 1 and alive > 0:
+                if wave == 2 and not shot_done:
+                    mech29_face(chest); fp = yield from shot_wait13("waves29_wave"); res["shot"] = bool(fp); shot_done = True
+                yield from rwait(1.5)
+                for m in g.get_monsters():
+                    if m and not m.is_dead() and math.hypot(m.get_actor_location().x - chest.x, m.get_actor_location().y - chest.y) < 4500.0:
+                        m.apply_damage(1e7, G["pawn"])
+            yield from rwait(0.5)
+        w = mech29_row(sid, "waves"); c1 = mech29_counts()
+        res["after"] = {"state": int(w[2]), "wave": int(w[3]), "ward": float(w[5]), "ward_shown": int(w[8])}
+        res["waves"] = seen_waves; res["ward_min"] = round(ward_min, 1) if ward_min < 1e9 else None
+        res["counts"] = {"held": c1["wardsheld"] - c0["wardsheld"], "broken": c1["wardsbroken"] - c0["wardsbroken"], "begun": c1["waves"] - c0["waves"]}
+        yield from rwait(1.0); quiet(True)
+        put(V(sx, sy, sample(sx / 100.0, sy / 100.0)["z"])); mech29_face(chest); yield from rwait(0.6)
+        res["open_f"] = f29(); yield from rwait(0.6)
+        b = box_now29(key_); res["chest_looted"] = bool(b) and b["looted"]
+        res["off"] = yield from mech29_off(sid)
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-600:]
+    finally:
+        cv29("rd.Mechanics29", 1); quiet(False); mech29_full()
+    W = res.get("waves") or {}; A = res.get("after") or {}
+    conds = {"ward_waiting": (res.get("before") or {}).get("state") == 0 and (res.get("before") or {}).get("ward_shown") == 1,
+             "chest_held": res.get("chest_f") == "held29" and "ward" in res.get("chest_words", ""),
+             "three_waves": sorted(W) == [1, 2, 3], "each_more": len(W) == 3 and W.get(1, 0) <= W.get(2, 0) <= W.get(3, 0),
+             "ward_held": A.get("state") == 2 and A.get("ward", 0) > 0 and (res.get("counts") or {}).get("held") == 1 and (res.get("counts") or {}).get("broken") == 0,
+             "ward_hidden": A.get("ward_shown") == 0, "chest_opened": res.get("open_f") == "container" and res.get("chest_looted"),
+             "picture": res.get("shot"), "off_none": (res.get("off") or {}).get("site_row") is False}
+    res["failed"] = [k for k, v in conds.items() if not v]
+    step_result("waves29", not res["failed"] and "error" not in res, **res)
+
+
+def step_climb29():
+    """the list of 2026-12-17, PR 20 (RD/RDList29q.cpp): the climb, walked and jumped, never put there (the review's second finding). At
+    the nearest structure whose kind has it: its pillar's top h_m up with the chest on it (the chest's place within the top's half width);
+    she is put on the ground beside the first ledge and walks every ledge in turn by her own movement, jumping where a ledge is a jump
+    (every rise within 45 cm, every jump within 75 cm by the rows); every frame's place kept: no move faster than 15 m/s and no rise of
+    more than 1 m in one frame (no teleport); at the top (MechClimbsReached29 +1, her feet within 40 cm of the top) F opens the chest;
+    a picture from the top; with rd.Mechanics29 0 none laid"""
+    g = G["gen"]; res = {"failed": []}; quiet(True); track = []
+    try:
+        yield from wait_ready(90)
+        st = yield from mech29_go("climb", ("glacier", "spire", "aerie"))
+        if not st: raise RuntimeError("no structure with a climb within 150 km")
+        sid = st["id"]; res.update({"kind": st["kind"], "id": sid, "name": st["name"]})
+        site = mech29_row(sid, "site"); chest = V(float(site[5]), float(site[6]), float(site[7])); key_ = int(site[8])
+        tp = mech29_row(sid, "top"); top = V(float(tp[2]), float(tp[3]), float(tp[4])); half = float(tp[6])
+        ledges = [{"i": int(p[2]), "at": V(float(p[3]), float(p[4]), float(p[5])), "jump": p[6] == "1"} for p in mech29_lines(sid) if p[0] == "ledge"]
+        res["ledges"] = len(ledges); res["height_m"] = round((top.z - sample(top.x / 100.0, top.y / 100.0)["z"]) / 100.0, 2)
+        res["chest_on_top"] = abs(chest.x - top.x) < half and abs(chest.y - top.y) < half and abs(chest.z - top.z) < 30.0
+        zs = [sample(top.x / 100.0, top.y / 100.0)["z"]] + [l_["at"].z for l_ in ledges]
+        res["rises"] = [round(zs[i + 1] - zs[i], 1) for i in range(len(zs) - 1)]
+        # (on the ground, 1.6 m outside the first ledge's walk point)
+        l0 = ledges[0]["at"]; ox, oy = l0.x - top.x, l0.y - top.y; ol = math.hypot(ox, oy) or 1.0
+        gx, gy = l0.x + ox / ol * 160.0, l0.y + oy / ol * 160.0
+        put(V(gx, gy, sample(gx / 100.0, gy / 100.0)["z"])); mech29_face(l0); yield from rwait(1.0)
+        G["pawn"].get_movement_component().stop_movement_immediately()
+        c0 = mech29_counts(); reached = 0
+        for l_ in ledges:
+            ok_ = yield from mech29_walk(l_["at"], 70.0, 8.0, track, l_["at"].z)
+            if not ok_: res["stuck_at"] = {"ledge": l_["i"], "her": [round(v) for v in (her29().x, her29().y, mech29_feet())], "top": round(l_["at"].z)}; break
+            reached += 1
+        res["ledges_reached"] = reached
+        ok_ = yield from mech29_walk(V(top.x, top.y, top.z), 120.0, 6.0, track)
+        yield from rwait(0.8)
+        res["feet_over_top_cm"] = round(mech29_feet() - top.z, 1)
+        c1 = mech29_counts(); res["reached_count"] = c1["climbed"] - c0["climbed"]
+        # (no teleport: speed and rise between frames)
+        sp, up = 0.0, 0.0
+        for a, b in zip(track, track[1:]):
+            dt = max(b[0] - a[0], 1e-3)
+            sp = max(sp, math.hypot(b[1] - a[1], b[2] - a[2]) / dt / 100.0); up = max(up, b[3] - a[3])
+        res["max_speed_mps"] = round(sp, 2); res["max_rise_frame_cm"] = round(up, 1); res["frames"] = len(track)
+        mech29_face(chest); yield from rwait(0.4)
+        res["open_f"] = f29(); yield from rwait(0.8)
+        b = box_now29(key_); res["chest_looted"] = bool(b) and b["looted"]
+        G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-30, yaw=math.degrees(math.atan2(st["c"][1] * 100.0 - top.y, st["c"][0] * 100.0 - top.x))))
+        yield from rwait(0.8); fp = yield from shot_wait13("climb29_top"); res["shot"] = bool(fp)
+        res["off"] = yield from mech29_off(sid)
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-600:]
+    finally:
+        cv29("rd.Mechanics29", 1); quiet(False); mech29_full()
+    R_ = res.get("rises") or [99]
+    conds = {"ledges": res.get("ledges", 0) >= 6, "chest_on_top": res.get("chest_on_top"), "height": res.get("height_m", 0) >= 4.0,
+             "rises_walkable": max(R_) <= 75.0 and min(R_) >= 0.0, "every_ledge": res.get("ledges_reached") == res.get("ledges"),
+             "at_top": res.get("feet_over_top_cm", -999) > -40.0 and res.get("reached_count") == 1,
+             "no_teleport": res.get("max_speed_mps", 99) <= 15.0 and res.get("max_rise_frame_cm", 999) <= 100.0 and res.get("frames", 0) > 20,
+             "chest_opened": res.get("open_f") == "container" and res.get("chest_looted"), "picture": res.get("shot"),
+             "off_none": (res.get("off") or {}).get("site_row") is False}
+    res["failed"] = [k for k, v in conds.items() if not v]
+    step_result("climb29", not res["failed"] and "error" not in res, **res)
+
+
+def step_escape29():
+    """the list of 2026-12-17, PR 20 (RD/RDList29q.cpp): the timed escape, a collapse and a flood (the first structure of each found).
+    F at the chest opens it and the escape begins (its row running, the time near its table's, a light at each of the way's points);
+    after 3 s a picture, the collapse's rocks falling (more than 0) or the flood's water risen (over 15 cm: it rises to the chest's height
+    and 2 m over the whole time, a tenth of it in 3 s of 30); she walks the way out by her
+    own movement and gets past its radius in time (MechEscapes29 +1, the state "in time"); begun again with 5 s (StartMechEscape29) and
+    she stands at the chest: past the time she is hurt every second (MechEscapeHurts29 +2 or more in 4 s, her hit points lower), then
+    walks out (the state "late"); with rd.Mechanics29 0 none laid"""
+    g = G["gen"]; res = {"failed": [], "runs": {}}; quiet(True)
+    try:
+        yield from wait_ready(90)
+        for variant, prefer in (("collapse", ("caldera", "rift", "floating", "smugglers")), ("flood", ("shipwreck", "seacave", "swamp"))):
+            r = {}
+            st = yield from mech29_go("escape", prefer)
+            if st and st["kind"] not in prefer: st = None
+            if not st: res["runs"][variant] = {"found": False}; continue
+            sid = st["id"]; r.update({"kind": st["kind"], "id": sid, "name": st["name"]})
+            site = mech29_row(sid, "site"); chest = V(float(site[5]), float(site[6]), float(site[7])); key_ = int(site[8])
+            way = [V(float(p[3]), float(p[4]), float(p[5])) for p in mech29_lines(sid) if p[0] == "way"]
+            e0 = mech29_row(sid, "escape"); r["kind_row"] = e0[3]; radius = float(e0[5])
+            w0 = way[0] if way else V(chest.x + 200.0, chest.y, chest.z)
+            ox, oy = w0.x - chest.x, w0.y - chest.y; ol = math.hypot(ox, oy) or 1.0
+            sx, sy = chest.x + ox / ol * 130.0, chest.y + oy / ol * 130.0
+            put(V(sx, sy, sample(sx / 100.0, sy / 100.0)["z"])); mech29_face(chest); yield from rwait(0.6)
+            c0 = mech29_counts(); mech29_full()
+            r["open_f"] = f29(); yield from rwait(0.5)
+            e1 = mech29_row(sid, "escape")
+            r["begun"] = {"state": int(e1[2]), "left_s": float(e1[4]), "lights": int(e1[10]), "way": len(way), "water0": float(e1[9])}
+            yield from rwait(3.0); mech29_face(w0)
+            fp = yield from shot_wait13(f"escape29_{variant}"); r["shot"] = bool(fp)
+            e2 = mech29_row(sid, "escape"); r["after3"] = {"rocks": int(e2[8]), "water_rise_cm": round(float(e2[9]) - float(e1[9]), 1) if float(e1[9]) > -1 else None}
+            t0 = time.time()
+            for q in way + [V(chest.x + ox / ol * (radius + 500.0), chest.y + oy / ol * (radius + 500.0), chest.z)]:
+                mech29_full()
+                yield from mech29_walk(q, 80.0, 8.0)
+                if int(mech29_row(sid, "escape")[2]) != 1: break
+            r["walked_s"] = round(time.time() - t0, 1)
+            e3 = mech29_row(sid, "escape"); c1 = mech29_counts()
+            r["out"] = {"state": int(e3[2]), "escapes": c1["escapes"] - c0["escapes"], "lights_after": int(e3[10])}
+            # (begun again, she stays)
+            yield from rwait(1.0)
+            put(V(sx, sy, sample(sx / 100.0, sy / 100.0)["z"])); mech29_face(chest); yield from rwait(0.4)
+            g.start_mech_escape29(sid, 5.0); mech29_full(); hp0 = cb().get_health(); c2 = mech29_counts()
+            yield from rwait(9.0)
+            c3 = mech29_counts(); e4 = mech29_row(sid, "escape")
+            r["stay"] = {"state": int(e4[2]), "hurts": c3["escapehurts"] - c2["escapehurts"], "hp_lost": round(hp0 - cb().get_health(), 1)}
+            mech29_full()
+            for q in way + [V(chest.x + ox / ol * (radius + 500.0), chest.y + oy / ol * (radius + 500.0), chest.z)]:
+                yield from mech29_walk(q, 80.0, 8.0); mech29_full()
+                if int(mech29_row(sid, "escape")[2]) != 1: break
+            r["late_state"] = int(mech29_row(sid, "escape")[2])
+            b = box_now29(key_); r["chest_looted"] = bool(b) and b["looted"]
+            r["off"] = yield from mech29_off(sid)
+            res["runs"][variant] = r
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-600:]
+    finally:
+        cv29("rd.Mechanics29", 1); quiet(False); mech29_full()
+    for variant, r in res["runs"].items():
+        if not r.get("found", True): res["failed"].append(f"{variant}:not_found"); continue
+        B = r.get("begun") or {}; A = r.get("after3") or {}; O = r.get("out") or {}; S = r.get("stay") or {}
+        conds = {"opened": r.get("open_f") == "container" and r.get("chest_looted"), "kind": r.get("kind_row") == variant,
+                 "begun": B.get("state") == 1 and B.get("left_s", 0) > 10.0 and B.get("lights", 0) == B.get("way", -1) and B.get("way", 0) >= 3,
+                 "effect": (A.get("rocks", 0) > 0) if variant == "collapse" else ((A.get("water_rise_cm") or 0) > 15.0),
+                 "out_in_time": O.get("state") == 2 and O.get("escapes") == 1 and O.get("lights_after") == 0,
+                 "stay_hurts": S.get("state") == 1 and S.get("hurts", 0) >= 2 and S.get("hp_lost", 0) > 0, "late": r.get("late_state") == 3,
+                 "picture": r.get("shot"), "off_none": (r.get("off") or {}).get("site_row") is False}
+        res["failed"] += [f"{variant}:{k}" for k, v in conds.items() if not v]
+    step_result("escape29", not res["failed"] and "error" not in res and bool(res["runs"]), **res)
+
+
+STEPS.update({"lever29": step_lever29, "gauntlet29": step_gauntlet29, "waves29": step_waves29, "climb29": step_climb29, "escape29": step_escape29})
