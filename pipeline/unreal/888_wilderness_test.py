@@ -16164,16 +16164,24 @@ def step_resist29():
         spawned.clear()
     def blow(c, g, ty):
         c.set_health(c.get_max_health()); return round(g.test_hurt_her29(A, None, r29_t(ty)), 4)
+    def amount_(m):
+        # (a hit the monster outlives whatever its multiplier: a wild ambusher has its own health (a tier-1 Rat 40), and h29b's
+        #  100 killed it with the first hit, every later hit reading 0; healed to full before each hit, at most 0.3 of its health:
+        #  1.5 weak x 1.75 a contract's weakness is 0.79 of it)
+        return round(min(100.0, 0.3 * m.get_max_health()), 2)
+    def hit_(g, m, amt, ty):
+        m.heal_by(1e7); return round(g.test_hit29(m, amt, r29_t(ty)), 3)
     def hits(g, m, d, tier, cap, wcap, types):
-        """each type's hit off and on: (lost, expected, ok) by type"""
-        out = {}
+        """each type's hit off and on: (lost, expected, ok) by type, the monster at full health before each"""
+        out = {}; amt = amount_(m)
         for ty in types:
-            q27_cvar("rd.Resist29", 0); off = round(g.test_hit29(m, 100.0, r29_t(ty)), 3); om = m.last_resist_mul29
+            q27_cvar("rd.Resist29", 0); off = hit_(g, m, amt, ty); om = m.last_resist_mul29
             q27_cvar("rd.Resist29", 1)
             p, q = r29_def_sums(g, d, ty, tier); em = r29_mul(p, q, cap, wcap)
-            on = round(g.test_hit29(m, 100.0, r29_t(ty)), 3)
-            out[ty] = {"off": off, "off_mul": round(om, 4), "on": on, "expected": round(off * em, 3), "mul": round(m.last_resist_mul29, 4),
-                       "ok": abs(on - off * em) <= 0.05 and abs(m.last_resist_mul29 - em) <= 1e-3 and abs(om - 1.0) <= 1e-4}
+            on = hit_(g, m, amt, ty)
+            out[ty] = {"amount": amt, "off": off, "off_mul": round(om, 4), "on": on, "expected": round(off * em, 3), "mul": round(m.last_resist_mul29, 4),
+                       "ok": t29_alive(m) and abs(off - amt) <= 0.05 and abs(on - off * em) <= 0.05 and abs(m.last_resist_mul29 - em) <= 1e-3
+                             and abs(om - 1.0) <= 1e-4}
         return out
     try:
         g = G["gen"]
@@ -16244,13 +16252,14 @@ def step_resist29():
             wt = next((x[-1] for x in cw if len(x) > 3 and x[-1] not in ("", "None")), None)
             if wt:
                 other = next(t for t in R29_PHYS if t != wt)
-                q27_cvar("rd.Resist29", 1)
-                b_w = round(g.test_hit29(m, 100.0, r29_t(wt)), 3); b_o = round(g.test_hit29(m, 100.0, r29_t(other)), 3)
+                q27_cvar("rd.Resist29", 1); amt = amount_(m)
+                b_w = hit_(g, m, amt, wt); b_o = hit_(g, m, amt, other)
                 g.test_contract_weak29(m, 0.75, r29_t(wt))
-                w_w = round(g.test_hit29(m, 100.0, r29_t(wt)), 3); w_o = round(g.test_hit29(m, 100.0, r29_t(other)), 3)
+                w_w = hit_(g, m, amt, wt); w_o = hit_(g, m, amt, other)
                 g.test_contract_weak29(m, 0.0, unreal.RDDamageType.NONE)
-                res["contract_hit"] = {"type": wt, "other": other, "before": [b_w, b_o], "weak": [w_w, w_o],
-                                       "ok": abs(w_w - b_w * 1.75) <= 0.1 and abs(w_o - b_o) <= 0.05}
+                # (a hit that took nothing is no measure: h29b's dead Rat read 0 x 1.75 = 0 and passed)
+                res["contract_hit"] = {"type": wt, "other": other, "amount": amt, "before": [b_w, b_o], "weak": [w_w, w_o],
+                                       "ok": t29_alive(m) and b_w > 0 and b_o > 0 and abs(w_w - b_w * 1.75) <= 0.1 and abs(w_o - b_o) <= 0.05}
         else: res["ambusher"] = {"error": "not laid"}
     except Exception as e_:
         import traceback
