@@ -1,0 +1,1293 @@
+{
+ "tag": "i29a",
+ "plan": [
+  "maptp29",
+  "croft29",
+  "steps29"
+ ],
+ "level": "brokenspire",
+ "steps": [
+  {
+   "step": "maptp29",
+   "ok": true,
+   "failed": [],
+   "console": {
+    "tower": {
+     "name": "Broken Tower",
+     "want_m": [
+      4177,
+      -1450
+     ],
+     "tp": "tower|Broken Tower|4177.1|-1449.9|4166.7|-1425.3|1|1|0",
+     "landing": {
+      "at_m": [
+       4166.7,
+       -1425.3
+      ],
+      "off_m": 26.8,
+      "water": 0,
+      "swimming": false,
+      "feet_over_ground_m": 0.03,
+      "feet_over_model_m": 0.03,
+      "rise_3m": 0.59
+     },
+     "bad": [],
+     "outside_foot": true
+    },
+    "lookout": {
+     "name": "Grey Lookout",
+     "want_m": [
+      6758,
+      -3328
+     ],
+     "tp": "lookout|Grey Lookout|6758.5|-3328.2|6748.8|-3321.1|1|1|0",
+     "landing": {
+      "at_m": [
+       6748.8,
+       -3321.1
+      ],
+      "off_m": 11.5,
+      "water": 0,
+      "swimming": false,
+      "feet_over_ground_m": 0.03,
+      "feet_over_model_m": 0.03,
+      "rise_3m": 0.83
+     },
+     "bad": []
+    },
+    "waystone": {
+     "name": "Elder Waystone",
+     "want_m": [
+      26830,
+      -2175
+     ],
+     "tp": "waystone|Elder Waystone|26830.4|-2174.9|26824.4|-2175.2|1|1|0",
+     "landing": {
+      "at_m": [
+       26824.4,
+       -2175.2
+      ],
+      "off_m": 5.6,
+      "water": 0,
+      "swimming": false,
+      "feet_over_ground_m": 0.03,
+      "feet_over_model_m": 0.01,
+      "rise_3m": 0.57
+     },
+     "bad": []
+    }
+   },
+   "kinds": {
+    "cave": {
+     "want": [
+      "the cave beneath the broken tower",
+      4167,
+      -1425
+     ],
+     "frame": {
+      "kind": 1,
+      "view_m": [
+       4317.0,
+       -1325.0
+      ],
+      "mpp": 8.0
+     },
+     "frame_drawn": true,
+     "drawn": true,
+     "mark": [
+      "the cave beneath the broken tower",
+      4166.7,
+      -1425.3
+     ],
+     "click": "teleported to cave the cave beneath the broken tower 416669 -142528",
+     "teleports": 1,
+     "tp": "cave|the cave beneath the broken tower|4166.7|-1425.3|4166.7|-1425.3|1|1|0",
+     "taken_kind": "cave",
+     "landing": {
+      "at_m": [
+       4166.7,
+       -1425.3
+      ],
+      "off_m": 0.0,
+      "water": 0,
+      "swimming": false,
+      "feet_over_ground_m": 0.03,
+      "feet_over_model_m": 0.03,
+      "rise_3m": 0.59
+     },
+     "bad": []
+    },
+    "lookout": {
+     "want": [
+      "Grey Lookout",
+      6758,
+      -3328
+     ],
+     "frame": {
+      "kind": 1,
+      "view_m": [
+       6908.0,
+       -3228.0
+      ],
+      "mpp": 8.0
+     },
+     "frame_drawn": true,
+     "drawn": true,
+     "mark": [
+      "Grey Lookout",
+      6758.5,
+      -3328.2
+     ],
+     "click": "teleported to lookout Grey Lookout 674879 -332111",
+     "teleports": 1,
+     "tp": "lookout|Grey Lookout|6758.5|-3328.2|6748.8|-3321.1|1|1|0",
+     "taken_kind": "lookout",
+     "landing": {
+      "at_m": [
+       6748.8,
+       -3321.1
+      ],
+      "off_m": 12.0,
+      "water": 0,
+      "swimming": false,
+      "feet_over_ground_m": 0.03,
+      "feet_over_model_m": 0.03,
+      "rise_3m": 0.83
+     },
+     "bad": []
+    },
+    "waystone": {
+     "want": [
+      "Elder Waystone",
+      26830,
+      -2175
+     ],
+     "frame": {
+      "kind": 1,
+      "view_m": [
+       26980.0,
+       -2075.0
+      ],
+      "mpp": 8.0
+     },
+     "frame_drawn": true,
+     "drawn": true,
+     "mark": [
+      "Elder Waystone",
+      26830.4,
+      -2174.9
+     ],
+     "click": "teleported to waystone Elder Waystone 2682437 -217525",
+     "teleports": 1,
+     "tp": "waystone|Elder Waystone|26830.4|-2174.9|26824.4|-2175.2|1|1|0",
+     "taken_kind": "waystone",
+     "landing": {
+      "at_m": [
+       26824.4,
+       -2175.2
+      ],
+      "off_m": 6.0,
+      "water": 0,
+      "swimming": false,
+      "feet_over_ground_m": 0.03,
+      "feet_over_model_m": 0.01,
+      "rise_3m": 0.57
+     },
+     "bad": []
+    },
+    "landmark": {
+     "want": [
+      "Beacon Stone",
+      11630,
+      -2098
+     ],
+     "frame": {
+      "kind": 1,
+      "view_m": [
+       11780.0,
+       -1998.0
+      ],
+      "mpp": 8.0
+     },
+     "frame_drawn": true,
+     "drawn": true,
+     "mark": [
+      "Beacon Stone",
+      11629.9,
+      -2098.1
+     ],
+     "click": "teleported to landmark Beacon Stone 1164464 -209806",
+     "teleports": 1,
+     "tp": "landmark|Beacon Stone|11629.9|-2098.1|11644.6|-2098.1|1|1|0",
+     "taken_kind": "landmark",
+     "landing": {
+      "at_m": [
+       11644.6,
+       -2098.1
+      ],
+      "off_m": 14.7,
+      "water": 0,
+      "swimming": false,
+      "feet_over_ground_m": 0.12,
+      "feet_over_model_m": 0.09,
+      "rise_3m": 2.73
+     },
+     "bad": []
+    },
+    "village": {
+     "want": [
+      "Coldford",
+      2800,
+      -1667
+     ],
+     "frame": {
+      "kind": 1,
+      "view_m": [
+       2950.0,
+       -1567.0
+      ],
+      "mpp": 8.0
+     },
+     "frame_drawn": true,
+     "drawn": true,
+     "mark": [
+      "Coldford",
+      2799.9,
+      -1666.9
+     ],
+     "click": "teleported to village Coldford 282191 -166802",
+     "teleports": 1,
+     "tp": "village|Coldford|2799.9|-1666.9|2821.9|-1668.0|1|1|0",
+     "taken_kind": "village",
+     "landing": {
+      "at_m": [
+       2821.9,
+       -1668.0
+      ],
+      "off_m": 22.0,
+      "water": 0,
+      "swimming": false,
+      "feet_over_ground_m": 0.03,
+      "feet_over_model_m": 0.02,
+      "rise_3m": 0.51
+     },
+     "bad": []
+    },
+    "abandoned_camp": {
+     "want": [
+      "Abandoned camp",
+      3683,
+      -1388
+     ],
+     "frame": {
+      "kind": 1,
+      "view_m": [
+       3833.0,
+       -1288.0
+      ],
+      "mpp": 8.0
+     },
+     "frame_drawn": true,
+     "drawn": true,
+     "mark": [
+      "Abandoned camp",
+      3683.5,
+      -1388.0
+     ],
+     "click": "teleported to abandoned_camp Abandoned camp 366257 -139476",
+     "teleports": 1,
+     "tp": "abandoned_camp|Abandoned camp|3683.5|-1388.0|3662.6|-1394.8|1|1|0",
+     "taken_kind": "abandoned_camp",
+     "landing": {
+      "at_m": [
+       3662.6,
+       -1394.8
+      ],
+      "off_m": 22.0,
+      "water": 0,
+      "swimming": false,
+      "feet_over_ground_m": 0.02,
+      "feet_over_model_m": 0.02,
+      "rise_3m": 0.38
+     },
+     "bad": []
+    },
+    "lost_body": {
+     "want": [
+      "A body clutching a map",
+      3730,
+      -1621
+     ],
+     "frame": {
+      "kind": 1,
+      "view_m": [
+       3880.0,
+       -1521.0
+      ],
+      "mpp": 8.0
+     },
+     "frame_drawn": true,
+     "drawn": true,
+     "mark": [
+      "A body clutching a map",
+      3729.7,
+      -1620.8
+     ],
+     "click": "teleported to lost_body A body clutching a map 372340 -159975",
+     "teleports": 1,
+     "tp": "lost_body|A body clutching a map|3729.7|-1620.8|3723.4|-1599.8|1|1|0",
+     "taken_kind": "lost_body",
+     "landing": {
+      "at_m": [
+       3723.4,
+       -1599.8
+      ],
+      "off_m": 22.0,
+      "water": 0,
+      "swimming": false,
+      "feet_over_ground_m": 0.02,
+      "feet_over_model_m": 0.02,
+      "rise_3m": 0.38
+     },
+     "bad": []
+    },
+    "monster_nest": {
+     "want": [
+      "Monster nest",
+      3798,
+      -1241
+     ],
+     "frame": {
+      "kind": 1,
+      "view_m": [
+       3948.0,
+       -1141.0
+      ],
+      "mpp": 8.0
+     },
+     "frame_drawn": true,
+     "drawn": true,
+     "mark": [
+      "Monster nest",
+      3797.9,
+      -1240.9
+     ],
+     "click": "teleported to monster_nest Monster nest 379343 -126242",
+     "teleports": 1,
+     "tp": "monster_nest|Monster nest|3797.9|-1240.9|3793.4|-1262.4|1|1|0",
+     "taken_kind": "monster_nest",
+     "landing": {
+      "at_m": [
+       3793.4,
+       -1262.4
+      ],
+      "off_m": 22.0,
+      "water": 0,
+      "swimming": false,
+      "feet_over_ground_m": 0.03,
+      "feet_over_model_m": 0.02,
+      "rise_3m": 0.55
+     },
+     "bad": []
+    },
+    "ruined_wall": {
+     "want": [
+      "Ruined wall",
+      3719,
+      -999
+     ],
+     "frame": {
+      "kind": 1,
+      "view_m": [
+       3869.0,
+       -899.0
+      ],
+      "mpp": 8.0
+     },
+     "frame_drawn": true,
+     "drawn": true,
+     "mark": [
+      "Ruined wall",
+      3718.8,
+      -999.0
+     ],
+     "click": "teleported to ruined_wall Ruined wall 372480 -102021",
+     "teleports": 1,
+     "tp": "ruined_wall|Ruined wall|3718.8|-999.0|3724.8|-1020.2|1|1|0",
+     "taken_kind": "ruined_wall",
+     "landing": {
+      "at_m": [
+       3724.8,
+       -1020.2
+      ],
+      "off_m": 22.0,
+      "water": 0,
+      "swimming": false,
+      "feet_over_ground_m": 0.02,
+      "feet_over_model_m": 0.02,
+      "rise_3m": 0.34
+     },
+     "bad": []
+    },
+    "grave": {
+     "want": [
+      "Lonely grave",
+      3675,
+      -1614
+     ],
+     "frame": {
+      "kind": 1,
+      "view_m": [
+       3825.0,
+       -1514.0
+      ],
+      "mpp": 8.0
+     },
+     "frame_drawn": true,
+     "drawn": true,
+     "mark": [
+      "Lonely grave",
+      3675.3,
+      -1613.7
+     ],
+     "click": "teleported to grave Lonely grave 367711 -159182",
+     "teleports": 1,
+     "tp": "grave|Lonely grave|3675.3|-1613.7|3677.1|-1591.8|1|1|0",
+     "taken_kind": "grave",
+     "landing": {
+      "at_m": [
+       3677.1,
+       -1591.8
+      ],
+      "off_m": 22.0,
+      "water": 0,
+      "swimming": false,
+      "feet_over_ground_m": 0.03,
+      "feet_over_model_m": 0.03,
+      "rise_3m": 0.48
+     },
+     "bad": []
+    },
+    "lair": {
+     "want": [
+      "Wyrm Lair",
+      6519,
+      -3884
+     ],
+     "frame": {
+      "kind": 1,
+      "view_m": [
+       6669.0,
+       -3784.0
+      ],
+      "mpp": 8.0
+     },
+     "frame_drawn": true,
+     "drawn": true,
+     "mark": [
+      "Wyrm Lair",
+      6518.8,
+      -3884.4
+     ],
+     "click": "teleported to lair Wyrm Lair 650170 -387057",
+     "teleports": 1,
+     "tp": "lair|Wyrm Lair|6518.8|-3884.4|6501.7|-3870.6|1|1|0",
+     "taken_kind": "lair",
+     "landing": {
+      "at_m": [
+       6501.7,
+       -3870.6
+      ],
+      "off_m": 22.0,
+      "water": 0,
+      "swimming": false,
+      "feet_over_ground_m": 0.05,
+      "feet_over_model_m": 0.05,
+      "rise_3m": 1.22
+     },
+     "bad": []
+    },
+    "house": {
+     "want": [
+      "Garrick's Cottage",
+      3191,
+      -4400
+     ],
+     "frame": {
+      "kind": 1,
+      "view_m": [
+       3341.0,
+       -4300.0
+      ],
+      "mpp": 8.0
+     },
+     "frame_drawn": true,
+     "drawn": true,
+     "mark": [
+      "Garrick's Cottage",
+      3190.5,
+      -4400.1
+     ],
+     "click": "teleported to house Garrick's Cottage 321225 -439660",
+     "teleports": 1,
+     "tp": "house|Garrick's Cottage|3190.5|-4400.1|3212.3|-4396.6|1|1|0",
+     "taken_kind": "house",
+     "landing": {
+      "at_m": [
+       3212.3,
+       -4396.6
+      ],
+      "off_m": 22.0,
+      "water": 0,
+      "swimming": false,
+      "feet_over_ground_m": 0.02,
+      "feet_over_model_m": 0.03,
+      "rise_3m": 0.19
+     },
+     "bad": []
+    },
+    "herb_patch": {
+     "want": [
+      "Herb patch",
+      3815,
+      -1398
+     ],
+     "frame": {
+      "kind": 1,
+      "view_m": [
+       3965.0,
+       -1298.0
+      ],
+      "mpp": 8.0
+     },
+     "frame_drawn": true,
+     "drawn": true,
+     "mark": [
+      "Herb patch",
+      3815.3,
+      -1398.0
+     ],
+     "click": "teleported to herb_patch Herb patch 381099 -141959",
+     "teleports": 1,
+     "tp": "herb_patch|Herb patch|3815.3|-1398.0|3811.0|-1419.6|1|1|0",
+     "taken_kind": "herb_patch",
+     "landing": {
+      "at_m": [
+       3811.0,
+       -1419.6
+      ],
+      "off_m": 22.0,
+      "water": 0,
+      "swimming": false,
+      "feet_over_ground_m": 0.02,
+      "feet_over_model_m": 0.03,
+      "rise_3m": 0.24
+     },
+     "bad": []
+    },
+    "ruins": {
+     "want": [
+      "The Old Watchtower",
+      1126,
+      -2893
+     ],
+     "frame": {
+      "kind": 1,
+      "view_m": [
+       1276.0,
+       -2793.0
+      ],
+      "mpp": 8.0
+     },
+     "frame_drawn": true,
+     "drawn": true,
+     "mark": [
+      "The Old Watchtower",
+      1126.4,
+      -2892.5
+     ],
+     "click": "teleported to ruins The Old Watchtower 114566 -288193",
+     "teleports": 1,
+     "tp": "ruins|The Old Watchtower|1126.4|-2892.5|1145.7|-2881.9|1|1|0",
+     "taken_kind": "ruins",
+     "landing": {
+      "at_m": [
+       1145.7,
+       -2881.9
+      ],
+      "off_m": 22.0,
+      "water": 0,
+      "swimming": false,
+      "feet_over_ground_m": 0.02,
+      "feet_over_model_m": 0.03,
+      "rise_3m": 0.28
+     },
+     "bad": []
+    }
+   },
+   "falls": [],
+   "listing_s": 1.88,
+   "listing": {
+    "n": 7283,
+    "kinds": {
+     "abandoned_camp": 805,
+     "ambush_point": 1,
+     "broken_wagon": 3,
+     "camp": 105,
+     "cave": 281,
+     "city": 4,
+     "grave": 465,
+     "great_ruin": 69,
+     "herb_patch": 128,
+     "house": 134,
+     "lair": 145,
+     "landmark": 16,
+     "lookout": 10,
+     "lost_body": 668,
+     "milestone": 4,
+     "monster_nest": 539,
+     "ritual": 99,
+     "ruined_wall": 478,
+     "ruins": 126,
+     "spawn": 126,
+     "standing_stones": 82,
+     "tower": 121,
+     "town": 2,
+     "village": 2869,
+     "wayshrine": 2,
+     "waystone": 1
+    }
+   },
+   "tower_laid": "on|417713|-144985|4699",
+   "towers_found": [
+    "0|-1|4177|-1450|1"
+   ],
+   "away_m": [
+    6177,
+    -1450
+   ],
+   "hover": {
+    "mark": "tower|Broken Tower|4177.1|-1449.9",
+    "line": "rd.MapTeleport: click to teleport to Broken Tower (tower, 2.0 km)",
+    "in_view": [
+     {
+      "kind": "tower",
+      "name": "Broken Tower",
+      "x": 4177.1,
+      "y": -1449.9,
+      "reach": 29.7,
+      "sx": 627.5,
+      "sy": 373.8
+     },
+     {
+      "kind": "tower",
+      "name": "Broken Tower",
+      "x": 4177.1,
+      "y": -1449.9,
+      "reach": 29.7,
+      "sx": 627.5,
+      "sy": 373.8
+     }
+    ],
+    "shot": true
+   },
+   "old": {
+    "mark": "",
+    "found_hover": "",
+    "line_drawn": "",
+    "shot": true,
+    "click": {
+     "click": "refused: reveal the map first (rd.RevealMap)",
+     "teleports": 0,
+     "tp": ""
+    },
+    "moved_m": 0.0,
+    "revealed_click": {
+     "click": "teleported 417700 -145000",
+     "teleports": 1,
+     "tp": ""
+    },
+    "revealed_landing": {
+     "at_m": [
+      4188.1,
+      -1471.5
+     ],
+     "off_m": 24.2,
+     "water": 0,
+     "swimming": false,
+     "feet_over_ground_m": 0.02,
+     "feet_over_model_m": 0.03,
+     "rise_3m": 0.44
+    },
+    "revealed_inside_foot": false
+   },
+   "tower_click": {
+    "click": "teleported to tower Broken Tower 416669 -142528",
+    "teleports": 1,
+    "tp": "tower|Broken Tower|4177.1|-1449.9|4166.7|-1425.3|1|1|0",
+    "landing": {
+     "at_m": [
+      4166.7,
+      -1425.3
+     ],
+     "off_m": 26.8,
+     "water": 0,
+     "swimming": false,
+     "feet_over_ground_m": 0.03,
+     "feet_over_model_m": 0.03,
+     "rise_3m": 0.59
+    },
+    "bad": [],
+    "outside_foot": true,
+    "laid": "on|417713|-144985|4699",
+    "shot": true
+   },
+   "kinds_present": [
+    "cave",
+    "lookout",
+    "waystone",
+    "landmark",
+    "village",
+    "abandoned_camp",
+    "lost_body",
+    "monster_nest",
+    "ruined_wall",
+    "grave",
+    "lair",
+    "house",
+    "herb_patch",
+    "ruins",
+    "spawn",
+    "camp",
+    "ritual",
+    "standing_stones",
+    "great_ruin",
+    "milestone",
+    "broken_wagon",
+    "wayshrine",
+    "ambush_point"
+   ],
+   "bare_m": [
+    396,
+    -4181
+   ],
+   "bare_unrevealed": {
+    "click": "refused: reveal the map first (rd.RevealMap)",
+    "teleports": 0,
+    "tp": "",
+    "moved_m": 0.0
+   },
+   "bare_revealed": {
+    "click": "teleported 39566 -418097",
+    "teleports": 1,
+    "tp": "",
+    "landing": {
+     "at_m": [
+      395.7,
+      -4181.0
+     ],
+     "off_m": 0.0,
+     "water": 0,
+     "swimming": false,
+     "feet_over_ground_m": 0.02,
+     "feet_over_model_m": 0.01,
+     "rise_3m": 0.15
+    },
+    "bad": []
+   }
+  },
+  {
+   "step": "croft29",
+   "ok": false,
+   "crofts": [
+    {
+     "id": 268435459,
+     "at_m": [
+      237,
+      1543
+     ],
+     "design": 2,
+     "design_name": "ell-03",
+     "rebuilt_0": true,
+     "buildings": [
+      "house:Stone",
+      "barn:Thatch",
+      "coop:Timber"
+     ],
+     "count_0": {
+      "pieces": 252,
+      "kit": 184,
+      "floating_kit": 0,
+      "thatch_outside": 0,
+      "yard_hanging": 0,
+      "other_unheld": 0,
+      "floating_names": [],
+      "thatch_names": [],
+      "yard_names": [],
+      "other_names": [],
+      "in_by_origin": 1,
+      "in_by_origin_names": [
+       "yard:hay:SM_Hay@22594,152679 box in held"
+      ]
+     },
+     "rebuilt_1": true,
+     "count_1": {
+      "pieces": 252,
+      "kit": 184,
+      "floating_kit": 0,
+      "thatch_outside": 0,
+      "yard_hanging": 0,
+      "other_unheld": 0,
+      "floating_names": [],
+      "thatch_names": [],
+      "yard_names": [],
+      "other_names": [],
+      "in_by_origin": 1,
+      "in_by_origin_names": [
+       "yard:hay:SM_Hay@22594,152679 box in held"
+      ]
+     }
+    },
+    {
+     "id": 268440571,
+     "at_m": [
+      1978,
+      -1750
+     ],
+     "design": 34,
+     "design_name": "compact-35",
+     "rebuilt_0": true,
+     "buildings": [
+      "house:Stone",
+      "barn:Timber",
+      "coop:Thatch"
+     ],
+     "count_0": {
+      "pieces": 291,
+      "kit": 217,
+      "floating_kit": 0,
+      "thatch_outside": 0,
+      "yard_hanging": 0,
+      "other_unheld": 0,
+      "floating_names": [],
+      "thatch_names": [],
+      "yard_names": [],
+      "other_names": [],
+      "in_by_origin": 2,
+      "in_by_origin_names": [
+       "yard:hay:SM_Hay@195986,-174236 box in held",
+       "yard:hay:SM_Hay@196512,-173938 box in held"
+      ]
+     },
+     "rebuilt_1": true,
+     "count_1": {
+      "pieces": 291,
+      "kit": 217,
+      "floating_kit": 0,
+      "thatch_outside": 0,
+      "yard_hanging": 0,
+      "other_unheld": 0,
+      "floating_names": [],
+      "thatch_names": [],
+      "yard_names": [],
+      "other_names": [],
+      "in_by_origin": 2,
+      "in_by_origin_names": [
+       "yard:hay:SM_Hay@195986,-174236 box in held",
+       "yard:hay:SM_Hay@196512,-173938 box in held"
+      ]
+     }
+    }
+   ],
+   "found": 2,
+   "shown": "NOT SHOWN",
+   "failed": [
+    "fault_seen_0"
+   ]
+  },
+  {
+   "step": "steps29",
+   "ok": false,
+   "failed": [
+    "rd.Steps29 0: no sample inside a step cube, evening or morning (the fault NOT SHOWN)"
+   ],
+   "runs": {
+    "1": {
+     "steps": 6,
+     "flights": 1,
+     "head0": {
+      "on": 1,
+      "climbs": 0,
+      "ins": 0
+     },
+     "seconds": 22.7,
+     "samples": 2044,
+     "inside": 0,
+     "inside_samples": [],
+     "on_step_samples": 11,
+     "flights_foot_reached": [
+      0
+     ],
+     "flights_climbed": [
+      0
+     ],
+     "people": 3,
+     "indoors_end": 3,
+     "head1": {
+      "on": 1,
+      "climbs": 3,
+      "ins": 2
+     },
+     "morning": {
+      "steps": 6,
+      "flights": 1,
+      "seconds": 19.4,
+      "hour_end": 6.08,
+      "samples": 1401,
+      "inside": 0,
+      "inside_samples": [],
+      "people": 4,
+      "came_out": 4,
+      "first_out": [
+       [
+        "farmer of Wynne's Holding",
+        7.53,
+        [
+         104853,
+         -11930,
+         -2046
+        ],
+        null,
+        0
+       ],
+       [
+        "farmwife of Wynne's Holding",
+        7.53,
+        [
+         104798,
+         -11943,
+         -2042
+        ],
+        null,
+        57
+       ],
+       [
+        "child of Wynne's Holding",
+        7.53,
+        [
+         104853,
+         -11930,
+         -2046
+        ],
+        null,
+        0
+       ],
+       [
+        "a lost hunter",
+        13.42,
+        [
+         109054,
+         -15139,
+         -2264
+        ],
+        null,
+        5286
+       ]
+      ]
+     }
+    },
+    "0": {
+     "steps": 6,
+     "flights": 1,
+     "head0": {
+      "on": 0,
+      "climbs": 3,
+      "ins": 2
+     },
+     "seconds": 150.0,
+     "samples": 24659,
+     "inside": 0,
+     "inside_samples": [],
+     "on_step_samples": 0,
+     "flights_foot_reached": [
+      0
+     ],
+     "flights_climbed": [],
+     "people": 9,
+     "indoors_end": 3,
+     "head1": {
+      "on": 0,
+      "climbs": 3,
+      "ins": 2
+     },
+     "morning": {
+      "steps": 6,
+      "flights": 1,
+      "seconds": 14.1,
+      "hour_end": 6.04,
+      "samples": 3318,
+      "inside": 0,
+      "inside_samples": [],
+      "people": 9,
+      "came_out": 9,
+      "first_out": [
+       [
+        "a lost hunter",
+        0.03,
+        [
+         109054,
+         -15139,
+         -2264
+        ],
+        null,
+        5286
+       ],
+       [
+        "a refugee",
+        0.03,
+        [
+         109296,
+         -16107,
+         -2261
+        ],
+        null,
+        6098
+       ],
+       [
+        "a lost hunter",
+        0.03,
+        [
+         110546,
+         -10706,
+         -2230
+        ],
+        null,
+        5823
+       ],
+       [
+        "a travelling pedlar",
+        0.03,
+        [
+         109703,
+         -10884,
+         -2269
+        ],
+        null,
+        4962
+       ],
+       [
+        "a refugee",
+        0.03,
+        [
+         108928,
+         -11701,
+         -2254
+        ],
+        null,
+        4081
+       ],
+       [
+        "a travelling pedlar",
+        0.03,
+        [
+         110280,
+         -15488,
+         -2338
+        ],
+        null,
+        6489
+       ],
+       [
+        "farmer of Wynne's Holding",
+        8.12,
+        [
+         104768,
+         -11945,
+         -2039
+        ],
+        null,
+        86
+       ],
+       [
+        "farmwife of Wynne's Holding",
+        8.12,
+        [
+         104768,
+         -11945,
+         -2039
+        ],
+        null,
+        86
+       ],
+       [
+        "child of Wynne's Holding",
+        8.12,
+        [
+         104768,
+         -11945,
+         -2039
+        ],
+        null,
+        86
+       ]
+      ]
+     }
+    }
+   },
+   "looked": [
+    [
+     "site",
+     "An abandoned village",
+     4,
+     1,
+     25
+    ],
+    [
+     "site",
+     "An abandoned village",
+     2,
+     1,
+     7
+    ],
+    [
+     "site",
+     "An abandoned village",
+     3,
+     1,
+     24
+    ],
+    [
+     "site",
+     "An abandoned village",
+     3,
+     1,
+     8
+    ],
+    [
+     "site",
+     "An abandoned village",
+     1,
+     1,
+     4
+    ],
+    [
+     "village",
+     "Windholt",
+     0,
+     50,
+     0
+    ],
+    [
+     "village",
+     "Redmere",
+     0,
+     27,
+     0
+    ],
+    [
+     "village",
+     "Ironholt",
+     0,
+     46,
+     0
+    ],
+    [
+     "village",
+     "Coldford",
+     0,
+     45,
+     0
+    ],
+    [
+     "village",
+     "Hawkmere",
+     0,
+     54,
+     0
+    ],
+    [
+     "village",
+     "Marshmere",
+     0,
+     42,
+     0
+    ],
+    [
+     "farmstead",
+     "Odric's Croft",
+     0,
+     3,
+     2
+    ],
+    [
+     "farmstead",
+     "Elsa's Holding",
+     0,
+     4,
+     0
+    ],
+    [
+     "farmstead",
+     "Garrick's Croft",
+     0,
+     4,
+     0
+    ],
+    [
+     "farmstead",
+     "Ilse's Farm",
+     0,
+     3,
+     0
+    ],
+    [
+     "farmstead",
+     "Tobin's Holding",
+     1,
+     3,
+     1
+    ],
+    [
+     "farmstead",
+     "Wynne's Holding",
+     1,
+     3,
+     6
+    ]
+   ],
+   "place": {
+    "kind": "farmstead",
+    "name": "Wynne's Holding",
+    "x": 1046.9,
+    "y": -132.3
+   },
+   "off_case": "NOT SHOWN"
+  }
+ ],
+ "windows_hidden": "claude_ue5 - Unreal Editor, Message Log",
+ "square_dyn_res_found": 1,
+ "shots": [
+  "wd_i29a_maptp29_hover_tower.png",
+  "wd_i29a_maptp29_hover_tower_old.png",
+  "wd_i29a_maptp29_tower_landed.png",
+  "wd_i29a_f29_croft5459_0_0.png",
+  "wd_i29a_f29_croft5459_0_1.png",
+  "wd_i29a_f29_croft5459_0_2.png",
+  "wd_i29a_f29_croft5459_0_3.png",
+  "wd_i29a_f29_croft5459_1_0.png",
+  "wd_i29a_f29_croft5459_1_1.png",
+  "wd_i29a_f29_croft5459_1_2.png",
+  "wd_i29a_f29_croft5459_1_3.png",
+  "wd_i29a_f29_croft571_0_0.png",
+  "wd_i29a_f29_croft571_0_1.png",
+  "wd_i29a_f29_croft571_0_2.png",
+  "wd_i29a_f29_croft571_0_3.png",
+  "wd_i29a_f29_croft571_1_0.png",
+  "wd_i29a_f29_croft571_1_1.png",
+  "wd_i29a_f29_croft571_1_2.png",
+  "wd_i29a_f29_croft571_1_3.png"
+ ],
+ "error": null,
+ "saves_put_back": 1,
+ "windows_shown_again": 2
+}
