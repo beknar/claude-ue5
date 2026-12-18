@@ -28117,6 +28117,11 @@ def shimmer29_run(name, city, hour_h, prefer):
         put(V(s["cam"].x, s["cam"].y, 0), yaw=s["yaw"], z=s["cam"].z - 170.0); stop21()
         for k, v in cfg["cv"].items(): cv25(f"{k} {v}")
         yield from rwait(1.0)
+        # (round i29j: the first reading came 2 s after the switch with the town still settling and the rule not yet run once (applied 1 with
+        # the switch at 0); the rule's own reading is waited for, as list 27's quality steps wait for the rule's evaluations)
+        tw_ = time.time(); want_ = cfg["cv"]["rd.Shimmer29"]
+        while time.time() - tw_ < 30.0 and shimmer29(b["i"])["head"].get("applied") != want_: yield from rwait(0.25)
+        r["applied_wait_s"] = round(time.time() - tw_, 2)
         r["door_shut"] = yield from shut_door(b, s["cam"])
         hide()
         r["lit_state"] = yield from lit(b["i"], 1)
