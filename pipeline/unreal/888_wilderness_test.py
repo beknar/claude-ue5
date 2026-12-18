@@ -16259,9 +16259,13 @@ def step_witness29():
             d2 = min(ds, key=lambda d: math.hypot(d["x"] - door["x"], d["y"] - door["y"]))
             r["door_after"] = {"alpha": d2["alpha"], "to": d2["to"]}
         spot = None
+        # (the line out through the open doorway first, in 1-degree steps: on 10-degree rings no spot saw the box through a doorway (d29d))
+        a_door = math.atan2(door["y"] - bl.y, door["x"] - bl.x) if door else 0.0
+        angs = ([a_door + math.radians(d_) for d_ in (0, 1, -1, 2, -2, 3, -3, 4, -4, 6, -6)] if door else []) + [math.radians(10.0 * k_) for k_ in range(36)]
+        r["tried"] = 0
         for r_ in range(1800, 2250, 100):
-            for k_ in range(36):
-                a_ = math.radians(10.0 * k_); q = V(bl.x + math.cos(a_) * r_, bl.y + math.sin(a_) * r_, 0); q.z = g.wild_ground_z(q) + 92.0
+            for a_ in angs:
+                q = V(bl.x + math.cos(a_) * r_, bl.y + math.sin(a_) * r_, 0); q.z = g.wild_ground_z(q) + 92.0; r["tried"] += 1
                 d_ = d3_29(q, bp)
                 if not 1800.0 <= d_ <= 2200.0: continue
                 h_ = hear29(q, key, True)
