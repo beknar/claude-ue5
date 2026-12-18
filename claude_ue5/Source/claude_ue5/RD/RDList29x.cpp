@@ -15,7 +15,9 @@
 //                 more: the wooden slots of its new props (their materials' names against Burnt29Words) charred in Burnt29Material
 //                 (978 ash: House Forge's MI_Wood_Burnt; none: WildSceneryMats' m13_burnt), charred beams (list 18's t18_beam#
 //                 pieces) strewn round a village's, a house's, a ruin's or a camp's middle by a stream of its own (the place's other
-//                 draws unchanged), and rd.Lava29Burning of its houses burning: their fire spots (two of its windows, measured holes
+//                 draws unchanged), on level ground or a terrace's pad (a village's square is its pad: refused on every terrace, run
+//                 i29c's Grayholt laid none), never on a terrace's ramp or wall band, and rd.Lava29Burning of its houses burning: their
+//                 fire spots (two of its windows, measured holes
 //                 (WindowHoles18) or its walls' middles, and its roof) recorded with the place.
 //   the fires     HouseFire29System (978 ash: VolcanoLand's NS_FireLoop, else a fire loop of the project's) at the nearest
 //                 rd.Lava29Fires spots within rd.Lava29FireM of her, pooled; rd.Lava29FireLights point lights (no shadow) at the nearest
@@ -124,6 +126,7 @@ struct FRDAsh29Rt
 		FVector2D At = FVector2D::ZeroVector;
 		FString Kind;
 		int32 Charred = 0, Slots = 0, Beams = 0, Houses = 0, Burning = 0, Holes = 0;
+		int32 BeamPieces = 0, BeamTries = 0, BeamRamp = 0, BeamOther = 0;          // (the beams' pieces found, drawn, refused on a ramp, refused else)
 		TArray<FSpot> Spots;
 		TArray<FVector> Lights;          // (one a burning house)
 	};
@@ -207,9 +210,11 @@ void ARDDungeonGenerator::BurnWildPlace29(ARDWildChunk* C, const FRDWildPlace& P
 		return false;
 	};
 	TArray<UStaticMesh*> Beams; WildPiecesOf(TEXT("t18_beam#"), Beams);
+	Pl.BeamPieces = Beams.Num();
 	if (bStrewn && Beams.Num() > 0)
 	{
 		const int32 Nb = R.RandRange(FMath::RoundToInt(RDL29xNum(Ash29Fx, TEXT("beams_min"), 4.f)), FMath::Max(1, FMath::RoundToInt(RDL29xNum(Ash29Fx, TEXT("beams_max"), 8.f))));
+		Pl.BeamTries = Nb;
 		const float Rmin = RDL29xNum(Ash29Fx, TEXT("beams_r0_m"), 3.f), Rmax = RDL29xNum(Ash29Fx, TEXT("beams_r1_m"), 14.f);
 		for (int32 I = 0; I < Nb; ++I)
 		{
@@ -218,7 +223,10 @@ void ARDDungeonGenerator::BurnWildPlace29(ARDWildChunk* C, const FRDWildPlace& P
 			const float Yaw = R.FRandRange(0.f, 360.f), Pitch = R.FRandRange(-12.f, 12.f), Roll = R.FRandRange(-12.f, 12.f);
 			const FVector2D At = P.At + FVector2D(FMath::Cos(A), FMath::Sin(A)) * D;
 			FRDWSample Q; W.Sample(At.X, At.Y, Q, false);
-			if (Q.WaterKind != 0 || Q.Road > 0.3f || Q.Terrace > 0.f || InHouse(At) || (W.bLava29 && W.LavaAt29(At.X, At.Y, 1.5f))) continue;
+			// (a terrace's pad (Terrace 1: a village's square, 24 m across round its middle, where most of a village's beams fall) is level
+			// ground; its ramps and wall bands (between 0 and 1) are not. Refused on any terrace, a village laid none (run i29c))
+			if (Q.Terrace > 0.f && Q.Terrace < 1.f) { ++Pl.BeamRamp; continue; }
+			if (Q.WaterKind != 0 || Q.Road > 0.3f || InHouse(At) || (W.bLava29 && W.LavaAt29(At.X, At.Y, 1.5f))) { ++Pl.BeamOther; continue; }
 			const float* Ks = WildPieceScale.Find(FName(*M->GetName()));
 			if (UStaticMeshComponent* Bm = LayRuinPiece(C, M, FVector(At.X * 100.0, At.Y * 100.0, 15.0), FRotator(Pitch, Yaw, Roll), FVector(Ks ? *Ks : 1.f), 5.f, false))
 			{
@@ -226,6 +234,7 @@ void ARDDungeonGenerator::BurnWildPlace29(ARDWildChunk* C, const FRDWildPlace& P
 				if (!Pl.First.IsValid()) Pl.First = Bm;
 				++Pl.Beams;
 			}
+			else ++Pl.BeamOther;
 		}
 	}
 	// ---- a share of its houses burning: their windows' and roof's fire spots
@@ -303,8 +312,8 @@ void ARDDungeonGenerator::BurnWildPlace29(ARDWildChunk* C, const FRDWildPlace& P
 				Sp0 - Pl.Spots.Num(), Lt0 - Pl.Lights.Num(), *P.Name, *P.Kind, P.At.X, P.At.Y);
 		}
 	}
-	UE_LOG(LogRDList29x, Verbose, TEXT("RDBURN29 %s (%s) share %.2f: %d props charred (%d slots), %d beams, %d of %d houses burning, %d spots"),
-		*P.Name, *P.Kind, Share, Pl.Charred, Pl.Slots, Pl.Beams, Pl.Burning, Pl.Houses, Pl.Spots.Num());
+	UE_LOG(LogRDList29x, Verbose, TEXT("RDBURN29 %s (%s) share %.2f: %d props charred (%d slots), %d beams (%d drawn of %d pieces, %d on a ramp, %d refused else), %d of %d houses burning, %d spots"),
+		*P.Name, *P.Kind, Share, Pl.Charred, Pl.Slots, Pl.Beams, Pl.BeamTries, Pl.BeamPieces, Pl.BeamRamp, Pl.BeamOther, Pl.Burning, Pl.Houses, Pl.Spots.Num());
 	Rt.Places.Add(P.Id, MoveTemp(Pl));
 	Rt.Next = 0.0;          // (its fires laid at the next tick)
 }
@@ -627,15 +636,17 @@ FString ARDDungeonGenerator::GetBurned29Info(float Xm, float Ym, float Rm) const
 			}
 	}
 	int32 Places = 0, Charred = 0, Slots = 0, Beams = 0, Houses = 0, Burning = 0, Spots = 0, Holes = 0;
+	int32 BeamPieces = 0, BeamTries = 0, BeamRamp = 0, BeamOther = 0;
 	if (const FRDAsh29Rt* Rt = WildAsh29Rt.Get())
 		for (const TPair<int32, FRDAsh29Rt::FPlace>& Kv : Rt->Places)
 		{
 			if (FVector2D::DistSquared(Kv.Value.At, Her) > (double)Rm * Rm) continue;
 			++Places; Charred += Kv.Value.Charred; Slots += Kv.Value.Slots; Beams += Kv.Value.Beams; Houses += Kv.Value.Houses;
 			Burning += Kv.Value.Burning; Spots += Kv.Value.Spots.Num(); Holes += Kv.Value.Holes;
+			BeamPieces = FMath::Max(BeamPieces, Kv.Value.BeamPieces); BeamTries += Kv.Value.BeamTries; BeamRamp += Kv.Value.BeamRamp; BeamOther += Kv.Value.BeamOther;
 		}
-	return FString::Printf(TEXT("ok|%d|%d|%d|%lld|%lld|%lld|%d|%d|%d|%d|%d|%d|%d|%d|%d"), RDLava29Switch(), Eb, Eg, Ib, Ig, Iv, Chunks,
-		Places, Charred, Slots, Beams, Houses, Burning, Spots, Holes);
+	return FString::Printf(TEXT("ok|%d|%d|%d|%lld|%lld|%lld|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d"), RDLava29Switch(), Eb, Eg, Ib, Ig, Iv, Chunks,
+		Places, Charred, Slots, Beams, Houses, Burning, Spots, Holes, BeamPieces, BeamTries, BeamRamp, BeamOther);
 }
 
 FString ARDDungeonGenerator::FindBurned29(float Xm, float Ym, float MaxKm, const FString& Kinds) const

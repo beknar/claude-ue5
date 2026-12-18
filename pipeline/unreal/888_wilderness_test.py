@@ -16277,7 +16277,8 @@ STEPS["lava29"] = step_lava29
 A29_KEYS = ["switch", "scale", "ash_shown", "ash_active", "ash_parts", "emb_shown", "emb_active", "emb_parts", "fire_shown", "fire_active", "fire_parts",
             "fire_lights", "share", "lava_m", "ash_sys", "emb_sys", "fire_sys", "burnt", "places"]
 B29_KEYS = ["ok", "switch", "e_burned", "e_green", "burned", "green", "volc", "chunks", "places", "charred", "slots", "beams", "houses", "burning",
-            "spots", "holes"]
+            "spots", "holes", "beam_pieces", "beam_tries", "beam_ramp", "beam_other"]
+A29_VOLC = ("volcanoes", "volcanic tundra", "geothermal caldera")          # (the volcanic shapes' biomes of biomes.json: RDL29xVolcanic)
 def a29_info():
     """GetAsh29Info as a dict (numbers as numbers)"""
     p = str(G["gen"].get_ash29_info()).split("|"); out = {}
@@ -16299,6 +16300,30 @@ def a29_poll(key, sec=14.0):
     return a
 def a29_her():
     at = G["pawn"].get_actor_location(); return at.x / 100.0, at.y / 100.0
+def a29_share(x, y):
+    """the volcanic biomes' share of the blend at (x, y) m from the world's sample, as RDL29xVolcShare reckons it (its two biomes by
+    their weights)"""
+    s = sample(x, y); w1 = s.get("w1", 1.0)
+    sh = (w1 if s.get("biome") in A29_VOLC else 0.0) + ((1.0 - w1) if s.get("biome2") != s.get("biome") and s.get("biome2") in A29_VOLC else 0.0)
+    return max(0.0, min(1.0, sh)), s
+def a29_inside(x, y, want=0.75):
+    """rd.GoToBiome puts her on the nearest ground of the biome, at its edge, where the share is about a half (run i29c: 0.484): a point
+    deeper in, the nearest on rings of 100 m to 2 km round (x, y) (16 ways each) whose share is want or more, dry, out of the lava and
+    1.5 km clear of every town; none: the best over 0.5 found; none at all: None"""
+    ts = towns(); best = None
+    for r in (0.0, 100.0, 200.0, 350.0, 500.0, 750.0, 1000.0, 1500.0, 2000.0):
+        ring = None
+        for k in range(1 if r == 0.0 else 16):
+            a = 2.0 * math.pi * k / 16.0; px, py = x + r * math.cos(a), y + r * math.sin(a)
+            sh, s = a29_share(px, py)
+            if sh < 0.5 or s.get("water", 1) != 0: continue
+            if any(math.hypot(px - t["x"], py - t["y"]) < 1500.0 for t in ts.values()): continue
+            if l29_at(px, py).get("in", 0): continue
+            if ring is None or sh > ring[2]: ring = (px, py, sh)
+        if ring is None: continue
+        if best is None or ring[2] > best[2]: best = ring
+        if ring[2] >= want: return ring
+    return best
 def a29_remake(x, y):
     """the chunks round (x, y) m made again (a job reads rd.Lava29 as it is asked), she put there"""
     G["gen"].wild_drop_all(); G["gen"].wild_put_her(x, y)
@@ -16308,7 +16333,8 @@ def a29_remake(x, y):
 def step_ash29():
     """the list of 2026-12-17, PR 13b (C++ RD/RDList29x.cpp, 978 ash, rd.Lava29, rd.Ash29): the ash and the embers.
     - 978 ash's systems on the generator;
-    - rd.GoToBiome volcanoes: she in a volcano (the volcanic share 0.5 or more where she stands); the ash's components round her shown,
+    - rd.GoToBiome volcanoes, then deeper in (a29_inside: the command's point is the biome's edge, share 0.484 in run i29c): she in a
+      volcano (the volcanic share 0.5 or more where she stands, read from the game's own reckoning); the ash's components round her shown,
       active, their particles alive (read every 0.5 s up to 14 s: a pack's effect compiles its first time in the editor); a picture by day;
     - rd.Ash29 0, then rd.Lava29 0 (live): no ash shown; put back;
     - the nearest lava place (FindLava29) and its stand point: the embers shown and alive, the lava within 30 m; a picture at night;
@@ -16325,6 +16351,14 @@ def step_ash29():
         r = gb_run("volcanoes"); res["goto"] = "|".join(r)
         if r[0] != "ok": raise RuntimeError("rd.GoToBiome volcanoes: " + "|".join(r))
         yield from wait_chunks(30, 50); yield from wait_cover16(40); yield from rwait(1.5)
+        x, y = a29_her(); res["goto_share"] = round(a29_share(x, y)[0], 3)
+        # (the command's point is the biome's edge (run i29c: share 0.484 there): she is put deeper in, where the ash is meant to be thick)
+        ins = a29_inside(x, y)
+        if ins is not None:
+            res["moved"] = {"from": [round(x), round(y)], "to": [round(ins[0]), round(ins[1])], "m": round(math.hypot(ins[0] - x, ins[1] - y)), "share": round(ins[2], 3)}
+            if res["moved"]["m"] > 0:
+                x, y = ins[0], ins[1]; yield from a29_remake(x, y); ground_put(x, y); yield from rwait(1.5)
+        else: res["moved"] = "none: no dry point of share 0.5 or more within 2 km, clear of the towns and the lava"
         x, y = a29_her(); res["at"] = [round(x), round(y)]; res["biome"] = sample(x, y)["biome"]
         on = yield from a29_poll("ash_parts")
         res["volcano"] = {k: on.get(k) for k in ("share", "ash_shown", "ash_active", "ash_parts", "lava_m", "emb_shown", "waited_s")}
@@ -16418,7 +16452,8 @@ def step_burned29():
             if kind in ("village", "house"): a = yield from a29_poll("fire_parts")
             else: a = a29_info()
             hb = b29_info(px, py, 60.0)
-            res["burned"] = {"kind": kind, "place": {k: hb.get(k) for k in ("places", "charred", "slots", "beams", "houses", "burning", "spots", "holes")},
+            res["burned"] = {"kind": kind, "place": {k: hb.get(k) for k in ("places", "charred", "slots", "beams", "houses", "burning", "spots", "holes",
+                                                                            "beam_pieces", "beam_tries", "beam_ramp", "beam_other")},
                              "fires": {k: a.get(k) for k in ("fire_shown", "fire_active", "fire_parts", "fire_lights", "fire_sys", "burnt", "waited_s")}}
             res["burned"]["shot_day"] = (yield from shot_wait13("burned29_place_day")) is not None
             g.set_town_hour(23.0); yield from rwait(3.0); l29_face(hx, hy, px, py)
