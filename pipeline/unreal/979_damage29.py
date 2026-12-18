@@ -85,9 +85,12 @@ MA = json.load(open(os.path.join(SA, "martial_arts", "martial_arts.json"), encod
 T25 = json.load(open(os.path.join(SA, "balance", "tier25.json"), encoding="utf-8"))
 CHI = {c["name"] for c in MA["chi"]} | {e["name"] for e in T25["later"].get("MartialArtist", [])}
 # (a weapon's name: an element's word first, then a blunt, a piercing or a slashing one)
-NAME_ELEM = {"incendiary": "Fire", "fire": "Fire", "flame": "Fire", "flaming": "Fire", "storm": "Lightning", "thunder": "Lightning",
+# (a torch, a road flare and the ankh held: their fits strike with fire and light (g29d))
+NAME_ELEM = {"torch": "Fire", "flare": "Fire", "ankh": "Radiant", "incendiary": "Fire", "fire": "Fire", "flame": "Fire", "flaming": "Fire", "storm": "Lightning", "thunder": "Lightning",
              "frost": "Cold", "ice": "Cold", "shadow": "Shadow", "void": "Shadow"}
-NAME_BLUNT = {"club", "mace", "hammer", "warhammer", "maul", "flail", "staff", "cudgel", "fist", "fists", "knuckles", "morningstar"}
+NAME_BLUNT = {"club", "mace", "hammer", "warhammer", "maul", "flail", "staff", "cudgel", "fist", "fists", "knuckles", "morningstar",
+              # (a shield held strikes as a bash (g29d: 132 shields' fits had no type))
+              "shield", "scutum", "buckler", "aegis", "pavise", "targe"}
 NAME_PIERCE = {"pick", "rapier", "dagger", "daggers", "knife", "spear", "javelin", "bow", "longbow", "crossbow", "bolt", "arrow",
                "stiletto", "dart", "trident", "fangs", "kiss"}
 NAME_SLASH = {"sword", "shortsword", "longsword", "sabre", "saber", "axe", "cleaver", "katana", "wakizashi", "falchion", "khopesh",
