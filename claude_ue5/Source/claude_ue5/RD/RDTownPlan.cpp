@@ -3177,6 +3177,10 @@ void ARDSection::TownGround()
 	AddInstanceComponent(G);
 	G->CreateMeshSection_LinearColor(0, V, Tri, Nrm, UV, Col, Tan, false);
 	if (Mat) G->SetMaterial(0, Mat);
+	// (the list of 2026-12-17, PR 6, the review of PR #285: the band outside the wall (RDList29e.cpp) takes this ground and its sunk vertices
+	// from here: by depth alone the ruts' lows (-6.5 cm) and the open ground's hollows (TownLiftAt, down to -TownLiftAmp) read as sunk)
+	TownGroundMesh29 = G;
+	TownGroundSunk29 = Sunk;
 	// (the drawn ground is seen only: under the buildings it is sunk, and their own floors stand on the walked ground. Until
 	// 2026-11-04 everyone walked on a flat invisible floor at its level, as in the village; since the list of that day the
 	// open ground rises and falls, and the walked ground is a mesh of its own following it, a vertex every 1.5 m, without the

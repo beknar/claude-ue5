@@ -18,7 +18,8 @@
 //   - the damage number after it is coloured by it (RDHUD.cpp);
 //   - with rd.Types29Log 1, the log line "RDTYPE29 <who> <type> <amount>" (who: the monster's kind or "her"; the amount as it
 //     arrived, before any share is taken off).
-// Elemental Ruin targets the type of the last offense spell she cast (RuinType29) as well as its element; Brittle Bones still takes a
+// Elemental Ruin targets the type of the last offense spell she cast (RuinType29: its own, else its element's, recorded with its
+// element from the same spell), the type alone while hits are typed (its element with rd.Types29 0); Brittle Bones still takes a
 // blow of every weapon type (HitElement "weapon", unchanged).
 // The wilds' people's blows on her are Blunt. Untyped (None): traps, a burn's tick, a slash's lingering area, a fall, and every hit
 // with rd.Types29 0 (the game as before).

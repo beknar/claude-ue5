@@ -469,6 +469,9 @@ struct FRDWSample
 	// (the list of 2026-12-14's PR 6: the jungles biome's share of the blend there (every region of it summed, as FarmWeight sums the
 	// farms'): the ground's wet soil and moss, RDList28d.cpp)
 	float Jungle28 = 0.f;
+	// (the list of 2026-12-17, PR 11 (RDList29j.cpp): the marshes' wet ground, 0 to 1, round their pools and in wet spots: the
+	// ground's wet layer and the marsh decals; 0 where the world was made without them (bMarsh29))
+	float Marsh29 = 0.f;
 };
 
 /** the list of 2026-11-20 (item 26, "cut flat ledges into the hillsides"): a village's level ground: a house's or its square's
@@ -478,6 +481,16 @@ struct FRDWTerraces { FVector2D Mid = FVector2D::ZeroVector; double R = 0.0; int
 /** while one is in scope on a thread, the ground is the land without the villages' terraces (a village is placed on it, and its pads'
  *  heights read from it: no terrace may ask for itself) */
 struct FRDWNoTerrace { FRDWNoTerrace(); ~FRDWNoTerrace(); static bool On(); };
+
+/** the list of 2026-12-17, PR 11 (RDList29j.cpp): while one is in scope on a thread, the marshes are the list of 2026-12-14's (their
+ *  old pools, no new ones), whatever the world was made with: the test hook's and the probe's "before" on the same world */
+struct FRDWNoMarsh29 { FRDWNoMarsh29(); ~FRDWNoMarsh29(); static bool On(); };
+/** rd.Marsh29 (read as the wilds' world is made: FRDWildWorld::bMarsh29) and rd.WaterFx29 (the pack's water effects, read live) */
+int32 RDWildMarsh29Switch();
+int32 RDWildWaterFx29Switch();
+class FRDWildWorld;
+/** RDWildProbe -Marsh29: the marsh cells' water against the world before (Wo: made without the pools), into Txt; false when a world is not ready */
+bool RDWildMarsh29Probe(const FRDWildWorld& Wn, const FRDWildWorld& Wo, int32 Squares, double HalfM, double StepM, FString& Txt);
 
 /** a ground vertex as the ground material reads it: its colour (the lava in its alpha), UV0 the field rows' way and crop, UV1
  *  rock and snow, UV2 sand and mud, UV3 the road and the field's weight. One rule for the chunks (RDWildChunk.cpp) and the far
@@ -774,6 +787,16 @@ public:
 	 *  before Init (the generator's bPortWaterOpen): the port stands on its coast, its harbour open to the sea, and the land and
 	 *  sea round it are lifted so the sea is at the harbour's water (PortLift); its coast blends in wider (Blend) */
 	bool bPortSea = false;
+	/** the list of 2026-12-17, PR 11 (RDList29j.cpp; "marshes do not appear to wet at all, they should have more wet spots and places
+	 *  that are still water"): set before Init from rd.Marsh29 (the save's world version 8): the marshes' pools, wider, deeper (to
+	 *  wade, up to 1 m) and in the walked ground too, and their wet spots (FRDWSample::Marsh29). Off: list 28's marshes */
+	bool bMarsh29 = false;
+	/** the marshes' ground at a point (m): H (the land after the coast) lowered under a pool; its still water's face (or -1e9) and
+	 *  kind 5 in OutWater / OutKind, the wet share in OutWet. Marsh is the marsh shapes' weight there. One function for LandHeight
+	 *  (walked, roads, rivers) and Sample (drawn) */
+	float MarshPools29(double X, double Y, float Marsh, float H, float* OutWater, float* OutWet) const;
+	/** whether the pools are on here and now (bMarsh29, and no FRDWNoMarsh29 on this thread) */
+	bool Marsh29On() const;
 	// ---- the list of 2026-11-20's seventh phase (RDList15f.cpp): the villages' terraces (the generator's bVillageTerraces15), on only
 	// once Init has made the world (its roads are made from heights before every place is final)
 	bool bTerraces15 = false, bTerracesReady = false;
