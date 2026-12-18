@@ -4021,6 +4021,101 @@ public:
 	FString ReadContractSign15(int32 Key);
 	bool OnContractKilled15(class ARDMonster* Monster, bool bHers);
 	void DrawContractMarks15(TFunctionRef<void(const FVector2D& AtM, const FString& Name)> Each) const;
+	// ---- the list of 2026-12-17, PR 24 (RDList29u.cpp): books, quests and references to the resistance potions and the wards (979 lore,
+	// SourceArt/list29/lore29.json)
+	/** the books' kinds (items of kind Book; a book's name is "<kind>#<seed>", FindItem takes the part before '#'), each one's subject
+	 *  ("potion", "ward" or "any"), the words by key (each key's alternatives joined by "||") and the numbers by name */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") TArray<FName> Lore29Books;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") TArray<FString> Lore29Subjects;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") TMap<FString, FString> Lore29Text;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") TMap<FString, float> Lore29Num;
+	/** rd.Lore29 (1 by default; 0: no book drawn, no notice, no giver, no lore line, no mark, no cache) */
+	static bool Lore29On();
+	/** a book or a quest: what it names (a component or an essence of a type), its cache's key and its place in this world */
+	struct FLoreEntry29
+	{
+		int32 Key = 0, Seed = 0, Quest = 0, Town = -1;
+		bool bQuest = false, bGiver = false, bWard = false, bBring = false, bPlaced = false;
+		ERDDamageType Type = ERDDamageType::None;
+		FName Thing, Recipe, Book;
+		FVector2D At = FVector2D::ZeroVector;
+		FString Terrain, Where, Biome, Site, Title, Name;
+	};
+	struct FLoreSpot29 { bool bOk = false; FVector2D At = FVector2D::ZeroVector; FString Where, Biome, Site; };
+	struct FLoreLaid29 { FRewardLaid15 Chest, Glow; FLoreEntry29 E; };
+	mutable TMap<int32, FLoreSpot29> LoreSpots29;
+	mutable uint32 LoreSpotsSeed29 = 0;
+	TMap<int32, FLoreLaid29> LoreLaid29;
+	float LoreTickT29 = 0.f;
+	FString LastLoreRead29, LastLoreCache29;
+	float LoreNum29(const TCHAR* Key, float Def) const;
+	FString LoreText29(const FString& Key, uint32 Pick, const TMap<FString, FString>& Tokens) const;
+	int32 FindBookBase29(FName InItem) const;
+	bool IsBook29(FName InItem) const;
+	FName MakeBook29(int32 Base, uint32 Rand, int32 Anchor) const;
+	TArray<FString> LoreBiomes29(ERDDamageType T) const;
+	void LoreThing29(FLoreEntry29& E, uint32 H) const;
+	TMap<FString, FString> LoreTokens29(const FLoreEntry29& E) const;
+	bool BookEntry29(FName InItem, FLoreEntry29& Out, bool bPlace) const;
+	/** a book's title (the inventory's name), its pages (the inventory's words) */
+	FString BookTitle29(FName InItem) const;
+	FString LorePage29(FName InItem) const;
+	bool PlaceLore29(FLoreEntry29& E, const FVector2D& Anchor) const;
+	bool QuestEntry29(int32 Id, FLoreEntry29& Out, bool bPlace) const;
+	FString QuestText29(const FLoreEntry29& E) const;
+	int32 LoreTownHere29() const;
+	int32 AddLoreBoardLines29(TFunctionRef<void(const FString& Act, const FString& Label, const FString& Tag, const FString& Detail, bool bOn, const FString& Arg)> Add) const;
+	/** a town's books today: "temple", "library", "shop" (one a slot, None where the slot has none) */
+	TArray<FName> LoreTownBooks29(const FString& Kind, int32 Day = 0) const;
+	void AddLoreTownLines29(const FString& Kind, TFunctionRef<void(const FString& Act, const FString& Label, const FString& Tag, const FString& Detail, bool bOn, const FString& Arg)> Add);
+	bool TownLore29(FName Act, const FString& Arg);
+	int32 GiverQuest29(const class ARDTownsfolk* T) const;
+	FString WildLoreTalk29(class ARDTownsfolk* T);
+	void AddLoreQuestLines29(TArray<FString>& Out) const;
+	/** a book read from the inventory: recorded, its place marked in the wilds' world (kept, not used up) */
+	bool ReadBook29(FName InItem);
+	bool BookRead29(FName InItem) const;
+	void LoreWanted29(TFunctionRef<void(const FLoreEntry29& E)> Each) const;
+	void DrawLoreMarks29(TFunctionRef<void(const FVector2D& AtM, const FString& Name)> Each) const;
+	FName LoreReward29(const FLoreEntry29& E) const;
+	TArray<FName> LoreThings29(const FLoreEntry29& E) const;
+	void LayLoreCache29(const FLoreEntry29& E);
+	void TickLore29(float Dt, const FVector& Her);
+	void LoreFirst29(const FVector& From, float& Best, int32& Kind, int32& Id) const;
+	FString LoreDescribe29(int32 Id) const;
+	FString OpenLoreCache29(int32 Id);
+	/** a dungeon shelf's book (None: none), on a stream of its own */
+	FName LoreShelfBook29(FIntPoint Section, int32 Index) const;
+	/** tests: a book given her ("<kind>#<seed>": the kind's index, its draw, its anchor town (15: a town by its hash)); read through the
+	 *  inventory's use */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List29") FString TestGiveBook29(int32 InBase, int32 InRand, int32 InTown);
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List29") bool TestReadBook29(FName InItem);
+	/** tests: "key|title|type|thing|recipe|placed|x m|y m|where|biome|site|read|ward|opened" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") FString GetLoreBook29(FName InItem) const;
+	/** tests: "id|title|type|thing|bring|ward|x m|y m|where|biome|reward|taken|opened" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") FString GetLoreQuest29(int32 Id) const;
+	/** tests: the marks the maps draw, "key|x m|y m|name" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") TArray<FString> GetLoreMarks29() const;
+	/** tests: a cache, "laid|x m|y m|z cm|opened|things (comma)" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") FString GetLoreCache29(int32 Key) const;
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List29") FString TestOpenLoreCache29(int32 Key);
+	/** tests: the board's notices of the town she is in, "slot|id|offered/taken/done|title|x m|y m|where" ("slot|id|none": not placed) */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") TArray<FString> GetLoreBoard29() const;
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List29") bool TestTakeLoreQuest29(int32 Id);
+	/** tests: N shelves' draws: {shelves, books, books through ShelfLootOf, bad} */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") TArray<int32> TestLoreShelves29(int32 N) const;
+	/** tests: a town's books over days 1..Days (0: today's), "day|slot|name|title|found" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") TArray<FString> TestLoreTownBooks29(const FString& Kind, int32 Days) const;
+	/** tests: a role's pool where she stands, "n|<lore lines>|<pool>", then the lore lines in it */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") TArray<FString> TestLoreRoleLines29(ERDTownRole InRole) const;
+	/** tests: the wild people within RadiusM of her: "n|<people>|<givers>", then "id|x m|y m|z cm|taken|opened|quest's title|their title" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") TArray<FString> TestLoreGivers29(float RadiusM) const;
+	/** tests: a number of lore29.json's set (its old value, -1: none) */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List29") float TestSetLoreNum29(const FString& Key, float Value);
+	/** tests: "<the last book read>|<the last cache opened: key|things>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") FString GetLastLore29() const;
+	/** tests: every book read, quest taken and cache opened forgotten, the caches laid taken away */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List29") void TestForgetLore29();
 	/** tests: every board's contracts (see RDList15l.cpp), and a contract's beast while it is out */
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List15") TArray<FString> GetContracts15() const;
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List15") class ARDMonster* GetContractBeast15(int32 Id) const;

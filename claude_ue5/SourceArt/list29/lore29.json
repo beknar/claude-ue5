@@ -1,0 +1,198 @@
+{
+  "_note": "The list of 2026-12-17, PR 24 (docs/improvements29_plan.md, its review's 5th finding): books, quests and references to the resistance potions and the wards. 979 lore writes it on every map of its 'maps' (after 979 potions and 979 wards, and after every stage that writes the role lines: 914 lines, 882, the cities' stages): the books' kinds as items of kind Book (weight 0: drawn only by their own rules), the generator's Lore29Books / Lore29Subjects, Lore29Text (each key's alternatives joined by '||') and Lore29Num, and the role lines' references as RoleLines entries whose ExceptTown holds 'lore29' (an earlier run's taken out by it). C++ RD/RDList29u.cpp. Tokens in the text: {book} the book's kind, {thing} / {Thing} the component or essence it names, {type} / {Type} its damage type, {terrain} the regions it grows in, {where} the exact place, {site} a structure's name, {biome} the region at the place, {km} {dir} {town} the place from the nearest town, {recipe} a recipe, {reward} a quest's reward, {count} how many.",
+  "maps": ["brokenspire", "mistward_castle", "vel_morrath", "war_engine", "sewers", "kethrys_spire", "heaven_fortress", "caves", "martial_arts"],
+  "books": [
+    {"name": "Herbalist's Notebook", "subject": "potion", "icon": "tome", "looks": "a herbalist's notebook, its pages stained green: it names a herb of the ward potions and the very spot where it was found. Read it (Enter, A) to mark the spot on the wilds' map"},
+    {"name": "Wanderer's Herbal", "subject": "potion", "icon": "tome", "looks": "a traveller's herbal, sketches pressed between its pages: it names a herb of the ward potions and where it grows. Read it (Enter, A) to mark the spot on the wilds' map"},
+    {"name": "Runecutter's Journal", "subject": "ward", "icon": "tome", "looks": "a runecutter's journal, its margins scratched with sigils: it names an essence for the wards and where it was gathered. Read it (Enter, A) to mark the spot on the wilds' map"},
+    {"name": "Pilgrim's Account", "subject": "any", "icon": "tome", "looks": "a pilgrim's account of the roads beyond the walls: it tells of something hidden out in the wilds. Read it (Enter, A) to mark the spot on the wilds' map"}
+  ],
+  "numbers": {
+    "shelf_chance": 0.12,
+    "temple_chance": 0.6,
+    "library_chance": 0.75,
+    "shop_chance": 0.5,
+    "shop_books": 1,
+    "ring_min_m": 1500,
+    "ring_max_m": 9000,
+    "far_max_m": 40000,
+    "town_clear_m": 900,
+    "site_near_m": 1200,
+    "site_offset_m": 30,
+    "tries": 96,
+    "cache_reach_cm": 280,
+    "lay_m": 300,
+    "drop_m": 450,
+    "book_recipe_share": 0.3,
+    "component_min": 2,
+    "component_max": 4,
+    "board_slots": 2,
+    "giver_share": 0.12,
+    "quest_bring_share": 0.5,
+    "quest_recipe_share": 0.35,
+    "bring_count": 3
+  },
+  "text": {
+    "title.Herbalist's Notebook": ["{book}: on {thing}", "{book}: the {type} herbs", "{book} of a woman who sought {thing}"],
+    "title.Wanderer's Herbal": ["{book}: {thing} and where to find it", "{book}: of {terrain}", "{book}, its {type} pages"],
+    "title.Runecutter's Journal": ["{book}: the {type} essence", "{book}: on {thing}", "{book} of a cutter of {type} runes"],
+    "title.Pilgrim's Account": ["{book}: a road through {biome}", "{book}: what I left by the way", "{book}: the {type} that guards"],
+    "page.potion.open": [
+      "Against {type} there is no surer herb than {thing}. Steeped in a Ward Draught it turns the worst of it aside.",
+      "{Thing} is the root of every ward against {type}. The apothecaries buy it dried and pay too little for it.",
+      "My grandmother brewed {thing} for the soldiers who marched against {type}. Few came home without it."
+    ],
+    "page.ward.open": [
+      "{Thing} is the essence a runecutter needs to ward a blade or a coat against {type}. Cut into a blank, it holds for good.",
+      "No rune turns {type} aside without {thing}. I have gathered it three times, and bled for it twice.",
+      "A glyph of {thing} bound to a spell keeps {type} off the caster. A rune of it keeps it off the steel."
+    ],
+    "page.terrain": [
+      "It grows only in {terrain}, never in the soft lands near the towns.",
+      "Look for it in {terrain}. Anywhere gentler and it withers.",
+      "The {terrain} are its home; it has never been found in a farmer's field."
+    ],
+    "page.anywhere": [
+      "It grows wherever the land is left alone, far from the walls.",
+      "It is no creature of one region: any wild ground may hide it, if no plough has turned it."
+    ],
+    "page.place": [
+      "I left a cache of it {where}. Dig by the marked stone.",
+      "The best of it I buried {where}, in a chest under a hand of earth.",
+      "Whoever reads this: my store lies {where}. Take it, and use it better than I did."
+    ],
+    "page.noplace": [
+      "Its last page names a place out in the wilds, by landmarks you will only know under the open sky.",
+      "The rest is a description of a place in the wilds: read it again out there, and you will know it."
+    ],
+    "page.recipe": [
+      "With it lies my recipe for the {recipe}, copied fair. I will not need it where I am going.",
+      "I hid my own recipe for the {recipe} there too, wrapped in oilcloth."
+    ],
+    "page.close": [
+      "The mark on your map will lead you. Mind the beasts that guard such places.",
+      "Go armed. The wilds keep what they are given.",
+      "May it ward you better than it warded me."
+    ],
+    "place.site": ["beside the {site}, in the {biome}, {km} km {dir} of {town}"],
+    "place.point": ["in the {biome}, {km} km {dir} of {town}"],
+    "read.wild": ["You read {title}. The place is marked on your map (M): {where}."],
+    "read.dungeon": ["You read {title}: {thing}, against {type}, out in {terrain}. The place will show on the wilds' map once you are out under the sky."],
+    "read.again": ["You read {title} again: {where}. It is on your map (M)."],
+    "read.off": ["The ink has run: you can make nothing of {title}."],
+    "quest.find.title": ["Find the {type} cache", "A lost store of {thing}", "What the {type} hunter hid"],
+    "quest.find.text": [
+      "A gatherer of {thing} never came back. Her store lies {where}. Whatever is in it is yours: the town wants only to know it was found.",
+      "Someone buried {reward} {where}, against {type}. Find it before the beasts dig it up. Keep it."
+    ],
+    "quest.bring.title": ["Bring back {thing}", "{Thing} for the healers", "Gather {thing}"],
+    "quest.bring.text": [
+      "The healers need {thing} against {type}. A gatherer's cache lies {where}: there is {count} of it, and {reward} for your trouble. Keep both: we will buy what you spare.",
+      "{Thing} grows {where}, and a cache was left there with {reward}. Go and gather it: what you find is yours."
+    ],
+    "quest.taken": ["Taken: {title}. The place is marked on your map (M): {where}."],
+    "giver.offer": [
+      "You look like you can handle yourself. Listen: {text}",
+      "I have no coin to give you, only a place. {text}",
+      "My knees will not carry me that far any more. {text}"
+    ],
+    "giver.taken": ["Go well. It is {where}, as I said.", "It is still there, I swear it: {where}."],
+    "board.label": ["Notice: {title}"],
+    "temple.label": ["Take a pilgrim's book from the alms shelf"],
+    "temple.detail": ["The priest nods at a shelf of books the pilgrims leave: \"Take one. They speak of the wilds.\""],
+    "library.label": ["Ask for a book about the wilds"],
+    "library.detail": ["\"Here, take this one. It names a place out there; bring us word if it is true.\""],
+    "shop.detail": ["A notebook a gatherer sold here. It names a place out in the wilds."],
+    "cache.describe": ["open the cache"],
+    "cache.open": ["You open the cache {where}: {things}"],
+    "cache.done": ["The cache is empty: you took what it held."]
+  },
+  "role_lines": [
+    {"role": "Innkeeper", "lines": [
+      "A hunter paid his tab in Ash Root once. Swore it grows only where the ground still smokes, out in the volcanoes.",
+      "Folk who drink Ward Draughts come back from the marshes. Folk who don't, don't.",
+      "There's a pilgrim's book on the shelf behind the bar. Read it if you like; it names a spot out in the wilds.",
+      "The herb-wives say Frost Lichen grows on the tundra and nowhere else. They charge like it grows on the moon.",
+      "Half my rooms go to gatherers in spring. They come in muddy and leave with their packs full of roots."
+    ]},
+    {"role": "Witch", "lines": [
+      "Bog Lily against the rot, Sunpetal against the light that burns. Pick them yourself; mine are spoken for.",
+      "A Volatile Ward guards well and bites back. Brew it with Sulfur Bloom, and never on an empty stomach.",
+      "The runecutters want my Shadecap for their Umbral wards. The pine forests are full of it, if you know where to kneel.",
+      "Storm Moss on the high peaks, Windbell on the moors. Bring me a handful and I'll tell you what else they're good for.",
+      "Every ward has its opposite, dearie. Turn fire aside and the cold finds you twice as easily."
+    ]},
+    {"role": "Monk", "lines": [
+      "Our library keeps the notebooks of the old gatherers. Ask, and you may borrow one.",
+      "A brother wrote down where the Sunpetal grows in the canyons. Most of us only read it; few have walked it.",
+      "The runecutters' journals speak of essences found in far places. Patience finds them sooner than haste.",
+      "We copy the herbals each winter, so the places in them are not forgotten.",
+      "Wisdom is a ward too. But against fire, the brothers still prefer Ash Root."
+    ]},
+    {"role": "Priest", "lines": [
+      "Pilgrims leave their accounts on our alms shelf. Some tell of caches out in the wilds.",
+      "Against the drowned dead in the marshes, carry a ward of Bog Lily. Faith is good; both are better.",
+      "A Dawnlight rune against the dark things. The light does not mind which way it is carried.",
+      "The healers here brew Ward Draughts for the poor. They are always short of herbs."
+    ]},
+    {"role": "Preacher", "lines": [
+      "Repent! And carry a ward against fire, for the volcanoes are not the only hell, but they are the nearest!",
+      "The faithful brew Ward Draughts! The foolish drink plain water and burn!",
+      "It is written in the old herbals: what grows in the dark is a ward against the dark. Go and pick it!"
+    ]},
+    {"role": "Pilgrim", "lines": [
+      "On my way here I passed a gatherer's cache by an old tower. I left it be; I had prayers to say.",
+      "I wrote down every herb I saw on the road. The temple keeps my book now.",
+      "Frost on the tundra, ash in the volcanoes, lilies in the bogs. Every region has its ward, if you look."
+    ]},
+    {"role": "Guard", "lines": [
+      "The captain buys Ward Draughts by the crate before we ride against the fire beasts. Smart woman.",
+      "A merchant swore by his Twin Ward. Two kinds of hurt kept off him at once. Still fell off his horse.",
+      "The board posts notices for gatherers. The healers pay well for what comes back from the wilds.",
+      "If you're headed to the marshes, get a ward against the rot. The bodies out there don't stay down."
+    ]},
+    {"role": "Militia", "lines": [
+      "My sister gathers Ironcap for the wards. Says it grows anywhere the plough hasn't been.",
+      "Read the notices on the board. Somebody always wants herbs from somewhere awful."
+    ]},
+    {"role": "Soldier", "lines": [
+      "We carried runes of Edgesteel on our blades in the last campaign. Took the edge off their blows, too.",
+      "Never march into the mountains without a ward against lightning. Saw what a storm did to the sergeant.",
+      "The old soldiers keep a journal of where they found their essences. Buy one a drink and he might share it."
+    ]},
+    {"role": "Townsfolk", "lines": [
+      "My cousin found a chest of herbs out in the wilds, just where an old book said it would be.",
+      "They say every region grows its own ward. The trick is surviving long enough to pick it.",
+      "The shops sell gatherers' notebooks sometimes. Most are nonsense. Some are not.",
+      "The board's got a new notice about a lost store of herbs. Somebody's going to get rich, or eaten."
+    ]},
+    {"role": "Drunk", "lines": [
+      "I had a map to a whole chest of Ash Root once. Traded it for a drink. Best drink of my life.",
+      "Ward Draught! Ward Draught, she says, as if I need warding! Hic. Against the floor, maybe."
+    ]},
+    {"role": "Refugee", "lines": [
+      "We fled past the marshes. The ones who had Bog Lily lived. The rest... the rest are still out there.",
+      "My mother knew where the Frost Lichen grows. I wrote it down before she died. The temple has the page now."
+    ]},
+    {"role": "Beggar", "lines": [
+      "A copper, and I'll tell you where a herb-wife buried her store. A copper, and the truth.",
+      "I was a gatherer once. Shadecap in the pine forests, Sunpetal in the canyons. Now I gather coppers."
+    ]},
+    {"role": "Templar", "lines": [
+      "The order carries Dawnlight runes into the catacombs. The dead do not like them.",
+      "A ward on the blade and a ward on the shield. The order's way, and the order still stands."
+    ]},
+    {"role": "Worker", "lines": [
+      "The forge-masters cut runes of Cinder into our aprons. Not much, but it saves the skin.",
+      "Somebody left a herbal on the bench. Says Ash Root grows by the lava in the volcanoes. Not a walk I'd take."
+    ]},
+    {"role": "Fisher", "lines": [
+      "Bog Lily grows in the marshes up the coast. The healers pay a fish's weight in silver for it.",
+      "My father kept a book of where things grow along the shore. It's at the temple now, if you can read."
+    ]},
+    {"role": "Sailor", "lines": [
+      "Every captain carries a Ward Draught against the storms. Lightning loves a mast.",
+      "Heard of a cache of Stormglass essence up on the peaks. A runecutter's, left behind when she fell."
+    ]}
+  ]
+}

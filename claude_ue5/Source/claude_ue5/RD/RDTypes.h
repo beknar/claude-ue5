@@ -950,7 +950,10 @@ enum class ERDItemKind : uint8
 	PoisonGuard UMETA(Hidden),
 	LampOil UMETA(Hidden),
 	/** the list of 2026-12-17, PR 22: a resistance potion on her (its terms in its item's name: RDList29s.cpp) */
-	Resist29 UMETA(Hidden)
+	Resist29 UMETA(Hidden),
+	/** the list of 2026-12-17, PR 24 (RDList29u.cpp): a book ("<kind>#<seed>"): read from the inventory, it names a component or an
+	 *  essence and a place in the wilds, marked on her map (kept, not used up) */
+	Book
 };
 
 /** the list of 2026-11-08b's eighth phase (913): the ridable horse: its meshes (her bay, the stable's grey), its clips (made in

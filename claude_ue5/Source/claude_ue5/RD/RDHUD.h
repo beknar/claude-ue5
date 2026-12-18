@@ -73,6 +73,12 @@ public:
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List22") int32 GetTowersDrawn22() const { return TowersDrawn22; }
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List22") int32 GetMiniTowersDrawn22() const { return MiniTowersDrawn22; }
 	int32 TowersDrawn22 = 0, MiniTowersDrawn22 = 0;
+	/** the list of 2026-12-17, PR 24: the books' and quests' places drawn on the wilds' big map last frame ("x|y|name", metres), and on its
+	 *  minimap: inside the disc, and at its edge (a place beyond its reach, the way to it) */
+	TArray<FString> LoreMarksDrawn29;
+	int32 MiniLoreDrawn29 = 0, MiniLoreEdge29 = 0;
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") TArray<FString> GetLoreMarksDrawn29() const { return LoreMarksDrawn29; }
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") FIntPoint GetMiniLoreDrawn29() const { return FIntPoint(MiniLoreDrawn29, MiniLoreEdge29); }
 	/** the list of 2026-12-03 (item 4): the town map's key on the screen last drawn, "x0|y0|x1|y1" as shares of the screen */
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List22") FString GetTownLegendBox22() const { return TownLegendBox22; }
 	FString TownLegendBox22;
