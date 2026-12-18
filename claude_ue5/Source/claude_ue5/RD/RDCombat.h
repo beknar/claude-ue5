@@ -544,6 +544,15 @@ public:
 	void ClearResistTerms29(FName InSource = NAME_None);
 	/** the multiplier the last blow on her took for its type (tests) */
 	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List29") float LastResistMul29 = 1.f;
+	// ---- the list of 2026-12-17, PR 22 (RDList29s.cpp): resistance potions
+	/** a rolled potion drunk: an effect of kind Resist29 with its name, for the generator's Potions29Seconds (the same again renews it) */
+	bool DrinkPotion29(FName InItem);
+	/** the potions' terms on her of a type, added to the resistances (OutPos) and vulnerabilities (OutNeg) (ResistSum29) */
+	void PotionResist29(ERDDamageType InType, float& OutPos, float& OutNeg) const;
+	/** tests: the potion things she carries ("<name>|<count>"), the potions on her ("<name>|<seconds left>"), both taken away */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") TArray<FString> GetPotionsCarried29() const;
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") TArray<FString> GetPotionEffects29() const;
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List29") void ClearPotions29();
 	/** tests: her doubled blows, the Echo slash's echoes, the slashes' kills (Rally, Soulfire) */
 	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List11") int32 CritsDealt = 0;
 	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List11") TMap<FName, int32> CursesCast;

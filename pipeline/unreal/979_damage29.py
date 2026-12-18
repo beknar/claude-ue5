@@ -71,9 +71,31 @@ Run order:
   Run order: blender -b -P pipeline/blender_numpy/flail29.py -- claude_ue5/SourceArt/list29/flail29 and rdc_sound_prep.py first; C++
   first; 979 types, 855, then 979 blunt; then 858, 910, 905, 945 items and 979 types again (an earlier run's blunt items, their bands
   too, are replaced: 910 makes the bands again). Never part of the default.
-C++ first (RDList29m.cpp: rd.Types29, rd.Types29Log; RDList29n.cpp: rd.Resist29, rd.Resist29Log; RDList29w.cpp: rd.Blunt29, rd.Flail29).
-Args: [spells,types,resist,blunt] [<map> ...]   (no argument: spells,types on every map of the game; resist and blunt only when named;
-blunt's maps: random_dungeonmagic_level5 and the game's)"""
+- `potions` (PR 22, C++ RD/RDList29s.cpp: rd.Potions29): on every map of the game (SourceArt/list29/potions29.json's "maps"), the
+  resistance potions:
+  - the three families (the Ward Draught, the Twin Ward, the Volatile Ward) as one item each, copied from its like (a healing potion:
+    kind Healing, amount 0, its seconds, weight 0, no tiers); a potion's roll is in its name ("Ward Draught#fire+12"), never an item of
+    the table;
+  - the twelve components (one a damage type) and the two volatile ones, copied from their like (Frostleaf, 943's; else any component),
+    weight 0, no tiers;
+  - each family's recipe item ("<family> Recipe", teaching it, weight 0) and its recipe (no station of its own: the alchemist's table where
+    the map has tables, as every potion's; parts of any component, a Twin Ward two, a Volatile Ward one and a volatile one);
+  - the generator's tables: Potions29Families, Potions29Components (a component's type, "volatile"), Potions29VolatileBiomes,
+    Potions29Recipes, Potions29Terrain (each biome's types), Potions29Anywhere, Potions29Opposite and the numbers (the range at tiers 1
+    and 30, the cap, the volatile raise, the seconds, the finds' chances).
+  An earlier run's are taken out first, by name; each map is read back. Every one of them is out of every draw of the dungeons and towns
+  by its name (CaveItemAllowed16, RecipeOfTier14), whatever their weights.
+  Run order: after 910, 905, 911, 918, 925, 926, 927 tables, 928 items, 929 items, 937 items, 938 items, 943 items and 945 items (they
+  write the maps' items; 943's Frostleaf is the components' like); run it again after any of them. 910 copies consumables band by band:
+  run 979 potions after it, never before it.
+- `potions_icons <dir>` (PR 22): the pictures of SourceArt/list29/art29_potions.json (rdm4_ui_gen.py / rdm4_ui_cut.py --export <dir>:
+  potion29_<type>.png a bottle a type, potion29c_<name>.png a component) imported as T_RDM4_<key> and put in every map's UIArt; the
+  components given theirs (a rolled potion takes its first type's bottle in the HUD, the families keep their like's picture as a
+  fallback). Those not in the folder are said NOT DONE. Run after `potions`.
+C++ first (RDList29m.cpp: rd.Types29, rd.Types29Log; RDList29n.cpp: rd.Resist29, rd.Resist29Log; RDList29w.cpp: rd.Blunt29, rd.Flail29;
+RDList29s.cpp: rd.Potions29).
+Args: [spells,types,resist,blunt,potions,potions_icons <dir>] [<map> ...]   (no argument: spells,types on every map of the game; resist,
+blunt, potions and potions_icons only when named; blunt's maps: random_dungeonmagic_level5 and the game's)"""
 import os, sys, json, re, gc, unreal
 MAPS = "/Game/RandomDungeon/Maps/"
 GAME_MAPS = ["brokenspire", "mistward_castle", "vel_morrath", "war_engine", "sewers", "kethrys_spire", "heaven_fortress", "caves", "martial_arts"]
@@ -85,6 +107,9 @@ ARGS = sys.argv[1:]
 LEVEL5 = "random_dungeonmagic_level5"          # (979 blunt: the weapons table's own level besides the game's maps)
 PARTS = [p for a in ARGS if a not in GAME_MAPS and a != LEVEL5 for p in a.split(",") if p] or ["spells", "types"]
 ONLY = [a for a in ARGS if a in GAME_MAPS] or GAME_MAPS
+# (979 potions_icons <dir>: the folder is the argument after it, not a part)
+POTION_DIR = next((ARGS[i + 1] for i, a in enumerate(ARGS) if "potions_icons" in a.split(",") and i + 1 < len(ARGS)), None)
+if POTION_DIR: PARTS = [p for p in PARTS if p != POTION_DIR]
 REPORT = []
 TYPES = ["Slash", "Pierce", "Blunt", "Fire", "Cold", "Lightning", "Wind", "Shadow", "Necrotic", "Radiant", "Force", "Psychic"]
 
@@ -866,6 +891,117 @@ def blunt():
     write_table(only={w["name"] for w in rows})
 
 
+# ---------------------------------------------------------------- PR 22: resistance potions
+PJ = json.load(open(os.path.join(SA, "list29", "potions29.json"), encoding="utf-8")) if ("potions" in PARTS or "potions_icons" in PARTS) else None
+PA = json.load(open(os.path.join(SA, "list29", "art29_potions.json"), encoding="utf-8")) if "potions_icons" in PARTS else None
+
+
+def potion_names():
+    fams = [f["name"] for f in PJ["families"]]
+    typed = [c["name"] for c in PJ["components"]]
+    vol = [v["name"] for v in PJ["volatile"]]
+    recs = [f + PJ["recipe_item"]["suffix"] for f in fams]
+    return fams, typed, vol, recs
+
+
+def potions(g):
+    fams, typed, vol, recs = potion_names()
+    mine = set(fams) | set(typed) | set(vol) | set(recs)
+    its = [i for i in g.get_editor_property("items") if str(i.get_editor_property("name")) not in mine]
+    by = {str(i.get_editor_property("name")): i for i in its}
+    def first_of(kind): return next((i for i in its if i.get_editor_property("kind") == kind), None)
+    fb = {"heal": first_of(unreal.RDItemKind.HEALING), "comp": first_of(unreal.RDItemKind.COMPONENT)}
+    borrowed = []
+    def copy_of(like, fallback, what):
+        src = by.get(like)
+        if src is None: src = fb[fallback]; borrowed.append(f"{what} (no {like})")
+        assert src is not None, ("979 potions: no item like", like, "nor any of its kind on this map")
+        d = unreal.RDItemDef(); d.import_text(src.export_text()); return d
+    def plain(d, name, kind, looks, seconds=0.0):
+        for fld, v in (("name", name), ("kind", kind), ("amount", 0.0), ("seconds", float(seconds)), ("weight", 0.0), ("tiers", []),
+                       ("looks", looks), ("buff_kind", unreal.Name("None")), ("buff_amount", 0.0), ("buff_seconds", 0.0),
+                       ("teaches", unreal.Name("None")), ("spell", unreal.Name("None"))):
+            d.set_editor_property(fld, v)
+        return d
+    art = {str(k) for k in g.get_editor_property("ui_art").keys()}
+    added = []
+    for F in PJ["families"]:
+        added.append(plain(copy_of(F["like"], "heal", F["name"]), F["name"], unreal.RDItemKind.HEALING, F["looks"], PJ["seconds"]))
+    for X in PJ["components"] + PJ["volatile"]:
+        d = plain(copy_of(X["like"], "comp", X["name"]), X["name"], unreal.RDItemKind.COMPONENT, X["looks"])
+        k = "potion29c_" + X["name"].lower().replace(" ", "_")
+        if k in art: d.set_editor_property("icon", unreal.Name(k))
+        added.append(d)
+    RI = PJ["recipe_item"]
+    for f in fams:
+        r = unreal.RDItemDef()
+        for fld, v in (("name", f + RI["suffix"]), ("kind", unreal.RDItemKind.RECIPE), ("amount", 0.0), ("seconds", 0.0), ("weight", float(RI["weight"])),
+                       ("tiers", []), ("icon", unreal.Name(RI["icon"])), ("teaches", unreal.Name(f)), ("looks", f"a recipe for the {f.lower()}: brewed at an alchemist's table")):
+            r.set_editor_property(fld, v)
+        added.append(r)
+    g.set_editor_property("items", its + added)
+    # (the recipes: an earlier run's taken out; parts of any component, the volatile ones apart)
+    recs_ = [r for r in g.get_editor_property("recipes") if str(r.get_editor_property("item")) not in set(fams)]
+    for X in PJ["recipes"]:
+        rc = unreal.RDRecipe(); rc.set_editor_property("item", unreal.Name(X["item"])); rc.set_editor_property("tier", 0); rc.set_editor_property("station", unreal.Name("None"))
+        ps = []
+        for lb, any_of, n in X["parts"]:
+            names = typed if any_of == "@components" else vol if any_of == "@volatile" else list(any_of)
+            pt = unreal.RDRecipePart(); pt.set_editor_property("label", lb); pt.set_editor_property("any_of", [unreal.Name(a) for a in names]); pt.set_editor_property("count", int(n))
+            ps.append(pt)
+        rc.set_editor_property("parts", ps); recs_.append(rc)
+    g.set_editor_property("recipes", recs_)
+    # (the generator's tables)
+    terrain = {}
+    for ty, biomes in PJ["terrain"].items():
+        for b in biomes: terrain.setdefault(b, []).append(ty)
+    comps = {c["name"]: c["type"] for c in PJ["components"]}
+    comps.update({v["name"]: "volatile" for v in PJ["volatile"]})
+    fd = PJ["finds"]; rg = PJ["range"]
+    for fld, v in (("potions29_families", [unreal.Name(f) for f in fams]), ("potions29_components", comps),
+                   ("potions29_volatile_biomes", {v["name"]: ";".join(v["biomes"]) for v in PJ["volatile"]}),
+                   ("potions29_recipes", [unreal.Name(r) for r in recs]), ("potions29_terrain", {b: ",".join(t) for b, t in terrain.items()}),
+                   ("potions29_anywhere", ",".join(PJ["anywhere"])), ("potions29_opposite", dict(PJ["opposite"])),
+                   ("potions29_lo1", float(rg["lo"][0])), ("potions29_lo30", float(rg["lo"][1])), ("potions29_hi1", float(rg["hi"][0])), ("potions29_hi30", float(rg["hi"][1])),
+                   ("potions29_cap", float(PJ["cap"])), ("potions29_volatile_raise", float(PJ["volatile_raise"])), ("potions29_seconds", float(PJ["seconds"])),
+                   ("potions29_box_chance", float(fd["box_chance"])), ("potions29_box_potion", float(fd["box_potion"])), ("potions29_recipe_chance", float(fd["recipe_chance"])),
+                   ("potions29_herb_chance", float(fd["herb_chance"])), ("potions29_biome_bias", float(fd["biome_bias"])), ("potions29_volatile_bias", float(fd["volatile_bias"])),
+                   ("potions29_family_weights", unreal.Vector(*[float(x) for x in fd["family_weights"]]))):
+        g.set_editor_property(fld, v)
+    # (read back)
+    have = {str(i.get_editor_property("name")) for i in g.get_editor_property("items")}
+    lost = sorted(n for n in mine if n not in have)
+    rk = [str(r.get_editor_property("item")) for r in g.get_editor_property("recipes") if str(r.get_editor_property("item")) in set(fams)]
+    assert not lost and sorted(rk) == sorted(fams), ("979 potions: read back", lost, rk)
+    assert len(g.get_editor_property("potions29_components")) == len(comps) and len(g.get_editor_property("potions29_terrain")) == len(terrain)
+    return (f"{len(fams)} families, {len(typed)} components, {len(vol)} volatile, {len(recs)} recipe items and recipes, {len(terrain)} biomes' terrain"
+            + (f"; copied from another of their kind: {borrowed}" if borrowed else ""))
+
+
+def potions_icons(folder):
+    assert folder and os.path.isdir(folder), ("979 potions_icons <dir>: the folder of rdm4_ui_cut.py --export's pictures", folder)
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from ui_tex import ui_texture
+    keys = sorted({e["name"] for e in PA["elements"]})
+    tex = {k: ui_texture(os.path.join(folder, f"{k}.png"), "/Game/RandomDungeon/UI", f"T_RDM4_{k}") for k in keys if os.path.exists(os.path.join(folder, f"{k}.png"))}
+    not_done = [k for k in keys if k not in tex]
+    def fn(g):
+        ua = g.get_editor_property("ui_art")
+        for k, t in tex.items():
+            a = unreal.RDUIArt(); a.set_editor_property("texture", t)
+            a.set_editor_property("border", unreal.Vector4(0, 0, 0, 0)); a.set_editor_property("inner", unreal.Vector4(0, 0, 1, 1))
+            ua[unreal.Name(k)] = a
+        g.set_editor_property("ui_art", ua)
+        its = list(g.get_editor_property("items")); n = 0
+        for i in its:
+            k = PA["icons"].get(str(i.get_editor_property("name")))
+            if k and k in tex: i.set_editor_property("icon", unreal.Name(k)); n += 1
+        g.set_editor_property("items", its)
+        return f"{len(tex)} pictures, {n} components given theirs"
+    each(fn, "potions_icons", [m for m in ONLY if m in PJ["maps"]])
+    REPORT.append("979 potions_icons: " + (f"NOT DONE for {len(not_done)}: {', '.join(not_done)}" if not_done else f"all {len(keys)} pictures"))
+
+
 OBJ = {o["id"]: o for o in json.load(open(os.path.join(SA, "object_gallery", "objects.json"), encoding="utf-8"))["objects"]} if "blunt" in PARTS else {}
 
 if "spells" in PARTS: each(add_spells, "spells", ONLY)
@@ -882,6 +1018,12 @@ if "resist" in PARTS:
     les.load_level(MAPS + "mistward_castle")
 if "blunt" in PARTS:
     blunt()
+    les.load_level(MAPS + "mistward_castle")
+if "potions" in PARTS:
+    each(potions, "potions", [m for m in ONLY if m in PJ["maps"]])
+    les.load_level(MAPS + "mistward_castle")
+if "potions_icons" in PARTS:
+    potions_icons(POTION_DIR)
     les.load_level(MAPS + "mistward_castle")
 for r in REPORT: print(r)
 del REPORT

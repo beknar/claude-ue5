@@ -507,7 +507,7 @@ bool ARDDungeonGenerator::SwitchHero(FName Name)
 int32 ARDDungeonGenerator::FindItem(FName Name) const
 {
 	for (int32 I = 0; I < Items.Num(); ++I) if (Items[I].Name == Name) return I;
-	return -1;
+	return FindPotionBase29(Name);          // (the list of 2026-12-17, PR 22: a rolled potion "<family>#<roll>" is its family's item)
 }
 
 FString ARDDungeonGenerator::ArmourRefusal(const FRDItemDef& It, const FString& Label) const
