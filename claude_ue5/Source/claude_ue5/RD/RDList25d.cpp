@@ -905,7 +905,9 @@ void ARDSquare24::TickProcession25(FRDSqEvent24& E, float Dt)
 			if (bHeld) ++ProcHolds25;
 			else if (ProcS25[K] > Floor) ProcS25[K] = FMath::Max(ProcS25[K] - RDL25dWalk * Dt, Floor);
 			MoveTo(*F, ProcWay25(ProcS25[K]), K);
-			if (ProcS25[K] <= -ProcDepth25 + 1.f && FVector::Dist2D(F->Pos, ProcWay25(-ProcDepth25)) < 20.f) { ProcSt25[K] = 2; F->Line.Reset(); }
+			// (PR #281's review: with rd.Smooth29 a standing walker keeps its line only past 30 cm (MoveTo), so one that stopped 20 to 30 cm short
+			// of the end never came within 20 and stood in the doorway; its end is the stand margin then)
+			if (ProcS25[K] <= -ProcDepth25 + 1.f && FVector::Dist2D(F->Pos, ProcWay25(-ProcDepth25)) < (RDSmooth29On() ? 32.f : 20.f)) { ProcSt25[K] = 2; F->Line.Reset(); }
 			Next = K;
 		}
 	}
