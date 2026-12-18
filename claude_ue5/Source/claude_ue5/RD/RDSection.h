@@ -17,6 +17,7 @@ class UStaticMeshComponent;
 class UPointLightComponent;
 class UMaterialInterface;
 struct FRDWanderWay25;          // (RDList25h.h)
+struct FRDEdge29Job;            // (RDList29e.cpp)
 
 /** the list of 2026-12-03 (the second), PR 1: rd.Pews23 (RDList23a.cpp) */
 bool RDPews23();
@@ -1681,6 +1682,27 @@ public:
 	/** the paints made, by "<kind>#<slot>#<colour>" */
 	TMap<FString, TWeakObjectPtr<class UMaterialInstanceDynamic>> Paints27;
 	class UMaterialInterface* Paint27(FName Kind, int32 Slot, int32 Colour);
+	// ---- the list of 2026-12-17, PR 6 (RDList29e.cpp, rd.EdgeBlend29): the town's drawn ground outside its wall eased into the wilds' ground.
+	// The town ground's triangles outside the wall are drawn by a band of the same vertices in the wilds' material, its vertex data the town's
+	// look at the wall and the world's own sample at the section's edge; the town ground keeps every vertex, only its index buffer changes
+	/** the generator's wild tick: the band made once the town is built and the world ready (sampled on the thread pool), switched by
+	 *  rd.EdgeBlend29 */
+	void TickEdge29();
+	/** the band shown and the town ground's triangles under it taken out (true), or the town ground whole and the band hidden */
+	void ApplyEdge29(bool bOn);
+	/** the band let go (its ground gone or built again) */
+	void ResetEdge29();
+	TWeakObjectPtr<class UProceduralMeshComponent> Edge29Ground, Edge29Band;
+	TSharedPtr<FRDEdge29Job, ESPMode::ThreadSafe> Edge29Job;
+	/** the town ground's index buffer whole and without the band's triangles */
+	TArray<uint32> Edge29Full, Edge29Cut;
+	/** each town ground vertex's weight in the band (0 the wall's foot, 1 the section's edge), -1 not in it */
+	TArray<float> Edge29S;
+	/** 0 waiting, 1 sampling, 2 made, 3 none (Edge29Why) */
+	int32 Edge29State = 0, Edge29Verts = 0, Edge29Tris = 0, Edge29Samples = 0, Edge29Water = 0;
+	double Edge29Ms = 0.0, Edge29Look = 0.0;
+	bool bEdge29Shown = false;
+	FString Edge29Why;
 private:
 	/** the list of 2026-11-27's fourth phase (RDList18c.cpp): the square's stands' designs (by the stand's place), matched once a town */
 	void PickStalls18();
