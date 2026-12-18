@@ -28,7 +28,7 @@ namespace
 			FMemoryReader R(Bytes, true);
 			FObjectAndNameAsStringProxyArchive Ar(R, true); Ar.ArIsSaveGame = true; Ar.ArNoDelta = true;
 			// (a save made before the caves' records holds none of them: the session's own must not stay (PR #121's review))
-			GI->LiftedRelics16.Reset(); GI->LostBladeCaves16.Reset(); GI->DrownedCaves16.Reset(); GI->Paintings16.Reset(); GI->PaintingsApplied16.Reset(); GI->KnownCaves16.Reset(); GI->CaveMaps16.Reset(); GI->ContractsInCave16.Reset(); GI->RescuedTravellers16.Reset(); GI->CaveMouthsAttuned16.Reset(); GI->TowerKeys16.Reset(); GI->TowersClimbed16.Reset(); GI->TowerChests16.Reset(); GI->TowersFound22.Reset();
+			GI->LiftedRelics16.Reset(); GI->LostBladeCaves16.Reset(); GI->DrownedCaves16.Reset(); GI->Paintings16.Reset(); GI->PaintingsApplied16.Reset(); GI->KnownCaves16.Reset(); GI->CaveMaps16.Reset(); GI->ContractsInCave16.Reset(); GI->RescuedTravellers16.Reset(); GI->CaveMouthsAttuned16.Reset(); GI->TowerKeys16.Reset(); GI->TowersClimbed16.Reset(); GI->TowerChests16.Reset(); GI->TowersFound22.Reset(); GI->LoreBooks29.Reset(); GI->LoreQuests29.Reset(); GI->LoreCaches29.Reset();
 			GI->Serialize(Ar);
 		}
 		else
@@ -205,6 +205,8 @@ void URDSaveGame::DropOldWorld(URDGameInstance* GI, int32 FromVersion)
 	// (the list of 2026-12-14, PR 4's review: the caves' and towers' state of lists 16 and 22, kept by the old world's places and cells: an
 	// attuned mouth's id was put back into WildFound every tick (RDCave16h.cpp), and the towers and caves stand elsewhere now)
 	GI->CaveMouthsAttuned16.Reset(); GI->TowerKeys16.Reset(); GI->TowersClimbed16.Reset(); GI->CaveMaps16.Reset(); GI->RescuedTravellers16.Reset(); GI->ContractsInCave16.Reset(); GI->TowersFound22.Reset();
+	// (the list of 2026-12-17, PR 24: the quests' ids are the old world's towns and cells; the books read stay, their places move with the world)
+	GI->LoreQuests29.Reset(); GI->LoreCaches29.RemoveAll([](int32 K) { return K >= 0x20000000; });
 	GI->ReturnAt = FVector::ZeroVector; GI->ReturnTown.Reset(); GI->ForgetTower24();          // (a load in the tower builds it from its default seed (PR #131's review))
 	GI->bOldWorld = true;
 	UE_LOG(LogRDSave, Log, TEXT("RDSAVE a save of the world's version %d (now %d): its wild state dropped (%d counters)"), FromVersion, WorldVersion, Gone.Num());

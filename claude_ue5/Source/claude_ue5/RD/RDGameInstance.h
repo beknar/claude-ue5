@@ -289,6 +289,12 @@ public:
 	UPROPERTY(SaveGame, BlueprintReadOnly, Category = "RandomDungeon|List15") TArray<FString> MetPeople15;
 	/** the sixteenth phase: the waystones she has lit (their ids) */
 	UPROPERTY(SaveGame, BlueprintReadOnly, Category = "RandomDungeon|List15") TArray<int32> WaystonesLit15;
+	/** the list of 2026-12-17, PR 24 (RDList29u.cpp): the books she has read (their names), the quests she has taken (their ids: a board's
+	 *  0x20000000 | town x 16 + slot, a wild giver's 0x40000000 | its cell), the caches she has opened (a book's key, under 0x20000000, or a
+	 *  quest's id). An old save loads with none */
+	UPROPERTY(SaveGame, BlueprintReadOnly, Category = "RandomDungeon|List29") TArray<FString> LoreBooks29;
+	UPROPERTY(SaveGame, BlueprintReadOnly, Category = "RandomDungeon|List29") TArray<int32> LoreQuests29;
+	UPROPERTY(SaveGame, BlueprintReadOnly, Category = "RandomDungeon|List29") TArray<int32> LoreCaches29;
 	/** the eighteenth phase: a packaged game's run of the wilds (-RDTownGo=horse, village, cavetower; RDList15q.cpp): its way, its step, when
 	 *  it goes on, and what it carries between its steps (not saved) */
 	FString Go15, Go15Name;

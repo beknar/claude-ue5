@@ -1127,6 +1127,7 @@ bool URDCombatComponent::UseItem(FName Name)
 	const FString Lb = RDItemLabel(Name);
 	if (Generator->PotionFamily29(Name) >= 0) return DrinkPotion29(Name);          // (the list of 2026-12-17, PR 22: a resistance potion drunk for its roll)
 	if (Generator->WardFamily29(Name) >= 0) return SetWard29(Name);          // (the list of 2026-12-17, PR 23: a ward set into the piece in use)
+	if (It.Kind == ERDItemKind::Book) return Generator->ReadBook29(Name);          // (the list of 2026-12-17, PR 24: a book read, kept)
 	if (It.Kind == ERDItemKind::Armour) return WearArmour(Name);          // (worn, not used up)
 	if (Generator->SocketStones16.Contains(Name)) return SetSocket16(Name);          // (the list of 2026-11-22's caves: a socket stone set)
 	if (const int32 Ct = Generator->UseCaveThing16(Name); Ct >= 0) { if (Ct > 0) RemoveItem(Name, 1); return Ct > 0; }          // (phase 16: a cave's map, a fragment)
@@ -1349,6 +1350,8 @@ TArray<FString> URDCombatComponent::GetAllInventoryLines() const
 			const int32 Ix = Generator->FindItem(N);
 			Out.Add(FString::Printf(TEXT("recipe|%s|%d|%d"), *N.ToString(), GetItemCount(N), Ix >= 0 && Generator->KnowsRecipe14(Generator->Items[Ix].Teaches) ? 1 : 0));
 		}
+	// (the list of 2026-12-17, PR 24: books "book|<name>|<count>|<1 read>")
+	for (const FName& N : CarriedOrder) if (KindOf(N) == ERDItemKind::Book) Out.Add(FString::Printf(TEXT("book|%s|%d|%d"), *N.ToString(), GetItemCount(N), Generator && Generator->BookRead29(N) ? 1 : 0));
 	if (Generator && Generator->bHelmetToggle && HasHelmet()) Out.Add(FString::Printf(TEXT("helmet|%d|%s"), bHelmetHidden ? 1 : 0, *WornArmour.ToString()));
 	return Out;
 }
@@ -2102,7 +2105,7 @@ bool URDCombatComponent::UseInventoryEntry()
 		return true;
 	}
 	if (P.Num() >= 2 && (P[0] == TEXT("item") || P[0] == TEXT("armour") || P[0] == TEXT("carried") || P[0] == TEXT("repair") || P[0] == TEXT("component")
-		|| P[0] == TEXT("ring") || P[0] == TEXT("tome") || P[0] == TEXT("shield") || P[0] == TEXT("torch") || P[0] == TEXT("teleport") || P[0] == TEXT("scroll") || P[0] == TEXT("token") || P[0] == TEXT("recipe")))
+		|| P[0] == TEXT("ring") || P[0] == TEXT("tome") || P[0] == TEXT("shield") || P[0] == TEXT("torch") || P[0] == TEXT("teleport") || P[0] == TEXT("scroll") || P[0] == TEXT("token") || P[0] == TEXT("recipe") || P[0] == TEXT("book")))
 	{
 		const bool bOk = UseItem(FName(*P[1]));
 		InventoryCursor = FMath::Clamp(InventoryCursor, 0, FMath::Max(0, GetInventoryLines().Num() - 1));

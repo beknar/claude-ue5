@@ -62,6 +62,10 @@ Steps:
           readied, a second ward refused, a ward and a potion of one type add and stop at 75 %, 200 dungeon and town draws with none,
           wild chests with some, the runes at the anvil and the glyphs at the librarian's table crafted at tier 20, a save and a load
           keeping the three, rd.Wards29 0 counting none
+  questmark29 (2026-12-17, PR 24: 979 lore, RD/RDList29u.cpp, rd.Lore29) quests and books that mark an exact place: a book read, its
+          mark at its place (dry, of its thing's terrain), drawn by the big map and the minimap; there, the cache laid on the ground, F
+          opens it (its thing and recipe); a board notice taken, marked, its cache's reward; a wild giver's quest by F; rd.Lore29 0 no
+          marks, no cache, no read
 Writes SourceArt/wilderness/test_<tag>.json and logs "WILDTEST done | <tag> | ok / FAILED | ...". Args: plan tag"""
 import unreal, sys, json, math, os, time
 __keep__ = True
@@ -19332,3 +19336,184 @@ def step_wards29():
 
 
 STEPS["wards29"] = step_wards29
+
+
+def lore29_cache(key):
+    """GetLoreCache29: laid, x m, y m, z cm, opened, its things"""
+    p = str(G["gen"].get_lore_cache29(int(key))).split("|")
+    return {"laid": p[0] == "1", "x": float(p[1]), "y": float(p[2]), "z": float(p[3]), "opened": p[4] == "1", "things": [t for t in p[5].split(",") if t] if len(p) > 5 else []}
+
+
+def lore29_marks(): return [str(l).split("|") for l in G["gen"].get_lore_marks29()]
+
+
+def lore29_visit(key, x, y, rc, tag):
+    """her put 3 m off the place, the cache laid within 20 s (on the ground), named by F's prompt from 1.5 m, opened by F: what it gave
+    (her counts before and after), the mark gone; a picture of it before it is opened"""
+    g = G["gen"]; c = cb()
+    g.wild_put_her(x + 3.0, y); yield from wait_chunks(30, 50); ground_put(x + 3.0, y); yield from rwait(1.0)
+    t0 = time.time()
+    while time.time() - t0 < 20.0 and not lore29_cache(key)["laid"]: yield from rwait(0.5)
+    ca = lore29_cache(key); rc["cache"] = ca
+    if not ca["laid"]: return
+    gz = g.wild_ground_z(V(ca["x"] * 100.0, ca["y"] * 100.0, 0.0))
+    rc["off_ground_cm"] = round(abs(ca["z"] - gz), 1); rc["off_place_m"] = round(math.hypot(ca["x"] - x, ca["y"] - y), 2)
+    ground_put(ca["x"] + 1.5, ca["y"]); yield from rwait(0.6)
+    G["pawn"].set_actor_rotation(unreal.Rotator(0.0, 180.0, 0.0), False); yield from rwait(0.3)
+    rc["prompt"] = describe29()
+    rc["shot"] = (yield from shot_wait13(f"questmark29_{tag}")) is not None
+    before = {t: c.get_item_count(t) for t in set(ca["things"])}
+    rc["f"] = f29(); yield from rwait(0.5)
+    rc["got"] = {t: c.get_item_count(t) - before[t] for t in before}
+    rc["want"] = {t: ca["things"].count(t) for t in set(ca["things"])}
+    rc["after"] = lore29_cache(key); rc["marked_after"] = any(m[0] == str(key) for m in lore29_marks())
+    rc["message"] = str(c.get_editor_property("message"))
+
+
+def lore29_ok(rc):
+    return bool(rc.get("cache", {}).get("laid")) and rc.get("off_ground_cm", 999) < 100 and rc.get("off_place_m", 999) < 2.0 \
+        and "cache" in rc.get("prompt", "") and rc.get("f") == "lore29" and rc.get("got") == rc.get("want") and bool(rc.get("want")) \
+        and rc["after"]["opened"] and not rc["after"]["laid"] and not rc["marked_after"]
+
+
+def step_questmark29():
+    """the list of 2026-12-17, PR 24 (RD/RDList29u.cpp, 979 lore, rd.Lore29): "quests should give a reward ... in the wilderness, but
+    should also give the exact location, which can then be found on the map". In the wilds, as the Warrior:
+    - a book given (anchored on Brokenspire) and read: placed, its mark among the map's (GetLoreMarks29) at the book's place; the place
+      on dry land in a region of its thing's terrain (the potions' table) unless its type grows anywhere; the big map open over it draws
+      it (the HUD's GetLoreMarksDrawn29, a picture); from 2 km the minimap shows it at its edge, from 60 m inside the disc;
+    - she goes there: the cache laid within 20 s on the ground at the place, F's prompt names it, F opens it: the book's component or
+      essence (and its recipe where it names one) given, the mark gone;
+    - a board notice of Brokenspire's taken (TestTakeLoreQuest29): marked at its place; there, its cache gives the reward GetLoreQuest29
+      names (a recipe or a rolled potion or ward) and, for a "bring", the component as well;
+    - a wild giver (giver_share at 1 for the step, at a village near Brokenspire): F at them takes their quest ("lore29"), marked; F again
+      is their own talk;
+    - rd.Lore29 0: no marks, the big map draws none, a laid cache taken away, a read refused"""
+    g = G["gen"]; res = {}; quiet(True); conds = {}; given = []; olds = {}
+    hero0 = str(g.get_editor_property("current_hero"))
+    try:
+        yield from wait_ready(90)
+        if len(g.get_editor_property("lore29_books")) == 0: raise RuntimeError("no lore tables on this map: run 979 lore")
+        g.test_forget_lore29()
+        q27_cvar("rd.LoadingCover", 0)
+        tw = list(towns().keys()); bi = tw.index("Brokenspire") if "Brokenspire" in tw else 15
+        terrain = {str(k): [t.strip() for t in str(v).split(",")] for k, v in g.get_editor_property("potions29_terrain").items()}
+        anywhere = [t.strip() for t in str(g.get_editor_property("potions29_anywhere")).split(",") if t.strip()]
+        # ---- a book read: placed and marked
+        book = str(g.test_give_book29(0, 4242, bi)); given.append(book); res["book"] = book
+        g.wild_put_her(900.0, -700.0); yield from wait_chunks(30, 50); ground_put(900.0, -700.0); yield from rwait(1.0)
+        res["read"] = {"used": g.test_read_book29(book), "message": str(cb().get_editor_property("message"))}
+        e = str(g.get_lore_book29(book)).split("|"); res["entry"] = e
+        key, bx, by, btype = int(e[0]), float(e[6]), float(e[7]), e[2]
+        mk = [m for m in lore29_marks() if m[0] == str(key)]; res["mark"] = mk
+        conds["book_placed"] = res["read"]["used"] is True and e[5] == "1" and e[11] == "1"
+        conds["book_marked_at_place"] = len(mk) == 1 and abs(float(mk[0][1]) - bx) < 1.0 and abs(float(mk[0][2]) - by) < 1.0
+        s = sample(bx, by); res["place_sample"] = {k: s[k] for k in ("biome", "water", "road", "lava", "field")}
+        biomes = [b for b, ts in terrain.items() if btype in ts]
+        res["thing_biomes"] = biomes
+        conds["book_in_terrain"] = (s["biome"] in biomes) if biomes else ("NOT MEASURED (its type grows anywhere)" if btype in anywhere else False)
+        conds["book_dry"] = int(s["water"]) == 0 and s["road"] < 0.05 and s["lava"] < 0.05
+        # ---- the big map over it, the minimap from 2 km and 60 m
+        hud = G["pc"].get_hud()
+        yield from mtp29_view(bx, by)
+        yield from rwait(0.6)
+        res["map_drawn"] = [str(l) for l in hud.get_lore_marks_drawn29()]
+        res["map_shot"] = (yield from shot_wait13("questmark29_map")) is not None
+        g.set_map_open(False); yield from rwait(0.4)
+        conds["map_draws_it"] = any(abs(float(l.split("|")[0]) - bx) < 2 and abs(float(l.split("|")[1]) - by) < 2 for l in res["map_drawn"])
+        mini = {}
+        for nm, d in (("far", 2000.0), ("near", 60.0)):
+            put_at = None
+            for a in range(0, 360, 30):
+                x_, y_ = bx + d * math.cos(math.radians(a)), by + d * math.sin(math.radians(a))
+                if int(sample(x_, y_)["water"]) == 0: put_at = (x_, y_); break
+            if not put_at: continue
+            g.wild_put_her(*put_at); yield from wait_chunks(20, 30); ground_put(*put_at); yield from rwait(1.0)
+            p_ = hud.get_mini_lore_drawn29(); mini[nm] = {"inside": p_.x, "edge": p_.y}
+        res["minimap"] = mini
+        conds["minimap_edge_far"] = mini.get("far", {}).get("edge", 0) >= 1 and mini.get("far", {}).get("inside", 1) == 0
+        conds["minimap_inside_near"] = mini.get("near", {}).get("inside", 0) >= 1
+        # ---- there: the cache
+        rc = {}; yield from lore29_visit(key, bx, by, rc, "book"); res["book_cache"] = rc
+        conds["book_cache"] = lore29_ok(rc)
+        thing = e[3]; recipe = e[4] if e[4] != "None" else ""
+        conds["book_gives_thing"] = rc.get("got", {}).get(thing, 0) >= 1 and (not recipe or rc.get("got", {}).get(recipe, 0) == 1)
+        # ---- a board notice of Brokenspire's
+        board = [str(l).split("|") for l in g.get_lore_board29()]; res["board"] = board
+        offer = next((b for b in board if len(b) > 2 and b[2] == "offered"), None)
+        if offer:
+            qid = int(offer[1]); res["quest"] = str(g.get_lore_quest29(qid)).split("|")
+            res["took"] = g.test_take_lore_quest29(qid)
+            q = res["quest"]; qx, qy = float(q[6]), float(q[7])
+            mk = [m for m in lore29_marks() if m[0] == str(qid)]; res["quest_mark"] = mk
+            conds["quest_marked"] = res["took"] is True and len(mk) == 1 and abs(float(mk[0][1]) - qx) < 1.0 and abs(float(mk[0][2]) - qy) < 1.0
+            conds["quest_window"] = any(str(l).startswith(f"lore29:{qid}|") for l in g.get_quest_lines())
+            rq = {}; yield from lore29_visit(qid, qx, qy, rq, "board"); res["quest_cache"] = rq
+            conds["quest_cache"] = lore29_ok(rq)
+            reward = q[10] if q[10] != "None" else ""
+            conds["quest_reward"] = (bool(reward) and rq.get("got", {}).get(reward, 0) >= 1 and (q[4] == "0" or rq.get("got", {}).get(q[3], 0) >= 1)) \
+                or (not reward and rq.get("got", {}).get(q[3], 0) >= 1)
+            given += [t for t in rq.get("got", {})]
+        else: conds["quest_marked"] = conds["quest_cache"] = f"NOT MEASURED (no notice offered: {board})"
+        given += [t for t in rc.get("got", {})]
+        # ---- a wild giver at a village near Brokenspire
+        olds["giver_share"] = g.test_set_lore_num29("giver_share", 1.0)
+        gv = {}
+        try:
+            vill = sorted([p for p in places_near(0, 0, 25000) if p["kind"] == "village"], key=lambda p: math.hypot(p["x"], p["y"]))[:4]
+            for v in vill:
+                g.wild_put_her(v["x"], v["y"]); yield from wait_chunks(30, 50); ground_put(v["x"], v["y"]); yield from rwait(3.0)
+                ls = [str(l).split("|") for l in g.test_lore_givers29(250.0)]
+                gs = [l for l in ls[1:] if l[4] == "0"]
+                gv.setdefault("seen", []).append({"village": v["name"], "n": ls[0] if ls else None})
+                if not gs: continue
+                gid, gx_, gy_ = int(gs[0][0]), float(gs[0][1]), float(gs[0][2])
+                ground_put(gx_ + 1.2, gy_); yield from rwait(0.5)
+                gv["giver"] = gs[0]; gv["f"] = f29(); gv["message"] = str(cb().get_editor_property("message"))
+                gv["marked"] = any(m[0] == str(gid) for m in lore29_marks())
+                yield from rwait(0.5); ground_put(gx_ + 1.2, gy_); yield from rwait(0.3)
+                gv["f_again"] = f29()
+                break
+        finally:
+            g.test_set_lore_num29("giver_share", olds.pop("giver_share"))
+        res["giver"] = gv
+        conds["giver_quest"] = (gv.get("f") == "lore29" and gv.get("marked") is True and gv.get("f_again") != "lore29") if "giver" in gv \
+            else f"NOT MEASURED (no giver at {len(gv.get('seen', []))} villages)"
+        # ---- rd.Lore29 0
+        b2 = str(g.test_give_book29(1, 777, bi)); given.append(b2)
+        g.test_read_book29(b2)
+        e2 = str(g.get_lore_book29(b2)).split("|"); k2, x2, y2 = int(e2[0]), float(e2[6]), float(e2[7])
+        g.wild_put_her(x2 + 3.0, y2); yield from wait_chunks(30, 50); ground_put(x2 + 3.0, y2)
+        t0 = time.time()
+        while time.time() - t0 < 20.0 and not lore29_cache(k2)["laid"]: yield from rwait(0.5)
+        off = {"laid_on": lore29_cache(k2)["laid"]}
+        q27_cvar("rd.Lore29", 0); yield from rwait(1.5)
+        off["marks"] = len(lore29_marks()); off["laid_off"] = lore29_cache(k2)["laid"]
+        yield from mtp29_view(x2, y2); yield from rwait(0.6)
+        off["map_drawn"] = len(hud.get_lore_marks_drawn29()); g.set_map_open(False)
+        off["read"] = g.test_read_book29(b2)
+        res["off"] = off
+        conds["off_none"] = off["laid_on"] and off["marks"] == 0 and not off["laid_off"] and off["map_drawn"] == 0 and off["read"] is False
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        try: q27_cvar("rd.Lore29", 1); q27_cvar("rd.LoadingCover", 1); G["gen"].set_map_open(False)
+        except Exception: pass
+        try:
+            for k, v in olds.items():
+                if v >= 0: G["gen"].test_set_lore_num29(k, v)
+            c_ = cb()
+            for b in set(given):
+                if c_: c_.remove_item(b, c_.get_item_count(b))
+            G["gen"].test_forget_lore29()
+            if hero0 and str(G["gen"].get_editor_property("current_hero")) != hero0: G["gen"].switch_hero(hero0); yield from rwait(1.0); refresh()
+        except Exception: pass
+        quiet(False)
+    conds["no_error"] = "error" not in res
+    res["failed"] = [k for k, v in conds.items() if v is not True and not (isinstance(v, str) and v.startswith("NOT MEASURED"))]
+    res["conds"] = conds
+    step_result("questmark29", not res["failed"], **res)
+
+
+STEPS["questmark29"] = step_questmark29
