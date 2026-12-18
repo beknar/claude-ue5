@@ -78,6 +78,11 @@ namespace
 	float RDJ24Yaw(const FVector& D) { return FMath::RadiansToDegrees(FMath::Atan2(D.Y, D.X)); }
 }
 
+// (the list of 2026-12-17, PR 2 (RDList29a.cpp): a wall piece with posts set on the ground, its height squeezed under the eaves; false: its
+// posts cannot stand there (OutWhy))
+bool RDAwningStand29(const ARDDungeonGenerator* G, const ARDSection* S, const AActor* Self, FName Piece, float Yaw, const FVector& WallAt, int32 Storeys,
+	TFunctionRef<bool(const FVector&)> FootFree, FVector& InOutAt, FVector& OutScale, FString& OutWhy);
+
 bool RDClutter24On() { return CVarRDClutter24.GetValueOnGameThread() != 0; }
 bool RDAnimals24On() { return CVarRDAnimals24.GetValueOnGameThread() != 0; }
 bool RDSquareLifeSound24On() { return CVarRDSquareSound24.GetValueOnGameThread() != 0; }
@@ -713,8 +718,14 @@ void ARDSquareLife24::LayClutter()
 				const FName Pc = Vs[(int32)(Next() % (uint32)Vs.Num())];
 				const FRDPiece* P = G->Piece(Pc);
 				const float Depth = P ? P->Size.X * 0.5f : 40.f;
-				const FVector At = Ground(WAt[Wi]) + WOut[Wi] * (K.Out + (K.Out > 0.f ? 0.f : Depth + 12.f)) + FVector(0, 0, K.Z);
-				AddWant(FName(K.Name), Pc, At, FRotator(0.f, RDJ24Yaw(WOut[Wi]), 0.f), FVector(1.f), 0.f, 5, false, 0.f);
+				FVector At = Ground(WAt[Wi]) + WOut[Wi] * (K.Out + (K.Out > 0.f ? 0.f : Depth + 12.f)) + FVector(0, 0, K.Z);
+				// (the list of 2026-12-17, PR 2: a piece with posts of its own stands on them, its top under the eaves; its feet off what the
+				// flat things keep off and off the solid pieces (RDList29a.cpp; rd.Awning29 0 hangs it at its height as before))
+				FVector Sc29(1.f); FString Why29;
+				if (!RDAwningStand29(G, S, this, Pc, RDJ24Yaw(WOut[Wi]), WAt[Wi], B.Storeys,
+					[&](const FVector& Foot29) { return S->Clutter24Why(Foot29, 15.f, true).IsEmpty() && ApartFrom(Foot29, 15.f, true); }, At, Sc29, Why29))
+				{ Refuse(Why29); continue; }
+				AddWant(FName(K.Name), Pc, At, FRotator(0.f, RDJ24Yaw(WOut[Wi]), 0.f), Sc29, 0.f, 5, false, 0.f);
 				++Made;
 			}
 		}
