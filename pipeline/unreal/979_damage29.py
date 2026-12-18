@@ -71,9 +71,25 @@ Run order:
   Run order: blender -b -P pipeline/blender_numpy/flail29.py -- claude_ue5/SourceArt/list29/flail29 and rdc_sound_prep.py first; C++
   first; 979 types, 855, then 979 blunt; then 858, 910, 905, 945 items and 979 types again (an earlier run's blunt items, their bands
   too, are replaced: 910 makes the bands again). Never part of the default.
+- `bluntclips` (PR 18): every hero's blunt clips (blender_numpy/blunt29_clips.py through tripo_build.py, one run a hero: its
+  docstring) imported onto her skeleton and put on the blunt weapons' fits on random_dungeonmagic_level5 and every map of the game:
+  - the clips: claude_ue5/SourceArt/list29/blunt29_clips/<tag>/ (the Warrior's, the Warlock's and the Mage's FBX as 855 and 918
+    casts3 take theirs; the Rogue's, the Summoner's and the Martial Artist's GLB through Interchange at 24 a second, as their
+    bodies came in) into /Game/RandomDungeon/Blunt29/Anims/<tag>/AS_<tag>_B29_<clip>, the root locked; the Rogue's and the
+    Summoner's cloak hung in them (hero_rigs.hang_cloak); each clip's hit and keys from SourceArt/list29/blunt29_clips.json;
+  - the fits: every blunt29 item's (a band's too) fit by her type: a mace, a hammer or a flail the one-handed set (B29_Smash,
+    B29_Swing, B29_Thrust), a maul or a staff the two-handed set (B29_Smash2H, B29_Swing2H, B29_Thrust2H): its attacks, starts,
+    ends (the follow-through held 0.15 s), hit times, its play rate again (979 blunt's rule) and its grip made again from her own
+    reference pose where the clips hold it (855's two-handed hold: the frame's x along her thumb's way leaning 25 degrees toward
+    the forearm, its y the fingers' way, at the palm point) and the weapon's measured frame (weapon_frames.json, kind "blunt");
+  - the Mage's, the Summoner's and the Martial Artist's staff fits that 979 blunt deferred: the Warlock's fit of the item copied,
+    her own flinch and death (her hero's first weapon with them), the two-handed set and her grip;
+  - a hero with no clips in the json, a hero not on a map, a fit with no frame: said in the report.
+  Run order: the six heroes' Blender runs first; then after 979 blunt (which copies the fits from their likes again: run bluntclips
+  after every 979 blunt); then 858, 910, 905, 945 items and 979 types as for blunt (910 copies the fits into the bands).
 C++ first (RDList29m.cpp: rd.Types29, rd.Types29Log; RDList29n.cpp: rd.Resist29, rd.Resist29Log; RDList29w.cpp: rd.Blunt29, rd.Flail29).
-Args: [spells,types,resist,blunt] [<map> ...]   (no argument: spells,types on every map of the game; resist and blunt only when named;
-blunt's maps: random_dungeonmagic_level5 and the game's)"""
+Args: [spells,types,resist,blunt,bluntclips] [<map> ...]   (no argument: spells,types on every map of the game; resist, blunt and
+bluntclips only when named; blunt's and bluntclips' maps: random_dungeonmagic_level5 and the game's)"""
 import os, sys, json, re, gc, unreal
 MAPS = "/Game/RandomDungeon/Maps/"
 GAME_MAPS = ["brokenspire", "mistward_castle", "vel_morrath", "war_engine", "sewers", "kethrys_spire", "heaven_fortress", "caves", "martial_arts"]
@@ -866,6 +882,172 @@ def blunt():
     write_table(only={w["name"] for w in rows})
 
 
+# ---------------------------------------------------------------- bluntclips: the list of 2026-12-17, PR 18
+BC_HEROES = {"Warrior": "Warrior3", "Warlock": "DarkCaster", "Rogue": "Rogue", "Mage": "Caster", "Summoner": "Summoner4", "MartialArtist": "MartialArtist"}
+BC_GLB = ("Rogue", "Summoner4", "MartialArtist")          # (bodies that came in through the GLB: 917, 918)
+BC_CLOAK = ("Rogue", "Summoner4")
+BC_SET = {"1H": ["B29_Smash", "B29_Swing", "B29_Thrust"], "2H": ["B29_Smash2H", "B29_Swing2H", "B29_Thrust2H"]}
+BC_AD = "/Game/RandomDungeon/Blunt29/Anims"
+BC_DIR = os.path.join(SA, "list29", "blunt29_clips")
+BC_JSON = os.path.join(SA, "list29", "blunt29_clips.json")
+BC_HOLD = 0.15                                             # (seconds of the held follow-through played before the game blends to her idle)
+APE = unreal.AnimPoseExtensions
+
+
+def bc_skeleton(ch):
+    m = unreal.load_asset(f"/Game/JRPG/Character/SK_JRPG_{ch}") if eal.does_asset_exist(f"/Game/JRPG/Character/SK_JRPG_{ch}") else None
+    sk = m.get_editor_property("skeleton") if m else None
+    return sk.get_path_name().split(".")[0] if sk else f"/Game/JRPG/Character/SK_JRPG_{ch}_Skeleton"
+
+
+def bc_import_glb(src, skel_path, tmp, pipe_name, fps=24):
+    """918's import_clips: the GLB's clips onto an existing skeleton (Interchange, animations only, at the clips' own rate)"""
+    at = unreal.AssetToolsHelpers.get_asset_tools(); PD = "/Game/JRPG/Pipelines"; pp = f"{PD}/{pipe_name}"
+    if eal.does_asset_exist(pp): eal.delete_asset(pp)
+    pipe = at.duplicate_asset(pipe_name, PD, unreal.load_asset("/Interchange/Pipelines/DefaultAssetsPipeline"))
+    cs = pipe.get_editor_property("common_skeletal_meshes_and_animations_properties")
+    cs.set_editor_property("skeleton", unreal.load_asset(skel_path)); cs.set_editor_property("import_only_animations", True)
+    ap = pipe.get_editor_property("animation_pipeline")
+    ap.set_editor_property("use30_hz_to_bake_bone_animation", False); ap.set_editor_property("custom_bone_animation_sample_rate", fps)
+    eal.save_loaded_asset(pipe, only_if_is_dirty=False)
+    params = unreal.ImportAssetParameters(); params.is_automated = True; params.override_pipelines = [unreal.SoftObjectPath(pipe.get_path_name())]
+    mgr = unreal.InterchangeManager.get_interchange_manager_scripted()
+    mgr.import_asset(tmp, unreal.InterchangeManager.create_source_data(src), params)
+
+
+def bc_import_fbx(src, skel_path, tmp):
+    """the clips' FBX onto an existing skeleton (855's and 918 casts3's way)"""
+    o = unreal.FbxImportUI()
+    o.set_editor_property("import_mesh", False); o.set_editor_property("import_as_skeletal", True)
+    o.set_editor_property("mesh_type_to_import", unreal.FBXImportType.FBXIT_ANIMATION)
+    o.set_editor_property("skeleton", unreal.load_asset(skel_path)); o.set_editor_property("import_animations", True)
+    o.set_editor_property("import_materials", False); o.set_editor_property("import_textures", False)
+    t = unreal.AssetImportTask(); t.filename = src; t.destination_path = tmp; t.automated = True; t.replace_existing = True; t.save = True; t.options = o
+    unreal.AssetToolsHelpers.get_asset_tools().import_asset_tasks([t])
+
+
+def bc_clips():
+    """every hero's blunt clips imported: {tag: {"1H"/"2H": [(clip asset, hit s, end s), ...]}}; the json's record per tag"""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import hero_rigs
+    assert os.path.exists(BC_JSON), f"979 bluntclips: no {BC_JSON}: run blender_numpy/blunt29_clips.py through tripo_build.py for every hero first"
+    rec = json.load(open(BC_JSON, encoding="utf-8"))["heroes"]; out = {}
+    for hero, ch in BC_HEROES.items():
+        r = rec.get(ch)
+        if not r: REPORT.append(f"979 bluntclips {hero} ({ch}): NO CLIPS in blunt29_clips.json"); continue
+        d = os.path.join(BC_DIR, ch); skel = bc_skeleton(ch); tmp = f"{BC_AD}/_import_{ch}"
+        if eal.does_directory_exist(tmp): eal.delete_directory(tmp)
+        if ch in BC_GLB:
+            src = os.path.join(d, f"SK_JRPG_{ch}.glb"); assert os.path.exists(src), f"979 bluntclips: no {src}"
+            bc_import_glb(src, skel, tmp, f"PL_{ch}_Blunt29", 24)
+        else:
+            src = os.path.join(d, f"SK_JRPG_{ch}_Clips.fbx"); assert os.path.exists(src), f"979 bluntclips: no {src}"
+            bc_import_fbx(src, skel, tmp)
+        imported = {}
+        for q in eal.list_assets(tmp, recursive=True):
+            x = unreal.load_asset(q.split(".")[0])
+            if isinstance(x, unreal.AnimSequence): imported[x.get_name()] = x
+        got = {}; lines = []
+        for hand, names in BC_SET.items():
+            if not all(n in r["clips"] for n in names): continue
+            row = []
+            for n in names:
+                src_a = next((a for k, a in imported.items() if k.endswith(n)), None)
+                assert src_a, (ch, n, sorted(imported)[:12])
+                dst = f"{BC_AD}/{ch}/AS_{ch}_{n}"
+                if eal.does_asset_exist(dst): eal.delete_asset(dst)
+                eal.rename_asset(src_a.get_path_name().split(".")[0], dst); a = unreal.load_asset(dst)
+                a.set_editor_property("enable_root_motion", False); a.set_editor_property("force_root_lock", True)
+                cloak = hero_rigs.hang_cloak(a, unreal.load_asset(skel), "979 bluntclips") if ch in BC_CLOAK else 0
+                eal.save_loaded_asset(a, False)
+                m = r["clips"][n]; L = round(a.get_play_length(), 3)
+                end = min(L, float(m["keys"]["follow"]) + BC_HOLD)
+                row.append((a, float(m["hit_s"]), end))
+                lines.append(f"{n} {L} s (Blender {m['length_s']}), hit {m['hit_s']}, end {round(end, 3)}" + (f", cloak {cloak} bones" if cloak else ""))
+                if abs(L - float(m["length_s"])) > 0.05: REPORT.append(f"979 bluntclips {ch} {n}: LENGTH {L} s against Blender's {m['length_s']}")
+            got[hand] = row
+        imported = None
+        for q in eal.list_assets(tmp, recursive=True): eal.delete_asset(q.split(".")[0])
+        eal.delete_directory(tmp)
+        out[ch] = got
+        REPORT.append(f"979 bluntclips {hero} ({ch}): " + "; ".join(lines))
+    return out
+
+
+def bc_hand_frame(ch):
+    """where a weapon's frame goes in her right hand (hand-bone space), as the clips hold it: 855's two-handed hold from her reference
+    pose (x her thumb's way leaning 25 degrees toward the forearm, y the fingers' way, at the palm point)"""
+    ref = APE.get_reference_pose(unreal.load_asset(bc_skeleton(ch)))
+    bone = lambda n: APE.get_bone_pose(ref, n, unreal.AnimPoseSpaces.WORLD)
+    hand = bone("hand_r"); h = hand.translation; V = unreal.Vector
+    fore = (h - bone("lowerarm_r").translation).normal()
+    th = bone("thumb_01_r").translation - h; along = (bone("middle_01_r").translation - h).normal()
+    th = th - along * th.dot(along); th = (th - fore * th.dot(fore)).normal()
+    import math
+    g = math.radians(25.0); x = (th * math.cos(g) + fore * math.sin(g)).normal(); y = (along - x * along.dot(x)).normal()
+    comp = unreal.Transform(h + fore * 6.5 + V(0, 0, -2.5), ML.make_rot_from_xy(x, y), V(1, 1, 1))
+    return ML.make_relative_transform(comp, hand)
+
+
+def bluntclips_items(B, rows, clips, hand_frames, m):
+    """one map's blunt fits on the clips (bands too), the deferred heroes' fits made"""
+    frames = json.load(open(FRAMES_PATH, encoding="utf-8"))["weapons"]
+    by_mesh = {}
+    for w in rows:
+        fr = frames.get(bkey(w["name"]))
+        if fr and fr.get("kind") == "blunt": by_mesh[fr["mesh"]] = (w, fr)
+    def go(g):
+        heroes = {str(h.get_editor_property("name")): h for h in g.get_editor_property("heroes")}
+        items = list(g.get_editor_property("items")); n_set = n_new = 0; miss = set(); per_hero = {}
+        def fit_to(wd, hero, hand, fr):
+            ch = BC_HEROES.get(hero); cs = clips.get(ch, {}).get(hand)
+            if not cs: miss.add(f"{hero}: no {hand} clips"); return False
+            wd.set_editor_property("attacks", [c[0] for c in cs]); wd.set_editor_property("attack_starts", [0.0] * len(cs))
+            wd.set_editor_property("attack_ends", [c[2] for c in cs]); wd.set_editor_property("hit_times", [c[1] for c in cs])
+            wd.set_editor_property("grip", ML.compose_transforms(ML.invert_transform(frame_tf(fr)), hand_frames[ch]))
+            wd.set_editor_property("hand_bone", "hand_r"); wd.set_editor_property("off_hand_mesh", None)
+            wd.set_editor_property("play_rate", play_rate(wd, max(1, int(wd.get_editor_property("speed_rating")))))
+            per_hero[hero] = per_hero.get(hero, 0) + 1
+            return True
+        for i, it in enumerate(items):
+            if not it.get_editor_property("blunt29"): continue
+            fits = list(it.get_editor_property("weapon_fits"))
+            if not fits: continue
+            mesh = fits[0].get_editor_property("weapon").get_editor_property("mesh")
+            wr = by_mesh.get(mesh.get_path_name().split(".")[0] if mesh else "")
+            if wr is None: miss.add(f"{it.get_editor_property('name')}: no frame for its mesh"); continue
+            w, fr = wr; hand = "1H" if w["type"] in B["one_handed"] else "2H"
+            for f in fits:
+                wd = f.get_editor_property("weapon")
+                if fit_to(wd, str(f.get_editor_property("hero")), hand, fr): f.set_editor_property("weapon", wd); n_set += 1
+            have = {str(f.get_editor_property("hero")) for f in fits}
+            src = next((f for f in fits if str(f.get_editor_property("hero")) == "Warlock"), fits[0])
+            for hero in w.get("who", []):
+                if hero in have or hero not in BC_HEROES: continue
+                h = heroes.get(hero)
+                if h is None: miss.add(f"{hero}: not on the map"); continue
+                wd = unreal.RDWeaponDef(); wd.import_text(src.get_editor_property("weapon").export_text())
+                own = next((x for x in h.get_editor_property("weapons") if x.get_editor_property("get_hit")), None)
+                if own is not None:
+                    wd.set_editor_property("get_hit", own.get_editor_property("get_hit")); wd.set_editor_property("death", own.get_editor_property("death"))
+                else: miss.add(f"{hero}: no weapon of hers with a flinch")
+                wd.set_editor_property("holster_bone", "None"); wd.set_editor_property("off_hand_holster_bone", "None")
+                if not fit_to(wd, hero, hand, fr): continue
+                nf = unreal.RDWeaponFit(); nf.set_editor_property("hero", hero); nf.set_editor_property("weapon", wd); fits.append(nf); n_new += 1
+            it.set_editor_property("weapon_fits", fits); items[i] = it
+        g.set_editor_property("items", items)
+        return f"{n_set} fits on the clips, {n_new} fits made; by hero {dict(sorted(per_hero.items()))}" + (f", MISSING {sorted(miss)}" if miss else "")
+    return go
+
+
+def bluntclips():
+    B = json.load(open(os.path.join(SA, "list29", "blunt29.json"), encoding="utf-8"))
+    rows = [w for w in json.load(open(WT_PATH, encoding="utf-8"))["weapons"] if w["type"] in BLUNT_TYPES]
+    clips = bc_clips()
+    hand_frames = {ch: bc_hand_frame(ch) for ch in clips}
+    for m in BLUNT_ONLY: each(bluntclips_items(B, rows, clips, hand_frames, m), "bluntclips", [m])
+
+
 OBJ = {o["id"]: o for o in json.load(open(os.path.join(SA, "object_gallery", "objects.json"), encoding="utf-8"))["objects"]} if "blunt" in PARTS else {}
 
 if "spells" in PARTS: each(add_spells, "spells", ONLY)
@@ -882,6 +1064,9 @@ if "resist" in PARTS:
     les.load_level(MAPS + "mistward_castle")
 if "blunt" in PARTS:
     blunt()
+    les.load_level(MAPS + "mistward_castle")
+if "bluntclips" in PARTS:
+    bluntclips()
     les.load_level(MAPS + "mistward_castle")
 for r in REPORT: print(r)
 del REPORT
