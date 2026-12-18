@@ -704,6 +704,10 @@ A continent of 150 x 150 km round Brokenspire (300 x 300 km until the list of 20
 - **A picture's control is the same box twice**: a box beside the tree moved with the grass and the clouds (4.6 against the
   tree's 9.0). Picture it shown, hidden and shown again, and judge the change against the two shown.
 
+## The map's teleport to any mark (the list of 2026-12-17's PR 5: `RD/RDList29d.cpp`, `888 maptp29`)
+
+- **A mark's place is not always ground she can stand on**: a lookout and a landmark stand on hilltops and crags; within the rings round them (and 200 m out) no point was dry ground she can stand on, and both were refused ("nothing to stand on"). The search goes out to 1000 m and says how far it went; the test's limit follows that distance, so a far landing is reported, not hidden: read the `searched_m` beside a pass.
+
 ## The forests (the list of 2026-12-14's PR 11: `977 forests`, `RD/RDList28i.cpp`, `888 forest28`)
 
 - **A control must meet what it controls for**: a capsule swept 15 m beside the forest path, to show the sweep meets
@@ -733,3 +737,14 @@ A continent of 150 x 150 km round Brokenspire (300 x 300 km until the list of 20
 - **A whole picture's change hides a small effect among leaves**: two pictures with the mist differed 0.3 to 1.2 grey levels (the leaves' own sway, TSR's jitter), as much as the mist. Take the pictures with the sway and anti-aliasing off, and read the effect in its own boxes on the screen (`j28_fx_boxes`). A box's change is not the effect seen: look at the crop.
 - **A picture without the effect taken after the two with it reads what moved meanwhile** (PR #274's review): the mist's "2.0 levels" were clouds and leaves moving in those seconds. Take a fourth picture with it after, and count half the first against the last as noise (the one without it is half way): the mist then read 1.83 against 1.23, NOT SHOWN, and the shafts plainly seen 2.4 against 0.4.
 - **Where an effect's component stands is not where it is drawn**: the shafts' component is at their middle; a box from it up missed them.
+
+## The marshes wet (the list of 2026-12-17's PR 11: `978 water`, `RD/RDList29j.cpp`, `888 marsh29,waterfx29`)
+
+- **Water dug into the drawn ground alone is under the walked ground**: list 28's marsh pools dipped `Sample`'s height only; round the test's marsh its walked ground stood 0.10 m over the drawn and no pool showed within 120 m. A water's bed goes into `LandHeight` too (the roads, rivers and collision follow it); the test reads the walked ground against the drawn (0.0 m now).
+- **A switch read when the world is made changes nothing in play until it is made again**: `rd.Marsh29` is stamped into `FRDWildWorld`; the test makes the world and its chunks again each way (`SetMarsh29World`), and every cache built from the world keeps what it was built with (the decals' kinds are made again when `bMarsh29` changes).
+- **Alive is not seen**: the river's stream (2 alive) and the hot spring's steam (1 alive) stood at their places and did not show in their pictures, where the fall did (3.07 grey levels in its box against 0.4 of noise). Count an effect alive where its rule puts it, then read it in its own box on the screen.
+- **PR #283's review**:
+  - **An effect let go plays out**: a pool that hid a component at once and gave it the next want cut every rain ring off (their keys were the 0.35 s slot, so each look let all go) and popped falls in and out as the nearest-N cap moved. Deactivate and let its particles die (`IsActive` holds until they have: a component is free only then), spawn short ones from Niagara's own pool, and keep a playing one until a newcomer is clearly nearer (15 %).
+  - **A switch read as the world is made is part of the save's world**: the pools move the rivers, lakes and roads, so a world made without them is another version (7), written as such and dropped on a load where the world will be made the other way.
+  - **A flag workers read is flipped with no job in flight**: the test's flip waits (`TryFlipMarsh29`: no chunk, regrid or far ring asked meanwhile, the jobs out marked stale), then drops the chunks and makes those round her again; what Init made keeps the world's own setting.
+  - **`put(z=)` places her middle 100 cm over z**: "dropped 2 m over the face" at `facez + 100` had her feet about 1 m over it. Put her feet where the step says (her half height read from `capsule_component`) and record their height.
