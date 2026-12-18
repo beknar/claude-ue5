@@ -360,10 +360,16 @@ TArray<FString> ARDDungeonGenerator::GetSquareFloat29() const
 		const FVector C = B.GetCenter(), E = B.GetExtent() * 0.8;
 		const float Walk = S->CrowdGroundZ24(FVector2D(C));
 		float Under = -MAX_flt;
+		// (the lines start over the walked ground's height at least: a tipped piece's box (a pile's sack rolled 30 degrees, a crab basket on its
+		// side) reaches under the cobbles by its corners, and a line started 2 cm over that corner began under the ground's face and found only
+		// what lies 3 to 6 m under the town (884 awning29, round g29f: three sacks in Brokenspire and a sack and a basket in Kethrys Spire read
+		// 280 to 590 cm over "the ground", their box's bottom 4 to 18 cm under the cobbles); a piece 10 cm or more over the ground still starts
+		// its lines over it, and a thing under it lower than 25 cm is a thing it stands in or on, never a gap)
+		const float Start = FMath::Max(Bottom + 2.f, Walk + 25.f);
 		for (const FVector2D& O : { FVector2D(0, 0), FVector2D(-1, -1), FVector2D(1, -1), FVector2D(1, 1), FVector2D(-1, 1) })
 		{
 			float Z;
-			if (RDAw29Down(W, Qp, FVector(C.X + O.X * E.X, C.Y + O.Y * E.Y, Bottom + 2.f), 3000.f, Z)) Under = FMath::Max(Under, Z);
+			if (RDAw29Down(W, Qp, FVector(C.X + O.X * E.X, C.Y + O.Y * E.Y, Start), 3000.f, Z)) Under = FMath::Max(Under, Z);
 		}
 		const float Ground = Under > -MAX_flt ? Under : Walk;
 		const float Gap = Bottom - Ground;

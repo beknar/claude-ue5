@@ -27900,7 +27900,10 @@ def step_awning29(cities=AWN29_CITIES, name="awning29"):
                     clutter24_cvar("rd.Awning29", 1)
                     yield from float29_relay(g)
                     L1 = float29_lines()
-                    r["on_again_floating_n"] = sum(1 for p in L1 if p["support"] == "none" and p["gap"] > 10.0)
+                    # (round g29f recorded only the count here: its 3 were the same tipped sacks as the first pass's, measured from under the
+                    # cobbles (GetSquareFloat29's lines now start over the walked ground); the pieces are kept for the next reading)
+                    bad1 = [p for p in L1 if p["support"] == "none" and p["gap"] > 10.0]
+                    r["on_again_floating_n"] = len(bad1); r["on_again_floating"] = [float29_brief(p) for p in bad1[:25]]
                     if r["on_again_floating_n"]: failed.append(f"{tag}_on_again")
             except Exception as e_:
                 import traceback
