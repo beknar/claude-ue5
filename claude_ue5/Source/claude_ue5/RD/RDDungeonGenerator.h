@@ -4080,6 +4080,8 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List29") float TestSetLoreNum29(const FString& Key, float Value);
 	/** tests: "<the last book read>|<the last cache opened: key|things>" */
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") FString GetLastLore29() const;
+	/** tests: every text a player reads of PerBook books of each kind, every town's notices and PerBook wild givers, "<what>|<text>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") TArray<FString> TestLoreTexts29(int32 PerBook) const;
 	/** tests: every book read, quest taken and cache opened forgotten, the caches laid taken away */
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List29") void TestForgetLore29();
 	/** tests: every board's contracts (see RDList15l.cpp), and a contract's beast while it is out */

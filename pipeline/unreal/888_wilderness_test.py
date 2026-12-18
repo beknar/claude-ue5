@@ -18875,6 +18875,16 @@ def lore29_ok(rc):
         and rc["after"]["opened"] and not rc["after"]["laid"] and not rc["marked_after"]
 
 
+LORE29_BAD = ("the A ", "the An ", "the The ", "The A ", "The An ", "The The ", "the the ", "The the ")
+
+
+def lore29_text_bad(s):
+    """a text a player reads with a token unfilled ('{' or '}') or an article doubled before a name that has its own ("the A titan's
+    carcass"; h29g had both)"""
+    s = str(s)
+    return "{" in s or "}" in s or any(b in s for b in LORE29_BAD)
+
+
 def step_questmark29():
     """the list of 2026-12-17, PR 24 (RD/RDList29u.cpp, 979 lore, rd.Lore29): "quests should give a reward ... in the wilderness, but
     should also give the exact location, which can then be found on the map". In the wilds, as the Warrior:
@@ -18887,7 +18897,10 @@ def step_questmark29():
       names (a recipe or a rolled potion or ward) and, for a "bring", the component as well;
     - a wild giver (giver_share at 1 for the step, at a village near Brokenspire): F at them takes their quest ("lore29"), marked; F again
       is their own talk;
-    - rd.Lore29 0: no marks, the big map draws none, a laid cache taken away, a read refused"""
+    - rd.Lore29 0: no marks, the big map draws none, a laid cache taken away (within 8 s: the tick's), a read refused;
+    - every text she reads (the read, the entries' titles and places, the caches' messages, the board, the giver's offer, and
+      TestLoreTexts29's titles, pages, notices and offers of 6 books of each kind, every town's notices and 6 givers) holds no '{' or '}'
+      (a token unfilled) and no "the A " / "the An " / "the The " (an article doubled before a name that brings its own)"""
     g = G["gen"]; res = {}; quiet(True); conds = {}; given = []; olds = {}
     hero0 = str(g.get_editor_property("current_hero"))
     try:
@@ -18978,6 +18991,21 @@ def step_questmark29():
         res["giver"] = gv
         conds["giver_quest"] = (gv.get("f") == "lore29" and gv.get("marked") is True and gv.get("f_again") != "lore29") if "giver" in gv \
             else f"NOT MEASURED (no giver at {len(gv.get('seen', []))} villages)"
+        # ---- every text she reads: no token unfilled, no article doubled
+        seen = [("read", res["read"]["message"]), ("entry.title", e[1]), ("entry.where", e[8]), ("book_cache", rc.get("message", ""))]
+        seen += [("board.title", b[3]) for b in board if len(b) > 6] + [("board.where", b[6]) for b in board if len(b) > 6]
+        if res.get("quest"): seen += [("quest.title", res["quest"][1]), ("quest.where", res["quest"][8])]
+        if res.get("quest_cache"): seen.append(("quest_cache", res["quest_cache"].get("message", "")))
+        if gv.get("message"): seen.append(("giver", gv["message"]))
+        try:
+            more = [str(l).split("|", 1) for l in g.test_lore_texts29(6)]
+            seen += [(m[0], m[1]) for m in more if len(m) == 2]
+            res["texts_scanned"] = len(more)
+        except Exception as e_t:
+            res["texts_scanned"] = f"TestLoreTexts29 failed: {e_t}"
+        bad_t = [f"{w}: {s}" for w, s in seen if lore29_text_bad(s)]
+        res["texts_bad"] = bad_t[:8]; res["texts_bad_n"] = len(bad_t); res["texts_n"] = len(seen)
+        conds["texts_filled"] = not bad_t and isinstance(res.get("texts_scanned"), int) and res["texts_scanned"] > 0
         # ---- rd.Lore29 0
         b2 = str(g.test_give_book29(1, 777, bi)); given.append(b2)
         g.test_read_book29(b2)
@@ -18986,8 +19014,15 @@ def step_questmark29():
         t0 = time.time()
         while time.time() - t0 < 20.0 and not lore29_cache(k2)["laid"]: yield from rwait(0.5)
         off = {"laid_on": lore29_cache(k2)["laid"]}
-        q27_cvar("rd.Lore29", 0); yield from rwait(1.5)
-        off["marks"] = len(lore29_marks()); off["laid_off"] = lore29_cache(k2)["laid"]
+        st0 = state()
+        q27_cvar("rd.Lore29", 0); t0 = time.time()
+        # (the laid cache is taken away by the wilds' tick: waited for up to 8 s, with the generator's ticks and pause recorded (h29g read
+        # it once after 1.5 s, still laid, with nothing to say why))
+        while time.time() - t0 < 8.0 and lore29_cache(k2)["laid"]: yield from rwait(0.25)
+        st1 = state()
+        off["marks"] = len(lore29_marks()); off["laid_off"] = lore29_cache(k2)["laid"]; off["waited_s"] = round(time.time() - t0, 2)
+        off["gen_ticks"] = [st0.get("gen_ticks"), st1.get("gen_ticks")]; off["wild_ticks"] = [st0.get("wild_ticks"), st1.get("wild_ticks")]
+        off["paused"] = st1.get("paused")
         yield from mtp29_view(x2, y2); yield from rwait(0.6)
         off["map_drawn"] = len(hud.get_lore_marks_drawn29()); g.set_map_open(False)
         off["read"] = g.test_read_book29(b2)

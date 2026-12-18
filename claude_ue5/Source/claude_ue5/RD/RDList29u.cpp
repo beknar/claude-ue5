@@ -36,6 +36,17 @@ static constexpr uint32 RDL29uSalt = 0x29u;
 
 static FString RDL29uCap(const FString& S) { return S.IsEmpty() ? S : S.Left(1).ToUpper() + S.Mid(1); }
 
+// (a place's name that brings its own article ("A titan's carcass", "An abandoned village", "The Old Watchtower") after the text's "the":
+// "beside the A titan's carcass" -> "beside a titan's carcass", "the The Old Watchtower" -> "the Old Watchtower")
+static void RDL29uArticles(FString& S)
+{
+	static const TCHAR* const Fix[][2] = {
+		{ TEXT("the A "), TEXT("a ") }, { TEXT("the An "), TEXT("an ") }, { TEXT("the The "), TEXT("the ") },
+		{ TEXT("The A "), TEXT("A ") }, { TEXT("The An "), TEXT("An ") }, { TEXT("The The "), TEXT("The ") },
+		{ TEXT("the the "), TEXT("the ") }, { TEXT("The the "), TEXT("The ") } };          // (and "The {terrain}", whose regions carry their own "the")
+	for (const auto& Pair : Fix) S.ReplaceInline(Pair[0], Pair[1], ESearchCase::CaseSensitive);
+}
+
 static FString RDL29uDir(const FVector2D& D)
 {
 	// (the world's X north, Y east, as the maps draw it)
@@ -58,7 +69,15 @@ FString ARDDungeonGenerator::LoreText29(const FString& Key, uint32 Pick, const T
 	TArray<FString> A; Alts->ParseIntoArray(A, TEXT("||"), true);
 	if (A.Num() == 0) return FString();
 	FString Out = A[Pick % (uint32)A.Num()];
-	for (const TPair<FString, FString>& T : Tokens) Out.ReplaceInline(*FString::Printf(TEXT("{%s}"), *T.Key), *T.Value, ESearchCase::CaseSensitive);
+	// (a token's key in its own case, and capitalised for the start of a sentence ("{thing}", "{Thing}"): a TMap<FString> is blind to
+	// case, so "Thing" added after "thing" had taken its place and every "{thing}" and "{type}" stood in the text unfilled (h29g))
+	for (const TPair<FString, FString>& Tk : Tokens)
+	{
+		Out.ReplaceInline(*FString::Printf(TEXT("{%s}"), *Tk.Key), *Tk.Value, ESearchCase::CaseSensitive);
+		const FString CapKey = RDL29uCap(Tk.Key);
+		if (CapKey != Tk.Key) Out.ReplaceInline(*FString::Printf(TEXT("{%s}"), *CapKey), *RDL29uCap(Tk.Value), ESearchCase::CaseSensitive);
+	}
+	RDL29uArticles(Out);
 	return Out;
 }
 
@@ -123,8 +142,9 @@ TMap<FString, FString> ARDDungeonGenerator::LoreTokens29(const FLoreEntry29& E) 
 {
 	TMap<FString, FString> T;
 	const FString Ty = RDDamageTypeName(E.Type);
-	T.Add(TEXT("thing"), E.Thing.ToString()); T.Add(TEXT("Thing"), RDL29uCap(E.Thing.ToString()));
-	T.Add(TEXT("type"), Ty.ToLower()); T.Add(TEXT("Type"), Ty);
+	// (lower-case keys only: LoreText29 fills "{Thing}" and "{Type}" from them, capitalised)
+	T.Add(TEXT("thing"), E.Thing.ToString());
+	T.Add(TEXT("type"), Ty.ToLower());
 	T.Add(TEXT("terrain"), E.Terrain.IsEmpty() ? FString(TEXT("any wild land")) : E.Terrain);
 	T.Add(TEXT("biome"), E.Biome); T.Add(TEXT("where"), E.Where.IsEmpty() ? FString(TEXT("somewhere out in the wilds")) : E.Where);
 	T.Add(TEXT("site"), E.Site); T.Add(TEXT("recipe"), E.Recipe.IsNone() ? FString() : E.Recipe.ToString());
@@ -602,6 +622,14 @@ void ARDDungeonGenerator::LayLoreCache29(const FLoreEntry29& E)
 
 void ARDDungeonGenerator::TickLore29(float Dt, const FVector& Her)
 {
+	// (rd.Lore29 0: none laid, as before the list: the caches laid are taken away on the first tick, not the next half second's)
+	if (!Lore29On())
+	{
+		for (TPair<int32, FLoreLaid29>& Kv : LoreLaid29) { DropReward15(Kv.Value.Chest); DropReward15(Kv.Value.Glow); }
+		if (LoreLaid29.Num() > 0) UE_LOG(LogRDList29u, Log, TEXT("RDLORE29 off: %d caches taken away"), LoreLaid29.Num());
+		LoreLaid29.Reset(); LoreTickT29 = 0.f;
+		return;
+	}
 	LoreTickT29 += Dt;
 	if (LoreTickT29 < 0.5f) return;
 	LoreTickT29 = 0.f;
@@ -620,6 +648,7 @@ void ARDDungeonGenerator::TickLore29(float Dt, const FVector& Her)
 void ARDDungeonGenerator::LoreFirst29(const FVector& From, float& Best, int32& Kind, int32& Id) const
 {
 	// (a cache is reached from cache_reach_cm (it is wide, as the buried chest), but only when nothing nearer was found)
+	if (!Lore29On()) return;          // (rd.Lore29 0: no cache to open, even before the tick takes it away)
 	const float Reach = LoreNum29(TEXT("cache_reach_cm"), 280.f);
 	for (const auto& Kv : LoreLaid29)
 	{
@@ -819,6 +848,63 @@ float ARDDungeonGenerator::TestSetLoreNum29(const FString& Key, float Value)
 	Lore29Num.Add(Key, Value);
 	if (Key.EndsWith(TEXT("_m")) || Key == TEXT("tries")) LoreSpots29.Reset();          // (the places move with the rings)
 	return Old;
+}
+
+TArray<FString> ARDDungeonGenerator::TestLoreTexts29(int32 PerBook) const
+{
+	// ("<what>|<text>": PerBook books of each kind (its title, its pages, the read messages, the cache's opening), every town's board
+	// notices (the label, the notice, its taken line), PerBook wild givers round Brokenspire's cell (the offer); placed in the wilds' world)
+	TArray<FString> Out;
+	const int32 Pb = FMath::Clamp(PerBook, 0, 64);
+	auto Opened = [this](const FLoreEntry29& E) -> FString
+	{
+		TArray<FString> W;
+		for (const FName& N : LoreThings29(E)) W.AddUnique(ItemShown29(N.ToString()));
+		TMap<FString, FString> T = LoreTokens29(E); T.Add(TEXT("things"), W.Num() ? FString::Join(W, TEXT(", ")) : FString(TEXT("nothing")));
+		return LoreText29(TEXT("cache.open"), 0, T);
+	};
+	for (int32 Base = 0; Base < Lore29Books.Num(); ++Base)
+		for (int32 I = 0; I < Pb; ++I)
+		{
+			const FName B = MakeBook29(Base, FRDWildWorld::Hash(Base, I, 0x29E7u) & 0x1FFFFFFu, I % 16);
+			FLoreEntry29 E;
+			if (!BookEntry29(B, E, bWild)) continue;
+			const TMap<FString, FString> T = LoreTokens29(E);
+			Out.Add(TEXT("title|") + E.Title);
+			Out.Add(TEXT("page|") + LorePage29(B));
+			Out.Add(TEXT("read|") + LoreText29(E.bPlaced ? TEXT("read.wild") : TEXT("read.dungeon"), 0, T));
+			if (E.bPlaced) { Out.Add(TEXT("again|") + LoreText29(TEXT("read.again"), 0, T)); Out.Add(TEXT("where|") + E.Where); Out.Add(TEXT("open|") + Opened(E)); }
+		}
+	if (bWild && Wild && IsWildReady())
+	{
+		const int32 Slots = FMath::Clamp(FMath::RoundToInt(LoreNum29(TEXT("board_slots"), 2.f)), 0, 16);
+		TArray<int32> Ids;
+		for (int32 Ti = 0; Ti < FMath::Min(Wild->Towns.Num(), 15); ++Ti) for (int32 Slot = 0; Slot < Slots; ++Slot) Ids.Add(RDL29uBoardBit | (Ti * 16 + Slot));
+		const FVector2D C0 = Wild->Towns.Num() > 0 ? Wild->Towns[0].Site : FVector2D::ZeroVector;
+		for (int32 I = 0; I < Pb; ++I)
+		{
+			const int32 Gx = FMath::RoundToInt(C0.X / 500.0) + (I % 5) * 7 - 14, Gy = FMath::RoundToInt(C0.Y / 500.0) + (I / 5) * 7 - 14;
+			if (Gx >= -255 && Gx <= 767 && Gy >= -255 && Gy <= 767) Ids.Add(RDL29uGiverBit | ((Gx + 256) << 10) | (Gy + 256));
+		}
+		for (const int32 Id : Ids)
+		{
+			FLoreEntry29 E;
+			if (!QuestEntry29(Id, E, true)) continue;
+			TMap<FString, FString> T = LoreTokens29(E);
+			Out.Add(TEXT("quest|") + E.Title);
+			Out.Add(TEXT("notice|") + QuestText29(E));
+			Out.Add(TEXT("label|") + LoreText29(TEXT("board.label"), 0, T));
+			Out.Add(TEXT("taken|") + LoreText29(TEXT("quest.taken"), 0, T));
+			Out.Add(TEXT("open|") + Opened(E));
+			if (E.bGiver)
+			{
+				T.Add(TEXT("text"), QuestText29(E));
+				for (uint32 K = 0; K < 3; ++K) Out.Add(TEXT("offer|") + LoreText29(TEXT("giver.offer"), K, T));
+				Out.Add(TEXT("giver|") + LoreText29(TEXT("giver.taken"), (uint32)Id, T));
+			}
+		}
+	}
+	return Out;
 }
 
 FString ARDDungeonGenerator::GetLastLore29() const
