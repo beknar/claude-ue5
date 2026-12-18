@@ -152,7 +152,7 @@ void ARDDungeonGenerator::WildNoticers29(const ARDWildChunk* C, int32 Index, TAr
 	const FVector At = C->Doors[Index].At;
 	const bool bBreak = !LockPickers.Contains(CurrentHero);
 	const FVector Hc = Her->GetActorLocation() + FVector(0, 0, 40.f);
-	const bool bHidden = PlayerCombat->IsStealthed();
+	const bool bStealth29 = PlayerCombat->IsStealthed();
 	const TArray<ARDTownsfolk*>& All = WildPeople14();
 	for (int32 I = 0; I < All.Num(); ++I)
 	{
@@ -162,7 +162,7 @@ void ARDDungeonGenerator::WildNoticers29(const ARDWildChunk* C, int32 Index, TAr
 		const float D = FVector::Dist(L, At), Dl = FVector::Dist(RDL29cLow(L), RDL29cLow(At)), Dh = FVector::Dist(L, Hc);
 		if (FMath::Min(D, Dl) > WildHearCm14 + 100.f && Dh > WildSeeCm14 + 100.f) continue;
 		const bool bHear = WildHeard29(T, At, D);
-		const bool bSee = !bHear && !bHidden && Dh <= WildSeeCm14 && !T->IsWildIndoors() && !T->IsInBed() && WildSeesHer14(L + FVector(0, 0, 70.f));
+		const bool bSee = !bHear && !bStealth29 && Dh <= WildSeeCm14 && !T->IsWildIndoors() && !T->IsInBed() && WildSeesHer14(L + FVector(0, 0, 70.f));
 		const FString Who = T->Title.IsEmpty() ? FString(TEXT("someone")) : T->Title;
 		if (bHear) Hear.Add(Who); else if (bSee) See.Add(Who);          // (as AlertWildFolk14: heard first)
 		if (Lines)
