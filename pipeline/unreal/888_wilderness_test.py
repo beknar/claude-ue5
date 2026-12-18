@@ -16410,6 +16410,16 @@ def p29_specks(path, box, dark=25.0, r=4):
     return n
 
 
+def p29_side_box(bx, others):
+    """a box of bx's size beside it (right, else left, else below), inside the picture and off every other target's box: the sky the
+    flock's control is read in; None when there is no room"""
+    w_, h_ = bx[2] - bx[0], bx[3] - bx[1]
+    over = lambda p_, q_: not (p_[2] <= q_[0] or q_[2] <= p_[0] or p_[3] <= q_[1] or q_[3] <= p_[1])
+    for c_ in ((bx[2], bx[1], bx[2] + w_, bx[3]), (bx[0] - w_, bx[1], bx[0], bx[3]), (bx[0], bx[3], bx[2], bx[3] + h_)):
+        if c_[0] >= 0.0 and c_[1] >= 0.0 and c_[2] <= 1.0 and c_[3] <= 1.0 and not any(over(c_, o_) for o_ in others): return [round(v, 4) for v in c_]
+    return None
+
+
 def p29_cells(p, q, box):
     """the mean absolute difference of a box's 4 x 3 cells' mean luma between two pictures (j28_seen's measure for one box)"""
     ga, gb = kit().grid(p, tuple(box), nx=4, ny=3, every=2), kit().grid(q, tuple(box), nx=4, ny=3, every=2)
@@ -16419,7 +16429,7 @@ def p29_cells(p, q, box):
 def p29_seen(name, targets):
     """the peaks' life screened where it is drawn: j28_seen's four pictures (two with it back to back, one without, one with it again;
     the sway and anti-aliasing off), each target with a box (p29_targets) read by its kind's own measure, never averaged with another:
-      - a flock by its dark specks (p29_specks). Round i29c: the birds 73 m off were 2 to 4 pixels each, plainly seen in the pictures
+      - a flock by its dark specks (p29_specks), against a control of the two back to back and a sky box beside it in all four (k29). Round i29c: the birds 73 m off were 2 to 4 pixels each, plainly seen in the pictures
         with them and gone without; the box's cells' mean luma moved about 0.2 a bird, while the clouds drifting over the pictures'
         seconds and the flock laid anew at the switch moved it as much (2.06 without against a "noise" of 1.89, half the first against
         the last); their specks were 24, 20 and 20 with it and 0 without (the sky beside them 12 to 14 in all four). Seen when the fewest
@@ -16446,9 +16456,14 @@ def p29_seen(name, targets):
         r_ = {"kind": t_["kind"], "d_m": t_["d_m"], "box": bx}
         if t_["kind"] == "crows":
             n_ = {k_: p29_specks(p_, bx) for k_, p_ in (("a", a), ("b", b), ("off", c), ("on", d))}
-            ctrl = max(abs(n_["a"] - n_["b"]), 0.5 * abs(n_["a"] - n_["on"]))
+            # (round k29's j29c: the control took half the first picture against the last, and the flock is laid anew at the switch:
+            # 20 and 24 specks back to back, 46 after it, 0 without, a control of 13 and "not seen". The control is now the two back
+            # to back and a sky box of the same size beside the flock's, read in all four pictures: what the sky does without birds)
+            side = p29_side_box(bx, [t2.get("box") for t2 in targets if t2 is not t_ and t2.get("box")])
+            sn_ = {k_: p29_specks(p_, side) for k_, p_ in (("a", a), ("b", b), ("off", c), ("on", d))} if side else {}
+            ctrl = max([abs(n_["a"] - n_["b"])] + ([max(sn_.values()) - min(sn_.values())] if sn_ else [0.5 * abs(n_["a"] - n_["on"])]))
             eff = min(n_["a"], n_["b"], n_["on"]) - n_["off"]
-            r_.update({"specks": n_, "control": ctrl, "more_with": eff, "seen": eff >= 2.0 * ctrl + 4.0})
+            r_.update({"specks": n_, "side_box": side, "side_specks": sn_, "control": ctrl, "more_with": eff, "seen": eff >= 2.0 * ctrl + 4.0})
         else:
             ab_, ad_ = p29_cells(a, b, bx), p29_cells(a, d, bx)
             ctrl = max(ab_, 0.5 * ad_); diff, back = p29_cells(a, c, bx), p29_cells(d, c, bx)
