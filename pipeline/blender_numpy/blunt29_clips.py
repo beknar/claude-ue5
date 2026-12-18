@@ -10,6 +10,7 @@ tripo_proportions: the Warlock's arms lengthened as her build's). Three blows a 
     B29_Smash2H   weapon5_clips' overhead chop's places (the haft raised over her head, brought down at full reach)
     B29_Swing2H   weapon5_clips' horizontal sweep's places (round her from her right to her left, the waist turning)
     B29_Thrust2H  a two-handed jab: the hands drawn back by her right hip, then driven out ahead, the haft rising
+A hero may have her own places for some two-handed keys (HERO2, by her tag, as weapon5_clips' HERO_PLACES): the Summoner's.
 The weapon in the right hand is held as 855's two-handed grips hold a sword (weapon5_clips' "sword" way: the haft along her
 thumb's way leaning 25 degrees toward the forearm, through the palm point; its frame's y, the head's spread, the fingers' way),
 so 979 bluntclips puts every blunt mesh's frame (979 blunt's, weapon_frames.json) there: the grip point (grip_share up the haft)
@@ -375,12 +376,38 @@ def swing2(k):
 
 
 KEYS2 = {"B29_Smash2H": (smash2, "two2"), "B29_Swing2H": (swing2, "two3"), "B29_Thrust2H": (thrust2, "thrust2")}
+# (a hero's own keys, by her tag: (clip, key) -> a place, or a place and the haft's way (weapon5_clips.hero_key), or None (the key
+# left out). The Summoner (Summoner5: her arms short, her hat's brim wide), round i29: her left wrist 76.9 degrees past its limits
+# in play in the smash, 27.9 in the sweep, judged over the whole clip; Blender's own measure of the same clips said 55.2 and 31.2
+# over the whole clip (frame 7 of the smash, 0.29 s, and frame 5 of the sweep, 0.21 s: both in the raise to the wind-up) but 24.5
+# and 0 from the wind-up on, the only window the record judged. The raise went through the left hand turned over: from the guard
+# to the chop's wind-up its wrist bent 40 to 70 degrees toward the thumb and then flipped (43 and 66 degrees from frame to frame).
+# Her chop's wind-up asked at (0, 18, 40), the haft back over her head, was solved at (4.9, 28.9, -11.2) (her arms cannot clear
+# the brim raised over it), the left wrist 85.9 degrees flexed there; and the half way key upright before her forehead (two2's
+# mid) is then above the wind-up. Her own: the chop raised to her face, the haft upright and leaning back a little, no half way
+# key (the left wrist 5.0 degrees past at worst over the whole clip, at 1/32 steps between frames, its palm 3.2 cm off the haft
+# against 4.5; the head drops 46 cm to the blow against 19); the sweep's wind-up lower and nearer, the haft upright (7.8 at worst,
+# 0.2 from the wind-up on; the palm 2.7 cm off against 3.2). Tried and left: the chop's wind-up at (0, 26, 34) (3.8 at worst but
+# its left palm 3.7 cm off the haft against 3.2), a key half way up the sweep (22.3, the palm 7.6 cm off). The other heroes have
+# none: their clips are solved as before, frame for frame)
+HERO2 = {"Summoner4": {("B29_Smash2H", "wind"): ((0, 24, 28), (0.0, -0.2, 0.98)), ("B29_Smash2H", "mid"): None,
+                       ("B29_Swing2H", "wind"): ((16, 34, -4), (0.1, 0.15, 0.98))}}
+
+
+def own_keys(tag, name, fn0):
+    """a clip's keys with the hero's own put in (HERO2); her keys as written where she has none"""
+    own = {k: v for (n, k), v in HERO2.get(tag, {}).items() if n == name}
+    if not own: return fn0
+    return lambda k: (None if own[k] is None else W5.hero_key(fn0(k), own[k])) if k in own else fn0(k)
 
 
 def make_2h(arm, ctx, name, report, g):
     """weapon5_clips.make_clips' two-handed cut on these keys (its key2, the follow-through solved on from the blow and freely, the
     better kept; the half way key; swing)"""
     fn0, fname = KEYS2[name]; tw, tr, tf, te = TIMES[name]
+    tag = hero_of()[0]; fn0 = own_keys(tag, name, fn0)
+    for (n, k), v in HERO2.get(tag, {}).items():
+        if n == name: report.append("B29KEY %-12s %s's own %s: %s" % (name, tag, k, v))
     def key2(prm, label):
         at0 = prm[3]
         res, e, sp, prm = W5.solve2(arm, ctx, prm, cone=W5.AIM_RELEASE if "release" in label else W5.AIM_CONE)
