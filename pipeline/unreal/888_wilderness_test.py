@@ -16049,12 +16049,13 @@ def mtp29_landing(mx, my):
             "rise_3m": round(rise, 2)}
 
 
-def mtp29_bad(L, tol):
+def mtp29_bad(L, tol, tp_rec=""):
     """what is wrong with a landing (empty: none): farther than tol from the mark, in water, swimming, off the ground by more than 1 m.
     Where nothing round the mark was ground she could stand on (a lookout on a peak), the teleport searched farther and says how far in
-    the record's last field: the limit is that distance and 5 m (the nearest standable ground is the right landing there)"""
+    the record's last field: the limit is that distance and 5 m (the nearest standable ground is the right landing there). The record is
+    this teleport's own (tp_rec: empty for a bare-ground click, which writes none: a mark's search before it must not loosen its limit)"""
     why = []
-    tp = str(G["gen"].get_last_map_tp29()).split("|")
+    tp = str(tp_rec or "").split("|")
     searched = float(tp[8]) if len(tp) >= 9 and tp[8] else 0.0
     if searched > 0.0: tol = max(tol, searched + 5.0); L["searched_m"] = searched
     if L["off_m"] > tol: why.append(f"off {L['off_m']} m (limit {tol})")
@@ -16118,7 +16119,7 @@ def step_maptp29():
             want = next(q for q in lst if q["name"].lower() == nm.lower())
             mtp29_ex(f'rd.GoToPoi "{nm}"'); yield from wait_chunks(30, 50); yield from rwait(1.5)
             L = mtp29_landing(want["x"], want["y"])
-            rc = {"name": nm, "want_m": [round(want["x"]), round(want["y"])], "tp": str(g.get_last_map_tp29()), "landing": L, "bad": mtp29_bad(L, 30.0)}
+            rc = {"name": nm, "want_m": [round(want["x"]), round(want["y"])], "tp": str(g.get_last_map_tp29()), "landing": L, "bad": mtp29_bad(L, 30.0, str(g.get_last_map_tp29()))}
             if k == "tower": rc["outside_foot"] = L["off_m"] > MTP29_FOOT_M
             res["console"][k] = rc
             conds[f"gotopoi_{k}"] = not rc["bad"] and (k != "tower" or rc["outside_foot"])
@@ -16167,7 +16168,7 @@ def step_maptp29():
                 yield from go_away(); yield from mtp29_view(*tower)
                 c = yield from mtp29_click(*tower); yield from rwait(2.5)
                 L = mtp29_landing(*tower)
-                res["tower_click"] = {**c, "landing": L, "bad": mtp29_bad(L, 30.0), "outside_foot": L["off_m"] > MTP29_FOOT_M, "laid": str(g.get_wild_landmark())}
+                res["tower_click"] = {**c, "landing": L, "bad": mtp29_bad(L, 30.0, c["tp"]), "outside_foot": L["off_m"] > MTP29_FOOT_M, "laid": str(g.get_wild_landmark())}
                 here = G["pawn"].get_actor_location()
                 G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=12, yaw=math.degrees(math.atan2(tower[1] - here.y / 100.0, tower[0] - here.x / 100.0))))
                 yield from rwait(1.5)
@@ -16206,7 +16207,7 @@ def step_maptp29():
             rc["taken_kind"] = tk
             # (a landmark's stand is past its foot; a tower's cave's on the tower's foot ring, round the tower's middle, not the mouth's)
             tol = 30.0 if tk not in ("landmark", "cave") else max(30.0, m["reach"] + 2.0)
-            L = mtp29_landing(tx_, ty_); rc["landing"] = L; rc["bad"] = mtp29_bad(L, tol)
+            L = mtp29_landing(tx_, ty_); rc["landing"] = L; rc["bad"] = mtp29_bad(L, tol, c["tp"])
             conds[f"{k}_taken"] = c["click"].startswith("teleported") and c["teleports"] == 1
             conds[f"{k}_landing"] = not rc["bad"]
         conds["kinds_clicked"] = sum(1 for k in res["kinds"] if res["kinds"][k].get("drawn")) >= 3
@@ -16231,7 +16232,7 @@ def step_maptp29():
             mtp29_ex("rd.RevealMap"); yield from mtp29_view(*bare)
             c1 = yield from mtp29_click(*bare)
             L = mtp29_landing(*bare)
-            res["bare_revealed"] = {**c1, "landing": L, "bad": mtp29_bad(L, 15.0)}
+            res["bare_revealed"] = {**c1, "landing": L, "bad": mtp29_bad(L, 15.0, c1["tp"])}
             mtp29_ex("rd.RevealMap off")
             conds["bare_refused_unrevealed"] = c0["click"].startswith("refused: reveal") and res["bare_unrevealed"]["moved_m"] < 1.0
             conds["bare_teleported"] = c1["click"].startswith("teleported") and c1["teleports"] == 1 and not res["bare_revealed"]["bad"]

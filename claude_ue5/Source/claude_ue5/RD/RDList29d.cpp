@@ -259,11 +259,20 @@ bool ARDDungeonGenerator::TeleportToMark29(const FMapMark29& M, FVector2D& To, i
 	// (none round it: the nearest dry ground she can stand on, searched out to 200 m, then 500 m and 1 km from the stand wanted (a lookout
 	// on a peak and a landmark on a crag stand on ground steeper than 3.5 m over 3 m all round: the first run refused both); how far it
 	// had to search is the record's last field, so a landing past the mark's ring is told from a wrong one)
+	// (PR #280's review: the point found is the nearest standable ground to where the search starts, which can lie inside the thing (a
+	// tower's foot is flatter than the crag round it); one inside MinR is refused, and the search starts again from points on rings past
+	// MinR round the mark, so every stand, ring or far, is clear of the thing's own reach before anything is laid there)
 	double Searched = 0.0;
 	for (const double Far : { 200.0, 500.0, 1000.0 })
 	{
 		if (Good.Num() > 0) break;
-		FVector2D Q = Pref; if (WildStandableNear(Q, Far)) { Good.Add(Q); Searched = FVector2D::Distance(Q, C); }
+		const FVector2D Dp = (Pref - C).GetSafeNormal();
+		for (int32 A = -1; A < 8 && Good.Num() == 0; ++A)
+		{
+			const FVector2D Dir = A < 0 ? (Dp.IsNearlyZero() ? FVector2D(-1.0, 0.0) : Dp) : FVector2D(FMath::Cos(A * PI / 4.0), FMath::Sin(A * PI / 4.0));
+			FVector2D Q = A < 0 ? Pref : C + Dir * (MinR + Far * 0.5);
+			if (WildStandableNear(Q, Far) && FVector2D::Distance(Q, C) >= MinR - 0.01) { Good.Add(Q); Searched = FVector2D::Distance(Q, C); }
+		}
 	}
 	if (Good.Num() == 0)
 	{
@@ -271,8 +280,22 @@ bool ARDDungeonGenerator::TeleportToMark29(const FMapMark29& M, FVector2D& To, i
 		UE_LOG(LogRDList29d, Log, TEXT("RDMAPTP29 %s %s (%.0f, %.0f) m: no dry ground to stand on near it"), *M.Kind, *M.Name, M.At.X, M.At.Y);
 		return false;
 	}
+	// (a stand by a town's walls goes by the town's own travel, as a click on bare ground there does (MapTeleportTo's 262 m): put down there
+	// with no town built round her she would stand in its footprint with no walls (PR #280's review))
+	for (int32 Ti = 0; Ti < Wild->Towns.Num(); ++Ti)
+		if (FVector2D::Distance(Good[0], Wild->Towns[Ti].Site) < 262.0)
+		{
+			bTravelForced = true;
+			const bool bOk = WildTravelToTown(Wild->Towns[Ti].Name);
+			bTravelForced = false;
+			To = FVector2D(Her->GetActorLocation()) / 100.0;
+			LastMapTp29 = FString::Printf(TEXT("%s|%s|%.1f|%.1f|%.1f|%.1f|0|%d|%.0f"), *M.Kind, *M.Name, M.At.X, M.At.Y, To.X, To.Y, bOk ? 1 : 0, Searched);
+			return bOk;
+		}
 	// (put down at each in turn, the chunks there made with their collision at once, her capsule tested against what collides there (a
-	// house, a rock, a wall); the first clear kept, else the first put down)
+	// house, a rock, a wall); the first clear kept, else the first put down. The mark's own piece (a landmark tower, a region's landmark,
+	// a lookout) is laid round her about two seconds later and is not there to be met: it is kept clear of by the stand's own radius, MinR,
+	// which every stand keeps above (its footprint measured: the tower's foot, the landmark's mesh's farthest corner))
 	const ACharacter* Ch = Cast<ACharacter>(Her);
 	const UCapsuleComponent* Cap = Ch ? Ch->GetCapsuleComponent() : nullptr;
 	const float Half = Cap ? Cap->GetScaledCapsuleHalfHeight() : 90.f, Rad = Cap ? Cap->GetScaledCapsuleRadius() : 35.f;
