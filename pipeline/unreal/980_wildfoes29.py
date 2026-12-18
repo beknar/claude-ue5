@@ -24,9 +24,16 @@ from SourceArt/list29/wildfoes29.json (C++ RD/RDList29r.cpp draws them; its test
                                  (an earlier run's taken out first: run it after 951 giants, which writes that table anew), their source
                                  height the scaled mesh's. Saved, loaded again and read back; SourceArt/list29/wildfoes29_measured.json
                                  written (each kind's raw and scaled height, capsule, walk, clips, bone share, default slots)
-  The order: 980 packs, 952, 980 monsters, 979 types,resist (the kinds are in monster_types29.json), 910, 935, 945 level, 869. The
-  caves (935) copy brokenspire's kinds as text: these come with weight 0 and band 99 and no WildFoes29 table, so no cave draws them.
-Args: <parts> (packs, monsters; comma separated)"""
+    980_wildfoes29.py behave     PR 21b: SourceArt/list29/behave29.json's rows (a kind, its behaviour: pack, rise, drop, caster, charge,
+                                 swoop; a drop's or swoop's height; a swoop's flight clip found by name under its pack, kept only if it plays
+                                 on the kind's mesh's skeleton or one made compatible with it) as brokenspire's WildBehave29 (C++
+                                 RD/RDList29y.cpp, rd.WildBehave29); a kind not on brokenspire's monster table is left out and said (the
+                                 table is read by name). Saved, loaded again and read back. Run it after 980 monsters (and after any stage
+                                 that writes brokenspire's monsters: it reads their names only, so its rows hold either way)
+  The order: 980 packs, 952, 980 monsters, 979 types,resist (the kinds are in monster_types29.json), 980 behave, 910, 935, 945 level, 869.
+  The caves (935) copy brokenspire's kinds as text: these come with weight 0 and band 99 and no WildFoes29 table, so no cave draws them;
+  nor does any cave behave (its generator has no WildBehave29, and the rules run only on a wild generator's open ground).
+Args: <parts> (packs, monsters, behave; comma separated)"""
 import os, sys, gc, json, math, shutil
 import unreal
 
@@ -36,6 +43,7 @@ PARTS = [p.strip() for p in (sys.argv[1] if len(sys.argv) > 1 else "monsters").s
 REPO = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 SA = os.path.join(REPO, "claude_ue5", "SourceArt")
 FOES_JSON = os.path.join(SA, "list29", "wildfoes29.json")
+BEHAVE_JSON = os.path.join(SA, "list29", "behave29.json")
 MEASURED_JSON = os.path.join(SA, "list29", "wildfoes29_measured.json")
 M5_JSON = os.path.join(SA, "mistward", "monsters5.json")
 les = unreal.get_editor_subsystem(unreal.LevelEditorSubsystem); eas = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
@@ -319,10 +327,55 @@ def monsters():
     del g, back; gc.collect()
 
 
+# ================================================================================================ behave (PR 21b)
+KINDS21B = ("pack", "rise", "drop", "caster", "charge", "swoop")
+
+
+def behave():
+    B = json.load(open(BEHAVE_JSON, encoding="utf-8"))
+    g = gen()
+    mons = {str(m.get_editor_property("name")): m for m in g.get_editor_property("monsters")}
+    tab, left = [], []
+    for e in B["kinds"]:
+        k = e["kind"]
+        assert k in KINDS21B, f"980 behave: {e['def']}'s kind {k} is none of {KINDS21B}"
+        m = mons.get(e["def"])
+        if m is None: left.append(f"{e['def']} (not on brokenspire's monsters)"); continue
+        if k == "caster" and not m.get_editor_property("shoots"):
+            REPORT.append(f"980 behave: {e['def']} is a caster that does not shoot: the game leaves it as it is")
+        r = unreal.RDWildBehave29()
+        r.set_editor_property("def", e["def"]); r.set_editor_property("kind", k); r.set_editor_property("height", float(e.get("height", 0.0)))
+        if e.get("fly"):
+            fc = None
+            try: fc = clip(e.get("fly_pack") or str(m.get_editor_property("walk").get_path_name()).rsplit("/", 1)[0], e["fly"])
+            except LookupError as x: REPORT.append(f"980 behave: {e['def']}'s flight clip: {x}; it flies in its walk")
+            if fc is not None:
+                s = m.get_editor_property("mesh").skeleton; cs = fc.get_editor_property("skeleton")
+                if cs != s and cs not in list(s.get_editor_property("compatible_skeletons")):
+                    REPORT.append(f"980 behave: {e['def']}'s flight clip {fc.get_name()} is on {cs.get_path_name()}, not the mesh's {s.get_path_name()} nor one compatible with it: left out")
+                    fc = None
+            if fc is not None: r.set_editor_property("fly_clip", fc)
+        tab.append(r)
+    g.set_editor_property("wild_behave29", tab)
+    g.modify(); les.save_current_level()
+    REPORT.append(f"980 behave: {len(tab)} rows of {len(B['kinds'])} ({', '.join(sorted({e['kind'] for e in B['kinds']}))}); left out {left}")
+    # ---- loaded again and read back
+    want = [(str(r.get_editor_property("def")), str(r.get_editor_property("kind")), r.get_editor_property("fly_clip") is not None) for r in tab]
+    del g, mons, tab; gc.collect()
+    unreal.SystemLibrary.execute_console_command(None, "obj gc")
+    les.load_level(MAP); unreal.SystemLibrary.execute_console_command(None, "obj gc")
+    g = next(a for a in eas.get_all_level_actors() if isinstance(a, unreal.RDDungeonGenerator))
+    back = [(str(r.get_editor_property("def")), str(r.get_editor_property("kind")), r.get_editor_property("fly_clip") is not None) for r in g.get_editor_property("wild_behave29")]
+    REPORT.append(f"980 behave read back: {len(back)} rows; flight clips {[d for d, _, f in back if f]}")
+    if back != want: raise RuntimeError(f"980 behave: the read back differs: {back} against {want}")
+    del g; gc.collect()
+
+
 try:
     for p in PARTS:
         if p == "packs": packs()
         elif p == "monsters": monsters()
+        elif p == "behave": behave()
         else: raise RuntimeError(f"980: no part {p}")
 finally:
     for l in REPORT: print(l); unreal.log(l)

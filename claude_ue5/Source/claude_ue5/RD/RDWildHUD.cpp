@@ -389,7 +389,7 @@ void ARDHUD::DrawWildMinimap(float Sc, const FVector& L, float Yaw)
 	});
 	for (const ARDMonster* Mo : Gen->GetMonsters())
 	{
-		if (!Mo || Mo->IsDead() || Mo->IsAlly()) continue;
+		if (!Mo || Mo->IsDead() || Mo->IsAlly() || Mo->IsBuried29()) continue;          // (PR 21b: not an ambusher hidden)
 		const FVector2D S = ToS(FVector2D(Mo->GetActorLocation().X / 100.0, Mo->GetActorLocation().Y / 100.0));
 		if (FVector2D::Distance(S, C) > R * 0.94f) continue;
 		SoftDot(S, 8.f * Sc, FLinearColor(1.f, 0.16f, 0.1f, Mo->IsAggro() ? 0.45f : 0.2f)); SoftDot(S, 3.8f * Sc, FLinearColor(1.f, 0.16f, 0.1f, Mo->IsAggro() ? 1.f : 0.6f));

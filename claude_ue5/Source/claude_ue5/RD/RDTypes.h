@@ -1132,6 +1132,21 @@ struct FRDWildFoe29
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) bool bGiant = false;
 };
 
+/** the list of 2026-12-17, PR 21b (RDList29y.cpp; 980 behave from SourceArt/list29/behave29.json): a wild kind's behaviour */
+USTRUCT(BlueprintType)
+struct FRDWildBehave29
+{
+	GENERATED_BODY()
+	/** its monster kind (a Monsters def's name) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) FName Def;
+	/** pack, rise, drop, caster, charge or swoop */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) FName Kind;
+	/** a drop's fall and a swoop's circle (cm over its feet; 0: 600 for a drop, 1200 for a swoop) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float Height = 0.f;
+	/** a swoop's clip while it is high (none: its walk) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) TObjectPtr<UAnimationAsset> FlyClip = nullptr;
+};
+
 /** the list of 2026-11-27's sixth phase ("have at least 20 designs for these (tents, wrecked house, etc.)"): a design of the wilds' tent
  *  spots (RDList18e.cpp; 951 tents from SourceArt/wilderness/tents18.json): a ruin kind's parts, biomes and weight, the points of interest
  *  it lays for, where its pile lies in its frame and whether that point is under cover */
