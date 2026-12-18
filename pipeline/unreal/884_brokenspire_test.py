@@ -27992,6 +27992,42 @@ def step_stutter29():
                 shot(f"stutter29_{lbl}_{n_}", "1280x720")
                 yield from wait(0.4)
             yield from rwait(1.0)
+        # ---- the cost (PR #281's review): the square's crowd, its life and its figures step every frame within 40 m on screen with the
+        # switch on (at the significance interval past 15 m before). The game thread's time and the town's systems (list 25's profile,
+        # RD_SYS25) 30 m off the square's edge facing its middle, 0 1 0 1 in turn in one session
+        cost = {"turns": []}
+        if sq is not None:
+            import tempfile
+            ex = g.get_square_extent24() if hasattr(g, "get_square_extent24") else None
+            half = 1500.0
+            try:
+                if ex is not None: half = max(float(ex.x), float(ex.y))
+            except Exception: pass
+            st = V(sq.x - (half + 3000.0), sq.y, 0)
+            put(st, yaw=0.0, z=0.0); stop21(); yield from wait(3.0)
+            cost["stand_m_from_middle"] = round((half + 3000.0) / 100.0, 1)
+            for k_, sw_ in enumerate((0, 1, 0, 1)):
+                cv("rd.Smooth29", sw_); yield from wait(1.5)
+                path = os.path.join(tempfile.gettempdir(), f"rd_l29g_{TAG}_{k_}.txt")
+                if os.path.exists(path): os.remove(path)
+                st_ = ""
+                if g.start_profile25(path, "square", 4.0):
+                    t0_ = time.time()
+                    while time.time() - t0_ < 60.0:
+                        yield from rwait(0.5)
+                        st_ = str(g.get_profile25_state())
+                        if st_.startswith("done"): break
+                c_ = perf25_lines(path)["cpu25"]
+                syss = {k: v for k, v in c_.items() if k.startswith("sys:") and not k.endswith(":calls") and isinstance(v, float)}
+                cost["turns"].append({"switch": sw_, "state": st_[:40], "game_ms": c_.get("game_ms"), "frames": c_.get("frames"),
+                                      "sys_ms": round(sum(syss.values()), 3), "sys_top": dict(sorted(syss.items(), key=lambda kv: -kv[1])[:5])})
+            def mean_(sw_, key):
+                v_ = [t[key] for t in cost["turns"] if t["switch"] == sw_ and isinstance(t.get(key), float)]
+                return round(sum(v_) / len(v_), 3) if v_ else None
+            for key in ("game_ms", "sys_ms"):
+                cost[f"{key}_off"] = mean_(0, key); cost[f"{key}_on"] = mean_(1, key)
+            cost["read"] = all(isinstance(t.get("game_ms"), float) for t in cost["turns"])
+        res["cost"] = cost
         off_per = runs["off"]["per"] + runs["off2"]["per"]; on_per = runs["on"]["per"]
         off_s = l29g_sum(off_per); on_s = l29g_sum(on_per)
         for lbl in runs: runs[lbl].pop("per", None)
@@ -28008,7 +28044,11 @@ def step_stutter29():
                  "the procession recorded each way": "procession" in off_s["kinds"] and "procession" in on_s["kinds"],
                  "the stutter seen with it off (p95 0.3 or more)": po is not None and po >= 0.3,
                  "p95 jerk on under half of off": po is not None and pn is not None and pn < 0.5 * po,
-                 "frozen share lower": fo is not None and fn is not None and fn < fo}
+                 "frozen share lower": fo is not None and fn is not None and fn < fo,
+                 "the cost read (0 1 0 1 at 30 m)": bool(cost.get("read")),
+                 # (the town's systems with it on no more than 1 ms a frame and 25 % over off's: the crowd stepped every frame is no new cost)
+                 "the systems' cost held": cost.get("sys_ms_on") is not None and cost.get("sys_ms_off") is not None
+                     and cost["sys_ms_on"] <= max(cost["sys_ms_off"] * 1.25, cost["sys_ms_off"] + 1.0)}
         failed = [k_ for k_, v_ in conds.items() if not v_]
         ok = not failed
     except Exception as e_:
