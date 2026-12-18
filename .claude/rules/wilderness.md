@@ -738,6 +738,18 @@ A continent of 150 x 150 km round Brokenspire (300 x 300 km until the list of 20
 - **A picture without the effect taken after the two with it reads what moved meanwhile** (PR #274's review): the mist's "2.0 levels" were clouds and leaves moving in those seconds. Take a fourth picture with it after, and count half the first against the last as noise (the one without it is half way): the mist then read 1.83 against 1.23, NOT SHOWN, and the shafts plainly seen 2.4 against 0.4.
 - **Where an effect's component stands is not where it is drawn**: the shafts' component is at their middle; a box from it up missed them.
 
+## The wilds' floats (the list of 2026-12-17's PR 3: `RD/RDList29b.cpp`, `888 float29,logs29,croft29`)
+
+- **A branch's own simple collision is a few hulls round its thickest limbs**: d29c walked through `SM_Branch_medium2` "solid by its shape" 11 cm from its middle. A branch takes a hidden box over it (0.85 of its mesh across, its whole height); a log or a trunk its own shape.
+- **A piece is laid by more than one path**: the abandoned camps' tent designs (list 18) lay their branches through `LayRuinPiece`, which never asked the logs' rule that `LayWildPiece` asked, and she walked through them (d29c). Hook every path that lays the kind.
+- **Plants laid on the 2 m ground stand over a coarser chunk's chord**: on chunks drawn every 4th vertex the grasslands' bushes stood up to 58 cm over the drawn ground; seated on the surface as drawn (and back when it is drawn whole), none over 15 cm. Measure a plant against the ground drawn under it, at every level of detail.
+- **A log under her step height shows nothing with its switch off**: a 25 cm branch is stepped over either way (d29c). The off walk takes the tallest walked.
+- **A mesh's origin is not its body**: `SM_Hay`'s origin lay outside the barn while its box lay on the barn's floor; asked "in a building" by its origin it was judged against the slope under the raised floor, "hanging" 71 to 103 cm (h29a). Ask by the box's middle, and count where the two disagree.
+- **A barn's things stand on its floor, not the ground outside**: g29a read a barn's hay and trough 60 to 100 cm "hanging" over the slope the floor stands over. Judge what is inside a building by what holds it up.
+- **A parser that asks a field more than the line has reads nothing**: croft29 asked 13 fields of a 12-field piece line and read no pieces (d29c). Count what was read before judging it.
+- **A child component does not die with its parent** (PR #289's review): `USceneComponent::DestroyComponent` hands a component's children to its parent (or detaches them), so a hidden box attached to a branch stood on, solid, where the branch was destroyed. Whatever is hung on a piece is destroyed by the one helper every path calls (`RDDestroyPiece29`), and a copy of instances' places (the plants' boxes) is made again by whatever removes or moves the instances.
+- **A fault not reproduced is NOT SHOWN, not a failure** (round i29): neither Tobin's Croft found floated with `rd.Croft29` 0, both on flat ground. The step says NOT SHOWN and the fixed case's checks stand on their own; the report says the user's fault was not reproduced.
+
 ## The marshes wet (the list of 2026-12-17's PR 11: `978 water`, `RD/RDList29j.cpp`, `888 marsh29,waterfx29`)
 
 - **Water dug into the drawn ground alone is under the walked ground**: list 28's marsh pools dipped `Sample`'s height only; round the test's marsh its walked ground stood 0.10 m over the drawn and no pool showed within 120 m. A water's bed goes into `LandHeight` too (the roads, rivers and collision follow it); the test reads the walked ground against the drawn (0.0 m now).
