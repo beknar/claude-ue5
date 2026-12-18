@@ -16392,7 +16392,10 @@ def f29_croft_count(pcs):
     kitp = [p_ for p_ in pcs if p_["role"] not in ("-", "cube") and not p_["role"].startswith("yard:")]
     fl = [p_ for p_ in kitp if not p_["held"]]
     th = [p_ for p_ in kitp if p_["role"].startswith("Thatch_") and not p_["in"]]
-    yd = [p_ for p_ in pcs if p_["role"].startswith("yard:") and p_["hangs"] > 25.0 and p_["role"] in ("yard:hay", "yard:woodpile", "yard:trough", "yard:log")]
+    # (the yard's piles outside: over 25 cm above the lowest ground; inside a barn or shed they stand on its floor, which stands over
+    # the ground (g29a read a barn's hay and trough 60 to 100 cm "hanging"): there they are judged by what holds them)
+    yd = [p_ for p_ in pcs if p_["role"] in ("yard:hay", "yard:woodpile", "yard:trough", "yard:log")
+          and ((not p_["in"] and p_["hangs"] > 25.0) or (p_["in"] and not p_["held"]))]
     ot = [p_ for p_ in pcs if p_["role"] in ("-",) and not p_["held"]]
     name = lambda L: [f"{p_['role']}:{p_['mesh']}@{round(p_['x'])},{round(p_['y'])} b{round(p_['bottom'])} g{round(p_['glo'])}..{round(p_['ghi'])} h{round(p_['hangs'])}" for p_ in L[:12]]
     return {"pieces": len(pcs), "kit": len(kitp), "floating_kit": len(fl), "thatch_outside": len(th), "yard_hanging": len(yd), "other_unheld": len(ot),
