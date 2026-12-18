@@ -6681,6 +6681,28 @@ public:
 	FString PlaceState27 = TEXT("none");
 	/** a save made before the tier was kept: its tier read from its game once, by its slot and its head's line */
 	mutable TMap<FString, TPair<FString, int32>> SaveTierCache27;
+
+	// the list of 2026-12-17, PR 19 (RDList29o.cpp)
+	/** each wild place's own loot (978 placeloot, SourceArt/list29/place_loot29.json): "<group>:<kind>|Item|min|max|chance;..." (group
+	 *  site: the 34 structures, ruin: the 20 ruins; lair:, scenery: and tent: taken when a line is written); with rd.PlaceLoot29 1 a chest
+	 *  laid by a place's parts gives a roll of its place's line on a stream of its own, with 0 the place's old string */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") TArray<FString> PlaceLoot29;
+	/** a place's line without its head ("site:mine" its group's; a bare "mine" the first group's with that kind), "" if none */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") FString GetPlaceLoot29(const FString& Kind) const;
+	/** N rolls of a place's line as its chest would give them (the place stream of the keys Seed .. Seed + N - 1): "item,item,..." each */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List29") TArray<FString> RollPlaceLoot29(const FString& Kind, int32 Seed, int32 N) const;
+	/** the group and kind a wild container was laid for ("site:mine"), "" for one of no place */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") FString GetPlaceBoxKind29(int64 Key) const;
+	/** the last place chest opened: "<group>:<kind>|<key>|<1 its own list, 0 the old string>|item,item,..." */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") FString GetLastPlaceLoot29() const { return LastPlaceLoot29; }
+	/** rd.PlaceLoot29 */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") bool IsPlaceLoot29On() const;
+	/** a place's container noted as it is laid (LayWildParts: its key range names its group) */
+	void NotePlaceBox29(int64 KeyBase, int64 Key, FName Kind);
+	/** OpenWildBox's: a noted container's lines and roll replaced by its place's own (rd.PlaceLoot29 1 and a line for it) */
+	void ApplyPlaceLoot29(int64 Key, const FVector& At, TArray<FString>& Lines, TArray<FName>& Got);
+	TMap<int64, FString> PlaceBoxKind29;
+	FString LastPlaceLoot29;
 };
 
 /** the list of 2026-12-09, PR 3 (RDList26c.cpp): a town torch's light (tagged by AddTorch, or in a build saved before it by its colour and
