@@ -35,14 +35,22 @@
 # The user's of 2026-12-13 (docs/square_dynres_plan.md, PR 3): -SquareDynRes <0|1|2> runs the game with rd.SquareDynRes at that value
 #   (-RDSquareDynRes: dynamic resolution near the squares); -Halls keeps the castle's and the fortress's first halls with -Only (which
 #   measures the wilds' places alone otherwise): a Development package's log says where the rule held (RDSQUAREDYNRES lines).
+# The list of 2026-12-17 (docs/improvements29.txt, PR 9: RD/RDList29h.cpp): -Hours 7,11,17,18 measures each city's square and street at
+#   those hours instead of noon and midnight (-RDPerfHours; the homes and biomes as before; with -PlacesFrom a file that has only noon's
+#   places, every hour stands at noon's place), -Clock lets the town's clock (and the sun) run while each place is measured (-RDPerfClock29;
+#   without it the hour is held every frame, the sun still, as every earlier run), -Dusk29 <0|1> runs with rd.Dusk29 at that value and
+#   -Dusk29Sun <0|1|2> with rd.Dusk29Sun (-RDDusk29, -RDDusk29Sun). Each town place's "dusk29|<kind>|<name>|<hour>|<rd.Dusk29>|<sun mode>|
+#   <clock>|<sun elevation>|<sun casting>|<frames>|<sun turns>|<frames held uncached>|<clutter static>/<eligible>" line follows its perf line.
+#   The dusk's A/B: one package, one -PlacesFrom, -Only square:Brokenspire -Hours 7,11,17,18 -Clock, labels ending "dusk29off" / "dusk29on"
+#   with -Dusk29 0 / 1, -NoDoc, then perf_doc.py <performance.md> "List 29: the square at dawn and dusk" <the files>.
 param([string]$Out = "", [string]$Label = "BEFORE LIST16 changes", [string[]]$Res = @(), [string]$Py = "python", [switch]$NoDoc,
       [string]$Structures = "", [switch]$WildsOnly, [string]$PlacesFrom = "", [int]$Upscaler = -1, [int]$Crowd = -1,
       [string]$Hide = "", [string]$Only = "", [switch]$NoProfile, [int]$GpuCaptures = -1, [switch]$Trace, [int]$Quality27 = -1,
-      [int]$SquareDynRes = -1, [switch]$Halls)
+      [int]$SquareDynRes = -1, [switch]$Halls, [string[]]$Hours = @(), [switch]$Clock, [int]$Dusk29 = -1, [int]$Dusk29Sun = -1)
 $repo = Split-Path -Parent $PSScriptRoot
 if (-not $Out) { $Out = "$repo\builds\mistward_castle" } elseif (-not [IO.Path]::IsPathRooted($Out)) { $Out = Join-Path (Get-Location).Path $Out }
 $refTag = "BEFORE_LIST16_changes"
-if (($Structures -or $PlacesFrom -or $WildsOnly -or $Hide -or $Only -or $Trace -or $Quality27 -ge 0) -and ($Label -replace '[^A-Za-z0-9]+', '_') -eq $refTag) { "-Structures, -PlacesFrom, -WildsOnly, -Hide, -Only, -Trace and -Quality27 need a -Label of their own (the reference's label replaces the reference the later runs replay)"; exit 1 }
+if (($Structures -or $PlacesFrom -or $WildsOnly -or $Hide -or $Only -or $Trace -or $Quality27 -ge 0 -or $Hours.Count -or $Clock -or $Dusk29 -ge 0 -or $Dusk29Sun -ge 0) -and ($Label -replace '[^A-Za-z0-9]+', '_') -eq $refTag) { "-Structures, -PlacesFrom, -WildsOnly, -Hide, -Only, -Trace, -Quality27, -Hours, -Clock, -Dusk29 and -Dusk29Sun need a -Label of their own (the reference's label replaces the reference the later runs replay)"; exit 1 }
 # (the package's build: a Shipping one has a claude_ue5-Win64-Shipping.exe; the GPU's passes and the trace need a Development one)
 $shipping = Test-Path (Join-Path $Out "Windows\claude_ue5\Binaries\Win64\claude_ue5-Win64-Shipping.exe")
 "package at $Out : $(if ($shipping) { 'Shipping (no GPU passes, no trace)' } else { 'not Shipping (Development or Test)' })"
@@ -109,6 +117,11 @@ try {
         # (the list of 2026-12-11, PR 1: the light lowered where it costs most, or not)
         if ($Quality27 -ge 0) { $mode = @($mode) + @("-RDQuality27=$Quality27") }
         if ($SquareDynRes -ge 0) { $mode = @($mode) + @("-RDSquareDynRes=$SquareDynRes") }
+        # (the list of 2026-12-17, PR 9: the squares and streets by the hour, the clock running, the dusk's rule)
+        if ($Hours.Count) { $mode = @($mode) + @("-RDPerfHours=$((@($Hours | ForEach-Object { $_ -split ',' }) | ForEach-Object { $_.Trim() } | Where-Object { $_ }) -join ',')") }
+        if ($Clock) { $mode = @($mode) + @("-RDPerfClock29") }
+        if ($Dusk29 -ge 0) { $mode = @($mode) + @("-RDDusk29=$Dusk29") }
+        if ($Dusk29Sun -ge 0) { $mode = @($mode) + @("-RDDusk29Sun=$Dusk29Sun") }
         # (the list of 2026-12-07, PR 1: who is drawn, which places, the profile's switches, the trace's folder)
         if ($Hide) { $mode = @($mode) + @("-RDHide25=$($Hide -replace '\s', '')") }
         if ($Only) { $mode = @($mode) + @("-RDPerfOnly=$($Only -replace '\s', '')") }
@@ -156,6 +169,12 @@ try {
                     "      change {0} at {1} ({2} {3}{4}{5}): call {6} ms, frames before max {7} mean {8} ms, after max {9} ms: hitch {10:N1} ms" -f $f[4], $f[2], $f[6], $f[7],
                         $(if ($f[11] -eq '1') { ', under the cover' } else { '' }), $(if ($f[18] -eq '1') { ', a step' } else { '' }), $f[10], $f[12], $f[13], $f[14], ([double]$f[14] - [double]$f[13])
                 }
+            }
+            # (the list of 2026-12-17, PR 9: the sun and the clutter over each town place's measure)
+            foreach ($c in @($lines | Where-Object { $_ -like "dusk29|*" })) {
+                $f = $c -split '\|'
+                if ($f.Count -lt 13) { continue }
+                "    dusk29 {0} {1} {2}:00 rd.Dusk29 {3} sun mode {4} clock {5}: sun {6} deg (casting {7}), {9} turns in {8} frames, {10} frames held uncached, clutter static {11}" -f $f[1], $f[2], $f[3], $f[4], $f[5], $f[6], $f[7], $f[8], $f[9], $f[10], $f[11], $f[12]
             }
             "    cpu25 lines: {0}, gpu25 lines: {1}, gpu25 pass lines: {2}" -f @($lines | Where-Object { $_ -like "cpu25|*" }).Count, @($lines | Where-Object { $_ -like "gpu25|*" }).Count, @($lines | Where-Object { $_ -match '^gpu25\|[^|]*\|[^|]*\|[^|]*\|(base_nanite|shadows|lumen)\|' }).Count
             if ($Trace) { "    traces: $traces"; Get-ChildItem $traces -Filter *.utrace -ErrorAction SilentlyContinue | ForEach-Object { "      {0} ({1:N0} MB)" -f $_.Name, ($_.Length / 1MB) } }

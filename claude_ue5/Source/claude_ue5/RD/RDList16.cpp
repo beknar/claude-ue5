@@ -151,6 +151,7 @@ void ARDDungeonGenerator::TickPerf16(APawn* P)
 			}
 		}
 		else { FPerf16Place Pl; Pl.Kind = TEXT("hall"); Pl.Name = GetWorld()->GetName(); Perf16Places.Add(Pl); }
+		PerfHours29();          // (the list of 2026-12-17, PR 9: -RDPerfHours=<h,...> the squares and streets at those hours: RDList29h.cpp)
 		for (FPerf16Place& Pl : Perf16Places) if (const FPerf16Place* R = Perf16Replay.Find(RDPerf16Key(Pl.Kind, Pl.Name, Pl.Hour))) { Pl.bFixed = true; Pl.At = R->At; Pl.Yaw = R->Yaw; }
 		// (the list of 2026-12-07, PR 1: -RDPerfOnly=<kind>:<name>[:<hour>],... some places alone (the squares' Insights traces))
 		FString Only25;
@@ -268,11 +269,12 @@ void ARDDungeonGenerator::TickPerf16(APawn* P)
 		Perf16Stage = 3; Perf16T = 0.f; Perf16Frames.Reset(); Perf16Game = Perf16Draw = Perf16Rhi = Perf16Gpu = 0.0; Perf16From = At; Perf19IsoN = 0;
 		Perf16Last = At; Perf16SecPos = At; Perf16SecT = 0.f; Perf16Turned = -10.f;
 		Perf25Begin(Perf16File, Pl.Kind, Pl.Name, Pl.Hour);          // (the list of 2026-12-07, PR 1: the threads', cores' and systems' profile of the same frames)
+		PerfDuskBegin29();          // (the list of 2026-12-17, PR 9: the sun's turns counted over the measure)
 		return;
 	}
 	case 3:
 	{
-		if (bTown) SetTownHour(Pl.Hour);
+		if (bTown && !PerfClock29()) SetTownHour(Pl.Hour);          // (the list of 2026-12-17, PR 9: -RDPerfClock29 lets the clock turn the sun while it measures)
 		// (PR #111's review: a row is not filed for another place: she died, or was moved more than 20 m in a frame (a respawn, a put-down))
 		const FVector Now = P->GetActorLocation();
 		if (PlayerCombat && PlayerCombat->IsDead()) Perf16Broken = TEXT("she died");
@@ -319,6 +321,7 @@ void ARDDungeonGenerator::TickPerf16(APawn* P)
 		// (and every change of the groups measured since the last place: the call's own time and the frames round it, the real hitch in a package)
 		for (const FString& C : RDQuality27TakeDone())
 			RDPerf16Write(Perf16File, FString::Printf(TEXT("q27change|%s|%s|%.0f|%s"), *Pl.Kind, *Pl.Name, Pl.Hour, *C));
+		if (bTown) RDPerf16Write(Perf16File, PerfDuskLine29(Pl.Kind, Pl.Name, Pl.Hour));          // (the list of 2026-12-17, PR 9: the sun and the clutter over the measure)
 		UE_LOG(LogRDList16, Log, TEXT("RDPERF16 %s"), *L);
 		// (the list of 2026-12-07, PR 1: the cpu25 lines now; then, standing (not on a run), ProfileGPU's captures of the GPU's passes, after
 		// the measured frames so they take nothing from them)
