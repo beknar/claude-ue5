@@ -24,6 +24,7 @@
 #include "RD/RDDungeonGenerator.h"
 #include "RD/RDWild.h"
 #include "RD/RDMistward.h"
+#include "RD/RDSection.h"          // (RDLaySane23)
 #include "NiagaraComponent.h"
 #include "NiagaraSystem.h"
 #include "Components/PointLightComponent.h"
@@ -102,6 +103,13 @@ namespace
 
 	/** a spot of an effect: its key, its place (cm, world), its distance from her (m squared), its scale and yaw */
 	struct FRDL29xSpot { uint64 Key = 0; FVector P = FVector::ZeroVector; double D2 = 0.0; float Scale = 1.f; float Yaw = 0.f; };
+
+	/** (run h29c's crash: the renderer's DoubleFloat origin ensure and InverseFast on a non-invertible matrix) a place and scale an effect, a
+	 *  light or a fire spot may take: RDLaySane23's (finite, within 1e9 cm, the scale 1 % or more) and a finite yaw */
+	FORCEINLINE bool RDL29xSane(const FVector& P, float Scale, float Yaw = 0.f)
+	{
+		return RDLaySane23(P, FVector(Scale)) && FMath::IsFinite(Yaw);
+	}
 }
 
 /** PR 13b's state in play: the burned places laid (by their ids) and their fire spots, the pools' keys, the last tick's readings */
@@ -125,7 +133,8 @@ struct FRDAsh29Rt
 	FVector2D Last = FVector2D(1e12, 1e12);
 	int32 LastSw = -1;
 	uint32 LastCfg = 0;
-	bool bWarmed = false, bWarnedAsh = false, bWarnedFire = false;
+	bool bWarmed = false, bWarnedAsh = false, bWarnedFire = false, bWarnedBad = false;
+	int32 Refused = 0;          // (spots, lights and fire spots refused by RDL29xSane: logged once, counted)
 	float Share = 0.f, LavaNearM = -1.f;
 	int32 AshOn = 0, EmbersOn = 0, FiresOn = 0, LightsOn = 0, Laid = 0;
 	bool AnyLaid() const
@@ -280,6 +289,20 @@ void ARDDungeonGenerator::BurnWildPlace29(ARDWildChunk* C, const FRDWildPlace& P
 		Pl.Spots.Add({ Roof, true });
 		Pl.Lights.Add(Roof + FVector(0.f, 0.f, 80.f));
 	}
+	// (a spot or light from a box or hole that is not finite is never kept: it would lay an effect or a light there)
+	const int32 Sp0 = Pl.Spots.Num(), Lt0 = Pl.Lights.Num();
+	Pl.Spots.RemoveAll([](const FRDAsh29Rt::FSpot& Sq) { return !RDL29xSane(Sq.P, 1.f); });
+	Pl.Lights.RemoveAll([](const FVector& Lq) { return !RDL29xSane(Lq, 1.f); });
+	if (Pl.Spots.Num() != Sp0 || Pl.Lights.Num() != Lt0)
+	{
+		Rt.Refused += (Sp0 - Pl.Spots.Num()) + (Lt0 - Pl.Lights.Num());
+		if (!Rt.bWarnedBad)
+		{
+			Rt.bWarnedBad = true;
+			UE_LOG(LogRDList29x, Warning, TEXT("RDASH29 refused %d fire spots and %d lights of %s (%s) at (%.0f, %.0f) m: a place not finite or out of the world"),
+				Sp0 - Pl.Spots.Num(), Lt0 - Pl.Lights.Num(), *P.Name, *P.Kind, P.At.X, P.At.Y);
+		}
+	}
 	UE_LOG(LogRDList29x, Verbose, TEXT("RDBURN29 %s (%s) share %.2f: %d props charred (%d slots), %d beams, %d of %d houses burning, %d spots"),
 		*P.Name, *P.Kind, Share, Pl.Charred, Pl.Slots, Pl.Beams, Pl.Burning, Pl.Houses, Pl.Spots.Num());
 	Rt.Places.Add(P.Id, MoveTemp(Pl));
@@ -335,7 +358,7 @@ void ARDDungeonGenerator::TickWildAsh29(float Dt, const FVector2D& Her)
 		if (!IsValid(C) || C->Coord != It->Value.Coord || (It->Value.First.IsExplicitlyNull() ? false : !It->Value.First.IsValid())) It.RemoveCurrent();
 	}
 	// a pool of effects laid at the wanted spots (one let go is hidden and laid again elsewhere)
-	auto Lay = [this, Root](TArray<TObjectPtr<UNiagaraComponent>>& Pool, TArray<uint64>& Keys, UNiagaraSystem* Sys, const TArray<FRDL29xSpot>& Want, FName Tag) -> int32
+	auto Lay = [this, Root, &Rt](TArray<TObjectPtr<UNiagaraComponent>>& Pool, TArray<uint64>& Keys, UNiagaraSystem* Sys, const TArray<FRDL29xSpot>& Want, FName Tag) -> int32
 	{
 		TSet<uint64> Keep; for (const FRDL29xSpot& S : Want) Keep.Add(S.Key);
 		for (int32 I = 0; I < Keys.Num(); ++I)
@@ -347,6 +370,17 @@ void ARDDungeonGenerator::TickWildAsh29(float Dt, const FVector2D& Her)
 		for (const FRDL29xSpot& S : Want)
 		{
 			if (!Sys || Keys.Contains(S.Key)) continue;
+			if (!RDL29xSane(S.P, S.Scale, S.Yaw))
+			{
+				++Rt.Refused;
+				if (!Rt.bWarnedBad)
+				{
+					Rt.bWarnedBad = true;
+					UE_LOG(LogRDList29x, Warning, TEXT("RDASH29 refused a %s effect at (%f, %f, %f) cm, scale %f, yaw %f: not finite, out of the world or a scale under 1 %%"),
+						*Tag.ToString(), S.P.X, S.P.Y, S.P.Z, S.Scale, S.Yaw);
+				}
+				continue;
+			}
 			int32 Free = Keys.IndexOfByKey(uint64(0));
 			if (Free == INDEX_NONE)
 			{
@@ -486,7 +520,7 @@ void ARDDungeonGenerator::TickWildAsh29(float Dt, const FVector2D& Her)
 			for (const FVector& L : Pl.Lights)
 			{
 				const double D2 = FMath::Square(L.X / 100.0 - Her.X) + FMath::Square(L.Y / 100.0 - Her.Y);
-				if (D2 <= Reach2) Lit.Add(TPair<double, FVector>(D2, L));
+				if (D2 <= Reach2 && RDL29xSane(L, 1.f)) Lit.Add(TPair<double, FVector>(D2, L));
 			}
 		}
 		Want.Sort([](const FRDL29xSpot& A, const FRDL29xSpot& B) { return A.D2 < B.D2; });

@@ -16313,8 +16313,11 @@ def step_ash29():
     - rd.Ash29 0, then rd.Lava29 0 (live): no ash shown; put back;
     - the nearest lava place (FindLava29) and its stand point: the embers shown and alive, the lava within 30 m; a picture at night;
     - rd.GoToBiome plains: no ash and no embers shown.
-    Put back in a finally: rd.Lava29 1, rd.Ash29 1, the hour"""
+    Run h29c's crash (the renderer's DoubleFloat origin and InverseFast ensures at play's start): rd.Degen28 0.5 during the step, so a
+    primitive laid with a place or scale not finite is named in the log (RDDEGEN28), RDASH29 / RDLAVA29 "refused" a spot of their own.
+    Put back in a finally: rd.Lava29 1, rd.Ash29 1, the hour, rd.Degen28 0"""
     res = {}; g = G["gen"]; hour0 = g.get_town_hour(); quiet(True)
+    q27_cvar("rd.Degen28", 0.5)
     try:
         yield from wait_ready(90)
         q27_cvar("rd.Lava29", 1); q27_cvar("rd.Ash29", 1); g.set_town_hour(12.0)
@@ -16351,7 +16354,7 @@ def step_ash29():
         import traceback
         res["error"] = str(e_) + traceback.format_exc()[-800:]
     finally:
-        try: q27_cvar("rd.Lava29", 1); q27_cvar("rd.Ash29", 1); g.set_town_hour(hour0)
+        try: q27_cvar("rd.Lava29", 1); q27_cvar("rd.Ash29", 1); g.set_town_hour(hour0); q27_cvar("rd.Degen28", 0)
         except Exception: pass
         quiet(False)
     v_ = res.get("volcano", {}); l_ = res.get("lava", {}); p_ = res.get("plains", {}); s_ = res.get("systems", {})
@@ -16383,8 +16386,10 @@ def step_burned29():
       rd.Lava29Burning 1 (every house burns) the chunks made again round it, she 25 m from its middle facing it: the place recorded, wooden
       slots charred, beams strewn, houses burning with their fire spots; the fires shown and alive (read every 0.5 s up to 14 s), their lights
       on and no more than rd.Lava29FireLights; pictures by day and by night; made again with rd.Lava29 0: nothing recorded, no fire shown.
-    Put back in a finally: rd.Lava29 1, rd.Lava29Burning 0.35, the hour"""
+    rd.Degen28 0.5 during the step, as ash29's (run h29c's crash).
+    Put back in a finally: rd.Lava29 1, rd.Lava29Burning 0.35, the hour, rd.Degen28 0"""
     res = {}; g = G["gen"]; hour0 = g.get_town_hour(); quiet(True)
+    q27_cvar("rd.Degen28", 0.5)
     try:
         yield from wait_ready(90)
         q27_cvar("rd.Lava29", 1); q27_cvar("rd.Lava29Burning", 1); g.set_town_hour(12.0)
@@ -16427,7 +16432,7 @@ def step_burned29():
         import traceback
         res["error"] = str(e_) + traceback.format_exc()[-800:]
     finally:
-        try: q27_cvar("rd.Lava29", 1); q27_cvar("rd.Lava29Burning", 0.35); g.set_town_hour(hour0)
+        try: q27_cvar("rd.Lava29", 1); q27_cvar("rd.Lava29Burning", 0.35); g.set_town_hour(hour0); q27_cvar("rd.Degen28", 0)
         except Exception: pass
         quiet(False)
     t_ = res.get("table", {}); on_ = res.get("on", {}); off_ = res.get("off", {}); b_ = res.get("burned", {})
