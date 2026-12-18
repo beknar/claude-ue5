@@ -1114,7 +1114,8 @@ void ARDDungeonGenerator::TickVillageWork22()
 				W.State = 3; W.Tries = 0;
 				if (!T->bWildIndoors) { TArray<FVector> Pts; if (L22Plan(*V, T->GetActorLocation(), T->WildDoorOut, Pts)) { for (FVector& Q : Pts) Q = GroundAt(Q); T->Path = Pts; T->Act = 0; } }
 			}
-			else if (!T->bWildIndoors && T->Path.Num() == 0 && FVector::Dist2D(T->GetActorLocation(), T->WildDoorOut) > 150.f && W.Tries < 3)
+			// (the list of 2026-12-17, PR 4: there at its door point or on its flight's top (RDList29c.cpp))
+			else if (!T->bWildIndoors && T->Path.Num() == 0 && !WildNearHomeDoor29(T) && W.Tries < 3)
 			{
 				++W.Tries; W.NextAt = Now + 1.f;
 				TArray<FVector> Pts; if (L22Plan(*V, T->GetActorLocation(), T->WildDoorOut, Pts)) { for (FVector& Q : Pts) Q = GroundAt(Q); T->Path = Pts; T->Act = 0; }

@@ -996,5 +996,10 @@ public:
 	 *  its own) */
 	struct FStation14 { FVector At = FVector::ZeroVector; float Yaw = 0.f; FName Kind; int32 Owner = -1; TWeakObjectPtr<class UPrimitiveComponent> Comp; };
 	TArray<FStation14> Stations14;
+	/** the list of 2026-12-17, PR 4 (RDList29c.cpp): its houses' and farm buildings' step cubes (each a box: its middle and turn, its half
+	 *  sizes in cm as the scale) and their flights (the foot on the ground past the last step, the top of the step by the door) */
+	TArray<FTransform> Steps29;
+	struct FStair29 { FVector Foot = FVector::ZeroVector, Top = FVector::ZeroVector; };
+	TArray<FStair29> Stairs29;
 	virtual void Destroyed() override;
 };

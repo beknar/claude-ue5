@@ -334,7 +334,9 @@ void ARDTownsfolk::TickStep25(float Dt)
 		// (the list of 2026-12-07, PR 4: its step turned round the walkers near it; held more than 2 s, it steps aside and plans again (RDList25d.cpp))
 		if (Steer25(L, D, Step, Dt, Now)) { SetClip(true); return; }
 		// (the list of 2026-11-16: a farmstead's family walks over the wilds' ground, at its height under each step)
-		if (bWildFarm && Gen && !bWildIndoors) Step.Z = Gen->WildGroundZ(L + Step) + 94.f - L.Z;
+		// (the list of 2026-12-17, PR 4: on a house's flight the step's height under its feet, unswept (RDList29c.cpp))
+		bool bStair29 = false;
+		if (bWildFarm && Gen && !bWildIndoors) Step.Z = Gen->WildWalkZ29(L + Step, L.Z - 94.f, bStair29) + 94.f - L.Z;
 		FHitResult Hit;
 		if (bWildFarm && Gen && !bWildIndoors && Work22.bOn)
 		{
@@ -347,7 +349,7 @@ void ARDTownsfolk::TickStep25(float Dt)
 			else if (Gen->VillageWayHeld22(this, Dn, Dt)) { Turn(D, 300.f); SetClip(false); return; }
 			else SetActorLocation(L + Step, false);
 		}
-		else SetActorLocation(L + Step, true, &Hit);
+		else SetActorLocation(L + Step, !bStair29, &Hit);
 		// (the list of 2026-12-07, PR 4: a walker or she in the way is waited for on its way, not given up (RDList25d.cpp))
 		if (Hit.bBlockingHit && Blocked25(Hit, Now)) { Turn(D, 300.f); SetClip(false); return; }
 		// (the list of 2026-12-05, PR 9 (t24a): a square's worker on its way to a place of its round takes the step through what stops it (a person,

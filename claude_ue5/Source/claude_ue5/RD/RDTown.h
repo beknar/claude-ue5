@@ -176,6 +176,8 @@ public:
 	 *  door (DoorOut, on the ground) and its own place inside (In, on the floor): home at evening (it walks to the door and goes in),
 	 *  asleep at night (in its bed if it has one), out to its work in the morning */
 	void SetWildFarmHome(const FVector& DoorOut, const FVector& In) { WildDoorOut = DoorOut; WildIn = In; bWildFarm = true; }
+	/** the list of 2026-12-17, PR 4 (RDList29c.cpp): the top step of its house's flight (its face), climbed from its door point (zero: none) */
+	FVector WildStairTop29 = FVector::ZeroVector;
 	/** the user's of 2026-11-30 (RDList30.cpp): a wild building's inside lifted Up: its place inside, its bed and (indoors) where it stands
 	 *  go up with it, those In takes; how many of them moved */
 	int32 Lift30(double Up, TFunctionRef<bool(const FVector&)> In);

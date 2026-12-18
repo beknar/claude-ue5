@@ -16726,3 +16726,486 @@ def step_croft29():
 
 
 STEPS.update({"float29": step_float29, "logs29": step_logs29, "croft29": step_croft29})
+
+
+# ------------------------------------------------------------------------------------------------ the list of 2026-12-17, PR 4
+# (RD/RDList29c.cpp: rd.LockWarn29 the warning before a lock, rd.Hear29 hearing by distance and walls, rd.Steps29 the households' flights)
+def cv29(name, v): unreal.SystemLibrary.execute_console_command(G["w"], f"{name} {v}")
+def cvget29(name, d=1):
+    try: return unreal.SystemLibrary.get_console_variable_int_value(name)
+    except Exception: return d
+def with_cvars29(step, cvars):
+    """an older step run with list 29 PR 4's rules off (it measures something else: locks14 places a listener 15 to 27 m off with no line
+    to her, who hears a pick only by the rule before); put back after"""
+    def run_():
+        old = {k: cvget29(k) for k in cvars}
+        for k, v in cvars.items(): cv29(k, v)
+        try:
+            yield from step()
+        finally:
+            for k, v in old.items(): cv29(k, v)
+    return run_
+if "locks14" in STEPS: STEPS["locks14"] = with_cvars29(STEPS["locks14"], {"rd.LockWarn29": 0, "rd.Hear29": 0})
+LOCK_STEPS = tuple(LOCK_STEPS) + ("lockwarn29", "witness29")
+def low29(p):
+    """a point up in a Closed Structures building's lifted inside, taken down to its shell on the ground (as the game's hearing does)"""
+    return V(p.x, p.y, p.z - UP30) if p.z > UP30 * 0.5 else V(p.x, p.y, p.z)
+def d3_29(a, b):
+    a, b = low29(a), low29(b)
+    return math.sqrt((a.x - b.x) ** 2 + (a.y - b.y) ** 2 + (a.z - b.z) ** 2)
+def d3raw29(a, b): return math.sqrt((a.x - b.x) ** 2 + (a.y - b.y) ** 2 + (a.z - b.z) ** 2)
+def hear29(ear, key, brk):
+    """the game's hearing for a listener whose body's middle is at ear and the box key picked (brk False) or broken"""
+    p = str(G["gen"].get_wild_hear29(ear, key, brk)).split("|")
+    if len(p) < 5: return None
+    return {"heard": p[0] == "1", "walls": int(p[1]), "dist_m": round(float(p[2]) / 100.0, 2), "reach_m": round(float(p[3]) / 100.0, 2), "rule": int(p[4])}
+def person29(title):
+    f = next((f for f in wild_folk14() if f["title"] == title), None)
+    return (f, G["gen"].get_wild_person14(f["i"])) if f else (None, None)
+def hostile29(title):
+    f, t_ = person29(title)
+    if not t_: return {"found": False, "hostile": None, "by": None}
+    return {"found": True, "hostile": bool(t_.is_wild_hostile14()), "by": str(t_.get_editor_property("wild_turned_by14"))}
+def hero29(h):
+    g = G["gen"]
+    if str(g.get_editor_property("current_hero")) != h: g.switch_hero(h); yield from rwait(1.0); refresh()
+def box_now29(key):
+    return next((b for b in box_lines()[0] if b["key"] == key), None)
+def her29(): return G["pawn"].get_actor_location()
+def describe29(): return str(G["gen"].describe_nearest(her29()))
+def f29(): return str(G["gen"].interact_nearest(her29()))
+
+
+def step_lockwarn29():
+    """the list of 2026-12-17, PR 4 (RD/RDList29c.cpp, rd.LockWarn29): "the player should get a warning before they break the chest and
+    alert the farmers". At a farmstead's locked box (not a garden) the Warrior stands where F reaches it, and one of the farm's grown-ups is
+    put 9.5 to 10.5 m from her (3D) where the game says he would hear the break or see her: the prompt names the risk ("loud") and him;
+    one F only warns (it answers "warn29", the box stays shut and unbroken, the warning's line names him), a second F within 2 s breaks it;
+    with every person within 90 m moved 150 m off the prompt says "nobody near" and one F breaks it; with rd.LockWarn29 0 and him put back,
+    one F breaks it at once (the fault: no warning; NOT SHOWN fails the step). rd.Hear29 1 throughout"""
+    g = G["gen"]; res = {"failed": []}; quiet(True)
+    hero0 = str(g.get_editor_property("current_hero")); hour0 = g.get_town_hour()
+    warn0, hear0 = cvget29("rd.LockWarn29"), cvget29("rd.Hear29")
+    def fail(n): res["failed"].append(n)
+    try:
+        yield from wait_ready(90)
+        cv29("rd.LockWarn29", 1); cv29("rd.Hear29", 1)
+        g.set_town_hour(11.0)
+        yield from hero29("Warrior")
+        pick = None
+        for f_ in [str(x).split("|") for x in g.find_wild_farmsteads(0.0, 0.0, 8000.0)][:10]:
+            fid, fx, fy = int(f_[0]), float(f_[2]), float(f_[3])
+            g.wild_drop_all(); g.wild_put_her(fx - 40.0, fy); yield from wait_chunks(30, 50); yield from rwait(2.0)
+            lk = [b for b in box_lines()[0] if math.hypot(b["x"] / 100.0 - fx, b["y"] / 100.0 - fy) < 60.0 and b["kind"] != "garden" and b["locked"] and not b["looted"]]
+            adults = [f for f in wild_folk14() if not f["prot"] and not f["dead"] and math.hypot(f["at"].x / 100.0 - fx, f["at"].y / 100.0 - fy) < 80.0]
+            if lk and adults: pick = (fid, fx, fy, lk, adults); break
+        if not pick:
+            fail("no farmstead within 8 km with a locked box and a grown-up")
+            raise RuntimeError("no farmstead")
+        fid, fx, fy, lk, adults = pick
+        box = lk[0]; key = box["key"]; farmer = adults[0]["title"]
+        res["farm"] = fid; res["box"] = {"kind": box["kind"], "key": key, "x": box["x"], "y": box["y"], "z": box["z"]}; res["farmer"] = farmer
+        def place_farmer():
+            # (a spot 9.5 to 10.5 m from her (3D) where he would hear the break or see her, by the game's own rules)
+            her = her29()
+            for r_ in (1000.0, 980.0, 1020.0, 960.0, 1040.0):
+                for k_ in range(36):
+                    a_ = math.radians(10.0 * k_); q = V(her.x + math.cos(a_) * r_, her.y + math.sin(a_) * r_, 0)
+                    q.z = g.wild_ground_z(q) + 92.0
+                    d_ = d3raw29(q, her)
+                    if not 950.0 <= d_ <= 1050.0: continue
+                    h_ = hear29(q, key, True); sees = bool(g.wild_sees_her14(V(q.x, q.y, q.z + 70.0)))
+                    if not ((h_ and h_["heard"]) or sees): continue
+                    f_, t_ = person29(farmer)
+                    if not t_: return None
+                    t_.set_actor_location(q, False, True)
+                    return {"d_her_m": round(d_ / 100.0, 2), "d_box_m": round(d3_29(q, V(box["x"], box["y"], box["z"])) / 100.0, 2), "hear": h_, "sees": sees}
+            return None
+        g.calm_wild_folk14()
+        res["stand_prompt"] = yield from stand_at_box14(box, "break the lock")
+        if not res["stand_prompt"]:
+            fail("F reaches the locked box from nowhere round it")
+            raise RuntimeError("no stand")
+        res["placed"] = place_farmer()
+        if not res["placed"]: fail("no spot 10 m from her where the farmer would notice")
+        yield from rwait(0.4)
+        pr = describe29(); res["prompt"] = pr
+        if "loud" not in pr: fail("the prompt does not name the risk (loud)")
+        if farmer not in pr: fail("the prompt does not name the farmer 10 m off")
+        w0 = g.get_editor_property("lock_warns29"); k0 = g.get_editor_property("wild_locks_broken14")
+        res["f1"] = f29(); yield from rwait(0.6)
+        b_ = box_now29(key)
+        res["after_f1"] = {"looted": bool(b_ and b_["looted"]), "alpha": b_["alpha"] if b_ else None, "broken": g.get_editor_property("wild_locks_broken14") - k0,
+                           "warns": g.get_editor_property("lock_warns29") - w0, "line": str(g.get_editor_property("last_lock_warn29"))}
+        if res["f1"] != "warn29" or res["after_f1"]["looted"] or res["after_f1"]["broken"] != 0: fail("one F press opened the lock (or gave no warning)")
+        if farmer not in res["after_f1"]["line"]: fail("the warning line does not name the farmer")
+        res["f2"] = f29(); yield from rwait(0.6)
+        b_ = box_now29(key)
+        res["after_f2"] = {"looted": bool(b_ and b_["looted"]), "broken": g.get_editor_property("wild_locks_broken14") - k0, "taken": g.get_editor_property("lock_warns_taken29")}
+        if res["f2"] != "break" or not res["after_f2"]["looted"] or res["after_f2"]["broken"] != 1: fail("the second F within 2 s did not break the lock")
+        # ---- nobody near: every person within 90 m moved 150 m off her, the box locked again
+        g.calm_wild_folk14(); res["reset_nobody"] = bool(g.reset_wild_box29(key)); yield from rwait(1.0)
+        her = her29(); moved = 0
+        for f in wild_folk14():
+            if f["dead"] or math.hypot(f["at"].x - her.x, f["at"].y - her.y) >= 9000.0: continue
+            a_ = math.atan2(f["at"].y - her.y, f["at"].x - her.x)
+            q = V(her.x + math.cos(a_) * 15000.0, her.y + math.sin(a_) * 15000.0, 0); q.z = g.wild_ground_z(q) + 92.0
+            g.get_wild_person14(f["i"]).set_actor_location(q, False, True); moved += 1
+        res["moved_away"] = moved
+        yield from rwait(0.4)
+        pr = describe29(); res["prompt_nobody"] = pr
+        if "nobody near" not in pr: fail("with nobody near the prompt does not say so")
+        k1 = g.get_editor_property("wild_locks_broken14")
+        res["f_nobody"] = f29(); yield from rwait(0.6)
+        b_ = box_now29(key); res["nobody_opened"] = bool(b_ and b_["looted"]); res["nobody_broken"] = g.get_editor_property("wild_locks_broken14") - k1
+        if res["f_nobody"] != "break" or not res["nobody_opened"]: fail("with nobody near one F did not break the lock")
+        # ---- the rule before (rd.LockWarn29 0): him put back 10 m off, one F breaks it, no warning
+        cv29("rd.LockWarn29", 0); g.calm_wild_folk14(); res["reset_off"] = bool(g.reset_wild_box29(key)); yield from rwait(1.0)
+        res["placed_off"] = place_farmer(); yield from rwait(0.4)
+        res["prompt_off"] = describe29()
+        k2 = g.get_editor_property("wild_locks_broken14"); w2 = g.get_editor_property("lock_warns29")
+        res["f_off"] = f29(); yield from rwait(0.6)
+        b_ = box_now29(key)
+        shown = res["f_off"] == "break" and bool(b_ and b_["looted"]) and g.get_editor_property("wild_locks_broken14") - k2 == 1 and g.get_editor_property("lock_warns29") == w2
+        res["off_case"] = "SHOWN" if shown else "NOT SHOWN"
+        if not res.get("placed_off"): fail("rd.LockWarn29 0: the farmer could not be put back 10 m off")
+        if not shown: fail("rd.LockWarn29 0: one F did not break the lock at once (the fault NOT SHOWN)")
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-600:]
+    finally:
+        cv29("rd.LockWarn29", warn0); cv29("rd.Hear29", hear0)
+        try: G["gen"].calm_wild_folk14()
+        except Exception: pass
+        if str(G["gen"].get_editor_property("current_hero")) != hero0: G["gen"].switch_hero(hero0); yield from rwait(0.8); refresh()
+        G["gen"].set_town_hour(hour0)
+        G["gen"].wild_drop_all(); G["gen"].wild_put_her(0.0, 0.0); yield from wait_chunks(30, 40)
+        quiet(False)
+    step_result("lockwarn29", "error" not in res and not res["failed"], **res)
+
+
+def step_witness29():
+    """the list of 2026-12-17, PR 4 (RD/RDList29c.cpp, rd.Hear29): "even when all doors are closed and there are no windows, when there is
+    no possible line of sight, a villager can notice a player stealing something". In Immersive Interiors and in Closed Structures (rd.Far30
+    1: the insides lifted 20 km; every distance here is 3D, a lifted point taken down to its shell as the game does, the raw 3D beside it):
+    at a farmstead at night, a grown-up asleep in the farmhouse and a locked box in another of its buildings, 4 to 28 m apart with two walls
+    or more between by the game's trace. The Rogue picks the box (2 s by it) and the Warrior breaks it: with rd.Hear29 1 the sleeper stays
+    calm both times; with rd.Hear29 0 he hears the pick or the break through the walls and turns on her (the fault; NOT SHOWN fails the
+    step). By day, rd.Hear29 1, the box's building's door opened, a grown-up put in the open 18 to 22 m from the box where the game's trace
+    finds nothing between: the Warrior's break turns him on her, by hearing. rd.LockWarn29 0 throughout (one F acts)"""
+    g = G["gen"]; w = G["w"]; res = {"failed": [], "modes": {}}; quiet(True)
+    hero0 = str(g.get_editor_property("current_hero")); hour0 = g.get_town_hour()
+    warn0, hear0 = cvget29("rd.LockWarn29"), cvget29("rd.Hear29")
+    st0, far0 = cvget29("rd.Structures17", 0), cvget29("rd.Far30", 1)
+    def fail(n): res["failed"].append(n)
+    def indoors(title):
+        f_, t_ = person29(title)
+        return bool(t_ and t_.is_wild_indoors())
+    def settle(titles, sec=40.0):
+        """the night moved on at four times until each of titles is indoors (at most sec seconds)"""
+        GS.set_global_time_dilation(w, 4.0); t0 = time.time()
+        try:
+            while time.time() - t0 < sec:
+                yield from rwait(0.5)
+                if all(indoors(t) for t in titles): break
+        finally:
+            GS.set_global_time_dilation(w, 1.0)
+    def lay(fx, fy):
+        g.wild_drop_all(); g.wild_put_her(fx - 40.0, fy); yield from wait_chunks(30, 50); yield from rwait(4.0)
+    def farm_folk(fx, fy):
+        return [f for f in wild_folk14() if not f["dead"] and math.hypot(f["at"].x / 100.0 - fx, f["at"].y / 100.0 - fy) < 80.0]
+    def night(fx, fy):
+        g.set_town_hour(21.5); yield from rwait(0.5)
+        yield from settle([f["title"] for f in farm_folk(fx, fy)], 45.0)
+    def pairs(fx, fy):
+        """(the box, the sleeper, their 3D distance at the shells, the game's walls) for each locked box not in a garden and each grown-up
+        indoors: 4 to 28 m apart, two walls or more between; the nearest first"""
+        out = []
+        lk = [b for b in box_lines()[0] if math.hypot(b["x"] / 100.0 - fx, b["y"] / 100.0 - fy) < 60.0 and b["kind"] != "garden" and b["locked"] and not b["looted"]]
+        sl = [f for f in farm_folk(fx, fy) if not f["prot"] and indoors(f["title"])]
+        for b in lk:
+            bp = V(b["x"], b["y"], b["z"])
+            for f in sl:
+                d_ = d3_29(f["at"], bp)
+                if not 400.0 <= d_ <= 2800.0: continue
+                h_ = hear29(f["at"], b["key"], True)
+                if h_ and h_["walls"] >= 2: out.append((b, f["title"], d_, h_["walls"]))
+        return sorted(out, key=lambda x: x[2])
+    def trial(rule, key, sleeper, mode):
+        """the Rogue's pick, then the Warrior's break of box key; the sleeper's state after each"""
+        cv29("rd.Hear29", rule); r = {"rule": rule}
+        f_, t_ = person29(sleeper)
+        b = box_now29(key)
+        if not (f_ and b):
+            r["missing"] = {"sleeper": bool(f_), "box": bool(b)}; return r
+        bp = V(b["x"], b["y"], b["z"])
+        r["sleeper"] = {"title": sleeper, "indoors": indoors(sleeper), "in_bed": bool(t_.is_in_bed()), "d3_m": round(d3_29(f_["at"], bp) / 100.0, 2),
+                        "d3_raw_m": round(d3raw29(f_["at"], bp) / 100.0, 2), "z": round(f_["at"].z), "box_z": round(b["z"])}
+        r["game_pick"] = hear29(f_["at"], key, False); r["game_break"] = hear29(f_["at"], key, True)
+        # ---- the pick
+        yield from hero29("Rogue"); r["reset_pick"] = bool(g.reset_wild_box29(key)); yield from rwait(1.0)
+        r["pick_prompt"] = yield from stand_at_box14(box_now29(key) or b, "pick the lock")
+        p0 = g.get_editor_property("wild_locks_picked14")
+        r["pick_f"] = f29(); yield from rwait(2.8)
+        r["picked"] = g.get_editor_property("wild_locks_picked14") - p0
+        r["pick_heard"] = g.get_editor_property("last_wild_alert_heard14"); r["pick_seen"] = g.get_editor_property("last_wild_alert_seen14")
+        r["after_pick"] = hostile29(sleeper)
+        g.calm_wild_folk14()
+        if r["after_pick"].get("hostile") or not indoors(sleeper): yield from settle([sleeper], 40.0)
+        # ---- the break
+        yield from hero29("Warrior"); r["reset_break"] = bool(g.reset_wild_box29(key)); yield from rwait(1.0)
+        r["sleeper_before_break"] = {"indoors": indoors(sleeper), "d3_m": round(d3_29(person29(sleeper)[0]["at"], bp) / 100.0, 2) if person29(sleeper)[0] else None}
+        r["break_prompt"] = yield from stand_at_box14(box_now29(key) or b, "break the lock")
+        k0 = g.get_editor_property("wild_locks_broken14")
+        r["break_f"] = f29(); yield from rwait(0.6)
+        r["broken"] = g.get_editor_property("wild_locks_broken14") - k0
+        r["break_heard"] = g.get_editor_property("last_wild_alert_heard14"); r["break_seen"] = g.get_editor_property("last_wild_alert_seen14")
+        r["after_break"] = hostile29(sleeper)
+        g.calm_wild_folk14()
+        if r["after_break"].get("hostile") or not indoors(sleeper): yield from settle([sleeper], 40.0)
+        return r
+    def open_case(key, fx, fy, mode):
+        """by day: the box's building's door opened, a grown-up in the open 18 to 22 m from the box with nothing between; the break"""
+        cv29("rd.Hear29", 1); r = {}
+        g.set_town_hour(11.0); yield from rwait(1.5)
+        b = box_now29(key)
+        if not b: r["missing_box"] = True; return r
+        bp = V(b["x"], b["y"], b["z"]); bl = low29(bp)
+        hs, ds = wild_houses()
+        dd = sorted(ds, key=lambda d: math.hypot(d["x"] - bl.x, d["y"] - bl.y))
+        door = dd[0] if dd and math.hypot(dd[0]["x"] - bl.x, dd[0]["y"] - bl.y) < 1200.0 else None
+        r["door"] = door
+        if door and door["to"] < 0.5:
+            ox, oy = door["x"] - bl.x, door["y"] - bl.y; n_ = math.hypot(ox, oy) or 1.0; ox, oy = ox / n_, oy / n_
+            stp = V(door["x"] + ox * 90.0, door["y"] + oy * 90.0, 0)
+            put(stp, yaw=math.degrees(math.atan2(-oy, -ox)), z=g.wild_ground_z(stp)); yield from rwait(0.6)
+            r["door_prompt"] = describe29()
+            if "open the door" in r["door_prompt"]: r["door_f"] = f29(); yield from rwait(2.0)
+        hs, ds = wild_houses()
+        if door:
+            d2 = min(ds, key=lambda d: math.hypot(d["x"] - door["x"], d["y"] - door["y"]))
+            r["door_after"] = {"alpha": d2["alpha"], "to": d2["to"]}
+        spot = None
+        for r_ in range(1800, 2250, 100):
+            for k_ in range(36):
+                a_ = math.radians(10.0 * k_); q = V(bl.x + math.cos(a_) * r_, bl.y + math.sin(a_) * r_, 0); q.z = g.wild_ground_z(q) + 92.0
+                d_ = d3_29(q, bp)
+                if not 1800.0 <= d_ <= 2200.0: continue
+                h_ = hear29(q, key, True)
+                if h_ and h_["heard"] and h_["walls"] == 0: spot = (q, d_, h_); break
+            if spot: break
+        if not spot: r["no_spot"] = True; return r
+        r["spot"] = {"d3_m": round(spot[1] / 100.0, 2), "game": spot[2]}
+        adults = [f for f in farm_folk(fx, fy) if not f["prot"]]
+        if not adults: r["no_grown_up"] = True; return r
+        lis = adults[0]["title"]; r["listener"] = lis
+        yield from hero29("Warrior"); r["reset"] = bool(g.reset_wild_box29(key)); yield from rwait(1.0)
+        r["prompt"] = yield from stand_at_box14(box_now29(key) or b, "break the lock")
+        g.calm_wild_folk14()
+        f_, t_ = person29(lis)
+        if t_: t_.set_actor_location(spot[0], False, True)
+        k0 = g.get_editor_property("wild_locks_broken14")
+        r["f"] = f29(); yield from rwait(0.5)
+        r["broken"] = g.get_editor_property("wild_locks_broken14") - k0
+        r["heard"] = g.get_editor_property("last_wild_alert_heard14"); r["seen"] = g.get_editor_property("last_wild_alert_seen14")
+        r["after"] = hostile29(lis)
+        f_, t_ = person29(lis)
+        r["listener_d3_m"] = round(d3_29(f_["at"], bp) / 100.0, 2) if f_ else None
+        g.calm_wild_folk14()
+        return r
+    farm = None
+    try:
+        yield from wait_ready(90)
+        cv29("rd.LockWarn29", 0)
+        # ---- the farmstead: chosen in Immersive Interiors at night
+        cv29("rd.Structures17", 0); cv29("rd.Far30", 1)
+        for f_ in [str(x).split("|") for x in g.find_wild_farmsteads(0.0, 0.0, 8000.0)][:8]:
+            fid, fx, fy = int(f_[0]), float(f_[2]), float(f_[3])
+            g.set_town_hour(11.0)
+            yield from lay(fx, fy)
+            yield from night(fx, fy)
+            ps = pairs(fx, fy)
+            if ps: farm = (fid, fx, fy, ps[0][0]["key"], ps[0][1]); res["pair"] = {"box": ps[0][0], "sleeper": ps[0][1], "d3_m": round(ps[0][2] / 100.0, 2), "walls": ps[0][3]}; break
+        if not farm:
+            fail("no farmstead within 8 km with a locked box two walls or more from a sleeper 4 to 28 m off")
+            raise RuntimeError("no farmstead")
+        fid, fx, fy, key, sleeper = farm; res["farm"] = fid
+        for mode, sv in (("immersive", 0), ("closed", 1)):
+            m = {}
+            cv29("rd.Structures17", sv); cv29("rd.Far30", 1)
+            g.set_town_hour(11.0)
+            yield from lay(fx, fy)
+            yield from night(fx, fy)
+            m["sleeper_indoors"] = indoors(sleeper)
+            b = box_now29(key); f_ = person29(sleeper)[0]
+            m["box_up"] = bool(b and b["z"] > UP30 * 0.5); m["sleeper_up"] = bool(f_ and f_["at"].z > UP30 * 0.5)
+            m["game_walls"] = (hear29(f_["at"], key, True) or {}).get("walls") if f_ else None
+            m["on"] = yield from trial(1, key, sleeper, mode)
+            m["off"] = yield from trial(0, key, sleeper, mode)
+            m["open"] = yield from open_case(key, fx, fy, mode)
+            res["modes"][mode] = m
+            on, off, op = m["on"], m["off"], m["open"]
+            if m["game_walls"] is None or m["game_walls"] < 2: fail(f"{mode}: fewer than two walls between the box and the sleeper by the game's trace ({m['game_walls']})")
+            if not m["sleeper_indoors"]: fail(f"{mode}: the sleeper was not indoors")
+            if on.get("picked") != 1: fail(f"{mode}: the Rogue's pick did not open the box")
+            if on.get("after_pick", {}).get("hostile") is not False: fail(f"{mode}: the sleeper heard the pick through the walls ({on.get('after_pick')})")
+            if on.get("broken") != 1: fail(f"{mode}: the Warrior's break did not open the box")
+            if on.get("after_break", {}).get("hostile") is not False: fail(f"{mode}: the sleeper heard the break through two walls ({on.get('after_break')})")
+            shown = bool(off.get("after_pick", {}).get("hostile") or off.get("after_break", {}).get("hostile"))
+            m["off_case"] = "SHOWN" if shown else "NOT SHOWN"
+            if not shown: fail(f"{mode}: rd.Hear29 0: the sleeper heard nothing through the walls (the fault NOT SHOWN)")
+            if op.get("no_spot") or op.get("missing_box") or op.get("no_grown_up"):
+                # (Closed Structures: the ground's shell keeps its door shut (F takes her up to the inside), so no line from the box's place
+                # out may be clear: recorded, required only in Immersive Interiors)
+                m["open_case"] = "NOT SET UP"
+                if mode == "immersive": fail(f"{mode}: the open case could not be set up ({op})")
+            elif not (op.get("broken") == 1 and op.get("after", {}).get("hostile") and op["after"].get("by") == "heard"):
+                fail(f"{mode}: the grown-up 18 to 22 m off in the open did not hear the break ({op.get('after')}, broken {op.get('broken')})")
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-600:]
+    finally:
+        GS.set_global_time_dilation(w, 1.0)
+        cv29("rd.LockWarn29", warn0); cv29("rd.Hear29", hear0); cv29("rd.Structures17", st0); cv29("rd.Far30", far0)
+        try: G["gen"].calm_wild_folk14()
+        except Exception: pass
+        if str(G["gen"].get_editor_property("current_hero")) != hero0: G["gen"].switch_hero(hero0); yield from rwait(0.8); refresh()
+        G["gen"].set_town_hour(hour0)
+        G["gen"].wild_drop_all(); G["gen"].wild_put_her(0.0, 0.0); yield from wait_chunks(30, 40)
+        quiet(False)
+    step_result("witness29", "error" not in res and not res["failed"], **res)
+
+
+def step_steps29():
+    """the list of 2026-12-17, PR 4 (RD/RDList29c.cpp, rd.Steps29): "in an abandoned village, NPCs can walk through staircases leading to
+    house doorways". The nearest village (else farmstead) whose houses have flights of steps before their doors (the game's record of every
+    step cube and flight), laid anew with the switch: at 20:18, the game at twice the speed, every household walked home; each tick every
+    person outdoors is read and its feet (its middle less 94 cm) tested against every step cube's box (turned, 2 cm in from its sides, 3 cm
+    under its top). With rd.Steps29 1: no sample inside a cube, every flight whose foot was reached climbed (a sample's feet on one of its
+    steps' tops), a climb begun and every one indoors at the end; with rd.Steps29 0 (laid anew) a sample inside a cube (the fault; NOT SHOWN
+    fails the step)"""
+    g = G["gen"]; w = G["w"]; res = {"failed": [], "runs": {}}; quiet(True)
+    st0 = cvget29("rd.Steps29"); hour0 = g.get_town_hour()
+    def fail(n): res["failed"].append(n)
+    def steps_near(x, y, r):
+        st, stairs, head = [], [], None
+        for l in g.get_wild_steps29(V(x, y, 0), r):
+            f = str(l).split("|")
+            if f[0] == "steps29": head = {"on": int(f[1]), "climbs": int(f[2]), "ins": int(f[3])}
+            elif f[0] == "step": st.append(tuple(float(v) for v in f[1:8]))
+            elif f[0] == "stair": stairs.append([float(v) for v in f[1:7]])
+        return st, stairs, head
+    def local(s, x, y):
+        cx, cy, cz, yaw, hx, hy, hz = s; a = math.radians(yaw); dx, dy = x - cx, y - cy
+        return dx * math.cos(a) + dy * math.sin(a), -dx * math.sin(a) + dy * math.cos(a)
+    def inside(st, x, y, fz):
+        for s in st:
+            lx, ly = local(s, x, y)
+            if abs(lx) < s[4] - 2.0 and abs(ly) < s[5] - 2.0 and s[2] - s[6] < fz < s[2] + s[6] - 3.0:
+                return [round(s[0]), round(s[1]), round(s[2] + s[6] - fz)]
+        return None
+    def on_step(st, x, y, fz):
+        for k, s in enumerate(st):
+            lx, ly = local(s, x, y)
+            if abs(lx) <= s[4] + 5.0 and abs(ly) <= s[5] + 5.0 and abs(fz - (s[2] + s[6])) < 8.0 and s[6] > 12.0: return k
+        return None
+    def seg_d(px, py, ax, ay, bx, by):
+        vx, vy = bx - ax, by - ay; n2 = vx * vx + vy * vy or 1.0
+        t = max(0.0, min(1.0, ((px - ax) * vx + (py - ay) * vy) / n2))
+        return math.hypot(px - ax - vx * t, py - ay - vy * t)
+    def village_people(name):
+        out = []
+        for l in g.get_village_folk15(name):
+            f = str(l).split("|")
+            out.append({"title": f[0], "x": float(f[2]), "y": float(f[3]), "z": float(f[4]), "indoors": f[7] == "1", "dormant": f[8] == "1"})
+        return out
+    def farm_people(fx, fy):
+        out = []
+        for f in wild_folk14():
+            if f["dead"] or math.hypot(f["at"].x / 100.0 - fx, f["at"].y / 100.0 - fy) > 70.0: continue
+            t_ = g.get_wild_person14(f["i"])
+            out.append({"title": f["title"], "x": f["at"].x, "y": f["at"].y, "z": f["at"].z, "indoors": bool(t_ and t_.is_wild_indoors()), "dormant": False})
+        return out
+    def lay(x, y):
+        g.set_town_hour(11.0)
+        g.wild_drop_all(); g.wild_put_her(x, y); yield from wait_chunks(30, 50); yield from rwait(4.0)
+    def watch(people, cx, cy, sec=150.0):
+        st, stairs, head = steps_near(cx * 100.0, cy * 100.0, 9500.0)
+        r = {"steps": len(st), "flights": len(stairs), "head0": head}
+        G["pawn"].set_actor_hidden_in_game(True); G["pawn"].set_actor_enable_collision(False)
+        g.set_town_hour(20.3); GS.set_global_time_dilation(w, 2.0)
+        samples, n_in, ins, on, at_foot, t0, fl = 0, 0, [], {}, set(), time.time(), []
+        try:
+            while time.time() - t0 < sec:
+                yield
+                fl = people()
+                awake = [f for f in fl if not f["indoors"] and not f["dormant"]]
+                for f in awake:
+                    samples += 1; fz = f["z"] - 94.0
+                    hit = inside(st, f["x"], f["y"], fz)
+                    if hit:
+                        n_in += 1
+                        if len(ins) < 25: ins.append([f["title"], round(f["x"]), round(f["y"]), round(fz)] + hit)
+                    k = on_step(st, f["x"], f["y"], fz)
+                    if k is not None: on[k] = on.get(k, 0) + 1
+                    for j, s_ in enumerate(stairs):
+                        if math.hypot(f["x"] - s_[0], f["y"] - s_[1]) < 150.0: at_foot.add(j)
+                if fl and not awake and time.time() - t0 > 5.0: break
+        finally:
+            GS.set_global_time_dilation(w, 1.0)
+            G["pawn"].set_actor_hidden_in_game(False); G["pawn"].set_actor_enable_collision(True)
+        climbed = set()
+        for j, s_ in enumerate(stairs):
+            for k, n_ in on.items():
+                if n_ > 0 and seg_d(st[k][0], st[k][1], s_[0], s_[1], s_[3], s_[4]) < 80.0: climbed.add(j)
+        r.update({"seconds": round(time.time() - t0, 1), "samples": samples, "inside": n_in, "inside_samples": ins, "on_step_samples": sum(on.values()),
+                  "flights_foot_reached": sorted(at_foot), "flights_climbed": sorted(climbed), "people": len(fl), "indoors_end": sum(1 for f in fl if f["indoors"]),
+                  "head1": steps_near(cx * 100.0, cy * 100.0, 9500.0)[2]})
+        return r
+    try:
+        yield from wait_ready(90)
+        # ---- a place with flights: the villages, then the farmsteads
+        cv29("rd.Steps29", 1)
+        cands = [("village", p["name"], p["x"], p["y"]) for p in sorted([p for p in places_near(0, 0, 25000) if p["kind"] == "village"], key=lambda p: math.hypot(p["x"], p["y"]))[:6]]
+        cands += [("farmstead", f_[1], float(f_[2]), float(f_[3])) for f_ in [str(x).split("|") for x in g.find_wild_farmsteads(0.0, 0.0, 8000.0)][:6]]
+        place = None; looked = []
+        for kind, name, x, y in cands:
+            yield from lay(x, y)
+            st, stairs, head = steps_near(x * 100.0, y * 100.0, 9500.0)
+            ppl = village_people(name) if kind == "village" else farm_people(x, y)
+            looked.append([kind, name, len(stairs), len(ppl)])
+            if stairs and ppl: place = (kind, name, x, y); break
+        res["looked"] = looked
+        if not place:
+            fail("no village or farmstead near Brokenspire with a flight of steps and a household")
+            raise RuntimeError("no place")
+        kind, name, x, y = place; res["place"] = {"kind": kind, "name": name, "x": x, "y": y}
+        people = (lambda: village_people(name)) if kind == "village" else (lambda: farm_people(x, y))
+        for sv in (1, 0):
+            cv29("rd.Steps29", sv)
+            yield from lay(x, y)
+            r = yield from watch(people, x, y)
+            res["runs"][str(sv)] = r
+        on, off = res["runs"]["1"], res["runs"]["0"]
+        if on["flights"] < 1: fail("rd.Steps29 1: no flight recorded")
+        if on["samples"] < 100: fail(f"rd.Steps29 1: too few samples ({on['samples']})")
+        if on["inside"] > 0: fail(f"rd.Steps29 1: {on['inside']} samples with the feet inside a step cube")
+        if not on["flights_climbed"]: fail("rd.Steps29 1: no flight climbed")
+        if set(on["flights_foot_reached"]) - set(on["flights_climbed"]): fail(f"rd.Steps29 1: flights reached at the foot and not climbed: {sorted(set(on['flights_foot_reached']) - set(on['flights_climbed']))}")
+        if (on.get("head1") or {}).get("climbs", 0) - (on.get("head0") or {}).get("climbs", 0) < 1: fail("rd.Steps29 1: no climb begun")
+        if on["indoors_end"] < on["people"]: fail(f"rd.Steps29 1: {on['people'] - on['indoors_end']} of {on['people']} not indoors at the end")
+        res["off_case"] = "SHOWN" if off["inside"] > 0 else "NOT SHOWN"
+        if off["inside"] == 0: fail("rd.Steps29 0: no sample inside a step cube (the fault NOT SHOWN)")
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-600:]
+    finally:
+        GS.set_global_time_dilation(w, 1.0); cv29("rd.Steps29", st0)
+        G["pawn"].set_actor_hidden_in_game(False); G["pawn"].set_actor_enable_collision(True)
+        G["gen"].set_town_hour(hour0)
+        G["gen"].wild_drop_all(); G["gen"].wild_put_her(0.0, 0.0); yield from wait_chunks(30, 40)
+        quiet(False)
+    step_result("steps29", "error" not in res and not res["failed"], **res)
+
+
+STEPS.update({"lockwarn29": step_lockwarn29, "witness29": step_witness29, "steps29": step_steps29})
