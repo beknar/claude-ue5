@@ -27793,3 +27793,51 @@ def step_quality27():
 
 
 STEPS.update({"quality27": step_quality27})
+def step_console29():
+    """the list of 2026-12-17: "the console's long lines do not appear to wrap, like the list of biomes" and "typing in help <console
+    command> will give you the help text for it, like help rd.GoTo" (RD/RDConsole.cpp, rd.ConsoleWrap29): the game's console put on
+    and opened; rd.GoToBiome with no name prints the biomes on one long line; every row as shown is measured with the console's
+    own font against the rows' width: none wider (and with rd.ConsoleWrap29 0, the fault seen: a row wider than the console); the
+    long line's words all on the rows; help rd.GoTo prints the variable's whole help as IConsoleManager has it; help of a name that
+    is no console object says so and lists names that contain it; a picture with it open"""
+    g = G["gen"]; w = G["w"]; res = {}
+    def cmd(c_): unreal.SystemLibrary.execute_console_command(w, c_)
+    cmd("rd.GameConsole 1"); yield from rwait(0.3)
+    con = unreal.RDConsole.get_console(g)
+    con.open(); yield from rwait(0.6)
+    def measure(tag):
+        out = str(con.run("rd.GoToBiome"))
+        long_line = max(out.splitlines() or [""], key=len)
+        yield from rwait(0.4)
+        m = con.measure_rows(); rows = [str(x) for x in con.get_shown_rows()]
+        words = [x for x in long_line.replace(",", " ").split() if x]
+        joined = " ".join(r.strip() for r in rows)
+        res[tag] = {"widest": round(m.x, 1), "avail": round(m.y, 1), "columns": con.get_columns(), "long_len": len(long_line),
+                    "rows": len(rows), "missing_words": [x for x in words if x not in joined][:8], "sample": rows[-6:]}
+    cmd("rd.ConsoleWrap29 0"); yield from rwait(0.3)
+    yield from measure("off")
+    cmd("rd.ConsoleWrap29 1"); yield from rwait(0.3)
+    yield from measure("on")
+    shot("console29_wrap", "1280x720"); yield from rwait(1.2)
+    # ---- help <name>
+    h = str(con.run("help rd.GoTo")).splitlines()
+    want = "out to a major city by fast travel"          # (rd.GoTo's help as RDConsoleCmds.cpp registers it)
+    res["help"] = {"lines": h[:8], "first": h[0] if h else "", "want": want[:200]}
+    nh = str(con.run("help rd.NoSuchName29")).splitlines()
+    res["help_none"] = nh[:4]
+    gh = str(con.run("help rd.Gat")).splitlines()
+    res["help_near"] = gh[:6]
+    shot("console29_help", "1280x720"); yield from rwait(1.2)
+    con.close(); cmd("rd.GameConsole 0")
+    off, on = res["off"], res["on"]
+    failed = []
+    if not (off["widest"] > off["avail"] + 1): failed.append("off_not_wider")
+    if not (on["avail"] > 0 and on["widest"] <= on["avail"] + 1): failed.append("on_wider")
+    if on["missing_words"]: failed.append("words_lost")
+    if not (h and h[0].startswith("rd.GoTo") and len(h) >= 2 and len(h[1].strip()) > 10): failed.append("help_text")
+    if want not in " ".join(h): failed.append("help_not_its_text")
+    if not (nh and "No console variable" in nh[0]): failed.append("help_none")
+    if not any("rd.Gate" in x for x in gh): failed.append("help_near")
+    step_result("console29", not failed, failed=failed, **res)
+STEPS.update({"console29": step_console29})
+

@@ -44,6 +44,12 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|Console") FString Run(const FString& Line);
 	/** what it shows: the lines typed ("> " before them) and what they printed */
 	UFUNCTION(BlueprintPure, Category = "RandomDungeon|Console") TArray<FString> GetLines() const { return Lines; }
+	/** the list of 2026-12-17: the rows as shown, each line wrapped at the console's width (rd.ConsoleWrap29) */
+	UFUNCTION(BlueprintPure, Category = "RandomDungeon|Console") TArray<FString> GetShownRows() const { Rewrap(); return Shown; }
+	/** the characters a row holds at the console's width now (its mono font's measure) */
+	UFUNCTION(BlueprintPure, Category = "RandomDungeon|Console") int32 GetColumns() const;
+	/** the widest row's width as the font draws it, and the width the rows have, in Slate units (tests) */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|Console") FVector2D MeasureRows();
 	/** the line being typed */
 	UFUNCTION(BlueprintPure, Category = "RandomDungeon|Console") FString GetInputText() const;
 	/** whether the line being typed has the keyboard's focus */
@@ -73,6 +79,9 @@ public:
 private:
 	bool Tick(float Dt);
 	void Add(const FString& Text);
+	/** the lines wrapped for the width now (Shown / ShownTyped), made again when the lines or the width change */
+	void Rewrap() const;
+	FString HelpFor(const FString& Name) const;
 	void Complete();
 	void Recall(int32 Dir);
 	bool IsConsoleKey(const FKey& Key) const;
@@ -86,6 +95,10 @@ private:
 	TSharedPtr<SEditableTextBox> Box;
 	FTSTicker::FDelegateHandle TickHandle;
 	TArray<FString> Lines;
+	mutable TArray<FString> Shown;
+	mutable TArray<bool> ShownTyped;
+	int32 LinesVer = 0;
+	mutable int32 ShownVer = -1, ShownCols = -1;
 	TArray<FString> History;
 	int32 HistoryAt = -1;
 	int32 Back = 0;

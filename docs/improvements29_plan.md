@@ -205,6 +205,8 @@ The PRs are ordered by what touches what. PRs that change the same files go one 
 
 Its test is `884 console29 -Light`.
 
+**Done** (2026-12-17): the rows wrapped at the width the console's mono font measures (a continuation indented under its line), PageUp counting wrapped rows; `help <name>` / `? <name>` the whole help of an `rd.*` or engine variable or command, an unknown name with up to ten names that contain it. `884 console29` (`test_a29c.json`): with `rd.ConsoleWrap29 0` the biomes' line drew 3708 px in a console 1883 px wide, on its widest row 1827 px over 9 rows, every word kept; `help rd.GoTo` printed its help; `console` (its self-test with the new `help_name` and `wraps` checks) ok.
+
 - **What:**
   - The console's rows wrap at its width (`AutoWrapText`), and the scroll counts wrapped lines.
   - `help <name>` (and `? <name>`) prints the full help of a console variable or command: the game's `rd.*` and the engine's. It is read from `IConsoleManager`'s `GetHelp`, and its lines are wrapped.
