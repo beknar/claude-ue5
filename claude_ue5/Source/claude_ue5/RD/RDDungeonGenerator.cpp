@@ -1555,7 +1555,10 @@ void ARDDungeonGenerator::AddHitText(const FVector& At, float Amount, bool bOnPl
 {
 	const float Now = GetWorld()->GetTimeSeconds();
 	HitTexts.RemoveAll([Now](const FHitText& T) { return Now - T.Time > 1.5f; });
-	HitTexts.Add({ At, Amount, Now, bOnPlayer });
+	// (the list of 2026-12-17, PR 14: the type of the hit a receiver took this frame colours its number; read once)
+	const ERDDamageType Ty = ShownFrame29 == GFrameCounter ? ShownType29 : ERDDamageType::None;
+	ShownFrame29 = 0;
+	HitTexts.Add({ At, Amount, Now, bOnPlayer, Ty });
 }
 
 void ARDDungeonGenerator::RestartPlay(int32 Seed)
