@@ -38,6 +38,9 @@ Steps:
           and a meadow, each marked instance's stored root colour against the world's vertex colours there (within 0.02) and the
           drawn ground's; the colour step between the ground and the grass's roots in base-colour pictures with rd.Blend28 1 and 0
           (the sway off), the blades' tops unchanged; the frame rate and video memory on, off, on again in one place
+  maptp29 (2026-12-17, PR 5: RD/RDList29d.cpp, rd.MapAnyTp29) rd.MapTeleport to every mark the wilds' map draws: rd.Pois' towers,
+          lookouts and waystones, rd.GoToPoi "Broken Tower"; the tower's mark named and clicked from 2 km (by its foot, outside it),
+          the old rule refused; each other kind of mark clicked (within 30 m, dry, on the ground); the bare ground once revealed
 Writes SourceArt/wilderness/test_<tag>.json and logs "WILDTEST done | <tag> | ok / FAILED | ...". Args: plan tag"""
 import unreal, sys, json, math, os, time
 __keep__ = True
@@ -12548,7 +12551,7 @@ def step_world28():
         wp = res.get("weights", "").split("|")
         wv = [float(v_) for v_ in wp[2:]] if len(wp) > 6 else []
         gr = res.get("ground", {})
-        conds = {"version_7": res["version"] == 7,
+        conds = {"version_7": res["version"] >= 7,          # (8 since the list of 2026-12-17, PR 11: the marshes' pools)
                  "jungles_in_world": res["jungle_cells"].get("cells", 0) >= 1,
                  "none_beside_brokenspire": res["home_cell"] is not None and not res["jungles_next_door"],
                  "goto_ok": res["goto"].startswith("ok|jungles"),
@@ -12557,7 +12560,7 @@ def step_world28():
                  "no_seam": not res.get("seams") and res.get("largest_step_2m", 99) < 3.0,
                  "wet_weather": len(wp) > 1 and wp[1] == "wet 1" and len(wv) >= 6 and (abs(wv[4] - 2.4) < 0.01 or abs(wv[4] - 0.48) < 0.01),
                  "shot": bool(res.get("shot")),
-                 "save_writes_7": bool(res.get("saved7")) and res.get("slot7") == 7,
+                 "save_writes_7": bool(res.get("saved7")) and res.get("slot7") == res["version"],
                  "save_as_6": bool(res.get("saved6")) and res.get("slot6") == 6,
                  "save7_loads_here": bool(res.get("load7")) and res.get("back7_off_m", 999) < 30.0 and res.get("back7_biome") == "jungles",
                  "save6_at_brokenspire": bool(res.get("load6")) and res.get("old_town", {}).get("name") == "Brokenspire" and res.get("old_town", {}).get("in_walls") == 1 and res.get("old_from_brokenspire_m", 999) < 120.0,
@@ -15999,3 +16002,745 @@ def step_pcg28():
 
 
 STEPS["pcg28"] = step_pcg28
+
+
+# ================================================================================================ the list of 2026-12-17, PR 11
+def w29_fx():
+    """the pack's effects as the game has them (RDList29j.cpp's GetWaterFx29Lines): the live ones ("fx": kind, at (cm), d_m, active, shown,
+    scale, yaw), the counts of the live, the candidates before the caps, the made, the systems by use, the last splashes, the switches"""
+    out = {"fx": [], "count": {}, "cand": {}, "made": {}, "sys": {}, "splash": [], "switch": []}
+    for ln in G["gen"].get_water_fx29_lines():
+        p = str(ln).split("|")
+        if p[0] == "fx" and len(p) >= 10:
+            out["fx"].append({"kind": p[1], "at": (float(p[2]), float(p[3]), float(p[4])), "d_m": float(p[5]), "active": p[6] == "1", "shown": p[7] == "1",
+                              "scale": float(p[8]), "yaw": float(p[9])})
+        elif p[0] in ("count", "cand", "made") and len(p) >= 3: out[p[0]][p[1]] = int(p[2])
+        elif p[0] == "sys" and len(p) >= 3: out["sys"][p[1]] = p[2]
+        elif p[0] == "splash" and len(p) >= 6: out["splash"].append({"who": p[1], "at": (float(p[2]), float(p[3]), float(p[4])), "ago": float(p[5])})
+        elif p[0] == "switch": out["switch"] = p[1:]
+    return out
+
+
+def w29_boxes(kind, half_cm, up_cm, down_cm=0.0, reach_m=90.0):
+    """the screen's boxes (fractions of the picture) of the live effects of a kind before the camera within reach_m: each one's box of
+    half_cm round it, up_cm over it and down_cm under it, its eight corners projected (j28_fx_boxes' rule, on the water's effects)"""
+    vs = unreal.WidgetLayoutLibrary.get_viewport_size(G["w"])
+    if vs.x <= 0: return []
+    cam = G["pc"].player_camera_manager.get_camera_location(); out = []
+    for f_ in w29_fx()["fx"]:
+        if f_["kind"] != kind or not f_["active"]: continue
+        x, y, z = f_["at"]
+        if math.dist((x, y, z), (cam.x, cam.y, cam.z)) > reach_m * 100.0: continue
+        us, vv = [], []
+        for dx in (-half_cm, half_cm):
+            for dy in (-half_cm, half_cm):
+                for dz in (-down_cm, up_cm):
+                    pr = unreal.GameplayStatics.project_world_to_screen(G["pc"], V(x + dx, y + dy, z + dz), False)
+                    ok_, sp = (pr[0], pr[1]) if isinstance(pr, tuple) else (pr is not None, pr)
+                    if not ok_ or sp is None: continue
+                    us.append(sp.x / vs.x); vv.append(sp.y / vs.y)
+        if len(us) < 8: continue
+        b = (max(0.0, min(us)), max(0.0, min(vv)), min(1.0, max(us)), min(1.0, max(vv)))
+        if b[2] - b[0] >= 0.02 and b[3] - b[1] >= 0.02: out.append([round(v_, 3) for v_ in b])
+    return out
+
+
+def w29_marsh(x, y, r_m=120.0, step_m=2.0):
+    """GetMarsh29Lines round a point: {"world": [bMarsh29, version], "made": {...}, "before": {...}} (the shares of the marsh samples)"""
+    k = ["samples", "marsh", "water", "pools", "wet", "wet_mean", "deepest_m", "walked_less_drawn_m"]
+    out = {}
+    for ln in G["gen"].get_marsh29_lines(x, y, r_m, step_m):
+        p = str(ln).split("|")
+        if p[0] == "world" and len(p) >= 3: out["world"] = [int(p[1]), int(p[2])]
+        elif p[0] == "marsh29" and len(p) >= 10: out[p[1]] = {a: float(b) for a, b in zip(k, p[2:])}
+    return out
+
+
+def w29_stand(x, y, first=None, dists=(20.0, 26.0, 16.0, 32.0, 12.0)):
+    """a dry point off the roads near (x, y) m to look from: 12 ways at each distance, the way `first` (a unit (dx, dy)) tried first"""
+    a0 = math.atan2(first[1], first[0]) if first else 0.0
+    for d in dists:
+        for k in range(12):
+            a = a0 + k * math.pi / 6.0
+            qx, qy = x + d * math.cos(a), y + d * math.sin(a)
+            q = sample(qx, qy)
+            if not q["water"] and q["road"] < 0.2 and q["lava"] < 0.1: return (qx, qy)
+    return None
+
+
+def w29_wet_rim(px, py, sx, sy):
+    """the first dry point from the pool's point toward the stand, 1 m on: the pool's rim (m), or None"""
+    d = math.hypot(sx - px, sy - py)
+    if d < 1.0: return None
+    ux, uy = (sx - px) / d, (sy - py) / d
+    for i in range(1, int(d)):
+        if not sample(px + ux * i, py + uy * i)["water"]: return (px + ux * (i + 1.0), py + uy * (i + 1.0))
+    return None
+
+
+def w29_flip_wait(sec=60.0):
+    """PR #283's review: SetMarsh29World's flip waits in the game (TryFlipMarsh29) until no chunk, regrid or far land job is in flight, then
+    drops every chunk and makes those round her again; the seconds it took, or None when it never came"""
+    t0 = time.time()
+    while time.time() - t0 < sec:
+        if G["gen"].get_marsh29_pending() < 0: return round(time.time() - t0, 2)
+        yield
+    return None
+
+
+def w29_half():
+    """her capsule's half height (cm) and where it was read: her character's capsule_component (a capsule is not found by class from
+    Python: wilderness.md's giants), else 90"""
+    try: return float(G["pawn"].get_editor_property("capsule_component").get_scaled_capsule_half_height()), "capsule"
+    except Exception: return 90.0, "assumed"
+
+
+def w29_marsh_point(res):
+    """a marsh point with pools near: rd.GoToBiome marshes, else the first marsh found from Brokenspire; (x, y) m or None"""
+    r = gb_run("marshes"); res["goto"] = "|".join(r)
+    pts = []
+    if r[0] == "ok":
+        yield from wait_chunks(30, 50); yield from wait_cover16(40); yield from rwait(1.0)
+        at = G["pawn"].get_actor_location(); pts.append((at.x / 100.0, at.y / 100.0))
+    fb = find_biome_point("marshes", 150)
+    if fb: pts.append(fb)
+    for p_ in pts:
+        f = str(G["gen"].find_marsh_pool29(p_[0], p_[1], 400.0)).split("|")
+        if f[0] == "ok": return p_, f
+    return (pts[0] if pts else None), None
+
+
+def step_marsh29():
+    """the list of 2026-12-17's PR 11 (RD/RDList29j.cpp, rd.Marsh29; "marshes do not appear to wet at all, they should have more wet spots and
+    places that are still water"): the marshes' pools in the world (FRDWildWorld::MarshPools29, the world's version 8) and their wet ground.
+    A marsh by rd.GoToBiome marshes (or the first found from Brokenspire) and its nearest pool 0.3 m deep or more (FindMarshPool29). The model
+    round it (GetMarsh29Lines, 120 m, every 2 m) as the world was made and with the marshes of before (FRDWNoMarsh29): the marsh's water and
+    pools' shares, its wet share, the deepest pool, the walked ground against the drawn. Then with the world's pools on and off
+    (SetMarsh29World, the chunks made again each time: PR #283's review, the flip waits for the jobs in flight, and what Init made from the
+    world (rivers, lakes, ponds, roads, the places' sites) keeps the setting the world was made with), by day in fair weather, she put on a
+    dry stand by the pool: the pool's water there
+    (the world's sample), the walked ground traced under it (its floor under the face), the ground's wet layer on the rim
+    (GetWildGround28At), the marshes' decals laid within 40 m ("marsh_wet29"), a picture of the pool; with it on, she stands in the pool:
+    wading (her feet under the face, not swimming). Ok: the version 8; on, water at least water_min of the marsh and water_over_before times
+    the old's, wet ground at least wet_min, the deepest pool between 0.4 and 1.15 m, the walked ground the drawn (5 cm); the pool there on
+    and none off, its floor walked 0.25 m or more under its face, the rim wet (0.5 or more, 0.2 over off), the marsh decals laid on and none
+    off, she wades there and does not swim"""
+    g = G["gen"]; res = {"sides": {}}; ok = False; quiet(True)
+    hour0 = g.get_town_hour(); hud = G["pc"].get_hud()
+    water_min, water_over_before, wet_min = 0.15, 1.5, 0.25
+    try:
+        yield from wait_ready(90)
+        res["level_marsh_decals"] = [str(d.get_editor_property("name")) for d in g.get_editor_property("wild_decals28") if str(d.get_editor_property("at")) == "marsh"]
+        q27_cvar("rd.Weather", "fair"); g.set_town_hour(12.0)
+        pt, f = yield from w29_marsh_point(res)
+        if not pt: raise RuntimeError("no marsh found")
+        res["marsh_at_m"] = [round(pt[0]), round(pt[1])]
+        res["model"] = w29_marsh(pt[0], pt[1])
+        res["init_note"] = ("SetMarsh29World makes the chunks (and the far land) again each way; what Init made from the world (rivers, lakes, "
+                            "ponds, roads, the places' sites, the trails' cells) keeps the setting the world was made with")
+        if not f: raise RuntimeError("no marsh pool within 400 m: " + json.dumps(res["model"]))
+        px, py, depth, facez, sx, sy = float(f[1]), float(f[2]), float(f[3]), float(f[5]), float(f[6]), float(f[7])
+        res["pool"] = {"at_m": [round(px, 1), round(py, 1)], "depth_m": depth, "face_z": facez, "stand_m": [round(sx, 1), round(sy, 1)]}
+        rim = w29_wet_rim(px, py, sx, sy); res["rim_m"] = [round(rim[0], 1), round(rim[1], 1)] if rim else None
+        for sw in (1, 0):
+            sd = {}; res["sides"][sw] = sd
+            sd["was"] = g.set_marsh29_world(sw == 1)
+            if sw == 1: res["world_as_made"] = bool(sd["was"])
+            sd["flip_wait_s"] = yield from w29_flip_wait()
+            if sd["flip_wait_s"] is None: raise RuntimeError(f"the marsh flip to {sw} never came (jobs in flight)")
+            yield from l28_put((sx, sy)); yield from d28_settle()
+            q = sample(px, py); sd["pool_sample"] = {"water": q["water"], "water_m": q["water_m"], "h": q["h"], "mud": q["mud"]}
+            # (the walked ground under the pool's point: traced down from 3 m over its face)
+            hit = unreal.SystemLibrary.line_trace_single(G["w"], V(px * 100.0, py * 100.0, facez + 300.0), V(px * 100.0, py * 100.0, facez - 600.0),
+                                                         unreal.TraceTypeQuery.ECC_VISIBILITY, False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
+            ht = hit.to_tuple() if hit else None
+            sd["floor_under_face_cm"] = round(facez - ht[4].z, 1) if ht and ht[0] else None
+            if rim:
+                gl = str(g.get_wild_ground28_at(rim[0], rim[1])).split("|"); sd["rim_ground28"] = "|".join(gl)
+                sd["rim_wet"] = float(gl[2]) if len(gl) > 2 else None
+            ds = d28_lines(40.0)
+            sd["marsh_decals"] = sum(1 for d in ds if d["kind"].startswith("marsh_wet29")); sd["decals"] = len(ds)
+            G["pawn"].set_actor_hidden_in_game(True); hud.set_editor_property("show_hud", False)
+            j28_aim((px * 100.0, py * 100.0), -18.0); yield from rwait(2.0)
+            sd["shot"] = yield from shot_wait13(f"marsh29_{sw}")
+            G["pawn"].set_actor_hidden_in_game(False); hud.set_editor_property("show_hud", True)
+            if sw == 1:
+                # (she stands in the pool: wading, not swimming)
+                ground_put(px, py); yield from rwait(2.0)
+                at = G["pawn"].get_actor_location()
+                cap = G["pawn"].get_component_by_class(unreal.CapsuleComponent)
+                half = cap.get_scaled_capsule_half_height() if cap else 90.0
+                sd["wade_depth_cm"] = round(facez - (at.z - half), 1)
+                sw_ = str(g.get_swim_line()).split("|"); sd["swim"] = "|".join(sw_)
+                sd["swimming"] = len(sw_) > 1 and sw_[1] == "1"
+        m, b = res["model"].get("made", {}), res["model"].get("before", {})
+        s1, s0 = res["sides"].get(1, {}), res["sides"].get(0, {})
+        conds = {"version_8": res["model"].get("world", [0, 0])[1] == 8 and res["model"].get("world", [0, 0])[0] == 1,
+                 "level_decals": len(res["level_marsh_decals"]) >= 1,
+                 "marsh_here": m.get("marsh", 0) >= 200,
+                 "water_share": m.get("water", 0) >= water_min and m.get("water", 0) >= water_over_before * b.get("water", 0),
+                 "wet_share": m.get("wet", 0) >= wet_min,
+                 "pool_depth": 0.4 <= m.get("deepest_m", 0) <= 1.15,
+                 "walked_is_drawn": m.get("walked_less_drawn_m", 9) <= 0.05,
+                 "pool_on": s1.get("pool_sample", {}).get("water", 0) != 0 and (s1.get("floor_under_face_cm") or 0) >= 25.0,
+                 "pool_off": s0.get("pool_sample", {}).get("water", 1) == 0,
+                 "rim_wet": rim is not None and (s1.get("rim_wet") or 0) >= 0.5 and (s1.get("rim_wet") or 0) >= (s0.get("rim_wet") or 0) + 0.2,
+                 "decals_on": s1.get("marsh_decals", 0) >= 1, "decals_off": s0.get("marsh_decals", 1) == 0,
+                 "wades": (s1.get("wade_depth_cm") or 0) >= 20.0 and not s1.get("swimming", True),
+                 "shots": bool(s1.get("shot")) and bool(s0.get("shot"))}
+        res["failed"] = [k for k, v_ in conds.items() if not v_]
+        ok = not res["failed"]
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        try:
+            g.set_marsh29_world(res.get("world_as_made", True))
+            res["flip_back_s"] = yield from w29_flip_wait(30.0)
+            g.wild_drop_all()
+            q27_cvar("rd.Weather", "auto"); g.set_town_hour(hour0)
+            G["pawn"].set_actor_hidden_in_game(False); hud.set_editor_property("show_hud", True)
+        except Exception: pass
+        quiet(False)
+    res.setdefault("failed", [])
+    step_result("marsh29", ok and "error" not in res, **res)
+
+
+def w29_site(name, x, y, kind, half_cm, up_cm, down_cm, first=None):
+    """an effect of a kind at a place of the world's (m): she put on a dry stand by it, her body and the HUD hidden; the live ones of the
+    kind, the nearest's distance from the place, a picture aimed at it, the effect screened (j28_seen with rd.WaterFx29), and the count with
+    rd.WaterFx29 0"""
+    rc = {"at_m": [round(x, 1), round(y, 1)]}
+    hud = G["pc"].get_hud()
+    st = w29_stand(x, y, first)
+    if not st: rc["stand"] = None; return rc
+    yield from l28_put(st); rc["stand_m"] = [round(st[0], 1), round(st[1], 1)]
+    G["pawn"].set_actor_hidden_in_game(True); hud.set_editor_property("show_hud", False)
+    try:
+        yield from rwait(3.0)
+        fx = w29_fx(); mine = [f_ for f_ in fx["fx"] if f_["kind"] == kind and f_["active"]]
+        rc["count"] = fx["count"].get(kind, 0); rc["cand"] = fx["cand"].get(kind, 0)
+        near = min(mine, key=lambda f_: math.hypot(f_["at"][0] / 100.0 - x, f_["at"][1] / 100.0 - y)) if mine else None
+        rc["nearest_off_m"] = round(math.hypot(near["at"][0] / 100.0 - x, near["at"][1] / 100.0 - y), 1) if near else None
+        if near:
+            rc["yaw"] = j28_aim((near["at"][0], near["at"][1]), -8.0); yield from rwait(1.5)
+        rc["shot"] = (yield from shot_wait13(f"waterfx29_{name}")) is not None
+        bx = w29_boxes(kind, half_cm, up_cm, down_cm); rc["boxes"] = len(bx)
+        rc["seen"] = yield from j28_seen(f"waterfx29_{name}_seen", "rd.WaterFx29", bx or None)
+        q27_cvar("rd.WaterFx29", 0); yield from rwait(1.5)
+        rc["count_off"] = w29_fx()["count"].get(kind, 0)
+    finally:
+        q27_cvar("rd.WaterFx29", 1)
+        G["pawn"].set_actor_hidden_in_game(False); hud.set_editor_property("show_hud", True)
+    yield from rwait(1.0)
+    return rc
+
+
+def step_waterfx29():
+    """the list of 2026-12-17's PR 11 (978 water, RD/RDList29j.cpp, rd.WaterFx29; "import the water effects in the Nature Water FX pack into
+    the game for all water/wet areas"), by day in fair weather but for the rain: the pack's systems on the generator; in a marsh pool, her
+    splash where she drops in (her feet put 2 m over its face, read back as she is put: PR #283's review) and her wake as she is walked
+    through it, then the same with rd.WaterFx29 0 (none); the rain's impacts on the water round her with rd.Weather rain (each Niagara's
+    own, played to its end; each on water), and none with rd.WaterFx29 0; the nearest river fall
+    (FindRiverFx29 with a fall, 60 km), steep run and hot spring (FindHotSpring29, 150 km) each looked at from a dry stand (w29_site): the
+    effect live within 4 m of the place, screened in its pictures, none with rd.WaterFx29 0. A place the world lacks within reach is NOT
+    SHOWN, not failed; the monsters' and the horse's splashes and the cities' fountains are NOT SHOWN here (nothing drives them in this step)"""
+    g = G["gen"]; res = {"sites": {}, "not_shown": []}; ok = False; quiet(True)
+    hour0 = g.get_town_hour(); hud = G["pc"].get_hud()
+    try:
+        yield from wait_ready(90)
+        fx0 = w29_fx(); res["sys"] = fx0["sys"]; res["switch"] = fx0["switch"]
+        q27_cvar("rd.Weather", "fair"); q27_cvar("rd.WaterFx29", 1); g.set_town_hour(12.0)
+        pt, f = yield from w29_marsh_point(res)
+        if not f: raise RuntimeError("no marsh pool found")
+        px, py, facez, sx, sy = float(f[1]), float(f[2]), float(f[5]), float(f[6]), float(f[7])
+        res["pool_m"] = [round(px, 1), round(py, 1)]
+        # ---- her splash and wake, with the effects on and off
+        for sw in (1, 0):
+            sd = {}; res["sides"] = res.get("sides", {}); res["sides"][sw] = sd
+            q27_cvar("rd.WaterFx29", sw)
+            yield from l28_put((sx, sy)); yield from rwait(1.5)
+            m0 = w29_fx()["made"]
+            # (put() sets her middle 100 cm over z: her feet 200 cm over the face are her middle at the face + 200 + her half height)
+            half, sd["half_from"] = w29_half()
+            put(V(px * 100.0, py * 100.0, 0.0), z=facez + 100.0 + half)
+            sd["drop_feet_over_face_cm"] = round(G["pawn"].get_actor_location().z - half - facez, 1)
+            yield from rwait(2.5)
+            fx = w29_fx()
+            sd["splash_made"] = fx["made"].get("splash", 0) - m0.get("splash", 0)
+            sp = [s_ for s_ in fx["splash"] if s_["who"] == "her" and s_["ago"] < 4.0]
+            sd["splash_off_m"] = round(min(math.hypot(s_["at"][0] / 100.0 - px, s_["at"][1] / 100.0 - py) for s_ in sp), 1) if sp else None
+            # (walked through the pool, away from the stand: her wake read half way)
+            d_ = math.hypot(px - sx, py - sy) or 1.0; ux, uy = (px - sx) / d_, (py - sy) / d_
+            seen_wake = []; t0 = time.time()
+            while time.time() - t0 < 2.0:
+                G["pawn"].add_movement_input(V(ux, uy, 0.0), 1.0, False); yield
+                if time.time() - t0 > 0.8 and not seen_wake:
+                    wk = [f_ for f_ in w29_fx()["fx"] if f_["kind"] == "wake" and f_["active"]]
+                    at = G["pawn"].get_actor_location()
+                    seen_wake.append({"n": len(wk), "off_m": round(min(math.hypot(f_["at"][0] - at.x, f_["at"][1] - at.y) for f_ in wk) / 100.0, 2) if wk else None,
+                                      "in_water": sample(at.x / 100.0, at.y / 100.0)["water"] != 0})
+            sd["wake"] = seen_wake[0] if seen_wake else {}
+            sd["made_wake"] = w29_fx()["made"].get("wake", 0) - m0.get("wake", 0)
+        q27_cvar("rd.WaterFx29", 1)
+        # ---- the rain's impacts round her by the pool
+        yield from l28_put((sx, sy))
+        q27_cvar("rd.Weather", "rain"); yield from rwait(6.0)
+        fx = w29_fx(); rn = [f_ for f_ in fx["fx"] if f_["kind"] == "rain" and f_["active"]]
+        res["rain"] = {"count": fx["count"].get("rain", 0), "cand": fx["cand"].get("rain", 0), "live": len(rn),
+                       "on_water": sum(1 for f_ in rn if sample(f_["at"][0] / 100.0, f_["at"][1] / 100.0)["water"] != 0)}
+        G["pawn"].set_actor_hidden_in_game(True); hud.set_editor_property("show_hud", False)
+        j28_aim((px * 100.0, py * 100.0), -20.0); yield from rwait(1.5)
+        res["rain"]["shot"] = (yield from shot_wait13("waterfx29_rain")) is not None
+        G["pawn"].set_actor_hidden_in_game(False); hud.set_editor_property("show_hud", True)
+        q27_cvar("rd.WaterFx29", 0); yield from rwait(1.5); res["rain"]["count_off"] = w29_fx()["count"].get("rain", 0); q27_cvar("rd.WaterFx29", 1)
+        q27_cvar("rd.Weather", "fair"); yield from rwait(2.0)
+        # ---- the rivers' falls and steep runs, the hot springs
+        for name, kind, ask in (("fall", "fall", lambda: g.find_river_fx29(pt[0], pt[1], 60.0, True)),
+                                ("stream", "stream", lambda: g.find_river_fx29(pt[0], pt[1], 60.0, False)),
+                                ("steam", "steam", lambda: g.find_hot_spring29(pt[0], pt[1], 150.0))):
+            fr = str(ask()).split("|"); rc = {"find": "|".join(fr)}; res["sites"][name] = rc
+            if fr[0] != "ok":
+                res["not_shown"].append(f"{name}: none in the world within reach ({'|'.join(fr)})"); continue
+            x, y = float(fr[1]), float(fr[2])
+            first = (float(fr[6]), float(fr[7])) if kind in ("fall", "stream") and len(fr) > 7 else None
+            half, up, down = {"fall": (500.0, 300.0, 500.0), "stream": (500.0, 150.0, 50.0), "steam": (400.0, 600.0, 0.0)}[kind]
+            rc.update((yield from w29_site(name, x, y, kind, half, up, down, first)))
+            if not rc.get("seen", {}).get("seen"):
+                res["not_shown"].append(f"{name}_seen: the {name} lives (count {rc.get('count')}) but is not seen in its pictures")
+        res["not_shown"] += ["monster and horse splashes: nothing drives a monster or the horse into the water in this step",
+                             "fountains: the cities' fountains are in Vel Morrath and Heaven, not visited here"]
+        s1, s0 = res["sides"].get(1, {}), res["sides"].get(0, {})
+        conds = {"systems": all(res["sys"].get(k_, "None") != "None" for k_ in ("splash", "wake", "stream", "fall", "steam", "rain", "fountain")),
+                 "splash_on": s1.get("splash_made", 0) >= 1 and (s1.get("splash_off_m") if s1.get("splash_off_m") is not None else 99) <= 3.0,
+                 "splash_off": s0.get("splash_made", 1) == 0,
+                 "drop_2m": all(190.0 <= (sd_.get("drop_feet_over_face_cm") or 0.0) <= 210.0 for sd_ in (s1, s0)),
+                 "wake_on": s1.get("wake", {}).get("n", 0) >= 1 and (s1.get("wake", {}).get("off_m") if s1.get("wake", {}).get("off_m") is not None else 99) <= 2.0,
+                 "wake_off": s0.get("wake", {}).get("n", 1) == 0,
+                 "rain_on": res["rain"]["count"] >= 3 and res["rain"]["on_water"] == res["rain"]["live"],
+                 "rain_off": res["rain"]["count_off"] == 0}
+        if not s1.get("wake", {}).get("in_water", False): res["not_shown"].append("wake: she had walked out of the pool when it was read")
+        for name, rc in res["sites"].items():
+            if not rc.get("find", "").startswith("ok"): continue
+            conds[f"{name}_live"] = rc.get("count", 0) >= 1 and (rc.get("nearest_off_m") if rc.get("nearest_off_m") is not None else 99) <= 4.0
+            conds[f"{name}_off"] = rc.get("count_off", 1) == 0
+        res["failed"] = [k for k, v_ in conds.items() if not v_]
+        ok = not res["failed"]
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        try:
+            q27_cvar("rd.WaterFx29", 1); q27_cvar("rd.Weather", "auto"); g.set_town_hour(hour0)
+            G["pawn"].set_actor_hidden_in_game(False); hud.set_editor_property("show_hud", True)
+        except Exception: pass
+        quiet(False)
+    res.setdefault("failed", [])
+    step_result("waterfx29", ok and "error" not in res, **res)
+
+
+STEPS.update({"marsh29": step_marsh29, "waterfx29": step_waterfx29})
+
+
+# ======================================================================================== the list of 2026-12-17, PR 14: damage types
+def t29_from():
+    """the log's place now (its bytes): the lines after it are read by t29_lines"""
+    p = os.path.join(unreal.Paths.project_log_dir(), "claude_ue5.log"); return (p, os.path.getsize(p))
+def t29_lines(lp):
+    """the RDTYPE29 lines written since lp, as (who, type, amount)"""
+    p, n0 = lp; out = []
+    try:
+        with open(p, "rb") as f: f.seek(n0); tail = f.read().decode("utf-8", errors="replace")
+    except Exception: return out
+    for l in tail.splitlines():
+        i = l.find("RDTYPE29 ")
+        if i < 0: continue
+        try: wt, a = l[i + 9:].strip().rsplit(" ", 1); w, t = wt.rsplit(" ", 1); out.append((w, t, float(a)))
+        except ValueError: pass
+    return out
+def t29_seen(lp, who, ty): return any(w == who and t == ty for w, t, _ in t29_lines(lp))
+def t29_name(e): return str(unreal.RDDungeonGenerator.damage_type_name29(e))
+def t29_alive(m):
+    try: return m is not None and unreal.SystemLibrary.is_valid(m) and not m.is_dead()
+    except Exception: return False
+
+
+def step_types29():
+    """the list of 2026-12-17, PR 14: damage types in the wilds (C++ RD/RDList29m.cpp, 979 types on brokenspire). With rd.Types29Log 1
+    every hit writes "RDTYPE29 <who> <type> <amount>"; the step reads them from the log, the Warrior on the wilds' ground:
+    - brokenspire's weapons (the level's, the heroes', the items' fits), spells, Rogue arts and monster kinds all typed
+      (GetTypes29Missing: each one missing a named failure);
+    - her sword on a wild ambusher (its kind laid as the wilds lay it): its line her weapon's type;
+    - the ambusher's blow on her (hunting her): her line its kind's blow type;
+    - a shooter of the map's kinds (spawn_monster_named) shooting her (test_shot_at_her29): its shot type (NOT MEASURED when none is laid);
+    - the two receivers fed directly (test_hit29 Lightning, test_hurt_her29 Wind);
+    - with rd.Types29 0 a direct hit and a hurt log None and no typed line comes.
+    Put back in a finally: rd.Types29 1, rd.Types29Log 0, aggro, the monsters it laid"""
+    res = {}; spawned = []
+    def ahead_(cm):
+        p = G["pawn"]; L = p.get_actor_location(); f = p.get_actor_forward_vector(); at = V(L.x + f.x * cm, L.y + f.y * cm, 0)
+        return V(at.x, at.y, G["gen"].wild_ground_z(at))
+    def drop_():
+        for m in spawned:
+            if t29_alive(m): m.apply_damage(1e7, None)
+        spawned.clear()
+    try:
+        g = G["gen"]
+        if str(g.get_editor_property("current_hero")) != "Warrior": g.switch_hero("Warrior"); yield from rwait(1.0); refresh(); g = G["gen"]
+        c = cb(); quiet(True)
+        q27_cvar("rd.Types29", 1); q27_cvar("rd.Types29Log", 1)
+        res["missing"] = [str(x) for x in g.get_types29_missing()]
+        defs = {str(d.name): d for d in g.get_editor_property("monsters")}
+        # ---- her blow on a wild ambusher
+        c.set_health(c.get_max_health())
+        m = g.spawn_test_ambusher(ahead_(170), 1, False); spawned.append(m); yield from rwait(0.8)
+        if not t29_alive(m): raise RuntimeError("no ambusher laid")
+        kind = str(m.monster_name); res["kind"] = kind; res["blow_type"] = t29_name(defs[kind].blow_type) if kind in defs else None
+        l0 = m.get_actor_location(); her = G["pawn"].get_actor_location()
+        put(V(her.x, her.y, her.z - 100.0), yaw=math.degrees(math.atan2(l0.y - her.y, l0.x - her.x))); yield from rwait(0.3)
+        wi = c.get_weapon_index(); W = g.get_editor_property("weapons")[wi]; wt = t29_name(W.damage_type)
+        lp = t29_from(); h0 = m.get_health()
+        for _ in range(4):
+            if t29_seen(lp, kind, wt) or not t29_alive(m): break
+            c.start_attack_with(wi); yield from rwait(1.6)
+        res["blow"] = {"weapon": str(W.name), "weapon_type": wt, "hp_lost": round(h0 - (m.get_health() if t29_alive(m) else 0.0), 1),
+                       "seen": t29_seen(lp, kind, wt), "lines": [x for x in t29_lines(lp) if x[0] == kind][:4]}
+        drop_(); yield from rwait(0.3)
+        # ---- an ambusher's blow on her
+        m = g.spawn_test_ambusher(ahead_(200), 1, True); spawned.append(m); quiet(False)
+        kind2 = str(m.monster_name) if t29_alive(m) else ""; bt = t29_name(defs[kind2].blow_type) if kind2 in defs else "?"
+        lp = t29_from(); t0 = time.time()
+        while time.time() - t0 < 15.0 and not t29_seen(lp, "her", bt):
+            c.set_health(c.get_max_health()); yield from rwait(0.3)
+        quiet(True)
+        res["on_her"] = {"kind": kind2, "blow_type": bt, "seen": t29_seen(lp, "her", bt), "kept": t29_name(c.last_hit_type29),
+                         "lines": [x for x in t29_lines(lp) if x[0] == "her"][:4]}
+        # ---- the receivers fed directly
+        lp = t29_from()
+        g.test_hit29(m, 5.0, unreal.RDDamageType.LIGHTNING); g.test_hurt_her29(5.0, None, unreal.RDDamageType.WIND); yield from rwait(0.4)
+        res["direct"] = {"monster_lightning": t29_seen(lp, kind2, "Lightning"), "her_wind": t29_seen(lp, "her", "Wind")}
+        # ---- the switch at 0
+        q27_cvar("rd.Types29", 0); yield from rwait(0.2)
+        lp = t29_from(); c.set_health(c.get_max_health())
+        g.test_hit29(m, 5.0, unreal.RDDamageType.FIRE); g.test_hurt_her29(5.0, None, unreal.RDDamageType.FIRE); yield from rwait(0.4)
+        off = t29_lines(lp)
+        res["off"] = {"lines": off[:8], "monster_none": any(w == kind2 and t == "None" for w, t, _ in off),
+                      "her_none": any(w == "her" and t == "None" for w, t, _ in off), "typed": [x for x in off if x[1] != "None"]}
+        q27_cvar("rd.Types29", 1); drop_()
+        # ---- a shooter's shot
+        shooter = next((n for n, d in defs.items() if d.shoots and t29_name(d.shot_type) != "None"), None)
+        ms = g.spawn_monster_named(shooter, ahead_(600), 1, 30.0, 0.0, 1.0) if shooter else None
+        if t29_alive(ms):
+            spawned.append(ms); yield from rwait(0.6); c.set_health(c.get_max_health())
+            lp = t29_from(); st = t29_name(defs[shooter].shot_type)
+            res["shot_fired"] = bool(g.test_shot_at_her29(ms, 5.0)); t0 = time.time()
+            while time.time() - t0 < 5.0 and not t29_seen(lp, "her", st): yield from rwait(0.2)
+            res["shot"] = {"kind": shooter, "shot_type": st, "seen": t29_seen(lp, "her", st), "lines": [x for x in t29_lines(lp) if x[0] == "her"][:4]}
+        else: res["shot"] = {"kind": shooter, "NOT MEASURED": "no shooter laid"}
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-700:]
+    finally:
+        try: q27_cvar("rd.Types29", 1); q27_cvar("rd.Types29Log", 0)
+        except Exception: pass
+        try: drop_()
+        except Exception: pass
+        quiet(False)
+    conds = {"no_error": "error" not in res, "none_missing": not res.get("missing"),
+             "blow_typed": res.get("blow", {}).get("seen") and res.get("blow", {}).get("weapon_type") != "None",
+             "on_her_typed": res.get("on_her", {}).get("seen") and res.get("on_her", {}).get("blow_type") not in ("None", "?"),
+             "direct_monster": res.get("direct", {}).get("monster_lightning"), "direct_her": res.get("direct", {}).get("her_wind"),
+             "off_monster_none": res.get("off", {}).get("monster_none"), "off_her_none": res.get("off", {}).get("her_none"),
+             "off_no_typed": "off" in res and not res["off"]["typed"],
+             "shot_typed": True if "NOT MEASURED" in res.get("shot", {}) else res.get("shot", {}).get("seen")}
+    res["failed"] = [k for k, v in conds.items() if v is not True] + [f"missing:{x}" for x in res.get("missing", [])[:80]]
+    step_result("types29", not res["failed"], **res)
+
+
+STEPS["types29"] = step_types29
+
+
+
+# ------------------------------------------------------------------------------------------------ the list of 2026-12-17, PR 5
+MTP29_FIRST = ("tower", "cave", "lookout", "waystone", "landmark", "roamer", "giant", "contract", "horse")
+MTP29_FOOT_M = 18.7          # (a landmark tower's foot: CaveFootRadius15, 1870 cm; inside it she stands in the tower)
+
+
+def mtp29_ex(c): unreal.SystemLibrary.execute_console_command(G["w"], c)
+
+
+def mtp29_marks():
+    """the marks the wilds' map draws in its view (GetMapMarks29): kind, name, x m, y m, the stand's reach from the mark, screen x, y"""
+    out = []
+    for l in G["gen"].get_map_marks29():
+        p = str(l).split("|")
+        if len(p) >= 7: out.append({"kind": p[0], "name": p[1], "x": float(p[2]), "y": float(p[3]), "reach": float(p[4]), "sx": float(p[5]), "sy": float(p[6])})
+    return out
+
+
+def mtp29_listing():
+    """rd.Pois' listing (GetConsolePlaceLines), the nearest first: n, name, kind, x m, y m, found, km from her"""
+    out = []
+    for l in G["gen"].get_console_place_lines():
+        p = str(l).split("|")
+        if len(p) >= 7: out.append({"n": int(p[0]), "name": p[1], "kind": p[2], "x": float(p[3]), "y": float(p[4]), "found": p[5] == "1", "km": float(p[6])})
+    return out
+
+
+def mtp29_landing(mx, my):
+    """where she stands after a teleport: metres from the mark, the water there, swimming, her feet against the ground traced under her
+    and the world model's ground, the rise round her over 3 m"""
+    a = G["pawn"].get_actor_location(); x, y = a.x / 100.0, a.y / 100.0
+    s = sample(x, y)
+    cap = G["pawn"].get_component_by_class(unreal.CapsuleComponent)
+    half = cap.get_scaled_capsule_half_height() if cap else 90.0
+    hit = unreal.SystemLibrary.line_trace_single(G["w"], V(a.x, a.y, a.z + 50.0), V(a.x, a.y, a.z - 5000.0), unreal.TraceTypeQuery.ECC_VISIBILITY,
+                                                 False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
+    t = hit.to_tuple() if hit else None
+    gz = t[4].z if t and t[0] else None
+    feet = a.z - half
+    rise = max(abs(sample(x + 3.0 * math.cos(k * math.pi / 4.0), y + 3.0 * math.sin(k * math.pi / 4.0))["h"] - s["h"]) for k in range(8))
+    return {"at_m": [round(x, 1), round(y, 1)], "off_m": round(math.hypot(x - mx, y - my), 1), "water": int(s["water"]), "swimming": bool(G["gen"].is_swimming()),
+            "feet_over_ground_m": round((feet - gz) / 100.0, 2) if gz is not None else None, "feet_over_model_m": round((feet - s["z"]) / 100.0, 2),
+            "rise_3m": round(rise, 2)}
+
+
+def mtp29_bad(L, tol, tp_rec=""):
+    """what is wrong with a landing (empty: none): farther than tol from the mark, in water, swimming, off the ground by more than 1 m.
+    Where nothing round the mark was ground she could stand on (a lookout on a peak), the teleport searched farther and says how far in
+    the record's last field: the limit is that distance and 5 m (the nearest standable ground is the right landing there). The record is
+    this teleport's own (tp_rec: empty for a bare-ground click, which writes none: a mark's search before it must not loosen its limit)"""
+    why = []
+    tp = str(tp_rec or "").split("|")
+    searched = float(tp[8]) if len(tp) >= 9 and tp[8] else 0.0
+    if searched > 0.0: tol = max(tol, searched + 5.0); L["searched_m"] = searched
+    if L["off_m"] > tol: why.append(f"off {L['off_m']} m (limit {tol})")
+    if L["water"] != 0 or L["swimming"]: why.append("in water")
+    if L["feet_over_ground_m"] is None or abs(L["feet_over_ground_m"]) > 1.0: why.append(f"feet over the ground traced {L['feet_over_ground_m']} m")
+    if abs(L["feet_over_model_m"]) > 1.0: why.append(f"feet over the ground's height {L['feet_over_model_m']} m")
+    if L["rise_3m"] > 3.5: why.append(f"rise {L['rise_3m']} m over 3 m")
+    return why
+
+
+def mtp29_view(x, y, mpp=8.0, sec=30.0):
+    """the big map open over (x, y) m (a teleport shuts it), drawn there by the HUD, its tiles waited for. The marks (GetMapMarks29) and a
+    click (ClickMapAtWorld29) go through the map's frame as last drawn (MapXKind, MapXVw, MapXK): h29a read the marks of six views in
+    the 5 s after the lookout's teleport while play stood still (the editor holds the world while the new place's assets compile: the
+    pointer's switch, a tick of her controller, came 5.9 s after the teleport, while the test had opened it and read the views), so the frame was still the minimap's (kind 0) and
+    no mark was there to find. The view is waited for until the HUD has drawn it (sec at most); the frame read last is returned"""
+    g = G["gen"]
+    if not g.get_editor_property("map_open"): g.set_map_open(True); yield from rwait(0.6)
+    g.set_wild_map_view(x + 150.0, y + 100.0, mpp)
+    want = map_state()["mpp"]
+    t0 = time.time(); f = map_frame()
+    while time.time() - t0 < sec:
+        f = map_frame()
+        if (f["kind"] == 1 and abs(f["vx"] - (x + 150.0) * 100.0) < 100.0 and abs(f["vy"] - (y + 100.0) * 100.0) < 100.0
+                and f["k"] > 0.0 and abs(1.0 / (f["k"] * 100.0) - want) < 0.01 * want): break
+        yield
+    yield from wait_tiles(6)
+    return mtp29_frame_rec()
+
+
+def mtp29_frame_rec():
+    """the map's frame as last drawn (its kind: 1 the wilds', 0 none drawn), its view's middle in m and its metres a pixel"""
+    f = map_frame()
+    return {"kind": f["kind"], "view_m": [round(f["vx"] / 100.0, 1), round(f["vy"] / 100.0, 1)], "mpp": round(1.0 / (f["k"] * 100.0), 2) if f["k"] > 0.0 else None}
+
+
+def mtp29_click(x, y):
+    """a click at the world point (m) on the map as last drawn (ClickMapAtWorld29: ClickMapAt with its screen point); the outcome and the
+    mark taken"""
+    g = G["gen"]; n0 = g.get_editor_property("map_teleports"); lt0 = str(g.get_last_map_tp29())
+    g.click_map_at_world29(x, y); yield from wait_chunks(20, 30); yield from rwait(1.5)
+    lt = str(g.get_last_map_tp29())
+    return {"click": str(g.get_editor_property("last_map_click")), "teleports": g.get_editor_property("map_teleports") - n0, "tp": lt if lt != lt0 else ""}
+
+
+def step_maptp29():
+    """the list of 2026-12-17, PR 5 (RD/RDList29d.cpp, rd.MapAnyTp29): "player should be able to teleport to any map locations on the
+    overhead map, including a Broken Tower". With rd.MapTeleport on, the map not revealed:
+    - rd.Pois lists the landmark towers ("Broken Tower"), their caves, the lookouts and the waystones; rd.GoToPoi "Broken Tower" puts her
+      by the nearest tower's foot (within 30 m of it, outside its 18.7 m foot), rd.GoToPoi a lookout's and a waystone's name by theirs;
+    - from 2 km off, the map over the tower: the hover held over it names it ("Broken Tower", picture); with rd.MapAnyTp29 0 nothing is
+      named and the click is refused (the old rule: the map not revealed; picture), and with the map revealed the old click is recorded
+      (where it put her against the tower's foot); with it on, the click puts her by the tower's foot (picture of the tower from there);
+    - each other kind of mark rd.Pois' listing and the map draw (the lookouts, waystones, caves, the places' kinds, roamers, giants,
+      contracts, her horse; the towns' travel is list12's), the nearest of it: the map over it, a click on it: she lands within 30 m of it
+      (a region's landmark: past its foot) on dry ground she can stand on, her feet within 1 m of the ground traced and of the world's;
+    - the bare ground: a click away from every mark refused while the map is not revealed, revealed it puts her there.
+    The loading cover is off for the step (as map22's)"""
+    g = G["gen"]; res = {"console": {}, "kinds": {}}; quiet(True); ok = False; conds = {}
+    found0 = [str(l) for l in g.get_towers_found22()]
+    mtp29_ex("rd.LoadingCover 0")
+    # (a teleport is no fall: d29c's put from Beacon Stone's crag down to Coldford was taken for a fall of 1.37 km and killed her, and
+    # every mark after it was clicked from Brokenspire's square. Her falls that hurt are counted over the step, each named by the click)
+    falls0 = int(str(cb().get_fall_state()).split("|")[0]); res["falls"] = []
+    def fall_after(what):
+        n = int(str(cb().get_fall_state()).split("|")[0])
+        if n > falls0 + len(res["falls"]) or cb().is_dead(): res["falls"].append({"after": what, "state": str(cb().get_fall_state()), "dead": cb().is_dead()})
+    try:
+        yield from wait_ready(90)
+        mtp29_ex("rd.MapAnyTp29 1"); mtp29_ex("rd.RevealMap off"); mtp29_ex("rd.MapTeleport")
+        g.wild_put_her(900.0, -700.0); yield from wait_chunks(30, 50); ground_put(900.0, -700.0); yield from rwait(1.0)
+        # ---- the console: rd.Pois' listing, rd.GoToPoi by name
+        t0 = time.time(); n = g.console_show_places(True); res["listing_s"] = round(time.time() - t0, 2)
+        lst = mtp29_listing()
+        res["listing"] = {"n": n, "kinds": {k: sum(1 for p in lst if p["kind"] == k) for k in sorted(set(p["kind"] for p in lst))}}
+        for k in ("tower", "lookout", "waystone"):
+            conds[f"listing_{k}"] = res["listing"]["kinds"].get(k, 0) > 0
+        firsts = {}
+        for p in lst:
+            firsts.setdefault(p["kind"], p)
+        for k, nm in (("tower", "Broken Tower"), ("lookout", None), ("waystone", None)):
+            p = firsts.get(k)
+            if not p: continue
+            nm = nm or p["name"]
+            # (the nearest of that whole name in the listing is the one taken)
+            want = next(q for q in lst if q["name"].lower() == nm.lower())
+            mtp29_ex(f'rd.GoToPoi "{nm}"'); yield from wait_chunks(30, 50); yield from rwait(1.5)
+            L = mtp29_landing(want["x"], want["y"])
+            rc = {"name": nm, "want_m": [round(want["x"]), round(want["y"])], "tp": str(g.get_last_map_tp29()), "landing": L, "bad": mtp29_bad(L, 30.0, str(g.get_last_map_tp29()))}
+            if k == "tower": rc["outside_foot"] = L["off_m"] > MTP29_FOOT_M
+            res["console"][k] = rc
+            conds[f"gotopoi_{k}"] = not rc["bad"] and (k != "tower" or rc["outside_foot"])
+            fall_after(f"gotopoi {k}")
+        # (the tower she was put by is laid within 2 s and found within 300 m of it)
+        tw = res["console"].get("tower")
+        tower = (tw["want_m"][0], tw["want_m"][1]) if tw else None
+        if tower:
+            g.wild_put_her(tower[0] + 60.0, tower[1]); yield from wait_chunks(20, 30); ground_put(tower[0] + 60.0, tower[1])
+            t0 = time.time()
+            while time.time() - t0 < 10.0 and len(g.get_towers_found22()) <= len(found0): yield from rwait(0.4)
+            res["tower_laid"] = str(g.get_wild_landmark()); res["towers_found"] = [str(l) for l in g.get_towers_found22()]
+        # ---- the tower from the map, 2 km off
+        if tower:
+            away = None
+            for a in range(0, 360, 45):
+                x, y = tower[0] + 2000.0 * math.cos(math.radians(a)), tower[1] + 2000.0 * math.sin(math.radians(a))
+                if int(sample(x, y)["water"]) == 0: away = (x, y); break
+            res["away_m"] = [round(away[0]), round(away[1])] if away else None
+            if away:
+                def go_away():
+                    g.wild_put_her(*away); yield from wait_chunks(20, 30); ground_put(*away); yield from rwait(1.0)
+                yield from go_away()
+                yield from mtp29_view(*tower)
+                # (the hover held over it: named, ringed; a picture of the map)
+                g.hover_map_at_world29(tower[0], tower[1], True); yield from rwait(0.6)
+                res["hover"] = {"mark": str(g.get_map_hover29()), "line": str(g.get_map_tp_line29()),
+                                "in_view": [m for m in mtp29_marks() if m["kind"] == "tower" and math.hypot(m["x"] - tower[0], m["y"] - tower[1]) < 50.0][:2]}
+                res["hover"]["shot"] = (yield from shot_wait13("maptp29_hover_tower")) is not None
+                # (the old rule: rd.MapAnyTp29 0, the map not revealed: no mark named, the click refused, she not moved)
+                mtp29_ex("rd.MapAnyTp29 0"); yield from rwait(0.6)
+                ms = map_state()
+                old = {"mark": str(g.get_map_hover29()), "found_hover": ms["hover_name"], "line_drawn": str(g.get_map_tp_line29())}
+                old["shot"] = (yield from shot_wait13("maptp29_hover_tower_old")) is not None
+                g.hover_map_at_world29(0.0, 0.0, False)
+                b0 = G["pawn"].get_actor_location()
+                old["click"] = (yield from mtp29_click(*tower))
+                old["moved_m"] = round(dist2(G["pawn"].get_actor_location(), b0) / 100.0, 1)
+                # (and revealed, as the old rule wanted: the click's point taken as bare ground; where it put her against the tower's foot)
+                mtp29_ex("rd.RevealMap"); yield from mtp29_view(*tower)
+                old["revealed_click"] = (yield from mtp29_click(*tower)); yield from rwait(2.5)
+                old["revealed_landing"] = mtp29_landing(*tower)
+                old["revealed_inside_foot"] = old["revealed_landing"]["off_m"] < MTP29_FOOT_M
+                res["old"] = old
+                mtp29_ex("rd.RevealMap off"); mtp29_ex("rd.MapAnyTp29 1")
+                # (the new rule: a click on the tower's mark, from 2 km off again)
+                yield from go_away(); yield from mtp29_view(*tower)
+                c = yield from mtp29_click(*tower); yield from rwait(2.5)
+                L = mtp29_landing(*tower)
+                res["tower_click"] = {**c, "landing": L, "bad": mtp29_bad(L, 30.0, c["tp"]), "outside_foot": L["off_m"] > MTP29_FOOT_M, "laid": str(g.get_wild_landmark())}
+                here = G["pawn"].get_actor_location()
+                G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=12, yaw=math.degrees(math.atan2(tower[1] - here.y / 100.0, tower[0] - here.x / 100.0))))
+                yield from rwait(1.5)
+                res["tower_click"]["shot"] = (yield from shot_wait13("maptp29_tower_landed")) is not None
+                H, O, T = res["hover"], res["old"], res["tower_click"]
+                conds["hover_names_tower"] = H["mark"].startswith("tower|Broken Tower|") and "Broken Tower" in H["line"] and H["shot"]
+                conds["old_names_nothing"] = O["mark"] == "" and O["found_hover"] != "Broken Tower" and O["line_drawn"] == ""
+                conds["old_click_refused"] = O["click"]["click"].startswith("refused") and O["click"]["teleports"] == 0 and O["moved_m"] < 1.0
+                conds["tower_click_taken"] = T["click"].startswith("teleported to tower") and T["teleports"] == 1
+                conds["tower_click_landing"] = not T["bad"] and T["outside_foot"]
+        conds["tower_tested"] = "tower_click" in res
+        # ---- every other kind of mark: the nearest of each from rd.Pois' listing and the map's own marks (roamers, giants, contracts, horse)
+        her = G["pawn"].get_actor_location(); hx, hy = her.x / 100.0, her.y / 100.0
+        cand = {}
+        for p in lst:
+            if p["kind"] in ("town", "city", "tower"): continue
+            q = cand.get(p["kind"])
+            if q is None or math.hypot(p["x"] - hx, p["y"] - hy) < math.hypot(q["x"] - hx, q["y"] - hy): cand[p["kind"]] = p
+        yield from mtp29_view(hx, hy, 40.0)
+        for m in mtp29_marks():
+            if m["kind"] in ("roamer", "giant", "contract", "horse") and m["kind"] not in cand: cand[m["kind"]] = m
+        order = [k for k in MTP29_FIRST if k in cand] + sorted((k for k in cand if k not in MTP29_FIRST), key=lambda k: -res["listing"]["kinds"].get(k, 0))
+        res["kinds_present"] = order
+        for k in order[:14]:
+            p = cand[k]; rc = {"want": [p["name"], round(p["x"]), round(p["y"])]}
+            res["kinds"][k] = rc
+            rc["frame"] = yield from mtp29_view(p["x"], p["y"])
+            rc["frame_drawn"] = rc["frame"]["kind"] == 1 and math.hypot(rc["frame"]["view_m"][0] - (p["x"] + 150.0), rc["frame"]["view_m"][1] - (p["y"] + 100.0)) < 1.0
+            all_ = mtp29_marks()
+            ms_ = [m for m in all_ if m["kind"] == k]
+            # (not drawn: what the map's frame did hold (none drawn over the mark, or no mark of the kind among the others there))
+            if not ms_: rc["drawn"] = False; rc["marks_in_view"] = len(all_); rc["kinds_in_view"] = sorted({m["kind"] for m in all_}); conds[f"{k}_drawn"] = False; continue
+            m = min(ms_, key=lambda m: math.hypot(m["x"] - p["x"], m["y"] - p["y"]))
+            rc["drawn"] = True; rc["mark"] = [m["name"], round(m["x"], 1), round(m["y"], 1)]
+            c = yield from mtp29_click(m["x"], m["y"]); rc.update(c)
+            # (the mark the click took (the nearest within the pick's radius: another may lie over it), judged against its own place)
+            tp = c["tp"].split("|")
+            tk, tx_, ty_ = (tp[0], float(tp[2]), float(tp[3])) if len(tp) >= 8 else (None, m["x"], m["y"])
+            rc["taken_kind"] = tk
+            # (a landmark's stand is past its foot; a tower's cave's on the tower's foot ring, round the tower's middle, not the mouth's)
+            tol = 30.0 if tk not in ("landmark", "cave") else max(30.0, m["reach"] + 2.0)
+            L = mtp29_landing(tx_, ty_); rc["landing"] = L; rc["bad"] = mtp29_bad(L, tol, c["tp"])
+            conds[f"{k}_taken"] = c["click"].startswith("teleported") and c["teleports"] == 1
+            conds[f"{k}_landing"] = not rc["bad"]
+            fall_after(f"click {k}")
+        conds["kinds_clicked"] = sum(1 for k in res["kinds"] if res["kinds"][k].get("drawn")) >= 3
+        # ---- the bare ground: away from every mark on the screen, dry and flat
+        her = G["pawn"].get_actor_location(); hx, hy = her.x / 100.0, her.y / 100.0
+        bare = None
+        for d in (1500.0, 2200.0, 3000.0):
+            for a in range(0, 360, 30):
+                x, y = hx + d * math.cos(math.radians(a)), hy + d * math.sin(math.radians(a))
+                s = sample(x, y)
+                if int(s["water"]) != 0: continue
+                if max(abs(sample(x + 3.0 * math.cos(k * math.pi / 4.0), y + 3.0 * math.sin(k * math.pi / 4.0))["h"] - s["h"]) for k in range(8)) > 2.0: continue
+                yield from mtp29_view(x, y)
+                sc = to_screen(map_frame(), x * 100.0, y * 100.0)
+                if all(math.hypot(m["sx"] - sc[0], m["sy"] - sc[1]) > 60.0 for m in mtp29_marks()): bare = (x, y); break
+            if bare: break
+        res["bare_m"] = [round(bare[0]), round(bare[1])] if bare else None
+        if bare:
+            b0 = G["pawn"].get_actor_location()
+            c0 = yield from mtp29_click(*bare)
+            res["bare_unrevealed"] = {**c0, "moved_m": round(dist2(G["pawn"].get_actor_location(), b0) / 100.0, 1)}
+            mtp29_ex("rd.RevealMap"); yield from mtp29_view(*bare)
+            c1 = yield from mtp29_click(*bare)
+            L = mtp29_landing(*bare)
+            res["bare_revealed"] = {**c1, "landing": L, "bad": mtp29_bad(L, 15.0, c1["tp"])}
+            mtp29_ex("rd.RevealMap off")
+            conds["bare_refused_unrevealed"] = c0["click"].startswith("refused: reveal") and res["bare_unrevealed"]["moved_m"] < 1.0
+            conds["bare_teleported"] = c1["click"].startswith("teleported") and c1["teleports"] == 1 and not res["bare_revealed"]["bad"]
+            fall_after("click bare")
+        else: conds["bare_found"] = False
+        conds["no_fall_from_a_teleport"] = not res["falls"]
+        res["failed"] = [k for k, v_ in conds.items() if not v_]
+        ok = not res["failed"]
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        try:
+            g.hover_map_at_world29(0.0, 0.0, False)
+            if g.get_editor_property("map_open"): g.set_map_open(False)
+            g.console_show_places(False)
+            if not found0: g.forget_towers_found22()
+        except Exception: pass
+        for c in ("rd.MapTeleport off", "rd.RevealMap off", "rd.MapAnyTp29 1", "rd.LoadingCover 1"): mtp29_ex(c)
+        quiet(False)
+    failed = res.pop("failed", [k for k, v_ in conds.items() if not v_])
+    step_result("maptp29", ok and "error" not in res, failed=failed, **res)
+
+
+STEPS.update({"maptp29": step_maptp29})

@@ -160,7 +160,7 @@ bool ARDTownsfolk::TickGuardFight(float Dt, float Now)
 			{
 				const float Dmg = FMath::Max(Foe->GetMaxHealth() * Gen->TownGuardBlowShare, 1.f);
 				++GuardHits; GuardDamageDone += Dmg;
-				Foe->ApplyDamage(Dmg, this);
+				{ FRDHitTypeScope29 Ts(Gen->HitType29, ERDDamageType::Slash); Foe->ApplyDamage(Dmg, this); }          // (the list of 2026-12-17: a guard's sword)
 				Gen->AddHitText(Fl + FVector(0, 0, Foe->GetCapsuleComponent()->GetScaledCapsuleHalfHeight()), Dmg, false);
 			}
 		}
@@ -396,6 +396,8 @@ int32 ARDDungeonGenerator::ConsoleShowPlaces(bool bShow)
 				for (const FRDWildPlace& P : Tmp) if (FVector2D::Distance(P.At, Hm) <= ConsolePoiKm * 1000.0) Add(P);
 			}
 	}
+	// (the list of 2026-12-17, PR 5: the landmark towers and their caves, the lookouts, waystones and regions' landmarks (RDList29d.cpp))
+	if (MapAnyTp29() && Her) AddConsolePlaces29(Hm, Add);
 	ConsolePlaces.StableSort([&Hm](const FRDWildPlace& A, const FRDWildPlace& B) { return FVector2D::DistSquared(A.At, Hm) < FVector2D::DistSquared(B.At, Hm); });
 	bWildShowAllPlaces = true;
 	UE_LOG(LogRDList11, Log, TEXT("RDPOIS %d places listed"), ConsolePlaces.Num());
@@ -419,10 +421,17 @@ bool ARDDungeonGenerator::ConsoleGoToPlace(const FString& What)
 {
 	if (!bWild || !IsWildReady()) return false;
 	if (ConsolePlaces.Num() == 0) { const bool bWas = bWildShowAllPlaces; ConsoleShowPlaces(true); bWildShowAllPlaces = bWas; }
-	const FString W = What.TrimStartAndEnd();
+	// (the list of 2026-12-17, PR 5: rd.GoToPoi "Broken Tower": its quotes off, and a whole name first (the nearest tower, not the first
+	// name holding the words: "the cave beneath the broken tower"))
+	const bool bAny29 = MapAnyTp29();
+	const FString W = bAny29 ? What.TrimStartAndEnd().TrimQuotes().TrimStartAndEnd() : What.TrimStartAndEnd();
 	int32 K = -1;
 	if (W.IsNumeric()) K = FCString::Atoi(*W) - 1;
-	else for (int32 I = 0; I < ConsolePlaces.Num() && K < 0; ++I) if (ConsolePlaces[I].Name.Contains(W, ESearchCase::IgnoreCase)) K = I;
+	else
+	{
+		if (bAny29) for (int32 I = 0; I < ConsolePlaces.Num() && K < 0; ++I) if (ConsolePlaces[I].Name.Equals(W, ESearchCase::IgnoreCase)) K = I;
+		for (int32 I = 0; I < ConsolePlaces.Num() && K < 0; ++I) if (ConsolePlaces[I].Name.Contains(W, ESearchCase::IgnoreCase)) K = I;
+	}
 	if (!ConsolePlaces.IsValidIndex(K)) return false;
 	const FRDWildPlace P = ConsolePlaces[K];
 	// (a town by fast travel, to its gate; anywhere else put down 6 m short of it, the chunks there made at once)
@@ -432,6 +441,13 @@ bool ARDDungeonGenerator::ConsoleGoToPlace(const FString& What)
 		const bool bOk = WildTravelToTown(Wild->Towns[P.Town].Name);
 		bTravelForced = false;
 		return bOk;
+	}
+	// (the list of 2026-12-17, PR 5: put down as a click on its mark puts her: dry ground she can stand on, clear of the thing (RDList29d.cpp))
+	if (bAny29)
+	{
+		const bool bOk29 = TeleportToPlace29(P);
+		UE_LOG(LogRDList11, Log, TEXT("RDPOIS to %s (%s) at %.0f, %.0f: %s"), *P.Name, *P.Kind, P.At.X, P.At.Y, bOk29 ? *LastMapTp29 : TEXT("refused"));
+		return bOk29;
 	}
 	const bool bOk = WildPutHer((float)(P.At.X - 6.0), (float)P.At.Y);
 	UE_LOG(LogRDList11, Log, TEXT("RDPOIS to %s (%s) at %.0f, %.0f: %s"), *P.Name, *P.Kind, P.At.X, P.At.Y, bOk ? TEXT("there") : TEXT("refused"));

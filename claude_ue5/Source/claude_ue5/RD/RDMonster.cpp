@@ -105,6 +105,7 @@ void ARDMonster::Setup(ARDSection* InSection, const FRDMonsterDef& Def, int32 In
 		SetupRanged(Def);          // (mistward5: its shot, its wait scaled as its blows' interval)
 		SetupHeal(Def);            // (the list of 2026-11-22's phase 25: a medic)
 		SetupBoss(Def);            // (the final boss: levitating, the beam from above, the lance, wind round its fists)
+		SetupTypes29(Def);         // (the list of 2026-12-17, PR 14: its blow's, shot's and beam's damage types)
 	}
 	// (level 5: parts made on its skeleton follow its body; a weapon in its hand)
 	for (USkeletalMesh* PartMesh : Def.Parts)
@@ -276,6 +277,14 @@ bool ARDMonster::ApplyDamageAt(float Amount, AActor* From, const FVector* At)
 bool ARDMonster::ApplyDamageEx(float Amount, AActor* From, const FVector* At, bool bFlinch, bool bWound)
 {
 	if (!bCombat || bDead || Amount <= 0.f) return false;
+	// (the list of 2026-12-17, PR 14: the hit's damage type, kept for Elemental Ruin, the number's colour and the test's log; the
+	// frame for the resistances of PR 15)
+	if (Section && Section->Generator)
+	{
+		LastHitType29 = Section->Generator->HitTypeOn29(From);
+		if (LastHitType29 != ERDDamageType::None) ++TypedHits29;
+		Section->Generator->NoteHitType29(MonsterName.ToString(), LastHitType29, Amount);
+	}
 	Amount *= 1.f + GetCurseShare();            // (cursed: it takes more)
 	// (the list of 2026-11-12's seventh phase: its armour eaten by the Rogue's acid, more from everyone; marked for death, more
 	// from her)

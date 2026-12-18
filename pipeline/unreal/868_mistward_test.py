@@ -12384,6 +12384,150 @@ def step_cards27():
 STEPS.update({"save27": step_save27, "cards27": step_cards27})
 
 
+# ======================================================================================== the list of 2026-12-17, PR 14: damage types
+def t29_from():
+    """the log's place now (its bytes): the lines after it are read by t29_lines"""
+    p = os.path.join(unreal.Paths.project_log_dir(), "claude_ue5.log"); return (p, os.path.getsize(p))
+def t29_lines(lp):
+    """the RDTYPE29 lines written since lp, as (who, type, amount)"""
+    p, n0 = lp; out = []
+    try:
+        with open(p, "rb") as f: f.seek(n0); tail = f.read().decode("utf-8", errors="replace")
+    except Exception: return out
+    for l in tail.splitlines():
+        i = l.find("RDTYPE29 ")
+        if i < 0: continue
+        try: wt, a = l[i + 9:].strip().rsplit(" ", 1); w, t = wt.rsplit(" ", 1); out.append((w, t, float(a)))
+        except ValueError: pass
+    return out
+def t29_seen(lp, who, ty): return any(w == who and t == ty for w, t, _ in t29_lines(lp))
+def t29_name(e): return str(unreal.RDDungeonGenerator.damage_type_name29(e))
+T29_ELEM = {"fire": "Fire", "frost": "Cold", "shock": "Lightning", "shadow": "Shadow"}
+def t29_spell_type(sp):
+    t = t29_name(sp.damage_type)
+    return t if t != "None" else T29_ELEM.get(str(sp.element).lower(), "None")
+
+
+def step_types29():
+    """the list of 2026-12-17, PR 14: damage types (C++ RD/RDList29m.cpp, 979 types). With rd.Types29Log 1 every hit a monster or she
+    takes writes "RDTYPE29 <who> <type> <amount>"; the step reads those lines from the log:
+    - every weapon (the level's, the heroes', the items' fits), spell, Rogue art and monster kind has a type (GetTypes29Missing:
+      each one missing a named failure);
+    - her blow with her sword on a monster: the monster's line says her weapon's type, and the monster keeps it (last_hit_type29);
+    - a monster's blow on her (aggro on, its damage x0.05): her line says its kind's blow type;
+    - the Mage's spells: a bolt of hers (cast_spell_now) and the new Gale and Mind Spike, learned from their tomes: Wind and Psychic;
+    - a shooter's shot at her (test_shot_at_her29): its kind's shot type;
+    - the two receivers fed directly (test_hit29 Cold, test_hurt_her29 Necrotic);
+    - with rd.Types29 0 a blow, a direct hit and a hurt each log None, and no typed line comes.
+    Put back in a finally: rd.Types29 1, rd.Types29Log 0, aggro, the monsters it laid"""
+    res = {}; spawned = []
+    def lay(kind, cm, dmg):
+        m = G["gen"].spawn_monster_named(kind, ahead(cm), 1, 30.0, dmg, 1.0); spawned.append(m); return m
+    try:
+        c = yield from restart("Warrior"); g = G["gen"]; quiet(True)
+        cvar27("rd.Types29", 1); cvar27("rd.Types29Log", 1)
+        res["missing"] = [str(x) for x in g.get_types29_missing()]
+        defs = {str(d.name): d for d in g.get_editor_property("monsters")}
+        kinds = list(defs)
+        melee = next((n for n in kinds if not defs[n].shoots and not defs[n].sky_beam and t29_name(defs[n].blow_type) != "None"), kinds[0])
+        shooter = next((n for n in kinds if defs[n].shoots and t29_name(defs[n].shot_type) != "None"), None)
+        res["kinds"] = {"melee": melee, "blow": t29_name(defs[melee].blow_type), "shooter": shooter,
+                        "shot": t29_name(defs[shooter].shot_type) if shooter else None}
+        # ---- her blow
+        c.set_health(c.get_max_health())
+        m = lay(melee, 170, 0.0); yield from rwait(0.6)
+        wi = c.get_weapon_index(); W = g.get_editor_property("weapons")[wi]; wt = t29_name(W.damage_type)
+        lp = t29_from(); h0 = hp(m)
+        for _ in range(4):
+            if t29_seen(lp, melee, wt) or not alive(m): break
+            c.start_attack_with(wi); yield from rwait(1.6)
+        res["blow"] = {"weapon": str(W.name), "weapon_type": wt, "hp_lost": round(h0 - hp(m), 1), "kept": t29_name(m.last_hit_type29) if alive(m) else None,
+                       "lines": [x for x in t29_lines(lp) if x[0] == melee][:4], "seen": t29_seen(lp, melee, wt)}
+        # ---- a monster's blow on her
+        drop(spawned); spawned.clear(); yield from rwait(0.3)
+        m = lay(melee, 150, 0.05); quiet(False)
+        lp = t29_from(); bt = t29_name(defs[melee].blow_type); t0 = time.time()
+        while time.time() - t0 < 15.0 and not t29_seen(lp, "her", bt):
+            c.set_health(c.get_max_health()); yield from rwait(0.3)
+        quiet(True)
+        res["on_her"] = {"blow_type": bt, "seen": t29_seen(lp, "her", bt), "kept": t29_name(c.last_hit_type29),
+                         "lines": [x for x in t29_lines(lp) if x[0] == "her"][:4]}
+        # ---- the two receivers fed directly
+        lp = t29_from()
+        res["direct_hit_lost"] = round(g.test_hit29(m, 5.0, unreal.RDDamageType.COLD), 1)
+        res["direct_hurt_lost"] = round(g.test_hurt_her29(5.0, None, unreal.RDDamageType.NECROTIC), 1)
+        yield from rwait(0.4)
+        res["direct"] = {"monster_cold": t29_seen(lp, melee, "Cold"), "her_necrotic": t29_seen(lp, "her", "Necrotic")}
+        # ---- the switch at 0: none
+        cvar27("rd.Types29", 0); yield from rwait(0.2)
+        lp = t29_from(); c.set_health(c.get_max_health())
+        g.test_hit29(m, 5.0, unreal.RDDamageType.FIRE); g.test_hurt_her29(5.0, None, unreal.RDDamageType.FIRE)
+        for _ in range(2):
+            if not alive(m): break
+            c.start_attack_with(wi); yield from rwait(1.6)
+        off = t29_lines(lp)
+        res["off"] = {"lines": off[:8], "monster_none": any(w == melee and t == "None" for w, t, _ in off), "her_none": any(w == "her" and t == "None" for w, t, _ in off),
+                      "typed": [x for x in off if x[1] != "None"]}
+        cvar27("rd.Types29", 1)
+        drop(spawned); spawned.clear()
+        # ---- a shooter's shot at her
+        if shooter:
+            ms = lay(shooter, 600, 0.0); yield from rwait(0.6); c.set_health(c.get_max_health())
+            lp = t29_from(); st = t29_name(defs[shooter].shot_type)
+            res["shot_fired"] = bool(g.test_shot_at_her29(ms, 5.0)); t0 = time.time()
+            while time.time() - t0 < 5.0 and not t29_seen(lp, "her", st): yield from rwait(0.2)
+            res["shot"] = {"kind": shooter, "shot_type": st, "seen": t29_seen(lp, "her", st), "lines": [x for x in t29_lines(lp) if x[0] == "her"][:4]}
+            drop(spawned); spawned.clear()
+        # ---- the Mage's spells: one of hers, Gale and Mind Spike learned from their tomes
+        c = yield from restart("Mage"); g = G["gen"]; quiet(True)
+        cvar27("rd.Types29Log", 1)
+        SP = list(g.get_editor_property("spells"))
+        def widx(n): return next((k for k, d in enumerate(g.get_editor_property("weapons")) if str(d.name) == n), -1)
+        tomes = {str(i.spell): str(i.name) for i in g.get_editor_property("items") if i.kind == unreal.RDItemKind.TOME}
+        for n in ("Gale", "Mind Spike"):
+            if n in tomes and widx(n) < 0: c.add_item(tomes[n], 1); yield from rwait(0.3)
+        own = next((str(d.name) for d in g.get_editor_property("weapons") if d.spell and 0 <= d.spell_index < len(SP)
+                    and SP[d.spell_index].type == unreal.RDSpellType.OFFENSE and SP[d.spell_index].kind == unreal.RDSpellKind.BOLT
+                    and str(d.name) not in ("Gale", "Mind Spike")), None)
+        res["spells"] = {}
+        for n in [x for x in (own, "Gale", "Mind Spike") if x]:
+            i = widx(n); r = {"index": i}
+            if i < 0: r["error"] = "not known (no tome?)"; res["spells"][n] = r; continue
+            sp = SP[g.get_editor_property("weapons")[i].spell_index]; ty = t29_spell_type(sp); r["type"] = ty
+            m = lay(melee, 500, 0.0); yield from rwait(0.6)
+            lp = t29_from(); c.set_mana(c.get_max_mana())
+            r["cast"] = bool(c.cast_spell_now(i, m)); t0 = time.time()
+            while time.time() - t0 < 4.0 and not t29_seen(lp, melee, ty): yield from rwait(0.2)
+            r["seen"] = t29_seen(lp, melee, ty); r["lines"] = [x for x in t29_lines(lp) if x[0] == melee][:3]
+            res["spells"][n] = r; drop(spawned); spawned.clear(); yield from rwait(0.3)
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-700:]
+    finally:
+        try: cvar27("rd.Types29", 1); cvar27("rd.Types29Log", 0)
+        except Exception: pass
+        try: drop(spawned)
+        except Exception: pass
+        quiet(False)
+    sp = res.get("spells", {})
+    conds = {"no_error": "error" not in res, "none_missing": not res.get("missing"),
+             "blow_typed": res.get("blow", {}).get("seen") and res.get("blow", {}).get("weapon_type") != "None",
+             "on_her_typed": res.get("on_her", {}).get("seen") and res.get("on_her", {}).get("blow_type") != "None",
+             "direct_monster": res.get("direct", {}).get("monster_cold"), "direct_her": res.get("direct", {}).get("her_necrotic"),
+             "off_monster_none": res.get("off", {}).get("monster_none"), "off_her_none": res.get("off", {}).get("her_none"),
+             "off_no_typed": "off" in res and not res["off"]["typed"],
+             "shot_typed": res.get("shot", {}).get("seen") if res.get("kinds", {}).get("shooter") else "NOT MEASURED (no shooter on the map)",
+             "spell_own": any(v.get("seen") for k, v in sp.items() if k not in ("Gale", "Mind Spike")),
+             "gale_wind": sp.get("Gale", {}).get("seen") and sp.get("Gale", {}).get("type") == "Wind",
+             "mindspike_psychic": sp.get("Mind Spike", {}).get("seen") and sp.get("Mind Spike", {}).get("type") == "Psychic"}
+    res["failed"] = [k for k, v in conds.items() if v is not True and not (isinstance(v, str) and v.startswith("NOT MEASURED"))] + \
+                    [f"missing:{x}" for x in res.get("missing", [])[:80]]
+    step_result("types29", not res["failed"], **res)
+
+
+STEPS.update({"types29": step_types29})
+
+
 def run():
     G["saves"] = saves_snapshot()
     # (the editor's windows over the game's view (a floating Message Log covered it) hidden while input is sent to it; shown

@@ -370,7 +370,8 @@ bool URDCombatComponent::UseSecondary(FName Ability)
 			{
 				const int32 Wi = GetWeaponIndex();
 				const float Dmg = Generator->Weapons.IsValidIndex(Wi) && !Generator->Weapons[Wi].bSpell ? GetDamageOf(Wi) : 0.f;
-				if (Dmg > 0.f) { if (Mo->ApplyDamage(Dmg, C)) ++Kills; DamageDealt += Dmg; Generator->AddHitText(Mo->GetActorLocation() + FVector(0, 0, 90.f), Dmg, false); }
+				// (the list of 2026-12-17, PR 14: the weapon's type)
+				if (Dmg > 0.f) { bool bKilled; { FRDHitTypeScope29 Ts(Generator->HitType29, Generator->WeaponType29(Wi)); bKilled = Mo->ApplyDamage(Dmg, C); } if (bKilled) ++Kills; DamageDealt += Dmg; Generator->AddHitText(Mo->GetActorLocation() + FVector(0, 0, 90.f), Dmg, false); }
 				Mo->BlindFor(1.f, V);
 			}
 			Reached = 1; Number = V;
@@ -569,7 +570,7 @@ float URDCombatComponent::AbsorbBySecondary(float Amount, AActor* From)
 	{
 		--AblationLayers; ++PeeledLayers;
 		const FRDSecondaryDef* D = SecDef(RDSecAblation);
-		if (Mo && !Mo->IsDead()) CurrentSpellElement = NAME_None;          // (PR #48's review: no earlier spell's element)
+		if (Mo && !Mo->IsDead()) { CurrentSpellElement = NAME_None; CurrentSpellType29 = IncomingType29; }          // (PR #48's review: no earlier spell's element; the list of 2026-12-17: the blow's own type)
 		if (Mo && !Mo->IsDead()) SpellHurt(Mo, Amount * (D && D->Share > 0.f ? D->Share : 1.f), Mo->GetActorLocation() + FVector(0, 0, 40.f), true);
 		return 0.f;
 	}
