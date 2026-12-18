@@ -2536,7 +2536,7 @@ ARDMonster* URDCombatComponent::PickTarget(float Reach, bool bNeedSight) const
 	ARDMonster* Best = nullptr; float BestScore = 1e18f;
 	for (ARDMonster* Mo : Generator->GetMonsters())
 	{
-		if (!Mo || Mo->IsDead() || Mo->IsPeaceful18()) continue;          // (PR #152's review: her spells and bows turned to a grazing elephant)
+		if (!Mo || Mo->IsDead() || Mo->IsPeaceful18() || Mo->IsBuried29()) continue;          // (PR #152's review: her spells and bows turned to a grazing elephant; PR 21b: an ambusher hidden)
 		const FVector D = (Mo->GetActorLocation() - L) * FVector(1, 1, 0);
 		const float Dist = D.Size() - Mo->ReachRadius18();
 		const float Dot = FVector::DotProduct(D.GetSafeNormal(), Fw);

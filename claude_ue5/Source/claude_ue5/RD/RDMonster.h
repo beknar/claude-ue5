@@ -245,6 +245,46 @@ public:
 	bool ContractWeakHits29(ERDDamageType InType) const;
 	/** its name line's marks: "  RESISTS FIRE 40%", "  WEAK TO BLUNT 30%" for each type she has hit it with (none with rd.Resist29 0) */
 	FString ResistMarks29() const;
+	// ---- the list of 2026-12-17, PR 21b (RDList29y.cpp): behaviours of the wilds
+	/** its behaviour's state (its kind looked up in the generator's WildBehave29 on its first tick out in the wilds) */
+	struct FBehave29
+	{
+		int32 Kind = -1;          // (-1 not looked up yet; 0 none; 1 pack, 2 rise, 3 drop, 4 caster, 5 charge, 6 swoop)
+		float Height = 0.f;
+		TWeakObjectPtr<UAnimationAsset> Fly;
+		bool bBuried = false, bRising = false, bKnockArmed = false;
+		ECollisionResponse PawnResp = ECR_Block;
+		float RiseT = 0.f, RiseLen = 1.f, RiseFrom = 0.f, Lift = 0.f, LiftWant = 0.f, SprungAt = -1.f;
+		int32 Phase = 0;
+		float PhaseT = 0.f, Angle = 0.f, ChargeLeft = 0.f, ChargeWait = 0.f, BlinkWait = 0.f, MaxLift = 0.f, MinLiftDive = 0.f;
+		FVector ChargeDir = FVector::ZeroVector;
+		int32 KnockHits = 0, Blinks = 0, Charges = 0, Swoops = 0, Rises = 0;
+		FName Role = NAME_None;
+	};
+	FBehave29 B29;
+	/** its kind (0: none, out of the wilds, or not in the table) */
+	int32 BehaveKind29();
+	/** its body lifted over (below 0: under) its capsule's place, in cm */
+	void SetLift29(float NewLift);
+	/** an ambusher hidden (no block to her, no mark, no aim of hers) or shown again; up out of its place, fighting */
+	void Bury29(bool bOn);
+	bool BuryNow29();
+	void Spring29();
+	/** a blow started as its reach's does (false: no clip, or a swing on) */
+	bool StartBlow29();
+	/** a swooper's flight clip left for its idle */
+	void EndFly29();
+	/** every tick (Tick): its kind looked up, the knock-down of a charge's blow, a rise's or drop's body, a swooper's height and clip */
+	void TickBehaveBody29(float Dt);
+	/** TickCombat: an ambusher hidden takes the frame until she comes near or it is struck (true: the frame is taken) */
+	bool TickAmbush29(float Dt);
+	/** TickCombat before its reach: the pack's ring, the caster's distance, the charge, the swoop (true: the frame is taken) */
+	bool TickBehave29(AActor* P, bool bFoePlayer, const FVector& D, float Dist, float Dz, float Gap, float Dt);
+	/** a caster away from her to Keep (false: no ground to stand on there) */
+	bool Blink29(const FVector& Pl, float Keep);
+	/** tests: "kind|buried|hidden|lift|role|phase|blinks|charges|swoops|rises|aggro|mesh bottom over its feet|max lift|min lift in a dive|branch" */
+	FString BehaveLine29() const;
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") bool IsBuried29() const { return B29.bBuried; }
 	// ---- the list of 2026-12-17, PR 13a (RDList29l.cpp): kept out of lava
 	/** the way it last turned off a lava line (+1 / -1, 0 none: kept while the lava is ahead, so it walks round, not back and forth);
 	 *  the times it was turned (tests) */

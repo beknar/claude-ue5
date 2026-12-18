@@ -1107,7 +1107,7 @@ void ARDHUD::GatherPois(TArray<FRDPoi>& Out, const FVector& L, float SenseDistan
 	auto Discovered = [&](const FVector& P) { const uint8* V = Tiles.Find(FIntPoint(FMath::FloorToInt(P.X / TS), FMath::FloorToInt(P.Y / TS))); return V && (*V & 2); };
 	for (const ARDMonster* Mo : Gen->GetMonsters())
 	{
-		if (!Mo || Mo->IsDead() || FVector::Dist2D(Mo->GetActorLocation(), L) > SenseDistance) continue;      // (sensed nearby)
+		if (!Mo || Mo->IsDead() || Mo->IsBuried29() || FVector::Dist2D(Mo->GetActorLocation(), L) > SenseDistance) continue;      // (sensed nearby; PR 21b: not an ambusher hidden)
 		Out.Add({ FVector2D(Mo->GetActorLocation()), IsElite(Mo) ? 1 : 0 });
 	}
 	// (the list of 2026-11-22's caves: the Ring of the Echo's dim pings, beyond the maps' own sensing)
