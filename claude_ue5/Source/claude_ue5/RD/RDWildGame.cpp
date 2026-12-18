@@ -94,6 +94,8 @@ void ARDDungeonGenerator::StartWild()
 	const TArray<FRDWildSceneryKind> Scen = WildSceneryKinds; const float NFill = WildSceneryFill; const TArray<FString> Chans = WildChannelRules;
 	// (the list of 2026-12-14's PR 10 (RDList28h.cpp): the landmarks' sites the world's own, from the open lands' biomes and the regions' kinds)
 	const TArray<FString> LmBiomes = WildLandmarkBiomes, LmLines = RegionLandmarkLines15;
+	W->bMarsh29 = RDWildMarsh29Switch() != 0;          // (the list of 2026-12-17, PR 11: the marshes' pools, the world's version 8, RDList29j.cpp)
+	WildMarsh29Made29 = W->bMarsh29 ? 1 : 0;          // (its review: the save's world version as the world was made, WildWorldVersion29)
 	WildStream->Init = Async(EAsyncExecution::Thread, [W, Biomes, Seed, Pois, Fill, bPortSea, bTerr15, Sites, SFill, Scen, NFill, Chans, LmBiomes, LmLines]()
 	{
 		RDWildLandmarks28Set(*W, LmBiomes, LmLines);
@@ -139,6 +141,7 @@ void ARDDungeonGenerator::TickWild(float Dt, APlayerController* PC)
 	TickWildLoad();
 	TickWildFarms();
 	TickWildSigns14();          // (the list of 2026-11-16's fourteenth phase: the roads' signs near her)
+	TickEdge29();          // (the list of 2026-12-17, PR 6: the town's ground eased into the wilds' outside its wall, RDList29e.cpp)
 	APawn* P = PC ? PC->GetPawn() : nullptr;
 	if (!P) return;
 	TickWildRunSpeed(P);          // (the list of 2026-11-07: rd.WildRunSpeed)
@@ -157,7 +160,9 @@ void ARDDungeonGenerator::TickWild(float Dt, APlayerController* PC)
 			WildKept.Remove(It->Key); It.RemoveCurrent(); ++WildDropped;
 		}
 	}
-	// ---- the missing ones asked for, nearest first
+	// ---- the missing ones asked for, nearest first; none while the marshes' flip waits for the jobs in flight (the list of 2026-12-17, PR 11's
+	// review: TryFlipMarsh29, which drops every chunk and makes those round her again once it is done)
+	const bool bAsk29 = TryFlipMarsh29();
 	auto Making = [this](const FIntPoint& C) { for (const FWildBuild& B : WildBuilding) if (B.D.IsValid() && B.D->Coord == C) return true; return false; };
 	TTuple<double, FIntPoint> Want[256]; int32 Nw = 0;
 	const int32 I0 = FMath::FloorToInt((Xm - WildActiveM) / Cm), I1 = FMath::FloorToInt((Xm + WildActiveM) / Cm);
@@ -172,7 +177,7 @@ void ARDDungeonGenerator::TickWild(float Dt, APlayerController* PC)
 			Want[Nw++] = MakeTuple(FMath::Square(Cx - Xm) + FMath::Square(Cy - Ym), C);
 		}
 	Algo::Sort(TArrayView<TTuple<double, FIntPoint>>(Want, Nw), [](const auto& A, const auto& B) { return A.template Get<0>() < B.template Get<0>(); });
-	for (int32 K = 0; K < Nw && WildInFlight.Num() < WildMaxInFlight; ++K) AskWildChunk(Want[K].Get<1>());
+	for (int32 K = 0; bAsk29 && K < Nw && WildInFlight.Num() < WildMaxInFlight; ++K) AskWildChunk(Want[K].Get<1>());
 	// ---- the computed ones made, within the frame's budget: in steps (2026-11-07: a chunk made in one go took 45 to 72 ms of
 	// a frame), the ones begun first, nearest first; at least one step a frame
 	const double T0 = FPlatformTime::Seconds();

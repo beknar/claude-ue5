@@ -1072,7 +1072,7 @@ bool ARDTownsfolk::TickMilitia22(float Dt, float Now)
 			{
 				const float Dmg = FMath::Max(Foe->GetMaxHealth() * Gen->TownGuardBlowShare, 1.f);
 				++GuardHits; GuardDamageDone += Dmg;
-				Foe->ApplyDamage(Dmg, this);
+				{ FRDHitTypeScope29 Ts(Gen->HitType29, ERDDamageType::Slash); Foe->ApplyDamage(Dmg, this); }          // (the list of 2026-12-17: a militiaman's blade)
 				Gen->AddHitText(Fl + FVector(0, 0, Foe->GetCapsuleComponent()->GetScaledCapsuleHalfHeight()), Dmg, false);
 			}
 		}

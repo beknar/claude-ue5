@@ -1,0 +1,1752 @@
+{
+ "tag": "h29h",
+ "plan": [
+  "types29",
+  "resist29",
+  "blunt29",
+  "lore29"
+ ],
+ "level": "mistward_castle",
+ "steps": [
+  {
+   "step": "types29",
+   "ok": true,
+   "missing": [],
+   "kinds": {
+    "melee": "Rat",
+    "blow": "Pierce",
+    "shooter": "Medic",
+    "shot": "Pierce"
+   },
+   "blow": {
+    "weapon": "Dagger",
+    "weapon_type": "Pierce",
+    "hp_lost": 14.3,
+    "kept": "Pierce",
+    "lines": [
+     [
+      "Rat",
+      "Pierce",
+      14.3
+     ]
+    ],
+    "seen": true
+   },
+   "on_her": {
+    "blow_type": "Pierce",
+    "seen": true,
+    "kept": "Pierce",
+    "lines": [
+     [
+      "her",
+      "Pierce",
+      1.0
+     ]
+    ]
+   },
+   "direct_hit_lost": 5.0,
+   "direct_hurt_lost": 5.0,
+   "direct": {
+    "monster_cold": true,
+    "her_necrotic": true
+   },
+   "off": {
+    "lines": [
+     [
+      "Rat",
+      "None",
+      5.0
+     ],
+     [
+      "her",
+      "None",
+      5.0
+     ],
+     [
+      "Rat",
+      "None",
+      14.3
+     ],
+     [
+      "Rat",
+      "None",
+      14.3
+     ]
+    ],
+    "monster_none": true,
+    "her_none": true,
+    "typed": []
+   },
+   "shot_fired": true,
+   "shot": {
+    "kind": "Medic",
+    "shot_type": "Pierce",
+    "seen": true,
+    "lines": [
+     [
+      "her",
+      "Pierce",
+      5.0
+     ]
+    ]
+   },
+   "spells": {
+    "Fire": {
+     "index": 0,
+     "type": "Fire",
+     "cast": true,
+     "seen": true,
+     "lines": [
+      [
+       "Rat",
+       "Fire",
+       25.0
+      ]
+     ]
+    },
+    "Gale": {
+     "index": 2,
+     "type": "Wind",
+     "cast": true,
+     "seen": true,
+     "lines": [
+      [
+       "Rat",
+       "Wind",
+       31.0
+      ]
+     ]
+    },
+    "Mind Spike": {
+     "index": 3,
+     "type": "Psychic",
+     "cast": true,
+     "seen": true,
+     "lines": [
+      [
+       "Rat",
+       "Psychic",
+       50.0
+      ]
+     ]
+    }
+   },
+   "failed": []
+  },
+  {
+   "step": "resist29",
+   "ok": true,
+   "caps": {
+    "cap": 0.75,
+    "weak_cap": 0.5,
+    "her_weak_cap": 0.75
+   },
+   "kinds": [
+    "chain",
+    "leather",
+    "padded",
+    "plate",
+    "scale"
+   ],
+   "over_75": [],
+   "kinds_with_resists": 36,
+   "items_unmapped": [],
+   "her": {
+    "flat": 0.0,
+    "shield": 0.0,
+    "base": 20.0,
+    "base_formula": 20.0
+   },
+   "her_base_is_formula": true,
+   "grid": [
+    [
+     "plate",
+     1,
+     "Slash",
+     16.0,
+     16.0,
+     0.8
+    ],
+    [
+     "plate",
+     1,
+     "Pierce",
+     18.0,
+     18.0,
+     0.9
+    ],
+    [
+     "plate",
+     1,
+     "Blunt",
+     19.0,
+     19.0,
+     0.95
+    ],
+    [
+     "plate",
+     10,
+     "Slash",
+     12.8966,
+     12.8966,
+     0.6448
+    ],
+    [
+     "plate",
+     10,
+     "Pierce",
+     15.8276,
+     15.8276,
+     0.7914
+    ],
+    [
+     "plate",
+     10,
+     "Blunt",
+     18.069,
+     18.069,
+     0.9034
+    ],
+    [
+     "plate",
+     20,
+     "Slash",
+     9.4483,
+     9.4483,
+     0.4724
+    ],
+    [
+     "plate",
+     20,
+     "Pierce",
+     13.4138,
+     13.4138,
+     0.6707
+    ],
+    [
+     "plate",
+     20,
+     "Blunt",
+     17.0345,
+     17.0345,
+     0.8517
+    ],
+    [
+     "plate",
+     30,
+     "Slash",
+     6.0,
+     6.0,
+     0.3
+    ],
+    [
+     "plate",
+     30,
+     "Pierce",
+     11.0,
+     11.0,
+     0.55
+    ],
+    [
+     "plate",
+     30,
+     "Blunt",
+     16.0,
+     16.0,
+     0.8
+    ],
+    [
+     "chain",
+     1,
+     "Slash",
+     16.0,
+     16.0,
+     0.8
+    ],
+    [
+     "chain",
+     1,
+     "Pierce",
+     15.0,
+     15.0,
+     0.75
+    ],
+    [
+     "chain",
+     1,
+     "Blunt",
+     19.4,
+     19.4,
+     0.97
+    ],
+    [
+     "chain",
+     10,
+     "Slash",
+     13.5172,
+     13.5172,
+     0.6759
+    ],
+    [
+     "chain",
+     10,
+     "Pierce",
+     12.8276,
+     12.8276,
+     0.6414
+    ],
+    [
+     "chain",
+     10,
+     "Blunt",
+     18.8414,
+     18.8414,
+     0.9421
+    ],
+    [
+     "chain",
+     20,
+     "Slash",
+     10.7586,
+     10.7586,
+     0.5379
+    ],
+    [
+     "chain",
+     20,
+     "Pierce",
+     10.4138,
+     10.4138,
+     0.5207
+    ],
+    [
+     "chain",
+     20,
+     "Blunt",
+     18.2207,
+     18.2207,
+     0.911
+    ],
+    [
+     "chain",
+     30,
+     "Slash",
+     8.0,
+     8.0,
+     0.4
+    ],
+    [
+     "chain",
+     30,
+     "Pierce",
+     8.0,
+     8.0,
+     0.4
+    ],
+    [
+     "chain",
+     30,
+     "Blunt",
+     17.6,
+     17.6,
+     0.88
+    ],
+    [
+     "scale",
+     1,
+     "Slash",
+     16.0,
+     16.0,
+     0.8
+    ],
+    [
+     "scale",
+     1,
+     "Pierce",
+     17.0,
+     17.0,
+     0.85
+    ],
+    [
+     "scale",
+     1,
+     "Blunt",
+     19.0,
+     19.0,
+     0.95
+    ],
+    [
+     "scale",
+     10,
+     "Slash",
+     13.5172,
+     13.5172,
+     0.6759
+    ],
+    [
+     "scale",
+     10,
+     "Pierce",
+     14.5172,
+     14.5172,
+     0.7259
+    ],
+    [
+     "scale",
+     10,
+     "Blunt",
+     18.069,
+     18.069,
+     0.9034
+    ],
+    [
+     "scale",
+     20,
+     "Slash",
+     10.7586,
+     10.7586,
+     0.5379
+    ],
+    [
+     "scale",
+     20,
+     "Pierce",
+     11.7586,
+     11.7586,
+     0.5879
+    ],
+    [
+     "scale",
+     20,
+     "Blunt",
+     17.0345,
+     17.0345,
+     0.8517
+    ],
+    [
+     "scale",
+     30,
+     "Slash",
+     8.0,
+     8.0,
+     0.4
+    ],
+    [
+     "scale",
+     30,
+     "Pierce",
+     9.0,
+     9.0,
+     0.45
+    ],
+    [
+     "scale",
+     30,
+     "Blunt",
+     16.0,
+     16.0,
+     0.8
+    ],
+    [
+     "leather",
+     1,
+     "Slash",
+     19.0,
+     19.0,
+     0.95
+    ],
+    [
+     "leather",
+     1,
+     "Pierce",
+     19.0,
+     19.0,
+     0.95
+    ],
+    [
+     "leather",
+     1,
+     "Blunt",
+     18.0,
+     18.0,
+     0.9
+    ],
+    [
+     "leather",
+     10,
+     "Slash",
+     17.4483,
+     17.4483,
+     0.8724
+    ],
+    [
+     "leather",
+     10,
+     "Pierce",
+     17.7586,
+     17.7586,
+     0.8879
+    ],
+    [
+     "leather",
+     10,
+     "Blunt",
+     16.1379,
+     16.1379,
+     0.8069
+    ],
+    [
+     "leather",
+     20,
+     "Slash",
+     15.7241,
+     15.7241,
+     0.7862
+    ],
+    [
+     "leather",
+     20,
+     "Pierce",
+     16.3793,
+     16.3793,
+     0.819
+    ],
+    [
+     "leather",
+     20,
+     "Blunt",
+     14.069,
+     14.069,
+     0.7034
+    ],
+    [
+     "leather",
+     30,
+     "Slash",
+     14.0,
+     14.0,
+     0.7
+    ],
+    [
+     "leather",
+     30,
+     "Pierce",
+     15.0,
+     15.0,
+     0.75
+    ],
+    [
+     "leather",
+     30,
+     "Blunt",
+     12.0,
+     12.0,
+     0.6
+    ],
+    [
+     "padded",
+     1,
+     "Slash",
+     19.0,
+     19.0,
+     0.95
+    ],
+    [
+     "padded",
+     1,
+     "Pierce",
+     18.0,
+     18.0,
+     0.9
+    ],
+    [
+     "padded",
+     1,
+     "Blunt",
+     17.0,
+     17.0,
+     0.85
+    ],
+    [
+     "padded",
+     10,
+     "Slash",
+     17.7586,
+     17.7586,
+     0.8879
+    ],
+    [
+     "padded",
+     10,
+     "Pierce",
+     16.7586,
+     16.7586,
+     0.8379
+    ],
+    [
+     "padded",
+     10,
+     "Blunt",
+     14.8276,
+     14.8276,
+     0.7414
+    ],
+    [
+     "padded",
+     20,
+     "Slash",
+     16.3793,
+     16.3793,
+     0.819
+    ],
+    [
+     "padded",
+     20,
+     "Pierce",
+     15.3793,
+     15.3793,
+     0.769
+    ],
+    [
+     "padded",
+     20,
+     "Blunt",
+     12.4138,
+     12.4138,
+     0.6207
+    ],
+    [
+     "padded",
+     30,
+     "Slash",
+     15.0,
+     15.0,
+     0.75
+    ],
+    [
+     "padded",
+     30,
+     "Pierce",
+     14.0,
+     14.0,
+     0.7
+    ],
+    [
+     "padded",
+     30,
+     "Blunt",
+     10.0,
+     10.0,
+     0.5
+    ]
+   ],
+   "grid_bad": [],
+   "log_lines": [
+    "RDRESIST29 test armour plate at tier 1",
+    "RDRESIST29 her Slash 16.00 x0.8000",
+    "RDRESIST29 her Pierce 18.00 x0.9000",
+    "RDRESIST29 her Blunt 19.00 x0.9500",
+    "RDRESIST29 test armour plate at tier 10",
+    "RDRESIST29 her Slash 12.90 x0.6448"
+   ],
+   "worn": {
+    "plate": {
+     "item": "Plate Armour",
+     "tier": 4,
+     "flat": 0.4,
+     "half": 1.0,
+     "hits": {
+      "Slash": {
+       "lost": 8.9793,
+       "expected": 8.9793,
+       "ok": true
+      },
+      "Pierce": {
+       "lost": 10.3655,
+       "expected": 10.3655,
+       "ok": true
+      },
+      "Blunt": {
+       "lost": 11.2138,
+       "expected": 11.2138,
+       "ok": true
+      }
+     },
+     "line": "Slash|0.2517|0.2517|0.0000|0.7483|0.4000|Plate Armour|plate|4"
+    },
+    "leather": {
+     "item": "Bear Warrior’s Armour",
+     "tier": 3,
+     "flat": 0.35,
+     "half": 1.0,
+     "hits": {
+      "Slash": {
+       "lost": 12.1259,
+       "expected": 12.1259,
+       "ok": true
+      },
+      "Pierce": {
+       "lost": 12.1707,
+       "expected": 12.1707,
+       "ok": true
+      },
+      "Blunt": {
+       "lost": 11.431,
+       "expected": 11.431,
+       "ok": true
+      }
+     },
+     "line": "Slash|0.0672|0.0672|0.0000|0.9328|0.3500|Bear Warrior’s Armour|leather|3"
+    },
+    "padded": {
+     "item": "Split Armour",
+     "tier": 2,
+     "flat": 0.25,
+     "half": 1.0,
+     "hits": {
+      "Slash": {
+       "lost": 14.1466,
+       "expected": 14.1466,
+       "ok": true
+      },
+      "Pierce": {
+       "lost": 13.3966,
+       "expected": 13.3966,
+       "ok": true
+      },
+      "Blunt": {
+       "lost": 12.569,
+       "expected": 12.569,
+       "ok": true
+      }
+     },
+     "line": "Slash|0.0569|0.0569|0.0000|0.9431|0.2500|Split Armour|padded|2"
+    },
+    "chain": {
+     "item": "Templar’s Armour",
+     "tier": 1,
+     "flat": 0.2,
+     "half": 1.0,
+     "hits": {
+      "Slash": {
+       "lost": 12.8,
+       "expected": 12.8,
+       "ok": true
+      },
+      "Pierce": {
+       "lost": 12.0,
+       "expected": 12.0,
+       "ok": true
+      },
+      "Blunt": {
+       "lost": 15.52,
+       "expected": 15.52,
+       "ok": true
+      }
+     },
+     "line": "Slash|0.2000|0.2000|0.0000|0.8000|0.2000|Templar’s Armour|chain|1"
+    },
+    "scale": {
+     "item": "Eastern Knight’s Armour",
+     "tier": 1,
+     "flat": 0.2,
+     "half": 1.0,
+     "hits": {
+      "Slash": {
+       "lost": 12.8,
+       "expected": 12.8,
+       "ok": true
+      },
+      "Pierce": {
+       "lost": 13.6,
+       "expected": 13.6,
+       "ok": true
+      },
+      "Blunt": {
+       "lost": 15.2,
+       "expected": 15.2,
+       "ok": true
+      }
+     },
+     "line": "Slash|0.2000|0.2000|0.0000|0.8000|0.2000|Eastern Knight’s Armour|scale|1"
+    }
+   },
+   "capped": {
+    "lost": 6.0,
+    "expected": 6.0,
+    "mul": 0.3,
+    "ok": true
+   },
+   "monsters": {
+    "Kratos_Flamer@1": {
+     "tier": 1,
+     "marks_before": "",
+     "entries": "Slash:0.2000:0.0000,Pierce:0.2000:0.0000,Fire:0.1000:0.0000",
+     "hits": {
+      "Fire": {
+       "lost": 90.0,
+       "expected": 90.0,
+       "mul": 0.9,
+       "code_mul_ok": true,
+       "ok": true
+      },
+      "Blunt": {
+       "lost": 100.0,
+       "expected": 100.0,
+       "mul": 1.0,
+       "code_mul_ok": true,
+       "ok": true
+      },
+      "Pierce": {
+       "lost": 80.0,
+       "expected": 80.0,
+       "mul": 0.8,
+       "code_mul_ok": true,
+       "ok": true
+      }
+     },
+     "off": {
+      "Fire": 100.0,
+      "Blunt": 100.0,
+      "Pierce": 100.0
+     },
+     "off_mul": {
+      "Fire": 1.0,
+      "Blunt": 1.0,
+      "Pierce": 1.0
+     },
+     "marks_off": "",
+     "marks_after": "RESISTS PIERCE 20%  RESISTS FIRE 10%",
+     "contract": {
+      "blunt": 175.0,
+      "blunt_expected": 175.0,
+      "pierce": 80.0,
+      "pierce_expected": 80.0,
+      "ok": true
+     }
+    },
+    "Kratos_Flamer@30": {
+     "tier": 30,
+     "marks_before": "",
+     "entries": "Slash:0.2000:0.0000,Pierce:0.2000:0.0000,Fire:0.7500:0.0000,Lightning:0.7500:0.0000,Force:0.7500:0.0000",
+     "hits": {
+      "Fire": {
+       "lost": 25.0,
+       "expected": 25.0,
+       "mul": 0.25,
+       "code_mul_ok": true,
+       "ok": true
+      },
+      "Blunt": {
+       "lost": 100.0,
+       "expected": 100.0,
+       "mul": 1.0,
+       "code_mul_ok": true,
+       "ok": true
+      },
+      "Pierce": {
+       "lost": 80.0,
+       "expected": 80.0,
+       "mul": 0.8,
+       "code_mul_ok": true,
+       "ok": true
+      }
+     },
+     "off": {
+      "Fire": 100.0,
+      "Blunt": 100.0,
+      "Pierce": 100.0
+     },
+     "off_mul": {
+      "Fire": 1.0,
+      "Blunt": 1.0,
+      "Pierce": 1.0
+     },
+     "marks_off": "",
+     "marks_after": "RESISTS PIERCE 20%  RESISTS FIRE 75%",
+     "contract": {
+      "blunt": 175.0,
+      "blunt_expected": 175.0,
+      "pierce": 80.0,
+      "pierce_expected": 80.0,
+      "ok": true
+     }
+    },
+    "Skeleton_Mage@1": {
+     "tier": 1,
+     "marks_before": "",
+     "entries": "Pierce:0.3000:0.0000,Blunt:0.0000:0.3000,Radiant:0.0000:0.2500",
+     "hits": {
+      "Fire": {
+       "lost": 100.0,
+       "expected": 100.0,
+       "mul": 1.0,
+       "code_mul_ok": true,
+       "ok": true
+      },
+      "Blunt": {
+       "lost": 130.0,
+       "expected": 130.0,
+       "mul": 1.3,
+       "code_mul_ok": true,
+       "ok": true
+      },
+      "Pierce": {
+       "lost": 70.0,
+       "expected": 70.0,
+       "mul": 0.7,
+       "code_mul_ok": true,
+       "ok": true
+      }
+     },
+     "off": {
+      "Fire": 100.0,
+      "Blunt": 100.0,
+      "Pierce": 100.0
+     },
+     "off_mul": {
+      "Fire": 1.0,
+      "Blunt": 1.0,
+      "Pierce": 1.0
+     },
+     "marks_off": "",
+     "marks_after": "RESISTS PIERCE 30%  WEAK TO BLUNT 30%",
+     "contract": {
+      "blunt": 227.5,
+      "blunt_expected": 227.5,
+      "pierce": 70.0,
+      "pierce_expected": 70.0,
+      "ok": true
+     }
+    },
+    "Skeleton_Mage@30": {
+     "tier": 30,
+     "marks_before": "",
+     "entries": "Pierce:0.3000:0.0000,Blunt:0.0000:0.3000,Cold:0.7500:0.0000,Necrotic:0.7500:0.0000,Radiant:0.0000:0.2500",
+     "hits": {
+      "Fire": {
+       "lost": 100.0,
+       "expected": 100.0,
+       "mul": 1.0,
+       "code_mul_ok": true,
+       "ok": true
+      },
+      "Blunt": {
+       "lost": 130.0,
+       "expected": 130.0,
+       "mul": 1.3,
+       "code_mul_ok": true,
+       "ok": true
+      },
+      "Pierce": {
+       "lost": 70.0,
+       "expected": 70.0,
+       "mul": 0.7,
+       "code_mul_ok": true,
+       "ok": true
+      }
+     },
+     "off": {
+      "Fire": 100.0,
+      "Blunt": 100.0,
+      "Pierce": 100.0
+     },
+     "off_mul": {
+      "Fire": 1.0,
+      "Blunt": 1.0,
+      "Pierce": 1.0
+     },
+     "marks_off": "",
+     "marks_after": "RESISTS PIERCE 30%  WEAK TO BLUNT 30%",
+     "contract": {
+      "blunt": 227.5,
+      "blunt_expected": 227.5,
+      "pierce": 70.0,
+      "pierce_expected": 70.0,
+      "ok": true
+     }
+    }
+   },
+   "fire_kind": "Kratos_Flamer",
+   "skeleton_kind": "Skeleton_Mage",
+   "her_off": {
+    "kind": "plate",
+    "tier": 30,
+    "lost": {
+     "Slash": 20.0,
+     "Pierce": 20.0,
+     "Blunt": 20.0,
+     "Fire": 20.0
+    },
+    "expected": 20.0
+   },
+   "failed": [],
+   "conds": {
+    "no_error": true,
+    "none_over_75": true,
+    "her_grid": true,
+    "her_worn": true,
+    "her_worn_every_kind": true,
+    "capped_then_vulnerable": true,
+    "fire_resister": true,
+    "skeleton": true,
+    "monster_hits": true,
+    "monster_marks": true,
+    "contract_weak_typed": true,
+    "off_her_old": true,
+    "off_monster_old": true,
+    "shown": true,
+    "log_lines": true
+   }
+  },
+  {
+   "step": "blunt29",
+   "ok": false,
+   "held": {
+    "Warrior|Mace": {
+     "index": 1,
+     "mesh": "/Game/Medieval_Weapons/Meshes/VOL2/SM_Mace",
+     "mesh_ok": true,
+     "palm_off_cm": 0.05,
+     "palm_along_cm": [
+      -5.3,
+      -5.3
+     ],
+     "ok": true
+    },
+    "Warrior|Viking Club": {
+     "index": 2,
+     "mesh": "/Game/Vikings/Mesh_Weapon/SM_Viking_Club_01",
+     "mesh_ok": true,
+     "palm_off_cm": 0.05,
+     "palm_along_cm": [
+      -5.3,
+      -5.3
+     ],
+     "ok": true
+    },
+    "Warrior|Bone Club": {
+     "index": 3,
+     "mesh": "/Game/Primitive_Characters_Pack/Mesh/Primitive_01/Mesh_Weapon/SM_Primitive_Weapon_02",
+     "mesh_ok": true,
+     "palm_off_cm": 0.05,
+     "palm_along_cm": [
+      -5.3,
+      -5.3
+     ],
+     "ok": true
+    },
+    "Warrior|Spiked Mace": {
+     "index": 4,
+     "mesh": "/Game/Fantasy_Pack/Characters/Fantasy_Barbarian/Mesh/SM_Fantasy_Barbarian_Weapon_02",
+     "mesh_ok": true,
+     "palm_off_cm": 0.05,
+     "palm_along_cm": [
+      -5.3,
+      -5.3
+     ],
+     "ok": true
+    },
+    "Warrior|Scrap Club": {
+     "index": 5,
+     "mesh": "/Game/Post_Apocalypse_Pack/Mesh/Mutant_01/SM_Weapon_01",
+     "mesh_ok": true,
+     "palm_off_cm": 0.05,
+     "palm_along_cm": [
+      -5.3,
+      -5.3
+     ],
+     "ok": true
+    },
+    "Warrior|Alien Mace": {
+     "index": 6,
+     "mesh": "/Game/Aliens_Warrior_Pack/Mesh/Mesh_UE4/Alien_Warrior_02/Separate/SM_UE4_Alien_Warrior_02_Mace",
+     "mesh_ok": true,
+     "palm_off_cm": 0.05,
+     "palm_along_cm": [
+      -5.3,
+      -5.3
+     ],
+     "ok": true
+    },
+    "Warrior|Bedvar's Warhammer": {
+     "index": 7,
+     "mesh": "/Game/Dwarf_Pack/Bedvar/Mesh/SM_Dwarf_Bedvar_Hammer_Mesh",
+     "mesh_ok": true,
+     "palm_off_cm": 0.05,
+     "palm_along_cm": [
+      -5.3,
+      -5.3
+     ],
+     "ok": true
+    },
+    "Warrior|Orc Warhammer": {
+     "index": 8,
+     "mesh": "/Game/Orcs_Pack/Orc_06/Mesh/SM_Orc_06_Weapon_01",
+     "mesh_ok": true,
+     "palm_off_cm": 0.05,
+     "palm_along_cm": [
+      -5.3,
+      -5.3
+     ],
+     "ok": true
+    },
+    "Warrior|Troll's Maul": {
+     "index": 9,
+     "mesh": "/Game/RandomDungeon/Magic5/Weapons/SM_W5_TrollSMaul",
+     "mesh_ok": true,
+     "palm_off_cm": 0.0,
+     "palm_along_cm": [
+      -20.8,
+      -20.8
+     ],
+     "ok": true
+    },
+    "Warrior|Primitive Shaman's Staff": {
+     "index": 10,
+     "mesh": "/Game/Primitive_Characters_Pack/Mesh/Primitive_04/Weapon_Mesh/SM_Primitive_04_Weapon",
+     "mesh_ok": true,
+     "palm_off_cm": 0.0,
+     "palm_along_cm": [
+      -20.8,
+      -20.8
+     ],
+     "ok": true
+    },
+    "Warrior|Wizard's Staff": {
+     "index": 11,
+     "mesh": "/Game/Medieval_Weapons/Meshes/VOL2/SM_Staff",
+     "mesh_ok": true,
+     "palm_off_cm": 0.0,
+     "palm_along_cm": [
+      -20.8,
+      -20.8
+     ],
+     "ok": true
+    },
+    "Warrior|Shaman's Totem Staff": {
+     "index": 12,
+     "mesh": "/Game/RandomDungeon/Magic5/Weapons/SM_W5_ShamanSTotemStaff",
+     "mesh_ok": true,
+     "palm_off_cm": 0.0,
+     "palm_along_cm": [
+      -20.8,
+      -20.8
+     ],
+     "ok": true
+    },
+    "Warrior|Footman's Flail": {
+     "index": 13,
+     "mesh": "/Game/RandomDungeon/Blunt29/SM_Flail29_Footman_Handle",
+     "mesh_ok": true,
+     "palm_off_cm": 0.05,
+     "palm_along_cm": [
+      -5.3,
+      -5.3
+     ],
+     "ok": true
+    },
+    "Warrior|Knight's Flail": {
+     "index": 14,
+     "mesh": "/Game/RandomDungeon/Blunt29/SM_Flail29_Knight_Handle",
+     "mesh_ok": true,
+     "palm_off_cm": 0.05,
+     "palm_along_cm": [
+      -5.3,
+      -5.3
+     ],
+     "ok": true
+    },
+    "Warlock|Mace": {
+     "index": 2,
+     "mesh": "/Game/Medieval_Weapons/Meshes/VOL2/SM_Mace",
+     "mesh_ok": true,
+     "palm_off_cm": 0.05,
+     "palm_along_cm": [
+      -5.3,
+      -5.3
+     ],
+     "ok": true
+    },
+    "Warlock|Viking Club": {
+     "index": 3,
+     "mesh": "/Game/Vikings/Mesh_Weapon/SM_Viking_Club_01",
+     "mesh_ok": true,
+     "palm_off_cm": 0.05,
+     "palm_along_cm": [
+      -5.3,
+      -5.3
+     ],
+     "ok": true
+    },
+    "Warlock|Bone Club": {
+     "index": 4,
+     "mesh": "/Game/Primitive_Characters_Pack/Mesh/Primitive_01/Mesh_Weapon/SM_Primitive_Weapon_02",
+     "mesh_ok": true,
+     "palm_off_cm": 0.05,
+     "palm_along_cm": [
+      -5.3,
+      -5.3
+     ],
+     "ok": true
+    },
+    "Warlock|Spiked Mace": {
+     "index": 5,
+     "mesh": "/Game/Fantasy_Pack/Characters/Fantasy_Barbarian/Mesh/SM_Fantasy_Barbarian_Weapon_02",
+     "mesh_ok": true,
+     "palm_off_cm": 0.05,
+     "palm_along_cm": [
+      -5.3,
+      -5.3
+     ],
+     "ok": true
+    },
+    "Warlock|Scrap Club": {
+     "index": 6,
+     "mesh": "/Game/Post_Apocalypse_Pack/Mesh/Mutant_01/SM_Weapon_01",
+     "mesh_ok": true,
+     "palm_off_cm": 0.05,
+     "palm_along_cm": [
+      -5.3,
+      -5.3
+     ],
+     "ok": true
+    },
+    "Warlock|Alien Mace": {
+     "index": 7,
+     "mesh": "/Game/Aliens_Warrior_Pack/Mesh/Mesh_UE4/Alien_Warrior_02/Separate/SM_UE4_Alien_Warrior_02_Mace",
+     "mesh_ok": true,
+     "palm_off_cm": 0.05,
+     "palm_along_cm": [
+      -5.3,
+      -5.3
+     ],
+     "ok": true
+    },
+    "Warlock|Bedvar's Warhammer": {
+     "index": 8,
+     "mesh": "/Game/Dwarf_Pack/Bedvar/Mesh/SM_Dwarf_Bedvar_Hammer_Mesh",
+     "mesh_ok": true,
+     "palm_off_cm": 0.05,
+     "palm_along_cm": [
+      -5.3,
+      -5.3
+     ],
+     "ok": true
+    },
+    "Warlock|Orc Warhammer": {
+     "index": 9,
+     "mesh": "/Game/Orcs_Pack/Orc_06/Mesh/SM_Orc_06_Weapon_01",
+     "mesh_ok": true,
+     "palm_off_cm": 0.05,
+     "palm_along_cm": [
+      -5.3,
+      -5.3
+     ],
+     "ok": true
+    },
+    "Warlock|Troll's Maul": {
+     "index": 10,
+     "mesh": "/Game/RandomDungeon/Magic5/Weapons/SM_W5_TrollSMaul",
+     "mesh_ok": true,
+     "palm_off_cm": 0.05,
+     "palm_along_cm": [
+      -5.3,
+      -5.3
+     ],
+     "ok": true
+    },
+    "Warlock|Primitive Shaman's Staff": {
+     "index": 11,
+     "mesh": "/Game/Primitive_Characters_Pack/Mesh/Primitive_04/Weapon_Mesh/SM_Primitive_04_Weapon",
+     "mesh_ok": true,
+     "palm_off_cm": 0.05,
+     "palm_along_cm": [
+      -5.3,
+      -5.3
+     ],
+     "ok": true
+    },
+    "Warlock|Wizard's Staff": {
+     "index": 12,
+     "mesh": "/Game/Medieval_Weapons/Meshes/VOL2/SM_Staff",
+     "mesh_ok": true,
+     "palm_off_cm": 0.05,
+     "palm_along_cm": [
+      -5.3,
+      -5.3
+     ],
+     "ok": true
+    },
+    "Warlock|Shaman's Totem Staff": {
+     "index": 13,
+     "mesh": "/Game/RandomDungeon/Magic5/Weapons/SM_W5_ShamanSTotemStaff",
+     "mesh_ok": true,
+     "palm_off_cm": 0.05,
+     "palm_along_cm": [
+      -5.3,
+      -5.3
+     ],
+     "ok": true
+    },
+    "Warlock|Footman's Flail": {
+     "index": 14,
+     "mesh": "/Game/RandomDungeon/Blunt29/SM_Flail29_Footman_Handle",
+     "mesh_ok": true,
+     "palm_off_cm": 0.05,
+     "palm_along_cm": [
+      -5.3,
+      -5.3
+     ],
+     "ok": true
+    },
+    "Warlock|Knight's Flail": {
+     "index": 15,
+     "mesh": "/Game/RandomDungeon/Blunt29/SM_Flail29_Knight_Handle",
+     "mesh_ok": true,
+     "palm_off_cm": 0.05,
+     "palm_along_cm": [
+      -5.3,
+      -5.3
+     ],
+     "ok": true
+    },
+    "Rogue|Viking Club": {
+     "index": 2,
+     "mesh": "/Game/Vikings/Mesh_Weapon/SM_Viking_Club_01",
+     "mesh_ok": true,
+     "palm_off_cm": 0.01,
+     "palm_along_cm": [
+      -1.4,
+      -1.4
+     ],
+     "ok": true
+    },
+    "Rogue|Bone Club": {
+     "index": 3,
+     "mesh": "/Game/Primitive_Characters_Pack/Mesh/Primitive_01/Mesh_Weapon/SM_Primitive_Weapon_02",
+     "mesh_ok": true,
+     "palm_off_cm": 0.01,
+     "palm_along_cm": [
+      -1.4,
+      -1.4
+     ],
+     "ok": true
+    },
+    "Rogue|Scrap Club": {
+     "index": 4,
+     "mesh": "/Game/Post_Apocalypse_Pack/Mesh/Mutant_01/SM_Weapon_01",
+     "mesh_ok": true,
+     "palm_off_cm": 0.01,
+     "palm_along_cm": [
+      -1.4,
+      -1.4
+     ],
+     "ok": true
+    },
+    "Rogue|Footman's Flail": {
+     "index": 5,
+     "mesh": "/Game/RandomDungeon/Blunt29/SM_Flail29_Footman_Handle",
+     "mesh_ok": true,
+     "palm_off_cm": 0.01,
+     "palm_along_cm": [
+      -1.4,
+      -1.4
+     ],
+     "ok": true
+    }
+   },
+   "hits": {
+    "mace": {
+     "weapon": "Mace",
+     "hp_lost": 33.8,
+     "seen": true,
+     "lines": [
+      [
+       "Rat",
+       "Blunt",
+       33.8
+      ]
+     ]
+    },
+    "hammer": {
+     "weapon": "Bedvar's Warhammer",
+     "hp_lost": 68.9,
+     "seen": true,
+     "lines": [
+      [
+       "Rat",
+       "Blunt",
+       68.9
+      ]
+     ]
+    },
+    "maul": {
+     "weapon": "Troll's Maul",
+     "hp_lost": 101.4,
+     "seen": true,
+     "lines": [
+      [
+       "Rat",
+       "Blunt",
+       101.4
+      ]
+     ]
+    },
+    "flail": {
+     "weapon": "Footman's Flail",
+     "hp_lost": 49.4,
+     "seen": true,
+     "lines": [
+      [
+       "Rat",
+       "Blunt",
+       49.4
+      ]
+     ]
+    },
+    "staff": {
+     "weapon": "Primitive Shaman's Staff",
+     "hp_lost": 33.8,
+     "seen": true,
+     "lines": [
+      [
+       "Rat",
+       "Blunt",
+       33.8
+      ]
+     ]
+    }
+   },
+   "flail": {
+    "still": [
+     5.0,
+     33.35,
+     0.03,
+     21.09,
+     1.0,
+     1.0,
+     103.54,
+     104.89
+    ],
+    "swung": [
+     5.0,
+     42.62,
+     2.75,
+     11.66,
+     1.0,
+     1.0,
+     7.8,
+     170.34
+    ],
+    "rigid": [
+     5.0,
+     0.0,
+     0.0,
+     -17.88,
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "weapon": "Footman's Flail",
+    "chain_cm": 21.0
+   },
+   "items": {
+    "Mace": {
+     "found": true,
+     "flag": true,
+     "fits": [
+      "Warlock",
+      "Warrior"
+     ],
+     "want": [
+      "Warrior",
+      "Warlock"
+     ],
+     "frame": true,
+     "fits_ok": true
+    },
+    "Viking Club": {
+     "found": true,
+     "flag": true,
+     "fits": [
+      "Rogue",
+      "Warlock",
+      "Warrior"
+     ],
+     "want": [
+      "Warrior",
+      "Warlock",
+      "Rogue"
+     ],
+     "frame": true,
+     "fits_ok": true
+    },
+    "Bone Club": {
+     "found": true,
+     "flag": true,
+     "fits": [
+      "Rogue",
+      "Warlock",
+      "Warrior"
+     ],
+     "want": [
+      "Warrior",
+      "Warlock",
+      "Rogue"
+     ],
+     "frame": true,
+     "fits_ok": true
+    },
+    "Spiked Mace": {
+     "found": true,
+     "flag": true,
+     "fits": [
+      "Warlock",
+      "Warrior"
+     ],
+     "want": [
+      "Warrior",
+      "Warlock"
+     ],
+     "frame": true,
+     "fits_ok": true
+    },
+    "Scrap Club": {
+     "found": true,
+     "flag": true,
+     "fits": [
+      "Rogue",
+      "Warlock",
+      "Warrior"
+     ],
+     "want": [
+      "Warrior",
+      "Warlock",
+      "Rogue"
+     ],
+     "frame": true,
+     "fits_ok": true
+    },
+    "Alien Mace": {
+     "found": true,
+     "flag": true,
+     "fits": [
+      "Warlock",
+      "Warrior"
+     ],
+     "want": [
+      "Warrior",
+      "Warlock"
+     ],
+     "frame": true,
+     "fits_ok": true
+    },
+    "Bedvar's Warhammer": {
+     "found": true,
+     "flag": true,
+     "fits": [
+      "Warlock",
+      "Warrior"
+     ],
+     "want": [
+      "Warrior",
+      "Warlock"
+     ],
+     "frame": true,
+     "fits_ok": true
+    },
+    "Orc Warhammer": {
+     "found": true,
+     "flag": true,
+     "fits": [
+      "Warlock",
+      "Warrior"
+     ],
+     "want": [
+      "Warrior",
+      "Warlock"
+     ],
+     "frame": true,
+     "fits_ok": true
+    },
+    "Troll's Maul": {
+     "found": true,
+     "flag": true,
+     "fits": [
+      "Warlock",
+      "Warrior"
+     ],
+     "want": [
+      "Warrior",
+      "Warlock"
+     ],
+     "frame": true,
+     "fits_ok": true
+    },
+    "Primitive Shaman's Staff": {
+     "found": true,
+     "flag": true,
+     "fits": [
+      "Warlock",
+      "Warrior"
+     ],
+     "want": [
+      "Warrior",
+      "Warlock"
+     ],
+     "frame": true,
+     "fits_ok": true
+    },
+    "Wizard's Staff": {
+     "found": true,
+     "flag": true,
+     "fits": [
+      "Warlock",
+      "Warrior"
+     ],
+     "want": [
+      "Warrior",
+      "Warlock"
+     ],
+     "frame": true,
+     "fits_ok": true
+    },
+    "Shaman's Totem Staff": {
+     "found": true,
+     "flag": true,
+     "fits": [
+      "Warlock",
+      "Warrior"
+     ],
+     "want": [
+      "Warrior",
+      "Warlock"
+     ],
+     "frame": true,
+     "fits_ok": true
+    },
+    "Footman's Flail": {
+     "found": true,
+     "flag": true,
+     "fits": [
+      "Rogue",
+      "Warlock",
+      "Warrior"
+     ],
+     "want": [
+      "Warrior",
+      "Warlock",
+      "Rogue"
+     ],
+     "frame": true,
+     "fits_ok": true
+    },
+    "Knight's Flail": {
+     "found": true,
+     "flag": true,
+     "fits": [
+      "Warlock",
+      "Warrior"
+     ],
+     "want": [
+      "Warrior",
+      "Warlock"
+     ],
+     "frame": true,
+     "fits_ok": true
+    }
+   },
+   "kind": "Rat",
+   "draws": {
+    "on": [
+     229,
+     4000,
+     4
+    ],
+    "off": [
+     0,
+     4000,
+     0
+    ],
+    "back": [
+     229,
+     4000,
+     4
+    ]
+   },
+   "failed": [
+    "flail_no_stretch"
+   ]
+  },
+  {
+   "step": "lore29",
+   "ok": true,
+   "shelves": {
+    "n": 400,
+    "books": 37,
+    "via_shelf": 37,
+    "bad": 0,
+    "share": 0.11999999731779099
+   },
+   "shelves_off": [
+    400,
+    0,
+    0,
+    0
+   ],
+   "book": "Herbalist's Notebook#197520",
+   "read": {
+    "used": true,
+    "message": "You read Herbalist's Notebook of a woman who sought {thing}: {thing}, against {type}, out in the canyon networks, the canyons or the mesas. The place will show on the wilds' map once you are out under the sky.",
+    "entry": [
+     "296438028",
+     "Herbalist's Notebook of a woman who sought {thing}",
+     "Radiant",
+     "Sunpetal",
+     "Volatile Ward Recipe",
+     "0",
+     "0.0",
+     "0.0",
+     "",
+     "canyon networks",
+     "",
+     "1",
+     "0",
+     "0"
+    ],
+    "marks": [],
+    "carried": 1,
+    "lines": [
+     "book|Herbalist's Notebook#197520|1|1"
+    ],
+    "tab3": [
+     "book|Herbalist's Notebook#197520|1|1"
+    ]
+   },
+   "read_off": {
+    "used": false,
+    "message": "The ink has run: you can make nothing of Herbalist's Notebook of a woman who sought {thing}."
+   },
+   "failed": [],
+   "conds": {
+    "shelf_books": true,
+    "shelf_none_off": true,
+    "read_recorded": true,
+    "read_dungeon_message": true,
+    "no_mark_in_dungeon": true,
+    "kept": true,
+    "inventory_line": true,
+    "tab_3": true,
+    "title_shown": true,
+    "read_off_nothing": true,
+    "no_error": true
+   }
+  }
+ ],
+ "windows_hidden": "Message Log",
+ "error": null,
+ "saves_put_back": 0,
+ "windows_shown_again": 1
+}

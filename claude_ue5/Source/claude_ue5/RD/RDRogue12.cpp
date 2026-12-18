@@ -164,7 +164,7 @@ void ARDArtProp::Land()
 	if (Art == RDArtRicochet)
 	{
 		// (at its monster: struck, sparks; on to the next, else gone)
-		if (Mo && !Mo->IsDead()) { Pc->ArtHit(Mo, A); ++Reached; if (D->Fx2) Pc->SpawnFx(D->Fx2, Mo->GetActorLocation(), FRotator::ZeroRotator, D->FxScale); }
+		if (Mo && !Mo->IsDead()) { Pc->ArtHit(Mo, A, D->DamageType); ++Reached; if (D->Fx2) Pc->SpawnFx(D->Fx2, Mo->GetActorLocation(), FRotator::ZeroRotator, D->FxScale); }
 		while (Next.Num() > 0 && (!Next[0].IsValid() || Next[0]->IsDead())) Next.RemoveAt(0);
 		if (Next.Num() > 0)
 		{
@@ -205,9 +205,10 @@ void ARDArtProp::Tick(float Dt)
 		if (Kind == ERDArtProp::Double)
 			if (URDCombatComponent* Pc = G->GetPlayerCombat())
 			{
-				if (const FRDSecondaryDef* D = G->FindSecondary(Art); D && D->Fx2) Pc->SpawnFx(D->Fx2, GetActorLocation(), FRotator::ZeroRotator, D->FxScale);
+				const FRDSecondaryDef* Dd = G->FindSecondary(Art);
+				if (Dd && Dd->Fx2) Pc->SpawnFx(Dd->Fx2, GetActorLocation(), FRotator::ZeroRotator, Dd->FxScale);
 				for (ARDMonster* Mo : G->GetMonsters())
-					if (IsValid(Mo) && !Mo->IsDead() && !Mo->IsAlly() && FVector::Dist(Mo->GetActorLocation(), GetActorLocation()) < B) { Pc->ArtHit(Mo, A); ++Reached; }
+					if (IsValid(Mo) && !Mo->IsDead() && !Mo->IsAlly() && FVector::Dist(Mo->GetActorLocation(), GetActorLocation()) < B) { Pc->ArtHit(Mo, A, Dd ? Dd->DamageType : ERDDamageType::None); ++Reached; }
 			}
 		Destroy(); return;
 	}
@@ -403,11 +404,17 @@ float URDCombatComponent::ArtBolt() const
 	return Best;
 }
 
-void URDCombatComponent::ArtHit(ARDMonster* Mo, float Dmg)
+void URDCombatComponent::ArtHit(ARDMonster* Mo, float Dmg, ERDDamageType Type)
 {
 	if (!IsValid(Mo) || Mo->IsDead() || Dmg <= 0.f || !Generator) return;
 	CurrentSpellElement = NAME_None;
-	if (Mo->ApplyDamage(Dmg, GetOwner())) ++Kills;
+	// (the list of 2026-12-17, PR 14: the art's type; none given: her blade's or her bolt's, Pierce)
+	bool bKilled;
+	{
+		FRDHitTypeScope29 Ts(Generator->HitType29, Type != ERDDamageType::None ? Type : ERDDamageType::Pierce);
+		bKilled = Mo->ApplyDamage(Dmg, GetOwner());
+	}
+	if (bKilled) ++Kills;
 	DamageDealt += Dmg; ArtDamage += Dmg;
 	Generator->AddHitText(Mo->GetActorLocation() + FVector(0, 0, Mo->GetCapsuleComponent()->GetScaledCapsuleHalfHeight()), Dmg, false);
 }
@@ -489,7 +496,7 @@ bool URDCombatComponent::UseRogueArt(const FRDSecondaryDef& D)
 		else
 		{
 			ArtStrikeFromHiding();
-			ArtHit(Mo, Dag * V2 * AmbushArtMul()); Mo->SlowFor(V, S);
+			ArtHit(Mo, Dag * V2 * AmbushArtMul(), D.DamageType); Mo->SlowFor(V, S);
 			if (D.Fx && Bd) SpawnFx(D.Fx, Bd->GetSocketLocation(TEXT("hand_r")), FRotator::ZeroRotator, D.FxScale, Bd, TEXT("hand_r"));
 			if (D.Fx2) SpawnFx(D.Fx2, Mo->GetActorLocation(), (Mo->GetActorLocation() - L).Rotation(), D.FxScale);
 			Reached = 1; Number = Mo->GetSlowShare();
@@ -614,7 +621,7 @@ bool URDCombatComponent::UseRogueArt(const FRDSecondaryDef& D)
 		// (every monster within its round struck by a knife; eight knives fly out round her)
 		ArtStrikeFromHiding();
 		const float Mul = AmbushArtMul();
-		for (ARDMonster* Mo : SecTargetsAround(D.Share * 100.f, -2.f)) { ArtHit(Mo, Dag * V2 * Mul); ++Reached; }
+		for (ARDMonster* Mo : SecTargetsAround(D.Share * 100.f, -2.f)) { ArtHit(Mo, Dag * V2 * Mul, D.DamageType); ++Reached; }
 		const int32 N = FMath::Max(1, FMath::RoundToInt(V));
 		for (int32 K = 0; K < N; ++K)
 		{
@@ -676,7 +683,7 @@ bool URDCombatComponent::UseRogueArt(const FRDSecondaryDef& D)
 				// (the backstab: her blade with her ambush bonus, as from hiding)
 				const FRDHeroDef* H = Generator->FindHero(Generator->CurrentHero);
 				if (IsStealthed()) ArtStrikeFromHiding();
-				ArtHit(Mo, Dag * V2 * (1.f + (H ? H->AmbushBonus : 0.f)));
+				ArtHit(Mo, Dag * V2 * (1.f + (H ? H->AmbushBonus : 0.f)), D.DamageType);
 				if (D.Fx2) SpawnFx(D.Fx2, Ml, (Ml - Spot).Rotation(), D.FxScale);
 				LastMoveLength = FVector::Dist2D(L, Spot); Reached = 1; Number = Dag * V2 * (1.f + (H ? H->AmbushBonus : 0.f));
 			}
@@ -829,7 +836,7 @@ void URDCombatComponent::TickRogueArts(float Dt)
 		else
 		{
 			const int32 K = FMath::RoundToInt(RDArtNum(D->Values, 3.f)) - ArtLotusLeft;
-			for (ARDMonster* Mo : SecTargetsAround(D->Share * 100.f, -2.f)) { ArtHit(Mo, ArtLotusDmg); ++ArtLotusHits; }
+			for (ARDMonster* Mo : SecTargetsAround(D->Share * 100.f, -2.f)) { ArtHit(Mo, ArtLotusDmg, D->DamageType); ++ArtLotusHits; }
 			if (D->Fx) SpawnFx(D->Fx, C->GetActorLocation(), FRotator(0.f, C->GetActorRotation().Yaw + 120.f * K, 0.f), D->FxScale);
 			if (ARDArtProp* P = SpawnArtProp(*D, (uint8)ERDArtProp::Afterimage, C->GetActorLocation()))
 			{
@@ -868,7 +875,7 @@ void URDCombatComponent::TickRogueArts(float Dt)
 					C->SetActorRotation(FRotator(0.f, (Ml - Got).Rotation().Yaw, 0.f));
 					break;
 				}
-				ArtHit(Mo, ArtCutsDmg); ++ArtCutsHits;
+				ArtHit(Mo, ArtCutsDmg, D->DamageType); ++ArtCutsHits;
 				if (D->Fx) SpawnFx(D->Fx, Ml, FRotator(0.f, (Ml - C->GetActorLocation()).Rotation().Yaw, 35.f * (ArtCutsHits % 2 ? 1.f : -1.f)), D->FxScale);
 				PlayArtClip(D->Clip);
 			}

@@ -189,7 +189,11 @@ float ARDMonster::CurseDamageIn(float Amount, AActor* From)
 	if (Now < SunderUntil) A *= 1.f + SunderShare;
 	if (HasCurse11(ERDCurseEffect::Brittle) && bWeapon && bHers) A *= 1.f + C11Amount[(int32)ERDCurseEffect::Brittle];
 	if (HasCurse11(ERDCurseEffect::Dread)) A *= 1.f + C11Amount[(int32)ERDCurseEffect::Dread];
-	if (HasCurse11(ERDCurseEffect::Ruin) && bDirect && !bWeapon && G->HitElement == RuinElement) A *= 1.f + C11Amount[(int32)ERDCurseEffect::Ruin];
+	// (the list of 2026-12-17, PR 14: while hits are typed, the type of the spell she cast last (RuinType29) alone: Gale's wind and
+	// Mind Spike's psychic have no element, and the element kept from an earlier spell would have been boosted too, unnamed (PR #287's
+	// review); untyped (rd.Types29 0, or a spell of neither type nor typed element), its element as before)
+	const bool bRuinHit = RDTypes29On() && RuinType29 != ERDDamageType::None ? LastHitType29 == RuinType29 : G->HitElement == RuinElement;
+	if (HasCurse11(ERDCurseEffect::Ruin) && bDirect && !bWeapon && bRuinHit) A *= 1.f + C11Amount[(int32)ERDCurseEffect::Ruin];
 	// (her blows and spells twice as hard: on the hunted its 10 %, on the brittle a weapon's 10 % (knocking it down))
 	if (bHers && bDirect && !GRDL11Sharing)
 	{
@@ -248,6 +252,7 @@ void ARDMonster::CurseOnDeath()
 			const ERDCurseEffect E = (ERDCurseEffect)K;
 			if (E == ERDCurseEffect::Contagion || E == ERDCurseEffect::Hunted || !HasCurse11(E)) continue;
 			Near[I]->Curse11(E, CurseLeft11(E), C11Amount[K], RuinElement, KinGroup);
+			if (E == ERDCurseEffect::Ruin) Near[I]->RuinType29 = RuinType29;          // (the list of 2026-12-17: its type spreads with it)
 			++CursesSpread;
 		}
 }
@@ -366,8 +371,11 @@ void URDCombatComponent::ReleaseCurse11(const FRDSpellDef& S, int32 SpellIndex)
 	default: break;
 	}
 	T->Curse11(E, Secs, Amount, Element);
+	// (the list of 2026-12-17, PR 14: Ruin's type, the last offense spell's (else its element's))
+	if (E == ERDCurseEffect::Ruin)
+		T->RuinType29 = RDTypes29On() ? (LastCastType29 != ERDDamageType::None ? LastCastType29 : RDDamageTypeOfElement(Element)) : ERDDamageType::None;
 	Mark(T, Secs);
 	CursesCast.FindOrAdd(S.Name)++;
-	if (E == ERDCurseEffect::Ruin) SetMessage(FString::Printf(TEXT("%s: %s"), *S.Name.ToString(), *Element.ToString()));
+	if (E == ERDCurseEffect::Ruin) SetMessage(FString::Printf(TEXT("%s: %s"), *S.Name.ToString(), T->RuinType29 != ERDDamageType::None ? RDDamageTypeName(T->RuinType29) : *Element.ToString()));
 	UE_LOG(LogRDList11c, Log, TEXT("RDCURSE %s on %s for %.1f s (%.3f)"), *S.Name.ToString(), *T->MonsterName.ToString(), Secs, Amount);
 }
