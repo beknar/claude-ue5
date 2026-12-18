@@ -151,6 +151,8 @@ void ARDHUD::DrawWildMap(float Sc, const FVector& L, float Yaw)
 		if (bFound && D < PickD) { PickD = D; Pick = P.Id; PickName = P.Name; PickKm = FVector2D::Distance(P.At, FVector2D(L.X / 100.0, L.Y / 100.0)) / 1000.0; }
 	}
 	Gen->WildMapHover = Pick; Gen->WildMapHoverName = PickName;
+	// (the list of 2026-12-17, PR 5: with rd.MapTeleport and rd.MapAnyTp29 on, every mark the map draws a target: the nearest named (RDList29d.cpp))
+	Gen->HoverMapMarks29(Ps, PickAt, 34.f * Sc);
 	for (const FRDWildPlace& P : Ps)
 	{
 		const FVector2D S = ToS(P.At);
@@ -259,6 +261,8 @@ void ARDHUD::DrawWildMap(float Sc, const FVector& L, float Yaw)
 	{ FVector Ha; if (Gen->GetHorseMapAt(Ha)) { const FVector2D Hs = ToS(FVector2D(Ha.X / 100.0, Ha.Y / 100.0)); if (Hs.X > A.X && Hs.X < B.X && Hs.Y > A.Y && Hs.Y < B.Y) DrawHorseMark(Hs, Sc * 1.2f); } }
 	// (the list of 2026-11-22: her summons and allies, as the dungeon maps draw them)
 	DrawAllyMarks16([&](const FVector& W) { return ToS(FVector2D(W.X / 100.0, W.Y / 100.0)); }, [&](const FVector&, const FVector2D& S) { return S.X > A.X && S.X < B.X && S.Y > A.Y && S.Y < B.Y; }, 8.f * Sc);
+	// (the list of 2026-12-17, PR 5: the mark rd.MapTeleport would take, ringed)
+	{ FVector2D Hs; if (Gen->MapHoverScreen29(Hs)) UI.Fit(TEXT("wmap_select"), Hs - FVector2D(30.f * Sc), Hs + FVector2D(30.f * Sc), FLinearColor(1.f, 1.f, 1.f, 0.95f)); }
 	// her arrow (pinned to the sheet's edge when she is off it), the view's middle
 	{
 		FVector2D S = ToS(FVector2D(L.X / 100.0, L.Y / 100.0));
@@ -283,15 +287,16 @@ void ARDHUD::DrawWildMap(float Sc, const FVector& L, float Yaw)
 		UI.Text(T, FLinearColor(1.f, 0.86f, 0.55f, 1.f), A.X + 40.f * Sc, A.Y + 32.f * Sc, Small, Sc * 1.6f, ERDType::Title);
 		const double Across = Sz.X * Mpp / 1000.0;
 		const FString K1 = FString::Printf(TEXT("M close the map     wheel or + / -  zoom (%.1f km across)     drag or arrows  move     C  back to you"), Across);
-		const FString K2 = Gen->bMapClickTeleport ? FString(Gen->bMapRevealAll ? TEXT("rd.MapTeleport: click a point to teleport there") : TEXT("rd.MapTeleport: reveal the map first (rd.RevealMap)"))
+		FString K2 = Gen->bMapClickTeleport ? FString(Gen->bMapRevealAll ? TEXT("rd.MapTeleport: click a point to teleport there") : TEXT("rd.MapTeleport: reveal the map first (rd.RevealMap)"))
 		                 : Pick >= 0 ? FString::Printf(TEXT("click or F / Enter / A  travel to %s (%.0f km)"), *PickName, PickKm)
 		                 : FString(TEXT("point at a place you have found (or put it under the cross) to travel there"));
+		if (const FString L29 = Gen->GetMapTpLine29(); !L29.IsEmpty()) K2 = L29;          // (the list of 2026-12-17, PR 5: the mark named)
 		const FString K3 = Gen->WildTravelRefusal.IsEmpty() ? FString() : FString::Printf(TEXT("     %s"), *Gen->WildTravelRefusal);
 		float W1, H1; UI.TextSize(K1, W1, H1, Small, Sc);
 		UI.Text(K1, FLinearColor(0.86f, 0.84f, 0.78f, 0.95f), Mid.X - W1 * 0.5f, B0.Y + Ms * 0.03f + 10.f * Sc, Small, Sc);
 		const FString K23 = K2 + K3;
 		float W2, H2; UI.TextSize(K23, W2, H2, Small, Sc);
-		UI.Text(K23, Pick >= 0 ? FLinearColor(1.f, 0.85f, 0.45f, 1.f) : FLinearColor(0.7f, 0.68f, 0.62f, 0.9f), Mid.X - W2 * 0.5f, B0.Y + Ms * 0.03f + 12.f * Sc + H1, Small, Sc);
+		UI.Text(K23, (Pick >= 0 || Gen->bMapHover29) ? FLinearColor(1.f, 0.85f, 0.45f, 1.f) : FLinearColor(0.7f, 0.68f, 0.62f, 0.9f), Mid.X - W2 * 0.5f, B0.Y + Ms * 0.03f + 12.f * Sc + H1, Small, Sc);
 	}
 	WildMapTilesDrawn = Drawn; WildMapStandIns = Stand;
 	if (UI.Drawn) UI.Drawn->AddUnique(TEXT("wild_map"));

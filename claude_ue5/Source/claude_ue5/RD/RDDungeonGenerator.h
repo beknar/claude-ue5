@@ -5693,7 +5693,7 @@ public:
 	// ---- the list of 2026-11-12 (docs/improvements12.txt), its first phase (RD/RDList12.cpp): the mouse on the big map, a click
 	// to teleport there (the console's rd.MapTeleport, once the map is revealed)
 	/** the pointer is up over the big map: the town's and the wilds' always, any map while rd.MapTeleport is on */
-	bool WantsMapPointer() const { return bMapOpen && bTacticalMaps && (bTown || (bMapClickTeleport && bMapRevealAll)); }
+	bool WantsMapPointer() const { return bMapOpen && bTacticalMaps && (bTown || (bMapClickTeleport && (bMapRevealAll || (MapAnyTp29() && IsWildMapShown())))); }   // (list 29, PR 5: the wilds' marks clicked unrevealed)
 	/** the pointer leads the wilds' map's pick (it moved or clicked since the keys or the pad last moved the map): else the cross
 	 *  does, as before (PR #54's review: the pad's A travelled to the place under a resting pointer) */
 	bool bMapPointerLead = false;
@@ -5728,6 +5728,49 @@ public:
 	bool WildStandableNear(FVector2D& Wm, double MaxM) const;
 	/** the wilds: put her down on dry ground within 200 m of Wm (metres), a town far behind her let go; never a town's travel */
 	bool WildPutDownNear(FVector2D Wm);
+	// ---- the list of 2026-12-17, PR 5 (RDList29d.cpp): with rd.MapTeleport on, every mark the wilds' map draws a target (rd.MapAnyTp29)
+	/** a mark of the wilds' map: a place (found, marked, a quest's, rd.Pois'), a landmark tower, a known cave, a roamer, a giant, a
+	 *  contract's sign, her horse; At in metres; Id the place's (0: none); Town the town's index (-1: none) */
+	struct FMapMark29 { FString Kind, Name; FVector2D At = FVector2D::ZeroVector; int32 Id = 0, Town = -1; };
+	/** rd.MapAnyTp29 (1: every mark a target; 0: as before, only the found places travelled to) */
+	static bool MapAnyTp29();
+	/** every mark of the wilds' map on its sheet as last drawn, with its point on the screen (Known: the places the HUD drew, else
+	 *  looked up) */
+	void ForEachMapMark29(const TArray<FRDWildPlace>* Known, TFunctionRef<void(const FMapMark29&, const FVector2D&)> Each) const;
+	/** the HUD's: the nearest mark within PickPx of PickAt, with rd.MapTeleport and rd.MapAnyTp29 on (else none) */
+	void HoverMapMarks29(const TArray<FRDWildPlace>& Known, FVector2D PickAt, float PickPx);
+	bool MapHoverScreen29(FVector2D& S) const;
+	/** the key's line while rd.MapTeleport and rd.MapAnyTp29 are on (the mark under the pointer named), else empty */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") FString GetMapTpLine29() const;
+	/** a click at a screen point: -1 no mark there (the bare ground's rule then), 0 refused, 1 teleported */
+	int32 ClickMapMark29(FVector2D Screen);
+	/** to a mark: a town by its travel; anywhere else dry ground she can stand on, clear of the thing itself (a tower's foot by its
+	 *  cave's mouth) and of what collides there; To where she was put (m) */
+	bool TeleportToMark29(const FMapMark29& M, FVector2D& To, int32& Puts);
+	bool TeleportToPlace29(const FRDWildPlace& P);
+	/** a mark's stand: C the thing's middle, Pref the stand wanted, between MinR and MaxR of C (m) */
+	void StandFor29(const FMapMark29& M, const FVector2D& HerM, FVector2D& C, FVector2D& Pref, double& MinR, double& MaxR) const;
+	bool TowerOfMark29(const FMapMark29& M, FIntPoint& Cell, FVector2D& Site) const;
+	float LandmarkRadius29(int32 Id) const;
+	/** rd.Pois' listing: the landmark towers and their caves (the whole continent), the lookouts, waystones and regions' landmarks
+	 *  within 60 km of her */
+	void AddConsolePlaces29(const FVector2D& HerM, TFunctionRef<void(const FRDWildPlace&)> Add) const;
+	FVector2D MapWorldToScreen29(const FVector2D& Wm) const;
+	FMapMark29 MapHover29;
+	bool bMapHover29 = false, bMapHoverForce29 = false;
+	FVector2D MapHoverForceM29 = FVector2D::ZeroVector;
+	float MapPickPx29 = 34.f;
+	FString LastMapTp29;
+	/** tests: the marks on the wilds' map as last drawn, "kind|name|x m|y m|stand's reach m|screen x|screen y" */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List29") TArray<FString> GetMapMarks29() const;
+	/** tests: the mark under the map's pick, "kind|name|x m|y m", or empty */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") FString GetMapHover29() const;
+	/** tests: the map's pick held over this world point (m) while bOn, as the pointer would be */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List29") void HoverMapAtWorld29(float Xm, float Ym, bool bOn);
+	/** tests: a click on the wilds' map at this world point (m), as ClickMapAt takes the mouse's */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List29") bool ClickMapAtWorld29(float Xm, float Ym);
+	/** tests: the last teleport to a mark, "kind|name|mark x|mark y|to x|to y|puts|clear 0/1", or empty */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") FString GetLastMapTp29() const { return LastMapTp29; }
 	// ---- the list of 2026-11-22's seventh phase (RDList16e.cpp): the towns' interiors batched by building and hidden unless seen
 	static bool InteriorBatch16();
 	void TickTownInteriors16(float Dt);
@@ -6744,6 +6787,75 @@ public:
 	FString PlaceState27 = TEXT("none");
 	/** a save made before the tier was kept: its tier read from its game once, by its slot and its head's line */
 	mutable TMap<FString, TPair<FString, int32>> SaveTierCache27;
+
+	// ---- the list of 2026-12-17, PR 9 (RDList29h.cpp): the town square at dawn and dusk (rd.Dusk29; 0 everything as before)
+public:
+	/** a town's frame (TickTown, after the day's clock): the low sun's virtual shadow cache kept steady while it turns (rd.Dusk29Sun 1:
+	 *  r.Shadow.Virtual.Cache.ForceInvalidateDirectional held, what it was put back after), the still clutter's movable instanced pieces cached
+	 *  as static shadow casters (rd.Dusk29Clutter), the square's lights tracked for the tests (rd.Dusk29Track or ResetDusk29(true)) */
+	void TickDusk29(float Dt);
+	/** the world's post-actor tick (once every actor has ticked, as the frame is drawn): the sun's turns and the rule's variable, the lights */
+	void PostTickDusk29();
+	FDelegateHandle DuskTickHandle29;
+	uint64 DuskTickFrame29 = 0;
+	/** ApplyDayNight: whether the sun is turned to Want now (false only with rd.Dusk29Sun 2: a low sun turned less than rd.Dusk29SunStep ago) */
+	bool DuskSunTurn29(const FRotator& Want);
+	/** EndPlay: the engine's variable and the clutter's shadow behaviour put back */
+	void EndPlayDusk29();
+	/** -RDPerf (RDList16.cpp): -RDPerfHours=<h,...> each city's square and street measured at those hours instead of noon and midnight */
+	void PerfHours29();
+	/** -RDPerfClock29: the town's clock runs while a place is measured (without it the hour is held every frame, the sun still, as before) */
+	bool PerfClock29() const;
+	/** -RDPerf: a place's measure begins (the counts from zero); its line "dusk29|<kind>|<name>|<hour>|<rd.Dusk29>|<sun mode>|<clock runs>|
+	 *  <sun elevation>|<sun casting>|<frames>|<sun turns>|<frames the variable was held>|<clutter static>/<eligible>" */
+	void PerfDuskBegin29();
+	FString PerfDuskLine29(const FString& Kind, const FString& Name, float Hour) const;
+	/** tests: "dusk29|<rd.Dusk29>|<sun mode>|<sun low>|<sun step>|<clutter>|<hour>|<sun elevation>|<sun casting>|<sun turns last s>|<sun turns
+	 *  since reset>|<turns held (mode 2)>|<ForceInvalidateDirectional now>|<held by the rule>|<its changes>|<clutter static>|<clutter eligible>|
+	 *  <clutter with offset>|<lights>|<casting>|<visible casting>|<moved last s>|<re-cast last s>|<intensity changes last s>|<frames last s>|
+	 *  <frames since reset>|<seconds since reset>|<in the walls>|<tracking>", then a line a square light nearest her first "l29|<fire|torch|
+	 *  other>|<x>|<y>|<z>|<distance cm>|<casting>|<visible>|<megalights>|<intensity>|<moved>|<re-cast>|<intensity changes>|<moved last s>|
+	 *  <re-cast last s>|<intensity changes last s>" (a re-cast: its proxy made again, or its shadow, visibility or MegaLights flag changed) */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") TArray<FString> GetDusk29Lines() const;
+	/** tests: the counts from zero, the square's lights gathered again; bTrack: tracked every frame (as rd.Dusk29Track 1) */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List29") void ResetDusk29(bool bTrack);
+	struct FDuskLight29 { TWeakObjectPtr<class UPointLightComponent> L; uint8 Kind = 2; FVector Loc = FVector::ZeroVector; const void* Proxy = nullptr;
+		bool bCast = false, bVis = false, bMega = false; float Intensity = 0.f;
+		int32 Moved = 0, Recast = 0, Intens = 0, MovedS = 0, RecastS = 0, IntensS = 0, MovedP = 0, RecastP = 0, IntensP = 0; };
+	TArray<FDuskLight29> DuskLights29;
+	/** a clutter component: its instance count and since when it held, its behaviour as found (EShadowCacheInvalidationBehavior), whether its
+	 *  material moves its vertices, whether the rule holds it static */
+	struct FDuskIsm29 { TWeakObjectPtr<class UInstancedStaticMeshComponent> C; int32 Count = -1; double Since = 0.0; uint8 Was = 0; bool bWpo = false, bStatic = false; };
+	TArray<FDuskIsm29> DuskIsms29;
+	FQuat DuskSunQuat29 = FQuat::Identity;
+	bool bDuskSunSeen29 = false, bDuskTrack29 = false, bDuskInWalls29 = false;
+	double DuskSunTurnAt29 = -100.0, DuskSunStepAt29 = -100.0, DuskWindow29 = 0.0, DuskReset29 = 0.0, DuskLightScan29 = -100.0, DuskIsmScan29 = -100.0;
+	/** what ForceInvalidateDirectional held when the rule set it (-1: not set by the rule) */
+	int32 DuskForceWas29 = -1, DuskForceChanges29 = 0;
+	int32 DuskSunTurnsS29 = 0, DuskSunTurnsPub29 = 0, DuskSunTurnsAll29 = 0, DuskSunHeld29 = 0, DuskFramesS29 = 0, DuskFramesPub29 = 0, DuskFramesAll29 = 0;
+	int32 DuskPerfFrames29 = 0, DuskPerfTurns29 = 0, DuskPerfForced29 = 0;
+	float DuskElev29 = 0.f, DuskSquareR29 = 0.f;
+	FVector DuskSquare29 = FVector::ZeroVector;
+	// ---- the list of 2026-12-17, PR 8 (RDList29g.h, RDList29g.cpp): no stutter in a walking line (rd.Smooth29, rd.Smooth29Reach)
+	/** every frame after the actors' ticks (the world's post-actor tick): the townsfolk thinking at an interval, drawn within the reach, their
+	 *  bodies drawn between their last step and their new one; the recorder */
+	void TickSmooth29(float Dt);
+	/** a line each drawn walker within RadiusCm of the camera (in its view, shown): "<Prefix><id>|<kind>|<x>|<y>|<z>|<its significance mode,
+	 *  -1 none>|<its interval s>"; ids "folk:<name>", "crowd:<id>", "fig:<id>"; kinds folk, worker, pedestrian (townsfolk), crowd, shopper,
+	 *  porter, leader, trolley, child, wanderer (the square's crowd), procession, figure (the square's figures) */
+	void GatherWalkers29(float RadiusCm, TArray<FString>& Out, const FString& Prefix) const;
+	/** tests: the recorder cleared and armed for the walkers drawn within RadiusM (every game frame, after the actors' ticks), or stopped */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List29") void ArmWalkers29(bool bOn, float RadiusM);
+	/** tests: the frames recorded, a line a walker a frame: "<frame>|<game s>|<frame's dt>|<id>|<kind>|<x>|<y>|<z>|<mode>|<interval>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") TArray<FString> GetWalkerFrames29() const;
+	/** tests: the walkers drawn within RadiusM now (each NPC's kind): "<id>|<kind>|<x>|<y>|<z>|<mode>|<interval>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") TArray<FString> GetWalkers29(float RadiusM) const;
+	/** tests: "<rd.Smooth29>|<reach m>|<townsfolk smoothed this frame>|<ever>|<snapped>|<recorder on>|<frames recorded>|<lines>|<squares>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") FString GetSmooth29State() const;
+	bool bWalkers29 = false;
+	float WalkersR29 = 4000.f;
+	TArray<FString> WalkerFrames29;
+	int32 WalkerFrameN29 = 0, Smooth29Now = 0, Smooth29Ever = 0, Smooth29Snaps = 0;
 };
 
 /** the list of 2026-12-09, PR 3 (RDList26c.cpp): a town torch's light (tagged by AddTorch, or in a build saved before it by its colour and

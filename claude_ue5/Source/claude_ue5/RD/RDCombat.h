@@ -500,7 +500,8 @@ public:
 	// ---- the list of 2026-12-17, PR 14 (RDList29m.cpp): damage types
 	/** the damage type of the spell whose hurt SpellHurt deals (set beside CurrentSpellElement; a turned blow: the blow's own) */
 	ERDDamageType CurrentSpellType29 = ERDDamageType::None;
-	/** the type of the last offense spell she cast (Elemental Ruin's, beside LastCastElement) */
+	/** the type of the last offense spell she cast (Elemental Ruin's; its own, else its element's; set with LastCastElement by the same
+	 *  spell) */
 	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List29") ERDDamageType LastCastType29 = ERDDamageType::None;
 	/** the type of the hit she is taking now (ApplyDamage), and of the last she took; how many typed hits she took (tests) */
 	ERDDamageType IncomingType29 = ERDDamageType::None;
@@ -1026,9 +1027,12 @@ public:
 	{
 		return FString::Printf(TEXT("%d|%.1f|%.2f"), FallsHurt, LastFallDrop, LastFallDamage);
 	}
+	/** (the list of 2026-12-17, PR 5's test: a teleport is no fall) she was put somewhere: the fall under way, if any, starts where she is now */
+	void ForgetFall() { bInAir = false; AirTopZ = 0.f; bFallZSeen29 = false; }
 private:
 	bool bInAir = false;
 	float AirTopZ = 0.f, LastFallDrop = 0.f, LastFallDamage = 0.f;
+	float LastFallZ29 = 0.f; bool bFallZSeen29 = false;
 	int32 FallsHurt = 0;
 	void TickFallDamage();
 	FName SlashWith;

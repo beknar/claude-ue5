@@ -189,9 +189,10 @@ float ARDMonster::CurseDamageIn(float Amount, AActor* From)
 	if (Now < SunderUntil) A *= 1.f + SunderShare;
 	if (HasCurse11(ERDCurseEffect::Brittle) && bWeapon && bHers) A *= 1.f + C11Amount[(int32)ERDCurseEffect::Brittle];
 	if (HasCurse11(ERDCurseEffect::Dread)) A *= 1.f + C11Amount[(int32)ERDCurseEffect::Dread];
-	// (the list of 2026-12-17, PR 14: its element, or the type of the spell she cast last (RuinType29) when hits are typed: Gale's wind,
-	// Mind Spike's psychic have no element)
-	const bool bRuinHit = G->HitElement == RuinElement || (RDTypes29On() && RuinType29 != ERDDamageType::None && LastHitType29 == RuinType29);
+	// (the list of 2026-12-17, PR 14: while hits are typed, the type of the spell she cast last (RuinType29) alone: Gale's wind and
+	// Mind Spike's psychic have no element, and the element kept from an earlier spell would have been boosted too, unnamed (PR #287's
+	// review); untyped (rd.Types29 0, or a spell of neither type nor typed element), its element as before)
+	const bool bRuinHit = RDTypes29On() && RuinType29 != ERDDamageType::None ? LastHitType29 == RuinType29 : G->HitElement == RuinElement;
 	if (HasCurse11(ERDCurseEffect::Ruin) && bDirect && !bWeapon && bRuinHit) A *= 1.f + C11Amount[(int32)ERDCurseEffect::Ruin];
 	// (her blows and spells twice as hard: on the hunted its 10 %, on the brittle a weapon's 10 % (knocking it down))
 	if (bHers && bDirect && !GRDL11Sharing)

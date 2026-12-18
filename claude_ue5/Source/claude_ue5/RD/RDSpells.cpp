@@ -465,7 +465,8 @@ void URDCombatComponent::ReleaseSpell(int32 Wi)
 	// (the list of 2026-11-11: its element on its hurt; a spell that is no curse is the element Elemental Ruin then takes)
 	CurrentSpellElement = S->Element; CurrentSpellType29 = SpellType29(S);
 	if (S->Kind != ERDSpellKind::Curse && !S->Element.IsNone()) LastCastElement = S->Element;
-	if (S->Kind != ERDSpellKind::Curse && S->DamageType != ERDDamageType::None) LastCastType29 = S->DamageType;          // (Elemental Ruin's type)
+	// (Elemental Ruin's type, from the same spell as its element: its own, else its element's (PR #287's review))
+	if (S->Kind != ERDSpellKind::Curse && (!S->Element.IsNone() || S->DamageType != ERDDamageType::None)) LastCastType29 = CurrentSpellType29;
 	auto Around = [&](const FVector& C, float R, TFunctionRef<void(ARDMonster*)> Do)
 	{
 		for (ARDMonster* Mo : Generator->GetMonsters())

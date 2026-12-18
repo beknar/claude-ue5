@@ -704,6 +704,10 @@ A continent of 150 x 150 km round Brokenspire (300 x 300 km until the list of 20
 - **A picture's control is the same box twice**: a box beside the tree moved with the grass and the clouds (4.6 against the
   tree's 9.0). Picture it shown, hidden and shown again, and judge the change against the two shown.
 
+## The map's teleport to any mark (the list of 2026-12-17's PR 5: `RD/RDList29d.cpp`, `888 maptp29`)
+
+- **A mark's place is not always ground she can stand on**: a lookout and a landmark stand on hilltops and crags; within the rings round them (and 200 m out) no point was dry ground she can stand on, and both were refused ("nothing to stand on"). The search goes out to 1000 m and says how far it went; the test's limit follows that distance, so a far landing is reported, not hidden: read the `searched_m` beside a pass.
+
 ## The forests (the list of 2026-12-14's PR 11: `977 forests`, `RD/RDList28i.cpp`, `888 forest28`)
 
 - **A control must meet what it controls for**: a capsule swept 15 m beside the forest path, to show the sweep meets
