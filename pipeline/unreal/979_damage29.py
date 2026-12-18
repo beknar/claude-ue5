@@ -190,7 +190,7 @@ def monster_types(d):
 def each(fn, label, maps):
     for m in maps:
         if not eal.does_asset_exist(MAPS + m): REPORT.append(f"979 {label}: no map {m}"); continue
-        les.load_level(MAPS + m); unreal.SystemLibrary.execute_console_command(None, "obj gc")
+        les.load_level(MAPS + m, unsaved_changes_policy=unreal.UnsavedChangesPolicy.DISCARD); unreal.SystemLibrary.execute_console_command(None, "obj gc")
         g = next((a for a in eas.get_all_level_actors() if isinstance(a, unreal.RDDungeonGenerator)), None)
         if g is None: REPORT.append(f"979 {label} {m}: no generator"); continue
         what = fn(g)
@@ -315,11 +315,11 @@ def types(g):
 def menu_types():
     """the hero menu's heroes (their weapons as the menu shows them): the same rules, the castle's spells read for their types"""
     if not eal.does_asset_exist(MAPS + MENU): REPORT.append("979 types: no menu"); return
-    les.load_level(MAPS + "mistward_castle")
+    les.load_level(MAPS + "mistward_castle", unsaved_changes_policy=unreal.UnsavedChangesPolicy.DISCARD)
     g = next((a for a in eas.get_all_level_actors() if isinstance(a, unreal.RDDungeonGenerator)), None)
     spells = list(g.get_editor_property("spells")) if g else []
     st = [spell_type(s)[0] for s in spells]; g = None
-    les.load_level(MAPS + MENU)
+    les.load_level(MAPS + MENU, unsaved_changes_policy=unreal.UnsavedChangesPolicy.DISCARD)
     sel = next((a for a in eas.get_all_level_actors() if isinstance(a, unreal.RDHeroSelect)), None)
     if sel is None: REPORT.append("979 types menu: no hero select"); return
     hs = list(sel.get_editor_property("heroes")); unknown = []; counts = {}
@@ -362,7 +362,7 @@ if "types" in PARTS:
     each(types, "types", ONLY)
     menu_types()
     write_table()
-    les.load_level(MAPS + "mistward_castle")
+    les.load_level(MAPS + "mistward_castle", unsaved_changes_policy=unreal.UnsavedChangesPolicy.DISCARD)
 for r in REPORT: print(r)
 del REPORT
 gc.collect()
