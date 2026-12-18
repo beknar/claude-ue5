@@ -16325,27 +16325,139 @@ def p29_lines():
     return out
 
 
-def p29_boxes(kind, half_cm, up_cm, down_cm=0.0, reach_m=420.0):
-    """the screen's boxes (fractions of the picture) of the live things of a kind in her view: w29_boxes' rule on the peaks' lines (a plume of
-    the snow of our own stands at its middle: half its way downwind)"""
+def p29_sight(at):
+    """whether the world's ground stands between the camera and a point (cm): the line sampled every 4 m by the world's own height
+    (sample's z), its first 3 m and its last 15 m left out (a thing stands on or just over its own ground there): (clear, the most the
+    ground stands over the line in m, where along it in m); clear None when the world gave no height (round i29c: of the three things
+    boxed, the plume 313 m off and the flock 177 m off held only the slopes before her in all four pictures: the plume's box under the near
+    crest, the flock's the picture's bottom-left corner)"""
+    cam = G["pc"].player_camera_manager.get_camera_location()
+    a = (cam.x, cam.y, cam.z); L = math.dist(a, at) / 100.0
+    n = max(2, int(L / 4.0)); worst, where = None, 0.0
+    for i in range(1, n):
+        f = i / n; d = f * L
+        if d < 3.0 or d > L - 15.0: continue
+        p = [a[k] + (at[k] - a[k]) * f for k in range(3)]
+        try: gz = float(sample(p[0] / 100.0, p[1] / 100.0)["z"])
+        except Exception: return None, None, None
+        over = (gz - p[2]) / 100.0
+        if worst is None or over > worst: worst, where = over, d
+    if worst is None: return True, None, None
+    return worst <= 0.5, round(worst, 1), round(where)
+
+
+def p29_targets(kind, half_cm, up_cm, down_cm=0.0, reach_m=420.0):
+    """the live things of a kind in her view as a picture can show them: each one's screen box (fractions of the picture: half_cm round
+    it, up_cm over it, down_cm under it, its eight corners projected, w29_boxes' rule), its middle's place on the screen and its line of
+    sight (p29_sight). "box" is set only when its middle is on the screen and the ground does not stand between it and the camera; else
+    "why" says what kept it out (round i29c: a flock 177 m off, 46.6 degrees aside and under her eye, was boxed as the picture's
+    bottom-left corner, 0..0.099 x 0.932..1.0, the slope before her, and averaged in with the flock plainly seen)"""
     vs = unreal.WidgetLayoutLibrary.get_viewport_size(G["w"])
     if vs.x <= 0: return []
     cam = G["pc"].player_camera_manager.get_camera_location(); out = []
+    def scr(x, y, z):
+        pr = unreal.GameplayStatics.project_world_to_screen(G["pc"], V(x, y, z), False)
+        ok_, sp = (pr[0], pr[1]) if isinstance(pr, tuple) else (pr is not None, pr)
+        return (sp.x / vs.x, sp.y / vs.y) if ok_ and sp is not None else None
     for f_ in p29_lines()["things"]:
         if f_["kind"] != kind or not f_["live"]: continue
         x, y, z = f_["at"]
         if math.dist((x, y, z), (cam.x, cam.y, cam.z)) > reach_m * 100.0: continue
+        mid = scr(x, y, z)
+        t_ = {"kind": kind, "d_m": f_["d_m"], "ang": f_["ang"], "mid": [round(mid[0], 3), round(mid[1], 3)] if mid else None, "box": None}
         us, vv = [], []
         for dx in (-half_cm, half_cm):
             for dy in (-half_cm, half_cm):
                 for dz in (-down_cm, up_cm):
-                    pr = unreal.GameplayStatics.project_world_to_screen(G["pc"], V(x + dx, y + dy, z + dz), False)
-                    ok_, sp = (pr[0], pr[1]) if isinstance(pr, tuple) else (pr is not None, pr)
-                    if not ok_ or sp is None: continue
-                    us.append(sp.x / vs.x); vv.append(sp.y / vs.y)
-        if len(us) < 8: continue
+                    s_ = scr(x + dx, y + dy, z + dz)
+                    if s_: us.append(s_[0]); vv.append(s_[1])
+        if len(us) < 8 or not mid: t_["why"] = "behind the camera"; out.append(t_); continue
         b = (max(0.0, min(us)), max(0.0, min(vv)), min(1.0, max(us)), min(1.0, max(vv)))
-        if b[2] - b[0] >= 0.01 and b[3] - b[1] >= 0.01: out.append([round(v_, 3) for v_ in b])
+        if not (0.0 <= mid[0] <= 1.0 and 0.0 <= mid[1] <= 1.0): t_["why"] = "its middle off the screen"
+        elif b[2] - b[0] < 0.01 or b[3] - b[1] < 0.01: t_["why"] = "too small on the screen"
+        else:
+            clear, over, where = p29_sight((x, y, z))
+            t_["sight"] = {"clear": clear, "ground_over_line_m": over, "at_m": where}
+            if clear is False: t_["why"] = "behind the ground"
+            else: t_["box"] = [round(v_, 3) for v_ in b]
+        out.append(t_)
+    return out
+
+
+def p29_png_size(path):
+    with open(path, "rb") as f: h = f.read(24)
+    return int.from_bytes(h[16:20], "big"), int.from_bytes(h[20:24], "big")
+
+
+def p29_specks(path, box, dark=25.0, r=4):
+    """the dark specks in a box (fractions) of a picture: its pixels darker than their (2r+1) x (2r+1) neighbourhood's mean by `dark`
+    levels or more (the sky's and clouds' soft shapes give few; a bird 70 m off is 2 to 4 pixels 60 to 120 levels under the sky)"""
+    w, h = p29_png_size(path)
+    x0, y0 = int(box[0] * w), int(box[1] * h); x1, y1 = min(w, int(math.ceil(box[2] * w))), min(h, int(math.ceil(box[3] * h)))
+    g = kit().pixels(path, (x0, y0, x1, y1))
+    rows = len(g); cols = min((len(r_) for r_ in g), default=0)
+    if rows <= 2 * r or cols <= 2 * r: return 0
+    S = [[0.0] * (cols + 1) for _ in range(rows + 1)]
+    for y in range(rows):
+        acc = 0.0; gy = g[y]; Sy = S[y + 1]; Sp = S[y]
+        for x in range(cols): acc += gy[x]; Sy[x + 1] = Sp[x + 1] + acc
+    n = 0
+    for y in range(rows):
+        ya, yb = max(0, y - r), min(rows, y + r + 1); Sa, Sb = S[ya], S[yb]; gy = g[y]
+        for x in range(cols):
+            xa, xb = max(0, x - r), min(cols, x + r + 1)
+            if (Sb[xb] - Sa[xb] - Sb[xa] + Sa[xa]) / ((yb - ya) * (xb - xa)) - gy[x] >= dark: n += 1
+    return n
+
+
+def p29_cells(p, q, box):
+    """the mean absolute difference of a box's 4 x 3 cells' mean luma between two pictures (j28_seen's measure for one box)"""
+    ga, gb = kit().grid(p, tuple(box), nx=4, ny=3, every=2), kit().grid(q, tuple(box), nx=4, ny=3, every=2)
+    return round(sum(abs(ga[j][i] - gb[j][i]) for j in range(3) for i in range(4)) / 12.0, 2)
+
+
+def p29_seen(name, targets):
+    """the peaks' life screened where it is drawn: j28_seen's four pictures (two with it back to back, one without, one with it again;
+    the sway and anti-aliasing off), each target with a box (p29_targets) read by its kind's own measure, never averaged with another:
+      - a flock by its dark specks (p29_specks). Round i29c: the birds 73 m off were 2 to 4 pixels each, plainly seen in the pictures
+        with them and gone without; the box's cells' mean luma moved about 0.2 a bird, while the clouds drifting over the pictures'
+        seconds and the flock laid anew at the switch moved it as much (2.06 without against a "noise" of 1.89, half the first against
+        the last); their specks were 24, 20 and 20 with it and 0 without (the sky beside them 12 to 14 in all four). Seen when the fewest
+        with it exceed those without by twice the control (the two back to back, half the first against the last) and 4 more;
+      - the snow's plume by its box's cells' mean luma (j28_seen's rule: soft white puffs make no specks).
+    A kind is seen when one of its boxes is"""
+    wind0 = unreal.SystemLibrary.get_console_variable_float_value("rd.WildWind28")
+    aa0 = unreal.SystemLibrary.get_console_variable_int_value("r.AntiAliasingMethod")
+    q27_cvar("rd.WildWind28", 0); q27_cvar("r.AntiAliasingMethod", 0); yield from rwait(2.0)
+    a = b = c = d = None
+    try:
+        a = yield from shot_wait13(f"{name}_a"); b = yield from shot_wait13(f"{name}_b")
+        q27_cvar("rd.Peaks29", 0); yield from rwait(2.0)
+        c = yield from shot_wait13(f"{name}_off")
+        q27_cvar("rd.Peaks29", 1); yield from rwait(3.0)
+        d = yield from shot_wait13(f"{name}_on")
+    finally:
+        q27_cvar("rd.WildWind28", "%g" % wind0); q27_cvar("r.AntiAliasingMethod", aa0)
+    if not (a and b and c and d): return {"error": "a picture missing", "kinds": {}}
+    out = {"kinds": {}, "boxes": [], "whole": {"noise": kit().luma_diff(a, b), "diff": kit().luma_diff(a, c)}}
+    for t_ in targets:
+        bx = t_.get("box")
+        if not bx: continue
+        r_ = {"kind": t_["kind"], "d_m": t_["d_m"], "box": bx}
+        if t_["kind"] == "crows":
+            n_ = {k_: p29_specks(p_, bx) for k_, p_ in (("a", a), ("b", b), ("off", c), ("on", d))}
+            ctrl = max(abs(n_["a"] - n_["b"]), 0.5 * abs(n_["a"] - n_["on"]))
+            eff = min(n_["a"], n_["b"], n_["on"]) - n_["off"]
+            r_.update({"specks": n_, "control": ctrl, "more_with": eff, "seen": eff >= 2.0 * ctrl + 4.0})
+        else:
+            ab_, ad_ = p29_cells(a, b, bx), p29_cells(a, d, bx)
+            ctrl = max(ab_, 0.5 * ad_); diff, back = p29_cells(a, c, bx), p29_cells(d, c, bx)
+            lim = 2.0 * ctrl + 0.2
+            r_.update({"noise": round(ctrl, 2), "ab": ab_, "ad": ad_, "diff": diff, "back": back, "seen": diff >= lim and back >= lim})
+        out["boxes"].append(r_)
+        k_ = out["kinds"].setdefault(t_["kind"], {"boxes": 0, "seen": False})
+        k_["boxes"] += 1; k_["seen"] = k_["seen"] or r_["seen"]
+    out["seen"] = any(v_["seen"] for v_ in out["kinds"].values())
     return out
 
 
@@ -16359,12 +16471,14 @@ def step_peaks29():
     point by rd.GoToBiome peaks (else the first found from Brokenspire); on it the stand (FindPeaks29Stand: high ground over its 60 m
     round, gentle under her, the way with the most ridges, crags and ledges within 400 m in one view); she stands there looking that way
     30 s: the live things read every 2 s (the most in her view of each kind, every live thing's angle from her view's way), the gusts
-    heard; a picture with her body and the HUD hidden; the snow and the flocks screened where they project (j28_seen with rd.Peaks29); the
-    frame rate with, without and with again in the same place and view (frames3w); then turned round: what was laid in the first view gone
-    and nothing live outside the cone; rd.Peaks29 0 lays nothing. Ok: the snow, a flock and a goat herd (2 or more) in her view, nothing
+    heard; a picture with her body and the HUD hidden; the snow and the flocks screened where they are drawn (p29_targets: a box only
+    for a thing whose middle is on the screen with no ground between it and the camera; p29_seen: a flock by its dark specks, the snow by
+    its box's luma, each box on its own); the frame rate with, without and with again in the same place and view (frames3w); then
+    turned round: what was laid in the first view gone and nothing live outside the cone; rd.Peaks29 0 lays nothing. Ok: the snow, a flock and a goat herd (2 or more) in her view, nothing
     ever laid outside the cone (its half and the keep's 30 degrees, 5 more), the first view's things gone once she turned, none with 0,
-    a picture, the effects seen, the frame rate with them at least 0.8 of without; the gusts and the bird when their assets are there
-    (else NOT SHOWN, named). The snow is the plumes of our own when no Niagara system is set (PeaksSnowMode29 0): they count as snow, and
+    a picture, the snow and a flock each seen when one of its kind stood clear on the screen (else NOT SHOWN, with what kept each out:
+    the counts stand), the four pictures taken when any was screened, the frame rate with them at least 0.8 of without; the gusts and
+    the bird when their assets are there (else NOT SHOWN, named). The snow is the plumes of our own when no Niagara system is set (PeaksSnowMode29 0): they count as snow, and
     their instances must be drawn while they are laid (puffs_drawn); the bird's wingbeats are recorded (flapped), not required"""
     g = G["gen"]; res = {"not_shown": []}; ok = False; quiet(True)
     hour0 = g.get_town_hour(); hud = G["pc"].get_hud()
@@ -16419,9 +16533,10 @@ def step_peaks29():
             p29_look(yaw); yield from rwait(1.5)
             res["shot"] = (yield from shot_wait13("peaks29_view")) is not None
             # (a plume reaches about 15 m either side of its middle downwind, up to 12 m over it; a Niagara system's snow its 8 m round)
-            bx = (p29_boxes("snow", 2000.0, 1200.0, 400.0) if plumes else p29_boxes("snow", 800.0, 800.0, 100.0)) + p29_boxes("crows", 1500.0, 900.0, 900.0)
-            res["boxes"] = len(bx)
-            res["seen"] = (yield from j28_seen("peaks29_seen", "rd.Peaks29", bx)) if bx else {"error": "no box on the screen"}
+            tg = (p29_targets("snow", 2000.0, 1200.0, 400.0) if plumes else p29_targets("snow", 800.0, 800.0, 100.0)) + p29_targets("crows", 1500.0, 900.0, 900.0)
+            res["targets"] = tg
+            res["boxes"] = sum(1 for t_ in tg if t_.get("box"))
+            res["seen"] = (yield from p29_seen("peaks29_seen", tg)) if res["boxes"] else {"kinds": {}, "none_clear": True}
             # ---- the frame rate with, without and with again (the same place and view)
             yield from rwait(3.0)
             fa = yield from frames3w(4.0)
@@ -16448,14 +16563,23 @@ def step_peaks29():
                  "snow_in_view": most.get("snow", 0) >= 1, "flock_in_view": most.get("crows", 0) >= 1, "herd_in_view": most.get("goat", 0) >= 2,
                  "none_outside_cone": not outside, "first_view_gone": not res["turned"]["kept"] and not res["turned"]["outside"],
                  "none_with_0": sum(res.get("off_count", {}).values()) == 0,
-                 "shot": bool(res.get("shot")), "seen": bool(res.get("seen", {}).get("seen")),
+                 "shot": bool(res.get("shot")),
                  "cost_small": (res["fps"]["with"] or 0) >= 0.8 * (res["fps"]["without"] or 1e9)}
         if plumes: conds["puffs_drawn"] = puffs_most[0] >= 1 and puffs_most[1] >= puffs_most[0] * 2
+        # (each kind screened only where one of it stood clear on the screen; else NOT SHOWN with why each was kept out)
+        if res["boxes"]: conds["pictures"] = "error" not in res["seen"]
+        sk = res["seen"].get("kinds", {})
+        for k_, c_ in (("crows", "flock_seen"), ("snow", "snow_seen")):
+            if sk.get(k_, {}).get("boxes", 0) > 0: conds[c_] = bool(sk[k_].get("seen"))
+            else:
+                why_ = sorted({t_.get("why", "?") for t_ in res.get("targets", []) if t_["kind"] == k_}) or ["none live in her view at the picture"]
+                res["not_shown"].append(f"{k_} in a picture: none of it stood clear on the screen ({', '.join(why_)}); counted (most_in_view), not screened")
         if there("gust"): conds["gusts_heard"] = res["gusts_heard"] >= 1
         else: res["not_shown"].append("gusts: no gust set on the generator (978 peaks found no sound wave for it)")
+        # (round i29c recorded "soaring bird: no mesh" with the eagle there: the else had been the wingbeats' line's)
         if there("eagle"): conds["bird_soaring"] = most.get("eagle", 0) >= 1
-        if not there("eagle_flap"): res["not_shown"].append("the bird's wingbeats: no flap clip on the generator (eagle29 not imported)")
         else: res["not_shown"].append("soaring bird: no mesh on the generator (978 peaks found none)")
+        if not there("eagle_flap"): res["not_shown"].append("the bird's wingbeats: no flap clip on the generator (eagle29 not imported)")
         res["not_shown"].append("wolves: counted (most_in_view), not required: a pack is laid by a hash of the gentle cells, 0.35 of them")
         res["failed"] = [k for k, v_ in conds.items() if not v_]
         ok = not res["failed"]
