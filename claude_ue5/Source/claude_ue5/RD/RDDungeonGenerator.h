@@ -6017,6 +6017,48 @@ public:
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") FString FindLava29(float Xm, float Ym, float MaxKm) const;
 	/** tests: the world's lava share at a point: "<lava>|<river>|<pool>|<sheet>|<ground z cm>|<in lava now 0/1>" (m) */
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") FString GetLava29At(float Xm, float Ym) const;
+	// ---- the list of 2026-12-17, PR 13b (RDList29x.cpp, 978 ash and 978 burned; behind rd.Lava29): the volcanic biomes' ash round her, the
+	// embers over the lava, the burned land's places charred with charred beams strewn, some of their houses burning. The burned plants are
+	// FRDWildFoliage entries (Lava29 1 the dead trees, bushes and grass 978 burned appends, 2 the green entries it marks)
+	/** the ash falling round her (978 ash: the first of SourceArt/list29/ash29.json's "ash" found under /Game) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|Wild") TObjectPtr<UNiagaraSystem> Ash29System = nullptr;
+	/** the embers over the lava rivers and pools near her (978 ash: ash29.json's "embers") */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|Wild") TObjectPtr<UNiagaraSystem> Embers29System = nullptr;
+	/** the burning houses' fire in their windows and on their roofs (978 ash: VolcanoLand's NS_FireLoop, else ash29.json's "fire"); none:
+	 *  WildFireFx */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|Wild") TObjectPtr<UNiagaraSystem> HouseFire29System = nullptr;
+	/** the charred wood put on the burned land's props' wooden slots and the strewn beams (978 ash: House Forge's MI_Wood_Burnt); none:
+	 *  WildSceneryMats' m13_burnt */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|Wild") TObjectPtr<UMaterialInterface> Burnt29Material = nullptr;
+	/** a slot is wood when its material's, its parent's or its base material's name holds one of these (lower case) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|Wild") TArray<FString> Burnt29Words = { TEXT("wood"), TEXT("timber"),
+		TEXT("plank"), TEXT("beam"), TEXT("roof"), TEXT("thatch"), TEXT("straw"), TEXT("log"), TEXT("shingle"), TEXT("bark"), TEXT("fence") };
+	/** the effects' numbers, "<name>=<value>" (978 ash from ash29.json's "effects"; RDList29x.cpp names them and their defaults) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|Wild") TArray<FString> Ash29Fx;
+	/** the ash's, the embers' and the fires' components and the fires' lights, kept and used again (one let go is hidden and laid elsewhere) */
+	UPROPERTY(Transient) TArray<TObjectPtr<class UNiagaraComponent>> Ash29Pool;
+	UPROPERTY(Transient) TArray<TObjectPtr<class UNiagaraComponent>> Embers29Pool;
+	UPROPERTY(Transient) TArray<TObjectPtr<class UNiagaraComponent>> HouseFire29Pool;
+	UPROPERTY(Transient) TArray<TObjectPtr<class UPointLightComponent>> HouseFire29Lights;
+	TSharedPtr<struct FRDAsh29Rt, ESPMode::ThreadSafe> WildAsh29Rt;
+	/** each frame from TickWild: the ash, the embers and the burning houses' fires round her (twice a second, or when she moved 6 m) */
+	void TickWildAsh29(float Dt, const FVector2D& Her);
+	void ReleaseWildAsh29();
+	/** after a wild place is laid (SpawnWildPlaces): with rd.Lava29 on and the volcanic biomes' share at its middle 0.5 or more, the wooden
+	 *  slots of its props from Props0 charred, charred beams strewn round it, rd.Lava29Burning of its houses from Houses0 burning (their fire
+	 *  spots recorded under the place's id) */
+	void BurnWildPlace29(class ARDWildChunk* C, const struct FRDWildPlace& P, int32 Props0, int32 Houses0);
+	/** tests: "<rd.Lava29>|<rd.Ash29>|<ash shown>|<ash active>|<ash particles>|<embers shown>|<embers active>|<embers particles>|<fires shown>|
+	 *  <fires active>|<fires particles>|<fire lights on>|<volcanic share where she stands>|<nearest lava m (-1 none within 2 km)>|<ash system>|
+	 *  <embers system>|<fire system>|<burnt material>|<burned places recorded>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") FString GetAsh29Info() const;
+	/** tests: within Rm of (Xm, Ym): "ok|<rd.Lava29>|<burned entries>|<green entries>|<burned plants>|<green plants>|<plants of either at a
+	 *  volcanic share of 0.5 or more>|<chunks>|<burned places>|<props charred>|<slots charred>|<beams>|<houses>|<burning>|<fire spots>|
+	 *  <measured window holes>" (the plants counted where the volcanic share is 0.5 or more) */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") FString GetBurned29Info(float Xm, float Ym, float Rm) const;
+	/** tests: the nearest place of Kinds (comma separated; empty: any) within MaxKm of (Xm, Ym) whose middle is in the volcanic biomes (a
+	 *  share of 0.5 or more): "ok|<kind>|<id>|<x m>|<y m>|<name>|<share>" or "none|<why>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") FString FindBurned29(float Xm, float Ym, float MaxKm, const FString& Kinds) const;
 	// ---- the list of 2026-12-14's PR 11 (RDList28i.cpp, rd.Forests28, 977 forests): the forests
 	/** tests: "<rd.Forests28>|<rd.WildLayers28>|<table version>|<entries with a forest rule in the forests' table>|<entries 977 forests
 	 *  appended>" then ";<biome>|<mesh>|<kind>|<role: tree, under, debris, open, other>|<own density>|<density on>|<open in>|<open out>|

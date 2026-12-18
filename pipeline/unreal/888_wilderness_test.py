@@ -18318,3 +18318,184 @@ def step_resist29():
 
 
 STEPS["resist29"] = step_resist29
+
+
+# ======================================================================================== the list of 2026-12-17, PR 13b: ash and burned land
+A29_KEYS = ["switch", "scale", "ash_shown", "ash_active", "ash_parts", "emb_shown", "emb_active", "emb_parts", "fire_shown", "fire_active", "fire_parts",
+            "fire_lights", "share", "lava_m", "ash_sys", "emb_sys", "fire_sys", "burnt", "places"]
+B29_KEYS = ["ok", "switch", "e_burned", "e_green", "burned", "green", "volc", "chunks", "places", "charred", "slots", "beams", "houses", "burning",
+            "spots", "holes"]
+def a29_info():
+    """GetAsh29Info as a dict (numbers as numbers)"""
+    p = str(G["gen"].get_ash29_info()).split("|"); out = {}
+    for k, v in zip(A29_KEYS, p):
+        try: out[k] = float(v) if k not in ("ash_sys", "emb_sys", "fire_sys", "burnt") else v
+        except ValueError: out[k] = v
+    return out
+def b29_info(x, y, r):
+    """GetBurned29Info within r m of (x, y) as a dict"""
+    p = str(G["gen"].get_burned29_info(x, y, r)).split("|")
+    if p[0] != "ok": return {"ok": p[0], "why": "|".join(p[1:])}
+    return {k: (v if k == "ok" else float(v)) for k, v in zip(B29_KEYS, p)}
+def a29_poll(key, sec=14.0):
+    """GetAsh29Info read every 0.5 s until key is over 0 (a pack's effect shows nothing while it compiles, its first time in the editor)"""
+    t0 = time.time(); a = a29_info()
+    while time.time() - t0 < sec and not (isinstance(a.get(key), float) and a[key] > 0):
+        yield from rwait(0.5); a = a29_info()
+    a["waited_s"] = round(time.time() - t0, 1)
+    return a
+def a29_her():
+    at = G["pawn"].get_actor_location(); return at.x / 100.0, at.y / 100.0
+def a29_remake(x, y):
+    """the chunks round (x, y) m made again (a job reads rd.Lava29 as it is asked), she put there"""
+    G["gen"].wild_drop_all(); G["gen"].wild_put_her(x, y)
+    yield from wait_chunks(40, 50); yield from rwait(2.0)
+
+
+def step_ash29():
+    """the list of 2026-12-17, PR 13b (C++ RD/RDList29x.cpp, 978 ash, rd.Lava29, rd.Ash29): the ash and the embers.
+    - 978 ash's systems on the generator;
+    - rd.GoToBiome volcanoes: she in a volcano (the volcanic share 0.5 or more where she stands); the ash's components round her shown,
+      active, their particles alive (read every 0.5 s up to 14 s: a pack's effect compiles its first time in the editor); a picture by day;
+    - rd.Ash29 0, then rd.Lava29 0 (live): no ash shown; put back;
+    - the nearest lava place (FindLava29) and its stand point: the embers shown and alive, the lava within 30 m; a picture at night;
+    - rd.GoToBiome plains: no ash and no embers shown.
+    Put back in a finally: rd.Lava29 1, rd.Ash29 1, the hour"""
+    res = {}; g = G["gen"]; hour0 = g.get_town_hour(); quiet(True)
+    try:
+        yield from wait_ready(90)
+        q27_cvar("rd.Lava29", 1); q27_cvar("rd.Ash29", 1); g.set_town_hour(12.0)
+        a0 = a29_info(); res["systems"] = {k: a0.get(k) for k in ("ash_sys", "emb_sys", "fire_sys", "burnt")}
+        r = gb_run("volcanoes"); res["goto"] = "|".join(r)
+        if r[0] != "ok": raise RuntimeError("rd.GoToBiome volcanoes: " + "|".join(r))
+        yield from wait_chunks(30, 50); yield from wait_cover16(40); yield from rwait(1.5)
+        x, y = a29_her(); res["at"] = [round(x), round(y)]; res["biome"] = sample(x, y)["biome"]
+        on = yield from a29_poll("ash_parts")
+        res["volcano"] = {k: on.get(k) for k in ("share", "ash_shown", "ash_active", "ash_parts", "lava_m", "emb_shown", "waited_s")}
+        res["shot_day"] = (yield from shot_wait13("ash29_volcano_day")) is not None
+        q27_cvar("rd.Ash29", 0); yield from rwait(1.5); a = a29_info(); res["ash_off"] = {k: a.get(k) for k in ("ash_shown", "ash_parts", "emb_shown")}
+        q27_cvar("rd.Ash29", 1); yield from rwait(1.0)
+        q27_cvar("rd.Lava29", 0); yield from rwait(1.5); a = a29_info()
+        res["lava_off"] = {k: a.get(k) for k in ("ash_shown", "ash_parts", "emb_shown", "fire_shown")}
+        res["lava_off"]["shot"] = (yield from shot_wait13("ash29_volcano_off")) is not None
+        q27_cvar("rd.Lava29", 1); yield from rwait(1.0)
+        # ---- the embers by the lava
+        f = str(g.find_lava29(x, y, 150.0)).split("|"); res["find"] = f[:8]
+        if f[0] == "ok":
+            lx, ly, sx, sy = float(f[3]), float(f[4]), float(f[5]), float(f[6])
+            yield from a29_remake(sx, sy); l29_face(sx, sy, lx, ly)
+            e = yield from a29_poll("emb_parts")
+            res["lava"] = {k: e.get(k) for k in ("share", "lava_m", "emb_shown", "emb_active", "emb_parts", "ash_shown", "waited_s")}
+            g.set_town_hour(23.0); yield from rwait(3.0); l29_face(sx, sy, lx, ly)
+            res["shot_night"] = (yield from shot_wait13("ash29_embers_night")) is not None
+            g.set_town_hour(12.0)
+        # ---- outside the volcanoes
+        r2 = gb_run("plains"); res["goto_plains"] = "|".join(r2)
+        if r2[0] == "ok":
+            yield from wait_chunks(30, 50); yield from wait_cover16(40); yield from rwait(2.0)
+            a = a29_info(); res["plains"] = {k: a.get(k) for k in ("share", "ash_shown", "ash_parts", "emb_shown", "lava_m")}
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        try: q27_cvar("rd.Lava29", 1); q27_cvar("rd.Ash29", 1); g.set_town_hour(hour0)
+        except Exception: pass
+        quiet(False)
+    v_ = res.get("volcano", {}); l_ = res.get("lava", {}); p_ = res.get("plains", {}); s_ = res.get("systems", {})
+    conds = {"no_error": "error" not in res,
+             "systems_set": s_.get("ash_sys", "none") != "none" and s_.get("emb_sys", "none") != "none",
+             "in_volcano": res.get("biome") == "volcanoes" and (v_.get("share") or 0) >= 0.5,
+             "ash_shown": (v_.get("ash_shown") or 0) > 0 and (v_.get("ash_active") or 0) > 0,
+             "ash_alive": (v_.get("ash_parts") or 0) > 0,
+             "ash_off_none": res.get("ash_off", {}).get("ash_shown", 1) == 0,
+             "lava_off_none": res.get("lava_off", {}).get("ash_shown", 1) == 0 and res.get("lava_off", {}).get("emb_shown", 1) == 0,
+             "lava_found": res.get("find", ["none"])[0] == "ok",
+             "embers_alive": (l_.get("emb_shown") or 0) > 0 and (l_.get("emb_parts") or 0) > 0,
+             "embers_near_lava": 0 <= (l_.get("lava_m") if isinstance(l_.get("lava_m"), float) else -1) < 30,
+             "plains_none": p_.get("ash_shown", 1) == 0 and p_.get("emb_shown", 1) == 0,
+             "shots": bool(res.get("shot_day")) and bool(res.get("shot_night"))}
+    res["failed"] = [k for k, v in conds.items() if v is not True]
+    step_result("ash29", not res["failed"], **res)
+
+
+STEPS["ash29"] = step_ash29
+
+
+def step_burned29():
+    """the list of 2026-12-17, PR 13b (C++ RD/RDList29x.cpp, 978 burned and 978 ash, rd.Lava29, rd.Lava29Burning): the burned land.
+    - the world's table: the volcanic biomes' burned entries (978 burned's, Lava29 1) and green ones (Lava29 2);
+    - rd.GoToBiome volcanoes, the chunks made again with rd.Lava29 1: burned plants within 150 m (where the volcanic share is 0.5 or more);
+      made again at the same point with rd.Lava29 0: no burned plant and more green ones than with it on (the fault shown); a picture of each;
+    - the nearest village or house in a volcanic biome (FindBurned29, 80 km; none: the nearest ruins, the houses NOT MEASURED): with
+      rd.Lava29Burning 1 (every house burns) the chunks made again round it, she 25 m from its middle facing it: the place recorded, wooden
+      slots charred, beams strewn, houses burning with their fire spots; the fires shown and alive (read every 0.5 s up to 14 s), their lights
+      on and no more than rd.Lava29FireLights; pictures by day and by night; made again with rd.Lava29 0: nothing recorded, no fire shown.
+    Put back in a finally: rd.Lava29 1, rd.Lava29Burning 0.35, the hour"""
+    res = {}; g = G["gen"]; hour0 = g.get_town_hour(); quiet(True)
+    try:
+        yield from wait_ready(90)
+        q27_cvar("rd.Lava29", 1); q27_cvar("rd.Lava29Burning", 1); g.set_town_hour(12.0)
+        t = b29_info(0.0, 0.0, 1.0); res["table"] = {k: t.get(k) for k in ("e_burned", "e_green")}
+        r = gb_run("volcanoes"); res["goto"] = "|".join(r)
+        if r[0] != "ok": raise RuntimeError("rd.GoToBiome volcanoes: " + "|".join(r))
+        yield from wait_chunks(30, 50); yield from wait_cover16(40)
+        x, y = a29_her(); res["at"] = [round(x), round(y)]
+        # ---- the plants, on and off at one point
+        yield from a29_remake(x, y)
+        on = b29_info(x, y, 150.0); res["on"] = {k: on.get(k) for k in ("burned", "green", "volc", "chunks")}
+        res["on"]["shot"] = (yield from shot_wait13("burned29_plants_on")) is not None
+        q27_cvar("rd.Lava29", 0); yield from a29_remake(x, y)
+        off = b29_info(x, y, 150.0); res["off"] = {k: off.get(k) for k in ("burned", "green", "volc", "chunks")}
+        res["off"]["shot"] = (yield from shot_wait13("burned29_plants_off")) is not None
+        q27_cvar("rd.Lava29", 1)
+        # ---- a burned place
+        fb = str(g.find_burned29(x, y, 80.0, "village,house")).split("|"); res["place"] = fb
+        if fb[0] != "ok":
+            fb = str(g.find_burned29(x, y, 80.0, "ruins")).split("|"); res["place_ruins"] = fb
+        if fb[0] == "ok":
+            kind, px, py = fb[1], float(fb[3]), float(fb[4])
+            dx, dy = x - px, y - py; dl = max(math.hypot(dx, dy), 1e-3)
+            hx, hy = px + dx / dl * 25.0, py + dy / dl * 25.0
+            yield from a29_remake(hx, hy); ground_put(hx, hy); l29_face(hx, hy, px, py)
+            if kind in ("village", "house"): a = yield from a29_poll("fire_parts")
+            else: a = a29_info()
+            hb = b29_info(px, py, 60.0)
+            res["burned"] = {"kind": kind, "place": {k: hb.get(k) for k in ("places", "charred", "slots", "beams", "houses", "burning", "spots", "holes")},
+                             "fires": {k: a.get(k) for k in ("fire_shown", "fire_active", "fire_parts", "fire_lights", "fire_sys", "burnt", "waited_s")}}
+            res["burned"]["shot_day"] = (yield from shot_wait13("burned29_place_day")) is not None
+            g.set_town_hour(23.0); yield from rwait(3.0); l29_face(hx, hy, px, py)
+            res["burned"]["shot_night"] = (yield from shot_wait13("burned29_place_night")) is not None
+            g.set_town_hour(12.0)
+            q27_cvar("rd.Lava29", 0); yield from a29_remake(hx, hy)
+            ho = b29_info(px, py, 60.0); ao = a29_info()
+            res["burned_off"] = {"places": ho.get("places"), "slots": ho.get("slots"), "fire_shown": ao.get("fire_shown")}
+            q27_cvar("rd.Lava29", 1)
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        try: q27_cvar("rd.Lava29", 1); q27_cvar("rd.Lava29Burning", 0.35); g.set_town_hour(hour0)
+        except Exception: pass
+        quiet(False)
+    t_ = res.get("table", {}); on_ = res.get("on", {}); off_ = res.get("off", {}); b_ = res.get("burned", {})
+    bp = b_.get("place", {}); bf = b_.get("fires", {}); housed = b_.get("kind") in ("village", "house")
+    conds = {"no_error": "error" not in res,
+             "table_burned": (t_.get("e_burned") or 0) > 0, "table_green": (t_.get("e_green") or 0) > 0,
+             "volcano_burned": (on_.get("burned") or 0) > 0,
+             "off_no_burned": off_.get("burned", 1) == 0,
+             "green_thinned": (off_.get("green") or 0) > (on_.get("green") or 0),
+             "place_found": "kind" in b_,
+             "place_recorded": (bp.get("places") or 0) >= 1,
+             "charred": (bp.get("slots") or 0) > 0,
+             "beams": (bp.get("beams") or 0) > 0,
+             "houses_burning": True if not housed else ((bp.get("burning") or 0) >= 1 and (bp.get("spots") or 0) >= 2),
+             "fires_alive": True if not housed else ((bf.get("fire_shown") or 0) > 0 and (bf.get("fire_parts") or 0) > 0),
+             "fire_lights": True if not housed else 0 < (bf.get("fire_lights") or 0) <= 3,
+             "off_no_place": res.get("burned_off", {}).get("places", 1) == 0 and res.get("burned_off", {}).get("fire_shown", 1) == 0,
+             "shots": bool(on_.get("shot")) and bool(off_.get("shot")) and bool(b_.get("shot_day")) and bool(b_.get("shot_night"))}
+    if not housed and "kind" in b_: res["houses"] = "NOT MEASURED: no village or house in a volcanic biome within 80 km (the ruins' charring measured alone)"
+    res["failed"] = [k for k, v in conds.items() if v is not True]
+    step_result("burned29", not res["failed"], **res)
+
+
+STEPS["burned29"] = step_burned29

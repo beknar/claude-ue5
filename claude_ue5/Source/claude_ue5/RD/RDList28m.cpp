@@ -163,14 +163,16 @@ void RDWildPcg28Field(const FRDWildWorld& W, FRDWChunkData& D, const TArray<FRDW
 	Present.GetKeys(F->Present);
 	F->Layers28 = D.Layers28; F->Jungle28 = D.Jungle28; F->Savannah28 = D.Savannah28; F->Forests28 = D.Forests28; F->Trails28 = D.Trails28;
 	F->Jungle28Density = D.Jungle28Density;
+	F->Lava29 = D.Lava29;
 	F->bTownHole = D.bTownHole; F->TownAt = D.TownAt; F->TownHalfM = D.TownHalfM;
 	F->Rules28 = D.Rules28; F->Cover = D.Pcg28Cover;
 	// (the key: what decides the chunk's plants; the job's ticket left out)
-	struct FKey { int32 Cx, Cy; uint32 Seed; int32 L, Jg, Sv, Fo, Tr, Rv, Sc, Th; float Jd; double Tx, Ty, Th2; } K;
+	struct FKey { int32 Cx, Cy; uint32 Seed; int32 L, Jg, Sv, Fo, Tr, Rv, Sc, Th; float Jd; double Tx, Ty, Th2; int32 Lv; } K;
 	FMemory::Memzero(&K, sizeof(K));
 	K.Cx = D.Coord.X; K.Cy = D.Coord.Y; K.Seed = W.Seed; K.L = D.Layers28; K.Jg = D.Jungle28; K.Sv = D.Savannah28; K.Fo = D.Forests28; K.Tr = D.Trails28;
 	K.Rv = D.Rules28.IsValid() ? D.Rules28->Version : -1; K.Sc = RDScrub18On() ? 1 : 0; K.Th = D.bTownHole ? 1 : 0; K.Jd = D.Jungle28Density;
 	K.Tx = D.bTownHole ? D.TownAt.X : 0.0; K.Ty = D.bTownHole ? D.TownAt.Y : 0.0; K.Th2 = D.bTownHole ? D.TownHalfM : 0.0;
+	K.Lv = D.Lava29;
 	F->Key = FCrc::MemCrc32(&K, sizeof(K));
 	D.Pcg28Field = F;
 }
@@ -226,6 +228,7 @@ int32 RDWildPcg28Scatter(const FRDWildWorld& W, const FRDWPcgField28& Fd, int32 
 			if (F.bGateOnly28 && (!L28 || L28->bOff)) continue;
 			if (F.bSavannahOnly28 && Fd.Savannah28 == 0) continue;
 			if (!RDWildJungle28Lays(F, Fd.Jungle28)) continue;
+			if (!RDWildLava29Lays(F, Fd.Lava29)) continue;
 			const float Dn28 = L28 ? L28->Density : F.Density;
 			if (Dn28 <= 0.f || F.Crop >= 0) continue;
 			double Sp; int32 Ng; RDWildCells28(Cm, Dn28, Fd.Layers28 != 0, Sp, Ng);
@@ -280,6 +283,7 @@ int32 RDWildPcg28Scatter(const FRDWildWorld& W, const FRDWPcgField28& Fd, int32 
 					if (FRDWildWorld::Rand01(Wx, Wy, Hs + 4u) > Wb) continue;
 					if (R28 && R28->bUseLandmark && FRDWildWorld::Rand01(Wx, Wy, Hs + 0x2810u) > RDWildLandmark28Factor(*R28, Fd.Lm, X0 + Lx, Y0 + Ly)) continue;
 					if (RDWildJungle28Thinned(F, Fd.Jungle28Density, Wx, Wy, Hs)) continue;
+					if (RDWildLava29Thinned(F, Fd.Lava29, Wx, Wy, Hs)) continue;
 					if (bTr28)
 					{
 						const double Ed = Trail28Edge(X0 + Lx, Y0 + Ly, Tr28Keep + Tr28Soft, bTr28Woody);
