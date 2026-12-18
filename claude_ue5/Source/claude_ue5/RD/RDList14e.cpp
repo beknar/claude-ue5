@@ -58,6 +58,7 @@ FName ARDDungeonGenerator::RecipeOfTier14(int32 GameTier, FRandomStream& R) cons
 	{
 		if (It.Kind != ERDItemKind::Recipe || CaveItems16.Contains(It.Name)) return false;
 		if (IsPotionDef29(It.Name)) return false;          // (the list of 2026-12-17, PR 22: the wards' recipes are drawn in the wilds alone, on their own stream)
+		if (IsWardDef29(It.Name)) return false;          // (the list of 2026-12-17, PR 23: the runes' and glyphs' recipes likewise)
 		int32 Lo = MAX_int32; for (const int32 T : It.Tiers) Lo = FMath::Min(Lo, T);
 		return It.Tiers.Num() == 0 || Lo <= GameTier;
 	};
