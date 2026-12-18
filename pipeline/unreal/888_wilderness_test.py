@@ -16007,7 +16007,7 @@ STEPS["pcg28"] = step_pcg28
 # ================================================================================================ the list of 2026-12-17's PR 3: floating plants, logs, the croft
 F29_BIOMES = ("plains", "arctic regions", "grasslands")
 F29_INFO = ("float", "wpo", "seat", "logs", "croft", "masters", "master_comps", "master_wpo_on", "seated_coarse", "seats", "moved", "log_shape",
-            "log_boxed", "boxes", "places")
+            "log_boxed", "boxes", "places", "seat_queue", "seat_ms_max")
 
 
 def f29_num(v):
@@ -16037,11 +16037,14 @@ def f29_plants(kinds, r_m, n=3000):
 
 
 def f29_lod_settle(sec=40):
-    """the chunks' levels of detail settled round her (no ground swap in flight for 2 s)"""
+    """the chunks' levels of detail settled round her (no ground swap in flight and no chunk waiting for its plants' seat (PR #289's review:
+    seated over frames, rd.Float29SeatMs) for 2 s)"""
     t0 = time.time(); calm = 0
     while time.time() - t0 < sec:
         try: busy = int(str(G["gen"].get_wild_lod16()).split("|")[1]) != 0
         except Exception: busy = False
+        try: busy = busy or int(f29_info().get("seat_queue") or 0) != 0
+        except Exception: pass
         calm = 0 if busy else calm + 1
         if calm >= 12: break
         yield

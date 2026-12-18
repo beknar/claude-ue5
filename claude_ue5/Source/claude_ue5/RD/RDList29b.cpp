@@ -18,6 +18,12 @@
 //     shorter than the roof's line, its gables' fill walls stretched to the gable's storey, and a yard thing (hay, a woodpile, a trough)
 //     laid on the lowest ground under its footprint, not on the ground at its middle. GetWildCroft29 lists every piece of a farm with what
 //     holds it up, for the test to name what floats either way.
+//   PR #289's review: a place's piece's hidden box destroyed with its piece wherever a path destroys the piece (RDDestroyPiece29) and taken
+//   off with it where one hides it (RDDropBoxes29: a scene component's DestroyComponent hands its children to its parent, so the box had
+//   stood on where no branch was); a near chunk's plant boxes made again after its plants are cleared (a house's, a farm's, a clearing's,
+//   a palisade's band) or seated (WildLogsRefresh29); the croft's roof brought down onto the tallest of the pieces its walls are made of
+//   (Wall, WallWindow, Doorway, Pillar), never into one; the seat's grids made once a call and indexed without a walk, a component's step
+//   kept on the component, and the reseating spread over frames (rd.Float29SeatMs) instead of inside the ground's one swap a frame.
 #include "RD/RDDungeonGenerator.h"
 #include "RD/RDWild.h"
 #include "RD/RDWildChunkData.h"
@@ -37,6 +43,7 @@
 #include "Materials/Material.h"
 #include "PhysicsEngine/BodySetup.h"
 #include "HAL/IConsoleManager.h"
+#include "HAL/PlatformTime.h"
 DEFINE_LOG_CATEGORY_STATIC(LogRDList29b, Log, All);
 
 static TAutoConsoleVariable<int32> CVarRDFloat29(TEXT("rd.Float29"), 1,
@@ -51,6 +58,8 @@ static TAutoConsoleVariable<int32> CVarRDLogs29(TEXT("rd.Logs29"), 1,
 	TEXT("PR 3: the wilds' logs and big branches solid to her and the monsters (1), or walked through as before (0) (the plants applied at once on the near chunks; the places' pieces as they are laid)"));
 static TAutoConsoleVariable<int32> CVarRDCroft29(TEXT("rd.Croft29"), 1,
 	TEXT("PR 3: the farms' roofs on their walls' measured top, the gables filled to their storey, the yard things on their footprint's lowest ground (1), or as before (0); farms laid after the change (RebuildWildFarm29 lays one again)"));
+static TAutoConsoleVariable<float> CVarRDFloat29SeatMs(TEXT("rd.Float29SeatMs"), 1.0f,
+	TEXT("PR 3's review: the far plants' seats (rd.Float29Seat) moved over frames, at most this many ms of a frame (at least one plant component a frame); 0 = each chunk's at once where its ground is made or swapped, as before; a switch's change seats every chunk at once either way"));
 
 namespace
 {
@@ -151,39 +160,84 @@ namespace
 		return nullptr;
 	}
 
-	/** the height (cm, the ground's frame) of the surface drawn on every Ev-th vertex of the full grid (and its last), at a point of the
-	 *  chunk: the same cells and the same split from (a+1, b) to (a, b+1) as RDWildDrawGround16 draws (RDList18.cpp's RDL18DrawnZ) */
-	bool RDL29bGridZ(const FProcMeshSection* S, int32 Nv, int32 Ev, double StCm, double Lx, double Ly, float& Z)
+	/** the surface drawn on every Ev-th vertex of the full grid (and its last), its indices made once (PR #289's review: they were made
+	 *  again, and walked from the first, twice for every plant seated) */
+	struct FRDL29bGrid
 	{
-		if (!S || Nv < 2 || S->ProcVertexBuffer.Num() < Nv * Nv) return false;
-		if (Lx < -1.0 || Ly < -1.0 || Lx > (Nv - 1) * StCm + 1.0 || Ly > (Nv - 1) * StCm + 1.0) return false;
-		Ev = FMath::Max(1, Ev);
+		const FProcMeshSection* S = nullptr;
+		int32 Nv = 0, M = 0;
+		double StCm = 200.0;
 		TArray<int32, TInlineAllocator<160>> Ix;
-		for (int32 I = 0; I < Nv; I += Ev) Ix.Add(I);
-		if (Ix.Last() != Nv - 1) Ix.Add(Nv - 1);
-		const int32 M = Ix.Num();
-		auto Cell = [&](double L, int32& A, double& F)
+
+		bool Init(const FProcMeshSection* InS, int32 InNv, int32 InEv, double InStCm)
+		{
+			S = nullptr; Nv = InNv; StCm = InStCm; M = 0; Ix.Reset();
+			if (!InS || InNv < 2 || InS->ProcVertexBuffer.Num() < InNv * InNv) return false;
+			S = InS;
+			const int32 Ev = FMath::Max(1, InEv);
+			for (int32 I = 0; I < Nv; I += Ev) Ix.Add(I);
+			if (Ix.Last() != Nv - 1) Ix.Add(Nv - 1);
+			M = Ix.Num();
+			return true;
+		}
+
+		/** the cell (its first index A, its share F) along one axis: the cell the walk from the first index found, found at once (every
+		 *  index but the last is a multiple of the step), then checked both ways so it is the walk's to the bit */
+		void Cell(double L, int32& A, double& F) const
 		{
 			const double G = FMath::Clamp(L / StCm, 0.0, (double)(Nv - 1));
-			A = 0; while (A + 2 < M && Ix[A + 1] <= G) ++A;
+			const int32 Ev = M > 1 ? FMath::Max(1, Ix[1] - Ix[0]) : 1;
+			A = FMath::Clamp((int32)(G / Ev), 0, FMath::Max(0, M - 2));
+			while (A > 0 && Ix[A] > G) --A;
+			while (A + 2 < M && Ix[A + 1] <= G) ++A;
 			F = FMath::Clamp((G - Ix[A]) / FMath::Max(1, Ix[A + 1] - Ix[A]), 0.0, 1.0);
-		};
-		int32 A, B; double Fa, Fb; Cell(Lx, A, Fa); Cell(Ly, B, Fb);
-		auto Pz = [&](int32 a, int32 b) { return S->ProcVertexBuffer[Ix[a] * Nv + Ix[b]].Position.Z; };
-		const float Z00 = Pz(A, B), Z10 = Pz(A + 1, B), Z01 = Pz(A, B + 1), Z11 = Pz(A + 1, B + 1);
-		Z = Fa + Fb <= 1.0 ? (float)(Z00 + (Z10 - Z00) * Fa + (Z01 - Z00) * Fb) : (float)(Z11 + (Z01 - Z11) * (1.0 - Fa) + (Z10 - Z11) * (1.0 - Fb));
-		return true;
+		}
+
+		/** the height (cm, the ground's frame) at a point of the chunk: the same cells and the same split from (a+1, b) to (a, b+1) as
+		 *  RDWildDrawGround16 draws (RDList18.cpp's RDL18DrawnZ) */
+		bool Z(double Lx, double Ly, float& Out) const
+		{
+			if (!S || M < 2) return false;
+			if (Lx < -1.0 || Ly < -1.0 || Lx > (Nv - 1) * StCm + 1.0 || Ly > (Nv - 1) * StCm + 1.0) return false;
+			int32 A, B; double Fa, Fb; Cell(Lx, A, Fa); Cell(Ly, B, Fb);
+			auto Pz = [&](int32 a, int32 b) { return S->ProcVertexBuffer[Ix[a] * Nv + Ix[b]].Position.Z; };
+			const float Z00 = Pz(A, B), Z10 = Pz(A + 1, B), Z01 = Pz(A, B + 1), Z11 = Pz(A + 1, B + 1);
+			Out = Fa + Fb <= 1.0 ? (float)(Z00 + (Z10 - Z00) * Fa + (Z01 - Z00) * Fb) : (float)(Z11 + (Z01 - Z11) * (1.0 - Fa) + (Z10 - Z11) * (1.0 - Fb));
+			return true;
+		}
+	};
+
+	/** the height (cm, the ground's frame) of the surface drawn on every Ev-th vertex of the full grid at a point of the chunk (the tests'
+	 *  measures: a grid made for the one point) */
+	bool RDL29bGridZ(const FProcMeshSection* S, int32 Nv, int32 Ev, double StCm, double Lx, double Ly, float& Z)
+	{
+		FRDL29bGrid Gd;
+		return Gd.Init(S, Nv, Ev, StCm) && Gd.Z(Lx, Ly, Z);
 	}
 
-	/** the step a chunk's plants were last seated on (1: the 2 m ground they were laid on) */
-	int32 RDL29bSeated(const ARDWildChunk* C, FName* OutTag = nullptr)
+	/** the step a chunk's (or a plant component's) plants were last seated on, by its tags (1: the 2 m ground they were laid on) */
+	int32 RDL29bSeatedIn(const TArray<FName>& Tags, FName* OutTag = nullptr)
 	{
-		for (const FName& T : C->Tags)
+		for (const FName& T : Tags)
 		{
 			const FString S = T.ToString();
 			if (S.StartsWith(RDL29bSeatPre)) { if (OutTag) *OutTag = T; return FMath::Max(1, FCString::Atoi(*S.RightChop(FCString::Strlen(RDL29bSeatPre)))); }
 		}
 		return 1;
+	}
+
+	/** the step a chunk's plants were last all seated on (1: the 2 m ground they were laid on) */
+	int32 RDL29bSeated(const ARDWildChunk* C, FName* OutTag = nullptr)
+	{
+		return RDL29bSeatedIn(C->Tags, OutTag);
+	}
+
+	/** a plant component the seat moves: one with instances, not cut before the first coarse ring (never seen on a coarse chunk: left as
+	 *  laid, so its place never depends on the step) */
+	bool RDL29bSeatable(const UHierarchicalInstancedStaticMeshComponent* H, float NearCm)
+	{
+		if (!H || H->GetInstanceCount() == 0) return false;
+		return !(H->InstanceEndCullDistance > 0 && H->InstanceEndCullDistance < NearCm);
 	}
 
 	void RDL29bChanged(IConsoleVariable*)
@@ -222,25 +276,63 @@ void RDFloat29Comp(UHierarchicalInstancedStaticMeshComponent* H)
 }
 
 // ================================================================================================ the far plants seated on the drawn ground
-void ARDDungeonGenerator::SeatWildPlants29(ARDWildChunk* C)
+void ARDDungeonGenerator::SeatWildPlants29(ARDWildChunk* C, bool bNow)
 {
+	// (PR #289's review: queued and seated a budget a frame (TickWildSeat29), not inside the ground's one swap a frame; at once when asked
+	// (a switch's change, a chunk she is put on) or with rd.Float29SeatMs 0)
 	if (!IsValid(C) || C->bMaking || !C->Ground) return;
 	const int32 Want = RDL29bSeatOn() ? FMath::Max(1, C->DrawEvery16) : 1;
-	FName HaveTag = NAME_None;
-	const int32 Have = RDL29bSeated(C, &HaveTag);
-	if (Want == Have) return;
+	const bool bQueued = WildSeatQueue29.ContainsByPredicate([C](const TWeakObjectPtr<ARDWildChunk>& Q) { return Q.Get() == C; });
+	if (Want == RDL29bSeated(C) && !bQueued) return;
+	if (bNow || CVarRDFloat29SeatMs.GetValueOnGameThread() <= 0.f)
+	{
+		StepWildSeat29(C, FPlatformTime::Seconds(), -1.0);
+		WildSeatQueue29.RemoveAll([C](const TWeakObjectPtr<ARDWildChunk>& Q) { return !Q.IsValid() || Q.Get() == C; });
+		return;
+	}
+	if (!bQueued) WildSeatQueue29.Add(TWeakObjectPtr<ARDWildChunk>(C));
+}
+
+bool ARDDungeonGenerator::StepWildSeat29(ARDWildChunk* C, double T0, double BudgetMs)
+{
+	// (each plant component moved from the step it was seated on (its own tag) to the step its chunk is drawn at now: Dz the drawn
+	// surface's height less the one it stood on, at each plant, as before. True once every component stands on it (or nothing can be done:
+	// the chunk gone, not made, no full grid); false when the frame's budget (BudgetMs over T0; under 0 none) ran out first, at least one
+	// component moved a call)
+	if (!IsValid(C) || C->bMaking || !C->Ground) return true;
+	const int32 Want = RDL29bSeatOn() ? FMath::Max(1, C->DrawEvery16) : 1;
 	const int32 Nv = FMath::RoundToInt(WildChunkM / WildStepM) + 1;
 	const FProcMeshSection* S = RDL29bFull(C, Nv);
-	if (!S) return;
+	if (!S) return true;
 	const double StCm = WildStepM * 100.0;
 	const FTransform Gt = C->Ground->GetComponentTransform();
+	const float Sz = (float)Gt.GetScale3D().Z;
 	// (a component cut before the first coarse ring is never seen on a coarse chunk: left as laid, so its place never depends on the step)
 	const float NearCm = (float)FMath::Max(0.0, WildLod1M16 - 80.0) * 100.f;
-	int32 Moved = 0;
-	auto Seat = [&](UHierarchicalInstancedStaticMeshComponent* H)
+	// (the grids made once a call: the step drawn now, and each step a component stood on (1, 2 or 4))
+	FRDL29bGrid Gw; Gw.Init(S, Nv, Want, StCm);
+	FRDL29bGrid Gh[3]; int32 GhEv[3] = { 0, 0, 0 };
+	auto HaveGrid = [&](int32 Ev) -> const FRDL29bGrid&
 	{
-		if (!H || H->GetInstanceCount() == 0) return;
-		if (H->InstanceEndCullDistance > 0 && H->InstanceEndCullDistance < NearCm) return;
+		for (int32 K = 0; K < 3; ++K)
+		{
+			if (GhEv[K] == Ev) return Gh[K];
+			if (GhEv[K] == 0) { GhEv[K] = Ev; Gh[K].Init(S, Nv, Ev, StCm); return Gh[K]; }
+		}
+		GhEv[2] = Ev; Gh[2].Init(S, Nv, Ev, StCm);
+		return Gh[2];
+	};
+	int32 Moved = 0, Seated = 0;
+	bool bAll = true;
+	// (the near plants are made from the kept 2 m places each time the chunk comes near, where it is drawn at every vertex: left as made)
+	for (UHierarchicalInstancedStaticMeshComponent* H : C->Foliage)
+	{
+		if (!RDL29bSeatable(H, NearCm)) continue;
+		FName HaveTag = NAME_None;
+		const int32 HaveEv = RDL29bSeatedIn(H->ComponentTags, &HaveTag);
+		if (HaveEv == Want) continue;
+		if (BudgetMs >= 0.0 && Seated > 0 && (FPlatformTime::Seconds() - T0) * 1000.0 > BudgetMs) { bAll = false; break; }
+		const FRDL29bGrid& Gv = HaveGrid(HaveEv);
 		const int32 N = H->GetInstanceCount();
 		TArray<FTransform> Xs; Xs.SetNum(N);
 		bool bAny = false;
@@ -249,21 +341,44 @@ void ARDDungeonGenerator::SeatWildPlants29(ARDWildChunk* C)
 			FTransform X; H->GetInstanceTransform(I, X, true);
 			const FVector L = Gt.InverseTransformPosition(X.GetLocation());
 			float Zw = 0.f, Zh = 0.f;
-			if (RDL29bGridZ(S, Nv, Want, StCm, L.X, L.Y, Zw) && RDL29bGridZ(S, Nv, Have, StCm, L.X, L.Y, Zh))
+			if (Gw.Z(L.X, L.Y, Zw) && Gv.Z(L.X, L.Y, Zh))
 			{
-				const float Dz = (Zw - Zh) * (float)Gt.GetScale3D().Z;
+				const float Dz = (Zw - Zh) * Sz;
 				if (FMath::Abs(Dz) > 2.f) { bAny = true; ++Moved; }
 				X.AddToTranslation(FVector(0.0, 0.0, Dz));
 			}
 			Xs[I] = X;
 		}
 		if (bAny) H->BatchUpdateInstancesTransforms(0, Xs, true, true, true);
-	};
-	// (the near plants are made from the kept 2 m places each time the chunk comes near, where it is drawn at every vertex: left as made)
-	for (UHierarchicalInstancedStaticMeshComponent* H : C->Foliage) Seat(H);
-	if (!HaveTag.IsNone()) C->Tags.Remove(HaveTag);
+		if (!HaveTag.IsNone()) H->ComponentTags.Remove(HaveTag);
+		if (Want > 1) H->ComponentTags.Add(FName(*FString::Printf(TEXT("%s%d"), RDL29bSeatPre, Want)));
+		++Seated;
+	}
+	WildSeat29Moved += Moved;
+	if (!bAll) return false;
+	FName ChunkTag = NAME_None;
+	const int32 Had = RDL29bSeated(C, &ChunkTag);
+	if (!ChunkTag.IsNone()) C->Tags.Remove(ChunkTag);
 	if (Want > 1) C->Tags.Add(FName(*FString::Printf(TEXT("%s%d"), RDL29bSeatPre, Want)));
-	++WildSeat29Chunks; WildSeat29Moved += Moved;
+	++WildSeat29Chunks;
+	// (its plants moved: a near chunk's log boxes made again where they now stand)
+	if (Had != Want) WildLogsRefresh29(C);
+	return true;
+}
+
+void ARDDungeonGenerator::TickWildSeat29()
+{
+	// (the queued chunks seated in order, rd.Float29SeatMs of a frame at most; a chunk left half way goes on next frame)
+	if (WildSeatQueue29.Num() == 0) return;
+	const double T0 = FPlatformTime::Seconds();
+	const double BudgetMs = FMath::Max(0.0, (double)CVarRDFloat29SeatMs.GetValueOnGameThread());
+	while (WildSeatQueue29.Num() > 0)
+	{
+		if (!StepWildSeat29(WildSeatQueue29[0].Get(), T0, BudgetMs <= 0.0 ? -1.0 : BudgetMs)) break;
+		WildSeatQueue29.RemoveAt(0);
+		if (BudgetMs > 0.0 && (FPlatformTime::Seconds() - T0) * 1000.0 > BudgetMs) break;
+	}
+	WildSeat29MsMax = FMath::Max(WildSeat29MsMax, (FPlatformTime::Seconds() - T0) * 1000.0);
 }
 
 // ================================================================================================ the logs and big branches solid
@@ -322,6 +437,19 @@ void ARDDungeonGenerator::WildLogs29(ARDWildChunk* C, bool bNear)
 	for (UHierarchicalInstancedStaticMeshComponent* H : C->NearFoliage) One(H);
 }
 
+void ARDDungeonGenerator::WildLogsRefresh29(ARDWildChunk* C)
+{
+	// (PR #289's review: the boxes over the plants whose mesh has no shape are copies of their instances' places as the chunk came near;
+	// whatever takes plants out of a near chunk (a house's, a farm's, a clearing's or a palisade's clear) or moves them (the seat) makes
+	// them again, or a box stood in a cleared room or at a plant's old height. Only a near chunk with boxes: the plants solid by their own
+	// shape follow their instances)
+	if (!IsValid(C) || !C->bNear) return;
+	bool bBoxed = false;
+	for (const UHierarchicalInstancedStaticMeshComponent* H : C->Foliage) if (H && H->ComponentHasTag(RDL29bBoxedTag)) { bBoxed = true; break; }
+	if (!bBoxed) for (const UHierarchicalInstancedStaticMeshComponent* H : C->NearFoliage) if (H && H->ComponentHasTag(RDL29bBoxedTag)) { bBoxed = true; break; }
+	if (bBoxed) WildLogs29(C, true);
+}
+
 void RDLogs29Piece(UStaticMeshComponent* Sm, const FString& Prefix, bool bCollide)
 {
 	// (LayWildPiece's piece laid without collision (the places' branches): solid by its own shape, or a hidden box over it)
@@ -345,6 +473,24 @@ void RDLogs29Piece(UStaticMeshComponent* Sm, const FString& Prefix, bool bCollid
 	Bx->RegisterComponent();
 }
 
+void RDDropBoxes29(USceneComponent* P)
+{
+	// (PR #289's review: the hidden boxes RDLogs29Piece hung on a place's piece, destroyed: a scene component's DestroyComponent hands its
+	// children to its parent (USceneComponent::OnComponentDestroyed), so a box outlived its piece and stopped her where no branch was.
+	// Called with the piece destroyed (RDDestroyPiece29) or hidden for good)
+	if (!IsValid(P) || !P->ComponentHasTag(RDL29bPlaceTag)) return;
+	TArray<USceneComponent*> Kids; P->GetChildrenComponents(false, Kids);
+	for (USceneComponent* K : Kids) if (UBoxComponent* Bx = Cast<UBoxComponent>(K); Bx && Bx->ComponentHasTag(RDL29bPlaceTag)) Bx->DestroyComponent();
+}
+
+void RDDestroyPiece29(UActorComponent* X)
+{
+	// (a place's piece destroyed with its PR 3 box: every path that destroys a piece LayWildPiece or LayRuinPiece laid)
+	if (!X) return;
+	if (USceneComponent* Sc = Cast<USceneComponent>(X)) RDDropBoxes29(Sc);
+	X->DestroyComponent();
+}
+
 void ARDDungeonGenerator::ApplyLive29()
 {
 	// (a switch changed: every loaded chunk's plants' offset, seats and logs as the switches now say; the places' pieces solid or not)
@@ -360,14 +506,16 @@ void ARDDungeonGenerator::ApplyLive29()
 		};
 		for (UHierarchicalInstancedStaticMeshComponent* H : C->Foliage) Wpo(H);
 		for (UHierarchicalInstancedStaticMeshComponent* H : C->NearFoliage) Wpo(H);
-		SeatWildPlants29(C);
+		SeatWildPlants29(C, true);
 		WildLogs29(C, C->bNear);
 		for (UStaticMeshComponent* Sm : C->PlaceProps)
 		{
 			if (!IsValid(Sm) || !Sm->ComponentHasTag(RDL29bPlaceTag)) continue;
-			if (RDL29bHasSimple(Sm->GetStaticMesh())) RDL29bSolid(Sm, bLogs);
+			// (PR #289's review: a piece hidden for good (a palisade's band) is not made solid again)
+			const bool bOn = bLogs && Sm->IsVisible();
+			if (RDL29bHasSimple(Sm->GetStaticMesh())) RDL29bSolid(Sm, bOn);
 			TArray<USceneComponent*> Kids; Sm->GetChildrenComponents(false, Kids);
-			for (USceneComponent* K : Kids) if (UBoxComponent* Bx = Cast<UBoxComponent>(K); Bx && Bx->ComponentHasTag(RDL29bPlaceTag)) RDL29bSolid(Bx, bLogs);
+			for (USceneComponent* K : Kids) if (UBoxComponent* Bx = Cast<UBoxComponent>(K); Bx && Bx->ComponentHasTag(RDL29bPlaceTag)) RDL29bSolid(Bx, bOn);
 		}
 	}
 }
@@ -377,13 +525,19 @@ bool RDCroft29On() { return CVarRDCroft29.GetValueOnGameThread() != 0; }
 
 float RDCroft29Top(const ARDDungeonGenerator* G, const FString& Style, float Top)
 {
-	// (the roof's lowest point at its storey brought down onto the wall's top, both measured through their Adjust: only down, never up (a
-	// roof whose eave hangs below the wall's top is as the kit made it))
+	// (the roof's lowest point at its storey brought down onto the walls' top, both measured through their Adjust: only down, never up (a
+	// roof whose eave hangs below the walls' top is as the kit made it). PR #289's review: the walls' top is the tallest of every piece a
+	// wall line is made of (WildKitBuilding lays them all at 2 cm: Wall, WallWindow, Doorway, Pillar), so no doorway, window or pillar
+	// taller than the plain wall stands through the roof brought down)
 	if (!G || !RDCroft29On()) return Top;
 	const FRDPiece* W = G->Piece(FName(*FString::Printf(TEXT("Town.%s_Wall"), *Style)));
 	const FRDPiece* R = G->Piece(FName(*FString::Printf(TEXT("Town.%s_Roof"), *Style)));
 	if (!W || !W->Mesh || !R || !R->Mesh) return Top;
-	const float WallTop = 2.f + (float)W->Mesh->GetBoundingBox().TransformBy(W->Adjust).Max.Z;
+	float WallTop = 2.f + (float)W->Mesh->GetBoundingBox().TransformBy(W->Adjust).Max.Z;
+	static const TCHAR* WallParts29[] = { TEXT("WallWindow"), TEXT("Doorway"), TEXT("Pillar") };
+	for (const TCHAR* Wp : WallParts29)
+		if (const FRDPiece* Q = G->Piece(FName(*FString::Printf(TEXT("Town.%s_%s"), *Style, Wp))); Q && Q->Mesh)
+			WallTop = FMath::Max(WallTop, 2.f + (float)Q->Mesh->GetBoundingBox().TransformBy(Q->Adjust).Max.Z);
 	const float RoofBot = Top + (float)R->Mesh->GetBoundingBox().TransformBy(R->Adjust).Min.Z;
 	const float Gap = RoofBot - WallTop;
 	return Gap > 3.f ? Top - Gap : Top;
@@ -421,7 +575,8 @@ float RDCroft29YardZ(const ARDDungeonGenerator* G, const UStaticMesh* M, const F
 FString ARDDungeonGenerator::GetWildFloat29Info() const
 {
 	// ("<float29>|<wpo>|<seat>|<logs>|<croft>|<masters>|<plant components of a master>|<of them drawn with an offset>|<chunks seated coarse>|
-	//  <chunks seated since play>|<plants moved since play>|<log components solid by their shape>|<log components boxed>|<boxes>|<places' pieces made solid>")
+	//  <chunks seated since play>|<plants moved since play>|<log components solid by their shape>|<log components boxed>|<boxes>|<places' pieces made solid>|
+	//  <chunks waiting for their seat>|<longest frame's seating ms>")
 	int32 Fc = 0, FcOn = 0, Seated = 0, LogC = 0, Boxed = 0, Boxes = 0, Places = 0;
 	for (const auto& Kv : WildChunks)
 	{
@@ -441,9 +596,9 @@ FString ARDDungeonGenerator::GetWildFloat29Info() const
 		for (const UInstancedStaticMeshComponent* B : Is) if (B && B->ComponentHasTag(RDL29bBoxTag)) Boxes += B->GetInstanceCount();
 		for (const UStaticMeshComponent* Sm : C->PlaceProps) if (IsValid(Sm) && Sm->ComponentHasTag(RDL29bPlaceTag)) ++Places;
 	}
-	return FString::Printf(TEXT("%d|%d|%d|%d|%d|%s|%d|%d|%d|%d|%d|%d|%d|%d|%d"), CVarRDFloat29.GetValueOnGameThread(), CVarRDFloat29Wpo.GetValueOnGameThread(),
+	return FString::Printf(TEXT("%d|%d|%d|%d|%d|%s|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%.2f"), CVarRDFloat29.GetValueOnGameThread(), CVarRDFloat29Wpo.GetValueOnGameThread(),
 		CVarRDFloat29Seat.GetValueOnGameThread(), CVarRDLogs29.GetValueOnGameThread(), CVarRDCroft29.GetValueOnGameThread(), *CVarRDFloat29Masters.GetValueOnGameThread().Replace(TEXT("|"), TEXT("/")),
-		Fc, FcOn, Seated, WildSeat29Chunks, WildSeat29Moved, LogC, Boxed, Boxes, Places);
+		Fc, FcOn, Seated, WildSeat29Chunks, WildSeat29Moved, LogC, Boxed, Boxes, Places, WildSeatQueue29.Num(), WildSeat29MsMax);
 }
 
 TArray<FString> ARDDungeonGenerator::GetWildPlants29(const FString& Kinds, float Rm, int32 MaxLines) const

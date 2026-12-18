@@ -227,6 +227,7 @@ void ARDDungeonGenerator::WildClearRect(ARDWildChunk* C, const FVector& Mid, flo
 	// (the plants already in it taken out; the near grass to come leaves it out (IsClear))
 	const float Rr = FMath::Max(Half.X, Half.Y) * 1.5f;
 	const FBox Wb(Mid - FVector(Rr, Rr, 3000.f), Mid + FVector(Rr, Rr, 3000.f));
+	int32 Cut29 = 0;
 	auto Clean = [&](UHierarchicalInstancedStaticMeshComponent* Hm)
 	{
 		if (!Hm) return;
@@ -236,10 +237,11 @@ void ARDDungeonGenerator::WildClearRect(ARDWildChunk* C, const FVector& Mid, flo
 			FTransform It; if (!Hm->GetInstanceTransform(I, It, true)) continue;
 			if (Cl.Contains(Gt.InverseTransformPosition(It.GetLocation()))) Out.Add(I);
 		}
-		if (Out.Num() > 0) Hm->RemoveInstances(Out);
+		if (Out.Num() > 0) { Hm->RemoveInstances(Out); Cut29 += Out.Num(); }
 	};
 	for (UHierarchicalInstancedStaticMeshComponent* Hm : C->Foliage) Clean(Hm);
 	for (UHierarchicalInstancedStaticMeshComponent* Hm : C->NearFoliage) Clean(Hm);
+	if (Cut29 > 0) WildLogsRefresh29(C);          // (the list of 2026-12-17, PR 3's review: a near chunk's log boxes where its plants are now)
 }
 
 // ================================================================================================ a building of the town's kit
@@ -1131,7 +1133,8 @@ bool ARDDungeonGenerator::RemoveWildFarm(int32 Id)
 		// (the list of 2026-11-20: its hearth's crackle goes with its fire (PR #98's review))
 		for (const TWeakObjectPtr<UActorComponent>& W : F.Comps)
 			if (const UNiagaraComponent* N = Cast<UNiagaraComponent>(W.Get())) { const FVector L = N->GetComponentLocation(); C->HearthPoints15.RemoveAll([&L](const FVector& H) { return FVector::Dist2D(H, L) < 60.f; }); }
-		for (const TWeakObjectPtr<UActorComponent>& W : F.Comps) if (UActorComponent* X = W.Get()) X->DestroyComponent();
+		extern void RDDestroyPiece29(UActorComponent*);          // (the list of 2026-12-17, PR 3's review: a piece with its hidden box)
+		for (const TWeakObjectPtr<UActorComponent>& W : F.Comps) if (UActorComponent* X = W.Get()) RDDestroyPiece29(X);
 		C->Stations14.RemoveAll([&F](const ARDWildChunk::FStation14& S) { return S.Owner == F.Id; });          // (its oven)
 		C->PlaceProps.RemoveAll([](const TObjectPtr<UStaticMeshComponent>& S) { return !IsValid(S) || S->IsBeingDestroyed(); });
 		for (const TWeakObjectPtr<ARDTownAnimal>& A : F.Animals) if (A.IsValid()) { C->Props.Remove(A.Get()); A->Destroy(); }

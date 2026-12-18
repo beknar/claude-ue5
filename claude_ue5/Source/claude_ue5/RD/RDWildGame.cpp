@@ -194,6 +194,7 @@ void ARDDungeonGenerator::TickWild(float Dt, APlayerController* PC)
 		FWildBuild B; B.D = D; WildBuilding.Add(MoveTemp(B));
 	}
 	if (WildRegridDone16.Num() > 0 && Steps == 0) { const TSharedPtr<FRDWChunkData, ESPMode::ThreadSafe> Rd = WildRegridDone16[0]; WildRegridDone16.RemoveAt(0); ApplyWildRegrid16(*Rd); ++Steps; }
+	TickWildSeat29();          // (the list of 2026-12-17, PR 3's review (RDList29b.cpp): the far plants' seats, rd.Float29SeatMs of a frame)
 	if (WildBuilding.Num() > 0 && (Steps == 0 || Spent() <= WildBuildBudgetMs))
 	{
 		// (those begun first; of the rest the nearest)
@@ -448,7 +449,7 @@ bool ARDDungeonGenerator::StepWildBuild(FWildBuild& B)
 					true, false);
 			}
 		C->bMaking = false;
-		SeatWildPlants29(C);          // (the list of 2026-12-17, PR 3 (RDList29b.cpp): made far, its plants on its coarse ground)
+		SeatWildPlants29(C, D->bPutOn);          // (the list of 2026-12-17, PR 3 (RDList29b.cpp): made far, its plants on its coarse ground; queued, at once where she is put)
 		++WildBuilt;
 		bDone = true;
 	}

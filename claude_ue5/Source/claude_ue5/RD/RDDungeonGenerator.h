@@ -6076,15 +6076,25 @@ public:
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List28") FString GetWildFarmCrop28(float Xm, float Ym) const;
 	// ---- the list of 2026-12-17, PR 3 (RDList29b.cpp): the floating plants, the logs solid, the croft's pieces held up
 	/** a chunk's plants seated on its ground as it is drawn (every DrawEvery16-th vertex), or back on the 2 m ground they were laid on
-	 *  (rd.Float29Seat 0, or the chunk drawn at every vertex); after its making and after each swap of its drawn ground */
-	void SeatWildPlants29(ARDWildChunk* C);
+	 *  (rd.Float29Seat 0, or the chunk drawn at every vertex); after its making and after each swap of its drawn ground: queued and seated
+	 *  over frames (TickWildSeat29, rd.Float29SeatMs), or at once (bNow, or rd.Float29SeatMs 0) */
+	void SeatWildPlants29(ARDWildChunk* C, bool bNow = false);
+	/** a chunk's plant components seated within a budget (ms over T0; under 0 none): true when all are on its step now */
+	bool StepWildSeat29(ARDWildChunk* C, double T0, double BudgetMs);
+	/** the queued chunks seated, rd.Float29SeatMs of a frame at most */
+	void TickWildSeat29();
+	TArray<TWeakObjectPtr<ARDWildChunk>> WildSeatQueue29;
+	double WildSeat29MsMax = 0.0;
 	/** the logs and big branches of a chunk's plants solid to pawns while it is near and rd.Logs29 is 1 (their own shape, or hidden boxes) */
 	void WildLogs29(ARDWildChunk* C, bool bNear);
+	/** a near chunk's log boxes made again where its plants stand now (after a clear takes plants out, or the seat moves them) */
+	void WildLogsRefresh29(ARDWildChunk* C);
 	/** rd.Float29, rd.Float29Wpo, rd.Float29Seat or rd.Logs29 changed: every loaded chunk as they now say */
 	void ApplyLive29();
 	int32 WildSeat29Chunks = 0, WildSeat29Moved = 0;
 	/** tests: "<float29>|<wpo>|<seat>|<logs>|<croft>|<masters>|<master components>|<of them with an offset>|<chunks seated coarse>|
-	 *  <seats since play>|<plants moved>|<log components solid>|<boxed>|<boxes>|<places' pieces solid>" */
+	 *  <seats since play>|<plants moved>|<log components solid>|<boxed>|<boxes>|<places' pieces solid>|<chunks waiting for their seat>|
+	 *  <longest frame's seating ms>" */
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") FString GetWildFloat29Info() const;
 	/** tests: the plants of the kinds asked (comma-separated; "master": rd.Float29Masters' components) within Rm of her against the drawn
 	 *  ground: "sum|..." then "pl|<mesh>|<kind>|<base>|<x>|<y>|<z>|<bottom>|<top>|<drawn z>|<2 m z>|<gap cm>|<step>|<offset 0/1>|<master 0/1>|<m>" */

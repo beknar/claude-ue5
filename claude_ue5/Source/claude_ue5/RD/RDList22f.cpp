@@ -222,6 +222,7 @@ void ARDDungeonGenerator::ClearPalisadePlants22(const FPalisadeClear22& Cl, ARDW
 		const FVector O = Cw->GetActorLocation();
 		if (!Cl.Box.Intersect(FBox2D(FVector2D(O.X, O.Y), FVector2D(O.X, O.Y) + FVector2D(WildChunkM * 100.0)))) continue;
 		TInlineComponentArray<UHierarchicalInstancedStaticMeshComponent*> Hs(Cw);
+		bool bCut29 = false;
 		for (UHierarchicalInstancedStaticMeshComponent* Hm : Hs)
 		{
 			if (!Hm || Hm->ComponentHasTag(TEXT("RDPalisade22")) || Hm->ComponentHasTag(TEXT("RDPalisade22Col"))) continue;
@@ -234,8 +235,9 @@ void ARDDungeonGenerator::ClearPalisadePlants22(const FPalisadeClear22& Cl, ARDW
 				const FVector2D Ip(It.GetLocation().X, It.GetLocation().Y);
 				if (Cl.Contains(Ip) || (Cl.Box.IsInside(Ip) && FMath::Abs(FVector2D::Distance(Ip, Cl.Mid) - Cl.Ring) <= 600.0)) Out.Add(I);
 			}
-			if (Out.Num() > 0) Hm->RemoveInstances(Out);
+			if (Out.Num() > 0) { Hm->RemoveInstances(Out); bCut29 = true; }
 		}
+		if (bCut29) WildLogsRefresh29(Cw);          // (the list of 2026-12-17, PR 3's review: a near chunk's log boxes where its plants are now)
 		TInlineComponentArray<UStaticMeshComponent*> Ss(Cw);
 		for (UStaticMeshComponent* Sm : Ss)
 		{
@@ -247,6 +249,7 @@ void ARDDungeonGenerator::ClearPalisadePlants22(const FPalisadeClear22& Cl, ARDW
 			// (never a container's or a door's piece: its F stays where it was)
 			if (Cw->Doors.ContainsByPredicate([&](const ARDWildChunk::FDoor& D) { return FVector2D::Distance(FVector2D(D.At.X, D.At.Y), Bc) < 250.0; })) continue;
 			Sm->SetVisibility(false); Sm->SetHiddenInGame(true); Sm->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+			{ extern void RDDropBoxes29(USceneComponent*); RDDropBoxes29(Sm); }          // (the list of 2026-12-17, PR 3's review: its hidden box with it)
 		}
 	}
 }
