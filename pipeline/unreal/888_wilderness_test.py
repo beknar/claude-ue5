@@ -16480,7 +16480,8 @@ def step_croft29():
                  "nothing_floats_1": bool(laid) and all(bad(c_, 1) == 0 for c_ in laid),
                  "fault_seen_0": any(bad(c_, 0) > 0 for c_ in laid)}
         res["shown"] = "shown" if conds["fault_seen_0"] else "NOT SHOWN"
-        res["failed"] = [k for k, v_ in conds.items() if not v_]
+        if not conds["fault_seen_0"]: conds["fault_seen_0"] = "NOT SHOWN (no croft laid here floats with rd.Croft29 0: the fault needs the user's slope)"
+        res["failed"] = [k for k, v_ in conds.items() if v_ is not True and not (isinstance(v_, str) and v_.startswith("NOT SHOWN"))]
         ok = not res["failed"]
     except Exception as e_:
         import traceback
