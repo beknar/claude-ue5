@@ -14,8 +14,9 @@
 //   - caster (a kind that shoots: the Infernal Archmage, the Antlered Caster...): it keeps rd.WildCasterKeep29 off her and shoots; when she
 //     closes within 0.55 of it, it blinks away to that distance (every rd.WildBlinkWait29 s), else steps back;
 //   - charge (the bull, the ram fiend, the destroyer, the warlord...): from 6 to 18 m off it runs at her at rd.WildChargeSpeed29 times its
-//     chase, and a blow that lands from the charge knocks her down: held rd.WildKnockHold29 s and thrown rd.WildKnock29 cm/s off it and up
-//     (not a blow her shield took, nor on the horse or in water);
+//     chase (for as long as its run-up and the way to her take at that speed, and a margin), and a blow that lands from the charge knocks
+//     her down: held rd.WildKnockHold29 s and thrown rd.WildKnock29 cm/s off it and up (not a blow her shield took, nor on the horse or in
+//     water);
 //   - swoop (the dragon): its body lifted rd.WildSwoopHeight29 times its height over its capsule (which stays on the ground, so its foe's
 //     reach and the lose rules are unchanged) circling her at rd.WildSwoopRing29, then diving at her (its body coming down with the distance
 //     left), striking, and climbing away; its flight clip while it is high.
@@ -416,9 +417,10 @@ bool ARDMonster::TickBehave29(AActor* P, bool bFoePlayer, const FVector& D, floa
 		TArray<TPair<float, ARDMonster*>, TInlineAllocator<16>> Holders;
 		for (ARDMonster* Mo : Mates) if (Mo != Turn) Holders.Add(TPair<float, ARDMonster*>(FMath::Fmod(RDL29yBearing(Pl, Mo->GetActorLocation()) - TurnB + 360.f, 360.f), Mo));
 		Holders.Sort([](const TPair<float, ARDMonster*>& A, const TPair<float, ARDMonster*>& B) { return A.Key < B.Key; });
-		int32 Idx = 0;
-		for (int32 I = 0; I < Holders.Num(); ++I) if (Holders[I].Value == this) Idx = I;
-		const float SlotB = TurnB + (Idx + 1) * 360.f / (Holders.Num() + 1);
+		int32 Idx = 0; float CurRel = 0.f;
+		for (int32 I = 0; I < Holders.Num(); ++I) if (Holders[I].Value == this) { Idx = I; CurRel = Holders[I].Key; }
+		const float SlotRel = (Idx + 1) * 360.f / (Holders.Num() + 1);
+		const float SlotB = TurnB + SlotRel;
 		const float RingR = FMath::Max(200.f, CVarRDWildPackRing29.GetValueOnGameThread());
 		const FVector Slot = Pl + RDL29yDir(SlotB) * RingR;
 		if (FVector::Dist2D(Lc, Slot) < 90.f)
@@ -428,9 +430,12 @@ bool ARDMonster::TickBehave29(AActor* P, bool bFoePlayer, const FVector& D, floa
 			Face(D, Dt); SetWalkingAnim(false);
 			return true;
 		}
-		// (round her to it, not across her: a step of at most 50 degrees along the ring at a time)
-		const float CurB = RDL29yBearing(Pl, Lc);
-		const float Diff = FMath::Fmod(SlotB - CurB + 540.f, 360.f) - 180.f;
+		// (round her to it, not across her: a step of at most 50 degrees along the ring at a time; the way that keeps the holders' order from
+		// the one at her, never past its bearing, so no holder crosses another. Round i29i: by the shortest way the last of three laid in a
+		// bunch beside the one at her was sent back across the other two, and the four stayed within some 60 degrees of each other round her
+		// for 12 s (the widest gap 243 to 320 degrees, "circle" 69 times and "hold" never))
+		const float Diff = SlotRel - CurRel;
+		const float CurB = TurnB + CurRel;
 		const FVector Via = Pl + RDL29yDir(CurB + FMath::Clamp(Diff, -50.f, 50.f)) * RingR;
 		B29.Role = TEXT("circle");
 		Walk(Via - Lc, Chase);
@@ -471,11 +476,11 @@ bool ARDMonster::TickBehave29(AActor* P, bool bFoePlayer, const FVector& D, floa
 			{
 				B29.ChargeLeft = 0.f; B29.ChargeWait = 6.f;
 				Face(D, 1.f);
-				if (StartBlow29()) { B29.bKnockArmed = true; B29.KnockHits = HitsLanded; }
+				if (StartBlow29()) { B29.bKnockArmed = true; B29.KnockHits = HitsLanded; ++B29.ChargeBlows; }
 				B29.Role = TEXT("blow");
 				return true;
 			}
-			if (B29.ChargeLeft <= 0.f || StuckTime > 0.6f) { B29.ChargeLeft = 0.f; B29.ChargeWait = 3.f; StuckTime = 0.f; B29.Role = TEXT("spent"); return false; }
+			if (B29.ChargeLeft <= 0.f || StuckTime > 0.6f) { B29.ChargeLeft = 0.f; B29.ChargeWait = 3.f; StuckTime = 0.f; ++B29.ChargeSpent; B29.Role = TEXT("spent"); return false; }
 			// (straight on, turning little toward her)
 			B29.ChargeDir = (B29.ChargeDir * 0.8f + Fw * 0.2f).GetSafeNormal2D();
 			B29.Role = TEXT("charge");
@@ -485,11 +490,18 @@ bool ARDMonster::TickBehave29(AActor* P, bool bFoePlayer, const FVector& D, floa
 		}
 		if (B29.ChargeWait <= 0.f && AttackCooldown <= 0.f && Dist > 600.f && Dist < 1800.f && Dz < 200.f)
 		{
-			B29.ChargeDir = Fw; B29.ChargeLeft = 2.5f; ++B29.Charges;
+			const float ChargeSpd = FMath::Min(Chase * FMath::Max(1.f, CVarRDWildChargeSpeed29.GetValueOnGameThread()), 950.f);
+			const float ChargeAcc = FMath::Max(GetCharacterMovement()->MaxAcceleration, 100.f);
+			// (long enough to reach her: the way to her reach at its charge's speed, its run-up to that speed at its acceleration, and a margin.
+			// Round i29i: the bull laid 14 m off charged once (charges 1) and never knocked her down (knocks 0); a fixed 2.5 s is about what a
+			// monster's 600 cm/s2 (RDMonster.cpp's MaxAcceleration) takes to cover 11 to 12 m at the 2.2 times of a 290 cm/s chase, and less
+			// than it takes at a slower one: spent short of her, its blows came from its walk, never armed to knock her down)
+			B29.ChargeDir = Fw; ++B29.Charges;
+			B29.ChargeLeft = FMath::Clamp(FMath::Max(Gap - Reach * 0.9f, 0.f) / FMath::Max(ChargeSpd, 100.f) + ChargeSpd / (2.f * ChargeAcc) + 0.8f, 2.5f, 6.f);
 			Roar();
 			B29.Role = TEXT("charge");
 			CombatBranch = TEXT("charge29");
-			Walk(B29.ChargeDir, FMath::Min(Chase * FMath::Max(1.f, CVarRDWildChargeSpeed29.GetValueOnGameThread()), 950.f));
+			Walk(B29.ChargeDir, ChargeSpd);
 			return true;
 		}
 		B29.Role = NAME_None;
@@ -544,11 +556,12 @@ bool ARDMonster::TickBehave29(AActor* P, bool bFoePlayer, const FVector& D, floa
 
 FString ARDMonster::BehaveLine29() const
 {
-	// kind|buried|hidden|lift|role|phase|blinks|charges|swoops|rises|aggro|mesh bottom over its feet|max lift|min lift in a dive|branch
+	// kind|buried|hidden|lift|role|phase|blinks|charges|swoops|rises|aggro|mesh bottom over its feet|max lift|min lift in a dive|branch|
+	// charge blows|charges spent
 	const UCapsuleComponent* Cap = GetCapsuleComponent();
 	const float Feet = GetActorLocation().Z - (Cap ? Cap->GetScaledCapsuleHalfHeight() : 0.f);
 	const float Bottom = GetMesh() ? (float)GetMesh()->Bounds.GetBox().Min.Z : Feet;
-	return FString::Printf(TEXT("%s|%d|%d|%.0f|%s|%d|%d|%d|%d|%d|%d|%.0f|%.0f|%.0f|%s"), RDL29yKindName(B29.Kind), (int32)B29.bBuried, (int32)IsHidden(),
+	return FString::Printf(TEXT("%s|%d|%d|%.0f|%s|%d|%d|%d|%d|%d|%d|%.0f|%.0f|%.0f|%s|%d|%d"), RDL29yKindName(B29.Kind), (int32)B29.bBuried, (int32)IsHidden(),
 		B29.Lift, *B29.Role.ToString(), B29.Phase, B29.Blinks, B29.Charges, B29.Swoops, B29.Rises, (int32)bAggro, Bottom - Feet, B29.MaxLift, B29.MinLiftDive,
-		*CombatBranch.ToString());
+		*CombatBranch.ToString(), B29.ChargeBlows, B29.ChargeSpent);
 }
