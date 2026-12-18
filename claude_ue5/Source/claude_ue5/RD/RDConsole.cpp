@@ -26,12 +26,21 @@
 #include "Misc/Paths.h"
 #include "ImageCore.h"
 #include "ImageUtils.h"
+#include "Fonts/FontMeasure.h"
+#include "Rendering/SlateRenderer.h"
+
+// (the list of 2026-12-17: "the console's long lines do not appear to wrap, like the list of biomes")
+static TAutoConsoleVariable<int32> CVarRDConsoleWrap29(TEXT("rd.ConsoleWrap29"), 1,
+	TEXT("The game's console wraps a line longer than its width onto the rows under it (the list of 2026-12-17): 1 on, 0 one row a line, cut at the edge as before."));
+// (the rows' font and their margins left and right: the view's padding 14 + 14)
+static FSlateFontInfo RDConRowFont() { return FCoreStyle::GetDefaultFontStyle("Mono", 11); }
+static constexpr float RDConPadX = 28.f;
 
 // (on in a Shipping game, which has no engine console; elsewhere the engine's console has the key)
 static TAutoConsoleVariable<int32> CVarRDGameConsole(TEXT("rd.GameConsole"), ALLOW_CONSOLE ? 0 : 1,
 	TEXT("The game's own console, opened with the console key (`): 1 on, 0 off. On in a Shipping game, which has no engine console; elsewhere the engine's console has the key and this is for testing."));
 
-static const TCHAR* const RDConHelp = TEXT("` or Esc closes   Tab completes a name   Up / Down the lines before   PageUp / PageDown scroll   help lists the game's commands");
+static const TCHAR* const RDConHelp = TEXT("` or Esc closes   Tab completes a name   Up / Down the lines before   PageUp / PageDown scroll   help lists the game's commands   help <name> its help");
 
 /** what a command prints, line by line */
 class FRDConsoleOut : public FOutputDevice
@@ -65,7 +74,7 @@ public:
 	void Construct(const FArguments& A)
 	{
 		const TWeakObjectPtr<URDConsole> W = A._Owner;
-		const FSlateFontInfo Mono = FCoreStyle::GetDefaultFontStyle("Mono", 11);
+		const FSlateFontInfo Mono = RDConRowFont();
 		const FSlateFontInfo Typed = FCoreStyle::GetDefaultFontStyle("Mono", 12);
 		const FLinearColor Gold(1.f, 0.78f, 0.36f), Pale(0.86f, 0.87f, 0.84f);
 		TSharedRef<SVerticalBox> Rows = SNew(SVerticalBox);
@@ -262,15 +271,108 @@ void URDConsole::Add(const FString& Text)
 {
 	Lines.Add(Text);
 	if (Lines.Num() > 400) Lines.RemoveAt(0, Lines.Num() - 400);
+	++LinesVer;
+}
+
+int32 URDConsole::GetColumns() const
+{
+	if (CVarRDConsoleWrap29.GetValueOnGameThread() == 0) return 100000;
+	float W = 0.f;
+	if (Root.IsValid()) W = Root->GetTickSpaceGeometry().GetLocalSize().X - RDConPadX;
+	if (W <= 50.f) W = 1280.f - RDConPadX;          // (not laid out yet: the smallest window the game opens)
+	float Ch = 7.f;
+	if (FSlateApplication::IsInitialized() && FSlateApplication::Get().GetRenderer())
+	{
+		const TSharedRef<FSlateFontMeasure> M = FSlateApplication::Get().GetRenderer()->GetFontMeasureService();
+		Ch = FMath::Max(1.f, (float)M->Measure(TEXT("MMMMMMMMMMMMMMMMMMMM"), RDConRowFont()).X / 20.f);
+	}
+	return FMath::Max(20, FMath::FloorToInt(W / Ch) - 1);
+}
+
+void URDConsole::Rewrap() const
+{
+	const int32 Cols = GetColumns();
+	if (ShownVer == LinesVer && ShownCols == Cols) return;
+	ShownVer = LinesVer; ShownCols = Cols;
+	Shown.Reset(); ShownTyped.Reset();
+	for (const FString& L : Lines)
+	{
+		const bool bTyped = L.StartsWith(TEXT("> "));
+		if (L.Len() <= Cols) { Shown.Add(L); ShownTyped.Add(bTyped); continue; }
+		// (a continuation is indented under the line's own text: its leading spaces and two more; broken at the last space, a
+		// word longer than the row cut where it must)
+		int32 Lead = 0; while (Lead < L.Len() && L[Lead] == TEXT(' ')) ++Lead;
+		const FString Indent = FString::ChrN(FMath::Min(Lead + (bTyped ? 2 : 2), Cols / 3), TEXT(' '));
+		FString Rest = L; bool bFirst = true;
+		while (!Rest.IsEmpty())
+		{
+			const int32 Room = bFirst ? Cols : Cols - Indent.Len();
+			if (Rest.Len() <= Room) { Shown.Add(bFirst ? Rest : Indent + Rest); ShownTyped.Add(bTyped); break; }
+			int32 Cut = Room;
+			for (int32 i = Room; i > Room / 2; --i) if (Rest[i] == TEXT(' ')) { Cut = i; break; }
+			Shown.Add(bFirst ? Rest.Left(Cut) : Indent + Rest.Left(Cut)); ShownTyped.Add(bTyped);
+			Rest = Rest.Mid(Cut).TrimStart();
+			bFirst = false;
+		}
+	}
 }
 
 FString URDConsole::RowText(int32 Row) const
 {
-	const int32 I = Lines.Num() - Back - Rows + Row;
-	return Lines.IsValidIndex(I) ? Lines[I] : FString();
+	Rewrap();
+	const int32 I = Shown.Num() - Back - Rows + Row;
+	return Shown.IsValidIndex(I) ? Shown[I] : FString();
 }
 
-bool URDConsole::RowIsTyped(int32 Row) const { return RowText(Row).StartsWith(TEXT("> ")); }
+bool URDConsole::RowIsTyped(int32 Row) const
+{
+	Rewrap();
+	const int32 I = Shown.Num() - Back - Rows + Row;
+	return ShownTyped.IsValidIndex(I) && ShownTyped[I];
+}
+
+FVector2D URDConsole::MeasureRows()
+{
+	Rewrap();
+	float Widest = 0.f;
+	if (FSlateApplication::IsInitialized() && FSlateApplication::Get().GetRenderer())
+	{
+		const TSharedRef<FSlateFontMeasure> M = FSlateApplication::Get().GetRenderer()->GetFontMeasureService();
+		for (const FString& S : Shown) Widest = FMath::Max(Widest, (float)M->Measure(S, RDConRowFont()).X);
+	}
+	const float Avail = Root.IsValid() ? Root->GetTickSpaceGeometry().GetLocalSize().X - RDConPadX : 0.f;
+	return FVector2D(Widest, Avail);
+}
+
+FString URDConsole::HelpFor(const FString& InName) const
+{
+	const FString Name = InName.TrimStartAndEnd();
+	TArray<FString> Out;
+	if (IConsoleObject* Obj = IConsoleManager::Get().FindConsoleObject(*Name))
+	{
+		const IConsoleVariable* V = Obj->AsVariable();
+		Out.Add(V ? FString::Printf(TEXT("%s = %s"), *Name, *V->GetString()) : FString::Printf(TEXT("%s (a command)"), *Name));
+		TArray<FString> H; FString(Obj->GetHelp()).ParseIntoArrayLines(H, false);
+		if (H.Num() == 0) Out.Add(TEXT("  (it has no help text)"));
+		for (const FString& L : H) Out.Add(TEXT("  ") + L.TrimEnd());
+		return FString::Join(Out, TEXT("\n"));
+	}
+	// (not a console object: the names that contain it)
+	TArray<FString> Near;
+	IConsoleManager::Get().ForEachConsoleObjectThatContains(FConsoleObjectVisitor::CreateLambda([&Near](const TCHAR* N, IConsoleObject* O)
+	{
+		if (O && !O->TestFlags(ECVF_Unregistered)) Near.Add(N);
+	}), *Name);
+	Near.Sort();
+	Out.Add(FString::Printf(TEXT("No console variable or command is named %s (an engine command without a name in the console's list has no help here)."), *Name));
+	if (Near.Num())
+	{
+		Out.Add(FString::Printf(TEXT("%d names contain it:"), Near.Num()));
+		for (int32 i = 0; i < FMath::Min(Near.Num(), 10); ++i) Out.Add(TEXT("  ") + Near[i]);
+		if (Near.Num() > 10) Out.Add(FString::Printf(TEXT("  ... and %d more"), Near.Num() - 10));
+	}
+	return FString::Join(Out, TEXT("\n"));
+}
 
 FString URDConsole::GetInputText() const { return Box.IsValid() ? Box->GetText().ToString() : FString(); }
 
@@ -294,7 +396,7 @@ bool URDConsole::OnBoxKey(const FKeyEvent& E)
 	if (K == EKeys::Up) { Recall(1); return true; }
 	if (K == EKeys::Down) { Recall(-1); return true; }
 	if (K == EKeys::Tab) { Complete(); return true; }
-	if (K == EKeys::PageUp) { Back = FMath::Clamp(Back + Rows / 2, 0, FMath::Max(0, Lines.Num() - Rows)); return true; }
+	if (K == EKeys::PageUp) { Rewrap(); Back = FMath::Clamp(Back + Rows / 2, 0, FMath::Max(0, Shown.Num() - Rows)); return true; }
 	if (K == EKeys::PageDown) { Back = FMath::Max(0, Back - Rows / 2); return true; }
 	return false;
 }
@@ -352,14 +454,18 @@ FString URDConsole::Run(const FString& InLine)
 	if (History.Num() > 50) History.RemoveAt(0);
 	HistoryAt = -1; Back = 0;
 	FString Out;
-	if (Line.Equals(TEXT("clear"), ESearchCase::IgnoreCase) || Line.Equals(TEXT("cls"), ESearchCase::IgnoreCase)) { Lines.Reset(); return Out; }
-	if (Line.Equals(TEXT("help"), ESearchCase::IgnoreCase) || Line == TEXT("?"))
+	if (Line.Equals(TEXT("clear"), ESearchCase::IgnoreCase) || Line.Equals(TEXT("cls"), ESearchCase::IgnoreCase)) { Lines.Reset(); ++LinesVer; return Out; }
+	// (the list of 2026-12-17: "typing in help <console command> will give you the help text for it")
+	FString HelpName;
+	if ((Line.StartsWith(TEXT("help "), ESearchCase::IgnoreCase) || Line.StartsWith(TEXT("? "))) && Line.Split(TEXT(" "), nullptr, &HelpName))
+		Out = HelpFor(HelpName);
+	else if (Line.Equals(TEXT("help"), ESearchCase::IgnoreCase) || Line == TEXT("?"))
 	{
 		TArray<FString> Own;
 		IConsoleManager::Get().ForEachConsoleObjectThatStartsWith(FConsoleObjectVisitor::CreateLambda([&Own](const TCHAR* Name, IConsoleObject* Obj)
 		{
 			if (!Obj || Obj->TestFlags(ECVF_Unregistered)) return;
-			// (its first sentence: the rows do not wrap)
+			// (its first sentence: help <name> gives the whole)
 			FString Help = Obj->GetHelp(); int32 Nl; if (Help.FindChar(TEXT('\n'), Nl)) Help.LeftInline(Nl);
 			const int32 Dot = Help.Find(TEXT(". ")); if (Dot > 0) Help.LeftInline(Dot + 1);
 			const IConsoleVariable* V = Obj->AsVariable();
@@ -367,7 +473,7 @@ FString URDConsole::Run(const FString& InLine)
 		}), TEXT("rd."));
 		Own.Sort();
 		Out = TEXT("The game's commands (a name alone shows its value, a name and a value sets it):\n") + FString::Join(Own, TEXT("\n"))
-			+ TEXT("\n  help, clear    this list; empty the console\nThe engine's console variables are read and set the same way (t.MaxFPS 60).");
+			+ TEXT("\n  help, clear    this list; empty the console\n  help <name>    the whole help of a game or engine variable or command\nThe engine's console variables are read and set the same way (t.MaxFPS 60).");
 	}
 	else
 	{
@@ -527,6 +633,14 @@ void URDConsole::TickSelfTest()
 		SendChars(TEXT("help")); SendKey(EKeys::Enter);
 		const FString H1 = LineAfter(TEXT("help"), TEXT("  rd.WildRunSpeed")), H2 = LineAfter(TEXT("help"), TEXT("  rd.GameConsole"));
 		Check(TEXT("help"), !H1.IsEmpty() && !H2.IsEmpty(), FString::Printf(TEXT("\"%s\" / \"%s\""), *H1.TrimStartAndEnd(), *H2.TrimStartAndEnd()));
+		// (the list of 2026-12-17: help <name>, and a long line wrapped inside the console's width)
+		SendChars(TEXT("help rd.GameConsole")); SendKey(EKeys::Enter);
+		const FString HN = LineAfter(TEXT("help rd.GameConsole"), TEXT("  The game's own console"));
+		Check(TEXT("help_name"), !HN.IsEmpty(), FString::Printf(TEXT("\"%s\""), *HN.TrimStartAndEnd()));
+		FString Long; for (int32 i = 0; i < 40; ++i) Long += FString::Printf(TEXT("word%02d "), i);
+		Add(TEXT("long: ") + Long);
+		const FVector2D WA = MeasureRows();
+		Check(TEXT("wraps"), WA.Y > 0.f && WA.X <= WA.Y + 1.f, FString::Printf(TEXT("the widest row %.0f of %.0f, %d columns"), WA.X, WA.Y, GetColumns()));
 		Next(0.5);
 		return;
 	}
