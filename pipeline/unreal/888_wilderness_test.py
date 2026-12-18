@@ -16050,8 +16050,13 @@ def mtp29_landing(mx, my):
 
 
 def mtp29_bad(L, tol):
-    """what is wrong with a landing (empty: none): farther than tol from the mark, in water, swimming, off the ground by more than 1 m"""
+    """what is wrong with a landing (empty: none): farther than tol from the mark, in water, swimming, off the ground by more than 1 m.
+    Where nothing round the mark was ground she could stand on (a lookout on a peak), the teleport searched farther and says how far in
+    the record's last field: the limit is that distance and 5 m (the nearest standable ground is the right landing there)"""
     why = []
+    tp = str(G["gen"].get_last_map_tp29()).split("|")
+    searched = float(tp[8]) if len(tp) >= 9 and tp[8] else 0.0
+    if searched > 0.0: tol = max(tol, searched + 5.0); L["searched_m"] = searched
     if L["off_m"] > tol: why.append(f"off {L['off_m']} m (limit {tol})")
     if L["water"] != 0 or L["swimming"]: why.append("in water")
     if L["feet_over_ground_m"] is None or abs(L["feet_over_ground_m"]) > 1.0: why.append(f"feet over the ground traced {L['feet_over_ground_m']} m")
