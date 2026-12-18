@@ -7147,6 +7147,115 @@ private:
 	float WaterFxClock29 = 0.f;
 	bool bHorseWet29 = false;
 	FVector HorseWas29 = FVector::ZeroVector;
+
+public:
+	// ================================================================================================ the list of 2026-12-17, PR 12 (RDList29k.cpp)
+	// the peaks alive (rd.Peaks29; 978 peaks writes the assets): in PeaksBiomes29 ("mountains and peaks", "mountains"), near her and in
+	// her view only (a cone of PeaksViewHalf29 either side of the camera's way, within PeaksReach29; none behind her): blowing snow off
+	// the ridges, crow flocks circling the crags, a lone soaring bird, mountain goats on the ledges, a pair of wolves, gusts heard
+	/** the systems and the meshes: the snow blown off a ridge (a Niagara system), a flock over a crag (NS_Crows_01), the soaring bird (a
+	 *  static or skeletal mesh; none: no bird, said once in the log) and its glide clip (a skeletal one's), the gusts' sound set (a key of
+	 *  Sounds), the wild animals' kinds (WildFauna) for the goats and the wolves, the biomes by name (the first two are read) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") TObjectPtr<UNiagaraSystem> PeaksSnowFx29 = nullptr;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") TObjectPtr<UNiagaraSystem> PeaksCrowsFx29 = nullptr;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29", meta = (AllowedClasses = "/Script/Engine.StaticMesh,/Script/Engine.SkeletalMesh")) TObjectPtr<UObject> PeaksEagleMesh29 = nullptr;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") TObjectPtr<UAnimationAsset> PeaksEagleAnim29 = nullptr;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") FName PeaksGustSet29 = TEXT("Env.Gust29");
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") FName PeaksGoatKind29 = TEXT("Goat");
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") FName PeaksWolfKind29 = TEXT("Wolf");
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") TArray<FString> PeaksBiomes29 = { TEXT("mountains and peaks"), TEXT("mountains") };
+	/** the numbers: the view's reach (m) and half angle (degrees), how much wider a live thing may stray before it goes (degrees), the
+	 *  share of the peaks' biomes at her place that brings them (they go under 0.6 of it), the ground's cells (m) and how many a worker
+	 *  classifies at once; the caps; the snow's and the flocks' least distance from her (m) and scales, the flock's height over its crag's
+	 *  top (m); a ledge's or a gentle cell's chance of a herd or a pack, the herd's distances (m); the bird's height over its high ground,
+	 *  its circle (m), speed (m/s), bank and its mesh's turn (degrees) and scale; the gusts' wait (s) and volume */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") float PeaksReach29 = 400.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") float PeaksViewHalf29 = 50.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") float PeaksKeepMore29 = 30.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") float PeaksShareIn29 = 0.5f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") float PeaksCellM29 = 50.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") int32 PeaksCellBatch29 = 64;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") int32 PeaksSnowMax29 = 4;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") int32 PeaksCrowsMax29 = 2;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") float PeaksSnowMinM29 = 25.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") float PeaksCrowsMinM29 = 60.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") float PeaksSnowScale29 = 1.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") float PeaksCrowsScale29 = 1.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") float PeaksCrowsUp29 = 18.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") float PeaksGoatChance29 = 0.8f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") float PeaksWolfChance29 = 0.35f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") FVector2D PeaksHerdM29 = FVector2D(50.f, 320.f);
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") float PeaksEagleUp29 = 45.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") float PeaksEagleRadius29 = 60.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") float PeaksEagleSpeed29 = 14.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") float PeaksEagleBank29 = 18.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") float PeaksEagleYaw29 = 0.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") float PeaksEagleScale29 = 1.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") FVector2D PeaksGustWait29 = FVector2D(6.f, 14.f);
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") float PeaksGustVolume29 = 0.8f;
+	/** the snow of our own (978 peaks makes the material): plumes of camera-facing puffs streaming off a ridge along the high wind, one
+	 *  instanced component of quads (PeaksSnowPuffMesh29: a 100 cm plane facing +Z, the engine's) moved each frame; PeaksSnowMode29 0
+	 *  the Niagara system when one is set, else the plumes; 1 the plumes always; 2 the Niagara system only. A plume: PeaksPuffsPerPlume29
+	 *  puffs, each living PeaksPuffLife29 s, carried PeaksPuffSpeed29 m/s (at a middling wind; 0.6 to 1.4 times by the sky's), rising
+	 *  PeaksPuffRise29 m and spreading PeaksPuffSpread29 m sideways over its life, growing from PeaksPuffSize29.X to .Y m; the material's
+	 *  instance data 0 its opacity, its "Light" the daylight. The bird's wingbeats: PeaksEagleFlap29 (a skeletal bird's) two beats
+	 *  every PeaksFlapWait29 s, the glide between */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") TObjectPtr<UMaterialInterface> PeaksSnowPuffMaterial29 = nullptr;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") TObjectPtr<UStaticMesh> PeaksSnowPuffMesh29 = nullptr;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") int32 PeaksSnowMode29 = 0;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") int32 PeaksPuffsPerPlume29 = 14;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") float PeaksPuffLife29 = 4.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") float PeaksPuffSpeed29 = 7.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") float PeaksPuffRise29 = 2.5f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") float PeaksPuffSpread29 = 5.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") FVector2D PeaksPuffSize29 = FVector2D(2.5f, 9.f);
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") TObjectPtr<UAnimationAsset> PeaksEagleFlap29 = nullptr;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") FVector2D PeaksFlapWait29 = FVector2D(9.f, 20.f);
+	/** every wild tick (TickWild11): the bird's glide each frame; the rest every 0.5 s (the ground's cells classified on a worker) */
+	void TickPeaks29(float Dt, const FVector& Her);
+	/** everything laid taken away (rd.Peaks29 0, out of the peaks, WildDropAll) */
+	void DropPeaks29(const TCHAR* Why);
+	/** tests: "switch|<rd.Peaks29>|<in>|<share>|<biome>", "sys|<use>|<asset or set>|<there>", "view|<eye x>|<y>|<z>|<yaw>|<half>|<reach m>",
+	 *  "thing|<kind>|<x>|<y>|<z>|<d m>|<in view>|<live>|<angle from the view's way>" for every snow, crows, goat, wolf and eagle,
+	 *  "count|<kind>|<live>|<in view>", "made|<kind>|<n>", "cand|<kind>|<n>" (the last look's candidates in view, before the caps),
+	 *  "cells|<kept>|<ridges>|<crags>|<ledges>|<gentle>|<in flight>|<classified>", "gusts|<n>|<next in s>",
+	 *  "eagle|<on>|<cx>|<cy>|<cz>|<radius m>|<said none>|<flapping>", "puffs|<plumes>|<instances>|<mode>|<plumes used>" (a plume's
+	 *  "thing|snow" line stands at its middle: half its puffs' way downwind) */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") TArray<FString> GetPeaks29Lines() const;
+	/** tests: a stand on high ground of the peaks within RadiusM of a point (m), its share at least MinShare, gentle under her, high over
+	 *  its 60 m round, with the most kinds of the cells (ridges, crags, ledges) within the reach in one view: "ok|<x>|<y>|<h>|<share>|<over
+	 *  its round m>|<ridges>|<crags>|<ledges>|<yaw>|<ridges in view>|<crags in view>|<ledges in view>|<looked>", or "none|<looked>" */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List29") FString FindPeaks29Stand(float Xm, float Ym, float RadiusM, float MinShare) const;
+	/** a cell of the peaks' ground (PeaksCellM29 a side): its point (m), height (m), the highest within 30 m, the peaks' share, and what
+	 *  it is (1 a ridge, 2 a crag, 4 a ledge, 8 gentle ground) */
+	struct FRDPeakCell29 { FVector2D P = FVector2D::ZeroVector; float H = 0.f, Top = 0.f, Share = 0.f; uint8 Flags = 0; };
+private:
+	TMap<FIntPoint, FRDPeakCell29> PeaksCells29;
+	TSharedPtr<struct FRDPeaksBatch29, ESPMode::ThreadSafe> PeaksBatch29;          // (the cells a worker classifies: RDList29k.cpp)
+	const void* PeaksWorld29 = nullptr;
+	UPROPERTY(Transient) TArray<TObjectPtr<class UNiagaraComponent>> PeaksFxPool29;
+	TArray<FIntPoint> PeaksFxCell29;
+	TArray<uint8> PeaksFxKind29;          // (0 free, 1 snow, 2 crows)
+	UPROPERTY(Transient) TObjectPtr<class USceneComponent> PeaksEagleComp29;
+	TArray<TWeakObjectPtr<class ARDWildAnimal>> PeaksGoats29, PeaksWolves29;
+	FIntPoint PeaksGoatCell29 = FIntPoint(MIN_int32, MIN_int32), PeaksWolfCell29 = FIntPoint(MIN_int32, MIN_int32);
+	FVector PeaksGoatAt29 = FVector::ZeroVector, PeaksWolfAt29 = FVector::ZeroVector, PeaksEagleC29 = FVector::ZeroVector;
+	TMap<FName, int32> PeaksMade29, PeaksCand29;
+	float PeaksClock29 = 0.f, PeaksGustAt29 = -1.f, PeaksShare29 = 0.f, PeaksEagleA29 = 0.f, PeaksEagleR29 = 60.f;
+	int32 PeaksGusts29 = 0, PeaksClassified29 = 0, PeaksHerdN29 = 0;
+	bool bPeaksIn29 = false, bPeaksLive29 = false, bPeaksEagleOn29 = false, bPeaksEagleSaid29 = false, bPeaksGustSaid29 = false, bPeaksKindSaid29 = false;
+	FString PeaksBiomeAt29;
+	/** a plume of the snow of our own: its ridge's cell, where it leaves the ridge, when it began, its draw */
+	struct FRDPeakPlume29 { FIntPoint Cell = FIntPoint::ZeroValue; FVector Base = FVector::ZeroVector; float Born = 0.f; uint32 Seed = 0; };
+	TArray<FRDPeakPlume29> PeaksPlumes29;
+	UPROPERTY(Transient) TObjectPtr<class UInstancedStaticMeshComponent> PeaksPuffIsm29;
+	UPROPERTY(Transient) TObjectPtr<class UMaterialInstanceDynamic> PeaksPuffMid29;
+	int32 PeaksPuffInst29 = 0;
+	float PeaksFlapAt29 = -1.f, PeaksFlapUntil29 = -1.f;
+	/** each frame: every plume's puffs placed, facing the camera */
+	void TickPeakPuffs29(float Now);
+	/** a plume's middle (half its puffs' way downwind, half their rise) */
+	FVector PeakPlumeMid29(const FRDPeakPlume29& P) const;
 };
 
 /** the list of 2026-12-09, PR 3 (RDList26c.cpp): a town torch's light (tagged by AddTorch, or in a build saved before it by its colour and

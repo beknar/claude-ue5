@@ -807,6 +807,7 @@ void ARDDungeonGenerator::WildDropAll()
 	for (auto& Kv : WildChunks) if (Kv.Value) Kv.Value->Destroy();
 	DropWildSigns14();
 	DropWaystonesAndPosts15();          // (the list of 2026-11-20's sixteenth phase: the waystones and crossroads posts laid (PR #108's review))
+	DropPeaks29(TEXT("WildDropAll"));          // (the list of 2026-12-17, PR 12: the peaks' snow, birds and herds, RDList29k.cpp)
 	WildDropped += WildChunks.Num();
 	WildChunks.Reset(); WildKept.Reset(); WildBuilding.Reset();
 }

@@ -171,3 +171,7 @@ claude_ue5/SourceArt/list26/tex26/
 # the list of 2026-12-17, PR 17: the blunt hits converted by rdc_sound_prep.py (SourceArt/list29/blunt29.json; library sounds) and the flails' FBX (pipeline/blender_numpy/flail29.py)
 claude_ue5/SourceArt/list29/audio_blunt29/
 claude_ue5/SourceArt/list29/flail29/
+# the peaks' eagle's FBX (pipeline/blender_numpy/eagle29.py; its measures, eagle29.json, beside the folder) and the gusts converted
+# by rdc_sound_prep.py from SourceArt/list29/peaks29_sounds.json (the list of 2026-12-17, PR 12)
+claude_ue5/SourceArt/list29/eagle29/
+claude_ue5/SourceArt/list29/audio_peaks29/
