@@ -59,7 +59,7 @@ bool RDThatchFarOwns27(const UPointLightComponent* L)
 
 void ARDDungeonGenerator::ThatchFar27(ARDSection* S, const FVector& Cam, bool bLodOn)
 {
-	const int32 Mode = FMath::Clamp(CVarRDThatchFar27.GetValueOnGameThread(), 0, 2);
+	const int32 Mode = Shimmer29On() ? 0 : FMath::Clamp(CVarRDThatchFar27.GetValueOnGameThread(), 0, 2);          // (the list of 2026-12-17, PR 7: rd.Shimmer29 takes the thatch with the rest, RDList29f.cpp)
 	const int32 Seen = TownLights16.Num() * 8 + (TownLodTorch26 & 7);
 	const bool bRegather = S != ThatchFarFor27.Get() || Seen != ThatchFarSeen27;
 	if (bRegather || Mode != ThatchFarApplied27)
