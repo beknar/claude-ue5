@@ -15999,3 +15999,474 @@ def step_pcg28():
 
 
 STEPS["pcg28"] = step_pcg28
+
+
+# ================================================================================================ the list of 2026-12-17's PR 3: floating plants, logs, the croft
+F29_BIOMES = ("plains", "arctic regions", "grasslands")
+F29_INFO = ("float", "wpo", "seat", "logs", "croft", "masters", "master_comps", "master_wpo_on", "seated_coarse", "seats", "moved", "log_shape",
+            "log_boxed", "boxes", "places")
+
+
+def f29_num(v):
+    try: return float(v) if "." in v else int(v)
+    except ValueError: return v
+
+
+def f29_info():
+    """GetWildFloat29Info: the switches, the masters' components and how many draw an offset, the chunks seated coarse, the logs made solid"""
+    p = str(G["gen"].get_wild_float29_info()).split("|")
+    return {k: f29_num(v) for k, v in zip(F29_INFO, p)}
+
+
+def f29_plants(kinds, r_m, n=3000):
+    """GetWildPlants29: its summary and the nearest n plants of the kinds asked, each against the ground its chunk draws"""
+    summ, rows = {}, []
+    for ln in G["gen"].get_wild_plants29(kinds, r_m, n):
+        p = str(ln).split("|")
+        if p[0] == "sum" and len(p) >= 11:
+            ks = ("n", "over15", "over50", "max_gap", "over15_ev1", "over15_ev2", "over15_ev4", "n_ev1", "n_ev2", "n_ev4")
+            summ = {k: f29_num(v) for k, v in zip(ks, p[1:])}
+        elif p[0] == "pl" and len(p) >= 16:
+            rows.append({"mesh": p[1], "kind": p[2], "base": p[3], "x": float(p[4]), "y": float(p[5]), "z": float(p[6]), "bottom": float(p[7]),
+                         "top": float(p[8]), "drawn": float(p[9]), "fine": float(p[10]), "gap": float(p[11]), "ev": int(p[12]), "wpo": p[13] == "1",
+                         "master": p[14] == "1", "m": float(p[15])})
+    return summ, rows
+
+
+def f29_lod_settle(sec=40):
+    """the chunks' levels of detail settled round her (no ground swap in flight for 2 s)"""
+    t0 = time.time(); calm = 0
+    while time.time() - t0 < sec:
+        try: busy = int(str(G["gen"].get_wild_lod16()).split("|")[1]) != 0
+        except Exception: busy = False
+        calm = 0 if busy else calm + 1
+        if calm >= 12: break
+        yield
+    yield from rwait(1.0)
+
+
+def f29_leaves(show):
+    """the leaves blown round her (the generator's WildLeavesFx, a Niagara component on the generator or on her) shown or hidden; how many"""
+    g = G["gen"]; n = 0
+    try: fx = g.get_editor_property("wild_leaves_fx")
+    except Exception: fx = None
+    if not fx: return 0
+    try: cam = G["pc"].get_editor_property("player_camera_manager")
+    except Exception: cam = None
+    for a in (g, G["pawn"], cam):
+        if a is None: continue
+        try:
+            for c in a.get_components_by_class(unreal.NiagaraComponent):
+                if c.get_asset() == fx: c.set_visibility(bool(show), True); n += 1
+        except Exception: pass
+    return n
+
+
+def f29_diff(a, b):
+    return None if a is None or b is None else (abs(a[0] - b[0]) + abs(a[1] - b[1]) + abs(a[2] - b[2])) / 3.0
+
+
+def f29_air(fp_plants, fp_ground, pts):
+    """the points over the bushes' tops (in the air) where the plants' picture differs from the ground's (something of a plant drawn there)"""
+    if not fp_plants or not fp_ground or not pts: return None
+    kt = kit(); A = kt.rgb_points(fp_plants, pts)[0]; B = kt.rgb_points(fp_ground, pts)[0]
+    d = [f29_diff(a, b) for a, b in zip(A, B)]
+    d = [x for x in d if x is not None]
+    return {"points": len(d), "drawn": sum(1 for x in d if x > 24.0), "mean": round(sum(d) / max(len(d), 1), 2)}
+
+
+def f29_specks(fp_plants, fp_ground):
+    """over the picture's upper part (a grid of 64 x 20 points): where the ground's picture (plants hidden) is the sky (base colour black),
+    the points the plants' picture draws something (the specks); and the sky's share"""
+    if not fp_plants or not fp_ground: return None
+    pts = [((i + 0.5) / 64.0, 0.03 + 0.42 * (j + 0.5) / 20.0) for j in range(20) for i in range(64)]
+    kt = kit(); A = kt.rgb_points(fp_plants, pts)[0]; B = kt.rgb_points(fp_ground, pts)[0]
+    sky = sp = 0
+    for a, b in zip(A, B):
+        if a is None or b is None: continue
+        if (b[0] + b[1] + b[2]) / 3.0 < 4.0:
+            sky += 1
+            if (a[0] + a[1] + a[2]) / 3.0 > 12.0: sp += 1
+    return {"sky_points": sky, "sky_share": round(sky / float(len(pts)), 3), "specks": sp}
+
+
+def f29_pictures(b_, tag, view_yaw, pitch, still):
+    """the plants' picture twice (1.5 s apart: an offset that moves is caught in one or the other) and the ground's (the plants hidden), of the
+    base colour buffer taken still; their paths"""
+    G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=pitch, yaw=view_yaw)); yield from rwait(1.5)
+    out = {}
+    yield from w28_still(True, still)
+    try:
+        out["plants"] = yield from shot_wait13(f"f29_{b_}_{tag}_plants")
+        yield from rwait(1.5)
+        out["plants2"] = yield from shot_wait13(f"f29_{b_}_{tag}_plants2")
+        g28_plants(False)
+        try: out["ground"] = yield from shot_wait13(f"f29_{b_}_{tag}_ground")
+        finally: g28_plants(True)
+    finally:
+        w28_still_off(still)
+    return out
+
+
+def step_float29():
+    """the list of 2026-12-17's PR 3 (RD/RDList29b.cpp, rd.Float29): "red bushes floating in the plains, the arctic and the grasslands ...
+    moving from the ground to the air" and the green specks in the sky. In each of the three biomes (find_biome_point) at noon in fair weather,
+    she standing still, the chunks made round her and their levels of detail settled:
+      the seats: GetWildPlants29 measures every bush within 700 m (the chunks drawn every 2nd and 4th vertex among them) on its instance: its
+                 box's lowest bottom corner over the ground its chunk draws under it (the gap); with rd.Float29Seat 1 and then 0 (the plants
+                 moved back onto the 2 m ground at once); trees and rocks recorded too;
+      the offset: the plants of rd.Float29Masters' materials (MM_Foliage: the bearberry) 6 to 35 m off: the camera toward the most of them,
+                 the base colour buffer taken still with the plants (twice) and hidden, with rd.Float29Wpo 1 and 0: at three points over each
+                 bush's top (30, 100, 200 cm) is a plant drawn where the ground's picture has none;
+      the specks: the camera 6 degrees up toward the horizon, the same pictures: the sky's points (black in the base colour with the plants
+                 hidden) where the plants' picture draws something; with Wpo 1, Wpo 0, and Wpo 0 with the leaves' effect hidden.
+    A lit picture each way for the eye. Ok: in each biome found, with the seats on, bushes with a gap over 15 cm at most 2 or 0.2 % of them;
+    with the seats on no more than with them off on the coarse chunks; the offset's points drawn in the air with Wpo 1 no more than with 0, and
+    the master components drawing no offset with Wpo 1 (GetWildFloat29Info); the specks with Wpo 1 no more than with 0. Each cause is said
+    shown or NOT SHOWN (its fault seen with its switch 0). The switches, the hour, the weather and her place are put back"""
+    g = G["gen"]; res = {"biomes": {}}; ok = False; quiet(True); still = {}
+    hour0 = g.get_town_hour(); start = G["pawn"].get_actor_location(); hud = G["pc"].get_hud(); rot0 = G["pc"].get_control_rotation()
+    weather0 = g.get_weather(); held0 = g.get_editor_property("weather_held")
+    sw0 = {k: unreal.SystemLibrary.get_console_variable_int_value(k) for k in ("rd.Float29", "rd.Float29Wpo", "rd.Float29Seat")}
+    try:
+        yield from wait_ready(90)
+        g.set_town_hour(12.0); g.set_weather(1, True)
+        q27_cvar("rd.Float29", 1); q27_cvar("rd.Float29Wpo", 1); q27_cvar("rd.Float29Seat", 1)
+        res["info"] = f29_info()
+        for bn in F29_BIOMES:
+            bl = {}; res["biomes"][bn] = bl; b_ = bn.replace(" ", "_")
+            pt = find_biome_point(bn)
+            if not pt: bl["error"] = "not found"; continue
+            bl["at_m"] = [round(pt[0]), round(pt[1])]
+            q27_cvar("rd.Float29Wpo", 1); q27_cvar("rd.Float29Seat", 1)
+            yield from l28_put(pt); yield from f29_lod_settle()
+            G["pawn"].get_movement_component().stop_movement_immediately()
+            bl["info_on"] = f29_info()
+            # ---- the seats, on then off (moved back at once by the switch)
+            for sw in (1, 0):
+                q27_cvar("rd.Float29Seat", sw); yield from rwait(1.0)
+                bl[f"bush_{sw}"] = f29_plants("bush", 700.0, 0)[0]
+                bl[f"tree_rock_{sw}"] = f29_plants("tree,rock", 700.0, 0)[0]
+                bl[f"info_seat_{sw}"] = f29_info()
+            q27_cvar("rd.Float29Seat", 1); yield from rwait(1.0)
+            worst = sorted(f29_plants("bush", 700.0, 4000)[1], key=lambda r_: -r_["gap"])[:8]
+            bl["worst_on"] = [{k: r_[k] for k in ("mesh", "gap", "ev", "m")} for r_ in worst]
+            # ---- the offset: the masters' bushes near her
+            _, rows = f29_plants("master", 40.0, 3000)
+            near = [r_ for r_ in rows if 6.0 <= r_["m"] <= 35.0]
+            bl["master_near"] = len(near); bl["master_meshes"] = sorted({r_["mesh"] for r_ in near})[:12]
+            bl["master_bases"] = sorted({r_["base"] for r_ in rows})[:6]
+            G["pawn"].set_actor_hidden_in_game(True); hud.set_editor_property("show_hud", False)
+            try:
+                view = 0.0
+                if near:
+                    best = (-1, 0.0)
+                    for yaw in range(0, 360, 30):
+                        G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-10.0, yaw=float(yaw))); yield from rwait(0.3)
+                        n_ = sum(1 for q in bl28_project([V(r_["x"], r_["y"], r_["top"]) for r_ in near[:600]]) if q)
+                        if n_ > best[0]: best = (n_, float(yaw))
+                    view = best[1]; bl["yaw"] = view; bl["tops_in_view"] = best[0]
+                    G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-10.0, yaw=view)); yield from rwait(0.8)
+                    air_pts = [q for r_ in near[:600] for q in bl28_project([V(r_["x"], r_["y"], r_["top"] + dz) for dz in (30.0, 100.0, 200.0)]) if q]
+                    bl["air_points"] = len(air_pts)
+                    for wpo in (1, 0):
+                        q27_cvar("rd.Float29Wpo", wpo); yield from rwait(2.0)
+                        bl[f"info_wpo_{wpo}"] = {k: v_ for k, v_ in f29_info().items() if k in ("wpo", "master_comps", "master_wpo_on")}
+                        ps = yield from f29_pictures(b_, f"wpo{wpo}", view, -10.0, still)
+                        a1 = f29_air(ps.get("plants"), ps.get("ground"), air_pts); a2 = f29_air(ps.get("plants2"), ps.get("ground"), air_pts)
+                        bl[f"air_{wpo}"] = {"first": a1, "second": a2, "drawn": max((a_ or {}).get("drawn", 0) for a_ in (a1, a2))}
+                    q27_cvar("rd.Float29Wpo", 1)
+                # ---- the specks: toward the horizon
+                for nm_, wpo, leaves in (("wpo1", 1, True), ("wpo0", 0, True), ("wpo0_noleaves", 0, False)):
+                    q27_cvar("rd.Float29Wpo", wpo); nl_ = f29_leaves(leaves); yield from rwait(2.0)
+                    try:
+                        ps = yield from f29_pictures(b_, f"sky_{nm_}", view, 6.0, still)
+                    finally:
+                        f29_leaves(True)
+                    s1 = f29_specks(ps.get("plants"), ps.get("ground")); s2 = f29_specks(ps.get("plants2"), ps.get("ground"))
+                    bl[f"specks_{nm_}"] = {"first": s1, "second": s2, "leaves_comps": nl_,
+                                           "specks": max((s_ or {}).get("specks", 0) for s_ in (s1, s2))}
+                q27_cvar("rd.Float29Wpo", 1)
+            finally:
+                G["pawn"].set_actor_hidden_in_game(False); hud.set_editor_property("show_hud", True)
+            # (lit, for the eye: on, then everything off)
+            G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-8.0, yaw=bl.get("yaw", 0.0))); yield from rwait(1.0)
+            yield from shot_wait13(f"f29_{b_}_lit_on")
+            q27_cvar("rd.Float29", 0); yield from rwait(2.0)
+            yield from shot_wait13(f"f29_{b_}_lit_off")
+            bl["bush_float0"] = f29_plants("bush", 700.0, 0)[0]
+            q27_cvar("rd.Float29", 1); yield from rwait(1.0)
+            yield
+        # ---- judged
+        conds = {}
+        found = [bn for bn, bl in res["biomes"].items() if "error" not in bl]
+        conds["biomes_found"] = len(found) >= 2
+        shown = {}
+        for bn in found:
+            bl = res["biomes"][bn]; b_ = bn.replace(" ", "_")
+            b1, b0 = bl.get("bush_1", {}), bl.get("bush_0", {})
+            n1 = b1.get("n", 0)
+            conds[f"{b_}_seated"] = n1 > 0 and b1.get("over15", 1e9) <= max(2, 0.002 * n1)
+            far1 = b1.get("over15_ev2", 0) + b1.get("over15_ev4", 0); far0 = b0.get("over15_ev2", 0) + b0.get("over15_ev4", 0)
+            conds[f"{b_}_far_no_worse"] = far1 <= far0
+            shown[f"{b_}_seat"] = far0 > far1
+            iw = bl.get("info_wpo_1", {})
+            if bl.get("master_near", 0) > 0:
+                a1, a0 = bl.get("air_1", {}).get("drawn"), bl.get("air_0", {}).get("drawn")
+                conds[f"{b_}_air_no_worse"] = a1 is not None and a0 is not None and a1 <= a0
+                conds[f"{b_}_masters_still"] = iw.get("master_comps", 0) > 0 and iw.get("master_wpo_on", 1) == 0
+                shown[f"{b_}_wpo"] = a1 is not None and a0 is not None and a0 >= a1 + 3
+            s1, s0 = bl.get("specks_wpo1", {}).get("specks"), bl.get("specks_wpo0", {}).get("specks")
+            conds[f"{b_}_specks_no_worse"] = s1 is not None and s0 is not None and s1 <= s0
+            shown[f"{b_}_specks_wpo"] = s1 is not None and s0 is not None and s0 >= s1 + 3
+            sl = bl.get("specks_wpo0_noleaves", {}).get("specks")
+            shown[f"{b_}_specks_leaves"] = s0 is not None and sl is not None and s0 >= sl + 3
+        res["shown"] = {k: ("shown" if v_ else "NOT SHOWN") for k, v_ in shown.items()}
+        res["failed"] = [k for k, v_ in conds.items() if not v_]
+        ok = not res["failed"]
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        try:
+            for k, v_ in sw0.items(): q27_cvar(k, v_)
+            w28_still_off(still); g28_plants(True); f29_leaves(True)
+            G["pawn"].set_actor_hidden_in_game(False); hud.set_editor_property("show_hud", True); G["pc"].set_control_rotation(rot0)
+            g.set_town_hour(hour0 if hour0 >= 0 else 12.0); g.set_weather(weather0, True); g.set_editor_property("weather_held", held0)
+            g.wild_drop_all(); g.wild_put_her(start.x / 100.0, start.y / 100.0)
+        except Exception: pass
+        quiet(False)
+    res.setdefault("failed", [])
+    step_result("float29", ok and "error" not in res, **res)
+    yield from wait_chunks(30, 40)
+
+
+def f29_logs(r_m):
+    """GetWildLogs29: the logs and branches within r_m of her (the plants' and the places' pieces)"""
+    out = []
+    for ln in G["gen"].get_wild_logs29(r_m):
+        p = str(ln).split("|")
+        if len(p) < 13: continue
+        out.append({"src": p[0], "mesh": p[1], "kind": p[2], "x": float(p[3]), "y": float(p[4]), "bottom": float(p[5]), "top": float(p[6]),
+                    "len": float(p[7]), "wid": float(p[8]), "yaw": float(p[9]), "big": p[10] == "1", "solid": p[11] == "1", "how": p[12]})
+    return out
+
+
+def f29_walk(lg, secs=10.0):
+    """she put 6 m off a log's middle across its long side (the other side if that is water), on the ground, and pushed straight at it every
+    frame: whether she crossed its axis (past its far side), walking through it (her feet under 60 % of its height) or over it (her feet at
+    its top less 15 cm), slid round its end, or was held; her nearest across it (cm)"""
+    a = math.radians(lg["yaw"]); ax, ay = math.cos(a), math.sin(a); nx, ny = -ay, ax
+    mx, my = lg["x"] / 100.0, lg["y"] / 100.0
+    side = 1.0
+    if sample(mx + nx * 6.0, my + ny * 6.0)["water"]: side = -1.0
+    sx, sy = mx + nx * 6.0 * side, my + ny * 6.0 * side
+    g = G["gen"]; g.wild_put_her(sx, sy); yield from wait_chunks(30, 40); ground_put(sx, sy); yield from rwait(1.0)
+    pawn = G["pawn"]
+    try: hh = pawn.get_component_by_class(unreal.CapsuleComponent).get_scaled_capsule_half_height()
+    except Exception: hh = 90.0
+    half_w = lg["wid"] / 200.0 + 0.2; half_l = lg["len"] / 200.0
+    h = max(1.0, lg["top"] - lg["bottom"])
+    t0 = time.time(); nearest = 1e9; crossed = False; foot_at_cross = None; around = False; last_s = None; still_t = time.time(); foot_max = -1e9
+    while time.time() - t0 < secs:
+        p = pawn.get_actor_location()
+        s = ((p.x / 100.0 - mx) * nx + (p.y / 100.0 - my) * ny) * side
+        t = (p.x / 100.0 - mx) * ax + (p.y / 100.0 - my) * ay
+        foot = p.z - hh
+        if abs(s) < 1.0: foot_max = max(foot_max, foot)
+        nearest = min(nearest, abs(s) * 100.0)
+        if abs(t) > half_l + 0.4 and abs(s) < 1.0: around = True
+        if s < -half_w:
+            crossed = True; foot_at_cross = foot_max; break
+        if last_s is None or last_s - s > 0.05: last_s = s; still_t = time.time()
+        elif time.time() - still_t > 2.0: break
+        pawn.add_movement_input(V(-nx * side, -ny * side, 0), 1.0, True)
+        yield
+    over = crossed and foot_at_cross is not None and foot_at_cross >= lg["top"] - 15.0
+    through = crossed and not over and not around
+    return {"crossed": crossed, "through": through, "over": over, "around": around, "nearest_cm": round(nearest), "height_cm": round(h),
+            "foot_max_over_bottom": None if foot_max < -1e8 else round(foot_max - lg["bottom"])}
+
+
+def step_logs29():
+    """the list of 2026-12-17's PR 3 (RD/RDList29b.cpp, rd.Logs29): "in the hills, large branches and logs need collision". In the hills
+    (find_biome_point), then its places within 1.5 km (the caches, nests, ambushes and camps lay the Wildlands branches), then a pine forest and
+    a temperate autumn forest (the forests' debris of list 28) until five big ones (1 m long and 20 cm high or more) are found: GetWildLogs29
+    reads each log and branch near her (a plant's or a place's piece; solid or not, by its own shape or a box). Five of the biggest are walked
+    into across their long side (f29_walk); the first walked into again with rd.Logs29 0. Ok: five big ones found; every big one near the
+    places visited solid with the switch 1; each of the five holds her or she climbs over it (none walked through); with 0 the first is
+    not solid any more and she walks through it (the fault seen); no small one (under 1 m) made solid by PR 3's boxes. The switch and her
+    place are put back"""
+    g = G["gen"]; res = {"visits": [], "walks": []}; ok = False; quiet(True)
+    start = G["pawn"].get_actor_location(); sw0 = unreal.SystemLibrary.get_console_variable_int_value("rd.Logs29")
+    try:
+        yield from wait_ready(90)
+        q27_cvar("rd.Logs29", 1)
+        spots = []
+        hp = find_biome_point("hills")
+        if hp:
+            spots.append(("hills", hp))
+            pois = [p_ for p_ in places_near(hp[0], hp[1], 1500.0) if any(w_ in p_["kind"] for w_ in ("cache", "nest", "ambush", "camp"))]
+            pois.sort(key=lambda p_: math.hypot(p_["x"] - hp[0], p_["y"] - hp[1]))
+            for p_ in pois[:5]: spots.append((f"hills:{p_['kind']}", (p_["x"], p_["y"])))
+        for bn in ("pine forests", "temperate autumn forests"):
+            fp_ = find_biome_point(bn)
+            if fp_: spots.append((bn, fp_))
+        cands = []; seen = set()
+        for nm_, sp_ in spots:
+            if len(cands) >= 5 and not nm_.startswith("hills"): break
+            yield from l28_put(sp_)
+            lg = f29_logs(80.0)
+            v = {"where": nm_, "at_m": [round(sp_[0]), round(sp_[1])], "logs": len(lg), "big": sum(1 for l_ in lg if l_["big"]),
+                 "big_solid": sum(1 for l_ in lg if l_["big"] and l_["solid"]), "small_box": sum(1 for l_ in lg if not l_["big"] and l_["how"] == "box"),
+                 "meshes": sorted({l_["mesh"] for l_ in lg if l_["big"]})[:10], "how": sorted({l_["how"] for l_ in lg if l_["big"]})}
+            res["visits"].append(v)
+            for l_ in sorted([l_ for l_ in lg if l_["big"] and l_["len"] >= 120.0], key=lambda l_: -(l_["top"] - l_["bottom"]) * l_["len"]):
+                k_ = (round(l_["x"] / 50.0), round(l_["y"] / 50.0))
+                if k_ in seen: continue
+                seen.add(k_); cands.append(dict(l_, where=nm_))
+            yield
+        res["candidates"] = len(cands)
+        picked = cands[:5]
+        for lg in picked:
+            w_ = yield from f29_walk(lg)
+            w_.update({k: lg[k] for k in ("where", "mesh", "src", "how", "len", "wid")}); res["walks"].append(w_)
+        # ---- the switch off: the first walked into again
+        if picked:
+            lg = picked[0]
+            q27_cvar("rd.Logs29", 0); yield from rwait(1.0)
+            near = [l_ for l_ in f29_logs(300.0) if abs(l_["x"] - lg["x"]) < 30.0 and abs(l_["y"] - lg["y"]) < 30.0]
+            res["off_solid"] = near[0]["solid"] if near else None
+            w_ = yield from f29_walk(lg); w_["mesh"] = lg["mesh"]; res["off_walk"] = w_
+            q27_cvar("rd.Logs29", 1)
+        conds = {"five_found": len(picked) >= 5,
+                 "big_solid": all(v["big"] == v["big_solid"] for v in res["visits"]),
+                 "held": len(res["walks"]) >= 5 and all(not w_["through"] and not w_["around"] for w_ in res["walks"]),
+                 "fault_seen_off": res.get("off_solid") is False and res.get("off_walk", {}).get("through", False),
+                 "no_small_boxes": all(v["small_box"] == 0 for v in res["visits"])}
+        res["failed"] = [k for k, v_ in conds.items() if not v_]
+        ok = not res["failed"]
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        try:
+            q27_cvar("rd.Logs29", sw0)
+            g.wild_drop_all(); g.wild_put_her(start.x / 100.0, start.y / 100.0)
+        except Exception: pass
+        quiet(False)
+    res.setdefault("failed", [])
+    step_result("logs29", ok and "error" not in res, **res)
+    yield from wait_chunks(30, 40)
+
+
+def f29_croft(name, fid):
+    """GetWildCroft29: the farm's line, its buildings and its pieces (each with what holds it up)"""
+    farm, blds, pcs, cur = None, [], [], None
+    for ln in G["gen"].get_wild_croft29(name):
+        p = str(ln).split("|")
+        if p[0] == "farm" and len(p) >= 9:
+            cur = int(p[1])
+            if cur == fid:
+                farm = {"id": cur, "name": p[2], "x": float(p[3]), "y": float(p[4]), "yaw": float(p[5]), "design": int(p[6]), "design_name": p[7]}
+        elif cur != fid:
+            continue
+        elif p[0] == "bld" and len(p) >= 8:
+            blds.append({"kind": p[1], "style": p[2], "x": float(p[3]), "y": float(p[4]), "hx": float(p[5]), "hy": float(p[6]), "yaw": float(p[7])})
+        elif p[0] == "piece" and len(p) >= 13:
+            pcs.append({"mesh": p[1], "role": p[2], "x": float(p[3]), "y": float(p[4]), "bottom": float(p[5]), "top": float(p[6]), "glo": float(p[7]),
+                        "ghi": float(p[8]), "in": p[9] == "1", "held": p[10] == "1", "hangs": float(p[11])})
+    return farm, blds, pcs
+
+
+def f29_croft_count(pcs):
+    """what floats: the house kit's pieces held by nothing, its thatch outside every building, the yard's piles hanging over 25 cm, other pieces
+    held by nothing; a few of each named"""
+    kitp = [p_ for p_ in pcs if p_["role"] not in ("-", "cube") and not p_["role"].startswith("yard:")]
+    fl = [p_ for p_ in kitp if not p_["held"]]
+    th = [p_ for p_ in kitp if p_["role"].startswith("Thatch_") and not p_["in"]]
+    yd = [p_ for p_ in pcs if p_["role"].startswith("yard:") and p_["hangs"] > 25.0 and p_["role"] in ("yard:hay", "yard:woodpile", "yard:trough", "yard:log")]
+    ot = [p_ for p_ in pcs if p_["role"] in ("-",) and not p_["held"]]
+    name = lambda L: [f"{p_['role']}:{p_['mesh']}@{round(p_['x'])},{round(p_['y'])} b{round(p_['bottom'])} g{round(p_['glo'])}..{round(p_['ghi'])} h{round(p_['hangs'])}" for p_ in L[:12]]
+    return {"pieces": len(pcs), "kit": len(kitp), "floating_kit": len(fl), "thatch_outside": len(th), "yard_hanging": len(yd), "other_unheld": len(ot),
+            "floating_names": name(fl), "thatch_names": name(th), "yard_names": name(yd), "other_names": name(ot)}
+
+
+def step_croft29():
+    """the list of 2026-12-17's PR 3 (RD/RDList29b.cpp, rd.Croft29; docs/improvements29.txt:12): "in tobin's croft, there are some thatch parts
+    that appear to float with no support underneath them, that are not part of a house". The nearest three farmsteads named Tobin's Croft
+    (FindWildFarmsteads, out to 60 km): she is put 30 m off each, its farm laid (GetWildCroft29 names it), then with rd.Croft29 0 and 1 the farm
+    is laid again where it stands (RebuildWildFarm29) and every piece of it read: the house kit's pieces held by nothing (the ground or a held
+    piece under them), the thatch outside every building, the yard's piles hanging over the lowest ground under them, other pieces held by
+    nothing; four pictures round it each way. Ok: a croft found and laid; with 1 nothing floating, no thatch outside a building, no pile
+    hanging and nothing else unheld in any of them; with 0 something of these seen in one of them at least (the fault shown, else the step
+    fails saying NOT SHOWN: then the pictures say what the user saw). The switch and her place are put back"""
+    g = G["gen"]; res = {"crofts": []}; ok = False; quiet(True)
+    start = G["pawn"].get_actor_location(); sw0 = unreal.SystemLibrary.get_console_variable_int_value("rd.Croft29"); hud = G["pc"].get_hud()
+    hour0 = g.get_town_hour(); rot0 = G["pc"].get_control_rotation()
+    try:
+        yield from wait_ready(90)
+        g.set_town_hour(12.0)
+        found = []
+        for r_ in (20000.0, 40000.0, 60000.0):
+            found = []
+            for ln in g.find_wild_farmsteads(0.0, 0.0, r_):
+                p = str(ln).split("|")
+                if len(p) >= 5 and p[1].lower().startswith("tobin's croft"): found.append({"id": int(p[0]), "name": p[1], "x": float(p[2]), "y": float(p[3]), "yaw": float(p[4])})
+            if len(found) >= 3: break
+            yield
+        res["found"] = len(found)
+        for fm in found[:3]:
+            cr = {"id": fm["id"], "at_m": [round(fm["x"]), round(fm["y"])]}; res["crofts"].append(cr)
+            a = math.radians(fm["yaw"])
+            yield from l28_put((fm["x"] + math.cos(a) * 30.0, fm["y"] + math.sin(a) * 30.0))
+            t0 = time.time(); farm = None
+            while time.time() - t0 < 30.0:
+                farm, _, _ = f29_croft(fm["name"], fm["id"])
+                if farm: break
+                yield from rwait(0.5)
+            if not farm: cr["error"] = "not laid"; continue
+            cr["design"] = farm["design"]; cr["design_name"] = farm["design_name"]
+            for sw in (0, 1):
+                q27_cvar("rd.Croft29", sw)
+                cr[f"rebuilt_{sw}"] = bool(g.rebuild_wild_farm29(fm["id"])); yield from rwait(1.5)
+                _, blds, pcs = f29_croft(fm["name"], fm["id"])
+                cr["buildings"] = [f"{b_['kind']}:{b_['style']}" for b_ in blds]
+                cr[f"count_{sw}"] = f29_croft_count(pcs)
+                # (four pictures round it, 28 m off, toward its middle)
+                G["pawn"].set_actor_hidden_in_game(True); hud.set_editor_property("show_hud", False)
+                try:
+                    for k in range(4):
+                        aa = a + k * math.pi / 2.0 + math.pi / 4.0
+                        px, py = fm["x"] + math.cos(aa) * 28.0, fm["y"] + math.sin(aa) * 28.0
+                        ground_put(px, py); G["pawn"].get_movement_component().stop_movement_immediately()
+                        G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-8.0, yaw=math.degrees(math.atan2(fm["y"] - py, fm["x"] - px)))); yield from rwait(1.2)
+                        yield from shot_wait13(f"f29_croft{fm['id'] % 10000}_{sw}_{k}")
+                finally:
+                    G["pawn"].set_actor_hidden_in_game(False); hud.set_editor_property("show_hud", True)
+            yield
+        laid = [c_ for c_ in res["crofts"] if "error" not in c_]
+        def bad(c_, sw): k_ = c_.get(f"count_{sw}", {}); return k_.get("floating_kit", 0) + k_.get("thatch_outside", 0) + k_.get("yard_hanging", 0) + k_.get("other_unheld", 0)
+        conds = {"croft_laid": len(laid) >= 1,
+                 "nothing_floats_1": bool(laid) and all(bad(c_, 1) == 0 for c_ in laid),
+                 "fault_seen_0": any(bad(c_, 0) > 0 for c_ in laid)}
+        res["shown"] = "shown" if conds["fault_seen_0"] else "NOT SHOWN"
+        res["failed"] = [k for k, v_ in conds.items() if not v_]
+        ok = not res["failed"]
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        try:
+            q27_cvar("rd.Croft29", sw0)
+            G["pawn"].set_actor_hidden_in_game(False); hud.set_editor_property("show_hud", True); G["pc"].set_control_rotation(rot0)
+            g.set_town_hour(hour0 if hour0 >= 0 else 12.0)
+            g.wild_drop_all(); g.wild_put_her(start.x / 100.0, start.y / 100.0)
+        except Exception: pass
+        quiet(False)
+    res.setdefault("failed", [])
+    step_result("croft29", ok and "error" not in res, **res)
+    yield from wait_chunks(30, 40)
+
+
+STEPS.update({"float29": step_float29, "logs29": step_logs29, "croft29": step_croft29})

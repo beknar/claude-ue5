@@ -336,7 +336,11 @@ void ARDDungeonGenerator::WildKitBuilding(ARDWildChunk* C, const FRDWildPlace& P
 			Put(Pn(TEXT("Pillar")), FTransform(Rot, At(Cx * Hx, Cy * Hy, 2.f)));
 	// ---- the roof: a gable along the longer side (the town's)
 	{
-		const float Top = 2.f + WH;
+		// (the list of 2026-12-17, PR 3 (RDList29b.cpp, rd.Croft29): brought down onto the style's wall's measured top where it stood over it)
+		extern float RDCroft29Top(const ARDDungeonGenerator*, const FString&, float);
+		extern float RDCroft29WallScaleZ(const ARDDungeonGenerator*, const FString&, float);
+		const float Top = RDCroft29Top(this, St, 2.f + WH);
+		const float FillZ29 = RDCroft29WallScaleZ(this, St, M);
 		const bool bRidgeY = Ny >= Nx;
 		const FVector2D A = bRidgeY ? FVector2D(0, 1) : FVector2D(1, 0), Cc = bRidgeY ? FVector2D(1, 0) : FVector2D(0, 1);
 		const int32 NAlong = bRidgeY ? Ny : Nx, Span = bRidgeY ? Nx : Ny;
@@ -367,7 +371,13 @@ void ARDDungeonGenerator::WildKitBuilding(ARDWildChunk* C, const FRDWildPlace& P
 				const float Half = (Span * 0.5f - Lv) * M;
 				Put(Pn(TEXT("GableNeg")), WallT(P0 + Yp * (-Half + M * 0.5f), Out, Top + Lv * M));
 				Put(Pn(TEXT("GablePos")), WallT(P0 + Yp * (Half - M * 0.5f), Out, Top + Lv * M));
-				for (float Yv = -Half + M; Yv < Half - M + 1.f; Yv += M) Put(Pn(TEXT("Wall")), WallT(P0 + Yp * Yv, Out, Top + Lv * M));
+				for (float Yv = -Half + M; Yv < Half - M + 1.f; Yv += M)
+				{
+					// (PR 3: a wall shorter than the gable's storey stretched to it (rd.Croft29), 1 as before)
+					FTransform Tf = WallT(P0 + Yp * Yv, Out, Top + Lv * M);
+					Tf.SetScale3D(FVector(1.f, 1.f, FillZ29));
+					Put(Pn(TEXT("Wall")), Tf);
+				}
 			}
 		}
 	}
@@ -731,12 +741,16 @@ void ARDDungeonGenerator::SpawnWildFarm11(ARDWildChunk* C, const FRDWildPlace& P
 		return Ms.Num() > 0 ? Ms[R.RandRange(0, Ms.Num() - 1)] : nullptr;
 	};
 	// one piece at a point of the farm's frame (metres): its box's middle and bottom on the point, sunk (cm at its scale)
+	// (the list of 2026-12-17, PR 3 (RDList29b.cpp, rd.Croft29): a pile (hay, a woodpile, a trough) on the lowest ground under its footprint)
+	bool bLowest29 = false;
 	auto PutMesh = [&](UStaticMesh* M, float U, float V, float Yaw, float Sink = 10.f, bool bCollide = true) -> bool
 	{
 		if (!M) return false;
 		const float Sc = ScaleOf(M);
 		const FVector2D At = RDWF11At(P, U, V);
-		const float Z = WildGroundZ(FVector(At.X * 100.0, At.Y * 100.0, 0.0));
+		extern float RDCroft29YardZ(const ARDDungeonGenerator*, const UStaticMesh*, const FVector2D&, float, float, float);
+		const float Z0 = WildGroundZ(FVector(At.X * 100.0, At.Y * 100.0, 0.0));
+		const float Z = bLowest29 ? RDCroft29YardZ(this, M, At, P.Yaw + Yaw, Sc, Z0) : Z0;
 		const FQuat Q = FRotator(0.f, P.Yaw + Yaw, 0.f).Quaternion();
 		const FVector Mid = M->GetBoundingBox().GetCenter();
 		const FVector Off = Q.RotateVector(FVector(Mid.X, Mid.Y, 0.0) * Sc) + FVector(0.0, 0.0, M->GetBoundingBox().Min.Z * Sc);
@@ -1002,7 +1016,10 @@ void ARDDungeonGenerator::SpawnWildFarm11(ARDWildChunk* C, const FRDWildPlace& P
 			const FString Or = K == TEXT("trough") ? FString(TEXT("hay")) : K == TEXT("woodpile") ? FString(TEXT("log")) : FString();
 			const float Sink = K == TEXT("scarecrow") ? 15.f : K == TEXT("woodpile") ? 3.f : K == TEXT("trough") || K == TEXT("hay") ? 5.f : 10.f;
 			L28.Things.Add(FVector(Pt.U, Pt.V, K == TEXT("cart") ? 2.6f : 1.6f));          // (PR 9: kept clear of the groups)
-			if (PutMesh(Pick(K, Or), Pt.U, Pt.V, Pt.Yaw, Sink) && K == TEXT("well")) WellAt = FVector2D(Pt.U, Pt.V);
+			bLowest29 = K == TEXT("hay") || K == TEXT("woodpile") || K == TEXT("trough");
+			const bool bPut = PutMesh(Pick(K, Or), Pt.U, Pt.V, Pt.Yaw, Sink);
+			bLowest29 = false;
+			if (bPut && K == TEXT("well")) WellAt = FVector2D(Pt.U, Pt.V);
 		}
 	}
 	// (PR 9, RDList28g.cpp: the troughs and manure by the pens and barns, the farmyard groups at the yard's edge and the field gates; their

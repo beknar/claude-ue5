@@ -25,6 +25,7 @@
 #include "ImageUtils.h"
 #include "Misc/FileHelper.h"
 #include "HAL/PlatformTime.h"
+#include "Misc/ScopeExit.h"
 #include "RenderTimer.h"
 #include "DynamicRHI.h"
 
@@ -447,6 +448,7 @@ bool ARDDungeonGenerator::StepWildBuild(FWildBuild& B)
 					true, false);
 			}
 		C->bMaking = false;
+		SeatWildPlants29(C);          // (the list of 2026-12-17, PR 3 (RDList29b.cpp): made far, its plants on its coarse ground)
 		++WildBuilt;
 		bDone = true;
 	}
@@ -499,10 +501,13 @@ void ARDDungeonGenerator::SetWildNear(ARDWildChunk* C, bool bNear)
 	C->bCollisionOn = bNear;
 	if (!bNear)
 	{
+		WildLogs29(C, false);          // (the list of 2026-12-17, PR 3 (RDList29b.cpp): its logs' collision off, their boxes gone)
 		for (UHierarchicalInstancedStaticMeshComponent* H : C->NearFoliage) if (H) H->DestroyComponent();
 		C->NearFoliage.Reset();
 		return;
 	}
+	// (PR 3: its logs and big branches solid near her, the near plants' too once they are made below)
+	ON_SCOPE_EXIT { WildLogs29(C, true); };
 	const TSharedPtr<FRDWChunkData, ESPMode::ThreadSafe>* K = WildKept.Find(C->Coord);
 	if (!K || !K->IsValid()) return;
 	TMap<UStaticMesh*, UHierarchicalInstancedStaticMeshComponent*> ByMesh;
