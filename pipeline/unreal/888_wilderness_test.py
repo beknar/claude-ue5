@@ -112,7 +112,13 @@ def folk():
     return out
 def quiet(on):
     g = G["gen"]
-    if on: G["aggro"] = (g.get_editor_property("aggro_distance"), g.get_editor_property("lose_distance")); g.set_editor_property("aggro_distance", 0.0); g.set_editor_property("lose_distance", 1.0)
+    # (h29f: a second quiet(True) before its quiet(False) stored the muted 0 / 1 as the values to put back, and every quiet(False)
+    # after it, the step's and the next steps', left the noticing at 0: wildfoes29's kinds never turned on her, nor giants18's giants;
+    # the values are kept only while they are not the muted ones)
+    if on:
+        a_, l_ = g.get_editor_property("aggro_distance"), g.get_editor_property("lose_distance")
+        if not (a_ == 0.0 and l_ == 1.0) or "aggro" not in G: G["aggro"] = (a_, l_)
+        g.set_editor_property("aggro_distance", 0.0); g.set_editor_property("lose_distance", 1.0)
     elif "aggro" in G: g.set_editor_property("aggro_distance", G["aggro"][0]); g.set_editor_property("lose_distance", G["aggro"][1])
 def state():
     p = str(G["gen"].get_wild_state()).split("|")
@@ -9775,6 +9781,27 @@ def step_tents18():
 STEPS["tents18"] = step_tents18
 
 
+def wf18_clear_side(w, mo, rad, stand):
+    """(yaw of the side, lines blocked) from a monster's middle to the side she comes from that is clear of everything but it and her: lines at
+    60 and 150 cm over the ground, 40 cm either side of the way, from rad + stand to its capsule, every 30 degrees (-X first)"""
+    g = G["gen"]; loc = mo.get_actor_location(); best = None
+    ot = [unreal.ObjectTypeQuery.OBJECT_TYPE_QUERY1, unreal.ObjectTypeQuery.OBJECT_TYPE_QUERY2]
+    for k in range(12):
+        a = 180.0 + k * 30.0; ca, sa = math.cos(math.radians(a)), math.sin(math.radians(a)); n = 0
+        x0, y0, x1, y1 = loc.x + ca * (rad + stand), loc.y + sa * (rad + stand), loc.x + ca * (rad + 20.0), loc.y + sa * (rad + 20.0)
+        z0, z1 = g.wild_ground_z(V(x0, y0, 0)), g.wild_ground_z(V(x1, y1, 0))
+        for hz in (60.0, 150.0):
+            for off in (-40.0, 40.0):
+                ox, oy = -sa * off, ca * off
+                hit = unreal.SystemLibrary.line_trace_single_for_objects(w, V(x0 + ox, y0 + oy, z0 + hz), V(x1 + ox, y1 + oy, z1 + hz), ot, False,
+                                                                        [G["pawn"], mo], unreal.DrawDebugTrace.NONE, True)
+                ht = hit.to_tuple() if hit else None
+                if ht and ht[0]: n += 1
+        if n == 0: return a, 0
+        if best is None or n < best[1]: best = (a, n)
+    return best
+
+
 def step_giants18():
     """the list of 2026-11-27's seventh phase (RD/RDList18f.cpp, 951 giants): giant beasts. The giants of a 40 km square round Brokenspire counted
     (about GiantChance18 of the regions' cells); then for three kinds, each laid near her on ground of 15 to 25 degrees where one is found
@@ -9823,8 +9850,15 @@ def step_giants18():
             loc = mo.get_actor_location(); cap = mo.get_editor_property("capsule_component"); hh = cap.get_scaled_capsule_half_height()
             gz = g.wild_ground_z(loc)
             bo, be = mo.get_actor_bounds(False)          # (the mesh and the capsule: the mesh reaches higher)
-            r["height_cm"] = round(bo.z + be.z - gz); r["capsule_cm"] = round(2 * hh)
+            r["capsule_cm"] = round(2 * hh)
             r["foot_over_ground_cm"] = round(loc.z - hh - gz)
+            # (h29f: PR 21a's Fire Dragon read 3251 cm by the actor's bounds (a component of it reaches far higher than its body) against
+            # its 1100 target, and about 11 m in its picture: the height is its body's skinned vertices as drawn (the 99.8th percentile over
+            # its capsule's foot, GetDrawnBottom), the actor's bounds kept beside it and taken only when the vertices cannot be read)
+            r["actor_bounds_cm"] = round(bo.z + be.z - gz)
+            top_ = mo.get_drawn_bottom(0.998, True)
+            r["drawn_top_cm"] = round(top_ + loc.z - hh - gz) if top_ > 1.0 else None
+            r["height_cm"] = r["drawn_top_cm"] if r["drawn_top_cm"] is not None else r["actor_bounds_cm"]
             r["hp"] = mo.get_max_health(); r["blow"] = mo.get_damage()
             # (the strongest kind laid at t and the weakest at t+1, spawned here)
             def tk(tt):
@@ -9846,6 +9880,12 @@ def step_giants18():
             # (held where it stands while she comes up and strikes (gi18h: quiet, it wandered off at a giant's pace faster than she closed);
             # its body's reach is what is measured; let go before its hunt)
             mo.get_movement_component().disable_movement()
+            # (h29f, pw4: since list 28's dressing a tree stood between her and it on the -X side at this spot: she walked into its trunk 3 m
+            # short of the body (from its middle 417 cm, 133 before) and her blow fell on nothing; the side whose way in is clear (traces at
+            # two heights and two widths over the ground, from 7 m to its capsule) is taken, the fewest blocked lines else)
+            appr = wf18_clear_side(w, mo, cap.get_scaled_capsule_radius(), 700.0)
+            r["approach"] = {"yaw": round(appr[0]), "blocked_lines": appr[1]}
+            ca_, sa_ = math.cos(math.radians(appr[0])), math.sin(math.radians(appr[0]))
             for hero in ("Warrior", "Mage"):
                 if str(g.get_editor_property("current_hero")) != hero: g.switch_hero(hero); yield from rwait(1.2); refresh(); g = G["gen"]
                 c = cb(); n = c.get_weapon_count() if hasattr(c, "get_weapon_count") else 1
@@ -9855,8 +9895,8 @@ def step_giants18():
                     # blow fell), what she reached recorded)
                     loc = mo.get_actor_location(); rad = cap.get_scaled_capsule_radius()
                     stand = 600.0 if hero == "Warrior" else 700.0
-                    at = V(loc.x - rad - stand, loc.y, 0)
-                    put(at, yaw=0.0, z=g.wild_ground_z(at)); G["pawn"].get_movement_component().stop_movement_immediately(); yield from rwait(0.3)
+                    at = V(loc.x + ca_ * (rad + stand), loc.y + sa_ * (rad + stand), 0)
+                    put(at, yaw=appr[0] + 180.0, z=g.wild_ground_z(at)); G["pawn"].get_movement_component().stop_movement_immediately(); yield from rwait(0.3)
                     walked = None
                     if hero == "Warrior":
                         yield from walk_to(V(loc.x, loc.y, 0), 4.0, rad + 20.0)
@@ -9878,7 +9918,8 @@ def step_giants18():
             # (its hunt: the game's noticing back, she 15 m off; its steps shake her view as it comes (gi18e: read once it stood still, 0))
             # (and its blows reach her (PR #152's review: its own height rule took its middle; "hunts" alone never asked whether it hit))
             quiet(False); loc = mo.get_actor_location()
-            put(V(loc.x - 1500.0, loc.y, 0), yaw=0.0, z=g.wild_ground_z(V(loc.x - 1500.0, loc.y, 0)))
+            hat = V(loc.x + ca_ * 1500.0, loc.y + sa_ * 1500.0, 0)
+            put(hat, yaw=appr[0] + 180.0, z=g.wild_ground_z(hat))
             c = cb(); sh = 0.0; t0_ = time.time(); hurt = False; hp_ = c.get_health()
             while time.time() - t0_ < 12.0:
                 sh = max(sh, g.get_giant_shake18())
@@ -18806,18 +18847,23 @@ def step_wildfoes29():
                 ml = m.get_actor_location(); fx_, fy_ = ml.x / 100.0 - 12.0 * math.cos(math.radians(yaw)), ml.y / 100.0 - 12.0 * math.sin(math.radians(yaw))
                 ground_put(fx_, fy_); G["pawn"].get_movement_component().stop_movement_immediately()
                 quiet(False)
-                try: m.hunting = True; m.hunt_until = now() + 60.0
-                except Exception as e2: r["hunt_set"] = str(e2)
-                l0 = m.get_actor_location(); bn0 = wf29_bones(m); lp = t29_from(); t0 = time.time(); moved = bonesw = 0.0
+                # (its hunt by the game's own noticing, she 12 m off on open ground (h29f set bHunting, which Python cannot: VisibleAnywhere is
+                # read-only to it); one not turned on her within 2 s (a peaceful giant, one lying low) is struck once by her, lightly: any blow
+                # from her sets its aggro; said in "provoked")
+                r["notice_cm"] = [g.get_editor_property("aggro_distance"), g.get_editor_property("wild_aggro_distance"), g.get_editor_property("lose_distance")]
+                l0 = m.get_actor_location(); bn0 = wf29_bones(m); lp = t29_from(); t0 = time.time(); moved = bonesw = 0.0; provoked = False
                 want = {k["blow"]} | ({k["shot"]} if k.get("shot") else set())
                 while time.time() - t0 < 18.0 and t29_alive(m):
                     c.set_health(c.get_max_health()); yield from rwait(0.25)
                     if not t29_alive(m): break
+                    if not provoked and time.time() - t0 > 2.0 and not m.is_aggro():
+                        provoked = True; m.apply_damage(0.01, G["pawn"])
                     l1 = m.get_actor_location(); moved = max(moved, math.hypot(l1.x - l0.x, l1.y - l0.y)); bonesw = max(bonesw, wf29_moved(bn0, wf29_bones(m)))
                     if any(t29_seen(lp, "her", ty) for ty in want) and moved >= 150.0: break
                 quiet(True)
                 lines = [x for x in t29_lines(lp) if x[0] == "her"]
                 r["walk"] = {"moved_cm": round(moved), "bones_cm": round(bonesw, 1)}
+                r["provoked"] = provoked; r["aggro"] = bool(t29_alive(m) and m.is_aggro()); r["foe_her"] = bool(t29_alive(m) and m.get_foe() == G["pawn"])
                 r["struck"] = {"want": sorted(want), "lines": lines[:4], "seen": [ty for ty in sorted(want) if any(x[1] == ty for x in lines)]}
                 # (its death)
                 m.apply_damage(1e7, G["pawn"]); yield from rwait(0.15); d0 = wf29_bones(m); yield from rwait(1.2); d1 = wf29_bones(m)
