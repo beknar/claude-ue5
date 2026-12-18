@@ -130,6 +130,8 @@ namespace
 	FRDAw29 RDAw29Of(const ARDDungeonGenerator* G, FName Name)
 	{
 		if (!G) return FRDAw29();
+		// (only an awning or a canopy stands on posts: a banner's hems and a sign's board measured as posts would take them off the wall)
+		if (!Name.ToString().Contains(TEXT("Awning")) && !Name.ToString().Contains(TEXT("Canopy"))) return FRDAw29();
 		const FString Key = Name.ToString() + TEXT("|");
 		for (const FString& L : G->Awnings29) if (L.StartsWith(Key)) return RDAw29Parse(L);
 		const FRDPiece* P = G->Piece(Name);
@@ -203,7 +205,7 @@ bool RDAwning29On() { return CVarRDAwning29.GetValueOnGameThread() != 0; }
 
 // ================================================================================================ list 24's wall pass (RDList24j.cpp)
 bool RDAwningStand29(const ARDDungeonGenerator* G, const ARDSection* S, const AActor* Self, FName Piece, float Yaw, const FVector& WallAt, int32 Storeys,
-	TFunctionRef<bool(const FVector&)> FootFree, FVector& InOutAt, FVector& OutScale, FString& OutWhy)
+	TFunctionRef<bool(const FVector&, FString&)> FootFree, FVector& InOutAt, FVector& OutScale, FString& OutWhy)
 {
 	OutScale = FVector(1.f); OutWhy.Reset();
 	if (!RDAwning29On() || !G || !S) return true;
@@ -223,7 +225,8 @@ bool RDAwningStand29(const ARDDungeonGenerator* G, const ARDSection* S, const AA
 	for (const FVector2D& F : Feet)
 	{
 		const FVector Wf = InOutAt + Rot.RotateVector(FVector(F.X, F.Y, 0.f));
-		if (!FootFree(Wf)) { OutWhy = TEXT("its posts on something"); return false; }
+		FString FootWhy;
+		if (!FootFree(Wf, FootWhy)) { OutWhy = TEXT("its posts on something: ") + FootWhy; return false; }
 		const float Gz = RDAw29GroundZ(S, Self, Wf);
 		Low = FMath::Min(Low, Gz); High = FMath::Max(High, Gz);
 	}

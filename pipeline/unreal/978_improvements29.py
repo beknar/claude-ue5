@@ -120,6 +120,9 @@ def awning():
         if not mesh: REPORT.append(f"awning: {nm}: no mesh"); continue
         pts, tris = mesh_points(mesh, p.adjust)
         m = posts_of(pts, tris)
+        # (a banner's or a sign's cloth and board hang from the wall by design: only an awning or a canopy stands on posts (the first run
+        # found the banners' three hems "posted" and the C++ took them off the wall))
+        if m["posted"] and not ("Awning" in nm or "Canopy" in nm): m["posted"] = False; m["why"] = "hung by design (not an awning)"; m["feet"] = []
         m["mesh"] = mesh.get_path_name().split(".")[0]
         m["size"] = [round(p.size.x, 1), round(p.size.y, 1), round(p.size.z, 1)]
         data["pieces"][nm] = m
