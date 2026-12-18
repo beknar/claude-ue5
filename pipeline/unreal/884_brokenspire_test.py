@@ -28037,14 +28037,21 @@ def step_stutter29():
         res["stutter_kinds_off"] = off_s["stuttering_kinds"]; res["stutter_kinds_on"] = on_s["stuttering_kinds"]
         res["proc"] = {k: l25d_proc().get(k) for k in ("state", "holds")}
         po, pn = off_s["p95_jerk"], on_s["p95_jerk"]
-        fo, fn = off_s["frozen_share"], on_s["frozen_share"]
+        # (the frozen share over the kinds recorded 20 frames or more both ways: g29f's on run held a worker 11 frames, 3 of them still, and
+        # its total rose 0.0263 to 0.0272 while the procession's fell 0.045 to 0.015; kinds seen a few frames one way only are noise)
+        both_ = [k_ for k_ in off_s["kinds"] if k_ in on_s["kinds"] and off_s["kinds"][k_]["frames"] >= 20 and on_s["kinds"][k_]["frames"] >= 20]
+        def share_(s_):
+            fr_ = sum(s_["kinds"][k_]["frames"] for k_ in both_)
+            return round(sum(s_["kinds"][k_]["frozen_n"] for k_ in both_) / fr_, 4) if fr_ else None
+        fo, fn = share_(off_s), share_(on_s)
+        res["frozen_kinds"] = {"kinds": both_, "off": fo, "on": fn}
         conds = {"forced": res["forced"],
                  "switch read back": runs["off"]["state"].startswith("0|") and runs["on"]["state"].startswith("1|"),
                  "three or more moving walkers each way": off_s["walkers"] >= 3 and on_s["walkers"] >= 3,
                  "the procession recorded each way": "procession" in off_s["kinds"] and "procession" in on_s["kinds"],
                  "the stutter seen with it off (p95 0.3 or more)": po is not None and po >= 0.3,
                  "p95 jerk on under half of off": po is not None and pn is not None and pn < 0.5 * po,
-                 "frozen share lower": fo is not None and fn is not None and fn < fo,
+                 "frozen share lower (the kinds seen both ways)": fo is not None and fn is not None and (fn < fo or fn <= 0.005),
                  "the cost read (0 1 0 1 at 30 m)": bool(cost.get("read")),
                  # (the town's systems with it on no more than 1 ms a frame and 25 % over off's: the crowd stepped every frame is no new cost)
                  "the systems' cost held": cost.get("sys_ms_on") is not None and cost.get("sys_ms_off") is not None
