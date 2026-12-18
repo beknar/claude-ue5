@@ -405,3 +405,9 @@ The starting town: a Save As copy of mistward_castle whose generator has `bTown`
 - **The camera at a square's middle can stand in a piece**: Heaven's middle facing 180 pictured black (values 0 to 8). The report leaves out a picture whose parked one is plain and says so.
 - **A controller's share is not a fixed share**: at Kethrys Spire's slow point the rule at 35 % pictured the ground's needles softer than the fixed 35 %; judge the rule's look from the rule's own pictures.
 - **A default turned on changes every older step that stands where it acts** (PR #260's review): with `rd.SquareDynRes` 1 the shimmer, thatch, crowd and density steps would have drawn the squares at a moving share they were never measured at. `884` and `888` run every step but the dynres steps with it at 0, those with the value the run found (`square_dyn_res_found` in the record), and put it back at the end; `square_fps.ps1`'s plain map takes the game's default (`-DynRes 0` for one comparable with the earlier maps).
+
+## The list of 2026-12-17, PR 8: no stutter in a walking line (`RD/RDList29g.cpp`, `884 stutter29`)
+
+- **A follower that catches up and stands stutters**: the procession's walkers kept their gap by walking at a fixed speed and stopping, and their leader's distance came in 20 cm steps; each stood and walked about four times a second. Keep the leader's speed and ease the gap's error at a bounded rate.
+- **A clip chosen by one frame's step flickers**: a step under 3 cm in a frame played the stand clip, and the next frame's walk clip started again from its first frame. Choose a walker's clip by its speed over time with a gap between the two thresholds (walk from 12 cm/s, stand under 4).
+- **Measure a stutter on the walkers' own frames**: the jerk (each frame's change of speed over the walker's mean) and the share of frames it stood still, per kind of walker, with the switch off, on and off in one session.
