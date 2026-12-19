@@ -16389,6 +16389,14 @@ def p29_png_size(path):
     return int.from_bytes(h[16:20], "big"), int.from_bytes(h[20:24], "big")
 
 
+def p29_brighter(p, q, box, step=8.0):
+    """how many pixels of a box (fractions) are `step` levels or more brighter in picture p than in q"""
+    w, h = p29_png_size(p)
+    x0, y0 = int(box[0] * w), int(box[1] * h); x1, y1 = min(w, int(math.ceil(box[2] * w))), min(h, int(math.ceil(box[3] * h)))
+    ga, gb = kit().pixels(p, (x0, y0, x1, y1)), kit().pixels(q, (x0, y0, x1, y1))
+    return sum(1 for ra, rb in zip(ga, gb) for va, vb in zip(ra, rb) if va - vb >= step)
+
+
 def p29_specks(path, box, dark=25.0, r=4):
     """the dark specks in a box (fractions) of a picture: its pixels darker than their (2r+1) x (2r+1) neighbourhood's mean by `dark`
     levels or more (the sky's and clouds' soft shapes give few; a bird 70 m off is 2 to 4 pixels 60 to 120 levels under the sky)"""
@@ -16466,9 +16474,25 @@ def p29_seen(name, targets):
             r_.update({"specks": n_, "side_box": side, "side_specks": sn_, "control": ctrl, "more_with": eff, "seen": eff >= 2.0 * ctrl + 4.0})
         else:
             ab_, ad_ = p29_cells(a, b, bx), p29_cells(a, d, bx)
-            ctrl = max(ab_, 0.5 * ad_); diff, back = p29_cells(a, c, bx), p29_cells(d, c, bx)
+            diff, back = p29_cells(a, c, bx), p29_cells(d, c, bx)
+            # (round l29's m29c: a plume is laid anew at the switch as the flock is, so a against on is the plume's own change (1.04),
+            # and half of it as the control asked 1.24 of a plume that changed its box by 0.96 and 1.34. The control is the two back
+            # to back and a box of the same size beside it read across all four pictures: what the scene does without the plume;
+            # without such a box, half of a against on as before)
+            side = p29_side_box(bx, [t2.get("box") for t2 in targets if t2 is not t_ and t2.get("box")])
+            sc_ = max(p29_cells(a, b, side), p29_cells(a, c, side), p29_cells(d, c, side), p29_cells(a, d, side)) if side else None
+            ctrl = max(ab_, sc_ if sc_ is not None else 0.5 * ad_)
             lim = 2.0 * ctrl + 0.2
-            r_.update({"noise": round(ctrl, 2), "ab": ab_, "ad": ad_, "diff": diff, "back": back, "seen": diff >= lim and back >= lim})
+            # (the plume is a soft white puff: what it does to its box is brighten it. Round l29's m29c (its box at the picture's edge,
+            # no side box): 932 and 1056 pixels 8 levels brighter with it than without, 38 to 89 between pictures that should match,
+            # while the cells' rule read "not seen" (the crows' specks in the box and the plume laid anew moved the cells too). Seen by
+            # either: the fewest brightened with it against three times the most brightened by the controls (the two back to back, and
+            # the picture without against those with: the clouds' drift), and 50 more)
+            br = {k_: p29_brighter(p_, q_, bx) for k_, (p_, q_) in (("a_off", (a, c)), ("on_off", (d, c)), ("a_b", (a, b)), ("b_a", (b, a)),
+                                                                        ("off_a", (c, a)), ("off_on", (c, d)))}
+            bseen = min(br["a_off"], br["on_off"]) >= 3 * max(br["a_b"], br["b_a"], br["off_a"], br["off_on"]) + 50
+            r_.update({"noise": round(ctrl, 2), "ab": ab_, "ad": ad_, "side_box": side, "side_change": sc_, "diff": diff, "back": back,
+                       "brighter": br, "cells_seen": diff >= lim and back >= lim, "bright_seen": bseen, "seen": (diff >= lim and back >= lim) or bseen})
         out["boxes"].append(r_)
         k_ = out["kinds"].setdefault(t_["kind"], {"boxes": 0, "seen": False})
         k_["boxes"] += 1; k_["seen"] = k_["seen"] or r_["seen"]
