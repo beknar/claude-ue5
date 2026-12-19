@@ -89,6 +89,61 @@ inline ERDDamageType RDDamageTypeOfElement(FName Element)
 bool RDTypes29On();
 bool RDTypes29Log();
 
+// the list of 2026-12-17, PR 15 (RDList29n.cpp): resistances on armour and monsters
+/** how a monster kind's resistance to a type is reckoned (FRDResist29::Rule) */
+UENUM(BlueprintType)
+enum class ERDResistRule29 : uint8
+{
+	/** Share as it is, at every tier (a body's nature: a skeleton resists pierce, is weak to blunt) */
+	Fixed,
+	/** the magic curve at its game tier (the generator's Resist29TierLo at tier 1 to Resist29TierHi at tier 30), times Share */
+	Tier,
+	/** the same curve, but only at the game's tiers Resist29HighFrom and up (25-30: the second magic resistance, by its look) */
+	HighTier
+};
+
+/** a monster kind's resistance (a positive share: it takes that share less) or weakness (negative: it takes that share more) to one
+ *  type (979 resist, SourceArt/list29/monster_resist29.json) */
+USTRUCT(BlueprintType)
+struct FRDResist29
+{
+	GENERATED_BODY()
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) ERDDamageType Type = ERDDamageType::None;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float Share = 0.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) ERDResistRule29 Rule = ERDResistRule29::Fixed;
+};
+
+/** an armour kind's resistances to the three physical types: at the game's tier 1 and tier 30, between them along (t - 1) / 29 raised to
+ *  Curve (979 resist, SourceArt/list29/armour_resist29.json) */
+USTRUCT(BlueprintType)
+struct FRDArmourResist29
+{
+	GENERATED_BODY()
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) FName Kind;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float Slash1 = 0.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float Slash30 = 0.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float Pierce1 = 0.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float Pierce30 = 0.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float Blunt1 = 0.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float Blunt30 = 0.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float Curve = 1.f;
+};
+
+/** the one damage formula (the plan's review, 17): the resistances to a type summed and capped (Cap, 0.75), times one plus the
+ *  vulnerabilities summed, applied after the cap so it never eats them (capped at WeakCap); the multiplier on a blow of that type. The
+ *  flat share (her armour's, capped at 0.95) is taken before it, apart */
+inline float RDResistMul29(float Pos, float Neg, float Cap, float WeakCap)
+{
+	return (1.f - FMath::Clamp(Pos, 0.f, Cap)) * (1.f + FMath::Clamp(Neg, 0.f, WeakCap));
+}
+
+/** rd.Resist29 (1: resistances count; 0: none, every number as before PR 15) and rd.Resist29Log (1: a line "RDRESIST29 <who> <type>
+ *  <amount> x<multiplier>" for every typed hit) (RDList29n.cpp) */
+bool RDResist29On();
+bool RDResist29Log();
+/** with rd.Resist29Log 1, a typed hit's line "RDRESIST29 <who> <type> <amount after> x<multiplier>" */
+void RDResistNote29(const FString& Who, ERDDamageType T, float AmountAfter, float Mul);
+
 /** the type of a hit being made, set on the generator's HitType29 for the scope of the call that deals it, and put back after */
 struct FRDHitTypeScope29
 {

@@ -408,6 +408,7 @@ void RDWildComputeChunk(const FRDWildWorld& W, FRDWChunkData& D)
 			if (F.bGateOnly28 && (!L28 || L28->bOff)) continue;
 			if (F.bSavannahOnly28 && D.Savannah28 == 0) continue;   // (the list of 2026-12-14's PR 12, RDList28j.cpp: laid only with rd.Savannah28)
 			if (!RDWildJungle28Lays(F, D.Jungle28)) continue;       // (the list of 2026-12-14's PR 13: the jungle's dressing or PR 4's stand-ins, by rd.Jungle28 as the job was asked)
+			if (!RDWildLava29Lays(F, D.Lava29)) continue;           // (the list of 2026-12-17's PR 13b: the burned land's, by rd.Lava29 as the job was asked)
 			// (PR 11 (RDList28i.cpp): the table's density, the entry's own but in the forests' table (rd.Forests28 1), where 977 forests'
 			// entries (their own 0) take theirs)
 			const float Dn28 = L28 ? L28->Density : F.Density;
@@ -490,6 +491,7 @@ void RDWildComputeChunk(const FRDWildWorld& W, FRDWChunkData& D)
 					// (PR 10: near the landmarks, a draw of the point's own after its other rules, whichever way they were decided)
 					if (R28 && R28->bUseLandmark && FRDWildWorld::Rand01(Wx, Wy, Hs + 0x2810u) > RDWildLandmark28Factor(*R28, Lm28, X0 + Lx, Y0 + Ly)) continue;
 					if (RDWildJungle28Thinned(F, D.Jungle28Density, Wx, Wy, Hs)) continue;          // (PR 13: rd.Jungle28Density, the dressing's cost measured)
+					if (RDWildLava29Thinned(F, D.Lava29, Wx, Wy, Hs)) continue;          // (the list of 2026-12-17's PR 13b: the volcanoes' green plants thinned)
 					if (bTr28)
 					{
 						// (none within its distance of the edge, thinning to none taken past the soft band: a draw of the point's own)

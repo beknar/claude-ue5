@@ -257,8 +257,10 @@ void ARDHUD::DrawCombat(float Sc)
 		if (Mo->IsSilenced()) Marks += TEXT("  SILENCED");
 		if (Mo->GetSlowShare() > 0.f) Marks += TEXT("  SLOWED");
 		if (Mo->IsBurning()) Marks += TEXT("  BURNING");
+		// (the list of 2026-12-17, PR 15: its resistance or weakness to each type she has hit it with; none with rd.Resist29 0)
+		const FString Rm29 = Mo->ResistMarks29();
 		// (mistward5, the user's of 2026-11-01: its name and its bar only, no hit points)
-		const FString N = Gen->bNameOnlyBars ? Nm.ToUpper() : FString::Printf(TEXT("%s  %.0f%s"), *Nm.ToUpper(), Mo->GetHealth(), *Marks);
+		const FString N = Gen->bNameOnlyBars ? Nm.ToUpper() + Rm29 : FString::Printf(TEXT("%s  %.0f%s%s"), *Nm.ToUpper(), Mo->GetHealth(), *Marks, *Rm29);
 		float Tw, Th; UI.TextSize(N, Tw, Th, Small, Sc, ERDType::Label);
 		UI.Text(N, RDInk, S.X - Tw * 0.5f, A.Y - Th - 3.f * Sc, Small, Sc, ERDType::Label);
 	}
@@ -1888,6 +1890,7 @@ FString ARDHUD::DescribeItem(const FRDItemDef& It) const
 		if (It.DamageRating > 0) S += FString::Printf(TEXT("Damage reduction %d / 10, speed %d / 10.  "), It.DamageRating, It.SpeedRating);
 		S += FString::Printf(TEXT("Worn, each blow on you takes %.0f%% less"), It.Amount * 100.f);
 		S += It.Slower > 0.f ? FString::Printf(TEXT(" and you move %.0f%% slower."), It.Slower * 100.f) : FString(TEXT("."));
+		if (Gen) S += Gen->ArmourResistWords29(It.Name);          // (the list of 2026-12-17, PR 15: its resistances by type)
 		if (It.Durability > 0.f)
 		{
 			const float Left = Cb ? Cb->GetArmourWear(It.Name) : It.Durability;

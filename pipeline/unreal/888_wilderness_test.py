@@ -17011,6 +17011,198 @@ def step_types29():
 STEPS["types29"] = step_types29
 
 
+# ======================================================================================== the list of 2026-12-17, PR 15: resistances
+R29_PHYS = ["Slash", "Pierce", "Blunt"]
+R29_TYPES = ["Slash", "Pierce", "Blunt", "Fire", "Cold", "Lightning", "Wind", "Shadow", "Necrotic", "Radiant", "Force", "Psychic"]
+def r29_t(name): return getattr(unreal.RDDamageType, name.upper())
+def r29_armour_at(row, ty, tier):
+    lo, hi = row[ty]; a = ((min(max(int(tier), 1), 30) - 1) / 29.0) ** max(row["curve"], 0.05)
+    return lo + (hi - lo) * a
+def r29_def_sums(g, d, ty, tier):
+    """a kind's resistances and weaknesses to a type at a game tier from its def's entries and the map's curve: (pos, neg)"""
+    lo = g.get_editor_property("resist29_tier_lo"); hi = g.get_editor_property("resist29_tier_hi"); hf = g.get_editor_property("resist29_high_from")
+    pos = neg = 0.0; t = min(max(int(tier), 1), 30)
+    for e in d.resists29:
+        if t29_name(e.type) != ty: continue
+        if e.rule == unreal.RDResistRule29.FIXED: s = e.share
+        elif e.rule == unreal.RDResistRule29.HIGH_TIER and t < hf: continue
+        else: s = e.share * (lo + (hi - lo) * (t - 1) / 29.0)
+        if s >= 0: pos += s
+        else: neg -= s
+    return pos, neg
+def r29_mul(pos, neg, cap, wcap): return (1.0 - min(max(pos, 0.0), cap)) * (1.0 + min(max(neg, 0.0), wcap))
+def r29_has(d, ty, rule): return any(t29_name(e.type) == ty and e.rule == rule for e in d.resists29)
+
+
+def step_resist29():
+    """the list of 2026-12-17, PR 15: resistances in the wilds (C++ RD/RDList29n.cpp, 979 resist on brokenspire). The expected numbers
+    come from brokenspire's own tables (the armour kinds' rows, the kinds' Resists29, the curve's ends), every blow through the real
+    receivers (test_hurt_her29, test_hit29), the Warrior on the wilds' ground:
+    - the tables: no armour kind's share over 75 % at tiers 1 to 30, no monster kind's resistances over 75 % nor weakness over 50 %;
+    - her with no armour on and each armour kind as her worn set's at the game's tiers 1, 10, 20 and 30: a blow of each physical type
+      against the old number (the same blow with rd.Resist29 0) x (1 - the kind's share);
+    - a fire resister and a skeleton laid in the wilds at tiers 1 and 30: fire, blunt and pierce against the old number x its multiplier,
+      the name line's marks after her hits; a wild ambusher as the wilds lay it: a slash and a fire hit the same way;
+    - the contracts' beasts: each one's weakness typed (get_contract_weak29), and a beast weak to that type taking 75 % more from it only;
+    - rd.Resist29 0: the old numbers; the feature shown, else NOT SHOWN.
+    Put back in a finally: rd.Resist29 1, rd.Resist29Log 0, the test armour and terms, aggro, the monsters it laid"""
+    res = {}; spawned = []; A = 20.0
+    def ahead_(cm):
+        p = G["pawn"]; L = p.get_actor_location(); f = p.get_actor_forward_vector(); at = V(L.x + f.x * cm, L.y + f.y * cm, 0)
+        return V(at.x, at.y, G["gen"].wild_ground_z(at))
+    def drop_():
+        for m in spawned:
+            if t29_alive(m): m.apply_damage(1e7, None)
+        spawned.clear()
+    def blow(c, g, ty):
+        c.set_health(c.get_max_health()); return round(g.test_hurt_her29(A, None, r29_t(ty)), 4)
+    def amount_(m):
+        # (a hit the monster outlives whatever its multiplier: a wild ambusher has its own health (a tier-1 Rat 40), and h29b's
+        #  100 killed it with the first hit, every later hit reading 0; healed to full before each hit, at most 0.3 of its health:
+        #  1.5 weak x 1.75 a contract's weakness is 0.79 of it)
+        return round(min(100.0, 0.3 * m.get_max_health()), 2)
+    def hit_(g, m, amt, ty):
+        m.heal_by(1e7); return round(g.test_hit29(m, amt, r29_t(ty)), 3)
+    def hits(g, m, d, tier, cap, wcap, types):
+        """each type's hit off and on: (lost, expected, ok) by type, the monster at full health before each"""
+        out = {}; amt = amount_(m)
+        for ty in types:
+            q27_cvar("rd.Resist29", 0); off = hit_(g, m, amt, ty); om = m.last_resist_mul29
+            q27_cvar("rd.Resist29", 1)
+            p, q = r29_def_sums(g, d, ty, tier); em = r29_mul(p, q, cap, wcap)
+            on = hit_(g, m, amt, ty)
+            out[ty] = {"amount": amt, "off": off, "off_mul": round(om, 4), "on": on, "expected": round(off * em, 3), "mul": round(m.last_resist_mul29, 4),
+                       "ok": t29_alive(m) and abs(off - amt) <= 0.05 and abs(on - off * em) <= 0.05 and abs(m.last_resist_mul29 - em) <= 1e-3
+                             and abs(om - 1.0) <= 1e-4}
+        return out
+    try:
+        g = G["gen"]
+        if str(g.get_editor_property("current_hero")) != "Warrior": g.switch_hero("Warrior"); yield from rwait(1.0); refresh(); g = G["gen"]
+        # (round k29's j29h: run after lava29 she stood by the lava, and the kinds laid 4 m ahead of her were dead within 0.6 s, at both
+        # tiers, while the Rat laid at 3 m lived: she is put on the plains first, the step's ground plain)
+        r_ = gb_run("plains"); res["goto"] = "|".join(r_)
+        if r_[0] == "ok": yield from wait_chunks(30, 50); yield from wait_cover16(40); yield from rwait(1.5)
+        c = cb(); quiet(True)
+        q27_cvar("rd.Types29", 1); q27_cvar("rd.Resist29", 1); q27_cvar("rd.Resist29Log", 1); yield from rwait(0.2)
+        g.test_clear_resist29()
+        cap = g.get_editor_property("resist29_cap"); wcap = g.get_editor_property("resist29_weak_cap")
+        K = {}
+        for r in g.get_editor_property("armour_resist29"):
+            K[str(r.kind)] = {"Slash": (r.slash1, r.slash30), "Pierce": (r.pierce1, r.pierce30), "Blunt": (r.blunt1, r.blunt30), "curve": r.curve}
+        res["kinds"] = sorted(K)
+        if not K: raise RuntimeError("no armour kinds on brokenspire: 979 resist has not run on it")
+        defs = {str(d.name): d for d in g.get_editor_property("monsters")}
+        # ---- the tables
+        over = [f"armour {k} {ty} t{t}" for k, row in K.items() for ty in R29_PHYS for t in range(1, 31) if r29_armour_at(row, ty, t) > 0.75 + 1e-4]
+        for n, d in defs.items():
+            for ty in R29_TYPES:
+                for t in (1, 24, 25, 30):
+                    p, q = r29_def_sums(g, d, ty, t)
+                    if p > 0.75 + 1e-4 or q > 0.5 + 1e-4: over.append(f"monster {n} {ty} t{t} +{p:.3f} -{q:.3f}")
+        for t in (1, 25, 30):
+            for l in g.get_resist29_table(t):
+                f = str(l).split("|")
+                if f[0] == "armour" and max(float(x) for x in f[2:5]) > 0.75 + 1e-4: over.append(f"table t{t} {l}")
+                if f[0] == "monster" and (float(f[3]) > 0.75 + 1e-4 or float(f[4]) > 0.5 + 1e-4): over.append(f"table t{t} {l}")
+        res["over_75"] = over[:40]
+        res["kinds_with_resists"] = sum(1 for d in defs.values() if len(d.resists29) > 0)
+        # ---- her
+        c.take_off_armour(); yield from rwait(0.2)
+        q27_cvar("rd.Resist29", 0); base = blow(c, g, "Slash"); q27_cvar("rd.Resist29", 1)
+        res["her"] = {"flat": round(c.get_flat_share29(), 4), "base": base}
+        if base <= 0: raise RuntimeError(f"a blow of {A} took nothing off her")
+        grid = []; bad = []
+        for k, row in K.items():
+            for t in (1, 10, 20, 30):
+                g.set_test_armour29(k, t)
+                for ty in R29_PHYS:
+                    lost = blow(c, g, ty); exp = base * (1 - min(r29_armour_at(row, ty, t), cap))
+                    grid.append([k, t, ty, lost, round(exp, 4)])
+                    if abs(lost - exp) > 0.02: bad.append([k, t, ty, lost, round(exp, 4)])
+        g.set_test_armour29("plate" if "plate" in K else sorted(K)[0], 30)
+        q27_cvar("rd.Resist29", 0); res["her_off"] = {ty: blow(c, g, ty) for ty in R29_PHYS}; q27_cvar("rd.Resist29", 1)
+        g.test_clear_resist29()
+        res["grid"] = grid; res["grid_bad"] = bad
+        # ---- a fire resister and a skeleton in the wilds
+        fire = next((n for n in ("Daemon", "Hunter") if n in defs and r29_has(defs[n], "Fire", unreal.RDResistRule29.TIER)), None) \
+            or next((n for n, d in defs.items() if r29_has(d, "Fire", unreal.RDResistRule29.TIER)), None)
+        skel = next((n for n, d in defs.items() if "skeleton" in n.lower() and r29_has(d, "Pierce", unreal.RDResistRule29.FIXED)), None)
+        res["fire_kind"] = fire; res["skeleton_kind"] = skel; res["monsters"] = {}
+        for kind in [x for x in (fire, skel) if x]:
+            for lt in (1, 30):
+                # (round l29's m29h: spawn_monster_named lays nothing in the wilds (no set's section under her: only her summons get the
+                # wilds' section); laid as the wilds lay one, on the ground at the spot)
+                at_ = ahead_(400); ki_ = next((i_ for i_, d_ in enumerate(g.get_editor_property("monsters")) if str(d_.name) == kind), -1)
+                m = g.spawn_tier_probe18(ki_, at_.x / 100.0, at_.y / 100.0, lt) if ki_ >= 0 else None
+                spawned.append(m); yield from rwait(0.6)
+                if not t29_alive(m):
+                    why = "none spawned" if m is None else ("gone" if not unreal.SystemLibrary.is_valid(m) else f"dead (health {m.get_health():.0f})")
+                    at_ = ahead_(400); res["monsters"][f"{kind}@{lt}"] = {"error": "not laid", "why": why, "at": [round(at_.x), round(at_.y), round(at_.z)],
+                                                                        "biome": sample(at_.x / 100.0, at_.y / 100.0)["biome"]}; continue
+                l0 = str(g.get_monster_resist_line29(m)).split("|"); tier = int(l0[0])
+                r = {"tier": tier, "marks_before": l0[1], "hits": hits(g, m, defs[kind], tier, cap, wcap, ("Fire", "Blunt", "Pierce"))}
+                r["marks_after"] = str(g.get_monster_resist_line29(m)).split("|")[1]
+                res["monsters"][f"{kind}@{lt}"] = r
+                drop_(); yield from rwait(0.3)
+        # ---- a wild ambusher as the wilds lay it
+        m = g.spawn_test_ambusher(ahead_(300), 1, False); spawned.append(m); yield from rwait(0.8)
+        if t29_alive(m):
+            ka = str(m.monster_name); tier = int(str(g.get_monster_resist_line29(m)).split("|")[0])
+            res["ambusher"] = {"kind": ka, "tier": tier, "hits": hits(g, m, defs[ka], tier, cap, wcap, ("Slash", "Fire")) if ka in defs else {}}
+            # ---- the contracts: each beast's weakness typed; the ambusher made a beast weak to the first one's type
+            cw = [str(x).split("|") for x in g.get_contract_weak29()]
+            res["contracts"] = cw
+            wt = next((x[-1] for x in cw if len(x) > 3 and x[-1] not in ("", "None")), None)
+            if wt:
+                other = next(t for t in R29_PHYS if t != wt)
+                q27_cvar("rd.Resist29", 1); amt = amount_(m)
+                b_w = hit_(g, m, amt, wt); b_o = hit_(g, m, amt, other)
+                g.test_contract_weak29(m, 0.75, r29_t(wt))
+                w_w = hit_(g, m, amt, wt); w_o = hit_(g, m, amt, other)
+                g.test_contract_weak29(m, 0.0, unreal.RDDamageType.NONE)
+                # (a hit that took nothing is no measure: h29b's dead Rat read 0 x 1.75 = 0 and passed)
+                res["contract_hit"] = {"type": wt, "other": other, "amount": amt, "before": [b_w, b_o], "weak": [w_w, w_o],
+                                       "ok": t29_alive(m) and b_w > 0 and b_o > 0 and abs(w_w - b_w * 1.75) <= 0.1 and abs(w_o - b_o) <= 0.05}
+        else: res["ambusher"] = {"error": "not laid"}
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-700:]
+    finally:
+        try: q27_cvar("rd.Resist29", 1); q27_cvar("rd.Resist29Log", 0)
+        except Exception: pass
+        try:
+            G["gen"].test_clear_resist29(); c_ = cb()
+            if c_: c_.take_off_armour()
+        except Exception: pass
+        try: drop_()
+        except Exception: pass
+        quiet(False)
+    mons = res.get("monsters", {})
+    amb = res.get("ambusher", {})
+    allh = [h for r in mons.values() if "error" not in r for h in r["hits"].values()] + list(amb.get("hits", {}).values())
+    cw = res.get("contracts", [])
+    shown_her = any(abs(x[3] - res.get("her", {}).get("base", x[3])) > 0.02 for x in res.get("grid", []) if x[1] == 30)
+    shown_mon = any(abs(h["on"] - h["off"]) > 0.05 for h in allh)
+    conds = {"no_error": "error" not in res, "none_over_75": not res.get("over_75"),
+             "her_grid": bool(res.get("grid")) and not res.get("grid_bad"),
+             "off_her_old": bool(res.get("her_off")) and all(abs(v - res["her"]["base"]) <= 0.02 for v in res["her_off"].values()),
+             "fire_resister": True if res.get("fire_kind") else "NOT MEASURED (no kind with a fire curve)",
+             "skeleton": True if res.get("skeleton_kind") else "NOT MEASURED (no skeleton on brokenspire)",
+             "monster_hits": bool(allh) and all(h["ok"] for h in allh),
+             "monster_marks": bool(mons) and all("error" not in r and r["marks_before"] == "" and
+                                                 (r["marks_after"] != "" or all(abs(h["mul"] - 1) < 0.005 for h in r["hits"].values())) for r in mons.values()),
+             "ambusher": "error" not in amb or "NOT MEASURED (no ambusher laid)",
+             "contracts_typed": bool(cw) and all(len(x) > 3 and x[-1] not in ("", "None") for x in cw),
+             "contract_hit": res.get("contract_hit", {}).get("ok") if "contract_hit" in res else "NOT MEASURED (no typed contract or no ambusher)",
+             "shown": (shown_her and shown_mon) or f"NOT SHOWN (her {shown_her}, monsters {shown_mon})"}
+    res["failed"] = [k for k, v in conds.items() if v is not True and not (isinstance(v, str) and v.startswith("NOT MEASURED"))]
+    res["conds"] = conds
+    step_result("resist29", not res["failed"], **res)
+
+
+STEPS["resist29"] = step_resist29
+
+
 # ================================================================================================ the list of 2026-12-17's PR 3: floating plants, logs, the croft
 F29_BIOMES = ("plains", "arctic regions", "grasslands")
 F29_INFO = ("float", "wpo", "seat", "logs", "croft", "masters", "master_comps", "master_wpo_on", "seated_coarse", "seats", "moved", "log_shape",
@@ -18044,3 +18236,226 @@ def step_maptp29():
 
 
 STEPS.update({"maptp29": step_maptp29})
+
+
+# ======================================================================================== the list of 2026-12-17, PR 13b: ash and burned land
+A29_KEYS = ["switch", "scale", "ash_shown", "ash_active", "ash_parts", "emb_shown", "emb_active", "emb_parts", "fire_shown", "fire_active", "fire_parts",
+            "fire_lights", "share", "lava_m", "ash_sys", "emb_sys", "fire_sys", "burnt", "places"]
+B29_KEYS = ["ok", "switch", "e_burned", "e_green", "burned", "green", "volc", "chunks", "places", "charred", "slots", "beams", "houses", "burning",
+            "spots", "holes", "beam_pieces", "beam_tries", "beam_ramp", "beam_other"]
+A29_VOLC = ("volcanoes", "volcanic tundra", "geothermal caldera")          # (the volcanic shapes' biomes of biomes.json: RDL29xVolcanic)
+def a29_info():
+    """GetAsh29Info as a dict (numbers as numbers)"""
+    p = str(G["gen"].get_ash29_info()).split("|"); out = {}
+    for k, v in zip(A29_KEYS, p):
+        try: out[k] = float(v) if k not in ("ash_sys", "emb_sys", "fire_sys", "burnt") else v
+        except ValueError: out[k] = v
+    return out
+def b29_info(x, y, r):
+    """GetBurned29Info within r m of (x, y) as a dict"""
+    p = str(G["gen"].get_burned29_info(x, y, r)).split("|")
+    if p[0] != "ok": return {"ok": p[0], "why": "|".join(p[1:])}
+    return {k: (v if k == "ok" else float(v)) for k, v in zip(B29_KEYS, p)}
+def a29_poll(key, sec=14.0):
+    """GetAsh29Info read every 0.5 s until key is over 0 (a pack's effect shows nothing while it compiles, its first time in the editor)"""
+    t0 = time.time(); a = a29_info()
+    while time.time() - t0 < sec and not (isinstance(a.get(key), float) and a[key] > 0):
+        yield from rwait(0.5); a = a29_info()
+    a["waited_s"] = round(time.time() - t0, 1)
+    return a
+def a29_her():
+    at = G["pawn"].get_actor_location(); return at.x / 100.0, at.y / 100.0
+def a29_share(x, y):
+    """the volcanic biomes' share of the blend at (x, y) m from the world's sample, as RDL29xVolcShare reckons it (its two biomes by
+    their weights)"""
+    s = sample(x, y); w1 = s.get("w1", 1.0)
+    sh = (w1 if s.get("biome") in A29_VOLC else 0.0) + ((1.0 - w1) if s.get("biome2") != s.get("biome") and s.get("biome2") in A29_VOLC else 0.0)
+    return max(0.0, min(1.0, sh)), s
+def a29_inside(x, y, want=0.75):
+    """rd.GoToBiome puts her on the nearest ground of the biome, at its edge, where the share is about a half (run i29c: 0.484): a point
+    deeper in, the nearest on rings of 100 m to 2 km round (x, y) (16 ways each) whose share is want or more, dry, out of the lava and
+    1.5 km clear of every town; none: the best over 0.5 found; none at all: None"""
+    ts = towns(); best = None
+    for r in (0.0, 100.0, 200.0, 350.0, 500.0, 750.0, 1000.0, 1500.0, 2000.0):
+        ring = None
+        for k in range(1 if r == 0.0 else 16):
+            a = 2.0 * math.pi * k / 16.0; px, py = x + r * math.cos(a), y + r * math.sin(a)
+            sh, s = a29_share(px, py)
+            if sh < 0.5 or s.get("water", 1) != 0: continue
+            if any(math.hypot(px - t["x"], py - t["y"]) < 1500.0 for t in ts.values()): continue
+            if l29_at(px, py).get("in", 0): continue
+            if ring is None or sh > ring[2]: ring = (px, py, sh)
+        if ring is None: continue
+        if best is None or ring[2] > best[2]: best = ring
+        if ring[2] >= want: return ring
+    return best
+def a29_remake(x, y):
+    """the chunks round (x, y) m made again (a job reads rd.Lava29 as it is asked), she put there"""
+    G["gen"].wild_drop_all(); G["gen"].wild_put_her(x, y)
+    yield from wait_chunks(40, 50); yield from rwait(2.0)
+
+
+def step_ash29():
+    """the list of 2026-12-17, PR 13b (C++ RD/RDList29x.cpp, 978 ash, rd.Lava29, rd.Ash29): the ash and the embers.
+    - 978 ash's systems on the generator;
+    - rd.GoToBiome volcanoes, then deeper in (a29_inside: the command's point is the biome's edge, share 0.484 in run i29c): she in a
+      volcano (the volcanic share 0.5 or more where she stands, read from the game's own reckoning); the ash's components round her shown,
+      active, their particles alive (read every 0.5 s up to 14 s: a pack's effect compiles its first time in the editor); a picture by day;
+    - rd.Ash29 0, then rd.Lava29 0 (live): no ash shown; put back;
+    - the nearest lava place (FindLava29) and its stand point: the embers shown and alive, the lava within 30 m; a picture at night;
+    - rd.GoToBiome plains: no ash and no embers shown.
+    Run h29c's crash (the renderer's DoubleFloat origin and InverseFast ensures at play's start): rd.Degen28 0.5 during the step, so a
+    primitive laid with a place or scale not finite is named in the log (RDDEGEN28), RDASH29 / RDLAVA29 "refused" a spot of their own.
+    Put back in a finally: rd.Lava29 1, rd.Ash29 1, the hour, rd.Degen28 0"""
+    res = {}; g = G["gen"]; hour0 = g.get_town_hour(); quiet(True)
+    q27_cvar("rd.Degen28", 0.5)
+    try:
+        yield from wait_ready(90)
+        q27_cvar("rd.Lava29", 1); q27_cvar("rd.Ash29", 1); g.set_town_hour(12.0)
+        a0 = a29_info(); res["systems"] = {k: a0.get(k) for k in ("ash_sys", "emb_sys", "fire_sys", "burnt")}
+        r = gb_run("volcanoes"); res["goto"] = "|".join(r)
+        if r[0] != "ok": raise RuntimeError("rd.GoToBiome volcanoes: " + "|".join(r))
+        yield from wait_chunks(30, 50); yield from wait_cover16(40); yield from rwait(1.5)
+        x, y = a29_her(); res["goto_share"] = round(a29_share(x, y)[0], 3)
+        # (the command's point is the biome's edge (run i29c: share 0.484 there): she is put deeper in, where the ash is meant to be thick)
+        ins = a29_inside(x, y)
+        if ins is not None:
+            res["moved"] = {"from": [round(x), round(y)], "to": [round(ins[0]), round(ins[1])], "m": round(math.hypot(ins[0] - x, ins[1] - y)), "share": round(ins[2], 3)}
+            if res["moved"]["m"] > 0:
+                x, y = ins[0], ins[1]; yield from a29_remake(x, y); ground_put(x, y); yield from rwait(1.5)
+        else: res["moved"] = "none: no dry point of share 0.5 or more within 2 km, clear of the towns and the lava"
+        x, y = a29_her(); res["at"] = [round(x), round(y)]; res["biome"] = sample(x, y)["biome"]
+        on = yield from a29_poll("ash_parts")
+        res["volcano"] = {k: on.get(k) for k in ("share", "ash_shown", "ash_active", "ash_parts", "lava_m", "emb_shown", "waited_s")}
+        res["shot_day"] = (yield from shot_wait13("ash29_volcano_day")) is not None
+        q27_cvar("rd.Ash29", 0); yield from rwait(1.5); a = a29_info(); res["ash_off"] = {k: a.get(k) for k in ("ash_shown", "ash_parts", "emb_shown")}
+        q27_cvar("rd.Ash29", 1); yield from rwait(1.0)
+        q27_cvar("rd.Lava29", 0); yield from rwait(1.5); a = a29_info()
+        res["lava_off"] = {k: a.get(k) for k in ("ash_shown", "ash_parts", "emb_shown", "fire_shown")}
+        res["lava_off"]["shot"] = (yield from shot_wait13("ash29_volcano_off")) is not None
+        q27_cvar("rd.Lava29", 1); yield from rwait(1.0)
+        # ---- the embers by the lava
+        f = str(g.find_lava29(x, y, 150.0)).split("|"); res["find"] = f[:8]
+        if f[0] == "ok":
+            lx, ly, sx, sy = float(f[3]), float(f[4]), float(f[5]), float(f[6])
+            yield from a29_remake(sx, sy); l29_face(sx, sy, lx, ly)
+            e = yield from a29_poll("emb_parts")
+            res["lava"] = {k: e.get(k) for k in ("share", "lava_m", "emb_shown", "emb_active", "emb_parts", "ash_shown", "waited_s")}
+            g.set_town_hour(23.0); yield from rwait(3.0); l29_face(sx, sy, lx, ly)
+            res["shot_night"] = (yield from shot_wait13("ash29_embers_night")) is not None
+            g.set_town_hour(12.0)
+        # ---- outside the volcanoes
+        r2 = gb_run("plains"); res["goto_plains"] = "|".join(r2)
+        if r2[0] == "ok":
+            yield from wait_chunks(30, 50); yield from wait_cover16(40); yield from rwait(2.0)
+            a = a29_info(); res["plains"] = {k: a.get(k) for k in ("share", "ash_shown", "ash_parts", "emb_shown", "lava_m")}
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        try: q27_cvar("rd.Lava29", 1); q27_cvar("rd.Ash29", 1); g.set_town_hour(hour0); q27_cvar("rd.Degen28", 0)
+        except Exception: pass
+        quiet(False)
+    v_ = res.get("volcano", {}); l_ = res.get("lava", {}); p_ = res.get("plains", {}); s_ = res.get("systems", {})
+    conds = {"no_error": "error" not in res,
+             "systems_set": s_.get("ash_sys", "none") != "none" and s_.get("emb_sys", "none") != "none",
+             # (round k29's j29c: at a share of 0.663 the point's biome read "highland moorland", the cell's own name while the ash
+             # follows the blended share: the share is the game's reckoning, the name is recorded)
+             "in_volcano": (v_.get("share") or 0) >= 0.5,
+             "ash_shown": (v_.get("ash_shown") or 0) > 0 and (v_.get("ash_active") or 0) > 0,
+             "ash_alive": (v_.get("ash_parts") or 0) > 0,
+             "ash_off_none": res.get("ash_off", {}).get("ash_shown", 1) == 0,
+             "lava_off_none": res.get("lava_off", {}).get("ash_shown", 1) == 0 and res.get("lava_off", {}).get("emb_shown", 1) == 0,
+             "lava_found": res.get("find", ["none"])[0] == "ok",
+             "embers_alive": (l_.get("emb_shown") or 0) > 0 and (l_.get("emb_parts") or 0) > 0,
+             "embers_near_lava": 0 <= (l_.get("lava_m") if isinstance(l_.get("lava_m"), float) else -1) < 30,
+             "plains_none": p_.get("ash_shown", 1) == 0 and p_.get("emb_shown", 1) == 0,
+             "shots": bool(res.get("shot_day")) and bool(res.get("shot_night"))}
+    res["failed"] = [k for k, v in conds.items() if v is not True]
+    step_result("ash29", not res["failed"], **res)
+
+
+STEPS["ash29"] = step_ash29
+
+
+def step_burned29():
+    """the list of 2026-12-17, PR 13b (C++ RD/RDList29x.cpp, 978 burned and 978 ash, rd.Lava29, rd.Lava29Burning): the burned land.
+    - the world's table: the volcanic biomes' burned entries (978 burned's, Lava29 1) and green ones (Lava29 2);
+    - rd.GoToBiome volcanoes, the chunks made again with rd.Lava29 1: burned plants within 150 m (where the volcanic share is 0.5 or more);
+      made again at the same point with rd.Lava29 0: no burned plant and more green ones than with it on (the fault shown); a picture of each;
+    - the nearest village or house in a volcanic biome (FindBurned29, 80 km; none: the nearest ruins, the houses NOT MEASURED): with
+      rd.Lava29Burning 1 (every house burns) the chunks made again round it, she 25 m from its middle facing it: the place recorded, wooden
+      slots charred, beams strewn, houses burning with their fire spots; the fires shown and alive (read every 0.5 s up to 14 s), their lights
+      on and no more than rd.Lava29FireLights; pictures by day and by night; made again with rd.Lava29 0: nothing recorded, no fire shown.
+    rd.Degen28 0.5 during the step, as ash29's (run h29c's crash).
+    Put back in a finally: rd.Lava29 1, rd.Lava29Burning 0.35, the hour, rd.Degen28 0"""
+    res = {}; g = G["gen"]; hour0 = g.get_town_hour(); quiet(True)
+    q27_cvar("rd.Degen28", 0.5)
+    try:
+        yield from wait_ready(90)
+        q27_cvar("rd.Lava29", 1); q27_cvar("rd.Lava29Burning", 1); g.set_town_hour(12.0)
+        t = b29_info(0.0, 0.0, 1.0); res["table"] = {k: t.get(k) for k in ("e_burned", "e_green")}
+        r = gb_run("volcanoes"); res["goto"] = "|".join(r)
+        if r[0] != "ok": raise RuntimeError("rd.GoToBiome volcanoes: " + "|".join(r))
+        yield from wait_chunks(30, 50); yield from wait_cover16(40)
+        x, y = a29_her(); res["at"] = [round(x), round(y)]
+        # ---- the plants, on and off at one point
+        yield from a29_remake(x, y)
+        on = b29_info(x, y, 150.0); res["on"] = {k: on.get(k) for k in ("burned", "green", "volc", "chunks")}
+        res["on"]["shot"] = (yield from shot_wait13("burned29_plants_on")) is not None
+        q27_cvar("rd.Lava29", 0); yield from a29_remake(x, y)
+        off = b29_info(x, y, 150.0); res["off"] = {k: off.get(k) for k in ("burned", "green", "volc", "chunks")}
+        res["off"]["shot"] = (yield from shot_wait13("burned29_plants_off")) is not None
+        q27_cvar("rd.Lava29", 1)
+        # ---- a burned place
+        fb = str(g.find_burned29(x, y, 80.0, "village,house")).split("|"); res["place"] = fb
+        if fb[0] != "ok":
+            fb = str(g.find_burned29(x, y, 80.0, "ruins")).split("|"); res["place_ruins"] = fb
+        if fb[0] == "ok":
+            kind, px, py = fb[1], float(fb[3]), float(fb[4])
+            dx, dy = x - px, y - py; dl = max(math.hypot(dx, dy), 1e-3)
+            hx, hy = px + dx / dl * 25.0, py + dy / dl * 25.0
+            yield from a29_remake(hx, hy); ground_put(hx, hy); l29_face(hx, hy, px, py)
+            if kind in ("village", "house"): a = yield from a29_poll("fire_parts")
+            else: a = a29_info()
+            hb = b29_info(px, py, 60.0)
+            res["burned"] = {"kind": kind, "place": {k: hb.get(k) for k in ("places", "charred", "slots", "beams", "houses", "burning", "spots", "holes",
+                                                                            "beam_pieces", "beam_tries", "beam_ramp", "beam_other")},
+                             "fires": {k: a.get(k) for k in ("fire_shown", "fire_active", "fire_parts", "fire_lights", "fire_sys", "burnt", "waited_s")}}
+            res["burned"]["shot_day"] = (yield from shot_wait13("burned29_place_day")) is not None
+            g.set_town_hour(23.0); yield from rwait(3.0); l29_face(hx, hy, px, py)
+            res["burned"]["shot_night"] = (yield from shot_wait13("burned29_place_night")) is not None
+            g.set_town_hour(12.0)
+            q27_cvar("rd.Lava29", 0); yield from a29_remake(hx, hy)
+            ho = b29_info(px, py, 60.0); ao = a29_info()
+            res["burned_off"] = {"places": ho.get("places"), "slots": ho.get("slots"), "fire_shown": ao.get("fire_shown")}
+            q27_cvar("rd.Lava29", 1)
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        try: q27_cvar("rd.Lava29", 1); q27_cvar("rd.Lava29Burning", 0.35); g.set_town_hour(hour0); q27_cvar("rd.Degen28", 0)
+        except Exception: pass
+        quiet(False)
+    t_ = res.get("table", {}); on_ = res.get("on", {}); off_ = res.get("off", {}); b_ = res.get("burned", {})
+    bp = b_.get("place", {}); bf = b_.get("fires", {}); housed = b_.get("kind") in ("village", "house")
+    conds = {"no_error": "error" not in res,
+             "table_burned": (t_.get("e_burned") or 0) > 0, "table_green": (t_.get("e_green") or 0) > 0,
+             "volcano_burned": (on_.get("burned") or 0) > 0,
+             "off_no_burned": off_.get("burned", 1) == 0,
+             "green_thinned": (off_.get("green") or 0) > (on_.get("green") or 0),
+             "place_found": "kind" in b_,
+             "place_recorded": (bp.get("places") or 0) >= 1,
+             "charred": (bp.get("slots") or 0) > 0,
+             "beams": (bp.get("beams") or 0) > 0,
+             "houses_burning": True if not housed else ((bp.get("burning") or 0) >= 1 and (bp.get("spots") or 0) >= 2),
+             "fires_alive": True if not housed else ((bf.get("fire_shown") or 0) > 0 and (bf.get("fire_parts") or 0) > 0),
+             "fire_lights": True if not housed else 0 < (bf.get("fire_lights") or 0) <= 3,
+             "off_no_place": res.get("burned_off", {}).get("places", 1) == 0 and res.get("burned_off", {}).get("fire_shown", 1) == 0,
+             "shots": bool(on_.get("shot")) and bool(off_.get("shot")) and bool(b_.get("shot_day")) and bool(b_.get("shot_night"))}
+    if not housed and "kind" in b_: res["houses"] = "NOT MEASURED: no village or house in a volcanic biome within 80 km (the ruins' charring measured alone)"
+    res["failed"] = [k for k, v in conds.items() if v is not True]
+    step_result("burned29", not res["failed"], **res)
+
+
+STEPS["burned29"] = step_burned29

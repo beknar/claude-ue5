@@ -225,6 +225,9 @@ struct FRDWChunkData
 	int32 Jungle28 = 0;
 	/** (PR 13) rd.Jungle28Density as the job was asked: the dressing's plants kept by a draw of their own (1 all of them; the cost's measure) */
 	float Jungle28Density = 1.f;
+	/** (the list of 2026-12-17's PR 13b, RDList29x.cpp) rd.Lava29 as the job was asked (StampWildJob28, whatever the layers' switch): 0 (a job
+	 *  nobody stamped too: the probe's) the volcanoes as list 28 left them; 1 the burned land's entries laid and the green ones thinned */
+	int32 Lava29 = 0;
 	/** (PR 12, RDList28j.cpp) rd.Savannah28 as the job was asked (StampWildJob28; 0 with rd.WildLayers28 0): 0 (a job nobody stamped too)
 	 *  no savannah-only entry laid and the table Layer28's; 1 the savannahs' entries laid and Rules28 rd.Savannah28's table */
 	int32 Savannah28 = 0;
@@ -278,6 +281,17 @@ bool RDWildJungle28Probe(const FRDWildWorld& W, const FRDWildWorld& Wold, double
 inline bool RDWildJungle28Thinned(const FRDWildFoliage& F, float Density, int32 Wx, int32 Wy, uint32 Hs)
 {
 	return F.Jungle28 == 1 && Density < 1.f && FRDWildWorld::Rand01(Wx, Wy, Hs + 0x2813u) > Density;
+}
+/** (the list of 2026-12-17's PR 13b, RDList29x.cpp) whether a job with that rd.Lava29 lays the entry: the burned land's (1) only on. Every
+ *  pass that asks RDWildJungle28Lays asks it */
+inline bool RDWildLava29Lays(const FRDWildFoliage& F, int32 Lava29)
+{
+	return F.Lava29 != 1 || Lava29 != 0;
+}
+/** (PR 13b) a volcanic biome's green plant (Lava29 2) thinned with rd.Lava29 on to its entry's Lava29Keep (its own draw at its cell) */
+inline bool RDWildLava29Thinned(const FRDWildFoliage& F, int32 Lava29, int32 Wx, int32 Wy, uint32 Hs)
+{
+	return F.Lava29 == 2 && Lava29 != 0 && F.Lava29Keep < 1.f && FRDWildWorld::Rand01(Wx, Wy, Hs + 0x2914u) >= F.Lava29Keep;
 }
 
 /** (PR 9, RDList28g.cpp) the farms' rules as a job reads them, made on the game thread from the generator's WildFarmCrops28,
