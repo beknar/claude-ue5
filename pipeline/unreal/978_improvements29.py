@@ -311,6 +311,8 @@ def volcanopacks(only_missing=False):
         if only_missing and os.path.exists(os.path.join(dest, PACK_MARKS29[name])): continue
         if not os.path.isdir(src):
             if os.path.isdir(dest): REPORT.append(f"978 volcanopacks: {name}: the vault cache is not reachable; Content's is used"); continue
+            if only_missing:          # (PR #294's review: ash and burned have fallbacks for a pack missing: said, not stopped)
+                REPORT.append(f"978 volcanopacks: {name} is neither in the vault cache ({src}) nor in Content: the parts' fallbacks are used"); continue
             raise RuntimeError(f"978 volcanopacks: {name} is neither in the vault cache ({src}) nor in Content")
         n = had = mb = 0
         for root, dirs, files in os.walk(src):
@@ -511,7 +513,8 @@ def burned():
     if not ok: raise RuntimeError("978 burned: the biomes read back other than written")
 
 
-if "volcanopacks" not in PARTS and any(p in PARTS for p in ("volcano", "ash", "burned")): volcanopacks(only_missing=True)
+# (PR #294's review: volcano (PR 13a's lava) needs neither pack; ash and burned are the packs' users)
+if "volcanopacks" not in PARTS and any(p in PARTS for p in ("ash", "burned")): volcanopacks(only_missing=True)
 for part in PARTS:
     if part == "water": water()
     elif part == "awning": awning()

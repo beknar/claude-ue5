@@ -522,7 +522,10 @@ void ARDDungeonGenerator::TickWildAsh29(float Dt, const FVector2D& Her)
 				const FVector& P = Pl.Spots[K].P;
 				const double D2 = FMath::Square(P.X / 100.0 - Her.X) + FMath::Square(P.Y / 100.0 - Her.Y);
 				if (D2 > Reach2) continue;
-				FRDL29xSpot Sp; Sp.Key = (uint64(3) << 60) ^ (uint64(uint32(Kv.Key)) << 8) ^ uint64(K & 0xFF); Sp.P = P; Sp.D2 = D2;
+				// (PR #294's review: the spot's place in its key: which houses burn changes with rd.Lava29Burning and a lay again, and a key kept
+				// by its index alone left its fire at the old house)
+				FRDL29xSpot Sp; Sp.Key = (uint64(3) << 60) ^ (uint64(uint32(Kv.Key)) << 8) ^ uint64(K & 0xFF)
+					^ (uint64(GetTypeHash(FIntVector(FMath::RoundToInt(P.X / 10.0), FMath::RoundToInt(P.Y / 10.0), FMath::RoundToInt(P.Z / 10.0)))) << 24); Sp.P = P; Sp.D2 = D2;
 				Sp.Scale = Pl.Spots[K].bRoof ? RoofSc : WinSc;
 				Want.Add(Sp);
 			}
@@ -608,6 +611,11 @@ FString ARDDungeonGenerator::GetBurned29Info(float Xm, float Ym, float Rm) const
 			else if (F.Lava29 == 2) { ++Eg; Green.Add(F.Mesh.Get()); }
 		}
 	}
+	// (PR #294's review: a burned mesh that any entry with no mark lays, in any biome (a fallback such as SM_DeadWeed01 is also a
+	// dry list's), is laid with the switch off too: counted neither)
+	TSet<const UStaticMesh*> Plain;
+	for (const FRDWildBiome& B : W.Biomes) for (const FRDWildFoliage& F : B.Foliage) if (F.Mesh && F.Lava29 == 0) Plain.Add(F.Mesh.Get());
+	for (const UStaticMesh* M : Plain) Burned.Remove(M);
 	const FVector2D Her(Xm, Ym);
 	int64 Ib = 0, Ig = 0, Iv = 0;
 	int32 Chunks = 0;
