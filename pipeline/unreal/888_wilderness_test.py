@@ -16579,7 +16579,11 @@ def step_resist29():
         res["fire_kind"] = fire; res["skeleton_kind"] = skel; res["monsters"] = {}
         for kind in [x for x in (fire, skel) if x]:
             for lt in (1, 30):
-                m = g.spawn_monster_named(kind, ahead_(400), lt, 60.0, 0.0, 1.0); spawned.append(m); yield from rwait(0.6)
+                # (round l29's m29h: spawn_monster_named lays nothing in the wilds (no set's section under her: only her summons get the
+                # wilds' section); laid as the wilds lay one, on the ground at the spot)
+                at_ = ahead_(400); ki_ = next((i_ for i_, d_ in enumerate(g.get_editor_property("monsters")) if str(d_.name) == kind), -1)
+                m = g.spawn_tier_probe18(ki_, at_.x / 100.0, at_.y / 100.0, lt) if ki_ >= 0 else None
+                spawned.append(m); yield from rwait(0.6)
                 if not t29_alive(m):
                     why = "none spawned" if m is None else ("gone" if not unreal.SystemLibrary.is_valid(m) else f"dead (health {m.get_health():.0f})")
                     at_ = ahead_(400); res["monsters"][f"{kind}@{lt}"] = {"error": "not laid", "why": why, "at": [round(at_.x), round(at_.y), round(at_.z)],
