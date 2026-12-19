@@ -16411,14 +16411,16 @@ def step_steps29():
         out = []
         for l in g.get_village_folk15(name):
             f = str(l).split("|")
-            out.append({"title": f[0], "x": float(f[2]), "y": float(f[3]), "z": float(f[4]), "indoors": f[7] == "1", "dormant": f[8] == "1"})
+            out.append({"title": f[0], "x": float(f[2]), "y": float(f[3]), "z": float(f[4]), "indoors": f[7] == "1", "dormant": f[8] == "1", "resident": True})
         return out
-    def farm_people(fx, fy):
+    def farm_people(fx, fy, home=None):
+        # (resident: the farm's own (its name in the title); round l29's m29b: a lost hunter and a refugee passing by have no bed there)
         out = []
         for f in wild_folk14():
             if f["dead"] or math.hypot(f["at"].x / 100.0 - fx, f["at"].y / 100.0 - fy) > 70.0: continue
             t_ = g.get_wild_person14(f["i"])
-            out.append({"title": f["title"], "x": f["at"].x, "y": f["at"].y, "z": f["at"].z, "indoors": bool(t_ and t_.is_wild_indoors()), "dormant": False})
+            out.append({"title": f["title"], "x": f["at"].x, "y": f["at"].y, "z": f["at"].z, "indoors": bool(t_ and t_.is_wild_indoors()), "dormant": False,
+                        "resident": not home or home in f["title"]})
         return out
     def lay(x, y):
         g.set_town_hour(11.0)
@@ -16453,7 +16455,8 @@ def step_steps29():
             for k, n_ in on.items():
                 if n_ > 0 and seg_d(st[k][0], st[k][1], s_[0], s_[1], s_[3], s_[4]) < 80.0: climbed.add(j)
         r.update({"seconds": round(time.time() - t0, 1), "samples": samples, "inside": n_in, "inside_samples": ins, "on_step_samples": sum(on.values()),
-                  "flights_foot_reached": sorted(at_foot), "flights_climbed": sorted(climbed), "people": len(fl), "indoors_end": sum(1 for f in fl if f["indoors"]),
+                  "flights_foot_reached": sorted(at_foot), "flights_climbed": sorted(climbed), "people": sum(1 for f in fl if f["resident"]), "indoors_end": sum(1 for f in fl if f["indoors"] and f["resident"]),
+                  "passers": [[f["title"], f["indoors"]] for f in fl if not f["resident"]],
                   "head1": steps_near(cx * 100.0, cy * 100.0, 9500.0)[2]})
         return r
     def morning(people, cx, cy, sec=40.0):
@@ -16502,7 +16505,7 @@ def step_steps29():
         for kind, name, x, y in cands:
             yield from lay(x, y)
             st, stairs, head = steps_near(x * 100.0, y * 100.0, 9500.0)
-            ppl = village_people(name) if kind == "village" else farm_people(x, y)
+            ppl = village_people(name) if kind == "village" else farm_people(x, y, name)
             # (people who go indoors at night: a village's households, a farmstead's family; the abandoned village's one person of g29b
             # had no home and never came near a flight: kept only when no lived-in place has a flight)
             homed = kind != "site"
@@ -16516,7 +16519,7 @@ def step_steps29():
             fail("no village or farmstead near Brokenspire with a flight of steps and a household")
             raise RuntimeError("no place")
         kind, name, x, y = place; res["place"] = {"kind": kind, "name": name, "x": x, "y": y}
-        people = (lambda: village_people(name)) if kind == "village" else (lambda: farm_people(x, y))
+        people = (lambda: village_people(name)) if kind == "village" else (lambda: farm_people(x, y, name))
         for sv in (1, 0):
             cv29("rd.Steps29", sv)
             yield from lay(x, y)
