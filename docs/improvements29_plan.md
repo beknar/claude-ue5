@@ -742,6 +742,8 @@ Its test is `888 rewards29 -Light`; after PRs 19, 22 and 23.
 - **Switch:** `rd.Rewards29` (0: the rewards before).
 - **The test:** 200 rewards drawn per source: the share of new things in each against its table, by terrain.
 
+**Done** (2026-12-18), as planned, the seven sources (the wild quests, the travellers, the stories, the encounters, the POIs, the places' chests, the contracts) each a share of its own from `rewards29.json`, raised by the terrain's types and the tier (`979 rewards`, C++ `RD/RDList29v.cpp`, `rd.Rewards29`). `888 rewards29` (round i29's i29g, `test_i29g.json`, 1280 x 720 in the editor): 200 rewards drawn in each of 42 cells (7 sources, the volcanoes, the arctic regions and the marshes, tiers 3 and 25), every share within three sigma of the game's and the json's (the contracts' 0.52 to 0.71, the POIs' 0.20 to 0.37); a drawn thing's worth kept, the undrawn rewards unchanged; the types by terrain (the volcanoes' 764 of 944 fire, the arctic's 789 cold, the marshes' 809 necrotic); none drawn in a town's or dungeon's sources, Brokenspire's walls or 539 containers; with `rd.Rewards29 0` none drawn and none changed; and a real cave's chest opened in play gave its place's new thing (a Twin Ward of blunt and psychic) into her pack.
+
 ### PR 26: the Shipping package and the measures
 
 - **What:**

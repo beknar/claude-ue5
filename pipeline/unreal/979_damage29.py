@@ -110,6 +110,12 @@ Run order:
   ward29_<type>.png a rune stone a type, ward29c_<name>.png the blank and each essence) imported as T_RDM4_<key> and put in every map's
   UIArt; the blank and the essences given theirs (a rolled ward takes its first type's stone in the HUD, the families keep their like's
   picture as a fallback). Those not in the folder are said NOT DONE. Run after `wards`.
+- `rewards` (PR 25, C++ RD/RDList29v.cpp: rd.Rewards29, rd.Rewards29Share): SourceArt/list29/rewards29.json on brokenspire (its "maps":
+  the wilds are only there) as the generator's Rewards29 lines: the new things' worth by kind ("worth|potion=..,ward=..,..."), the
+  terrain's and the tiers' factors ("mod|terrain=..,tier1=..,tier30=.."), and a line a source ("source|<quest|traveller|story|encounter|
+  poi|place|contract>|share=..,replaces=gold|thing,keep=..,count=..,potions=..,wards=..,recipes=.."). It asserts the potions' and the
+  wards' tables are on the map (it draws through their finds); saved, the map loaded again and its lines read back. Run order: after
+  `979 potions` and `979 wards`; again after either.
 - `lore` (PR 24): SourceArt/list29/lore29.json on every map of its "maps":
   - the books' kinds, items of kind Book (weight 0: drawn only by their own rules: the dungeons' shelves, the temples' alms shelf, the
     libraries, the stores; a book's name is "<kind>#<seed>"), their picture the json's (the first tome's where the map has none);
@@ -136,7 +142,7 @@ Run order:
   Run order: the six heroes' Blender runs first; then after 979 blunt (which copies the fits from their likes again: run bluntclips
   after every 979 blunt); then 858, 910, 905, 945 items and 979 types as for blunt (910 copies the fits into the bands).
 C++ first (RDList29m.cpp: rd.Types29, rd.Types29Log; RDList29n.cpp: rd.Resist29, rd.Resist29Log; RDList29s.cpp: rd.Potions29;
-RDList29t.cpp: rd.Wards29; RDList29u.cpp: rd.Lore29).
+RDList29t.cpp: rd.Wards29; RDList29u.cpp: rd.Lore29; RDList29v.cpp: rd.Rewards29).
 - `balance` (PR 16): the balance check's ease, from SourceArt/list29/balance29.json's "trial" (written by 868 balance29: each hero against
   each sampled game tier's pack with list 29's damage switches off and on). A tier whose fights' summed length grew more than the trial's
   limit (1.25) is named; the share of her damage its resistances took is read from the lengths (s = 1 - 1 / ratio), and its kinds (the
@@ -149,9 +155,9 @@ RDList29t.cpp: rd.Wards29; RDList29u.cpp: rd.Lore29).
   - `979 balance undo`: "applied" false (the ease kept as a record), then `resist` on every map: the resistances as PR 15 made them.
   Then 868 balance29 again: the named tiers within the limit. Run order: after 979 resist and its chain (910, 935, 945 level copy the
   kinds' Resists29: run them after apply as after resist).
-Args: [spells,types,resist,blunt,bluntclips,potions,potions_icons <dir>,wards,wards_icons <dir>,lore,balance [apply|undo]] [<map> ...]
-(no argument: spells,types on every map of the game; resist, blunt, bluntclips, potions, potions_icons, wards, wards_icons, lore and
-balance only when named; blunt's and bluntclips' maps: random_dungeonmagic_level5 and the game's)"""
+Args: [spells,types,resist,blunt,bluntclips,potions,potions_icons <dir>,wards,wards_icons <dir>,lore,rewards,balance [apply|undo]]
+[<map> ...]   (no argument: spells,types on every map of the game; resist, blunt, bluntclips, potions, potions_icons, wards, wards_icons,
+lore, rewards and balance only when named; blunt's and bluntclips' maps: random_dungeonmagic_level5 and the game's)"""
 import os, sys, json, re, gc, unreal
 MAPS = "/Game/RandomDungeon/Maps/"
 GAME_MAPS = ["brokenspire", "mistward_castle", "vel_morrath", "war_engine", "sewers", "kethrys_spire", "heaven_fortress", "caves", "martial_arts"]
@@ -1445,6 +1451,51 @@ def wards_icons(folder):
     REPORT.append("979 wards_icons: " + (f"NOT DONE for {len(not_done)}: {', '.join(not_done)}" if not_done else f"all {len(keys)} pictures"))
 
 
+# ---------------------------------------------------------------- PR 25: the wilds' rewards varied with the new things
+RWJ = json.load(open(os.path.join(SA, "list29", "rewards29.json"), encoding="utf-8")) if "rewards" in PARTS else None
+REWARD_SOURCES = ["quest", "traveller", "story", "encounter", "poi", "place", "contract"]
+REWARD_KINDS = ["potion", "ward", "component", "essence", "blank", "recipe"]
+REWARD_REREAD = []
+
+
+def reward_lines():
+    """the json as the generator's Rewards29 lines (RDList29v.cpp's RDL29vParse reads them)"""
+    def n(v): return f"{float(v):g}"
+    out = ["worth|" + ",".join(f"{k}={n(RWJ['worth'][k])}" for k in REWARD_KINDS),
+           f"mod|terrain={n(RWJ['terrain_mul'])},tier1={n(RWJ['tier_mul'][0])},tier30={n(RWJ['tier_mul'][1])}"]
+    for s in RWJ["sources"]:
+        m = s["mix"]
+        out.append(f"source|{s['source']}|share={n(s['share'])},replaces={s['replaces']},keep={n(s['keep'])},count={int(s['count'])},"
+                   f"potions={n(m['potions'])},wards={n(m['wards'])},recipes={n(m['recipes'])}")
+    return out
+
+
+def rewards(g):
+    srcs = [s["source"] for s in RWJ["sources"]]
+    assert sorted(srcs) == sorted(REWARD_SOURCES), ("979 rewards: one line a source", srcs)
+    assert sorted(RWJ["worth"]) == sorted(REWARD_KINDS), ("979 rewards: a worth a kind", sorted(RWJ["worth"]))
+    for s in RWJ["sources"]:
+        assert s["replaces"] in ("gold", "thing") and 0.0 <= float(s["share"]) <= 1.0 and 0.0 <= float(s["keep"]) <= 1.0 and 1 <= int(s["count"]) <= 4, ("979 rewards: a source's numbers", s)
+        assert sum(float(v) for v in s["mix"].values()) > 0 and sorted(s["mix"]) == ["potions", "recipes", "wards"], ("979 rewards: a source's mix", s)
+    # (it draws through the potions' and the wards' finds: their tables must be on the map)
+    assert [str(x) for x in g.get_editor_property("potions29_families")] and len(g.get_editor_property("potions29_terrain")) > 0, \
+        "979 rewards: run 979 potions on this map first"
+    assert [str(x) for x in g.get_editor_property("wards29_families")] and str(g.get_editor_property("wards29_blank")) not in ("", "None"), \
+        "979 rewards: run 979 wards on this map first"
+    L = reward_lines()
+    g.set_editor_property("rewards29", L)
+    got = [str(x) for x in g.get_editor_property("rewards29")]
+    assert got == L, ("979 rewards: read back", got)
+    top = max(float(s["share"]) for s in RWJ["sources"]) * float(RWJ["terrain_mul"]) * max(float(x) for x in RWJ["tier_mul"])
+    return (f"{len(srcs)} sources ({', '.join(srcs)}), the worth of {len(RWJ['worth'])} kinds, the terrain x{RWJ['terrain_mul']}, the tiers "
+            f"x{RWJ['tier_mul'][0]} to x{RWJ['tier_mul'][1]}; the largest share {min(top, 1.0):.3f}")
+
+
+def rewards_reread(g):
+    """the map loaded again after its save: its lines are the json's"""
+    ok = [str(x) for x in g.get_editor_property("rewards29")] == reward_lines()
+    REWARD_REREAD.append(ok)
+    return "kept" if ok else "LOST after its save: " + str([str(x) for x in g.get_editor_property("rewards29")][:3])
 # ---- PR 24: books, quests and references to the potions and the wards
 LJ = json.load(open(os.path.join(SA, "list29", "lore29.json"), encoding="utf-8")) if "lore" in PARTS else None
 LORE_MARK = "lore29"
@@ -1619,6 +1670,10 @@ if "wards" in PARTS:
 if "wards_icons" in PARTS:
     wards_icons(WARD_DIR)
     les.load_level(MAPS + "mistward_castle", unsaved_changes_policy=unreal.LevelEditorUnsavedChangesPolicy.DISCARD)
+if "rewards" in PARTS:
+    each(rewards, "rewards", [m for m in ONLY if m in RWJ["maps"]])
+    each(rewards_reread, "rewards reread", [m for m in ONLY if m in RWJ["maps"]])
+    REPORT.append("979 rewards reread: " + ("every map kept them" if REWARD_REREAD and all(REWARD_REREAD) else "FAILED on " + str(REWARD_REREAD.count(False)) + " maps"))
 if "lore" in PARTS:
     lore_check()
     each(lore, "lore", [m for m in ONLY if m in LJ["maps"]])
