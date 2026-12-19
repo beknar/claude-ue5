@@ -468,3 +468,12 @@ Every rule a switch on the generator ("Mistward2" category), on in Mistward and 
 - **A door still swinging at the save is compared by its target**: four doors opened just before the save stood at 3 degrees with their target open; the load lays them where their swing ends (95 degrees), and a27a read them as wrong. Compare the target, the angle only for doors at rest, and count the doors opened against those still open at the save.
 - **A switch at 0 must show the fault, or the step says NOT SHOWN**: with `rd.KeepTaken27 0` nothing taken came back either (the index keys held in the case the step made); the record says so (`fault_shown`) rather than claim the keys fixed it.
 - **A line split on its display text cuts a field that holds the separator**: the save cards split "<name>: <place>, <date>" at the first ", ", and a place "the wilds: Forest, 3 km from Brokenspire" lost its half. Read the menu line's own fields.
+
+## The list of 2026-12-17, PR 17: blunt weapons (`979 blunt`, `RD/RDList29w.cpp`, `868 blunt29`)
+
+- **Relaxing a chain's links leaves it long in a fast swing**: eight relaxations of the flail's links left a fast swing's chain 2.75 cm over its links' length (round h29h, `flail_no_stretch`). A last pass from the haft out puts each link at its length, each point moved along its own link so the swing's shape is kept; round i29h read no stretch.
+
+## The list of 2026-12-17, PR 14: damage types (`979 spells,types`, `RD/RDDamage29.h`, `RD/RDList29m.cpp`, `868 types29`, `888 types29`)
+
+- **Every weapon fit strikes, the held things too**: rounds g29d and g29e found 147 item fits with no type: 132 shields', the torch's, the road flare's and the ankh's. Rules by a weapon's type and name took none of them; a shield held bashes, a torch and a flare burn, the ankh shines. A rule for "every weapon" is checked against every fit the game lays, by the game's own list (`GetTypes29Missing`).
+- **`str()` of an engine enum is not its name**: `str(unreal.RDDamageType.FIRE)` is "<RDDamageType.FIRE: 4>"; split at its last dot it read "FIRE: 4>", which matched no type, and no monster would have been given its own magic's Tier resistance (h29f). Read the entry's `.name`.

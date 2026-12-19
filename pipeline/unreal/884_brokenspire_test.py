@@ -27843,6 +27843,365 @@ def step_console29():
     step_result("console29", not failed, failed=failed, **res)
 STEPS.update({"console29": step_console29})
 
+# ---------------------------------------------------------------- the list of 2026-12-17, PR 2 (RD/RDList29a.cpp, 978 awning, rd.Awning29)
+AWN29_CITIES = ("Brokenspire", "Vel Morrath", "Ashenreach", "Graymourne", "Kethrys Spire")
+
+
+def float29_lines():
+    """every piece of the square and its frontages measured where it is drawn (GetSquareFloat29): its lowest point, the highest thing
+    traced under its footprint, the gap and what holds it up (ground, thing, piece, hung, wall, line or none)"""
+    out = []
+    for l in G["gen"].get_square_float29():
+        q = str(l).split("|")
+        if len(q) < 10: continue
+        out.append({"name": q[0], "gap": float(q[1]), "at": V(float(q[2]), float(q[3]), float(q[4])), "support": q[5], "layer": q[6],
+                    "posted": q[7] == "1", "ground": float(q[8]), "walk": float(q[9])})
+    return out
+
+
+def float29_brief(p):
+    return {"name": p["name"], "layer": p["layer"], "gap": round(p["gap"], 1), "support": p["support"], "posted": p["posted"],
+            "at": [round(p["at"].x), round(p["at"].y), round(p["at"].z)], "ground": round(p["ground"], 1), "walk": round(p["walk"], 1)}
+
+
+def float29_relay(g):
+    """list 24's square laid again (its clutter, with the switches as set) and settled"""
+    lays0 = clutter24_lines()["state"].get("lays", 0)
+    n = g.rebuild_square_life24(); yield from rwait(1.0)
+    t0 = time.time()
+    while time.time() - t0 < 10.0:
+        st_ = clutter24_lines()["state"]
+        if st_.get("lays", 0) > lays0 and abs(st_.get("laid_share", -1.0) - st_.get("share", -2.0)) < 0.01: break
+        yield from rwait(0.5)
+    return n
+
+
+def float29_awnings(L):
+    return [p for p in L if ".Clutter24.Awning" in p["name"]]
+
+
+def float29_shots(res, tag, Lc, n=2):
+    """pictures of the awnings from the square: 9 m before each, 3 m to its side, a little down; she hidden"""
+    got = []
+    for i_, p in enumerate([p for p in Lc["pieces"] if p["kind"] == "Awning"][:n]):
+        a = math.radians(p["yaw"]); fx, fy = math.cos(a), math.sin(a)
+        stand = V(p["at"].x + fx * 900.0 - fy * 300.0, p["at"].y + fy * 900.0 + fx * 300.0, 0)
+        look_at19(stand, V(p["at"].x, p["at"].y, 0), -6.0); stop21()
+        yield from rwait(1.0)
+        f_ = yield from shot_file19(f"awning29_{tag}_{i_}")
+        got.append(bool(f_))
+        if G["pawn"]: G["pawn"].set_actor_hidden_in_game(False)
+    res[f"shots_{tag}"] = got
+
+
+def step_awning29(cities=AWN29_CITIES, name="awning29"):
+    """the list of 2026-12-17, PR 2: "There is a floating wooden platform in the middle of the Brokenspire town square" and "weird
+    unsupported structure" (a timber roof on posts in mid-air against a wall): in each city's square at noon, High, a market day, every
+    piece laid by the square's clutter (lists 24 and 26), the events' pillory, stocks, gallows and booths, the places of work and the stands'
+    parts measured where it is drawn (GetSquareFloat29): none more than 10 cm over the highest thing traced under its footprint with nothing
+    holding it up (another piece under or over it, a wall beside it, a line it hangs on); the awnings with posts stand on them (the measure
+    978 awning wrote, GetAwning29Info); the fault shown in Brokenspire with rd.Awning29 0 (the awnings 50 cm or more over the ground, as list
+    24 hung them), the square laid again with it on; pictures of the awnings from the square, on and off"""
+    g = G["gen"]; res = {}; quiet(True); ok = False; failed = []
+    h_was = g.get_town_hour(); set_was = g.get_crowd_setting24()
+    try:
+        info = [str(l) for l in g.get_awning29_info()]
+        res["awning_info"] = info
+        posted_pieces = [l.split("|")[0] for l in info if l.split("|")[1] == "1"]
+        if not any(".Clutter24.Awning" in p for p in posted_pieces): failed.append("awning_measured_posted")
+        clutter24_cvar("rd.Clutter24", 1); clutter24_cvar("rd.MarketDay24", 1); clutter24_cvar("rd.Awning29", 1)
+        for city in cities:
+            tag = city.replace(" ", "").lower()
+            r = {}; res[tag] = r
+            try:
+                st_ = str(G["gen"].get_wild_town_state()).split("|")
+                if not (len(st_) > 3 and st_[1] == city and st_[3] == "1"): yield from to_town(city)
+                refresh(); g = G["gen"]
+                g.set_town_hour(12.0); g.force_crowd_hour24(12.0); g.set_crowd_setting24(2, False)
+                sq = place("square")
+                if sq: put(V(sq.x, sq.y, 0), yaw=0.0, z=0.0); stop21()
+                yield from rwait(3.0)
+                r["laid"] = yield from float29_relay(g)
+                L = float29_lines(); Lc = clutter24_lines()
+                by_layer, by_support = {}, {}
+                for p in L:
+                    by_layer[p["layer"]] = by_layer.get(p["layer"], 0) + 1
+                    by_support[p["support"]] = by_support.get(p["support"], 0) + 1
+                bad = [p for p in L if p["support"] == "none" and p["gap"] > 10.0]
+                aw = float29_awnings(L)
+                r.update({"pieces": len(L), "by_layer": by_layer, "by_support": by_support, "floating": [float29_brief(p) for p in bad[:25]],
+                          "floating_n": len(bad), "awnings_laid": sum(1 for p in Lc["pieces"] if p["kind"] == "Awning"),
+                          "awnings": [float29_brief(p) for p in aw[:8]], "refused": Lc.get("refused", {})})
+                if not L: failed.append(f"{tag}_measured")
+                if bad: failed.append(f"{tag}_no_floating")
+                if any(p["posted"] and p["gap"] > 10.0 for p in aw): failed.append(f"{tag}_awnings_on_ground")
+                if city == "Brokenspire" and not aw: failed.append(f"{tag}_awnings_laid")
+                if aw: yield from float29_shots(r, tag, Lc)
+                # ---- the fault shown where the user saw it: the awnings hung at list 24's 250 cm with the switch off
+                if city == "Brokenspire":
+                    clutter24_cvar("rd.Awning29", 0)
+                    yield from float29_relay(g)
+                    L0 = float29_lines(); aw0 = float29_awnings(L0)
+                    r["off"] = {"awnings": [float29_brief(p) for p in aw0[:8]], "floating_n": sum(1 for p in L0 if p["support"] == "none" and p["gap"] > 10.0),
+                                "max_awning_gap": round(max([p["gap"] for p in aw0] or [0.0]), 1)}
+                    if not any(p["gap"] > 50.0 and p["support"] == "none" for p in aw0): failed.append("fault_shown_off")
+                    if aw0: yield from float29_shots(r, tag + "_off", clutter24_lines(), 1)
+                    clutter24_cvar("rd.Awning29", 1)
+                    yield from float29_relay(g)
+                    L1 = float29_lines()
+                    # (round g29f recorded only the count here: its 3 were the same tipped sacks as the first pass's, measured from under the
+                    # cobbles (GetSquareFloat29's lines now start over the walked ground); the pieces are kept for the next reading)
+                    bad1 = [p for p in L1 if p["support"] == "none" and p["gap"] > 10.0]
+                    r["on_again_floating_n"] = len(bad1); r["on_again_floating"] = [float29_brief(p) for p in bad1[:25]]
+                    if r["on_again_floating_n"]: failed.append(f"{tag}_on_again")
+            except Exception as e_:
+                import traceback
+                r["error"] = str(e_) + traceback.format_exc()[-600:]
+                failed.append(f"{tag}_error")
+        ok = not failed
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        g = G["gen"]
+        clutter24_cvar("rd.Awning29", 1); clutter24_cvar("rd.Clutter24", 1); clutter24_cvar("rd.MarketDay24", -1)
+        g.force_crowd_hour24(-1.0); g.set_town_hour(h_was); g.set_crowd_setting24(set_was, False)
+        if G["pawn"]: G["pawn"].set_actor_hidden_in_game(False)
+        quiet(False)
+    step_result(name, ok and "error" not in res, failed=failed, **res)
+
+
+STEPS.update({"awning29": step_awning29, "awning29h": lambda: step_awning29(("Heaven",), "awning29h")})
+
+
+# ------------------------------------------------------------------------------------------------ the list of 2026-12-17, PR 6: the town's edge
+EDGE29_RES = "1280x720"
+EDGE29_OUT_M = 12.0          # (she stands this far outside the section's edge, on the farms' side, looking in across it)
+EDGE29_OFF_MIN = 3.0         # (rd.EdgeBlend29 0: the edge's step at least this many times the steps either side: the line seen)
+# (g29f: the colours met across the edge on every side (5 rows each way 3 to 6 apart) and the ratio still read 4.2 to 6.0 on three: a line 3 rows dark (-X, -Y) or light (+X) at the edge's row, fading over the 2 m out to the chunk's next vertex: the rim's normals leant toward the hole's sunk ground, the chunks' Edge29Rim since)
+EDGE29_ON_MAX = 4.0          # (rd.EdgeBlend29 1: no more than this (b29b measured 1.7 to 3.9 on the sides whose edge is the ground alone, 8 to 16 off)
+EDGE29_RGB_ON = 10.0         # (or the ground's colour either side of the edge within this (0-255, summed over r, g, b): a crop field's own edge on the line
+                             # (b29b's minus_x: oats to the edge, 156,183,144 against 155,183,140 on) keeps its step whatever the ground does)
+
+
+def png_band29(path, rows):
+    """each asked row's mean red, green and blue (0-255) over its own columns: rows {y: (x0, x1)} in pixels; the PNG read with zlib up
+    to the last row asked (the editor's Python has no image library); (width, height, {y: (r, g, b)})"""
+    import zlib, struct
+    data = open(path, "rb").read(); pos = 8; w = h = 0; ct = 6; idat = b""
+    while pos + 8 <= len(data):
+        ln, typ = struct.unpack(">I4s", data[pos:pos + 8]); body = data[pos + 8:pos + 8 + ln]; pos += 12 + ln
+        if typ == b"IHDR": w, h, bd, ct = struct.unpack(">IIBB", body[:10])
+        elif typ == b"IDAT": idat += body
+        elif typ == b"IEND": break
+    bpp = 4 if ct == 6 else 3; raw = zlib.decompress(idat); stride = w * bpp
+    last = min(max(rows.keys()) if rows else -1, h - 1)
+    prev = bytearray(stride); out = {}
+    for y in range(last + 1):
+        f = raw[y * (stride + 1)]; line = bytearray(raw[y * (stride + 1) + 1:(y + 1) * (stride + 1)])
+        if f == 1:
+            for i in range(bpp, stride): line[i] = (line[i] + line[i - bpp]) & 255
+        elif f == 2:
+            for i in range(stride): line[i] = (line[i] + prev[i]) & 255
+        elif f == 3:
+            for i in range(stride): line[i] = (line[i] + (((line[i - bpp] if i >= bpp else 0) + prev[i]) >> 1)) & 255
+        elif f == 4:
+            for i in range(stride):
+                a = line[i - bpp] if i >= bpp else 0; b = prev[i]; c_ = prev[i - bpp] if i >= bpp else 0
+                p = a + b - c_; pa, pb, pc = abs(p - a), abs(p - b), abs(p - c_)
+                line[i] = (line[i] + (a if pa <= pb and pa <= pc else b if pb <= pc else c_)) & 255
+        if y in rows:
+            x0, x1 = max(0, int(rows[y][0])), min(w, int(rows[y][1]))
+            n = max(x1 - x0, 1); r_ = g_ = b_ = 0
+            for x in range(x0, x1):
+                i = x * bpp; r_ += line[i]; g_ += line[i + 1]; b_ += line[i + 2]
+            out[y] = (r_ / n, g_ / n, b_ / n)
+        prev = line
+    return w, h, out
+
+
+def edge29_steps(path, pe, pin, pout, pplant=None, half_px=40.0):
+    """the colour down the screen's line across the edge: the rows from the inner end's projection (pin) to the outer end's (pout), each
+    the mean of a strip half_px wide each way (at 1280 wide) about the line's own column at that row; the step between rows (RGB distance);
+    the edge's step (the largest within 3 rows of the edge's row, pe) against the median of the steps more than 6 rows from it.
+    pplant: the wilds' plants' line (6 m out), its own step read the same way (recorded, not judged)"""
+    import struct
+    with open(path, "rb") as f_: hd = f_.read(32)
+    W, H = struct.unpack(">II", hd[16:24])
+    ya, yb = int(min(pin[1], pout[1]) * H), int(max(pin[1], pout[1]) * H)
+    ya, yb = max(ya, 0), min(yb, H - 1)
+    if yb - ya < 20: return {"error": f"the line spans {yb - ya} rows"}
+    sc = W / 1280.0
+    rows = {}
+    for y in range(ya, yb + 1):
+        t = (y / H - pin[1]) / ((pout[1] - pin[1]) or 1e-6)
+        xc = (pin[0] + (pout[0] - pin[0]) * t) * W
+        rows[y] = (xc - half_px * sc, xc + half_px * sc)
+    _, _, cols = png_band29(path, rows)
+    ys = sorted(cols)
+    d = [math.sqrt(sum((cols[ys[k + 1]][j] - cols[ys[k]][j]) ** 2 for j in range(3))) for k in range(len(ys) - 1)]
+
+    def ratio_at(yv):
+        ke = int(round(yv * H)) - ys[0]
+        near = [d[k] for k in range(max(ke - 3, 0), min(ke + 4, len(d)))]
+        rest = sorted(d[k] for k in range(len(d)) if abs(k - ke) > 6)
+        if not near or not rest: return None, None, None
+        med = rest[len(rest) // 2]
+        return round(max(near) / max(med, 0.25), 2), round(max(near), 2), round(med, 2)
+
+    ratio, step, med = ratio_at(pe[1])
+    out = {"rows": len(ys), "edge_row": int(round(pe[1] * H)), "ratio": ratio, "edge_step": step, "median_step": med,
+           "inner_rgb": [round(x) for x in cols[ys[0]]], "outer_rgb": [round(x) for x in cols[ys[-1]]]}
+    # (the colour 5 rows each side of the edge: the jump the eye sees)
+    ke = int(round(pe[1] * H))
+    a_, b_ = cols.get(ke - 5), cols.get(ke + 5)
+    if a_ and b_: out["across_edge"] = round(math.sqrt(sum((a_[j] - b_[j]) ** 2 for j in range(3))), 2)
+    if pplant and ys[0] <= int(round(pplant[1] * H)) <= ys[-1]:
+        out["plant_line_ratio"] = ratio_at(pplant[1])[0]
+    return out
+
+
+def step_edge29():
+    """the list of 2026-12-17: "There is a straight line separating Brokenspire and the farmland. This should be more blended in between"
+    (RD/RDList29e.cpp, rd.EdgeBlend29; 887 edge29 the tints): at noon, clear, outside Brokenspire's section on each of its four sides she
+    stands 12 m out on the farms' side and looks in across the square's edge toward the wall; the band is made (its vertices and
+    triangles, the town ground's triangles without it); what draws 1 m out (a wild chunk), 1 m in (the band, its weight near 1), 1 m
+    outside the wall (the band, near 0) and inside the wall (the town ground); a picture with rd.EdgeBlend29 0 and with 1 from the same
+    place; down the screen's line across the edge the colour row by row: with 0 the edge's step at least EDGE29_OFF_MIN times the median
+    step either side on some side (the fault seen), with 1 no more than EDGE29_ON_MAX on every side measured (no harder than the gradient)"""
+    g = G["gen"]; w = G["w"]; res = {"sides": {}}; failed = []
+    def cmd(c_): unreal.SystemLibrary.execute_console_command(G["w"], c_)
+    def info():
+        p = str(G["gen"].get_edge_info29()).split("|")
+        keys = ("tag", "switch", "band_m", "state", "verts", "tris", "drawn", "full", "samples", "water", "ms", "shown", "why", "tint", "earth", "wall_points")
+        return {k: (p[i] if i < len(p) else None) for i, k in enumerate(keys)}
+    def draw(p_):
+        q = str(G["gen"].get_edge_draw29(p_)).split("|")
+        return {"what": q[0], "s": float(q[1]), "chunk": q[2] == "1", "shown": q[3] == "1", "in_wall": q[4] == "1"} if len(q) >= 5 else {"what": "?", "raw": q}
+    def ground_z(x, y, z0=3000.0):
+        h_ = unreal.SystemLibrary.line_trace_single(G["w"], V(x, y, z0), V(x, y, -3000.0), unreal.TraceTypeQuery.ECC_VISIBILITY, False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
+        h_ = h_.to_tuple() if h_ else None
+        return h_[4].z if h_ and h_[0] else None
+    h_was = None
+    try:
+        quiet(True)
+        st = str(g.get_wild_town_state()).split("|")
+        if not (len(st) > 3 and st[1] == "Brokenspire" and st[2] == "0" and st[3] == "1"):
+            yield from to_town("Brokenspire"); refresh(); g = G["gen"]; w = G["w"]
+        res["cover_waited_s"] = yield from cover26_wait()
+        try: h_was = g.get_town_hour()
+        except Exception: h_was = None
+        cmd("rd.Weather clear"); cmd("rd.Time noon")
+        try: g.set_town_hour(12.0)
+        except Exception: pass
+        cmd("rd.EdgeBlend29 1")
+        # ---- the band made (the world ready, the town built: sampled on the pool)
+        t0 = time.time(); inf = info()
+        while time.time() - t0 < 60 and inf.get("state") not in ("2", "3"):
+            yield from rwait(0.5); inf = info()
+        res["info_on"] = inf; res["band_wait_s"] = round(time.time() - t0, 1)
+        if inf.get("state") != "2": failed.append("band_not_made")
+        else:
+            if int(inf["tris"]) <= 0: failed.append("band_no_triangles")
+            if int(inf["drawn"]) != int(inf["full"]) - int(inf["tris"]): failed.append("ground_not_cut")
+        cmd("rd.EdgeBlend29 0"); yield from rwait(0.6)
+        inf0 = info(); res["info_off"] = {k: inf0.get(k) for k in ("shown", "drawn", "full")}
+        if inf.get("state") == "2" and (inf0.get("shown") != "0" or inf0.get("drawn") != inf0.get("full")): failed.append("off_not_whole")
+        cmd("rd.EdgeBlend29 1"); yield from rwait(0.6)
+        S = section(); O = S.get_actor_location() if S else None
+        names = ("minus_x", "plus_x", "minus_y", "plus_y")
+        outward = (V(-1, 0, 0), V(1, 0, 0), V(0, -1, 0), V(0, 1, 0))
+        offs, ons, plants = [], [], []
+        for side in range(4):
+            sd = {}; res["sides"][names[side]] = sd
+            pts = list(g.get_edge_points29(side))
+            if len(pts) < 20: sd["error"] = f"{len(pts)} edge points"; failed.append(f"{names[side]}_no_points"); continue
+            o = outward[side]; inw = V(-o.x, -o.y, 0)
+            # (the point of the middle half whose way in runs farthest through the band before the wall: the widest view of the gradient)
+            best = None
+            for e in pts[len(pts) // 4: 3 * len(pts) // 4]:
+                band_m = 0
+                for k in range(1, 200):
+                    dd = draw(V(e.x + inw.x * k * 100.0, e.y + inw.y * k * 100.0, e.z))
+                    if dd["what"] != "band": break
+                    band_m = k
+                if best is None or band_m > best[1]: best = (e, band_m)
+            e, band_m = best; sd["edge"] = [round(e.x), round(e.y), round(e.z)]; sd["band_m"] = band_m
+            if band_m < 5: sd["error"] = "no band 5 m deep on this side"; failed.append(f"{names[side]}_band_shallow"); continue
+            wall = V(e.x + inw.x * (band_m + 1) * 100.0, e.y + inw.y * (band_m + 1) * 100.0, e.z)
+            # ---- what draws where
+            sd["draw"] = {"out_1m": draw(V(e.x + o.x * 100.0, e.y + o.y * 100.0, e.z)), "in_1m": draw(V(e.x + inw.x * 100.0, e.y + inw.y * 100.0, e.z)),
+                          "wall_out_1m": draw(V(wall.x - inw.x * 200.0, wall.y - inw.y * 200.0, e.z)), "in_wall_3m": draw(V(wall.x + inw.x * 300.0, wall.y + inw.y * 300.0, e.z))}
+            dr = sd["draw"]
+            if not (dr["out_1m"]["what"] == "out" and dr["out_1m"]["chunk"]): failed.append(f"{names[side]}_out_not_wild")
+            if not (dr["in_1m"]["what"] == "band" and dr["in_1m"]["s"] >= 0.85): failed.append(f"{names[side]}_edge_not_wild_look")
+            if not (dr["wall_out_1m"]["what"] == "band" and dr["wall_out_1m"]["s"] <= 0.25): failed.append(f"{names[side]}_wall_not_town_look")
+            if not (dr["in_wall_3m"]["what"] == "town" and dr["in_wall_3m"]["in_wall"]): failed.append(f"{names[side]}_inside_changed")
+            # ---- she stands out on the farms' side, the camera turned in across the edge
+            sx, sy = e.x + o.x * EDGE29_OUT_M * 100.0, e.y + o.y * EDGE29_OUT_M * 100.0
+            gz = ground_z(sx, sy); sd["stand_ground_z"] = round(gz) if gz is not None else None
+            # (the camera's boom about 2.5 m over the ground and 3 m behind her: pitched down to the edge)
+            pitch = -math.degrees(math.atan2(250.0, (EDGE29_OUT_M + 3.0) * 100.0))
+            look_at19(V(sx, sy, 0), e, pitch)
+            if gz is not None and abs(gz) > 30.0:
+                # (look_at19 sets her down at z 0: the farms by the town are flat at its height, else on the ground traced)
+                put(V(sx, sy, gz), yaw=math.degrees(math.atan2(inw.y, inw.x)), z=gz)
+                G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=pitch, yaw=math.degrees(math.atan2(inw.y, inw.x))))
+            yield from rwait(3.0)
+            # (the edge's row kept between a third and four fifths of the picture: the pitch moved and the view settled again)
+            for _ in range(3):
+                pe = project24(e)
+                if pe is None or 0.33 <= pe[1] <= 0.8: break
+                pitch += -4.0 if pe[1] > 0.8 else 4.0
+                G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=pitch, yaw=math.degrees(math.atan2(inw.y, inw.x)))); yield from rwait(1.0)
+            sd["pitch"] = round(pitch, 1)
+            pin_w = V(e.x + inw.x * min(band_m - 2, 25) * 100.0, e.y + inw.y * min(band_m - 2, 25) * 100.0, e.z)
+            pout_w = V(e.x + o.x * (EDGE29_OUT_M - 5.0) * 100.0, e.y + o.y * (EDGE29_OUT_M - 5.0) * 100.0, gz if gz is not None else e.z)
+            pplant_w = V(e.x + o.x * 600.0, e.y + o.y * 600.0, e.z)
+            for mode in (0, 1):
+                cmd(f"rd.EdgeBlend29 {mode}"); yield from rwait(2.0)
+                pe, pin, pout, ppl = project24(e), project24(pin_w), project24(pout_w), project24(pplant_w)
+                path = yield from shot_file19(f"edge29_{names[side]}_{'on' if mode else 'off'}", EDGE29_RES)
+                key = "on" if mode else "off"
+                if not path or not pe or not pin or not pout:
+                    sd[key] = {"error": "no picture or the line off the screen", "pe": pe, "pin": pin, "pout": pout}; continue
+                m = edge29_steps(path, pe, pin, pout, ppl)
+                m["picture"] = os.path.basename(path); m["edge_screen"] = [round(pe[0], 3), round(pe[1], 3)]
+                sd[key] = m
+                if m.get("ratio") is not None:
+                    (ons if mode else offs).append(m["ratio"])
+                    if mode and m.get("plant_line_ratio") is not None: plants.append(m["plant_line_ratio"])
+        res["off_ratios"] = offs; res["on_ratios"] = ons; res["plant_line_ratios_on"] = plants
+        if not offs or max(offs) < EDGE29_OFF_MIN: failed.append("fault_not_seen_off")
+        if len(ons) < 4: failed.append("sides_measured_on")
+        def rgbd29(sd_):
+            a_, b_ = sd_.get("inner_rgb"), sd_.get("outer_rgb")
+            return sum(abs(x - y) for x, y in zip(a_, b_)) if a_ and b_ else None
+        res["rgb_on"] = {nm: rgbd29((res["sides"].get(nm, {}).get("on") or {})) for nm in names}
+        res["rgb_off"] = {nm: rgbd29((res["sides"].get(nm, {}).get("off") or {})) for nm in names}
+        hard = [nm for nm in names if ((res["sides"].get(nm, {}).get("on") or {}).get("ratio") or 0) > EDGE29_ON_MAX and (res["rgb_on"].get(nm) is None or res["rgb_on"][nm] > EDGE29_RGB_ON)]
+        if hard: failed.append("edge_still_hard_on"); res["hard_on"] = hard
+        # (where the fault shows, the blend takes it down: each side's on against its off)
+        for nm in names:
+            s_ = res["sides"].get(nm, {})
+            a_, b_ = (s_.get("off") or {}).get("ratio"), (s_.get("on") or {}).get("ratio")
+            ro_, rn_ = res["rgb_off"].get(nm), res["rgb_on"].get(nm)
+            if a_ is not None and b_ is not None and a_ >= EDGE29_OFF_MIN and b_ > 0.5 * a_ and not (ro_ and rn_ is not None and rn_ <= 0.5 * ro_ and rn_ <= EDGE29_RGB_ON): failed.append(f"{nm}_not_halved")
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+        failed.append("error")
+    finally:
+        cmd("rd.EdgeBlend29 1")
+        cmd("rd.Weather auto")
+        try:
+            if h_was is not None: G["gen"].set_town_hour(h_was)
+        except Exception: pass
+        if G["pawn"]: G["pawn"].set_actor_hidden_in_game(False)
+        quiet(False)
+    step_result("edge29", not failed, failed=failed, **res)
+STEPS.update({"edge29": step_edge29})
+
 
 # ================================================================================================ the list of 2026-12-17 (docs/improvements29_plan.md), PR 7: no shimmer on dark walls lit from inside
 def shimmer29(bi=-1):

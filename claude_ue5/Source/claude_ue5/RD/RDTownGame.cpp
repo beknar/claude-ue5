@@ -334,7 +334,12 @@ void ARDTownsfolk::TickStep25(float Dt)
 		// (the list of 2026-12-07, PR 4: its step turned round the walkers near it; held more than 2 s, it steps aside and plans again (RDList25d.cpp))
 		if (Steer25(L, D, Step, Dt, Now)) { SetClip(true); return; }
 		// (the list of 2026-11-16: a farmstead's family walks over the wilds' ground, at its height under each step)
-		if (bWildFarm && Gen && !bWildIndoors) Step.Z = Gen->WildGroundZ(L + Step) + 94.f - L.Z;
+		// (the list of 2026-12-17, PR 4: climbing its own flight (sent up from its foot, within the flight's length of it), the step's height
+		// under its feet; every other walker the ground's as before, a flight beside its way no lift (PR #288's review) (RDList29c.cpp))
+		bool bStair29 = false;
+		const bool bClimbing29 = bWildFarm && Gen && !bWildIndoors && bClimb29 && !WildStairTop29.IsZero()
+			&& FVector::Dist2D(L, WildDoorOut) <= FVector::Dist2D(WildDoorOut, WildStairTop29) + 150.f;
+		if (bWildFarm && Gen && !bWildIndoors) Step.Z = (bClimbing29 ? Gen->WildWalkZ29(L + Step, L.Z - 94.f, bStair29) : Gen->WildGroundZ(L + Step)) + 94.f - L.Z;
 		FHitResult Hit;
 		if (bWildFarm && Gen && !bWildIndoors && Work22.bOn)
 		{
@@ -346,6 +351,16 @@ void ARDTownsfolk::TickStep25(float Dt)
 			if (Gen->WildWayBlocked14(L + FVector(0.f, 0.f, 40.f), L + Step + Dn * 40.f + FVector(0.f, 0.f, 40.f), 28.f, this)) Hit.bBlockingHit = true;
 			else if (Gen->VillageWayHeld22(this, Dn, Dt)) { Turn(D, 300.f); SetClip(false); return; }
 			else SetActorLocation(L + Step, false);
+		}
+		else if (bClimbing29)
+		{
+			// (the list of 2026-12-17, PR 4 (PR #288's review: unswept, it walked through her, people, door leaves and walls): its step along
+			// still swept, taken 45 cm (the most a step rises: RDList29c.cpp's RDL29cStepUpCm) over where it stands so its capsule's foot
+			// passes over the next riser, then set at the step's height; stopped, it stays where it stood)
+			const FVector Lift29(0.0, 0.0, 45.0), Along29(Step.X, Step.Y, 0.0);
+			SetActorLocation(L + Lift29, false);
+			SetActorLocation(L + Lift29 + Along29, true, &Hit);
+			SetActorLocation(Hit.bBlockingHit ? L : L + Step, false);
 		}
 		else SetActorLocation(L + Step, true, &Hit);
 		// (the list of 2026-12-07, PR 4: a walker or she in the way is waited for on its way, not given up (RDList25d.cpp))

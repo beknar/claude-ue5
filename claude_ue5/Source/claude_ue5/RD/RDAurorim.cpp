@@ -446,7 +446,7 @@ FName ARDDungeonGenerator::PickFinalReward() const
 	// a weapon she wields (her best blow), else armour she wears (its best rating), else the best ring of her kind
 	FName Best = NAME_None; float BestV = -1.f;
 	for (const FRDItemDef& It : Items)
-		if (It.Kind == ERDItemKind::Weapon && OfTier(It))
+		if (It.Kind == ERDItemKind::Weapon && OfTier(It) && !(It.bBlunt29 && !Blunt29On()))          // (the list of 2026-12-17, PR 17: rd.Blunt29 0 as before)
 			for (const FRDWeaponFit& F : It.WeaponFits)
 				if (F.Hero == CurrentHero && F.Weapon.Damage > BestV) { BestV = F.Weapon.Damage; Best = It.Name; }
 	if (!Best.IsNone()) return Best;
@@ -486,7 +486,7 @@ void ARDDungeonGenerator::OnFinalBossKilled(ARDMonster* Boss)
 
 void ARDDungeonGenerator::QueueSkyBeam(ARDMonster* From, const FVector& At, float Delay, float Radius, float Damage, UFXSystemAsset* Fx, UFXSystemAsset* MarkFx, UFXSystemAsset* HitFx, float FxScale, float MarkScale, bool bFxUser, bool bMarkUser, bool bHitUser)
 {
-	FSkyBeam B; B.From = From; B.At = At; B.Left = Delay; B.Radius = Radius; B.Damage = Damage; B.Fx = Fx; B.HitFx = HitFx; B.FxScale = FxScale; B.bFxUser = bFxUser; B.bHitUser = bHitUser;
+	FSkyBeam B; B.From = From; B.Type29 = From ? From->BeamType29 : ERDDamageType::None; B.At = At; B.Left = Delay; B.Radius = Radius; B.Damage = Damage; B.Fx = Fx; B.HitFx = HitFx; B.FxScale = FxScale; B.bFxUser = bFxUser; B.bHitUser = bHitUser;
 	if (MarkFx) B.Mark = RDMSpawnFx(this, MarkFx, At + FVector(0, 0, 3.f), FRotator::ZeroRotator, MarkScale, nullptr, bMarkUser, false);
 	SkyBeams.Add(B);
 	SkyBeamStats.FindOrAdd(TEXT("called"))++;
@@ -553,12 +553,15 @@ void ARDDungeonGenerator::TickFinal(float Dt)
 			auto Within = [&B](const AActor* A) { return A && FVector::Dist2D(A->GetActorLocation(), B.At) <= B.Radius && FMath::Abs(A->GetActorLocation().Z - B.At.Z) < 300.f; };
 			if (Her && Pc && !Pc->IsDead() && Within(Her))
 			{
-				Pc->ApplyDamage(B.Damage, B.From.Get());
+				{
+					FRDHitTypeScope29 Ts(HitType29, B.Type29);          // (the list of 2026-12-17, PR 14: its caster's beam type)
+					Pc->ApplyDamage(B.Damage, B.From.Get());
+				}
 				SkyBeamStats.FindOrAdd(TEXT("on_her"))++;
 				LastShotOnHer = FString::Printf(TEXT("%s|%.1f|%.1f|light from above"), B.From.IsValid() ? *B.From->MonsterName.ToString() : TEXT("?"), B.Damage, B.From.IsValid() ? B.From->GetDamage() : 0.f);
 			}
 			for (ARDMonster* Al : GetAllies())
-				if (IsValid(Al) && !Al->IsDead() && Within(Al)) { Al->ApplyDamageAt(B.Damage, B.From.Get(), &B.At); SkyBeamStats.FindOrAdd(TEXT("on_ally"))++; }
+				if (IsValid(Al) && !Al->IsDead() && Within(Al)) { { FRDHitTypeScope29 Ts(HitType29, B.Type29); Al->ApplyDamageAt(B.Damage, B.From.Get(), &B.At); } SkyBeamStats.FindOrAdd(TEXT("on_ally"))++; }
 			SkyBeams.RemoveAtSwap(I);
 		}
 	}

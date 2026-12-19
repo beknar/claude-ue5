@@ -232,6 +232,39 @@ public:
 	/** the element of the spell whose hurt is being dealt now (none: a weapon's blow, a slash, a burn); Brittle Bones and
 	 *  Elemental Ruin read it */
 	FName HitElement = NAME_None;
+	// ---- the list of 2026-12-17, PR 14 (RDList29m.cpp, RDDamage29.h): damage types
+	/** the type of the hit being dealt now, set by the place that makes it (FRDHitTypeScope29); None: resolved by HitTypeOn29 */
+	ERDDamageType HitType29 = ERDDamageType::None;
+	/** the type of the hit a receiver has just taken, for the damage number added after it (AddHitText reads it in the same frame) */
+	ERDDamageType ShownType29 = ERDDamageType::None;
+	uint64 ShownFrame29 = 0;
+	/** the type of a hit from From now: rd.Types29 0 None; HitType29 when set; her weapon's for a blow of hers (HitElement "weapon");
+	 *  a monster's blow's (no element); else its element's (fire Fire, frost Cold, shock Lightning, shadow Shadow) */
+	ERDDamageType HitTypeOn29(const AActor* From) const;
+	/** a receiver took a hit of type T: kept for the damage number, and the log line "RDTYPE29 <who> <type> <amount>" (rd.Types29Log) */
+	void NoteHitType29(const FString& Who, ERDDamageType T, float Amount);
+	/** her weapon Index's type as the HUD shows it: its spell's when it is a spell of the table, else its own */
+	ERDDamageType WeaponType29(int32 Index) const;
+	/** tests: a hit on a monster from her of a type (as a spell's hurt: no weapon, no element); what it took */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List29") float TestHit29(class ARDMonster* M, float Amount, ERDDamageType Type);
+	/** tests: a hit on her from From (a monster: its blow's type when Type is None) of a type; what she took */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List29") float TestHurtHer29(float Amount, AActor* From, ERDDamageType Type);
+	/** tests: a monster's shot (its ShotType) fired at her from where it stands; false when it has none */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List29") bool TestShotAtHer29(class ARDMonster* M, float Damage);
+	/** tests: what the data leaves untyped: "weapon|<name>", "hero|<hero>|<weapon>", "item|<item>|<weapon>", "spell|<name>",
+	 *  "art|<name>", "monster|<kind>|blow", "monster|<kind>|shot", "monster|<kind>|beam" (a weapon or spell that hurts nothing is passed by) */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List29") TArray<FString> GetTypes29Missing() const;
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") static FString DamageTypeName29(ERDDamageType Type);
+	// ---- the list of 2026-12-17, PR 17 (RDList29w.cpp): the blunt weapons
+	/** rd.Blunt29 on this generator's items: 1 the blunt weapons (FRDItemDef::bBlunt29) at their own weights, 0 at weight 0 in every
+	 *  draw; at BeginPlay and whenever the switch changes. Blunt29Weights: each one's weight as the data gave it, to put back */
+	void ApplyBlunt29();
+	TMap<FName, float> Blunt29Weights;
+	/** rd.Blunt29 (1 by default); CaveItemAllowed16 and the final reward leave a blunt weapon out at 0 */
+	static bool Blunt29On();
+	/** tests: N draws of a tier's loot by the containers' rule (LootListOf's InTier and weights): {the blunt items drawn, the draws, the
+	 *  blunt items in the tier's pool at a weight over 0} */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List29") TArray<int32> TestDrawBlunt29(int32 Tier, int32 N, int32 Seed);
 	int32 KinGroupNext = 0;
 	/** a crit's chance on Mark of the Hunted and Brittle Bones (the game has no crits otherwise): her blows twice as hard */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List11") float CurseCritChance = 0.1f;
@@ -294,7 +327,7 @@ public:
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|Wild") FString GetLastGoToBiome() const { return LastGoToBiome; }
 	FString LastGoToBiome;
 	/** the list of 2026-12-14, PR 4 (RDList28b.cpp), for 888 world28: the wilds' version a save is written with now
-	 *  (URDSaveGame::WorldVersion); a slot's own (-1: none, or not a save); a save written with another version (0: the world's own,
+	 *  (WildWorldVersion29: 7 for a world made without the marshes' pools); a slot's own (-1: none, or not a save); a save written with another version (0: the world's own,
 	 *  as always): an older world's save made for the test */
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List28") int32 GetWorldVersion28() const;
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List28") int32 GetSlotWorldVersion28(const FString& Slot) const;
@@ -1225,6 +1258,8 @@ public:
 		TWeakObjectPtr<ARDMonster> From; bool bAlly = false; FVector At = FVector::ZeroVector, Vel = FVector::ZeroVector;
 		float Damage = 0.f, Life = 0.f; TWeakObjectPtr<UFXSystemComponent> Fx; TObjectPtr<UFXSystemAsset> HitFx = nullptr; float FxScale = 1.f;
 		FName Kind; FString Theme;
+		/** the list of 2026-12-17, PR 14: its damage type (its shooter's ShotType when it left) */
+		ERDDamageType Type29 = ERDDamageType::None;
 		/** the final boss's lance: a mesh flying along the shot's way (its rotation from the way's, then MeshRot) */
 		TWeakObjectPtr<AActor> Mesh; FQuat MeshRot = FQuat::Identity; FVector MeshPivot = FVector::ZeroVector;
 	};
@@ -1379,6 +1414,7 @@ public:
 	{
 		TWeakObjectPtr<ARDMonster> From; FVector At = FVector::ZeroVector; float Left = 0.f, Radius = 200.f, Damage = 0.f, FxScale = 1.f; bool bFxUser = false, bHitUser = false;
 		TObjectPtr<UFXSystemAsset> Fx = nullptr; TObjectPtr<UFXSystemAsset> HitFx = nullptr; TWeakObjectPtr<UFXSystemComponent> Mark;
+		ERDDamageType Type29 = ERDDamageType::None;          // (the list of 2026-12-17, PR 14: its caster's BeamType)
 	};
 	TArray<FSkyBeam> SkyBeams;
 	/** the final boss set again on the way back into the castle (placed, not slain, before she left): once a room of the tier
@@ -3979,7 +4015,7 @@ public:
 	void MeanMonsterFactors(float& Health, float& Damage, FIntPoint Section = FIntPoint(0, 0)) const;
 	void OnMonsterKilled(ARDMonster* Monster);
 	/** a number that floats up where a blow landed (HUD) */
-	struct FHitText { FVector At; float Amount; float Time; bool bOnPlayer; };
+	struct FHitText { FVector At; float Amount; float Time; bool bOnPlayer; ERDDamageType Type29 = ERDDamageType::None; };
 	TArray<FHitText> HitTexts;
 	void AddHitText(const FVector& At, float Amount, bool bOnPlayer);
 	/** demo reels and tests: the dungeon as it is when play begins (the start section's doors, containers and monsters
@@ -4630,6 +4666,8 @@ public:
 		int32 Design = -1, Buildings = 0, Boxes = 0;
 		TArray<TWeakObjectPtr<UActorComponent>> Comps;
 		int32 Door0 = 0, Door1 = 0, House0 = 0, House1 = 0, Clear0 = 0, Clear1 = 0;
+		/** the list of 2026-12-17, PR 4 (PR #288's review): its ranges in its chunk's Steps29 and Stairs29 (RDList29c.cpp), taken out with it */
+		int32 Step0_29 = 0, Step1_29 = 0, Stair0_29 = 0, Stair1_29 = 0;
 		/** the list of 2026-11-16's seventh phase: its farmhouse's beds (each bed's middle on the floor and its yaw: the foot +X) and the
 		 *  house's floor height */
 		TArray<FTransform> Beds14; float HouseFloor14 = 0.f;
@@ -5667,7 +5705,7 @@ public:
 	// ---- the list of 2026-11-12 (docs/improvements12.txt), its first phase (RD/RDList12.cpp): the mouse on the big map, a click
 	// to teleport there (the console's rd.MapTeleport, once the map is revealed)
 	/** the pointer is up over the big map: the town's and the wilds' always, any map while rd.MapTeleport is on */
-	bool WantsMapPointer() const { return bMapOpen && bTacticalMaps && (bTown || (bMapClickTeleport && bMapRevealAll)); }
+	bool WantsMapPointer() const { return bMapOpen && bTacticalMaps && (bTown || (bMapClickTeleport && (bMapRevealAll || (MapAnyTp29() && IsWildMapShown())))); }   // (list 29, PR 5: the wilds' marks clicked unrevealed)
 	/** the pointer leads the wilds' map's pick (it moved or clicked since the keys or the pad last moved the map): else the cross
 	 *  does, as before (PR #54's review: the pad's A travelled to the place under a resting pointer) */
 	bool bMapPointerLead = false;
@@ -5702,6 +5740,49 @@ public:
 	bool WildStandableNear(FVector2D& Wm, double MaxM) const;
 	/** the wilds: put her down on dry ground within 200 m of Wm (metres), a town far behind her let go; never a town's travel */
 	bool WildPutDownNear(FVector2D Wm);
+	// ---- the list of 2026-12-17, PR 5 (RDList29d.cpp): with rd.MapTeleport on, every mark the wilds' map draws a target (rd.MapAnyTp29)
+	/** a mark of the wilds' map: a place (found, marked, a quest's, rd.Pois'), a landmark tower, a known cave, a roamer, a giant, a
+	 *  contract's sign, her horse; At in metres; Id the place's (0: none); Town the town's index (-1: none) */
+	struct FMapMark29 { FString Kind, Name; FVector2D At = FVector2D::ZeroVector; int32 Id = 0, Town = -1; };
+	/** rd.MapAnyTp29 (1: every mark a target; 0: as before, only the found places travelled to) */
+	static bool MapAnyTp29();
+	/** every mark of the wilds' map on its sheet as last drawn, with its point on the screen (Known: the places the HUD drew, else
+	 *  looked up) */
+	void ForEachMapMark29(const TArray<FRDWildPlace>* Known, TFunctionRef<void(const FMapMark29&, const FVector2D&)> Each) const;
+	/** the HUD's: the nearest mark within PickPx of PickAt, with rd.MapTeleport and rd.MapAnyTp29 on (else none) */
+	void HoverMapMarks29(const TArray<FRDWildPlace>& Known, FVector2D PickAt, float PickPx);
+	bool MapHoverScreen29(FVector2D& S) const;
+	/** the key's line while rd.MapTeleport and rd.MapAnyTp29 are on (the mark under the pointer named), else empty */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") FString GetMapTpLine29() const;
+	/** a click at a screen point: -1 no mark there (the bare ground's rule then), 0 refused, 1 teleported */
+	int32 ClickMapMark29(FVector2D Screen);
+	/** to a mark: a town by its travel; anywhere else dry ground she can stand on, clear of the thing itself (a tower's foot by its
+	 *  cave's mouth) and of what collides there; To where she was put (m) */
+	bool TeleportToMark29(const FMapMark29& M, FVector2D& To, int32& Puts);
+	bool TeleportToPlace29(const FRDWildPlace& P);
+	/** a mark's stand: C the thing's middle, Pref the stand wanted, between MinR and MaxR of C (m) */
+	void StandFor29(const FMapMark29& M, const FVector2D& HerM, FVector2D& C, FVector2D& Pref, double& MinR, double& MaxR) const;
+	bool TowerOfMark29(const FMapMark29& M, FIntPoint& Cell, FVector2D& Site) const;
+	float LandmarkRadius29(int32 Id) const;
+	/** rd.Pois' listing: the landmark towers and their caves (the whole continent), the lookouts, waystones and regions' landmarks
+	 *  within 60 km of her */
+	void AddConsolePlaces29(const FVector2D& HerM, TFunctionRef<void(const FRDWildPlace&)> Add) const;
+	FVector2D MapWorldToScreen29(const FVector2D& Wm) const;
+	FMapMark29 MapHover29;
+	bool bMapHover29 = false, bMapHoverForce29 = false;
+	FVector2D MapHoverForceM29 = FVector2D::ZeroVector;
+	float MapPickPx29 = 34.f;
+	FString LastMapTp29;
+	/** tests: the marks on the wilds' map as last drawn, "kind|name|x m|y m|stand's reach m|screen x|screen y" */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List29") TArray<FString> GetMapMarks29() const;
+	/** tests: the mark under the map's pick, "kind|name|x m|y m", or empty */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") FString GetMapHover29() const;
+	/** tests: the map's pick held over this world point (m) while bOn, as the pointer would be */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List29") void HoverMapAtWorld29(float Xm, float Ym, bool bOn);
+	/** tests: a click on the wilds' map at this world point (m), as ClickMapAt takes the mouse's */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List29") bool ClickMapAtWorld29(float Xm, float Ym);
+	/** tests: the last teleport to a mark, "kind|name|mark x|mark y|to x|to y|puts|clear 0/1", or empty */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") FString GetLastMapTp29() const { return LastMapTp29; }
 	// ---- the list of 2026-11-22's seventh phase (RDList16e.cpp): the towns' interiors batched by building and hidden unless seen
 	static bool InteriorBatch16();
 	void TickTownInteriors16(float Dt);
@@ -5844,6 +5925,48 @@ public:
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List28") FString GetWildTrailRibbons28(float Xm, float Ym, float Rm) const;
 	/** tests: the view from a camera UpM over the drawn ground at (Xm, Ym) looking straight down, its top toward Yaw; UpM 0 gives her view back */
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List28") bool ViewFromAbove28(float Xm, float Ym, float UpM, float Yaw);
+	// ---- the list of 2026-12-17, PR 13a (RDList29l.cpp): lava rivers and pools in the volcanic biomes, their glow and light, their harm,
+	// the monsters kept out of them (rd.Lava29; the world's part read as it is made, FRDWildWorld::bLava29)
+	/** the lava rivers' flowing material, drawn on their ribbons (978 volcano: VolcanoLand's MI_SimpleLavaFlow); none: WildLavaMaterial */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|Wild") TObjectPtr<UMaterialInterface> LavaFlowMaterial29 = nullptr;
+	/** the chunks' lava sheet (the gullies and the lava pools) in a world made with the lava and rd.Lava29 1 (978 volcano: VolcanoLand's
+	 *  MI_StaticLava); none, or otherwise: WildLavaMaterial, as before */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|Wild") TObjectPtr<UMaterialInterface> LavaPoolMaterial29 = nullptr;
+	/** her health's share burned a second standing in lava, by the area's tier in bands of five (1-5, 6-10, ... 26-30) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|Wild") TArray<float> Lava29BurnShare = { 0.08f, 0.09f, 0.10f, 0.11f, 0.12f, 0.13f };
+	/** and standing within Lava29HeatM of it (the glowing ground's heat), by the same bands */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|Wild") TArray<float> Lava29HeatShare = { 0.015f, 0.017f, 0.019f, 0.021f, 0.023f, 0.025f };
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|Wild") float Lava29HeatM = 2.f;
+	/** the lava's lights near her: their colour, strength (candelas) and reach (cm); how many is rd.Lava29Lights */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|Wild") FLinearColor Lava29LightColour = FLinearColor(1.f, 0.36f, 0.08f);
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|Wild") float Lava29LightCd = 120.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|Wild") float Lava29LightReachCm = 1400.f;
+	/** the ribbons' and the lights' components, kept and used again (none attached to a chunk) */
+	UPROPERTY(Transient) TArray<TObjectPtr<UProceduralMeshComponent>> WildLavaRibbons29;
+	UPROPERTY(Transient) TArray<TObjectPtr<class UPointLightComponent>> WildLavaLights29;
+	TSharedPtr<struct FRDLavaRt29, ESPMode::ThreadSafe> WildLavaRt29;
+	void TickWildLava29(float Dt, const FVector2D& Her);
+	void ReleaseWildLava29();
+	/** a monster's way Dir (a unit vector) out in the wilds turned off a lava river or pool 1.5 m ahead of it (by 15 degree steps up to 105,
+	 *  the side it last took first); standing in one, the way out of it the nearest way; Dir itself with rd.Lava29 0 or no lava near */
+	FVector LavaSteer29(class ARDMonster* M, const FVector& L, const FVector& Dir) const;
+	/** whether a point (cm) lies in a lava river or pool grown by MarginCm (false with rd.Lava29 0 or a world made without them) */
+	bool LavaAtCm29(const FVector& At, float MarginCm = 0.f) const;
+	/** a wild monster's spot (cm) kept out of the lava: true when it lies in no river or pool grown by MarginCm, or was moved (its X and Y) to
+	 *  the nearest dry ground within 30 m; false: none, it is not laid (the wilds' spawns: SpawnWildMonsterAt, SpawnWildMonsters) */
+	bool LavaClearCm29(FVector& At, float MarginCm = 100.f) const;
+	/** tests: "<rd.Lava29>|<world made with it>|<rivers>|<pools>|<rivers' length m within Rm of (Xm, Ym)>|<pools' area sq m within Rm>|
+	 *  <pools within Rm>|<rivers within Rm>|<ribbons shown>|<ribbon triangles>|<lights on>|<her state: in, near or out>|<entries>|
+	 *  <last burn's hp>|<its share>|<its type>|<burns>|<heats>|<spared (quiet)>|<monster turns>|<flow material>|<world's stats>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") FString GetLava29Lines(float Xm, float Ym, float Rm) const;
+	/** tests: the nearest lava pool or river to (Xm, Ym) within MaxKm with a dry, gentle stand point 4 to 12 m from its edge: "ok|<pool or
+	 *  river>|<index>|<lava x>|<lava y>|<stand x>|<stand y>|<radius or half width m>|<the lava's middle on the line to the far side x>|<y>|
+	 *  <a point beyond it x>|<y>" (m) or "none|<why>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") FString FindLava29(float Xm, float Ym, float MaxKm) const;
+	/** tests: the lava pools within MaxKm of (Xm, Ym), the nearest N: "<pools within MaxKm>;<x>|<y>|<radius>|<level>|<index>;..." (m) */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") FString GetLava29Pools(float Xm, float Ym, float MaxKm, int32 N) const;
+	/** tests: the world's lava share at a point: "<lava>|<river>|<pool>|<sheet>|<ground z cm>|<in lava now 0/1>" (m) */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") FString GetLava29At(float Xm, float Ym) const;
 	// ---- the list of 2026-12-14's PR 11 (RDList28i.cpp, rd.Forests28, 977 forests): the forests
 	/** tests: "<rd.Forests28>|<rd.WildLayers28>|<table version>|<entries with a forest rule in the forests' table>|<entries 977 forests
 	 *  appended>" then ";<biome>|<mesh>|<kind>|<role: tree, under, debris, open, other>|<own density>|<density on>|<open in>|<open out>|
@@ -6031,6 +6154,47 @@ public:
 	/** tests: the field at a point as PR 9 reads it: "<crop name or ->|<layout 0-3>|<row m>|<step m>|<field angle rad>|<field cell x>|
 	 *  <field cell y>|<field without furrows>|<farm kind>|<edge band 0/1>" */
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List28") FString GetWildFarmCrop28(float Xm, float Ym) const;
+	// ---- the list of 2026-12-17, PR 3 (RDList29b.cpp): the floating plants, the logs solid, the croft's pieces held up
+	/** a chunk's plants seated on its ground as it is drawn (every DrawEvery16-th vertex), or back on the 2 m ground they were laid on
+	 *  (rd.Float29Seat 0, or the chunk drawn at every vertex); after its making and after each swap of its drawn ground: queued and seated
+	 *  over frames (TickWildSeat29, rd.Float29SeatMs), or at once (bNow, or rd.Float29SeatMs 0) */
+	void SeatWildPlants29(ARDWildChunk* C, bool bNow = false);
+	/** a chunk's plant components seated within a budget (ms over T0; under 0 none): true when all are on its step now */
+	bool StepWildSeat29(ARDWildChunk* C, double T0, double BudgetMs);
+	/** the queued chunks seated, rd.Float29SeatMs of a frame at most */
+	void TickWildSeat29();
+	TArray<TWeakObjectPtr<ARDWildChunk>> WildSeatQueue29;
+	double WildSeat29MsMax = 0.0;
+	/** the logs and big branches of a chunk's plants solid to pawns while it is near and rd.Logs29 is 1 (their own shape, or hidden boxes) */
+	void WildLogs29(ARDWildChunk* C, bool bNear);
+	/** a near chunk's log boxes made again where its plants stand now (after a clear takes plants out, or the seat moves them) */
+	void WildLogsRefresh29(ARDWildChunk* C);
+	/** rd.Float29, rd.Float29Wpo, rd.Float29Seat or rd.Logs29 changed: every loaded chunk as they now say */
+	void ApplyLive29();
+	int32 WildSeat29Chunks = 0, WildSeat29Moved = 0;
+	/** tests: "<float29>|<wpo>|<seat>|<logs>|<croft>|<masters>|<master components>|<of them with an offset>|<chunks seated coarse>|
+	 *  <seats since play>|<plants moved>|<log components solid>|<boxed>|<boxes>|<places' pieces solid>|<chunks waiting for their seat>|
+	 *  <longest frame's seating ms>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") FString GetWildFloat29Info() const;
+	/** tests: the plants of the kinds asked (comma-separated; "master": rd.Float29Masters' components) within Rm of her against the drawn
+	 *  ground: "sum|..." then "pl|<mesh>|<kind>|<base>|<x>|<y>|<z>|<bottom>|<top>|<drawn z>|<2 m z>|<gap cm>|<step>|<offset 0/1>|<master 0/1>|<m>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") TArray<FString> GetWildPlants29(const FString& Kinds, float Rm, int32 MaxLines) const;
+	/** tests: the logs and branches within Rm of her: "<fol|poi>|<mesh>|<kind>|<x>|<y>|<bottom>|<top>|<length>|<width>|<yaw>|<big>|<solid>|<how>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") TArray<FString> GetWildLogs29(float Rm) const;
+	/** tests: the loaded farms whose name holds NamePart, their buildings and every seen piece with what holds it up ("farm|", "bld|", "piece|") */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") TArray<FString> GetWildCroft29(const FString& NamePart) const;
+	/** tests: a loaded farm laid again where it stands (the switches as they are now) */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List29") bool RebuildWildFarm29(int32 Id);
+	// ---- the list of 2026-12-17's PR 2 (RDList29a.cpp, 978 awning, rd.Awning29): the square's wall pieces with posts stand on them
+	/** 978 awning: each wall piece's measure, "<piece>|<posted 0/1>|<foot z cm>|<share>|<x>,<y>;<x>,<y>..." (its posts' feet in the piece's
+	 *  frame after its Adjust); a piece with none here is measured in play where the engine keeps its vertices, else hung as before */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") TArray<FString> Awnings29;
+	/** tests: every piece of the town's square and its frontages laid by list 24's and list 26's clutter, the events' spectacle and booths,
+	 *  the places of work and the stands, measured where it is drawn: "<name>|<gap cm>|<x>|<y>|<lowest z>|<support>|<layer>|<posted 0/1>|
+	 *  <ground z under it>|<walked ground z>" (support: ground, thing, piece, hung, wall, line or none) */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List29") TArray<FString> GetSquareFloat29() const;
+	/** tests: each wall piece's measure as play reads it: "<piece>|<posted 0/1>|<from: data, mesh or none>|<share>|<feet>|<foot z>" */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List29") TArray<FString> GetAwning29Info() const;
 	double WildLod1M16 = 250.0, WildLod2M16 = 500.0;
 	int32 WildRegridMax16 = 4, WildRegridInFlight16 = 0, WildRegrids16 = 0;
 	double WildRegridMsMax16 = 0.0;
@@ -6682,6 +6846,178 @@ public:
 	/** a save made before the tier was kept: its tier read from its game once, by its slot and its head's line */
 	mutable TMap<FString, TPair<FString, int32>> SaveTierCache27;
 
+	// ---- the list of 2026-12-17, PR 4 (RDList29c.cpp): a warning before a wild lock is picked or broken (rd.LockWarn29), hearing by
+	// distance and walls (rd.Hear29), the households' way up their house's flight (rd.Steps29)
+public:
+	/** how many walls (wild pieces' entries, merged within 40 cm, the more of both ways) lie between A and B; the box at BoxAt left out */
+	int32 WildWallsBetween29(const FVector& A, const FVector& B, const FVector& BoxAt) const;
+	/** a listener whose body's middle is at Ear hears a lock at At picked (bBreak false: 3 m) or broken (WildHearCm14), halved by one wall,
+	 *  stopped by two; points up in a lifted inside taken to the ground's shells. Walls -1: out of reach, not traced */
+	bool WildHearsAt29(const FVector& Ear, const FVector& At, bool bBreak, int32& Walls, float& Dist, float& Reach) const;
+	/** AlertWildFolk14's hearing: rd.Hear29 0, D <= WildHearCm14 as before */
+	bool WildHeard29(const class ARDTownsfolk* T, const FVector& At, float D) const;
+	/** who would notice the lock of C's box Index going now (titles): heard, seen; Lines: a test's line a person */
+	void WildNoticers29(const class ARDWildChunk* C, int32 Index, TArray<FString>& Hear, TArray<FString>& See, TArray<FString>* Lines) const;
+	/** the prompt at a locked box: WildLockDescribe14's, then the risk and who would notice (or "nobody near") */
+	FString WildLockDescribe29(const class ARDWildChunk* C, int32 Index) const;
+	/** WildLockInteract14's first F: true when it only warned (someone would notice and no warning for this box in the last 2 s) */
+	bool WildLockGate29(class ARDWildChunk* C, int32 Index);
+	/** a house's or farm building's step cube laid (its world transform, its mesh): recorded on its chunk */
+	void NoteWildStep29(class ARDWildChunk* C, const FTransform& W, const UStaticMesh* M);
+	/** a house's door point Pt (outward Out) moved past its own flight's foot (C's Steps29 from FirstStep: the steps laid for that door), the
+	 *  flight recorded; Pt with no flight or rd.Steps29 0 */
+	FVector WildStairFoot29(class ARDWildChunk* C, const FVector& Pt, const FVector& Out, int32 FirstStep);
+	/** the top step of the flight whose foot is DoorOut (zero: none) */
+	FVector WildStairTopFor29(const FVector& DoorOut) const;
+	/** a walker's height at At (its feet at FeetZ): the ground's, or the step's under its feet (bOnStair) */
+	float WildWalkZ29(const FVector& At, float FeetZ, bool& bOnStair) const;
+	/** TickWildFarmDay's way in: at the foot, up the flight; at the top, in. True when it took the turn */
+	bool WildStairClimb29(class ARDTownsfolk* T, const FVector& L);
+	/** list 22's walk home: there (its door point, or its flight's top) */
+	bool WildNearHomeDoor29(const class ARDTownsfolk* T) const;
+	/** tests: the step cubes and flights within R cm of At ("steps29|...", "step|...", "stair|...": RDList29c.cpp) */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") TArray<FString> GetWildSteps29(FVector At, float R) const;
+	/** tests: the box F reaches from From and who would notice its lock ("box|...", "who|...", or "none": RDList29c.cpp) */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") TArray<FString> GetLockNoticers29(FVector From) const;
+	/** tests: "<heard>|<walls>|<distance>|<reach>|<rd.Hear29>" for a listener at Ear and the box BoxKey picked or broken ("none": no box) */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") FString GetWildHear29(FVector Ear, int64 BoxKey, bool bBreak) const;
+	/** tests: a wild box shut and locked again (not kept looted); false: no such box laid */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List29") bool ResetWildBox29(int64 Key);
+	/** tests: the last warning's line, the warnings given, the second Fs taken within 2 s, the Fs with nobody near */
+	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List29") FString LastLockWarn29;
+	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List29") int32 LockWarns29 = 0;
+	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List29") int32 LockWarnsTaken29 = 0;
+	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List29") int32 LockWarnsNobody29 = 0;
+	/** tests: the households' climbs begun at a flight's foot, and those gone in from its top */
+	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List29") int32 WildStairClimbs29 = 0;
+	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List29") int32 WildStairIns29 = 0;
+	/** tests: the households put in after three climbs that never reached the top (PR #288's review) */
+	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List29") int32 WildStairPutIns29 = 0;
+	int64 LockWarnKey29 = -1;
+	float LockWarnAt29 = -100.f;
+	mutable int64 LockDescKey29 = -1;
+	mutable FName LockDescHero29;
+	mutable float LockDescAt29 = -100.f;
+	mutable FString LockDesc29;
+
+	// ---- the list of 2026-12-17, PR 6 (RDList29e.cpp, rd.EdgeBlend29, 887 edge29, 884 edge29): the straight line between a town's drawn ground
+	// and the wilds' (the town's material ran on outside its wall to its section's square edge) eased into the wilds' ground over 30 m
+public:
+	/** the town's grass outside its wall as the wilds' ground material draws it (a linear tint: M_IV_Ground's grass and forest-floor
+	 *  patches, its brightness, over the wilds' macro: measured by 887 edge29; the default a guess from the pictures) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") FLinearColor EdgeTownTint29 = FLinearColor(0.075f, 0.085f, 0.035f, 1.f);
+	/** the town's earth roads' tint in the band (its A layer, the forest floor's tan; 887 edge29) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") FLinearColor EdgeEarthTint29 = FLinearColor(0.17f, 0.11f, 0.05f, 1.f);
+	/** TickWild: every section's band (ARDSection::TickEdge29) */
+	void TickEdge29();
+	/** tests: the town section's ground at its square's edge, a point a tile (world cm, the drawn ground's own vertices): Side 0 -X, 1 +X,
+	 *  2 -Y, 3 +Y */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") TArray<FVector> GetEdgePoints29(int32 Side) const;
+	/** tests: what draws at a point: "<what>|<s>|<a wild chunk there>|<the band shown>|<inside the wall>", what "out" (outside the town's
+	 *  square: the wilds' chunk), "band" (in the band: its weight s, 0 at the wall's foot, 1 at the edge), "town" (the town ground) */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") FString GetEdgeDraw29(FVector At) const;
+	/** tests: "edge29|<switch>|<band m>|<state: 0 waiting, 1 sampling, 2 made, 3 none>|<band vertices>|<band triangles>|<the ground's
+	 *  triangles drawn>|<the ground's triangles in all>|<samples>|<water samples>|<ms on the pool>|<shown>|<why>|<town tint>|<earth tint>|
+	 *  <wall points>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") FString GetEdgeInfo29() const;
+
+public:
+	// ================================================================================================ the list of 2026-12-17, PR 11
+	// (RDList29j.cpp): the marshes wet (the world's pools, FRDWildWorld::MarshPools29, rd.Marsh29) and the Nature Water FX pack's
+	// systems at the wilds' water (rd.WaterFx29; 978 water writes them)
+	/** the pack's systems by use: a splash where she, a monster or the horse comes into water (NS_Impact_Medium; a hard fall or the
+	 *  horse NS_Impact_Large), her wake (NS_Wake_Small) and the horse's (NS_Wake_Medium), the rivers' steep runs (NS_Stream_Medium),
+	 *  their falls of WaterFallDrop29 or more (NS_Waterfall_Medium; NS_Waterfall_Large for a wide or tall one), the hot springs' steam
+	 *  (NS_Geyser_Small), the rain's impacts on the water near her (NS_Impact_Small), the cities' fountains (NS_Fountain_1) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") TObjectPtr<UNiagaraSystem> WaterSplash29 = nullptr;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") TObjectPtr<UNiagaraSystem> WaterSplashBig29 = nullptr;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") TObjectPtr<UNiagaraSystem> WaterWake29 = nullptr;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") TObjectPtr<UNiagaraSystem> WaterWakeHorse29 = nullptr;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") TObjectPtr<UNiagaraSystem> WaterStream29 = nullptr;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") TObjectPtr<UNiagaraSystem> WaterFall29 = nullptr;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") TObjectPtr<UNiagaraSystem> WaterFallBig29 = nullptr;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") TObjectPtr<UNiagaraSystem> WaterSteam29 = nullptr;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") TObjectPtr<UNiagaraSystem> WaterRain29 = nullptr;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") TObjectPtr<UNiagaraSystem> WaterFountain29 = nullptr;
+	/** the numbers: how far from her the rivers', springs' and fountains' effects live (m), how many of each at most (the fountains'
+	 *  rd.WaterFountainMax29), a fall's least drop within a 12 m run (m), a steep run's least slope, the rain's reach (m), its least
+	 *  strength (SkyRain) and its impacts a second (each played to its end: the review of PR #283), each use's scale, a fountain's spray at
+	 *  this share of its piece's height */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") float WaterFxReach29 = 150.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") int32 WaterStreamMax29 = 8;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") int32 WaterFallMax29 = 3;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") int32 WaterSteamMax29 = 4;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") int32 WaterRainMax29 = 24;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") float WaterFallDrop29 = 2.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") float WaterStreamSlope29 = 0.035f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") float WaterRainReach29 = 25.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") float WaterRainMin29 = 0.3f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") float WaterSplashScale29 = 1.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") float WaterWakeScale29 = 1.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") float WaterStreamScale29 = 1.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") float WaterFallScale29 = 1.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") float WaterSteamScale29 = 1.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") float WaterRainScale29 = 0.5f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") float WaterFountainScale29 = 1.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") float WaterFountainZ29 = 0.8f;
+	/** a splash of the pack's at a point of the water's face (Hard 0 to 1: how hard she fell in; bBig: the horse); six a second at
+	 *  most, none farther than 60 m from her; Who for the test's lines */
+	void WaterFxSplash29(const FVector& At, float Hard, bool bBig, FName Who = FName(TEXT("her")));
+	/** every wild tick (TickWild11): the wakes each frame; the rivers', springs', rain's and fountains' effects and the monsters'
+	 *  and horse's splashes every 0.35 s, from a pool of components (one let go dies out; one playing keeps its place within a margin) */
+	void TickWaterFx29(float Dt, const FVector& Her);
+	/** tests: "switch|<rd.WaterFx29>|<rd.Marsh29>|<the world's bMarsh29>", "sys|<use>|<asset>", "fx|<kind>|<x>|<y>|<z>|<d m>|<active>|<shown>|<scale>|<yaw>"
+	 *  for every live one (the wakes' and the rain's impacts too), "fading|<let go, dying out>|<the pool's components>", "count|<kind>|<n>",
+	 *  "cand|<kind>|<n>" (before the caps), "made|<kind>|<n>",
+	 *  "splash|<who>|<x>|<y>|<z>|<s ago>" for the last 16 */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") TArray<FString> GetWaterFx29Lines() const;
+	/** tests: the marsh round a point (m) on a grid, as the world was made and with the marshes of before (FRDWNoMarsh29): "world|<bMarsh29>|<version>",
+	 *  "marsh29|made|before, <samples>|<marsh samples>|<water share>|<pool share>|<wet share (0.3 or more)>|<wet mean>|<deepest pool m>|<walked less drawn, largest m>" (shares of the marsh samples) */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List29") TArray<FString> GetMarsh29Lines(float Xm, float Ym, float RadiusM, float StepM) const;
+	/** tests: the nearest marsh pool 0.3 m deep or more within RadiusM of a point (m): "ok|<x>|<y>|<depth m>|<dist m>|<face z cm>|<stand x>|<stand y>"
+	 *  (a dry point 3 m back from its edge toward the point asked), or "none" */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List29") FString FindMarshPool29(float Xm, float Ym, float RadiusM) const;
+	/** tests: the nearest river fall (bFall) or steep run within MaxKm of a point (m), drawn water out of the towns:
+	 *  "ok|<x>|<y>|<drop m>|<slope>|<width m>|<dir x>|<dir y>|<km>" or "none|<runs looked at>" */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List29") FString FindRiverFx29(float Xm, float Ym, float MaxKm, bool bFall) const;
+	/** tests: the nearest hot spring within MaxKm: "ok|<x>|<y>|<face z cm>|<radius m>|<km>" or "none" */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List29") FString FindHotSpring29(float Xm, float Ym, float MaxKm) const;
+	/** tests: the world's marsh pools on or off where she plays (the flag rd.Marsh29 set when the world was made). The review of PR #283:
+	 *  flipped only once no chunk, regrid or far land job is in flight (TryFlipMarsh29, from TickWild: GetMarsh29Pending says it waits),
+	 *  then every chunk dropped and those round her made again; what Init made keeps the setting the world was made with. The previous value */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List29") bool SetMarsh29World(bool bOn);
+	/** tests: the flip SetMarsh29World asked for and still waiting (0 or 1), or -1 when none waits */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") int32 GetMarsh29Pending() const { return Marsh29Pending29; }
+	/** the flip applied once nothing reads the world on a worker (every chunk dropped, those round her made again); true when nothing
+	 *  waits: TickWild asks no chunk while it is false */
+	bool TryFlipMarsh29();
+	/** the wilds' version a save is written with: URDSaveGame::WorldVersionFor29 of the pools as the world was made (rd.Marsh29 where no
+	 *  world is made) */
+	int32 WildWorldVersion29() const;
+	/** RDSkyFar.cpp: the far land's worker running (the flip waits for it), and the ring made again after the flip */
+	bool FarLandJobRunning29() const;
+	void FarLandRemake29();
+private:
+	UPROPERTY(Transient) TArray<TObjectPtr<class UNiagaraComponent>> WaterFxPool29;
+	UPROPERTY(Transient) TObjectPtr<class UNiagaraComponent> WaterWakeComp29;
+	UPROPERTY(Transient) TObjectPtr<class UNiagaraComponent> WaterWakeHorseComp29;
+	TArray<uint64> WaterFxKey29;
+	TArray<FName> WaterFxKind29;
+	TMap<FName, int32> WaterFxMade29, WaterFxCand29;
+	struct FRDSplash29 { FName Who; FVector At = FVector::ZeroVector; float T = 0.f; };
+	TArray<FRDSplash29> WaterSplashes29;
+	TSet<TWeakObjectPtr<class ARDMonster>> MonstersWet29;
+	float WaterFxClock29 = 0.f;
+	bool bHorseWet29 = false;
+	FVector HorseWas29 = FVector::ZeroVector;
+	/** the review of PR #283: the rain's impacts spawned from Niagara's pool (where each was put, for the test's lines), the share of one
+	 *  carried to the next look, the last look's time, their draws' count; the marshes' flip waiting (-1 none) and the pools as the world
+	 *  was made (-1 no world) */
+	struct FRDRain29 { TWeakObjectPtr<class UNiagaraComponent> C; FVector At = FVector::ZeroVector; float T = 0.f; };
+	TArray<FRDRain29> WaterRainLive29;
+	float WaterRainCarry29 = 0.f, WaterRainT29 = -1.f;
+	uint32 WaterRainSeq29 = 0;
+	int32 Marsh29Pending29 = -1, WildMarsh29Made29 = -1, WildLava29Made29 = -1;
 	// ---- the list of 2026-12-17, PR 7 (RDList29f.cpp): no shimmer on dark walls lit from inside: list 27's far shadows (rd.ThatchFar27 1) for
 	// every building lit inside (rd.Shimmer29: 0 list 27's rule, 1 every style but Heaven's and the cities' halls, 2 Heaven's too)
 public:

@@ -469,6 +469,13 @@ struct FRDWSample
 	// (the list of 2026-12-14's PR 6: the jungles biome's share of the blend there (every region of it summed, as FarmWeight sums the
 	// farms'): the ground's wet soil and moss, RDList28d.cpp)
 	float Jungle28 = 0.f;
+	// (the list of 2026-12-17, PR 13a (RDList29l.cpp): the lava rivers' share there (drawn as ribbons, not as the chunk's lava sheet), the
+	// lava pools' share, and the share the chunk's lava sheet draws (the cones' gullies and the pools); -1: Lava's, as before)
+	float LavaRiver29 = 0.f, LavaPool29 = 0.f, LavaSheet29 = -1.f;
+	float Sheet29() const { return LavaSheet29 < 0.f ? Lava : LavaSheet29; }
+	// (the list of 2026-12-17, PR 11 (RDList29j.cpp): the marshes' wet ground, 0 to 1, round their pools and in wet spots: the
+	// ground's wet layer and the marsh decals; 0 where the world was made without them (bMarsh29))
+	float Marsh29 = 0.f;
 };
 
 /** the list of 2026-11-20 (item 26, "cut flat ledges into the hillsides"): a village's level ground: a house's or its square's
@@ -478,6 +485,16 @@ struct FRDWTerraces { FVector2D Mid = FVector2D::ZeroVector; double R = 0.0; int
 /** while one is in scope on a thread, the ground is the land without the villages' terraces (a village is placed on it, and its pads'
  *  heights read from it: no terrace may ask for itself) */
 struct FRDWNoTerrace { FRDWNoTerrace(); ~FRDWNoTerrace(); static bool On(); };
+
+/** the list of 2026-12-17, PR 11 (RDList29j.cpp): while one is in scope on a thread, the marshes are the list of 2026-12-14's (their
+ *  old pools, no new ones), whatever the world was made with: the test hook's and the probe's "before" on the same world */
+struct FRDWNoMarsh29 { FRDWNoMarsh29(); ~FRDWNoMarsh29(); static bool On(); };
+/** rd.Marsh29 (read as the wilds' world is made: FRDWildWorld::bMarsh29) and rd.WaterFx29 (the pack's water effects, read live) */
+int32 RDWildMarsh29Switch();
+int32 RDWildWaterFx29Switch();
+class FRDWildWorld;
+/** RDWildProbe -Marsh29: the marsh cells' water against the world before (Wo: made without the pools), into Txt; false when a world is not ready */
+bool RDWildMarsh29Probe(const FRDWildWorld& Wn, const FRDWildWorld& Wo, int32 Squares, double HalfM, double StepM, FString& Txt);
 
 /** a ground vertex as the ground material reads it: its colour (the lava in its alpha), UV0 the field rows' way and crop, UV1
  *  rock and snow, UV2 sand and mud, UV3 the road and the field's weight. One rule for the chunks (RDWildChunk.cpp) and the far
@@ -526,6 +543,8 @@ struct FRDWFarm
 
 struct FRDWTrailSet28;          // (the list of 2026-12-14, PR 5: RDList28c.cpp)
 struct FRDWTrailCache28;
+/** the list of 2026-12-17, PR 13a (RDList29l.cpp): rd.Lava29 (1: the lava rivers and pools, their light and harm; 0: the volcanoes as before) */
+int32 RDLava29Switch();
 
 /** the world's model (see the file's head) */
 class CLAUDE_UE5_API FRDWildWorld
@@ -774,6 +793,43 @@ public:
 	 *  before Init (the generator's bPortWaterOpen): the port stands on its coast, its harbour open to the sea, and the land and
 	 *  sea round it are lifted so the sea is at the harbour's water (PortLift); its coast blends in wider (Blend) */
 	bool bPortSea = false;
+	// ---- the list of 2026-12-17, PR 13a (RDList29l.cpp): lava rivers and pools in the volcanic biomes (Volcano, Caldera, LavaField shapes),
+	// made at Init after the rivers, lakes and ponds are hashed, behind bLava29 (set before Init from rd.Lava29, as bPortSea is; false: none,
+	// the world as before). The save's world version counts it with PR 11's pools (URDSaveGame::WorldVersionFor29: 8 with both)
+	bool bLava29 = false;
+	/** a lava river: its line (world m), its width and running length at each point; Pool the pool it ends in (-1 none) */
+	struct FLavaRiver29 { TArray<FVector2D> P; TArray<float> W; TArray<float> L; FBox2D Box = FBox2D(ForceInit); int32 Pool = -1; };
+	/** a lava pool: its middle, radius (its edge wavers by a noise, LavaPoolR29), the lava's level (m) and its noise's seed */
+	struct FLavaPool29 { FVector2D C = FVector2D::ZeroVector; float R = 10.f; float Level = 0.f; uint32 Shape = 0; };
+	TArray<FLavaRiver29> LavaRivers29;
+	TArray<FLavaPool29> LavaPools29;
+	TMultiMap<FIntPoint, uint32> LavaSegHash29;          // (HashM cells) river << 16 | segment
+	TMultiMap<FIntPoint, int32> LavaPoolHash29;
+	FString LavaStats29;
+	void MakeLava29();
+	/** a pool's edge at a point (m) */
+	float LavaPoolR29(const FLavaPool29& Pl, double X, double Y) const;
+	/** the lava rivers' and pools' shares at a point (0-1 each); OutRiver / OutSeg the nearest river's index and segment (-1 none) */
+	void LavaShare29(double X, double Y, float& OutRiver, float& OutPool, int32* OutRi = nullptr, int32* OutSeg = nullptr) const;
+	/** whether a point lies in a lava river or pool grown by MarginM (the monsters' keep-out; the cones' gullies are not asked) */
+	bool LavaAt29(double X, double Y, float MarginM = 0.f) const;
+	/** whether a lava river or pool comes within RadiusM of a point (a place's, a structure's, a point of interest's or a scenery's footprint:
+	 *  the distance to the rivers' segments and the pools' circles, pure; false in a world made without them) */
+	bool LavaNear29(double X, double Y, double RadiusM) const;
+	/** the ground under the lava (Feature's): a pool's floor at its level, its bank eased; a river's shallow trough. The shares out */
+	float LavaFeature29(double X, double Y, float H, float& OutRiver, float& OutPool) const;
+	/** whether fresh water (a river, a lake, a pond) or the sea lies within M metres (Init's: the lava keeps off water) */
+	bool NearWater29(const FVector2D& P, double M) const;
+	/** the list of 2026-12-17, PR 11 (RDList29j.cpp; "marshes do not appear to wet at all, they should have more wet spots and places
+	 *  that are still water"): set before Init from rd.Marsh29 (the save's world version 8): the marshes' pools, wider, deeper (to
+	 *  wade, up to 1 m) and in the walked ground too, and their wet spots (FRDWSample::Marsh29). Off: list 28's marshes */
+	bool bMarsh29 = false;
+	/** the marshes' ground at a point (m): H (the land after the coast) lowered under a pool; its still water's face (or -1e9) and
+	 *  kind 5 in OutWater / OutKind, the wet share in OutWet. Marsh is the marsh shapes' weight there. One function for LandHeight
+	 *  (walked, roads, rivers) and Sample (drawn) */
+	float MarshPools29(double X, double Y, float Marsh, float H, float* OutWater, float* OutWet) const;
+	/** whether the pools are on here and now (bMarsh29, and no FRDWNoMarsh29 on this thread) */
+	bool Marsh29On() const;
 	// ---- the list of 2026-11-20's seventh phase (RDList15f.cpp): the villages' terraces (the generator's bVillageTerraces15), on only
 	// once Init has made the world (its roads are made from heights before every place is final)
 	bool bTerraces15 = false, bTerracesReady = false;
@@ -974,6 +1030,9 @@ public:
 		// (the list of 2026-11-20's eighth phase: its beds (each bed's middle on the floor, its yaw: the foot +X) and its first door, outside
 		// on the ground and inside on the floor, for a household (RDList15g.cpp))
 		TArray<FTransform> Beds15; FVector DoorOut15 = FVector::ZeroVector, DoorIn15 = FVector::ZeroVector; bool bDoor15 = false;
+		// (the list of 2026-12-17, PR 4 (RDList29c.cpp): the household's walk point, past its first door's flight's foot (DoorOut15 with no
+		// flight or rd.Steps29 0); DoorOut15 stays the door's own point (its lamp: PR #288's review))
+		FVector DoorFoot29 = FVector::ZeroVector;
 	FVector RoomC15 = FVector::ZeroVector;          // (the room's middle, on the floor (PR #100's review: its mesh's origin is not it))
 	};
 	TArray<FHouse> Houses;
@@ -996,5 +1055,10 @@ public:
 	 *  its own) */
 	struct FStation14 { FVector At = FVector::ZeroVector; float Yaw = 0.f; FName Kind; int32 Owner = -1; TWeakObjectPtr<class UPrimitiveComponent> Comp; };
 	TArray<FStation14> Stations14;
+	/** the list of 2026-12-17, PR 4 (RDList29c.cpp): its houses' and farm buildings' step cubes (each a box: its middle and turn, its half
+	 *  sizes in cm as the scale) and their flights (the foot on the ground past the last step, the top of the step by the door) */
+	TArray<FTransform> Steps29;
+	struct FStair29 { FVector Foot = FVector::ZeroVector, Top = FVector::ZeroVector; };
+	TArray<FStair29> Stairs29;
 	virtual void Destroyed() override;
 };

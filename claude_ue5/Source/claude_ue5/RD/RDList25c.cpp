@@ -193,19 +193,23 @@ namespace
 		bool bSame = false;
 		if (P)
 		{
-			int32 Best = -1, BestScore = -1;
+			// (round k29's j29b: the best was kept as an index, and a stale entry found after it was removed by a swap that moved the last
+			// entry into its slot and shrank the list: the index then lay past the end (45 into 45) or named another component. The stale
+			// are taken out first, the best is held by its pointer)
+			P->Idle.RemoveAllSwap([W](const TObjectPtr<UActorComponent>& Ic) { return !IsValid(Ic) || Ic->GetWorld() != W; });
+			UActorComponent* BestC = nullptr;
+			int32 BestScore = -1;
 			for (int32 I = P->Idle.Num() - 1; I >= 0; --I)
 			{
 				UActorComponent* Ic = P->Idle[I];
-				if (!IsValid(Ic) || Ic->GetWorld() != W) { P->Idle.RemoveAtSwap(I); continue; }
 				if (RDL25cKind(Ic) != Kind) continue;
 				const int32 Score = (RDL25cMeshOf(Ic) == Mesh ? 2 : 0) + (Ic->GetOwner() == Owner ? 1 : 0);
-				if (Score > BestScore) { BestScore = Score; Best = I; if (Score == 3) break; }
+				if (Score > BestScore) { BestScore = Score; BestC = Ic; if (Score == 3) break; }
 			}
-			if (Best >= 0)
+			if (BestC)
 			{
-				C = P->Idle[Best];
-				P->Idle.RemoveAtSwap(Best);
+				C = BestC;
+				P->Idle.RemoveSingleSwap(BestC);
 				bSame = BestScore >= 2;
 			}
 		}

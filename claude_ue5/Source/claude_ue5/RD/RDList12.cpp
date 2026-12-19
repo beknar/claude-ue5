@@ -34,7 +34,7 @@ bool ARDDungeonGenerator::MapScreenToWorld(FVector2D Screen, FVector& Out) const
 bool ARDDungeonGenerator::WildStandableNear(FVector2D& Wm, double MaxM) const
 {
 	// (PR #54's review: a click on a mountain's face slid her hundreds of metres to her death, one out at sea drowned her: put
-	// down only on dry ground she can stand on (3.5 m of rise over a 3 m ring at most), the nearest such within MaxM, else refused)
+	// down only on dry ground she can stand on (3 m of rise over a 3 m ring at most, since list 29), the nearest such within MaxM, else refused)
 	if (!Wild) return false;
 	auto Standable = [this](const FVector2D& P)
 	{
@@ -43,9 +43,10 @@ bool ARDDungeonGenerator::WildStandableNear(FVector2D& Wm, double MaxM) const
 		for (int32 A = 0; A < 8; ++A)
 		{
 			const double Ang = A * PI / 4.0;
-			if (FMath::Abs(Wild->Height(P.X + FMath::Cos(Ang) * 3.0, P.Y + FMath::Sin(Ang) * 3.0) - S.H) > 3.5f) return false;
+			// (the ring's rise read on the same sample as the middle's (Height() leaves out what Sample() adds: g29a's Beacon Stone
+			// passed at 3.5 m by Height() and stood on 3.9 m by the samples), held to 3 m)
 			FRDWSample Sq; Wild->Sample(P.X + FMath::Cos(Ang) * 3.0, P.Y + FMath::Sin(Ang) * 3.0, Sq, false);
-			if (Sq.WaterKind != 0) return false;
+			if (Sq.WaterKind != 0 || FMath::Abs(Sq.H - S.H) > 3.0f) return false;
 		}
 		return true;
 	};
@@ -128,6 +129,8 @@ bool ARDDungeonGenerator::ClickMapAt(FVector2D Screen)
 	if (!MapScreenToWorld(Screen, W)) { LastMapClick = TEXT("off the map"); return false; }
 	if (bMapClickTeleport)
 	{
+		// (the list of 2026-12-17, PR 5: on the wilds' map every mark drawn a target, revealed or not, the bare ground as before (RDList29d.cpp))
+		if (MapXKind == 1 && MapAnyTp29()) { const int32 R29 = ClickMapMark29(Screen); if (R29 >= 0) return R29 > 0; }
 		if (!bMapRevealAll)
 		{
 			LastMapClick = TEXT("refused: reveal the map first (rd.RevealMap)");
