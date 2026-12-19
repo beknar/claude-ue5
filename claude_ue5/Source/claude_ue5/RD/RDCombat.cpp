@@ -1776,6 +1776,11 @@ bool URDCombatComponent::PlanCraft(const FRDRecipe& Rc, TMap<FName, int32>& Take
 	// left go first); false when a part cannot be met
 	Take.Reset();
 	auto Left = [&](const FName& K) { const int32* T = Take.Find(K); return GetItemCount(K) - (T ? *T : 0); };
+	// (the list of 2026-12-17, PR 22 (PR #297's review): a Twin Ward's two herbs are of two types: a part takes no ward herb of a type
+	// an earlier part took, or two Ash Roots made a "Twin Ward" of fire alone)
+	const bool bTwin29 = Generator && Generator->Potions29Families.IndexOfByKey(Rc.Item) == 1;
+	TSet<FString> Types29;
+	auto Type29 = [&](const FName& K) { const FString* Ty = bTwin29 ? Generator->Potions29Components.Find(K) : nullptr; return Ty && !Ty->Equals(TEXT("volatile"), ESearchCase::IgnoreCase) ? *Ty : FString(); };
 	for (const FRDRecipePart& Pt : Rc.Parts)
 	{
 		TArray<FName> Kinds = Pt.AnyOf;
@@ -1783,7 +1788,10 @@ bool URDCombatComponent::PlanCraft(const FRDRecipe& Rc, TMap<FName, int32>& Take
 		int32 Need = Pt.Count;
 		for (const FName& K : Kinds)
 		{
+			const FString Ty29 = Type29(K);
+			if (!Ty29.IsEmpty() && Types29.Contains(Ty29)) continue;
 			const int32 N = FMath::Min(Need, Left(K));
+			if (N > 0 && !Ty29.IsEmpty()) Types29.Add(Ty29);
 			if (N > 0) { Take.FindOrAdd(K) += N; Need -= N; }
 			if (Need <= 0) break;
 		}

@@ -18518,6 +18518,11 @@ def step_potions29():
                        "ok": bool(ok_t and twin and set(tt) == {"Fire", "Cold"} and all(lo20 - 0.0051 <= v <= hi20 + 0.0051 for v in tt.values()) and not any(left_t.values()))}
         ok_v, vola, left_v = brew(c, g, "Volatile Ward", [by_type["Fire"], vol[0]])
         tv = p29_terms(g, vola)[1] if vola else {}
+        # (PR #297's review: two of one herb and one of another: the Twin Ward takes one of each, never two of one type)
+        ok_s, twin_s, left_s = brew(c, g, "Twin Ward", [by_type["Fire"], by_type["Fire"], by_type["Cold"]])
+        ts = p29_terms(g, twin_s)[1] if twin_s else {}
+        res["twin_same"] = {"craft": ok_s, "made": twin_s, "terms": ts, "left": left_s,
+                            "ok": bool(ok_s and twin_s and set(ts) == {"Fire", "Cold"} and left_s.get(by_type["Fire"]) == 1 and left_s.get(by_type["Cold"]) == 0)}
         res["volatile"] = {"craft": ok_v, "made": vola, "terms": tv, "left": left_v,
                            "ok": bool(ok_v and vola and tv.get("Fire", 0) >= lo20 * raise_ - 0.011 and tv.get("Fire", 1) <= min(hi20 * raise_, cap) + 0.0051
                                       and lo20 - 0.0051 <= -tv.get("Cold", 0) <= hi20 + 0.0051 and not any(left_v.values()))}
@@ -18567,6 +18572,7 @@ def step_potions29():
              "rolls10k": R10.get("made") == 10000 and R10.get("types") == 12 and R10.get("pairs") == 66 and R10.get("vulns", 0) > 0
                          and R10.get("max", 1) <= 0.75 + 1e-4 and R10.get("bad", 1) == 0 and tiers_ok if R10 else False,
              "brew_twin": res.get("twin", {}).get("ok") is True,
+            "brew_twin_two_types": res.get("twin_same", {}).get("ok") is True,
              "brew_volatile": res.get("volatile", {}).get("ok") is True,
              "drunk_fire": bool(td) and td["used"] and abs(td["fire"] - td["fire_exp"]) <= 0.02 and abs(td["cold"] - td["cold_exp"]) <= 0.02 and td["fire"] < res["base"]["Fire"],
              "drunk_off": bool(td) and abs(td.get("fire_off", -1) - res["base"]["Fire"]) <= 0.02,
