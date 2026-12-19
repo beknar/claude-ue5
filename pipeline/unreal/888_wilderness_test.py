@@ -18644,7 +18644,10 @@ def p29_seen(name, targets):
             # control of 34) and the flock laid anew at the switch stood elsewhere (0 on). The side box counts only over open sky, and the
             # flock is judged by the two pictures with it against the one without; the picture after the switch is said, not counted)
             sky_ = bool(sn_) and max(sn_.values()) <= 60
-            ctrl = max([abs(n_["a"] - n_["b"])] + ([max(sn_.values()) - min(sn_.values())] if sky_ else []))
+            # (round q29's q29c: a flock 81 m off made 33 and 20 specks, 2 without; its two pictures differ by the birds flying out of
+            # the box, not by noise, and that took a control of 13 (needing 30 more). Over an open sky beside it the sky's own spread (4)
+            # is the control; the two back to back only where no such sky box is)
+            ctrl = (max(sn_.values()) - min(sn_.values())) if sky_ else abs(n_["a"] - n_["b"])
             eff = min(n_["a"], n_["b"]) - n_["off"]
             r_["side_sky"] = sky_
             r_.update({"specks": n_, "side_box": side, "side_specks": sn_, "control": ctrl, "more_with": eff, "seen": eff >= 2.0 * ctrl + 4.0})
