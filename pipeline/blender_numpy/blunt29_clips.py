@@ -660,9 +660,14 @@ def code_sig(hand):
     h = hashlib.sha1(); here = os.path.dirname(os.path.abspath(__file__))
     for f in ("weapon5_clips.py", "rogue_clips.py", "caster_clips.py", "darkcaster_clips.py"): h.update(open(os.path.join(here, f), "rb").read())
     t = open(os.path.join(here, "blunt29_clips.py"), "rb").read().replace(b"\r\n", b"\n")
-    cut = lambda a, b: t[t.index(b"# ---------------------------------------------------------------- " + a):t.index(b"# ---------------------------------------------------------------- " + b)]
-    h.update(cut(b"the blow's timing", b"the one-handed set"))
-    h.update(cut(b"the one-handed set", b"the two-handed set") if hand == "1H" else cut(b"the two-handed set", b"measures"))
+    at = lambda a: t.index(b"# ---------------------------------------------------------------- " + a)
+    # (PR #299's review: the whole file but the other hand's set, the pictures and the record's merge: the module's head (TIMES, HEAD,
+    # the clip lists) and the measures' side_clearance and torso_bvh shape the solve as much as the hand's own section)
+    other = (at(b"the two-handed set"), at(b"measures")) if hand == "1H" else (at(b"the one-handed set"), at(b"the two-handed set"))
+    keep = t[:other[0]] + t[other[1]:]
+    keep = keep[:keep.index(b"# ---------------------------------------------------------------- pictures")] + keep[keep.index(b"# ---------------------------------------------------------------- the maker"):]
+    m = keep.index(b"\ndef merge_record("); n = keep.find(b"\ndef ", m + 1)
+    h.update(keep[:m] + (keep[n:] if n >= 0 else b""))
     return h.hexdigest()
 
 
@@ -754,14 +759,20 @@ def make_clips(arm, scene, clips):
     # (merged by hero into the committed record beside the clips' folder: claude_ue5/SourceArt/list29/blunt29_clips.json)
     rec_p = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(out))), "blunt29_clips.json")
     # (heroes made side by side: the record is read and written under a lock file)
-    lock = rec_p + ".lock"; t_lock = time.time()
+    # (PR #299's review: a lock is stale by its own age, not by how long this process has waited, and a lock another waiter took away
+    # first is no error)
+    lock = rec_p + ".lock"
     while True:
         try: fd = os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY); os.close(fd); break
         except FileExistsError:
-            if time.time() - t_lock > 120: os.remove(lock)
+            try:
+                if time.time() - os.path.getmtime(lock) > 120: os.remove(lock); continue
+            except FileNotFoundError: continue
             time.sleep(0.5)
     try: return merge_record(rec_p, tag, res, want, out_frames)
-    finally: os.remove(lock)
+    finally:
+        try: os.remove(lock)
+        except FileNotFoundError: pass
 
 
 def merge_record(rec_p, tag, res, want, out_frames):
