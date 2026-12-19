@@ -942,7 +942,7 @@ bool ARDMonster::TickCombat(float Dt)
 				// (the sixth phase: the Summoner's soul harvest on her summons' blows a while)
 				if (bAlly && GetWorld()->GetTimeSeconds() < AllyBoostUntil) Dmg *= AllyBoost;
 				// (mistward6: a blow that passes a hidden Rogue by carries no poison, weakness or slowness either)
-				if (bFoePlayer) { const bool bHerHidden = Pc->IsStealthed(); Pc->ApplyDamage(Dmg, this); if (Ability != ERDMonsterAbility::None && !IsSilenced() && !bHerHidden && !Pc->bLastBlowAbsorbed) Pc->ApplyMonsterAbility(Ability, AbilityPower, Dmg); }
+				if (bFoePlayer) { const bool bHerHidden = Pc->IsStealthed(); Pc->ApplyDamage(Dmg, this); if (Pc->bLastBlowLanded29) ++B29.HerLanded; if (Ability != ERDMonsterAbility::None && !IsSilenced() && !bHerHidden && !Pc->bLastBlowAbsorbed) Pc->ApplyMonsterAbility(Ability, AbilityPower, Dmg); }
 				else if (ARDMonster* Fm = Cast<ARDMonster>(P)) { Fm->ApplyDamageAt(Dmg, this, nullptr); G->AddHitText(Fm->GetActorLocation() + FVector(0, 0, Fm->GetCapsuleComponent()->GetScaledCapsuleHalfHeight()), Dmg, false); }
 				else if (ARDTownsfolk* Ft = Cast<ARDTownsfolk>(P))
 				{
@@ -1351,7 +1351,7 @@ void ARDMonster::Roar()
 void ARDMonster::TickSounds(float Dt)
 {
 	ARDDungeonGenerator* G = Section->Generator;
-	if (!G || bDead) return;
+	if (!G || bDead || B29.bBuried) return;          // (PR #305's review: a hidden ambusher makes no sound)
 	const AActor* P = G->GetTrackedActor();
 	if (!P) return;
 	const FVector L = GetActorLocation();

@@ -265,7 +265,8 @@ void ARDMonster::TickBehaveBody29(float Dt)
 	// (a charge's blow landed: her down (the hits counted first: its swing may have ended in the frame it landed))
 	if (B29.bKnockArmed)
 	{
-		if (HitsLanded > B29.KnockHits) { B29.bKnockArmed = false; G->Knock29(this, G->GetPlayerCombat()); }
+		if (B29.HerLanded > B29.KnockHits) {          // (PR #305's review: a blow that reached her, not one an evade or a ward took)
+			 B29.bKnockArmed = false; G->Knock29(this, G->GetPlayerCombat()); }
 		else if (AttackTime < 0.f) B29.bKnockArmed = false;
 	}
 	if (K == RDL29yRise || K == RDL29yDrop)
@@ -578,7 +579,7 @@ bool ARDMonster::TickBehave29(AActor* P, bool bFoePlayer, const FVector& D, floa
 			{
 				B29.ChargeLeft = 0.f; B29.ChargeWait = 6.f;
 				Face(D, 1.f);
-				if (StartBlow29()) { B29.bKnockArmed = true; B29.KnockHits = HitsLanded; ++B29.ChargeBlows; }
+				if (StartBlow29()) { B29.bKnockArmed = true; B29.KnockHits = B29.HerLanded; ++B29.ChargeBlows; }
 				B29.Role = TEXT("blow");
 				return true;
 			}

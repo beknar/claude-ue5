@@ -258,6 +258,7 @@ public:
 		int32 Phase = 0;
 		float PhaseT = 0.f, Angle = 0.f, ChargeLeft = 0.f, ChargeWait = 0.f, BlinkWait = 0.f, MaxLift = 0.f, MinLiftDive = 0.f;
 		FVector ChargeDir = FVector::ZeroVector;
+		int32 HerLanded = 0;          // (PR #305's review: its blows that reached her (bLastBlowLanded29))
 		int32 KnockHits = 0, Blinks = 0, Charges = 0, Swoops = 0, Rises = 0;
 		int32 ChargeBlows = 0, ChargeSpent = 0;          // (tests: charges that came to a blow at her, and those that ran out before)
 		FName Role = NAME_None;
