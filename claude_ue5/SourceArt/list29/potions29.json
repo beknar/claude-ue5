@@ -1,0 +1,50 @@
+{
+ "_note": "The list of 2026-12-17, PR 22: resistance potions (C++ RD/RDList29s.cpp, rd.Potions29; 979 potions writes this on every map of the game). Three families: the Ward Draught (one type), the Twin Ward (two) and the Volatile Ward (one type raised, and a vulnerability to its opposite). A potion's roll is in its name: '<family>#<type><+/-share>,...' ('Ward Draught#fire+12', 'Volatile Ward#fire+30,cold-15'); one item a family in the items table, the roll read from the name wherever it is asked (FindItem takes the part before '#'). Shares are whole percents between lo and hi at the game's tier (tier 1: 5-15 %, tier 30: 40-75 %, straight between), the volatile's resistances times volatile_raise, none over cap. Found only in the wilds: a wild chest's own stream (box_chance; a potion box_potion of the time, else a component; a recipe of the three by recipe_chance) and a herb spot's (herb_chance: a component). A potion found has its first type of the biome's terrain types (terrain) where the biome has any, its others of those and the anywhere types; a component is the biome's own type's by biome_bias, a volatile of the biome by volatile_bias, else an anywhere type's. Brewed at the alchemist's table from the recipes below, of the components' types at the tier where she brews. Every name here weighs 0 in every draw of the dungeons and towns (CaveItemAllowed16, RecipeOfTier14).",
+ "maps": ["brokenspire", "mistward_castle", "vel_morrath", "war_engine", "sewers", "kethrys_spire", "heaven_fortress", "caves", "martial_arts"],
+ "seconds": 300,
+ "range": {"lo": [0.05, 0.40], "hi": [0.15, 0.75]},
+ "cap": 0.75,
+ "volatile_raise": 1.25,
+ "finds": {"box_chance": 0.3, "box_potion": 0.5, "recipe_chance": 0.08, "herb_chance": 0.5, "biome_bias": 0.6, "volatile_bias": 0.15, "family_weights": [0.55, 0.3, 0.15]},
+ "families": [
+  {"name": "Ward Draught", "like": "Rare Healing Potion", "types": 1, "looks": "a stoppered draught that hardens the body against one kind of harm for five minutes"},
+  {"name": "Twin Ward", "like": "Rare Healing Potion", "types": 2, "looks": "a draught brewed of two herbs: it guards against two kinds of harm for five minutes"},
+  {"name": "Volatile Ward", "like": "Rare Healing Potion", "types": 1, "volatile": true, "looks": "a fuming draught: it guards harder against one kind of harm, and leaves the body open to its opposite, for five minutes"}
+ ],
+ "recipe_item": {"suffix": " Recipe", "weight": 0.0, "icon": "recipe_potion"},
+ "recipes": [
+  {"item": "Ward Draught", "parts": [["a ward herb", "@components", 1]]},
+  {"item": "Twin Ward", "parts": [["a ward herb", "@components", 1], ["a second ward herb", "@components", 1]]},
+  {"item": "Volatile Ward", "parts": [["a ward herb", "@components", 1], ["a volatile herb", "@volatile", 1]]}
+ ],
+ "components": [
+  {"name": "Razor Grass", "type": "Slash", "like": "Frostleaf", "looks": "stiff blades of grass with edges like a knife's: brewed, they toughen the skin against cuts"},
+  {"name": "Thornwood Bark", "type": "Pierce", "like": "Frostleaf", "looks": "a strip of bark bristling with hard thorns: brewed, it turns points"},
+  {"name": "Ironcap", "type": "Blunt", "like": "Frostleaf", "looks": "a squat grey mushroom as hard as wood: brewed, it dulls the blows of clubs and hammers"},
+  {"name": "Ash Root", "type": "Fire", "like": "Frostleaf", "looks": "a charred black root dug from warm ash: brewed, it keeps fire off the skin"},
+  {"name": "Frost Lichen", "type": "Cold", "like": "Frostleaf", "looks": "pale blue lichen scraped from frozen rock: brewed, it keeps the deep cold out"},
+  {"name": "Storm Moss", "type": "Lightning", "like": "Frostleaf", "looks": "a tuft of moss that crackles when touched, grown where lightning strikes: brewed, it grounds the spark"},
+  {"name": "Windbell", "type": "Wind", "like": "Frostleaf", "looks": "a pale flower of the high passes with bells that never stop ringing: brewed, it steadies against the gale"},
+  {"name": "Shadecap", "type": "Shadow", "like": "Frostleaf", "looks": "a violet mushroom from under the deepest canopy: brewed, it lets the dark pass through"},
+  {"name": "Bog Lily", "type": "Necrotic", "like": "Frostleaf", "looks": "a white lily from the still pools of a bog: brewed, it holds rot and death at bay"},
+  {"name": "Sunpetal", "type": "Radiant", "like": "Frostleaf", "looks": "a golden desert petal that glows faintly at dusk: brewed, it bears the burning light"},
+  {"name": "Lodestone Dust", "type": "Force", "like": "Frostleaf", "looks": "a pinch of dark dust that clings to iron: brewed, it steadies the body against blows of force"},
+  {"name": "Dreamroot", "type": "Psychic", "like": "Frostleaf", "looks": "a twisted pale root that brings strange dreams: brewed, it shields the mind"}
+ ],
+ "volatile": [
+  {"name": "Sulfur Bloom", "like": "Frostleaf", "biomes": ["volcanoes", "burned plain", "geothermal caldera", "volcanic tundra"], "looks": "a crust of yellow crystals grown like a flower round a vent: it makes a ward fierce and unstable"},
+  {"name": "Nightshade", "like": "Frostleaf", "biomes": ["marshes", "wetlands", "jungles", "temperate autumn forests", "pine forests"], "looks": "dark purple berries on a creeping vine, poison to eat: it makes a ward fierce and unstable"}
+ ],
+ "terrain": {
+  "Fire": ["volcanoes", "burned plain", "geothermal caldera", "volcanic tundra"],
+  "Cold": ["arctic regions", "tundras", "glacial", "cold steppes", "volcanic tundra", "taigas"],
+  "Lightning": ["mountains and peaks", "highland moorland"],
+  "Wind": ["mountains and peaks", "highland moorland"],
+  "Necrotic": ["marshes", "wetlands"],
+  "Radiant": ["canyons", "mesas", "canyon networks"],
+  "Shadow": ["jungles", "pine forests", "temperate autumn forests", "boreal pine forest", "temperate aspen"]
+ },
+ "anywhere": ["Slash", "Pierce", "Blunt", "Force", "Psychic"],
+ "opposite": {"Fire": "Cold", "Cold": "Fire", "Lightning": "Wind", "Wind": "Lightning", "Shadow": "Radiant", "Radiant": "Shadow", "Necrotic": "Radiant",
+              "Force": "Psychic", "Psychic": "Force", "Slash": "Blunt", "Pierce": "Slash", "Blunt": "Pierce"}
+}

@@ -321,6 +321,98 @@ public:
 	/** tests: N draws of a tier's loot by the containers' rule (LootListOf's InTier and weights): {the blunt items drawn, the draws, the
 	 *  blunt items in the tier's pool at a weight over 0} */
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List29") TArray<int32> TestDrawBlunt29(int32 Tier, int32 N, int32 Seed);
+	// ---- the list of 2026-12-17, PR 22 (RDList29s.cpp): resistance potions (979 potions, SourceArt/list29/potions29.json)
+	/** the three families' items, in order: one type (the Ward Draught), two (the Twin Ward), one raised and a vulnerability to its
+	 *  opposite (the Volatile Ward); a potion's roll is in its name ("Ward Draught#fire+12"), FindItem takes the part before '#' */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") TArray<FName> Potions29Families;
+	/** each component's type by its name ("Fire"), "volatile" for the volatile ones */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") TMap<FName, FString> Potions29Components;
+	/** a volatile component's biomes by its name ("volcanoes;burned plain") */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") TMap<FName, FString> Potions29VolatileBiomes;
+	/** the recipe items that teach the families (found only in the wilds' chests) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") TArray<FName> Potions29Recipes;
+	/** each biome's terrain types by its name ("Fire,Cold"); the types of no terrain, found anywhere ("Slash,Pierce,..."); each type's
+	 *  opposite (a volatile ward's vulnerability) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") TMap<FString, FString> Potions29Terrain;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") FString Potions29Anywhere;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") TMap<FString, FString> Potions29Opposite;
+	/** a share's range: Lo1..Hi1 at the game's tier 1, Lo30..Hi30 at tier 30, straight between; no share over Cap; a volatile ward's
+	 *  resistances times VolatileRaise; how long one lasts (s) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") float Potions29Lo1 = 0.05f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") float Potions29Hi1 = 0.15f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") float Potions29Lo30 = 0.40f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") float Potions29Hi30 = 0.75f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") float Potions29Cap = 0.75f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") float Potions29VolatileRaise = 1.25f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") float Potions29Seconds = 300.f;
+	/** a wild chest's chance of a find, the share of finds that are potions (else components), its chance of a family's recipe; a herb
+	 *  spot's chance of a component; a component's chance of the biome's own type, of a volatile of the biome; the families' weights */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") float Potions29BoxChance = 0.3f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") float Potions29BoxPotion = 0.5f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") float Potions29RecipeChance = 0.08f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") float Potions29HerbChance = 0.5f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") float Potions29BiomeBias = 0.6f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") float Potions29VolatileBias = 0.15f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") FVector Potions29FamilyWeights = FVector(0.55, 0.3, 0.15);
+	/** tests: the game tier a brew is made at (0: the land's where she stands, else the game's) */
+	UPROPERTY(BlueprintReadWrite, Category = "RandomDungeon|List29") int32 TestBrewTier29 = 0;
+	/** rd.Potions29 (1 by default; 0: none drawn, the families' recipes refused, the effects counting nothing) */
+	static bool Potions29On();
+	/** a potion's term: a resistance (Share > 0) or a vulnerability (< 0) to one type */
+	struct FPotionTerm29 { ERDDamageType Type = ERDDamageType::None; float Share = 0.f; };
+	/** a rolled potion's family's item (its name less "#..."; -1: not one); a family's index of a family's or a rolled potion's name */
+	int32 FindPotionBase29(FName InItem) const;
+	int32 PotionFamily29(FName InItem) const;
+	/** a family, a rolled potion, a component or a family's recipe item: out of every draw of the dungeons and towns */
+	bool IsPotionThing29(FName InItem) const;
+	/** the same for an item of the table (no roll in its name: the families, components and recipe items by name alone; for the draws'
+	 *  loops, which ask it of every item) */
+	bool IsPotionDef29(FName InItem) const { return (Potions29Families.Num() > 0 || Potions29Components.Num() > 0) && (Potions29Families.Contains(InItem) || Potions29Components.Contains(InItem) || Potions29Recipes.Contains(InItem)); }
+	/** a name's family and terms (false: no roll in it); a family and terms as a name */
+	static bool ParsePotion29(FName InItem, FString& OutBase, TArray<FPotionTerm29>& OutTerms);
+	static FString FormatPotion29(const FString& InBase, const TArray<FPotionTerm29>& InTerms);
+	void PotionRange29(int32 InGameTier, float& OutLo, float& OutHi) const;
+	TArray<ERDDamageType> PotionTerrain29(const FString& InBiome) const;
+	TArray<ERDDamageType> PotionAnywhere29() const;
+	ERDDamageType PotionOpposite29(ERDDamageType T) const;
+	/** a type's component on this map (none: None) */
+	FName PotionComponentOf29(ERDDamageType T) const;
+	/** a family rolled at a game tier, its first type of InFirst (empty: any), a second (the Twin Ward's) of InOthers (empty: any) */
+	FString RollPotion29(int32 InFamily, int32 InGameTier, const TArray<ERDDamageType>& InFirst, const TArray<ERDDamageType>& InOthers, FRandomStream& R) const;
+	/** a find of a biome at a game tier: a potion (not for a herb spot) or a component */
+	FName RollPotionFind29(const FString& InBiome, int32 InGameTier, bool bInHerb, FRandomStream& R) const;
+	/** a wild chest's potions, components and recipes, on a stream of its own by its key; a herb spot's component by its id */
+	void AddPotionFinds29(const FVector& At, int64 Key, TArray<FName>& Got) const;
+	void AddPotionHerb29(const struct FRDWildPlace& P, TArray<FName>& Got) const;
+	/** the game tier a brew is made at; what a recipe makes of the components taken (a family's roll; any other recipe its item) */
+	int32 BrewTier29() const;
+	FName BrewName29(const FRDRecipe& Rc, const TMap<FName, int32>& Take) const;
+	/** a family's recipe refused with rd.Potions29 0 ("": allowed, or not a family) */
+	FString PotionRefusal29(FName InItem) const;
+	/** a name as the inventory shows it ("Twin Ward (Fire +20%, Cold +18%)"; any other name as it is), a rolled potion's words, the
+	 *  effect chip's or line's words, its picture (its first type's bottle) and its other types (the HUD's badges) */
+	FString ItemShown29(const FString& InItem) const;
+	FString PotionWords29(FName InItem) const;
+	static FString PotionEffectWords29(FName InItem, float Left, bool bChip);
+	FName PotionIcon29(FName InItem) const;
+	TArray<ERDDamageType> PotionBadges29(FName InItem) const;
+	/** tests: a share's range at a game tier (lo, hi) */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") FVector2D GetPotionRange29(int32 InGameTier) const;
+	/** tests: "base|<family>|<family index>" and "<Type>|<share>" for each term of a name */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") TArray<FString> GetPotionTerms29(FName InItem) const;
+	/** tests: a family rolled at a game tier as a biome's find (InBiome empty: of every type) */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List29") FString TestPotionRoll29(int32 InFamily, int32 InGameTier, const FString& InBiome, int32 Seed) const;
+	/** tests: N finds as the wilds roll them (each on its own stream), of InBiome at InGameTier, or of the land at (InX, InY) m where
+	 *  InBiome is empty or InGameTier 0: "biome|<name>|tier|<t>", then each find's name ("-": none) */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List29") TArray<FString> TestPotionFinds29(const FString& InBiome, double InX, double InY, int32 InGameTier, int32 Seed, int32 N, bool bInHerb) const;
+	/** tests: N rolls of the three families at tiers 1 to 30 from every type: "made|n", "types|n", "pairs|n", "vulns|n", "max|share",
+	 *  "bad|n|<some>", "tier|<t>|<least>|<greatest>|<lo>|<hi>" (a Ward Draught's shares) for tiers 1, 10, 20, 30 */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List29") TArray<FString> TestPotionRolls29(int32 N, int32 Seed) const;
+	/** tests: {container picks of a potion thing, picks, recipe draws of one, draws, the towns' stock's, the stalls', the potion things
+	 *  CaveItemAllowed16 lets in, the standing sections' containers' potion things, their things} */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List29") TArray<int32> TestPotionDraws29(int32 N, int32 Seed) const;
+	/** tests: a recipe known or forgotten; whether it was known */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List29") bool TestSetRecipeKnown29(FName InItem, bool bKnown);
 	int32 KinGroupNext = 0;
 	/** a crit's chance on Mark of the Hunted and Brittle Bones (the game has no crits otherwise): her blows twice as hard */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List11") float CurseCritChance = 0.1f;
@@ -7215,6 +7307,32 @@ public:
 	TArray<FString> WalkerFrames29;
 	int32 WalkerFrameN29 = 0, Smooth29Now = 0, Smooth29Ever = 0, Smooth29Snaps = 0;
 
+	// the list of 2026-12-17, PR 19 (RDList29o.cpp)
+	/** each wild place's own loot (978 placeloot, SourceArt/list29/place_loot29.json): "<group>:<kind>|Item|min|max|chance;..." (group
+	 *  site: the 34 structures, ruin: the 20 ruins; lair:, scenery: and tent: taken when a line is written); with rd.PlaceLoot29 1 a chest
+	 *  laid by a place's parts gives a roll of its place's line on a stream of its own, with 0 the place's old string */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") TArray<FString> PlaceLoot29;
+	/** a place's line without its head ("site:mine" its group's; a bare "mine" the first group's with that kind), "" if none */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") FString GetPlaceLoot29(const FString& Kind) const;
+	/** N rolls of a place's line as its chest would give them (the place stream of the keys Seed .. Seed + N - 1): "item,item,..." each */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List29") TArray<FString> RollPlaceLoot29(const FString& Kind, int32 Seed, int32 N) const;
+	/** the group and kind a wild container was laid for ("site:mine"), "" for one of no place */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") FString GetPlaceBoxKind29(int64 Key) const;
+	/** the last place chest opened: "<group>:<kind>|<key>|<1 its own list, 0 the old string>|item,item,..." */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") FString GetLastPlaceLoot29() const { return LastPlaceLoot29; }
+	/** rd.PlaceLoot29 */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") bool IsPlaceLoot29On() const;
+	/** the place things (978 placeloot: place_loot29.json's "items"): found in their places' chests only, never in a draw, store, stand,
+	 *  shelf, armory or prize (CaveItemAllowed16; PR #295's review: the square's reagent and component stands sold them) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") TArray<FName> PlaceItems29;
+	/** tests: CaveItemAllowed16 of an item by name (false: no such item, or kept out) */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") bool ItemAllowed29(FName Name) const;
+	/** a place's container noted as it is laid (LayWildParts: its key range names its group) */
+	void NotePlaceBox29(int64 KeyBase, int64 Key, FName Kind);
+	/** OpenWildBox's: a noted container's lines and roll replaced by its place's own (rd.PlaceLoot29 1 and a line for it) */
+	void ApplyPlaceLoot29(int64 Key, const FVector& At, TArray<FString>& Lines, TArray<FName>& Got);
+	TMap<int64, FString> PlaceBoxKind29;
+	FString LastPlaceLoot29;
 public:
 	// ================================================================================================ the list of 2026-12-17, PR 12 (RDList29k.cpp)
 	// the peaks alive (rd.Peaks29; 978 peaks writes the assets): in PeaksBiomes29 ("mountains and peaks", "mountains"), near her and in

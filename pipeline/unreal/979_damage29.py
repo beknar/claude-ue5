@@ -73,9 +73,47 @@ Run order:
   Run order: blender -b -P pipeline/blender_numpy/flail29.py -- claude_ue5/SourceArt/list29/flail29 and rdc_sound_prep.py first; C++
   first; 979 types, 855, then 979 blunt; then 858, 910, 905, 945 items and 979 types again (an earlier run's blunt items, their bands
   too, are replaced: 910 makes the bands again). Never part of the default.
-C++ first (RDList29m.cpp: rd.Types29, rd.Types29Log; RDList29n.cpp: rd.Resist29, rd.Resist29Log).
-Args: [spells,types,resist,blunt] [<map> ...]   (no argument: spells,types on every map of the game; resist only when named; blunt's
-maps: random_dungeonmagic_level5 and the game's)"""
+- `potions` (PR 22, C++ RD/RDList29s.cpp: rd.Potions29): on every map of the game (SourceArt/list29/potions29.json's "maps"), the
+  resistance potions:
+  - the three families (the Ward Draught, the Twin Ward, the Volatile Ward) as one item each, copied from its like (a healing potion:
+    kind Healing, amount 0, its seconds, weight 0, no tiers); a potion's roll is in its name ("Ward Draught#fire+12"), never an item of
+    the table;
+  - the twelve components (one a damage type) and the two volatile ones, copied from their like (Frostleaf, 943's; else any component),
+    weight 0, no tiers;
+  - each family's recipe item ("<family> Recipe", teaching it, weight 0) and its recipe (no station of its own: the alchemist's table where
+    the map has tables, as every potion's; parts of any component, a Twin Ward two, a Volatile Ward one and a volatile one);
+  - the generator's tables: Potions29Families, Potions29Components (a component's type, "volatile"), Potions29VolatileBiomes,
+    Potions29Recipes, Potions29Terrain (each biome's types), Potions29Anywhere, Potions29Opposite and the numbers (the range at tiers 1
+    and 30, the cap, the volatile raise, the seconds, the finds' chances).
+  An earlier run's are taken out first, by name; each map is read back. Every one of them is out of every draw of the dungeons and towns
+  by its name (CaveItemAllowed16, RecipeOfTier14), whatever their weights.
+  Run order: after 910, 905, 911, 918, 925, 926, 927 tables, 928 items, 929 items, 937 items, 938 items, 943 items and 945 items (they
+  write the maps' items; 943's Frostleaf is the components' like); run it again after any of them. 910 copies consumables band by band:
+  run 979 potions after it, never before it.
+- `potions_icons <dir>` (PR 22): the pictures of SourceArt/list29/art29_potions.json (rdm4_ui_gen.py / rdm4_ui_cut.py --export <dir>:
+  potion29_<type>.png a bottle a type, potion29c_<name>.png a component) imported as T_RDM4_<key> and put in every map's UIArt; the
+  components given theirs (a rolled potion takes its first type's bottle in the HUD, the families keep their like's picture as a
+  fallback). Those not in the folder are said NOT DONE. Run after `potions`.
+- `bluntclips` (PR 18): every hero's blunt clips (blender_numpy/blunt29_clips.py through tripo_build.py, one run a hero: its
+  docstring) imported onto her skeleton and put on the blunt weapons' fits on random_dungeonmagic_level5 and every map of the game:
+  - the clips: claude_ue5/SourceArt/list29/blunt29_clips/<tag>/ (the Warrior's, the Warlock's and the Mage's FBX as 855 and 918
+    casts3 take theirs; the Rogue's, the Summoner's and the Martial Artist's GLB through Interchange at 24 a second, as their
+    bodies came in) into /Game/RandomDungeon/Blunt29/Anims/<tag>/AS_<tag>_B29_<clip>, the root locked; the Rogue's and the
+    Summoner's cloak hung in them (hero_rigs.hang_cloak); each clip's hit and keys from SourceArt/list29/blunt29_clips.json;
+  - the fits: every blunt29 item's (a band's too) fit by her type: a mace, a hammer or a flail the one-handed set (B29_Smash,
+    B29_Swing, B29_Thrust), a maul or a staff the two-handed set (B29_Smash2H, B29_Swing2H, B29_Thrust2H): its attacks, starts,
+    ends (the follow-through held 0.15 s), hit times, its play rate again (979 blunt's rule) and its grip made again from her own
+    reference pose where the clips hold it (855's two-handed hold: the frame's x along her thumb's way leaning 25 degrees toward
+    the forearm, its y the fingers' way, at the palm point) and the weapon's measured frame (weapon_frames.json, kind "blunt");
+  - the Mage's, the Summoner's and the Martial Artist's staff fits that 979 blunt deferred: the Warlock's fit of the item copied,
+    her own flinch and death (her hero's first weapon with them), the two-handed set and her grip;
+  - a hero with no clips in the json, a hero not on a map, a fit with no frame: said in the report.
+  Run order: the six heroes' Blender runs first; then after 979 blunt (which copies the fits from their likes again: run bluntclips
+  after every 979 blunt); then 858, 910, 905, 945 items and 979 types as for blunt (910 copies the fits into the bands).
+C++ first (RDList29m.cpp: rd.Types29, rd.Types29Log; RDList29n.cpp: rd.Resist29, rd.Resist29Log; RDList29s.cpp: rd.Potions29).
+Args: [spells,types,resist,blunt,bluntclips,potions,potions_icons <dir>] [<map> ...]   (no argument: spells,types on every map of the
+game; resist, blunt, bluntclips, potions and potions_icons only when named; blunt's and bluntclips' maps: random_dungeonmagic_level5 and
+the game's)"""
 import os, sys, json, re, gc, unreal
 MAPS = "/Game/RandomDungeon/Maps/"
 GAME_MAPS = ["brokenspire", "mistward_castle", "vel_morrath", "war_engine", "sewers", "kethrys_spire", "heaven_fortress", "caves", "martial_arts"]
@@ -87,6 +125,9 @@ ARGS = sys.argv[1:]
 LEVEL5 = "random_dungeonmagic_level5"          # (979 blunt: the weapons table's own level besides the game's maps)
 PARTS = [p for a in ARGS if a not in GAME_MAPS and a != LEVEL5 for p in a.split(",") if p] or ["spells", "types"]
 ONLY = [a for a in ARGS if a in GAME_MAPS] or GAME_MAPS
+# (979 potions_icons <dir>: the folder is the argument after it, not a part)
+POTION_DIR = next((ARGS[i + 1] for i, a in enumerate(ARGS) if "potions_icons" in a.split(",") and i + 1 < len(ARGS)), None)
+if POTION_DIR: PARTS = [p for p in PARTS if p != POTION_DIR]
 REPORT = []
 TYPES = ["Slash", "Pierce", "Blunt", "Fire", "Cold", "Lightning", "Wind", "Shadow", "Necrotic", "Radiant", "Force", "Psychic"]
 
@@ -927,6 +968,289 @@ def blunt():
     write_table(only={w["name"] for w in rows})
 
 
+# ---------------------------------------------------------------- PR 22: resistance potions
+PJ = json.load(open(os.path.join(SA, "list29", "potions29.json"), encoding="utf-8")) if ("potions" in PARTS or "potions_icons" in PARTS) else None
+PA = json.load(open(os.path.join(SA, "list29", "art29_potions.json"), encoding="utf-8")) if "potions_icons" in PARTS else None
+
+
+def potion_names():
+    fams = [f["name"] for f in PJ["families"]]
+    typed = [c["name"] for c in PJ["components"]]
+    vol = [v["name"] for v in PJ["volatile"]]
+    recs = [f + PJ["recipe_item"]["suffix"] for f in fams]
+    return fams, typed, vol, recs
+
+
+def potions(g):
+    fams, typed, vol, recs = potion_names()
+    mine = set(fams) | set(typed) | set(vol) | set(recs)
+    its = [i for i in g.get_editor_property("items") if str(i.get_editor_property("name")) not in mine]
+    by = {str(i.get_editor_property("name")): i for i in its}
+    def first_of(kind): return next((i for i in its if i.get_editor_property("kind") == kind), None)
+    fb = {"heal": first_of(unreal.RDItemKind.HEALING), "comp": first_of(unreal.RDItemKind.COMPONENT)}
+    borrowed = []
+    def copy_of(like, fallback, what):
+        src = by.get(like)
+        if src is None: src = fb[fallback]; borrowed.append(f"{what} (no {like})")
+        assert src is not None, ("979 potions: no item like", like, "nor any of its kind on this map")
+        d = unreal.RDItemDef(); d.import_text(src.export_text()); return d
+    def plain(d, name, kind, looks, seconds=0.0):
+        for fld, v in (("name", name), ("kind", kind), ("amount", 0.0), ("seconds", float(seconds)), ("weight", 0.0), ("tiers", []),
+                       ("looks", looks), ("buff_kind", unreal.Name("None")), ("buff_amount", 0.0), ("buff_seconds", 0.0),
+                       ("teaches", unreal.Name("None")), ("spell", unreal.Name("None"))):
+            d.set_editor_property(fld, v)
+        return d
+    art = {str(k) for k in g.get_editor_property("ui_art").keys()}
+    added = []
+    for F in PJ["families"]:
+        added.append(plain(copy_of(F["like"], "heal", F["name"]), F["name"], unreal.RDItemKind.HEALING, F["looks"], PJ["seconds"]))
+    for X in PJ["components"] + PJ["volatile"]:
+        d = plain(copy_of(X["like"], "comp", X["name"]), X["name"], unreal.RDItemKind.COMPONENT, X["looks"])
+        k = "potion29c_" + X["name"].lower().replace(" ", "_")
+        if k in art: d.set_editor_property("icon", unreal.Name(k))
+        added.append(d)
+    RI = PJ["recipe_item"]
+    for f in fams:
+        r = unreal.RDItemDef()
+        for fld, v in (("name", f + RI["suffix"]), ("kind", unreal.RDItemKind.RECIPE), ("amount", 0.0), ("seconds", 0.0), ("weight", float(RI["weight"])),
+                       ("tiers", []), ("icon", unreal.Name(RI["icon"])), ("teaches", unreal.Name(f)), ("looks", f"a recipe for the {f.lower()}: brewed at an alchemist's table")):
+            r.set_editor_property(fld, v)
+        added.append(r)
+    g.set_editor_property("items", its + added)
+    # (the recipes: an earlier run's taken out; parts of any component, the volatile ones apart)
+    recs_ = [r for r in g.get_editor_property("recipes") if str(r.get_editor_property("item")) not in set(fams)]
+    for X in PJ["recipes"]:
+        rc = unreal.RDRecipe(); rc.set_editor_property("item", unreal.Name(X["item"])); rc.set_editor_property("tier", 0); rc.set_editor_property("station", unreal.Name("None"))
+        ps = []
+        for lb, any_of, n in X["parts"]:
+            names = typed if any_of == "@components" else vol if any_of == "@volatile" else list(any_of)
+            pt = unreal.RDRecipePart(); pt.set_editor_property("label", lb); pt.set_editor_property("any_of", [unreal.Name(a) for a in names]); pt.set_editor_property("count", int(n))
+            ps.append(pt)
+        rc.set_editor_property("parts", ps); recs_.append(rc)
+    g.set_editor_property("recipes", recs_)
+    # (the generator's tables)
+    terrain = {}
+    for ty, biomes in PJ["terrain"].items():
+        for b in biomes: terrain.setdefault(b, []).append(ty)
+    comps = {c["name"]: c["type"] for c in PJ["components"]}
+    comps.update({v["name"]: "volatile" for v in PJ["volatile"]})
+    fd = PJ["finds"]; rg = PJ["range"]
+    for fld, v in (("potions29_families", [unreal.Name(f) for f in fams]), ("potions29_components", comps),
+                   ("potions29_volatile_biomes", {v["name"]: ";".join(v["biomes"]) for v in PJ["volatile"]}),
+                   ("potions29_recipes", [unreal.Name(r) for r in recs]), ("potions29_terrain", {b: ",".join(t) for b, t in terrain.items()}),
+                   ("potions29_anywhere", ",".join(PJ["anywhere"])), ("potions29_opposite", dict(PJ["opposite"])),
+                   ("potions29_lo1", float(rg["lo"][0])), ("potions29_lo30", float(rg["lo"][1])), ("potions29_hi1", float(rg["hi"][0])), ("potions29_hi30", float(rg["hi"][1])),
+                   ("potions29_cap", float(PJ["cap"])), ("potions29_volatile_raise", float(PJ["volatile_raise"])), ("potions29_seconds", float(PJ["seconds"])),
+                   ("potions29_box_chance", float(fd["box_chance"])), ("potions29_box_potion", float(fd["box_potion"])), ("potions29_recipe_chance", float(fd["recipe_chance"])),
+                   ("potions29_herb_chance", float(fd["herb_chance"])), ("potions29_biome_bias", float(fd["biome_bias"])), ("potions29_volatile_bias", float(fd["volatile_bias"])),
+                   ("potions29_family_weights", unreal.Vector(*[float(x) for x in fd["family_weights"]]))):
+        g.set_editor_property(fld, v)
+    # (read back)
+    have = {str(i.get_editor_property("name")) for i in g.get_editor_property("items")}
+    lost = sorted(n for n in mine if n not in have)
+    rk = [str(r.get_editor_property("item")) for r in g.get_editor_property("recipes") if str(r.get_editor_property("item")) in set(fams)]
+    assert not lost and sorted(rk) == sorted(fams), ("979 potions: read back", lost, rk)
+    assert len(g.get_editor_property("potions29_components")) == len(comps) and len(g.get_editor_property("potions29_terrain")) == len(terrain)
+    return (f"{len(fams)} families, {len(typed)} components, {len(vol)} volatile, {len(recs)} recipe items and recipes, {len(terrain)} biomes' terrain"
+            + (f"; copied from another of their kind: {borrowed}" if borrowed else ""))
+
+
+def potions_icons(folder):
+    assert folder and os.path.isdir(folder), ("979 potions_icons <dir>: the folder of rdm4_ui_cut.py --export's pictures", folder)
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from ui_tex import ui_texture
+    keys = sorted({e["name"] for e in PA["elements"]})
+    tex = {k: ui_texture(os.path.join(folder, f"{k}.png"), "/Game/RandomDungeon/UI", f"T_RDM4_{k}") for k in keys if os.path.exists(os.path.join(folder, f"{k}.png"))}
+    not_done = [k for k in keys if k not in tex]
+    def fn(g):
+        ua = g.get_editor_property("ui_art")
+        for k, t in tex.items():
+            a = unreal.RDUIArt(); a.set_editor_property("texture", t)
+            a.set_editor_property("border", unreal.Vector4(0, 0, 0, 0)); a.set_editor_property("inner", unreal.Vector4(0, 0, 1, 1))
+            ua[unreal.Name(k)] = a
+        g.set_editor_property("ui_art", ua)
+        its = list(g.get_editor_property("items")); n = 0
+        for i in its:
+            k = PA["icons"].get(str(i.get_editor_property("name")))
+            if k and k in tex: i.set_editor_property("icon", unreal.Name(k)); n += 1
+        g.set_editor_property("items", its)
+        return f"{len(tex)} pictures, {n} components given theirs"
+    each(fn, "potions_icons", [m for m in ONLY if m in PJ["maps"]])
+    REPORT.append("979 potions_icons: " + (f"NOT DONE for {len(not_done)}: {', '.join(not_done)}" if not_done else f"all {len(keys)} pictures"))
+
+# ---------------------------------------------------------------- bluntclips: the list of 2026-12-17, PR 18
+BC_HEROES = {"Warrior": "Warrior3", "Warlock": "DarkCaster", "Rogue": "Rogue", "Mage": "Caster", "Summoner": "Summoner4", "MartialArtist": "MartialArtist"}
+BC_GLB = ("Rogue", "Summoner4", "MartialArtist")          # (bodies that came in through the GLB: 917, 918)
+BC_CLOAK = ("Rogue", "Summoner4")
+BC_SET = {"1H": ["B29_Smash", "B29_Swing", "B29_Thrust"], "2H": ["B29_Smash2H", "B29_Swing2H", "B29_Thrust2H"]}
+BC_AD = "/Game/RandomDungeon/Blunt29/Anims"
+BC_DIR = os.path.join(SA, "list29", "blunt29_clips")
+BC_JSON = os.path.join(SA, "list29", "blunt29_clips.json")
+BC_HOLD = 0.15                                             # (seconds of the held follow-through played before the game blends to her idle)
+APE = unreal.AnimPoseExtensions
+
+
+def bc_skeleton(ch):
+    m = unreal.load_asset(f"/Game/JRPG/Character/SK_JRPG_{ch}") if eal.does_asset_exist(f"/Game/JRPG/Character/SK_JRPG_{ch}") else None
+    sk = m.get_editor_property("skeleton") if m else None
+    return sk.get_path_name().split(".")[0] if sk else f"/Game/JRPG/Character/SK_JRPG_{ch}_Skeleton"
+
+
+def bc_import_glb(src, skel_path, tmp, pipe_name, fps=24):
+    """918's import_clips: the GLB's clips onto an existing skeleton (Interchange, animations only, at the clips' own rate)"""
+    at = unreal.AssetToolsHelpers.get_asset_tools(); PD = "/Game/JRPG/Pipelines"; pp = f"{PD}/{pipe_name}"
+    if eal.does_asset_exist(pp): eal.delete_asset(pp)
+    pipe = at.duplicate_asset(pipe_name, PD, unreal.load_asset("/Interchange/Pipelines/DefaultAssetsPipeline"))
+    cs = pipe.get_editor_property("common_skeletal_meshes_and_animations_properties")
+    cs.set_editor_property("skeleton", unreal.load_asset(skel_path)); cs.set_editor_property("import_only_animations", True)
+    ap = pipe.get_editor_property("animation_pipeline")
+    ap.set_editor_property("use30_hz_to_bake_bone_animation", False); ap.set_editor_property("custom_bone_animation_sample_rate", fps)
+    eal.save_loaded_asset(pipe, only_if_is_dirty=False)
+    params = unreal.ImportAssetParameters(); params.is_automated = True; params.override_pipelines = [unreal.SoftObjectPath(pipe.get_path_name())]
+    mgr = unreal.InterchangeManager.get_interchange_manager_scripted()
+    mgr.import_asset(tmp, unreal.InterchangeManager.create_source_data(src), params)
+
+
+def bc_import_fbx(src, skel_path, tmp):
+    """the clips' FBX onto an existing skeleton (855's and 918 casts3's way)"""
+    o = unreal.FbxImportUI()
+    o.set_editor_property("import_mesh", False); o.set_editor_property("import_as_skeletal", True)
+    o.set_editor_property("mesh_type_to_import", unreal.FBXImportType.FBXIT_ANIMATION)
+    o.set_editor_property("skeleton", unreal.load_asset(skel_path)); o.set_editor_property("import_animations", True)
+    o.set_editor_property("import_materials", False); o.set_editor_property("import_textures", False)
+    t = unreal.AssetImportTask(); t.filename = src; t.destination_path = tmp; t.automated = True; t.replace_existing = True; t.save = True; t.options = o
+    unreal.AssetToolsHelpers.get_asset_tools().import_asset_tasks([t])
+
+
+def bc_clips():
+    """every hero's blunt clips imported: {tag: {"1H"/"2H": [(clip asset, hit s, end s), ...]}}; the json's record per tag"""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import hero_rigs
+    assert os.path.exists(BC_JSON), f"979 bluntclips: no {BC_JSON}: run blender_numpy/blunt29_clips.py through tripo_build.py for every hero first"
+    rec = json.load(open(BC_JSON, encoding="utf-8"))["heroes"]; out = {}
+    for hero, ch in BC_HEROES.items():
+        r = rec.get(ch)
+        if not r: REPORT.append(f"979 bluntclips {hero} ({ch}): NO CLIPS in blunt29_clips.json"); continue
+        d = os.path.join(BC_DIR, ch); skel = bc_skeleton(ch); tmp = f"{BC_AD}/_import_{ch}"
+        if eal.does_directory_exist(tmp): eal.delete_directory(tmp)
+        if ch in BC_GLB:
+            src = os.path.join(d, f"SK_JRPG_{ch}.glb"); assert os.path.exists(src), f"979 bluntclips: no {src}"
+            bc_import_glb(src, skel, tmp, f"PL_{ch}_Blunt29", 24)
+        else:
+            src = os.path.join(d, f"SK_JRPG_{ch}_Clips.fbx"); assert os.path.exists(src), f"979 bluntclips: no {src}"
+            bc_import_fbx(src, skel, tmp)
+        imported = {}
+        for q in eal.list_assets(tmp, recursive=True):
+            x = unreal.load_asset(q.split(".")[0])
+            if isinstance(x, unreal.AnimSequence): imported[x.get_name()] = x
+        got = {}; lines = []
+        for hand, names in BC_SET.items():
+            if not all(n in r["clips"] for n in names): continue
+            row = []
+            for n in names:
+                src_a = next((a for k, a in imported.items() if k.endswith(n)), None)
+                dst = f"{BC_AD}/{ch}/AS_{ch}_{n}"
+                kept = False
+                if src_a is None:
+                    # (round j29: a re-solve of some of a hero's clips (B29_CLIPS) writes a file holding only those; the others keep
+                    # their earlier import, said in the report; none earlier is a failure)
+                    assert eal.does_asset_exist(dst), (ch, n, "not in the file and never imported", sorted(imported)[:12])
+                    a = unreal.load_asset(dst); kept = True; cloak = 0
+                else:
+                    if eal.does_asset_exist(dst): eal.delete_asset(dst)
+                    eal.rename_asset(src_a.get_path_name().split(".")[0], dst); a = unreal.load_asset(dst)
+                    a.set_editor_property("enable_root_motion", False); a.set_editor_property("force_root_lock", True)
+                    cloak = hero_rigs.hang_cloak(a, unreal.load_asset(skel), "979 bluntclips") if ch in BC_CLOAK else 0
+                    eal.save_loaded_asset(a, False)
+                m = r["clips"][n]; L = round(a.get_play_length(), 3)
+                end = min(L, float(m["keys"]["follow"]) + BC_HOLD)
+                row.append((a, float(m["hit_s"]), end))
+                lines.append(f"{n} {L} s (Blender {m['length_s']}), hit {m['hit_s']}, end {round(end, 3)}" + (f", cloak {cloak} bones" if cloak else "")
+                             + (" (kept from its earlier import)" if kept else ""))
+                if abs(L - float(m["length_s"])) > 0.05: REPORT.append(f"979 bluntclips {ch} {n}: LENGTH {L} s against Blender's {m['length_s']}")
+            got[hand] = row
+        imported = None
+        for q in eal.list_assets(tmp, recursive=True): eal.delete_asset(q.split(".")[0])
+        eal.delete_directory(tmp)
+        out[ch] = got
+        REPORT.append(f"979 bluntclips {hero} ({ch}): " + "; ".join(lines))
+    return out
+
+
+def bc_hand_frame(ch):
+    """where a weapon's frame goes in her right hand (hand-bone space), as the clips hold it: 855's two-handed hold from her reference
+    pose (x her thumb's way leaning 25 degrees toward the forearm, y the fingers' way, at the palm point)"""
+    ref = APE.get_reference_pose(unreal.load_asset(bc_skeleton(ch)))
+    bone = lambda n: APE.get_bone_pose(ref, n, unreal.AnimPoseSpaces.WORLD)
+    hand = bone("hand_r"); h = hand.translation; V = unreal.Vector
+    fore = (h - bone("lowerarm_r").translation).normal()
+    th = bone("thumb_01_r").translation - h; along = (bone("middle_01_r").translation - h).normal()
+    th = th - along * th.dot(along); th = (th - fore * th.dot(fore)).normal()
+    import math
+    g = math.radians(25.0); x = (th * math.cos(g) + fore * math.sin(g)).normal(); y = (along - x * along.dot(x)).normal()
+    comp = unreal.Transform(h + fore * 6.5 + V(0, 0, -2.5), ML.make_rot_from_xy(x, y), V(1, 1, 1))
+    return ML.make_relative_transform(comp, hand)
+
+
+def bluntclips_items(B, rows, clips, hand_frames, m):
+    """one map's blunt fits on the clips (bands too), the deferred heroes' fits made"""
+    frames = json.load(open(FRAMES_PATH, encoding="utf-8"))["weapons"]
+    by_mesh = {}
+    for w in rows:
+        fr = frames.get(bkey(w["name"]))
+        if fr and fr.get("kind") == "blunt": by_mesh[fr["mesh"]] = (w, fr)
+    def go(g):
+        heroes = {str(h.get_editor_property("name")): h for h in g.get_editor_property("heroes")}
+        items = list(g.get_editor_property("items")); n_set = n_new = 0; miss = set(); per_hero = {}
+        def fit_to(wd, hero, hand, fr):
+            ch = BC_HEROES.get(hero); cs = clips.get(ch, {}).get(hand)
+            if not cs: miss.add(f"{hero}: no {hand} clips"); return False
+            wd.set_editor_property("attacks", [c[0] for c in cs]); wd.set_editor_property("attack_starts", [0.0] * len(cs))
+            wd.set_editor_property("attack_ends", [c[2] for c in cs]); wd.set_editor_property("hit_times", [c[1] for c in cs])
+            wd.set_editor_property("grip", ML.compose_transforms(ML.invert_transform(frame_tf(fr)), hand_frames[ch]))
+            wd.set_editor_property("hand_bone", "hand_r"); wd.set_editor_property("off_hand_mesh", None)
+            wd.set_editor_property("play_rate", play_rate(wd, max(1, int(wd.get_editor_property("speed_rating")))))
+            per_hero[hero] = per_hero.get(hero, 0) + 1
+            return True
+        for i, it in enumerate(items):
+            if not it.get_editor_property("blunt29"): continue
+            fits = list(it.get_editor_property("weapon_fits"))
+            if not fits: continue
+            mesh = fits[0].get_editor_property("weapon").get_editor_property("mesh")
+            wr = by_mesh.get(mesh.get_path_name().split(".")[0] if mesh else "")
+            if wr is None: miss.add(f"{it.get_editor_property('name')}: no frame for its mesh"); continue
+            w, fr = wr; hand = "1H" if w["type"] in B["one_handed"] else "2H"
+            for f in fits:
+                wd = f.get_editor_property("weapon")
+                if fit_to(wd, str(f.get_editor_property("hero")), hand, fr): f.set_editor_property("weapon", wd); n_set += 1
+            have = {str(f.get_editor_property("hero")) for f in fits}
+            src = next((f for f in fits if str(f.get_editor_property("hero")) == "Warlock"), fits[0])
+            for hero in w.get("who", []):
+                if hero in have or hero not in BC_HEROES: continue
+                h = heroes.get(hero)
+                if h is None: miss.add(f"{hero}: not on the map"); continue
+                wd = unreal.RDWeaponDef(); wd.import_text(src.get_editor_property("weapon").export_text())
+                own = next((x for x in h.get_editor_property("weapons") if x.get_editor_property("get_hit")), None)
+                if own is not None:
+                    wd.set_editor_property("get_hit", own.get_editor_property("get_hit")); wd.set_editor_property("death", own.get_editor_property("death"))
+                else: miss.add(f"{hero}: no weapon of hers with a flinch")
+                wd.set_editor_property("holster_bone", "None"); wd.set_editor_property("off_hand_holster_bone", "None")
+                if not fit_to(wd, hero, hand, fr): continue
+                nf = unreal.RDWeaponFit(); nf.set_editor_property("hero", hero); nf.set_editor_property("weapon", wd); fits.append(nf); n_new += 1
+            it.set_editor_property("weapon_fits", fits); items[i] = it
+        g.set_editor_property("items", items)
+        return f"{n_set} fits on the clips, {n_new} fits made; by hero {dict(sorted(per_hero.items()))}" + (f", MISSING {sorted(miss)}" if miss else "")
+    return go
+
+
+def bluntclips():
+    B = json.load(open(os.path.join(SA, "list29", "blunt29.json"), encoding="utf-8"))
+    rows = [w for w in json.load(open(WT_PATH, encoding="utf-8"))["weapons"] if w["type"] in BLUNT_TYPES]
+    clips = bc_clips()
+    hand_frames = {ch: bc_hand_frame(ch) for ch in clips}
+    for m in BLUNT_ONLY: each(bluntclips_items(B, rows, clips, hand_frames, m), "bluntclips", [m])
+
+
 OBJ = {o["id"]: o for o in json.load(open(os.path.join(SA, "object_gallery", "objects.json"), encoding="utf-8"))["objects"]} if "blunt" in PARTS else {}
 
 if "spells" in PARTS: each(add_spells, "spells", ONLY)
@@ -943,6 +1267,15 @@ if "resist" in PARTS:
     les.load_level(MAPS + "mistward_castle", unsaved_changes_policy=unreal.LevelEditorUnsavedChangesPolicy.DISCARD)
 if "blunt" in PARTS:
     blunt()
+    les.load_level(MAPS + "mistward_castle", unsaved_changes_policy=unreal.LevelEditorUnsavedChangesPolicy.DISCARD)
+if "bluntclips" in PARTS:
+    bluntclips()
+    les.load_level(MAPS + "mistward_castle", unsaved_changes_policy=unreal.LevelEditorUnsavedChangesPolicy.DISCARD)
+if "potions" in PARTS:
+    each(potions, "potions", [m for m in ONLY if m in PJ["maps"]])
+    les.load_level(MAPS + "mistward_castle", unsaved_changes_policy=unreal.LevelEditorUnsavedChangesPolicy.DISCARD)
+if "potions_icons" in PARTS:
+    potions_icons(POTION_DIR)
     les.load_level(MAPS + "mistward_castle", unsaved_changes_policy=unreal.LevelEditorUnsavedChangesPolicy.DISCARD)
 for r in REPORT: print(r)
 del REPORT

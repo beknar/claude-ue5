@@ -41,6 +41,12 @@ Steps:
   maptp29 (2026-12-17, PR 5: RD/RDList29d.cpp, rd.MapAnyTp29) rd.MapTeleport to every mark the wilds' map draws: rd.Pois' towers,
           lookouts and waystones, rd.GoToPoi "Broken Tower"; the tower's mark named and clicked from 2 km (by its foot, outside it),
           the old rule refused; each other kind of mark clicked (within 30 m, dry, on the ground); the bare ground once revealed
+  placeloot29 (2026-12-17, PR 19: 978 placeloot, RD/RDList29o.cpp, rd.PlaceLoot29) loot tied to each place: a batch of nine of the
+          54 kinds (placeloot29=<1..6>, or =<kind>+<kind>): each line rolled 300 times, the nearest place's chest opened with the switch
+          on (every thing given on its list), a second chest with it off (on the old string)
+  potions29 (2026-12-17, PR 22: 979 potions, RD/RDList29s.cpp, rd.Potions29) resistance potions: the volcanoes' finds carry fire, an
+          untagged type in 3 biomes, tier 25's and 10,000 rolls in range, Twin and Volatile Wards brewed through Craft, drunk against
+          a fire and a cold blow, rd.Potions29 0's old numbers, 200 dungeon and town draws with none of them
 Writes SourceArt/wilderness/test_<tag>.json and logs "WILDTEST done | <tag> | ok / FAILED | ...". Args: plan tag"""
 import unreal, sys, json, math, os, time
 __keep__ = True
@@ -4991,6 +4997,25 @@ def step_tables14():
             put(at, yaw=math.degrees(math.atan2(-f.y, -f.x)), z=st["z"]); yield from rwait(0.6)
             out["says"] = str(g.describe_nearest(G["pawn"].get_actor_location()))
             if word in out["says"]: break
+        # (round l29's m29d: at the Ruins of Briarholt a pile of the place's loot (the list of 2026-12-17's PR 19) lay nearer than the
+        # librarian's table and F named "take the hallowed stone", as it should: what lies nearer is taken first, then the table asked)
+        # (PR #295's review: what she took is given back and its keys no longer kept, once the table is used)
+        took_inv = took_keys = None
+        for _ in range(3):
+            if word in out["says"] or not out["says"].startswith("take "): break
+            if took_inv is None:
+                took_inv = {str(i.get_editor_property("name")): 0 for i in g.get_editor_property("items")}
+                for n_ in took_inv: took_inv[n_] = c.get_item_count(n_)
+                took_keys = {int(k) for k in G["gi"].get_editor_property("wild_killed")}
+            out.setdefault("took_first", []).append(out["says"])
+            g.interact_nearest(G["pawn"].get_actor_location()); yield from rwait(0.5)
+            out["says"] = str(g.describe_nearest(G["pawn"].get_actor_location()))
+        if took_inv is not None:
+            back_ = {}
+            for n_, v_ in took_inv.items():
+                d_ = c.get_item_count(n_) - v_
+                if d_ > 0: back_[n_] = d_
+            new_keys = sorted({int(k) for k in G["gi"].get_editor_property("wild_killed")} - took_keys)
         G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-20, yaw=math.degrees(math.atan2(-f.y, -f.x)))); yield from rwait(0.6)
         out["shot"] = f"tables14_{tag or word}"; shot(out["shot"], "1280x720"); yield from rwait(1.2)
         if item:
@@ -5008,6 +5033,9 @@ def step_tables14():
             out["made"] = row >= 0 and c.get_craft_cursor() == row and c.craft_entry(); yield from rwait(0.2)
             out["item"] = [item, n0, c.get_item_count(item)]
         c.set_crafting_open(False); yield from rwait(0.3)
+        if took_inv is not None:
+            for n_, d_ in back_.items(): c.remove_item(n_, d_)
+            out["took_back"] = {"items": back_, "keys": [[k_, bool(g.reset_wild_box29(k_))] for k_ in new_keys]}
         return out
     try:
         # ---- the first farmstead's oven
@@ -18376,6 +18404,186 @@ def step_ash29():
 
 
 STEPS["ash29"] = step_ash29
+# ======================================================================================== the list of 2026-12-17, PR 22: resistance potions
+P29_FAMS = ["Ward Draught", "Twin Ward", "Volatile Ward"]
+def p29_terms(g, name):
+    """a potion's family and terms as the game reads its name: (family, {Type: share}) in the name's order"""
+    out = {}; fam = None
+    for l in g.get_potion_terms29(name):
+        f = str(l).split("|")
+        if f[0] == "base": fam = f[1]
+        else: out[f[0]] = float(f[1])
+    return fam, out
+def p29_range(PJ, tier):
+    a = (min(max(int(tier), 1), 30) - 1) / 29.0; lo, hi = PJ["range"]["lo"], PJ["range"]["hi"]
+    return lo[0] + (lo[1] - lo[0]) * a, hi[0] + (hi[1] - hi[0]) * a
+def p29_carried(c): return [str(x).split("|")[0] for x in c.get_potions_carried29()]
+
+
+def step_potions29():
+    """the list of 2026-12-17, PR 22: resistance potions (C++ RD/RDList29s.cpp, 979 potions on brokenspire; SourceArt/list29/potions29.json).
+    The Warrior with no armour on, every blow through the real receiver (test_hurt_her29), every roll read back through the game's own
+    reading of a name (get_potion_terms29):
+    - the volcanoes (rd.GoToBiome volcanoes, else the first found from Brokenspire): 400 finds as the wilds roll them where she stands
+      (test_potion_finds29): every potion found has fire first, and half the finds or more carry fire (a fire potion or Ash Root);
+    - an untagged type (the json's anywhere types) found in 3 biomes or more of volcanoes, marshes, grasslands and arctic regions;
+    - tier 25: the game's range against the json's, and 40 rolls of each family inside it (a Twin Ward two types, a Volatile Ward's
+      resistance raised and a vulnerability inside the range);
+    - 10,000 offline rolls (test_potion_rolls29): all 12 types, all 66 pairs, vulnerabilities, none over 75 %, none out of its range, the
+      Ward Draught's shares at tiers 1, 10, 20 and 30 inside theirs;
+    - brewing at tier 20 (test_brew_tier29) through the real Craft: Ash Root and Frost Lichen make a Twin Ward of fire and cold, both used
+      up; Ash Root and a volatile herb a Volatile Ward of fire with a cold vulnerability;
+    - drunk: a fire blow against the same blow before x (1 - its fire share); with the Volatile Ward a cold blow x (1 + its vulnerability);
+      with rd.Potions29 0 the old numbers;
+    - 200 draws of the dungeons' and towns' rules (test_potion_draws29): no potion, component or recipe in containers, recipe draws, the
+      towns' stock, the stalls or the sections' containers, and none let in by CaveItemAllowed16.
+    Put back in a finally: rd.Potions29 1, the brew tier, the recipes it taught, her potions and terms, aggro"""
+    res = {}; A = 20.0; known = {}; tiers_ok = False
+    PJ = json.load(open(os.path.join(SA, "list29", "potions29.json"), encoding="utf-8"))
+    raise_ = float(PJ["volatile_raise"])
+    def blow(c, g, ty):
+        c.set_health(c.get_max_health()); return round(g.test_hurt_her29(A, None, r29_t(ty)), 4)
+    def brew(c, g, fam, parts):
+        before = set(p29_carried(c))
+        for n in parts: c.add_item(n, 1)
+        ok = c.craft(fam)
+        new = [n for n in p29_carried(c) if n.startswith(fam + "#") and n not in before]
+        left = {n: c.get_item_count(n) for n in parts}
+        return ok, (new[0] if new else None), left
+    try:
+        g = G["gen"]
+        if str(g.get_editor_property("current_hero")) != "Warrior": g.switch_hero("Warrior"); yield from rwait(1.0); refresh(); g = G["gen"]
+        c = cb(); quiet(True)
+        q27_cvar("rd.Types29", 1); q27_cvar("rd.Resist29", 1); q27_cvar("rd.Potions29", 1); yield from rwait(0.2)
+        fams = [str(x) for x in g.get_editor_property("potions29_families")]
+        res["families"] = fams
+        if fams != P29_FAMS: raise RuntimeError(f"brokenspire's families {fams}: 979 potions has not run on it")
+        comps = {str(k): str(v) for k, v in g.get_editor_property("potions29_components").items()}
+        by_type = {v: k for k, v in comps.items() if v != "volatile"}
+        vol = sorted(k for k, v in comps.items() if v == "volatile")
+        cap = g.get_editor_property("potions29_cap"); wcap = g.get_editor_property("resist29_her_weak_cap")
+        anyw = set(PJ["anywhere"])
+        c.clear_potions29(); g.test_clear_resist29(); c.take_off_armour(); yield from rwait(0.2)
+        # ---- the volcanoes' finds where she stands
+        r = gb_run("volcanoes"); res["goto"] = "|".join(r); xy = None
+        if r[0] == "ok":
+            yield from wait_chunks(30, 50); yield from wait_cover16(40); yield from rwait(1.0)
+            at = G["pawn"].get_actor_location(); xy = (at.x / 100.0, at.y / 100.0)
+        else: xy = find_biome_point("volcanoes", 150)
+        if xy:
+            f = [str(x) for x in g.test_potion_finds29("", xy[0], xy[1], 0, 2922, 400, False)]
+            head = f[0].split("|"); finds = [x for x in f[1:] if x != "-"]
+            pots = [x for x in finds if "#" in x]
+            firsts = [next(iter(p29_terms(g, x)[1]), None) for x in pots]
+            carry = [x for x in finds if ("#" in x and "Fire" in p29_terms(g, x)[1]) or comps.get(x) == "Fire"]
+            res["volcano"] = {"at": [round(xy[0]), round(xy[1])], "biome": head[1], "tier": int(head[3]), "finds": len(finds), "potions": len(pots),
+                              "fire_first": firsts.count("Fire"), "carry_fire": len(carry), "some": finds[:8]}
+        else: res["volcano"] = {"error": "no volcano found"}
+        # ---- an untagged type in 3 biomes or more
+        untag = {}
+        for bn in ("volcanoes", "marshes", "grasslands", "arctic regions"):
+            f = [str(x) for x in g.test_potion_finds29(bn, 0.0, 0.0, 10, 2923, 200, False)][1:]
+            hit = [x for x in f if x != "-" and ((comps.get(x) in anyw) or ("#" in x and set(p29_terms(g, x)[1]) & anyw))]
+            untag[bn] = len(hit)
+        res["untagged"] = untag
+        # ---- tier 25
+        lo, hi = p29_range(PJ, 25); gr = g.get_potion_range29(25)
+        res["range25"] = {"json": [round(lo, 4), round(hi, 4)], "game": [round(gr.x, 4), round(gr.y, 4)]}
+        bad25 = []; n25 = 0
+        for fam in range(3):
+            for sd in range(40):
+                nm = str(g.test_potion_roll29(fam, 25, "", 2500 + sd)); fm, tm = p29_terms(g, nm); n25 += 1
+                pos = {k: v for k, v in tm.items() if v >= 0}; neg = {k: v for k, v in tm.items() if v < 0}
+                top = min(hi * (raise_ if fam == 2 else 1.0), cap) + 0.0051
+                ok = fm == P29_FAMS[fam] and all(lo - 0.0051 <= v <= top for v in pos.values()) and all(lo - 0.0051 <= -v <= hi + 0.0051 for v in neg.values())
+                ok = ok and (len(pos) == 2 if fam == 1 else len(pos) == 1) and (len(neg) == 1 if fam == 2 else not neg)
+                if not ok: bad25.append(nm)
+        res["rolls25"] = {"n": n25, "bad": bad25[:10]}
+        # ---- 10,000 offline rolls
+        R10 = {}
+        for l in g.test_potion_rolls29(10000, 29):
+            f = str(l).split("|")
+            if f[0] == "tier": R10[f"tier{f[1]}"] = [float(x) for x in f[2:6]]
+            elif f[0] == "bad": R10["bad"] = int(f[1]); R10["bad_some"] = f[2] if len(f) > 2 else ""
+            elif f[0] == "max": R10["max"] = float(f[1])
+            else: R10[f[0]] = int(f[1])
+        res["rolls10k"] = R10
+        tiers_ok = all((lambda v, lh: v[0] >= lh[0] - 0.0051 and v[1] <= lh[1] + 0.0051 and v[1] > v[0])(R10.get(f"tier{t}", [-1, -1, 0, 0]), p29_range(PJ, t)) for t in (1, 10, 20, 30))
+        # ---- brewing at tier 20 through Craft
+        for f_ in P29_FAMS: known[f_] = g.test_set_recipe_known29(f_, True)
+        g.set_editor_property("test_brew_tier29", 20); lo20, hi20 = p29_range(PJ, 20)
+        ok_t, twin, left_t = brew(c, g, "Twin Ward", [by_type["Fire"], by_type["Cold"]])
+        tt = p29_terms(g, twin)[1] if twin else {}
+        res["twin"] = {"craft": ok_t, "made": twin, "terms": tt, "left": left_t,
+                       "ok": bool(ok_t and twin and set(tt) == {"Fire", "Cold"} and all(lo20 - 0.0051 <= v <= hi20 + 0.0051 for v in tt.values()) and not any(left_t.values()))}
+        ok_v, vola, left_v = brew(c, g, "Volatile Ward", [by_type["Fire"], vol[0]])
+        tv = p29_terms(g, vola)[1] if vola else {}
+        # (PR #297's review: two of one herb and one of another: the Twin Ward takes one of each, never two of one type)
+        ok_s, twin_s, left_s = brew(c, g, "Twin Ward", [by_type["Fire"], by_type["Fire"], by_type["Cold"]])
+        ts = p29_terms(g, twin_s)[1] if twin_s else {}
+        res["twin_same"] = {"craft": ok_s, "made": twin_s, "terms": ts, "left": left_s,
+                            "ok": bool(ok_s and twin_s and set(ts) == {"Fire", "Cold"} and left_s.get(by_type["Fire"]) == 1 and left_s.get(by_type["Cold"]) == 0)}
+        res["volatile"] = {"craft": ok_v, "made": vola, "terms": tv, "left": left_v,
+                           "ok": bool(ok_v and vola and tv.get("Fire", 0) >= lo20 * raise_ - 0.011 and tv.get("Fire", 1) <= min(hi20 * raise_, cap) + 0.0051
+                                      and lo20 - 0.0051 <= -tv.get("Cold", 0) <= hi20 + 0.0051 and not any(left_v.values()))}
+        # ---- drunk
+        base_f = blow(c, g, "Fire"); base_c = blow(c, g, "Cold")
+        res["base"] = {"Fire": base_f, "Cold": base_c}
+        if base_f <= 0 or base_c <= 0: raise RuntimeError(f"a blow of {A} took nothing off her")
+        if twin:
+            drunk = c.use_item(twin); yield from rwait(0.2)
+            fire = blow(c, g, "Fire"); cold = blow(c, g, "Cold")
+            res["twin_drunk"] = {"used": drunk, "effects": [str(x) for x in c.get_potion_effects29()], "fire": fire, "cold": cold,
+                                 "fire_exp": round(base_f * (1 - min(tt.get("Fire", 0), cap)), 4), "cold_exp": round(base_c * (1 - min(tt.get("Cold", 0), cap)), 4)}
+            q27_cvar("rd.Potions29", 0); res["twin_drunk"]["fire_off"] = blow(c, g, "Fire"); q27_cvar("rd.Potions29", 1)
+            c.remove_effects_of15(twin)          # (the Volatile Ward she carries is kept for the next part)
+        if vola:
+            drunk = c.use_item(vola); yield from rwait(0.2)
+            fire = blow(c, g, "Fire"); cold = blow(c, g, "Cold")
+            res["volatile_drunk"] = {"used": drunk, "fire": fire, "cold": cold, "fire_exp": round(base_f * (1 - min(tv.get("Fire", 0), cap)), 4),
+                                     "cold_exp": round(base_c * (1 + min(-tv.get("Cold", 0), wcap)), 4)}
+            c.clear_potions29()
+        # ---- 200 draws of the dungeons' and towns' rules
+        d = list(g.test_potion_draws29(200, 22))
+        res["draws"] = dict(zip(["loot_hit", "loot_draws", "recipe_hit", "recipe_draws", "stock_hit", "stall_hit", "allowed", "containers_hit", "containers"], d))
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-700:]
+    finally:
+        try: q27_cvar("rd.Potions29", 1)
+        except Exception: pass
+        try:
+            g_ = G["gen"]; g_.set_editor_property("test_brew_tier29", 0); g_.test_clear_resist29()
+            for f_, was in known.items():
+                if not was: g_.test_set_recipe_known29(f_, False)
+            c_ = cb()
+            if c_: c_.clear_potions29()
+        except Exception: pass
+        quiet(False)
+    vo = res.get("volcano", {}); dr = res.get("draws", {}); R10 = res.get("rolls10k", {}); td = res.get("twin_drunk", {}); vd = res.get("volatile_drunk", {})
+    gr = res.get("range25", {})
+    conds = {"no_error": "error" not in res,
+             "volcano_biome": vo.get("biome") == "volcanoes" if "error" not in vo else "NOT MEASURED (no volcano found)",
+             "volcano_fire_first": bool(vo.get("potions")) and vo.get("fire_first") == vo.get("potions") if "error" not in vo else "NOT MEASURED (no volcano found)",
+             "volcano_carry_fire": bool(vo.get("finds")) and vo.get("carry_fire", 0) >= 0.5 * vo["finds"] if "error" not in vo else "NOT MEASURED (no volcano found)",
+             "untagged_3_biomes": sum(1 for v in res.get("untagged", {}).values() if v > 0) >= 3,
+             "range25": bool(gr) and all(abs(a - b) <= 1e-3 for a, b in zip(gr["json"], gr["game"])),
+             "rolls25": res.get("rolls25", {}).get("n", 0) == 120 and not res["rolls25"]["bad"],
+             "rolls10k": R10.get("made") == 10000 and R10.get("types") == 12 and R10.get("pairs") == 66 and R10.get("vulns", 0) > 0
+                         and R10.get("max", 1) <= 0.75 + 1e-4 and R10.get("bad", 1) == 0 and tiers_ok if R10 else False,
+             "brew_twin": res.get("twin", {}).get("ok") is True,
+            "brew_twin_two_types": res.get("twin_same", {}).get("ok") is True,
+             "brew_volatile": res.get("volatile", {}).get("ok") is True,
+             "drunk_fire": bool(td) and td["used"] and abs(td["fire"] - td["fire_exp"]) <= 0.02 and abs(td["cold"] - td["cold_exp"]) <= 0.02 and td["fire"] < res["base"]["Fire"],
+             "drunk_off": bool(td) and abs(td.get("fire_off", -1) - res["base"]["Fire"]) <= 0.02,
+             "volatile_cold": bool(vd) and vd["used"] and abs(vd["cold"] - vd["cold_exp"]) <= 0.02 and vd["cold"] > res["base"]["Cold"] and abs(vd["fire"] - vd["fire_exp"]) <= 0.02,
+             "draws_none": bool(dr) and dr["loot_draws"] > 0 and dr["recipe_draws"] == 200 and not any(dr[k] for k in ("loot_hit", "recipe_hit", "stock_hit", "stall_hit", "allowed", "containers_hit"))}
+    res["failed"] = [k for k, v in conds.items() if v is not True and not (isinstance(v, str) and v.startswith("NOT MEASURED"))]
+    res["conds"] = conds
+    step_result("potions29", not res["failed"], **res)
+
+
+STEPS["potions29"] = step_potions29
 
 
 def step_burned29():
@@ -18825,3 +19033,203 @@ def step_peaks29():
 
 
 STEPS.update({"peaks29": step_peaks29})
+
+
+# ------------------------------------------------------------------------------------------------ the list of 2026-12-17, PR 19: loot tied to each place
+PL29_BATCH = 9          # (the 54 kinds (34 structures, then 20 ruins) in six batches: placeloot29=<1..6>, or placeloot29=<kind>+<kind>)
+PL29_OLD_TRIES = 2          # (kinds a batch that look for a second place of theirs when their own has one chest only)
+# (run h29d: a place's chest also takes the other PRs' finds on streams of their own after its place's part: PR 22's potions, PR 23's wards
+# (the cave's and aerie's "Rune Blank"), PR 25's rewards. The step judges the place's part alone, so those are off while it runs)
+PL29_OTHERS = ("rd.Potions29", "rd.Wards29", "rd.Rewards29")
+# (run h29d: the ice cave's chest named nothing from 1.1 m +X (F "", her place not recorded): the stands tried in turn, each read back)
+PL29_STANDS = ((110.0, 0.0), (-110.0, 0.0), (0.0, 110.0), (0.0, -110.0), (80.0, 80.0), (-80.0, -80.0), (80.0, -80.0), (-80.0, 80.0))
+
+
+def pl29_kinds(g):
+    return ([("site", str(k.get_editor_property("name"))) for k in g.get_editor_property("wild_site_kinds")]
+            + [("ruin", str(k.get_editor_property("name"))) for k in g.get_editor_property("wild_ruin_kinds")])
+
+
+def pl29_find(g, grp, kd, ox=0.0, oy=0.0, km=150.0, not_id=None):
+    f = str(g.find_wild_site(kd, "None", ox, oy, km)) if grp == "site" else str(g.find_wild_ruin(kd, ox, oy, km))
+    if not f: return None
+    p = f.split("|", 4)
+    if not_id is not None and int(p[0]) == not_id: return None
+    return {"id": int(p[0]), "x": float(p[1]), "y": float(p[2]), "name": p[4] if len(p) > 4 else ""}
+
+
+def pl29_items(loot):
+    """a loot string's item names ('@recipe' left out)"""
+    return [e.split("|")[0] for e in str(loot).split(";") if e and not e.startswith("@")]
+
+
+def pl29_chests(grp, at, skip=()):
+    """the place's chests round its middle, not yet opened, not locked (the harness runs this step with the locks off)"""
+    lo = (5 if grp == "site" else 3) << 40
+    boxes, _f, _b = box_lines()
+    return [b for b in boxes if lo <= b["key"] < lo + (1 << 40) and math.hypot(b["x"] / 100.0 - at["x"], b["y"] / 100.0 - at["y"]) < 70.0
+            and not b["looted"] and not b["locked"] and b["key"] not in skip]
+
+
+def pl29_visit(g, at):
+    g.wild_put_her(at["x"] + 40.0, at["y"]); yield from wait_chunks(30, 50); ground_put(at["x"] + 40.0, at["y"]); yield from rwait(2.0)
+
+
+def pl29_open(g, b):
+    """F on one chest from a stand round it; what she holds after against before, item by item (the measure: what she was given). The
+    stands are tried in turn (PL29_STANDS): she is put there, stopped, and her place read back; F is pressed only where she stayed within
+    F's reach of the chest (180 cm in plan, 210 cm in height: WildDoorNear's 190 and 220), and the next stand tried when F named nothing.
+    Every try is recorded (her distance and height off the chest, the prompt, F's answer)"""
+    c = cb(); names = G["pl29_names"]
+    before = {n: c.get_item_count(n) for n in names}
+    f0 = ""; tries = []
+    for dx, dy in PL29_STANDS:
+        put(V(b["x"] + dx, b["y"] + dy, 0), yaw=math.degrees(math.atan2(-dy, -dx)), z=b["z"])
+        G["pawn"].get_movement_component().stop_movement_immediately(); yield from rwait(0.6)
+        q = G["pawn"].get_actor_location()
+        tr = {"stand": [dx, dy], "d_cm": round(math.hypot(q.x - b["x"], q.y - b["y"])), "dz_cm": round(q.z - b["z"]),
+              "prompt": str(g.describe_nearest(q))}
+        tries.append(tr)
+        if tr["d_cm"] >= 180 or abs(tr["dz_cm"]) >= 210: continue
+        f0 = str(g.interact_nearest(q)); tr["f"] = f0; yield from rwait(0.8)
+        if f0: break
+    got = {}
+    for n in names:
+        d = c.get_item_count(n) - before[n]
+        if d: got[n] = d
+    for n, d in got.items(): G["pl29_got"][n] = G["pl29_got"].get(n, 0) + d
+    if f0: G.setdefault("pl29_keys", []).append(b["key"])          # (PR #295's review: each chest opened shut and unlooted again after)
+    return {"key": b["key"], "f": f0, "got": got, "last": str(g.get_last_place_loot29()), "noted": str(g.get_place_box_kind29(b["key"])),
+            "tries": tries}
+
+
+def pl29_judge(o, head, allowed, flag):
+    """a chest's opening judged: noted for its place, the last place line its own with the switch's flag, every thing given on the list"""
+    lp = o["last"].split("|")
+    o["off_list"] = sorted(n for n in o["got"] if n not in allowed)
+    o["ok"] = (o["f"] == "container" and o["noted"] == head and len(lp) >= 4 and lp[0] == head and lp[1] == str(o["key"]) and lp[2] == flag
+               and len(o["got"]) > 0 and not o["off_list"])
+    return o["ok"]
+
+
+def step_placeloot29():
+    """the list of 2026-12-17, PR 19 (978 placeloot, RD/RDList29o.cpp, rd.PlaceLoot29): loot tied to each place. For each kind of the batch
+    (placeloot29=<1..6>: nine kinds of the 34 structures and 20 ruins; placeloot29=<kind>+<kind> some): its line in PlaceLoot29, 300 rolls of
+    it on the place's stream (RollPlaceLoot29: every thing drawn on its list, every line of a chance of 0.3 or more drawn at least once); the
+    nearest place of the kind visited and its first chest opened by F with rd.PlaceLoot29 1: the chest noted for its kind, the last place
+    line its own (flag 1), and every thing she was given (what she holds after against before, item by item) on the kind's list, a recipe
+    (its '@recipe') or the structure's named ring; then a second chest (of the same place, else of a second place of the kind for the first
+    two kinds of the batch that need one) opened with rd.PlaceLoot29 0: flag 0 and every thing given on the place's old string. The other
+    finds a chest takes after its place's part (PL29_OTHERS: the potions', wards' and rewards' streams) are off while it runs. The switches,
+    and what she was given, put back in the finally"""
+    g = G["gen"]; res = {"kinds": {}}; quiet(True)
+    yield from wait_ready(90)
+    try: sw0 = unreal.SystemLibrary.get_console_variable_int_value("rd.PlaceLoot29")
+    except Exception: sw0 = 1
+    res["switch_found"] = sw0
+    G["pl29_got"] = {}
+    others0 = {}
+    for cv in PL29_OTHERS:
+        try: others0[cv] = unreal.SystemLibrary.get_console_variable_int_value(cv)
+        except Exception: others0[cv] = 1
+    res["others_found"] = dict(others0)
+    try:
+        for cv in PL29_OTHERS: unreal.SystemLibrary.execute_console_command(G["w"], f"{cv} 0")
+        its = list(g.get_editor_property("items"))
+        G["pl29_names"] = [str(i.get_editor_property("name")) for i in its]
+        recipes = {str(i.get_editor_property("name")) for i in its if i.get_editor_property("kind") == unreal.RDItemKind.RECIPE}
+        rings = {str(l).split("|")[0]: str(l).split("|")[1] for l in g.get_editor_property("place_items15") if "|" in str(l)}
+        kinds = pl29_kinds(g)
+        res["table"] = len(list(g.get_editor_property("place_loot29"))); res["kinds_all"] = len(kinds)
+        # (PR #295's review: the place things in no store, stand or draw: CaveItemAllowed16 refuses each by name, and their likes pass)
+        pi_ = [str(n) for n in g.get_editor_property("place_items29")]
+        res["kept_out"] = {"listed": len(pi_), "allowed": [n for n in pi_ if g.item_allowed29(n)],
+                           "likes_allowed": [n for n in ("Straw Rope", "Coarse Hide", "Torch") if g.item_allowed29(n)]}
+        sel = G.get("look_only") or ["1"]
+        if len(sel) == 1 and sel[0].isdigit():
+            b_ = int(sel[0]); want = kinds[(b_ - 1) * PL29_BATCH: b_ * PL29_BATCH]; res["batch"] = [b_, (len(kinds) + PL29_BATCH - 1) // PL29_BATCH]
+        else:
+            want = [(gr, kd) for gr, kd in kinds if kd in sel or f"{gr}:{kd}" in sel]
+        res["want"] = [f"{gr}:{kd}" for gr, kd in want]
+        old_tries = 0; olds = []
+        for grp, kd in want:
+            head = f"{grp}:{kd}"; r = {}; res["kinds"][head] = r
+            line = str(g.get_place_loot29(head)); r["line"] = line
+            mine = set(pl29_items(line)); ring = rings.get(kd) if grp == "site" else None
+            allowed = mine | recipes | ({ring} if ring else set())
+            # (the rolls: on the place's own stream, as its chests draw)
+            rolls = [str(x) for x in g.roll_place_loot29(head, 7000, 300)]
+            seen = {}
+            for x in rolls:
+                for n in x.split(","):
+                    if n: seen[n] = seen.get(n, 0) + 1
+            likely = [e.split("|")[0] for e in line.split(";") if e and not e.startswith("@") and len(e.split("|")) > 3 and float(e.split("|")[3]) >= 0.3]
+            r["rolls"] = {"n": len(rolls), "empty": sum(1 for x in rolls if not x), "off_list": sorted(n for n in seen if n not in mine and n not in recipes),
+                          "likely_unseen": sorted(n for n in likely if n not in seen), "seen": seen}
+            r["rolls_ok"] = bool(line) and len(rolls) == 300 and not r["rolls"]["off_list"] and not r["rolls"]["likely_unseen"]
+            # (its nearest place, its first chest with the switch on)
+            at = pl29_find(g, grp, kd)
+            if not at: r["found"] = False; continue
+            r["found"] = True; r["place"] = {"id": at["id"], "at_km": [round(at["x"] / 1000.0, 2), round(at["y"] / 1000.0, 2)], "name": at["name"]}
+            yield from pl29_visit(g, at)
+            ch = pl29_chests(grp, at); r["chests"] = len(ch)
+            if not ch: continue
+            unreal.SystemLibrary.execute_console_command(G["w"], "rd.PlaceLoot29 1"); yield from rwait(0.2)
+            o = yield from pl29_open(g, ch[0])
+            pl29_judge(o, head, allowed, "1"); r["on"] = o
+            # (a second chest with the switch off: the place's old string)
+            ch2 = pl29_chests(grp, at, skip=(ch[0]["key"],)); at2 = at
+            if not ch2 and old_tries < PL29_OLD_TRIES:
+                old_tries += 1
+                at2 = pl29_find(g, grp, kd, at["x"] + 20000.0, at["y"], 60.0, at["id"]) or pl29_find(g, grp, kd, at["x"] - 20000.0, at["y"], 60.0, at["id"])
+                if at2:
+                    yield from pl29_visit(g, at2); ch2 = pl29_chests(grp, at2)
+                    r["second_place"] = {"id": at2["id"], "at_km": [round(at2["x"] / 1000.0, 2), round(at2["y"] / 1000.0, 2)]}
+            if ch2:
+                old = str(g.get_wild_box_loot14(ch2[0]["key"])); r["old_string"] = old
+                unreal.SystemLibrary.execute_console_command(G["w"], "rd.PlaceLoot29 0"); yield from rwait(0.2)
+                o2 = yield from pl29_open(g, ch2[0])
+                unreal.SystemLibrary.execute_console_command(G["w"], "rd.PlaceLoot29 1")
+                pl29_judge(o2, head, set(pl29_items(old)) | recipes | ({ring} if ring else set()), "0"); r["off"] = o2; olds.append(o2["ok"])
+        res["old_checked"] = len(olds)
+        conds = {}
+        for head, r in res["kinds"].items():
+            conds[f"{head}_line"] = bool(r.get("line"))
+            conds[f"{head}_rolls"] = r.get("rolls_ok", False)
+            conds[f"{head}_found"] = r.get("found", False)
+            conds[f"{head}_chest"] = r.get("chests", 0) > 0
+            conds[f"{head}_own_list"] = (r.get("on") or {}).get("ok", False)
+            if "off" in r: conds[f"{head}_old_string"] = r["off"]["ok"]
+        conds["old_string_checked"] = len(olds) > 0
+        conds["table_whole"] = res["table"] == res["kinds_all"]
+        ko_ = res.get("kept_out") or {}
+        conds["place_things_kept_out"] = ko_.get("listed", 0) >= 26 and not ko_.get("allowed") and len(ko_.get("likes_allowed", [])) >= 2
+        res["failed"] = [k for k, v_ in conds.items() if not v_]
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        try: unreal.SystemLibrary.execute_console_command(G["w"], f"rd.PlaceLoot29 {sw0}")
+        except Exception: pass
+        for cv, v0 in others0.items():
+            try: unreal.SystemLibrary.execute_console_command(G["w"], f"{cv} {v0}")
+            except Exception: pass
+        try:
+            c = cb(); back = {}
+            for n, d in G.pop("pl29_got", {}).items():
+                if d > 0: c.remove_item(n, d); back[n] = d
+            res["given_back"] = back
+        except Exception as e_: res["given_back"] = str(e_)
+        # (PR #295's review: what the step opened no longer kept looted in WildKilled, nor its lids open)
+        reset_ = []
+        for k_ in G.pop("pl29_keys", []):
+            try: reset_.append([k_, bool(g.reset_wild_box29(k_))])
+            except Exception as e_: reset_.append([k_, str(e_)])
+        res["chests_reset"] = reset_
+        G.pop("pl29_names", None)
+        quiet(False)
+    res.setdefault("failed", ["error"])
+    step_result("placeloot29", "error" not in res and not res["failed"], **res)
+
+
+STEPS["placeloot29"] = step_placeloot29
