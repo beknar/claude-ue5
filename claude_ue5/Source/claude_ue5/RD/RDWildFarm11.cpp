@@ -170,6 +170,7 @@ void ARDDungeonGenerator::OpenWildBox(ARDWildChunk* C, int32 Index)
 	URDGameInstance* GI = URDGameInstance::Of(this);
 	if (GI && GI->WildKilled.Contains(D.Key)) { PlayerCombat->ShowMessage(TEXT("Empty: nothing inside")); return; }
 	if (GI) GI->WildKilled.AddUnique(D.Key);
+	MechBoxOpened29(D.Key);          // (the list of 2026-12-17, PR 20: a structure's escape begins as its chest is opened (RDList29q.cpp))
 	++WildBoxesOpened;
 	// (its things: a roll of its kind's list by its key, never a stream the play draws from; one at least)
 	TArray<FString> Lines; D.Loot.ParseIntoArray(Lines, TEXT(";"), true);

@@ -62,7 +62,14 @@ its stage on `brokenspire` (play stopped; the level is loaded if another is open
         there is said in the report (NOT DONE): its item keeps its like's picture.
 import os, sys, json, gc
         Each part opens the maps it changes and saves each; no 869 after it (no meshes).
-Args: <parts> (default water; placeloot, placeloot_icons <dir> for PR 19's; awning for PR 2's posts; volcano for PR 13a's lava; volcanopacks, ash, burned for PR 13b's: the order
+  mechanics  (PR 20) one special mechanic per structure kind: SourceArt/list29/mechanics29.json's table onto the generator's
+             Mechanics29 ("mech|<mechanic>|<k=v;...>" each mechanic's numbers, "kind|<site kind>|<mechanic>|<k=v;...>" a kind's own,
+             "sound|<use>|<key>"), every one of the generator's WildSiteKinds given one (and none the generator lacks), its "assets"
+             (the first of each list that exists) onto the Mech*29 properties, Town.LeverPost and Town.LeverArm checked on the table;
+             the level saved, loaded again and read back. Then 869 (the trap outline, the studs' glow and the wild water's material
+             on components of new kinds in a packaged game). C++ RD/RDList29p.cpp, RDList29q.cpp; rd.Mechanics29 0 lays none (the
+             structures as before); its tests are
+             888 lever29,gauntlet29,waves29,climb29,escape29 -Light
   peaks      (PR 12) "the mountain peaks are empty": the assets of the peaks' life found by name under /Game (nothing copied: a pack the
              project lacks is said in the report) or made here, and written onto the generator (C++ RD/RDList29k.cpp):
                - PeaksCrowsFx29 (NS_Crows_01, else a crow flock, else a birds' flock as a stand-in);
@@ -86,7 +93,7 @@ Args: <parts> (default water; placeloot, placeloot_icons <dir> for PR 19's; awni
              again and read back. Then 869 (the assets in a packaged game); wind28.json's
              biomes take the mountains and the peaks: 977 wind, then 944 nanite_wild and 869, sway their pines. In play rd.Peaks29 0
              lays nothing; its test is 888 peaks29 -Light
-Args: <parts> [key=value ...] (default water; peaks for PR 12's; awning for PR 2's posts; volcano for PR 13a's lava; volcanopacks, ash, burned for PR 13b's: the order
+Args: <parts> [key=value ...] (default water; mechanics for PR 20's; peaks for PR 12's; placeloot, placeloot_icons <dir> for PR 19's; awning for PR 2's posts; volcano for PR 13a's lava; volcanopacks, ash, burned for PR 13b's: the order
 for PR 13: 978 volcanopacks, 952, 978 volcano,ash,burned (burned after 887 data and the stages that append foliage), 944 nanite_wild,
 927 collide fix, 869)."""
 import os, sys, gc, shutil, json, math, re
@@ -1049,6 +1056,54 @@ def peaks():
     del back, ns, by, waves, snd, fauna, props, puff_mat, puff_quad, our_eagle, our_seqs, our_gusts
 
 
+MECH_KINDS = ("levers", "gauntlet", "waves", "climb", "escape")
+
+
+def mech_kv(d):
+    """a dict's numbers and words as k=v;... (its "_" notes and the mechanic's name left out)"""
+    out = []
+    for k, v in d.items():
+        if k.startswith("_") or k == "mechanic": continue
+        out.append(f"{k}={v:g}" if isinstance(v, (int, float)) and not isinstance(v, bool) else f"{k}={v}")
+    return ";".join(out)
+
+
+def mechanics():
+    J = json.load(open(os.path.join(SA, "list29", "mechanics29.json"), encoding="utf-8"))
+    g = generator()
+    sites = [str(k.get_editor_property("name")) for k in g.get_editor_property("wild_site_kinds")]
+    kinds = J["kinds"]
+    missing = [s for s in sites if s not in kinds]
+    extra = [k for k in kinds if k not in sites]
+    if missing or extra: raise RuntimeError(f"978 mechanics: the generator's structure kinds without a mechanic {missing}, the json's kinds the generator lacks {extra}")
+    bad = [k for k, v in kinds.items() if v.get("mechanic") not in MECH_KINDS]
+    if bad: raise RuntimeError(f"978 mechanics: kinds with no known mechanic: {bad}")
+    lines = [f"mech|{m}|{mech_kv(J['mechanics'][m])}" for m in MECH_KINDS]
+    lines += [f"kind|{k}|{v['mechanic']}|{mech_kv(v)}" for k, v in kinds.items()]
+    lines += [f"sound|{u}|{s}" for u, s in J["sounds"].items()]
+    names = [str(k) for k in g.get_editor_property("pieces").keys()]
+    for need in ("Town.LeverPost", "Town.LeverArm"):
+        if need not in names: raise RuntimeError(f"978 mechanics: the generator has no piece {need} (the levers' look)")
+    g.set_editor_property("mechanics29", lines)
+    set_ = {}
+    for prop, paths in J["assets"].items():
+        a = next((unreal.load_asset(x) for x in paths if eal.does_asset_exist(x)), None)
+        if a is None: raise RuntimeError(f"978 mechanics: none of {paths} exists ({prop})")
+        g.set_editor_property(prop, a)
+        set_[prop] = a.get_path_name()
+    g.modify(); les.save_current_level()
+    # (read back from the level as saved, loaded again)
+    les.load_level(MAP)
+    g = generator()
+    back = [str(x) for x in g.get_editor_property("mechanics29")]
+    if back != lines: raise RuntimeError(f"978 mechanics: {len(back)} lines saved against {len(lines)} written")
+    nobody = [p for p in set_ if not g.get_editor_property(p)]
+    if nobody: raise RuntimeError(f"978 mechanics: not saved on the generator: {nobody}")
+    count = {m: sum(1 for v in kinds.values() if v["mechanic"] == m) for m in MECH_KINDS}
+    REPORT.append(f"mechanics: {len(lines)} lines ({len(kinds)} kinds: " + ", ".join(f"{m} {n}" for m, n in count.items()) + f"), {len(set_)} parts")
+    del g
+
+
 # (PR #294's review: volcano (PR 13a's lava) needs neither pack; ash and burned are the packs' users)
 if "volcanopacks" not in PARTS and any(p in PARTS for p in ("ash", "burned")): volcanopacks(only_missing=True)
 for part in PARTS:
@@ -1058,6 +1113,7 @@ for part in PARTS:
     elif part == "volcanopacks": volcanopacks()
     elif part == "ash": ash()
     elif part == "burned": burned()
+    elif part == "mechanics": mechanics()
     elif part == "placeloot": placeloot(sys.argv[2:])
     elif part == "placeloot_icons": placeloot_icons(sys.argv[2:])
     elif part == "peaks": peaks()
