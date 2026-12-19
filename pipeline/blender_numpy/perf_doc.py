@@ -24,6 +24,9 @@ resolution (crowd Low and High, people hidden) get the squares side by side. The
 
 Under a heading starting "List 28" (the list of 2026-12-14, docs/improvements28.txt, PR 16) the two files are the run before the list
 and the run after it at the same places: each dressed biome against its floor (90 %), the biomes measured only after apart.
+Under a heading starting "List 29: before and after" (the list of 2026-12-17, docs/improvements29.txt, PR 26) the two files are the
+run before the list (list 28's package) and the list 29 package's run at the same places: every place side by side, the biomes the list
+changed first, the volcanoes against PR 10's 25 frames a second.
 Under the heading "List 27: Lumen and shadows at High" (the list of 2026-12-11, docs/improvements27.txt, PR 1, RD/RDList27a.cpp) the files
 are the same places run with rd.Quality27 off (`..._q27off_<WxH>.txt`: `perf_mistward.ps1 -Quality27 0`) and on (`..._q27on_<WxH>.txt`:
 `-Quality27 1`), side by side in the same way, each row also giving the groups (GI / reflections / shadows) the place was measured at in the
@@ -418,6 +421,48 @@ def list28_section(heading, files):
     return "\n".join(out) + "\n"
 
 
+LIST29_FAST = 25.0          # (docs/improvements29_plan.md, PR 10: the volcanoes NOT FAST under 25 frames a second)
+LIST29_BIOMES = ("volcanoes", "marshes", "wetlands", "mountains and peaks", "burned plain", "volcanic tundra", "geothermal caldera")
+
+
+def list29_section(heading, files):
+    """the list of 2026-12-17 (docs/improvements29.txt, PR 26): the files are the run before the list (list 28's package's run after
+    its own list) and the list 29 package's run at the same places (-PlacesFrom the first). Every place measured in both, side by side;
+    the biomes the list changed (the volcanoes, marshes and peaks, and their kin) first, the volcanoes against PR 10's 25 frames a second"""
+    (ib, rb), (ia, ra) = read(files[0]), read(files[1])
+    key = lambda r: (r["kind"], r["name"], r["hour"])
+    before = {key(r): r for r in rb if "fps" in r}
+    after = {key(r): r for r in ra if "fps" in r}
+    out = [f"## {heading}", "",
+           f"The Shipping package at {ia.get('res', '?')} on {ia.get('gpu', '?')}, the game's defaults (DLSS Ultra Performance), "
+           f"each place settled 20 s and measured 15 s: before the list ({os.path.basename(files[0])}, {ib.get('when', '?')}: list 28's "
+           f"package) and after it ({os.path.basename(files[1])}, {ia.get('when', '?')}), the same places (`perf_mistward.ps1 -PlacesFrom`; "
+           "where the ground stands at another height the world's change of PRs 11 and 13 moved it). The volcanoes are NOT FAST under "
+           f"{LIST29_FAST:.0f} frames a second ([the plan](improvements29_plan.md), PR 10).", ""]
+    head = ("| Place | Hour | FPS before | FPS after | After / before | p99 ms before | p99 ms after | game ms before | game ms after "
+            "| GPU ms before | GPU ms after |")
+    def row(k):
+        b_, a_ = before.get(k), after.get(k)
+        f = lambda r, n: f"{r[n]:.1f}" if r else ""
+        s = f"{a_['fps'] / b_['fps']:.0%}" if a_ and b_ else ("not measured after" if b_ else "new")
+        return (f"| {k[0]} {k[1]} | {k[2]:g} | {f(b_, 'fps')} | {f(a_, 'fps')} | {s} | {f(b_, 'p99')} | {f(a_, 'p99')} | "
+                f"{f(b_, 'game')} | {f(a_, 'game')} | {f(b_, 'gpu')} | {f(a_, 'gpu')} |")
+    keys = sorted(set(before) | set(after), key=lambda k: (k[0], k[1], k[2]))
+    mine = [k for k in keys if k[1] in LIST29_BIOMES or any(x in k[1] for x in LIST29_BIOMES)]
+    out += ["The biomes the list changed:", "", head, "|" + "---|" * 11] + [row(k) for k in mine]
+    vol = [after[k]["fps"] for k in mine if k[1] == "volcanoes" and k in after]
+    if vol:
+        v = min(vol)
+        out += ["", f"The volcanoes after the list: {v:.1f} frames a second at the slowest of their places: "
+                + ("FAST." if v >= LIST29_FAST else f"**NOT FAST** (under {LIST29_FAST:.0f}).")]
+    out += ["", "Every other place:", "", head, "|" + "---|" * 11] + [row(k) for k in keys if k not in mine]
+    both = [after[k]["fps"] / before[k]["fps"] for k in keys if k in before and k in after]
+    if both:
+        both.sort()
+        out += ["", f"{len(both)} places measured in both: after / before from {both[0]:.0%} to {both[-1]:.0%}, the median {both[len(both) // 2]:.0%}."]
+    return "\n".join(out) + "\n"
+
+
 def main():
     doc, heading, files = sys.argv[1], sys.argv[2], sys.argv[3:]
     text = open(doc, encoding="utf-8").read() if os.path.exists(doc) else "# Performance\n\nThe packaged game's frame rate in every city and every biome, measured before and after the list of 2026-11-22 ([improvements16.txt](improvements16.txt)).\n\n"
@@ -430,6 +475,8 @@ def main():
         new = closed_section(heading, files, QUALITY_PAIR, QUALITY_INTRO)
     elif heading.lower().startswith("list 29: the square at dawn"):
         new = closed_section(heading, files, DUSK_PAIR, DUSK_INTRO)
+    elif heading.lower().startswith("list 29: before and after"):
+        new = list29_section(heading, files)
     elif heading.lower().startswith("list 28"):
         new = list28_section(heading, files)
     else:
