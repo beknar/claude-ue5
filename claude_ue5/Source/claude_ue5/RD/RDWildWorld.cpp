@@ -461,10 +461,11 @@ float FRDWildWorld::LandHeight(double X, double Y, bool bDetail, int32* OutB, in
 {
 	int32 Bi[4]; float W[4]; FVector2D Si[4];
 	const int32 N = Blend(X, Y, Bi, W, Si);
-	float H = 0.f, Rocky = 0.f, Farm = 0.f;
+	float H = 0.f, Rocky = 0.f, Farm = 0.f, Marsh29 = 0.f;
 	for (int32 Q = 0; Q < N; ++Q)
 	{
 		H += W[Q] * ShapeHeight(Bi[Q], X, Y, Si[Q], bDetail);
+		if (Biomes[Bi[Q]].Shape == ERDWShape::Marsh) Marsh29 += W[Q];          // (the list of 2026-12-17, PR 11: the marshes' pools, RDList29j.cpp)
 		// (the list of 2026-11-14: a biome's swales, low rises some 400 m apart, so a crest hides what lies beyond it ("rolling swales
 		// that hide what's over the next rise"), weighed as its shape is: no seam where it meets another)
 		// (the list of 2026-12-14, PR 4: and its drainage lines; one function with Sample's (RDList28b.cpp))
@@ -484,7 +485,8 @@ float FRDWildWorld::LandHeight(double X, double Y, bool bDetail, int32* OutB, in
 	if (C >= 0.f)
 	{
 		const float Kc = FMath::Lerp(0.05f, 0.007f, FMath::Clamp(Rocky, 0.f, 1.f));
-		return 1.f + (H - 1.f) * RDWSmooth(0.f, Kc, C);
+		const float Hc = 1.f + (H - 1.f) * RDWSmooth(0.f, Kc, C);
+		return Marsh29 > 0.f && Marsh29On() ? MarshPools29(X, Y, Marsh29, Hc, nullptr, nullptr) : Hc;          // (the list of 2026-12-17, PR 11: what she walks on is in the pools too)
 	}
 	return 1.f - 2.5f * RDWSmooth(0.f, 0.004f, -C) - SeaDepth * RDWSmooth(0.004f, 0.05f, -C);
 }
@@ -1034,7 +1036,22 @@ void FRDWildWorld::Sample(double X, double Y, FRDWSample& O, bool bDetail, float
 	if (C > -0.01f && C < 0.03f && H < 4.f && Rocky < 0.5f) Sand = FMath::Max(Sand, 1.f - RDWSmooth(1.5f, 4.f, H));
 	// marsh pools (the marsh shapes): water in a noise's low patches
 	float Water = -1e9f; int32 Kind = 0;
-	if (Marsh > 0.45f)
+	O.Marsh29 = 0.f;
+	if (Marsh29On())
+	{
+		// (the list of 2026-12-17, PR 11 (RDList29j.cpp): wider, deeper pools, in the walked ground too (LandHeight, on the land side of
+		// the coast as there), and wet spots)
+		if (Marsh > 0.f && C >= 0.f)
+		{
+			float Wet29 = 0.f;
+			H = MarshPools29(X, Y, Marsh, H, &Water, &Wet29);
+			if (Water > -1e8f) { Kind = 5; Mud = FMath::Max(Mud, 0.6f); }
+			Mud = FMath::Max(Mud, 0.75f * Wet29);
+			O.Marsh29 = Wet29;
+		}
+		Mud = FMath::Max(Mud, 0.35f * Marsh);
+	}
+	else if (Marsh > 0.45f)
 	{
 		const float Pn = Fbm(X, Y, 1.0 / 170.0, 3, Seed + 84u);
 		if (Pn < -0.12f)
@@ -1842,6 +1859,8 @@ void FRDWildWorld::PlacesInCell(FIntPoint Cell, TArray<FRDWildPlace>& Out) const
 		{
 			double Dq; NearestTown(Q.X, Q.Y, Dq);
 			if (Dq < 2600.0 || S.Road > 0.1f || S.WaterKind != 0 || S.H < 2.f || S.Lava > 0.3f) return false;
+			// (the list of 2026-12-17, PR 13a (PR #290's review): its houses' rings and palisade off the lava rivers and pools)
+			if (LavaNear29(Q.X, Q.Y, bTerraces15 ? (double)VillageOuterRingM + 20.0 : 50.0)) return false;
 			const FString Qb = Biomes[S.Biome].Name;
 			if (Qb == TEXT("arctic regions") || Qb == TEXT("glacial")) return false;
 			for (const FRDWildPlace& Qp : QuestPlaces) if (FVector2D::Distance(Qp.At, Q) < 600.0) return false;
@@ -1907,6 +1926,7 @@ void FRDWildWorld::PlacesInCell(FIntPoint Cell, TArray<FRDWildPlace>& Out) const
 	for (const FRDWildPlace& Q : QuestPlaces) if (FVector2D::Distance(Q.At, At) < 600.0) return;
 	FRDWSample S; Sample(At.X, At.Y, S, false);
 	if (S.WaterKind != 0 || S.H < 2.f || S.Road > 0.1f) return;
+	if (LavaNear29(At.X, At.Y, 45.0)) return;          // (the list of 2026-12-17, PR 13a (PR #290's review): its ground off the lava rivers and pools)
 	const FString Bn = Biomes[S.Biome].Name;
 	// the kinds a region holds, weighted
 	float Wt[8] = { 0.f, 1.f, 1.2f, 1.f, 1.f, 0.7f, 0.6f, 0.8f };          // (no village: the villages have their own draw above)
@@ -2012,6 +2032,7 @@ void FRDWildWorld::SitesInCell(FIntPoint Cell, TArray<FRDWildPlace>& Out) const
 		if (bNear) continue;
 		Sample(At.X, At.Y, S, false);
 		if (S.WaterKind != 0 || S.H < 2.f || S.Lava > 0.3f || S.Field > 0.3f || S.FarmKind == 4 || S.Road > 0.05f) continue;
+		if (LavaNear29(At.X, At.Y, 40.0)) continue;          // (the list of 2026-12-17, PR 13a (PR #290's review): its parts off the lava rivers and pools)
 		float Lo = S.H, Hi = S.H;
 		for (int32 K = 0; K < 8; ++K) { const double A = K * PI / 4.0; const float Hk = Height(At.X + FMath::Cos(A) * 12.0, At.Y + FMath::Sin(A) * 12.0); Lo = FMath::Min(Lo, Hk); Hi = FMath::Max(Hi, Hk); }
 		if (Hi - Lo > 4.f) continue;
@@ -2113,7 +2134,7 @@ void FRDWildWorld::SitesInCell(FIntPoint Cell, TArray<FRDWildPlace>& Out) const
 			Sample(At.X, At.Y, S, false);
 			// (the shore checked as the spot was: dry, off the roads and fields, clear of the towns and the places; else the spot
 			// keeps a kind that wants no water)
-			bool bShore = S.WaterKind == 0 && S.Lava <= 0.3f && S.Field <= 0.3f && S.FarmKind != 4 && S.Road <= 0.05f;
+			bool bShore = S.WaterKind == 0 && S.Lava <= 0.3f && S.Field <= 0.3f && S.FarmKind != 4 && S.Road <= 0.05f && !LavaNear29(At.X, At.Y, 40.0);
 			if (bShore) { double Dt; NearestTown(At.X, At.Y, Dt); bShore = Dt >= 1200.0; }
 			if (bShore) for (const FRDWildPlace& Qp : QuestPlaces) if (FVector2D::Distance(Qp.At, At) < 200.0) bShore = false;
 			if (bShore)
@@ -2170,6 +2191,7 @@ void FRDWildWorld::PoisIn(FIntPoint Cell, TArray<FRDWildPlace>& Out) const
 			At = To; Sample(At.X, At.Y, S, false);
 		}
 		if (S.WaterKind != 0 || S.H < 2.f || S.Lava > 0.3f || S.Field > 0.3f || S.FarmKind == 4) continue;
+		if (LavaNear29(At.X, At.Y, 15.0)) continue;          // (the list of 2026-12-17, PR 13a (PR #290's review): its props off the lava rivers and pools)
 		// (flat enough to stand on: 8 m of rise over a 9 m ring at most: the mountains' slopes hold cairns and veins)
 		float Lo = S.H, Hi = S.H;
 		for (int32 K = 0; K < 4; ++K) { const double A = K * PI / 2.0; const float Hk = Height(At.X + FMath::Cos(A) * 9.0, At.Y + FMath::Sin(A) * 9.0); Lo = FMath::Min(Lo, Hk); Hi = FMath::Max(Hi, Hk); }
@@ -2394,6 +2416,7 @@ void FRDWildWorld::SceneryInCell(FIntPoint Cell, TArray<FRDWildPlace>& Out) cons
 	};
 	auto ClearOfPlaces = [&](const FVector2D& At) -> bool
 	{
+		if (LavaNear29(At.X, At.Y, 20.0)) return false;          // (the list of 2026-12-17, PR 13a (PR #290's review): its parts off the lava rivers and pools)
 		const FIntPoint Pc = PlaceCellOf(At.X, At.Y);
 		TArray<FRDWildPlace> Ps;
 		for (int32 I = -1; I <= 1; ++I) for (int32 J = -1; J <= 1; ++J) PlacesIn(Pc + FIntPoint(I, J), Ps);

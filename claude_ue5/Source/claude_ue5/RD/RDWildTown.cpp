@@ -44,6 +44,7 @@ void ARDDungeonGenerator::WildTownHole(FRDWChunkData& D) const
 	D.bTownHole = true;
 	D.TownAt = FVector2D(GridOrigin.X / 100.0, GridOrigin.Y / 100.0);
 	D.TownHalfM = SectionTiles * TileSize / 200.0;
+	D.Edge29Rim = RDEdgeBlend29Switch();
 }
 
 void ARDDungeonGenerator::DropWildChunksNear(const FVector2D& AtM, double HalfM)

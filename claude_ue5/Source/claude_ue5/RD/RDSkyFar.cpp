@@ -197,6 +197,7 @@ void ARDDungeonGenerator::TickFarLand(const FVector& Cam)
 		FarJob16.Reset();
 	}
 	if (FarJob16.IsValid()) return;          // (one on its way)
+	if (Marsh29Pending29 >= 0) return;          // (the list of 2026-12-17, PR 11's review: none asked while the marshes' flip waits; made again after it)
 	if (IsValid(FarLand) && FarLand->IsVisible() && FVector2D::Distance(Here, FarLandAt) < FarLandRebuildM) return;
 	// ---- a new one asked for
 	TSharedPtr<FRDFarLandJob, ESPMode::ThreadSafe> J = MakeShared<FRDFarLandJob, ESPMode::ThreadSafe>();
@@ -214,4 +215,14 @@ FString ARDDungeonGenerator::GetFarLandState() const
 	const UMaterialInterface* M = IsValid(FarLand) ? FarLand->GetMaterial(0) : nullptr;
 	return FString::Printf(TEXT("%d|%d|%.0f|%.0f|%.1f|%d|%s|%d"), IsValid(FarLand) ? 1 : 0, IsValid(FarLand) && FarLand->IsVisible() ? 1 : 0, FarLandAt.X, FarLandAt.Y, FarLandBuildMs, FarLandBuilds,
 		M ? *M->GetName() : TEXT("none"), FarLandWaterQuads);
+}
+
+// (the list of 2026-12-17, PR 11's review: the marshes' flip (RDList29j.cpp's TryFlipMarsh29) waits for the far land's worker, which reads the
+// world's pools, and has the ring made again after it)
+bool ARDDungeonGenerator::FarLandJobRunning29() const { return FarJob16.IsValid() && !FarJob16->bDone.Load(); }
+
+void ARDDungeonGenerator::FarLandRemake29()
+{
+	if (FarJob16.IsValid() && FarJob16->bDone.Load()) FarJob16.Reset();          // (made before the flip: never swapped in)
+	FarLandAt = FVector2D(1e12, 1e12);          // (far from her: the next tick asks a new ring)
 }

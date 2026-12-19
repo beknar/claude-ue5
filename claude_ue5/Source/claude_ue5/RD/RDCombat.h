@@ -500,7 +500,8 @@ public:
 	// ---- the list of 2026-12-17, PR 14 (RDList29m.cpp): damage types
 	/** the damage type of the spell whose hurt SpellHurt deals (set beside CurrentSpellElement; a turned blow: the blow's own) */
 	ERDDamageType CurrentSpellType29 = ERDDamageType::None;
-	/** the type of the last offense spell she cast (Elemental Ruin's, beside LastCastElement) */
+	/** the type of the last offense spell she cast (Elemental Ruin's; its own, else its element's; set with LastCastElement by the same
+	 *  spell) */
 	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List29") ERDDamageType LastCastType29 = ERDDamageType::None;
 	/** the type of the hit she is taking now (ApplyDamage), and of the last she took; how many typed hits she took (tests) */
 	ERDDamageType IncomingType29 = ERDDamageType::None;
@@ -510,6 +511,18 @@ public:
 	ERDDamageType WeaponType29() const;
 	/** the type of a spell she casts (FRDSpellDef::DamageType; untyped: its element's) */
 	static ERDDamageType SpellType29(const struct FRDSpellDef* S);
+	// ---- the list of 2026-12-17, PR 17 (RDList29w.cpp, RDList29w.h): the blunt weapons
+	/** the weapon she draws (SelectWeapon): a flail's chain and head on her URDFlail29Component (made the first time), else none */
+	void UpdateFlail29(const FRDWeaponDef& W);
+	/** tests: the flail's records from now on (its greatest lag and stretch) */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List29") void MarkFlail29();
+	/** tests: the flail drawn: {links, the head's greatest distance from where a rigid chain would hold it (cm) since MarkFlail29, the
+	 *  chain's greatest stretch of a link's pitch (cm) since then, the head's height under the chain's top now (cm), shown (1 / 0),
+	 *  the swing on (rd.Flail29: 1 / 0), the least and the greatest angle between the chain and the haft since then (degrees)};
+	 *  none drawn: empty */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List29") TArray<float> GetFlail29Stats() const;
+	/** tests: the flail's head now (world); zero when none */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List29") FVector GetFlailHead29() const;
 	/** tests: her doubled blows, the Echo slash's echoes, the slashes' kills (Rally, Soulfire) */
 	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List11") int32 CritsDealt = 0;
 	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List11") TMap<FName, int32> CursesCast;
@@ -1026,9 +1039,12 @@ public:
 	{
 		return FString::Printf(TEXT("%d|%.1f|%.2f"), FallsHurt, LastFallDrop, LastFallDamage);
 	}
+	/** (the list of 2026-12-17, PR 5's test: a teleport is no fall) she was put somewhere: the fall under way, if any, starts where she is now */
+	void ForgetFall() { bInAir = false; AirTopZ = 0.f; bFallZSeen29 = false; }
 private:
 	bool bInAir = false;
 	float AirTopZ = 0.f, LastFallDrop = 0.f, LastFallDamage = 0.f;
+	float LastFallZ29 = 0.f; bool bFallZSeen29 = false;
 	int32 FallsHurt = 0;
 	void TickFallDamage();
 	FName SlashWith;

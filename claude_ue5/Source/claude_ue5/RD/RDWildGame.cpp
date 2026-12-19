@@ -25,6 +25,7 @@
 #include "ImageUtils.h"
 #include "Misc/FileHelper.h"
 #include "HAL/PlatformTime.h"
+#include "Misc/ScopeExit.h"
 #include "RenderTimer.h"
 #include "DynamicRHI.h"
 
@@ -94,6 +95,9 @@ void ARDDungeonGenerator::StartWild()
 	// (the list of 2026-12-14's PR 10 (RDList28h.cpp): the landmarks' sites the world's own, from the open lands' biomes and the regions' kinds)
 	const TArray<FString> LmBiomes = WildLandmarkBiomes, LmLines = RegionLandmarkLines15;
 	const bool bLavaW29 = RDLava29Switch() != 0;          // (the list of 2026-12-17, PR 13a: the lava rivers and pools, read as the world is made)
+	W->bMarsh29 = RDWildMarsh29Switch() != 0;          // (the list of 2026-12-17, PR 11: the marshes' pools, the world's version 8, RDList29j.cpp)
+	WildMarsh29Made29 = W->bMarsh29 ? 1 : 0;          // (its review: the save's world version as the world was made, WildWorldVersion29)
+	WildLava29Made29 = bLavaW29 ? 1 : 0;          // (the save's world version as the world was made: lava as the pools, WildWorldVersion29)
 	WildStream->Init = Async(EAsyncExecution::Thread, [W, Biomes, Seed, Pois, Fill, bPortSea, bTerr15, bLavaW29, Sites, SFill, Scen, NFill, Chans, LmBiomes, LmLines]()
 	{
 		RDWildLandmarks28Set(*W, LmBiomes, LmLines);
@@ -139,8 +143,9 @@ void ARDDungeonGenerator::TickWild(float Dt, APlayerController* PC)
 	TickWildLoad();
 	TickWildFarms();
 	TickWildSigns14();          // (the list of 2026-11-16's fourteenth phase: the roads' signs near her)
+	TickEdge29();          // (the list of 2026-12-17, PR 6: the town's ground eased into the wilds' outside its wall, RDList29e.cpp)
 	APawn* P = PC ? PC->GetPawn() : nullptr;
-	if (!P) return;
+	if (!P) { ReleaseWildLava29(); return; }          // (the list of 2026-12-17, PR 13a (PR #290's review): no lava's lights or ribbons left on while nothing ticks them)
 	TickWildRunSpeed(P);          // (the list of 2026-11-07: rd.WildRunSpeed)
 	TickWildSelfTest(P);          // (the TODO sweep of 2026-11-14: the packaged game's -RDWildTest)
 	const FVector L = P->GetActorLocation();
@@ -157,7 +162,9 @@ void ARDDungeonGenerator::TickWild(float Dt, APlayerController* PC)
 			WildKept.Remove(It->Key); It.RemoveCurrent(); ++WildDropped;
 		}
 	}
-	// ---- the missing ones asked for, nearest first
+	// ---- the missing ones asked for, nearest first; none while the marshes' flip waits for the jobs in flight (the list of 2026-12-17, PR 11's
+	// review: TryFlipMarsh29, which drops every chunk and makes those round her again once it is done)
+	const bool bAsk29 = TryFlipMarsh29();
 	auto Making = [this](const FIntPoint& C) { for (const FWildBuild& B : WildBuilding) if (B.D.IsValid() && B.D->Coord == C) return true; return false; };
 	TTuple<double, FIntPoint> Want[256]; int32 Nw = 0;
 	const int32 I0 = FMath::FloorToInt((Xm - WildActiveM) / Cm), I1 = FMath::FloorToInt((Xm + WildActiveM) / Cm);
@@ -172,7 +179,7 @@ void ARDDungeonGenerator::TickWild(float Dt, APlayerController* PC)
 			Want[Nw++] = MakeTuple(FMath::Square(Cx - Xm) + FMath::Square(Cy - Ym), C);
 		}
 	Algo::Sort(TArrayView<TTuple<double, FIntPoint>>(Want, Nw), [](const auto& A, const auto& B) { return A.template Get<0>() < B.template Get<0>(); });
-	for (int32 K = 0; K < Nw && WildInFlight.Num() < WildMaxInFlight; ++K) AskWildChunk(Want[K].Get<1>());
+	for (int32 K = 0; bAsk29 && K < Nw && WildInFlight.Num() < WildMaxInFlight; ++K) AskWildChunk(Want[K].Get<1>());
 	// ---- the computed ones made, within the frame's budget: in steps (2026-11-07: a chunk made in one go took 45 to 72 ms of
 	// a frame), the ones begun first, nearest first; at least one step a frame
 	const double T0 = FPlatformTime::Seconds();
@@ -194,6 +201,7 @@ void ARDDungeonGenerator::TickWild(float Dt, APlayerController* PC)
 		FWildBuild B; B.D = D; WildBuilding.Add(MoveTemp(B));
 	}
 	if (WildRegridDone16.Num() > 0 && Steps == 0) { const TSharedPtr<FRDWChunkData, ESPMode::ThreadSafe> Rd = WildRegridDone16[0]; WildRegridDone16.RemoveAt(0); ApplyWildRegrid16(*Rd); ++Steps; }
+	TickWildSeat29();          // (the list of 2026-12-17, PR 3's review (RDList29b.cpp): the far plants' seats, rd.Float29SeatMs of a frame)
 	if (WildBuilding.Num() > 0 && (Steps == 0 || Spent() <= WildBuildBudgetMs))
 	{
 		// (those begun first; of the rest the nearest)
@@ -453,6 +461,7 @@ bool ARDDungeonGenerator::StepWildBuild(FWildBuild& B)
 					true, false);
 			}
 		C->bMaking = false;
+		SeatWildPlants29(C, D->bPutOn);          // (the list of 2026-12-17, PR 3 (RDList29b.cpp): made far, its plants on its coarse ground; queued, at once where she is put)
 		++WildBuilt;
 		bDone = true;
 	}
@@ -505,10 +514,13 @@ void ARDDungeonGenerator::SetWildNear(ARDWildChunk* C, bool bNear)
 	C->bCollisionOn = bNear;
 	if (!bNear)
 	{
+		WildLogs29(C, false);          // (the list of 2026-12-17, PR 3 (RDList29b.cpp): its logs' collision off, their boxes gone)
 		for (UHierarchicalInstancedStaticMeshComponent* H : C->NearFoliage) if (H) H->DestroyComponent();
 		C->NearFoliage.Reset();
 		return;
 	}
+	// (PR 3: its logs and big branches solid near her, the near plants' too once they are made below)
+	ON_SCOPE_EXIT { WildLogs29(C, true); };
 	const TSharedPtr<FRDWChunkData, ESPMode::ThreadSafe>* K = WildKept.Find(C->Coord);
 	if (!K || !K->IsValid()) return;
 	TMap<UStaticMesh*, UHierarchicalInstancedStaticMeshComponent*> ByMesh;
@@ -790,6 +802,7 @@ bool ARDDungeonGenerator::WildPutHer(float Xm, float Ym)
 	}
 	P->SetActorLocation(FVector(Xm * 100.0, Ym * 100.0, Z + 120.f), false, nullptr, ETeleportType::TeleportPhysics);
 	if (ACharacter* Ch = Cast<ACharacter>(P)) Ch->GetCharacterMovement()->StopMovementImmediately();
+	if (PlayerCombat) PlayerCombat->ForgetFall();          // (a put is no fall: list 29 PR 5's test)
 	LastSafeSpot = P->GetActorLocation(); bHasSafeSpot = true;
 	return true;
 }
@@ -800,6 +813,7 @@ void ARDDungeonGenerator::WildDropAll()
 	for (auto& Kv : WildChunks) if (Kv.Value) Kv.Value->Destroy();
 	DropWildSigns14();
 	DropWaystonesAndPosts15();          // (the list of 2026-11-20's sixteenth phase: the waystones and crossroads posts laid (PR #108's review))
+	ReleaseWildLava29();          // (the list of 2026-12-17, PR 13a (PR #290's review): the lava's ribbons and lights with the chunks they lay on)
 	WildDropped += WildChunks.Num();
 	WildChunks.Reset(); WildKept.Reset(); WildBuilding.Reset();
 }

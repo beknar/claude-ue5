@@ -1,0 +1,1189 @@
+{
+ "tag": "h29a",
+ "plan": [
+  "maptp29",
+  "croft29",
+  "witness29",
+  "steps29"
+ ],
+ "level": "brokenspire",
+ "steps": [
+  {
+   "step": "maptp29",
+   "ok": false,
+   "failed": [
+    "waystone_drawn",
+    "landmark_drawn",
+    "village_drawn",
+    "abandoned_camp_drawn",
+    "lost_body_drawn",
+    "monster_nest_drawn"
+   ],
+   "console": {
+    "tower": {
+     "name": "Broken Tower",
+     "want_m": [
+      4177,
+      -1450
+     ],
+     "tp": "tower|Broken Tower|4177.1|-1449.9|4166.7|-1425.3|1|1|0",
+     "landing": {
+      "at_m": [
+       4166.7,
+       -1425.3
+      ],
+      "off_m": 26.8,
+      "water": 0,
+      "swimming": false,
+      "feet_over_ground_m": 0.03,
+      "feet_over_model_m": 0.03,
+      "rise_3m": 0.59
+     },
+     "bad": [],
+     "outside_foot": true
+    },
+    "lookout": {
+     "name": "Grey Lookout",
+     "want_m": [
+      6758,
+      -3328
+     ],
+     "tp": "lookout|Grey Lookout|6758.5|-3328.2|6748.8|-3321.1|1|1|0",
+     "landing": {
+      "at_m": [
+       6748.8,
+       -3321.1
+      ],
+      "off_m": 11.5,
+      "water": 0,
+      "swimming": false,
+      "feet_over_ground_m": 0.03,
+      "feet_over_model_m": 0.03,
+      "rise_3m": 0.83
+     },
+     "bad": []
+    },
+    "waystone": {
+     "name": "Dawn Waystone",
+     "want_m": [
+      2802,
+      -2928
+     ],
+     "tp": "waystone|Dawn Waystone|2801.5|-2928.0|2807.5|-2928.6|1|1|0",
+     "landing": {
+      "at_m": [
+       2807.5,
+       -2928.6
+      ],
+      "off_m": 5.5,
+      "water": 0,
+      "swimming": false,
+      "feet_over_ground_m": 0.03,
+      "feet_over_model_m": 0.05,
+      "rise_3m": 0.76
+     },
+     "bad": []
+    }
+   },
+   "kinds": {
+    "cave": {
+     "want": [
+      "the cave beneath the broken tower",
+      4167,
+      -1425
+     ],
+     "drawn": true,
+     "mark": [
+      "the cave beneath the broken tower",
+      4166.7,
+      -1425.3
+     ],
+     "click": "teleported to cave the cave beneath the broken tower 416669 -142528",
+     "teleports": 1,
+     "tp": "cave|the cave beneath the broken tower|4166.7|-1425.3|4166.7|-1425.3|1|1|0",
+     "taken_kind": "cave",
+     "landing": {
+      "at_m": [
+       4166.7,
+       -1425.3
+      ],
+      "off_m": 0.0,
+      "water": 0,
+      "swimming": false,
+      "feet_over_ground_m": 0.03,
+      "feet_over_model_m": 0.03,
+      "rise_3m": 0.59
+     },
+     "bad": []
+    },
+    "lookout": {
+     "want": [
+      "Grey Lookout",
+      6758,
+      -3328
+     ],
+     "drawn": true,
+     "mark": [
+      "Grey Lookout",
+      6758.5,
+      -3328.2
+     ],
+     "click": "teleported to lookout Grey Lookout 674879 -332111",
+     "teleports": 1,
+     "tp": "lookout|Grey Lookout|6758.5|-3328.2|6748.8|-3321.1|1|1|0",
+     "taken_kind": "lookout",
+     "landing": {
+      "at_m": [
+       6748.8,
+       -3321.1
+      ],
+      "off_m": 12.0,
+      "water": 0,
+      "swimming": false,
+      "feet_over_ground_m": 0.03,
+      "feet_over_model_m": 0.03,
+      "rise_3m": 0.83
+     },
+     "bad": []
+    },
+    "waystone": {
+     "want": [
+      "Dawn Waystone",
+      2802,
+      -2928
+     ],
+     "drawn": false
+    },
+    "landmark": {
+     "want": [
+      "Beacon Stone",
+      11630,
+      -2098
+     ],
+     "drawn": false
+    },
+    "village": {
+     "want": [
+      "Oakwell",
+      5428,
+      -2370
+     ],
+     "drawn": false
+    },
+    "abandoned_camp": {
+     "want": [
+      "Abandoned camp",
+      3683,
+      -1388
+     ],
+     "drawn": false
+    },
+    "lost_body": {
+     "want": [
+      "A body clutching a map",
+      3730,
+      -1621
+     ],
+     "drawn": false
+    },
+    "monster_nest": {
+     "want": [
+      "Monster nest",
+      3798,
+      -1241
+     ],
+     "drawn": false
+    },
+    "ruined_wall": {
+     "want": [
+      "Ruined wall",
+      3719,
+      -999
+     ],
+     "drawn": true,
+     "mark": [
+      "Ruined wall",
+      3718.8,
+      -999.0
+     ],
+     "click": "teleported to ruined_wall Ruined wall 373627 -101242",
+     "teleports": 1,
+     "tp": "ruined_wall|Ruined wall|3718.8|-999.0|3736.3|-1012.4|1|1|0",
+     "taken_kind": "ruined_wall",
+     "landing": {
+      "at_m": [
+       3736.3,
+       -1012.4
+      ],
+      "off_m": 22.0,
+      "water": 0,
+      "swimming": false,
+      "feet_over_ground_m": 0.02,
+      "feet_over_model_m": 0.02,
+      "rise_3m": 0.17
+     },
+     "bad": []
+    },
+    "grave": {
+     "want": [
+      "Lonely grave",
+      3675,
+      -1614
+     ],
+     "drawn": true,
+     "mark": [
+      "Lonely grave",
+      3675.3,
+      -1613.7
+     ],
+     "click": "teleported to grave Lonely grave 367750 -159186",
+     "teleports": 1,
+     "tp": "grave|Lonely grave|3675.3|-1613.7|3677.5|-1591.9|1|1|0",
+     "taken_kind": "grave",
+     "landing": {
+      "at_m": [
+       3677.5,
+       -1591.9
+      ],
+      "off_m": 22.0,
+      "water": 0,
+      "swimming": false,
+      "feet_over_ground_m": 0.03,
+      "feet_over_model_m": 0.03,
+      "rise_3m": 0.48
+     },
+     "bad": []
+    },
+    "lair": {
+     "want": [
+      "The Mill Road Den",
+      1861,
+      152
+     ],
+     "drawn": true,
+     "mark": [
+      "The Mill Road Den",
+      1861.0,
+      152.2
+     ],
+     "click": "teleported to lair The Mill Road Den 187690 13699",
+     "teleports": 1,
+     "tp": "lair|The Mill Road Den|1861.0|152.2|1876.9|137.0|1|1|0",
+     "taken_kind": "lair",
+     "landing": {
+      "at_m": [
+       1876.9,
+       137.0
+      ],
+      "off_m": 22.0,
+      "water": 0,
+      "swimming": false,
+      "feet_over_ground_m": 0.02,
+      "feet_over_model_m": 0.02,
+      "rise_3m": 0.29
+     },
+     "bad": []
+    },
+    "house": {
+     "want": [
+      "Garrick's Cottage",
+      3191,
+      -4400
+     ],
+     "drawn": true,
+     "mark": [
+      "Garrick's Cottage",
+      3190.5,
+      -4400.1
+     ],
+     "click": "teleported to house Garrick's Cottage 318441 -437894",
+     "teleports": 1,
+     "tp": "house|Garrick's Cottage|3190.5|-4400.1|3184.4|-4378.9|1|1|0",
+     "taken_kind": "house",
+     "landing": {
+      "at_m": [
+       3184.4,
+       -4378.9
+      ],
+      "off_m": 22.0,
+      "water": 0,
+      "swimming": false,
+      "feet_over_ground_m": 0.02,
+      "feet_over_model_m": 0.02,
+      "rise_3m": 0.21
+     },
+     "bad": []
+    },
+    "herb_patch": {
+     "want": [
+      "Herb patch",
+      3815,
+      -1398
+     ],
+     "drawn": true,
+     "mark": [
+      "Herb patch",
+      3815.3,
+      -1398.0
+     ],
+     "click": "teleported to herb_patch Herb patch 381077 -141954",
+     "teleports": 1,
+     "tp": "herb_patch|Herb patch|3815.3|-1398.0|3810.8|-1419.5|1|1|0",
+     "taken_kind": "herb_patch",
+     "landing": {
+      "at_m": [
+       3810.8,
+       -1419.5
+      ],
+      "off_m": 22.0,
+      "water": 0,
+      "swimming": false,
+      "feet_over_ground_m": 0.02,
+      "feet_over_model_m": 0.02,
+      "rise_3m": 0.25
+     },
+     "bad": []
+    },
+    "ruins": {
+     "want": [
+      "The Old Watchtower",
+      2471,
+      -2107
+     ],
+     "drawn": true,
+     "mark": [
+      "The Old Watchtower",
+      2471.4,
+      -2106.8
+     ],
+     "click": "teleported to ruins The Old Watchtower 249093 -209672",
+     "teleports": 1,
+     "tp": "ruins|The Old Watchtower|2471.4|-2106.8|2490.9|-2096.7|1|1|0",
+     "taken_kind": "ruins",
+     "landing": {
+      "at_m": [
+       2490.9,
+       -2096.7
+      ],
+      "off_m": 22.0,
+      "water": 0,
+      "swimming": false,
+      "feet_over_ground_m": 0.02,
+      "feet_over_model_m": 0.02,
+      "rise_3m": 0.24
+     },
+     "bad": []
+    }
+   },
+   "falls": [],
+   "listing_s": 1.95,
+   "listing": {
+    "n": 7300,
+    "kinds": {
+     "abandoned_camp": 809,
+     "ambush_point": 5,
+     "broken_wagon": 3,
+     "camp": 105,
+     "cave": 281,
+     "city": 4,
+     "grave": 464,
+     "great_ruin": 71,
+     "herb_patch": 127,
+     "house": 134,
+     "lair": 145,
+     "landmark": 16,
+     "lookout": 10,
+     "lost_body": 669,
+     "milestone": 4,
+     "monster_nest": 543,
+     "ritual": 99,
+     "ruined_wall": 477,
+     "ruins": 126,
+     "spawn": 126,
+     "standing_stones": 83,
+     "tower": 121,
+     "town": 2,
+     "village": 2869,
+     "wayshrine": 3,
+     "waystone": 4
+    }
+   },
+   "tower_laid": "on|417713|-144985|4699",
+   "towers_found": [
+    "0|-1|4177|-1450|1"
+   ],
+   "away_m": [
+    6177,
+    -1450
+   ],
+   "hover": {
+    "mark": "tower|Broken Tower|4177.1|-1449.9",
+    "line": "rd.MapTeleport: click to teleport to Broken Tower (tower, 2.0 km)",
+    "in_view": [
+     {
+      "kind": "tower",
+      "name": "Broken Tower",
+      "x": 4177.1,
+      "y": -1449.9,
+      "reach": 29.7,
+      "sx": 627.5,
+      "sy": 373.8
+     },
+     {
+      "kind": "tower",
+      "name": "Broken Tower",
+      "x": 4177.1,
+      "y": -1449.9,
+      "reach": 29.7,
+      "sx": 627.5,
+      "sy": 373.8
+     }
+    ],
+    "shot": true
+   },
+   "old": {
+    "mark": "",
+    "found_hover": "",
+    "line_drawn": "",
+    "shot": true,
+    "click": {
+     "click": "refused: reveal the map first (rd.RevealMap)",
+     "teleports": 0,
+     "tp": ""
+    },
+    "moved_m": 0.0,
+    "revealed_click": {
+     "click": "teleported 417700 -145000",
+     "teleports": 1,
+     "tp": ""
+    },
+    "revealed_landing": {
+     "at_m": [
+      4188.1,
+      -1471.5
+     ],
+     "off_m": 24.2,
+     "water": 0,
+     "swimming": false,
+     "feet_over_ground_m": 0.02,
+     "feet_over_model_m": 0.03,
+     "rise_3m": 0.44
+    },
+    "revealed_inside_foot": false
+   },
+   "tower_click": {
+    "click": "teleported to tower Broken Tower 416669 -142528",
+    "teleports": 1,
+    "tp": "tower|Broken Tower|4177.1|-1449.9|4166.7|-1425.3|1|1|0",
+    "landing": {
+     "at_m": [
+      4166.7,
+      -1425.3
+     ],
+     "off_m": 26.8,
+     "water": 0,
+     "swimming": false,
+     "feet_over_ground_m": 0.03,
+     "feet_over_model_m": 0.03,
+     "rise_3m": 0.59
+    },
+    "bad": [],
+    "outside_foot": true,
+    "laid": "on|417713|-144985|4699",
+    "shot": true
+   },
+   "kinds_present": [
+    "cave",
+    "lookout",
+    "waystone",
+    "landmark",
+    "village",
+    "abandoned_camp",
+    "lost_body",
+    "monster_nest",
+    "ruined_wall",
+    "grave",
+    "lair",
+    "house",
+    "herb_patch",
+    "ruins",
+    "spawn",
+    "camp",
+    "ritual",
+    "standing_stones",
+    "great_ruin",
+    "ambush_point",
+    "milestone",
+    "broken_wagon",
+    "wayshrine"
+   ],
+   "bare_m": [
+    3241,
+    -3396
+   ],
+   "bare_unrevealed": {
+    "click": "refused: reveal the map first (rd.RevealMap)",
+    "teleports": 0,
+    "tp": "",
+    "moved_m": 0.0
+   },
+   "bare_revealed": {
+    "click": "teleported 324093 -339575",
+    "teleports": 1,
+    "tp": "",
+    "landing": {
+     "at_m": [
+      3240.9,
+      -3395.8
+     ],
+     "off_m": 0.0,
+     "water": 0,
+     "swimming": false,
+     "feet_over_ground_m": 0.02,
+     "feet_over_model_m": 0.01,
+     "rise_3m": 0.25
+    },
+    "bad": []
+   }
+  },
+  {
+   "step": "croft29",
+   "ok": false,
+   "crofts": [
+    {
+     "id": 268435459,
+     "at_m": [
+      237,
+      1543
+     ],
+     "design": 2,
+     "design_name": "ell-03",
+     "rebuilt_0": true,
+     "buildings": [
+      "house:Stone",
+      "barn:Thatch",
+      "coop:Timber"
+     ],
+     "count_0": {
+      "pieces": 252,
+      "kit": 184,
+      "floating_kit": 0,
+      "thatch_outside": 0,
+      "yard_hanging": 1,
+      "other_unheld": 0,
+      "floating_names": [],
+      "thatch_names": [],
+      "yard_names": [
+       "yard:hay:SM_Hay@22594,152679 b-488 g-580..-561 h91"
+      ],
+      "other_names": []
+     },
+     "rebuilt_1": true,
+     "count_1": {
+      "pieces": 252,
+      "kit": 184,
+      "floating_kit": 0,
+      "thatch_outside": 0,
+      "yard_hanging": 1,
+      "other_unheld": 0,
+      "floating_names": [],
+      "thatch_names": [],
+      "yard_names": [
+       "yard:hay:SM_Hay@22594,152679 b-488 g-580..-561 h91"
+      ],
+      "other_names": []
+     }
+    },
+    {
+     "id": 268440571,
+     "at_m": [
+      1978,
+      -1750
+     ],
+     "design": 34,
+     "design_name": "compact-35",
+     "rebuilt_0": true,
+     "buildings": [
+      "house:Stone",
+      "barn:Timber",
+      "coop:Thatch"
+     ],
+     "count_0": {
+      "pieces": 291,
+      "kit": 217,
+      "floating_kit": 0,
+      "thatch_outside": 0,
+      "yard_hanging": 2,
+      "other_unheld": 0,
+      "floating_names": [],
+      "thatch_names": [],
+      "yard_names": [
+       "yard:hay:SM_Hay@195986,-174236 b-2 g-105..-81 h103",
+       "yard:hay:SM_Hay@196512,-173938 b-2 g-73..-33 h71"
+      ],
+      "other_names": []
+     },
+     "rebuilt_1": true,
+     "count_1": {
+      "pieces": 291,
+      "kit": 217,
+      "floating_kit": 0,
+      "thatch_outside": 0,
+      "yard_hanging": 2,
+      "other_unheld": 0,
+      "floating_names": [],
+      "thatch_names": [],
+      "yard_names": [
+       "yard:hay:SM_Hay@195986,-174236 b-2 g-105..-81 h103",
+       "yard:hay:SM_Hay@196512,-173938 b-2 g-73..-33 h71"
+      ],
+      "other_names": []
+     }
+    }
+   ],
+   "found": 2,
+   "shown": "shown",
+   "failed": [
+    "nothing_floats_1"
+   ]
+  },
+  {
+   "step": "witness29",
+   "ok": true,
+   "failed": [],
+   "modes": {
+    "immersive": {
+     "sleeper_indoors": true,
+     "box_up": false,
+     "sleeper_up": false,
+     "game_walls": 2,
+     "on": {
+      "rule": 1,
+      "sleeper": {
+       "title": "farmer of Odric's Croft",
+       "indoors": true,
+       "in_bed": true,
+       "d3_m": 26.82,
+       "d3_raw_m": 26.82,
+       "z": -27,
+       "box_z": -185
+      },
+      "game_pick": {
+       "heard": false,
+       "walls": -1,
+       "dist_m": 26.83,
+       "reach_m": 3.0,
+       "rule": 1
+      },
+      "game_break": {
+       "heard": false,
+       "walls": 2,
+       "dist_m": 26.83,
+       "reach_m": 0.0,
+       "rule": 1
+      },
+      "reset_pick": true,
+      "pick_prompt": "pick the lock of the crate",
+      "pick_f": "pick",
+      "picked": 1,
+      "pick_heard": 0,
+      "pick_seen": 0,
+      "after_pick": {
+       "found": true,
+       "hostile": false,
+       "by": ""
+      },
+      "reset_break": true,
+      "sleeper_before_break": {
+       "indoors": true,
+       "d3_m": 26.82
+      },
+      "break_prompt": "break the lock of the crate",
+      "break_f": "break",
+      "broken": 1,
+      "break_heard": 1,
+      "break_seen": 0,
+      "after_break": {
+       "found": true,
+       "hostile": false,
+       "by": ""
+      }
+     },
+     "off": {
+      "rule": 0,
+      "sleeper": {
+       "title": "farmer of Odric's Croft",
+       "indoors": true,
+       "in_bed": true,
+       "d3_m": 26.82,
+       "d3_raw_m": 26.82,
+       "z": -27,
+       "box_z": -185
+      },
+      "game_pick": {
+       "heard": true,
+       "walls": -1,
+       "dist_m": 26.83,
+       "reach_m": 30.0,
+       "rule": 0
+      },
+      "game_break": {
+       "heard": true,
+       "walls": 2,
+       "dist_m": 26.83,
+       "reach_m": 30.0,
+       "rule": 0
+      },
+      "reset_pick": true,
+      "pick_prompt": "pick the lock of the crate",
+      "pick_f": "pick",
+      "picked": 1,
+      "pick_heard": 3,
+      "pick_seen": 0,
+      "after_pick": {
+       "found": true,
+       "hostile": true,
+       "by": "heard"
+      },
+      "reset_break": true,
+      "sleeper_before_break": {
+       "indoors": true,
+       "d3_m": 26.82
+      },
+      "break_prompt": "break the lock of the crate",
+      "break_f": "break",
+      "broken": 1,
+      "break_heard": 3,
+      "break_seen": 0,
+      "after_break": {
+       "found": true,
+       "hostile": true,
+       "by": "heard"
+      }
+     },
+     "open": {
+      "door": {
+       "x": 17049.0,
+       "y": -58751.0,
+       "z": -186.0,
+       "alpha": 0.0,
+       "to": 0.0
+      },
+      "door_prompt": "open the door",
+      "door_f": "door",
+      "door_after": {
+       "alpha": 1.0,
+       "to": 1.0
+      },
+      "tried": 744,
+      "spot": {
+       "d3_m": 8.04,
+       "game": {
+        "heard": true,
+        "walls": 0,
+        "dist_m": 8.04,
+        "reach_m": 30.0,
+        "rule": 1
+       }
+      },
+      "listener": "farmer of Odric's Croft",
+      "reset": true,
+      "prompt": "break the lock of the crate",
+      "f": "break",
+      "broken": 1,
+      "heard": 2,
+      "seen": 0,
+      "after": {
+       "found": true,
+       "hostile": true,
+       "by": "heard"
+      },
+      "listener_d3_m": 8.04
+     },
+     "off_case": "SHOWN"
+    },
+    "closed": {
+     "sleeper_indoors": true,
+     "box_up": true,
+     "sleeper_up": true,
+     "game_walls": 2,
+     "on": {
+      "rule": 1,
+      "sleeper": {
+       "title": "farmer of Odric's Croft",
+       "indoors": true,
+       "in_bed": true,
+       "d3_m": 26.82,
+       "d3_raw_m": 26.82,
+       "z": 1999969,
+       "box_z": 1999815
+      },
+      "game_pick": {
+       "heard": false,
+       "walls": -1,
+       "dist_m": 26.82,
+       "reach_m": 3.0,
+       "rule": 1
+      },
+      "game_break": {
+       "heard": false,
+       "walls": 2,
+       "dist_m": 26.82,
+       "reach_m": 0.0,
+       "rule": 1
+      },
+      "reset_pick": true,
+      "pick_prompt": "pick the lock of the crate",
+      "pick_f": "pick",
+      "picked": 1,
+      "pick_heard": 0,
+      "pick_seen": 0,
+      "after_pick": {
+       "found": true,
+       "hostile": false,
+       "by": ""
+      },
+      "reset_break": true,
+      "sleeper_before_break": {
+       "indoors": true,
+       "d3_m": 26.82
+      },
+      "break_prompt": "break the lock of the crate",
+      "break_f": "break",
+      "broken": 1,
+      "break_heard": 1,
+      "break_seen": 0,
+      "after_break": {
+       "found": true,
+       "hostile": false,
+       "by": ""
+      }
+     },
+     "off": {
+      "rule": 0,
+      "sleeper": {
+       "title": "farmer of Odric's Croft",
+       "indoors": true,
+       "in_bed": true,
+       "d3_m": 26.82,
+       "d3_raw_m": 26.82,
+       "z": 1999969,
+       "box_z": 1999815
+      },
+      "game_pick": {
+       "heard": true,
+       "walls": -1,
+       "dist_m": 26.82,
+       "reach_m": 30.0,
+       "rule": 0
+      },
+      "game_break": {
+       "heard": true,
+       "walls": 2,
+       "dist_m": 26.82,
+       "reach_m": 30.0,
+       "rule": 0
+      },
+      "reset_pick": true,
+      "pick_prompt": "pick the lock of the crate",
+      "pick_f": "pick",
+      "picked": 1,
+      "pick_heard": 2,
+      "pick_seen": 0,
+      "after_pick": {
+       "found": true,
+       "hostile": true,
+       "by": "heard"
+      },
+      "reset_break": true,
+      "sleeper_before_break": {
+       "indoors": true,
+       "d3_m": 26.82
+      },
+      "break_prompt": "break the lock of the crate",
+      "break_f": "break",
+      "broken": 1,
+      "break_heard": 2,
+      "break_seen": 0,
+      "after_break": {
+       "found": true,
+       "hostile": true,
+       "by": "heard"
+      }
+     },
+     "open": {
+      "door": {
+       "x": 17049.0,
+       "y": -58751.0,
+       "z": -186.0,
+       "alpha": 0.0,
+       "to": 0.0
+      },
+      "door_prompt": "open the door",
+      "door_f": "door",
+      "door_after": {
+       "alpha": 1.0,
+       "to": 1.0
+      },
+      "tried": 715,
+      "spot": {
+       "d3_m": 8.85,
+       "game": {
+        "heard": true,
+        "walls": 0,
+        "dist_m": 8.85,
+        "reach_m": 30.0,
+        "rule": 1
+       }
+      },
+      "listener": "farmer of Odric's Croft",
+      "reset": true,
+      "prompt": "break the lock of the crate",
+      "f": "break",
+      "broken": 1,
+      "heard": 2,
+      "seen": 0,
+      "after": {
+       "found": true,
+       "hostile": true,
+       "by": "heard"
+      },
+      "listener_d3_m": 7.95
+     },
+     "off_case": "SHOWN"
+    }
+   },
+   "pair": {
+    "box": {
+     "kind": "crate",
+     "x": 17245.0,
+     "y": -58424.0,
+     "z": -185.0,
+     "alpha": 0.0,
+     "looted": false,
+     "key": 1133871496969,
+     "locked": true
+    },
+    "sleeper": "farmer of Odric's Croft",
+    "d3_m": 26.82,
+    "walls": 2
+   },
+   "farm": 268436478
+  },
+  {
+   "step": "steps29",
+   "ok": false,
+   "failed": [
+    "rd.Steps29 0: no sample inside a step cube (the fault NOT SHOWN)"
+   ],
+   "runs": {
+    "1": {
+     "steps": 6,
+     "flights": 1,
+     "head0": {
+      "on": 1,
+      "climbs": 0,
+      "ins": 0
+     },
+     "seconds": 22.7,
+     "samples": 1992,
+     "inside": 0,
+     "inside_samples": [],
+     "on_step_samples": 10,
+     "flights_foot_reached": [
+      0
+     ],
+     "flights_climbed": [
+      0
+     ],
+     "people": 3,
+     "indoors_end": 3,
+     "head1": {
+      "on": 1,
+      "climbs": 2,
+      "ins": 2
+     }
+    },
+    "0": {
+     "steps": 6,
+     "flights": 1,
+     "head0": {
+      "on": 0,
+      "climbs": 2,
+      "ins": 2
+     },
+     "seconds": 21.1,
+     "samples": 1838,
+     "inside": 0,
+     "inside_samples": [],
+     "on_step_samples": 0,
+     "flights_foot_reached": [
+      0
+     ],
+     "flights_climbed": [],
+     "people": 3,
+     "indoors_end": 3,
+     "head1": {
+      "on": 0,
+      "climbs": 2,
+      "ins": 2
+     }
+    }
+   },
+   "looked": [
+    [
+     "site",
+     "An abandoned village",
+     4,
+     1,
+     25
+    ],
+    [
+     "site",
+     "An abandoned village",
+     2,
+     1,
+     7
+    ],
+    [
+     "site",
+     "An abandoned village",
+     3,
+     1,
+     24
+    ],
+    [
+     "site",
+     "An abandoned village",
+     3,
+     1,
+     8
+    ],
+    [
+     "site",
+     "An abandoned village",
+     1,
+     1,
+     4
+    ],
+    [
+     "village",
+     "Windholt",
+     0,
+     50,
+     0
+    ],
+    [
+     "village",
+     "Redmere",
+     0,
+     27,
+     0
+    ],
+    [
+     "village",
+     "Ironholt",
+     0,
+     46,
+     0
+    ],
+    [
+     "village",
+     "Hawkmere",
+     0,
+     54,
+     0
+    ],
+    [
+     "village",
+     "Marshmere",
+     0,
+     42,
+     0
+    ],
+    [
+     "village",
+     "Hollowwick",
+     0,
+     33,
+     0
+    ],
+    [
+     "farmstead",
+     "Odric's Croft",
+     0,
+     3,
+     2
+    ],
+    [
+     "farmstead",
+     "Elsa's Holding",
+     0,
+     4,
+     0
+    ],
+    [
+     "farmstead",
+     "Garrick's Croft",
+     0,
+     4,
+     0
+    ],
+    [
+     "farmstead",
+     "Ilse's Farm",
+     0,
+     3,
+     0
+    ],
+    [
+     "farmstead",
+     "Tobin's Holding",
+     1,
+     3,
+     1
+    ],
+    [
+     "farmstead",
+     "Wynne's Holding",
+     1,
+     3,
+     6
+    ]
+   ],
+   "place": {
+    "kind": "farmstead",
+    "name": "Wynne's Holding",
+    "x": 1046.9,
+    "y": -132.3
+   },
+   "off_case": "NOT SHOWN"
+  }
+ ],
+ "windows_hidden": "claude_ue5 - Unreal Editor, Message Log",
+ "square_dyn_res_found": 1,
+ "shots": [
+  "wd_h29a_maptp29_hover_tower.png",
+  "wd_h29a_maptp29_hover_tower_old.png",
+  "wd_h29a_maptp29_tower_landed.png",
+  "wd_h29a_f29_croft5459_0_0.png",
+  "wd_h29a_f29_croft5459_0_1.png",
+  "wd_h29a_f29_croft5459_0_2.png",
+  "wd_h29a_f29_croft5459_0_3.png",
+  "wd_h29a_f29_croft5459_1_0.png",
+  "wd_h29a_f29_croft5459_1_1.png",
+  "wd_h29a_f29_croft5459_1_2.png",
+  "wd_h29a_f29_croft5459_1_3.png",
+  "wd_h29a_f29_croft571_0_0.png",
+  "wd_h29a_f29_croft571_0_1.png",
+  "wd_h29a_f29_croft571_0_2.png",
+  "wd_h29a_f29_croft571_0_3.png",
+  "wd_h29a_f29_croft571_1_0.png",
+  "wd_h29a_f29_croft571_1_1.png",
+  "wd_h29a_f29_croft571_1_2.png",
+  "wd_h29a_f29_croft571_1_3.png"
+ ],
+ "error": null,
+ "saves_put_back": 1,
+ "windows_shown_again": 2
+}

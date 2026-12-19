@@ -368,6 +368,17 @@ QUALITY_INTRO = ("Written {stamp} from the Shipping package's `-RDPerf` run (`pi
                  "them there); a place whose groups read 3/3/3 there was measured at Epic in both runs.")
 
 
+DUSK_PAIR = ("dusk29off", "Before", "rd.Dusk29 0 (as before)", "dusk29on", "Dusk29", "rd.Dusk29 1")
+DUSK_INTRO = ("Written {stamp} from the Shipping package's `-RDPerf` run (`pipeline/perf_mistward.ps1 -Dusk29 0|1 -Hours 7,11,17,18 -Clock "
+              "-Only square:Brokenspire -PlacesFrom <one places file>`, `RD/RDList16.cpp`, `RD/RDList29h.cpp`), the editor closed, full screen, "
+              "the same package run twice over the same places: **before** (`-RDDusk29=0`) and with **the dusk's rule** (`-RDDusk29=1`, the list "
+              "of 2026-12-17's PR 9: the low sun's virtual shadow cache kept steady while the day's clock turns it, the still clutter cached as "
+              "static shadow casters). Each square at 07:00, 11:00, 17:00 and 18:00 with the clock running while it is measured (the sun "
+              "turning four times a second, as in play), settled 20 s and measured until 15 s and 300 frames had passed (at most 45 s), clear "
+              "weather, her HUD hidden. FPS is the mean over the frames; p95 is the 95th percentile frame time in ms; GPU ms the engine's own "
+              "GPU time. Each place's `dusk29|` line says the sun's height, its turns and the frames the rule held.")
+
+
 LIST28_FLOOR = 0.9          # (docs/improvements28_plan.md: a dressed biome keeps 90 % of its frame rate before the list)
 
 
@@ -417,6 +428,8 @@ def main():
         new = closed_section(heading, files, DLSS_PAIR, DLSS_INTRO)
     elif heading.lower().startswith("list 27: lumen"):
         new = closed_section(heading, files, QUALITY_PAIR, QUALITY_INTRO)
+    elif heading.lower().startswith("list 29: the square at dawn"):
+        new = closed_section(heading, files, DUSK_PAIR, DUSK_INTRO)
     elif heading.lower().startswith("list 28"):
         new = list28_section(heading, files)
     else:

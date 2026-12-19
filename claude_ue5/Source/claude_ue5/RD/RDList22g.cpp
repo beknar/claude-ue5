@@ -526,9 +526,13 @@ void ARDDungeonGenerator::LayVillageWork22(ARDWildChunk* C, const FRDWildPlace& 
 		for (const ARDWildChunk::FHouse& Hs : C->Houses)
 		{
 			if (!Hs.bDoor15) continue;
-			const FVector2D Dd = FVector2D(Hs.DoorOut15) / 100.f - Q;
-			const float Ex = FMath::Max(FMath::Abs(FVector2D::DotProduct(Dd, Ux)) - HxM, 0.f), Ey = FMath::Max(FMath::Abs(FVector2D::DotProduct(Dd, Uy)) - HyM, 0.f);
-			Best = FMath::Min(Best, FMath::Sqrt(Ex * Ex + Ey * Ey));
+			// (the list of 2026-12-17, PR 4: the door's point and its household's walk point past its flight (the same with no flight))
+			for (const FVector& Dp : { Hs.DoorOut15, Hs.DoorFoot29.IsZero() ? Hs.DoorOut15 : Hs.DoorFoot29 })
+			{
+				const FVector2D Dd = FVector2D(Dp) / 100.f - Q;
+				const float Ex = FMath::Max(FMath::Abs(FVector2D::DotProduct(Dd, Ux)) - HxM, 0.f), Ey = FMath::Max(FMath::Abs(FVector2D::DotProduct(Dd, Uy)) - HyM, 0.f);
+				Best = FMath::Min(Best, FMath::Sqrt(Ex * Ex + Ey * Ey));
+			}
 		}
 		return Best;
 	};
@@ -1114,7 +1118,8 @@ void ARDDungeonGenerator::TickVillageWork22()
 				W.State = 3; W.Tries = 0;
 				if (!T->bWildIndoors) { TArray<FVector> Pts; if (L22Plan(*V, T->GetActorLocation(), T->WildDoorOut, Pts)) { for (FVector& Q : Pts) Q = GroundAt(Q); T->Path = Pts; T->Act = 0; } }
 			}
-			else if (!T->bWildIndoors && T->Path.Num() == 0 && FVector::Dist2D(T->GetActorLocation(), T->WildDoorOut) > 150.f && W.Tries < 3)
+			// (the list of 2026-12-17, PR 4: there at its door point or on its flight's top (RDList29c.cpp))
+			else if (!T->bWildIndoors && T->Path.Num() == 0 && !WildNearHomeDoor29(T) && W.Tries < 3)
 			{
 				++W.Tries; W.NextAt = Now + 1.f;
 				TArray<FVector> Pts; if (L22Plan(*V, T->GetActorLocation(), T->WildDoorOut, Pts)) { for (FVector& Q : Pts) Q = GroundAt(Q); T->Path = Pts; T->Act = 0; }

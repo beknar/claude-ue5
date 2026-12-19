@@ -49,6 +49,9 @@ UStaticMeshComponent* ARDDungeonGenerator::LayWildPiece(ARDWildChunk* C, const F
 	if (bFar) { Sm->SetCachedMaxDrawDistance(0.f); Sm->bNeverDistanceCull = true; }          // (a landmark: seen from the chunks' whole reach)
 	Sm->RegisterComponent();
 	C->PlaceProps.Add(Sm);
+	// (the list of 2026-12-17, PR 3 (RDList29b.cpp): a big branch or log laid without collision made solid to pawns (rd.Logs29))
+	extern void RDLogs29Piece(UStaticMeshComponent*, const FString&, bool);
+	RDLogs29Piece(Sm, Prefix, bCollide);
 	// (the list of 2026-11-10: a house with its doors and its inside, RDWild10.cpp)
 	FitWildHouse(C, Sm, HashCombine(GetTypeHash(FIntPoint(FMath::RoundToInt(At.X), FMath::RoundToInt(At.Y))), 0x4B0Bu));
 	return Sm;
@@ -393,6 +396,12 @@ void ARDDungeonGenerator::SpawnWildMonsters(ARDWildChunk* C, const FRDWildPlace&
 				At = FVector(Cover->At.X * 100.0 + FMath::Cos(A2) * D2, Cover->At.Y * 100.0 + FMath::Sin(A2) * D2, 0.0);
 				At.Z = WildGroundZ(At) + Def.CapsuleHalfHeight + 10.f;
 			}
+		// (the list of 2026-12-17, PR 13a (PR #290's review): never in a lava river or pool: moved to the nearest dry ground, or not laid)
+		if (LavaAtCm29(At, 100.f))
+		{
+			if (!LavaClearCm29(At, 100.f)) continue;
+			At.Z = WildGroundZ(FVector(At.X, At.Y, 0.0)) + Def.CapsuleHalfHeight + 10.f;
+		}
 		FActorSpawnParameters Sp; Sp.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AdjustIfPossibleButAlwaysSpawn;
 		ARDMonster* M = GetWorld()->SpawnActor<ARDMonster>(ARDMonster::StaticClass(), FTransform(FRotator(0, Yaw, 0), At), Sp);
 		if (!M) continue;
