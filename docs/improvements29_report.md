@@ -48,8 +48,8 @@ The test rounds play in the editor in a 1280 x 720 window of its own (`-Light`);
 ## The package
 
 The Shipping package with a full cook (`869` first) built with no cook errors: 39,829 MB in `builds\list29`. Its cook named
-the same ten pack materials that fall back to the default as list 28's did, none new. All 32 of `package_mistward.ps1 -Test`'s
-runs passed with no crash report, peak memory 7.3 to 15.4 GB:
+the same ten pack materials that fall back to the default as list 28's did, none new. 31 of `package_mistward.ps1 -Test`'s 32
+runs passed in the full run and the 32nd alone, with no crash report, peak memory 7.3 to 15.4 GB:
 - the menu, the town, the castle, every city and dungeon, the open fortress, the caves and the cave tower;
 - the horse ride, the village, the tower level and Closed Structures;
 - the display modes, the hero menu's textures and the console;
@@ -60,7 +60,7 @@ runs passed with no crash report, peak memory 7.3 to 15.4 GB:
 
 `display20f` failed once in the full run: the game went fullscreen at 2560 x 1440 (its view and output that size) and Windows
 left the monitor at 3840 x 2160. Run alone straight after, it passed (the monitor at 2560 x 1440). No display code changed in
-the list: a flake of the machine's mode switch.
+the list: a flake of the machine's mode switch. Most of the runs start in Brokenspire, and the game autosaves there and in the wilds: the runs not guarded by `saves` wrote the player's `autosave.sav` (last at 04:36, the display run alone), as every package's test has since the runs began; the named saves were untouched. PR #307's review: `lava`, `marsh` and `peaks`, which stand her far out in the wilds among finds, are guarded now (`saves = $true`), as the horse, village and cave tower runs are.
 
 ## The frame rates
 
@@ -83,14 +83,15 @@ after-run measured again at the same point (`perf_mistward.ps1 -PlacesFrom`), ea
   ticking only while drawn and the far lights without shadows (PR 10) took the CPU's cost away; the GPU's was 18.8 and
   18.4 ms.
 - **The wetlands' place is now under water:** the world's change (the marshes' pools, PR 11) put the measured point in a
-  pool 1 m deep, with a mutant of the wilds' own (PR 21) beside her; the 9 % is a different scene, not the same one slower.
-- **The peaks and the burned plain** gave 6 and 5 % less: the peaks' life near her (PR 12: the soaring bird is in its
-  picture) and the burned plants (PR 13).
-- **Everything else** (82 places in both): the median after / before 100 %, from 89 % (Heaven's square at midnight) to
-  105 %. The cities' squares and streets are 89 to 104 % (most 92 to 101 %), with no change made to them but the dusk rule
-  (off by default). Two of list 28's places were measured under the run's label rather than the biome's (pine forests 43.3
-  against 46.0, arctic regions 41.5 against 41.4) and one run place was skipped (canyon networks: she was moved 13 km in a
-  frame, as in earlier runs).
+  pool, her waist-deep in the picture, with a mutant of the wilds' own (PR 21) beside her; the 9 % is a different scene,
+  not the same one slower.
+- **The peaks and the burned plain** gave 6 and 5 % less. What costs them was not measured: the peaks' picture shows the
+  soaring bird (PR 12), the burned plain's nothing new in view.
+- **Everything else** (75 places in both, the list's biomes aside): the median after / before 100 %, from 89 % (Heaven's
+  square at midnight) to 105 %. The cities' squares and streets are 89 to 104 % (most 92 to 101 %), with no change made
+  to them but the dusk rule (off by default). Two of list 28's biome places were not measured after: pine forests (46.0
+  before) and arctic regions (41.4 before); the run's places of those names were (43.0 -> 43.3 and 41.1 -> 41.5). One run
+  place was skipped (canyon networks: she was moved 13 km in a frame, as in earlier runs).
 - **The square by the hour** is in the PR 9 entry below: 31.9 at 07:00, 26.4 at 17:00 and 24.9 at 18:00 with the dusk rule
   off, and no gain shown with it on.
 
