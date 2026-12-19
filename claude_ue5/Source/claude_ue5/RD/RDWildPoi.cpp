@@ -93,6 +93,7 @@ void ARDDungeonGenerator::SpawnWildPoi(ARDWildChunk* C, const FRDWildPlace& P)
 		TArray<FName> Got = RollWildThings(K.Things, R);
 		if (K.Use == TEXT("resource")) AddClimateHerb15(P, Got);          // (the list of 2026-11-20's seventeenth phase: the region's herb, no draw)
 		if (K.Use == TEXT("resource")) AddPotionHerb29(P, Got);          // (the list of 2026-12-17, PR 22: a ward's component, on a stream of its own)
+		if (K.Use == TEXT("resource")) AddWardHerb29(P, Got);          // (the list of 2026-12-17, PR 23: a ward's essence, on a stream of its own)
 		if (Got.Num() > 0)
 		{
 			FVector At(P.At.X * 100.0 + 120.0, P.At.Y * 100.0, 0.0);

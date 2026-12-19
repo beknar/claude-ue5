@@ -82,6 +82,9 @@ FName ARDHUD::ItemIcon(FName Item) const
 	// (the list of 2026-12-17, PR 22: a rolled resistance potion its first type's bottle, once its picture is in; else its family's)
 	if (Ix >= 0 && Gen->PotionFamily29(Item) >= 0)
 		if (const FName Pi29 = Gen->PotionIcon29(Item); !Pi29.IsNone() && UI.Has(Pi29)) return Pi29;
+	// (the list of 2026-12-17, PR 23: a rolled ward its first type's rune stone, once its picture is in; else its family's)
+	if (Ix >= 0 && Gen->WardFamily29(Item) >= 0)
+		if (const FName Wi29 = Gen->WardIcon29(Item); !Wi29.IsNone() && UI.Has(Wi29)) return Wi29;
 	return Ix >= 0 ? Gen->Items[Ix].Icon : NAME_None;
 }
 
@@ -2364,7 +2367,7 @@ void ARDHUD::DrawInventory(float Sc)
 		const FString& Kd = P.Num() > 0 ? P[0] : FString();
 		RowExtra24.Reset();
 		RowBadges29.Reset();
-		if (Kd == TEXT("item") && P.Num() >= 2) RowBadges29 = Gen->PotionBadges29(FName(*P[1]));
+		if ((Kd == TEXT("item") || Kd == TEXT("component")) && P.Num() >= 2) RowBadges29 = Gen->PotionBadges29(FName(*P[1]));          // (PR 23: a ward's too)
 		if (!bRepair && !bRankPick && !bSlashPick && Gen->bQuickSlots && P.Num() >= 2 && (Kd == TEXT("item") || Kd == TEXT("shield") || Kd == TEXT("torch") || Kd == TEXT("armour") || Kd == TEXT("scroll")))
 			if (const int32 Qs24 = Cb->QuickSlotOfItem24(FName(*P[1])); Qs24 >= 0) RowExtra24 = FString::Printf(TEXT("   [%s]"), *URDCombatComponent::SlotLabel(Qs24));
 		if (bRepair)
@@ -2409,6 +2412,7 @@ void ARDHUD::DrawInventory(float Sc)
 			if (P.Num() >= 6 && FCString::Atoi(*P[5]) > 1) Tag += FString::Printf(TEXT("   x %s"), *P[5]);
 			// (its quick slot's number, its slash)
 			if (Gen->bQuickSlots && !Wp.bAlongside) { const int32 Qs = Cb->GetQuickSlots().IndexOfByKey(Wp.Name); Tag += Qs != INDEX_NONE ? FString::Printf(TEXT("   [%s]"), *URDCombatComponent::SlotLabel(Qs)) : FString(TEXT("   OFF THE BAR")); }
+			Tag += Cb->WardWeaponTag29(Wi);          // (the list of 2026-12-17, PR 23: its ward and its roll)
 			const FString Nm = !Wp.Slash.IsNone() ? FString::Printf(TEXT("%s  +  %s"), *Wp.Shown(), *Wp.Slash.ToString()) : Wp.Shown();
 			Row(I, Nm, Tag, Wp.bAlongside ? RDCyan : Gold, Wp.Icon);
 		}
@@ -2432,6 +2436,7 @@ void ARDHUD::DrawInventory(float Sc)
 			FString Tag = P[2] == TEXT("1") ? TEXT("WORN") : TEXT("");
 			if (Full > 0.f) Tag = (Tag.IsEmpty() ? FString() : Tag + TEXT("   ")) + (Left <= 0.f ? FString(TEXT("WORN OUT")) : FString::Printf(TEXT("%.0f / %.0f"), Left, Full));
 			if (P.Num() >= 6) Tag += FString::Printf(TEXT("   x %s"), *P[5]);          // (mistward: copies of it)
+			Tag += Cb->WardTag29(FName(*P[1]), false);          // (the list of 2026-12-17, PR 23: its ward and its roll)
 			Row(I, P[1], Tag, Full > 0.f && Left <= 0.f ? Worn : RDCyan, ItemIcon(FName(*P[1])));
 		}
 		else if (Kd == TEXT("shield") && P.Num() >= 6)
@@ -2656,6 +2661,7 @@ void ARDHUD::DrawInventory(float Sc)
 			if (const FRDSlashDef* Sl = Cb->SlashOf(Wi)) Para(FString::Printf(TEXT("%s:  +%.0f %s on every hit;  %s   (T / X takes it off)"), *Sl->Name.ToString(), Sl->Bonus, *Sl->Type.ToLower(), *Sl->Text), RDCyan, Sc * 1.05f);
 			// (the caves' sockets: a weapon's own (PR #118's review: shown only for armour))
 			if (const FString Sw = Cb->SocketWords16(Cb->WeaponGear16(Wi), true); !Sw.IsEmpty()) Para(Sw.TrimStart(), RDInk, Sc);
+			if (const FString Ww29 = Cb->WardWeaponWords29(Wi); !Ww29.IsEmpty()) Para(Ww29.TrimStart(), RDInk, Sc);          // (the list of 2026-12-17, PR 23: its ward slot)
 			if (Gen->bQuickSlots && !Wp.bAlongside)
 			{
 				const int32 Qs = Cb->GetQuickSlots().IndexOfByKey(Wp.Name);
@@ -2672,7 +2678,8 @@ void ARDHUD::DrawInventory(float Sc)
 			const int32 Ix = Gen->FindItem(FName(*Sel[1]));
 			// (the list of 2026-12-17, PR 22: a rolled resistance potion's types and shares)
 			if (Ix >= 0 && Gen->PotionFamily29(FName(*Sel[1])) >= 0) Para(Gen->PotionWords29(FName(*Sel[1])), RDInk, Sc * 1.1f);
-			else if (Ix >= 0) Para(DescribeItem(Gen->Items[Ix]) + (Gen->GetPlayerCombat() ? Gen->GetPlayerCombat()->SocketWords16(Gen->Items[Ix].Name) : FString()), RDInk, Sc * 1.1f);          // (the caves' sockets)
+			else if (Ix >= 0 && Gen->WardFamily29(FName(*Sel[1])) >= 0) Para(Gen->WardWords29(FName(*Sel[1])), RDInk, Sc * 1.1f);          // (the list of 2026-12-17, PR 23: a ward's types and shares)
+			else if (Ix >= 0) Para(DescribeItem(Gen->Items[Ix]) + (Gen->GetPlayerCombat() ? Gen->GetPlayerCombat()->SocketWords16(Gen->Items[Ix].Name) + Gen->GetPlayerCombat()->WardItemWords29(Gen->Items[Ix].Name) : FString()), RDInk, Sc * 1.1f);          // (the caves' sockets; PR 23's ward slot)
 			Ry += 6.f * Sc;
 			const FString Use = bPad ? TEXT("A") : TEXT("Enter");
 			if (Sel[0] == TEXT("item")) Para(Use + TEXT("  use it"), Gold, Sc * 1.05f);

@@ -88,6 +88,7 @@ void URDCombatComponent::GatherState(FRDCarry& C) const
 	C.QuickSlots = QuickSlots; C.QuickOff = QuickOff.Array(); C.QuickFirst = QuickFirst;
 	if (bTorchHeld && !TorchItem.IsNone()) C.TorchHeld = TorchItem;
 	for (const TPair<FName, FName>& Sk : Sockets16) { C.SocketGear16.Add(Sk.Key); C.SocketStone16.Add(Sk.Value); }          // (the caves' sockets)
+	C.GearWards29 = GearWards29; C.SpellWards29 = SpellWards29;          // (the list of 2026-12-17, PR 23: the wards set)
 	// ---- her summons standing
 	for (const ARDMonster* A : Generator->Allies)
 		if (IsValid(A) && !A->IsDead() && !A->SummonSpell.IsNone())
@@ -189,6 +190,10 @@ void URDCombatComponent::RestoreState(const FRDCarry& C)
 	if (!C.TorchHeld.IsNone() && GetItemCount(C.TorchHeld) > 0) { TorchItem = C.TorchHeld; HoldTorch(true); }
 	Sockets16.Reset();
 	for (int32 I = 0; I < C.SocketGear16.Num() && I < C.SocketStone16.Num(); ++I) Sockets16.Add(C.SocketGear16[I], C.SocketStone16[I]);
+	// (the list of 2026-12-17, PR 23: the wards set, kept as they were (an older save has none))
+	GearWards29.Reset(); SpellWards29.Reset();
+	for (const TPair<FName, FName>& Kv : C.GearWards29) if (!Kv.Key.IsNone() && !Kv.Value.IsNone()) GearWards29.Add(Kv.Key, Kv.Value);
+	for (const TPair<FName, FName>& Kv : C.SpellWards29) if (!Kv.Key.IsNone() && !Kv.Value.IsNone()) SpellWards29.Add(Kv.Key, Kv.Value);
 	// ---- the list of 2026-12-03 (item 1): walking or running as she was, the helmet as she showed it (her armour is worn again
 	// by RestoreCarry before this), the entry she had ready (if it is still on the bar and hers), the inventory's tab and slot
 	SetRunMode(C.bRunMode22);
@@ -236,6 +241,8 @@ TArray<FString> URDCombatComponent::GetStateLines() const
 	if (!C.TorchHeld.IsNone()) Out.Add(FString::Printf(TEXT("torch|%s"), *C.TorchHeld.ToString()));
 	for (int32 I = 0; I < C.SlashNames.Num(); ++I) Out.Add(FString::Printf(TEXT("slash|%s|%s"), *C.SlashWeapons[I].ToString(), *C.SlashNames[I].ToString()));
 	for (int32 I = 0; I < C.Summons.Num(); ++I) Out.Add(FString::Printf(TEXT("summon|%s|%.3f"), *C.Summons[I].ToString(), C.SummonShares[I]));
+	for (const TPair<FName, FName>& Kv : C.GearWards29) Out.Add(FString::Printf(TEXT("ward|gear|%s|%s"), *Kv.Key.ToString(), *Kv.Value.ToString()));
+	for (const TPair<FName, FName>& Kv : C.SpellWards29) Out.Add(FString::Printf(TEXT("ward|spell|%s|%s"), *Kv.Key.ToString(), *Kv.Value.ToString()));
 	Out.Sort();
 	return Out;
 }

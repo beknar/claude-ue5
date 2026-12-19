@@ -132,6 +132,7 @@ FString ARDDungeonGenerator::RecipeRefusal(const FRDRecipe& Rc) const
 	}
 	// (the list of 2026-12-17, PR 22: the wards' recipes refused with rd.Potions29 0)
 	if (const FString Pr29 = PotionRefusal29(Rc.Item); !Pr29.IsEmpty()) return Pr29;
+	if (const FString Wr29 = WardRefusal29(Rc.Item); !Wr29.IsEmpty()) return Wr29;          // (the list of 2026-12-17, PR 23: the wards' recipes with rd.Wards29 0)
 	// (the list of 2026-11-10: healing and mana potions are brewed only by the heroes named (the Mage and the Martial Artist))
 	// (the caves' draughts and linings heal nothing: a buff's vehicle, not a healing potion; the rule is for those (PR #117's review))
 	if (PotionBrewers.Num() > 0 && Ix >= 0 && (Items[Ix].Kind == ERDItemKind::Healing || Items[Ix].Kind == ERDItemKind::Mana) && !PotionBrewers.Contains(CurrentHero)
@@ -230,6 +231,8 @@ void URDCombatComponent::DropWeaponAt(int32 Index)
 			AddItem(Back, 1);
 			SetMessage(FString::Printf(TEXT("The %s comes out of the %s: back in your pack"), *Back.ToString().ToLower(), *Gear16.ToString()));
 		}
+	// (the list of 2026-12-17, PR 23: its ward too, as its stone)
+	if (!Gear16.IsNone() && GearWards29.Contains(Gear16) && !WardPieceIsHers29(Gear16, false)) ReturnWard29(Gear16);
 	if (Wear.IsValidIndex(Index)) Wear.RemoveAt(Index);
 	if (NextOf.IsValidIndex(Index)) NextOf.RemoveAt(Index);
 	Bolts.RemoveAll([Index](const FBolt& B) { return B.Weapon == Index; });
