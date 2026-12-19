@@ -1,0 +1,91 @@
+{
+ "_note": "the list of 2026-12-17, PR 17: the flails made by pipeline/blender_numpy/flail29.py (Unreal's centimetres and axes, each mesh in its own space): the haft along +Z from its butt at 0; 'tip' where the chain hangs (the eye ring's top inside); 'grip' where the hand closes; the link's 'pitch' (one link's middle to the next's) and its outer 'length'; the head's eye at its origin and its ball's middle at 'ball' along +X. 979 blunt reads it (the handle's frame for the grip, FRDWeaponDef::FlailTip29, FlailLinks29, FlailLinkLen29)",
+ "designs": {
+  "Footman": {
+   "handle": "SM_Flail29_Footman_Handle",
+   "link": "SM_Flail29_Footman_Link",
+   "head": "SM_Flail29_Footman_Head",
+   "haft_cm": 46.0,
+   "handle_top_cm": 48.94,
+   "tip": [
+    0.0,
+    -0.0,
+    47.85
+   ],
+   "grip": [
+    0.0,
+    -0.0,
+    11.96
+   ],
+   "grip_x": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "grip_y": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "links": 5,
+   "pitch_cm": 4.2,
+   "link_length_cm": 5.836,
+   "ball": [
+    6.73,
+    -0.0,
+    0.0
+   ],
+   "ball_r_cm": 4.5,
+   "head_reach_cm": 12.97,
+   "chain_cm": 21.0,
+   "verts": {
+    "handle": 384,
+    "link": 220,
+    "head": 600
+   }
+  },
+  "Knight": {
+   "handle": "SM_Flail29_Knight_Handle",
+   "link": "SM_Flail29_Knight_Link",
+   "head": "SM_Flail29_Knight_Head",
+   "haft_cm": 62.0,
+   "handle_top_cm": 65.44,
+   "tip": [
+    0.0,
+    -0.0,
+    64.15
+   ],
+   "grip": [
+    0.0,
+    -0.0,
+    14.88
+   ],
+   "grip_x": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "grip_y": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "links": 7,
+   "pitch_cm": 4.8,
+   "link_length_cm": 6.734,
+   "ball": [
+    8.55,
+    -0.0,
+    0.0
+   ],
+   "ball_r_cm": 6.0,
+   "head_reach_cm": 17.08,
+   "chain_cm": 33.6,
+   "verts": {
+    "handle": 384,
+    "link": 220,
+    "head": 600
+   }
+  }
+ }
+}

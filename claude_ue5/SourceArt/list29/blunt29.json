@@ -1,0 +1,25 @@
+{
+ "_note": "the list of 2026-12-17, PR 17 (pipeline/unreal/979_damage29.py blunt): the blunt weapons' data besides their rows in random_dungeon_magic5/weapons_table.json. 'sets' is rdc_sound_prep.py's manifest (convert first: rdc_sound_prep.py SourceArt/list29/blunt29.json SourceArt/list29/audio_blunt29): Player.Hit.Blunt, the blows of a mace, hammer, maul, flail or staff landing, chosen by name: the combat pack's hard punches, bone crush and low impacts and list 15's gear thud (items15.json's first file), nobody here having heard them. 'likes': the table weapon whose fit (her clips, flinch, death, its grip in her hand) a blunt type is copied from, by hero; the blunt mesh is put where the like's measured frame is (945's grip' = inverse(F') x F x grip). 'grip_share': where the hand closes, a share of the weapon's length from its butt (the narrower end), measured on the mesh by 979's blunt frame. 'reach': cm and degrees, as 855's REACH.",
+ "root": "I:/game assets",
+ "packs": {
+  "combat": "complete rpg creator bundle/combat sounds bundle collection/The_Sound_Guild_Combat_Sounds_Bundle/WAV - 44100 Hz - 16 Bit",
+  "quest": "humble bundle - 2d game creation mega bundle/gdm-quest-game/Quest_Game_16bit/Quest_Game_16bit"
+ },
+ "sets": {
+  "Player.Hit.Blunt": {"from": [["combat", "Punches_And_Fighting_Sounds/Hard_Punch_\\d+\\.wav$"], ["combat", "Blood_And_Wounds_Sounds/Bone_Crush\\.wav$"], ["combat", "Fantasy_Combat_Sounds_01/Impact_Low\\.wav$"], ["combat", "Punches_And_Fighting_Sounds/Impact_0[1-4]\\.wav$"], ["quest", "Doors and Chests/Quest_Game_Heavy_UI_Drop_Slide_3\\.wav$"]], "max": 11, "max_len": 1.2, "level": -17, "volume": 1.0, "pitch_var": 0.06, "inner": 400, "falloff": 3000}
+ },
+ "sound_key": "Blunt",
+ "dest": "/Game/RandomDungeon/Blunt29",
+ "audio_dest": "/Game/RandomDungeon/Audio/Blunt29",
+ "maps": ["random_dungeonmagic_level5", "brokenspire", "mistward_castle", "vel_morrath", "war_engine", "sewers", "kethrys_spire", "heaven_fortress", "caves", "martial_arts"],
+ "one_handed": ["mace", "hammer", "flail"],
+ "two_handed": ["maul", "staff"],
+ "likes": {
+  "one_handed": {"Warrior": "Longsword", "Warlock": "Longsword", "Rogue": "Dagger"},
+  "two_handed": {"Warrior": "Plate Knight's Sword", "Warlock": "Plate Knight's Sword"}
+ },
+ "grip_share": {"mace": 0.18, "hammer": 0.16, "maul": 0.12, "staff": 0.36},
+ "reach": {"mace": [175, 130], "hammer": [180, 130], "flail": [195, 140], "maul": [215, 160], "staff": [225, 150], "Rogue": [165, 120]},
+ "colours": {"M_Flail29_Wood": [0.30, 0.19, 0.10], "M_Flail29_Leather": [0.16, 0.085, 0.045], "M_Flail29_Iron": [0.20, 0.20, 0.21]},
+ "flail_design": "SourceArt/list29/flail29.json"
+}

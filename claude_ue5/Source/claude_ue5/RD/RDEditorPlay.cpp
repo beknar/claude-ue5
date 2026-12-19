@@ -5,6 +5,7 @@
 #include "Editor/EditorEngine.h"
 #include "Settings/LevelEditorPlaySettings.h"
 #include "LevelEditorViewport.h"
+#include "ShaderCompiler.h"
 #endif
 #include "NiagaraSystem.h"
 #include "UObject/UObjectIterator.h"
@@ -64,4 +65,14 @@ int32 URDEditorPlay::NiagaraCompilesPending()
 int32 URDEditorPlay::AssetCompilesLeft()
 {
 	return FAssetCompilingManager::Get().GetNumRemainingAssets();
+}
+
+int32 URDEditorPlay::FinishAssetCompiles()
+{
+	const int32 Left = FAssetCompilingManager::Get().GetNumRemainingAssets();
+#if WITH_EDITOR
+	if (GShaderCompilingManager) GShaderCompilingManager->FinishAllCompilation();
+#endif
+	FAssetCompilingManager::Get().FinishAllCompilation();
+	return Left;
 }

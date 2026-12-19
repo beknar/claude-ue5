@@ -1556,7 +1556,10 @@ void ARDDungeonGenerator::AddHitText(const FVector& At, float Amount, bool bOnPl
 {
 	const float Now = GetWorld()->GetTimeSeconds();
 	HitTexts.RemoveAll([Now](const FHitText& T) { return Now - T.Time > 1.5f; });
-	HitTexts.Add({ At, Amount, Now, bOnPlayer });
+	// (the list of 2026-12-17, PR 14: the type of the hit a receiver took this frame colours its number; read once)
+	const ERDDamageType Ty = ShownFrame29 == GFrameCounter ? ShownType29 : ERDDamageType::None;
+	ShownFrame29 = 0;
+	HitTexts.Add({ At, Amount, Now, bOnPlayer, Ty });
 }
 
 void ARDDungeonGenerator::RestartPlay(int32 Seed)
@@ -1874,7 +1877,8 @@ void ARDDungeonGenerator::BeginPlay()
 	ApplyUpscaler31(Upscaler31(), false);          // (the user's of 2026-11-30: the Options page's Upscaler, every level)
 	ApplyBorderless20();                            // (the list of 2026-11-30: windowed fullscreen's chosen size, every level)
 	SessionSeed = FixedSessionSeed != 0 ? FixedSessionSeed : (int32)(FDateTime::Now().GetTicks() & 0x7fffffff);
-	if (bCave15) ApplyCave15();          // (the list of 2026-11-20's ninth phase: the tower's key and tier, before anything reads them)
+	ApplyBlunt29();          // (the list of 2026-12-17, PR 17: rd.Blunt29 0 draws none of the blunt weapons)
+	if (bCave15) ApplyCave15();         // (the list of 2026-11-20's ninth phase: the tower's key and tier, before anything reads them)
 	if (bTower24) ApplyTower24();          // (the list of 2026-11-22's phase 24: the skyscraper's seed, floors and name)
 	if (bRevealEffect && RevealPostMaterial)
 	{
