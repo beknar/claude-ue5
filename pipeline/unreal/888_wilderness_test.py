@@ -19058,12 +19058,20 @@ def step_wildfoes29():
 STEPS["wildfoes29"] = step_wildfoes29
 
 def behave29_line(m):
-    """ARDMonster::BehaveLine29 through the generator, as a dict"""
+    """ARDMonster::BehaveLine29 through the generator, as a dict (its first 17 fields at least; the later ones when the build gives them:
+    hunting, its foe ("her", "none" or a name), her distance off it and height off its span, its ticks, why TickBehave29 refused, its ring
+    slot, its bearing from the line of the one at her and its way left round her to its slot)"""
     k = ["kind", "buried", "hidden", "lift", "role", "phase", "blinks", "charges", "swoops", "rises", "aggro", "bottom", "max_lift", "min_dive", "branch",
-         "charge_blows", "spent"]
+         "charge_blows", "spent", "hunting", "foe", "her_cm", "her_dz", "ticks", "why", "slot", "rel", "way"]
     f = str(G["gen"].get_behave_of29(m)).split("|")
-    if len(f) < len(k): return {}
-    return {a: (b if a in ("kind", "role", "branch") else float(b)) for a, b in zip(k, f)}
+    if len(f) < 17: return {}
+    out = {}
+    for a, b in zip(k, f):
+        if a in ("kind", "role", "branch", "foe", "why"): out[a] = b
+        else:
+            try: out[a] = float(b)
+            except ValueError: out[a] = b
+    return out
 
 
 def behave29_gap(her, ms, reach_cm=1500.0):
@@ -19080,9 +19088,13 @@ def step_behave29():
     the Warrior on open ground (the grasslands by rd.GoToBiome, else where she stands) by day in fair weather, her hit points kept full, she
     standing still; each part with rd.WildBehave29 1 and again with 0 (the kinds as PR 21a left them):
     - the table (GetWildBehave29): rows, every kind of the json on the map's monsters or said left out;
-    - a pack (the Ripper Hound, else the json's first pack kind): four laid 15 m to her east, hunting her: from 4 s to 12 s the widest gap
-      between their bearings round her (within 15 m), its median, and the roles seen (one "attacker", the others "hold" / "circle"); on: the
-      median gap 200 degrees or less and under the switch off's, an attacker and a holder seen; off: no role;
+    - a pack (the Ripper Hound, else the json's first pack kind): four laid 15 m to her east, hunting her: from 4 s to 20 s the widest gap
+      between their bearings round her (within 15 m), and the roles seen (one "attacker", the others "hold" / "circle"); on: the median gap
+      from 10 s on ("settled") 200 degrees or less and under the switch off's over the same seconds, an attacker and a holder seen; off: no
+      role. (Round m29i: the holders walk round her at the chase's speed, some 1.6 m/s for the Ripper Hound (the off pass: 7.9 to 1.4 m in
+      4 s), and the nearest free slot, 90 degrees round a 5 m ring, is 14 m or more from 15 m out: no spread can stand before 9 to 10 s, so
+      the window of 4 to 12 s judged the walk in, not the ring. Every 2 s each member's distance, bearing, role, slot, bearing from the line
+      of the one at her and way left round her are kept);
     - an ambusher of each kind (rise: an insect man; drop: the Nun or a spider) laid 4 m either side of a point with her 40 m off: hidden,
       buried, its body's lift under the ground (rise, below -100 cm) or over it (drop, over 300 cm) and its mesh's bottom moved by the lift;
       she put 6 m off: after 2.5 s shown, out, its lift 0, its mesh's bottom back by the lift, risen once; off: never hidden or lifted;
@@ -19092,7 +19104,10 @@ def step_behave29():
       her rise over where she stood and her way off it, held; on: a charge, a knock-down, her thrown 150 cm or more or 30 cm up, held; off: no
       charge, no knock-down;
     - the dragon (SpawnWildFoe29, a test giant) laid 25 m off her, hunting her: over 18 s its body's lift (the most, the least in a dive after
-      it was high), its swoops; on: up 0.6 of its height or more, a swoop, down to 0.35 of the most in the dive; off: never lifted.
+      it was high), its swoops; on: up 0.6 of its height or more, a swoop, down to 0.35 of the most in the dive; off: never lifted. (Round
+      m29i: it never swooped, its role "None" throughout, where i29i's and j29i's had at another point: what it did is kept, each change of
+      its combat's branch, fight, hunt, foe and TickBehave29's refusal with her distance and height off it, its ticks and its capsule, so the
+      next run names the cause; RDBEHAVE29 in the log says it every 2 s too.)
     What could not be laid (a kind not on the map, the table empty) is said NOT MEASURED. Put back in a finally: rd.WildBehave29 1, the test's
     monsters and giants, the hour, aggro, her place"""
     res = {"on": {}, "off": {}}; spawned = []; g = G["gen"]; hour0 = g.get_town_hour(); start = G["pawn"].get_actor_location()
@@ -19155,24 +19170,32 @@ def step_behave29():
                 r["pack"]["laid"] = len(ms)
                 quiet(False)
                 for m in ms: hunt_(m)
-                gaps, roles, t0 = [], {}, time.time()
+                gaps, gaps_t, roles, t0 = [], [], {}, time.time()
                 ring, samp = [], 0
-                while time.time() - t0 < 12.0:
+                while time.time() - t0 < 20.0:
                     c.set_health(c.get_max_health()); G["pawn"].get_movement_component().stop_movement_immediately()
                     yield from rwait(0.5)
                     for m in ms:
                         if t29_alive(m): ro = behave29_line(m).get("role", ""); roles[ro] = roles.get(ro, 0) + 1
-                    if time.time() - t0 >= 4.0:
+                    te = time.time() - t0
+                    if te >= 4.0:
                         gp, cnt = behave29_gap(her_(), ms)
-                        if gp is not None and cnt >= 3: gaps.append(gp)
-                        # (each member's distance from her (m) and bearing round her (degrees), its role: where the ring stands, every 2 s)
+                        if gp is not None and cnt >= 3: gaps.append(gp); gaps_t.append([round(te, 1), gp])
+                        # (each member's distance from her (m) and bearing round her (degrees), its role, its ring slot, its bearing from the
+                        # line of the one at her and its way left round her (degrees): where the ring stands, every 2 s)
                         samp += 1
                         if samp % 4 == 1:
-                            hl_ = her_()
-                            ring.append([[round(math.hypot(m.get_actor_location().x - hl_.x, m.get_actor_location().y - hl_.y) / 100.0, 1),
-                                          round(math.degrees(math.atan2(m.get_actor_location().y - hl_.y, m.get_actor_location().x - hl_.x)) % 360.0),
-                                          behave29_line(m).get("role", "")] for m in ms if t29_alive(m)])
-                r["pack"].update({"gaps": gaps, "median_gap": sorted(gaps)[len(gaps) // 2] if gaps else None, "roles": roles,
+                            hl_ = her_(); row_ = [round(te, 1)]
+                            for m in ms:
+                                if not t29_alive(m): continue
+                                bl_ = behave29_line(m)
+                                row_.append([round(math.hypot(m.get_actor_location().x - hl_.x, m.get_actor_location().y - hl_.y) / 100.0, 1),
+                                             round(math.degrees(math.atan2(m.get_actor_location().y - hl_.y, m.get_actor_location().x - hl_.x)) % 360.0),
+                                             bl_.get("role", ""), bl_.get("slot"), bl_.get("rel"), bl_.get("way")])
+                            ring.append(row_)
+                settled = [g_ for t_, g_ in gaps_t if t_ >= 10.0]
+                r["pack"].update({"gaps": gaps, "gaps_t": gaps_t, "median_gap": sorted(gaps)[len(gaps) // 2] if gaps else None,
+                                  "median_gap_settled": sorted(settled)[len(settled) // 2] if settled else None, "roles": roles,
                                   "alive": sum(1 for m in ms if t29_alive(m)), "ring": ring})
                 quiet(True); drop_(); yield from rwait(0.5)
             # ---- the ambushers
@@ -19254,19 +19277,34 @@ def step_behave29():
                 m = lay_(n, hx + 25.0, hy, max(tier, 15))
                 if m:
                     yield from rwait(1.0)
+                    # (round m29i: it never swooped; where it was laid against her, its capsule)
+                    try:
+                        ml0, hl0 = m.get_actor_location(), her_(); cap_ = m.get_component_by_class(unreal.CapsuleComponent)
+                        r["swoop"]["laid"] = {"cm": round(math.hypot(ml0.x - hl0.x, ml0.y - hl0.y)), "dz_cm": round(ml0.z - hl0.z),
+                                              "half_height": round(cap_.get_scaled_capsule_half_height()) if cap_ else None,
+                                              "radius": round(cap_.get_scaled_capsule_radius()) if cap_ else None, "line": behave29_line(m)}
+                    except Exception as e4: r["swoop"]["laid"] = {"error": str(e4)[:160]}
                     quiet(False); hunt_(m)
-                    lifts, phases, t0 = [], [], time.time()
+                    lifts, phases, t0, seen_ = [], [], time.time(), []
                     while time.time() - t0 < 18.0 and t29_alive(m):
                         c.set_health(c.get_max_health()); G["pawn"].get_movement_component().stop_movement_immediately()
                         yield from rwait(0.25)
                         if not t29_alive(m): break
                         bl = behave29_line(m); lifts.append(round(bl.get("lift", 0.0))); ph = bl.get("role", "")
                         if not phases or phases[-1] != ph: phases.append(ph)
+                        # (each change of its combat's branch, fight, hunt, foe and refusal, with her distance and height off it and its ticks)
+                        st_ = [bl.get("kind"), bl.get("branch"), bl.get("aggro"), bl.get("hunting"), bl.get("foe"), bl.get("why")]
+                        if not seen_ or seen_[-1]["state"] != st_:
+                            try: tk_ = {"on": bool(m.is_actor_tick_enabled()), "interval": round(m.get_actor_tick_interval(), 3)}
+                            except Exception: tk_ = None
+                            seen_.append({"t": round(time.time() - t0, 2), "state": st_, "her_cm": bl.get("her_cm"), "her_dz": bl.get("her_dz"),
+                                          "ticks": bl.get("ticks"), "tick": tk_})
                     bl = behave29_line(m) if t29_alive(m) else {}
                     mx = max(lifts) if lifts else 0
                     after = lifts[lifts.index(mx):] if lifts else []
                     r["swoop"].update({"height": rows[n]["height"], "max_lift": mx, "min_after_max": min(after) if after else None,
-                                       "min_dive": bl.get("min_dive"), "swoops": bl.get("swoops"), "roles": phases[:20], "lifts": lifts[::4]})
+                                       "min_dive": bl.get("min_dive"), "swoops": bl.get("swoops"), "roles": phases[:20], "lifts": lifts[::4],
+                                       "states": seen_[:30], "last": bl})
                 else: r["swoop"]["error"] = "not laid (a test giant: the cap of giants, or the kind not a giant of the table)"
                 quiet(True); drop_(); yield from rwait(0.4)
     except Exception as e_:
@@ -19291,7 +19329,8 @@ def step_behave29():
         try: return bool(f(a, b))
         except Exception as e2: return nm_(part, f"its numbers: {e2}")
     def pack_(a, b):
-        return (a.get("median_gap") is not None and a["median_gap"] <= 200.0 and (b.get("median_gap") is None or a["median_gap"] < b["median_gap"])
+        return (a.get("median_gap_settled") is not None and a["median_gap_settled"] <= 200.0
+                and (b.get("median_gap_settled") is None or a["median_gap_settled"] < b["median_gap_settled"])
                 and a["roles"].get("attacker", 0) > 0 and a["roles"].get("hold", 0) + a["roles"].get("circle", 0) > 0
                 and not any(k_ in b["roles"] for k_ in ("attacker", "hold", "circle")))
     def amb_(kind):

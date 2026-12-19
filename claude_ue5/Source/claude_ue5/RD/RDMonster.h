@@ -261,6 +261,14 @@ public:
 		int32 KnockHits = 0, Blinks = 0, Charges = 0, Swoops = 0, Rises = 0;
 		int32 ChargeBlows = 0, ChargeSpent = 0;          // (tests: charges that came to a blow at her, and those that ran out before)
 		FName Role = NAME_None;
+		// (the pack's ring: its slot of the anchor's (-1 none) and the pack's size then; its bearing from the line of the one at her and whose
+		// line that was (its side of the line kept while the same one is at her); the way left round her to its slot; when it was last at her)
+		int32 PackSlot = -1, PackSlotN = 0;
+		uint32 PackRelOf = 0;
+		float PackRel = -1.f, PackDisp = 0.f, PackLastTurnT = -100.f;
+		// (the log and the tests: why its behaviour was not entered; when it last said so)
+		FName Why = NAME_None;
+		float LogT = -100.f;
 	};
 	FBehave29 B29;
 	/** its kind (0: none, out of the wilds, or not in the table) */

@@ -86,6 +86,8 @@ namespace
 		return A < 0.f ? A + 360.f : A;
 	}
 	FVector RDL29yDir(float Deg) { const float Rr = FMath::DegreesToRadians(Deg); return FVector(FMath::Cos(Rr), FMath::Sin(Rr), 0.f); }
+	/** an angle in degrees wrapped to 0..360 (FMath::Fmod keeps the sign of a negative angle: round m29i's -8.5 degrees stayed -8.5) */
+	float RDL29yWrap(float Deg) { const float W = FMath::Fmod(Deg, 360.f); return W < 0.f ? W + 360.f : W; }
 }
 
 // ======================================================================================== the generator's side
@@ -141,7 +143,7 @@ FString ARDDungeonGenerator::GetKnock29() const
 void ARDDungeonGenerator::ResetBehave29()
 {
 	Knocks29 = 0; KnockSkipped29 = 0; KnockAt29 = -100.f; KnockBy29.Reset(); KnockVel29 = FVector::ZeroVector; KnockFrom29 = FVector::ZeroVector;
-	PackAttacker29 = nullptr; PackTurnUntil29 = 0.f; PackTurnSwings29 = 0; PackAnchor29 = -1.f;
+	PackAttacker29 = nullptr; PackTurnUntil29 = 0.f; PackTurnSwings29 = 0; PackAnchor29 = -1.f; PackTurnPicked29 = 0.f;
 	for (int32 I = Packers29.Num() - 1; I >= 0; --I) if (!Packers29[I].IsValid()) Packers29.RemoveAtSwap(I);
 }
 
@@ -302,6 +304,20 @@ void ARDMonster::TickBehaveBody29(float Dt)
 			if (B29.Lift > 150.f) { if (Si->GetAnimationAsset() != B29.Fly.Get()) Sk->PlayAnimation(B29.Fly.Get(), true); }
 			else EndFly29();
 		}
+		// (round m29i: the dragon laid 25 m off her and sent hunting never swooped (roles "None", its lift 0 for 18 s) where rounds i29i and j29i's
+		// had, at another point of the grasslands: every 2 s it is not in a swoop, why it is not is said: its combat's branch (the one TickCombat
+		// last took), its fight and hunt, its foe, her distance and height off it, TickBehave29's refusal)
+		if (!bDead && B29.Phase == 0 && Now - B29.LogT > 2.f)
+		{
+			B29.LogT = Now;
+			const URDCombatComponent* Pc = G->GetPlayerCombat();
+			const AActor* HerA = Pc ? Pc->GetOwner() : nullptr;
+			const AActor* FoeA = CurrentFoe.Get();
+			UE_LOG(LogRDList29y, Log, TEXT("RDBEHAVE29 %s swoop not entered: branch %s, aggro %d, hunting %d (%.1f s left), foe %s, her %.0f cm off, dz %.0f, why %s, aggro distance %.0f, ticks %d"),
+				*MonsterName.ToString(), *CombatBranch.ToString(), (int32)bAggro, (int32)bHunting, HuntUntil - Now, FoeA ? *FoeA->GetName() : TEXT("none"),
+				HerA ? FVector::Dist2D(HerA->GetActorLocation(), GetActorLocation()) : -1.f, HerA ? SpanZ18(HerA->GetActorLocation().Z) : -1.f, *B29.Why.ToString(),
+				G->AggroDistance, SigTicks25);
+		}
 	}
 }
 
@@ -365,7 +381,13 @@ bool ARDMonster::TickBehave29(AActor* P, bool bFoePlayer, const FVector& D, floa
 	const int32 K = BehaveKind29();
 	if (K == RDL29yNone || K == RDL29yRise || K == RDL29yDrop) return false;
 	ARDDungeonGenerator* G = Section->Generator.Get();
-	if (!G || !G->bWild || !ARDDungeonGenerator::WildBehave29On() || !P || !bFoePlayer || G->AggroDistance <= 0.f) { B29.Role = NAME_None; return false; }
+	{
+		// (refused: why, for the log and the tests (round m29i's dragon never swooped and said nothing))
+		const TCHAR* No = !G || !G->bWild ? TEXT("not_wild") : !ARDDungeonGenerator::WildBehave29On() ? TEXT("switched_off") : !P ? TEXT("no_foe")
+			: !bFoePlayer ? TEXT("foe_not_her") : G->AggroDistance <= 0.f ? TEXT("quiet") : nullptr;
+		if (No) { B29.Role = NAME_None; B29.Why = No; return false; }
+		B29.Why = NAME_None;
+	}
 	const FVector Lc = GetActorLocation(), Pl = P->GetActorLocation();
 	const FVector Fw = D.GetSafeNormal();
 	const float Chase = FMath::Min(WalkSpeed * G->ChaseSpeedScale, G->MaxChaseSpeed * MaxChaseScale) * SpeedMul();
@@ -394,8 +416,16 @@ bool ARDMonster::TickBehave29(AActor* P, bool bFoePlayer, const FVector& D, floa
 			Mates.Add(Mo);
 		}
 		if (Mates.Num() < 2 || !Mates.Contains(this)) { if (Mates.Num() < 2) G->PackAnchor29 = -1.f; B29.Role = TEXT("alone"); return false; }
-		// (its turn: one at her at a time, the nearest to her when the last one's blow is done or its time is up)
+		// (its turn: one at her at a time, the nearest to her when the last one's blow is done or its time at her is up. Its time runs while it
+		// is at her (within 1.5 of its reach), for at most three turns' time from its pick: round m29i's turn of 5 s ran out while the one picked
+		// was still on its way in from 15 m, and every new one at her turned the holders round (their way round her is taken from its line))
+		const float TurnS = FMath::Max(1.f, CVarRDWildPackTurn29.GetValueOnGameThread());
 		ARDMonster* Turn = G->PackAttacker29.Get();
+		if (Turn && Mates.Contains(Turn))
+		{
+			const float TurnGap = FVector::Dist2D(Turn->GetActorLocation(), Pl) - Turn->GetCapsuleComponent()->GetScaledCapsuleRadius() - 36.f;
+			if (TurnGap > Turn->Reach * 1.5f && Now - G->PackTurnPicked29 < 3.f * TurnS) G->PackTurnUntil29 = FMath::Max(G->PackTurnUntil29, Now + TurnS);
+		}
 		const bool bNew = !Turn || !Mates.Contains(Turn)
 			|| (!Turn->IsAttacking() && (Now > G->PackTurnUntil29 || Turn->AttacksMade > G->PackTurnSwings29));
 		if (bNew)
@@ -408,46 +438,109 @@ bool ARDMonster::TickBehave29(AActor* P, bool bFoePlayer, const FVector& D, floa
 				if (Dm < PickD) { PickD = Dm; Pick = Mo; }
 			}
 			Turn = Pick;
-			G->PackAttacker29 = Pick; G->PackTurnUntil29 = Now + FMath::Max(1.f, CVarRDWildPackTurn29.GetValueOnGameThread());
+			G->PackAttacker29 = Pick; G->PackTurnUntil29 = Now + TurnS; G->PackTurnPicked29 = Now;
 			G->PackTurnSwings29 = Pick ? Pick->AttacksMade : 0;
 		}
-		if (Turn == this) { B29.Role = TEXT("attacker"); return false; }
-		// (she came to it: it fights back)
-		if (Gap <= Reach * 0.5f) { B29.Role = TEXT("close"); return false; }
-		// its place on the ring: the holders by their bearing from the one at her, spaced evenly with it. (Round k29's j29h: the slots were
-		// measured from the one at her, so each change of turn (every rd.WildPackTurn29 s or swing) moved every slot and the holders set out
-		// again: "circle" 69 times against "hold" 3, the widest gap round her falling from 320 to 154 degrees over 8 s. The slots stand at
-		// fixed bearings from an anchor set as the pack closes in, the one at her taking the slot nearest its own: a new turn leaves the set
-		// of slots as it was, and each holder keeps its own)
-		const float TurnB0 = Turn ? RDL29yBearing(Pl, Turn->GetActorLocation()) : 0.f;
-		if (G->PackAnchor29 < 0.f) G->PackAnchor29 = TurnB0;
-		const float SlotW29 = 360.f / Mates.Num();
-		const float TurnB = G->PackAnchor29 + FMath::RoundToFloat(FMath::Fmod(TurnB0 - G->PackAnchor29 + 720.f, 360.f) / SlotW29) * SlotW29;
-		TArray<TPair<float, ARDMonster*>, TInlineAllocator<16>> Holders;
-		for (ARDMonster* Mo : Mates) if (Mo != Turn) Holders.Add(TPair<float, ARDMonster*>(FMath::Fmod(RDL29yBearing(Pl, Mo->GetActorLocation()) - TurnB + 360.f, 360.f), Mo));
-		Holders.Sort([](const TPair<float, ARDMonster*>& A, const TPair<float, ARDMonster*>& B) { return A.Key < B.Key; });
-		int32 Idx = 0; float CurRel = 0.f;
-		for (int32 I = 0; I < Holders.Num(); ++I) if (Holders[I].Value == this) { Idx = I; CurRel = Holders[I].Key; }
-		const float SlotRel = (Idx + 1) * 360.f / (Holders.Num() + 1);
-		const float SlotB = TurnB + SlotRel;
+		if (!Turn) { B29.Role = TEXT("alone"); return false; }
+		if (Turn == this) { B29.Role = TEXT("attacker"); B29.PackLastTurnT = Now; return false; }
+		// (she came to it: it fights back; not the one just back from its turn at her, which goes out to its place)
+		if (Gap <= Reach * 0.5f && Now - B29.PackLastTurnT > 3.f) { B29.Role = TEXT("close"); return false; }
+		// its place on the ring. The slots stand at fixed bearings from an anchor set as the pack closes in (a new turn leaves them as they
+		// were: round k29's j29h), the one at her in the slot nearest its own bearing, the holders in the others.
+		// (Round m29i: "circle" 69 times and the three holders crept in to 7 m on the side of the one at her, never round her, the widest gap
+		// 330 to 347 degrees. Their bearings were taken from the one at her's snapped slot (the anchor plus 4 x 90 degrees came out over 360,
+		// and FMath::Fmod kept a holder's bearing from it negative), and a new one at her every 5 s on its way in from 15 m put each holder
+		// on the other side of its line: told to go round one way, then the other, they went nowhere.)
+		// Now: each holder's bearing is taken from the actual line of the one at her, wrapped to 0..360, and kept on its side of that line
+		// while the same one is at her. While the one at her is still outside the ring, the holders take the free slots in their order round
+		// her from its line and go round her that way, never across its line (round i29i: sent back across the others by the shortest way,
+		// they stayed bunched); once it is inside the ring its line is no way at the ring's radius, and the holders take the free slots in
+		// their order round her that make the least way (no holder passing another), keeping the slots they had when that is near as short.
 		const float RingR = FMath::Max(200.f, CVarRDWildPackRing29.GetValueOnGameThread());
-		const FVector Slot = Pl + RDL29yDir(SlotB) * RingR;
-		if (FVector::Dist2D(Lc, Slot) < 90.f)
+		const int32 NMates = Mates.Num();
+		const float SlotW29 = 360.f / NMates;
+		const float TurnAct = RDL29yBearing(Pl, Turn->GetActorLocation());
+		if (G->PackAnchor29 < 0.f) G->PackAnchor29 = TurnAct;
+		const float Anchor29 = G->PackAnchor29;
+		const int32 TurnSlot = FMath::RoundToInt(RDL29yWrap(TurnAct - Anchor29) / SlotW29) % NMates;
+		const bool bTurnOut = FVector::Dist2D(Turn->GetActorLocation(), Pl) > RingR * 0.9f;
+		const uint32 TurnId = Turn->GetUniqueID();
+		struct FRDL29yHolder { ARDMonster* Mo; float Rel; };
+		struct FRDL29ySlot { int32 K; float Rel; };
+		TArray<FRDL29yHolder, TInlineAllocator<16>> Hs;
+		for (ARDMonster* Mo : Mates)
+		{
+			if (Mo == Turn) continue;
+			float Rel = RDL29yWrap(RDL29yBearing(Pl, Mo->GetActorLocation()) - TurnAct);
+			if (Mo->B29.PackRelOf == TurnId && Mo->B29.PackRel >= 0.f)
+			{
+				if (Mo->B29.PackRel > 270.f && Rel < 90.f) Rel = 359.9f;
+				else if (Mo->B29.PackRel < 90.f && Rel > 270.f) Rel = 0.1f;
+			}
+			Hs.Add(FRDL29yHolder{ Mo, Rel });
+		}
+		Hs.Sort([](const FRDL29yHolder& A, const FRDL29yHolder& B) { return A.Rel < B.Rel; });
+		TArray<FRDL29ySlot, TInlineAllocator<16>> Fs;
+		for (int32 Ks = 0; Ks < NMates; ++Ks) if (Ks != TurnSlot) Fs.Add(FRDL29ySlot{ Ks, RDL29yWrap(Anchor29 + Ks * SlotW29 - TurnAct) });
+		Fs.Sort([](const FRDL29ySlot& A, const FRDL29ySlot& B) { return A.Rel < B.Rel; });
+		const int32 NHold = FMath::Min(Hs.Num(), Fs.Num());
+		int32 MyIdx = -1;
+		for (int32 I = 0; I < NHold; ++I) if (Hs[I].Mo == this) MyIdx = I;
+		if (MyIdx < 0) { B29.Role = TEXT("alone"); return false; }
+		int32 BestShift = 0; float BestWrap = 0.f;
+		if (!bTurnOut && NHold > 1)
+		{
+			float BestCost = 1e9f;
+			for (int32 Sh = 0; Sh < NHold; ++Sh)
+				for (int32 Kw = -1; Kw <= 1; ++Kw)
+				{
+					float Cost = 0.f;
+					for (int32 I = 0; I < NHold; ++I)
+					{
+						const int32 J = (I + Sh) % NHold;
+						Cost += FMath::Abs(Fs[J].Rel + (I + Sh >= NHold ? 360.f : 0.f) + 360.f * Kw - Hs[I].Rel);
+						if (Hs[I].Mo->B29.PackSlotN == NMates && Hs[I].Mo->B29.PackSlot == Fs[J].K) Cost -= 25.f;
+					}
+					if (Cost < BestCost - 0.01f) { BestCost = Cost; BestShift = Sh; BestWrap = 360.f * Kw; }
+				}
+		}
+		const int32 MyJ = (MyIdx + BestShift) % NHold;
+		const float Disp = Fs[MyJ].Rel + (MyIdx + BestShift >= NHold ? 360.f : 0.f) + BestWrap - Hs[MyIdx].Rel;
+		B29.PackSlot = Fs[MyJ].K; B29.PackSlotN = NMates; B29.PackRel = Hs[MyIdx].Rel; B29.PackRelOf = TurnId; B29.PackDisp = Disp;
+		const float SlotB = Anchor29 + Fs[MyJ].K * SlotW29;
+		const FVector SlotPt = Pl + RDL29yDir(SlotB) * RingR;
+		const float CurB = RDL29yBearing(Pl, Lc);
+		if (Now - B29.LogT > 1.f)
+		{
+			B29.LogT = Now;
+			UE_LOG(LogRDList29y, Log, TEXT("RDBEHAVE29 pack %s: turn %s (%.0f deg, %.0f cm, %s), anchor %.0f, slot %d of %d at %.0f, at %.0f deg %.0f cm, rel %.0f, way %.0f, %.0f cm/s, stuck %.2f"),
+				*GetName(), *Turn->GetName(), TurnAct, FVector::Dist2D(Turn->GetActorLocation(), Pl), bTurnOut ? TEXT("out") : TEXT("in"), Anchor29, Fs[MyJ].K, NMates,
+				RDL29yWrap(SlotB), CurB, FVector::Dist2D(Lc, Pl), Hs[MyIdx].Rel, Disp, GetVelocity().Size2D(), StuckTime);
+		}
+		if (FVector::Dist2D(Lc, SlotPt) < 90.f)
 		{
 			B29.Role = TEXT("hold");
 			GetCharacterMovement()->MaxWalkSpeed = WalkSpeed * SpeedMul();
 			Face(D, Dt); SetWalkingAnim(false);
 			return true;
 		}
-		// (round her to it, not across her: a step of at most 50 degrees along the ring at a time; the way that keeps the holders' order from
-		// the one at her, never past its bearing, so no holder crosses another. Round i29i: by the shortest way the last of three laid in a
-		// bunch beside the one at her was sent back across the other two, and the four stayed within some 60 degrees of each other round her
-		// for 12 s (the widest gap 243 to 320 degrees, "circle" 69 times and "hold" never))
-		const float Diff = SlotRel - CurRel;
-		const float CurB = TurnB + CurRel;
-		const FVector Via = Pl + RDL29yDir(CurB + FMath::Clamp(Diff, -50.f, 50.f)) * RingR;
+		// (round her to it: a step of at most 50 degrees along the ring at a time; off the others' capsules, and out from her when held)
+		const FVector Via = Pl + RDL29yDir(CurB + FMath::Clamp(Disp, -50.f, 50.f)) * RingR;
+		FVector Apart = FVector::ZeroVector;
+		const float MyRad = GetCapsuleComponent()->GetScaledCapsuleRadius();
+		for (ARDMonster* Mo : Mates)
+		{
+			if (Mo == this) continue;
+			FVector Dd = Lc - Mo->GetActorLocation(); Dd.Z = 0.f;
+			const float Dl = Dd.Size(), Rr = MyRad + Mo->GetCapsuleComponent()->GetScaledCapsuleRadius() + 120.f;
+			if (Dl > 1.f && Dl < Rr) Apart += Dd / Dl * (1.f - Dl / Rr);
+		}
+		if (StuckTime > 0.5f) Apart += (Lc - Pl).GetSafeNormal2D() * 0.8f;
+		const FVector ToVia = (Via - Lc).GetSafeNormal2D();
+		FVector Mv = ToVia + Apart * 0.8f;
+		if (Mv.IsNearlyZero(0.05f)) Mv = ToVia;
 		B29.Role = TEXT("circle");
-		Walk(Via - Lc, Chase);
+		Walk(Mv, Chase);
 		return true;
 	}
 	if (K == RDL29yCaster)
@@ -523,7 +616,11 @@ bool ARDMonster::TickBehave29(AActor* P, bool bFoePlayer, const FVector& D, floa
 		const float Fly = FMath::Max(Chase, 450.f);
 		if (H <= 0.f) { B29.Role = NAME_None; return false; }
 		CombatBranch = TEXT("swoop29");
-		if (B29.Phase == 0) { B29.Phase = 1; B29.PhaseT = 3.5f; B29.Angle = RDL29yBearing(Pl, Lc); }
+		if (B29.Phase == 0)
+		{
+			B29.Phase = 1; B29.PhaseT = 3.5f; B29.Angle = RDL29yBearing(Pl, Lc);
+			UE_LOG(LogRDList29y, Log, TEXT("RDBEHAVE29 %s swoop begins %.0f cm off her (dz %.0f), its height %.0f cm"), *MonsterName.ToString(), Dist, Dz, H);
+		}
 		if (B29.Phase == 1)
 		{
 			// (up, round her)
@@ -566,11 +663,19 @@ bool ARDMonster::TickBehave29(AActor* P, bool bFoePlayer, const FVector& D, floa
 FString ARDMonster::BehaveLine29() const
 {
 	// kind|buried|hidden|lift|role|phase|blinks|charges|swoops|rises|aggro|mesh bottom over its feet|max lift|min lift in a dive|branch|
-	// charge blows|charges spent
+	// charge blows|charges spent|hunting|its foe (her, none, or the foe's name)|her distance off it (cm)|her height off its span (SpanZ18)|its ticks|
+	// why its behaviour was refused|its ring slot|its bearing from the line of the one at her|its way left round her to its slot (degrees)
 	const UCapsuleComponent* Cap = GetCapsuleComponent();
 	const float Feet = GetActorLocation().Z - (Cap ? Cap->GetScaledCapsuleHalfHeight() : 0.f);
 	const float Bottom = GetMesh() ? (float)GetMesh()->Bounds.GetBox().Min.Z : Feet;
-	return FString::Printf(TEXT("%s|%d|%d|%.0f|%s|%d|%d|%d|%d|%d|%d|%.0f|%.0f|%.0f|%s|%d|%d"), RDL29yKindName(B29.Kind), (int32)B29.bBuried, (int32)IsHidden(),
+	const ARDDungeonGenerator* G = Section ? Section->Generator.Get() : nullptr;
+	const URDCombatComponent* Pc = G ? G->GetPlayerCombat() : nullptr;
+	const AActor* HerA = Pc ? Pc->GetOwner() : nullptr;
+	const AActor* FoeA = CurrentFoe.Get();
+	const FString FoeS = !FoeA ? FString(TEXT("none")) : FoeA == HerA ? FString(TEXT("her")) : FoeA->GetName();
+	return FString::Printf(TEXT("%s|%d|%d|%.0f|%s|%d|%d|%d|%d|%d|%d|%.0f|%.0f|%.0f|%s|%d|%d|%d|%s|%.0f|%.0f|%d|%s|%d|%.0f|%.0f"), RDL29yKindName(B29.Kind), (int32)B29.bBuried, (int32)IsHidden(),
 		B29.Lift, *B29.Role.ToString(), B29.Phase, B29.Blinks, B29.Charges, B29.Swoops, B29.Rises, (int32)bAggro, Bottom - Feet, B29.MaxLift, B29.MinLiftDive,
-		*CombatBranch.ToString(), B29.ChargeBlows, B29.ChargeSpent);
+		*CombatBranch.ToString(), B29.ChargeBlows, B29.ChargeSpent, (int32)bHunting, *FoeS,
+		HerA ? FVector::Dist2D(HerA->GetActorLocation(), GetActorLocation()) : -1.f, HerA ? SpanZ18(HerA->GetActorLocation().Z) : -1.f, SigTicks25,
+		*B29.Why.ToString(), B29.PackSlot, B29.PackRel, B29.PackDisp);
 }
