@@ -4723,6 +4723,8 @@ public:
 		int32 Design = -1, Buildings = 0, Boxes = 0;
 		TArray<TWeakObjectPtr<UActorComponent>> Comps;
 		int32 Door0 = 0, Door1 = 0, House0 = 0, House1 = 0, Clear0 = 0, Clear1 = 0;
+		/** the list of 2026-12-17, PR 4 (PR #288's review): its ranges in its chunk's Steps29 and Stairs29 (RDList29c.cpp), taken out with it */
+		int32 Step0_29 = 0, Step1_29 = 0, Stair0_29 = 0, Stair1_29 = 0;
 		/** the list of 2026-11-16's seventh phase: its farmhouse's beds (each bed's middle on the floor and its yaw: the foot +X) and the
 		 *  house's floor height */
 		TArray<FTransform> Beds14; float HouseFloor14 = 0.f;
@@ -6022,6 +6024,50 @@ public:
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") FString GetLava29Pools(float Xm, float Ym, float MaxKm, int32 N) const;
 	/** tests: the world's lava share at a point: "<lava>|<river>|<pool>|<sheet>|<ground z cm>|<in lava now 0/1>" (m) */
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") FString GetLava29At(float Xm, float Ym) const;
+	// ---- the list of 2026-12-17, PR 13b (RDList29x.cpp, 978 ash and 978 burned; behind rd.Lava29): the volcanic biomes' ash round her, the
+	// embers over the lava, the burned land's places charred with charred beams strewn, some of their houses burning. The burned plants are
+	// FRDWildFoliage entries (Lava29 1 the dead trees, bushes and grass 978 burned appends, 2 the green entries it marks)
+	/** the ash falling round her (978 ash: the first of SourceArt/list29/ash29.json's "ash" found under /Game) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|Wild") TObjectPtr<UNiagaraSystem> Ash29System = nullptr;
+	/** the embers over the lava rivers and pools near her (978 ash: ash29.json's "embers") */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|Wild") TObjectPtr<UNiagaraSystem> Embers29System = nullptr;
+	/** the burning houses' fire in their windows and on their roofs (978 ash: VolcanoLand's NS_FireLoop, else ash29.json's "fire"); none:
+	 *  WildFireFx */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|Wild") TObjectPtr<UNiagaraSystem> HouseFire29System = nullptr;
+	/** the charred wood put on the burned land's props' wooden slots and the strewn beams (978 ash: House Forge's MI_Wood_Burnt); none:
+	 *  WildSceneryMats' m13_burnt */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|Wild") TObjectPtr<UMaterialInterface> Burnt29Material = nullptr;
+	/** a slot is wood when its material's, its parent's or its base material's name holds one of these (lower case) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|Wild") TArray<FString> Burnt29Words = { TEXT("wood"), TEXT("timber"),
+		TEXT("plank"), TEXT("beam"), TEXT("roof"), TEXT("thatch"), TEXT("straw"), TEXT("log"), TEXT("shingle"), TEXT("bark"), TEXT("fence") };
+	/** the effects' numbers, "<name>=<value>" (978 ash from ash29.json's "effects"; RDList29x.cpp names them and their defaults) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|Wild") TArray<FString> Ash29Fx;
+	/** the ash's, the embers' and the fires' components and the fires' lights, kept and used again (one let go is hidden and laid elsewhere) */
+	UPROPERTY(Transient) TArray<TObjectPtr<class UNiagaraComponent>> Ash29Pool;
+	UPROPERTY(Transient) TArray<TObjectPtr<class UNiagaraComponent>> Embers29Pool;
+	UPROPERTY(Transient) TArray<TObjectPtr<class UNiagaraComponent>> HouseFire29Pool;
+	UPROPERTY(Transient) TArray<TObjectPtr<class UPointLightComponent>> HouseFire29Lights;
+	TSharedPtr<struct FRDAsh29Rt, ESPMode::ThreadSafe> WildAsh29Rt;
+	/** each frame from TickWild: the ash, the embers and the burning houses' fires round her (twice a second, or when she moved 6 m) */
+	void TickWildAsh29(float Dt, const FVector2D& Her);
+	void ReleaseWildAsh29();
+	/** WildDropAll's: the places the ash was laid for forgotten (PR #294's review; FRDAsh29Rt is RDList29x.cpp's own) */
+	void ForgetWildAsh29Places();
+	/** after a wild place is laid (SpawnWildPlaces): with rd.Lava29 on and the volcanic biomes' share at its middle 0.5 or more, the wooden
+	 *  slots of its props from Props0 charred, charred beams strewn round it, rd.Lava29Burning of its houses from Houses0 burning (their fire
+	 *  spots recorded under the place's id) */
+	void BurnWildPlace29(class ARDWildChunk* C, const struct FRDWildPlace& P, int32 Props0, int32 Houses0);
+	/** tests: "<rd.Lava29>|<rd.Ash29>|<ash shown>|<ash active>|<ash particles>|<embers shown>|<embers active>|<embers particles>|<fires shown>|
+	 *  <fires active>|<fires particles>|<fire lights on>|<volcanic share where she stands>|<nearest lava m (-1 none within 2 km)>|<ash system>|
+	 *  <embers system>|<fire system>|<burnt material>|<burned places recorded>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") FString GetAsh29Info() const;
+	/** tests: within Rm of (Xm, Ym): "ok|<rd.Lava29>|<burned entries>|<green entries>|<burned plants>|<green plants>|<plants of either at a
+	 *  volcanic share of 0.5 or more>|<chunks>|<burned places>|<props charred>|<slots charred>|<beams>|<houses>|<burning>|<fire spots>|
+	 *  <measured window holes>" (the plants counted where the volcanic share is 0.5 or more) */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") FString GetBurned29Info(float Xm, float Ym, float Rm) const;
+	/** tests: the nearest place of Kinds (comma separated; empty: any) within MaxKm of (Xm, Ym) whose middle is in the volcanic biomes (a
+	 *  share of 0.5 or more): "ok|<kind>|<id>|<x m>|<y m>|<name>|<share>" or "none|<why>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") FString FindBurned29(float Xm, float Ym, float MaxKm, const FString& Kinds) const;
 	// ---- the list of 2026-12-14's PR 11 (RDList28i.cpp, rd.Forests28, 977 forests): the forests
 	/** tests: "<rd.Forests28>|<rd.WildLayers28>|<table version>|<entries with a forest rule in the forests' table>|<entries 977 forests
 	 *  appended>" then ";<biome>|<mesh>|<kind>|<role: tree, under, debris, open, other>|<own density>|<density on>|<open in>|<open out>|
@@ -6900,6 +6946,60 @@ public:
 	FString PlaceState27 = TEXT("none");
 	/** a save made before the tier was kept: its tier read from its game once, by its slot and its head's line */
 	mutable TMap<FString, TPair<FString, int32>> SaveTierCache27;
+
+	// ---- the list of 2026-12-17, PR 4 (RDList29c.cpp): a warning before a wild lock is picked or broken (rd.LockWarn29), hearing by
+	// distance and walls (rd.Hear29), the households' way up their house's flight (rd.Steps29)
+public:
+	/** how many walls (wild pieces' entries, merged within 40 cm, the more of both ways) lie between A and B; the box at BoxAt left out */
+	int32 WildWallsBetween29(const FVector& A, const FVector& B, const FVector& BoxAt) const;
+	/** a listener whose body's middle is at Ear hears a lock at At picked (bBreak false: 3 m) or broken (WildHearCm14), halved by one wall,
+	 *  stopped by two; points up in a lifted inside taken to the ground's shells. Walls -1: out of reach, not traced */
+	bool WildHearsAt29(const FVector& Ear, const FVector& At, bool bBreak, int32& Walls, float& Dist, float& Reach) const;
+	/** AlertWildFolk14's hearing: rd.Hear29 0, D <= WildHearCm14 as before */
+	bool WildHeard29(const class ARDTownsfolk* T, const FVector& At, float D) const;
+	/** who would notice the lock of C's box Index going now (titles): heard, seen; Lines: a test's line a person */
+	void WildNoticers29(const class ARDWildChunk* C, int32 Index, TArray<FString>& Hear, TArray<FString>& See, TArray<FString>* Lines) const;
+	/** the prompt at a locked box: WildLockDescribe14's, then the risk and who would notice (or "nobody near") */
+	FString WildLockDescribe29(const class ARDWildChunk* C, int32 Index) const;
+	/** WildLockInteract14's first F: true when it only warned (someone would notice and no warning for this box in the last 2 s) */
+	bool WildLockGate29(class ARDWildChunk* C, int32 Index);
+	/** a house's or farm building's step cube laid (its world transform, its mesh): recorded on its chunk */
+	void NoteWildStep29(class ARDWildChunk* C, const FTransform& W, const UStaticMesh* M);
+	/** a house's door point Pt (outward Out) moved past its own flight's foot (C's Steps29 from FirstStep: the steps laid for that door), the
+	 *  flight recorded; Pt with no flight or rd.Steps29 0 */
+	FVector WildStairFoot29(class ARDWildChunk* C, const FVector& Pt, const FVector& Out, int32 FirstStep);
+	/** the top step of the flight whose foot is DoorOut (zero: none) */
+	FVector WildStairTopFor29(const FVector& DoorOut) const;
+	/** a walker's height at At (its feet at FeetZ): the ground's, or the step's under its feet (bOnStair) */
+	float WildWalkZ29(const FVector& At, float FeetZ, bool& bOnStair) const;
+	/** TickWildFarmDay's way in: at the foot, up the flight; at the top, in. True when it took the turn */
+	bool WildStairClimb29(class ARDTownsfolk* T, const FVector& L);
+	/** list 22's walk home: there (its door point, or its flight's top) */
+	bool WildNearHomeDoor29(const class ARDTownsfolk* T) const;
+	/** tests: the step cubes and flights within R cm of At ("steps29|...", "step|...", "stair|...": RDList29c.cpp) */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") TArray<FString> GetWildSteps29(FVector At, float R) const;
+	/** tests: the box F reaches from From and who would notice its lock ("box|...", "who|...", or "none": RDList29c.cpp) */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") TArray<FString> GetLockNoticers29(FVector From) const;
+	/** tests: "<heard>|<walls>|<distance>|<reach>|<rd.Hear29>" for a listener at Ear and the box BoxKey picked or broken ("none": no box) */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") FString GetWildHear29(FVector Ear, int64 BoxKey, bool bBreak) const;
+	/** tests: a wild box shut and locked again (not kept looted); false: no such box laid */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List29") bool ResetWildBox29(int64 Key);
+	/** tests: the last warning's line, the warnings given, the second Fs taken within 2 s, the Fs with nobody near */
+	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List29") FString LastLockWarn29;
+	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List29") int32 LockWarns29 = 0;
+	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List29") int32 LockWarnsTaken29 = 0;
+	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List29") int32 LockWarnsNobody29 = 0;
+	/** tests: the households' climbs begun at a flight's foot, and those gone in from its top */
+	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List29") int32 WildStairClimbs29 = 0;
+	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List29") int32 WildStairIns29 = 0;
+	/** tests: the households put in after three climbs that never reached the top (PR #288's review) */
+	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List29") int32 WildStairPutIns29 = 0;
+	int64 LockWarnKey29 = -1;
+	float LockWarnAt29 = -100.f;
+	mutable int64 LockDescKey29 = -1;
+	mutable FName LockDescHero29;
+	mutable float LockDescAt29 = -100.f;
+	mutable FString LockDesc29;
 
 	// ---- the list of 2026-12-17, PR 6 (RDList29e.cpp, rd.EdgeBlend29, 887 edge29, 884 edge29): the straight line between a town's drawn ground
 	// and the wilds' (the town's material ran on outside its wall to its section's square edge) eased into the wilds' ground over 30 m

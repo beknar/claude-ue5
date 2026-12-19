@@ -55,6 +55,7 @@ FString ARDDungeonGenerator::WildLockInteract14(ARDWildChunk* C, int32 Index)
 	if (!C || !C->Doors.IsValidIndex(Index) || !PlayerCombat || !GetWorld()) return FString();
 	const ARDWildChunk::FDoor& D = C->Doors[Index];
 	const FString What = D.Kind.ToString();
+	if (WildLockGate29(C, Index)) return TEXT("warn29");          // (the list of 2026-12-17, PR 4: someone would notice: this F only warns, RDList29c.cpp)
 	if (LockPickers.Contains(CurrentHero))
 	{
 		// (a pick: she stays by it WildPickSeconds14, then it opens (TickWildPick14))
@@ -117,7 +118,7 @@ int32 ARDDungeonGenerator::AlertWildFolk14(const FVector& At)
 		if (!IsValid(T) || T->IsWildDead14() || T->IsWildHostile14() || (T->WildSiteCage.IsValid() && !T->bWildGiven)) continue;
 		const float D = FVector::Dist(T->GetActorLocation(), At);
 		const float Dh = FVector::Dist(T->GetActorLocation(), Hc);
-		const bool bHeard = D <= WildHearCm14;
+		const bool bHeard = WildHeard29(T, At, D);          // (the list of 2026-12-17, PR 4: a pick within 3 m, a break within WildHearCm14, cut by walls (RDList29c.cpp); rd.Hear29 0: D <= WildHearCm14)
 		const bool bSeen = !bHeard && !bHerHidden && Dh <= WildSeeCm14 && !T->IsWildIndoors() && !T->IsInBed() && WildSeesHer14(T->GetActorLocation() + FVector(0, 0, 70.f));
 		if (!bHeard && !bSeen) continue;
 		// (counted only when it turned (PR #87's review: one refused was told and counted); a child or a quest's people run instead)

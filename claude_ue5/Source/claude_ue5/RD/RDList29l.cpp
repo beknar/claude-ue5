@@ -40,6 +40,7 @@
 #include "RD/RDDamage29.h"
 #include "RD/RDMonster.h"
 #include "RD/RDProcMesh21.h"
+#include "RD/RDSection.h"          // (RDLaySane23)
 #include "ProceduralMeshComponent.h"
 #include "Components/PointLightComponent.h"
 #include "GameFramework/Character.h"
@@ -471,6 +472,7 @@ struct FRDLavaRt29
 		TArray<int32> Ix; int32 M = 0; TArray<float> Z;
 		TArray<FVector> V; TArray<int32> T; TArray<FVector> Nr; TArray<FVector2D> UV; TArray<FColor> Col; TArray<FProcMeshTangent> Tan;
 		int32 Rivers = 0; double Ms = 0.0;
+		int32 Bad = 0;          // (vertices not finite: the ribbon is not laid)
 	};
 	TMap<FIntPoint, FRec> Recs;
 	TArray<TWeakObjectPtr<UProceduralMeshComponent>> Free;
@@ -479,6 +481,8 @@ struct FRDLavaRt29
 	float Timer = 0.f, LightTimer = 0.f, HarmTimer = 0.f;
 	bool bWarned = false;
 	int32 LightsOn = 0;
+	bool bWarnedBad = false;          // (run h29c's crash: a ribbon or a light refused for a place not finite, logged once)
+	int32 Refused = 0;
 	// (the harm: her state now (0 out, 1 near, 2 in), when she was last in or near, the entries, the hurts and the last one)
 	int32 State = 0, Entries = 0, Burns = 0, Heats = 0, Spared = 0, ScenOnly = 0;
 	bool bEntered = false;
@@ -578,6 +582,7 @@ namespace
 			}
 			if (bAny) ++J.Rivers;
 		}
+		for (const FVector& V : J.V) if (V.ContainsNaN() || FMath::Abs(V.Z) > 1e8) ++J.Bad;
 		J.Ms = (FPlatformTime::Seconds() - T0) * 1000.0;
 	}
 
@@ -634,6 +639,17 @@ void ARDDungeonGenerator::TickWildLava29(float Dt, const FVector2D& Her)
 			}
 			++R.Built;
 			Rc->Key = J->Key;
+			if (J->Bad > 0 || !RDLaySane23(J->Org, FVector::OneVector))
+			{
+				++R.Refused;
+				if (!R.bWarnedBad)
+				{
+					R.bWarnedBad = true;
+					UE_LOG(LogRDList29l, Warning, TEXT("RDLAVA29 refused the ribbon of chunk (%d, %d): %d of %d vertices not finite, its place (%f, %f, %f)"),
+						J->Coord.X, J->Coord.Y, J->Bad, J->V.Num(), J->Org.X, J->Org.Y, J->Org.Z);
+				}
+				Release(*Rc); break;
+			}
 			if (J->T.Num() == 0) { Release(*Rc); break; }
 			UProceduralMeshComponent* P = Rc->Comp.Get();
 			while (!P && R.Free.Num() > 0) P = R.Free.Pop().Get();
@@ -756,6 +772,7 @@ void ARDDungeonGenerator::TickWildLava29(float Dt, const FVector2D& Her)
 						if (SeenS.Contains(It.Value())) continue;
 						SeenS.Add(It.Value());
 						const int32 Ri = (int32)(It.Value() >> 16), Sg = (int32)(It.Value() & 0xFFFFu);
+						if (!W.LavaRivers29.IsValidIndex(Ri) || !W.LavaRivers29[Ri].P.IsValidIndex(Sg + 1)) continue;
 						const FRDWildWorld::FLavaRiver29& Rv = W.LavaRivers29[Ri];
 						double T; const double D = RDL29lSegDist(Her, Rv.P[Sg], Rv.P[Sg + 1], T);
 						if (D < RDL29lLightM) Pts.Add(TPair<double, FVector2D>(D, FMath::Lerp(Rv.P[Sg], Rv.P[Sg + 1], T)));
@@ -789,7 +806,15 @@ void ARDDungeonGenerator::TickWildLava29(float Dt, const FVector2D& Her)
 			if (I < Pick.Num())
 			{
 				const FVector2D& Q = Pick[I];
-				Lt->SetWorldLocation(FVector(Q.X * 100.0, Q.Y * 100.0, W.ToZ(W.Height(Q.X, Q.Y)) + 120.f));
+				const FVector Lp(Q.X * 100.0, Q.Y * 100.0, W.ToZ(W.Height(Q.X, Q.Y)) + 120.f);
+				if (!RDLaySane23(Lp, FVector::OneVector))
+				{
+					++R.Refused;
+					if (!R.bWarnedBad) { R.bWarnedBad = true; UE_LOG(LogRDList29l, Warning, TEXT("RDLAVA29 refused a light at (%f, %f, %f) cm: not finite or out of the world"), Lp.X, Lp.Y, Lp.Z); }
+					if (Lt->IsVisible()) Lt->SetVisibility(false);
+					continue;
+				}
+				Lt->SetWorldLocation(Lp);
 				Lt->SetIntensity(Lava29LightCd); Lt->SetLightColor(Lava29LightColour); Lt->SetAttenuationRadius(Lava29LightReachCm);
 				if (!Lt->IsVisible()) Lt->SetVisibility(true);
 				++R.LightsOn;

@@ -49,6 +49,7 @@ struct FRDWPcgField28
 	TArray<int32> Present;                // the biomes present in the chunk
 	// (the job's stamps, as the C++ scatter reads them)
 	int32 Layers28 = 0, Jungle28 = 0, Savannah28 = 0, Forests28 = 0, Trails28 = 0;
+	int32 Lava29 = 0;          // (the list of 2026-12-17's PR 13b: rd.Lava29 as the job was asked)
 	float Jungle28Density = 1.f;
 	bool bTownHole = false;
 	FVector2D TownAt = FVector2D::ZeroVector;

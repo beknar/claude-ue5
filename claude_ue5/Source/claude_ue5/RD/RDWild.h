@@ -225,6 +225,12 @@ struct FRDWildFoliage
 	/** the list of 2026-12-14's PR 14 (RDList28l.cpp, 977 blend): its materials blend their foot toward the ground's colour at the root, which
 	 *  its instances carry in their custom data (with rd.Blend28 1); set by 977 blend on the grasses, flowers and reeds it gave the blend */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) bool bBlend28 = false;
+	/** the list of 2026-12-17's PR 13b (RDList29x.cpp, 978 burned): which side of rd.Lava29 lays it: 0 either (every entry before the PR), 1 only
+	 *  with the switch on (the burned land's dead trees, dead bushes and burned grass appended to the volcanic biomes), 2 a volcanic biome's
+	 *  green entry: with the switch on Lava29Keep of its plants kept by a draw of their own, every one with it off. A job reads the switch
+	 *  once as it is asked (FRDWChunkData::Lava29) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) int32 Lava29 = 0;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float Lava29Keep = 1.f;
 	/** the list of 2026-11-27 (RDList18.cpp): its mesh's box across and up (cm at scale 1), read on the game thread when the world is asked
 	 *  for (the chunks are made on workers, which read no mesh) */
 	float Radius18 = 0.f, Height18 = 0.f;
@@ -1030,6 +1036,9 @@ public:
 		// (the list of 2026-11-20's eighth phase: its beds (each bed's middle on the floor, its yaw: the foot +X) and its first door, outside
 		// on the ground and inside on the floor, for a household (RDList15g.cpp))
 		TArray<FTransform> Beds15; FVector DoorOut15 = FVector::ZeroVector, DoorIn15 = FVector::ZeroVector; bool bDoor15 = false;
+		// (the list of 2026-12-17, PR 4 (RDList29c.cpp): the household's walk point, past its first door's flight's foot (DoorOut15 with no
+		// flight or rd.Steps29 0); DoorOut15 stays the door's own point (its lamp: PR #288's review))
+		FVector DoorFoot29 = FVector::ZeroVector;
 	FVector RoomC15 = FVector::ZeroVector;          // (the room's middle, on the floor (PR #100's review: its mesh's origin is not it))
 	};
 	TArray<FHouse> Houses;
@@ -1052,5 +1061,10 @@ public:
 	 *  its own) */
 	struct FStation14 { FVector At = FVector::ZeroVector; float Yaw = 0.f; FName Kind; int32 Owner = -1; TWeakObjectPtr<class UPrimitiveComponent> Comp; };
 	TArray<FStation14> Stations14;
+	/** the list of 2026-12-17, PR 4 (RDList29c.cpp): its houses' and farm buildings' step cubes (each a box: its middle and turn, its half
+	 *  sizes in cm as the scale) and their flights (the foot on the ground past the last step, the top of the step by the door) */
+	TArray<FTransform> Steps29;
+	struct FStair29 { FVector Foot = FVector::ZeroVector, Top = FVector::ZeroVector; };
+	TArray<FStair29> Stairs29;
 	virtual void Destroyed() override;
 };
