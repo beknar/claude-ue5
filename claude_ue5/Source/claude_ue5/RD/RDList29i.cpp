@@ -151,7 +151,12 @@ namespace
 			for (UNiagaraComponent* Nc : Ncs)
 			{
 				if (HerPawn && Nc->GetOwner() == HerPawn) continue;
+				// (PR #302's review: the generator's own pools (the lava's, the ash's and the burning houses' fires: the look, with switches
+				// of their own) are left alone, and only a looping effect already showing is paused: a one-shot or pooled one paused never
+				// finishes, and one paused before its first particles stays unseen)
+				if (Nc->GetOwner() == G) continue;
 				const TWeakObjectPtr<UNiagaraComponent> Key(Nc);
+				if (!St.Paused.Contains(Key) && (Nc->PoolingMethod != ENCPoolMethod::None || !Nc->GetAsset() || !Nc->GetAsset()->IsLooping() || RDNiagaraParticles(Nc) <= 0)) continue;
 				const double Reach = FxCm * FMath::Max(1.0, Nc->GetComponentTransform().GetMaximumAxisScale());
 				const double D = FVector::Dist(Nc->GetComponentLocation(), Her);
 				if (St.Paused.Contains(Key)) { if (D < Reach) { Nc->SetPaused(false); St.Paused.Remove(Key); } }
