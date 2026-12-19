@@ -18916,6 +18916,32 @@ def step_lever29():
     step_result("lever29", not res["failed"] and "error" not in res, **mech29_kw(res))
 
 
+def gaunt29_stand(at, ux, uy):
+    """she put back along the lane from a trap (the lane runs toward -u: back is +u) 3 to 8 m, or off it at an angle, hidden, the camera
+    turned to the trap; the first stand whose camera sees it (a visibility trace from the camera to 60 cm over the trap meets nothing
+    nearer than 80 cm short of it): {"d_m", "side", "clear", "hit"}"""
+    w = G["w"]; tgt = V(at.x, at.y, at.z + 60.0); last = None
+    for d in (500.0, 350.0, 700.0, 250.0, 800.0):
+        for side in (0.0, 25.0, -25.0):
+            a = math.atan2(uy, ux) + math.radians(side)
+            sx, sy = at.x + math.cos(a) * d, at.y + math.sin(a) * d
+            put(V(sx, sy, sample(sx / 100.0, sy / 100.0)["z"]), yaw=math.degrees(math.atan2(at.y - sy, at.x - sx)))
+            G["pawn"].set_actor_hidden_in_game(True); yield from rwait(0.4)
+            cm = G["pc"].player_camera_manager.get_camera_location()
+            dx, dy, dz = tgt.x - cm.x, tgt.y - cm.y, tgt.z - cm.z; hd = math.hypot(dx, dy) or 1.0
+            G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=math.degrees(math.atan2(dz, hd)), yaw=math.degrees(math.atan2(dy, dx)))); yield from rwait(0.5)
+            cm = G["pc"].player_camera_manager.get_camera_location(); dist = (tgt - cm).length()
+            hit = unreal.SystemLibrary.line_trace_single(w, cm, tgt, unreal.TraceTypeQuery.ECC_VISIBILITY, False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
+            hd_ = None
+            if hit is not None:
+                ht = hit.to_tuple(); hd_ = (ht[4] - cm).length() if ht[0] else None
+            clear = hd_ is None or hd_ >= dist - 80.0
+            last = {"d_m": round(d / 100.0, 1), "side": side, "clear": clear, "hit_m": round(hd_ / 100.0, 1) if hd_ is not None else None, "to_m": round(dist / 100.0, 1)}
+            if clear: yield from rwait(1.0); return last
+    yield from rwait(1.0)
+    return last
+
+
 def step_gauntlet29():
     """the list of 2026-12-17, PR 20 (RD/RDList29p.cpp): the trap gauntlet, judged by being seen (the review's first finding). At the
     nearest structure whose kind has the gauntlet: from the lane's start, looking down it to the chest, by day (12:00) and at night (0:00),
@@ -18937,10 +18963,12 @@ def step_gauntlet29():
         cv29("rd.MechFlash29", 2.0)
         for when, hr in (("day", 12.0), ("night", 0.0)):
             g.set_town_hour(hr); yield from rwait(3.0)
-            put(V(start.x, start.y, sample(start.x / 100.0, start.y / 100.0)["z"]), yaw=math.degrees(math.atan2(-uy, -ux)))
-            G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-14, yaw=math.degrees(math.atan2(-uy, -ux)))); yield from rwait(2.0)
             for t_ in traps:
                 i = t_["i"]; r = {}
+                # (each trap pictured from a stand of its own back along the lane, the camera's line to it traced clear: round l29's
+                # m29d pictured all four from the lane's start, and in a cave system's bent lane the view was rock (every change the
+                # pictures' own noise))
+                r["stand"] = yield from gaunt29_stand(t_["at"], ux, uy)
                 box = mech29_box(t_["at"])
                 a0 = yield from shot_wait13(f"gauntlet29_{when}{i}a"); a1 = yield from shot_wait13(f"gauntlet29_{when}{i}n")
                 g.spring_mech_trap29(sid, i); yield from rwait(0.25)
@@ -18954,7 +18982,7 @@ def step_gauntlet29():
                 else: r["seen"] = False; r["why"] = "off screen" if not box else "no picture"
                 res["traps"][f"{when}{i}"] = r
                 yield from rwait(2.5)
-        g.set_town_hour(12.0)
+        G["pawn"].set_actor_hidden_in_game(False); g.set_town_hour(12.0)
         # (walked down the lane: each springs)
         yield from rwait(4.5)
         s0 = {int(p[2]): int(p[7]) for p in mech29_lines(sid) if p[0] == "trap"}
@@ -18978,6 +19006,7 @@ def step_gauntlet29():
     finally:
         cv29("rd.Mechanics29", 1)
         if flash0 is not None: cv29("rd.MechFlash29", flash0)
+        G["pawn"].set_actor_hidden_in_game(False)
         g.set_town_hour(hour0 if hour0 >= 0 else 12.0); quiet(False); mech29_full()
     T = res["traps"]
     conds = {"traps": len(res.get("kinds", [])) >= 3, "four_kinds": len(set(res.get("kinds", []))) >= min(4, len(res.get("kinds", []))),
