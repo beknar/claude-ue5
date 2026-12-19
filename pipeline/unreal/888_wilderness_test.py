@@ -18763,6 +18763,9 @@ def step_wards29():
         res["craft_twin_same"] = {"craft": ok_s, "made": twin_s, "terms": ts_, "left": left_s,
                                   "ok": bool(ok_s and twin_s and set(ts_) == {"Fire", "Cold"} and all(rg20.x - 0.0051 <= v <= rg20.y + 0.0051 for v in ts_.values())
                                              and left_s.get(ess_of["Fire"]) == 1 and left_s.get(ess_of["Cold"]) == 0)}
+        # (s29g: the Cinder Essence it left was taken by the Ward Glyph's essence after it (the kind she has most of first): taken away)
+        for n_, k_ in left_s.items():
+            if k_ > 0: c.remove_item(n_, k_)
         ok_g, glyph, left_g = craft(c, "Ward Glyph", [blank, ess_of["Radiant"]])
         tg_ = terms_of(glyph) if glyph else {}
         res["craft_glyph"] = {"craft": ok_g, "made": glyph, "terms": tg_, "left": left_g,
