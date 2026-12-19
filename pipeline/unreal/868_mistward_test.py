@@ -172,6 +172,11 @@ The list of 2026-12-09, PR 1 (RD/RDList26a.cpp; each a "failed" list, the old ru
   cards27  two saves, one with a place holding a comma, one written with no tier (as one made before it): the save's head has its
            tier, the Load page's and the drop-down's card lines say "Tier N" after the hero, the card's place is the whole place
            (split by field, not at its first ", "), the old save's tier read from its game
+  balance29  (the list of 2026-12-17, PR 16: 979 balance) each hero against packs of the game's tiers 1, 5, 10, 15, 20, 25 and 30 with
+           list 29's damage switches off and on: a tier whose fights grow over 25 % longer is named; SourceArt/list29/balance29.json's
+           trial ("heroes=...;tiers=1+30;reps=2;seconds=75" narrows it)
+  cards29  (the list of 2026-12-17, PR 16: RD/RDList29z.cpp, rd.Cards29) a found weapon's and a scroll's card name their damage's
+           type; none with rd.Cards29 0 or rd.Types29 0
   lore29   (the list of 2026-12-17, PR 24: 979 lore, RD/RDList29u.cpp, rd.Lore29) the dungeon's books: 400 shelves' draws at the json's
            share (none with rd.Lore29 0), a book given and read: recorded, not placed, no mark, kept, on the recipes' tab
 Writes SourceArt/mistward/test_<tag>.json and logs "MWTEST done | <tag> | ok / FAILED | ...". Args: plan tag"""
@@ -13102,6 +13107,230 @@ def step_resist29():
 STEPS.update({"resist29": step_resist29})
 
 
+# ================================================================================================ the list of 2026-12-17, PR 16 (RDList29z.cpp, 979 balance)
+import re
+B29_PATH = os.path.join(SA, "list29", "balance29.json")
+B29_TIERS = [1, 5, 10, 15, 20, 25, 30]
+# (every switch of list 29 that changes a number of a hit: off, the game as before the list's damage; on, as the list made it)
+B29_SWITCHES = ["rd.Types29", "rd.Resist29", "rd.Potions29", "rd.Wards29"]
+B29_LINE = re.compile(r"RDRESIST29 .+ -?[\d.]+ x([\d.]+)\s*$")          # (a typed hit's line: its multiplier)
+B29_LIMIT = 1.25          # (the plan: a tier whose fights grow over 25 % longer is named, and its resistances eased by 979 balance)
+
+
+def b29_kinds(g, gt):
+    """the kinds of a game tier: those whose wild band holds it (910's bands, the same on every map of the game: every dungeon's kinds
+    are on every map at weight 0, the wild foes of PR 18 with theirs), kinds with a mesh, no giant's band (99) and not the final boss;
+    none such: the kinds of the level's own tier"""
+    ds = [d for d in g.get_editor_property("monsters")
+          if d.mesh and 0 < d.wild_tier_max < 99 and d.wild_tier_min <= gt <= d.wild_tier_max and str(d.name) != "Aurorim"]
+    if not ds:
+        lt = max(1, min(5, gt - int(g.get_editor_property("dungeon_tier_base"))))
+        ds = [d for d in g.get_editor_property("monsters") if d.mesh and d.weight > 0 and d.tier == lt]
+    return sorted(str(d.name) for d in ds)
+
+
+def b29_set(on):
+    for s in B29_SWITCHES: cvar27(s, 1 if on else 0)
+
+
+def b29_fight(hero, gt, on, pack_n, secs):
+    """one pack fight of the game's tier gt with list 29's damage switches on or off: her tier gt (rd.Tier), balance6.json's kit of the
+    level's tier (at most 5), her worn armour's kind taken at gt past tier 5 (set_test_armour29: the gear of that tier), a pack of the
+    tier's kinds (the same kinds and places both ways) 9 m off, under autoplay (bal_fight). Its length: the seconds when she won, else
+    the seconds over the share of the pack's hit points she took off (how long it would have taken, at most 10 x)"""
+    b29_set(on); yield from rwait(0.2)
+    c = yield from restart(hero); g = G["gen"]; quiet(True)
+    base = int(g.get_editor_property("dungeon_tier_base")); lt = gt - base
+    if lt < 1: return {"error": f"game tier {gt} is under this level's (base {base})"}
+    ctr = g.get_start_room_center(); kill_all_near(ctr, 30000); yield from wait(0.3)
+    if lt > 1: g.debug_open_tiers(min(lt, 5), False)
+    g.console_set_tier(gt); yield from wait(0.3)
+    put(ctr, 0.0); yield from wait(0.5)
+    g.test_clear_resist29()
+    got = yield from kit(c, hero, min(lt, 5))
+    arm = got.get("armour", [None])[0]; kind = None
+    if gt > 5 and arm:
+        kind = str(g.get_armour_resist_line29(arm)).split("|")[1]
+        g.set_test_armour29(kind, gt)
+    names = b29_kinds(g, gt)
+    if not names: return {"error": f"no kinds of tier {gt}"}
+    her = G["pawn"].get_actor_location(); her = V(her.x, her.y, her.z - 90)
+    pack = []; kinds = []
+    for k in range(pack_n):
+        end, _ = clear_line(her, k * 120.0, BAL["trial"]["spawn_m"] * 100.0)
+        # (PR #300's review: each kind recorded by the def name it was laid by, the name 979 balance eases, not the laid monster's own)
+        nm_ = names[(gt * 7 + k * 3) % len(names)]
+        m_ = g.spawn_monster_named(nm_, end, lt, 1.0, 1.0, 1.0) if end else None
+        if m_: pack.append(m_); kinds.append(str(nm_))
+    if not pack: return {"error": "no pack laid"}
+    hp_all = sum(m.get_max_health() for m in pack)
+    mtier = sorted({int(str(g.get_monster_resist_line29(m)).split("|")[0]) for m in pack})          # (their game tier, as the resistances read it)
+    c.set_health(c.get_max_health()); c.set_mana(c.get_max_mana())
+    lp = r29_from()
+    yield from wait(0.3); quiet(False)
+    r = yield from bal_fight(c, hero, lt, pack, secs)
+    quiet(True)
+    left = sum(hp(m) for m in pack)
+    frac = max(0.0, min(1.0, 1.0 - left / max(hp_all, 1.0)))
+    est = r["secs"] if r["won"] else round(min(r["secs"] / max(frac, 0.05), r["secs"] * 10.0), 1)
+    lines = r29_lines(lp)
+    resisted = sum(1 for l in lines for m_ in [B29_LINE.match(l)] if m_ and abs(float(m_.group(1)) - 1.0) > 1e-3)
+    out = {"on": on, "kinds": kinds, "monster_tier": mtier, "hp_all": round(hp_all),
+           "won": r["won"], "down": r["down"], "secs": r["secs"], "share_taken_off": round(frac, 3), "est_secs": est,
+           "taken": r["taken"], "dealt": r["dealt"], "hp_left": r["hp_left"], "low": r["low"], "used": r["used"],
+           "taken_per_s": round(r["taken"] / max(r["secs"], 0.1), 2), "her_tier": g.console_tier_now(), "armour": arm, "armour_kind_at_tier": kind,
+           "resisted_hits": resisted, "typed_lines": len(lines)}
+    drop(pack); g.test_clear_resist29(); yield from wait(0.3)
+    return out
+
+
+def step_balance29():
+    """the list of 2026-12-17, PR 16: the balance check (list 12's trials, 880's harness: kit, bal_fight). Each hero against each sampled
+    game tier's monsters (1, 5, 10, 15, 20, 25, 30; the run's third argument narrows it: "heroes=Warrior+Mage;tiers=1+30;reps=2;
+    seconds=75"), a pack of three of the tier's kinds (b29_kinds: their wild bands) laid at that game tier, her at that tier (rd.Tier) with
+    balance6.json's kit and her armour's kind at the tier: fought with every switch of list 29 that changes a hit's number off
+    (rd.Types29, rd.Resist29, rd.Potions29, rd.Wards29 at 0: the game as before the damage types) and on, the two fights after each
+    other, the same kinds at the same places. Measured each: won or down, the seconds (a fight lost or cut short: its seconds over the
+    share of the pack's hit points she took off), the damage she took and dealt, the typed hits resisted (rd.Resist29Log's lines whose
+    multiplier is not 1). A tier's ratio is its fights' summed length with the switches on over off; over 1.25 it is named, and its
+    kinds' resistances are what 979 balance eases (dry by default, `979 balance apply` writes them). Her damage taken on over off is
+    recorded beside it (the plan's review, 22). The record goes to SourceArt/list29/balance29.json's "trial" (its "ease" and "applied",
+    979 balance's, kept). Put back in a finally: the four switches at 1, rd.Resist29Log 0, rd.Tier 0, the test armour, aggro"""
+    opt = dict(kv.split("=", 1) for kv in (sys.argv[3] if len(sys.argv) > 3 else "").split(";") if "=" in kv)
+    heroes = [str(h.name) for h in G["gen"].get_editor_property("heroes")]
+    only = [h for h in heroes if h in (opt.get("heroes") or "+".join(heroes)).split("+")]
+    tiers = [int(x) for x in (opt.get("tiers") or "+".join(str(t) for t in B29_TIERS)).split("+")]
+    reps = max(1, int(opt.get("reps", 1))); secs = float(opt.get("seconds", BAL["trial"]["seconds"])); pack_n = int(opt.get("pack", BAL["trial"]["pack"]))
+    res = {"heroes": only, "tiers": tiers, "reps": reps, "seconds": secs, "pack": pack_n, "switches": B29_SWITCHES, "limit": B29_LIMIT,
+           "level": R["level"], "fights": {}}
+    t0 = time.time()
+    try:
+        cvar27("rd.Resist29Log", 1)
+        for gt in tiers:
+            for hero in only:
+                key = f"{hero}|{gt}"; res["fights"][key] = {"off": [], "on": []}
+                for k in range(reps):
+                    # (off and on in turn, the order changed each repeat: a drift in the session falls on both)
+                    for on in ((False, True) if k % 2 == 0 else (True, False)):
+                        f = yield from b29_fight(hero, gt, on, pack_n, secs)
+                        res["fights"][key]["on" if on else "off"].append(f)
+                        unreal.log(f"MWB29 {hero} t{gt} {'on' if on else 'off'} {json.dumps({x: f.get(x) for x in ('won', 'secs', 'est_secs', 'taken', 'dealt', 'resisted_hits', 'error')})}")
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-700:]
+    finally:
+        try:
+            b29_set(True); cvar27("rd.Resist29Log", 0)
+            G["gen"].console_set_tier(0); G["gen"].test_clear_resist29()
+        except Exception: pass
+        quiet(False)
+    res["minutes"] = round((time.time() - t0) / 60.0, 1)
+    # ---- by tier: the summed lengths on over off, her damage taken on over off
+    by = {}
+    for gt in tiers:
+        rows = [res["fights"].get(f"{h}|{gt}", {}) for h in only]
+        # (PR #300's review: a hero's repeat counts only when both its off and its on fight ran: one side's error left the other in its sum)
+        pairs = [(a_, b_) for r in rows for a_, b_ in zip(r.get("off", []), r.get("on", [])) if "error" not in a_ and "error" not in b_]
+        off = [a_ for a_, _ in pairs]; on_ = [b_ for _, b_ in pairs]
+        so, sn = sum(f["est_secs"] for f in off), sum(f["est_secs"] for f in on_)
+        to, tn = sum(f["taken"] for f in off), sum(f["taken"] for f in on_)
+        heroes_r = {}
+        for h in only:
+            r = res["fights"].get(f"{h}|{gt}", {})
+            pr_ = [(a_, b_) for a_, b_ in zip(r.get("off", []), r.get("on", [])) if "error" not in a_ and "error" not in b_]
+            a = [a_["est_secs"] for a_, _ in pr_]; b = [b_["est_secs"] for _, b_ in pr_]
+            heroes_r[h] = round(sum(b) / sum(a), 3) if a and b and sum(a) > 0 else None
+        ratio = round(sn / so, 3) if so > 0 and on_ else None
+        kinds = sorted({k for f in off + on_ for k in f.get("kinds", [])})
+        by[str(gt)] = {"ratio": ratio, "taken_ratio": round(tn / to, 3) if to > 0 and on_ else None, "off_secs": round(so, 1), "on_secs": round(sn, 1),
+                       "wins_off": sum(1 for f in off if f["won"]), "wins_on": sum(1 for f in on_ if f["won"]), "fights": [len(off), len(on_)],
+                       "heroes": heroes_r, "kinds": kinds, "resisted_hits": sum(f.get("resisted_hits", 0) for f in on_),
+                       "named": ratio is not None and ratio > B29_LIMIT}
+    res["by_tier"] = by
+    res["named"] = [int(t) for t, v in by.items() if v["named"]]
+    # ---- the record: balance29.json's "trial" (979 balance's "ease" and "applied" kept)
+    try:
+        J = json.load(open(B29_PATH, encoding="utf-8")) if os.path.exists(B29_PATH) else {}
+    except Exception: J = {}
+    J.setdefault("_doc", "The list of 2026-12-17's PR 16 (docs/improvements29_plan.md): the balance check. trial: written by 868 balance29 (each hero "
+                         "against each sampled game tier's pack with list 29's damage switches off and on; a tier's ratio is its fights' summed "
+                         "length on over off, named over limit). ease: written by 979 balance from the trial (each named tier's kinds: the factor "
+                         "their positive Tier and HighTier resistances are multiplied by so the tier's fights grow at most limit); applied: "
+                         "979 balance apply wrote them onto the maps (979 resist reads them while applied is true).")
+    J["trial"] = {"tag": TAG, "level": R["level"], "heroes": only, "tiers": tiers, "reps": reps, "seconds": secs, "pack": pack_n, "limit": B29_LIMIT,
+                  "switches": B29_SWITCHES, "minutes": res["minutes"], "by_tier": by, "named": res["named"], "error": res.get("error")}
+    os.makedirs(os.path.dirname(B29_PATH), exist_ok=True)
+    open(B29_PATH, "w", encoding="utf-8", newline="\r\n").write(json.dumps(J, indent=1, ensure_ascii=False) + "\n")
+    res["written"] = B29_PATH
+    missing = [f"{h}|{gt}" for gt in tiers for h in only
+               if not all("error" not in f for f in res["fights"].get(f"{h}|{gt}", {}).get("off", []) + res["fights"].get(f"{h}|{gt}", {}).get("on", []))
+               or len(res["fights"].get(f"{h}|{gt}", {}).get("on", [])) < reps]
+    shown = any(v["resisted_hits"] > 0 for v in by.values())
+    conds = {"no_error": "error" not in res, "every_fight": not missing or f"{missing[:12]}",
+             "shown": shown or "NOT SHOWN (no typed hit resisted in any fight with the switches on)",
+             "no_tier_over_25": not res["named"] or f"named {res['named']}: run 979 balance (dry), then 979 balance apply, and this step again"}
+    res["missing"] = missing[:40]
+    res["failed"] = [k for k, v in conds.items() if v is not True and not (isinstance(v, str) and v.startswith("NOT SHOWN"))]
+    res["conds"] = conds
+    step_result("balance29", not res["failed"], **res)
+
+
+def step_cards29():
+    """the list of 2026-12-17, PR 16 (RDList29z.cpp, rd.Cards29): the damage types on the cards, read through GetCardWords29 (what the
+    inventory's line of an item adds, ARDHUD::DescribeItem's own call). As the Warrior: a found weapon with a fit of hers says "A blow:
+    <its damage> <its fit's type> damage"; a scroll of a spell that hurts says "Its hurt is <its type> damage"; a scroll of a protection
+    says nothing; with rd.Cards29 0, and with rd.Types29 0, none says anything. The hero menu's card is NOT MEASURED here (another level:
+    mistward_castle_select). Put back in a finally: rd.Cards29 1, rd.Types29 1"""
+    res = {}
+    try:
+        c = yield from restart("Warrior"); g = G["gen"]; quiet(True)
+        cvar27("rd.Cards29", 1); cvar27("rd.Types29", 1); yield from rwait(0.2)
+        wpn = None
+        for it in items_of(unreal.RDItemKind.WEAPON):
+            fit = next((f for f in it.weapon_fits if str(f.hero) == "Warrior" and f.weapon.damage > 0 and not f.weapon.get_editor_property("spell")), None)
+            if fit and fit.weapon.damage_type != unreal.RDDamageType.NONE: wpn = (it, fit); break
+        spells = {str(s.name): s for s in g.get_editor_property("spells")}
+        hurt = prot = None
+        for it in items_of(unreal.RDItemKind.SCROLL):
+            s = spells.get(str(it.get_editor_property("spell")))
+            if not s: continue
+            st_ = s.get_editor_property("type")
+            if hurt is None and st_ in (unreal.RDSpellType.OFFENSE, unreal.RDSpellType.CURSE) and s.damage_type != unreal.RDDamageType.NONE: hurt = (it, s)
+            if prot is None and st_ == unreal.RDSpellType.PROTECTION: prot = (it, s)
+        def tn(e): s_ = str(e).split(".")[-1].split(":")[0].strip("<> "); return s_[:1] + s_[1:].lower()   # (Python prints the enum as "<RDDamageType.SLASH: 1>": i29h read "Slash: 1>")
+        def read():
+            out = {}
+            if wpn: out["weapon"] = str(g.get_card_words29(wpn[0].name))
+            if hurt: out["scroll"] = str(g.get_card_words29(hurt[0].name))
+            if prot: out["protection"] = str(g.get_card_words29(prot[0].name))
+            return out
+        res["weapon"] = [str(wpn[0].name), round(wpn[1].weapon.damage), tn(wpn[1].weapon.damage_type)] if wpn else None
+        res["scroll"] = [str(hurt[0].name), str(hurt[1].name), tn(hurt[1].damage_type)] if hurt else None
+        res["protection"] = [str(prot[0].name), str(prot[1].name)] if prot else None
+        res["on"] = read()
+        cvar27("rd.Cards29", 0); yield from rwait(0.2); res["cards_off"] = read()
+        cvar27("rd.Cards29", 1); cvar27("rd.Types29", 0); yield from rwait(0.2); res["types_off"] = read()
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-700:]
+    finally:
+        try: cvar27("rd.Cards29", 1); cvar27("rd.Types29", 1)
+        except Exception: pass
+        quiet(False)
+    on = res.get("on", {})
+    conds = {"no_error": "error" not in res,
+             "weapon": (bool(res.get("weapon")) and f"A blow: {res['weapon'][1]} {res['weapon'][2]} damage" in on.get("weapon", "")) or f"{res.get('weapon')} -> {on.get('weapon')!r}",
+             "scroll": (bool(res.get("scroll")) and f"Its hurt is {res['scroll'][2]} damage" in on.get("scroll", "")) or f"{res.get('scroll')} -> {on.get('scroll')!r}",
+             "protection_says_nothing": on.get("protection", "") == "" if res.get("protection") else "NOT MEASURED (no protection scroll on the map)",
+             "cards_off_nothing": all(v == "" for v in res.get("cards_off", {"x": "?"}).values()),
+             "types_off_nothing": all(v == "" for v in res.get("types_off", {"x": "?"}).values()),
+             "hero_menu": "NOT MEASURED (the hero menu's card is on mistward_castle_select)"}
+    res["failed"] = [k for k, v in conds.items() if v is not True and not (isinstance(v, str) and v.startswith("NOT MEASURED"))]
+    res["conds"] = conds
+    step_result("cards29", not res["failed"], **res)
+
+
+STEPS.update({"balance29": step_balance29, "cards29": step_cards29})
 def step_lore29():
     """the list of 2026-12-17, PR 24 (RD/RDList29u.cpp, 979 lore, rd.Lore29): the dungeon's books. In the castle, as the Warrior:
     - 400 shelves' draws (TestLoreShelves29) at the json's shelf_chance: books on 0.4 to 2.5 times that share of them, each through

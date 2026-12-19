@@ -960,6 +960,8 @@ public:
 	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|Secondary") float LastMoveLength = 0.f;
 	/** the last blow on her was taken whole by a shield or mode of hers (its maker's poison, weakness or slowness stays off) */
 	bool bLastBlowAbsorbed = false;
+	// (the list of 2026-12-17, PR 21b (PR #305's review): the last blow reached her (none of the evades, shields or zones took it whole))
+	bool bLastBlowLanded29 = false;
 	/** choosing what an Angel Token raises (the inventory's list; a spell boost then asks for its spell) */
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|Secondary") bool BeginRankUp(FName Item);
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|Secondary") void CancelRankUp();
