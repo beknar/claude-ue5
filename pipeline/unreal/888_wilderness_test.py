@@ -18640,8 +18640,13 @@ def p29_seen(name, targets):
             # to back and a sky box of the same size beside the flock's, read in all four pictures: what the sky does without birds)
             side = p29_side_box(bx, [t2.get("box") for t2 in targets if t2 is not t_ and t2.get("box")])
             sn_ = {k_: p29_specks(p_, side) for k_, p_ in (("a", a), ("b", b), ("off", c), ("on", d))} if side else {}
-            ctrl = max([abs(n_["a"] - n_["b"])] + ([max(sn_.values()) - min(sn_.values())] if sn_ else [0.5 * abs(n_["a"] - n_["on"])]))
-            eff = min(n_["a"], n_["b"], n_["on"]) - n_["off"]
+            # (round p29's p29c: a flock 99 m off made 20 and 20 specks, 0 without; but the side box lay over the slope (153 to 187: a
+            # control of 34) and the flock laid anew at the switch stood elsewhere (0 on). The side box counts only over open sky, and the
+            # flock is judged by the two pictures with it against the one without; the picture after the switch is said, not counted)
+            sky_ = bool(sn_) and max(sn_.values()) <= 60
+            ctrl = max([abs(n_["a"] - n_["b"])] + ([max(sn_.values()) - min(sn_.values())] if sky_ else []))
+            eff = min(n_["a"], n_["b"]) - n_["off"]
+            r_["side_sky"] = sky_
             r_.update({"specks": n_, "side_box": side, "side_specks": sn_, "control": ctrl, "more_with": eff, "seen": eff >= 2.0 * ctrl + 4.0})
             # (round n29's n29c: both flocks' boxes lay over the crags, 354 and 271 dark specks without the birds against 20 to 24 the
             # birds make: a flock is screened only against an open sky; a box over ground is said, not judged)
