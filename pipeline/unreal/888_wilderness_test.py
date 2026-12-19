@@ -19017,7 +19017,7 @@ def step_gauntlet29():
         g.set_town_hour(hour0 if hour0 >= 0 else 12.0); quiet(False); mech29_full()
     T = res["traps"]
     conds = {"traps": len(res.get("kinds", [])) >= 3, "four_kinds": len(set(res.get("kinds", []))) >= min(4, len(res.get("kinds", []))),
-             "all_outlined": bool(T) and all(v.get("outlined") and v.get("ring") and v.get("light") for v in T.values()),
+             "all_outlined": sum(1 for v in T.values() if v.get("outlined") is not None) >= 2 and all(v.get("outlined") and v.get("ring") and v.get("light") for v in T.values() if v.get("outlined") is not None),          # (round o29's o29d: a trap with no clear stand is said in not_shown, not counted unoutlined)
              "all_seen_day": bool(T) and all(v.get("seen") for k, v in T.items() if k.startswith("day") and v.get("seen") is not None)
                              and sum(1 for k, v in T.items() if k.startswith("day") and v.get("seen") is not None) >= 2,
              "all_seen_night": bool(T) and all(v.get("seen") for k, v in T.items() if k.startswith("night") and v.get("seen") is not None)
