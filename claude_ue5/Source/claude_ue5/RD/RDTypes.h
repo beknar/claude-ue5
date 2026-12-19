@@ -345,6 +345,9 @@ struct FRDMonsterDef
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) ERDDamageType BlowType = ERDDamageType::None;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) ERDDamageType ShotType = ERDDamageType::None;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) ERDDamageType BeamType = ERDDamageType::None;
+	// the list of 2026-12-17, PR 15 (RDList29n.cpp): its resistances and weaknesses by type (979 resist, SourceArt/list29/monster_resist29.json):
+	// its magic by tier, a second magic at tiers 25-30 by its look, its body's by its nature
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) TArray<FRDResist29> Resists29;
 };
 
 /** Sounds for one occasion ("Player.Hurt", "Env.DoorOpen", "Monster.Troll.Roar"...): one of them is played each time,

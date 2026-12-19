@@ -1,0 +1,52 @@
+{
+  "_doc": "The list of 2026-12-17's PR 15 (docs/improvements29_plan.md): each armour set's resistance to slash, pierce and blunt by its kind, rising by the game's tier to at most 75 %, kept beside its flat share. Read by 979 resist (written by it when missing) onto every map's generator: kinds -> ArmourResist29 (each type's share at the game's tier 1 and tier 30, between them along ((t - 1) / 29) ^ curve), every armour item's kind -> ArmourKinds29. An item's kind: its name less a quality's word (910's Fine, Masterwork, Exalted, Celestial, Divine; 945's bands), then items (the caves' sets by name), then sets (summoner3/armour.json's by key), then its like (the caves' copies, treasure16.json), then type_kinds by its armour_type. Its tier is the lowest of its tiers (910's bands: the castle 1-5, Vel Morrath 6-10, The War Engine 11-15, the sewers 16-20, Kethrys Spire 21-25, Heaven 26-30). On her: (1 - flat share, capped at 0.95) x (1 - the type's resistance: the armour's plus her timed terms', capped at cap), then x (1 + her vulnerabilities, capped at her_weak_cap). A worn out set gives half, as its flat share.",
+  "tiers": 30,
+  "cap": 0.75,
+  "her_weak_cap": 0.75,
+  "kinds": {
+    "plate":   {"slash": [0.20, 0.70], "pierce": [0.10, 0.45], "blunt": [0.05, 0.20], "curve": 1.0, "why": "the plan: plate turns a slash, a point finds its joints, a blow carries through"},
+    "chain":   {"slash": [0.20, 0.60], "pierce": [0.25, 0.60], "blunt": [0.03, 0.12], "curve": 1.0, "why": "the plan: chain pierce 25 % at tier 1 rising to 60 %, blunt little"},
+    "scale":   {"slash": [0.20, 0.60], "pierce": [0.15, 0.55], "blunt": [0.05, 0.20], "curve": 1.0, "why": "the plan: scale against slash and pierce"},
+    "leather": {"slash": [0.05, 0.30], "pierce": [0.05, 0.25], "blunt": [0.10, 0.40], "curve": 1.0, "why": "the plan: leather blunt better than slash"},
+    "padded":  {"slash": [0.05, 0.25], "pierce": [0.10, 0.30], "blunt": [0.15, 0.50], "curve": 1.0, "why": "the plan: padding blunt best, slash least"}
+  },
+  "type_kinds": {"full plate": "plate", "heavy": "plate", "partial": "plate", "medium": "scale", "light": "leather", "orc": "leather"},
+  "sets": {
+    "PlateArmour":         {"kind": "plate",   "why": "blackened plate"},
+    "LadyKnightArmour":    {"kind": "plate",   "why": "black and gold plate"},
+    "PaladinArmour":       {"kind": "plate",   "why": "gilded plate"},
+    "DarkKnightArmour":    {"kind": "plate",   "why": "dark plate"},
+    "BroddiArmour":        {"kind": "plate",   "why": "heavy dwarven plate"},
+    "EpicPlateMale":       {"kind": "plate",   "why": "a dark steel suit"},
+    "EpicPlateFemale":     {"kind": "plate",   "why": "a dark steel suit"},
+    "BearArmour":          {"kind": "leather", "why": "black leather leg armour, iron arm guards"},
+    "ElephantArmour":      {"kind": "plate",   "why": "steel plate cut for a giant"},
+    "CrocodileArmour":     {"kind": "leather", "why": "a studded leather cuirass"},
+    "SplitArmour":         {"kind": "padded",  "why": "a blue gambeson under the cuirass"},
+    "DesertHeroArmour":    {"kind": "leather", "why": "studded leather"},
+    "TieflingArmour":      {"kind": "leather", "why": "leather pauldrons and bracers"},
+    "OrmeArmour":          {"kind": "plate",   "why": "copper plates on the shoulders, arms and knees"},
+    "TemplarArmour":       {"kind": "chain",   "why": "the tabard and mail are the body's"},
+    "EasternKnightArmour": {"kind": "scale",   "why": "a scale breastplate"},
+    "DemonicArmour":       {"kind": "plate",   "why": "scorched plate"},
+    "BedvarArmour":        {"kind": "plate",   "why": "gilded pauldrons and gauntlets"},
+    "ExecutionerArmour":   {"kind": "plate",   "why": "spiked pauldrons and bracers"},
+    "OrcWarriorArmour":    {"kind": "leather", "why": "spiked guards on a skull belt's leathers"},
+    "OrcArmour":           {"kind": "scale",   "why": "bone-and-iron plates"},
+    "OrcSkirmisherArmour": {"kind": "leather", "why": "a belt plate and thigh-high leathers"},
+    "OrcBruiserArmour":    {"kind": "plate",   "why": "a round helm and a wide plate skirt"},
+    "OrcRaiderArmour":     {"kind": "scale",   "why": "layered leather and iron"},
+    "GnurArmour":          {"kind": "leather", "why": "a spiked chest harness"},
+    "DardanArmour":        {"kind": "plate",   "why": "spiked bracers and greaves"},
+    "CostalmedArmour":     {"kind": "plate",   "why": "rusty plate"}
+  },
+  "items": {
+    "Spelunker's Armour":      {"kind": "leather", "why": "soft, dark leathers"},
+    "Chitin Plate":            {"kind": "scale",   "why": "plates of a crawler's shell over padding"},
+    "Drowned Knight's Armour": {"kind": "chain",   "why": "a knight's mail, put together again"},
+    "Deepiron Mail":           {"kind": "chain",   "why": "mail of deepiron"},
+    "Deepiron Scale":          {"kind": "scale",   "why": "scale of deepiron"},
+    "Deepiron Plate":          {"kind": "plate",   "why": "plate of deepiron"},
+    "Blackstone Plate":        {"kind": "plate",   "why": "plate of blackstone"}
+  }
+}
