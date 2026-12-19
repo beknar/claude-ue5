@@ -16462,6 +16462,14 @@ def p29_seen(name, targets):
         bx = t_.get("box")
         if not bx: continue
         r_ = {"kind": t_["kind"], "d_m": t_["d_m"], "box": bx}
+        # (round o29's o29c: a flock 254 m off was a pixel a bird and a plume 377 m off a few, neither told from the scene in 1280 x 720
+        # (40 specks without against 42 with; the plume's own drift between two pictures 118 brightened against 233): screened only within
+        # 150 m (the flocks seen were 73 and 90 m off: rounds i29c, l29's m29c) and 300 m; beyond that said, not judged)
+        far_ = {"crows": 150.0, "snow": 300.0}.get(t_["kind"])
+        if far_ and t_["d_m"] > far_:
+            r_["too_far"] = True; r_["seen"] = False; out["boxes"].append(r_)
+            t_["why"] = f"{t_['d_m']:.0f} m off, past the {far_:.0f} m a 1280 x 720 picture tells it at"
+            continue
         if t_["kind"] == "crows":
             n_ = {k_: p29_specks(p_, bx) for k_, p_ in (("a", a), ("b", b), ("off", c), ("on", d))}
             # (round k29's j29c: the control took half the first picture against the last, and the flock is laid anew at the switch:
