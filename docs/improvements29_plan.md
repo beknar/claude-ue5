@@ -529,6 +529,8 @@ Its test is `868 balance29`; after PR 15.
 - **Switch:** none.
 - **The test:** the trials' times with and without.
 
+**Done** (2026-12-18): `docs/damage_types.md` (written by `blender_numpy/damage29_doc.py`) holds every weapon's, spell's and monster's type and every armour's and monster's resistance; the cards name the type ("A blow: 20 Slash damage", a scroll's "Its hurt is Fire damage"), nothing with `rd.Cards29 0` or `rd.Types29 0` (`868 cards29`, round j29's j29m; the hero menu's card is on its own level, NOT MEASURED there). The balance check (`868 balance29`, j29m, 35 minutes on `mistward_castle`): the six heroes each against a pack of three of tiers 1, 5, 10, 15, 20, 25 and 30, with list 29's switches (`rd.Types29`, `rd.Resist29`, `rd.Potions29`, `rd.Wards29`) off and on: every fight won both ways but one of the Warrior's at tier 20 off; the fights' summed length with them on against off x1.007, 1.049, 1.011, 1.090, 0.861, 0.876 and 1.038 by tier, none over the 1.25 limit, so no tier was named and nothing was eased (`979 balance` dry says so; `balance29.json` keeps the trial). Tiers 20 and 25 shorter with the switches on: the heroes' own resistances from armour took more off the monsters' blows (taken x0.71 and x0.88) than the monsters' resistances added to the fights.
+
 ### PR 17: blunt weapons (stage `979 blunt`; Blender `blender_numpy/flail29.py`; C++ for the flail's chain)
 
 Its test is `868 blunt29`.

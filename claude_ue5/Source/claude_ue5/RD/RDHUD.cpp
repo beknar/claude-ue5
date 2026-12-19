@@ -1947,6 +1947,7 @@ FString ARDHUD::DescribeItem(const FRDItemDef& It) const
 		const FRDSpellDef& Sp = Gen->Spells[Si];
 		FString S = FString::Printf(TEXT("Read, it casts %s (%s, tier %d) once at no mana: %s."), *Sp.Name.ToString(), RDSpellTypeName(Sp.Type), Sp.Tier, *Sp.Effect);
 		if (Sp.Cooldown > 0.f) S += FString::Printf(TEXT("  Its cooldown is the spell's (%.0f s)."), Sp.Cooldown);
+		S += Gen->CardWords29(It);          // (the list of 2026-12-17, PR 16: its hurt's type)
 		S += TEXT("  The scroll is used up.");
 		if (!Gen->HeroReadsScroll(Sp.Type)) S += FString::Printf(TEXT("  The %s cannot read it."), *Gen->PlayerTitle.ToLower());
 		return S;
@@ -1990,6 +1991,7 @@ FString ARDHUD::DescribeItem(const FRDItemDef& It) const
 		const bool bFits = Gen && It.WeaponFits.ContainsByPredicate([this](const FRDWeaponFit& F) { return F.Hero == Gen->CurrentHero; });
 		FString S = It.Looks.IsEmpty() ? FString() : It.Looks.Left(1).ToUpper() + It.Looks.Mid(1) + TEXT(".  ");
 		S += FString::Printf(TEXT("Durability %.0f."), It.Amount);
+		if (Gen) S += Gen->CardWords29(It);          // (the list of 2026-12-17, PR 16: its blow's number and type)
 		if (!bFits) S += FString::Printf(TEXT("  The %s cannot wield it."), Gen ? *Gen->PlayerTitle.ToLower() : TEXT("hero"));
 		return S;
 	}

@@ -111,9 +111,21 @@ Run order:
   Run order: the six heroes' Blender runs first; then after 979 blunt (which copies the fits from their likes again: run bluntclips
   after every 979 blunt); then 858, 910, 905, 945 items and 979 types as for blunt (910 copies the fits into the bands).
 C++ first (RDList29m.cpp: rd.Types29, rd.Types29Log; RDList29n.cpp: rd.Resist29, rd.Resist29Log; RDList29s.cpp: rd.Potions29).
-Args: [spells,types,resist,blunt,bluntclips,potions,potions_icons <dir>] [<map> ...]   (no argument: spells,types on every map of the
-game; resist, blunt, bluntclips, potions and potions_icons only when named; blunt's and bluntclips' maps: random_dungeonmagic_level5 and
-the game's)"""
+- `balance` (PR 16): the balance check's ease, from SourceArt/list29/balance29.json's "trial" (written by 868 balance29: each hero against
+  each sampled game tier's pack with list 29's damage switches off and on). A tier whose fights' summed length grew more than the trial's
+  limit (1.25) is named; the share of her damage its resistances took is read from the lengths (s = 1 - 1 / ratio), and its kinds (the
+  packs it fought) get a factor (1 - 1 / limit) / s, at least 0.1, on their positive Tier and HighTier resistances (the magic curve and
+  the second magic; a body's Fixed shares and every weakness kept), the smallest where a kind was named at two tiers.
+  - `979 balance` (dry, the default): the tiers named and each kind's factor printed; nothing written, no map touched.
+  - `979 balance apply`: the factors into balance29.json's "ease" with "applied" true, then `resist` on every map (its kinds' Resists29
+    eased, monster_resist29.json written again with "eased" in each reason). `resist` reads the ease while "applied" is true, so a later
+    979 resist keeps it.
+  - `979 balance undo`: "applied" false (the ease kept as a record), then `resist` on every map: the resistances as PR 15 made them.
+  Then 868 balance29 again: the named tiers within the limit. Run order: after 979 resist and its chain (910, 935, 945 level copy the
+  kinds' Resists29: run them after apply as after resist).
+Args: [spells,types,resist,blunt,bluntclips,potions,potions_icons <dir>,balance [apply|undo]] [<map> ...]   (no argument: spells,types
+on every map of the game; resist, blunt, bluntclips, potions, potions_icons and balance only when named; blunt's and bluntclips' maps:
+random_dungeonmagic_level5 and the game's)"""
 import os, sys, json, re, gc, unreal
 MAPS = "/Game/RandomDungeon/Maps/"
 GAME_MAPS = ["brokenspire", "mistward_castle", "vel_morrath", "war_engine", "sewers", "kethrys_spire", "heaven_fortress", "caves", "martial_arts"]
@@ -128,6 +140,9 @@ ONLY = [a for a in ARGS if a in GAME_MAPS] or GAME_MAPS
 # (979 potions_icons <dir>: the folder is the argument after it, not a part)
 POTION_DIR = next((ARGS[i + 1] for i, a in enumerate(ARGS) if "potions_icons" in a.split(",") and i + 1 < len(ARGS)), None)
 if POTION_DIR: PARTS = [p for p in PARTS if p != POTION_DIR]
+# (979 balance apply / undo: words of the balance part)
+BAL_APPLY, BAL_UNDO = "apply" in PARTS, "undo" in PARTS
+PARTS = [p for p in PARTS if p not in ("apply", "undo")]
 REPORT = []
 TYPES = ["Slash", "Pierce", "Blunt", "Fire", "Cold", "Lightning", "Wind", "Shadow", "Necrotic", "Radiant", "Force", "Psychic"]
 
@@ -517,6 +532,17 @@ WORD_TYPES = [("fire", "Fire", ("fire", "fires")), ("flame", "Fire", ("flame", "
               ("blade", "Slash", ("blade", "blades")), ("joint", "Slash", ("joint", "joints")), ("neck", "Slash", ("neck", "necks"))]
 MONRES = {}          # (kind -> its entry for the json, the same on every map)
 RES_FAIL = []
+BAL29_JSON = os.path.join(SA, "list29", "balance29.json")
+
+
+def ease29():
+    """979 balance apply's ease (kind -> factor on its positive Tier and HighTier shares), while balance29.json has applied true"""
+    if not os.path.exists(BAL29_JSON): return {}
+    J = json.load(open(BAL29_JSON, encoding="utf-8"))
+    return {k: float(v["factor"]) for k, v in J.get("ease", {}).items()} if J.get("applied") else {}
+
+
+EASE29 = ease29()
 
 
 def norm(s): return str(s).replace("\u2019", "'").strip()
@@ -603,6 +629,11 @@ def monster_resists(d):
     for t in SECOND.get(nat, []): add(t, 1.0, "HighTier", f"a {nat}: its second magic at tiers 25-30")
     for t, s, why in BODY.get(body, []): add(t, s, "Fixed", why)
     for t, s, why in NATURE_WEAK.get(nat, []): add(t, s, "Fixed", why)
+    # (PR 16: 979 balance apply's ease on its magic resistances, a body's nature and every weakness kept)
+    f = EASE29.get(n)
+    if f is not None and f < 1.0:
+        ents = [(t, round(s * f, 3), rule, f"{why} (eased x{f:.2f} by 979 balance)") if rule != "Fixed" and s > 0 else (t, s, rule, why)
+                for t, s, rule, why in ents]
     return nat, body, ents
 
 
@@ -1253,6 +1284,63 @@ def bluntclips():
 
 OBJ = {o["id"]: o for o in json.load(open(os.path.join(SA, "object_gallery", "objects.json"), encoding="utf-8"))["objects"]} if "blunt" in PARTS else {}
 
+
+# ---------------------------------------------------------------- balance: the list of 2026-12-17, PR 16
+def balance_plan():
+    """(balance29.json, the ease, the lines to say) from its trial: each named tier's kinds and their factor"""
+    if not os.path.exists(BAL29_JSON): raise RuntimeError(f"979 balance: no {BAL29_JSON}: run 868 balance29 first")
+    J = json.load(open(BAL29_JSON, encoding="utf-8")); tr = J.get("trial") or {}
+    if not tr.get("by_tier"): raise RuntimeError("979 balance: balance29.json holds no trial: run 868 balance29 first")
+    lim = float(tr.get("limit", 1.25)); ease = {}; lines = []
+    for tk, v in sorted(tr["by_tier"].items(), key=lambda x: int(x[0])):
+        r = v.get("ratio")
+        if r is None:
+            lines.append(f"tier {tk}: NOT MEASURED (no fight with both switches)"); continue
+        if r <= lim:
+            lines.append(f"tier {tk}: x{r:.3f} (within x{lim})"); continue
+        s_eff = 1.0 - 1.0 / r          # (the share of her damage the tier's resistances took, as the lengths say)
+        f = max(0.1, min(1.0, (1.0 - 1.0 / lim) / s_eff))
+        for k in v.get("kinds", []):
+            e = ease.setdefault(k, {"factor": 1.0, "tiers": [], "why": []})
+            e["factor"] = round(min(e["factor"], f), 2); e["tiers"].append(int(tk)); e["why"].append(f"tier {tk}'s fights x{r:.2f} longer")
+        lines.append(f"tier {tk}: x{r:.3f} longer (over x{lim}): its kinds' magic resistances x{f:.2f}: {v.get('kinds', [])}")
+    for e in ease.values(): e["why"] = "; ".join(e["why"])
+    return J, ease, lines
+
+
+def balance():
+    global EASE29
+    J, ease, lines = balance_plan()
+    REPORT.extend("979 balance: " + l for l in lines)
+    if BAL_UNDO:
+        J["applied"] = False
+    elif BAL_APPLY:
+        if not ease:
+            REPORT.append("979 balance apply: no tier named, nothing eased, nothing written"); return
+        # (PR #300's review: a trial run with an ease applied measured the eased kinds: its factors go on top of the ease before, and a kind
+        # not named again keeps its ease)
+        if J.get("applied") and J.get("ease"):
+            merged = {k: dict(v) for k, v in J["ease"].items()}
+            for k, v in ease.items():
+                if k in merged:
+                    merged[k]["factor"] = round(max(0.1, float(merged[k]["factor"]) * float(v["factor"])), 2)
+                    merged[k]["tiers"] = sorted(set(merged[k].get("tiers", [])) | set(v["tiers"])); merged[k]["why"] = merged[k].get("why", "") + "; then " + v["why"]
+                else: merged[k] = v
+            ease = merged
+        J["ease"] = ease; J["applied"] = True
+    else:
+        REPORT.append("979 balance (dry): " + (", ".join(f"{k} x{v['factor']}" for k, v in sorted(ease.items())) or "nothing to ease")
+                      + "; nothing written (979 balance apply writes it)")
+        return
+    open(BAL29_JSON, "w", encoding="utf-8", newline="\r\n").write(json.dumps(J, indent=1, ensure_ascii=False) + "\n")
+    EASE29 = ease29()
+    REPORT.append(f"979 balance {'undo' if BAL_UNDO else 'apply'}: balance29.json applied={J['applied']}, {len(EASE29)} kinds eased; resist again on every map")
+    load_armour_refs()
+    each(resist, "balance resist", ONLY)
+    write_monres()
+    REPORT.append(f"979 balance resist: {'FAILED ' + str(RES_FAIL[:30]) if RES_FAIL else 'no share over 75 %, no weakness over 50 %'}")
+    les.load_level(MAPS + "mistward_castle", unsaved_changes_policy=unreal.LevelEditorUnsavedChangesPolicy.DISCARD)
+
 if "spells" in PARTS: each(add_spells, "spells", ONLY)
 if "types" in PARTS:
     each(types, "types", ONLY)
@@ -1277,6 +1365,8 @@ if "potions" in PARTS:
 if "potions_icons" in PARTS:
     potions_icons(POTION_DIR)
     les.load_level(MAPS + "mistward_castle", unsaved_changes_policy=unreal.LevelEditorUnsavedChangesPolicy.DISCARD)
+if "balance" in PARTS:
+    balance()
 for r in REPORT: print(r)
 del REPORT
 gc.collect()
