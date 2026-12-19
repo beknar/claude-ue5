@@ -27,8 +27,8 @@
 //     no one, as before this PR) burns her Lava29BurnShare of her health a
 //     second by the area's tier, typed Fire (FRDHitTypeScope29: the type the hit is noted with), through HurtByTrap as every hazard's hurt;
 //     within Lava29HeatM of it the heat burns Lava29HeatShare. Counted once each entry (out 2 s before another). A scenery heat hazard that
-//     has her already burns alone (no second set). The package's quiet walk (WildTest.AggroWas set) spares her. HurtByTrap takes no
-//     type: a fire resistance (PR 15) must read HitType29 there;
+//     has her already burns alone (no second set). The package's quiet walk (WildTest.AggroWas set) spares her. HurtByTrap takes the
+//     type too (PR 15: her resistance to fire);
 //   - the monsters out in the wilds keep out of the rivers and pools: a way ahead of lava (1.5 m and 0.7 m) is turned by 15 degree steps up to
 //     105, the side last taken first (LavaSteer29); one standing in lava walks out of it the nearest way (RDL29lWayOut: out of a pool away from
 //     its middle, across a river away from its line, else the nearest dry point of rings out to 30 m); a wander's point in lava is drawn again
@@ -878,7 +878,7 @@ void ARDDungeonGenerator::TickWildLava29(float Dt, const FVector2D& Her)
 		if (Ty != ERDDamageType::None) ++PlayerCombat->TypedHits29;
 		NoteHitType29(TEXT("her"), Ty, PlayerCombat->GetMaxHealth() * Share);
 		R.LastType = Ty;
-		PlayerCombat->HurtByTrap(Share, 0.f, 0.f, St == 2 ? FString(TEXT("The lava burns you")) : FString(TEXT("The heat off the lava scorches you")));
+		PlayerCombat->HurtByTrap(Share, 0.f, 0.f, St == 2 ? FString(TEXT("The lava burns you")) : FString(TEXT("The heat off the lava scorches you")), ERDDamageType::Fire);
 	}
 	R.LastHp = H0 - PlayerCombat->GetHealth(); R.LastShare = Share;
 	if (St == 2) ++R.Burns; else ++R.Heats;

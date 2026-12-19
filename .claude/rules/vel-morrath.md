@@ -44,3 +44,7 @@ The city is a wilderness town on `brokenspire` with the holy plan (`FRDWildTown:
 
 - **A room furnished twice**: the nave is a `Chapel` room, so `Furnish`'s chapel laid its pews and the cathedral's own pass laid its own over them (each room's footprints are reset between, so nothing refused the second set). The chapel's furnishing of the nave now runs dry: its draws are still made (as `TentDry18`), or every later container of the town moves.
 - **A piece scaled uniformly to a length is scaled in every axis**: `892` scaled the pew to 4.5 m long, 2.2 times its height and depth. The pew is at its mesh's own size now (`892 pews` writes it alone).
+
+## The street at dawn (the list of 2026-12-17, PR 7: `884 shimmer29v`)
+
+- **A clock left running moves a dawn picture**: at 05:16 the street brightened through g29g's rounds, and two pictures of one setting drifted apart; the step holds the day's clock (`rd.TimeSpeed 0`) and puts it back after.

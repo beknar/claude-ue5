@@ -469,6 +469,12 @@ Every rule a switch on the generator ("Mistward2" category), on in Mistward and 
 - **A switch at 0 must show the fault, or the step says NOT SHOWN**: with `rd.KeepTaken27 0` nothing taken came back either (the index keys held in the case the step made); the record says so (`fault_shown`) rather than claim the keys fixed it.
 - **A line split on its display text cuts a field that holds the separator**: the save cards split "<name>: <place>, <date>" at the first ", ", and a place "the wilds: Forest, 3 km from Brokenspire" lost its half. Read the menu line's own fields.
 
+## The list of 2026-12-17, PR 15: resistances (`RD/RDList29n.cpp`, `979 resist`, `868 resist29`)
+
+- **Work the expected number out of the data, not the code's own curve**: the step reads each armour kind's ends and each monster kind's `Resists29` entries and computes the share itself; `GetResist29Table` (the code's curve) is read only for the 75 % check, where a number read back would test the code against itself.
+- **The old number is the same blow with the switch at 0**: a blow of 20 on her passes her flat share and her other rules first, a hit on a monster its own factors; the step takes the switch-0 reading as its base and multiplies that, and checks the switch-0 multiplier is 1.
+- **Measure the case where an order matters**: fire terms of +60, +50 and -20 % read 6.0 with the weakness after the cap (20 x 0.25 x 1.2) and would read 5.0 summed first; a case where both orders agree shows nothing.
+
 ## The list of 2026-12-17, PR 17: blunt weapons (`979 blunt`, `RD/RDList29w.cpp`, `868 blunt29`)
 
 - **Relaxing a chain's links leaves it long in a fast swing**: eight relaxations of the flail's links left a fast swing's chain 2.75 cm over its links' length (round h29h, `flail_no_stretch`). A last pass from the haft out puts each link at its length, each point moved along its own link so the swing's shape is kept; round i29h read no stretch.

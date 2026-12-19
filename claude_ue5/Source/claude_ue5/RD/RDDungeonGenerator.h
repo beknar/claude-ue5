@@ -255,6 +255,62 @@ public:
 	 *  "art|<name>", "monster|<kind>|blow", "monster|<kind>|shot", "monster|<kind>|beam" (a weapon or spell that hurts nothing is passed by) */
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List29") TArray<FString> GetTypes29Missing() const;
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") static FString DamageTypeName29(ERDDamageType Type);
+	// ---- the list of 2026-12-17, PR 15 (RDList29n.cpp): resistances on armour and monsters (979 resist)
+	/** the armour kinds' resistances to slash, pierce and blunt at tiers 1 and 30 (SourceArt/list29/armour_resist29.json) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") TArray<FRDArmourResist29> ArmourResist29;
+	/** each armour item's kind (its name -> an ArmourResist29 kind); an item not here: its name less a quality's word, then its ArmourType */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") TMap<FName, FName> ArmourKinds29;
+	/** the cap on a type's resistances summed (her and a monster), the caps on the vulnerabilities summed (a monster's, hers), and a
+	 *  monster's magic curve (Lo at the game's tier 1 to Hi at 30; the second magic from tier HighFrom) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") float Resist29Cap = 0.75f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") float Resist29WeakCap = 0.5f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") float Resist29HerWeakCap = 0.75f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") float Resist29TierLo = 0.1f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") float Resist29TierHi = 0.75f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") int32 Resist29HighFrom = 25;
+	/** a contract's beast's weakness's type by the beast's name (979 resist from its words); a beast not here: its words' keywords */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") TMap<FString, ERDDamageType> ContractWeakTypes29;
+	/** tests: her armour taken as this kind at this game tier instead of the worn set's (None: the worn set's) */
+	FName TestArmourKind29 = NAME_None;
+	int32 TestArmourTier29 = 1;
+	/** the table's summary logged once (RDRESIST29 table) */
+	mutable bool bResistLogged29 = false;
+	/** an armour kind's resistances (slash, pierce, blunt) at a game tier, uncapped (none: zero) */
+	FVector ArmourResistAt29(FName InKind, int32 InGameTier) const;
+	/** an armour item's kind and game tier (its Tiers' lowest; none: 1); bMapped false when the kind came from a fallback */
+	FName ArmourKindOf29(FName InItem, bool* bMapped = nullptr) const;
+	int32 ArmourTierOf29(FName InItem) const;
+	/** a monster kind's resistance entry's share at a game tier */
+	float ResistShareOf29(const FRDResist29& InR, int32 InGameTier) const;
+	/** a contract's beast's weakness type: ContractWeakTypes29 by its name, else its words' keywords (None: none found) */
+	ERDDamageType ContractWeakType29(const FString& InName, const FString& InWords) const;
+	/** the inventory's words for an armour item's resistances ("" with rd.Resist29 0 or none) */
+	FString ArmourResistWords29(FName InItem) const;
+	void LogResistTable29() const;
+	/** tests: an armour kind's (slash, pierce, blunt) at a game tier, uncapped */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") FVector GetArmourResist29(FName InKind, int32 InGameTier) const;
+	/** tests: an armour item's line "item|kind|tier|slash|pierce|blunt|mapped" (its kind's at its tier) */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") FString GetArmourResistLine29(FName InItem) const;
+	/** tests: her armour taken as InKind at InGameTier (None: the worn set's again) */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List29") void SetTestArmour29(FName InKind, int32 InGameTier);
+	/** tests: her resistance to a type now, as one less the multiplier (a vulnerability negative) */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") float GetHerResist29(ERDDamageType InType) const;
+	/** tests: "type|armour|pos|neg|mult|flat|armour item|kind|tier" for her now */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") FString GetHerResistLine29(ERDDamageType InType) const;
+	/** tests: a resistance (InShare > 0) or a vulnerability (< 0) on her for Seconds (<= 0: until cleared), source "test"; and all cleared */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List29") void TestAddResist29(ERDDamageType InType, float InShare, float Seconds);
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List29") void TestClearResist29();
+	/** tests: a monster's resistance to a type now, as one less the multiplier (a weakness negative) */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") float GetMonsterResist29(class ARDMonster* Mon, ERDDamageType InType) const;
+	/** tests: "tier|marks|<Type>:<pos>:<neg>,..." of a monster (its game tier, its name line's marks, its entries' sums at that tier) */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") FString GetMonsterResistLine29(class ARDMonster* Mon) const;
+	/** tests: the tables at a game tier, uncapped: "armour|<kind>|<slash>|<pierce>|<blunt>", "item|<name>|<kind>|<tier>|<mapped>" for every
+	 *  armour item, "monster|<kind>|<Type>|<pos>|<neg>" for every kind's type with an entry */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") TArray<FString> GetResist29Table(int32 InGameTier) const;
+	/** tests: the contracts' beasts' weaknesses "name|kind|words|type" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") TArray<FString> GetContractWeak29() const;
+	/** tests: a monster made a contract's beast whose weakness she knows: InShare more from her blows of InType (None: of every type) */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List29") void TestContractWeak29(class ARDMonster* Mon, float InShare, ERDDamageType InType);
 	// ---- the list of 2026-12-17, PR 17 (RDList29w.cpp): the blunt weapons
 	/** rd.Blunt29 on this generator's items: 1 the blunt weapons (FRDItemDef::bBlunt29) at their own weights, 0 at weight 0 in every
 	 *  draw; at BeginPlay and whenever the switch changes. Blunt29Weights: each one's weight as the data gave it, to put back */
@@ -3743,7 +3799,8 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List15") int32 ContractsPerBoard15 = 2;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List15") float ContractWeakShare15 = 0.75f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List15") float ContractGold15 = 80.f;
-	struct FContractKind15 { FString Name, Weak, Offer; FName Kind; float Hp = 2.f; int32 TierUp = 2, Monster = -1; TArray<FString> Signs; };
+	struct FContractKind15 { FString Name, Weak, Offer; FName Kind; float Hp = 2.f; int32 TierUp = 2, Monster = -1; TArray<FString> Signs;
+		ERDDamageType WeakType29 = ERDDamageType::None; };          // (the list of 2026-12-17, PR 15 (RDList29n.cpp): its weakness's type)
 	struct FContract15 { int32 Id = -1, Town = -1, Line = -1, Tier = 1; FVector2D Lair = FVector2D::ZeroVector; FVector2D Sign[3]; };
 	mutable TArray<FContractKind15> ContractKinds15;
 	mutable bool bContractsParsed15 = false;
@@ -7062,6 +7119,33 @@ private:
 	float WaterRainCarry29 = 0.f, WaterRainT29 = -1.f;
 	uint32 WaterRainSeq29 = 0;
 	int32 Marsh29Pending29 = -1, WildMarsh29Made29 = -1, WildLava29Made29 = -1;
+	// ---- the list of 2026-12-17, PR 7 (RDList29f.cpp): no shimmer on dark walls lit from inside: list 27's far shadows (rd.ThatchFar27 1) for
+	// every building lit inside (rd.Shimmer29: 0 list 27's rule, 1 every style but Heaven's and the cities' halls, 2 Heaven's too)
+public:
+	/** rd.Shimmer29 on (rd.ThatchFar27 then stands down: this rule takes the thatched buildings too) */
+	static bool Shimmer29On();
+	/** a light this rule casts or draws (rd.TownLod's near rule leaves it alone while tagged) */
+	static bool ShimmerOwns29(const class UPointLightComponent* L);
+	/** from TickTownLod16 after ThatchFar27: the inside lights drawn as rd.TownLod draws them while she can see in, else to
+	 *  rd.Shimmer29ShadowM; each casting as far as drawn, out of MegaLights by rd.TorchMega26's rule (rd.Shimmer29Mega) */
+	void Shimmer29(class ARDSection* S, const FVector& Cam, bool bLodOn);
+	struct FShimmerBld29 { int32 BI = -1; FVector C = FVector::ZeroVector; float Yaw = 0.f, Hx = 0.f, Hy = 0.f, Top = 0.f; int32 Lights = 0; bool bSeen = false; };
+	struct FShimmerLight29 { TWeakObjectPtr<class UPointLightComponent> L; int32 Fi = -1; bool bTorch = false, bShadow0 = false, bMega0 = true, bCut = false; uint8 Method0 = 0; float Draw0 = 0.f, Fade0 = 0.f; };
+	/** she can see into a building: the camera in it, a door of it open, a window of it toward the camera */
+	bool ShimmerSeeIn29(const class ARDSection* S, const FShimmerBld29& F, const FVector& Cam) const;
+	TArray<FShimmerBld29> ShimmerBlds29;
+	TArray<FShimmerLight29> ShimmerLights29;
+	TWeakObjectPtr<class ARDSection> ShimmerFor29;
+	int32 ShimmerSeen29 = -1, ShimmerSet29 = 0, ShimmerApplied29 = 0, ShimmerCasting29 = 0, ShimmerCut29 = 0, ShimmerOutMega29 = 0;
+	/** tests: "shimmer29|<rd.Shimmer29>|<applied>|<buildings with lights>|<their lights>|<torches>|<casting now>|<cut (drawn to the shadow
+	 *  distance only)>|<out of MegaLights>|<rd.Shimmer29ShadowM>|<the MegaLights mode used>", then a line a light "sl29|<bld>|<torch>|<x>|<y>|<z>|
+	 *  <distance from the camera cm>|<casting>|<draw distance>|<fade>|<visible>|<hidden in game>|<built to cast>|<in MegaLights>|<MegaLights
+	 *  shadow method>|<building seen in>|<style>" (Bld >= 0: that building's lights only, -1 all) */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") TArray<FString> GetShimmer29(int32 Bld) const;
+	/** tests: a line a building with lights the rule took, "sb29|<bld>|<style>|<kind>|<state>|<boarded>|<lights>|<seen in>|<cx>|<cy>|<cz>|<yaw>|
+	 *  <half depth>|<half width>|<top over its floor>|<storeys>|<store kind (2 the apothecary), -1 none>|<label>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") TArray<FString> GetShimmerBlds29() const;
+
 	// ---- the list of 2026-12-17, PR 9 (RDList29h.cpp): the town square at dawn and dusk (rd.Dusk29; 0 everything as before)
 public:
 	/** a town's frame (TickTown, after the day's clock): the low sun's virtual shadow cache kept steady while it turns (rd.Dusk29Sun 1:

@@ -7592,8 +7592,10 @@ def step_dist16():
     is within 20 m of the camera and none built to shadow within 18 m is left without; every light but the street lamps drawn to 45 m;
     each townsperson's and animal's animation rate its band's by its distance (full under 15 m ... not drawn beyond 110 m); those
     beyond 110 m still move over 20 s (their day goes on); in Heaven the dome not drawn from inside it and drawn from outside; the frame
-    rate with rd.TownLod 1 and 0"""
+    rate with rd.TownLod 1 and 0. Run with rd.Shimmer29 0 and rd.ThatchFar27 0 (with_shimmer29_off: the review of PR #286): their rules cast
+    the lit buildings' inside lights as far as they are drawn (45 m), which is not rd.TownLod's 20 m; "switches" records what it ran with"""
     g = G["gen"]; res = {}; quiet(True); w = UES.get_game_world()
+    res["switches"] = {n_: unreal.SystemLibrary.get_console_variable_int_value(n_) for n_ in ("rd.Shimmer29", "rd.ThatchFar27", "rd.TownLod")}
     try:
         g.set_town_hour(23.0)
         for name in ("Brokenspire", "Vel Morrath", "Ashenreach", "Graymourne", "Kethrys Spire", "Heaven"):
@@ -28200,6 +28202,456 @@ def step_edge29():
     step_result("edge29", not failed, failed=failed, **res)
 STEPS.update({"edge29": step_edge29})
 
+
+# ================================================================================================ the list of 2026-12-17 (docs/improvements29_plan.md), PR 7: no shimmer on dark walls lit from inside
+def shimmer29(bi=-1):
+    """rd.Shimmer29's lights (RDList29f.cpp GetShimmer29): the head (the switch, what is applied, buildings with lights, their lights, torches,
+    casting now, cut to the shadow distance, out of MegaLights, rd.Shimmer29ShadowM, the MegaLights mode used) and each light of building bi
+    (all with -1)"""
+    try: q = [str(x) for x in G["gen"].get_shimmer29(bi)]
+    except Exception as e: return {"error": str(e)[:120], "head": {}, "lights": []}
+    h = q[0].split("|") if q else []
+    head = {}
+    for k, v in zip(("switch", "applied", "blds", "lights", "torches", "casting", "cut", "out_mega", "shadow_m", "mega"), h[1:]):
+        try: head[k] = int(float(v))
+        except ValueError: head[k] = v
+    out = {"head": head, "lights": []}
+    for l in q[1:]:
+        p = l.split("|")
+        if len(p) < 17: continue
+        out["lights"].append({"bld": int(p[1]), "torch": p[2] == "1", "at": [float(p[3]), float(p[4]), float(p[5])], "dist": float(p[6]), "casting": p[7] == "1",
+                              "draw": float(p[8]), "fade": float(p[9]), "visible": p[10] == "1", "hidden": p[11] == "1", "built": p[12] == "1",
+                              "mega": p[13] == "1", "mega_method": int(p[14]), "seen": p[15] == "1", "style": int(p[16])})
+    return out
+
+
+def shimmer_blds29():
+    """the buildings rd.Shimmer29 took with lights inside (RDList29f.cpp GetShimmerBlds29): style, kind, state, lights, seen in, the frame,
+    its top over its floor, storeys, store kind (2 the apothecary), label"""
+    out = []
+    try: ls = [str(x) for x in G["gen"].get_shimmer_blds29()]
+    except Exception: return out
+    for l in ls:
+        p = l.split("|")
+        if len(p) < 17: continue
+        out.append({"i": int(p[1]), "style": int(p[2]), "kind": p[3], "state": int(p[4]), "boarded": p[5] == "1", "lights": int(p[6]), "seen": p[7] == "1",
+                    "c": V(float(p[8]), float(p[9]), float(p[10])), "yaw": float(p[11]), "hx": float(p[12]), "hy": float(p[13]), "top": float(p[14]),
+                    "storeys": int(p[15]), "store": int(p[16]), "label": p[17] if len(p) > 17 else ""})
+    return out
+
+
+# (the judge's numbers, from the run g29g (test_g29g.json, 2026-12-18) and its lit pans' first pictures:
+#  - the sparkle (sparkle_hf) does not see this fault: rd.Shimmer29 0's lit pans read no more than 1.2 times the same wall's dark ones at
+#    20, 30 and 40 m in both cities, while the leak below read 3.7 / 1.6 / 0.4 grey levels (Brokenspire) and 14.4 / 10.4 / 2.2 (Vel
+#    Morrath) and the pictures show the specks (bs_g29g_shimmer29v_30_0_s0_lit_first.png). It is recorded, not judged;
+#  - the leak, the lit wall's mean brightness less the dark one's in the wall's box (the pans' own luma): 1 grey level is the fault at 20
+#    or 30 m (Brokenspire's 20 m and 30 m read 3.6 to 3.8 and 1.5 to 1.7 with it, the 40 m 0.3 to 0.5); a leak under 0.3 is the reading's
+#    own noise (rd.Shimmer29 1 at 40 m read -0.8 to 0.3);
+#  - the specks, pixels of the lit pan's first picture brighter than the same pixel of the dark pan's by more than 12 grey levels (the
+#    pan's blink threshold) in clusters of 64 pixels or fewer (a lit window is larger), as a share of the box, less the same count the other
+#    way (dark brighter than lit: light only adds, so what goes the other way is TSR's and the flames' own noise, 0.58 % against 0.57 % between
+#    two pictures of one setting in g29g). Between rd.Shimmer29 0's and 1's lit pictures the net read 0.78 to 1.02 % at 20 m and 0.27 to 0.41 %
+#    at 30 m in Brokenspire, 1.4 to 5.0 % in Vel Morrath; between two pictures of one setting in Brokenspire -0.2 to 0.2 % (Vel Morrath's
+#    drifted with the dawn): 0.3 % is the fault, 0.2 % or under the noise)
+SPECK29_T = 12.0
+SPECK29_MAX = 64
+LEAK29_FAULT, SPECK29_FAULT = 1.0, 0.3
+LEAK29_FLOOR, SPECK29_FLOOR = 0.3, 0.2
+
+
+def png_lumas29(path):
+    """a PNG's brightness (0-255, Rec. 709) pixel by pixel: (width, height, the values row by row), read with zlib as png_luma does"""
+    import zlib, struct
+    data = open(path, "rb").read(); pos = 8; w = h = 0; ct = 6; idat = b""
+    while pos + 8 <= len(data):
+        ln, typ = struct.unpack(">I4s", data[pos:pos + 8]); body = data[pos + 8:pos + 8 + ln]; pos += 12 + ln
+        if typ == b"IHDR": w, h, bd, ct = struct.unpack(">IIBB", body[:10])
+        elif typ == b"IDAT": idat += body
+        elif typ == b"IEND": break
+    bpp = 4 if ct == 6 else 3; raw = zlib.decompress(idat); stride = w * bpp
+    prev = bytearray(stride); out = []
+    for y in range(h):
+        f = raw[y * (stride + 1)]; line = bytearray(raw[y * (stride + 1) + 1:(y + 1) * (stride + 1)])
+        if f == 1:
+            for i in range(bpp, stride): line[i] = (line[i] + line[i - bpp]) & 255
+        elif f == 2:
+            for i in range(stride): line[i] = (line[i] + prev[i]) & 255
+        elif f == 3:
+            for i in range(stride): line[i] = (line[i] + (((line[i - bpp] if i >= bpp else 0) + prev[i]) >> 1)) & 255
+        elif f == 4:
+            for i in range(stride):
+                a = line[i - bpp] if i >= bpp else 0; b = prev[i]; c_ = prev[i - bpp] if i >= bpp else 0
+                p = a + b - c_; pa, pb, pc = abs(p - a), abs(p - b), abs(p - c_)
+                line[i] = (line[i] + (a if pa <= pb and pa <= pc else b if pb <= pc else c_)) & 255
+        out.extend([0.2126 * line[i] + 0.7152 * line[i + 1] + 0.0722 * line[i + 2] for i in range(0, stride, bpp)])
+        prev = line
+    return w, h, out
+
+
+def specks29(lit, dark, mg=24):
+    """the specks of light a lit picture shows over the same view dark (both (w, h, lumas) from png_lumas29), inside the pan's own margin
+    (24 px, as its luma): the pixels brighter by more than SPECK29_T, those in 4-connected clusters of SPECK29_MAX pixels or fewer, and the
+    same counts the other way (the dark brighter: the pictures' own noise). Shares of the box in %; "speck" the net of the small ones"""
+    (w, h, a), (w2, h2, b) = lit, dark
+    if (w, h) != (w2, h2) or w <= 2 * mg + 2 or h <= 2 * mg + 2: return None
+    n = (w - 2 * mg) * (h - 2 * mg); T = SPECK29_T
+    pos, neg = [], []
+    for y in range(mg, h - mg):
+        r0 = y * w
+        for i in range(r0 + mg, r0 + w - mg):
+            d = a[i] - b[i]
+            if d > T: pos.append(i)
+            elif d < -T: neg.append(i)
+    def comps(idx):
+        m = bytearray(w * h)
+        for i in idx: m[i] = 1
+        small = clusters = 0
+        for i in idx:
+            if m[i] != 1: continue
+            m[i] = 2; st = [i]; k = 0
+            while st:
+                j = st.pop(); k += 1
+                for q in (j - 1, j + 1, j - w, j + w):          # (the box's margin keeps a step from wrapping onto a marked pixel)
+                    if m[q] == 1: m[q] = 2; st.append(q)
+            if k <= SPECK29_MAX: small += k; clusters += 1
+        return small, clusters
+    sp, cp = comps(pos); sn, cn = comps(neg)
+    pc = lambda x: round(100.0 * x / n, 4)
+    return {"speck": pc(sp - sn), "speck_pos": pc(sp), "speck_neg": pc(sn), "clusters_pos": cp, "clusters_neg": cn,
+            "bright": pc(len(pos)), "bright_neg": pc(len(neg)), "box_px": n}
+
+
+def shimmer29_run(name, city, hour_h, prefer):
+    """list 29's PR 7 measured in one city (shimmer29: Brokenspire at 22:00, shimmer29v: Vel Morrath's street at 05:16). The city built
+    Immersive (rd.Structures17 0, RebuildHere23 where she stands), in clear weather, the day's clock held (rd.TimeSpeed 0: at 05:16 the dawn
+    brightened the street through g29g's rounds), the exposure held (r.EyeAdaptationQuality 0, list 23's), the people hidden (rd.Hide25 7).
+    The building: one rd.Shimmer29 took with lights inside (GetShimmerBlds29), chosen by prefer (a function of a building's line: lower first)
+    among those with a stand on the street side of its door wall at each of 20, 30 and 40 m (up to 10 m aside; not in a building; the line to
+    the wall's face clear: its first hit on the face or behind it). The wall's box: the door wall's whole outer face, its storeys' height,
+    boxed where it projects (roi26).
+    The settings (CFGS29): off (rd.Shimmer29 0, list 27's rule); out (1, rd.Shimmer29Mega -1: rd.TorchMega26's rule, out of MegaLights with
+    a shadow map); mega0 (1, Mega 0: MegaLights' own shadow); mega2 (1, Mega 2: MegaLights with virtual shadow maps); near20 (1, Mega -1,
+    rd.Shimmer29ShadowM 2000: a building's lights off beyond 20 m while she cannot see in); and the game's defaults as a setting of their own
+    when they are none of these. At each distance two rounds, the settings in order and then back (off first and last, so a drift shows in
+    off's own two readings); each reading with the door shut: the building's lights forced lit (SetThatchLit26), list 23's slow pan (0.1
+    degree a frame, 30 frames after 15) on the wall's box; the lights forced dark, the same pan; the lights as the rule left them
+    (GetShimmer29: the switch, the shadow distance, the MegaLights mode and each casting light's) and its interior's state (rd.InteriorHide).
+    Read: the leak (the lit pan's mean brightness less the dark one's), the specks (specks29 on the two pans' first pictures), the frame rate
+    over the lit pan (its own view: the cost) and the dark one's; sparkle_hf recorded, not judged (g29g: it does not see this fault).
+    The judge at each distance: off shows the fault when its leak is LEAK29_FAULT or more or its specks SPECK29_FAULT % or more; a setting
+    fixes it where off showed it when its leak and its specks are each at most half of off's (or under the noise floors LEAK29_FLOOR and
+    SPECK29_FLOOR). The choice: the setting with the highest frame rate that fixes it at every distance where off showed it, against off's.
+    failed: no error, a view at every distance, the pans and pictures read, each setting applied as read back, the fault shown at 20 or 30 m
+    (the user saw it), the defaults' setting fixing it at every such distance (default_shown), and a fix within 15 % of off's frame rate
+    (fix_cheap: NOT SHOWN when none)"""
+    g = G["gen"]; res = {"city": city, "hour": hour_h, "configs": {}, "screen": [], "failed": []}; quiet(True); h0 = g.get_town_hour()
+    def cvi(n):
+        try: return unreal.SystemLibrary.get_console_variable_int_value(n)
+        except Exception: return None
+    def cvf(n):
+        try: return unreal.SystemLibrary.get_console_variable_float_value(n)
+        except Exception: return None
+    d_sh, sm0, mg0, tm0, ts0 = cvi("rd.Shimmer29"), cvf("rd.Shimmer29ShadowM"), cvi("rd.Shimmer29Mega"), cvi("rd.TorchMega26"), cvf("rd.TimeSpeed")
+    res["defaults"] = {"rd.Shimmer29": d_sh, "rd.Shimmer29ShadowM": sm0, "rd.Shimmer29Mega": mg0, "rd.ThatchFar27": cvi("rd.ThatchFar27"), "rd.TorchMega26": tm0,
+                       "rd.TorchShadow26": cvi("rd.TorchShadow26"), "rd.InteriorHide": cvi("rd.InteriorHide"), "rd.TimeSpeed": ts0}
+    eye0, hide0, st0 = cvi("r.EyeAdaptationQuality"), cvi("rd.Hide25"), cvi("rd.Structures17")
+    def cfg29(nm, v, mega, sm):
+        """a setting: its console variables and the MegaLights mode the rule should read back (-1 follows rd.TorchMega26, RDL29fMegaMode)"""
+        mode = mega if mega >= 0 else (min(max(tm0, 0), 2) if tm0 is not None else 1)
+        return {"name": nm, "cv": {"rd.Shimmer29": v, "rd.Shimmer29Mega": mega, "rd.Shimmer29ShadowM": float(sm)}, "mode": mode}
+    CFGS29 = [cfg29("off", 0, -1, 4500.0), cfg29("out", 1, -1, 4500.0), cfg29("mega0", 1, 0, 4500.0), cfg29("mega2", 1, 2, 4500.0), cfg29("near20", 1, -1, 2000.0)]
+    dc = cfg29("default", d_sh if d_sh is not None else 1, mg0 if mg0 is not None else -1, sm0 if sm0 is not None else 4500.0)
+    def same29(a, b):
+        if a["cv"]["rd.Shimmer29"] == 0 or b["cv"]["rd.Shimmer29"] == 0: return a["cv"]["rd.Shimmer29"] == b["cv"]["rd.Shimmer29"]
+        return (a["cv"]["rd.Shimmer29"] == b["cv"]["rd.Shimmer29"] and a["mode"] == b["mode"]
+                and abs(a["cv"]["rd.Shimmer29ShadowM"] - b["cv"]["rd.Shimmer29ShadowM"]) < 1.0)
+    d_name = next((c["name"] for c in CFGS29 if same29(c, dc)), None)
+    if d_name is None: CFGS29.append(dc); d_name = "default"
+    res["settings"] = {c["name"]: dict(c["cv"], mode=c["mode"]) for c in CFGS29}; res["default_setting"] = d_name
+    DISTS = (2000.0, 3000.0, 4000.0)
+    ROUNDS = 2
+    view = {}; T0 = time.time()
+    def hud_shown(on):
+        try:
+            h_ = G["pc"].get_hud()
+            if h_: h_.set_editor_property("show_hud", on)
+        except Exception: pass
+    def hide():
+        G["pawn"].set_actor_hidden_in_game(True); hud_shown(False); cv25("DisableAllScreenMessages")
+    def built29():
+        t0 = time.time(); calm = None
+        while time.time() - t0 < 240:
+            refresh(); S_ = section()
+            ok_ = S_ is not None and not S_.is_building() and not G["gen"].is_cover_up16()
+            if not ok_: calm = None
+            elif calm is None: calm = time.time()
+            elif time.time() - calm > 2.0: break
+            yield from rwait(0.5)
+        return round(time.time() - t0, 1)
+    def face(b, w):
+        """the door wall's outer face (1 cm out of it), its storeys' height: its four corners and its middle"""
+        a = math.radians(b["yaw"]); ca, sa = math.cos(a), math.sin(a); fx = b["hx"] + b["wall_out"] + 1.0
+        top = max(300.0, w["storeys"] * 300.0)
+        def fp(y, z): return V(b["c"].x + ca * fx - sa * y, b["c"].y + sa * fx + ca * y, b["c"].z + z)
+        return [fp(y, z) for y in (-b["hy"] + 10.0, b["hy"] - 10.0) for z in (20.0, top)], fp(0.0, top * 0.5)
+    def stand_at(b, w, S_, d, why):
+        pts, pc = face(b, w)
+        nx, ny = b["n"]; tx, ty = -ny, nx
+        for lat in (0.0, -150.0, 150.0, -300.0, 300.0, -500.0, 500.0, -800.0, 800.0, -1000.0, 1000.0):
+            if abs(lat) > 0.25 * d + 100.0: continue
+            cam = V(pc.x + nx * d + tx * lat, pc.y + ny * d + ty * lat, b["c"].z + 170.0)
+            if S_.town_building_at(cam) >= 0: why["stand in a building"] = why.get("stand in a building", 0) + 1; continue
+            h = hit_of24(cam, V(pc.x - nx * 150.0, pc.y - ny * 150.0, pc.z))
+            if not h: why["no hit"] = why.get("no hit", 0) + 1; continue
+            s = (h[3].x - pc.x) * nx + (h[3].y - pc.y) * ny
+            if s > 30.0: why["something before the wall"] = why.get("something before the wall", 0) + 1; continue
+            yaw = math.degrees(math.atan2(pc.y - cam.y, pc.x - cam.x))
+            roi = roi26(cam, yaw, pts)
+            if not roi: why["off the screen or too small"] = why.get("off the screen or too small", 0) + 1; continue
+            return {"cam": cam, "yaw": yaw, "roi": roi, "d": d, "lat": lat, "hit_s": round(s, 1)}
+        return None
+    def choose():
+        S_ = section(); W = {b["i"]: b for b in bld_walls26()}
+        L = [w for w in shimmer_blds29() if w["lights"] > 0 and w["state"] == 0 and not w["boarded"] and w["i"] in W]
+        L.sort(key=lambda w: prefer(w))
+        res["lit_buildings"] = len(L); res["lit_by_style"] = {}
+        for w in L: res["lit_by_style"][str(w["style"])] = res["lit_by_style"].get(str(w["style"]), 0) + 1
+        why = {}; best = None
+        for w in L[:20]:
+            b = W[w["i"]]
+            st = {d: stand_at(b, w, S_, d, why) for d in DISTS}
+            n = sum(1 for v in st.values() if v)
+            res["screen"].append({"bld": w["i"], "style": w["style"], "kind": w["kind"], "store": w["store"], "lights": w["lights"], "stands": [int(d / 100) for d in DISTS if st[d]]})
+            if best is None or n > best[0]: best = (n, b, w, st)
+            if n == len(DISTS): break
+        res["view_search"] = why
+        return best
+    def shut_door(b, cam):
+        di, dd = door_index25(b["door"])
+        if di < 0 or dd > 300.0: return None
+        ok_ = yield from set_door25(di, V(cam.x, cam.y, 0), False)
+        return ok_
+    def lit(bi, mode):
+        G["gen"].set_thatch_lit26(bi, mode); yield from rwait(1.2)
+        return str(G["gen"].get_thatch_lit26())
+    def interior(bi):
+        try:
+            for l in G["gen"].get_interior_lines16():
+                p = str(l).split("|")
+                if int(p[0]) == bi: return {"shown": p[1] == "1", "why": int(p[11])}
+        except Exception as e_: return {"error": str(e_)[:80]}
+        return None
+    def lights_state(bi, cfg):
+        """the building's lights as the rule left them, and whether the rule's reading is the setting's: 0 not applied; else applied, each
+        light within its drawn distance casting, the shadow distance and MegaLights mode read back, each casting light out of MegaLights (mode
+        1), in it with its own shadow (0) or in it with another shadow method (2)"""
+        v = cfg["cv"]["rd.Shimmer29"]; mm = cfg["mode"]
+        sh = shimmer29(bi); ls = sh["lights"]; hd = sh["head"]
+        cast = [l for l in ls if l["casting"]]
+        if v:
+            ok_ = (hd.get("applied") == v and bool(ls) and all(l["casting"] for l in ls if l["dist"] < l["draw"] - 300.0)
+                   and hd.get("mega") == mm and hd.get("shadow_m") == int(cfg["cv"]["rd.Shimmer29ShadowM"])
+                   and all((not l["mega"]) if mm == 1 else (l["mega"] and (l["mega_method"] == 0) == (mm == 0)) for l in cast))
+        else: ok_ = hd.get("applied") == 0 and not ls
+        return {"head": hd, "n": len(ls), "casting": len(cast), "torches": sum(1 for l in ls if l["torch"]),
+                "draws": sorted(set(round(l["draw"]) for l in ls)), "out_mega": sum(1 for l in ls if not l["mega"]),
+                "methods": sorted(set(l["mega_method"] for l in cast)), "seen": any(l["seen"] for l in ls),
+                "hidden": sum(1 for l in ls if l["hidden"]), "ok": ok_}
+    def pan_first(tag_, s, keep):
+        """list 23's pan with its first picture written, read back pixel by pixel; the picture kept for the record's first round only"""
+        c = yield from pan23(tag_, s["cam"], s["yaw"], 0.0, roi=s["roi"], frames=30, warm=15, rate=2.0, save=True)
+        px = None
+        if "fail" not in c:
+            fp_ = os.path.join(SHOTS, f"bs_{TAG}_{tag_}_first.png")
+            try: px = png_lumas29(fp_)
+            except Exception as e_: c["png_error"] = str(e_)[:120]
+            for p in [os.path.join(SHOTS, f"bs_{TAG}_{tag_}_heat.png")] + ([] if keep else [fp_]):
+                try: os.remove(p)
+                except OSError: pass
+                try: R.get("shots", []).remove(os.path.basename(p))
+                except ValueError: pass
+        return c, px
+    def measure(tag, b, s, rnd, cfg):
+        r = {"round": rnd, "d": s["d"], "setting": cfg["name"], "t": round(time.time() - T0, 1)}; fails = []
+        put(V(s["cam"].x, s["cam"].y, 0), yaw=s["yaw"], z=s["cam"].z - 170.0); stop21()
+        for k, v in cfg["cv"].items(): cv25(f"{k} {v}")
+        yield from rwait(1.0)
+        # (round i29j: the first reading came 2 s after the switch with the town still settling and the rule not yet run once (applied 1 with
+        # the switch at 0); the rule's own reading is waited for, as list 27's quality steps wait for the rule's evaluations)
+        tw_ = time.time(); want_ = cfg["cv"]["rd.Shimmer29"]
+        while time.time() - tw_ < 30.0 and shimmer29(b["i"])["head"].get("applied") != want_: yield from rwait(0.25)
+        r["applied_wait_s"] = round(time.time() - tw_, 2)
+        r["door_shut"] = yield from shut_door(b, s["cam"])
+        hide()
+        r["lit_state"] = yield from lit(b["i"], 1)
+        r["lights"] = lights_state(b["i"], cfg); r["interior"] = interior(b["i"])
+        c, pl = yield from pan_first(f"{tag}_lit", s, rnd == 0)
+        r["dark_state"] = yield from lit(b["i"], 0)
+        cd, pd = yield from pan_first(f"{tag}_dark", s, rnd == 0)
+        for x in (c, cd):
+            if "fail" in x: fails.append(x["fail"])
+            if "png_error" in x: fails.append("png " + x["png_error"])
+        r["sparkle_hf"], r["sparkle_dark"], r["blink"] = c.get("sparkle_hf"), cd.get("sparkle_hf"), c.get("blink")
+        r["fps"], r["fps_dark"] = c.get("fps"), cd.get("fps")
+        r["luma"], r["luma_dark"] = c.get("luma"), cd.get("luma")
+        r["leak"] = round(c["luma"] - cd["luma"], 3) if c.get("luma") is not None and cd.get("luma") is not None else None
+        t1 = time.time(); sp = specks29(pl, pd) if pl and pd else None; r["speck_secs"] = round(time.time() - t1, 2)
+        if sp is None: fails.append("specks not read")
+        else: r.update(sp)
+        r["fails"] = fails
+        G["gen"].set_thatch_lit26(-1, -1)
+        return r
+    try:
+        if city == "Brokenspire": yield from in_brokenspire25(res)
+        elif city == "Vel Morrath": yield from to_vel_morrath()
+        else: yield from to_town(city)
+        refresh(); g = G["gen"]
+        st_ = str(g.get_wild_town_state()).split("|"); res["town_state"] = st_[:4]
+        cv25("rd.Structures17 0"); cv25("r.EyeAdaptationQuality 0"); cv25("rd.Hide25 7"); cv25("rd.Shimmer29 1"); cv25("rd.TimeSpeed 0")
+        if st0 != 0:
+            tries = []
+            for k in range(4):
+                try: ok_ = bool(G["gen"].rebuild_here23())
+                except Exception as e_: ok_ = False; tries.append(str(e_)[:80])
+                tries.append(ok_); yield from rwait(3.0); refresh()
+                if ok_: break
+            res["rebuild"] = {"tries": tries, "secs": (yield from built29())}
+        G["gen"].set_town_hour(hour_h); cv25("rd.Weather clear"); yield from rwait(4.0); hide()
+        res["head_on"] = shimmer29(999999)["head"]
+        best = choose()
+        if not best: res["view"] = "none found"
+        else:
+            n, b, w, st = best
+            view.update({"b": b, "w": w, "st": st})
+            res["view"] = {"bld": b["i"], "style": w["style"], "kind": w["kind"], "store": w["store"], "label": w["label"], "lights": w["lights"],
+                           "wall_in": b["wall_in"], "wall_out": b["wall_out"], "storeys": w["storeys"], "stands_found": n,
+                           "stands": {str(int(d / 100)): ({"cam": [round(s["cam"].x), round(s["cam"].y), round(s["cam"].z)], "yaw": round(s["yaw"], 1), "lat": s["lat"],
+                                                           "roi": s["roi"], "hit_s": s["hit_s"]} if s else None) for d, s in st.items()}}
+            for d in DISTS:
+                s = st.get(d)
+                if not s: continue
+                for rnd in range(ROUNDS):
+                    for cfg in (CFGS29 if rnd % 2 == 0 else CFGS29[::-1]):
+                        r = yield from measure(f"{name}_{int(d / 100)}_{rnd}_{cfg['name']}", b, s, rnd, cfg)
+                        res["configs"].setdefault(f"{cfg['name']}@{int(d / 100)}", []).append(r)
+            res["hour_end"] = G["gen"].get_town_hour()
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        try: G["gen"].stop_pan23()
+        except Exception: pass
+        try: G["gen"].set_thatch_lit26(-1, -1)
+        except Exception: pass
+        cv25(f"rd.Shimmer29 {d_sh if d_sh is not None else 1}")
+        cv25(f"rd.Shimmer29Mega {mg0 if mg0 is not None else 0}"); cv25(f"rd.Shimmer29ShadowM {sm0 if sm0 is not None else 4500.0}")
+        cv25(f"rd.TimeSpeed {ts0 if ts0 is not None else 1.0}")
+        cv25(f"r.EyeAdaptationQuality {eye0 if eye0 is not None else 2}"); cv25(f"rd.Hide25 {hide0 or 0}")
+        if st0 is not None: cv25(f"rd.Structures17 {st0}")
+        cv25("rd.Weather auto"); cv25("EnableAllScreenMessages")
+        try: G["gen"].set_town_hour(h0); G["pawn"].set_actor_hidden_in_game(False)
+        except Exception: pass
+        hud_shown(True); quiet(False)
+    res["secs"] = round(time.time() - T0, 1)
+    # ---- the readings
+    C = res["configs"]; names = [c["name"] for c in CFGS29]
+    def vals(key, k): return [r[k] for r in C.get(key, []) if r.get(k) is not None]
+    def mean(xs): return round(sum(xs) / len(xs), 5) if xs else None
+    def span(xs): return [min(xs), max(xs)] if xs else None
+    KS = ("leak", "speck", "speck_pos", "speck_neg", "bright", "fps", "fps_dark", "luma", "luma_dark", "sparkle_hf", "sparkle_dark", "blink")
+    summ = {n: {k: mean(vals(n, k)) for k in KS} for n in C}
+    for n in summ:
+        for k in ("leak", "speck", "fps"): summ[n][k + "_span"] = span(vals(n, k))
+    res["summary"] = summ
+    judge = {}
+    for d in DISTS:
+        dm = str(int(d / 100)); o = summ.get(f"off@{dm}")
+        if not o or o["leak"] is None or o["speck"] is None: continue
+        ol, osp = o["leak"], o["speck"]
+        jd = {"fault": ol >= LEAK29_FAULT or osp >= SPECK29_FAULT, "off_leak": ol, "off_speck": osp,
+              "off_leak_span": o["leak_span"], "off_speck_span": o["speck_span"], "fix": {}}
+        lim_l, lim_s = max(0.5 * ol, LEAK29_FLOOR), max(0.5 * osp, SPECK29_FLOOR)
+        jd["limits"] = {"leak": round(lim_l, 3), "speck": round(lim_s, 4)}
+        for c in names[1:]:
+            m = summ.get(f"{c}@{dm}")
+            if not m or m["leak"] is None or m["speck"] is None: jd["fix"][c] = "not read"; continue
+            jd["fix"][c] = True if (m["leak"] <= lim_l and m["speck"] <= lim_s) else (
+                "NOT SHOWN: leak %.2f (at most %.2f), specks %.3f %% (at most %.3f %%)" % (m["leak"], lim_l, m["speck"], lim_s))
+        judge[dm] = jd
+    res["judge"] = judge
+    fault_any = any(judge.get(dm, {}).get("fault") for dm in ("20", "30"))
+    res["fault_shown"] = True if fault_any else ("NOT SHOWN: rd.Shimmer29 0's leak under %.1f grey levels and specks under %.1f %% at 20 and 30 m"
+                                                 % (LEAK29_FAULT, SPECK29_FAULT))
+    faults = [dm for dm, j in judge.items() if j["fault"]]
+    def fixes(c): return fault_any and all(judge[dm]["fix"].get(c) is True for dm in faults)
+    def fps_of(c):
+        xs = [r["fps"] for k, rs in C.items() if k.startswith(c + "@") for r in rs if r.get("fps")]
+        return sum(xs) / len(xs) if xs else None
+    f_off = fps_of("off")
+    cost = {}
+    for c in names:
+        f = fps_of(c)
+        cost[c] = {"fps": round(f, 2) if f else None, "ratio": round(f / f_off, 3) if f and f_off else None,
+                   "by_d": {str(int(d / 100)): summ.get(f"{c}@{int(d / 100)}", {}).get("fps") for d in DISTS}, "fixes": c != "off" and fixes(c)}
+    res["cost"] = cost
+    good = sorted((c for c in names[1:] if cost[c]["fixes"] and cost[c]["fps"]), key=lambda c: -cost[c]["fps"])
+    res["choice"] = ({"setting": good[0], "cvars": res["settings"][good[0]], "fps": cost[good[0]]["fps"], "off_fps": round(f_off, 2) if f_off else None,
+                      "ratio": cost[good[0]]["ratio"], "fixing": good} if good else
+                     "NOT SHOWN: no setting kept the leak and the specks at half of off's at every distance where off showed them (%s)" % faults)
+    cheap = [c for c in good if (cost[c]["ratio"] or 0.0) >= 0.85]
+    res["fix_cheap"] = (True if cheap else
+                        "NOT SHOWN: no fix within 15 %% of off's %.1f frames a second (%s)" % (f_off or 0.0, ", ".join(f"{c} {cost[c]['fps']} fixes {cost[c]['fixes']}" for c in names[1:])))
+    res["fix_cheap_setting"] = cheap[0] if cheap else None
+    res["default_fixes"] = True if (not d_sh) or fixes(d_name) else "NOT SHOWN: the defaults (%s) %s" % (
+        d_name, "; ".join(f"{dm} m {judge[dm]['fix'].get(d_name)}" for dm in faults if judge[dm]["fix"].get(d_name) is not True))
+    not_applied = sorted(set(r["setting"] for rs in C.values() for r in rs if not r.get("lights", {}).get("ok")))
+    res["not_applied"] = not_applied
+    conds = {"no_error": "error" not in res,
+             "view": isinstance(res.get("view"), dict),
+             "every_distance": isinstance(res.get("view"), dict) and res["view"].get("stands_found") == len(DISTS),
+             "pans_read": bool(C) and not any(r.get("fails") for rs in C.values() for r in rs),
+             "applied": bool(C) and not not_applied,
+             "fault_shown": fault_any,
+             # (rd.Shimmer29's defaults must fix it; a default of 0 is list 27's rule)
+             "default_shown": res["default_fixes"] is True,
+             "fix_cheap": bool(cheap)}
+    res["failed"] = [k for k, v in conds.items() if not v]
+    step_result(name, not res["failed"], **res)
+
+
+def step_shimmer29():
+    """the list of 2026-12-17 (PR 7): "in Brokenspire, there is a shimmer on some solid wood buildings, which disappears when the player gets
+    close" (shimmer1.png: the apothecary's side at night). Brokenspire at 22:00: the apothecary when it is lit and has its stands, else a lit
+    timber house (style 0; homes first, the most lights first), else the stone, else any (shimmer29_run says the rest)"""
+    def prefer(w): return (0 if w["store"] == 2 and w["style"] in (0, 1) else 1, {0: 0, 1: 1}.get(w["style"], 2), 0 if w["kind"] == "home" else 1, -w["lights"])
+    yield from shimmer29_run("shimmer29", "Brokenspire", 22.0, prefer)
+
+
+def step_shimmer29v():
+    """the list of 2026-12-17 (PR 7): "and in vel morrath" (shimmer2.png: the street at 05:16, day 2). Vel Morrath at 05:16: a lit holy house
+    (style 4; homes first, the most lights first), else any (shimmer29_run says the rest)"""
+    def prefer(w): return (0 if w["style"] == 4 else 1, 0 if w["kind"] == "home" else 1, -w["lights"])
+    yield from shimmer29_run("shimmer29v", "Vel Morrath", 5.0 + 16.0 / 60.0, prefer)
+
+
+def with_shimmer29_off(step, thatch_far27_off=False):
+    """list 27's rule (rd.Shimmer29 0) for the steps that measure it: thatch26's torches by rd.TorchShadow26 within 18 m and thatch27's
+    rd.ThatchFar27 (rd.Shimmer29 1 stands it down and casts every lit building's lights to 45 m); with thatch_far27_off rd.ThatchFar27 0 too,
+    rd.TownLod's rule alone (dist16: no light casting beyond 20 m; the review of PR #286); put back after"""
+    def run_():
+        names = ["rd.Shimmer29"] + (["rd.ThatchFar27"] if thatch_far27_off else [])
+        v0 = {n_: unreal.SystemLibrary.get_console_variable_int_value(n_) for n_ in names}
+        for n_ in names: unreal.SystemLibrary.execute_console_command(G["w"], "%s 0" % n_)
+        try:
+            yield from step()
+        finally:
+            for n_ in names: unreal.SystemLibrary.execute_console_command(G["w"], "%s %d" % (n_, v0[n_]))
+    return run_
+
+
+STEPS.update({"shimmer29": step_shimmer29, "shimmer29v": step_shimmer29v,
+              "thatch26": with_shimmer29_off(step_thatch26), "thatch27": with_shimmer29_off(step_thatch27),
+              "dist16": with_shimmer29_off(step_dist16, thatch_far27_off=True)})
 
 DUSK29_HEAD = ("dusk29", "sun_mode", "sun_low", "sun_step", "clutter", "hour", "elev", "sun_casting", "sun_turns_s", "sun_turns", "sun_held",
                "force_now", "force_held", "force_changes", "clutter_static", "clutter_eligible", "clutter_wpo", "lights", "casting", "vis_casting",
