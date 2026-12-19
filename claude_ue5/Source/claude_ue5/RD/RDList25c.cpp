@@ -26,6 +26,7 @@
 //     hands its idle ones to the pool's own actor (unregistered), up to the High crowd's size (CrowdCounts24.Z) and a few, for the next town.
 #include "RD/RDList25c.h"
 #include "RD/RDList25b.h"
+#include "RD/RDList29g.h"
 #include "RD/RDDungeonGenerator.h"
 #include "RD/RDSection.h"
 #include "RD/RDTown.h"
@@ -192,19 +193,23 @@ namespace
 		bool bSame = false;
 		if (P)
 		{
-			int32 Best = -1, BestScore = -1;
+			// (round k29's j29b: the best was kept as an index, and a stale entry found after it was removed by a swap that moved the last
+			// entry into its slot and shrank the list: the index then lay past the end (45 into 45) or named another component. The stale
+			// are taken out first, the best is held by its pointer)
+			P->Idle.RemoveAllSwap([W](const TObjectPtr<UActorComponent>& Ic) { return !IsValid(Ic) || Ic->GetWorld() != W; });
+			UActorComponent* BestC = nullptr;
+			int32 BestScore = -1;
 			for (int32 I = P->Idle.Num() - 1; I >= 0; --I)
 			{
 				UActorComponent* Ic = P->Idle[I];
-				if (!IsValid(Ic) || Ic->GetWorld() != W) { P->Idle.RemoveAtSwap(I); continue; }
 				if (RDL25cKind(Ic) != Kind) continue;
 				const int32 Score = (RDL25cMeshOf(Ic) == Mesh ? 2 : 0) + (Ic->GetOwner() == Owner ? 1 : 0);
-				if (Score > BestScore) { BestScore = Score; Best = I; if (Score == 3) break; }
+				if (Score > BestScore) { BestScore = Score; BestC = Ic; if (Score == 3) break; }
 			}
-			if (Best >= 0)
+			if (BestC)
 			{
-				C = P->Idle[Best];
-				P->Idle.RemoveAtSwap(Best);
+				C = BestC;
+				P->Idle.RemoveSingleSwap(BestC);
 				bSame = BestScore >= 2;
 			}
 		}
@@ -722,6 +727,9 @@ void ARDDungeonGenerator::ApplySig25()
 			// (stepped by the generator: SigStepDt25 reads the mode and interval)
 			if (!bTick) { E->Mode = -1; E->Interval = 0.f; break; }
 			E->Mode = Decide(E, Off, I); E->Interval = I;
+			// (the list of 2026-12-17, PR 8 (rd.Smooth29): drawn within its reach, stepped every frame: at an interval its walkers moved every
+			// second or third frame)
+			if (E->Mode == 1 && RDSmooth29Full(E->Dist, E->bOnScreen)) { E->Mode = 0; E->Interval = 0.f; }
 			break;
 		}
 		case ERDSig25::Square:
@@ -729,7 +737,8 @@ void ARDDungeonGenerator::ApplySig25()
 			AActor* A = Cast<AActor>(T);
 			if (!A) break;
 			if (!bTick) { if (E->Mode >= 0) Restore(E); break; }
-			const int8 Mode = Decide(E, Off, I);
+			int8 Mode = Decide(E, Off, I);
+			if (Mode == 1 && RDSmooth29Full(E->Dist, E->bOnScreen)) { Mode = 0; I = 0.f; }          // (the list of 2026-12-17, PR 8: its figures every frame)
 			if (Mode == 2) { if (A->IsActorTickEnabled()) A->SetActorTickEnabled(false); if (!E->bOffByMe) E->LastBeat = W->GetTimeSeconds(); E->bOffByMe = true; }
 			else
 			{

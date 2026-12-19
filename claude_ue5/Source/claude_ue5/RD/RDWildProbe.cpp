@@ -71,6 +71,8 @@ int32 URDWildProbeCommandlet::Main(const FString& Params)
 			if (R.StartsWith(TEXT("biomes=savannahs;")) && R.Contains(TEXT("name=dry riverbed"))) R = TEXT("biomes=savannahs;n=2;len=900-2200;w=14-24;d=1.4-2.4;wall=0.3;turn=9;name=dry riverbed");
 		UE_LOG(LogRDWildProbe, Display, TEXT("RDWILDPROBE -NoWorld28: the world before the list of 2026-12-14's PR 4 (%d biomes)"), Table.Num());
 	}
+	// (the list of 2026-12-17, PR 11 (RDList29j.cpp): the marshes' pools, as rd.Marsh29's default; -NoWorld29: the world before it (WorldVersion 7))
+	W.bMarsh29 = !FParse::Param(*Params, TEXT("NoWorld29"));
 	RDWildLandmarks28Set(W, Gen->WildLandmarkBiomes, Gen->RegionLandmarkLines15);          // (the list of 2026-12-14, PR 10: the landmarks' sites the world's own)
 	W.Init(Seed, Table);
 	UE_LOG(LogRDWildProbe, Display, TEXT("RDWILDPROBE the world made: seed %u, %d biomes, %d towns, %d roads, %d channels, %d crossroads, %.2f s"), Seed, W.Biomes.Num(), W.Towns.Num(), W.Roads.Num(), W.Channels.Num(), W.Crossroads.Num(), W.InitSeconds);
@@ -381,6 +383,29 @@ int32 URDWildProbeCommandlet::Main(const FString& Params)
 		bOk &= RDWildSavannah28Probe(Ws, Ws0, Bs, Bs0, X, Y, Sh, Gen->WildChunkM, Gen->WildStepM, Txt);
 		UE_LOG(LogRDWildProbe, Display, TEXT("RDWILDPROBE savannah28: %.1f s"), FPlatformTime::Seconds() - T1);
 		bOk &= FFileHelper::SaveStringToFile(Txt, *(Out / TEXT("savannah28.txt")));
+	}
+	// (the list of 2026-12-17's PR 11, -Marsh29: the marsh cells' water (RDList29j.cpp): -Marsh29Squares= squares (8) of -Marsh29Half= (150 m) round
+	// each marsh biome's cells' sites, sampled every -Marsh29Step= (3 m), in the world with the pools and the world made without them (as
+	// before it, WorldVersion 7: its rivers and roads too), into marsh29.txt)
+	if (FParse::Param(*Params, TEXT("Marsh29")))
+	{
+		int32 Sq29 = 8; double Half29 = 150.0, Step29 = 3.0;
+		FParse::Value(*Params, TEXT("Marsh29Squares="), Sq29); FParse::Value(*Params, TEXT("Marsh29Half="), Half29); FParse::Value(*Params, TEXT("Marsh29Step="), Step29);
+		FRDWildWorld Wm, Wm0;
+		for (FRDWildWorld* Wp : { &Wm, &Wm0 })
+		{
+			Wp->bPortSea = W.bPortSea; Wp->ChannelRules = W.ChannelRules; Wp->bTerraces15 = W.bTerraces15; Wp->bTerraceGroundOff = W.bTerraceGroundOff;
+			Wp->PoiKinds = Gen->WildPoiKinds; Wp->PoiFill = Gen->WildPoiFill; Wp->SiteKinds = Gen->WildSiteKinds; Wp->SiteFill = Gen->WildSiteFill;
+			Wp->SceneryKinds = Gen->WildSceneryKinds; Wp->SceneryFill = Gen->WildSceneryFill;
+			RDWildLandmarks28Set(*Wp, Gen->WildLandmarkBiomes, Gen->RegionLandmarkLines15);
+		}
+		Wm.bMarsh29 = true; Wm0.bMarsh29 = false;
+		Wm.Init(Seed, Table); Wm0.Init(Seed, Table);
+		FString Txt = FString::Printf(TEXT("seed|%u\nmap|%s\n"), Seed, *Map);
+		const double T1 = FPlatformTime::Seconds();
+		bOk &= RDWildMarsh29Probe(Wm, Wm0, Sq29, Half29, Step29, Txt);
+		UE_LOG(LogRDWildProbe, Display, TEXT("RDWILDPROBE marsh29: %.1f s"), FPlatformTime::Seconds() - T1);
+		bOk &= FFileHelper::SaveStringToFile(Txt, *(Out / TEXT("marsh29.txt")));
 	}
 	// (the list of 2026-12-14's PR 6, -Ground28Find=<layer>,<x>,<y>[;<layer>,<x>,<y>...]: 888 ground28's finder at each point (a layer's
 	// edge, a point well on it), why the points off it were refused, the jungles' share round it, into ground28find.txt)

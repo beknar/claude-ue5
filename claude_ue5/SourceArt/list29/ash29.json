@@ -1,0 +1,29 @@
+{
+  "_doc": "The list of 2026-12-17, PR 13b (978 ash, RD/RDList29x.cpp): the volcanic biomes' effects and the burned land's charred wood. Each list is tried in order; the first that loads as its class is put on the generator. The packs' own first (VolcanoLand's NS_FireLoop, PureNature_Volcano's FXS_Hanging: imported by the user from the launcher's vault cache, then 952), then the project's. Every effect is screened in 888 ash29's and burned29's pictures before it is trusted.",
+  "ash": [
+    "/Game/PureNature_Volcano/Fx/FXS_Hanging",
+    "/Game/FrozenNorseEnvironment/Particles/NS_SoftSnowing",
+    "/Game/Alchemy_Hut/Particles/NS_Dust"
+  ],
+  "embers": [
+    "/Game/DwarvenCitadel/VFX/NS_Embers",
+    "/Game/Dragon_graveyard/Fx/Sparks/NS_sparks"
+  ],
+  "fire": [
+    "/Game/VolcanoLand/Niagara/NS_FireLoop",
+    "/Game/Wildlands/VFX/FX/NS_Fire",
+    "/Game/Medieval_Lake_Village/VFX/NS_Fire",
+    "/Game/Medieval_Castle/VFX/Niagara/NS_Fire_System"
+  ],
+  "burnt": [
+    "/Game/HouseForge_01/Materials/Wood/MI_Wood_Burnt"
+  ],
+  "words": ["wood", "timber", "plank", "beam", "roof", "thatch", "straw", "log", "shingle", "bark", "fence"],
+  "effects": {
+    "_doc": "RDList29x.cpp's numbers: the ash's cells (m), their reach, the volcanic share eased from lo to hi into the cells' chance, its height over the ground (m), its scale and the most laid; the embers' reach, their distance apart, their height over the lava (m), scale and the most laid; the fires' scales in a window and on a roof; the fire lights' strength (cd) and reach (cm); the charred beams strewn (how many, between r0 and r1 m of the place's middle)",
+    "ash_cell_m": 18, "ash_reach_m": 40, "ash_share_lo": 0.3, "ash_share_hi": 0.8, "ash_z_m": 7, "ash_scale": 1.0, "ash_max": 8,
+    "ember_reach_m": 30, "ember_apart_m": 8, "ember_z_m": 0.3, "ember_scale": 1.0, "ember_max": 4,
+    "fire_scale": 1.0, "roof_scale": 1.6, "fire_light_cd": 80, "fire_light_reach_cm": 1100,
+    "beams_min": 4, "beams_max": 8, "beams_r0_m": 3, "beams_r1_m": 14
+  }
+}

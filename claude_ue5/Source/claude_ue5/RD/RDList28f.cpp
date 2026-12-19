@@ -72,6 +72,10 @@ namespace
 
 bool ARDDungeonGenerator::WildWindComp28(UHierarchicalInstancedStaticMeshComponent* H)
 {
+	// (the list of 2026-12-17, PR 3 (RDList29b.cpp): a plant of rd.Float29Masters' materials drawn without its offset; a swaying one's set
+	// again below by its own rule)
+	extern void RDFloat29Comp(UHierarchicalInstancedStaticMeshComponent*);
+	RDFloat29Comp(H);
 	if (!H || !H->GetStaticMesh() || WildWindMats28.Num() == 0) return false;
 	if (WildWindSetNum28 != WildWindMats28.Num())
 	{

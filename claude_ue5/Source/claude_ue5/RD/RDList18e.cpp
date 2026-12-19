@@ -69,7 +69,8 @@ FVector ARDDungeonGenerator::LayTent18(ARDWildChunk* C, const FRDWildPlace& P, i
 	for (const FRuinLaid& X : WildTentsLaid18)
 		if (X.Id == P.Id)
 		{
-			for (const TWeakObjectPtr<UPrimitiveComponent>& Cp : X.Comps) if (Cp.IsValid()) Cp->DestroyComponent();
+			extern void RDDestroyPiece29(UActorComponent*);          // (the list of 2026-12-17, PR 3's review: a piece with its hidden box)
+			for (const TWeakObjectPtr<UPrimitiveComponent>& Cp : X.Comps) if (Cp.IsValid()) RDDestroyPiece29(Cp.Get());
 			for (const TWeakObjectPtr<UNiagaraComponent>& Fx : X.Fx) if (Fx.IsValid()) Fx->DestroyComponent();
 		}
 	FRuinLaid Rec; Rec.Id = P.Id; Rec.Kind = Di; Rec.Yaw = P.Yaw; Rec.At = P.At; Rec.Name = P.Name;
@@ -168,7 +169,8 @@ void ARDDungeonGenerator::ClearTentTest18()
 			C->PlaceProps.RemoveAll([](const TObjectPtr<UStaticMeshComponent>& Pc) { return !IsValid(Pc) || Pc->IsBeingDestroyed(); });
 			C->Props.RemoveAll([&](const TObjectPtr<AActor>& A) { const ARDLootPile* Lp = Cast<ARDLootPile>(A.Get()); return !IsValid(A) || (Lp && Lp->WildKey == RDT18UsedKey(X.Id)); });
 		}
-		for (const TWeakObjectPtr<UPrimitiveComponent>& Cp : X.Comps) if (Cp.IsValid()) Cp->DestroyComponent();
+		extern void RDDestroyPiece29(UActorComponent*);          // (the list of 2026-12-17, PR 3's review: a piece with its hidden box)
+		for (const TWeakObjectPtr<UPrimitiveComponent>& Cp : X.Comps) if (Cp.IsValid()) RDDestroyPiece29(Cp.Get());
 		for (const TWeakObjectPtr<UNiagaraComponent>& Fx : X.Fx) if (Fx.IsValid()) Fx->DestroyComponent();
 		for (const TObjectPtr<ARDLootPile>& Lp : LootPiles) if (IsValid(Lp) && Lp->WildKey == RDT18UsedKey(X.Id)) Lp->Destroy();
 		WildTentsLaid18.RemoveAt(I);

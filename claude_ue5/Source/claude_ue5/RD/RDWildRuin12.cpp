@@ -205,6 +205,9 @@ UStaticMeshComponent* ARDDungeonGenerator::LayRuinPiece(ARDWildChunk* C, UStatic
 	if (!bCollide) Sm->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	Sm->RegisterComponent();
 	C->PlaceProps.Add(Sm);
+	// (the list of 2026-12-17's PR 3: the parts' logs and big branches laid without collision solid as LayWildPiece's (d29c: an abandoned
+	// camp's tent design laid its firewood branches here, and she walked through them))
+	if (!bCollide) { extern void RDLogs29Piece(UStaticMeshComponent*, const FString&, bool); RDLogs29Piece(Sm, FString(), false); }
 	return Sm;
 }
 
@@ -481,15 +484,17 @@ void ARDDungeonGenerator::LayWildParts(ARDWildChunk* C, const FRDWildPlace& P, c
 			C->Clears.Add(Cl);
 			const FVector Wc(At.X * 100.0, At.Y * 100.0, 0.0);
 			const FBox Wb(Wc - FVector(Rr * 150.f, Rr * 150.f, 1e6f), Wc + FVector(Rr * 150.f, Rr * 150.f, 1e6f));
+			int32 Cut29 = 0;
 			auto Clean = [&](UHierarchicalInstancedStaticMeshComponent* Hm)
 			{
 				if (!Hm) return;
 				TArray<int32> Out;
 				for (const int32 I : Hm->GetInstancesOverlappingBox(Wb, true)) { FTransform It; if (Hm->GetInstanceTransform(I, It, true) && C->IsClear(Gt.InverseTransformPosition(It.GetLocation()))) Out.Add(I); }
-				if (Out.Num() > 0) Hm->RemoveInstances(Out);
+				if (Out.Num() > 0) { Hm->RemoveInstances(Out); Cut29 += Out.Num(); }
 			};
 			for (UHierarchicalInstancedStaticMeshComponent* Hm : C->Foliage) Clean(Hm);
 			for (UHierarchicalInstancedStaticMeshComponent* Hm : C->NearFoliage) Clean(Hm);
+			if (Cut29 > 0) WildLogsRefresh29(C);          // (the list of 2026-12-17, PR 3's review: a near chunk's log boxes where its plants are now)
 			continue;
 		}
 		if (L == TEXT("mound") || L == TEXT("cone") || L == TEXT("ridge") || L == TEXT("patch") || L == TEXT("mesa"))

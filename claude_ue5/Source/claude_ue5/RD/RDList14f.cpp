@@ -19,6 +19,7 @@ void ARDDungeonGenerator::SetWildFolkHome15(ARDTownsfolk* T, const TArray<FTrans
 	const FVector Out = (DoorOut - HouseIn).GetSafeNormal2D(), Side(-Out.Y, Out.X, 0.f);
 	const FVector In = HouseIn + Side * ((K % 4) - 1.5f) * 55.f;
 	T->SetWildFarmHome(FVector(DoorOut.X, DoorOut.Y, DoorOut.Z + 94.f), FVector(In.X, In.Y, In.Z + 92.f));
+	T->WildStairTop29 = WildStairTopFor29(DoorOut);          // (the list of 2026-12-17, PR 4: its house's flight, climbed from DoorOut, RDList29c.cpp)
 	if (!Beds.IsValidIndex(K)) return;
 	// (its bed's top under where it lies, traced (the mattress), its middle a little toward the foot (the town's AssignTownBeds))
 	const FTransform& B = Beds[K];
@@ -57,6 +58,7 @@ bool ARDTownsfolk::TickWildFarmDay(float Now)
 	// (no day and night: out of the house and at its work (PR #84's review: switched off at night they stayed inside for good))
 	if (!Gen->bDayNight)
 	{
+		bClimb29 = false;
 		if (bInBed) { bInBed = false; SetClip(false); }
 		if (bWildIndoors) { bWildIndoors = false; bWentHome = false; SetActorLocation(WildDoorOut); Path.Reset(); Path.Add(FVector(Post.X, Post.Y, Gen->WildGroundZ(Post) + 94.f)); }
 		return Path.Num() > 0;
@@ -68,6 +70,7 @@ bool ARDTownsfolk::TickWildFarmDay(float Now)
 	{
 		if (Act != 0) EndWork();
 		bWentHome = bHome; HomeFails = 0; HomeRetryAt = Now + 3.f;
+		StairFails29 = 0; bClimb29 = false;          // (the list of 2026-12-17, PR 4: its climbs counted by evening, RDList29c.cpp)
 		Path.Reset();
 		if (bHome) Path.Add(WildDoorOut);
 		else
@@ -86,8 +89,11 @@ bool ARDTownsfolk::TickWildFarmDay(float Now)
 		HomeRetryAt = Now + 3.f;
 		if (bHome && !bWildIndoors)
 		{
+			// (the list of 2026-12-17, PR 4: at its flight's foot, up the flight's middle; at its top, in; at its foot a fourth time, in
+			// (RDList29c.cpp))
+			if (Gen->WildStairClimb29(this, L)) {}
 			// (at its door, or stopped on the way three times: in)
-			if (FVector::Dist2D(L, WildDoorOut) < 150.f || ++HomeFails > 3) { SetActorLocation(WildIn); bWildIndoors = true; HomeFails = 0; }
+			else if (FVector::Dist2D(L, WildDoorOut) < 150.f || ++HomeFails > 3) { SetActorLocation(WildIn); bWildIndoors = true; HomeFails = 0; StairFails29 = 0; bClimb29 = false; }
 			else Path.Add(WildDoorOut);
 		}
 		// (a villager at its round of work is walked by it (RDList22g.cpp))

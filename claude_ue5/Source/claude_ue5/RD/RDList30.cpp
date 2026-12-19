@@ -476,6 +476,7 @@ void ARDDungeonGenerator::LayWild30(int32 Ri, AActor* A, USceneComponent* Root, 
 			Lf->SetRelativeTransform(Sm->GetRelativeTransform());
 			Lf->SetCollisionProfileName(TEXT("BlockAllDynamic"));
 			Lf->SetCollisionResponseToChannel(ECC_Camera, ECR_Ignore);
+			Lf->ComponentTags.Add(TEXT("RDWall29"));          // (the list of 2026-12-17, PR 4: a shut door stops a lock's sound up there too, RDList29c.cpp)
 			Lf->RegisterComponent();
 			A->AddInstanceComponent(Lf);
 		}

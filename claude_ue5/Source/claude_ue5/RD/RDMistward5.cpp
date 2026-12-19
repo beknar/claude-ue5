@@ -133,6 +133,7 @@ void ARDDungeonGenerator::FireMonsterShot(ARDMonster* From, const FVector& Muzzl
 	S.From = From; S.bAlly = From && From->IsAlly(); S.At = Muzzle; S.Vel = (Aim - Muzzle).GetSafeNormal() * Speed;
 	S.Damage = Damage; S.Life = Range / FMath::Max(Speed, 1.f); S.HitFx = HitFx; S.FxScale = FxScale; S.Theme = Theme;
 	S.Kind = From ? From->MonsterName : NAME_None;
+	S.Type29 = From ? From->ShotType29 : ERDDamageType::None;          // (the list of 2026-12-17, PR 14: its shooter's shot type)
 	if (Fx) S.Fx = RDMSpawnFx(this, Fx, Muzzle, S.Vel.Rotation(), FxScale, nullptr, true, false);
 	MonsterShots.Add(S);
 	ShotStats.FindOrAdd(TEXT("fired"))++;
@@ -197,7 +198,10 @@ void ARDDungeonGenerator::TickMonsterShots(float Dt)
 			// her, then her allies
 			if (Her && Pc && !Pc->IsDead() && Close(A, B, Her, Pad))
 			{
-				Pc->ApplyDamage(S.Damage, S.From.Get());
+				{
+					FRDHitTypeScope29 Ts(HitType29, S.Type29);
+					Pc->ApplyDamage(S.Damage, S.From.Get());
+				}
 				ShotStats.FindOrAdd(TEXT("on_her"))++;
 				const ARDMonster* Fm = S.From.Get();
 				LastShotOnHer = FString::Printf(TEXT("%s|%.1f|%.1f|%s"), *S.Kind.ToString(), S.Damage, Fm ? Fm->GetDamage() : 0.f, *S.Theme);
@@ -207,7 +211,7 @@ void ARDDungeonGenerator::TickMonsterShots(float Dt)
 				for (ARDMonster* Al : HerAllies)
 					if (IsValid(Al) && !Al->IsDead() && Close(A, B, Al, Pad))
 					{
-						Al->ApplyDamageAt(S.Damage, S.From.Get(), &B);
+						{ FRDHitTypeScope29 Ts(HitType29, S.Type29); Al->ApplyDamageAt(S.Damage, S.From.Get(), &B); }
 						AddHitText(Al->GetActorLocation() + FVector(0, 0, Al->GetCapsuleComponent()->GetScaledCapsuleHalfHeight()), S.Damage, false);
 						ShotStats.FindOrAdd(TEXT("on_ally"))++;
 						Ended = TEXT("ally"); EndAt = Al->GetActorLocation();
@@ -229,7 +233,7 @@ void ARDDungeonGenerator::TickMonsterShots(float Dt)
 			for (ARDMonster* Mo : Mons)
 				if (IsValid(Mo) && !Mo->IsDead() && !Mo->IsAlly() && !Mo->bCaged && Close(A, B, Mo, Pad))
 				{
-					Mo->ApplyDamageAt(S.Damage, S.From.Get(), &B);
+					{ FRDHitTypeScope29 Ts(HitType29, S.Type29); Mo->ApplyDamageAt(S.Damage, S.From.Get(), &B); }
 					AddHitText(Mo->GetActorLocation() + FVector(0, 0, Mo->GetCapsuleComponent()->GetScaledCapsuleHalfHeight()), S.Damage, false);
 					ShotStats.FindOrAdd(TEXT("on_monster"))++;
 					Ended = TEXT("monster"); EndAt = Mo->GetActorLocation();

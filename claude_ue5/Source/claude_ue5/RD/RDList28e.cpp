@@ -61,7 +61,7 @@ namespace
 	TAutoConsoleVariable<int32> CVarRDWildDecals28Surface(TEXT("rd.WildDecals28Surface"), 1, TEXT("A wild decal laid only where a line along its normal meets its chunk's ground collision, moved onto it (1); at the drawn ground's height as worked out (0)"));
 	TAutoConsoleVariable<int32> CVarRDWildDecals28Receivers(TEXT("rd.WildDecals28Receivers"), 1, TEXT("The near chunks' primitives but the ground, and the characters near her, made not to take decals once a second (1), or left (0)"));
 
-	enum class ERDL28eAt : uint8 { Any, Road, RoadEdge, Gate, Trees, Water, Hollow, FieldEdge, Trail };
+	enum class ERDL28eAt : uint8 { Any, Road, RoadEdge, Gate, Trees, Water, Hollow, FieldEdge, Trail, Marsh29 };
 
 	ERDL28eAt RDL28eAtOf(const FString& S)
 	{
@@ -74,6 +74,7 @@ namespace
 		if (L == TEXT("hollow")) return ERDL28eAt::Hollow;
 		if (L == TEXT("field_edge")) return ERDL28eAt::FieldEdge;
 		if (L == TEXT("trail")) return ERDL28eAt::Trail;
+		if (L == TEXT("marsh")) return ERDL28eAt::Marsh29;          // (the list of 2026-12-17, PR 11: the marshes' wet ground, RDList29j.cpp)
 		return ERDL28eAt::Any;
 	}
 
@@ -103,6 +104,7 @@ namespace
 	struct FRDL28eShared
 	{
 		TArray<FRDL28eKind> Kinds; uint32 Seed = 0; int32 Version = 0; float Mul = 1.f;
+		bool bMarsh29 = false;          // (the list of 2026-12-17, PR 11: the world's marsh pools as the version was made (the test's SetMarsh29World))
 		bool bTrails = true;          // (rd.Trails28 as the version was made: with it 0 no trail is drawn and none takes a decal (PR #268's review))
 		/** a farmstead's id -> its own minor road (its first point the yard's gate) */
 		TMap<int32, int32> FarmRoad;
@@ -385,6 +387,7 @@ namespace
 					break;
 				}
 				case ERDL28eAt::Trail: bOk = Sh.bTrails && RDWildTrailDist28(W, X, Y, K.Param + 1.f) <= FMath::Max(0.5f, K.Param); break;
+				case ERDL28eAt::Marsh29: bOk = S.Marsh29 >= FMath::Max(0.05f, K.Param); break;          // (the list of 2026-12-17, PR 11: 0 where the world has no new pools)
 				default: break;
 				}
 				if (!bOk) continue;
@@ -434,7 +437,7 @@ namespace
 	TSharedPtr<const FRDL28eShared, ESPMode::ThreadSafe> RDL28eBuild(const TArray<FRDWildDecal28>& Defs, const FRDWildWorld& W, float Mul, int32 Version, bool bTrails)
 	{
 		TSharedPtr<FRDL28eShared, ESPMode::ThreadSafe> S = MakeShared<FRDL28eShared, ESPMode::ThreadSafe>();
-		S->Seed = W.Seed; S->Version = Version; S->Mul = FMath::Max(0.01f, Mul); S->bTrails = bTrails;
+		S->Seed = W.Seed; S->Version = Version; S->Mul = FMath::Max(0.01f, Mul); S->bTrails = bTrails; S->bMarsh29 = W.bMarsh29;
 		for (const FRDWildDecal28& D : Defs)
 		{
 			FRDL28eKind K;
@@ -503,7 +506,7 @@ void ARDDungeonGenerator::TickWildDecals28(float Dt, const FVector2D& AtM)
 	// ---- the kinds' version: made again when the world's seed or the test's density changed (the cells worked out again)
 	const float Mul = FMath::Max(0.01f, CVarRDWildDecals28Density.GetValueOnGameThread());
 	const bool bTrails = RDWildTrails28Switch() != 0;
-	if (!St.Sh.IsValid() || St.Sh->Seed != Wild->Seed || !FMath::IsNearlyEqual(St.Sh->Mul, Mul) || St.Sh->Kinds.Num() != WildDecals28.Num() || St.Sh->bTrails != bTrails)
+	if (!St.Sh.IsValid() || St.Sh->Seed != Wild->Seed || !FMath::IsNearlyEqual(St.Sh->Mul, Mul) || St.Sh->Kinds.Num() != WildDecals28.Num() || St.Sh->bTrails != bTrails || St.Sh->bMarsh29 != Wild->bMarsh29)
 	{
 		const int32 V = ++St.VersionSeq;
 		ReleaseWildDecals28();

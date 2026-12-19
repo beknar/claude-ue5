@@ -168,3 +168,6 @@ claude_ue5/Plugins/StreamlineNGXCommon/
 # the list of 2026-12-09, PR 5: the clutter's decal masks painted on the LAN's InvokeAI (pipeline/blender_numpy/clutter26_tex.py: raw pictures,
 # masks, contact sheet and its record) and the Chaos piles' scratch
 claude_ue5/SourceArt/list26/tex26/
+# the list of 2026-12-17, PR 17: the blunt hits converted by rdc_sound_prep.py (SourceArt/list29/blunt29.json; library sounds) and the flails' FBX (pipeline/blender_numpy/flail29.py)
+claude_ue5/SourceArt/list29/audio_blunt29/
+claude_ue5/SourceArt/list29/flail29/

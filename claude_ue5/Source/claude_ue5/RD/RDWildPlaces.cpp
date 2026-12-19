@@ -49,6 +49,9 @@ UStaticMeshComponent* ARDDungeonGenerator::LayWildPiece(ARDWildChunk* C, const F
 	if (bFar) { Sm->SetCachedMaxDrawDistance(0.f); Sm->bNeverDistanceCull = true; }          // (a landmark: seen from the chunks' whole reach)
 	Sm->RegisterComponent();
 	C->PlaceProps.Add(Sm);
+	// (the list of 2026-12-17, PR 3 (RDList29b.cpp): a big branch or log laid without collision made solid to pawns (rd.Logs29))
+	extern void RDLogs29Piece(UStaticMeshComponent*, const FString&, bool);
+	RDLogs29Piece(Sm, Prefix, bCollide);
 	// (the list of 2026-11-10: a house with its doors and its inside, RDWild10.cpp)
 	FitWildHouse(C, Sm, HashCombine(GetTypeHash(FIntPoint(FMath::RoundToInt(At.X), FMath::RoundToInt(At.Y))), 0x4B0Bu));
 	return Sm;
@@ -102,6 +105,7 @@ void ARDDungeonGenerator::SpawnWildPlaces(ARDWildChunk* C, const TArray<FRDWildP
 			continue;
 		}
 		FRandomStream R((int32)FRDWildWorld::Hash(P.Id, 77, Wild->Seed));
+		const int32 Props29 = C->PlaceProps.Num(), Houses29 = C->Houses.Num();          // (the list of 2026-12-17, PR 13b: what this place lays, for BurnWildPlace29)
 		const FVector O = C->GetActorLocation();
 		int32 Laid = 0;
 		// one prop: a piece of the kind (by prefix), at a point (world metres), turned, sunk, scaled
@@ -290,6 +294,7 @@ void ARDDungeonGenerator::SpawnWildPlaces(ARDWildChunk* C, const TArray<FRDWildP
 		const int32 RuinK = P.Kind == TEXT("ruins") ? WildRuinKindOf(P) : -1;
 		if (P.Kind == TEXT("spawn") || P.Kind == TEXT("lair") || !P.Quest.IsEmpty() || (RuinK >= 0 && WildRuinKinds[RuinK].Guards > 0)) SpawnWildMonsters(C, P);
 		if (HallowedKinds.Num() > 0) LayHallowedStone(C, P);          // (the sixth phase: the Angel Tokens' stone)
+		BurnWildPlace29(C, P, Props29, Houses29);          // (the list of 2026-12-17, PR 13b: in the volcanic biomes charred, beams strewn, some houses burning (RDList29x.cpp))
 		UE_LOG(LogRDWildPlace, Verbose, TEXT("RDWILD %s (%s): %d props"), *P.Name, *P.Kind, Laid);
 	}
 }
@@ -391,6 +396,12 @@ void ARDDungeonGenerator::SpawnWildMonsters(ARDWildChunk* C, const FRDWildPlace&
 				At = FVector(Cover->At.X * 100.0 + FMath::Cos(A2) * D2, Cover->At.Y * 100.0 + FMath::Sin(A2) * D2, 0.0);
 				At.Z = WildGroundZ(At) + Def.CapsuleHalfHeight + 10.f;
 			}
+		// (the list of 2026-12-17, PR 13a (PR #290's review): never in a lava river or pool: moved to the nearest dry ground, or not laid)
+		if (LavaAtCm29(At, 100.f))
+		{
+			if (!LavaClearCm29(At, 100.f)) continue;
+			At.Z = WildGroundZ(FVector(At.X, At.Y, 0.0)) + Def.CapsuleHalfHeight + 10.f;
+		}
 		FActorSpawnParameters Sp; Sp.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AdjustIfPossibleButAlwaysSpawn;
 		ARDMonster* M = GetWorld()->SpawnActor<ARDMonster>(ARDMonster::StaticClass(), FTransform(FRotator(0, Yaw, 0), At), Sp);
 		if (!M) continue;

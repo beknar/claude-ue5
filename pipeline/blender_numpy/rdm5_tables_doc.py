@@ -98,6 +98,7 @@ def weapons_table():
            "|---|---|---|---|---|---|---|---|---|---|"]
     for w in sorted(WJ["weapons"], key=lambda w: (min(w["tiers"]), w["type"], w["name"])):
         t = w["type"]; who = [n for n, x in WHO.items() if x == "all" or (isinstance(x, list) and (t in x or (t == "ranged" and "ranged" in x)))]
+        if w.get("who"): who = list(w["who"])          # (the list of 2026-12-17, PR 17: a blunt row names its own heroes)
         out.append("| %s | %s | %d | %d | %d | %.2f s | %d | %d | %s | %s |" % (w["name"], t, w["speed"], w["damage"], 8 + 3 * w["damage"], 1.6 - (w["speed"] - 1) * 1.05 / 9.0,
                                                                                w["durability"], w["rarity"], ", ".join(str(x) for x in w["tiers"]), ", ".join(who) or "nobody"))
     return out

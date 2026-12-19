@@ -1,0 +1,1488 @@
+{
+ "tag": "g29a",
+ "plan": [
+  "maptp29",
+  "float29",
+  "logs29",
+  "croft29"
+ ],
+ "level": "brokenspire",
+ "steps": [
+  {
+   "step": "maptp29",
+   "ok": false,
+   "failed": [
+    "landmark_landing"
+   ],
+   "console": {
+    "tower": {
+     "name": "Broken Tower",
+     "want_m": [
+      4177,
+      -1450
+     ],
+     "tp": "tower|Broken Tower|4177.1|-1449.9|4166.7|-1425.3|1|1|0",
+     "landing": {
+      "at_m": [
+       4166.7,
+       -1425.3
+      ],
+      "off_m": 26.8,
+      "water": 0,
+      "swimming": false,
+      "feet_over_ground_m": 0.03,
+      "feet_over_model_m": 0.03,
+      "rise_3m": 0.59
+     },
+     "bad": [],
+     "outside_foot": true
+    },
+    "lookout": {
+     "name": "Grey Lookout",
+     "want_m": [
+      6758,
+      -3328
+     ],
+     "tp": "lookout|Grey Lookout|6758.5|-3328.2|6991.7|-3455.5|1|1|266",
+     "landing": {
+      "at_m": [
+       6991.7,
+       -3455.5
+      ],
+      "off_m": 266.2,
+      "water": 0,
+      "swimming": false,
+      "feet_over_ground_m": 0.04,
+      "feet_over_model_m": 0.04,
+      "rise_3m": 0.85,
+      "searched_m": 266.0
+     },
+     "bad": []
+    },
+    "waystone": {
+     "name": "Dawn Waystone",
+     "want_m": [
+      2805,
+      -2898
+     ],
+     "tp": "waystone|Dawn Waystone|2805.1|-2898.0|2811.1|-2898.8|1|1|0",
+     "landing": {
+      "at_m": [
+       2811.1,
+       -2898.8
+      ],
+      "off_m": 6.1,
+      "water": 0,
+      "swimming": false,
+      "feet_over_ground_m": 0.02,
+      "feet_over_model_m": 0.01,
+      "rise_3m": 0.42
+     },
+     "bad": []
+    }
+   },
+   "kinds": {
+    "cave": {
+     "want": [
+      "the cave beneath the broken tower",
+      4167,
+      -1425
+     ],
+     "drawn": true,
+     "mark": [
+      "the cave beneath the broken tower",
+      4166.7,
+      -1425.3
+     ],
+     "click": "teleported to cave the cave beneath the broken tower 416669 -142528",
+     "teleports": 1,
+     "tp": "cave|the cave beneath the broken tower|4166.7|-1425.3|4166.7|-1425.3|1|1|0",
+     "taken_kind": "cave",
+     "landing": {
+      "at_m": [
+       4166.7,
+       -1425.3
+      ],
+      "off_m": 0.0,
+      "water": 0,
+      "swimming": false,
+      "feet_over_ground_m": 0.03,
+      "feet_over_model_m": 0.03,
+      "rise_3m": 0.59
+     },
+     "bad": []
+    },
+    "lookout": {
+     "want": [
+      "Grey Lookout",
+      6758,
+      -3328
+     ],
+     "drawn": true,
+     "mark": [
+      "Grey Lookout",
+      6758.5,
+      -3328.2
+     ],
+     "click": "teleported to lookout Grey Lookout 699174 -345549",
+     "teleports": 1,
+     "tp": "lookout|Grey Lookout|6758.5|-3328.2|6991.7|-3455.5|1|1|266",
+     "taken_kind": "lookout",
+     "landing": {
+      "at_m": [
+       6991.7,
+       -3455.5
+      ],
+      "off_m": 265.7,
+      "water": 0,
+      "swimming": false,
+      "feet_over_ground_m": 0.04,
+      "feet_over_model_m": 0.04,
+      "rise_3m": 0.85,
+      "searched_m": 266.0
+     },
+     "bad": []
+    },
+    "waystone": {
+     "want": [
+      "Dawn Waystone",
+      2805,
+      -2898
+     ],
+     "drawn": true,
+     "mark": [
+      "Dawn Waystone",
+      2805.1,
+      -2898.0
+     ],
+     "click": "teleported to waystone Dawn Waystone 281109 -289881",
+     "teleports": 1,
+     "tp": "waystone|Dawn Waystone|2805.1|-2898.0|2811.1|-2898.8|1|1|0",
+     "taken_kind": "waystone",
+     "landing": {
+      "at_m": [
+       2811.1,
+       -2898.8
+      ],
+      "off_m": 6.0,
+      "water": 0,
+      "swimming": false,
+      "feet_over_ground_m": 0.02,
+      "feet_over_model_m": 0.01,
+      "rise_3m": 0.42
+     },
+     "bad": []
+    },
+    "landmark": {
+     "want": [
+      "Beacon Stone",
+      11630,
+      -2098
+     ],
+     "drawn": true,
+     "mark": [
+      "Beacon Stone",
+      11629.9,
+      -2098.1
+     ],
+     "click": "teleported to landmark Beacon Stone 1169020 -232061",
+     "teleports": 1,
+     "tp": "landmark|Beacon Stone|11629.9|-2098.1|11690.2|-2320.6|1|1|231",
+     "taken_kind": "landmark",
+     "landing": {
+      "at_m": [
+       11690.9,
+       -2320.3
+      ],
+      "off_m": 230.4,
+      "water": 0,
+      "swimming": false,
+      "feet_over_ground_m": 0.23,
+      "feet_over_model_m": 0.24,
+      "rise_3m": 3.9,
+      "searched_m": 231.0
+     },
+     "bad": [
+      "rise 3.9 m over 3 m"
+     ]
+    },
+    "village": {
+     "want": [
+      "Oakwell",
+      5428,
+      -2370
+     ],
+     "drawn": true,
+     "mark": [
+      "Oakwell",
+      5427.6,
+      -2369.7
+     ],
+     "click": "teleported to village Oakwell 544963 -236948",
+     "teleports": 1,
+     "tp": "village|Oakwell|5427.6|-2369.7|5449.6|-2369.5|1|1|0",
+     "taken_kind": "village",
+     "landing": {
+      "at_m": [
+       5449.6,
+       -2369.5
+      ],
+      "off_m": 22.0,
+      "water": 0,
+      "swimming": false,
+      "feet_over_ground_m": 0.03,
+      "feet_over_model_m": 0.03,
+      "rise_3m": 0.78
+     },
+     "bad": []
+    },
+    "abandoned_camp": {
+     "want": [
+      "Abandoned camp",
+      3683,
+      -1388
+     ],
+     "drawn": true,
+     "mark": [
+      "Abandoned camp",
+      3683.5,
+      -1388.0
+     ],
+     "click": "teleported to abandoned_camp Abandoned camp 370272 -139864",
+     "teleports": 1,
+     "tp": "abandoned_camp|Abandoned camp|3683.5|-1388.0|3702.7|-1398.6|1|1|0",
+     "taken_kind": "abandoned_camp",
+     "landing": {
+      "at_m": [
+       3702.7,
+       -1398.6
+      ],
+      "off_m": 22.0,
+      "water": 0,
+      "swimming": false,
+      "feet_over_ground_m": 0.03,
+      "feet_over_model_m": 0.03,
+      "rise_3m": 0.53
+     },
+     "bad": []
+    },
+    "lost_body": {
+     "want": [
+      "A body clutching a map",
+      3730,
+      -1621
+     ],
+     "drawn": true,
+     "mark": [
+      "A body clutching a map",
+      3729.7,
+      -1620.8
+     ],
+     "click": "teleported to lost_body A body clutching a map 372701 -159900",
+     "teleports": 1,
+     "tp": "lost_body|A body clutching a map|3729.7|-1620.8|3727.0|-1599.0|1|1|0",
+     "taken_kind": "lost_body",
+     "landing": {
+      "at_m": [
+       3727.0,
+       -1599.0
+      ],
+      "off_m": 22.0,
+      "water": 0,
+      "swimming": false,
+      "feet_over_ground_m": 0.03,
+      "feet_over_model_m": 0.02,
+      "rise_3m": 0.44
+     },
+     "bad": []
+    },
+    "monster_nest": {
+     "want": [
+      "Monster nest",
+      3798,
+      -1241
+     ],
+     "drawn": true,
+     "mark": [
+      "Monster nest",
+      3797.9,
+      -1240.9
+     ],
+     "click": "teleported to monster_nest Monster nest 379362 -126246",
+     "teleports": 1,
+     "tp": "monster_nest|Monster nest|3797.9|-1240.9|3793.6|-1262.5|1|1|0",
+     "taken_kind": "monster_nest",
+     "landing": {
+      "at_m": [
+       3793.6,
+       -1262.5
+      ],
+      "off_m": 22.0,
+      "water": 0,
+      "swimming": false,
+      "feet_over_ground_m": 0.03,
+      "feet_over_model_m": 0.02,
+      "rise_3m": 0.55
+     },
+     "bad": []
+    },
+    "ruined_wall": {
+     "want": [
+      "Ruined wall",
+      3719,
+      -999
+     ],
+     "drawn": true,
+     "mark": [
+      "Ruined wall",
+      3718.8,
+      -999.0
+     ],
+     "click": "teleported to ruined_wall Ruined wall 372482 -102020",
+     "teleports": 1,
+     "tp": "ruined_wall|Ruined wall|3718.8|-999.0|3724.8|-1020.2|1|1|0",
+     "taken_kind": "ruined_wall",
+     "landing": {
+      "at_m": [
+       3724.8,
+       -1020.2
+      ],
+      "off_m": 22.0,
+      "water": 0,
+      "swimming": false,
+      "feet_over_ground_m": 0.02,
+      "feet_over_model_m": 0.02,
+      "rise_3m": 0.34
+     },
+     "bad": []
+    },
+    "grave": {
+     "want": [
+      "Lonely grave",
+      3675,
+      -1614
+     ],
+     "drawn": true,
+     "mark": [
+      "Lonely grave",
+      3675.3,
+      -1613.7
+     ],
+     "click": "teleported to grave Lonely grave 367711 -159182",
+     "teleports": 1,
+     "tp": "grave|Lonely grave|3675.3|-1613.7|3677.1|-1591.8|1|1|0",
+     "taken_kind": "grave",
+     "landing": {
+      "at_m": [
+       3677.1,
+       -1591.8
+      ],
+      "off_m": 22.0,
+      "water": 0,
+      "swimming": false,
+      "feet_over_ground_m": 0.03,
+      "feet_over_model_m": 0.03,
+      "rise_3m": 0.48
+     },
+     "bad": []
+    },
+    "lair": {
+     "want": [
+      "The Mill Road Den",
+      1697,
+      -700
+     ],
+     "drawn": true,
+     "mark": [
+      "The Mill Road Den",
+      1697.4,
+      -700.3
+     ],
+     "click": "teleported to lair The Mill Road Den 171749 -70928",
+     "teleports": 1,
+     "tp": "lair|The Mill Road Den|1697.4|-700.3|1717.5|-709.3|1|1|0",
+     "taken_kind": "lair",
+     "landing": {
+      "at_m": [
+       1717.5,
+       -709.3
+      ],
+      "off_m": 22.0,
+      "water": 0,
+      "swimming": false,
+      "feet_over_ground_m": 0.02,
+      "feet_over_model_m": 0.02,
+      "rise_3m": 0.3
+     },
+     "bad": []
+    },
+    "house": {
+     "want": [
+      "Garrick's Cottage",
+      3191,
+      -4400
+     ],
+     "drawn": true,
+     "mark": [
+      "Garrick's Cottage",
+      3190.5,
+      -4400.1
+     ],
+     "click": "teleported to house Garrick's Cottage 318237 -437964",
+     "teleports": 1,
+     "tp": "house|Garrick's Cottage|3190.5|-4400.1|3182.4|-4379.6|1|1|0",
+     "taken_kind": "house",
+     "landing": {
+      "at_m": [
+       3182.4,
+       -4379.6
+      ],
+      "off_m": 22.0,
+      "water": 0,
+      "swimming": false,
+      "feet_over_ground_m": 0.02,
+      "feet_over_model_m": 0.02,
+      "rise_3m": 0.18
+     },
+     "bad": []
+    },
+    "herb_patch": {
+     "want": [
+      "Herb patch",
+      3815,
+      -1398
+     ],
+     "drawn": true,
+     "mark": [
+      "Herb patch",
+      3815.3,
+      -1398.0
+     ],
+     "click": "teleported to herb_patch Herb patch 381076 -141954",
+     "teleports": 1,
+     "tp": "herb_patch|Herb patch|3815.3|-1398.0|3810.8|-1419.5|1|1|0",
+     "taken_kind": "herb_patch",
+     "landing": {
+      "at_m": [
+       3810.8,
+       -1419.5
+      ],
+      "off_m": 22.0,
+      "water": 0,
+      "swimming": false,
+      "feet_over_ground_m": 0.02,
+      "feet_over_model_m": 0.02,
+      "rise_3m": 0.25
+     },
+     "bad": []
+    },
+    "ruins": {
+     "want": [
+      "The Old Watchtower",
+      2399,
+      -1996
+     ],
+     "drawn": true,
+     "mark": [
+      "The Old Watchtower",
+      2399.3,
+      -1995.9
+     ],
+     "click": "teleported to ruins The Old Watchtower 241963 -198759",
+     "teleports": 1,
+     "tp": "ruins|The Old Watchtower|2399.3|-1995.9|2419.6|-1987.6|1|1|0",
+     "taken_kind": "ruins",
+     "landing": {
+      "at_m": [
+       2419.6,
+       -1987.6
+      ],
+      "off_m": 22.0,
+      "water": 0,
+      "swimming": false,
+      "feet_over_ground_m": 0.02,
+      "feet_over_model_m": 0.03,
+      "rise_3m": 0.18
+     },
+     "bad": []
+    }
+   },
+   "falls": [],
+   "listing_s": 1.73,
+   "listing": {
+    "n": 7288,
+    "kinds": {
+     "abandoned_camp": 801,
+     "ambush_point": 1,
+     "broken_wagon": 2,
+     "camp": 105,
+     "cave": 281,
+     "city": 4,
+     "grave": 466,
+     "great_ruin": 71,
+     "herb_patch": 127,
+     "house": 134,
+     "lair": 145,
+     "landmark": 16,
+     "lookout": 10,
+     "lost_body": 669,
+     "milestone": 2,
+     "monster_nest": 540,
+     "ritual": 99,
+     "ruined_wall": 480,
+     "ruins": 126,
+     "spawn": 126,
+     "standing_stones": 83,
+     "tower": 121,
+     "town": 2,
+     "village": 2869,
+     "wayshrine": 5,
+     "waystone": 3
+    }
+   },
+   "tower_laid": "on|417713|-144985|4699",
+   "towers_found": [
+    "0|-1|4177|-1450|1"
+   ],
+   "away_m": [
+    6177,
+    -1450
+   ],
+   "hover": {
+    "mark": "tower|Broken Tower|4177.1|-1449.9",
+    "line": "rd.MapTeleport: click to teleport to Broken Tower (tower, 2.0 km)",
+    "in_view": [
+     {
+      "kind": "tower",
+      "name": "Broken Tower",
+      "x": 4177.1,
+      "y": -1449.9,
+      "reach": 29.7,
+      "sx": 627.5,
+      "sy": 373.8
+     },
+     {
+      "kind": "tower",
+      "name": "Broken Tower",
+      "x": 4177.1,
+      "y": -1449.9,
+      "reach": 29.7,
+      "sx": 627.5,
+      "sy": 373.8
+     }
+    ],
+    "shot": true
+   },
+   "old": {
+    "mark": "",
+    "found_hover": "",
+    "line_drawn": "",
+    "shot": true,
+    "click": {
+     "click": "refused: reveal the map first (rd.RevealMap)",
+     "teleports": 0,
+     "tp": ""
+    },
+    "moved_m": 0.0,
+    "revealed_click": {
+     "click": "teleported 417700 -145000",
+     "teleports": 1,
+     "tp": ""
+    },
+    "revealed_landing": {
+     "at_m": [
+      4188.1,
+      -1471.5
+     ],
+     "off_m": 24.2,
+     "water": 0,
+     "swimming": false,
+     "feet_over_ground_m": 0.02,
+     "feet_over_model_m": 0.03,
+     "rise_3m": 0.44
+    },
+    "revealed_inside_foot": false
+   },
+   "tower_click": {
+    "click": "teleported to tower Broken Tower 416669 -142528",
+    "teleports": 1,
+    "tp": "tower|Broken Tower|4177.1|-1449.9|4166.7|-1425.3|1|1|0",
+    "landing": {
+     "at_m": [
+      4166.7,
+      -1425.3
+     ],
+     "off_m": 26.8,
+     "water": 0,
+     "swimming": false,
+     "feet_over_ground_m": 0.03,
+     "feet_over_model_m": 0.03,
+     "rise_3m": 0.59
+    },
+    "bad": [],
+    "outside_foot": true,
+    "laid": "on|417713|-144985|4699",
+    "shot": true
+   },
+   "kinds_present": [
+    "cave",
+    "lookout",
+    "waystone",
+    "landmark",
+    "village",
+    "abandoned_camp",
+    "lost_body",
+    "monster_nest",
+    "ruined_wall",
+    "grave",
+    "lair",
+    "house",
+    "herb_patch",
+    "ruins",
+    "spawn",
+    "camp",
+    "ritual",
+    "standing_stones",
+    "great_ruin",
+    "wayshrine",
+    "milestone",
+    "broken_wagon",
+    "ambush_point"
+   ],
+   "bare_m": [
+    3719,
+    -2738
+   ],
+   "bare_unrevealed": {
+    "click": "refused: reveal the map first (rd.RevealMap)",
+    "teleports": 0,
+    "tp": "",
+    "moved_m": 0.0
+   },
+   "bare_revealed": {
+    "click": "teleported 371866 -273759",
+    "teleports": 1,
+    "tp": "",
+    "landing": {
+     "at_m": [
+      3718.7,
+      -2737.6
+     ],
+     "off_m": 0.0,
+     "water": 0,
+     "swimming": false,
+     "feet_over_ground_m": 0.03,
+     "feet_over_model_m": 0.0,
+     "rise_3m": 0.59
+    },
+    "bad": []
+   }
+  },
+  {
+   "step": "float29",
+   "ok": true,
+   "biomes": {
+    "plains": {
+     "at_m": [
+      -2052,
+      -5638
+     ],
+     "info_on": {
+      "float": 1,
+      "wpo": 1,
+      "seat": 1,
+      "logs": 1,
+      "croft": 1,
+      "masters": "MM_Foliage",
+      "master_comps": 0,
+      "master_wpo_on": 0,
+      "seated_coarse": 55,
+      "seats": 948,
+      "moved": 70328,
+      "log_shape": 0,
+      "log_boxed": 0,
+      "boxes": 0,
+      "places": 581
+     },
+     "bush_1": {
+      "n": 1852,
+      "over15": 0,
+      "over50": 0,
+      "max_gap": -3.4,
+      "over15_ev1": 0,
+      "over15_ev2": 0,
+      "over15_ev4": 0,
+      "n_ev1": 621,
+      "n_ev2": 989,
+      "n_ev4": 242
+     },
+     "tree_rock_1": {
+      "n": 241,
+      "over15": 0,
+      "over50": 0,
+      "max_gap": -12.7,
+      "over15_ev1": 0,
+      "over15_ev2": 0,
+      "over15_ev4": 0,
+      "n_ev1": 63,
+      "n_ev2": 152,
+      "n_ev4": 26
+     },
+     "info_seat_1": {
+      "float": 1,
+      "wpo": 1,
+      "seat": 1,
+      "logs": 1,
+      "croft": 1,
+      "masters": "MM_Foliage",
+      "master_comps": 0,
+      "master_wpo_on": 0,
+      "seated_coarse": 55,
+      "seats": 948,
+      "moved": 70328,
+      "log_shape": 0,
+      "log_boxed": 0,
+      "boxes": 0,
+      "places": 581
+     },
+     "bush_0": {
+      "n": 1852,
+      "over15": 0,
+      "over50": 0,
+      "max_gap": 10.0,
+      "over15_ev1": 0,
+      "over15_ev2": 0,
+      "over15_ev4": 0,
+      "n_ev1": 621,
+      "n_ev2": 989,
+      "n_ev4": 242
+     },
+     "tree_rock_0": {
+      "n": 241,
+      "over15": 0,
+      "over50": 0,
+      "max_gap": -6.3,
+      "over15_ev1": 0,
+      "over15_ev2": 0,
+      "over15_ev4": 0,
+      "n_ev1": 63,
+      "n_ev2": 152,
+      "n_ev4": 26
+     },
+     "info_seat_0": {
+      "float": 1,
+      "wpo": 1,
+      "seat": 0,
+      "logs": 1,
+      "croft": 1,
+      "masters": "MM_Foliage",
+      "master_comps": 0,
+      "master_wpo_on": 0,
+      "seated_coarse": 0,
+      "seats": 1003,
+      "moved": 73127,
+      "log_shape": 0,
+      "log_boxed": 0,
+      "boxes": 0,
+      "places": 581
+     },
+     "worst_on": [
+      {
+       "mesh": "SM_bush",
+       "gap": -3.4,
+       "ev": 1,
+       "m": 110.2
+      },
+      {
+       "mesh": "SM_bush",
+       "gap": -3.8,
+       "ev": 2,
+       "m": 597.6
+      },
+      {
+       "mesh": "SM_bush",
+       "gap": -4.6,
+       "ev": 2,
+       "m": 496.0
+      },
+      {
+       "mesh": "SM_Bush_02",
+       "gap": -4.9,
+       "ev": 2,
+       "m": 391.3
+      },
+      {
+       "mesh": "SM_Bush02",
+       "gap": -5.0,
+       "ev": 1,
+       "m": 295.1
+      },
+      {
+       "mesh": "SM_bush",
+       "gap": -5.1,
+       "ev": 2,
+       "m": 420.7
+      },
+      {
+       "mesh": "SM_bush",
+       "gap": -5.2,
+       "ev": 4,
+       "m": 631.5
+      },
+      {
+       "mesh": "SM_Bush_02",
+       "gap": -5.5,
+       "ev": 1,
+       "m": 391.6
+      }
+     ],
+     "master_near": 0,
+     "master_meshes": [],
+     "master_bases": [],
+     "specks_wpo1": {
+      "first": {
+       "sky_points": 1278,
+       "sky_share": 0.998,
+       "specks": 3
+      },
+      "second": {
+       "sky_points": 1278,
+       "sky_share": 0.998,
+       "specks": 1
+      },
+      "leaves_comps": 0,
+      "specks": 3
+     },
+     "specks_wpo0": {
+      "first": {
+       "sky_points": 1277,
+       "sky_share": 0.998,
+       "specks": 3
+      },
+      "second": {
+       "sky_points": 1277,
+       "sky_share": 0.998,
+       "specks": 2
+      },
+      "leaves_comps": 0,
+      "specks": 3
+     },
+     "specks_wpo0_noleaves": {
+      "first": {
+       "sky_points": 1280,
+       "sky_share": 1.0,
+       "specks": 1
+      },
+      "second": {
+       "sky_points": 1280,
+       "sky_share": 1.0,
+       "specks": 2
+      },
+      "leaves_comps": 0,
+      "specks": 2
+     },
+     "bush_float0": {
+      "n": 1852,
+      "over15": 0,
+      "over50": 0,
+      "max_gap": 10.0,
+      "over15_ev1": 0,
+      "over15_ev2": 0,
+      "over15_ev4": 0,
+      "n_ev1": 621,
+      "n_ev2": 989,
+      "n_ev4": 242
+     }
+    },
+    "arctic regions": {
+     "error": "not found"
+    },
+    "grasslands": {
+     "at_m": [
+      4000,
+      0
+     ],
+     "info_on": {
+      "float": 1,
+      "wpo": 1,
+      "seat": 1,
+      "logs": 1,
+      "croft": 1,
+      "masters": "MM_Foliage",
+      "master_comps": 0,
+      "master_wpo_on": 0,
+      "seated_coarse": 56,
+      "seats": 1224,
+      "moved": 86105,
+      "log_shape": 0,
+      "log_boxed": 0,
+      "boxes": 0,
+      "places": 626
+     },
+     "bush_1": {
+      "n": 2732,
+      "over15": 0,
+      "over50": 0,
+      "max_gap": -3.9,
+      "over15_ev1": 0,
+      "over15_ev2": 0,
+      "over15_ev4": 0,
+      "n_ev1": 924,
+      "n_ev2": 897,
+      "n_ev4": 911
+     },
+     "tree_rock_1": {
+      "n": 344,
+      "over15": 0,
+      "over50": 0,
+      "max_gap": -14.7,
+      "over15_ev1": 0,
+      "over15_ev2": 0,
+      "over15_ev4": 0,
+      "n_ev1": 119,
+      "n_ev2": 113,
+      "n_ev4": 112
+     },
+     "info_seat_1": {
+      "float": 1,
+      "wpo": 1,
+      "seat": 1,
+      "logs": 1,
+      "croft": 1,
+      "masters": "MM_Foliage",
+      "master_comps": 0,
+      "master_wpo_on": 0,
+      "seated_coarse": 56,
+      "seats": 1224,
+      "moved": 86105,
+      "log_shape": 0,
+      "log_boxed": 0,
+      "boxes": 0,
+      "places": 626
+     },
+     "bush_0": {
+      "n": 2732,
+      "over15": 3,
+      "over50": 1,
+      "max_gap": 58.1,
+      "over15_ev1": 0,
+      "over15_ev2": 0,
+      "over15_ev4": 3,
+      "n_ev1": 924,
+      "n_ev2": 897,
+      "n_ev4": 911
+     },
+     "tree_rock_0": {
+      "n": 344,
+      "over15": 0,
+      "over50": 0,
+      "max_gap": -14.7,
+      "over15_ev1": 0,
+      "over15_ev2": 0,
+      "over15_ev4": 0,
+      "n_ev1": 119,
+      "n_ev2": 113,
+      "n_ev4": 112
+     },
+     "info_seat_0": {
+      "float": 1,
+      "wpo": 1,
+      "seat": 0,
+      "logs": 1,
+      "croft": 1,
+      "masters": "MM_Foliage",
+      "master_comps": 0,
+      "master_wpo_on": 0,
+      "seated_coarse": 0,
+      "seats": 1280,
+      "moved": 90685,
+      "log_shape": 0,
+      "log_boxed": 0,
+      "boxes": 0,
+      "places": 626
+     },
+     "worst_on": [
+      {
+       "mesh": "SM_Bush_02",
+       "gap": -3.9,
+       "ev": 2,
+       "m": 400.9
+      },
+      {
+       "mesh": "SM_bush",
+       "gap": -4.3,
+       "ev": 1,
+       "m": 394.8
+      },
+      {
+       "mesh": "SM_Bush02",
+       "gap": -4.4,
+       "ev": 2,
+       "m": 463.2
+      },
+      {
+       "mesh": "SM_Bush02",
+       "gap": -4.4,
+       "ev": 1,
+       "m": 523.4
+      },
+      {
+       "mesh": "SM_Bush_02",
+       "gap": -4.7,
+       "ev": 2,
+       "m": 316.2
+      },
+      {
+       "mesh": "SM_Bush_02",
+       "gap": -4.9,
+       "ev": 4,
+       "m": 643.3
+      },
+      {
+       "mesh": "SM_Bush02",
+       "gap": -5.0,
+       "ev": 4,
+       "m": 673.3
+      },
+      {
+       "mesh": "SM_bush",
+       "gap": -5.1,
+       "ev": 2,
+       "m": 429.1
+      }
+     ],
+     "master_near": 0,
+     "master_meshes": [],
+     "master_bases": [],
+     "specks_wpo1": {
+      "first": {
+       "sky_points": 1185,
+       "sky_share": 0.926,
+       "specks": 60
+      },
+      "second": {
+       "sky_points": 1185,
+       "sky_share": 0.926,
+       "specks": 59
+      },
+      "leaves_comps": 0,
+      "specks": 60
+     },
+     "specks_wpo0": {
+      "first": {
+       "sky_points": 1181,
+       "sky_share": 0.923,
+       "specks": 62
+      },
+      "second": {
+       "sky_points": 1181,
+       "sky_share": 0.923,
+       "specks": 57
+      },
+      "leaves_comps": 0,
+      "specks": 62
+     },
+     "specks_wpo0_noleaves": {
+      "first": {
+       "sky_points": 1181,
+       "sky_share": 0.923,
+       "specks": 57
+      },
+      "second": {
+       "sky_points": 1181,
+       "sky_share": 0.923,
+       "specks": 59
+      },
+      "leaves_comps": 0,
+      "specks": 59
+     },
+     "bush_float0": {
+      "n": 2732,
+      "over15": 3,
+      "over50": 1,
+      "max_gap": 58.1,
+      "over15_ev1": 0,
+      "over15_ev2": 0,
+      "over15_ev4": 3,
+      "n_ev1": 924,
+      "n_ev2": 897,
+      "n_ev4": 911
+     }
+    }
+   },
+   "info": {
+    "float": 1,
+    "wpo": 1,
+    "seat": 1,
+    "logs": 1,
+    "croft": 1,
+    "masters": "MM_Foliage",
+    "master_comps": 0,
+    "master_wpo_on": 0,
+    "seated_coarse": 43,
+    "seats": 893,
+    "moved": 67529,
+    "log_shape": 0,
+    "log_boxed": 0,
+    "boxes": 0,
+    "places": 555
+   },
+   "shown": {
+    "plains_seat": "NOT SHOWN",
+    "plains_specks_wpo": "NOT SHOWN",
+    "plains_specks_leaves": "NOT SHOWN",
+    "grasslands_seat": "shown",
+    "grasslands_specks_wpo": "NOT SHOWN",
+    "grasslands_specks_leaves": "shown"
+   },
+   "failed": []
+  },
+  {
+   "step": "logs29",
+   "ok": true,
+   "visits": [
+    {
+     "where": "hills",
+     "at_m": [
+      -6928,
+      4000
+     ],
+     "logs": 0,
+     "big": 0,
+     "big_solid": 0,
+     "small_box": 0,
+     "meshes": [],
+     "how": []
+    },
+    {
+     "where": "hills:bandit_cache",
+     "at_m": [
+      -7000,
+      4019
+     ],
+     "logs": 0,
+     "big": 0,
+     "big_solid": 0,
+     "small_box": 0,
+     "meshes": [],
+     "how": []
+    },
+    {
+     "where": "hills:bandit_cache",
+     "at_m": [
+      -7053,
+      3902
+     ],
+     "logs": 0,
+     "big": 0,
+     "big_solid": 0,
+     "small_box": 0,
+     "meshes": [],
+     "how": []
+    },
+    {
+     "where": "hills:abandoned_camp",
+     "at_m": [
+      -6985,
+      3849
+     ],
+     "logs": 3,
+     "big": 2,
+     "big_solid": 2,
+     "small_box": 0,
+     "meshes": [
+      "SM_Branch_big1"
+     ],
+     "how": [
+      "box"
+     ]
+    },
+    {
+     "where": "hills:bandit_cache",
+     "at_m": [
+      -6770,
+      3933
+     ],
+     "logs": 4,
+     "big": 4,
+     "big_solid": 4,
+     "small_box": 0,
+     "meshes": [
+      "SM_Branch_big1",
+      "SM_Branch_medium1",
+      "SM_Branch_medium2"
+     ],
+     "how": [
+      "box"
+     ]
+    },
+    {
+     "where": "hills:abandoned_camp",
+     "at_m": [
+      -6758,
+      4075
+     ],
+     "logs": 4,
+     "big": 4,
+     "big_solid": 4,
+     "small_box": 0,
+     "meshes": [
+      "SM_Branch_big1",
+      "SM_Branch_medium1",
+      "SM_Branch_medium2"
+     ],
+     "how": [
+      "box"
+     ]
+    }
+   ],
+   "walks": [
+    {
+     "crossed": true,
+     "through": false,
+     "over": true,
+     "around": false,
+     "nearest_cm": 1,
+     "height_cm": 25,
+     "foot_max_over_bottom": 29,
+     "where": "hills:abandoned_camp",
+     "mesh": "SM_Branch_big1",
+     "src": "poi",
+     "how": "box",
+     "len": 308.0,
+     "wid": 168.0
+    },
+    {
+     "crossed": true,
+     "through": false,
+     "over": true,
+     "around": false,
+     "nearest_cm": 3,
+     "height_cm": 25,
+     "foot_max_over_bottom": 45,
+     "where": "hills:abandoned_camp",
+     "mesh": "SM_Branch_big1",
+     "src": "poi",
+     "how": "box",
+     "len": 308.0,
+     "wid": 168.0
+    },
+    {
+     "crossed": false,
+     "through": false,
+     "over": false,
+     "around": false,
+     "nearest_cm": 199,
+     "height_cm": 50,
+     "foot_max_over_bottom": null,
+     "where": "hills:bandit_cache",
+     "mesh": "SM_Branch_medium2",
+     "src": "poi",
+     "how": "box",
+     "len": 683.0,
+     "wid": 384.0
+    },
+    {
+     "crossed": true,
+     "through": false,
+     "over": true,
+     "around": false,
+     "nearest_cm": 3,
+     "height_cm": 50,
+     "foot_max_over_bottom": 63,
+     "where": "hills:bandit_cache",
+     "mesh": "SM_Branch_medium2",
+     "src": "poi",
+     "how": "box",
+     "len": 683.0,
+     "wid": 384.0
+    },
+    {
+     "crossed": true,
+     "through": false,
+     "over": true,
+     "around": false,
+     "nearest_cm": 1,
+     "height_cm": 50,
+     "foot_max_over_bottom": 72,
+     "where": "hills:bandit_cache",
+     "mesh": "SM_Branch_big1",
+     "src": "poi",
+     "how": "box",
+     "len": 615.0,
+     "wid": 337.0
+    }
+   ],
+   "candidates": 6,
+   "off_solid": false,
+   "off_walk": {
+    "crossed": true,
+    "through": true,
+    "over": false,
+    "around": false,
+    "nearest_cm": 2,
+    "height_cm": 50,
+    "foot_max_over_bottom": 23,
+    "mesh": "SM_Branch_medium2"
+   },
+   "failed": []
+  },
+  {
+   "step": "croft29",
+   "ok": false,
+   "crofts": [
+    {
+     "id": 268435459,
+     "at_m": [
+      237,
+      1543
+     ],
+     "design": 2,
+     "design_name": "ell-03",
+     "rebuilt_0": true,
+     "buildings": [
+      "house:Stone",
+      "barn:Thatch",
+      "coop:Timber"
+     ],
+     "count_0": {
+      "pieces": 252,
+      "kit": 184,
+      "floating_kit": 0,
+      "thatch_outside": 0,
+      "yard_hanging": 3,
+      "other_unheld": 0,
+      "floating_names": [],
+      "thatch_names": [],
+      "yard_names": [
+       "yard:hay:SM_HayPiles_01a@22925,152367 b-498 g-589..-583 h91",
+       "yard:hay:SM_Hay@22594,152679 b-488 g-580..-561 h91",
+       "yard:trough:SM_Kit_Trough@23550,152465 b-492 g-567..-558 h75"
+      ],
+      "other_names": []
+     },
+     "rebuilt_1": true,
+     "count_1": {
+      "pieces": 252,
+      "kit": 184,
+      "floating_kit": 0,
+      "thatch_outside": 0,
+      "yard_hanging": 3,
+      "other_unheld": 0,
+      "floating_names": [],
+      "thatch_names": [],
+      "yard_names": [
+       "yard:hay:SM_HayPiles_01a@22925,152367 b-498 g-589..-583 h91",
+       "yard:hay:SM_Hay@22594,152679 b-488 g-580..-561 h91",
+       "yard:trough:SM_Kit_Trough@23550,152465 b-492 g-567..-558 h75"
+      ],
+      "other_names": []
+     }
+    },
+    {
+     "id": 268440571,
+     "at_m": [
+      1978,
+      -1750
+     ],
+     "design": 34,
+     "design_name": "compact-35",
+     "rebuilt_0": true,
+     "buildings": [
+      "house:Stone",
+      "barn:Timber",
+      "coop:Thatch"
+     ],
+     "count_0": {
+      "pieces": 291,
+      "kit": 217,
+      "floating_kit": 0,
+      "thatch_outside": 0,
+      "yard_hanging": 4,
+      "other_unheld": 0,
+      "floating_names": [],
+      "thatch_names": [],
+      "yard_names": [
+       "yard:hay:SM_Hay@195986,-174236 b-2 g-105..-81 h103",
+       "yard:hay:SM_Hay@196512,-173938 b-2 g-73..-33 h71",
+       "yard:trough:SM_Kit_Trough@195904,-175030 b-6 g-65..-55 h59",
+       "yard:hay:SM_HayPiles_01a@200304,-175168 b-60 g-121..-88 h61"
+      ],
+      "other_names": []
+     },
+     "rebuilt_1": true,
+     "count_1": {
+      "pieces": 291,
+      "kit": 217,
+      "floating_kit": 0,
+      "thatch_outside": 0,
+      "yard_hanging": 4,
+      "other_unheld": 0,
+      "floating_names": [],
+      "thatch_names": [],
+      "yard_names": [
+       "yard:hay:SM_Hay@195986,-174236 b-2 g-105..-81 h103",
+       "yard:hay:SM_Hay@196512,-173938 b-2 g-73..-33 h71",
+       "yard:trough:SM_Kit_Trough@195904,-175030 b-6 g-65..-55 h59",
+       "yard:hay:SM_HayPiles_01a@200304,-175168 b-60 g-121..-88 h61"
+      ],
+      "other_names": []
+     }
+    }
+   ],
+   "found": 2,
+   "shown": "shown",
+   "failed": [
+    "nothing_floats_1"
+   ]
+  }
+ ],
+ "windows_hidden": "claude_ue5 - Unreal Editor, Message Log",
+ "square_dyn_res_found": 1,
+ "shots": [
+  "wd_g29a_maptp29_hover_tower.png",
+  "wd_g29a_maptp29_hover_tower_old.png",
+  "wd_g29a_maptp29_tower_landed.png",
+  "wd_g29a_f29_plains_sky_wpo1_plants.png",
+  "wd_g29a_f29_plains_sky_wpo1_plants2.png",
+  "wd_g29a_f29_plains_sky_wpo1_ground.png",
+  "wd_g29a_f29_plains_sky_wpo0_plants.png",
+  "wd_g29a_f29_plains_sky_wpo0_plants2.png",
+  "wd_g29a_f29_plains_sky_wpo0_ground.png",
+  "wd_g29a_f29_plains_sky_wpo0_noleaves_plants.png",
+  "wd_g29a_f29_plains_sky_wpo0_noleaves_plants2.png",
+  "wd_g29a_f29_plains_sky_wpo0_noleaves_ground.png",
+  "wd_g29a_f29_plains_lit_on.png",
+  "wd_g29a_f29_plains_lit_off.png",
+  "wd_g29a_f29_grasslands_sky_wpo1_plants.png",
+  "wd_g29a_f29_grasslands_sky_wpo1_plants2.png",
+  "wd_g29a_f29_grasslands_sky_wpo1_ground.png",
+  "wd_g29a_f29_grasslands_sky_wpo0_plants.png",
+  "wd_g29a_f29_grasslands_sky_wpo0_plants2.png",
+  "wd_g29a_f29_grasslands_sky_wpo0_ground.png",
+  "wd_g29a_f29_grasslands_sky_wpo0_noleaves_plants.png",
+  "wd_g29a_f29_grasslands_sky_wpo0_noleaves_plants2.png",
+  "wd_g29a_f29_grasslands_sky_wpo0_noleaves_ground.png",
+  "wd_g29a_f29_grasslands_lit_on.png",
+  "wd_g29a_f29_grasslands_lit_off.png",
+  "wd_g29a_f29_croft5459_0_0.png",
+  "wd_g29a_f29_croft5459_0_1.png",
+  "wd_g29a_f29_croft5459_0_2.png",
+  "wd_g29a_f29_croft5459_0_3.png",
+  "wd_g29a_f29_croft5459_1_0.png",
+  "wd_g29a_f29_croft5459_1_1.png",
+  "wd_g29a_f29_croft5459_1_2.png",
+  "wd_g29a_f29_croft5459_1_3.png",
+  "wd_g29a_f29_croft571_0_0.png",
+  "wd_g29a_f29_croft571_0_1.png",
+  "wd_g29a_f29_croft571_0_2.png",
+  "wd_g29a_f29_croft571_0_3.png",
+  "wd_g29a_f29_croft571_1_0.png",
+  "wd_g29a_f29_croft571_1_1.png",
+  "wd_g29a_f29_croft571_1_2.png",
+  "wd_g29a_f29_croft571_1_3.png"
+ ],
+ "error": null,
+ "saves_put_back": 1,
+ "windows_shown_again": 2
+}
