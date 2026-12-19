@@ -16189,6 +16189,10 @@ def step_resist29():
     try:
         g = G["gen"]
         if str(g.get_editor_property("current_hero")) != "Warrior": g.switch_hero("Warrior"); yield from rwait(1.0); refresh(); g = G["gen"]
+        # (round k29's j29h: run after lava29 she stood by the lava, and the kinds laid 4 m ahead of her were dead within 0.6 s, at both
+        # tiers, while the Rat laid at 3 m lived: she is put on the plains first, the step's ground plain)
+        r_ = gb_run("plains"); res["goto"] = "|".join(r_)
+        if r_[0] == "ok": yield from wait_chunks(30, 50); yield from wait_cover16(40); yield from rwait(1.5)
         c = cb(); quiet(True)
         q27_cvar("rd.Types29", 1); q27_cvar("rd.Resist29", 1); q27_cvar("rd.Resist29Log", 1); yield from rwait(0.2)
         g.test_clear_resist29()
@@ -16238,7 +16242,10 @@ def step_resist29():
         for kind in [x for x in (fire, skel) if x]:
             for lt in (1, 30):
                 m = g.spawn_monster_named(kind, ahead_(400), lt, 60.0, 0.0, 1.0); spawned.append(m); yield from rwait(0.6)
-                if not t29_alive(m): res["monsters"][f"{kind}@{lt}"] = {"error": "not laid"}; continue
+                if not t29_alive(m):
+                    why = "none spawned" if m is None else ("gone" if not unreal.SystemLibrary.is_valid(m) else f"dead (health {m.get_health():.0f})")
+                    at_ = ahead_(400); res["monsters"][f"{kind}@{lt}"] = {"error": "not laid", "why": why, "at": [round(at_.x), round(at_.y), round(at_.z)],
+                                                                        "biome": sample(at_.x / 100.0, at_.y / 100.0)["biome"]}; continue
                 l0 = str(g.get_monster_resist_line29(m)).split("|"); tier = int(l0[0])
                 r = {"tier": tier, "marks_before": l0[1], "hits": hits(g, m, defs[kind], tier, cap, wcap, ("Fire", "Blunt", "Pierce"))}
                 r["marks_after"] = str(g.get_monster_resist_line29(m)).split("|")[1]
