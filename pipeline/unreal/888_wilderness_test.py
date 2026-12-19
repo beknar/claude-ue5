@@ -57,10 +57,24 @@ Steps:
   potions29 (2026-12-17, PR 22: 979 potions, RD/RDList29s.cpp, rd.Potions29) resistance potions: the volcanoes' finds carry fire, an
           untagged type in 3 biomes, tier 25's and 10,000 rolls in range, Twin and Volatile Wards brewed through Craft, drunk against
           a fire and a cold blow, rd.Potions29 0's old numbers, 200 dungeon and town draws with none of them
+  behave29 (2026-12-17, PR 21b: 980 behave, RD/RDList29y.cpp, rd.WildBehave29) the wilds' behaviours, as the Warrior on open ground, each
+          with the switch on and off: a pack of four round her (the bearings' widest gap, one at her and the others holding), an ambusher
+          under the ground and one over her (hidden, its body's lift and its mesh's bottom) coming out when she comes near, a caster 3 m off
+          her blinking to its distance, a charger from 14 m knocking her down (thrown, held), the dragon circling high and diving
   wildfoes29 (2026-12-17, PR 21a: 980 monsters, RD/RDList29r.cpp, rd.WildFoes29, rd.Giants29Max) the wilds-only enemies: the table, each
           kind in its biome (wildfoes29=<group>+<group> for some) pictured, walking, striking her (its type's line) and dying; 400 draws a
           biome (none astray, none in four control biomes, the werewolf by night, the Nun at ruins, the Death Knight at tombs), none with the
           switch 0; giants at most four at a time (a forced group of six, every cell a giant round a peaks point), the cap shown off
+  wards29 (2026-12-17, PR 23: 979 wards, RD/RDList29t.cpp, rd.Wards29) the wards: a rune counts only while its weapon is drawn (the
+          Rogue's daggers against her crossbow), a glyph only while its spell is readied (the Mage's two spells), the Warlock's glyph
+          on her fire cast alongside her sword, an armour's rune only while worn (a volatile one's vulnerability raises the hit), a
+          second ward refused, a ward and a potion of one type add and stop at 75 %, 200 dungeon and town draws with none,
+          wild chests with some, the runes at the anvil and the glyphs at the librarian's table crafted at tier 20, a save and a load
+          keeping the three, rd.Wards29 0 counting none
+  questmark29 (2026-12-17, PR 24: 979 lore, RD/RDList29u.cpp, rd.Lore29) quests and books that mark an exact place: a book read, its
+          mark at its place (dry, of its thing's terrain), drawn by the big map and the minimap; there, the cache laid on the ground, F
+          opens it (its thing and recipe); a board notice taken, marked, its cache's reward; a wild giver's quest by F; rd.Lore29 0 no
+          marks, no cache, no read
 Writes SourceArt/wilderness/test_<tag>.json and logs "WILDTEST done | <tag> | ok / FAILED | ...". Args: plan tag"""
 import unreal, sys, json, math, os, time
 __keep__ = True
@@ -18644,6 +18658,717 @@ def step_potions29():
 
 
 STEPS["potions29"] = step_potions29
+# ======================================================================================== the list of 2026-12-17, PR 23: the wards
+W29_FAMS = ["Ward Rune", "Twin Rune", "Volatile Rune", "Ward Glyph", "Twin Glyph", "Volatile Glyph"]
+def w29_wards(c):
+    """the wards set as the game reads them: {(slot, piece): ward}"""
+    out = {}
+    for l in c.get_wards29():
+        f = str(l).split("|")
+        if len(f) >= 3: out[(f[0], f[1])] = f[2]
+    return out
+
+
+def step_wards29():
+    """the list of 2026-12-17, PR 23: the wards (C++ RD/RDList29t.cpp, 979 wards on brokenspire after 979 potions; SourceArt/list29/wards29.json).
+    Every blow through the real receiver (test_hurt_her29), each ward set through the real use of the item (use_item: a rune into the
+    weapon in her hands, else the armour she wears; a glyph into the spell readied), every resistance read from the game
+    (get_her_resist29) and each blow against the same blow with nothing set (x (1 - r) / (1 - r0)):
+    - the Rogue (two weapons she draws, the daggers and the crossbow): a Ward Rune of fire +30 % in the first counts while it is drawn and
+      is gone with the other drawn; the Mage (two spells she readies): a Ward Glyph of lightning +40 % bound to the first counts while it
+      is readied and is gone with the other readied (h29g: the Warlock readies no spell instead of her sword: her fire is cast alongside
+      it, and select_weapon never draws it);
+    - the Warlock (her sword, her fire cast alongside): a Ward Rune of fire +30 % in her sword counts while it is in her hands;
+    - a second rune for the sword refused (it holds one), set_ward_into29 refused too, the rune kept in her pack;
+    - a Volatile Rune (cold +25 %, shadow -20 %) used with the sword's slot full goes into the armour she wears: cold less and shadow more
+      while it is worn (the vulnerability raises the hit), nothing once it is off;
+    - a Ward Glyph (lightning +40 %) bound to her fire, readied alongside the sword in her hands: it counts (WardReadySpell29);
+    - the sword's ward and a resistance potion of the same type add (fire +30 and +20: 0.50 over her own) and stop at 75 % (+30 and +60);
+    - 200 draws of the dungeons' and towns' rules (test_ward_draws29): no ward, blank, essence or recipe in containers, recipe draws, the
+      towns' stock, the stalls or the sections' containers, none let in by CaveItemAllowed16; 200 wild chests round her
+      (test_ward_boxes29): some finds, some of them wards; in the volcanoes (test_ward_finds29) every ward found has fire first;
+    - the recipes (the runes at the anvil, the glyphs at the librarian's table where the map has tables: get_station_recipes14) crafted at
+      tier 20 through the real Craft: a Twin Rune of Cinder and Rime Essence fire and cold in the range, a Ward Glyph of Dawnlight radiant,
+      their parts used up;
+    - a save and a load keep the three wards (sword, armour, spell);
+    - rd.Wards29 0: none of them counts (her fire resistance less the wards' share it had), a ward is not set, no wild chest gives one.
+    Put back in a finally: rd.Wards29 1, the brew tier, the recipes it taught, her wards, ward things and potions, the armour, her hero
+    (each of the Mage's and the Rogue's wards and ward things taken away before the next hero)"""
+    res = {}; A = 20.0; known = {}; hero0 = None; armour = None
+    WJ = json.load(open(os.path.join(SA, "list29", "wards29.json"), encoding="utf-8"))
+    ess_of = {e["type"]: e["name"] for e in WJ["essences"]}; blank = WJ["blank"]["name"]
+    def blow(c, g, ty):
+        c.set_health(c.get_max_health()); return round(g.test_hurt_her29(A, None, r29_t(ty)), 4)
+    def rz(g, ty): return round(g.get_her_resist29(r29_t(ty)), 4)
+    def sel(c, i):
+        c.select_weapon(i); return c.get_weapon_index() == i
+    def look(c, g, ty, base, r0):
+        """a blow of a type now: (blow, resistance, the blow expected from the resistance, the ward's own terms in use)"""
+        b = blow(c, g, ty); r = rz(g, ty); wr = c.get_ward_resist29(r29_t(ty))
+        exp = round(base[ty] * (1 - r) / max(1 - r0[ty], 1e-6), 4)
+        return {"blow": b, "r": r, "exp": exp, "ward": [round(wr.x, 4), round(wr.y, 4)], "ok": abs(b - exp) <= 0.02}
+    def craft(c, fam, parts):
+        # (every tab's lines: a ward is a component, and get_inventory_lines gives the open tab's alone (h29g: made null, the log's
+        # "RDWARD29 make Twin Rune at tier 20 -> Twin Rune#fire+33,cold+24"))
+        before = {str(x) for x in c.get_all_inventory_lines()}
+        for n in parts: c.add_item(n, 1)
+        ok = c.craft(fam)
+        made = [str(x).split("|")[1] for x in c.get_all_inventory_lines() if str(x) not in before and len(str(x).split("|")) > 1 and str(x).split("|")[1].startswith(fam + "#")]
+        return ok, (made[0] if made else None), {n: c.get_item_count(n) for n in parts}
+    try:
+        g = G["gen"]; hero0 = str(g.get_editor_property("current_hero"))
+        c = cb(); quiet(True)
+        for cv in ("rd.Types29", "rd.Resist29", "rd.Potions29", "rd.Wards29"): q27_cvar(cv, 1)
+        yield from rwait(0.2)
+        fams = [str(x) for x in g.get_editor_property("wards29_families")]; res["families"] = fams
+        if fams != W29_FAMS: raise RuntimeError(f"brokenspire's ward families {fams}: 979 wards has not run on it")
+        if [str(x) for x in g.get_editor_property("potions29_families")] != P29_FAMS: raise RuntimeError("979 potions has not run on brokenspire")
+        cap = g.get_editor_property("wards29_cap"); wcap = g.get_editor_property("resist29_her_weak_cap")
+        TY = ("Fire", "Cold", "Shadow", "Lightning")
+        # ---- a piece's ward only while it is drawn or readied, on heroes who draw another instead: the Mage's two spells (a glyph), the
+        #      Rogue's daggers and crossbow (a rune); each hero's wards and ward things taken away before the next
+        res["drawn"] = {}
+        for hero_, slot_ in (("Mage", "spell"), ("Rogue", "gear")):
+            if str(g.get_editor_property("current_hero")) != hero_: g.switch_hero(hero_); yield from rwait(1.0); refresh(); g = G["gen"]
+            c = cb(); c.clear_wards29(True); c.clear_potions29(); g.test_clear_resist29(); c.take_off_armour(); yield from rwait(0.2)
+            ws_ = list(g.get_editor_property("weapons"))
+            tg_ = [str(x).split("|") for x in c.get_ward_targets29()]
+            two = []
+            for t in tg_:
+                i_ = int(t[1]) if len(t) > 2 and t[1].lstrip("-").isdigit() else -1
+                if t[0] == ("spell" if slot_ == "spell" else "weapon") and 0 <= i_ < len(ws_) and not ws_[i_].alongside and not ws_[i_].scroll \
+                        and t[2] not in [n_ for _, n_ in two]:
+                    two.append((i_, t[2]))
+            d_ = {"hero": hero_, "pieces": two}; res["drawn"][slot_] = d_
+            if len(two) < 2: raise RuntimeError(f"the {hero_} has no two {slot_} pieces to draw in turn: {tg_}")
+            ty_ = "Lightning" if slot_ == "spell" else "Fire"
+            d_["drawn_first"] = sel(c, two[0][0]); yield from rwait(0.3)
+            b0 = {ty_: blow(c, g, ty_)}; q0 = {ty_: rz(g, ty_)}; d_["base"] = b0[ty_]
+            w_ = str(g.test_ward_of29(3 if slot_ == "spell" else 0, "lightning+40" if slot_ == "spell" else "fire+30")); c.add_item(w_, 1)
+            d_["ward"] = w_; d_["used"] = c.use_item(w_); yield from rwait(0.2)
+            d_["set"] = w29_wards(c).get((slot_, two[0][1])); d_["in_use"] = look(c, g, ty_, b0, q0)
+            d_["drawn_other"] = sel(c, two[1][0]); yield from rwait(0.3)
+            d_["other"] = look(c, g, ty_, b0, q0)
+            c.clear_wards29(True); yield from rwait(0.1)
+        if str(g.get_editor_property("current_hero")) != "Warlock": g.switch_hero("Warlock"); yield from rwait(1.0); refresh(); g = G["gen"]
+        c = cb(); c.clear_wards29(True); c.clear_potions29(); g.test_clear_resist29(); c.take_off_armour(); yield from rwait(0.2)
+        ws_ = list(g.get_editor_property("weapons"))
+        tg = [str(x).split("|") for x in c.get_ward_targets29()]
+        sword = next(((int(t[1]), t[2]) for t in tg if t[0] == "weapon"), None)
+        spell = next(((int(t[1]), t[2]) for t in tg if t[0] == "spell"), None)
+        res["targets"] = {"sword": sword, "spell": spell, "spell_alongside": bool(spell) and 0 <= spell[0] < len(ws_) and bool(ws_[spell[0]].alongside)}
+        if not sword or not spell: raise RuntimeError(f"the Warlock has no weapon or no spell to set a ward in: {tg}")
+        sel(c, sword[0]); yield from rwait(0.3)
+        base = {t: blow(c, g, t) for t in TY}; r0 = {t: rz(g, t) for t in TY}
+        res["base"] = base; res["r0"] = r0
+        if any(v <= 0 for v in base.values()): raise RuntimeError(f"a blow of {A} took nothing off her: {base}")
+        # ---- the sword's rune: counts while held, gone with the spell readied
+        rune = str(g.test_ward_of29(0, "fire+30")); c.add_item(rune, 1)
+        set_ok = c.use_item(rune); yield from rwait(0.2)
+        res["sword"] = {"ward": rune, "used": set_ok, "set": w29_wards(c).get(("gear", sword[1])), "held": look(c, g, "Fire", base, r0)}
+        # ---- a second rune for the sword refused (no armour on, so use_item has nowhere else to put it)
+        rune2 = str(g.test_ward_of29(0, "fire+20")); c.add_item(rune2, 1)
+        n_ref = c.get_editor_property("wards_refused29")
+        u2 = c.use_item(rune2); i2 = c.set_ward_into29(rune2, sword[1], False)
+        res["second"] = {"ward": rune2, "use": u2, "into": i2, "refused": c.get_editor_property("wards_refused29") - n_ref,
+                         "kept": c.get_item_count(rune2), "still": w29_wards(c).get(("gear", sword[1]))}
+        c.remove_item(rune2, c.get_item_count(rune2))
+        # ---- the armour's volatile rune: the sword's slot full, it goes into the armour; counts while worn
+        for it in g.get_editor_property("items"):
+            if it.get_editor_property("kind") != unreal.RDItemKind.ARMOUR: continue
+            nm = str(it.get_editor_property("name")); c.add_item(nm, 1)
+            if c.wear_armour(nm) and str(c.get_worn_armour()) == nm: armour = nm; break
+            c.remove_item(nm, 1)
+        if not armour: raise RuntimeError("no armour the Warlock can wear on brokenspire")
+        yield from rwait(0.3)
+        base_a = {t: blow(c, g, t) for t in TY}; r0_a = {t: rz(g, t) for t in TY}          # (the armour's own resistances in the reference)
+        res["base_a"] = base_a; res["r0_a"] = r0_a
+        vr = str(g.test_ward_of29(2, "cold+25,shadow-20")); c.add_item(vr, 1)
+        va = c.use_item(vr); yield from rwait(0.2)
+        res["armour"] = {"item": armour, "ward": vr, "used": va, "set": w29_wards(c).get(("gear", armour)),
+                         "cold": look(c, g, "Cold", base_a, r0_a), "shadow": look(c, g, "Shadow", base_a, r0_a)}
+        res["armour"]["shadow_raised"] = res["armour"]["shadow"]["blow"] > base_a["Shadow"]
+        # ---- the glyph on her fire, cast alongside the sword in her hands: readied with it, it counts
+        gl = str(g.test_ward_of29(3, "lightning+40")); c.add_item(gl, 1)
+        gu = c.use_item(gl); yield from rwait(0.2)
+        res["spell"] = {"ward": gl, "used": gu, "set": w29_wards(c).get(("spell", spell[1])), "weapon": c.get_weapon_index(),
+                        "alongside": look(c, g, "Lightning", base_a, r0_a)}
+        # ---- the armour taken off: its ward gone
+        c.take_off_armour(); yield from rwait(0.3)
+        res["armour"]["off"] = {"cold": look(c, g, "Cold", base, r0), "shadow": look(c, g, "Shadow", base, r0)}
+        # ---- a ward and a potion of the same type add and stop at 75 %
+        add = {}
+        for pot, share in (("Ward Draught#fire+20", 0.20), ("Ward Draught#fire+60", 0.60)):
+            c.clear_potions29(); c.add_item(pot, 1); d_ = c.use_item(pot); yield from rwait(0.2)
+            x = look(c, g, "Fire", base, r0); x["drunk"] = d_; x["exp_r"] = round(min(r0["Fire"] + 0.30 + share, 0.75), 4)
+            x["r_ok"] = abs(x["r"] - x["exp_r"]) <= 0.006; add[pot] = x
+        c.clear_potions29(); res["with_potion"] = add
+        # ---- 200 draws of the dungeons' and towns' rules; the wilds' chests
+        d = list(g.test_ward_draws29(200, 23))
+        res["draws"] = dict(zip(["loot_hit", "loot_draws", "recipe_hit", "recipe_draws", "stock_hit", "stall_hit", "allowed", "containers_hit", "containers"], d))
+        bx = list(g.test_ward_boxes29(200, 2932)); res["boxes"] = dict(zip(["finds", "wards", "blanks", "essences", "recipes"], bx))
+        f = [str(x) for x in g.test_ward_finds29("volcanoes", 0.0, 0.0, 10, 2933, 300, False)][1:]
+        wf = [x for x in f if "#" in x]
+        res["volcano"] = {"finds": sum(1 for x in f if x != "-"), "wards": len(wf), "fire_first": sum(1 for x in wf if x.split("#")[1].startswith("fire")),
+                          "terrain": "volcanoes" in {str(k) for k in g.get_editor_property("potions29_terrain").keys()}}
+        # ---- the recipes at tier 20: where they are made, and made through Craft
+        for f_ in W29_FAMS: known[f_] = g.test_set_recipe_known29(f_, True)
+        g.set_editor_property("test_brew_tier29", 20); rg20 = g.get_ward_range29(20)
+        # (read once they are known: get_station_recipes14 lists a station's recipes whose refusal is empty, and a recipe not found is
+        # refused (h29g: all three lists empty, read before))
+        tables = bool(g.get_editor_property("tables14"))
+        lib = {str(x) for x in g.get_station_recipes14("Librarian")}; anv = {str(x) for x in g.get_station_recipes14("None")}
+        res["stations"] = {"tables": tables, "glyphs_librarian": sorted(f_ for f_ in W29_FAMS[3:] if f_ in lib), "runes_anvil": sorted(f_ for f_ in W29_FAMS[:3] if f_ in anv),
+                           "glyphs_anvil": sorted(f_ for f_ in W29_FAMS[3:] if f_ in anv)}
+        def terms_of(nm): return {str(t).split("|")[0]: float(str(t).split("|")[1]) for t in g.get_potion_terms29(nm) if not str(t).startswith("base|")}
+        ok_t, twin, left_t = craft(c, "Twin Rune", [blank, ess_of["Fire"], ess_of["Cold"]])
+        tt = terms_of(twin) if twin else {}
+        res["craft_twin"] = {"craft": ok_t, "made": twin, "terms": tt, "left": left_t, "range20": [round(rg20.x, 4), round(rg20.y, 4)],
+                             "ok": bool(ok_t and twin and set(tt) == {"Fire", "Cold"} and all(rg20.x - 0.0051 <= v <= rg20.y + 0.0051 for v in tt.values()) and not any(left_t.values()))}
+        # (PR #303's review: two of one essence and one of another: the Twin Rune takes one of each, inside the range)
+        ok_s, twin_s, left_s = craft(c, "Twin Rune", [blank, ess_of["Fire"], ess_of["Fire"], ess_of["Cold"]])
+        ts_ = terms_of(twin_s) if twin_s else {}
+        res["craft_twin_same"] = {"craft": ok_s, "made": twin_s, "terms": ts_, "left": left_s,
+                                  "ok": bool(ok_s and twin_s and set(ts_) == {"Fire", "Cold"} and all(rg20.x - 0.0051 <= v <= rg20.y + 0.0051 for v in ts_.values())
+                                             and left_s.get(ess_of["Fire"]) == 1 and left_s.get(ess_of["Cold"]) == 0)}
+        # (s29g: the Cinder Essence it left was taken by the Ward Glyph's essence after it (the kind she has most of first): taken away)
+        for n_, k_ in left_s.items():
+            if k_ > 0: c.remove_item(n_, k_)
+        ok_g, glyph, left_g = craft(c, "Ward Glyph", [blank, ess_of["Radiant"]])
+        tg_ = terms_of(glyph) if glyph else {}
+        res["craft_glyph"] = {"craft": ok_g, "made": glyph, "terms": tg_, "left": left_g,
+                              "ok": bool(ok_g and glyph and set(tg_) == {"Radiant"} and rg20.x - 0.0051 <= tg_["Radiant"] <= rg20.y + 0.0051 and not any(left_g.values()))}
+        # ---- a save and a load keep the three wards
+        c.wear_armour(armour); yield from rwait(0.2)
+        before = w29_wards(c); res["before_save"] = {f"{k[0]}|{k[1]}": v for k, v in before.items()}
+        res["saved"] = g.save_game_now("save_wards29", "test", "Wards29")
+        res["load"] = g.load_game_from("save_wards29"); yield from until_loaded13(); yield from wait_ready(90)
+        g = G["gen"]; c = cb(); quiet(True)
+        after = w29_wards(c); res["after_load"] = {f"{k[0]}|{k[1]}": v for k, v in after.items()}
+        res["kept"] = bool(before) and after == before and len(before) == 3
+        # ---- rd.Wards29 0
+        sel(c, sword[0]); yield from rwait(0.3)
+        on_ = rz(g, "Fire"); wr1 = c.get_ward_resist29(r29_t("Fire")); q27_cvar("rd.Wards29", 0); yield from rwait(0.1)
+        off_ = rz(g, "Fire"); wr0 = c.get_ward_resist29(r29_t("Fire"))
+        r3 = str(g.test_ward_of29(0, "cold+10")); c.add_item(r3, 1)
+        res["off"] = {"r_on": on_, "ward_on": [round(wr1.x, 4), round(wr1.y, 4)], "r_off": off_, "ward_off": [round(wr0.x, 4), round(wr0.y, 4)],
+                      "set_off": c.set_ward_into29(r3, spell[1], True) or c.use_item(r3),
+                      "boxes_off": list(g.test_ward_boxes29(200, 2932))[0]}
+        q27_cvar("rd.Wards29", 1)
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-700:]
+    finally:
+        try: q27_cvar("rd.Wards29", 1)
+        except Exception: pass
+        try:
+            g_ = G["gen"]; g_.set_editor_property("test_brew_tier29", 0); g_.test_clear_resist29()
+            for f_, was in known.items():
+                if not was: g_.test_set_recipe_known29(f_, False)
+            c_ = cb()
+            if c_:
+                c_.clear_wards29(True); c_.clear_potions29()
+                if armour: c_.take_off_armour(); c_.remove_item(armour, c_.get_item_count(armour))
+            if hero0 and str(g_.get_editor_property("current_hero")) != hero0: g_.switch_hero(hero0); yield from rwait(1.0); refresh()
+        except Exception: pass
+        quiet(False)
+    sw = res.get("sword", {}); sc = res.get("second", {}); ar = res.get("armour", {}); sp = res.get("spell", {}); wp = res.get("with_potion", {})
+    dr = res.get("draws", {}); bx = res.get("boxes", {}); vo = res.get("volcano", {}); st = res.get("stations", {}); of = res.get("off", {})
+    dg = res.get("drawn", {}).get("gear", {}); ds = res.get("drawn", {}).get("spell", {})
+    def drawn_ok(d, share):
+        return bool(d.get("other")) and d["drawn_first"] and d["drawn_other"] and d["used"] and d["set"] == d["ward"] and d["in_use"]["ok"] \
+            and abs(d["in_use"]["ward"][0] - share) <= 1e-3 and d["in_use"]["blow"] < d["base"] - 0.02 \
+            and d["other"]["ward"] == [0.0, 0.0] and abs(d["other"]["blow"] - d["base"]) <= 0.02
+    conds = {"no_error": "error" not in res,
+             "rune_only_drawn": drawn_ok(dg, 0.30),
+             "glyph_only_readied": drawn_ok(ds, 0.40),
+             "sword_held": bool(sw) and sw["used"] and sw["set"] == sw["ward"] and sw["held"]["ok"] and abs(sw["held"]["ward"][0] - 0.30) <= 1e-3 and sw["held"]["blow"] < res["base"]["Fire"],
+             "second_refused": bool(sc) and not sc["use"] and not sc["into"] and sc["refused"] >= 2 and sc["kept"] == 1 and sc["still"] == sw.get("ward"),
+             "armour_worn": bool(ar) and ar["used"] and ar["set"] == ar["ward"] and ar["cold"]["ok"] and abs(ar["cold"]["ward"][0] - 0.25) <= 1e-3,
+             "volatile_raises": bool(ar) and ar["shadow"]["ok"] and ar["shadow_raised"] and abs(ar["shadow"]["ward"][1] - 0.20) <= 1e-3,
+             "armour_off": bool(ar.get("off")) and ar["off"]["cold"]["ward"] == [0.0, 0.0] and abs(ar["off"]["cold"]["blow"] - res["base"]["Cold"]) <= 0.02
+                           and abs(ar["off"]["shadow"]["blow"] - res["base"]["Shadow"]) <= 0.02,
+             "glyph_alongside": bool(sp.get("alongside")) and res["targets"]["spell_alongside"] and sp["used"] and sp["set"] == sp["ward"] and sp["weapon"] == res["targets"]["sword"][0]
+                                and sp["alongside"]["ok"] and abs(sp["alongside"]["ward"][0] - 0.40) <= 1e-3 and sp["alongside"]["blow"] < res["base_a"]["Lightning"] - 0.02,
+             "ward_potion_add": bool(wp) and all(x["drunk"] and x["ok"] and x["r_ok"] for x in wp.values()) and any(x["exp_r"] == 0.75 for x in wp.values()),
+             "draws_none": bool(dr) and dr["loot_draws"] > 0 and dr["recipe_draws"] == 200 and not any(dr[k] for k in ("loot_hit", "recipe_hit", "stock_hit", "stall_hit", "allowed", "containers_hit")),
+             "wilds_some": bool(bx) and bx["finds"] > 0 and bx["wards"] > 0,
+             "volcano_fire_first": (vo.get("wards", 0) > 0 and vo["fire_first"] == vo["wards"]) if vo.get("terrain") else "NOT MEASURED (no volcanoes in the potions' terrain)",
+             "stations": bool(st) and st["runes_anvil"] == sorted(W29_FAMS[:3]) and (st["glyphs_librarian"] == sorted(W29_FAMS[3:]) if st["tables"] else st["glyphs_anvil"] == sorted(W29_FAMS[3:])),
+             "craft_twin": res.get("craft_twin", {}).get("ok") is True,
+            "craft_twin_two_types": res.get("craft_twin_same", {}).get("ok") is True,
+             "craft_glyph": res.get("craft_glyph", {}).get("ok") is True,
+             "save_load_kept": res.get("kept") is True and bool(res.get("saved")),
+             # (r_off against r_on less the wards' fire share it had: r0_a's fire held the sword's rune (h29g: 0.3 against 0.0))
+             "off_counts_none": bool(of) and of["ward_off"] == [0.0, 0.0] and of["ward_on"][0] >= 0.2
+                                and abs(of["r_off"] - (of["r_on"] - of["ward_on"][0] + of["ward_on"][1])) <= 0.006 and of["r_on"] > of["r_off"] + 0.2
+                                and not of["set_off"] and of["boxes_off"] == 0}
+    res["failed"] = [k for k, v in conds.items() if v is not True and not (isinstance(v, str) and v.startswith("NOT MEASURED"))]
+    res["conds"] = conds
+    step_result("wards29", not res["failed"], **res)
+
+
+STEPS["wards29"] = step_wards29
+
+
+def lore29_cache(key):
+    """GetLoreCache29: laid, x m, y m, z cm, opened, its things"""
+    p = str(G["gen"].get_lore_cache29(int(key))).split("|")
+    return {"laid": p[0] == "1", "x": float(p[1]), "y": float(p[2]), "z": float(p[3]), "opened": p[4] == "1", "things": [t for t in p[5].split(",") if t] if len(p) > 5 else []}
+
+
+def lore29_marks(): return [str(l).split("|") for l in G["gen"].get_lore_marks29()]
+
+
+def lore29_visit(key, x, y, rc, tag):
+    """her put 3 m off the place, the cache laid within 20 s (on the ground), named by F's prompt from 1.5 m, opened by F: what it gave
+    (her counts before and after), the mark gone; a picture of it before it is opened"""
+    g = G["gen"]; c = cb()
+    g.wild_put_her(x + 3.0, y); yield from wait_chunks(30, 50); ground_put(x + 3.0, y); yield from rwait(1.0)
+    t0 = time.time()
+    while time.time() - t0 < 20.0 and not lore29_cache(key)["laid"]: yield from rwait(0.5)
+    ca = lore29_cache(key); rc["cache"] = ca
+    if not ca["laid"]: return
+    gz = g.wild_ground_z(V(ca["x"] * 100.0, ca["y"] * 100.0, 0.0))
+    rc["off_ground_cm"] = round(abs(ca["z"] - gz), 1); rc["off_place_m"] = round(math.hypot(ca["x"] - x, ca["y"] - y), 2)
+    ground_put(ca["x"] + 1.5, ca["y"]); yield from rwait(0.6)
+    G["pawn"].set_actor_rotation(unreal.Rotator(0.0, 180.0, 0.0), False); yield from rwait(0.3)
+    rc["prompt"] = describe29()
+    rc["shot"] = (yield from shot_wait13(f"questmark29_{tag}")) is not None
+    before = {t: c.get_item_count(t) for t in set(ca["things"])}
+    rc["f"] = f29(); yield from rwait(0.5)
+    rc["got"] = {t: c.get_item_count(t) - before[t] for t in before}
+    rc["want"] = {t: ca["things"].count(t) for t in set(ca["things"])}
+    rc["after"] = lore29_cache(key); rc["marked_after"] = any(m[0] == str(key) for m in lore29_marks())
+    rc["message"] = str(c.get_editor_property("message"))
+
+
+def lore29_ok(rc):
+    return bool(rc.get("cache", {}).get("laid")) and rc.get("off_ground_cm", 999) < 100 and rc.get("off_place_m", 999) < 2.0 \
+        and "cache" in rc.get("prompt", "") and rc.get("f") == "lore29" and rc.get("got") == rc.get("want") and bool(rc.get("want")) \
+        and rc["after"]["opened"] and not rc["after"]["laid"] and not rc["marked_after"]
+
+
+LORE29_BAD = ("the A ", "the An ", "the The ", "The A ", "The An ", "The The ", "the the ", "The the ")
+
+
+def lore29_text_bad(s):
+    """a text a player reads with a token unfilled ('{' or '}') or an article doubled before a name that has its own ("the A titan's
+    carcass"; h29g had both)"""
+    s = str(s)
+    return "{" in s or "}" in s or any(b in s for b in LORE29_BAD)
+
+
+def step_questmark29():
+    """the list of 2026-12-17, PR 24 (RD/RDList29u.cpp, 979 lore, rd.Lore29): "quests should give a reward ... in the wilderness, but
+    should also give the exact location, which can then be found on the map". In the wilds, as the Warrior:
+    - a book given (anchored on Brokenspire) and read: placed, its mark among the map's (GetLoreMarks29) at the book's place; the place
+      on dry land in a region of its thing's terrain (the potions' table) unless its type grows anywhere; the big map open over it draws
+      it (the HUD's GetLoreMarksDrawn29, a picture); from 2 km the minimap shows it at its edge, from 60 m inside the disc;
+    - she goes there: the cache laid within 20 s on the ground at the place, F's prompt names it, F opens it: the book's component or
+      essence (and its recipe where it names one) given, the mark gone;
+    - a board notice of Brokenspire's taken (TestTakeLoreQuest29): marked at its place; there, its cache gives the reward GetLoreQuest29
+      names (a recipe or a rolled potion or ward) and, for a "bring", the component as well;
+    - a wild giver (giver_share at 1 for the step, at a village near Brokenspire): F at them takes their quest ("lore29"), marked; F again
+      is their own talk;
+    - rd.Lore29 0: no marks, the big map draws none, a laid cache taken away (within 8 s: the tick's), a read refused;
+    - every text she reads (the read, the entries' titles and places, the caches' messages, the board, the giver's offer, and
+      TestLoreTexts29's titles, pages, notices and offers of 6 books of each kind, every town's notices and 6 givers) holds no '{' or '}'
+      (a token unfilled) and no "the A " / "the An " / "the The " (an article doubled before a name that brings its own)"""
+    g = G["gen"]; res = {}; quiet(True); conds = {}; given = []; olds = {}
+    hero0 = str(g.get_editor_property("current_hero"))
+    try:
+        yield from wait_ready(90)
+        if len(g.get_editor_property("lore29_books")) == 0: raise RuntimeError("no lore tables on this map: run 979 lore")
+        g.test_forget_lore29()
+        q27_cvar("rd.LoadingCover", 0)
+        tw = list(towns().keys()); bi = tw.index("Brokenspire") if "Brokenspire" in tw else 15
+        terrain = {str(k): [t.strip() for t in str(v).split(",")] for k, v in g.get_editor_property("potions29_terrain").items()}
+        anywhere = [t.strip() for t in str(g.get_editor_property("potions29_anywhere")).split(",") if t.strip()]
+        # ---- a book read: placed and marked
+        book = str(g.test_give_book29(0, 4242, bi)); given.append(book); res["book"] = book
+        g.wild_put_her(900.0, -700.0); yield from wait_chunks(30, 50); ground_put(900.0, -700.0); yield from rwait(1.0)
+        res["read"] = {"used": g.test_read_book29(book), "message": str(cb().get_editor_property("message"))}
+        e = str(g.get_lore_book29(book)).split("|"); res["entry"] = e
+        key, bx, by, btype = int(e[0]), float(e[6]), float(e[7]), e[2]
+        mk = [m for m in lore29_marks() if m[0] == str(key)]; res["mark"] = mk
+        conds["book_placed"] = res["read"]["used"] is True and e[5] == "1" and e[11] == "1"
+        conds["book_marked_at_place"] = len(mk) == 1 and abs(float(mk[0][1]) - bx) < 1.0 and abs(float(mk[0][2]) - by) < 1.0
+        s = sample(bx, by); res["place_sample"] = {k: s[k] for k in ("biome", "water", "road", "lava", "field")}
+        biomes = [b for b, ts in terrain.items() if btype in ts]
+        res["thing_biomes"] = biomes
+        conds["book_in_terrain"] = (s["biome"] in biomes) if biomes else ("NOT MEASURED (its type grows anywhere)" if btype in anywhere else False)
+        conds["book_dry"] = int(s["water"]) == 0 and s["road"] < 0.05 and s["lava"] < 0.05
+        # ---- the big map over it, the minimap from 2 km and 60 m
+        hud = G["pc"].get_hud()
+        yield from mtp29_view(bx, by)
+        yield from rwait(0.6)
+        res["map_drawn"] = [str(l) for l in hud.get_lore_marks_drawn29()]
+        res["map_shot"] = (yield from shot_wait13("questmark29_map")) is not None
+        g.set_map_open(False); yield from rwait(0.4)
+        conds["map_draws_it"] = any(abs(float(l.split("|")[0]) - bx) < 2 and abs(float(l.split("|")[1]) - by) < 2 for l in res["map_drawn"])
+        mini = {}
+        for nm, d in (("far", 2000.0), ("near", 60.0)):
+            put_at = None
+            for a in range(0, 360, 30):
+                x_, y_ = bx + d * math.cos(math.radians(a)), by + d * math.sin(math.radians(a))
+                if int(sample(x_, y_)["water"]) == 0: put_at = (x_, y_); break
+            if not put_at: continue
+            g.wild_put_her(*put_at); yield from wait_chunks(20, 30); ground_put(*put_at); yield from rwait(1.0)
+            p_ = hud.get_mini_lore_drawn29(); mini[nm] = {"inside": p_.x, "edge": p_.y}
+        res["minimap"] = mini
+        conds["minimap_edge_far"] = mini.get("far", {}).get("edge", 0) >= 1 and mini.get("far", {}).get("inside", 1) == 0
+        conds["minimap_inside_near"] = mini.get("near", {}).get("inside", 0) >= 1
+        # ---- there: the cache
+        rc = {}; yield from lore29_visit(key, bx, by, rc, "book"); res["book_cache"] = rc
+        conds["book_cache"] = lore29_ok(rc)
+        thing = e[3]; recipe = e[4] if e[4] != "None" else ""
+        conds["book_gives_thing"] = rc.get("got", {}).get(thing, 0) >= 1 and (not recipe or rc.get("got", {}).get(recipe, 0) == 1)
+        # ---- a board notice of Brokenspire's
+        board = [str(l).split("|") for l in g.get_lore_board29()]; res["board"] = board
+        offer = next((b for b in board if len(b) > 2 and b[2] == "offered"), None)
+        if offer:
+            qid = int(offer[1]); res["quest"] = str(g.get_lore_quest29(qid)).split("|")
+            res["took"] = g.test_take_lore_quest29(qid)
+            q = res["quest"]; qx, qy = float(q[6]), float(q[7])
+            mk = [m for m in lore29_marks() if m[0] == str(qid)]; res["quest_mark"] = mk
+            conds["quest_marked"] = res["took"] is True and len(mk) == 1 and abs(float(mk[0][1]) - qx) < 1.0 and abs(float(mk[0][2]) - qy) < 1.0
+            conds["quest_window"] = any(str(l).startswith(f"lore29:{qid}|") for l in g.get_quest_lines())
+            rq = {}; yield from lore29_visit(qid, qx, qy, rq, "board"); res["quest_cache"] = rq
+            conds["quest_cache"] = lore29_ok(rq)
+            reward = q[10] if q[10] != "None" else ""
+            conds["quest_reward"] = (bool(reward) and rq.get("got", {}).get(reward, 0) >= 1 and (q[4] == "0" or rq.get("got", {}).get(q[3], 0) >= 1)) \
+                or (not reward and rq.get("got", {}).get(q[3], 0) >= 1)
+            given += [t for t in rq.get("got", {})]
+        else: conds["quest_marked"] = conds["quest_cache"] = f"NOT MEASURED (no notice offered: {board})"
+        given += [t for t in rc.get("got", {})]
+        # ---- a wild giver at a village near Brokenspire
+        olds["giver_share"] = g.test_set_lore_num29("giver_share", 1.0)
+        gv = {}
+        try:
+            vill = sorted([p for p in places_near(0, 0, 25000) if p["kind"] == "village"], key=lambda p: math.hypot(p["x"], p["y"]))[:4]
+            for v in vill:
+                g.wild_put_her(v["x"], v["y"]); yield from wait_chunks(30, 50); ground_put(v["x"], v["y"]); yield from rwait(3.0)
+                ls = [str(l).split("|") for l in g.test_lore_givers29(250.0)]
+                gs = [l for l in ls[1:] if l[4] == "0"]
+                gv.setdefault("seen", []).append({"village": v["name"], "n": ls[0] if ls else None})
+                if not gs: continue
+                gid, gx_, gy_ = int(gs[0][0]), float(gs[0][1]), float(gs[0][2])
+                ground_put(gx_ + 1.2, gy_); yield from rwait(0.5)
+                gv["giver"] = gs[0]; gv["f"] = f29(); gv["message"] = str(cb().get_editor_property("message"))
+                gv["marked"] = any(m[0] == str(gid) for m in lore29_marks())
+                yield from rwait(0.5); ground_put(gx_ + 1.2, gy_); yield from rwait(0.3)
+                gv["f_again"] = f29()
+                break
+        finally:
+            g.test_set_lore_num29("giver_share", olds.pop("giver_share"))
+        res["giver"] = gv
+        conds["giver_quest"] = (gv.get("f") == "lore29" and gv.get("marked") is True and gv.get("f_again") != "lore29") if "giver" in gv \
+            else f"NOT MEASURED (no giver at {len(gv.get('seen', []))} villages)"
+        # ---- every text she reads: no token unfilled, no article doubled
+        seen = [("read", res["read"]["message"]), ("entry.title", e[1]), ("entry.where", e[8]), ("book_cache", rc.get("message", ""))]
+        seen += [("board.title", b[3]) for b in board if len(b) > 6] + [("board.where", b[6]) for b in board if len(b) > 6]
+        if res.get("quest"): seen += [("quest.title", res["quest"][1]), ("quest.where", res["quest"][8])]
+        if res.get("quest_cache"): seen.append(("quest_cache", res["quest_cache"].get("message", "")))
+        if gv.get("message"): seen.append(("giver", gv["message"]))
+        try:
+            more = [str(l).split("|", 1) for l in g.test_lore_texts29(6)]
+            seen += [(m[0], m[1]) for m in more if len(m) == 2]
+            res["texts_scanned"] = len(more)
+        except Exception as e_t:
+            res["texts_scanned"] = f"TestLoreTexts29 failed: {e_t}"
+        bad_t = [f"{w}: {s}" for w, s in seen if lore29_text_bad(s)]
+        res["texts_bad"] = bad_t[:8]; res["texts_bad_n"] = len(bad_t); res["texts_n"] = len(seen)
+        conds["texts_filled"] = not bad_t and isinstance(res.get("texts_scanned"), int) and res["texts_scanned"] > 0
+        # ---- rd.Lore29 0
+        b2 = str(g.test_give_book29(1, 777, bi)); given.append(b2)
+        g.test_read_book29(b2)
+        e2 = str(g.get_lore_book29(b2)).split("|"); k2, x2, y2 = int(e2[0]), float(e2[6]), float(e2[7])
+        g.wild_put_her(x2 + 3.0, y2); yield from wait_chunks(30, 50); ground_put(x2 + 3.0, y2)
+        t0 = time.time()
+        while time.time() - t0 < 20.0 and not lore29_cache(k2)["laid"]: yield from rwait(0.5)
+        off = {"laid_on": lore29_cache(k2)["laid"]}
+        st0 = state()
+        q27_cvar("rd.Lore29", 0); t0 = time.time()
+        # (the laid cache is taken away by the wilds' tick: waited for up to 8 s, with the generator's ticks and pause recorded (h29g read
+        # it once after 1.5 s, still laid, with nothing to say why))
+        while time.time() - t0 < 8.0 and lore29_cache(k2)["laid"]: yield from rwait(0.25)
+        st1 = state()
+        off["marks"] = len(lore29_marks()); off["laid_off"] = lore29_cache(k2)["laid"]; off["waited_s"] = round(time.time() - t0, 2)
+        off["gen_ticks"] = [st0.get("gen_ticks"), st1.get("gen_ticks")]; off["wild_ticks"] = [st0.get("wild_ticks"), st1.get("wild_ticks")]
+        off["paused"] = st1.get("paused")
+        yield from mtp29_view(x2, y2); yield from rwait(0.6)
+        off["map_drawn"] = len(hud.get_lore_marks_drawn29()); g.set_map_open(False)
+        off["read"] = g.test_read_book29(b2)
+        res["off"] = off
+        conds["off_none"] = off["laid_on"] and off["marks"] == 0 and not off["laid_off"] and off["map_drawn"] == 0 and off["read"] is False
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        try: q27_cvar("rd.Lore29", 1); q27_cvar("rd.LoadingCover", 1); G["gen"].set_map_open(False)
+        except Exception: pass
+        try:
+            for k, v in olds.items():
+                if v >= 0: G["gen"].test_set_lore_num29(k, v)
+            c_ = cb()
+            for b in set(given):
+                if c_: c_.remove_item(b, c_.get_item_count(b))
+            G["gen"].test_forget_lore29()
+            if hero0 and str(G["gen"].get_editor_property("current_hero")) != hero0: G["gen"].switch_hero(hero0); yield from rwait(1.0); refresh()
+        except Exception: pass
+        quiet(False)
+    conds["no_error"] = "error" not in res
+    res["failed"] = [k for k, v in conds.items() if v is not True and not (isinstance(v, str) and v.startswith("NOT MEASURED"))]
+    res["conds"] = conds
+    step_result("questmark29", not res["failed"], **res)
+
+
+STEPS["questmark29"] = step_questmark29
+
+
+# ======================================================================================== the list of 2026-12-17, PR 25: the wilds' rewards
+RW29_SOURCES = ["quest", "traveller", "story", "encounter", "poi", "place", "contract"]
+RW29_TERRAIN = {"volcanoes": "Fire", "arctic regions": "Cold", "marshes": "Necrotic"}
+RW29_TIERS = (3, 25)
+RW29_N = 200
+
+
+def rw29_first_type(n):
+    """a rolled potion's or ward's first type ("Ward Rune#fire+9,cold-5": Fire)"""
+    rest = n.split("#", 1)[1] if "#" in n else ""
+    w = ""
+    for ch in rest:
+        if not ch.isalpha(): break
+        w += ch
+    return w.capitalize()
+
+
+def rw29_expected(RJ, src, biome, tier, terrain_biomes):
+    """the json's share of a source at a biome and a game tier, as the game reads its table"""
+    s = next(x for x in RJ["sources"] if x["source"] == src)
+    a = (min(max(int(tier), 1), 30) - 1) / 29.0
+    tm = RJ["tier_mul"][0] + (RJ["tier_mul"][1] - RJ["tier_mul"][0]) * a
+    return min(max(float(s["share"]) * (float(RJ["terrain_mul"]) if biome in terrain_biomes else 1.0) * tm, 0.0), 1.0)
+
+
+def rw29_samples(g, new_names):
+    """a reward of each source to draw from, of the game's own items (a food and a healing potion, never one of the new things): its
+    things and its gold before the land's tier (a quest 60 as quests12.json pays, a contract the board's 80, the others none)"""
+    its = list(g.get_editor_property("items"))
+    def first(kind, pref):
+        names = [str(i.get_editor_property("name")) for i in its if i.get_editor_property("kind") == kind and str(i.get_editor_property("name")) not in new_names]
+        return next((n for n in pref if n in names), names[0] if names else None)
+    food = first(unreal.RDItemKind.FOOD, ("Bread", "Hardtack", "Jerky"))
+    heal = first(unreal.RDItemKind.HEALING, ("Small Healing Potion",))
+    if not food or not heal: raise RuntimeError(f"no food or healing potion on brokenspire to make a reward of: {food}, {heal}")
+    out = {s: (f"{food}|2;{heal}|1", 0) for s in RW29_SOURCES}
+    out["quest"] = (f"{heal}|2", 60); out["contract"] = ("", 80)
+    return out
+
+
+def rw29_names(s):
+    """a comma-joined list of the game's things as names: a rolled Twin or Volatile potion or ward carries a comma of its own
+    ("Twin Ward#fire+14,pierce+18"), so a piece that is only a type's term ("pierce+18") belongs to the name before it (h29g split
+    them, read "pierce+18" as a thing of no kind and counted one new thing too many against the old ones)"""
+    import re
+    out = []
+    for p in [x for x in str(s).split(",") if x]:
+        if out and "#" in out[-1] and re.fullmatch(r"[a-z]+[+-]\d+", p): out[-1] += "," + p
+        else: out.append(p)
+    return out
+
+
+def rw29_expand(things):
+    out = []
+    for e in [x for x in things.split(";") if x]:
+        nm, _, cn = e.partition("|"); out += [nm] * max(1, int(cn or 1))
+    return out
+
+
+def step_rewards29():
+    """the list of 2026-12-17, PR 25: the wilds' rewards varied with the new things (C++ RD/RDList29v.cpp, 979 rewards on brokenspire after
+    979 potions and 979 wards; SourceArt/list29/rewards29.json). Every reward drawn through the game's own hook (test_roll_rewards29 calls
+    RollReward29, the function each source calls where it makes its reward), deterministic by its seed:
+    - for each of the seven sources (quest, traveller, story, encounter, poi, place, contract), in three terrains (volcanoes, arctic regions,
+      marshes) at game tiers 3 and 25: 200 rewards from one reward of its kind (a quest's healing potions and 60 gold, a contract's 80 gold,
+      the others a food and a healing potion): the game's share is the json's (by the source, the terrain's factor and the tier's), the
+      share drawn within 3 sigma of it (plus half a draw), every reward drawn holds a new thing, its value kept (a gold source keeps keep x
+      its gold at least; a thing source lost one old thing a new thing), every reward not drawn unchanged;
+    - the new things' types match the terrain: every rolled potion or ward has the terrain's type first (fire in the volcanoes, cold in the
+      arctic, necrotic in the marshes), every component and essence is the terrain's type, an anywhere type or a volatile herb of the biome,
+      every other new thing a blank or a recipe; the terrain's type the most common of the typed things in each terrain;
+    - none outside the wilds' sources: a "town" and a "dungeon" source draw nothing; drawn at a point inside Brokenspire's walls nothing
+      (NOT MEASURED where she does not stand inside them); 200 draws of the dungeons' and towns' own rules (test_potion_draws29,
+      test_ward_draws29) give none of the new things;
+    - rd.Rewards29 0: no source draws, every reward unchanged;
+    - one real reward in play: a structure's chest opened by F through the game's own open with rd.Rewards29Share 1: the last reward the
+      place's, keyed by the chest, and every new thing of it in her pack.
+    Put back in a finally: rd.Rewards29 1, rd.Rewards29Share -1, rd.PlaceLoot29, the new things she was given"""
+    res = {"cells": {}, "types": {}}; g = G["gen"]; quiet(True); given = {}
+    RJ = json.load(open(os.path.join(SA, "list29", "rewards29.json"), encoding="utf-8"))
+    PJ = json.load(open(os.path.join(SA, "list29", "potions29.json"), encoding="utf-8"))
+    terrain_biomes = {b for bs in PJ["terrain"].values() for b in bs}
+    anyw = set(PJ["anywhere"])
+    sw_pl = cvget29("rd.PlaceLoot29", 1)
+    yield from wait_ready(90)
+    try:
+        for cv in ("rd.Types29", "rd.Resist29", "rd.Potions29", "rd.Wards29", "rd.Rewards29"): q27_cvar(cv, 1)
+        q27_cvar("rd.Rewards29Share", -1); yield from rwait(0.2)
+        lines = [str(x) for x in g.get_editor_property("rewards29")]; res["table_lines"] = len(lines)
+        if not any(l.startswith("source|") for l in lines): raise RuntimeError("brokenspire has no Rewards29 table: 979 rewards has not run on it")
+        comps = {str(k): str(v) for k, v in g.get_editor_property("potions29_components").items()}
+        ess = {str(k): str(v) for k, v in g.get_editor_property("wards29_essences").items()}
+        volb = {str(k): str(v).split(";") for k, v in g.get_editor_property("potions29_volatile_biomes").items()}
+        new_names = set(comps) | set(ess) | {str(x) for x in g.get_editor_property("potions29_families")} | {str(x) for x in g.get_editor_property("wards29_families")} \
+            | {str(x) for x in g.get_editor_property("potions29_recipes")} | {str(x) for x in g.get_editor_property("wards29_recipes")} | {str(g.get_editor_property("wards29_blank"))}
+        S = rw29_samples(g, new_names); res["samples"] = S
+        keep = {s["source"]: (s["replaces"], float(s["keep"])) for s in RJ["sources"]}
+        # ---- 200 rewards a source, terrain and tier
+        seed = 2925
+        for b, terr in RW29_TERRAIN.items():
+            tcount = {}; tbad = []
+            for t in RW29_TIERS:
+                for src in RW29_SOURCES:
+                    seed += 1
+                    things, gold = S[src]; base = rw29_expand(things)
+                    out = [str(x) for x in g.test_roll_rewards29(src, b, t, seed, RW29_N, things, gold, False, 0.0, 0.0)]
+                    head = out[0].split("|"); p = float(head[1]); rows = [l.split("|", 3) for l in out[1:]]
+                    exp = rw29_expected(RJ, src, b, t, terrain_biomes)
+                    drawn = [r for r in rows if r[0] == "1"]; undrawn = [r for r in rows if r[0] != "1"]
+                    sig = math.sqrt(max(p * (1.0 - p), 1e-9) / RW29_N)
+                    share = len(drawn) / float(RW29_N)
+                    rep, kp = keep[src]
+                    vbad = 0
+                    for r in drawn:
+                        new = rw29_names(r[2]); after = rw29_names(r[3])
+                        old_after = after[:len(after) - len(new)]          # (the new things are appended last)
+                        if rep == "gold" and gold > 0: ok = int(r[1]) >= math.ceil(gold * kp) and int(r[1]) <= gold
+                        else: ok = len(old_after) == max(len(base) - len(new), 0) and int(r[1]) <= gold
+                        if not ok or not new: vbad += 1
+                        for n in new:
+                            kd = str(g.get_reward_kind_of29(n)); ty = None; good = True
+                            if kd in ("potion", "ward"): ty = rw29_first_type(n); good = ty == terr
+                            elif kd == "component":
+                                ty = comps.get(n, "?"); good = ty == terr or ty in anyw or (ty.lower() == "volatile" and b in volb.get(n, []))
+                                if ty.lower() == "volatile": ty = None
+                            elif kd == "essence": ty = ess.get(n, "?"); good = ty == terr or ty in anyw
+                            elif kd in ("blank", "recipe"): good = True
+                            else: good = False
+                            if ty: tcount[ty] = tcount.get(ty, 0) + 1
+                            if not good and len(tbad) < 12: tbad.append(f"{src}@{t}:{n}({kd})")
+                    unchanged = sum(1 for r in undrawn if int(r[1]) == gold and [n for n in r[3].split(",") if n] == base and not r[2])
+                    res["cells"][f"{src}|{b}|{t}"] = {"share": round(share, 4), "game": round(p, 4), "json": round(exp, 4), "sigma3": round(3 * sig + 0.5 / RW29_N, 4),
+                                                       "drawn": len(drawn), "value_bad": vbad, "unchanged": unchanged, "undrawn": len(undrawn),
+                                                       "some": [r[2] for r in drawn[:3]]}
+            top = max(tcount, key=tcount.get) if tcount else None
+            res["types"][b] = {"terrain": terr, "counts": tcount, "top": top, "bad": tbad}
+        # ---- none outside the wilds' sources
+        things, gold = S["place"]
+        res["town_source"] = sum(1 for l in g.test_roll_rewards29("town", "volcanoes", 10, 77, RW29_N, things, gold, False, 0.0, 0.0)[1:] if str(l).startswith("1|"))
+        res["dungeon_source"] = sum(1 for l in g.test_roll_rewards29("dungeon", "volcanoes", 10, 78, RW29_N, things, gold, False, 0.0, 0.0)[1:] if str(l).startswith("1|"))
+        d = list(g.test_potion_draws29(200, 25)); w = list(g.test_ward_draws29(200, 25))
+        res["draws"] = {"potions": dict(zip(["loot_hit", "loot_draws", "recipe_hit", "recipe_draws", "stock_hit", "stall_hit", "allowed", "containers_hit", "containers"], d)),
+                        "wards": dict(zip(["loot_hit", "loot_draws", "recipe_hit", "recipe_draws", "stock_hit", "stall_hit", "allowed", "containers_hit", "containers"], w))}
+        # (inside Brokenspire's walls, with every source's share forced to 1)
+        g.wild_put_her(0.0, 0.0); yield from wait_chunks(30, 40); yield from rwait(1.0)
+        her = G["pawn"].get_actor_location(); inw = bool(g.is_in_town_walls(her))
+        q27_cvar("rd.Rewards29Share", 1); yield from rwait(0.1)
+        res["walls"] = {"in_walls": inw, "at_m": [round(her.x / 100.0), round(her.y / 100.0)],
+                        "drawn": sum(1 for l in g.test_roll_rewards29("place", "volcanoes", 10, 79, 50, things, gold, True, her.x / 100.0, her.y / 100.0)[1:] if str(l).startswith("1|"))}
+        q27_cvar("rd.Rewards29Share", -1)
+        # ---- rd.Rewards29 0
+        q27_cvar("rd.Rewards29", 0); yield from rwait(0.1)
+        off = {}
+        for src in RW29_SOURCES:
+            things, gold = S[src]; base = rw29_expand(things)
+            out = [str(x).split("|", 3) for x in g.test_roll_rewards29(src, "volcanoes", 25, 80, RW29_N, things, gold, False, 0.0, 0.0)[1:]]
+            off[src] = {"drawn": sum(1 for r in out if r[0] == "1"), "changed": sum(1 for r in out if int(r[1]) != gold or [n for n in r[3].split(",") if n] != base)}
+        res["off"] = off
+        q27_cvar("rd.Rewards29", 1); yield from rwait(0.1)
+        # ---- one real reward: a structure's chest opened by F, every source's share 1
+        q27_cvar("rd.Rewards29Share", 1); q27_cvar("rd.PlaceLoot29", 1); yield from rwait(0.2)
+        real = {"tried": []}; chest = None
+        for grp, kd in [k for k in pl29_kinds(g) if k[0] == "site"][:8]:
+            at = pl29_find(g, "site", kd)
+            if not at: real["tried"].append(f"{kd}:none"); continue
+            yield from pl29_visit(g, at)
+            ch = pl29_chests("site", at)
+            real["tried"].append(f"{kd}:{len(ch)}")
+            if ch: chest = ch[0]; real["kind"] = kd; real["place"] = {"id": at["id"], "at_km": [round(at["x"] / 1000.0, 2), round(at["y"] / 1000.0, 2)]}; break
+        if chest:
+            c = cb()
+            names = {str(i.get_editor_property("name")) for i in g.get_editor_property("items")} | {str(x).split("|")[1] for x in c.get_inventory_lines() if len(str(x).split("|")) > 1}
+            before = {n: c.get_item_count(n) for n in names}
+            G["pawn"].set_actor_location(V(chest["x"] + 110.0, chest["y"], chest["z"] + 100.0), False, True); yield from rwait(0.6)
+            # (the chest's own reward: keyed by the chest as the game hashes an int64 (GetTypeHash: low + high x 23), read from the log at
+            # once after F (h29g read the last reward 0.8 s later: a point of interest laid round her as the chunks came had drawn since,
+            # and the log, kept to its last 64, had not grown by its count); its line "source|seed|1|new|replaced|gold0|gold|share|biome|tier")
+            k = int(chest["key"]); hk = ((k & 0xFFFFFFFF) + ((k >> 32) & 0xFFFFFFFF) * 23) & 0xFFFFFFFF
+            log_before = [str(x) for x in g.get_reward_log29()]
+            real["f"] = str(g.interact_nearest(G["pawn"].get_actor_location()))
+            mine = []; t0 = time.time()
+            while True:
+                mine = [str(l) for l in g.get_reward_log29() if str(l).startswith(f"place|{hk}|")]
+                if mine or time.time() - t0 > 2.0: break
+                yield from rwait(0.05)
+            last = (mine[-1] if mine else str(g.get_last_reward29())).split("|", 4); real["last"] = "|".join(last)
+            real["log_place"] = len(mine) - sum(1 for l in log_before if l.startswith(f"place|{hk}|"))
+            yield from rwait(0.8)
+            new = rw29_names(last[3]) if len(last) > 3 else []
+            got = {}
+            for n in set(new):
+                dlt = c.get_item_count(n) - before.get(n, 0); got[n] = dlt
+                if dlt > 0: given[n] = given.get(n, 0) + dlt
+            real.update({"key": k, "seed_want": hk, "new": new, "got": got,
+                         "kinds": {n: str(g.get_reward_kind_of29(n)) for n in set(new)}, "place_loot": str(g.get_last_place_loot29())})
+            # (the same hook at her point in the wilds, the share 1: every reward drawn there)
+            hp = G["pawn"].get_actor_location()
+            real["wild_point"] = {"in_walls": bool(g.is_in_town_walls(hp)),
+                                  "drawn": sum(1 for l in g.test_roll_rewards29("place", "volcanoes", 10, 81, 50, things, gold, True, hp.x / 100.0, hp.y / 100.0)[1:] if str(l).startswith("1|"))}
+        res["real"] = real
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        for cv, v in (("rd.Rewards29", 1), ("rd.Rewards29Share", -1), ("rd.PlaceLoot29", sw_pl)):
+            try: q27_cvar(cv, v)
+            except Exception: pass
+        try:
+            c_ = cb()
+            for n, d_ in given.items(): c_.remove_item(n, d_)
+            res["given_back"] = given
+        except Exception as e_: res["given_back"] = str(e_)
+        quiet(False)
+    cells = res.get("cells", {}); ty = res.get("types", {}); dr = res.get("draws", {}); off = res.get("off", {}); real = res.get("real", {}); wl = res.get("walls", {})
+    last = real.get("last", "").split("|")
+    conds = {"no_error": "error" not in res,
+             "cells_all": len(cells) == len(RW29_SOURCES) * len(RW29_TERRAIN) * len(RW29_TIERS),
+             "share_is_json": bool(cells) and all(abs(v["game"] - v["json"]) <= 1e-3 for v in cells.values()),
+             "share_3sigma": bool(cells) and all(abs(v["share"] - v["game"]) <= v["sigma3"] for v in cells.values()),
+             "drawn_some": bool(cells) and all(v["drawn"] > 0 for v in cells.values()),
+             "value_kept": bool(cells) and all(v["value_bad"] == 0 for v in cells.values()),
+             "undrawn_unchanged": bool(cells) and all(v["unchanged"] == v["undrawn"] for v in cells.values()),
+             "types_terrain": bool(ty) and all(not v["bad"] for v in ty.values()),
+             "types_top": bool(ty) and all(v["top"] == v["terrain"] for v in ty.values()),
+             "not_town_dungeon": res.get("town_source") == 0 and res.get("dungeon_source") == 0,
+             "town_draws_none": bool(dr) and all(x["loot_draws"] > 0 and not any(x[k] for k in ("loot_hit", "recipe_hit", "stock_hit", "stall_hit", "allowed", "containers_hit")) for x in dr.values()),
+             "walls_none": (wl.get("drawn") == 0) if wl.get("in_walls") else "NOT MEASURED (she did not stand inside Brokenspire's walls)",
+             "off_none": bool(off) and all(v["drawn"] == 0 and v["changed"] == 0 for v in off.values()),
+             "real_found": bool(real.get("kind")),
+             "real_chest": real.get("f") == "container" and len(last) > 3 and last[0] == "place" and last[1] == str(real.get("seed_want")) and real.get("log_place") == 1,
+             "real_new_in_pack": bool(real.get("new")) and all(real["got"].get(n, 0) >= real["new"].count(n) for n in set(real["new"]))
+                                 and all(k_ in ("potion", "ward", "component", "essence", "blank", "recipe") for k_ in real.get("kinds", {}).values()),
+             "wild_point_all": (real.get("wild_point", {}).get("drawn") == 50) if not real.get("wild_point", {}).get("in_walls", True) else "NOT MEASURED (the chest's place inside a town's walls)"}
+    res["failed"] = [k for k, v in conds.items() if v is not True and not (isinstance(v, str) and v.startswith("NOT MEASURED"))]
+    res["conds"] = conds
+    step_result("rewards29", not res["failed"], **res)
+
+
+STEPS["rewards29"] = with_cvars29(step_rewards29, {"rd.Mechanics29": 0})          # (a structure's chest opened would start its escape)
+# (the older steps that count what a wild reward gives measure something else: run with the new things' share off)
+for _s in ("placeloot29", "quests12", "contracts15", "stories15", "poi7", "events11", "rewards15", "sites12", "ruins12", "lairs12", "tents18", "travellers10"):
+    if _s in STEPS: STEPS[_s] = with_cvars29(STEPS[_s], {"rd.Rewards29": 0})
 
 
 def step_burned29():
@@ -20518,3 +21243,309 @@ def step_wildfoes29():
 
 
 STEPS["wildfoes29"] = step_wildfoes29
+
+def behave29_line(m):
+    """ARDMonster::BehaveLine29 through the generator, as a dict (its first 17 fields at least; the later ones when the build gives them:
+    hunting, its foe ("her", "none" or a name), her distance off it and height off its span, its ticks, why TickBehave29 refused, its ring
+    slot, its bearing from the line of the one at her and its way left round her to its slot)"""
+    k = ["kind", "buried", "hidden", "lift", "role", "phase", "blinks", "charges", "swoops", "rises", "aggro", "bottom", "max_lift", "min_dive", "branch",
+         "charge_blows", "spent", "hunting", "foe", "her_cm", "her_dz", "ticks", "why", "slot", "rel", "way"]
+    f = str(G["gen"].get_behave_of29(m)).split("|")
+    if len(f) < 17: return {}
+    out = {}
+    for a, b in zip(k, f):
+        if a in ("kind", "role", "branch", "foe", "why"): out[a] = b
+        else:
+            try: out[a] = float(b)
+            except ValueError: out[a] = b
+    return out
+
+
+def behave29_gap(her, ms, reach_cm=1500.0):
+    """the widest gap (degrees) between the bearings round her of the members within reach_cm; (gap, how many)"""
+    angs = sorted((math.degrees(math.atan2(m.get_actor_location().y - her.y, m.get_actor_location().x - her.x)) % 360.0)
+                  for m in ms if t29_alive(m) and math.hypot(m.get_actor_location().x - her.x, m.get_actor_location().y - her.y) <= reach_cm)
+    if len(angs) < 2: return None, len(angs)
+    gaps = [angs[i + 1] - angs[i] for i in range(len(angs) - 1)] + [angs[0] + 360.0 - angs[-1]]
+    return round(max(gaps), 1), len(angs)
+
+
+def step_behave29():
+    """the list of 2026-12-17, PR 21b (RD/RDList29y.cpp, 980 behave, SourceArt/list29/behave29.json, rd.WildBehave29): the wilds' behaviours,
+    the Warrior on open ground (the grasslands by rd.GoToBiome, else where she stands) by day in fair weather, her hit points kept full, she
+    standing still; each part with rd.WildBehave29 1 and again with 0 (the kinds as PR 21a left them):
+    - the table (GetWildBehave29): rows, every kind of the json on the map's monsters or said left out;
+    - a pack (the Ripper Hound, else the json's first pack kind): four laid 15 m to her east, hunting her: from 4 s to 20 s the widest gap
+      between their bearings round her (within 15 m), and the roles seen (one "attacker", the others "hold" / "circle"); on: the median gap
+      from 10 s on ("settled") 200 degrees or less and under the switch off's over the same seconds, an attacker and a holder seen; off: no
+      role. (Round m29i: the holders walk round her at the chase's speed, some 1.6 m/s for the Ripper Hound (the off pass: 7.9 to 1.4 m in
+      4 s), and the nearest free slot, 90 degrees round a 5 m ring, is 14 m or more from 15 m out: no spread can stand before 9 to 10 s, so
+      the window of 4 to 12 s judged the walk in, not the ring. Every 2 s each member's distance, bearing, role, slot, bearing from the line
+      of the one at her and way left round her are kept);
+    - an ambusher of each kind (rise: an insect man; drop: the Nun or a spider) laid 4 m either side of a point with her 40 m off: hidden,
+      buried, its body's lift under the ground (rise, below -100 cm) or over it (drop, over 300 cm) and its mesh's bottom moved by the lift;
+      she put 6 m off: after 2.5 s shown, out, its lift 0, its mesh's bottom back by the lift, risen once; off: never hidden or lifted;
+    - a caster (the Infernal Archmage, else the json's first caster on the map) laid 3 m off her, hunting her: over 5 s its distance and its
+      blinks; on: a blink and 7 m or more off her after it; off: no blink, never 6 m off;
+    - a charger (the bull, else the json's first charger) laid 14 m off her, hunting her: over 10 s its charges, her knock-downs (GetKnock29),
+      her rise over where she stood and her way off it, held; on: a charge, a knock-down, her thrown 150 cm or more or 30 cm up, held; off: no
+      charge, no knock-down;
+    - the dragon (SpawnWildFoe29, a test giant) laid 25 m off her, hunting her: over 18 s its body's lift (the most, the least in a dive after
+      it was high), its swoops; on: up 0.6 of its height or more, a swoop, down to 0.35 of the most in the dive; off: never lifted. (Round
+      m29i: it never swooped, its role "None" throughout, where i29i's and j29i's had at another point: what it did is kept, each change of
+      its combat's branch, fight, hunt, foe and TickBehave29's refusal with her distance and height off it, its ticks and its capsule, so the
+      next run names the cause; RDBEHAVE29 in the log says it every 2 s too.)
+    What could not be laid (a kind not on the map, the table empty) is said NOT MEASURED. Put back in a finally: rd.WildBehave29 1, the test's
+    monsters and giants, the hour, aggro, her place"""
+    res = {"on": {}, "off": {}}; spawned = []; g = G["gen"]; hour0 = g.get_town_hour(); start = G["pawn"].get_actor_location()
+    def drop_():
+        for m in spawned:
+            try:
+                if unreal.SystemLibrary.is_valid(m) and not m.is_dead(): m.apply_damage(1e7, None)
+            except Exception: pass
+        spawned.clear()
+        try: G["gen"].clear_test_giants18()
+        except Exception: pass
+    def lay_(name, x, y, tier):
+        m = g.spawn_wild_foe29(name, x, y, tier)
+        if t29_alive(m): spawned.append(m); return m
+        return None
+    def hunt_(m):
+        try: m.hunting = True; m.hunt_until = now() + 60.0
+        except Exception: pass
+    def her_(): return G["pawn"].get_actor_location()
+    def stand_(x, y):
+        ground_put(x, y); G["pawn"].get_movement_component().stop_movement_immediately()
+    try:
+        yield from wait_ready(90)
+        if str(g.get_editor_property("current_hero")) != "Warrior": g.switch_hero("Warrior"); yield from rwait(1.0); refresh(); g = G["gen"]
+        quiet(True); g.set_town_hour(12.0)
+        try: q27_cvar("rd.Weather", "clear")
+        except Exception: pass
+        q27_cvar("rd.WildBehave29", 1)
+        # ---- the table
+        B = json.load(open(os.path.join(SA, "list29", "behave29.json"), encoding="utf-8"))
+        rows = {}
+        for l in g.get_wild_behave29():
+            f = str(l).split("|"); rows[f[0]] = {"kind": f[1], "height": float(f[2]), "fly": f[3]}
+        defs = {str(d.name) for d in g.get_editor_property("monsters")}
+        res["table"] = {"rows": len(rows), "json": len(B["kinds"]), "left_out": [e["def"] for e in B["kinds"] if e["def"] not in rows],
+                        "left_out_on_map": [e["def"] for e in B["kinds"] if e["def"] not in rows and e["def"] in defs],
+                        "fly": {d: r["fly"] for d, r in rows.items() if r["kind"] == "swoop"}}
+        def pick_(kind, prefer):
+            for n in prefer:
+                if rows.get(n, {}).get("kind") == kind and n in defs: return n
+            return next((n for n, r in rows.items() if r["kind"] == kind and n in defs), None)
+        # ---- open ground
+        gr = gb_run("grasslands"); res["goto"] = "|".join(gr)
+        if gr[0] == "ok": yield from wait_chunks(30, 50); yield from wait_cover16(40); yield from rwait(1.0)
+        at = her_(); hx, hy = at.x / 100.0, at.y / 100.0
+        res["biome"] = sample(hx, hy)["biome"]
+        tier = max(1, min(30, int(g.get_wild_tier_at(hx, hy)))); res["tier"] = tier
+        c = cb()
+        for sw in (1, 0):
+            side = "on" if sw else "off"; r = res[side]
+            q27_cvar("rd.WildBehave29", sw); yield from rwait(0.3); g.reset_behave29()
+            # ---- the pack
+            n = pick_("pack", ["Ripper_dog", "Werewolf29", "Fantasy_Animal_raptor_mount", "Scrap_Hound"]); r["pack"] = {"kind": n}
+            if n:
+                quiet(True); stand_(hx, hy); ms = []
+                for i in range(4):
+                    m = lay_(n, hx + 15.0 + 1.5 * i, hy + (i - 1.5) * 2.0, tier)
+                    if m: ms.append(m)
+                yield from rwait(0.8)
+                r["pack"]["laid"] = len(ms)
+                quiet(False)
+                for m in ms: hunt_(m)
+                gaps, gaps_t, roles, t0 = [], [], {}, time.time()
+                ring, samp = [], 0
+                while time.time() - t0 < 20.0:
+                    c.set_health(c.get_max_health()); G["pawn"].get_movement_component().stop_movement_immediately()
+                    yield from rwait(0.5)
+                    for m in ms:
+                        if t29_alive(m): ro = behave29_line(m).get("role", ""); roles[ro] = roles.get(ro, 0) + 1
+                    te = time.time() - t0
+                    if te >= 4.0:
+                        gp, cnt = behave29_gap(her_(), ms)
+                        if gp is not None and cnt >= 3: gaps.append(gp); gaps_t.append([round(te, 1), gp])
+                        # (each member's distance from her (m) and bearing round her (degrees), its role, its ring slot, its bearing from the
+                        # line of the one at her and its way left round her (degrees): where the ring stands, every 2 s)
+                        samp += 1
+                        if samp % 4 == 1:
+                            hl_ = her_(); row_ = [round(te, 1)]
+                            for m in ms:
+                                if not t29_alive(m): continue
+                                bl_ = behave29_line(m)
+                                row_.append([round(math.hypot(m.get_actor_location().x - hl_.x, m.get_actor_location().y - hl_.y) / 100.0, 1),
+                                             round(math.degrees(math.atan2(m.get_actor_location().y - hl_.y, m.get_actor_location().x - hl_.x)) % 360.0),
+                                             bl_.get("role", ""), bl_.get("slot"), bl_.get("rel"), bl_.get("way")])
+                            ring.append(row_)
+                settled = [g_ for t_, g_ in gaps_t if t_ >= 10.0]
+                r["pack"].update({"gaps": gaps, "gaps_t": gaps_t, "median_gap": sorted(gaps)[len(gaps) // 2] if gaps else None,
+                                  "median_gap_settled": sorted(settled)[len(settled) // 2] if settled else None, "roles": roles,
+                                  "alive": sum(1 for m in ms if t29_alive(m)), "ring": ring})
+                quiet(True); drop_(); yield from rwait(0.5)
+            # ---- the ambushers
+            for kind, prefer in (("rise", ["Insect_Mantis29", "Insect_Beetle_Warrior29", "Insect_Carapace_Reaper29", "Insect_Locust29", "Mutant_Lurker29"]),
+                                 ("drop", ["Possessed_Nun29", "Spider", "Parasite_Spider"])):
+                n = pick_(kind, prefer); a = {"kind": n}; r[kind] = a
+                if not n: continue
+                quiet(True); stand_(hx - 40.0, hy); yield from rwait(0.3)
+                m = lay_(n, hx, hy + (4.0 if kind == "rise" else -4.0), tier)
+                if not m: a["error"] = "not laid"; continue
+                yield from rwait(1.2)
+                a["before"] = behave29_line(m); a["hidden_before"] = a["before"].get("hidden") == 1
+                quiet(False); stand_(hx - 6.0, hy)
+                # (round n29's n29i: the Nun sprang late in the 2.5 s and was read 8 cm into its 600 cm fall: she is watched up to 6 s,
+                # and the watch ends once it has sprung and stands on the ground; when each came is recorded)
+                low, t0 = None, time.time(); sprang = landed = None
+                while time.time() - t0 < 6.0:
+                    c.set_health(c.get_max_health()); yield from rwait(0.1)
+                    if not t29_alive(m): break
+                    bl_ = behave29_line(m); li = bl_.get("lift")
+                    if li is not None: low = li if low is None else (min(low, li) if kind == "rise" else max(low, li))
+                    if sprang is None and bl_.get("buried") == 0: sprang = round(time.time() - t0, 2)
+                    if sprang is not None and li == 0: landed = round(time.time() - t0, 2); break
+                a["sprang_s"], a["landed_s"] = sprang, landed
+                a["after"] = behave29_line(m) if t29_alive(m) else {"dead": True}; a["hidden_after"] = a["after"].get("hidden") == 1 if t29_alive(m) else None; a["lift_extreme"] = low
+                # (round k29's j29i: the Nun sprang and kept its 600 cm lift for 2.5 s: its tick recorded)
+                if t29_alive(m):
+                    try: a["tick"] = {"on": bool(m.is_actor_tick_enabled()), "interval": round(m.get_actor_tick_interval(), 3)}
+                    except Exception as e3: a["tick"] = {"error": str(e3)[:120]}
+                quiet(True); drop_(); yield from rwait(0.4)
+            # ---- the caster
+            n = pick_("caster", ["Infernal_Skeleton_Archmage29", "Insect_Antlered_Caster29", "Infernal_Skeleton_Voidheart29", "Skeleton_Mage", "Demon_Imp29"])
+            r["caster"] = {"kind": n}
+            if n:
+                quiet(True); stand_(hx, hy); yield from rwait(0.3)
+                m = lay_(n, hx + 3.0, hy, tier)
+                if m:
+                    yield from rwait(0.6)
+                    quiet(False); hunt_(m)
+                    dists, t0 = [], time.time()
+                    while time.time() - t0 < 5.0 and t29_alive(m):
+                        c.set_health(c.get_max_health()); G["pawn"].get_movement_component().stop_movement_immediately()
+                        yield from rwait(0.25)
+                        if not t29_alive(m): break
+                        ml, hl = m.get_actor_location(), her_(); dists.append(round(math.hypot(ml.x - hl.x, ml.y - hl.y)))
+                    bl = behave29_line(m) if t29_alive(m) else {}
+                    r["caster"].update({"dists": dists, "max_cm": max(dists) if dists else None, "last_cm": dists[-1] if dists else None,
+                                        "blinks": bl.get("blinks"), "role": bl.get("role")})
+                else: r["caster"]["error"] = "not laid"
+                quiet(True); drop_(); yield from rwait(0.4)
+            # ---- the charger
+            n = pick_("charge", ["Bull_Warrior", "Demon_Ram_Fiend29", "Infernal_Skeleton_Destroyer29", "Mutant_Horn_Growth29", "Troll"])
+            r["charge"] = {"kind": n}
+            if n:
+                quiet(True); stand_(hx, hy); yield from rwait(0.5)
+                m = lay_(n, hx + 14.0, hy, tier)
+                if m:
+                    yield from rwait(0.6); g.reset_behave29()
+                    h0 = her_(); quiet(False); hunt_(m)
+                    rise = way = 0.0; held = False; t0 = time.time(); tk = None; near = None; roles_c = []
+                    while time.time() - t0 < 10.0 and t29_alive(m):
+                        c.set_health(c.get_max_health()); yield from rwait(0.1)
+                        hl = her_(); rise = max(rise, hl.z - h0.z); way = max(way, math.hypot(hl.x - h0.x, hl.y - h0.y))
+                        if t29_alive(m):
+                            ml_ = m.get_actor_location(); d_ = math.hypot(ml_.x - hl.x, ml_.y - hl.y); near = d_ if near is None else min(near, d_)
+                            ro_ = behave29_line(m).get("role", "")
+                            if not roles_c or roles_c[-1] != ro_: roles_c.append(ro_)
+                        held = held or bool(c.is_held())
+                        kn = str(g.get_knock29()).split("|")
+                        if int(kn[0]) > 0 and tk is None: tk = time.time()
+                        if tk is not None and time.time() - tk > 1.5: break
+                    kn = str(g.get_knock29()).split("|")
+                    bl = behave29_line(m) if t29_alive(m) else {}
+                    r["charge"].update({"charges": bl.get("charges"), "knocks": int(kn[0]), "knock_by": kn[2], "knock_v": [float(x) for x in kn[3:6]],
+                                        "passed_by": int(kn[7]) if len(kn) > 7 else None, "rise_cm": round(rise), "way_cm": round(way), "held": held,
+                                        "charge_blows": bl.get("charge_blows"), "spent": bl.get("spent"), "near_cm": round(near) if near is not None else None,
+                                        "roles": roles_c[:20]})
+                else: r["charge"]["error"] = "not laid"
+                quiet(True); drop_(); yield from rwait(0.4)
+            # ---- the dragon
+            n = pick_("swoop", ["Fire_Dragon29"]); r["swoop"] = {"kind": n}
+            if n:
+                quiet(True); stand_(hx, hy); yield from rwait(0.3)
+                m = lay_(n, hx + 25.0, hy, max(tier, 15))
+                if m:
+                    yield from rwait(1.0)
+                    # (round m29i: it never swooped; where it was laid against her, its capsule)
+                    try:
+                        ml0, hl0 = m.get_actor_location(), her_(); cap_ = m.get_component_by_class(unreal.CapsuleComponent)
+                        r["swoop"]["laid"] = {"cm": round(math.hypot(ml0.x - hl0.x, ml0.y - hl0.y)), "dz_cm": round(ml0.z - hl0.z),
+                                              "half_height": round(cap_.get_scaled_capsule_half_height()) if cap_ else None,
+                                              "radius": round(cap_.get_scaled_capsule_radius()) if cap_ else None, "line": behave29_line(m)}
+                    except Exception as e4: r["swoop"]["laid"] = {"error": str(e4)[:160]}
+                    quiet(False); hunt_(m)
+                    lifts, phases, t0, seen_ = [], [], time.time(), []
+                    while time.time() - t0 < 18.0 and t29_alive(m):
+                        c.set_health(c.get_max_health()); G["pawn"].get_movement_component().stop_movement_immediately()
+                        yield from rwait(0.25)
+                        if not t29_alive(m): break
+                        bl = behave29_line(m); lifts.append(round(bl.get("lift", 0.0))); ph = bl.get("role", "")
+                        if not phases or phases[-1] != ph: phases.append(ph)
+                        # (each change of its combat's branch, fight, hunt, foe and refusal, with her distance and height off it and its ticks)
+                        st_ = [bl.get("kind"), bl.get("branch"), bl.get("aggro"), bl.get("hunting"), bl.get("foe"), bl.get("why")]
+                        if not seen_ or seen_[-1]["state"] != st_:
+                            try: tk_ = {"on": bool(m.is_actor_tick_enabled()), "interval": round(m.get_actor_tick_interval(), 3)}
+                            except Exception: tk_ = None
+                            seen_.append({"t": round(time.time() - t0, 2), "state": st_, "her_cm": bl.get("her_cm"), "her_dz": bl.get("her_dz"),
+                                          "ticks": bl.get("ticks"), "tick": tk_})
+                    bl = behave29_line(m) if t29_alive(m) else {}
+                    mx = max(lifts) if lifts else 0
+                    after = lifts[lifts.index(mx):] if lifts else []
+                    r["swoop"].update({"height": rows[n]["height"], "max_lift": mx, "min_after_max": min(after) if after else None,
+                                       "min_dive": bl.get("min_dive"), "swoops": bl.get("swoops"), "roles": phases[:20], "lifts": lifts[::4],
+                                       "states": seen_[:30], "last": bl})
+                else: r["swoop"]["error"] = "not laid (a test giant: the cap of giants, or the kind not a giant of the table)"
+                quiet(True); drop_(); yield from rwait(0.4)
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        try: q27_cvar("rd.WildBehave29", 1)
+        except Exception: pass
+        try: drop_()
+        except Exception: pass
+        try:
+            G["gen"].reset_behave29(); G["gen"].set_town_hour(hour0); cb().set_health(cb().get_max_health())
+            G["gen"].wild_drop_all(); G["gen"].wild_put_her(start.x / 100.0, start.y / 100.0)
+        except Exception: pass
+        quiet(False)
+    on, off = res.get("on", {}), res.get("off", {})
+    def nm_(part, why): return f"NOT MEASURED ({part}: {why})"
+    def cond_(part, f):
+        a, b = on.get(part, {}), off.get(part, {})
+        if not a.get("kind"): return nm_(part, "no kind of the table on the map (980 behave run?)")
+        if a.get("error") or b.get("error"): return nm_(part, a.get("error") or b.get("error"))
+        try: return bool(f(a, b))
+        except Exception as e2: return nm_(part, f"its numbers: {e2}")
+    def pack_(a, b):
+        return (a.get("median_gap_settled") is not None and a["median_gap_settled"] <= 200.0
+                and (b.get("median_gap_settled") is None or a["median_gap_settled"] < b["median_gap_settled"])
+                and a["roles"].get("attacker", 0) > 0 and a["roles"].get("hold", 0) + a["roles"].get("circle", 0) > 0
+                and not any(k_ in b["roles"] for k_ in ("attacker", "hold", "circle")))
+    def amb_(kind):
+        def f(a, b):
+            bf, af = a["before"], a["after"]
+            under = bf["lift"] < -100.0 if kind == "rise" else bf["lift"] > 300.0
+            moved = abs((bf["bottom"] - af["bottom"]) - bf["lift"]) < 80.0
+            return (a["hidden_before"] and bf["buried"] == 1 and under and moved and not a["hidden_after"] and af["buried"] == 0
+                    and af["lift"] == 0 and af["rises"] >= 1 and not b["hidden_before"] and b["before"]["lift"] == 0 and b["before"]["buried"] == 0)
+        return f
+    conds = {"no_error": "error" not in res,
+             "table": res.get("table", {}).get("rows", 0) > 0 and not res["table"]["left_out_on_map"],
+             "pack": cond_("pack", pack_),
+             "rise": cond_("rise", amb_("rise")),
+             "drop": cond_("drop", amb_("drop")),
+             "caster": cond_("caster", lambda a, b: (a.get("blinks") or 0) >= 1 and (a.get("last_cm") or 0) >= 700 and (b.get("blinks") or 0) == 0 and (b.get("max_cm") or 0) < 600),
+             "charge": cond_("charge", lambda a, b: (a.get("charges") or 0) >= 1 and a["knocks"] >= 1 and (a["way_cm"] >= 150 or a["rise_cm"] >= 30) and a["held"]
+                                                  and (b.get("charges") or 0) == 0 and b["knocks"] == 0),
+             "swoop": cond_("swoop", lambda a, b: a["max_lift"] >= 0.6 * a["height"] and (a.get("swoops") or 0) >= 1
+                                                and a["min_after_max"] is not None and a["min_after_max"] <= 0.35 * a["max_lift"] and b["max_lift"] == 0)}
+    res["failed"] = [k for k, v in conds.items() if v is not True and not (isinstance(v, str) and (v.startswith("NOT MEASURED") or v.startswith("NOT SHOWN")))]
+    res["conds"] = conds
+    step_result("behave29", not res["failed"], **res)
+
+
+STEPS["behave29"] = step_behave29

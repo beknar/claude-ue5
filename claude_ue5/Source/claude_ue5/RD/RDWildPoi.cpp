@@ -91,8 +91,10 @@ void ARDDungeonGenerator::SpawnWildPoi(ARDWildChunk* C, const FRDWildPlace& P)
 	if (!bUsed && (K.Use == TEXT("loot") || K.Use == TEXT("resource") || K.Use == TEXT("guarded")))
 	{
 		TArray<FName> Got = RollWildThings(K.Things, R);
+		{ int32 NoGold = 0; const FVector PoiAt(P.At.X * 100.0, P.At.Y * 100.0, 0.0); RollReward29(TEXT("poi"), Wild->BiomeName(P.Biome), P.Tier, (uint32)P.Id, Got, NoGold, &PoiAt); }          // (the list of 2026-12-17, PR 25: varied with the new things, RDList29v.cpp)
 		if (K.Use == TEXT("resource")) AddClimateHerb15(P, Got);          // (the list of 2026-11-20's seventeenth phase: the region's herb, no draw)
 		if (K.Use == TEXT("resource")) AddPotionHerb29(P, Got);          // (the list of 2026-12-17, PR 22: a ward's component, on a stream of its own)
+		if (K.Use == TEXT("resource")) AddWardHerb29(P, Got);          // (the list of 2026-12-17, PR 23: a ward's essence, on a stream of its own)
 		if (Got.Num() > 0)
 		{
 			FVector At(P.At.X * 100.0 + 120.0, P.At.Y * 100.0, 0.0);
@@ -317,7 +319,8 @@ void ARDDungeonGenerator::TickWildEncounters(float Dt, const FVector& Her)
 	}
 	else
 	{
-		const TArray<FName> Got = RollWildThings(K.Things, Rs);
+		TArray<FName> Got = RollWildThings(K.Things, Rs);
+		{ int32 NoGold = 0; RollRewardAt29(TEXT("encounter"), FVector(At.X, At.Y, 0.0), HashCombine((uint32)SessionSeed ^ 0x2925u, (uint32)WildEncountersMade), Got, NoGold); }          // (the list of 2026-12-17, PR 25: on a stream of its own, RDList29v.cpp)
 		if (Got.Num() > 0)
 		{
 			TArray<float> Wr; Wr.Init(-1.f, Got.Num());

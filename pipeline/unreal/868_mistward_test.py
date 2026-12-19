@@ -177,6 +177,8 @@ The list of 2026-12-09, PR 1 (RD/RDList26a.cpp; each a "failed" list, the old ru
            trial ("heroes=...;tiers=1+30;reps=2;seconds=75" narrows it)
   cards29  (the list of 2026-12-17, PR 16: RD/RDList29z.cpp, rd.Cards29) a found weapon's and a scroll's card name their damage's
            type; none with rd.Cards29 0 or rd.Types29 0
+  lore29   (the list of 2026-12-17, PR 24: 979 lore, RD/RDList29u.cpp, rd.Lore29) the dungeon's books: 400 shelves' draws at the json's
+           share (none with rd.Lore29 0), a book given and read: recorded, not placed, no mark, kept, on the recipes' tab
 Writes SourceArt/mistward/test_<tag>.json and logs "MWTEST done | <tag> | ok / FAILED | ...". Args: plan tag"""
 import unreal, sys, json, math, os, time
 __keep__ = True
@@ -13329,6 +13331,73 @@ def step_cards29():
 
 
 STEPS.update({"balance29": step_balance29, "cards29": step_cards29})
+def step_lore29():
+    """the list of 2026-12-17, PR 24 (RD/RDList29u.cpp, 979 lore, rd.Lore29): the dungeon's books. In the castle, as the Warrior:
+    - 400 shelves' draws (TestLoreShelves29) at the json's shelf_chance: books on 0.4 to 2.5 times that share of them, each through
+      ShelfLootOf too, none a name FindItem does not take; with rd.Lore29 0, none;
+    - a book given and read through the inventory's use: read (true), the message the dungeon's ("...once you are out under the sky"),
+      recorded (GetLoreBook29's read 1) but not placed (no world here), no mark (GetLoreMarks29 empty); her inventory's line
+      "book|<name>|1|1" on the recipes' tab (3); kept, not used up; its title is not its raw name; with rd.Lore29 0 a read says nothing"""
+    g = G["gen"]; res = {}; quiet(True); conds = {}
+    book = None
+    try:
+        c = yield from restart("Warrior")
+        if len(g.get_editor_property("lore29_books")) == 0: raise RuntimeError("no lore tables on this map: run 979 lore")
+        g.test_forget_lore29()
+        num = {str(k): float(v) for k, v in g.get_editor_property("lore29_num").items()}
+        share = num.get("shelf_chance", 0.12)
+        sh = list(g.test_lore_shelves29(400))
+        res["shelves"] = {"n": sh[0], "books": sh[1], "via_shelf": sh[2], "bad": sh[3], "share": share}
+        conds["shelf_books"] = 0.4 * share * sh[0] <= sh[1] <= 2.5 * share * sh[0] and sh[2] == sh[1] and sh[3] == 0
+        cvar27("rd.Lore29", 0); yield from rwait(0.2)
+        sh0 = list(g.test_lore_shelves29(400)); res["shelves_off"] = sh0
+        conds["shelf_none_off"] = sh0[1] == 0 and sh0[2] == 0
+        cvar27("rd.Lore29", 1); yield from rwait(0.2)
+        # ---- a book read in the dungeon
+        book = str(g.test_give_book29(0, 12345, 0))
+        res["book"] = book
+        rd_ = {"used": g.test_read_book29(book), "message": str(c.get_editor_property("message"))}
+        rd_["entry"] = str(g.get_lore_book29(book)).split("|")
+        rd_["marks"] = [str(l) for l in g.get_lore_marks29()]
+        rd_["carried"] = c.get_item_count(book)
+        lines = [str(l) for l in c.get_all_inventory_lines() if str(l).startswith("book|")]
+        rd_["lines"] = lines
+        try:
+            c.set_inventory_tab(3); yield from rwait(0.1)
+            rd_["tab3"] = [str(l) for l in c.get_inventory_lines() if str(l).startswith("book|")]
+            c.set_inventory_tab(0)
+        except Exception as e2: rd_["tab3"] = f"NOT MEASURED ({e2})"
+        res["read"] = rd_
+        e = rd_["entry"]
+        conds["read_recorded"] = rd_["used"] is True and len(e) >= 14 and e[11] == "1" and e[5] == "0"
+        conds["read_dungeon_message"] = "under the sky" in rd_["message"] or "out in the wilds" in rd_["message"] or rd_["message"]
+        conds["no_mark_in_dungeon"] = rd_["marks"] == []
+        conds["kept"] = rd_["carried"] == 1
+        conds["inventory_line"] = lines == [f"book|{book}|1|1"]
+        conds["tab_3"] = rd_["tab3"] == lines if isinstance(rd_["tab3"], list) else rd_["tab3"]
+        conds["title_shown"] = len(e) >= 2 and e[1] != book and "#" not in e[1]
+        cvar27("rd.Lore29", 0); yield from rwait(0.2)
+        res["read_off"] = {"used": g.test_read_book29(book), "message": str(c.get_editor_property("message"))}
+        conds["read_off_nothing"] = res["read_off"]["used"] is False
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        try: cvar27("rd.Lore29", 1)
+        except Exception: pass
+        try:
+            c_ = cb()
+            if c_ and book: c_.remove_item(book, c_.get_item_count(book))
+            G["gen"].test_forget_lore29()
+        except Exception: pass
+        quiet(False)
+    conds["no_error"] = "error" not in res
+    res["failed"] = [k for k, v in conds.items() if v is not True and not (isinstance(v, str) and v.startswith("NOT MEASURED"))]
+    res["conds"] = conds
+    step_result("lore29", not res["failed"], **res)
+
+
+STEPS.update({"lore29": step_lore29})
 
 
 def run():

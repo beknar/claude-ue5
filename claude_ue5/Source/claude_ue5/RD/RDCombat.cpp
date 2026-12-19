@@ -461,7 +461,7 @@ bool URDCombatComponent::StartAttackWith(int32 Index)
 		const ARDMonster* Best = nullptr; float BestD = W->Reach + 160.f;
 		for (const ARDMonster* Mo : Generator->GetMonsters())
 		{
-			if (!Mo || Mo->IsDead()) continue;
+			if (!Mo || Mo->IsDead() || Mo->IsBuried29()) continue;          // (PR #305's review: a hidden ambusher is no one to turn to)
 			const FVector D = (Mo->GetActorLocation() - L) * FVector(1, 1, 0);
 			const float Dist = D.Size() - Mo->ReachRadius18();
 			if (Dist < BestD && !Mo->IsPeaceful18() && Mo->SpanZ18(L.Z) < 260.f && FVector::DotProduct(D.GetSafeNormal(), Fw) > -0.2f) { BestD = Dist; Best = Mo; }
@@ -504,7 +504,7 @@ void URDCombatComponent::Strike()
 	const float Mb = ManaBladeBonus(false);          // (the sixth phase: the Warlock's mana blade, its mana taken once if the blow lands)
 	for (ARDMonster* Mo : Generator->GetMonsters())
 	{
-		if (!Mo || Mo->IsDead()) continue;
+		if (!Mo || Mo->IsDead() || Mo->IsBuried29()) continue;          // (PR #305's review: a hidden ambusher is not struck)
 		const FVector D = (Mo->GetActorLocation() - L) * FVector(1, 1, 0);
 		const float Rad = Mo->ReachRadius18();
 		const float Dist = D.Size() - Rad;
@@ -557,7 +557,7 @@ void URDCombatComponent::EndAttack()
 
 void URDCombatComponent::ApplyDamage(float Amount, AActor* From)
 {
-	bLastBlowAbsorbed = false;
+	bLastBlowAbsorbed = false; bLastBlowLanded29 = false;
 	if (bDead || Amount <= 0.f) return;
 	// (the list of 2026-12-17, PR 14: the hit's damage type, read once as it arrives: a turned blow keeps it, the log and the number
 	// show it; the frame for the resistances of PR 15)
@@ -640,7 +640,7 @@ void URDCombatComponent::ApplyDamage(float Amount, AActor* From)
 		if (Took > 0.f) { ++ShieldBlocks; WearDownShield(LastShieldWear); }
 	}
 	else if (bBlocking && bGuard2H24 && Generator) GuardBlow24(Amount);          // (the list of 2026-12-05: the two-handed guard)
-	LastBlowTaken = Amount;
+	LastBlowTaken = Amount; bLastBlowLanded29 = true;
 	WearDownArmour();             // (level 5: the blow reached her: her armour loses 1 of its durability)
 	Health = FMath::Max(0.f, Health - Amount);
 	// (level 5: a pact cheats death once)
@@ -1047,6 +1047,7 @@ void URDCombatComponent::ClearItems()
 	TakeOffArmour();
 	WornRings.Reset(); UpdateMaxima();
 	Sockets16.Reset();          // (the list of 2026-11-22's caves: a new game's gear holds no stones; RestoreCarry gives hers back after)
+	GearWards29.Reset(); SpellWards29.Reset(); WardsSet29 = WardsRefused29 = 0;          // (the list of 2026-12-17, PR 23: nor wards)
 	ReadyAt.Reset(); SpellsLearned = WeaponsBrokenDown = 0;
 	Carried.Reset(); CarriedOrder.Reset(); ArmourWear.Reset();
 	Spares.Reset(); WornShield = NAME_None; bTorchHeld = false; TorchItem = NAME_None; ShieldBlocks = ShieldsBroken = GearBrokenDown = 0; HeldUntil = -100.f; bHeldOn = false;
@@ -1087,6 +1088,13 @@ void URDCombatComponent::RemoveCarried(FName Name, int32 Count)
 			AddItem(Back, 1);
 			SetMessage(FString::Printf(TEXT("The %s comes out of the %s: back in your pack"), *Back.ToString().ToLower(), *Name.ToString()));
 		}
+		// (the list of 2026-12-17, PR 23: its ward too, as its stone, unless a weapon of hers is still that gear)
+		if (GearWards29.Contains(Name))
+		{
+			bool bStill29 = false;
+			if (Generator) for (int32 W29 = 0; W29 < Generator->Weapons.Num() && !bStill29; ++W29) bStill29 = WardGearOf29(W29) == Name;
+			if (!bStill29) ReturnWard29(Name);
+		}
 		// (a ring she no longer has is not on her)
 		for (auto It = WornRings.CreateIterator(); It; ++It) if (It->Value == Name) { It.RemoveCurrent(); UpdateMaxima(); break; }
 		// (mistward: nor a set, a shield or a torch)
@@ -1118,6 +1126,8 @@ bool URDCombatComponent::UseItem(FName Name)
 	const FRDItemDef& It = Generator->Items[Ix];
 	const FString Lb = RDItemLabel(Name);
 	if (Generator->PotionFamily29(Name) >= 0) return DrinkPotion29(Name);          // (the list of 2026-12-17, PR 22: a resistance potion drunk for its roll)
+	if (Generator->WardFamily29(Name) >= 0) return SetWard29(Name);          // (the list of 2026-12-17, PR 23: a ward set into the piece in use)
+	if (It.Kind == ERDItemKind::Book) return Generator->ReadBook29(Name);          // (the list of 2026-12-17, PR 24: a book read, kept)
 	if (It.Kind == ERDItemKind::Armour) return WearArmour(Name);          // (worn, not used up)
 	if (Generator->SocketStones16.Contains(Name)) return SetSocket16(Name);          // (the list of 2026-11-22's caves: a socket stone set)
 	if (const int32 Ct = Generator->UseCaveThing16(Name); Ct >= 0) { if (Ct > 0) RemoveItem(Name, 1); return Ct > 0; }          // (phase 16: a cave's map, a fragment)
@@ -1340,6 +1350,8 @@ TArray<FString> URDCombatComponent::GetAllInventoryLines() const
 			const int32 Ix = Generator->FindItem(N);
 			Out.Add(FString::Printf(TEXT("recipe|%s|%d|%d"), *N.ToString(), GetItemCount(N), Ix >= 0 && Generator->KnowsRecipe14(Generator->Items[Ix].Teaches) ? 1 : 0));
 		}
+	// (the list of 2026-12-17, PR 24: books "book|<name>|<count>|<1 read>")
+	for (const FName& N : CarriedOrder) if (KindOf(N) == ERDItemKind::Book) Out.Add(FString::Printf(TEXT("book|%s|%d|%d"), *N.ToString(), GetItemCount(N), Generator && Generator->BookRead29(N) ? 1 : 0));
 	if (Generator && Generator->bHelmetToggle && HasHelmet()) Out.Add(FString::Printf(TEXT("helmet|%d|%s"), bHelmetHidden ? 1 : 0, *WornArmour.ToString()));
 	return Out;
 }
@@ -1778,9 +1790,16 @@ bool URDCombatComponent::PlanCraft(const FRDRecipe& Rc, TMap<FName, int32>& Take
 	auto Left = [&](const FName& K) { const int32* T = Take.Find(K); return GetItemCount(K) - (T ? *T : 0); };
 	// (the list of 2026-12-17, PR 22 (PR #297's review): a Twin Ward's two herbs are of two types: a part takes no ward herb of a type
 	// an earlier part took, or two Ash Roots made a "Twin Ward" of fire alone)
-	const bool bTwin29 = Generator && Generator->Potions29Families.IndexOfByKey(Rc.Item) == 1;
+	// (PR 23 (PR #303's review): a Twin Rune's or Twin Glyph's two essences the same way, by the essences' types)
+	const int32 WFam29 = Generator ? Generator->Wards29Families.IndexOfByKey(Rc.Item) : INDEX_NONE;
+	const bool bTwinWard29 = WFam29 != INDEX_NONE && WFam29 % 3 == 1;
+	const bool bTwin29 = Generator && (Generator->Potions29Families.IndexOfByKey(Rc.Item) == 1 || bTwinWard29);
 	TSet<FString> Types29;
-	auto Type29 = [&](const FName& K) { const FString* Ty = bTwin29 ? Generator->Potions29Components.Find(K) : nullptr; return Ty && !Ty->Equals(TEXT("volatile"), ESearchCase::IgnoreCase) ? *Ty : FString(); };
+	auto Type29 = [&](const FName& K)
+	{
+		const FString* Ty = !bTwin29 ? nullptr : bTwinWard29 ? Generator->Wards29Essences.Find(K) : Generator->Potions29Components.Find(K);
+		return Ty && !Ty->Equals(TEXT("volatile"), ESearchCase::IgnoreCase) ? *Ty : FString();
+	};
 	for (const FRDRecipePart& Pt : Rc.Parts)
 	{
 		TArray<FName> Kinds = Pt.AnyOf;
@@ -2101,7 +2120,7 @@ bool URDCombatComponent::UseInventoryEntry()
 		return true;
 	}
 	if (P.Num() >= 2 && (P[0] == TEXT("item") || P[0] == TEXT("armour") || P[0] == TEXT("carried") || P[0] == TEXT("repair") || P[0] == TEXT("component")
-		|| P[0] == TEXT("ring") || P[0] == TEXT("tome") || P[0] == TEXT("shield") || P[0] == TEXT("torch") || P[0] == TEXT("teleport") || P[0] == TEXT("scroll") || P[0] == TEXT("token") || P[0] == TEXT("recipe")))
+		|| P[0] == TEXT("ring") || P[0] == TEXT("tome") || P[0] == TEXT("shield") || P[0] == TEXT("torch") || P[0] == TEXT("teleport") || P[0] == TEXT("scroll") || P[0] == TEXT("token") || P[0] == TEXT("recipe") || P[0] == TEXT("book")))
 	{
 		const bool bOk = UseItem(FName(*P[1]));
 		InventoryCursor = FMath::Clamp(InventoryCursor, 0, FMath::Max(0, GetInventoryLines().Num() - 1));
@@ -2320,6 +2339,8 @@ void URDCombatComponent::TickInventory(APlayerController* PC)
 		}
 		if (Generator->bBossSlashes && Wi >= 0 && Pressed({ EKeys::T, EKeys::Gamepad_FaceButton_Left })) RemoveSlash(Wi);
 	}
+	// (the list of 2026-12-17, PR 23: U (L3 on the pad) takes the ward out of the chosen line's weapon, spell or armour)
+	if (Generator && Generator->Wards29Families.Num() > 0 && Pressed({ EKeys::U, EKeys::Gamepad_LeftThumbstick })) TakeWardOutOfLine29();
 	if (bUse) UseInventoryEntry();
 }
 
@@ -2545,7 +2566,7 @@ ARDMonster* URDCombatComponent::PickTarget(float Reach, bool bNeedSight) const
 	ARDMonster* Best = nullptr; float BestScore = 1e18f;
 	for (ARDMonster* Mo : Generator->GetMonsters())
 	{
-		if (!Mo || Mo->IsDead() || Mo->IsPeaceful18()) continue;          // (PR #152's review: her spells and bows turned to a grazing elephant)
+		if (!Mo || Mo->IsDead() || Mo->IsPeaceful18() || Mo->IsBuried29()) continue;          // (PR #152's review: her spells and bows turned to a grazing elephant; PR 21b: an ambusher hidden)
 		const FVector D = (Mo->GetActorLocation() - L) * FVector(1, 1, 0);
 		const float Dist = D.Size() - Mo->ReachRadius18();
 		const float Dot = FVector::DotProduct(D.GetSafeNormal(), Fw);

@@ -85,6 +85,7 @@ void ARDDungeonGenerator::ForEachMapMark29(const TArray<FRDWildPlace>* Known, TF
 	DrawRoamerMarks15([&](const FVector2D& AtM, const FString& Nm) { One(TEXT("roamer"), Nm, AtM, 0, -1); });
 	DrawGiantMarks18([&](const FVector2D& AtM, const FString& Nm, bool) { One(TEXT("giant"), Nm, AtM, 0, -1); });
 	DrawContractMarks15([&](const FVector2D& AtM, const FString& Nm) { One(TEXT("contract"), Nm, AtM, 0, -1); });
+	DrawLoreMarks29([&](const FVector2D& AtM, const FString& Nm) { One(TEXT("lore"), Nm, AtM, 0, -1); });          // (the list of 2026-12-17, PR 24: the books' and quests' places)
 	{ FVector Ha; if (GetHorseMapAt(Ha)) One(TEXT("horse"), TEXT("your horse"), FVector2D(Ha.X / 100.0, Ha.Y / 100.0), 0, -1); }
 }
 

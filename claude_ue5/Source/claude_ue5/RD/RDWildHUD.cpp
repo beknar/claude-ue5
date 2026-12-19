@@ -219,6 +219,18 @@ void ARDHUD::DrawWildMap(float Sc, const FVector& L, float Yaw)
 	{
 		if (NamedMark(AtM, Nm, 14.f, FLinearColor(1.f, 0.82f, 0.30f, 1.f), FLinearColor(1.f, 0.86f, 0.45f, 1.f))) ContractMarksDrawn15.Add(FString::Printf(TEXT("%.0f|%.0f|%s"), AtM.X, AtM.Y, *Nm));
 	});
+	// (the list of 2026-12-17, PR 24: the places the books read and the quests taken name, a teal ring and its name)
+	Gen->DrawLoreMarks29([&](const FVector2D& AtM, const FString& Nm)
+	{
+		const FVector2D S = ToS(AtM);
+		if (S.X < A.X || S.X > B.X || S.Y < A.Y || S.Y > B.Y) return;
+		const FLinearColor Col(0.30f, 0.95f, 0.85f, 1.f);
+		SoftDot(S, 13.f * Sc, FLinearColor(0.02f, 0.10f, 0.09f, 0.85f)); SoftDot(S, 9.f * Sc, Col); SoftDot(S, 4.f * Sc, FLinearColor(0.02f, 0.10f, 0.09f, 1.f));
+		float Tw, Th; UI.TextSize(Nm, Tw, Th, Small, Sc * 0.9f, ERDType::Label);
+		UI.Text(Nm, FLinearColor(0.f, 0.f, 0.f, 0.75f), S.X - Tw * 0.5f + 1.5f * Sc, S.Y + 13.f * Sc + 3.5f * Sc, Small, Sc * 0.9f, ERDType::Label);
+		UI.Text(Nm, FLinearColor(0.55f, 1.f, 0.92f, 1.f), S.X - Tw * 0.5f, S.Y + 13.f * Sc + 2.f * Sc, Small, Sc * 0.9f, ERDType::Label);
+		LoreMarksDrawn29.Add(FString::Printf(TEXT("%.0f|%.0f|%s"), AtM.X, AtM.Y, *Nm));
+	});
 	// (the list of 2026-11-20's fourteenth phase: each region with a camp cleared, its share reclaimed at its middle)
 	Gen->DrawReclaimShares15([&](const FVector2D& AtM, const FString& Txt)
 	{
@@ -365,9 +377,19 @@ void ARDHUD::DrawWildMinimap(float Sc, const FVector& L, float Yaw)
 		if (!UI.Fit(TEXT("wmap_lookout"), S - FVector2D(Ic), S + FVector2D(Ic), FLinearColor(1.f, 0.86f, 0.62f, 1.f))) SoftDot(S, 5.f * Sc, FLinearColor(1.f, 0.86f, 0.62f, 1.f));
 		++MiniTowersDrawn22;
 	});
+	// (the list of 2026-12-17, PR 24: the books' and quests' places: inside the disc a teal ring, beyond it a dot at its edge the way to it)
+	MiniLoreDrawn29 = 0; MiniLoreEdge29 = 0;
+	Gen->DrawLoreMarks29([&](const FVector2D& AtM, const FString&)
+	{
+		const FVector2D S = ToS(AtM);
+		const FLinearColor Col(0.30f, 0.95f, 0.85f, 1.f);
+		if (FVector2D::Distance(S, C) <= R * 0.86f) { SoftDot(S, 7.f * Sc, Col); SoftDot(S, 3.f * Sc, FLinearColor(0.02f, 0.10f, 0.09f, 1.f)); ++MiniLoreDrawn29; return; }
+		const FVector2D E = C + (S - C).GetSafeNormal() * R * 0.92f;
+		SoftDot(E, 6.f * Sc, Col); ++MiniLoreEdge29;
+	});
 	for (const ARDMonster* Mo : Gen->GetMonsters())
 	{
-		if (!Mo || Mo->IsDead() || Mo->IsAlly()) continue;
+		if (!Mo || Mo->IsDead() || Mo->IsAlly() || Mo->IsBuried29()) continue;          // (PR 21b: not an ambusher hidden)
 		const FVector2D S = ToS(FVector2D(Mo->GetActorLocation().X / 100.0, Mo->GetActorLocation().Y / 100.0));
 		if (FVector2D::Distance(S, C) > R * 0.94f) continue;
 		SoftDot(S, 8.f * Sc, FLinearColor(1.f, 0.16f, 0.1f, Mo->IsAggro() ? 0.45f : 0.2f)); SoftDot(S, 3.8f * Sc, FLinearColor(1.f, 0.16f, 0.1f, Mo->IsAggro() ? 1.f : 0.6f));

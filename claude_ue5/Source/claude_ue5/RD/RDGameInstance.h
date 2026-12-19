@@ -60,6 +60,10 @@ struct FRDCarry
 	/** the list of 2026-11-22's caves, phase 11: the sockets filled (a gear and its stone, side by side) */
 	UPROPERTY(SaveGame, BlueprintReadOnly) TArray<FName> SocketGear16;
 	UPROPERTY(SaveGame, BlueprintReadOnly) TArray<FName> SocketStone16;
+	/** the list of 2026-12-17, PR 23: the wards set, a gear piece's (its item or weapon name -> the rolled ward) and a learned spell's (its
+	 *  name -> the rolled ward); empty in a save made before them, which loads */
+	UPROPERTY(SaveGame, BlueprintReadOnly) TMap<FName, FName> GearWards29;
+	UPROPERTY(SaveGame, BlueprintReadOnly) TMap<FName, FName> SpellWards29;
 	/** the slashes on her found weapons, each with its weapon's item: Things carries a slash as a thing of its own beside the
 	 *  weapon (as it drops at a death), so it goes back on a weapon of that item (by name: a weapon the level cannot give back
 	 *  must not move the others' slashes) */
@@ -285,6 +289,12 @@ public:
 	UPROPERTY(SaveGame, BlueprintReadOnly, Category = "RandomDungeon|List15") TArray<FString> MetPeople15;
 	/** the sixteenth phase: the waystones she has lit (their ids) */
 	UPROPERTY(SaveGame, BlueprintReadOnly, Category = "RandomDungeon|List15") TArray<int32> WaystonesLit15;
+	/** the list of 2026-12-17, PR 24 (RDList29u.cpp): the books she has read (their names), the quests she has taken (their ids: a board's
+	 *  0x20000000 | town x 16 + slot, a wild giver's 0x40000000 | its cell), the caches she has opened (a book's key, under 0x20000000, or a
+	 *  quest's id). An old save loads with none */
+	UPROPERTY(SaveGame, BlueprintReadOnly, Category = "RandomDungeon|List29") TArray<FString> LoreBooks29;
+	UPROPERTY(SaveGame, BlueprintReadOnly, Category = "RandomDungeon|List29") TArray<int32> LoreQuests29;
+	UPROPERTY(SaveGame, BlueprintReadOnly, Category = "RandomDungeon|List29") TArray<int32> LoreCaches29;
 	/** the eighteenth phase: a packaged game's run of the wilds (-RDTownGo=horse, village, cavetower; RDList15q.cpp): its way, its step, when
 	 *  it goes on, and what it carries between its steps (not saved) */
 	FString Go15, Go15Name;

@@ -591,6 +591,11 @@ void ARDDungeonGenerator::ApplySig25()
 				const AActor* A = Cast<AActor>(T);
 				At = A ? A->GetActorLocation() : FVector::ZeroVector;
 				bOn = A && RDL25cInCone(View, At, 150.f); bHid = !A || A->IsHidden();
+				// (the list of 2026-12-17, PR 21b (RDList29y.cpp): an ambusher of the wilds lies hidden under the ground or over her and must go
+				// on thinking to notice her coming: taken as hidden here its tick was switched off (Mode 2), and in round i29i the insect and
+				// the Nun stayed buried with her 7 m off (rises 0, aggro 0). It is ticked by its distance as one shown)
+				if (bHid && E->Kind == ERDSig25::Monster)
+					if (const ARDMonster* Mb = Cast<ARDMonster>(A); Mb && Mb->IsBuried29()) bHid = false;
 				break;
 			}
 			}

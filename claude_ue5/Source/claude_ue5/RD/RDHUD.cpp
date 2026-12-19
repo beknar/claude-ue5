@@ -82,6 +82,9 @@ FName ARDHUD::ItemIcon(FName Item) const
 	// (the list of 2026-12-17, PR 22: a rolled resistance potion its first type's bottle, once its picture is in; else its family's)
 	if (Ix >= 0 && Gen->PotionFamily29(Item) >= 0)
 		if (const FName Pi29 = Gen->PotionIcon29(Item); !Pi29.IsNone() && UI.Has(Pi29)) return Pi29;
+	// (the list of 2026-12-17, PR 23: a rolled ward its first type's rune stone, once its picture is in; else its family's)
+	if (Ix >= 0 && Gen->WardFamily29(Item) >= 0)
+		if (const FName Wi29 = Gen->WardIcon29(Item); !Wi29.IsNone() && UI.Has(Wi29)) return Wi29;
 	return Ix >= 0 ? Gen->Items[Ix].Icon : NAME_None;
 }
 
@@ -734,7 +737,7 @@ void ARDHUD::DrawSummons(float Sc, const FVector2D& StatusA, float W, float Stat
 void ARDHUD::DrawHUD()
 {
 	Super::DrawHUD();
-	TreasureShown15 = false; ContractMarksDrawn15.Reset(); ReclaimSharesDrawn15.Reset();          // (set again by the big map's drawing in this frame: closed, it said a picture was drawn (PR #104's review))
+	TreasureShown15 = false; ContractMarksDrawn15.Reset(); ReclaimSharesDrawn15.Reset(); LoreMarksDrawn29.Reset();          // (set again by the big map's drawing in this frame: closed, it said a picture was drawn (PR #104's review))
 	if (!Canvas) return;
 	if (!Gen) for (TActorIterator<ARDDungeonGenerator> It(GetWorld()); It; ++It) { Gen = *It; break; }
 	if (!Gen) return;
@@ -1110,7 +1113,7 @@ void ARDHUD::GatherPois(TArray<FRDPoi>& Out, const FVector& L, float SenseDistan
 	auto Discovered = [&](const FVector& P) { const uint8* V = Tiles.Find(FIntPoint(FMath::FloorToInt(P.X / TS), FMath::FloorToInt(P.Y / TS))); return V && (*V & 2); };
 	for (const ARDMonster* Mo : Gen->GetMonsters())
 	{
-		if (!Mo || Mo->IsDead() || FVector::Dist2D(Mo->GetActorLocation(), L) > SenseDistance) continue;      // (sensed nearby)
+		if (!Mo || Mo->IsDead() || Mo->IsBuried29() || FVector::Dist2D(Mo->GetActorLocation(), L) > SenseDistance) continue;      // (sensed nearby; PR 21b: not an ambusher hidden)
 		Out.Add({ FVector2D(Mo->GetActorLocation()), IsElite(Mo) ? 1 : 0 });
 	}
 	// (the list of 2026-11-22's caves: the Ring of the Echo's dim pings, beyond the maps' own sensing)
@@ -2180,7 +2183,7 @@ void ARDHUD::DrawInventory(float Sc)
 		case 0: Secs.Add({ TEXT("weapon"), TEXT("WEAPONS AND SPELLS"), true }); Secs.Add({ TEXT("ability"), TEXT("ABILITIES  (ON THE QUICK BAR IF YOU PUT THEM THERE)"), false }); Secs.Add({ TEXT("passive"), TEXT("ABILITIES ALWAYS ON"), false }); Secs.Add({ TEXT("carried"),FString::Printf(TEXT("WEAPONS THE %s CANNOT WIELD"), *Gen->PlayerTitle.ToUpper()), false }); break;
 		case 1: Secs.Add({ TEXT("armour"), TEXT("ARMOUR"), true }); Secs.Add({ TEXT("helmet"), TEXT("HELMET"), false }); Secs.Add({ TEXT("shield"), TEXT("SHIELDS"), false }); Secs.Add({ TEXT("torch"), TEXT("TORCH"), false }); break;
 		case 2: Secs.Add({ TEXT("item"), TEXT("POTIONS AND FOOD"), true }); break;
-		case 3: Secs.Add({ TEXT("component"), TEXT("MATERIALS"), true }); Secs.Add({ TEXT("repair"), TEXT("REPAIR ITEMS"), false }); Secs.Add({ TEXT("recipe"), TEXT("RECIPES  (READ ONE TO LEARN IT)"), false }); break;
+		case 3: Secs.Add({ TEXT("component"), TEXT("MATERIALS"), true }); Secs.Add({ TEXT("repair"), TEXT("REPAIR ITEMS"), false }); Secs.Add({ TEXT("recipe"), TEXT("RECIPES  (READ ONE TO LEARN IT)"), false }); Secs.Add({ TEXT("book"), TEXT("BOOKS  (READ ONE: IT MARKS A PLACE ON YOUR MAP)"), false }); break;
 		default: Secs.Add({ TEXT("slash"), TEXT("SLASHES"), true }); Secs.Add({ TEXT("scroll"), TEXT("SCROLLS  (CAST ONCE, NO MANA)"), false }); Secs.Add({ TEXT("ring"), TEXT("RINGS"), false }); Secs.Add({ TEXT("key"), TEXT("KEYS"), false }); Secs.Add({ TEXT("token"), TEXT("ANGEL TOKENS  (EACH RAISES AN ABILITY A RANK)"), false });
 			Secs.Add({ TEXT("teleport"), TEXT("TELEPORT RINGS"), false }); Secs.Add({ TEXT("tome"), FString::Printf(TEXT("TOMES THE %s CANNOT LEARN"), *Gen->PlayerTitle.ToUpper()), false }); break;
 		}
@@ -2202,6 +2205,7 @@ void ARDHUD::DrawInventory(float Sc)
 		Secs.Add({ TEXT("tome"), FString::Printf(TEXT("TOMES THE %s CANNOT LEARN"), *Gen->PlayerTitle.ToUpper()), false });
 		Secs.Add({ TEXT("component"), TEXT("MATERIALS"), false });
 		Secs.Add({ TEXT("recipe"), TEXT("RECIPES"), false });
+		Secs.Add({ TEXT("book"), TEXT("BOOKS"), false });          // (the list of 2026-12-17, PR 24: books)
 		Secs.Add({ TEXT("carried"), FString::Printf(TEXT("WEAPONS THE %s CANNOT WIELD"), *Gen->PlayerTitle.ToUpper()), false });
 	}
 	TArray<int32> SecOf; TArray<int32> SecCount; SecCount.Init(0, Secs.Num());
@@ -2364,7 +2368,7 @@ void ARDHUD::DrawInventory(float Sc)
 		const FString& Kd = P.Num() > 0 ? P[0] : FString();
 		RowExtra24.Reset();
 		RowBadges29.Reset();
-		if (Kd == TEXT("item") && P.Num() >= 2) RowBadges29 = Gen->PotionBadges29(FName(*P[1]));
+		if ((Kd == TEXT("item") || Kd == TEXT("component")) && P.Num() >= 2) RowBadges29 = Gen->PotionBadges29(FName(*P[1]));          // (PR 23: a ward's too)
 		if (!bRepair && !bRankPick && !bSlashPick && Gen->bQuickSlots && P.Num() >= 2 && (Kd == TEXT("item") || Kd == TEXT("shield") || Kd == TEXT("torch") || Kd == TEXT("armour") || Kd == TEXT("scroll")))
 			if (const int32 Qs24 = Cb->QuickSlotOfItem24(FName(*P[1])); Qs24 >= 0) RowExtra24 = FString::Printf(TEXT("   [%s]"), *URDCombatComponent::SlotLabel(Qs24));
 		if (bRepair)
@@ -2409,6 +2413,7 @@ void ARDHUD::DrawInventory(float Sc)
 			if (P.Num() >= 6 && FCString::Atoi(*P[5]) > 1) Tag += FString::Printf(TEXT("   x %s"), *P[5]);
 			// (its quick slot's number, its slash)
 			if (Gen->bQuickSlots && !Wp.bAlongside) { const int32 Qs = Cb->GetQuickSlots().IndexOfByKey(Wp.Name); Tag += Qs != INDEX_NONE ? FString::Printf(TEXT("   [%s]"), *URDCombatComponent::SlotLabel(Qs)) : FString(TEXT("   OFF THE BAR")); }
+			Tag += Cb->WardWeaponTag29(Wi);          // (the list of 2026-12-17, PR 23: its ward and its roll)
 			const FString Nm = !Wp.Slash.IsNone() ? FString::Printf(TEXT("%s  +  %s"), *Wp.Shown(), *Wp.Slash.ToString()) : Wp.Shown();
 			Row(I, Nm, Tag, Wp.bAlongside ? RDCyan : Gold, Wp.Icon);
 		}
@@ -2432,6 +2437,7 @@ void ARDHUD::DrawInventory(float Sc)
 			FString Tag = P[2] == TEXT("1") ? TEXT("WORN") : TEXT("");
 			if (Full > 0.f) Tag = (Tag.IsEmpty() ? FString() : Tag + TEXT("   ")) + (Left <= 0.f ? FString(TEXT("WORN OUT")) : FString::Printf(TEXT("%.0f / %.0f"), Left, Full));
 			if (P.Num() >= 6) Tag += FString::Printf(TEXT("   x %s"), *P[5]);          // (mistward: copies of it)
+			Tag += Cb->WardTag29(FName(*P[1]), false);          // (the list of 2026-12-17, PR 23: its ward and its roll)
 			Row(I, P[1], Tag, Full > 0.f && Left <= 0.f ? Worn : RDCyan, ItemIcon(FName(*P[1])));
 		}
 		else if (Kd == TEXT("shield") && P.Num() >= 6)
@@ -2453,6 +2459,7 @@ void ARDHUD::DrawInventory(float Sc)
 		}
 		// (mistward: a scroll her hero cannot read is dim, with no use)
 		else if (Kd == TEXT("scroll") && P.Num() >= 4) Row(I, P[1], FString::Printf(TEXT("x %s"), *P[2]) + (P[3] == TEXT("1") ? FString() : FString(TEXT("   CANNOT READ"))), P[3] == TEXT("1") ? RDCyan : Dim, ItemIcon(FName(*P[1])));
+		else if (Kd == TEXT("book") && P.Num() >= 4) Row(I, Gen->ItemShown29(P[1]), P[3] == TEXT("1") ? FString(TEXT("READ")) : FString(TEXT("NEW")), P[3] == TEXT("1") ? Dim : Gold, ItemIcon(FName(*P[1])));          // (the list of 2026-12-17, PR 24: a book, its title)
 		else if (P.Num() >= 3) Row(I, Gen->ItemShown29(P[1]), FString::Printf(TEXT("x %s"), *P[2]), (Kd == TEXT("carried") || Kd == TEXT("component") || Kd == TEXT("tome")) ? Dim : Gold, ItemIcon(FName(*P[1])));
 	}
 	if (Lines.Num() == 0 || LastSec < Secs.Num() - 1) Open(Secs.Num() - 1);       // (the empty always-shown sections after the last row)
@@ -2656,6 +2663,7 @@ void ARDHUD::DrawInventory(float Sc)
 			if (const FRDSlashDef* Sl = Cb->SlashOf(Wi)) Para(FString::Printf(TEXT("%s:  +%.0f %s on every hit;  %s   (T / X takes it off)"), *Sl->Name.ToString(), Sl->Bonus, *Sl->Type.ToLower(), *Sl->Text), RDCyan, Sc * 1.05f);
 			// (the caves' sockets: a weapon's own (PR #118's review: shown only for armour))
 			if (const FString Sw = Cb->SocketWords16(Cb->WeaponGear16(Wi), true); !Sw.IsEmpty()) Para(Sw.TrimStart(), RDInk, Sc);
+			if (const FString Ww29 = Cb->WardWeaponWords29(Wi); !Ww29.IsEmpty()) Para(Ww29.TrimStart(), RDInk, Sc);          // (the list of 2026-12-17, PR 23: its ward slot)
 			if (Gen->bQuickSlots && !Wp.bAlongside)
 			{
 				const int32 Qs = Cb->GetQuickSlots().IndexOfByKey(Wp.Name);
@@ -2672,7 +2680,9 @@ void ARDHUD::DrawInventory(float Sc)
 			const int32 Ix = Gen->FindItem(FName(*Sel[1]));
 			// (the list of 2026-12-17, PR 22: a rolled resistance potion's types and shares)
 			if (Ix >= 0 && Gen->PotionFamily29(FName(*Sel[1])) >= 0) Para(Gen->PotionWords29(FName(*Sel[1])), RDInk, Sc * 1.1f);
-			else if (Ix >= 0) Para(DescribeItem(Gen->Items[Ix]) + (Gen->GetPlayerCombat() ? Gen->GetPlayerCombat()->SocketWords16(Gen->Items[Ix].Name) : FString()), RDInk, Sc * 1.1f);          // (the caves' sockets)
+			else if (Ix >= 0 && Gen->WardFamily29(FName(*Sel[1])) >= 0) Para(Gen->WardWords29(FName(*Sel[1])), RDInk, Sc * 1.1f);          // (the list of 2026-12-17, PR 23: a ward's types and shares)
+			else if (Ix >= 0 && Gen->IsBook29(FName(*Sel[1]))) Para(Gen->LorePage29(FName(*Sel[1])), RDInk, Sc * 1.1f);          // (the list of 2026-12-17, PR 24: a book's pages)
+			else if (Ix >= 0) Para(DescribeItem(Gen->Items[Ix]) + (Gen->GetPlayerCombat() ? Gen->GetPlayerCombat()->SocketWords16(Gen->Items[Ix].Name) + Gen->GetPlayerCombat()->WardItemWords29(Gen->Items[Ix].Name) : FString()), RDInk, Sc * 1.1f);          // (the caves' sockets; PR 23's ward slot)
 			Ry += 6.f * Sc;
 			const FString Use = bPad ? TEXT("A") : TEXT("Enter");
 			if (Sel[0] == TEXT("item")) Para(Use + TEXT("  use it"), Gold, Sc * 1.05f);

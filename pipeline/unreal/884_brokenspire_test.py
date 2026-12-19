@@ -43,6 +43,9 @@ Steps (plan, comma separated):
   storage9, start9, backspace9, time9, noshield9, sky9, crops9   the list of 2026-11-08b (docs/improvements9.txt, 899): the
             storage's stacks and held store, the gamepad's Escape menu, Backspace held, rd.TimeSpeed / rd.GameSpeed, the
             Warrior's start with no shield, the sky's edges' pictures, the farms' thirteen crops and the crop under the minimap
+  lore29    (the list of 2026-12-17, PR 24: 979 lore, RD/RDList29u.cpp, rd.Lore29) books, quests and references in Brokenspire: the
+            temple's, the library's and the store's books over ten days, taken, bought, read (placed and marked); the board's lore
+            notice taken (marked, in the quest window); the role lines' references; rd.Lore29 0 none of them
 Writes SourceArt/brokenspire/test_<tag>.json and logs "BSTEST done | <tag> | ok / FAILED | ...". Args: plan tag"""
 import unreal, sys, json, math, os, time
 __keep__ = True
@@ -28811,6 +28814,162 @@ def step_dusk29():
     if "error" in res: failed.insert(0, "error")
     step_result("dusk29", not failed, failed=failed, **res)
 STEPS.update({"dusk29": step_dusk29})
+
+
+def lore29_ready():
+    g = G["gen"]
+    return len(g.get_editor_property("lore29_books")) > 0 and len(g.get_editor_property("lore29_text")) > 0
+
+
+def step_lore29():
+    """the list of 2026-12-17, PR 24 (RD/RDList29u.cpp, 979 lore, rd.Lore29): books, quests and references in the cities. In Brokenspire,
+    the json's chances at 1 for the step (TestSetLoreNum29, put back after):
+    - the temple's alms shelf, the library and the store each offer a book on each of 10 days (TestLoreTownBooks29), every one a Book
+      FindItem takes, the temple's a pilgrim's ("any"), the store's a gatherer's; with the chances at 0, none;
+    - the temple's panel has "lorebook29": taken, the book in her inventory and the line gone until the next day; the store's "buy" line of
+      a book bought (its price taken, the book carried); a library keeper's (a Monk's or a Scholar's talk) taken, where the town has one;
+    - a book read in the town (through the inventory's use): recorded, placed (GetLoreBook29), its key among the map's marks;
+    - the board offers a lore notice ("lore29"): taken from the panel, the board says taken, the quest window holds "lore29:<id>", its place
+      among the marks;
+    - the role lines: the Innkeeper's, the Guard's and the Townsfolk's pools hold the references (TestLoreRoleLines29); with rd.Lore29 0
+      none, and the board, the temple and the store offer no lore line"""
+    g = G["gen"]; res = {}; quiet(True); conds = {}
+    c = cb(); olds = {}; given = []
+    try:
+        if not lore29_ready(): raise RuntimeError("no lore tables on this map: run 979 lore")
+        g.test_forget_lore29()
+        for k in ("temple_chance", "library_chance", "shop_chance", "shop_books"): olds[k] = g.test_set_lore_num29(k, 1.0)
+        g.add_gold(5000, "the test")
+        # ---- the town's draws over ten days
+        subj = {str(n): s for n, s in zip(g.get_editor_property("lore29_books"), g.get_editor_property("lore29_subjects"))}
+        draws = {}
+        for kind in ("temple", "library", "shop"):
+            ls = [str(l).split("|") for l in g.test_lore_town_books29(kind, 10)]
+            draws[kind] = {"n": len(ls), "days": len({l[0] for l in ls}), "found": sum(1 for l in ls if l[4] == "1"),
+                           "subjects": sorted({subj.get(l[2].split("#")[0], "?") for l in ls}), "some": [l[3] for l in ls[:3]]}
+        res["draws"] = draws
+        conds["draws_every_day"] = all(d["days"] == 10 and d["found"] == d["n"] for d in draws.values())
+        conds["temple_pilgrims"] = draws["temple"]["subjects"] == ["any"] or draws["temple"]["subjects"]
+        conds["shop_gatherers"] = "any" not in draws["shop"]["subjects"] or draws["shop"]["subjects"]
+        for k in ("temple_chance", "library_chance", "shop_chance"): g.test_set_lore_num29(k, 0.0)
+        res["draws_at_0"] = {kind: len(g.test_lore_town_books29(kind, 10)) for kind in ("temple", "library", "shop")}
+        conds["draws_none_at_0"] = all(v == 0 for v in res["draws_at_0"].values())
+        for k in ("temple_chance", "library_chance", "shop_chance"): g.test_set_lore_num29(k, 1.0)
+        # ---- the temple's alms shelf
+        g.open_town_panel("temple", -1); yield from rwait(0.3)
+        i = line_of("lorebook29"); tp = {"line": panel()[i] if i >= 0 else None}
+        if i >= 0:
+            inv0 = {str(l) for l in c.get_all_inventory_lines()}
+            tp["took"] = g.activate_town_entry(i); yield from rwait(0.2)
+            new = [str(l).split("|") for l in c.get_all_inventory_lines() if str(l) not in inv0 and str(l).startswith("book|")]
+            tp["book"] = new[0][1] if new else None
+            if tp["book"]: given.append(tp["book"])
+            g.close_town_panel(); yield from rwait(0.2); g.open_town_panel("temple", -1); yield from rwait(0.3)
+            tp["again"] = line_of("lorebook29") >= 0
+            shot("lore29_temple", "1280x720"); yield from rwait(1.0)
+        g.close_town_panel(); yield from rwait(0.2)
+        res["temple"] = tp
+        conds["temple_book"] = bool(tp.get("took")) and bool(tp.get("book")) and tp.get("again") is False
+        # ---- the store
+        g.open_town_panel("store", -1); yield from rwait(0.3)
+        books = [str(l).split("|") for l in g.test_lore_town_books29("shop", 0)]          # (today's)
+        st = {}
+        buys = [(j, p) for j, p in enumerate(panel()) if p[0] == "buy" and any(p[1] == b[3] for b in books)]
+        st["lines"] = [p[1] for _, p in buys]
+        if buys:
+            j, p = buys[0]; g0 = gold()
+            inv0 = {str(l) for l in c.get_all_inventory_lines()}
+            st["ok"] = g.activate_town_entry(j); yield from rwait(0.2)
+            st["gold"] = gold() - g0
+            new = [str(l).split("|") for l in c.get_all_inventory_lines() if str(l) not in inv0 and str(l).startswith("book|")]
+            st["book"] = new[0][1] if new else None
+            if st["book"]: given.append(st["book"])
+            shot("lore29_store", "1280x720"); yield from rwait(1.0)
+        g.close_town_panel(); yield from rwait(0.2)
+        res["store"] = st
+        conds["store_sells"] = bool(st.get("ok")) and st.get("gold", 0) < 0 and bool(st.get("book"))
+        # ---- the library: a Monk's or a Scholar's talk
+        lib = {}
+        keeper = next((f for f in folk() if f["role"] in ("Monk", "Scholar")), None)
+        if keeper:
+            g.open_town_panel("talk", keeper["i"]); yield from rwait(0.3)
+            j = line_of("lorebook29"); lib["who"] = keeper["role"]; lib["line"] = panel()[j] if j >= 0 else None
+            if j >= 0:
+                inv0 = {str(l) for l in c.get_all_inventory_lines()}
+                lib["took"] = g.activate_town_entry(j); yield from rwait(0.2)
+                new = [str(l).split("|") for l in c.get_all_inventory_lines() if str(l) not in inv0 and str(l).startswith("book|")]
+                lib["book"] = new[0][1] if new else None
+                if lib["book"]: given.append(lib["book"])
+            g.close_town_panel(); yield from rwait(0.2)
+        res["library"] = lib
+        conds["library_book"] = (bool(lib.get("took")) and bool(lib.get("book"))) if keeper else "NOT MEASURED (no Monk or Scholar in this town)"
+        # ---- a book read in the town: recorded, placed, marked
+        bk = tp.get("book") or st.get("book")
+        if bk:
+            rd_ = {"used": g.test_read_book29(bk), "message": str(c.get_editor_property("message"))}
+            rd_["book"] = str(g.get_lore_book29(bk)).split("|")
+            rd_["marks"] = [str(l).split("|") for l in g.get_lore_marks29()]
+            res["read"] = rd_
+            b_ = rd_["book"]
+            conds["read_placed_marked"] = rd_["used"] and len(b_) >= 14 and b_[5] == "1" and b_[11] == "1" and any(m[0] == b_[0] for m in rd_["marks"])
+        else: conds["read_placed_marked"] = False
+        # ---- the board
+        g.open_town_panel("board", -1); yield from rwait(0.3)
+        bd = {"lines": [p for p in panel() if p[0] == "lore29"], "board": [str(l) for l in g.get_lore_board29()]}
+        j = line_of("lore29")
+        if j >= 0:
+            bd["took"] = g.activate_town_entry(j); yield from rwait(0.2)
+            bd["after"] = [str(l).split("|") for l in g.get_lore_board29()]
+            bd["quests"] = [str(l) for l in g.get_quest_lines() if str(l).startswith("lore29:")]
+            bd["marks"] = [str(l).split("|") for l in g.get_lore_marks29()]
+            shot("lore29_board", "1280x720"); yield from rwait(1.0)
+        g.close_town_panel(); yield from rwait(0.2)
+        res["board"] = bd
+        taken = [a for a in bd.get("after", []) if len(a) > 2 and a[2] == "taken"]
+        conds["board_offers"] = len(bd["lines"]) >= 1
+        conds["board_taken"] = bool(bd.get("took")) and len(taken) == 1 and any(q.startswith(f"lore29:{taken[0][1]}|") for q in bd.get("quests", [])) \
+            and any(m[0] == taken[0][1] for m in bd.get("marks", [])) if taken else False
+        # ---- the references
+        roles = {}
+        for nm, role in (("Innkeeper", unreal.RDTownRole.INNKEEPER), ("Guard", unreal.RDTownRole.GUARD), ("Townsfolk", unreal.RDTownRole.TOWNSFOLK)):
+            ls = [str(l) for l in g.test_lore_role_lines29(role)]
+            roles[nm] = {"n": int(ls[0].split("|")[1]), "pool": int(ls[0].split("|")[2]), "some": ls[1:3]}
+        res["roles"] = roles
+        conds["references"] = all(r["n"] >= 2 for r in roles.values())
+        # ---- rd.Lore29 0
+        q27_cvar("rd.Lore29", 0); yield from rwait(0.2)
+        off = {"roles": {nm: int(str(g.test_lore_role_lines29(role)[0]).split("|")[1]) for nm, role in
+                         (("Innkeeper", unreal.RDTownRole.INNKEEPER), ("Guard", unreal.RDTownRole.GUARD))}}
+        lines = {}
+        for pn in ("board", "temple", "store"):
+            g.open_town_panel(pn, -1); yield from rwait(0.3)
+            lines[pn] = [p[1] for p in panel() if p[0] in ("lore29", "lorebook29") or (p[0] == "buy" and any(p[1] == b[3] for b in books))]
+            g.close_town_panel(); yield from rwait(0.2)
+        off["lines"] = lines; off["marks"] = len(g.get_lore_marks29())
+        res["off"] = off
+        conds["off_none"] = all(v == 0 for v in off["roles"].values()) and not any(lines.values()) and off["marks"] == 0
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        try: q27_cvar("rd.Lore29", 1); g.close_town_panel()
+        except Exception: pass
+        try:
+            for k, v in olds.items():
+                if v >= 0: g.test_set_lore_num29(k, v)
+            c_ = cb()
+            for b in given:
+                if c_: c_.remove_item(b, c_.get_item_count(b))
+            g.test_forget_lore29()
+        except Exception: pass
+        quiet(False)
+    conds["no_error"] = "error" not in res
+    res["failed"] = [k for k, v in conds.items() if v is not True and not (isinstance(v, str) and v.startswith("NOT MEASURED"))]
+    res["conds"] = conds
+    step_result("lore29", not res["failed"], **res)
+
+
+STEPS.update({"lore29": step_lore29})
 def l29g_frames():
     """the recorder's frames, by walker: its kind, its modes, and its points (frame, game s, x, y, z) in frame order"""
     out = {}

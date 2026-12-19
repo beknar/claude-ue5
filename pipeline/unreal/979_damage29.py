@@ -94,6 +94,37 @@ Run order:
   potion29_<type>.png a bottle a type, potion29c_<name>.png a component) imported as T_RDM4_<key> and put in every map's UIArt; the
   components given theirs (a rolled potion takes its first type's bottle in the HUD, the families keep their like's picture as a
   fallback). Those not in the folder are said NOT DONE. Run after `potions`.
+- `wards` (PR 23): SourceArt/list29/wards29.json on every map of the game (its "maps"):
+  - the six families (Ward Rune, Twin Rune, Volatile Rune: set into a weapon or a set of armour; Ward Glyph, Twin Glyph, Volatile Glyph:
+    bound to a learned spell), the Rune Blank and the twelve essences (one a type), each a component copied from its like (Frostleaf),
+    weight 0, no tiers;
+  - each family's recipe item ("<family> Recipe", teaching it, weight 0; the runes' the recipe_item picture, the glyphs' recipe_scroll)
+    and its recipe: a blank and an essence, a Twin a second essence, a Volatile one of the potions' volatile herbs; the runes at the anvil,
+    the glyphs at the librarian's table where the map has tables (bTables14), else at the anvil;
+  - the generator's tables: Wards29Families, Wards29Essences (an essence's type), Wards29Blank, Wards29Recipes and the numbers (the range
+    at tiers 1 and 30, the cap, the volatile raise, the finds' chances). The terrain's types, the anywhere types, the opposites and the
+    volatile herbs are the potions' tables: run it after `potions` (it asserts them on each map).
+  An earlier run's are taken out first, by name; each map is read back. Every one of them is out of every draw of the dungeons and towns
+  by its name (CaveItemAllowed16, RecipeOfTier14), whatever their weights. Run order: after `979 potions` (the same chain).
+- `wards_icons <dir>` (PR 23): the pictures of SourceArt/list29/art29_wards.json (rdm4_ui_gen.py / rdm4_ui_cut.py --export <dir>:
+  ward29_<type>.png a rune stone a type, ward29c_<name>.png the blank and each essence) imported as T_RDM4_<key> and put in every map's
+  UIArt; the blank and the essences given theirs (a rolled ward takes its first type's stone in the HUD, the families keep their like's
+  picture as a fallback). Those not in the folder are said NOT DONE. Run after `wards`.
+- `rewards` (PR 25, C++ RD/RDList29v.cpp: rd.Rewards29, rd.Rewards29Share): SourceArt/list29/rewards29.json on brokenspire (its "maps":
+  the wilds are only there) as the generator's Rewards29 lines: the new things' worth by kind ("worth|potion=..,ward=..,..."), the
+  terrain's and the tiers' factors ("mod|terrain=..,tier1=..,tier30=.."), and a line a source ("source|<quest|traveller|story|encounter|
+  poi|place|contract>|share=..,replaces=gold|thing,keep=..,count=..,potions=..,wards=..,recipes=.."). It asserts the potions' and the
+  wards' tables are on the map (it draws through their finds); saved, the map loaded again and its lines read back. Run order: after
+  `979 potions` and `979 wards`; again after either.
+- `lore` (PR 24): SourceArt/list29/lore29.json on every map of its "maps":
+  - the books' kinds, items of kind Book (weight 0: drawn only by their own rules: the dungeons' shelves, the temples' alms shelf, the
+    libraries, the stores; a book's name is "<kind>#<seed>"), their picture the json's (the first tome's where the map has none);
+  - the generator's Lore29Books, Lore29Subjects, Lore29Text (each key's alternatives joined by "||") and Lore29Num;
+  - where the map has role lines (brokenspire): the references, one RoleLines entry a role of the json's, its ExceptTown "lore29,Heaven"
+    (the mark an earlier run's are taken out by; Heaven's people say none); each role checked against ERDTownRole.
+  Each map is read back, then loaded again after its save and read back. It reads the potions' and the wards' tables (asserted on each
+  map). Run order: after `979 potions` and `979 wards`, and after every stage that writes the role lines (`914 lines`, `882`, the cities'
+  stages, `967 lines`), which would take the references out.
 - `bluntclips` (PR 18): every hero's blunt clips (blender_numpy/blunt29_clips.py through tripo_build.py, one run a hero: its
   docstring) imported onto her skeleton and put on the blunt weapons' fits on random_dungeonmagic_level5 and every map of the game:
   - the clips: claude_ue5/SourceArt/list29/blunt29_clips/<tag>/ (the Warrior's, the Warlock's and the Mage's FBX as 855 and 918
@@ -110,7 +141,8 @@ Run order:
   - a hero with no clips in the json, a hero not on a map, a fit with no frame: said in the report.
   Run order: the six heroes' Blender runs first; then after 979 blunt (which copies the fits from their likes again: run bluntclips
   after every 979 blunt); then 858, 910, 905, 945 items and 979 types as for blunt (910 copies the fits into the bands).
-C++ first (RDList29m.cpp: rd.Types29, rd.Types29Log; RDList29n.cpp: rd.Resist29, rd.Resist29Log; RDList29s.cpp: rd.Potions29).
+C++ first (RDList29m.cpp: rd.Types29, rd.Types29Log; RDList29n.cpp: rd.Resist29, rd.Resist29Log; RDList29s.cpp: rd.Potions29;
+RDList29t.cpp: rd.Wards29; RDList29u.cpp: rd.Lore29; RDList29v.cpp: rd.Rewards29).
 - `balance` (PR 16): the balance check's ease, from SourceArt/list29/balance29.json's "trial" (written by 868 balance29: each hero against
   each sampled game tier's pack with list 29's damage switches off and on). A tier whose fights' summed length grew more than the trial's
   limit (1.25) is named; the share of her damage its resistances took is read from the lengths (s = 1 - 1 / ratio), and its kinds (the
@@ -123,9 +155,9 @@ C++ first (RDList29m.cpp: rd.Types29, rd.Types29Log; RDList29n.cpp: rd.Resist29,
   - `979 balance undo`: "applied" false (the ease kept as a record), then `resist` on every map: the resistances as PR 15 made them.
   Then 868 balance29 again: the named tiers within the limit. Run order: after 979 resist and its chain (910, 935, 945 level copy the
   kinds' Resists29: run them after apply as after resist).
-Args: [spells,types,resist,blunt,bluntclips,potions,potions_icons <dir>,balance [apply|undo]] [<map> ...]   (no argument: spells,types
-on every map of the game; resist, blunt, bluntclips, potions, potions_icons and balance only when named; blunt's and bluntclips' maps:
-random_dungeonmagic_level5 and the game's)"""
+Args: [spells,types,resist,blunt,bluntclips,potions,potions_icons <dir>,wards,wards_icons <dir>,lore,rewards,balance [apply|undo]]
+[<map> ...]   (no argument: spells,types on every map of the game; resist, blunt, bluntclips, potions, potions_icons, wards, wards_icons,
+lore, rewards and balance only when named; blunt's and bluntclips' maps: random_dungeonmagic_level5 and the game's)"""
 import os, sys, json, re, gc, unreal
 MAPS = "/Game/RandomDungeon/Maps/"
 GAME_MAPS = ["brokenspire", "mistward_castle", "vel_morrath", "war_engine", "sewers", "kethrys_spire", "heaven_fortress", "caves", "martial_arts"]
@@ -143,6 +175,9 @@ if POTION_DIR: PARTS = [p for p in PARTS if p != POTION_DIR]
 # (979 balance apply / undo: words of the balance part)
 BAL_APPLY, BAL_UNDO = "apply" in PARTS, "undo" in PARTS
 PARTS = [p for p in PARTS if p not in ("apply", "undo")]
+# (979 wards_icons <dir>: likewise)
+WARD_DIR = next((ARGS[i + 1] for i, a in enumerate(ARGS) if "wards_icons" in a.split(",") and i + 1 < len(ARGS)), None)
+if WARD_DIR: PARTS = [p for p in PARTS if p != WARD_DIR]
 REPORT = []
 TYPES = ["Slash", "Pierce", "Blunt", "Fire", "Cold", "Lightning", "Wind", "Shadow", "Necrotic", "Radiant", "Force", "Psychic"]
 
@@ -1000,7 +1035,7 @@ def blunt():
 
 
 # ---------------------------------------------------------------- PR 22: resistance potions
-PJ = json.load(open(os.path.join(SA, "list29", "potions29.json"), encoding="utf-8")) if ("potions" in PARTS or "potions_icons" in PARTS) else None
+PJ = json.load(open(os.path.join(SA, "list29", "potions29.json"), encoding="utf-8")) if ("potions" in PARTS or "potions_icons" in PARTS or "wards" in PARTS) else None
 PA = json.load(open(os.path.join(SA, "list29", "art29_potions.json"), encoding="utf-8")) if "potions_icons" in PARTS else None
 
 
@@ -1282,6 +1317,266 @@ def bluntclips():
     for m in BLUNT_ONLY: each(bluntclips_items(B, rows, clips, hand_frames, m), "bluntclips", [m])
 
 
+# ---- PR 23: the wards
+WJ = json.load(open(os.path.join(SA, "list29", "wards29.json"), encoding="utf-8")) if ("wards" in PARTS or "wards_icons" in PARTS) else None
+WA = json.load(open(os.path.join(SA, "list29", "art29_wards.json"), encoding="utf-8")) if "wards_icons" in PARTS else None
+
+
+def ward_names():
+    fams = [f["name"] for f in WJ["families"]]
+    ess = [e["name"] for e in WJ["essences"]]
+    blank = WJ["blank"]["name"]
+    recs = [f + WJ["recipe_item"]["suffix"] for f in fams]
+    return fams, ess, blank, recs
+
+
+def wards(g):
+    fams, ess, blank, recs = ward_names()
+    assert len(fams) == 6 and [f["slot"] for f in WJ["families"]] == ["gear"] * 3 + ["spell"] * 3, ("979 wards: six families, the runes first", fams)
+    assert sorted(e["type"] for e in WJ["essences"]) == sorted(TYPES), ("979 wards: one essence a type", [e["type"] for e in WJ["essences"]])
+    # (the potions' tables it reads: the terrain, the anywhere types, the opposites and the volatile herbs)
+    vol = [str(k) for k, v in g.get_editor_property("potions29_components").items() if str(v).lower() == "volatile"]
+    assert vol and len(g.get_editor_property("potions29_terrain")) > 0 and str(g.get_editor_property("potions29_anywhere")), \
+        ("979 wards: run 979 potions on this map first (its terrain, anywhere types and volatile herbs)", vol)
+    mine = set(fams) | set(ess) | {blank} | set(recs)
+    its = [i for i in g.get_editor_property("items") if str(i.get_editor_property("name")) not in mine]
+    by = {str(i.get_editor_property("name")): i for i in its}
+    comp = next((i for i in its if i.get_editor_property("kind") == unreal.RDItemKind.COMPONENT), None)
+    borrowed = []
+    def copy_of(like, what):
+        src = by.get(like)
+        if src is None: src = comp; borrowed.append(f"{what} (no {like})")
+        assert src is not None, ("979 wards: no item like", like, "nor any component on this map")
+        d = unreal.RDItemDef(); d.import_text(src.export_text()); return d
+    def plain(d, name, looks):
+        for fld, v in (("name", name), ("kind", unreal.RDItemKind.COMPONENT), ("amount", 0.0), ("seconds", 0.0), ("weight", 0.0), ("tiers", []),
+                       ("looks", looks), ("buff_kind", unreal.Name("None")), ("buff_amount", 0.0), ("buff_seconds", 0.0),
+                       ("teaches", unreal.Name("None")), ("spell", unreal.Name("None"))):
+            d.set_editor_property(fld, v)
+        return d
+    art = {str(k) for k in g.get_editor_property("ui_art").keys()}
+    added = []
+    for Fm in WJ["families"]:
+        added.append(plain(copy_of(Fm["like"], Fm["name"]), Fm["name"], Fm["looks"]))
+    for X in [WJ["blank"]] + WJ["essences"]:
+        d = plain(copy_of(X["like"], X["name"]), X["name"], X["looks"])
+        k = "ward29c_" + X["name"].lower().replace(" ", "_")
+        if k in art: d.set_editor_property("icon", unreal.Name(k))
+        added.append(d)
+    RI = WJ["recipe_item"]
+    for Fm in WJ["families"]:
+        f = Fm["name"]; spell = Fm["slot"] == "spell"
+        r = unreal.RDItemDef()
+        for fld, v in (("name", f + RI["suffix"]), ("kind", unreal.RDItemKind.RECIPE), ("amount", 0.0), ("seconds", 0.0), ("weight", float(RI["weight"])),
+                       ("tiers", []), ("icon", unreal.Name(RI["icons"][Fm["slot"]])), ("teaches", unreal.Name(f)),
+                       ("looks", f"a recipe for the {f.lower()}: " + ("inked at a librarian's table" if spell else "cut at an anvil"))):
+            r.set_editor_property(fld, v)
+        added.append(r)
+    g.set_editor_property("items", its + added)
+    # (the recipes: an earlier run's taken out; the glyphs at the librarian's table where the map has tables)
+    tables = bool(g.get_editor_property("tables14"))
+    slot = {Fm["name"]: Fm["slot"] for Fm in WJ["families"]}
+    recs_ = [r for r in g.get_editor_property("recipes") if str(r.get_editor_property("item")) not in set(fams)]
+    for X in WJ["recipes"]:
+        rc = unreal.RDRecipe(); rc.set_editor_property("item", unreal.Name(X["item"])); rc.set_editor_property("tier", 0)
+        rc.set_editor_property("station", unreal.Name("Librarian" if tables and slot[X["item"]] == "spell" else "None"))
+        ps = []
+        for lb, any_of, n in X["parts"]:
+            names = ess if any_of == "@essences" else [blank] if any_of == "@blank" else vol if any_of == "@volatile" else list(any_of)
+            pt = unreal.RDRecipePart(); pt.set_editor_property("label", lb); pt.set_editor_property("any_of", [unreal.Name(a) for a in names]); pt.set_editor_property("count", int(n))
+            ps.append(pt)
+        rc.set_editor_property("parts", ps); recs_.append(rc)
+    g.set_editor_property("recipes", recs_)
+    fd = WJ["finds"]; rg = WJ["range"]
+    for fld, v in (("wards29_families", [unreal.Name(f) for f in fams]), ("wards29_essences", {e["name"]: e["type"] for e in WJ["essences"]}),
+                   ("wards29_blank", unreal.Name(blank)), ("wards29_recipes", [unreal.Name(r) for r in recs]),
+                   ("wards29_lo1", float(rg["lo"][0])), ("wards29_lo30", float(rg["lo"][1])), ("wards29_hi1", float(rg["hi"][0])), ("wards29_hi30", float(rg["hi"][1])),
+                   ("wards29_cap", float(WJ["cap"])), ("wards29_volatile_raise", float(WJ["volatile_raise"])),
+                   ("wards29_box_chance", float(fd["box_chance"])), ("wards29_box_ward", float(fd["box_ward"])), ("wards29_spell_share", float(fd["spell_share"])),
+                   ("wards29_blank_share", float(fd["blank_share"])), ("wards29_recipe_chance", float(fd["recipe_chance"])),
+                   ("wards29_herb_chance", float(fd["herb_chance"])), ("wards29_biome_bias", float(fd["biome_bias"])),
+                   ("wards29_family_weights", unreal.Vector(*[float(x) for x in fd["family_weights"]]))):
+        g.set_editor_property(fld, v)
+    # (read back)
+    have = {str(i.get_editor_property("name")) for i in g.get_editor_property("items")}
+    lost = sorted(n for n in mine if n not in have)
+    rk = {str(r.get_editor_property("item")): str(r.get_editor_property("station")) for r in g.get_editor_property("recipes") if str(r.get_editor_property("item")) in set(fams)}
+    assert not lost and sorted(rk) == sorted(fams), ("979 wards: read back", lost, rk)
+    assert [str(x) for x in g.get_editor_property("wards29_families")] == fams and len(g.get_editor_property("wards29_essences")) == len(ess)
+    assert str(g.get_editor_property("wards29_blank")) == blank and len(g.get_editor_property("wards29_recipes")) == len(recs)
+    return (f"{len(fams)} families, the blank, {len(ess)} essences, {len(recs)} recipe items and recipes (glyphs at "
+            + ("the librarian's table" if tables else "the anvil") + f"), {len(vol)} volatile herbs of the potions'"
+            + (f"; copied from another of their kind: {borrowed}" if borrowed else ""))
+
+
+def wards_reread(g):
+    """each map loaded again after its save: the families, essences, recipes and tables are there"""
+    fams, ess, blank, recs = ward_names()
+    have = {str(i.get_editor_property("name")) for i in g.get_editor_property("items")}
+    lost = sorted(n for n in set(fams) | set(ess) | {blank} | set(recs) if n not in have)
+    rk = sorted(str(r.get_editor_property("item")) for r in g.get_editor_property("recipes") if str(r.get_editor_property("item")) in set(fams))
+    ok = not lost and rk == sorted(fams) and [str(x) for x in g.get_editor_property("wards29_families")] == fams
+    WARD_REREAD.append(ok)
+    return "kept" if ok else f"LOST after its save: {lost}, recipes {rk}"
+
+
+WARD_REREAD = []
+
+
+def wards_icons(folder):
+    assert folder and os.path.isdir(folder), ("979 wards_icons <dir>: the folder of rdm4_ui_cut.py --export's pictures", folder)
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from ui_tex import ui_texture
+    keys = sorted({e["name"] for e in WA["elements"]})
+    assert sorted(WA["types"]) == sorted(TYPES) and all(k in keys for k in list(WA["types"].values()) + list(WA["icons"].values())), "979 wards_icons: the json's keys"
+    tex = {k: ui_texture(os.path.join(folder, f"{k}.png"), "/Game/RandomDungeon/UI", f"T_RDM4_{k}") for k in keys if os.path.exists(os.path.join(folder, f"{k}.png"))}
+    not_done = [k for k in keys if k not in tex]
+    def fn(g):
+        ua = g.get_editor_property("ui_art")
+        for k, t in tex.items():
+            a = unreal.RDUIArt(); a.set_editor_property("texture", t)
+            a.set_editor_property("border", unreal.Vector4(0, 0, 0, 0)); a.set_editor_property("inner", unreal.Vector4(0, 0, 1, 1))
+            ua[unreal.Name(k)] = a
+        g.set_editor_property("ui_art", ua)
+        its = list(g.get_editor_property("items")); n = 0
+        for i in its:
+            k = WA["icons"].get(str(i.get_editor_property("name")))
+            if k and k in tex: i.set_editor_property("icon", unreal.Name(k)); n += 1
+        g.set_editor_property("items", its)
+        # (read back: the pictures in the UIArt)
+        got = {str(k) for k in g.get_editor_property("ui_art").keys()}
+        assert all(k in got for k in tex), ("979 wards_icons: read back", [k for k in tex if k not in got])
+        return f"{len(tex)} pictures, {n} of the blank and essences given theirs"
+    each(fn, "wards_icons", [m for m in ONLY if m in WJ["maps"]])
+    REPORT.append("979 wards_icons: " + (f"NOT DONE for {len(not_done)}: {', '.join(not_done)}" if not_done else f"all {len(keys)} pictures"))
+
+
+# ---------------------------------------------------------------- PR 25: the wilds' rewards varied with the new things
+RWJ = json.load(open(os.path.join(SA, "list29", "rewards29.json"), encoding="utf-8")) if "rewards" in PARTS else None
+REWARD_SOURCES = ["quest", "traveller", "story", "encounter", "poi", "place", "contract"]
+REWARD_KINDS = ["potion", "ward", "component", "essence", "blank", "recipe"]
+REWARD_REREAD = []
+
+
+def reward_lines():
+    """the json as the generator's Rewards29 lines (RDList29v.cpp's RDL29vParse reads them)"""
+    def n(v): return f"{float(v):g}"
+    out = ["worth|" + ",".join(f"{k}={n(RWJ['worth'][k])}" for k in REWARD_KINDS),
+           f"mod|terrain={n(RWJ['terrain_mul'])},tier1={n(RWJ['tier_mul'][0])},tier30={n(RWJ['tier_mul'][1])}"]
+    for s in RWJ["sources"]:
+        m = s["mix"]
+        out.append(f"source|{s['source']}|share={n(s['share'])},replaces={s['replaces']},keep={n(s['keep'])},count={int(s['count'])},"
+                   f"potions={n(m['potions'])},wards={n(m['wards'])},recipes={n(m['recipes'])}")
+    return out
+
+
+def rewards(g):
+    srcs = [s["source"] for s in RWJ["sources"]]
+    assert sorted(srcs) == sorted(REWARD_SOURCES), ("979 rewards: one line a source", srcs)
+    assert sorted(RWJ["worth"]) == sorted(REWARD_KINDS), ("979 rewards: a worth a kind", sorted(RWJ["worth"]))
+    for s in RWJ["sources"]:
+        assert s["replaces"] in ("gold", "thing") and 0.0 <= float(s["share"]) <= 1.0 and 0.0 <= float(s["keep"]) <= 1.0 and 1 <= int(s["count"]) <= 4, ("979 rewards: a source's numbers", s)
+        assert sum(float(v) for v in s["mix"].values()) > 0 and sorted(s["mix"]) == ["potions", "recipes", "wards"], ("979 rewards: a source's mix", s)
+    # (it draws through the potions' and the wards' finds: their tables must be on the map)
+    assert [str(x) for x in g.get_editor_property("potions29_families")] and len(g.get_editor_property("potions29_terrain")) > 0, \
+        "979 rewards: run 979 potions on this map first"
+    assert [str(x) for x in g.get_editor_property("wards29_families")] and str(g.get_editor_property("wards29_blank")) not in ("", "None"), \
+        "979 rewards: run 979 wards on this map first"
+    L = reward_lines()
+    g.set_editor_property("rewards29", L)
+    got = [str(x) for x in g.get_editor_property("rewards29")]
+    assert got == L, ("979 rewards: read back", got)
+    top = max(float(s["share"]) for s in RWJ["sources"]) * float(RWJ["terrain_mul"]) * max(float(x) for x in RWJ["tier_mul"])
+    return (f"{len(srcs)} sources ({', '.join(srcs)}), the worth of {len(RWJ['worth'])} kinds, the terrain x{RWJ['terrain_mul']}, the tiers "
+            f"x{RWJ['tier_mul'][0]} to x{RWJ['tier_mul'][1]}; the largest share {min(top, 1.0):.3f}")
+
+
+def rewards_reread(g):
+    """the map loaded again after its save: its lines are the json's"""
+    ok = [str(x) for x in g.get_editor_property("rewards29")] == reward_lines()
+    REWARD_REREAD.append(ok)
+    return "kept" if ok else "LOST after its save: " + str([str(x) for x in g.get_editor_property("rewards29")][:3])
+# ---- PR 24: books, quests and references to the potions and the wards
+LJ = json.load(open(os.path.join(SA, "list29", "lore29.json"), encoding="utf-8")) if "lore" in PARTS else None
+LORE_MARK = "lore29"
+LORE_REREAD = []
+
+
+def lore_check():
+    """the json against itself and the engine: the roles ERDTownRole has, every word key the C++ asks for, the numbers"""
+    known = {n for n in dir(unreal.RDTownRole) if n.isupper()}
+    bad = [r["role"] for r in LJ["role_lines"] if re.sub(r"(?<!^)(?=[A-Z])", "_", r["role"]).upper() not in known]
+    assert not bad, ("979 lore: roles the game does not have", bad)
+    want = ["page.potion.open", "page.ward.open", "page.terrain", "page.anywhere", "page.place", "page.noplace", "page.recipe", "page.close",
+            "place.site", "place.point", "read.wild", "read.dungeon", "read.again", "read.off", "quest.find.title", "quest.find.text",
+            "quest.bring.title", "quest.bring.text", "quest.taken", "giver.offer", "board.label", "temple.label", "temple.detail",
+            "library.label", "library.detail", "shop.detail", "cache.describe", "cache.open", "cache.done"]
+    want += ["title." + b["name"] for b in LJ["books"]]
+    missing = [k for k in want if not LJ["text"].get(k)]
+    assert not missing, ("979 lore: words missing", missing)
+    assert all(b["subject"] in ("potion", "ward", "any") for b in LJ["books"]), "979 lore: a book's subject is potion, ward or any"
+    assert all("|" not in s for v in LJ["text"].values() for s in v), "979 lore: no '|' in the words (the panels' and tests' lines split on it)"
+
+
+def lore(g):
+    assert len(g.get_editor_property("potions29_components")) > 0 and len(g.get_editor_property("potions29_terrain")) > 0, \
+        "979 lore: run 979 potions on this map first (the components and their regions it names)"
+    assert len(g.get_editor_property("wards29_essences")) > 0, "979 lore: run 979 wards on this map first (the essences it names)"
+    books = [b["name"] for b in LJ["books"]]
+    its = [i for i in g.get_editor_property("items") if str(i.get_editor_property("name")) not in set(books)]
+    art = {str(k) for k in g.get_editor_property("ui_art").keys()}
+    tome = next((i for i in its if i.get_editor_property("kind") == unreal.RDItemKind.TOME), None)
+    added = []; borrowed = []
+    for B in LJ["books"]:
+        d = unreal.RDItemDef(); icon = B["icon"]
+        if icon not in art and tome is not None: icon = str(tome.get_editor_property("icon")); borrowed.append(B["name"])
+        for fld, v in (("name", B["name"]), ("kind", unreal.RDItemKind.BOOK), ("amount", 0.0), ("seconds", 0.0), ("weight", 0.0), ("tiers", []),
+                       ("icon", unreal.Name(icon)), ("looks", B["looks"]), ("found_max", 0)):
+            d.set_editor_property(fld, v)
+        added.append(d)
+    g.set_editor_property("items", its + added)
+    g.set_editor_property("lore29_books", [unreal.Name(b) for b in books])
+    g.set_editor_property("lore29_subjects", [b["subject"] for b in LJ["books"]])
+    g.set_editor_property("lore29_text", {k: "||".join(v) for k, v in LJ["text"].items()})
+    g.set_editor_property("lore29_num", {k: float(v) for k, v in LJ["numbers"].items()})
+    # (the references: an earlier run's taken out by their mark; only where the map has role lines (its towns))
+    rl0 = list(g.get_editor_property("role_lines"))
+    rl = [r for r in rl0 if LORE_MARK not in str(r.get_editor_property("except_town")).split(",")]
+    gone = len(rl0) - len(rl)
+    lines = 0
+    if rl:
+        for R in LJ["role_lines"]:
+            e = unreal.RDRoleLines()
+            e.set_editor_property("role", unreal.Name(R["role"])); e.set_editor_property("town", ""); e.set_editor_property("only", False)
+            e.set_editor_property("except_town", LORE_MARK + ",Heaven"); e.set_editor_property("lines", list(R["lines"]))
+            rl.append(e); lines += len(R["lines"])
+        g.set_editor_property("role_lines", rl)
+    # (read back)
+    have = {str(i.get_editor_property("name")): i for i in g.get_editor_property("items")}
+    lost = [b for b in books if b not in have or have[b].get_editor_property("kind") != unreal.RDItemKind.BOOK]
+    assert not lost, ("979 lore: read back", lost)
+    assert [str(x) for x in g.get_editor_property("lore29_books")] == books and len(g.get_editor_property("lore29_text")) == len(LJ["text"])
+    assert len(g.get_editor_property("lore29_num")) == len(LJ["numbers"])
+    if rl:
+        marked = [r for r in g.get_editor_property("role_lines") if LORE_MARK in str(r.get_editor_property("except_town")).split(",")]
+        assert len(marked) == len(LJ["role_lines"]), ("979 lore: the references read back", len(marked))
+    return (f"{len(books)} books, {len(LJ['text'])} word keys, {len(LJ['numbers'])} numbers, "
+            + (f"{len(LJ['role_lines'])} roles' references ({lines} lines; {gone} of an earlier run's taken out)" if rl else "no role lines on this map: no references")
+            + (f"; the first tome's picture for {borrowed}" if borrowed else ""))
+
+
+def lore_reread(g):
+    """each map loaded again after its save: the books, the tables and the references are there"""
+    books = [b["name"] for b in LJ["books"]]
+    have = {str(i.get_editor_property("name")) for i in g.get_editor_property("items") if i.get_editor_property("kind") == unreal.RDItemKind.BOOK}
+    rl = list(g.get_editor_property("role_lines"))
+    marked = sum(1 for r in rl if LORE_MARK in str(r.get_editor_property("except_town")).split(","))
+    ok = all(b in have for b in books) and [str(x) for x in g.get_editor_property("lore29_books")] == books and len(g.get_editor_property("lore29_text")) == len(LJ["text"]) \
+        and (not rl or marked == len(LJ["role_lines"]))
+    LORE_REREAD.append(ok)
+    return "kept" if ok else f"LOST after its save: books {sorted(have)}, references {marked}"
+
+
 OBJ = {o["id"]: o for o in json.load(open(os.path.join(SA, "object_gallery", "objects.json"), encoding="utf-8"))["objects"]} if "blunt" in PARTS else {}
 
 
@@ -1367,6 +1662,24 @@ if "potions_icons" in PARTS:
     les.load_level(MAPS + "mistward_castle", unsaved_changes_policy=unreal.LevelEditorUnsavedChangesPolicy.DISCARD)
 if "balance" in PARTS:
     balance()
+if "wards" in PARTS:
+    each(wards, "wards", [m for m in ONLY if m in WJ["maps"]])
+    each(wards_reread, "wards reread", [m for m in ONLY if m in WJ["maps"]])
+    REPORT.append("979 wards reread: " + ("every map kept them" if WARD_REREAD and all(WARD_REREAD) else "FAILED on " + str(WARD_REREAD.count(False)) + " maps"))
+    les.load_level(MAPS + "mistward_castle", unsaved_changes_policy=unreal.LevelEditorUnsavedChangesPolicy.DISCARD)
+if "wards_icons" in PARTS:
+    wards_icons(WARD_DIR)
+    les.load_level(MAPS + "mistward_castle", unsaved_changes_policy=unreal.LevelEditorUnsavedChangesPolicy.DISCARD)
+if "rewards" in PARTS:
+    each(rewards, "rewards", [m for m in ONLY if m in RWJ["maps"]])
+    each(rewards_reread, "rewards reread", [m for m in ONLY if m in RWJ["maps"]])
+    REPORT.append("979 rewards reread: " + ("every map kept them" if REWARD_REREAD and all(REWARD_REREAD) else "FAILED on " + str(REWARD_REREAD.count(False)) + " maps"))
+if "lore" in PARTS:
+    lore_check()
+    each(lore, "lore", [m for m in ONLY if m in LJ["maps"]])
+    each(lore_reread, "lore reread", [m for m in ONLY if m in LJ["maps"]])
+    REPORT.append("979 lore reread: " + ("every map kept them" if LORE_REREAD and all(LORE_REREAD) else "FAILED on " + str(LORE_REREAD.count(False)) + " maps"))
+    les.load_level(MAPS + "mistward_castle", unsaved_changes_policy=unreal.LevelEditorUnsavedChangesPolicy.DISCARD)
 for r in REPORT: print(r)
 del REPORT
 gc.collect()

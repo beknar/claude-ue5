@@ -272,7 +272,7 @@ int32 ARDDungeonGenerator::BrewTier29() const
 FName ARDDungeonGenerator::BrewName29(const FRDRecipe& Rc, const TMap<FName, int32>& Take) const
 {
 	const int32 Fam = Potions29Families.IndexOfByKey(Rc.Item);
-	if (Fam == INDEX_NONE) return Rc.Item;
+	if (Fam == INDEX_NONE) return MakeWardName29(Rc, Take);          // (the list of 2026-12-17, PR 23: a ward's roll of the essences taken; any other recipe its item)
 	const int32 Gt = BrewTier29();
 	float Lo = 0.f, Hi = 0.f; PotionRange29(Gt, Lo, Hi);
 	FRandomStream R((int32)HashCombine(FPlatformTime::Cycles(), HashCombine(GetTypeHash(Rc.Item), (uint32)(PlayerCombat ? PlayerCombat->ItemsCrafted : 0))));
@@ -323,6 +323,7 @@ FString ARDDungeonGenerator::PotionRefusal29(FName InItem) const
 // ================================================================================================ words and pictures
 FString ARDDungeonGenerator::ItemShown29(const FString& InItem) const
 {
+	if (InItem.Contains(TEXT("#")) && IsBook29(FName(*InItem))) return BookTitle29(FName(*InItem));          // (the list of 2026-12-17, PR 24: a book its title)
 	int32 Hash = INDEX_NONE;
 	if (!InItem.FindChar(TEXT('#'), Hash) || Hash <= 0) return InItem;
 	FString BaseS; TArray<FPotionTerm29> Terms;

@@ -950,7 +950,10 @@ enum class ERDItemKind : uint8
 	PoisonGuard UMETA(Hidden),
 	LampOil UMETA(Hidden),
 	/** the list of 2026-12-17, PR 22: a resistance potion on her (its terms in its item's name: RDList29s.cpp) */
-	Resist29 UMETA(Hidden)
+	Resist29 UMETA(Hidden),
+	/** the list of 2026-12-17, PR 24 (RDList29u.cpp): a book ("<kind>#<seed>"): read from the inventory, it names a component or an
+	 *  essence and a place in the wilds, marked on her map (kept, not used up) */
+	Book
 };
 
 /** the list of 2026-11-08b's eighth phase (913): the ridable horse: its meshes (her bay, the stable's grey), its clips (made in
@@ -1127,6 +1130,21 @@ struct FRDWildFoe29
 	/** only by night (the werewolf); a giant (in GiantKinds18: laid as list 18's giants, only in its biomes and band) */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) bool bNight = false;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) bool bGiant = false;
+};
+
+/** the list of 2026-12-17, PR 21b (RDList29y.cpp; 980 behave from SourceArt/list29/behave29.json): a wild kind's behaviour */
+USTRUCT(BlueprintType)
+struct FRDWildBehave29
+{
+	GENERATED_BODY()
+	/** its monster kind (a Monsters def's name) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) FName Def;
+	/** pack, rise, drop, caster, charge or swoop */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) FName Kind;
+	/** a drop's fall and a swoop's circle (cm over its feet; 0: 600 for a drop, 1200 for a swoop) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float Height = 0.f;
+	/** a swoop's clip while it is high (none: its walk) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) TObjectPtr<UAnimationAsset> FlyClip = nullptr;
 };
 
 /** the list of 2026-11-27's sixth phase ("have at least 20 designs for these (tents, wrecked house, etc.)"): a design of the wilds' tent

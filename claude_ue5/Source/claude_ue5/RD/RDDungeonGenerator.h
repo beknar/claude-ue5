@@ -453,6 +453,109 @@ public:
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") int32 CountLiveGiants29() const;
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") TArray<FString> GetLiveGiants29() const;
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List29") int32 SpawnGiantGroup29(FName Def, float Xm, float Ym, int32 Tier, int32 N);
+	// ---- the list of 2026-12-17, PR 21b (RDList29y.cpp, 980 behave, SourceArt/list29/behave29.json): behaviours of the wilds
+	/** which kinds hunt in packs, lie hidden in ambush, keep their distance, charge or swoop (rd.WildBehave29) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") TArray<FRDWildBehave29> WildBehave29;
+	static bool WildBehave29On();
+	/** a kind's row (nullptr: none) */
+	const FRDWildBehave29* WildBehaveOf29(FName Def) const;
+	/** the packs' members (each adds itself when it looks its kind up), and the one whose turn it is at her */
+	TArray<TWeakObjectPtr<ARDMonster>> Packers29;
+	TWeakObjectPtr<ARDMonster> PackAttacker29;
+	float PackTurnUntil29 = 0.f;
+	int32 PackTurnSwings29 = 0;
+	/** when the one at her was picked (its turn's clock runs while it is at her, for at most three turns' time from this) */
+	float PackTurnPicked29 = 0.f;
+	/** the ring's anchor (degrees round her, -1: none yet): its slots stand at fixed bearings from it, the one at her in the slot nearest its own */
+	float PackAnchor29 = -1.f;
+	/** her knock-downs by a charge's blow (tests): how many, those passed by (her shield, the horse, the water), when, by whom, the throw */
+	int32 Knocks29 = 0, KnockSkipped29 = 0;
+	float KnockAt29 = -100.f;
+	FString KnockBy29;
+	FVector KnockVel29 = FVector::ZeroVector, KnockFrom29 = FVector::ZeroVector;
+	/** a charge's blow landed on her: held and thrown off it */
+	void Knock29(ARDMonster* By, URDCombatComponent* Pc);
+	/** tests: the table ("def|kind|height|fly clip"); a monster's behaviour (ARDMonster::BehaveLine29); her knock-downs
+	 *  ("count|seconds since the last|by|vx|vy|vz|held|passed by"); the counts and the pack's turn started again; an ambusher hidden now */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") TArray<FString> GetWildBehave29() const;
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") FString GetBehaveOf29(ARDMonster* Mon) const;
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") FString GetKnock29() const;
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List29") void ResetBehave29();
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List29") bool BuryAmbusher29(ARDMonster* Mon);
+	// ---- the list of 2026-12-17, PR 23 (RDList29t.cpp): resistance enhancements, the wards (979 wards, SourceArt/list29/wards29.json)
+	/** the six families' items, in order: the runes (set into a weapon or a set of armour, made at the anvil) of one type, of two, of one
+	 *  raised with a vulnerability to its opposite (the Ward Rune, the Twin Rune, the Volatile Rune), then the glyphs (bound to a learned
+	 *  spell, made at the librarian's table) of the same three kinds (the Ward Glyph, the Twin Glyph, the Volatile Glyph); a ward's roll is
+	 *  in its name as a potion's ("Ward Rune#fire+9"), FindItem takes the part before '#' */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") TArray<FName> Wards29Families;
+	/** each essence's type by its name ("Fire"); the rune blank every ward is cut in; the recipe items that teach the families (found
+	 *  only in the wilds' chests) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") TMap<FName, FString> Wards29Essences;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") FName Wards29Blank;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") TArray<FName> Wards29Recipes;
+	/** a share's range: Lo1..Hi1 at the game's tier 1, Lo30..Hi30 at tier 30, straight between (a little under a potion's: it lasts); no
+	 *  share over Cap; a volatile ward's resistances times VolatileRaise */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") float Wards29Lo1 = 0.03f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") float Wards29Hi1 = 0.10f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") float Wards29Lo30 = 0.30f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") float Wards29Hi30 = 0.60f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") float Wards29Cap = 0.75f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") float Wards29VolatileRaise = 1.25f;
+	/** a wild chest's chance of a find, the share of finds that are finished wards (of those, glyphs SpellShare), of the rest the rune
+	 *  blanks' share (else an essence), its chance of a family's recipe; a resource spot's chance of an essence; an essence's chance of
+	 *  the biome's own type; the three kinds' weights (one type, two, volatile) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") float Wards29BoxChance = 0.2f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") float Wards29BoxWard = 0.25f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") float Wards29SpellShare = 0.35f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") float Wards29BlankShare = 0.4f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") float Wards29RecipeChance = 0.06f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") float Wards29HerbChance = 0.3f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") float Wards29BiomeBias = 0.6f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") FVector Wards29FamilyWeights = FVector(0.55, 0.3, 0.15);
+	/** rd.Wards29 (1 by default; 0: none drawn, the families' recipes refused, none set, those set counting nothing) */
+	static bool Wards29On();
+	/** a rolled ward's family's item (its name less "#..."; -1: not one); a family's index of a family's or a rolled ward's name (3 and
+	 *  up: a glyph) */
+	int32 FindWardBase29(FName InItem) const;
+	int32 WardFamily29(FName InItem) const;
+	/** a family, a rolled ward, the blank, an essence or a family's recipe item: out of every draw of the dungeons and towns */
+	bool IsWardThing29(FName InItem) const;
+	/** the same for an item of the table, by name alone (for the draws' loops, which ask it of every item) */
+	bool IsWardDef29(FName InItem) const { return (Wards29Families.Num() > 0 || Wards29Essences.Num() > 0) && (Wards29Families.Contains(InItem) || Wards29Essences.Contains(InItem) || Wards29Recipes.Contains(InItem) || (!Wards29Blank.IsNone() && InItem == Wards29Blank)); }
+	void WardRange29(int32 InGameTier, float& OutLo, float& OutHi) const;
+	/** a type's essence on this map (none: None) */
+	FName WardEssenceOf29(ERDDamageType T) const;
+	/** a family rolled at a game tier, its first type of InFirst (empty: any), a second (a twin's) of InOthers (empty: any) */
+	FString RollWard29(int32 InFamily, int32 InGameTier, const TArray<ERDDamageType>& InFirst, const TArray<ERDDamageType>& InOthers, FRandomStream& R) const;
+	/** a find of a biome at a game tier: a ward or a blank (not for a resource spot), or an essence */
+	FName RollWardFind29(const FString& InBiome, int32 InGameTier, bool bInHerb, FRandomStream& R) const;
+	/** a wild chest's wards, blanks, essences and recipes, on a stream of its own by its key; a resource spot's essence by its id */
+	void AddWardFinds29(const FVector& At, int64 Key, TArray<FName>& Got) const;
+	void AddWardHerb29(const struct FRDWildPlace& P, TArray<FName>& Got) const;
+	/** what a ward's recipe makes of the parts taken (a family's roll of the essences' types at BrewTier29; any other recipe its item) */
+	FName MakeWardName29(const FRDRecipe& Rc, const TMap<FName, int32>& Take) const;
+	/** a family's recipe refused with rd.Wards29 0 ("": allowed, or not a family) */
+	FString WardRefusal29(FName InItem) const;
+	/** an unset ward's words in the inventory; its picture (its first type's rune stone) */
+	FString WardWords29(FName InItem) const;
+	FName WardIcon29(FName InItem) const;
+	/** tests: a share's range at a game tier (lo, hi) */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") FVector2D GetWardRange29(int32 InGameTier) const;
+	/** tests: a family's ward of given terms ("fire+40,cold-10"), each share kept within the cap, as its name ("": no family or no term) */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") FString TestWardOf29(int32 InFamily, const FString& InTerms) const;
+	/** tests: a family rolled at a game tier as a biome's find (InBiome empty: of every type) */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List29") FString TestWardRoll29(int32 InFamily, int32 InGameTier, const FString& InBiome, int32 Seed) const;
+	/** tests: N finds as the wilds roll them (each on its own stream), of InBiome at InGameTier, or of the land at (InX, InY) m where
+	 *  InBiome is empty or InGameTier 0: "biome|<name>|tier|<t>", then each find's name ("-": none; every one with rd.Wards29 0) */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List29") TArray<FString> TestWardFinds29(const FString& InBiome, double InX, double InY, int32 InGameTier, int32 Seed, int32 N, bool bInHerb) const;
+	/** tests: N rolls of the six families at tiers 1 to 30 from every type: "made|n", "types|n", "pairs|n", "vulns|n", "max|share",
+	 *  "bad|n|<some>", "tier|<t>|<least>|<greatest>|<lo>|<hi>" (a Ward Rune's shares) for tiers 1, 10, 20, 30 */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List29") TArray<FString> TestWardRolls29(int32 N, int32 Seed) const;
+	/** tests: {container picks of a ward thing, picks, recipe draws of one, draws, the towns' stock's, the stalls', the ward things
+	 *  CaveItemAllowed16 lets in, the standing sections' containers' ward things, their things} */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List29") TArray<int32> TestWardDraws29(int32 N, int32 Seed) const;
+	/** tests: N wild chests' ward finds round her as OpenWildBox adds them, each by its own key: {finds, wards, blanks, essences, recipes} */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List29") TArray<int32> TestWardBoxes29(int32 N, int32 Seed) const;
 	int32 KinGroupNext = 0;
 	/** a crit's chance on Mark of the Hunted and Brittle Bones (the game has no crits otherwise): her blows twice as hard */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List11") float CurseCritChance = 0.1f;
@@ -3955,6 +4058,103 @@ public:
 	FString ReadContractSign15(int32 Key);
 	bool OnContractKilled15(class ARDMonster* Monster, bool bHers);
 	void DrawContractMarks15(TFunctionRef<void(const FVector2D& AtM, const FString& Name)> Each) const;
+	// ---- the list of 2026-12-17, PR 24 (RDList29u.cpp): books, quests and references to the resistance potions and the wards (979 lore,
+	// SourceArt/list29/lore29.json)
+	/** the books' kinds (items of kind Book; a book's name is "<kind>#<seed>", FindItem takes the part before '#'), each one's subject
+	 *  ("potion", "ward" or "any"), the words by key (each key's alternatives joined by "||") and the numbers by name */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") TArray<FName> Lore29Books;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") TArray<FString> Lore29Subjects;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") TMap<FString, FString> Lore29Text;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") TMap<FString, float> Lore29Num;
+	/** rd.Lore29 (1 by default; 0: no book drawn, no notice, no giver, no lore line, no mark, no cache) */
+	static bool Lore29On();
+	/** a book or a quest: what it names (a component or an essence of a type), its cache's key and its place in this world */
+	struct FLoreEntry29
+	{
+		int32 Key = 0, Seed = 0, Quest = 0, Town = -1;
+		bool bQuest = false, bGiver = false, bWard = false, bBring = false, bPlaced = false;
+		ERDDamageType Type = ERDDamageType::None;
+		FName Thing, Recipe, Book;
+		FVector2D At = FVector2D::ZeroVector;
+		FString Terrain, Where, Biome, Site, Title, Name;
+	};
+	struct FLoreSpot29 { bool bOk = false; FVector2D At = FVector2D::ZeroVector; FString Where, Biome, Site; };
+	struct FLoreLaid29 { FRewardLaid15 Chest, Glow; FLoreEntry29 E; };
+	mutable TMap<int32, FLoreSpot29> LoreSpots29;
+	mutable uint32 LoreSpotsSeed29 = 0;
+	TMap<int32, FLoreLaid29> LoreLaid29;
+	float LoreTickT29 = 0.f;
+	FString LastLoreRead29, LastLoreCache29;
+	float LoreNum29(const TCHAR* Key, float Def) const;
+	FString LoreText29(const FString& Key, uint32 Pick, const TMap<FString, FString>& Tokens) const;
+	int32 FindBookBase29(FName InItem) const;
+	bool IsBook29(FName InItem) const;
+	FName MakeBook29(int32 Base, uint32 Rand, int32 Anchor) const;
+	TArray<FString> LoreBiomes29(ERDDamageType T) const;
+	void LoreThing29(FLoreEntry29& E, uint32 H) const;
+	TMap<FString, FString> LoreTokens29(const FLoreEntry29& E) const;
+	bool BookEntry29(FName InItem, FLoreEntry29& Out, bool bPlace) const;
+	/** a book's title (the inventory's name), its pages (the inventory's words) */
+	FString BookTitle29(FName InItem) const;
+	FString LorePage29(FName InItem) const;
+	bool PlaceLore29(FLoreEntry29& E, const FVector2D& Anchor) const;
+	bool QuestEntry29(int32 Id, FLoreEntry29& Out, bool bPlace) const;
+	FString QuestText29(const FLoreEntry29& E) const;
+	int32 LoreTownHere29() const;
+	int32 AddLoreBoardLines29(TFunctionRef<void(const FString& Act, const FString& Label, const FString& Tag, const FString& Detail, bool bOn, const FString& Arg)> Add) const;
+	/** a town's books today: "temple", "library", "shop" (one a slot, None where the slot has none) */
+	TArray<FName> LoreTownBooks29(const FString& Kind, int32 Day = 0) const;
+	void AddLoreTownLines29(const FString& Kind, TFunctionRef<void(const FString& Act, const FString& Label, const FString& Tag, const FString& Detail, bool bOn, const FString& Arg)> Add);
+	bool TownLore29(FName Act, const FString& Arg);
+	int32 GiverQuest29(const class ARDTownsfolk* T) const;
+	FString WildLoreTalk29(class ARDTownsfolk* T);
+	void AddLoreQuestLines29(TArray<FString>& Out) const;
+	/** a book read from the inventory: recorded, its place marked in the wilds' world (kept, not used up) */
+	bool ReadBook29(FName InItem);
+	bool BookRead29(FName InItem) const;
+	void LoreWanted29(TFunctionRef<void(const FLoreEntry29& E)> Each) const;
+	void DrawLoreMarks29(TFunctionRef<void(const FVector2D& AtM, const FString& Name)> Each) const;
+	FName LoreReward29(const FLoreEntry29& E) const;
+	TArray<FName> LoreThings29(const FLoreEntry29& E) const;
+	void LayLoreCache29(const FLoreEntry29& E);
+	void TickLore29(float Dt, const FVector& Her);
+	void LoreFirst29(const FVector& From, float& Best, int32& Kind, int32& Id) const;
+	FString LoreDescribe29(int32 Id) const;
+	FString OpenLoreCache29(int32 Id);
+	/** a dungeon shelf's book (None: none), on a stream of its own */
+	FName LoreShelfBook29(FIntPoint Section, int32 Index) const;
+	/** tests: a book given her ("<kind>#<seed>": the kind's index, its draw, its anchor town (15: a town by its hash)); read through the
+	 *  inventory's use */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List29") FString TestGiveBook29(int32 InBase, int32 InRand, int32 InTown);
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List29") bool TestReadBook29(FName InItem);
+	/** tests: "key|title|type|thing|recipe|placed|x m|y m|where|biome|site|read|ward|opened" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") FString GetLoreBook29(FName InItem) const;
+	/** tests: "id|title|type|thing|bring|ward|x m|y m|where|biome|reward|taken|opened" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") FString GetLoreQuest29(int32 Id) const;
+	/** tests: the marks the maps draw, "key|x m|y m|name" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") TArray<FString> GetLoreMarks29() const;
+	/** tests: a cache, "laid|x m|y m|z cm|opened|things (comma)" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") FString GetLoreCache29(int32 Key) const;
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List29") FString TestOpenLoreCache29(int32 Key);
+	/** tests: the board's notices of the town she is in, "slot|id|offered/taken/done|title|x m|y m|where" ("slot|id|none": not placed) */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") TArray<FString> GetLoreBoard29() const;
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List29") bool TestTakeLoreQuest29(int32 Id);
+	/** tests: N shelves' draws: {shelves, books, books through ShelfLootOf, bad} */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") TArray<int32> TestLoreShelves29(int32 N) const;
+	/** tests: a town's books over days 1..Days (0: today's), "day|slot|name|title|found" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") TArray<FString> TestLoreTownBooks29(const FString& Kind, int32 Days) const;
+	/** tests: a role's pool where she stands, "n|<lore lines>|<pool>", then the lore lines in it */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") TArray<FString> TestLoreRoleLines29(ERDTownRole InRole) const;
+	/** tests: the wild people within RadiusM of her: "n|<people>|<givers>", then "id|x m|y m|z cm|taken|opened|quest's title|their title" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") TArray<FString> TestLoreGivers29(float RadiusM) const;
+	/** tests: a number of lore29.json's set (its old value, -1: none) */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List29") float TestSetLoreNum29(const FString& Key, float Value);
+	/** tests: "<the last book read>|<the last cache opened: key|things>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") FString GetLastLore29() const;
+	/** tests: every text a player reads of PerBook books of each kind, every town's notices and PerBook wild givers, "<what>|<text>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") TArray<FString> TestLoreTexts29(int32 PerBook) const;
+	/** tests: every book read, quest taken and cache opened forgotten, the caches laid taken away */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List29") void TestForgetLore29();
 	/** tests: every board's contracts (see RDList15l.cpp), and a contract's beast while it is out */
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List15") TArray<FString> GetContracts15() const;
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List15") class ARDMonster* GetContractBeast15(int32 Id) const;
@@ -7142,6 +7342,43 @@ public:
 	mutable FName LockDescHero29;
 	mutable float LockDescAt29 = -100.f;
 	mutable FString LockDesc29;
+
+	// the list of 2026-12-17, PR 25 (RDList29v.cpp): the wilds' rewards varied with the new things (979 rewards, SourceArt/list29/rewards29.json)
+	/** the table: "worth|potion=..,ward=..,component=..,essence=..,blank=..,recipe=.." (a new thing's worth in base gold, before the land's
+	 *  tier), "mod|terrain=..,tier1=..,tier30=.." (a share's factor in a biome with terrain types, at the game's tier 1 and 30, straight
+	 *  between), "source|<quest|traveller|story|encounter|poi|place|contract>|share=..,replaces=gold|thing,keep=..,count=..,potions=..,
+	 *  wards=..,recipes=.." (the share of its rewards that draw a new thing, what it replaces, the gold kept at least, how many, the mix) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") TArray<FString> Rewards29;
+	/** rd.Rewards29 (1 by default; 0: the hook does nothing, every reward as before) */
+	static bool Rewards29On();
+	/** a source's share of rewards that draw a new thing, at a biome and a game tier (rd.Rewards29Share over it when set; 0: no such source) */
+	float RewardShare29(FName Source, const FString& Biome, int32 Tier) const;
+	/** a new thing's kind: "potion", "ward", "component", "essence", "blank", "recipe" ("": none of them) */
+	FString RewardKind29(FName Item) const;
+	/** the hook every wild source calls where it makes its reward (its things, its gold before the land's tier): by the source's share, new
+	 *  things rolled by the potions' and wards' own finds for the biome and tier, in place of their worth of gold or a thing of the list each;
+	 *  on a stream of its own by the source and Seed; At: where it is made (none in a town's walls or off the wilds); false: nothing changed */
+	bool RollReward29(FName Source, const FString& Biome, int32 Tier, uint32 Seed, TArray<FName>& Things, int32& BaseGold, const FVector* At = nullptr, TArray<FName>* OutNew = nullptr);
+	/** the same at a point of the wilds: its biome and tier the land's there */
+	bool RollRewardAt29(FName Source, const FVector& At, uint32 Seed, TArray<FName>& Things, int32& BaseGold);
+	/** a contract's beast killed by her: the new things on it, their worth off the bounty (kept in the game's counters); the bounty's gold
+	 *  taken off at the board */
+	void ContractReward29(int32 Id, const FContract15& C, const FVector& At);
+	int32 ContractRewardOff29(int32 Id, const FContract15& C) const;
+	/** tests: the last reward that drew ("<source>|<seed>|1|<new,...>|<replaced,...>|<gold before>|<gold after>|<share>|<biome>|<tier>") and
+	 *  the last 64 */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") FString GetLastReward29() const { return LastReward29; }
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") TArray<FString> GetRewardLog29() const { return RewardLog29; }
+	/** tests: a source's share at a biome and a game tier */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") float GetRewardShare29(const FString& Source, const FString& Biome, int32 Tier) const;
+	/** tests: a new thing's kind (RewardKind29) */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") FString GetRewardKindOf29(FName Item) const;
+	/** tests: N rewards of a source through the hook, each from the same reward (Things "Item|n;...", Gold) on Seed mixed with its index:
+	 *  "share|<s>|biome|<b>|tier|<t>", then "<drawn 0/1>|<gold after>|<new,...>|<things after,...>" each; bAtPoint: made at (AtX, AtY) m */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List29") TArray<FString> TestRollRewards29(const FString& Source, const FString& Biome, int32 Tier, int32 Seed, int32 N, const FString& Things, int32 Gold, bool bAtPoint, double AtX, double AtY);
+	FString LastReward29;
+	TArray<FString> RewardLog29;
+	bool bRewardTest29 = false;
 
 	// ---- the list of 2026-12-17, PR 6 (RDList29e.cpp, rd.EdgeBlend29, 887 edge29, 884 edge29): the straight line between a town's drawn ground
 	// and the wilds' (the town's material ran on outside its wall to its section's square edge) eased into the wilds' ground over 30 m
