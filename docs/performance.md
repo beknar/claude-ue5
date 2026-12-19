@@ -8499,3 +8499,129 @@ The biomes the run before did not measure, after only (the jungles are new with 
 | volcanoes | 22.6 | 49.2 | 18.8 |
 | wetlands | 40.6 | 26.5 | 23.6 |
 
+## List 29: the square at dawn and dusk
+
+Written 2026-12-19 04:59 from the Shipping package's `-RDPerf` run (`pipeline/perf_mistward.ps1 -Dusk29 0|1 -Hours 7,11,17,18 -Clock -Only square:Brokenspire -PlacesFrom <one places file>`, `RD/RDList16.cpp`, `RD/RDList29h.cpp`), the editor closed, full screen, the same package run twice over the same places: **before** (`-RDDusk29=0`) and with **the dusk's rule** (`-RDDusk29=1`, the list of 2026-12-17's PR 9: the low sun's virtual shadow cache kept steady while the day's clock turns it, the still clutter cached as static shadow casters). Each square at 07:00, 11:00, 17:00 and 18:00 with the clock running while it is measured (the sun turning four times a second, as in play), settled 20 s and measured until 15 s and 300 frames had passed (at most 45 s), clear weather, her HUD hidden. FPS is the mean over the frames; p95 is the 95th percentile frame time in ms; GPU ms the engine's own GPU time. Each place's `dusk29|` line says the sun's height, its turns and the frames the rule held.
+
+### 3840x2160
+
+Measured (rd.Dusk29 1 2026-12-19 04:41 and rd.Dusk29 0 (as before) 2026-12-19 04:38) on NVIDIA GeForce RTX 3060, vertical sync off and no frame cap. rd.Dusk29 0 (as before): overall quality level -1, screen percentage 33 (by group: res0 view3 aa3 shadow2 gi2 refl2 pp3 tex3 fx3 foliage3 shading3 upscaler 5,1,1,33.3,4,DLSS Ultra Performance (draws 33 %)); rd.Dusk29 1: overall quality level -1, screen percentage 33 (by group: res0 view3 aa3 shadow2 gi2 refl2 pp3 tex3 fx3 foliage3 shading3 upscaler 5,1,1,33.3,4,DLSS Ultra Performance (draws 33 %)).
+
+| Place | Before FPS | Dusk29 FPS | Change | Before p95 ms | Dusk29 p95 ms | Before GPU ms | Dusk29 GPU ms | Where (km) | Biome there |
+|---|---|---|---|---|---|---|---|---|---|
+| Brokenspire: square, 7:00 | 31.9 | 30.4 | -5 % | 35.5 | 35.4 | 30.1 | 31.7 | 0.0, -0.1 | farms |
+| Brokenspire: square, 11:00 | 28.6 | 33.2 | +16 % | 38.7 | 33.5 | 33.6 | 28.8 | 0.0, -0.1 | farms |
+| Brokenspire: square, 17:00 | 26.4 | 27.8 | +5 % | 42.3 | 38.8 | 36.5 | 34.7 | 0.0, -0.1 | farms |
+| Brokenspire: square, 18:00 | 24.9 | 25.8 | +4 % | 45.3 | 41.1 | 38.7 | 37.3 | 0.0, -0.1 | farms |
+
+Over the 4 places measured in both: rd.Dusk29 0 (as before) 27.9 FPS on average, rd.Dusk29 1 29.3 (+5 %). In the cities' squares and streets alone: 27.9 against 29.3 (+5 %).
+
+## List 29: before and after
+
+The Shipping package at 3840x2160 on NVIDIA GeForce RTX 3060, the game's defaults (DLSS Ultra Performance), each place settled 20 s and measured 15 s: before the list (perf_LIST28_after_3840x2160.txt, 2026-12-15 23:20: list 28's package) and after it (perf_LIST29_after_3840x2160.txt, 2026-12-19 04:45), the same places (`perf_mistward.ps1 -PlacesFrom`; where the ground stands at another height the world's change of PRs 11 and 13 moved it). The volcanoes are NOT FAST under 25 frames a second ([the plan](improvements29_plan.md), PR 10).
+
+The biomes the list changed:
+
+| Place | Hour | FPS before | FPS after | After / before | p99 ms before | p99 ms after | game ms before | game ms after | GPU ms before | GPU ms after |
+|---|---|---|---|---|---|---|---|---|---|---|
+| biome burned plain | 12 | 44.0 | 41.9 | 95% | 24.4 | 25.3 | 4.1 | 4.8 | 21.6 | 22.8 |
+| biome geothermal caldera | 12 | 38.3 | 39.2 | 102% | 27.6 | 27.0 | 4.7 | 4.5 | 25.0 | 24.5 |
+| biome marshes | 12 | 43.7 | 44.0 | 101% | 24.4 | 24.3 | 3.9 | 3.4 | 21.9 | 21.8 |
+| biome mountains and peaks | 12 | 47.3 | 44.6 | 94% | 22.4 | 24.1 | 2.0 | 2.2 | 20.1 | 21.4 |
+| biome volcanic tundra | 12 | 41.1 | 41.8 | 102% | 25.7 | 25.6 | 7.2 | 4.8 | 23.2 | 22.9 |
+| biome volcanoes | 12 | 22.6 | 51.3 | 227% | 49.2 | 21.0 | 14.2 | 3.8 | 18.8 | 18.4 |
+| biome wetlands | 12 | 40.6 | 36.9 | 91% | 26.5 | 29.2 | 4.4 | 4.0 | 23.6 | 26.2 |
+| run burned plain | 12 | 43.7 | 41.3 | 95% | 24.7 | 26.3 | 4.1 | 4.8 | 21.7 | 23.2 |
+| run geothermal caldera | 12 | 36.6 | 37.7 | 103% | 30.0 | 29.5 | 4.8 | 4.8 | 26.1 | 25.4 |
+| run marshes | 12 | 42.8 | 43.4 | 101% | 25.0 | 29.4 | 4.0 | 3.5 | 22.4 | 22.0 |
+| run mountains and peaks | 12 | 48.9 | 46.3 | 95% | 22.4 | 24.3 | 2.2 | 2.4 | 19.4 | 20.6 |
+| run volcanic tundra | 12 | 42.1 | 42.0 | 100% | 25.9 | 25.7 | 7.2 | 4.7 | 22.6 | 22.8 |
+| run volcanoes | 12 | 22.2 | 49.2 | 222% | 58.0 | 22.0 | 14.9 | 4.0 | 19.4 | 19.2 |
+| run wetlands | 12 | 41.3 | 40.7 | 99% | 26.2 | 28.7 | 4.3 | 3.7 | 23.2 | 23.6 |
+
+The volcanoes after the list: 49.2 frames a second at the slowest of their places: FAST.
+
+Every other place:
+
+| Place | Hour | FPS before | FPS after | After / before | p99 ms before | p99 ms after | game ms before | game ms after | GPU ms before | GPU ms after |
+|---|---|---|---|---|---|---|---|---|---|---|
+| biome arctic regions | 12 | 41.4 |  | not measured after | 25.6 |  | 3.2 |  | 23.2 |  |
+| biome boreal pine forest | 12 | 43.5 | 43.7 | 100% | 24.9 | 24.6 | 6.0 | 6.7 | 22.0 | 21.9 |
+| biome canyon networks | 12 | 50.7 | 50.4 | 99% | 21.3 | 21.4 | 4.0 | 4.4 | 18.5 | 18.7 |
+| biome canyons | 12 | 43.3 | 43.4 | 100% | 24.6 | 24.9 | 5.1 | 5.6 | 22.2 | 22.1 |
+| biome coastal regions | 12 | 42.1 | 42.4 | 101% | 25.3 | 25.2 | 3.7 | 4.0 | 22.7 | 22.6 |
+| biome cold steppes | 12 | 42.4 | 42.4 | 100% | 24.8 | 25.2 | 3.9 | 3.7 | 22.7 | 22.6 |
+| biome farms | 12 | 41.3 | 41.5 | 100% | 25.9 | 25.5 | 5.8 | 5.6 | 23.2 | 23.1 |
+| biome glacial | 12 | 31.3 | 28.1 | 90% | 36.1 | 83.2 | 13.3 | 16.4 | 30.7 | 33.4 |
+| biome grasslands | 12 | 41.9 | 42.5 | 101% | 25.2 | 25.1 | 4.7 | 4.4 | 22.8 | 22.5 |
+| biome highland moorland | 12 | 41.9 | 43.9 | 105% | 25.6 | 24.4 | 4.7 | 5.4 | 22.9 | 21.8 |
+| biome hills | 12 | 40.5 | 42.1 | 104% | 26.1 | 25.8 | 4.1 | 4.4 | 23.8 | 22.9 |
+| biome jungles | 12 | 42.1 | 42.0 | 100% | 27.7 | 27.9 | 5.1 | 4.8 | 22.5 | 22.7 |
+| biome meadows | 12 | 46.6 | 46.4 | 100% | 22.7 | 23.6 | 4.8 | 4.7 | 20.5 | 20.6 |
+| biome mesas | 12 | 43.4 | 43.6 | 100% | 24.6 | 24.6 | 5.2 | 5.6 | 22.1 | 21.9 |
+| biome mountains | 12 | 47.2 | 45.8 | 97% | 22.7 | 23.4 | 2.4 | 2.6 | 20.1 | 20.8 |
+| biome pine forests | 12 | 46.0 |  | not measured after | 24.1 |  | 4.7 |  | 20.7 |  |
+| biome plains | 12 | 41.3 | 41.3 | 100% | 26.0 | 26.0 | 6.7 | 7.5 | 23.3 | 23.2 |
+| biome rocky coastal | 12 | 53.9 | 54.1 | 100% | 20.1 | 19.9 | 2.4 | 2.6 | 17.6 | 17.5 |
+| biome savannahs | 12 | 40.6 | 40.4 | 100% | 26.1 | 26.3 | 4.9 | 4.9 | 23.7 | 23.8 |
+| biome taigas | 12 | 37.5 | 36.1 | 96% | 29.3 | 29.8 | 3.8 | 4.1 | 25.7 | 26.8 |
+| biome temperate aspen | 12 | 44.3 | 45.2 | 102% | 24.3 | 23.9 | 4.5 | 4.9 | 21.5 | 21.1 |
+| biome temperate autumn forests | 12 | 39.2 | 39.1 | 100% | 28.5 | 29.2 | 4.7 | 4.8 | 24.3 | 24.4 |
+| biome tundras | 12 | 41.0 | 41.1 | 100% | 26.1 | 26.2 | 6.9 | 7.3 | 23.2 | 23.3 |
+| hall heaven_fortress | 12 | 55.4 | 55.2 | 100% | 19.4 | 19.4 | 2.3 | 2.3 | 17.2 | 17.2 |
+| hall mistward_castle | 12 | 54.6 | 54.3 | 99% | 19.8 | 19.9 | 3.5 | 3.5 | 17.3 | 17.5 |
+| home Ashenreach | 12 | 40.4 | 41.3 | 102% | 28.7 | 27.6 | 11.5 | 12.9 | 23.6 | 23.0 |
+| home Brokenspire | 12 | 40.6 | 40.3 | 99% | 28.3 | 29.2 | 10.7 | 10.8 | 23.4 | 23.7 |
+| home Graymourne | 12 | 39.4 | 39.8 | 101% | 29.3 | 31.1 | 10.0 | 11.2 | 24.3 | 23.9 |
+| home Heaven | 12 | 44.6 | 42.4 | 95% | 25.6 | 28.8 | 8.0 | 8.3 | 21.0 | 22.3 |
+| home Kethrys Spire | 12 | 41.6 | 43.5 | 105% | 27.3 | 29.2 | 10.7 | 12.7 | 22.9 | 21.8 |
+| home Vel Morrath | 12 | 42.2 | 38.5 | 91% | 27.2 | 29.8 | 8.8 | 9.9 | 22.6 | 24.6 |
+| run arctic regions | 12 | 41.1 | 41.5 | 101% | 25.7 | 25.9 | 3.1 | 3.4 | 23.3 | 23.1 |
+| run boreal pine forest | 12 | 43.0 | 42.3 | 98% | 25.3 | 25.7 | 5.8 | 6.6 | 22.1 | 22.6 |
+| run canyons | 12 | 44.0 | 44.2 | 100% | 24.4 | 24.6 | 4.8 | 5.3 | 21.8 | 21.6 |
+| run coastal regions | 12 | 40.8 | 40.9 | 100% | 26.1 | 26.3 | 3.5 | 3.9 | 23.5 | 23.5 |
+| run cold steppes | 12 | 40.4 | 40.5 | 100% | 26.7 | 26.6 | 3.8 | 3.8 | 23.8 | 23.7 |
+| run farms | 12 | 40.6 | 40.7 | 100% | 26.3 | 26.4 | 5.8 | 5.5 | 23.6 | 23.6 |
+| run glacial | 12 | 32.0 | 30.3 | 95% | 39.1 | 42.9 | 13.9 | 15.5 | 29.9 | 31.6 |
+| run grasslands | 12 | 42.0 | 41.9 | 100% | 25.5 | 25.7 | 5.0 | 4.8 | 22.8 | 22.9 |
+| run highland moorland | 12 | 41.2 | 43.0 | 104% | 26.3 | 24.9 | 5.1 | 5.5 | 23.2 | 22.3 |
+| run hills | 12 | 42.7 | 43.3 | 101% | 26.3 | 26.2 | 4.2 | 4.3 | 22.5 | 22.1 |
+| run jungles | 12 | 39.6 | 39.6 | 100% | 30.2 | 30.2 | 5.1 | 4.9 | 24.0 | 24.1 |
+| run meadows | 12 | 46.4 | 46.3 | 100% | 23.4 | 23.4 | 4.6 | 4.5 | 20.6 | 20.6 |
+| run mesas | 12 | 43.2 | 43.5 | 101% | 25.2 | 25.0 | 5.6 | 6.2 | 22.1 | 21.9 |
+| run mountains | 12 | 48.6 | 48.0 | 99% | 22.9 | 23.2 | 2.3 | 2.4 | 19.6 | 19.7 |
+| run pine forests | 12 | 43.0 | 43.3 | 101% | 26.0 | 25.4 | 4.6 | 4.5 | 22.2 | 22.1 |
+| run plains | 12 | 45.5 | 45.5 | 100% | 25.6 | 25.6 | 6.5 | 7.0 | 21.0 | 21.0 |
+| run rocky coastal | 12 | 51.7 | 51.4 | 99% | 20.8 | 21.1 | 2.3 | 2.5 | 18.4 | 18.4 |
+| run savannahs | 12 | 38.8 | 38.6 | 99% | 28.0 | 28.3 | 4.5 | 4.7 | 24.8 | 24.9 |
+| run taigas | 12 | 42.7 | 42.7 | 100% | 26.9 | 28.3 | 4.9 | 5.3 | 22.4 | 22.5 |
+| run temperate aspen | 12 | 43.1 | 43.5 | 101% | 25.4 | 25.2 | 4.5 | 4.8 | 22.2 | 22.0 |
+| run temperate autumn forests | 12 | 39.3 | 39.2 | 100% | 28.8 | 29.4 | 5.5 | 5.6 | 24.2 | 24.3 |
+| run tundras | 12 | 40.9 | 40.8 | 100% | 26.4 | 26.6 | 7.3 | 7.8 | 23.3 | 23.4 |
+| square Ashenreach | 0 | 39.4 | 39.0 | 99% | 28.4 | 31.8 | 9.8 | 9.9 | 23.9 | 24.0 |
+| square Ashenreach | 12 | 29.0 | 28.5 | 98% | 38.8 | 54.4 | 14.5 | 15.5 | 33.0 | 33.2 |
+| square Brokenspire | 0 | 39.8 | 39.8 | 100% | 27.8 | 29.5 | 9.1 | 9.4 | 23.8 | 23.9 |
+| square Brokenspire | 12 | 33.3 | 33.5 | 101% | 35.3 | 35.9 | 13.2 | 13.4 | 28.6 | 28.6 |
+| square Graymourne | 0 | 32.9 | 34.2 | 104% | 33.6 | 33.5 | 10.5 | 11.1 | 29.1 | 28.1 |
+| square Graymourne | 12 | 33.6 | 31.4 | 93% | 33.8 | 36.3 | 9.9 | 10.9 | 28.5 | 30.4 |
+| square Heaven | 0 | 42.9 | 38.1 | 89% | 26.1 | 34.4 | 6.1 | 7.0 | 21.9 | 24.8 |
+| square Heaven | 12 | 33.6 | 33.9 | 101% | 34.8 | 36.9 | 8.8 | 8.9 | 28.3 | 27.9 |
+| square Kethrys Spire | 0 | 37.8 | 36.1 | 96% | 30.7 | 34.2 | 12.4 | 12.6 | 25.0 | 26.3 |
+| square Kethrys Spire | 12 | 30.4 | 27.9 | 92% | 38.7 | 44.1 | 15.7 | 16.9 | 31.5 | 34.4 |
+| square Vel Morrath | 0 | 36.4 | 33.0 | 91% | 29.4 | 40.0 | 8.3 | 9.9 | 26.2 | 28.8 |
+| square Vel Morrath | 12 | 32.8 | 30.6 | 93% | 34.9 | 40.7 | 11.8 | 12.6 | 29.3 | 31.0 |
+| street Ashenreach | 0 | 43.4 | 40.8 | 94% | 25.0 | 26.8 | 8.8 | 9.6 | 21.9 | 23.5 |
+| street Ashenreach | 12 | 38.9 | 37.1 | 95% | 28.2 | 30.0 | 10.5 | 11.0 | 24.6 | 25.8 |
+| street Brokenspire | 0 | 40.7 | 39.9 | 98% | 26.2 | 27.1 | 9.3 | 9.9 | 23.4 | 24.0 |
+| street Brokenspire | 12 | 34.8 | 34.3 | 99% | 32.0 | 32.7 | 12.3 | 13.1 | 27.5 | 27.9 |
+| street Graymourne | 0 | 41.2 | 41.6 | 101% | 26.0 | 25.9 | 7.9 | 8.3 | 23.1 | 22.9 |
+| street Graymourne | 12 | 38.6 | 38.7 | 100% | 29.2 | 29.0 | 9.4 | 9.6 | 24.7 | 24.6 |
+| street Heaven | 0 | 44.5 | 41.0 | 92% | 24.2 | 26.4 | 7.8 | 7.3 | 20.8 | 23.0 |
+| street Heaven | 12 | 40.8 | 40.4 | 99% | 27.2 | 27.9 | 8.7 | 7.9 | 23.0 | 23.5 |
+| street Kethrys Spire | 0 | 42.6 | 41.1 | 96% | 25.4 | 26.3 | 8.5 | 9.5 | 21.9 | 23.1 |
+| street Kethrys Spire | 12 | 38.2 | 36.4 | 95% | 29.7 | 31.9 | 10.8 | 12.1 | 25.0 | 26.2 |
+| street Vel Morrath | 0 | 41.1 | 39.6 | 96% | 26.1 | 27.4 | 8.7 | 9.8 | 23.1 | 24.1 |
+| street Vel Morrath | 12 | 34.7 | 33.3 | 96% | 32.8 | 39.9 | 10.7 | 12.0 | 27.5 | 28.6 |
+
+89 places measured in both: after / before from 89% to 227%, the median 100%.
+

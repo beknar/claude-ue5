@@ -301,6 +301,9 @@ public:
 	int32 Go15Stage = 0, Go15Try = 0, Go15Id = 0;
 	float Go15At = 0.f, Go15T0 = 0.f;
 	FVector Go15From = FVector::ZeroVector;
+	// (the list of 2026-12-17, PR 26: -RDTownGo=biome:<name>'s count of frames in real time, RDPackage29.cpp)
+	double Go15RealT029 = 0.0;
+	int32 Go15Frames29 = 0;
 	/** where she comes into the town: "" the town square (a new game), "castle" the castle's door (back from the castle),
 	 *  "portal" before the Mistgate (tests) */
 	UPROPERTY(BlueprintReadWrite, Category = "RandomDungeon|Brokenspire") FString Arrive;

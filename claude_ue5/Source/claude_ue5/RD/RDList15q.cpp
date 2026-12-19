@@ -111,6 +111,11 @@ void ARDDungeonGenerator::TickGo15(APawn* P)
 		}
 		}
 	}
+	else if (GI->Go15 == TEXT("biome"))
+	{
+		FString Why;
+		if (!TickGoBiome29(P, Now, Why)) Fail(Why);
+	}
 	else if (GI->Go15 == TEXT("cavetower"))
 	{
 		switch (GI->Go15Stage)
