@@ -1,0 +1,102 @@
+{
+ "fps": 30,
+ "units": "cm",
+ "faces": "+X",
+ "wings": "along Y",
+ "root_motion": "none: in place",
+ "size_cm": {
+  "length_x": 95.5,
+  "span_y": 212.0,
+  "height_z": 19.5,
+  "min": [
+   -48.0,
+   -106.0,
+   -9.0
+  ],
+  "max": [
+   47.5,
+   106.0,
+   10.5
+  ]
+ },
+ "vertices": 214,
+ "triangles": 400,
+ "bones": [
+  "root",
+  "spine",
+  "neck",
+  "head",
+  "tail",
+  "wing_l",
+  "wing2_l",
+  "wing_r",
+  "wing2_r"
+ ],
+ "clips": {
+  "Glide": {
+   "length_s": 2.0,
+   "frames": 61,
+   "box_min": [
+    -48.1,
+    -105.5,
+    -9.0
+   ],
+   "box_max": [
+    47.5,
+    105.5,
+    26.9
+   ],
+   "tip_z": [
+    18.5,
+    26.4
+   ]
+  },
+  "Flap": {
+   "length_s": 0.8,
+   "frames": 25,
+   "box_min": [
+    -48.1,
+    -105.8,
+    -38.9
+   ],
+   "box_max": [
+    47.6,
+    105.8,
+    74.4
+   ],
+   "tip_z": [
+    -10.7,
+    6.3
+   ]
+  }
+ },
+ "fbx": "SK_Peaks29_Eagle.fbx",
+ "fbx_bytes": 200540,
+ "fbx_check": {
+  "objects": [
+   "Armature",
+   "SK_Peaks29_Eagle"
+  ],
+  "bones": 9,
+  "root_bone": "root",
+  "triangles": 400,
+  "colour_attributes": [
+   "Col"
+  ],
+  "takes": {
+   "Armature|Armature|Flap": [
+    1.0,
+    25.0
+   ],
+   "Armature|Armature|Glide": [
+    1.0,
+    61.0
+   ]
+  },
+  "size_read_back_cm": [
+   95.5,
+   212.0,
+   19.5
+  ]
+ }
+}

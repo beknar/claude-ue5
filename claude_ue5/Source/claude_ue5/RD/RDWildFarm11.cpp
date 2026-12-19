@@ -170,6 +170,7 @@ void ARDDungeonGenerator::OpenWildBox(ARDWildChunk* C, int32 Index)
 	URDGameInstance* GI = URDGameInstance::Of(this);
 	if (GI && GI->WildKilled.Contains(D.Key)) { PlayerCombat->ShowMessage(TEXT("Empty: nothing inside")); return; }
 	if (GI) GI->WildKilled.AddUnique(D.Key);
+	MechBoxOpened29(D.Key);          // (the list of 2026-12-17, PR 20: a structure's escape begins as its chest is opened (RDList29q.cpp))
 	++WildBoxesOpened;
 	// (its things: a roll of its kind's list by its key, never a stream the play draws from; one at least)
 	TArray<FString> Lines; D.Loot.ParseIntoArray(Lines, TEXT(";"), true);
@@ -178,6 +179,7 @@ void ARDDungeonGenerator::OpenWildBox(ARDWildChunk* C, int32 Index)
 	TArray<FName> Got = RollWildThings(Lines, R);
 	ApplyPlaceLoot29(D.Key, D.At, Lines, Got);          // (the list of 2026-12-17, PR 19: a structure's or ruin's own list, on a stream of its own)
 	AddPlaceItem15(D.At, D.Key, Got);          // (the list of 2026-11-20's twelfth phase: a structure's named item, once)
+	AddPotionFinds29(D.At, D.Key, Got);          // (the list of 2026-12-17, PR 22: a resistance potion, a component or a ward's recipe, on a stream of its own)
 	if (Got.Num() == 0)
 		for (const FString& L : Lines)
 		{
