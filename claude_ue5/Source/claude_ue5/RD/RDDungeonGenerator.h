@@ -5923,6 +5923,48 @@ public:
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List28") FString GetWildTrailRibbons28(float Xm, float Ym, float Rm) const;
 	/** tests: the view from a camera UpM over the drawn ground at (Xm, Ym) looking straight down, its top toward Yaw; UpM 0 gives her view back */
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List28") bool ViewFromAbove28(float Xm, float Ym, float UpM, float Yaw);
+	// ---- the list of 2026-12-17, PR 13a (RDList29l.cpp): lava rivers and pools in the volcanic biomes, their glow and light, their harm,
+	// the monsters kept out of them (rd.Lava29; the world's part read as it is made, FRDWildWorld::bLava29)
+	/** the lava rivers' flowing material, drawn on their ribbons (978 volcano: VolcanoLand's MI_SimpleLavaFlow); none: WildLavaMaterial */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|Wild") TObjectPtr<UMaterialInterface> LavaFlowMaterial29 = nullptr;
+	/** the chunks' lava sheet (the gullies and the lava pools) in a world made with the lava and rd.Lava29 1 (978 volcano: VolcanoLand's
+	 *  MI_StaticLava); none, or otherwise: WildLavaMaterial, as before */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|Wild") TObjectPtr<UMaterialInterface> LavaPoolMaterial29 = nullptr;
+	/** her health's share burned a second standing in lava, by the area's tier in bands of five (1-5, 6-10, ... 26-30) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|Wild") TArray<float> Lava29BurnShare = { 0.08f, 0.09f, 0.10f, 0.11f, 0.12f, 0.13f };
+	/** and standing within Lava29HeatM of it (the glowing ground's heat), by the same bands */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|Wild") TArray<float> Lava29HeatShare = { 0.015f, 0.017f, 0.019f, 0.021f, 0.023f, 0.025f };
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|Wild") float Lava29HeatM = 2.f;
+	/** the lava's lights near her: their colour, strength (candelas) and reach (cm); how many is rd.Lava29Lights */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|Wild") FLinearColor Lava29LightColour = FLinearColor(1.f, 0.36f, 0.08f);
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|Wild") float Lava29LightCd = 120.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|Wild") float Lava29LightReachCm = 1400.f;
+	/** the ribbons' and the lights' components, kept and used again (none attached to a chunk) */
+	UPROPERTY(Transient) TArray<TObjectPtr<UProceduralMeshComponent>> WildLavaRibbons29;
+	UPROPERTY(Transient) TArray<TObjectPtr<class UPointLightComponent>> WildLavaLights29;
+	TSharedPtr<struct FRDLavaRt29, ESPMode::ThreadSafe> WildLavaRt29;
+	void TickWildLava29(float Dt, const FVector2D& Her);
+	void ReleaseWildLava29();
+	/** a monster's way Dir (a unit vector) out in the wilds turned off a lava river or pool 1.5 m ahead of it (by 15 degree steps up to 105,
+	 *  the side it last took first); standing in one, the way out of it the nearest way; Dir itself with rd.Lava29 0 or no lava near */
+	FVector LavaSteer29(class ARDMonster* M, const FVector& L, const FVector& Dir) const;
+	/** whether a point (cm) lies in a lava river or pool grown by MarginCm (false with rd.Lava29 0 or a world made without them) */
+	bool LavaAtCm29(const FVector& At, float MarginCm = 0.f) const;
+	/** a wild monster's spot (cm) kept out of the lava: true when it lies in no river or pool grown by MarginCm, or was moved (its X and Y) to
+	 *  the nearest dry ground within 30 m; false: none, it is not laid (the wilds' spawns: SpawnWildMonsterAt, SpawnWildMonsters) */
+	bool LavaClearCm29(FVector& At, float MarginCm = 100.f) const;
+	/** tests: "<rd.Lava29>|<world made with it>|<rivers>|<pools>|<rivers' length m within Rm of (Xm, Ym)>|<pools' area sq m within Rm>|
+	 *  <pools within Rm>|<rivers within Rm>|<ribbons shown>|<ribbon triangles>|<lights on>|<her state: in, near or out>|<entries>|
+	 *  <last burn's hp>|<its share>|<its type>|<burns>|<heats>|<spared (quiet)>|<monster turns>|<flow material>|<world's stats>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") FString GetLava29Lines(float Xm, float Ym, float Rm) const;
+	/** tests: the nearest lava pool or river to (Xm, Ym) within MaxKm with a dry, gentle stand point 4 to 12 m from its edge: "ok|<pool or
+	 *  river>|<index>|<lava x>|<lava y>|<stand x>|<stand y>|<radius or half width m>|<the lava's middle on the line to the far side x>|<y>|
+	 *  <a point beyond it x>|<y>" (m) or "none|<why>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") FString FindLava29(float Xm, float Ym, float MaxKm) const;
+	/** tests: the lava pools within MaxKm of (Xm, Ym), the nearest N: "<pools within MaxKm>;<x>|<y>|<radius>|<level>|<index>;..." (m) */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") FString GetLava29Pools(float Xm, float Ym, float MaxKm, int32 N) const;
+	/** tests: the world's lava share at a point: "<lava>|<river>|<pool>|<sheet>|<ground z cm>|<in lava now 0/1>" (m) */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") FString GetLava29At(float Xm, float Ym) const;
 	// ---- the list of 2026-12-14's PR 11 (RDList28i.cpp, rd.Forests28, 977 forests): the forests
 	/** tests: "<rd.Forests28>|<rd.WildLayers28>|<table version>|<entries with a forest rule in the forests' table>|<entries 977 forests
 	 *  appended>" then ";<biome>|<mesh>|<kind>|<role: tree, under, debris, open, other>|<own density>|<density on>|<open in>|<open out>|
@@ -6919,7 +6961,7 @@ private:
 	TArray<FRDRain29> WaterRainLive29;
 	float WaterRainCarry29 = 0.f, WaterRainT29 = -1.f;
 	uint32 WaterRainSeq29 = 0;
-	int32 Marsh29Pending29 = -1, WildMarsh29Made29 = -1;
+	int32 Marsh29Pending29 = -1, WildMarsh29Made29 = -1, WildLava29Made29 = -1;
 	// ---- the list of 2026-12-17, PR 9 (RDList29h.cpp): the town square at dawn and dusk (rd.Dusk29; 0 everything as before)
 public:
 	/** a town's frame (TickTown, after the day's clock): the low sun's virtual shadow cache kept steady while it turns (rd.Dusk29Sun 1:

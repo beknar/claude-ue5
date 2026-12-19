@@ -225,6 +225,13 @@ public:
 	/** Elemental Ruin's type (from the last spell she cast; None: the element's compare, as before) */
 	ERDDamageType RuinType29 = ERDDamageType::None;
 	void SetupTypes29(const FRDMonsterDef& Def);
+	// ---- the list of 2026-12-17, PR 13a (RDList29l.cpp): kept out of lava
+	/** the way it last turned off a lava line (+1 / -1, 0 none: kept while the lava is ahead, so it walks round, not back and forth);
+	 *  the times it was turned (tests) */
+	int32 LavaSide29 = 0;
+	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List29") int32 LavaTurns29 = 0;
+	/** the ticks it was steered out of the lava it stood in (tests) */
+	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List29") int32 LavaOuts29 = 0;
 private:
 	float C11Until[(int32)ERDCurseEffect::Count] = {};
 	float C11Amount[(int32)ERDCurseEffect::Count] = {};

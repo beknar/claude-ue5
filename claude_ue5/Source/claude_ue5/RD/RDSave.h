@@ -19,12 +19,14 @@ public:
 	UPROPERTY() int32 WorldVer = 1;
 	/** the wilderness's version (the list of 2026-11-16's world phases: each that moves the wilds' places raises it); a save of an
 	 *  older one loads with its wild state dropped, in Brokenspire's square (DropOldWorld) */
-	static constexpr int32 WorldVersion = 8;          // (8: the marshes' pools in the walked ground, wider and deeper, the list of 2026-12-17 (PR 11, RDList29j.cpp); 7: the jungles, the meadows' and savannahs' relief, the list of 2026-12-14 (PR 4); 6: the villages' terraces and their 8 to 15 houses, the list of 2026-11-20; 2: the 150 km continent; 3: the cities' regions and easing; 4: the density's cells and ids; 5: the roads (PR #92's review: merged major roads, minor roads, wider beds move places))
+	static constexpr int32 WorldVersion = 8;          // (8: the marshes' pools in the walked ground, wider and deeper, the list of 2026-12-17 (PR 11, RDList29j.cpp), and its lava rivers and pools (PR 13a, RDList29l.cpp); 7: the jungles, the meadows' and savannahs' relief, the list of 2026-12-14 (PR 4); 6: the villages' terraces and their 8 to 15 houses, the list of 2026-11-20; 2: the 150 km continent; 3: the cities' regions and easing; 4: the density's cells and ids; 5: the roads (PR #92's review: merged major roads, minor roads, wider beds move places))
 	/** the list of 2026-12-17, PR 11's review: the marshes' pools (rd.Marsh29 as the world is made) move the rivers, lakes and roads, so a
 	 *  world made without them is version 7's (list 28's). A save is written with the version of the world it was made in, and loaded where
 	 *  the world will be made with another (WorldVersionFor29 of rd.Marsh29 then) it drops its wild state as an older one does */
 	static constexpr int32 WorldVersionNoMarsh29 = 7;
-	static int32 WorldVersionFor29(bool bMarsh29) { return bMarsh29 ? WorldVersion : WorldVersionNoMarsh29; }
+	/** the list of 2026-12-17, PR 13a: the lava rivers and pools (rd.Lava29) move the ground and keep places off them as the pools do: a world
+	 *  is 8 with both (the game's), 7 with neither (list 28's), 9 with the pools alone and 10 with the lava alone; only equality is asked */
+	static int32 WorldVersionFor29(bool bMarsh29, bool bLava29) { return bMarsh29 && bLava29 ? WorldVersion : !bMarsh29 && !bLava29 ? WorldVersionNoMarsh29 : bMarsh29 ? 9 : 10; }
 	/** an older world's save: what the wilds held dropped (her found places, her map's fog, her wild kills and quests' states, her
 	 *  place out there and a way back from a city's dungeon); her hero, things, gold and the towns kept */
 	static void DropOldWorld(class URDGameInstance* GI, int32 FromVersion);

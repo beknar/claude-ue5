@@ -255,7 +255,8 @@ void RDWildComputeChunk(const FRDWildWorld& W, FRDWChunkData& D)
 			const FRDWSample* Qs[4] = { &Sat(I, J), &Sat(I + 1, J), &Sat(I, J + 1), &Sat(I + 1, J + 1) };
 			int32 Kind = 0; float Lv = -1e9f; float Deep = 0.f;
 			for (const FRDWSample* Q : Qs) if (Q->WaterKind) { Kind = Q->WaterKind; Lv = FMath::Max(Lv, Q->Water); Deep = FMath::Max(Deep, Q->Water - Q->H); }
-			const float LavaQ = FMath::Max(FMath::Max(Qs[0]->Lava, Qs[1]->Lava), FMath::Max(Qs[2]->Lava, Qs[3]->Lava));
+			// (the list of 2026-12-17, PR 13a: the sheet's share, the lava rivers left to their ribbons (RDList29l.cpp); Lava itself before)
+			const float LavaQ = FMath::Max(FMath::Max(Qs[0]->Sheet29(), Qs[1]->Sheet29()), FMath::Max(Qs[2]->Sheet29(), Qs[3]->Sheet29()));
 			if (!Kind && LavaQ < 0.45f) continue;
 			// (none in a loaded town's section: the port's harbour has its own water there at the same height (the list of 2026-11-11))
 			if (D.bTownHole)

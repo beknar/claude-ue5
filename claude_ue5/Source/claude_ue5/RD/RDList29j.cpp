@@ -671,5 +671,6 @@ int32 ARDDungeonGenerator::WildWorldVersion29() const
 {
 	// (the review of PR #283: the pools move the rivers, lakes and roads, so a world made without them is version 7's: as the world was made
 	// (not the test's flip of its chunks), else as it would be made now)
-	return URDSaveGame::WorldVersionFor29(WildMarsh29Made29 >= 0 ? WildMarsh29Made29 != 0 : RDWildMarsh29Switch() != 0);
+	return URDSaveGame::WorldVersionFor29(WildMarsh29Made29 >= 0 ? WildMarsh29Made29 != 0 : RDWildMarsh29Switch() != 0,
+		WildLava29Made29 >= 0 ? WildLava29Made29 != 0 : RDLava29Switch() != 0);          // (PR 13a: the lava as the pools)
 }

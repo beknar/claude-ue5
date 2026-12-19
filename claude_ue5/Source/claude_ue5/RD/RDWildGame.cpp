@@ -94,13 +94,15 @@ void ARDDungeonGenerator::StartWild()
 	const TArray<FRDWildSceneryKind> Scen = WildSceneryKinds; const float NFill = WildSceneryFill; const TArray<FString> Chans = WildChannelRules;
 	// (the list of 2026-12-14's PR 10 (RDList28h.cpp): the landmarks' sites the world's own, from the open lands' biomes and the regions' kinds)
 	const TArray<FString> LmBiomes = WildLandmarkBiomes, LmLines = RegionLandmarkLines15;
+	const bool bLavaW29 = RDLava29Switch() != 0;          // (the list of 2026-12-17, PR 13a: the lava rivers and pools, read as the world is made)
 	W->bMarsh29 = RDWildMarsh29Switch() != 0;          // (the list of 2026-12-17, PR 11: the marshes' pools, the world's version 8, RDList29j.cpp)
 	WildMarsh29Made29 = W->bMarsh29 ? 1 : 0;          // (its review: the save's world version as the world was made, WildWorldVersion29)
-	WildStream->Init = Async(EAsyncExecution::Thread, [W, Biomes, Seed, Pois, Fill, bPortSea, bTerr15, Sites, SFill, Scen, NFill, Chans, LmBiomes, LmLines]()
+	WildLava29Made29 = bLavaW29 ? 1 : 0;          // (the save's world version as the world was made: lava as the pools, WildWorldVersion29)
+	WildStream->Init = Async(EAsyncExecution::Thread, [W, Biomes, Seed, Pois, Fill, bPortSea, bTerr15, bLavaW29, Sites, SFill, Scen, NFill, Chans, LmBiomes, LmLines]()
 	{
 		RDWildLandmarks28Set(*W, LmBiomes, LmLines);
 		W->PoiKinds = Pois; W->PoiFill = Fill; W->SiteKinds = Sites; W->SiteFill = SFill; W->SceneryKinds = Scen; W->SceneryFill = NFill; W->ChannelRules = Chans;
-		W->bPortSea = bPortSea; W->bTerraces15 = bTerr15; W->Init(Seed, Biomes);
+		W->bPortSea = bPortSea; W->bTerraces15 = bTerr15; W->bLava29 = bLavaW29; W->Init(Seed, Biomes);
 	});
 	UE_LOG(LogRDWild, Log, TEXT("RDWILD the world asked for (seed %u, %d biomes)"), Seed, Biomes.Num());
 }
@@ -143,7 +145,7 @@ void ARDDungeonGenerator::TickWild(float Dt, APlayerController* PC)
 	TickWildSigns14();          // (the list of 2026-11-16's fourteenth phase: the roads' signs near her)
 	TickEdge29();          // (the list of 2026-12-17, PR 6: the town's ground eased into the wilds' outside its wall, RDList29e.cpp)
 	APawn* P = PC ? PC->GetPawn() : nullptr;
-	if (!P) return;
+	if (!P) { ReleaseWildLava29(); return; }          // (the list of 2026-12-17, PR 13a (PR #290's review): no lava's lights or ribbons left on while nothing ticks them)
 	TickWildRunSpeed(P);          // (the list of 2026-11-07: rd.WildRunSpeed)
 	TickWildSelfTest(P);          // (the TODO sweep of 2026-11-14: the packaged game's -RDWildTest)
 	const FVector L = P->GetActorLocation();
@@ -239,6 +241,7 @@ void ARDDungeonGenerator::TickWild(float Dt, APlayerController* PC)
 	TickWildDecals28(Dt, FVector2D(Xm, Ym));          // (the list of 2026-12-14, PR 7: the decals on the ground round her (RDList28e.cpp))
 	TickWildJungle28(Dt, FVector2D(Xm, Ym));          // (the list of 2026-12-14, PR 13: the jungle's mist and light shafts round her (RDList28k.cpp))
 	TickWildPcg28(Dt);          // (the list of 2026-12-14, PR 15: the chunks' PCG graphs started, watched and their fallbacks laid (RDList28m.cpp))
+	TickWildLava29(Dt, FVector2D(Xm, Ym));          // (the list of 2026-12-17, PR 13a: the lava rivers' ribbons, the lava's lights and its harm round her (RDList29l.cpp))
 	// ---- the map's fog lifted round her; the places she comes to found (four times a second)
 	WildLookTimer -= Dt;
 	if (WildLookTimer <= 0.f)
@@ -341,7 +344,10 @@ bool ARDDungeonGenerator::StepWildBuild(FWildBuild& B)
 	{
 		Part = TEXT("water");
 		ARDWildChunk* C = B.C.Get();
-		UMaterialInterface* Wm[4] = { WildWaterMaterial, WildSeaMaterial ? WildSeaMaterial.Get() : WildWaterMaterial.Get(), WildSpringMaterial ? WildSpringMaterial.Get() : WildWaterMaterial.Get(), WildLavaMaterial };
+		// (the list of 2026-12-17, PR 13a: the lava sheet (the gullies and the lava pools) in 978 volcano's pool material when the world has
+		// the lava (RDList29l.cpp); WildLavaMaterial otherwise, as before)
+		UMaterialInterface* LavaM29 = (LavaPoolMaterial29 && RDLava29Switch() != 0 && Wild.IsValid() && Wild->bLava29) ? LavaPoolMaterial29.Get() : WildLavaMaterial.Get();
+		UMaterialInterface* Wm[4] = { WildWaterMaterial, WildSeaMaterial ? WildSeaMaterial.Get() : WildWaterMaterial.Get(), WildSpringMaterial ? WildSpringMaterial.Get() : WildWaterMaterial.Get(), LavaM29 };
 		for (int32 S = 0; S < 4; ++S)
 		{
 			FRDWChunkData::FWater& Wt = D->Water[S];
@@ -806,6 +812,7 @@ void ARDDungeonGenerator::WildDropAll()
 	for (auto& Kv : WildChunks) if (Kv.Value) Kv.Value->Destroy();
 	DropWildSigns14();
 	DropWaystonesAndPosts15();          // (the list of 2026-11-20's sixteenth phase: the waystones and crossroads posts laid (PR #108's review))
+	ReleaseWildLava29();          // (the list of 2026-12-17, PR 13a (PR #290's review): the lava's ribbons and lights with the chunks they lay on)
 	WildDropped += WildChunks.Num();
 	WildChunks.Reset(); WildKept.Reset(); WildBuilding.Reset();
 }

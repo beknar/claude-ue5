@@ -469,6 +469,10 @@ struct FRDWSample
 	// (the list of 2026-12-14's PR 6: the jungles biome's share of the blend there (every region of it summed, as FarmWeight sums the
 	// farms'): the ground's wet soil and moss, RDList28d.cpp)
 	float Jungle28 = 0.f;
+	// (the list of 2026-12-17, PR 13a (RDList29l.cpp): the lava rivers' share there (drawn as ribbons, not as the chunk's lava sheet), the
+	// lava pools' share, and the share the chunk's lava sheet draws (the cones' gullies and the pools); -1: Lava's, as before)
+	float LavaRiver29 = 0.f, LavaPool29 = 0.f, LavaSheet29 = -1.f;
+	float Sheet29() const { return LavaSheet29 < 0.f ? Lava : LavaSheet29; }
 	// (the list of 2026-12-17, PR 11 (RDList29j.cpp): the marshes' wet ground, 0 to 1, round their pools and in wet spots: the
 	// ground's wet layer and the marsh decals; 0 where the world was made without them (bMarsh29))
 	float Marsh29 = 0.f;
@@ -539,6 +543,8 @@ struct FRDWFarm
 
 struct FRDWTrailSet28;          // (the list of 2026-12-14, PR 5: RDList28c.cpp)
 struct FRDWTrailCache28;
+/** the list of 2026-12-17, PR 13a (RDList29l.cpp): rd.Lava29 (1: the lava rivers and pools, their light and harm; 0: the volcanoes as before) */
+int32 RDLava29Switch();
 
 /** the world's model (see the file's head) */
 class CLAUDE_UE5_API FRDWildWorld
@@ -787,6 +793,33 @@ public:
 	 *  before Init (the generator's bPortWaterOpen): the port stands on its coast, its harbour open to the sea, and the land and
 	 *  sea round it are lifted so the sea is at the harbour's water (PortLift); its coast blends in wider (Blend) */
 	bool bPortSea = false;
+	// ---- the list of 2026-12-17, PR 13a (RDList29l.cpp): lava rivers and pools in the volcanic biomes (Volcano, Caldera, LavaField shapes),
+	// made at Init after the rivers, lakes and ponds are hashed, behind bLava29 (set before Init from rd.Lava29, as bPortSea is; false: none,
+	// the world as before). The save's world version counts it with PR 11's pools (URDSaveGame::WorldVersionFor29: 8 with both)
+	bool bLava29 = false;
+	/** a lava river: its line (world m), its width and running length at each point; Pool the pool it ends in (-1 none) */
+	struct FLavaRiver29 { TArray<FVector2D> P; TArray<float> W; TArray<float> L; FBox2D Box = FBox2D(ForceInit); int32 Pool = -1; };
+	/** a lava pool: its middle, radius (its edge wavers by a noise, LavaPoolR29), the lava's level (m) and its noise's seed */
+	struct FLavaPool29 { FVector2D C = FVector2D::ZeroVector; float R = 10.f; float Level = 0.f; uint32 Shape = 0; };
+	TArray<FLavaRiver29> LavaRivers29;
+	TArray<FLavaPool29> LavaPools29;
+	TMultiMap<FIntPoint, uint32> LavaSegHash29;          // (HashM cells) river << 16 | segment
+	TMultiMap<FIntPoint, int32> LavaPoolHash29;
+	FString LavaStats29;
+	void MakeLava29();
+	/** a pool's edge at a point (m) */
+	float LavaPoolR29(const FLavaPool29& Pl, double X, double Y) const;
+	/** the lava rivers' and pools' shares at a point (0-1 each); OutRiver / OutSeg the nearest river's index and segment (-1 none) */
+	void LavaShare29(double X, double Y, float& OutRiver, float& OutPool, int32* OutRi = nullptr, int32* OutSeg = nullptr) const;
+	/** whether a point lies in a lava river or pool grown by MarginM (the monsters' keep-out; the cones' gullies are not asked) */
+	bool LavaAt29(double X, double Y, float MarginM = 0.f) const;
+	/** whether a lava river or pool comes within RadiusM of a point (a place's, a structure's, a point of interest's or a scenery's footprint:
+	 *  the distance to the rivers' segments and the pools' circles, pure; false in a world made without them) */
+	bool LavaNear29(double X, double Y, double RadiusM) const;
+	/** the ground under the lava (Feature's): a pool's floor at its level, its bank eased; a river's shallow trough. The shares out */
+	float LavaFeature29(double X, double Y, float H, float& OutRiver, float& OutPool) const;
+	/** whether fresh water (a river, a lake, a pond) or the sea lies within M metres (Init's: the lava keeps off water) */
+	bool NearWater29(const FVector2D& P, double M) const;
 	/** the list of 2026-12-17, PR 11 (RDList29j.cpp; "marshes do not appear to wet at all, they should have more wet spots and places
 	 *  that are still water"): set before Init from rd.Marsh29 (the save's world version 8): the marshes' pools, wider, deeper (to
 	 *  wade, up to 1 m) and in the walked ground too, and their wet spots (FRDWSample::Marsh29). Off: list 28's marshes */

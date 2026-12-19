@@ -217,7 +217,15 @@ void ARDMonster::PickTrip()
 			D = D / 1500.f * CoverR * 0.6f;
 			if (FVector::Dist2D(GetActorLocation(), HomeAt) > CoverOutR) { CoverRound(GetActorLocation(), CoverExit, Path); Path.Add(CoverExit); }
 		}
-		Path.Add(HomeAt + FVector(FMath::Cos(A) * D, FMath::Sin(A) * D, 0.f));
+		FVector Trip = HomeAt + FVector(FMath::Cos(A) * D, FMath::Sin(A) * D, 0.f);
+		// (the list of 2026-12-17, PR 13a: never a point in lava (RDList29l.cpp); with rd.Lava29 0 none is, and no other draw is made)
+		if (Section->Generator)
+			for (int32 Tr = 0; Tr < 6 && Section->Generator->LavaAtCm29(Trip, 150.f); ++Tr)
+			{
+				const float A2 = R.FRandRange(0.f, 2.f * PI);
+				Trip = HomeAt + FVector(FMath::Cos(A2) * D, FMath::Sin(A2) * D, 0.f);
+			}
+		Path.Add(Trip);
 		Goal = Path.Last(); StuckTime = 0.f;
 		return;
 	}
@@ -1103,7 +1111,12 @@ bool ARDMonster::TickCombat(float Dt)
 	FVector Side = FVector::ZeroVector;
 	if (StuckTime > 0.5f) { const FVector Fw = Dir2.GetSafeNormal(); Side = FVector(-Fw.Y, Fw.X, 0) * (((int32)(StuckTime / 0.8f)) % 2 ? 1.f : -1.f); }
 	// (mistward4: her allies chasing one monster keep apart, and come at it from either side)
-	AddMovementInput(bAlly ? AllySteer(Dir2.GetSafeNormal() + Side * 0.9f) : (Dir2.GetSafeNormal() + Side * 0.9f).GetSafeNormal(), 1.f);
+	{
+		FVector Mv = bAlly ? AllySteer(Dir2.GetSafeNormal() + Side * 0.9f) : (Dir2.GetSafeNormal() + Side * 0.9f).GetSafeNormal();
+		// (the list of 2026-12-17, PR 13a: out in the wilds, turned off a lava line ahead (RDList29l.cpp; unchanged with rd.Lava29 0))
+		if (bOpenGround && G) Mv = G->LavaSteer29(this, L, Mv);
+		AddMovementInput(Mv, 1.f);
+	}
 	const float Speed = GetVelocity().Size2D();
 	SetWalkingAnim(Speed > 25.f);
 	if (bWalkingAnim) GetMesh()->SetPlayRate(FMath::Clamp(Speed / ClipSpeed, 0.4f, 2.2f));
@@ -1196,7 +1209,12 @@ void ARDMonster::Tick(float Dt)
 		const FVector Fw = Dir2.GetSafeNormal();
 		Side = FVector(-Fw.Y, Fw.X, 0) * ((Repaths + (int32)(StuckTime / 0.8f)) % 2 ? 1.f : -1.f);
 	}
-	AddMovementInput((Dir2.GetSafeNormal() + Side * 0.9f).GetSafeNormal(), Side.IsZero() ? 1.f : 0.7f);
+	{
+		FVector Mv = (Dir2.GetSafeNormal() + Side * 0.9f).GetSafeNormal();
+		// (the list of 2026-12-17, PR 13a: out in the wilds, turned off a lava line ahead (RDList29l.cpp; unchanged with rd.Lava29 0))
+		if (bOpenGround && Section->Generator) Mv = Section->Generator->LavaSteer29(this, L, Mv);
+		AddMovementInput(Mv, Side.IsZero() ? 1.f : 0.7f);
+	}
 	const float Speed = GetVelocity().Size2D();
 	SetWalkingAnim(Speed > 25.f);
 	if (bWalkingAnim) GetMesh()->SetPlayRate(FMath::Clamp(Speed / ClipSpeed, 0.4f, 1.6f));

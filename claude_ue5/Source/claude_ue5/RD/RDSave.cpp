@@ -185,7 +185,7 @@ bool URDSaveGame::LoadAndOpen(UObject* Ctx, const FString& Slot)
 	GI->bOldWorld = false;          // (a flag left from an earlier load is no business of this one: PR #89's review)
 	// (the list of 2026-12-17, PR 11's review: the world she comes back to is made by rd.Marsh29 now; a save of another world's version, older
 	// or with the pools the other way, drops its wild state)
-	if (Sv->WorldVer != WorldVersionFor29(RDWildMarsh29Switch() != 0))
+	if (Sv->WorldVer != WorldVersionFor29(RDWildMarsh29Switch() != 0, RDLava29Switch() != 0))
 	{
 		DropOldWorld(GI, Sv->WorldVer);
 		if (Sv->bInTown) { GI->Arrive.Reset(); GI->bLoadPending = false; }
