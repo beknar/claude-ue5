@@ -141,7 +141,7 @@ FString ARDDungeonGenerator::GetKnock29() const
 void ARDDungeonGenerator::ResetBehave29()
 {
 	Knocks29 = 0; KnockSkipped29 = 0; KnockAt29 = -100.f; KnockBy29.Reset(); KnockVel29 = FVector::ZeroVector; KnockFrom29 = FVector::ZeroVector;
-	PackAttacker29 = nullptr; PackTurnUntil29 = 0.f; PackTurnSwings29 = 0;
+	PackAttacker29 = nullptr; PackTurnUntil29 = 0.f; PackTurnSwings29 = 0; PackAnchor29 = -1.f;
 	for (int32 I = Packers29.Num() - 1; I >= 0; --I) if (!Packers29[I].IsValid()) Packers29.RemoveAtSwap(I);
 }
 
@@ -217,7 +217,8 @@ void ARDMonster::Spring29()
 	bAggro = true; Path.Reset(); WaitTime = 0.f; ChaseTimer = 0.f; StuckTime = 0.f;
 	AttackCooldown = FMath::Max(AttackCooldown, B29.RiseLen);          // (out of the ground before its first blow)
 	Roar();
-	UE_LOG(LogRDList29y, Log, TEXT("RDBEHAVE29 %s %s from %.0f cm"), *MonsterName.ToString(), RDL29yKindName(B29.Kind), B29.RiseFrom);
+	UE_LOG(LogRDList29y, Log, TEXT("RDBEHAVE29 %s %s from %.0f cm (tick %d at %.2f s, its movement's %d)"), *MonsterName.ToString(), RDL29yKindName(B29.Kind), B29.RiseFrom,
+		(int32)IsActorTickEnabled(), GetActorTickInterval(), GetCharacterMovement() ? (int32)GetCharacterMovement()->IsComponentTickEnabled() : -1);
 }
 
 bool ARDMonster::StartBlow29()
@@ -274,7 +275,8 @@ void ARDMonster::TickBehaveBody29(float Dt)
 			const float A = FMath::Clamp(B29.RiseT / FMath::Max(B29.RiseLen, 0.05f), 0.f, 1.f);
 			const float Left = K == RDL29yDrop ? 1.f - A * A : 1.f - FMath::SmoothStep(0.f, 1.f, A);
 			SetLift29(A >= 1.f ? 0.f : B29.RiseFrom * Left);
-			if (A >= 1.f) B29.bRising = false;
+			// (round k29's j29i: the Nun sprang and stayed 600 cm up for 2.5 s with its branch "chase": what its descent did is said)
+			if (A >= 1.f) { B29.bRising = false; UE_LOG(LogRDList29y, Log, TEXT("RDBEHAVE29 %s down after %.2f s"), *MonsterName.ToString(), B29.RiseT); }
 			return;
 		}
 		if (B29.bBuried || bAlly) return;
@@ -391,7 +393,7 @@ bool ARDMonster::TickBehave29(AActor* P, bool bFoePlayer, const FVector& D, floa
 			if (!Mo->bAggro || Mo->bAlly || Mo->CurrentFoe.Get() != P || FVector::Dist2D(Mo->GetActorLocation(), Pl) > 3000.f) continue;
 			Mates.Add(Mo);
 		}
-		if (Mates.Num() < 2 || !Mates.Contains(this)) { B29.Role = TEXT("alone"); return false; }
+		if (Mates.Num() < 2 || !Mates.Contains(this)) { if (Mates.Num() < 2) G->PackAnchor29 = -1.f; B29.Role = TEXT("alone"); return false; }
 		// (its turn: one at her at a time, the nearest to her when the last one's blow is done or its time is up)
 		ARDMonster* Turn = G->PackAttacker29.Get();
 		const bool bNew = !Turn || !Mates.Contains(Turn)
@@ -412,8 +414,15 @@ bool ARDMonster::TickBehave29(AActor* P, bool bFoePlayer, const FVector& D, floa
 		if (Turn == this) { B29.Role = TEXT("attacker"); return false; }
 		// (she came to it: it fights back)
 		if (Gap <= Reach * 0.5f) { B29.Role = TEXT("close"); return false; }
-		// its place on the ring: the holders by their bearing from the one at her, spaced evenly with it
-		const float TurnB = Turn ? RDL29yBearing(Pl, Turn->GetActorLocation()) : 0.f;
+		// its place on the ring: the holders by their bearing from the one at her, spaced evenly with it. (Round k29's j29h: the slots were
+		// measured from the one at her, so each change of turn (every rd.WildPackTurn29 s or swing) moved every slot and the holders set out
+		// again: "circle" 69 times against "hold" 3, the widest gap round her falling from 320 to 154 degrees over 8 s. The slots stand at
+		// fixed bearings from an anchor set as the pack closes in, the one at her taking the slot nearest its own: a new turn leaves the set
+		// of slots as it was, and each holder keeps its own)
+		const float TurnB0 = Turn ? RDL29yBearing(Pl, Turn->GetActorLocation()) : 0.f;
+		if (G->PackAnchor29 < 0.f) G->PackAnchor29 = TurnB0;
+		const float SlotW29 = 360.f / Mates.Num();
+		const float TurnB = G->PackAnchor29 + FMath::RoundToFloat(FMath::Fmod(TurnB0 - G->PackAnchor29 + 720.f, 360.f) / SlotW29) * SlotW29;
 		TArray<TPair<float, ARDMonster*>, TInlineAllocator<16>> Holders;
 		for (ARDMonster* Mo : Mates) if (Mo != Turn) Holders.Add(TPair<float, ARDMonster*>(FMath::Fmod(RDL29yBearing(Pl, Mo->GetActorLocation()) - TurnB + 360.f, 360.f), Mo));
 		Holders.Sort([](const TPair<float, ARDMonster*>& A, const TPair<float, ARDMonster*>& B) { return A.Key < B.Key; });

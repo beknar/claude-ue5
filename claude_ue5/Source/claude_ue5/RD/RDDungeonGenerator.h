@@ -366,6 +366,8 @@ public:
 	TWeakObjectPtr<ARDMonster> PackAttacker29;
 	float PackTurnUntil29 = 0.f;
 	int32 PackTurnSwings29 = 0;
+	/** the ring's anchor (degrees round her, -1: none yet): its slots stand at fixed bearings from it, the one at her in the slot nearest its own */
+	float PackAnchor29 = -1.f;
 	/** her knock-downs by a charge's blow (tests): how many, those passed by (her shield, the horse, the water), when, by whom, the throw */
 	int32 Knocks29 = 0, KnockSkipped29 = 0;
 	float KnockAt29 = -100.f;

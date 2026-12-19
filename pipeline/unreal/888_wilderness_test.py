@@ -19193,6 +19193,10 @@ def step_behave29():
                     li = behave29_line(m).get("lift")
                     if li is not None: low = li if low is None else (min(low, li) if kind == "rise" else max(low, li))
                 a["after"] = behave29_line(m) if t29_alive(m) else {"dead": True}; a["hidden_after"] = a["after"].get("hidden") == 1 if t29_alive(m) else None; a["lift_extreme"] = low
+                # (round k29's j29i: the Nun sprang and kept its 600 cm lift for 2.5 s: its tick recorded)
+                if t29_alive(m):
+                    try: a["tick"] = {"on": bool(m.is_actor_tick_enabled()), "interval": round(m.get_actor_tick_interval(), 3)}
+                    except Exception as e3: a["tick"] = {"error": str(e3)[:120]}
                 quiet(True); drop_(); yield from rwait(0.4)
             # ---- the caster
             n = pick_("caster", ["Infernal_Skeleton_Archmage29", "Insect_Antlered_Caster29", "Infernal_Skeleton_Voidheart29", "Skeleton_Mage", "Demon_Imp29"])
