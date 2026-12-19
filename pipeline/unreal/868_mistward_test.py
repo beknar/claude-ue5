@@ -13153,15 +13153,14 @@ def b29_fight(hero, gt, on, pack_n, secs):
     names = b29_kinds(g, gt)
     if not names: return {"error": f"no kinds of tier {gt}"}
     her = G["pawn"].get_actor_location(); her = V(her.x, her.y, her.z - 90)
-    pack = []
+    pack = []; kinds = []
     for k in range(pack_n):
         end, _ = clear_line(her, k * 120.0, BAL["trial"]["spawn_m"] * 100.0)
-        if end: pack.append(g.spawn_monster_named(names[(gt * 7 + k * 3) % len(names)], end, lt, 1.0, 1.0, 1.0))
-    pack = [m for m in pack if m]
+        # (PR #300's review: each kind recorded by the def name it was laid by, the name 979 balance eases, not the laid monster's own)
+        nm_ = names[(gt * 7 + k * 3) % len(names)]
+        m_ = g.spawn_monster_named(nm_, end, lt, 1.0, 1.0, 1.0) if end else None
+        if m_: pack.append(m_); kinds.append(str(nm_))
     if not pack: return {"error": "no pack laid"}
-    # (round i29m: read after the fight, a member destroyed by then (the Warrior at tier 25) raised "ObjectInstance is null" and every later
-    # fight was lost; the names are read as the pack is laid)
-    kinds = [str(m.monster_name) for m in pack]
     hp_all = sum(m.get_max_health() for m in pack)
     mtier = sorted({int(str(g.get_monster_resist_line29(m)).split("|")[0]) for m in pack})          # (their game tier, as the resistances read it)
     c.set_health(c.get_max_health()); c.set_mana(c.get_max_mana())
@@ -13228,14 +13227,16 @@ def step_balance29():
     by = {}
     for gt in tiers:
         rows = [res["fights"].get(f"{h}|{gt}", {}) for h in only]
-        off = [f for r in rows for f in r.get("off", []) if "error" not in f]
-        on_ = [f for r in rows for f in r.get("on", []) if "error" not in f]
+        # (PR #300's review: a hero's repeat counts only when both its off and its on fight ran: one side's error left the other in its sum)
+        pairs = [(a_, b_) for r in rows for a_, b_ in zip(r.get("off", []), r.get("on", [])) if "error" not in a_ and "error" not in b_]
+        off = [a_ for a_, _ in pairs]; on_ = [b_ for _, b_ in pairs]
         so, sn = sum(f["est_secs"] for f in off), sum(f["est_secs"] for f in on_)
         to, tn = sum(f["taken"] for f in off), sum(f["taken"] for f in on_)
         heroes_r = {}
         for h in only:
             r = res["fights"].get(f"{h}|{gt}", {})
-            a = [f["est_secs"] for f in r.get("off", []) if "error" not in f]; b = [f["est_secs"] for f in r.get("on", []) if "error" not in f]
+            pr_ = [(a_, b_) for a_, b_ in zip(r.get("off", []), r.get("on", [])) if "error" not in a_ and "error" not in b_]
+            a = [a_["est_secs"] for a_, _ in pr_]; b = [b_["est_secs"] for _, b_ in pr_]
             heroes_r[h] = round(sum(b) / sum(a), 3) if a and b and sum(a) > 0 else None
         ratio = round(sn / so, 3) if so > 0 and on_ else None
         kinds = sorted({k for f in off + on_ for k in f.get("kinds", [])})

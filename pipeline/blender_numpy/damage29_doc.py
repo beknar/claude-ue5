@@ -351,8 +351,11 @@ rows = []
 for b in CJ.get("beasts", []):
     if b["name"] in C["CONTRACT_TYPES"]: t, why = C["CONTRACT_TYPES"][b["name"]]
     else:
-        lw = str(b.get("weakness", "")).lower()
-        t, why = next(((t, f"keyword '{k}'") for k, t in C["WORD_TYPES"] if k in lw), (None, "no keyword"))
+        # (PR #300's review: 979's WORD_TYPES are (keyword, type, forms), matched as whole words as 979's contract_type and the C++ do)
+        ws = re.findall(r"[a-z]+", str(b.get("weakness", "")).lower())
+        def has(form, ws=ws):
+            fw = form.split(); return any(ws[i:i + len(fw)] == fw for i in range(len(ws) - len(fw) + 1))
+        t, why = next(((t, f"keyword '{k}'") for k, t, forms in C["WORD_TYPES"] if any(has(f) for f in forms)), (None, "no keyword"))
     rows.append([b["name"], b.get("kind", ""), b.get("weakness", ""), t or "none", why])
 L += table(["Beast", "Kind", "Its weakness", "Type", "By"], rows)
 w("")

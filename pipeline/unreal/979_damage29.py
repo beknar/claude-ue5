@@ -1182,6 +1182,16 @@ def balance():
     elif BAL_APPLY:
         if not ease:
             REPORT.append("979 balance apply: no tier named, nothing eased, nothing written"); return
+        # (PR #300's review: a trial run with an ease applied measured the eased kinds: its factors go on top of the ease before, and a kind
+        # not named again keeps its ease)
+        if J.get("applied") and J.get("ease"):
+            merged = {k: dict(v) for k, v in J["ease"].items()}
+            for k, v in ease.items():
+                if k in merged:
+                    merged[k]["factor"] = round(max(0.1, float(merged[k]["factor"]) * float(v["factor"])), 2)
+                    merged[k]["tiers"] = sorted(set(merged[k].get("tiers", [])) | set(v["tiers"])); merged[k]["why"] = merged[k].get("why", "") + "; then " + v["why"]
+                else: merged[k] = v
+            ease = merged
         J["ease"] = ease; J["applied"] = True
     else:
         REPORT.append("979 balance (dry): " + (", ".join(f"{k} x{v['factor']}" for k, v in sorted(ease.items())) or "nothing to ease")
