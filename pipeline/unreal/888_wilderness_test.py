@@ -16472,6 +16472,12 @@ def p29_seen(name, targets):
             ctrl = max([abs(n_["a"] - n_["b"])] + ([max(sn_.values()) - min(sn_.values())] if sn_ else [0.5 * abs(n_["a"] - n_["on"])]))
             eff = min(n_["a"], n_["b"], n_["on"]) - n_["off"]
             r_.update({"specks": n_, "side_box": side, "side_specks": sn_, "control": ctrl, "more_with": eff, "seen": eff >= 2.0 * ctrl + 4.0})
+            # (round n29's n29c: both flocks' boxes lay over the crags, 354 and 271 dark specks without the birds against 20 to 24 the
+            # birds make: a flock is screened only against an open sky; a box over ground is said, not judged)
+            if n_["off"] > 60:
+                r_["cluttered"] = True; r_["seen"] = False; out["boxes"].append(r_)
+                t_["why"] = f"its box over the ground ({n_['off']} dark specks without the flock)"
+                continue
         else:
             ab_, ad_ = p29_cells(a, b, bx), p29_cells(a, d, bx)
             diff, back = p29_cells(a, c, bx), p29_cells(d, c, bx)
@@ -16535,10 +16541,14 @@ def step_peaks29():
             at = G["pawn"].get_actor_location(); pts.append((at.x / 100.0, at.y / 100.0))
         fb = find_biome_point("mountains and peaks", 150)
         if fb: pts.append(fb)
-        st = None
+        # (round n29's n29c: the stand found first had 2 ledges in its view and no goat came into it (a herd is laid on ledges; round
+        # l29's m29c had 8 and 3 goats): the stands round the point and 3 km about it are asked, the one with the most ledges taken)
+        st = None; oks = []
+        if pts: pts = pts + [(pts[0][0] + dx_, pts[0][1] + dy_) for dx_, dy_ in ((3000, 0), (-3000, 0), (0, 3000), (0, -3000))]
         for p_ in pts:
             f = str(g.find_peaks29_stand(p_[0], p_[1], 1500.0, 0.6)).split("|"); res.setdefault("finds", []).append("|".join(f))
-            if f[0] == "ok": st = f; break
+            if f[0] == "ok" and len(f) >= 13: oks.append(f)
+        if oks: st = max(oks, key=lambda f_: (int(f_[12]) >= 4, int(f_[12]), int(f_[11])))
         if not st: raise RuntimeError("no stand in the peaks: " + json.dumps(res.get("finds")))
         sx, sy, yaw = float(st[1]), float(st[2]), float(st[9])
         res["stand"] = {"at_m": [round(sx), round(sy)], "h_m": float(st[3]), "share": float(st[4]), "over_round_m": float(st[5]),
