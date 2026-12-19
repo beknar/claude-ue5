@@ -453,6 +453,35 @@ public:
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") int32 CountLiveGiants29() const;
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") TArray<FString> GetLiveGiants29() const;
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List29") int32 SpawnGiantGroup29(FName Def, float Xm, float Ym, int32 Tier, int32 N);
+	// ---- the list of 2026-12-17, PR 21b (RDList29y.cpp, 980 behave, SourceArt/list29/behave29.json): behaviours of the wilds
+	/** which kinds hunt in packs, lie hidden in ambush, keep their distance, charge or swoop (rd.WildBehave29) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") TArray<FRDWildBehave29> WildBehave29;
+	static bool WildBehave29On();
+	/** a kind's row (nullptr: none) */
+	const FRDWildBehave29* WildBehaveOf29(FName Def) const;
+	/** the packs' members (each adds itself when it looks its kind up), and the one whose turn it is at her */
+	TArray<TWeakObjectPtr<ARDMonster>> Packers29;
+	TWeakObjectPtr<ARDMonster> PackAttacker29;
+	float PackTurnUntil29 = 0.f;
+	int32 PackTurnSwings29 = 0;
+	/** when the one at her was picked (its turn's clock runs while it is at her, for at most three turns' time from this) */
+	float PackTurnPicked29 = 0.f;
+	/** the ring's anchor (degrees round her, -1: none yet): its slots stand at fixed bearings from it, the one at her in the slot nearest its own */
+	float PackAnchor29 = -1.f;
+	/** her knock-downs by a charge's blow (tests): how many, those passed by (her shield, the horse, the water), when, by whom, the throw */
+	int32 Knocks29 = 0, KnockSkipped29 = 0;
+	float KnockAt29 = -100.f;
+	FString KnockBy29;
+	FVector KnockVel29 = FVector::ZeroVector, KnockFrom29 = FVector::ZeroVector;
+	/** a charge's blow landed on her: held and thrown off it */
+	void Knock29(ARDMonster* By, URDCombatComponent* Pc);
+	/** tests: the table ("def|kind|height|fly clip"); a monster's behaviour (ARDMonster::BehaveLine29); her knock-downs
+	 *  ("count|seconds since the last|by|vx|vy|vz|held|passed by"); the counts and the pack's turn started again; an ambusher hidden now */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") TArray<FString> GetWildBehave29() const;
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") FString GetBehaveOf29(ARDMonster* Mon) const;
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") FString GetKnock29() const;
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List29") void ResetBehave29();
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List29") bool BuryAmbusher29(ARDMonster* Mon);
 	int32 KinGroupNext = 0;
 	/** a crit's chance on Mark of the Hunted and Brittle Bones (the game has no crits otherwise): her blows twice as hard */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List11") float CurseCritChance = 0.1f;

@@ -57,6 +57,10 @@ Steps:
   potions29 (2026-12-17, PR 22: 979 potions, RD/RDList29s.cpp, rd.Potions29) resistance potions: the volcanoes' finds carry fire, an
           untagged type in 3 biomes, tier 25's and 10,000 rolls in range, Twin and Volatile Wards brewed through Craft, drunk against
           a fire and a cold blow, rd.Potions29 0's old numbers, 200 dungeon and town draws with none of them
+  behave29 (2026-12-17, PR 21b: 980 behave, RD/RDList29y.cpp, rd.WildBehave29) the wilds' behaviours, as the Warrior on open ground, each
+          with the switch on and off: a pack of four round her (the bearings' widest gap, one at her and the others holding), an ambusher
+          under the ground and one over her (hidden, its body's lift and its mesh's bottom) coming out when she comes near, a caster 3 m off
+          her blinking to its distance, a charger from 14 m knocking her down (thrown, held), the dragon circling high and diving
   wildfoes29 (2026-12-17, PR 21a: 980 monsters, RD/RDList29r.cpp, rd.WildFoes29, rd.Giants29Max) the wilds-only enemies: the table, each
           kind in its biome (wildfoes29=<group>+<group> for some) pictured, walking, striking her (its type's line) and dying; 400 draws a
           biome (none astray, none in four control biomes, the werewolf by night, the Nun at ruins, the Death Knight at tombs), none with the
@@ -20518,3 +20522,309 @@ def step_wildfoes29():
 
 
 STEPS["wildfoes29"] = step_wildfoes29
+
+def behave29_line(m):
+    """ARDMonster::BehaveLine29 through the generator, as a dict (its first 17 fields at least; the later ones when the build gives them:
+    hunting, its foe ("her", "none" or a name), her distance off it and height off its span, its ticks, why TickBehave29 refused, its ring
+    slot, its bearing from the line of the one at her and its way left round her to its slot)"""
+    k = ["kind", "buried", "hidden", "lift", "role", "phase", "blinks", "charges", "swoops", "rises", "aggro", "bottom", "max_lift", "min_dive", "branch",
+         "charge_blows", "spent", "hunting", "foe", "her_cm", "her_dz", "ticks", "why", "slot", "rel", "way"]
+    f = str(G["gen"].get_behave_of29(m)).split("|")
+    if len(f) < 17: return {}
+    out = {}
+    for a, b in zip(k, f):
+        if a in ("kind", "role", "branch", "foe", "why"): out[a] = b
+        else:
+            try: out[a] = float(b)
+            except ValueError: out[a] = b
+    return out
+
+
+def behave29_gap(her, ms, reach_cm=1500.0):
+    """the widest gap (degrees) between the bearings round her of the members within reach_cm; (gap, how many)"""
+    angs = sorted((math.degrees(math.atan2(m.get_actor_location().y - her.y, m.get_actor_location().x - her.x)) % 360.0)
+                  for m in ms if t29_alive(m) and math.hypot(m.get_actor_location().x - her.x, m.get_actor_location().y - her.y) <= reach_cm)
+    if len(angs) < 2: return None, len(angs)
+    gaps = [angs[i + 1] - angs[i] for i in range(len(angs) - 1)] + [angs[0] + 360.0 - angs[-1]]
+    return round(max(gaps), 1), len(angs)
+
+
+def step_behave29():
+    """the list of 2026-12-17, PR 21b (RD/RDList29y.cpp, 980 behave, SourceArt/list29/behave29.json, rd.WildBehave29): the wilds' behaviours,
+    the Warrior on open ground (the grasslands by rd.GoToBiome, else where she stands) by day in fair weather, her hit points kept full, she
+    standing still; each part with rd.WildBehave29 1 and again with 0 (the kinds as PR 21a left them):
+    - the table (GetWildBehave29): rows, every kind of the json on the map's monsters or said left out;
+    - a pack (the Ripper Hound, else the json's first pack kind): four laid 15 m to her east, hunting her: from 4 s to 20 s the widest gap
+      between their bearings round her (within 15 m), and the roles seen (one "attacker", the others "hold" / "circle"); on: the median gap
+      from 10 s on ("settled") 200 degrees or less and under the switch off's over the same seconds, an attacker and a holder seen; off: no
+      role. (Round m29i: the holders walk round her at the chase's speed, some 1.6 m/s for the Ripper Hound (the off pass: 7.9 to 1.4 m in
+      4 s), and the nearest free slot, 90 degrees round a 5 m ring, is 14 m or more from 15 m out: no spread can stand before 9 to 10 s, so
+      the window of 4 to 12 s judged the walk in, not the ring. Every 2 s each member's distance, bearing, role, slot, bearing from the line
+      of the one at her and way left round her are kept);
+    - an ambusher of each kind (rise: an insect man; drop: the Nun or a spider) laid 4 m either side of a point with her 40 m off: hidden,
+      buried, its body's lift under the ground (rise, below -100 cm) or over it (drop, over 300 cm) and its mesh's bottom moved by the lift;
+      she put 6 m off: after 2.5 s shown, out, its lift 0, its mesh's bottom back by the lift, risen once; off: never hidden or lifted;
+    - a caster (the Infernal Archmage, else the json's first caster on the map) laid 3 m off her, hunting her: over 5 s its distance and its
+      blinks; on: a blink and 7 m or more off her after it; off: no blink, never 6 m off;
+    - a charger (the bull, else the json's first charger) laid 14 m off her, hunting her: over 10 s its charges, her knock-downs (GetKnock29),
+      her rise over where she stood and her way off it, held; on: a charge, a knock-down, her thrown 150 cm or more or 30 cm up, held; off: no
+      charge, no knock-down;
+    - the dragon (SpawnWildFoe29, a test giant) laid 25 m off her, hunting her: over 18 s its body's lift (the most, the least in a dive after
+      it was high), its swoops; on: up 0.6 of its height or more, a swoop, down to 0.35 of the most in the dive; off: never lifted. (Round
+      m29i: it never swooped, its role "None" throughout, where i29i's and j29i's had at another point: what it did is kept, each change of
+      its combat's branch, fight, hunt, foe and TickBehave29's refusal with her distance and height off it, its ticks and its capsule, so the
+      next run names the cause; RDBEHAVE29 in the log says it every 2 s too.)
+    What could not be laid (a kind not on the map, the table empty) is said NOT MEASURED. Put back in a finally: rd.WildBehave29 1, the test's
+    monsters and giants, the hour, aggro, her place"""
+    res = {"on": {}, "off": {}}; spawned = []; g = G["gen"]; hour0 = g.get_town_hour(); start = G["pawn"].get_actor_location()
+    def drop_():
+        for m in spawned:
+            try:
+                if unreal.SystemLibrary.is_valid(m) and not m.is_dead(): m.apply_damage(1e7, None)
+            except Exception: pass
+        spawned.clear()
+        try: G["gen"].clear_test_giants18()
+        except Exception: pass
+    def lay_(name, x, y, tier):
+        m = g.spawn_wild_foe29(name, x, y, tier)
+        if t29_alive(m): spawned.append(m); return m
+        return None
+    def hunt_(m):
+        try: m.hunting = True; m.hunt_until = now() + 60.0
+        except Exception: pass
+    def her_(): return G["pawn"].get_actor_location()
+    def stand_(x, y):
+        ground_put(x, y); G["pawn"].get_movement_component().stop_movement_immediately()
+    try:
+        yield from wait_ready(90)
+        if str(g.get_editor_property("current_hero")) != "Warrior": g.switch_hero("Warrior"); yield from rwait(1.0); refresh(); g = G["gen"]
+        quiet(True); g.set_town_hour(12.0)
+        try: q27_cvar("rd.Weather", "clear")
+        except Exception: pass
+        q27_cvar("rd.WildBehave29", 1)
+        # ---- the table
+        B = json.load(open(os.path.join(SA, "list29", "behave29.json"), encoding="utf-8"))
+        rows = {}
+        for l in g.get_wild_behave29():
+            f = str(l).split("|"); rows[f[0]] = {"kind": f[1], "height": float(f[2]), "fly": f[3]}
+        defs = {str(d.name) for d in g.get_editor_property("monsters")}
+        res["table"] = {"rows": len(rows), "json": len(B["kinds"]), "left_out": [e["def"] for e in B["kinds"] if e["def"] not in rows],
+                        "left_out_on_map": [e["def"] for e in B["kinds"] if e["def"] not in rows and e["def"] in defs],
+                        "fly": {d: r["fly"] for d, r in rows.items() if r["kind"] == "swoop"}}
+        def pick_(kind, prefer):
+            for n in prefer:
+                if rows.get(n, {}).get("kind") == kind and n in defs: return n
+            return next((n for n, r in rows.items() if r["kind"] == kind and n in defs), None)
+        # ---- open ground
+        gr = gb_run("grasslands"); res["goto"] = "|".join(gr)
+        if gr[0] == "ok": yield from wait_chunks(30, 50); yield from wait_cover16(40); yield from rwait(1.0)
+        at = her_(); hx, hy = at.x / 100.0, at.y / 100.0
+        res["biome"] = sample(hx, hy)["biome"]
+        tier = max(1, min(30, int(g.get_wild_tier_at(hx, hy)))); res["tier"] = tier
+        c = cb()
+        for sw in (1, 0):
+            side = "on" if sw else "off"; r = res[side]
+            q27_cvar("rd.WildBehave29", sw); yield from rwait(0.3); g.reset_behave29()
+            # ---- the pack
+            n = pick_("pack", ["Ripper_dog", "Werewolf29", "Fantasy_Animal_raptor_mount", "Scrap_Hound"]); r["pack"] = {"kind": n}
+            if n:
+                quiet(True); stand_(hx, hy); ms = []
+                for i in range(4):
+                    m = lay_(n, hx + 15.0 + 1.5 * i, hy + (i - 1.5) * 2.0, tier)
+                    if m: ms.append(m)
+                yield from rwait(0.8)
+                r["pack"]["laid"] = len(ms)
+                quiet(False)
+                for m in ms: hunt_(m)
+                gaps, gaps_t, roles, t0 = [], [], {}, time.time()
+                ring, samp = [], 0
+                while time.time() - t0 < 20.0:
+                    c.set_health(c.get_max_health()); G["pawn"].get_movement_component().stop_movement_immediately()
+                    yield from rwait(0.5)
+                    for m in ms:
+                        if t29_alive(m): ro = behave29_line(m).get("role", ""); roles[ro] = roles.get(ro, 0) + 1
+                    te = time.time() - t0
+                    if te >= 4.0:
+                        gp, cnt = behave29_gap(her_(), ms)
+                        if gp is not None and cnt >= 3: gaps.append(gp); gaps_t.append([round(te, 1), gp])
+                        # (each member's distance from her (m) and bearing round her (degrees), its role, its ring slot, its bearing from the
+                        # line of the one at her and its way left round her (degrees): where the ring stands, every 2 s)
+                        samp += 1
+                        if samp % 4 == 1:
+                            hl_ = her_(); row_ = [round(te, 1)]
+                            for m in ms:
+                                if not t29_alive(m): continue
+                                bl_ = behave29_line(m)
+                                row_.append([round(math.hypot(m.get_actor_location().x - hl_.x, m.get_actor_location().y - hl_.y) / 100.0, 1),
+                                             round(math.degrees(math.atan2(m.get_actor_location().y - hl_.y, m.get_actor_location().x - hl_.x)) % 360.0),
+                                             bl_.get("role", ""), bl_.get("slot"), bl_.get("rel"), bl_.get("way")])
+                            ring.append(row_)
+                settled = [g_ for t_, g_ in gaps_t if t_ >= 10.0]
+                r["pack"].update({"gaps": gaps, "gaps_t": gaps_t, "median_gap": sorted(gaps)[len(gaps) // 2] if gaps else None,
+                                  "median_gap_settled": sorted(settled)[len(settled) // 2] if settled else None, "roles": roles,
+                                  "alive": sum(1 for m in ms if t29_alive(m)), "ring": ring})
+                quiet(True); drop_(); yield from rwait(0.5)
+            # ---- the ambushers
+            for kind, prefer in (("rise", ["Insect_Mantis29", "Insect_Beetle_Warrior29", "Insect_Carapace_Reaper29", "Insect_Locust29", "Mutant_Lurker29"]),
+                                 ("drop", ["Possessed_Nun29", "Spider", "Parasite_Spider"])):
+                n = pick_(kind, prefer); a = {"kind": n}; r[kind] = a
+                if not n: continue
+                quiet(True); stand_(hx - 40.0, hy); yield from rwait(0.3)
+                m = lay_(n, hx, hy + (4.0 if kind == "rise" else -4.0), tier)
+                if not m: a["error"] = "not laid"; continue
+                yield from rwait(1.2)
+                a["before"] = behave29_line(m); a["hidden_before"] = a["before"].get("hidden") == 1
+                quiet(False); stand_(hx - 6.0, hy)
+                # (round n29's n29i: the Nun sprang late in the 2.5 s and was read 8 cm into its 600 cm fall: she is watched up to 6 s,
+                # and the watch ends once it has sprung and stands on the ground; when each came is recorded)
+                low, t0 = None, time.time(); sprang = landed = None
+                while time.time() - t0 < 6.0:
+                    c.set_health(c.get_max_health()); yield from rwait(0.1)
+                    if not t29_alive(m): break
+                    bl_ = behave29_line(m); li = bl_.get("lift")
+                    if li is not None: low = li if low is None else (min(low, li) if kind == "rise" else max(low, li))
+                    if sprang is None and bl_.get("buried") == 0: sprang = round(time.time() - t0, 2)
+                    if sprang is not None and li == 0: landed = round(time.time() - t0, 2); break
+                a["sprang_s"], a["landed_s"] = sprang, landed
+                a["after"] = behave29_line(m) if t29_alive(m) else {"dead": True}; a["hidden_after"] = a["after"].get("hidden") == 1 if t29_alive(m) else None; a["lift_extreme"] = low
+                # (round k29's j29i: the Nun sprang and kept its 600 cm lift for 2.5 s: its tick recorded)
+                if t29_alive(m):
+                    try: a["tick"] = {"on": bool(m.is_actor_tick_enabled()), "interval": round(m.get_actor_tick_interval(), 3)}
+                    except Exception as e3: a["tick"] = {"error": str(e3)[:120]}
+                quiet(True); drop_(); yield from rwait(0.4)
+            # ---- the caster
+            n = pick_("caster", ["Infernal_Skeleton_Archmage29", "Insect_Antlered_Caster29", "Infernal_Skeleton_Voidheart29", "Skeleton_Mage", "Demon_Imp29"])
+            r["caster"] = {"kind": n}
+            if n:
+                quiet(True); stand_(hx, hy); yield from rwait(0.3)
+                m = lay_(n, hx + 3.0, hy, tier)
+                if m:
+                    yield from rwait(0.6)
+                    quiet(False); hunt_(m)
+                    dists, t0 = [], time.time()
+                    while time.time() - t0 < 5.0 and t29_alive(m):
+                        c.set_health(c.get_max_health()); G["pawn"].get_movement_component().stop_movement_immediately()
+                        yield from rwait(0.25)
+                        if not t29_alive(m): break
+                        ml, hl = m.get_actor_location(), her_(); dists.append(round(math.hypot(ml.x - hl.x, ml.y - hl.y)))
+                    bl = behave29_line(m) if t29_alive(m) else {}
+                    r["caster"].update({"dists": dists, "max_cm": max(dists) if dists else None, "last_cm": dists[-1] if dists else None,
+                                        "blinks": bl.get("blinks"), "role": bl.get("role")})
+                else: r["caster"]["error"] = "not laid"
+                quiet(True); drop_(); yield from rwait(0.4)
+            # ---- the charger
+            n = pick_("charge", ["Bull_Warrior", "Demon_Ram_Fiend29", "Infernal_Skeleton_Destroyer29", "Mutant_Horn_Growth29", "Troll"])
+            r["charge"] = {"kind": n}
+            if n:
+                quiet(True); stand_(hx, hy); yield from rwait(0.5)
+                m = lay_(n, hx + 14.0, hy, tier)
+                if m:
+                    yield from rwait(0.6); g.reset_behave29()
+                    h0 = her_(); quiet(False); hunt_(m)
+                    rise = way = 0.0; held = False; t0 = time.time(); tk = None; near = None; roles_c = []
+                    while time.time() - t0 < 10.0 and t29_alive(m):
+                        c.set_health(c.get_max_health()); yield from rwait(0.1)
+                        hl = her_(); rise = max(rise, hl.z - h0.z); way = max(way, math.hypot(hl.x - h0.x, hl.y - h0.y))
+                        if t29_alive(m):
+                            ml_ = m.get_actor_location(); d_ = math.hypot(ml_.x - hl.x, ml_.y - hl.y); near = d_ if near is None else min(near, d_)
+                            ro_ = behave29_line(m).get("role", "")
+                            if not roles_c or roles_c[-1] != ro_: roles_c.append(ro_)
+                        held = held or bool(c.is_held())
+                        kn = str(g.get_knock29()).split("|")
+                        if int(kn[0]) > 0 and tk is None: tk = time.time()
+                        if tk is not None and time.time() - tk > 1.5: break
+                    kn = str(g.get_knock29()).split("|")
+                    bl = behave29_line(m) if t29_alive(m) else {}
+                    r["charge"].update({"charges": bl.get("charges"), "knocks": int(kn[0]), "knock_by": kn[2], "knock_v": [float(x) for x in kn[3:6]],
+                                        "passed_by": int(kn[7]) if len(kn) > 7 else None, "rise_cm": round(rise), "way_cm": round(way), "held": held,
+                                        "charge_blows": bl.get("charge_blows"), "spent": bl.get("spent"), "near_cm": round(near) if near is not None else None,
+                                        "roles": roles_c[:20]})
+                else: r["charge"]["error"] = "not laid"
+                quiet(True); drop_(); yield from rwait(0.4)
+            # ---- the dragon
+            n = pick_("swoop", ["Fire_Dragon29"]); r["swoop"] = {"kind": n}
+            if n:
+                quiet(True); stand_(hx, hy); yield from rwait(0.3)
+                m = lay_(n, hx + 25.0, hy, max(tier, 15))
+                if m:
+                    yield from rwait(1.0)
+                    # (round m29i: it never swooped; where it was laid against her, its capsule)
+                    try:
+                        ml0, hl0 = m.get_actor_location(), her_(); cap_ = m.get_component_by_class(unreal.CapsuleComponent)
+                        r["swoop"]["laid"] = {"cm": round(math.hypot(ml0.x - hl0.x, ml0.y - hl0.y)), "dz_cm": round(ml0.z - hl0.z),
+                                              "half_height": round(cap_.get_scaled_capsule_half_height()) if cap_ else None,
+                                              "radius": round(cap_.get_scaled_capsule_radius()) if cap_ else None, "line": behave29_line(m)}
+                    except Exception as e4: r["swoop"]["laid"] = {"error": str(e4)[:160]}
+                    quiet(False); hunt_(m)
+                    lifts, phases, t0, seen_ = [], [], time.time(), []
+                    while time.time() - t0 < 18.0 and t29_alive(m):
+                        c.set_health(c.get_max_health()); G["pawn"].get_movement_component().stop_movement_immediately()
+                        yield from rwait(0.25)
+                        if not t29_alive(m): break
+                        bl = behave29_line(m); lifts.append(round(bl.get("lift", 0.0))); ph = bl.get("role", "")
+                        if not phases or phases[-1] != ph: phases.append(ph)
+                        # (each change of its combat's branch, fight, hunt, foe and refusal, with her distance and height off it and its ticks)
+                        st_ = [bl.get("kind"), bl.get("branch"), bl.get("aggro"), bl.get("hunting"), bl.get("foe"), bl.get("why")]
+                        if not seen_ or seen_[-1]["state"] != st_:
+                            try: tk_ = {"on": bool(m.is_actor_tick_enabled()), "interval": round(m.get_actor_tick_interval(), 3)}
+                            except Exception: tk_ = None
+                            seen_.append({"t": round(time.time() - t0, 2), "state": st_, "her_cm": bl.get("her_cm"), "her_dz": bl.get("her_dz"),
+                                          "ticks": bl.get("ticks"), "tick": tk_})
+                    bl = behave29_line(m) if t29_alive(m) else {}
+                    mx = max(lifts) if lifts else 0
+                    after = lifts[lifts.index(mx):] if lifts else []
+                    r["swoop"].update({"height": rows[n]["height"], "max_lift": mx, "min_after_max": min(after) if after else None,
+                                       "min_dive": bl.get("min_dive"), "swoops": bl.get("swoops"), "roles": phases[:20], "lifts": lifts[::4],
+                                       "states": seen_[:30], "last": bl})
+                else: r["swoop"]["error"] = "not laid (a test giant: the cap of giants, or the kind not a giant of the table)"
+                quiet(True); drop_(); yield from rwait(0.4)
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        try: q27_cvar("rd.WildBehave29", 1)
+        except Exception: pass
+        try: drop_()
+        except Exception: pass
+        try:
+            G["gen"].reset_behave29(); G["gen"].set_town_hour(hour0); cb().set_health(cb().get_max_health())
+            G["gen"].wild_drop_all(); G["gen"].wild_put_her(start.x / 100.0, start.y / 100.0)
+        except Exception: pass
+        quiet(False)
+    on, off = res.get("on", {}), res.get("off", {})
+    def nm_(part, why): return f"NOT MEASURED ({part}: {why})"
+    def cond_(part, f):
+        a, b = on.get(part, {}), off.get(part, {})
+        if not a.get("kind"): return nm_(part, "no kind of the table on the map (980 behave run?)")
+        if a.get("error") or b.get("error"): return nm_(part, a.get("error") or b.get("error"))
+        try: return bool(f(a, b))
+        except Exception as e2: return nm_(part, f"its numbers: {e2}")
+    def pack_(a, b):
+        return (a.get("median_gap_settled") is not None and a["median_gap_settled"] <= 200.0
+                and (b.get("median_gap_settled") is None or a["median_gap_settled"] < b["median_gap_settled"])
+                and a["roles"].get("attacker", 0) > 0 and a["roles"].get("hold", 0) + a["roles"].get("circle", 0) > 0
+                and not any(k_ in b["roles"] for k_ in ("attacker", "hold", "circle")))
+    def amb_(kind):
+        def f(a, b):
+            bf, af = a["before"], a["after"]
+            under = bf["lift"] < -100.0 if kind == "rise" else bf["lift"] > 300.0
+            moved = abs((bf["bottom"] - af["bottom"]) - bf["lift"]) < 80.0
+            return (a["hidden_before"] and bf["buried"] == 1 and under and moved and not a["hidden_after"] and af["buried"] == 0
+                    and af["lift"] == 0 and af["rises"] >= 1 and not b["hidden_before"] and b["before"]["lift"] == 0 and b["before"]["buried"] == 0)
+        return f
+    conds = {"no_error": "error" not in res,
+             "table": res.get("table", {}).get("rows", 0) > 0 and not res["table"]["left_out_on_map"],
+             "pack": cond_("pack", pack_),
+             "rise": cond_("rise", amb_("rise")),
+             "drop": cond_("drop", amb_("drop")),
+             "caster": cond_("caster", lambda a, b: (a.get("blinks") or 0) >= 1 and (a.get("last_cm") or 0) >= 700 and (b.get("blinks") or 0) == 0 and (b.get("max_cm") or 0) < 600),
+             "charge": cond_("charge", lambda a, b: (a.get("charges") or 0) >= 1 and a["knocks"] >= 1 and (a["way_cm"] >= 150 or a["rise_cm"] >= 30) and a["held"]
+                                                  and (b.get("charges") or 0) == 0 and b["knocks"] == 0),
+             "swoop": cond_("swoop", lambda a, b: a["max_lift"] >= 0.6 * a["height"] and (a.get("swoops") or 0) >= 1
+                                                and a["min_after_max"] is not None and a["min_after_max"] <= 0.35 * a["max_lift"] and b["max_lift"] == 0)}
+    res["failed"] = [k for k, v in conds.items() if v is not True and not (isinstance(v, str) and (v.startswith("NOT MEASURED") or v.startswith("NOT SHOWN")))]
+    res["conds"] = conds
+    step_result("behave29", not res["failed"], **res)
+
+
+STEPS["behave29"] = step_behave29

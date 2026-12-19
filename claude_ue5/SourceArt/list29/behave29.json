@@ -1,0 +1,37 @@
+{
+ "_doc": "The list of 2026-12-17, PR 21b (docs/improvements29_plan.md, PR 21's split): which wild kinds take which behaviour (C++ RD/RDList29y.cpp, rd.WildBehave29). 980 behave writes it on brokenspire's generator as WildBehave29. kind: pack (several spread round her, one at her at a time), rise (hidden under the ground until she is near, then up out of it), drop (hidden over her, then down on her), caster (keeps its distance, shoots, blinks away when she closes; a kind that does not shoot is left as it is), charge (runs at her from afar, its blow knocking her down), swoop (circles high, dives at her, climbs away). height: drop's fall and swoop's circle (cm; 0: 600 for a drop, 1200 for a swoop). fly: a clip under the kind's pack played while it is high (none: its walk). Only out in the wilds, never in a dungeon, cave or town.",
+ "not": {
+  "Wolf": "a wild animal of the scenery's hunts (RDWildLife), not a monster: its packs are the director's; the pack rule takes the Ripper Hound and the raptors instead"
+ },
+ "kinds": [
+  {"def": "Werewolf29", "kind": "pack"},
+  {"def": "Ripper_dog", "kind": "pack"},
+  {"def": "Fantasy_Animal_raptor_mount", "kind": "pack"},
+  {"def": "Scrap_Hound", "kind": "pack"},
+  {"def": "Insect_Beetle_Warrior29", "kind": "rise"},
+  {"def": "Insect_Locust29", "kind": "rise"},
+  {"def": "Insect_Carapace_Reaper29", "kind": "rise"},
+  {"def": "Insect_Mantis29", "kind": "rise"},
+  {"def": "Mutant_Lurker29", "kind": "rise"},
+  {"def": "Possessed_Nun29", "kind": "drop", "height": 600},
+  {"def": "Spider", "kind": "drop", "height": 550},
+  {"def": "Parasite_Spider", "kind": "drop", "height": 500},
+  {"def": "Infernal_Skeleton_Archmage29", "kind": "caster"},
+  {"def": "Insect_Antlered_Caster29", "kind": "caster"},
+  {"def": "Infernal_Skeleton_Voidheart29", "kind": "caster"},
+  {"def": "Demon_Imp29", "kind": "caster"},
+  {"def": "Demon_Medusa_Fiend29", "kind": "caster"},
+  {"def": "Demon_Befouler29", "kind": "caster"},
+  {"def": "Skeleton_Mage", "kind": "caster"},
+  {"def": "Skeleton_Witch", "kind": "caster"},
+  {"def": "Skeleton_Archmage", "kind": "caster"},
+  {"def": "Bull_Warrior", "kind": "charge"},
+  {"def": "Demon_Ram_Fiend29", "kind": "charge"},
+  {"def": "Mutant_Horn_Growth29", "kind": "charge"},
+  {"def": "Infernal_Skeleton_Destroyer29", "kind": "charge"},
+  {"def": "Hellborn_Warlord29", "kind": "charge"},
+  {"def": "Elephant_Warrior", "kind": "charge"},
+  {"def": "Troll", "kind": "charge"},
+  {"def": "Fire_Dragon29", "kind": "swoop", "height": 1200, "fly": "Anim_Fantasy_Dragon_Set_02_Flight", "fly_pack": "/Game/Animals_Pack/Animations/Fantasy_Dragon"}
+ ]
+}

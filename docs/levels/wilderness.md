@@ -1640,3 +1640,14 @@ Its tenth PR (`RD/RDList29i.cpp`; no stage), the user's "the volcano biome is at
   - `rd.Volcano29Shadow`: the wilds' point and spot lights farther than `rd.Volcano29ShadowM` (40 m) cast no shadow.
   - The lava's lights and ribbons, the ash, the embers and the burning houses' fires keep their own switches: they are the look, and cost 0.5 to 2.3 % each.
 - **Measured** (`888 volcano29 -Light`, round i29's i29k, `test_i29k.json`, a volcano at (61.6, -55.5) km, three views a third of a turn apart, 1280 x 720 in the editor): 21.3 fps without the fixes, 40.6 with them (the pose fix alone 40.5); the game thread 47 to 52 ms against 22 to 27. The look kept: each view's pictures with and without within their own noise. The hills, not volcanic, unchanged under mode 1 (38 to 49 fps). The Shipping package's 4K numbers are PR 26's.
+
+## The list of 2026-12-17: the wilds' behaviours (PR 21b)
+
+The twenty-first PR's second part (`980 behave`; C++ `RD/RDList29y.cpp`), behind `rd.WildBehave29` (0: as the first part). Each kind's behaviour is `SourceArt/list29/behave29.json`'s, by name or group.
+
+- **Packs** (the dogs, wolves, werewolves): one goes at her while the others hold on fixed bearings round her, an anchor's turn apart, and change places as she turns; a holder that is struck joins in.
+- **Ambushers**: hidden under the ground (the insect men) or over her (the Nun), they rise or drop when she comes near.
+- **Casters**: they keep their distance and blink back to it when she closes in.
+- **Chargers**: a long run at her that knocks her down (thrown and held a moment).
+- **The dragon**: it circles high and dives at her.
+- **Measured** (`888 behave29 -Light`, round o29's o29i, `test_o29i.json`, the Warrior on open grassland, each with the switch on and off, 1280 x 720 in the editor): the pack's widest gap round her from 333 to 109 degrees; the Mantis Man 2.6 m under the ground and the Nun 5.9 m over her came out at 0.15 and 0.19 s and landed in 1.4 and 1.3 s; the Archmage put at 3 m blinked back to 11 m (1.2 m with the switch off); the Bull Warrior from 14 m knocked her down; the dragon rose to 12 m and dived. With the switch off none of it. Not measured: every kind of the table (one of each behaviour was), the pictures judged.
