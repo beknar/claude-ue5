@@ -19209,12 +19209,17 @@ def step_behave29():
                 yield from rwait(1.2)
                 a["before"] = behave29_line(m); a["hidden_before"] = a["before"].get("hidden") == 1
                 quiet(False); stand_(hx - 6.0, hy)
-                low, t0 = None, time.time()
-                while time.time() - t0 < 2.5:
+                # (round n29's n29i: the Nun sprang late in the 2.5 s and was read 8 cm into its 600 cm fall: she is watched up to 6 s,
+                # and the watch ends once it has sprung and stands on the ground; when each came is recorded)
+                low, t0 = None, time.time(); sprang = landed = None
+                while time.time() - t0 < 6.0:
                     c.set_health(c.get_max_health()); yield from rwait(0.1)
                     if not t29_alive(m): break
-                    li = behave29_line(m).get("lift")
+                    bl_ = behave29_line(m); li = bl_.get("lift")
                     if li is not None: low = li if low is None else (min(low, li) if kind == "rise" else max(low, li))
+                    if sprang is None and bl_.get("buried") == 0: sprang = round(time.time() - t0, 2)
+                    if sprang is not None and li == 0: landed = round(time.time() - t0, 2); break
+                a["sprang_s"], a["landed_s"] = sprang, landed
                 a["after"] = behave29_line(m) if t29_alive(m) else {"dead": True}; a["hidden_after"] = a["after"].get("hidden") == 1 if t29_alive(m) else None; a["lift_extreme"] = low
                 # (round k29's j29i: the Nun sprang and kept its 600 cm lift for 2.5 s: its tick recorded)
                 if t29_alive(m):
