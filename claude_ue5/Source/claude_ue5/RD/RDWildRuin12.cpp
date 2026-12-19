@@ -688,7 +688,12 @@ void ARDDungeonGenerator::LayWildParts(ARDWildChunk* C, const FRDWildPlace& P, c
 			{
 				// (a container: the dungeon's piece by name, on the ground, kept looted under the place's key)
 				const FVector Wp(Wxy.X * 100.0, Wxy.Y * 100.0, WildPartsGroundZ(FVector(Wxy.X * 100.0, Wxy.Y * 100.0, 0.0)) + A.Z * 100.f);
-				if (AddWildBox(C, FName(*BoxPiece), FTransform(FRotator(0.f, Wyaw, 0.f), Wp), FName(TEXT("chest")), KeyBase + (int64)(uint32)P.Id * 8 + FMath::Clamp(BoxN, 0, 7), K.Loot)) { ++BoxN; ++Rec.Boxes; }
+				const int64 BoxKey29 = KeyBase + (int64)(uint32)P.Id * 8 + FMath::Clamp(BoxN, 0, 7);
+				if (AddWildBox(C, FName(*BoxPiece), FTransform(FRotator(0.f, Wyaw, 0.f), Wp), FName(TEXT("chest")), BoxKey29, K.Loot))
+				{
+					++BoxN; ++Rec.Boxes;
+					NotePlaceBox29(KeyBase, BoxKey29, K.Name);          // (the list of 2026-12-17, PR 19: the place's own loot list by its kind)
+				}
 				continue;
 			}
 			if (!Mesh) continue;
