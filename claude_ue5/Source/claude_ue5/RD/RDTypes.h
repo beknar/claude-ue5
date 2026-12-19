@@ -948,7 +948,9 @@ enum class ERDItemKind : uint8
 	 *  no torch needed), poison guarded (a poison's blows Amount less), lamp oil (the torch and ankh burn 1 + Amount times as long) */
 	Darksight UMETA(Hidden),
 	PoisonGuard UMETA(Hidden),
-	LampOil UMETA(Hidden)
+	LampOil UMETA(Hidden),
+	/** the list of 2026-12-17, PR 22: a resistance potion on her (its terms in its item's name: RDList29s.cpp) */
+	Resist29 UMETA(Hidden)
 };
 
 /** the list of 2026-11-08b's eighth phase (913): the ridable horse: its meshes (her bay, the stable's grey), its clips (made in

@@ -321,6 +321,98 @@ public:
 	/** tests: N draws of a tier's loot by the containers' rule (LootListOf's InTier and weights): {the blunt items drawn, the draws, the
 	 *  blunt items in the tier's pool at a weight over 0} */
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List29") TArray<int32> TestDrawBlunt29(int32 Tier, int32 N, int32 Seed);
+	// ---- the list of 2026-12-17, PR 22 (RDList29s.cpp): resistance potions (979 potions, SourceArt/list29/potions29.json)
+	/** the three families' items, in order: one type (the Ward Draught), two (the Twin Ward), one raised and a vulnerability to its
+	 *  opposite (the Volatile Ward); a potion's roll is in its name ("Ward Draught#fire+12"), FindItem takes the part before '#' */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") TArray<FName> Potions29Families;
+	/** each component's type by its name ("Fire"), "volatile" for the volatile ones */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") TMap<FName, FString> Potions29Components;
+	/** a volatile component's biomes by its name ("volcanoes;burned plain") */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") TMap<FName, FString> Potions29VolatileBiomes;
+	/** the recipe items that teach the families (found only in the wilds' chests) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") TArray<FName> Potions29Recipes;
+	/** each biome's terrain types by its name ("Fire,Cold"); the types of no terrain, found anywhere ("Slash,Pierce,..."); each type's
+	 *  opposite (a volatile ward's vulnerability) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") TMap<FString, FString> Potions29Terrain;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") FString Potions29Anywhere;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") TMap<FString, FString> Potions29Opposite;
+	/** a share's range: Lo1..Hi1 at the game's tier 1, Lo30..Hi30 at tier 30, straight between; no share over Cap; a volatile ward's
+	 *  resistances times VolatileRaise; how long one lasts (s) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") float Potions29Lo1 = 0.05f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") float Potions29Hi1 = 0.15f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") float Potions29Lo30 = 0.40f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") float Potions29Hi30 = 0.75f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") float Potions29Cap = 0.75f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") float Potions29VolatileRaise = 1.25f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") float Potions29Seconds = 300.f;
+	/** a wild chest's chance of a find, the share of finds that are potions (else components), its chance of a family's recipe; a herb
+	 *  spot's chance of a component; a component's chance of the biome's own type, of a volatile of the biome; the families' weights */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") float Potions29BoxChance = 0.3f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") float Potions29BoxPotion = 0.5f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") float Potions29RecipeChance = 0.08f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") float Potions29HerbChance = 0.5f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") float Potions29BiomeBias = 0.6f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") float Potions29VolatileBias = 0.15f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") FVector Potions29FamilyWeights = FVector(0.55, 0.3, 0.15);
+	/** tests: the game tier a brew is made at (0: the land's where she stands, else the game's) */
+	UPROPERTY(BlueprintReadWrite, Category = "RandomDungeon|List29") int32 TestBrewTier29 = 0;
+	/** rd.Potions29 (1 by default; 0: none drawn, the families' recipes refused, the effects counting nothing) */
+	static bool Potions29On();
+	/** a potion's term: a resistance (Share > 0) or a vulnerability (< 0) to one type */
+	struct FPotionTerm29 { ERDDamageType Type = ERDDamageType::None; float Share = 0.f; };
+	/** a rolled potion's family's item (its name less "#..."; -1: not one); a family's index of a family's or a rolled potion's name */
+	int32 FindPotionBase29(FName InItem) const;
+	int32 PotionFamily29(FName InItem) const;
+	/** a family, a rolled potion, a component or a family's recipe item: out of every draw of the dungeons and towns */
+	bool IsPotionThing29(FName InItem) const;
+	/** the same for an item of the table (no roll in its name: the families, components and recipe items by name alone; for the draws'
+	 *  loops, which ask it of every item) */
+	bool IsPotionDef29(FName InItem) const { return (Potions29Families.Num() > 0 || Potions29Components.Num() > 0) && (Potions29Families.Contains(InItem) || Potions29Components.Contains(InItem) || Potions29Recipes.Contains(InItem)); }
+	/** a name's family and terms (false: no roll in it); a family and terms as a name */
+	static bool ParsePotion29(FName InItem, FString& OutBase, TArray<FPotionTerm29>& OutTerms);
+	static FString FormatPotion29(const FString& InBase, const TArray<FPotionTerm29>& InTerms);
+	void PotionRange29(int32 InGameTier, float& OutLo, float& OutHi) const;
+	TArray<ERDDamageType> PotionTerrain29(const FString& InBiome) const;
+	TArray<ERDDamageType> PotionAnywhere29() const;
+	ERDDamageType PotionOpposite29(ERDDamageType T) const;
+	/** a type's component on this map (none: None) */
+	FName PotionComponentOf29(ERDDamageType T) const;
+	/** a family rolled at a game tier, its first type of InFirst (empty: any), a second (the Twin Ward's) of InOthers (empty: any) */
+	FString RollPotion29(int32 InFamily, int32 InGameTier, const TArray<ERDDamageType>& InFirst, const TArray<ERDDamageType>& InOthers, FRandomStream& R) const;
+	/** a find of a biome at a game tier: a potion (not for a herb spot) or a component */
+	FName RollPotionFind29(const FString& InBiome, int32 InGameTier, bool bInHerb, FRandomStream& R) const;
+	/** a wild chest's potions, components and recipes, on a stream of its own by its key; a herb spot's component by its id */
+	void AddPotionFinds29(const FVector& At, int64 Key, TArray<FName>& Got) const;
+	void AddPotionHerb29(const struct FRDWildPlace& P, TArray<FName>& Got) const;
+	/** the game tier a brew is made at; what a recipe makes of the components taken (a family's roll; any other recipe its item) */
+	int32 BrewTier29() const;
+	FName BrewName29(const FRDRecipe& Rc, const TMap<FName, int32>& Take) const;
+	/** a family's recipe refused with rd.Potions29 0 ("": allowed, or not a family) */
+	FString PotionRefusal29(FName InItem) const;
+	/** a name as the inventory shows it ("Twin Ward (Fire +20%, Cold +18%)"; any other name as it is), a rolled potion's words, the
+	 *  effect chip's or line's words, its picture (its first type's bottle) and its other types (the HUD's badges) */
+	FString ItemShown29(const FString& InItem) const;
+	FString PotionWords29(FName InItem) const;
+	static FString PotionEffectWords29(FName InItem, float Left, bool bChip);
+	FName PotionIcon29(FName InItem) const;
+	TArray<ERDDamageType> PotionBadges29(FName InItem) const;
+	/** tests: a share's range at a game tier (lo, hi) */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") FVector2D GetPotionRange29(int32 InGameTier) const;
+	/** tests: "base|<family>|<family index>" and "<Type>|<share>" for each term of a name */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") TArray<FString> GetPotionTerms29(FName InItem) const;
+	/** tests: a family rolled at a game tier as a biome's find (InBiome empty: of every type) */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List29") FString TestPotionRoll29(int32 InFamily, int32 InGameTier, const FString& InBiome, int32 Seed) const;
+	/** tests: N finds as the wilds roll them (each on its own stream), of InBiome at InGameTier, or of the land at (InX, InY) m where
+	 *  InBiome is empty or InGameTier 0: "biome|<name>|tier|<t>", then each find's name ("-": none) */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List29") TArray<FString> TestPotionFinds29(const FString& InBiome, double InX, double InY, int32 InGameTier, int32 Seed, int32 N, bool bInHerb) const;
+	/** tests: N rolls of the three families at tiers 1 to 30 from every type: "made|n", "types|n", "pairs|n", "vulns|n", "max|share",
+	 *  "bad|n|<some>", "tier|<t>|<least>|<greatest>|<lo>|<hi>" (a Ward Draught's shares) for tiers 1, 10, 20, 30 */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List29") TArray<FString> TestPotionRolls29(int32 N, int32 Seed) const;
+	/** tests: {container picks of a potion thing, picks, recipe draws of one, draws, the towns' stock's, the stalls', the potion things
+	 *  CaveItemAllowed16 lets in, the standing sections' containers' potion things, their things} */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List29") TArray<int32> TestPotionDraws29(int32 N, int32 Seed) const;
+	/** tests: a recipe known or forgotten; whether it was known */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List29") bool TestSetRecipeKnown29(FName InItem, bool bKnown);
 	// ---- the list of 2026-12-17, PR 21a (RDList29r.cpp, 980 monsters, SourceArt/list29/wildfoes29.json): the wilds-only enemies
 	/** the wilds' own kinds (rd.WildFoes29): each a Monsters def out of every tier draw, drawn here by biome, place, band and hour */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") TArray<FRDWildFoe29> WildFoes29;
@@ -7275,6 +7367,277 @@ public:
 	void ApplyPlaceLoot29(int64 Key, const FVector& At, TArray<FString>& Lines, TArray<FName>& Got);
 	TMap<int64, FString> PlaceBoxKind29;
 	FString LastPlaceLoot29;
+public:
+	// ================================================================================================ the list of 2026-12-17, PR 20
+	// (RDList29p.cpp: the levers, the gauntlet, the table and the hooks; RDList29q.cpp: the waves, the climb, the escape; 978 mechanics
+	// from SourceArt/list29/mechanics29.json; rd.Mechanics29, rd.MechFlash29): one special mechanic per structure kind, laid with the
+	// structure (LayWildSite's end), its state for good in WildKilled under (15 << 40) + id x 8 + n (0 the levers solved, 1 the ward held)
+	/** "mech|<mechanic>|<k=v;...>" each mechanic's numbers, "kind|<site kind>|<mechanic>|<k=v;...>" a kind's own over them,
+	 *  "sound|<use>|<sound key>" */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") TArray<FString> Mechanics29;
+	/** the parts (978 mechanics: the json's "assets"): the engine's cube for the solid boxes (hidden), the plates, the ring's plane, the
+	 *  dart, the blade, the stone and wood looks of posts, pillars and ledges, the cage, the tablets and their studs, the falling rocks,
+	 *  the flood's plane; the red outline and ring, the studs' glow; the fire, dust, ward and the way's lights */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") TObjectPtr<UStaticMesh> MechBox29 = nullptr;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") TObjectPtr<UStaticMesh> MechPlate29 = nullptr;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") TObjectPtr<UStaticMesh> MechRing29 = nullptr;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") TObjectPtr<UStaticMesh> MechDartMesh29 = nullptr;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") TObjectPtr<UStaticMesh> MechBlade29 = nullptr;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") TObjectPtr<UStaticMesh> MechStone29 = nullptr;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") TObjectPtr<UStaticMesh> MechWood29 = nullptr;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") TObjectPtr<UStaticMesh> MechCage29 = nullptr;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") TObjectPtr<UStaticMesh> MechPlaque29 = nullptr;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") TObjectPtr<UStaticMesh> MechPip29 = nullptr;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") TObjectPtr<UStaticMesh> MechRock29 = nullptr;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") TObjectPtr<UStaticMesh> MechWaterPlane29 = nullptr;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") TObjectPtr<UMaterialInterface> MechOutline29 = nullptr;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") TObjectPtr<UMaterialInterface> MechRingMat29 = nullptr;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") TObjectPtr<UMaterialInterface> MechPipMat29 = nullptr;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") TObjectPtr<UNiagaraSystem> MechFire29 = nullptr;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") TObjectPtr<UNiagaraSystem> MechDust29 = nullptr;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") TObjectPtr<UNiagaraSystem> MechWard29 = nullptr;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") TObjectPtr<UNiagaraSystem> MechWay29 = nullptr;
+	/** a sprung gauntlet trap's red light (candelas: the dungeon's TrapGlowCandelas is for a torch-lit room, this one is seen by day) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") float MechGlowCandelas29 = 1500.f;
+	/** tests: the mechanics' counts this play */
+	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List29") int32 MechLeverPulls29 = 0;
+	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List29") int32 MechLeversSolved29 = 0;
+	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List29") int32 MechDarts29 = 0;
+	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List29") int32 MechDartHits29 = 0;
+	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List29") int32 MechTrapsSprung29 = 0;
+	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List29") int32 MechTrapHits29 = 0;
+	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List29") int32 MechHeld29 = 0;
+	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List29") int32 MechWaves29 = 0;
+	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List29") int32 MechWardsHeld29 = 0;
+	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List29") int32 MechWardsBroken29 = 0;
+	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List29") int32 MechClimbsReached29 = 0;
+	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List29") int32 MechEscapes29 = 0;
+	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List29") int32 MechEscapesLate29 = 0;
+	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List29") int32 MechEscapeHurts29 = 0;
+	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List29") int32 MechRocks29 = 0;
+	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List29") int32 MechRockHits29 = 0;
+	/** a structure kind's mechanic ("levers", "gauntlet", "waves", "climb", "escape"; empty: none, or rd.Mechanics29 0) */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") FString MechOfKind29(const FString& SiteKind) const;
+	/** tests: "switch|<rd.Mechanics29>|<rd.MechFlash29>|<table lines>", "counts|<k=v>|...", and for each laid site (SiteId 0: all):
+	 *  "site|<id>|<kind>|<mechanic>|<state>|<chest x>|<y>|<z>|<chest key>|<parts>"; the levers' "levers|<id>|<next>|<n>|<solved>|<springing back>",
+	 *  "lever|<id>|<i>|<x>|<y>|<z>|<mark: its place in the order>|<thrown 0..1>|<stand x>|<stand y>", "seal|<id>|<cage lifted cm>|<lift 0..1>|<solid>";
+	 *  the gauntlet's "lane|<id>|<start x>|<y>|<z>|<way x>|<way y>|<traps>", "trap|<id>|<i>|<kind>|<x>|<y>|<z>|<springs>|<hits>|<meshes outlined>|<meshes>|<ring shown>|<light shown>|<s to set again>";
+	 *  the waves' "waves|<id>|<state>|<wave>|<waves>|<ward>|<alive>|<start cm>|<ward shown>|<s to rise again>", "foe|<id>|<x>|<y>|<z>|<dead>";
+	 *  the climb's "top|<id>|<x>|<y>|<z>|<reached>|<pillar half cm>", "ledge|<id>|<i>|<x>|<y>|<top z>|<a jump>";
+	 *  the escape's "escape|<id>|<state>|<kind>|<s left>|<radius cm>|<exit x>|<exit y>|<rocks>|<water z (-1 with none)>|<lights>|<water laid>|<the way's
+	 *  points blocked, measured in the world as it began (-1: not begun)>", "way|<id>|<i>|<x>|<y>|<z>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") TArray<FString> GetMech29Lines(int32 SiteId) const;
+	/** tests: a gauntlet's trap sprung as her step on its plate springs it (its flash and effect; its hurt only if she is on it) */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List29") bool SpringMechTrap29(int32 SiteId, int32 Index);
+	/** tests: an escape begun again with Secs to get out (0: its table's) */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List29") bool StartMechEscape29(int32 SiteId, float Secs);
+	/** tests: a structure's mechanic's saved state and its chests' looting forgotten (a run before solved it); the keys taken away. Its
+	 *  chunks are to be laid again after it (wild_drop_all) */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List29") int32 ForgetMech29(int32 SiteId);
+	/** a laid structure's mechanic and its state (states: levers 0 caged, 1 solved; waves 0 waiting, 1 running, 2 held, 3 broken; climb
+	 *  0, 1 reached; escape 0 waiting, 1 running, 2 out in time, 3 out late, 4 its chest emptied before) */
+	struct FRDMech29
+	{
+		int32 Site = 0, Tier = 1, Mech = 0, State = 0;
+		FName Kind;
+		TMap<FString, FString> Ps;
+		TWeakObjectPtr<ARDWildChunk> Chunk;
+		int64 BoxKey = -1;
+		FVector Chest = FVector::ZeroVector, Mid = FVector::ZeroVector;
+		TArray<TWeakObjectPtr<USceneComponent>> Made;
+		struct FLever { TWeakObjectPtr<USceneComponent> Arm; FVector At = FVector::ZeroVector, Out = FVector::ZeroVector; FQuat Closed = FQuat::Identity; float Alpha = 0.f, Target = 0.f; int32 Mark = 0; };
+		TArray<FLever> Levers;
+		TArray<int32> Order;
+		int32 Next = 0;
+		float ResetAt = -1.f, SealLift = 0.f;
+		TWeakObjectPtr<USceneComponent> Seal;
+		TWeakObjectPtr<UStaticMeshComponent> SealCol;
+		FVector SealAt = FVector::ZeroVector;
+		struct FDart { TWeakObjectPtr<USceneComponent> Comp; FVector From = FVector::ZeroVector, To = FVector::ZeroVector; float T0 = 0.f, Dur = 0.35f, U = 0.f, Share = 0.f; FString Msg; bool bDone = false; };
+		TArray<FDart> Darts;
+		struct FTrap
+		{
+			FName Kind; FVector At = FVector::ZeroVector, Across = FVector::ZeroVector;
+			TArray<TWeakObjectPtr<UStaticMeshComponent>> Meshes;
+			TWeakObjectPtr<USceneComponent> Mover; FVector MoverAt = FVector::ZeroVector; FQuat MoverRot = FQuat::Identity;
+			TWeakObjectPtr<UStaticMeshComponent> Ring; TWeakObjectPtr<class UPointLightComponent> Light; TWeakObjectPtr<class UNiagaraComponent> Fx;
+			float ReadyAt = 0.f, SprungAt = -100.f, FlashUntil = -100.f; int32 Springs = 0, Hits = 0; bool bForced = false, bHitDone = true, bDust = false;
+		};
+		TArray<FTrap> Traps;
+		FVector Start = FVector::ZeroVector, Lane = FVector::ZeroVector;
+		int32 Wave = 0, Tries = 0;
+		float Ward = 100.f, NextAt = -1.f, RetryAt = 0.f;
+		TArray<TWeakObjectPtr<class ARDMonster>> Foes;
+		TWeakObjectPtr<class UNiagaraComponent> WardFx;
+		TArray<FVector> Ledges;
+		TArray<int32> Jumps;
+		FVector Top = FVector::ZeroVector;
+		float T0 = 0.f, T1 = 0.f, NextRock = 0.f, NextHurt = 0.f, EndAt = -1.f, WaterZ0 = 0.f;
+		int32 Rocks = 0, WayBad = -1;
+		bool bFlood = false;
+		FVector Exit = FVector::ZeroVector;
+		TArray<FVector> Way;
+		TArray<TWeakObjectPtr<class UNiagaraComponent>> Marks;
+		TWeakObjectPtr<UStaticMeshComponent> Water;
+		struct FRock { TWeakObjectPtr<UStaticMeshComponent> Comp; FVector From = FVector::ZeroVector, To = FVector::ZeroVector; float T0 = 0.f; bool bDown = false; };
+		TArray<FRock> Falling;
+	};
+	TArray<FRDMech29> Mechs29;
+	static bool MechOn29();
+	static int64 MechKey29(int32 SiteId, int32 N);
+	static float MechNum29(const TMap<FString, FString>& Ps, const TCHAR* Name, float Def);
+	bool MechParams29(const FString& SiteKind, FString& Mech, TMap<FString, FString>& Ps) const;
+	FName MechSound29(const TCHAR* Use) const;
+	FRDMech29* MechOf29(int32 SiteId);
+	UStaticMeshComponent* MechBoxComp29(ARDWildChunk* C, FRDMech29& Mc, UStaticMesh* Ms, const FVector& Centre, const FRotator& Rot, const FVector& SizeCm, bool bCollide, bool bShown, USceneComponent* Parent = nullptr);
+	USceneComponent* MechPivot29(ARDWildChunk* C, FRDMech29& Mc, const FTransform& World);
+	class UNiagaraComponent* MechFx29(ARDWildChunk* C, FRDMech29& Mc, UNiagaraSystem* Sys, const FVector& At, float Scale, bool bOn);
+	int32 MechChestIndex29(const FRDMech29& Mc) const;
+	void MechDrop29(FRDMech29& Mc);
+	/** LayWildSite's end: the structure kind's mechanic laid (nothing with rd.Mechanics29 0) */
+	void LayMech29(ARDWildChunk* C, const FRDWildPlace& P, FName SiteKind, const FRuinLaid& Rec);
+	FVector MechClearWay29(const FRuinLaid& Rec, const FVector& From, const FVector& Toward, float LenM, float RadiusCm, int32& Bad) const;
+	/** the clearest of sixteen ways out of From measured in the world: her own capsule, at every metre from 1.5 m to LenM m, against every
+	 *  collision that blocks her (pawns aside), the floor traced, a step over 60 cm or water counted; Toward's first; Bad its blocked points */
+	FVector MechWorldWay29(const FVector& From, const FVector& Toward, float LenM, int32& Bad) const;
+	void LayMechLevers29(ARDWildChunk* C, const FRDWildPlace& P, const FRuinLaid& Rec, FRDMech29& Mc, bool bOpen);
+	void MechSealUp29(FRDMech29& Mc, float Lift);
+	void MechDart29(FRDMech29& Mc, const FVector& From, const FVector& To, float Share, const FString& Msg);
+	void TickMechDarts29(FRDMech29& Mc, float Now);
+	void TickMechLevers29(FRDMech29& Mc, float Dt, float Now);
+	FString MechPullLever29(FRDMech29& Mc, int32 Index);
+	void LayMechGauntlet29(ARDWildChunk* C, const FRDWildPlace& P, const FRuinLaid& Rec, FRDMech29& Mc);
+	void MechSpring29(FRDMech29& Mc, int32 Index, bool bForced);
+	void TickMechGauntlet29(FRDMech29& Mc, const FVector& Her, float Now);
+	void LayMechWaves29(ARDWildChunk* C, const FRDWildPlace& P, FRDMech29& Mc);
+	void MechSpawnWave29(FRDMech29& Mc, float Now);
+	void TickMechWaves29(FRDMech29& Mc, float Dt, const FVector& Her, float Now);
+	void LayMechClimb29(ARDWildChunk* C, const FRDWildPlace& P, const FRuinLaid& Rec, FRDMech29& Mc);
+	void LayMechEscape29(ARDWildChunk* C, const FRDWildPlace& P, const FRuinLaid& Rec, FRDMech29& Mc);
+	void MechStartEscape29(FRDMech29& Mc, float Secs);
+	void MechEndEscape29(FRDMech29& Mc, bool bAll);
+	void TickMechEscape29(FRDMech29& Mc, float Dt, const FVector& Her, float Now);
+	void MechTickQ29(FRDMech29& Mc, float Dt, const FVector& Her, float Now);
+	void MechLinesQ29(const FRDMech29& Mc, TArray<FString>& Out, float Now) const;
+	/** F at a lever (InteractNearest), its words (DescribeNearest) */
+	float MechReach29(const FVector& From, float Other) const;
+	FString MechInteract29(const FVector& From, float Other = 1e9f);
+	FString MechDescribe29(const FVector& From, float Other = 1e9f) const;
+	/** a structure's chest held by its mechanic (caged, a ward up): F's words, or empty (WildDoorDescribe); MechBoxHold29 says them and
+	 *  returns "held29" (WildDoorInteract, before its lock) */
+	FString MechBoxWords29(int64 Key) const;
+	FString MechBoxHold29(int64 Key);
+	/** OpenWildBox: a chest opened (an escape begins) */
+	void MechBoxOpened29(int64 Key);
+	/** every wild tick, with TickWildSites12 */
+	void TickMech29(float Dt, const FVector& Her);
+	// ================================================================================================ the list of 2026-12-17, PR 12 (RDList29k.cpp)
+	// the peaks alive (rd.Peaks29; 978 peaks writes the assets): in PeaksBiomes29 ("mountains and peaks", "mountains"), near her and in
+	// her view only (a cone of PeaksViewHalf29 either side of the camera's way, within PeaksReach29; none behind her): blowing snow off
+	// the ridges, crow flocks circling the crags, a lone soaring bird, mountain goats on the ledges, a pair of wolves, gusts heard
+	/** the systems and the meshes: the snow blown off a ridge (a Niagara system), a flock over a crag (NS_Crows_01), the soaring bird (a
+	 *  static or skeletal mesh; none: no bird, said once in the log) and its glide clip (a skeletal one's), the gusts' sound set (a key of
+	 *  Sounds), the wild animals' kinds (WildFauna) for the goats and the wolves, the biomes by name (the first two are read) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") TObjectPtr<UNiagaraSystem> PeaksSnowFx29 = nullptr;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") TObjectPtr<UNiagaraSystem> PeaksCrowsFx29 = nullptr;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29", meta = (AllowedClasses = "/Script/Engine.StaticMesh,/Script/Engine.SkeletalMesh")) TObjectPtr<UObject> PeaksEagleMesh29 = nullptr;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") TObjectPtr<UAnimationAsset> PeaksEagleAnim29 = nullptr;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") FName PeaksGustSet29 = TEXT("Env.Gust29");
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") FName PeaksGoatKind29 = TEXT("Goat");
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") FName PeaksWolfKind29 = TEXT("Wolf");
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") TArray<FString> PeaksBiomes29 = { TEXT("mountains and peaks"), TEXT("mountains") };
+	/** the numbers: the view's reach (m) and half angle (degrees), how much wider a live thing may stray before it goes (degrees), the
+	 *  share of the peaks' biomes at her place that brings them (they go under 0.6 of it), the ground's cells (m) and how many a worker
+	 *  classifies at once; the caps; the snow's and the flocks' least distance from her (m) and scales, the flock's height over its crag's
+	 *  top (m); a ledge's or a gentle cell's chance of a herd or a pack, the herd's distances (m); the bird's height over its high ground,
+	 *  its circle (m), speed (m/s), bank and its mesh's turn (degrees) and scale; the gusts' wait (s) and volume */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") float PeaksReach29 = 400.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") float PeaksViewHalf29 = 50.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") float PeaksKeepMore29 = 30.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") float PeaksShareIn29 = 0.5f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") float PeaksCellM29 = 50.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") int32 PeaksCellBatch29 = 64;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") int32 PeaksSnowMax29 = 4;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") int32 PeaksCrowsMax29 = 2;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") float PeaksSnowMinM29 = 25.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") float PeaksCrowsMinM29 = 60.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") float PeaksSnowScale29 = 1.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") float PeaksCrowsScale29 = 1.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") float PeaksCrowsUp29 = 18.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") float PeaksGoatChance29 = 0.8f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") float PeaksWolfChance29 = 0.35f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") FVector2D PeaksHerdM29 = FVector2D(50.f, 320.f);
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") float PeaksEagleUp29 = 45.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") float PeaksEagleRadius29 = 60.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") float PeaksEagleSpeed29 = 14.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") float PeaksEagleBank29 = 18.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") float PeaksEagleYaw29 = 0.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") float PeaksEagleScale29 = 1.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") FVector2D PeaksGustWait29 = FVector2D(6.f, 14.f);
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") float PeaksGustVolume29 = 0.8f;
+	/** the snow of our own (978 peaks makes the material): plumes of camera-facing puffs streaming off a ridge along the high wind, one
+	 *  instanced component of quads (PeaksSnowPuffMesh29: a 100 cm plane facing +Z, the engine's) moved each frame; PeaksSnowMode29 0
+	 *  the Niagara system when one is set, else the plumes; 1 the plumes always; 2 the Niagara system only. A plume: PeaksPuffsPerPlume29
+	 *  puffs, each living PeaksPuffLife29 s, carried PeaksPuffSpeed29 m/s (at a middling wind; 0.6 to 1.4 times by the sky's), rising
+	 *  PeaksPuffRise29 m and spreading PeaksPuffSpread29 m sideways over its life, growing from PeaksPuffSize29.X to .Y m; the material's
+	 *  instance data 0 its opacity, its "Light" the daylight. The bird's wingbeats: PeaksEagleFlap29 (a skeletal bird's) two beats
+	 *  every PeaksFlapWait29 s, the glide between */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") TObjectPtr<UMaterialInterface> PeaksSnowPuffMaterial29 = nullptr;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") TObjectPtr<UStaticMesh> PeaksSnowPuffMesh29 = nullptr;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") int32 PeaksSnowMode29 = 0;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") int32 PeaksPuffsPerPlume29 = 14;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") float PeaksPuffLife29 = 4.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") float PeaksPuffSpeed29 = 7.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") float PeaksPuffRise29 = 2.5f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") float PeaksPuffSpread29 = 5.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") FVector2D PeaksPuffSize29 = FVector2D(2.5f, 9.f);
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") TObjectPtr<UAnimationAsset> PeaksEagleFlap29 = nullptr;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") FVector2D PeaksFlapWait29 = FVector2D(9.f, 20.f);
+	/** every wild tick (TickWild11): the bird's glide each frame; the rest every 0.5 s (the ground's cells classified on a worker) */
+	void TickPeaks29(float Dt, const FVector& Her);
+	/** everything laid taken away (rd.Peaks29 0, out of the peaks, WildDropAll) */
+	void DropPeaks29(const TCHAR* Why);
+	/** tests: "switch|<rd.Peaks29>|<in>|<share>|<biome>", "sys|<use>|<asset or set>|<there>", "view|<eye x>|<y>|<z>|<yaw>|<half>|<reach m>",
+	 *  "thing|<kind>|<x>|<y>|<z>|<d m>|<in view>|<live>|<angle from the view's way>" for every snow, crows, goat, wolf and eagle,
+	 *  "count|<kind>|<live>|<in view>", "made|<kind>|<n>", "cand|<kind>|<n>" (the last look's candidates in view, before the caps),
+	 *  "cells|<kept>|<ridges>|<crags>|<ledges>|<gentle>|<in flight>|<classified>", "gusts|<n>|<next in s>",
+	 *  "eagle|<on>|<cx>|<cy>|<cz>|<radius m>|<said none>|<flapping>", "puffs|<plumes>|<instances>|<mode>|<plumes used>" (a plume's
+	 *  "thing|snow" line stands at its middle: half its puffs' way downwind) */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") TArray<FString> GetPeaks29Lines() const;
+	/** tests: a stand on high ground of the peaks within RadiusM of a point (m), its share at least MinShare, gentle under her, high over
+	 *  its 60 m round, with the most kinds of the cells (ridges, crags, ledges) within the reach in one view: "ok|<x>|<y>|<h>|<share>|<over
+	 *  its round m>|<ridges>|<crags>|<ledges>|<yaw>|<ridges in view>|<crags in view>|<ledges in view>|<looked>", or "none|<looked>" */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List29") FString FindPeaks29Stand(float Xm, float Ym, float RadiusM, float MinShare) const;
+	/** a cell of the peaks' ground (PeaksCellM29 a side): its point (m), height (m), the highest within 30 m, the peaks' share, and what
+	 *  it is (1 a ridge, 2 a crag, 4 a ledge, 8 gentle ground) */
+	struct FRDPeakCell29 { FVector2D P = FVector2D::ZeroVector; float H = 0.f, Top = 0.f, Share = 0.f; uint8 Flags = 0; };
+private:
+	TMap<FIntPoint, FRDPeakCell29> PeaksCells29;
+	TSharedPtr<struct FRDPeaksBatch29, ESPMode::ThreadSafe> PeaksBatch29;          // (the cells a worker classifies: RDList29k.cpp)
+	const void* PeaksWorld29 = nullptr;
+	UPROPERTY(Transient) TArray<TObjectPtr<class UNiagaraComponent>> PeaksFxPool29;
+	TArray<FIntPoint> PeaksFxCell29;
+	TArray<uint8> PeaksFxKind29;          // (0 free, 1 snow, 2 crows)
+	UPROPERTY(Transient) TObjectPtr<class USceneComponent> PeaksEagleComp29;
+	TArray<TWeakObjectPtr<class ARDWildAnimal>> PeaksGoats29, PeaksWolves29;
+	FIntPoint PeaksGoatCell29 = FIntPoint(MIN_int32, MIN_int32), PeaksWolfCell29 = FIntPoint(MIN_int32, MIN_int32);
+	FVector PeaksGoatAt29 = FVector::ZeroVector, PeaksWolfAt29 = FVector::ZeroVector, PeaksEagleC29 = FVector::ZeroVector;
+	TMap<FName, int32> PeaksMade29, PeaksCand29;
+	float PeaksClock29 = 0.f, PeaksGustAt29 = -1.f, PeaksShare29 = 0.f, PeaksEagleA29 = 0.f, PeaksEagleR29 = 60.f;
+	int32 PeaksGusts29 = 0, PeaksClassified29 = 0, PeaksHerdN29 = 0;
+	bool bPeaksIn29 = false, bPeaksLive29 = false, bPeaksEagleOn29 = false, bPeaksEagleSaid29 = false, bPeaksGustSaid29 = false, bPeaksKindSaid29 = false;
+	FString PeaksBiomeAt29;
+	/** a plume of the snow of our own: its ridge's cell, where it leaves the ridge, when it began, its draw */
+	struct FRDPeakPlume29 { FIntPoint Cell = FIntPoint::ZeroValue; FVector Base = FVector::ZeroVector; float Born = 0.f; uint32 Seed = 0; };
+	TArray<FRDPeakPlume29> PeaksPlumes29;
+	UPROPERTY(Transient) TObjectPtr<class UInstancedStaticMeshComponent> PeaksPuffIsm29;
+	UPROPERTY(Transient) TObjectPtr<class UMaterialInstanceDynamic> PeaksPuffMid29;
+	int32 PeaksPuffInst29 = 0;
+	float PeaksFlapAt29 = -1.f, PeaksFlapUntil29 = -1.f;
+	/** each frame: every plume's puffs placed, facing the camera */
+	void TickPeakPuffs29(float Now);
+	/** a plume's middle (half its puffs' way downwind, half their rise) */
+	FVector PeakPlumeMid29(const FRDPeakPlume29& P) const;
 };
 
 /** the list of 2026-12-09, PR 3 (RDList26c.cpp): a town torch's light (tagged by AddTorch, or in a build saved before it by its colour and
