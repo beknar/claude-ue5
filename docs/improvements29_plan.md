@@ -560,6 +560,8 @@ Its test is `868 bluntclips29`; after PR 17.
   - Each hero swings each kind: her palm on the grip during the swing (the in-between measure of `dungeon-heroes.md`), and the wrists' strain under the limits.
   - Pictures at the blow, side and three-quarter.
 
+**Done** (2026-12-18): as planned: six clips a hero (a smash, a swing and a thrust, one-handed for the maces, hammers and flails and two-handed for the maul and the staffs), made in Blender on each hero's own rig with `weapon5_clips.py`'s solver (the Summoner's two-handed wind-ups her own keys), imported by `979 bluntclips` and put on the blunt weapons' fits by type; a clip the hero's file does not hold keeps its earlier import. `868 bluntclips29` (round j29's j29m, `test_j29m.json`): each of the six heroes swung each blunt kind she wields (45 swings: the Warrior and the Warlock every kind, the Rogue the club and the flail, the Mage, the Summoner and the Martial Artist the staff), every clip played and its blow seen; the right palm on the grip throughout, the left within 3.8 cm of it on the two-handed ones; no wrist more than 22.1 degrees past its limits (25 allowed, `BC29_WRIST_MAX`: the solver's own measure of each clip is in the json beside it). Not measured: the pictures at the blow were looked at, not judged by a number.
+
 ### PR 19: loot tied to each place (stage `978 placeloot`; C++ `RDList29o.cpp`; icons)
 
 Its test is `888 placeloot29 -Light`.
