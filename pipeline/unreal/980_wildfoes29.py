@@ -52,7 +52,7 @@ def gen():
     if les.is_in_play_in_editor(): raise RuntimeError("980: stop play first")
     w = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world()
     if w is None or w.get_name() != LEVEL:
-        les.load_level(MAP); unreal.SystemLibrary.execute_console_command(None, "obj gc")
+        les.load_level(MAP, unsaved_changes_policy=unreal.LevelEditorUnsavedChangesPolicy.DISCARD); unreal.SystemLibrary.execute_console_command(None, "obj gc")
     return next((a for a in eas.get_all_level_actors() if isinstance(a, unreal.RDDungeonGenerator)), None)
 
 
@@ -303,7 +303,7 @@ def monsters():
     # ---- loaded again and read back
     del g, mons, by, out, defs, gks, tab; gc.collect()
     unreal.SystemLibrary.execute_console_command(None, "obj gc")
-    les.load_level(MAP); unreal.SystemLibrary.execute_console_command(None, "obj gc")
+    les.load_level(MAP, unsaved_changes_policy=unreal.LevelEditorUnsavedChangesPolicy.DISCARD); unreal.SystemLibrary.execute_console_command(None, "obj gc")
     g = next(a for a in eas.get_all_level_actors() if isinstance(a, unreal.RDDungeonGenerator))
     back = {str(m.get_editor_property("name")): m for m in g.get_editor_property("monsters")}
     want = [r["name"] for r in rows]
