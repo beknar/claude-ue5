@@ -102,7 +102,10 @@ int32 ARDDungeonGenerator::WildFoeSwap29(int32 Kind, const FVector2D& AtM, int32
 		Tokens.Add(P->Kind);
 	}
 	if (Ctx && *Ctx) Tokens.Add(Ctx);
-	const int32 F = WildFoePick29(Biome, Tier, IsWildNight15(), bNightFoe != nullptr, Tokens, Salt);
+	// (PR #301's review: a night kind is drawn only for a roamer (hidden by day, R.When) or an ambush (an event of its moment); a place's and a
+	// scenery's guards stand for good, so their draw takes no hour and no night kind: the same place gets the same guards whenever it loads)
+	const bool bTimed = bNightFoe != nullptr || (Ctx && FCString::Strcmp(Ctx, TEXT("ambush")) == 0);
+	const int32 F = WildFoePick29(Biome, Tier, bTimed && IsWildNight15(), bNightFoe != nullptr, Tokens, Salt);
 	if (F < 0) return Kind;
 	const int32 D = RDL29rDefIndex(Monsters, WildFoes29[F].Def);
 	if (D < 0) return Kind;
@@ -150,7 +153,24 @@ void ARDDungeonGenerator::ResetWildFoes29()
 {
 	RoamerCache15.Reset();
 	GiantCache18.Reset();
-	UE_LOG(LogRDList29r, Log, TEXT("RDWILDFOES29 reset: rd.WildFoes29 %d, %d kinds in the table"), WildFoes29On() ? 1 : 0, WildFoes29.Num());
+	// (PR #301's review: the roamers and giants standing were drawn with the switch as it was, and their ids stay in the cells drawn again:
+	// they are taken away and laid again from the new draw by the next tick; the dead are left, a test's giants too)
+	int32 Gone = 0;
+	for (auto It = Roamers15.CreateIterator(); It; ++It)
+	{
+		ARDMonster* M = It.Value().Get();
+		if (M && M->IsDead()) continue;
+		if (M) { M->Destroy(); ++Gone; }
+		RoamerAngles15.Remove(It.Key()); It.RemoveCurrent();
+	}
+	for (auto It = Giants18.CreateIterator(); It; ++It)
+	{
+		ARDMonster* M = It.Value().Get();
+		if ((M && M->IsDead()) || It.Key() >= 0x3FFFF0) continue;
+		if (M) { M->Destroy(); ++Gone; }
+		GiantAngles18.Remove(It.Key()); It.RemoveCurrent();
+	}
+	UE_LOG(LogRDList29r, Log, TEXT("RDWILDFOES29 reset: rd.WildFoes29 %d, %d kinds in the table, %d roamers and giants laid again"), WildFoes29On() ? 1 : 0, WildFoes29.Num(), Gone);
 }
 
 TArray<FString> ARDDungeonGenerator::GetWildFoes29() const
@@ -178,7 +198,8 @@ TArray<FString> ARDDungeonGenerator::TestDrawWildFoes29(const FString& Biome, in
 	TArray<int32> Kinds; WildKindsForTier(Tier, Kinds);
 	if (Kinds.Num() == 0) return Out;
 	TArray<FString> Tokens; Place.ParseIntoArray(Tokens, TEXT(","), true);
-	const bool bNight = Hour < 0.f ? IsWildNight15() : RDL29rNight(Hour);
+	// (as WildFoeSwap29: the hour counts for an ambush's draw only)
+	const bool bNight = Tokens.Contains(TEXT("ambush")) && (Hour < 0.f ? IsWildNight15() : RDL29rNight(Hour));
 	for (int32 I = 0; I < N; ++I)
 	{
 		const uint32 Salt = FRDWildWorld::Hash(I, Seed, 2906u);

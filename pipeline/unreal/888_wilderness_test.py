@@ -18944,9 +18944,11 @@ def step_wildfoes29():
         forest = next((b for b in bio if any(tab[n_]["night"] for n_ in own[b])), None)
         night = {}
         if forest:
-            dn, _ = count_(forest, 23.0, ""); dd, _ = count_(forest, 12.0, "")
+            # (PR #301's review: the hour counts for an ambush's draw only; a place's guards stand for good and take no night kind)
+            dn, _ = count_(forest, 23.0, "ambush"); dd, _ = count_(forest, 12.0, "ambush"); dp, _ = count_(forest, 23.0, "")
             wolf = [n_ for n_ in names if tab[n_]["night"]]
-            night = {"biome": forest, "night": sum(dn.get(w, 0) for w in wolf), "noon": sum(dd.get(w, 0) for w in wolf)}
+            night = {"biome": forest, "night": sum(dn.get(w, 0) for w in wolf), "noon": sum(dd.get(w, 0) for w in wolf),
+                     "place_night": sum(dp.get(w, 0) for w in wolf)}
         nun = [n_ for n_ in names if "ruin" in tab[n_]["places"]]
         dk = [n_ for n_ in names if "site:tomb" in tab[n_]["places"]]
         places = {}
@@ -19031,7 +19033,7 @@ def step_wildfoes29():
              "draws_own": bool(dr) and all(v["foes"] >= 100 for b, v in dr.items() if b not in WF29_CONTROL and v["day_kinds"] > 0),
              "draws_no_stray": bool(dr) and all(not v["stray"] for v in dr.values()),
              "draws_control_none": bool(dr) and all(dr[b]["foes"] == 0 for b in WF29_CONTROL if b in dr),
-             "werewolf_night": bool(res.get("night")) and res["night"]["night"] > 0 and res["night"]["noon"] == 0,
+             "werewolf_night": bool(res.get("night")) and res["night"]["night"] > 0 and res["night"]["noon"] == 0 and res["night"].get("place_night", 1) == 0,
              "nun_ruins": bool(pl) and pl["ruin"]["nun"] > 0 and pl["plain"]["nun"] == 0,
              "dk_tombs": bool(pl) and pl["tomb"]["dk"] > 0 and pl["barrow"]["dk"] > 0 and pl["abbey"]["dk"] == 0 and pl["plain"]["dk"] == 0,
              "off_none": "off_draws" in res and not any(res["off_draws"].values()),
