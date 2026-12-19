@@ -1,0 +1,291 @@
+perf|info|3840x2160|NVIDIA GeForce RTX 3060|2026-12-19 04:41|-1|33|brokenspire|res0 view3 aa3 shadow2 gi2 refl2 pp3 tex3 fx3 foliage3 shading3 upscaler 5,1,1,33.3,4,DLSS Ultra Performance (draws 33 %)
+perf25|run|build=Shipping|crowd=1|hide=none|profilegpu=0|trace=0|cores=12|quality27=1
+place|square|Brokenspire|7|1395|-8058|85|90.0
+perf|square|Brokenspire|7|30.4|35.4|37.1|10.10|6.45|9.52|31.73|456|14|-81|farms|0
+q27|square|Brokenspire|7|1|1|city Brokenspire|2|2|2
+dusk29|square|Brokenspire|7|1|1|1|17.6|1|456|57|456|66/115
+cpu25|square|Brokenspire|7|frames|456.000
+cpu25|square|Brokenspire|7|seconds|15.020
+cpu25|square|Brokenspire|7|game_ms|10.096
+cpu25|square|Brokenspire|7|render_ms|6.454
+cpu25|square|Brokenspire|7|rhi_ms|9.522
+cpu25|square|Brokenspire|7|gpu_ms|31.728
+cpu25|square|Brokenspire|7|game_crit_ms|14.589
+cpu25|square|Brokenspire|7|render_crit_ms|31.272
+cpu25|square|Brokenspire|7|thread_game|28.504
+cpu25|square|Brokenspire|7|thread_render|17.997
+cpu25|square|Brokenspire|7|thread_rhi|60.232
+cpu25|square|Brokenspire|7|workers_n|16.000
+cpu25|square|Brokenspire|7|workers_busy|20.929
+cpu25|square|Brokenspire|7|workers_max|40.779
+cpu25|square|Brokenspire|7|workers_cores|3.349
+cpu25|square|Brokenspire|7|other_cores|0.037
+cpu25|square|Brokenspire|7|process_cores|6.238
+cpu25|square|Brokenspire|7|game_share|4.570
+cpu25|square|Brokenspire|7|cores|12.000
+cpu25|square|Brokenspire|7|thread:Foreground Worker #0|40.779
+cpu25|square|Brokenspire|7|thread:Foreground Worker #1|39.427
+cpu25|square|Brokenspire|7|thread:Background Worker #7|30.480
+cpu25|square|Brokenspire|7|thread:Background Worker #5|30.168
+cpu25|square|Brokenspire|7|thread:Background Worker #0|29.960
+cpu25|square|Brokenspire|7|thread:Background Worker #4|29.960
+cpu25|square|Brokenspire|7|thread:Background Worker #6|29.648
+cpu25|square|Brokenspire|7|thread:Background Worker #1|29.232
+cpu25|square|Brokenspire|7|thread:Background Worker #2|29.128
+cpu25|square|Brokenspire|7|thread:RHIThread|28.920
+cpu25|square|Brokenspire|7|thread:Background Worker #3|28.712
+cpu25|square|Brokenspire|7|thread:GameThread|28.504
+cpu25|square|Brokenspire|7|core_load|66,62,74,78,49,50,54,54,45,46,83,81
+cpu25|square|Brokenspire|7|core_mean|61.677
+cpu25|square|Brokenspire|7|core_min|44.595
+cpu25|square|Brokenspire|7|core_max|82.536
+cpu25|square|Brokenspire|7|core_sd|13.554
+cpu25|square|Brokenspire|7|sys:gen.tick|0.965
+cpu25|square|Brokenspire|7|sys:gen.tick:calls|1.000
+cpu25|square|Brokenspire|7|sys:town.tick|0.253
+cpu25|square|Brokenspire|7|sys:town.tick:calls|1.000
+cpu25|square|Brokenspire|7|sys:crowd.step|0.282
+cpu25|square|Brokenspire|7|sys:crowd.step:calls|1.000
+cpu25|square|Brokenspire|7|sys:crowd.pass|0.085
+cpu25|square|Brokenspire|7|sys:crowd.pass:calls|0.149
+cpu25|square|Brokenspire|7|sys:crowd.band|0.018
+cpu25|square|Brokenspire|7|sys:crowd.band:calls|0.123
+cpu25|square|Brokenspire|7|sys:square.gen|0.000
+cpu25|square|Brokenspire|7|sys:square.gen:calls|1.000
+cpu25|square|Brokenspire|7|sys:square.actor|0.014
+cpu25|square|Brokenspire|7|sys:square.actor:calls|1.000
+cpu25|square|Brokenspire|7|sys:square.life|0.073
+cpu25|square|Brokenspire|7|sys:square.life:calls|1.000
+cpu25|square|Brokenspire|7|sys:townsfolk|0.186
+cpu25|square|Brokenspire|7|sys:townsfolk:calls|30.246
+cpu25|square|Brokenspire|7|sys:traffic|0.000
+cpu25|square|Brokenspire|7|sys:traffic:calls|0.000
+cpu25|square|Brokenspire|7|sys:heaven.cars|0.000
+cpu25|square|Brokenspire|7|sys:heaven.cars:calls|0.000
+cpu25|square|Brokenspire|7|sys:wander|0.058
+cpu25|square|Brokenspire|7|sys:wander:calls|1.000
+gpu25|square|Brokenspire|7|frame|31.728
+gpu25|square|Brokenspire|7|drawcalls|1520.590
+gpu25|square|Brokenspire|7|primitives|4676303.261
+gpu25|square|Brokenspire|7|skel_total|561.467
+gpu25|square|Brokenspire|7|skel_drawn|90.133
+gpu25|square|Brokenspire|7|skel_ticking|306.133
+gpu25|square|Brokenspire|7|captures|0
+gpu25|square|Brokenspire|7|passes|unavailable in a Shipping build (WITH_PROFILEGPU 0: a Development package has them)
+place|square|Brokenspire|11|1381|-8116|85|90.0
+perf|square|Brokenspire|11|33.2|33.5|36.8|12.03|6.70|10.32|28.81|498|14|-81|farms|0
+q27|square|Brokenspire|11|1|1|city Brokenspire|2|2|2
+dusk29|square|Brokenspire|11|1|1|1|60.3|1|498|56|0|66/115
+cpu25|square|Brokenspire|11|frames|498.000
+cpu25|square|Brokenspire|11|seconds|15.002
+cpu25|square|Brokenspire|11|game_ms|12.032
+cpu25|square|Brokenspire|11|render_ms|6.703
+cpu25|square|Brokenspire|11|rhi_ms|10.325
+cpu25|square|Brokenspire|11|gpu_ms|28.811
+cpu25|square|Brokenspire|11|game_crit_ms|18.931
+cpu25|square|Brokenspire|11|render_crit_ms|28.622
+cpu25|square|Brokenspire|11|thread_game|39.785
+cpu25|square|Brokenspire|11|thread_render|21.038
+cpu25|square|Brokenspire|11|thread_rhi|73.321
+cpu25|square|Brokenspire|11|workers_n|17.000
+cpu25|square|Brokenspire|11|workers_busy|29.401
+cpu25|square|Brokenspire|11|workers_max|55.408
+cpu25|square|Brokenspire|11|workers_cores|4.998
+cpu25|square|Brokenspire|11|other_cores|0.030
+cpu25|square|Brokenspire|11|process_cores|6.529
+cpu25|square|Brokenspire|11|game_share|6.093
+cpu25|square|Brokenspire|11|cores|12.000
+cpu25|square|Brokenspire|11|thread:Foreground Worker #0|55.408
+cpu25|square|Brokenspire|11|thread:Foreground Worker #1|52.492
+cpu25|square|Brokenspire|11|thread:Background Worker #4|45.722
+cpu25|square|Brokenspire|11|thread:Background Worker #7|45.201
+cpu25|square|Brokenspire|11|thread:Background Worker #5|44.993
+cpu25|square|Brokenspire|11|thread:Background Worker #1|44.993
+cpu25|square|Brokenspire|11|thread:Background Worker #0|44.680
+cpu25|square|Brokenspire|11|thread:Background Worker #3|44.160
+cpu25|square|Brokenspire|11|thread:Background Worker #6|44.055
+cpu25|square|Brokenspire|11|thread:Background Worker #2|43.743
+cpu25|square|Brokenspire|11|thread:GameThread|39.785
+cpu25|square|Brokenspire|11|thread:RHIThread|34.682
+cpu25|square|Brokenspire|11|core_load|73,68,81,79,57,59,63,64,54,53,86,84
+cpu25|square|Brokenspire|11|core_mean|68.438
+cpu25|square|Brokenspire|11|core_min|53.333
+cpu25|square|Brokenspire|11|core_max|85.521
+cpu25|square|Brokenspire|11|core_sd|11.124
+cpu25|square|Brokenspire|11|sys:gen.tick|1.224
+cpu25|square|Brokenspire|11|sys:gen.tick:calls|1.000
+cpu25|square|Brokenspire|11|sys:town.tick|0.228
+cpu25|square|Brokenspire|11|sys:town.tick:calls|1.000
+cpu25|square|Brokenspire|11|sys:crowd.step|0.482
+cpu25|square|Brokenspire|11|sys:crowd.step:calls|1.000
+cpu25|square|Brokenspire|11|sys:crowd.pass|0.199
+cpu25|square|Brokenspire|11|sys:crowd.pass:calls|0.143
+cpu25|square|Brokenspire|11|sys:crowd.band|0.026
+cpu25|square|Brokenspire|11|sys:crowd.band:calls|0.112
+cpu25|square|Brokenspire|11|sys:square.gen|0.000
+cpu25|square|Brokenspire|11|sys:square.gen:calls|1.000
+cpu25|square|Brokenspire|11|sys:square.actor|0.051
+cpu25|square|Brokenspire|11|sys:square.actor:calls|1.000
+cpu25|square|Brokenspire|11|sys:square.life|0.069
+cpu25|square|Brokenspire|11|sys:square.life:calls|1.000
+cpu25|square|Brokenspire|11|sys:townsfolk|0.352
+cpu25|square|Brokenspire|11|sys:townsfolk:calls|28.659
+cpu25|square|Brokenspire|11|sys:traffic|0.000
+cpu25|square|Brokenspire|11|sys:traffic:calls|0.000
+cpu25|square|Brokenspire|11|sys:heaven.cars|0.000
+cpu25|square|Brokenspire|11|sys:heaven.cars:calls|0.000
+cpu25|square|Brokenspire|11|sys:wander|0.144
+cpu25|square|Brokenspire|11|sys:wander:calls|1.000
+gpu25|square|Brokenspire|11|frame|28.811
+gpu25|square|Brokenspire|11|drawcalls|1734.016
+gpu25|square|Brokenspire|11|primitives|6735947.143
+gpu25|square|Brokenspire|11|skel_total|644.333
+gpu25|square|Brokenspire|11|skel_drawn|102.600
+gpu25|square|Brokenspire|11|skel_ticking|340.800
+gpu25|square|Brokenspire|11|captures|0
+gpu25|square|Brokenspire|11|passes|unavailable in a Shipping build (WITH_PROFILEGPU 0: a Development package has them)
+place|square|Brokenspire|17|1350|-7950|85|90.0
+perf|square|Brokenspire|17|27.8|38.8|41.2|12.79|6.98|11.12|34.69|417|14|-80|farms|0
+q27|square|Brokenspire|17|1|1|city Brokenspire|2|2|2
+dusk29|square|Brokenspire|17|1|1|1|14.5|1|417|57|417|66/115
+cpu25|square|Brokenspire|17|frames|417.000
+cpu25|square|Brokenspire|17|seconds|15.012
+cpu25|square|Brokenspire|17|game_ms|12.786
+cpu25|square|Brokenspire|17|render_ms|6.979
+cpu25|square|Brokenspire|17|rhi_ms|11.116
+cpu25|square|Brokenspire|17|gpu_ms|34.690
+cpu25|square|Brokenspire|17|game_crit_ms|20.466
+cpu25|square|Brokenspire|17|render_crit_ms|34.620
+cpu25|square|Brokenspire|17|thread_game|34.868
+cpu25|square|Brokenspire|17|thread_render|17.798
+cpu25|square|Brokenspire|17|thread_rhi|59.951
+cpu25|square|Brokenspire|17|workers_n|17.000
+cpu25|square|Brokenspire|17|workers_busy|27.404
+cpu25|square|Brokenspire|17|workers_max|51.313
+cpu25|square|Brokenspire|17|workers_cores|4.659
+cpu25|square|Brokenspire|17|other_cores|0.033
+cpu25|square|Brokenspire|17|process_cores|5.865
+cpu25|square|Brokenspire|17|game_share|5.945
+cpu25|square|Brokenspire|17|cores|12.000
+cpu25|square|Brokenspire|17|thread:Foreground Worker #0|51.313
+cpu25|square|Brokenspire|17|thread:Foreground Worker #1|50.896
+cpu25|square|Brokenspire|17|thread:Background Worker #4|42.778
+cpu25|square|Brokenspire|17|thread:Background Worker #6|41.841
+cpu25|square|Brokenspire|17|thread:Background Worker #2|41.633
+cpu25|square|Brokenspire|17|thread:Background Worker #1|41.529
+cpu25|square|Brokenspire|17|thread:Background Worker #3|41.112
+cpu25|square|Brokenspire|17|thread:Background Worker #0|40.800
+cpu25|square|Brokenspire|17|thread:Background Worker #7|40.384
+cpu25|square|Brokenspire|17|thread:Background Worker #5|40.176
+cpu25|square|Brokenspire|17|thread:GameThread|34.868
+cpu25|square|Brokenspire|17|thread:RHIThread|32.265
+cpu25|square|Brokenspire|17|core_load|64,57,70,67,47,47,55,53,45,43,73,77
+cpu25|square|Brokenspire|17|core_mean|58.195
+cpu25|square|Brokenspire|17|core_min|43.288
+cpu25|square|Brokenspire|17|core_max|77.107
+cpu25|square|Brokenspire|17|core_sd|11.251
+cpu25|square|Brokenspire|17|sys:gen.tick|1.473
+cpu25|square|Brokenspire|17|sys:gen.tick:calls|1.000
+cpu25|square|Brokenspire|17|sys:town.tick|0.247
+cpu25|square|Brokenspire|17|sys:town.tick:calls|1.000
+cpu25|square|Brokenspire|17|sys:crowd.step|0.698
+cpu25|square|Brokenspire|17|sys:crowd.step:calls|1.000
+cpu25|square|Brokenspire|17|sys:crowd.pass|0.292
+cpu25|square|Brokenspire|17|sys:crowd.pass:calls|0.168
+cpu25|square|Brokenspire|17|sys:crowd.band|0.056
+cpu25|square|Brokenspire|17|sys:crowd.band:calls|0.137
+cpu25|square|Brokenspire|17|sys:square.gen|0.000
+cpu25|square|Brokenspire|17|sys:square.gen:calls|1.000
+cpu25|square|Brokenspire|17|sys:square.actor|0.071
+cpu25|square|Brokenspire|17|sys:square.actor:calls|1.000
+cpu25|square|Brokenspire|17|sys:square.life|0.078
+cpu25|square|Brokenspire|17|sys:square.life:calls|1.000
+cpu25|square|Brokenspire|17|sys:townsfolk|0.242
+cpu25|square|Brokenspire|17|sys:townsfolk:calls|30.813
+cpu25|square|Brokenspire|17|sys:traffic|0.000
+cpu25|square|Brokenspire|17|sys:traffic:calls|0.000
+cpu25|square|Brokenspire|17|sys:heaven.cars|0.000
+cpu25|square|Brokenspire|17|sys:heaven.cars:calls|0.000
+cpu25|square|Brokenspire|17|sys:wander|0.115
+cpu25|square|Brokenspire|17|sys:wander:calls|1.000
+gpu25|square|Brokenspire|17|frame|34.690
+gpu25|square|Brokenspire|17|drawcalls|1949.141
+gpu25|square|Brokenspire|17|primitives|7689168.566
+gpu25|square|Brokenspire|17|skel_total|713.200
+gpu25|square|Brokenspire|17|skel_drawn|125.133
+gpu25|square|Brokenspire|17|skel_ticking|369.000
+gpu25|square|Brokenspire|17|captures|0
+gpu25|square|Brokenspire|17|passes|unavailable in a Shipping build (WITH_PROFILEGPU 0: a Development package has them)
+place|square|Brokenspire|18|1350|-7950|85|90.0
+perf|square|Brokenspire|18|25.8|41.1|46.4|12.74|7.41|10.86|37.26|388|14|-80|farms|0
+q27|square|Brokenspire|18|1|1|city Brokenspire|2|2|2
+dusk29|square|Brokenspire|18|1|1|1|-1.6|1|388|56|388|66/115
+cpu25|square|Brokenspire|18|frames|388.000
+cpu25|square|Brokenspire|18|seconds|15.018
+cpu25|square|Brokenspire|18|game_ms|12.741
+cpu25|square|Brokenspire|18|render_ms|7.405
+cpu25|square|Brokenspire|18|rhi_ms|10.856
+cpu25|square|Brokenspire|18|gpu_ms|37.258
+cpu25|square|Brokenspire|18|game_crit_ms|20.181
+cpu25|square|Brokenspire|18|render_crit_ms|37.841
+cpu25|square|Brokenspire|18|thread_game|32.046
+cpu25|square|Brokenspire|18|thread_render|16.647
+cpu25|square|Brokenspire|18|thread_rhi|52.334
+cpu25|square|Brokenspire|18|workers_n|17.000
+cpu25|square|Brokenspire|18|workers_busy|24.879
+cpu25|square|Brokenspire|18|workers_max|46.612
+cpu25|square|Brokenspire|18|workers_cores|4.229
+cpu25|square|Brokenspire|18|other_cores|0.027
+cpu25|square|Brokenspire|18|process_cores|5.306
+cpu25|square|Brokenspire|18|game_share|6.039
+cpu25|square|Brokenspire|18|cores|12.000
+cpu25|square|Brokenspire|18|thread:Foreground Worker #1|46.612
+cpu25|square|Brokenspire|18|thread:Foreground Worker #0|45.987
+cpu25|square|Brokenspire|18|thread:Background Worker #1|38.288
+cpu25|square|Brokenspire|18|thread:Background Worker #3|37.768
+cpu25|square|Brokenspire|18|thread:Background Worker #6|37.560
+cpu25|square|Brokenspire|18|thread:Background Worker #0|37.456
+cpu25|square|Brokenspire|18|thread:Background Worker #4|37.352
+cpu25|square|Brokenspire|18|thread:Background Worker #2|37.248
+cpu25|square|Brokenspire|18|thread:Background Worker #5|36.832
+cpu25|square|Brokenspire|18|thread:Background Worker #7|36.832
+cpu25|square|Brokenspire|18|thread:GameThread|32.046
+cpu25|square|Brokenspire|18|thread:RHIThread|27.780
+cpu25|square|Brokenspire|18|core_load|60,49,61,66,40,40,48,48,39,38,68,69
+cpu25|square|Brokenspire|18|core_mean|52.209
+cpu25|square|Brokenspire|18|core_min|37.838
+cpu25|square|Brokenspire|18|core_max|68.607
+cpu25|square|Brokenspire|18|core_sd|11.417
+cpu25|square|Brokenspire|18|sys:gen.tick|1.630
+cpu25|square|Brokenspire|18|sys:gen.tick:calls|1.000
+cpu25|square|Brokenspire|18|sys:town.tick|0.251
+cpu25|square|Brokenspire|18|sys:town.tick:calls|1.000
+cpu25|square|Brokenspire|18|sys:crowd.step|0.805
+cpu25|square|Brokenspire|18|sys:crowd.step:calls|1.000
+cpu25|square|Brokenspire|18|sys:crowd.pass|0.391
+cpu25|square|Brokenspire|18|sys:crowd.pass:calls|0.168
+cpu25|square|Brokenspire|18|sys:crowd.band|0.050
+cpu25|square|Brokenspire|18|sys:crowd.band:calls|0.144
+cpu25|square|Brokenspire|18|sys:square.gen|0.000
+cpu25|square|Brokenspire|18|sys:square.gen:calls|1.000
+cpu25|square|Brokenspire|18|sys:square.actor|0.032
+cpu25|square|Brokenspire|18|sys:square.actor:calls|1.000
+cpu25|square|Brokenspire|18|sys:square.life|0.076
+cpu25|square|Brokenspire|18|sys:square.life:calls|1.000
+cpu25|square|Brokenspire|18|sys:townsfolk|0.346
+cpu25|square|Brokenspire|18|sys:townsfolk:calls|31.585
+cpu25|square|Brokenspire|18|sys:traffic|0.000
+cpu25|square|Brokenspire|18|sys:traffic:calls|0.000
+cpu25|square|Brokenspire|18|sys:heaven.cars|0.000
+cpu25|square|Brokenspire|18|sys:heaven.cars:calls|0.000
+cpu25|square|Brokenspire|18|sys:wander|0.150
+cpu25|square|Brokenspire|18|sys:wander:calls|1.000
+gpu25|square|Brokenspire|18|frame|37.258
+gpu25|square|Brokenspire|18|drawcalls|2580.706
+gpu25|square|Brokenspire|18|primitives|8058131.856
+gpu25|square|Brokenspire|18|skel_total|727.867
+gpu25|square|Brokenspire|18|skel_drawn|119.200
+gpu25|square|Brokenspire|18|skel_ticking|379.267
+gpu25|square|Brokenspire|18|captures|0
+gpu25|square|Brokenspire|18|passes|unavailable in a Shipping build (WITH_PROFILEGPU 0: a Development package has them)
+perf|done
