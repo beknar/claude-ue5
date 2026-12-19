@@ -18,6 +18,7 @@
 #include "RD/RDCombat.h"
 #include "RD/RDGameInstance.h"
 #include "RD/RDSection.h"
+#include "RD/RDMistward.h"
 #include "ProceduralMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/PointLightComponent.h"
@@ -205,7 +206,8 @@ void ARDDungeonGenerator::LayMech29(ARDWildChunk* C, const FRDWildPlace& P, FNam
 	const bool bLooted = GI && GI->WildKilled.Contains(Mc.BoxKey);
 	switch (Mc.Mech)
 	{
-	case 1: if (GI && GI->WildKilled.Contains(MechKey29(P.Id, 0))) Mc.State = 1; LayMechLevers29(C, P, Rec, Mc, bLooted || Mc.State == 1); break;
+	case 1: if (bLooted || (GI && GI->WildKilled.Contains(MechKey29(P.Id, 0)))) Mc.State = 1;          // (PR #298's review: a chest looted before the levers (an older save, the switch off) leaves them solved, not caged with every lever thrown)
+		 LayMechLevers29(C, P, Rec, Mc, bLooted || Mc.State == 1); break;
 	case 2: LayMechGauntlet29(C, P, Rec, Mc); break;
 	case 3: if (bLooted || (GI && GI->WildKilled.Contains(MechKey29(P.Id, 1)))) Mc.State = 2; LayMechWaves29(C, P, Mc); break;
 	case 4: LayMechClimb29(C, P, Rec, Mc); break;
@@ -647,10 +649,18 @@ void ARDDungeonGenerator::TickMechGauntlet29(FRDMech29& Mc, const FVector& Her, 
 }
 
 // ------------------------------------------------------------------------------------------------ F, the words, the chest held
-FString ARDDungeonGenerator::MechInteract29(const FVector& From)
+// (PR #298's review: a lever yields to whatever else F reaches nearer: a door's or container's distance (Other) and her loot piles)
+float ARDDungeonGenerator::MechReach29(const FVector& From, float Other) const
+{
+	float R = FMath::Min(RDL29pLeverReach, Other);
+	for (const ARDLootPile* Lp : LootPiles) if (IsValid(Lp)) R = FMath::Min(R, (float)FVector::Dist2D(Lp->GetActorLocation(), From));
+	return R;
+}
+
+FString ARDDungeonGenerator::MechInteract29(const FVector& From, float Other)
 {
 	if (!bWild || !MechOn29()) return FString();
-	FRDMech29* Bm = nullptr; int32 Bi = -1; float Bd = RDL29pLeverReach;
+	FRDMech29* Bm = nullptr; int32 Bi = -1; float Bd = MechReach29(From, Other);
 	for (FRDMech29& Mc : Mechs29)
 		if (Mc.Mech == 1)
 			for (int32 I = 0; I < Mc.Levers.Num(); ++I)
@@ -661,10 +671,10 @@ FString ARDDungeonGenerator::MechInteract29(const FVector& From)
 	return Bm ? MechPullLever29(*Bm, Bi) : FString();
 }
 
-FString ARDDungeonGenerator::MechDescribe29(const FVector& From) const
+FString ARDDungeonGenerator::MechDescribe29(const FVector& From, float Other) const
 {
 	if (!bWild || !MechOn29()) return FString();
-	const FRDMech29* Bm = nullptr; int32 Bi = -1; float Bd = RDL29pLeverReach;
+	const FRDMech29* Bm = nullptr; int32 Bi = -1; float Bd = MechReach29(From, Other);
 	for (const FRDMech29& Mc : Mechs29)
 		if (Mc.Mech == 1)
 			for (int32 I = 0; I < Mc.Levers.Num(); ++I)

@@ -47,7 +47,16 @@ void ARDDungeonGenerator::MechSpawnWave29(FRDMech29& Mc, float Now)
 {
 	++Mc.Wave;
 	TArray<int32> Kinds29; WildKindsForTier(Mc.Tier, Kinds29);
-	if (!bCombat || Kinds29.Num() == 0 || !Wild) { UE_LOG(LogRDList29q, Warning, TEXT("RDMECH29 wave %d at site %d: no monsters of tier %d"), Mc.Wave, Mc.Site, Mc.Tier); return; }
+	// (PR #298's review: a wave nobody came to is not a wave fought: the ward gutters and gathers again later, the chest still sealed)
+	auto Nobody = [this, &Mc, Now](const TCHAR* Why)
+	{
+		--Mc.Wave; Mc.State = 3; ++Mc.Tries;
+		Mc.RetryAt = Now + MechNum29(Mc.Ps, TEXT("retry_s"), 20.f);
+		if (UNiagaraComponent* Nc = Mc.WardFx.Get()) Nc->Deactivate();
+		if (PlayerCombat) PlayerCombat->ShowMessage(TEXT("The ward gutters: nothing answered it. It will gather again in a while"));
+		UE_LOG(LogRDList29q, Warning, TEXT("RDMECH29 wave %d at site %d: none came (%s), the ward waits"), Mc.Wave + 1, Mc.Site, Why);
+	};
+	if (!bCombat || Kinds29.Num() == 0 || !Wild) { Nobody(TEXT("no monsters of the tier")); return; }
 	FRandomStream Rs((int32)FRDWildWorld::Hash(Mc.Site, 0x2930 + Mc.Wave * 8 + Mc.Tries, Wild->Seed));
 	const FRDMonsterDef& Md = Monsters[Kinds29[Rs.RandRange(0, Kinds29.Num() - 1)]];
 	const int32 Nm = DifficultyCount(FMath::RoundToInt(MechNum29(Mc.Ps, TEXT("base"), 2.f)) + Mc.Wave - 1);
@@ -64,6 +73,7 @@ void ARDDungeonGenerator::MechSpawnWave29(FRDMech29& Mc, float Now)
 			Mc.Foes.Add(M);
 		}
 	}
+	if (Mc.Foes.Num() == 0) { Nobody(TEXT("every spawn refused")); return; }
 	if (PlayerCombat) PlayerCombat->ShowMessage(FString::Printf(TEXT("Wave %d of %d: hold the ward!"), Mc.Wave, FMath::RoundToInt(MechNum29(Mc.Ps, TEXT("waves"), 3.f))));
 	if (const FName Sn = MechSound29(TEXT("ward")); !Sn.IsNone()) PlaySoundAt(Sn, Mc.Chest);
 	UE_LOG(LogRDList29q, Log, TEXT("RDMECH29 wave %d at site %d: %d of %s"), Mc.Wave, Mc.Site, Mc.Foes.Num(), *Md.Name.ToString());

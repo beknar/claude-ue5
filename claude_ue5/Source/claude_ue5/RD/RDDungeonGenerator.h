@@ -7394,8 +7394,9 @@ public:
 	void MechTickQ29(FRDMech29& Mc, float Dt, const FVector& Her, float Now);
 	void MechLinesQ29(const FRDMech29& Mc, TArray<FString>& Out, float Now) const;
 	/** F at a lever (InteractNearest), its words (DescribeNearest) */
-	FString MechInteract29(const FVector& From);
-	FString MechDescribe29(const FVector& From) const;
+	float MechReach29(const FVector& From, float Other) const;
+	FString MechInteract29(const FVector& From, float Other = 1e9f);
+	FString MechDescribe29(const FVector& From, float Other = 1e9f) const;
 	/** a structure's chest held by its mechanic (caged, a ward up): F's words, or empty (WildDoorDescribe); MechBoxHold29 says them and
 	 *  returns "held29" (WildDoorInteract, before its lock) */
 	FString MechBoxWords29(int64 Key) const;
