@@ -730,15 +730,7 @@ void URDCombatComponent::HurtByTrap(float Share, float SlowShare, float SlowSecs
 {
 	if (bDead || !Generator) return;
 	const float Now = GetWorld()->GetTimeSeconds();
-	float Amount = MaxHealth * FMath::Clamp(Share, 0.f, 1.f);
-	// (the list of 2026-12-17, PR 15: a hazard of a type (its FRDHitTypeScope29: the lava's fire, the storm's lightning) taken by her
-	// resistance to it as a blow is; an untyped trap as before)
-	if (const ERDDamageType Ty29 = Generator->HitType29; Ty29 != ERDDamageType::None)
-	{
-		LastResistMul29 = ResistMul29(Ty29);
-		if (LastResistMul29 != 1.f) Amount *= LastResistMul29;
-		RDResistNote29(TEXT("her"), Ty29, Amount, LastResistMul29);
-	}
+	const float Amount = MaxHealth * FMath::Clamp(Share, 0.f, 1.f);
 	Health = FMath::Max(0.f, Health - Amount);
 	if (Health <= 0.f && Now < PactUntil) { Health = FMath::Max(1.f, MaxHealth * PactShare); PactUntil = Now; ++PactSaves; SetAura(ERDSpellKind::Pact, nullptr, false); }
 	DamageTaken += Amount; LastHurtTime = Now; ++TrapsHurt;
