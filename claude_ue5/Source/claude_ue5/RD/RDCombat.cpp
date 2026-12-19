@@ -461,7 +461,7 @@ bool URDCombatComponent::StartAttackWith(int32 Index)
 		const ARDMonster* Best = nullptr; float BestD = W->Reach + 160.f;
 		for (const ARDMonster* Mo : Generator->GetMonsters())
 		{
-			if (!Mo || Mo->IsDead()) continue;
+			if (!Mo || Mo->IsDead() || Mo->IsBuried29()) continue;          // (PR #305's review: a hidden ambusher is no one to turn to)
 			const FVector D = (Mo->GetActorLocation() - L) * FVector(1, 1, 0);
 			const float Dist = D.Size() - Mo->ReachRadius18();
 			if (Dist < BestD && !Mo->IsPeaceful18() && Mo->SpanZ18(L.Z) < 260.f && FVector::DotProduct(D.GetSafeNormal(), Fw) > -0.2f) { BestD = Dist; Best = Mo; }
@@ -504,7 +504,7 @@ void URDCombatComponent::Strike()
 	const float Mb = ManaBladeBonus(false);          // (the sixth phase: the Warlock's mana blade, its mana taken once if the blow lands)
 	for (ARDMonster* Mo : Generator->GetMonsters())
 	{
-		if (!Mo || Mo->IsDead()) continue;
+		if (!Mo || Mo->IsDead() || Mo->IsBuried29()) continue;          // (PR #305's review: a hidden ambusher is not struck)
 		const FVector D = (Mo->GetActorLocation() - L) * FVector(1, 1, 0);
 		const float Rad = Mo->ReachRadius18();
 		const float Dist = D.Size() - Rad;
@@ -557,7 +557,7 @@ void URDCombatComponent::EndAttack()
 
 void URDCombatComponent::ApplyDamage(float Amount, AActor* From)
 {
-	bLastBlowAbsorbed = false;
+	bLastBlowAbsorbed = false; bLastBlowLanded29 = false;
 	if (bDead || Amount <= 0.f) return;
 	// (the list of 2026-12-17, PR 14: the hit's damage type, read once as it arrives: a turned blow keeps it, the log and the number
 	// show it; the frame for the resistances of PR 15)
@@ -640,7 +640,7 @@ void URDCombatComponent::ApplyDamage(float Amount, AActor* From)
 		if (Took > 0.f) { ++ShieldBlocks; WearDownShield(LastShieldWear); }
 	}
 	else if (bBlocking && bGuard2H24 && Generator) GuardBlow24(Amount);          // (the list of 2026-12-05: the two-handed guard)
-	LastBlowTaken = Amount;
+	LastBlowTaken = Amount; bLastBlowLanded29 = true;
 	WearDownArmour();             // (level 5: the blow reached her: her armour loses 1 of its durability)
 	Health = FMath::Max(0.f, Health - Amount);
 	// (level 5: a pact cheats death once)
@@ -2563,7 +2563,7 @@ ARDMonster* URDCombatComponent::PickTarget(float Reach, bool bNeedSight) const
 	ARDMonster* Best = nullptr; float BestScore = 1e18f;
 	for (ARDMonster* Mo : Generator->GetMonsters())
 	{
-		if (!Mo || Mo->IsDead() || Mo->IsPeaceful18()) continue;          // (PR #152's review: her spells and bows turned to a grazing elephant)
+		if (!Mo || Mo->IsDead() || Mo->IsPeaceful18() || Mo->IsBuried29()) continue;          // (PR #152's review: her spells and bows turned to a grazing elephant; PR 21b: an ambusher hidden)
 		const FVector D = (Mo->GetActorLocation() - L) * FVector(1, 1, 0);
 		const float Dist = D.Size() - Mo->ReachRadius18();
 		const float Dot = FVector::DotProduct(D.GetSafeNormal(), Fw);

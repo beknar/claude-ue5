@@ -324,6 +324,8 @@ void ARDDungeonGenerator::SpawnWildMonsters(ARDWildChunk* C, const FRDWildPlace&
 	int32 KindPick = 0;
 	int32 N = WildPlaceDraws15(P, R, Kinds.Num(), KindPick);          // (its kind's and number's draws and every rule on the number: one function, the camps' "cleared" too)
 	int32 Kind = Kinds[KindPick];
+	// (the list of 2026-12-17, PR 21a: one of the wilds' own kinds where one fits the place (RDList29r.cpp); a quest's pack is its own)
+	if (P.Quest.IsEmpty()) Kind = WildFoeSwap29(Kind, P.At, P.Tier, (uint32)P.Id, &P, TEXT("place"));
 	// (the captain's quests: the den's pack of ripper dogs, the nearest the castle's monsters come to wolves, at tier 1's
 	// strength; the watchtower's three of what killed the patrol)
 	if (!P.Quest.IsEmpty())

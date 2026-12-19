@@ -173,3 +173,7 @@ claude_ue5/SourceArt/list29/audio_blunt29/
 claude_ue5/SourceArt/list29/flail29/
 # the list of 2026-12-17, PR 18: the blunt clips' FBX, GLB, textures and pictures (pipeline/blender_numpy/blunt29_clips.py through tripo_build.py)
 claude_ue5/SourceArt/list29/blunt29_clips/
+# the peaks' eagle's FBX (pipeline/blender_numpy/eagle29.py; its measures, eagle29.json, beside the folder) and the gusts converted
+# by rdc_sound_prep.py from SourceArt/list29/peaks29_sounds.json (the list of 2026-12-17, PR 12)
+claude_ue5/SourceArt/list29/eagle29/
+claude_ue5/SourceArt/list29/audio_peaks29/

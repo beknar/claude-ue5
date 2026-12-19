@@ -144,6 +144,13 @@ bool RDResist29Log();
 /** with rd.Resist29Log 1, a typed hit's line "RDRESIST29 <who> <type> <amount after> x<multiplier>" */
 void RDResistNote29(const FString& Who, ERDDamageType T, float AmountAfter, float Mul);
 
+// the list of 2026-12-17, PR 16 (RDList29z.cpp): the damage numbers on the cards
+/** rd.Cards29 (1: the hero menu's weapons, a found weapon's line and a scroll's line name their damage's type; 0: as before PR 16), and
+ *  never with rd.Types29 0 */
+bool RDCards29On();
+/** a type's word and a space for a card ("Slash "), "" for None or with rd.Cards29 0 */
+FString RDCardTypeWord29(ERDDamageType T);
+
 /** the type of a hit being made, set on the generator's HitType29 for the scope of the call that deals it, and put back after */
 struct FRDHitTypeScope29
 {
