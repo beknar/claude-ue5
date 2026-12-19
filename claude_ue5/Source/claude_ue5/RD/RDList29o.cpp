@@ -108,3 +108,9 @@ void ARDDungeonGenerator::ApplyPlaceLoot29(int64 Key, const FVector& At, TArray<
 	LastPlaceLoot29 = FString::Printf(TEXT("%s|%lld|%d|%s"), **Of, Key, bOwn, *RDL29oJoin(Got));
 	UE_LOG(LogRDList29o, Log, TEXT("RDPLACELOOT29 %s (%lld) %s: %s"), **Of, Key, bOwn ? TEXT("own list") : TEXT("old string"), *RDL29oJoin(Got));
 }
+
+bool ARDDungeonGenerator::ItemAllowed29(FName Name) const
+{
+	const int32 Ix = FindItem(Name);
+	return Ix >= 0 && CaveItemAllowed16(Items[Ix]);
+}

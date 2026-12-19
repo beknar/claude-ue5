@@ -7146,6 +7146,11 @@ public:
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") FString GetLastPlaceLoot29() const { return LastPlaceLoot29; }
 	/** rd.PlaceLoot29 */
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") bool IsPlaceLoot29On() const;
+	/** the place things (978 placeloot: place_loot29.json's "items"): found in their places' chests only, never in a draw, store, stand,
+	 *  shelf, armory or prize (CaveItemAllowed16; PR #295's review: the square's reagent and component stands sold them) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") TArray<FName> PlaceItems29;
+	/** tests: CaveItemAllowed16 of an item by name (false: no such item, or kept out) */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") bool ItemAllowed29(FName Name) const;
 	/** a place's container noted as it is laid (LayWildParts: its key range names its group) */
 	void NotePlaceBox29(int64 KeyBase, int64 Key, FName Kind);
 	/** OpenWildBox's: a noted container's lines and roll replaced by its place's own (rd.PlaceLoot29 1 and a line for it) */

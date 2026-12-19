@@ -632,6 +632,8 @@ def placeloot(args):
         if not EAL.does_asset_exist(MAPS + m): REPORT.append(f"placeloot: no map {m}"); continue
         g = open_map(m)
         txt, missing = placeloot_items(g)
+        # (PR #295's review: the place things kept out of every store, stand, draw, shelf and armory by name: CaveItemAllowed16)
+        g.set_editor_property("place_items29", sorted(pl_names())); txt += f", {len(pl_names())} kept out of the stores"
         if m == "brokenspire":
             assert not missing, ("978 placeloot: the places' lists name things brokenspire lacks", missing)
             t2, want = placeloot_table(g); txt += "; " + t2
@@ -643,7 +645,8 @@ def placeloot(args):
         g = open_map("brokenspire")
         got = [str(l) for l in g.get_editor_property("place_loot29")]
         its = {str(i.get_editor_property("name")) for i in g.get_editor_property("items")}
-        ok = len(got) == want and all(n in its for n in pl_names())
+        ok = len(got) == want and all(n in its for n in pl_names()) and \
+             sorted(str(n) for n in g.get_editor_property("place_items29")) == sorted(pl_names())
         REPORT.append(f"placeloot read back on brokenspire: {len(got)} lines of {want}, the new things {'all there' if ok else 'NOT all there'}")
         assert ok, ("978 placeloot: read back", len(got), want)
         g = None; gc.collect()

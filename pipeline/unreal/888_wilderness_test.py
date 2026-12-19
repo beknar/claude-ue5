@@ -4996,11 +4996,23 @@ def step_tables14():
             if word in out["says"]: break
         # (round l29's m29d: at the Ruins of Briarholt a pile of the place's loot (the list of 2026-12-17's PR 19) lay nearer than the
         # librarian's table and F named "take the hallowed stone", as it should: what lies nearer is taken first, then the table asked)
+        # (PR #295's review: what she took is given back and its keys no longer kept, once the table is used)
+        took_inv = took_keys = None
         for _ in range(3):
             if word in out["says"] or not out["says"].startswith("take "): break
+            if took_inv is None:
+                took_inv = {str(i.get_editor_property("name")): 0 for i in g.get_editor_property("items")}
+                for n_ in took_inv: took_inv[n_] = c.get_item_count(n_)
+                took_keys = {int(k) for k in G["gi"].get_editor_property("wild_killed")}
             out.setdefault("took_first", []).append(out["says"])
             g.interact_nearest(G["pawn"].get_actor_location()); yield from rwait(0.5)
             out["says"] = str(g.describe_nearest(G["pawn"].get_actor_location()))
+        if took_inv is not None:
+            back_ = {}
+            for n_, v_ in took_inv.items():
+                d_ = c.get_item_count(n_) - v_
+                if d_ > 0: back_[n_] = d_
+            new_keys = sorted({int(k) for k in G["gi"].get_editor_property("wild_killed")} - took_keys)
         G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-20, yaw=math.degrees(math.atan2(-f.y, -f.x)))); yield from rwait(0.6)
         out["shot"] = f"tables14_{tag or word}"; shot(out["shot"], "1280x720"); yield from rwait(1.2)
         if item:
@@ -5018,6 +5030,9 @@ def step_tables14():
             out["made"] = row >= 0 and c.get_craft_cursor() == row and c.craft_entry(); yield from rwait(0.2)
             out["item"] = [item, n0, c.get_item_count(item)]
         c.set_crafting_open(False); yield from rwait(0.3)
+        if took_inv is not None:
+            for n_, d_ in back_.items(): c.remove_item(n_, d_)
+            out["took_back"] = {"items": back_, "keys": [[k_, bool(g.reset_wild_box29(k_))] for k_ in new_keys]}
         return out
     try:
         # ---- the first farmstead's oven
@@ -18342,6 +18357,7 @@ def pl29_open(g, b):
         d = c.get_item_count(n) - before[n]
         if d: got[n] = d
     for n, d in got.items(): G["pl29_got"][n] = G["pl29_got"].get(n, 0) + d
+    if f0: G.setdefault("pl29_keys", []).append(b["key"])          # (PR #295's review: each chest opened shut and unlooted again after)
     return {"key": b["key"], "f": f0, "got": got, "last": str(g.get_last_place_loot29()), "noted": str(g.get_place_box_kind29(b["key"])),
             "tries": tries}
 
@@ -18384,6 +18400,10 @@ def step_placeloot29():
         rings = {str(l).split("|")[0]: str(l).split("|")[1] for l in g.get_editor_property("place_items15") if "|" in str(l)}
         kinds = pl29_kinds(g)
         res["table"] = len(list(g.get_editor_property("place_loot29"))); res["kinds_all"] = len(kinds)
+        # (PR #295's review: the place things in no store, stand or draw: CaveItemAllowed16 refuses each by name, and their likes pass)
+        pi_ = [str(n) for n in g.get_editor_property("place_items29")]
+        res["kept_out"] = {"listed": len(pi_), "allowed": [n for n in pi_ if g.item_allowed29(n)],
+                           "likes_allowed": [n for n in ("Straw Rope", "Coarse Hide", "Torch") if g.item_allowed29(n)]}
         sel = G.get("look_only") or ["1"]
         if len(sel) == 1 and sel[0].isdigit():
             b_ = int(sel[0]); want = kinds[(b_ - 1) * PL29_BATCH: b_ * PL29_BATCH]; res["batch"] = [b_, (len(kinds) + PL29_BATCH - 1) // PL29_BATCH]
@@ -18441,6 +18461,8 @@ def step_placeloot29():
             if "off" in r: conds[f"{head}_old_string"] = r["off"]["ok"]
         conds["old_string_checked"] = len(olds) > 0
         conds["table_whole"] = res["table"] == res["kinds_all"]
+        ko_ = res.get("kept_out") or {}
+        conds["place_things_kept_out"] = ko_.get("listed", 0) >= 26 and not ko_.get("allowed") and len(ko_.get("likes_allowed", [])) >= 2
         res["failed"] = [k for k, v_ in conds.items() if not v_]
     except Exception as e_:
         import traceback
@@ -18457,6 +18479,12 @@ def step_placeloot29():
                 if d > 0: c.remove_item(n, d); back[n] = d
             res["given_back"] = back
         except Exception as e_: res["given_back"] = str(e_)
+        # (PR #295's review: what the step opened no longer kept looted in WildKilled, nor its lids open)
+        reset_ = []
+        for k_ in G.pop("pl29_keys", []):
+            try: reset_.append([k_, bool(g.reset_wild_box29(k_))])
+            except Exception as e_: reset_.append([k_, str(e_)])
+        res["chests_reset"] = reset_
         G.pop("pl29_names", None)
         quiet(False)
     res.setdefault("failed", ["error"])
