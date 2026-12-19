@@ -501,13 +501,21 @@ void ARDDungeonGenerator::TickPeaks29(float Dt, const FVector& Her)
 	auto Alive = [](TArray<TWeakObjectPtr<ARDWildAnimal>>& A) { A.RemoveAll([](const TWeakObjectPtr<ARDWildAnimal>& Wp) { return !Wp.IsValid(); }); int32 N = 0; for (const TWeakObjectPtr<ARDWildAnimal>& Wp : A) if (!Wp->IsDead()) ++N; return N; };
 	auto Herd = [&](TArray<TWeakObjectPtr<ARDWildAnimal>>& A, FIntPoint& HerdCell, FVector& HerdAt, FName Kind, FName Tag, const TArray<FRDL29kCand>& Cands, float Chance, int32 NMin, int32 NMax, float MinM, uint32 Salt)
 	{
-		if (Alive(A) > 0)
+		Alive(A);          // (the gone ones taken out)
+		if (A.Num() > 0)
 		{
-			// (the herd goes once its place is out of the wider cone or the reach, and none of it is in the cone: out of her sight)
+			// (the herd goes once its place is out of the wider cone or the reach, and none of it is in the cone: out of her sight. PR #296's
+			// review: a herd she killed counted as none alive and another was laid at once on the next ledge in her view: the dead hold it
+			// too while they lie where she sees them; and a struck one fleeing past her side was taken away as she turned after it: a living
+			// one fleeing or within 60 m of her keeps it, whatever the angle)
 			bool bSeen = Kept(HerdAt);
-			for (const TWeakObjectPtr<ARDWildAnimal>& Wp : A) if (!Wp->IsDead() && Kept(Wp->GetActorLocation())) { bSeen = true; break; }
+			for (const TWeakObjectPtr<ARDWildAnimal>& Wp : A)
+			{
+				const FVector P = Wp->GetActorLocation();
+				if (Kept(P) || (!Wp->IsDead() && (Wp->GetState() == 3 || FVector::Dist2D(P, Her) < 6000.0))) { bSeen = true; break; }
+			}
 			if (bSeen) return;
-			for (const TWeakObjectPtr<ARDWildAnimal>& Wp : A) if (!Wp->IsDead()) Wp->Destroy();
+			for (const TWeakObjectPtr<ARDWildAnimal>& Wp : A) Wp->Destroy();
 			A.Reset(); HerdCell = FIntPoint(MIN_int32, MIN_int32);
 		}
 		if (Kind.IsNone()) return;

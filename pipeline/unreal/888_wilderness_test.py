@@ -18587,6 +18587,16 @@ def p29_cells(p, q, box):
     return round(sum(abs(ga[j][i] - gb[j][i]) for j in range(3) for i in range(4)) / 12.0, 2)
 
 
+def p29_lim(f_, L, lim):
+    """the angle a live thing may stand off her view's way: the cone's and the keep's (lim); the soaring bird is kept by its circle's middle
+    and flies its circle round it (PR #296's review: 80 m off at 45 degrees it reaches 90), so its own place may stand asin(radius / its
+    distance) more (the eagle| line's radius, 60 m)"""
+    if f_.get("kind") != "eagle": return lim
+    e_ = L.get("eagle") or []
+    r_ = float(e_[4]) if len(e_) >= 5 else 60.0
+    return lim + math.degrees(math.asin(min(1.0, r_ / max(1.0, float(f_.get("d_m") or 1.0)))))
+
+
 def p29_seen(name, targets):
     """the peaks' life screened where it is drawn: j28_seen's four pictures (two with it back to back, one without, one with it again;
     the sway and anti-aliasing off), each target with a box (p29_targets) read by its kind's own measure, never averaged with another:
@@ -18727,7 +18737,7 @@ def step_peaks29():
             for f_ in L["things"]:
                 if not f_["live"]: continue
                 worst_ang = max(worst_ang, f_["ang"])
-                if f_["ang"] > half + keep + 5.0: outside.append({"kind": f_["kind"], "ang": f_["ang"], "d_m": f_["d_m"]})
+                if f_["ang"] > p29_lim(f_, L, half + keep + 5.0): outside.append({"kind": f_["kind"], "ang": f_["ang"], "d_m": f_["d_m"]})
             yield from rwait(2.0)
         L = p29_lines()
         res["most_in_view"] = most; res["worst_angle"] = round(worst_ang, 1); res["outside"] = outside[:10]; res["reads"] = reads
@@ -18766,7 +18776,7 @@ def step_peaks29():
         now_ = [f_ for f_ in L2["things"] if f_["live"]]
         kept = [f_ for f_ in before if any(math.dist(f_["at"], n_["at"]) < 50.0 and f_["kind"] == n_["kind"] for n_ in now_)]
         res["turned"] = {"before": len(before), "now": len(now_), "kept": [{"kind": f_["kind"], "d_m": f_["d_m"]} for f_ in kept],
-                         "outside": [{"kind": f_["kind"], "ang": f_["ang"]} for f_ in now_ if f_["ang"] > half + keep + 5.0]}
+                         "outside": [{"kind": f_["kind"], "ang": f_["ang"]} for f_ in now_ if f_["ang"] > p29_lim(f_, L, half + keep + 5.0)]}
         s_ = L["sys"]
         def there(k_): return s_.get(k_, {}).get("there", 0) > 0
         conds = {"snow_system": there("snow") or there("snow_puffs"), "crows_system": there("crows"), "goat_kind": there("goat"),
