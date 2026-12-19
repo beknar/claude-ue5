@@ -56,7 +56,11 @@ foreach ($r in ($Runs -split ';' | Where-Object { $_ })) {
         }
         $last = Get-Content "$Out\$t.txt" -Tail 1
         "$t : " + $last | Out-File -Append -Encoding ascii "$Out\$($Tag)_summary.txt"
-        if ("$last" -notmatch 'EDITOR GONE') { break }
+        # (a crash before the step is armed ends with another last line than EDITOR GONE (PIE did not start, arm failed): a run
+        # leaves its editor open, so none left means it went away too. Not the crash folders: every play's handled ensures write one)
+        $crashed = @(Get-Process UnrealEditor -ErrorAction SilentlyContinue).Count -eq 0
+        if ($crashed -and "$last" -notmatch 'EDITOR GONE') { "$t : (no editor left after the run)" | Out-File -Append -Encoding ascii "$Out\$($Tag)_summary.txt" }
+        if ("$last" -notmatch 'EDITOR GONE' -and -not $crashed) { break }
     }
 }
 Finish "done"

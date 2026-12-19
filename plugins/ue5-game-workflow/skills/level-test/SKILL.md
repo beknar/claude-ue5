@@ -27,8 +27,10 @@ when_to_use: After a C++ build or a stage, to show a feature working (or failing
 "888|steps|tag;884|steps|tag;868|steps|tag"` builds (editor closed), relaunches, runs the stages, then each run in a
 freshly restarted editor. Its summary is `<Out>\<Tag>_summary.txt`, and `<Out>\<Tag>_done.txt` is written at the end.
 Start it in the background and wait for the notification. A round of several runs takes hours. A run whose editor
-went away ("EDITOR GONE": UE 5.9 Preview's Lumen mesh-card assertion stopped 15 runs of the wilds) is run once more
-in a restarted editor as `<tag>r` (`-Retry 0` runs none again). A crash that repeats is the run's own: read
+went away (its last line "EDITOR GONE", or no editor left after it: a crash while play starts ends "PIE did not
+start" or "arm failed"; UE 5.9 Preview's Lumen mesh-card assertion stopped 15 runs of the wilds) is run once more in a
+restarted editor as `<tag>r` (`-Retry 0` runs none again). The crash folders are no sign: every play's handled ensures
+write one. A crash that repeats is the run's own: read
 `claude_ue5\Saved\Crashes\UECC-*\CrashContext.runtime-xml`'s call stack before calling it the engine's.
 
 ## Rules for running
