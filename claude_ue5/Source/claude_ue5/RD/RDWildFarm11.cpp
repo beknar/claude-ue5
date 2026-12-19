@@ -178,8 +178,6 @@ void ARDDungeonGenerator::OpenWildBox(ARDWildChunk* C, int32 Index)
 	TArray<FName> Got = RollWildThings(Lines, R);
 	ApplyPlaceLoot29(D.Key, D.At, Lines, Got);          // (the list of 2026-12-17, PR 19: a structure's or ruin's own list, on a stream of its own)
 	AddPlaceItem15(D.At, D.Key, Got);          // (the list of 2026-11-20's twelfth phase: a structure's named item, once)
-	AddPotionFinds29(D.At, D.Key, Got);          // (the list of 2026-12-17, PR 22: a resistance potion, a component or a ward's recipe, on a stream of its own)
-	AddWardFinds29(D.At, D.Key, Got);          // (the list of 2026-12-17, PR 23: a rune or glyph, a blank, an essence or a ward's recipe, on a stream of its own)
 	if (Got.Num() == 0)
 		for (const FString& L : Lines)
 		{
@@ -188,6 +186,10 @@ void ARDDungeonGenerator::OpenWildBox(ARDWildChunk* C, int32 Index)
 			// (its "one at least" is never the recipe: that comes only by its chance (PR #83's review))
 			if (const int32 Fi = FindItem(FName(*Nm)); Fi >= 0 && Items[Fi].Kind != ERDItemKind::Recipe) { Got.Add(FName(*Nm)); break; }
 		}
+	// (PR #303's review: the potions' and wards' finds after the box's own "one at least", which they had turned off: an empty roll with a
+	// find gave the find alone, and the box's contents changed for every seed)
+	AddPotionFinds29(D.At, D.Key, Got);          // (the list of 2026-12-17, PR 22: a resistance potion, a component or a ward's recipe, on a stream of its own)
+	AddWardFinds29(D.At, D.Key, Got);          // (the list of 2026-12-17, PR 23: a rune or glyph, a blank, an essence or a ward's recipe, on a stream of its own)
 	if (Got.Num() == 0) { PlayerCombat->ShowMessage(TEXT("Empty: nothing inside")); return; }
 	TArray<FName> Order; TMap<FName, int32> N;
 	for (const FName& G : Got) { if (!N.Contains(G)) Order.Add(G); N.FindOrAdd(G)++; }

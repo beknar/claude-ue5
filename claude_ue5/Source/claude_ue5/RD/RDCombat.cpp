@@ -1787,9 +1787,16 @@ bool URDCombatComponent::PlanCraft(const FRDRecipe& Rc, TMap<FName, int32>& Take
 	auto Left = [&](const FName& K) { const int32* T = Take.Find(K); return GetItemCount(K) - (T ? *T : 0); };
 	// (the list of 2026-12-17, PR 22 (PR #297's review): a Twin Ward's two herbs are of two types: a part takes no ward herb of a type
 	// an earlier part took, or two Ash Roots made a "Twin Ward" of fire alone)
-	const bool bTwin29 = Generator && Generator->Potions29Families.IndexOfByKey(Rc.Item) == 1;
+	// (PR 23 (PR #303's review): a Twin Rune's or Twin Glyph's two essences the same way, by the essences' types)
+	const int32 WFam29 = Generator ? Generator->Wards29Families.IndexOfByKey(Rc.Item) : INDEX_NONE;
+	const bool bTwinWard29 = WFam29 != INDEX_NONE && WFam29 % 3 == 1;
+	const bool bTwin29 = Generator && (Generator->Potions29Families.IndexOfByKey(Rc.Item) == 1 || bTwinWard29);
 	TSet<FString> Types29;
-	auto Type29 = [&](const FName& K) { const FString* Ty = bTwin29 ? Generator->Potions29Components.Find(K) : nullptr; return Ty && !Ty->Equals(TEXT("volatile"), ESearchCase::IgnoreCase) ? *Ty : FString(); };
+	auto Type29 = [&](const FName& K)
+	{
+		const FString* Ty = !bTwin29 ? nullptr : bTwinWard29 ? Generator->Wards29Essences.Find(K) : Generator->Potions29Components.Find(K);
+		return Ty && !Ty->Equals(TEXT("volatile"), ESearchCase::IgnoreCase) ? *Ty : FString();
+	};
 	for (const FRDRecipePart& Pt : Rc.Parts)
 	{
 		TArray<FName> Kinds = Pt.AnyOf;

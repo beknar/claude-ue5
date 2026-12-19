@@ -18757,6 +18757,12 @@ def step_wards29():
         tt = terms_of(twin) if twin else {}
         res["craft_twin"] = {"craft": ok_t, "made": twin, "terms": tt, "left": left_t, "range20": [round(rg20.x, 4), round(rg20.y, 4)],
                              "ok": bool(ok_t and twin and set(tt) == {"Fire", "Cold"} and all(rg20.x - 0.0051 <= v <= rg20.y + 0.0051 for v in tt.values()) and not any(left_t.values()))}
+        # (PR #303's review: two of one essence and one of another: the Twin Rune takes one of each, inside the range)
+        ok_s, twin_s, left_s = craft(c, "Twin Rune", [blank, ess_of["Fire"], ess_of["Fire"], ess_of["Cold"]])
+        ts_ = terms_of(twin_s) if twin_s else {}
+        res["craft_twin_same"] = {"craft": ok_s, "made": twin_s, "terms": ts_, "left": left_s,
+                                  "ok": bool(ok_s and twin_s and set(ts_) == {"Fire", "Cold"} and all(rg20.x - 0.0051 <= v <= rg20.y + 0.0051 for v in ts_.values())
+                                             and left_s.get(ess_of["Fire"]) == 1 and left_s.get(ess_of["Cold"]) == 0)}
         ok_g, glyph, left_g = craft(c, "Ward Glyph", [blank, ess_of["Radiant"]])
         tg_ = terms_of(glyph) if glyph else {}
         res["craft_glyph"] = {"craft": ok_g, "made": glyph, "terms": tg_, "left": left_g,
@@ -18819,6 +18825,7 @@ def step_wards29():
              "volcano_fire_first": (vo.get("wards", 0) > 0 and vo["fire_first"] == vo["wards"]) if vo.get("terrain") else "NOT MEASURED (no volcanoes in the potions' terrain)",
              "stations": bool(st) and st["runes_anvil"] == sorted(W29_FAMS[:3]) and (st["glyphs_librarian"] == sorted(W29_FAMS[3:]) if st["tables"] else st["glyphs_anvil"] == sorted(W29_FAMS[3:])),
              "craft_twin": res.get("craft_twin", {}).get("ok") is True,
+            "craft_twin_two_types": res.get("craft_twin_same", {}).get("ok") is True,
              "craft_glyph": res.get("craft_glyph", {}).get("ok") is True,
              "save_load_kept": res.get("kept") is True and bool(res.get("saved")),
              # (r_off against r_on less the wards' fire share it had: r0_a's fire held the sword's rune (h29g: 0.3 against 0.0))
