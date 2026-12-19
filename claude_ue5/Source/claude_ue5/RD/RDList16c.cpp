@@ -85,6 +85,7 @@ void ARDDungeonGenerator::ApplyWildRegrid16(FRDWChunkData& D)
 	C->Triangles = D.T.Num() / 3;
 	C->DrawEvery16 = D.DrawEvery;
 	if (D.bCollision && !C->GroundCollision) MakeWildCollision16(C, D.CV, D.CT, D.bSyncCollision);
+	SeatWildPlants29(C, D.bSyncCollision);          // (the list of 2026-12-17, PR 3 (RDList29b.cpp): its plants on the ground as it is drawn now; queued, at once for a put-down's)
 	WildRegridMsMax16 = FMath::Max(WildRegridMsMax16, (FPlatformTime::Seconds() - T0) * 1000.0);
 }
 

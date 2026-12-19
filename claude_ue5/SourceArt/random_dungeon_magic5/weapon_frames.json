@@ -1296,6 +1296,476 @@
     32.557,
     10.843
    ]
+  },
+  "Mace": {
+   "mesh": "/Game/Medieval_Weapons/Meshes/VOL2/SM_Mace",
+   "verts": 7463,
+   "kind": "blunt",
+   "type": "mace",
+   "origin": [
+    0.005,
+    0.002,
+    -17.198
+   ],
+   "x": [
+    -0.005,
+    0.004,
+    1.0
+   ],
+   "y": [
+    0.943,
+    -0.333,
+    0.006
+   ],
+   "z": [
+    0.333,
+    0.943,
+    -0.002
+   ],
+   "length": 83.429,
+   "handle_size": [
+    6.246,
+    1.992
+   ],
+   "grip_share": 0.18
+  },
+  "VikingClub": {
+   "mesh": "/Game/Vikings/Mesh_Weapon/SM_Viking_Club_01",
+   "verts": 9971,
+   "kind": "blunt",
+   "type": "mace",
+   "origin": [
+    0.044,
+    -0.023,
+    13.347
+   ],
+   "x": [
+    0.001,
+    0.001,
+    1.0
+   ],
+   "y": [
+    -0.992,
+    -0.128,
+    0.001
+   ],
+   "z": [
+    0.128,
+    -0.992,
+    0.0
+   ],
+   "length": 73.472,
+   "handle_size": [
+    4.07,
+    4.099
+   ],
+   "grip_share": 0.18
+  },
+  "BoneClub": {
+   "mesh": "/Game/Primitive_Characters_Pack/Mesh/Primitive_01/Mesh_Weapon/SM_Primitive_Weapon_02",
+   "verts": 855,
+   "kind": "blunt",
+   "type": "mace",
+   "origin": [
+    -0.069,
+    0.651,
+    8.492
+   ],
+   "x": [
+    0.004,
+    0.006,
+    1.0
+   ],
+   "y": [
+    0.041,
+    -0.999,
+    0.006
+   ],
+   "z": [
+    0.999,
+    0.041,
+    -0.004
+   ],
+   "length": 50.213,
+   "handle_size": [
+    3.826,
+    3.36
+   ],
+   "grip_share": 0.18
+  },
+  "SpikedMace": {
+   "mesh": "/Game/Fantasy_Pack/Characters/Fantasy_Barbarian/Mesh/SM_Fantasy_Barbarian_Weapon_02",
+   "verts": 1036,
+   "kind": "blunt",
+   "type": "mace",
+   "origin": [
+    -0.006,
+    -0.129,
+    16.854
+   ],
+   "x": [
+    -0.001,
+    0.002,
+    1.0
+   ],
+   "y": [
+    0.032,
+    -0.999,
+    0.002
+   ],
+   "z": [
+    0.999,
+    0.032,
+    0.001
+   ],
+   "length": 91.796,
+   "handle_size": [
+    24.763,
+    27.934
+   ],
+   "grip_share": 0.18
+  },
+  "ScrapClub": {
+   "mesh": "/Game/Post_Apocalypse_Pack/Mesh/Mutant_01/SM_Weapon_01",
+   "verts": 3330,
+   "kind": "blunt",
+   "type": "mace",
+   "origin": [
+    0.064,
+    -0.442,
+    17.202
+   ],
+   "x": [
+    -0.001,
+    0.021,
+    1.0
+   ],
+   "y": [
+    -0.0,
+    -1.0,
+    0.021
+   ],
+   "z": [
+    1.0,
+    -0.0,
+    0.001
+   ],
+   "length": 92.668,
+   "handle_size": [
+    7.439,
+    5.304
+   ],
+   "grip_share": 0.18
+  },
+  "AlienMace": {
+   "mesh": "/Game/Aliens_Warrior_Pack/Mesh/Mesh_UE4/Alien_Warrior_02/Separate/SM_UE4_Alien_Warrior_02_Mace",
+   "verts": 22537,
+   "kind": "blunt",
+   "type": "mace",
+   "origin": [
+    -0.063,
+    -0.126,
+    -27.954
+   ],
+   "x": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "y": [
+    -0.986,
+    0.168,
+    0.0
+   ],
+   "z": [
+    -0.168,
+    -0.986,
+    0.001
+   ],
+   "length": 135.234,
+   "handle_size": [
+    5.712,
+    5.712
+   ],
+   "grip_share": 0.18
+  },
+  "BedvarSWarhammer": {
+   "mesh": "/Game/Dwarf_Pack/Bedvar/Mesh/SM_Dwarf_Bedvar_Hammer_Mesh",
+   "verts": 7819,
+   "kind": "blunt",
+   "type": "hammer",
+   "origin": [
+    0.294,
+    0.001,
+    13.507
+   ],
+   "x": [
+    -0.013,
+    0.002,
+    1.0
+   ],
+   "y": [
+    0.0,
+    1.0,
+    -0.002
+   ],
+   "z": [
+    -1.0,
+    0.0,
+    -0.013
+   ],
+   "length": 87.58,
+   "handle_size": [
+    6.692,
+    6.6
+   ],
+   "grip_share": 0.16
+  },
+  "OrcWarhammer": {
+   "mesh": "/Game/Orcs_Pack/Orc_06/Mesh/SM_Orc_06_Weapon_01",
+   "verts": 3372,
+   "kind": "blunt",
+   "type": "hammer",
+   "origin": [
+    0.039,
+    -0.134,
+    13.521
+   ],
+   "x": [
+    -0.001,
+    0.002,
+    1.0
+   ],
+   "y": [
+    0.0,
+    -1.0,
+    0.002
+   ],
+   "z": [
+    1.0,
+    0.0,
+    0.001
+   ],
+   "length": 91.594,
+   "handle_size": [
+    6.229,
+    6.206
+   ],
+   "grip_share": 0.16
+  },
+  "TrollSMaul": {
+   "mesh": "/Game/RandomDungeon/Magic5/Weapons/SM_W5_TrollSMaul",
+   "verts": 1057,
+   "kind": "blunt",
+   "type": "maul",
+   "origin": [
+    -0.0,
+    0.0,
+    116.287
+   ],
+   "x": [
+    0.0,
+    -0.001,
+    -1.0
+   ],
+   "y": [
+    0.012,
+    -1.0,
+    0.001
+   ],
+   "z": [
+    -1.0,
+    -0.012,
+    -0.0
+   ],
+   "length": 172.575,
+   "handle_size": [
+    42.94,
+    42.94
+   ],
+   "grip_share": 0.12
+  },
+  "PrimitiveShamanSStaff": {
+   "mesh": "/Game/Primitive_Characters_Pack/Mesh/Primitive_04/Weapon_Mesh/SM_Primitive_04_Weapon",
+   "verts": 30010,
+   "kind": "blunt",
+   "type": "staff",
+   "origin": [
+    -4.734,
+    1.593,
+    72.049
+   ],
+   "x": [
+    0.028,
+    -0.005,
+    1.0
+   ],
+   "y": [
+    -0.972,
+    0.231,
+    0.029
+   ],
+   "z": [
+    -0.232,
+    -0.973,
+    0.002
+   ],
+   "length": 200.103,
+   "handle_size": [
+    4.543,
+    3.846
+   ],
+   "grip_share": 0.36
+  },
+  "WizardSStaff": {
+   "mesh": "/Game/Medieval_Weapons/Meshes/VOL2/SM_Staff",
+   "verts": 5963,
+   "kind": "blunt",
+   "type": "staff",
+   "origin": [
+    -0.0,
+    -0.0,
+    0.166
+   ],
+   "x": [
+    0.001,
+    -0.0,
+    1.0
+   ],
+   "y": [
+    -1.0,
+    -0.0,
+    0.001
+   ],
+   "z": [
+    0.0,
+    -1.0,
+    -0.0
+   ],
+   "length": 105.875,
+   "handle_size": [
+    2.933,
+    3.097
+   ],
+   "grip_share": 0.36
+  },
+  "ShamanSTotemStaff": {
+   "mesh": "/Game/RandomDungeon/Magic5/Weapons/SM_W5_ShamanSTotemStaff",
+   "verts": 2912,
+   "kind": "blunt",
+   "type": "staff",
+   "origin": [
+    -0.668,
+    -0.501,
+    70.135
+   ],
+   "x": [
+    0.003,
+    0.044,
+    0.999
+   ],
+   "y": [
+    0.041,
+    -0.998,
+    0.043
+   ],
+   "z": [
+    0.999,
+    0.041,
+    -0.004
+   ],
+   "length": 196.539,
+   "handle_size": [
+    0.816,
+    1.8
+   ],
+   "grip_share": 0.36
+  },
+  "FootmanSFlail": {
+   "mesh": "/Game/RandomDungeon/Blunt29/SM_Flail29_Footman_Handle",
+   "verts": 378,
+   "kind": "blunt",
+   "type": "flail",
+   "origin": [
+    0.0,
+    -0.0,
+    11.96
+   ],
+   "x": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "y": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "length": 46.0,
+   "grip_share": null,
+   "z": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "handle_size": [
+    5.199,
+    5.028
+   ],
+   "flail": {
+    "head": "/Game/RandomDungeon/Blunt29/SM_Flail29_Footman_Head",
+    "link": "/Game/RandomDungeon/Blunt29/SM_Flail29_Footman_Link",
+    "links": 5,
+    "pitch": 4.2,
+    "tip": [
+     0.0,
+     -0.0,
+     47.85
+    ]
+   }
+  },
+  "KnightSFlail": {
+   "mesh": "/Game/RandomDungeon/Blunt29/SM_Flail29_Knight_Handle",
+   "verts": 388,
+   "kind": "blunt",
+   "type": "flail",
+   "origin": [
+    0.0,
+    -0.0,
+    14.88
+   ],
+   "x": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "y": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "length": 62.0,
+   "grip_share": null,
+   "z": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "handle_size": [
+    5.893,
+    5.582
+   ],
+   "flail": {
+    "head": "/Game/RandomDungeon/Blunt29/SM_Flail29_Knight_Head",
+    "link": "/Game/RandomDungeon/Blunt29/SM_Flail29_Knight_Link",
+    "links": 7,
+    "pitch": 4.8,
+    "tip": [
+     0.0,
+     -0.0,
+     64.15
+    ]
+   }
   }
  }
 }

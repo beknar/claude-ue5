@@ -235,6 +235,7 @@ void URDCombatComponent::SelectWeapon(int32 Index)
 	};
 	Hold(WeaponComp, W.Mesh, W.HandBone, W.Grip);
 	Hold(OffHandComp, W.OffHandMesh, W.OffHandBone, W.OffHandGrip);
+	UpdateFlail29(W);          // (the list of 2026-12-17, PR 17: a flail's chain and head swung, else none)
 	UpdateLeftHand();          // (mistward: a shield or a torch in her left hand instead)
 	UpdateWalkSpeed();
 	for (int32 I = 0; I < HolsterComps.Num(); ++I)

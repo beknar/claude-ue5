@@ -172,10 +172,14 @@ void RDWildComputeChunk(const FRDWildWorld& W, FRDWChunkData& D)
 	// (a loaded town's section: the ground there is the town's own, drawn over this one: sink it under, rising to the town's
 	// z 0 at the section's edge)
 	TArray<float> Z; Z.SetNum(Nb * Nb);
+	// (the list of 2026-12-17's PR 6 (RDList29e.cpp, Edge29Rim): the land's own heights, for the normals outside the hole and on its rim)
+	TArray<float> Zl;
+	if (D.bTownHole && D.Edge29Rim != 0) Zl.SetNum(Nb * Nb);
 	for (int32 I = 0; I < Nb; ++I)
 		for (int32 J = 0; J < Nb; ++J)
 		{
 			float Zc = W.ToZ(S[I * Nb + J].H);
+			if (Zl.Num()) Zl[I * Nb + J] = Zc;
 			if (D.bTownHole)
 			{
 				const double X = X0 + (I - 1) * St, Y = Y0 + (J - 1) * St;
@@ -188,6 +192,14 @@ void RDWildComputeChunk(const FRDWildWorld& W, FRDWChunkData& D)
 			Z[I * Nb + J] = Zc;
 		}
 	auto Zat = [&](int32 I, int32 J) { return Z[(I + 1) * Nb + (J + 1)]; };
+	// (a vertex outside the hole or on its rim: its normal from the land's own heights, not the sunk ones of its neighbours inside)
+	auto RimOut29 = [&](int32 I, int32 J)
+	{
+		if (!Zl.Num()) return false;
+		const double X = X0 + I * St, Y = Y0 + J * St;
+		return FMath::Min(D.TownHalfM - FMath::Abs(X - D.TownAt.X), D.TownHalfM - FMath::Abs(Y - D.TownAt.Y)) <= 1e-3;
+	};
+	auto ZNat = [&](int32 I, int32 J, bool bLand) { return bLand ? Zl[(I + 1) * Nb + (J + 1)] : Z[(I + 1) * Nb + (J + 1)]; };
 	auto Sat = [&](int32 I, int32 J) -> const FRDWSample& { return S[(I + 1) * Nb + (J + 1)]; };
 	// ---- the ground's mesh
 	D.V.SetNumUninitialized(Nv * Nv); D.N.SetNumUninitialized(Nv * Nv); D.C.SetNumUninitialized(Nv * Nv);
@@ -204,7 +216,8 @@ void RDWildComputeChunk(const FRDWildWorld& W, FRDWChunkData& D)
 			const FRDWSample& Q = Sat(I, J);
 			const float Zc = Zat(I, J);
 			D.V[K] = FVector(I * St * 100.0, J * St * 100.0, Zc);
-			const float Dx = (Zat(I + 1, J) - Zat(I - 1, J)) / (float)(2.0 * St * 100.0), Dy = (Zat(I, J + 1) - Zat(I, J - 1)) / (float)(2.0 * St * 100.0);
+			const bool bLand = RimOut29(I, J);
+			const float Dx = (ZNat(I + 1, J, bLand) - ZNat(I - 1, J, bLand)) / (float)(2.0 * St * 100.0), Dy = (ZNat(I, J + 1, bLand) - ZNat(I, J - 1, bLand)) / (float)(2.0 * St * 100.0);
 			const FVector Nr = FVector(-Dx, -Dy, 1.f).GetSafeNormal();
 			D.N[K] = Nr;
 			// (the detail textures' U runs along X: the tangent is X made square to the normal)

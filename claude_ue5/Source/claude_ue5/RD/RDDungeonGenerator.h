@@ -255,6 +255,16 @@ public:
 	 *  "art|<name>", "monster|<kind>|blow", "monster|<kind>|shot", "monster|<kind>|beam" (a weapon or spell that hurts nothing is passed by) */
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List29") TArray<FString> GetTypes29Missing() const;
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") static FString DamageTypeName29(ERDDamageType Type);
+	// ---- the list of 2026-12-17, PR 17 (RDList29w.cpp): the blunt weapons
+	/** rd.Blunt29 on this generator's items: 1 the blunt weapons (FRDItemDef::bBlunt29) at their own weights, 0 at weight 0 in every
+	 *  draw; at BeginPlay and whenever the switch changes. Blunt29Weights: each one's weight as the data gave it, to put back */
+	void ApplyBlunt29();
+	TMap<FName, float> Blunt29Weights;
+	/** rd.Blunt29 (1 by default); CaveItemAllowed16 and the final reward leave a blunt weapon out at 0 */
+	static bool Blunt29On();
+	/** tests: N draws of a tier's loot by the containers' rule (LootListOf's InTier and weights): {the blunt items drawn, the draws, the
+	 *  blunt items in the tier's pool at a weight over 0} */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List29") TArray<int32> TestDrawBlunt29(int32 Tier, int32 N, int32 Seed);
 	int32 KinGroupNext = 0;
 	/** a crit's chance on Mark of the Hunted and Brittle Bones (the game has no crits otherwise): her blows twice as hard */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List11") float CurseCritChance = 0.1f;
@@ -6142,6 +6152,47 @@ public:
 	/** tests: the field at a point as PR 9 reads it: "<crop name or ->|<layout 0-3>|<row m>|<step m>|<field angle rad>|<field cell x>|
 	 *  <field cell y>|<field without furrows>|<farm kind>|<edge band 0/1>" */
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List28") FString GetWildFarmCrop28(float Xm, float Ym) const;
+	// ---- the list of 2026-12-17, PR 3 (RDList29b.cpp): the floating plants, the logs solid, the croft's pieces held up
+	/** a chunk's plants seated on its ground as it is drawn (every DrawEvery16-th vertex), or back on the 2 m ground they were laid on
+	 *  (rd.Float29Seat 0, or the chunk drawn at every vertex); after its making and after each swap of its drawn ground: queued and seated
+	 *  over frames (TickWildSeat29, rd.Float29SeatMs), or at once (bNow, or rd.Float29SeatMs 0) */
+	void SeatWildPlants29(ARDWildChunk* C, bool bNow = false);
+	/** a chunk's plant components seated within a budget (ms over T0; under 0 none): true when all are on its step now */
+	bool StepWildSeat29(ARDWildChunk* C, double T0, double BudgetMs);
+	/** the queued chunks seated, rd.Float29SeatMs of a frame at most */
+	void TickWildSeat29();
+	TArray<TWeakObjectPtr<ARDWildChunk>> WildSeatQueue29;
+	double WildSeat29MsMax = 0.0;
+	/** the logs and big branches of a chunk's plants solid to pawns while it is near and rd.Logs29 is 1 (their own shape, or hidden boxes) */
+	void WildLogs29(ARDWildChunk* C, bool bNear);
+	/** a near chunk's log boxes made again where its plants stand now (after a clear takes plants out, or the seat moves them) */
+	void WildLogsRefresh29(ARDWildChunk* C);
+	/** rd.Float29, rd.Float29Wpo, rd.Float29Seat or rd.Logs29 changed: every loaded chunk as they now say */
+	void ApplyLive29();
+	int32 WildSeat29Chunks = 0, WildSeat29Moved = 0;
+	/** tests: "<float29>|<wpo>|<seat>|<logs>|<croft>|<masters>|<master components>|<of them with an offset>|<chunks seated coarse>|
+	 *  <seats since play>|<plants moved>|<log components solid>|<boxed>|<boxes>|<places' pieces solid>|<chunks waiting for their seat>|
+	 *  <longest frame's seating ms>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") FString GetWildFloat29Info() const;
+	/** tests: the plants of the kinds asked (comma-separated; "master": rd.Float29Masters' components) within Rm of her against the drawn
+	 *  ground: "sum|..." then "pl|<mesh>|<kind>|<base>|<x>|<y>|<z>|<bottom>|<top>|<drawn z>|<2 m z>|<gap cm>|<step>|<offset 0/1>|<master 0/1>|<m>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") TArray<FString> GetWildPlants29(const FString& Kinds, float Rm, int32 MaxLines) const;
+	/** tests: the logs and branches within Rm of her: "<fol|poi>|<mesh>|<kind>|<x>|<y>|<bottom>|<top>|<length>|<width>|<yaw>|<big>|<solid>|<how>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") TArray<FString> GetWildLogs29(float Rm) const;
+	/** tests: the loaded farms whose name holds NamePart, their buildings and every seen piece with what holds it up ("farm|", "bld|", "piece|") */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") TArray<FString> GetWildCroft29(const FString& NamePart) const;
+	/** tests: a loaded farm laid again where it stands (the switches as they are now) */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List29") bool RebuildWildFarm29(int32 Id);
+	// ---- the list of 2026-12-17's PR 2 (RDList29a.cpp, 978 awning, rd.Awning29): the square's wall pieces with posts stand on them
+	/** 978 awning: each wall piece's measure, "<piece>|<posted 0/1>|<foot z cm>|<share>|<x>,<y>;<x>,<y>..." (its posts' feet in the piece's
+	 *  frame after its Adjust); a piece with none here is measured in play where the engine keeps its vertices, else hung as before */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") TArray<FString> Awnings29;
+	/** tests: every piece of the town's square and its frontages laid by list 24's and list 26's clutter, the events' spectacle and booths,
+	 *  the places of work and the stands, measured where it is drawn: "<name>|<gap cm>|<x>|<y>|<lowest z>|<support>|<layer>|<posted 0/1>|
+	 *  <ground z under it>|<walked ground z>" (support: ground, thing, piece, hung, wall, line or none) */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List29") TArray<FString> GetSquareFloat29() const;
+	/** tests: each wall piece's measure as play reads it: "<piece>|<posted 0/1>|<from: data, mesh or none>|<share>|<feet>|<foot z>" */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List29") TArray<FString> GetAwning29Info() const;
 	double WildLod1M16 = 250.0, WildLod2M16 = 500.0;
 	int32 WildRegridMax16 = 4, WildRegridInFlight16 = 0, WildRegrids16 = 0;
 	double WildRegridMsMax16 = 0.0;
@@ -6792,6 +6843,27 @@ public:
 	FString PlaceState27 = TEXT("none");
 	/** a save made before the tier was kept: its tier read from its game once, by its slot and its head's line */
 	mutable TMap<FString, TPair<FString, int32>> SaveTierCache27;
+
+	// ---- the list of 2026-12-17, PR 6 (RDList29e.cpp, rd.EdgeBlend29, 887 edge29, 884 edge29): the straight line between a town's drawn ground
+	// and the wilds' (the town's material ran on outside its wall to its section's square edge) eased into the wilds' ground over 30 m
+public:
+	/** the town's grass outside its wall as the wilds' ground material draws it (a linear tint: M_IV_Ground's grass and forest-floor
+	 *  patches, its brightness, over the wilds' macro: measured by 887 edge29; the default a guess from the pictures) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") FLinearColor EdgeTownTint29 = FLinearColor(0.075f, 0.085f, 0.035f, 1.f);
+	/** the town's earth roads' tint in the band (its A layer, the forest floor's tan; 887 edge29) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") FLinearColor EdgeEarthTint29 = FLinearColor(0.17f, 0.11f, 0.05f, 1.f);
+	/** TickWild: every section's band (ARDSection::TickEdge29) */
+	void TickEdge29();
+	/** tests: the town section's ground at its square's edge, a point a tile (world cm, the drawn ground's own vertices): Side 0 -X, 1 +X,
+	 *  2 -Y, 3 +Y */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") TArray<FVector> GetEdgePoints29(int32 Side) const;
+	/** tests: what draws at a point: "<what>|<s>|<a wild chunk there>|<the band shown>|<inside the wall>", what "out" (outside the town's
+	 *  square: the wilds' chunk), "band" (in the band: its weight s, 0 at the wall's foot, 1 at the edge), "town" (the town ground) */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") FString GetEdgeDraw29(FVector At) const;
+	/** tests: "edge29|<switch>|<band m>|<state: 0 waiting, 1 sampling, 2 made, 3 none>|<band vertices>|<band triangles>|<the ground's
+	 *  triangles drawn>|<the ground's triangles in all>|<samples>|<water samples>|<ms on the pool>|<shown>|<why>|<town tint>|<earth tint>|
+	 *  <wall points>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") FString GetEdgeInfo29() const;
 
 public:
 	// ================================================================================================ the list of 2026-12-17, PR 11

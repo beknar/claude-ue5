@@ -25,6 +25,7 @@
 #include "ImageUtils.h"
 #include "Misc/FileHelper.h"
 #include "HAL/PlatformTime.h"
+#include "Misc/ScopeExit.h"
 #include "RenderTimer.h"
 #include "DynamicRHI.h"
 
@@ -142,6 +143,7 @@ void ARDDungeonGenerator::TickWild(float Dt, APlayerController* PC)
 	TickWildLoad();
 	TickWildFarms();
 	TickWildSigns14();          // (the list of 2026-11-16's fourteenth phase: the roads' signs near her)
+	TickEdge29();          // (the list of 2026-12-17, PR 6: the town's ground eased into the wilds' outside its wall, RDList29e.cpp)
 	APawn* P = PC ? PC->GetPawn() : nullptr;
 	if (!P) { ReleaseWildLava29(); return; }          // (the list of 2026-12-17, PR 13a (PR #290's review): no lava's lights or ribbons left on while nothing ticks them)
 	TickWildRunSpeed(P);          // (the list of 2026-11-07: rd.WildRunSpeed)
@@ -199,6 +201,7 @@ void ARDDungeonGenerator::TickWild(float Dt, APlayerController* PC)
 		FWildBuild B; B.D = D; WildBuilding.Add(MoveTemp(B));
 	}
 	if (WildRegridDone16.Num() > 0 && Steps == 0) { const TSharedPtr<FRDWChunkData, ESPMode::ThreadSafe> Rd = WildRegridDone16[0]; WildRegridDone16.RemoveAt(0); ApplyWildRegrid16(*Rd); ++Steps; }
+	TickWildSeat29();          // (the list of 2026-12-17, PR 3's review (RDList29b.cpp): the far plants' seats, rd.Float29SeatMs of a frame)
 	if (WildBuilding.Num() > 0 && (Steps == 0 || Spent() <= WildBuildBudgetMs))
 	{
 		// (those begun first; of the rest the nearest)
@@ -457,6 +460,7 @@ bool ARDDungeonGenerator::StepWildBuild(FWildBuild& B)
 					true, false);
 			}
 		C->bMaking = false;
+		SeatWildPlants29(C, D->bPutOn);          // (the list of 2026-12-17, PR 3 (RDList29b.cpp): made far, its plants on its coarse ground; queued, at once where she is put)
 		++WildBuilt;
 		bDone = true;
 	}
@@ -509,10 +513,13 @@ void ARDDungeonGenerator::SetWildNear(ARDWildChunk* C, bool bNear)
 	C->bCollisionOn = bNear;
 	if (!bNear)
 	{
+		WildLogs29(C, false);          // (the list of 2026-12-17, PR 3 (RDList29b.cpp): its logs' collision off, their boxes gone)
 		for (UHierarchicalInstancedStaticMeshComponent* H : C->NearFoliage) if (H) H->DestroyComponent();
 		C->NearFoliage.Reset();
 		return;
 	}
+	// (PR 3: its logs and big branches solid near her, the near plants' too once they are made below)
+	ON_SCOPE_EXIT { WildLogs29(C, true); };
 	const TSharedPtr<FRDWChunkData, ESPMode::ThreadSafe>* K = WildKept.Find(C->Coord);
 	if (!K || !K->IsValid()) return;
 	TMap<UStaticMesh*, UHierarchicalInstancedStaticMeshComponent*> ByMesh;

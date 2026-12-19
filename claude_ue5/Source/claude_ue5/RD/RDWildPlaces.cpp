@@ -49,6 +49,9 @@ UStaticMeshComponent* ARDDungeonGenerator::LayWildPiece(ARDWildChunk* C, const F
 	if (bFar) { Sm->SetCachedMaxDrawDistance(0.f); Sm->bNeverDistanceCull = true; }          // (a landmark: seen from the chunks' whole reach)
 	Sm->RegisterComponent();
 	C->PlaceProps.Add(Sm);
+	// (the list of 2026-12-17, PR 3 (RDList29b.cpp): a big branch or log laid without collision made solid to pawns (rd.Logs29))
+	extern void RDLogs29Piece(UStaticMeshComponent*, const FString&, bool);
+	RDLogs29Piece(Sm, Prefix, bCollide);
 	// (the list of 2026-11-10: a house with its doors and its inside, RDWild10.cpp)
 	FitWildHouse(C, Sm, HashCombine(GetTypeHash(FIntPoint(FMath::RoundToInt(At.X), FMath::RoundToInt(At.Y))), 0x4B0Bu));
 	return Sm;

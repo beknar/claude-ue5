@@ -25,7 +25,8 @@ struct FRDClutter24
 	GENERATED_BODY()
 	FName Kind; FName Piece;
 	FVector At = FVector::ZeroVector; float Yaw = 0.f; float R = 0.f; float Top = 0.f;
-	/** 0 by a wall (solid), 1 flat on the ground, 2 under a stand, 3 the gutter, 4 overhead (a line's part), 5 on a wall (a sign, an awning, a banner) */
+	/** 0 by a wall (solid), 1 flat on the ground, 2 under a stand, 3 the gutter, 4 overhead (a line's part), 5 on a wall (a sign, an awning, a banner),
+	 *  6 a posted awning's foot (the list of 2026-12-17, PR 2: its post's footprint, no piece of its own) */
 	uint8 Place = 0;
 	bool bSolid = false;
 };

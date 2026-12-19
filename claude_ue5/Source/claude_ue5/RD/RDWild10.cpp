@@ -290,13 +290,15 @@ bool ARDDungeonGenerator::FitWildHouse(ARDWildChunk* C, UStaticMeshComponent* Sm
 	};
 	for (UHierarchicalInstancedStaticMeshComponent* Hm : C->Foliage) Clean(Hm);
 	for (UHierarchicalInstancedStaticMeshComponent* Hm : C->NearFoliage) Clean(Hm);
+	if (Gone > 0) WildLogsRefresh29(C);          // (the list of 2026-12-17, PR 3's review: a near chunk's log boxes where its plants are now)
 	{
 		// (the place's own props laid before this house (indices under Before) within a metre of its room: taken away)
 		for (int32 K = FMath::Min(Before, C->PlaceProps.Num()) - 1; K >= 0; --K)
 		{
 			UStaticMeshComponent* P = C->PlaceProps[K];
 			if (!P || P == Sm) continue;
-			if (Cl.Contains(Gt.InverseTransformPosition(P->GetComponentLocation()), 110.f)) { P->DestroyComponent(); C->PlaceProps.RemoveAt(K); ++Rec.PropsGone; }
+			// (the list of 2026-12-17, PR 3's review: with its hidden box, RDList29b.cpp)
+			if (Cl.Contains(Gt.InverseTransformPosition(P->GetComponentLocation()), 110.f)) { extern void RDDestroyPiece29(UActorComponent*); RDDestroyPiece29(P); C->PlaceProps.RemoveAt(K); ++Rec.PropsGone; }
 		}
 	}
 	C->Houses.Add(Rec);
