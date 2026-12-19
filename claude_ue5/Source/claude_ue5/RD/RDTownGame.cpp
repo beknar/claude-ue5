@@ -2143,7 +2143,7 @@ void ARDDungeonGenerator::BuildTownLines()
 			Add(TEXT("ask"), Q, FString(), A, true, FString::FromInt(I));
 		}
 		QuestLinesOf(FName(*RDTRoleName(Who->TownRole)));
-		if (Who->TownRole == ERDTownRole::Monk || Who->TownRole == ERDTownRole::Scholar)          // (the list of 2026-12-17, PR 24: the library's book of the day)
+		if ((Who->TownRole == ERDTownRole::Monk || Who->TownRole == ERDTownRole::Scholar) && !InHeaven21())          // (the list of 2026-12-17, PR 24: the library's book of the day; none in Heaven, as the temple's and the stores' (PR #306's review))
 			AddLoreTownLines29(TEXT("library"), [&](const FString& Act, const FString& Label, const FString& Tag, const FString& Detail, bool bOn, const FString& Arg) { Add(FName(*Act), Label, Tag, Detail, bOn, Arg); });
 		Add(TEXT("bye"), TEXT("Farewell"), FString(), FString());
 	}

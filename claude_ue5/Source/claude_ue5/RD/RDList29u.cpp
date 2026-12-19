@@ -485,7 +485,11 @@ FString ARDDungeonGenerator::WildLoreTalk29(ARDTownsfolk* T)
 	if (!QuestEntry29(Id, E, true)) return FString();
 	GI->LoreQuests29.AddUnique(Id);
 	TMap<FString, FString> Tk = LoreTokens29(E); Tk.Add(TEXT("text"), QuestText29(E));
-	PlayerCombat->ShowMessage(FString::Printf(TEXT("%s: %s %s"), *T->Title, *LoreText29(TEXT("giver.offer"), FRDWildWorld::Hash(Id, 2925, Wild->Seed), Tk), *LoreText29(TEXT("quest.taken"), 0, Tk)));
+	// (the speaker as every wild line names it: "A farmer of Windholt", a name as it is (PR #306's review))
+	FString Who = T->Title;
+	if (Who.StartsWith(TEXT("a ")) || Who.StartsWith(TEXT("an "))) Who = Who.Left(1).ToUpper() + Who.Mid(1);
+	else if (Who.Len() > 0 && !FChar::IsUpper(Who[0])) Who = TEXT("The ") + Who;
+	PlayerCombat->ShowMessage(FString::Printf(TEXT("%s: %s %s"), *Who, *LoreText29(TEXT("giver.offer"), FRDWildWorld::Hash(Id, 2925, Wild->Seed), Tk), *LoreText29(TEXT("quest.taken"), 0, Tk)));
 	TownCount(TEXT("lore29_given"));
 	WildAutosave(TEXT("found"));
 	return TEXT("lore29");
@@ -521,7 +525,10 @@ bool ARDDungeonGenerator::ReadBook29(FName InItem)
 	if (GI) GI->LoreBooks29.AddUnique(InItem.ToString());
 	LastLoreRead29 = InItem.ToString();
 	const TMap<FString, FString> T = LoreTokens29(E);
-	PlayerCombat->ShowMessage(LoreText29(!(bWorld && E.bPlaced) ? TEXT("read.dungeon") : bAgain ? TEXT("read.again") : TEXT("read.wild"), 0, T));
+	if (bWorld && !E.bPlaced)          // (in the wilds with no place found for it (RDLORE29 no place): no promise of a mark to come (PR #306's review))
+		PlayerCombat->ShowMessage(FString::Printf(TEXT("You read %s: %s, against %s, out in %s. None of the landmarks it names is anywhere you can find."),
+			*T.FindRef(TEXT("title")), *T.FindRef(TEXT("thing")), *T.FindRef(TEXT("type")), *T.FindRef(TEXT("terrain"))));
+	else PlayerCombat->ShowMessage(LoreText29(!bWorld ? TEXT("read.dungeon") : bAgain ? TEXT("read.again") : TEXT("read.wild"), 0, T));
 	if (bWorld) WildAutosave(TEXT("found"));
 	return true;
 }
