@@ -1107,6 +1107,43 @@ struct FRDGiantKind18
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) bool bPassive = false;
 };
 
+/** the list of 2026-12-17, PR 21a (RDList29r.cpp; 980 monsters from SourceArt/list29/wildfoes29.json): one of the wilds' own kinds, a
+ *  Monsters def (Tier 0, Weight 0, band 99) drawn by where and when the wilds lay a monster */
+USTRUCT(BlueprintType)
+struct FRDWildFoe29
+{
+	GENERATED_BODY()
+	/** its monster kind (a Monsters def's name) and what she is told it is */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) FName Def;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) FString Title;
+	/** the biomes it is drawn in ("*": any) and the draws it takes (empty: any; "ruin", "ruin:<kind>", "site", "site:<kind>", "lair",
+	 *  "spawn", "roam", "ambush", "scenery") */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) TArray<FString> Biomes;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) TArray<FString> Places;
+	/** the area's tiers it is drawn at, and how often against the others that fit */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) int32 TierMin = 1;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) int32 TierMax = 30;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float Weight = 1.f;
+	/** only by night (the werewolf); a giant (in GiantKinds18: laid as list 18's giants, only in its biomes and band) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) bool bNight = false;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) bool bGiant = false;
+};
+
+/** the list of 2026-12-17, PR 21b (RDList29y.cpp; 980 behave from SourceArt/list29/behave29.json): a wild kind's behaviour */
+USTRUCT(BlueprintType)
+struct FRDWildBehave29
+{
+	GENERATED_BODY()
+	/** its monster kind (a Monsters def's name) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) FName Def;
+	/** pack, rise, drop, caster, charge or swoop */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) FName Kind;
+	/** a drop's fall and a swoop's circle (cm over its feet; 0: 600 for a drop, 1200 for a swoop) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float Height = 0.f;
+	/** a swoop's clip while it is high (none: its walk) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) TObjectPtr<UAnimationAsset> FlyClip = nullptr;
+};
+
 /** the list of 2026-11-27's sixth phase ("have at least 20 designs for these (tents, wrecked house, etc.)"): a design of the wilds' tent
  *  spots (RDList18e.cpp; 951 tents from SourceArt/wilderness/tents18.json): a ruin kind's parts, biomes and weight, the points of interest
  *  it lays for, where its pile lies in its frame and whether that point is under cover */

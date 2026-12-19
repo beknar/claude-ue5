@@ -232,8 +232,10 @@ FName ARDDungeonGenerator::MakeWardName29(const FRDRecipe& Rc, const TMap<FName,
 	for (const ERDDamageType T : Ts)
 	{
 		const float S = RDL29tShare(Lo, Hi, R);
+		// (PR #303's review: two essences of one type make one term, the better of the two rolls, inside the tier's range: a stronger term
+		// went past it (a "Twin Rune#fire+82" at tier 30 against 30 to 60 %); a Twin's parts are two types (PlanCraft))
 		if (FPotionTerm29* Same = Terms.FindByPredicate([T](const FPotionTerm29& X) { return X.Type == T; }))
-			Same->Share = FMath::Min(RDL29tPct(FMath::Max(Same->Share, S) + 0.5f * FMath::Min(Same->Share, S)), Wards29Cap);          // (two of one type: one stronger term)
+			Same->Share = FMath::Max(Same->Share, S);
 		else { FPotionTerm29 Tm; Tm.Type = T; Tm.Share = S; Terms.Add(Tm); }
 	}
 	if (bVol)

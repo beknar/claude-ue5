@@ -144,7 +144,7 @@ void ARDDungeonGenerator::TickWild11(float Dt, const FVector& Her)
 {
 	// (a swim cut off by a fast travel or the wilds rebuilt round her ends here: TickSwim runs only below, and she came to a
 	// town's gate at a swimmer's speed, raised and unable to jump or strike until the chunks were ready (PR #53's review))
-	if (!bWild || !IsWildReady()) { if (bSwimming) EndSwim(SwimPawn.Get()); return; }
+	if (!bWild || !IsWildReady()) { if (bSwimming) EndSwim(SwimPawn.Get()); if (bPeaksLive29) DropPeaks29(TEXT("out of the wilds")); return; }          // (the list of 2026-12-17, PR 12: the peaks' things go with the wilds, RDList29k.cpp)
 	// (the director's people and herds far behind her gone)
 	for (int32 I = WildRoamFolk.Num() - 1; I >= 0; --I)
 		if (ARDTownsfolk* T = WildRoamFolk[I].Get(); !T || FVector::Dist2D(T->GetActorLocation(), Her) > 25000.f) { if (T) T->Destroy(); WildRoamFolk.RemoveAt(I); }
@@ -209,6 +209,7 @@ void ARDDungeonGenerator::TickWild11(float Dt, const FVector& Her)
 	}
 	TickWaterRings(Dt);
 	TickWaterFx29(Dt, Her);          // (the list of 2026-12-17, PR 11: the pack's wakes, streams, falls, steam and rain on the water, RDList29j.cpp)
+	TickPeaks29(Dt, Her);            // (the list of 2026-12-17, PR 12: the peaks alive: snow off the ridges, crows, a soaring bird, goats, wolves, gusts, RDList29k.cpp)
 	for (int32 I = WaterFxMade.Num() - 1; I >= 0; --I)
 	{
 		WaterFxMade[I].Value -= Dt;

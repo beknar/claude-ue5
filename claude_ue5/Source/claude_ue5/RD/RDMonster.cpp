@@ -874,6 +874,9 @@ bool ARDMonster::TickCombat(float Dt)
 	URDCombatComponent* Pc = G->GetPlayerCombat();
 	// (mistward: locked in its cell, it waits)
 	if (bCaged) { SetWalkingAnim(false); return true; }
+	// (the list of 2026-12-17, PR 21b: an ambusher of the wilds lies hidden until she comes near or it is struck (RDList29y.cpp; none with
+	// rd.WildBehave29 0))
+	if (B29.Kind != 0 && bOpenGround && TickAmbush29(Dt)) return true;
 	// (the list of 2026-11-11: Curse of Dread: it runs from her; after the stun and the cell (PR #48's review: a held or caged
 	// one ran on), and after the shot's and beam's waits have counted down)
 	if (TickFear(Dt)) { CombatBranch = TEXT("fear"); return true; }
@@ -939,7 +942,7 @@ bool ARDMonster::TickCombat(float Dt)
 				// (the sixth phase: the Summoner's soul harvest on her summons' blows a while)
 				if (bAlly && GetWorld()->GetTimeSeconds() < AllyBoostUntil) Dmg *= AllyBoost;
 				// (mistward6: a blow that passes a hidden Rogue by carries no poison, weakness or slowness either)
-				if (bFoePlayer) { const bool bHerHidden = Pc->IsStealthed(); Pc->ApplyDamage(Dmg, this); if (Ability != ERDMonsterAbility::None && !IsSilenced() && !bHerHidden && !Pc->bLastBlowAbsorbed) Pc->ApplyMonsterAbility(Ability, AbilityPower, Dmg); }
+				if (bFoePlayer) { const bool bHerHidden = Pc->IsStealthed(); Pc->ApplyDamage(Dmg, this); if (Pc->bLastBlowLanded29) ++B29.HerLanded; if (Ability != ERDMonsterAbility::None && !IsSilenced() && !bHerHidden && !Pc->bLastBlowAbsorbed) Pc->ApplyMonsterAbility(Ability, AbilityPower, Dmg); }
 				else if (ARDMonster* Fm = Cast<ARDMonster>(P)) { Fm->ApplyDamageAt(Dmg, this, nullptr); G->AddHitText(Fm->GetActorLocation() + FVector(0, 0, Fm->GetCapsuleComponent()->GetScaledCapsuleHalfHeight()), Dmg, false); }
 				else if (ARDTownsfolk* Ft = Cast<ARDTownsfolk>(P))
 				{
@@ -1024,6 +1027,9 @@ bool ARDMonster::TickCombat(float Dt)
 		bAggro = false; Path.Reset(); WaitTime = 1.f; GetCharacterMovement()->MaxWalkSpeed = WalkSpeed * SpeedMul(); CurrentFoe = nullptr;
 		return bAlly ? FollowPlayer(Dt, Pc) : false;
 	}
+	// (the list of 2026-12-17, PR 21b: out in the wilds a pack's ring round her, a caster's distance, a charge, a swoop (RDList29y.cpp;
+	// none with rd.WildBehave29 0))
+	if (B29.Kind != 0 && bOpenGround && !bAlly && TickBehave29(P, bFoePlayer, D, Dist, Dz, Gap, Dt)) return true;
 	if (Gap <= Reach * 0.7f)
 	{
 		CombatBranch = TEXT("reach");
@@ -1172,6 +1178,7 @@ void ARDMonster::Tick(float Dt)
 	}
 	TickSounds(Dt);
 	TickHover(Dt);             // (the final boss: it floats)
+	if (B29.Kind != 0) TickBehaveBody29(Dt);          // (the list of 2026-12-17, PR 21b: its kind looked up, its body's lift (RDList29y.cpp))
 	bCircling = false;
 	const bool bFought = bCombat && TickCombat(Dt);
 	// (the final boss stepping round her keeps facing her: not turned to where it moves)
@@ -1344,7 +1351,7 @@ void ARDMonster::Roar()
 void ARDMonster::TickSounds(float Dt)
 {
 	ARDDungeonGenerator* G = Section->Generator;
-	if (!G || bDead) return;
+	if (!G || bDead || B29.bBuried) return;          // (PR #305's review: a hidden ambusher makes no sound)
 	const AActor* P = G->GetTrackedActor();
 	if (!P) return;
 	const FVector L = GetActorLocation();

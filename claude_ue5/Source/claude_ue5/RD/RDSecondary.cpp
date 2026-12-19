@@ -249,7 +249,7 @@ ARDMonster* URDCombatComponent::SecTargetAhead(float Reach, float CosMin) const
 	FCollisionQueryParams Q(SCENE_QUERY_STAT(RDSecSight), false, O);
 	for (ARDMonster* Mo : Generator->GetMonsters())
 	{
-		if (!IsValid(Mo) || Mo->IsDead() || Mo->IsAlly() || Mo->IsPeaceful18()) continue;
+		if (!IsValid(Mo) || Mo->IsDead() || Mo->IsAlly() || Mo->IsPeaceful18() || Mo->IsBuried29()) continue;          // (PR #305's review)
 		const FVector D = (Mo->GetActorLocation() - L) * FVector(1, 1, 0);
 		const float Dist = D.Size() - Mo->ReachRadius18();
 		if (Dist > BestD || Mo->SpanZ18(L.Z) > 400.f) continue;
