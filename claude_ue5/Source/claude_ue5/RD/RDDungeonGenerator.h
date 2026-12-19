@@ -7119,6 +7119,33 @@ private:
 	float WaterRainCarry29 = 0.f, WaterRainT29 = -1.f;
 	uint32 WaterRainSeq29 = 0;
 	int32 Marsh29Pending29 = -1, WildMarsh29Made29 = -1, WildLava29Made29 = -1;
+	// ---- the list of 2026-12-17, PR 7 (RDList29f.cpp): no shimmer on dark walls lit from inside: list 27's far shadows (rd.ThatchFar27 1) for
+	// every building lit inside (rd.Shimmer29: 0 list 27's rule, 1 every style but Heaven's and the cities' halls, 2 Heaven's too)
+public:
+	/** rd.Shimmer29 on (rd.ThatchFar27 then stands down: this rule takes the thatched buildings too) */
+	static bool Shimmer29On();
+	/** a light this rule casts or draws (rd.TownLod's near rule leaves it alone while tagged) */
+	static bool ShimmerOwns29(const class UPointLightComponent* L);
+	/** from TickTownLod16 after ThatchFar27: the inside lights drawn as rd.TownLod draws them while she can see in, else to
+	 *  rd.Shimmer29ShadowM; each casting as far as drawn, out of MegaLights by rd.TorchMega26's rule (rd.Shimmer29Mega) */
+	void Shimmer29(class ARDSection* S, const FVector& Cam, bool bLodOn);
+	struct FShimmerBld29 { int32 BI = -1; FVector C = FVector::ZeroVector; float Yaw = 0.f, Hx = 0.f, Hy = 0.f, Top = 0.f; int32 Lights = 0; bool bSeen = false; };
+	struct FShimmerLight29 { TWeakObjectPtr<class UPointLightComponent> L; int32 Fi = -1; bool bTorch = false, bShadow0 = false, bMega0 = true, bCut = false; uint8 Method0 = 0; float Draw0 = 0.f, Fade0 = 0.f; };
+	/** she can see into a building: the camera in it, a door of it open, a window of it toward the camera */
+	bool ShimmerSeeIn29(const class ARDSection* S, const FShimmerBld29& F, const FVector& Cam) const;
+	TArray<FShimmerBld29> ShimmerBlds29;
+	TArray<FShimmerLight29> ShimmerLights29;
+	TWeakObjectPtr<class ARDSection> ShimmerFor29;
+	int32 ShimmerSeen29 = -1, ShimmerSet29 = 0, ShimmerApplied29 = 0, ShimmerCasting29 = 0, ShimmerCut29 = 0, ShimmerOutMega29 = 0;
+	/** tests: "shimmer29|<rd.Shimmer29>|<applied>|<buildings with lights>|<their lights>|<torches>|<casting now>|<cut (drawn to the shadow
+	 *  distance only)>|<out of MegaLights>|<rd.Shimmer29ShadowM>|<the MegaLights mode used>", then a line a light "sl29|<bld>|<torch>|<x>|<y>|<z>|
+	 *  <distance from the camera cm>|<casting>|<draw distance>|<fade>|<visible>|<hidden in game>|<built to cast>|<in MegaLights>|<MegaLights
+	 *  shadow method>|<building seen in>|<style>" (Bld >= 0: that building's lights only, -1 all) */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") TArray<FString> GetShimmer29(int32 Bld) const;
+	/** tests: a line a building with lights the rule took, "sb29|<bld>|<style>|<kind>|<state>|<boarded>|<lights>|<seen in>|<cx>|<cy>|<cz>|<yaw>|
+	 *  <half depth>|<half width>|<top over its floor>|<storeys>|<store kind (2 the apothecary), -1 none>|<label>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") TArray<FString> GetShimmerBlds29() const;
+
 	// ---- the list of 2026-12-17, PR 9 (RDList29h.cpp): the town square at dawn and dusk (rd.Dusk29; 0 everything as before)
 public:
 	/** a town's frame (TickTown, after the day's clock): the low sun's virtual shadow cache kept steady while it turns (rd.Dusk29Sun 1:
