@@ -19210,8 +19210,10 @@ def step_escape29():
         B = r.get("begun") or {}; A = r.get("after3") or {}; O = r.get("out") or {}; S = r.get("stay") or {}
         conds = {"opened": r.get("open_f") == "container" and r.get("chest_looted"), "kind": r.get("kind_row") == variant,
                  "begun": B.get("state") == 1 and B.get("left_s", 0) > 10.0 and B.get("lights", 0) == B.get("way", -1) and B.get("way", 0) >= 3,
-                 # (the way out walkable: none of its points blocked for her, measured in the world as it began)
-                 "way_clear": B.get("way_bad") == 0,
+                 # (the way out walkable, measured by her walk: every point of it reached. Round k29's j29e: the caldera's best way kept 1 of
+                 # its 30 metre-samples "blocked" (a step over 60 cm on the slope) and she walked all 7 points out in 7.4 s; the sample count
+                 # is kept in the record (way_bad), the walk decides)
+                 "way_clear": bool(r.get("walk")) and all(w_.get("reached") for w_ in r.get("walk", [])) and (B.get("way_bad") or 0) <= 2,
                  # (the flood's water laid, risen over 15 cm in 3 s, and begun at the place (within 100 cm under the chest), not under it: run
                  # i29e's began at -8798 cm, the lowest ground 24 m out with the sea beside it, and its picture at 3.5 s showed no flood water)
                  "effect": (A.get("rocks", 0) > 0) if variant == "collapse" else (bool(B.get("water_laid")) and (A.get("water_rise_cm") or 0) > 15.0
