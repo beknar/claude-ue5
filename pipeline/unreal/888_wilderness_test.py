@@ -57,6 +57,10 @@ Steps:
   potions29 (2026-12-17, PR 22: 979 potions, RD/RDList29s.cpp, rd.Potions29) resistance potions: the volcanoes' finds carry fire, an
           untagged type in 3 biomes, tier 25's and 10,000 rolls in range, Twin and Volatile Wards brewed through Craft, drunk against
           a fire and a cold blow, rd.Potions29 0's old numbers, 200 dungeon and town draws with none of them
+  wildfoes29 (2026-12-17, PR 21a: 980 monsters, RD/RDList29r.cpp, rd.WildFoes29, rd.Giants29Max) the wilds-only enemies: the table, each
+          kind in its biome (wildfoes29=<group>+<group> for some) pictured, walking, striking her (its type's line) and dying; 400 draws a
+          biome (none astray, none in four control biomes, the werewolf by night, the Nun at ruins, the Death Knight at tombs), none with the
+          switch 0; giants at most four at a time (a forced group of six, every cell a giant round a peaks point), the cap shown off
 Writes SourceArt/wilderness/test_<tag>.json and logs "WILDTEST done | <tag> | ok / FAILED | ...". Args: plan tag"""
 import unreal, sys, json, math, os, time
 __keep__ = True
@@ -126,7 +130,13 @@ def folk():
     return out
 def quiet(on):
     g = G["gen"]
-    if on: G["aggro"] = (g.get_editor_property("aggro_distance"), g.get_editor_property("lose_distance")); g.set_editor_property("aggro_distance", 0.0); g.set_editor_property("lose_distance", 1.0)
+    # (h29f: a second quiet(True) before its quiet(False) stored the muted 0 / 1 as the values to put back, and every quiet(False)
+    # after it, the step's and the next steps', left the noticing at 0: wildfoes29's kinds never turned on her, nor giants18's giants;
+    # the values are kept only while they are not the muted ones)
+    if on:
+        a_, l_ = g.get_editor_property("aggro_distance"), g.get_editor_property("lose_distance")
+        if not (a_ == 0.0 and l_ == 1.0) or "aggro" not in G: G["aggro"] = (a_, l_)
+        g.set_editor_property("aggro_distance", 0.0); g.set_editor_property("lose_distance", 1.0)
     elif "aggro" in G: g.set_editor_property("aggro_distance", G["aggro"][0]); g.set_editor_property("lose_distance", G["aggro"][1])
 def state():
     p = str(G["gen"].get_wild_state()).split("|")
@@ -9789,6 +9799,27 @@ def step_tents18():
 STEPS["tents18"] = step_tents18
 
 
+def wf18_clear_side(w, mo, rad, stand):
+    """(yaw of the side, lines blocked) from a monster's middle to the side she comes from that is clear of everything but it and her: lines at
+    60 and 150 cm over the ground, 40 cm either side of the way, from rad + stand to its capsule, every 30 degrees (-X first)"""
+    g = G["gen"]; loc = mo.get_actor_location(); best = None
+    ot = [unreal.ObjectTypeQuery.OBJECT_TYPE_QUERY1, unreal.ObjectTypeQuery.OBJECT_TYPE_QUERY2]
+    for k in range(12):
+        a = 180.0 + k * 30.0; ca, sa = math.cos(math.radians(a)), math.sin(math.radians(a)); n = 0
+        x0, y0, x1, y1 = loc.x + ca * (rad + stand), loc.y + sa * (rad + stand), loc.x + ca * (rad + 20.0), loc.y + sa * (rad + 20.0)
+        z0, z1 = g.wild_ground_z(V(x0, y0, 0)), g.wild_ground_z(V(x1, y1, 0))
+        for hz in (60.0, 150.0):
+            for off in (-40.0, 40.0):
+                ox, oy = -sa * off, ca * off
+                hit = unreal.SystemLibrary.line_trace_single_for_objects(w, V(x0 + ox, y0 + oy, z0 + hz), V(x1 + ox, y1 + oy, z1 + hz), ot, False,
+                                                                        [G["pawn"], mo], unreal.DrawDebugTrace.NONE, True)
+                ht = hit.to_tuple() if hit else None
+                if ht and ht[0]: n += 1
+        if n == 0: return a, 0
+        if best is None or n < best[1]: best = (a, n)
+    return best
+
+
 def step_giants18():
     """the list of 2026-11-27's seventh phase (RD/RDList18f.cpp, 951 giants): giant beasts. The giants of a 40 km square round Brokenspire counted
     (about GiantChance18 of the regions' cells); then for three kinds, each laid near her on ground of 15 to 25 degrees where one is found
@@ -9837,8 +9868,15 @@ def step_giants18():
             loc = mo.get_actor_location(); cap = mo.get_editor_property("capsule_component"); hh = cap.get_scaled_capsule_half_height()
             gz = g.wild_ground_z(loc)
             bo, be = mo.get_actor_bounds(False)          # (the mesh and the capsule: the mesh reaches higher)
-            r["height_cm"] = round(bo.z + be.z - gz); r["capsule_cm"] = round(2 * hh)
+            r["capsule_cm"] = round(2 * hh)
             r["foot_over_ground_cm"] = round(loc.z - hh - gz)
+            # (h29f: PR 21a's Fire Dragon read 3251 cm by the actor's bounds (a component of it reaches far higher than its body) against
+            # its 1100 target, and about 11 m in its picture: the height is its body's skinned vertices as drawn (the 99.8th percentile over
+            # its capsule's foot, GetDrawnBottom), the actor's bounds kept beside it and taken only when the vertices cannot be read)
+            r["actor_bounds_cm"] = round(bo.z + be.z - gz)
+            top_ = mo.get_drawn_bottom(0.998, True)
+            r["drawn_top_cm"] = round(top_ + loc.z - hh - gz) if top_ > 1.0 else None
+            r["height_cm"] = r["drawn_top_cm"] if r["drawn_top_cm"] is not None else r["actor_bounds_cm"]
             r["hp"] = mo.get_max_health(); r["blow"] = mo.get_damage()
             # (the strongest kind laid at t and the weakest at t+1, spawned here)
             def tk(tt):
@@ -9860,6 +9898,12 @@ def step_giants18():
             # (held where it stands while she comes up and strikes (gi18h: quiet, it wandered off at a giant's pace faster than she closed);
             # its body's reach is what is measured; let go before its hunt)
             mo.get_movement_component().disable_movement()
+            # (h29f, pw4: since list 28's dressing a tree stood between her and it on the -X side at this spot: she walked into its trunk 3 m
+            # short of the body (from its middle 417 cm, 133 before) and her blow fell on nothing; the side whose way in is clear (traces at
+            # two heights and two widths over the ground, from 7 m to its capsule) is taken, the fewest blocked lines else)
+            appr = wf18_clear_side(w, mo, cap.get_scaled_capsule_radius(), 700.0)
+            r["approach"] = {"yaw": round(appr[0]), "blocked_lines": appr[1]}
+            ca_, sa_ = math.cos(math.radians(appr[0])), math.sin(math.radians(appr[0]))
             for hero in ("Warrior", "Mage"):
                 if str(g.get_editor_property("current_hero")) != hero: g.switch_hero(hero); yield from rwait(1.2); refresh(); g = G["gen"]
                 c = cb(); n = c.get_weapon_count() if hasattr(c, "get_weapon_count") else 1
@@ -9869,8 +9913,8 @@ def step_giants18():
                     # blow fell), what she reached recorded)
                     loc = mo.get_actor_location(); rad = cap.get_scaled_capsule_radius()
                     stand = 600.0 if hero == "Warrior" else 700.0
-                    at = V(loc.x - rad - stand, loc.y, 0)
-                    put(at, yaw=0.0, z=g.wild_ground_z(at)); G["pawn"].get_movement_component().stop_movement_immediately(); yield from rwait(0.3)
+                    at = V(loc.x + ca_ * (rad + stand), loc.y + sa_ * (rad + stand), 0)
+                    put(at, yaw=appr[0] + 180.0, z=g.wild_ground_z(at)); G["pawn"].get_movement_component().stop_movement_immediately(); yield from rwait(0.3)
                     walked = None
                     if hero == "Warrior":
                         yield from walk_to(V(loc.x, loc.y, 0), 4.0, rad + 20.0)
@@ -9892,7 +9936,8 @@ def step_giants18():
             # (its hunt: the game's noticing back, she 15 m off; its steps shake her view as it comes (gi18e: read once it stood still, 0))
             # (and its blows reach her (PR #152's review: its own height rule took its middle; "hunts" alone never asked whether it hit))
             quiet(False); loc = mo.get_actor_location()
-            put(V(loc.x - 1500.0, loc.y, 0), yaw=0.0, z=g.wild_ground_z(V(loc.x - 1500.0, loc.y, 0)))
+            hat = V(loc.x + ca_ * 1500.0, loc.y + sa_ * 1500.0, 0)
+            put(hat, yaw=appr[0] + 180.0, z=g.wild_ground_z(hat))
             c = cb(); sh = 0.0; t0_ = time.time(); hurt = False; hp_ = c.get_health()
             while time.time() - t0_ < 12.0:
                 sh = max(sh, g.get_giant_shake18())
@@ -19814,3 +19859,324 @@ def step_escape29():
 
 
 STEPS.update({"lever29": step_lever29, "gauntlet29": step_gauntlet29, "waves29": step_waves29, "climb29": step_climb29, "escape29": step_escape29})
+
+# ======================================================================================== the list of 2026-12-17, PR 21a: the wilds-only enemies
+WF29_JSON = os.path.join(SA, "list29", "wildfoes29.json")
+WF29_CONTROL = ["grasslands", "glacial", "farms", "tundras"]          # (no kind of the table is placed there by biome)
+WF29_HP = 100000          # (her hit points' top raised by this for the step (the game instance's LastingHealth15): i29f's tier-25 blows of 291
+                          # to 335 killed her 140 at once; she came back to life in Brokenspire 79 km off and the next kind was laid by her
+                          # body and hunted nobody)
+def wf29_bones(m, n=12):
+    """some of its mesh's bones, where they stand against the actor (its travel taken off)"""
+    sk = next(iter(m.get_components_by_class(unreal.SkeletalMeshComponent)), None)
+    if not sk: return []
+    nb = sk.get_num_bones(); L = m.get_actor_location(); out = []
+    for i in range(1, nb, max(1, nb // n)):
+        p = sk.get_socket_location(sk.get_bone_name(i)); out.append((p.x - L.x, p.y - L.y, p.z - L.z))
+    return out
+def wf29_moved(a, b): return max((math.dist(p, q) for p, q in zip(a, b)), default=0.0)
+def wf29_prop(o, name):
+    """a property read as the editor's, else as an attribute (BlueprintReadOnly); None"""
+    for f in (lambda: o.get_editor_property(name), lambda: getattr(o, name)):
+        try: return f()
+        except Exception: pass
+    return None
+
+
+def step_wildfoes29():
+    """the list of 2026-12-17, PR 21a (RD/RDList29r.cpp, 980 monsters, SourceArt/list29/wildfoes29.json, rd.WildFoes29, rd.Giants29Max): the
+    wilds-only enemies on brokenspire, by day in fair weather, the Warrior:
+    - the table (GetWildFoes29): every kind of the json made (its def on the map with a mesh, weight 0, wild band 99-99, its blow and shot
+      types the json's) or said dropped by 980's measured json; its resistances (PR 15) carry the json's; no tier draw (GiantTierKinds18,
+      tiers 1 to 30) holds one;
+    - each kind (wildfoes29=<group>+<group> for some: demon, insect, mutant, beast, spirit, undead, dragon) laid in its biome (rd.GoToBiome
+      its first biome, or where she stands for "*"), at the area's tier held in its band: a picture of it 7 m off (its title, for the
+      contact sheet), then hunting her: it walks (moved 1.5 m or more, its bones moving), strikes or shoots her (the RDTYPE29 line on her of
+      its blow's or its shot's type, rd.Types29Log 1), and dies (dead, its bones moving after: the death clip, not a frozen pose);
+    - 400 draws (TestDrawWildFoes29, tier 15) in each biome of the table and in four with none: a biome's own kinds appear (100 or more of
+      the 400, the share 0.5), none of another biome's, none in the control biomes; the werewolf in the forests by night only (23:00 against
+      noon); the Nun at a ruin and not at a plain place; the Death Knight at a tomb (site:tomb, ruin:barrow), not at an abbey;
+    - with rd.WildFoes29 0: none of the table's kinds in any draw;
+    - the giants: a forced group of six of the dragon laid as at most rd.Giants29Max (4) standing, and six with the cap off (0: the cap shown);
+      with every cell a giant (GiantChance18 1, reach 20 km) round a peaks point: at most four standing, more with the cap off; the table's
+      giants of the cells round it each in its own biome, none with rd.WildFoes29 0.
+    While the kinds are measured she cannot die (her top raised by WF29_HP: i29f's blows of 291 to 335 killed her 140 at once and every
+    kind after a death was laid by her body while she came back in Brokenspire), PR 21b's behaviours are off when that switch is there
+    (rd.WildBehave29 0: its ambushers hidden, casters keeping off and chargers are its own step's, behave29) and the wild folk are no
+    monster's prey (wild_folk_hurt14: a kind went for a passer-by and never at her); a shooter starts past its range (a long one stood
+    12 m off and shot without a step), a kind not on her is struck again every 3 s, and each kind's branch and foe are traced; her
+    deaths during a kind fail it ("her alive").
+    Put back in a finally: rd.WildFoes29 1, rd.Giants29Max 4, rd.Types29Log 0, rd.WildBehave29, wild_folk_hurt14, her hit points' top, the
+    giants' numbers, the test's giants and monsters, the hour, aggro, her place"""
+    res = {"kinds": {}}; spawned = []; g = G["gen"]; hour0 = g.get_town_hour(); start = G["pawn"].get_actor_location()
+    gp0 = {k: g.get_editor_property(k) for k in ("giant_chance18", "giant_reach_m18", "giant_drop_m18")}
+    J = json.load(open(WF29_JSON, encoding="utf-8"))
+    groups = G.get("look_only")
+    lh0 = beh0 = prey0 = None
+    def drop_():
+        for m in spawned:
+            try:
+                if unreal.SystemLibrary.is_valid(m) and not m.is_dead(): m.apply_damage(1e7, None)
+            except Exception: pass
+        spawned.clear()
+    def ahead_(cm):
+        p = G["pawn"]; L = p.get_actor_location(); f = p.get_actor_forward_vector()
+        return (L.x + f.x * cm) / 100.0, (L.y + f.y * cm) / 100.0
+    try:
+        yield from wait_ready(90)
+        if str(g.get_editor_property("current_hero")) != "Warrior": g.switch_hero("Warrior"); yield from rwait(1.0); refresh(); g = G["gen"]
+        quiet(True); g.set_town_hour(12.0)
+        try: q27_cvar("rd.Weather", "clear")
+        except Exception: pass
+        q27_cvar("rd.WildFoes29", 1); q27_cvar("rd.Giants29Max", 4); q27_cvar("rd.Types29Log", 1); q27_cvar("rd.Types29", 1)
+        # (she cannot die while the kinds hunt her: her top raised, she healed every 0.25 s)
+        lh0 = G["gi"].get_editor_property("lasting_health15")
+        G["gi"].set_editor_property("lasting_health15", lh0 + WF29_HP); cb().refresh_maxima(); cb().set_health(cb().get_max_health())
+        res["her_hp"] = round(cb().get_max_health())
+        # (PR 21b's behaviours, when that branch is in (its switch reads 1; missing it reads 0 and is left alone))
+        beh0 = unreal.SystemLibrary.get_console_variable_int_value("rd.WildBehave29")
+        if beh0: q27_cvar("rd.WildBehave29", 0)
+        res["behave29_off"] = bool(beh0)
+        # (the wild folk no monster's prey: the kind's foe is her)
+        prey0 = bool(g.get_editor_property("wild_folk_hurt14")); g.set_editor_property("wild_folk_hurt14", False); res["prey_was"] = prey0
+        # ---- the table
+        tab = {}
+        for l in g.get_wild_foes29():
+            f = str(l).split("|"); tab[f[0]] = {"title": f[1], "biomes": f[2].split("/") if f[2] else [], "places": f[3].split("/") if f[3] else [],
+                                               "band": [int(f[4]), int(f[5])], "night": f[7] == "1", "giant": f[8] == "1", "def": int(f[9]),
+                                               "def_weight": float(f[10]), "wild": f[11], "blow": f[12], "shot": f[13], "giant_kind": int(f[14])}
+        meas = {}
+        try: meas = json.load(open(os.path.join(SA, "list29", "wildfoes29_measured.json"), encoding="utf-8"))
+        except Exception: pass
+        dropped = {d["name"]: d["why"] for d in meas.get("dropped", [])}
+        defs = {str(d.name): d for d in g.get_editor_property("monsters")}
+        bad = []
+        for k in J["kinds"]:
+            n = k["name"]; t = tab.get(n)
+            if t is None: bad.append(f"{n}: not in the table" + (f" (980 dropped it: {dropped[n]})" if n in dropped else "")); continue
+            if t["def"] < 0 or t["def_weight"] != 0.0 or t["wild"] != "99-99": bad.append(f"{n}: def {t['def']} weight {t['def_weight']} band {t['wild']}")
+            if t["blow"] != k["blow"] or t["shot"] != (k["shot"] or "None"): bad.append(f"{n}: types {t['blow']}/{t['shot']} against {k['blow']}/{k['shot']}")
+            if bool(k.get("giant")) != t["giant"] or (t["giant"] and t["giant_kind"] < 0): bad.append(f"{n}: giant {t['giant']} kind {t['giant_kind']}")
+            d = defs.get(n)
+            if d is not None:
+                lack = [r_ for r_ in k["resists"] if not any(t29_name(e.type) == r_[0] and e.rule == getattr(unreal.RDResistRule29, {"Fixed": "FIXED", "Tier": "TIER", "HighTier": "HIGH_TIER"}[r_[2]])
+                                                       and abs(e.share - r_[1]) < 1e-3 for e in d.resists29)]
+                if lack: bad.append(f"{n}: resists lack {lack}")
+        res["table"] = {"kinds": len(tab), "json": len(J["kinds"]), "bad": bad, "dropped": dropped}
+        names = set(tab)
+        intier = sorted({str(l).split("|")[1] for tt in range(1, 31) for l in g.giant_tier_kinds18(tt)} & names)
+        res["in_tier_draws"] = intier
+        # ---- each kind in its biome: a picture, its walk, its blow on her, its death
+        c = cb(); pos = {}
+        for k in J["kinds"]:
+            n = k["name"]
+            if n not in tab or (groups and k["group"] not in groups): continue
+            r = {"group": k["group"]}
+            try:
+                # (her alive before the kind: a death in the kind before is waited out, and said)
+                if cb().is_dead():
+                    t1 = time.time()
+                    while cb().is_dead() and time.time() - t1 < 30.0: yield from rwait(0.5)
+                    r["her_dead_before"] = round(time.time() - t1, 1); refresh(); g = G["gen"]; c = cb()
+                dn0 = wf29_prop(cb(), "deaths")
+                b0 = k["biomes"][0]
+                if b0 != "*" and b0 not in pos:
+                    gr = gb_run(b0); r["goto"] = "|".join(gr)
+                    if gr[0] == "ok":
+                        yield from wait_chunks(30, 50); yield from wait_cover16(40); yield from rwait(1.0)
+                        at = G["pawn"].get_actor_location(); pos[b0] = (at.x / 100.0, at.y / 100.0)
+                    else: pos[b0] = None
+                if b0 != "*" and pos.get(b0) is None: r["error"] = f"no {b0} reached"; res["kinds"][n] = r; continue
+                if b0 != "*":
+                    g.wild_put_her(pos[b0][0], pos[b0][1]); yield from wait_chunks(20, 40); yield from rwait(0.5)
+                at = G["pawn"].get_actor_location(); hx, hy = at.x / 100.0, at.y / 100.0
+                # (she must stand where the biome's point is: i29f laid a kind by her body while she came back 79 km off)
+                if b0 != "*" and math.hypot(hx - pos[b0][0], hy - pos[b0][1]) > 100.0:
+                    r["error"] = f"she stands {math.hypot(hx - pos[b0][0], hy - pos[b0][1]):.0f} m from the {b0} point: not measured"; res["kinds"][n] = r; continue
+                r["biome_here"] = sample(hx, hy)["biome"]
+                tier = min(max(int(g.get_wild_tier_at(hx, hy)), k["band"][0]), k["band"][1]); r["tier"] = tier
+                quiet(True)
+                mx, my = ahead_(700.0)
+                m = g.spawn_wild_foe29(n, mx, my, tier); yield from rwait(1.0)
+                if not t29_alive(m): r["error"] = "not laid"; res["kinds"][n] = r; continue
+                spawned.append(m); r["kind"] = str(m.monster_name); r["title"] = str(m.title)
+                # (the picture: her hidden, the camera on it)
+                ml = m.get_actor_location(); yaw = math.degrees(math.atan2(ml.y - at.y, ml.x - at.x))
+                G["pawn"].set_actor_hidden_in_game(True); G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-4, yaw=yaw)); yield from rwait(1.2)
+                r["pic"] = os.path.basename((yield from shot_wait13("wildfoes29_" + n)) or "") or None
+                G["pawn"].set_actor_hidden_in_game(False)
+                # (its hunt from 12 m (a shooter from 5 m past its range): walks, strikes or shoots)
+                g.wild_put_her(hx, hy); yield from rwait(0.3)
+                # (a shooter starts 5 m past its range: in range it stands and shoots without a step (i29f's Infernal Archmage, 15 m, at 12 m))
+                dd_ = defs.get(n); rr_ = 0.0
+                try:
+                    if dd_ is not None and dd_.get_editor_property("shoots"): rr_ = float(dd_.get_editor_property("ranged_range"))
+                except Exception: pass
+                off_m = max(12.0, rr_ / 100.0 + 5.0); r["start_m"] = round(off_m, 1)
+                ml = m.get_actor_location(); fx_, fy_ = ml.x / 100.0 - off_m * math.cos(math.radians(yaw)), ml.y / 100.0 - off_m * math.sin(math.radians(yaw))
+                ground_put(fx_, fy_); G["pawn"].get_movement_component().stop_movement_immediately()
+                quiet(False)
+                # (its hunt by the game's own noticing, she 12 m off on open ground (h29f set bHunting, which Python cannot: VisibleAnywhere is
+                # read-only to it); one not turned on her within 2 s (a peaceful giant, one lying low) is struck once by her, lightly: any blow
+                # from her sets its aggro; said in "provoked")
+                r["notice_cm"] = [g.get_editor_property("aggro_distance"), g.get_editor_property("wild_aggro_distance"), g.get_editor_property("lose_distance")]
+                l0 = m.get_actor_location(); bn0 = wf29_bones(m); lp = t29_from(); t0 = time.time(); moved = bonesw = 0.0; provokes = 0; prov_t = -9.0
+                want = {k["blow"]} | ({k["shot"]} if k.get("shot") else set())
+                trace = []; last_ = None
+                while time.time() - t0 < 18.0 and t29_alive(m):
+                    cb().set_health(cb().get_max_health()); yield from rwait(0.25)
+                    if not t29_alive(m): break
+                    # (not on her after 2 s (a quiet floor's shorter noticing, a foe lost): struck lightly by her, again every 3 s while not)
+                    tn = time.time() - t0
+                    if tn > 2.0 and tn - prov_t > 3.0 and not (m.is_aggro() and m.get_foe() == G["pawn"]):
+                        provokes += 1; prov_t = tn; m.apply_damage(0.01, G["pawn"])
+                    l1 = m.get_actor_location(); moved = max(moved, math.hypot(l1.x - l0.x, l1.y - l0.y)); bonesw = max(bonesw, wf29_moved(bn0, wf29_bones(m)))
+                    # (its branch and foe when they change: why a kind is not at her)
+                    try:
+                        br_ = str(wf29_prop(m, "combat_branch")); fo_ = m.get_foe()
+                        fn_ = "her" if fo_ == G["pawn"] else (fo_.get_class().get_name() + ":" + fo_.get_name() if fo_ else "-")
+                        if (br_, fn_) != last_ and len(trace) < 30:
+                            hl_ = G["pawn"].get_actor_location()
+                            trace.append([round(tn, 1), br_, fn_, round(math.hypot(l1.x - hl_.x, l1.y - hl_.y))]); last_ = (br_, fn_)
+                    except Exception as e_t: trace.append([round(tn, 1), "trace error", str(e_t)[:80], 0]) if len(trace) < 30 else None
+                    if any(t29_seen(lp, "her", ty) for ty in want) and moved >= 150.0: break
+                quiet(True)
+                lines = [x for x in t29_lines(lp) if x[0] == "her"]
+                r["walk"] = {"moved_cm": round(moved), "bones_cm": round(bonesw, 1)}
+                r["provoked"] = provokes > 0; r["provokes"] = provokes; r["trace"] = trace
+                r["aggro"] = bool(t29_alive(m) and m.is_aggro()); r["foe_her"] = bool(t29_alive(m) and m.get_foe() == G["pawn"])
+                r["struck"] = {"want": sorted(want), "lines": lines[:4], "seen": [ty for ty in sorted(want) if any(x[1] == ty for x in lines)]}
+                # (its death)
+                m.apply_damage(1e7, G["pawn"]); yield from rwait(0.15); d0 = wf29_bones(m); yield from rwait(1.2); d1 = wf29_bones(m)
+                r["death"] = {"dead": bool(m.is_dead()), "bones_cm": round(wf29_moved(d0, d1), 1), "death_clip": str(defs[n].death.get_name()) if n in defs and defs[n].death else None}
+                cb().set_health(cb().get_max_health())
+                dn1 = wf29_prop(cb(), "deaths"); r["her_deaths"] = int(dn1) - int(dn0) if dn0 is not None and dn1 is not None else None
+            except Exception as e_:
+                import traceback
+                r["error"] = str(e_) + traceback.format_exc()[-500:]
+            res["kinds"][n] = r
+            drop_()
+        # ---- the draws
+        bio = sorted({b for k in J["kinds"] for b in k["biomes"] if b != "*"})
+        own = {b: {k["name"] for k in J["kinds"] if (b in k["biomes"] or "*" in k["biomes"]) and not k.get("giant") and k["band"][0] <= 15 <= k["band"][1]
+                   and not k["places"]} for b in bio + WF29_CONTROL}
+        draws = {}
+        def count_(b, hour, place, seed=29):
+            got = [str(x) for x in g.test_draw_wild_foes29(b, 15, hour, place, 400, seed)]
+            return {n_: got.count(n_) for n_ in set(got) & names}, len(got)
+        for b in bio + WF29_CONTROL:
+            dd, tot = count_(b, 12.0, "")
+            stray = sorted(n_ for n_ in dd if n_ not in own[b])
+            day_own = {n_ for n_ in own[b] if not tab[n_]["night"]}
+            draws[b] = {"n": tot, "foes": sum(dd.values()), "kinds": len(dd), "stray": stray, "day_kinds": len(day_own)}
+        forest = next((b for b in bio if any(tab[n_]["night"] for n_ in own[b])), None)
+        night = {}
+        if forest:
+            # (PR #301's review: the hour counts for an ambush's draw only; a place's guards stand for good and take no night kind)
+            dn, _ = count_(forest, 23.0, "ambush"); dd, _ = count_(forest, 12.0, "ambush"); dp, _ = count_(forest, 23.0, "")
+            wolf = [n_ for n_ in names if tab[n_]["night"]]
+            night = {"biome": forest, "night": sum(dn.get(w, 0) for w in wolf), "noon": sum(dd.get(w, 0) for w in wolf),
+                     "place_night": sum(dp.get(w, 0) for w in wolf)}
+        nun = [n_ for n_ in names if "ruin" in tab[n_]["places"]]
+        dk = [n_ for n_ in names if "site:tomb" in tab[n_]["places"]]
+        places = {}
+        for nm, place in (("ruin", "ruin,ruin:abbey"), ("plain", ""), ("tomb", "site,site:tomb"), ("barrow", "ruin,ruin:barrow"), ("abbey", "ruin,ruin:abbey")):
+            dd, _ = count_("grasslands", 12.0, place); places[nm] = {"nun": sum(dd.get(x, 0) for x in nun), "dk": sum(dd.get(x, 0) for x in dk)}
+        res["draws"] = draws; res["night"] = night; res["places"] = places
+        q27_cvar("rd.WildFoes29", 0); yield from rwait(0.2)
+        off = {b: sum(count_(b, 23.0, "ruin,ruin:barrow,site,site:tomb")[0].values()) for b in bio + ["grasslands"]}
+        res["off_draws"] = off
+        q27_cvar("rd.WildFoes29", 1); yield from rwait(0.2)
+        # ---- the giants: a forced group, the cap on and off
+        dragon = next((n_ for n_ in names if tab[n_]["giant"] and "mountains and peaks" in tab[n_]["biomes"]), None) or next((n_ for n_ in names if tab[n_]["giant"]), None)
+        res["giant_kind"] = dragon
+        pk = pos.get("mountains and peaks")
+        if pk is None:
+            gr = gb_run("mountains and peaks")
+            if gr[0] == "ok":
+                yield from wait_chunks(30, 50); yield from wait_cover16(40); at = G["pawn"].get_actor_location(); pk = (at.x / 100.0, at.y / 100.0)
+        gx, gy = pk if pk else (start.x / 100.0, start.y / 100.0)
+        gi = {}
+        if dragon:
+            g.clear_test_giants18(); yield from rwait(0.3)
+            n0 = g.count_live_giants29()
+            laid = g.spawn_giant_group29(dragon, gx + 150.0, gy, 15, 6); yield from rwait(1.0)
+            gi["capped"] = {"before": n0, "laid": laid, "standing": g.count_live_giants29(), "want_laid": max(0, min(6, 4 - n0))}
+            g.clear_test_giants18(); yield from rwait(0.3)
+            q27_cvar("rd.Giants29Max", 0)
+            laid = g.spawn_giant_group29(dragon, gx + 150.0, gy, 15, 6); yield from rwait(1.0)
+            gi["uncapped"] = {"laid": laid, "standing": g.count_live_giants29()}
+            g.clear_test_giants18(); q27_cvar("rd.Giants29Max", 4); yield from rwait(0.3)
+        # ---- every cell a giant round the peaks point
+        g.set_editor_property("giant_chance18", 1.0); g.set_editor_property("giant_reach_m18", 20000.0); g.set_editor_property("giant_drop_m18", 30000.0)
+        g.wild_put_her(gx, gy); yield from wait_chunks(20, 40)
+        g.reset_wild_foes29(); yield from rwait(5.0)
+        mx_ = 0
+        for _ in range(8): mx_ = max(mx_, g.count_live_giants29()); yield from rwait(0.5)
+        cells = [str(l).split("|") for l in g.get_giants18(gx, gy, 20000.0)]
+        foe_g = [(f[2], float(f[4]), float(f[5])) for f in cells if f[2] in names]
+        wrong = [(d_, round(x_), round(y_), sample(x_, y_)["biome"]) for d_, x_, y_ in foe_g if sample(x_, y_)["biome"] not in tab[d_]["biomes"]]
+        gi["world_on"] = {"standing_max": mx_, "cells": len(cells), "table_giants": len(foe_g), "wrong_biome": wrong[:10]}
+        q27_cvar("rd.Giants29Max", 0); yield from rwait(4.0)
+        mx0 = 0
+        for _ in range(8): mx0 = max(mx0, g.count_live_giants29()); yield from rwait(0.5)
+        gi["world_uncapped"] = {"standing_max": mx0}
+        q27_cvar("rd.Giants29Max", 4); q27_cvar("rd.WildFoes29", 0); yield from rwait(1.5)
+        cells0 = [str(l).split("|") for l in g.get_giants18(gx, gy, 20000.0)]
+        gi["world_off"] = {"table_giants": sum(1 for f in cells0 if f[2] in names), "cells": len(cells0)}
+        q27_cvar("rd.WildFoes29", 1)
+        res["giants"] = gi
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        try:
+            q27_cvar("rd.WildFoes29", 1); q27_cvar("rd.Giants29Max", 4); q27_cvar("rd.Types29Log", 0)
+            if beh0: q27_cvar("rd.WildBehave29", beh0)
+            if prey0 is not None: G["gen"].set_editor_property("wild_folk_hurt14", prey0)
+            for k_, v_ in gp0.items(): G["gen"].set_editor_property(k_, v_)
+            G["gen"].clear_test_giants18(); G["gen"].reset_wild_foes29()
+        except Exception: pass
+        try:
+            if lh0 is not None:
+                G["gi"].set_editor_property("lasting_health15", lh0); cb().refresh_maxima(); cb().set_health(cb().get_max_health())
+        except Exception: pass
+        try: drop_()
+        except Exception: pass
+        try:
+            G["pawn"].set_actor_hidden_in_game(False); G["gen"].set_town_hour(hour0); cb().set_health(cb().get_max_health())
+            G["gen"].wild_drop_all(); G["gen"].wild_put_her(start.x / 100.0, start.y / 100.0)
+        except Exception: pass
+        quiet(False)
+    ks = res.get("kinds", {}); tb = res.get("table", {}); dr = res.get("draws", {}); gi = res.get("giants", {}); pl = res.get("places", {})
+    k_bad = {n: [w for w, v in (("laid", "error" not in r), ("walks", r.get("walk", {}).get("moved_cm", 0) >= 150 and r.get("walk", {}).get("bones_cm", 0) >= 3),
+                                ("strikes", bool(r.get("struck", {}).get("seen"))), ("dies", r.get("death", {}).get("dead") and r["death"].get("bones_cm", 0) >= 3),
+                                ("picture", bool(r.get("pic"))), ("her alive", not r.get("her_deaths"))) if not v]
+             for n, r in ks.items()}
+    k_bad = {n: v for n, v in k_bad.items() if v}
+    conds = {"no_error": "error" not in res,
+             "table": tb.get("kinds", 0) > 0 and not tb.get("bad"),
+             "out_of_tier_draws": "in_tier_draws" in res and not res["in_tier_draws"],
+             "kinds": bool(ks) and not k_bad,
+             "draws_own": bool(dr) and all(v["foes"] >= 100 for b, v in dr.items() if b not in WF29_CONTROL and v["day_kinds"] > 0),
+             "draws_no_stray": bool(dr) and all(not v["stray"] for v in dr.values()),
+             "draws_control_none": bool(dr) and all(dr[b]["foes"] == 0 for b in WF29_CONTROL if b in dr),
+             "werewolf_night": bool(res.get("night")) and res["night"]["night"] > 0 and res["night"]["noon"] == 0 and res["night"].get("place_night", 1) == 0,
+             "nun_ruins": bool(pl) and pl["ruin"]["nun"] > 0 and pl["plain"]["nun"] == 0,
+             "dk_tombs": bool(pl) and pl["tomb"]["dk"] > 0 and pl["barrow"]["dk"] > 0 and pl["abbey"]["dk"] == 0 and pl["plain"]["dk"] == 0,
+             "off_none": "off_draws" in res and not any(res["off_draws"].values()),
+             "group_capped": bool(gi.get("capped")) and gi["capped"]["standing"] <= 4 and gi["capped"]["laid"] == gi["capped"]["want_laid"],
+             "group_uncapped": bool(gi.get("uncapped")) and gi["uncapped"]["laid"] == 6,
+             "world_capped": bool(gi.get("world_on")) and gi["world_on"]["standing_max"] <= 4,
+             "world_biomes": bool(gi.get("world_on")) and not gi["world_on"]["wrong_biome"],
+             "world_off": bool(gi.get("world_off")) and gi["world_off"]["table_giants"] == 0,
+             "world_cap_shown": True if gi.get("world_uncapped", {}).get("standing_max", 0) > 4 else
+                                f"NOT SHOWN (with the cap off {gi.get('world_uncapped', {}).get('standing_max')} stood)",
+             "world_table_giant": True if gi.get("world_on", {}).get("table_giants", 0) > 0 else "NOT MEASURED (no giant of the table in the cells round the peaks point)"}
+    res["kinds_failed"] = k_bad
+    res["failed"] = [k for k, v in conds.items() if v is not True and not (isinstance(v, str) and (v.startswith("NOT MEASURED") or v.startswith("NOT SHOWN")))]
+    res["conds"] = conds
+    step_result("wildfoes29", not res["failed"], **res)
+
+
+STEPS["wildfoes29"] = step_wildfoes29

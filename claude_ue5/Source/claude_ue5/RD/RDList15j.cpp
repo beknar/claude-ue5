@@ -45,10 +45,14 @@ bool ARDDungeonGenerator::RoamerOf15(FIntPoint Cell, FRoamer15& Out) const
 			Kinds.RemoveAll([this](int32 K) { return !Monsters.IsValidIndex(K) || Monsters[K].Weight <= 0.f; });
 			if (Kinds.Num() == 0) break;
 			R.Kind = Kinds[H % (uint32)Kinds.Num()];
+			// (the list of 2026-12-17, PR 21a: one of the wilds' own kinds where one fits (RDList29r.cpp); a night kind roams by night)
+			bool bNightFoe29 = false;
+			R.Kind = WildFoeSwap29(R.Kind, C, R.Tier, H, nullptr, TEXT("roam"), &bNightFoe29);
 			R.C = C; R.Radius = Radius;
 			R.Phase = FRDWildWorld::Rand01(Cell.X, Cell.Y, W.Seed + 1706u) * 2.f * PI;
 			const float U = FRDWildWorld::Rand01(Cell.X, Cell.Y, W.Seed + 1707u);
 			R.When = U < 0.6f ? 0 : U < 0.85f ? 1 : 2;          // (always, by night, in storms)
+			if (bNightFoe29) R.When = 1;
 			const FString& First = RoamerNames15[(H >> 8) % (uint32)RoamerNames15.Num()];
 			const FString Epithet = RoamerEpithets15.Num() > 0 ? RoamerEpithets15[(H >> 16) % (uint32)RoamerEpithets15.Num()] : FString(TEXT("Wanderer"));
 			R.Name = FString::Printf(TEXT("%s the %s"), *First, *Epithet);
