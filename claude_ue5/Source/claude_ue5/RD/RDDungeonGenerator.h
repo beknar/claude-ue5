@@ -1298,6 +1298,8 @@ public:
 	void WriteTestMark(const FString& Kind, const FString& Where) const;
 	/** the list of 2026-11-20's eighteenth phase: the packaged game's runs of the wilds (-RDTownGo=horse, village, cavetower) */
 	void TickGo15(APawn* P);
+	// (the list of 2026-12-17, PR 26: -RDTownGo=biome:<name>, a package's run of a biome (RDPackage29.cpp); false and Why: refused)
+	bool TickGoBiome29(APawn* P, float Now, FString& Why);
 	/** the nearest landmark tower's site within Ring of the 6 km squares round a point (metres): the landmark laid, the treasure maps' landmark, the package's run */
 	bool NearestTowerSite15(const FVector2D& FromM, int32 Ring, FVector2D& SiteM, double& DistM) const;
 	/** the list of 2026-11-22's first phase (RDList16.cpp): -RDPerf=<file>: the frame rate measured in every city (its square and a

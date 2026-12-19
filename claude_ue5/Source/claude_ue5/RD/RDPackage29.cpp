@@ -1,0 +1,56 @@
+// The list of 2026-12-17 (docs/improvements29.txt; the plan docs/improvements29_plan.md), PR 26: the Shipping package's runs of the
+// list's biomes (package_mistward.ps1's lava, marsh, peaks): -RDTownGo=biome:<name> puts her in that biome by rd.GoToBiome's own way
+// (the map's put-down: dry ground she can stand on, nearest first), lets the world settle, counts the frames drawn over a while in real
+// time and writes "biome|<the biome where she stands>|<frames a second>|<seconds counted>" for the run to read. It measures that the
+// package lays and draws the biome and runs on; the frame rate at 4K is perf_mistward.ps1's.
+#include "RD/RDDungeonGenerator.h"
+#include "RD/RDWild.h"
+#include "RD/RDGameInstance.h"
+#include "Engine/World.h"
+#include "HAL/PlatformTime.h"
+DEFINE_LOG_CATEGORY_STATIC(LogRDPackage29, Log, All);
+
+namespace
+{
+	constexpr float RDPk29SettleS = 25.f;          // (the chunks, plants and effects laid round her before the count)
+	constexpr double RDPk29CountS = 15.0;          // (the frames counted over this much real time)
+	constexpr int32 RDPk29Tries = 3;
+}
+
+bool ARDDungeonGenerator::TickGoBiome29(APawn* P, float Now, FString& Why)
+{
+	URDGameInstance* GI = URDGameInstance::Of(this);
+	if (!GI || !P || !Wild) { Why = TEXT("no wilds"); return false; }
+	switch (GI->Go15Stage)
+	{
+	case 0:
+	{
+		const FString R = ConsoleGoToBiome(GI->Go15Name);
+		UE_LOG(LogRDPackage29, Log, TEXT("RDGO29 biome %s: %s"), *GI->Go15Name, *R);
+		if (!R.StartsWith(TEXT("ok|")))
+		{
+			if (++GI->Go15Try < RDPk29Tries) { GI->Go15At = Now + 5.f; return true; }
+			Why = R; return false;
+		}
+		GI->Go15Stage = 1; GI->Go15At = Now + RDPk29SettleS;
+		return true;
+	}
+	case 1:
+		GI->Go15RealT029 = FPlatformTime::Seconds(); GI->Go15Frames29 = 0; GI->Go15Stage = 2;
+		return true;
+	case 2:
+	{
+		++GI->Go15Frames29;
+		const double Dt = FPlatformTime::Seconds() - GI->Go15RealT029;
+		if (Dt < RDPk29CountS) return true;
+		const FVector L = P->GetActorLocation();
+		const FString Here = Wild->BiomeName(Wild->BiomeAt(L.X / 100.0, L.Y / 100.0));
+		const double Fps = GI->Go15Frames29 / FMath::Max(Dt, 0.001);
+		WriteTestMark(TEXT("biome"), FString::Printf(TEXT("%s|%.1f|%.0f"), *Here, Fps, Dt));
+		UE_LOG(LogRDPackage29, Log, TEXT("RDGO29 biome %s: at %s, %.1f frames a second over %.0f s"), *GI->Go15Name, *Here, Fps, Dt);
+		GI->Go15.Reset();
+		return true;
+	}
+	}
+	return true;
+}

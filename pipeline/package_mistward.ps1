@@ -147,6 +147,11 @@ public static class RDWin {
 @{ name = "horse"; args = @("-RDStartHero=Warrior", "-RDTownGo=horse", "-RDMarkFile=$mark"); secs = 150; castle = $true; want = "horse|*|1|Warrior*"; minM = 20; saves = $true },
 @{ name = "village"; args = @("-RDStartHero=Warrior", "-RDTownGo=village", "-RDMarkFile=$mark"); secs = 150; castle = $true; want = "village|*|*|Warrior*"; saves = $true },
 @{ name = "cavetower"; args = @("-RDStartHero=Warrior", "-RDTownGo=cavetower", "-RDMarkFile=$mark"); secs = 180; castle = $true; map = "caves"; saves = $true },
+# (the list of 2026-12-17's PR 26 (RD/RDPackage29.cpp): the list's biomes, -RDTownGo=biome:<name>: put down in it by rd.GoToBiome's way, 25 s
+#  to settle, the frames counted over 15 s of real time: "biome|<the biome where she stands>|<frames a second>|<seconds>")
+@{ name = "lava"; args = @("-RDStartHero=Warrior", "-RDTownGo=biome:volcanoes", "-RDMarkFile=$mark"); secs = 210; castle = $true; want = "biome|volcanoes|*" },
+@{ name = "marsh"; args = @("-RDStartHero=Warrior", "-RDTownGo=biome:marshes", "-RDMarkFile=$mark"); secs = 210; castle = $true; want = "biome|marshes|*" },
+@{ name = "peaks"; args = @("-RDStartHero=Warrior", "-RDTownGo=biome:peaks", "-RDMarkFile=$mark"); secs = 210; castle = $true; want = "biome|mountains and peaks|*" },
 # (the list of 2026-12-14's PR 15 (RD/RDList28m.cpp): PCG at run time's gate, in a Development package only (its verdict is in the log): a
 #  grasslands and a pine forest point with rd.WildPcg28 0 then 1, the plants of 977 pcg's kinds counted, a set line walked at 30 m/s for
 #  50 s each time; "pcg28|fast|..." or "pcg28|notfast|..." (no mark when the rules' counts differ by more than 10 % or the graphs laid
