@@ -49,49 +49,49 @@ table has it. Every quality copy (Fine to Divine, 910) keeps its weapon's type.
 
 | Weapon | Table type | Damage rating | Tiers | Written | Rule | By |
 |---|---|---|---|---|---|---|
-| Viking Shortsword | short sword | 4 | 1 | - | Slash | name |
-| Sherwood Sword | short sword | 4 | 1 | - | Slash | name |
-| Orc Cleaver | short sword | 5 | 2 | - | Slash | name |
-| Toothed Bone Sword | short sword | 6 | 2 | - | Slash | name |
-| Arming Sword | one handed sword | 6 | 1 | - | Slash | name |
-| Longsword | one handed sword | 7 | 1 | - | Slash | name |
-| Viking Sword | one handed sword | 7 | 1 | - | Slash | name |
-| Veteran's Sword | one handed sword | 8 | 2 | - | Slash | name |
-| Templar Sword | one handed sword | 8 | 2 | - | Slash | name |
-| Plate Knight's Sword | two handed sword | 9 | 1 | - | Slash | name |
-| Paladin's Sword | two handed sword | 9 | 2 | - | Slash | name |
-| Dark Knight's Sword | two handed sword | 10 | 3 | - | Slash | name |
-| Ursag's Horn Blade | two handed sword | 10 | 4+5 | - | Slash | table type |
-| Eastern Sabre | curved and eastern sword | 4 | 1 | - | Slash | name |
-| Katana | curved and eastern sword | 5 | 2 | - | Slash | name |
-| Wakizashi | curved and eastern sword | 6 | 3 | - | Slash | name |
-| Dagger | short blades | 1 | 1 | - | Pierce | name |
-| Leaf-Blade Knife | short blades | 1 | 1 | - | Pierce | name |
-| Obsidian Knife | short blades | 1 | 2 | - | Pierce | name |
-| Bone Blade | short blades | 2 | 2 | - | Pierce | table type |
-| Combat Knife | short blades | 2 | 3 | - | Pierce | name |
-| Survival Knife | short blades | 2 | 3 | - | Pierce | name |
-| Kukri | short blades | 3 | 4 | - | Pierce | table type |
-| Sniper's Knife | short blades | 3 | 4 | - | Pierce | name |
-| Wrist Blade | short blades | 3 | 5 | - | Pierce | table type |
-| Longbow | ranged | 4 | 1 | - | Pierce | name |
-| Viking Bow | ranged | 4 | 2 | - | Pierce | name |
-| Crossbow | ranged | 5 | 3 | - | Pierce | name |
-| Dwarf Crossbow | ranged | 6 | 4+5 | - | Pierce | name |
-| Mace | mace | 6 | 1 | - | Blunt | name |
-| Viking Club | mace | 5 | 1 | - | Blunt | name |
-| Bone Club | mace | 5 | 2 | - | Blunt | name |
-| Spiked Mace | mace | 7 | 2 | - | Blunt | name |
-| Scrap Club | mace | 6 | 3 | - | Blunt | name |
-| Alien Mace | mace | 8 | 5 | - | Blunt | name |
-| Bedvar's Warhammer | hammer | 8 | 3 | - | Blunt | name |
-| Orc Warhammer | hammer | 8 | 4 | - | Blunt | name |
-| Troll's Maul | maul | 10 | 4+5 | - | Blunt | name |
-| Primitive Shaman's Staff | staff | 6 | 1 | - | Blunt | name |
-| Wizard's Staff | staff | 6 | 2 | - | Blunt | name |
-| Shaman's Totem Staff | staff | 7 | 3 | - | Blunt | name |
-| Footman's Flail | flail | 7 | 2 | - | Blunt | name |
-| Knight's Flail | flail | 9 | 4 | - | Blunt | name |
+| Viking Shortsword | short sword | 4 | 1 | Slash | Slash | name |
+| Sherwood Sword | short sword | 4 | 1 | Slash | Slash | name |
+| Orc Cleaver | short sword | 5 | 2 | Slash | Slash | name |
+| Toothed Bone Sword | short sword | 6 | 2 | Slash | Slash | name |
+| Arming Sword | one handed sword | 6 | 1 | Slash | Slash | name |
+| Longsword | one handed sword | 7 | 1 | Slash | Slash | name |
+| Viking Sword | one handed sword | 7 | 1 | Slash | Slash | name |
+| Veteran's Sword | one handed sword | 8 | 2 | Slash | Slash | name |
+| Templar Sword | one handed sword | 8 | 2 | Slash | Slash | name |
+| Plate Knight's Sword | two handed sword | 9 | 1 | Slash | Slash | name |
+| Paladin's Sword | two handed sword | 9 | 2 | Slash | Slash | name |
+| Dark Knight's Sword | two handed sword | 10 | 3 | Slash | Slash | name |
+| Ursag's Horn Blade | two handed sword | 10 | 4+5 | Slash | Slash | table type |
+| Eastern Sabre | curved and eastern sword | 4 | 1 | Slash | Slash | name |
+| Katana | curved and eastern sword | 5 | 2 | Slash | Slash | name |
+| Wakizashi | curved and eastern sword | 6 | 3 | Slash | Slash | name |
+| Dagger | short blades | 1 | 1 | Pierce | Pierce | name |
+| Leaf-Blade Knife | short blades | 1 | 1 | Pierce | Pierce | name |
+| Obsidian Knife | short blades | 1 | 2 | Pierce | Pierce | name |
+| Bone Blade | short blades | 2 | 2 | Pierce | Pierce | table type |
+| Combat Knife | short blades | 2 | 3 | Pierce | Pierce | name |
+| Survival Knife | short blades | 2 | 3 | Pierce | Pierce | name |
+| Kukri | short blades | 3 | 4 | Pierce | Pierce | table type |
+| Sniper's Knife | short blades | 3 | 4 | Pierce | Pierce | name |
+| Wrist Blade | short blades | 3 | 5 | Pierce | Pierce | table type |
+| Longbow | ranged | 4 | 1 | Pierce | Pierce | name |
+| Viking Bow | ranged | 4 | 2 | Pierce | Pierce | name |
+| Crossbow | ranged | 5 | 3 | Pierce | Pierce | name |
+| Dwarf Crossbow | ranged | 6 | 4+5 | Pierce | Pierce | name |
+| Mace | mace | 6 | 1 | Blunt | Blunt | name |
+| Viking Club | mace | 5 | 1 | Blunt | Blunt | name |
+| Bone Club | mace | 5 | 2 | Blunt | Blunt | name |
+| Spiked Mace | mace | 7 | 2 | Blunt | Blunt | name |
+| Scrap Club | mace | 6 | 3 | Blunt | Blunt | name |
+| Alien Mace | mace | 8 | 5 | Blunt | Blunt | name |
+| Bedvar's Warhammer | hammer | 8 | 3 | Blunt | Blunt | name |
+| Orc Warhammer | hammer | 8 | 4 | Blunt | Blunt | name |
+| Troll's Maul | maul | 10 | 4+5 | Blunt | Blunt | name |
+| Primitive Shaman's Staff | staff | 6 | 1 | Blunt | Blunt | name |
+| Wizard's Staff | staff | 6 | 2 | Blunt | Blunt | name |
+| Shaman's Totem Staff | staff | 7 | 3 | Blunt | Blunt | name |
+| Footman's Flail | flail | 7 | 2 | Blunt | Blunt | name |
+| Knight's Flail | flail | 9 | 4 | Blunt | Blunt | name |
 
 By type: Blunt 14, Pierce 13, Slash 16.
 
@@ -470,7 +470,18 @@ at tier 1 to x1.2 at tier 30 (lerped), capped at 1. Its worth: its count times i
 
 ## The balance check
 
-NOT MEASURED: `868 balance29` has not written `SourceArt/list29/balance29.json` yet. It fights each hero against a pack of each
-sampled game tier's kinds (1, 5, 10, 15, 20, 25, 30) with list 29's damage switches off and on; a tier whose fights grow more
-than 25 % longer is named, and `979 balance` eases its kinds' resistances.
+`868 balance29` (j29m, 34.6 min, heroes Warrior, Mage, Warlock, Rogue, MartialArtist, Summoner, 1 fight(s) each way): a
+tier's ratio is its fights' summed length with rd.Types29, rd.Resist29, rd.Potions29, rd.Wards29 on over off; over x1.25 it is named.
+
+| Tier | Length on / off | Damage taken on / off | Wins off / on | By hero | Hits resisted |  |
+|---|---|---|---|---|---|---|
+| 1 | 1.007 | 1.0 | 6/6 | Warrior 1.018, Mage 1.0, Warlock 1.0, Rogue 1.0, MartialArtist 1.0, Summoner 1.014 | 0 | - |
+| 5 | 1.049 | 1.12 | 6/6 | Warrior 0.991, Mage 1.128, Warlock 0.745, Rogue 1.288, MartialArtist 1.325, Summoner 1.055 | 14 | - |
+| 10 | 1.011 | 1.147 | 6/6 | Warrior 0.934, Mage 1.109, Warlock 1.1, Rogue 0.974, MartialArtist 1.017, Summoner 1.105 | 27 | - |
+| 15 | 1.09 | 1.063 | 6/6 | Warrior 1.244, Mage 1.002, Warlock 1.3, Rogue 0.99, MartialArtist 1.0, Summoner 0.994 | 128 | - |
+| 20 | 0.861 | 0.705 | 5/6 | Warrior 0.942, Mage 0.36, Warlock 1.273, Rogue 1.505, MartialArtist 1.12, Summoner 1.086 | 42 | - |
+| 25 | 0.876 | 0.875 | 6/6 | Warrior 1.015, Mage 0.446, Warlock 0.848, Rogue 1.0, MartialArtist 1.179, Summoner 1.176 | 51 | - |
+| 30 | 1.038 | 0.882 | 6/6 | Warrior 0.997, Mage 1.002, Warlock 0.949, Rogue 1.605, MartialArtist 1.026, Summoner 1.067 | 22 | - |
+
+No tier named.
 

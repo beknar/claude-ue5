@@ -7244,6 +7244,43 @@ public:
 	mutable float LockDescAt29 = -100.f;
 	mutable FString LockDesc29;
 
+	// the list of 2026-12-17, PR 25 (RDList29v.cpp): the wilds' rewards varied with the new things (979 rewards, SourceArt/list29/rewards29.json)
+	/** the table: "worth|potion=..,ward=..,component=..,essence=..,blank=..,recipe=.." (a new thing's worth in base gold, before the land's
+	 *  tier), "mod|terrain=..,tier1=..,tier30=.." (a share's factor in a biome with terrain types, at the game's tier 1 and 30, straight
+	 *  between), "source|<quest|traveller|story|encounter|poi|place|contract>|share=..,replaces=gold|thing,keep=..,count=..,potions=..,
+	 *  wards=..,recipes=.." (the share of its rewards that draw a new thing, what it replaces, the gold kept at least, how many, the mix) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List29") TArray<FString> Rewards29;
+	/** rd.Rewards29 (1 by default; 0: the hook does nothing, every reward as before) */
+	static bool Rewards29On();
+	/** a source's share of rewards that draw a new thing, at a biome and a game tier (rd.Rewards29Share over it when set; 0: no such source) */
+	float RewardShare29(FName Source, const FString& Biome, int32 Tier) const;
+	/** a new thing's kind: "potion", "ward", "component", "essence", "blank", "recipe" ("": none of them) */
+	FString RewardKind29(FName Item) const;
+	/** the hook every wild source calls where it makes its reward (its things, its gold before the land's tier): by the source's share, new
+	 *  things rolled by the potions' and wards' own finds for the biome and tier, in place of their worth of gold or a thing of the list each;
+	 *  on a stream of its own by the source and Seed; At: where it is made (none in a town's walls or off the wilds); false: nothing changed */
+	bool RollReward29(FName Source, const FString& Biome, int32 Tier, uint32 Seed, TArray<FName>& Things, int32& BaseGold, const FVector* At = nullptr, TArray<FName>* OutNew = nullptr);
+	/** the same at a point of the wilds: its biome and tier the land's there */
+	bool RollRewardAt29(FName Source, const FVector& At, uint32 Seed, TArray<FName>& Things, int32& BaseGold);
+	/** a contract's beast killed by her: the new things on it, their worth off the bounty (kept in the game's counters); the bounty's gold
+	 *  taken off at the board */
+	void ContractReward29(int32 Id, const FContract15& C, const FVector& At);
+	int32 ContractRewardOff29(int32 Id, const FContract15& C) const;
+	/** tests: the last reward that drew ("<source>|<seed>|1|<new,...>|<replaced,...>|<gold before>|<gold after>|<share>|<biome>|<tier>") and
+	 *  the last 64 */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") FString GetLastReward29() const { return LastReward29; }
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") TArray<FString> GetRewardLog29() const { return RewardLog29; }
+	/** tests: a source's share at a biome and a game tier */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") float GetRewardShare29(const FString& Source, const FString& Biome, int32 Tier) const;
+	/** tests: a new thing's kind (RewardKind29) */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") FString GetRewardKindOf29(FName Item) const;
+	/** tests: N rewards of a source through the hook, each from the same reward (Things "Item|n;...", Gold) on Seed mixed with its index:
+	 *  "share|<s>|biome|<b>|tier|<t>", then "<drawn 0/1>|<gold after>|<new,...>|<things after,...>" each; bAtPoint: made at (AtX, AtY) m */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List29") TArray<FString> TestRollRewards29(const FString& Source, const FString& Biome, int32 Tier, int32 Seed, int32 N, const FString& Things, int32 Gold, bool bAtPoint, double AtX, double AtY);
+	FString LastReward29;
+	TArray<FString> RewardLog29;
+	bool bRewardTest29 = false;
+
 	// ---- the list of 2026-12-17, PR 6 (RDList29e.cpp, rd.EdgeBlend29, 887 edge29, 884 edge29): the straight line between a town's drawn ground
 	// and the wilds' (the town's material ran on outside its wall to its section's square edge) eased into the wilds' ground over 30 m
 public:
