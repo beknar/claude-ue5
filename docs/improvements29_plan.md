@@ -373,6 +373,8 @@ Its test is `888 volcano29 -Light`; the measure is the Shipping package at 4K.
 - **Switch:** `rd.Volcano29` (0: as before).
 - **The measure:** fps at the volcanoes' places of `-RDPerf` before and after (13.8 to 22.6 now). Written in `docs/performance.md`, NOT FAST if under 25.
 
+**Done** (2026-12-18), the trace's part read from the census: the volcanoes' frame was bound on the game thread (47 to 52 ms read at 1280 x 720, the GPU 12 to 16 ms), and the cause was the monsters' bodies: 348 skeletal meshes round her, 11 drawn, 228 of the unseen ticking their poses every frame (`VisibilityBasedAnimTickOption` always). `rd.Volcano29Anim` ticks a far body's pose only while it is drawn (a montage and its notifies still tick). The far effects (3 paused) and the far lights' shadows (none were casting) gained nothing measurable, and the lava's lights, ribbons, ash and fires cost 0.5 to 2.3 % each (their own switches, not changed: they are the look). `888 volcano29` (round i29's i29k, `test_i29k.json`; a volcano at (61.6, -55.5) km, three views a turn apart, 1280 x 720 in the editor): 21.3 fps off against 40.6 with the fixes (x1.90; the anim fix alone x1.89), the game thread 47 to 52 ms against 22 to 27, the hills' 38 to 49 fps unchanged in mode 1; the look kept (each view's pictures with and without within their noise: the floor 0.73 to 0.90 of 3 grey levels, the far edges 0.004 of 0.08). The volcano against the hills: x0.53 off, x0.94 with. FAST in the editor; the Shipping package's 4K measure is PR 26's.
+
 ### PR 11: the marshes wet, and Nature Water FX (stage `978 water`; C++ `RDList29j.cpp`)
 
 Its tests are `888 marsh29,waterfx29 -Light`.
