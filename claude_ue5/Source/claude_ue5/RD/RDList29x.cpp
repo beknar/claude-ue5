@@ -164,6 +164,11 @@ void ARDDungeonGenerator::ReleaseWildAsh29()
 	Rt.AshOn = Rt.EmbersOn = Rt.FiresOn = Rt.LightsOn = 0;
 }
 
+void ARDDungeonGenerator::ForgetWildAsh29Places()
+{
+	if (WildAsh29Rt.IsValid()) WildAsh29Rt->Places.Empty();
+}
+
 void ARDDungeonGenerator::BurnWildPlace29(ARDWildChunk* C, const FRDWildPlace& P, int32 Props0, int32 Houses0)
 {
 	if (!WildAsh29Rt.IsValid()) WildAsh29Rt = MakeShared<FRDAsh29Rt, ESPMode::ThreadSafe>();

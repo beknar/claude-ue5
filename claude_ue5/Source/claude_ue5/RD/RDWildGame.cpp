@@ -815,7 +815,7 @@ void ARDDungeonGenerator::WildDropAll()
 	DropWaystonesAndPosts15();          // (the list of 2026-11-20's sixteenth phase: the waystones and crossroads posts laid (PR #108's review))
 	ReleaseWildLava29();          // (the list of 2026-12-17, PR 13a (PR #290's review): the lava's ribbons and lights with the chunks they lay on)
 	ReleaseWildAsh29();           // (PR 13b, PR #294's review: the ash, embers, fires and their lights too, and the places they were laid for)
-	if (WildAsh29Rt.IsValid()) WildAsh29Rt->Places.Empty();
+	ForgetWildAsh29Places();
 	WildDropped += WildChunks.Num();
 	WildChunks.Reset(); WildKept.Reset(); WildBuilding.Reset();
 }

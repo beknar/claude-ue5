@@ -5994,6 +5994,8 @@ public:
 	/** each frame from TickWild: the ash, the embers and the burning houses' fires round her (twice a second, or when she moved 6 m) */
 	void TickWildAsh29(float Dt, const FVector2D& Her);
 	void ReleaseWildAsh29();
+	/** WildDropAll's: the places the ash was laid for forgotten (PR #294's review; FRDAsh29Rt is RDList29x.cpp's own) */
+	void ForgetWildAsh29Places();
 	/** after a wild place is laid (SpawnWildPlaces): with rd.Lava29 on and the volcanic biomes' share at its middle 0.5 or more, the wooden
 	 *  slots of its props from Props0 charred, charred beams strewn round it, rd.Lava29Burning of its houses from Houses0 burning (their fire
 	 *  spots recorded under the place's id) */
