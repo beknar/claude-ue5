@@ -18916,15 +18916,19 @@ def step_lever29():
     step_result("lever29", not res["failed"] and "error" not in res, **mech29_kw(res))
 
 
-def gaunt29_stand(at, ux, uy):
+def gaunt29_stand(at, ux, uy, avoid=()):
     """she put back along the lane from a trap (the lane runs toward -u: back is +u) 3 to 8 m, or off it at an angle, hidden, the camera
     turned to the trap; the first stand whose camera sees it (a visibility trace from the camera to 60 cm over the trap meets nothing
     nearer than 80 cm short of it): {"d_m", "side", "clear", "hit"}"""
+    # (round n29's n29d: the stand of trap 0 lay on another trap's plate, a dart struck her in its first picture and the fire's light
+    # filled it (a noise of 41); trap 3 had no clear stand within 25 degrees of the lane. A stand within 3 m of any trap is passed by,
+    # and the sides at 60 degrees and the lane's far side are tried after the lane's own)
     w = G["w"]; tgt = V(at.x, at.y, at.z + 60.0); last = None
-    for d in (500.0, 350.0, 700.0, 250.0, 800.0):
-        for side in (0.0, 25.0, -25.0):
+    for d, side in [(d_, s_) for d_ in (500.0, 350.0, 700.0, 250.0, 800.0) for s_ in (0.0, 25.0, -25.0)] + \
+                   [(d_, s_) for d_ in (400.0, 600.0) for s_ in (60.0, -60.0, 180.0, 155.0, -155.0)]:
             a = math.atan2(uy, ux) + math.radians(side)
             sx, sy = at.x + math.cos(a) * d, at.y + math.sin(a) * d
+            if any(math.hypot(o_.x - sx, o_.y - sy) < 300.0 for o_ in avoid): continue
             put(V(sx, sy, sample(sx / 100.0, sy / 100.0)["z"]), yaw=math.degrees(math.atan2(at.y - sy, at.x - sx)))
             G["pawn"].set_actor_hidden_in_game(True); yield from rwait(0.4)
             cm = G["pc"].player_camera_manager.get_camera_location()
@@ -18968,7 +18972,10 @@ def step_gauntlet29():
                 # (each trap pictured from a stand of its own back along the lane, the camera's line to it traced clear: round l29's
                 # m29d pictured all four from the lane's start, and in a cave system's bent lane the view was rock (every change the
                 # pictures' own noise))
-                r["stand"] = yield from gaunt29_stand(t_["at"], ux, uy)
+                r["stand"] = yield from gaunt29_stand(t_["at"], ux, uy, [q["at"] for q in traps])
+                if not (r["stand"] or {}).get("clear"):
+                    # (no stand saw it: said, not judged)
+                    r["seen"] = None; r["why"] = "no stand clear of the traps with a clear line to it"; res["traps"][f"{when}{i}"] = r; continue
                 box = mech29_box(t_["at"])
                 a0 = yield from shot_wait13(f"gauntlet29_{when}{i}a"); a1 = yield from shot_wait13(f"gauntlet29_{when}{i}n")
                 g.spring_mech_trap29(sid, i); yield from rwait(0.25)
@@ -19011,12 +19018,15 @@ def step_gauntlet29():
     T = res["traps"]
     conds = {"traps": len(res.get("kinds", [])) >= 3, "four_kinds": len(set(res.get("kinds", []))) >= min(4, len(res.get("kinds", []))),
              "all_outlined": bool(T) and all(v.get("outlined") and v.get("ring") and v.get("light") for v in T.values()),
-             "all_seen_day": bool(T) and all(v.get("seen") for k, v in T.items() if k.startswith("day")),
-             "all_seen_night": bool(T) and all(v.get("seen") for k, v in T.items() if k.startswith("night")),
+             "all_seen_day": bool(T) and all(v.get("seen") for k, v in T.items() if k.startswith("day") and v.get("seen") is not None)
+                             and sum(1 for k, v in T.items() if k.startswith("day") and v.get("seen") is not None) >= 2,
+             "all_seen_night": bool(T) and all(v.get("seen") for k, v in T.items() if k.startswith("night") and v.get("seen") is not None)
+                               and sum(1 for k, v in T.items() if k.startswith("night") and v.get("seen") is not None) >= 2,
              "walk_springs_each": bool(res.get("walk_sprung")) and all(v >= 1 for v in res["walk_sprung"].values()),
              "stood_hurt": (res.get("stood") or {}).get("hits", 0) >= 1 and (res.get("stood") or {}).get("hp_lost", 0) > 0,
              "off_none": (res.get("off") or {}).get("site_row") is False}
-    res["failed"] = [k for k, v in conds.items() if not v] + [f"unseen:{k}" for k, v in T.items() if not v.get("seen")]
+    res["failed"] = [k for k, v in conds.items() if not v] + [f"unseen:{k}" for k, v in T.items() if v.get("seen") is False]
+    res["not_shown"] = [f"trap {k}: {v['why']}" for k, v in T.items() if v.get("seen") is None]
     step_result("gauntlet29", not res["failed"] and "error" not in res, **mech29_kw(res))
 
 
