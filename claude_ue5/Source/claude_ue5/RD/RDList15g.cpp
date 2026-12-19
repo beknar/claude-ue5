@@ -71,7 +71,8 @@ void ARDDungeonGenerator::LayVillageHousehold15(ARDWildChunk* C, const FRDWildPl
 	TArray<int32> Men, Women, Kids;
 	WildBodyPools15(Men, Women, Kids);
 	const FVector2D Sq = P.At;
-	const FVector DoorOut = Hs.DoorOut15, Ow = (Hs.DoorOut15 - Hs.DoorIn15).GetSafeNormal2D();
+	// (the list of 2026-12-17, PR 4: its walk point, past its flight's foot (DoorFoot29: the door point with no flight), RDList29c.cpp)
+	const FVector DoorOut = Hs.DoorFoot29.IsZero() ? Hs.DoorOut15 : Hs.DoorFoot29, Ow = (DoorOut - Hs.DoorIn15).GetSafeNormal2D();
 	FActorSpawnParameters Sp; Sp.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
 	for (int32 K = 0; K < N; ++K)
 	{

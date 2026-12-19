@@ -1030,6 +1030,9 @@ public:
 		// (the list of 2026-11-20's eighth phase: its beds (each bed's middle on the floor, its yaw: the foot +X) and its first door, outside
 		// on the ground and inside on the floor, for a household (RDList15g.cpp))
 		TArray<FTransform> Beds15; FVector DoorOut15 = FVector::ZeroVector, DoorIn15 = FVector::ZeroVector; bool bDoor15 = false;
+		// (the list of 2026-12-17, PR 4 (RDList29c.cpp): the household's walk point, past its first door's flight's foot (DoorOut15 with no
+		// flight or rd.Steps29 0); DoorOut15 stays the door's own point (its lamp: PR #288's review))
+		FVector DoorFoot29 = FVector::ZeroVector;
 	FVector RoomC15 = FVector::ZeroVector;          // (the room's middle, on the floor (PR #100's review: its mesh's origin is not it))
 	};
 	TArray<FHouse> Houses;
@@ -1052,5 +1055,10 @@ public:
 	 *  its own) */
 	struct FStation14 { FVector At = FVector::ZeroVector; float Yaw = 0.f; FName Kind; int32 Owner = -1; TWeakObjectPtr<class UPrimitiveComponent> Comp; };
 	TArray<FStation14> Stations14;
+	/** the list of 2026-12-17, PR 4 (RDList29c.cpp): its houses' and farm buildings' step cubes (each a box: its middle and turn, its half
+	 *  sizes in cm as the scale) and their flights (the foot on the ground past the last step, the top of the step by the door) */
+	TArray<FTransform> Steps29;
+	struct FStair29 { FVector Foot = FVector::ZeroVector, Top = FVector::ZeroVector; };
+	TArray<FStair29> Stairs29;
 	virtual void Destroyed() override;
 };
