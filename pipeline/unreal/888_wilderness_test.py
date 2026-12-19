@@ -4991,6 +4991,13 @@ def step_tables14():
             put(at, yaw=math.degrees(math.atan2(-f.y, -f.x)), z=st["z"]); yield from rwait(0.6)
             out["says"] = str(g.describe_nearest(G["pawn"].get_actor_location()))
             if word in out["says"]: break
+        # (round l29's m29d: at the Ruins of Briarholt a pile of the place's loot (the list of 2026-12-17's PR 19) lay nearer than the
+        # librarian's table and F named "take the hallowed stone", as it should: what lies nearer is taken first, then the table asked)
+        for _ in range(3):
+            if word in out["says"] or not out["says"].startswith("take "): break
+            out.setdefault("took_first", []).append(out["says"])
+            g.interact_nearest(G["pawn"].get_actor_location()); yield from rwait(0.5)
+            out["says"] = str(g.describe_nearest(G["pawn"].get_actor_location()))
         G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-20, yaw=math.degrees(math.atan2(-f.y, -f.x)))); yield from rwait(0.6)
         out["shot"] = f"tables14_{tag or word}"; shot(out["shot"], "1280x720"); yield from rwait(1.2)
         if item:
