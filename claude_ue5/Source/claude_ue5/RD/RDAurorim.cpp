@@ -446,7 +446,7 @@ FName ARDDungeonGenerator::PickFinalReward() const
 	// a weapon she wields (her best blow), else armour she wears (its best rating), else the best ring of her kind
 	FName Best = NAME_None; float BestV = -1.f;
 	for (const FRDItemDef& It : Items)
-		if (It.Kind == ERDItemKind::Weapon && OfTier(It))
+		if (It.Kind == ERDItemKind::Weapon && OfTier(It) && !(It.bBlunt29 && !Blunt29On()))          // (the list of 2026-12-17, PR 17: rd.Blunt29 0 as before)
 			for (const FRDWeaponFit& F : It.WeaponFits)
 				if (F.Hero == CurrentHero && F.Weapon.Damage > BestV) { BestV = F.Weapon.Damage; Best = It.Name; }
 	if (!Best.IsNone()) return Best;

@@ -64,7 +64,8 @@ void ARDDungeonGenerator::ClearQuestStageActors(FQuestRun& Run)
 {
 	for (const TWeakObjectPtr<ARDMonster>& W : Run.Mons) if (ARDMonster* M = W.Get(); M && !M->IsDead()) M->Destroy();
 	Run.Mons.Reset();
-	for (FQuestThing& T : Run.Things) if (UStaticMeshComponent* C = T.Mesh.Get()) C->DestroyComponent();
+	extern void RDDestroyPiece29(UActorComponent*);          // (the list of 2026-12-17, PR 3's review: laid by LayRuinPiece, with its hidden box)
+	for (FQuestThing& T : Run.Things) if (UStaticMeshComponent* C = T.Mesh.Get()) RDDestroyPiece29(C);
 	Run.Things.Reset();
 	// (PR #58's review: a wild horse not tamed goes with the stage (laid again, a new one was made and the old one left), and a
 	// storm the stage held is let go (left held, it stood over the whole world))
@@ -90,7 +91,16 @@ ARDMonster* ARDDungeonGenerator::SpawnWildMonsterAt(const FRDMonsterDef& Def, co
 {
 	ARDSection* Ws = EnsureWildSection();
 	if (!Ws) return nullptr;
-	const FVector L(Ground.X, Ground.Y, Ground.Z + Def.CapsuleHalfHeight + 10.f);
+	// (the list of 2026-12-17, PR 13a (PR #290's review): never laid in a lava river or pool: moved to the nearest dry ground and put on it, or
+	// not laid. Every wild monster laid one at a time comes here: the director's ambushes, the roamers, the contracts, the stories, the giants,
+	// the cave guards, the quests, the scenery's; the places' guards in SpawnWildMonsters)
+	FVector Gr = Ground;
+	if (LavaAtCm29(Gr, 100.f))
+	{
+		if (!LavaClearCm29(Gr, 100.f)) return nullptr;
+		Gr.Z = WildGroundZ(FVector(Gr.X, Gr.Y, 0.f));
+	}
+	const FVector L(Gr.X, Gr.Y, Gr.Z + Def.CapsuleHalfHeight + 10.f);
 	FActorSpawnParameters Sp; Sp.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AdjustIfPossibleButAlwaysSpawn;
 	ARDMonster* M = GetWorld()->SpawnActor<ARDMonster>(ARDMonster::StaticClass(), FTransform(FRotator(0, Yaw, 0), L), Sp);
 	if (!M) return nullptr;

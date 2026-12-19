@@ -475,6 +475,10 @@ Every rule a switch on the generator ("Mistward2" category), on in Mistward and 
 - **The old number is the same blow with the switch at 0**: a blow of 20 on her passes her flat share and her other rules first, a hit on a monster its own factors; the step takes the switch-0 reading as its base and multiplies that, and checks the switch-0 multiplier is 1.
 - **Measure the case where an order matters**: fire terms of +60, +50 and -20 % read 6.0 with the weakness after the cap (20 x 0.25 x 1.2) and would read 5.0 summed first; a case where both orders agree shows nothing.
 
+## The list of 2026-12-17, PR 17: blunt weapons (`979 blunt`, `RD/RDList29w.cpp`, `868 blunt29`)
+
+- **Relaxing a chain's links leaves it long in a fast swing**: eight relaxations of the flail's links left a fast swing's chain 2.75 cm over its links' length (round h29h, `flail_no_stretch`). A last pass from the haft out puts each link at its length, each point moved along its own link so the swing's shape is kept; round i29h read no stretch.
+
 ## The list of 2026-12-17, PR 14: damage types (`979 spells,types`, `RD/RDDamage29.h`, `RD/RDList29m.cpp`, `868 types29`, `888 types29`)
 
 - **Every weapon fit strikes, the held things too**: rounds g29d and g29e found 147 item fits with no type: 132 shields', the torch's, the road flare's and the ankh's. Rules by a weapon's type and name took none of them; a shield held bashes, a torch and a flare burn, the ankh shines. A rule for "every weapon" is checked against every fit the game lays, by the game's own list (`GetTypes29Missing`).

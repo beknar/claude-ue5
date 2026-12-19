@@ -53,11 +53,13 @@
   "name": "Spell Tome", "rarity": 25
  },
  "breakdown": {
-  "_note": "a found weapon broken down at an anvil (the user's choice: by type): blades into steel and iron ingots and cured leather strips, bows into timber, glue and straw rope, crossbows into hardwood, steel and epoxy; each count is per_tier x the weapon's tier (the lowest tier its item is found in)",
+  "_note": "a found weapon broken down at an anvil (the user's choice: by type): blades into steel and iron ingots and cured leather strips, bows into timber, glue and straw rope, crossbows into hardwood, steel and epoxy; the list of 2026-12-17, PR 17: maces, hammers, mauls and flails into iron, a little steel and leather, staffs into timber (979 blunt puts these two rows on every map); each count is per_tier x the weapon's tier (the lowest tier its item is found in)",
   "types": [
    {"types": ["short blades", "short sword", "one handed sword", "curved and eastern sword", "two handed sword"], "gives": {"Steel Ingot": 2, "Iron Ingot": 3, "Cured Leather Strip": 2}},
    {"types": ["bow"], "gives": {"Timber": 3, "Glue": 2, "Straw Rope": 3}},
-   {"types": ["crossbow"], "gives": {"Hardwood": 3, "Steel Ingot": 2, "Epoxy": 2}}
+   {"types": ["crossbow"], "gives": {"Hardwood": 3, "Steel Ingot": 2, "Epoxy": 2}},
+   {"types": ["mace", "hammer", "maul", "flail"], "gives": {"Iron Ingot": 3, "Steel Ingot": 1, "Cured Leather Strip": 1}},
+   {"types": ["staff"], "gives": {"Timber": 3, "Glue": 1, "Straw Rope": 1}}
   ]
  },
  "start_room_armour": {

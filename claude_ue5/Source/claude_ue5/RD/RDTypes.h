@@ -511,6 +511,14 @@ struct FRDWeaponDef
 	/** the list of 2026-12-17, PR 14 (979 types): what its blows (or its bolts) deal: swords and axes slash, blades, spears, bows and
 	 *  crossbows pierce, clubs and fists blunt; a spell weapon its spell's (FRDSpellDef::DamageType comes first) */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) ERDDamageType DamageType = ERDDamageType::None;
+	/** the list of 2026-12-17, PR 17 (979 blunt, RDList29w.cpp): a flail. Mesh is its haft; its chain (FlailLinks29 links of
+	 *  FlailLink29, FlailPitch29 cm from one link's middle to the next's) hangs from FlailTip29 (the haft mesh's space) with its head
+	 *  (FlailHead29: its eye at its origin, the ball along +X) at the end, swung by URDFlail29Component (none: no flail) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) TObjectPtr<UStaticMesh> FlailHead29 = nullptr;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) TObjectPtr<UStaticMesh> FlailLink29 = nullptr;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) int32 FlailLinks29 = 0;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float FlailPitch29 = 0.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) FVector FlailTip29 = FVector::ZeroVector;
 };
 
 /** mistward_castle (docs/improvements2.txt): what a slash does with a hit, besides its bonus damage */
@@ -1395,6 +1403,9 @@ struct FRDItemDef
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) FName BuffKind = NAME_None;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) float BuffAmount = 0.f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) float BuffSeconds = 0.f;
+	/** the list of 2026-12-17, PR 17 (979 blunt): one of the blunt weapons the list added (and its quality bands' copies): with
+	 *  rd.Blunt29 0 its weight is 0 in every draw (ARDDungeonGenerator::ApplyBlunt29) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) bool bBlunt29 = false;
 };
 
 /** mistward_castle: the kinds of trap */

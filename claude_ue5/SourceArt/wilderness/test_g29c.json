@@ -1,0 +1,305 @@
+{
+ "tag": "g29c",
+ "plan": [
+  "marsh29",
+  "waterfx29"
+ ],
+ "level": "brokenspire",
+ "steps": [
+  {
+   "step": "marsh29",
+   "ok": true,
+   "sides": {
+    "1": {
+     "was": true,
+     "pool_sample": {
+      "water": 5.0,
+      "water_m": 570.72,
+      "h": 570.37,
+      "mud": 0.6
+     },
+     "floor_under_face_cm": 34.7,
+     "rim_ground28": "1|0.0000|0.9500|0.0000|2.33|0.0000|0.0000|0.0000|0|-1|0",
+     "rim_wet": 0.95,
+     "marsh_decals": 1,
+     "decals": 9,
+     "shot": "E:\\code\\claude-ue5\\claude_ue5\\Saved\\Screenshots\\WindowsEditor\\wd_g29c_marsh29_1.png",
+     "wade_depth_cm": 25.1,
+     "swim": "swim|0|None|115.7|0|353|0|0|2|67.3",
+     "swimming": false
+    },
+    "0": {
+     "was": true,
+     "pool_sample": {
+      "water": 0.0,
+      "water_m": 0.0,
+      "h": 570.82,
+      "mud": 0.19
+     },
+     "floor_under_face_cm": -10.1,
+     "rim_ground28": "1|0.0000|0.0000|0.0000|10.00|0.0000|0.0000|0.0000|0|-1|0",
+     "rim_wet": 0.0,
+     "marsh_decals": 0,
+     "decals": 1,
+     "shot": "E:\\code\\claude-ue5\\claude_ue5\\Saved\\Screenshots\\WindowsEditor\\wd_g29c_marsh29_0.png"
+    }
+   },
+   "level_marsh_decals": [
+    "marsh_wet29"
+   ],
+   "goto": "ok|marshes|22117|7638|23.40|1",
+   "marsh_at_m": [
+    22315,
+    8835
+   ],
+   "model": {
+    "world": [
+     1,
+     8
+    ],
+    "made": {
+     "samples": 11289.0,
+     "marsh": 11289.0,
+     "water": 0.3649,
+     "pools": 0.3649,
+     "wet": 0.5277,
+     "wet_mean": 0.2673,
+     "deepest_m": 0.49,
+     "walked_less_drawn_m": 0.0
+    },
+    "before": {
+     "samples": 11289.0,
+     "marsh": 11289.0,
+     "water": 0.0,
+     "pools": 0.0,
+     "wet": 0.0,
+     "wet_mean": 0.0,
+     "deepest_m": 0.0,
+     "walked_less_drawn_m": 0.102
+    }
+   },
+   "pool": {
+    "at_m": [
+     22303.0,
+     8837.9
+    ],
+    "depth_m": 0.36,
+    "face_z": 48321.0,
+    "stand_m": [
+     22332.1,
+     8830.7
+    ]
+   },
+   "rim_m": [
+    22330.2,
+    8831.2
+   ],
+   "world_as_made": true,
+   "failed": []
+  },
+  {
+   "step": "waterfx29",
+   "ok": true,
+   "sites": {
+    "fall": {
+     "find": "ok|25937.7|13626.5|2.73|0.0375|7.5|-0.632|-0.775|5.99",
+     "at_m": [
+      25937.7,
+      13626.5
+     ],
+     "stand_m": [
+      25934.5,
+      13606.8
+     ],
+     "count": 2,
+     "cand": 2,
+     "nearest_off_m": 0.1,
+     "yaw": 88.9,
+     "shot": true,
+     "boxes": 1,
+     "seen": {
+      "noise": 0.4,
+      "ab": 0.18,
+      "ad": 0.79,
+      "diff": 3.07,
+      "back": 2.88,
+      "seen": true,
+      "boxes": [
+       [
+        0.265,
+        0.283,
+        0.552,
+        0.677
+       ]
+      ],
+      "whole": {
+       "noise": 0.09,
+       "diff": 0.8
+      }
+     },
+     "count_off": 0
+    },
+    "stream": {
+     "find": "ok|40897.1|6507.8|0.81|0.0434|5.0|0.789|0.615|18.70",
+     "at_m": [
+      40897.1,
+      6507.8
+     ],
+     "stand_m": [
+      40904.6,
+      6526.3
+     ],
+     "count": 2,
+     "cand": 2,
+     "nearest_off_m": 0.1,
+     "yaw": -114.9,
+     "shot": true,
+     "boxes": 1,
+     "seen": {
+      "noise": 1.04,
+      "ab": 0.92,
+      "ad": 2.09,
+      "diff": 1.91,
+      "back": 1.89,
+      "seen": false,
+      "boxes": [
+       [
+        0.35,
+        0.339,
+        0.644,
+        0.449
+       ]
+      ],
+      "whole": {
+       "noise": 0.29,
+       "diff": 0.65
+      }
+     },
+     "count_off": 0
+    },
+    "steam": {
+     "find": "ok|58273.8|14348.1|46199|25.4|36.35",
+     "at_m": [
+      58273.8,
+      14348.1
+     ],
+     "stand_m": [
+      58299.8,
+      14348.1
+     ],
+     "count": 1,
+     "cand": 1,
+     "nearest_off_m": 0.1,
+     "yaw": -174.5,
+     "shot": true,
+     "boxes": 1,
+     "seen": {
+      "noise": 0.61,
+      "ab": 0.29,
+      "ad": 1.22,
+      "diff": 0.85,
+      "back": 1.28,
+      "seen": false,
+      "boxes": [
+       [
+        0.364,
+        0.233,
+        0.531,
+        0.457
+       ]
+      ],
+      "whole": {
+       "noise": 0.28,
+       "diff": 0.75
+      }
+     },
+     "count_off": 0
+    }
+   },
+   "not_shown": [
+    "stream_seen: the stream lives (count 2) but is not seen in its pictures",
+    "steam_seen: the steam lives (count 1) but is not seen in its pictures",
+    "monster and horse splashes: nothing drives a monster or the horse into the water in this step",
+    "fountains: the cities' fountains are in Vel Morrath and Heaven, not visited here"
+   ],
+   "sys": {
+    "splash": "/Game/NatureWaterFX/FX/NS_Impact_Medium.NS_Impact_Medium",
+    "splash_big": "/Game/NatureWaterFX/FX/NS_Impact_Large.NS_Impact_Large",
+    "wake": "/Game/NatureWaterFX/FX/NS_Wake_Small.NS_Wake_Small",
+    "wake_horse": "/Game/NatureWaterFX/FX/NS_Wake_Medium.NS_Wake_Medium",
+    "stream": "/Game/NatureWaterFX/FX/NS_Stream_Medium.NS_Stream_Medium",
+    "fall": "/Game/NatureWaterFX/FX/NS_Waterfall_Medium.NS_Waterfall_Medium",
+    "fall_big": "/Game/NatureWaterFX/FX/NS_Waterfall_Large.NS_Waterfall_Large",
+    "steam": "/Game/NatureWaterFX/FX/NS_Geyser_Small.NS_Geyser_Small",
+    "rain": "/Game/NatureWaterFX/FX/NS_Impact_Small.NS_Impact_Small",
+    "fountain": "/Game/NatureWaterFX/FX/NS_Fountain_1.NS_Fountain_1"
+   },
+   "switch": [
+    "1",
+    "1",
+    "1"
+   ],
+   "goto": "ok|marshes|22342|8831|0.01|1",
+   "pool_m": [
+    22303.6,
+    8836.7
+   ],
+   "sides": {
+    "1": {
+     "splash_made": 1,
+     "splash_off_m": 0.0,
+     "wake": {
+      "n": 1,
+      "off_m": 0.07,
+      "in_water": true
+     },
+     "made_wake": 1
+    },
+    "0": {
+     "splash_made": 0,
+     "splash_off_m": null,
+     "wake": {
+      "n": 0,
+      "off_m": null,
+      "in_water": true
+     },
+     "made_wake": 0
+    }
+   },
+   "rain": {
+    "count": 3,
+    "cand": 3,
+    "live": 3,
+    "on_water": 3,
+    "shot": true,
+    "count_off": 0
+   },
+   "failed": []
+  }
+ ],
+ "windows_hidden": "claude_ue5 - Unreal Editor, Message Log",
+ "square_dyn_res_found": 1,
+ "shots": [
+  "wd_g29c_marsh29_1.png",
+  "wd_g29c_marsh29_0.png",
+  "wd_g29c_waterfx29_rain.png",
+  "wd_g29c_waterfx29_fall.png",
+  "wd_g29c_waterfx29_fall_seen_a.png",
+  "wd_g29c_waterfx29_fall_seen_b.png",
+  "wd_g29c_waterfx29_fall_seen_off.png",
+  "wd_g29c_waterfx29_fall_seen_on.png",
+  "wd_g29c_waterfx29_stream.png",
+  "wd_g29c_waterfx29_stream_seen_a.png",
+  "wd_g29c_waterfx29_stream_seen_b.png",
+  "wd_g29c_waterfx29_stream_seen_off.png",
+  "wd_g29c_waterfx29_stream_seen_on.png",
+  "wd_g29c_waterfx29_steam.png",
+  "wd_g29c_waterfx29_steam_seen_a.png",
+  "wd_g29c_waterfx29_steam_seen_b.png",
+  "wd_g29c_waterfx29_steam_seen_off.png",
+  "wd_g29c_waterfx29_steam_seen_on.png"
+ ],
+ "error": null,
+ "saves_put_back": 1,
+ "windows_shown_again": 2
+}

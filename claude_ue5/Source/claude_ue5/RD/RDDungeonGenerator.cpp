@@ -1877,7 +1877,8 @@ void ARDDungeonGenerator::BeginPlay()
 	ApplyUpscaler31(Upscaler31(), false);          // (the user's of 2026-11-30: the Options page's Upscaler, every level)
 	ApplyBorderless20();                            // (the list of 2026-11-30: windowed fullscreen's chosen size, every level)
 	SessionSeed = FixedSessionSeed != 0 ? FixedSessionSeed : (int32)(FDateTime::Now().GetTicks() & 0x7fffffff);
-	if (bCave15) ApplyCave15();          // (the list of 2026-11-20's ninth phase: the tower's key and tier, before anything reads them)
+	ApplyBlunt29();          // (the list of 2026-12-17, PR 17: rd.Blunt29 0 draws none of the blunt weapons)
+	if (bCave15) ApplyCave15();         // (the list of 2026-11-20's ninth phase: the tower's key and tier, before anything reads them)
 	if (bTower24) ApplyTower24();          // (the list of 2026-11-22's phase 24: the skyscraper's seed, floors and name)
 	if (bRevealEffect && RevealPostMaterial)
 	{

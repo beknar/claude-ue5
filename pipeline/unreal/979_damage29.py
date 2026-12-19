@@ -29,6 +29,13 @@
   It writes each weapon's type into SourceArt/random_dungeon_magic5/weapons_table.json too ("damage_type", one line each), which
   855 reads (finish()).
 Each map's untyped leftovers are printed ("979 ... missing") as the game's GetTypes29Missing lists them.
+Run order:
+- run it after 910 and 905, and after 918 (918's spells3 gives every spell an element again: Gale and Mind Spike have none);
+- run it again, last, after any stage that writes a map's weapons, spells, items, arts or monsters anew: 855, 858, 872, 876, 880,
+  910, 918, 925, 928, 934 summons, 937 items, 938 items, 945 items, 945 level, 947 monsters, 951 giants, 935. Its types are copied
+  with the structs, so 935 (the caves copy brokenspire's monsters as text) and 910 (every dungeon's kinds on every map) carry them
+  once 979 has run before them; the monsters' chain is 979 types, then 910, 935 and 945 level.
+- the weapons' chain from the table: 979 types (the json), then 855, 858, 910, 905 and 945 items; then 979 again.
 - `resist` (PR 15, C++ RD/RDList29n.cpp: rd.Resist29, rd.Resist29Log): on every map of the game, the resistances:
   - the armour's: SourceArt/list29/armour_resist29.json (written with this stage's defaults when missing, else read): its kinds
     (plate, chain, scale, leather, padded: slash, pierce and blunt at the game's tier 1 and 30, a curve between) into the generator's
@@ -49,15 +56,26 @@ Each map's untyped leftovers are printed ("979 ... missing") as the game's GetTy
   It runs after 910 and 979 types (it reads the kinds' types 979 types wrote); run it again after any stage that writes a map's
   armour items or monster kinds anew (857, 910, 935, 945 items, 945 level, 947 monsters, 951 giants, 978 monsters). 910 and 935 copy
   the kinds' Resists29 with the structs once it has run before them.
-Run order:
-- run it after 910 and 905, and after 918 (918's spells3 gives every spell an element again: Gale and Mind Spike have none);
-- run it again, last, after any stage that writes a map's weapons, spells, items, arts or monsters anew: 855, 858, 872, 876, 880,
-  910, 918, 925, 928, 934 summons, 937 items, 938 items, 945 items, 945 level, 947 monsters, 951 giants, 935. Its types are copied
-  with the structs, so 935 (the caves copy brokenspire's monsters as text) and 910 (every dungeon's kinds on every map) carry them
-  once 979 has run before them; the monsters' chain is 979 types, then 910, 935 and 945 level.
-- the weapons' chain from the table: 979 types (the json), then 855, 858, 910, 905 and 945 items; then 979 again.
+- `blunt` (PR 17, C++ RD/RDList29w.cpp: rd.Blunt29, rd.Flail29): the weapons table's blunt rows (types mace, hammer, maul, flail,
+  staff; their heroes in each row's "who") on random_dungeonmagic_level5 and every map of the game, as SourceArt/list29/blunt29.json
+  says:
+  - its meshes: each gallery row's pack mesh (a skeletal one as 854's static copy, SM_W5_<key>), the two flails' haft, link and head
+    from blender_numpy/flail29.py's FBX into /Game/RandomDungeon/Blunt29 with three colours of the engine's basic shape material;
+    each measured on its own vertices as 854's (its frame: the hand `grip_share` up from the butt, x to the head) into
+    weapon_frames.json (kind "blunt", which 854 keeps); a handle under 792's 7.5 cm is said, one over it named;
+  - its items: a copy of its like (the Longsword for the one-handed kinds, the Plate Knight's Sword for the maul and the staffs, the
+    Dagger for the Rogue) with the row's numbers (855's damage, play rate and durability; on the game's maps 880's damage by the first
+    tier), the mesh put where the like's frame is in her hand, Blunt, the sound key Blunt, the reach of its kind, a flail's chain
+    (flail_head29, flail_link29, flail_links29, flail_pitch29, flail_tip29) and the flag blunt29 (rd.Blunt29 0 draws none); the
+    Mage's, the Summoner's and the Martial Artist's staffs' fits wait for their clips (PR 18) and are said so;
+  - the anvil's breakdowns of loot_table.json's blunt rows, the sound Player.Hit.Blunt (convert first: rdc_sound_prep.py
+    claude_ue5/SourceArt/list29/blunt29.json claude_ue5/SourceArt/list29/audio_blunt29), the rows' "damage_type" in the json.
+  Run order: blender -b -P pipeline/blender_numpy/flail29.py -- claude_ue5/SourceArt/list29/flail29 and rdc_sound_prep.py first; C++
+  first; 979 types, 855, then 979 blunt; then 858, 910, 905, 945 items and 979 types again (an earlier run's blunt items, their bands
+  too, are replaced: 910 makes the bands again). Never part of the default.
 C++ first (RDList29m.cpp: rd.Types29, rd.Types29Log; RDList29n.cpp: rd.Resist29, rd.Resist29Log).
-Args: [spells,types,resist] [<map> ...]   (no argument: spells,types on every map of the game; resist only when named)"""
+Args: [spells,types,resist,blunt] [<map> ...]   (no argument: spells,types on every map of the game; resist only when named; blunt's
+maps: random_dungeonmagic_level5 and the game's)"""
 import os, sys, json, re, gc, unreal
 MAPS = "/Game/RandomDungeon/Maps/"
 GAME_MAPS = ["brokenspire", "mistward_castle", "vel_morrath", "war_engine", "sewers", "kethrys_spire", "heaven_fortress", "caves", "martial_arts"]
@@ -66,7 +84,8 @@ SA = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".
 les = unreal.get_editor_subsystem(unreal.LevelEditorSubsystem); eas = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
 eal = unreal.EditorAssetLibrary
 ARGS = sys.argv[1:]
-PARTS = [p for a in ARGS if a not in GAME_MAPS for p in a.split(",") if p] or ["spells", "types"]
+LEVEL5 = "random_dungeonmagic_level5"          # (979 blunt: the weapons table's own level besides the game's maps)
+PARTS = [p for a in ARGS if a not in GAME_MAPS and a != LEVEL5 for p in a.split(",") if p] or ["spells", "types"]
 ONLY = [a for a in ARGS if a in GAME_MAPS] or GAME_MAPS
 REPORT = []
 TYPES = ["Slash", "Pierce", "Blunt", "Fire", "Cold", "Lightning", "Wind", "Shadow", "Necrotic", "Radiant", "Force", "Psychic"]
@@ -124,7 +143,7 @@ NAME_SLASH = {"sword", "shortsword", "longsword", "sabre", "saber", "axe", "clea
 # (a weapon's type, 854's table and the stages': short sword, one handed sword, two handed sword, curved and eastern sword, short
 # blades, bow, crossbow, ranged, unarmed; list 29's PR 17 the blunt types)
 TYPE_RULES = [(("sword", "axe", "sabre"), "Slash"), (("short blade", "dagger", "knife", "bow", "crossbow", "ranged", "spear"), "Pierce"),
-              (("unarmed", "club", "mace", "hammer", "flail", "staff", "blunt", "fist"), "Blunt")]
+              (("unarmed", "club", "mace", "hammer", "maul", "flail", "staff", "blunt", "fist"), "Blunt")]
 # (the Rogue's sixteen arts, rogue12.json: what their hits deal, or what the thing thrown would)
 ART_TYPES = {"Caltrops": "Pierce", "SmokeBomb": "Blunt", "Hamstring": "Slash", "MarkedForDeath": "Pierce", "GrapplingHook": "Pierce",
              "AcidFlask": "Necrotic", "RicochetBolt": "Pierce", "ShadowDouble": "Force", "NetShot": "Pierce", "FanOfKnives": "Pierce",
@@ -372,8 +391,9 @@ def menu_types():
     REPORT.append(f"979 types {MENU}: {counts}, no rule {unknown[:20]}")
 
 
-def write_table():
-    """each table weapon's type into weapons_table.json (one line each, its layout kept: the key added or replaced at the line's end)"""
+def write_table(only=None):
+    """each table weapon's type into weapons_table.json (one line each, its layout kept: the key added or replaced at the line's end);
+    only: those names alone (979 blunt: its rows)"""
     p = os.path.join(SA, "random_dungeon_magic5", "weapons_table.json")
     raw = open(p, "rb").read().decode("utf-8"); nl = "\r\n" if "\r\n" in raw else "\n"
     lines = raw.split(nl); n = 0; left = []
@@ -381,6 +401,7 @@ def write_table():
         m = re.match(r'^(\s*\{"name":\s*"([^"]+)".*?)(,\s*"damage_type":\s*"[A-Za-z]+")?\}(,?)\s*$', l)
         if not m: continue
         nm = m.group(2)
+        if only is not None and nm not in only: continue
         t = TABLE_TYPES.get(nm)
         if t is None:
             # (the table's own rule when no map had it: its name and type)
@@ -660,6 +681,254 @@ def write_monres():
                   f"{len(now_c)} contracts updated, {len(c_kept)} kept, {len(contracts)} in all")
 
 
+# ---------------------------------------------------------------- blunt: the list of 2026-12-17, PR 17
+BLUNT_TYPES = ("mace", "hammer", "maul", "flail", "staff")
+BLUNT_ONLY = [a for a in ARGS if a in GAME_MAPS or a == LEVEL5] or [LEVEL5] + GAME_MAPS
+WT_PATH = os.path.join(SA, "random_dungeon_magic5", "weapons_table.json")
+FRAMES_PATH = os.path.join(SA, "random_dungeon_magic5", "weapon_frames.json")
+ML = unreal.MathLibrary
+
+
+def bkey(name): return "".join(c for c in name.title() if c.isalnum())          # (854's key)
+
+
+def w854():
+    """854's measuring functions (pca, verts, static_copy and the vector helpers), its module's definitions only (945's way)"""
+    src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "854_rdm5_weapons_meshes.py"), encoding="utf-8").read()
+    ns = {"__name__": "w854"}
+    exec(src[:src.index("\nres = {")], ns)
+    return ns
+
+
+def blunt_frame(ns, P, share):
+    """a blunt weapon's frame as 854's are read (its mesh's space, cm): the long axis the vertices' principal one; the head the end
+    wider over its last 10 cm; the origin where the hand closes, `share` of the length up from the other end (the butt), on the handle's
+    middle line there; x toward the head, y the head's spread across the axis (a hammer's face to its back), z square to both. Also the
+    handle's two sizes across at the hand (792's rule: a handle is under 7.5 cm and not flat)"""
+    c, (a, b, z) = ns["pca"](P)
+    dot, sub, add, mul, norm, cross = ns["dot"], ns["sub"], ns["add"], ns["mul"], ns["norm"], ns["cross"]
+    t = [dot(sub(q, c), a) for q in P]; t0, t1 = min(t), max(t)
+    def width(lo, hi):
+        Q = [q for q, tt in zip(P, t) if lo <= tt <= hi]
+        if len(Q) < 2: return 0.0
+        return max(max(dot(sub(q, c), b) for q in Q) - min(dot(sub(q, c), b) for q in Q), max(dot(sub(q, c), z) for q in Q) - min(dot(sub(q, c), z) for q in Q))
+    head_hi = width(t1 - 10.0, t1) >= width(t0, t0 + 10.0)
+    X = a if head_hi else mul(a, -1.0)
+    L = t1 - t0
+    tg = t0 + share * L if head_hi else t1 - share * L
+    near = [q for q, tt in zip(P, t) if abs(tt - tg) < 2.0] or P
+    ctr = ns["mean"](near)
+    origin = add(c, add(mul(a, tg), add(mul(b, dot(sub(ctr, c), b)), mul(z, dot(sub(ctr, c), z)))))
+    sizes = [max(dot(sub(q, c), b) for q in near) - min(dot(sub(q, c), b) for q in near), max(dot(sub(q, c), z) for q in near) - min(dot(sub(q, c), z) for q in near)]
+    H = [sub(q, c) for q, tt in zip(P, t) if (tt > t1 - 12.0 if head_hi else tt < t0 + 12.0)]
+    Hc = [sub(h, mul(a, dot(h, a))) for h in H]
+    _, (hb, _, _) = ns["pca"]([tuple(h) for h in Hc]) if len(Hc) >= 3 else (None, (b, None, None))
+    Y = norm(sub(hb, mul(X, dot(hb, X)))); Z = norm(cross(X, Y)); Y = norm(cross(Z, X))
+    return {"origin": origin, "x": X, "y": Y, "z": Z, "length": L, "handle_size": sizes, "grip_share": share}
+
+
+def handle_at(ns, P, origin, X):
+    """the handle's sizes across at origin along X (a flail's haft, its frame known)"""
+    dot, sub, cross, norm = ns["dot"], ns["sub"], ns["cross"], ns["norm"]
+    Y = norm(cross(X, (1.0, 0.0, 0.0) if abs(X[0]) < 0.9 else (0.0, 1.0, 0.0))); Z = norm(cross(X, Y))
+    near = [q for q in P if abs(dot(sub(q, origin), X)) < 2.0] or P
+    return [max(dot(sub(q, origin), Y) for q in near) - min(dot(sub(q, origin), Y) for q in near), max(dot(sub(q, origin), Z) for q in near) - min(dot(sub(q, origin), Z) for q in near)]
+
+
+def frame_tf(fr):
+    """a frame (origin, x, y) as a transform from the frame's space into the mesh's (945's)"""
+    return unreal.Transform(unreal.Vector(*fr["origin"]), ML.make_rot_from_xy(unreal.Vector(*fr["x"]), unreal.Vector(*fr["y"])), unreal.Vector(1, 1, 1))
+
+
+def rnd(v): return [round(x, 3) for x in v] if isinstance(v, (list, tuple)) else (round(v, 3) if isinstance(v, float) else v)
+
+
+def blunt_assets(B, rows):
+    """the flails' meshes (flail29.py's FBX) and their materials, the two skeletal meshes' static copies, every row's mesh and frame (kind
+    "blunt" in weapon_frames.json, keyed as 854's); {name: (mesh, frame)} and the rows whose mesh was not found"""
+    dest = B["dest"]
+    if not eal.does_directory_exist(dest): eal.make_directory(dest)
+    at = unreal.AssetToolsHelpers.get_asset_tools()
+    FJ = json.load(open(os.path.join(SA, "list29", "flail29.json"), encoding="utf-8"))
+    fdir = os.path.join(SA, "list29", "flail29")
+    # (the materials: the engine's basic shape material in three colours)
+    base = unreal.load_asset("/Engine/BasicShapes/BasicShapeMaterial")
+    mics = {}
+    for mn, col in B["colours"].items():
+        nm = "MI" + mn[1:]; p = f"{dest}/{nm}"
+        mi = unreal.load_asset(p) if eal.does_asset_exist(p) else at.create_asset(nm, dest, unreal.MaterialInstanceConstant, unreal.MaterialInstanceConstantFactoryNew())
+        unreal.MaterialEditingLibrary.set_material_instance_parent(mi, base)
+        unreal.MaterialEditingLibrary.set_material_instance_vector_parameter_value(mi, "Color", unreal.LinearColor(col[0], col[1], col[2], 1.0))
+        eal.save_loaded_asset(mi, False); mics[mn.split("_")[-1]] = mi
+    flails = {}
+    for design, d in FJ["designs"].items():
+        got = {}
+        for part in ("handle", "link", "head"):
+            f = os.path.join(fdir, d[part] + ".fbx")
+            assert os.path.exists(f), f"979 blunt: no {f}: run blender -b -P pipeline/blender_numpy/flail29.py -- claude_ue5/SourceArt/list29/flail29 first"
+            t = unreal.AssetImportTask(); t.set_editor_property("filename", f); t.set_editor_property("destination_path", dest)
+            t.set_editor_property("destination_name", d[part]); t.set_editor_property("replace_existing", True)
+            t.set_editor_property("automated", True); t.set_editor_property("save", False)
+            at.import_asset_tasks([t])
+            sm = unreal.load_asset(f"{dest}/{d[part]}")
+            assert isinstance(sm, unreal.StaticMesh), f"979 blunt: {d[part]} not imported as a static mesh"
+            for i, s in enumerate(sm.get_editor_property("static_materials")):
+                sl = str(s.get_editor_property("material_slot_name"))
+                sm.set_material(i, mics["Wood"] if "Wood" in sl else mics["Leather"] if "Leather" in sl else mics["Iron"])
+            eal.save_loaded_asset(sm, False); got[part] = sm
+        flails[design] = (got, d)
+    ns = w854(); out = {}; missing = []
+    frames = json.load(open(FRAMES_PATH, encoding="utf-8")) if os.path.exists(FRAMES_PATH) else {"_note": "", "weapons": {}}
+    for w in rows:
+        k = bkey(w["name"])
+        if w["type"] == "flail":
+            got, d = flails[w["flail"]]; mesh = got["handle"]
+            P = ns["verts"](mesh)
+            fr = {"origin": tuple(d["grip"]), "x": tuple(d["grip_x"]), "y": tuple(d["grip_y"]), "length": d["haft_cm"], "grip_share": None}
+            fr["z"] = ns["norm"](ns["cross"](fr["x"], fr["y"])); fr["handle_size"] = handle_at(ns, P, fr["origin"], fr["x"])
+            fr["flail"] = {"head": got["head"].get_path_name().split(".")[0], "link": got["link"].get_path_name().split(".")[0], "links": d["links"],
+                           "pitch": d["pitch_cm"], "tip": d["tip"]}
+            path = mesh.get_path_name().split(".")[0]
+        else:
+            o = OBJ.get(w.get("gallery"))
+            if not o: missing.append(f"{w['name']}: no gallery entry {w.get('gallery')}"); continue
+            path = o["meshes"][0].split(".")[0]
+            if not eal.does_asset_exist(path): missing.append(f"{w['name']}: no mesh {path}"); continue
+            if "/SK_" in path: path = ns["static_copy"](path, k)
+            mesh = unreal.load_asset(path)
+            if not isinstance(mesh, unreal.StaticMesh): missing.append(f"{w['name']}: {path} not a static mesh"); continue
+            P = ns["verts"](mesh)
+            fr = blunt_frame(ns, P, float(B["grip_share"][w["type"]]))
+        rec = {"mesh": path, "verts": len(P), "kind": "blunt", "type": w["type"]}
+        for kk, v in fr.items(): rec[kk] = rnd(v)
+        frames["weapons"][k] = rec; out[w["name"]] = (mesh, rec)
+        hs = rec.get("handle_size") or [0, 0]
+        REPORT.append(f"979 blunt frame {w['name']:26s} {w['type']:6s} {len(P):6d} verts, {rec['length']:.0f} cm | origin {rnd(list(fr['origin']))} x {rnd(list(fr['x']))} "
+                      f"y {rnd(list(fr['y']))} | the handle at the hand {hs[0]:.1f} x {hs[1]:.1f} cm" + (" (NOT a handle by 792's rule)" if max(hs) >= 7.5 else ""))
+    json.dump(frames, open(FRAMES_PATH, "w", encoding="utf-8"), indent=1)
+    return out, missing
+
+
+def blunt_sound(B):
+    """Player.Hit.Blunt's files (rdc_sound_prep.py's conversion of SourceArt/list29/blunt29.json) imported once (934's way)"""
+    aud = os.path.join(SA, "list29", "audio_blunt29"); idx = os.path.join(aud, "index.json")
+    assert os.path.exists(idx), "979 blunt: run rdc_sound_prep.py claude_ue5/SourceArt/list29/blunt29.json claude_ue5/SourceArt/list29/audio_blunt29 first"
+    I = json.load(open(idx, encoding="utf-8")); dest = B["audio_dest"]
+    if not eal.does_directory_exist(dest): eal.make_directory(dest)
+    at = unreal.AssetToolsHelpers.get_asset_tools(); made = {}
+    for key, spec in B["sets"].items():
+        waves = []
+        for f in I.get(key, {}).get("files", []):
+            t = unreal.AssetImportTask(); t.set_editor_property("filename", os.path.join(aud, f)); t.set_editor_property("destination_path", dest)
+            t.set_editor_property("destination_name", "SW_" + f[:-4]); t.set_editor_property("replace_existing", True); t.set_editor_property("automated", True)
+            at.import_asset_tasks([t])
+            w = unreal.load_asset(f"{dest}/SW_{f[:-4]}")
+            if w: w.set_editor_property("looping", False); eal.save_loaded_asset(w, False); waves.append(w)
+        assert waves, f"979 blunt: no files for {key}"
+        s = unreal.RDSoundSet(); s.set_editor_property("sounds", waves)
+        s.set_editor_property("volume", float(spec.get("volume", 1.0))); s.set_editor_property("pitch_variation", float(spec.get("pitch_var", 0.05)))
+        s.set_editor_property("inner_radius", float(spec.get("inner", 200.0))); s.set_editor_property("falloff_distance", float(spec.get("falloff", 2500.0)))
+        s.set_editor_property("b2d", bool(spec.get("flat", False)))
+        made[key] = s
+        REPORT.append(f"979 blunt sound {key}: {len(waves)} files")
+    return made
+
+
+def play_rate(wd, speed):
+    """855's: the clips' mean part played over the table's cycle (1.6 s at speed 1 to 0.55 s at 10)"""
+    starts = list(wd.attack_starts) or [0.0] * len(wd.attacks); ends = list(wd.attack_ends)
+    seg = [(ends[i] if i < len(ends) and ends[i] > 0 else unreal.AnimationLibrary.get_sequence_length(wd.attacks[i])) - (starts[i] if i < len(starts) else 0.0)
+           for i in range(len(wd.attacks))]
+    if not seg: return float(wd.play_rate)
+    return max(0.35, min(2.6, (sum(seg) / len(seg)) / (1.6 - (speed - 1) * 1.05 / 9.0)))
+
+
+def blunt_items(B, rows, assets, sounds, LT, WP, m):
+    """one map's blunt weapons (their quality bands are 910's): each a copy of its like item with the row's numbers and fits"""
+    def go(g):
+        names = {w["name"] for w in rows}
+        its = [it for it in g.get_editor_property("items") if not it.get_editor_property("blunt29") and str(it.get_editor_property("name")) not in names]
+        by = {str(it.get_editor_property("name")): it for it in its}
+        made, miss, fits_n, deferred = [], [], 0, set()
+        frames = json.load(open(FRAMES_PATH, encoding="utf-8"))["weapons"]
+        for w in rows:
+            if w["name"] not in assets: miss.append(f"{w['name']}: no mesh"); continue
+            mesh, fr_new = assets[w["name"]]
+            hand = "one_handed" if w["type"] in B["one_handed"] else "two_handed"
+            t1 = max(1, min(min(w["tiers"]), len(WP) if WP else 5))
+            fits = []; like_item = None
+            for hero in w.get("who", ["Warrior", "Warlock"]):
+                ln = B["likes"][hand].get(hero)
+                if not ln: deferred.add(hero); continue
+                like = by.get(ln)
+                if like is None: miss.append(f"{w['name']}: no {ln} on the map for {hero}"); continue
+                lf = next((f for f in like.get_editor_property("weapon_fits") if str(f.get_editor_property("hero")) == hero), None)
+                fr_like = frames.get(bkey(ln))
+                if lf is None or fr_like is None: miss.append(f"{w['name']}: {ln} has no fit of {hero} or no frame"); continue
+                like_item = like_item or like
+                wd = unreal.RDWeaponDef(); wd.import_text(lf.get_editor_property("weapon").export_text())
+                # (the new mesh's frame where the like's was in her hand: grip' = inverse(F') x F x grip, 945's)
+                g1 = ML.compose_transforms(ML.compose_transforms(ML.invert_transform(frame_tf(fr_new)), frame_tf(fr_like)), wd.get_editor_property("grip"))
+                wd.set_editor_property("mesh", mesh); wd.set_editor_property("grip", g1)
+                if hero == "Rogue" or hand == "two_handed": wd.set_editor_property("off_hand_mesh", None)
+                base = 8.0 + 3.0 * w["damage"]
+                for fld, v in (("name", w["name"]), ("item", w["name"]), ("damage", float(round(base * WP[t1 - 1])) if WP else base),
+                               ("play_rate", play_rate(wd, w["speed"])), ("durability", float(w["durability"])), ("speed_rating", int(w["speed"])),
+                               ("damage_rating", int(w["damage"])), ("weapon_type", w["type"]), ("sound_key", B["sound_key"]), ("mana_cost", 0.0),
+                               ("alongside", False), ("icon", "None"), ("holster_bone", "None"), ("off_hand_holster_bone", "None"), ("slash", "None"),
+                               ("damage_type", unreal.RDDamageType.BLUNT)):
+                    wd.set_editor_property(fld, v)
+                r_ = B["reach"]["Rogue"] if hero == "Rogue" else B["reach"][w["type"]]
+                wd.set_editor_property("reach", float(r_[0])); wd.set_editor_property("arc", float(r_[1]))
+                fl = fr_new.get("flail")
+                if fl:
+                    wd.set_editor_property("flail_head29", unreal.load_asset(fl["head"])); wd.set_editor_property("flail_link29", unreal.load_asset(fl["link"]))
+                    wd.set_editor_property("flail_links29", int(fl["links"])); wd.set_editor_property("flail_pitch29", float(fl["pitch"]))
+                    wd.set_editor_property("flail_tip29", unreal.Vector(*fl["tip"]))
+                f = unreal.RDWeaponFit(); f.set_editor_property("hero", hero); f.set_editor_property("weapon", wd); fits.append(f)
+            if not fits: miss.append(f"{w['name']}: no fit"); continue
+            it = unreal.RDItemDef(); it.import_text(like_item.export_text())
+            for fld, v in (("name", w["name"]), ("kind", unreal.RDItemKind.WEAPON), ("amount", float(w["durability"])), ("weight", float(w["rarity"])),
+                           ("tiers", list(w["tiers"])), ("looks", f"{w['type']}  ·  speed {w['speed']} / 10  ·  damage {w['damage']} / 10"),
+                           ("weapon_fits", fits), ("weapon_type", w["type"]), ("icon", "None"), ("blunt29", True)):
+                it.set_editor_property(fld, v)
+            if float(like_item.get_editor_property("durability")) > 0: it.set_editor_property("durability", float(w["durability"]))
+            its.append(it); made.append(w["name"]); fits_n += len(fits)
+        g.set_editor_property("items", its)
+        # (breaking them down: the blunt rows of loot_table.json's breakdowns, an earlier run's taken off)
+        bds = [b for b in g.get_editor_property("breakdowns") if not set(str(x) for x in b.get_editor_property("types")) & set(BLUNT_TYPES)]
+        nb = 0
+        for b in LT["breakdown"]["types"]:
+            if not set(b["types"]) & set(BLUNT_TYPES): continue
+            bd = unreal.RDBreakdown(); bd.set_editor_property("types", list(b["types"])); bd.set_editor_property("gives", list(b["gives"].keys()))
+            bd.set_editor_property("per_tier", [int(v) for v in b["gives"].values()]); bds.append(bd); nb += 1
+        g.set_editor_property("breakdowns", bds)
+        snd = g.get_editor_property("sounds")
+        for key, s in sounds.items(): snd[unreal.Name(key)] = s
+        g.set_editor_property("sounds", snd)
+        for n in made: TABLE_TYPES[n] = "Blunt"
+        return (f"{len(made)} weapons ({fits_n} fits), breakdowns {nb}, sound {list(sounds)}" + (f", fits deferred to PR 18 for {sorted(deferred)}" if deferred else "")
+                + (f", MISSING {miss}" if miss else ""))
+    return go
+
+
+def blunt():
+    B = json.load(open(os.path.join(SA, "list29", "blunt29.json"), encoding="utf-8"))
+    WTJ = json.load(open(WT_PATH, encoding="utf-8"))
+    rows = [w for w in WTJ["weapons"] if w["type"] in BLUNT_TYPES]
+    LT = json.load(open(os.path.join(SA, "random_dungeon_magic5", "loot_table.json"), encoding="utf-8"))
+    WP = json.load(open(os.path.join(SA, "mistward", "balance6.json"), encoding="utf-8"))["weapon_tier_power"]
+    assets, missing = blunt_assets(B, rows)
+    if missing: REPORT.append(f"979 blunt MESHES NOT FOUND: {missing}")
+    sounds = blunt_sound(B)
+    for m in BLUNT_ONLY:
+        # (level 5's found weapons are 855's plain table numbers; the game's maps take 880's damage by the first tier)
+        each(blunt_items(B, rows, assets, sounds, LT, None if m == LEVEL5 else WP, m), "blunt", [m])
+    write_table(only={w["name"] for w in rows})
+
+
+OBJ = {o["id"]: o for o in json.load(open(os.path.join(SA, "object_gallery", "objects.json"), encoding="utf-8"))["objects"]} if "blunt" in PARTS else {}
+
 if "spells" in PARTS: each(add_spells, "spells", ONLY)
 if "types" in PARTS:
     each(types, "types", ONLY)
@@ -671,6 +940,9 @@ if "resist" in PARTS:
     each(resist, "resist", ONLY)
     write_monres()
     REPORT.append(f"979 resist: {'FAILED ' + str(RES_FAIL[:30]) if RES_FAIL else 'no share over 75 %, no weakness over 50 %'}")
+    les.load_level(MAPS + "mistward_castle", unsaved_changes_policy=unreal.LevelEditorUnsavedChangesPolicy.DISCARD)
+if "blunt" in PARTS:
+    blunt()
     les.load_level(MAPS + "mistward_castle", unsaved_changes_policy=unreal.LevelEditorUnsavedChangesPolicy.DISCARD)
 for r in REPORT: print(r)
 del REPORT

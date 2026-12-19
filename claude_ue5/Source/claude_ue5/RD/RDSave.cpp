@@ -6,6 +6,7 @@
 #include "RD/RDGameInstance.h"
 #include "RD/RDCombat.h"
 #include "RD/RDSection.h"
+#include "RD/RDWild.h"
 #include "Kismet/GameplayStatics.h"
 #include "Serialization/MemoryWriter.h"
 #include "Serialization/MemoryReader.h"
@@ -89,8 +90,9 @@ bool ARDDungeonGenerator::SaveGameNow(const FString& Slot, const FString& Why, c
 	// (the list of 2026-11-16: the world it was made in; an older world's give-back still waiting (loaded in the castle, saved there)
 	// done first, so what is written is whole (PR #89's review))
 	if (GI->bOldWorld) GiveBackWildQuests14();
-	// (the list of 2026-12-14, PR 4: a test's older world's save (SetSaveWorldVersion28), else the world's own)
-	Sv->WorldVer = SaveWorldVersion28 > 0 ? SaveWorldVersion28 : URDSaveGame::WorldVersion;
+	// (the list of 2026-12-14, PR 4: a test's older world's save (SetSaveWorldVersion28), else the world's own: the list of 2026-12-17, PR 11's
+	// review, 8 with the marshes' pools and 7 without them, as the world was made)
+	Sv->WorldVer = SaveWorldVersion28 > 0 ? SaveWorldVersion28 : WildWorldVersion29();
 	RDSerializeGame(GI, Sv->Game, false);
 	// (the game goes on as it was)
 	GI->HerPiles = Piles; GI->TownLooted = Looted; GI->GuardsDead = Guards; GI->TownStore = Store; GI->CurrentTown = Current;
@@ -181,7 +183,9 @@ bool URDSaveGame::LoadAndOpen(UObject* Ctx, const FString& Slot)
 	// (the list of 2026-11-16's eleventh phase: a save of an older world (the continent at 300 km, its places' ids by its old frame):
 	// its wild state dropped; made in the wilds' level, she wakes in Brokenspire's square (TickTown with nothing to arrive by))
 	GI->bOldWorld = false;          // (a flag left from an earlier load is no business of this one: PR #89's review)
-	if (Sv->WorldVer < WorldVersion)
+	// (the list of 2026-12-17, PR 11's review: the world she comes back to is made by rd.Marsh29 now; a save of another world's version, older
+	// or with the pools the other way, drops its wild state)
+	if (Sv->WorldVer != WorldVersionFor29(RDWildMarsh29Switch() != 0, RDLava29Switch() != 0))
 	{
 		DropOldWorld(GI, Sv->WorldVer);
 		if (Sv->bInTown) { GI->Arrive.Reset(); GI->bLoadPending = false; }

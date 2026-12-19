@@ -26,4 +26,8 @@ public:
 	/** (2026-12-10) how many asset compiles (meshes, textures, skinned assets...) are left: while any is, UE 5.9's editor ticks no play world
 	 * (FAssetCompilingManager holds Slate's responsive mode), so play stands still; settle_play.py waits for 0 */
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|Editor") static int32 AssetCompilesLeft();
+	/** (the list of 2026-12-17, PR 6, the review of PR #285) every shader and asset compile finished before it returns (the shader compiling
+	 *  manager's and the asset compiling manager's FinishAllCompilation, their results taken in): a stage that draws a material it has just
+	 *  compiled (887 edge29) draws its own shaders, not the default material's. Returns how many asset compiles were left before */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|Editor") static int32 FinishAssetCompiles();
 };
