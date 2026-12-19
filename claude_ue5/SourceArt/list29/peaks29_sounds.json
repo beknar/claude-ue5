@@ -1,0 +1,13 @@
+{
+  "comment": "The list of 2026-12-17's PR 12 (978 peaks, RD/RDList29k.cpp): the gusts heard on the peaks, brokenspire's Env.Gust29 (rdc_sound_prep.py's manifest). The library has no short wind gust: its gust files are loops of steady wind (measured 2026-12-18 in 0.25 s windows: The Sound Guild's mountain wind 33.8 s within 2.2 dB, no swell 3 dB over its 8 s round; Stormwave's icy mountain wind 18.6 s within 2.5 dB; Quest Game's forest gusts 79 s within 4.4 dB, its trees' rustle 9 % of its power over 2 kHz), or designed spell whooshes (Elemental Spells' Wind_Whoosh, 1.8 and 2.0 s). Each gust is cut out of The Sound Guild's mountain wind (no trees, 0 % over 2 kHz: the open high ground's) at three places, 5 s long, faded in over 1.6 s and out over 2.4 s: the swell and fall of a gust. Converted into SourceArt/list29/audio_peaks29/ (ignored), imported by 978 peaks; the set's volume 1: the game's PeaksGustVolume29 (0.8, times 0.6 to 1.2 by the wind) sets it.",
+  "maps": ["brokenspire"],
+  "root": "I:/game assets",
+  "packs": {"guild": "complete rpg creator bundle/ambience sounds pack/The_Sound_Guild_Ambience_Sounds/WAV - 44100 Hz - 16 Bit"},
+  "sets": {
+    "Env.Gust29": {"from": [["guild", "Ambience_Wind_Mountain_Loop\\.wav$", 2.0],
+                            ["guild", "Ambience_Wind_Mountain_Loop\\.wav$", 11.0],
+                            ["guild", "Ambience_Wind_Mountain_Loop\\.wav$", 21.0]],
+                   "cut": [0.0, 5.0], "trim": false, "fade": [1.6, 2.4], "level": -20, "volume": 1.0, "pitch_var": 0.1,
+                   "inner": 800, "falloff": 6000, "flat": false}
+  }
+}

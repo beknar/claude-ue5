@@ -57,6 +57,7 @@ FName ARDDungeonGenerator::RecipeOfTier14(int32 GameTier, FRandomStream& R) cons
 	auto Ok = [this, GameTier](const FRDItemDef& It)
 	{
 		if (It.Kind != ERDItemKind::Recipe || CaveItems16.Contains(It.Name)) return false;
+		if (IsPotionDef29(It.Name)) return false;          // (the list of 2026-12-17, PR 22: the wards' recipes are drawn in the wilds alone, on their own stream)
 		int32 Lo = MAX_int32; for (const int32 T : It.Tiers) Lo = FMath::Min(Lo, T);
 		return It.Tiers.Num() == 0 || Lo <= GameTier;
 	};
@@ -115,6 +116,7 @@ FString URDCombatComponent::EffectWords15(const FEffect& E, float MaxHealth, boo
 	case ERDItemKind::Darksight: return bChip ? FString::Printf(TEXT("DARKSIGHT %.0fm  %.0fs"), E.Amount, L) : FString::Printf(TEXT("Darksight: you see %.0f m without a torch: %.0f s left"), E.Amount, L);
 	case ERDItemKind::PoisonGuard: return bChip ? FString::Printf(TEXT("ANTIVENOM %.0f%%  %.0fs"), P, L) : FString::Printf(TEXT("Poison hurts you %.0f%% less: %.0f s left"), P, L);
 	case ERDItemKind::LampOil: return bChip ? FString::Printf(TEXT("OIL x%.0f  %.0fs"), 1.f + E.Amount, L) : FString::Printf(TEXT("Oiled: your torch and ankh burn %.0f times as long: %.0f s left"), 1.f + E.Amount, L);
+	case ERDItemKind::Resist29: return ARDDungeonGenerator::PotionEffectWords29(E.Item, E.Left, bChip);          // (the list of 2026-12-17, PR 22)
 	default: return bChip ? FString::Printf(TEXT("REGEN +%.1f/s  %.0fs"), E.Amount * MaxHealth, L) : FString::Printf(TEXT("Regenerating %.1f HP/s: %.0f s left"), E.Amount * MaxHealth, L);
 	}
 }
@@ -127,6 +129,7 @@ FName URDCombatComponent::EffectIcon15(const FEffect& E) const
 	case ERDItemKind::Speed: return TEXT("chip_speed");
 	case ERDItemKind::Armour: return TEXT("elixir_ironhide");
 	case ERDItemKind::Weapon: return TEXT("elixir_might");
+	case ERDItemKind::Resist29: return Generator ? Generator->PotionIcon29(E.Item) : FName(TEXT("chip_regen"));          // (the list of 2026-12-17, PR 22: its first type's bottle)
 	case ERDItemKind::Warmth: case ERDItemKind::Cooling: case ERDItemKind::Darksight: case ERDItemKind::PoisonGuard: case ERDItemKind::LampOil:
 		if (Generator) { const int32 Ix = Generator->FindItem(E.Item); if (Ix >= 0 && !Generator->Items[Ix].Icon.IsNone()) return Generator->Items[Ix].Icon; }
 		return TEXT("chip_regen");

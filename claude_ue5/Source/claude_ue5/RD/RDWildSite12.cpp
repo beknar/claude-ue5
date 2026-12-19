@@ -123,6 +123,7 @@ void ARDDungeonGenerator::LayWildSite(ARDWildChunk* C, const FRDWildPlace& P)
 	WildSitesLaid.RemoveAll([&](const FRuinLaid& X) { return X.Id == P.Id; });
 	WildSitesLaid.Add(Rec);
 	QuestSiteLaid(P);          // (its quest's giver, RDWildQuest12.cpp)
+	LayMech29(C, P, K.Name, Rec);          // (the list of 2026-12-17, PR 20: its kind's special mechanic, after every draw of the structure's own streams (RDList29p.cpp))
 	UE_LOG(LogRDSite12, Log, TEXT("RDSITE %s (%s): %d pieces, %d containers, %d prisoners, %d traps at (%.0f, %.0f)"), *P.Name, *K.Name.ToString(), Rec.Pieces, Rec.Boxes, K.Prisoners, K.Traps, P.At.X, P.At.Y);
 }
 

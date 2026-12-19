@@ -41,9 +41,26 @@ Steps:
   maptp29 (2026-12-17, PR 5: RD/RDList29d.cpp, rd.MapAnyTp29) rd.MapTeleport to every mark the wilds' map draws: rd.Pois' towers,
           lookouts and waystones, rd.GoToPoi "Broken Tower"; the tower's mark named and clicked from 2 km (by its foot, outside it),
           the old rule refused; each other kind of mark clicked (within 30 m, dry, on the ground); the bare ground once revealed
+  lever29 (2026-12-17, PR 20: 978 mechanics, RD/RDList29p.cpp, rd.Mechanics29) a structure's lever puzzle: F at the caged chest
+          refused, a lever out of order a dart and every lever thrown back, the levers in their marks' order the cage lifted, the
+          chest opened; with rd.Mechanics29 0 none laid
+  gauntlet29 (PR 20) a structure's trap gauntlet seen: each trap pictured from the lane's start by day and at night, unsprung twice
+          and sprung, its projected box changed and its meshes outlined, ring and light shown; walked, each springs; stood on, a hurt
+  waves29 (PR 20) a structure's ward: three waves, each larger, the ward held, the chest held then opened
+  climb29 (PR 20) a structure's climb walked and jumped ledge by ledge to the chest on its pillar, no teleport (speed and rise per
+          frame), the chest opened at the top
+  escape29 (PR 20) a structure's timed escape, a collapse and a flood: the chest opened starts it, rocks or water, out in time along
+          the lights; begun again with 5 s and stayed, hurt every second, then out late
   placeloot29 (2026-12-17, PR 19: 978 placeloot, RD/RDList29o.cpp, rd.PlaceLoot29) loot tied to each place: a batch of nine of the
           54 kinds (placeloot29=<1..6>, or =<kind>+<kind>): each line rolled 300 times, the nearest place's chest opened with the switch
           on (every thing given on its list), a second chest with it off (on the old string)
+  potions29 (2026-12-17, PR 22: 979 potions, RD/RDList29s.cpp, rd.Potions29) resistance potions: the volcanoes' finds carry fire, an
+          untagged type in 3 biomes, tier 25's and 10,000 rolls in range, Twin and Volatile Wards brewed through Craft, drunk against
+          a fire and a cold blow, rd.Potions29 0's old numbers, 200 dungeon and town draws with none of them
+  wildfoes29 (2026-12-17, PR 21a: 980 monsters, RD/RDList29r.cpp, rd.WildFoes29, rd.Giants29Max) the wilds-only enemies: the table, each
+          kind in its biome (wildfoes29=<group>+<group> for some) pictured, walking, striking her (its type's line) and dying; 400 draws a
+          biome (none astray, none in four control biomes, the werewolf by night, the Nun at ruins, the Death Knight at tombs), none with the
+          switch 0; giants at most four at a time (a forced group of six, every cell a giant round a peaks point), the cap shown off
 Writes SourceArt/wilderness/test_<tag>.json and logs "WILDTEST done | <tag> | ok / FAILED | ...". Args: plan tag"""
 import unreal, sys, json, math, os, time
 __keep__ = True
@@ -83,6 +100,11 @@ def rwait(sec):
     while time.time() - t0 < sec: yield
 def press(name, hold=0.12):
     cb().simulate_key(key(name), True); yield from rwait(hold); cb().simulate_key(key(name), False); yield from rwait(0.1)
+def mech29_kw(res):
+    """(h29d: a mechanic step's record carries the place's "name", which step_result takes as its own argument: kept as place_name)"""
+    return {("place_name" if k == "name" else k): v for k, v in res.items()}
+
+
 def step_result(name, ok, **kw):
     R["steps"].append({"step": name, "ok": bool(ok), **kw})
     unreal.log(f"WILDTEST step {name}: {'ok' if ok else 'FAILED'} {json.dumps(kw, ensure_ascii=False, default=str)[:2400]}")
@@ -108,7 +130,13 @@ def folk():
     return out
 def quiet(on):
     g = G["gen"]
-    if on: G["aggro"] = (g.get_editor_property("aggro_distance"), g.get_editor_property("lose_distance")); g.set_editor_property("aggro_distance", 0.0); g.set_editor_property("lose_distance", 1.0)
+    # (h29f: a second quiet(True) before its quiet(False) stored the muted 0 / 1 as the values to put back, and every quiet(False)
+    # after it, the step's and the next steps', left the noticing at 0: wildfoes29's kinds never turned on her, nor giants18's giants;
+    # the values are kept only while they are not the muted ones)
+    if on:
+        a_, l_ = g.get_editor_property("aggro_distance"), g.get_editor_property("lose_distance")
+        if not (a_ == 0.0 and l_ == 1.0) or "aggro" not in G: G["aggro"] = (a_, l_)
+        g.set_editor_property("aggro_distance", 0.0); g.set_editor_property("lose_distance", 1.0)
     elif "aggro" in G: g.set_editor_property("aggro_distance", G["aggro"][0]); g.set_editor_property("lose_distance", G["aggro"][1])
 def state():
     p = str(G["gen"].get_wild_state()).split("|")
@@ -9771,6 +9799,27 @@ def step_tents18():
 STEPS["tents18"] = step_tents18
 
 
+def wf18_clear_side(w, mo, rad, stand):
+    """(yaw of the side, lines blocked) from a monster's middle to the side she comes from that is clear of everything but it and her: lines at
+    60 and 150 cm over the ground, 40 cm either side of the way, from rad + stand to its capsule, every 30 degrees (-X first)"""
+    g = G["gen"]; loc = mo.get_actor_location(); best = None
+    ot = [unreal.ObjectTypeQuery.OBJECT_TYPE_QUERY1, unreal.ObjectTypeQuery.OBJECT_TYPE_QUERY2]
+    for k in range(12):
+        a = 180.0 + k * 30.0; ca, sa = math.cos(math.radians(a)), math.sin(math.radians(a)); n = 0
+        x0, y0, x1, y1 = loc.x + ca * (rad + stand), loc.y + sa * (rad + stand), loc.x + ca * (rad + 20.0), loc.y + sa * (rad + 20.0)
+        z0, z1 = g.wild_ground_z(V(x0, y0, 0)), g.wild_ground_z(V(x1, y1, 0))
+        for hz in (60.0, 150.0):
+            for off in (-40.0, 40.0):
+                ox, oy = -sa * off, ca * off
+                hit = unreal.SystemLibrary.line_trace_single_for_objects(w, V(x0 + ox, y0 + oy, z0 + hz), V(x1 + ox, y1 + oy, z1 + hz), ot, False,
+                                                                        [G["pawn"], mo], unreal.DrawDebugTrace.NONE, True)
+                ht = hit.to_tuple() if hit else None
+                if ht and ht[0]: n += 1
+        if n == 0: return a, 0
+        if best is None or n < best[1]: best = (a, n)
+    return best
+
+
 def step_giants18():
     """the list of 2026-11-27's seventh phase (RD/RDList18f.cpp, 951 giants): giant beasts. The giants of a 40 km square round Brokenspire counted
     (about GiantChance18 of the regions' cells); then for three kinds, each laid near her on ground of 15 to 25 degrees where one is found
@@ -9819,8 +9868,15 @@ def step_giants18():
             loc = mo.get_actor_location(); cap = mo.get_editor_property("capsule_component"); hh = cap.get_scaled_capsule_half_height()
             gz = g.wild_ground_z(loc)
             bo, be = mo.get_actor_bounds(False)          # (the mesh and the capsule: the mesh reaches higher)
-            r["height_cm"] = round(bo.z + be.z - gz); r["capsule_cm"] = round(2 * hh)
+            r["capsule_cm"] = round(2 * hh)
             r["foot_over_ground_cm"] = round(loc.z - hh - gz)
+            # (h29f: PR 21a's Fire Dragon read 3251 cm by the actor's bounds (a component of it reaches far higher than its body) against
+            # its 1100 target, and about 11 m in its picture: the height is its body's skinned vertices as drawn (the 99.8th percentile over
+            # its capsule's foot, GetDrawnBottom), the actor's bounds kept beside it and taken only when the vertices cannot be read)
+            r["actor_bounds_cm"] = round(bo.z + be.z - gz)
+            top_ = mo.get_drawn_bottom(0.998, True)
+            r["drawn_top_cm"] = round(top_ + loc.z - hh - gz) if top_ > 1.0 else None
+            r["height_cm"] = r["drawn_top_cm"] if r["drawn_top_cm"] is not None else r["actor_bounds_cm"]
             r["hp"] = mo.get_max_health(); r["blow"] = mo.get_damage()
             # (the strongest kind laid at t and the weakest at t+1, spawned here)
             def tk(tt):
@@ -9842,6 +9898,12 @@ def step_giants18():
             # (held where it stands while she comes up and strikes (gi18h: quiet, it wandered off at a giant's pace faster than she closed);
             # its body's reach is what is measured; let go before its hunt)
             mo.get_movement_component().disable_movement()
+            # (h29f, pw4: since list 28's dressing a tree stood between her and it on the -X side at this spot: she walked into its trunk 3 m
+            # short of the body (from its middle 417 cm, 133 before) and her blow fell on nothing; the side whose way in is clear (traces at
+            # two heights and two widths over the ground, from 7 m to its capsule) is taken, the fewest blocked lines else)
+            appr = wf18_clear_side(w, mo, cap.get_scaled_capsule_radius(), 700.0)
+            r["approach"] = {"yaw": round(appr[0]), "blocked_lines": appr[1]}
+            ca_, sa_ = math.cos(math.radians(appr[0])), math.sin(math.radians(appr[0]))
             for hero in ("Warrior", "Mage"):
                 if str(g.get_editor_property("current_hero")) != hero: g.switch_hero(hero); yield from rwait(1.2); refresh(); g = G["gen"]
                 c = cb(); n = c.get_weapon_count() if hasattr(c, "get_weapon_count") else 1
@@ -9851,8 +9913,8 @@ def step_giants18():
                     # blow fell), what she reached recorded)
                     loc = mo.get_actor_location(); rad = cap.get_scaled_capsule_radius()
                     stand = 600.0 if hero == "Warrior" else 700.0
-                    at = V(loc.x - rad - stand, loc.y, 0)
-                    put(at, yaw=0.0, z=g.wild_ground_z(at)); G["pawn"].get_movement_component().stop_movement_immediately(); yield from rwait(0.3)
+                    at = V(loc.x + ca_ * (rad + stand), loc.y + sa_ * (rad + stand), 0)
+                    put(at, yaw=appr[0] + 180.0, z=g.wild_ground_z(at)); G["pawn"].get_movement_component().stop_movement_immediately(); yield from rwait(0.3)
                     walked = None
                     if hero == "Warrior":
                         yield from walk_to(V(loc.x, loc.y, 0), 4.0, rad + 20.0)
@@ -9874,7 +9936,8 @@ def step_giants18():
             # (its hunt: the game's noticing back, she 15 m off; its steps shake her view as it comes (gi18e: read once it stood still, 0))
             # (and its blows reach her (PR #152's review: its own height rule took its middle; "hunts" alone never asked whether it hit))
             quiet(False); loc = mo.get_actor_location()
-            put(V(loc.x - 1500.0, loc.y, 0), yaw=0.0, z=g.wild_ground_z(V(loc.x - 1500.0, loc.y, 0)))
+            hat = V(loc.x + ca_ * 1500.0, loc.y + sa_ * 1500.0, 0)
+            put(hat, yaw=appr[0] + 180.0, z=g.wild_ground_z(hat))
             c = cb(); sh = 0.0; t0_ = time.time(); hurt = False; hp_ = c.get_health()
             while time.time() - t0_ < 12.0:
                 sh = max(sh, g.get_giant_shake18())
@@ -18401,6 +18464,186 @@ def step_ash29():
 
 
 STEPS["ash29"] = step_ash29
+# ======================================================================================== the list of 2026-12-17, PR 22: resistance potions
+P29_FAMS = ["Ward Draught", "Twin Ward", "Volatile Ward"]
+def p29_terms(g, name):
+    """a potion's family and terms as the game reads its name: (family, {Type: share}) in the name's order"""
+    out = {}; fam = None
+    for l in g.get_potion_terms29(name):
+        f = str(l).split("|")
+        if f[0] == "base": fam = f[1]
+        else: out[f[0]] = float(f[1])
+    return fam, out
+def p29_range(PJ, tier):
+    a = (min(max(int(tier), 1), 30) - 1) / 29.0; lo, hi = PJ["range"]["lo"], PJ["range"]["hi"]
+    return lo[0] + (lo[1] - lo[0]) * a, hi[0] + (hi[1] - hi[0]) * a
+def p29_carried(c): return [str(x).split("|")[0] for x in c.get_potions_carried29()]
+
+
+def step_potions29():
+    """the list of 2026-12-17, PR 22: resistance potions (C++ RD/RDList29s.cpp, 979 potions on brokenspire; SourceArt/list29/potions29.json).
+    The Warrior with no armour on, every blow through the real receiver (test_hurt_her29), every roll read back through the game's own
+    reading of a name (get_potion_terms29):
+    - the volcanoes (rd.GoToBiome volcanoes, else the first found from Brokenspire): 400 finds as the wilds roll them where she stands
+      (test_potion_finds29): every potion found has fire first, and half the finds or more carry fire (a fire potion or Ash Root);
+    - an untagged type (the json's anywhere types) found in 3 biomes or more of volcanoes, marshes, grasslands and arctic regions;
+    - tier 25: the game's range against the json's, and 40 rolls of each family inside it (a Twin Ward two types, a Volatile Ward's
+      resistance raised and a vulnerability inside the range);
+    - 10,000 offline rolls (test_potion_rolls29): all 12 types, all 66 pairs, vulnerabilities, none over 75 %, none out of its range, the
+      Ward Draught's shares at tiers 1, 10, 20 and 30 inside theirs;
+    - brewing at tier 20 (test_brew_tier29) through the real Craft: Ash Root and Frost Lichen make a Twin Ward of fire and cold, both used
+      up; Ash Root and a volatile herb a Volatile Ward of fire with a cold vulnerability;
+    - drunk: a fire blow against the same blow before x (1 - its fire share); with the Volatile Ward a cold blow x (1 + its vulnerability);
+      with rd.Potions29 0 the old numbers;
+    - 200 draws of the dungeons' and towns' rules (test_potion_draws29): no potion, component or recipe in containers, recipe draws, the
+      towns' stock, the stalls or the sections' containers, and none let in by CaveItemAllowed16.
+    Put back in a finally: rd.Potions29 1, the brew tier, the recipes it taught, her potions and terms, aggro"""
+    res = {}; A = 20.0; known = {}; tiers_ok = False
+    PJ = json.load(open(os.path.join(SA, "list29", "potions29.json"), encoding="utf-8"))
+    raise_ = float(PJ["volatile_raise"])
+    def blow(c, g, ty):
+        c.set_health(c.get_max_health()); return round(g.test_hurt_her29(A, None, r29_t(ty)), 4)
+    def brew(c, g, fam, parts):
+        before = set(p29_carried(c))
+        for n in parts: c.add_item(n, 1)
+        ok = c.craft(fam)
+        new = [n for n in p29_carried(c) if n.startswith(fam + "#") and n not in before]
+        left = {n: c.get_item_count(n) for n in parts}
+        return ok, (new[0] if new else None), left
+    try:
+        g = G["gen"]
+        if str(g.get_editor_property("current_hero")) != "Warrior": g.switch_hero("Warrior"); yield from rwait(1.0); refresh(); g = G["gen"]
+        c = cb(); quiet(True)
+        q27_cvar("rd.Types29", 1); q27_cvar("rd.Resist29", 1); q27_cvar("rd.Potions29", 1); yield from rwait(0.2)
+        fams = [str(x) for x in g.get_editor_property("potions29_families")]
+        res["families"] = fams
+        if fams != P29_FAMS: raise RuntimeError(f"brokenspire's families {fams}: 979 potions has not run on it")
+        comps = {str(k): str(v) for k, v in g.get_editor_property("potions29_components").items()}
+        by_type = {v: k for k, v in comps.items() if v != "volatile"}
+        vol = sorted(k for k, v in comps.items() if v == "volatile")
+        cap = g.get_editor_property("potions29_cap"); wcap = g.get_editor_property("resist29_her_weak_cap")
+        anyw = set(PJ["anywhere"])
+        c.clear_potions29(); g.test_clear_resist29(); c.take_off_armour(); yield from rwait(0.2)
+        # ---- the volcanoes' finds where she stands
+        r = gb_run("volcanoes"); res["goto"] = "|".join(r); xy = None
+        if r[0] == "ok":
+            yield from wait_chunks(30, 50); yield from wait_cover16(40); yield from rwait(1.0)
+            at = G["pawn"].get_actor_location(); xy = (at.x / 100.0, at.y / 100.0)
+        else: xy = find_biome_point("volcanoes", 150)
+        if xy:
+            f = [str(x) for x in g.test_potion_finds29("", xy[0], xy[1], 0, 2922, 400, False)]
+            head = f[0].split("|"); finds = [x for x in f[1:] if x != "-"]
+            pots = [x for x in finds if "#" in x]
+            firsts = [next(iter(p29_terms(g, x)[1]), None) for x in pots]
+            carry = [x for x in finds if ("#" in x and "Fire" in p29_terms(g, x)[1]) or comps.get(x) == "Fire"]
+            res["volcano"] = {"at": [round(xy[0]), round(xy[1])], "biome": head[1], "tier": int(head[3]), "finds": len(finds), "potions": len(pots),
+                              "fire_first": firsts.count("Fire"), "carry_fire": len(carry), "some": finds[:8]}
+        else: res["volcano"] = {"error": "no volcano found"}
+        # ---- an untagged type in 3 biomes or more
+        untag = {}
+        for bn in ("volcanoes", "marshes", "grasslands", "arctic regions"):
+            f = [str(x) for x in g.test_potion_finds29(bn, 0.0, 0.0, 10, 2923, 200, False)][1:]
+            hit = [x for x in f if x != "-" and ((comps.get(x) in anyw) or ("#" in x and set(p29_terms(g, x)[1]) & anyw))]
+            untag[bn] = len(hit)
+        res["untagged"] = untag
+        # ---- tier 25
+        lo, hi = p29_range(PJ, 25); gr = g.get_potion_range29(25)
+        res["range25"] = {"json": [round(lo, 4), round(hi, 4)], "game": [round(gr.x, 4), round(gr.y, 4)]}
+        bad25 = []; n25 = 0
+        for fam in range(3):
+            for sd in range(40):
+                nm = str(g.test_potion_roll29(fam, 25, "", 2500 + sd)); fm, tm = p29_terms(g, nm); n25 += 1
+                pos = {k: v for k, v in tm.items() if v >= 0}; neg = {k: v for k, v in tm.items() if v < 0}
+                top = min(hi * (raise_ if fam == 2 else 1.0), cap) + 0.0051
+                ok = fm == P29_FAMS[fam] and all(lo - 0.0051 <= v <= top for v in pos.values()) and all(lo - 0.0051 <= -v <= hi + 0.0051 for v in neg.values())
+                ok = ok and (len(pos) == 2 if fam == 1 else len(pos) == 1) and (len(neg) == 1 if fam == 2 else not neg)
+                if not ok: bad25.append(nm)
+        res["rolls25"] = {"n": n25, "bad": bad25[:10]}
+        # ---- 10,000 offline rolls
+        R10 = {}
+        for l in g.test_potion_rolls29(10000, 29):
+            f = str(l).split("|")
+            if f[0] == "tier": R10[f"tier{f[1]}"] = [float(x) for x in f[2:6]]
+            elif f[0] == "bad": R10["bad"] = int(f[1]); R10["bad_some"] = f[2] if len(f) > 2 else ""
+            elif f[0] == "max": R10["max"] = float(f[1])
+            else: R10[f[0]] = int(f[1])
+        res["rolls10k"] = R10
+        tiers_ok = all((lambda v, lh: v[0] >= lh[0] - 0.0051 and v[1] <= lh[1] + 0.0051 and v[1] > v[0])(R10.get(f"tier{t}", [-1, -1, 0, 0]), p29_range(PJ, t)) for t in (1, 10, 20, 30))
+        # ---- brewing at tier 20 through Craft
+        for f_ in P29_FAMS: known[f_] = g.test_set_recipe_known29(f_, True)
+        g.set_editor_property("test_brew_tier29", 20); lo20, hi20 = p29_range(PJ, 20)
+        ok_t, twin, left_t = brew(c, g, "Twin Ward", [by_type["Fire"], by_type["Cold"]])
+        tt = p29_terms(g, twin)[1] if twin else {}
+        res["twin"] = {"craft": ok_t, "made": twin, "terms": tt, "left": left_t,
+                       "ok": bool(ok_t and twin and set(tt) == {"Fire", "Cold"} and all(lo20 - 0.0051 <= v <= hi20 + 0.0051 for v in tt.values()) and not any(left_t.values()))}
+        ok_v, vola, left_v = brew(c, g, "Volatile Ward", [by_type["Fire"], vol[0]])
+        tv = p29_terms(g, vola)[1] if vola else {}
+        # (PR #297's review: two of one herb and one of another: the Twin Ward takes one of each, never two of one type)
+        ok_s, twin_s, left_s = brew(c, g, "Twin Ward", [by_type["Fire"], by_type["Fire"], by_type["Cold"]])
+        ts = p29_terms(g, twin_s)[1] if twin_s else {}
+        res["twin_same"] = {"craft": ok_s, "made": twin_s, "terms": ts, "left": left_s,
+                            "ok": bool(ok_s and twin_s and set(ts) == {"Fire", "Cold"} and left_s.get(by_type["Fire"]) == 1 and left_s.get(by_type["Cold"]) == 0)}
+        res["volatile"] = {"craft": ok_v, "made": vola, "terms": tv, "left": left_v,
+                           "ok": bool(ok_v and vola and tv.get("Fire", 0) >= lo20 * raise_ - 0.011 and tv.get("Fire", 1) <= min(hi20 * raise_, cap) + 0.0051
+                                      and lo20 - 0.0051 <= -tv.get("Cold", 0) <= hi20 + 0.0051 and not any(left_v.values()))}
+        # ---- drunk
+        base_f = blow(c, g, "Fire"); base_c = blow(c, g, "Cold")
+        res["base"] = {"Fire": base_f, "Cold": base_c}
+        if base_f <= 0 or base_c <= 0: raise RuntimeError(f"a blow of {A} took nothing off her")
+        if twin:
+            drunk = c.use_item(twin); yield from rwait(0.2)
+            fire = blow(c, g, "Fire"); cold = blow(c, g, "Cold")
+            res["twin_drunk"] = {"used": drunk, "effects": [str(x) for x in c.get_potion_effects29()], "fire": fire, "cold": cold,
+                                 "fire_exp": round(base_f * (1 - min(tt.get("Fire", 0), cap)), 4), "cold_exp": round(base_c * (1 - min(tt.get("Cold", 0), cap)), 4)}
+            q27_cvar("rd.Potions29", 0); res["twin_drunk"]["fire_off"] = blow(c, g, "Fire"); q27_cvar("rd.Potions29", 1)
+            c.remove_effects_of15(twin)          # (the Volatile Ward she carries is kept for the next part)
+        if vola:
+            drunk = c.use_item(vola); yield from rwait(0.2)
+            fire = blow(c, g, "Fire"); cold = blow(c, g, "Cold")
+            res["volatile_drunk"] = {"used": drunk, "fire": fire, "cold": cold, "fire_exp": round(base_f * (1 - min(tv.get("Fire", 0), cap)), 4),
+                                     "cold_exp": round(base_c * (1 + min(-tv.get("Cold", 0), wcap)), 4)}
+            c.clear_potions29()
+        # ---- 200 draws of the dungeons' and towns' rules
+        d = list(g.test_potion_draws29(200, 22))
+        res["draws"] = dict(zip(["loot_hit", "loot_draws", "recipe_hit", "recipe_draws", "stock_hit", "stall_hit", "allowed", "containers_hit", "containers"], d))
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-700:]
+    finally:
+        try: q27_cvar("rd.Potions29", 1)
+        except Exception: pass
+        try:
+            g_ = G["gen"]; g_.set_editor_property("test_brew_tier29", 0); g_.test_clear_resist29()
+            for f_, was in known.items():
+                if not was: g_.test_set_recipe_known29(f_, False)
+            c_ = cb()
+            if c_: c_.clear_potions29()
+        except Exception: pass
+        quiet(False)
+    vo = res.get("volcano", {}); dr = res.get("draws", {}); R10 = res.get("rolls10k", {}); td = res.get("twin_drunk", {}); vd = res.get("volatile_drunk", {})
+    gr = res.get("range25", {})
+    conds = {"no_error": "error" not in res,
+             "volcano_biome": vo.get("biome") == "volcanoes" if "error" not in vo else "NOT MEASURED (no volcano found)",
+             "volcano_fire_first": bool(vo.get("potions")) and vo.get("fire_first") == vo.get("potions") if "error" not in vo else "NOT MEASURED (no volcano found)",
+             "volcano_carry_fire": bool(vo.get("finds")) and vo.get("carry_fire", 0) >= 0.5 * vo["finds"] if "error" not in vo else "NOT MEASURED (no volcano found)",
+             "untagged_3_biomes": sum(1 for v in res.get("untagged", {}).values() if v > 0) >= 3,
+             "range25": bool(gr) and all(abs(a - b) <= 1e-3 for a, b in zip(gr["json"], gr["game"])),
+             "rolls25": res.get("rolls25", {}).get("n", 0) == 120 and not res["rolls25"]["bad"],
+             "rolls10k": R10.get("made") == 10000 and R10.get("types") == 12 and R10.get("pairs") == 66 and R10.get("vulns", 0) > 0
+                         and R10.get("max", 1) <= 0.75 + 1e-4 and R10.get("bad", 1) == 0 and tiers_ok if R10 else False,
+             "brew_twin": res.get("twin", {}).get("ok") is True,
+            "brew_twin_two_types": res.get("twin_same", {}).get("ok") is True,
+             "brew_volatile": res.get("volatile", {}).get("ok") is True,
+             "drunk_fire": bool(td) and td["used"] and abs(td["fire"] - td["fire_exp"]) <= 0.02 and abs(td["cold"] - td["cold_exp"]) <= 0.02 and td["fire"] < res["base"]["Fire"],
+             "drunk_off": bool(td) and abs(td.get("fire_off", -1) - res["base"]["Fire"]) <= 0.02,
+             "volatile_cold": bool(vd) and vd["used"] and abs(vd["cold"] - vd["cold_exp"]) <= 0.02 and vd["cold"] > res["base"]["Cold"] and abs(vd["fire"] - vd["fire_exp"]) <= 0.02,
+             "draws_none": bool(dr) and dr["loot_draws"] > 0 and dr["recipe_draws"] == 200 and not any(dr[k] for k in ("loot_hit", "recipe_hit", "stock_hit", "stall_hit", "allowed", "containers_hit"))}
+    res["failed"] = [k for k, v in conds.items() if v is not True and not (isinstance(v, str) and v.startswith("NOT MEASURED"))]
+    res["conds"] = conds
+    step_result("potions29", not res["failed"], **res)
+
+
+STEPS["potions29"] = step_potions29
 
 
 def step_burned29():
@@ -18484,6 +18727,372 @@ def step_burned29():
 
 
 STEPS["burned29"] = step_burned29
+
+
+# ================================================================================================ the list of 2026-12-17, PR 12
+def p29_lines():
+    """the peaks' things as the game has them (RDList29k.cpp's GetPeaks29Lines): "things" (kind, at (cm), d_m, in view, live, angle from the
+    view's way), the counts (live, in view) by kind, the made and the candidates in view, the systems, the view, the cells, the gusts, the bird"""
+    out = {"things": [], "count": {}, "made": {}, "cand": {}, "sys": {}, "switch": [], "view": [], "cells": [], "gusts": [], "eagle": [], "puffs": []}
+    for ln in G["gen"].get_peaks29_lines():
+        p = str(ln).split("|")
+        if p[0] == "thing" and len(p) >= 9:
+            out["things"].append({"kind": p[1], "at": (float(p[2]), float(p[3]), float(p[4])), "d_m": float(p[5]), "in_view": p[6] == "1",
+                                  "live": p[7] == "1", "ang": float(p[8])})
+        elif p[0] == "count" and len(p) >= 4: out["count"][p[1]] = (int(p[2]), int(p[3]))
+        elif p[0] in ("made", "cand") and len(p) >= 3: out[p[0]][p[1]] = int(p[2])
+        elif p[0] == "sys" and len(p) >= 4: out["sys"][p[1]] = {"asset": p[2], "there": int(p[3])}
+        elif p[0] in ("switch", "view", "cells", "gusts", "eagle", "puffs"): out[p[0]] = p[1:]
+    return out
+
+
+def p29_sight(at):
+    """whether the world's ground stands between the camera and a point (cm): the line sampled every 4 m by the world's own height
+    (sample's z), its first 3 m and its last 15 m left out (a thing stands on or just over its own ground there): (clear, the most the
+    ground stands over the line in m, where along it in m); clear None when the world gave no height (round i29c: of the three things
+    boxed, the plume 313 m off and the flock 177 m off held only the slopes before her in all four pictures: the plume's box under the near
+    crest, the flock's the picture's bottom-left corner)"""
+    cam = G["pc"].player_camera_manager.get_camera_location()
+    a = (cam.x, cam.y, cam.z); L = math.dist(a, at) / 100.0
+    n = max(2, int(L / 4.0)); worst, where = None, 0.0
+    for i in range(1, n):
+        f = i / n; d = f * L
+        if d < 3.0 or d > L - 15.0: continue
+        p = [a[k] + (at[k] - a[k]) * f for k in range(3)]
+        try: gz = float(sample(p[0] / 100.0, p[1] / 100.0)["z"])
+        except Exception: return None, None, None
+        over = (gz - p[2]) / 100.0
+        if worst is None or over > worst: worst, where = over, d
+    if worst is None: return True, None, None
+    return worst <= 0.5, round(worst, 1), round(where)
+
+
+def p29_targets(kind, half_cm, up_cm, down_cm=0.0, reach_m=420.0):
+    """the live things of a kind in her view as a picture can show them: each one's screen box (fractions of the picture: half_cm round
+    it, up_cm over it, down_cm under it, its eight corners projected, w29_boxes' rule), its middle's place on the screen and its line of
+    sight (p29_sight). "box" is set only when its middle is on the screen and the ground does not stand between it and the camera; else
+    "why" says what kept it out (round i29c: a flock 177 m off, 46.6 degrees aside and under her eye, was boxed as the picture's
+    bottom-left corner, 0..0.099 x 0.932..1.0, the slope before her, and averaged in with the flock plainly seen)"""
+    vs = unreal.WidgetLayoutLibrary.get_viewport_size(G["w"])
+    if vs.x <= 0: return []
+    cam = G["pc"].player_camera_manager.get_camera_location(); out = []
+    def scr(x, y, z):
+        pr = unreal.GameplayStatics.project_world_to_screen(G["pc"], V(x, y, z), False)
+        ok_, sp = (pr[0], pr[1]) if isinstance(pr, tuple) else (pr is not None, pr)
+        return (sp.x / vs.x, sp.y / vs.y) if ok_ and sp is not None else None
+    for f_ in p29_lines()["things"]:
+        if f_["kind"] != kind or not f_["live"]: continue
+        x, y, z = f_["at"]
+        if math.dist((x, y, z), (cam.x, cam.y, cam.z)) > reach_m * 100.0: continue
+        mid = scr(x, y, z)
+        t_ = {"kind": kind, "d_m": f_["d_m"], "ang": f_["ang"], "mid": [round(mid[0], 3), round(mid[1], 3)] if mid else None, "box": None}
+        us, vv = [], []
+        for dx in (-half_cm, half_cm):
+            for dy in (-half_cm, half_cm):
+                for dz in (-down_cm, up_cm):
+                    s_ = scr(x + dx, y + dy, z + dz)
+                    if s_: us.append(s_[0]); vv.append(s_[1])
+        if len(us) < 8 or not mid: t_["why"] = "behind the camera"; out.append(t_); continue
+        b = (max(0.0, min(us)), max(0.0, min(vv)), min(1.0, max(us)), min(1.0, max(vv)))
+        if not (0.0 <= mid[0] <= 1.0 and 0.0 <= mid[1] <= 1.0): t_["why"] = "its middle off the screen"
+        elif b[2] - b[0] < 0.01 or b[3] - b[1] < 0.01: t_["why"] = "too small on the screen"
+        else:
+            clear, over, where = p29_sight((x, y, z))
+            t_["sight"] = {"clear": clear, "ground_over_line_m": over, "at_m": where}
+            if clear is False: t_["why"] = "behind the ground"
+            else: t_["box"] = [round(v_, 3) for v_ in b]
+        out.append(t_)
+    return out
+
+
+def p29_png_size(path):
+    with open(path, "rb") as f: h = f.read(24)
+    return int.from_bytes(h[16:20], "big"), int.from_bytes(h[20:24], "big")
+
+
+def p29_brighter(p, q, box, step=8.0):
+    """how many pixels of a box (fractions) are `step` levels or more brighter in picture p than in q"""
+    w, h = p29_png_size(p)
+    x0, y0 = int(box[0] * w), int(box[1] * h); x1, y1 = min(w, int(math.ceil(box[2] * w))), min(h, int(math.ceil(box[3] * h)))
+    ga, gb = kit().pixels(p, (x0, y0, x1, y1)), kit().pixels(q, (x0, y0, x1, y1))
+    return sum(1 for ra, rb in zip(ga, gb) for va, vb in zip(ra, rb) if va - vb >= step)
+
+
+def p29_specks(path, box, dark=25.0, r=4):
+    """the dark specks in a box (fractions) of a picture: its pixels darker than their (2r+1) x (2r+1) neighbourhood's mean by `dark`
+    levels or more (the sky's and clouds' soft shapes give few; a bird 70 m off is 2 to 4 pixels 60 to 120 levels under the sky)"""
+    w, h = p29_png_size(path)
+    x0, y0 = int(box[0] * w), int(box[1] * h); x1, y1 = min(w, int(math.ceil(box[2] * w))), min(h, int(math.ceil(box[3] * h)))
+    g = kit().pixels(path, (x0, y0, x1, y1))
+    rows = len(g); cols = min((len(r_) for r_ in g), default=0)
+    if rows <= 2 * r or cols <= 2 * r: return 0
+    S = [[0.0] * (cols + 1) for _ in range(rows + 1)]
+    for y in range(rows):
+        acc = 0.0; gy = g[y]; Sy = S[y + 1]; Sp = S[y]
+        for x in range(cols): acc += gy[x]; Sy[x + 1] = Sp[x + 1] + acc
+    n = 0
+    for y in range(rows):
+        ya, yb = max(0, y - r), min(rows, y + r + 1); Sa, Sb = S[ya], S[yb]; gy = g[y]
+        for x in range(cols):
+            xa, xb = max(0, x - r), min(cols, x + r + 1)
+            if (Sb[xb] - Sa[xb] - Sb[xa] + Sa[xa]) / ((yb - ya) * (xb - xa)) - gy[x] >= dark: n += 1
+    return n
+
+
+def p29_side_box(bx, others):
+    """a box of bx's size beside it (right, else left, else below), inside the picture and off every other target's box: the sky the
+    flock's control is read in; None when there is no room"""
+    w_, h_ = bx[2] - bx[0], bx[3] - bx[1]
+    over = lambda p_, q_: not (p_[2] <= q_[0] or q_[2] <= p_[0] or p_[3] <= q_[1] or q_[3] <= p_[1])
+    for c_ in ((bx[2], bx[1], bx[2] + w_, bx[3]), (bx[0] - w_, bx[1], bx[0], bx[3]), (bx[0], bx[3], bx[2], bx[3] + h_)):
+        if c_[0] >= 0.0 and c_[1] >= 0.0 and c_[2] <= 1.0 and c_[3] <= 1.0 and not any(over(c_, o_) for o_ in others): return [round(v, 4) for v in c_]
+    return None
+
+
+def p29_cells(p, q, box):
+    """the mean absolute difference of a box's 4 x 3 cells' mean luma between two pictures (j28_seen's measure for one box)"""
+    ga, gb = kit().grid(p, tuple(box), nx=4, ny=3, every=2), kit().grid(q, tuple(box), nx=4, ny=3, every=2)
+    return round(sum(abs(ga[j][i] - gb[j][i]) for j in range(3) for i in range(4)) / 12.0, 2)
+
+
+def p29_lim(f_, L, lim):
+    """the angle a live thing may stand off her view's way: the cone's and the keep's (lim); the soaring bird is kept by its circle's middle
+    and flies its circle round it (PR #296's review: 80 m off at 45 degrees it reaches 90), so its own place may stand asin(radius / its
+    distance) more (the eagle| line's radius, 60 m)"""
+    if f_.get("kind") != "eagle": return lim
+    e_ = L.get("eagle") or []
+    r_ = float(e_[4]) if len(e_) >= 5 else 60.0
+    return lim + math.degrees(math.asin(min(1.0, r_ / max(1.0, float(f_.get("d_m") or 1.0)))))
+
+
+def p29_seen(name, targets):
+    """the peaks' life screened where it is drawn: j28_seen's four pictures (two with it back to back, one without, one with it again;
+    the sway and anti-aliasing off), each target with a box (p29_targets) read by its kind's own measure, never averaged with another:
+      - a flock by its dark specks (p29_specks), against a control of the two back to back and a sky box beside it in all four (k29). Round i29c: the birds 73 m off were 2 to 4 pixels each, plainly seen in the pictures
+        with them and gone without; the box's cells' mean luma moved about 0.2 a bird, while the clouds drifting over the pictures'
+        seconds and the flock laid anew at the switch moved it as much (2.06 without against a "noise" of 1.89, half the first against
+        the last); their specks were 24, 20 and 20 with it and 0 without (the sky beside them 12 to 14 in all four). Seen when the fewest
+        with it exceed those without by twice the control (the two back to back, half the first against the last) and 4 more;
+      - the snow's plume by its box's cells' mean luma (j28_seen's rule: soft white puffs make no specks).
+    A kind is seen when one of its boxes is"""
+    wind0 = unreal.SystemLibrary.get_console_variable_float_value("rd.WildWind28")
+    aa0 = unreal.SystemLibrary.get_console_variable_int_value("r.AntiAliasingMethod")
+    q27_cvar("rd.WildWind28", 0); q27_cvar("r.AntiAliasingMethod", 0); yield from rwait(2.0)
+    a = b = c = d = None
+    try:
+        a = yield from shot_wait13(f"{name}_a"); b = yield from shot_wait13(f"{name}_b")
+        q27_cvar("rd.Peaks29", 0); yield from rwait(2.0)
+        c = yield from shot_wait13(f"{name}_off")
+        q27_cvar("rd.Peaks29", 1); yield from rwait(3.0)
+        d = yield from shot_wait13(f"{name}_on")
+    finally:
+        q27_cvar("rd.WildWind28", "%g" % wind0); q27_cvar("r.AntiAliasingMethod", aa0)
+    if not (a and b and c and d): return {"error": "a picture missing", "kinds": {}}
+    out = {"kinds": {}, "boxes": [], "whole": {"noise": kit().luma_diff(a, b), "diff": kit().luma_diff(a, c)}}
+    for t_ in targets:
+        bx = t_.get("box")
+        if not bx: continue
+        r_ = {"kind": t_["kind"], "d_m": t_["d_m"], "box": bx}
+        # (round o29's o29c: a flock 254 m off was a pixel a bird and a plume 377 m off a few, neither told from the scene in 1280 x 720
+        # (40 specks without against 42 with; the plume's own drift between two pictures 118 brightened against 233): screened only within
+        # 150 m (the flocks seen were 73 and 90 m off: rounds i29c, l29's m29c) and 300 m; beyond that said, not judged)
+        far_ = {"crows": 150.0, "snow": 300.0}.get(t_["kind"])
+        if far_ and t_["d_m"] > far_:
+            r_["too_far"] = True; r_["seen"] = False; out["boxes"].append(r_)
+            t_["why"] = f"{t_['d_m']:.0f} m off, past the {far_:.0f} m a 1280 x 720 picture tells it at"
+            continue
+        if t_["kind"] == "crows":
+            n_ = {k_: p29_specks(p_, bx) for k_, p_ in (("a", a), ("b", b), ("off", c), ("on", d))}
+            # (round k29's j29c: the control took half the first picture against the last, and the flock is laid anew at the switch:
+            # 20 and 24 specks back to back, 46 after it, 0 without, a control of 13 and "not seen". The control is now the two back
+            # to back and a sky box of the same size beside the flock's, read in all four pictures: what the sky does without birds)
+            side = p29_side_box(bx, [t2.get("box") for t2 in targets if t2 is not t_ and t2.get("box")])
+            sn_ = {k_: p29_specks(p_, side) for k_, p_ in (("a", a), ("b", b), ("off", c), ("on", d))} if side else {}
+            # (round p29's p29c: a flock 99 m off made 20 and 20 specks, 0 without; but the side box lay over the slope (153 to 187: a
+            # control of 34) and the flock laid anew at the switch stood elsewhere (0 on). The side box counts only over open sky, and the
+            # flock is judged by the two pictures with it against the one without; the picture after the switch is said, not counted)
+            sky_ = bool(sn_) and max(sn_.values()) <= 60
+            # (round q29's q29c: a flock 81 m off made 33 and 20 specks, 2 without; its two pictures differ by the birds flying out of
+            # the box, not by noise, and that took a control of 13 (needing 30 more). Over an open sky beside it the sky's own spread (4)
+            # is the control; the two back to back only where no such sky box is)
+            ctrl = (max(sn_.values()) - min(sn_.values())) if sky_ else abs(n_["a"] - n_["b"])
+            eff = min(n_["a"], n_["b"]) - n_["off"]
+            r_["side_sky"] = sky_
+            r_.update({"specks": n_, "side_box": side, "side_specks": sn_, "control": ctrl, "more_with": eff, "seen": eff >= 2.0 * ctrl + 4.0})
+            # (round n29's n29c: both flocks' boxes lay over the crags, 354 and 271 dark specks without the birds against 20 to 24 the
+            # birds make: a flock is screened only against an open sky; a box over ground is said, not judged)
+            if n_["off"] > 60:
+                r_["cluttered"] = True; r_["seen"] = False; out["boxes"].append(r_)
+                t_["why"] = f"its box over the ground ({n_['off']} dark specks without the flock)"
+                continue
+        else:
+            ab_, ad_ = p29_cells(a, b, bx), p29_cells(a, d, bx)
+            diff, back = p29_cells(a, c, bx), p29_cells(d, c, bx)
+            # (round l29's m29c: a plume is laid anew at the switch as the flock is, so a against on is the plume's own change (1.04),
+            # and half of it as the control asked 1.24 of a plume that changed its box by 0.96 and 1.34. The control is the two back
+            # to back and a box of the same size beside it read across all four pictures: what the scene does without the plume;
+            # without such a box, half of a against on as before)
+            side = p29_side_box(bx, [t2.get("box") for t2 in targets if t2 is not t_ and t2.get("box")])
+            sc_ = max(p29_cells(a, b, side), p29_cells(a, c, side), p29_cells(d, c, side), p29_cells(a, d, side)) if side else None
+            ctrl = max(ab_, sc_ if sc_ is not None else 0.5 * ad_)
+            lim = 2.0 * ctrl + 0.2
+            # (the plume is a soft white puff: what it does to its box is brighten it. Round l29's m29c (its box at the picture's edge,
+            # no side box): 932 and 1056 pixels 8 levels brighter with it than without, 38 to 89 between pictures that should match,
+            # while the cells' rule read "not seen" (the crows' specks in the box and the plume laid anew moved the cells too). Seen by
+            # either: the fewest brightened with it against three times the most brightened by the controls (the two back to back, and
+            # the picture without against those with: the clouds' drift), and 50 more)
+            br = {k_: p29_brighter(p_, q_, bx) for k_, (p_, q_) in (("a_off", (a, c)), ("on_off", (d, c)), ("a_b", (a, b)), ("b_a", (b, a)),
+                                                                        ("off_a", (c, a)), ("off_on", (c, d)))}
+            bseen = min(br["a_off"], br["on_off"]) >= 3 * max(br["a_b"], br["b_a"], br["off_a"], br["off_on"]) + 50
+            r_.update({"noise": round(ctrl, 2), "ab": ab_, "ad": ad_, "side_box": side, "side_change": sc_, "diff": diff, "back": back,
+                       "brighter": br, "cells_seen": diff >= lim and back >= lim, "bright_seen": bseen, "seen": (diff >= lim and back >= lim) or bseen})
+        out["boxes"].append(r_)
+        k_ = out["kinds"].setdefault(t_["kind"], {"boxes": 0, "seen": False})
+        k_["boxes"] += 1; k_["seen"] = k_["seen"] or r_["seen"]
+    out["seen"] = any(v_["seen"] for v_ in out["kinds"].values())
+    return out
+
+
+def p29_look(yaw, pitch=-4.0):
+    G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=pitch, yaw=yaw))
+
+
+def step_peaks29():
+    """the list of 2026-12-17's PR 12 (978 peaks, RD/RDList29k.cpp, rd.Peaks29; "the mountain peaks are empty: wind, birds, goats"), by day
+    in fair weather: the level's assets (the snow's and the crows' systems, the bird's mesh, the gusts' set, the goat and wolf kinds); a peaks
+    point by rd.GoToBiome peaks (else the first found from Brokenspire); on it the stand (FindPeaks29Stand: high ground over its 60 m
+    round, gentle under her, the way with the most ridges, crags and ledges within 400 m in one view); she stands there looking that way
+    30 s: the live things read every 2 s (the most in her view of each kind, every live thing's angle from her view's way), the gusts
+    heard; a picture with her body and the HUD hidden; the snow and the flocks screened where they are drawn (p29_targets: a box only
+    for a thing whose middle is on the screen with no ground between it and the camera; p29_seen: a flock by its dark specks, the snow by
+    its box's luma, each box on its own); the frame rate with, without and with again in the same place and view (frames3w); then
+    turned round: what was laid in the first view gone and nothing live outside the cone; rd.Peaks29 0 lays nothing. Ok: the snow, a flock and a goat herd (2 or more) in her view, nothing
+    ever laid outside the cone (its half and the keep's 30 degrees, 5 more), the first view's things gone once she turned, none with 0,
+    a picture, the snow and a flock each seen when one of its kind stood clear on the screen (else NOT SHOWN, with what kept each out:
+    the counts stand), the four pictures taken when any was screened, the frame rate with them at least 0.8 of without; the gusts and
+    the bird when their assets are there (else NOT SHOWN, named). The snow is the plumes of our own when no Niagara system is set (PeaksSnowMode29 0): they count as snow, and
+    their instances must be drawn while they are laid (puffs_drawn); the bird's wingbeats are recorded (flapped), not required"""
+    g = G["gen"]; res = {"not_shown": []}; ok = False; quiet(True)
+    hour0 = g.get_town_hour(); hud = G["pc"].get_hud()
+    sw0 = unreal.SystemLibrary.get_console_variable_int_value("rd.Peaks29")
+    half = float(g.get_editor_property("peaks_view_half29")); keep = float(g.get_editor_property("peaks_keep_more29"))
+    try:
+        yield from wait_ready(90)
+        q27_cvar("rd.Weather", "fair"); q27_cvar("rd.Peaks29", 1); g.set_town_hour(12.0)
+        l0 = p29_lines(); res["sys"] = l0["sys"]
+        # ---- the peaks and the stand
+        r = gb_run("peaks"); res["goto"] = "|".join(r)
+        pts = []
+        if r[0] == "ok":
+            yield from wait_chunks(30, 50); yield from wait_cover16(40); yield from rwait(1.0)
+            at = G["pawn"].get_actor_location(); pts.append((at.x / 100.0, at.y / 100.0))
+        fb = find_biome_point("mountains and peaks", 150)
+        if fb: pts.append(fb)
+        # (round n29's n29c: the stand found first had 2 ledges in its view and no goat came into it (a herd is laid on ledges; round
+        # l29's m29c had 8 and 3 goats): the stands round the point and 3 km about it are asked, the one with the most ledges taken)
+        st = None; oks = []
+        if pts: pts = pts + [(pts[0][0] + dx_, pts[0][1] + dy_) for dx_, dy_ in ((3000, 0), (-3000, 0), (0, 3000), (0, -3000))]
+        for p_ in pts:
+            f = str(g.find_peaks29_stand(p_[0], p_[1], 1500.0, 0.6)).split("|"); res.setdefault("finds", []).append("|".join(f))
+            if f[0] == "ok" and len(f) >= 13: oks.append(f)
+        if oks: st = max(oks, key=lambda f_: (int(f_[12]) >= 4, int(f_[12]), int(f_[11])))
+        if not st: raise RuntimeError("no stand in the peaks: " + json.dumps(res.get("finds")))
+        sx, sy, yaw = float(st[1]), float(st[2]), float(st[9])
+        res["stand"] = {"at_m": [round(sx), round(sy)], "h_m": float(st[3]), "share": float(st[4]), "over_round_m": float(st[5]),
+                        "cells_ridge_crag_ledge": [int(st[6]), int(st[7]), int(st[8])], "yaw": yaw, "in_view": [int(st[10]), int(st[11]), int(st[12])]}
+        yield from l28_put((sx, sy)); p29_look(yaw); yield from d28_settle()
+        # ---- 30 s looking that way
+        most = {}; worst_ang = 0.0; outside = []; g0 = None; t0 = time.time(); reads = 0; puffs_most = [0, 0]; flapped = 0
+        while time.time() - t0 < 30.0:
+            p29_look(yaw)
+            L = p29_lines(); reads += 1
+            if g0 is None: g0 = int(L["gusts"][0]) if L["gusts"] else 0
+            for k_, (live_, inv_) in L["count"].items(): most[k_] = max(most.get(k_, 0), inv_)
+            if len(L["puffs"]) >= 2: puffs_most = [max(puffs_most[0], int(L["puffs"][0])), max(puffs_most[1], int(L["puffs"][1]))]
+            if len(L["eagle"]) >= 7 and L["eagle"][6] == "1": flapped += 1
+            for f_ in L["things"]:
+                if not f_["live"]: continue
+                worst_ang = max(worst_ang, f_["ang"])
+                if f_["ang"] > p29_lim(f_, L, half + keep + 5.0): outside.append({"kind": f_["kind"], "ang": f_["ang"], "d_m": f_["d_m"]})
+            yield from rwait(2.0)
+        L = p29_lines()
+        res["most_in_view"] = most; res["worst_angle"] = round(worst_ang, 1); res["outside"] = outside[:10]; res["reads"] = reads
+        res["made"] = L["made"]; res["cand"] = L["cand"]; res["cells"] = L["cells"]; res["eagle"] = L["eagle"]; res["switch"] = L["switch"]
+        res["gusts_heard"] = (int(L["gusts"][0]) if L["gusts"] else 0) - (g0 or 0)
+        res["puffs"] = {"line": L["puffs"], "most_plumes": puffs_most[0], "most_instances": puffs_most[1]}; res["flapped_reads"] = flapped
+        plumes = len(L["puffs"]) >= 4 and L["puffs"][3] == "1"
+        first = [f_ for f_ in L["things"] if f_["live"]]
+        res["first_view"] = [{"kind": f_["kind"], "d_m": f_["d_m"], "ang": f_["ang"]} for f_ in first]
+        # ---- a picture and the effects screened, her body and the HUD hidden
+        G["pawn"].set_actor_hidden_in_game(True); hud.set_editor_property("show_hud", False)
+        try:
+            p29_look(yaw); yield from rwait(1.5)
+            res["shot"] = (yield from shot_wait13("peaks29_view")) is not None
+            # (a plume reaches about 15 m either side of its middle downwind, up to 12 m over it; a Niagara system's snow its 8 m round)
+            tg = (p29_targets("snow", 2000.0, 1200.0, 400.0) if plumes else p29_targets("snow", 800.0, 800.0, 100.0)) + p29_targets("crows", 1500.0, 900.0, 900.0)
+            res["targets"] = tg
+            res["boxes"] = sum(1 for t_ in tg if t_.get("box"))
+            res["seen"] = (yield from p29_seen("peaks29_seen", tg)) if res["boxes"] else {"kinds": {}, "none_clear": True}
+            # ---- the frame rate with, without and with again (the same place and view)
+            yield from rwait(3.0)
+            fa = yield from frames3w(4.0)
+            q27_cvar("rd.Peaks29", 0); yield from rwait(2.0)
+            res["off_count"] = {k_: v_[0] for k_, v_ in p29_lines()["count"].items()}
+            fo = yield from frames3w(4.0)
+            q27_cvar("rd.Peaks29", 1); yield from rwait(4.0)
+            fb2 = yield from frames3w(4.0)
+            res["fps"] = {"with": fa.get("fps"), "without": fo.get("fps"), "with_again": fb2.get("fps"),
+                          "p95_ms": [fa.get("p95_ms"), fo.get("p95_ms"), fb2.get("p95_ms")]}
+        finally:
+            G["pawn"].set_actor_hidden_in_game(False); hud.set_editor_property("show_hud", True)
+        # ---- turned round: the first view's things gone, nothing live outside the cone
+        L1 = p29_lines(); before = [f_ for f_ in L1["things"] if f_["live"]]
+        p29_look(yaw + 180.0); yield from rwait(4.0); p29_look(yaw + 180.0); yield from rwait(2.0)
+        L2 = p29_lines()
+        now_ = [f_ for f_ in L2["things"] if f_["live"]]
+        kept = [f_ for f_ in before if any(math.dist(f_["at"], n_["at"]) < 50.0 and f_["kind"] == n_["kind"] for n_ in now_)]
+        res["turned"] = {"before": len(before), "now": len(now_), "kept": [{"kind": f_["kind"], "d_m": f_["d_m"]} for f_ in kept],
+                         "outside": [{"kind": f_["kind"], "ang": f_["ang"]} for f_ in now_ if f_["ang"] > p29_lim(f_, L, half + keep + 5.0)]}
+        s_ = L["sys"]
+        def there(k_): return s_.get(k_, {}).get("there", 0) > 0
+        conds = {"snow_system": there("snow") or there("snow_puffs"), "crows_system": there("crows"), "goat_kind": there("goat"),
+                 "snow_in_view": most.get("snow", 0) >= 1, "flock_in_view": most.get("crows", 0) >= 1, "herd_in_view": most.get("goat", 0) >= 2,
+                 "none_outside_cone": not outside, "first_view_gone": not res["turned"]["kept"] and not res["turned"]["outside"],
+                 "none_with_0": sum(res.get("off_count", {}).values()) == 0,
+                 "shot": bool(res.get("shot")),
+                 "cost_small": (res["fps"]["with"] or 0) >= 0.8 * (res["fps"]["without"] or 1e9)}
+        if plumes: conds["puffs_drawn"] = puffs_most[0] >= 1 and puffs_most[1] >= puffs_most[0] * 2
+        # (each kind screened only where one of it stood clear on the screen; else NOT SHOWN with why each was kept out)
+        if res["boxes"]: conds["pictures"] = "error" not in res["seen"]
+        sk = res["seen"].get("kinds", {})
+        for k_, c_ in (("crows", "flock_seen"), ("snow", "snow_seen")):
+            if sk.get(k_, {}).get("boxes", 0) > 0: conds[c_] = bool(sk[k_].get("seen"))
+            else:
+                why_ = sorted({t_.get("why", "?") for t_ in res.get("targets", []) if t_["kind"] == k_}) or ["none live in her view at the picture"]
+                res["not_shown"].append(f"{k_} in a picture: none of it stood clear on the screen ({', '.join(why_)}); counted (most_in_view), not screened")
+        if there("gust"): conds["gusts_heard"] = res["gusts_heard"] >= 1
+        else: res["not_shown"].append("gusts: no gust set on the generator (978 peaks found no sound wave for it)")
+        # (round i29c recorded "soaring bird: no mesh" with the eagle there: the else had been the wingbeats' line's)
+        if there("eagle"): conds["bird_soaring"] = most.get("eagle", 0) >= 1
+        else: res["not_shown"].append("soaring bird: no mesh on the generator (978 peaks found none)")
+        if not there("eagle_flap"): res["not_shown"].append("the bird's wingbeats: no flap clip on the generator (eagle29 not imported)")
+        res["not_shown"].append("wolves: counted (most_in_view), not required: a pack is laid by a hash of the gentle cells, 0.35 of them")
+        res["failed"] = [k for k, v_ in conds.items() if not v_]
+        ok = not res["failed"]
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        try:
+            q27_cvar("rd.Peaks29", sw0); q27_cvar("rd.Weather", "auto"); g.set_town_hour(hour0)
+            G["pawn"].set_actor_hidden_in_game(False); hud.set_editor_property("show_hud", True)
+        except Exception: pass
+        quiet(False)
+    res.setdefault("failed", [])
+    step_result("peaks29", ok and "error" not in res, **res)
+
+
+STEPS.update({"peaks29": step_peaks29})
 
 
 # ------------------------------------------------------------------------------------------------ the list of 2026-12-17, PR 19: loot tied to each place
@@ -19022,3 +19631,890 @@ def step_volcano29():
 
 
 STEPS["volcano29"] = step_volcano29
+
+
+# ------------------------------------------------------------------------------------------------ the list of 2026-12-17, PR 20
+# (RD/RDList29p.cpp, RDList29q.cpp, 978 mechanics, rd.Mechanics29): one special mechanic per structure kind. The older steps that visit the
+# structures measure something else: run with the mechanics off (a ward's waves, a lever beside a cage or a gauntlet's plates would meet
+# them)
+for _s in ("sites12", "quests12", "npc14", "rewards15", "waystation23", "steps29", "modes30w"):
+    if _s in STEPS: STEPS[_s] = with_cvars29(STEPS[_s], {"rd.Mechanics29": 0})
+def mech29_lines(sid):
+    return [str(l).split("|") for l in G["gen"].get_mech29_lines(sid)]
+def mech29_counts():
+    p = next((l for l in mech29_lines(-1) if l[0] == "counts"), [])
+    return {a: int(b) for a, b in (x.split("=") for x in p[1:])}
+def mech29_row(sid, kind):
+    return next((l for l in mech29_lines(sid) if l[0] == kind), None)
+def mech29_feet():
+    return her29().z - G["pawn"].capsule_component.get_scaled_capsule_half_height()
+def mech29_full():
+    try: cb().set_health(cb().get_max_health())
+    except Exception: pass
+def mech29_unpanel():
+    """(run h29e: F at the waves' chest, 140 cm off, named an abandoned village's alchemist's table, the nearer; its panel pauses the game
+    and nothing shut it: it stood open through climb29 and escape29 (their pictures show it, "the game is paused", the clock at 08:06 in
+    both), so the escape's clock never ran (begun with 5 s, still running 9 s later, no hurt) and she never walked out) every panel or menu
+    that pauses the game shut, and the game unpaused; what was found open, or {}"""
+    g = G["gen"]; found = {}
+    try:
+        c = cb()
+        if c:
+            if c.is_crafting_open(): found["crafting"] = True; c.set_crafting_open(False)
+            if c.is_inventory_open(): found["inventory"] = True; c.set_inventory_open(False)
+            if c.is_message_log_open(): found["log"] = True; c.set_message_log_open(False)
+        if g.is_town_panel_open(): found["town_panel"] = True; g.close_town_panel()
+        if g.is_menu_open(): found["menu"] = True; g.set_menu_open(False)
+        if GS.is_game_paused(G["w"]): found["paused"] = True; GS.set_game_paused(G["w"], False)
+    except Exception as e_:
+        found["error"] = str(e_)
+    return found
+# (run h29e: F at the escape's chest from 130 cm, her height the wild ground's, named nothing (her place not recorded); placeloot29's way
+# (e06fc9f3): the stand toward the way out first, then eight round the chest, each at the chest's height, read back)
+MECH29_STANDS = ((110.0, 0.0), (-110.0, 0.0), (0.0, 110.0), (0.0, -110.0), (80.0, 80.0), (-80.0, -80.0), (80.0, -80.0), (-80.0, 80.0))
+def mech29_open_at(chest, toward=None, want=("container",), avoid=()):
+    """F at a chest from a stand within its reach: 130 cm toward `toward` first, then MECH29_STANDS; she is put at each at the chest's
+    height, stopped, her place read back (her distance in plan and height off the chest, the prompt), and F pressed only within F's reach
+    (180 cm in plan, 210 in height: WildDoorNear's 190 and 220) and 180 cm or more from every point of avoid (a lever: F takes a lever
+    within 170 cm before a chest); it stops on an answer in want, and any other (a table's panel, which pauses the game) is shut again
+    before the next. (F's answer, the stand (x, y) it was pressed from or the first, every try: what the prompt and F named there)"""
+    stands = []
+    if toward is not None:
+        ox, oy = toward.x - chest.x, toward.y - chest.y; ol = math.hypot(ox, oy) or 1.0
+        stands.append((ox / ol * 130.0, oy / ol * 130.0))
+    stands += list(MECH29_STANDS)
+    f = ""; tries = []; used = None
+    for dx, dy in stands:
+        put(V(chest.x + dx, chest.y + dy, 0), yaw=math.degrees(math.atan2(-dy, -dx)), z=chest.z)
+        G["pawn"].get_movement_component().stop_movement_immediately(); mech29_face(chest); yield from rwait(0.6)
+        q = her29()
+        tr = {"stand": [round(dx), round(dy)], "d_cm": round(math.hypot(q.x - chest.x, q.y - chest.y)), "dz_cm": round(q.z - chest.z),
+              "prompt": describe29()}
+        tries.append(tr)
+        if used is None: used = (q.x, q.y)
+        if tr["d_cm"] >= 180 or abs(tr["dz_cm"]) >= 210: continue
+        if any(math.hypot(q.x - a.x, q.y - a.y) < 180.0 for a in avoid): tr["near_avoid"] = True; continue
+        f = f29(); tr["f"] = f; yield from rwait(0.5)
+        if f in want: used = (q.x, q.y); break
+        u = mech29_unpanel()
+        if u: tr["unpanel"] = u
+    return f, used, tries
+def mech29_named(tries, f):
+    """the prompt where F was pressed and answered f (what F named), or the last prompt"""
+    return next((x.get("prompt", "") for x in tries if "f" in x and x["f"] == f), tries[-1].get("prompt", "") if tries else "")
+def mech29_go(mech, prefer=(), near=32.0):
+    """the nearest structure (within 150 km) of a kind whose mechanic is mech (prefer's kinds first), its saved state forgotten
+    (ForgetMech29: a run before solved it), laid anew round her: she is put near m before its front on gentle ground; its id, kind,
+    middle (m) and its "site" row, or None. Any panel a step before left open (it pauses the game) is shut first ("unpanel")"""
+    g = G["gen"]; unp = mech29_unpanel()
+    kinds = [str(k.get_editor_property("name")) for k in g.get_editor_property("wild_site_kinds")]
+    cand = [k for k in list(prefer) + kinds if str(g.mech_of_kind29(k)) == mech]
+    seen = set()
+    for kd in cand:
+        if kd in seen: continue
+        seen.add(kd)
+        f = str(g.find_wild_site(kd, "None", 0.0, 0.0, 150.0))
+        if not f: continue
+        sid, cx, cy, yw, nm = f.split("|", 4); sid = int(sid); cx = float(cx); cy = float(cy); yw = float(yw)
+        def gentle(x, y):
+            s0 = sample(x, y)
+            return not s0["water"] and all(abs(sample(x + dx, y + dy)["h"] - s0["h"]) < 1.2 for dx, dy in ((3, 0), (-3, 0), (0, 3), (0, -3)))
+        spot = None
+        for rr in (near, near + 10.0, near - 6.0):
+            for a in [yw + d_ for d_ in (0, 40, -40, 80, -80, 120, -120, 180)]:
+                sx, sy = cx + rr * math.cos(math.radians(a)), cy + rr * math.sin(math.radians(a))
+                if gentle(sx, sy): spot = (sx, sy); break
+            if spot: break
+        spot = spot or (cx + near, cy)
+        g.forget_mech29(sid)
+        g.wild_drop_all(); yield from rwait(0.5)
+        g.wild_put_her(*spot); yield from wait_chunks(30, 50); yield from rwait(2.0)
+        row = mech29_row(sid, "site")
+        if row: return {"id": sid, "kind": kd, "name": nm, "c": (cx, cy), "yaw": yw, "spot": spot, "row": row, "unpanel": unp}
+    return None
+def mech29_off(sid):
+    """rd.Mechanics29 0, the chunks laid again round her: the structure's mechanic is not laid (its "site" row gone); put back to 1"""
+    g = G["gen"]; old = cvget29("rd.Mechanics29")
+    cv29("rd.Mechanics29", 0)
+    try:
+        g.wild_drop_all(); yield from rwait(0.5)
+        p = her29(); g.wild_put_her(p.x / 100.0, p.y / 100.0); yield from wait_chunks(30, 50); yield from rwait(1.5)
+        return {"site_row": mech29_row(sid, "site") is not None, "mech_of_kind": str(g.mech_of_kind29("cave"))}
+    finally:
+        cv29("rd.Mechanics29", old)
+def mech29_face(at):
+    p = her29(); yaw = math.degrees(math.atan2(at.y - p.y, at.x - p.x))
+    G["pawn"].set_actor_rotation(unreal.Rotator(roll=0, pitch=0, yaw=yaw), True); G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-12, yaw=yaw))
+def mech29_walk(to, tol=60.0, sec=12.0, track=None, jump_to=None):
+    """walk her toward to (2D) by her own movement, pushed every frame; jump_to: a top (cm) she jumps for while her feet are under it
+    near it; each frame's (time, place) kept in track; True once within tol"""
+    t0 = time.time(); last_jump = 0.0
+    while time.time() - t0 < sec:
+        p = her29(); dx, dy = to.x - p.x, to.y - p.y; d = math.hypot(dx, dy)
+        if track is not None: track.append((time.time(), p.x, p.y, p.z))
+        if d < tol and (jump_to is None or mech29_feet() > jump_to - 20.0): return True
+        if d > 1.0: G["pawn"].add_movement_input(V(dx / d, dy / d, 0), 1.0, False)
+        if jump_to is not None and d < 260.0 and mech29_feet() < jump_to - 15.0 and time.time() - last_jump > 0.6:
+            G["pawn"].jump(); last_jump = time.time()
+        yield
+    return False
+def mech29_box(at, half=90.0, top=250.0):
+    """the screen box (shares of the view) of a box half cm round at, up to top cm over it; None off screen"""
+    xs, ys = [], []
+    vp = unreal.WidgetLayoutLibrary.get_viewport_size(G["w"]); vw, vh = max(vp.x, 1.0), max(vp.y, 1.0)
+    for dx in (-half, half):
+        for dy in (-half, half):
+            for dz in (0.0, top):
+                r_ = GS.project_world_to_screen(G["pc"], V(at.x + dx, at.y + dy, at.z + dz), False)
+                if r_ is None: return None
+                ok_, sc_ = (r_[0], r_[-1]) if isinstance(r_, tuple) else (True, r_)
+                if not ok_ or sc_ is None: return None
+                xs.append(sc_.x / vw); ys.append(sc_.y / vh)
+    b = (max(0.0, min(xs)), max(0.0, min(ys)), min(1.0, max(xs)), min(1.0, max(ys)))
+    return b if b[2] - b[0] > 0.01 and b[3] - b[1] > 0.01 else None
+def mech29_change(a, b, box):
+    """the mean change of luma in the box between two pictures, and of its red over its green and blue"""
+    k = kit()
+    la = [v for _x, _y, v in k.lumas(a, box, 2, 2)]; lb = [v for _x, _y, v in k.lumas(b, box, 2, 2)]
+    n = min(len(la), len(lb)) or 1
+    ra, rb = k.rgb_mean(a, box), k.rgb_mean(b, box)
+    return round(sum(abs(la[i] - lb[i]) for i in range(n)) / n, 2), round((rb[0] - (rb[1] + rb[2]) / 2.0) - (ra[0] - (ra[1] + ra[2]) / 2.0), 2)
+
+
+def step_lever29():
+    """the list of 2026-12-17, PR 20 (RD/RDList29p.cpp): the lever puzzle. At the nearest structure whose kind has the levers (its state
+    forgotten, laid anew): 3 to 5 levers round the chest, each with a tablet of as many studs as its place in the order (the "lever" rows'
+    marks are each place once); F at the caged chest is refused ("held29", the chest shut, the words name the cage); a lever out of order
+    pulled with F from its stand: a dart (MechDarts29 +1, her hit points lower), the levers thrown back (all arms at 0, the order's count
+    at 0); then each pulled in its marks' order: solved (MechLeversSolved29 +1), the cage lifted over 2.5 m and not solid, a picture;
+    F at the chest opens it; with rd.Mechanics29 0 the structure is laid without them"""
+    g = G["gen"]; res = {"failed": []}; quiet(True)
+    try:
+        yield from wait_ready(90)
+        st = yield from mech29_go("levers", ("watchtower", "tomb", "fortress"))
+        if not st: raise RuntimeError("no structure with levers within 150 km")
+        sid = st["id"]; res.update({"kind": st["kind"], "id": sid, "name": st["name"]})
+        L = mech29_lines(sid)
+        lv = [{"i": int(p[2]), "at": V(float(p[3]), float(p[4]), float(p[5])), "mark": int(p[6]), "alpha": float(p[7]), "stand": V(float(p[8]), float(p[9]), 0)} for p in L if p[0] == "lever"]
+        site = mech29_row(sid, "site"); chest = V(float(site[5]), float(site[6]), float(site[7])); key_ = int(site[8])
+        res["levers"] = len(lv); res["marks"] = sorted(x["mark"] for x in lv)
+        def stand_at(x):
+            q = x["stand"]; put(V(q.x, q.y, sample(q.x / 100.0, q.y / 100.0)["z"])); mech29_face(x["at"])
+        # (the caged chest: F refused)
+        away = (lv[0]["at"] - chest) if lv else V(150, 0, 0); al = math.hypot(away.x, away.y) or 1.0
+        lever_at = [x["at"] for x in lv]
+        res["chest_f"], _u, res["chest_tries"] = yield from mech29_open_at(chest, V(chest.x + away.x, chest.y + away.y, 0), ("held29", "container"), lever_at)
+        res["chest_words"] = mech29_named(res["chest_tries"], res["chest_f"]); yield from rwait(0.4)
+        b = box_now29(key_); res["chest_shut"] = bool(b) and not b["looted"]
+        # (a wrong one)
+        c0 = mech29_counts(); wrong = next((x for x in lv if x["mark"] == 2), None)
+        mech29_full(); hp0 = cb().get_health()
+        if wrong:
+            stand_at(wrong); yield from rwait(0.5)
+            res["lever_words"] = describe29(); res["wrong_f"] = f29(); yield from rwait(1.6)
+            c1 = mech29_counts(); lr = mech29_row(sid, "levers")
+            res["wrong"] = {"darts": c1["darts"] - c0["darts"], "dart_hits": c1["darthits"] - c0["darthits"], "hp_lost": round(hp0 - cb().get_health(), 1),
+                            "next": int(lr[2]), "arms": [float(p[7]) for p in mech29_lines(sid) if p[0] == "lever"]}
+        # (in order)
+        mech29_full()
+        for m_ in range(1, len(lv) + 1):
+            x = next(x for x in lv if x["mark"] == m_)
+            stand_at(x); yield from rwait(0.4); r_ = f29(); yield from rwait(0.6)
+            res.setdefault("pulls", []).append(r_)
+        yield from rwait(2.5)
+        c2 = mech29_counts(); lr = mech29_row(sid, "levers"); sl = mech29_row(sid, "seal")
+        res["solved"] = {"count": c2["solved"] - c0["solved"], "state": int(lr[4]), "cage_lifted_cm": float(sl[2]), "cage_solid": int(sl[4])}
+        # (the cage up: a picture from the chest's side, then F at the chest)
+        put(V(chest.x + away.x / al * 150.0, chest.y + away.y / al * 150.0, sample((chest.x + away.x / al * 150.0) / 100.0, (chest.y + away.y / al * 150.0) / 100.0)["z"])); mech29_face(chest)
+        yield from rwait(1.0); fp = yield from shot_wait13("lever29_open"); res["shot"] = bool(fp)
+        res["open_f"], _u, res["open_tries"] = yield from mech29_open_at(chest, V(chest.x + away.x, chest.y + away.y, 0), ("container",), lever_at); yield from rwait(0.6)
+        b = box_now29(key_); res["chest_looted"] = bool(b) and b["looted"]
+        res["off"] = yield from mech29_off(sid)
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-600:]
+    finally:
+        cv29("rd.Mechanics29", 1); quiet(False); mech29_full()
+    w = res.get("wrong") or {}
+    conds = {"levers_3_to_5": 3 <= res.get("levers", 0) <= 5, "marks_each_place": res.get("marks") == list(range(1, res.get("levers", 0) + 1)),
+             "chest_held": res.get("chest_f") == "held29" and res.get("chest_shut") and "cage" in res.get("chest_words", ""),
+             "lever_words": "lever" in res.get("lever_words", ""), "wrong_dart": w.get("darts") == 1 and w.get("hp_lost", 0) > 0,
+             "wrong_reset": w.get("next") == 0 and bool(w.get("arms")) and max(w.get("arms") or [1]) < 0.05,
+             "in_order_solved": (res.get("solved") or {}).get("count") == 1 and (res.get("solved") or {}).get("state") == 1,
+             "cage_lifted": (res.get("solved") or {}).get("cage_lifted_cm", 0) > 250 and (res.get("solved") or {}).get("cage_solid") == 0,
+             "chest_opened": res.get("open_f") == "container" and res.get("chest_looted"),
+             "off_none": (res.get("off") or {}).get("site_row") is False and (res.get("off") or {}).get("mech_of_kind") == "", "picture": res.get("shot")}
+    res["failed"] = [k for k, v in conds.items() if not v]
+    step_result("lever29", not res["failed"] and "error" not in res, **mech29_kw(res))
+
+
+def gaunt29_stand(at, ux, uy, avoid=()):
+    """she put back along the lane from a trap (the lane runs toward -u: back is +u) 3 to 8 m, or off it at an angle, hidden, the camera
+    turned to the trap; the first stand whose camera sees it (a visibility trace from the camera to 60 cm over the trap meets nothing
+    nearer than 80 cm short of it): {"d_m", "side", "clear", "hit"}"""
+    # (round n29's n29d: the stand of trap 0 lay on another trap's plate, a dart struck her in its first picture and the fire's light
+    # filled it (a noise of 41); trap 3 had no clear stand within 25 degrees of the lane. A stand within 3 m of any trap is passed by,
+    # and the sides at 60 degrees and the lane's far side are tried after the lane's own)
+    w = G["w"]; tgt = V(at.x, at.y, at.z + 60.0); last = None
+    for d, side in [(d_, s_) for d_ in (500.0, 350.0, 700.0, 250.0, 800.0) for s_ in (0.0, 25.0, -25.0)] + \
+                   [(d_, s_) for d_ in (400.0, 600.0) for s_ in (60.0, -60.0, 180.0, 155.0, -155.0)]:
+            a = math.atan2(uy, ux) + math.radians(side)
+            sx, sy = at.x + math.cos(a) * d, at.y + math.sin(a) * d
+            if any(math.hypot(o_.x - sx, o_.y - sy) < 300.0 for o_ in avoid): continue
+            put(V(sx, sy, sample(sx / 100.0, sy / 100.0)["z"]), yaw=math.degrees(math.atan2(at.y - sy, at.x - sx)))
+            G["pawn"].set_actor_hidden_in_game(True); yield from rwait(0.4)
+            cm = G["pc"].player_camera_manager.get_camera_location()
+            dx, dy, dz = tgt.x - cm.x, tgt.y - cm.y, tgt.z - cm.z; hd = math.hypot(dx, dy) or 1.0
+            G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=math.degrees(math.atan2(dz, hd)), yaw=math.degrees(math.atan2(dy, dx)))); yield from rwait(0.5)
+            cm = G["pc"].player_camera_manager.get_camera_location(); dist = (tgt - cm).length()
+            hit = unreal.SystemLibrary.line_trace_single(w, cm, tgt, unreal.TraceTypeQuery.ECC_VISIBILITY, False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
+            hd_ = None
+            if hit is not None:
+                ht = hit.to_tuple(); hd_ = (ht[4] - cm).length() if ht[0] else None
+            clear = hd_ is None or hd_ >= dist - 80.0
+            last = {"d_m": round(d / 100.0, 1), "side": side, "clear": clear, "hit_m": round(hd_ / 100.0, 1) if hd_ is not None else None, "to_m": round(dist / 100.0, 1)}
+            if clear: yield from rwait(1.0); return last
+    yield from rwait(1.0)
+    return last
+
+
+def step_gauntlet29():
+    """the list of 2026-12-17, PR 20 (RD/RDList29p.cpp): the trap gauntlet, judged by being seen (the review's first finding). At the
+    nearest structure whose kind has the gauntlet: from the lane's start, looking down it to the chest, by day (12:00) and at night (0:00),
+    each trap pictured twice unsprung and once 0.25 s after it springs (SpringMechTrap29): while it springs every one of its meshes is
+    outlined and its ring and light shown, and in its own box on the screen (projected) the picture changes by more than twice the change
+    between the two unsprung ones and by 3 grey levels or more; walked down the lane by her own movement every trap springs; standing on a
+    set plate she is hurt (MechTrapHits29 +1, her hit points lower); with rd.Mechanics29 0 none laid"""
+    g = G["gen"]; res = {"failed": [], "traps": {}}; quiet(True)
+    hour0 = g.get_town_hour(); flash0 = None
+    try:
+        flash0 = unreal.SystemLibrary.get_console_variable_float_value("rd.MechFlash29")
+        yield from wait_ready(90)
+        st = yield from mech29_go("gauntlet", ("cave", "canyon"))
+        if not st: raise RuntimeError("no structure with a gauntlet within 150 km")
+        sid = st["id"]; res.update({"kind": st["kind"], "id": sid, "name": st["name"]})
+        ln = mech29_row(sid, "lane"); start = V(float(ln[2]), float(ln[3]), float(ln[4])); ux, uy = float(ln[5]), float(ln[6])
+        traps = [{"i": int(p[2]), "kind": p[3], "at": V(float(p[4]), float(p[5]), float(p[6]))} for p in mech29_lines(sid) if p[0] == "trap"]
+        res["kinds"] = [t_["kind"] for t_ in traps]
+        cv29("rd.MechFlash29", 2.0)
+        for when, hr in (("day", 12.0), ("night", 0.0)):
+            g.set_town_hour(hr); yield from rwait(3.0)
+            for t_ in traps:
+                i = t_["i"]; r = {}
+                # (each trap pictured from a stand of its own back along the lane, the camera's line to it traced clear: round l29's
+                # m29d pictured all four from the lane's start, and in a cave system's bent lane the view was rock (every change the
+                # pictures' own noise))
+                r["stand"] = yield from gaunt29_stand(t_["at"], ux, uy, [q["at"] for q in traps])
+                if not (r["stand"] or {}).get("clear"):
+                    # (no stand saw it: said, not judged)
+                    r["seen"] = None; r["why"] = "no stand clear of the traps with a clear line to it"; res["traps"][f"{when}{i}"] = r; continue
+                box = mech29_box(t_["at"])
+                a0 = yield from shot_wait13(f"gauntlet29_{when}{i}a"); a1 = yield from shot_wait13(f"gauntlet29_{when}{i}n")
+                g.spring_mech_trap29(sid, i); yield from rwait(0.25)
+                row = next(p for p in mech29_lines(sid) if p[0] == "trap" and int(p[2]) == i)
+                r["outlined"] = int(row[9]) == int(row[10]) and int(row[10]) > 0; r["ring"] = row[11] == "1"; r["light"] = row[12] == "1"
+                b1 = yield from shot_wait13(f"gauntlet29_{when}{i}b")
+                if box and a0 and a1 and b1:
+                    r["box"] = [round(v, 3) for v in box]
+                    r["noise"], _ = mech29_change(a0, a1, box); r["change"], r["red"] = mech29_change(a0, b1, box)
+                    r["seen"] = r["change"] >= max(3.0, 2.0 * r["noise"])
+                else: r["seen"] = False; r["why"] = "off screen" if not box else "no picture"
+                res["traps"][f"{when}{i}"] = r
+                yield from rwait(2.5)
+        G["pawn"].set_actor_hidden_in_game(False); g.set_town_hour(12.0)
+        # (walked down the lane: each springs)
+        yield from rwait(4.5)
+        s0 = {int(p[2]): int(p[7]) for p in mech29_lines(sid) if p[0] == "trap"}
+        put(V(start.x, start.y, sample(start.x / 100.0, start.y / 100.0)["z"]), yaw=math.degrees(math.atan2(-uy, -ux))); yield from rwait(0.6)
+        mech29_full()
+        far = sorted(traps, key=lambda q: math.hypot(q["at"].x - start.x, q["at"].y - start.y))
+        for t_ in far:
+            yield from mech29_walk(t_["at"], 50.0, 8.0); mech29_full()
+        s1 = {int(p[2]): int(p[7]) for p in mech29_lines(sid) if p[0] == "trap"}
+        res["walk_sprung"] = {i: s1.get(i, 0) - s0.get(i, 0) for i in s0}
+        # (standing on a set plate)
+        yield from rwait(4.5); t0_ = far[0]
+        mech29_full(); hp0 = cb().get_health(); c0 = mech29_counts()
+        put(V(t0_["at"].x, t0_["at"].y, t0_["at"].z)); yield from rwait(2.0)
+        c1 = mech29_counts()
+        res["stood"] = {"kind": t0_["kind"], "hits": c1["traphits"] - c0["traphits"], "hp_lost": round(hp0 - cb().get_health(), 1)}
+        res["off"] = yield from mech29_off(sid)
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-600:]
+    finally:
+        cv29("rd.Mechanics29", 1)
+        if flash0 is not None: cv29("rd.MechFlash29", flash0)
+        G["pawn"].set_actor_hidden_in_game(False)
+        g.set_town_hour(hour0 if hour0 >= 0 else 12.0); quiet(False); mech29_full()
+    T = res["traps"]
+    conds = {"traps": len(res.get("kinds", [])) >= 3, "four_kinds": len(set(res.get("kinds", []))) >= min(4, len(res.get("kinds", []))),
+             "all_outlined": sum(1 for v in T.values() if v.get("outlined") is not None) >= 2 and all(v.get("outlined") and v.get("ring") and v.get("light") for v in T.values() if v.get("outlined") is not None),          # (round o29's o29d: a trap with no clear stand is said in not_shown, not counted unoutlined)
+             "all_seen_day": bool(T) and all(v.get("seen") for k, v in T.items() if k.startswith("day") and v.get("seen") is not None)
+                             and sum(1 for k, v in T.items() if k.startswith("day") and v.get("seen") is not None) >= 2,
+             "all_seen_night": bool(T) and all(v.get("seen") for k, v in T.items() if k.startswith("night") and v.get("seen") is not None)
+                               and sum(1 for k, v in T.items() if k.startswith("night") and v.get("seen") is not None) >= 2,
+             "walk_springs_each": bool(res.get("walk_sprung")) and all(v >= 1 for v in res["walk_sprung"].values()),
+             "stood_hurt": (res.get("stood") or {}).get("hits", 0) >= 1 and (res.get("stood") or {}).get("hp_lost", 0) > 0,
+             "off_none": (res.get("off") or {}).get("site_row") is False}
+    res["failed"] = [k for k, v in conds.items() if not v] + [f"unseen:{k}" for k, v in T.items() if v.get("seen") is False]
+    res["not_shown"] = [f"trap {k}: {v['why']}" for k, v in T.items() if v.get("seen") is None]
+    step_result("gauntlet29", not res["failed"] and "error" not in res, **mech29_kw(res))
+
+
+def step_waves29():
+    """the list of 2026-12-17, PR 20 (RD/RDList29q.cpp): the waves. At the nearest structure whose kind has them (a village first): the
+    ward over the chest shown and waiting; F at the chest refused ("held29"); within start_m the defence begins and three waves come, each
+    of more than the last, the next only once the last has fallen (the monsters near the chest killed with a blow as each wave stands 1.5 s;
+    her hit points kept full); the ward holds through them (above 0, never broken: MechWardsBroken29 unchanged), the state held, the ward
+    hidden, MechWardsHeld29 +1; a picture during a wave; F at the chest then opens it; with rd.Mechanics29 0 none laid"""
+    g = G["gen"]; res = {"failed": [], "waves": []}
+    try:
+        yield from wait_ready(90)
+        quiet(True)
+        st = yield from mech29_go("waves", ("village", "waystation"), near=40.0)
+        if not st: raise RuntimeError("no structure with waves within 150 km")
+        sid = st["id"]; res.update({"kind": st["kind"], "id": sid, "name": st["name"]})
+        site = mech29_row(sid, "site"); chest = V(float(site[5]), float(site[6]), float(site[7])); key_ = int(site[8])
+        w0 = mech29_row(sid, "waves"); res["before"] = {"state": int(w0[2]), "ward_shown": int(w0[8])}
+        c0 = mech29_counts()
+        quiet(False)
+        # (F at the chest: refused; standing there begins the defence)
+        p = her29()
+        res["chest_f"], (sx, sy), res["chest_tries"] = yield from mech29_open_at(chest, p, ("held29", "container"))
+        res["chest_words"] = mech29_named(res["chest_tries"], res["chest_f"])
+        t0 = time.time(); shot_done = False; ward_min = 1e9; seen_waves = {}
+        while time.time() - t0 < 150.0:
+            mech29_full()
+            w = mech29_row(sid, "waves")
+            if not w: break
+            stt, wave, ward, alive = int(w[2]), int(w[3]), float(w[5]), int(w[6])
+            if stt == 1: ward_min = min(ward_min, ward)
+            if stt == 1 and alive > 0: seen_waves[wave] = max(seen_waves.get(wave, 0), alive)
+            if stt != 1 and stt != 0: break
+            if stt == 1 and alive > 0:
+                if wave == 2 and not shot_done:
+                    mech29_face(chest); fp = yield from shot_wait13("waves29_wave"); res["shot"] = bool(fp); shot_done = True
+                yield from rwait(1.5)
+                for m in g.get_monsters():
+                    if m and not m.is_dead() and math.hypot(m.get_actor_location().x - chest.x, m.get_actor_location().y - chest.y) < 4500.0:
+                        m.apply_damage(1e7, G["pawn"])
+            yield from rwait(0.5)
+        w = mech29_row(sid, "waves"); c1 = mech29_counts()
+        res["after"] = {"state": int(w[2]), "wave": int(w[3]), "ward": float(w[5]), "ward_shown": int(w[8])}
+        res["waves"] = seen_waves; res["ward_min"] = round(ward_min, 1) if ward_min < 1e9 else None
+        res["counts"] = {"held": c1["wardsheld"] - c0["wardsheld"], "broken": c1["wardsbroken"] - c0["wardsbroken"], "begun": c1["waves"] - c0["waves"]}
+        yield from rwait(1.0); quiet(True)
+        res["open_f"], _u, res["open_tries"] = yield from mech29_open_at(chest, V(sx, sy, 0)); yield from rwait(0.6)
+        b = box_now29(key_); res["chest_looted"] = bool(b) and b["looted"]
+        res["off"] = yield from mech29_off(sid)
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-600:]
+    finally:
+        cv29("rd.Mechanics29", 1); quiet(False); mech29_full()
+    W = res.get("waves") or {}; A = res.get("after") or {}
+    conds = {"ward_waiting": (res.get("before") or {}).get("state") == 0 and (res.get("before") or {}).get("ward_shown") == 1,
+             "chest_held": res.get("chest_f") == "held29" and "ward" in res.get("chest_words", ""),
+             "three_waves": sorted(W) == [1, 2, 3], "each_more": len(W) == 3 and W.get(1, 0) <= W.get(2, 0) <= W.get(3, 0),
+             "ward_held": A.get("state") == 2 and A.get("ward", 0) > 0 and (res.get("counts") or {}).get("held") == 1 and (res.get("counts") or {}).get("broken") == 0,
+             "ward_hidden": A.get("ward_shown") == 0, "chest_opened": res.get("open_f") == "container" and res.get("chest_looted"),
+             "picture": res.get("shot"), "off_none": (res.get("off") or {}).get("site_row") is False}
+    res["failed"] = [k for k, v in conds.items() if not v]
+    step_result("waves29", not res["failed"] and "error" not in res, **mech29_kw(res))
+
+
+def step_climb29():
+    """the list of 2026-12-17, PR 20 (RD/RDList29q.cpp): the climb, walked and jumped, never put there (the review's second finding). At
+    the nearest structure whose kind has it: its pillar's top h_m up with the chest on it (the chest's place within the top's half width);
+    she is put on the ground beside the first ledge and walks every ledge in turn by her own movement, jumping where a ledge is a jump
+    (every rise within 45 cm, every jump within 75 cm by the rows); every frame's place kept: no move faster than 15 m/s and no rise of
+    more than 1 m in one frame (no teleport); at the top (MechClimbsReached29 +1, her feet within 40 cm of the top) F opens the chest;
+    a picture from the top; with rd.Mechanics29 0 none laid"""
+    g = G["gen"]; res = {"failed": []}; quiet(True); track = []
+    try:
+        yield from wait_ready(90)
+        st = yield from mech29_go("climb", ("glacier", "spire", "aerie"))
+        if not st: raise RuntimeError("no structure with a climb within 150 km")
+        sid = st["id"]; res.update({"kind": st["kind"], "id": sid, "name": st["name"]})
+        site = mech29_row(sid, "site"); chest = V(float(site[5]), float(site[6]), float(site[7])); key_ = int(site[8])
+        tp = mech29_row(sid, "top"); top = V(float(tp[2]), float(tp[3]), float(tp[4])); half = float(tp[6])
+        ledges = [{"i": int(p[2]), "at": V(float(p[3]), float(p[4]), float(p[5])), "jump": p[6] == "1"} for p in mech29_lines(sid) if p[0] == "ledge"]
+        res["ledges"] = len(ledges); res["height_m"] = round((top.z - sample(top.x / 100.0, top.y / 100.0)["z"]) / 100.0, 2)
+        res["chest_on_top"] = abs(chest.x - top.x) < half and abs(chest.y - top.y) < half and abs(chest.z - top.z) < 30.0
+        zs = [sample(top.x / 100.0, top.y / 100.0)["z"]] + [l_["at"].z for l_ in ledges]
+        res["rises"] = [round(zs[i + 1] - zs[i], 1) for i in range(len(zs) - 1)]
+        # (on the ground, 1.6 m outside the first ledge's walk point)
+        l0 = ledges[0]["at"]; ox, oy = l0.x - top.x, l0.y - top.y; ol = math.hypot(ox, oy) or 1.0
+        gx, gy = l0.x + ox / ol * 160.0, l0.y + oy / ol * 160.0
+        put(V(gx, gy, sample(gx / 100.0, gy / 100.0)["z"])); mech29_face(l0); yield from rwait(1.0)
+        G["pawn"].get_movement_component().stop_movement_immediately()
+        c0 = mech29_counts(); reached = 0
+        for l_ in ledges:
+            ok_ = yield from mech29_walk(l_["at"], 70.0, 8.0, track, l_["at"].z)
+            if not ok_: res["stuck_at"] = {"ledge": l_["i"], "her": [round(v) for v in (her29().x, her29().y, mech29_feet())], "top": round(l_["at"].z)}; break
+            reached += 1
+        res["ledges_reached"] = reached
+        ok_ = yield from mech29_walk(V(top.x, top.y, top.z), 120.0, 6.0, track)
+        yield from rwait(0.8)
+        res["feet_over_top_cm"] = round(mech29_feet() - top.z, 1)
+        c1 = mech29_counts(); res["reached_count"] = c1["climbed"] - c0["climbed"]
+        # (no teleport: speed and rise between frames)
+        sp, up = 0.0, 0.0
+        for a, b in zip(track, track[1:]):
+            dt = max(b[0] - a[0], 1e-3)
+            sp = max(sp, math.hypot(b[1] - a[1], b[2] - a[2]) / dt / 100.0); up = max(up, b[3] - a[3])
+        res["max_speed_mps"] = round(sp, 2); res["max_rise_frame_cm"] = round(up, 1); res["frames"] = len(track)
+        mech29_face(chest); yield from rwait(0.4)
+        res["open_prompt"] = describe29(); res["open_f"] = f29(); yield from rwait(0.8)
+        if res["open_f"] != "container":
+            # (not the chest from where she stands: what took F shut again, and the chest tried from stands on the top (recorded only:
+            # chest_opened still asks F from her own place))
+            res["open_unpanel"] = mech29_unpanel()
+            res["open_f2"], _u, res["open_tries"] = yield from mech29_open_at(chest)
+        b = box_now29(key_); res["chest_looted"] = bool(b) and b["looted"]
+        G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-30, yaw=math.degrees(math.atan2(st["c"][1] * 100.0 - top.y, st["c"][0] * 100.0 - top.x))))
+        yield from rwait(0.8); fp = yield from shot_wait13("climb29_top"); res["shot"] = bool(fp)
+        res["off"] = yield from mech29_off(sid)
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-600:]
+    finally:
+        cv29("rd.Mechanics29", 1); quiet(False); mech29_full()
+    R_ = res.get("rises") or [99]
+    conds = {"ledges": res.get("ledges", 0) >= 6, "chest_on_top": res.get("chest_on_top"), "height": res.get("height_m", 0) >= 4.0,
+             "rises_walkable": max(R_) <= 75.0 and min(R_) >= 0.0, "every_ledge": res.get("ledges_reached") == res.get("ledges"),
+             "at_top": res.get("feet_over_top_cm", -999) > -40.0 and res.get("reached_count") == 1,
+             "no_teleport": res.get("max_speed_mps", 99) <= 15.0 and res.get("max_rise_frame_cm", 999) <= 100.0 and res.get("frames", 0) > 20,
+             "chest_opened": res.get("open_f") == "container" and res.get("chest_looted"), "picture": res.get("shot"),
+             "off_none": (res.get("off") or {}).get("site_row") is False}
+    res["failed"] = [k for k, v in conds.items() if not v]
+    step_result("climb29", not res["failed"] and "error" not in res, **mech29_kw(res))
+
+
+def step_escape29():
+    """the list of 2026-12-17, PR 20 (RD/RDList29q.cpp): the timed escape, a collapse and a flood (the first structure of each found).
+    F at the chest opens it and the escape begins (its row running, the time near its table's, a light at each of the way's points);
+    after 3 s a picture, the collapse's rocks falling (more than 0) or the flood's water risen (over 15 cm: it rises to the chest's height
+    and 2 m over the whole time, a tenth of it in 3 s of 30); she walks the way out by her
+    own movement and gets past its radius in time (MechEscapes29 +1, the state "in time"); begun again with 5 s (StartMechEscape29) and
+    she stands at the chest: past the time she is hurt every second (MechEscapeHurts29 +2 or more in 4 s, her hit points lower), then
+    walks out (the state "late"); with rd.Mechanics29 0 none laid. (Run h29e: both variants ran in a game paused by the alchemist's
+    table waves29's F had opened: every panel is shut and the game unpaused before each variant and after, F is pressed from a stand
+    within its reach (mech29_open_at), and the game's own clock is read over the stay ("game_s": the escape's time is the world's). Run
+    i29e: the caldera's way led into stone and she pushed at it 64 s; the way is measured again in the world as the escape begins, read
+    again after F, and none of its points may block her ("way_clear"); the flood's water is told laid by its own field (its height -8798
+    read as "none") and must begin within 1 m under the chest, not at the lowest ground 24 m out)"""
+    g = G["gen"]; res = {"failed": [], "runs": {}}; quiet(True)
+    try:
+        yield from wait_ready(90)
+        for variant, prefer in (("collapse", ("caldera", "rift", "floating", "smugglers")), ("flood", ("shipwreck", "seacave", "swamp"))):
+            r = {}
+            st = yield from mech29_go("escape", prefer)
+            if st and st["kind"] not in prefer: st = None
+            if not st: res["runs"][variant] = {"found": False}; continue
+            sid = st["id"]; r.update({"kind": st["kind"], "id": sid, "name": st["name"]})
+            site = mech29_row(sid, "site"); chest = V(float(site[5]), float(site[6]), float(site[7])); key_ = int(site[8])
+            way = [V(float(p[3]), float(p[4]), float(p[5])) for p in mech29_lines(sid) if p[0] == "way"]
+            e0 = mech29_row(sid, "escape"); r["kind_row"] = e0[3]; radius = float(e0[5])
+            r["unpanel"] = st.get("unpanel") or {}; r["paused"] = bool(GS.is_game_paused(G["w"]))
+            w0 = way[0] if way else V(chest.x + 200.0, chest.y, chest.z)
+            ox, oy = w0.x - chest.x, w0.y - chest.y; ol = math.hypot(ox, oy) or 1.0
+            c0 = mech29_counts(); mech29_full()
+            r["open_f"], used, r["open_tries"] = yield from mech29_open_at(chest, w0)
+            sx, sy = used
+            yield from rwait(0.5)
+            e1 = mech29_row(sid, "escape")
+            # (run i29e: the way laid with the structure led into stone 5.5 m out and she pushed at it 64 s: the escape measures its way again
+            # in the world as it begins (MechWorldWay29), so the way is read again here, and its blocked points ("way_bad") kept)
+            way0 = way
+            way = [V(float(p[3]), float(p[4]), float(p[5])) for p in mech29_lines(sid) if p[0] == "way"]
+            w1 = way[0] if way else w0
+            ox, oy = w1.x - chest.x, w1.y - chest.y; ol = math.hypot(ox, oy) or 1.0
+            # (run i29e: the water's height -1 meant none, and the shipwreck's water at -8798 cm read as none: its own field says it is laid)
+            has_water = len(e1) > 11 and e1[11] == "1"
+            r["begun"] = {"state": int(e1[2]), "left_s": float(e1[4]), "lights": int(e1[10]), "way": len(way), "water0": float(e1[9]),
+                          "water_laid": has_water, "way_bad": int(e1[12]) if len(e1) > 12 else None,
+                          "way_turned_deg": round(math.degrees(math.atan2(ox * (w0.y - chest.y) - oy * (w0.x - chest.x), ox * (w0.x - chest.x) + oy * (w0.y - chest.y))), 1) if way0 else None,
+                          "water0_under_chest_cm": round(chest.z - float(e1[9]), 1) if has_water else None}
+            yield from rwait(3.0); mech29_face(w1)
+            fp = yield from shot_wait13(f"escape29_{variant}"); r["shot"] = bool(fp)
+            e2 = mech29_row(sid, "escape"); r["after3"] = {"rocks": int(e2[8]), "water_rise_cm": round(float(e2[9]) - float(e1[9]), 1) if has_water else None}
+            t0 = time.time(); r["walk"] = []
+            for i_, q in enumerate(way + [V(chest.x + ox / ol * (radius + 500.0), chest.y + oy / ol * (radius + 500.0), chest.z)]):
+                mech29_full()
+                ok_ = yield from mech29_walk(q, 80.0, 8.0)
+                p_ = her29(); r["walk"].append({"i": i_, "reached": bool(ok_), "off_chest_cm": round(math.hypot(p_.x - chest.x, p_.y - chest.y)),
+                                                "off_point_cm": round(math.hypot(p_.x - q.x, p_.y - q.y))})
+                if int(mech29_row(sid, "escape")[2]) != 1: break
+            r["walked_s"] = round(time.time() - t0, 1)
+            e3 = mech29_row(sid, "escape"); c1 = mech29_counts(); p_ = her29()
+            r["out"] = {"state": int(e3[2]), "escapes": c1["escapes"] - c0["escapes"], "lights_after": int(e3[10]),
+                        "off_chest_cm": round(math.hypot(p_.x - chest.x, p_.y - chest.y)), "radius_cm": round(radius)}
+            # (begun again, she stays)
+            yield from rwait(1.0)
+            put(V(sx, sy, 0), z=chest.z); G["pawn"].get_movement_component().stop_movement_immediately(); mech29_face(chest); yield from rwait(0.4)
+            u2 = mech29_unpanel()
+            gs0 = GS.get_time_seconds(G["w"])
+            started = bool(g.start_mech_escape29(sid, 5.0)); mech29_full(); hp0 = cb().get_health(); c2 = mech29_counts()
+            yield from rwait(9.0)
+            c3 = mech29_counts(); e4 = mech29_row(sid, "escape"); q = her29()
+            r["stay"] = {"state": int(e4[2]), "hurts": c3["escapehurts"] - c2["escapehurts"], "hp_lost": round(hp0 - cb().get_health(), 1),
+                         "started": started, "game_s": round(GS.get_time_seconds(G["w"]) - gs0, 2), "paused": bool(GS.is_game_paused(G["w"])),
+                         "dead": bool(cb().is_dead()), "her_off_chest_cm": round(math.hypot(q.x - chest.x, q.y - chest.y)), "unpanel": u2}
+            mech29_full()
+            way = [V(float(p[3]), float(p[4]), float(p[5])) for p in mech29_lines(sid) if p[0] == "way"] or way
+            for q in way + [V(chest.x + ox / ol * (radius + 500.0), chest.y + oy / ol * (radius + 500.0), chest.z)]:
+                yield from mech29_walk(q, 80.0, 8.0); mech29_full()
+                if int(mech29_row(sid, "escape")[2]) != 1: break
+            q = her29(); r["late_state"] = int(mech29_row(sid, "escape")[2]); r["late_off_chest_cm"] = round(math.hypot(q.x - chest.x, q.y - chest.y))
+            b = box_now29(key_); r["chest_looted"] = bool(b) and b["looted"]
+            r["off"] = yield from mech29_off(sid)
+            res["runs"][variant] = r
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-600:]
+    finally:
+        cv29("rd.Mechanics29", 1); quiet(False); mech29_full(); res["unpanel_after"] = mech29_unpanel()
+    for variant, r in res["runs"].items():
+        if not r.get("found", True): res["failed"].append(f"{variant}:not_found"); continue
+        B = r.get("begun") or {}; A = r.get("after3") or {}; O = r.get("out") or {}; S = r.get("stay") or {}
+        conds = {"opened": r.get("open_f") == "container" and r.get("chest_looted"), "kind": r.get("kind_row") == variant,
+                 "begun": B.get("state") == 1 and B.get("left_s", 0) > 10.0 and B.get("lights", 0) == B.get("way", -1) and B.get("way", 0) >= 3,
+                 # (the way out walkable, measured by her walk: every point of it reached. Round k29's j29e: the caldera's best way kept 1 of
+                 # its 30 metre-samples "blocked" (a step over 60 cm on the slope) and she walked all 7 points out in 7.4 s; the sample count
+                 # is kept in the record (way_bad), the walk decides)
+                 "way_clear": bool(r.get("walk")) and all(w_.get("reached") for w_ in r.get("walk", [])) and (B.get("way_bad") or 0) <= 2,
+                 # (the flood's water laid, risen over 15 cm in 3 s, and begun at the place (within 100 cm under the chest), not under it: run
+                 # i29e's began at -8798 cm, the lowest ground 24 m out with the sea beside it, and its picture at 3.5 s showed no flood water)
+                 "effect": (A.get("rocks", 0) > 0) if variant == "collapse" else (bool(B.get("water_laid")) and (A.get("water_rise_cm") or 0) > 15.0
+                                                                                  and B.get("water0_under_chest_cm") is not None and B.get("water0_under_chest_cm") <= 100.0),
+                 "out_in_time": O.get("state") == 2 and O.get("escapes") == 1 and O.get("lights_after") == 0,
+                 "stay_hurts": S.get("state") == 1 and S.get("hurts", 0) >= 2 and S.get("hp_lost", 0) > 0, "late": r.get("late_state") == 3,
+                 "picture": r.get("shot"), "off_none": (r.get("off") or {}).get("site_row") is False}
+        res["failed"] += [f"{variant}:{k}" for k, v in conds.items() if not v]
+    step_result("escape29", not res["failed"] and "error" not in res and bool(res["runs"]), **mech29_kw(res))
+
+
+STEPS.update({"lever29": step_lever29, "gauntlet29": step_gauntlet29, "waves29": step_waves29, "climb29": step_climb29, "escape29": step_escape29})
+
+# ======================================================================================== the list of 2026-12-17, PR 21a: the wilds-only enemies
+WF29_JSON = os.path.join(SA, "list29", "wildfoes29.json")
+WF29_CONTROL = ["grasslands", "glacial", "farms", "tundras"]          # (no kind of the table is placed there by biome)
+WF29_HP = 100000          # (her hit points' top raised by this for the step (the game instance's LastingHealth15): i29f's tier-25 blows of 291
+                          # to 335 killed her 140 at once; she came back to life in Brokenspire 79 km off and the next kind was laid by her
+                          # body and hunted nobody)
+def wf29_bones(m, n=12):
+    """some of its mesh's bones, where they stand against the actor (its travel taken off)"""
+    sk = next(iter(m.get_components_by_class(unreal.SkeletalMeshComponent)), None)
+    if not sk: return []
+    nb = sk.get_num_bones(); L = m.get_actor_location(); out = []
+    for i in range(1, nb, max(1, nb // n)):
+        p = sk.get_socket_location(sk.get_bone_name(i)); out.append((p.x - L.x, p.y - L.y, p.z - L.z))
+    return out
+def wf29_moved(a, b): return max((math.dist(p, q) for p, q in zip(a, b)), default=0.0)
+def wf29_prop(o, name):
+    """a property read as the editor's, else as an attribute (BlueprintReadOnly); None"""
+    for f in (lambda: o.get_editor_property(name), lambda: getattr(o, name)):
+        try: return f()
+        except Exception: pass
+    return None
+
+
+def step_wildfoes29():
+    """the list of 2026-12-17, PR 21a (RD/RDList29r.cpp, 980 monsters, SourceArt/list29/wildfoes29.json, rd.WildFoes29, rd.Giants29Max): the
+    wilds-only enemies on brokenspire, by day in fair weather, the Warrior:
+    - the table (GetWildFoes29): every kind of the json made (its def on the map with a mesh, weight 0, wild band 99-99, its blow and shot
+      types the json's) or said dropped by 980's measured json; its resistances (PR 15) carry the json's; no tier draw (GiantTierKinds18,
+      tiers 1 to 30) holds one;
+    - each kind (wildfoes29=<group>+<group> for some: demon, insect, mutant, beast, spirit, undead, dragon) laid in its biome (rd.GoToBiome
+      its first biome, or where she stands for "*"), at the area's tier held in its band: a picture of it 7 m off (its title, for the
+      contact sheet), then hunting her: it walks (moved 1.5 m or more, its bones moving), strikes or shoots her (the RDTYPE29 line on her of
+      its blow's or its shot's type, rd.Types29Log 1), and dies (dead, its bones moving after: the death clip, not a frozen pose);
+    - 400 draws (TestDrawWildFoes29, tier 15) in each biome of the table and in four with none: a biome's own kinds appear (100 or more of
+      the 400, the share 0.5), none of another biome's, none in the control biomes; the werewolf in the forests by night only (23:00 against
+      noon); the Nun at a ruin and not at a plain place; the Death Knight at a tomb (site:tomb, ruin:barrow), not at an abbey;
+    - with rd.WildFoes29 0: none of the table's kinds in any draw;
+    - the giants: a forced group of six of the dragon laid as at most rd.Giants29Max (4) standing, and six with the cap off (0: the cap shown);
+      with every cell a giant (GiantChance18 1, reach 20 km) round a peaks point: at most four standing, more with the cap off; the table's
+      giants of the cells round it each in its own biome, none with rd.WildFoes29 0.
+    While the kinds are measured she cannot die (her top raised by WF29_HP: i29f's blows of 291 to 335 killed her 140 at once and every
+    kind after a death was laid by her body while she came back in Brokenspire), PR 21b's behaviours are off when that switch is there
+    (rd.WildBehave29 0: its ambushers hidden, casters keeping off and chargers are its own step's, behave29) and the wild folk are no
+    monster's prey (wild_folk_hurt14: a kind went for a passer-by and never at her); a shooter starts past its range (a long one stood
+    12 m off and shot without a step), a kind not on her is struck again every 3 s, and each kind's branch and foe are traced; her
+    deaths during a kind fail it ("her alive").
+    Put back in a finally: rd.WildFoes29 1, rd.Giants29Max 4, rd.Types29Log 0, rd.WildBehave29, wild_folk_hurt14, her hit points' top, the
+    giants' numbers, the test's giants and monsters, the hour, aggro, her place"""
+    res = {"kinds": {}}; spawned = []; g = G["gen"]; hour0 = g.get_town_hour(); start = G["pawn"].get_actor_location()
+    gp0 = {k: g.get_editor_property(k) for k in ("giant_chance18", "giant_reach_m18", "giant_drop_m18")}
+    J = json.load(open(WF29_JSON, encoding="utf-8"))
+    groups = G.get("look_only")
+    lh0 = beh0 = prey0 = None
+    def drop_():
+        for m in spawned:
+            try:
+                if unreal.SystemLibrary.is_valid(m) and not m.is_dead(): m.apply_damage(1e7, None)
+            except Exception: pass
+        spawned.clear()
+    def ahead_(cm):
+        p = G["pawn"]; L = p.get_actor_location(); f = p.get_actor_forward_vector()
+        return (L.x + f.x * cm) / 100.0, (L.y + f.y * cm) / 100.0
+    try:
+        yield from wait_ready(90)
+        if str(g.get_editor_property("current_hero")) != "Warrior": g.switch_hero("Warrior"); yield from rwait(1.0); refresh(); g = G["gen"]
+        quiet(True); g.set_town_hour(12.0)
+        try: q27_cvar("rd.Weather", "clear")
+        except Exception: pass
+        q27_cvar("rd.WildFoes29", 1); q27_cvar("rd.Giants29Max", 4); q27_cvar("rd.Types29Log", 1); q27_cvar("rd.Types29", 1)
+        # (she cannot die while the kinds hunt her: her top raised, she healed every 0.25 s)
+        lh0 = G["gi"].get_editor_property("lasting_health15")
+        G["gi"].set_editor_property("lasting_health15", lh0 + WF29_HP); cb().refresh_maxima(); cb().set_health(cb().get_max_health())
+        res["her_hp"] = round(cb().get_max_health())
+        # (PR 21b's behaviours, when that branch is in (its switch reads 1; missing it reads 0 and is left alone))
+        beh0 = unreal.SystemLibrary.get_console_variable_int_value("rd.WildBehave29")
+        if beh0: q27_cvar("rd.WildBehave29", 0)
+        res["behave29_off"] = bool(beh0)
+        # (the wild folk no monster's prey: the kind's foe is her)
+        prey0 = bool(g.get_editor_property("wild_folk_hurt14")); g.set_editor_property("wild_folk_hurt14", False); res["prey_was"] = prey0
+        # ---- the table
+        tab = {}
+        for l in g.get_wild_foes29():
+            f = str(l).split("|"); tab[f[0]] = {"title": f[1], "biomes": f[2].split("/") if f[2] else [], "places": f[3].split("/") if f[3] else [],
+                                               "band": [int(f[4]), int(f[5])], "night": f[7] == "1", "giant": f[8] == "1", "def": int(f[9]),
+                                               "def_weight": float(f[10]), "wild": f[11], "blow": f[12], "shot": f[13], "giant_kind": int(f[14])}
+        meas = {}
+        try: meas = json.load(open(os.path.join(SA, "list29", "wildfoes29_measured.json"), encoding="utf-8"))
+        except Exception: pass
+        dropped = {d["name"]: d["why"] for d in meas.get("dropped", [])}
+        defs = {str(d.name): d for d in g.get_editor_property("monsters")}
+        bad = []
+        for k in J["kinds"]:
+            n = k["name"]; t = tab.get(n)
+            if t is None: bad.append(f"{n}: not in the table" + (f" (980 dropped it: {dropped[n]})" if n in dropped else "")); continue
+            if t["def"] < 0 or t["def_weight"] != 0.0 or t["wild"] != "99-99": bad.append(f"{n}: def {t['def']} weight {t['def_weight']} band {t['wild']}")
+            if t["blow"] != k["blow"] or t["shot"] != (k["shot"] or "None"): bad.append(f"{n}: types {t['blow']}/{t['shot']} against {k['blow']}/{k['shot']}")
+            if bool(k.get("giant")) != t["giant"] or (t["giant"] and t["giant_kind"] < 0): bad.append(f"{n}: giant {t['giant']} kind {t['giant_kind']}")
+            d = defs.get(n)
+            if d is not None:
+                lack = [r_ for r_ in k["resists"] if not any(t29_name(e.type) == r_[0] and e.rule == getattr(unreal.RDResistRule29, {"Fixed": "FIXED", "Tier": "TIER", "HighTier": "HIGH_TIER"}[r_[2]])
+                                                       and abs(e.share - r_[1]) < 1e-3 for e in d.resists29)]
+                if lack: bad.append(f"{n}: resists lack {lack}")
+        res["table"] = {"kinds": len(tab), "json": len(J["kinds"]), "bad": bad, "dropped": dropped}
+        names = set(tab)
+        intier = sorted({str(l).split("|")[1] for tt in range(1, 31) for l in g.giant_tier_kinds18(tt)} & names)
+        res["in_tier_draws"] = intier
+        # ---- each kind in its biome: a picture, its walk, its blow on her, its death
+        c = cb(); pos = {}
+        for k in J["kinds"]:
+            n = k["name"]
+            if n not in tab or (groups and k["group"] not in groups): continue
+            r = {"group": k["group"]}
+            try:
+                # (her alive before the kind: a death in the kind before is waited out, and said)
+                if cb().is_dead():
+                    t1 = time.time()
+                    while cb().is_dead() and time.time() - t1 < 30.0: yield from rwait(0.5)
+                    r["her_dead_before"] = round(time.time() - t1, 1); refresh(); g = G["gen"]; c = cb()
+                dn0 = wf29_prop(cb(), "deaths")
+                b0 = k["biomes"][0]
+                if b0 != "*" and b0 not in pos:
+                    gr = gb_run(b0); r["goto"] = "|".join(gr)
+                    if gr[0] == "ok":
+                        yield from wait_chunks(30, 50); yield from wait_cover16(40); yield from rwait(1.0)
+                        at = G["pawn"].get_actor_location(); pos[b0] = (at.x / 100.0, at.y / 100.0)
+                    else: pos[b0] = None
+                if b0 != "*" and pos.get(b0) is None: r["error"] = f"no {b0} reached"; res["kinds"][n] = r; continue
+                if b0 != "*":
+                    g.wild_put_her(pos[b0][0], pos[b0][1]); yield from wait_chunks(20, 40); yield from rwait(0.5)
+                at = G["pawn"].get_actor_location(); hx, hy = at.x / 100.0, at.y / 100.0
+                # (she must stand where the biome's point is: i29f laid a kind by her body while she came back 79 km off)
+                if b0 != "*" and math.hypot(hx - pos[b0][0], hy - pos[b0][1]) > 100.0:
+                    r["error"] = f"she stands {math.hypot(hx - pos[b0][0], hy - pos[b0][1]):.0f} m from the {b0} point: not measured"; res["kinds"][n] = r; continue
+                r["biome_here"] = sample(hx, hy)["biome"]
+                tier = min(max(int(g.get_wild_tier_at(hx, hy)), k["band"][0]), k["band"][1]); r["tier"] = tier
+                quiet(True)
+                mx, my = ahead_(700.0)
+                m = g.spawn_wild_foe29(n, mx, my, tier); yield from rwait(1.0)
+                if not t29_alive(m): r["error"] = "not laid"; res["kinds"][n] = r; continue
+                spawned.append(m); r["kind"] = str(m.monster_name); r["title"] = str(m.title)
+                # (the picture: her hidden, the camera on it)
+                ml = m.get_actor_location(); yaw = math.degrees(math.atan2(ml.y - at.y, ml.x - at.x))
+                G["pawn"].set_actor_hidden_in_game(True); G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-4, yaw=yaw)); yield from rwait(1.2)
+                r["pic"] = os.path.basename((yield from shot_wait13("wildfoes29_" + n)) or "") or None
+                G["pawn"].set_actor_hidden_in_game(False)
+                # (its hunt from 12 m (a shooter from 5 m past its range): walks, strikes or shoots)
+                g.wild_put_her(hx, hy); yield from rwait(0.3)
+                # (a shooter starts 5 m past its range: in range it stands and shoots without a step (i29f's Infernal Archmage, 15 m, at 12 m))
+                dd_ = defs.get(n); rr_ = 0.0
+                try:
+                    if dd_ is not None and dd_.get_editor_property("shoots"): rr_ = float(dd_.get_editor_property("ranged_range"))
+                except Exception: pass
+                off_m = max(12.0, rr_ / 100.0 + 5.0); r["start_m"] = round(off_m, 1)
+                ml = m.get_actor_location(); fx_, fy_ = ml.x / 100.0 - off_m * math.cos(math.radians(yaw)), ml.y / 100.0 - off_m * math.sin(math.radians(yaw))
+                ground_put(fx_, fy_); G["pawn"].get_movement_component().stop_movement_immediately()
+                quiet(False)
+                # (its hunt by the game's own noticing, she 12 m off on open ground (h29f set bHunting, which Python cannot: VisibleAnywhere is
+                # read-only to it); one not turned on her within 2 s (a peaceful giant, one lying low) is struck once by her, lightly: any blow
+                # from her sets its aggro; said in "provoked")
+                r["notice_cm"] = [g.get_editor_property("aggro_distance"), g.get_editor_property("wild_aggro_distance"), g.get_editor_property("lose_distance")]
+                l0 = m.get_actor_location(); bn0 = wf29_bones(m); lp = t29_from(); t0 = time.time(); moved = bonesw = 0.0; provokes = 0; prov_t = -9.0
+                want = {k["blow"]} | ({k["shot"]} if k.get("shot") else set())
+                trace = []; last_ = None
+                while time.time() - t0 < 18.0 and t29_alive(m):
+                    cb().set_health(cb().get_max_health()); yield from rwait(0.25)
+                    if not t29_alive(m): break
+                    # (not on her after 2 s (a quiet floor's shorter noticing, a foe lost): struck lightly by her, again every 3 s while not)
+                    tn = time.time() - t0
+                    if tn > 2.0 and tn - prov_t > 3.0 and not (m.is_aggro() and m.get_foe() == G["pawn"]):
+                        provokes += 1; prov_t = tn; m.apply_damage(0.01, G["pawn"])
+                    l1 = m.get_actor_location(); moved = max(moved, math.hypot(l1.x - l0.x, l1.y - l0.y)); bonesw = max(bonesw, wf29_moved(bn0, wf29_bones(m)))
+                    # (its branch and foe when they change: why a kind is not at her)
+                    try:
+                        br_ = str(wf29_prop(m, "combat_branch")); fo_ = m.get_foe()
+                        fn_ = "her" if fo_ == G["pawn"] else (fo_.get_class().get_name() + ":" + fo_.get_name() if fo_ else "-")
+                        if (br_, fn_) != last_ and len(trace) < 30:
+                            hl_ = G["pawn"].get_actor_location()
+                            trace.append([round(tn, 1), br_, fn_, round(math.hypot(l1.x - hl_.x, l1.y - hl_.y))]); last_ = (br_, fn_)
+                    except Exception as e_t: trace.append([round(tn, 1), "trace error", str(e_t)[:80], 0]) if len(trace) < 30 else None
+                    if any(t29_seen(lp, "her", ty) for ty in want) and moved >= 150.0: break
+                quiet(True)
+                lines = [x for x in t29_lines(lp) if x[0] == "her"]
+                r["walk"] = {"moved_cm": round(moved), "bones_cm": round(bonesw, 1)}
+                r["provoked"] = provokes > 0; r["provokes"] = provokes; r["trace"] = trace
+                r["aggro"] = bool(t29_alive(m) and m.is_aggro()); r["foe_her"] = bool(t29_alive(m) and m.get_foe() == G["pawn"])
+                r["struck"] = {"want": sorted(want), "lines": lines[:4], "seen": [ty for ty in sorted(want) if any(x[1] == ty for x in lines)]}
+                # (its death)
+                m.apply_damage(1e7, G["pawn"]); yield from rwait(0.15); d0 = wf29_bones(m); yield from rwait(1.2); d1 = wf29_bones(m)
+                r["death"] = {"dead": bool(m.is_dead()), "bones_cm": round(wf29_moved(d0, d1), 1), "death_clip": str(defs[n].death.get_name()) if n in defs and defs[n].death else None}
+                cb().set_health(cb().get_max_health())
+                dn1 = wf29_prop(cb(), "deaths"); r["her_deaths"] = int(dn1) - int(dn0) if dn0 is not None and dn1 is not None else None
+            except Exception as e_:
+                import traceback
+                r["error"] = str(e_) + traceback.format_exc()[-500:]
+            res["kinds"][n] = r
+            drop_()
+        # ---- the draws
+        bio = sorted({b for k in J["kinds"] for b in k["biomes"] if b != "*"})
+        own = {b: {k["name"] for k in J["kinds"] if (b in k["biomes"] or "*" in k["biomes"]) and not k.get("giant") and k["band"][0] <= 15 <= k["band"][1]
+                   and not k["places"]} for b in bio + WF29_CONTROL}
+        draws = {}
+        def count_(b, hour, place, seed=29):
+            got = [str(x) for x in g.test_draw_wild_foes29(b, 15, hour, place, 400, seed)]
+            return {n_: got.count(n_) for n_ in set(got) & names}, len(got)
+        for b in bio + WF29_CONTROL:
+            dd, tot = count_(b, 12.0, "")
+            stray = sorted(n_ for n_ in dd if n_ not in own[b])
+            day_own = {n_ for n_ in own[b] if not tab[n_]["night"]}
+            draws[b] = {"n": tot, "foes": sum(dd.values()), "kinds": len(dd), "stray": stray, "day_kinds": len(day_own)}
+        forest = next((b for b in bio if any(tab[n_]["night"] for n_ in own[b])), None)
+        night = {}
+        if forest:
+            # (PR #301's review: the hour counts for an ambush's draw only; a place's guards stand for good and take no night kind)
+            dn, _ = count_(forest, 23.0, "ambush"); dd, _ = count_(forest, 12.0, "ambush"); dp, _ = count_(forest, 23.0, "")
+            wolf = [n_ for n_ in names if tab[n_]["night"]]
+            night = {"biome": forest, "night": sum(dn.get(w, 0) for w in wolf), "noon": sum(dd.get(w, 0) for w in wolf),
+                     "place_night": sum(dp.get(w, 0) for w in wolf)}
+        nun = [n_ for n_ in names if "ruin" in tab[n_]["places"]]
+        dk = [n_ for n_ in names if "site:tomb" in tab[n_]["places"]]
+        places = {}
+        for nm, place in (("ruin", "ruin,ruin:abbey"), ("plain", ""), ("tomb", "site,site:tomb"), ("barrow", "ruin,ruin:barrow"), ("abbey", "ruin,ruin:abbey")):
+            dd, _ = count_("grasslands", 12.0, place); places[nm] = {"nun": sum(dd.get(x, 0) for x in nun), "dk": sum(dd.get(x, 0) for x in dk)}
+        res["draws"] = draws; res["night"] = night; res["places"] = places
+        q27_cvar("rd.WildFoes29", 0); yield from rwait(0.2)
+        off = {b: sum(count_(b, 23.0, "ruin,ruin:barrow,site,site:tomb")[0].values()) for b in bio + ["grasslands"]}
+        res["off_draws"] = off
+        q27_cvar("rd.WildFoes29", 1); yield from rwait(0.2)
+        # ---- the giants: a forced group, the cap on and off
+        dragon = next((n_ for n_ in names if tab[n_]["giant"] and "mountains and peaks" in tab[n_]["biomes"]), None) or next((n_ for n_ in names if tab[n_]["giant"]), None)
+        res["giant_kind"] = dragon
+        pk = pos.get("mountains and peaks")
+        if pk is None:
+            gr = gb_run("mountains and peaks")
+            if gr[0] == "ok":
+                yield from wait_chunks(30, 50); yield from wait_cover16(40); at = G["pawn"].get_actor_location(); pk = (at.x / 100.0, at.y / 100.0)
+        gx, gy = pk if pk else (start.x / 100.0, start.y / 100.0)
+        gi = {}
+        if dragon:
+            g.clear_test_giants18(); yield from rwait(0.3)
+            n0 = g.count_live_giants29()
+            laid = g.spawn_giant_group29(dragon, gx + 150.0, gy, 15, 6); yield from rwait(1.0)
+            gi["capped"] = {"before": n0, "laid": laid, "standing": g.count_live_giants29(), "want_laid": max(0, min(6, 4 - n0))}
+            g.clear_test_giants18(); yield from rwait(0.3)
+            q27_cvar("rd.Giants29Max", 0)
+            laid = g.spawn_giant_group29(dragon, gx + 150.0, gy, 15, 6); yield from rwait(1.0)
+            gi["uncapped"] = {"laid": laid, "standing": g.count_live_giants29()}
+            g.clear_test_giants18(); q27_cvar("rd.Giants29Max", 4); yield from rwait(0.3)
+        # ---- every cell a giant round the peaks point
+        g.set_editor_property("giant_chance18", 1.0); g.set_editor_property("giant_reach_m18", 20000.0); g.set_editor_property("giant_drop_m18", 30000.0)
+        g.wild_put_her(gx, gy); yield from wait_chunks(20, 40)
+        g.reset_wild_foes29(); yield from rwait(5.0)
+        mx_ = 0
+        for _ in range(8): mx_ = max(mx_, g.count_live_giants29()); yield from rwait(0.5)
+        cells = [str(l).split("|") for l in g.get_giants18(gx, gy, 20000.0)]
+        foe_g = [(f[2], float(f[4]), float(f[5])) for f in cells if f[2] in names]
+        wrong = [(d_, round(x_), round(y_), sample(x_, y_)["biome"]) for d_, x_, y_ in foe_g if sample(x_, y_)["biome"] not in tab[d_]["biomes"]]
+        gi["world_on"] = {"standing_max": mx_, "cells": len(cells), "table_giants": len(foe_g), "wrong_biome": wrong[:10]}
+        q27_cvar("rd.Giants29Max", 0); yield from rwait(4.0)
+        mx0 = 0
+        for _ in range(8): mx0 = max(mx0, g.count_live_giants29()); yield from rwait(0.5)
+        gi["world_uncapped"] = {"standing_max": mx0}
+        q27_cvar("rd.Giants29Max", 4); q27_cvar("rd.WildFoes29", 0); yield from rwait(1.5)
+        cells0 = [str(l).split("|") for l in g.get_giants18(gx, gy, 20000.0)]
+        gi["world_off"] = {"table_giants": sum(1 for f in cells0 if f[2] in names), "cells": len(cells0)}
+        q27_cvar("rd.WildFoes29", 1)
+        res["giants"] = gi
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        try:
+            q27_cvar("rd.WildFoes29", 1); q27_cvar("rd.Giants29Max", 4); q27_cvar("rd.Types29Log", 0)
+            if beh0: q27_cvar("rd.WildBehave29", beh0)
+            if prey0 is not None: G["gen"].set_editor_property("wild_folk_hurt14", prey0)
+            for k_, v_ in gp0.items(): G["gen"].set_editor_property(k_, v_)
+            G["gen"].clear_test_giants18(); G["gen"].reset_wild_foes29()
+        except Exception: pass
+        try:
+            if lh0 is not None:
+                G["gi"].set_editor_property("lasting_health15", lh0); cb().refresh_maxima(); cb().set_health(cb().get_max_health())
+        except Exception: pass
+        try: drop_()
+        except Exception: pass
+        try:
+            G["pawn"].set_actor_hidden_in_game(False); G["gen"].set_town_hour(hour0); cb().set_health(cb().get_max_health())
+            G["gen"].wild_drop_all(); G["gen"].wild_put_her(start.x / 100.0, start.y / 100.0)
+        except Exception: pass
+        quiet(False)
+    ks = res.get("kinds", {}); tb = res.get("table", {}); dr = res.get("draws", {}); gi = res.get("giants", {}); pl = res.get("places", {})
+    k_bad = {n: [w for w, v in (("laid", "error" not in r), ("walks", r.get("walk", {}).get("moved_cm", 0) >= 150 and r.get("walk", {}).get("bones_cm", 0) >= 3),
+                                ("strikes", bool(r.get("struck", {}).get("seen"))), ("dies", r.get("death", {}).get("dead") and r["death"].get("bones_cm", 0) >= 3),
+                                ("picture", bool(r.get("pic"))), ("her alive", not r.get("her_deaths"))) if not v]
+             for n, r in ks.items()}
+    k_bad = {n: v for n, v in k_bad.items() if v}
+    conds = {"no_error": "error" not in res,
+             "table": tb.get("kinds", 0) > 0 and not tb.get("bad"),
+             "out_of_tier_draws": "in_tier_draws" in res and not res["in_tier_draws"],
+             "kinds": bool(ks) and not k_bad,
+             "draws_own": bool(dr) and all(v["foes"] >= 100 for b, v in dr.items() if b not in WF29_CONTROL and v["day_kinds"] > 0),
+             "draws_no_stray": bool(dr) and all(not v["stray"] for v in dr.values()),
+             "draws_control_none": bool(dr) and all(dr[b]["foes"] == 0 for b in WF29_CONTROL if b in dr),
+             "werewolf_night": bool(res.get("night")) and res["night"]["night"] > 0 and res["night"]["noon"] == 0 and res["night"].get("place_night", 1) == 0,
+             "nun_ruins": bool(pl) and pl["ruin"]["nun"] > 0 and pl["plain"]["nun"] == 0,
+             "dk_tombs": bool(pl) and pl["tomb"]["dk"] > 0 and pl["barrow"]["dk"] > 0 and pl["abbey"]["dk"] == 0 and pl["plain"]["dk"] == 0,
+             "off_none": "off_draws" in res and not any(res["off_draws"].values()),
+             "group_capped": bool(gi.get("capped")) and gi["capped"]["standing"] <= 4 and gi["capped"]["laid"] == gi["capped"]["want_laid"],
+             "group_uncapped": bool(gi.get("uncapped")) and gi["uncapped"]["laid"] == 6,
+             "world_capped": bool(gi.get("world_on")) and gi["world_on"]["standing_max"] <= 4,
+             "world_biomes": bool(gi.get("world_on")) and not gi["world_on"]["wrong_biome"],
+             "world_off": bool(gi.get("world_off")) and gi["world_off"]["table_giants"] == 0,
+             "world_cap_shown": True if gi.get("world_uncapped", {}).get("standing_max", 0) > 4 else
+                                f"NOT SHOWN (with the cap off {gi.get('world_uncapped', {}).get('standing_max')} stood)",
+             "world_table_giant": True if gi.get("world_on", {}).get("table_giants", 0) > 0 else "NOT MEASURED (no giant of the table in the cells round the peaks point)"}
+    res["kinds_failed"] = k_bad
+    res["failed"] = [k for k, v in conds.items() if v is not True and not (isinstance(v, str) and (v.startswith("NOT MEASURED") or v.startswith("NOT SHOWN")))]
+    res["conds"] = conds
+    step_result("wildfoes29", not res["failed"], **res)
+
+
+STEPS["wildfoes29"] = step_wildfoes29
