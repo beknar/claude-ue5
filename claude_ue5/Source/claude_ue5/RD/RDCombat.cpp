@@ -235,6 +235,7 @@ void URDCombatComponent::SelectWeapon(int32 Index)
 	};
 	Hold(WeaponComp, W.Mesh, W.HandBone, W.Grip);
 	Hold(OffHandComp, W.OffHandMesh, W.OffHandBone, W.OffHandGrip);
+	UpdateFlail29(W);          // (the list of 2026-12-17, PR 17: a flail's chain and head swung, else none)
 	UpdateLeftHand();          // (mistward: a shield or a torch in her left hand instead)
 	UpdateWalkSpeed();
 	for (int32 I = 0; I < HolsterComps.Num(); ++I)
@@ -514,7 +515,11 @@ void URDCombatComponent::Strike()
 		const float Dmg = GetDamageOf(AttackIndex) + Mb;         // (with her melee bonus)
 		// (the list of 2026-11-11: a weapon's blow, for Brittle Bones and the hunted mark (PR #48's review: not a burn's tick))
 		const FName WasElement = Generator->HitElement; Generator->HitElement = RDHitWeapon();
-		const bool bKilled = Mo->ApplyDamage(Dmg, O);
+		bool bKilled;
+		{
+			FRDHitTypeScope29 Ts(Generator->HitType29, WeaponType29());          // (the list of 2026-12-17, PR 14: the weapon's type)
+			bKilled = Mo->ApplyDamage(Dmg, O);
+		}
 		Generator->HitElement = WasElement;
 		Generator->AddHitText(Mo->GetActorLocation() + FVector(0, 0, Mo->GetCapsuleComponent()->GetScaledCapsuleHalfHeight()), Dmg, false);
 		DamageDealt += Dmg; ++HitsLanded; bAny = true;
@@ -554,6 +559,12 @@ void URDCombatComponent::ApplyDamage(float Amount, AActor* From)
 {
 	bLastBlowAbsorbed = false;
 	if (bDead || Amount <= 0.f) return;
+	// (the list of 2026-12-17, PR 14: the hit's damage type, read once as it arrives: a turned blow keeps it, the log and the number
+	// show it; the frame for the resistances of PR 15)
+	IncomingType29 = Generator ? Generator->HitTypeOn29(From) : ERDDamageType::None;
+	LastHitType29 = IncomingType29;
+	if (IncomingType29 != ERDDamageType::None) ++TypedHits29;
+	if (Generator) Generator->NoteHitType29(TEXT("her"), IncomingType29, Amount);
 	if (IsDodging()) { ++DodgedHits; return; }
 	// (mistward6: in stealth nothing finds her: a blow or a shot already on its way passes her by (a shot whose shooter has
 	// died comes with no From: the PR review's find), and so does a trap that was going off before she hid)
@@ -574,6 +585,7 @@ void URDCombatComponent::ApplyDamage(float Amount, AActor* From)
 		if (ARDMonster* Mo = Cast<ARDMonster>(From); Mo && !Mo->IsDead())
 		{
 			CurrentSpellElement = NAME_None;          // (a turned blow has no spell's element: PR #48's review)
+			CurrentSpellType29 = IncomingType29;          // (the list of 2026-12-17: but the blow's own type)
 			SpellHurt(Mo, Amount, Mo->GetActorLocation() + FVector(0, 0, 40.f), true);
 			++Reflected; SlashProcs.FindOrAdd(TEXT("deflected"))++;
 			return;
@@ -599,6 +611,7 @@ void URDCombatComponent::ApplyDamage(float Amount, AActor* From)
 		{
 			const float Back = Amount * MirrorShare;
 			CurrentSpellElement = NAME_None;
+			CurrentSpellType29 = IncomingType29;
 			SpellHurt(Mo, Back, Mo->GetActorLocation() + FVector(0, 0, 40.f), true);
 			Amount -= Back; ++Reflected;
 			if (Amount <= 0.f) return;
@@ -606,7 +619,13 @@ void URDCombatComponent::ApplyDamage(float Amount, AActor* From)
 	if (O && Now < RuneUntil && FVector::Dist2D(O->GetActorLocation(), RuneAt) <= RuneRadius) { Amount *= 1.f - RuneShare; ++ZoneBlocks; }
 	// (her armour takes its share off; Iron Skin adds to it)
 	LastBlowBefore = Amount;
-	Amount *= 1.f - FMath::Clamp(GetArmour() + GetSkinBonus() + GetBlessArmour() + GetResistBuff14() + GetSocketBonus16(TEXT("guard")) + GetCharm16(TEXT("guard")), 0.f, 0.95f);          // (the caves: a white stone)          // (the list of 2026-11-16: an elixir's or a meal's resistance)
+	// (the caves: a white stone; the list of 2026-11-16: an elixir's or a meal's resistance; all in GetFlatShare29, as they were here)
+	Amount *= 1.f - GetFlatShare29();
+	// (the list of 2026-12-17, PR 15 (RDList29n.cpp): times one less her resistance to the blow's type (her armour's by its kind and
+	// tier, her timed terms'), capped at 0.75, then a vulnerability; 1 with rd.Resist29 0 or no type)
+	LastResistMul29 = ResistMul29(IncomingType29);
+	if (LastResistMul29 != 1.f) Amount *= LastResistMul29;
+	RDResistNote29(TEXT("her"), IncomingType29, Amount, LastResistMul29);
 	// (mistward: her shield takes its share of what is left, and wears by what it took; the third list: blocking with it, a
 	// share more, and it wears BlockWear times as fast)
 	LastShieldTook = 0.f; LastGuardTook24 = 0.f;
@@ -629,6 +648,8 @@ void URDCombatComponent::ApplyDamage(float Amount, AActor* From)
 	DamageTaken += Amount; ++HitsTaken; LastHurtTime = Now;
 	if (Generator && O)
 	{
+		// (her number in her hit's colour: a blow turned back above coloured its own)
+		Generator->ShownType29 = IncomingType29; Generator->ShownFrame29 = GFrameCounter;
 		Generator->AddHitText(O->GetActorLocation() + FVector(0, 0, 90.f), Amount, true);
 		// blood from where it caught her (toward the attacker, at a height that differs from blow to blow)
 		const FVector L = O->GetActorLocation();
@@ -662,6 +683,11 @@ void URDCombatComponent::TickFallDamage()
 	const UCharacterMovementComponent* Cm = Ch ? Ch->GetCharacterMovement() : nullptr;
 	if (!Cm) return;
 	const float Z = Ch->GetActorLocation().Z;
+	// (the list of 2026-12-17, PR 5's test: a map teleport from a hilltop down to a village was taken for a fall of 1.37 km and killed
+	// her (RDFALL 137038 cm): the height she was put from stayed her fall's top. Every put of the game calls ForgetFall; a move of more
+	// than 50 m in one tick is no fall either (no fall is that fast at any frame rate the game plays at), so it starts the fall again)
+	if (bFallZSeen29 && FMath::Abs(Z - LastFallZ29) > 5000.f) { bInAir = false; AirTopZ = Z; }
+	LastFallZ29 = Z; bFallZSeen29 = true;
 	if (Cm->IsFalling())
 	{
 		if (!bInAir) { bInAir = true; AirTopZ = Z; }
@@ -700,11 +726,13 @@ void URDCombatComponent::TickFallDamage()
 	if (Health <= 0.f) Fall();
 }
 
-void URDCombatComponent::HurtByTrap(float Share, float SlowShare, float SlowSecs, const FString& Msg)
+void URDCombatComponent::HurtByTrap(float Share, float SlowShare, float SlowSecs, const FString& Msg, ERDDamageType Type29)
 {
 	if (bDead || !Generator) return;
 	const float Now = GetWorld()->GetTimeSeconds();
-	const float Amount = MaxHealth * FMath::Clamp(Share, 0.f, 1.f);
+	// (the list of 2026-12-17, PR 15: a typed hurt through her resistance and weakness to its type; untyped, as before)
+	if (Type29 != ERDDamageType::None) { LastResistMul29 = ResistMul29(Type29); IncomingType29 = Type29; }
+	const float Amount = MaxHealth * FMath::Clamp(Share, 0.f, 1.f) * (Type29 != ERDDamageType::None ? LastResistMul29 : 1.f);
 	Health = FMath::Max(0.f, Health - Amount);
 	if (Health <= 0.f && Now < PactUntil) { Health = FMath::Max(1.f, MaxHealth * PactShare); PactUntil = Now; ++PactSaves; SetAura(ERDSpellKind::Pact, nullptr, false); }
 	DamageTaken += Amount; LastHurtTime = Now; ++TrapsHurt;
@@ -818,6 +846,7 @@ void URDCombatComponent::Revive(bool bToStart)
 		O->SetActorLocation(At + FVector(0, 0, 100.f), false, nullptr, ETeleportType::TeleportPhysics);
 		if (ACharacter* C = Cast<ACharacter>(O)) C->GetCharacterMovement()->StopMovementImmediately();
 	}
+	ForgetFall();
 }
 
 void URDCombatComponent::TickComponent(float Dt, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
@@ -2573,6 +2602,8 @@ void URDCombatComponent::LaunchBolt()
 	const FRDSpellDef* S = SpellOf(AttackIndex);
 	if (S) { B.Spell = W->SpellIndex; B.bPierce = S->bPierce; B.ChainLeft = S->Count > 0 && S->Radius > 0.f ? S->Count : 0; }
 	if (S && !S->Element.IsNone()) LastCastElement = S->Element;          // (the list of 2026-11-11: Elemental Ruin's element)
+	// (the list of 2026-12-17: its type, from the same spell as the element: its own, else its element's (PR #287's review))
+	if (S && (!S->Element.IsNone() || S->DamageType != ERDDamageType::None)) LastCastType29 = SpellType29(S);
 	if (Grown) { Grown->SetWorldLocationAndRotation(B.At, R); B.Fx = Grown; }
 	else if (W->BoltEffect) B.Fx = S ? SpawnSpellFx(W->BoltEffect, B.At, R, W->BoltEffectScale, S) : SpawnFx(W->BoltEffect, B.At, R, W->BoltEffectScale);
 	if (W->BoltCoreEffect) B.Core = SpawnFx(W->BoltCoreEffect, B.At, R, W->BoltCoreEffectScale);
@@ -2731,8 +2762,11 @@ void URDCombatComponent::Burst(FBolt& B, const FVector& At, ARDMonster* Direct)
 	// (a bow's or crossbow's bolt is a weapon's blow; a spell weapon's that is not of the table carries its name's element)
 	// (bows and crossbows are spell weapons here, their bolt a mesh: a weapon's blow)
 	const FName BoltElement = W.bSpell && !W.BoltMesh ? RDElementOfName(W.Name) : RDHitWeapon();
+	// (the list of 2026-12-17, PR 14: the bolt's weapon's type (it may not be the one in her hand now), else its element's)
+	const ERDDamageType BoltType = W.DamageType != ERDDamageType::None ? W.DamageType : RDDamageTypeOfElement(BoltElement);
 	auto Hurt = [&](ARDMonster* Mo, float Amount, const FVector& Where)
 	{
+		FRDHitTypeScope29 Ts(Generator->HitType29, BoltType);
 		const FName WasElement = Generator->HitElement; Generator->HitElement = BoltElement;
 		// (the list of 2026-11-22's caves: a lightless arrow while she is hidden turns no one toward her)
 		const bool bQuiet = IsLightless16(B.Weapon) && IsStealthed();

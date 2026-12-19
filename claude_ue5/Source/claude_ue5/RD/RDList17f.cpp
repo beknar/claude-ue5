@@ -192,7 +192,7 @@ void ARDDungeonGenerator::TickWildBld17(float Dt, const FVector& Her)
 			if (B.bClosed)
 				if (ARDWildChunk* C = B.C.Get())
 					for (const TWeakObjectPtr<UStaticMeshComponent>& W : B.Pend)
-						if (UStaticMeshComponent* P = W.Get()) { C->PlaceProps.Remove(P); P->DestroyComponent(); }
+						if (UStaticMeshComponent* P = W.Get()) { extern void RDDestroyPiece29(UActorComponent*); C->PlaceProps.Remove(P); RDDestroyPiece29(P); }          // (with its PR 3 box)
 			B.Pend.Reset();
 		}
 	// (the user's of 2026-11-30: a closed building emptied, its inside lifted up (RDList30.cpp), once its households are laid and again

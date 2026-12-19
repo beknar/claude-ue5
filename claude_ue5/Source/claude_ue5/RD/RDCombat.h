@@ -497,6 +497,54 @@ public:
 	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List11") FName LastCastElement = TEXT("shadow");
 	/** the element of the spell whose hurt SpellHurt deals (its callers set it) */
 	FName CurrentSpellElement = NAME_None;
+	// ---- the list of 2026-12-17, PR 14 (RDList29m.cpp): damage types
+	/** the damage type of the spell whose hurt SpellHurt deals (set beside CurrentSpellElement; a turned blow: the blow's own) */
+	ERDDamageType CurrentSpellType29 = ERDDamageType::None;
+	/** the type of the last offense spell she cast (Elemental Ruin's; its own, else its element's; set with LastCastElement by the same
+	 *  spell) */
+	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List29") ERDDamageType LastCastType29 = ERDDamageType::None;
+	/** the type of the hit she is taking now (ApplyDamage), and of the last she took; how many typed hits she took (tests) */
+	ERDDamageType IncomingType29 = ERDDamageType::None;
+	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List29") ERDDamageType LastHitType29 = ERDDamageType::None;
+	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List29") int32 TypedHits29 = 0;
+	/** the type of her blow now: the weapon she swings (AttackWeapon), else the one she holds; a spell weapon its spell's */
+	ERDDamageType WeaponType29() const;
+	/** the type of a spell she casts (FRDSpellDef::DamageType; untyped: its element's) */
+	static ERDDamageType SpellType29(const struct FRDSpellDef* S);
+	// ---- the list of 2026-12-17, PR 15 (RDList29n.cpp): resistances
+	/** her flat share of a blow: her armour's, iron skin, a blessing, an elixir's or a meal's resistance, a guard stone and a charm,
+	 *  capped at 0.95 (ApplyDamage takes it off first, as before) */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") float GetFlatShare29() const;
+	/** her worn set's resistance to a physical type, by its kind and tier (the generator's test armour instead while it is set); a worn
+	 *  out set's half, as its flat share */
+	float ArmourResist29(ERDDamageType InType) const;
+	/** her resistance to a type now: the armour's (OutArmour) and every term's, the resistances summed (OutPos) and the
+	 *  vulnerabilities summed as a positive share (OutNeg), uncapped; all 0 with rd.Resist29 0 or no type */
+	void ResistSum29(ERDDamageType InType, float& OutArmour, float& OutPos, float& OutNeg) const;
+	/** the multiplier on a blow of a type after the flat share (the one formula: RDResistMul29 with the generator's Resist29Cap and
+	 *  Resist29HerWeakCap); 1 with rd.Resist29 0 or no type */
+	float ResistMul29(ERDDamageType InType) const;
+	/** a resistance (Share > 0) or a vulnerability (Share < 0) to one type on her for a time (Until in game seconds; < 0: until taken
+	 *  away), from a source (PR 22's potions and PR 23's wards add theirs here; tests) */
+	struct FResistTerm29 { ERDDamageType Type = ERDDamageType::None; float Share = 0.f; float Until = -1.f; FName Source; };
+	TArray<FResistTerm29> ResistTerms29;
+	void AddResistTerm29(ERDDamageType InType, float InShare, float Seconds, FName InSource);
+	/** her terms taken away: those of a source, or every one (None) */
+	void ClearResistTerms29(FName InSource = NAME_None);
+	/** the multiplier the last blow on her took for its type (tests) */
+	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List29") float LastResistMul29 = 1.f;
+	// ---- the list of 2026-12-17, PR 17 (RDList29w.cpp, RDList29w.h): the blunt weapons
+	/** the weapon she draws (SelectWeapon): a flail's chain and head on her URDFlail29Component (made the first time), else none */
+	void UpdateFlail29(const FRDWeaponDef& W);
+	/** tests: the flail's records from now on (its greatest lag and stretch) */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List29") void MarkFlail29();
+	/** tests: the flail drawn: {links, the head's greatest distance from where a rigid chain would hold it (cm) since MarkFlail29, the
+	 *  chain's greatest stretch of a link's pitch (cm) since then, the head's height under the chain's top now (cm), shown (1 / 0),
+	 *  the swing on (rd.Flail29: 1 / 0), the least and the greatest angle between the chain and the haft since then (degrees)};
+	 *  none drawn: empty */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List29") TArray<float> GetFlail29Stats() const;
+	/** tests: the flail's head now (world); zero when none */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List29") FVector GetFlailHead29() const;
 	/** tests: her doubled blows, the Echo slash's echoes, the slashes' kills (Rally, Soulfire) */
 	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List11") int32 CritsDealt = 0;
 	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List11") TMap<FName, int32> CursesCast;
@@ -893,8 +941,8 @@ public:
 	/** her blade's blow and her crossbow's, as her growth makes them (the arts' damage) */
 	float ArtBlade() const;
 	float ArtBolt() const;
-	/** an art's blow on a monster (counted as hers: kills, damage) */
-	void ArtHit(ARDMonster* Mo, float Dmg);
+	/** an art's blow on a monster (counted as hers: kills, damage); Type the art's damage type (None: her blade's or bolt's, Pierce) */
+	void ArtHit(ARDMonster* Mo, float Dmg, ERDDamageType Type = ERDDamageType::None);
 	/** an art that strikes out of stealth: ends it as an attack does, unless the vanishing act still spares blows */
 	void ArtStrikeFromHiding();
 	/** her ambush bonus on an art struck out of hiding */
@@ -1013,9 +1061,12 @@ public:
 	{
 		return FString::Printf(TEXT("%d|%.1f|%.2f"), FallsHurt, LastFallDrop, LastFallDamage);
 	}
+	/** (the list of 2026-12-17, PR 5's test: a teleport is no fall) she was put somewhere: the fall under way, if any, starts where she is now */
+	void ForgetFall() { bInAir = false; AirTopZ = 0.f; bFallZSeen29 = false; }
 private:
 	bool bInAir = false;
 	float AirTopZ = 0.f, LastFallDrop = 0.f, LastFallDamage = 0.f;
+	float LastFallZ29 = 0.f; bool bFallZSeen29 = false;
 	int32 FallsHurt = 0;
 	void TickFallDamage();
 	FName SlashWith;
@@ -1035,7 +1086,7 @@ public:
 	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List11") int32 SlashTrails = 0;
 	/** the list of 2026-11-12: a trap stepped on: Share of her hit points (no blow: no dodge, shield or armour takes it, as a
 	 *  fall), and her speed slowed by SlowShare for SlowSecs */
-	void HurtByTrap(float Share, float SlowShare, float SlowSecs, const FString& Msg);
+	void HurtByTrap(float Share, float SlowShare, float SlowSecs, const FString& Msg, ERDDamageType Type29 = ERDDamageType::None);          // (Type29: the list of 2026-12-17, PR 15: a typed hurt (lava's fire, a strike's lightning) taken through her resistance)
 	/** the list of 2026-11-14's third phase: her speed slowed by Share for Secs with no harm, no sound, no line (wading a bog) */
 	void SlowBy(float Share, float Secs) { if (bDead || !GetWorld()) return; const float Now = GetWorld()->GetTimeSeconds(); SlowMeShare = FMath::Max(Now < SlowMeUntil ? SlowMeShare : 0.f, Share); SlowMeUntil = FMath::Max(SlowMeUntil, Now + Secs); }
 	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|Wild12") int32 TrapsHurt = 0;

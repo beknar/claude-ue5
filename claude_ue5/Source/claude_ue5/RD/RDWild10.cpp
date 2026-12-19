@@ -54,6 +54,7 @@ bool ARDDungeonGenerator::FitWildHouse(ARDWildChunk* C, UStaticMeshComponent* Sm
 	if (!bWildHouseInsides || !C || !Sm || !Sm->GetStaticMesh()) return false;
 	const FRDWildHouse* H = WildHouses.FindByPredicate([&](const FRDWildHouse& X) { return X.Mesh == Sm->GetStaticMesh(); });
 	if (!H) return false;
+	Sm->ComponentTags.AddUnique(TEXT("RDWall29"));          // (the list of 2026-12-17, PR 4: its walls stop a lock's sound, RDList29c.cpp)
 	FRandomStream R((int32)Salt);
 	const int32 Before = C->PlaceProps.Num();
 	const float Sc = Sm->GetComponentScale().X;
@@ -119,6 +120,7 @@ bool ARDDungeonGenerator::FitWildHouse(ARDWildChunk* C, UStaticMeshComponent* Sm
 		UStaticMeshComponent* L = NewObject<UStaticMeshComponent>(C);
 		L->SetStaticMesh(D.Leaf);
 		L->SetupAttachment(Pv);
+		L->ComponentTags.Add(TEXT("RDWall29"));          // (the list of 2026-12-17, PR 4: a shut door stops a lock's sound, RDList29c.cpp)
 		L->RegisterComponent();
 		C->PlaceProps.Add(L);
 		// (a door on an X wall: the outward way, the swing, the steps and the back wall are read from it (PR #43's review); the list
@@ -149,8 +151,10 @@ bool ARDDungeonGenerator::FitWildHouse(ARDWildChunk* C, UStaticMeshComponent* Sm
 		{
 			const FVector Ow = Dr.Out.GetSafeNormal2D(), Out = Dr.At + Ow * 140.f, In = Dr.At - Ow * 160.f;
 			Rec.DoorOut15 = FVector(Out.X, Out.Y, WildGroundZ(Out)); Rec.DoorIn15 = FVector(In.X, In.Y, Base + 1.f); Rec.bDoor15 = true;
+			Rec.DoorFoot29 = Rec.DoorOut15;
 		}
 		++Rec.Doors;
+		const int32 Steps0_29 = C->Steps29.Num();          // (the list of 2026-12-17, PR 4: this door's own steps from here, RDList29c.cpp)
 		// (a step or two before a door where the ground outside lies lower than the sill)
 		const FVector Fr = T.TransformPosition(D.Pivot + Lead + Outw * (60.f / Sc));
 		const float Drop = Base - WildGroundZ(Fr);
@@ -168,9 +172,13 @@ bool ARDDungeonGenerator::FitWildHouse(ARDWildChunk* C, UStaticMeshComponent* Sm
 				const float G = WildGroundZ(W), Top = Base - 26.f * K;
 				if (K > 0 && Top <= G + 15.f) break;
 				const float Z0 = G - 20.f;
-				Mesh(RDW10Cube(), FTransform(FRotator(0.f, Yaw + (bXWall ? 0.f : 90.f), 0.f), FVector(W.X, W.Y, (Top + Z0) * 0.5f), FVector(Depth / 100.f, 2.f, FMath::Max(Top - Z0, 5.f) / 100.f)), true, WildPlinthMaterial);
+				UStaticMeshComponent* St29 = Mesh(RDW10Cube(), FTransform(FRotator(0.f, Yaw + (bXWall ? 0.f : 90.f), 0.f), FVector(W.X, W.Y, (Top + Z0) * 0.5f), FVector(Depth / 100.f, 2.f, FMath::Max(Top - Z0, 5.f) / 100.f)), true, WildPlinthMaterial);
+				if (St29) NoteWildStep29(C, St29->GetComponentTransform(), St29->GetStaticMesh());          // (the list of 2026-12-17, PR 4: each step recorded, RDList29c.cpp)
 			}
 		}
+		// (the list of 2026-12-17, PR 4: the household's walk point past the first door's own flight's foot; the door point kept for its lamp
+		// (PR #288's review: moved, the lamp hung in the air before the steps), RDList29c.cpp)
+		if (Rec.Doors == 1) Rec.DoorFoot29 = WildStairFoot29(C, Rec.DoorOut15, Dr.Out, Steps0_29);
 	}
 	if (!bInside) { C->Houses.Add(Rec); return true; }
 	// ---- the plinth: stone from the floor down to the lowest ground under the house, where the ground falls away
@@ -290,13 +298,15 @@ bool ARDDungeonGenerator::FitWildHouse(ARDWildChunk* C, UStaticMeshComponent* Sm
 	};
 	for (UHierarchicalInstancedStaticMeshComponent* Hm : C->Foliage) Clean(Hm);
 	for (UHierarchicalInstancedStaticMeshComponent* Hm : C->NearFoliage) Clean(Hm);
+	if (Gone > 0) WildLogsRefresh29(C);          // (the list of 2026-12-17, PR 3's review: a near chunk's log boxes where its plants are now)
 	{
 		// (the place's own props laid before this house (indices under Before) within a metre of its room: taken away)
 		for (int32 K = FMath::Min(Before, C->PlaceProps.Num()) - 1; K >= 0; --K)
 		{
 			UStaticMeshComponent* P = C->PlaceProps[K];
 			if (!P || P == Sm) continue;
-			if (Cl.Contains(Gt.InverseTransformPosition(P->GetComponentLocation()), 110.f)) { P->DestroyComponent(); C->PlaceProps.RemoveAt(K); ++Rec.PropsGone; }
+			// (the list of 2026-12-17, PR 3's review: with its hidden box, RDList29b.cpp)
+			if (Cl.Contains(Gt.InverseTransformPosition(P->GetComponentLocation()), 110.f)) { extern void RDDestroyPiece29(UActorComponent*); RDDestroyPiece29(P); C->PlaceProps.RemoveAt(K); ++Rec.PropsGone; }
 		}
 	}
 	C->Houses.Add(Rec);
@@ -474,7 +484,7 @@ FString ARDDungeonGenerator::WildDoorDescribe(const FVector& From) const
 	if (const ARDWildChunk* C = WildDoorNear(From, 190.f, I))
 	{
 		const ARDWildChunk::FDoor& D = C->Doors[I];
-		if (D.bBox && IsWildBoxLocked14(D.Kind, D.Key)) return WildLockDescribe14(D.Kind);          // (the list of 2026-11-16's ninth phase)
+		if (D.bBox && IsWildBoxLocked14(D.Kind, D.Key)) return WildLockDescribe29(C, I);          // (the list of 2026-11-16's ninth phase; the list of 2026-12-17, PR 4: the risk named, RDList29c.cpp)
 		if (D.bBox) return D.Kind == TEXT("garden") ? FString(TEXT("harvest the garden")) : FString::Printf(TEXT("open the %s"), *D.Kind.ToString());
 		// (the list of 2026-12-03: a village palisade's gate says so (RDList22f.cpp))
 		const TCHAR* Wd = D.Kind == TEXT("gate") ? TEXT("gate") : TEXT("door");

@@ -257,8 +257,10 @@ void ARDHUD::DrawCombat(float Sc)
 		if (Mo->IsSilenced()) Marks += TEXT("  SILENCED");
 		if (Mo->GetSlowShare() > 0.f) Marks += TEXT("  SLOWED");
 		if (Mo->IsBurning()) Marks += TEXT("  BURNING");
+		// (the list of 2026-12-17, PR 15: its resistance or weakness to each type she has hit it with; none with rd.Resist29 0)
+		const FString Rm29 = Mo->ResistMarks29();
 		// (mistward5, the user's of 2026-11-01: its name and its bar only, no hit points)
-		const FString N = Gen->bNameOnlyBars ? Nm.ToUpper() : FString::Printf(TEXT("%s  %.0f%s"), *Nm.ToUpper(), Mo->GetHealth(), *Marks);
+		const FString N = Gen->bNameOnlyBars ? Nm.ToUpper() + Rm29 : FString::Printf(TEXT("%s  %.0f%s%s"), *Nm.ToUpper(), Mo->GetHealth(), *Marks, *Rm29);
 		float Tw, Th; UI.TextSize(N, Tw, Th, Small, Sc, ERDType::Label);
 		UI.Text(N, RDInk, S.X - Tw * 0.5f, A.Y - Th - 3.f * Sc, Small, Sc, ERDType::Label);
 	}
@@ -306,7 +308,10 @@ void ARDHUD::DrawCombat(float Sc)
 		float Tw, Th; UI.TextSize(N, Tw, Th, Medium, K, ERDType::Title);
 		const float Al = FMath::Clamp(1.6f - Age * 1.5f, 0.f, 1.f);
 		UI.Text(N, FLinearColor(0.f, 0.f, 0.f, Al * 0.8f), S.X - Tw * 0.5f + 2.f, S.Y - Th + 2.f, Medium, K, ERDType::Title);
-		UI.Text(N, T.bOnPlayer ? FLinearColor(1.f, 0.25f, 0.2f, Al) : FLinearColor(1.f, 0.9f, 0.35f, Al), S.X - Tw * 0.5f, S.Y - Th, Medium, K, ERDType::Title);
+		// (the list of 2026-12-17, PR 14: a typed hit's number in its type's colour)
+		FLinearColor Nc = T.bOnPlayer ? FLinearColor(1.f, 0.25f, 0.2f, Al) : FLinearColor(1.f, 0.9f, 0.35f, Al);
+		if (T.Type29 != ERDDamageType::None) { Nc = RDDamageTypeColour(T.Type29); Nc.A = Al; }
+		UI.Text(N, Nc, S.X - Tw * 0.5f, S.Y - Th, Medium, K, ERDType::Title);
 	}
 	// ---- the list of 2026-11-22's caves, phase 13: her breath under a flooded tunnel's water (a bar over the quick bar while it is not
 	// full; red and pulsing when it is gone and the water takes her hit points)
@@ -521,7 +526,8 @@ void ARDHUD::DrawCombat(float Sc)
 				const float Cx0 = S0.X + Iw + 10.f * Sc, Cx1 = S1.X - 6.f * Sc;
 				UI.TextSize(N, Tw, Th, Small, Sc * 1.05f, ERDType::Label);
 				UI.Text(N, Tc, (Cx0 + Cx1 - Tw) * 0.5f, S0.Y + 9.f * Sc, Small, Sc * 1.05f, ERDType::Label);
-				const FString D = FString::Printf(TEXT("%.0f damage"), Cb->GetDamageOf(I));
+				const ERDDamageType Ty29 = Gen->WeaponType29(I);          // (the list of 2026-12-17, PR 14: its type)
+				const FString D = Ty29 != ERDDamageType::None ? FString::Printf(TEXT("%.0f %s damage"), Cb->GetDamageOf(I), RDDamageTypeName(Ty29)) : FString::Printf(TEXT("%.0f damage"), Cb->GetDamageOf(I));
 				UI.TextSize(D, Tw, Th, Small, Sc * 0.95f);
 				UI.Text(D, bOn ? FLinearColor(1.f, 0.9f, 0.6f) : Tc, (Cx0 + Cx1 - Tw) * 0.5f, S0.Y + 29.f * Sc, Small, Sc * 0.95f);
 				if (Wp.ManaCost > 0.f)
@@ -1884,6 +1890,7 @@ FString ARDHUD::DescribeItem(const FRDItemDef& It) const
 		if (It.DamageRating > 0) S += FString::Printf(TEXT("Damage reduction %d / 10, speed %d / 10.  "), It.DamageRating, It.SpeedRating);
 		S += FString::Printf(TEXT("Worn, each blow on you takes %.0f%% less"), It.Amount * 100.f);
 		S += It.Slower > 0.f ? FString::Printf(TEXT(" and you move %.0f%% slower."), It.Slower * 100.f) : FString(TEXT("."));
+		if (Gen) S += Gen->ArmourResistWords29(It.Name);          // (the list of 2026-12-17, PR 15: its resistances by type)
 		if (It.Durability > 0.f)
 		{
 			const float Left = Cb ? Cb->GetArmourWear(It.Name) : It.Durability;
@@ -1962,6 +1969,7 @@ FString ARDHUD::DescribeItem(const FRDItemDef& It) const
 		if (Si < 0) return TEXT("A spell tome");
 		const FRDSpellDef& Sp = Gen->Spells[Si];
 		FString S = FString::Printf(TEXT("Teaches %s (%s): %s.  %.0f mana"), *Sp.Name.ToString(), RDSpellTypeName(Sp.Type), *Sp.Effect, Sp.Mana);
+		if (Sp.DamageType != ERDDamageType::None) S += FString::Printf(TEXT(", %s damage"), RDDamageTypeName(Sp.DamageType));          // (the list of 2026-12-17, PR 14)
 		if (Sp.Cooldown > 0.f) S += FString::Printf(TEXT(", cooldown %.0f s"), Sp.Cooldown);
 		S += TEXT(".");
 		if (Gen && !Gen->HeroCanLearnSpell(Sp))
@@ -2599,7 +2607,8 @@ void ARDHUD::DrawInventory(float Sc)
 				if (Wp.Durability <= 0.f) Para(TEXT("Yours for good: it never breaks, and it stays with you when you fall"), FLinearColor(0.75f, 0.85f, 0.7f), Sc * 1.05f);
 				else Para(FString::Printf(TEXT("Durability %.0f / %.0f: a hit takes 1 off, at 0 it breaks; a repair item mends it"), Cb->GetWeaponWear(Wi), Wp.Durability), FLinearColor(0.75f, 0.85f, 0.7f), Sc * 1.05f);
 			}
-			Para(FString::Printf(TEXT("%.0f damage%s"), Cb->GetDamageOf(Wi), Bonus > 0.f ? *FString::Printf(TEXT("  (%.0f, +%.0f%% your %s bonus)"), Wp.Damage, Bonus * 100.f, bRanged ? TEXT("ranged") : TEXT("melee")) : TEXT("")), RDInk, Sc * 1.1f);
+			const ERDDamageType Ty29 = Gen->WeaponType29(Wi);          // (the list of 2026-12-17, PR 14: "12 Fire damage")
+			Para(FString::Printf(TEXT("%.0f %sdamage%s"), Cb->GetDamageOf(Wi), Ty29 != ERDDamageType::None ? *FString::Printf(TEXT("%s "), RDDamageTypeName(Ty29)) : TEXT(""), Bonus > 0.f ? *FString::Printf(TEXT("  (%.0f, +%.0f%% your %s bonus)"), Wp.Damage, Bonus * 100.f, bRanged ? TEXT("ranged") : TEXT("melee")) : TEXT("")), RDInk, Sc * 1.1f);
 			if (Sp && Wp.BoltRange > 0.f) Para(FString::Printf(TEXT("A chi attack: its force strikes the monster you face up to %.0f m away; the blast hurts others within %.1f m, half as much"), Wp.BoltRange / 100.f, Sp->Splash / 100.f), Dim, Sc * 1.0f);
 			if (Wp.ManaCost > 0.f) Para(Wp.ManaShare > 0.f ? FString::Printf(TEXT("%.0f mana a cast (%.0f%% of your mana)"), Wp.ManaCost, Wp.ManaShare * 100.f) : FString::Printf(TEXT("%.0f mana a cast"), Wp.ManaCost), FLinearColor(0.55f, 0.7f, 1.f), Sc * 1.1f);
 			// (mistward, the Summoner: who answers, how many she leads)

@@ -105,6 +105,8 @@ void ARDMonster::Setup(ARDSection* InSection, const FRDMonsterDef& Def, int32 In
 		SetupRanged(Def);          // (mistward5: its shot, its wait scaled as its blows' interval)
 		SetupHeal(Def);            // (the list of 2026-11-22's phase 25: a medic)
 		SetupBoss(Def);            // (the final boss: levitating, the beam from above, the lance, wind round its fists)
+		SetupTypes29(Def);         // (the list of 2026-12-17, PR 14: its blow's, shot's and beam's damage types)
+		SetupResist29(Def);        // (the list of 2026-12-17, PR 15 (RDList29n.cpp): its resistances and weaknesses)
 	}
 	// (level 5: parts made on its skeleton follow its body; a weapon in its hand)
 	for (USkeletalMesh* PartMesh : Def.Parts)
@@ -216,7 +218,15 @@ void ARDMonster::PickTrip()
 			D = D / 1500.f * CoverR * 0.6f;
 			if (FVector::Dist2D(GetActorLocation(), HomeAt) > CoverOutR) { CoverRound(GetActorLocation(), CoverExit, Path); Path.Add(CoverExit); }
 		}
-		Path.Add(HomeAt + FVector(FMath::Cos(A) * D, FMath::Sin(A) * D, 0.f));
+		FVector Trip = HomeAt + FVector(FMath::Cos(A) * D, FMath::Sin(A) * D, 0.f);
+		// (the list of 2026-12-17, PR 13a: never a point in lava (RDList29l.cpp); with rd.Lava29 0 none is, and no other draw is made)
+		if (Section->Generator)
+			for (int32 Tr = 0; Tr < 6 && Section->Generator->LavaAtCm29(Trip, 150.f); ++Tr)
+			{
+				const float A2 = R.FRandRange(0.f, 2.f * PI);
+				Trip = HomeAt + FVector(FMath::Cos(A2) * D, FMath::Sin(A2) * D, 0.f);
+			}
+		Path.Add(Trip);
 		Goal = Path.Last(); StuckTime = 0.f;
 		return;
 	}
@@ -276,13 +286,27 @@ bool ARDMonster::ApplyDamageAt(float Amount, AActor* From, const FVector* At)
 bool ARDMonster::ApplyDamageEx(float Amount, AActor* From, const FVector* At, bool bFlinch, bool bWound)
 {
 	if (!bCombat || bDead || Amount <= 0.f) return false;
+	// (the list of 2026-12-17, PR 14: the hit's damage type, kept for Elemental Ruin, the number's colour and the test's log; the
+	// frame for the resistances of PR 15)
+	if (Section && Section->Generator)
+	{
+		LastHitType29 = Section->Generator->HitTypeOn29(From);
+		if (LastHitType29 != ERDDamageType::None) ++TypedHits29;
+		Section->Generator->NoteHitType29(MonsterName.ToString(), LastHitType29, Amount);
+	}
+	// (the list of 2026-12-17, PR 15 (RDList29n.cpp): its resistance or weakness to the hit's type; 1 with rd.Resist29 0 or no type)
+	LastResistMul29 = ResistMul29(LastHitType29);
+	if (LastResistMul29 != 1.f) Amount *= LastResistMul29;
+	RDResistNote29(MonsterName.ToString(), LastHitType29, Amount, LastResistMul29);
 	Amount *= 1.f + GetCurseShare();            // (cursed: it takes more)
 	// (the list of 2026-11-12's seventh phase: its armour eaten by the Rogue's acid, more from everyone; marked for death, more
 	// from her)
 	Amount *= 1.f + GetExposedShare();
 	const bool bFromHer = From && Section && Section->Generator && Section->Generator->GetPlayerCombat() && From == Section->Generator->GetPlayerCombat()->GetOwner();
+	if (bFromHer && LastHitType29 != ERDDamageType::None) HerHitTypes29 |= 1u << (uint32)LastHitType29;          // (the list of 2026-12-17, PR 15: she knows it by now)
 	if (MarkUntil > 0.f && bFromHer) Amount *= 1.f + GetMarkShare();
-	if (WeakShare15 > 0.f && bFromHer) Amount *= 1.f + WeakShare15;          // (the list of 2026-11-20's thirteenth phase: a contract's beast, its weakness known)
+	// (the list of 2026-11-20's thirteenth phase: a contract's beast, its weakness known; the list of 2026-12-17, PR 15: of its words' type)
+	if (WeakShare15 > 0.f && bFromHer && ContractWeakHits29(LastHitType29)) Amount *= 1.f + WeakShare15;
 	Amount = CurseDamageIn(Amount, From);       // (the list of 2026-11-11: the Warlock's curses, the Sunder slash)
 	Health = FMath::Max(0.f, Health - Amount);
 	CurseAfterHit(Amount);
@@ -1094,7 +1118,12 @@ bool ARDMonster::TickCombat(float Dt)
 	FVector Side = FVector::ZeroVector;
 	if (StuckTime > 0.5f) { const FVector Fw = Dir2.GetSafeNormal(); Side = FVector(-Fw.Y, Fw.X, 0) * (((int32)(StuckTime / 0.8f)) % 2 ? 1.f : -1.f); }
 	// (mistward4: her allies chasing one monster keep apart, and come at it from either side)
-	AddMovementInput(bAlly ? AllySteer(Dir2.GetSafeNormal() + Side * 0.9f) : (Dir2.GetSafeNormal() + Side * 0.9f).GetSafeNormal(), 1.f);
+	{
+		FVector Mv = bAlly ? AllySteer(Dir2.GetSafeNormal() + Side * 0.9f) : (Dir2.GetSafeNormal() + Side * 0.9f).GetSafeNormal();
+		// (the list of 2026-12-17, PR 13a: out in the wilds, turned off a lava line ahead (RDList29l.cpp; unchanged with rd.Lava29 0))
+		if (bOpenGround && G) Mv = G->LavaSteer29(this, L, Mv);
+		AddMovementInput(Mv, 1.f);
+	}
 	const float Speed = GetVelocity().Size2D();
 	SetWalkingAnim(Speed > 25.f);
 	if (bWalkingAnim) GetMesh()->SetPlayRate(FMath::Clamp(Speed / ClipSpeed, 0.4f, 2.2f));
@@ -1187,7 +1216,12 @@ void ARDMonster::Tick(float Dt)
 		const FVector Fw = Dir2.GetSafeNormal();
 		Side = FVector(-Fw.Y, Fw.X, 0) * ((Repaths + (int32)(StuckTime / 0.8f)) % 2 ? 1.f : -1.f);
 	}
-	AddMovementInput((Dir2.GetSafeNormal() + Side * 0.9f).GetSafeNormal(), Side.IsZero() ? 1.f : 0.7f);
+	{
+		FVector Mv = (Dir2.GetSafeNormal() + Side * 0.9f).GetSafeNormal();
+		// (the list of 2026-12-17, PR 13a: out in the wilds, turned off a lava line ahead (RDList29l.cpp; unchanged with rd.Lava29 0))
+		if (bOpenGround && Section->Generator) Mv = Section->Generator->LavaSteer29(this, L, Mv);
+		AddMovementInput(Mv, Side.IsZero() ? 1.f : 0.7f);
+	}
 	const float Speed = GetVelocity().Size2D();
 	SetWalkingAnim(Speed > 25.f);
 	if (bWalkingAnim) GetMesh()->SetPlayRate(FMath::Clamp(Speed / ClipSpeed, 0.4f, 1.6f));

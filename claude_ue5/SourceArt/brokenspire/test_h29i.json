@@ -1,0 +1,1750 @@
+{
+ "tag": "h29i",
+ "plan": [
+  "awning29",
+  "edge29",
+  "stutter29",
+  "lore29"
+ ],
+ "level": "brokenspire",
+ "steps": [
+  {
+   "step": "awning29",
+   "ok": true,
+   "failed": [],
+   "awning_info": [
+    "Town.Clutter24.Awning|1|data|0.008|193,-288;193,-311;216,-288;216,-311;193,311;193,288;216,311;216,288;-196,306;-196,283;-173,306;-173,283;-185,-290;-185,-312;-162,-290;-162,-312|0.0",
+    "Town.Clutter24.Banner|0|none|1.000||0.0",
+    "Town.Clutter24.Banner_2|0|none|1.000||0.0",
+    "Town.Clutter24.Banner_3|0|none|1.000||0.0",
+    "Town.Sign|0|none|1.000||0.0"
+   ],
+   "brokenspire": {
+    "laid": 200,
+    "pieces": 373,
+    "by_layer": {
+     "clutter24": 201,
+     "clutter26": 45,
+     "event24": 4,
+     "work24": 14,
+     "stall18": 109
+    },
+    "by_support": {
+     "ground": 244,
+     "wall": 4,
+     "line": 62,
+     "piece": 24,
+     "thing": 39
+    },
+    "floating": [],
+    "floating_n": 0,
+    "awnings_laid": 1,
+    "awnings": [
+     {
+      "name": "Town.Clutter24.Awning",
+      "layer": "clutter24",
+      "gap": 0.0,
+      "support": "ground",
+      "posted": true,
+      "at": [
+       236,
+       10350,
+       0
+      ],
+      "ground": 0.0,
+      "walk": 0.0
+     }
+    ],
+    "refused": {
+     "a place of work (Talk)": 68,
+     "before a door": 37,
+     "near another piece": 107,
+     "a road's middle": 11,
+     "a performer's ring": 5,
+     "a blocked tile": 17,
+     "a mouth of the square's roads": 7,
+     "a post": 1,
+     "a spot (well)": 1,
+     "a spot (lamp)": 2,
+     "a stand or its queue": 4,
+     "its posts on something: a blocked tile": 6,
+     "its posts on something: a solid piece": 18,
+     "over a door": 12,
+     "a wall hung already": 31,
+     "lines: 6 anchors of 6 walls": 0,
+     "line: one building": 30,
+     "poles: out of reach": 17
+    },
+    "shots_brokenspire": [
+     true
+    ],
+    "off": {
+     "awnings": [
+      {
+       "name": "Town.Clutter24.Awning",
+       "layer": "clutter24",
+       "gap": 250.0,
+       "support": "none",
+       "posted": true,
+       "at": [
+        -1950,
+        9964,
+        250
+       ],
+       "ground": 0.0,
+       "walk": 0.0
+      },
+      {
+       "name": "Town.Clutter24.Awning",
+       "layer": "clutter24",
+       "gap": 250.0,
+       "support": "none",
+       "posted": true,
+       "at": [
+        236,
+        10350,
+        250
+       ],
+       "ground": 0.0,
+       "walk": 0.0
+      },
+      {
+       "name": "Town.Clutter24.Awning",
+       "layer": "clutter24",
+       "gap": 250.0,
+       "support": "none",
+       "posted": true,
+       "at": [
+        -450,
+        9964,
+        250
+       ],
+       "ground": 0.0,
+       "walk": 0.0
+      },
+      {
+       "name": "Town.Clutter24.Awning",
+       "layer": "clutter24",
+       "gap": 250.0,
+       "support": "none",
+       "posted": true,
+       "at": [
+        -750,
+        9964,
+        250
+       ],
+       "ground": 0.0,
+       "walk": 0.0
+      },
+      {
+       "name": "Town.Clutter24.Awning",
+       "layer": "clutter24",
+       "gap": 250.0,
+       "support": "none",
+       "posted": true,
+       "at": [
+        -150,
+        9964,
+        250
+       ],
+       "ground": 0.0,
+       "walk": 0.0
+      }
+     ],
+     "floating_n": 5,
+     "max_awning_gap": 250.0
+    },
+    "shots_brokenspire_off": [
+     true
+    ],
+    "on_again_floating_n": 0,
+    "on_again_floating": []
+   },
+   "velmorrath": {
+    "laid": 176,
+    "pieces": 359,
+    "by_layer": {
+     "clutter24": 176,
+     "clutter26": 56,
+     "event24": 4,
+     "work24": 14,
+     "stall18": 109
+    },
+    "by_support": {
+     "ground": 243,
+     "wall": 6,
+     "line": 49,
+     "thing": 40,
+     "piece": 21
+    },
+    "floating": [],
+    "floating_n": 0,
+    "awnings_laid": 1,
+    "awnings": [
+     {
+      "name": "Town.Clutter24.Awning",
+      "layer": "clutter24",
+      "gap": -4.4,
+      "support": "ground",
+      "posted": true,
+      "at": [
+       2747836,
+       3758850,
+       -4
+      ],
+      "ground": 0.0,
+      "walk": -1.9
+     }
+    ],
+    "refused": {
+     "something stands there": 33,
+     "near another piece": 200,
+     "a spot (fountain)": 6,
+     "a mouth of the square's roads": 17,
+     "a blocked tile": 51,
+     "a stand or its queue": 6,
+     "a performer's ring": 9,
+     "a road's middle": 15,
+     "a footprint (Clutter26.VendCrates)": 3,
+     "a footprint (Clutter26.VendJewels)": 1,
+     "a place of work, by its size": 1,
+     "its posts on something: a blocked tile": 21,
+     "its posts on something: a solid piece": 7,
+     "a wall hung already": 39,
+     "lines: 5 anchors of 5 walls": 0,
+     "line: one building": 20,
+     "poles: out of reach": 20,
+     "poles: no ground": 4
+    },
+    "shots_velmorrath": [
+     true
+    ]
+   },
+   "ashenreach": {
+    "laid": 305,
+    "pieces": 461,
+    "by_layer": {
+     "clutter24": 304,
+     "clutter26": 53,
+     "event24": 4,
+     "work24": 14,
+     "stall18": 86
+    },
+    "by_support": {
+     "ground": 225,
+     "wall": 6,
+     "line": 176,
+     "piece": 16,
+     "hung": 1,
+     "thing": 37
+    },
+    "floating": [],
+    "floating_n": 0,
+    "awnings_laid": 1,
+    "awnings": [
+     {
+      "name": "Town.Clutter24.Awning",
+      "layer": "clutter24",
+      "gap": -3.5,
+      "support": "ground",
+      "posted": true,
+      "at": [
+       3504350,
+       -8036,
+       0
+      ],
+      "ground": 3.5,
+      "walk": 1.0
+     }
+    ],
+    "refused": {
+     "something stands there": 50,
+     "a footprint (Clutter26.StreetHay)": 21,
+     "near another piece": 157,
+     "a blocked tile": 62,
+     "a road's middle": 19,
+     "a mouth of the square's roads": 29,
+     "a performer's ring": 9,
+     "a footprint (Clutter26.VendCrates)": 2,
+     "a stand or its queue": 3,
+     "a spot (well)": 1,
+     "a footprint (Clutter26.VendHafts)": 1,
+     "a post": 1,
+     "a place of work (Talk)": 1,
+     "a place of work (Chop)": 1,
+     "a footprint (Clutter26.VendSacks)": 1,
+     "its posts on something: a solid piece": 18,
+     "its posts on something: a blocked tile": 11,
+     "its posts on something: a footprint (Eve": 3,
+     "a wall hung already": 3,
+     "lines: 10 anchors of 10 walls": 0,
+     "Bunting: not facing": 8,
+     "line: one building": 40,
+     "a line's way taken": 15,
+     "Bunting: out of reach": 1,
+     "Laundry: out of reach": 21,
+     "Laundry: not facing": 2
+    },
+    "shots_ashenreach": [
+     true
+    ]
+   },
+   "graymourne": {
+    "laid": 315,
+    "pieces": 485,
+    "by_layer": {
+     "clutter24": 316,
+     "clutter26": 49,
+     "event24": 4,
+     "work24": 16,
+     "stall18": 100
+    },
+    "by_support": {
+     "line": 163,
+     "wall": 9,
+     "ground": 260,
+     "piece": 13,
+     "thing": 40
+    },
+    "floating": [],
+    "floating_n": 0,
+    "awnings_laid": 3,
+    "awnings": [
+     {
+      "name": "Town.Clutter24.Awning",
+      "layer": "clutter24",
+      "gap": -6.8,
+      "support": "ground",
+      "posted": true,
+      "at": [
+       9900436,
+       2550,
+       0
+      ],
+      "ground": 6.8,
+      "walk": 2.0
+     },
+     {
+      "name": "Town.Clutter24.Awning",
+      "layer": "clutter24",
+      "gap": 0.0,
+      "support": "ground",
+      "posted": true,
+      "at": [
+       9898850,
+       -964,
+       0
+      ],
+      "ground": 0.0,
+      "walk": 0.0
+     },
+     {
+      "name": "Town.Clutter24.Awning",
+      "layer": "clutter24",
+      "gap": -5.7,
+      "support": "ground",
+      "posted": true,
+      "at": [
+       9898850,
+       -2936,
+       0
+      ],
+      "ground": 5.7,
+      "walk": 1.9
+     }
+    ],
+    "refused": {
+     "before a door": 34,
+     "near another piece": 125,
+     "a footprint (Clutter26.StreetFlowerPots)": 2,
+     "a road's middle": 17,
+     "a mouth of the square's roads": 16,
+     "a performer's ring": 12,
+     "a place of work (Talk)": 3,
+     "a blocked tile": 36,
+     "a stand or its queue": 3,
+     "a footprint (Clutter26.VendPaperCrates)": 1,
+     "a footprint (Clutter26.VendPotionBoxes)": 1,
+     "a spot (well)": 1,
+     "its posts on something: a blocked tile": 5,
+     "over a door": 8,
+     "its posts on something: a solid piece": 8,
+     "its posts on something: before a door": 6,
+     "a wall hung already": 9,
+     "lines: 16 anchors of 16 walls": 0,
+     "line: one building": 78,
+     "Bunting: not facing": 46,
+     "Bunting: out of reach": 30,
+     "a line's way taken": 4,
+     "Laundry: out of reach": 81,
+     "poles: out of reach": 5,
+     "poles: no ground": 1
+    },
+    "shots_graymourne": [
+     true,
+     true
+    ]
+   },
+   "kethrysspire": {
+    "laid": 225,
+    "pieces": 390,
+    "by_layer": {
+     "clutter24": 225,
+     "clutter26": 55,
+     "event24": 4,
+     "work24": 18,
+     "stall18": 88
+    },
+    "by_support": {
+     "ground": 238,
+     "wall": 9,
+     "line": 84,
+     "thing": 42,
+     "piece": 17
+    },
+    "floating": [],
+    "floating_n": 0,
+    "awnings_laid": 2,
+    "awnings": [
+     {
+      "name": "Town.Clutter24.Awning",
+      "layer": "clutter24",
+      "gap": 0.0,
+      "support": "ground",
+      "posted": true,
+      "at": [
+       7629636,
+       -3507350,
+       0
+      ],
+      "ground": 0.0,
+      "walk": 0.0
+     },
+     {
+      "name": "Town.Clutter24.Awning",
+      "layer": "clutter24",
+      "gap": 0.0,
+      "support": "ground",
+      "posted": true,
+      "at": [
+       7630664,
+       -3507350,
+       0
+      ],
+      "ground": 0.0,
+      "walk": 0.0
+     }
+    ],
+    "refused": {
+     "something stands there": 45,
+     "before a door": 26,
+     "near another piece": 114,
+     "a blocked tile": 28,
+     "a mouth of the square's roads": 15,
+     "a performer's ring": 3,
+     "a road's middle": 8,
+     "a stand or its queue": 3,
+     "a footprint (Work24.FishCrate)": 1,
+     "a footprint (Clutter26.VendChest)": 2,
+     "its posts on something: a blocked tile": 13,
+     "its posts on something: a solid piece": 11,
+     "its posts on uneven ground": 2,
+     "over a door": 4,
+     "a wall hung already": 4,
+     "lines: 16 anchors of 16 walls": 0,
+     "Bunting: not facing": 61,
+     "line: one building": 112,
+     "Bunting: out of reach": 2,
+     "Laundry: out of reach": 64,
+     "poles: out of reach": 2
+    },
+    "shots_kethrysspire": [
+     true,
+     true
+    ]
+   }
+  },
+  {
+   "step": "edge29",
+   "ok": true,
+   "failed": [],
+   "sides": {
+    "minus_x": {
+     "edge": [
+      -25200,
+      5700,
+      0
+     ],
+     "band_m": 81,
+     "draw": {
+      "out_1m": {
+       "what": "out",
+       "s": -1.0,
+       "chunk": true,
+       "shown": true,
+       "in_wall": false
+      },
+      "in_1m": {
+       "what": "band",
+       "s": 1.0,
+       "chunk": true,
+       "shown": true,
+       "in_wall": false
+      },
+      "wall_out_1m": {
+       "what": "band",
+       "s": 0.005,
+       "chunk": true,
+       "shown": true,
+       "in_wall": false
+      },
+      "in_wall_3m": {
+       "what": "town",
+       "s": -1.0,
+       "chunk": true,
+       "shown": true,
+       "in_wall": true
+      }
+     },
+     "stand_ground_z": 0,
+     "pitch": -9.5,
+     "off": {
+      "rows": 125,
+      "edge_row": 336,
+      "ratio": 2.34,
+      "edge_step": 6.8,
+      "median_step": 2.9,
+      "inner_rgb": [
+       114,
+       148,
+       112
+      ],
+      "outer_rgb": [
+       164,
+       190,
+       147
+      ],
+      "across_edge": 70.66,
+      "plant_line_ratio": 2.46,
+      "picture": "bs_h29i_edge29_minus_x_off.png",
+      "edge_screen": [
+       0.491,
+       0.467
+      ]
+     },
+     "on": {
+      "rows": 119,
+      "edge_row": 335,
+      "ratio": 3.07,
+      "edge_step": 6.6,
+      "median_step": 2.15,
+      "inner_rgb": [
+       158,
+       189,
+       144
+      ],
+      "outer_rgb": [
+       153,
+       183,
+       136
+      ],
+      "across_edge": 9.83,
+      "plant_line_ratio": 2.89,
+      "picture": "bs_h29i_edge29_minus_x_on.png",
+      "edge_screen": [
+       0.488,
+       0.465
+      ]
+     }
+    },
+    "plus_x": {
+     "edge": [
+      25200,
+      9600,
+      0
+     ],
+     "band_m": 64,
+     "draw": {
+      "out_1m": {
+       "what": "out",
+       "s": -1.0,
+       "chunk": true,
+       "shown": true,
+       "in_wall": false
+      },
+      "in_1m": {
+       "what": "band",
+       "s": 1.0,
+       "chunk": true,
+       "shown": true,
+       "in_wall": false
+      },
+      "wall_out_1m": {
+       "what": "band",
+       "s": 0.003,
+       "chunk": true,
+       "shown": true,
+       "in_wall": false
+      },
+      "in_wall_3m": {
+       "what": "town",
+       "s": -1.0,
+       "chunk": true,
+       "shown": true,
+       "in_wall": true
+      }
+     },
+     "stand_ground_z": 0,
+     "pitch": -9.5,
+     "off": {
+      "rows": 119,
+      "edge_row": 335,
+      "ratio": 10.23,
+      "edge_step": 20.23,
+      "median_step": 1.98,
+      "inner_rgb": [
+       129,
+       154,
+       139
+      ],
+      "outer_rgb": [
+       136,
+       171,
+       123
+      ],
+      "across_edge": 38.78,
+      "plant_line_ratio": 2.49,
+      "picture": "bs_h29i_edge29_plus_x_off.png",
+      "edge_screen": [
+       0.488,
+       0.465
+      ]
+     },
+     "on": {
+      "rows": 119,
+      "edge_row": 335,
+      "ratio": 2.03,
+      "edge_step": 3.09,
+      "median_step": 1.52,
+      "inner_rgb": [
+       147,
+       180,
+       141
+      ],
+      "outer_rgb": [
+       134,
+       170,
+       121
+      ],
+      "across_edge": 11.13,
+      "plant_line_ratio": 2.45,
+      "picture": "bs_h29i_edge29_plus_x_on.png",
+      "edge_screen": [
+       0.488,
+       0.465
+      ]
+     }
+    },
+    "minus_y": {
+     "edge": [
+      12300,
+      -25200,
+      0
+     ],
+     "band_m": 38,
+     "draw": {
+      "out_1m": {
+       "what": "out",
+       "s": -1.0,
+       "chunk": true,
+       "shown": true,
+       "in_wall": false
+      },
+      "in_1m": {
+       "what": "band",
+       "s": 0.985,
+       "chunk": true,
+       "shown": true,
+       "in_wall": false
+      },
+      "wall_out_1m": {
+       "what": "band",
+       "s": 0.0,
+       "chunk": true,
+       "shown": true,
+       "in_wall": false
+      },
+      "in_wall_3m": {
+       "what": "town",
+       "s": -1.0,
+       "chunk": true,
+       "shown": true,
+       "in_wall": true
+      }
+     },
+     "stand_ground_z": 3,
+     "pitch": -9.5,
+     "off": {
+      "rows": 119,
+      "edge_row": 336,
+      "ratio": 6.72,
+      "edge_step": 20.85,
+      "median_step": 3.1,
+      "inner_rgb": [
+       41,
+       55,
+       61
+      ],
+      "outer_rgb": [
+       139,
+       174,
+       117
+      ],
+      "across_edge": 52.53,
+      "plant_line_ratio": 2.81,
+      "picture": "bs_h29i_edge29_minus_y_off.png",
+      "edge_screen": [
+       0.488,
+       0.466
+      ]
+     },
+     "on": {
+      "rows": 119,
+      "edge_row": 336,
+      "ratio": 0.77,
+      "edge_step": 1.91,
+      "median_step": 2.47,
+      "inner_rgb": [
+       43,
+       58,
+       62
+      ],
+      "outer_rgb": [
+       140,
+       175,
+       118
+      ],
+      "across_edge": 3.0,
+      "plant_line_ratio": 3.49,
+      "picture": "bs_h29i_edge29_minus_y_on.png",
+      "edge_screen": [
+       0.488,
+       0.466
+      ]
+     }
+    },
+    "plus_y": {
+     "edge": [
+      -3900,
+      25200,
+      0
+     ],
+     "band_m": 59,
+     "draw": {
+      "out_1m": {
+       "what": "out",
+       "s": -1.0,
+       "chunk": true,
+       "shown": true,
+       "in_wall": false
+      },
+      "in_1m": {
+       "what": "band",
+       "s": 1.0,
+       "chunk": true,
+       "shown": true,
+       "in_wall": false
+      },
+      "wall_out_1m": {
+       "what": "band",
+       "s": 0.007,
+       "chunk": true,
+       "shown": true,
+       "in_wall": false
+      },
+      "in_wall_3m": {
+       "what": "town",
+       "s": -1.0,
+       "chunk": true,
+       "shown": true,
+       "in_wall": true
+      }
+     },
+     "stand_ground_z": 1,
+     "pitch": -9.5,
+     "off": {
+      "rows": 119,
+      "edge_row": 335,
+      "ratio": 2.86,
+      "edge_step": 9.25,
+      "median_step": 3.23,
+      "inner_rgb": [
+       114,
+       146,
+       114
+      ],
+      "outer_rgb": [
+       146,
+       175,
+       132
+      ],
+      "across_edge": 21.91,
+      "plant_line_ratio": 5.08,
+      "picture": "bs_h29i_edge29_plus_y_off.png",
+      "edge_screen": [
+       0.488,
+       0.465
+      ]
+     },
+     "on": {
+      "rows": 119,
+      "edge_row": 335,
+      "ratio": 2.78,
+      "edge_step": 8.6,
+      "median_step": 3.09,
+      "inner_rgb": [
+       170,
+       194,
+       161
+      ],
+      "outer_rgb": [
+       137,
+       167,
+       123
+      ],
+      "across_edge": 13.13,
+      "plant_line_ratio": 4.2,
+      "picture": "bs_h29i_edge29_plus_y_on.png",
+      "edge_screen": [
+       0.488,
+       0.465
+      ]
+     }
+    }
+   },
+   "cover_waited_s": 0.0,
+   "info_on": {
+    "tag": "edge29",
+    "switch": "1",
+    "band_m": "30.0",
+    "state": "2",
+    "verts": "78856",
+    "tris": "149307",
+    "drawn": "358725",
+    "full": "508032",
+    "samples": "78856",
+    "water": "0",
+    "ms": "109.3",
+    "shown": "1",
+    "why": "",
+    "tint": "0.0975,0.1034,0.0289",
+    "earth": "0.2026,0.1324,0.0745",
+    "wall_points": "20"
+   },
+   "band_wait_s": 0.0,
+   "info_off": {
+    "shown": "0",
+    "drawn": "508032",
+    "full": "508032"
+   },
+   "off_ratios": [
+    2.34,
+    10.23,
+    6.72,
+    2.86
+   ],
+   "on_ratios": [
+    3.07,
+    2.03,
+    0.77,
+    2.78
+   ],
+   "plant_line_ratios_on": [
+    2.89,
+    2.45,
+    3.49,
+    4.2
+   ],
+   "rgb_on": {
+    "minus_x": 19,
+    "plus_x": 43,
+    "minus_y": 270,
+    "plus_y": 98
+   },
+   "rgb_off": {
+    "minus_x": 127,
+    "plus_x": 40,
+    "minus_y": 273,
+    "plus_y": 79
+   }
+  },
+  {
+   "step": "stutter29",
+   "ok": true,
+   "failed": [],
+   "world_wait": {
+    "ok": true,
+    "s": 3.7,
+    "held": {
+     "not ticking": 2
+    },
+    "first": {
+     "gen_ticks": 1610,
+     "paused": 0,
+     "menu": 0,
+     "panel": 0,
+     "opening_menu": 0,
+     "cover": 0,
+     "game_s": 182.57,
+     "real_s": 224.45
+    },
+    "last": {
+     "gen_ticks": 1630,
+     "paused": 0,
+     "menu": 0,
+     "panel": 0,
+     "opening_menu": 0,
+     "cover": 0,
+     "game_s": 185.97,
+     "real_s": 228.12
+    }
+   },
+   "square_ready": true,
+   "forced": true,
+   "out_at_start": 3,
+   "cost": {
+    "turns": [
+     {
+      "switch": 0,
+      "state": "done|31|4.1|5|5",
+      "game_ms": 77.621,
+      "frames": 31.0,
+      "sys_ms": 11.446,
+      "sys_top": {
+       "sys:gen.tick": 4.925,
+       "sys:townsfolk": 1.856,
+       "sys:crowd.step": 1.589,
+       "sys:town.tick": 0.847,
+       "sys:crowd.pass": 0.697
+      }
+     },
+     {
+      "switch": 1,
+      "state": "done|31|4.0|5|5",
+      "game_ms": 77.46,
+      "frames": 31.0,
+      "sys_ms": 13.159,
+      "sys_top": {
+       "sys:gen.tick": 5.576,
+       "sys:townsfolk": 2.278,
+       "sys:crowd.step": 1.853,
+       "sys:town.tick": 0.993,
+       "sys:crowd.pass": 0.802
+      }
+     },
+     {
+      "switch": 0,
+      "state": "done|33|4.1|5|5",
+      "game_ms": 67.205,
+      "frames": 33.0,
+      "sys_ms": 9.079,
+      "sys_top": {
+       "sys:gen.tick": 3.974,
+       "sys:townsfolk": 2.034,
+       "sys:crowd.step": 0.97,
+       "sys:town.tick": 0.811,
+       "sys:crowd.band": 0.412
+      }
+     },
+     {
+      "switch": 1,
+      "state": "done|39|4.0|5|5",
+      "game_ms": 75.834,
+      "frames": 39.0,
+      "sys_ms": 10.437,
+      "sys_top": {
+       "sys:gen.tick": 4.366,
+       "sys:townsfolk": 2.383,
+       "sys:crowd.step": 1.461,
+       "sys:town.tick": 0.749,
+       "sys:crowd.band": 0.438
+      }
+     }
+    ],
+    "stand_m_from_middle": 45.0,
+    "game_ms_off": 72.413,
+    "game_ms_on": 76.647,
+    "sys_ms_off": 10.262,
+    "sys_ms_on": 11.798,
+    "read": true
+   },
+   "runs": {
+    "off": {
+     "switch": 0,
+     "state": "0|40.0|0|42|0|0|85|684|1",
+     "stand": {
+      "at": [
+       4468,
+       8525
+      ],
+      "middle": [
+       5250,
+       8356
+      ],
+      "out": 3
+     },
+     "kinds_on_screen": {
+      "folk": 2,
+      "worker": 2,
+      "wanderer": 1,
+      "procession": 3
+     },
+     "recorded": 9,
+     "frames": 85,
+     "game_fps": 8.5,
+     "walkers": 5,
+     "p95_jerk": 0.913,
+     "frozen_share": 0.1329,
+     "moving_frames": 346,
+     "kinds": {
+      "worker": {
+       "walkers": 1,
+       "stutter": 0,
+       "frozen_n": 6,
+       "frames": 16,
+       "median_jerk": 0.215,
+       "frozen": 0.375
+      },
+      "wanderer": {
+       "walkers": 1,
+       "stutter": 0,
+       "frozen_n": 0,
+       "frames": 82,
+       "median_jerk": 0.002,
+       "frozen": 0.0
+      },
+      "procession": {
+       "walkers": 3,
+       "stutter": 2,
+       "frozen_n": 40,
+       "frames": 248,
+       "median_jerk": 0.91,
+       "frozen": 0.161
+      }
+     },
+     "stuttering_kinds": [
+      "procession"
+     ],
+     "worst": [
+      {
+       "id": "fig:9",
+       "kind": "procession",
+       "frames": 84,
+       "mean_cm_s": 74.0,
+       "jerk": 0.913,
+       "frozen": 0.238,
+       "frozen_n": 20,
+       "modes": [
+        0
+       ]
+      },
+      {
+       "id": "fig:10",
+       "kind": "procession",
+       "frames": 84,
+       "mean_cm_s": 73.2,
+       "jerk": 0.91,
+       "frozen": 0.238,
+       "frozen_n": 20,
+       "modes": [
+        0
+       ]
+      },
+      {
+       "id": "folk:RDTownsfolk_1033",
+       "kind": "worker",
+       "frames": 16,
+       "mean_cm_s": 118.5,
+       "jerk": 0.215,
+       "frozen": 0.375,
+       "frozen_n": 6,
+       "modes": [
+        0
+       ]
+      },
+      {
+       "id": "fig:8",
+       "kind": "procession",
+       "frames": 80,
+       "mean_cm_s": 74.2,
+       "jerk": 0.028,
+       "frozen": 0.0,
+       "frozen_n": 0,
+       "modes": [
+        0
+       ]
+      },
+      {
+       "id": "crowd:117",
+       "kind": "wanderer",
+       "frames": 82,
+       "mean_cm_s": 244.6,
+       "jerk": 0.002,
+       "frozen": 0.0,
+       "frozen_n": 0,
+       "modes": [
+        0
+       ]
+      }
+     ]
+    },
+    "on": {
+     "switch": 1,
+     "state": "1|40.0|0|43|0|0|73|942|1",
+     "stand": {
+      "at": [
+       4300,
+       7450
+      ],
+      "middle": [
+       4300,
+       8250
+      ],
+      "out": 3
+     },
+     "kinds_on_screen": {
+      "folk": 2,
+      "worker": 2,
+      "wanderer": 2,
+      "shopper": 1,
+      "procession": 4
+     },
+     "recorded": 16,
+     "frames": 73,
+     "game_fps": 7.3,
+     "walkers": 11,
+     "p95_jerk": 0.261,
+     "frozen_share": 0.0228,
+     "moving_frames": 483,
+     "kinds": {
+      "wanderer": {
+       "walkers": 3,
+       "stutter": 0,
+       "frozen_n": 0,
+       "frames": 58,
+       "median_jerk": 0.002,
+       "frozen": 0.0
+      },
+      "procession": {
+       "walkers": 7,
+       "stutter": 0,
+       "frozen_n": 8,
+       "frames": 415,
+       "median_jerk": 0.21,
+       "frozen": 0.019
+      },
+      "shopper": {
+       "walkers": 1,
+       "stutter": 0,
+       "frozen_n": 3,
+       "frames": 10,
+       "median_jerk": 0.192,
+       "frozen": 0.3
+      }
+     },
+     "stuttering_kinds": [],
+     "worst": [
+      {
+       "id": "fig:9",
+       "kind": "procession",
+       "frames": 69,
+       "mean_cm_s": 80.3,
+       "jerk": 0.261,
+       "frozen": 0.029,
+       "frozen_n": 2,
+       "modes": [
+        0
+       ]
+      },
+      {
+       "id": "fig:10",
+       "kind": "procession",
+       "frames": 69,
+       "mean_cm_s": 80.3,
+       "jerk": 0.261,
+       "frozen": 0.029,
+       "frozen_n": 2,
+       "modes": [
+        0
+       ]
+      },
+      {
+       "id": "fig:14",
+       "kind": "procession",
+       "frames": 32,
+       "mean_cm_s": 85.7,
+       "jerk": 0.248,
+       "frozen": 0.062,
+       "frozen_n": 2,
+       "modes": [
+        0
+       ]
+      },
+      {
+       "id": "fig:13",
+       "kind": "procession",
+       "frames": 45,
+       "mean_cm_s": 103.1,
+       "jerk": 0.21,
+       "frozen": 0.022,
+       "frozen_n": 1,
+       "modes": [
+        0
+       ]
+      },
+      {
+       "id": "crowd:191",
+       "kind": "shopper",
+       "frames": 10,
+       "mean_cm_s": 136.6,
+       "jerk": 0.192,
+       "frozen": 0.3,
+       "frozen_n": 3,
+       "modes": [
+        0
+       ]
+      },
+      {
+       "id": "fig:12",
+       "kind": "procession",
+       "frames": 62,
+       "mean_cm_s": 111.5,
+       "jerk": 0.164,
+       "frozen": 0.016,
+       "frozen_n": 1,
+       "modes": [
+        0
+       ]
+      }
+     ]
+    },
+    "off2": {
+     "switch": 0,
+     "state": "0|40.0|0|43|0|0|70|815|1",
+     "stand": {
+      "at": [
+       4070,
+       7450
+      ],
+      "middle": [
+       4070,
+       8250
+      ],
+      "out": 7
+     },
+     "kinds_on_screen": {
+      "folk": 2,
+      "worker": 1,
+      "shopper": 1,
+      "procession": 7
+     },
+     "recorded": 18,
+     "frames": 70,
+     "game_fps": 6.9,
+     "walkers": 12,
+     "p95_jerk": 0.63,
+     "frozen_share": 0.0255,
+     "moving_frames": 509,
+     "kinds": {
+      "shopper": {
+       "walkers": 1,
+       "stutter": 0,
+       "frozen_n": 3,
+       "frames": 15,
+       "median_jerk": 0.091,
+       "frozen": 0.2
+      },
+      "procession": {
+       "walkers": 7,
+       "stutter": 2,
+       "frozen_n": 5,
+       "frames": 365,
+       "median_jerk": 0.112,
+       "frozen": 0.014
+      },
+      "wanderer": {
+       "walkers": 2,
+       "stutter": 0,
+       "frozen_n": 0,
+       "frames": 56,
+       "median_jerk": 0.003,
+       "frozen": 0.0
+      },
+      "crowd": {
+       "walkers": 1,
+       "stutter": 0,
+       "frozen_n": 3,
+       "frames": 42,
+       "median_jerk": 0.031,
+       "frozen": 0.071
+      },
+      "folk": {
+       "walkers": 1,
+       "stutter": 0,
+       "frozen_n": 2,
+       "frames": 31,
+       "median_jerk": 0.197,
+       "frozen": 0.065
+      }
+     },
+     "stuttering_kinds": [
+      "procession"
+     ],
+     "worst": [
+      {
+       "id": "fig:10",
+       "kind": "procession",
+       "frames": 46,
+       "mean_cm_s": 86.6,
+       "jerk": 0.63,
+       "frozen": 0.065,
+       "frozen_n": 3,
+       "modes": [
+        0
+       ]
+      },
+      {
+       "id": "fig:9",
+       "kind": "procession",
+       "frames": 35,
+       "mean_cm_s": 92.8,
+       "jerk": 0.577,
+       "frozen": 0.057,
+       "frozen_n": 2,
+       "modes": [
+        0
+       ]
+      },
+      {
+       "id": "folk:RDTownsfolk_962",
+       "kind": "folk",
+       "frames": 31,
+       "mean_cm_s": 146.9,
+       "jerk": 0.197,
+       "frozen": 0.065,
+       "frozen_n": 2,
+       "modes": [
+        0
+       ]
+      },
+      {
+       "id": "fig:12",
+       "kind": "procession",
+       "frames": 66,
+       "mean_cm_s": 122.6,
+       "jerk": 0.112,
+       "frozen": 0.0,
+       "frozen_n": 0,
+       "modes": [
+        0
+       ]
+      },
+      {
+       "id": "fig:13",
+       "kind": "procession",
+       "frames": 66,
+       "mean_cm_s": 122.6,
+       "jerk": 0.112,
+       "frozen": 0.0,
+       "frozen_n": 0,
+       "modes": [
+        0
+       ]
+      },
+      {
+       "id": "fig:14",
+       "kind": "procession",
+       "frames": 66,
+       "mean_cm_s": 122.6,
+       "jerk": 0.112,
+       "frozen": 0.0,
+       "frozen_n": 0,
+       "modes": [
+        0
+       ]
+      }
+     ]
+    }
+   },
+   "off": {
+    "walkers": 17,
+    "p95_jerk": 0.913,
+    "frozen_share": 0.069,
+    "moving_frames": 855,
+    "stuttering_kinds": [
+     "procession"
+    ],
+    "kinds": {
+     "worker": {
+      "walkers": 1,
+      "stutter": 0,
+      "frozen_n": 6,
+      "frames": 16,
+      "median_jerk": 0.215,
+      "frozen": 0.375
+     },
+     "wanderer": {
+      "walkers": 3,
+      "stutter": 0,
+      "frozen_n": 0,
+      "frames": 138,
+      "median_jerk": 0.002,
+      "frozen": 0.0
+     },
+     "procession": {
+      "walkers": 10,
+      "stutter": 4,
+      "frozen_n": 45,
+      "frames": 613,
+      "median_jerk": 0.112,
+      "frozen": 0.073
+     },
+     "shopper": {
+      "walkers": 1,
+      "stutter": 0,
+      "frozen_n": 3,
+      "frames": 15,
+      "median_jerk": 0.091,
+      "frozen": 0.2
+     },
+     "crowd": {
+      "walkers": 1,
+      "stutter": 0,
+      "frozen_n": 3,
+      "frames": 42,
+      "median_jerk": 0.031,
+      "frozen": 0.071
+     },
+     "folk": {
+      "walkers": 1,
+      "stutter": 0,
+      "frozen_n": 2,
+      "frames": 31,
+      "median_jerk": 0.197,
+      "frozen": 0.065
+     }
+    }
+   },
+   "on": {
+    "walkers": 11,
+    "p95_jerk": 0.261,
+    "frozen_share": 0.0228,
+    "moving_frames": 483,
+    "stuttering_kinds": [],
+    "kinds": {
+     "wanderer": {
+      "walkers": 3,
+      "stutter": 0,
+      "frozen_n": 0,
+      "frames": 58,
+      "median_jerk": 0.002,
+      "frozen": 0.0
+     },
+     "procession": {
+      "walkers": 7,
+      "stutter": 0,
+      "frozen_n": 8,
+      "frames": 415,
+      "median_jerk": 0.21,
+      "frozen": 0.019
+     },
+     "shopper": {
+      "walkers": 1,
+      "stutter": 0,
+      "frozen_n": 3,
+      "frames": 10,
+      "median_jerk": 0.192,
+      "frozen": 0.3
+     }
+    }
+   },
+   "stutter_kinds_off": [
+    "procession"
+   ],
+   "stutter_kinds_on": [],
+   "proc": {
+    "state": 0,
+    "holds": 17
+   },
+   "frozen_kinds": {
+    "kinds": [
+     "wanderer",
+     "procession"
+    ],
+    "off": 0.0599,
+    "on": 0.0169
+   }
+  },
+  {
+   "step": "lore29",
+   "ok": true,
+   "draws": {
+    "temple": {
+     "n": 10,
+     "days": 10,
+     "found": 10,
+     "subjects": [
+      "any"
+     ],
+     "some": [
+      "Pilgrim's Account: the {type} that guards",
+      "Pilgrim's Account: the {type} that guards",
+      "Pilgrim's Account: what I left by the way"
+     ]
+    },
+    "library": {
+     "n": 10,
+     "days": 10,
+     "found": 10,
+     "subjects": [
+      "any",
+      "potion",
+      "ward"
+     ],
+     "some": [
+      "Herbalist's Notebook: the {type} herbs",
+      "Herbalist's Notebook of a woman who sought {thing}",
+      "Pilgrim's Account: a road through marshes"
+     ]
+    },
+    "shop": {
+     "n": 10,
+     "days": 10,
+     "found": 10,
+     "subjects": [
+      "potion",
+      "ward"
+     ],
+     "some": [
+      "Herbalist's Notebook: on {thing}",
+      "Herbalist's Notebook of a woman who sought {thing}",
+      "Herbalist's Notebook of a woman who sought {thing}"
+     ]
+    }
+   },
+   "draws_at_0": {
+    "temple": 0,
+    "library": 0,
+    "shop": 0
+   },
+   "temple": {
+    "line": [
+     "lorebook29",
+     "Take a pilgrim's book from the alms shelf",
+     "FREE",
+     "1"
+    ],
+    "took": true,
+    "book": "Pilgrim's Account#361749904",
+    "again": false
+   },
+   "store": {
+    "lines": [
+     "Herbalist's Notebook: on {thing}"
+    ],
+    "ok": true,
+    "gold": -20,
+    "book": "Herbalist's Notebook#8073360"
+   },
+   "library": {
+    "who": "Scholar",
+    "line": [
+     "lorebook29",
+     "Ask for a book about the wilds",
+     "FREE",
+     "1"
+    ],
+    "took": true,
+    "book": "Herbalist's Notebook#119832752"
+   },
+   "read": {
+    "used": true,
+    "message": "You read Pilgrim's Account: the {type} that guards. The place is marked on your map (M): in the farms, 1.7 km north-east of Brokenspire.",
+    "book": [
+     "240452887",
+     "Pilgrim's Account: the {type} that guards",
+     "Blunt",
+     "Anvilstone Essence",
+     "None",
+     "1",
+     "1509.7",
+     "669.8",
+     "in the farms, 1.7 km north-east of Brokenspire",
+     "farms",
+     "",
+     "1",
+     "1",
+     "0"
+    ],
+    "marks": [
+     [
+      "240452887",
+      "1509.7",
+      "669.8",
+      "Anvilstone Essence cache"
+     ]
+    ]
+   },
+   "board": {
+    "lines": [
+     [
+      "lore29",
+      "Notice: A lost store of {thing}",
+      "FIND",
+      "1"
+     ],
+     [
+      "lore29",
+      "Notice: Gather {thing}",
+      "GATHER",
+      "1"
+     ]
+    ],
+    "board": [
+     "0|536870912|offered|A lost store of {thing}|-8312.8|573.5|in the grasslands, 8.3 km south of Brokenspire",
+     "1|536870913|offered|Gather {thing}|2452.4|-1376.7|in the grasslands, 2.8 km north-west of Brokenspire"
+    ],
+    "took": true,
+    "after": [
+     [
+      "0",
+      "536870912",
+      "taken",
+      "A lost store of {thing}",
+      "-8312.8",
+      "573.5",
+      "in the grasslands, 8.3 km south of Brokenspire"
+     ],
+     [
+      "1",
+      "536870913",
+      "offered",
+      "Gather {thing}",
+      "2452.4",
+      "-1376.7",
+      "in the grasslands, 2.8 km north-west of Brokenspire"
+     ]
+    ],
+    "quests": [
+     "lore29:536870912|Board|A lost store of {thing}|taken|0|1|in the grasslands, 8.3 km south of Brokenspire"
+    ],
+    "marks": [
+     [
+      "240452887",
+      "1509.7",
+      "669.8",
+      "Anvilstone Essence cache"
+     ],
+     [
+      "536870912",
+      "-8312.8",
+      "573.5",
+      "A lost store of {thing}"
+     ]
+    ]
+   },
+   "roles": {
+    "Innkeeper": {
+     "n": 5,
+     "pool": 39,
+     "some": [
+      "A hunter paid his tab in Ash Root once. Swore it grows only where the ground still smokes, out in the volcanoes.",
+      "Folk who drink Ward Draughts come back from the marshes. Folk who don't, don't."
+     ]
+    },
+    "Guard": {
+     "n": 4,
+     "pool": 38,
+     "some": [
+      "The captain buys Ward Draughts by the crate before we ride against the fire beasts. Smart woman.",
+      "A merchant swore by his Twin Ward. Two kinds of hurt kept off him at once. Still fell off his horse."
+     ]
+    },
+    "Townsfolk": {
+     "n": 4,
+     "pool": 38,
+     "some": [
+      "My cousin found a chest of herbs out in the wilds, just where an old book said it would be.",
+      "They say every region grows its own ward. The trick is surviving long enough to pick it."
+     ]
+    }
+   },
+   "off": {
+    "roles": {
+     "Innkeeper": 0,
+     "Guard": 0
+    },
+    "lines": {
+     "board": [],
+     "temple": [],
+     "store": []
+    },
+    "marks": 0
+   },
+   "failed": [],
+   "conds": {
+    "draws_every_day": true,
+    "temple_pilgrims": true,
+    "shop_gatherers": true,
+    "draws_none_at_0": true,
+    "temple_book": true,
+    "store_sells": true,
+    "library_book": true,
+    "read_placed_marked": true,
+    "board_offers": true,
+    "board_taken": true,
+    "references": true,
+    "off_none": true,
+    "no_error": true
+   }
+  }
+ ],
+ "windows_hidden": "claude_ue5 - Unreal Editor, Message Log",
+ "square_dyn_res_found": 1,
+ "shots": [
+  "bs_h29i_awning29_brokenspire_0.png",
+  "bs_h29i_awning29_brokenspire_off_0.png",
+  "bs_h29i_awning29_velmorrath_0.png",
+  "bs_h29i_awning29_ashenreach_0.png",
+  "bs_h29i_awning29_graymourne_0.png",
+  "bs_h29i_awning29_graymourne_1.png",
+  "bs_h29i_awning29_kethrysspire_0.png",
+  "bs_h29i_awning29_kethrysspire_1.png",
+  "bs_h29i_edge29_minus_x_off.png",
+  "bs_h29i_edge29_minus_x_on.png",
+  "bs_h29i_edge29_plus_x_off.png",
+  "bs_h29i_edge29_plus_x_on.png",
+  "bs_h29i_edge29_minus_y_off.png",
+  "bs_h29i_edge29_minus_y_on.png",
+  "bs_h29i_edge29_plus_y_off.png",
+  "bs_h29i_edge29_plus_y_on.png",
+  "bs_h29i_stutter29_off_0.png",
+  "bs_h29i_stutter29_off_1.png",
+  "bs_h29i_stutter29_off_2.png",
+  "bs_h29i_stutter29_off_3.png",
+  "bs_h29i_stutter29_on_0.png",
+  "bs_h29i_stutter29_on_1.png",
+  "bs_h29i_stutter29_on_2.png",
+  "bs_h29i_stutter29_on_3.png",
+  "bs_h29i_stutter29_off2_0.png",
+  "bs_h29i_stutter29_off2_1.png",
+  "bs_h29i_stutter29_off2_2.png",
+  "bs_h29i_stutter29_off2_3.png",
+  "bs_h29i_lore29_temple.png",
+  "bs_h29i_lore29_store.png",
+  "bs_h29i_lore29_board.png"
+ ],
+ "error": null,
+ "saves_put_back": 1,
+ "windows_shown_again": 2
+}
