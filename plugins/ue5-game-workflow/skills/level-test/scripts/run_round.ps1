@@ -8,8 +8,11 @@
 # 868s (mistward_castle_select). Each run's output is <Out>\<tag>.txt; <Out>\<Tag>_summary.txt gets its last line;
 # <Out>\<Tag>_done.txt is written at the end ("done", or why it stopped). The records are
 # claude_ue5\SourceArt\<area>\test_<tag>.json: read their `failed` lists.
+# A run whose editor went away (its last line "EDITOR GONE": a crash) is run again in a restarted editor under the tag <tag>r, up to
+# -Retry times (1 by default; 0 none): UE 5.9 Preview's Lumen mesh-card assertion stopped 15 runs of the wilds between 2026-12-14 and
+# 2026-12-18 at random places, and each lost its whole run.
 param([string]$Tag = "round", [Parameter(Mandatory = $true)][string]$Out, [string]$Stages = "", [string]$Runs = "",
-      [switch]$NoBuild, [string]$Repo = "", [int]$Max884 = 9000, [int]$Max888 = 7200, [int]$Max868 = 3600)
+      [switch]$NoBuild, [string]$Repo = "", [int]$Max884 = 9000, [int]$Max888 = 7200, [int]$Max868 = 3600, [int]$Retry = 1)
 if (-not $Repo) { $Repo = (git rev-parse --show-toplevel 2>$null); if (-not $Repo) { $Repo = (Get-Location).Path } }
 $Repo = (Resolve-Path $Repo).Path
 New-Item -ItemType Directory -Force $Out | Out-Null
@@ -37,17 +40,23 @@ foreach ($st in ($Stages -split ';' | Where-Object { $_ })) {
     if ($LASTEXITCODE -ne 0) { Finish "stage $i ($st) failed (see $($Tag)_stage$i.txt)" }
 }
 foreach ($r in ($Runs -split ';' | Where-Object { $_ })) {
-    $k, $steps, $t = $r -split '\|'
-    & $ed restart -Repo $Repo *> "$Out\$($Tag)_relaunch_$t.txt"
-    if ($LASTEXITCODE -ne 0) { Finish "the editor did not restart before $t" }
-    Set-Location $Repo
-    switch ($k) {
-        '884' { & .\pipeline\unreal\884_brokenspire_test.ps1 $steps $t $Max884 -Light *> "$Out\$t.txt" }
-        '888' { & .\pipeline\unreal\888_wilderness_test.ps1 $steps $t $Max888 -Light *> "$Out\$t.txt" }
-        '868c' { & .\pipeline\unreal\868_mistward_test.ps1 $steps $t 5400 caves *> "$Out\$t.txt" }
-        '868s' { & .\pipeline\unreal\868_mistward_test.ps1 $steps $t $Max868 mistward_castle_select *> "$Out\$t.txt" }
-        default { & .\pipeline\unreal\868_mistward_test.ps1 $steps $t $Max868 mistward_castle *> "$Out\$t.txt" }
+    $k, $steps, $t0 = $r -split '\|'
+    $t = $t0
+    for ($try = 0; $try -le $Retry; $try++) {
+        if ($try -gt 0) { $t = $t0 + ("r" * $try) }
+        & $ed restart -Repo $Repo *> "$Out\$($Tag)_relaunch_$t.txt"
+        if ($LASTEXITCODE -ne 0) { Finish "the editor did not restart before $t" }
+        Set-Location $Repo
+        switch ($k) {
+            '884' { & .\pipeline\unreal\884_brokenspire_test.ps1 $steps $t $Max884 -Light *> "$Out\$t.txt" }
+            '888' { & .\pipeline\unreal\888_wilderness_test.ps1 $steps $t $Max888 -Light *> "$Out\$t.txt" }
+            '868c' { & .\pipeline\unreal\868_mistward_test.ps1 $steps $t 5400 caves *> "$Out\$t.txt" }
+            '868s' { & .\pipeline\unreal\868_mistward_test.ps1 $steps $t $Max868 mistward_castle_select *> "$Out\$t.txt" }
+            default { & .\pipeline\unreal\868_mistward_test.ps1 $steps $t $Max868 mistward_castle *> "$Out\$t.txt" }
+        }
+        $last = Get-Content "$Out\$t.txt" -Tail 1
+        "$t : " + $last | Out-File -Append -Encoding ascii "$Out\$($Tag)_summary.txt"
+        if ("$last" -notmatch 'EDITOR GONE') { break }
     }
-    "$t : " + (Get-Content "$Out\$t.txt" -Tail 1) | Out-File -Append -Encoding ascii "$Out\$($Tag)_summary.txt"
 }
 Finish "done"
