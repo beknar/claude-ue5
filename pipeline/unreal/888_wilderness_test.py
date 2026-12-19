@@ -41,6 +41,9 @@ Steps:
   maptp29 (2026-12-17, PR 5: RD/RDList29d.cpp, rd.MapAnyTp29) rd.MapTeleport to every mark the wilds' map draws: rd.Pois' towers,
           lookouts and waystones, rd.GoToPoi "Broken Tower"; the tower's mark named and clicked from 2 km (by its foot, outside it),
           the old rule refused; each other kind of mark clicked (within 30 m, dry, on the ground); the bare ground once revealed
+  placeloot29 (2026-12-17, PR 19: 978 placeloot, RD/RDList29o.cpp, rd.PlaceLoot29) loot tied to each place: a batch of nine of the
+          54 kinds (placeloot29=<1..6>, or =<kind>+<kind>): each line rolled 300 times, the nearest place's chest opened with the switch
+          on (every thing given on its list), a second chest with it off (on the old string)
 Writes SourceArt/wilderness/test_<tag>.json and logs "WILDTEST done | <tag> | ok / FAILED | ...". Args: plan tag"""
 import unreal, sys, json, math, os, time
 __keep__ = True
@@ -4991,6 +4994,25 @@ def step_tables14():
             put(at, yaw=math.degrees(math.atan2(-f.y, -f.x)), z=st["z"]); yield from rwait(0.6)
             out["says"] = str(g.describe_nearest(G["pawn"].get_actor_location()))
             if word in out["says"]: break
+        # (round l29's m29d: at the Ruins of Briarholt a pile of the place's loot (the list of 2026-12-17's PR 19) lay nearer than the
+        # librarian's table and F named "take the hallowed stone", as it should: what lies nearer is taken first, then the table asked)
+        # (PR #295's review: what she took is given back and its keys no longer kept, once the table is used)
+        took_inv = took_keys = None
+        for _ in range(3):
+            if word in out["says"] or not out["says"].startswith("take "): break
+            if took_inv is None:
+                took_inv = {str(i.get_editor_property("name")): 0 for i in g.get_editor_property("items")}
+                for n_ in took_inv: took_inv[n_] = c.get_item_count(n_)
+                took_keys = {int(k) for k in G["gi"].get_editor_property("wild_killed")}
+            out.setdefault("took_first", []).append(out["says"])
+            g.interact_nearest(G["pawn"].get_actor_location()); yield from rwait(0.5)
+            out["says"] = str(g.describe_nearest(G["pawn"].get_actor_location()))
+        if took_inv is not None:
+            back_ = {}
+            for n_, v_ in took_inv.items():
+                d_ = c.get_item_count(n_) - v_
+                if d_ > 0: back_[n_] = d_
+            new_keys = sorted({int(k) for k in G["gi"].get_editor_property("wild_killed")} - took_keys)
         G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-20, yaw=math.degrees(math.atan2(-f.y, -f.x)))); yield from rwait(0.6)
         out["shot"] = f"tables14_{tag or word}"; shot(out["shot"], "1280x720"); yield from rwait(1.2)
         if item:
@@ -5008,6 +5030,9 @@ def step_tables14():
             out["made"] = row >= 0 and c.get_craft_cursor() == row and c.craft_entry(); yield from rwait(0.2)
             out["item"] = [item, n0, c.get_item_count(item)]
         c.set_crafting_open(False); yield from rwait(0.3)
+        if took_inv is not None:
+            for n_, d_ in back_.items(): c.remove_item(n_, d_)
+            out["took_back"] = {"items": back_, "keys": [[k_, bool(g.reset_wild_box29(k_))] for k_ in new_keys]}
         return out
     try:
         # ---- the first farmstead's oven
@@ -18459,3 +18484,203 @@ def step_burned29():
 
 
 STEPS["burned29"] = step_burned29
+
+
+# ------------------------------------------------------------------------------------------------ the list of 2026-12-17, PR 19: loot tied to each place
+PL29_BATCH = 9          # (the 54 kinds (34 structures, then 20 ruins) in six batches: placeloot29=<1..6>, or placeloot29=<kind>+<kind>)
+PL29_OLD_TRIES = 2          # (kinds a batch that look for a second place of theirs when their own has one chest only)
+# (run h29d: a place's chest also takes the other PRs' finds on streams of their own after its place's part: PR 22's potions, PR 23's wards
+# (the cave's and aerie's "Rune Blank"), PR 25's rewards. The step judges the place's part alone, so those are off while it runs)
+PL29_OTHERS = ("rd.Potions29", "rd.Wards29", "rd.Rewards29")
+# (run h29d: the ice cave's chest named nothing from 1.1 m +X (F "", her place not recorded): the stands tried in turn, each read back)
+PL29_STANDS = ((110.0, 0.0), (-110.0, 0.0), (0.0, 110.0), (0.0, -110.0), (80.0, 80.0), (-80.0, -80.0), (80.0, -80.0), (-80.0, 80.0))
+
+
+def pl29_kinds(g):
+    return ([("site", str(k.get_editor_property("name"))) for k in g.get_editor_property("wild_site_kinds")]
+            + [("ruin", str(k.get_editor_property("name"))) for k in g.get_editor_property("wild_ruin_kinds")])
+
+
+def pl29_find(g, grp, kd, ox=0.0, oy=0.0, km=150.0, not_id=None):
+    f = str(g.find_wild_site(kd, "None", ox, oy, km)) if grp == "site" else str(g.find_wild_ruin(kd, ox, oy, km))
+    if not f: return None
+    p = f.split("|", 4)
+    if not_id is not None and int(p[0]) == not_id: return None
+    return {"id": int(p[0]), "x": float(p[1]), "y": float(p[2]), "name": p[4] if len(p) > 4 else ""}
+
+
+def pl29_items(loot):
+    """a loot string's item names ('@recipe' left out)"""
+    return [e.split("|")[0] for e in str(loot).split(";") if e and not e.startswith("@")]
+
+
+def pl29_chests(grp, at, skip=()):
+    """the place's chests round its middle, not yet opened, not locked (the harness runs this step with the locks off)"""
+    lo = (5 if grp == "site" else 3) << 40
+    boxes, _f, _b = box_lines()
+    return [b for b in boxes if lo <= b["key"] < lo + (1 << 40) and math.hypot(b["x"] / 100.0 - at["x"], b["y"] / 100.0 - at["y"]) < 70.0
+            and not b["looted"] and not b["locked"] and b["key"] not in skip]
+
+
+def pl29_visit(g, at):
+    g.wild_put_her(at["x"] + 40.0, at["y"]); yield from wait_chunks(30, 50); ground_put(at["x"] + 40.0, at["y"]); yield from rwait(2.0)
+
+
+def pl29_open(g, b):
+    """F on one chest from a stand round it; what she holds after against before, item by item (the measure: what she was given). The
+    stands are tried in turn (PL29_STANDS): she is put there, stopped, and her place read back; F is pressed only where she stayed within
+    F's reach of the chest (180 cm in plan, 210 cm in height: WildDoorNear's 190 and 220), and the next stand tried when F named nothing.
+    Every try is recorded (her distance and height off the chest, the prompt, F's answer)"""
+    c = cb(); names = G["pl29_names"]
+    before = {n: c.get_item_count(n) for n in names}
+    f0 = ""; tries = []
+    for dx, dy in PL29_STANDS:
+        put(V(b["x"] + dx, b["y"] + dy, 0), yaw=math.degrees(math.atan2(-dy, -dx)), z=b["z"])
+        G["pawn"].get_movement_component().stop_movement_immediately(); yield from rwait(0.6)
+        q = G["pawn"].get_actor_location()
+        tr = {"stand": [dx, dy], "d_cm": round(math.hypot(q.x - b["x"], q.y - b["y"])), "dz_cm": round(q.z - b["z"]),
+              "prompt": str(g.describe_nearest(q))}
+        tries.append(tr)
+        if tr["d_cm"] >= 180 or abs(tr["dz_cm"]) >= 210: continue
+        f0 = str(g.interact_nearest(q)); tr["f"] = f0; yield from rwait(0.8)
+        if f0: break
+    got = {}
+    for n in names:
+        d = c.get_item_count(n) - before[n]
+        if d: got[n] = d
+    for n, d in got.items(): G["pl29_got"][n] = G["pl29_got"].get(n, 0) + d
+    if f0: G.setdefault("pl29_keys", []).append(b["key"])          # (PR #295's review: each chest opened shut and unlooted again after)
+    return {"key": b["key"], "f": f0, "got": got, "last": str(g.get_last_place_loot29()), "noted": str(g.get_place_box_kind29(b["key"])),
+            "tries": tries}
+
+
+def pl29_judge(o, head, allowed, flag):
+    """a chest's opening judged: noted for its place, the last place line its own with the switch's flag, every thing given on the list"""
+    lp = o["last"].split("|")
+    o["off_list"] = sorted(n for n in o["got"] if n not in allowed)
+    o["ok"] = (o["f"] == "container" and o["noted"] == head and len(lp) >= 4 and lp[0] == head and lp[1] == str(o["key"]) and lp[2] == flag
+               and len(o["got"]) > 0 and not o["off_list"])
+    return o["ok"]
+
+
+def step_placeloot29():
+    """the list of 2026-12-17, PR 19 (978 placeloot, RD/RDList29o.cpp, rd.PlaceLoot29): loot tied to each place. For each kind of the batch
+    (placeloot29=<1..6>: nine kinds of the 34 structures and 20 ruins; placeloot29=<kind>+<kind> some): its line in PlaceLoot29, 300 rolls of
+    it on the place's stream (RollPlaceLoot29: every thing drawn on its list, every line of a chance of 0.3 or more drawn at least once); the
+    nearest place of the kind visited and its first chest opened by F with rd.PlaceLoot29 1: the chest noted for its kind, the last place
+    line its own (flag 1), and every thing she was given (what she holds after against before, item by item) on the kind's list, a recipe
+    (its '@recipe') or the structure's named ring; then a second chest (of the same place, else of a second place of the kind for the first
+    two kinds of the batch that need one) opened with rd.PlaceLoot29 0: flag 0 and every thing given on the place's old string. The other
+    finds a chest takes after its place's part (PL29_OTHERS: the potions', wards' and rewards' streams) are off while it runs. The switches,
+    and what she was given, put back in the finally"""
+    g = G["gen"]; res = {"kinds": {}}; quiet(True)
+    yield from wait_ready(90)
+    try: sw0 = unreal.SystemLibrary.get_console_variable_int_value("rd.PlaceLoot29")
+    except Exception: sw0 = 1
+    res["switch_found"] = sw0
+    G["pl29_got"] = {}
+    others0 = {}
+    for cv in PL29_OTHERS:
+        try: others0[cv] = unreal.SystemLibrary.get_console_variable_int_value(cv)
+        except Exception: others0[cv] = 1
+    res["others_found"] = dict(others0)
+    try:
+        for cv in PL29_OTHERS: unreal.SystemLibrary.execute_console_command(G["w"], f"{cv} 0")
+        its = list(g.get_editor_property("items"))
+        G["pl29_names"] = [str(i.get_editor_property("name")) for i in its]
+        recipes = {str(i.get_editor_property("name")) for i in its if i.get_editor_property("kind") == unreal.RDItemKind.RECIPE}
+        rings = {str(l).split("|")[0]: str(l).split("|")[1] for l in g.get_editor_property("place_items15") if "|" in str(l)}
+        kinds = pl29_kinds(g)
+        res["table"] = len(list(g.get_editor_property("place_loot29"))); res["kinds_all"] = len(kinds)
+        # (PR #295's review: the place things in no store, stand or draw: CaveItemAllowed16 refuses each by name, and their likes pass)
+        pi_ = [str(n) for n in g.get_editor_property("place_items29")]
+        res["kept_out"] = {"listed": len(pi_), "allowed": [n for n in pi_ if g.item_allowed29(n)],
+                           "likes_allowed": [n for n in ("Straw Rope", "Coarse Hide", "Torch") if g.item_allowed29(n)]}
+        sel = G.get("look_only") or ["1"]
+        if len(sel) == 1 and sel[0].isdigit():
+            b_ = int(sel[0]); want = kinds[(b_ - 1) * PL29_BATCH: b_ * PL29_BATCH]; res["batch"] = [b_, (len(kinds) + PL29_BATCH - 1) // PL29_BATCH]
+        else:
+            want = [(gr, kd) for gr, kd in kinds if kd in sel or f"{gr}:{kd}" in sel]
+        res["want"] = [f"{gr}:{kd}" for gr, kd in want]
+        old_tries = 0; olds = []
+        for grp, kd in want:
+            head = f"{grp}:{kd}"; r = {}; res["kinds"][head] = r
+            line = str(g.get_place_loot29(head)); r["line"] = line
+            mine = set(pl29_items(line)); ring = rings.get(kd) if grp == "site" else None
+            allowed = mine | recipes | ({ring} if ring else set())
+            # (the rolls: on the place's own stream, as its chests draw)
+            rolls = [str(x) for x in g.roll_place_loot29(head, 7000, 300)]
+            seen = {}
+            for x in rolls:
+                for n in x.split(","):
+                    if n: seen[n] = seen.get(n, 0) + 1
+            likely = [e.split("|")[0] for e in line.split(";") if e and not e.startswith("@") and len(e.split("|")) > 3 and float(e.split("|")[3]) >= 0.3]
+            r["rolls"] = {"n": len(rolls), "empty": sum(1 for x in rolls if not x), "off_list": sorted(n for n in seen if n not in mine and n not in recipes),
+                          "likely_unseen": sorted(n for n in likely if n not in seen), "seen": seen}
+            r["rolls_ok"] = bool(line) and len(rolls) == 300 and not r["rolls"]["off_list"] and not r["rolls"]["likely_unseen"]
+            # (its nearest place, its first chest with the switch on)
+            at = pl29_find(g, grp, kd)
+            if not at: r["found"] = False; continue
+            r["found"] = True; r["place"] = {"id": at["id"], "at_km": [round(at["x"] / 1000.0, 2), round(at["y"] / 1000.0, 2)], "name": at["name"]}
+            yield from pl29_visit(g, at)
+            ch = pl29_chests(grp, at); r["chests"] = len(ch)
+            if not ch: continue
+            unreal.SystemLibrary.execute_console_command(G["w"], "rd.PlaceLoot29 1"); yield from rwait(0.2)
+            o = yield from pl29_open(g, ch[0])
+            pl29_judge(o, head, allowed, "1"); r["on"] = o
+            # (a second chest with the switch off: the place's old string)
+            ch2 = pl29_chests(grp, at, skip=(ch[0]["key"],)); at2 = at
+            if not ch2 and old_tries < PL29_OLD_TRIES:
+                old_tries += 1
+                at2 = pl29_find(g, grp, kd, at["x"] + 20000.0, at["y"], 60.0, at["id"]) or pl29_find(g, grp, kd, at["x"] - 20000.0, at["y"], 60.0, at["id"])
+                if at2:
+                    yield from pl29_visit(g, at2); ch2 = pl29_chests(grp, at2)
+                    r["second_place"] = {"id": at2["id"], "at_km": [round(at2["x"] / 1000.0, 2), round(at2["y"] / 1000.0, 2)]}
+            if ch2:
+                old = str(g.get_wild_box_loot14(ch2[0]["key"])); r["old_string"] = old
+                unreal.SystemLibrary.execute_console_command(G["w"], "rd.PlaceLoot29 0"); yield from rwait(0.2)
+                o2 = yield from pl29_open(g, ch2[0])
+                unreal.SystemLibrary.execute_console_command(G["w"], "rd.PlaceLoot29 1")
+                pl29_judge(o2, head, set(pl29_items(old)) | recipes | ({ring} if ring else set()), "0"); r["off"] = o2; olds.append(o2["ok"])
+        res["old_checked"] = len(olds)
+        conds = {}
+        for head, r in res["kinds"].items():
+            conds[f"{head}_line"] = bool(r.get("line"))
+            conds[f"{head}_rolls"] = r.get("rolls_ok", False)
+            conds[f"{head}_found"] = r.get("found", False)
+            conds[f"{head}_chest"] = r.get("chests", 0) > 0
+            conds[f"{head}_own_list"] = (r.get("on") or {}).get("ok", False)
+            if "off" in r: conds[f"{head}_old_string"] = r["off"]["ok"]
+        conds["old_string_checked"] = len(olds) > 0
+        conds["table_whole"] = res["table"] == res["kinds_all"]
+        ko_ = res.get("kept_out") or {}
+        conds["place_things_kept_out"] = ko_.get("listed", 0) >= 26 and not ko_.get("allowed") and len(ko_.get("likes_allowed", [])) >= 2
+        res["failed"] = [k for k, v_ in conds.items() if not v_]
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        try: unreal.SystemLibrary.execute_console_command(G["w"], f"rd.PlaceLoot29 {sw0}")
+        except Exception: pass
+        for cv, v0 in others0.items():
+            try: unreal.SystemLibrary.execute_console_command(G["w"], f"{cv} {v0}")
+            except Exception: pass
+        try:
+            c = cb(); back = {}
+            for n, d in G.pop("pl29_got", {}).items():
+                if d > 0: c.remove_item(n, d); back[n] = d
+            res["given_back"] = back
+        except Exception as e_: res["given_back"] = str(e_)
+        # (PR #295's review: what the step opened no longer kept looted in WildKilled, nor its lids open)
+        reset_ = []
+        for k_ in G.pop("pl29_keys", []):
+            try: reset_.append([k_, bool(g.reset_wild_box29(k_))])
+            except Exception as e_: reset_.append([k_, str(e_)])
+        res["chests_reset"] = reset_
+        G.pop("pl29_names", None)
+        quiet(False)
+    res.setdefault("failed", ["error"])
+    step_result("placeloot29", "error" not in res and not res["failed"], **res)
+
+
+STEPS["placeloot29"] = step_placeloot29
