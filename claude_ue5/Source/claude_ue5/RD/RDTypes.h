@@ -948,7 +948,9 @@ enum class ERDItemKind : uint8
 	 *  no torch needed), poison guarded (a poison's blows Amount less), lamp oil (the torch and ankh burn 1 + Amount times as long) */
 	Darksight UMETA(Hidden),
 	PoisonGuard UMETA(Hidden),
-	LampOil UMETA(Hidden)
+	LampOil UMETA(Hidden),
+	/** the list of 2026-12-17, PR 22: a resistance potion on her (its terms in its item's name: RDList29s.cpp) */
+	Resist29 UMETA(Hidden)
 };
 
 /** the list of 2026-11-08b's eighth phase (913): the ridable horse: its meshes (her bay, the stable's grey), its clips (made in
@@ -1103,6 +1105,28 @@ struct FRDGiantKind18
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) float TargetCm = 600.f;
 	/** peaceful until struck (the seventh phase's second part) */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) bool bPassive = false;
+};
+
+/** the list of 2026-12-17, PR 21a (RDList29r.cpp; 980 monsters from SourceArt/list29/wildfoes29.json): one of the wilds' own kinds, a
+ *  Monsters def (Tier 0, Weight 0, band 99) drawn by where and when the wilds lay a monster */
+USTRUCT(BlueprintType)
+struct FRDWildFoe29
+{
+	GENERATED_BODY()
+	/** its monster kind (a Monsters def's name) and what she is told it is */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) FName Def;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) FString Title;
+	/** the biomes it is drawn in ("*": any) and the draws it takes (empty: any; "ruin", "ruin:<kind>", "site", "site:<kind>", "lair",
+	 *  "spawn", "roam", "ambush", "scenery") */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) TArray<FString> Biomes;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) TArray<FString> Places;
+	/** the area's tiers it is drawn at, and how often against the others that fit */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) int32 TierMin = 1;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) int32 TierMax = 30;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float Weight = 1.f;
+	/** only by night (the werewolf); a giant (in GiantKinds18: laid as list 18's giants, only in its biomes and band) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) bool bNight = false;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) bool bGiant = false;
 };
 
 /** the list of 2026-11-27's sixth phase ("have at least 20 designs for these (tents, wrecked house, etc.)"): a design of the wilds' tent

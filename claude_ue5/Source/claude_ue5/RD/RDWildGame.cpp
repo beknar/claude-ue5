@@ -816,6 +816,7 @@ void ARDDungeonGenerator::WildDropAll()
 	ReleaseWildLava29();          // (the list of 2026-12-17, PR 13a (PR #290's review): the lava's ribbons and lights with the chunks they lay on)
 	ReleaseWildAsh29();           // (PR 13b, PR #294's review: the ash, embers, fires and their lights too, and the places they were laid for)
 	ForgetWildAsh29Places();
+	DropPeaks29(TEXT("WildDropAll"));          // (the list of 2026-12-17, PR 12: the peaks' snow, birds and herds, RDList29k.cpp)
 	WildDropped += WildChunks.Num();
 	WildChunks.Reset(); WildKept.Reset(); WildBuilding.Reset();
 }

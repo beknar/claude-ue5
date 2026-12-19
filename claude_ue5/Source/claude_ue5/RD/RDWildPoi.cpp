@@ -92,6 +92,7 @@ void ARDDungeonGenerator::SpawnWildPoi(ARDWildChunk* C, const FRDWildPlace& P)
 	{
 		TArray<FName> Got = RollWildThings(K.Things, R);
 		if (K.Use == TEXT("resource")) AddClimateHerb15(P, Got);          // (the list of 2026-11-20's seventeenth phase: the region's herb, no draw)
+		if (K.Use == TEXT("resource")) AddPotionHerb29(P, Got);          // (the list of 2026-12-17, PR 22: a ward's component, on a stream of its own)
 		if (Got.Num() > 0)
 		{
 			FVector At(P.At.X * 100.0 + 120.0, P.At.Y * 100.0, 0.0);
@@ -296,7 +297,9 @@ void ARDDungeonGenerator::TickWildEncounters(float Dt, const FVector& Her)
 		TArray<int32> Kinds; WildKindsForTier(Tier, Kinds);
 		if (Ws_ && Kinds.Num() > 0)
 		{
-			const FRDMonsterDef& Def = Monsters[Kinds[Rs.RandRange(0, Kinds.Num() - 1)]];
+			// (the list of 2026-12-17, PR 21a: the ambush may be one of the wilds' own kinds (RDList29r.cpp), on a stream of its own)
+			const FRDMonsterDef& Def = Monsters[WildFoeSwap29(Kinds[Rs.RandRange(0, Kinds.Num() - 1)], FVector2D(At.X / 100.0, At.Y / 100.0), Tier,
+				FRDWildWorld::Hash((int32)(At.X / 100.0), (int32)(At.Y / 100.0), 2904u), nullptr, TEXT("ambush"))];
 			for (int32 I = 0; I < DifficultyCount(K.Monsters); ++I)          // (the list of 2026-11-11: hell's quarter more)
 			{
 				const float A = Rs.FRandRange(0.f, 2.f * PI), D = Rs.FRandRange(200.f, 600.f);

@@ -484,6 +484,7 @@ FString ARDDungeonGenerator::WildDoorDescribe(const FVector& From) const
 	if (const ARDWildChunk* C = WildDoorNear(From, 190.f, I))
 	{
 		const ARDWildChunk::FDoor& D = C->Doors[I];
+		if (D.bBox) { const FString Mw = MechBoxWords29(D.Key); if (!Mw.IsEmpty()) return Mw; }          // (the list of 2026-12-17, PR 20: caged, or a ward over it (RDList29p.cpp))
 		if (D.bBox && IsWildBoxLocked14(D.Kind, D.Key)) return WildLockDescribe29(C, I);          // (the list of 2026-11-16's ninth phase; the list of 2026-12-17, PR 4: the risk named, RDList29c.cpp)
 		if (D.bBox) return D.Kind == TEXT("garden") ? FString(TEXT("harvest the garden")) : FString::Printf(TEXT("open the %s"), *D.Kind.ToString());
 		// (the list of 2026-12-03: a village palisade's gate says so (RDList22f.cpp))
@@ -500,6 +501,7 @@ FString ARDDungeonGenerator::WildDoorInteract(const FVector& From)
 	if (ARDWildChunk* C = WildDoorNear(From, 190.f, I))
 	{
 		ARDWildChunk::FDoor& D = C->Doors[I];
+		if (D.bBox) { const FString Mh = MechBoxHold29(D.Key); if (!Mh.IsEmpty()) return Mh; }          // (the list of 2026-12-17, PR 20: held before its lock is tried)
 		if (D.bBox && IsWildBoxLocked14(D.Kind, D.Key)) return WildLockInteract14(C, I);          // (the list of 2026-11-16's ninth phase)
 		if (D.bBox) { OpenWildBox(C, I); return TEXT("container"); }
 		// (opened, it swings away from her: in from outside, out from inside (888 houses10: swung out at her 1.1 m before it, the leaf

@@ -79,6 +79,9 @@ FName ARDHUD::WeaponIcon(int32 I) const
 FName ARDHUD::ItemIcon(FName Item) const
 {
 	const int32 Ix = Gen ? Gen->FindItem(Item) : -1;
+	// (the list of 2026-12-17, PR 22: a rolled resistance potion its first type's bottle, once its picture is in; else its family's)
+	if (Ix >= 0 && Gen->PotionFamily29(Item) >= 0)
+		if (const FName Pi29 = Gen->PotionIcon29(Item); !Pi29.IsNone() && UI.Has(Pi29)) return Pi29;
 	return Ix >= 0 ? Gen->Items[Ix].Icon : NAME_None;
 }
 
@@ -2050,7 +2053,7 @@ void ARDHUD::DrawNotices(float Sc)
 		const float Al = FMath::Clamp(FMath::Min(Fa / 0.25f, (3.2f - Fa) / 0.6f), 0.f, 1.f);
 		// (level 5: a container may hold up to six things: the first by name, the others counted)
 		const int32 More = FMath::Max(Gen->LastFoundList.Num() - 1, 0);
-		const FString N = Gen->LastFound.ToString() + (More > 0 ? FString::Printf(TEXT("  and %d more"), More) : FString());
+		const FString N = Gen->ItemShown29(Gen->LastFound.ToString()) + (More > 0 ? FString::Printf(TEXT("  and %d more"), More) : FString());          // (a resistance potion by its words: PR 22)
 		const FString Hint = bPad ? TEXT("Start  inventory") : TEXT("I  inventory");
 		float Nw, Nh, Lw, Lh, Hw, Hh;
 		UI.TextSize(N, Nw, Nh, Medium, Sc * 1.35f, ERDType::Title); UI.TextSize(TEXT("FOUND"), Lw, Lh, Small, Sc * 1.1f, ERDType::Label); UI.TextSize(Hint, Hw, Hh, Small, Sc);
@@ -2301,6 +2304,8 @@ void ARDHUD::DrawInventory(float Sc)
 	};
 	// (the list of 2026-12-05, PR 2: an item's quick slot after its tag, as a weapon's ("   [3]"); set for each row below)
 	FString RowExtra24;
+	// (the list of 2026-12-17, PR 22: a mixed potion's other types, drawn as small badges of their colours on its picture)
+	TArray<ERDDamageType> RowBadges29;
 	auto Row = [&](int32 I, const FString& Name, const FString& Tag0, const FLinearColor& TagC, FName Icon)
 	{
 		if (!Shown(I)) return;
@@ -2317,6 +2322,14 @@ void ARDHUD::DrawInventory(float Sc)
 		}
 		float Ix = 0.f;
 		if (UI.Has(Icon)) { Ix = Rh; UI.Fit(Icon, FVector2D(R0.X + 8.f * Sc, R0.Y - 2.f * Sc), FVector2D(R0.X + 4.f * Sc + Rh, R1.Y + 2.f * Sc)); }
+		if (Ix > 0.f)
+			for (int32 Bd29 = 0; Bd29 < RowBadges29.Num(); ++Bd29)
+			{
+				const float Bz29 = 9.f * Sc;
+				const FVector2D Bp29(R0.X + 4.f * Sc + Rh - (Bz29 + 2.f * Sc) * (Bd29 + 1), R1.Y - Bz29 - 2.f * Sc);
+				Box(Bp29, Bp29 + FVector2D(Bz29, Bz29), RDDamageTypeColour(RowBadges29[Bd29]));
+				Frame(Bp29, Bp29 + FVector2D(Bz29, Bz29), FLinearColor::Black, 1.f * Sc);
+			}
 		float Gw = 0.f, Gh = 0.f;
 		if (!Tag.IsEmpty()) UI.TextSize(Tag, Gw, Gh, Small, Sc, ERDType::Label);
 		// (a name too long beside its tag is drawn smaller)
@@ -2350,6 +2363,8 @@ void ARDHUD::DrawInventory(float Sc)
 		TArray<FString> P; Lines[I].ParseIntoArray(P, TEXT("|"));
 		const FString& Kd = P.Num() > 0 ? P[0] : FString();
 		RowExtra24.Reset();
+		RowBadges29.Reset();
+		if (Kd == TEXT("item") && P.Num() >= 2) RowBadges29 = Gen->PotionBadges29(FName(*P[1]));
 		if (!bRepair && !bRankPick && !bSlashPick && Gen->bQuickSlots && P.Num() >= 2 && (Kd == TEXT("item") || Kd == TEXT("shield") || Kd == TEXT("torch") || Kd == TEXT("armour") || Kd == TEXT("scroll")))
 			if (const int32 Qs24 = Cb->QuickSlotOfItem24(FName(*P[1])); Qs24 >= 0) RowExtra24 = FString::Printf(TEXT("   [%s]"), *URDCombatComponent::SlotLabel(Qs24));
 		if (bRepair)
@@ -2438,7 +2453,7 @@ void ARDHUD::DrawInventory(float Sc)
 		}
 		// (mistward: a scroll her hero cannot read is dim, with no use)
 		else if (Kd == TEXT("scroll") && P.Num() >= 4) Row(I, P[1], FString::Printf(TEXT("x %s"), *P[2]) + (P[3] == TEXT("1") ? FString() : FString(TEXT("   CANNOT READ"))), P[3] == TEXT("1") ? RDCyan : Dim, ItemIcon(FName(*P[1])));
-		else if (P.Num() >= 3) Row(I, P[1], FString::Printf(TEXT("x %s"), *P[2]), (Kd == TEXT("carried") || Kd == TEXT("component") || Kd == TEXT("tome")) ? Dim : Gold, ItemIcon(FName(*P[1])));
+		else if (P.Num() >= 3) Row(I, Gen->ItemShown29(P[1]), FString::Printf(TEXT("x %s"), *P[2]), (Kd == TEXT("carried") || Kd == TEXT("component") || Kd == TEXT("tome")) ? Dim : Gold, ItemIcon(FName(*P[1])));
 	}
 	if (Lines.Num() == 0 || LastSec < Secs.Num() - 1) Open(Secs.Num() - 1);       // (the empty always-shown sections after the last row)
 	if (Fit < Lines.Num())
@@ -2535,7 +2550,7 @@ void ARDHUD::DrawInventory(float Sc)
 		// (the third list's weapon lines name their weapon's index)
 		const int32 Wi = Sel[0] == TEXT("weapon") && Sel.Num() >= 5 ? FCString::Atoi(*Sel[4]) : Cur;
 		Picture(Sel[0] == TEXT("weapon") ? WeaponIcon(Wi) : Sel[0] == TEXT("helmet") ? NAME_None : Sel[0] == TEXT("ability") ? FName(*(TEXT("ability_") + Sel[1].ToLower())) : ItemIcon(FName(*Sel[1])),
-			Sel[0] == TEXT("helmet") ? FString(TEXT("Helmet")) : Sel[1]);
+			Sel[0] == TEXT("helmet") ? FString(TEXT("Helmet")) : Gen->ItemShown29(Sel[1]));
 		if ((Sel[0] == TEXT("ability") || Sel[0] == TEXT("passive")) && Gen->FindSecondary(FName(*Sel[1])))
 		{
 			// (the sixth phase: what it does at her rank and the next, its use)
@@ -2655,7 +2670,9 @@ void ARDHUD::DrawInventory(float Sc)
 		else
 		{
 			const int32 Ix = Gen->FindItem(FName(*Sel[1]));
-			if (Ix >= 0) Para(DescribeItem(Gen->Items[Ix]) + (Gen->GetPlayerCombat() ? Gen->GetPlayerCombat()->SocketWords16(Gen->Items[Ix].Name) : FString()), RDInk, Sc * 1.1f);          // (the caves' sockets)
+			// (the list of 2026-12-17, PR 22: a rolled resistance potion's types and shares)
+			if (Ix >= 0 && Gen->PotionFamily29(FName(*Sel[1])) >= 0) Para(Gen->PotionWords29(FName(*Sel[1])), RDInk, Sc * 1.1f);
+			else if (Ix >= 0) Para(DescribeItem(Gen->Items[Ix]) + (Gen->GetPlayerCombat() ? Gen->GetPlayerCombat()->SocketWords16(Gen->Items[Ix].Name) : FString()), RDInk, Sc * 1.1f);          // (the caves' sockets)
 			Ry += 6.f * Sc;
 			const FString Use = bPad ? TEXT("A") : TEXT("Enter");
 			if (Sel[0] == TEXT("item")) Para(Use + TEXT("  use it"), Gold, Sc * 1.05f);
