@@ -225,6 +225,12 @@ struct FRDWildFoliage
 	/** the list of 2026-12-14's PR 14 (RDList28l.cpp, 977 blend): its materials blend their foot toward the ground's colour at the root, which
 	 *  its instances carry in their custom data (with rd.Blend28 1); set by 977 blend on the grasses, flowers and reeds it gave the blend */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) bool bBlend28 = false;
+	/** the list of 2026-12-17's PR 13b (RDList29x.cpp, 978 burned): which side of rd.Lava29 lays it: 0 either (every entry before the PR), 1 only
+	 *  with the switch on (the burned land's dead trees, dead bushes and burned grass appended to the volcanic biomes), 2 a volcanic biome's
+	 *  green entry: with the switch on Lava29Keep of its plants kept by a draw of their own, every one with it off. A job reads the switch
+	 *  once as it is asked (FRDWChunkData::Lava29) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) int32 Lava29 = 0;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float Lava29Keep = 1.f;
 	/** the list of 2026-11-27 (RDList18.cpp): its mesh's box across and up (cm at scale 1), read on the game thread when the world is asked
 	 *  for (the chunks are made on workers, which read no mesh) */
 	float Radius18 = 0.f, Height18 = 0.f;

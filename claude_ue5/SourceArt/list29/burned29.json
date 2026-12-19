@@ -1,0 +1,39 @@
+{
+  "_doc": "The list of 2026-12-17, PR 13b (978 burned, RD/RDList29x.cpp): the burned land of the volcanic biomes. 'entries': appended last to each biome's foliage as FRDWildFoliage::Lava29 1 (laid only with rd.Lava29 on); each takes the first of its 'paths' found ([mesh, height m]: PureNature_Volcano's own burned plants first, imported by the user from the launcher's vault cache, then the project's dead plants); 'char' puts 'char_material' on every slot of a fallback (a path that is not the entry's first). 'keep': with rd.Lava29 on, each other entry of these kinds in the biome (Lava29 2) keeps that share of its plants, by a draw of its own; 'dry' meshes are never thinned (rocks are never counted). The rows' density is per hectare before list 7's multipliers (biomes.json's list7), as 887 data reads biomes.json.",
+  "char_material": "/Game/HouseForge_01/Materials/Wood/MI_Wood_Burnt",
+  "dry": [
+    "/Game/VolcanoLand/Meshes/Pebbles/SM_Pebble01",
+    "/Game/VolcanoLand/Meshes/Pebbles/SM_Pebble03",
+    "/Game/SnowTown/Meshes/SM_DeadWeed01",
+    "/Game/SnowTown/Meshes/SM_DeadWeed02",
+    "/Game/FrozenNorseEnvironment/Meshes/SM_Snow_Pile_02"
+  ],
+  "keep": {
+    "volcanoes": {"tree": 0.3, "bush": 0.2, "grass": 0.25, "flower": 0.15, "reed": 0.25},
+    "volcanic tundra": {"tree": 0.5, "bush": 0.5, "grass": 0.5, "flower": 0.4, "reed": 0.5},
+    "geothermal caldera": {"tree": 0.3, "bush": 0.3, "grass": 0.3, "flower": 0.2, "reed": 0.3}
+  },
+  "entries": {
+    "volcanoes": [
+      {"kind": "tree", "per_ha": 2.5, "flags": "cs35", "char": true, "paths": [["/Game/PureNature_Volcano/Models/Trees/Burntree/SM_Burntree1", 8], ["/Game/BoneTemple/Meshes/SM_TreeDead02", 7]]},
+      {"kind": "tree", "per_ha": 2.0, "flags": "cs35", "char": true, "paths": [["/Game/PureNature_Volcano/Models/Trees/Burntree/SM_Burntree4", 7], ["/Game/BoneTemple/Meshes/SM_TreeDead05", 6]]},
+      {"kind": "tree", "per_ha": 1.5, "flags": "cs35", "char": true, "paths": [["/Game/PureNature_Volcano/Models/Trees/Burntree/SM_Burntree7", 9], ["/Game/Wildlands/MESH/SM_DEAD_Tree_1", 8]]},
+      {"kind": "bush", "per_ha": 8, "flags": "ks35", "char": false, "paths": [["/Game/PureNature_Volcano/Models/Plants/SM_Deadbush_1", 0.9], ["/Game/SnowTown/Meshes/SM_DeadWeed01", 0.5]]},
+      {"kind": "bush", "per_ha": 5, "flags": "ks35", "char": false, "paths": [["/Game/PureNature_Volcano/Models/Plants/SM_Deadbush_3", 0.8]]},
+      {"kind": "grass", "per_ha": 50, "flags": "an", "char": false, "paths": [["/Game/PureNature_Volcano/Models/Plants/SM_Grass2", 0.5], ["/Game/AmericanSuburbanHouseEnvironment/Content/AmericanHouse/Meshes/Foilage/long_grass/SM_Dead_Grass_01", 0.45]]},
+      {"kind": "flower", "per_ha": 12, "flags": "an", "char": false, "paths": [["/Game/PureNature_Volcano/Models/Plants/SM_Deathbells_1", 0.4]]},
+      {"kind": "log", "per_ha": 3, "flags": "a", "char": true, "paths": [["/Game/PureNature_Volcano/Models/Plants/SM_Branches", 0.4], ["/Game/BoneTemple/Meshes/SM_TreeDead_Branch01", 0.6]]}
+    ],
+    "volcanic tundra": [
+      {"kind": "tree", "per_ha": 0.8, "flags": "cs35", "char": true, "paths": [["/Game/PureNature_Volcano/Models/Trees/Burntree/SM_Burntree2", 6], ["/Game/BoneTemple/Meshes/SM_TreeDead04", 5]]},
+      {"kind": "bush", "per_ha": 5, "flags": "ks35", "char": false, "paths": [["/Game/PureNature_Volcano/Models/Plants/SM_Deadbush_2", 0.7], ["/Game/SnowTown/Meshes/SM_DeadWeed01", 0.5]]},
+      {"kind": "grass", "per_ha": 30, "flags": "an", "char": false, "paths": [["/Game/PureNature_Volcano/Models/Plants/SM_Grass1", 0.4], ["/Game/AmericanSuburbanHouseEnvironment/Content/AmericanHouse/Meshes/Foilage/long_grass/SM_Dead_Grass_02", 0.4]]}
+    ],
+    "geothermal caldera": [
+      {"kind": "tree", "per_ha": 1.5, "flags": "cs35", "char": true, "paths": [["/Game/PureNature_Volcano/Models/Trees/Burntree/SM_Burntree5", 7], ["/Game/BoneTemple/Meshes/SM_TreeDead03", 6]]},
+      {"kind": "bush", "per_ha": 6, "flags": "ks35", "char": false, "paths": [["/Game/PureNature_Volcano/Models/Plants/SM_Deadbush_4", 0.8], ["/Game/SnowTown/Meshes/SM_DeadWeed02", 0.5]]},
+      {"kind": "grass", "per_ha": 80, "flags": "an", "char": false, "paths": [["/Game/PureNature_Volcano/Models/Plants/SM_Grass3", 0.5], ["/Game/AmericanSuburbanHouseEnvironment/Content/AmericanHouse/Meshes/Foilage/long_grass/SM_Dead_Grass_01", 0.45]]},
+      {"kind": "flower", "per_ha": 10, "flags": "an", "char": false, "paths": [["/Game/PureNature_Volcano/Models/Plants/SM_Deathbells_2", 0.35]]}
+    ]
+  }
+}
