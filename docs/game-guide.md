@@ -361,7 +361,7 @@ The console key (`) opens and shuts it; no gamepad button opens it. Enter runs a
 | `rd.RevealMap [off]` | the whole map shown |
 | `rd.MapTeleport [off]` | with the map revealed, a click on the big map teleports her; in the wilds every mark the map draws is a target, revealed or not (a tower at its foot by its cave's mouth, lookouts, caves, waystones, quests' places, roamers, giants), named on the key's line, and she is put down clear of the thing |
 | `rd.RunSpeed <1, 2, 3, 5, 10, 15, 20, 30, 40>` | her running speed on every map (the cities, the castle, the dungeons, the wilds) |
-| `rd.GoToBiome <name or a part of it>` | puts her on the nearest dry ground of that biome (the wilds only); with no name or one it does not know, lists the biomes |
+| `rd.GoToBiome <name or a part of it>` | puts her on the nearest dry ground of that biome (the wilds only); with no name or one it does not know, lists the biomes. `help rd.GoToBiome` in the console lists every biome the world has land of, wrapped to the console's width |
 | `rd.SquareCount` | counts everyone in the town square of the city she is in, by kind |
 | `rd.SquareNPCs <0-130>`, `rd.SquareNPCs reset` | sets the number of people in this city's square by day (kept with the save), or gives the Crowd line back |
 | `rd.SquareCap <n>` | the most people in any town square (130; 0: no cap) |

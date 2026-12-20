@@ -47,7 +47,9 @@ FString ARDDungeonGenerator::ConsoleGoToBiome(const FString& Name)
 	auto Run = [&]() -> FString
 	{
 		if (!bWild || !Wild || !IsWildReady()) return TEXT("no|rd.GoToBiome: the biomes are the wilds' (rd.GoTo brokenspire first)");
-		const FString Names = GetBiomeNames();
+		// (the list of 2026-12-19: the names listed are the biomes with land, RDList30a.cpp; a name is still matched against every biome)
+		const TArray<FString> Reach = GetReachableBiomes30(true);
+		const FString Names = Reach.Num() ? FString::Join(Reach, TEXT(", ")) : GetBiomeNames();
 		const FString Want = RDGBKey(Name);
 		if (Want.IsEmpty()) return FString::Printf(TEXT("no|rd.GoToBiome <name>: %s"), *Names);
 		// (the name: whole first, else the one biome whose name holds it)
@@ -141,7 +143,23 @@ namespace
 		}
 		Ar.Log(Say);
 		UE_LOG(LogRDGoToBiome, Display, TEXT("%s"), *Say);
-		if (G->GetPlayerCombat()) G->GetPlayerCombat()->ShowMessage(Say.Len() > 160 ? Say.Left(157) + TEXT("...") : Say);
+		// (the list of 2026-12-19: a line too long for the HUD points at the console, where it wraps, instead of being cut at 157 letters)
+		// (the list of 2026-12-19: a line too long for the HUD keeps what it says and leaves its list to the console, which has it whole;
+		//  PR #310's review: an unknown or a part matching many still says so)
+		FString Hud = Say;
+		if (Say.Len() > 160)
+		{
+			int32 At = Say.Find(TEXT("The biomes: "));
+			if (At != INDEX_NONE) Hud = Say.Left(At) + TEXT("The biomes' names are in the console (help rd.GoToBiome).");
+			else if ((At = Say.Find(TEXT(" could be "))) != INDEX_NONE)
+			{
+				int32 N = 1;
+				for (const TCHAR C : Say.Mid(At)) if (C == TEXT(',')) ++N;
+				Hud = Say.Left(At) + FString::Printf(TEXT(" could be %d biomes; their names are in the console."), N);
+			}
+			else Hud = FString::Printf(TEXT("rd.GoToBiome: %d biomes; their names in the console (help rd.GoToBiome)"), G->GetReachableBiomes30(true).Num());
+		}
+		if (G->GetPlayerCombat()) G->GetPlayerCombat()->ShowMessage(Hud);
 	}
 
 	FAutoConsoleCommandWithWorldArgsAndOutputDevice GRDGoToBiomeCmd(TEXT("rd.GoToBiome"),
