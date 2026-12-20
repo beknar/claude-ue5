@@ -1,6 +1,6 @@
 # The player's guide
 
-[README](../README.md) · [The tiers](tiers.md) · [The secondary abilities](secondary.md) · [Controls (short)](controls.md) · [Mistward Castle](levels/mistward_castle.md) · [The wilderness](levels/wilderness.md) · [The caves](levels/caves.md)
+[README](../README.md) · [The tiers](tiers.md) · [The secondary abilities](secondary.md) · [Damage types and resistances](damage_types.md) · [Controls (short)](controls.md) · [Mistward Castle](levels/mistward_castle.md) · [The wilderness](levels/wilderness.md) · [The caves](levels/caves.md)
 
 This guide is for the player. It covers:
 - **Each hero:** what she can do at every tier from 1 to 30, what each ability costs (mana, dexterity energy, chi) and what it does in game terms.
@@ -9,9 +9,9 @@ This guide is for the player. It covers:
 - **Spells and magic:** every spell and who learns it.
 - **Controls:** keyboard and mouse, and the gamepad.
 
-It describes the game as its code stands after the user's list of 2026-11-22 (`docs/improvements16.txt`), all of it merged (main at `a7ca551`).
+It describes the game as its code stands after the user's list of 2026-12-17 (`docs/improvements29.txt`), all of it merged (main at `b7b5394`). It was written for the list of 2026-11-22 (`docs/improvements16.txt`, main at `a7ca551`); on 2026-12-19 the changes a player meets from the lists of 2026-12-03 to 2026-12-17 (`improvements22.txt` to `improvements29.txt`) were added: damage types and resistances, the blunt weapons, Gale and Mind Spike, the resistance potions, runes and glyphs, the wilds' new lands, monsters, challenges and loot, the quick bar's keys, the two-handed guard, the dungeons and saves that keep what she did.
 
-**Where the numbers come from.** Every number was read on 2026-11-25:
+**Where the numbers come from.** The guide's first numbers were read on 2026-11-25; the additions of 2026-12-19 come from the level documents' records of those lists and `docs/damage_types.md` (written from the data by `damage29_doc.py`), each naming its data file:
 - **The tables the game plays.** These are the heroes, spells, secondary abilities, slashes, items and recipes on `mistward_castle`'s dungeon generator, read from the open map in the editor. The numbered stages in `pipeline/unreal/` write the same tables onto every map of the game: `910`, `911`, `918`, `925`, `928`, `934`, `943`, `945`.
 - **The data files** they are built from (`claude_ue5/SourceArt/**.json`).
 - **The C++ that applies them** (`claude_ue5/Source/claude_ue5/RD`).
@@ -39,7 +39,7 @@ A new game starts in **Brokenspire**, the starting town, in a continent of wilds
 | Kratos Aurorim Research | Heaven, the modern city | 26-30 | Divine | Summon Tier 10, Death's Kiss, Heaven's Gale |
 
 - **Opening a tier.** In a dungeon, tier 2 opens once the start set is cleared; each later tier once 50 % of the tier before is cleared (`TierOpenShare`): its rooms explored, its chests looted, its monsters killed. A tier's boss stands in an explored room of the tier before.
-- **The wilds** rise in tier along the roads from Brokenspire (tier 1) to Heaven (25 at its gate, 30 some 40 km beyond it).
+- **The wilds** rise in tier along the roads from Brokenspire (tier 1) to Heaven (25 at its gate, 30 some 40 km beyond it). Their 30 lands each have their own plants, ground, weather, monsters and finds: the jungles (hot, wet country, never beside Brokenspire) came with the list of 2026-12-14; the marshes' pools, the peaks' wildlife and the volcanoes' lava and ash with the list of 2026-12-17 ([the wilds' lands](#the-wilds-lands)).
 - **The caves** under every landmark tower take the region's tier. Monsters there are the region's kinds.
 - **Gold and prices** go by the game's tier, the deepest opened in any dungeon: x 1 at tier 1, 8 at tier 5, about 17 % a tier after (17.5 at tier 10, 185 at 25, 405 at 30). A kill or container pays by the tier where she earned it.
 
@@ -66,7 +66,7 @@ A blow on her goes through these, in order, and the first that takes it whole en
 5. A ward: Ash Ward, Bone Armor, Spectral Bulwark.
 6. Mirror of Retribution turns its share back on the attacker.
 7. Rune of Warding cuts it by half inside its zone.
-8. **Armour and resistances added together, at most 95 %:**
+8. **The flat share, all of these added together, at most 95 %:**
    - her armour's share;
    - Iron Skin (spell) +40 %;
    - the shrine's Bulwark +25 %;
@@ -74,9 +74,10 @@ A blow on her goes through these, in order, and the first that takes it whole en
    - a white socket stone +8 %;
    - the Thorned Crown +15 %.
    - Armour worn down to 0 durability counts half.
-9. **Her shield** takes its share of what is left (30 points more while the Warrior blocks), at most 95 %. A worn-out shield takes half. A shield wears by what it took (five times as fast while blocking).
-10. Her armour loses 1 durability. Her hit points fall.
-11. Undying Pact, if up, leaves her at 40 % instead of dying, once.
+9. **Her resistance to the blow's type** (since the list of 2026-12-17): what is left is multiplied by (1 - her resistance to that type, at most 75 %) x (1 + her weakness to it, at most 75 %). Her resistance is her armour kind's to slash, pierce or blunt at its tier (half when it is worn out), a resistance potion's, and the wards set in her drawn weapon, her worn armour and her readied spell, all added; her weakness comes from a volatile potion or ward ([damage types](#damage-types-and-resistances)).
+10. **Her shield** takes its share of what is left (30 points more while the Warrior blocks), at most 95 %. A worn-out shield takes half. A shield wears by what it took (five times as fast while blocking).
+11. Her armour loses 1 durability. Her hit points fall.
+12. Undying Pact, if up, leaves her at 40 % instead of dying, once.
 
 **Monsters' afflictions on her.** After a blow lands, unless it was absorbed whole (`ApplyMonsterAbility`, `RDSpells.cpp`; P is the tier's ability power, 0 to 1.8):
 
@@ -96,6 +97,47 @@ A blow on her goes through these, in order, and the first that takes it whole en
 - **Poison ticks.**
 - **Drowning:** 8 % a second once her breath is out.
 - **Cold and heat** in the wilds: 3 % every 15 s once it has built up 90 s.
+- **Lava** in the volcanic lands: standing in it burns 8 to 13 % of her hit points a second by the tier, and within 2 m of it the heat burns 1.5 to 2.5 %. Both are Fire, so a fire resistance cuts them; nothing else in this list has a type.
+
+### Damage types and resistances
+
+Since the list of 2026-12-17 every hit carries one of twelve types: **Slash, Pierce, Blunt, Fire, Cold, Lightning, Wind, Shadow, Necrotic, Radiant, Force, Psychic**. The number over a struck monster is drawn in its type's colour, and every weapon, tome and scroll card names it ("23 Slash damage a blow", "Its hurt is Fire damage"). Traps, a burn's tick and falls have no type. The whole table of what deals what is in [docs/damage_types.md](damage_types.md) (`RD/RDDamage29.h`, `RD/RDList29m.cpp`, `RD/RDList29n.cpp`).
+
+**What deals which type:**
+
+| Type | Her weapons and arts | Her spells |
+|---|---|---|
+| Slash | swords; the Rogue's Hamstring, Death Lotus, Thousand Cuts | - |
+| Pierce | short blades, bows and crossbows; the Rogue's Caltrops, Marked for Death, Grappling Hook, Ricochet Bolt, Net Shot, Fan of Knives, Shadowstep, Vanishing Act | - |
+| Blunt | maces, clubs, hammers, the maul, staffs, flails, a shield bash; the Rogue's Smoke Bomb, Flashbang, Gilded Lure | - |
+| Fire | the torch, the road flare | Fire Bolt, Fireball, Hellfire Pillar, Meteor Storm, Apocalypse |
+| Cold | - | Frost Shard, Blizzard |
+| Lightning | - | Chain Lightning |
+| Wind | - | Gale |
+| Shadow | - | Shadow Lash, Dark Fire, Void Rift; the Warlock's other curses |
+| Necrotic | the Rogue's Acid Flask | Bone Spear, Life Drain, Plague Cloud, Blood Nova, Corpse Explosion, Soul Rend; Curse of Rot, Withering Brand, Leech Hex, Contagion |
+| Radiant | the ankh | Starfall |
+| Force | the Martial Artist's chi attacks; the Rogue's Shadow Double | Singularity |
+| Psychic | - | Mind Spike; Dread, Silence, Hex of Lethargy |
+
+**Her armour's resistance** by its kind, to slash / pierce / blunt, rising with its tier (worn out, half):
+
+| Kind | Tier 1 | Tier 30 | Sets |
+|---|---|---|---|
+| Plate | 20 / 10 / 5 % | 70 / 45 / 20 % | the full plate sets, Elephant, Orme's, Demonic, Bedvar's, Executioner's, Orc Bruiser's, Dardan's, Costalmed's, Deepiron Plate, Blackstone Plate |
+| Chain | 20 / 25 / 3 % | 60 / 60 / 12 % | Templar's, Drowned Knight's, Deepiron Mail |
+| Scale | 20 / 15 / 5 % | 60 / 55 / 20 % | Eastern Knight's, Orc Veteran's, Orc Raider's, Chitin Plate, Deepiron Scale |
+| Leather | 5 / 5 / 10 % | 30 / 25 / 40 % | Bear, Crocodile, Desert Hero's, Tiefling's, Orc Warrior's, Orc Skirmisher's, Gnur's, Spelunker's |
+| Padded | 5 / 10 / 15 % | 25 / 30 / 50 % | Split Armour |
+
+So plate turns swords, chain and scale turn arrows, and leather and padding soak up clubs. The tiers between are in [damage_types.md](damage_types.md#armour). For magic types her only resistances are the potions and wards ([resistance potions](#resistance-potions-wards-and-glyphs)).
+
+**The monsters' resistances** (on a monster the hit is multiplied by (1 - resistance, at most 75 %) x (1 + weakness, at most 50 %)):
+- **To the magic they deal:** a monster that deals Fire resists Fire, and so on: 10 % at the game's tier 1, rising to 75 % at tier 30.
+- **By look, from tier 25:** a second magic resistance: demons Fire and Shadow, undead Necrotic and Cold, machines Lightning and Force.
+- **By body:** a skeleton resists Pierce 30 % and is weak to Blunt 30 %; a machine's metal resists Slash and Pierce 20 %; a shell resists Slash 20 % and is weak to Blunt 20 %; the undead and demons are weak to Radiant 25 %.
+- **A contract's beast** is 75 % weak to the one type its signs name, no longer to everything she does.
+- **She learns them by hitting:** once she has struck a monster with a type it resists or is weak to, its name line reads "RESISTS FIRE 40%" or "WEAK TO BLUNT 30%".
 
 ### Monsters, elites and bosses
 
@@ -118,6 +160,14 @@ A blow on her goes through these, in order, and the first that takes it whole en
 - **Quick bar:** ten slots or more, scrolled to the chosen one. It holds her weapons, spells, chi attacks, summonings, abilities (`@Name`), potions, food and scrolls.
 - **Cooldowns:** a cooldown darkens the slot. A green frame shows while a shield or mode is on her.
 - **Messages:** the last 20 open with L.
+- **What goes on it** (the lists of 2026-12-01 to 2026-12-11):
+  - Slot one is her first weapon's for good.
+  - A found weapon goes on the bar only when she puts it there.
+  - Armour can be put on it: using it puts the set on, using it again takes it off.
+  - Nothing on the bar is broken down at the anvil.
+- **Taking a line off:** in the inventory, Delete, Backspace, R3 or RT takes the chosen line off the bar. On the main screen, RT held 0.6 s takes off the slot the D-pad chose; a short RT still attacks or dashes.
+- **The D-pad's cursor:** the D-pad moves a cursor along the bar, and the attack button draws or uses what it is on.
+- **The clock:** in every dungeon and the tower level the day's hour is written under the minimap ("day 1 · 08:22").
 - **HUD layout:**
   - Upper left: the controls.
   - Upper right: the minimap and, in a dungeon, the tiers' progress.
@@ -142,6 +192,26 @@ A blow on her goes through these, in order, and the first that takes it whole en
 - **Teleporters:**
   - Teleport rings II to V take her to a tier's pad.
   - A boss's teleporter goes to the first room or the town (G / R3 picks which).
+  - The great hall's tier pad also takes her to a slain boss's room (G steps through them).
+  - The pads and the bosses' teleporters are kept with the dungeon after a trip to the town.
+- **Bosses:** one boss a tier. The throne room's usurper is titled "USURPER <name>" and gives no boss's rewards.
+- **Sets and the maps** (the list of 2026-12-09):
+  - Each set of rooms is numbered within its tier ("Set 5 · Tier 2") and outlined on the minimap and the big map, hers brighter.
+  - The tier panel's rows read "Set n · Tier t" and "Total Tier t".
+  - A room's name shows on the maps only once she has been in it.
+- **Fixes she may notice:**
+  - The fountain room always has its fountain.
+  - The treasury's crystals stand only on their pedestals.
+  - The crusher's block is solid once it lands.
+  - Freed prisoners fade away where they stand.
+- **The anvil and slashes:** a weapon with a slash on it is refused at the anvil until the slash is taken off.
+- **A dungeon kept** (the lists of 2026-12-03 and 2026-12-11): a dungeon she leaves for the town is laid again as she left it when she comes back or loads a save. That covers:
+  - the containers looted, the monsters killed and their corpses;
+  - the rooms seen, its doors as they stood, and the explored rooms of tier 2 and up on both maps;
+  - the traps sprung, the table items taken, and where she stood.
+  - The load cards say each save's tier.
+- **The caves:** the caves' rocks taller than her step are solid. The cave's way out is a dark recess in the rock, marked with an arch on the minimap and the maps once its room is found.
+- **Guards:** every city's dungeon hall has guards (in Ashenreach, 5 to 8 of the War Engine's machines between the foundry's door and the gate). Every wild cave's mouth has 2 or 3 of the cave's own kinds. A guard killed stays dead.
 
 ![A blessed rune stone: it looks like the cursed one and blesses her instead](images/guide/rune_blessed.jpg)
 
@@ -157,7 +227,7 @@ Keyboard and mouse first, the gamepad (an Xbox controller) second. The HUD's upp
 |---|---|---|
 | Move | W A S D | left stick |
 | Look, turn the camera | mouse | right stick |
-| Jump | Space | A |
+| Jump (none while a menu, panel, the inventory or a map is open, nor until the key is let go after) | Space | A |
 | Run | Shift held; R switches walk / run | LT switches walk / run |
 | Next / previous weapon or spell | mouse wheel | Y (next) |
 | Quick bar | 1 to 0 use slots 1 to 10 (an ability goes off at once, a weapon is drawn) | D-pad left / right: the previous / next filled slot (a weapon is drawn; a potion, food or ability is made ready) |
@@ -177,9 +247,9 @@ Keyboard and mouse first, the gamepad (an Xbox controller) second. The HUD's upp
 
 | Hero | Keyboard and mouse | Gamepad |
 |---|---|---|
-| Warrior | left mouse strikes; right mouse held blocks with a shield (W / S walk her slowly along her facing, A / D turn her) | RB strikes; LB held blocks |
+| Warrior | left mouse strikes; right mouse held blocks with a shield, or with a two-handed sword guards (45 % off a blow, the sword worn 1 a guarded blow, "GUARD +45%"); W / S walk her slowly along her facing, A / D turn her | RB strikes; LB held blocks or guards |
 | Mage | left mouse, right mouse or E casts the spell drawn; the wheel steps through her spells | RB or LB casts; Y steps |
-| Warlock | left mouse cuts with her sword (or uses the found weapon drawn); right mouse or E casts the spell alongside (Fire Bolt or a learned spell) | RB weapon; LB spell |
+| Warlock | left mouse cuts with her sword (or uses the found weapon drawn); right mouse or E casts the spell alongside (Fire Bolt or a learned spell); with a two-handed sword drawn, right mouse held guards as the Warrior's | RB weapon; LB spell (LB held guards with a two-handed sword) |
 | Rogue | left mouse strikes or shoots with what she holds; the wheel switches daggers / crossbow; B rolls (her uncanny dodge); Q hides her (40 dexterity energy), Q again ends it | RB; Y switches; B rolls; LB stealth |
 | Martial Artist | left mouse strikes or makes the chi attack drawn; the wheel switches her basic attacks / chi attacks; B dodges; V or right mouse dashes into a strike | RB; Y; B dodges; RT dashes |
 | Summoner | left mouse, right mouse or E casts the spell or summoning drawn; the wheel steps through Fire Bolt, Dark Fire, her summonings and her hands | RB or LB casts; Y steps |
@@ -199,7 +269,8 @@ F acts on the nearest thing in reach; the prompt says what it will do. In order 
 7. In the dungeons: an armory table's weapon, a shrine, a fountain, a vault's door, a teleporter's pad, a boss's teleporter, a library shelf.
 8. The forge, an oven, the alchemist's or librarian's table, a trap she has seen (the Rogue disarms it), the anvil.
 9. Her horse within 3.2 m, if nearer than any door or container: she mounts.
-10. The nearest door or container (a prisoner's cell opens; a monster's cell is "locked from within"). A locked wild container: the Rogue picks it (2 s within 1.2 m), the Warrior breaks it; the others are refused.
+10. The nearest door or container (a prisoner's cell opens; a monster's cell is "locked from within"). A locked wild container: the Rogue picks it (2 s within 1.2 m), the Warrior breaks it; the others are refused. Its prompt names the risk (a break is loud, a pick quiet) and who would hear or see it, or "nobody near"; with someone near, the first F only warns and a second F within 2 s picks or breaks ([locks](#locks-and-the-wild-folk)).
+11. A wild structure's mechanism: a lever of its puzzle, its ward's chest ([the structures' challenges](#the-structures-challenges)); a buried cache a book or a notice marked ([lore](#lore-books-notices-and-caches)).
 
 ### The inventory (I or Tab; Start)
 
@@ -220,11 +291,18 @@ F (X) at a station opens its panel (it pauses the game). W / S, the arrows, the 
 
 W / S, the arrows, the D-pad, the stick or the wheel choose (held: again after 0.35 s, then every 80 ms); Enter, Space, E, A or a click do it; A / D, the left and right arrows, the D-pad left / right, LB / RB or a click change the tab; Escape, Backspace, F, Tab or B close it. In the storage, Enter (A) or the left mouse button held stores or takes back the same thing again after 0.4 s, every 0.15 s.
 
+**The towns' people** (the lists of 2026-12-01 to 2026-12-11):
+- A keeper spoken to turns back to its post afterwards.
+- Heaven's shop, service and kiosk keepers sleep at night and their work is shut until morning; the innkeeper stays awake. A trade at night says it is closed.
+- A sleeper on a bedroll is woken with F.
+- Someone standing in her way is pushed aside after 0.3 s, out of a doorway into the room or the street.
+
 ### The maps (M; Back)
 
 - **In a dungeon:** the whole map as a see-through overlay you keep playing under. The arrows (D-pad) scroll it, the wheel, + / - (right stick) zoom it, C (R3) centres it.
 - **In a town:** the town from above; the wheel or + / - (right stick) zoom it up to six times; a drag with the left mouse button or the arrows (D-pad) move it; C (R3) shows the whole town.
-- **In the wilds:** the map of the world, 4 km across round her at first; the wheel or + / - zoom about the pointer (right stick); a drag or the arrows (D-pad, left stick) move it; C (R3) brings it back over her; F, Enter (A) or a click travels to the found place (a town, a lit waystone, a cleared camp, an attuned cave mouth) under the cross, not while a monster is after her.
+- **In the wilds:** the map of the world, 4 km across round her at first; the wheel or + / - zoom about the pointer (right stick); a drag or the arrows (D-pad, left stick) move it; C (R3) brings it back over her; F, Enter (A) or a click travels to the found place (a town, a lit waystone, a cleared camp, an attuned cave mouth) under the cross, not while a monster is after her. A landmark tower she comes within 300 m of is found for good and drawn on the map and the minimap.
+- **Every map:** while a map is open her view takes no look input, the right stick zooms it, and a map opened again keeps its zoom (the list of 2026-12-03).
 
 ![The dungeon's big map over play: tier 2 open, the rooms found, the gold stars on chests not looted](images/guide/map_dungeon.jpg)
 
@@ -268,7 +346,7 @@ A / D, the arrows, the wheel, the D-pad, LB / RB, the left stick or a click: ano
 
 ### The console
 
-The console key (`) opens and shuts it; no gamepad button opens it. Enter runs a line, Up / Down bring back earlier lines, Tab completes, PageUp / PageDown scroll, `help` (or `?`) lists the game's commands, `clear` empties it. A command alone shows its value. The commands a player can use (`RDConsole.cpp`, `RDConsoleCmds.cpp`, `RDList11.cpp`, `RDList12.cpp`):
+The console key (`) opens and shuts it; no gamepad button opens it. Enter runs a line, Up / Down bring back earlier lines, Tab completes, PageUp / PageDown scroll, `help` (or `?`) lists the game's commands, `help <name>` prints a command's or variable's whole help (a name not found lists the names that contain it), `clear` empties it. A long line wraps at the console's width. A command alone shows its value. The commands a player can use (`RDConsole.cpp`, `RDConsoleCmds.cpp`, `RDList11.cpp`, `RDList12.cpp`):
 
 | Command | What it does |
 |---|---|
@@ -277,11 +355,12 @@ The console key (`) opens and shuts it; no gamepad button opens it. Enter runs a
 | `rd.GameSpeed <0.1-10>` | the whole game faster or slower |
 | `rd.Weather <clear ... whiteout, dust, or 0-10> [light, moderate, strong, violent]`, `rd.Weather auto` | sets and holds the weather in the towns and wilds, or lets it go |
 | `rd.GoTo <brokenspire, velmorrath, ashenreach, graymourne, kethrys, heaven>` | travels to a city, found or not |
-| `rd.Pois [all, hide]` | shows every place on the map and lists the nearest 40 (or all); hide: only those found |
-| `rd.GoToPoi <number or name>` | goes to a listed place (the wilds only) |
+| `rd.Pois [all, hide]` | shows every place on the map and lists the nearest 40 (or all); hide: only those found; towers, lookouts, waystones and landmarks by their whole names |
+| `rd.GoToPoi <number or name>` | goes to a listed place (the wilds only), a whole name taken too |
 | `rd.Tier <1-30, 0>` | her growth tier for testing (0: the game's own) |
 | `rd.RevealMap [off]` | the whole map shown |
-| `rd.MapTeleport [off]` | with the map revealed, a click on the big map teleports her |
+| `rd.MapTeleport [off]` | with the map revealed, a click on the big map teleports her; in the wilds every mark the map draws is a target, revealed or not (a tower at its foot by its cave's mouth, lookouts, caves, waystones, quests' places, roamers, giants), named on the key's line, and she is put down clear of the thing |
+| `rd.RunSpeed <1, 2, 3, 5, 10, 15, 20, 30, 40>` | her running speed on every map (the cities, the castle, the dungeons, the wilds) |
 | `rd.GoToBiome <name or a part of it>` | puts her on the nearest dry ground of that biome (the wilds only); with no name or one it does not know, lists the biomes |
 | `rd.SquareCount` | counts everyone in the town square of the city she is in, by kind |
 | `rd.SquareNPCs <0-130>`, `rd.SquareNPCs reset` | sets the number of people in this city's square by day (kept with the save), or gives the Crowd line back |
@@ -925,8 +1004,10 @@ Each damaging spell's base damage and what it does at seven tiers for the Mage (
 | Fire Bolt | 23.0 | 23.0 | 34.0 | 60.0 | 105.7 | 186.3 | 328.4 | 578.7 | 73.0 | 703.8 |
 | Dark Fire | 34.0 | 34.0 | 50.3 | 88.7 | 156.3 | 275.4 | 485.4 | 855.4 | 107.9 | 1040.4 |
 | Frost Shard | 31.0 | 31.0 | 45.9 | 80.9 | 142.5 | 251.1 | 442.6 | 780.0 | 98.3 | 948.6 |
+| Gale | 31.0 | 31.0 | 45.9 | 80.9 | 142.5 | 251.1 | 442.6 | 780.0 | 98.3 | 948.6 |
 | Shadow Lash | 46.0 | 46.0 | 68.1 | 120.0 | 211.4 | 372.6 | 656.7 | 1157.4 | 145.9 | 1407.6 |
 | Bone Spear | 50.0 | 50.0 | 74.0 | 130.4 | 229.8 | 405.0 | 713.8 | 1258.0 | 158.6 | 1530.0 |
+| Mind Spike | 50.0 | 50.0 | 74.0 | 130.4 | 229.8 | 405.0 | 713.8 | 1258.0 | 158.6 | 1530.0 |
 | Life Drain | 19.0 | 19.0 | 28.1 | 49.6 | 87.3 | 153.9 | 271.3 | 478.0 | 60.3 | 581.4 |
 | Chain Lightning | 68.0 | 68.0 | 100.6 | 177.4 | 312.6 | 550.9 | 970.8 | 1710.9 | 215.7 | 2080.8 |
 | Plague Cloud | 13.5 | 13.5 | 20.0 | 35.2 | 62.1 | 109.4 | 192.7 | 339.7 | 42.8 | 413.1 |
@@ -944,7 +1025,7 @@ Each damaging spell's base damage and what it does at seven tiers for the Mage (
 
 ### The spell table
 
-Every spell in the game, ordered by its tome's place among the dungeons' 30 tiers (`FRDSpellDef::Slot`: the chain's index x 5 + the tier). Numbers are the table's base numbers as written on the maps by `858`, `910` and `918` (read from `mistward_castle`); the caster's spell growth multiplies the damage. The spells are cast with the hero's own cast clips.
+Every spell in the game, ordered by its tome's place among the dungeons' 30 tiers (`FRDSpellDef::Slot`: the chain's index x 5 + the tier). Gale and Mind Spike (the list of 2026-12-17, `979_damage29.py`) share their places with Bone Spear and Chain Lightning: their tomes are found at the game's tiers 4 and 9, the Mage's and the Warlock's only. Every spell's damage type is in [damage types](#damage-types-and-resistances). Numbers are the table's base numbers as written on the maps by `858`, `910` and `918` (read from `mistward_castle`); the caster's spell growth multiplies the damage. The spells are cast with the hero's own cast clips.
 
 | Place | Spell | Type | Mana | Cooldown | Base damage | What it does | Who learns it |
 |---|---|---|---|---|---|---|---|
@@ -954,11 +1035,13 @@ Every spell in the game, ordered by its tome's place among the dungeons' 30 tier
 | 2 (Mistward Castle 2) | Ash Ward | Protection | 15 | 10 s | - | a shield on her that takes the next 3 blows whole for 8 s | Mage |
 | 3 (Mistward Castle 3) | Shadow Lash | Offense | 18 | 2 s | 46 | an arc of 150 degrees within 4.2 m before her: 46 to each, and knocks them back | Mage, Warlock |
 | 4 (Mistward Castle 4) | Bone Spear | Offense | 20 | - | 50 | a seeking bolt, 14 m range: 50 to the monster it strikes, piercing on through every monster in its line | Mage, Warlock |
+| 4 (Mistward Castle 4) | Gale | Offense | 14 | - | 31 | Wind: a seeking bolt, 14 m range: 31 to the monster it strikes, piercing on through every monster in its line (Frost Shard's bolt without its slow; the list of 2026-12-17) | Mage, Warlock |
 | 5 (Mistward Castle 5) | Iron Skin | Protection | 22 | 15 s | - | her armour's share of each blow +40 % for 12 s | Mage |
 | 6 (Vel Morrath 1) | Life Drain | Offense | 24 | 3 s | 19 | a beam on the monster she faces (12 m): 19 a second for 3 s, 60 % of it back to her as hit points | Mage, Warlock |
 | 7 (Vel Morrath 2) | Dispel Hex | Protection | 25 | 12 s | - | ends her poison, weakness and slowness; none takes hold for 3 s | Mage |
 | 8 (Vel Morrath 3) | Blood Nova | Offense | 28 | 8 s | 64 | spends 15 % of her hit points: a ring of 64 round her (5 m) | Mage, Warlock |
 | 9 (Vel Morrath 4) | Chain Lightning | Offense | 30 | - | 68 | a seeking bolt, 14 m range: 68 to the monster it strikes; jumps to 4 more monsters within 7 m | Mage, Warlock |
+| 9 (Vel Morrath 4) | Mind Spike | Offense | 20 | - | 50 | Psychic: a seeking bolt, 14 m range: 50 to the monster it strikes, piercing on through every monster in its line (Bone Spear's bolt; the list of 2026-12-17) | Mage, Warlock |
 | 10 (Vel Morrath 5) | Bone Armor | Protection | 35 | 20 s | - | a shield on her that takes the next 5 blows whole for 15 s | Mage |
 | 11 (The War Engine 1) | Plague Cloud | Offense | 38 | 6 s | 13.5 | an area 3.5 m round the target for 6 s: 13.5 a second | Mage, Warlock |
 | 12 (The War Engine 2) | Shadow Veil | Protection | 40 | 25 s | - | monsters lose her and do not see her for 4 s; 75 % of their blows miss her; it ends when she attacks | Mage |
@@ -1100,14 +1183,14 @@ An art that strikes out of stealth ends it as an attack does and takes her ambus
 
 | Hero | Weapons | Armour | Shields | Rings | Charm |
 |---|---|---|---|---|---|
-| Warrior | every type: short blades, short swords, one-handed, curved and eastern, two-handed swords, bows, crossbows (+30 % melee) | light, medium, heavy | yes (block) | Health | yes |
-| Mage | none of the found weapons | none | no | Magic | yes |
-| Warlock | every type (her sword's cuts for every melee weapon) | light, medium | no | Magic, Health | yes |
-| Rogue | short blades, bows, crossbows (+30 % ranged) | light | no | Dexterity | yes |
-| Martial Artist | short blades (+30 %) | light | no | Health, Dexterity | yes |
-| Summoner | short blades (never enchanted) | none | no | Magic | yes |
+| Warrior | every type: short blades, short swords, one-handed, curved and eastern, two-handed swords, bows, crossbows, maces, clubs, hammers, the maul, flails, staffs (+30 % melee) | light, medium, heavy | yes (block) | Health | yes |
+| Mage | the three staffs only (since the list of 2026-12-17) | none | no | Magic | yes |
+| Warlock | every type, the blunt weapons too | light, medium | no | Magic, Health | yes |
+| Rogue | short blades, bows, crossbows, the Viking, Bone and Scrap Clubs and the Footman's Flail (+30 % ranged) | light | no | Dexterity | yes |
+| Martial Artist | short blades, the three staffs (+30 %) | light | no | Health, Dexterity | yes |
+| Summoner | short blades (never enchanted), the three staffs | none | no | Magic | yes |
 
-Source: each found weapon's `WeaponFits` (one fit per hero who can wield it), `FRDHeroDef::Wears`, `RingKinds`; a set of armour is worn only if its weight is in her `Wears` and a fit was made for her body. The charm is a ring kind of its own (`ERDRingKind::Charm`), worn beside her rings by any hero.
+Source: each found weapon's `WeaponFits` (one fit per hero who can wield it), `FRDHeroDef::Wears`, `RingKinds`; a set of armour is worn only if its weight is in her `Wears` and a fit was made for her body. The charm is a ring kind of its own (`ERDRingKind::Charm`), worn beside her rings by any hero. Since the list of 2026-12-17 every hero swings a blunt weapon with clips of her own: a smash, a swing and a thrust, one-handed and two-handed (`blunt29_clips.json`).
 
 ### How gear is improved
 
@@ -1185,9 +1268,30 @@ The base weapons (tiers 1 to 5) and the caves' weapons, as each hero who wields 
 | The Warden's Runed Blade | one handed sword | 2 | 54.6 | 1.75 | 3 / 8 | 90 | Warrior, Warlock | 27, 968 |
 | Dragonglass Blade | one handed sword | 1 | 39.2 | 1.75 | 4 / 7 | 87 | Warrior, Warlock | 26, 783 |
 
+**The blunt weapons** (the list of 2026-12-17, `SourceArt/list29/blunt29.json`, level 5's weapons table): found, sold and wielded as the others, every hit Blunt. The damage and the Divine copies below are worked out from the table's ratings by the rule above (8 + 3 x the damage rating, x the first tier's power; Divine at its first tier + 25), not read from the map; the speed rating sets the pace, one blow every 1.02 to 1.60 s. A flail's chain and spiked head swing under gravity from the haft's tip (the Footman's a 46 cm haft and five links, the Knight's 62 cm and seven). The anvil breaks maces, hammers, the maul and flails into 3 iron ingots, 1 steel ingot and 1 cured leather strip a tier, the staffs into 3 timber, 1 glue and 1 straw rope. Measured: the Warrior's blows on a rat with the Mace 33.8, Bedvar's Warhammer 68.9, Troll's Maul 101.4, the Footman's Flail 49.4 (her +30 % in them).
+
+| Weapon | Type | First tier | Damage | Reach (m) | Speed / damage rating | Durability (blows) | Wielded by | Divine copy (tier, damage) |
+|---|---|---|---|---|---|---|---|---|
+| Mace | mace | 1 | 26 | 1.75 | 5 / 6 | 92 | Warrior, Warlock | 26, 702 |
+| Viking Club | mace | 1 | 23 | 1.75 | 6 / 5 | 84 | Warrior, Warlock, Rogue | 26, 621 |
+| Primitive Shaman's Staff | staff | 1 | 26 | 2.25 | 5 / 6 | 87 | all but the Rogue | 26, 702 |
+| Footman's Flail | flail | 2 | 37.7 | 1.95 | 4 / 7 | 90 | Warrior, Warlock, Rogue | 27, 877 |
+| Bone Club | mace | 2 | 30 | 1.75 | 6 / 5 | 82 | Warrior, Warlock, Rogue | 27, 696 |
+| Spiked Mace | mace | 2 | 37.7 | 1.75 | 4 / 7 | 94 | Warrior, Warlock | 27, 877 |
+| Wizard's Staff | staff | 2 | 33.8 | 2.25 | 5 / 6 | 88 | all but the Rogue | 27, 787 |
+| Bedvar's Warhammer | hammer | 3 | 52.8 | 1.80 | 3 / 8 | 98 | Warrior, Warlock | 28, 1084 |
+| Scrap Club | mace | 3 | 42.9 | 1.75 | 5 / 6 | 83 | Warrior, Warlock, Rogue | 28, 881 |
+| Shaman's Totem Staff | staff | 3 | 48 | 2.25 | 4 / 7 | 89 | all but the Rogue | 28, 983 |
+| Knight's Flail | flail | 4 | 72 | 1.95 | 2 / 9 | 95 | Warrior, Warlock | 29, 1328 |
+| Orc Warhammer | hammer | 4 | 66 | 1.80 | 3 / 8 | 97 | Warrior, Warlock | 29, 1214 |
+| Troll's Maul | maul | 4, 5 | 78 | 2.15 | 1 / 10 | 104 | Warrior, Warlock | 29, 30, 1442 |
+| Alien Mace | mace | 5 | 80 | 1.75 | 3 / 8 | 96 | Warrior, Warlock | 30, 1360 |
+
+In the Rogue's hands a club or the Footman's Flail reaches 1.65 m.
+
 ### Armour
 
-"Blows taken off" is the share of each blow that reaches her that the set takes off; "speed lost" is the share of her speed she loses wearing it. A hero wears only the weights she can: light for the Rogue and the Martial Artist, light and medium for the Warlock, all three for the Warrior; the Mage and the Summoner wear none.
+Every set is also of a kind (plate, chain, scale, leather or padded) that resists slash, pierce and blunt by its tier (the list of 2026-12-17: [her armour's resistance](#damage-types-and-resistances)). "Blows taken off" is the share of each blow that reaches her that the set takes off; "speed lost" is the share of her speed she loses wearing it. A hero wears only the weights she can: light for the Rogue and the Martial Artist, light and medium for the Warlock, all three for the Warrior; the Mage and the Summoner wear none.
 
 | Armour | Weight | Type | First tier | Blows taken off | Speed lost | Durability | Damage / speed rating | Divine copy (tier, blows off, durability) |
 |---|---|---|---|---|---|---|---|---|
@@ -1421,10 +1525,10 @@ Heaven's goods (Bandage Roll, Focus Pills, Energy Drink, Sandwich and the rest) 
 
 | Station | Where | Who | What it makes |
 |---|---|---|---|
-| **Anvil** | every dungeon set (`AnvilEverySection`), the towns' smithies | every hero | repair items, the torch, Angel Tokens, Deepiron ingots and armour, the Drowned Knight's armour, the Ring of the Echo, the cave linings; also mends and breaks down gear |
+| **Anvil** | every dungeon set (`AnvilEverySection`), the towns' smithies | every hero | repair items, the torch, Angel Tokens, Deepiron ingots and armour, the Drowned Knight's armour, the Ring of the Echo, the cave linings, the ward runes; also mends and breaks down gear |
 | **Forge** | a forge (the `Forge` piece: the forge rooms and smithies) | the Warrior only (`ForgeHeroes`) | a tier-1 copy of a weapon, shield or armour set she has looted |
-| **Alchemist's table** | the towns' healers and the dungeons, beside the anvil | every hero; healing and mana potions only the Mage and the Martial Artist (`PotionBrewers`) | potions, elixirs, the cave draughts |
-| **Librarian's table** | the towns' libraries and the dungeons, beside the anvil | the heroes who read the scroll's type | scrolls, inks, socket stones |
+| **Alchemist's table** | the towns' healers and the dungeons, beside the anvil | every hero; healing and mana potions only the Mage and the Martial Artist (`PotionBrewers`) | potions, elixirs, the cave draughts, the resistance potions |
+| **Librarian's table** | the towns' libraries and the dungeons, beside the anvil | the heroes who read the scroll's type | scrolls, inks, socket stones, the ward glyphs |
 | **Oven** | town kitchens' bread ovens, the dungeons' great hall and kitchens, farmhouses | every hero | food and meals from the gardens' and fields' ingredients |
 
 Every station's panel shows what each recipe takes and what she has. A recipe is offered once its tier is open in the dungeon she is in (`RecipeTiers`). The advanced recipes (elixirs, meals, the higher scrolls) must first be learned from a recipe item found in containers (`RD/RDList14e.cpp`). Source of all recipes below: the generator's `Recipes` on the map.
@@ -1453,6 +1557,7 @@ Every station's panel shows what each recipe takes and what she has. A recipe is
 | Ring of the Echo (monsters within 60 m on her maps) | 2 cave pearls, 1 deepiron ingot |
 | Drowned Knight's Armour | the helm, cuirass, gauntlets and greaves (one in each cave's first flooded side tunnel) |
 | Deepiron Mail / Scale / Plate (tier 2 / 2 / 4) | 3 / 4 / 6 deepiron ingots, 2 leather; one more ingot for each quality band up to Divine (8 / 9 / 11) |
+| Ward, Twin and Volatile Runes (recipes from wild chests only) | a Rune Blank and a ward essence; and a second essence (Twin) or a volatile herb (Volatile) |
 
 **Breaking down** gear at the anvil gives, for each tier of the item's lowest tier (`Breakdowns`):
 
@@ -1471,6 +1576,8 @@ Every station's panel shows what each recipe takes and what she has. A recipe is
 | wooden shields | 2 timber, 1 iron |
 | rings | 1 copper, 1 bronze, 1 faint essence |
 | torches | 1 wood log, 1 straw rope, 1 oils |
+| maces, hammers, the maul, flails | 3 iron ingots, 1 steel ingot, 1 cured leather strip |
+| staffs | 3 timber, 1 glue, 1 straw rope |
 
 ### Forge (the Warrior)
 
@@ -1507,6 +1614,7 @@ Each of the 8 tier-1 armour sets, 8 tier-1 weapons and 5 tier-1 shields she has 
 | Darksight Draught (an 18 m light round her, 5 min) | tablet | 2 glowcap | every hero |
 | Grave-moss Antivenom (poison 60 % less, 5 min) | - | 2 grave-moss | every hero |
 | Slow Mending Draught (0.5 % of her hit points a second, 3 min) | tablet | 1 grave-moss, 1 glowcap, 1 amber or petrified wood | every hero |
+| Ward Draught (one type), Twin Ward (two), Volatile Ward | recipe (wild chests only) | a ward herb; two ward herbs of two types; a ward herb and a volatile herb | every hero ([resistance potions](#resistance-potions-wards-and-glyphs)) |
 
 The essences and parts are **harvests**: F at a monster's body takes its family's part at 50 % (Mutant Ichor, Venom Sac, Troll Heart, Horn Shard, Hound Fang, Daemon Ash, each from some tiers), an essence of its tier and a common material at 40 % (`HarvestParts`, `HarvestPartChance`, `HarvestAnyChance`). A boss gives 3 essences and 2 parts.
 
@@ -1533,6 +1641,7 @@ The essences and parts are **harvests**: F at a monster's body takes its family'
 | Starfall, Singularity (recipe) | 5 | 5 radiant essence, 3 daemon ash, 1 seraph feather |
 | Blue, White, Red, Yellow, Green, Violet Ink | - | 1 geode shard of its colour (any ink stands for a scroll recipe's reagent) |
 | Blue ... Violet Socket Stone | - | 2 geode shards of its colour |
+| Ward, Twin and Volatile Glyphs | recipe (wild chests only) | a Rune Blank and a ward essence; and a second essence (Twin) or a volatile herb (Volatile) |
 
 ### Oven
 
@@ -1638,7 +1747,7 @@ Every ruin and structure chest also holds a recipe of the land's tier at 30 %.
 ![A contract's beast, its weakness read from the three signs](images/guide/contract_beast.jpg)
 
 - **The board:** every wild town's quest board posts two contracts on a named beast, 3 to 6 km out.
-- **The signs:** three signs lie on the way. Once she has read all three, the beast takes **75 % more from her blows**.
+- **The signs:** three signs lie on the way. Once she has read all three, the beast takes **75 % more from her blows of the type its signs name** (since the list of 2026-12-17; before it, from every blow).
 - **The bounty** is paid at the board: 80 gold at tier 1, +35 % a tier.
 - **The beasts:**
 
@@ -1708,10 +1817,129 @@ Source: `contracts15.json`, `RDList15l.cpp`.
   - Only the Rogue picks a lock (2 s, standing within 1.2 m).
   - Only the Warrior breaks one, at once.
   - The others are refused.
-  - People who hear (30 m) or see (40 m) it turn on her. They calm down once she is 80 m off or hidden 6 s.
+  - People who hear or see it turn on her. They calm down once she is 80 m off or hidden 6 s.
+  - **Hearing** (the list of 2026-12-17): a pick is heard within 3 m, a break within 30 m, traced from the lock to the ear; one wall or shut door between them halves the reach, two stop it. **Seeing** is by line of sight.
+  - **The warning:** the prompt names the risk (a break loud, a pick quiet) and who would hear or see it, or "nobody near". With someone near, the first F only gives a warning line naming them; a second F within 2 s picks or breaks. Holding F does not count.
 - **The wild folk and farm animals** can be killed and searched: gold, food, hides, raw meat. Children and quest folk never die.
 
 ![The Summoner's summons fighting in the wilds](images/guide/summon_wilds.jpg)
+
+### The wilds' lands
+
+The continent has 30 lands (`SourceArt/wilderness/biomes.json`). The lists of 2026-12-14 and 2026-12-17 changed what she meets in them:
+
+- **The jungles** (a 30th land, the list of 2026-12-14): hot, wet country, never beside Brokenspire. A canopy, understorey, ferns, vines, rocks and logs; swarms; mist low near her and shafts of light under the canopy by day.
+- **The other lands dressed by rule:**
+  - The grass grows at three heights by slope, leans with the wind on the rises, and takes its colour from the ground.
+  - Flowers grow in patches, lone trees and clusters stand in the open, and the forests have clearings.
+  - The savannahs are flatter, with acacias apart and dry drainage lines; the meadows are softer.
+  - The farms' crops are laid in rows, broadcast or in patches, with weeds and wildflowers at the fields' edges; farmyards have troughs, manure heaps and fences, some leaning, fallen or missing.
+- **Trails:** footpaths from a farmstead to its fields' gates, animal trails between cover and water, forest paths with clearings where three meet. They have no height and are not on the map.
+- **The ground:** leaf litter under the trees; wet soil and moss in the jungles and by fresh water; tilled soil on the fields. Decals show wheel tracks on the dirt roads, worn ground at gates and animal tracks by water.
+- **The marshes** (the list of 2026-12-17): pools of still water 10 cm under the land round them, up to 1.1 m deep, waded. The wilds' water splashes where she, a monster or her horse comes into it and leaves a wake; rivers run in streams and falls; the hot springs steam; the rain rings the water; the cities have fountains.
+- **The peaks:** plumes of snow blown off the ridges, flocks over the crags, a lone soaring eagle, goats on the ledges, a pair of wolves, the gusts heard.
+- **The volcanoes:** lava rivers and pools that burn ([harm no armour stops](#when-she-is-struck)), ash falling and embers by the lava, burned trees and grass, the places' wood charred and some of their houses burning. Monsters keep off the lava. The frame rate there rose from 22.6 to 51.3 in the packaged game.
+- **Logs and big branches** are solid.
+- **The save:** a save of the world as it was before the marshes' pools (or older) loads at Brokenspire with its wild state dropped.
+
+### The wild foes
+
+Since the list of 2026-12-17, half of a wild draw (a place's guards, a roaming monster, an ambush, a scenery's guardians) is one of 33 kinds of its own where its land, tier band and hour fit (`SourceArt/list29/wildfoes29.json`, `RD/RDList29r.cpp`):
+
+| Where | Who |
+|---|---|
+| the volcanic lands | the demons: the Horned, Ram, Tendril, Scythe, Blade, Bloated, Crowned, Medusa and Skull Fiends, the Imp, Lava Devil, Befouler, Hell Executioner, Hellborn Warlord, Infernal King, Archmage, Destroyer, Voidheart, and the Demon Lord |
+| the jungles and savannahs | the insect men: Beetle Warrior, Locust Man, Carapace Reaper, Antlered Spitter, Mantis Man |
+| the marshes and wetlands | the mutants: Horn-Growth, Tentacle-Head, Pustule, Tumour, Lurker |
+| the forests, at night (20:00 to 5:30) | the Werewolf, as a roamer or an ambush |
+| ruins | the Possessed Nun |
+| tombs, barrows and catacombs | the Death Knight |
+| the peaks / the volcanoes | the Fire Dragon (11 m) / the Demon Lord (7.5 m), as giants |
+
+- At most 4 giants stand at a time.
+- **How they fight:** a pack circles her on fixed bearings while one attacks; the insect men rise out of the ground and the Nun drops from above as she nears; casters keep off and blink back to their distance; chargers knock her down; the dragon circles high and dives.
+- Every kind deals and resists its own types ([the monsters' resistances](#damage-types-and-resistances)).
+
+### The structures' challenges
+
+Each of the 34 kinds of wild structure has one challenge round its chest (the list of 2026-12-17, `SourceArt/list29/mechanics29.json`, `RD/RDList29p.cpp`, `RDList29q.cpp`). Its outcome is kept for good.
+
+| Challenge | Where | What she does |
+|---|---|---|
+| Levers | fortress, dam, mine, tomb, watchtower, bridge, fairy ring, lake island, shrine | pulls 3 to 5 levers in the order their plaques show; a wrong pull resets them and springs a dart |
+| Gauntlet | cave, canyon, sinkhole, pass, den | crosses a lane of 3 to 5 of the dungeons' traps to the chest; each trap is outlined, ringed and lit as it springs |
+| Waves | village, palisade, waystation, logging camp, cabin, witch's hut | holds three waves of the place's monsters off a ward over the chest; a monster at the chest wears the ward down |
+| Climb | aerie, spire, great tree, glacier, waterfall, titan, beast's back | climbs ledges round a pillar to the chest 6 to 11 m up |
+| Escape | a flood: shipwreck, sea cave, swamp; a collapse: caldera, rift, floating ruin, smugglers' den | takes the chest's things and gets out: lights every 4 m mark the way, and staying hurts |
+
+### The places' own loot
+
+Each structure's and ruin's chest rolls on its place's own list (the list of 2026-12-17, `SourceArt/list29/place_loot29.json`). The 26 new things: Iron Ore, Copper Ore, Coal, Sea Salt, Ship's Rope, Captain's Compass, Holy Water, Hex Doll, Mandrake Root, Smuggled Silk, Contraband Spirits, Silver Coins, Funerary Urn, Burial Torc, Fur Pelt, Fey Dust, Skyshard Crystal, Void Shard, Watchman's Horn, Old Banner, Clockwork Gear, Roc Feather, Mammoth Ivory, Ash-glass Bead, Carved Relief, Sunken Amphora. They sell as trade goods (coal and salt 4 gold, the Burial Torc 60). Ship's Rope does for Straw Rope and the Fur Pelt for Coarse Hide in every recipe.
+
+### Resistance potions, wards and glyphs
+
+The list of 2026-12-17's way to prepare for a land: a resistance to one or two damage types, found or made in the wilds only (`SourceArt/list29/potions29.json`, `wards29.json`, `RD/RDList29s.cpp`, `RDList29t.cpp`).
+
+- **Potions** last five minutes:
+  - a **Ward Draught** resists one type;
+  - a **Twin Ward** resists two;
+  - a **Volatile Ward** resists one type 1.25 times as much and makes her weak to its opposite.
+- **Runes** are set into a weapon or a set of armour, and **glyphs** onto a learned spell, one to a piece (a second is refused). They come in the same three families. A rune or glyph counts only while that weapon is drawn, that armour worn or that spell readied (in hand or cast alongside).
+- **Adding up:** potions and wards add up to 75 % a type.
+- **Each one's roll** is in its name, for example "Ward Draught#fire+12" or "Twin Ward#fire+12,cold-15".
+- **How strong, by the tier where it was found or made:**
+
+| Tier | Potions | Runes and glyphs |
+|---|---|---|
+| 1 | 5-15 % | 3-10 % |
+| 10 | 16-34 % | 11-26 % |
+| 20 | 28-54 % | 21-43 % |
+| 30 | 40-75 % | 30-60 % |
+
+- **The land's types** come first in a find (60 % of the time):
+  - Fire in the volcanic lands;
+  - Cold in the arctic, tundras, glaciers, cold steppes and taigas;
+  - Lightning and Wind in the mountains and peaks and the highland moorland;
+  - Shadow in the jungles and forests;
+  - Necrotic in the marshes and wetlands;
+  - Radiant in the canyons and mesas;
+  - Slash, Pierce, Blunt, Force and Psychic anywhere.
+- **Opposites:** Fire and Cold, Lightning and Wind, Shadow and Radiant (Necrotic's is Radiant), Force and Psychic; Slash's is Blunt, Blunt's Pierce, Pierce's Slash.
+- **Making them:** potions at the alchemist's table, runes at the anvil, glyphs at the librarian's table, at the tier where she stands, from a recipe found in a wild chest.
+  - The herbs (a potion's): Razor Grass (Slash), Thornwood Bark (Pierce), Ironcap (Blunt), Ash Root (Fire), Frost Lichen (Cold), Storm Moss (Lightning), Windbell (Wind), Shadecap (Shadow), Bog Lily (Necrotic), Sunpetal (Radiant), Lodestone Dust (Force), Dreamroot (Psychic).
+  - The volatile herbs: Sulfur Bloom (volcanoes), Nightshade (marshes and forests).
+  - The essences (a rune's or glyph's, on a Rune Blank): Edgesteel, Thornpoint, Anvilstone, Cinder, Rime, Stormglass, Galeheart, Umbral, Gravemist, Dawnlight, Lodestar and Dreamglass, in the same order of types.
+- **Finding them:**
+  - A wild chest: a potion find 30 % of the time (a potion half of those, else a herb), a potion recipe 8 %, a ward find 20 %, a ward recipe 6 %: 52 % of wild chests give at least one.
+  - A herb spot gives a herb 50 % of the time, a resource spot an essence 30 %.
+  - None is drawn in a town or a dungeon.
+- **Kept:** the save keeps the set wards, and they go with her between levels.
+
+### Lore: books, notices and caches
+
+The list of 2026-12-17's way to find the herbs and essences (`SourceArt/list29/lore29.json`, `RD/RDList29u.cpp`):
+
+- **Books** lie on the dungeons' shelves, the temples' alms shelf, the libraries (one a day) and in the cities' stores. Each names a herb or essence, its type, its lands and an exact place in the wilds, marked on her maps once she has read it (from a dungeon, once she is out under the sky).
+- **Notices** on every wild town's board ask her to find or bring one.
+- **Wild people:** about one in eight has a quest of the same kind.
+- **The reward** is a cache buried at the place, glowing, opened with F: a recipe, a rolled potion or ward, and for a "bring" the herb or essence itself.
+- **The townsfolk** have lines about the potions and wards.
+
+### The wilds' rewards
+
+Since the list of 2026-12-17 a share of every wild reward is drawn from the potions, wards, their parts and recipes by the place's land and tier, of the worth it replaces (`SourceArt/list29/rewards29.json`, `RD/RDList29v.cpp`):
+
+| Reward | Share | Replaces |
+|---|---|---|
+| a quest's | 40 % | gold |
+| a traveller's gift | 30 % | a thing |
+| a story's person's gift | 35 % | a thing |
+| the director's lost things | 25 % | a thing |
+| a point of interest's loot | 20 % | a thing |
+| a place's chest | 30 % | a thing |
+| a contract's bounty | 50 % | gold (two things on the beast) |
+
+The share is x 0.8 at tier 1 to x 1.2 at tier 30, and x 1.25 in a land with a type of its own. Never in a town or a dungeon.
 
 ## Where the data and the code disagree
 
@@ -1780,3 +2008,5 @@ The pictures are the game's own:
 - **The others** are from the tests' HighResShots of the list of 2026-11-20 and 2026-11-22 (`claude_ue5/Saved/Screenshots`) and from `docs/images`.
 
 They are kept as jpg in `docs/images/guide/`.
+
+No pictures were taken for the additions of 2026-12-19. The HTML page (`docs/game-guide.html`) is made from this file by `python pipeline/blender_numpy/guide_html.py`: run it after editing the guide.
