@@ -28324,7 +28324,7 @@ def specks29(lit, dark, mg=24):
             "bright": pc(len(pos)), "bright_neg": pc(len(neg)), "box_px": n}
 
 
-def shimmer29_run(name, city, hour_h, prefer):
+def shimmer29_run(name, city, hour_h, prefer, cfgs30=None, dists=None, rounds=2, still=False):
     """list 29's PR 7 measured in one city (shimmer29: Brokenspire at 22:00, shimmer29v: Vel Morrath's street at 05:16). The city built
     Immersive (rd.Structures17 0, RebuildHere23 where she stands), in clear weather, the day's clock held (rd.TimeSpeed 0: at 05:16 the dawn
     brightened the street through g29g's rounds), the exposure held (r.EyeAdaptationQuality 0, list 23's), the people hidden (rd.Hide25 7).
@@ -28370,9 +28370,22 @@ def shimmer29_run(name, city, hour_h, prefer):
                 and abs(a["cv"]["rd.Shimmer29ShadowM"] - b["cv"]["rd.Shimmer29ShadowM"]) < 1.0)
     d_name = next((c["name"] for c in CFGS29 if same29(c, dc)), None)
     if d_name is None: CFGS29.append(dc); d_name = "default"
+    # (list 30's PR 7: settings of its own, each list 29's three switches and any other console variables, those put back after; every other
+    # setting's extra variables at their values before)
+    extra0 = {}
+    if cfgs30:
+        CFGS29 = []
+        for nm, v, mega, sm, ex in cfgs30:
+            c_ = cfg29(nm, v, mega, sm); c_["cv"].update(ex); CFGS29.append(c_)
+            for k in ex:
+                if k not in extra0: extra0[k] = cvf(k)
+        for c_ in CFGS29:
+            for k, v0_ in extra0.items(): c_["cv"].setdefault(k, v0_)
+        d_name = next((c["name"] for c in CFGS29 if c["name"] == "default"), CFGS29[0]["name"])
+    res["extra_before"] = extra0
     res["settings"] = {c["name"]: dict(c["cv"], mode=c["mode"]) for c in CFGS29}; res["default_setting"] = d_name
-    DISTS = (2000.0, 3000.0, 4000.0)
-    ROUNDS = 2
+    DISTS = tuple(dists) if dists else (2000.0, 3000.0, 4000.0)
+    ROUNDS = rounds
     view = {}; T0 = time.time()
     def hud_shown(on):
         try:
@@ -28460,9 +28473,9 @@ def shimmer29_run(name, city, hour_h, prefer):
                 "draws": sorted(set(round(l["draw"]) for l in ls)), "out_mega": sum(1 for l in ls if not l["mega"]),
                 "methods": sorted(set(l["mega_method"] for l in cast)), "seen": any(l["seen"] for l in ls),
                 "hidden": sum(1 for l in ls if l["hidden"]), "ok": ok_}
-    def pan_first(tag_, s, keep):
+    def pan_first(tag_, s, keep, rate=2.0):
         """list 23's pan with its first picture written, read back pixel by pixel; the picture kept for the record's first round only"""
-        c = yield from pan23(tag_, s["cam"], s["yaw"], 0.0, roi=s["roi"], frames=30, warm=15, rate=2.0, save=True)
+        c = yield from pan23(tag_, s["cam"], s["yaw"], 0.0, roi=s["roi"], frames=30, warm=15, rate=rate, save=True)
         px = None
         if "fail" not in c:
             fp_ = os.path.join(SHOTS, f"bs_{TAG}_{tag_}_first.png")
@@ -28474,6 +28487,31 @@ def shimmer29_run(name, city, hour_h, prefer):
                 try: R.get("shots", []).remove(os.path.basename(p))
                 except ValueError: pass
         return c, px
+    def burst(tag_, s, keep):
+        """list 30's burst (RDList30e.cpp StartBurst30) on the wall's box, the camera still, under the game's own exposure (the held exposure
+        left the night walls at 5 to 6 grey levels, where no sparkle reaches one level: s30a), let settle 3 s first; the pictures kept for the
+        record's first round only"""
+        cv25(f"r.EyeAdaptationQuality {eye0 if eye0 is not None else 2}"); yield from rwait(3.0)
+        out = {}
+        try:
+            if not G["gen"].start_burst30(s["cam"], unreal.Rotator(roll=0, pitch=0, yaw=s["yaw"]), 60.0, 0.0, 48, 20, s["roi"][0], s["roi"][1], s["roi"][2], s["roi"][3],
+                                          SHOTS if keep else "", f"bs_{TAG}_{tag_}"):
+                out = {"fail": str(G["gen"].get_burst30())}
+            else:
+                t0 = time.time(); r_ = ""
+                while time.time() - t0 < 120:
+                    yield from rwait(0.25)
+                    r_ = str(G["gen"].get_burst30())
+                    if not r_.startswith("running"): break
+                else: G["gen"].stop_burst30(); r_ = "fail|timeout"
+                q = r_.split("|")
+                if q[0] != "done": out = {"fail": r_}
+                else:
+                    out = {k: (int(v) if k in ("frames", "w", "h") else float(v)) for k, v in zip(BURST30_KEYS, q[1:])}
+                    if keep: R.setdefault("shots", []).extend([f"bs_{TAG}_{tag_}_{x}.png" for x in ("first", "max", "median", "map")])
+        finally:
+            cv25("r.EyeAdaptationQuality 0"); yield from rwait(0.5)
+        return out
     def measure(tag, b, s, rnd, cfg):
         r = {"round": rnd, "d": s["d"], "setting": cfg["name"], "t": round(time.time() - T0, 1)}; fails = []
         put(V(s["cam"].x, s["cam"].y, 0), yaw=s["yaw"], z=s["cam"].z - 170.0); stop21()
@@ -28489,8 +28527,20 @@ def shimmer29_run(name, city, hour_h, prefer):
         r["lit_state"] = yield from lit(b["i"], 1)
         r["lights"] = lights_state(b["i"], cfg); r["interior"] = interior(b["i"])
         c, pl = yield from pan_first(f"{tag}_lit", s, rnd == 0)
+        if still:
+            # (list 30: the same view held still, a burst under the game's exposure: MegaLights' shadow rays change every frame whether the
+            # camera moves or not)
+            cs = yield from burst(f"{tag}_blit", s, rnd == 0)
+            for k_ in ("spark_dark", "speck_dark", "spark_all", "noise_dark", "luma", "luma_dark", "dark_share"): r[f"b_{k_}"] = cs.get(k_)
+            r["fps_still"] = cs.get("fps")
+            if "fail" in cs: fails.append("burst " + str(cs["fail"]))
         r["dark_state"] = yield from lit(b["i"], 0)
         cd, pd = yield from pan_first(f"{tag}_dark", s, rnd == 0)
+        if still:
+            csd = yield from burst(f"{tag}_bdark", s, rnd == 0)
+            for k_ in ("spark_dark", "speck_dark", "spark_all", "noise_dark", "luma", "luma_dark", "dark_share"): r[f"bd_{k_}"] = csd.get(k_)
+            if "fail" in csd: fails.append("burst " + str(csd["fail"]))
+        r["blink_dark"], r["flicker"], r["flicker_dark"] = cd.get("blink"), c.get("flicker"), cd.get("flicker")
         for x in (c, cd):
             if "fail" in x: fails.append(x["fail"])
             if "png_error" in x: fails.append("png " + x["png_error"])
@@ -28549,6 +28599,8 @@ def shimmer29_run(name, city, hour_h, prefer):
         cv25(f"rd.Shimmer29 {d_sh if d_sh is not None else 1}")
         cv25(f"rd.Shimmer29Mega {mg0 if mg0 is not None else 0}"); cv25(f"rd.Shimmer29ShadowM {sm0 if sm0 is not None else 4500.0}")
         cv25(f"rd.TimeSpeed {ts0 if ts0 is not None else 1.0}")
+        for k, v0_ in extra0.items():
+            if v0_ is not None: cv25(f"{k} {v0_:g}")
         cv25(f"r.EyeAdaptationQuality {eye0 if eye0 is not None else 2}"); cv25(f"rd.Hide25 {hide0 or 0}")
         if st0 is not None: cv25(f"rd.Structures17 {st0}")
         cv25("rd.Weather auto"); cv25("EnableAllScreenMessages")
@@ -28561,7 +28613,9 @@ def shimmer29_run(name, city, hour_h, prefer):
     def vals(key, k): return [r[k] for r in C.get(key, []) if r.get(k) is not None]
     def mean(xs): return round(sum(xs) / len(xs), 5) if xs else None
     def span(xs): return [min(xs), max(xs)] if xs else None
-    KS = ("leak", "speck", "speck_pos", "speck_neg", "bright", "fps", "fps_dark", "luma", "luma_dark", "sparkle_hf", "sparkle_dark", "blink")
+    KS = ("leak", "speck", "speck_pos", "speck_neg", "bright", "fps", "fps_dark", "luma", "luma_dark", "sparkle_hf", "sparkle_dark", "blink",
+          "blink_dark", "flicker", "flicker_dark", "fps_still", "b_spark_dark", "b_speck_dark", "b_spark_all", "b_noise_dark", "b_luma", "b_luma_dark",
+          "b_dark_share", "bd_spark_dark", "bd_speck_dark", "bd_spark_all", "bd_noise_dark", "bd_luma", "bd_luma_dark", "bd_dark_share")
     summ = {n: {k: mean(vals(n, k)) for k in KS} for n in C}
     for n in summ:
         for k in ("leak", "speck", "fps"): summ[n][k + "_span"] = span(vals(n, k))
@@ -28619,6 +28673,10 @@ def shimmer29_run(name, city, hour_h, prefer):
              "default_shown": res["default_fixes"] is True,
              "fix_cheap": bool(cheap)}
     res["failed"] = [k for k, v in conds.items() if not v]
+    if cfgs30:
+        # (list 30: the in-motion sparkle the user saw is the blink (the pan's, the still's) the building's lights add: lit less dark; judged by
+        # shimmer30_judge)
+        res["failed"] = shimmer30_judge(res, d_name, [c["name"] for c in CFGS29], DISTS) + [k for k in ("no_error", "view", "pans_read") if not conds[k]]
     step_result(name, not res["failed"], **res)
 
 
@@ -29051,6 +29109,77 @@ def step_float30cg():
     step_result("float30cg", "error" not in res and res.get("on") == 0 and res.get("off", 0) > 0, **res)
 
 STEPS["float30cg"] = step_float30cg
+
+
+# ================================================================================================ the list of 2026-12-19, PR 7: the sparkle in motion
+# ("the shimmering is worse than ever, appearing on buildings it wasn't on before. it appears as sparkles on unlit surfaces when the inside is
+# lit. It is difficult to show in still pictures and appears very visible while the game is playing")
+SHIMMER30_CFGS = [("off", 0, -1, 4500.0, {}),                       # (list 27's rule: what was before list 29)
+                  ("default", 1, 0, 4500.0, {}),                    # (list 29's: every lit building's lights casting to 45 m, MegaLights' own shadow)
+                  ("mega2", 1, 2, 4500.0, {}),                      # (MegaLights with virtual shadow maps)
+                  ("out", 1, -1, 4500.0, {}),                       # (out of MegaLights, a shadow map: rd.TorchMega26's rule)
+                  ("spp16", 1, 0, 4500.0, {"r.MegaLights.NumSamplesPerPixel": 16}),
+                  ("clamp", 1, 0, 4500.0, {"r.MegaLights.MaxShadingWeight": 6, "r.MegaLights.MaxShadingWeightForHiddenLight": 2})]
+BLINK30_FLOOR = 2e-4          # (a spark's share over the dark pixels' frames, the lit burst less the dark one, under this is no fault: set after s30b)
+BURST30_KEYS = ("frames", "w", "h", "fps", "luma", "luma_dark", "dark_share", "spark_dark", "speck_dark", "spark_all", "speck_all", "noise_dark")
+
+def shimmer30_judge(res, d_name, names, dists):
+    """the blink the lights add (lit less dark), in the pan and held still, by setting and distance; the fault where the defaults add more
+    than list 27's rule (off) by the floor or more; a fix: a setting adding at most half the defaults' excess (or under the floor), its leak
+    and specks within list 29's limits against off's (no light through the wall again); the choice the fastest fix. The failures"""
+    C = res["configs"]; S = res.get("summary", {}); J = {}
+    def ex(n, k, kd):
+        a_, b_ = S.get(n, {}).get(k), S.get(n, {}).get(kd)
+        return round(a_ - b_, 7) if a_ is not None and b_ is not None else None
+    for d in dists:
+        dm = str(int(d / 100)); jd = {}
+        for c in names:
+            n = f"{c}@{dm}"
+            jd[c] = {"pan": ex(n, "blink", "blink_dark"), "still": ex(n, "b_spark_dark", "bd_spark_dark"), "speck30": ex(n, "b_speck_dark", "bd_speck_dark"),
+                     "spark_lit": S.get(n, {}).get("b_spark_dark"), "luma_burst": S.get(n, {}).get("b_luma"), "leak": S.get(n, {}).get("leak"),
+                     "speck": S.get(n, {}).get("speck"), "fps": S.get(n, {}).get("fps")}
+        J[dm] = jd
+    res["judge30"] = J
+    def worst(c, dm): x = J[dm][c]; return max(v for v in (x["pan"], x["still"], -1.0) if v is not None)
+    faults = [dm for dm in J if d_name in J[dm] and "off" in J[dm] and worst(d_name, dm) - worst("off", dm) >= BLINK30_FLOOR]
+    res["fault30_at"] = faults
+    res["fault30_shown"] = True if faults else "NOT SHOWN: the defaults' blink over the lit wall within %.0e of list 27's rule at every distance" % BLINK30_FLOOR
+    fixes = {}
+    for c in names:
+        if c in ("off", d_name) or not faults: continue
+        ok_ = True; why = []
+        for dm in faults:
+            x, dflt, off = J[dm][c], worst(d_name, dm), J[dm]["off"]
+            lim = max(0.5 * dflt, worst("off", dm) + BLINK30_FLOOR)
+            if worst(c, dm) > lim: ok_ = False; why.append(f"{dm} m blink {worst(c, dm):.2e} over {lim:.2e}")
+            if x["leak"] is not None and off["leak"] is not None and x["leak"] > max(0.5 * off["leak"], LEAK29_FLOOR) and off["leak"] >= LEAK29_FAULT:
+                ok_ = False; why.append(f"{dm} m leak {x['leak']:.2f}")
+            if x["speck"] is not None and off["speck"] is not None and off["speck"] >= SPECK29_FAULT and x["speck"] > max(0.5 * off["speck"], SPECK29_FLOOR):
+                ok_ = False; why.append(f"{dm} m specks {x['speck']:.3f}")
+        fixes[c] = True if ok_ else "; ".join(why)
+    res["fixes30"] = fixes
+    good = sorted((c for c, v in fixes.items() if v is True), key=lambda c: -(res["cost"].get(c, {}).get("fps") or 0.0))
+    res["choice30"] = good[0] if good else ("NOT SHOWN: no setting fixes it" if faults else None)
+    failed = []
+    if not faults: failed.append("fault30_shown")
+    elif not good: failed.append("fix30")
+    return failed
+
+def shimmer30_run(name, city, hour_h, prefer):
+    yield from shimmer29_run(name, city, hour_h, prefer, cfgs30=SHIMMER30_CFGS, dists=(2000.0, 3000.0), rounds=2, still=True)
+
+def step_shimmer30():
+    """the list of 2026-12-19, PR 7: the sparkle in motion over the dark walls of buildings lit inside: Brokenspire at 22:00 (a timber house, as
+    shimmer29 takes), each of SHIMMER30_CFGS at 20 and 30 m in two rounds, the pan's blink and a still view's, lit and dark (shimmer30_judge)"""
+    def prefer(w): return (0 if w["store"] == 2 and w["style"] in (0, 1) else 1, {0: 0, 1: 1}.get(w["style"], 2), 0 if w["kind"] == "home" else 1, -w["lights"])
+    yield from shimmer30_run("shimmer30", "Brokenspire", 22.0, prefer)
+
+def step_shimmer30v():
+    """shimmer30 in Vel Morrath at 22:00 (a lit holy house)"""
+    def prefer(w): return (0 if w["style"] == 4 else 1, 0 if w["kind"] == "home" else 1, -w["lights"])
+    yield from shimmer30_run("shimmer30v", "Vel Morrath", 22.0, prefer)
+
+STEPS.update({"shimmer30": step_shimmer30, "shimmer30v": step_shimmer30v})
 STEPS.update({"shimmer29": step_shimmer29, "shimmer29v": step_shimmer29v,
               "thatch26": with_shimmer29_off(step_thatch26), "thatch27": with_shimmer29_off(step_thatch27),
               "dist16": with_shimmer29_off(step_dist16, thatch_far27_off=True)})
