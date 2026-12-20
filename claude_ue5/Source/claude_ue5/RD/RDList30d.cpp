@@ -34,6 +34,7 @@ namespace
 		const UStaticMeshComponent* Comp = nullptr;
 		int32 Inst = -1;
 		bool bGround = false, bSupported = false, bExcused = false;
+		bool bLeaf = false;          // (supported, passing it to nothing: an excused hanging piece, a slab over the whole town)
 		int32 Group = -1;
 	};
 	FORCEINLINE FIntPoint RDS30Cell(double X, double Y) { return FIntPoint(FMath::FloorToInt32(X / 400.0), FMath::FloorToInt32(Y / 400.0)); }
@@ -83,7 +84,9 @@ TArray<FString> ARDDungeonGenerator::GetSupports30(float GapCm, int32 MaxLines) 
 	for (int32 I = 0; I < N.Num(); ++I)
 	{
 		const FIntPoint A = RDS30Cell(N[I].Box.Min.X - GapCm, N[I].Box.Min.Y - GapCm), B = RDS30Cell(N[I].Box.Max.X + GapCm, N[I].Box.Max.Y + GapCm);
-		if ((int64)(B.X - A.X + 1) * (B.Y - A.Y + 1) > 4096) { N[I].bGround = true; continue; }          // (a slab over the whole town: ground)
+		// (a box over more than 4096 cells (Heaven's dome, the town's ground): left out of the grid, so it supports nothing (its box would
+		// touch every piece in the town); itself counted as on the ground)
+		if ((int64)(B.X - A.X + 1) * (B.Y - A.Y + 1) > 4096) { N[I].bGround = true; N[I].bLeaf = true; continue; }
 		for (int32 X = A.X; X <= B.X; ++X) for (int32 Y = A.Y; Y <= B.Y; ++Y) Grid.FindOrAdd(FIntPoint(X, Y)).Add(I);
 	}
 	auto Touching = [&](int32 I, TFunctionRef<void(int32)> Fn)
@@ -94,8 +97,10 @@ TArray<FString> ARDDungeonGenerator::GetSupports30(float GapCm, int32 MaxLines) 
 			if (const TArray<int32>* L = Grid.Find(FIntPoint(X, Y))) for (const int32 J : *L) if (J != I && Ei.Intersect(N[J].Box)) Fn(J);
 	};
 	TArray<int32> Q;
-	for (int32 I = 0; I < N.Num(); ++I) if (N[I].bGround || N[I].bExcused) { N[I].bSupported = true; Q.Add(I); }
-	while (Q.Num()) { const int32 I = Q.Pop(EAllowShrinking::No); Touching(I, [&](int32 J) { if (!N[J].bSupported) { N[J].bSupported = true; Q.Add(J); } }); }
+	// (an excused hanging piece is supported but holds nothing up: a sack touching a lantern is not held by it (PR #314's review))
+	for (FRDS30Node& X : N) if (X.bExcused) X.bLeaf = true;
+	for (int32 I = 0; I < N.Num(); ++I) if (N[I].bGround || N[I].bExcused) { N[I].bSupported = true; if (!N[I].bLeaf) Q.Add(I); }
+	while (Q.Num()) { const int32 I = Q.Pop(EAllowShrinking::No); Touching(I, [&](int32 J) { if (!N[J].bSupported) { N[J].bSupported = true; if (!N[J].bLeaf) Q.Add(J); } }); }
 	// ---- the unsupported in groups touching each other
 	int32 Groups = 0; TArray<int32> GroupSize;
 	for (int32 I = 0; I < N.Num(); ++I)

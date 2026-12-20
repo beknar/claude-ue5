@@ -28689,7 +28689,7 @@ def step_float30v():
                 q = grp.setdefault(u["group"], {"group": u["group"], "size": u["size"], "meshes": {}, "foot": 1e9, "top": -1e9, "under": -1e9, "c": u["c"], "below": u["below"]})
                 q["meshes"][u["mesh"]] = q["meshes"].get(u["mesh"], 0) + 1
                 q["foot"] = min(q["foot"], u["foot"]); q["top"] = max(q["top"], u["c"][2] + u["size_cm"][2] * 0.5)
-                q["under"] = max(q["under"], u["below_z"] if u["below"] else u["ground"])
+                q["under"] = max(q["under"], u["below_z"] if (u["below"] != "-" and u["below_z"] > -1e8) else u["ground"])
             for q in grp.values(): q["hang_cm"] = round(q["foot"] - q["under"], 1)
             ranked = sorted(grp.values(), key=lambda q: -q["hang_cm"])
             r.update({"sum": s.get("sum"), "lines": len(s["uns"]), "groups": ranked, "excused_n": len(s["exc"]), "excused": s["exc"][:20], "other": s.get("other")})
@@ -28786,7 +28786,7 @@ def float30c_groups():
     for u in s["uns"]:
         q = grp.setdefault(u["group"], {"group": u["group"], "meshes": {}, "foot": 1e9, "under": -1e9, "c": u["c"]})
         q["meshes"][u["mesh"]] = q["meshes"].get(u["mesh"], 0) + 1
-        q["foot"] = min(q["foot"], u["foot"]); q["under"] = max(q["under"], u["below_z"] if u["below"] else u["ground"])
+        q["foot"] = min(q["foot"], u["foot"]); q["under"] = max(q["under"], u["below_z"] if (u["below"] != "-" and u["below_z"] > -1e8) else u["ground"])
     out = [dict(q, hang_cm=round(q["foot"] - q["under"], 1)) for q in grp.values() if any("Chimney" in m for m in q["meshes"])]
     return sorted(out, key=lambda q: -q["hang_cm"]), s.get("sum")
 
@@ -28948,7 +28948,7 @@ def float30s_census():
     for u in s["uns"]:
         q = grp.setdefault(u["group"], {"group": u["group"], "meshes": {}, "foot": 1e9, "under": -1e9, "c": [round(x) for x in u["c"]]})
         q["meshes"][u["mesh"]] = q["meshes"].get(u["mesh"], 0) + 1
-        q["foot"] = min(q["foot"], u["foot"]); q["under"] = max(q["under"], u["below_z"] if u["below"] else u["ground"])
+        q["foot"] = min(q["foot"], u["foot"]); q["under"] = max(q["under"], u["below_z"] if (u["below"] != "-" and u["below_z"] > -1e8) else u["ground"])
     kinds = {k: 0 for k, _ in F30S_KINDS}; rest = []
     for q in grp.values():
         q["hang_cm"] = round(q["foot"] - q["under"], 1); hit = False
@@ -28998,6 +28998,23 @@ def step_float30s():
     step_result("float30s", not failed, **res)
 
 STEPS["float30s"] = step_float30s
+
+def step_float30saved():
+    """PR #314's review: Brokenspire's saved town (play takes the saved section; 981 seat builds it again with rd.Supports30 1 and saves it):
+    read as play laid it, not built again: none of float30s's kinds resting on nothing. Run it first in a session (before any step that
+    builds the town again)"""
+    g = G["gen"]; res = {}; quiet(True)
+    try:
+        st_ = str(g.get_wild_town_state()).split("|"); res["town_state"] = st_[:4]
+        refresh(); g = G["gen"]; res["census"] = float30s_census()
+    except Exception as e_:
+        import traceback; res["error"] = str(e_) + traceback.format_exc()[-600:]
+    finally: quiet(False)
+    k = res.get("census", {}).get("kinds", {})
+    res["failed"] = [f"{n}_saved" for n, v in k.items() if v > 0] + (["error"] if "error" in res else [])
+    step_result("float30saved", not res["failed"], **res)
+
+STEPS["float30saved"] = step_float30saved
 
 def step_float30cg():
     """float30c's pictures from the user's view (velmorrath1.png): in Vel Morrath at 22:00, the first three stacks resting on nothing with
