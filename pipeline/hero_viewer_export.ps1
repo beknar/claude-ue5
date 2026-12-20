@@ -41,7 +41,7 @@ for ($i = 1; $i -le $Tries; $i++) {
     $line = ($r -split "`n" | Where-Object { $_ -match '^922' }) -join "`n"
     if ($line) { "run ${i}: done"; $line; exit 0 }
     $tr = Join-Path $Out 'weapons\_trying.txt'
-    "run ${i}: no result (" + $(if (Test-Path $tr) { "the bake of " + (Get-Content $tr) } else { "?" }) + "); weapons so far " + @(Get-ChildItem (Join-Path $Out 'weapons') -Filter *.glb -ErrorAction SilentlyContinue).Count
+    "run ${i}: no result (" + $(if (Test-Path $tr) { "the export of " + (Get-Content $tr) } else { "?" }) + "); weapons so far " + @(Get-ChildItem (Join-Path $Out 'weapons') -Filter *.glb -ErrorAction SilentlyContinue).Count
     Start-Sleep 20
 }
 "gave up after $Tries runs"; exit 1

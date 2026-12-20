@@ -91,21 +91,54 @@ WEAPON_FILES = {}                       # (a static mesh's path -> its file unde
 
 WDIR = os.path.join(OUT, "weapons")
 TRYING, NOBAKE = os.path.join(WDIR, "_trying.txt"), os.path.join(WDIR, "_nobake.txt")
-# (a mesh whose export took the editor down (its marker left by the run that crashed) is exported again without the bake:
-# untextured, but there; every file already written is kept, so a run after a crash goes on where it stopped)
+# (every export is marked while it runs ("<kind>|<what>": bake, plain, mesh, meshplain, clip): an export that took the editor
+# down left its marker, and the next run does it another way or leaves it out: a weapon's bake is left out (untextured, but
+# there), a weapon whose plain export crashed is left out, a hero's mesh is exported unbaked (and left out if that crashed
+# too), a clip is left out. Every weapon file already written is kept, so a run after a crash goes on where it stopped;
+# a line with no kind is an older run's bake (PR #308's review: only the bake was marked, and any other crash came again
+# at every one of the driver's 30 runs))
+os.makedirs(WDIR, exist_ok=True)
 if not COLLECT and os.path.exists(TRYING):
     open(NOBAKE, "a", encoding="utf-8").write(open(TRYING, encoding="utf-8").read().strip() + "\n"); os.remove(TRYING)
-NO_BAKE = {l.strip() for l in open(NOBAKE, encoding="utf-8")} if os.path.exists(NOBAKE) else set()
+CRASHED = {(l.strip() if "|" in l else "bake|" + l.strip()) for l in open(NOBAKE, encoding="utf-8") if l.strip()} \
+    if os.path.exists(NOBAKE) else set()
+NO_BAKE = {k for k in CRASHED if k.startswith("bake|")}
+
+
+def guarded(key, fn):
+    """fn() with the crash marker naming it (key "<kind>|<what>") while it runs"""
+    open(TRYING, "w", encoding="utf-8").write(key)
+    try: return fn()
+    finally:
+        if os.path.exists(TRYING): os.remove(TRYING)
+
+
+# (which mesh each weapon file holds: a file is used again only if it is that mesh's, unchanged since (its package file's
+# time). Stems are made unique in the order a run meets the meshes, so a stem alone could name another mesh's file from an
+# earlier run, or an old export of a mesh changed since (PR #308's review))
+SOURCES_FILE = os.path.join(WDIR, "_sources.json")
+SOURCES = json.load(open(SOURCES_FILE, encoding="utf-8")) if os.path.exists(SOURCES_FILE) else {}
+CONTENT = unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_content_dir())
+
+
+def stamp(p):
+    """a /Game asset's package file's time (None for another mount: compared by path alone)"""
+    pk = p.split(".")[0]
+    if not pk.startswith("/Game/"): return None
+    f = os.path.join(CONTENT, pk[len("/Game/"):] + ".uasset")
+    return round(os.path.getmtime(f), 1) if os.path.exists(f) else None
 
 
 def weapon_file(p):
     """a static mesh (by its object path) exported once into <out>/weapons: its file's stem, or None"""
     if not p: return None
     if p in WEAPON_FILES: return WEAPON_FILES[p]
-    stem = p.split(".")[-1]
-    while stem in WEAPON_FILES.values(): stem += "_"
+    stem, src = p.split(".")[-1], {"path": p, "stamp": stamp(p)}
+    while stem in WEAPON_FILES.values() or (stem in SOURCES and SOURCES[stem]["path"] != p): stem += "_"
     f = os.path.join(WDIR, stem + ".glb")
-    if os.path.exists(f): WEAPON_FILES[p] = stem; paint(p, stem, f); return stem
+    if os.path.exists(f) and SOURCES.get(stem) == src: WEAPON_FILES[p] = stem; paint(p, stem, f); return stem
+    if "plain|" + p in CRASHED: REPORT.append(f"weapon mesh {p} took the editor down before: left out"); WEAPON_FILES[p] = None; return None
+    PAINT.pop(stem, None)                   # (its colours found again for the file made now)
     sm = unreal.load_asset(p)
     if not sm: REPORT.append(f"weapon mesh {p} not found"); WEAPON_FILES[p] = None; return None
     unreal.RDEditorPlay.finish_asset_compiles()
@@ -115,17 +148,16 @@ def weapon_file(p):
     # texture keeps it: each mesh is exported unbaked first, and baked (into a file of its own, kept only if it came out) only
     # when the unbaked one has no picture)
     tmp = f + ".plain.glb"
-    ok, errs = export(sm, tmp, False)
+    ok, errs = guarded("plain|" + p, lambda: export(sm, tmp, False))
     if not ok: REPORT.append(f"weapon mesh {p} did not export {errs[:1]}"); WEAPON_FILES[p] = None; return None
-    if not glb_has_images(tmp) and p not in NO_BAKE:
-        open(TRYING, "w", encoding="utf-8").write(p)
+    if not glb_has_images(tmp) and "bake|" + p not in NO_BAKE:
         bake = f + ".bake.glb"
-        ok, errs = export(sm, bake, True, small=True)
-        os.remove(TRYING)
+        ok, errs = guarded("bake|" + p, lambda: export(sm, bake, True, small=True))
         if ok: os.replace(bake, f); os.remove(tmp); BAKED.append(stem)
     if os.path.exists(tmp):
         os.replace(tmp, f)
     WEAPON_FILES[p] = stem
+    SOURCES[stem] = src; json.dump(SOURCES, open(SOURCES_FILE, "w", encoding="utf-8"), indent=1)
     paint(p, stem, f)
     return stem
 
@@ -280,7 +312,13 @@ for hero, rig in HERO_RIG.items():
         REPORT.append(f"{hero}: weapons.json, {len({e['mesh'] for e in ws if e['mesh']})} meshes")
     for f in os.listdir(os.path.join(d, "clips")): os.remove(os.path.join(d, "clips", f))   # (a run's clips only, no older ones)
     unreal.RDEditorPlay.finish_asset_compiles()
-    ok, errs = export(mesh, os.path.join(d, "mesh.glb"), True)
+    mesh_glb = os.path.join(d, "mesh.glb")
+    if "meshplain|" + hero in CRASHED: REPORT.append(f"{hero}: her mesh took the editor down baked and unbaked: left out"); continue
+    if "mesh|" + hero in CRASHED:
+        ok, errs = guarded("meshplain|" + hero, lambda: export(mesh, mesh_glb, False))
+        REPORT.append(f"{hero}: her mesh's bake took the editor down before: exported unbaked")
+    else:
+        ok, errs = guarded("mesh|" + hero, lambda: export(mesh, mesh_glb, True))
     if not ok: REPORT.append(f"{hero}: the mesh did not export {errs}"); continue
     clips, failed, uncooked = [], [], 0
     for a in sorted(all_seqs, key=lambda x: str(x.package_name)):
@@ -292,7 +330,8 @@ for hero, rig in HERO_RIG.items():
         # (two clips of one name in different folders (a pack's and our own): the file takes its folder too, or the second
         # overwrote the first (48 files for 50 clips))
         stem = name if name not in {c["file"] for c in clips} else f"{name}__{str(a.package_path).rsplit('/', 1)[-1]}"
-        ok, errs = export(seq, os.path.join(d, "clips", stem + ".glb"), False)
+        if "clip|" + str(a.package_name) in CRASHED: failed.append((name, ["took the editor down before: left out"])); continue
+        ok, errs = guarded("clip|" + str(a.package_name), lambda: export(seq, os.path.join(d, "clips", stem + ".glb"), False))
         # (the root held where the game holds it: a clip with Force Root Lock keeps its root at the reference pose in play, and
         # one with root motion has it taken out and given to her capsule; the export keeps the root's own keys, and the
         # Warrior's shield attack stood 4.2 cm off the game's pose in the page (2026-12-19, __heroview.check()))
@@ -307,6 +346,6 @@ for hero, rig in HERO_RIG.items():
 if WEAPON_FILES:
     REPORT.append(f"weapon meshes: {sum(1 for v in WEAPON_FILES.values() if v)}, baked this run {len(BAKED)}, "
                   f"painted from their materials {sum(1 for v in PAINT.values() if v)}, without any colour {len(PLAIN)} {PLAIN[:8]}, "
-                  f"the bake crashed before on {len(NO_BAKE)}")
+                  f"the bake crashed before on {len(NO_BAKE)}, other exports that crashed before {len(CRASHED - NO_BAKE)}")
 print("922 " + OUT + " | " + " | ".join(REPORT))
 import gc; gc.collect()

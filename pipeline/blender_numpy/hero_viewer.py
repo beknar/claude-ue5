@@ -324,7 +324,7 @@ function fillClips() {
 }
 function pickHero(id) {
   const meta = HEROES.find(h => h.id === id); if (!meta) return;
-  META = meta; wantWeapon = '';
+  META = meta; wantWeapon = ''; state.error = '';
   state.ready = false; $('msg').textContent = 'Loading the ' + meta.title + ' ...'; $('msg').style.display = 'flex';
   const show = gltf => {
     if (H) scene.remove(H.root);
@@ -353,8 +353,8 @@ function pickHero(id) {
     const bones = []; m.traverse(o => { if (o.isBone && !/^(root|ik_)/i.test(o.name)) bones.push(o); });
     const lowest = () => { m.updateMatrixWorld(true); let y = Infinity; const v = new THREE.Vector3(); for (const b of bones) { b.getWorldPosition(v); y = Math.min(y, v.y); } return y; };
     loaded[id] = { root, model: m, mixer: mx, acts: a, pelvis: pel, height: +(box.max.y - box.min.y).toFixed(3), bones, lowest, rest: lowest(), baseY: m.position.y, ground: {} };
-    show(loaded[id]);
-  }).catch(e => { state.error = String(e); $('msg').textContent = 'The model did not load: ' + e; });
+    if (META === meta) show(loaded[id]);   // (another hero picked while this one loaded: keep it, show the one picked; PR #308's review)
+  }).catch(e => { if (META !== meta) return; state.error = String(e); $('msg').textContent = 'The model did not load: ' + e; });
 }
 const dur = () => acts[list[idx].name].getClip().duration;
 let loopsDone = 0;
@@ -468,7 +468,9 @@ state.check = async () => {
   const out = [], was = paused; setPaused(true);
   for (const h of HEROES) {
     if (!h.checks.length) continue;
-    pickHero(h.id); while (!state.ready || state.hero !== h.id) await new Promise(r => setTimeout(r, 50));
+    pickHero(h.id); const t0 = performance.now();
+    while ((!state.ready || state.hero !== h.id) && !state.error && performance.now() - t0 < 120000) await new Promise(r => setTimeout(r, 50));
+    if (!state.ready || state.hero !== h.id) { out.push({ hero: h.id, error: 'the model did not load: ' + (state.error || 'timed out') }); continue; }
     for (const c of h.checks) {
       const ci = list.findIndex(x => x.asset === c.clip), wi = META.weapons.findIndex(w => w.name === c.weapon && w.attacks.includes(c.clip) && w.mesh);
       if (ci < 0 || wi < 0) { out.push({ hero: h.id, weapon: c.weapon, error: ci < 0 ? 'clip not in the page' : 'weapon not in the page' }); continue; }

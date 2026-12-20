@@ -191,7 +191,10 @@ def convert(md):
                 i += 1
             body.append(render_list([tuple(x) for x in items]))
             continue
-        para = []
+        # the first line is always taken: a line no branch above took (a stray "|", a table with no
+        # separator row) would otherwise be refused here too and the loop never move on (PR #308's review)
+        para = [lines[i].strip()]
+        i += 1
         while i < n and lines[i].strip() and not HEADING.match(lines[i]) and not LIST_ITEM.match(lines[i]) \
                 and not lines[i].lstrip().startswith('|') and not lines[i].startswith('>') \
                 and not IMG_LINE.match(lines[i].strip()):
