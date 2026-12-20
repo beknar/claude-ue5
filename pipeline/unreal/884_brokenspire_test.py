@@ -28692,10 +28692,12 @@ def step_float30v():
                 q["under"] = max(q["under"], u["below_z"] if u["below"] else u["ground"])
             for q in grp.values(): q["hang_cm"] = round(q["foot"] - q["under"], 1)
             ranked = sorted(grp.values(), key=lambda q: -q["hang_cm"])
-            r.update({"sum": s.get("sum"), "lines": len(s["uns"]), "groups": ranked[:30], "excused_n": len(s["exc"]), "excused": s["exc"][:20], "other": s.get("other")})
+            r.update({"sum": s.get("sum"), "lines": len(s["uns"]), "groups": ranked, "excused_n": len(s["exc"]), "excused": s["exc"][:20], "other": s.get("other")})
             if not s.get("sum") or s["sum"]["unsupported"] > 0: failed.append(f"{city}_unsupported")
             if city == "Vel Morrath":
-                looks = [(f"group{q['group']}", V(q["c"][0], q["c"][1], q["c"][2])) for q in ranked if q["hang_cm"] > 50.0][:4]
+                # (a chimney's top first: velmorrath1.png's block hangs over a house's roof)
+                chim = [q for q in ranked if any("Chimney" in m for m in q["meshes"])]
+                looks = [(f"group{q['group']}", V(q["c"][0], q["c"][1], q["c"][2])) for q in (chim + [q for q in ranked if q["hang_cm"] > 50.0 and q not in chim])][:5]
                 B = blds(); cat = next((b for b in B if b["kind"] == "cathedral"), None)
                 if cat: looks.append(("cathedral", V(cat["c"].x, cat["c"].y, 2500.0)))
                 S_ = section(); G["pawn"].set_actor_hidden_in_game(True); r["looks"] = []
