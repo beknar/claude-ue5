@@ -28652,6 +28652,61 @@ def with_shimmer29_off(step, thatch_far27_off=False):
     return run_
 
 
+# ======================================================================================== the list of 2026-12-19, PR 6: pieces on nothing
+F30V_CITIES = ("Vel Morrath", "Brokenspire", "Ashenreach", "Graymourne", "Kethrys Spire", "Heaven")
+
+def supports30(gap=5.0, n=80):
+    out = {"uns": [], "exc": []}
+    for l in G["gen"].get_supports30(gap, n):
+        p = str(l).split("|")
+        if p[0] == "sum": out["sum"] = dict(zip(("nodes", "ground", "supported", "unsupported", "groups", "excused", "far", "base"), [float(x) for x in p[1:]]))
+        elif p[0] == "uns":
+            out["uns"].append({"group": int(p[1]), "size": int(p[2]), "comp": p[3], "mesh": p[4], "inst": int(p[5]), "c": [float(x) for x in p[6:9]],
+                               "foot": float(p[9]), "ground": float(p[10]), "size_cm": [float(x) for x in p[11:14]], "below": p[14], "below_z": float(p[15])})
+        elif p[0] == "exc": out["exc"].append({"comp": p[1], "mesh": p[2], "inst": int(p[3]), "c": [float(x) for x in p[4:7]]})
+        else: out.setdefault("other", []).append(str(l))
+    return out
+
+def step_float30v():
+    """the list of 2026-12-19, PR 6: "In Vel Morrath, there is a floating block by the bell tower at night": in each city (the five medieval and
+    Heaven) the town's pieces as a support graph (GetSupports30): none resting on nothing (a group touching neither the ground nor a piece
+    that does, within 5 cm), the pieces excused as hanging listed; in Vel Morrath at 22:00 a picture of the cathedral's bell towers and of
+    each group found, from 30 m"""
+    g = G["gen"]; res = {"cities": {}}; quiet(True); failed = []
+    h_was = g.get_town_hour()
+    try:
+        for city in F30V_CITIES:
+            r = {}; res["cities"][city] = r
+            st_ = str(G["gen"].get_wild_town_state()).split("|")
+            if not (len(st_) > 3 and st_[1] == city and st_[3] == "1"): yield from to_town(city)
+            refresh(); g = G["gen"]
+            g.set_town_hour(22.0); yield from rwait(4.0)
+            s = supports30()
+            r.update({"sum": s.get("sum"), "unsupported": s["uns"][:40], "excused_n": len(s["exc"]), "excused": s["exc"][:20], "other": s.get("other")})
+            if not s.get("sum") or s["sum"]["unsupported"] > 0: failed.append(f"{city}_unsupported")
+            if city == "Vel Morrath":
+                B = blds(); cat = next((b for b in B if b["kind"] == "cathedral"), None)
+                looks = []
+                if cat: looks.append(("cathedral", cat["c"]))
+                seen = set()
+                for u in s["uns"]:
+                    if u["group"] in seen or len(seen) >= 3: continue
+                    seen.add(u["group"]); looks.append((f"group{u['group']}", V(u["c"][0], u["c"][1], u["c"][2])))
+                for nm, c in looks:
+                    for a in (0, 120, 240):
+                        sx, sy = c.x + 3000 * math.cos(math.radians(a)), c.y + 3000 * math.sin(math.radians(a))
+                        z = g.get_town_lift_at(V(sx, sy, 0)) if hasattr(g, "get_town_lift_at") else 0.0
+                        put(V(sx, sy, 0), yaw=math.degrees(math.atan2(c.y - sy, c.x - sx)), z=0.0); stop21()
+                        pitch = math.degrees(math.atan2((c.z if nm != "cathedral" else 1500.0) - 200.0, 3000.0))
+                        G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=pitch, yaw=math.degrees(math.atan2(c.y - sy, c.x - sx)))); yield from rwait(1.5)
+                        sn = f"float30v_{nm}_{a}"; shot(sn, "1280x720"); yield from rwait(1.5)
+                        break
+    finally:
+        g.set_town_hour(h_was); quiet(False)
+    res["failed"] = failed
+    step_result("float30v", not failed, **res)
+
+STEPS["float30v"] = step_float30v
 STEPS.update({"shimmer29": step_shimmer29, "shimmer29v": step_shimmer29v,
               "thatch26": with_shimmer29_off(step_thatch26), "thatch27": with_shimmer29_off(step_thatch27),
               "dist16": with_shimmer29_off(step_dist16, thatch_far27_off=True)})
