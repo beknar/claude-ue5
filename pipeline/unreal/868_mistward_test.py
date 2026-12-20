@@ -13089,7 +13089,8 @@ def step_warlock30():
     - play: the Warrior, then the Warlock, draws her Sword and swings three times (start_attack_with); every tick of each clip, the
       blade's tip (the mesh's frame in weapon_frames.json: the origin plus the blade along x) in her frame: its reach forward of her and
       the montage position of its fastest move; her right palm within 3 cm of the blade's line;
-    - each of her three clips played, each one's reach within 10 % of the Warrior's same clip and its fastest move within 10 % of the
+    - each of her three clips played, each one's reach (her palm forward of her shoulder over her arm's length) within 10 % of the
+      Warrior's same clip and its fastest move within 10 % of the
       clip's length of the Warrior's;
     - pictures at each clip's hit time from her side (time held at 0.02): mw_<TAG>_warlock30_<hero>_<n>_side.
     Put back in a finally: the time dilation 1, quiet off"""
@@ -13130,8 +13131,14 @@ def step_warlock30():
             skel = body.get_editor_property("skeletal_mesh_asset").get_editor_property("skeleton"); ref = APE.get_reference_pose(skel)
             h_ = APE.get_bone_pose(ref, "hand_r", SP); lo = APE.get_bone_pose(ref, "lowerarm_r", SP)
             palm_local = h_.inverse_transform_location(h_.translation + (h_.translation - lo.translation).normal() * 6.5 + V(0, 0, -2.5))
-            wi = widx(g, "Sword")
-            if wi < 0: H["error"] = "no Sword"; continue
+            up_ = APE.get_bone_pose(ref, "upperarm_r", SP)
+            arm_len = (lo.translation - up_.translation).length() + (h_.translation - lo.translation).length() + 6.5
+            H["arm_len_cm"] = round(arm_len, 1)
+            # (her sword is the weapon on the Warrior's Attack_01 clips: the Warrior's is named "Dagger" in the castle, the Warlock's
+            # "Sword")
+            wi = next((k for k, d in enumerate(g.get_editor_property("weapons")) if any(a and "Attack_01" in a.get_name() for a in d.attacks)), -1)
+            if wi < 0: H["error"] = "no weapon on the Attack_01 clips"; continue
+            H["weapon"] = str(g.get_editor_property("weapons")[wi].name)
             wd = g.get_editor_property("weapons")[wi]; atk = list(wd.attacks); hits = [float(x) for x in wd.hit_times]
             H["attacks"] = [a.get_name() for a in atk]
             lens = {round(a.get_play_length(), 2): k for k, a in enumerate(atk)}
@@ -13140,7 +13147,7 @@ def step_warlock30():
             if not fr: H["error"] = "no drawn mesh or no frame for it"; continue
             H["mesh"] = fr["mesh"]; reach_len = fr["blade_len"] + fr["grip_from_guard"]
             for k in range(3):
-                sw = {"reach": 0.0, "fast": [0.0, None], "palm_r": 0.0, "ticks": 0}
+                sw = {"reach": 0.0, "palm_reach": 0.0, "fast": [0.0, None], "palm_r": 0.0, "ticks": 0}
                 t0 = time.time(); c.start_attack_with(wi); clip = None; mt = None; prev = None; shot_done = False
                 while time.time() - t0 < 6.0:
                     yield
@@ -13162,7 +13169,9 @@ def step_warlock30():
                         if v_ > sw["fast"][0]: sw["fast"] = [round(v_, 1), round(pos, 3)]
                     prev = (pos, tip)
                     bt = body.get_socket_transform("hand_r", unreal.RelativeTransformSpace.RTS_WORLD)
-                    d = bt.transform_location(palm_local) - o; sw["palm_r"] = max(sw["palm_r"], round((d - x * d.dot(x)).length(), 2))
+                    pw = bt.transform_location(palm_local); d = pw - o; sw["palm_r"] = max(sw["palm_r"], round((d - x * d.dot(x)).length(), 2))
+                    sh = at.inverse_transform_location(body.get_socket_location("upperarm_r"))
+                    sw["palm_reach"] = max(sw["palm_reach"], round((at.inverse_transform_location(pw).x - sh.x) / arm_len, 3))
                     sw["ticks"] += 1
                     if clip is not None and clip < len(hits) and not shot_done and pos >= hits[clip]:
                         GS.set_global_time_dilation(G["w"], 0.02); yw = G["pawn"].get_actor_rotation().yaw
@@ -13185,9 +13194,11 @@ def step_warlock30():
     a, b = by_clip("Warrior"), by_clip("Warlock"); cmp = {}
     for k in range(3):
         if k in a and k in b:
-            ra, rb = a[k]["reach"], b[k]["reach"]; L = b[k]["length"] or 1.0
+            # (the reach compared by her palm forward of her shoulder as a share of her arm's length: the two swords' meshes differ
+            # (the tip's reach is kept beside it) and the Warlock's arms are longer (860))
+            ra, rb = a[k]["palm_reach"], b[k]["palm_reach"]; L = b[k]["length"] or 1.0
             fa, fb = a[k]["fast"][1], b[k]["fast"][1]
-            cmp[k] = {"reach": [ra, rb], "reach_ratio": round(rb / ra, 3) if ra > 0 else None, "fast": [fa, fb],
+            cmp[k] = {"palm_reach": [ra, rb], "reach_ratio": round(rb / ra, 3) if ra > 0 else None, "tip_reach": [a[k]["reach"], b[k]["reach"]], "fast": [fa, fb],
                       "fast_off_share": round(abs(fa - fb) / L, 3) if fa is not None and fb is not None else None}
     res["compare"] = cmp
     conds = {"no_error": "error" not in res and not any(v.get("error") for v in res["heroes"].values()),
