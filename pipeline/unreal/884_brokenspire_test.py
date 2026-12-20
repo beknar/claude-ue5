@@ -29180,6 +29180,140 @@ def step_shimmer30v():
     yield from shimmer30_run("shimmer30v", "Vel Morrath", 22.0, prefer)
 
 STEPS.update({"shimmer30": step_shimmer30, "shimmer30v": step_shimmer30v})
+
+
+def burst30(tag_, cam, yaw, pitch=-4.0, roi=(0.04, 0.08, 0.96, 0.9), frames=60, warm=24, keep=True):
+    """list 30's burst (StartBurst30) from a camera of its own, still; {} with the BURST30_KEYS, or {"fail": why}"""
+    g = G["gen"]
+    if not g.start_burst30(cam, unreal.Rotator(roll=0, pitch=pitch, yaw=yaw), 60.0, 0.0, frames, warm, roi[0], roi[1], roi[2], roi[3], SHOTS if keep else "", f"bs_{TAG}_{tag_}"):
+        return {"fail": str(g.get_burst30())}
+    t0 = time.time(); r_ = ""
+    while time.time() - t0 < 150:
+        yield from rwait(0.25)
+        r_ = str(G["gen"].get_burst30())
+        if not r_.startswith("running"): break
+    else:
+        G["gen"].stop_burst30(); return {"fail": "timeout"}
+    q = r_.split("|")
+    if q[0] != "done": return {"fail": r_}
+    if keep: R.setdefault("shots", []).extend([f"bs_{TAG}_{tag_}_{x}.png" for x in ("max", "map")])
+    for x in ("first", "median") + (() if keep else ("max", "map")):
+        try: os.remove(os.path.join(SHOTS, f"bs_{TAG}_{tag_}_{x}.png"))
+        except OSError: pass
+    return {k: (int(v) if k in ("frames", "w", "h") else float(v)) for k, v in zip(BURST30_KEYS, q[1:])}
+
+
+def shimmer30_survey(name, city, hour_h, ups=(None, 5), cfgs=(("default", {}), ("off", {"rd.Shimmer29": 0})), nb=10, dists=(2500.0, 4500.0)):
+    """list 30's survey: where the sparkle is. The city built Immersive at hour_h in clear weather, the clock held, the people hidden; up to nb
+    buildings with lights inside (GetShimmerBlds29), each seen from its door's side at each of dists, 2.5 m up (her camera's height) and
+    turned to the building's middle, the whole picture's box; a burst of 60 still frames under the game's own exposure (StartBurst30) in each
+    upscaler of ups (None: as set; rd.Upscaler <n> for the session) and each setting of cfgs. Recorded, each view's spark and speck shares over
+    its dark pixels; the pictures of the frames' maximum and the map of where pixels sparked kept"""
+    g = G["gen"]; res = {"city": city, "hour": hour_h, "views": [], "failed": []}; quiet(True); h0 = g.get_town_hour(); T0 = time.time()
+    def cvi(n):
+        try: return unreal.SystemLibrary.get_console_variable_int_value(n)
+        except Exception: return None
+    up0 = None
+    try: up0 = str(g.get_upscaler31())
+    except Exception: pass
+    res["upscaler_before"] = up0
+    hide0, st0, ts0, sh0 = cvi("rd.Hide25"), cvi("rd.Structures17"), unreal.SystemLibrary.get_console_variable_float_value("rd.TimeSpeed"), cvi("rd.Shimmer29")
+    try:
+        if city == "Brokenspire": yield from in_brokenspire25(res)
+        elif city == "Vel Morrath": yield from to_vel_morrath()
+        else: yield from to_town(city)
+        refresh(); g = G["gen"]
+        cv25("rd.Structures17 0"); cv25("rd.Hide25 7"); cv25("rd.TimeSpeed 0")
+        if st0 != 0:
+            for k in range(4):
+                try: ok_ = bool(G["gen"].rebuild_here23())
+                except Exception: ok_ = False
+                yield from rwait(3.0); refresh()
+                if ok_: break
+            t1 = time.time()
+            while time.time() - t1 < 240:
+                refresh(); S_ = section()
+                if S_ is not None and not S_.is_building() and not G["gen"].is_cover_up16(): break
+                yield from rwait(0.5)
+        G["gen"].set_town_hour(hour_h); cv25("rd.Weather clear"); yield from rwait(4.0)
+        G["pawn"].set_actor_hidden_in_game(True); cv25("DisableAllScreenMessages")
+        try:
+            h_ = G["pc"].get_hud()
+            if h_: h_.set_editor_property("show_hud", False)
+        except Exception: pass
+        S_ = section(); W = {b["i"]: b for b in bld_walls26()}
+        L = [w for w in shimmer_blds29() if w["lights"] > 0 and w["state"] == 0 and not w["boarded"] and w["i"] in W]
+        L.sort(key=lambda w: -w["lights"])
+        res["lit_buildings"] = len(L)
+        views = []
+        for w in L:
+            if len(views) >= nb * len(dists): break
+            b = W[w["i"]]; nx, ny = b["n"]
+            for d in dists:
+                for lat in (0.0, 400.0, -400.0, 900.0, -900.0):
+                    cam = V(b["door"].x + nx * d - ny * lat, b["door"].y + ny * d + nx * lat, b["c"].z + 250.0)
+                    if S_.town_building_at(cam) >= 0: continue
+                    h = hit_of24(cam, V(b["c"].x, b["c"].y, b["c"].z + 250.0))
+                    if not h: continue
+                    if h[3].distance_to(V(b["c"].x, b["c"].y, h[3].z)) > max(b["hx"], b["hy"]) + 400.0: continue          # (something stands before it)
+                    views.append({"bld": b["i"], "style": w["style"], "kind": w["kind"], "lights": w["lights"], "d": d, "lat": lat, "cam": cam,
+                                  "yaw": math.degrees(math.atan2(b["c"].y - cam.y, b["c"].x - cam.x))})
+                    break
+        res["views_found"] = len(views)
+        for ui, u in enumerate(ups):
+            if u is not None: cv25(f"rd.Upscaler {u}"); yield from rwait(3.0)
+            for vi, v in enumerate(views):
+                put(V(v["cam"].x, v["cam"].y, 0), z=v["cam"].z - 250.0); stop21()
+                for cn, cv in cfgs:
+                    cv25(f"rd.Shimmer29 {sh0 if sh0 is not None else 1}")
+                    for k_, x_ in cv.items(): cv25(f"{k_} {x_}")
+                    yield from rwait(2.5)
+                    r = yield from burst30(f"{name}_u{u if u is not None else 'x'}_{vi}_{cn}", v["cam"], v["yaw"], keep=True)
+                    row = {"view": vi, "up": u, "setting": cn, "bld": v["bld"], "style": v["style"], "kind": v["kind"], "lights": v["lights"], "d": v["d"]}
+                    row.update(r); res["views"].append(row)
+        res["hour_end"] = G["gen"].get_town_hour()
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        try: G["gen"].stop_burst30()
+        except Exception: pass
+        cv25(f"rd.Shimmer29 {sh0 if sh0 is not None else 1}")
+        cv25(f"rd.TimeSpeed {ts0 if ts0 is not None else 1.0}"); cv25(f"rd.Hide25 {hide0 or 0}")
+        if st0 is not None: cv25(f"rd.Structures17 {st0}")
+        if up0:
+            try: cv25(f"rd.Upscaler {int(str(up0).split('|')[0])}")
+            except Exception: pass
+        cv25("rd.Weather auto"); cv25("EnableAllScreenMessages")
+        try: G["gen"].set_town_hour(h0); G["pawn"].set_actor_hidden_in_game(False)
+        except Exception: pass
+        try:
+            h_ = G["pc"].get_hud()
+            if h_: h_.set_editor_property("show_hud", True)
+        except Exception: pass
+        quiet(False)
+    res["secs"] = round(time.time() - T0, 1)
+    # the summary: by upscaler and setting, the mean and the worst views
+    sm = {}
+    for r in res["views"]:
+        if "fail" in r: continue
+        k = f"u{r['up']}_{r['setting']}"; sm.setdefault(k, []).append(r)
+    res["summary"] = {k: {"n": len(v), "spark_dark": round(sum(x["spark_dark"] for x in v) / len(v), 6), "speck_dark": round(sum(x["speck_dark"] for x in v) / len(v), 6),
+                          "noise_dark": round(sum(x["noise_dark"] for x in v) / len(v), 4), "luma": round(sum(x["luma"] for x in v) / len(v), 2),
+                          "worst": sorted(((round(x["spark_dark"], 6), x["view"]) for x in v), reverse=True)[:4]} for k, v in sm.items()}
+    res["failed"] = (["error"] if "error" in res else []) + ([] if res["views"] else ["no views"])
+    step_result(name, not res["failed"], **res)
+
+
+def step_shimmer30s():
+    """the survey in Brokenspire at 22:00"""
+    yield from shimmer30_survey("shimmer30s", "Brokenspire", 22.0)
+
+def step_shimmer30sv():
+    """the survey in Vel Morrath at 22:00"""
+    yield from shimmer30_survey("shimmer30sv", "Vel Morrath", 22.0)
+
+STEPS.update({"shimmer30s": step_shimmer30s, "shimmer30sv": step_shimmer30sv})
 STEPS.update({"shimmer29": step_shimmer29, "shimmer29v": step_shimmer29v,
               "thatch26": with_shimmer29_off(step_thatch26), "thatch27": with_shimmer29_off(step_thatch27),
               "dist16": with_shimmer29_off(step_dist16, thatch_far27_off=True)})
