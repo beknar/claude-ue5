@@ -79,3 +79,9 @@ The user's list of 2026-12-17 (`docs/improvements29.txt`, its plan `docs/improve
 - **What the graph still lists** (127 to 168 groups a city): torches, pot racks and fish nets on walls whose boxes stand more than 5 cm off
   the wall's, and some sacks and crates 2 to 3 m up (`TODO.md`).
 
+## The list of 2026-12-19: the sparkle under DLSS Ultra Performance (PR 7)
+
+- **Its cause is the town's** ([brokenspire.md](brokenspire.md#the-list-of-2026-12-19-the-sparkle-under-dlss-ultra-performance-pr-7)): DLSS Ultra Performance's default preset L; `rd.Shimmer30` draws it with preset M.
+- **Measured** (`884 shimmer30v -Light`, round s30q): 88 buildings lit inside at 22:00, the holy style. Off 0.0043 of the dark pixel-frames, the two off passes agreeing within 1.02; on, the median view 0.58 of off and the worst 0.87; 17.7 and 16.9 frames a second on against 16.4 and 16.8 off.
+- **The step went on in Brokenspire twice before** (s30n, s30o): the Brokenspire step's cleanup puts the upscaler back, which builds the town again by a save and a load, and the trip to Vel Morrath was made while that load was under way. The trip waits for the town to settle now, and the survey fails out of its city (its record's `town_state`).
+
