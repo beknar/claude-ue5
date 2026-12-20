@@ -7,13 +7,23 @@ hero's mesh.glb and her clips, one glTF each, from the game) and writes one page
   - a choice of hero, her clips by kind (locomotion, combat, spells and casts, the rider's, swimming, the rest) with the one
     before and after, whole loops of the chosen clip, pause, speed, a slider that scrubs it, rewind, and a camera to drag; her
     real size (the game's, in metres), the floor and the camera kept with her pelvis.
-One file, so it opens from the disk; three.js is loaded from cdn.jsdelivr.net.
-Python: hero_viewer.py <922's export dir> <out.html> [--heroes Warrior,Mage,...]"""
-import argparse, base64, json, os, re, struct
+The user's of 2026-12-19 (the shipping game's heroes, every animation they use, a slider that slows the action or slides
+anywhere in it, the weapon shown with an animation that uses one): with 922's --cooked and --weapons export,
+  - the weapons each clip attacks with (922's weapons.json), the one chosen held as the game holds it: its mesh on her hand bone
+    by the game's grip, its off-hand mesh (a shield) on the off-hand bone, a flail's links and head hung straight on from the
+    haft's tip (the game's rd.Flail29 0 look: the swinging chain is the game's physics, not a clip's);
+  - a speed slider (0.05x to 2x) beside the slider that scrubs, and a frame's step either way;
+  - window.__heroview.check(): 922's check.json measured in the page (where the weapon's origin and far corner stand at a
+    blow's hit time against where the game puts them), in cm.
+An out path ending in .html is one file that opens from the disk (every GLB in it as base64); any other out path is a folder
+for a server (index.html, heroes/<id>.glb, weapons/<name>.glb: hero_viewer_serve.py). three.js is loaded from cdn.jsdelivr.net.
+Python: hero_viewer.py <922's export dir> <out.html | out dir> [--heroes Warrior,Mage,...]"""
+import argparse, base64, json, os, re, shutil, struct
 ap = argparse.ArgumentParser()
 ap.add_argument("src"); ap.add_argument("out")
 ap.add_argument("--heroes", default="Warrior,Mage,Warlock,Rogue,MartialArtist,Summoner")
 A = ap.parse_args()
+ONE_FILE = A.out.lower().endswith(".html")
 TITLES = {"Warrior": "Warrior", "Mage": "Mage", "Warlock": "Warlock", "Rogue": "Rogue", "MartialArtist": "Martial Artist", "Summoner": "Summoner"}
 NC = {"SCALAR": 1, "VEC3": 3, "VEC4": 4}
 
@@ -45,6 +55,64 @@ def write_glb(J, B):
             + struct.pack("<II", B_len, 0x004E4942) + B)
 
 
+IMG_MAX = 1024                                    # (a weapon's pictures at most this wide: the packs' 4K ones made 1.8 GB)
+PAINT = json.load(open(os.path.join(A.src, "weapons", "_paint.json"), encoding="utf-8")) if os.path.exists(os.path.join(A.src, "weapons", "_paint.json")) else {}
+TEX_JPG = {}
+
+
+def hdr_to_jpg(name):
+    """922's texture (the engine's export of its top mip: Radiance RGBE, flat, linear) as an sRGB JPEG at IMG_MAX"""
+    if name in TEX_JPG: return TEX_JPG[name]
+    import io, numpy as np
+    from PIL import Image
+    raw = open(os.path.join(A.src, "weapons", "_tex", name + ".hdr"), "rb").read()
+    i = raw.index(b"\n\n") + 2; j = raw.index(b"\n", i); d = raw[i:j].split(); h, w = int(d[1]), int(d[3])
+    assert len(raw) - j - 1 == w * h * 4, f"{name}: a run-length coded HDR (not read)"
+    a = np.frombuffer(raw[j + 1:j + 1 + w * h * 4], np.uint8).reshape(h, w, 4).astype(np.float32)
+    lin = np.clip(a[..., :3] * np.ldexp(1.0, a[..., 3].astype(np.int32) - 136)[..., None], 0, 1)
+    srgb = np.where(lin <= 0.0031308, lin * 12.92, 1.055 * np.power(lin, 1 / 2.4) - 0.055)
+    im = Image.fromarray((srgb * 255 + 0.5).astype(np.uint8))
+    if max(im.size) > IMG_MAX: im = im.resize((IMG_MAX, IMG_MAX * im.size[1] // im.size[0]), Image.LANCZOS)
+    b = io.BytesIO(); im.save(b, "JPEG", quality=88); TEX_JPG[name] = b.getvalue()
+    return TEX_JPG[name]
+
+
+def weapon_glb(stem):
+    """a weapon's GLB for the page: its pictures shrunk to IMG_MAX (JPEG unless they have alpha), and, where 922 found no
+    picture in it (_paint.json), each material's base colour put on it by name: its texture, or its colour"""
+    import io
+    from PIL import Image
+    J, B = read_glb(os.path.join(A.src, "weapons", stem + ".glb"))
+    views = [bytearray(B[v.get("byteOffset", 0):v.get("byteOffset", 0) + v["byteLength"]]) for v in J.get("bufferViews", [])]
+    for img in J.get("images", []):
+        if "bufferView" not in img: continue
+        im = Image.open(io.BytesIO(bytes(views[img["bufferView"]])))
+        if max(im.size) <= IMG_MAX and len(views[img["bufferView"]]) < 1_500_000: continue
+        if max(im.size) > IMG_MAX: im = im.resize((IMG_MAX, max(1, IMG_MAX * im.size[1] // im.size[0])) if im.size[0] >= im.size[1]
+                                                 else (max(1, IMG_MAX * im.size[0] // im.size[1]), IMG_MAX), Image.LANCZOS)
+        b = io.BytesIO()
+        if im.mode in ("RGBA", "LA") and im.getchannel("A").getextrema()[0] < 255: im.save(b, "PNG", optimize=True); img["mimeType"] = "image/png"
+        else: im.convert("RGB").save(b, "JPEG", quality=88); img["mimeType"] = "image/jpeg"
+        views[img["bufferView"]] = bytearray(b.getvalue())
+    for key, p in (PAINT.get(stem) or {}).items():
+        for m in J.get("materials", []):
+            if m.get("name") not in (key, p.get("slot")): continue
+            pbr = m.setdefault("pbrMetallicRoughness", {})
+            if "color" in p: pbr["baseColorFactor"] = p["color"] + [1.0]
+            elif "tex" in p:
+                views.append(bytearray(hdr_to_jpg(p["tex"]))); J.setdefault("bufferViews", []).append({"buffer": 0, "byteLength": 0})
+                J.setdefault("images", []).append({"bufferView": len(views) - 1, "mimeType": "image/jpeg", "name": p["tex"]})
+                J.setdefault("samplers", [{"magFilter": 9729, "minFilter": 9987, "wrapS": 10497, "wrapT": 10497}])
+                J.setdefault("textures", []).append({"source": len(J["images"]) - 1, "sampler": 0})
+                pbr["baseColorTexture"] = {"index": len(J["textures"]) - 1}; pbr.pop("baseColorFactor", None)
+    out = bytearray()
+    for v, data in zip(J.get("bufferViews", []), views):
+        out += b"\0" * ((4 - len(out) % 4) % 4); v["byteOffset"] = len(out); v["byteLength"] = len(data); out += data
+    if J.get("buffers"): J["buffers"][0]["byteLength"] = len(out)
+    elif out: J["buffers"] = [{"byteLength": len(out)}]
+    return write_glb(J, bytes(out))
+
+
 def kind(c):
     f, n = c.get("folder", ""), c["name"].lower()
     if "/Swim/" in f: return "Swimming"
@@ -66,7 +134,8 @@ def shown(name, rig):
     return (s[:1].upper() + s[1:]) or name
 
 
-HEROES = []
+HEROES, WEAPON_FILES = [], set()
+ROOT_BONE = "root"
 for hero in [h for h in A.heroes.split(",") if h]:
     d = os.path.join(A.src, hero)
     meta = json.load(open(os.path.join(d, "clips.json"), encoding="utf-8"))
@@ -75,7 +144,7 @@ for hero in [h for h in A.heroes.split(",") if h]:
     names = {nd.get("name"): i for i, nd in enumerate(J["nodes"]) if nd.get("name")}
     J.setdefault("animations", [])
     if not J.get("buffers"): J["buffers"] = [{"byteLength": 0}]
-    clips, kept, folded, missing = [], 0, 0, set()
+    clips, kept, folded, missing, locked = [], 0, 0, set(), 0
     used = set()
     for c in meta["clips"]:
         p = os.path.join(d, "clips", c.get("file", c["name"]) + ".glb")
@@ -90,6 +159,8 @@ for hero in [h for h in A.heroes.split(",") if h]:
         for ch in an["channels"]:
             tn = CJ["nodes"][ch["target"]["node"]].get("name")
             if tn not in names: missing.add(tn); continue
+            # (a clip the game plays with its root held (922's root_lock: Force Root Lock or root motion): the root at its rest)
+            if c.get("root_lock") and tn == ROOT_BONE: locked += 1; continue
             s = an["samplers"][ch["sampler"]]
             t = [v[0] for v in accessor(CJ, CB, s["input"])]; vals = accessor(CJ, CB, s["output"])
             if not t: continue
@@ -112,12 +183,32 @@ for hero in [h for h in A.heroes.split(",") if h]:
         clips.append({"name": label, "kind": kind(c), "length": c["length"], "asset": c["asset"]})
     J["buffers"][0]["byteLength"] = len(B)
     glb = write_glb(J, bytes(B))
+    # (her weapons: one entry per distinct weapon (a found sword fitted the same way on every map is one), each clip's list of
+    # the weapons that attack with it, held ones (a mesh) first)
+    weapons, seen = [], {}
+    wpath = os.path.join(d, "weapons.json")
+    for w in (json.load(open(wpath, encoding="utf-8"))["weapons"] if os.path.exists(wpath) else []):
+        key = json.dumps({k: w.get(k) for k in ("name", "mesh", "bone", "grip", "off", "flail", "attacks")}, sort_keys=True)
+        if key in seen: continue
+        seen[key] = len(weapons)
+        weapons.append({k: w.get(k) for k in ("name", "label", "type", "source", "spell", "scroll", "damage_type", "mesh", "bone", "grip", "off", "flail", "attacks")})
+    for c in clips:
+        c["weapons"] = sorted((i for i, w in enumerate(weapons) if c["asset"] in (w["attacks"] or [])),
+                              key=lambda i: (not weapons[i]["mesh"], weapons[i]["source"] != "start", i))
+    files = set()
+    for w in weapons:
+        for f in (w["mesh"], (w.get("off") or {}).get("mesh"), (w.get("flail") or {}).get("head"), (w.get("flail") or {}).get("link")):
+            if f: files.add(f)
+    WEAPON_FILES.update(files)
+    cpath = os.path.join(d, "check.json")
+    checks = json.load(open(cpath, encoding="utf-8")) if os.path.exists(cpath) else []
     clips.sort(key=lambda x: (ORDER.index(x["kind"]), x["name"].lower()))
-    HEROES.append({"id": hero, "title": TITLES.get(hero, hero), "clips": clips, "b64": base64.b64encode(glb).decode("ascii")})
-    print(f"hero {hero}: {len(clips)} clips, {kept} channels kept, {folded} folded to one key, {len(glb) / 1e6:.1f} MB"
+    HEROES.append({"id": hero, "title": TITLES.get(hero, hero), "clips": clips, "weapons": weapons, "checks": checks, "glb": glb})
+    print(f"hero {hero}: {len(clips)} clips ({sum(1 for c in clips if c['weapons'])} with a weapon), {len(weapons)} weapons, "
+          f"{kept} channels kept, {folded} folded to one key, {locked} root channels held, {len(glb) / 1e6:.1f} MB"
           + (f", bones not on the mesh: {sorted(missing)[:6]}" if missing else ""))
 
-META = [{"id": h["id"], "title": h["title"], "clips": h["clips"]} for h in HEROES]
+META = [{"id": h["id"], "title": h["title"], "clips": h["clips"], "weapons": h["weapons"], "checks": h["checks"]} for h in HEROES]
 PAGE = r"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hero animations</title>
@@ -125,35 +216,41 @@ PAGE = r"""<!doctype html>
   html, body { margin: 0; height: 100%; background: #14171c; color: #e8e6e1; font: 14px/1.4 system-ui, "Segoe UI", sans-serif; overflow: hidden; }
   canvas { display: block; }
   #top { position: fixed; left: 16px; top: 14px; right: 16px; display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
-  #top label { color: #a7adb8; }
-  #cap { position: fixed; left: 16px; top: 64px; }
+  #top label, #keys label { color: #a7adb8; display: flex; gap: 8px; align-items: center; }
+  #cap { position: fixed; left: 16px; top: 64px; max-width: min(46vw, 520px); }
   #cap b { display: block; font-size: 22px; font-weight: 600; }
-  #cap span { color: #a7adb8; }
+  #cap span { color: #a7adb8; display: block; }
   #bar { position: fixed; left: 0; right: 0; bottom: 0; padding: 18px 12px 10px; background: linear-gradient(transparent, rgba(10, 12, 15, .9) 45%); }
-  #scrub { display: flex; gap: 12px; align-items: center; max-width: 860px; margin: 0 auto 10px; }
+  #scrub { display: flex; gap: 12px; align-items: center; max-width: 920px; margin: 0 auto 10px; }
   #seek { flex: 1; min-width: 0; height: 22px; accent-color: #c8553d; cursor: pointer; }
+  #speed { width: 180px; accent-color: #f0b35a; cursor: pointer; }
+  #speedv { min-width: 3.6em; font-variant-numeric: tabular-nums; color: #e8e6e1; }
   #time { color: #a7adb8; font-variant-numeric: tabular-nums; white-space: nowrap; min-width: 9.5em; text-align: right; }
   #keys { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; }
   button, select { font: inherit; color: #e8e6e1; background: #262b33; border: 1px solid #3a414c; border-radius: 6px; padding: 7px 12px; cursor: pointer; }
   button:hover { background: #30363f; }
   button.on { background: #c8553d; border-color: #c8553d; color: #fff; }
-  button:focus-visible, select:focus-visible, #seek:focus-visible { outline: 2px solid #f0b35a; outline-offset: 2px; }
-  #clip { max-width: min(60vw, 420px); }
+  button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid #f0b35a; outline-offset: 2px; }
+  #clip { max-width: min(48vw, 380px); } #weapon { max-width: min(40vw, 300px); }
   #msg { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; color: #a7adb8; pointer-events: none; }
   .sep { width: 1px; height: 22px; background: #3a414c; }
 </style></head><body>
 <div id="top">
   <label>Hero <select id="hero"></select></label>
   <label>Animation <select id="clip"></select></label>
-  <button id="prev" title="The animation before">&larr;</button><button id="next" title="The animation after">&rarr;</button>
+  <button id="prev" title="The animation before (Left arrow)">&larr;</button><button id="next" title="The animation after (Right arrow)">&rarr;</button>
+  <label>Weapon <select id="weapon"></select></label>
 </div>
-<div id="cap"><b id="name">&nbsp;</b><span id="info"></span></div>
+<div id="cap"><b id="name">&nbsp;</b><span id="info"></span><span id="uses"></span></div>
 <div id="msg">Loading ...</div>
 <div id="bar">
   <div id="scrub"><input id="seek" type="range" min="0" max="1000" step="1" value="0" aria-label="Place in the animation"><span id="time">0.00 / 0.00 s</span></div>
   <div id="keys">
-    <button id="rewind" title="Back to the start">Rewind</button><button id="pause">Pause</button>
-    <label>Speed <select id="speed"><option value="0.25">0.25x</option><option value="0.5">0.5x</option><option value="1" selected>1x</option><option value="2">2x</option></select></label>
+    <button id="rewind" title="Back to the start">Rewind</button>
+    <button id="back" title="A frame back (,)">&#9664; Frame</button><button id="pause">Pause</button><button id="fwd" title="A frame on (.)">Frame &#9654;</button>
+    <span class="sep"></span>
+    <label>Speed <input id="speed" type="range" min="0.05" max="2" step="0.05" value="1" aria-label="Speed"><span id="speedv">1.00x</span></label>
+    <button id="s1" title="Back to normal speed">1x</button>
     <span class="sep"></span>
     <button id="all" title="Each animation in turn">Play all</button>
   </div>
@@ -167,7 +264,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
 const HEROES = __META__;
 const $ = id => document.getElementById(id);
-const state = { ready: false, hero: null, clip: null, error: null, frames: 0, clips: 0, height: 0 };
+const state = { ready: false, hero: null, clip: null, weapon: null, error: null, frames: 0, clips: 0, height: 0 };
 window.__heroview = state;
 for (const h of HEROES) { const o = document.createElement('option'); o.value = h.id; o.textContent = h.title; $('hero').append(o); }
 
@@ -178,7 +275,7 @@ renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.A
 document.body.prepend(renderer.domElement);
 const scene = new THREE.Scene(); scene.background = new THREE.Color(0x14171c); scene.fog = new THREE.Fog(0x14171c, 9, 24);
 const camera = new THREE.PerspectiveCamera(35, innerWidth / innerHeight, 0.05, 100);
-const controls = new OrbitControls(camera, renderer.domElement); controls.enableDamping = true; controls.minDistance = 1.2; controls.maxDistance = 12;
+const controls = new OrbitControls(camera, renderer.domElement); controls.enableDamping = true; controls.minDistance = 0.6; controls.maxDistance = 12;
 controls.maxPolarAngle = Math.PI * 0.495;
 scene.add(new THREE.HemisphereLight(0xdfe6f2, 0x30343c, 1.5));
 const sun = new THREE.DirectionalLight(0xfff1dc, 2.6); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
@@ -192,23 +289,42 @@ const tex = new THREE.CanvasTexture(tile); tex.wrapS = tex.wrapT = THREE.RepeatW
 const floor = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.95 }));
 floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
 
-const loaded = {};                                                       // (each hero parsed once, when first chosen)
-let H = null, model = null, mixer = null, acts = {}, list = [], idx = 0, T = 0, paused = false, playAll = false, scrubbing = false, pelvis = null;
-function bytes(id) {
-  const s = atob($('glb-' + id).textContent.trim()), a = new Uint8Array(s.length);
-  for (let i = 0; i < s.length; i++) a[i] = s.charCodeAt(i);
-  return a.buffer;
+// (a GLB from the page (one file) or the server (a folder))
+async function bufferOf(kind, name) {
+  const el = $('glb-' + kind + '-' + name);
+  if (el) { const s = atob(el.textContent.trim()), a = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); return a.buffer; }
+  const r = await fetch(kind + '/' + encodeURIComponent(name) + '.glb'); if (!r.ok) throw new Error(kind + '/' + name + '.glb: ' + r.status);
+  return r.arrayBuffer();
 }
+const parse = buf => new Promise((ok, no) => new GLTFLoader().parse(buf, '', ok, no));
+
+// (Unreal's axes and cm to glTF's: the exporter's own (x, z, y), its 0.01, and the quaternion's (-x, -z, -y, w))
+const ueT = t => new THREE.Vector3(t[0] * 0.01, t[2] * 0.01, t[1] * 0.01);
+const ueQ = q => new THREE.Quaternion(-q[0], -q[2], -q[1], q[3]);
+const ueS = s => new THREE.Vector3(s[0], s[2], s[1]);
+const meshes = {};                                                      // (each weapon GLB parsed once)
+function weaponMesh(name) {
+  if (!meshes[name]) meshes[name] = bufferOf('weapons', name).then(parse).then(g => {
+    g.scene.traverse(o => { if (o.isMesh) { o.castShadow = true; if (o.material) o.material.metalness = Math.min(o.material.metalness, 0.6); } });
+    return g.scene;
+  });
+  return meshes[name].then(s => s.clone(true));
+}
+
+const loaded = {};                                                       // (each hero parsed once, when first chosen)
+let H = null, META = null, model = null, mixer = null, acts = {}, list = [], idx = 0, T = 0, paused = false, playAll = false, scrubbing = false, pelvis = null;
+let held = [], heldFor = '', wantWeapon = '';
 function fillClips() {
   const sel = $('clip'); sel.innerHTML = '';
   let group = null, k = '';
   list.forEach((c, i) => {
     if (c.kind !== k) { group = document.createElement('optgroup'); group.label = c.kind; sel.append(group); k = c.kind; }
-    const o = document.createElement('option'); o.value = i; o.textContent = c.name; group.append(o);
+    const o = document.createElement('option'); o.value = i; o.textContent = c.name + (c.weapons.some(w => META.weapons[w].mesh) ? '  \u2694' : ''); group.append(o);
   });
 }
 function pickHero(id) {
   const meta = HEROES.find(h => h.id === id); if (!meta) return;
+  META = meta; wantWeapon = '';
   state.ready = false; $('msg').textContent = 'Loading the ' + meta.title + ' ...'; $('msg').style.display = 'flex';
   const show = gltf => {
     if (H) scene.remove(H.root);
@@ -220,11 +336,11 @@ function pickHero(id) {
     let want = ask && !state.asked ? list.findIndex(c => c.name.toLowerCase().includes(ask)) : -1; state.asked = true;
     if (want < 0) want = list.findIndex(c => /^idle$/i.test(c.name));
     play(want >= 0 ? want : 0);
-    // (the camera from her front right, at her size)
     controls.target.set(0, gltf.height * 0.55, 0); camera.position.set(gltf.height * 1.5, gltf.height * 0.85, gltf.height * 2.3); controls.update();
+    follow.set(0, 0, 0);
   };
   if (loaded[id]) return show(loaded[id]);
-  setTimeout(() => new GLTFLoader().parse(bytes(id), '', gltf => {
+  bufferOf('heroes', id).then(parse).then(gltf => {
     const root = new THREE.Group(), m = gltf.scene; root.add(m);
     m.updateMatrixWorld(true);
     const box = new THREE.Box3().setFromObject(m, true);
@@ -233,24 +349,62 @@ function pickHero(id) {
     const mx = new THREE.AnimationMixer(m), a = {};
     for (const c of gltf.animations) { const x = mx.clipAction(c); x.play(); x.setEffectiveWeight(0); a[c.name] = x; }
     const pel = m.getObjectByName('pelvis') || m;
-    // (her bones and their lowest at rest: each clip is set down so its lowest bone is where hers is at rest (a rider's clip
-    // carries its mount's seat: the camel rider's pelvis is 2 m over its root, and she hung in the air over the floor))
-    // (her body's bones: the root stays on the floor while a rider's clip lifts the rest, and the IK targets are no part of her)
+    // (each clip set down so its lowest body bone is where hers is at rest: a rider's clip carries its mount's seat)
     const bones = []; m.traverse(o => { if (o.isBone && !/^(root|ik_)/i.test(o.name)) bones.push(o); });
     const lowest = () => { m.updateMatrixWorld(true); let y = Infinity; const v = new THREE.Vector3(); for (const b of bones) { b.getWorldPosition(v); y = Math.min(y, v.y); } return y; };
     loaded[id] = { root, model: m, mixer: mx, acts: a, pelvis: pel, height: +(box.max.y - box.min.y).toFixed(3), bones, lowest, rest: lowest(), baseY: m.position.y, ground: {} };
     show(loaded[id]);
-  }, e => { state.error = String(e); $('msg').textContent = 'The model did not load: ' + e; }), 30);
+  }).catch(e => { state.error = String(e); $('msg').textContent = 'The model did not load: ' + e; });
 }
 const dur = () => acts[list[idx].name].getClip().duration;
 let loopsDone = 0;
+
+// ---- the weapon in her hand
+function dropHeld() { for (const g of held) g.parent && g.parent.remove(g); held = []; heldFor = ''; }
+function frameOn(bone, grip) {
+  const g = new THREE.Group(); g.position.copy(ueT(grip.t)); g.quaternion.copy(ueQ(grip.q)); g.scale.copy(ueS(grip.s));
+  const b = model.getObjectByName(bone); if (!b) return null; b.add(g); held.push(g); return g;
+}
+async function hold(wi) {
+  const key = META.id + ':' + wi;
+  if (heldFor === key) return; dropHeld(); heldFor = key; state.weapon = null;
+  if (wi === '' || wi < 0) return;
+  const w = META.weapons[wi]; if (!w || !w.mesh) return;
+  const g = frameOn(w.bone, w.grip); if (!g) { state.error = 'no bone ' + w.bone; return; }
+  g.name = 'weapon'; const m = await weaponMesh(w.mesh); if (heldFor !== key) return; g.add(m);
+  if (w.off && w.off.mesh) { const o = frameOn(w.off.bone, w.off.grip); if (o) { const om = await weaponMesh(w.off.mesh); if (heldFor === key) o.add(om); } }
+  if (w.flail && w.flail.head) {
+    // (the chain straight on from the haft: each link FlailPitch29 cm on from the tip, the head after the last; +X along the way)
+    const tip = new THREE.Vector3(...w.flail.tip), way = tip.clone().normalize(), turn = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(1, 0, 0), way);
+    const q = [turn.x, turn.y, turn.z, turn.w];
+    const put = async (name, d) => { const p = tip.clone().addScaledVector(way, d), n = new THREE.Group(); n.position.copy(ueT([p.x, p.y, p.z])); n.quaternion.copy(ueQ(q)); n.add(await weaponMesh(name)); if (heldFor === key) g.add(n); };
+    for (let i = 0; i < w.flail.links && w.flail.link; i++) await put(w.flail.link, w.flail.pitch * (i + 0.5));
+    await put(w.flail.head, w.flail.pitch * w.flail.links);
+  }
+  state.weapon = w.name; pose();
+}
+function fillWeapons(c) {
+  const sel = $('weapon'); sel.innerHTML = '';
+  const withMesh = c.weapons.filter(i => META.weapons[i].mesh);
+  const none = document.createElement('option'); none.value = ''; none.textContent = withMesh.length ? 'none (bare hands)' : 'none used'; sel.append(none);
+  for (const i of withMesh) { const w = META.weapons[i]; const o = document.createElement('option'); o.value = i;
+    o.textContent = (w.label || w.name) + (w.source === 'start' ? ' (starts with)' : ''); sel.append(o); }
+  sel.disabled = !withMesh.length;
+  // (the weapon chosen last if this clip is used with it, else the first: her own before found ones)
+  const again = withMesh.find(i => (META.weapons[i].label || META.weapons[i].name) === wantWeapon);
+  sel.value = again !== undefined ? String(again) : withMesh.length ? String(withMesh[0]) : '';
+  const others = c.weapons.filter(i => !META.weapons[i].mesh).map(i => META.weapons[i].label || META.weapons[i].name);
+  const names = c.weapons.map(i => META.weapons[i].label || META.weapons[i].name);
+  $('uses').textContent = names.length ? 'Used by ' + names.length + ': ' + [...new Set(names)].slice(0, 6).join(', ') + (new Set(names).size > 6 ? ' ...' : '')
+    : (others.length ? '' : 'No weapon attacks with this animation');
+  hold(sel.value === '' ? '' : +sel.value);
+}
+
 function play(i) {
-  // (a hero with no clip that reached her bones: her model at rest and a word, not a stopped page (PR #53's review))
   if (!list.length) { $('name').textContent = 'No animations'; $('info').textContent = 'none of her clips matched her bones'; state.clip = null; return; }
   idx = (i + list.length) % list.length; T = 0; loopsDone = 0;
   for (const n in acts) acts[n].setEffectiveWeight(0);
   const c = list[idx]; $('clip').value = String(idx); $('name').textContent = c.name;
-  // (set down: the clip's lowest bone over 12 moments against her rest's, once a clip)
   if (H.ground[c.name] === undefined) {
     const a = acts[c.name], d = a.getClip().duration; let low = Infinity;
     model.position.y = H.baseY; a.setEffectiveWeight(1);
@@ -258,8 +412,8 @@ function play(i) {
     a.setEffectiveWeight(0); H.ground[c.name] = H.rest - low;
   }
   model.position.y = H.baseY + H.ground[c.name];
-  $('info').textContent = c.kind + ' · ' + dur().toFixed(2) + ' s · ' + c.asset.split('/').pop();
-  state.clip = c.name; pose();
+  $('info').textContent = c.kind + ' \u00b7 ' + dur().toFixed(2) + ' s \u00b7 ' + c.asset.split('/').pop();
+  state.clip = c.name; fillWeapons(c); pose();
 }
 const follow = new THREE.Vector3();
 function pose() {
@@ -276,35 +430,80 @@ function pose() {
   $('time').textContent = T.toFixed(2) + ' / ' + dur().toFixed(2) + ' s';
 }
 function setPaused(p) { paused = p; $('pause').textContent = p ? 'Play' : 'Pause'; $('pause').classList.toggle('on', p); }
-$('hero').onchange = () => pickHero($('hero').value);
+const step = k => { if (!state.ready || !list.length) return; setPaused(true); T = Math.min(Math.max(0, T + k / 30), dur() - 1e-3); pose(); };
+const setSpeed = v => { $('speed').value = v; $('speedv').textContent = (+v).toFixed(2) + 'x'; };
+$('hero').onchange = () => { dropHeld(); pickHero($('hero').value); };
 $('clip').onchange = () => { playAll = false; $('all').classList.remove('on'); play(+$('clip').value); };
+$('weapon').onchange = () => { const v = $('weapon').value; wantWeapon = v === '' ? '' : (META.weapons[+v].label || META.weapons[+v].name); hold(v === '' ? '' : +v); };
 $('prev').onclick = () => { if (state.ready) play(idx - 1); };
 $('next').onclick = () => { if (state.ready) play(idx + 1); };
 $('pause').onclick = () => setPaused(!paused);
 $('rewind').onclick = () => { T = 0; pose(); };
+$('back').onclick = () => step(-1); $('fwd').onclick = () => step(1);
+$('speed').oninput = () => setSpeed($('speed').value); $('s1').onclick = () => setSpeed(1);
 $('all').onclick = () => { playAll = !playAll; $('all').classList.toggle('on', playAll); if (playAll) { setPaused(false); play(0); } };
 const seek = $('seek');
 seek.addEventListener('pointerdown', () => { scrubbing = true; }); addEventListener('pointerup', () => { scrubbing = false; });
 seek.addEventListener('input', () => { if (!state.ready) return; T = Math.min(dur() - 1e-3, dur() * seek.value / 1000); pose(); });
-addEventListener('keydown', e => { if (e.target.tagName === 'SELECT') return; if (e.key === 'ArrowRight') $('next').click(); if (e.key === 'ArrowLeft') $('prev').click(); if (e.key === ' ') { e.preventDefault(); setPaused(!paused); } });
+addEventListener('keydown', e => { if (e.target.tagName === 'SELECT' || e.target.type === 'range') return;
+  if (e.key === 'ArrowRight') $('next').click(); if (e.key === 'ArrowLeft') $('prev').click(); if (e.key === ',') step(-1); if (e.key === '.') step(1);
+  if (e.key === ' ') { e.preventDefault(); setPaused(!paused); } });
 addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
 const clock = new THREE.Clock();
 renderer.setAnimationLoop(() => {
   const dt = Math.min(clock.getDelta(), 0.1);
   if (state.ready && !paused && !scrubbing && list.length) {
     T += dt * +$('speed').value;
-    // (each animation loops; Play all goes on to the next after two loops, or one of a long one)
     if (T >= dur()) { T -= dur(); loopsDone++; if (playAll && loopsDone >= (dur() > 2.5 ? 1 : 2)) play(idx + 1); }
     pose();
   }
   controls.update(); renderer.render(scene, camera); state.frames++;
 });
+
+// ---- the test: 922's check.json against the page (cm between where the game and the page put the weapon's two points)
+// (a bone where the page has it, in her model's frame, cm: for comparing a clip with the game's pose)
+state.bone = name => { const b = model && model.getObjectByName(name); if (!b) return null; model.updateMatrixWorld(true);
+  const p = model.worldToLocal(b.getWorldPosition(new THREE.Vector3())); return { x: +(p.x * 100).toFixed(2), y: +(p.y * 100).toFixed(2), z: +(p.z * 100).toFixed(2), clip: state.clip, t: +T.toFixed(4) }; };
+state.check = async () => {
+  const out = [], was = paused; setPaused(true);
+  for (const h of HEROES) {
+    if (!h.checks.length) continue;
+    pickHero(h.id); while (!state.ready || state.hero !== h.id) await new Promise(r => setTimeout(r, 50));
+    for (const c of h.checks) {
+      const ci = list.findIndex(x => x.asset === c.clip), wi = META.weapons.findIndex(w => w.name === c.weapon && w.attacks.includes(c.clip) && w.mesh);
+      if (ci < 0 || wi < 0) { out.push({ hero: h.id, weapon: c.weapon, error: ci < 0 ? 'clip not in the page' : 'weapon not in the page' }); continue; }
+      play(ci); await hold(wi); T = c.time; pose();
+      const g = held.find(x => x.name === 'weapon'); g.updateMatrixWorld(true); model.updateMatrixWorld(true);
+      const at = p => model.worldToLocal(g.localToWorld(new THREE.Vector3(...p)));
+      const o = at([0, 0, 0]), f = at(c.far_local);
+      out.push({ hero: h.id, weapon: c.weapon, clip: c.clip.split('/').pop(), t: c.time,
+        origin_cm: +(o.distanceTo(new THREE.Vector3(...c.origin)) * 100).toFixed(2), far_cm: +(f.distanceTo(new THREE.Vector3(...c.far)) * 100).toFixed(2),
+        bones: { root: state.bone('root'), pelvis: state.bone('pelvis'), [c.bone]: state.bone(c.bone) } });
+    }
+  }
+  setPaused(was); state.checked = out; return out;
+};
 const asked = new URLSearchParams(location.search).get('hero');
 const first = HEROES.find(h => asked && h.id.toLowerCase() === asked.toLowerCase()) || HEROES[0];
 $('hero').value = first.id; pickHero(first.id);
 </script></body></html>
 """
-data = "\n".join(f'<script type="application/octet-stream" id="glb-{h["id"]}">{h["b64"]}</script>' for h in HEROES)
-page = PAGE.replace("__META__", json.dumps(META)).replace("__DATA__", data)
-open(A.out, "w", encoding="utf-8", newline="\n").write(page)
-print("hero viewer", A.out, f"{len(page) / 1e6:.1f} MB", {h["id"]: len(h["clips"]) for h in HEROES})
+if ONE_FILE:
+    data = "\n".join([f'<script type="application/octet-stream" id="glb-heroes-{h["id"]}">{base64.b64encode(h["glb"]).decode("ascii")}</script>' for h in HEROES]
+                     + [f'<script type="application/octet-stream" id="glb-weapons-{f}">{base64.b64encode(weapon_glb(f)).decode("ascii")}</script>'
+                        for f in sorted(WEAPON_FILES)])
+    page = PAGE.replace("__META__", json.dumps(META)).replace("__DATA__", data)
+    open(A.out, "w", encoding="utf-8", newline="\n").write(page)
+    print("hero viewer", A.out, f"{len(page) / 1e6:.1f} MB", {h["id"]: len(h["clips"]) for h in HEROES})
+else:
+    # (a folder made anew: the page, each hero's merged GLB, the weapons her clips use)
+    for sub in ("heroes", "weapons"):
+        p = os.path.join(A.out, sub)
+        if os.path.isdir(p): shutil.rmtree(p)
+        os.makedirs(p)
+    for h in HEROES: open(os.path.join(A.out, "heroes", h["id"] + ".glb"), "wb").write(h["glb"])
+    for f in sorted(WEAPON_FILES): open(os.path.join(A.out, "weapons", f + ".glb"), "wb").write(weapon_glb(f))
+    page = PAGE.replace("__META__", json.dumps(META)).replace("__DATA__", "")
+    open(os.path.join(A.out, "index.html"), "w", encoding="utf-8", newline="\n").write(page)
+    size = sum(os.path.getsize(os.path.join(r, f)) for r, _, fs in os.walk(A.out) for f in fs)
+    print("hero viewer", A.out, f"{size / 1e6:.1f} MB", {h["id"]: len(h["clips"]) for h in HEROES}, f"{len(WEAPON_FILES)} weapon meshes")
