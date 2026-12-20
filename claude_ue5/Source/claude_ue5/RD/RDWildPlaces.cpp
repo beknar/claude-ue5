@@ -31,7 +31,8 @@ UStaticMeshComponent* ARDDungeonGenerator::LayWildPiece(ARDWildChunk* C, const F
 	if (!C || Ms.Num() == 0) return nullptr;
 	UStaticMesh* M = Ms[R.RandRange(0, Ms.Num() - 1)];
 	const float* Ks = WildPieceScale.Find(FName(*M->GetName()));
-	const float Sc = Scale * (Ks ? *Ks : 1.f);
+	extern float RDHouses30Scale(const ARDDungeonGenerator*, const UStaticMesh*, float);          // (the list of 2026-12-19, PR 5: RDList30c.cpp)
+	const float Sc = RDHouses30Scale(this, M, Scale) * (Ks ? *Ks : 1.f);
 	const float Z = WildGroundZ(FVector(At.X * 100.0, At.Y * 100.0, 0.0));
 	// (the list of 2026-12-03 (the second), PR 1: never laid with a zero or NaN scale or place)
 	if (!RDLaySane23(FVector(At.X * 100.0, At.Y * 100.0, Z - Sink * Sc), FVector(Sc)))

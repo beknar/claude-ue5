@@ -4184,6 +4184,8 @@ public:
 	/** "the house|<chunk x>|<y>|<x>|<y>|<z>|<doors>|<furniture>|<lit>|<floor z>|<what it is>" of every wild house laid, and "door|<x>|<y>|<z>|<open
 	 *  0..1>|<to>" of every door (tests) */
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List10") TArray<FString> GetWildHouseLines() const;
+	/** the list of 2026-12-19, PR 5 (RDList30c.cpp): every laid house piece within RadiusM of (X, Y) m and whether it has its inside */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List30") TArray<FString> GetHouses30Lines(float X, float Y, float RadiusM) const;
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List10") TArray<FString> GetWildTowerLines() const;
 	TArray<FString> WildTowerLines;
 	/** the farmsteads on the map: found as places are (within WildDiscoverM), drawn with wmap_farmstead */

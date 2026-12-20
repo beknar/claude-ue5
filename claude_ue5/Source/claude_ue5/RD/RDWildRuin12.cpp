@@ -665,9 +665,14 @@ void ARDDungeonGenerator::LayWildParts(ARDWildChunk* C, const FRDWildPlace& P, c
 			const float Wyaw = Yaw0 + Yw;
 			// (wild=1: a piece of the places' table laid as the villages lay theirs, by its origin at the table's scale: a house so
 			// laid gets its doors, its inside and its furniture (FitWildHouse))
-			if (RDR12Num(M, TEXT("wild"), 0.f, R) > 0.5f)
+			// (the list of 2026-12-19, PR 5 (RDList30c.cpp): a house of the places' table laid by height is laid so too, at s=1, its
+			// material kept: the scenery's mill, cabin and burnt farmhouse had been shut facades)
+			extern bool RDHouses30Part(const FString&, float);
+			const bool bWild12 = RDR12Num(M, TEXT("wild"), 0.f, R) > 0.5f;
+			const bool bHouse30 = !bWild12 && RDHouses30Part(Pre, Sink);
+			if (bWild12 || bHouse30)
 			{
-				if (UStaticMeshComponent* Pc = LayWildPiece(C, Pre, Wxy, Wyaw, Sm, Sink, bCol, false, R)) { ++Rec.Pieces; Rec.Comps.Add(Pc); Rec.Lifts.Add(-1.f); SeeOnly(Pc); }
+				if (UStaticMeshComponent* Pc = LayWildPiece(C, Pre, Wxy, Wyaw, bHouse30 ? 1.f : Sm, Sink, bCol, false, R)) { ++Rec.Pieces; Rec.Comps.Add(Pc); Rec.Lifts.Add(-1.f); SeeOnly(Pc); if (bHouse30) Dress(Pc); }
 				continue;
 			}
 			if (FxSys)

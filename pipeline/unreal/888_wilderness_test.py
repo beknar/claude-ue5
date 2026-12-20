@@ -18292,6 +18292,114 @@ def step_sway30():
 
 STEPS.update({"float30": step_float30, "sway30": step_sway30})
 
+# ======================================================================================== the list of 2026-12-19, PR 5: the houses
+H30_SCENERY = ("mill_pond", "scorched_farmstead", "trapline_cabin", "charcoal_hearth", "grouse_butts")
+
+def h30_census(x, y, r=90.0):
+    out = []
+    for l in G["gen"].get_houses30_lines(x, y, r):
+        p = str(l).split("|")
+        if p[0] != "piece": continue
+        out.append({"mesh": p[1], "x": float(p[2]), "y": float(p[3]), "z": float(p[4]), "scale": float(p[5]), "inside": p[6] == "1", "doors": int(p[7]),
+                    "door_h": float(p[8]), "floor": float(p[9]), "hx": float(p[10]), "hy": float(p[11]), "yaw": float(p[12]), "sunk": float(p[13])})
+    return out
+
+def h30_set(v):
+    unreal.SystemLibrary.execute_console_command(G["w"], f"rd.Houses30 {v}")
+
+def step_houses30():
+    """the list of 2026-12-19, PR 5 (RD/RDList30c.cpp): "small houses in the forest that are half the scale of the player ... no way to get
+    into the house ... if there is a building in the wilds, it should have a way to get inside and have an interior". At the hermit's hut
+    nearest Brokenspire and at the five scenery kinds that lay a house by height (mill pond, scorched farmstead, trapline cabin, charcoal
+    hearth, grouse butts): every house piece laid there at its table's scale with an inside (its doors, floor, room) and a door she fits
+    through (its leaf at least her capsule's height); she walks in from 3.5 m out by a door F opens, stands in the room on its floor; a
+    picture outside and inside. With rd.Houses30 0 the hut and the cabin laid again, as before: the fault seen (laid small or shut)"""
+    g = G["gen"]; res = {"visits": [], "off": []}; quiet(True)
+    yield from wait_ready(90)
+    hh = G["pawn"].get_component_by_class(unreal.CapsuleComponent).get_scaled_capsule_half_height(); res["her_height_cm"] = round(2 * hh, 1)
+    goals = []
+    for rad in (30000, 80000):
+        hut = sorted([p for p in places_near(0, 0, rad) if p["kind"] == "hermit_hut"], key=lambda p: math.hypot(p["x"], p["y"]))
+        if hut: goals.append(("hermit_hut", hut[0]["name"], hut[0]["x"], hut[0]["y"])); break
+    for kd in H30_SCENERY:
+        f = str(g.find_wild_scenery(kd, 0.0, 0.0, 220.0))
+        if f:
+            sid, cx, cy, yw, nm = f.split("|", 4); goals.append((kd, nm, float(cx), float(cy)))
+        else: res["visits"].append({"kind": kd, "found": False})
+    def visit(kind, name, x, y, walk=True):
+        v = {"kind": kind, "name": name, "at_km": [round(x / 1000.0, 2), round(y / 1000.0, 2)]}
+        g.wild_drop_all(); g.wild_put_her(x - 30.0, y); yield from wait_chunks(30, 50); yield from rwait(2.0)
+        pcs = h30_census(x, y)
+        v["pieces"] = pcs
+        if not walk: return v
+        hs, ds = wild_houses()
+        hs = [h for h in hs if math.hypot(h["x"] / 100.0 - x, h["y"] / 100.0 - y) < 90.0 and h["doors"] > 0]
+        v["houses"] = len(hs)
+        if not hs: return v
+        h = min(hs, key=lambda h: math.hypot(h["x"] / 100.0 - x, h["y"] / 100.0 - y)); v["house"] = {k: h[k] for k in ("of", "doors", "furniture", "lit", "floor")}
+        dd = [d for d in ds if math.hypot(d["x"] - h["x"], d["y"] - h["y"]) < max(h["hx"], h["hy"]) * 1.6]
+        if not dd: v["door"] = None; return v
+        d = min(dd, key=lambda d: math.hypot(d["x"] - h["x"], d["y"] - h["y"]))
+        out = V(d["x"] - h["x"], d["y"] - h["y"], 0); n_ = math.hypot(out.x, out.y) or 1.0; out = V(out.x / n_, out.y / n_, 0)
+        st = V(d["x"] + out.x * 350, d["y"] + out.y * 350, 0); yaw_in = math.degrees(math.atan2(-out.y, -out.x))
+        # (a picture of the house from 8 m out, then from 3.5 m to the door)
+        far = V(d["x"] + out.x * 800, d["y"] + out.y * 800, 0)
+        put(far, yaw=yaw_in, z=g.wild_ground_z(far)); G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-8, yaw=yaw_in)); yield from rwait(1.5)
+        sn = f"houses30_{len(res['visits'])}_{kind}_out"; shot(sn, "1280x720"); v["shot_out"] = sn; yield from rwait(1.5)
+        put(st, yaw=yaw_in, z=g.wild_ground_z(st)); yield from rwait(0.8)
+        v["to_door"] = yield from walk_to(V(d["x"] + out.x * 110, d["y"] + out.y * 110, 0), 8.0, 40.0)
+        yield from rwait(0.3)
+        v["prompt"] = str(g.describe_nearest(G["pawn"].get_actor_location()))
+        v["f"] = str(g.interact_nearest(G["pawn"].get_actor_location())); yield from rwait(1.6)
+        _hs, ds2 = wild_houses(); dn = min(ds2, key=lambda e: math.hypot(e["x"] - d["x"], e["y"] - d["y"])); v["door_open"] = dn["alpha"]
+        r1 = yield from walk_to(V(d["x"] - out.x * 150, d["y"] - out.y * 150, 0), 6.0)
+        r2 = yield from walk_to(V(h["x"], h["y"], 0), 6.0, 90.0)
+        yield from rwait(0.6)
+        q = G["pawn"].get_actor_location()
+        v["walked_in"] = [r1, r2]; v["inside"] = in_house(h, q); v["feet_over_floor_cm"] = round(q.z - hh - h["floor"], 1)
+        G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-20, yaw=yaw_in)); yield from rwait(1.2)
+        sn = f"houses30_{len(res['visits'])}_{kind}_in"; shot(sn, "1280x720"); v["shot_in"] = sn; yield from rwait(1.5)
+        yield from walk_to(V(d["x"] + out.x * 170, d["y"] + out.y * 170, 0), 8.0)
+        return v
+    try:
+        h30_set(1)
+        for kind, name, x, y in goals:
+            v = yield from visit(kind, name, x, y)
+            res["visits"].append(v)
+        # (the fault: with the switch off the hut and the cabin laid again as before)
+        h30_set(0)
+        for kind, name, x, y in goals:
+            if kind in ("hermit_hut", "trapline_cabin"):
+                v = yield from visit(kind, name, x, y, walk=False)
+                res["off"].append(v)
+    finally:
+        h30_set(1)
+        g.wild_drop_all(); g.wild_put_her(0.0, 0.0); yield from wait_chunks(30, 40)
+        quiet(False)
+    conds = {}; shown = {}
+    found = [v for v in res["visits"] if v.get("found", True)]
+    conds["hut_found"] = any(v["kind"] == "hermit_hut" for v in found)
+    conds["scenery_found_3"] = sum(1 for v in found if v["kind"] in H30_SCENERY) >= 3
+    for v in found:
+        k = v["kind"]; pcs = [p for p in v.get("pieces", []) if p["sunk"] < 100]
+        conds[f"{k}_has_house"] = len(pcs) > 0
+        conds[f"{k}_all_inside"] = bool(pcs) and all(p["inside"] and p["doors"] > 0 for p in pcs)
+        conds[f"{k}_door_fits_her"] = bool(pcs) and all(p["door_h"] >= 2 * hh for p in pcs)
+        conds[f"{k}_walked_in"] = bool(v.get("inside")) and abs(v.get("feet_over_floor_cm", 999)) < 15 and v.get("door_open", 0) > 0.95 \
+            and "open the door" in v.get("prompt", "")
+    for v in res["off"]:
+        pcs = [p for p in v.get("pieces", []) if p["sunk"] < 100]
+        on = next((w for w in found if w["kind"] == v["kind"]), {})
+        on_pcs = [p for p in on.get("pieces", []) if p["sunk"] < 100]
+        # (before: the hut laid at 0.6 of its table's scale with no inside, the cabin's house a shut facade)
+        shown[f"{v['kind']}_fault_off"] = bool(pcs) and (any(not p["inside"] for p in pcs) or
+                                                          (on_pcs and min(p["scale"] for p in pcs) < 0.9 * min(p["scale"] for p in on_pcs)))
+    res["shown"] = {k: ("shown" if v_ else "NOT SHOWN") for k, v_ in shown.items()}
+    res["failed"] = [k for k, v_ in conds.items() if not v_]
+    step_result("houses30", not res["failed"], **res)
+
+STEPS["houses30"] = step_houses30
+
 # ======================================================================================== the list of 2026-12-17, PR 13a: lava
 L29_KEYS = ["switch", "world", "rivers", "pools", "river_m", "pool_area", "pools_n", "rivers_n", "ribbons", "tris", "lights", "state", "entries",
             "last_hp", "last_share", "last_type", "burns", "heats", "spared", "turns", "material", "stats"]
