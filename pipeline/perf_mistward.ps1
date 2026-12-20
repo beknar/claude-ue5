@@ -43,10 +43,14 @@
 #   <clock>|<sun elevation>|<sun casting>|<frames>|<sun turns>|<frames held uncached>|<clutter static>/<eligible>" line follows its perf line.
 #   The dusk's A/B: one package, one -PlacesFrom, -Only square:Brokenspire -Hours 7,11,17,18 -Clock, labels ending "dusk29off" / "dusk29on"
 #   with -Dusk29 0 / 1, -NoDoc, then perf_doc.py <performance.md> "List 29: the square at dawn and dusk" <the files>.
+# The list of 2026-12-19 (docs/improvements30.txt, PR 8: RD/RDList30f.cpp): -Cvars "rd.<name>=<value>;..." sets those variables as the
+#   game starts (-RDCvars: any package; in Shipping only rd.*), each read back into a cvars30| line of the file, a mismatch ending the run
+#   (its leg not done); -ExecCmds "<cmd>,<cmd>" the engine's own -ExecCmds (a Development package: the engine's variables).
 param([string]$Out = "", [string]$Label = "BEFORE LIST16 changes", [string[]]$Res = @(), [string]$Py = "python", [switch]$NoDoc,
       [string]$Structures = "", [switch]$WildsOnly, [string]$PlacesFrom = "", [int]$Upscaler = -1, [int]$Crowd = -1,
       [string]$Hide = "", [string]$Only = "", [switch]$NoProfile, [int]$GpuCaptures = -1, [switch]$Trace, [int]$Quality27 = -1,
-      [int]$SquareDynRes = -1, [switch]$Halls, [string[]]$Hours = @(), [switch]$Clock, [int]$Dusk29 = -1, [int]$Dusk29Sun = -1)
+      [int]$SquareDynRes = -1, [switch]$Halls, [string[]]$Hours = @(), [switch]$Clock, [int]$Dusk29 = -1, [int]$Dusk29Sun = -1,
+      [string]$Cvars = "", [string]$ExecCmds = "")
 $repo = Split-Path -Parent $PSScriptRoot
 if (-not $Out) { $Out = "$repo\builds\mistward_castle" } elseif (-not [IO.Path]::IsPathRooted($Out)) { $Out = Join-Path (Get-Location).Path $Out }
 $refTag = "BEFORE_LIST16_changes"
@@ -122,6 +126,9 @@ try {
         if ($Clock) { $mode = @($mode) + @("-RDPerfClock29") }
         if ($Dusk29 -ge 0) { $mode = @($mode) + @("-RDDusk29=$Dusk29") }
         if ($Dusk29Sun -ge 0) { $mode = @($mode) + @("-RDDusk29Sun=$Dusk29Sun") }
+        # (the list of 2026-12-19, PR 8: switches set as the game starts)
+        if ($Cvars) { $mode = @($mode) + @("-RDCvars=`"$($Cvars -replace '\s', '')`"") }
+        if ($ExecCmds) { $mode = @($mode) + @("-ExecCmds=`"$ExecCmds`"") }
         # (the list of 2026-12-07, PR 1: who is drawn, which places, the profile's switches, the trace's folder)
         if ($Hide) { $mode = @($mode) + @("-RDHide25=$($Hide -replace '\s', '')") }
         if ($Only) { $mode = @($mode) + @("-RDPerfOnly=$($Only -replace '\s', '')") }
@@ -153,7 +160,7 @@ try {
         $lines = if (Test-Path $file) { @(Get-Content $file -Encoding UTF8) } else { @() }
         $dones = @($lines | Where-Object { $_ -eq "perf|done" }).Count
         "PERF $r : {0} lines, {1} of {2} legs done" -f $lines.Count, $dones, $legs.Count
-        $lines | Where-Object { $_ -like "perf|*" } | ForEach-Object { "    $_" }
+        $lines | Where-Object { $_ -like "perf|*" -or $_ -like "cvars30|*" } | ForEach-Object { "    $_" }
         if ($dones -lt $legs.Count) { $bad++ }
         if ($lines.Count) {
             $keep = Join-Path $repo "claude_ue5\SourceArt\perf16\perf_$($tag)_$r.txt"; New-Item -ItemType Directory -Force (Split-Path $keep) | Out-Null; Copy-Item $file $keep -Force; $files += $keep
