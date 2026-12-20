@@ -29285,6 +29285,7 @@ def shimmer30_survey(name, city, hour_h, ups=(None, 5), cfgs=(("default", {}),),
             if u is not None:
                 cv25(f"rd.Upscaler {u}"); yield from rwait(6.0); yield from settle()
                 res.setdefault("upscalers", []).append(str(G["gen"].get_upscaler31()))
+                res.setdefault("lit_after_switch", []).append(sum(1 for w in shimmer_blds29() if w["lights"] > 0))
             for vi, v in enumerate(views):
                 put(V(v["cam"].x, v["cam"].y, 0), z=v["cam"].z - 250.0); stop21()
                 for cn, cv in cfgs:
