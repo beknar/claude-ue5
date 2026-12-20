@@ -29207,7 +29207,12 @@ SHIMMER30_SUSPECTS = (("default", {}), ("off", {"rd.Shimmer29": 0}), ("nomega", 
                       ("norefl", {"r.Lumen.Reflections.Allow": 0}), ("epic", {"rd.Quality27": 0}), ("spp16", {"r.MegaLights.NumSamplesPerPixel": 16}),
                       ("notemporal", {"r.MegaLights.Temporal": 0}))
 
-def shimmer30_survey(name, city, hour_h, ups=(None, 5), cfgs=(("default", {}),), nb=8, dists=(2500.0, 4500.0), suspects=SHIMMER30_SUSPECTS, worst_n=4):
+SHIMMER30_LUMEN = (("default", {}), ("nogi", {"r.Lumen.DiffuseIndirect.Allow": 0}), ("stoch0", {"r.Lumen.ScreenProbeGather.StochasticInterpolation": 0}),
+                   ("frames20", {"r.Lumen.ScreenProbeGather.Temporal.MaxFramesAccumulated": 20}), ("spatial6", {"r.Lumen.ScreenProbeGather.SpatialFilterNumPasses": 6}),
+                   ("ds8", {"r.Lumen.ScreenProbeGather.DownsampleFactor": 8}), ("octa16", {"r.Lumen.ScreenProbeGather.TracingOctahedronResolution": 16}),
+                   ("noscreen", {"r.Lumen.ScreenProbeGather.ScreenTraces": 0}), ("raymax4", {"r.Lumen.ScreenProbeGather.MaxRayIntensity": 4}))
+
+def shimmer30_survey(name, city, hour_h, ups=(None, 5), cfgs=(("default", {}),), nb=8, dists=(2500.0, 4500.0), suspects=SHIMMER30_SUSPECTS, worst_n=4, dark_hour=None):
     """list 30's survey: where the sparkle is. The city built Immersive at hour_h in clear weather, the clock held, the people hidden; up to nb
     buildings with lights inside (GetShimmerBlds29), each seen from its door's side at each of dists, 2.5 m up (her camera's height) and
     turned to the building's middle, the whole picture's box; a burst of 60 still frames under the game's own exposure (StartBurst30) in each
@@ -29322,6 +29327,17 @@ def shimmer30_survey(name, city, hour_h, ups=(None, 5), cfgs=(("default", {}),),
                         if x_ is not None: cv25(f"{k_} {x_:g}")
                 row = {"view": vi, "up": ul, "suspect": cn, "bld": v["bld"], "style": v["style"], "d": v["d"]}; row.update(r)
                 res.setdefault("suspects", []).append(row)
+        if dark_hour is not None:
+            # (the same views at an hour when the buildings' people sleep and their lights are out: what the lights inside add)
+            G["gen"].set_town_hour(dark_hour); yield from rwait(5.0)
+            res["lit_at_dark_hour"] = sum(1 for w in shimmer_blds29() if w["lights"] > 0)
+            for vi in worst:
+                v = views[vi]
+                put(V(v["cam"].x, v["cam"].y, 0), z=v["cam"].z - 250.0); stop21(); yield from rwait(3.0)
+                r = yield from burst30(f"{name}_s{ul if ul is not None else 'x'}_{vi}_h{int(dark_hour)}", v["cam"], v["yaw"], keep=True)
+                row = {"view": vi, "up": ul, "suspect": f"hour{int(dark_hour)}", "bld": v["bld"], "style": v["style"], "d": v["d"]}; row.update(r)
+                res.setdefault("suspects", []).append(row)
+            G["gen"].set_town_hour(hour_h)
         res["hour_end"] = G["gen"].get_town_hour()
     except Exception as e_:
         import traceback
@@ -29371,7 +29387,11 @@ def step_shimmer30sv():
     """the survey in Vel Morrath at 22:00"""
     yield from shimmer30_survey("shimmer30sv", "Vel Morrath", 22.0)
 
-STEPS.update({"shimmer30s": step_shimmer30s, "shimmer30sv": step_shimmer30sv})
+def step_shimmer30l():
+    """the survey's Lumen candidates in Vel Morrath at 22:00 under DLSS Ultra Performance, the worst six views, and the same views at 03:00"""
+    yield from shimmer30_survey("shimmer30l", "Vel Morrath", 22.0, ups=(5,), suspects=SHIMMER30_LUMEN, worst_n=6, dark_hour=3.0)
+
+STEPS.update({"shimmer30s": step_shimmer30s, "shimmer30sv": step_shimmer30sv, "shimmer30l": step_shimmer30l})
 STEPS.update({"shimmer29": step_shimmer29, "shimmer29v": step_shimmer29v,
               "thatch26": with_shimmer29_off(step_thatch26), "thatch27": with_shimmer29_off(step_thatch27),
               "dist16": with_shimmer29_off(step_dist16, thatch_far27_off=True)})
