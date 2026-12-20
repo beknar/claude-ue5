@@ -632,7 +632,7 @@ class Fixer:
             # is blended toward the nearer fixed frame's correction by its distance, so nothing pops)
             new = list(frames)
             for i, fr in fixed.items(): new[i] = fr
-            for j in range(n):
+            for j in range(n if rnd < ROUNDS // 2 else 0):     # (the later rounds' small corrections kept to their frames: spread, they undid each other)
                 if j in fixed: continue
                 near = [i for i in fixed if abs(i - j) <= 2]
                 if not near: continue
