@@ -12746,6 +12746,202 @@ def bc29_wrist(A, F, H):
 BC29_WRIST_MAX = 25.0
 
 
+def a30_mesh_verts(sm):
+    """a static mesh's vertices at LOD 0, every section (ProceduralMeshLibrary: the editor's own reader gives 0 in play)"""
+    out = []
+    for k in range(32):
+        try: r = unreal.ProceduralMeshLibrary.get_section_from_static_mesh(sm, 0, k)
+        except Exception: break
+        v = r[0] if isinstance(r, (tuple, list)) else None
+        if not v: break
+        out.extend(v)
+    return out
+
+
+def a30_ref_hand(skel, s="r"):
+    """her palm point and thumb way in her hand bone's frame, from her reference pose (790's and 862's grip rule)"""
+    APE = unreal.AnimPoseExtensions; SP = unreal.AnimPoseSpaces.WORLD; ref = APE.get_reference_pose(skel)
+    h = APE.get_bone_pose(ref, f"hand_{s}", SP); lo = APE.get_bone_pose(ref, f"lowerarm_{s}", SP)
+    fore = (h.translation - lo.translation).normal(); thumb = V(0, 1, 0); thumb = (thumb - fore * thumb.dot(fore)).normal()
+    return h.inverse_transform_location(h.translation + fore * 6.5 + V(0, 0, -2.5)), h.inverse_transform_direction(thumb)
+
+
+def step_grip30():
+    """the list of 2026-12-19, PR 9: each blunt weapon in each hero's hand (the first row of each blunt kind she wields, as
+    bluntclips29), drawn and still: from the drawn mesh's own vertices (not the frame the stage wrote) in her hand, along the
+    mesh's long axis in 1 cm slices: the weapon's width at her palm under 7.5 cm, and its head (the end whose outer third is the
+    wider) on her thumb's side of the palm. Put back in a finally: quiet off"""
+    res = {"heroes": {}}
+    WTJ = json.load(open(os.path.join(SA, "random_dungeon_magic5", "weapons_table.json"), encoding="utf-8"))
+    rows = [w for w in WTJ["weapons"] if w["type"] in B29_TYPES]
+    def widx(g, n): return next((k for k, d in enumerate(g.get_editor_property("weapons")) if str(d.name) == n), -1)
+    try:
+        for hero, ch in BC29_HERO.items():
+            mine = [w for ty in B29_TYPES for w in [next((x for x in rows if x["type"] == ty and hero in x.get("who", [])), None)] if w]
+            if not mine: continue
+            H = res["heroes"].setdefault(hero, {"weapons": {}})
+            try: c = yield from restart(hero)
+            except Exception as e_: H["error"] = f"restart: {e_}"; continue
+            g = G["gen"]; quiet(True)
+            body = G["pawn"].get_editor_property("mesh")
+            palm_l, thumb_l = a30_ref_hand(body.get_editor_property("skeletal_mesh_asset").get_editor_property("skeleton"))
+            for w in mine:
+                r = {"type": w["type"]}; H["weapons"][w["name"]] = r
+                c.add_item(w["name"], 1); yield from rwait(0.2)
+                wi = widx(g, w["name"])
+                if wi < 0: r["error"] = "not among her weapons"; continue
+                c.select_weapon(wi); yield from rwait(1.0)
+                wm = c.get_weapon_mesh()
+                if not wm: r["error"] = "no drawn mesh"; continue
+                sm = wm.get_editor_property("static_mesh"); vs = a30_mesh_verts(sm)
+                if len(vs) < 8: r["error"] = f"{len(vs)} vertices read"; continue
+                r["mesh"] = sm.get_path_name().split(".")[0]; r["verts"] = len(vs)
+                ht = body.get_socket_transform("hand_r", unreal.RelativeTransformSpace.RTS_WORLD); wt = wm.get_world_transform()
+                pts = [ht.inverse_transform_location(wt.transform_location(v)) for v in vs]
+                # (the long axis: the farthest pair's way, from the point farthest from the middle)
+                mid = V(sum(p.x for p in pts) / len(pts), sum(p.y for p in pts) / len(pts), sum(p.z for p in pts) / len(pts))
+                a = max(pts, key=lambda p: (p - mid).length()); b = max(pts, key=lambda p: (p - a).length()); ax = (b - a).normal()
+                L = (b - a).length(); n = max(4, int(L)); sl = [[] for _ in range(n + 1)]
+                for p in pts:
+                    t = (p - a).dot(ax); k = min(n, max(0, int(t * n / max(L, 1e-3)))); sl[k].append(p - ax * (p - a).dot(ax))
+                def width(ps):
+                    if len(ps) < 2: return None
+                    return max((p - q).length() for p in ps[:60] for q in ps[:60])
+                tp = (palm_l - a).dot(ax); kp = min(n, max(0, int(tp * n / max(L, 1e-3))))
+                near = [width(sl[k]) for k in range(max(0, kp - 2), min(n, kp + 2) + 1)]; near = [x for x in near if x is not None]
+                r["palm_width_cm"] = round(max(near), 2) if near else None
+                third = max(1, n // 3)
+                wa = max([width(sl[k]) or 0 for k in range(0, third)]); wb = max([width(sl[k]) or 0 for k in range(n - third, n + 1)])
+                head = b if wb > wa else a
+                r["head_end_width_cm"] = round(max(wa, wb), 2); r["other_end_width_cm"] = round(min(wa, wb), 2)
+                r["head_thumb_cm"] = round((head - palm_l).dot(thumb_l), 1)
+                r["palm_off_axis_cm"] = round(((palm_l - a) - ax * (palm_l - a).dot(ax)).length(), 2)
+                r["ok"] = r["palm_width_cm"] is not None and r["palm_width_cm"] < 7.5 and r["head_thumb_cm"] > 0
+            quiet(False)
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-700:]
+    finally: quiet(False)
+    res["failed"] = (["error"] if "error" in res else []) + [f"{h}|{n}" for h, v in res["heroes"].items() for n, r in v.get("weapons", {}).items() if not r.get("ok")] + [f"{h}|error" for h, v in res["heroes"].items() if v.get("error")]
+    step_result("grip30", not res["failed"], **res)
+
+
+def a30_play_vs_clip(ai, body, clips, bones, sw):
+    """one tick: the playing montage's clip (one of clips, by its length) evaluated by AnimPose at the montage's position, against
+    her bones in play, each relative to her pelvis (cm): the worst kept in sw (the clip's ends' blends left out)"""
+    APE = unreal.AnimPoseExtensions; m_ = ai.get_current_active_montage() if ai else None
+    if m_ is None: return None
+    L_ = m_.get_play_length(); a = min(clips, key=lambda x: abs(x.get_play_length() - L_))
+    if abs(a.get_play_length() - L_) > 0.03: return None
+    pos = ai.montage_get_position(m_)
+    if pos < 0.15 or pos > L_ - 0.15: return a
+    pose = APE.get_anim_pose_at_time(a, pos, unreal.AnimPoseEvaluationOptions())
+    pv = APE.get_bone_pose(pose, "pelvis", unreal.AnimPoseSpaces.WORLD); pp = body.get_socket_transform("pelvis", unreal.RelativeTransformSpace.RTS_COMPONENT)
+    for b in bones:
+        q = pv.inverse_transform_location(APE.get_bone_pose(pose, b, unreal.AnimPoseSpaces.WORLD).translation)
+        r = pp.inverse_transform_location(body.get_socket_transform(b, unreal.RelativeTransformSpace.RTS_COMPONENT).translation)
+        sw["dev_cm"] = max(sw.get("dev_cm", 0.0), round((q - r).length(), 2))
+    sw["ticks"] = sw.get("ticks", 0) + 1; sw.setdefault("clips", set()).add(a.get_name())
+    return a
+
+
+def step_bow30():
+    """the list of 2026-12-19, PR 11: the Warrior, the Warlock and the Rogue draw the Longbow and shoot three times: her bow's
+    clips (W5_Bow, W5_Shoot, the Rogue's Shoot) are the ones 981 w5 / rogue imported (SourceArt/list30/bow30_solve.json's and
+    rogue30_solve.json's frames), and in play her arms follow them (hands, forearms and upper arms within 3 cm of the clip
+    evaluated at the montage's position, against her pelvis: the audit judged the clips on her body). Put back: quiet off"""
+    res = {"heroes": {}}
+    def widx(g, n): return next((k for k, d in enumerate(g.get_editor_property("weapons")) if str(d.name) == n), -1)
+    bones = ["hand_l", "hand_r", "lowerarm_l", "lowerarm_r", "upperarm_l", "upperarm_r"]
+    try:
+        for hero in ("Warrior", "Warlock", "Rogue"):
+            H = res["heroes"].setdefault(hero, {"shots": []})
+            try: c = yield from restart(hero)
+            except Exception as e_: H["error"] = f"restart: {e_}"; continue
+            g = G["gen"]; quiet(True); body = G["pawn"].get_editor_property("mesh"); ai = body.get_anim_instance()
+            c.add_item("Longbow", 1); yield from rwait(0.2)
+            wi = widx(g, "Longbow")
+            if wi < 0: H["error"] = "no Longbow"; continue
+            wd = g.get_editor_property("weapons")[wi]; clips = [a for a in wd.attacks if a]
+            H["attacks"] = [a.get_path_name().split(".")[0] for a in clips]
+            H["frames"] = [a.get_editor_property("number_of_sampled_frames") if hasattr(a, "get_editor_property") else None for a in clips]
+            c.select_weapon(wi); yield from rwait(0.8)
+            for k in range(3):
+                sw = {}; t0 = time.time(); c.start_attack_with(wi); seen = False
+                while time.time() - t0 < 6.0:
+                    yield
+                    a = a30_play_vs_clip(ai, body, clips, bones, sw)
+                    if a is not None: seen = True
+                    elif seen and not c.is_attacking(): break
+                sw["clips"] = sorted(sw.get("clips", [])); H["shots"].append(sw); yield from rwait(0.5)
+            H["dev_cm"] = max((s_.get("dev_cm", 99.0) for s_ in H["shots"]), default=None)
+            H["ok"] = bool(H["shots"]) and all(s_.get("ticks", 0) > 3 for s_ in H["shots"]) and H["dev_cm"] is not None and H["dev_cm"] <= 3.0 \
+                and any("W5_" in a or "Shoot" in a for a in H["attacks"])
+            quiet(False)
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-700:]
+    finally: quiet(False)
+    for f in ("bow30_solve.json", "rogue30_solve.json"):
+        try: res[f] = {k: v for k, v in json.load(open(os.path.join(SA, "list30", f), encoding="utf-8")).items() if k in ("summary", "past", "worst")}
+        except Exception as e_: res[f] = str(e_)
+    res["failed"] = (["error"] if "error" in res else []) + [h for h, v in res["heroes"].items() if not v.get("ok")]
+    step_result("bow30", not res["failed"], **res)
+
+
+def a30_knee(body, s):
+    """her knee's bend (degrees between thigh and calf) and its axis in the thigh bone's frame"""
+    T = unreal.RelativeTransformSpace.RTS_WORLD
+    th = body.get_socket_transform(f"thigh_{s}", T); kn = body.get_socket_transform(f"calf_{s}", T).translation; an = body.get_socket_transform(f"foot_{s}", T).translation
+    u = (kn - th.translation).normal(); v = (an - kn).normal()
+    ang = math.degrees(math.acos(max(-1.0, min(1.0, u.dot(v)))))
+    return ang, th.inverse_transform_direction(u.cross(v))
+
+
+def step_roll30():
+    """the list of 2026-12-19, PR 12: the Rogue and the Martial Artist roll forward and back twice each: every tick of a roll whose
+    knee is bent more than 25 degrees, the bend's axis (in the thigh bone's frame) on the same side as in her own walk, read first
+    (2 s walked): no knee bent backwards. Put back: quiet off"""
+    res = {"heroes": {}}
+    try:
+        for hero in ("Rogue", "MartialArtist"):
+            H = res["heroes"].setdefault(hero, {"rolls": []})
+            try: c = yield from restart(hero)
+            except Exception as e_: H["error"] = f"restart: {e_}"; continue
+            quiet(True); body = G["pawn"].get_editor_property("mesh")
+            walk = {"l": V(0, 0, 0), "r": V(0, 0, 0)}; t0 = time.time(); fw = G["pawn"].get_actor_forward_vector()
+            while time.time() - t0 < 2.0:
+                yield
+                G["pawn"].add_movement_input(fw, 0.5)
+                for s in "lr":
+                    ang, axl = a30_knee(body, s)
+                    if ang > 10: walk[s] = walk[s] + axl.normal() * ang
+            H["walk_bend_seen"] = {s: round(walk[s].length(), 1) for s in "lr"}
+            yield from rwait(0.6)
+            for way, d in (("F", 1.0), ("B", -1.0), ("F", 1.0), ("B", -1.0)):
+                r = {"way": way, "ticks": 0, "bent": 0, "backward": 0, "worst_back_deg": 0.0}
+                f_ = G["pawn"].get_actor_forward_vector(); c.start_roll(f_ * d); t0 = time.time()
+                while time.time() - t0 < 1.4:
+                    yield; r["ticks"] += 1
+                    for s in "lr":
+                        ang, axl = a30_knee(body, s)
+                        if ang <= 25 or walk[s].length() < 1: continue
+                        r["bent"] += 1
+                        if axl.normal().dot(walk[s].normal()) < 0: r["backward"] += 1; r["worst_back_deg"] = max(r["worst_back_deg"], round(ang, 1))
+                H["rolls"].append(r); yield from rwait(0.8)
+            H["ok"] = all(v_ > 0 for v_ in H["walk_bend_seen"].values()) and len(H["rolls"]) == 4 and all(r_["bent"] > 0 and r_["backward"] == 0 for r_ in H["rolls"])
+            quiet(False)
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-700:]
+    finally: quiet(False)
+    res["failed"] = (["error"] if "error" in res else []) + [h for h, v in res["heroes"].items() if not v.get("ok")]
+    step_result("roll30", not res["failed"], **res)
+
+
+STEPS.update({"grip30": step_grip30, "bow30": step_bow30, "roll30": step_roll30})
+
+
 def step_bluntclips29():
     """the list of 2026-12-17, PR 18: every hero's blunt clips (blender_numpy/blunt29_clips.py, 979 bluntclips). On the map played, each
     hero (the Warrior, the Warlock, the Rogue, the Mage, the Summoner, the Martial Artist) takes one row of each blunt kind the weapons
