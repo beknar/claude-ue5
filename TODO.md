@@ -44,6 +44,7 @@ Built and compiled, but no test has run it yet:
 - **Below the audit's margins, and in no measure**: the Warrior's B29 Swing (the forearm 1.3 cm in her), Swing2H's bicep and the
   Rogue's Stab1. Judged in pictures.
 - **The bob itself is not seen in pictures** (`888 float30`): at noon the bobbing plants' motion between pictures is under the pictures' noise with the fix and without it (0.003 to 0.013). The fix is measured by the components' own offset flag; a picture series in a strong wind, or the plants' drawn bounds by a capture of world position, was not made.
+- **The hermit's hut's woodpile** is kept past the house's reach by the ring rule (`RDHouses30Ring`); no step measures where it lies.
 
 ## The list of 2026-12-14 ([docs/improvements28.txt](docs/improvements28.txt), its plan [docs/improvements28_plan.md](docs/improvements28_plan.md))
 
