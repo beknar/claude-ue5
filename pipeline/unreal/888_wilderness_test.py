@@ -11699,7 +11699,7 @@ def step_gotobiome():
             yield from wait_chunks(20, 50); yield from wait_cover16(30)
             rc["again_km"] = float(r2[4]) if r2[0] == "ok" else None
         conds = {"names_listed": len(names) >= 10,
-                 "empty_lists_all": r0[0] == "no" and all(n in "|".join(r0) for n in names),
+                 "empty_lists_all": r0[0] == "no" and all(n in "|".join(r0) for n in ([str(x) for x in g.get_reachable_biomes30(True)] or names)),
                  "unknown_says_so": r1[0] == "no" and "no biome named nosuchland" in "|".join(r1) and all(n in "|".join(r1) for n in names),
                  "part_one_taken": rp[0] == "ok" and rp[1] == "temperate autumn forests",
                  "part_many_named": (rt[0] == "no" and "could be" in "|".join(rt)) or (rt[0] == "ok" and sum(1 for n in names if "temperate" in n) == 1)}
@@ -11724,6 +11724,95 @@ def step_gotobiome():
 
 
 STEPS["gotobiome"] = step_gotobiome
+
+
+H30_BATCH = 10          # (the biomes taken to in a run of help30: help30=<1..n>, or help30=<name>+<name>)
+
+
+def step_help30():
+    """the list of 2026-12-19, PR 3 (RD/RDList30a.cpp, rd.Help30): "help rd.GoToBiome should list every reachable biome name, wrapped".
+    The game's console opened, help rd.GoToBiome typed: every biome the world has land of (GetReachableBiomes30, the continent sampled
+    every km) named in its lines, and with rd.Help30 0 none (list 29's help); every row as shown no wider than the console (its own
+    font against its width); rd.GoToBiome with no name names the same biomes and its HUD line is whole (160 letters or fewer, pointing
+    at the console). Then for each biome of the batch (help30=<1..n>: ten of the named; help30=<name>+<name> some): rd.GoToBiome
+    <name> puts her down and the biome under her (the world's sample) is that biome. The switch and the console put back"""
+    g = G["gen"]; w = G["w"]; res = {"reach": {}}; quiet(True); ok = False
+    def cmd(c_): unreal.SystemLibrary.execute_console_command(w, c_)
+    try: sw0 = unreal.SystemLibrary.get_console_variable_int_value("rd.Help30")
+    except Exception: sw0 = 1
+    con = None
+    try:
+        yield from wait_ready(90)
+        lines = [str(x) for x in g.get_reachable_biomes30(False)]
+        reach = [l.split("|")[0] for l in lines]
+        allb = [n.strip() for n in str(g.get_biome_names()).split(",") if n.strip()]
+        res["reachable"] = lines; res["table"] = len(allb); res["not_reachable"] = [n for n in allb if n not in reach]
+        cmd("rd.GameConsole 1"); yield from rwait(0.3)
+        con = unreal.RDConsole.get_console(g)
+        con.open(); yield from rwait(0.6)
+        cmd("rd.Help30 1"); yield from rwait(0.2)
+        out_on = str(con.run("help rd.GoToBiome")); yield from rwait(0.5)
+        m = con.measure_rows(); rows = [str(x) for x in con.get_shown_rows()]
+        res["help_on"] = {"lines": out_on.splitlines()[:6], "widest": round(m.x, 1), "avail": round(m.y, 1), "columns": con.get_columns(),
+                          "rows": len(rows), "missing": [n for n in reach if n not in out_on]}
+        joined = " ".join(r.strip() for r in rows)
+        res["help_on"]["missing_shown"] = [n for n in reach if n.split()[-1] not in joined][:8]
+        shot("help30_console", "1280x720"); yield from rwait(1.2)
+        cmd("rd.Help30 0"); yield from rwait(0.2)
+        out_off = str(con.run("help rd.GoToBiome"))
+        res["help_off"] = out_off.splitlines()[:4]
+        cmd(f"rd.Help30 {sw0}")
+        con.close(); con = None; cmd("rd.GameConsole 0"); yield from rwait(0.3)
+        # ---- rd.GoToBiome with no name: the same names, and the HUD's line whole
+        r0 = gb_run(""); res["empty"] = "|".join(r0)[:400]
+        yield from rwait(0.3)
+        msgs = [str(m_).split("|", 1)[-1] for m_ in cb().get_message_log()] if cb() else []
+        hud = [x for x in msgs if "rd.GoToBiome" in x]
+        res["hud"] = hud[-1] if hud else None
+        # ---- each of the batch taken to
+        sel = G.get("look_only") or ["1"]
+        if len(sel) == 1 and sel[0].isdigit():
+            b_ = int(sel[0]); want = reach[(b_ - 1) * H30_BATCH: b_ * H30_BATCH]
+            res["batch"] = [b_, (len(reach) + H30_BATCH - 1) // H30_BATCH]
+        else:
+            want = [n for n in reach if n in sel or n.replace(" ", "_") in sel]
+        for bn in want:
+            rc = res["reach"].setdefault(bn, {})
+            t0 = time.time(); r = gb_run(bn); rc["answer"] = "|".join(r)[:200]; rc["call_s"] = round(time.time() - t0, 2)
+            if r[0] != "ok": continue
+            yield from wait_chunks(30, 50)
+            yield from wait_cover16(40)
+            yield from rwait(0.8)
+            at = G["pawn"].get_actor_location(); x, y = at.x / 100.0, at.y / 100.0
+            sm = sample(x, y); rc["biome_here"] = sm["biome"]; rc["water"] = sm["water"]; rc["km"] = float(r[4])
+        conds = {"some_reachable": len(reach) >= 10,
+                 "help_names_all": not res["help_on"]["missing"],
+                 "help_rows_fit": res["help_on"]["avail"] > 0 and res["help_on"]["widest"] <= res["help_on"]["avail"] + 1,
+                 "help_shown_all": not res["help_on"]["missing_shown"],
+                 "help_off_none": "Biomes" not in out_off,
+                 "empty_names_reach": r0[0] == "no" and all(n in "|".join(r0) for n in reach),
+                 "hud_whole": bool(res["hud"]) and len(res["hud"]) <= 160 and not res["hud"].endswith("..."),
+                 "batch_some": len(want) > 0}
+        for bn, rc in res["reach"].items():
+            k = bn.replace(" ", "_")
+            conds[f"{k}_put"] = rc.get("answer", "").startswith("ok")
+            conds[f"{k}_biome"] = rc.get("biome_here") == bn
+        res["failed"] = [k for k, v_ in conds.items() if not v_]
+        ok = not res["failed"]
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        try:
+            if con: con.close()
+            cmd("rd.GameConsole 0"); cmd(f"rd.Help30 {sw0}")
+        except Exception: pass
+        quiet(False)
+    res.setdefault("failed", [])
+    step_result("help30", ok and "error" not in res, **res)
+
+
+STEPS["help30"] = step_help30
 
 
 SDRW_FIELDS = ("tag", "mode", "holds", "why", "status", "fraction", "bound", "op_mode", "min_pct", "max_pct", "budget_ms", "saved_mode", "saved_min",

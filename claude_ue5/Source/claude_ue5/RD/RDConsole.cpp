@@ -344,6 +344,8 @@ FVector2D URDConsole::MeasureRows()
 	return FVector2D(Widest, Avail);
 }
 
+void RDConsoleHelpExtra30(const FString& Name, UWorld* World, TArray<FString>& Out);
+
 FString URDConsole::HelpFor(const FString& InName) const
 {
 	const FString Name = InName.TrimStartAndEnd();
@@ -355,6 +357,7 @@ FString URDConsole::HelpFor(const FString& InName) const
 		TArray<FString> H; FString(Obj->GetHelp()).ParseIntoArrayLines(H, false);
 		if (H.Num() == 0) Out.Add(TEXT("  (it has no help text)"));
 		for (const FString& L : H) Out.Add(TEXT("  ") + L.TrimEnd());
+		RDConsoleHelpExtra30(Name, PlayWorld(), Out);          // (the list of 2026-12-19: a command's extra lines, RDList30a.cpp)
 		return FString::Join(Out, TEXT("\n"));
 	}
 	// (not a console object: the names that contain it)

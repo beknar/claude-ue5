@@ -170,13 +170,15 @@ Its record is `SourceArt/list30/audit30_before.json`.
 
 ### PR 3: the console's help (C++ `RD/RDList30a.cpp`, `RDConsole.cpp`)
 
-Its test is `884 help30 -Light`.
+Its test is `888 help30 -Light` (the wilds' test: `rd.GoToBiome` works only there; the plan first named `884`).
 
 - **What:**
   - `help <name>` appends a command's extra lines through a hook (`RDConsoleHelpExtra30`).
-  - `rd.GoToBiome`'s extra is "Biomes:" with every biome the world has a cell of (else the generator's table), wrapped at the
-    console's width.
-  - The no-name line on the HUD is wrapped, not cut at 157 characters.
+  - `rd.GoToBiome`'s extra is "Biomes:" with every biome the world has land of (`GetReachableBiomes30`: the continent
+    sampled every km, the sea left out, once a world; else the generator's table), wrapped at the console's width.
+    `rd.Help30 0` prints the help alone, as list 29 did.
+  - The no-name line on the HUD is wrapped, not cut at 157 characters. As built: a line over 160 letters is replaced on
+    the HUD by one pointing at the console ("N biomes; their names in the console"), where the whole list wraps.
 - **The test:** `help30` types `help rd.GoToBiome` and reads the console's lines:
   - every biome with a cell is named;
   - no line is wider than the console;

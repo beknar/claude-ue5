@@ -617,6 +617,13 @@ public:
 	/** rd.GoToBiome's last result (as ConsoleGoToBiome returns it), for the tests that run the console's command */
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|Wild") FString GetLastGoToBiome() const { return LastGoToBiome; }
 	FString LastGoToBiome;
+	/** the list of 2026-12-19, PR 3 (RDList30a.cpp): the biomes the world has land of, in the table's order, each as
+	 *  "<name>|<1 km cells of land>" (the continent sampled every km once a world, kept); with bNamesOnly the names alone.
+	 *  Empty out of the wilds or before the world is made */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|Wild") TArray<FString> GetReachableBiomes30(bool bNamesOnly = true) const;
+	mutable TArray<FString> Reach30;
+	mutable const void* Reach30Of = nullptr;
+	mutable uint32 Reach30Seed = 0;
 	/** the list of 2026-12-14, PR 4 (RDList28b.cpp), for 888 world28: the wilds' version a save is written with now
 	 *  (WildWorldVersion29: 7 for a world made without the marshes' pools); a slot's own (-1: none, or not a save); a save written with another version (0: the world's own,
 	 *  as always): an older world's save made for the test */
