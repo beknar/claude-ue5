@@ -11772,17 +11772,18 @@ def step_help30():
         # (PR #310's review: an unknown name and a part that many biomes hold say so on the HUD, their list left to the console)
         def hud_after(words):
             r_ = gb_run(words)
+            yield from rwait(0.3)                     # (the message reaches the HUD's log on a tick)
             m_ = [str(x).split("|", 1)[-1] for x in cb().get_message_log()] if cb() else []
             h_ = [x for x in m_ if "rd.GoToBiome" in x]
             return "|".join(r_)[:200], (h_[-1] if h_ else "")
-        res["unknown"], res["hud_unknown"] = hud_after("nosuchland")
+        res["unknown"], res["hud_unknown"] = yield from hud_after("nosuchland")
         # (the part shared by the most biomes' names, so the "could be" line is long)
         parts = {}
         for n in reach:
             for w_ in n.split(): parts[w_] = parts.get(w_, 0) + 1
         many = max(parts, key=parts.get) if parts else "forest"
         res["many_part"] = [many, parts.get(many, 0)]
-        res["many"], res["hud_many"] = hud_after(many)
+        res["many"], res["hud_many"] = yield from hud_after(many)
         # ---- each of the batch taken to
         sel = G.get("look_only") or ["1"]
         if len(sel) == 1 and sel[0].isdigit():
