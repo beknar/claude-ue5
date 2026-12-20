@@ -1,0 +1,403 @@
+{
+ "tag": "v30k",
+ "plan": [
+  "float30saved"
+ ],
+ "level": "brokenspire",
+ "steps": [
+  {
+   "step": "float30saved",
+   "ok": true,
+   "town_state": [
+    "0",
+    "Brokenspire",
+    "0",
+    "1"
+   ],
+   "census": {
+    "sum": {
+     "nodes": 46937.0,
+     "ground": 33927.0,
+     "supported": 46743.0,
+     "unsupported": 194.0,
+     "groups": 148.0,
+     "excused": 48.0,
+     "far": 0.0,
+     "base": 0.0
+    },
+    "kinds": {
+     "chimney": 0,
+     "tower_roof": 0,
+     "flat_top": 0,
+     "forge_chimney": 0,
+     "spire": 0
+    },
+    "rest_n": 148,
+    "rest": [
+     {
+      "group": 78,
+      "meshes": {
+       "SM_Torch_A": 1
+      },
+      "foot": 448.0,
+      "under": -0.0,
+      "c": [
+       4422,
+       18450,
+       481
+      ],
+      "hang_cm": 448.0
+     },
+     {
+      "group": 86,
+      "meshes": {
+       "SM_Kit_PotRack": 1
+      },
+      "foot": 269.0,
+      "under": 1.0,
+      "c": [
+       2850,
+       -10050,
+       360
+      ],
+      "hang_cm": 268.0
+     },
+     {
+      "group": 79,
+      "meshes": {
+       "SM_Torch_A": 1
+      },
+      "foot": 217.0,
+      "under": 0.0,
+      "c": [
+       -160,
+       18053,
+       250
+      ],
+      "hang_cm": 217.0
+     },
+     {
+      "group": 80,
+      "meshes": {
+       "SM_Torch_A": 1
+      },
+      "foot": 217.0,
+      "under": 0.0,
+      "c": [
+       2860,
+       18053,
+       250
+      ],
+      "hang_cm": 217.0
+     },
+     {
+      "group": 81,
+      "meshes": {
+       "SM_Torch_A": 1
+      },
+      "foot": 217.0,
+      "under": 0.0,
+      "c": [
+       -160,
+       23047,
+       250
+      ],
+      "hang_cm": 217.0
+     },
+     {
+      "group": 82,
+      "meshes": {
+       "SM_Torch_A": 1
+      },
+      "foot": 217.0,
+      "under": 0.0,
+      "c": [
+       2860,
+       23047,
+       250
+      ],
+      "hang_cm": 217.0
+     },
+     {
+      "group": 145,
+      "meshes": {
+       "SM_Crate_A_01": 1
+      },
+      "foot": 205.0,
+      "under": 0.0,
+      "c": [
+       2069,
+       -9967,
+       273
+      ],
+      "hang_cm": 205.0
+     },
+     {
+      "group": 0,
+      "meshes": {
+       "SM_Torch_A": 1
+      },
+      "foot": 202.0,
+      "under": 0.0,
+      "c": [
+       -3035,
+       -6386,
+       235
+      ],
+      "hang_cm": 202.0
+     },
+     {
+      "group": 1,
+      "meshes": {
+       "SM_Torch_A": 1
+      },
+      "foot": 202.0,
+      "under": 0.0,
+      "c": [
+       3565,
+       -8194,
+       235
+      ],
+      "hang_cm": 202.0
+     },
+     {
+      "group": 2,
+      "meshes": {
+       "SM_Torch_A": 1
+      },
+      "foot": 202.0,
+      "under": 0.0,
+      "c": [
+       3035,
+       -1414,
+       235
+      ],
+      "hang_cm": 202.0
+     },
+     {
+      "group": 8,
+      "meshes": {
+       "SM_Torch_A": 1
+      },
+      "foot": 202.0,
+      "under": 0.0,
+      "c": [
+       -9686,
+       -10165,
+       235
+      ],
+      "hang_cm": 202.0
+     },
+     {
+      "group": 9,
+      "meshes": {
+       "SM_Torch_A": 1
+      },
+      "foot": 202.0,
+      "under": 0.0,
+      "c": [
+       9635,
+       10286,
+       235
+      ],
+      "hang_cm": 202.0
+     },
+     {
+      "group": 15,
+      "meshes": {
+       "SM_Torch_A": 1
+      },
+      "foot": 202.0,
+      "under": 0.0,
+      "c": [
+       12821,
+       4235,
+       235
+      ],
+      "hang_cm": 202.0
+     },
+     {
+      "group": 16,
+      "meshes": {
+       "SM_Torch_A": 1
+      },
+      "foot": 202.0,
+      "under": 0.0,
+      "c": [
+       -10121,
+       6565,
+       235
+      ],
+      "hang_cm": 202.0
+     },
+     {
+      "group": 17,
+      "meshes": {
+       "SM_Torch_A": 1
+      },
+      "foot": 202.0,
+      "under": 0.0,
+      "c": [
+       -9221,
+       -635,
+       235
+      ],
+      "hang_cm": 202.0
+     },
+     {
+      "group": 23,
+      "meshes": {
+       "SM_Torch_A": 1
+      },
+      "foot": 202.0,
+      "under": 0.0,
+      "c": [
+       2479,
+       13165,
+       235
+      ],
+      "hang_cm": 202.0
+     },
+     {
+      "group": 26,
+      "meshes": {
+       "SM_Torch_A": 1
+      },
+      "foot": 202.0,
+      "under": 0.0,
+      "c": [
+       10406,
+       -8365,
+       235
+      ],
+      "hang_cm": 202.0
+     },
+     {
+      "group": 31,
+      "meshes": {
+       "SM_Torch_A": 1
+      },
+      "foot": 202.0,
+      "under": 0.0,
+      "c": [
+       -5614,
+       17965,
+       235
+      ],
+      "hang_cm": 202.0
+     },
+     {
+      "group": 32,
+      "meshes": {
+       "SM_Torch_A": 1
+      },
+      "foot": 202.0,
+      "under": 0.0,
+      "c": [
+       35,
+       9679,
+       235
+      ],
+      "hang_cm": 202.0
+     },
+     {
+      "group": 33,
+      "meshes": {
+       "SM_Torch_A": 1
+      },
+      "foot": 202.0,
+      "under": 0.0,
+      "c": [
+       -9986,
+       -8065,
+       235
+      ],
+      "hang_cm": 202.0
+     },
+     {
+      "group": 36,
+      "meshes": {
+       "SM_Torch_A": 1
+      },
+      "foot": 202.0,
+      "under": 0.0,
+      "c": [
+       12335,
+       -4721,
+       235
+      ],
+      "hang_cm": 202.0
+     },
+     {
+      "group": 38,
+      "meshes": {
+       "SM_Torch_A": 1
+      },
+      "foot": 202.0,
+      "under": 0.0,
+      "c": [
+       -8135,
+       16406,
+       235
+      ],
+      "hang_cm": 202.0
+     },
+     {
+      "group": 39,
+      "meshes": {
+       "SM_Torch_A": 1
+      },
+      "foot": 202.0,
+      "under": 0.0,
+      "c": [
+       4535,
+       6986,
+       235
+      ],
+      "hang_cm": 202.0
+     },
+     {
+      "group": 42,
+      "meshes": {
+       "SM_Torch_A": 1
+      },
+      "foot": 202.0,
+      "under": 0.0,
+      "c": [
+       -1279,
+       14435,
+       235
+      ],
+      "hang_cm": 202.0
+     },
+     {
+      "group": 50,
+      "meshes": {
+       "SM_Torch_A": 1
+      },
+      "foot": 202.0,
+      "under": 0.0,
+      "c": [
+       -11194,
+       3635,
+       235
+      ],
+      "hang_cm": 202.0
+     }
+    ]
+   },
+   "failed": []
+  },
+  {
+   "step": "float30saved",
+   "ok": false,
+   "error": "'NoneType' object is not iterable",
+   "trace": "Traceback (most recent call last):\n  File \"E:\\code\\claude-ue5\\pipeline\\unreal\\884_brokenspire_test.py\", line 9053, in run\n    yield from STEPS[s]()\nTypeError: 'NoneType' object is not iterable\n"
+  }
+ ],
+ "windows_hidden": "claude_ue5 - Unreal Editor, Message Log",
+ "square_dyn_res_found": 1,
+ "error": null,
+ "saves_put_back": 0,
+ "windows_shown_again": 2
+}

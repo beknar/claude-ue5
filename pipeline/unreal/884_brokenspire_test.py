@@ -29005,6 +29005,7 @@ def step_float30saved():
     builds the town again)"""
     g = G["gen"]; res = {}; quiet(True)
     try:
+        yield from rwait(1.0)          # (a step is a generator: the harness yields from it)
         st_ = str(g.get_wild_town_state()).split("|"); res["town_state"] = st_[:4]
         refresh(); g = G["gen"]; res["census"] = float30s_census()
     except Exception as e_:
