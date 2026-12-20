@@ -28681,26 +28681,43 @@ def step_float30v():
             if not (len(st_) > 3 and st_[1] == city and st_[3] == "1"): yield from to_town(city)
             refresh(); g = G["gen"]
             g.set_town_hour(22.0); yield from rwait(4.0)
-            s = supports30()
-            r.update({"sum": s.get("sum"), "unsupported": s["uns"][:40], "excused_n": len(s["exc"]), "excused": s["exc"][:20], "other": s.get("other")})
+            s = supports30(5.0, 4000)
+            # (each group: its pieces, its meshes, how high it hangs over what is under it (its foot less the top met by a trace down, else the
+            # ground))
+            grp = {}
+            for u in s["uns"]:
+                q = grp.setdefault(u["group"], {"group": u["group"], "size": u["size"], "meshes": {}, "foot": 1e9, "top": -1e9, "under": -1e9, "c": u["c"], "below": u["below"]})
+                q["meshes"][u["mesh"]] = q["meshes"].get(u["mesh"], 0) + 1
+                q["foot"] = min(q["foot"], u["foot"]); q["top"] = max(q["top"], u["c"][2] + u["size_cm"][2] * 0.5)
+                q["under"] = max(q["under"], u["below_z"] if u["below"] else u["ground"])
+            for q in grp.values(): q["hang_cm"] = round(q["foot"] - q["under"], 1)
+            ranked = sorted(grp.values(), key=lambda q: -q["hang_cm"])
+            r.update({"sum": s.get("sum"), "lines": len(s["uns"]), "groups": ranked[:30], "excused_n": len(s["exc"]), "excused": s["exc"][:20], "other": s.get("other")})
             if not s.get("sum") or s["sum"]["unsupported"] > 0: failed.append(f"{city}_unsupported")
             if city == "Vel Morrath":
+                looks = [(f"group{q['group']}", V(q["c"][0], q["c"][1], q["c"][2])) for q in ranked if q["hang_cm"] > 50.0][:4]
                 B = blds(); cat = next((b for b in B if b["kind"] == "cathedral"), None)
-                looks = []
-                if cat: looks.append(("cathedral", cat["c"]))
-                seen = set()
-                for u in s["uns"]:
-                    if u["group"] in seen or len(seen) >= 3: continue
-                    seen.add(u["group"]); looks.append((f"group{u['group']}", V(u["c"][0], u["c"][1], u["c"][2])))
+                if cat: looks.append(("cathedral", V(cat["c"].x, cat["c"].y, 2500.0)))
+                S_ = section(); G["pawn"].set_actor_hidden_in_game(True); r["looks"] = []
                 for nm, c in looks:
-                    for a in (0, 120, 240):
-                        sx, sy = c.x + 3000 * math.cos(math.radians(a)), c.y + 3000 * math.sin(math.radians(a))
-                        z = g.get_town_lift_at(V(sx, sy, 0)) if hasattr(g, "get_town_lift_at") else 0.0
-                        put(V(sx, sy, 0), yaw=math.degrees(math.atan2(c.y - sy, c.x - sx)), z=0.0); stop21()
-                        pitch = math.degrees(math.atan2((c.z if nm != "cathedral" else 1500.0) - 200.0, 3000.0))
-                        G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=pitch, yaw=math.degrees(math.atan2(c.y - sy, c.x - sx)))); yield from rwait(1.5)
-                        sn = f"float30v_{nm}_{a}"; shot(sn, "1280x720"); yield from rwait(1.5)
-                        break
+                    lk = {"name": nm, "c": [round(c.x), round(c.y), round(c.z)]}
+                    for d in (3500.0, 5000.0, 7000.0):
+                        for a in range(0, 360, 30):
+                            sx, sy = c.x + d * math.cos(math.radians(a)), c.y + d * math.sin(math.radians(a))
+                            cam = V(sx, sy, 200.0)
+                            if S_ and S_.town_building_at(cam) >= 0: continue
+                            h = hit_of24(cam, c)
+                            if h and (h[3] - c).length() > 400.0: continue
+                            lk["stand"] = [round(sx), round(sy), d, a]; break
+                        if "stand" in lk: break
+                    if "stand" not in lk: r["looks"].append(lk); continue
+                    sx, sy = lk["stand"][0], lk["stand"][1]; yw = math.degrees(math.atan2(c.y - sy, c.x - sx))
+                    put(V(sx, sy, 0), yaw=yw, z=0.0); stop21()
+                    pitch = math.degrees(math.atan2(c.z - 300.0, lk["stand"][2]))
+                    G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=min(pitch, 60.0), yaw=yw)); yield from rwait(2.0)
+                    sn = f"float30v_{nm}"; shot(sn, "1280x720"); lk["shot"] = sn; yield from rwait(1.5)
+                    r["looks"].append(lk)
+                G["pawn"].set_actor_hidden_in_game(False)
     finally:
         g.set_town_hour(h_was); quiet(False)
     res["failed"] = failed
