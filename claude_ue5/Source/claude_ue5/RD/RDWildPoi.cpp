@@ -61,10 +61,13 @@ void ARDDungeonGenerator::SpawnWildPoi(ARDWildChunk* C, const FRDWildPlace& P)
 	FRandomStream R((int32)FRDWildWorld::Hash(P.Id, 78, Wild->Seed));
 	// (the list of 2026-11-27's sixth phase: a tent spot of a design (RDList18e.cpp) still makes the old pieces' draws, laying nothing)
 	const int32 Tent18 = TentDesignFor18(P);
+	// (the list of 2026-12-19, PR 5 (RDList30c.cpp): a house laid at its point keeps the rings after it past its reach)
+	extern float RDHouses30Ring(const UStaticMeshComponent*, const FVector2D&, float);
+	UStaticMeshComponent* House30 = nullptr;
 	auto Put = [&](const FString& Prefix, const FVector2D& At, float Yaw, float Scale, float Sink, bool bCollide)
 	{
 		if (Tent18 >= 0) TentDry18(Prefix, R);
-		else LayWildPiece(C, Prefix, At, Yaw, Scale, Sink, bCollide, K.Layer >= 2, R);
+		else if (UStaticMeshComponent* Sm = LayWildPiece(C, Prefix, At, Yaw, Scale, Sink, bCollide, K.Layer >= 2, R); Sm && Prefix == TEXT("house")) House30 = Sm;
 	};
 	// ("prefix|count|ring radius m|scale|sink|collide"; radius 0: at its point, a little apart)
 	for (const FString& Ln : K.Props)
@@ -72,7 +75,7 @@ void ARDDungeonGenerator::SpawnWildPoi(ARDWildChunk* C, const FRDWildPlace& P)
 		TArray<FString> F; Ln.ParseIntoArray(F, TEXT("|"), false);
 		if (F.Num() < 2) continue;
 		const int32 N = FMath::Max(1, FCString::Atoi(*F[1]));
-		const float Rr = F.Num() > 2 ? FCString::Atof(*F[2]) : 0.f, Sc = F.Num() > 3 ? FCString::Atof(*F[3]) : 1.f;
+		const float Rr = RDHouses30Ring(House30, P.At, F.Num() > 2 ? FCString::Atof(*F[2]) : 0.f), Sc = F.Num() > 3 ? FCString::Atof(*F[3]) : 1.f;
 		const float Sink = F.Num() > 4 ? FCString::Atof(*F[4]) : 10.f;
 		const bool bCollide = F.Num() > 5 ? F[5] != TEXT("0") : true;
 		const float A0 = R.FRandRange(0.f, 360.f);

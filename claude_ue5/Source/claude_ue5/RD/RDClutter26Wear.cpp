@@ -24,6 +24,7 @@
 // vertices (PR 5's AddGroundPaint walks every vertex a call). The weather is read when the clutter is laid: rain then lays more puddles and wetter
 // mud.
 #include "RD/RDClutter26Wear.h"
+bool RDSupports30On();          // (RDList30d.cpp: rd.Supports30)
 #include "RD/RDClutter26.h"
 #include "RD/RDClutter26Streets.h"
 #include "RD/RDDungeonGenerator.h"
@@ -739,7 +740,12 @@ namespace
 				if (!Hr.Why.IsEmpty()) { St.Hearths.Add(Hr); continue; }
 				// (the roof: the walls' top at 300 cm a storey, a gabled roof rising 45 degrees to its ridge along the long side (PR 6's measure),
 				// or the roof itself where a trace down meets it there)
-				const bool bLongX = (Hi.X - Lo.X) >= (Hi.Y - Lo.Y);
+				// (the list of 2026-12-19, PR 6: the roof's own rule (RDTownPlan.cpp: the ridge along the building's Y when Ny >= Nx, its Y the
+				// world's when its door is on an X side): a square house's ridge is along the world's Y with its door on an X side, and the stack
+				// put on a ridge along X stood at the ridge's height over the slope, up to half the span in the air (velmorrath1.png))
+				const bool bLongX = RDSupports30On()
+					? ((Hi.X - Lo.X) > (Hi.Y - Lo.Y) + 1.0 || (FMath::Abs((Hi.X - Lo.X) - (Hi.Y - Lo.Y)) <= 1.0 && Bd.DoorSide >= 2))
+					: (Hi.X - Lo.X) >= (Hi.Y - Lo.Y);
 				const float HalfSpan = (float)(bLongX ? (Hi.Y - Lo.Y) : (Hi.X - Lo.X)) * 0.5f;
 				const FVector Mid = (Lo + Hi) * 0.5f;
 				const float Zw = Ground(Mid) + FMath::Max(Bd.Storeys, 1) * 300.f;

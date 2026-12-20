@@ -4184,6 +4184,12 @@ public:
 	/** "the house|<chunk x>|<y>|<x>|<y>|<z>|<doors>|<furniture>|<lit>|<floor z>|<what it is>" of every wild house laid, and "door|<x>|<y>|<z>|<open
 	 *  0..1>|<to>" of every door (tests) */
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List10") TArray<FString> GetWildHouseLines() const;
+	/** the list of 2026-12-19, PR 5 (RDList30c.cpp): every laid house piece within RadiusM of (X, Y) m and whether it has its inside */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List30") TArray<FString> GetHouses30Lines(float X, float Y, float RadiusM) const;
+	/** the list of 2026-12-19, PR 6 (RDList30d.cpp): the town's pieces as a support graph: "sum|<nodes>|<on the ground>|<supported>|<unsupported>|
+	 *  <groups>|<excused>|<far>|<base z>", then "uns|<group>|<its size>|<component>|<mesh>|<instance>|<x>|<y>|<z>|<foot z>|<ground z>|<sx>|<sy>|<sz>|
+	 *  <what is under it>|<its z>" for the unsupported, the largest groups first, and "exc|..." the excused */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List30") TArray<FString> GetSupports30(float GapCm = 5.f, int32 MaxLines = 80) const;
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List10") TArray<FString> GetWildTowerLines() const;
 	TArray<FString> WildTowerLines;
 	/** the farmsteads on the map: found as places are (within WildDiscoverM), drawn with wmap_farmstead */
@@ -5813,7 +5819,12 @@ public:
 	int32 WildPoisLaid = 0, WildPoisUsed = 0, WildEncountersMade = 0;
 	bool IsWildPoiUsed(int32 Id) const;
 	/** one of the wilds' pieces (by its prefix) laid in a chunk at a point (metres), turned, scaled, sunk; a landmark's drawn far */
-	UStaticMeshComponent* LayWildPiece(ARDWildChunk* C, const FString& Prefix, const FVector2D& At, float Yaw, float Scale, float Sink, bool bCollide, bool bFar, FRandomStream& R);
+	UStaticMeshComponent* LayWildPiece(ARDWildChunk* C, const FString& Prefix, const FVector2D& At, float Yaw, float Scale, float Sink, bool bCollide, bool bFar, FRandomStream& R, UStaticMesh* Only = nullptr);
+	/** the list of 2026-12-19, PR 5 (RDList30c.cpp): where a scenery's house laid at its table's scale stands (metres): from Want out along
+	 *  the way from the place's middle O (else its frame's -X) and round it, the nearest spot whose footprint (1.5 m round it) meets none of
+	 *  Comps' pieces and none of the scenery's uses, people and hazards (RDHouses30Keep), stands on no water and on ground within 3 m;
+	 *  false when none within 30 m */
+	bool Houses30Spot(const UStaticMesh* M, const FVector2D& Want, const FVector2D& O, float Yaw0, float Yaw, const TArray<TWeakObjectPtr<UPrimitiveComponent>>& Comps, FVector2D& Out, float& MovedM) const;
 	/** "Item|min|max|chance" lines rolled */
 	TArray<FName> RollWildThings(const TArray<FString>& Things, FRandomStream& R) const;
 	/** the monster kinds the wilds meet at a tier */

@@ -1,0 +1,2352 @@
+{
+ "tag": "f30e",
+ "plan": [
+  "float30",
+  "sway30",
+  "float29",
+  "wind28"
+ ],
+ "level": "brokenspire",
+ "steps": [
+  {
+   "step": "float30",
+   "ok": false,
+   "biomes": {
+    "volcanoes": {
+     "found_m": [
+      55409,
+      -56871
+     ],
+     "bk_within_400m": 4598,
+     "bk_meshes_400m": [
+      "SM_Branches",
+      "SM_Deadbush_1",
+      "SM_Deadbush_3",
+      "SM_Deathbells_1",
+      "SM_Grass2",
+      "SM_HeatherFlower_01"
+     ],
+     "at_m": [
+      55399,
+      -56867
+     ],
+     "info_f30_1": {
+      "masters": "MM_Foliage",
+      "master_comps": 195,
+      "master_wpo_on": 0
+     },
+     "near_1": 65,
+     "bases_1": [
+      "M28B_M_HeatherFlower_Master_79bc",
+      "MM_BK_Grass"
+     ],
+     "masters_1": 91,
+     "wpo_drawn_1": 0,
+     "meshes_1": [
+      "SM_Branches",
+      "SM_Deadbush_1",
+      "SM_Deathbells_1",
+      "SM_Grass2",
+      "SM_HeatherFlower_01"
+     ],
+     "yaw": 30.0,
+     "tops_in_view": 22,
+     "cells": 88,
+     "info_f30_1_wpo_1": {
+      "wpo": 1,
+      "master_comps": 195,
+      "master_wpo_on": 0
+     },
+     "bk_f30_1_wpo_1": {
+      "n": 91,
+      "master": 91,
+      "wpo_drawn": 0
+     },
+     "moving_f30_1_wpo_1": {
+      "mean": 0.0249,
+      "pairs": [
+       0.075,
+       0.0089,
+       0.0093,
+       0.0064
+      ]
+     },
+     "air_f30_1_wpo_1": 7,
+     "info_f30_1_wpo_0": {
+      "wpo": 0,
+      "master_comps": 195,
+      "master_wpo_on": 195
+     },
+     "bk_f30_1_wpo_0": {
+      "n": 91,
+      "master": 91,
+      "wpo_drawn": 91
+     },
+     "moving_f30_1_wpo_0": {
+      "mean": 0.0265,
+      "pairs": [
+       0.0975,
+       0.0027,
+       0.0036,
+       0.0023
+      ]
+     },
+     "air_f30_1_wpo_0": 6,
+     "info_f30_0": {
+      "masters": "MM_Foliage",
+      "master_comps": 0,
+      "master_wpo_on": 0
+     },
+     "near_0": 65,
+     "bases_0": [
+      "M28B_M_HeatherFlower_Master_79bc",
+      "MM_BK_Grass"
+     ],
+     "masters_0": 0,
+     "wpo_drawn_0": 91,
+     "meshes_0": [
+      "SM_Branches",
+      "SM_Deadbush_1",
+      "SM_Deathbells_1",
+      "SM_Grass2",
+      "SM_HeatherFlower_01"
+     ],
+     "info_f30_0_wpo_1": {
+      "wpo": 1,
+      "master_comps": 0,
+      "master_wpo_on": 0
+     },
+     "bk_f30_0_wpo_1": {
+      "n": 91,
+      "master": 0,
+      "wpo_drawn": 91
+     },
+     "moving_f30_0_wpo_1": {
+      "mean": 0.0225,
+      "pairs": [
+       0.0791,
+       0.0032,
+       0.0068,
+       0.0009
+      ]
+     },
+     "air_f30_0_wpo_1": 7
+    },
+    "boreal pine forest": {
+     "found_m": [
+      66778,
+      -42598
+     ],
+     "blend_point_m": [
+      51778,
+      -25798
+     ],
+     "bk_within_400m": 1627,
+     "bk_meshes_400m": [
+      "SM_HeatherFlower_01"
+     ],
+     "at_m": [
+      51782,
+      -25798
+     ],
+     "info_f30_1": {
+      "masters": "MM_Foliage",
+      "master_comps": 8,
+      "master_wpo_on": 4
+     },
+     "near_1": 22,
+     "bases_1": [
+      "M28B_M_HeatherFlower_Master_79bc"
+     ],
+     "masters_1": 27,
+     "wpo_drawn_1": 0,
+     "meshes_1": [
+      "SM_HeatherFlower_01"
+     ],
+     "yaw": 180.0,
+     "tops_in_view": 12,
+     "cells": 46,
+     "info_f30_1_wpo_1": {
+      "wpo": 1,
+      "master_comps": 8,
+      "master_wpo_on": 4
+     },
+     "bk_f30_1_wpo_1": {
+      "n": 27,
+      "master": 27,
+      "wpo_drawn": 0
+     },
+     "moving_f30_1_wpo_1": {
+      "mean": 0.0006,
+      "pairs": [
+       0.0009,
+       0.0004,
+       0.0004,
+       0.0009
+      ]
+     },
+     "air_f30_1_wpo_1": 18,
+     "info_f30_1_wpo_0": {
+      "wpo": 0,
+      "master_comps": 8,
+      "master_wpo_on": 8
+     },
+     "bk_f30_1_wpo_0": {
+      "n": 27,
+      "master": 27,
+      "wpo_drawn": 27
+     },
+     "moving_f30_1_wpo_0": {
+      "mean": 0.0017,
+      "pairs": [
+       0.0017,
+       0.0017,
+       0.0013,
+       0.0022
+      ]
+     },
+     "air_f30_1_wpo_0": 18,
+     "info_f30_0": {
+      "masters": "MM_Foliage",
+      "master_comps": 4,
+      "master_wpo_on": 4
+     },
+     "near_0": 22,
+     "bases_0": [
+      "M28B_M_HeatherFlower_Master_79bc"
+     ],
+     "masters_0": 0,
+     "wpo_drawn_0": 27,
+     "meshes_0": [
+      "SM_HeatherFlower_01"
+     ],
+     "info_f30_0_wpo_1": {
+      "wpo": 1,
+      "master_comps": 4,
+      "master_wpo_on": 4
+     },
+     "bk_f30_0_wpo_1": {
+      "n": 27,
+      "master": 0,
+      "wpo_drawn": 27
+     },
+     "moving_f30_0_wpo_1": {
+      "mean": 0.0013,
+      "pairs": [
+       0.0013,
+       0.0013,
+       0.0022,
+       0.0004
+      ]
+     },
+     "air_f30_0_wpo_1": 17
+    }
+   },
+   "masters_cvar": "MM_BK_Grass,M_HeatherFlower_Master",
+   "shown": {
+    "volcanoes_bk_offset_list29": "shown",
+    "volcanoes_bob": "NOT SHOWN",
+    "volcanoes_bob_list29": "NOT SHOWN",
+    "boreal_pine_forest_bk_offset_list29": "shown",
+    "boreal_pine_forest_bob": "NOT SHOWN",
+    "boreal_pine_forest_bob_list29": "NOT SHOWN"
+   },
+   "failed": [
+    "volcanoes_moving_vs_list29",
+    "volcanoes_air_no_worse"
+   ]
+  },
+  {
+   "step": "sway30",
+   "ok": false,
+   "places": {
+    "pine forests": {
+     "at_m": [
+      29493,
+      -15002
+     ],
+     "yaw": 60.0,
+     "tree_meshes": [
+      "SM_Branch_big1: MI_BARK,MI_Cutted_Trunk",
+      "SM_Branch_big2: MI_BARK,MI_Cutted_Trunk",
+      "SM_Branch_medium1: MI_BARK_old,MI_Cutted_Trunk",
+      "SM_Branch_medium2: MI_BARK,MI_Cutted_Trunk",
+      "SM_Branches: MI_BARK,MI_Cutted_Trunk",
+      "SM_Bush01: MI_Trunk05,MI_RiverBush01",
+      "SM_Bush02: MI_Trunk05,MI_Leaves11",
+      "SM_Bush_Pine: MI_BARK,MI_bush",
+      "SM_Cutted_Trunk_Base: MI_BARK_old,MI_Cutted_Trunk",
+      "SM_EagleFern_01: MI28B_MI_EagleFern_Atlas_01_h95_b93f",
+      "SM_FieldGrass_01a: MI28B_MI_Field_Grass_NN_01a_h155_1d8b",
+      "SM_Leaves_01a: MI28B_MI_Leaves_01_Leaf_h5_7cad",
+      "SM_Leaves_01b: MI28B_MI_Leaves_01_Leaf_h5_7cad",
+      "SM_Patchy_Grass_01: MI28B_MI_PatchyGrass_01_Leaf_h15_ee73",
+      "SM_Patchy_Grass_02: MI28B_MI_PatchyGrass_01_Leaf_h10_ee73",
+      "SM_Pine_Big_1_: MI28F_MI_PINE_FOLIAGE_59e0,MI28F_MI_BARK_89f9",
+      "SM_Pine_Big_2_: MI28F_MI_PINE_FOLIAGE_59e0,MI28F_MI_BARK_89f9",
+      "SM_Pine_Big_3_: MI28F_MI_BARK_89f9,MI28F_MI_PINE_FOLIAGE_59e0",
+      "SM_Pine_Fallen: MI_BARK_old,MI_Cutted_Trunk",
+      "SM_Pine_Medium_1_: MI28F_MI_BARK_89f9,MI28F_MI_PINE_FOLIAGE_59e0",
+      "SM_Wild_Aspen_A: MI_RD_WildAspenBark_W28t_e258,MI_RD_WildAspenLeaves_W28t_e201",
+      "SM_Wild_Aspen_B: MI_RD_WildAspenBark_W28t_e258,MI_RD_WildAspenLeaves_W28t_e201",
+      "SM_bush: MI_desert_bush2",
+      "SM_wood_cutted_medium_1: MI_BARK,MI_Cutted_Trunk"
+     ],
+     "crowns": 13,
+     "crowns_ours": 7,
+     "phase_1": {
+      "phase30": 1.0,
+      "ours": {
+       "crowns": 7,
+       "pairs": 21,
+       "mean_abs_r": 0.326,
+       "range": 24.92
+      },
+      "driven": {
+       "crowns": 6,
+       "pairs": 15,
+       "mean_abs_r": 0.345,
+       "range": 17.85
+      }
+     },
+     "phase_0": {
+      "phase30": 0.0,
+      "ours": {
+       "crowns": 7,
+       "pairs": 21,
+       "mean_abs_r": 0.274,
+       "range": 23.72
+      },
+      "driven": {
+       "crowns": 6,
+       "pairs": 15,
+       "mean_abs_r": 0.381,
+       "range": 16.52
+      }
+     }
+    },
+    "boreal pine forest": {
+     "at_m": [
+      49784,
+      -20602
+     ],
+     "yaw": 330.0,
+     "tree_meshes": [
+      "SM_Bearberry_02: MI_Ivy_Atlas_Bearbery,MI_Bearberry_Atlas,MI_Bearberry_Atlas",
+      "SM_Branch_big1: MI_BARK,MI_Cutted_Trunk",
+      "SM_Branch_big2: MI_BARK,MI_Cutted_Trunk",
+      "SM_Branch_medium1: MI_BARK_old,MI_Cutted_Trunk",
+      "SM_Branch_medium2: MI_BARK,MI_Cutted_Trunk",
+      "SM_Branches: MI_BARK,MI_Cutted_Trunk",
+      "SM_Bush01: MI_Trunk05,MI_RiverBush01",
+      "SM_Bush02: MI_Trunk05,MI_Leaves11",
+      "SM_Bush_Pine: MI_BARK,MI_bush",
+      "SM_EagleFern_01: MI28B_MI_EagleFern_Atlas_01_h95_b93f",
+      "SM_Grass_3: MI28B_MI_Clasters_Grass_varient_W28g_c744_h25_db41",
+      "SM_HeatherBush_01: MI_Heather_01",
+      "SM_Patchy_Grass_01: MI28B_MI_PatchyGrass_01_Leaf_h15_ee73",
+      "SM_Patchy_Grass_02: MI28B_MI_PatchyGrass_01_Leaf_h10_ee73",
+      "SM_Pine_Big_1_Snow: MI28F_MI_PINE_FOLIAGE_Snow_7623,MI28F_MI_BARK_Snow_810a,MI_snow_blobs",
+      "SM_Pine_Big_2_: MI28F_MI_PINE_FOLIAGE_59e0,MI28F_MI_BARK_89f9",
+      "SM_Pine_Fallen_1: MI_BARK_old,MI_Cutted_Trunk,MI_PINE_FOLIAGE",
+      "SM_Pine_Medium_2_: MI28F_MI_BARK_89f9,MI28F_MI_PINE_FOLIAGE_59e0",
+      "SM_Wild_Birch_A: MI_RD_WildBirchBark_W28t_db11,MI_RD_WildBirchLeaves_W28t_2cac",
+      "SM_bush: MI_desert_bush2",
+      "SM_wood_cutted_small_1: MI_BARK_old,MI_Cutted_Trunk"
+     ],
+     "crowns": 13,
+     "crowns_ours": 1,
+     "phase_1": {
+      "phase30": 1.0,
+      "ours": {
+       "crowns": 1,
+       "pairs": 0,
+       "mean_abs_r": null,
+       "range": 8.28
+      },
+      "driven": {
+       "crowns": 12,
+       "pairs": 66,
+       "mean_abs_r": 0.199,
+       "range": 5.08
+      }
+     },
+     "phase_0": {
+      "phase30": 0.0,
+      "ours": {
+       "crowns": 1,
+       "pairs": 0,
+       "mean_abs_r": null,
+       "range": 8.21
+      },
+      "driven": {
+       "crowns": 12,
+       "pairs": 66,
+       "mean_abs_r": 0.239,
+       "range": 5.52
+      }
+     }
+    }
+   },
+   "mpc": "MPC_RD_Wind",
+   "mpc_phase30": true,
+   "shown": {
+    "pine_forests_ours_out_of_step": "NOT SHOWN",
+    "pine_forests_driven_out_of_step": "NOT SHOWN",
+    "boreal_pine_forest_driven_out_of_step": "NOT SHOWN"
+   },
+   "failed": [
+    "pine_forests_ours_less_in_step"
+   ]
+  },
+  {
+   "step": "float29",
+   "ok": true,
+   "biomes": {
+    "plains": {
+     "at_m": [
+      -2052,
+      -5638
+     ],
+     "info_on": {
+      "float": 1,
+      "wpo": 1,
+      "seat": 1,
+      "logs": 1,
+      "croft": 1,
+      "masters": "MM_Foliage",
+      "master_comps": 10,
+      "master_wpo_on": 0,
+      "seated_coarse": 55,
+      "seats": 722,
+      "moved": 127343,
+      "log_shape": 0,
+      "log_boxed": 0,
+      "boxes": 0,
+      "places": 580,
+      "seat_queue": 0,
+      "seat_ms_max": 10.48
+     },
+     "bush_1": {
+      "n": 1852,
+      "over15": 0,
+      "over50": 0,
+      "max_gap": -3.4,
+      "over15_ev1": 0,
+      "over15_ev2": 0,
+      "over15_ev4": 0,
+      "n_ev1": 621,
+      "n_ev2": 989,
+      "n_ev4": 242
+     },
+     "tree_rock_1": {
+      "n": 241,
+      "over15": 0,
+      "over50": 0,
+      "max_gap": -12.7,
+      "over15_ev1": 0,
+      "over15_ev2": 0,
+      "over15_ev4": 0,
+      "n_ev1": 63,
+      "n_ev2": 152,
+      "n_ev4": 26
+     },
+     "info_seat_1": {
+      "float": 1,
+      "wpo": 1,
+      "seat": 1,
+      "logs": 1,
+      "croft": 1,
+      "masters": "MM_Foliage",
+      "master_comps": 10,
+      "master_wpo_on": 0,
+      "seated_coarse": 55,
+      "seats": 722,
+      "moved": 127343,
+      "log_shape": 0,
+      "log_boxed": 0,
+      "boxes": 0,
+      "places": 580,
+      "seat_queue": 0,
+      "seat_ms_max": 10.48
+     },
+     "bush_0": {
+      "n": 1852,
+      "over15": 0,
+      "over50": 0,
+      "max_gap": 10.0,
+      "over15_ev1": 0,
+      "over15_ev2": 0,
+      "over15_ev4": 0,
+      "n_ev1": 621,
+      "n_ev2": 989,
+      "n_ev4": 242
+     },
+     "tree_rock_0": {
+      "n": 241,
+      "over15": 0,
+      "over50": 0,
+      "max_gap": -6.3,
+      "over15_ev1": 0,
+      "over15_ev2": 0,
+      "over15_ev4": 0,
+      "n_ev1": 63,
+      "n_ev2": 152,
+      "n_ev4": 26
+     },
+     "info_seat_0": {
+      "float": 1,
+      "wpo": 1,
+      "seat": 0,
+      "logs": 1,
+      "croft": 1,
+      "masters": "MM_Foliage",
+      "master_comps": 10,
+      "master_wpo_on": 0,
+      "seated_coarse": 0,
+      "seats": 777,
+      "moved": 130151,
+      "log_shape": 0,
+      "log_boxed": 0,
+      "boxes": 0,
+      "places": 580,
+      "seat_queue": 0,
+      "seat_ms_max": 10.48
+     },
+     "worst_on": [
+      {
+       "mesh": "SM_bush",
+       "gap": -3.4,
+       "ev": 1,
+       "m": 110.2
+      },
+      {
+       "mesh": "SM_bush",
+       "gap": -3.8,
+       "ev": 2,
+       "m": 597.6
+      },
+      {
+       "mesh": "SM_bush",
+       "gap": -4.6,
+       "ev": 2,
+       "m": 496.0
+      },
+      {
+       "mesh": "SM_Bush_02",
+       "gap": -4.9,
+       "ev": 2,
+       "m": 391.3
+      },
+      {
+       "mesh": "SM_Bush02",
+       "gap": -5.0,
+       "ev": 1,
+       "m": 295.1
+      },
+      {
+       "mesh": "SM_bush",
+       "gap": -5.1,
+       "ev": 2,
+       "m": 420.7
+      },
+      {
+       "mesh": "SM_bush",
+       "gap": -5.2,
+       "ev": 4,
+       "m": 631.5
+      },
+      {
+       "mesh": "SM_Bush_02",
+       "gap": -5.5,
+       "ev": 1,
+       "m": 391.6
+      }
+     ],
+     "master_near": 290,
+     "master_meshes": [
+      "SM_CommonYellow",
+      "SM_GrassMeadows2"
+     ],
+     "master_bases": [
+      "M28B_MM_BK_Grass_3d85"
+     ],
+     "yaw": 90.0,
+     "tops_in_view": 96,
+     "air_points": 284,
+     "info_wpo_1": {
+      "wpo": 1,
+      "master_comps": 10,
+      "master_wpo_on": 0
+     },
+     "air_1": {
+      "first": {
+       "points": 284,
+       "drawn": 6,
+       "mean": 2.02
+      },
+      "second": {
+       "points": 284,
+       "drawn": 7,
+       "mean": 2.56
+      },
+      "drawn": 7
+     },
+     "info_wpo_0": {
+      "wpo": 0,
+      "master_comps": 10,
+      "master_wpo_on": 10
+     },
+     "air_0": {
+      "first": {
+       "points": 284,
+       "drawn": 6,
+       "mean": 2.26
+      },
+      "second": {
+       "points": 284,
+       "drawn": 8,
+       "mean": 2.67
+      },
+      "drawn": 8
+     },
+     "specks_wpo1": {
+      "first": {
+       "sky_points": 1280,
+       "sky_share": 1.0,
+       "specks": 2
+      },
+      "second": {
+       "sky_points": 1280,
+       "sky_share": 1.0,
+       "specks": 3
+      },
+      "leaves_comps": 0,
+      "specks": 3
+     },
+     "specks_wpo0": {
+      "first": {
+       "sky_points": 1280,
+       "sky_share": 1.0,
+       "specks": 1
+      },
+      "second": {
+       "sky_points": 1280,
+       "sky_share": 1.0,
+       "specks": 2
+      },
+      "leaves_comps": 0,
+      "specks": 2
+     },
+     "specks_wpo0_noleaves": {
+      "first": {
+       "sky_points": 1279,
+       "sky_share": 0.999,
+       "specks": 2
+      },
+      "second": {
+       "sky_points": 1279,
+       "sky_share": 0.999,
+       "specks": 1
+      },
+      "leaves_comps": 0,
+      "specks": 2
+     },
+     "bush_float0": {
+      "n": 1852,
+      "over15": 0,
+      "over50": 0,
+      "max_gap": 10.0,
+      "over15_ev1": 0,
+      "over15_ev2": 0,
+      "over15_ev4": 0,
+      "n_ev1": 621,
+      "n_ev2": 989,
+      "n_ev4": 242
+     }
+    },
+    "arctic regions": {
+     "error": "not found"
+    },
+    "grasslands": {
+     "at_m": [
+      4000,
+      0
+     ],
+     "info_on": {
+      "float": 1,
+      "wpo": 1,
+      "seat": 1,
+      "logs": 1,
+      "croft": 1,
+      "masters": "MM_Foliage",
+      "master_comps": 8,
+      "master_wpo_on": 0,
+      "seated_coarse": 56,
+      "seats": 998,
+      "moved": 143164,
+      "log_shape": 0,
+      "log_boxed": 0,
+      "boxes": 0,
+      "places": 620,
+      "seat_queue": 0,
+      "seat_ms_max": 10.48
+     },
+     "bush_1": {
+      "n": 2729,
+      "over15": 0,
+      "over50": 0,
+      "max_gap": -4.3,
+      "over15_ev1": 0,
+      "over15_ev2": 0,
+      "over15_ev4": 0,
+      "n_ev1": 925,
+      "n_ev2": 889,
+      "n_ev4": 915
+     },
+     "tree_rock_1": {
+      "n": 345,
+      "over15": 0,
+      "over50": 0,
+      "max_gap": -14.7,
+      "over15_ev1": 0,
+      "over15_ev2": 0,
+      "over15_ev4": 0,
+      "n_ev1": 119,
+      "n_ev2": 114,
+      "n_ev4": 112
+     },
+     "info_seat_1": {
+      "float": 1,
+      "wpo": 1,
+      "seat": 1,
+      "logs": 1,
+      "croft": 1,
+      "masters": "MM_Foliage",
+      "master_comps": 8,
+      "master_wpo_on": 0,
+      "seated_coarse": 56,
+      "seats": 998,
+      "moved": 143164,
+      "log_shape": 0,
+      "log_boxed": 0,
+      "boxes": 0,
+      "places": 620,
+      "seat_queue": 0,
+      "seat_ms_max": 10.48
+     },
+     "bush_0": {
+      "n": 2729,
+      "over15": 3,
+      "over50": 1,
+      "max_gap": 58.1,
+      "over15_ev1": 0,
+      "over15_ev2": 0,
+      "over15_ev4": 3,
+      "n_ev1": 925,
+      "n_ev2": 889,
+      "n_ev4": 915
+     },
+     "tree_rock_0": {
+      "n": 345,
+      "over15": 0,
+      "over50": 0,
+      "max_gap": -14.7,
+      "over15_ev1": 0,
+      "over15_ev2": 0,
+      "over15_ev4": 0,
+      "n_ev1": 119,
+      "n_ev2": 114,
+      "n_ev4": 112
+     },
+     "info_seat_0": {
+      "float": 1,
+      "wpo": 1,
+      "seat": 0,
+      "logs": 1,
+      "croft": 1,
+      "masters": "MM_Foliage",
+      "master_comps": 8,
+      "master_wpo_on": 0,
+      "seated_coarse": 0,
+      "seats": 1054,
+      "moved": 147752,
+      "log_shape": 0,
+      "log_boxed": 0,
+      "boxes": 0,
+      "places": 620,
+      "seat_queue": 0,
+      "seat_ms_max": 10.48
+     },
+     "worst_on": [
+      {
+       "mesh": "SM_bush",
+       "gap": -4.3,
+       "ev": 1,
+       "m": 394.8
+      },
+      {
+       "mesh": "SM_Bush_02",
+       "gap": -4.3,
+       "ev": 2,
+       "m": 400.9
+      },
+      {
+       "mesh": "SM_Bush02",
+       "gap": -4.4,
+       "ev": 1,
+       "m": 523.4
+      },
+      {
+       "mesh": "SM_Bush_02",
+       "gap": -4.7,
+       "ev": 2,
+       "m": 316.2
+      },
+      {
+       "mesh": "SM_Bush_02",
+       "gap": -4.9,
+       "ev": 4,
+       "m": 643.3
+      },
+      {
+       "mesh": "SM_Bush02",
+       "gap": -5.0,
+       "ev": 4,
+       "m": 673.3
+      },
+      {
+       "mesh": "SM_bush",
+       "gap": -5.1,
+       "ev": 2,
+       "m": 429.1
+      },
+      {
+       "mesh": "SM_Bush02",
+       "gap": -5.1,
+       "ev": 1,
+       "m": 436.8
+      }
+     ],
+     "master_near": 417,
+     "master_meshes": [
+      "SM_CommonYellow",
+      "SM_GrassMeadows2"
+     ],
+     "master_bases": [
+      "M28B_MM_BK_Grass_3d85"
+     ],
+     "yaw": 180.0,
+     "tops_in_view": 154,
+     "air_points": 458,
+     "info_wpo_1": {
+      "wpo": 1,
+      "master_comps": 8,
+      "master_wpo_on": 0
+     },
+     "air_1": {
+      "first": {
+       "points": 458,
+       "drawn": 9,
+       "mean": 1.71
+      },
+      "second": {
+       "points": 458,
+       "drawn": 9,
+       "mean": 2.11
+      },
+      "drawn": 9
+     },
+     "info_wpo_0": {
+      "wpo": 0,
+      "master_comps": 8,
+      "master_wpo_on": 8
+     },
+     "air_0": {
+      "first": {
+       "points": 458,
+       "drawn": 12,
+       "mean": 2.19
+      },
+      "second": {
+       "points": 458,
+       "drawn": 9,
+       "mean": 2.05
+      },
+      "drawn": 12
+     },
+     "specks_wpo1": {
+      "first": {
+       "sky_points": 1278,
+       "sky_share": 0.998,
+       "specks": 3
+      },
+      "second": {
+       "sky_points": 1278,
+       "sky_share": 0.998,
+       "specks": 1
+      },
+      "leaves_comps": 0,
+      "specks": 3
+     },
+     "specks_wpo0": {
+      "first": {
+       "sky_points": 1276,
+       "sky_share": 0.997,
+       "specks": 0
+      },
+      "second": {
+       "sky_points": 1276,
+       "sky_share": 0.997,
+       "specks": 2
+      },
+      "leaves_comps": 0,
+      "specks": 2
+     },
+     "specks_wpo0_noleaves": {
+      "first": {
+       "sky_points": 1279,
+       "sky_share": 0.999,
+       "specks": 1
+      },
+      "second": {
+       "sky_points": 1279,
+       "sky_share": 0.999,
+       "specks": 2
+      },
+      "leaves_comps": 0,
+      "specks": 2
+     },
+     "bush_float0": {
+      "n": 2729,
+      "over15": 3,
+      "over50": 1,
+      "max_gap": 58.1,
+      "over15_ev1": 0,
+      "over15_ev2": 0,
+      "over15_ev4": 3,
+      "n_ev1": 925,
+      "n_ev2": 889,
+      "n_ev4": 915
+     }
+    }
+   },
+   "info": {
+    "float": 1,
+    "wpo": 1,
+    "seat": 1,
+    "logs": 1,
+    "croft": 1,
+    "masters": "MM_Foliage",
+    "master_comps": 0,
+    "master_wpo_on": 0,
+    "seated_coarse": 57,
+    "seats": 667,
+    "moved": 124535,
+    "log_shape": 0,
+    "log_boxed": 0,
+    "boxes": 0,
+    "places": 339,
+    "seat_queue": 0,
+    "seat_ms_max": 10.48
+   },
+   "shown": {
+    "plains_seat": "NOT SHOWN",
+    "plains_wpo": "NOT SHOWN",
+    "plains_specks_wpo": "NOT SHOWN",
+    "plains_specks_leaves": "NOT SHOWN",
+    "grasslands_seat": "shown",
+    "grasslands_wpo": "shown",
+    "grasslands_specks_wpo": "NOT SHOWN",
+    "grasslands_specks_leaves": "NOT SHOWN"
+   },
+   "failed": []
+  },
+  {
+   "step": "wind28",
+   "ok": true,
+   "places": {
+    "pine forests": {
+     "at_m": [
+      31547,
+      -17343
+     ],
+     "yaw": 180.0,
+     "plants_ahead": 28,
+     "mask_cells": {
+      "tree": 415,
+      "grass": 53,
+      "plants": 47,
+      "trees": 26,
+      "ours": 0,
+      "driven": 468,
+      "ours_plants": 0
+     },
+     "components": 53,
+     "meshes": [
+      "SM_Branch_big1: MI_BARK,MI_Cutted_Trunk",
+      "SM_Branch_big2: MI_BARK,MI_Cutted_Trunk",
+      "SM_Branch_medium1: MI_BARK_old,MI_Cutted_Trunk",
+      "SM_Branch_medium2: MI_BARK,MI_Cutted_Trunk",
+      "SM_Branches: MI_BARK,MI_Cutted_Trunk",
+      "SM_Bush01: MI_Trunk05,MI_RiverBush01",
+      "SM_Bush02: MI_Trunk05,MI_Leaves11",
+      "SM_Bush_Pine: MI_BARK,MI_bush",
+      "SM_Cutted_Trunk_Base: MI_BARK_old,MI_Cutted_Trunk",
+      "SM_EagleFern_01: MI28B_MI_EagleFern_Atlas_01_h95_b93f",
+      "SM_FieldGrass_01a: MI28B_MI_Field_Grass_NN_01a_h155_1d8b",
+      "SM_Leaves_01a: MI28B_MI_Leaves_01_Leaf_h5_7cad",
+      "SM_Leaves_01b: MI28B_MI_Leaves_01_Leaf_h5_7cad",
+      "SM_Patchy_Grass_01: MI28B_MI_PatchyGrass_01_Leaf_h15_ee73",
+      "SM_Patchy_Grass_02: MI28B_MI_PatchyGrass_01_Leaf_h10_ee73",
+      "SM_Pine_Big_1_: MI28F_MI_PINE_FOLIAGE_59e0,MI28F_MI_BARK_89f9",
+      "SM_Pine_Big_2_: MI28F_MI_PINE_FOLIAGE_59e0,MI28F_MI_BARK_89f9",
+      "SM_Pine_Big_3_: MI28F_MI_BARK_89f9,MI28F_MI_PINE_FOLIAGE_59e0",
+      "SM_Pine_Fallen: MI_BARK_old,MI_Cutted_Trunk",
+      "SM_Pine_Medium_1_: MI28F_MI_BARK_89f9,MI28F_MI_PINE_FOLIAGE_59e0",
+      "SM_bush: MI_desert_bush2",
+      "SM_wood_cutted_medium_1: MI_BARK,MI_Cutted_Trunk",
+      "SM_wood_cutted_small_1: MI_BARK_old,MI_Cutted_Trunk"
+     ],
+     "tree_meshes_voxel": {
+      "SM_Pine_Big_1_": true,
+      "SM_Pine_Big_2_": true,
+      "SM_Pine_Big_3_": true,
+      "SM_Pine_Medium_1_": true,
+      "SM_Tree06": true
+     },
+     "fair_1": {
+      "info": {
+       "switch": 1.0,
+       "dist_m": 80,
+       "shadow": 1,
+       "mats": 135,
+       "packs": 4,
+       "comps": 1151,
+       "comps_on": 1151,
+       "wind": 0.179,
+       "sway28": 1.0,
+       "packs_now": "MPC_GlobalFoliage_01:Global Wind Intensity=0.060(default 0.100);MPC_Wind:Wind_intensity=0.006(default 0.010);MPC_Wind:Wind_intensity=0.006(default 0.010);MPC_GlobalFoliage_01:Global Wind Intensity=0.060(default 0.100)"
+      },
+      "lines": {
+       "n": 53,
+       "on": 53,
+       "dist_cm": [
+        8000
+       ],
+       "shadow": [
+        "rigid"
+       ]
+      },
+      "pairs": [
+       {
+        "tree": 0.0966,
+        "grass": 0.0026,
+        "other": 0.0093,
+        "ours": null,
+        "driven": 0.0859
+       },
+       {
+        "tree": 0.0895,
+        "grass": 0.0026,
+        "other": 0.0073,
+        "ours": null,
+        "driven": 0.0797
+       },
+       {
+        "tree": 0.0016,
+        "grass": 0.0,
+        "other": 0.0001,
+        "ours": null,
+        "driven": 0.0015
+       },
+       {
+        "tree": 0.0023,
+        "grass": 0.0,
+        "other": 0.0002,
+        "ours": null,
+        "driven": 0.0021
+       },
+       {
+        "tree": 0.0769,
+        "grass": 0.0034,
+        "other": 0.007,
+        "ours": null,
+        "driven": 0.0685
+       },
+       {
+        "tree": 0.001,
+        "grass": 0.0,
+        "other": 0.0001,
+        "ours": null,
+        "driven": 0.0009
+       },
+       {
+        "tree": 0.0588,
+        "grass": 0.0019,
+        "other": 0.005,
+        "ours": null,
+        "driven": 0.0524
+       },
+       {
+        "tree": 0.0012,
+        "grass": 0.0004,
+        "other": 0.0001,
+        "ours": null,
+        "driven": 0.0011
+       }
+      ],
+      "tree": 0.041,
+      "grass": 0.0014,
+      "other": 0.0036,
+      "ours": null,
+      "driven": 0.0365
+     },
+     "fair_0": {
+      "info": {
+       "switch": 0.0,
+       "dist_m": 80,
+       "shadow": 1,
+       "mats": 135,
+       "packs": 4,
+       "comps": 1151,
+       "comps_on": 0,
+       "wind": 0.167,
+       "sway28": 0.0,
+       "packs_now": "MPC_GlobalFoliage_01:Global Wind Intensity=0.000(default 0.100);MPC_Wind:Wind_intensity=0.000(default 0.010);MPC_Wind:Wind_intensity=0.000(default 0.010);MPC_GlobalFoliage_01:Global Wind Intensity=0.000(default 0.100)"
+      },
+      "lines": {
+       "n": 53,
+       "on": 0,
+       "dist_cm": [
+        8000
+       ],
+       "shadow": [
+        "rigid"
+       ]
+      },
+      "pairs": [
+       {
+        "tree": 0.0,
+        "grass": 0.0,
+        "other": 0.0,
+        "ours": null,
+        "driven": 0.0
+       },
+       {
+        "tree": 0.0,
+        "grass": 0.0,
+        "other": 0.0,
+        "ours": null,
+        "driven": 0.0
+       },
+       {
+        "tree": 0.0,
+        "grass": 0.0,
+        "other": 0.0001,
+        "ours": null,
+        "driven": 0.0
+       },
+       {
+        "tree": 0.0001,
+        "grass": 0.0,
+        "other": 0.0,
+        "ours": null,
+        "driven": 0.0001
+       },
+       {
+        "tree": 0.0,
+        "grass": 0.0,
+        "other": 0.0,
+        "ours": null,
+        "driven": 0.0
+       },
+       {
+        "tree": 0.0,
+        "grass": 0.0,
+        "other": 0.0,
+        "ours": null,
+        "driven": 0.0
+       },
+       {
+        "tree": 0.0,
+        "grass": 0.0,
+        "other": 0.0,
+        "ours": null,
+        "driven": 0.0
+       },
+       {
+        "tree": 0.0,
+        "grass": 0.0,
+        "other": 0.0001,
+        "ours": null,
+        "driven": 0.0
+       }
+      ],
+      "tree": 0.0,
+      "grass": 0.0,
+      "other": 0.0,
+      "ours": null,
+      "driven": 0.0
+     },
+     "storm_1": {
+      "info": {
+       "switch": 1.0,
+       "dist_m": 80,
+       "shadow": 1,
+       "mats": 135,
+       "packs": 4,
+       "comps": 1151,
+       "comps_on": 1151,
+       "wind": 0.54,
+       "sway28": 1.0,
+       "packs_now": "MPC_GlobalFoliage_01:Global Wind Intensity=0.180(default 0.100);MPC_Wind:Wind_intensity=0.018(default 0.010);MPC_Wind:Wind_intensity=0.018(default 0.010);MPC_GlobalFoliage_01:Global Wind Intensity=0.180(default 0.100)"
+      },
+      "lines": {
+       "n": 53,
+       "on": 53,
+       "dist_cm": [
+        8000
+       ],
+       "shadow": [
+        "rigid"
+       ]
+      },
+      "pairs": [
+       {
+        "tree": 0.112,
+        "grass": 0.0038,
+        "other": 0.0098,
+        "ours": null,
+        "driven": 0.0997
+       },
+       {
+        "tree": 0.0023,
+        "grass": 0.0,
+        "other": 0.0002,
+        "ours": null,
+        "driven": 0.0021
+       },
+       {
+        "tree": 0.121,
+        "grass": 0.0094,
+        "other": 0.0119,
+        "ours": null,
+        "driven": 0.1083
+       },
+       {
+        "tree": 0.0036,
+        "grass": 0.0,
+        "other": 0.0003,
+        "ours": null,
+        "driven": 0.0032
+       },
+       {
+        "tree": 0.158,
+        "grass": 0.0106,
+        "other": 0.0139,
+        "ours": null,
+        "driven": 0.1413
+       },
+       {
+        "tree": 0.0069,
+        "grass": 0.0,
+        "other": 0.0005,
+        "ours": null,
+        "driven": 0.0062
+       },
+       {
+        "tree": 0.1382,
+        "grass": 0.0109,
+        "other": 0.0133,
+        "ours": null,
+        "driven": 0.1238
+       },
+       {
+        "tree": 0.0055,
+        "grass": 0.0004,
+        "other": 0.0003,
+        "ours": null,
+        "driven": 0.005
+       }
+      ],
+      "tree": 0.0684,
+      "grass": 0.0044,
+      "other": 0.0063,
+      "ours": null,
+      "driven": 0.0612
+     },
+     "storm_0": {
+      "info": {
+       "switch": 0.0,
+       "dist_m": 80,
+       "shadow": 1,
+       "mats": 135,
+       "packs": 4,
+       "comps": 1151,
+       "comps_on": 0,
+       "wind": 0.533,
+       "sway28": 0.0,
+       "packs_now": "MPC_GlobalFoliage_01:Global Wind Intensity=0.000(default 0.100);MPC_Wind:Wind_intensity=0.000(default 0.010);MPC_Wind:Wind_intensity=0.000(default 0.010);MPC_GlobalFoliage_01:Global Wind Intensity=0.000(default 0.100)"
+      },
+      "lines": {
+       "n": 53,
+       "on": 0,
+       "dist_cm": [
+        8000
+       ],
+       "shadow": [
+        "rigid"
+       ]
+      },
+      "pairs": [
+       {
+        "tree": 0.0001,
+        "grass": 0.0,
+        "other": 0.0001,
+        "ours": null,
+        "driven": 0.0001
+       },
+       {
+        "tree": 0.0,
+        "grass": 0.0,
+        "other": 0.0,
+        "ours": null,
+        "driven": 0.0
+       },
+       {
+        "tree": 0.0,
+        "grass": 0.0,
+        "other": 0.0,
+        "ours": null,
+        "driven": 0.0
+       },
+       {
+        "tree": 0.0,
+        "grass": 0.0,
+        "other": 0.0,
+        "ours": null,
+        "driven": 0.0
+       },
+       {
+        "tree": 0.0,
+        "grass": 0.0,
+        "other": 0.0,
+        "ours": null,
+        "driven": 0.0
+       },
+       {
+        "tree": 0.0,
+        "grass": 0.0,
+        "other": 0.0,
+        "ours": null,
+        "driven": 0.0
+       },
+       {
+        "tree": 0.0001,
+        "grass": 0.0,
+        "other": 0.0,
+        "ours": null,
+        "driven": 0.0001
+       },
+       {
+        "tree": 0.0,
+        "grass": 0.0,
+        "other": 0.0,
+        "ours": null,
+        "driven": 0.0
+       }
+      ],
+      "tree": 0.0,
+      "grass": 0.0,
+      "other": 0.0,
+      "ours": null,
+      "driven": 0.0
+     },
+     "fps": {
+      "on": {
+       "fps": 49.8,
+       "p95_ms": 23.4,
+       "fps_all": [
+        47.1,
+        49.8,
+        49.9
+       ],
+       "rereads": 0
+      },
+      "off": {
+       "fps": 45.1,
+       "p95_ms": 25.6,
+       "fps_all": [
+        44.0,
+        45.1,
+        48.1
+       ],
+       "rereads": 0
+      },
+      "on2": {
+       "fps": 49.3,
+       "p95_ms": 23.4,
+       "fps_all": [
+        47.0,
+        49.3,
+        53.9
+       ],
+       "rereads": 0
+      },
+      "on_shadow_auto": {
+       "fps": 50.2,
+       "p95_ms": 22.9,
+       "fps_all": [
+        49.7,
+        50.2,
+        52.7
+       ],
+       "rereads": 0
+      }
+     },
+     "plant_moving": {
+      "storm_1": 0.0684,
+      "storm_0": 0.0,
+      "fair_1": 0.041,
+      "fair_0": 0.0
+     },
+     "packs_storm_fair": [
+      [
+       0.18,
+       0.018,
+       0.018,
+       0.18
+      ],
+      [
+       0.06,
+       0.006,
+       0.006,
+       0.06
+      ]
+     ],
+     "voxel_trees_move": true
+    },
+    "savannahs": {
+     "at_m": [
+      -8000,
+      -13856
+     ],
+     "yaw": 120.0,
+     "plants_ahead": 135,
+     "mask_cells": {
+      "tree": 21,
+      "grass": 300,
+      "plants": 368,
+      "trees": 1,
+      "ours": 18,
+      "driven": 300,
+      "ours_plants": 1
+     },
+     "components": 34,
+     "meshes": [
+      "SM_DryGrassLarge_v1: MI28B_MI_DryGrass_v1_W28g_dd8d_h100_f5fb",
+      "SM_DryGrassMid_v1: MI28B_MI_DryGrass_v1_h55_dd8d",
+      "SM_DryGrassSmall_v1: MI28B_MI_DryGrass_v1_h30_dd8d",
+      "SM_GorseBushSmall_01: MI_Gorse",
+      "SM_Grass_Dry_Tall_01a: MI28B_MI_Grass_Dry_Tall_01a_W28g_d586_h120_05e4",
+      "SM_Tree_Bush: MI_branch,MI_tree_bark",
+      "SM_WheatGrass02: MI28B_MI_WheatGrassSet_W28g_6f4a_h140_890e",
+      "SM_WheatGrass04: MI28B_MI_WheatGrassSet_W28g_6f4a_h150_890e",
+      "SM_Wild_Acacia_A: MI_RD_WildAcaciaBark_W28t_3c0b,MI_RD_WildAcaciaLeaves_W28t_63f5",
+      "SM_Wild_Acacia_B: MI_RD_WildAcaciaBark_W28t_3c0b,MI_RD_WildAcaciaLeaves_W28t_63f5",
+      "SM_grass_clumpBig: MI28B_MI_vegeTest_Inst_h50_bb48"
+     ],
+     "tree_meshes_voxel": {
+      "SM_Wild_Acacia_A": true,
+      "SM_Wild_Acacia_B": true,
+      "SM_Tree_Bush": true
+     },
+     "fair_1": {
+      "info": {
+       "switch": 1.0,
+       "dist_m": 80,
+       "shadow": 1,
+       "mats": 135,
+       "packs": 4,
+       "comps": 351,
+       "comps_on": 351,
+       "wind": 0.193,
+       "sway28": 1.0,
+       "packs_now": "MPC_GlobalFoliage_01:Global Wind Intensity=0.064(default 0.100);MPC_Wind:Wind_intensity=0.006(default 0.010);MPC_Wind:Wind_intensity=0.006(default 0.010);MPC_GlobalFoliage_01:Global Wind Intensity=0.064(default 0.100)"
+      },
+      "lines": {
+       "n": 34,
+       "on": 34,
+       "dist_cm": [
+        8000
+       ],
+       "shadow": [
+        "rigid"
+       ]
+      },
+      "pairs": [
+       {
+        "tree": 0.099,
+        "grass": 0.0836,
+        "other": 0.003,
+        "ours": 0.1056,
+        "driven": 0.0836
+       },
+       {
+        "tree": 0.1076,
+        "grass": 0.0837,
+        "other": 0.0029,
+        "ours": 0.1189,
+        "driven": 0.0837
+       },
+       {
+        "tree": 0.0876,
+        "grass": 0.0908,
+        "other": 0.0029,
+        "ours": 0.1022,
+        "driven": 0.0908
+       },
+       {
+        "tree": 0.0886,
+        "grass": 0.0879,
+        "other": 0.0033,
+        "ours": 0.1,
+        "driven": 0.0879
+       },
+       {
+        "tree": 0.0048,
+        "grass": 0.0058,
+        "other": 0.0002,
+        "ours": 0.0056,
+        "driven": 0.0058
+       },
+       {
+        "tree": 0.0914,
+        "grass": 0.0719,
+        "other": 0.0026,
+        "ours": 0.0956,
+        "driven": 0.0719
+       },
+       {
+        "tree": 0.0924,
+        "grass": 0.0788,
+        "other": 0.0026,
+        "ours": 0.1,
+        "driven": 0.0788
+       },
+       {
+        "tree": 0.001,
+        "grass": 0.0056,
+        "other": 0.0001,
+        "ours": 0.0011,
+        "driven": 0.0056
+       }
+      ],
+      "tree": 0.0716,
+      "grass": 0.0635,
+      "other": 0.0022,
+      "ours": 0.0786,
+      "driven": 0.0635
+     },
+     "fair_0": {
+      "info": {
+       "switch": 0.0,
+       "dist_m": 80,
+       "shadow": 1,
+       "mats": 135,
+       "packs": 4,
+       "comps": 351,
+       "comps_on": 0,
+       "wind": 0.184,
+       "sway28": 0.0,
+       "packs_now": "MPC_GlobalFoliage_01:Global Wind Intensity=0.000(default 0.100);MPC_Wind:Wind_intensity=0.000(default 0.010);MPC_Wind:Wind_intensity=0.000(default 0.010);MPC_GlobalFoliage_01:Global Wind Intensity=0.000(default 0.100)"
+      },
+      "lines": {
+       "n": 34,
+       "on": 0,
+       "dist_cm": [
+        8000
+       ],
+       "shadow": [
+        "rigid"
+       ]
+      },
+      "pairs": [
+       {
+        "tree": 0.0,
+        "grass": 0.0001,
+        "other": 0.0,
+        "ours": 0.0,
+        "driven": 0.0001
+       },
+       {
+        "tree": 0.0,
+        "grass": 0.0,
+        "other": 0.0,
+        "ours": 0.0,
+        "driven": 0.0
+       },
+       {
+        "tree": 0.0,
+        "grass": 0.0,
+        "other": 0.0,
+        "ours": 0.0,
+        "driven": 0.0
+       },
+       {
+        "tree": 0.0,
+        "grass": 0.0001,
+        "other": 0.0,
+        "ours": 0.0,
+        "driven": 0.0001
+       },
+       {
+        "tree": 0.0,
+        "grass": 0.0001,
+        "other": 0.0001,
+        "ours": 0.0,
+        "driven": 0.0001
+       },
+       {
+        "tree": 0.001,
+        "grass": 0.0001,
+        "other": 0.0,
+        "ours": 0.0,
+        "driven": 0.0001
+       },
+       {
+        "tree": 0.0,
+        "grass": 0.0001,
+        "other": 0.0,
+        "ours": 0.0,
+        "driven": 0.0001
+       },
+       {
+        "tree": 0.001,
+        "grass": 0.0001,
+        "other": 0.0,
+        "ours": 0.0,
+        "driven": 0.0001
+       }
+      ],
+      "tree": 0.0003,
+      "grass": 0.0001,
+      "other": 0.0,
+      "ours": 0.0,
+      "driven": 0.0001
+     },
+     "storm_1": {
+      "info": {
+       "switch": 1.0,
+       "dist_m": 80,
+       "shadow": 1,
+       "mats": 135,
+       "packs": 4,
+       "comps": 351,
+       "comps_on": 351,
+       "wind": 0.568,
+       "sway28": 1.0,
+       "packs_now": "MPC_GlobalFoliage_01:Global Wind Intensity=0.189(default 0.100);MPC_Wind:Wind_intensity=0.019(default 0.010);MPC_Wind:Wind_intensity=0.019(default 0.010);MPC_GlobalFoliage_01:Global Wind Intensity=0.189(default 0.100)"
+      },
+      "lines": {
+       "n": 34,
+       "on": 34,
+       "dist_cm": [
+        8000
+       ],
+       "shadow": [
+        "rigid"
+       ]
+      },
+      "pairs": [
+       {
+        "tree": 0.1467,
+        "grass": 0.0923,
+        "other": 0.0045,
+        "ours": 0.1578,
+        "driven": 0.0923
+       },
+       {
+        "tree": 0.1676,
+        "grass": 0.0925,
+        "other": 0.0046,
+        "ours": 0.1811,
+        "driven": 0.0925
+       },
+       {
+        "tree": 0.0029,
+        "grass": 0.0055,
+        "other": 0.0002,
+        "ours": 0.0033,
+        "driven": 0.0055
+       },
+       {
+        "tree": 0.1314,
+        "grass": 0.0769,
+        "other": 0.0035,
+        "ours": 0.1467,
+        "driven": 0.0769
+       },
+       {
+        "tree": 0.0048,
+        "grass": 0.006,
+        "other": 0.0001,
+        "ours": 0.0044,
+        "driven": 0.006
+       },
+       {
+        "tree": 0.1533,
+        "grass": 0.0951,
+        "other": 0.0037,
+        "ours": 0.1711,
+        "driven": 0.0951
+       },
+       {
+        "tree": 0.001,
+        "grass": 0.0065,
+        "other": 0.0003,
+        "ours": 0.0011,
+        "driven": 0.0065
+       },
+       {
+        "tree": 0.1657,
+        "grass": 0.0907,
+        "other": 0.0039,
+        "ours": 0.1889,
+        "driven": 0.0907
+       }
+      ],
+      "tree": 0.0967,
+      "grass": 0.0582,
+      "other": 0.0026,
+      "ours": 0.1068,
+      "driven": 0.0582
+     },
+     "storm_0": {
+      "info": {
+       "switch": 0.0,
+       "dist_m": 80,
+       "shadow": 1,
+       "mats": 135,
+       "packs": 4,
+       "comps": 351,
+       "comps_on": 0,
+       "wind": 0.659,
+       "sway28": 0.0,
+       "packs_now": "MPC_GlobalFoliage_01:Global Wind Intensity=0.000(default 0.100);MPC_Wind:Wind_intensity=0.000(default 0.010);MPC_Wind:Wind_intensity=0.000(default 0.010);MPC_GlobalFoliage_01:Global Wind Intensity=0.000(default 0.100)"
+      },
+      "lines": {
+       "n": 34,
+       "on": 0,
+       "dist_cm": [
+        8000
+       ],
+       "shadow": [
+        "rigid"
+       ]
+      },
+      "pairs": [
+       {
+        "tree": 0.001,
+        "grass": 0.0,
+        "other": 0.0,
+        "ours": 0.0,
+        "driven": 0.0
+       },
+       {
+        "tree": 0.001,
+        "grass": 0.0003,
+        "other": 0.0,
+        "ours": 0.0,
+        "driven": 0.0003
+       },
+       {
+        "tree": 0.0,
+        "grass": 0.0004,
+        "other": 0.0001,
+        "ours": 0.0,
+        "driven": 0.0004
+       },
+       {
+        "tree": 0.0,
+        "grass": 0.0,
+        "other": 0.0,
+        "ours": 0.0,
+        "driven": 0.0
+       },
+       {
+        "tree": 0.0,
+        "grass": 0.0001,
+        "other": 0.0001,
+        "ours": 0.0,
+        "driven": 0.0001
+       },
+       {
+        "tree": 0.0,
+        "grass": 0.0001,
+        "other": 0.0001,
+        "ours": 0.0,
+        "driven": 0.0001
+       },
+       {
+        "tree": 0.0,
+        "grass": 0.0,
+        "other": 0.0,
+        "ours": 0.0,
+        "driven": 0.0
+       },
+       {
+        "tree": 0.0,
+        "grass": 0.0,
+        "other": 0.0,
+        "ours": 0.0,
+        "driven": 0.0
+       }
+      ],
+      "tree": 0.0003,
+      "grass": 0.0001,
+      "other": 0.0,
+      "ours": 0.0,
+      "driven": 0.0001
+     },
+     "fps": {
+      "on": {
+       "fps": 46.4,
+       "p95_ms": 25.4,
+       "fps_all": [
+        46.1,
+        46.4,
+        47.3
+       ],
+       "rereads": 0
+      },
+      "off": {
+       "fps": 46.6,
+       "p95_ms": 24.9,
+       "fps_all": [
+        44.5,
+        46.6,
+        47.0
+       ],
+       "rereads": 0
+      },
+      "on2": {
+       "fps": 47.4,
+       "p95_ms": 24.1,
+       "fps_all": [
+        46.9,
+        47.4,
+        47.6
+       ],
+       "rereads": 0
+      },
+      "on_shadow_auto": {
+       "fps": 47.9,
+       "p95_ms": 24.2,
+       "fps_all": [
+        45.8,
+        47.9,
+        48.4
+       ],
+       "rereads": 0
+      }
+     },
+     "plant_moving": {
+      "storm_1": 0.0967,
+      "storm_0": 0.0003,
+      "fair_1": 0.0716,
+      "fair_0": 0.0003
+     },
+     "packs_storm_fair": [
+      [
+       0.189,
+       0.019,
+       0.019,
+       0.189
+      ],
+      [
+       0.064,
+       0.006,
+       0.006,
+       0.064
+      ]
+     ],
+     "voxel_trees_move": true
+    }
+   },
+   "level": {
+    "mats": 135,
+    "packs": [
+     "MPC_GlobalFoliage_01",
+     "MPC_Wind",
+     "MPC_Wind",
+     "MPC_GlobalFoliage_01"
+    ],
+    "pack_params": [
+     "Global Wind Intensity|0.1000|-",
+     "Wind_intensity|0.0100|Wind_Direction",
+     "Wind_intensity|0.0100|Wind_Direction",
+     "Global Wind Intensity|0.1000|-"
+    ],
+    "mats_names": [
+     "MI28B_MI28W_M_Foliage_Master_02_g_dabb_h80_8ccb",
+     "MI28B_MI_BK_CommonYellow_h10_0e63",
+     "MI28B_MI_BK_Daisy_h10_215a",
+     "MI28B_MI_BK_Flower2Meadow_h115_cb4d",
+     "MI28B_MI_BK_FlowerMeadow_h110_781b",
+     "MI28B_MI_BK_GrassMeadowShrub_W28g_0196_h105_6ab5",
+     "MI28B_MI_BK_GrassMeadow_W28g_d2d9_h115_1346",
+     "MI28B_MI_BK_GrassMeadow_h110_d2d9",
+     "MI28B_MI_BK_Lupin_h105_be62",
+     "MI28B_MI_BK_Lupin_h95_be62",
+     "MI28B_MI_Clasters_Grass_varient_W28g_c744_h25_db41",
+     "MI28B_MI_Cyrtomium_W28p_117c_h25_775c",
+     "MI28B_MI_Cyrtomium_W28p_117c_h30_775c",
+     "MI28B_MI_Cyrtomium_W28p_117c_h40_775c",
+     "MI28B_MI_Cyrtomium_dark_W28p_6252_h25_c466",
+     "MI28B_MI_Cyrtomium_dark_W28p_6252_h30_c466",
+     "MI28B_MI_Dicranopeteris_Fern_01a_W28p_ac2c_h10_d8ab",
+     "MI28B_MI_Dicranopeteris_Fern_01a_W28p_ac2c_h20_d8ab",
+     "MI28B_MI_Dicranopeteris_Fern_01a_W28p_ac2c_h25_d8ab",
+     "MI28B_MI_DryGrass_v1_W28g_dd8d_h100_f5fb",
+     "MI28B_MI_DryGrass_v1_h30_dd8d",
+     "MI28B_MI_DryGrass_v1_h55_dd8d",
+     "MI28B_MI_EagleFern_Atlas_01_h55_b93f",
+     "MI28B_MI_EagleFern_Atlas_01_h95_b93f",
+     "MI28B_MI_Field_Grass_NN_01a_h155_1d8b",
+     "MI28B_MI_FoliageAtlas_h105_9f00",
+     "MI28B_MI_FoliageAtlas_h110_9f00",
+     "MI28B_MI_FoliageAtlas_h185_9f00",
+     "MI28B_MI_FoliageAtlas_h210_9f00",
+     "MI28B_MI_Foliage_Bush_Grass3_h5_33d7",
+     "MI28B_MI_Foliage_Bush_Grass_h10_b75b",
+     "MI28B_MI_Foliage_Bush_Grass_h50_b75b",
+     "MI28B_MI_Grass_Dry_Tall_01a_W28g_d586_h120_05e4",
+     "MI28B_MI_Grass_Dry_Tall_01a_h100_d586",
+     "MI28B_MI_HeatherFlower_01_h80_f5d1",
+     "MI28B_MI_Ivy_Atlas_01a_h5_4c19",
+     "MI28B_MI_Ivy_Atlas_02a_h5_9973",
+     "MI28B_MI_Jenny_h60_5af5",
+     "MI28B_MI_Leaves_01_Leaf_h5_7cad",
+     "MI28B_MI_Lily_Turf_01a_h30_e0ed",
+     "MI28B_MI_Lotus_h35_b058",
+     "MI28B_MI_Lotus_h45_b058",
+     "MI28B_MI_Money_h25_f4e8",
+     "MI28B_MI_Money_h30_f4e8",
+     "MI28B_MI_PatchyGrass_01_Leaf_h10_ee73",
+     "MI28B_MI_PatchyGrass_01_Leaf_h15_ee73",
+     "MI28B_MI_Pebbles_h5_cad3",
+     "MI28B_MI_Plant_Beach_Grass_01b_h115_408c",
+     "MI28B_MI_Plant_Beach_Grass_01b_h90_408c",
+     "MI28B_MI_Poppy_h25_ef48",
+     "MI28B_MI_Twig_01_h25_cb6e",
+     "MI28B_MI_WheatGrassSet_W28g_6f4a_h140_890e",
+     "MI28B_MI_WheatGrassSet_W28g_6f4a_h150_890e",
+     "MI28B_MI_flowers_02_h95_9456",
+     "MI28B_MI_flowers_h90_f9b5",
+     "MI28B_MI_vegeTest_Inst_h50_bb48",
+     "MI28B_M_Grass_h75_29b5",
+     "MI28B_SM_grass_bunch_Mat_W28p_d232_h25_c546",
+     "MI28B_SM_grass_bunch_Mat_W28p_d232_h35_c546",
+     "MI28F_MI_BARK_89f9",
+     "MI28F_MI_BARK_Snow_810a",
+     "MI28F_MI_BARK_old_Snow_3bfe",
+     "MI28F_MI_PINE_FOLIAGE_59e0",
+     "MI28F_MI_PINE_FOLIAGE_Snow_7623",
+     "MI_BARK",
+     "MI_BARK_Snow",
+     "MI_BARK_old",
+     "MI_BARK_old_Snow",
+     "MI_BK_Barley",
+     "MI_BK_Grose",
+     "MI_Bamboo_Leaves_W28t_9f75",
+     "MI_Bamboo_Trunk_W28t_8a29",
+     "MI_Bark_Autumn01_W28t_1bb1",
+     "MI_Bark_Autumn02_W28t_9769",
+     "MI_Bearberry_Atlas",
+     "MI_BigBush_Leaves_W28p_0b81",
+     "MI_BigBush_Trunk_W28p_e00a",
+     "MI_BirchLeaves_W28t_d094",
+     "MI_BirchTrunk_W28t_d5b0",
+     "MI_BushBranch01_W28t_e6f9"
+    ]
+   },
+   "parts_judged": [
+    "pine forests:driven",
+    "savannahs:ours",
+    "savannahs:driven"
+   ],
+   "failed": []
+  }
+ ],
+ "windows_hidden": "claude_ue5 - Unreal Editor, Message Log",
+ "square_dyn_res_found": 1,
+ "shots": [
+  "wd_f30e_f30_volcanoes_f30_1_wpo_1_0_a.png",
+  "wd_f30e_f30_volcanoes_f30_1_wpo_1_0_b.png",
+  "wd_f30e_f30_volcanoes_f30_1_wpo_1_1_a.png",
+  "wd_f30e_f30_volcanoes_f30_1_wpo_1_1_b.png",
+  "wd_f30e_f30_volcanoes_f30_1_wpo_1_2_a.png",
+  "wd_f30e_f30_volcanoes_f30_1_wpo_1_2_b.png",
+  "wd_f30e_f30_volcanoes_f30_1_wpo_1_3_a.png",
+  "wd_f30e_f30_volcanoes_f30_1_wpo_1_3_b.png",
+  "wd_f30e_f29_volcanoes_f30_f30_1_wpo_1_plants.png",
+  "wd_f30e_f29_volcanoes_f30_f30_1_wpo_1_plants2.png",
+  "wd_f30e_f29_volcanoes_f30_f30_1_wpo_1_ground.png",
+  "wd_f30e_f30_volcanoes_f30_1_wpo_0_0_a.png",
+  "wd_f30e_f30_volcanoes_f30_1_wpo_0_0_b.png",
+  "wd_f30e_f30_volcanoes_f30_1_wpo_0_1_a.png",
+  "wd_f30e_f30_volcanoes_f30_1_wpo_0_1_b.png",
+  "wd_f30e_f30_volcanoes_f30_1_wpo_0_2_a.png",
+  "wd_f30e_f30_volcanoes_f30_1_wpo_0_2_b.png",
+  "wd_f30e_f30_volcanoes_f30_1_wpo_0_3_a.png",
+  "wd_f30e_f30_volcanoes_f30_1_wpo_0_3_b.png",
+  "wd_f30e_f29_volcanoes_f30_f30_1_wpo_0_plants.png",
+  "wd_f30e_f29_volcanoes_f30_f30_1_wpo_0_plants2.png",
+  "wd_f30e_f29_volcanoes_f30_f30_1_wpo_0_ground.png",
+  "wd_f30e_f30_volcanoes_lit_f30_1.png",
+  "wd_f30e_f30_volcanoes_f30_0_wpo_1_0_a.png",
+  "wd_f30e_f30_volcanoes_f30_0_wpo_1_0_b.png",
+  "wd_f30e_f30_volcanoes_f30_0_wpo_1_1_a.png",
+  "wd_f30e_f30_volcanoes_f30_0_wpo_1_1_b.png",
+  "wd_f30e_f30_volcanoes_f30_0_wpo_1_2_a.png",
+  "wd_f30e_f30_volcanoes_f30_0_wpo_1_2_b.png",
+  "wd_f30e_f30_volcanoes_f30_0_wpo_1_3_a.png",
+  "wd_f30e_f30_volcanoes_f30_0_wpo_1_3_b.png",
+  "wd_f30e_f29_volcanoes_f30_f30_0_wpo_1_plants.png",
+  "wd_f30e_f29_volcanoes_f30_f30_0_wpo_1_plants2.png",
+  "wd_f30e_f29_volcanoes_f30_f30_0_wpo_1_ground.png",
+  "wd_f30e_f30_volcanoes_lit_f30_0.png",
+  "wd_f30e_f30_boreal_pine_forest_f30_1_wpo_1_0_a.png",
+  "wd_f30e_f30_boreal_pine_forest_f30_1_wpo_1_0_b.png",
+  "wd_f30e_f30_boreal_pine_forest_f30_1_wpo_1_1_a.png",
+  "wd_f30e_f30_boreal_pine_forest_f30_1_wpo_1_1_b.png",
+  "wd_f30e_f30_boreal_pine_forest_f30_1_wpo_1_2_a.png",
+  "wd_f30e_f30_boreal_pine_forest_f30_1_wpo_1_2_b.png",
+  "wd_f30e_f30_boreal_pine_forest_f30_1_wpo_1_3_a.png",
+  "wd_f30e_f30_boreal_pine_forest_f30_1_wpo_1_3_b.png",
+  "wd_f30e_f29_boreal_pine_forest_f30_f30_1_wpo_1_plants.png",
+  "wd_f30e_f29_boreal_pine_forest_f30_f30_1_wpo_1_plants2.png",
+  "wd_f30e_f29_boreal_pine_forest_f30_f30_1_wpo_1_ground.png",
+  "wd_f30e_f30_boreal_pine_forest_f30_1_wpo_0_0_a.png",
+  "wd_f30e_f30_boreal_pine_forest_f30_1_wpo_0_0_b.png",
+  "wd_f30e_f30_boreal_pine_forest_f30_1_wpo_0_1_a.png",
+  "wd_f30e_f30_boreal_pine_forest_f30_1_wpo_0_1_b.png",
+  "wd_f30e_f30_boreal_pine_forest_f30_1_wpo_0_2_a.png",
+  "wd_f30e_f30_boreal_pine_forest_f30_1_wpo_0_2_b.png",
+  "wd_f30e_f30_boreal_pine_forest_f30_1_wpo_0_3_a.png",
+  "wd_f30e_f30_boreal_pine_forest_f30_1_wpo_0_3_b.png",
+  "wd_f30e_f29_boreal_pine_forest_f30_f30_1_wpo_0_plants.png",
+  "wd_f30e_f29_boreal_pine_forest_f30_f30_1_wpo_0_plants2.png",
+  "wd_f30e_f29_boreal_pine_forest_f30_f30_1_wpo_0_ground.png",
+  "wd_f30e_f30_boreal_pine_forest_lit_f30_1.png",
+  "wd_f30e_f30_boreal_pine_forest_f30_0_wpo_1_0_a.png",
+  "wd_f30e_f30_boreal_pine_forest_f30_0_wpo_1_0_b.png",
+  "wd_f30e_f30_boreal_pine_forest_f30_0_wpo_1_1_a.png",
+  "wd_f30e_f30_boreal_pine_forest_f30_0_wpo_1_1_b.png",
+  "wd_f30e_f30_boreal_pine_forest_f30_0_wpo_1_2_a.png",
+  "wd_f30e_f30_boreal_pine_forest_f30_0_wpo_1_2_b.png",
+  "wd_f30e_f30_boreal_pine_forest_f30_0_wpo_1_3_a.png",
+  "wd_f30e_f30_boreal_pine_forest_f30_0_wpo_1_3_b.png",
+  "wd_f30e_f29_boreal_pine_forest_f30_f30_0_wpo_1_plants.png",
+  "wd_f30e_f29_boreal_pine_forest_f30_f30_0_wpo_1_plants2.png",
+  "wd_f30e_f29_boreal_pine_forest_f30_f30_0_wpo_1_ground.png",
+  "wd_f30e_f30_boreal_pine_forest_lit_f30_0.png",
+  "wd_f30e_s30_pine_forests_1_00.png",
+  "wd_f30e_s30_pine_forests_1_01.png",
+  "wd_f30e_s30_pine_forests_1_02.png",
+  "wd_f30e_s30_pine_forests_1_03.png",
+  "wd_f30e_s30_pine_forests_1_04.png",
+  "wd_f30e_s30_pine_forests_1_05.png",
+  "wd_f30e_s30_pine_forests_1_06.png",
+  "wd_f30e_s30_pine_forests_1_07.png",
+  "wd_f30e_s30_pine_forests_1_08.png",
+  "wd_f30e_s30_pine_forests_1_09.png",
+  "wd_f30e_s30_pine_forests_1_10.png",
+  "wd_f30e_s30_pine_forests_1_11.png",
+  "wd_f30e_s30_pine_forests_1_12.png",
+  "wd_f30e_s30_pine_forests_1_13.png",
+  "wd_f30e_s30_pine_forests_1_14.png",
+  "wd_f30e_s30_pine_forests_1_15.png",
+  "wd_f30e_s30_pine_forests_1_16.png",
+  "wd_f30e_s30_pine_forests_1_17.png",
+  "wd_f30e_s30_pine_forests_1_18.png",
+  "wd_f30e_s30_pine_forests_1_19.png",
+  "wd_f30e_s30_pine_forests_1_20.png",
+  "wd_f30e_s30_pine_forests_1_21.png",
+  "wd_f30e_s30_pine_forests_1_22.png",
+  "wd_f30e_s30_pine_forests_1_23.png",
+  "wd_f30e_s30_pine_forests_1_24.png",
+  "wd_f30e_s30_pine_forests_1_25.png",
+  "wd_f30e_s30_pine_forests_1_26.png",
+  "wd_f30e_s30_pine_forests_1_27.png",
+  "wd_f30e_s30_pine_forests_1_28.png",
+  "wd_f30e_s30_pine_forests_1_29.png",
+  "wd_f30e_s30_pine_forests_1_30.png",
+  "wd_f30e_s30_pine_forests_1_31.png",
+  "wd_f30e_s30_pine_forests_0_00.png",
+  "wd_f30e_s30_pine_forests_0_01.png",
+  "wd_f30e_s30_pine_forests_0_02.png",
+  "wd_f30e_s30_pine_forests_0_03.png",
+  "wd_f30e_s30_pine_forests_0_04.png",
+  "wd_f30e_s30_pine_forests_0_05.png",
+  "wd_f30e_s30_pine_forests_0_06.png",
+  "wd_f30e_s30_pine_forests_0_07.png",
+  "wd_f30e_s30_pine_forests_0_08.png",
+  "wd_f30e_s30_pine_forests_0_09.png",
+  "wd_f30e_s30_pine_forests_0_10.png",
+  "wd_f30e_s30_pine_forests_0_11.png",
+  "wd_f30e_s30_pine_forests_0_12.png",
+  "wd_f30e_s30_pine_forests_0_13.png",
+  "wd_f30e_s30_pine_forests_0_14.png",
+  "wd_f30e_s30_pine_forests_0_15.png",
+  "wd_f30e_s30_pine_forests_0_16.png",
+  "wd_f30e_s30_pine_forests_0_17.png",
+  "wd_f30e_s30_pine_forests_0_18.png",
+  "wd_f30e_s30_pine_forests_0_19.png",
+  "wd_f30e_s30_pine_forests_0_20.png",
+  "wd_f30e_s30_pine_forests_0_21.png",
+  "wd_f30e_s30_pine_forests_0_22.png",
+  "wd_f30e_s30_pine_forests_0_23.png",
+  "wd_f30e_s30_pine_forests_0_24.png",
+  "wd_f30e_s30_pine_forests_0_25.png",
+  "wd_f30e_s30_pine_forests_0_26.png",
+  "wd_f30e_s30_pine_forests_0_27.png",
+  "wd_f30e_s30_pine_forests_0_28.png",
+  "wd_f30e_s30_pine_forests_0_29.png",
+  "wd_f30e_s30_pine_forests_0_30.png",
+  "wd_f30e_s30_pine_forests_0_31.png",
+  "wd_f30e_s30_pine_forests_lit.png",
+  "wd_f30e_s30_boreal_pine_forest_1_00.png",
+  "wd_f30e_s30_boreal_pine_forest_1_01.png",
+  "wd_f30e_s30_boreal_pine_forest_1_02.png",
+  "wd_f30e_s30_boreal_pine_forest_1_03.png",
+  "wd_f30e_s30_boreal_pine_forest_1_04.png",
+  "wd_f30e_s30_boreal_pine_forest_1_05.png",
+  "wd_f30e_s30_boreal_pine_forest_1_06.png",
+  "wd_f30e_s30_boreal_pine_forest_1_07.png",
+  "wd_f30e_s30_boreal_pine_forest_1_08.png",
+  "wd_f30e_s30_boreal_pine_forest_1_09.png",
+  "wd_f30e_s30_boreal_pine_forest_1_10.png",
+  "wd_f30e_s30_boreal_pine_forest_1_11.png",
+  "wd_f30e_s30_boreal_pine_forest_1_12.png",
+  "wd_f30e_s30_boreal_pine_forest_1_13.png",
+  "wd_f30e_s30_boreal_pine_forest_1_14.png",
+  "wd_f30e_s30_boreal_pine_forest_1_15.png",
+  "wd_f30e_s30_boreal_pine_forest_1_16.png",
+  "wd_f30e_s30_boreal_pine_forest_1_17.png",
+  "wd_f30e_s30_boreal_pine_forest_1_18.png",
+  "wd_f30e_s30_boreal_pine_forest_1_19.png",
+  "wd_f30e_s30_boreal_pine_forest_1_20.png",
+  "wd_f30e_s30_boreal_pine_forest_1_21.png",
+  "wd_f30e_s30_boreal_pine_forest_1_22.png",
+  "wd_f30e_s30_boreal_pine_forest_1_23.png",
+  "wd_f30e_s30_boreal_pine_forest_1_24.png",
+  "wd_f30e_s30_boreal_pine_forest_1_25.png",
+  "wd_f30e_s30_boreal_pine_forest_1_26.png",
+  "wd_f30e_s30_boreal_pine_forest_1_27.png",
+  "wd_f30e_s30_boreal_pine_forest_1_28.png",
+  "wd_f30e_s30_boreal_pine_forest_1_29.png",
+  "wd_f30e_s30_boreal_pine_forest_1_30.png",
+  "wd_f30e_s30_boreal_pine_forest_1_31.png",
+  "wd_f30e_s30_boreal_pine_forest_0_00.png",
+  "wd_f30e_s30_boreal_pine_forest_0_01.png",
+  "wd_f30e_s30_boreal_pine_forest_0_02.png",
+  "wd_f30e_s30_boreal_pine_forest_0_03.png",
+  "wd_f30e_s30_boreal_pine_forest_0_04.png",
+  "wd_f30e_s30_boreal_pine_forest_0_05.png",
+  "wd_f30e_s30_boreal_pine_forest_0_06.png",
+  "wd_f30e_s30_boreal_pine_forest_0_07.png",
+  "wd_f30e_s30_boreal_pine_forest_0_08.png",
+  "wd_f30e_s30_boreal_pine_forest_0_09.png",
+  "wd_f30e_s30_boreal_pine_forest_0_10.png",
+  "wd_f30e_s30_boreal_pine_forest_0_11.png",
+  "wd_f30e_s30_boreal_pine_forest_0_12.png",
+  "wd_f30e_s30_boreal_pine_forest_0_13.png",
+  "wd_f30e_s30_boreal_pine_forest_0_14.png",
+  "wd_f30e_s30_boreal_pine_forest_0_15.png",
+  "wd_f30e_s30_boreal_pine_forest_0_16.png",
+  "wd_f30e_s30_boreal_pine_forest_0_17.png",
+  "wd_f30e_s30_boreal_pine_forest_0_18.png",
+  "wd_f30e_s30_boreal_pine_forest_0_19.png",
+  "wd_f30e_s30_boreal_pine_forest_0_20.png",
+  "wd_f30e_s30_boreal_pine_forest_0_21.png",
+  "wd_f30e_s30_boreal_pine_forest_0_22.png",
+  "wd_f30e_s30_boreal_pine_forest_0_23.png",
+  "wd_f30e_s30_boreal_pine_forest_0_24.png",
+  "wd_f30e_s30_boreal_pine_forest_0_25.png",
+  "wd_f30e_s30_boreal_pine_forest_0_26.png",
+  "wd_f30e_s30_boreal_pine_forest_0_27.png",
+  "wd_f30e_s30_boreal_pine_forest_0_28.png",
+  "wd_f30e_s30_boreal_pine_forest_0_29.png",
+  "wd_f30e_s30_boreal_pine_forest_0_30.png",
+  "wd_f30e_s30_boreal_pine_forest_0_31.png",
+  "wd_f30e_s30_boreal_pine_forest_lit.png",
+  "wd_f30e_f29_plains_wpo1_plants.png",
+  "wd_f30e_f29_plains_wpo1_plants2.png",
+  "wd_f30e_f29_plains_wpo1_ground.png",
+  "wd_f30e_f29_plains_wpo0_plants.png",
+  "wd_f30e_f29_plains_wpo0_plants2.png",
+  "wd_f30e_f29_plains_wpo0_ground.png",
+  "wd_f30e_f29_plains_sky_wpo1_plants.png",
+  "wd_f30e_f29_plains_sky_wpo1_plants2.png",
+  "wd_f30e_f29_plains_sky_wpo1_ground.png",
+  "wd_f30e_f29_plains_sky_wpo0_plants.png",
+  "wd_f30e_f29_plains_sky_wpo0_plants2.png",
+  "wd_f30e_f29_plains_sky_wpo0_ground.png",
+  "wd_f30e_f29_plains_sky_wpo0_noleaves_plants.png",
+  "wd_f30e_f29_plains_sky_wpo0_noleaves_plants2.png",
+  "wd_f30e_f29_plains_sky_wpo0_noleaves_ground.png",
+  "wd_f30e_f29_plains_lit_on.png",
+  "wd_f30e_f29_plains_lit_off.png",
+  "wd_f30e_f29_grasslands_wpo1_plants.png",
+  "wd_f30e_f29_grasslands_wpo1_plants2.png",
+  "wd_f30e_f29_grasslands_wpo1_ground.png",
+  "wd_f30e_f29_grasslands_wpo0_plants.png",
+  "wd_f30e_f29_grasslands_wpo0_plants2.png",
+  "wd_f30e_f29_grasslands_wpo0_ground.png",
+  "wd_f30e_f29_grasslands_sky_wpo1_plants.png",
+  "wd_f30e_f29_grasslands_sky_wpo1_plants2.png",
+  "wd_f30e_f29_grasslands_sky_wpo1_ground.png",
+  "wd_f30e_f29_grasslands_sky_wpo0_plants.png",
+  "wd_f30e_f29_grasslands_sky_wpo0_plants2.png",
+  "wd_f30e_f29_grasslands_sky_wpo0_ground.png",
+  "wd_f30e_f29_grasslands_sky_wpo0_noleaves_plants.png",
+  "wd_f30e_f29_grasslands_sky_wpo0_noleaves_plants2.png",
+  "wd_f30e_f29_grasslands_sky_wpo0_noleaves_ground.png",
+  "wd_f30e_f29_grasslands_lit_on.png",
+  "wd_f30e_f29_grasslands_lit_off.png",
+  "wd_f30e_wind28_pine_forests_fair_1_0_a.png",
+  "wd_f30e_wind28_pine_forests_fair_1_0_b.png",
+  "wd_f30e_wind28_pine_forests_fair_1_1_a.png",
+  "wd_f30e_wind28_pine_forests_fair_1_1_b.png",
+  "wd_f30e_wind28_pine_forests_fair_1_2_a.png",
+  "wd_f30e_wind28_pine_forests_fair_1_2_b.png",
+  "wd_f30e_wind28_pine_forests_fair_1_3_a.png",
+  "wd_f30e_wind28_pine_forests_fair_1_3_b.png",
+  "wd_f30e_wind28_pine_forests_fair_1_4_a.png",
+  "wd_f30e_wind28_pine_forests_fair_1_4_b.png",
+  "wd_f30e_wind28_pine_forests_fair_1_5_a.png",
+  "wd_f30e_wind28_pine_forests_fair_1_5_b.png",
+  "wd_f30e_wind28_pine_forests_fair_1_6_a.png",
+  "wd_f30e_wind28_pine_forests_fair_1_6_b.png",
+  "wd_f30e_wind28_pine_forests_fair_1_7_a.png",
+  "wd_f30e_wind28_pine_forests_fair_1_7_b.png",
+  "wd_f30e_wind28_pine_forests_fair_0_0_a.png",
+  "wd_f30e_wind28_pine_forests_fair_0_0_b.png",
+  "wd_f30e_wind28_pine_forests_fair_0_1_a.png",
+  "wd_f30e_wind28_pine_forests_fair_0_1_b.png",
+  "wd_f30e_wind28_pine_forests_fair_0_2_a.png",
+  "wd_f30e_wind28_pine_forests_fair_0_2_b.png",
+  "wd_f30e_wind28_pine_forests_fair_0_3_a.png",
+  "wd_f30e_wind28_pine_forests_fair_0_3_b.png",
+  "wd_f30e_wind28_pine_forests_fair_0_4_a.png",
+  "wd_f30e_wind28_pine_forests_fair_0_4_b.png",
+  "wd_f30e_wind28_pine_forests_fair_0_5_a.png",
+  "wd_f30e_wind28_pine_forests_fair_0_5_b.png",
+  "wd_f30e_wind28_pine_forests_fair_0_6_a.png",
+  "wd_f30e_wind28_pine_forests_fair_0_6_b.png",
+  "wd_f30e_wind28_pine_forests_fair_0_7_a.png",
+  "wd_f30e_wind28_pine_forests_fair_0_7_b.png",
+  "wd_f30e_wind28_pine_forests_storm_1_0_a.png",
+  "wd_f30e_wind28_pine_forests_storm_1_0_b.png",
+  "wd_f30e_wind28_pine_forests_storm_1_1_a.png",
+  "wd_f30e_wind28_pine_forests_storm_1_1_b.png",
+  "wd_f30e_wind28_pine_forests_storm_1_2_a.png",
+  "wd_f30e_wind28_pine_forests_storm_1_2_b.png",
+  "wd_f30e_wind28_pine_forests_storm_1_3_a.png",
+  "wd_f30e_wind28_pine_forests_storm_1_3_b.png",
+  "wd_f30e_wind28_pine_forests_storm_1_4_a.png",
+  "wd_f30e_wind28_pine_forests_storm_1_4_b.png",
+  "wd_f30e_wind28_pine_forests_storm_1_5_a.png",
+  "wd_f30e_wind28_pine_forests_storm_1_5_b.png",
+  "wd_f30e_wind28_pine_forests_storm_1_6_a.png",
+  "wd_f30e_wind28_pine_forests_storm_1_6_b.png",
+  "wd_f30e_wind28_pine_forests_storm_1_7_a.png",
+  "wd_f30e_wind28_pine_forests_storm_1_7_b.png",
+  "wd_f30e_wind28_pine_forests_storm_0_0_a.png",
+  "wd_f30e_wind28_pine_forests_storm_0_0_b.png",
+  "wd_f30e_wind28_pine_forests_storm_0_1_a.png",
+  "wd_f30e_wind28_pine_forests_storm_0_1_b.png",
+  "wd_f30e_wind28_pine_forests_storm_0_2_a.png",
+  "wd_f30e_wind28_pine_forests_storm_0_2_b.png",
+  "wd_f30e_wind28_pine_forests_storm_0_3_a.png",
+  "wd_f30e_wind28_pine_forests_storm_0_3_b.png",
+  "wd_f30e_wind28_pine_forests_storm_0_4_a.png",
+  "wd_f30e_wind28_pine_forests_storm_0_4_b.png",
+  "wd_f30e_wind28_pine_forests_storm_0_5_a.png",
+  "wd_f30e_wind28_pine_forests_storm_0_5_b.png",
+  "wd_f30e_wind28_pine_forests_storm_0_6_a.png",
+  "wd_f30e_wind28_pine_forests_storm_0_6_b.png",
+  "wd_f30e_wind28_pine_forests_storm_0_7_a.png",
+  "wd_f30e_wind28_pine_forests_storm_0_7_b.png",
+  "wd_f30e_wind28_savannahs_fair_1_0_a.png",
+  "wd_f30e_wind28_savannahs_fair_1_0_b.png",
+  "wd_f30e_wind28_savannahs_fair_1_1_a.png",
+  "wd_f30e_wind28_savannahs_fair_1_1_b.png",
+  "wd_f30e_wind28_savannahs_fair_1_2_a.png",
+  "wd_f30e_wind28_savannahs_fair_1_2_b.png",
+  "wd_f30e_wind28_savannahs_fair_1_3_a.png",
+  "wd_f30e_wind28_savannahs_fair_1_3_b.png",
+  "wd_f30e_wind28_savannahs_fair_1_4_a.png",
+  "wd_f30e_wind28_savannahs_fair_1_4_b.png",
+  "wd_f30e_wind28_savannahs_fair_1_5_a.png",
+  "wd_f30e_wind28_savannahs_fair_1_5_b.png",
+  "wd_f30e_wind28_savannahs_fair_1_6_a.png",
+  "wd_f30e_wind28_savannahs_fair_1_6_b.png",
+  "wd_f30e_wind28_savannahs_fair_1_7_a.png",
+  "wd_f30e_wind28_savannahs_fair_1_7_b.png",
+  "wd_f30e_wind28_savannahs_fair_0_0_a.png",
+  "wd_f30e_wind28_savannahs_fair_0_0_b.png",
+  "wd_f30e_wind28_savannahs_fair_0_1_a.png",
+  "wd_f30e_wind28_savannahs_fair_0_1_b.png",
+  "wd_f30e_wind28_savannahs_fair_0_2_a.png",
+  "wd_f30e_wind28_savannahs_fair_0_2_b.png",
+  "wd_f30e_wind28_savannahs_fair_0_3_a.png",
+  "wd_f30e_wind28_savannahs_fair_0_3_b.png",
+  "wd_f30e_wind28_savannahs_fair_0_4_a.png",
+  "wd_f30e_wind28_savannahs_fair_0_4_b.png",
+  "wd_f30e_wind28_savannahs_fair_0_5_a.png",
+  "wd_f30e_wind28_savannahs_fair_0_5_b.png",
+  "wd_f30e_wind28_savannahs_fair_0_6_a.png",
+  "wd_f30e_wind28_savannahs_fair_0_6_b.png",
+  "wd_f30e_wind28_savannahs_fair_0_7_a.png",
+  "wd_f30e_wind28_savannahs_fair_0_7_b.png",
+  "wd_f30e_wind28_savannahs_storm_1_0_a.png",
+  "wd_f30e_wind28_savannahs_storm_1_0_b.png",
+  "wd_f30e_wind28_savannahs_storm_1_1_a.png",
+  "wd_f30e_wind28_savannahs_storm_1_1_b.png",
+  "wd_f30e_wind28_savannahs_storm_1_2_a.png",
+  "wd_f30e_wind28_savannahs_storm_1_2_b.png",
+  "wd_f30e_wind28_savannahs_storm_1_3_a.png",
+  "wd_f30e_wind28_savannahs_storm_1_3_b.png",
+  "wd_f30e_wind28_savannahs_storm_1_4_a.png",
+  "wd_f30e_wind28_savannahs_storm_1_4_b.png",
+  "wd_f30e_wind28_savannahs_storm_1_5_a.png",
+  "wd_f30e_wind28_savannahs_storm_1_5_b.png",
+  "wd_f30e_wind28_savannahs_storm_1_6_a.png",
+  "wd_f30e_wind28_savannahs_storm_1_6_b.png",
+  "wd_f30e_wind28_savannahs_storm_1_7_a.png",
+  "wd_f30e_wind28_savannahs_storm_1_7_b.png",
+  "wd_f30e_wind28_savannahs_storm_0_0_a.png",
+  "wd_f30e_wind28_savannahs_storm_0_0_b.png",
+  "wd_f30e_wind28_savannahs_storm_0_1_a.png",
+  "wd_f30e_wind28_savannahs_storm_0_1_b.png",
+  "wd_f30e_wind28_savannahs_storm_0_2_a.png",
+  "wd_f30e_wind28_savannahs_storm_0_2_b.png",
+  "wd_f30e_wind28_savannahs_storm_0_3_a.png",
+  "wd_f30e_wind28_savannahs_storm_0_3_b.png",
+  "wd_f30e_wind28_savannahs_storm_0_4_a.png",
+  "wd_f30e_wind28_savannahs_storm_0_4_b.png",
+  "wd_f30e_wind28_savannahs_storm_0_5_a.png",
+  "wd_f30e_wind28_savannahs_storm_0_5_b.png",
+  "wd_f30e_wind28_savannahs_storm_0_6_a.png",
+  "wd_f30e_wind28_savannahs_storm_0_6_b.png",
+  "wd_f30e_wind28_savannahs_storm_0_7_a.png",
+  "wd_f30e_wind28_savannahs_storm_0_7_b.png"
+ ],
+ "error": null,
+ "saves_put_back": 1,
+ "windows_shown_again": 2
+}

@@ -1,0 +1,409 @@
+{
+ "tag": "h30b",
+ "plan": [
+  "houses30"
+ ],
+ "level": "brokenspire",
+ "steps": [
+  {
+   "step": "houses30",
+   "ok": true,
+   "visits": [
+    {
+     "kind": "hermit_hut",
+     "name": "Hermit's hut",
+     "at_km": [
+      50.01,
+      -27.91
+     ],
+     "pieces": [
+      {
+       "mesh": "SM_house_03_open",
+       "x": 5001328.0,
+       "y": -2791229.0,
+       "z": 34169.0,
+       "scale": 0.8,
+       "inside": true,
+       "doors": 1,
+       "door_h": 185.0,
+       "floor": 34170.0,
+       "hx": 481.0,
+       "hy": 408.0,
+       "yaw": 94.2,
+       "sunk": -55.0
+      }
+     ],
+     "houses": 1,
+     "house": {
+      "of": "SM_house_03_open",
+      "doors": 1,
+      "furniture": 9,
+      "lit": true,
+      "floor": 34170.0
+     },
+     "shot_out": "houses30_0_hermit_hut_out",
+     "to_door": true,
+     "prompt": "open the door",
+     "f": "door",
+     "door_open": 1.0,
+     "walked_in": [
+      true,
+      true
+     ],
+     "inside": true,
+     "feet_over_floor_cm": 2.7,
+     "shot_in": "houses30_0_hermit_hut_in"
+    },
+    {
+     "kind": "mill_pond",
+     "name": "Mill and millpond",
+     "at_km": [
+      16.52,
+      -30.46
+     ],
+     "pieces": [
+      {
+       "mesh": "SM_house_04_open",
+       "x": 1652196.0,
+       "y": -3045824.0,
+       "z": 2411.0,
+       "scale": 0.8,
+       "inside": true,
+       "doors": 2,
+       "door_h": 185.0,
+       "floor": 2412.0,
+       "hx": 477.0,
+       "hy": 832.0,
+       "yaw": 45.0,
+       "sunk": -82.0
+      }
+     ],
+     "houses": 1,
+     "house": {
+      "of": "SM_house_04_open",
+      "doors": 2,
+      "furniture": 9,
+      "lit": true,
+      "floor": 2412.0
+     },
+     "shot_out": "houses30_1_mill_pond_out",
+     "to_door": true,
+     "prompt": "open the door",
+     "f": "door",
+     "door_open": 1.0,
+     "walked_in": [
+      true,
+      true
+     ],
+     "inside": true,
+     "feet_over_floor_cm": 1.5,
+     "shot_in": "houses30_1_mill_pond_in"
+    },
+    {
+     "kind": "scorched_farmstead",
+     "name": "Scorched farmstead",
+     "at_km": [
+      40.7,
+      0.78
+     ],
+     "pieces": [
+      {
+       "mesh": "SM_house_05_open",
+       "x": 4069976.0,
+       "y": 77868.0,
+       "z": 1869.0,
+       "scale": 0.8,
+       "inside": true,
+       "doors": 1,
+       "door_h": 185.0,
+       "floor": 1870.0,
+       "hx": 481.0,
+       "hy": 408.0,
+       "yaw": 48.1,
+       "sunk": -77.0
+      }
+     ],
+     "houses": 1,
+     "house": {
+      "of": "SM_house_05_open",
+      "doors": 1,
+      "furniture": 9,
+      "lit": true,
+      "floor": 1870.0
+     },
+     "shot_out": "houses30_2_scorched_farmstead_out",
+     "to_door": true,
+     "prompt": "open the door",
+     "f": "door",
+     "door_open": 1.0,
+     "walked_in": [
+      true,
+      true
+     ],
+     "inside": true,
+     "feet_over_floor_cm": 3.5,
+     "shot_in": "houses30_2_scorched_farmstead_in"
+    },
+    {
+     "kind": "trapline_cabin",
+     "name": "Trapper's cabin",
+     "at_km": [
+      52.89,
+      -21.55
+     ],
+     "pieces": [
+      {
+       "mesh": "SM_house_03_open",
+       "x": 5284842.0,
+       "y": -2159713.0,
+       "z": 21929.0,
+       "scale": 0.8,
+       "inside": true,
+       "doors": 1,
+       "door_h": 185.0,
+       "floor": 21930.0,
+       "hx": 481.0,
+       "hy": 408.0,
+       "yaw": 164.3,
+       "sunk": -120.0
+      },
+      {
+       "mesh": "SM_house_04_open",
+       "x": 5289379.0,
+       "y": -2154853.0,
+       "z": 22189.0,
+       "scale": 0.8,
+       "inside": true,
+       "doors": 2,
+       "door_h": 185.0,
+       "floor": 22190.0,
+       "hx": 477.0,
+       "hy": 832.0,
+       "yaw": 150.3,
+       "sunk": -128.0
+      }
+     ],
+     "houses": 2,
+     "house": {
+      "of": "SM_house_04_open",
+      "doors": 2,
+      "furniture": 9,
+      "lit": true,
+      "floor": 22190.0
+     },
+     "shot_out": "houses30_3_trapline_cabin_out",
+     "to_door": false,
+     "put_on_landing": true,
+     "prompt": "open the door",
+     "f": "door",
+     "door_open": 1.0,
+     "walked_in": [
+      true,
+      true
+     ],
+     "inside": true,
+     "feet_over_floor_cm": 2.4,
+     "shot_in": "houses30_3_trapline_cabin_in"
+    },
+    {
+     "kind": "charcoal_hearth",
+     "name": "Charcoal hearth",
+     "at_km": [
+      29.6,
+      -15.13
+     ],
+     "pieces": [
+      {
+       "mesh": "SM_house_03_open",
+       "x": 2964555.0,
+       "y": -1515438.0,
+       "z": 5686.0,
+       "scale": 0.8,
+       "inside": true,
+       "doors": 1,
+       "door_h": 185.0,
+       "floor": 5687.0,
+       "hx": 481.0,
+       "hy": 408.0,
+       "yaw": -168.6,
+       "sunk": -36.0
+      },
+      {
+       "mesh": "SM_house_05_open",
+       "x": 2959250.0,
+       "y": -1512122.0,
+       "z": 5433.0,
+       "scale": 0.8,
+       "inside": true,
+       "doors": 1,
+       "door_h": 185.0,
+       "floor": 5434.0,
+       "hx": 481.0,
+       "hy": 408.0,
+       "yaw": -174.2,
+       "sunk": -41.0
+      }
+     ],
+     "houses": 2,
+     "house": {
+      "of": "SM_house_05_open",
+      "doors": 1,
+      "furniture": 9,
+      "lit": true,
+      "floor": 5434.0
+     },
+     "shot_out": "houses30_4_charcoal_hearth_out",
+     "to_door": true,
+     "prompt": "open the door",
+     "f": "door",
+     "door_open": 1.0,
+     "walked_in": [
+      true,
+      true
+     ],
+     "inside": true,
+     "feet_over_floor_cm": 3.7,
+     "shot_in": "houses30_4_charcoal_hearth_in"
+    },
+    {
+     "kind": "grouse_butts",
+     "name": "Grouse butts",
+     "at_km": [
+      24.42,
+      17.63
+     ],
+     "pieces": [
+      {
+       "mesh": "SM_house_02_open",
+       "x": 2442077.0,
+       "y": 1761095.0,
+       "z": 14003.0,
+       "scale": 0.8,
+       "inside": true,
+       "doors": 1,
+       "door_h": 185.0,
+       "floor": 14004.0,
+       "hx": 481.0,
+       "hy": 408.0,
+       "yaw": -46.4,
+       "sunk": -25.0
+      }
+     ],
+     "houses": 1,
+     "house": {
+      "of": "SM_house_02_open",
+      "doors": 1,
+      "furniture": 9,
+      "lit": true,
+      "floor": 14004.0
+     },
+     "shot_out": "houses30_5_grouse_butts_out",
+     "to_door": true,
+     "prompt": "open the door",
+     "f": "door",
+     "door_open": 1.0,
+     "walked_in": [
+      true,
+      true
+     ],
+     "inside": true,
+     "feet_over_floor_cm": 2.8,
+     "shot_in": "houses30_5_grouse_butts_in"
+    }
+   ],
+   "off": [
+    {
+     "kind": "hermit_hut",
+     "name": "Hermit's hut",
+     "at_km": [
+      50.01,
+      -27.91
+     ],
+     "pieces": [
+      {
+       "mesh": "SM_house_03_open",
+       "x": 5001328.0,
+       "y": -2791229.0,
+       "z": 34108.0,
+       "scale": 0.48,
+       "inside": true,
+       "doors": 0,
+       "door_h": 111.0,
+       "floor": 34109.0,
+       "hx": 289.0,
+       "hy": 245.0,
+       "yaw": 94.2,
+       "sunk": 5.0
+      }
+     ]
+    },
+    {
+     "kind": "trapline_cabin",
+     "name": "Trapper's cabin",
+     "at_km": [
+      52.89,
+      -21.55
+     ],
+     "pieces": [
+      {
+       "mesh": "SM_house_03_open",
+       "x": 5284842.0,
+       "y": -2159713.0,
+       "z": 21804.0,
+       "scale": 0.48,
+       "inside": true,
+       "doors": 0,
+       "door_h": 111.0,
+       "floor": 21805.0,
+       "hx": 289.0,
+       "hy": 245.0,
+       "yaw": 164.3,
+       "sunk": 5.0
+      },
+      {
+       "mesh": "SM_house_02_open",
+       "x": 5289390.0,
+       "y": -2154832.0,
+       "z": 22004.0,
+       "scale": 0.332,
+       "inside": false,
+       "doors": 0,
+       "door_h": 77.0,
+       "floor": 0.0,
+       "hx": 0.0,
+       "hy": 0.0,
+       "yaw": 150.3,
+       "sunk": 56.0
+      }
+     ]
+    }
+   ],
+   "her_height_cm": 165.0,
+   "hut_biome": "boreal pine forest",
+   "shown": {
+    "hermit_hut_fault_off": "shown",
+    "trapline_cabin_fault_off": "shown"
+   },
+   "failed": []
+  }
+ ],
+ "windows_hidden": "claude_ue5 - Unreal Editor, Message Log",
+ "square_dyn_res_found": 1,
+ "shots": [
+  "wd_h30b_houses30_0_hermit_hut_out.png",
+  "wd_h30b_houses30_0_hermit_hut_in.png",
+  "wd_h30b_houses30_1_mill_pond_out.png",
+  "wd_h30b_houses30_1_mill_pond_in.png",
+  "wd_h30b_houses30_2_scorched_farmstead_out.png",
+  "wd_h30b_houses30_2_scorched_farmstead_in.png",
+  "wd_h30b_houses30_3_trapline_cabin_out.png",
+  "wd_h30b_houses30_3_trapline_cabin_in.png",
+  "wd_h30b_houses30_4_charcoal_hearth_out.png",
+  "wd_h30b_houses30_4_charcoal_hearth_in.png",
+  "wd_h30b_houses30_5_grouse_butts_out.png",
+  "wd_h30b_houses30_5_grouse_butts_in.png"
+ ],
+ "error": null,
+ "saves_put_back": 1,
+ "windows_shown_again": 2
+}

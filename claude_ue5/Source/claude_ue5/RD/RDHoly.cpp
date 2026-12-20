@@ -18,6 +18,7 @@
 #include "Components/PointLightComponent.h"
 #include "Engine/World.h"
 #include "Kismet/GameplayStatics.h"
+bool RDSupports30On();          // (RDList30d.cpp: rd.Supports30)
 
 DEFINE_LOG_CATEGORY_STATIC(LogRDHoly, Log, All);
 
@@ -166,8 +167,13 @@ void ARDSection::CathedralShell(int32 BI)
 		{
 			const FRoom& Rm = Rooms[B.Rooms[K]];
 			const FVector Tc = (TileWorld(Rm.Min) + TileWorld(Rm.Max - FIntPoint(1, 1))) * 0.5f;
-			for (int32 X = Rm.Min.X; X < Rm.Max.X; ++X) for (int32 Y = Rm.Min.Y; Y < Rm.Max.Y; ++Y) AddPieceAt(TEXT("Town.CastleRoof"), TileWorld(FIntPoint(X, Y)) + FVector(0, 0, HeightOf(K) + 40.f), 0.f, 1.f, true);
-			AddPieceAt(TEXT("Cathedral.Spire"), Tc + FVector(0, 0, HeightOf(K) + 40.f), TownBldYaw(B), 1.f, true);
+			// (the list of 2026-12-19, PR 6: the top on the walls' top (their stack ends at the height + 2 cm), the spire on the top: laid 40 cm
+			// over, the sky showed between the walls and the top all round)
+			const FRDPiece* Tp = Generator->Piece(TEXT("Town.CastleRoof"));
+			const bool bSeat30 = RDSupports30On();
+			const float TopZ = bSeat30 ? HeightOf(K) + 2.f : HeightOf(K) + 40.f, OnTopZ = bSeat30 ? TopZ + (Tp ? (float)Tp->Size.Z : 20.f) : TopZ;
+			for (int32 X = Rm.Min.X; X < Rm.Max.X; ++X) for (int32 Y = Rm.Min.Y; Y < Rm.Max.Y; ++Y) AddPieceAt(TEXT("Town.CastleRoof"), TileWorld(FIntPoint(X, Y)) + FVector(0, 0, TopZ), 0.f, 1.f, true);
+			AddPieceAt(TEXT("Cathedral.Spire"), Tc + FVector(0, 0, OnTopZ), TownBldYaw(B), 1.f, true);
 		}
 	}
 	// ---- the stair down into the catacombs: its arch in the choir's far wall (walked into: RDTownGame.cpp); candles before it

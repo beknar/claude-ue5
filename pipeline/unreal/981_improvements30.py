@@ -18,6 +18,8 @@
          solved again on their bodies (anim30_fix.py's GLB pass, then tripo_build.py into SourceArt/list30/rogue30/<tag>/, its record
          SourceArt/list30/rogue30_solve.json) copied into their clips in place (/Game/JRPG/<tag>Anims/AS_<tag>_<clip>; the Rogue's W5_Bow
          also /Game/RandomDungeon/Magic5/Anims/Rogue/AS_Rogue_W5_Bow).
+  seat   (PR 6) brokenspire's saved town built again with rd.Supports30 1 (the wall towers' cone roofs on their posts' measured top: play
+         on a fixed seed takes the saved section, whose pieces are not laid again) and the level saved; the open map must be brokenspire.
 
 Args: <part>[,<part>...]  (blunt, w5, rogue: after the Blender runs of blunt29_clips.py, weapon5_clips.py and anim30_fix.py's GLB pass
 through tripo_build.py; see docs/improvements30_plan.md's PRs 9 to 12)"""
@@ -62,6 +64,21 @@ def part_sway():
 PACK_WIND_FNS = [("/Game/Wildlands/MATERIALS/Base_materials/Materials/MaterialFunctions/MF_Wind_01", "Wind Global Speed")]
 
 
+def fn_users(path):
+    """the materials that call a material function, through other functions too (the asset registry's referencers)"""
+    ar = unreal.AssetRegistryHelpers.get_asset_registry(); opt = unreal.AssetRegistryDependencyOptions()
+    seen, todo, out = set(), [path.split(".")[0]], []
+    while todo:
+        pk = todo.pop()
+        for r in ar.get_referencers(pk, opt) or []:
+            r = str(r)
+            if r in seen: continue
+            seen.add(r); a = unreal.load_asset(r)
+            if isinstance(a, unreal.MaterialFunction): todo.append(r)
+            elif isinstance(a, unreal.Material): out.append(a)
+    return out
+
+
 def pack_fns(remove):
     mpc = unreal.load_asset(f"{WILD}/MPC_RD_Wind")
     for path, reroute in PACK_WIND_FNS:
@@ -72,7 +89,18 @@ def pack_fns(remove):
         if r in ("added", "removed"):
             MEL.update_material_function(fn, None)          # (recompiles every material that calls it)
             EAL.save_loaded_asset(fn, only_if_is_dirty=False)
-        REPORT.append(f"{fn.get_name()} '{reroute}': {r}")
+        # (PR #312's review: a material reads two parameter collections at most, and one that reads a third through this function draws
+        # the default material; every material calling it (through other functions too) is checked, and an add that breaks one is undone)
+        users = fn_users(path)
+        over = []
+        for m in users:
+            cols = list(unreal.RDWind30.collections30(m))
+            if len(cols) > 2: over.append(f"{m.get_name()}:{'+'.join(cols)}")
+        if over and not remove:
+            unreal.RDWind30.phase_fn30(fn, reroute, mpc, wind_sway30.PHASE, True)
+            MEL.update_material_function(fn, None); EAL.save_loaded_asset(fn, only_if_is_dirty=False)
+            raise RuntimeError(f"981: {path}: over two collections, undone: {over}")
+        REPORT.append(f"{fn.get_name()} '{reroute}': {r}, {len(users)} materials call it, none over two collections")
 
 
 # ---------------------------------------------------------------- the clips solved again (PRs 9 to 12)
@@ -206,7 +234,22 @@ def part_rogue():
         copy_in("rogue", ch, os.path.join(SA, "list30", "rogue30", ch, f"SK_JRPG_{ch}.glb"), dests)
 
 
-PARTS = {"sway": lambda: (part_sway(), pack_fns(False)), "sway_off": lambda: pack_fns(True)}
+def part_seat():
+    w = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world()
+    if not w or w.get_name() != "brokenspire": raise RuntimeError(f"981 seat: open brokenspire first (open: {w.get_name() if w else None})")
+    g = next((a for a in unreal.GameplayStatics.get_all_actors_of_class(w, unreal.RDDungeonGenerator)), None)
+    if not g: raise RuntimeError("981 seat: no generator on brokenspire")
+    was = unreal.SystemLibrary.get_console_variable_int_value("rd.Supports30")
+    unreal.SystemLibrary.execute_console_command(w, "rd.Supports30 1")
+    try:
+        g.build_start_section()
+        g.modify(); unreal.get_editor_subsystem(unreal.LevelEditorSubsystem).save_current_level()
+    finally:
+        unreal.SystemLibrary.execute_console_command(w, f"rd.Supports30 {was}")
+    REPORT.append("seat: brokenspire's saved town built again with rd.Supports30 1 and saved (run 869 before a package)")
+
+
+PARTS = {"sway": lambda: (part_sway(), pack_fns(False)), "sway_off": lambda: pack_fns(True), "seat": part_seat}
 PARTS.update({"blunt": part_blunt, "w5": part_w5, "rogue": part_rogue})
 for part in (sys.argv[1] if len(sys.argv) > 1 else "").split(","):
     part = part.strip()

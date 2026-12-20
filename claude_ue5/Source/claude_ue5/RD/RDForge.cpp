@@ -17,6 +17,7 @@
 #include "RD/RDDungeonGenerator.h"
 #include "RD/RDTown.h"
 #include "Engine/World.h"
+bool RDSupports30On();          // (RDList30d.cpp: rd.Supports30)
 
 DEFINE_LOG_CATEGORY_STATIC(LogRDForge, Log, All);
 
@@ -111,10 +112,14 @@ void ARDSection::FoundryShell(int32 BI)
 		{
 			const FRoom& Rm = Rooms[B.Rooms[K]];
 			const FVector Tc = (TileWorld(Rm.Min) + TileWorld(Rm.Max - FIntPoint(1, 1))) * 0.5f;
-			for (int32 X = Rm.Min.X; X < Rm.Max.X; ++X) for (int32 Y = Rm.Min.Y; Y < Rm.Max.Y; ++Y) AddPieceAt(TEXT("Town.CastleRoof"), TileWorld(FIntPoint(X, Y)) + FVector(0, 0, HeightOf(K) + 40.f), 0.f, 1.f, true);
-			if (AddPieceAt(TEXT("Foundry.Chimney"), Tc + FVector(0, 0, HeightOf(K) + 40.f), TownBldYaw(B), 1.f, true)) ++Stacks;
-			AddEffect(TEXT("ChimneySmoke"), Tc + FVector(0, 0, HeightOf(K) + 40.f + Ch), 2.5f);
-			AddLight(Tc + FVector(0, 0, HeightOf(K) + 40.f + Ch + 60.f), FLinearColor(1.f, 0.45f, 0.18f), 120.f, 1500.f, false, 0.25f);
+			// (the list of 2026-12-19, PR 6: the flat top on the walls' top, the chimney on the top: laid 40 cm over, the sky showed between)
+			const FRDPiece* Tp = Generator->Piece(TEXT("Town.CastleRoof"));
+			const bool bSeat30 = RDSupports30On();
+			const float TopZ = bSeat30 ? HeightOf(K) + 2.f : HeightOf(K) + 40.f, OnTopZ = bSeat30 ? TopZ + (Tp ? (float)Tp->Size.Z : 20.f) : TopZ;
+			for (int32 X = Rm.Min.X; X < Rm.Max.X; ++X) for (int32 Y = Rm.Min.Y; Y < Rm.Max.Y; ++Y) AddPieceAt(TEXT("Town.CastleRoof"), TileWorld(FIntPoint(X, Y)) + FVector(0, 0, TopZ), 0.f, 1.f, true);
+			if (AddPieceAt(TEXT("Foundry.Chimney"), Tc + FVector(0, 0, OnTopZ), TownBldYaw(B), 1.f, true)) ++Stacks;
+			AddEffect(TEXT("ChimneySmoke"), Tc + FVector(0, 0, OnTopZ + Ch), 2.5f);
+			AddLight(Tc + FVector(0, 0, OnTopZ + Ch + 60.f), FLinearColor(1.f, 0.45f, 0.18f), 120.f, 1500.f, false, 0.25f);
 		}
 	}
 	// ---- the gate down into The War Engine: its iron arch against the furnace hall's far wall (in front of the brick's face:

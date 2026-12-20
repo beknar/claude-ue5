@@ -1,0 +1,78 @@
+{
+ "tag": "v30j",
+ "plan": [
+  "float30cg"
+ ],
+ "level": "brokenspire",
+ "steps": [
+  {
+   "step": "float30cg",
+   "ok": true,
+   "stacks": [
+    {
+     "c": [
+      2758180.0,
+      3758700.0,
+      1390.0
+     ],
+     "hang_cm": 1140.0,
+     "bld": 31,
+     "out": [
+      -1.0,
+      0.0
+     ],
+     "stand": null
+    },
+    {
+     "c": [
+      2751420.0,
+      3767700.0,
+      1250.0
+     ],
+     "hang_cm": 1140.0,
+     "bld": 34,
+     "out": [
+      1.0,
+      0.0
+     ],
+     "stand": [
+      2752620,
+      3767700,
+      1200.0
+     ]
+    },
+    {
+     "c": [
+      2763880.0,
+      3747300.0,
+      1390.0
+     ],
+     "hang_cm": 1140.0,
+     "bld": 36,
+     "out": [
+      -1.0,
+      0.0
+     ],
+     "stand": [
+      2762680,
+      3747300,
+      1200.0
+     ]
+    }
+   ],
+   "off": 10,
+   "on": 0
+  }
+ ],
+ "windows_hidden": "claude_ue5 - Unreal Editor, Message Log",
+ "square_dyn_res_found": 1,
+ "shots": [
+  "bs_v30j_float30cg_0_1.png",
+  "bs_v30j_float30cg_0_2.png",
+  "bs_v30j_float30cg_1_1.png",
+  "bs_v30j_float30cg_1_2.png"
+ ],
+ "error": null,
+ "saves_put_back": 1,
+ "windows_shown_again": 2
+}

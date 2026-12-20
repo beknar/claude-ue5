@@ -60,3 +60,22 @@ The user's list of 2026-12-09 (`docs/improvements26.txt`, its plan `docs/improve
 The user's list of 2026-12-17 (`docs/improvements29.txt`, its plan `docs/improvements29_plan.md`), PR 7 (`RD/RDList29f.cpp`, `rd.Shimmer29`; no stage), the rule of every city ([Brokenspire's](brokenspire.md#the-list-of-2026-12-17-no-shimmer-on-dark-walls-lit-from-inside-pr-7)). The user's second picture was Vel Morrath's street at 05:16. List 27's far rule took the thatched buildings alone, and the holy city has none.
 
 - **Measured** (`884 shimmer29v -Light`, round h29j, `test_h29j.json`): 88 buildings lit inside, all of the holy style, 317 lights. A home of two storeys from 20, 30 and 40 m at 05:16, the clock held. Off: the leak 10.25, 6.8 and 1.35 grey levels, the specks 3.47, 3.67 and 2.65 % (the fault at every distance). MegaLights' own shadow (the default): 1.3, 1.05 and 0.1, the specks 0.07, 0.24 and 0.14 %, at 22.2 frames a second against 22.0. Out of MegaLights (list 26's rule for a casting torch, the default when the run was made) did not fix it (2.6 and 1.9 grey levels, 2.27 and 2.24 % at 20 and 30 m) and drew 12.4 (-44 %); the lights cut past 20 m unseen did not either (2.55 grey levels and 2.33 % at 20 m) at 12.5; MegaLights with virtual shadow maps did (1.2, 0.85 and 0.1; 0.03, -0.18 and 0.08 %) at 12.3. The step failed only on the default of the run, which was then set to MegaLights' own shadow from these numbers; it has not run since ([TODO.md](../../TODO.md)).
+
+## The list of 2026-12-19: the floating block (PR 6)
+
+- **The block was a chimney stack** (`velmorrath1.png`): list 26's stack and pots (`RDClutter26Wear.cpp`) over each lived-in house with a
+  hearth. The roof builder runs a square house's ridge along its door's way; the stack took the ridge along X, so on such a house it stood
+  at the ridge's height over the eave. Measured on three of Vel Morrath's: the stack's foot at 12.9 m, the roof tile under it ending at
+  9.2 m. The stack is laid on the roof's own ridge now (`rd.Supports30`; 0: as before).
+- **The graph that found it** (`GetSupports30`): every drawn piece of the town's section and of the clutter actor, each instance by its box;
+  grown from the ground through boxes that touch within 5 cm. The roofs have no collision, so a trace down from a stack meets the ground,
+  not the roof: the gap is read from the pieces under it.
+- **Two more causes, the same switch**: the wall towers' cone roofs laid 20 cm over their four 2.5 m posts (on the posts' measured top now),
+  and the bell towers' (and Ashenreach's stacks') flat tops laid 38 cm over their walls (on the walls now, the spire on the top).
+- **Measured** (`884 float30s`, `test_v30i.json`; each city built again where she stands with the switch 0 and 1): with it on, none of the
+  three kinds on nothing in the five medieval cities; off, 35 stacks, 99 cone roofs and 4 flat tops (Vel Morrath 10, 20 and 2). Pictured
+  from the ground on the eave's side at night (`884 float30cg`, `test_v30j.json`): the stack floats over the roof with the switch 0 and
+  stands on the ridge with it 1.
+- **What the graph still lists** (127 to 168 groups a city): torches, pot racks and fish nets on walls whose boxes stand more than 5 cm off
+  the wall's, and some sacks and crates 2 to 3 m up (`TODO.md`).
+
