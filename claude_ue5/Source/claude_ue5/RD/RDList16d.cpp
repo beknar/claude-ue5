@@ -110,6 +110,7 @@ void ARDDungeonGenerator::TickTownLod16(float Dt)
 	// (the list of 2026-12-11, PR 9: rd.ThatchFar27 over the thatched buildings' lights, after the near rule: RDList27i.cpp)
 	ThatchFar27(S, Cam, bOn);
 	Shimmer29(S, Cam, bOn);          // (the list of 2026-12-17, PR 7: list 27's rule for every building lit inside, after it: RDList29f.cpp)
+	Shimmer30(S, Cam);          // (the list of 2026-12-19, PR 7: the town's lights' share of Lumen's bounce: RDList30e.cpp)
 	// ---- the people and animals
 	auto Band = [&](AActor* A)
 	{

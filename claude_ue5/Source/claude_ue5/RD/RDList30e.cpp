@@ -22,12 +22,17 @@
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
 #include "UnrealClient.h"
+#include "Components/PointLightComponent.h"
 DEFINE_LOG_CATEGORY_STATIC(LogRDList30e, Log, All);
 
 static TAutoConsoleVariable<float> CVarRDBurst30Abs(TEXT("rd.Burst30Abs"), 4.f,
 	TEXT("The list of 2026-12-19, PR 7: a spark is a pixel brighter than its own median over the burst by more than this many grey levels (and rd.Burst30Rel of the median)"));
 static TAutoConsoleVariable<float> CVarRDBurst30Rel(TEXT("rd.Burst30Rel"), 0.4f,
 	TEXT("The list of 2026-12-19, PR 7: a spark is a pixel brighter than its own median over the burst by more than this share of the median (and rd.Burst30Abs)"));
+static TAutoConsoleVariable<int32> CVarRDShimmer30(TEXT("rd.Shimmer30"), 0,
+	TEXT("The list of 2026-12-19, PR 7: the town's lights' bounce through Lumen (their indirect lighting intensity times rd.Shimmer30Gi): 0 as built; 1 the lights inside the town's buildings (rd.TownLod's gather but its lamps); 2 every town light"));
+static TAutoConsoleVariable<float> CVarRDShimmer30Gi(TEXT("rd.Shimmer30Gi"), 0.f,
+	TEXT("rd.Shimmer30: the share of its own indirect lighting intensity a taken light keeps (0: none, its light reaches Lumen's bounce no more)"));
 static TAutoConsoleVariable<float> CVarRDBurst30Dark(TEXT("rd.Burst30Dark"), 40.f,
 	TEXT("The list of 2026-12-19, PR 7: a pixel whose median over the burst is under this many grey levels is a dark one (an unlit surface)"));
 
@@ -204,4 +209,44 @@ FString ARDDungeonGenerator::GetBurst30() const
 void ARDDungeonGenerator::StopBurst30()
 {
 	if (GRDBurst30.bRunning) RDB30Finish(TEXT("fail|stopped"));
+}
+
+// ---- rd.Shimmer30: the town's lights' share of Lumen's bounce, called four times a second after rd.Shimmer29 (TickTownLod16). Each taken
+// light's own intensity is kept the first time it is taken and given back when it is no longer taken (the switch 0, another mode, the light
+// out of the gather, another town).
+void ARDDungeonGenerator::Shimmer30(ARDSection* S, const FVector& Cam)
+{
+	const int32 Mode = FMath::Clamp(CVarRDShimmer30.GetValueOnGameThread(), 0, 2);
+	const float Share = FMath::Clamp(CVarRDShimmer30Gi.GetValueOnGameThread(), 0.f, 1.f);
+	TSet<UPointLightComponent*> Want;
+	if (Mode != 0 && S)
+		for (const FTownLight16& Tl : TownLights16)
+		{
+			UPointLightComponent* L = Tl.L.Get();
+			if (!L || (Mode == 1 && Tl.bLamp)) continue;
+			Want.Add(L);
+		}
+	for (auto It = Gi30.CreateIterator(); It; ++It)
+	{
+		UPointLightComponent* L = It.Key().Get();
+		if (!L) { It.RemoveCurrent(); continue; }
+		if (Want.Contains(L)) continue;
+		if (L->IndirectLightingIntensity != It.Value()) L->SetIndirectLightingIntensity(It.Value());
+		It.RemoveCurrent();
+	}
+	int32 N = 0;
+	for (UPointLightComponent* L : Want)
+	{
+		float* G0 = Gi30.Find(L);
+		if (!G0) G0 = &Gi30.Add(L, L->IndirectLightingIntensity);
+		const float G = *G0 * Share;
+		if (L->IndirectLightingIntensity != G) L->SetIndirectLightingIntensity(G);
+		++N;
+	}
+	Shimmer30Taken = N;
+}
+
+FString ARDDungeonGenerator::GetShimmer30() const
+{
+	return FString::Printf(TEXT("shimmer30|%d|%.2f|%d|%d"), CVarRDShimmer30.GetValueOnGameThread(), CVarRDShimmer30Gi.GetValueOnGameThread(), Shimmer30Taken, TownLights16.Num());
 }
