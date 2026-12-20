@@ -29255,7 +29255,7 @@ def shimmer30_survey(name, city, hour_h, ups=(None, 5), cfgs=(("default", {}), (
                     if S_.town_building_at(cam) >= 0: continue
                     h = hit_of24(cam, V(b["c"].x, b["c"].y, b["c"].z + 250.0))
                     if not h: continue
-                    if h[3].distance_to(V(b["c"].x, b["c"].y, h[3].z)) > max(b["hx"], b["hy"]) + 400.0: continue          # (something stands before it)
+                    if math.hypot(h[3].x - b["c"].x, h[3].y - b["c"].y) > max(b["hx"], b["hy"]) + 400.0: continue          # (something stands before it)
                     views.append({"bld": b["i"], "style": w["style"], "kind": w["kind"], "lights": w["lights"], "d": d, "lat": lat, "cam": cam,
                                   "yaw": math.degrees(math.atan2(b["c"].y - cam.y, b["c"].x - cam.x))})
                     break
