@@ -214,12 +214,16 @@ void ARDDungeonGenerator::StopBurst30()
 // Performance) against M (Performance's), the median of the six worst views' sparkle 0.10 and 0.11 of L's in Brokenspire (two passes, L's
 // two within 0.98) and 0.53 to 0.68 in Vel Morrath, no view worse, and M the cheaper (s30l); presets J and K 2 to 3 times L's (s30k).
 // Lumen's bounce from the town's lights (their indirect intensity 0: s30j), list 29's lights (s30g), MegaLights' samples and Lumen's own
-// filters (s30g, s30h) changed nothing beyond the runs' own spread. Only while DLSS Ultra Performance draws: another upscaler's preset,
-// or one set in the console, is left alone (the preset given back to the plugin's default only if this rule set it).
+// filters (s30g, s30h) changed nothing beyond the runs' own spread. Only while DLSS Ultra Performance draws, and only over the plugin's
+// default: a preset someone chose (a value other than 0 set above a game setting: an ini, the command line, the console), or one changed
+// while the rule holds it, is theirs and left alone; what stood before is given back, at its own value, when the rule lets go (PR #315's
+// review: it had written over a chosen preset and given back 0).
 static TAutoConsoleVariable<int32> CVarRDShimmer30(TEXT("rd.Shimmer30"), 1,
 	TEXT("The list of 2026-12-19, PR 7: while DLSS Ultra Performance is the upscaler, DLSS's preset M (1, the default: the sparkle on the dark walls of buildings lit inside a tenth to a half of preset L's) or the plugin's own L (0)"),
 	FConsoleVariableDelegate::CreateLambda([](IConsoleVariable*)
 	{
+		// (set from an ini or the command line as the module loads: nothing to apply yet, and DlssSupported31 would keep its "no" for good)
+		if (!GEngine || !GIsRunning) return;
 		const int32 M = ARDDungeonGenerator::Upscaler31();
 		RDShimmer30Apply(M, M > 0 && ARDDungeonGenerator::DlssSupported31());
 	}));
@@ -227,11 +231,9 @@ static TAutoConsoleVariable<int32> CVarRDShimmer30(TEXT("rd.Shimmer30"), 1,
 namespace
 {
 	bool bRDShimmer30Set = false;          // (r.NGX.DLSS.Preset is this rule's: given back when it lets go)
-	void RDS30SetPreset(IConsoleVariable* C, int32 V)
-	{
-		const uint32 Now = uint32(C->GetFlags()) & uint32(ECVF_SetByMask);
-		C->Set(V, EConsoleVariableFlags(FMath::Max(Now, uint32(ECVF_SetByGameSetting))));
-	}
+	int32 RDShimmer30Was = 0;              // (what stood before it, and at what priority)
+	uint32 RDShimmer30By = 0;
+	bool bRDShimmer30Theirs = false;       // (said once: a chosen preset left alone)
 }
 
 void RDShimmer30Apply(int32 Mode, bool bDlss)
@@ -239,17 +241,33 @@ void RDShimmer30Apply(int32 Mode, bool bDlss)
 	IConsoleVariable* P = IConsoleManager::Get().FindConsoleVariable(TEXT("r.NGX.DLSS.Preset"));
 	if (!P) return;          // (no plugin: TSR draws, nothing to choose)
 	const bool bOn = CVarRDShimmer30.GetValueOnGameThread() != 0 && bDlss && Mode == 5;
+	const uint32 By = uint32(P->GetFlags()) & uint32(ECVF_SetByMask);
+	if (bRDShimmer30Set && P->GetInt() != 13)
+	{
+		// (changed while the rule held it: whoever changed it chose it)
+		bRDShimmer30Set = false;
+		UE_LOG(LogRDList30e, Log, TEXT("RDSHIMMER30 the preset changed to %d by someone else: theirs, left alone"), P->GetInt());
+		return;
+	}
 	if (bOn)
 	{
-		if (P->GetInt() != 13) RDS30SetPreset(P, 13);
-		if (!bRDShimmer30Set) UE_LOG(LogRDList30e, Log, TEXT("RDSHIMMER30 DLSS Ultra Performance with preset M"));
+		if (bRDShimmer30Set) return;
+		if (P->GetInt() != 0 && By > uint32(ECVF_SetByGameSetting))
+		{
+			if (!bRDShimmer30Theirs) UE_LOG(LogRDList30e, Log, TEXT("RDSHIMMER30 preset %d chosen elsewhere: left alone"), P->GetInt());
+			bRDShimmer30Theirs = true;
+			return;
+		}
+		RDShimmer30Was = P->GetInt(); RDShimmer30By = By;
+		P->Set(13, EConsoleVariableFlags(FMath::Max(By, uint32(ECVF_SetByGameSetting))));
 		bRDShimmer30Set = true;
+		UE_LOG(LogRDList30e, Log, TEXT("RDSHIMMER30 DLSS Ultra Performance with preset M"));
 	}
 	else if (bRDShimmer30Set)
 	{
-		RDS30SetPreset(P, 0);
+		P->Set(RDShimmer30Was, EConsoleVariableFlags(FMath::Max(RDShimmer30By, uint32(ECVF_SetByGameSetting))));
 		bRDShimmer30Set = false;
-		UE_LOG(LogRDList30e, Log, TEXT("RDSHIMMER30 the preset given back to the plugin's default"));
+		UE_LOG(LogRDList30e, Log, TEXT("RDSHIMMER30 the preset given back (%d)"), RDShimmer30Was);
 	}
 }
 

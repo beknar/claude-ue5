@@ -2200,6 +2200,7 @@ def to_vel_morrath():
             except Exception: refresh(); continue
             if len(st) > 3 and st[1] == "Vel Morrath" and st[2] == "0" and st[3] == "1": here = True; break
         if here: break
+    if not here: raise RuntimeError(f"to_vel_morrath: not built round her after two tries: {G['gen'].get_wild_town_state()}")          # (PR #315's review)
     yield from wait(2.0)
     return ti, x, y
 def step_holy():
