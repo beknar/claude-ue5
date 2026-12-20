@@ -2175,17 +2175,21 @@ def vm_town():
 def to_vel_morrath():
     """out into the wilderness to Vel Morrath's middle; until it is built round her (list 30's PR 7: after a town built again by a save and a
     load the put went to a stale world and the step went on in Brokenspire: the handles read anew, a second try)"""
-    ti, x, y = vm_town()
-    # (a step before may have left a save and a load under way (the upscaler put back builds the town again): wait for it to settle)
-    t1 = time.time()
+    # (a step before may have left a save and a load under way (the upscaler put back builds the town again): wait for it to settle, and
+    # read the town's place from the generator after it: the one before the load lists no towns, and its (0, 0) is Brokenspire's (s30p))
+    t1 = time.time(); ti = -1
     while time.time() - t1 < 120:
         try:
             refresh(); S_ = section()
-            if (S_ is None or not S_.is_building()) and not G["gen"].is_cover_up16(): break
+            if (S_ is None or not S_.is_building()) and not G["gen"].is_cover_up16():
+                ti, x, y = vm_town()
+                if ti >= 0: break
         except Exception: pass
         yield from rwait(0.5)
+    if ti < 0: raise RuntimeError("to_vel_morrath: Vel Morrath not among the world's towns")
     for k_ in range(2):
         refresh(); g = G["gen"]
+        ti, x, y = vm_town()
         ok_ = g.wild_put_her(x, y)
         try: p_ = G["pawn"].get_actor_location(); unreal.log(f"BSTEST to_vel_morrath try {k_}: put {ok_}, her at ({p_.x / 100:.0f}, {p_.y / 100:.0f}) m, the site ({x:.0f}, {y:.0f}) m, the state {g.get_wild_town_state()}")
         except Exception as e_: unreal.log(f"BSTEST to_vel_morrath try {k_}: put {ok_}, {e_}")
