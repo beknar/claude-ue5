@@ -336,6 +336,10 @@ function pickHero(id) {
     let want = ask && !state.asked ? list.findIndex(c => c.name.toLowerCase().includes(ask)) : -1; state.asked = true;
     if (want < 0) want = list.findIndex(c => /^idle$/i.test(c.name));
     play(want >= 0 ? want : 0);
+    // (&t=<s>: that moment of it; &paused: held there (the list of 2026-12-19's audit))
+    const qs = new URLSearchParams(location.search);
+    if (qs.has('t') && !state.timed) { state.timed = true; T = Math.min(Math.max(0, +qs.get('t') || 0), dur() - 1e-4); pose(); }
+    if (qs.has('paused')) setPaused(true);
     controls.target.set(0, gltf.height * 0.55, 0); camera.position.set(gltf.height * 1.5, gltf.height * 0.85, gltf.height * 2.3); controls.update();
     follow.set(0, 0, 0);
   };
@@ -484,6 +488,34 @@ state.check = async () => {
     }
   }
   setPaused(was); state.checked = out; return out;
+};
+// ---- the list of 2026-12-19 (hero_viewer_audit30.py): one frame of a clip held, seen from a named side, the panels hidden
+// view: front (glTF +Z, the way she faces), back, left, right (her right: glTF -X), three (front and right), top; dist in her heights
+state.view = (v, dist) => {
+  // (aimed at her pelvis where it is: a roll or a fall keeps her near the floor)
+  const h = H ? H.height : 1.7, d = (dist || 1.6) * h, c = pelvis ? pelvis.getWorldPosition(new THREE.Vector3()) : follow.clone(); if (!pelvis) c.y = h * 0.55;
+  const dirs = { front: [0, 0.15, 1], back: [0, 0.15, -1], right: [-1, 0.15, 0], left: [1, 0.15, 0], three: [-0.75, 0.3, 0.75], top: [0.05, 1, 0.15] };
+  const w = new THREE.Vector3(...(dirs[v] || dirs.three)).normalize();
+  controls.target.copy(c); camera.position.copy(c).addScaledVector(w, d); camera.lookAt(c); controls.update();
+};
+state.shoot = async o => {
+  if (o.hero && (!META || META.id !== o.hero)) { pickHero(o.hero); const t0 = performance.now();
+    while ((!state.ready || state.hero !== o.hero) && !state.error && performance.now() - t0 < 120000) await new Promise(r => setTimeout(r, 50)); }
+  if (!state.ready || state.hero !== o.hero) return { error: state.error || ('not ready: ' + o.hero) };
+  const short = a => a.split('/').pop().split('.')[0];      // (922's export names a clip by its asset)
+  const ci = list.findIndex(c => c.name === o.clip || c.asset === o.clip || short(c.asset) === o.clip); if (ci < 0) return { error: 'no clip ' + o.clip };
+  setPaused(true); play(ci);
+  if (o.weapon !== undefined && o.weapon !== null) {
+    // (play() starts its own hold of the clip's weapon without waiting: wait for the asked one to be in her hand)
+    const wi = META.weapons.findIndex(w => w.name === o.weapon && w.mesh); await hold(wi < 0 ? '' : wi);
+    const want = wi < 0 ? null : META.weapons[wi].name, t0 = performance.now();
+    while (state.weapon !== want && !state.error && performance.now() - t0 < 60000) await new Promise(r => setTimeout(r, 50));
+    if (state.weapon !== want) return { error: 'weapon not held: ' + o.weapon };
+  }
+  T = Math.min(Math.max(0, +o.t || 0), dur() - 1e-4); pose(); state.view(o.view, o.dist);
+  for (const el of document.querySelectorAll('body > div')) el.style.visibility = o.panels ? '' : 'hidden';
+  await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+  return { hero: META.id, clip: list[idx].name, t: +T.toFixed(4), weapon: state.weapon };
 };
 const asked = new URLSearchParams(location.search).get('hero');
 const first = HEROES.find(h => asked && h.id.toLowerCase() === asked.toLowerCase()) || HEROES[0];
