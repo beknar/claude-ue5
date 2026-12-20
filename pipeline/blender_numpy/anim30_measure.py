@@ -130,6 +130,28 @@ class Body:
         self.F = np.concatenate(F) if F else np.zeros((0, 3), np.int64)
         self.Jn = np.concatenate(Jn)
         self.W = np.concatenate(W)
+        self._setup()
+
+    @classmethod
+    def from_arrays(cls, names, parent, rest, joints, ibm, P, F, Jn, W):
+        """a body from arrays (anim30_fix.py: Blender's rig): node names, {child: parent}, {node: (t, q, s)}, the skinned joints' nodes,
+        their inverse bind matrices (n, 4, 4), the rest vertices (glTF's frame: metres, Y up), the triangles, the joints' indices and
+        weights per vertex (into `joints`)"""
+        self = cls.__new__(cls)
+        self.J = None
+        self.nodes = [{"name": n} for n in names]
+        self.parent = dict(parent)
+        self.name = {i: n for i, n in enumerate(names)}
+        self.index = {n: i for i, n in enumerate(names) if n}
+        self.rest = dict(rest)
+        self.joints = list(joints); self.ibm = np.asarray(ibm, float)
+        self.P = np.asarray(P, float); self.F = np.asarray(F, np.int64)
+        self.Jn = np.asarray(Jn, np.int64); self.W = np.asarray(W, float)
+        self.skipped_parts = 0
+        self._setup()
+        return self
+
+    def _setup(self):
         self.W /= np.maximum(self.W.sum(1, keepdims=True), 1e-9)
         self.influences = self.Jn.shape[1]
         jn = [self.name[j] or "" for j in self.joints]
@@ -240,14 +262,7 @@ class Body:
         for k in range(3): np.add.at(N, self.tF[:, k], fn)
         N = N[self.tidx]; N /= np.maximum(np.linalg.norm(N, axis=1, keepdims=True), 1e-12)
         if len(X) == 0: return np.zeros(0)
-        try:
-            from scipy.spatial import cKDTree
-            dist, nn = cKDTree(T).query(X, k=4)
-        except ImportError:
-            nn = np.zeros((len(X), 4), np.int64); dist = np.zeros((len(X), 4))
-            for o in range(0, len(X), 512):
-                D = ((X[o:o + 512, None, :] - T[None]) ** 2).sum(2)
-                nn[o:o + 512] = np.argsort(D, 1)[:, :4]; dist[o:o + 512] = np.sqrt(np.take_along_axis(D, nn[o:o + 512], 1))
+        dist, nn = nearest4(T, X)
         d = -np.einsum("nkj,nkj->nk", X[:, None, :] - T[nn], N[nn]).mean(1)
         # (a point behind a surface point's plane but off to its side is not inside: a hand by her thigh reads "behind" the crotch's
         #  downward normals 21 cm off. Inside, the nearest surface lies along the inward normal: depth ~ distance, 15 cm at most)
@@ -291,10 +306,39 @@ class Body:
         return f / np.linalg.norm(f)
 
 
+def nearest4(T, X):
+    """each point of X's 4 nearest of T: (distances, indices); scipy's tree, else Blender's (mathutils: Blender's Python has no scipy),
+    else numpy in blocks"""
+    try:
+        from scipy.spatial import cKDTree
+        return cKDTree(T).query(X, k=4)
+    except ImportError:
+        pass
+    try:
+        from mathutils.kdtree import KDTree
+        kd = KDTree(len(T))
+        for i, t in enumerate(T): kd.insert(t, i)
+        kd.balance()
+        nn = np.zeros((len(X), 4), np.int64); dist = np.zeros((len(X), 4))
+        for j, x in enumerate(X):
+            got = kd.find_n(x, 4)
+            for k, (_, i, d) in enumerate(got): nn[j, k] = i; dist[j, k] = d
+        return dist, nn
+    except ImportError:
+        pass
+    nn = np.zeros((len(X), 4), np.int64); dist = np.zeros((len(X), 4))
+    for o in range(0, len(X), 512):
+        D = ((X[o:o + 512, None, :] - T[None]) ** 2).sum(2)
+        nn[o:o + 512] = np.argsort(D, 1)[:, :4]; dist[o:o + 512] = np.sqrt(np.take_along_axis(D, nn[o:o + 512], 1))
+    return dist, nn
+
+
 class Clip:
-    def __init__(self, body, clip_glb, root_lock=False):
+    def __init__(self, body, clip_glb, root_lock=False, anim=0):
         J, B = read_glb(clip_glb)
-        an = J["animations"][0]
+        if isinstance(anim, str):
+            anim = next(i for i, a in enumerate(J["animations"]) if a.get("name") == anim)
+        an = J["animations"][anim]
         self.ch = []
         self.length = 0.0
         for c in an["channels"]:
@@ -451,6 +495,46 @@ def bow_tips(P):
     u = np.linalg.svd(P - c, full_matrices=False)[2][0]
     h = (P - c) @ u
     return P[np.argmin(h)], P[np.argmax(h)]
+
+
+# ---------------------------------------------------------------- one pose
+LIMITS = {"arms_in": 0.5, "elbow_back": 10.0, "elbow_off": 45.0, "knee_back": 10.0, "wrist_swing": 75.0, "wrist_twist": 80.0,
+          "pinch": 15.0, "string_in": 0.5}
+
+
+def pose_measure(body, W, X=None, pin=None, sides="lr"):
+    """the measures of one pose (W: each node's world matrix): per side the arm's depth in the torso (cm past rest and skin), the
+    elbow's signed bend and its angle off the hinge's plane, the knee's bend, the wrist's swing and twist, the upper arm's pinch (%);
+    {"arms_in": {"l": cm, "r": cm}, "elbow": {s: (bend, off)}, "knee": {s: bend}, "wrist": {s: (swing, twist)}, "pinch": {s: %}}"""
+    X = body.skin(W) if X is None else X
+    pin = pin or {s: Pinch(body, s) for s in "lr"}
+    d = (body.inside(W, X[body.is_arm], Xall=X) - body.rest_in) * 100 - SKIN_CM
+    out = {"arms_in": {}, "elbow": {}, "knee": {}, "wrist": {}, "pinch": {}, "X": X}
+    side = body.side[body.is_arm]
+    for s in sides:
+        m = side == s
+        out["arms_in"][s] = float(max(d[m].max(), 0.0)) if m.any() else 0.0
+        if ("upperarm", s) in body.hinge: out["elbow"][s] = joint_bend(body, W, ("upperarm", s))
+        if ("thigh", s) in body.hinge: out["knee"][s] = joint_bend(body, W, ("thigh", s))[0]
+        out["wrist"][s] = wrist(body, W, s)
+        out["pinch"][s] = pin[s].loss(W, X) * 100 if pin[s].ok else 0.0
+    # (every arm vertex counts once, whatever its side: the audit's arms_in)
+    out["arms_in_all"] = float(max(d.max(), 0.0)) if len(d) else 0.0
+    return out
+
+
+def pose_excess(m, limits=None):
+    """how far a pose's measures go past their limits (limits: LIMITS, or a hero's own); {measure: amount past, 0 when within}"""
+    L = dict(LIMITS, **(limits or {}))
+    ex = {"arms_in": max(0.0, max(m["arms_in"].values() or [0.0]) - L["arms_in"])}
+    eb = [max(0.0, -b - L["elbow_back"]) for b, _ in m["elbow"].values()]
+    eo = [max(0.0, off - L["elbow_off"]) if abs(b) > 30 else 0.0 for b, off in m["elbow"].values()]
+    ex["elbow_back"] = max(eb or [0.0]); ex["elbow_off"] = max(eo or [0.0])
+    ex["knee_back"] = max([max(0.0, -b - L["knee_back"]) for b in m["knee"].values()] or [0.0])
+    ex["wrist_swing"] = max([max(0.0, sw - L["wrist_swing"]) for sw, _ in m["wrist"].values()] or [0.0])
+    ex["wrist_twist"] = max([max(0.0, abs(tw) - L["wrist_twist"]) for _, tw in m["wrist"].values()] or [0.0])
+    ex["pinch"] = max([max(0.0, v - L["pinch"]) for v in m["pinch"].values()] or [0.0])
+    return ex
 
 
 # ---------------------------------------------------------------- one clip

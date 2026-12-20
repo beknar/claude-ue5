@@ -694,6 +694,64 @@ def cache_load(out, name, arm):
     return [{b: (Vector(v[0]), Quaternion(v[1]), Vector(v[2])) for b, v in f.items()} for f in fr]
 
 
+HERO30 = {"Warrior3": "Warrior", "DarkCaster": "Warlock", "Rogue": "Rogue", "Caster": "Mage", "Summoner4": "Summoner",
+          "MartialArtist": "MartialArtist"}
+
+
+def haft30(tag, hand):
+    """(cm past the palm to the head, cm of haft behind it): the farthest of her own blunt weapons of the hand's class, from 979's
+    profile of the meshes (SourceArt/list30/blunt_profile30.json), else its class's stand-in, else HEAD"""
+    p = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "claude_ue5", "SourceArt", "list30", "blunt_profile30.json")
+    if not os.path.exists(p): return HEAD[hand]
+    J = json.load(open(p, encoding="utf-8")); two = ("staff", "maul")
+    mine = [w for w in J.get("weapons", {}).values() if HERO30.get(tag) in w.get("heroes", []) and (w.get("type") in two) == (hand == "2H")
+            and w.get("head_from_grip_cm") is not None]
+    if not mine: return tuple(J.get("stand_in", {}).get(hand, HEAD[hand]))
+    return (max(w["head_from_grip_cm"] for w in mine), max(w["butt_behind_grip_cm"] for w in mine))
+
+
+def fix30(arm, scene, ctx, tag, out, out_frames):
+    """the list of 2026-12-19, PR 10: each clip measured on her skinned body as the audit measures it (anim30_measure: the arms' skin
+    against the torso's surface, the elbows, the wrists, the pinch; and the haft of her longest weapon of the clip's class), at every
+    frame and at 120 a second between, and solved again where it goes past a limit (anim30_fix); before and after into
+    SourceArt/list30/blunt30_solve.json. B29_FIX30=0: the clips as solved before"""
+    import anim30_fix as AF
+    import numpy as np
+    meshes = [o for o in scene.objects if o.type == 'MESH' and o.vertex_groups]
+    t0 = time.time(); rig = AF.RigBody(arm, meshes, ctx["cm"]); fx = AF.Fixer(rig, tag); fx.sub = max(AF.SUB, -(-120 // FPS))     # (120 a second between frames)
+    print("B30 %s: her body (%d vertices, arms %d) in %.0f s; limits %s" % (tag, len(rig.body.P), len(rig.arm_idx), time.time() - t0,
+                                                                      {k: round(v, 1) for k, v in fx.limits.items()}))
+    Ar = ctx["arms"]["r"]; palm = np.array(Ar["palm_pt"][:]); front = np.array(Ar["local"]["front"][:])
+    rec = {}
+    for name in list(out_frames):
+        hand = "2H" if name in CLIPS2 else "1H"; ln, back = haft30(tag, hand)
+        xs = np.arange(-back, ln + 0.1, 2.0)
+        loc = np.outer(xs * ctx["cm"], front) + palm
+        # (the haft in her body: a one-handed arm swung out at the shoulder with what it holds, the least turn that clears it; held in
+        # both hands, both hands moved out together)
+        extra, extra_fix = AF.held("haft_in", "r", AF.along_hand(rig, "hand_r", loc), movable=True, linked=(hand == "2H"))
+
+        t1 = time.time()
+        before = fx.report(out_frames[name], extra)
+        if os.environ.get("B29_FIX30", "1") != "0":
+            fixed, log = fx.fix(out_frames[name], free="l" if hand == "1H" else "", extra=extra, extra_fix=extra_fix, label=name, linked=(hand == "2H"))
+            after = fx.report(fixed, extra); out_frames[name] = fixed
+        else:
+            log, after = {"rounds": []}, before
+        rep_ = {"before": before, "after": after}
+        rec[name] = {"haft_cm": [round(ln, 1), round(back, 1)], "rounds": log["rounds"], "moves": len(log.get("moves", [])),
+                     "seconds": round(time.time() - t1, 0), **rep_}
+        print("B30", tag, AF.summary_line(name, rep_), "(%.0f s)" % (time.time() - t1))
+    for pb in arm.pose.bones: pb.matrix_basis.identity()
+    bpy.context.view_layer.update()
+    AF.merge_solve(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "claude_ue5", "SourceArt", "list30", "blunt30_solve.json"),
+                   tag, rec, "the list of 2026-12-19, PR 10: blunt29_clips.py's clips measured on her skinned body by anim30_measure's rules "
+                   "(and the haft of her longest weapon of the clip's class against her torso) at every frame and 3 in-betweens a frame (120 a "
+                   "second), before and after anim30_fix's solve; each measure: the samples past its limit (frames, in-betweens), the worst and "
+                   "its frame, the limit (the audit's, or her own idle's, walk's and run's worst plus the audit's margin)")
+    return rec
+
+
 def make_clips(arm, scene, clips):
     tag, out = hero_of(); t_start = time.time()
     want = [w.strip() for w in os.environ.get("B29_CLIPS", "").split(",") if w.strip()]
@@ -737,6 +795,8 @@ def make_clips(arm, scene, clips):
         return out_frames
     # (the clips kept and cached as solved, their keys eased linearly; played on the blow's clock from here: retime)
     for name in list(out_frames): out_frames[name] = retime(arm, ctx, out_frames[name], name, "2H" if name in CLIPS2 else "1H")
+    # (the list of 2026-12-19, PR 10: solved again on her skinned body where the audit's measures go past a limit)
+    res["solve30"] = {n: {k: v for k, v in r.items() if k in ("rounds", "moves")} for n, r in fix30(arm, scene, ctx, tag, out, out_frames).items()}
     if "left_on_haft_cm" not in res and any(n in CLIPS2 for n in names):
         # (the fists' span on the haft, for the measures, when every two-handed clip came from the cache)
         ctx["elbow_rules"] = W5.ELBOWS; W5.LEFT_ON_HILT = 7.5

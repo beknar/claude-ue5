@@ -685,6 +685,45 @@ def bow_pose(ctx, k):
     return sp
 
 
+VIEWER_EXPORT = os.environ.get("W5_EXPORT30") or os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "renders", "HeroViewer", "export")
+
+
+def fix30(arm_obj, scene, ctx, out):
+    """the list of 2026-12-19, PR 11: the bow's and the crossbow's clips measured on her skinned body as the audit measures them
+    (anim30_measure: her arms' skin against her torso's surface, the elbows, the wrists, the pinch; the bow's string, the line between
+    its tips in her left hand as the game holds the bow (the hero viewer's export: W5_EXPORT30, renders/HeroViewer/export)) at every
+    frame and at 120 a second between, solved again where they go past a limit (anim30_fix); before and after into
+    SourceArt/list30/bow30_solve.json. W5_FIX30=0: as solved before, nothing measured or recorded (the Rogue's: her clip is made on
+    Rogue.glb and carried onto Rogue2 by martialartist3_retarget.py, then solved on Rogue2 by anim30_fix.py's GLB pass)"""
+    if os.environ.get("W5_FIX30", "1") == "0": return {}
+    import time
+    import anim30_fix as AF
+    tag = hero_name() or "?"
+    meshes = [o for o in scene.objects if o.type == 'MESH' and o.vertex_groups]
+    rig = AF.RigBody(arm_obj, meshes, ctx["cm"]); fx = AF.Fixer(rig, tag); fx.sub = max(AF.SUB, -(-120 // FPS))     # (120 a second between frames)
+    rec = {}
+    for name in [n for n in ("W5_Bow", "W5_Shoot") if n in out]:
+        extra = extra_fix = None
+        if name == "W5_Bow":
+            pf = AF.bow_string(rig, os.path.abspath(VIEWER_EXPORT), AF.TAG_HERO.get(tag, tag))
+            if pf: extra, extra_fix = AF.held("string_in", "l", pf)
+        t1 = time.time(); before = fx.report(out[name], extra)
+        fixed, log = fx.fix(out[name], extra=extra, extra_fix=extra_fix, label=name); out[name] = fixed
+        after = fx.report(fixed, extra)
+        rec[name] = {"string": bool(extra), "rounds": log["rounds"], "moves": len(log.get("moves", [])), "seconds": round(time.time() - t1, 0),
+                     "before": before, "after": after}
+        print("W530", tag, AF.summary_line(name, {"before": before, "after": after}), "(%.0f s)" % (time.time() - t1))
+    for pb in arm_obj.pose.bones: pb.matrix_basis.identity()
+    bpy.context.view_layer.update()
+    if rec:
+        AF.merge_solve(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "claude_ue5", "SourceArt", "list30", "bow30_solve.json"),
+                       tag, rec, "the list of 2026-12-19, PR 11: weapon5_clips.py's W5_Bow and W5_Shoot measured on her skinned body by "
+                       "anim30_measure's rules (the bow's string: the line between the game's bow's tips in her left hand) at every frame and "
+                       "the in-betweens (120 a second), before and after anim30_fix's solve; each measure: the samples past its limit (frames, "
+                       "in-betweens), the worst and its frame, the limit")
+    return rec
+
+
 def make_clips(arm_obj, scene, clips):
     want = [w.strip() for w in os.environ.get("W5_CLIPS", "TwoHand,Bow,Shoot").split(",") if w.strip()]
     ctx = C.context(arm_obj); DC.add_thumb_op(ctx, arm_obj); ctx["cm"] = R.model_height(scene) / 170.0; R.arm_context(ctx, arm_obj)
@@ -802,6 +841,7 @@ def make_clips(arm_obj, scene, clips):
                                     (R.SHOT["kick"], P(R.shoot(ctx, "kick"), "xbow kick")), (R.SHOT["hold"], P(R.shoot(ctx, "hold"), "xbow hold")), (R.SHOT["end"], i0)])
     for line in report: print(line)
     for pb in arm_obj.pose.bones: pb.matrix_basis.identity()
+    if any(n in out for n in ("W5_Bow", "W5_Shoot")): fix30(arm_obj, scene, ctx, out)     # (the list of 2026-12-19, PR 11)
     worst = max(ctx["wrists"], key=lambda sw: R.over(*sw[1])) if ctx.get("wrists") else ("-", (0, 0, 0))
     print("W5 wrists: %d hands solved, the furthest past a limit %.1f deg (%s: flexion %.0f, deviation %.0f, twist %.0f)"
           % (len(ctx.get("wrists", [])), R.over(*worst[1]), worst[0], *worst[1]))
