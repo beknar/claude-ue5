@@ -17920,6 +17920,281 @@ def step_croft29():
 STEPS.update({"float29": step_float29, "logs29": step_logs29, "croft29": step_croft29})
 
 
+# ================================================================================================ the list of 2026-12-19, PR 4
+F30_BIOMES = ("volcanoes", "boreal pine forest")
+
+
+def f30_moving(name, cells, pairs=4, gap=0.5):
+    """the share of pixels that moved in the cells over pairs of base colour pictures gap s apart (the camera held, anti-aliasing off): the
+    mean over the pairs, and each pair's"""
+    vs = []
+    for k in range(pairs):
+        fs = yield from w28_pair(f"{name}_{k}", gap)
+        if not fs: continue
+        m = w28_moving(fs[0], fs[1], set(), cells)
+        if m and m.get("grass") is not None: vs.append(m["grass"])
+        yield from rwait(0.3)
+    return {"mean": round(sum(vs) / len(vs), 4) if vs else None, "pairs": vs}
+
+
+def step_float30():
+    """the list of 2026-12-19's PR 4 (RD/RDList30b.cpp, rd.Float30): "the bushes are still in the air in the volcanoes region" and "the
+    bushes with violet flowers are also moving up and down" in the boreal forest. Their material's base is PureNature's MM_BK_Grass (or 977
+    blend's copy of it), whose offset list 29's rule (rd.Float29Masters, MM_Foliage) did not take. In the volcanoes and the boreal pine
+    forest at noon in fair weather, she standing still and the chunks settled: the plants of the rule's masters 6 to 35 m off (their bases
+    named), the camera toward the most of them, the base colour held still: the share of their cells' pixels that moved between pictures
+    0.5 s apart (four pairs) and the points over their tops drawn in the air (list 29's measure), with rd.Float29Wpo 1 (the fix) and 0
+    (every master's offset drawn); then with rd.Float30 0 (the chunks made again: list 29's rule alone) the masters' components counted and
+    the same pictures. Ok: in each biome found, plants of MM_BK_Grass (or its blend copy) among the masters with rd.Float30 1, every master
+    component drawing no offset; the cells moving with the fix no more than with Wpo 0 and no more than under list 29's rule; the air no
+    worse. The fault seen (moving at Wpo 0 at least twice the fix's and 0.5 % more) says shown, else NOT SHOWN. Lit pictures for the eye"""
+    g = G["gen"]; res = {"biomes": {}}; ok = False; quiet(True); still = {}
+    hour0 = g.get_town_hour(); start = G["pawn"].get_actor_location(); hud = G["pc"].get_hud(); rot0 = G["pc"].get_control_rotation()
+    weather0 = g.get_weather(); held0 = g.get_editor_property("weather_held")
+    sw0 = {k: unreal.SystemLibrary.get_console_variable_int_value(k) for k in ("rd.Float29", "rd.Float29Wpo", "rd.Float30")}
+    try:
+        yield from wait_ready(90)
+        g.set_town_hour(12.0); g.set_weather(1, True)
+        q27_cvar("rd.Float29", 1); q27_cvar("rd.Float29Wpo", 1); q27_cvar("rd.Float30", 1)
+        res["masters_cvar"] = unreal.SystemLibrary.get_console_variable_string_value("rd.Float30Masters")
+        for bn in F30_BIOMES:
+            bl = {}; res["biomes"][bn] = bl; b_ = bn.replace(" ", "_")
+            pt = find_biome_point(bn)
+            if not pt: bl["error"] = "not found"; continue
+            bl["at_m"] = [round(pt[0]), round(pt[1])]
+            for f30 in (1, 0):
+                q27_cvar("rd.Float30", f30); q27_cvar("rd.Float29Wpo", 1)
+                g.wild_drop_all(); yield from rwait(1.0)
+                yield from l28_put(pt); yield from f29_lod_settle()
+                G["pawn"].get_movement_component().stop_movement_immediately()
+                info = f29_info(); bl[f"info_f30_{f30}"] = {k: info.get(k) for k in ("masters", "master_comps", "master_wpo_on")}
+                _, rows = f29_plants("master", 40.0, 3000)
+                near = [r_ for r_ in rows if 6.0 <= r_["m"] <= 35.0]
+                bl[f"near_{f30}"] = len(near); bl[f"bases_{f30}"] = sorted({r_["base"] for r_ in rows})[:10]
+                bl[f"meshes_{f30}"] = sorted({r_["mesh"] for r_ in near})[:16]
+                if f30 == 1:
+                    # (the view: the most of the masters' plants (with rd.Float30 1, the bobbing ones among them); kept for list 29's pictures)
+                    best = (-1, 0.0)
+                    for yaw in range(0, 360, 30):
+                        G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-10.0, yaw=float(yaw))); yield from rwait(0.3)
+                        n_ = sum(1 for q in bl28_project([V(r_["x"], r_["y"], r_["top"]) for r_ in near[:600]]) if q)
+                        if n_ > best[0]: best = (n_, float(yaw))
+                    bl["yaw"] = best[1]; bl["tops_in_view"] = best[0]
+                    bl["_near"] = near
+                view = bl.get("yaw", 0.0); near1 = bl.get("_near", [])
+                if not near1: continue
+                G["pawn"].set_actor_hidden_in_game(True); hud.set_editor_property("show_hud", False)
+                G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-10.0, yaw=view)); yield from rwait(1.0)
+                try:
+                    plants = [(V(r_["x"], r_["y"], r_["bottom"]), V(r_["x"], r_["y"], r_["top"]), False, False) for r_ in near1[:600]]
+                    cells = w28_mask(plants)[1]
+                    bl["cells"] = len(cells)
+                    air_pts = [q for r_ in near1[:600] for q in bl28_project([V(r_["x"], r_["y"], r_["top"] + dz) for dz in (30.0, 100.0, 200.0)]) if q]
+                    for wpo in ((1, 0) if f30 == 1 else (1,)):
+                        q27_cvar("rd.Float29Wpo", wpo); yield from rwait(2.0)
+                        k_ = f"f30_{f30}_wpo_{wpo}"
+                        bl[f"info_{k_}"] = {k: v_ for k, v_ in f29_info().items() if k in ("wpo", "master_comps", "master_wpo_on")}
+                        yield from w28_still(True, still)
+                        try:
+                            bl[f"moving_{k_}"] = yield from f30_moving(f"f30_{b_}_{k_}", cells)
+                        finally:
+                            w28_still_off(still)
+                        ps = yield from f29_pictures(b_, f"f30_{k_}", view, -10.0, still)
+                        a1 = f29_air(ps.get("plants"), ps.get("ground"), air_pts); a2 = f29_air(ps.get("plants2"), ps.get("ground"), air_pts)
+                        bl[f"air_{k_}"] = max((a_ or {}).get("drawn", 0) for a_ in (a1, a2))
+                    q27_cvar("rd.Float29Wpo", 1)
+                finally:
+                    G["pawn"].set_actor_hidden_in_game(False); hud.set_editor_property("show_hud", True)
+                G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-8.0, yaw=view)); yield from rwait(1.0)
+                yield from shot_wait13(f"f30_{b_}_lit_f30_{f30}")
+            bl.pop("_near", None)
+            q27_cvar("rd.Float30", 1)
+            yield
+        # ---- judged
+        conds = {}; shown = {}
+        found = [bn for bn, bl in res["biomes"].items() if "error" not in bl]
+        conds["biomes_found"] = len(found) == len(F30_BIOMES)
+        for bn in found:
+            bl = res["biomes"][bn]; b_ = bn.replace(" ", "_")
+            bases = bl.get("bases_1", [])
+            conds[f"{b_}_bk_grass_master"] = any(b == "MM_BK_Grass" or ("_MM_BK_Grass_" in b and b.startswith("M28B_")) for b in bases)
+            iw = bl.get("info_f30_1_wpo_1", {})
+            conds[f"{b_}_masters_still"] = iw.get("master_comps", 0) > 0 and iw.get("master_wpo_on", 1) == 0
+            m1 = (bl.get("moving_f30_1_wpo_1") or {}).get("mean"); m0 = (bl.get("moving_f30_1_wpo_0") or {}).get("mean")
+            m29 = (bl.get("moving_f30_0_wpo_1") or {}).get("mean")
+            conds[f"{b_}_moving_no_worse"] = m1 is not None and m0 is not None and m1 <= m0
+            conds[f"{b_}_moving_vs_list29"] = m1 is not None and (m29 is None or m1 <= m29 + 0.002)
+            a1, a0 = bl.get("air_f30_1_wpo_1"), bl.get("air_f30_1_wpo_0")
+            conds[f"{b_}_air_no_worse"] = a1 is not None and a0 is not None and a1 <= a0
+            shown[f"{b_}_bob"] = m1 is not None and m0 is not None and m0 >= 2.0 * m1 and m0 >= m1 + 0.005
+            shown[f"{b_}_bob_list29"] = m1 is not None and m29 is not None and m29 >= 2.0 * m1 and m29 >= m1 + 0.005
+        res["shown"] = {k: ("shown" if v_ else "NOT SHOWN") for k, v_ in shown.items()}
+        res["failed"] = [k for k, v_ in conds.items() if not v_]
+        ok = not res["failed"]
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        try:
+            for k, v_ in sw0.items(): q27_cvar(k, v_)
+            w28_still_off(still); g28_plants(True)
+            G["pawn"].set_actor_hidden_in_game(False); hud.set_editor_property("show_hud", True); G["pc"].set_control_rotation(rot0)
+            g.set_town_hour(hour0 if hour0 >= 0 else 12.0); g.set_weather(weather0, True); g.set_editor_property("weather_held", held0)
+            g.wild_drop_all(); g.wild_put_her(start.x / 100.0, start.y / 100.0)
+        except Exception: pass
+        quiet(False)
+        for bl in res["biomes"].values(): bl.pop("_near", None)
+    res.setdefault("failed", [])
+    step_result("float30", ok and "error" not in res, **res)
+    yield from wait_chunks(30, 40)
+
+
+def s30_seq(name, n, gap):
+    """n pictures gap s apart (each asked gap s after the one before), waited for on disk: their paths, or None"""
+    fs = [os.path.join(SHOTS, f"wd_{TAG}_{name}_{k:02d}.png") for k in range(n)]
+    for f in fs:
+        if os.path.exists(f): os.remove(f)
+    for k in range(n):
+        shot(f"{name}_{k:02d}", "960x540"); yield from rwait(gap)
+    t0 = time.time(); last = {}
+    while time.time() - t0 < 40.0:
+        yield from rwait(0.5)
+        done = True
+        for f in fs:
+            s_ = os.path.getsize(f) if os.path.exists(f) else 0
+            if s_ == 0 or last.get(f) != s_: done = False
+            last[f] = s_
+        if done: return fs
+    return None
+
+
+def s30_corr(a, b):
+    n = len(a); ma, mb = sum(a) / n, sum(b) / n
+    va = sum((x - ma) ** 2 for x in a); vb = sum((y - mb) ** 2 for y in b)
+    if va <= 1e-6 or vb <= 1e-6: return None
+    return sum((x - ma) * (y - mb) for x, y in zip(a, b)) / math.sqrt(va * vb)
+
+
+def s30_series(fs, boxes):
+    """each box's mean luma in each picture (boxes in shares of the picture: (x0, y0, x1, y1)): a list of series, one a box"""
+    out = [[] for _ in boxes]
+    for f in fs:
+        sums = [[0.0, 0] for _ in boxes]
+        for u, v, la in kit().lumas(f, (0.0, 0.0, 1.0, 1.0), 2, 2):
+            for i, (x0, y0, x1, y1) in enumerate(boxes):
+                if x0 <= u < x1 and y0 <= v < y1: sums[i][0] += la; sums[i][1] += 1
+        for i, (s_, c_) in enumerate(sums): out[i].append(s_ / c_ if c_ else 0.0)
+    return out
+
+
+def step_sway30():
+    """the list of 2026-12-19's PR 4 (981 sway, wind_sway30.py, rd.SwayPhase30): "the trees appear to be moving all in time with each other
+    with the same movement". In the pine forests at noon in a storm (the sway at its strongest), her body and the HUD hidden, the camera toward
+    the most of 977's swaying trees 8 to 50 m off and held still, the base colour without anti-aliasing: 16 pictures 0.35 s apart with
+    rd.SwayPhase30 1 and 0; each tree's crown boxed where it projects (its top to 55 % of its height, a third of that wide), its mean luma over
+    the pictures a series, the trees' series compared two by two (|Pearson r|: a tree bending against its background changes its box's luma
+    one way or the other). Ok: MPC_RD_Wind has Phase30 and the game sets it (1 and 0); 8 crowns or more; the trees still sway with the phase
+    (their boxes' luma moving, at least half as much as at 0); the mean |r| lower at 1 than at 0. The step out of time: shown when the mean |r|
+    at 1 is 0.1 or more under 0's, else NOT SHOWN"""
+    g = G["gen"]; res = {"places": {}}; ok = False; quiet(True); still = {}
+    hour0 = g.get_town_hour(); hud = G["pc"].get_hud(); rot0 = G["pc"].get_control_rotation(); start = G["pawn"].get_actor_location()
+    ph0 = unreal.SystemLibrary.get_console_variable_int_value("rd.SwayPhase30")
+    try:
+        yield from wait_ready(90)
+        mpc = g.get_editor_property("wind_collection")
+        res["mpc"] = mpc.get_name() if mpc else None
+        res["mpc_phase30"] = bool(mpc and any(str(s.get_editor_property("parameter_name")) == "Phase30" for s in mpc.get_editor_property("scalar_parameters")))
+        g.set_town_hour(12.0)
+        for bn in ("pine forests",):
+            pl = {}; res["places"][bn] = pl; b_ = bn.replace(" ", "_")
+            pt = find_biome_point(bn)
+            if not pt: pl["error"] = "not found"; continue
+            pl["at_m"] = [round(pt[0]), round(pt[1])]
+            yield from l28_put(pt); yield from f29_lod_settle()
+            G["pawn"].get_movement_component().stop_movement_immediately()
+            w28_cvar("rd.Weather", "storm"); yield from rwait(5.0)
+            G["pawn"].set_actor_hidden_in_game(True); hud.set_editor_property("show_hud", False)
+            try:
+                best = (-1, 0.0)
+                for yaw in range(0, 360, 30):
+                    G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-2.0, yaw=float(yaw))); yield from rwait(0.3)
+                    cam = G["pc"].player_camera_manager.get_camera_location()
+                    n = sum(1 for b0, t0, tr, ours in w28_plants(cam, yaw, 50.0, 20.0) if tr and ours and math.hypot(b0.x - cam.x, b0.y - cam.y) >= 800.0)
+                    if n > best[0]: best = (n, float(yaw))
+                yaw = best[1]; pl["yaw"] = yaw
+                G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-2.0, yaw=yaw)); yield from rwait(2.0)
+                cam = G["pc"].player_camera_manager.get_camera_location()
+                trees = [(b0, t0) for b0, t0, tr, ours in w28_plants(cam, yaw, 50.0, 20.0) if tr and ours and math.hypot(b0.x - cam.x, b0.y - cam.y) >= 800.0]
+                trees.sort(key=lambda bt: math.hypot(bt[0].x - cam.x, bt[0].y - cam.y))
+                vs = unreal.WidgetLayoutLibrary.get_viewport_size(G["w"])
+                boxes = []
+                for b0, t0 in trees:
+                    h = t0.z - b0.z
+                    p = bl28_project([t0, V(b0.x, b0.y, b0.z + 0.55 * h)])
+                    if not p[0] or not p[1]: continue
+                    (ux, uy), (lx, ly) = p[0], p[1]
+                    hh = abs(ly - uy); hw = hh * 0.33 * (vs.y / max(vs.x, 1.0)) * 0.5
+                    bx = (max(0.0, ux - hw), max(0.0, min(uy, ly)), min(1.0, ux + hw), min(1.0, max(uy, ly)))
+                    if bx[2] - bx[0] < 0.006 or bx[3] - bx[1] < 0.01: continue
+                    if any(not (bx[2] <= o[0] or o[2] <= bx[0] or bx[3] <= o[1] or o[3] <= bx[1]) for o in boxes): continue
+                    boxes.append(bx)
+                    if len(boxes) >= 24: break
+                pl["crowns"] = len(boxes)
+                for ph in (1, 0):
+                    w28_cvar("rd.SwayPhase30", ph); yield from rwait(2.0)
+                    r = {"phase30": unreal.KismetMaterialLibrary.get_scalar_parameter_value(G["w"], mpc, "Phase30") if mpc else None}
+                    yield from w28_still(True, still)
+                    try:
+                        fs = yield from s30_seq(f"s30_{b_}_{ph}", 16, 0.35)
+                    finally:
+                        w28_still_off(still)
+                    if not fs: r["error"] = "pictures"; pl[f"phase_{ph}"] = r; continue
+                    ser = s30_series(fs, boxes)
+                    rs = []
+                    for i in range(len(ser)):
+                        for j in range(i + 1, len(ser)):
+                            c_ = s30_corr(ser[i], ser[j])
+                            if c_ is not None: rs.append(abs(c_))
+                    r["pairs"] = len(rs); r["mean_abs_r"] = round(sum(rs) / len(rs), 3) if rs else None
+                    r["range"] = round(sum(max(s_) - min(s_) for s_ in ser) / max(len(ser), 1), 2)
+                    pl[f"phase_{ph}"] = r
+                w28_cvar("rd.SwayPhase30", 1)
+            finally:
+                G["pawn"].set_actor_hidden_in_game(False); hud.set_editor_property("show_hud", True)
+            yield from shot_wait13(f"s30_{b_}_lit")
+        conds = {"mpc_phase30": res["mpc_phase30"]}
+        shown = {}
+        for bn, pl in res["places"].items():
+            b_ = bn.replace(" ", "_")
+            if "error" in pl: conds[f"{b_}_found"] = False; continue
+            p1, p0 = pl.get("phase_1", {}), pl.get("phase_0", {})
+            conds[f"{b_}_phase_set"] = p1.get("phase30") == 1.0 and p0.get("phase30") == 0.0
+            conds[f"{b_}_crowns"] = pl.get("crowns", 0) >= 8
+            r1, r0 = p1.get("mean_abs_r"), p0.get("mean_abs_r")
+            conds[f"{b_}_still_sway"] = (p1.get("range") or 0) >= 0.5 * (p0.get("range") or 0) and (p1.get("range") or 0) > 0.5
+            conds[f"{b_}_less_in_step"] = r1 is not None and r0 is not None and r1 < r0
+            shown[f"{b_}_out_of_step"] = r1 is not None and r0 is not None and r1 <= r0 - 0.1
+        res["shown"] = {k: ("shown" if v_ else "NOT SHOWN") for k, v_ in shown.items()}
+        res["failed"] = [k for k, v_ in conds.items() if not v_]
+        ok = not res["failed"]
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        try:
+            q27_cvar("rd.SwayPhase30", ph0); w28_still_off(still); w28_cvar("rd.Weather", "fair")
+            G["pawn"].set_actor_hidden_in_game(False); hud.set_editor_property("show_hud", True); G["pc"].set_control_rotation(rot0)
+            g.set_town_hour(hour0 if hour0 >= 0 else 12.0)
+            g.wild_drop_all(); g.wild_put_her(start.x / 100.0, start.y / 100.0)
+        except Exception: pass
+        quiet(False)
+    res.setdefault("failed", [])
+    step_result("sway30", ok and "error" not in res, **res)
+    yield from wait_chunks(30, 40)
+
+
+STEPS.update({"float30": step_float30, "sway30": step_sway30})
+
 # ======================================================================================== the list of 2026-12-17, PR 13a: lava
 L29_KEYS = ["switch", "world", "rivers", "pools", "river_m", "pool_area", "pools_n", "rivers_n", "ribbons", "tris", "lights", "state", "entries",
             "last_hp", "last_share", "last_type", "burns", "heats", "spared", "turns", "material", "stats"]

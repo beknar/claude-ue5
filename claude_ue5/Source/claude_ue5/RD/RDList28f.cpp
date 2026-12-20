@@ -92,6 +92,9 @@ bool ARDDungeonGenerator::WildWindComp28(UHierarchicalInstancedStaticMeshCompone
 	return true;
 }
 
+// (the list of 2026-12-19's PR 4, RDList30b.cpp: MPC_RD_Wind's Phase30 from rd.SwayPhase30)
+void RDSwayPhase30(UObject* Ctx, UMaterialParameterCollection* Mpc);
+
 void ARDDungeonGenerator::ApplyWildWind28(float Wind)
 {
 	WildWindLast28 = Wind;
@@ -103,6 +106,7 @@ void ARDDungeonGenerator::ApplyWildWind28(float Wind)
 	{
 		if (WindCollection->GetScalarParameterByName(TEXT("Sway28"))) UKismetMaterialLibrary::SetScalarParameterValue(this, WindCollection, TEXT("Sway28"), Sw);
 		if (WindCollection->GetVectorParameterByName(TEXT("Dir28"))) UKismetMaterialLibrary::SetVectorParameterValue(this, WindCollection, TEXT("Dir28"), FLinearColor(SkyHighWindDir.X, SkyHighWindDir.Y, 0.f, 0.f));
+		RDSwayPhase30(this, WindCollection);
 	}
 	// (the packs' own wind: its default at the wind 977 calls the reference, more in a storm, none at the switch's 0; its speed is left
 	// at its default: a speed changed mid-sway jumps every plant's phase)

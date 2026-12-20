@@ -1,0 +1,95 @@
+// The user's list of 2026-12-19 (docs/improvements30.txt; the plan docs/improvements30_plan.md), PR 4: the wilds' floating plants and the
+// trees that sway in step.
+//   - "the bushes are still in the air in the volcanoes region" and "the bushes with violet flowers are also moving up and down": the
+//     volcanoes' dead bushes, grass, deathbells and branches (PureNature_Volcano's MI_Deadbush, MI_Grass ...) and the lupins (PureNature_Meadows'
+//     MI_BK_Lupin through 977 blend's copy M28B_MM_BK_Grass_3d85) are drawn by PureNature's MM_BK_Grass, whose world position offset adds
+//     to the engine's SimpleGrassWind a term of its own, scaled by the vertex colour and a runtime virtual texture's sample, which the wilds
+//     never draw (no RVT volume): list 29's rule (rd.Float29Wpo, RDList29b.cpp) took only MM_Foliage's plants off their offset. With
+//     rd.Float30 the bases named in rd.Float30Masters (MM_BK_Grass), and 977 blend's copies of them (M28B_<name>_<crc>; never 977 wind's
+//     M28W_ copies, whose offset is our own sway, held at the plant's foot), are taken by the same rule: their plants drawn still.
+//   - "now the trees appear to be moving all in time with each other with the same movement": list 28's sway (977 wind) took its phase from
+//     the pivot's place only (frac(dot(pivot, (0.000131, 0.000173))): 0.3 of a turn over 10 m), so a stand of trees swayed together; 981 sway
+//     adds each instance's own random to the phase, its frequency within 25 %, and the gust's front (MPC_RD_Wind's Phase30, set from
+//     rd.SwayPhase30: 0 the phase by place alone, as list 28).
+#include "RD/RDList30b.h"
+#include "RD/RDDungeonGenerator.h"
+#include "Materials/Material.h"
+#include "Materials/MaterialParameterCollection.h"
+#include "Materials/MaterialExpressionCustom.h"
+#include "Materials/MaterialExpressionPerInstanceRandom.h"
+#include "Materials/MaterialExpressionCollectionParameter.h"
+#include "Materials/MaterialExpressionMultiply.h"
+#include "Kismet/KismetMaterialLibrary.h"
+#include "HAL/IConsoleManager.h"
+DEFINE_LOG_CATEGORY_STATIC(LogRDList30b, Log, All);
+
+static TAutoConsoleVariable<int32> CVarRDFloat30(TEXT("rd.Float30"), 1,
+	TEXT("The list of 2026-12-19, PR 4: 1 = the plants whose base is one of rd.Float30Masters (or 977 blend's copy of one) drawn without their world position offset under list 29's rule (rd.Float29Wpo); 0 = list 29's masters only. Components made after the change"));
+static TAutoConsoleVariable<FString> CVarRDFloat30Masters(TEXT("rd.Float30Masters"), TEXT("MM_BK_Grass"),
+	TEXT("PR 4: the base materials (by name, comma-separated) whose plants bob (their offset not held at the foot); 977 blend's M28B_ copies of them are taken too, 977 wind's M28W_ never"));
+static TAutoConsoleVariable<int32> CVarRDSwayPhase30(TEXT("rd.SwayPhase30"), 1,
+	TEXT("PR 4: 1 = list 28's sway (977 wind's copies) given each instance's own phase, frequency and gust (MPC_RD_Wind's Phase30 1); 0 = the phase by the tree's place alone, as list 28"));
+
+/** RDList29b.cpp's master rule asks it: the base material's name bobs a plant (rd.Float30 on) */
+bool RDFloat30BaseBobs(const FString& BaseName)
+{
+	if (CVarRDFloat30.GetValueOnGameThread() == 0 || BaseName.IsEmpty()) return false;
+	TArray<FString> Names; CVarRDFloat30Masters.GetValueOnGameThread().ParseIntoArray(Names, TEXT(","), true);
+	for (FString& N : Names)
+	{
+		N.TrimStartAndEndInline();
+		if (N.IsEmpty()) continue;
+		if (BaseName.Equals(N, ESearchCase::IgnoreCase)) return true;
+		// (977 blend's copy of the base: "M28B_<base>_<crc>"; a copy of 977 wind's copy carries our sway and is left as it is)
+		if (BaseName.StartsWith(TEXT("M28B_")) && !BaseName.Contains(TEXT("M28W_")) && BaseName.Contains(TEXT("_") + N + TEXT("_"), ESearchCase::IgnoreCase)) return true;
+	}
+	return false;
+}
+
+/** RDList28f.cpp's ApplyWildWind28 calls it: MPC_RD_Wind's Phase30 from rd.SwayPhase30 (a collection without it, as 890 made it, left) */
+void RDSwayPhase30(UObject* Ctx, UMaterialParameterCollection* Mpc)
+{
+	if (!Ctx || !Mpc || !Mpc->GetScalarParameterByName(TEXT("Phase30"))) return;
+	UKismetMaterialLibrary::SetScalarParameterValue(Ctx, Mpc, TEXT("Phase30"), CVarRDSwayPhase30.GetValueOnGameThread() != 0 ? 1.f : 0.f);
+}
+
+FString URDWind30::Sway30(UMaterial* Material, const FString& Desc, const FString& Code, UMaterialParameterCollection* Mpc, FName Phase)
+{
+#if WITH_EDITOR
+	if (!Material) return TEXT("error|no material");
+	if (!Mpc || !Mpc->GetScalarParameterByName(Phase)) return TEXT("error|the collection has no ") + Phase.ToString();
+	int32 Customs = 0, Given = 0, Changed = 0;
+	TArray<UMaterialExpressionCustom*> Found;
+	for (UMaterialExpression* E : Material->GetExpressions())
+		if (UMaterialExpressionCustom* C = Cast<UMaterialExpressionCustom>(E)) if (C->Description == Desc) Found.Add(C);
+	for (UMaterialExpressionCustom* C : Found)
+	{
+		++Customs;
+		if (C->Code != Code) { C->Code = Code; ++Changed; }
+		int32 Ri = C->Inputs.IndexOfByPredicate([](const FCustomInput& In) { return In.InputName == TEXT("R"); });
+		if (Ri == INDEX_NONE) { FCustomInput In; In.InputName = TEXT("R"); Ri = C->Inputs.Add(In); }
+		if (C->Inputs[Ri].Input.Expression) continue;
+		auto Make = [Material, C](UClass* Cls, int32 Dx, int32 Dy) -> UMaterialExpression*
+		{
+			UMaterialExpression* E = NewObject<UMaterialExpression>(Material, Cls, NAME_None, RF_Transactional);
+			E->Material = Material;
+			E->MaterialExpressionEditorX = C->MaterialExpressionEditorX + Dx; E->MaterialExpressionEditorY = C->MaterialExpressionEditorY + Dy;
+			E->Desc = TEXT("rdw30");
+			Material->GetExpressionCollection().AddExpression(E);
+			return E;
+		};
+		UMaterialExpressionPerInstanceRandom* Pr = Cast<UMaterialExpressionPerInstanceRandom>(Make(UMaterialExpressionPerInstanceRandom::StaticClass(), -600, 1400));
+		UMaterialExpressionCollectionParameter* Cp = Cast<UMaterialExpressionCollectionParameter>(Make(UMaterialExpressionCollectionParameter::StaticClass(), -600, 1520));
+		Cp->Collection = Mpc; Cp->ParameterName = Phase; Cp->ParameterId = Mpc->GetParameterId(Phase);
+		UMaterialExpressionMultiply* Mu = Cast<UMaterialExpressionMultiply>(Make(UMaterialExpressionMultiply::StaticClass(), -300, 1460));
+		Mu->A.Connect(0, Pr); Mu->B.Connect(0, Cp);
+		C->Inputs[Ri].Input.Connect(0, Mu);
+		++Given;
+	}
+	if (Customs) Material->MarkPackageDirty();
+	UE_LOG(LogRDList30b, Log, TEXT("RDW30 %s: %d Custom nodes '%s', %d given R, %d code changed"), *Material->GetName(), Customs, *Desc, Given, Changed);
+	return FString::Printf(TEXT("%d|%d|%d"), Customs, Given, Changed);
+#else
+	return TEXT("error|editor only");
+#endif
+}
