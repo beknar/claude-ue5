@@ -11781,9 +11781,13 @@ def step_help30():
         parts = {}
         for n in reach:
             for w_ in n.split(): parts[w_] = parts.get(w_, 0) + 1
-        many = max(parts, key=parts.get) if parts else "forest"
+        # (a word of several names that is no name itself (a whole name is taken: "mountains" went there), and "a", which nearly every
+        #  name holds: its "could be" line is long, the HUD's keeps the words and leaves the names to the console)
+        words_ = [w_ for w_ in parts if parts[w_] >= 2 and w_ not in reach]
+        many = max(words_, key=parts.get) if words_ else "forest"
         res["many_part"] = [many, parts.get(many, 0)]
         res["many"], res["hud_many"] = yield from hud_after(many)
+        res["long"], res["hud_long"] = yield from hud_after("a")
         # ---- each of the batch taken to
         sel = G.get("look_only") or ["1"]
         if len(sel) == 1 and sel[0].isdigit():
@@ -11808,7 +11812,8 @@ def step_help30():
                  "empty_names_reach": r0[0] == "no" and all(n in "|".join(r0) for n in reach),
                  "hud_whole": bool(res["hud"]) and len(res["hud"]) <= 160 and not res["hud"].endswith("..."),
                  "hud_unknown_says": "no biome named nosuchland" in res["hud_unknown"] and len(res["hud_unknown"]) <= 160,
-                 "hud_many_says": (parts.get(many, 0) < 2) or (" could be " in res["hud_many"] and len(res["hud_many"]) <= 160),
+                 "hud_many_says": " could be " in res["hud_many"] and len(res["hud_many"]) <= 160,
+                 "hud_long_says": " could be " in res["hud_long"] and "in the console" in res["hud_long"] and len(res["hud_long"]) <= 160,
                  "batch_some": len(want) > 0}
         for bn, rc in res["reach"].items():
             k = bn.replace(" ", "_")
