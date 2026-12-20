@@ -18416,10 +18416,13 @@ def step_houses30():
         if k in H30_SCENERY:
             # (PR #313's review: a clear spot found, and the house meets none of its place's pieces and covers none of its uses, measured on
             # the pieces' boxes against the house's footprint)
-            conds[f"{k}_spot"] = bool(pcs) and all(p.get("spot") == 1 for p in pcs)
-            conds[f"{k}_clear"] = bool(pcs) and all(p.get("meets") == 0 and p.get("uses_in") == 0 for p in pcs)
+            # (the scenery's own houses: a hermit's hut within the census's 90 m is a point of interest's, spot -1)
+            sp = [p for p in pcs if p.get("spot", -1) != -1]
+            conds[f"{k}_spot"] = bool(sp) and all(p["spot"] == 1 for p in sp)
+            conds[f"{k}_clear"] = bool(sp) and all(p.get("meets") == 0 and p.get("uses_in") == 0 for p in sp)
     for v in res["off"]:
-        pcs = [p for p in v.get("pieces", []) if p["sunk"] < 100]
+        # (every house piece laid with the switch off: laid by height, a house may stand sunk a metre on a slope)
+        pcs = list(v.get("pieces", []))
         on = next((w for w in found if w["kind"] == v["kind"]), {})
         if v["kind"] in H30_SCENERY:
             a_, b_ = on.get("places", {}).get(on.get("name")), v.get("places", {}).get(v.get("name"))
