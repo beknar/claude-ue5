@@ -7,6 +7,8 @@
          MF_Wind_01: the pines' trunks; its reroute "Wind Global Speed") given the same PerInstanceRandom times Phase30 added to their time
          (URDWind30::PhaseFn30, nodes "rdw30"), their users recompiled. The open map need not be brokenspire (the materials are shared).
   sway_off  the packs' wind functions given back their own time (the nodes taken out); list 28's sway keeps its R (rd.SwayPhase30 0 for that).
+  seat   (PR 6) brokenspire's saved town built again with rd.Supports30 1 (the wall towers' cone roofs on their posts' measured top: play
+         on a fixed seed takes the saved section, whose pieces are not laid again) and the level saved; the open map must be brokenspire.
 
 Args: <part>[,<part>...]"""
 import os, sys, gc
@@ -89,7 +91,22 @@ def pack_fns(remove):
         REPORT.append(f"{fn.get_name()} '{reroute}': {r}, {len(users)} materials call it, none over two collections")
 
 
-PARTS = {"sway": lambda: (part_sway(), pack_fns(False)), "sway_off": lambda: pack_fns(True)}
+def part_seat():
+    w = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world()
+    if not w or w.get_name() != "brokenspire": raise RuntimeError(f"981 seat: open brokenspire first (open: {w.get_name() if w else None})")
+    g = next((a for a in unreal.GameplayStatics.get_all_actors_of_class(w, unreal.RDDungeonGenerator)), None)
+    if not g: raise RuntimeError("981 seat: no generator on brokenspire")
+    was = unreal.SystemLibrary.get_console_variable_int_value("rd.Supports30")
+    unreal.SystemLibrary.execute_console_command(w, "rd.Supports30 1")
+    try:
+        g.build_start_section()
+        g.modify(); unreal.get_editor_subsystem(unreal.LevelEditorSubsystem).save_current_level()
+    finally:
+        unreal.SystemLibrary.execute_console_command(w, f"rd.Supports30 {was}")
+    REPORT.append("seat: brokenspire's saved town built again with rd.Supports30 1 and saved (run 869 before a package)")
+
+
+PARTS = {"sway": lambda: (part_sway(), pack_fns(False)), "sway_off": lambda: pack_fns(True), "seat": part_seat}
 for part in (sys.argv[1] if len(sys.argv) > 1 else "").split(","):
     part = part.strip()
     if not part: continue

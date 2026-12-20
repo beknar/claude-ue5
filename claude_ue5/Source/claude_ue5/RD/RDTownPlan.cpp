@@ -35,6 +35,7 @@ extern bool RDMillStair21On();          // (RDList21l.cpp)
 #include "RD/RDTown.h"
 #include "RD/RDWild.h"
 #include "RD/RDList22.h"
+bool RDSupports30On();          // (RDList30d.cpp: rd.Supports30)
 
 static const FIntPoint RDTDir4[4] = { FIntPoint(-1, 0), FIntPoint(1, 0), FIntPoint(0, -1), FIntPoint(0, 1) };
 
@@ -2264,7 +2265,11 @@ void ARDSection::TownOutdoors(FRandomStream& R0, int32 Step)
 				// (the roof on four posts at the parapet's corners, over the landing)
 				for (int32 K = 0; K < 4; ++K)
 					AddPieceAt(TEXT("Town.CircleStone"), Sp.At + FRotator(0, 45.f + 90.f * K, 0).RotateVector(FVector(300.f, 0, 0)) + FVector(0, 0, Top), 0.f, 1.f);
-				AddPieceAt(TEXT("Town.TowerRoof"), Sp.At + FVector(0, 0, Top + 270.f), 0.f, 1.f, true);
+				// (the list of 2026-12-19, PR 6: on the posts' measured top (Town.CircleStone 250 cm): laid at 270 it hung 20 cm over them)
+				{
+					const FRDPiece* Po = Generator->Piece(TEXT("Town.CircleStone"));
+					AddPieceAt(TEXT("Town.TowerRoof"), Sp.At + FVector(0, 0, Top + (RDSupports30On() && Po ? (float)Po->Size.Z : 270.f)), 0.f, 1.f, true);
+				}
 				// (a torch inside, by the door)
 				AddTorch(Sp.At + FRotator(0, 90.f * DoorK + 60.f, 0).RotateVector(FVector(-240.f, 0, 0)) + FVector(0, 0, 260.f), 90.f * DoorK + 60.f, 90.f);
 			}

@@ -4186,6 +4186,10 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List10") TArray<FString> GetWildHouseLines() const;
 	/** the list of 2026-12-19, PR 5 (RDList30c.cpp): every laid house piece within RadiusM of (X, Y) m and whether it has its inside */
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List30") TArray<FString> GetHouses30Lines(float X, float Y, float RadiusM) const;
+	/** the list of 2026-12-19, PR 6 (RDList30d.cpp): the town's pieces as a support graph: "sum|<nodes>|<on the ground>|<supported>|<unsupported>|
+	 *  <groups>|<excused>|<far>|<base z>", then "uns|<group>|<its size>|<component>|<mesh>|<instance>|<x>|<y>|<z>|<foot z>|<ground z>|<sx>|<sy>|<sz>|
+	 *  <what is under it>|<its z>" for the unsupported, the largest groups first, and "exc|..." the excused */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List30") TArray<FString> GetSupports30(float GapCm = 5.f, int32 MaxLines = 80) const;
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List10") TArray<FString> GetWildTowerLines() const;
 	TArray<FString> WildTowerLines;
 	/** the farmsteads on the map: found as places are (within WildDiscoverM), drawn with wmap_farmstead */

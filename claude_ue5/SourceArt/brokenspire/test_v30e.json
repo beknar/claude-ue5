@@ -1,0 +1,756 @@
+{
+ "tag": "v30e",
+ "plan": [
+  "float30c"
+ ],
+ "level": "brokenspire",
+ "steps": [
+  {
+   "step": "float30c",
+   "ok": false,
+   "cities": {
+    "Vel Morrath": {
+     "laid0": 274,
+     "off": {
+      "floating": 10,
+      "groups": [
+       {
+        "group": 150,
+        "meshes": {
+         "SM_Chimney_Segment": 1,
+         "SM_Chimney_Pots": 1
+        },
+        "foot": 1140.0,
+        "under": 0.0,
+        "c": [
+         2758180.0,
+         3758700.0,
+         1250.0
+        ],
+        "hang_cm": 1140.0
+       },
+       {
+        "group": 151,
+        "meshes": {
+         "SM_Chimney_Segment": 1,
+         "SM_Chimney_Pots": 1
+        },
+        "foot": 1140.0,
+        "under": 0.0,
+        "c": [
+         2751420.0,
+         3767700.0,
+         1250.0
+        ],
+        "hang_cm": 1140.0
+       },
+       {
+        "group": 152,
+        "meshes": {
+         "SM_Chimney_Pots": 1,
+         "SM_Chimney_Segment": 1
+        },
+        "foot": 1140.0,
+        "under": 0.0,
+        "c": [
+         2763880.0,
+         3747300.0,
+         1390.0
+        ],
+        "hang_cm": 1140.0
+       },
+       {
+        "group": 153,
+        "meshes": {
+         "SM_Chimney_Segment": 1,
+         "SM_Chimney_Pots": 1
+        },
+        "foot": 1140.0,
+        "under": 0.0,
+        "c": [
+         2754720.0,
+         3748500.0,
+         1250.0
+        ],
+        "hang_cm": 1140.0
+       },
+       {
+        "group": 154,
+        "meshes": {
+         "SM_Chimney_Segment": 1,
+         "SM_Chimney_Pots": 1
+        },
+        "foot": 1140.0,
+        "under": 0.0,
+        "c": [
+         2766580.0,
+         3753000.0,
+         1250.0
+        ],
+        "hang_cm": 1140.0
+       },
+       {
+        "group": 155,
+        "meshes": {
+         "SM_Chimney_Pots": 1,
+         "SM_Chimney_Segment": 1
+        },
+        "foot": 1140.0,
+        "under": 0.0,
+        "c": [
+         2751120.0,
+         3761400.0,
+         1390.0
+        ],
+        "hang_cm": 1140.0
+       },
+       {
+        "group": 156,
+        "meshes": {
+         "SM_Chimney_Segment": 1,
+         "SM_Chimney_Pots": 1
+        },
+        "foot": 1140.0,
+        "under": 0.0,
+        "c": [
+         2762980.0,
+         3758400.0,
+         1250.0
+        ],
+        "hang_cm": 1140.0
+       },
+       {
+        "group": 157,
+        "meshes": {
+         "SM_Chimney_Pots": 1,
+         "SM_Chimney_Segment": 1
+        },
+        "foot": 1140.0,
+        "under": 0.0,
+        "c": [
+         2758020.0,
+         3760200.0,
+         1390.0
+        ],
+        "hang_cm": 1140.0
+       },
+       {
+        "group": 148,
+        "meshes": {
+         "SM_Chimney_Segment": 1,
+         "SM_Chimney_Pots": 1
+        },
+        "foot": 1290.0,
+        "under": 322.0,
+        "c": [
+         2734180.0,
+         3751650.0,
+         1400.0
+        ],
+        "hang_cm": 968.0
+       },
+       {
+        "group": 149,
+        "meshes": {
+         "SM_Chimney_Segment": 1,
+         "SM_Chimney_Pots": 1
+        },
+        "foot": 1290.0,
+        "under": 322.0,
+        "c": [
+         2759080.0,
+         3736350.0,
+         1400.0
+        ],
+        "hang_cm": 968.0
+       }
+      ],
+      "sum": {
+       "nodes": 42894.0,
+       "ground": 29537.0,
+       "supported": 42673.0,
+       "unsupported": 221.0,
+       "groups": 163.0,
+       "excused": 136.0,
+       "far": 0.0,
+       "base": 0.0
+      }
+     },
+     "look": [
+      2758180.0,
+      3758700.0,
+      1250.0
+     ],
+     "shot0": "float30c_0",
+     "laid1": 274,
+     "on": {
+      "floating": 0,
+      "groups": [],
+      "sum": {
+       "nodes": 42993.0,
+       "ground": 29622.0,
+       "supported": 42788.0,
+       "unsupported": 205.0,
+       "groups": 158.0,
+       "excused": 140.0,
+       "far": 0.0,
+       "base": 0.0
+      }
+     },
+     "shot1": "float30c_1"
+    },
+    "Brokenspire": {
+     "laid0": 223,
+     "off": {
+      "floating": 3,
+      "groups": [
+       {
+        "group": 171,
+        "meshes": {
+         "SM_Chimney_Segment": 1,
+         "SM_Chimney_Pots": 1
+        },
+        "foot": 1140.0,
+        "under": 0.0,
+        "c": [
+         17480.0,
+         1500.0,
+         1250.0
+        ],
+        "hang_cm": 1140.0
+       },
+       {
+        "group": 172,
+        "meshes": {
+         "SM_Chimney_Segment": 1,
+         "SM_Chimney_Pots": 1
+        },
+        "foot": 1140.0,
+        "under": 0.0,
+        "c": [
+         12220.0,
+         8100.0,
+         1250.0
+        ],
+        "hang_cm": 1140.0
+       },
+       {
+        "group": 170,
+        "meshes": {
+         "SM_Chimney_Segment": 1,
+         "SM_Chimney_Pots": 1
+        },
+        "foot": 1290.0,
+        "under": 322.0,
+        "c": [
+         -12080.0,
+         -750.0,
+         1400.0
+        ],
+        "hang_cm": 968.0
+       }
+      ],
+      "sum": {
+       "nodes": 46020.0,
+       "ground": 32814.0,
+       "supported": 45798.0,
+       "unsupported": 222.0,
+       "groups": 175.0,
+       "excused": 141.0,
+       "far": 0.0,
+       "base": 0.0
+      }
+     },
+     "laid1": 223,
+     "on": {
+      "floating": 0,
+      "groups": [],
+      "sum": {
+       "nodes": 46051.0,
+       "ground": 32843.0,
+       "supported": 45833.0,
+       "unsupported": 218.0,
+       "groups": 174.0,
+       "excused": 141.0,
+       "far": 0.0,
+       "base": 0.0
+      }
+     }
+    },
+    "Ashenreach": {
+     "laid0": 274,
+     "off": {
+      "floating": 5,
+      "groups": [
+       {
+        "group": 86,
+        "meshes": {
+         "SM_Stone_Floor_01a_NN": 20,
+         "SM_ChimneyTop": 1
+        },
+        "foot": 2440.0,
+        "under": 0.0,
+        "c": [
+         3499550.0,
+         -2250.0,
+         2450.0
+        ],
+        "hang_cm": 2440.0
+       },
+       {
+        "group": 85,
+        "meshes": {
+         "SM_Stone_Floor_01a_NN": 20,
+         "SM_ChimneyTop": 1
+        },
+        "foot": 2440.0,
+        "under": 27.0,
+        "c": [
+         3504050.0,
+         -1350.0,
+         2450.0
+        ],
+        "hang_cm": 2413.0
+       },
+       {
+        "group": 184,
+        "meshes": {
+         "SM_Chimney_Segment": 1,
+         "SM_Chimney_Pots": 1
+        },
+        "foot": 1140.0,
+        "under": 0.0,
+        "c": [
+         3500380.0,
+         15000.0,
+         1250.0
+        ],
+        "hang_cm": 1140.0
+       },
+       {
+        "group": 182,
+        "meshes": {
+         "SM_Chimney_Segment": 1,
+         "SM_Chimney_Pots": 1
+        },
+        "foot": 1290.0,
+        "under": 322.0,
+        "c": [
+         3509820.0,
+         -15450.0,
+         1400.0
+        ],
+        "hang_cm": 968.0
+       },
+       {
+        "group": 183,
+        "meshes": {
+         "SM_Chimney_Segment": 1,
+         "SM_Chimney_Pots": 1
+        },
+        "foot": 1290.0,
+        "under": 322.0,
+        "c": [
+         3486420.0,
+         11850.0,
+         1400.0
+        ],
+        "hang_cm": 968.0
+       }
+      ],
+      "sum": {
+       "nodes": 42796.0,
+       "ground": 29166.0,
+       "supported": 42519.0,
+       "unsupported": 277.0,
+       "groups": 188.0,
+       "excused": 105.0,
+       "far": 0.0,
+       "base": 0.0
+      }
+     },
+     "laid1": 274,
+     "on": {
+      "floating": 2,
+      "groups": [
+       {
+        "group": 86,
+        "meshes": {
+         "SM_Stone_Floor_01a_NN": 20,
+         "SM_ChimneyTop": 1
+        },
+        "foot": 2440.0,
+        "under": 0.0,
+        "c": [
+         3499250.0,
+         -1950.0,
+         2450.0
+        ],
+        "hang_cm": 2440.0
+       },
+       {
+        "group": 85,
+        "meshes": {
+         "SM_Stone_Floor_01a_NN": 20,
+         "SM_ChimneyTop": 1
+        },
+        "foot": 2440.0,
+        "under": 27.0,
+        "c": [
+         3504050.0,
+         -1350.0,
+         2450.0
+        ],
+        "hang_cm": 2413.0
+       }
+      ],
+      "sum": {
+       "nodes": 42823.0,
+       "ground": 29188.0,
+       "supported": 42547.0,
+       "unsupported": 276.0,
+       "groups": 190.0,
+       "excused": 105.0,
+       "far": 0.0,
+       "base": 0.0
+      }
+     }
+    },
+    "Graymourne": {
+     "laid0": 1189,
+     "off": {
+      "floating": 9,
+      "groups": [
+       {
+        "group": 163,
+        "meshes": {
+         "SM_Chimney_Segment": 1,
+         "SM_Chimney_Pots": 1
+        },
+        "foot": 1140.0,
+        "under": 0.0,
+        "c": [
+         9918580.0,
+         1500.0,
+         1250.0
+        ],
+        "hang_cm": 1140.0
+       },
+       {
+        "group": 164,
+        "meshes": {
+         "SM_Chimney_Segment": 1,
+         "SM_Chimney_Pots": 1
+        },
+        "foot": 1140.0,
+        "under": 0.0,
+        "c": [
+         9913780.0,
+         -15900.0,
+         1250.0
+        ],
+        "hang_cm": 1140.0
+       },
+       {
+        "group": 165,
+        "meshes": {
+         "SM_Chimney_Segment": 1,
+         "SM_Chimney_Pots": 1
+        },
+        "foot": 1140.0,
+        "under": 0.0,
+        "c": [
+         9911080.0,
+         15900.0,
+         1250.0
+        ],
+        "hang_cm": 1140.0
+       },
+       {
+        "group": 166,
+        "meshes": {
+         "SM_Chimney_Pots": 1,
+         "SM_Chimney_Segment": 1
+        },
+        "foot": 1140.0,
+        "under": 0.0,
+        "c": [
+         9886620.0,
+         2100.0,
+         1390.0
+        ],
+        "hang_cm": 1140.0
+       },
+       {
+        "group": 168,
+        "meshes": {
+         "SM_Chimney_Segment": 1,
+         "SM_Chimney_Pots": 1
+        },
+        "foot": 1140.0,
+        "under": 0.0,
+        "c": [
+         9894120.0,
+         5100.0,
+         1250.0
+        ],
+        "hang_cm": 1140.0
+       },
+       {
+        "group": 169,
+        "meshes": {
+         "SM_Chimney_Pots": 1,
+         "SM_Chimney_Segment": 1
+        },
+        "foot": 1140.0,
+        "under": 0.0,
+        "c": [
+         9915880.0,
+         6600.0,
+         1390.0
+        ],
+        "hang_cm": 1140.0
+       },
+       {
+        "group": 161,
+        "meshes": {
+         "SM_Chimney_Pots": 1,
+         "SM_Chimney_Segment": 1
+        },
+        "foot": 1290.0,
+        "under": 322.0,
+        "c": [
+         9915120.0,
+         6150.0,
+         1540.0
+        ],
+        "hang_cm": 968.0
+       },
+       {
+        "group": 162,
+        "meshes": {
+         "SM_Chimney_Pots": 1,
+         "SM_Chimney_Segment": 1
+        },
+        "foot": 1290.0,
+        "under": 322.0,
+        "c": [
+         9895180.0,
+         -6750.0,
+         1540.0
+        ],
+        "hang_cm": 968.0
+       },
+       {
+        "group": 167,
+        "meshes": {
+         "SM_Chimney_Pots": 1,
+         "SM_Chimney_Segment": 1
+        },
+        "foot": 1290.0,
+        "under": 322.0,
+        "c": [
+         9915420.0,
+         -2850.0,
+         1540.0
+        ],
+        "hang_cm": 968.0
+       }
+      ],
+      "sum": {
+       "nodes": 46447.0,
+       "ground": 33361.0,
+       "supported": 46245.0,
+       "unsupported": 202.0,
+       "groups": 178.0,
+       "excused": 198.0,
+       "far": 0.0,
+       "base": 0.0
+      }
+     },
+     "laid1": 1191,
+     "on": {
+      "floating": 0,
+      "groups": [],
+      "sum": {
+       "nodes": 46496.0,
+       "ground": 33410.0,
+       "supported": 46312.0,
+       "unsupported": 184.0,
+       "groups": 169.0,
+       "excused": 198.0,
+       "far": 0.0,
+       "base": 0.0
+      }
+     }
+    },
+    "Kethrys Spire": {
+     "laid0": 262,
+     "off": {
+      "floating": 8,
+      "groups": [
+       {
+        "group": 182,
+        "meshes": {
+         "SM_Chimney_Segment": 1,
+         "SM_Chimney_Pots": 1
+        },
+        "foot": 1140.0,
+        "under": 0.0,
+        "c": [
+         7639520.0,
+         -3484100.0,
+         1250.0
+        ],
+        "hang_cm": 1140.0
+       },
+       {
+        "group": 183,
+        "meshes": {
+         "SM_Chimney_Segment": 1,
+         "SM_Chimney_Pots": 1
+        },
+        "foot": 1140.0,
+        "under": 0.0,
+        "c": [
+         7632180.0,
+         -3489800.0,
+         1250.0
+        ],
+        "hang_cm": 1140.0
+       },
+       {
+        "group": 184,
+        "meshes": {
+         "SM_Chimney_Segment": 1,
+         "SM_Chimney_Pots": 1
+        },
+        "foot": 1140.0,
+        "under": 0.0,
+        "c": [
+         7619280.0,
+         -3509300.0,
+         1250.0
+        ],
+        "hang_cm": 1140.0
+       },
+       {
+        "group": 185,
+        "meshes": {
+         "SM_Chimney_Pots": 1,
+         "SM_Chimney_Segment": 1
+        },
+        "foot": 1140.0,
+        "under": 0.0,
+        "c": [
+         7622580.0,
+         -3514400.0,
+         1390.0
+        ],
+        "hang_cm": 1140.0
+       },
+       {
+        "group": 186,
+        "meshes": {
+         "SM_Chimney_Segment": 1,
+         "SM_Chimney_Pots": 1
+        },
+        "foot": 1140.0,
+        "under": 0.0,
+        "c": [
+         7612080.0,
+         -3500300.0,
+         1250.0
+        ],
+        "hang_cm": 1140.0
+       },
+       {
+        "group": 187,
+        "meshes": {
+         "SM_Chimney_Segment": 1,
+         "SM_Chimney_Pots": 1
+        },
+        "foot": 1140.0,
+        "under": 0.0,
+        "c": [
+         7643420.0,
+         -3507800.0,
+         1250.0
+        ],
+        "hang_cm": 1140.0
+       },
+       {
+        "group": 189,
+        "meshes": {
+         "SM_Chimney_Pots": 1,
+         "SM_Chimney_Segment": 1
+        },
+        "foot": 1140.0,
+        "under": 0.0,
+        "c": [
+         7640880.0,
+         -3511100.0,
+         1390.0
+        ],
+        "hang_cm": 1140.0
+       },
+       {
+        "group": 188,
+        "meshes": {
+         "SM_Chimney_Pots": 1,
+         "SM_Chimney_Segment": 1
+        },
+        "foot": 1290.0,
+        "under": 322.0,
+        "c": [
+         7639220.0,
+         -3508550.0,
+         1540.0
+        ],
+        "hang_cm": 968.0
+       }
+      ],
+      "sum": {
+       "nodes": 41977.0,
+       "ground": 28905.0,
+       "supported": 41763.0,
+       "unsupported": 214.0,
+       "groups": 190.0,
+       "excused": 124.0,
+       "far": 0.0,
+       "base": 0.0
+      }
+     },
+     "laid1": 262,
+     "on": {
+      "floating": 0,
+      "groups": [],
+      "sum": {
+       "nodes": 41987.0,
+       "ground": 28914.0,
+       "supported": 41788.0,
+       "unsupported": 199.0,
+       "groups": 183.0,
+       "excused": 124.0,
+       "far": 0.0,
+       "base": 0.0
+      }
+     }
+    }
+   },
+   "fault_shown": 5,
+   "failed": [
+    "Ashenreach_floating_on"
+   ]
+  }
+ ],
+ "windows_hidden": "claude_ue5 - Unreal Editor, Message Log",
+ "square_dyn_res_found": 1,
+ "shots": [
+  "bs_v30e_float30c_0.png",
+  "bs_v30e_float30c_1.png"
+ ],
+ "error": null,
+ "saves_put_back": 1,
+ "windows_shown_again": 2
+}
