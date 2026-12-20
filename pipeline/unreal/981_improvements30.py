@@ -50,6 +50,21 @@ def part_sway():
 PACK_WIND_FNS = [("/Game/Wildlands/MATERIALS/Base_materials/Materials/MaterialFunctions/MF_Wind_01", "Wind Global Speed")]
 
 
+def fn_users(path):
+    """the materials that call a material function, through other functions too (the asset registry's referencers)"""
+    ar = unreal.AssetRegistryHelpers.get_asset_registry(); opt = unreal.AssetRegistryDependencyOptions()
+    seen, todo, out = set(), [path.split(".")[0]], []
+    while todo:
+        pk = todo.pop()
+        for r in ar.get_referencers(pk, opt) or []:
+            r = str(r)
+            if r in seen: continue
+            seen.add(r); a = unreal.load_asset(r)
+            if isinstance(a, unreal.MaterialFunction): todo.append(r)
+            elif isinstance(a, unreal.Material): out.append(a)
+    return out
+
+
 def pack_fns(remove):
     mpc = unreal.load_asset(f"{WILD}/MPC_RD_Wind")
     for path, reroute in PACK_WIND_FNS:
@@ -60,7 +75,18 @@ def pack_fns(remove):
         if r in ("added", "removed"):
             MEL.update_material_function(fn, None)          # (recompiles every material that calls it)
             EAL.save_loaded_asset(fn, only_if_is_dirty=False)
-        REPORT.append(f"{fn.get_name()} '{reroute}': {r}")
+        # (PR #312's review: a material reads two parameter collections at most, and one that reads a third through this function draws
+        # the default material; every material calling it (through other functions too) is checked, and an add that breaks one is undone)
+        users = fn_users(path)
+        over = []
+        for m in users:
+            cols = list(unreal.RDWind30.collections30(m))
+            if len(cols) > 2: over.append(f"{m.get_name()}:{'+'.join(cols)}")
+        if over and not remove:
+            unreal.RDWind30.phase_fn30(fn, reroute, mpc, wind_sway30.PHASE, True)
+            MEL.update_material_function(fn, None); EAL.save_loaded_asset(fn, only_if_is_dirty=False)
+            raise RuntimeError(f"981: {path}: over two collections, undone: {over}")
+        REPORT.append(f"{fn.get_name()} '{reroute}': {r}, {len(users)} materials call it, none over two collections")
 
 
 PARTS = {"sway": lambda: (part_sway(), pack_fns(False)), "sway_off": lambda: pack_fns(True)}

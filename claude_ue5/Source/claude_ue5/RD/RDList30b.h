@@ -9,6 +9,7 @@
 #include "RDList30b.generated.h"
 
 class UMaterial;
+class UMaterialInterface;
 class UMaterialFunction;
 class UMaterialParameterCollection;
 
@@ -29,4 +30,7 @@ public:
 	 *  function's users (MaterialEditingLibrary.update_material_function) */
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|Editor")
 	static FString PhaseFn30(UMaterialFunction* Fn, FName Reroute, UMaterialParameterCollection* Mpc, FName Phase, bool bRemove);
+	/** the parameter collections a material reads (its base's cached expression data): a material may read two at most (PR #312's review) */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|Editor")
+	static TArray<FString> Collections30(UMaterialInterface* M);
 };
