@@ -29392,6 +29392,45 @@ def step_shimmer30v():
     """shimmer30 in Vel Morrath"""
     yield from shimmer30_step("shimmer30v", "Vel Morrath")
 
+def step_shimmer30p():
+    """PR #315's review: a preset chosen in the console is left alone by rd.Shimmer30 (Ultra Performance on and off), and from the plugin's
+    default the rule sets M under Ultra Performance and gives the default back after; each read from GetShimmer30 (switch|upscaler|preset)"""
+    g = G["gen"]; res = {"reads": []}; quiet(True)
+    up0 = None
+    try: up0 = int(str(g.get_upscaler31()).split("|")[0])
+    except Exception: pass
+    def read(label):
+        refresh(); r_ = str(G["gen"].get_shimmer30()).split("|"); res["reads"].append([label] + r_[1:]); return r_[3] if len(r_) > 3 else None
+    def up(n):
+        cv25(f"rd.Upscaler {n}"); yield from rwait(6.0)
+        t1 = time.time()
+        while time.time() - t1 < 240:
+            try:
+                refresh(); S_ = section()
+                if (S_ is None or not S_.is_building()) and not G["gen"].is_cover_up16(): break
+            except Exception: pass
+            yield from rwait(0.5)
+    try:
+        cv25("rd.Shimmer30 1"); yield from up(4)
+        cv25("r.NGX.DLSS.Preset 11"); yield from rwait(1.0); a0 = read("chosen 11, DLSS Performance")
+        yield from up(5); a1 = read("chosen 11, Ultra Performance")
+        yield from up(4); a2 = read("chosen 11, back to Performance")
+        cv25("r.NGX.DLSS.Preset 0"); yield from rwait(1.0); b0 = read("default, Performance")
+        yield from up(5); b1 = read("default, Ultra Performance")
+        yield from up(4); b2 = read("default, back to Performance")
+        res["chosen_kept"] = a0 == a1 == a2 == "11"
+        res["default_rule"] = (b0, b1, b2) == ("0", "13", "0")
+    except Exception as e_:
+        import traceback; res["error"] = str(e_) + traceback.format_exc()[-600:]
+    finally:
+        cv25("r.NGX.DLSS.Preset 0"); cv25("rd.Shimmer30 1")
+        if up0 is not None: cv25(f"rd.Upscaler {up0}")
+        quiet(False)
+    res["failed"] = [k for k in ("chosen_kept", "default_rule") if not res.get(k)] + (["error"] if "error" in res else [])
+    step_result("shimmer30p", not res["failed"], **res)
+
+STEPS["shimmer30p"] = step_shimmer30p
+
 STEPS.update({"shimmer30": step_shimmer30, "shimmer30v": step_shimmer30v, "shimmer30s": step_shimmer30s, "shimmer30sv": step_shimmer30sv, "shimmer30l": step_shimmer30l, "shimmer30u": step_shimmer30u, "shimmer30d": step_shimmer30d, "shimmer30m": step_shimmer30m, "shimmer30mb": step_shimmer30mb})
 STEPS.update({"shimmer29": step_shimmer29, "shimmer29v": step_shimmer29v,
               "thatch26": with_shimmer29_off(step_thatch26), "thatch27": with_shimmer29_off(step_thatch27),
