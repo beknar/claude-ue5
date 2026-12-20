@@ -87,14 +87,14 @@ TArray<FString> ARDDungeonGenerator::GetSupports30(float GapCm, int32 MaxLines) 
 	};
 	TArray<int32> Q;
 	for (int32 I = 0; I < N.Num(); ++I) if (N[I].bGround || N[I].bExcused) { N[I].bSupported = true; Q.Add(I); }
-	while (Q.Num()) { const int32 I = Q.Pop(false); Touching(I, [&](int32 J) { if (!N[J].bSupported) { N[J].bSupported = true; Q.Add(J); } }); }
+	while (Q.Num()) { const int32 I = Q.Pop(EAllowShrinking::No); Touching(I, [&](int32 J) { if (!N[J].bSupported) { N[J].bSupported = true; Q.Add(J); } }); }
 	// ---- the unsupported in groups touching each other
 	int32 Groups = 0; TArray<int32> GroupSize;
 	for (int32 I = 0; I < N.Num(); ++I)
 	{
 		if (N[I].bSupported || N[I].Group >= 0) continue;
 		const int32 G = Groups++; GroupSize.Add(0); N[I].Group = G; Q.Add(I);
-		while (Q.Num()) { const int32 K = Q.Pop(false); ++GroupSize[G]; Touching(K, [&](int32 J) { if (!N[J].bSupported && N[J].Group < 0) { N[J].Group = G; Q.Add(J); } }); }
+		while (Q.Num()) { const int32 K = Q.Pop(EAllowShrinking::No); ++GroupSize[G]; Touching(K, [&](int32 J) { if (!N[J].bSupported && N[J].Group < 0) { N[J].Group = G; Q.Add(J); } }); }
 	}
 	int32 NG = 0, NS = 0, NU = 0, NE = 0;
 	for (const FRDS30Node& X : N) { NG += X.bGround; NS += X.bSupported; NU += !X.bSupported; NE += X.bExcused; }
