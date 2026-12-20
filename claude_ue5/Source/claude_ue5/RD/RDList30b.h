@@ -9,6 +9,7 @@
 #include "RDList30b.generated.h"
 
 class UMaterial;
+class UMaterialFunction;
 class UMaterialParameterCollection;
 
 UCLASS()
@@ -21,4 +22,11 @@ public:
 	 *  "error|<why>" */
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|Editor")
 	static FString Sway30(UMaterial* Material, const FString& Desc, const FString& Code, UMaterialParameterCollection* Mpc, FName Phase);
+
+	/** editor only: a pack's wind function whose time is one named reroute (Wildlands' MF_Wind_01, "Wind Global Speed": every pine's trunk
+	 *  swayed by time alone) gets PerInstanceRandom times Mpc's scalar Phase added to that reroute's input (nodes described "rdw30", made once);
+	 *  bRemove takes them out and joins the reroute to its old input again. "added|removed|kept" or "error|<why>"; the caller recompiles the
+	 *  function's users (MaterialEditingLibrary.update_material_function) */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|Editor")
+	static FString PhaseFn30(UMaterialFunction* Fn, FName Reroute, UMaterialParameterCollection* Mpc, FName Phase, bool bRemove);
 };

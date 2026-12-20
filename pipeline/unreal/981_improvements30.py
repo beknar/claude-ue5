@@ -3,7 +3,10 @@
   sway   (PR 4) list 28's sway (977 wind's Custom node "Wind28") in every material under /Game/RandomDungeon/Wild given each instance's own
          phase, frequency and gust: the code of wind_sway30.py and an input R fed by PerInstanceRandom times MPC_RD_Wind's Phase30 (added to
          the collection, default 1; the game sets it from rd.SwayPhase30). A material without the node is left; one already given R keeps its
-         feed. Each changed material recompiled and saved. The open map need not be brokenspire (the materials are shared).
+         feed. Each changed material recompiled and saved. And the packs' wind functions that sway every tree by time alone (Wildlands'
+         MF_Wind_01: the pines' trunks; its reroute "Wind Global Speed") given the same PerInstanceRandom times Phase30 added to their time
+         (URDWind30::PhaseFn30, nodes "rdw30"), their users recompiled. The open map need not be brokenspire (the materials are shared).
+  sway_off  the packs' wind functions given back their own time (the nodes taken out); list 28's sway keeps its R (rd.SwayPhase30 0 for that).
 
 Args: <part>[,<part>...]"""
 import os, sys, gc
@@ -43,7 +46,24 @@ def part_sway():
     REPORT.append(f"sway: {n} materials with the sway, {given} nodes given R, {changed} codes changed" + (f"; errors {errs[:6]}" if errs else ""))
 
 
-PARTS = {"sway": part_sway}
+# (a pack's wind function whose time is one reroute: its path, the reroute's name)
+PACK_WIND_FNS = [("/Game/Wildlands/MATERIALS/Base_materials/Materials/MaterialFunctions/MF_Wind_01", "Wind Global Speed")]
+
+
+def pack_fns(remove):
+    mpc = unreal.load_asset(f"{WILD}/MPC_RD_Wind")
+    for path, reroute in PACK_WIND_FNS:
+        fn = unreal.load_asset(path)
+        if not fn: REPORT.append(f"{path.rsplit('/', 1)[-1]}: not found"); continue
+        r = str(unreal.RDWind30.phase_fn30(fn, reroute, mpc, wind_sway30.PHASE, remove))
+        if r.startswith("error"): raise RuntimeError(f"981: {path}: {r}")
+        if r in ("added", "removed"):
+            MEL.update_material_function(fn, None)          # (recompiles every material that calls it)
+            EAL.save_loaded_asset(fn, only_if_is_dirty=False)
+        REPORT.append(f"{fn.get_name()} '{reroute}': {r}")
+
+
+PARTS = {"sway": lambda: (part_sway(), pack_fns(False)), "sway_off": lambda: pack_fns(True)}
 for part in (sys.argv[1] if len(sys.argv) > 1 else "").split(","):
     part = part.strip()
     if not part: continue
