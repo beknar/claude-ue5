@@ -25,13 +25,16 @@ void ARDDungeonGenerator::WildPiecesOf(const FString& Prefix, TArray<UStaticMesh
 	Out.Sort([](const UStaticMesh& A, const UStaticMesh& B) { return A.GetName() < B.GetName(); });
 }
 
-UStaticMeshComponent* ARDDungeonGenerator::LayWildPiece(ARDWildChunk* C, const FString& Prefix, const FVector2D& At, float Yaw, float Scale, float Sink, bool bCollide, bool bFar, FRandomStream& R)
+UStaticMeshComponent* ARDDungeonGenerator::LayWildPiece(ARDWildChunk* C, const FString& Prefix, const FVector2D& At, float Yaw, float Scale, float Sink, bool bCollide, bool bFar, FRandomStream& R, UStaticMesh* Only)
 {
-	TArray<UStaticMesh*> Ms; WildPiecesOf(Prefix, Ms);
-	if (!C || Ms.Num() == 0) return nullptr;
-	UStaticMesh* M = Ms[R.RandRange(0, Ms.Num() - 1)];
+	// (Only: a mesh already drawn (the list of 2026-12-19, PR 5: a scenery's house laid last): no draw of R, so the place's other draws keep
+	// their order)
+	TArray<UStaticMesh*> Ms; if (!Only) WildPiecesOf(Prefix, Ms);
+	if (!C || (!Only && Ms.Num() == 0)) return nullptr;
+	UStaticMesh* M = Only ? Only : Ms[R.RandRange(0, Ms.Num() - 1)];
 	const float* Ks = WildPieceScale.Find(FName(*M->GetName()));
-	const float Sc = Scale * (Ks ? *Ks : 1.f);
+	extern float RDHouses30Scale(const ARDDungeonGenerator*, const UStaticMesh*, float);          // (the list of 2026-12-19, PR 5: RDList30c.cpp)
+	const float Sc = RDHouses30Scale(this, M, Scale) * (Ks ? *Ks : 1.f);
 	const float Z = WildGroundZ(FVector(At.X * 100.0, At.Y * 100.0, 0.0));
 	// (the list of 2026-12-03 (the second), PR 1: never laid with a zero or NaN scale or place)
 	if (!RDLaySane23(FVector(At.X * 100.0, At.Y * 100.0, Z - Sink * Sc), FVector(Sc)))

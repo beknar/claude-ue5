@@ -463,3 +463,7 @@ A reviewer read the list and the first draft. What the plan changed:
     (noon's calm). `sway30` takes 32 pictures 1 s apart with the rain regressed out by a sky strip (the plan's 40 at 0.1 s span under a
     period): the boreal pines lower in three runs of three, the pine forests' few either way, ours never in step to begin with; the
     drop is recorded, not required.
+- **PR 5, every wild house with a way in** (`RD/RDList30c.cpp`). As built: the hut at its table's scale and its ring kept clear as
+  planned; the scenery's five kinds of house by height laid as the places' houses (the plan named the hut alone: the census found
+  them), after the review laid last on a spot clear of the place's pieces and uses, with the mesh already drawn; the ash-buried town's excused. `houses30` passes at the hut and all five kinds, the fault shown with the switch off. The
+  trapline cabin's plinth has its flight beside the door: the step sets her on the landing there (the climb is `steps29`'s).
