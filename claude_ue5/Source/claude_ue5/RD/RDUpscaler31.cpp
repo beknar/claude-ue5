@@ -18,6 +18,8 @@
 #include "EngineUtils.h"
 #include "Engine/Engine.h"
 
+void RDShimmer30Apply(int32 Mode, bool bDlss);          // (RDList30e.cpp)
+
 namespace
 {
 	int32 RDUps31Choice = -1;          // (the session's choice: read once from the command line, else the ini)
@@ -98,6 +100,7 @@ void ARDDungeonGenerator::ApplyUpscaler31(int32 Mode, bool bKeep)
 	if (bDlss) RDSquareDynResStopNow(TEXT("DLSS chosen"));
 	RDUps31Set(TEXT("r.NGX.DLSS.Enable"), bDlss ? 1.f : 0.f);
 	RDUps31Set(TEXT("r.ScreenPercentage"), bDlss ? RDUps31Share[M] : 0.f);
+	RDShimmer30Apply(M, bDlss);          // (the list of 2026-12-19, PR 7: DLSS's preset under Ultra Performance, RDList30e.cpp)
 }
 
 FString ARDDungeonGenerator::UpscalerState31()

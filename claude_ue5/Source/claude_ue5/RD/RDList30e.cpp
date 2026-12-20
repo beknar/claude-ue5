@@ -22,17 +22,14 @@
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
 #include "UnrealClient.h"
-#include "Components/PointLightComponent.h"
 DEFINE_LOG_CATEGORY_STATIC(LogRDList30e, Log, All);
+
+void RDShimmer30Apply(int32 Mode, bool bDlss);
 
 static TAutoConsoleVariable<float> CVarRDBurst30Abs(TEXT("rd.Burst30Abs"), 4.f,
 	TEXT("The list of 2026-12-19, PR 7: a spark is a pixel brighter than its own median over the burst by more than this many grey levels (and rd.Burst30Rel of the median)"));
 static TAutoConsoleVariable<float> CVarRDBurst30Rel(TEXT("rd.Burst30Rel"), 0.4f,
 	TEXT("The list of 2026-12-19, PR 7: a spark is a pixel brighter than its own median over the burst by more than this share of the median (and rd.Burst30Abs)"));
-static TAutoConsoleVariable<int32> CVarRDShimmer30(TEXT("rd.Shimmer30"), 0,
-	TEXT("The list of 2026-12-19, PR 7: the town's lights' bounce through Lumen (their indirect lighting intensity times rd.Shimmer30Gi): 0 as built; 1 the lights inside the town's buildings (rd.TownLod's gather but its lamps); 2 every town light"));
-static TAutoConsoleVariable<float> CVarRDShimmer30Gi(TEXT("rd.Shimmer30Gi"), 0.f,
-	TEXT("rd.Shimmer30: the share of its own indirect lighting intensity a taken light keeps (0: none, its light reaches Lumen's bounce no more)"));
 static TAutoConsoleVariable<float> CVarRDBurst30Dark(TEXT("rd.Burst30Dark"), 40.f,
 	TEXT("The list of 2026-12-19, PR 7: a pixel whose median over the burst is under this many grey levels is a dark one (an unlit surface)"));
 
@@ -211,42 +208,53 @@ void ARDDungeonGenerator::StopBurst30()
 	if (GRDBurst30.bRunning) RDB30Finish(TEXT("fail|stopped"));
 }
 
-// ---- rd.Shimmer30: the town's lights' share of Lumen's bounce, called four times a second after rd.Shimmer29 (TickTownLod16). Each taken
-// light's own intensity is kept the first time it is taken and given back when it is no longer taken (the switch 0, another mode, the light
-// out of the gather, another town).
-void ARDDungeonGenerator::Shimmer30(ARDSection* S, const FVector& Cam)
+// ---- rd.Shimmer30: DLSS's preset under Ultra Performance. The sparkle on the dark walls of buildings lit inside is DLSS Ultra
+// Performance's: at the same 33 % TSR read 0.0019 of the dark pixel-frames sparking where DLSS UP read 0.0033, DLSS Performance 0.0010
+// and DLAA 0.0009 (s30i, Vel Morrath at 22:00, 17 views). Of its levers the preset decides it: preset L (the plugin's default for Ultra
+// Performance) against M (Performance's), the median of the six worst views' sparkle 0.10 and 0.11 of L's in Brokenspire (two passes, L's
+// two within 0.98) and 0.53 to 0.68 in Vel Morrath, no view worse, and M the cheaper (s30l); presets J and K 2 to 3 times L's (s30k).
+// Lumen's bounce from the town's lights (their indirect intensity 0: s30j), list 29's lights (s30g), MegaLights' samples and Lumen's own
+// filters (s30g, s30h) changed nothing beyond the runs' own spread. Only while DLSS Ultra Performance draws: another upscaler's preset,
+// or one set in the console, is left alone (the preset given back to the plugin's default only if this rule set it).
+static TAutoConsoleVariable<int32> CVarRDShimmer30(TEXT("rd.Shimmer30"), 1,
+	TEXT("The list of 2026-12-19, PR 7: while DLSS Ultra Performance is the upscaler, DLSS's preset M (1, the default: the sparkle on the dark walls of buildings lit inside a tenth to a half of preset L's) or the plugin's own L (0)"),
+	FConsoleVariableDelegate::CreateLambda([](IConsoleVariable*)
+	{
+		const int32 M = ARDDungeonGenerator::Upscaler31();
+		RDShimmer30Apply(M, M > 0 && ARDDungeonGenerator::DlssSupported31());
+	}));
+
+namespace
 {
-	const int32 Mode = FMath::Clamp(CVarRDShimmer30.GetValueOnGameThread(), 0, 2);
-	const float Share = FMath::Clamp(CVarRDShimmer30Gi.GetValueOnGameThread(), 0.f, 1.f);
-	TSet<UPointLightComponent*> Want;
-	if (Mode != 0 && S)
-		for (const FTownLight16& Tl : TownLights16)
-		{
-			UPointLightComponent* L = Tl.L.Get();
-			if (!L || (Mode == 1 && Tl.bLamp)) continue;
-			Want.Add(L);
-		}
-	for (auto It = Gi30.CreateIterator(); It; ++It)
+	bool bRDShimmer30Set = false;          // (r.NGX.DLSS.Preset is this rule's: given back when it lets go)
+	void RDS30SetPreset(IConsoleVariable* C, int32 V)
 	{
-		UPointLightComponent* L = It.Key().Get();
-		if (!L) { It.RemoveCurrent(); continue; }
-		if (Want.Contains(L)) continue;
-		if (L->IndirectLightingIntensity != It.Value()) L->SetIndirectLightingIntensity(It.Value());
-		It.RemoveCurrent();
+		const uint32 Now = uint32(C->GetFlags()) & uint32(ECVF_SetByMask);
+		C->Set(V, EConsoleVariableFlags(FMath::Max(Now, uint32(ECVF_SetByGameSetting))));
 	}
-	int32 N = 0;
-	for (UPointLightComponent* L : Want)
+}
+
+void RDShimmer30Apply(int32 Mode, bool bDlss)
+{
+	IConsoleVariable* P = IConsoleManager::Get().FindConsoleVariable(TEXT("r.NGX.DLSS.Preset"));
+	if (!P) return;          // (no plugin: TSR draws, nothing to choose)
+	const bool bOn = CVarRDShimmer30.GetValueOnGameThread() != 0 && bDlss && Mode == 5;
+	if (bOn)
 	{
-		float* G0 = Gi30.Find(L);
-		if (!G0) G0 = &Gi30.Add(L, L->IndirectLightingIntensity);
-		const float G = *G0 * Share;
-		if (L->IndirectLightingIntensity != G) L->SetIndirectLightingIntensity(G);
-		++N;
+		if (P->GetInt() != 13) RDS30SetPreset(P, 13);
+		if (!bRDShimmer30Set) UE_LOG(LogRDList30e, Log, TEXT("RDSHIMMER30 DLSS Ultra Performance with preset M"));
+		bRDShimmer30Set = true;
 	}
-	Shimmer30Taken = N;
+	else if (bRDShimmer30Set)
+	{
+		RDS30SetPreset(P, 0);
+		bRDShimmer30Set = false;
+		UE_LOG(LogRDList30e, Log, TEXT("RDSHIMMER30 the preset given back to the plugin's default"));
+	}
 }
 
 FString ARDDungeonGenerator::GetShimmer30() const
 {
-	return FString::Printf(TEXT("shimmer30|%d|%.2f|%d|%d"), CVarRDShimmer30.GetValueOnGameThread(), CVarRDShimmer30Gi.GetValueOnGameThread(), Shimmer30Taken, TownLights16.Num());
+	const IConsoleVariable* P = IConsoleManager::Get().FindConsoleVariable(TEXT("r.NGX.DLSS.Preset"));
+	return FString::Printf(TEXT("shimmer30|%d|%d|%d"), CVarRDShimmer30.GetValueOnGameThread(), Upscaler31(), P ? P->GetInt() : -1);
 }

@@ -4197,11 +4197,8 @@ public:
 		float RoiX0, float RoiY0, float RoiX1, float RoiY1, const FString& Dir, const FString& File);
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List30") FString GetBurst30() const;
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List30") void StopBurst30();
-	/** rd.Shimmer30 (RDList30e.cpp): the town's lights' share of Lumen's bounce; "shimmer30|<mode>|<share>|<lights taken>|<town lights>" */
+	/** rd.Shimmer30 (RDList30e.cpp): DLSS's preset under Ultra Performance; "shimmer30|<switch>|<upscaler>|<r.NGX.DLSS.Preset>" */
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List30") FString GetShimmer30() const;
-	void Shimmer30(class ARDSection* S, const FVector& Cam);
-	TMap<TWeakObjectPtr<class UPointLightComponent>, float> Gi30;
-	int32 Shimmer30Taken = 0;
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List10") TArray<FString> GetWildTowerLines() const;
 	TArray<FString> WildTowerLines;
 	/** the farmsteads on the map: found as places are (within WildDiscoverM), drawn with wmap_farmstead */
