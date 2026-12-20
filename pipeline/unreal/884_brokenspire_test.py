@@ -29223,7 +29223,9 @@ def shimmer30_survey(name, city, hour_h, ups=(None, 5), cfgs=(("default", {}),),
     try: up0 = str(g.get_upscaler31())
     except Exception: pass
     res["upscaler_before"] = up0
-    hide0, st0, ts0, sh0 = cvi("rd.Hide25"), cvi("rd.Structures17"), unreal.SystemLibrary.get_console_variable_float_value("rd.TimeSpeed"), cvi("rd.Shimmer29")
+    # (the game's defaults, not what the session holds: a run cut short by a stale world left rd.Shimmer29 0, rd.TimeSpeed 0 and rd.Hide25 7
+    # in the editor, and the next runs read and kept them (s30e, s30f: no building lit))
+    hide0, st0, ts0, sh0 = 0, cvi("rd.Structures17"), 1.0, 1
     try:
         if city == "Brokenspire": yield from in_brokenspire25(res)
         elif city == "Vel Morrath": yield from to_vel_morrath()
