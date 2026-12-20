@@ -1,0 +1,2468 @@
+{
+ "tag": "s30a",
+ "plan": [
+  "shimmer30"
+ ],
+ "level": "brokenspire",
+ "steps": [
+  {
+   "step": "shimmer30",
+   "ok": false,
+   "city": "Brokenspire",
+   "hour": 22.0,
+   "configs": {
+    "off@20": [
+     {
+      "round": 0,
+      "d": 2000.0,
+      "setting": "off",
+      "t": 26.2,
+      "applied_wait_s": 0.0,
+      "door_shut": true,
+      "lit_state": "7|1|2|2",
+      "lights": {
+       "head": {
+        "switch": 0,
+        "applied": 0,
+        "blds": 0,
+        "lights": 0,
+        "torches": 0,
+        "casting": 0,
+        "cut": 0,
+        "out_mega": 0,
+        "shadow_m": 4500,
+        "mega": 1
+       },
+       "n": 0,
+       "casting": 0,
+       "torches": 0,
+       "draws": [],
+       "out_mega": 0,
+       "methods": [],
+       "seen": false,
+       "hidden": 0,
+       "ok": true
+      },
+      "interior": {
+       "shown": true,
+       "why": 4
+      },
+      "blink_still": 0.0,
+      "flicker_still": 0.9736,
+      "fps_still": 23.1,
+      "dark_state": "7|0|2|0",
+      "blink_still_dark": 0.0,
+      "flicker_still_dark": 0.9786,
+      "blink_dark": 0.0,
+      "flicker": 0.8323,
+      "flicker_dark": 0.8833,
+      "sparkle_hf": 0.00335,
+      "sparkle_dark": 0.00433,
+      "blink": 0.0,
+      "fps": 22.3,
+      "fps_dark": 25.1,
+      "luma": 5.9,
+      "luma_dark": 4.8,
+      "leak": 1.1,
+      "speck_secs": 0.02,
+      "speck": 0.6951,
+      "speck_pos": 0.6954,
+      "speck_neg": 0.0003,
+      "clusters_pos": 268,
+      "clusters_neg": 1,
+      "bright": 1.319,
+      "bright_neg": 0.0003,
+      "box_px": 304704,
+      "fails": []
+     },
+     {
+      "round": 1,
+      "d": 2000.0,
+      "setting": "off",
+      "t": 275.3,
+      "applied_wait_s": 0.0,
+      "door_shut": true,
+      "lit_state": "7|1|2|2",
+      "lights": {
+       "head": {
+        "switch": 0,
+        "applied": 0,
+        "blds": 0,
+        "lights": 0,
+        "torches": 0,
+        "casting": 0,
+        "cut": 0,
+        "out_mega": 0,
+        "shadow_m": 4500,
+        "mega": 1
+       },
+       "n": 0,
+       "casting": 0,
+       "torches": 0,
+       "draws": [],
+       "out_mega": 0,
+       "methods": [],
+       "seen": false,
+       "hidden": 0,
+       "ok": true
+      },
+      "interior": {
+       "shown": true,
+       "why": 4
+      },
+      "blink_still": 0.0,
+      "flicker_still": 0.9735,
+      "fps_still": 24.5,
+      "dark_state": "7|0|2|0",
+      "blink_still_dark": 0.0,
+      "flicker_still_dark": 0.9795,
+      "blink_dark": 0.0,
+      "flicker": 0.8388,
+      "flicker_dark": 0.8854,
+      "sparkle_hf": 0.0041,
+      "sparkle_dark": 0.00377,
+      "blink": 0.0,
+      "fps": 24.7,
+      "fps_dark": 24.8,
+      "luma": 5.8,
+      "luma_dark": 4.7,
+      "leak": 1.1,
+      "speck_secs": 0.02,
+      "speck": 0.4778,
+      "speck_pos": 0.4808,
+      "speck_neg": 0.003,
+      "clusters_pos": 211,
+      "clusters_neg": 7,
+      "bright": 1.1047,
+      "bright_neg": 0.003,
+      "box_px": 304704,
+      "fails": []
+     }
+    ],
+    "default@20": [
+     {
+      "round": 0,
+      "d": 2000.0,
+      "setting": "default",
+      "t": 49.3,
+      "applied_wait_s": 0.0,
+      "door_shut": true,
+      "lit_state": "7|1|2|2",
+      "lights": {
+       "head": {
+        "switch": 1,
+        "applied": 1,
+        "blds": 78,
+        "lights": 263,
+        "torches": 86,
+        "casting": 21,
+        "cut": 0,
+        "out_mega": 0,
+        "shadow_m": 4500,
+        "mega": 0
+       },
+       "n": 1,
+       "casting": 1,
+       "torches": 1,
+       "draws": [
+        4500
+       ],
+       "out_mega": 0,
+       "methods": [
+        0
+       ],
+       "seen": true,
+       "hidden": 0,
+       "ok": true
+      },
+      "interior": {
+       "shown": true,
+       "why": 4
+      },
+      "blink_still": 0.0,
+      "flicker_still": 0.9779,
+      "fps_still": 21.5,
+      "dark_state": "7|0|2|0",
+      "blink_still_dark": 0.0,
+      "flicker_still_dark": 0.9792,
+      "blink_dark": 0.0,
+      "flicker": 0.8701,
+      "flicker_dark": 0.8817,
+      "sparkle_hf": 0.00375,
+      "sparkle_dark": 0.00395,
+      "blink": 0.0,
+      "fps": 24.6,
+      "fps_dark": 24.9,
+      "luma": 5.0,
+      "luma_dark": 4.8,
+      "leak": 0.2,
+      "speck_secs": 0.02,
+      "speck": 0.109,
+      "speck_pos": 0.1168,
+      "speck_neg": 0.0079,
+      "clusters_pos": 54,
+      "clusters_neg": 12,
+      "bright": 0.359,
+      "bright_neg": 0.0079,
+      "box_px": 304704,
+      "fails": []
+     },
+     {
+      "round": 1,
+      "d": 2000.0,
+      "setting": "default",
+      "t": 253.0,
+      "applied_wait_s": 0.0,
+      "door_shut": true,
+      "lit_state": "7|1|2|2",
+      "lights": {
+       "head": {
+        "switch": 1,
+        "applied": 1,
+        "blds": 78,
+        "lights": 263,
+        "torches": 86,
+        "casting": 21,
+        "cut": 0,
+        "out_mega": 0,
+        "shadow_m": 4500,
+        "mega": 0
+       },
+       "n": 1,
+       "casting": 1,
+       "torches": 1,
+       "draws": [
+        4500
+       ],
+       "out_mega": 0,
+       "methods": [
+        0
+       ],
+       "seen": true,
+       "hidden": 0,
+       "ok": true
+      },
+      "interior": {
+       "shown": true,
+       "why": 4
+      },
+      "blink_still": 0.0,
+      "flicker_still": 0.9781,
+      "fps_still": 25.1,
+      "dark_state": "7|0|2|0",
+      "blink_still_dark": 0.0,
+      "flicker_still_dark": 0.9794,
+      "blink_dark": 0.0,
+      "flicker": 0.8744,
+      "flicker_dark": 0.8865,
+      "sparkle_hf": 0.00457,
+      "sparkle_dark": 0.00393,
+      "blink": 0.0,
+      "fps": 25.8,
+      "fps_dark": 25.3,
+      "luma": 4.9,
+      "luma_dark": 4.7,
+      "leak": 0.2,
+      "speck_secs": 0.02,
+      "speck": 0.1401,
+      "speck_pos": 0.1513,
+      "speck_neg": 0.0112,
+      "clusters_pos": 65,
+      "clusters_neg": 11,
+      "bright": 0.3587,
+      "bright_neg": 0.0112,
+      "box_px": 304704,
+      "fails": []
+     }
+    ],
+    "mega2@20": [
+     {
+      "round": 0,
+      "d": 2000.0,
+      "setting": "mega2",
+      "t": 72.1,
+      "applied_wait_s": 0.0,
+      "door_shut": true,
+      "lit_state": "7|1|2|2",
+      "lights": {
+       "head": {
+        "switch": 1,
+        "applied": 1,
+        "blds": 78,
+        "lights": 263,
+        "torches": 86,
+        "casting": 21,
+        "cut": 0,
+        "out_mega": 0,
+        "shadow_m": 4500,
+        "mega": 2
+       },
+       "n": 1,
+       "casting": 1,
+       "torches": 1,
+       "draws": [
+        4500
+       ],
+       "out_mega": 0,
+       "methods": [
+        2
+       ],
+       "seen": true,
+       "hidden": 0,
+       "ok": true
+      },
+      "interior": {
+       "shown": true,
+       "why": 4
+      },
+      "blink_still": 0.0,
+      "flicker_still": 0.9769,
+      "fps_still": 21.8,
+      "dark_state": "7|0|2|0",
+      "blink_still_dark": 0.0,
+      "flicker_still_dark": 0.9794,
+      "blink_dark": 0.0,
+      "flicker": 0.8703,
+      "flicker_dark": 0.8795,
+      "sparkle_hf": 0.00371,
+      "sparkle_dark": 0.00407,
+      "blink": 0.0,
+      "fps": 21.7,
+      "fps_dark": 25.2,
+      "luma": 5.1,
+      "luma_dark": 4.9,
+      "leak": 0.2,
+      "speck_secs": 0.02,
+      "speck": 0.1388,
+      "speck_pos": 0.1513,
+      "speck_neg": 0.0125,
+      "clusters_pos": 70,
+      "clusters_neg": 17,
+      "bright": 0.4191,
+      "bright_neg": 0.0125,
+      "box_px": 304704,
+      "fails": []
+     },
+     {
+      "round": 1,
+      "d": 2000.0,
+      "setting": "mega2",
+      "t": 230.1,
+      "applied_wait_s": 0.0,
+      "door_shut": true,
+      "lit_state": "7|1|2|2",
+      "lights": {
+       "head": {
+        "switch": 1,
+        "applied": 1,
+        "blds": 78,
+        "lights": 263,
+        "torches": 86,
+        "casting": 21,
+        "cut": 0,
+        "out_mega": 0,
+        "shadow_m": 4500,
+        "mega": 2
+       },
+       "n": 1,
+       "casting": 1,
+       "torches": 1,
+       "draws": [
+        4500
+       ],
+       "out_mega": 0,
+       "methods": [
+        2
+       ],
+       "seen": true,
+       "hidden": 0,
+       "ok": true
+      },
+      "interior": {
+       "shown": true,
+       "why": 4
+      },
+      "blink_still": 0.0,
+      "flicker_still": 0.9778,
+      "fps_still": 19.8,
+      "dark_state": "7|0|2|0",
+      "blink_still_dark": 0.0,
+      "flicker_still_dark": 0.9789,
+      "blink_dark": 0.0,
+      "flicker": 0.8685,
+      "flicker_dark": 0.8857,
+      "sparkle_hf": 0.00394,
+      "sparkle_dark": 0.00323,
+      "blink": 0.0,
+      "fps": 22.0,
+      "fps_dark": 24.4,
+      "luma": 5.0,
+      "luma_dark": 4.8,
+      "leak": 0.2,
+      "speck_secs": 0.02,
+      "speck": 0.1309,
+      "speck_pos": 0.1369,
+      "speck_neg": 0.0059,
+      "clusters_pos": 80,
+      "clusters_neg": 10,
+      "bright": 0.3991,
+      "bright_neg": 0.0059,
+      "box_px": 304704,
+      "fails": []
+     }
+    ],
+    "out@20": [
+     {
+      "round": 0,
+      "d": 2000.0,
+      "setting": "out",
+      "t": 95.0,
+      "applied_wait_s": 0.0,
+      "door_shut": true,
+      "lit_state": "7|1|2|2",
+      "lights": {
+       "head": {
+        "switch": 1,
+        "applied": 1,
+        "blds": 78,
+        "lights": 263,
+        "torches": 86,
+        "casting": 21,
+        "cut": 0,
+        "out_mega": 21,
+        "shadow_m": 4500,
+        "mega": 1
+       },
+       "n": 1,
+       "casting": 1,
+       "torches": 1,
+       "draws": [
+        4500
+       ],
+       "out_mega": 1,
+       "methods": [
+        0
+       ],
+       "seen": true,
+       "hidden": 0,
+       "ok": true
+      },
+      "interior": {
+       "shown": true,
+       "why": 4
+      },
+      "blink_still": 0.0,
+      "flicker_still": 0.9767,
+      "fps_still": 20.2,
+      "dark_state": "7|0|2|0",
+      "blink_still_dark": 0.0,
+      "flicker_still_dark": 0.9786,
+      "blink_dark": 0.0,
+      "flicker": 0.8661,
+      "flicker_dark": 0.8767,
+      "sparkle_hf": 0.00372,
+      "sparkle_dark": 0.00294,
+      "blink": 0.0,
+      "fps": 21.7,
+      "fps_dark": 23.7,
+      "luma": 5.3,
+      "luma_dark": 5.0,
+      "leak": 0.3,
+      "speck_secs": 0.02,
+      "speck": 0.1286,
+      "speck_pos": 0.1424,
+      "speck_neg": 0.0138,
+      "clusters_pos": 71,
+      "clusters_neg": 14,
+      "bright": 0.5599,
+      "bright_neg": 0.0138,
+      "box_px": 304704,
+      "fails": []
+     },
+     {
+      "round": 1,
+      "d": 2000.0,
+      "setting": "out",
+      "t": 207.2,
+      "applied_wait_s": 0.0,
+      "door_shut": true,
+      "lit_state": "7|1|2|2",
+      "lights": {
+       "head": {
+        "switch": 1,
+        "applied": 1,
+        "blds": 78,
+        "lights": 263,
+        "torches": 86,
+        "casting": 21,
+        "cut": 0,
+        "out_mega": 21,
+        "shadow_m": 4500,
+        "mega": 1
+       },
+       "n": 1,
+       "casting": 1,
+       "torches": 1,
+       "draws": [
+        4500
+       ],
+       "out_mega": 1,
+       "methods": [
+        0
+       ],
+       "seen": true,
+       "hidden": 0,
+       "ok": true
+      },
+      "interior": {
+       "shown": true,
+       "why": 4
+      },
+      "blink_still": 0.0,
+      "flicker_still": 0.978,
+      "fps_still": 21.7,
+      "dark_state": "7|0|2|0",
+      "blink_still_dark": 0.0,
+      "flicker_still_dark": 0.9796,
+      "blink_dark": 0.0,
+      "flicker": 0.8668,
+      "flicker_dark": 0.8823,
+      "sparkle_hf": 0.00411,
+      "sparkle_dark": 0.00422,
+      "blink": 0.0,
+      "fps": 21.9,
+      "fps_dark": 25.5,
+      "luma": 5.1,
+      "luma_dark": 4.8,
+      "leak": 0.3,
+      "speck_secs": 0.02,
+      "speck": 0.1296,
+      "speck_pos": 0.1385,
+      "speck_neg": 0.0089,
+      "clusters_pos": 57,
+      "clusters_neg": 14,
+      "bright": 0.5727,
+      "bright_neg": 0.0089,
+      "box_px": 304704,
+      "fails": []
+     }
+    ],
+    "spp16@20": [
+     {
+      "round": 0,
+      "d": 2000.0,
+      "setting": "spp16",
+      "t": 118.1,
+      "applied_wait_s": 0.0,
+      "door_shut": true,
+      "lit_state": "7|1|2|2",
+      "lights": {
+       "head": {
+        "switch": 1,
+        "applied": 1,
+        "blds": 78,
+        "lights": 263,
+        "torches": 86,
+        "casting": 21,
+        "cut": 0,
+        "out_mega": 0,
+        "shadow_m": 4500,
+        "mega": 0
+       },
+       "n": 1,
+       "casting": 1,
+       "torches": 1,
+       "draws": [
+        4500
+       ],
+       "out_mega": 0,
+       "methods": [
+        0
+       ],
+       "seen": true,
+       "hidden": 0,
+       "ok": true
+      },
+      "interior": {
+       "shown": true,
+       "why": 4
+      },
+      "blink_still": 0.0,
+      "flicker_still": 0.9777,
+      "fps_still": 25.7,
+      "dark_state": "7|0|2|0",
+      "blink_still_dark": 0.0,
+      "flicker_still_dark": 0.9794,
+      "blink_dark": 0.0,
+      "flicker": 0.8698,
+      "flicker_dark": 0.8818,
+      "sparkle_hf": 0.00374,
+      "sparkle_dark": 0.0041,
+      "blink": 0.0,
+      "fps": 24.1,
+      "fps_dark": 25.3,
+      "luma": 5.2,
+      "luma_dark": 4.9,
+      "leak": 0.3,
+      "speck_secs": 0.02,
+      "speck": 0.1447,
+      "speck_pos": 0.1615,
+      "speck_neg": 0.0167,
+      "clusters_pos": 55,
+      "clusters_neg": 24,
+      "bright": 0.4152,
+      "bright_neg": 0.0167,
+      "box_px": 304704,
+      "fails": []
+     },
+     {
+      "round": 1,
+      "d": 2000.0,
+      "setting": "spp16",
+      "t": 185.0,
+      "applied_wait_s": 0.0,
+      "door_shut": true,
+      "lit_state": "7|1|2|2",
+      "lights": {
+       "head": {
+        "switch": 1,
+        "applied": 1,
+        "blds": 78,
+        "lights": 263,
+        "torches": 86,
+        "casting": 21,
+        "cut": 0,
+        "out_mega": 0,
+        "shadow_m": 4500,
+        "mega": 0
+       },
+       "n": 1,
+       "casting": 1,
+       "torches": 1,
+       "draws": [
+        4500
+       ],
+       "out_mega": 0,
+       "methods": [
+        0
+       ],
+       "seen": true,
+       "hidden": 0,
+       "ok": true
+      },
+      "interior": {
+       "shown": true,
+       "why": 4
+      },
+      "blink_still": 0.0,
+      "flicker_still": 0.9776,
+      "fps_still": 25.9,
+      "dark_state": "7|0|2|0",
+      "blink_still_dark": 0.0,
+      "flicker_still_dark": 0.9794,
+      "blink_dark": 0.0,
+      "flicker": 0.8735,
+      "flicker_dark": 0.8824,
+      "sparkle_hf": 0.00447,
+      "sparkle_dark": 0.00414,
+      "blink": 0.0,
+      "fps": 25.6,
+      "fps_dark": 25.7,
+      "luma": 5.1,
+      "luma_dark": 4.8,
+      "leak": 0.3,
+      "speck_secs": 0.02,
+      "speck": 0.1185,
+      "speck_pos": 0.1231,
+      "speck_neg": 0.0046,
+      "clusters_pos": 49,
+      "clusters_neg": 10,
+      "bright": 0.4339,
+      "bright_neg": 0.0046,
+      "box_px": 304704,
+      "fails": []
+     }
+    ],
+    "clamp@20": [
+     {
+      "round": 0,
+      "d": 2000.0,
+      "setting": "clamp",
+      "t": 140.4,
+      "applied_wait_s": 0.0,
+      "door_shut": true,
+      "lit_state": "7|1|2|2",
+      "lights": {
+       "head": {
+        "switch": 1,
+        "applied": 1,
+        "blds": 78,
+        "lights": 263,
+        "torches": 86,
+        "casting": 21,
+        "cut": 0,
+        "out_mega": 0,
+        "shadow_m": 4500,
+        "mega": 0
+       },
+       "n": 1,
+       "casting": 1,
+       "torches": 1,
+       "draws": [
+        4500
+       ],
+       "out_mega": 0,
+       "methods": [
+        0
+       ],
+       "seen": true,
+       "hidden": 0,
+       "ok": true
+      },
+      "interior": {
+       "shown": true,
+       "why": 4
+      },
+      "blink_still": 0.0,
+      "flicker_still": 0.977,
+      "fps_still": 25.5,
+      "dark_state": "7|0|2|0",
+      "blink_still_dark": 0.0,
+      "flicker_still_dark": 0.9781,
+      "blink_dark": 0.0,
+      "flicker": 0.8686,
+      "flicker_dark": 0.8818,
+      "sparkle_hf": 0.00436,
+      "sparkle_dark": 0.00377,
+      "blink": 0.0,
+      "fps": 25.4,
+      "fps_dark": 25.3,
+      "luma": 5.1,
+      "luma_dark": 4.9,
+      "leak": 0.2,
+      "speck_secs": 0.02,
+      "speck": 0.0942,
+      "speck_pos": 0.1011,
+      "speck_neg": 0.0069,
+      "clusters_pos": 64,
+      "clusters_neg": 6,
+      "bright": 0.3292,
+      "bright_neg": 0.0069,
+      "box_px": 304704,
+      "fails": []
+     },
+     {
+      "round": 1,
+      "d": 2000.0,
+      "setting": "clamp",
+      "t": 162.6,
+      "applied_wait_s": 0.0,
+      "door_shut": true,
+      "lit_state": "7|1|2|2",
+      "lights": {
+       "head": {
+        "switch": 1,
+        "applied": 1,
+        "blds": 78,
+        "lights": 263,
+        "torches": 86,
+        "casting": 21,
+        "cut": 0,
+        "out_mega": 0,
+        "shadow_m": 4500,
+        "mega": 0
+       },
+       "n": 1,
+       "casting": 1,
+       "torches": 1,
+       "draws": [
+        4500
+       ],
+       "out_mega": 0,
+       "methods": [
+        0
+       ],
+       "seen": true,
+       "hidden": 0,
+       "ok": true
+      },
+      "interior": {
+       "shown": true,
+       "why": 4
+      },
+      "blink_still": 0.0,
+      "flicker_still": 0.9785,
+      "fps_still": 25.8,
+      "dark_state": "7|0|2|0",
+      "blink_still_dark": 0.0,
+      "flicker_still_dark": 0.979,
+      "blink_dark": 0.0,
+      "flicker": 0.8675,
+      "flicker_dark": 0.8785,
+      "sparkle_hf": 0.0036,
+      "sparkle_dark": 0.00418,
+      "blink": 0.0,
+      "fps": 22.9,
+      "fps_dark": 24.5,
+      "luma": 5.1,
+      "luma_dark": 4.8,
+      "leak": 0.3,
+      "speck_secs": 0.02,
+      "speck": 0.1611,
+      "speck_pos": 0.1707,
+      "speck_neg": 0.0095,
+      "clusters_pos": 56,
+      "clusters_neg": 7,
+      "bright": 0.3472,
+      "bright_neg": 0.0095,
+      "box_px": 304704,
+      "fails": []
+     }
+    ],
+    "off@30": [
+     {
+      "round": 0,
+      "d": 3000.0,
+      "setting": "off",
+      "t": 297.9,
+      "applied_wait_s": 0.0,
+      "door_shut": true,
+      "lit_state": "7|1|2|2",
+      "lights": {
+       "head": {
+        "switch": 0,
+        "applied": 0,
+        "blds": 0,
+        "lights": 0,
+        "torches": 0,
+        "casting": 0,
+        "cut": 0,
+        "out_mega": 0,
+        "shadow_m": 4500,
+        "mega": 1
+       },
+       "n": 0,
+       "casting": 0,
+       "torches": 0,
+       "draws": [],
+       "out_mega": 0,
+       "methods": [],
+       "seen": false,
+       "hidden": 0,
+       "ok": true
+      },
+      "interior": {
+       "shown": true,
+       "why": 4
+      },
+      "blink_still": 0.000134,
+      "flicker_still": 0.8295,
+      "fps_still": 26.6,
+      "dark_state": "7|0|2|0",
+      "blink_still_dark": 7.2e-05,
+      "flicker_still_dark": 0.7818,
+      "blink_dark": 0.0,
+      "flicker": 0.829,
+      "flicker_dark": 0.8009,
+      "sparkle_hf": 0.00666,
+      "sparkle_dark": 0.00609,
+      "blink": 0.00011,
+      "fps": 26.8,
+      "fps_dark": 26.6,
+      "luma": 6.8,
+      "luma_dark": 6.0,
+      "leak": 0.8,
+      "speck_secs": 0.01,
+      "speck": 0.4878,
+      "speck_pos": 0.7118,
+      "speck_neg": 0.224,
+      "clusters_pos": 147,
+      "clusters_neg": 50,
+      "bright": 0.8127,
+      "bright_neg": 0.2993,
+      "box_px": 120960,
+      "fails": []
+     },
+     {
+      "round": 1,
+      "d": 3000.0,
+      "setting": "off",
+      "t": 498.2,
+      "applied_wait_s": 0.0,
+      "door_shut": true,
+      "lit_state": "7|1|2|2",
+      "lights": {
+       "head": {
+        "switch": 0,
+        "applied": 0,
+        "blds": 0,
+        "lights": 0,
+        "torches": 0,
+        "casting": 0,
+        "cut": 0,
+        "out_mega": 0,
+        "shadow_m": 4500,
+        "mega": 1
+       },
+       "n": 0,
+       "casting": 0,
+       "torches": 0,
+       "draws": [],
+       "out_mega": 0,
+       "methods": [],
+       "seen": false,
+       "hidden": 0,
+       "ok": true
+      },
+      "interior": {
+       "shown": true,
+       "why": 4
+      },
+      "blink_still": 0.000202,
+      "flicker_still": 0.8393,
+      "fps_still": 26.6,
+      "dark_state": "7|0|2|0",
+      "blink_still_dark": 3e-06,
+      "flicker_still_dark": 0.7989,
+      "blink_dark": 0.000143,
+      "flicker": 0.8485,
+      "flicker_dark": 0.8607,
+      "sparkle_hf": 0.00733,
+      "sparkle_dark": 0.00488,
+      "blink": 0.000221,
+      "fps": 26.9,
+      "fps_dark": 26.8,
+      "luma": 6.9,
+      "luma_dark": 6.0,
+      "leak": 0.9,
+      "speck_secs": 0.01,
+      "speck": 0.3447,
+      "speck_pos": 0.6192,
+      "speck_neg": 0.2745,
+      "clusters_pos": 104,
+      "clusters_neg": 54,
+      "bright": 0.7523,
+      "bright_neg": 0.2745,
+      "box_px": 120960,
+      "fails": []
+     }
+    ],
+    "default@30": [
+     {
+      "round": 0,
+      "d": 3000.0,
+      "setting": "default",
+      "t": 315.9,
+      "applied_wait_s": 0.0,
+      "door_shut": true,
+      "lit_state": "7|1|2|2",
+      "lights": {
+       "head": {
+        "switch": 1,
+        "applied": 1,
+        "blds": 78,
+        "lights": 263,
+        "torches": 86,
+        "casting": 24,
+        "cut": 0,
+        "out_mega": 0,
+        "shadow_m": 4500,
+        "mega": 0
+       },
+       "n": 1,
+       "casting": 1,
+       "torches": 1,
+       "draws": [
+        4500
+       ],
+       "out_mega": 0,
+       "methods": [
+        0
+       ],
+       "seen": true,
+       "hidden": 0,
+       "ok": true
+      },
+      "interior": {
+       "shown": true,
+       "why": 4
+      },
+      "blink_still": 7e-06,
+      "flicker_still": 0.8178,
+      "fps_still": 26.9,
+      "dark_state": "7|0|2|0",
+      "blink_still_dark": 1.8e-05,
+      "flicker_still_dark": 0.771,
+      "blink_dark": 3.2e-05,
+      "flicker": 0.8238,
+      "flicker_dark": 0.8149,
+      "sparkle_hf": 0.00589,
+      "sparkle_dark": 0.00696,
+      "blink": 0.0,
+      "fps": 26.6,
+      "fps_dark": 26.6,
+      "luma": 6.2,
+      "luma_dark": 6.1,
+      "leak": 0.1,
+      "speck_secs": 0.01,
+      "speck": 0.0719,
+      "speck_pos": 0.3613,
+      "speck_neg": 0.2894,
+      "clusters_pos": 73,
+      "clusters_neg": 50,
+      "bright": 0.4646,
+      "bright_neg": 0.3497,
+      "box_px": 120960,
+      "fails": []
+     },
+     {
+      "round": 1,
+      "d": 3000.0,
+      "setting": "default",
+      "t": 480.3,
+      "applied_wait_s": 0.0,
+      "door_shut": true,
+      "lit_state": "7|1|2|2",
+      "lights": {
+       "head": {
+        "switch": 1,
+        "applied": 1,
+        "blds": 78,
+        "lights": 263,
+        "torches": 86,
+        "casting": 24,
+        "cut": 0,
+        "out_mega": 0,
+        "shadow_m": 4500,
+        "mega": 0
+       },
+       "n": 1,
+       "casting": 1,
+       "torches": 1,
+       "draws": [
+        4500
+       ],
+       "out_mega": 0,
+       "methods": [
+        0
+       ],
+       "seen": true,
+       "hidden": 0,
+       "ok": true
+      },
+      "interior": {
+       "shown": true,
+       "why": 4
+      },
+      "blink_still": 1e-06,
+      "flicker_still": 0.8045,
+      "fps_still": 27.1,
+      "dark_state": "7|0|2|0",
+      "blink_still_dark": 0.000124,
+      "flicker_still_dark": 0.809,
+      "blink_dark": 0.0,
+      "flicker": 0.8171,
+      "flicker_dark": 0.8234,
+      "sparkle_hf": 0.00479,
+      "sparkle_dark": 0.00567,
+      "blink": 7.4e-05,
+      "fps": 26.7,
+      "fps_dark": 27.1,
+      "luma": 6.2,
+      "luma_dark": 6.0,
+      "leak": 0.2,
+      "speck_secs": 0.01,
+      "speck": 0.1257,
+      "speck_pos": 0.4216,
+      "speck_neg": 0.296,
+      "clusters_pos": 81,
+      "clusters_neg": 58,
+      "bright": 0.4952,
+      "bright_neg": 0.3563,
+      "box_px": 120960,
+      "fails": []
+     }
+    ],
+    "mega2@30": [
+     {
+      "round": 0,
+      "d": 3000.0,
+      "setting": "mega2",
+      "t": 333.9,
+      "applied_wait_s": 0.0,
+      "door_shut": true,
+      "lit_state": "7|1|2|2",
+      "lights": {
+       "head": {
+        "switch": 1,
+        "applied": 1,
+        "blds": 78,
+        "lights": 263,
+        "torches": 86,
+        "casting": 24,
+        "cut": 0,
+        "out_mega": 0,
+        "shadow_m": 4500,
+        "mega": 2
+       },
+       "n": 1,
+       "casting": 1,
+       "torches": 1,
+       "draws": [
+        4500
+       ],
+       "out_mega": 0,
+       "methods": [
+        2
+       ],
+       "seen": true,
+       "hidden": 0,
+       "ok": true
+      },
+      "interior": {
+       "shown": true,
+       "why": 4
+      },
+      "blink_still": 0.000149,
+      "flicker_still": 0.835,
+      "fps_still": 22.7,
+      "dark_state": "7|0|2|0",
+      "blink_still_dark": 1.7e-05,
+      "flicker_still_dark": 0.8153,
+      "blink_dark": 2.9e-05,
+      "flicker": 0.8166,
+      "flicker_dark": 0.8298,
+      "sparkle_hf": 0.00465,
+      "sparkle_dark": 0.00592,
+      "blink": 0.000101,
+      "fps": 22.7,
+      "fps_dark": 26.9,
+      "luma": 6.2,
+      "luma_dark": 6.0,
+      "leak": 0.2,
+      "speck_secs": 0.01,
+      "speck": 0.0554,
+      "speck_pos": 0.358,
+      "speck_neg": 0.3026,
+      "clusters_pos": 73,
+      "clusters_neg": 51,
+      "bright": 0.4737,
+      "bright_neg": 0.4315,
+      "box_px": 120960,
+      "fails": []
+     },
+     {
+      "round": 1,
+      "d": 3000.0,
+      "setting": "mega2",
+      "t": 461.7,
+      "applied_wait_s": 0.0,
+      "door_shut": true,
+      "lit_state": "7|1|2|2",
+      "lights": {
+       "head": {
+        "switch": 1,
+        "applied": 1,
+        "blds": 78,
+        "lights": 263,
+        "torches": 86,
+        "casting": 24,
+        "cut": 0,
+        "out_mega": 0,
+        "shadow_m": 4500,
+        "mega": 2
+       },
+       "n": 1,
+       "casting": 1,
+       "torches": 1,
+       "draws": [
+        4500
+       ],
+       "out_mega": 0,
+       "methods": [
+        2
+       ],
+       "seen": true,
+       "hidden": 0,
+       "ok": true
+      },
+      "interior": {
+       "shown": true,
+       "why": 4
+      },
+      "blink_still": 0.000164,
+      "flicker_still": 0.8064,
+      "fps_still": 21.7,
+      "dark_state": "7|0|2|0",
+      "blink_still_dark": 3.5e-05,
+      "flicker_still_dark": 0.8213,
+      "blink_dark": 8.5e-05,
+      "flicker": 0.7964,
+      "flicker_dark": 0.8259,
+      "sparkle_hf": 0.00478,
+      "sparkle_dark": 0.00525,
+      "blink": 5.6e-05,
+      "fps": 22.9,
+      "fps_dark": 27.0,
+      "luma": 6.1,
+      "luma_dark": 6.0,
+      "leak": 0.1,
+      "speck_secs": 0.01,
+      "speck": 0.0074,
+      "speck_pos": 0.3629,
+      "speck_neg": 0.3555,
+      "clusters_pos": 86,
+      "clusters_neg": 65,
+      "bright": 0.4191,
+      "bright_neg": 0.3555,
+      "box_px": 120960,
+      "fails": []
+     }
+    ],
+    "out@30": [
+     {
+      "round": 0,
+      "d": 3000.0,
+      "setting": "out",
+      "t": 352.5,
+      "applied_wait_s": 0.0,
+      "door_shut": true,
+      "lit_state": "7|1|2|2",
+      "lights": {
+       "head": {
+        "switch": 1,
+        "applied": 1,
+        "blds": 78,
+        "lights": 263,
+        "torches": 86,
+        "casting": 24,
+        "cut": 0,
+        "out_mega": 24,
+        "shadow_m": 4500,
+        "mega": 1
+       },
+       "n": 1,
+       "casting": 1,
+       "torches": 1,
+       "draws": [
+        4500
+       ],
+       "out_mega": 1,
+       "methods": [
+        0
+       ],
+       "seen": true,
+       "hidden": 0,
+       "ok": true
+      },
+      "interior": {
+       "shown": true,
+       "why": 4
+      },
+      "blink_still": 1.3e-05,
+      "flicker_still": 0.8149,
+      "fps_still": 22.6,
+      "dark_state": "7|0|2|0",
+      "blink_still_dark": 5.9e-05,
+      "flicker_still_dark": 0.8145,
+      "blink_dark": 2.4e-05,
+      "flicker": 0.8078,
+      "flicker_dark": 0.8273,
+      "sparkle_hf": 0.00474,
+      "sparkle_dark": 0.00452,
+      "blink": 7.4e-05,
+      "fps": 22.7,
+      "fps_dark": 26.6,
+      "luma": 6.4,
+      "luma_dark": 6.0,
+      "leak": 0.4,
+      "speck_secs": 0.01,
+      "speck": -0.0446,
+      "speck_pos": 0.3406,
+      "speck_neg": 0.3853,
+      "clusters_pos": 86,
+      "clusters_neg": 68,
+      "bright": 0.582,
+      "bright_neg": 0.3853,
+      "box_px": 120960,
+      "fails": []
+     },
+     {
+      "round": 1,
+      "d": 3000.0,
+      "setting": "out",
+      "t": 443.2,
+      "applied_wait_s": 0.0,
+      "door_shut": true,
+      "lit_state": "7|1|2|2",
+      "lights": {
+       "head": {
+        "switch": 1,
+        "applied": 1,
+        "blds": 78,
+        "lights": 263,
+        "torches": 86,
+        "casting": 24,
+        "cut": 0,
+        "out_mega": 24,
+        "shadow_m": 4500,
+        "mega": 1
+       },
+       "n": 1,
+       "casting": 1,
+       "torches": 1,
+       "draws": [
+        4500
+       ],
+       "out_mega": 1,
+       "methods": [
+        0
+       ],
+       "seen": true,
+       "hidden": 0,
+       "ok": true
+      },
+      "interior": {
+       "shown": true,
+       "why": 4
+      },
+      "blink_still": 7e-06,
+      "flicker_still": 0.7948,
+      "fps_still": 22.7,
+      "dark_state": "7|0|2|0",
+      "blink_still_dark": 8.5e-05,
+      "flicker_still_dark": 0.8526,
+      "blink_dark": 2e-05,
+      "flicker": 0.8273,
+      "flicker_dark": 0.8487,
+      "sparkle_hf": 0.00696,
+      "sparkle_dark": 0.00504,
+      "blink": 0.000204,
+      "fps": 22.7,
+      "fps_dark": 26.8,
+      "luma": 6.2,
+      "luma_dark": 5.9,
+      "leak": 0.3,
+      "speck_secs": 0.01,
+      "speck": 0.0918,
+      "speck_pos": 0.4762,
+      "speck_neg": 0.3844,
+      "clusters_pos": 83,
+      "clusters_neg": 56,
+      "bright": 0.8722,
+      "bright_neg": 0.4547,
+      "box_px": 120960,
+      "fails": []
+     }
+    ],
+    "spp16@30": [
+     {
+      "round": 0,
+      "d": 3000.0,
+      "setting": "spp16",
+      "t": 371.0,
+      "applied_wait_s": 0.0,
+      "door_shut": true,
+      "lit_state": "7|1|2|2",
+      "lights": {
+       "head": {
+        "switch": 1,
+        "applied": 1,
+        "blds": 78,
+        "lights": 263,
+        "torches": 86,
+        "casting": 24,
+        "cut": 0,
+        "out_mega": 0,
+        "shadow_m": 4500,
+        "mega": 0
+       },
+       "n": 1,
+       "casting": 1,
+       "torches": 1,
+       "draws": [
+        4500
+       ],
+       "out_mega": 0,
+       "methods": [
+        0
+       ],
+       "seen": true,
+       "hidden": 0,
+       "ok": true
+      },
+      "interior": {
+       "shown": true,
+       "why": 4
+      },
+      "blink_still": 0.000224,
+      "flicker_still": 0.8514,
+      "fps_still": 26.8,
+      "dark_state": "7|0|2|0",
+      "blink_still_dark": 1.7e-05,
+      "flicker_still_dark": 0.8103,
+      "blink_dark": 0.0,
+      "flicker": 0.8111,
+      "flicker_dark": 0.7853,
+      "sparkle_hf": 0.00662,
+      "sparkle_dark": 0.00505,
+      "blink": 6.2e-05,
+      "fps": 26.3,
+      "fps_dark": 26.9,
+      "luma": 6.2,
+      "luma_dark": 6.1,
+      "leak": 0.1,
+      "speck_secs": 0.01,
+      "speck": 0.081,
+      "speck_pos": 0.2728,
+      "speck_neg": 0.1918,
+      "clusters_pos": 54,
+      "clusters_neg": 49,
+      "bright": 0.2728,
+      "bright_neg": 0.1918,
+      "box_px": 120960,
+      "fails": []
+     },
+     {
+      "round": 1,
+      "d": 3000.0,
+      "setting": "spp16",
+      "t": 425.1,
+      "applied_wait_s": 0.0,
+      "door_shut": true,
+      "lit_state": "7|1|2|2",
+      "lights": {
+       "head": {
+        "switch": 1,
+        "applied": 1,
+        "blds": 78,
+        "lights": 263,
+        "torches": 86,
+        "casting": 24,
+        "cut": 0,
+        "out_mega": 0,
+        "shadow_m": 4500,
+        "mega": 0
+       },
+       "n": 1,
+       "casting": 1,
+       "torches": 1,
+       "draws": [
+        4500
+       ],
+       "out_mega": 0,
+       "methods": [
+        0
+       ],
+       "seen": true,
+       "hidden": 0,
+       "ok": true
+      },
+      "interior": {
+       "shown": true,
+       "why": 4
+      },
+      "blink_still": 2.5e-05,
+      "flicker_still": 0.8291,
+      "fps_still": 27.0,
+      "dark_state": "7|0|2|0",
+      "blink_still_dark": 4e-06,
+      "flicker_still_dark": 0.8417,
+      "blink_dark": 3e-05,
+      "flicker": 0.8237,
+      "flicker_dark": 0.839,
+      "sparkle_hf": 0.00862,
+      "sparkle_dark": 0.00469,
+      "blink": 1e-06,
+      "fps": 25.3,
+      "fps_dark": 26.5,
+      "luma": 6.0,
+      "luma_dark": 5.8,
+      "leak": 0.2,
+      "speck_secs": 0.01,
+      "speck": 0.086,
+      "speck_pos": 0.1992,
+      "speck_neg": 0.1133,
+      "clusters_pos": 45,
+      "clusters_neg": 19,
+      "bright": 0.1992,
+      "bright_neg": 0.1133,
+      "box_px": 120960,
+      "fails": []
+     }
+    ],
+    "clamp@30": [
+     {
+      "round": 0,
+      "d": 3000.0,
+      "setting": "clamp",
+      "t": 389.0,
+      "applied_wait_s": 0.0,
+      "door_shut": true,
+      "lit_state": "7|1|2|2",
+      "lights": {
+       "head": {
+        "switch": 1,
+        "applied": 1,
+        "blds": 78,
+        "lights": 263,
+        "torches": 86,
+        "casting": 24,
+        "cut": 0,
+        "out_mega": 0,
+        "shadow_m": 4500,
+        "mega": 0
+       },
+       "n": 1,
+       "casting": 1,
+       "torches": 1,
+       "draws": [
+        4500
+       ],
+       "out_mega": 0,
+       "methods": [
+        0
+       ],
+       "seen": true,
+       "hidden": 0,
+       "ok": true
+      },
+      "interior": {
+       "shown": true,
+       "why": 4
+      },
+      "blink_still": 7.1e-05,
+      "flicker_still": 0.8202,
+      "fps_still": 26.3,
+      "dark_state": "7|0|2|0",
+      "blink_still_dark": 0.000162,
+      "flicker_still_dark": 0.8178,
+      "blink_dark": 3.5e-05,
+      "flicker": 0.8326,
+      "flicker_dark": 0.8111,
+      "sparkle_hf": 0.00573,
+      "sparkle_dark": 0.0054,
+      "blink": 2.1e-05,
+      "fps": 26.3,
+      "fps_dark": 26.8,
+      "luma": 6.2,
+      "luma_dark": 6.0,
+      "leak": 0.2,
+      "speck_secs": 0.01,
+      "speck": 0.0909,
+      "speck_pos": 0.3977,
+      "speck_neg": 0.3067,
+      "clusters_pos": 67,
+      "clusters_neg": 66,
+      "bright": 0.3977,
+      "bright_neg": 0.3067,
+      "box_px": 120960,
+      "fails": []
+     },
+     {
+      "round": 1,
+      "d": 3000.0,
+      "setting": "clamp",
+      "t": 407.0,
+      "applied_wait_s": 0.0,
+      "door_shut": true,
+      "lit_state": "7|1|2|2",
+      "lights": {
+       "head": {
+        "switch": 1,
+        "applied": 1,
+        "blds": 78,
+        "lights": 263,
+        "torches": 86,
+        "casting": 24,
+        "cut": 0,
+        "out_mega": 0,
+        "shadow_m": 4500,
+        "mega": 0
+       },
+       "n": 1,
+       "casting": 1,
+       "torches": 1,
+       "draws": [
+        4500
+       ],
+       "out_mega": 0,
+       "methods": [
+        0
+       ],
+       "seen": true,
+       "hidden": 0,
+       "ok": true
+      },
+      "interior": {
+       "shown": true,
+       "why": 4
+      },
+      "blink_still": 0.000224,
+      "flicker_still": 0.8698,
+      "fps_still": 26.6,
+      "dark_state": "7|0|2|0",
+      "blink_still_dark": 0.0,
+      "flicker_still_dark": 0.791,
+      "blink_dark": 0.000329,
+      "flicker": 0.8293,
+      "flicker_dark": 0.849,
+      "sparkle_hf": 0.00559,
+      "sparkle_dark": 0.00582,
+      "blink": 1.2e-05,
+      "fps": 27.1,
+      "fps_dark": 26.4,
+      "luma": 6.1,
+      "luma_dark": 5.9,
+      "leak": 0.2,
+      "speck_secs": 0.01,
+      "speck": 0.0976,
+      "speck_pos": 0.1538,
+      "speck_neg": 0.0562,
+      "clusters_pos": 40,
+      "clusters_neg": 8,
+      "bright": 0.1538,
+      "bright_neg": 0.0562,
+      "box_px": 120960,
+      "fails": []
+     }
+    ]
+   },
+   "screen": [
+    {
+     "bld": 7,
+     "style": 0,
+     "kind": "store",
+     "store": 2,
+     "lights": 1,
+     "stands": [
+      20,
+      30
+     ]
+    }
+   ],
+   "failed": [
+    "fault30_shown"
+   ],
+   "defaults": {
+    "rd.Shimmer29": 1,
+    "rd.Shimmer29ShadowM": 4500.0,
+    "rd.Shimmer29Mega": 0,
+    "rd.ThatchFar27": 1,
+    "rd.TorchMega26": 1,
+    "rd.TorchShadow26": 1,
+    "rd.InteriorHide": 1,
+    "rd.TimeSpeed": 1.0
+   },
+   "extra_before": {
+    "r.MegaLights.NumSamplesPerPixel": 4.0,
+    "r.MegaLights.MaxShadingWeight": 20.0,
+    "r.MegaLights.MaxShadingWeightForHiddenLight": 5.0
+   },
+   "settings": {
+    "off": {
+     "rd.Shimmer29": 0,
+     "rd.Shimmer29Mega": -1,
+     "rd.Shimmer29ShadowM": 4500.0,
+     "r.MegaLights.NumSamplesPerPixel": 4.0,
+     "r.MegaLights.MaxShadingWeight": 20.0,
+     "r.MegaLights.MaxShadingWeightForHiddenLight": 5.0,
+     "mode": 1
+    },
+    "default": {
+     "rd.Shimmer29": 1,
+     "rd.Shimmer29Mega": 0,
+     "rd.Shimmer29ShadowM": 4500.0,
+     "r.MegaLights.NumSamplesPerPixel": 4.0,
+     "r.MegaLights.MaxShadingWeight": 20.0,
+     "r.MegaLights.MaxShadingWeightForHiddenLight": 5.0,
+     "mode": 0
+    },
+    "mega2": {
+     "rd.Shimmer29": 1,
+     "rd.Shimmer29Mega": 2,
+     "rd.Shimmer29ShadowM": 4500.0,
+     "r.MegaLights.NumSamplesPerPixel": 4.0,
+     "r.MegaLights.MaxShadingWeight": 20.0,
+     "r.MegaLights.MaxShadingWeightForHiddenLight": 5.0,
+     "mode": 2
+    },
+    "out": {
+     "rd.Shimmer29": 1,
+     "rd.Shimmer29Mega": -1,
+     "rd.Shimmer29ShadowM": 4500.0,
+     "r.MegaLights.NumSamplesPerPixel": 4.0,
+     "r.MegaLights.MaxShadingWeight": 20.0,
+     "r.MegaLights.MaxShadingWeightForHiddenLight": 5.0,
+     "mode": 1
+    },
+    "spp16": {
+     "rd.Shimmer29": 1,
+     "rd.Shimmer29Mega": 0,
+     "rd.Shimmer29ShadowM": 4500.0,
+     "r.MegaLights.NumSamplesPerPixel": 16,
+     "r.MegaLights.MaxShadingWeight": 20.0,
+     "r.MegaLights.MaxShadingWeightForHiddenLight": 5.0,
+     "mode": 0
+    },
+    "clamp": {
+     "rd.Shimmer29": 1,
+     "rd.Shimmer29Mega": 0,
+     "rd.Shimmer29ShadowM": 4500.0,
+     "r.MegaLights.MaxShadingWeight": 6,
+     "r.MegaLights.MaxShadingWeightForHiddenLight": 2,
+     "r.MegaLights.NumSamplesPerPixel": 4.0,
+     "mode": 0
+    }
+   },
+   "default_setting": "default",
+   "town_state": [
+    "0",
+    "Brokenspire",
+    "0",
+    "1"
+   ],
+   "rebuild": {
+    "tries": [
+     true
+    ],
+    "secs": 10.6
+   },
+   "head_on": {
+    "switch": 1,
+    "applied": 1,
+    "blds": 78,
+    "lights": 263,
+    "torches": 86,
+    "casting": 20,
+    "cut": 0,
+    "out_mega": 0,
+    "shadow_m": 4500,
+    "mega": 0
+   },
+   "lit_buildings": 78,
+   "lit_by_style": {
+    "0": 41,
+    "1": 10,
+    "2": 27
+   },
+   "view_search": {},
+   "view": {
+    "bld": 7,
+    "style": 0,
+    "kind": "store",
+    "store": 2,
+    "label": "store",
+    "lights": 1,
+    "wall_in": 16.7,
+    "wall_out": 18.5,
+    "storeys": 2,
+    "stands_found": 2,
+    "stands": {
+     "20": {
+      "cam": [
+       1950,
+       3820,
+       170
+      ],
+      "yaw": -90.0,
+      "lat": 0.0,
+      "roi": [
+       0.0497,
+       0.169,
+       0.9503,
+       0.6155
+      ],
+      "hit_s": 0.6
+     },
+     "30": {
+      "cam": [
+       1950,
+       4820,
+       170
+      ],
+      "yaw": -90.0,
+      "lat": 0.0,
+      "roi": [
+       0.1998,
+       0.2793,
+       0.8002,
+       0.577
+      ],
+      "hit_s": 0.6
+     }
+    }
+   },
+   "hour_end": 22.0,
+   "secs": 516.3,
+   "summary": {
+    "off@20": {
+     "leak": 1.1,
+     "speck": 0.58645,
+     "speck_pos": 0.5881,
+     "speck_neg": 0.00165,
+     "bright": 1.21185,
+     "fps": 23.5,
+     "fps_dark": 24.95,
+     "luma": 5.85,
+     "luma_dark": 4.75,
+     "sparkle_hf": 0.00373,
+     "sparkle_dark": 0.00405,
+     "blink": 0.0,
+     "blink_dark": 0.0,
+     "flicker": 0.83555,
+     "flicker_dark": 0.88435,
+     "blink_still": 0.0,
+     "blink_still_dark": 0.0,
+     "flicker_still": 0.97355,
+     "flicker_still_dark": 0.97905,
+     "fps_still": 23.8,
+     "leak_span": [
+      1.1,
+      1.1
+     ],
+     "speck_span": [
+      0.4778,
+      0.6951
+     ],
+     "fps_span": [
+      22.3,
+      24.7
+     ]
+    },
+    "default@20": {
+     "leak": 0.2,
+     "speck": 0.12455,
+     "speck_pos": 0.13405,
+     "speck_neg": 0.00955,
+     "bright": 0.35885,
+     "fps": 25.2,
+     "fps_dark": 25.1,
+     "luma": 4.95,
+     "luma_dark": 4.75,
+     "sparkle_hf": 0.00416,
+     "sparkle_dark": 0.00394,
+     "blink": 0.0,
+     "blink_dark": 0.0,
+     "flicker": 0.87225,
+     "flicker_dark": 0.8841,
+     "blink_still": 0.0,
+     "blink_still_dark": 0.0,
+     "flicker_still": 0.978,
+     "flicker_still_dark": 0.9793,
+     "fps_still": 23.3,
+     "leak_span": [
+      0.2,
+      0.2
+     ],
+     "speck_span": [
+      0.109,
+      0.1401
+     ],
+     "fps_span": [
+      24.6,
+      25.8
+     ]
+    },
+    "mega2@20": {
+     "leak": 0.2,
+     "speck": 0.13485,
+     "speck_pos": 0.1441,
+     "speck_neg": 0.0092,
+     "bright": 0.4091,
+     "fps": 21.85,
+     "fps_dark": 24.8,
+     "luma": 5.05,
+     "luma_dark": 4.85,
+     "sparkle_hf": 0.00383,
+     "sparkle_dark": 0.00365,
+     "blink": 0.0,
+     "blink_dark": 0.0,
+     "flicker": 0.8694,
+     "flicker_dark": 0.8826,
+     "blink_still": 0.0,
+     "blink_still_dark": 0.0,
+     "flicker_still": 0.97735,
+     "flicker_still_dark": 0.97915,
+     "fps_still": 20.8,
+     "leak_span": [
+      0.2,
+      0.2
+     ],
+     "speck_span": [
+      0.1309,
+      0.1388
+     ],
+     "fps_span": [
+      21.7,
+      22.0
+     ]
+    },
+    "out@20": {
+     "leak": 0.3,
+     "speck": 0.1291,
+     "speck_pos": 0.14045,
+     "speck_neg": 0.01135,
+     "bright": 0.5663,
+     "fps": 21.8,
+     "fps_dark": 24.6,
+     "luma": 5.2,
+     "luma_dark": 4.9,
+     "sparkle_hf": 0.00392,
+     "sparkle_dark": 0.00358,
+     "blink": 0.0,
+     "blink_dark": 0.0,
+     "flicker": 0.86645,
+     "flicker_dark": 0.8795,
+     "blink_still": 0.0,
+     "blink_still_dark": 0.0,
+     "flicker_still": 0.97735,
+     "flicker_still_dark": 0.9791,
+     "fps_still": 20.95,
+     "leak_span": [
+      0.3,
+      0.3
+     ],
+     "speck_span": [
+      0.1286,
+      0.1296
+     ],
+     "fps_span": [
+      21.7,
+      21.9
+     ]
+    },
+    "spp16@20": {
+     "leak": 0.3,
+     "speck": 0.1316,
+     "speck_pos": 0.1423,
+     "speck_neg": 0.01065,
+     "bright": 0.42455,
+     "fps": 24.85,
+     "fps_dark": 25.5,
+     "luma": 5.15,
+     "luma_dark": 4.85,
+     "sparkle_hf": 0.00411,
+     "sparkle_dark": 0.00412,
+     "blink": 0.0,
+     "blink_dark": 0.0,
+     "flicker": 0.87165,
+     "flicker_dark": 0.8821,
+     "blink_still": 0.0,
+     "blink_still_dark": 0.0,
+     "flicker_still": 0.97765,
+     "flicker_still_dark": 0.9794,
+     "fps_still": 25.8,
+     "leak_span": [
+      0.3,
+      0.3
+     ],
+     "speck_span": [
+      0.1185,
+      0.1447
+     ],
+     "fps_span": [
+      24.1,
+      25.6
+     ]
+    },
+    "clamp@20": {
+     "leak": 0.25,
+     "speck": 0.12765,
+     "speck_pos": 0.1359,
+     "speck_neg": 0.0082,
+     "bright": 0.3382,
+     "fps": 24.15,
+     "fps_dark": 24.9,
+     "luma": 5.1,
+     "luma_dark": 4.85,
+     "sparkle_hf": 0.00398,
+     "sparkle_dark": 0.00397,
+     "blink": 0.0,
+     "blink_dark": 0.0,
+     "flicker": 0.86805,
+     "flicker_dark": 0.88015,
+     "blink_still": 0.0,
+     "blink_still_dark": 0.0,
+     "flicker_still": 0.97775,
+     "flicker_still_dark": 0.97855,
+     "fps_still": 25.65,
+     "leak_span": [
+      0.2,
+      0.3
+     ],
+     "speck_span": [
+      0.0942,
+      0.1611
+     ],
+     "fps_span": [
+      22.9,
+      25.4
+     ]
+    },
+    "off@30": {
+     "leak": 0.85,
+     "speck": 0.41625,
+     "speck_pos": 0.6655,
+     "speck_neg": 0.24925,
+     "bright": 0.7825,
+     "fps": 26.85,
+     "fps_dark": 26.7,
+     "luma": 6.85,
+     "luma_dark": 6.0,
+     "sparkle_hf": 0.00699,
+     "sparkle_dark": 0.00549,
+     "blink": 0.00017,
+     "blink_dark": 7e-05,
+     "flicker": 0.83875,
+     "flicker_dark": 0.8308,
+     "blink_still": 0.00017,
+     "blink_still_dark": 4e-05,
+     "flicker_still": 0.8344,
+     "flicker_still_dark": 0.79035,
+     "fps_still": 26.6,
+     "leak_span": [
+      0.8,
+      0.9
+     ],
+     "speck_span": [
+      0.3447,
+      0.4878
+     ],
+     "fps_span": [
+      26.8,
+      26.9
+     ]
+    },
+    "default@30": {
+     "leak": 0.15,
+     "speck": 0.0988,
+     "speck_pos": 0.39145,
+     "speck_neg": 0.2927,
+     "bright": 0.4799,
+     "fps": 26.65,
+     "fps_dark": 26.85,
+     "luma": 6.2,
+     "luma_dark": 6.05,
+     "sparkle_hf": 0.00534,
+     "sparkle_dark": 0.00631,
+     "blink": 4e-05,
+     "blink_dark": 2e-05,
+     "flicker": 0.82045,
+     "flicker_dark": 0.81915,
+     "blink_still": 0.0,
+     "blink_still_dark": 7e-05,
+     "flicker_still": 0.81115,
+     "flicker_still_dark": 0.79,
+     "fps_still": 27.0,
+     "leak_span": [
+      0.1,
+      0.2
+     ],
+     "speck_span": [
+      0.0719,
+      0.1257
+     ],
+     "fps_span": [
+      26.6,
+      26.7
+     ]
+    },
+    "mega2@30": {
+     "leak": 0.15,
+     "speck": 0.0314,
+     "speck_pos": 0.36045,
+     "speck_neg": 0.32905,
+     "bright": 0.4464,
+     "fps": 22.8,
+     "fps_dark": 26.95,
+     "luma": 6.15,
+     "luma_dark": 6.0,
+     "sparkle_hf": 0.00472,
+     "sparkle_dark": 0.00558,
+     "blink": 8e-05,
+     "blink_dark": 6e-05,
+     "flicker": 0.8065,
+     "flicker_dark": 0.82785,
+     "blink_still": 0.00016,
+     "blink_still_dark": 3e-05,
+     "flicker_still": 0.8207,
+     "flicker_still_dark": 0.8183,
+     "fps_still": 22.2,
+     "leak_span": [
+      0.1,
+      0.2
+     ],
+     "speck_span": [
+      0.0074,
+      0.0554
+     ],
+     "fps_span": [
+      22.7,
+      22.9
+     ]
+    },
+    "out@30": {
+     "leak": 0.35,
+     "speck": 0.0236,
+     "speck_pos": 0.4084,
+     "speck_neg": 0.38485,
+     "bright": 0.7271,
+     "fps": 22.7,
+     "fps_dark": 26.7,
+     "luma": 6.3,
+     "luma_dark": 5.95,
+     "sparkle_hf": 0.00585,
+     "sparkle_dark": 0.00478,
+     "blink": 0.00014,
+     "blink_dark": 2e-05,
+     "flicker": 0.81755,
+     "flicker_dark": 0.838,
+     "blink_still": 1e-05,
+     "blink_still_dark": 7e-05,
+     "flicker_still": 0.80485,
+     "flicker_still_dark": 0.83355,
+     "fps_still": 22.65,
+     "leak_span": [
+      0.3,
+      0.4
+     ],
+     "speck_span": [
+      -0.0446,
+      0.0918
+     ],
+     "fps_span": [
+      22.7,
+      22.7
+     ]
+    },
+    "spp16@30": {
+     "leak": 0.15,
+     "speck": 0.0835,
+     "speck_pos": 0.236,
+     "speck_neg": 0.15255,
+     "bright": 0.236,
+     "fps": 25.8,
+     "fps_dark": 26.7,
+     "luma": 6.1,
+     "luma_dark": 5.95,
+     "sparkle_hf": 0.00762,
+     "sparkle_dark": 0.00487,
+     "blink": 3e-05,
+     "blink_dark": 2e-05,
+     "flicker": 0.8174,
+     "flicker_dark": 0.81215,
+     "blink_still": 0.00012,
+     "blink_still_dark": 1e-05,
+     "flicker_still": 0.84025,
+     "flicker_still_dark": 0.826,
+     "fps_still": 26.9,
+     "leak_span": [
+      0.1,
+      0.2
+     ],
+     "speck_span": [
+      0.081,
+      0.086
+     ],
+     "fps_span": [
+      25.3,
+      26.3
+     ]
+    },
+    "clamp@30": {
+     "leak": 0.2,
+     "speck": 0.09425,
+     "speck_pos": 0.27575,
+     "speck_neg": 0.18145,
+     "bright": 0.27575,
+     "fps": 26.7,
+     "fps_dark": 26.6,
+     "luma": 6.15,
+     "luma_dark": 5.95,
+     "sparkle_hf": 0.00566,
+     "sparkle_dark": 0.00561,
+     "blink": 2e-05,
+     "blink_dark": 0.00018,
+     "flicker": 0.83095,
+     "flicker_dark": 0.83005,
+     "blink_still": 0.00015,
+     "blink_still_dark": 8e-05,
+     "flicker_still": 0.845,
+     "flicker_still_dark": 0.8044,
+     "fps_still": 26.45,
+     "leak_span": [
+      0.2,
+      0.2
+     ],
+     "speck_span": [
+      0.0909,
+      0.0976
+     ],
+     "fps_span": [
+      26.3,
+      27.1
+     ]
+    }
+   },
+   "judge": {
+    "20": {
+     "fault": true,
+     "off_leak": 1.1,
+     "off_speck": 0.58645,
+     "off_leak_span": [
+      1.1,
+      1.1
+     ],
+     "off_speck_span": [
+      0.4778,
+      0.6951
+     ],
+     "fix": {
+      "default": true,
+      "mega2": true,
+      "out": true,
+      "spp16": true,
+      "clamp": true
+     },
+     "limits": {
+      "leak": 0.55,
+      "speck": 0.2932
+     }
+    },
+    "30": {
+     "fault": true,
+     "off_leak": 0.85,
+     "off_speck": 0.41625,
+     "off_leak_span": [
+      0.8,
+      0.9
+     ],
+     "off_speck_span": [
+      0.3447,
+      0.4878
+     ],
+     "fix": {
+      "default": true,
+      "mega2": true,
+      "out": true,
+      "spp16": true,
+      "clamp": true
+     },
+     "limits": {
+      "leak": 0.425,
+      "speck": 0.2081
+     }
+    }
+   },
+   "fault_shown": true,
+   "cost": {
+    "off": {
+     "fps": 25.17,
+     "ratio": 1.0,
+     "by_d": {
+      "20": 23.5,
+      "30": 26.85
+     },
+     "fixes": false
+    },
+    "default": {
+     "fps": 25.93,
+     "ratio": 1.03,
+     "by_d": {
+      "20": 25.2,
+      "30": 26.65
+     },
+     "fixes": true
+    },
+    "mega2": {
+     "fps": 22.33,
+     "ratio": 0.887,
+     "by_d": {
+      "20": 21.85,
+      "30": 22.8
+     },
+     "fixes": true
+    },
+    "out": {
+     "fps": 22.25,
+     "ratio": 0.884,
+     "by_d": {
+      "20": 21.8,
+      "30": 22.7
+     },
+     "fixes": true
+    },
+    "spp16": {
+     "fps": 25.32,
+     "ratio": 1.006,
+     "by_d": {
+      "20": 24.85,
+      "30": 25.8
+     },
+     "fixes": true
+    },
+    "clamp": {
+     "fps": 25.42,
+     "ratio": 1.01,
+     "by_d": {
+      "20": 24.15,
+      "30": 26.7
+     },
+     "fixes": true
+    }
+   },
+   "choice": {
+    "setting": "default",
+    "cvars": {
+     "rd.Shimmer29": 1,
+     "rd.Shimmer29Mega": 0,
+     "rd.Shimmer29ShadowM": 4500.0,
+     "r.MegaLights.NumSamplesPerPixel": 4.0,
+     "r.MegaLights.MaxShadingWeight": 20.0,
+     "r.MegaLights.MaxShadingWeightForHiddenLight": 5.0,
+     "mode": 0
+    },
+    "fps": 25.93,
+    "off_fps": 25.17,
+    "ratio": 1.03,
+    "fixing": [
+     "default",
+     "clamp",
+     "spp16",
+     "mega2",
+     "out"
+    ]
+   },
+   "fix_cheap": true,
+   "fix_cheap_setting": "default",
+   "default_fixes": true,
+   "not_applied": [],
+   "judge30": {
+    "20": {
+     "off": {
+      "pan": 0.0,
+      "still": 0.0,
+      "leak": 1.1,
+      "speck": 0.58645,
+      "fps": 23.5
+     },
+     "default": {
+      "pan": 0.0,
+      "still": 0.0,
+      "leak": 0.2,
+      "speck": 0.12455,
+      "fps": 25.2
+     },
+     "mega2": {
+      "pan": 0.0,
+      "still": 0.0,
+      "leak": 0.2,
+      "speck": 0.13485,
+      "fps": 21.85
+     },
+     "out": {
+      "pan": 0.0,
+      "still": 0.0,
+      "leak": 0.3,
+      "speck": 0.1291,
+      "fps": 21.8
+     },
+     "spp16": {
+      "pan": 0.0,
+      "still": 0.0,
+      "leak": 0.3,
+      "speck": 0.1316,
+      "fps": 24.85
+     },
+     "clamp": {
+      "pan": 0.0,
+      "still": 0.0,
+      "leak": 0.25,
+      "speck": 0.12765,
+      "fps": 24.15
+     }
+    },
+    "30": {
+     "off": {
+      "pan": 0.0001,
+      "still": 0.00013,
+      "leak": 0.85,
+      "speck": 0.41625,
+      "fps": 26.85
+     },
+     "default": {
+      "pan": 2e-05,
+      "still": -7e-05,
+      "leak": 0.15,
+      "speck": 0.0988,
+      "fps": 26.65
+     },
+     "mega2": {
+      "pan": 2e-05,
+      "still": 0.00013,
+      "leak": 0.15,
+      "speck": 0.0314,
+      "fps": 22.8
+     },
+     "out": {
+      "pan": 0.00012,
+      "still": -6e-05,
+      "leak": 0.35,
+      "speck": 0.0236,
+      "fps": 22.7
+     },
+     "spp16": {
+      "pan": 1e-05,
+      "still": 0.00011,
+      "leak": 0.15,
+      "speck": 0.0835,
+      "fps": 25.8
+     },
+     "clamp": {
+      "pan": -0.00016,
+      "still": 7e-05,
+      "leak": 0.2,
+      "speck": 0.09425,
+      "fps": 26.7
+     }
+    }
+   },
+   "fault30_at": [],
+   "fault30_shown": "NOT SHOWN: the defaults' blink over the lit wall within 2e-05 of list 27's rule at every distance",
+   "fixes30": {},
+   "choice30": null
+  }
+ ],
+ "windows_hidden": "claude_ue5 - Unreal Editor, Message Log",
+ "square_dyn_res_found": 1,
+ "shots": [
+  "bs_s30a_shimmer30_20_0_off_lit_first.png",
+  "bs_s30a_shimmer30_20_0_off_dark_first.png",
+  "bs_s30a_shimmer30_20_0_default_lit_first.png",
+  "bs_s30a_shimmer30_20_0_default_dark_first.png",
+  "bs_s30a_shimmer30_20_0_mega2_lit_first.png",
+  "bs_s30a_shimmer30_20_0_mega2_dark_first.png",
+  "bs_s30a_shimmer30_20_0_out_lit_first.png",
+  "bs_s30a_shimmer30_20_0_out_dark_first.png",
+  "bs_s30a_shimmer30_20_0_spp16_lit_first.png",
+  "bs_s30a_shimmer30_20_0_spp16_dark_first.png",
+  "bs_s30a_shimmer30_20_0_clamp_lit_first.png",
+  "bs_s30a_shimmer30_20_0_clamp_dark_first.png",
+  "bs_s30a_shimmer30_30_0_off_lit_first.png",
+  "bs_s30a_shimmer30_30_0_off_dark_first.png",
+  "bs_s30a_shimmer30_30_0_default_lit_first.png",
+  "bs_s30a_shimmer30_30_0_default_dark_first.png",
+  "bs_s30a_shimmer30_30_0_mega2_lit_first.png",
+  "bs_s30a_shimmer30_30_0_mega2_dark_first.png",
+  "bs_s30a_shimmer30_30_0_out_lit_first.png",
+  "bs_s30a_shimmer30_30_0_out_dark_first.png",
+  "bs_s30a_shimmer30_30_0_spp16_lit_first.png",
+  "bs_s30a_shimmer30_30_0_spp16_dark_first.png",
+  "bs_s30a_shimmer30_30_0_clamp_lit_first.png",
+  "bs_s30a_shimmer30_30_0_clamp_dark_first.png"
+ ],
+ "error": null,
+ "saves_put_back": 1,
+ "windows_shown_again": 2
+}
