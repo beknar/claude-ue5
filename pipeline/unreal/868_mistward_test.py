@@ -12881,6 +12881,133 @@ def step_bluntclips29():
 STEPS.update({"bluntclips29": step_bluntclips29})
 
 
+WL30_OLD = "/Game/JRPG/DarkCasterAnims/AS_DarkCaster_Slash"
+WL30_NEW = "/Game/RandomDungeon/List30/Anims/DarkCaster/"
+
+
+def step_warlock30():
+    """the list of 2026-12-19, PR 13 (981 warlock): the Warlock swings the Warrior's own sword slashes. On the map played:
+    - data: none of her weapons (start, locked, later, the level's, the items' fits) on her old slashes (AS_DarkCaster_Slash*); her Sword
+      on the three retargeted clips (List30/Anims/DarkCaster) with the Warrior's Sword's hit times; a two-handed fit (the Plate Knight's
+      Sword) on the Warrior's two-handed slash where the Warrior has one;
+    - play: the Warrior, then the Warlock, draws her Sword and swings three times (start_attack_with); every tick of each clip, the
+      blade's tip (the mesh's frame in weapon_frames.json: the origin plus the blade along x) in her frame: its reach forward of her and
+      the montage position of its fastest move; her right palm within 3 cm of the blade's line;
+    - each of her three clips played, each one's reach within 10 % of the Warrior's same clip and its fastest move within 10 % of the
+      clip's length of the Warrior's;
+    - pictures at each clip's hit time from her side (time held at 0.02): mw_<TAG>_warlock30_<hero>_<n>_side.
+    Put back in a finally: the time dilation 1, quiet off"""
+    res = {"heroes": {}, "data": {}}; APE = unreal.AnimPoseExtensions; SP = unreal.AnimPoseSpaces.WORLD
+    frames = json.load(open(os.path.join(SA, "random_dungeon_magic5", "weapon_frames.json"), encoding="utf-8"))["weapons"]
+    by_mesh = {v["mesh"]: v for v in frames.values()}
+    def widx(g, n): return next((k for k, d in enumerate(g.get_editor_property("weapons")) if str(d.name) == n), -1)
+    def old(wd): return any(a and a.get_path_name().startswith(WL30_OLD) for a in wd.attacks)
+    try:
+        g = G["gen"]; D = res["data"]
+        hs = {str(h.name): h for h in g.get_editor_property("heroes")}
+        wl, wr = hs.get("Warlock"), hs.get("Warrior")
+        D["heroes"] = bool(wl and wr)
+        if wl and wr:
+            D["old_left"] = sum(1 for p_ in ("weapons", "locked_weapons", "later_weapons") for wd in wl.get_editor_property(p_) if old(wd))
+            D["old_left"] += sum(1 for wd in g.get_editor_property("weapons") if old(wd))
+            fits_old = 0; two = {}
+            for it in g.get_editor_property("items"):
+                for f in it.weapon_fits:
+                    if str(f.hero) != "Warlock": continue
+                    if old(f.weapon): fits_old += 1
+                    if "Plate Knight" in str(it.name): two[str(it.name)] = [a.get_name() for a in f.weapon.attacks]
+            D["fits_old_left"] = fits_old; D["plate_knight"] = two
+            ws = next((x for x in wl.get_editor_property("weapons") if str(x.name) == "Sword"), None)
+            rs = next((x for x in wr.get_editor_property("weapons") if any("Attack_01" in (a.get_name() if a else "") for a in x.attacks)), None)
+            D["sword"] = [a.get_path_name() for a in ws.attacks] if ws else None
+            D["sword_new"] = bool(ws) and len(ws.attacks) == 3 and all(a.get_path_name().startswith(WL30_NEW) for a in ws.attacks)
+            D["hit_times"] = [[round(float(x), 3) for x in ws.hit_times] if ws else None, [round(float(x), 3) for x in rs.hit_times] if rs else None]
+            D["hit_times_same"] = bool(ws and rs) and D["hit_times"][0] == D["hit_times"][1]
+            D["two_handed_ok"] = all(len(v) == 1 and v[0].startswith("AS_Warrior3_Slash") for v in two.values())
+        for hero in ("Warrior", "Warlock"):
+            H = res["heroes"].setdefault(hero, {"swings": []})
+            try: c = yield from restart(hero)
+            except Exception as e_: H["error"] = f"restart: {e_}"; continue
+            g = G["gen"]; quiet(True)
+            if str(g.get_editor_property("current_hero")) != hero: H["error"] = "not on the map"; continue
+            body = G["pawn"].get_editor_property("mesh"); ai = body.get_anim_instance()
+            skel = body.get_editor_property("skeletal_mesh_asset").get_editor_property("skeleton"); ref = APE.get_reference_pose(skel)
+            h_ = APE.get_bone_pose(ref, "hand_r", SP); lo = APE.get_bone_pose(ref, "lowerarm_r", SP)
+            palm_local = h_.inverse_transform_location(h_.translation + (h_.translation - lo.translation).normal() * 6.5 + V(0, 0, -2.5))
+            wi = widx(g, "Sword")
+            if wi < 0: H["error"] = "no Sword"; continue
+            wd = g.get_editor_property("weapons")[wi]; atk = list(wd.attacks); hits = [float(x) for x in wd.hit_times]
+            H["attacks"] = [a.get_name() for a in atk]
+            lens = {round(a.get_play_length(), 2): k for k, a in enumerate(atk)}
+            c.select_weapon(wi); yield from rwait(0.8)
+            wm = c.get_weapon_mesh(); fr = by_mesh.get(wm.get_editor_property("static_mesh").get_path_name().split(".")[0]) if wm else None
+            if not fr: H["error"] = "no drawn mesh or no frame for it"; continue
+            H["mesh"] = fr["mesh"]; reach_len = fr["blade_len"] + fr["grip_from_guard"]
+            for k in range(3):
+                sw = {"reach": 0.0, "fast": [0.0, None], "palm_r": 0.0, "ticks": 0}
+                t0 = time.time(); c.start_attack_with(wi); clip = None; mt = None; prev = None; shot_done = False
+                while time.time() - t0 < 6.0:
+                    yield
+                    m_ = ai.get_current_active_montage() if ai else None
+                    if m_ is None:
+                        if mt is not None and not c.is_attacking(): break
+                        continue
+                    mt = m_
+                    if clip is None:
+                        L_ = m_.get_play_length(); near = min(lens, key=lambda l_: abs(l_ - L_))
+                        clip = lens[near] if abs(near - L_) < 0.03 else None
+                    pos = ai.montage_get_position(m_)
+                    at = G["pawn"].get_actor_transform()
+                    wt = wm.get_world_transform(); o = wt.transform_location(V(*fr["origin"])); x = wt.transform_direction(V(*fr["x"])).normal()
+                    tip = at.inverse_transform_location(o + x * reach_len)
+                    sw["reach"] = max(sw["reach"], round(tip.x, 1))
+                    if prev is not None and pos > prev[0]:
+                        v_ = (tip - prev[1]).length() / max(1e-3, pos - prev[0])
+                        if v_ > sw["fast"][0]: sw["fast"] = [round(v_, 1), round(pos, 3)]
+                    prev = (pos, tip)
+                    bt = body.get_socket_transform("hand_r", unreal.RelativeTransformSpace.RTS_WORLD)
+                    d = bt.transform_location(palm_local) - o; sw["palm_r"] = max(sw["palm_r"], round((d - x * d.dot(x)).length(), 2))
+                    sw["ticks"] += 1
+                    if clip is not None and clip < len(hits) and not shot_done and pos >= hits[clip]:
+                        GS.set_global_time_dilation(G["w"], 0.02); yw = G["pawn"].get_actor_rotation().yaw
+                        G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-8, yaw=yw + 90.0)); yield from rwait(0.6)
+                        shot(f"warlock30_{hero}_{clip}_side", "1280x720"); yield from rwait(0.7)
+                        G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-12, yaw=yw))
+                        GS.set_global_time_dilation(G["w"], 1.0); shot_done = True; prev = None
+                sw["clip"] = clip; sw["played"] = mt is not None; sw["length"] = round(atk[clip].get_play_length(), 3) if clip is not None else None
+                H["swings"].append(sw); yield from rwait(0.4)
+            quiet(False)
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-700:]
+    finally:
+        try: GS.set_global_time_dilation(G["w"], 1.0)
+        except Exception: pass
+        quiet(False)
+    D = res["data"]
+    def by_clip(h): return {s_["clip"]: s_ for s_ in res["heroes"].get(h, {}).get("swings", []) if s_.get("clip") is not None}
+    a, b = by_clip("Warrior"), by_clip("Warlock"); cmp = {}
+    for k in range(3):
+        if k in a and k in b:
+            ra, rb = a[k]["reach"], b[k]["reach"]; L = b[k]["length"] or 1.0
+            fa, fb = a[k]["fast"][1], b[k]["fast"][1]
+            cmp[k] = {"reach": [ra, rb], "reach_ratio": round(rb / ra, 3) if ra > 0 else None, "fast": [fa, fb],
+                      "fast_off_share": round(abs(fa - fb) / L, 3) if fa is not None and fb is not None else None}
+    res["compare"] = cmp
+    conds = {"no_error": "error" not in res and not any(v.get("error") for v in res["heroes"].values()),
+             "data_none_old": D.get("old_left") == 0 and D.get("fits_old_left") == 0, "data_sword_new": D.get("sword_new") is True,
+             "data_hit_times": D.get("hit_times_same") is True, "data_two_handed": D.get("two_handed_ok") is True,
+             "warlock_three_clips": sorted(b) == [0, 1, 2] and all(s_["played"] and s_["ticks"] > 3 for s_ in b.values()),
+             "warlock_palm": bool(b) and max(s_["palm_r"] for s_ in b.values()) <= 3.0,
+             "reach_10pc": len(cmp) == 3 and all(v["reach_ratio"] is not None and abs(v["reach_ratio"] - 1.0) <= 0.10 for v in cmp.values()),
+             "timing_10pc": len(cmp) == 3 and all(v["fast_off_share"] is not None and v["fast_off_share"] <= 0.10 for v in cmp.values())}
+    res["failed"] = [k for k, v in conds.items() if v is not True]
+    step_result("warlock30", not res["failed"], **res)
+
+
+STEPS.update({"warlock30": step_warlock30})
+
+
 # ======================================================================================== the list of 2026-12-17, PR 15: resistances
 R29_TYPES = ["Slash", "Pierce", "Blunt", "Fire", "Cold", "Lightning", "Wind", "Shadow", "Necrotic", "Radiant", "Force", "Psychic"]
 R29_PHYS = ["Slash", "Pierce", "Blunt"]
