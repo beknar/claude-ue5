@@ -51,12 +51,15 @@ try {
     await sleep(250);
   }
   for (const j of J.jobs) {
-    const r = await evaluate(`__heroview.shoot(${JSON.stringify(j)})`);
-    if (r && r.error) { out.push({ ...j, error: r.error }); continue; }
-    await sleep(120);
-    const pic = await send('Page.captureScreenshot', { format: 'png' });
-    writeFileSync(j.out, Buffer.from(pic.data, 'base64'));
-    out.push({ ...j, ...r });
+    // (a job that fails (a timeout, a page error) is recorded and the next one taken: one failure stopped every shot after it)
+    try {
+      const r = await evaluate(`__heroview.shoot(${JSON.stringify(j)})`);
+      if (r && r.error) { out.push({ ...j, error: r.error }); continue; }
+      await sleep(120);
+      const pic = await send('Page.captureScreenshot', { format: 'png' });
+      writeFileSync(j.out, Buffer.from(pic.data, 'base64'));
+      out.push({ ...j, ...r });
+    } catch (e) { out.push({ ...j, error: String(e) }); }
   }
 } catch (e) { out.push({ error: String(e) }); }
 finally {

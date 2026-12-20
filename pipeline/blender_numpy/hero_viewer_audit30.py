@@ -36,7 +36,8 @@ def judge(R):
     R["baseline"] = {k: round(v, 2) for k, v in base.items()}
     def fails(r):
         return {k: v for k, v in M.failing(r).items() if k == "grip" or v[1] > base.get(k, 0.0) + MARGIN.get(k, 0.0)}
-    R["failing"] = {n: fails(r) for n, r in R["clips"].items() if fails(r)}
+    R["failing"] = {n: fails(r) for n, r in R["clips"].items() if fails(r) and not r.get("baseline_only")}
+    R["baseline_missing"] = not base
 
 
 if A.rejudge:
@@ -75,7 +76,7 @@ if A.shots:
             t = v[2] if k != "grip" else R["clips"][name]["length"] / 2
             for view in A.views.split(","):
                 safe = "".join(ch if ch.isalnum() or ch in "-_" else "_" for ch in name)
-                jobs.append({"hero": h, "clip": name, "t": t, "view": view, "measure": k,
+                jobs.append({"hero": h, "clip": R["clips"][name].get("asset", name), "t": t, "view": view, "measure": k,
                              "weapon": R["clips"][name].get("weapon"),
                              "out": os.path.abspath(os.path.join(A.shots, f"{h}_{safe}_{k}_{view}.png"))})
     jobs = jobs[:A.max_shots]

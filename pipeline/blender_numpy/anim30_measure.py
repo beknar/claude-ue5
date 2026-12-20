@@ -21,6 +21,7 @@ glbs and their fits in weapons.json), at every 1/30 s, as the page poses them:
 
 numpy only: importable from Blender's Python as well (the solvers take the same measures).
 python anim30_measure.py <export dir> <hero> [--clips part,part] [--json out.json]"""
+import re
 import json, math, os, struct, sys
 import numpy as np
 
@@ -99,20 +100,32 @@ class Body:
         self.index = {nd.get("name"): i for i, nd in enumerate(self.nodes) if nd.get("name")}
         self.rest = {i: (np.array(nd.get("translation", [0, 0, 0]), float), np.array(nd.get("rotation", [0, 0, 0, 1]), float),
                          np.array(nd.get("scale", [1, 1, 1]), float)) for i, nd in enumerate(self.nodes)}
-        sk = J["skins"][0]
-        self.joints = sk["joints"]
-        self.ibm = acc(J, B, sk["inverseBindMatrices"]).reshape(-1, 4, 4).transpose(0, 2, 1)
+        # (every skin's joints in one list, each skinned node's primitives read with its own skin's offset; a primitive with no
+        #  joints (a rigid part) is left out, and the influences are padded to the widest primitive's)
+        self.joints, ibm, joff = [], [], []
+        for sk in J.get("skins", []):
+            joff.append(len(self.joints)); self.joints += sk["joints"]
+            ibm.append(acc(J, B, sk["inverseBindMatrices"]).reshape(-1, 4, 4).transpose(0, 2, 1))
+        self.ibm = np.concatenate(ibm)
         P, Jn, W, F = [], [], [], []
-        base = 0
-        for m in J["meshes"]:
-            for p in m["primitives"]:
+        base, skipped = 0, 0
+        for nd in self.nodes:
+            if "mesh" not in nd: continue
+            if "skin" not in nd: skipped += 1; continue
+            off = joff[nd["skin"]]
+            for p in J["meshes"][nd["mesh"]]["primitives"]:
                 a = p["attributes"]
+                jj = [acc(J, B, a[k]).astype(np.int64) for k in sorted(a) if k.startswith("JOINTS_")]
+                ww = [acc(J, B, a[k]).astype(np.float64) for k in sorted(a) if k.startswith("WEIGHTS_")]
+                if not jj or len(jj) != len(ww): skipped += 1; continue
                 P.append(acc(J, B, a["POSITION"]))
                 if "indices" in p: F.append(acc(J, B, p["indices"]).reshape(-1, 3).astype(np.int64) + base)
                 base += len(P[-1])
-                jj = [acc(J, B, a[k]).astype(np.int64) for k in sorted(a) if k.startswith("JOINTS_")]
-                ww = [acc(J, B, a[k]).astype(np.float64) for k in sorted(a) if k.startswith("WEIGHTS_")]
-                Jn.append(np.concatenate(jj, 1)); W.append(np.concatenate(ww, 1))
+                Jn.append(np.concatenate(jj, 1) + off); W.append(np.concatenate(ww, 1))
+        self.skipped_parts = skipped
+        width = max(j.shape[1] for j in Jn)
+        Jn = [np.pad(j, ((0, 0), (0, width - j.shape[1]))) for j in Jn]
+        W = [np.pad(w, ((0, 0), (0, width - w.shape[1]))) for w in W]
         self.P = np.concatenate(P).astype(np.float64)
         self.F = np.concatenate(F) if F else np.zeros((0, 3), np.int64)
         self.Jn = np.concatenate(Jn)
@@ -266,8 +279,16 @@ class Body:
         for s in "lr":
             if f"foot_{s}" in self.index and f"ball_{s}" in self.index:
                 f += self.pos(W, f"ball_{s}") - self.pos(W, f"foot_{s}")
+        if np.linalg.norm(f) < 1e-6:
+            for s in "lr":
+                for t in (f"toes_{s}", f"toe_{s}", f"ball_{s}_end"):
+                    if f"foot_{s}" in self.index and t in self.index:
+                        f += self.pos(W, t) - self.pos(W, f"foot_{s}"); break
         f[1] = 0
-        return f / max(np.linalg.norm(f), 1e-9)
+        if np.linalg.norm(f) < 1e-6:
+            self.front_guessed = True
+            return np.array([0.0, 0.0, 1.0])
+        return f / np.linalg.norm(f)
 
 
 class Clip:
@@ -413,8 +434,14 @@ def grip_measure(Wm, palm, prof):
     inv = np.linalg.inv(Wm)
     p = (inv @ np.r_[palm, 1])[:3]
     hp = float((p - c) @ u)
-    s = np.abs(h - hp) < 0.03
-    width = float(2 * np.percentile(r[s], 90)) * 100 if s.sum() > 3 else 0.0
+    # (the mesh's units times the fit's scale: along the haft, and across it)
+    A = Wm[:3, :3]
+    su = float(np.linalg.norm(A @ u))
+    v = np.cross(u, [1.0, 0.0, 0.0] if abs(u[0]) < 0.9 else [0.0, 1.0, 0.0]); v /= np.linalg.norm(v)
+    w = np.cross(u, v)
+    sr = 0.5 * float(np.linalg.norm(A @ v) + np.linalg.norm(A @ w))
+    s = np.abs(h - hp) * su < 0.03
+    width = float(2 * np.percentile(r[s], 90)) * sr * 100 if s.sum() > 3 else 0.0
     frac = (hi - hp) / (hi - lo) if head_hi else (hp - lo) / (hi - lo)
     return width, float(frac)
 
@@ -497,7 +524,8 @@ def audit_hero(export, hero, parts=(), fps=30, say=print):
     out = {}
     wcache = {}
     for c in meta["clips"]:
-        if parts and not any(p in c["name"].lower() for p in parts): continue
+        base_clip = bool(re.search(r"(^|_)(idle|walk|run)$", c["name"].lower())) and not re.search(r"rider|swim", c["name"].lower())
+        if parts and not any(p in c["name"].lower() for p in parts) and not base_clip: continue
         p = os.path.join(d, "clips", c.get("file", c["name"]) + ".glb")
         if not os.path.exists(p): continue
         clip = Clip(body, p, c.get("root_lock", False))
@@ -515,15 +543,17 @@ def audit_hero(export, hero, parts=(), fps=30, say=print):
                     k in (str(w.get("type", "")) + " " + w["name"]).lower() for k in ("mace", "maul", "hammer", "club", "flail", "staff"))
                 break
         r = audit_clip(body, clip, wp, fps)
-        r["asset"] = c["asset"]
+        r["asset"] = c["asset"]; r["name"] = c["name"]
+        if parts and not any(p in c["name"].lower() for p in parts): r["baseline_only"] = True
         if wp:
             r["weapon"] = wp_name
             if r.get("grip") is not None: r["grip"]["blunt"] = wp_blunt
-        out[c["name"]] = r
+        out[c.get("file", c["name"])] = r
         bad = failing(r)
         say(f"  {c['name']:52s} {r['length']:6.2f}s " + (" ".join(f"{k}={v[0]}f/{v[1]}@{v[2]}" for k, v in bad.items()) or "ok")
             + (f" grip={r['grip']}" if r.get("grip") else ""))
-    return {"hero": hero, "influences": body.influences, "clips": out}
+    if getattr(body, "front_guessed", False): say(f"{hero}: no ball or toe bones: her front taken as the export's +Z")
+    return {"hero": hero, "influences": body.influences, "skipped_parts": body.skipped_parts, "clips": out}
 
 
 def failing(r):

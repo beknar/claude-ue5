@@ -501,11 +501,17 @@ state.view = (v, dist) => {
 state.shoot = async o => {
   if (o.hero && (!META || META.id !== o.hero)) { pickHero(o.hero); const t0 = performance.now();
     while ((!state.ready || state.hero !== o.hero) && !state.error && performance.now() - t0 < 120000) await new Promise(r => setTimeout(r, 50)); }
-  if (!state.ready) return { error: state.error || 'not ready' };
+  if (!state.ready || state.hero !== o.hero) return { error: state.error || ('not ready: ' + o.hero) };
   const short = a => a.split('/').pop().split('.')[0];      // (922's export names a clip by its asset)
   const ci = list.findIndex(c => c.name === o.clip || c.asset === o.clip || short(c.asset) === o.clip); if (ci < 0) return { error: 'no clip ' + o.clip };
   setPaused(true); play(ci);
-  if (o.weapon !== undefined) { const wi = META.weapons.findIndex(w => w.name === o.weapon && w.mesh); await hold(wi < 0 ? '' : wi); }
+  if (o.weapon !== undefined && o.weapon !== null) {
+    // (play() starts its own hold of the clip's weapon without waiting: wait for the asked one to be in her hand)
+    const wi = META.weapons.findIndex(w => w.name === o.weapon && w.mesh); await hold(wi < 0 ? '' : wi);
+    const want = wi < 0 ? null : META.weapons[wi].name, t0 = performance.now();
+    while (state.weapon !== want && !state.error && performance.now() - t0 < 60000) await new Promise(r => setTimeout(r, 50));
+    if (state.weapon !== want) return { error: 'weapon not held: ' + o.weapon };
+  }
   T = Math.min(Math.max(0, +o.t || 0), dur() - 1e-4); pose(); state.view(o.view, o.dist);
   for (const el of document.querySelectorAll('body > div')) el.style.visibility = o.panels ? '' : 'hidden';
   await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));

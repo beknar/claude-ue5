@@ -356,7 +356,9 @@ for hero, rig in HERO_RIG.items():
         # (--clips: the earlier export's other clips kept in her list, the new ones in their places)
         old = json.load(open(os.path.join(d, "clips.json"), encoding="utf-8"))
         new_files = {c["file"] for c in clips}
-        clips = [c for c in old.get("clips", []) if c["file"] not in new_files] + clips
+        # (every old line a part names is dropped, as its file was: a clip that failed now or is gone is not listed without a file)
+        clips = [c for c in old.get("clips", []) if c["file"] not in new_files
+                 and not any(p in c["file"].lower() or p in c["name"].lower() for p in CLIPS)] + clips
         cooked_only = old.get("cooked_only", cooked_only)
     json.dump({"hero": hero, "rig": rig, "mesh": mesh.get_path_name(), "cooked_only": cooked_only, "clips": clips},
               open(os.path.join(d, "clips.json"), "w"), indent=1)
