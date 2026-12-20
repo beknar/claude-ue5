@@ -18261,6 +18261,8 @@ def step_sway30():
             p1, p0 = pl.get("phase_1", {}), pl.get("phase_0", {})
             conds[f"{b_}_phase_set"] = p1.get("phase30") == 1.0 and p0.get("phase30") == 0.0
             conds[f"{b_}_crowns"] = pl.get("crowns", 0) >= 8
+            # (PR #312's review: a phase whose pictures were lost has no parts, and every sway condition below was skipped)
+            conds[f"{b_}_pictures"] = "error" not in p1 and "error" not in p0 and any(p1.get(pt, {}).get("crowns", 0) >= 4 for pt in ("ours", "driven"))
             for part in ("ours", "driven"):
                 q1, q0 = p1.get(part, {}), p0.get(part, {})
                 if q1.get("crowns", 0) < 4: continue
