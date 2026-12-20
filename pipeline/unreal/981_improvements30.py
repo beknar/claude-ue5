@@ -18,7 +18,8 @@
          solved again on their bodies (anim30_fix.py's GLB pass, then tripo_build.py into SourceArt/list30/rogue30/<tag>/, its record
          SourceArt/list30/rogue30_solve.json) copied into their clips in place (/Game/JRPG/<tag>Anims/AS_<tag>_<clip>; the Rogue's W5_Bow
          also /Game/RandomDungeon/Magic5/Anims/Rogue/AS_Rogue_W5_Bow).
-  warlock (PR 13) the Warrior's sword attacks (the Weapon_Shield_Animations pack's Attack_01 / 03 / 08) and her two-handed slash
+  warlock (PR 13) the Warrior's sword attacks (her own Warrior3 copies of the Weapon_Shield_Animations pack's Attack_01 / 03 / 08:
+           the pack keeps only Attack_01 in Content) and her two-handed slash
          (AS_Warrior3_Slash) retargeted onto the Warlock (hero_rigs.retarget_onto_heroes, only her: /Game/RandomDungeon/List30/Anims/
          DarkCaster/<clip>_DarkCaster); on every map of the game, level 5 and the hero menu's, every Warlock weapon on her own
          AS_DarkCaster_Slash1-3 (her start, locked and later weapons, the level's, the items' fits) on them, with the Warrior's like's
@@ -244,17 +245,12 @@ def part_rogue():
 WL_MAPS = ["brokenspire", "mistward_castle", "vel_morrath", "war_engine", "sewers", "kethrys_spire", "heaven_fortress", "caves", "martial_arts",
            "random_dungeonmagic_level5", "mistward_castle_select"]
 WL_ANIMS = "/Game/RandomDungeon/List30/Anims"; WL_RIGS = "/Game/RandomDungeon/List30/Rigs"
-WL_PACK = "Weapon_Shield_Animations"; WL_ATTACKS = ["Anim_Weapon_Shield_Attack_01", "Anim_Weapon_Shield_Attack_03", "Anim_Weapon_Shield_Attack_08"]
+# (the clips the Warrior's Sword plays: her own copies, the exact swings; the pack's Attack_03 and _08 are not in Content)
+WL_W3 = "/Game/RandomDungeon/Magic5/Anims/Warrior3"
+WL_ATTACKS = [f"{WL_W3}/Anim_Weapon_Shield_Attack_{k}_Warrior3" for k in ("01", "03", "08")]
 WL_SLASH2H = "/Game/JRPG/Warrior3Anims/AS_Warrior3_Slash"
 WL_OLD = "/Game/JRPG/DarkCasterAnims/AS_DarkCaster_Slash"          # (her own three: kept, used by nothing)
 WL_SWORD, WL_HAND_Z = "/Game/Medieval_Weapons/Meshes/VOL2/SM_Sword_1", 69.0
-
-
-def wl_find(name):
-    ar = unreal.AssetRegistryHelpers.get_asset_registry()
-    for a in ar.get_assets_by_path("/Game/" + WL_PACK, recursive=True):
-        if str(a.asset_name) == name and str(a.asset_class_path.asset_name) == "AnimSequence": return str(a.package_name)
-    raise RuntimeError(f"981 warlock: no {name} in {WL_PACK}")
 
 
 def wl_sword_grip(ch):
@@ -275,9 +271,9 @@ def wl_retarget():
     """the pack's three attacks and the Warrior's two-handed slash onto the Warlock (hero_rigs' retarget, her rig)"""
     import hero_rigs
     importlib.reload(hero_rigs)
-    pack = unreal.load_asset(f"/Game/{WL_PACK}/Mesh/SK_Mannequin"); w3 = unreal.load_asset("/Game/JRPG/Character/SK_JRPG_Warrior3")
-    assert pack and w3 and EAL.does_asset_exist(WL_SLASH2H), "981 warlock: the pack's mannequin, Warrior3 and her slash"
-    a = hero_rigs.retarget_onto_heroes(pack, [wl_find(n) for n in WL_ATTACKS], WL_RIGS, WL_ANIMS, "Sword30", "981 warlock", only=["Warlock"])
+    w3 = unreal.load_asset("/Game/JRPG/Character/SK_JRPG_Warrior3")
+    assert w3 and EAL.does_asset_exist(WL_SLASH2H) and all(EAL.does_asset_exist(p) for p in WL_ATTACKS), "981 warlock: Warrior3, her slash and her sword's three"
+    a = hero_rigs.retarget_onto_heroes(w3, WL_ATTACKS, WL_RIGS, WL_ANIMS, "Sword30", "981 warlock", only=["Warlock"])
     b = hero_rigs.retarget_onto_heroes(w3, [WL_SLASH2H], WL_RIGS, WL_ANIMS, "W3Slash30", "981 warlock", only=["Warlock"])
     one, two = a["Warlock"][1], b["Warlock"][1]
     assert len(one) == 3 and len(two) == 1, ("981 warlock: the retarget", a["Warlock"][2], b["Warlock"][2], [x.get_name() for x in one + two])
