@@ -8625,3 +8625,44 @@ Every other place:
 
 89 places measured in both: after / before from 89% to 227%, the median 100%.
 
+## List 30: the squares measured again (4K, DLSS Ultra Performance; the list of 2026-12-19, PR 8)
+
+The user's list asked why Graymourne's square was under 10 frames a second, why Vel Morrath's was slower from 17:00 to 17:16, and why Brokenspire's and Heaven's read 24 from 12:00 to 13:00. Every run below is a Shipping package at 3840 x 2160 with `-Upscaler 5` and list 28's after-run's places (`-PlacesFrom perf_LIST28_after_3840x2160.txt`), the raw lines in `claude_ue5/SourceArt/perf16/perf_L30_*.txt`.
+
+**Graymourne: list 27's, gone by list 29.** The three packages, each at its fixed seed, the squares at noon, one game each:
+
+| Square | list 27 | list 28 | list 29 |
+|---|---|---|---|
+| Brokenspire | 23.3 | 21.4 | 25.9 |
+| Graymourne | **9.7** (its 95th percentile frame 152 ms) | 15.6 | 26.6 |
+| Vel Morrath | 26.6 | 27.7 | 26.1 |
+| Heaven | 31.0 | 32.6 | 31.0 |
+
+**Vel Morrath at 17:00: not slower in a fresh game.** list 29's run of the four squares at 12, 13 and 17 with the clock running read Vel Morrath at 10.0, 12.7 and 8.8 (its render thread 42 to 56 ms), but it was the third city of that game; Brokenspire and Graymourne before it read 22.6 to 24.6 and Heaven after it 29.7 to 30.3. Measured first in a game, the square at 12 and 17 (the clock running unless said; `SquareDynRes 0` in these eight, list 30's Development package):
+
+| Run | 12:00 | 17:00 |
+|---|---|---|
+| the hour held | 30.6 | 28.0 |
+| the clock running | 28.9 | 30.3 |
+| no procession (`rd.Procession25 0`) | 28.2 | 28.8 |
+| no events (`rd.Events24 0`) | 30.5 | 30.2 |
+| no square director (`rd.Director24 0`) | 28.4 | 28.7 |
+| `rd.Dusk29 1` | 29.8 | 27.0 |
+| the sun's shadow cache off | 28.3 | 27.6 |
+| the same, the hour held | 27.9 | 26.8 |
+
+No switch moves it past the runs' own spread, and 17:00 is no slower than noon. The holy city's schedule at 17:00 (its procession and crier) was among the switches: NOT SHOWN to cost.
+
+**Brokenspire and Heaven at noon: 30 to 35 when first in a game.** One game a package, Brokenspire then Vel Morrath, the clock running:
+
+| Package | Brokenspire 12 / 17 | Vel Morrath 12 / 17 |
+|---|---|---|
+| list 29, `rd.SquareDynRes 1` (the default) | 30.0 / 30.9 | 29.7 / 28.7 |
+| list 29, `rd.SquareDynRes 0` | 34.3 / 30.0 | 31.6 / 29.8 |
+| list 30's Development package, `rd.SquareDynRes 1` | 31.3 / 29.4 | 30.6 / 28.8 |
+
+The 24 the user saw is within what one package reads from one game to another (Brokenspire's noon 23.3 to 34.9 over this PR's runs of list 27's and list 29's packages, 21.4 in list 28's); the hour is not what moves it.
+
+**The long game.** `docs/square_fps.md` had seen a game slow the GPU (9 fps four hours in at 98 W, against 26 fresh at 159 W). An hour's game of every city and biome on list 29's package (2026-12-20, 14:53 to 15:52, `perf_L30_long_3840x2160.txt`) with nvidia-smi every 2 s did not slow: the squares read 28.9 to 34.9 at noon in the order they came (Brokenspire 34.9 first, Heaven 33.7 sixth), the busy samples drew 159 to 166 W in every tenth of the hour (peak 170, throttled by the power cap alone), the SM clock 1.9 GHz, the video memory 9.6 to 11.5 of 12 GB with no climb, and no sample run of 10 s was 90 % busy under 70 % of the peak power. The slow spells are NOT REPRODUCED; `perf_mistward.ps1 -GpuLog` now logs the GPU beside any run, so the next one says whether it was memory, clocks or power.
+
+**Fixes:** none. No switch, hour or list was shown to cost in a fresh game. The squares' frame rate the user saw is the game's state (a long or slowed game), not a list's change.

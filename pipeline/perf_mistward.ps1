@@ -46,11 +46,15 @@
 # The list of 2026-12-19 (docs/improvements30.txt, PR 8: RD/RDList30f.cpp): -Cvars "rd.<name>=<value>;..." sets those variables as the
 #   game starts (-RDCvars: any package; in Shipping only rd.*), each read back into a cvars30| line of the file, a mismatch ending the run
 #   (its leg not done); -ExecCmds "<cmd>,<cmd>" the engine's own -ExecCmds (a Development package: the engine's variables).
+#   -GpuLog runs nvidia-smi beside the game every 2 s into <package>\perf30_gpu\<label>_<res>.csv (out of the repository) and prints
+#   the busy samples' power, clocks, video memory and throttle reasons, and the "slow spells" (90 % busy or more under 70 % of the
+#   run's own peak power for 10 s or more: the state docs/square_fps.md names, 9 fps at 98 W against 26 at 159 W), so a slow run says what the GPU was doing.
+#   (nvidia-smi writes its file in blocks of 4 KB and is stopped hard: the last minute or so of a run is not in it.)
 param([string]$Out = "", [string]$Label = "BEFORE LIST16 changes", [string[]]$Res = @(), [string]$Py = "python", [switch]$NoDoc,
       [string]$Structures = "", [switch]$WildsOnly, [string]$PlacesFrom = "", [int]$Upscaler = -1, [int]$Crowd = -1,
       [string]$Hide = "", [string]$Only = "", [switch]$NoProfile, [int]$GpuCaptures = -1, [switch]$Trace, [int]$Quality27 = -1,
       [int]$SquareDynRes = -1, [switch]$Halls, [string[]]$Hours = @(), [switch]$Clock, [int]$Dusk29 = -1, [int]$Dusk29Sun = -1,
-      [string]$Cvars = "", [string]$ExecCmds = "")
+      [string]$Cvars = "", [string]$ExecCmds = "", [switch]$GpuLog)
 $repo = Split-Path -Parent $PSScriptRoot
 if (-not $Out) { $Out = "$repo\builds\mistward_castle" } elseif (-not [IO.Path]::IsPathRooted($Out)) { $Out = Join-Path (Get-Location).Path $Out }
 $refTag = "BEFORE_LIST16_changes"
@@ -103,7 +107,19 @@ for ($i = 0; $i -lt $gus.Count; $i++) {
 $bin = (Join-Path $Out "Windows\claude_ue5\Binaries\Win64").ToLower()
 $files = @()
 $bad = 0
+$smi = $null; $gpuCsv = $null
 try {
+    if ($GpuLog) {
+        $nv = Get-Command nvidia-smi -ErrorAction SilentlyContinue
+        if (-not $nv) { "-GpuLog: no nvidia-smi on the path, no GPU log" }
+        else {
+            $gpuCsv = Join-Path $Out "perf30_gpu\$(($Label -replace '[^A-Za-z0-9]+', '_'))_$($Res -join '_').csv"
+            New-Item -ItemType Directory -Force (Split-Path $gpuCsv) | Out-Null
+            if (Test-Path $gpuCsv) { Remove-Item $gpuCsv -Force }
+            $smi = Start-Process $nv.Source -ArgumentList @('--query-gpu=timestamp,memory.used,memory.total,power.draw,clocks.sm,clocks.mem,temperature.gpu,utilization.gpu,clocks_event_reasons.active,pstate', '--format=csv,noheader,nounits', '-l', '2', '-f', "`"$gpuCsv`"") -WindowStyle Hidden -PassThru
+            "GPU log (nvidia-smi pid $($smi.Id)) into $gpuCsv"
+        }
+    }
     foreach ($r in $Res) {
         $w, $h = $r -split "x"
         $file = Join-Path $env:TEMP "rd_perf_$r.txt"
@@ -189,6 +205,27 @@ try {
     }
 }
 finally {
+    # (the GPU's log stopped by its own id, then read: the busy samples, their throttle reasons, the slow spells by time)
+    if ($smi -and -not $smi.HasExited) { Stop-Process -Id $smi.Id -Force -Confirm:$false }
+    if ($gpuCsv -and (Test-Path $gpuCsv)) {
+        $gs = @(Get-Content $gpuCsv | ForEach-Object { $c = $_ -split ',\s*'; if ($c.Count -ge 10) { [pscustomobject]@{ t = $c[0]; mem = [double]$c[1]; tot = [double]$c[2]; pw = [double]$c[3]; sm = [double]$c[4]; temp = [double]$c[6]; util = [double]$c[7]; why = $c[8] } } })
+        $busy = @($gs | Where-Object { $_.util -ge 50 })
+        if ($busy.Count) {
+            $peak = ($busy | Measure-Object pw -Maximum).Maximum
+            # (a spell lasts: five samples or more in a row (10 s); a single low sample is a load between places)
+            $spells = New-Object System.Collections.ArrayList; $run = @()
+            foreach ($x in $gs + @($null)) {
+                if ($x -and $x.util -ge 90 -and $x.pw -lt 0.7 * $peak) { $run += $x; continue }
+                if ($run.Count -ge 5) { [void]$spells.Add(@($run)) }
+                $run = @()
+            }
+            "GPU log: {0} samples, {1} busy; power mean {2:N0} W (peak {3:N0}), SM clock mean {4:N0} MHz (least {5:N0}), video memory most {6:N0} of {7:N0} MiB, hottest {8:N0} C" -f $gs.Count, $busy.Count,
+                ($busy | Measure-Object pw -Average).Average, $peak, ($busy | Measure-Object sm -Average).Average, ($busy | Measure-Object sm -Minimum).Minimum, ($busy | Measure-Object mem -Maximum).Maximum, $busy[0].tot, ($busy | Measure-Object temp -Maximum).Maximum
+            foreach ($w in @($busy | Group-Object why | Sort-Object Count -Descending)) { "    throttle reasons {0}: {1} samples" -f $w.Name, $w.Count }
+            "    slow spells (90 % busy or more under 70 % of the peak power for 10 s or more): {0}" -f $spells.Count
+            foreach ($sp in $spells) { "      {0} to {1}: {2} samples, power mean {3:N0} W, SM {4:N0} MHz, video memory {5:N0} MiB" -f $sp[0].t, $sp[-1].t, $sp.Count, ($sp | Measure-Object pw -Average).Average, ($sp | Measure-Object sm -Average).Average, ($sp | Measure-Object mem -Average).Average }
+        } else { "GPU log: $($gs.Count) samples, none busy" }
+    }
     foreach ($g in $gus) { if ($null -ne $kept[$g]) { [IO.File]::WriteAllBytes($g, $kept[$g]) } elseif (Test-Path $g) { Remove-Item $g -Force } }
     for ($i = 0; $i -lt $saveDirs.Count; $i++) { $k = Join-Path $savesKept "$i"; if (Test-Path $saveDirs[$i]) { Remove-Item $saveDirs[$i] -Recurse -Force }; if (Test-Path $k) { Copy-Item $k $saveDirs[$i] -Recurse } }
     Remove-Item $savesKept -Recurse -Force
