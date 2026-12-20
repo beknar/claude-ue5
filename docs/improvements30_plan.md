@@ -453,3 +453,13 @@ A reviewer read the list and the first draft. What the plan changed:
   - **`922 --clips <part,...>`** keeps the hero's mesh and her other clips from the earlier export. The full export's mesh
     bake took the editor down once (5.9's glTF bake, as before).
 - **PR 3, the console's help** (#310): as its section above says; `888 help30=1,2,3 -Light` and `gotobiome` pass.
+- **PR 4, the bobbing bushes and the trees in step** (`981 sway`, `RD/RDList30b.cpp`). As built, against the plan:
+  - **The plants named first**: the volcanoes' were PureNature's `MM_BK_Grass` (dead bushes, grass, deathbells, branches); the boreal
+    forest's violet bushes were not lupins but the highland moorland's heather blended in (`M_HeatherFlower_Master`). Both bases are in
+    `rd.Float30Masters`, and list 28's wind rule, which gave the heather its offset back, now leaves them still (`RDFloat30Keep`).
+  - **The trees**: our sway's phase per instance as planned; the pines are Wildlands' own wind, given the same random on its time
+    (`URDWind30::PhaseFn30` on `MF_Wind_01`), not a copy.
+  - **The test** reads the plants' offset flag (91 of 91 and 27 of 27 held, all drawn under list 29); the bob in pictures NOT SHOWN
+    (noon's calm). `sway30` takes 32 pictures 1 s apart with the rain regressed out by a sky strip (the plan's 40 at 0.1 s span under a
+    period): the boreal pines lower in three runs of three, the pine forests' few either way, ours never in step to begin with; the
+    drop is recorded, not required.

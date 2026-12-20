@@ -134,10 +134,11 @@ import os, sys, gc, json, zlib, math, random
 import unreal
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import importlib, wild_layers28, wild_decals28, rd_nanite
+import importlib, wild_layers28, wild_decals28, rd_nanite, wind_sway30
 importlib.reload(wild_layers28)          # (ue_exec keeps a module imported between runs)
 importlib.reload(wild_decals28)
 importlib.reload(rd_nanite)
+importlib.reload(wind_sway30)
 
 MAP = "/Game/RandomDungeon/Maps/brokenspire"
 D = "/Game/RandomDungeon/Wild"
@@ -307,29 +308,8 @@ PROF_TAG = {"tree": "t", "grass": "g", "plant": "p"}
 # saturate(h / RefH)^1.5; the bend leans along the wind and a little across it, eased down by the square of the bend over twice the
 # height (the vertex keeps about its distance from the pivot); gust fronts 24 m apart travel downwind at about 6.5 m/s; the leaves
 # flutter by their own place; every offset at most MaxO (the materials' Nanite bound is 200 cm))
-SWAY_HLSL = r"""float s = max(S, 0.0);
-float2 dd = D.xy;
-float dl = length(dd);
-dd = dl > 0.01 ? dd / dl : float2(1.0, 0.0);
-float2 cr = float2(-dd.y, dd.x);
-float3 pv = P - W;
-float ph = frac(dot(pv.xy, float2(0.000131, 0.000173))) * 6.2832;
-float h = max(W.z, 0.0);
-float r = h / max(RefH, 1.0);
-float wt = Kind > 0.5 ? pow(saturate(r), 1.5) : pow(min(r, 3.0), 1.5);
-float gf = 0.5 + 0.5 * sin(dot(pv.xy, dd) * 0.0026 - T * 1.7 + ph * 0.15);
-float amp = (1.0 - 0.5 * Gust) + Gust * gf;
-float osc = 0.62 + 0.38 * sin(T * Freq + ph);
-float b = Bend * s * amp * osc * wt;
-float c = Bend * s * amp * wt * 0.22 * sin(T * Freq * 1.37 + ph * 2.0);
-float3 o = float3(dd * b + cr * c, 0.0);
-o.z = -(b * b + c * c) / (2.0 * max(h, 10.0));
-float a = T * (6.0 + 2.0 * Freq) + dot(W, float3(0.013, 0.017, 0.011)) + ph;
-float fl = Flutter * s * saturate(r * 2.0) * (0.5 + 0.5 * amp);
-o += fl * float3(sin(a), sin(a * 1.31 + 1.0), 0.6 * sin(a * 0.73 + 2.0));
-float L = length(o);
-o *= L > MaxO ? MaxO / L : 1.0;
-return o;"""
+# (the code is wind_sway30.py's since the list of 2026-12-19 (PR 4): R, each instance's own random times MPC_RD_Wind's Phase30)
+SWAY_HLSL = wind_sway30.SWAY_HLSL
 PARAMS = (("W28Bend", 0.0), ("W28RefH", 1000.0), ("W28Freq", 1.0), ("W28Gust", 0.5), ("W28Flutter", 0.0), ("W28Kind", 0.0))
 
 
@@ -430,6 +410,7 @@ def ensure_mpc(g):
         vp = unreal.CollectionVectorParameter(); vp.set_editor_property("parameter_name", "Dir28"); vp.set_editor_property("default_value", unreal.LinearColor(1.0, 0.0, 0.0, 0.0))
         mpc.set_editor_property("vector_parameters", vps + [vp]); ch.append("Dir28")
     if ch: EAL.save_loaded_asset(mpc, only_if_is_dirty=False)
+    if wind_sway30.ensure_phase(unreal, mpc, EAL): ch.append(wind_sway30.PHASE)
     if g.get_editor_property("wind_collection") != mpc: g.set_editor_property("wind_collection", mpc)
     REPORT.append("wind: MPC_RD_Wind " + (f"given {', '.join(ch)}" if ch else "had Sway28 and Dir28"))
     return mpc
@@ -462,7 +443,7 @@ def sway_graph(m, mpc, cfg):
     cu.set_editor_property("code", SWAY_HLSL)
     cu.set_editor_property("output_type", unreal.CustomMaterialOutputType.CMOT_FLOAT3)
     cu.set_editor_property("description", "Wind28")
-    names = ["P", "W", "T", "S", "D"] + [nm[3:] for nm, _ in PARAMS] + ["MaxO"]
+    names = ["P", "W", "T", "S", "D"] + [nm[3:] for nm, _ in PARAMS] + ["MaxO", "R"]
     ins = []
     for nm in names:
         ci = unreal.CustomInput(); ci.set_editor_property("input_name", nm); ins.append(ci)
@@ -476,6 +457,12 @@ def sway_graph(m, mpc, cfg):
         MEL.connect_material_expressions(sp, "", cu, nm[3:])
     mo = n(unreal.MaterialExpressionConstant, 0, 720 + 120 * len(PARAMS), r=float(cfg["max_offset_cm"]))
     MEL.connect_material_expressions(mo, "", cu, "MaxO")
+    # (R: the instance's own random times Phase30, the list of 2026-12-19's PR 4)
+    pr = n(unreal.MaterialExpressionPerInstanceRandom, 0, 840 + 120 * len(PARAMS))
+    ph = n(unreal.MaterialExpressionCollectionParameter, 0, 960 + 120 * len(PARAMS), collection=mpc, parameter_name=wind_sway30.PHASE)
+    mr = n(unreal.MaterialExpressionMultiply, 220, 900 + 120 * len(PARAMS))
+    MEL.connect_material_expressions(pr, "", mr, "A"); MEL.connect_material_expressions(ph, "", mr, "B")
+    MEL.connect_material_expressions(mr, "", cu, "R")
     if m.get_editor_property("use_material_attributes"):
         before = unreal.RDWind28.root_attributes28(m)
         sma = n(unreal.MaterialExpressionSetMaterialAttributes, 1000, 0)

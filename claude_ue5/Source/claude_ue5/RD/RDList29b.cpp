@@ -46,6 +46,9 @@
 #include "HAL/PlatformTime.h"
 DEFINE_LOG_CATEGORY_STATIC(LogRDList29b, Log, All);
 
+// (the list of 2026-12-19's PR 4, RDList30b.cpp: the bases that bob a plant besides rd.Float29Masters)
+bool RDFloat30BaseBobs(const FString& BaseName);
+
 static TAutoConsoleVariable<int32> CVarRDFloat29(TEXT("rd.Float29"), 1,
 	TEXT("The list of 2026-12-17, PR 3: 1 = the wilds' floating plants fixed (rd.Float29Wpo, rd.Float29Seat); 0 = the plants as list 28 left them (applied at once to every loaded chunk)"));
 static TAutoConsoleVariable<int32> CVarRDFloat29Wpo(TEXT("rd.Float29Wpo"), 1,
@@ -85,7 +88,7 @@ namespace
 		if (OutName) *OutName = B->GetName();
 		TArray<FString> Names; CVarRDFloat29Masters.GetValueOnGameThread().ParseIntoArray(Names, TEXT(","), true);
 		for (FString& N : Names) { N.TrimStartAndEndInline(); if (!N.IsEmpty() && B->GetName().Equals(N, ESearchCase::IgnoreCase)) return true; }
-		return false;
+		return RDFloat30BaseBobs(B->GetName());
 	}
 
 	bool RDL29bCompMaster(const UPrimitiveComponent* H, FString* OutName = nullptr)
@@ -265,6 +268,9 @@ namespace
 }
 
 // ================================================================================================ the plants' offset
+/** the list of 2026-12-19, PR 4 (RDList30b.cpp) asks it: list 29's rule takes the offset off its masters now */
+bool RDFloat29WpoOn30() { return RDL29bWpoOn(); }
+
 void RDFloat29Comp(UHierarchicalInstancedStaticMeshComponent* H)
 {
 	// (called first in WildWindComp28 for every plant component the chunks make: one whose material's base is a master of the list is
