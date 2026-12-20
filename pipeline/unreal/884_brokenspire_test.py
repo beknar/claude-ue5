@@ -28843,6 +28843,161 @@ def step_float30c():
     step_result("float30c", not failed, **res)
 
 STEPS["float30c"] = step_float30c
+
+def step_float30cv():
+    """float30c's pictures: in Vel Morrath at 22:00 the worst floating stack of rd.Supports30 0 pictured from four sides at 20 to 30 m
+    (a clear line to it), the clutter laid with the switch 0 then 1, the same stands"""
+    g = G["gen"]; res = {}; quiet(True); h_was = g.get_town_hour(); v0 = unreal.SystemLibrary.get_console_variable_int_value("rd.Supports30")
+    try:
+        yield from to_vel_morrath(); refresh(); g = G["gen"]; g.set_town_hour(22.0)
+        unreal.SystemLibrary.execute_console_command(G["w"], "rd.Weather clear")
+        unreal.SystemLibrary.execute_console_command(G["w"], "rd.Supports30 0"); g.rebuild_clutter26(); yield from rwait(3.0)
+        ch, _ = float30c_groups(); res["off"] = len(ch)
+        c = V(*ch[0]["c"]); res["look"] = ch[0]["c"]
+        # (the pawn flown at the stack's height 25 m off on each side, hidden: the view across the roofs, as velmorrath1.png's up to its block)
+        stands = [(a, V(c.x + 2500.0 * math.cos(math.radians(a)), c.y + 2500.0 * math.sin(math.radians(a)), c.z), 2500.0) for a in (0, 90, 180, 270)]
+        res["stands"] = [[a, round(cm.x), round(cm.y), d] for a, cm, d in stands]
+        G["pawn"].set_actor_hidden_in_game(True)
+        for mode in (0, 1):
+            unreal.SystemLibrary.execute_console_command(G["w"], "rd.Supports30 %d" % mode); g.rebuild_clutter26(); yield from rwait(3.0)
+            for a, cam, d in stands:
+                yw = math.degrees(math.atan2(c.y - cam.y, c.x - cam.x))
+                cm_ = G["pawn"].get_component_by_class(unreal.CharacterMovementComponent)
+                cm_.set_movement_mode(unreal.MovementMode.MOVE_FLYING)
+                G["pawn"].set_actor_location(cam, False, True); stop21()
+                G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-8.0, yaw=yw)); yield from rwait(2.5)
+                G["pawn"].set_actor_location(cam, False, True)
+                shot(f"float30cv_{mode}_{a}", "1280x720"); yield from rwait(1.5)
+        ch1, _ = float30c_groups(); res["on"] = len(ch1)
+    except Exception as e_:
+        import traceback; res["error"] = str(e_) + traceback.format_exc()[-600:]
+    finally:
+        unreal.SystemLibrary.execute_console_command(G["w"], "rd.Supports30 %d" % v0)
+        try: G["gen"].rebuild_clutter26()
+        except Exception: pass
+        try:
+            G["pawn"].get_component_by_class(unreal.CharacterMovementComponent).set_movement_mode(unreal.MovementMode.MOVE_WALKING)
+            G["pawn"].set_actor_hidden_in_game(False)
+        except Exception: pass
+        unreal.SystemLibrary.execute_console_command(G["w"], "rd.Weather auto"); g.set_town_hour(h_was); quiet(False)
+    step_result("float30cv", "error" not in res, **res)
+
+STEPS["float30cv"] = step_float30cv
+
+def step_float30cp():
+    """a probe of float30c's off pass in Vel Morrath: for its first three floating stacks, the stack's own instances (clutter actor), the
+    building under it, and every section piece whose box holds the stack's x and y (mesh, foot, top); each pictured from 12 m at its height"""
+    g = G["gen"]; res = {"stacks": []}; quiet(True); h_was = g.get_town_hour(); v0 = unreal.SystemLibrary.get_console_variable_int_value("rd.Supports30")
+    try:
+        yield from to_vel_morrath(); refresh(); g = G["gen"]; g.set_town_hour(22.0)
+        unreal.SystemLibrary.execute_console_command(G["w"], "rd.Supports30 0"); g.rebuild_clutter26(); yield from rwait(3.0)
+        s = supports30(5.0, 6000); S_ = section()
+        uns = [u for u in s["uns"] if "Chimney" in u["mesh"]]
+        seen = set()
+        for u in uns:
+            if u["group"] in seen: continue
+            seen.add(u["group"])
+            if len(seen) > 3: break
+            c = V(*u["c"]); st = {"stack": u, "parts": [x for x in uns if x["group"] == u["group"]], "bld": S_.town_building_at(V(c.x, c.y, 200.0)) if S_ else -1, "under": []}
+            for comp in S_.get_components_by_class(unreal.StaticMeshComponent):
+                m = comp.static_mesh
+                if not m or not comp.is_visible(): continue
+                isi = isinstance(comp, unreal.InstancedStaticMeshComponent); bb = m.get_bounding_box()
+                for i in range(comp.get_instance_count() if isi else 1):
+                    tr = comp.get_instance_transform(i, True) if isi else comp.get_world_transform()
+                    lo = tr.transform_location(bb.min); hi = tr.transform_location(bb.max)
+                    x0, x1 = sorted((lo.x, hi.x)); y0, y1 = sorted((lo.y, hi.y)); z0, z1 = sorted((lo.z, hi.z))
+                    if x0 - 30 <= c.x <= x1 + 30 and y0 - 30 <= c.y <= y1 + 30 and z1 > 200:
+                        st["under"].append([m.get_name(), round(z0), round(z1), round((x0 + x1) / 2), round((y0 + y1) / 2), round(x1 - x0), round(y1 - y0)])
+            st["under"].sort(key=lambda q: -q[2]); st["under"] = st["under"][:16]
+            B = [b for b in blds() if b["i"] == st["bld"]]
+            if B: st["bld_c"] = [round(B[0]["c"].x), round(B[0]["c"].y)]; st["bld_door"] = [round(B[0]["door"].x), round(B[0]["door"].y)]; st["kind"] = B[0]["kind"]
+            res["stacks"].append(st)
+        G["pawn"].set_actor_hidden_in_game(True)
+        cm_ = G["pawn"].get_component_by_class(unreal.CharacterMovementComponent); cm_.set_movement_mode(unreal.MovementMode.MOVE_FLYING)
+        for k, st in enumerate(res["stacks"][:2]):
+            c = V(*st["stack"]["c"])
+            for a in (0, 90, 180, 270):
+                cam = V(c.x + 1200.0 * math.cos(math.radians(a)), c.y + 1200.0 * math.sin(math.radians(a)), c.z + 100.0)
+                yw = math.degrees(math.atan2(c.y - cam.y, c.x - cam.x))
+                G["pawn"].set_actor_location(cam, False, True); stop21()
+                G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-12.0, yaw=yw)); yield from rwait(2.0)
+                G["pawn"].set_actor_location(cam, False, True)
+                shot(f"float30cp_{k}_{a}", "1280x720"); yield from rwait(1.2)
+    except Exception as e_:
+        import traceback; res["error"] = str(e_) + traceback.format_exc()[-600:]
+    finally:
+        unreal.SystemLibrary.execute_console_command(G["w"], "rd.Supports30 %d" % v0)
+        try: G["gen"].rebuild_clutter26()
+        except Exception: pass
+        try:
+            G["pawn"].get_component_by_class(unreal.CharacterMovementComponent).set_movement_mode(unreal.MovementMode.MOVE_WALKING)
+            G["pawn"].set_actor_hidden_in_game(False)
+        except Exception: pass
+        g.set_town_hour(h_was); quiet(False)
+    step_result("float30cp", "error" not in res, **res)
+
+STEPS["float30cp"] = step_float30cp
+
+F30S_KINDS = (("chimney", ("Chimney_Segment", "Chimney_Pots")), ("tower_roof", ("Tower_Roof",)), ("flat_top", ("Stone_Floor_01a",)),
+              ("forge_chimney", ("ChimneyTop",)), ("spire", ("SpireV1",)))
+
+def float30s_census():
+    """the unsupported groups by kind (a group is a kind's when one of its meshes names it), with the rest listed"""
+    s = supports30(5.0, 8000); grp = {}
+    for u in s["uns"]:
+        q = grp.setdefault(u["group"], {"group": u["group"], "meshes": {}, "foot": 1e9, "under": -1e9, "c": [round(x) for x in u["c"]]})
+        q["meshes"][u["mesh"]] = q["meshes"].get(u["mesh"], 0) + 1
+        q["foot"] = min(q["foot"], u["foot"]); q["under"] = max(q["under"], u["below_z"] if u["below"] else u["ground"])
+    kinds = {k: 0 for k, _ in F30S_KINDS}; rest = []
+    for q in grp.values():
+        q["hang_cm"] = round(q["foot"] - q["under"], 1); hit = False
+        for k, names in F30S_KINDS:
+            if any(any(n in m for n in names) for m in q["meshes"]): kinds[k] += 1; hit = True; break
+        if not hit: rest.append(q)
+    rest.sort(key=lambda q: -q["hang_cm"])
+    return {"sum": s.get("sum"), "kinds": kinds, "rest_n": len(rest), "rest": rest[:25]}
+
+def step_float30s():
+    """the list of 2026-12-19, PR 6: the pieces seated (rd.Supports30): each medieval city built again where she stands with the switch 0 and
+    1, the support graph's groups resting on nothing counted by kind (list 26's chimney stacks over a slope (velmorrath1.png's block), the wall
+    towers' cone roofs 20 cm over their posts, the forge stacks' and bell towers' flat tops 38 cm over their walls); with it on none of
+    them, off some (the fault shown); the rest listed"""
+    g = G["gen"]; res = {"cities": {}}; quiet(True); failed = []; h_was = g.get_town_hour()
+    v0 = unreal.SystemLibrary.get_console_variable_int_value("rd.Supports30")
+    try:
+        for city in F30V_CITIES[:5]:
+            r = {}; res["cities"][city] = r
+            st_ = str(G["gen"].get_wild_town_state()).split("|")
+            if not (len(st_) > 3 and st_[1] == city and st_[3] == "1"): yield from to_town(city)
+            for v in (0, 1):
+                unreal.SystemLibrary.execute_console_command(G["w"], "rd.Supports30 %d" % v); taken = False
+                for attempt in range(4):
+                    refresh(); gg = G["gen"]; cbt = gg.get_player_combat() if gg else None
+                    if cbt and cbt.is_dead(): cbt.revive(False); yield from rwait(1.0); refresh(); gg = G["gen"]
+                    taken = bool(gg and gg.rebuild_here23())
+                    if taken: break
+                    yield from rwait(4.0)
+                yield from rwait(3.0); refresh()
+                yield from settle23(); refresh(); g = G["gen"]; g.set_town_hour(22.0); yield from rwait(4.0)
+                r[f"rebuilt{v}"] = taken; r["off" if v == 0 else "on"] = float30s_census()
+            on, off = r["on"]["kinds"], r["off"]["kinds"]
+            if not (r["rebuilt0"] and r["rebuilt1"]): failed.append(f"{city}_not_rebuilt")
+            for k in on:
+                if on[k] > 0: failed.append(f"{city}_{k}_on")
+            r["shown"] = {k: off[k] > 0 for k in off}
+        res["shown"] = {k: sum(1 for r in res["cities"].values() if r["shown"][k]) for k, _ in F30S_KINDS}
+    except Exception as e_:
+        import traceback; res["error"] = str(e_) + traceback.format_exc()[-600:]; failed.append("error")
+    finally:
+        unreal.SystemLibrary.execute_console_command(G["w"], "rd.Supports30 %d" % v0)
+        try: g.set_town_hour(h_was)
+        except Exception: pass
+        quiet(False)
+    res["failed"] = failed
+    step_result("float30s", not failed, **res)
+
+STEPS["float30s"] = step_float30s
 STEPS.update({"shimmer29": step_shimmer29, "shimmer29v": step_shimmer29v,
               "thatch26": with_shimmer29_off(step_thatch26), "thatch27": with_shimmer29_off(step_thatch27),
               "dist16": with_shimmer29_off(step_dist16, thatch_far27_off=True)})
