@@ -465,5 +465,5 @@ A reviewer read the list and the first draft. What the plan changed:
     drop is recorded, not required.
 - **PR 5, every wild house with a way in** (`RD/RDList30c.cpp`). As built: the hut at its table's scale and its ring kept clear as
   planned; the scenery's five kinds of house by height laid as the places' houses (the plan named the hut alone: the census found
-  them); the ash-buried town's excused. `houses30` passes at the hut and all five kinds, the fault shown with the switch off. The
+  them), after the review laid last on a spot clear of the place's pieces and uses, with the mesh already drawn; the ash-buried town's excused. `houses30` passes at the hut and all five kinds, the fault shown with the switch off. The
   trapline cabin's plinth has its flight beside the door: the step sets her on the landing there (the climb is `steps29`'s).
