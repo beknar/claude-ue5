@@ -29416,11 +29416,23 @@ def step_shimmer30d():
     (L Ultra Performance's default), Ray Reconstruction; the defaults twice and Lumen's bounce off"""
     yield from shimmer30_survey("shimmer30d", "Vel Morrath", 22.0, ups=(5,), suspects=SHIMMER30_DLSS, worst_n=6)
 
+SHIMMER30_M = (("default", {}), ("presetM", {"r.NGX.DLSS.Preset": 13}), ("rr", {"r.NGX.DLSS.DenoiserMode": 1}),
+               ("presetM_rr", {"r.NGX.DLSS.Preset": 13, "r.NGX.DLSS.DenoiserMode": 1}), ("default2", {}), ("presetM2", {"r.NGX.DLSS.Preset": 13}),
+               ("rr2", {"r.NGX.DLSS.DenoiserMode": 1}), ("presetM_rr2", {"r.NGX.DLSS.Preset": 13, "r.NGX.DLSS.DenoiserMode": 1}))
+
+def step_shimmer30m():
+    """preset M and Ray Reconstruction, each twice against the defaults twice, on the worst six views of Vel Morrath at 22:00 (DLSS UP)"""
+    yield from shimmer30_survey("shimmer30m", "Vel Morrath", 22.0, ups=(5,), suspects=SHIMMER30_M, worst_n=6)
+
+def step_shimmer30mb():
+    """the same in Brokenspire at 22:00"""
+    yield from shimmer30_survey("shimmer30mb", "Brokenspire", 22.0, ups=(5,), suspects=SHIMMER30_M, worst_n=6)
+
 def step_shimmer30l():
     """the survey's Lumen candidates in Vel Morrath at 22:00 under DLSS Ultra Performance, the worst six views, and the same views at 03:00"""
     yield from shimmer30_survey("shimmer30l", "Vel Morrath", 22.0, ups=(5,), suspects=SHIMMER30_LUMEN, worst_n=6, dark_hour=3.0)
 
-STEPS.update({"shimmer30s": step_shimmer30s, "shimmer30sv": step_shimmer30sv, "shimmer30l": step_shimmer30l, "shimmer30u": step_shimmer30u, "shimmer30g": step_shimmer30g, "shimmer30d": step_shimmer30d})
+STEPS.update({"shimmer30s": step_shimmer30s, "shimmer30sv": step_shimmer30sv, "shimmer30l": step_shimmer30l, "shimmer30u": step_shimmer30u, "shimmer30g": step_shimmer30g, "shimmer30d": step_shimmer30d, "shimmer30m": step_shimmer30m, "shimmer30mb": step_shimmer30mb})
 STEPS.update({"shimmer29": step_shimmer29, "shimmer29v": step_shimmer29v,
               "thatch26": with_shimmer29_off(step_thatch26), "thatch27": with_shimmer29_off(step_thatch27),
               "dist16": with_shimmer29_off(step_dist16, thatch_far27_off=True)})
