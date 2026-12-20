@@ -29203,12 +29203,18 @@ def burst30(tag_, cam, yaw, pitch=-4.0, roi=(0.04, 0.08, 0.96, 0.9), frames=60, 
     return {k: (int(v) if k in ("frames", "w", "h") else float(v)) for k, v in zip(BURST30_KEYS, q[1:])}
 
 
-def shimmer30_survey(name, city, hour_h, ups=(None, 5), cfgs=(("default", {}), ("off", {"rd.Shimmer29": 0})), nb=10, dists=(2500.0, 4500.0)):
+SHIMMER30_SUSPECTS = (("default", {}), ("off", {"rd.Shimmer29": 0}), ("nomega", {"r.MegaLights.Allowed": 0}), ("nogi", {"r.Lumen.DiffuseIndirect.Allow": 0}),
+                      ("norefl", {"r.Lumen.Reflections.Allow": 0}), ("epic", {"rd.Quality27": 0}), ("spp16", {"r.MegaLights.NumSamplesPerPixel": 16}),
+                      ("notemporal", {"r.MegaLights.Temporal": 0}))
+
+def shimmer30_survey(name, city, hour_h, ups=(None, 5), cfgs=(("default", {}),), nb=8, dists=(2500.0, 4500.0), suspects=SHIMMER30_SUSPECTS, worst_n=4):
     """list 30's survey: where the sparkle is. The city built Immersive at hour_h in clear weather, the clock held, the people hidden; up to nb
     buildings with lights inside (GetShimmerBlds29), each seen from its door's side at each of dists, 2.5 m up (her camera's height) and
     turned to the building's middle, the whole picture's box; a burst of 60 still frames under the game's own exposure (StartBurst30) in each
-    upscaler of ups (None: as set; rd.Upscaler <n> for the session) and each setting of cfgs. Recorded, each view's spark and speck shares over
-    its dark pixels; the pictures of the frames' maximum and the map of where pixels sparked kept"""
+    upscaler of ups (None: as set; rd.Upscaler <n> for the session) and each setting of cfgs. Then the worst_n views (the most sparks in the
+    last upscaler) again under each of suspects, one console variable or more set and put back after: which one takes the sparks away names
+    the cause. Recorded, each view's spark and speck shares over its dark pixels; the pictures of the frames' maximum and the map of where
+    pixels sparked kept"""
     g = G["gen"]; res = {"city": city, "hour": hour_h, "views": [], "failed": []}; quiet(True); h0 = g.get_town_hour(); T0 = time.time()
     def cvi(n):
         try: return unreal.SystemLibrary.get_console_variable_int_value(n)
@@ -29235,12 +29241,27 @@ def shimmer30_survey(name, city, hour_h, ups=(None, 5), cfgs=(("default", {}), (
                 refresh(); S_ = section()
                 if S_ is not None and not S_.is_building() and not G["gen"].is_cover_up16(): break
                 yield from rwait(0.5)
-        G["gen"].set_town_hour(hour_h); cv25("rd.Weather clear"); yield from rwait(4.0)
-        G["pawn"].set_actor_hidden_in_game(True); cv25("DisableAllScreenMessages")
-        try:
-            h_ = G["pc"].get_hud()
-            if h_: h_.set_editor_property("show_hud", False)
-        except Exception: pass
+        def settle():
+            """(a change of upscaler may build the town again by a save and a load: the world, the hour and the hidden things anew)"""
+            t1 = time.time(); calm = None
+            while time.time() - t1 < 240:
+                ok_ = False
+                try:
+                    refresh(); S__ = section()
+                    ok_ = S__ is not None and not S__.is_building() and not G["gen"].is_cover_up16()
+                except Exception: ok_ = False
+                if not ok_: calm = None
+                elif calm is None: calm = time.time()
+                elif time.time() - calm > 2.0: break
+                yield from rwait(0.5)
+            cv25("rd.TimeSpeed 0"); cv25("rd.Hide25 7")
+            G["gen"].set_town_hour(hour_h); cv25("rd.Weather clear"); yield from rwait(4.0)
+            G["pawn"].set_actor_hidden_in_game(True); cv25("DisableAllScreenMessages")
+            try:
+                h_ = G["pc"].get_hud()
+                if h_: h_.set_editor_property("show_hud", False)
+            except Exception: pass
+        yield from settle()
         S_ = section(); W = {b["i"]: b for b in bld_walls26()}
         L = [w for w in shimmer_blds29() if w["lights"] > 0 and w["state"] == 0 and not w["boarded"] and w["i"] in W]
         L.sort(key=lambda w: -w["lights"])
@@ -29261,7 +29282,9 @@ def shimmer30_survey(name, city, hour_h, ups=(None, 5), cfgs=(("default", {}), (
                     break
         res["views_found"] = len(views)
         for ui, u in enumerate(ups):
-            if u is not None: cv25(f"rd.Upscaler {u}"); yield from rwait(3.0)
+            if u is not None:
+                cv25(f"rd.Upscaler {u}"); yield from rwait(6.0); yield from settle()
+                res.setdefault("upscalers", []).append(str(G["gen"].get_upscaler31()))
             for vi, v in enumerate(views):
                 put(V(v["cam"].x, v["cam"].y, 0), z=v["cam"].z - 250.0); stop21()
                 for cn, cv in cfgs:
@@ -29271,12 +29294,37 @@ def shimmer30_survey(name, city, hour_h, ups=(None, 5), cfgs=(("default", {}), (
                     r = yield from burst30(f"{name}_u{u if u is not None else 'x'}_{vi}_{cn}", v["cam"], v["yaw"], keep=True)
                     row = {"view": vi, "up": u, "setting": cn, "bld": v["bld"], "style": v["style"], "kind": v["kind"], "lights": v["lights"], "d": v["d"]}
                     row.update(r); res["views"].append(row)
+        # (the suspects on the worst views, in the last upscaler)
+        ul = ups[-1]
+        rank = sorted((x for x in res["views"] if x.get("up") == ul and "fail" not in x), key=lambda x: -x["spark_dark"])
+        worst = []
+        for x in rank:
+            if x["view"] not in worst: worst.append(x["view"])
+            if len(worst) >= worst_n: break
+        res["worst_views"] = worst
+        for vi in worst:
+            v = views[vi]
+            put(V(v["cam"].x, v["cam"].y, 0), z=v["cam"].z - 250.0); stop21()
+            for cn, cv in suspects:
+                old = {}
+                for k_, x_ in cv.items():
+                    try: old[k_] = unreal.SystemLibrary.get_console_variable_float_value(k_)
+                    except Exception: old[k_] = None
+                    cv25(f"{k_} {x_:g}")
+                try:
+                    yield from rwait(3.0)
+                    r = yield from burst30(f"{name}_s{ul if ul is not None else 'x'}_{vi}_{cn}", v["cam"], v["yaw"], keep=True)
+                finally:
+                    for k_, x_ in old.items():
+                        if x_ is not None: cv25(f"{k_} {x_:g}")
+                row = {"view": vi, "up": ul, "suspect": cn, "bld": v["bld"], "style": v["style"], "d": v["d"]}; row.update(r)
+                res.setdefault("suspects", []).append(row)
         res["hour_end"] = G["gen"].get_town_hour()
     except Exception as e_:
         import traceback
         res["error"] = str(e_) + traceback.format_exc()[-800:]
     finally:
-        try: G["gen"].stop_burst30()
+        try: refresh(); G["gen"].stop_burst30()
         except Exception: pass
         cv25(f"rd.Shimmer29 {sh0 if sh0 is not None else 1}")
         cv25(f"rd.TimeSpeed {ts0 if ts0 is not None else 1.0}"); cv25(f"rd.Hide25 {hide0 or 0}")
@@ -29301,6 +29349,13 @@ def shimmer30_survey(name, city, hour_h, ups=(None, 5), cfgs=(("default", {}), (
     res["summary"] = {k: {"n": len(v), "spark_dark": round(sum(x["spark_dark"] for x in v) / len(v), 6), "speck_dark": round(sum(x["speck_dark"] for x in v) / len(v), 6),
                           "noise_dark": round(sum(x["noise_dark"] for x in v) / len(v), 4), "luma": round(sum(x["luma"] for x in v) / len(v), 2),
                           "worst": sorted(((round(x["spark_dark"], 6), x["view"]) for x in v), reverse=True)[:4]} for k, v in sm.items()}
+    ss = {}
+    for r in res.get("suspects", []):
+        if "fail" in r: continue
+        ss.setdefault(r["suspect"], []).append(r)
+    res["suspect_summary"] = {k: {"n": len(v), "spark_dark": round(sum(x["spark_dark"] for x in v) / len(v), 6), "speck_dark": round(sum(x["speck_dark"] for x in v) / len(v), 6),
+                                  "noise_dark": round(sum(x["noise_dark"] for x in v) / len(v), 4), "luma": round(sum(x["luma"] for x in v) / len(v), 2),
+                                  "fps": round(sum(x["fps"] for x in v) / len(v), 1)} for k, v in ss.items()}
     res["failed"] = (["error"] if "error" in res else []) + ([] if res["views"] else ["no views"])
     step_result(name, not res["failed"], **res)
 
