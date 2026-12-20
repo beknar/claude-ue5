@@ -458,10 +458,23 @@ UProceduralMeshComponent* ARDDungeonGenerator::LayWildLandform(ARDWildChunk* C, 
 	return Pm;
 }
 
+namespace
+{
+	/** the list of 2026-12-19, PR 5: a scenery's house laid at its table's scale, laid once every other part stands (its slot in the record
+	 *  kept), and as it was laid before (by height) when no spot is clear */
+	struct FRDH30Defer
+	{
+		UStaticMesh* Mesh = nullptr; FVector2D Want; float Yaw = 0.f, Sink = 0.f, ColV = 1.f; bool bCol = true;
+		UMaterialInterface* Mat = nullptr; int32 Slot = -1; int32 Index = 0;
+		FVector OldAt; FRotator OldRot; FVector OldScale; float OldSink = 0.f;
+	};
+}
+
 void ARDDungeonGenerator::LayWildParts(ARDWildChunk* C, const FRDWildPlace& P, const FRDWildRuinKind& K, const FVector2D& O, const FVector2D& Shore, float Yaw0, FRandomStream& R, int64 KeyBase, FRuinLaid& Rec)
 {
 	const FRotator Frame(0.f, Yaw0, 0.f);
 	int32 BoxN = 0;
+	TArray<FRDH30Defer> Defer30;
 	// (the list of 2026-11-14: rises of the land laid by this kind's parts so far: what is laid after stands on them)
 	WildPartsLand.Reset();
 	for (const FString& Line : K.Parts)
@@ -665,14 +678,18 @@ void ARDDungeonGenerator::LayWildParts(ARDWildChunk* C, const FRDWildPlace& P, c
 			const float Wyaw = Yaw0 + Yw;
 			// (wild=1: a piece of the places' table laid as the villages lay theirs, by its origin at the table's scale: a house so
 			// laid gets its doors, its inside and its furniture (FitWildHouse))
-			// (the list of 2026-12-19, PR 5 (RDList30c.cpp): a house of the places' table laid by height is laid so too, at s=1, its
-			// material kept: the scenery's mill, cabin and burnt farmhouse had been shut facades)
+			// (the list of 2026-12-19, PR 5 (RDList30c.cpp): a house of the places' table laid by height is laid at the table's scale with
+			// its inside too, once every other part stands, where it stands clear of them (below: Defer30); not one lifted, stretched, tilted,
+			// hidden, far or on the shore (the bare ground's laying would sink it), nor instanced)
 			extern bool RDHouses30Part(const FString&, float);
 			const bool bWild12 = RDR12Num(M, TEXT("wild"), 0.f, R) > 0.5f;
-			const bool bHouse30 = !bWild12 && RDHouses30Part(Pre, Sink);
-			if (bWild12 || bHouse30)
+			static const TCHAR* RDH30Keys[] = { TEXT("z"), TEXT("far"), TEXT("hide"), TEXT("tilt"), TEXT("lie"), TEXT("sx"), TEXT("sy"), TEXT("sz"), TEXT("land") };
+			bool bKeyed30 = bInst;
+			for (const TCHAR* Kk : RDH30Keys) bKeyed30 |= M.Contains(Kk);
+			const bool bHouse30 = !bWild12 && !bKeyed30 && A.Z == 0.f && RDHouses30Part(Pre, Sink);
+			if (bWild12)
 			{
-				if (UStaticMeshComponent* Pc = LayWildPiece(C, Pre, Wxy, Wyaw, bHouse30 ? 1.f : Sm, Sink, bCol, false, R)) { ++Rec.Pieces; Rec.Comps.Add(Pc); Rec.Lifts.Add(-1.f); SeeOnly(Pc); if (bHouse30) Dress(Pc); }
+				if (UStaticMeshComponent* Pc = LayWildPiece(C, Pre, Wxy, Wyaw, Sm, Sink, bCol, false, R)) { ++Rec.Pieces; Rec.Comps.Add(Pc); Rec.Lifts.Add(-1.f); SeeOnly(Pc); }
 				continue;
 			}
 			if (FxSys)
@@ -710,6 +727,13 @@ void ARDDungeonGenerator::LayWildParts(ARDWildChunk* C, const FRDWildPlace& P, c
 			// (its sink: with a height in metres, centimetres of the piece as laid (only stretched by sz); with a scale, centimetres
 			// of the mesh scaled. Scaled by each mesh's own size, one part's pillars sank 75 to 300 cm (PR #56's review))
 			const float SinkCm = (Hm > 0.f ? Sink : Sink * Sc) * Sz;
+			if (bHouse30)
+			{
+				FRDH30Defer D; D.Mesh = Mesh; D.Want = Wxy; D.Yaw = Wyaw; D.Sink = Sink; D.ColV = ColV; D.bCol = bCol; D.Mat = PartMat; D.Slot = MatSlot;
+				D.Index = Rec.Comps.Num(); D.OldAt = FVector(Wxy.X * 100.0, Wxy.Y * 100.0, A.Z * 100.f); D.OldRot = Rot; D.OldScale = FVector(Sc * Sx, Sc * Sy, Sc * Sz); D.OldSink = SinkCm;
+				Defer30.Add(D); Rec.Comps.Add(nullptr); Rec.Lifts.Add(-1.f); ++Rec.Pieces;
+				continue;
+			}
 			if (bInst)
 			{
 				// (the list of 2026-11-14: a patch of many (tall grass, flowers, mushrooms): instances of one component a mesh on the
@@ -746,6 +770,25 @@ void ARDDungeonGenerator::LayWildParts(ARDWildChunk* C, const FRDWildPlace& P, c
 				if (RDR12Num(M, TEXT("hide"), 0.f, R) > 0.5f) { Pc->SetVisibility(false); Pc->SetHiddenInGame(true); Pc->SetCastShadow(false); }
 			}
 		}
+	}
+	// (the list of 2026-12-19, PR 5: the scenery's houses at their table's scale, where they stand clear of the rest; laid by height as
+	// before where no spot is clear or the place laid a rise. LayWildPiece takes the mesh already drawn: no draw of R)
+	extern void RDHouses30Note(const UStaticMeshComponent*, float, bool);
+	for (const FRDH30Defer& D : Defer30)
+	{
+		FVector2D At; float Moved = 0.f;
+		const bool bSpot = WildPartsLand.Num() == 0 && Houses30Spot(D.Mesh, D.Want, O, Yaw0, D.Yaw, Rec.Comps, At, Moved);
+		UStaticMeshComponent* Pc = bSpot ? LayWildPiece(C, TEXT("house"), At, D.Yaw, 1.f, D.Sink, D.bCol, false, R, D.Mesh) : nullptr;
+		if (!Pc)
+		{
+			UE_LOG(LogRDRuin12, Log, TEXT("RDHOUSES30 %s at (%.0f, %.0f) m laid by height: %s"), *D.Mesh->GetName(), D.Want.X, D.Want.Y, bSpot ? TEXT("not laid") : TEXT("no spot clear"));
+			Pc = LayRuinPiece(C, D.Mesh, D.OldAt, D.OldRot, D.OldScale, D.OldSink, D.bCol);
+		}
+		if (!Pc) { --Rec.Pieces; continue; }
+		if (D.Mat) for (int32 Si = 0; Si < Pc->GetNumMaterials(); ++Si) if (D.Slot < 0 || Si == D.Slot) Pc->SetMaterial(Si, D.Mat);
+		if (D.ColV >= 1.5f) { Pc->SetCollisionEnabled(ECollisionEnabled::QueryOnly); Pc->SetCollisionResponseToAllChannels(ECR_Ignore); }
+		Rec.Comps[D.Index] = Pc;
+		RDHouses30Note(Pc, Moved, bSpot);
 	}
 }
 

@@ -18297,13 +18297,20 @@ STEPS.update({"float30": step_float30, "sway30": step_sway30})
 # ======================================================================================== the list of 2026-12-19, PR 5: the houses
 H30_SCENERY = ("mill_pond", "scorched_farmstead", "trapline_cabin", "charcoal_hearth", "grouse_butts")
 
-def h30_census(x, y, r=90.0):
+def h30_census(x, y, r=90.0, places=None):
+    """the house pieces laid within r m (PR #313's review: how far a scenery's house was moved, whether a clear spot was found (1), laid by
+    height (0) or not a scenery's (-1), the pieces of its own place its footprint meets and the uses it covers); places: each scenery's other
+    pieces' count and summed places, for the switch's comparison"""
     out = []
     for l in G["gen"].get_houses30_lines(x, y, r):
         p = str(l).split("|")
+        if p[0] == "place" and places is not None:
+            places[p[2]] = {"id": int(p[1]), "n": int(p[3]), "sx": float(p[4]), "sy": float(p[5])}
         if p[0] != "piece": continue
-        out.append({"mesh": p[1], "x": float(p[2]), "y": float(p[3]), "z": float(p[4]), "scale": float(p[5]), "inside": p[6] == "1", "doors": int(p[7]),
-                    "door_h": float(p[8]), "floor": float(p[9]), "hx": float(p[10]), "hy": float(p[11]), "yaw": float(p[12]), "sunk": float(p[13])})
+        d = {"mesh": p[1], "x": float(p[2]), "y": float(p[3]), "z": float(p[4]), "scale": float(p[5]), "inside": p[6] == "1", "doors": int(p[7]),
+             "door_h": float(p[8]), "floor": float(p[9]), "hx": float(p[10]), "hy": float(p[11]), "yaw": float(p[12]), "sunk": float(p[13])}
+        if len(p) > 17: d.update({"moved_m": float(p[14]), "spot": int(p[15]), "meets": int(p[16]), "uses_in": int(p[17])})
+        out.append(d)
     return out
 
 def h30_set(v):
@@ -18343,8 +18350,8 @@ def step_houses30():
     def visit(kind, name, x, y, walk=True):
         v = {"kind": kind, "name": name, "at_km": [round(x / 1000.0, 2), round(y / 1000.0, 2)]}
         g.wild_drop_all(); g.wild_put_her(x - 30.0, y); yield from wait_chunks(30, 50); yield from rwait(2.0)
-        pcs = h30_census(x, y)
-        v["pieces"] = pcs
+        pl = {}; pcs = h30_census(x, y, places=pl)
+        v["pieces"] = pcs; v["places"] = pl
         if not walk: return v
         hs, ds = wild_houses()
         hs = [h for h in hs if math.hypot(h["x"] / 100.0 - x, h["y"] / 100.0 - y) < 90.0 and h["doors"] > 0]
@@ -18384,12 +18391,12 @@ def step_houses30():
         for kind, name, x, y in goals:
             v = yield from visit(kind, name, x, y)
             res["visits"].append(v)
-        # (the fault: with the switch off the hut and the cabin laid again as before)
+        # (the fault: with the switch off every place laid again as before; the scenery's other pieces where they stood with it on (PR
+        # #313's review: the house laid with the mesh already drawn, so the place's other draws keep their order))
         h30_set(0)
         for kind, name, x, y in goals:
-            if kind in ("hermit_hut", "trapline_cabin"):
-                v = yield from visit(kind, name, x, y, walk=False)
-                res["off"].append(v)
+            v = yield from visit(kind, name, x, y, walk=False)
+            res["off"].append(v)
     finally:
         h30_set(1)
         g.wild_drop_all(); g.wild_put_her(0.0, 0.0); yield from wait_chunks(30, 40)
@@ -18406,9 +18413,18 @@ def step_houses30():
         conds[f"{k}_door_fits_her"] = bool(pcs) and all(p["door_h"] >= 180.0 for p in pcs)
         conds[f"{k}_walked_in"] = bool(v.get("inside")) and abs(v.get("feet_over_floor_cm", 999)) < 15 and v.get("door_open", 0) > 0.95 \
             and "open the door" in v.get("prompt", "")
+        if k in H30_SCENERY:
+            # (PR #313's review: a clear spot found, and the house meets none of its place's pieces and covers none of its uses, measured on
+            # the pieces' boxes against the house's footprint)
+            conds[f"{k}_spot"] = bool(pcs) and all(p.get("spot") == 1 for p in pcs)
+            conds[f"{k}_clear"] = bool(pcs) and all(p.get("meets") == 0 and p.get("uses_in") == 0 for p in pcs)
     for v in res["off"]:
         pcs = [p for p in v.get("pieces", []) if p["sunk"] < 100]
         on = next((w for w in found if w["kind"] == v["kind"]), {})
+        if v["kind"] in H30_SCENERY:
+            a_, b_ = on.get("places", {}).get(on.get("name")), v.get("places", {}).get(v.get("name"))
+            conds[f"{v['kind']}_others_kept"] = bool(a_ and b_) and a_["n"] == b_["n"] and abs(a_["sx"] - b_["sx"]) < 1.0 * max(1, a_["n"]) \
+                and abs(a_["sy"] - b_["sy"]) < 1.0 * max(1, a_["n"])
         on_pcs = [p for p in on.get("pieces", []) if p["sunk"] < 100]
         # (before: the hut laid at 0.6 of its table's scale with no inside, the cabin's house a shut facade)
         shown[f"{v['kind']}_fault_off"] = bool(pcs) and (any(not p["inside"] for p in pcs) or

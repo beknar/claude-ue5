@@ -82,7 +82,18 @@ void ARDDungeonGenerator::LayWildScenery(ARDWildChunk* C, const FRDWildPlace& P)
 	const FRDWildSceneryKind& K = WildSceneryKinds[P.Scenery];
 	FRandomStream R((int32)FRDWildWorld::Hash(P.Id, 0x1313, Wild->Seed));
 	FRuinLaid Rec; Rec.Id = P.Id; Rec.Yaw = P.Yaw; Rec.At = P.At; Rec.Name = P.Name; Rec.Kind = P.Scenery;
-	LayWildParts(C, P, K, P.At, P.At, P.Yaw, R, RDS13BoxKeys, Rec);
+	{
+		// (the list of 2026-12-19, PR 5: a house laid at its table's scale stands clear of the place's uses, people and hazards' points)
+		extern void RDHouses30Keep(const TArray<FVector>&);
+		TArray<FVector> Kp; const FRotator Fr(0.f, P.Yaw, 0.f);
+		auto Keep = [&](float X, float Y, float Rm) { const FVector2D Xy = P.At + FVector2D(Fr.RotateVector(FVector(X, Y, 0.0))); Kp.Add(FVector(Xy.X, Xy.Y, Rm)); };
+		for (const FString& S : K.Uses) { const TMap<FString, FString> M = RDS13Parse(S); Keep(RDS13Num(M, TEXT("x"), 0.f), RDS13Num(M, TEXT("y"), 0.f), RDS13Num(M, TEXT("r"), 2.5f)); }
+		for (const FString& S : K.Hazards) { const TMap<FString, FString> M = RDS13Parse(S); Keep(RDS13Num(M, TEXT("x"), 0.f), RDS13Num(M, TEXT("y"), 0.f), FMath::Min(RDS13Num(M, TEXT("r"), 5.f), 3.f)); }
+		for (const FString& S : K.Folk) { TArray<FString> F; S.ParseIntoArray(F, TEXT("|"), false); Keep(F.Num() > 3 ? FCString::Atof(*F[3]) : 0.f, F.Num() > 4 ? FCString::Atof(*F[4]) : 0.f, 1.5f); }
+		RDHouses30Keep(Kp);
+		LayWildParts(C, P, K, P.At, P.At, P.Yaw, R, RDS13BoxKeys, Rec);
+		RDHouses30Keep(TArray<FVector>());
+	}
 	Rec.Guards = K.Guards;
 	if (K.Guards > 0) SpawnWildMonsters(C, P);
 	const FRotator Frame(0.f, P.Yaw, 0.f);
