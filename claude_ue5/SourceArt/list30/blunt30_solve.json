@@ -17,40 +17,78 @@
       "samples_past": 37
      },
      {
-      "frames": 4,
+      "frames": 8,
       "measures": [
        "arms_in",
        "haft_in",
-       "wrist_swing"
+       "wrist_comfort"
       ],
-      "samples_past": 11
+      "samples_past": 19
      },
      {
-      "frames": 4,
+      "frames": 7,
       "measures": [
        "arms_in",
        "haft_in",
-       "wrist_swing",
+       "wrist_comfort",
        "wrist_twist"
       ],
-      "samples_past": 10
+      "samples_past": 14
      },
      {
       "frames": 3,
       "measures": [
+       "arms_in"
+      ],
+      "samples_past": 4
+     },
+     {
+      "frames": 6,
+      "measures": [
+       "arms_in",
        "haft_in",
-       "wrist_swing"
+       "wrist_comfort"
+      ],
+      "samples_past": 12
+     },
+     {
+      "frames": 6,
+      "measures": [
+       "arms_in",
+       "haft_in",
+       "wrist_comfort"
+      ],
+      "samples_past": 13
+     },
+     {
+      "frames": 6,
+      "measures": [
+       "arms_in",
+       "wrist_comfort"
+      ],
+      "samples_past": 13
+     },
+     {
+      "frames": 5,
+      "measures": [
+       "arms_in",
+       "wrist_comfort"
       ],
       "samples_past": 8
      },
      {
-      "frames": 0,
-      "measures": [],
-      "samples_past": 0
+      "frames": 4,
+      "measures": [
+       "arms_in",
+       "wrist_comfort",
+       "wrist_swing",
+       "wrist_twist"
+      ],
+      "samples_past": 9
      }
     ],
-    "moves": 45,
-    "seconds": 180.0,
+    "moves": 161,
+    "seconds": 586.0,
     "before": {
      "arms_in": {
       "in_betweens_past": 29,
@@ -101,6 +139,13 @@
       "at_frame": null,
       "limit": 15.0
      },
+     "wrist_comfort": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 6.19,
+      "at_frame": 3.0,
+      "limit": 15.0
+     },
      "haft_in": {
       "in_betweens_past": 28,
       "frames_past": 7,
@@ -111,10 +156,10 @@
     },
     "after": {
      "arms_in": {
-      "in_betweens_past": 0,
-      "frames_past": 0,
-      "worst": 0.38,
-      "at_frame": 6.8,
+      "in_betweens_past": 3,
+      "frames_past": 1,
+      "worst": 6.13,
+      "at_frame": 9.2,
       "limit": 0.5
      },
      "elbow_back": {
@@ -141,15 +186,15 @@
      "wrist_swing": {
       "in_betweens_past": 0,
       "frames_past": 0,
-      "worst": 64.31,
-      "at_frame": 8.8,
+      "worst": 0.0,
+      "at_frame": null,
       "limit": 75.0
      },
      "wrist_twist": {
       "in_betweens_past": 0,
       "frames_past": 0,
-      "worst": 60.74,
-      "at_frame": 15.0,
+      "worst": 62.41,
+      "at_frame": 2.0,
       "limit": 80.0
      },
      "pinch": {
@@ -159,11 +204,18 @@
       "at_frame": null,
       "limit": 15.0
      },
+     "wrist_comfort": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 9.72,
+      "at_frame": 8.0,
+      "limit": 15.0
+     },
      "haft_in": {
       "in_betweens_past": 0,
       "frames_past": 0,
-      "worst": 0.18,
-      "at_frame": 8.4,
+      "worst": 0.0,
+      "at_frame": null,
       "limit": 0.5
      }
     }
@@ -178,17 +230,19 @@
       "frames": 23,
       "measures": [
        "arms_in",
-       "haft_in"
+       "haft_in",
+       "wrist_comfort"
       ],
       "samples_past": 100
      },
      {
-      "frames": 14,
+      "frames": 13,
       "measures": [
        "arms_in",
-       "haft_in"
+       "haft_in",
+       "wrist_comfort"
       ],
-      "samples_past": 27
+      "samples_past": 23
      },
      {
       "frames": 13,
@@ -196,39 +250,37 @@
        "arms_in",
        "elbow_back",
        "haft_in",
+       "wrist_comfort",
        "wrist_twist"
       ],
       "samples_past": 23
      },
      {
-      "frames": 11,
+      "frames": 13,
       "measures": [
        "arms_in",
        "haft_in"
       ],
-      "samples_past": 17
+      "samples_past": 25
      },
      {
       "frames": 11,
       "measures": [
        "arms_in",
-       "haft_in"
+       "haft_in",
+       "wrist_comfort",
+       "wrist_twist"
       ],
-      "samples_past": 13
+      "samples_past": 15
      },
      {
-      "frames": 11,
+      "frames": 9,
       "measures": [
        "arms_in",
-       "haft_in"
-      ],
-      "samples_past": 12
-     },
-     {
-      "frames": 12,
-      "measures": [
-       "arms_in",
-       "haft_in"
+       "elbow_back",
+       "elbow_off",
+       "haft_in",
+       "wrist_comfort"
       ],
       "samples_past": 14
      },
@@ -236,23 +288,32 @@
       "frames": 6,
       "measures": [
        "arms_in",
-       "haft_in",
-       "wrist_swing",
-       "wrist_twist"
+       "haft_in"
       ],
-      "samples_past": 10
+      "samples_past": 7
      },
      {
-      "frames": 7,
+      "frames": 5,
+      "measures": [
+       "arms_in",
+       "elbow_back",
+       "elbow_off",
+       "haft_in",
+       "wrist_comfort"
+      ],
+      "samples_past": 8
+     },
+     {
+      "frames": 5,
       "measures": [
        "arms_in",
        "haft_in"
       ],
-      "samples_past": 12
+      "samples_past": 6
      }
     ],
-    "moves": 120,
-    "seconds": 848.0,
+    "moves": 157,
+    "seconds": 565.0,
     "before": {
      "arms_in": {
       "in_betweens_past": 25,
@@ -303,6 +364,13 @@
       "at_frame": null,
       "limit": 15.0
      },
+     "wrist_comfort": {
+      "in_betweens_past": 4,
+      "frames_past": 2,
+      "worst": 22.68,
+      "at_frame": 13.0,
+      "limit": 15.0
+     },
      "haft_in": {
       "in_betweens_past": 67,
       "frames_past": 18,
@@ -313,10 +381,10 @@
     },
     "after": {
      "arms_in": {
-      "in_betweens_past": 3,
+      "in_betweens_past": 2,
       "frames_past": 1,
-      "worst": 4.32,
-      "at_frame": 13.0,
+      "worst": 4.47,
+      "at_frame": 16.2,
       "limit": 0.5
      },
      "elbow_back": {
@@ -329,8 +397,8 @@
      "elbow_off": {
       "in_betweens_past": 0,
       "frames_past": 0,
-      "worst": 0.0,
-      "at_frame": null,
+      "worst": 24.16,
+      "at_frame": 18.0,
       "limit": 45.0
      },
      "knee_back": {
@@ -341,17 +409,17 @@
       "limit": 10.0
      },
      "wrist_swing": {
-      "in_betweens_past": 2,
-      "frames_past": 1,
-      "worst": 180.0,
-      "at_frame": 12.0,
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 0.0,
+      "at_frame": null,
       "limit": 75.0
      },
      "wrist_twist": {
-      "in_betweens_past": 1,
-      "frames_past": 1,
-      "worst": 89.44,
-      "at_frame": 12.0,
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 66.11,
+      "at_frame": 10.0,
       "limit": 80.0
      },
      "pinch": {
@@ -361,11 +429,18 @@
       "at_frame": null,
       "limit": 15.0
      },
+     "wrist_comfort": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 11.43,
+      "at_frame": 18.0,
+      "limit": 15.0
+     },
      "haft_in": {
-      "in_betweens_past": 4,
+      "in_betweens_past": 2,
       "frames_past": 1,
-      "worst": 3.86,
-      "at_frame": 12.8,
+      "worst": 1.54,
+      "at_frame": 15.6,
       "limit": 0.5
      }
     }
@@ -405,14 +480,14 @@
       "samples_past": 2
      },
      {
-      "frames": 2,
+      "frames": 3,
       "measures": [
        "arms_in"
       ],
       "samples_past": 3
      },
      {
-      "frames": 3,
+      "frames": 2,
       "measures": [
        "arms_in"
       ],
@@ -423,16 +498,14 @@
       "measures": [
        "arms_in"
       ],
-      "samples_past": 3
+      "samples_past": 1
      },
      {
-      "frames": 4,
+      "frames": 2,
       "measures": [
-       "arms_in",
-       "wrist_swing",
-       "wrist_twist"
+       "arms_in"
       ],
-      "samples_past": 5
+      "samples_past": 1
      },
      {
       "frames": 2,
@@ -442,8 +515,8 @@
       "samples_past": 2
      }
     ],
-    "moves": 49,
-    "seconds": 286.0,
+    "moves": 44,
+    "seconds": 270.0,
     "before": {
      "arms_in": {
       "in_betweens_past": 4,
@@ -494,6 +567,13 @@
       "at_frame": null,
       "limit": 15.0
      },
+     "wrist_comfort": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 1.74,
+      "at_frame": 10.0,
+      "limit": 15.0
+     },
      "haft_in": {
       "in_betweens_past": 0,
       "frames_past": 0,
@@ -504,10 +584,10 @@
     },
     "after": {
      "arms_in": {
-      "in_betweens_past": 2,
+      "in_betweens_past": 1,
       "frames_past": 0,
-      "worst": 1.56,
-      "at_frame": 3.8,
+      "worst": 1.73,
+      "at_frame": 2.8,
       "limit": 0.5
      },
      "elbow_back": {
@@ -550,6 +630,13 @@
       "frames_past": 0,
       "worst": 0.0,
       "at_frame": null,
+      "limit": 15.0
+     },
+     "wrist_comfort": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 5.67,
+      "at_frame": 2.0,
       "limit": 15.0
      },
      "haft_in": {
@@ -632,7 +719,7 @@
      }
     ],
     "moves": 45,
-    "seconds": 252.0,
+    "seconds": 222.0,
     "before": {
      "arms_in": {
       "in_betweens_past": 13,
@@ -681,6 +768,13 @@
       "frames_past": 0,
       "worst": 0.0,
       "at_frame": null,
+      "limit": 15.0
+     },
+     "wrist_comfort": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 4.8,
+      "at_frame": 14.0,
       "limit": 15.0
      },
      "haft_in": {
@@ -741,6 +835,13 @@
       "at_frame": null,
       "limit": 15.0
      },
+     "wrist_comfort": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 4.8,
+      "at_frame": 14.0,
+      "limit": 15.0
+     },
      "haft_in": {
       "in_betweens_past": 0,
       "frames_past": 0,
@@ -757,12 +858,13 @@
     ],
     "rounds": [
      {
-      "frames": 6,
+      "frames": 11,
       "measures": [
        "arms_in",
-       "haft_in"
+       "haft_in",
+       "wrist_comfort"
       ],
-      "samples_past": 18
+      "samples_past": 26
      },
      {
       "frames": 5,
@@ -804,7 +906,7 @@
       "measures": [
        "arms_in"
       ],
-      "samples_past": 4
+      "samples_past": 3
      },
      {
       "frames": 3,
@@ -818,11 +920,11 @@
       "measures": [
        "arms_in"
       ],
-      "samples_past": 4
+      "samples_past": 3
      }
     ],
-    "moves": 46,
-    "seconds": 291.0,
+    "moves": 47,
+    "seconds": 299.0,
     "before": {
      "arms_in": {
       "in_betweens_past": 9,
@@ -873,6 +975,13 @@
       "at_frame": null,
       "limit": 15.0
      },
+     "wrist_comfort": {
+      "in_betweens_past": 6,
+      "frames_past": 2,
+      "worst": 18.61,
+      "at_frame": 12.0,
+      "limit": 15.0
+     },
      "haft_in": {
       "in_betweens_past": 4,
       "frames_past": 2,
@@ -885,8 +994,8 @@
      "arms_in": {
       "in_betweens_past": 3,
       "frames_past": 0,
-      "worst": 1.06,
-      "at_frame": 14.4,
+      "worst": 1.42,
+      "at_frame": 15.4,
       "limit": 0.5
      },
      "elbow_back": {
@@ -931,6 +1040,13 @@
       "at_frame": null,
       "limit": 15.0
      },
+     "wrist_comfort": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 11.92,
+      "at_frame": 12.6,
+      "limit": 15.0
+     },
      "haft_in": {
       "in_betweens_past": 0,
       "frames_past": 0,
@@ -961,7 +1077,7 @@
      }
     ],
     "moves": 8,
-    "seconds": 69.0,
+    "seconds": 45.0,
     "before": {
      "arms_in": {
       "in_betweens_past": 15,
@@ -1006,6 +1122,13 @@
       "limit": 80.0
      },
      "pinch": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 0.0,
+      "at_frame": null,
+      "limit": 15.0
+     },
+     "wrist_comfort": {
       "in_betweens_past": 0,
       "frames_past": 0,
       "worst": 0.0,
@@ -1070,6 +1193,13 @@
       "at_frame": null,
       "limit": 15.0
      },
+     "wrist_comfort": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 1.73,
+      "at_frame": 12.2,
+      "limit": 15.0
+     },
      "haft_in": {
       "in_betweens_past": 0,
       "frames_past": 0,
@@ -1088,11 +1218,12 @@
     ],
     "rounds": [
      {
-      "frames": 4,
+      "frames": 5,
       "measures": [
-       "arms_in"
+       "arms_in",
+       "wrist_comfort"
       ],
-      "samples_past": 10
+      "samples_past": 11
      },
      {
       "frames": 0,
@@ -1100,8 +1231,8 @@
       "samples_past": 0
      }
     ],
-    "moves": 2,
-    "seconds": 82.0,
+    "moves": 3,
+    "seconds": 74.0,
     "before": {
      "arms_in": {
       "in_betweens_past": 8,
@@ -1152,6 +1283,13 @@
       "at_frame": 14.4,
       "limit": 32.43
      },
+     "wrist_comfort": {
+      "in_betweens_past": 0,
+      "frames_past": 1,
+      "worst": 15.03,
+      "at_frame": 13.0,
+      "limit": 15.0
+     },
      "haft_in": {
       "in_betweens_past": 0,
       "frames_past": 0,
@@ -1199,7 +1337,7 @@
      "wrist_twist": {
       "in_betweens_past": 0,
       "frames_past": 0,
-      "worst": 61.5,
+      "worst": 56.51,
       "at_frame": 12.0,
       "limit": 80.0
      },
@@ -1209,6 +1347,13 @@
       "worst": 15.03,
       "at_frame": 14.4,
       "limit": 32.43
+     },
+     "wrist_comfort": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 10.46,
+      "at_frame": 14.0,
+      "limit": 15.0
      },
      "haft_in": {
       "in_betweens_past": 0,
@@ -1246,7 +1391,7 @@
      }
     ],
     "moves": 7,
-    "seconds": 108.0,
+    "seconds": 103.0,
     "before": {
      "arms_in": {
       "in_betweens_past": 3,
@@ -1296,6 +1441,13 @@
       "worst": 7.28,
       "at_frame": 18.0,
       "limit": 32.43
+     },
+     "wrist_comfort": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 0.0,
+      "at_frame": null,
+      "limit": 15.0
      },
      "haft_in": {
       "in_betweens_past": 0,
@@ -1355,6 +1507,13 @@
       "at_frame": 18.0,
       "limit": 32.43
      },
+     "wrist_comfort": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 0.0,
+      "at_frame": null,
+      "limit": 15.0
+     },
      "haft_in": {
       "in_betweens_past": 0,
       "frames_past": 0,
@@ -1384,7 +1543,7 @@
      }
     ],
     "moves": 9,
-    "seconds": 86.0,
+    "seconds": 83.0,
     "before": {
      "arms_in": {
       "in_betweens_past": 25,
@@ -1434,6 +1593,13 @@
       "worst": 14.21,
       "at_frame": 12.0,
       "limit": 32.43
+     },
+     "wrist_comfort": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 2.23,
+      "at_frame": 18.0,
+      "limit": 15.0
      },
      "haft_in": {
       "in_betweens_past": 0,
@@ -1493,6 +1659,13 @@
       "at_frame": 12.0,
       "limit": 32.43
      },
+     "wrist_comfort": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 2.45,
+      "at_frame": 21.0,
+      "limit": 15.0
+     },
      "haft_in": {
       "in_betweens_past": 0,
       "frames_past": 0,
@@ -1520,80 +1693,97 @@
       "samples_past": 27
      },
      {
-      "frames": 3,
-      "measures": [
-       "arms_in",
-       "haft_in",
-       "wrist_swing",
-       "wrist_twist"
-      ],
-      "samples_past": 7
-     },
-     {
       "frames": 4,
       "measures": [
-       "arms_in"
-      ],
-      "samples_past": 7
-     },
-     {
-      "frames": 6,
-      "measures": [
        "arms_in",
        "haft_in",
-       "wrist_swing",
+       "pinch",
+       "wrist_comfort",
        "wrist_twist"
       ],
-      "samples_past": 19
-     },
-     {
-      "frames": 6,
-      "measures": [
-       "arms_in",
-       "haft_in",
-       "wrist_swing",
-       "wrist_twist"
-      ],
-      "samples_past": 10
-     },
-     {
-      "frames": 2,
-      "measures": [
-       "arms_in"
-      ],
-      "samples_past": 4
+      "samples_past": 14
      },
      {
       "frames": 5,
       "measures": [
        "arms_in",
        "haft_in",
-       "wrist_swing",
+       "pinch",
+       "wrist_comfort",
        "wrist_twist"
       ],
-      "samples_past": 17
+      "samples_past": 14
+     },
+     {
+      "frames": 5,
+      "measures": [
+       "arms_in",
+       "haft_in",
+       "pinch",
+       "wrist_comfort"
+      ],
+      "samples_past": 15
      },
      {
       "frames": 4,
       "measures": [
        "arms_in",
        "haft_in",
-       "wrist_swing"
+       "pinch",
+       "wrist_comfort"
       ],
-      "samples_past": 7
+      "samples_past": 14
      },
      {
-      "frames": 2,
+      "frames": 5,
+      "measures": [
+       "arms_in",
+       "elbow_off",
+       "haft_in",
+       "pinch",
+       "wrist_comfort",
+       "wrist_swing",
+       "wrist_twist"
+      ],
+      "samples_past": 18
+     },
+     {
+      "frames": 6,
       "measures": [
        "arms_in",
        "haft_in",
-       "wrist_swing"
+       "pinch",
+       "wrist_comfort",
+       "wrist_swing",
+       "wrist_twist"
       ],
-      "samples_past": 5
+      "samples_past": 25
+     },
+     {
+      "frames": 7,
+      "measures": [
+       "arms_in",
+       "pinch",
+       "wrist_comfort",
+       "wrist_swing",
+       "wrist_twist"
+      ],
+      "samples_past": 23
+     },
+     {
+      "frames": 6,
+      "measures": [
+       "arms_in",
+       "pinch",
+       "wrist_comfort",
+       "wrist_swing",
+       "wrist_twist"
+      ],
+      "samples_past": 19
      }
     ],
-    "moves": 125,
-    "seconds": 430.0,
+    "moves": 161,
+    "seconds": 519.0,
     "before": {
      "arms_in": {
       "in_betweens_past": 14,
@@ -1644,6 +1834,13 @@
       "at_frame": 5.0,
       "limit": 16.72
      },
+     "wrist_comfort": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 7.94,
+      "at_frame": 21.0,
+      "limit": 15.0
+     },
      "haft_in": {
       "in_betweens_past": 8,
       "frames_past": 1,
@@ -1654,10 +1851,10 @@
     },
     "after": {
      "arms_in": {
-      "in_betweens_past": 3,
+      "in_betweens_past": 5,
       "frames_past": 1,
-      "worst": 7.36,
-      "at_frame": 2.6,
+      "worst": 8.03,
+      "at_frame": 3.4,
       "limit": 0.5
      },
      "elbow_back": {
@@ -1690,23 +1887,30 @@
      },
      "wrist_twist": {
       "in_betweens_past": 0,
-      "frames_past": 0,
-      "worst": 69.94,
-      "at_frame": 14.0,
+      "frames_past": 1,
+      "worst": 89.42,
+      "at_frame": 4.0,
       "limit": 80.0
      },
      "pinch": {
       "in_betweens_past": 0,
-      "frames_past": 0,
-      "worst": 11.32,
-      "at_frame": 7.0,
+      "frames_past": 1,
+      "worst": 16.95,
+      "at_frame": 5.0,
       "limit": 16.72
      },
+     "wrist_comfort": {
+      "in_betweens_past": 7,
+      "frames_past": 2,
+      "worst": 21.69,
+      "at_frame": 3.8,
+      "limit": 15.0
+     },
      "haft_in": {
-      "in_betweens_past": 0,
+      "in_betweens_past": 2,
       "frames_past": 0,
-      "worst": 0.0,
-      "at_frame": null,
+      "worst": 1.02,
+      "at_frame": 2.2,
       "limit": 0.5
      }
     }
@@ -1718,11 +1922,19 @@
     ],
     "rounds": [
      {
+      "frames": 8,
+      "measures": [
+       "arms_in",
+       "wrist_comfort"
+      ],
+      "samples_past": 27
+     },
+     {
       "frames": 3,
       "measures": [
        "arms_in"
       ],
-      "samples_past": 6
+      "samples_past": 5
      },
      {
       "frames": 3,
@@ -1731,6 +1943,20 @@
        "wrist_twist"
       ],
       "samples_past": 5
+     },
+     {
+      "frames": 2,
+      "measures": [
+       "arms_in"
+      ],
+      "samples_past": 3
+     },
+     {
+      "frames": 4,
+      "measures": [
+       "arms_in"
+      ],
+      "samples_past": 9
      },
      {
       "frames": 3,
@@ -1747,27 +1973,12 @@
       "samples_past": 2
      },
      {
-      "frames": 3,
-      "measures": [
-       "arms_in",
-       "wrist_twist"
-      ],
-      "samples_past": 4
-     },
-     {
       "frames": 2,
       "measures": [
-       "arms_in"
-      ],
-      "samples_past": 3
-     },
-     {
-      "frames": 3,
-      "measures": [
        "arms_in",
        "wrist_twist"
       ],
-      "samples_past": 6
+      "samples_past": 3
      },
      {
       "frames": 3,
@@ -1775,17 +1986,10 @@
        "arms_in"
       ],
       "samples_past": 5
-     },
-     {
-      "frames": 2,
-      "measures": [
-       "arms_in"
-      ],
-      "samples_past": 3
      }
     ],
-    "moves": 51,
-    "seconds": 249.0,
+    "moves": 56,
+    "seconds": 276.0,
     "before": {
      "arms_in": {
       "in_betweens_past": 5,
@@ -1836,6 +2040,13 @@
       "at_frame": 23.0,
       "limit": 16.72
      },
+     "wrist_comfort": {
+      "in_betweens_past": 16,
+      "frames_past": 5,
+      "worst": 16.07,
+      "at_frame": 23.0,
+      "limit": 15.0
+     },
      "haft_in": {
       "in_betweens_past": 0,
       "frames_past": 0,
@@ -1848,8 +2059,8 @@
      "arms_in": {
       "in_betweens_past": 2,
       "frames_past": 0,
-      "worst": 1.28,
-      "at_frame": 10.4,
+      "worst": 1.02,
+      "at_frame": 9.4,
       "limit": 0.5
      },
      "elbow_back": {
@@ -1883,16 +2094,23 @@
      "wrist_twist": {
       "in_betweens_past": 0,
       "frames_past": 0,
-      "worst": 70.76,
-      "at_frame": 10.0,
+      "worst": 69.0,
+      "at_frame": 9.0,
       "limit": 80.0
      },
      "pinch": {
       "in_betweens_past": 0,
       "frames_past": 0,
-      "worst": 9.3,
+      "worst": 7.34,
       "at_frame": 23.0,
       "limit": 16.72
+     },
+     "wrist_comfort": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 12.86,
+      "at_frame": 22.0,
+      "limit": 15.0
      },
      "haft_in": {
       "in_betweens_past": 0,
@@ -1923,7 +2141,7 @@
      }
     ],
     "moves": 9,
-    "seconds": 37.0,
+    "seconds": 46.0,
     "before": {
      "arms_in": {
       "in_betweens_past": 0,
@@ -1973,6 +2191,13 @@
       "worst": 18.17,
       "at_frame": 9.0,
       "limit": 16.72
+     },
+     "wrist_comfort": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 1.48,
+      "at_frame": 11.0,
+      "limit": 15.0
      },
      "haft_in": {
       "in_betweens_past": 0,
@@ -2032,6 +2257,13 @@
       "at_frame": 6.0,
       "limit": 16.72
      },
+     "wrist_comfort": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 1.48,
+      "at_frame": 11.0,
+      "limit": 15.0
+     },
      "haft_in": {
       "in_betweens_past": 0,
       "frames_past": 0,
@@ -2054,7 +2286,7 @@
      }
     ],
     "moves": 0,
-    "seconds": 33.0,
+    "seconds": 43.0,
     "before": {
      "arms_in": {
       "in_betweens_past": 0,
@@ -2104,6 +2336,13 @@
       "worst": 2.68,
       "at_frame": 14.0,
       "limit": 16.72
+     },
+     "wrist_comfort": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 3.86,
+      "at_frame": 19.0,
+      "limit": 15.0
      },
      "haft_in": {
       "in_betweens_past": 0,
@@ -2163,6 +2402,13 @@
       "at_frame": 14.0,
       "limit": 16.72
      },
+     "wrist_comfort": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 3.86,
+      "at_frame": 19.0,
+      "limit": 15.0
+     },
      "haft_in": {
       "in_betweens_past": 0,
       "frames_past": 0,
@@ -2186,25 +2432,27 @@
       "samples_past": 1
      },
      {
-      "frames": 2,
-      "measures": [
-       "arms_in"
-      ],
-      "samples_past": 2
-     },
-     {
-      "frames": 2,
-      "measures": [
-       "arms_in"
-      ],
-      "samples_past": 2
-     },
-     {
       "frames": 3,
       "measures": [
+       "arms_in",
+       "wrist_comfort"
+      ],
+      "samples_past": 7
+     },
+     {
+      "frames": 2,
+      "measures": [
        "arms_in"
       ],
-      "samples_past": 3
+      "samples_past": 2
+     },
+     {
+      "frames": 4,
+      "measures": [
+       "arms_in",
+       "wrist_comfort"
+      ],
+      "samples_past": 10
      },
      {
       "frames": 0,
@@ -2212,8 +2460,8 @@
       "samples_past": 0
      }
     ],
-    "moves": 15,
-    "seconds": 114.0,
+    "moves": 21,
+    "seconds": 163.0,
     "before": {
      "arms_in": {
       "in_betweens_past": 1,
@@ -2264,6 +2512,13 @@
       "at_frame": 13.0,
       "limit": 16.72
      },
+     "wrist_comfort": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 11.02,
+      "at_frame": 7.0,
+      "limit": 15.0
+     },
      "haft_in": {
       "in_betweens_past": 0,
       "frames_past": 0,
@@ -2322,6 +2577,13 @@
       "at_frame": 13.0,
       "limit": 16.72
      },
+     "wrist_comfort": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 11.47,
+      "at_frame": 5.4,
+      "limit": 15.0
+     },
      "haft_in": {
       "in_betweens_past": 0,
       "frames_past": 0,
@@ -2351,7 +2613,7 @@
      }
     ],
     "moves": 1,
-    "seconds": 37.0,
+    "seconds": 47.0,
     "before": {
      "arms_in": {
       "in_betweens_past": 2,
@@ -2402,6 +2664,13 @@
       "at_frame": 12.0,
       "limit": 16.72
      },
+     "wrist_comfort": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 1.97,
+      "at_frame": 12.0,
+      "limit": 15.0
+     },
      "haft_in": {
       "in_betweens_past": 0,
       "frames_past": 0,
@@ -2460,6 +2729,13 @@
       "at_frame": 12.0,
       "limit": 16.72
      },
+     "wrist_comfort": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 1.97,
+      "at_frame": 12.0,
+      "limit": 15.0
+     },
      "haft_in": {
       "in_betweens_past": 0,
       "frames_past": 0,
@@ -2484,7 +2760,7 @@
      }
     ],
     "moves": 0,
-    "seconds": 46.0,
+    "seconds": 58.0,
     "before": {
      "arms_in": {
       "in_betweens_past": 0,
@@ -2534,6 +2810,13 @@
       "worst": 3.38,
       "at_frame": 12.0,
       "limit": 31.15
+     },
+     "wrist_comfort": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 3.34,
+      "at_frame": 12.0,
+      "limit": 15.0
      },
      "haft_in": {
       "in_betweens_past": 0,
@@ -2592,6 +2875,13 @@
       "worst": 3.38,
       "at_frame": 12.0,
       "limit": 31.15
+     },
+     "wrist_comfort": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 3.34,
+      "at_frame": 12.0,
+      "limit": 15.0
      },
      "haft_in": {
       "in_betweens_past": 0,
@@ -2609,13 +2899,20 @@
     ],
     "rounds": [
      {
+      "frames": 3,
+      "measures": [
+       "wrist_comfort"
+      ],
+      "samples_past": 5
+     },
+     {
       "frames": 0,
       "measures": [],
       "samples_past": 0
      }
     ],
-    "moves": 0,
-    "seconds": 43.0,
+    "moves": 4,
+    "seconds": 57.0,
     "before": {
      "arms_in": {
       "in_betweens_past": 0,
@@ -2665,6 +2962,13 @@
       "worst": 1.83,
       "at_frame": 13.0,
       "limit": 31.15
+     },
+     "wrist_comfort": {
+      "in_betweens_past": 4,
+      "frames_past": 1,
+      "worst": 17.16,
+      "at_frame": 6.2,
+      "limit": 15.0
      },
      "haft_in": {
       "in_betweens_past": 0,
@@ -2723,6 +3027,13 @@
       "worst": 1.83,
       "at_frame": 13.0,
       "limit": 31.15
+     },
+     "wrist_comfort": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 11.22,
+      "at_frame": 5.8,
+      "limit": 15.0
      },
      "haft_in": {
       "in_betweens_past": 0,
@@ -2740,13 +3051,20 @@
     ],
     "rounds": [
      {
+      "frames": 4,
+      "measures": [
+       "wrist_comfort"
+      ],
+      "samples_past": 13
+     },
+     {
       "frames": 0,
       "measures": [],
       "samples_past": 0
      }
     ],
-    "moves": 0,
-    "seconds": 37.0,
+    "moves": 5,
+    "seconds": 42.0,
     "before": {
      "arms_in": {
       "in_betweens_past": 0,
@@ -2797,6 +3115,13 @@
       "at_frame": 0.0,
       "limit": 31.15
      },
+     "wrist_comfort": {
+      "in_betweens_past": 10,
+      "frames_past": 3,
+      "worst": 18.77,
+      "at_frame": 7.0,
+      "limit": 15.0
+     },
      "haft_in": {
       "in_betweens_past": 0,
       "frames_past": 0,
@@ -2809,8 +3134,8 @@
      "arms_in": {
       "in_betweens_past": 0,
       "frames_past": 0,
-      "worst": 4.57,
-      "at_frame": 0.0,
+      "worst": 4.66,
+      "at_frame": 4.6,
       "limit": 9.92
      },
      "elbow_back": {
@@ -2844,8 +3169,8 @@
      "wrist_twist": {
       "in_betweens_past": 0,
       "frames_past": 0,
-      "worst": 74.0,
-      "at_frame": 8.0,
+      "worst": 63.97,
+      "at_frame": 15.0,
       "limit": 80.0
      },
      "pinch": {
@@ -2854,6 +3179,13 @@
       "worst": 0.98,
       "at_frame": 0.0,
       "limit": 31.15
+     },
+     "wrist_comfort": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 13.13,
+      "at_frame": 6.4,
+      "limit": 15.0
      },
      "haft_in": {
       "in_betweens_past": 0,
@@ -2900,7 +3232,7 @@
      }
     ],
     "moves": 2,
-    "seconds": 52.0,
+    "seconds": 77.0,
     "before": {
      "arms_in": {
       "in_betweens_past": 0,
@@ -2950,6 +3282,13 @@
       "worst": 2.58,
       "at_frame": 6.0,
       "limit": 15.26
+     },
+     "wrist_comfort": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 5.29,
+      "at_frame": 8.0,
+      "limit": 15.0
      },
      "haft_in": {
       "in_betweens_past": 1,
@@ -3009,6 +3348,13 @@
       "at_frame": 6.0,
       "limit": 15.26
      },
+     "wrist_comfort": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 5.29,
+      "at_frame": 8.0,
+      "limit": 15.0
+     },
      "haft_in": {
       "in_betweens_past": 0,
       "frames_past": 0,
@@ -3031,7 +3377,7 @@
      }
     ],
     "moves": 0,
-    "seconds": 18.0,
+    "seconds": 25.0,
     "before": {
      "arms_in": {
       "in_betweens_past": 0,
@@ -3081,6 +3427,13 @@
       "worst": 0.0,
       "at_frame": null,
       "limit": 15.26
+     },
+     "wrist_comfort": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 1.9,
+      "at_frame": 7.0,
+      "limit": 15.0
      },
      "haft_in": {
       "in_betweens_past": 0,
@@ -3139,6 +3492,13 @@
       "worst": 0.0,
       "at_frame": null,
       "limit": 15.26
+     },
+     "wrist_comfort": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 1.9,
+      "at_frame": 7.0,
+      "limit": 15.0
      },
      "haft_in": {
       "in_betweens_past": 0,
@@ -3162,7 +3522,7 @@
      }
     ],
     "moves": 0,
-    "seconds": 15.0,
+    "seconds": 22.0,
     "before": {
      "arms_in": {
       "in_betweens_past": 0,
@@ -3212,6 +3572,13 @@
       "worst": 1.16,
       "at_frame": 7.0,
       "limit": 15.26
+     },
+     "wrist_comfort": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 3.57,
+      "at_frame": 6.0,
+      "limit": 15.0
      },
      "haft_in": {
       "in_betweens_past": 0,
@@ -3271,6 +3638,13 @@
       "at_frame": 7.0,
       "limit": 15.26
      },
+     "wrist_comfort": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 3.57,
+      "at_frame": 6.0,
+      "limit": 15.0
+     },
      "haft_in": {
       "in_betweens_past": 0,
       "frames_past": 0,
@@ -3289,11 +3663,12 @@
     ],
     "rounds": [
      {
-      "frames": 6,
+      "frames": 12,
       "measures": [
+       "wrist_comfort",
        "wrist_twist"
       ],
-      "samples_past": 24
+      "samples_past": 38
      },
      {
       "frames": 0,
@@ -3301,8 +3676,8 @@
       "samples_past": 0
      }
     ],
-    "moves": 11,
-    "seconds": 76.0,
+    "moves": 20,
+    "seconds": 87.0,
     "before": {
      "arms_in": {
       "in_betweens_past": 0,
@@ -3352,6 +3727,13 @@
       "worst": 27.49,
       "at_frame": 8.0,
       "limit": 40.51
+     },
+     "wrist_comfort": {
+      "in_betweens_past": 10,
+      "frames_past": 4,
+      "worst": 17.81,
+      "at_frame": 32.0,
+      "limit": 15.0
      },
      "haft_in": {
       "in_betweens_past": 0,
@@ -3411,6 +3793,13 @@
       "at_frame": 8.0,
       "limit": 40.51
      },
+     "wrist_comfort": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 11.47,
+      "at_frame": 32.0,
+      "limit": 15.0
+     },
      "haft_in": {
       "in_betweens_past": 0,
       "frames_past": 0,
@@ -3440,7 +3829,7 @@
      }
     ],
     "moves": 1,
-    "seconds": 85.0,
+    "seconds": 91.0,
     "before": {
      "arms_in": {
       "in_betweens_past": 0,
@@ -3490,6 +3879,13 @@
       "worst": 7.13,
       "at_frame": 0.0,
       "limit": 40.51
+     },
+     "wrist_comfort": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 10.85,
+      "at_frame": 16.0,
+      "limit": 15.0
      },
      "haft_in": {
       "in_betweens_past": 1,
@@ -3549,6 +3945,13 @@
       "at_frame": 0.0,
       "limit": 40.51
      },
+     "wrist_comfort": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 10.85,
+      "at_frame": 16.0,
+      "limit": 15.0
+     },
      "haft_in": {
       "in_betweens_past": 0,
       "frames_past": 0,
@@ -3571,7 +3974,7 @@
      }
     ],
     "moves": 0,
-    "seconds": 43.0,
+    "seconds": 42.0,
     "before": {
      "arms_in": {
       "in_betweens_past": 0,
@@ -3621,6 +4024,13 @@
       "worst": 25.58,
       "at_frame": 8.0,
       "limit": 40.51
+     },
+     "wrist_comfort": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 0.0,
+      "at_frame": null,
+      "limit": 15.0
      },
      "haft_in": {
       "in_betweens_past": 0,
@@ -3679,6 +4089,13 @@
       "worst": 25.58,
       "at_frame": 8.0,
       "limit": 40.51
+     },
+     "wrist_comfort": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 0.0,
+      "at_frame": null,
+      "limit": 15.0
      },
      "haft_in": {
       "in_betweens_past": 0,

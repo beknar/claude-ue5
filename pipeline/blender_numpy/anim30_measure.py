@@ -408,6 +408,42 @@ def wrist(body, W, side):
     return swing, tw
 
 
+# (rogue_clips' limits, as 868's bluntclips29 reads a wrist in play: flexion toward the palm +, deviation toward the thumb +, twist)
+WR_FLEX, WR_DEV, WR_TWIST = (-50.0, 60.0), (-30.0, 15.0), (-80.0, 80.0)
+
+
+def _rot3(m):
+    u, _, vt = np.linalg.svd(np.asarray(m, float)[:3, :3]); return u @ vt
+
+
+def wrist_parts(body, W, side):
+    """(flexion, deviation, twist, degrees past rogue_clips' limits) of a wrist: the hand's turn against the forearm over its rest
+    (868's bc29_wrist, rogue_clips.wrist_of: the hand's way to the middle finger, across the knuckles toward the thumb, the palm's
+    normal); None when the rig has no fingers. The audit's swing (wrist()) is one angle, blind to which way: a forearm turned about
+    its own line keeps the swing and turns flexion into deviation, whose range is 15 degrees one way (the list of 2026-12-19, PR 10)"""
+    names = [f"lowerarm_{side}", f"hand_{side}", f"middle_01_{side}", f"index_01_{side}", f"pinky_01_{side}"]
+    if any(n not in body.index for n in names): return None
+    fi, hi, mi, ii, pi = (body.index[n] for n in names)
+    R = body.world_rest
+    F0, H0 = _rot3(R[fi]), _rot3(R[hi]); F, H = _rot3(W[fi]), _rot3(W[hi])
+    def unit(v): return v / max(np.linalg.norm(v), 1e-12)
+    ax0 = unit(F0.T @ (R[mi][:3, 3] - R[hi][:3, 3]))
+    t0 = F0.T @ (R[ii][:3, 3] - R[pi][:3, 3]); t0 = unit(t0 - np.dot(t0, ax0) * ax0)
+    p0 = unit(np.cross(ax0, t0))
+    if np.dot(p0, F0.T @ np.array([0.0, -1.0, 0.0])) < 0: p0 = -p0          # (toward the palm: the palms face down at rest; glTF's Y up)
+    D = F.T @ H @ H0.T @ F0                                                  # (a forearm-frame way at rest -> the same way now)
+    ax = unit(D @ ax0)
+    fl = math.degrees(math.atan2(float(np.dot(ax, p0)), float(np.dot(ax, ax0))))
+    dv = math.degrees(math.atan2(float(np.dot(ax, t0)), float(np.dot(ax, ax0))))
+    t1 = D @ t0; k = np.cross(ax, ax0); sn = np.linalg.norm(k); cs = float(np.dot(ax, ax0))
+    if sn > 1e-6:
+        kk = k / sn; th = math.atan2(sn, cs)
+        t1 = t1 * math.cos(th) + np.cross(kk, t1) * math.sin(th) + kk * np.dot(kk, t1) * (1 - math.cos(th))
+    tw = math.degrees(math.atan2(float(np.dot(np.cross(t0, t1), ax0)), float(np.dot(t0, t1))))
+    ex = lambda x, r: max(0.0, r[0] - x, x - r[1])
+    return fl, dv, tw, max(ex(fl, WR_FLEX), ex(dv, WR_DEV), ex(tw, WR_TWIST))
+
+
 class Pinch:
     def __init__(self, body, side):
         self.ok = all(x in body.index for x in (f"upperarm_{side}", f"lowerarm_{side}"))
@@ -498,8 +534,9 @@ def bow_tips(P):
 
 
 # ---------------------------------------------------------------- one pose
+# (wrist_comfort: degrees past rogue_clips' wrist limits (wrist_parts), the measure 868 bluntclips29 holds a blow to 25)
 LIMITS = {"arms_in": 0.5, "elbow_back": 10.0, "elbow_off": 45.0, "knee_back": 10.0, "wrist_swing": 75.0, "wrist_twist": 80.0,
-          "pinch": 15.0, "string_in": 0.5}
+          "pinch": 15.0, "string_in": 0.5, "wrist_comfort": 15.0}
 
 
 def pose_measure(body, W, X=None, pin=None, sides="lr"):
@@ -509,7 +546,7 @@ def pose_measure(body, W, X=None, pin=None, sides="lr"):
     X = body.skin(W) if X is None else X
     pin = pin or {s: Pinch(body, s) for s in "lr"}
     d = (body.inside(W, X[body.is_arm], Xall=X) - body.rest_in) * 100 - SKIN_CM
-    out = {"arms_in": {}, "elbow": {}, "knee": {}, "wrist": {}, "pinch": {}, "X": X}
+    out = {"arms_in": {}, "elbow": {}, "knee": {}, "wrist": {}, "wrist3": {}, "pinch": {}, "X": X}
     side = body.side[body.is_arm]
     for s in sides:
         m = side == s
@@ -517,6 +554,8 @@ def pose_measure(body, W, X=None, pin=None, sides="lr"):
         if ("upperarm", s) in body.hinge: out["elbow"][s] = joint_bend(body, W, ("upperarm", s))
         if ("thigh", s) in body.hinge: out["knee"][s] = joint_bend(body, W, ("thigh", s))[0]
         out["wrist"][s] = wrist(body, W, s)
+        w3 = wrist_parts(body, W, s)
+        if w3 is not None: out["wrist3"][s] = w3
         out["pinch"][s] = pin[s].loss(W, X) * 100 if pin[s].ok else 0.0
     # (every arm vertex counts once, whatever its side: the audit's arms_in)
     out["arms_in_all"] = float(max(d.max(), 0.0)) if len(d) else 0.0
@@ -534,6 +573,7 @@ def pose_excess(m, limits=None):
     ex["wrist_swing"] = max([max(0.0, sw - L["wrist_swing"]) for sw, _ in m["wrist"].values()] or [0.0])
     ex["wrist_twist"] = max([max(0.0, abs(tw) - L["wrist_twist"]) for _, tw in m["wrist"].values()] or [0.0])
     ex["pinch"] = max([max(0.0, v - L["pinch"]) for v in m["pinch"].values()] or [0.0])
+    ex["wrist_comfort"] = max([max(0.0, w[3] - L["wrist_comfort"]) for w in m.get("wrist3", {}).values()] or [0.0])
     return ex
 
 
@@ -544,7 +584,7 @@ def audit_clip(body, clip, weapon=None, fps=30):
     pin = {s: Pinch(body, s) for s in "lr"}
     R = {"length": round(clip.length, 3), "frames": n, "arms_in": [0, 0.0, 0.0], "elbow_back": [0, 0.0, 0.0],
          "elbow_off": [0, 0.0, 0.0], "knee_back": [0, 0.0, 0.0], "wrist_swing": [0, 0.0, 0.0], "wrist_twist": [0, 0.0, 0.0],
-         "pinch": [0, 0.0, 0.0]}
+         "pinch": [0, 0.0, 0.0], "wrist_comfort": [0, 0.0, 0.0]}
     if weapon: R["grip"] = None; R["string_in"] = [0, 0.0, 0.0]
     def note(k, bad, v, t):
         if bad: R[k][0] += 1
@@ -568,6 +608,8 @@ def audit_clip(body, clip, weapon=None, fps=30):
             sw, tw = wrist(body, W, s)
             note("wrist_swing", sw > 75, sw, T)
             note("wrist_twist", abs(tw) > 80, abs(tw), T)
+            w3 = wrist_parts(body, W, s)
+            if w3 is not None: note("wrist_comfort", w3[3] > LIMITS["wrist_comfort"], w3[3], T)
             if pin[s].ok:
                 lo = pin[s].loss(W, X)
                 note("pinch", lo > 0.15, lo * 100, T)

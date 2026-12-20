@@ -8,6 +8,9 @@ taken out where it is:
 - an arm in her body: the elbow swung round the shoulder-to-wrist line (the hand and what it holds stay where they are), the least turn
   that clears it; an arm whose hand is free (a one-handed clip's empty hand) may also swing out from the shoulder;
 - a wrist twisted past its range: the twist carried by the forearm (the forearm turned about its own line, the hand kept);
+- a wrist past its comfortable range (rogue_clips' flexion, deviation and twist, as 868 bluntclips29 reads it in play: the
+  audit's swing alone let a forearm's roll turn flexion into a deviation 40 to 60 degrees past its range): the elbow swung and the
+  forearm rolled together, the hand kept;
 - an elbow pinched past its share (the upper arm's thickness lost near the elbow): a free arm's elbow opened, the hand's turn kept;
 - an elbow bent the wrong way about its hinge: the upper arm turned about its own line, the forearm kept;
 - a bow's string in her body: the bow arm's elbow swung and the shoulders turned back (the bow kept on her hand).
@@ -22,9 +25,9 @@ import anim30_measure as M
 
 RG = np.array([[1.0, 0.0, 0.0], [0.0, 0.0, 1.0], [0.0, -1.0, 0.0]])     # (Blender: Z up, -Y ahead -> glTF: Y up, +Z ahead)
 MARGIN = {"arms_in": 2.0, "string_in": 2.0, "pinch": 8.0, "wrist_swing": 10.0, "wrist_twist": 10.0, "elbow_back": 10.0,
-          "elbow_off": 10.0, "knee_back": 10.0}                       # (the audit's: hero_viewer_audit30.MARGIN)
+          "elbow_off": 10.0, "knee_back": 10.0, "wrist_comfort": 5.0}  # (the audit's: hero_viewer_audit30.MARGIN)
 SAFE = {"arms_in": 0.3, "string_in": 0.3, "pinch": 2.0, "wrist_swing": 4.0, "wrist_twist": 4.0, "elbow_back": 3.0, "elbow_off": 4.0,
-        "knee_back": 3.0}
+        "knee_back": 3.0, "wrist_comfort": 3.0}
 ROUNDS = 8
 SUB = 4                                                                # (in-betweens: 4 a frame, 120 a second)
 TAG_HERO = {"Warrior3": "Warrior", "DarkCaster": "Warlock", "Rogue": "Rogue", "Caster": "Mage", "Summoner4": "Summoner",
@@ -319,6 +322,10 @@ class Fixer:
         lim_back = self.limits["elbow_back"] - SAFE["elbow_back"]; lim_off = self.limits["elbow_off"] - SAFE["elbow_off"]
         lim_sw = self.limits["wrist_swing"] - SAFE["wrist_swing"]; lim_tw = self.limits["wrist_twist"] - SAFE["wrist_twist"]
         lim_p = self.limits["pinch"] - SAFE["pinch"]; X2 = X0 = None
+        lim_c = self.limits["wrist_comfort"] - SAFE["wrist_comfort"]
+        def wc(W_, s_):
+            w3 = M.wrist_parts(self.b, W_, s_)
+            return 0.0 if w3 is None else max(0.0, w3[3] - lim_c)
         for s in "lr":
             if self.rig.pin[s].ok:
                 X2 = self.b.skin(W2) if X2 is None else X2; p2 = self.rig.pin[s].loss(W2, X2) * 100
@@ -329,12 +336,12 @@ class Fixer:
         for s in "lr":
             if ("upperarm", s) not in self.b.hinge: continue
             b2, o2 = M.joint_bend(self.b, W2, ("upperarm", s)); sw2, tw2 = M.wrist(self.b, W2, s)
-            e = [max(0.0, -b2 - lim_back), max(0.0, o2 - lim_off) if abs(b2) > 30 else 0.0, max(0.0, sw2 - lim_sw), max(0.0, abs(tw2) - lim_tw)]
+            e = [max(0.0, -b2 - lim_back), max(0.0, o2 - lim_off) if abs(b2) > 30 else 0.0, max(0.0, sw2 - lim_sw), max(0.0, abs(tw2) - lim_tw), wc(W2, s)]
             if W0 is not None:
                 b0, o0 = M.joint_bend(self.b, W0, ("upperarm", s)); sw0, tw0 = M.wrist(self.b, W0, s)
-                e0 = [max(0.0, -b0 - lim_back), max(0.0, o0 - lim_off) if abs(b0) > 30 else 0.0, max(0.0, sw0 - lim_sw), max(0.0, abs(tw0) - lim_tw)]
+                e0 = [max(0.0, -b0 - lim_back), max(0.0, o0 - lim_off) if abs(b0) > 30 else 0.0, max(0.0, sw0 - lim_sw), max(0.0, abs(tw0) - lim_tw), wc(W0, s)]
                 e = [max(0.0, x - y) for x, y in zip(e, e0)]
-            c += 10.0 * e[0] ** 2 + 10.0 * e[1] ** 2 + e[2] ** 2 + e[3] ** 2
+            c += 10.0 * e[0] ** 2 + 10.0 * e[1] ** 2 + e[2] ** 2 + e[3] ** 2 + e[4] ** 2
         return c
 
     def hand_ways(self, W, sides, base):
@@ -465,10 +472,37 @@ class Fixer:
                 W2, nm = self.roll_forearm(fr, W, s, ang)
                 sw2, tw2 = M.wrist(self.b, W2, s)
                 d, _, _ = self.side_depth(W2, s, torso) if d0 > -1 else (0, 0, 0)
-                c = max(0.0, abs(tw2) - want_tw) ** 2 + 100.0 * max(0.0, d - max(want_in, d0)) ** 2 + 0.002 * ang * ang + pinch_cost(W2, p_base)
+                c = (max(0.0, abs(tw2) - want_tw) ** 2 + 100.0 * max(0.0, d - max(want_in, d0)) ** 2 + 0.002 * ang * ang + pinch_cost(W2, p_base)
+                     + max(0.0, self.comfort_past(W2, s) - max(self._want_c or 0.0, self.comfort_past(W, s))) ** 2)
                 if best is None or c < best[0]: best = (c, ang)
             if best and best[1]:
                 W2, nm = self.roll_forearm(fr, W, s, best[1]); fr = self.apply(fr, W2, nm); W = self.rig.world(fr); log["roll_fore"] = best[1]
+        # (a wrist past its comfortable range: the elbow swung round the shoulder-to-wrist line and the forearm rolled about its own
+        # line together, the hand kept (what it holds stays); chosen by the comfort first (cheap), the best few then by her body)
+        want_c = self._want_c if self._want_c is not None else self.limits["wrist_comfort"] - SAFE["wrist_comfort"]
+        c0 = self.comfort_past(W, s)
+        if c0 > want_c:
+            p_base = max(want_pinch, pin.loss(W, self.b.skin(W)) * 100) if pin else 0.0
+            d_now = self.side_depth(W, s, torso)[0]
+            cand = []
+            for sa in range(-60, 61, 6):
+                Ws, ns = self.swivel(fr, W, s, sa) if sa else (W, [])
+                for ra in range(-90, 91, 10):
+                    Wr, nr = self.roll_forearm(fr, Ws, s, ra) if ra else (Ws, [])
+                    sw2, tw2 = M.wrist(self.b, Wr, s)
+                    cp = self.comfort_past(Wr, s)
+                    cand.append((max(0.0, cp - want_c) ** 2 + max(0.0, abs(tw2) - want_tw) ** 2 + 0.002 * (sa * sa + ra * ra), sa, ra, cp))
+            cand.sort(key=lambda x: x[0]); best = None
+            for cc, sa, ra, cp in cand[:8]:
+                if cp >= c0: continue
+                Ws, ns = self.swivel(fr, W, s, sa) if sa else (W, [])
+                Wr, nr = self.roll_forearm(fr, Ws, s, ra) if ra else (Ws, [])
+                d2 = self.side_depth(Wr, s, torso)[0]
+                c = cc + 100.0 * max(0.0, d2 - max(want_in, d_now)) ** 2 + pinch_cost(Wr, p_base)
+                if best is None or c < best[0]: best = (c, sa, ra, list(dict.fromkeys(ns + nr)), Wr, cp)
+            if best:
+                fr = self.apply(fr, best[4], best[3]); W = self.rig.world(fr)
+                log["comfort"] = {"swivel": best[1], "roll": best[2], "past": round(c0, 1), "now": round(best[5], 1)}
         # (a pinched elbow: opened, the hand's turn kept; a hand that holds something moves with it at a cost (a bow's drawing
         # hand, a one-handed weapon), never one of two on one haft)
         if (free or not self._linked) and self.rig.pin[s].ok:
@@ -521,9 +555,17 @@ class Fixer:
         if best is None: return fr, None
         return self.apply(fr, best[2], [ca]), {"knee": best[1], "bend": round(best[3], 1)}
 
+    _want_c = None
+
+    def comfort_past(self, W, s):
+        w3 = M.wrist_parts(self.b, W, s)
+        return 0.0 if w3 is None else w3[3]
+
     def wrist_cost(self, W, s, want_tw):
         sw, tw = M.wrist(self.b, W, s)
-        return max(0.0, sw - (self.limits["wrist_swing"] - SAFE["wrist_swing"])) ** 2 + max(0.0, abs(tw) - want_tw) ** 2
+        want_c = self._want_c if self._want_c is not None else self.limits["wrist_comfort"] - SAFE["wrist_comfort"]
+        return (max(0.0, sw - (self.limits["wrist_swing"] - SAFE["wrist_swing"])) ** 2 + max(0.0, abs(tw) - want_tw) ** 2
+                + max(0.0, self.comfort_past(W, s) - want_c) ** 2)
 
     # ---- a whole clip
     sub = SUB
@@ -548,7 +590,8 @@ class Fixer:
                     "knee_back": max([max(0.0, -b) for b in m["knee"].values()] or [0.0]),
                     "wrist_swing": max([sw for sw, _ in m["wrist"].values()] or [0.0]),
                     "wrist_twist": max([abs(tw) for _, tw in m["wrist"].values()] or [0.0]),
-                    "pinch": max(m["pinch"].values() or [0.0])}
+                    "pinch": max(m["pinch"].values() or [0.0]),
+                    "wrist_comfort": max([w[3] for w in m.get("wrist3", {}).values()] or [0.0])}
             for k in ("string_in", "haft_in"):
                 if k in m: vals[k] = m[k]
             for k, v in vals.items():
@@ -590,6 +633,7 @@ class Fixer:
             want_tw = self.limits["wrist_twist"] - SAFE["wrist_twist"] - 3 * rnd
             want_pinch = self.limits["pinch"] - SAFE["pinch"] - 2 * rnd
             want_back = self.limits["elbow_back"] - SAFE["elbow_back"]
+            self._want_c = max(2.0, self.limits["wrist_comfort"] - SAFE["wrist_comfort"] - 2 * rnd)
             def solve_pose(fr, i):
                 W = self.rig.world(fr); X = self.b.skin(W); torso = self.torso_now(X)
                 for s in sides:
