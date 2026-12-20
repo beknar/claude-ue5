@@ -1,0 +1,416 @@
+# The list of 2026-12-19: plan (`docs/improvements30.txt`)
+
+The list has 24 items in five areas:
+
+- **The heroes' animations:** the Warrior's six blunt clips (B29 Smash, Smash2H, Swing, Swing2H, Thrust, Thrust2H) put her
+  elbow and forearm into her body, twist her arms and wrists, pinch her left upper arm, and hold the Troll's Maul by its head;
+  her W5 Bow starts with the string inside her body and W5 Shoot with the arm inside it; the Rogue's rolls bend the knees
+  backwards (the Martial Artist's too); the Rogue's three stabs bend the wrists; the Warlock's slashes are wrong and should be
+  the Warrior's own. "The same problems happen to all of the other characters": every hero's clips are checked and fixed.
+  The three.js viewer is to be used to inspect each clip tick by tick.
+- **The look of the world:** shimmer on dark outer walls of buildings lit inside, worse than before and on buildings that had
+  none; bushes still floating in the volcanoes and violet-flowered bushes moving up and down in the forests; the trees all
+  swaying in step.
+- **The wilds' buildings:** small houses in the forest at half her size with only a facade; every building in the wilds must
+  have a way in and an inside.
+- **Vel Morrath:** a block of building pieces hanging in the air by a bell tower (`velmorrath1.png`).
+- **The console:** `help rd.GoToBiome` gives no biome names; every reachable biome is to be named in its help, wrapped.
+- **Frame rate in the squares:** Vel Morrath's at 17:00-17:16 (the fountain?), Graymourne's under 10, Brokenspire's and
+  Heaven's 24 from noon: what new change could have caused each.
+
+The plan follows the lists before it:
+
+- **Work:** a PR a piece, each written in a worktree of its own (`E:\code\claude-ue5-l30<x>`), tested on an integration branch
+  in the main tree (`l30-int`, one editor at a time), then merged by itself. Blender work (the clips) runs beside the editor's
+  work; C++ builds wait for the editor to be closed.
+- **Code:** C++ in `RD/RDList30<letter>.cpp` (`RDList30.cpp` is the Far30 feature and is not touched); the stage
+  `981_improvements30.py <part>`; Blender scripts `pipeline/blender_numpy/*30*.py` and fixes in the clip scripts themselves
+  (`blunt29_clips.py`, `weapon5_clips.py`, `rogue_clips.py`); the viewer's audit in `hero_viewer.py`.
+- **Tests:** `884 ... -Light`, `888 ... -Light` and `868` steps, each listing its false conditions by name (`failed`); the
+  clips' audit `hero_viewer_audit30.py` (a table per hero and clip). Every fix is first shown failing: the audit is run on the
+  shipped list 29 clips first, the world's fixes with their switch at 0 (`rd.<Name>30 0` puts back the old rule).
+- **How the list was read:**
+  - "Using the three.js viewer to inspect each stage and correct the animation at each tick": the viewer's own exported data
+    (each hero's `mesh.glb` with its skin and every clip's glb, the weapons' glbs) is audited at every frame of 30 a second.
+    The audit skins the body with all its influences and measures:
+    - arm vertices inside the torso;
+    - the elbow's and knee's bend against their hinge;
+    - the wrists' bend;
+    - the upper arm's thickness at the elbow;
+    - the weapon's handle in the palm and its head away;
+    - the bow's string against the body.
+
+    The audit is one Python/numpy module (`anim30_measure.py`), shared with the Blender solvers so that each frame is
+    corrected where it is made with the same code that judges it. The viewer itself is the picture side: its page opens
+    paused at a clip and time (`?hero=&clip=&t=&paused`), and headless Chrome shoots the worst frames of each failing clip
+    from the front, the side and three-quarters. The pictures are looked at: measures alone have passed bad poses before.
+  - "The same problems happen to all of the other characters": every clip our heroes play, for all six. Clips made by our
+    scripts are fixed in their scripts. Clips retargeted onto our heroes (the packs' sword attacks on the arms `860`
+    lengthened, the clips the Warlock gets in PR 12) are ours too: a failing one is fixed by a Blender clearance pass on the
+    retargeted keys or by the retarget's settings. NOT FIXED is said only of what truly cannot be.
+  - The times quoted from the user's pictures (B29 Smash at 0.16 s, Roll B at 0.10 s, Swing2H at 0.45 s) are read from the
+    viewer's own scrub bar in them.
+  - "The warlock should be using the exact same slashes as the warrior": the Warrior's three sword attacks (the
+    Weapon_Shield_Animations pack's Attack_01/03/08, as `862` gives them to Warrior3) retargeted onto the Warlock and given to
+    her swords on every map, her grips remade; her two-handed swords take the Warrior's two-handed clips the same way.
+  - "Put every reachable biome name in the help": the biomes the world has cells of (`Wild->Biomes` with any cell), read when
+    `help` is asked; before the wilds are made, the generator's biome table.
+  - The square questions are answered by measure, in two steps. First the builds are compared: `builds\list27`, `list28`
+    and `list29` run with `-RDPerf` at the same seed, squares and hours. That names the list that regressed, including
+    changes with no switch (assets such as `977 wind`, `978 water`, the `944 nanite` reruns). Then the switches of that list
+    only are turned off one at a time in a Development package. All of it runs at the user's own settings: the packaged
+    game's `GameUserSettings.ini` has 3840 × 2160 and `Upscaler=5` (DLSS Ultra Performance).
+
+## What the code does now (read before the plan was written)
+
+1. **The blunt clips** (`pipeline/blender_numpy/blunt29_clips.py`): the one-handed set (Smash, Swing, Thrust) for Warrior3,
+   DarkCaster and the Rogue, the two-handed set for Warrior3, DarkCaster, Caster, Summoner4 and MartialArtist (`:63-64`).
+   - The two-handed solve (`make_2h`, `:404-440`) takes `weapon5_clips.solve2` and `W5.swing` with strain, elbow rules,
+     forearm gap and clearance.
+   - The one-handed solve (`solve1`, `swing_1h`, `:212-335`) clears the right arm only. The elbow rules are popped before it
+     (`:729-730`). The left arm is posed by fixed directions (`C.arm`), never solved.
+   - The haft is measured against the torso and never constrained. The json records worst wrists and minimum clearances:
+     - Warrior3 Thrust's arm is 5.6 cm inside her torso, DarkCaster Smash's 5.1 cm.
+     - Warrior3 Smash2H and Swing2H wrists are 18-21° past their limits.
+     - MartialArtist Smash2H's forearms are 0.5 cm apart.
+2. **The maul held by its head:** `979_damage29.py:810-834` (`blunt_frame`) takes the head as the wider of the two ends'
+   last 10 cm. The maul's head ends in narrow spikes, so its butt won.
+   - `weapon_frames.json`'s TrollSMaul has a "handle" of 42.9 × 42.9 cm, and the Spiked Mace's is 24.8 × 27.9.
+   - `979` only notes "(NOT a handle by 792's rule)" (`:914`).
+   - `868 bluntclips29` measures the palm against the same frame (`868:12830-12862`), so it passed.
+   - The Blender stand-in for a two-handed weapon is a staff gripped at 0.36 (`HEAD["2H"]`, `blunt29_clips.py:65`). That is
+     not the maul (gripped at 0.12, its head ~150 cm off).
+3. **W5 Bow and Shoot** (`weapon5_clips.py:664-685`, `bow_pose`; `warrior3_clips.py:57-61`): key poses solved with COMFORT,
+   eased by `C.sample`. Neither the bow's string nor the arms are cleared against the torso, and the in-betweens are not
+   measured. Warrior3, DarkCaster and the Rogue have them.
+4. **The rolls and stabs** (`rogue_clips.py`):
+   - `tuck` (`:144`) turns the calf "toward -F 140°" from a thigh past horizontal. The shortest arc runs over the knee's front
+     and bends it backwards.
+   - The stabs (`:70-115`) never set `wrist_comfort`, so a wrist bends nearly freely inside its limits.
+   - They reach the Rogue, the Martial Artist (`martialartist_clips.py:504-505`) and, for the stabs, the Summoner
+     (`summoner4_clips.py:288`). Carried onto the newer bodies by `martialartist3_retarget.py --carry`.
+5. **The Warlock's swords:** `darkcaster_clips.py` Slash1-3, bone directions with no solve, imported by `817`. `855:11-22`
+   gives her found swords those clips.
+   - The Warrior's are the pack's Attack_01/03/08, retargeted by `862_rdm5_warrior3.py:23`.
+   - `hero_rigs.retarget_onto_heroes` (`hero_rigs.py:21-65`) retargets onto any hero of the menu.
+6. **The viewer:** `922 <out> [hero,...] [--cooked f] [--weapons]` re-exports whole heroes, not single clips.
+   - `hero_viewer.py`'s page exposes `__heroview.state`, `bone()` and `check()`.
+   - The model, mixer and pose are module-scope; `mesh.glb` carries the skin weights.
+7. **Floating plants** (`RD/RDList29b.cpp:80-89, 268-276`): world position offset is cut only for materials whose base is
+   exactly in `rd.Float29Masters` (`MM_Foliage` and the bearberry's).
+   - The volcanoes' burned plants (`burned29.json`: `MI_Deadbush`, `MI_Deathbells`, `MI_Grass`, `MI_Branches`) are on
+     `MM_BK_Grass`, which sways by `SimpleGrassWind`. The burned trees are on `MM_BK_VegetationTrunk` (`MF_TreeSway`).
+   - The heather and the Wildlands pine bush are on Feather's `M_Vegetation_01` and Wildlands' `M_Foliage_01`.
+   - 977's copies (`M28W_*`, `M28B_*`) are renamed, so the exact match misses their masters too.
+8. **The trees in step** (`977_improvements28.py:310-332`, `SWAY_HLSL`): the phase is from the pivot's position at
+   0.000131 / 0.000173 per cm (76 m and 58 m periods), one frequency (0.9) for all, and a coherent 24 m gust. Trees 10 m
+   apart are within a radian of each other. The packs' pines keep `MF_Wind_01` under the global gain (up to ×3).
+9. **The small houses:**
+   - The point of interest `hermit_hut` (`poi.json:52-53`) lays `house` at 0.6 × `WildPieceScale` 0.8 = 0.48.
+     `FitWildHouse` gives an inside only at 0.75 or more (`RDWild10.cpp:62-63`).
+   - The scenery's houses (`trapline_cabin`, `charcoal_hearth`, `grouse_butts`, `mill_pond`, `scorched_farmstead`:
+     `scenery13.json`, `p=house;h=4..6.5`) are sized by height to ~0.33 and laid by `LayRuinPiece`, never `FitWildHouse`
+     (`RDWildRuin12.cpp:700-733`).
+   - The sites' cabin and witch's hut are at 0.8 with insides.
+10. **Vel Morrath:** `RDHoly.cpp` has not changed since its own PRs. The bell towers' roof and spire stand 40 cm over their
+    walls (`RDHoly.cpp:165-171`). No other unsupported piece was found by reading: the piece must be found in play.
+11. **`help rd.GoToBiome`:** `RDConsole.cpp:347-358, 459-461` prints only the variable's registered help.
+    - `RDGoToBiome.cpp:147-149` never held names. They come at run time from `GetBiomeNames()` (`:36-42`).
+    - The HUD's copy of that line is cut at 157 characters (`:144`).
+12. **The squares** (the survey of `docs/improvements29_report.md`, `docs/performance.md:8502-8626`):
+    - **What runs in a square:** the fountains' spray (`rd.WaterFx29`, `RDList29j.cpp:383-405`, Vel Morrath's and
+      Heaven's), the inside lights' far shadows through MegaLights (`rd.Shimmer29`, `RDList29f.cpp`), and the walkers
+      stepping every frame within 40 m (`rd.Smooth29`, `RDList29g.cpp`).
+    - **What was measured:** list 29's package runs held the clock, clear weather, DLSS Ultra Performance, a fresh game, at
+      12:00 and 00:00 only. Vel Morrath lost 7-9 % and Graymourne 7 % there; 13:00 and 17:00 were never measured in a
+      square but Brokenspire's.
+    - **Fixed hours:** none of these changes by hour. The crier and the bell start every hour from 9 to 18.
+    - **A long game:** `docs/square_fps.md:39` found a long game slowing the GPU to a third (9 fps against 26).
+    - **No cvars in Shipping:** the package takes no console variables (no `-ExecCmds`).
+
+## The plan's PRs
+
+The PRs are ordered by what touches what. PRs that change the same files go one after the other.
+
+### PR 1: this plan
+
+### PR 2: the clips' audit (`pipeline/blender_numpy/anim30_measure.py`, `hero_viewer_audit30.py`, `hero_viewer.py`; `922 --clips`)
+
+Its record is `SourceArt/list30/audit30_before.json`.
+
+- **What:**
+  - **The measure module** (`anim30_measure.py`, numpy only, also importable in Blender) reads a hero's exported `mesh.glb`
+    (vertices, all skin influences: `JOINTS_0` and `JOINTS_1` with their weights), the clip's glb (the bones' keys) and the
+    weapon's glb with its fit (`check.json`'s grip). It poses the skinned body at every 1/30 s and measures:
+    - **arms in the body:** the solver's own inside test (rays both ways through the deformed torso's faces, the faces
+      weighted to the spine, chest and pelvis; the cape, hair and shoulder armour's faces left out by their bones). An arm
+      vertex counts as inside only beyond the arm's own skin thickness (1 cm). Reported as frames, deepest cm and its time.
+    - **elbows and knees:** the bend's sign about the joint's hinge axis in the rest pose (a knee bent backwards, an elbow
+      bent outwards), in degrees past straight.
+    - **wrists:** flex, deviation and twist of the hand against the forearm, in degrees past `weapon5_clips.py`'s limits.
+    - **the pinch:** the upper arm's cross-section near the elbow (the spread of its vertices across the bone, 5 to 25 % of
+      its length from the elbow) against the rest pose, as a share lost.
+    - **the grip:** the weapon's width across its axis at the palm (from its own vertices; under 7.5 cm is a handle), and
+      which end its head is at against the thumb.
+    - **the bow string:** the segment between the bow's two string ends against the torso.
+  - **Its first check:** the skinned positions of 20 vertices are compared with the game's own (`GetSkinnedVertexPosition`
+    on the same clip and time, one editor call), within 0.5 cm. A mesh with more than four influences a vertex is counted and
+    said.
+  - **The pictures:** the viewer's page takes `&t=<s>&paused`. `hero_viewer_audit30.py --shots` drives headless Chrome
+    (installed, with Node 24's own WebSocket for its debugging protocol: nothing new installed). It shoots each failing clip's
+    worst frame from the front, the side and three-quarters into the session's scratch, and they are looked at.
+  - **Smaller exports:** `922 <out> <hero> --clips <name,...>` exports only the named clips of a hero (and her mesh), so each
+    later PR audits its own clips in minutes, not hours.
+  - **Before any fix:** it is run on the shipped list 29 export. The clips the user pointed at must show failing:
+    - B29 Smash's elbow in the body;
+    - the maul's head in her hand;
+    - Roll B's knees bent backwards;
+    - W5 Bow's string in her body.
+- **The measure:** none (a tool).
+
+### PR 3: the console's help (C++ `RD/RDList30a.cpp`, `RDConsole.cpp`)
+
+Its test is `884 help30 -Light`.
+
+- **What:**
+  - `help <name>` appends a command's extra lines through a hook (`RDConsoleHelpExtra30`).
+  - `rd.GoToBiome`'s extra is "Biomes:" with every biome the world has a cell of (else the generator's table), wrapped at the
+    console's width.
+  - The no-name line on the HUD is wrapped, not cut at 157 characters.
+- **The test:** `help30` types `help rd.GoToBiome` and reads the console's lines:
+  - every biome with a cell is named;
+  - no line is wider than the console;
+  - each name taken by `rd.GoToBiome <name>` puts her in that biome (the biome under her read back). Ten names a run in
+    `-Light`, the rest in a second batch.
+
+### PR 4: the wilds' floating plants and trees in step (C++ `RD/RDList30b.cpp`; `981 sway`)
+
+Its tests are `888 float30,sway30 -Light`.
+
+- **First, identify the plants:** she stands where `bushes.png` (the volcanoes) and `bushes2.png` (the boreal forest) were
+  taken. The instanced components under those screen points are listed by a trace of the drawn mesh (complex) with their
+  mesh, material chain and world position offset. Each candidate's motion is then read in pictures (below).
+  - The red crown in `bushes.png` may be a tree's canopy (a burned tree's, its master `MM_BK_VegetationTrunk`) rather than a
+    bush; the violet bushes are told by their mesh, not guessed (heather, `SM_Deathbells`, lavender...).
+  - Which material draws the trees that sway in step is read the same way.
+- **What (after that):**
+  - The masters that bob a plant's base are added to the no-offset rule. The rule matches a material by its chain of
+    parents, so 977's `M28W_` / `M28B_` copies match their masters. The far chunks' plants are seated as before.
+  - A tree's master keeps its sway, its phase made per instance:
+    - `981 sway` rebuilds 977's `SWAY_HLSL` with `PerInstanceRandom` in the phase and ±25 % on the frequency, the gust's
+      front broken by a slower noise;
+    - a pack's tree master (the burned trees' `MF_TreeSway`, `MF_Wind_01`) gets the same through a copy, as 977 copied
+      others.
+- **Switch:** `rd.Float30` (0: list 29's masters only); `rd.SwayPhase30` (0: the phase by position alone, a scalar on
+  `MPC_RD_Wind`).
+- **The test:** the motion is read in pictures, not bounds (world position offset moves no bounds):
+  - `float30` takes 40 captures at 0.1 s of each named plant against the ground. Its base's lowest plant pixel against the
+    ground line must hold within 2 pixels, against the switch at 0 where it must be seen moving.
+  - `sway30` tracks 12 trees' crowns' pixel centroids over 40 captures at 0.1 s with the wind held. The mean pairwise
+    correlation of their motion is under 0.5 with the switch on and seen high with it off.
+  - Every plant component near her whose material is on a bobbing master has its offset off.
+
+### PR 5: every wild building enterable (C++ `RD/RDList30c.cpp`; `981 houses`)
+
+Its test is `888 houses30 -Light`.
+
+- **What:**
+  - A census of the laid pieces' meshes lists every wild layer that lays a house kit piece: points of interest, scenery,
+    ruins, tents, sites, farmsteads, villages.
+  - Each such layer is routed through `FitWildHouse` at the wild houses' 0.8, which gives it doors, a floor and a Closed
+    Structures room.
+  - Where the kind's footprint cannot take a house at 0.8, the parts round it are moved out (as list 23 moved the
+    waystation's). Where it still cannot be placed, the kind lays an open shelter that is not a house (list 18's lean-to)
+    instead of a shut facade.
+  - `981 houses` writes the scenery kinds' `p=house` parts as `wild=1;s=1`.
+- **Switch:** `rd.Houses30` (0: the houses as laid before).
+- **The test:** each kind is laid by name; every house piece within 150 m is counted, and for each:
+  - the door's opening height measured against her capsule (taller than 190 cm);
+  - the room's inner height;
+  - she walks in through the door and stands on its floor (the floor under her read back).
+
+  Pictures from outside and inside.
+
+### PR 6: Vel Morrath's floating block and a support graph of the towns' pieces (C++ `RD/RDList30d.cpp`)
+
+Its test is `884 float30v -Light`.
+
+- **What:** a support graph in play. Every town piece is a node with its drawn bounds, collision or not. A piece is supported
+  when its bounds touch, within 5 cm, the ground or a supported piece's bounds below it. The graph is grown from the ground.
+  - A group of pieces resting only on each other, with no way down to the ground, is unsupported as a whole.
+  - Pieces meant to hang (signs, lamps, banners, awnings on brackets) are excused by a short list, and every excused piece is
+    written into the record with its name and place.
+  - Run in the five medieval cities and Heaven, it names the block in `velmorrath1.png` and its maker (the piece's name, the
+    function that laid it). The fix is in that maker; each cause found gets its own fix.
+- **Switch:** `rd.Supports30` (0: as before).
+- **The test:**
+  - the unsupported count in every city is 0;
+  - the excused list is shown;
+  - a picture of Vel Morrath's bell tower from the user's view at night, and the same with the switch at 0 showing the
+    block.
+
+### PR 7: the shimmer on dark walls lit inside (C++ `RD/RDList30e.cpp`)
+
+Its test is `884 shimmer30 -Light`.
+
+- **What:** the slow pan of list 23 (0.1° a frame, `sparkle_hf` on the wall's own pixels) and a still camera's frame-to-frame
+  change on the same pixels (MegaLights' shadows are stochastic and flicker without motion).
+  - Taken before dark walls of buildings lit inside in Brokenspire, Vel Morrath and a village, at 22:00 and 17:00, at
+    1280 × 720 TSR and at the user's DLSS Ultra Performance.
+  - Each suspect is switched in turn: `rd.Shimmer29` 0/1 (list 29's far shadows through MegaLights for every building style:
+    the first suspect, and a square-cost suspect in PR 8), `rd.Shimmer29Mega`, `rd.Shimmer29ShadowM`, `rd.TorchMega26`,
+    `rd.ThatchFar27`, MegaLights' own shadow settings (`r.MegaLights.*`), the lights' source radius.
+  - What shows the sparkle (the unfixed case must be seen failing) is changed; NOT SHOWN is said where nothing is shown to
+    help.
+- **Switch:** `rd.Shimmer30` (0: list 29's lights).
+- **The test:** `sparkle_hf` and the still change, three buildings, two hours, both upscalers.
+- **The measure:** frames with and without in one session; PR 8 measures it again in the package.
+
+### PR 8: the squares' frame rate (C++ `RD/RDList30f.cpp`; `perf_mistward.ps1`)
+
+- **What, in order:**
+  1. **The builds compared** (no code; starts at once, nothing else running): `builds\list27`, `list28` and `list29` each run
+     `-RDPerf` at its fixed seed with the squares of Brokenspire, Graymourne, Heaven and Vel Morrath. They run at 12, 13 and
+     17 with the clock running (`-Hours 12,13,17 -Clock`), 3840 × 2160, `-Upscaler 5`, `-PlacesFrom` list 28's after-run.
+     `docs/square_fps.md`'s run of 2026-12-13 is a further "before". This names the list that regressed in each square.
+  2. **That list's switches**, in a Development package of main (after PR 7): each square's regressing list's switches turned
+     off one at a time, by `-ExecCmds` in Development, at the same places and hours.
+     - Vel Morrath's 17:00 to 17:16 window is read against the holy city's schedule (its square director's and events' hours,
+       the crier and bell) before any switch.
+     - Rain is one more run where a weather-driven change is suspected (the rain's impacts).
+  3. **A long game:** the run loops the squares for an hour before measuring, once per build that regressed, against
+     `docs/square_fps.md`'s 9-against-26 note.
+  4. **The fixes:** whatever is shown to cost is fixed or its default changed. The report names each square's cause by
+     number, or NOT SHOWN.
+  - `-RDCvars=rd.<name>=<value>;...` sets the game's own `rd.*` variables at start in any package (only `rd.*` in
+    Shipping). Each value is read back and logged, and a mismatch fails the run.
+- **The test:** the package's runs; `perf_doc.py`'s "List 30: the squares by the hour" in `docs/performance.md`.
+- No editor or Blender work runs beside a perf run.
+
+### PR 9: the blunt weapons' grips (`981 blunt`; `979_damage29.py`'s `blunt_frame`)
+
+Its test is `868 grip30`, with the audit.
+
+- **What:**
+  - The head is decided by the profile along the weapon's axis, as `854` does: the handle is the long run where the width
+    stays under 7.5 cm, and the head is the other end.
+  - A weapon whose "handle" measures over 7.5 cm fails the stage.
+  - `blunt29.json` takes an override (`head: "+z"`) for a mesh the rule cannot read.
+  - The profile is computed offline first from the viewer's `weapons/*.glb` (`anim30_measure.py`), so the Blender solves of
+    PR 10 take the right grips before the editor writes the fits.
+  - The fits are written again; the two-handed clips' Blender stand-in takes each weapon class's real grip share and head
+    distance (the maul's class its own).
+- **The test:**
+  - `grip30` measures, for each blunt weapon in her hand, the weapon's width at the palm (under 7.5 cm) and the head beyond
+    the thumb, from the mesh's vertices in the hand bone's frame;
+  - the audit's grip column agrees.
+
+### PR 10: the blunt clips solved frame by frame (`blunt29_clips.py`, `weapon5_clips.py`; `979 bluntclips`)
+
+Its test is the audit, with `868 bluntclips29`.
+
+- **What:**
+  - The solvers take `anim30_measure.py`'s inside test and pinch measure at every frame and at the in-betweens (120 a
+    second), the haft included.
+  - **One-handed clips:** the elbow rules are kept on; the left arm is solved (held to her side, cleared and limited).
+  - **The pinch:** the elbow's flex is capped where the upper arm loses more than 15 % of its thickness; the forearm's twist
+    is carried by the forearm, not the elbow.
+  - **Wrists:** COMFORT with its limits at the blow and at rest.
+  - **Hinges:** a solve that bends an elbow outward is refitted.
+  - Solved for every hero with these clips (Warrior3, DarkCaster, Rogue, Caster, Summoner4, MartialArtist), imported, then
+    exported by `922 --clips` and audited on the final bodies.
+- **The test:** the audit's arms-in-body, hinge, wrist and pinch columns for the 24 blunt clips. Each must be 0 frames past
+  its limit, against the before table, with pictures of the worst frames before and after.
+
+### PR 11: the bow and the crossbow (`weapon5_clips.py`, `rogue_clips.py`; `981 w5`)
+
+Its test is the audit, with `868 bow30`.
+
+- **What:**
+  - The bow's string and both arms are cleared against the torso at every frame (the bow held out from her chest, the string
+    drawn past her chest's front).
+  - W5 Shoot's arm gets the same clearance.
+  - Each hero's own proportions are read.
+  - Solved again for Warrior3, DarkCaster and the Rogue (the Rogue's carried onto Rogue2), imported, exported by `--clips` and
+    audited on the final bodies.
+- **The test:** the audit's bow-string and arms-in-body columns, 0 frames, with pictures.
+
+### PR 12: the rolls and the stabs (`rogue_clips.py`, `martialartist3_retarget.py`; `981 rogue`)
+
+Its test is the audit, with `868 roll30`.
+
+- **What:**
+  - The roll's calf is turned down and back from the thigh, flexing about the knee's hinge.
+  - The stabs take COMFORT; the follow-through's blade is aimed so the wrist stays in comfort.
+  - Carried again onto Rogue2, MartialArtist3 and Summoner5 and imported. The audit runs after the carry, on the final
+    bodies; a clip that fails there is solved again on the final body.
+- **The test:** the audit's knee hinge column for the rolls (0 frames bent backwards) and the wrist column for the stabs of
+  the three heroes, with pictures.
+
+### PR 13: the Warlock's swords the Warrior's (`981 warlock`; `862`'s retarget)
+
+Its test is `868 warlock30`, with the audit.
+
+- **What:**
+  - The Warrior's three sword attacks (the pack's Attack_01/03/08) are retargeted onto the Warlock
+    (`hero_rigs.retarget_onto_heroes`), her lengthened arm bones read.
+  - Her empty left arm is eased from the shield's pose to her side: the attacks turn the body for a shield, so the hand is
+    checked against her body through the clip.
+  - Her two-handed swords take the Warrior's two-handed clips the same way.
+  - Her grips are remade from her own reference pose (`790`'s way) and her hits measured (`862`'s `measure`).
+  - Her swords' fits on every map get the new clips; her old Slash1-3 are kept unused.
+  - The Warrior's own retargeted sword clips are audited too (the same arms lengthening applies).
+- **The test:**
+  - `warlock30`: her attacks' hit times and reach against the Warrior's (within 10 %);
+  - the audit's columns for her sword clips, 0 frames, with pictures.
+
+### PR 14: the Shipping package, the viewer and the measures
+
+- **What:**
+  - `869`, the full cook, `package_mistward.ps1 -Test` into `builds\list30`.
+  - The hero viewer exported again from that same cook's referenced set (`hero_viewer_export.ps1`, hours).
+  - The audit on every hero's every clip: the "after" table beside "before" in `docs/improvements30_report.md`. Anything of
+    ours still past a limit is fixed here or said NOT FIXED with its frames.
+  - PR 8's squares measured again in the package.
+
+## The order
+
+1. PR 1 (the plan). PR 8's first step (the builds compared, nothing else running) starts at once, before any code.
+2. PR 2 (the audit) and PR 9's offline profile, while the builds' runs are not running. No editor needed.
+3. PRs 3 to 7 one after another on the editor, each with its build, stage and test. PR 10's Blender solves run beside them
+   once PRs 2 and 9's profile are in.
+4. PR 8's switch runs in a Development package made after PR 7, with nothing else running.
+5. PRs 9 to 13 import one after another on the editor; PR 9's fits come before PR 10's import.
+6. PR 14.
+
+## The review
+
+A reviewer read the list and the first draft. What the plan changed:
+
+1. "All of the other characters" was narrowed to our scripts' clips: the clips retargeted onto our heroes are ours too
+   (PR 13's and the Warrior's sword attacks).
+2. The square questions toggled only four switches: the builds of lists 27, 28 and 29 are compared first, which catches
+   changes with no switch (PR 8's first step).
+3. The upscaler was stated as DLSS Performance without a source. The packaged game's settings say 4K and Ultra Performance
+   (`Upscaler=5`).
+4. `float30` read the bob from instance bounds, which world position offset never moves: it reads pictures now. The plants
+   are identified in play before the rule is changed.
+5. PR 3 both stopped the burned trees' sway and fixed its phase: the trees keep their sway, the bobbing masters are found by
+   measure. `sway30` could not correlate two captures: 40 captures now.
+6. The houses' test took a scale as its size: the door's height, the room and a walk through the door now.
+7. The census traced against collision (roofs have none) and missed self-supporting groups: a support graph of bounds now,
+   with the excused pieces listed.
+8. The shimmer was measured only by a pan at 1280 × 720: a still camera's flicker and the user's upscaler are measured too,
+   and list 29's far shadows tie PRs 7 and 8.
+9. The audit's convex hulls would count the hollow under the breasts and a cape as body, and two implementations would
+   drift: one numpy module, the solver's inside test, shared with the solvers.
+10. Headless WebGL from a CDN as the numeric judge was fragile: the numbers are computed in Python, Chrome only shoots
+    pictures. three.js skins four influences: the audit takes all of them, checked against the game.
+11. The per-PR audits waited on a full export: `922 --clips` exports single clips; the full export comes from the Shipping
+    cook.
+12. PR 9's grips were needed by PR 10's solves but came from the editor: the profile is computed offline first.
+13. Clearance solved on the source bodies is not clearance on the carried ones: the audit runs on the final bodies.
+14. Perf runs ran beside imports, and the matrix was too big: nothing runs beside them; switches are turned only where a
+    build regressed. `-RDCvars` reads its values back and takes only `rd.*` in Shipping. Vel Morrath's 17:00 to 17:16 is
+    read against the square's schedule.
+15. `help30` now proves each named biome reachable.

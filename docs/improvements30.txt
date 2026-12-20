@@ -1,0 +1,72 @@
+
+the warrior's B29 Smash animation with the mace has her elbow going into her body.  picture is here: "E:\tmp\warrior b29 smash.png"
+use the three.js model viewer in order to look at each stage of the swing and correct the animation at each tick of time.
+
+the warrior's B29 Smash animation continues to the back of her head with the elbow and the hand twisted in this picture: "E:\tmp\warrior b29 smash-2.png"
+use the three.js model viewer in order to look at each stage of the swing and correct the animation at each tick of time.
+
+the warrior's B29 Smash2H animation twists the arms as in this picture: "E:\tmp\warrior b29 smash 2h.png"  the maul's position is also backwards, she is holding the end of the maul instead of the handle.
+use the three.js model viewer in order to look at each stage of the swing and correct the animation at each tick of time.
+
+the warrior's B29 Smash animation continues on the downward path with the elbow turned in wrong and the hand twisted in this picture: "E:\tmp\warrior b29 smash-3.png"
+use the three.js model viewer in order to look at each stage of the swing and correct the animation at each tick of time.
+
+the warrior's B29 Swing animation with the mace has her elbow going into her body in this picture: "E:\tmp\warrior b29 swing.png"
+use the three.js model viewer in order to look at each stage of the swing and correct the animation at each tick of time.
+
+the warrior's B29 swin2h animation with the maul has her left bicep shrinking unnaturally near the elbow instead of creasing as in this picture: "E:\tmp\warrior b29 swing2h.png"
+use the three.js model viewer in order to look at each stage of the swing and correct the animation at each tick of time.
+
+the warrior's B29 thrust animation with the mace has her elbow and arm going into her body in an unnatural manner in this picture: "E:\tmp\warrior b29 thrust.png"
+use the three.js model viewer in order to look at each stage of the swing and correct the animation at each tick of time.
+
+the warrior's B29 Thrusth2H animation with the maul starts with her left arm and elbow inside her body in this picture: "E:\tmp\warrior b29 thrust 2h.png", plus the maul is backwards, with the model holding the maul on its end instead of the handle.
+use the three.js model viewer in order to look at each stage of the swing and correct the animation at each tick of time.
+
+the warrior's W5 Bow animation starts with the bow string inside her body and the bicep slopes unnaturally instead of forming a crease at the elbow as shown in this picture: "E:\tmp\warrior w5 bow.png"
+use the three.js model viewer in order to look at each stage of the swing and correct the animation at each tick of time.
+
+the warrior's W5 Shoot animation has her elbow and arm inside her body during the animation as in this picture: "E:\tmp\warrior w5 shoot.png"
+use the three.js model viewer in order to look at each stage of the swing and correct the animation at each tick of time.
+
+the same problems with the warrior's animations happen to all of the other characters.
+use the three.js model viewer in order to look at each stage of the swing and correct the animation at each tick of time for all of the other characters.
+
+the rogue's roll B has her knees bending the wrong way as in this picture: "E:\tmp\rogue roll B.png".  her roll F animation is the same way.  the martial artist suffers from the same problems with her rolls.
+use the three.js model viewer in order to look at each stage of the swing and correct the animation at each tick of time.
+
+the rogue's stab 1 animation has her wrist bend at the end of the animation as in this picture: "E:\tmp\rogue stab 1.png"
+use the three.js model viewer in order to look at each stage of the swing and correct the animation at each tick of time.
+
+the warlock's slashes all have problems.  she should be using the exact same slashes as the warrior.
+
+the rogue's stab 2 animation has her wrist bent at an awkward angle as in this pic: "E:\tmp\rogue stab 2.png"
+use the three.js model viewer in order to look at each stage of the swing and correct the animation at each tick of time.
+
+the rogue's stab 3 animation has both her wrists bent at an awkward angle at the end of the cross strike as in this pic: "E:\tmp\rogue stab 3.png"
+use the three.js model viewer in order to look at each stage of the swing and correct the animation at each tick of time.
+
+the shimmering is worse than ever, appearing on buildings it wasn't on before.  it appears as sparkles on unlit surfaces when the inside is lit.  It is difficult to show in still pictures and appears very visible while the game is playing but not when pictures are taken of a single instance.
+
+help rd.GoToBiome no longer shows all of the biome names.  the change to have the names wrap eliminated all of the names from the help text.  put all the names of all the biomes reachable by this command in the help text and have the text wrap.
+
+the bushes are still in the air in the volcanoes region: "E:\tmp\bushes.png" and now the trees appear to be moving all in time with each other with the same movement.
+
+more than just the orange bushes are moving up and down, the bushes with violet flowers are also moving up and down as in this picture: "E:\tmp\bushes2.png"
+
+there are small houses in the forest that are half the scale of the player: "E:\tmp\smallhouse.png"
+there is no way to get into the house and looks like a facade with no internals.  if there is a building in the wilds, it should have a way to get inside and have an interior.
+
+in vell morrath, there are building structures with no support as in here: "E:\tmp\velmorrath1.png"
+
+in vell morrath, the graphical performance is worse in the town square at 17:00 - 17:16, possibly due to the fountain now spouting a lot of water
+
+in graymourne, the graphical performance is much worse in the town square, dropping to below 10 fps.  what new changes could have caused this?
+
+the brokenspire town square's performance is much worse now, dropping to 24 fps at noon to 13:00 and after.  what new changes could have caused this?
+
+in heaven, the town square's performance is much worse now, dropping to 24 fps at noon to 13:00 and after.  what new changes could have caused this?
+
+break up these changes into appropriate pieces, formulate a plan to implement it, write that plan to an MD file in the docs directory, review the plan, then create a PR for reasonably sized portions of the plan and execute each PR in an order that would be most efficient and makes sense.  If there are opportunities to do parallel actions.  once the PR is merged, build the shipping binary.  do not stop until the last PR is finished in the plan MD file.
+
+
