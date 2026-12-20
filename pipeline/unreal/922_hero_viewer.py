@@ -26,13 +26,19 @@ editor too): each weapon is exported unbaked first and baked only when that has 
 (<out>/weapons/_nobake.txt) and the run started again exports the rest; a weapon left without a picture is painted from its
 material (_paint.json, its base-colour texture or colour parameter; hero_viewer.py puts it in the page's GLB). The whole
 export, crash-safe (the read on the castle, then the export run again until it ends): pipeline/hero_viewer_export.ps1.
-Args: <out dir> [hero,hero,...] [--cooked <file>] [--weapons] [--collect]"""
+  --clips <part,part>           (the list of 2026-12-19) only the clips whose name holds one of the parts, exported over the
+                                hero's earlier export: her clips.json keeps every other clip's line, so a PR that changes a few
+                                clips audits them in minutes (anim30_measure.py, hero_viewer_audit30.py).
+Args: <out dir> [hero,hero,...] [--cooked <file>] [--weapons] [--collect] [--clips <part,part>]"""
 import json, os, sys, unreal
 ARGS = sys.argv[1:]
 COOKED, WEAPONS, COLLECT = None, False, False
 if "--cooked" in ARGS:
     i = ARGS.index("--cooked"); COOKED = {l.strip() for l in open(ARGS[i + 1], encoding="utf-8") if l.startswith("/")}; del ARGS[i:i + 2]
 if "--weapons" in ARGS: ARGS.remove("--weapons"); WEAPONS = True
+CLIPS = []
+if "--clips" in ARGS:
+    i = ARGS.index("--clips"); CLIPS = [c.lower() for c in ARGS[i + 1].split(",") if c]; del ARGS[i:i + 2]
 if "--collect" in ARGS: ARGS.remove("--collect"); COLLECT = WEAPONS = True
 OUT = ARGS[0] if ARGS else os.path.join(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_saved_dir()), "HeroViewer")
 ONLY = [h for a in ARGS[1:] for h in a.split(",") if h]
@@ -310,11 +316,16 @@ for hero, rig in HERO_RIG.items():
         ws = [exported(e) for e in json.load(open(src_path, encoding="utf-8"))["weapons"]]
         json.dump({"hero": hero, "weapons": ws}, open(os.path.join(d, "weapons.json"), "w"), indent=1)
         REPORT.append(f"{hero}: weapons.json, {len({e['mesh'] for e in ws if e['mesh']})} meshes")
-    for f in os.listdir(os.path.join(d, "clips")): os.remove(os.path.join(d, "clips", f))   # (a run's clips only, no older ones)
+    os.makedirs(os.path.join(d, "clips"), exist_ok=True)
+    for f in os.listdir(os.path.join(d, "clips")):                      # (a run's clips only, no older ones; --clips: only theirs)
+        if not CLIPS or any(c in f.lower() for c in CLIPS): os.remove(os.path.join(d, "clips", f))
     unreal.RDEditorPlay.finish_asset_compiles()
     mesh_glb = os.path.join(d, "mesh.glb")
     if "meshplain|" + hero in CRASHED: REPORT.append(f"{hero}: her mesh took the editor down baked and unbaked: left out"); continue
-    if "mesh|" + hero in CRASHED:
+    if CLIPS and os.path.exists(mesh_glb):
+        ok, errs = True, []                                          # (--clips: her mesh is the earlier export's, not baked again)
+        REPORT.append(f"{hero}: her mesh kept from the earlier export")
+    elif "mesh|" + hero in CRASHED:
         ok, errs = guarded("meshplain|" + hero, lambda: export(mesh, mesh_glb, False))
         REPORT.append(f"{hero}: her mesh's bake took the editor down before: exported unbaked")
     else:
@@ -324,6 +335,7 @@ for hero, rig in HERO_RIG.items():
     for a in sorted(all_seqs, key=lambda x: str(x.package_name)):
         if sk not in str(a.get_tag_value("Skeleton")): continue
         if COOKED is not None and str(a.package_name).lower() not in COOKED: uncooked += 1; continue
+        if CLIPS and not any(c in str(a.asset_name).lower() for c in CLIPS): continue
         seq = unreal.load_asset(str(a.package_name))
         if not seq: continue
         name = str(a.asset_name)
@@ -339,7 +351,14 @@ for hero, rig in HERO_RIG.items():
         if ok: clips.append({"name": name, "file": stem, "folder": str(a.package_path), "asset": str(a.package_name), "length": round(seq.get_play_length(), 3),
                              "root_lock": lock})
         else: failed.append((name, errs[:1]))
-    json.dump({"hero": hero, "rig": rig, "mesh": mesh.get_path_name(), "cooked_only": COOKED is not None, "clips": clips},
+    cooked_only = COOKED is not None
+    if CLIPS and os.path.exists(os.path.join(d, "clips.json")):
+        # (--clips: the earlier export's other clips kept in her list, the new ones in their places)
+        old = json.load(open(os.path.join(d, "clips.json"), encoding="utf-8"))
+        new_files = {c["file"] for c in clips}
+        clips = [c for c in old.get("clips", []) if c["file"] not in new_files] + clips
+        cooked_only = old.get("cooked_only", cooked_only)
+    json.dump({"hero": hero, "rig": rig, "mesh": mesh.get_path_name(), "cooked_only": cooked_only, "clips": clips},
               open(os.path.join(d, "clips.json"), "w"), indent=1)
     REPORT.append(f"{hero} ({rig}): {len(clips)} clips" + (f", {uncooked} not in the cook left out" if COOKED is not None else "")
                   + (f", failed {failed[:4]}" if failed else ""))

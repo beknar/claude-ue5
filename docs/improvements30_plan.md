@@ -416,3 +416,40 @@ A reviewer read the list and the first draft. What the plan changed:
     build regressed. `-RDCvars` reads its values back and takes only `rd.*` in Shipping. Vel Morrath's 17:00 to 17:16 is
     read against the square's schedule.
 15. `help30` now proves each named biome reachable.
+
+## Done
+
+- **PR 2, the clips' audit** (`anim30_measure.py`, `hero_viewer_audit30.py`, `hero_viewer_shoot30.mjs`, `hero_viewer.py`'s
+  `&t=`, `&paused` and `__heroview.shoot`, `922 --clips`; the record `SourceArt/list30/audit30_before.json`, on the list 29
+  export). As built, against the plan:
+  - **Arms in the body** is tested against the posed torso's own surface. Each arm vertex is compared with its four nearest
+    torso vertices and their normals (from the torso's faces). A point counts as inside only when its depth is at least 0.6
+    times its distance and that distance is under 15 cm.
+    - The plan's rays need a closed torso, and the exported torso has rims. A slice-and-sector profile of the torso read the
+      shoulders' and the waist's widest as its edge, which put 8 to 9 cm "inside" the Warrior's idle.
+    - Left out of the arm: the clavicle, the upper arm's first 75 % (the skinning's own collapse at the armpit, in every idle)
+      and any skin within 4 cm of the torso at rest.
+  - **Each hero is judged against her own idle, walk and run.** A clip fails only past her worst there, plus 2 cm in the body,
+    8 % of the arm's thickness, or 10 degrees at a joint.
+    - The Mage's and the Summoner's arms hang inside their robe and coat, which their rigs skin to the spine. So their
+      arm-in-body test is blind below 5.5 cm and 10.8 cm, and their clips are judged in pictures.
+  - **The grip** (the head end against the palm) is judged on blunt weapons only. A sword's guard or a shield's rim has no
+    head this measure can tell.
+  - **Before any fix**, the clips the user named fail:
+    - the Warrior's B29 Smash, Swing2H, Thrust and Thrust2H (arms in, 2.4 to 5.4 cm);
+    - Smash2H, Swing2H and Thrust2H's maul held at its head (43 cm across at her palm; seen in the pictures);
+    - W5 Bow (the string 6.4 cm in her body) and W5 Shoot (arms in 5.8 cm, a wrist twisted 97 degrees);
+    - the Rogue's and the Martial Artist's Roll B and Roll F (the knees bent back 135 to 138 degrees);
+    - the Rogue's Stab2 (a wrist twisted 100 degrees) and Stab3 (arms in);
+    - the Warlock's three slashes (elbows bent back 27 to 37 degrees, wrists twisted 144 to 175 degrees).
+  - **Not caught by a measure:**
+    - the Warrior's B29 Swing (the forearm 1.3 cm in her, under the 2 cm margin);
+    - Swing2H's bicep "shrinking";
+    - the Rogue's Stab1.
+
+    PRs 10 and 12 judge them in pictures.
+  - **NOT DONE:** the skinning's cross-check against the game (`GetSkinnedVertexPosition`). The bones stand on the viewer's
+    own check (28 checks within 0.12 cm). A `922 --clips` export of two clips measured the same as the full export's.
+  - **`922 --clips <part,...>`** keeps the hero's mesh and her other clips from the earlier export. The full export's mesh
+    bake took the editor down once (5.9's glTF bake, as before).
+- **PR 3, the console's help** (#310): as its section above says; `888 help30=1,2,3 -Light` and `gotobiome` pass.
