@@ -1,0 +1,3803 @@
+{
+ "tag": "v30i",
+ "plan": [
+  "float30s"
+ ],
+ "level": "brokenspire",
+ "steps": [
+  {
+   "step": "float30s",
+   "ok": true,
+   "cities": {
+    "Vel Morrath": {
+     "rebuilt0": true,
+     "off": {
+      "sum": {
+       "nodes": 42747.0,
+       "ground": 29385.0,
+       "supported": 42530.0,
+       "unsupported": 217.0,
+       "groups": 159.0,
+       "excused": 141.0,
+       "far": 0.0,
+       "base": 0.0
+      },
+      "kinds": {
+       "chimney": 10,
+       "tower_roof": 20,
+       "flat_top": 2,
+       "forge_chimney": 0,
+       "spire": 0
+      },
+      "rest_n": 127,
+      "rest": [
+       {
+        "group": 123,
+        "meshes": {
+         "SM_Kit_PotRack": 1
+        },
+        "foot": 269.0,
+        "under": 1.0,
+        "c": [
+         2753750,
+         3748200,
+         360
+        ],
+        "hang_cm": 268.0
+       },
+       {
+        "group": 0,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         2755435,
+         3757286,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 2,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         2753686,
+         3750865,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 4,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         2744514,
+         3750335,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 7,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         2752786,
+         3762565,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 8,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         2736835,
+         3756986,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 10,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         2757465,
+         3754114,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 11,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         2748414,
+         3765035,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 14,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         2768814,
+         3747335,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 15,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         2751235,
+         3765086,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 17,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         2740786,
+         3747265,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 18,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         2740365,
+         3766114,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 19,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         2755665,
+         3764614,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 20,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         2756635,
+         3732686,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 21,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         2735514,
+         3751535,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 22,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         2760414,
+         3736235,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 23,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         2761435,
+         3744686,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 24,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         2744814,
+         3752735,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 25,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         2742535,
+         3760586,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 27,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         2744935,
+         3761186,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 28,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         2763114,
+         3759935,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 29,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         2759214,
+         3758735,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 30,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         2739165,
+         3755314,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 31,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         2746665,
+         3742114,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 32,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         2750386,
+         3767965,
+         235
+        ],
+        "hang_cm": 202.0
+       }
+      ]
+     },
+     "rebuilt1": true,
+     "on": {
+      "sum": {
+       "nodes": 42747.0,
+       "ground": 29385.0,
+       "supported": 42604.0,
+       "unsupported": 143.0,
+       "groups": 127.0,
+       "excused": 141.0,
+       "far": 0.0,
+       "base": 0.0
+      },
+      "kinds": {
+       "chimney": 0,
+       "tower_roof": 0,
+       "flat_top": 0,
+       "forge_chimney": 0,
+       "spire": 0
+      },
+      "rest_n": 127,
+      "rest": [
+       {
+        "group": 101,
+        "meshes": {
+         "SM_Kit_PotRack": 1
+        },
+        "foot": 269.0,
+        "under": 1.0,
+        "c": [
+         2753750,
+         3748200,
+         360
+        ],
+        "hang_cm": 268.0
+       },
+       {
+        "group": 0,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         2755435,
+         3757286,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 2,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         2753686,
+         3750865,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 4,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         2744514,
+         3750335,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 7,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         2752786,
+         3762565,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 8,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         2736835,
+         3756986,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 10,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         2757465,
+         3754114,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 11,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         2748414,
+         3765035,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 14,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         2768814,
+         3747335,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 15,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         2751235,
+         3765086,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 17,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         2740786,
+         3747265,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 18,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         2740365,
+         3766114,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 19,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         2755665,
+         3764614,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 20,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         2756635,
+         3732686,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 21,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         2735514,
+         3751535,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 22,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         2760414,
+         3736235,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 23,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         2761435,
+         3744686,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 24,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         2744814,
+         3752735,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 25,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         2742535,
+         3760586,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 27,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         2744935,
+         3761186,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 28,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         2763114,
+         3759935,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 29,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         2759214,
+         3758735,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 30,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         2739165,
+         3755314,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 31,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         2746665,
+         3742114,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 32,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         2750386,
+         3767965,
+         235
+        ],
+        "hang_cm": 202.0
+       }
+      ]
+     },
+     "shown": {
+      "chimney": true,
+      "tower_roof": true,
+      "flat_top": true,
+      "forge_chimney": false,
+      "spire": false
+     }
+    },
+    "Brokenspire": {
+     "rebuilt0": true,
+     "off": {
+      "sum": {
+       "nodes": 48546.0,
+       "ground": 34811.0,
+       "supported": 48306.0,
+       "unsupported": 240.0,
+       "groups": 191.0,
+       "excused": 146.0,
+       "far": 0.0,
+       "base": 0.0
+      },
+      "kinds": {
+       "chimney": 5,
+       "tower_roof": 21,
+       "flat_top": 0,
+       "forge_chimney": 0,
+       "spire": 0
+      },
+      "rest_n": 165,
+      "rest": [
+       {
+        "group": 82,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 448.0,
+        "under": -0.0,
+        "c": [
+         1722,
+         18450,
+         481
+        ],
+        "hang_cm": 448.0
+       },
+       {
+        "group": 180,
+        "meshes": {
+         "SM_Sack_01": 1
+        },
+        "foot": 297.0,
+        "under": -0.0,
+        "c": [
+         -5572,
+         -12777,
+         337
+        ],
+        "hang_cm": 297.0
+       },
+       {
+        "group": 183,
+        "meshes": {
+         "SM_Sack_01": 1
+        },
+        "foot": 300.0,
+        "under": 6.0,
+        "c": [
+         3339,
+         -9420,
+         340
+        ],
+        "hang_cm": 294.0
+       },
+       {
+        "group": 113,
+        "meshes": {
+         "SM_Kit_PotRack": 1
+        },
+        "foot": 269.0,
+        "under": 1.0,
+        "c": [
+         -5250,
+         1350,
+         360
+        ],
+        "hang_cm": 268.0
+       },
+       {
+        "group": 126,
+        "meshes": {
+         "SM_Kit_PotRack": 1
+        },
+        "foot": 269.0,
+        "under": 1.0,
+        "c": [
+         4200,
+         1500,
+         360
+        ],
+        "hang_cm": 268.0
+       },
+       {
+        "group": 127,
+        "meshes": {
+         "SM_Kit_PotRack": 1
+        },
+        "foot": 269.0,
+        "under": 1.0,
+        "c": [
+         1950,
+         -2850,
+         360
+        ],
+        "hang_cm": 268.0
+       },
+       {
+        "group": 179,
+        "meshes": {
+         "SM_Sack_01": 1
+        },
+        "foot": 230.0,
+        "under": 0.0,
+        "c": [
+         -5458,
+         -12695,
+         275
+        ],
+        "hang_cm": 230.0
+       },
+       {
+        "group": 182,
+        "meshes": {
+         "SM_Sack_01": 1
+        },
+        "foot": 233.0,
+        "under": 3.0,
+        "c": [
+         3244,
+         -9523,
+         277
+        ],
+        "hang_cm": 230.0
+       },
+       {
+        "group": 83,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 217.0,
+        "under": 0.0,
+        "c": [
+         -2860,
+         18053,
+         250
+        ],
+        "hang_cm": 217.0
+       },
+       {
+        "group": 84,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 217.0,
+        "under": 0.0,
+        "c": [
+         160,
+         18053,
+         250
+        ],
+        "hang_cm": 217.0
+       },
+       {
+        "group": 85,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 217.0,
+        "under": 0.0,
+        "c": [
+         -2860,
+         23047,
+         250
+        ],
+        "hang_cm": 217.0
+       },
+       {
+        "group": 86,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 217.0,
+        "under": 0.0,
+        "c": [
+         160,
+         23047,
+         250
+        ],
+        "hang_cm": 217.0
+       },
+       {
+        "group": 177,
+        "meshes": {
+         "SM_Crate_A_01": 1
+        },
+        "foot": 208.0,
+        "under": 5.0,
+        "c": [
+         -8728,
+         -6969,
+         277
+        ],
+        "hang_cm": 203.0
+       },
+       {
+        "group": 1,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         -4594,
+         -11665,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 2,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         -514,
+         -2135,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 8,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         -12335,
+         -10586,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 13,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         12221,
+         19835,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 15,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         -14365,
+         -5021,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 18,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         -2486,
+         10535,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 19,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         10886,
+         -7835,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 20,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         -7414,
+         17065,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 21,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         13165,
+         -6679,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 23,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         5179,
+         16165,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 26,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         12635,
+         9094,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 27,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         7465,
+         22414,
+         235
+        ],
+        "hang_cm": 202.0
+       }
+      ]
+     },
+     "rebuilt1": true,
+     "on": {
+      "sum": {
+       "nodes": 48530.0,
+       "ground": 34796.0,
+       "supported": 48322.0,
+       "unsupported": 208.0,
+       "groups": 164.0,
+       "excused": 146.0,
+       "far": 0.0,
+       "base": 0.0
+      },
+      "kinds": {
+       "chimney": 0,
+       "tower_roof": 0,
+       "flat_top": 0,
+       "forge_chimney": 0,
+       "spire": 0
+      },
+      "rest_n": 164,
+      "rest": [
+       {
+        "group": 82,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 448.0,
+        "under": -0.0,
+        "c": [
+         1722,
+         18450,
+         481
+        ],
+        "hang_cm": 448.0
+       },
+       {
+        "group": 158,
+        "meshes": {
+         "SM_Sack_01": 1
+        },
+        "foot": 297.0,
+        "under": -0.0,
+        "c": [
+         -5572,
+         -12777,
+         337
+        ],
+        "hang_cm": 297.0
+       },
+       {
+        "group": 161,
+        "meshes": {
+         "SM_Sack_01": 1
+        },
+        "foot": 300.0,
+        "under": 6.0,
+        "c": [
+         3339,
+         -9420,
+         340
+        ],
+        "hang_cm": 294.0
+       },
+       {
+        "group": 92,
+        "meshes": {
+         "SM_Kit_PotRack": 1
+        },
+        "foot": 269.0,
+        "under": 1.0,
+        "c": [
+         -5250,
+         1350,
+         360
+        ],
+        "hang_cm": 268.0
+       },
+       {
+        "group": 105,
+        "meshes": {
+         "SM_Kit_PotRack": 1
+        },
+        "foot": 269.0,
+        "under": 1.0,
+        "c": [
+         1950,
+         -2850,
+         360
+        ],
+        "hang_cm": 268.0
+       },
+       {
+        "group": 157,
+        "meshes": {
+         "SM_Sack_01": 1
+        },
+        "foot": 230.0,
+        "under": 0.0,
+        "c": [
+         -5458,
+         -12695,
+         275
+        ],
+        "hang_cm": 230.0
+       },
+       {
+        "group": 160,
+        "meshes": {
+         "SM_Sack_01": 1
+        },
+        "foot": 233.0,
+        "under": 3.0,
+        "c": [
+         3244,
+         -9523,
+         277
+        ],
+        "hang_cm": 230.0
+       },
+       {
+        "group": 83,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 217.0,
+        "under": 0.0,
+        "c": [
+         -2860,
+         18053,
+         250
+        ],
+        "hang_cm": 217.0
+       },
+       {
+        "group": 84,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 217.0,
+        "under": 0.0,
+        "c": [
+         160,
+         18053,
+         250
+        ],
+        "hang_cm": 217.0
+       },
+       {
+        "group": 85,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 217.0,
+        "under": 0.0,
+        "c": [
+         -2860,
+         23047,
+         250
+        ],
+        "hang_cm": 217.0
+       },
+       {
+        "group": 86,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 217.0,
+        "under": 0.0,
+        "c": [
+         160,
+         23047,
+         250
+        ],
+        "hang_cm": 217.0
+       },
+       {
+        "group": 155,
+        "meshes": {
+         "SM_Crate_A_01": 1
+        },
+        "foot": 208.0,
+        "under": 5.0,
+        "c": [
+         -8728,
+         -6969,
+         277
+        ],
+        "hang_cm": 203.0
+       },
+       {
+        "group": 1,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         -4594,
+         -11665,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 2,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         -514,
+         -2135,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 8,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         -12335,
+         -10586,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 13,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         12221,
+         19835,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 15,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         -14365,
+         -5021,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 18,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         -2486,
+         10535,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 19,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         10886,
+         -7835,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 20,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         -7414,
+         17065,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 21,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         13165,
+         -6679,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 23,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         5179,
+         16165,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 26,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         12635,
+         9094,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 27,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         7465,
+         22414,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 29,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         13535,
+         1579,
+         235
+        ],
+        "hang_cm": 202.0
+       }
+      ]
+     },
+     "shown": {
+      "chimney": true,
+      "tower_roof": true,
+      "flat_top": false,
+      "forge_chimney": false,
+      "spire": false
+     }
+    },
+    "Ashenreach": {
+     "rebuilt0": true,
+     "off": {
+      "sum": {
+       "nodes": 42696.0,
+       "ground": 29060.0,
+       "supported": 42419.0,
+       "unsupported": 277.0,
+       "groups": 188.0,
+       "excused": 106.0,
+       "far": 0.0,
+       "base": 0.0
+      },
+      "kinds": {
+       "chimney": 3,
+       "tower_roof": 20,
+       "flat_top": 2,
+       "forge_chimney": 0,
+       "spire": 0
+      },
+      "rest_n": 163,
+      "rest": [
+       {
+        "group": 81,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 217.0,
+        "under": 0.0,
+        "c": [
+         3500140,
+         -2347,
+         250
+        ],
+        "hang_cm": 217.0
+       },
+       {
+        "group": 82,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 217.0,
+        "under": 0.0,
+        "c": [
+         3503160,
+         -2347,
+         250
+        ],
+        "hang_cm": 217.0
+       },
+       {
+        "group": 83,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 217.0,
+        "under": 0.0,
+        "c": [
+         3500140,
+         5047,
+         250
+        ],
+        "hang_cm": 217.0
+       },
+       {
+        "group": 84,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 217.0,
+        "under": 0.0,
+        "c": [
+         3503160,
+         5047,
+         250
+        ],
+        "hang_cm": 217.0
+       },
+       {
+        "group": 179,
+        "meshes": {
+         "SM_Crate_A_01": 1
+        },
+        "foot": 206.0,
+        "under": 2.0,
+        "c": [
+         3505060,
+         -8316,
+         275
+        ],
+        "hang_cm": 204.0
+       },
+       {
+        "group": 0,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         3500814,
+         -14065,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 1,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         3508014,
+         -2965,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 2,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         3507114,
+         -9265,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 8,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         3505014,
+         -12265,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 9,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         3490965,
+         2614,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 10,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         3507465,
+         -12386,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 11,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         3495114,
+         -14965,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 12,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         3491265,
+         -6686,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 13,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         3510765,
+         -6986,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 14,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         3499065,
+         20314,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 15,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         3486114,
+         9635,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 17,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         3511135,
+         7586,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 18,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         3501535,
+         7586,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 20,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         3503865,
+         -16286,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 21,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         3509865,
+         4114,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 22,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         3515386,
+         -9635,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 24,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         3509686,
+         -2735,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 25,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         3490135,
+         -10714,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 28,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         3506865,
+         -16586,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 29,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         3485335,
+         686,
+         235
+        ],
+        "hang_cm": 202.0
+       }
+      ]
+     },
+     "rebuilt1": true,
+     "on": {
+      "sum": {
+       "nodes": 42726.0,
+       "ground": 29085.0,
+       "supported": 42512.0,
+       "unsupported": 214.0,
+       "groups": 168.0,
+       "excused": 106.0,
+       "far": 0.0,
+       "base": 0.0
+      },
+      "kinds": {
+       "chimney": 0,
+       "tower_roof": 0,
+       "flat_top": 0,
+       "forge_chimney": 0,
+       "spire": 0
+      },
+      "rest_n": 168,
+      "rest": [
+       {
+        "group": 98,
+        "meshes": {
+         "SM_Kit_PotRack": 1
+        },
+        "foot": 269.0,
+        "under": 0.0,
+        "c": [
+         3495650,
+         3300,
+         360
+        ],
+        "hang_cm": 269.0
+       },
+       {
+        "group": 81,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 217.0,
+        "under": 0.0,
+        "c": [
+         3500140,
+         -2347,
+         250
+        ],
+        "hang_cm": 217.0
+       },
+       {
+        "group": 82,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 217.0,
+        "under": 0.0,
+        "c": [
+         3503160,
+         -2347,
+         250
+        ],
+        "hang_cm": 217.0
+       },
+       {
+        "group": 83,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 217.0,
+        "under": 0.0,
+        "c": [
+         3500140,
+         5047,
+         250
+        ],
+        "hang_cm": 217.0
+       },
+       {
+        "group": 84,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 217.0,
+        "under": 0.0,
+        "c": [
+         3503160,
+         5047,
+         250
+        ],
+        "hang_cm": 217.0
+       },
+       {
+        "group": 162,
+        "meshes": {
+         "SM_Crate_A_01": 1
+        },
+        "foot": 206.0,
+        "under": 2.0,
+        "c": [
+         3505060,
+         -8316,
+         275
+        ],
+        "hang_cm": 204.0
+       },
+       {
+        "group": 0,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         3500814,
+         -14065,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 1,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         3508014,
+         -2965,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 2,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         3507114,
+         -9265,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 8,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         3505014,
+         -12265,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 9,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         3490965,
+         2614,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 10,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         3507465,
+         -12386,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 11,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         3495114,
+         -14965,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 12,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         3491265,
+         -6686,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 13,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         3510765,
+         -6986,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 14,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         3499065,
+         20314,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 15,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         3486114,
+         9635,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 17,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         3511135,
+         7586,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 18,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         3501535,
+         7586,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 20,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         3503865,
+         -16286,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 21,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         3509865,
+         4114,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 22,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         3515386,
+         -9635,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 24,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         3509686,
+         -2735,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 25,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         3490135,
+         -10714,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 28,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         3506865,
+         -16586,
+         235
+        ],
+        "hang_cm": 202.0
+       }
+      ]
+     },
+     "shown": {
+      "chimney": true,
+      "tower_roof": true,
+      "flat_top": true,
+      "forge_chimney": false,
+      "spire": false
+     }
+    },
+    "Graymourne": {
+     "rebuilt0": true,
+     "off": {
+      "sum": {
+       "nodes": 46515.0,
+       "ground": 33431.0,
+       "supported": 46313.0,
+       "unsupported": 202.0,
+       "groups": 178.0,
+       "excused": 199.0,
+       "far": 0.0,
+       "base": 0.0
+      },
+      "kinds": {
+       "chimney": 9,
+       "tower_roof": 18,
+       "flat_top": 0,
+       "forge_chimney": 0,
+       "spire": 0
+      },
+      "rest_n": 151,
+      "rest": [
+       {
+        "group": 168,
+        "meshes": {
+         "SM_BigFishNet": 1
+        },
+        "foot": 302.0,
+        "under": -5.0,
+        "c": [
+         9915697,
+         5561,
+         498
+        ],
+        "hang_cm": 307.0
+       },
+       {
+        "group": 173,
+        "meshes": {
+         "SM_BigFishNet": 1
+        },
+        "foot": 308.0,
+        "under": 2.0,
+        "c": [
+         9921855,
+         18087,
+         504
+        ],
+        "hang_cm": 306.0
+       },
+       {
+        "group": 172,
+        "meshes": {
+         "SM_BigFishNet": 1
+        },
+        "foot": 305.0,
+        "under": 0.0,
+        "c": [
+         9921177,
+         -10887,
+         501
+        ],
+        "hang_cm": 305.0
+       },
+       {
+        "group": 169,
+        "meshes": {
+         "SM_BigFishNet": 1
+        },
+        "foot": 299.0,
+        "under": -5.0,
+        "c": [
+         9915474,
+         -18915,
+         495
+        ],
+        "hang_cm": 304.0
+       },
+       {
+        "group": 171,
+        "meshes": {
+         "SM_BigFishNet": 1
+        },
+        "foot": 327.0,
+        "under": 28.0,
+        "c": [
+         9925363,
+         -18092,
+         523
+        ],
+        "hang_cm": 299.0
+       },
+       {
+        "group": 170,
+        "meshes": {
+         "SM_BigFishNet": 1
+        },
+        "foot": 328.0,
+        "under": 31.0,
+        "c": [
+         9924782,
+         17392,
+         524
+        ],
+        "hang_cm": 297.0
+       },
+       {
+        "group": 117,
+        "meshes": {
+         "SM_Kit_PotRack": 1
+        },
+        "foot": 269.0,
+        "under": 1.0,
+        "c": [
+         9903050,
+         3150,
+         360
+        ],
+        "hang_cm": 268.0
+       },
+       {
+        "group": 152,
+        "meshes": {
+         "SM_Crate_A_01": 1
+        },
+        "foot": 205.0,
+        "under": -0.0,
+        "c": [
+         9904038,
+         5125,
+         273
+        ],
+        "hang_cm": 205.0
+       },
+       {
+        "group": 0,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         9900714,
+         -6265,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 1,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         9903535,
+         2779,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 2,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         9908514,
+         -3865,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 8,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         9889365,
+         -986,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 9,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         9906465,
+         -13286,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 14,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         9919314,
+         -8065,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 15,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         9911821,
+         17735,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 16,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         9913786,
+         6265,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 21,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         9919621,
+         1235,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 31,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         9893335,
+         -7714,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 32,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         9908214,
+         3935,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 37,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         9900421,
+         8435,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 47,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         9918579,
+         4165,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 50,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         9910479,
+         11365,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 57,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         9908506,
+         10835,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 66,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         9916314,
+         -10165,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 71,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         9900414,
+         9935,
+         235
+        ],
+        "hang_cm": 202.0
+       }
+      ]
+     },
+     "rebuilt1": true,
+     "on": {
+      "sum": {
+       "nodes": 46515.0,
+       "ground": 33431.0,
+       "supported": 46349.0,
+       "unsupported": 166.0,
+       "groups": 151.0,
+       "excused": 199.0,
+       "far": 0.0,
+       "base": 0.0
+      },
+      "kinds": {
+       "chimney": 0,
+       "tower_roof": 0,
+       "flat_top": 0,
+       "forge_chimney": 0,
+       "spire": 0
+      },
+      "rest_n": 151,
+      "rest": [
+       {
+        "group": 141,
+        "meshes": {
+         "SM_BigFishNet": 1
+        },
+        "foot": 302.0,
+        "under": -5.0,
+        "c": [
+         9915697,
+         5561,
+         498
+        ],
+        "hang_cm": 307.0
+       },
+       {
+        "group": 146,
+        "meshes": {
+         "SM_BigFishNet": 1
+        },
+        "foot": 308.0,
+        "under": 2.0,
+        "c": [
+         9921855,
+         18087,
+         504
+        ],
+        "hang_cm": 306.0
+       },
+       {
+        "group": 145,
+        "meshes": {
+         "SM_BigFishNet": 1
+        },
+        "foot": 305.0,
+        "under": 0.0,
+        "c": [
+         9921177,
+         -10887,
+         501
+        ],
+        "hang_cm": 305.0
+       },
+       {
+        "group": 142,
+        "meshes": {
+         "SM_BigFishNet": 1
+        },
+        "foot": 299.0,
+        "under": -5.0,
+        "c": [
+         9915474,
+         -18915,
+         495
+        ],
+        "hang_cm": 304.0
+       },
+       {
+        "group": 144,
+        "meshes": {
+         "SM_BigFishNet": 1
+        },
+        "foot": 327.0,
+        "under": 28.0,
+        "c": [
+         9925363,
+         -18092,
+         523
+        ],
+        "hang_cm": 299.0
+       },
+       {
+        "group": 143,
+        "meshes": {
+         "SM_BigFishNet": 1
+        },
+        "foot": 328.0,
+        "under": 31.0,
+        "c": [
+         9924782,
+         17392,
+         524
+        ],
+        "hang_cm": 297.0
+       },
+       {
+        "group": 99,
+        "meshes": {
+         "SM_Kit_PotRack": 1
+        },
+        "foot": 269.0,
+        "under": 1.0,
+        "c": [
+         9903050,
+         3150,
+         360
+        ],
+        "hang_cm": 268.0
+       },
+       {
+        "group": 134,
+        "meshes": {
+         "SM_Crate_A_01": 1
+        },
+        "foot": 205.0,
+        "under": -0.0,
+        "c": [
+         9904038,
+         5125,
+         273
+        ],
+        "hang_cm": 205.0
+       },
+       {
+        "group": 0,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         9900714,
+         -6265,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 1,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         9903535,
+         2779,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 2,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         9908514,
+         -3865,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 8,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         9889365,
+         -986,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 9,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         9906465,
+         -13286,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 14,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         9919314,
+         -8065,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 15,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         9911821,
+         17735,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 16,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         9913786,
+         6265,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 21,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         9919621,
+         1235,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 31,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         9893335,
+         -7714,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 32,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         9908214,
+         3935,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 37,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         9900421,
+         8435,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 47,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         9918579,
+         4165,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 50,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         9910479,
+         11365,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 57,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         9908506,
+         10835,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 66,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         9916314,
+         -10165,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 71,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         9900414,
+         9935,
+         235
+        ],
+        "hang_cm": 202.0
+       }
+      ]
+     },
+     "shown": {
+      "chimney": true,
+      "tower_roof": true,
+      "flat_top": false,
+      "forge_chimney": false,
+      "spire": false
+     }
+    },
+    "Kethrys Spire": {
+     "rebuilt0": true,
+     "off": {
+      "sum": {
+       "nodes": 41935.0,
+       "ground": 28869.0,
+       "supported": 41722.0,
+       "unsupported": 213.0,
+       "groups": 191.0,
+       "excused": 121.0,
+       "far": 0.0,
+       "base": 0.0
+      },
+      "kinds": {
+       "chimney": 8,
+       "tower_roof": 20,
+       "flat_top": 0,
+       "forge_chimney": 0,
+       "spire": 0
+      },
+      "rest_n": 163,
+      "rest": [
+       {
+        "group": 132,
+        "meshes": {
+         "SM_Kit_PotRack": 1
+        },
+        "foot": 269.0,
+        "under": 0.0,
+        "c": [
+         7624300,
+         -3501800,
+         360
+        ],
+        "hang_cm": 269.0
+       },
+       {
+        "group": 133,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 217.0,
+        "under": 0.0,
+        "c": [
+         7623840,
+         -3502019,
+         250
+        ],
+        "hang_cm": 217.0
+       },
+       {
+        "group": 134,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 217.0,
+        "under": 0.0,
+        "c": [
+         7626260,
+         -3502019,
+         250
+        ],
+        "hang_cm": 217.0
+       },
+       {
+        "group": 136,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 217.0,
+        "under": 0.0,
+        "c": [
+         7626260,
+         -3500381,
+         250
+        ],
+        "hang_cm": 217.0
+       },
+       {
+        "group": 135,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 217.0,
+        "under": 1.0,
+        "c": [
+         7623840,
+         -3500381,
+         250
+        ],
+        "hang_cm": 216.0
+       },
+       {
+        "group": 182,
+        "meshes": {
+         "SM_Crate_A_01": 1
+        },
+        "foot": 205.0,
+        "under": 2.0,
+        "c": [
+         7624983,
+         -3515561,
+         274
+        ],
+        "hang_cm": 203.0
+       },
+       {
+        "group": 0,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         7625465,
+         -3505786,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 1,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         7626314,
+         -3501465,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 2,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         7631286,
+         -3512935,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 4,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         7635614,
+         -3509565,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 6,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         7637886,
+         -3506335,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 7,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         7621986,
+         -3509935,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 8,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         7626065,
+         -3515986,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 10,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         7635365,
+         -3495286,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 11,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         7623914,
+         -3512565,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 12,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         7634835,
+         -3519114,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 13,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         7627935,
+         -3513114,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 14,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         7628165,
+         -3507286,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 15,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         7622835,
+         -3517314,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 16,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         7637586,
+         -3510835,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 19,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         7642335,
+         -3503814,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 22,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         7614435,
+         -3493314,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 23,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         7618565,
+         -3495286,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 24,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         7637765,
+         -3488986,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 25,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         7640535,
+         -3501114,
+         235
+        ],
+        "hang_cm": 202.0
+       }
+      ]
+     },
+     "rebuilt1": true,
+     "on": {
+      "sum": {
+       "nodes": 41935.0,
+       "ground": 28869.0,
+       "supported": 41758.0,
+       "unsupported": 177.0,
+       "groups": 163.0,
+       "excused": 121.0,
+       "far": 0.0,
+       "base": 0.0
+      },
+      "kinds": {
+       "chimney": 0,
+       "tower_roof": 0,
+       "flat_top": 0,
+       "forge_chimney": 0,
+       "spire": 0
+      },
+      "rest_n": 163,
+      "rest": [
+       {
+        "group": 112,
+        "meshes": {
+         "SM_Kit_PotRack": 1
+        },
+        "foot": 269.0,
+        "under": 0.0,
+        "c": [
+         7624300,
+         -3501800,
+         360
+        ],
+        "hang_cm": 269.0
+       },
+       {
+        "group": 113,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 217.0,
+        "under": 0.0,
+        "c": [
+         7623840,
+         -3502019,
+         250
+        ],
+        "hang_cm": 217.0
+       },
+       {
+        "group": 114,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 217.0,
+        "under": 0.0,
+        "c": [
+         7626260,
+         -3502019,
+         250
+        ],
+        "hang_cm": 217.0
+       },
+       {
+        "group": 116,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 217.0,
+        "under": 0.0,
+        "c": [
+         7626260,
+         -3500381,
+         250
+        ],
+        "hang_cm": 217.0
+       },
+       {
+        "group": 115,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 217.0,
+        "under": 1.0,
+        "c": [
+         7623840,
+         -3500381,
+         250
+        ],
+        "hang_cm": 216.0
+       },
+       {
+        "group": 162,
+        "meshes": {
+         "SM_Crate_A_01": 1
+        },
+        "foot": 205.0,
+        "under": 2.0,
+        "c": [
+         7624983,
+         -3515561,
+         274
+        ],
+        "hang_cm": 203.0
+       },
+       {
+        "group": 0,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         7625465,
+         -3505786,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 1,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         7626314,
+         -3501465,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 2,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         7631286,
+         -3512935,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 4,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         7635614,
+         -3509565,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 6,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         7637886,
+         -3506335,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 7,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         7621986,
+         -3509935,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 8,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         7626065,
+         -3515986,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 10,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         7635365,
+         -3495286,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 11,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         7623914,
+         -3512565,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 12,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         7634835,
+         -3519114,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 13,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         7627935,
+         -3513114,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 14,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         7628165,
+         -3507286,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 15,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         7622835,
+         -3517314,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 16,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         7637586,
+         -3510835,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 19,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         7642335,
+         -3503814,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 22,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         7614435,
+         -3493314,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 23,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         7618565,
+         -3495286,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 24,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         7637765,
+         -3488986,
+         235
+        ],
+        "hang_cm": 202.0
+       },
+       {
+        "group": 25,
+        "meshes": {
+         "SM_Torch_A": 1
+        },
+        "foot": 202.0,
+        "under": 0.0,
+        "c": [
+         7640535,
+         -3501114,
+         235
+        ],
+        "hang_cm": 202.0
+       }
+      ]
+     },
+     "shown": {
+      "chimney": true,
+      "tower_roof": true,
+      "flat_top": false,
+      "forge_chimney": false,
+      "spire": false
+     }
+    }
+   },
+   "shown": {
+    "chimney": 5,
+    "tower_roof": 5,
+    "flat_top": 2,
+    "forge_chimney": 0,
+    "spire": 0
+   },
+   "failed": []
+  }
+ ],
+ "windows_hidden": "claude_ue5 - Unreal Editor, Message Log",
+ "square_dyn_res_found": 1,
+ "error": null,
+ "saves_put_back": 1,
+ "windows_shown_again": 2
+}

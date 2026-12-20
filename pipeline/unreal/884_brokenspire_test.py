@@ -28998,6 +28998,59 @@ def step_float30s():
     step_result("float30s", not failed, **res)
 
 STEPS["float30s"] = step_float30s
+
+def step_float30cg():
+    """float30c's pictures from the user's view (velmorrath1.png): in Vel Morrath at 22:00, the first three stacks resting on nothing with
+    rd.Supports30 0, each pictured from the ground on its eave's side (out from its house's middle through the stack, 12 to 25 m off, out of
+    every building), looking up at it; the town built again with the switch 1 and the same stands pictured"""
+    g = G["gen"]; res = {"stacks": []}; quiet(True); h_was = g.get_town_hour(); v0 = unreal.SystemLibrary.get_console_variable_int_value("rd.Supports30")
+    try:
+        yield from to_vel_morrath(); refresh(); g = G["gen"]
+        for v in (0, 1):
+            unreal.SystemLibrary.execute_console_command(G["w"], "rd.Supports30 %d" % v)
+            for attempt in range(4):
+                refresh(); gg = G["gen"]
+                if gg and gg.rebuild_here23(): break
+                yield from rwait(4.0)
+            yield from rwait(3.0); refresh(); yield from settle23(); refresh(); g = G["gen"]
+            g.set_town_hour(22.0); unreal.SystemLibrary.execute_console_command(G["w"], "rd.Weather clear"); yield from rwait(4.0)
+            S_ = section()
+            if v == 0:
+                ch, _ = float30c_groups(); B = {b["i"]: b for b in blds()}
+                for q in ch[:3]:
+                    c = V(*q["c"]); bi = S_.town_building_at(V(c.x, c.y, 200.0)) if S_ else -1
+                    bc = B[bi]["c"] if bi in B else V(c.x - 100.0, c.y, 0)
+                    dx, dy = c.x - bc.x, c.y - bc.y; n = math.hypot(dx, dy) or 1.0; dx, dy = dx / n, dy / n
+                    stand = None
+                    for d in (1200.0, 1600.0, 2000.0, 2500.0):
+                        cam = V(c.x + dx * d, c.y + dy * d, 200.0)
+                        if S_ and S_.town_building_at(cam) >= 0: continue
+                        stand = [round(cam.x), round(cam.y), d]; break
+                    res["stacks"].append({"c": q["c"], "hang_cm": q["hang_cm"], "bld": bi, "out": [round(dx, 2), round(dy, 2)], "stand": stand})
+                res["off"] = len(ch)
+            else:
+                ch1, _ = float30c_groups(); res["on"] = len(ch1)
+            G["pawn"].set_actor_hidden_in_game(True)
+            for k, st in enumerate(res["stacks"]):
+                if not st["stand"]: continue
+                c = V(*st["c"]); sx, sy, d = st["stand"]; yw = math.degrees(math.atan2(c.y - sy, c.x - sx))
+                put(V(sx, sy, 0), yaw=yw, z=0.0); stop21()
+                G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=min(math.degrees(math.atan2(c.z - 250.0, d)), 50.0), yaw=yw)); yield from rwait(2.5)
+                shot(f"float30cg_{v}_{k}", "1280x720"); yield from rwait(1.5)
+            G["pawn"].set_actor_hidden_in_game(False)
+    except Exception as e_:
+        import traceback; res["error"] = str(e_) + traceback.format_exc()[-600:]
+    finally:
+        unreal.SystemLibrary.execute_console_command(G["w"], "rd.Supports30 %d" % v0)
+        try: G["pawn"].set_actor_hidden_in_game(False)
+        except Exception: pass
+        unreal.SystemLibrary.execute_console_command(G["w"], "rd.Weather auto")
+        try: g.set_town_hour(h_was)
+        except Exception: pass
+        quiet(False)
+    step_result("float30cg", "error" not in res and res.get("on") == 0 and res.get("off", 0) > 0, **res)
+
+STEPS["float30cg"] = step_float30cg
 STEPS.update({"shimmer29": step_shimmer29, "shimmer29v": step_shimmer29v,
               "thatch26": with_shimmer29_off(step_thatch26), "thatch27": with_shimmer29_off(step_thatch27),
               "dist16": with_shimmer29_off(step_dist16, thatch_far27_off=True)})

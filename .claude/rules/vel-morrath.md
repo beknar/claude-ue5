@@ -48,3 +48,16 @@ The city is a wilderness town on `brokenspire` with the holy plan (`FRDWildTown:
 ## The street at dawn (the list of 2026-12-17, PR 7: `884 shimmer29v`)
 
 - **A clock left running moves a dawn picture**: at 05:16 the street brightened through g29g's rounds, and two pictures of one setting drifted apart; the step holds the day's clock (`rd.TimeSpeed 0`) and puts it back after.
+
+## Pieces on nothing (the list of 2026-12-19, PR 6: `RD/RDList30d.cpp`, `884 float30s,float30cg`)
+
+- **A rule that guesses a roof must take the roof builder's own axis**: list 26's chimney took the longer side as the ridge, ties to X; the
+  roof builder ties to its door's way. Every square house with its door on an X side had its stack 3.7 m over the eave. Read the builder's
+  rule, and test on a tie.
+- **A trace cannot find a roof without collision**: the town's roofs are laid with none, so the stack's trace fell to its guess, and a
+  test's trace down from a floating piece meets the ground. Measure a gap against the pieces' own boxes (the support graph).
+- **A support graph is fed by every actor that lays pieces**: the clutter (list 26) is an actor of its own; a graph of the section alone
+  never saw the stacks.
+- **A picture of a gap is taken from under the gap's side**: from the door's side, from above and from 25 m at the stack's height, the roof
+  hid it or it read as a chimney (five rounds); from the ground on the eave's side, looking up past the eave, it floated as in the user's.
+
