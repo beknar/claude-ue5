@@ -8,6 +8,7 @@
 //     (rd.Far30) are counted apart.
 #include "RD/RDDungeonGenerator.h"
 #include "RD/RDSection.h"
+#include "RD/RDClutter26.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
@@ -19,6 +20,11 @@ static TAutoConsoleVariable<float> CVarRDSupports30GroundCm(TEXT("rd.Supports30G
 	TEXT("The list of 2026-12-19, PR 6: a town piece whose drawn box's foot is within this of the town's ground under its middle stands on the ground (GetSupports30)"));
 static TAutoConsoleVariable<FString> CVarRDSupports30Excuse(TEXT("rd.Supports30Excuse"), TEXT("Chandelier,Lantern,Banner,Flag,Rope,Chain"),
 	TEXT("The list of 2026-12-19, PR 6: pieces meant to hang free, by a part of their mesh's name (GetSupports30 lists them apart)"));
+
+static TAutoConsoleVariable<int32> CVarRDSupports30(TEXT("rd.Supports30"), 1,
+	TEXT("The list of 2026-12-19, PR 6: 1 list 26's chimney stacks on their house's ridge by the roof's own rule (a square house's ridge along its "
+		 "door's way); 0 as before (a square house's stack along X, at the ridge's height over the slope). Laid again with the town"));
+bool RDSupports30On() { return CVarRDSupports30.GetValueOnGameThread() != 0; }
 
 namespace
 {
@@ -43,7 +49,9 @@ TArray<FString> ARDDungeonGenerator::GetSupports30(float GapCm, int32 MaxLines) 
 	TArray<FString> Excuse; CVarRDSupports30Excuse.GetValueOnGameThread().ParseIntoArray(Excuse, TEXT(","), true);
 	TArray<FRDS30Node> N;
 	int32 Far = 0;
+	// (the town's section and list 26's clutter (its chimneys, ivy, planks: an actor of its own, laid over the section's pieces))
 	TInlineComponentArray<UStaticMeshComponent*> Comps(S);
+	if (Clutter26) { TInlineComponentArray<UStaticMeshComponent*> Cc(Clutter26.Get()); Comps.Append(Cc); }
 	auto Add = [&](const UStaticMeshComponent* C, int32 I, const FBox& B)
 	{
 		if (!B.IsValid || B.GetSize().GetMax() < 2.0 || B.GetSize().ContainsNaN()) return;

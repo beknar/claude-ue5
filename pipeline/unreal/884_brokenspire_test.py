@@ -28779,6 +28779,70 @@ def step_float30vring():
     step_result("float30vring", "error" not in res, **res)
 
 STEPS["float30vring"] = step_float30vring
+
+def float30c_groups():
+    """the unsupported groups holding a chimney stack (list 26's, laid by the clutter actor): each its place, foot and hang"""
+    s = supports30(5.0, 6000); grp = {}
+    for u in s["uns"]:
+        q = grp.setdefault(u["group"], {"group": u["group"], "meshes": {}, "foot": 1e9, "under": -1e9, "c": u["c"]})
+        q["meshes"][u["mesh"]] = q["meshes"].get(u["mesh"], 0) + 1
+        q["foot"] = min(q["foot"], u["foot"]); q["under"] = max(q["under"], u["below_z"] if u["below"] else u["ground"])
+    out = [dict(q, hang_cm=round(q["foot"] - q["under"], 1)) for q in grp.values() if any("Chimney" in m for m in q["meshes"])]
+    return sorted(out, key=lambda q: -q["hang_cm"]), s.get("sum")
+
+def step_float30c():
+    """the list of 2026-12-19, PR 6 (velmorrath1.png's block: a dark stack in the sky over a house's roof at night): list 26's chimney stacks
+    laid with the clutter again with rd.Supports30 0 and 1 in each medieval city, the stacks resting on nothing counted by the support graph
+    (the clutter's instances with the section's); with the fix none, without it some (the fault shown); in Vel Morrath at 22:00 the worst
+    stack of the off pass pictured from the ground both ways"""
+    g = G["gen"]; res = {"cities": {}}; quiet(True); failed = []; h_was = g.get_town_hour()
+    v0 = unreal.SystemLibrary.get_console_variable_int_value("rd.Supports30")
+    try:
+        for city in F30V_CITIES[:5]:
+            r = {}; res["cities"][city] = r
+            st_ = str(G["gen"].get_wild_town_state()).split("|")
+            if not (len(st_) > 3 and st_[1] == city and st_[3] == "1"): yield from to_town(city)
+            refresh(); g = G["gen"]; g.set_town_hour(22.0)
+            for mode in (0, 1):
+                unreal.SystemLibrary.execute_console_command(G["w"], "rd.Supports30 %d" % mode)
+                r[f"laid{mode}"] = g.rebuild_clutter26(); yield from rwait(3.0)
+                ch, sm = float30c_groups()
+                r[f"off" if mode == 0 else "on"] = {"floating": len(ch), "groups": ch[:12], "sum": sm}
+                if city == "Vel Morrath":
+                    look = r.get("look") or (ch[0]["c"] if ch else None)
+                    if look and mode == 0: r["look"] = look
+                    if look:
+                        c = V(*look); S_ = section(); G["pawn"].set_actor_hidden_in_game(True); stand = None
+                        for d in (1800.0, 2500.0, 3500.0):
+                            for a in range(0, 360, 30):
+                                cam = V(c.x + d * math.cos(math.radians(a)), c.y + d * math.sin(math.radians(a)), 200.0)
+                                if S_ and S_.town_building_at(cam) >= 0: continue
+                                h = hit_of24(cam, c)
+                                if h and (h[3] - c).length() > 300.0: continue
+                                stand = (cam, d); break
+                            if stand: break
+                        if stand:
+                            cam, d = stand; yw = math.degrees(math.atan2(c.y - cam.y, c.x - cam.x))
+                            put(V(cam.x, cam.y, 0), yaw=yw, z=0.0); stop21()
+                            G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=min(math.degrees(math.atan2(c.z - 300.0, d)), 55.0), yaw=yw)); yield from rwait(2.5)
+                            sn = f"float30c_{mode}"; shot(sn, "1280x720"); r[f"shot{mode}"] = sn; yield from rwait(1.5)
+                        G["pawn"].set_actor_hidden_in_game(False)
+            if r["on"]["floating"] > 0: failed.append(f"{city}_floating_on")
+        res["fault_shown"] = sum(1 for r in res["cities"].values() if r["off"]["floating"] > 0)
+        if res["fault_shown"] == 0: res["shown"] = "NOT SHOWN"
+    except Exception as e_:
+        import traceback; res["error"] = str(e_) + traceback.format_exc()[-600:]; failed.append("error")
+    finally:
+        unreal.SystemLibrary.execute_console_command(G["w"], "rd.Supports30 %d" % v0)
+        try: G["gen"].rebuild_clutter26()
+        except Exception: pass
+        try: G["pawn"].set_actor_hidden_in_game(False)
+        except Exception: pass
+        g.set_town_hour(h_was); quiet(False)
+    res["failed"] = failed
+    step_result("float30c", not failed, **res)
+
+STEPS["float30c"] = step_float30c
 STEPS.update({"shimmer29": step_shimmer29, "shimmer29v": step_shimmer29v,
               "thatch26": with_shimmer29_off(step_thatch26), "thatch27": with_shimmer29_off(step_thatch27),
               "dist16": with_shimmer29_off(step_dist16, thatch_far27_off=True)})
