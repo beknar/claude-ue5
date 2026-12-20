@@ -19,6 +19,7 @@
 #include "RD/RDList30b.h"
 #include "RD/RDDungeonGenerator.h"
 #include "Materials/Material.h"
+#include "Components/HierarchicalInstancedStaticMeshComponent.h"
 #include "Materials/MaterialParameterCollection.h"
 #include "Materials/MaterialExpressionCustom.h"
 #include "Materials/MaterialExpressionPerInstanceRandom.h"
@@ -51,6 +52,17 @@ bool RDFloat30BaseBobs(const FString& BaseName)
 		// (977 blend's copy of the base: "M28B_<base>_<crc>"; a copy of 977 wind's copy carries our sway and is left as it is)
 		if (BaseName.StartsWith(TEXT("M28B_")) && !BaseName.Contains(TEXT("M28W_")) && BaseName.Contains(TEXT("_") + N + TEXT("_"), ESearchCase::IgnoreCase)) return true;
 	}
+	return false;
+}
+
+/** RDList28f.cpp's WildWindComp28 asks it: a plant of the wind's set whose material's base bobs it stays still (list 29's rule took it off its
+ *  offset first; f30d: 54 of 87 of the volcanoes' bobbing plants and all 26 of the boreal forest's, the heather, were given it back) */
+bool RDFloat30Keep(const UHierarchicalInstancedStaticMeshComponent* H)
+{
+	if (!H || CVarRDFloat30.GetValueOnGameThread() == 0) return false;
+	for (int32 S = 0; S < H->GetNumMaterials(); ++S)
+		if (const UMaterialInterface* M = H->GetMaterial(S))
+			if (const UMaterial* B = const_cast<UMaterialInterface*>(M)->GetBaseMaterial(); B && RDFloat30BaseBobs(B->GetName())) return true;
 	return false;
 }
 

@@ -18111,14 +18111,14 @@ def step_float30():
     yield from wait_chunks(30, 40)
 
 
-def s30_seq(name, n, gap):
-    """n pictures gap s of game time apart, the game slowed to a tenth so each is on disk before the next is asked (one HighResShot in
-    flight at a time: f30b asked 16 at 0.35 s of real time and most were lost): their paths, or None"""
+def s30_seq(name, n, gap, slow=0.1):
+    """n pictures gap s of game time apart, the game slowed (to a tenth by default) so each is on disk before the next is asked (one
+    HighResShot in flight at a time: f30b asked 16 at 0.35 s of real time and most were lost): their paths, or None"""
     fs = [os.path.join(SHOTS, f"wd_{TAG}_{name}_{k:02d}.png") for k in range(n)]
     for f in fs:
         if os.path.exists(f): os.remove(f)
     gs = unreal.GameplayStatics
-    gs.set_global_time_dilation(G["w"], 0.1)
+    gs.set_global_time_dilation(G["w"], slow)
     try:
         for k in range(n):
             t_game = gs.get_time_seconds(G["w"])
@@ -18159,9 +18159,9 @@ def s30_series(fs, boxes):
 def step_sway30():
     """the list of 2026-12-19's PR 4 (981 sway, wind_sway30.py, rd.SwayPhase30): "the trees appear to be moving all in time with each other
     with the same movement". In the pine forests at noon in a storm (the sway at its strongest), her body and the HUD hidden, the camera toward
-    the most of 977's swaying trees 8 to 50 m off and held still, the base colour without anti-aliasing: 16 pictures 0.35 s apart with
+    the most of 977's swaying trees 8 to 50 m off and held still, the base colour without anti-aliasing: 32 pictures 1 s apart with
     rd.SwayPhase30 1 and 0; each tree's crown boxed where it projects (its top to 55 % of its height, a third of that wide), its mean luma over
-    the pictures a series, the trees' series compared two by two (|Pearson r|: a tree bending against its background changes its box's luma
+    the pictures a series (31 s: four of the trees' periods), the trees' series compared two by two (|Pearson r|: a tree bending against its background changes its box's luma
     one way or the other). Ok: MPC_RD_Wind has Phase30 and the game sets it (1 and 0); 8 crowns or more; the trees still sway with the phase
     (their boxes' luma moving, at least half as much as at 0); the mean |r| lower at 1 than at 0. The step out of time: shown when the mean |r|
     at 1 is 0.1 or more under 0's, else NOT SHOWN"""
@@ -18215,7 +18215,10 @@ def step_sway30():
                     r = {"phase30": unreal.MaterialLibrary.get_scalar_parameter_value(G["w"], mpc, "Phase30") if mpc else None}
                     yield from w28_still(True, still)
                     try:
-                        fs = yield from s30_seq(f"s30_{b_}_{ph}", 16, 0.35)
+                        # (32 pictures 1 s apart: 31 s, four of the trees' 7 s periods (wind28.json's tree freq 0.9 rad/s); f30d's 16
+                        # at 0.35 s spanned 5.6 s, under one period, and two pieces of a slow sine shorter than its period correlate
+                        # whatever their phase (ours read 0.39 at both))
+                        fs = yield from s30_seq(f"s30_{b_}_{ph}", 32, 1.0, 0.25)
                     finally:
                         w28_still_off(still)
                     if not fs: r["error"] = "pictures"; pl[f"phase_{ph}"] = r; continue

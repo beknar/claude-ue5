@@ -87,6 +87,10 @@ bool ARDDungeonGenerator::WildWindComp28(UHierarchicalInstancedStaticMeshCompone
 	for (int32 S = 0; S < H->GetNumMaterials() && !bSway; ++S)
 		if (const UMaterialInterface* M = H->GetMaterial(S)) bSway = WildWindSet28.Contains(M);
 	if (!bSway) return false;
+	// (the list of 2026-12-19, PR 4 (RDList30b.cpp): a plant whose base bobs it (the heather's M_HeatherFlower_Master: its offset a noise
+	// in x, y and z alike) is left still though its material is in the wind's set; 977 wind's own copies hold at the foot and keep swaying)
+	extern bool RDFloat30Keep(const UHierarchicalInstancedStaticMeshComponent*);
+	if (RDFloat30Keep(H)) return false;
 	H->ComponentTags.AddUnique(RDL28fTag);
 	RDL28fApply(H, CVarRDWildWind28.GetValueOnGameThread(), CVarRDWildWindDist28.GetValueOnGameThread(), CVarRDWildWindShadow28.GetValueOnGameThread());
 	return true;
