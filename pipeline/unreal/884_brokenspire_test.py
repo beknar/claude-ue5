@@ -29056,6 +29056,8 @@ STEPS["float30cg"] = step_float30cg
 # ================================================================================================ the list of 2026-12-19, PR 7: the sparkle in motion
 # ("the shimmering is worse than ever, appearing on buildings it wasn't on before. it appears as sparkles on unlit surfaces when the inside is
 # lit. It is difficult to show in still pictures and appears very visible while the game is playing")
+BURST30_KEYS = ("frames", "w", "h", "fps", "luma", "luma_dark", "dark_share", "spark_dark", "speck_dark", "spark_all", "speck_all", "noise_dark")
+
 def burst30(tag_, cam, yaw, pitch=-4.0, roi=(0.04, 0.08, 0.96, 0.9), frames=60, warm=24, keep=True):
     """list 30's burst (StartBurst30) from a camera of its own, still; {} with the BURST30_KEYS, or {"fail": why}"""
     g = G["gen"]
