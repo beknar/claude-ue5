@@ -11700,7 +11700,7 @@ def step_gotobiome():
             rc["again_km"] = float(r2[4]) if r2[0] == "ok" else None
         conds = {"names_listed": len(names) >= 10,
                  "empty_lists_all": r0[0] == "no" and all(n in "|".join(r0) for n in ([str(x) for x in g.get_reachable_biomes30(True)] or names)),
-                 "unknown_says_so": r1[0] == "no" and "no biome named nosuchland" in "|".join(r1) and all(n in "|".join(r1) for n in names),
+                 "unknown_says_so": r1[0] == "no" and "no biome named nosuchland" in "|".join(r1) and all(n in "|".join(r1) for n in ([str(x) for x in g.get_reachable_biomes30(True)] or names)),
                  "part_one_taken": rp[0] == "ok" and rp[1] == "temperate autumn forests",
                  "part_many_named": (rt[0] == "no" and "could be" in "|".join(rt)) or (rt[0] == "ok" and sum(1 for n in names if "temperate" in n) == 1)}
         for bn, rc in res["biomes"].items():
@@ -11769,6 +11769,20 @@ def step_help30():
         msgs = [str(m_).split("|", 1)[-1] for m_ in cb().get_message_log()] if cb() else []
         hud = [x for x in msgs if "rd.GoToBiome" in x]
         res["hud"] = hud[-1] if hud else None
+        # (PR #310's review: an unknown name and a part that many biomes hold say so on the HUD, their list left to the console)
+        def hud_after(words):
+            r_ = gb_run(words)
+            m_ = [str(x).split("|", 1)[-1] for x in cb().get_message_log()] if cb() else []
+            h_ = [x for x in m_ if "rd.GoToBiome" in x]
+            return "|".join(r_)[:200], (h_[-1] if h_ else "")
+        res["unknown"], res["hud_unknown"] = hud_after("nosuchland")
+        # (the part shared by the most biomes' names, so the "could be" line is long)
+        parts = {}
+        for n in reach:
+            for w_ in n.split(): parts[w_] = parts.get(w_, 0) + 1
+        many = max(parts, key=parts.get) if parts else "forest"
+        res["many_part"] = [many, parts.get(many, 0)]
+        res["many"], res["hud_many"] = hud_after(many)
         # ---- each of the batch taken to
         sel = G.get("look_only") or ["1"]
         if len(sel) == 1 and sel[0].isdigit():
@@ -11792,6 +11806,8 @@ def step_help30():
                  "help_off_none": "Biomes" not in out_off,
                  "empty_names_reach": r0[0] == "no" and all(n in "|".join(r0) for n in reach),
                  "hud_whole": bool(res["hud"]) and len(res["hud"]) <= 160 and not res["hud"].endswith("..."),
+                 "hud_unknown_says": "no biome named nosuchland" in res["hud_unknown"] and len(res["hud_unknown"]) <= 160,
+                 "hud_many_says": (parts.get(many, 0) < 2) or (" could be " in res["hud_many"] and len(res["hud_many"]) <= 160),
                  "batch_some": len(want) > 0}
         for bn, rc in res["reach"].items():
             k = bn.replace(" ", "_")
