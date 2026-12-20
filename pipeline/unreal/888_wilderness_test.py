@@ -11768,14 +11768,14 @@ def step_help30():
         yield from rwait(0.3)
         msgs = [str(m_).split("|", 1)[-1] for m_ in cb().get_message_log()] if cb() else []
         hud = [x for x in msgs if "rd.GoToBiome" in x]
-        res["hud"] = hud[-1] if hud else None
+        res["hud"] = hud[0] if hud else None          # (the message log is newest first)
         # (PR #310's review: an unknown name and a part that many biomes hold say so on the HUD, their list left to the console)
         def hud_after(words):
             r_ = gb_run(words)
             yield from rwait(0.3)                     # (the message reaches the HUD's log on a tick)
             m_ = [str(x).split("|", 1)[-1] for x in cb().get_message_log()] if cb() else []
             h_ = [x for x in m_ if "rd.GoToBiome" in x]
-            return "|".join(r_)[:200], (h_[-1] if h_ else "")
+            return "|".join(r_)[:200], (h_[0] if h_ else "")
         res["unknown"], res["hud_unknown"] = yield from hud_after("nosuchland")
         # (the part shared by the most biomes' names, so the "could be" line is long)
         parts = {}
