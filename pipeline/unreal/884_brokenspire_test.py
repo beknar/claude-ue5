@@ -2173,14 +2173,19 @@ def vm_town():
         if p[0] == "Vel Morrath": return i, float(p[2]), float(p[3])
     return -1, 0.0, 0.0
 def to_vel_morrath():
-    """out into the wilderness to Vel Morrath's middle; until it is built round her"""
-    g = G["gen"]; ti, x, y = vm_town()
-    g.wild_put_her(x, y)
-    t0 = time.time()
-    while time.time() - t0 < 120:
-        yield
-        st = str(g.get_wild_town_state()).split("|")
-        if len(st) > 3 and st[1] == "Vel Morrath" and st[2] == "0" and st[3] == "1": break
+    """out into the wilderness to Vel Morrath's middle; until it is built round her (list 30's PR 7: after a town built again by a save and a
+    load the put went to a stale world and the step went on in Brokenspire: the handles read anew, a second try)"""
+    ti, x, y = vm_town()
+    for k_ in range(2):
+        refresh(); g = G["gen"]
+        g.wild_put_her(x, y)
+        t0 = time.time(); here = False
+        while time.time() - t0 < 180:
+            yield
+            try: st = str(G["gen"].get_wild_town_state()).split("|")
+            except Exception: refresh(); continue
+            if len(st) > 3 and st[1] == "Vel Morrath" and st[2] == "0" and st[3] == "1": here = True; break
+        if here: break
     yield from wait(2.0)
     return ti, x, y
 def step_holy():
@@ -29112,6 +29117,8 @@ def shimmer30_survey(name, city, hour_h, ups=(None, 5), cfgs=(("default", {}),),
         elif city == "Vel Morrath": yield from to_vel_morrath()
         else: yield from to_town(city)
         refresh(); g = G["gen"]
+        st_ = str(g.get_wild_town_state()).split("|"); res["town_state"] = st_
+        if city != "Brokenspire" and (len(st_) < 2 or st_[1] != city): raise RuntimeError(f"not in {city}: {st_}")
         cv25("rd.Structures17 0"); cv25("rd.Hide25 7"); cv25("rd.TimeSpeed 0")
         if st0 != 0:
             for k in range(4):
