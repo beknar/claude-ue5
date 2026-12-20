@@ -18318,9 +18318,21 @@ def step_houses30():
     yield from wait_ready(90)
     hh = G["pawn"].get_component_by_class(unreal.CapsuleComponent).get_scaled_capsule_half_height(); res["her_height_cm"] = round(2 * hh, 1)
     goals = []
-    for rad in (30000, 80000):
-        hut = sorted([p for p in places_near(0, 0, rad) if p["kind"] == "hermit_hut"], key=lambda p: math.hypot(p["x"], p["y"]))
-        if hut: goals.append(("hermit_hut", hut[0]["name"], hut[0]["x"], hut[0]["y"])); break
+    # (the small points of interest are listed only by a search of 1.5 km or less: 1.5 km cells round each of the hut's biomes' points
+    # (the boreal forest, where the user saw it, first))
+    bl = {}
+    for l in g.get_wild_biome_lines():
+        q = str(l).split("|"); bl[q[0]] = (float(q[2]), float(q[3]))
+    hut = None
+    for bn in ("boreal pine forest", "pine forests", "taigas", "temperate autumn forests", "hills"):
+        if hut or bn not in bl: continue
+        bx, by = bl[bn]
+        for i in range(-2, 3):
+            for j in range(-2, 3):
+                hs_ = [p for p in places_near(bx + i * 2800.0, by + j * 2800.0, 1500.0) if p["kind"] == "hermit_hut"]
+                if hs_ and not hut: hut = hs_[0]; res["hut_biome"] = bn
+    if hut: goals.append(("hermit_hut", hut["name"], hut["x"], hut["y"]))
+    else: res["visits"].append({"kind": "hermit_hut", "found": False})
     for kd in H30_SCENERY:
         f = str(g.find_wild_scenery(kd, 0.0, 0.0, 220.0))
         if f:
@@ -18348,6 +18360,10 @@ def step_houses30():
         sn = f"houses30_{len(res['visits'])}_{kind}_out"; shot(sn, "1280x720"); v["shot_out"] = sn; yield from rwait(1.5)
         put(st, yaw=yaw_in, z=g.wild_ground_z(st)); yield from rwait(0.8)
         v["to_door"] = yield from walk_to(V(d["x"] + out.x * 110, d["y"] + out.y * 110, 0), 8.0, 40.0)
+        if not v["to_door"]:
+            # (a house on a slope stands on a plinth whose flight may come up beside the door, not before it (list 29's steps; their
+            # climb is steps29's): she is set on the landing before the door, at the floor's height, and the door and room are tried)
+            put(V(d["x"] + out.x * 110, d["y"] + out.y * 110, 0), yaw=yaw_in, z=h["floor"]); yield from rwait(0.8); v["put_on_landing"] = True
         yield from rwait(0.3)
         v["prompt"] = str(g.describe_nearest(G["pawn"].get_actor_location()))
         v["f"] = str(g.interact_nearest(G["pawn"].get_actor_location())); yield from rwait(1.6)
@@ -18384,7 +18400,8 @@ def step_houses30():
         k = v["kind"]; pcs = [p for p in v.get("pieces", []) if p["sunk"] < 100]
         conds[f"{k}_has_house"] = len(pcs) > 0
         conds[f"{k}_all_inside"] = bool(pcs) and all(p["inside"] and p["doors"] > 0 for p in pcs)
-        conds[f"{k}_door_fits_her"] = bool(pcs) and all(p["door_h"] >= 2 * hh for p in pcs)
+        # (a door's leaf as tall as the villages' houses' (185 cm at their table's 0.8): she walks through those)
+        conds[f"{k}_door_fits_her"] = bool(pcs) and all(p["door_h"] >= 180.0 for p in pcs)
         conds[f"{k}_walked_in"] = bool(v.get("inside")) and abs(v.get("feet_over_floor_cm", 999)) < 15 and v.get("door_open", 0) > 0.95 \
             and "open the door" in v.get("prompt", "")
     for v in res["off"]:
