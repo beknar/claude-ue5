@@ -29289,10 +29289,16 @@ def shimmer30_survey(name, city, hour_h, ups=(None, 5), cfgs=(("default", {}),),
                     break
         res["views_found"] = len(views)
         for ui, u in enumerate(ups):
+            # (an upscaler: None as set, n for rd.Upscaler n, or (label, n, {console variables}) with variables set after it and put back)
+            ux = {}
+            if isinstance(u, tuple): u, ux = u[1], u[2]
             if u is not None:
                 cv25(f"rd.Upscaler {u}"); yield from rwait(6.0); yield from settle()
-                res.setdefault("upscalers", []).append(str(G["gen"].get_upscaler31()))
+                for k_, x_ in ux.items(): cv25(f"{k_} {x_:g}")
+                yield from rwait(2.0)
+                res.setdefault("upscalers", []).append(str(G["gen"].get_upscaler31()) + (f" {ux}" if ux else ""))
                 res.setdefault("lit_after_switch", []).append(sum(1 for w in shimmer_blds29() if w["lights"] > 0))
+            u = ups[ui] if not isinstance(ups[ui], tuple) else ups[ui][0]
             for vi, v in enumerate(views):
                 put(V(v["cam"].x, v["cam"].y, 0), z=v["cam"].z - 250.0); stop21()
                 for cn, cv in cfgs:
@@ -29387,11 +29393,16 @@ def step_shimmer30sv():
     """the survey in Vel Morrath at 22:00"""
     yield from shimmer30_survey("shimmer30sv", "Vel Morrath", 22.0)
 
+def step_shimmer30u():
+    """the upscalers on the same views in Vel Morrath at 22:00: DLSS Ultra Performance (5), TSR at its 33 % (0 with r.ScreenPercentage 33.3),
+    DLSS Performance (4), DLAA (1): which one sparkles"""
+    yield from shimmer30_survey("shimmer30u", "Vel Morrath", 22.0, ups=(5, ("tsr33", 0, {"r.ScreenPercentage": 33.3}), 4, 1), suspects=(), worst_n=0)
+
 def step_shimmer30l():
     """the survey's Lumen candidates in Vel Morrath at 22:00 under DLSS Ultra Performance, the worst six views, and the same views at 03:00"""
     yield from shimmer30_survey("shimmer30l", "Vel Morrath", 22.0, ups=(5,), suspects=SHIMMER30_LUMEN, worst_n=6, dark_hour=3.0)
 
-STEPS.update({"shimmer30s": step_shimmer30s, "shimmer30sv": step_shimmer30sv, "shimmer30l": step_shimmer30l})
+STEPS.update({"shimmer30s": step_shimmer30s, "shimmer30sv": step_shimmer30sv, "shimmer30l": step_shimmer30l, "shimmer30u": step_shimmer30u})
 STEPS.update({"shimmer29": step_shimmer29, "shimmer29v": step_shimmer29v,
               "thatch26": with_shimmer29_off(step_thatch26), "thatch27": with_shimmer29_off(step_thatch27),
               "dist16": with_shimmer29_off(step_dist16, thatch_far27_off=True)})
