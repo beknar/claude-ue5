@@ -11,7 +11,7 @@ import argparse, json, os, re, subprocess, sys, time
 HERE = os.path.dirname(os.path.abspath(__file__))
 # (past her own idle's worst by: cm in her body, % of the arm's thickness, degrees)
 MARGIN = {"arms_in": 2.0, "string_in": 2.0, "pinch": 8.0, "wrist_swing": 10.0, "wrist_twist": 10.0, "elbow_back": 10.0,
-          "elbow_off": 10.0, "knee_back": 10.0}
+          "elbow_off": 10.0, "knee_back": 10.0, "wrist_comfort": 5.0}
 sys.path.insert(0, HERE)
 import anim30_measure as M                                  # noqa: E402
 

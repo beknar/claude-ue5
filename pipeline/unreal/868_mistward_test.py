@@ -12809,10 +12809,20 @@ def step_grip30():
                     return max((p - q).length() for p in ps[:60] for q in ps[:60])
                 tp = (palm_l - a).dot(ax); kp = min(n, max(0, int(tp * n / max(L, 1e-3))))
                 near = [width(sl[k]) for k in range(max(0, kp - 2), min(n, kp + 2) + 1)]; near = [x for x in near if x is not None]
+                if not near:
+                    # (a low-poly haft has no vertex within 2 cm of her palm (the Troll's Maul's): the nearest slices with points on
+                    # either side of it bracket the haft there, and the wider of them is its width at her palm)
+                    lo = next((width(sl[k]) for k in range(kp - 1, -1, -1) if width(sl[k]) is not None), None)
+                    hi = next((width(sl[k]) for k in range(kp + 1, n + 1) if width(sl[k]) is not None), None)
+                    near = [x for x in (lo, hi) if x is not None]; r["palm_bracketed"] = True
                 r["palm_width_cm"] = round(max(near), 2) if near else None
                 third = max(1, n // 3)
                 wa = max([width(sl[k]) or 0 for k in range(0, third)]); wb = max([width(sl[k]) or 0 for k in range(n - third, n + 1)])
                 head = b if wb > wa else a
+                if w["type"] == "flail":
+                    # (a flail's drawn mesh is its haft alone: the chain and head hang from its tip (the flail's own parts); its
+                    # "head" is the haft's end away from her palm, the tip the chain hangs from)
+                    head = b if tp < L * 0.5 else a; r["head_is"] = "haft tip"
                 r["head_end_width_cm"] = round(max(wa, wb), 2); r["other_end_width_cm"] = round(min(wa, wb), 2)
                 r["head_thumb_cm"] = round((head - palm_l).dot(thumb_l), 1)
                 r["palm_off_axis_cm"] = round(((palm_l - a) - ax * (palm_l - a).dot(ax)).length(), 2)
