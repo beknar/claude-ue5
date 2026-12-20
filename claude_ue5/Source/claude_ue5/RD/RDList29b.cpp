@@ -268,6 +268,9 @@ namespace
 }
 
 // ================================================================================================ the plants' offset
+/** the list of 2026-12-19, PR 4 (RDList30b.cpp) asks it: list 29's rule takes the offset off its masters now */
+bool RDFloat29WpoOn30() { return RDL29bWpoOn(); }
+
 void RDFloat29Comp(UHierarchicalInstancedStaticMeshComponent* H)
 {
 	// (called first in WildWindComp28 for every plant component the chunks make: one whose material's base is a master of the list is

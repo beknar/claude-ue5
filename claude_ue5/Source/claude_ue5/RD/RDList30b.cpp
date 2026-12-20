@@ -19,6 +19,8 @@
 #include "RD/RDList30b.h"
 #include "RD/RDDungeonGenerator.h"
 #include "Materials/Material.h"
+#include "MaterialCachedData.h"
+#include "Materials/MaterialParameterCollection.h"
 #include "Components/HierarchicalInstancedStaticMeshComponent.h"
 #include "Materials/MaterialParameterCollection.h"
 #include "Materials/MaterialExpressionCustom.h"
@@ -59,7 +61,9 @@ bool RDFloat30BaseBobs(const FString& BaseName)
  *  offset first; f30d: 54 of 87 of the volcanoes' bobbing plants and all 26 of the boreal forest's, the heather, were given it back) */
 bool RDFloat30Keep(const UHierarchicalInstancedStaticMeshComponent* H)
 {
-	if (!H || CVarRDFloat30.GetValueOnGameThread() == 0) return false;
+	// (PR #312's review: only while list 29's rule holds them still (rd.Float29, rd.Float29Wpo): with it off they keep list 28's handling)
+	extern bool RDFloat29WpoOn30();
+	if (!H || CVarRDFloat30.GetValueOnGameThread() == 0 || !RDFloat29WpoOn30()) return false;
 	for (int32 S = 0; S < H->GetNumMaterials(); ++S)
 		if (const UMaterialInterface* M = H->GetMaterial(S))
 			if (const UMaterial* B = const_cast<UMaterialInterface*>(M)->GetBaseMaterial(); B && RDFloat30BaseBobs(B->GetName())) return true;
@@ -163,4 +167,13 @@ FString URDWind30::PhaseFn30(UMaterialFunction* Fn, FName Reroute, UMaterialPara
 #else
 	return TEXT("error|editor only");
 #endif
+}
+
+TArray<FString> URDWind30::Collections30(UMaterialInterface* M)
+{
+	TArray<FString> Out;
+	if (!M) return Out;
+	for (const FMaterialParameterCollectionInfo& I : M->GetCachedExpressionData().ParameterCollectionInfos)
+		if (I.ParameterCollection) Out.AddUnique(I.ParameterCollection->GetName());
+	return Out;
 }
