@@ -19,7 +19,7 @@
 #include "RD/RDList30b.h"
 #include "RD/RDDungeonGenerator.h"
 #include "Materials/Material.h"
-#include "Materials/MaterialCachedData.h"
+#include "MaterialCachedData.h"
 #include "Materials/MaterialParameterCollection.h"
 #include "Components/HierarchicalInstancedStaticMeshComponent.h"
 #include "Materials/MaterialParameterCollection.h"
