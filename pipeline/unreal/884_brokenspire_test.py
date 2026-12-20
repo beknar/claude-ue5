@@ -28724,6 +28724,59 @@ def step_float30v():
     step_result("float30v", not failed, **res)
 
 STEPS["float30v"] = step_float30v
+
+def step_float30vring():
+    """the list of 2026-12-19, PR 6: the user's view (velmorrath1.png: a dark block in the sky beside a bell tower, at night, from a home's yard):
+    Vel Morrath at 22:00, clear, the cathedral pictured from 8 ways at 60 to 90 m (a stand out of every building with a clear line to the
+    towers' height), looking up at 25 m; and the cathedral's pieces above 15 m listed (mesh, place, box) with the towers' rooms"""
+    g = G["gen"]; res = {"looks": []}; quiet(True); h_was = g.get_town_hour()
+    try:
+        yield from to_vel_morrath(); refresh(); g = G["gen"]
+        g.set_town_hour(22.0); unreal.SystemLibrary.execute_console_command(G["w"], "rd.Weather clear"); yield from rwait(4.0)
+        B = blds(); cat = next((b for b in B if b["kind"] == "cathedral"), None)
+        res["cathedral"] = {"c": [round(cat["c"].x), round(cat["c"].y)], "hx": cat.get("hx"), "hy": cat.get("hy"), "yaw": cat.get("yaw")} if cat else None
+        S_ = section(); G["pawn"].set_actor_hidden_in_game(True)
+        c = V(cat["c"].x, cat["c"].y, 2500.0)
+        for a in range(0, 360, 45):
+            lk = {"a": a}
+            for d in (6000.0, 7500.0, 9000.0, 4500.0):
+                sx, sy = c.x + d * math.cos(math.radians(a)), c.y + d * math.sin(math.radians(a))
+                if S_ and S_.town_building_at(V(sx, sy, 200.0)) >= 0: continue
+                lk["stand"] = [round(sx), round(sy), d]; break
+            if "stand" not in lk: res["looks"].append(lk); continue
+            sx, sy, d = lk["stand"]; yw = math.degrees(math.atan2(c.y - sy, c.x - sx))
+            put(V(sx, sy, 0), yaw=yw, z=0.0); stop21()
+            G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=math.degrees(math.atan2(2300.0, d)), yaw=yw)); yield from rwait(2.5)
+            sn = f"float30vring_{a}"; shot(sn, "1280x720"); lk["shot"] = sn; yield from rwait(1.5)
+            res["looks"].append(lk)
+        G["pawn"].set_actor_hidden_in_game(False)
+        # (every visible instance whose box's foot is over 15 m within 60 m of the cathedral: what stands up there)
+        high = {}
+        for comp in S_.get_components_by_class(unreal.StaticMeshComponent):
+            m = comp.static_mesh
+            if not m or not comp.is_visible(): continue
+            isi = isinstance(comp, unreal.InstancedStaticMeshComponent)
+            n = comp.get_instance_count() if isi else 1
+            bb = m.get_bounding_box()
+            for i in range(n):
+                if isi:
+                    tr = comp.get_instance_transform(i, True)
+                else: tr = comp.get_world_transform()
+                lo = tr.transform_location(bb.min); hi = tr.transform_location(bb.max)
+                zf = min(lo.z, hi.z); cx_, cy_ = (lo.x + hi.x) / 2, (lo.y + hi.y) / 2
+                if zf < 1500.0 or math.hypot(cx_ - c.x, cy_ - c.y) > 6000.0: continue
+                k = m.get_name(); e = high.setdefault(k, [])
+                if len(e) < 12: e.append([round(cx_), round(cy_), round(zf), round(max(lo.z, hi.z)), round(abs(hi.x - lo.x)), round(abs(hi.y - lo.y))])
+        res["high"] = high
+    except Exception as e_:
+        import traceback; res["error"] = str(e_) + traceback.format_exc()[-600:]
+    finally:
+        try: G["pawn"].set_actor_hidden_in_game(False)
+        except Exception: pass
+        g.set_town_hour(h_was); unreal.SystemLibrary.execute_console_command(G["w"], "rd.Weather auto"); quiet(False)
+    step_result("float30vring", "error" not in res, **res)
+
+STEPS["float30vring"] = step_float30vring
 STEPS.update({"shimmer29": step_shimmer29, "shimmer29v": step_shimmer29v,
               "thatch26": with_shimmer29_off(step_thatch26), "thatch27": with_shimmer29_off(step_thatch27),
               "dist16": with_shimmer29_off(step_dist16, thatch_far27_off=True)})
