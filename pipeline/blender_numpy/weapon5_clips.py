@@ -708,7 +708,10 @@ def fix30(arm_obj, scene, ctx, out):
             pf = AF.bow_string(rig, os.path.abspath(VIEWER_EXPORT), AF.TAG_HERO.get(tag, tag))
             if pf: extra, extra_fix = AF.held("string_in", "l", pf)
         t1 = time.time(); before = fx.report(out[name], extra)
-        fixed, log = fx.fix(out[name], extra=extra, extra_fix=extra_fix, label=name); out[name] = fixed
+        # (the crossbow is held in both hands, the left under its forestock (rogue_clips.shoot): solved linked, the two hands moved
+        # together and the left put back on the stock where the clip held it (PR #317's review; solved free, the Warlock's left hand
+        # jumped 9 and 19 cm between frames 18 and 20 as she lowered it). The bow's hands are apart: the string's hand draws)
+        fixed, log = fx.fix(out[name], extra=extra, extra_fix=extra_fix, label=name, linked=(name == "W5_Shoot")); out[name] = fixed
         after = fx.report(fixed, extra)
         rec[name] = {"string": bool(extra), "rounds": log["rounds"], "moves": len(log.get("moves", [])), "seconds": round(time.time() - t1, 0),
                      "before": before, "after": after}

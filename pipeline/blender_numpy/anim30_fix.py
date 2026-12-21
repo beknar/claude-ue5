@@ -935,6 +935,9 @@ def lowest(fixer, frames):
 
 
 # ---------------------------------------------------------------- a GLB's clips solved again (the clips carried onto another body)
+LINKED_CLIPS = ("Shoot", "W5_Shoot")        # (clips holding one thing in both hands: the crossbow's)
+
+
 def sample_action(arm, act, scene):
     import bpy
     ad = arm.animation_data or arm.animation_data_create()
@@ -1003,13 +1006,24 @@ def main():
     for n in names:
         act = acts.get(n)
         if act is None: print("A30FIX %s: no clip %s (%s)" % (tag, n, sorted(acts))); continue
+        # (the glTF import lays a clip's keys at the scene's rate (24 after the factory settings) and the frames are sampled whole: a
+        # clip keyed at another rate would be resampled (PR #317's review). The carried clips are keyed at 24 (measured); refuse others)
+        fcs = list(getattr(act, "fcurves", None) or [])
+        for ly in getattr(act, "layers", []):                     # (Blender 5's layered actions keep them in channel bags)
+            for st in ly.strips:
+                for cb in getattr(st, "channelbags", []): fcs += list(cb.fcurves)
+        assert fcs, "A30FIX %s: %s has no curves to read its keys from" % (tag, n)
+        offk = [k.co.x for fc in fcs for k in fc.keyframe_points if abs(k.co.x - round(k.co.x)) > 1e-3]
+        if offk: raise SystemExit("A30FIX %s: %s's keys are not on whole frames at %.0f fps (%s ...): give the scene the clip's own rate" % (tag, n, fps, offk[:3]))
         t1 = time.time(); f0, frames = sample_action(arm, act, sc)
         extra = extra_fix = None
         if "Bow" in n and "bow" in opt:
             pf = bow_string(rig, *opt["bow"])
             if pf: extra, extra_fix = held("string_in", "l", pf)
         before = fx.report(frames, extra)
-        fixed, log = fx.fix(frames, free=opt.get("free", {}).get(n, ""), extra=extra, extra_fix=extra_fix, label=n) if not opt.get("dry") else (frames, {"rounds": []})
+        # (the crossbow's Shoot holds it in both hands: solved linked, as weapon5_clips' W5_Shoot)
+        fixed, log = fx.fix(frames, free=opt.get("free", {}).get(n, ""), extra=extra, extra_fix=extra_fix, label=n,
+                            linked=n in LINKED_CLIPS) if not opt.get("dry") else (frames, {"rounds": []})
         after = fx.report(fixed, extra)
         lo0, lo1 = lowest(fx, frames), lowest(fx, fixed)
         rec[n] = {"frames": len(frames), "fps": fps, "rounds": log["rounds"], "moves": len(log.get("moves", [])), "floor_lift_cm": log.get("floor_lift_cm", 0.0),

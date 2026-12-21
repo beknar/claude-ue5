@@ -207,7 +207,11 @@ def copy_in(label, ch, src, dests, fps_from=None):
     got = import_to(tmp, src, skel, fps); lines = []
     try:
         for n, paths in dests.items():
-            a = next((x for k, x in got.items() if k.endswith("_" + n) or k == n), None)
+            # (the clip by its own name: "Shoot" also ends "..._W5_Shoot" (PR #317's review), so a name whose token before the clip's is
+            # a clip family's (W5, B29) is another clip; two left is a refusal, not a guess)
+            cands = [k for k in got if k == n or (k.endswith("_" + n) and k[:-(len(n) + 1)].rsplit("_", 1)[-1] not in ("W5", "B29"))]
+            assert len(cands) <= 1, f"981 {label} {ch}: {n} matches {cands}"
+            a = got[cands[0]] if cands else None
             if a is None: lines.append(f"{n} NOT IN THE FILE"); continue
             done = [p for p in paths if EAL.does_asset_exist(p)]
             if not done: lines.append(f"{n} NO ASSET ({paths[0]})"); continue

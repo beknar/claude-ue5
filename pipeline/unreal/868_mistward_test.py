@@ -12841,7 +12841,18 @@ def step_grip30():
                 if pf.get("override", {}).get("handle_max_cm") and pf.get("run_under_cm"):
                     lim = max(lim, float(pf["run_under_cm"])); r["limit_from"] = "blunt_profile30's override: " + pf["override"].get("why", "")[:80]
                 r["width_limit_cm"] = lim
-                r["ok"] = r["palm_width_cm"] is not None and r["palm_width_cm"] < lim and r["head_thumb_cm"] > 0
+                # (the head found by the wider outer third is checked against the end 979's profile names (PR #317's review: a broad
+                # pommel could fool the thirds alone): the head's end, taken back into the mesh's own frame, on the profile's head side
+                # of the mesh's middle along its axis. A flail's drawn haft has no head in the profile's sense)
+                agree = None
+                if pf.get("head") and w["type"] != "flail":
+                    comp = "xyz".index(pf["head"][1]); sgn = 1.0 if pf["head"][0] == "+" else -1.0
+                    hm = wt.inverse_transform_location(ht.transform_location(head))
+                    mm = sum(getattr(v, "xyz"[comp]) for v in vs) / len(vs)
+                    agree = (getattr(hm, "xyz"[comp]) - mm) * sgn > 0; r["head_profile"] = pf["head"]
+                r["head_agrees_profile"] = agree
+                r["ok"] = (r["palm_width_cm"] is not None and r["palm_width_cm"] < lim and r["head_thumb_cm"] > 0
+                           and agree is not False)
             quiet(False)
     except Exception as e_:
         import traceback
