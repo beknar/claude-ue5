@@ -12766,6 +12766,14 @@ def a30_ref_hand(skel, s="r"):
     return h.inverse_transform_location(h.translation + fore * 6.5 + V(0, 0, -2.5)), h.inverse_transform_direction(thumb)
 
 
+def grip30_profile():
+    """979's profile of the blunt meshes (SourceArt/list30/blunt_profile30.json) by mesh name, or {}"""
+    p = os.path.join(SA, "list30", "blunt_profile30.json")
+    try: return json.load(open(p, encoding="utf-8")).get("weapons", {})
+    except Exception: return {}
+GRIP30_PROFILE = grip30_profile()
+
+
 def step_grip30():
     """the list of 2026-12-19, PR 9: each blunt weapon in each hero's hand (the first row of each blunt kind she wields, as
     bluntclips29), drawn and still: from the drawn mesh's own vertices (not the frame the stage wrote) in her hand, along the
@@ -12826,7 +12834,14 @@ def step_grip30():
                 r["head_end_width_cm"] = round(max(wa, wb), 2); r["other_end_width_cm"] = round(min(wa, wb), 2)
                 r["head_thumb_cm"] = round((head - palm_l).dot(thumb_l), 1)
                 r["palm_off_axis_cm"] = round(((palm_l - a) - ax * (palm_l - a).dot(ax)).length(), 2)
-                r["ok"] = r["palm_width_cm"] is not None and r["palm_width_cm"] < 7.5 and r["head_thumb_cm"] > 0
+                # (a haft wide along its whole run (the Troll's Maul's 10 to 13 cm: 979's profile names it in its overrides) is held
+                # where it is narrowest: its limit is that run's least width, from the profile, not 7.5)
+                pf = GRIP30_PROFILE.get(r["mesh"].rsplit("/", 1)[-1], {})
+                lim = 7.5
+                if pf.get("override", {}).get("handle_max_cm") and pf.get("run_under_cm"):
+                    lim = max(lim, float(pf["run_under_cm"])); r["limit_from"] = "blunt_profile30's override: " + pf["override"].get("why", "")[:80]
+                r["width_limit_cm"] = lim
+                r["ok"] = r["palm_width_cm"] is not None and r["palm_width_cm"] < lim and r["head_thumb_cm"] > 0
             quiet(False)
     except Exception as e_:
         import traceback
