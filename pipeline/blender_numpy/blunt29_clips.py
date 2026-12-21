@@ -335,8 +335,26 @@ def swing_1h(arm, ctx, keys, round_from=None):
     return frames
 
 
+# (the list of 2026-12-19, PR 10) A hero's own places for some one-handed keys (the hand's place only, by her tag): the Warlock's
+# smash raised at (12, 2, 24) passed her forearm through her head and hair (8 cm in, at the wind-up), and its re-solve bent her wrist
+# 21.7 degrees past its comfort; raised further out over her right shoulder.
+HERO1 = {"DarkCaster": {("B29_Smash", "wind"): (24, 0, 20)}}
+
+
+def own_keys1(tag, name, fn):
+    """a one-handed clip's keys with the hero's own hand places put in (HERO1)"""
+    own = {k: v for (n, k), v in HERO1.get(tag, {}).items() if n == name}
+    if not own: return fn
+    def f(k):
+        r = fn(k)
+        if k not in own or r is None: return r
+        prm, edge = r
+        return (prm[:3] + (own[k],) + prm[4:], edge)
+    return f
+
+
 def make_1h(arm, ctx, name, report):
-    fn = KEYS1[name]; tw, tr, tf, te = TIMES[name]
+    fn = own_keys1(hero_of()[0], name, KEYS1[name]); tw, tr, tf, te = TIMES[name]
     g = solve1(arm, ctx, *fn("guard"))
     kw = solve1(arm, ctx, *fn("wind")); kr = solve1(arm, ctx, *fn("release"), cone=AIM1_RELEASE); kf = solve1(arm, ctx, *fn("follow"))
     ks = [(0.0,) + g, (tw,) + kw, (tr,) + kr, (tf,) + kf, (te,) + kf]

@@ -315,6 +315,66 @@ class Fixer:
             names += [ua, la, h]
         return W2, names
 
+    SMOOTH_BONES = ("clavicle_r", "upperarm_r", "lowerarm_r", "hand_r", "clavicle_l", "upperarm_l", "lowerarm_l", "hand_l")
+    SMOOTH_DEG = 30.0
+
+    def smooth_corrections(self, orig, frames, passes=4):
+        """each arm bone's correction (its local turn against the clip's own) eased toward its neighbours' where it stands more than
+        SMOOTH_DEG from their mean: the corrections then change smoothly from frame to frame, as the clip itself does; returns
+        (frames, the number of bone-frames eased)"""
+        from mathutils import Quaternion as _Q
+        n = len(frames); out = [dict(f) for f in frames]; count = 0
+        for _ in range(passes):
+            eased = 0
+            for b_ in self.SMOOTH_BONES:
+                if b_ not in orig[0]: continue
+                corr = []
+                for j in range(n):
+                    q0 = orig[j][b_][1]; q1 = out[j][b_][1]
+                    c = q0.rotation_difference(q1)
+                    if c.w < 0: c = -c
+                    corr.append(c)
+                for j in range(n):
+                    nb = [corr[k] for k in (j - 1, j + 1) if 0 <= k < n]
+                    m = nb[0] if len(nb) == 1 else nb[0].slerp(nb[1] if nb[0].dot(nb[1]) >= 0 else -nb[1], 0.5)
+                    cj = corr[j] if corr[j].dot(m) >= 0 else -corr[j]
+                    if math.degrees(cj.rotation_difference(m).angle) <= self.SMOOTH_DEG: continue
+                    c2 = cj.slerp(m, 0.5)
+                    l_, q_, s_ = out[j][b_]
+                    out[j][b_] = (l_, orig[j][b_][1] @ c2, s_); eased += 1
+            count += eased
+            if not eased: break
+        return out, count
+
+    def rehold(self, fr, ref):
+        """the left hand put back where it held the haft against the right hand in ref (the clip's own frame before the solve): its
+        place and turn in the right hand's frame, the left arm solved again as two bones from the shoulder (the elbow kept on its
+        side). The solve's spread and gap corrections turn each arm's bones apart, and the Warrior's two-handed swing let go of its
+        haft by 46 cm between its frames (868 bluntclips29); returns (frame, cm the hand was off)"""
+        ir, il = self.rig.idx["hand_r"], self.rig.idx["hand_l"]
+        Wr = self.rig.world(ref); W = self.rig.world(fr)
+        T = W[ir] @ (np.linalg.inv(Wr[ir]) @ Wr[il])
+        delta = T[:3, 3] - W[il][:3, 3]; off = float(np.linalg.norm(delta)) * 100
+        turn_off = float(np.linalg.norm(T[:3, :3] - W[il][:3, :3]))
+        if off < 0.05 and turn_off < 1e-3: return fr, 0.0
+        # (the place out of her left arm's reach (the solve moved the right hand out with the haft): both hands moved together toward
+        # her left shoulder by what is short, the weapon a few cm, the grip kept)
+        iu, il_ = self.rig.idx["upperarm_l"], self.rig.idx["lowerarm_l"]
+        S = W[iu][:3, 3]; a_ = np.linalg.norm(W[il_][:3, 3] - S); b_ = np.linalg.norm(W[il][:3, 3] - W[il_][:3, 3])
+        c_ = np.linalg.norm(T[:3, 3] - S)
+        if c_ > (a_ + b_) * 0.99:
+            d2 = (S - T[:3, 3]) / c_ * (c_ - (a_ + b_) * 0.97)
+            W3, nm3 = self.move_hands(fr, W, "r", d2)
+            if W3 is not None:
+                fr = self.apply(fr, W3, nm3); W = self.rig.world(fr)
+                T = W[ir] @ (np.linalg.inv(Wr[ir]) @ Wr[il]); delta = T[:3, 3] - W[il][:3, 3]
+        W2, nm = self.move_hands(fr, W, "l", delta)
+        if W2 is None: return fr, off
+        keep = W2[il].copy(); D = T @ np.linalg.inv(keep)
+        W2[il] = T
+        for n in self.descend("hand_l"): W2[self.rig.idx[n]] = D @ W2[self.rig.idx[n]]
+        return self.apply(fr, W2, nm), off
+
     def joint_cost(self, W2, W0=None):
         """what moving a hand may break, as a cost: an elbow bent back or off its plane, a wrist past its range (only past what it
         was in W0, when given: a fault the move did not make is not its cost)"""
@@ -694,6 +754,16 @@ class Fixer:
                     part = Quaternion((1.0, 0.0, 0.0, 0.0)).slerp(dq, w)
                     fj[b_] = (l_, q_ @ part, s_)
                 new[j] = fj
+            if linked:
+                # (each arm bone's correction kept near its neighbours': the Warrior's Swing2H took corrections 145 to 178 degrees
+                # apart on frames side by side (an upper arm rolled round its own line on one frame and not the next), and the
+                # engine's blend between them swung each arm its own way: the left hand 28 cm off the haft between frames)
+                new, sm = self.smooth_corrections(orig, new)
+                if sm: log.setdefault("smoothed", []).append(sm)
+                # (both hands on one haft: the left hand put back on it in every frame, after the spread and the gaps)
+                offs = []
+                for j in range(n): new[j], o_ = self.rehold(new[j], orig[j]); offs.append(o_)
+                log.setdefault("rehold_cm", []).append(round(max(offs), 2))
             frames = new
         if kept is not None and kept[1] is not frames:
             frames = kept[1]; log["kept_round"] = kept[2]
