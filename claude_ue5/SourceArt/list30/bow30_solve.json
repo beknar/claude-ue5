@@ -20,26 +20,11 @@
        "arms_in",
        "string_in"
       ],
-      "samples_past": 23
-     },
-     {
-      "frames": 5,
-      "measures": [
-       "string_in"
-      ],
-      "samples_past": 7
-     },
-     {
-      "frames": 5,
-      "measures": [
-       "string_in"
-      ],
-      "samples_past": 10
+      "samples_past": 21
      },
      {
       "frames": 6,
       "measures": [
-       "arms_in",
        "string_in"
       ],
       "samples_past": 13
@@ -47,16 +32,24 @@
      {
       "frames": 6,
       "measures": [
+       "arms_in",
+       "string_in"
+      ],
+      "samples_past": 15
+     },
+     {
+      "frames": 4,
+      "measures": [
        "string_in"
       ],
       "samples_past": 10
      },
      {
-      "frames": 5,
+      "frames": 4,
       "measures": [
        "string_in"
       ],
-      "samples_past": 4
+      "samples_past": 8
      },
      {
       "frames": 2,
@@ -66,16 +59,35 @@
       "samples_past": 2
      },
      {
-      "frames": 4,
+      "frames": 3,
       "measures": [
-       "arms_in",
        "string_in"
       ],
-      "samples_past": 10
+      "samples_past": 3
+     },
+     {
+      "frames": 2,
+      "measures": [
+       "string_in"
+      ],
+      "samples_past": 3
      }
     ],
-    "moves": 69,
-    "seconds": 441.0,
+    "jump_after": [
+     18.9,
+     "upperarm_l",
+     27
+    ],
+    "continuity": [
+     4,
+     5,
+     3,
+     3,
+     2,
+     1
+    ],
+    "moves": 72,
+    "seconds": 578.0,
     "before": {
      "arms_in": {
       "in_betweens_past": 42,
@@ -126,6 +138,13 @@
       "at_frame": 16.0,
       "limit": 16.72
      },
+     "wrist_comfort": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 1.57,
+      "at_frame": 14.8,
+      "limit": 15.0
+     },
      "string_in": {
       "in_betweens_past": 18,
       "frames_past": 7,
@@ -138,8 +157,8 @@
      "arms_in": {
       "in_betweens_past": 0,
       "frames_past": 0,
-      "worst": 0.0,
-      "at_frame": null,
+      "worst": 0.09,
+      "at_frame": 5.6,
       "limit": 0.5
      },
      "elbow_back": {
@@ -184,11 +203,18 @@
       "at_frame": 17.0,
       "limit": 16.72
      },
+     "wrist_comfort": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 11.57,
+      "at_frame": 9.0,
+      "limit": 15.0
+     },
      "string_in": {
       "in_betweens_past": 1,
       "frames_past": 1,
       "worst": 2.18,
-      "at_frame": 26.0,
+      "at_frame": 27.4,
       "limit": 0.5
      }
     }
@@ -205,68 +231,79 @@
       "samples_past": 89
      },
      {
-      "frames": 8,
+      "frames": 11,
       "measures": [
-       "arms_in",
-       "wrist_twist"
+       "arms_in"
       ],
-      "samples_past": 19
+      "samples_past": 42
      },
      {
-      "frames": 4,
+      "frames": 11,
       "measures": [
-       "arms_in",
-       "pinch"
+       "arms_in"
       ],
-      "samples_past": 8
+      "samples_past": 40
      },
      {
-      "frames": 4,
+      "frames": 11,
       "measures": [
-       "arms_in",
-       "pinch"
+       "arms_in"
       ],
-      "samples_past": 3
+      "samples_past": 36
      },
      {
-      "frames": 1,
+      "frames": 12,
       "measures": [
-       "pinch"
+       "arms_in"
       ],
-      "samples_past": 1
+      "samples_past": 44
      },
      {
-      "frames": 1,
+      "frames": 11,
       "measures": [
-       "pinch"
+       "arms_in"
       ],
-      "samples_past": 1
+      "samples_past": 42
      },
      {
-      "frames": 1,
+      "frames": 12,
       "measures": [
-       "pinch"
+       "arms_in"
       ],
-      "samples_past": 1
+      "samples_past": 43
      },
      {
-      "frames": 2,
+      "frames": 13,
       "measures": [
-       "pinch"
+       "arms_in"
       ],
-      "samples_past": 2
+      "samples_past": 51
      },
      {
-      "frames": 2,
+      "frames": 13,
       "measures": [
-       "arms_in",
-       "pinch"
+       "arms_in"
       ],
-      "samples_past": 2
+      "samples_past": 40
      }
     ],
-    "moves": 59,
-    "seconds": 214.0,
+    "jump_after": [
+     24.4,
+     "lowerarm_l",
+     2
+    ],
+    "continuity": [
+     71,
+     78,
+     53,
+     68,
+     69,
+     69,
+     104,
+     97
+    ],
+    "moves": 243,
+    "seconds": 1124.0,
     "before": {
      "arms_in": {
       "in_betweens_past": 51,
@@ -316,14 +353,21 @@
       "worst": 3.41,
       "at_frame": 10.6,
       "limit": 16.72
+     },
+     "wrist_comfort": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 13.56,
+      "at_frame": 3.8,
+      "limit": 15.0
      }
     },
     "after": {
      "arms_in": {
-      "in_betweens_past": 0,
-      "frames_past": 0,
-      "worst": 0.0,
-      "at_frame": null,
+      "in_betweens_past": 29,
+      "frames_past": 7,
+      "worst": 7.56,
+      "at_frame": 4.0,
       "limit": 0.5
      },
      "elbow_back": {
@@ -357,16 +401,23 @@
      "wrist_twist": {
       "in_betweens_past": 0,
       "frames_past": 0,
-      "worst": 75.96,
-      "at_frame": 6.0,
+      "worst": 75.75,
+      "at_frame": 11.0,
       "limit": 80.0
      },
      "pinch": {
       "in_betweens_past": 0,
-      "frames_past": 1,
-      "worst": 17.22,
-      "at_frame": 19.0,
+      "frames_past": 0,
+      "worst": 7.07,
+      "at_frame": 2.0,
       "limit": 16.72
+     },
+     "wrist_comfort": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 13.66,
+      "at_frame": 18.0,
+      "limit": 15.0
      }
     }
    }
@@ -384,16 +435,15 @@
       "samples_past": 77
      },
      {
-      "frames": 11,
+      "frames": 12,
       "measures": [
        "arms_in",
-       "string_in",
-       "wrist_twist"
+       "string_in"
       ],
-      "samples_past": 22
+      "samples_past": 27
      },
      {
-      "frames": 10,
+      "frames": 6,
       "measures": [
        "arms_in",
        "string_in"
@@ -401,13 +451,20 @@
       "samples_past": 17
      },
      {
-      "frames": 8,
+      "frames": 5,
       "measures": [
        "arms_in",
-       "string_in",
-       "wrist_swing"
+       "string_in"
       ],
-      "samples_past": 12
+      "samples_past": 16
+     },
+     {
+      "frames": 7,
+      "measures": [
+       "arms_in",
+       "string_in"
+      ],
+      "samples_past": 18
      },
      {
       "frames": 5,
@@ -415,39 +472,50 @@
        "arms_in",
        "string_in"
       ],
-      "samples_past": 6
+      "samples_past": 16
+     },
+     {
+      "frames": 7,
+      "measures": [
+       "arms_in",
+       "string_in"
+      ],
+      "samples_past": 12
      },
      {
       "frames": 4,
       "measures": [
+       "arms_in",
        "string_in"
       ],
-      "samples_past": 4
+      "samples_past": 9
      },
      {
-      "frames": 3,
+      "frames": 5,
       "measures": [
+       "arms_in",
        "string_in"
       ],
-      "samples_past": 5
-     },
-     {
-      "frames": 4,
-      "measures": [
-       "string_in"
-      ],
-      "samples_past": 7
-     },
-     {
-      "frames": 4,
-      "measures": [
-       "string_in"
-      ],
-      "samples_past": 6
+      "samples_past": 11
      }
     ],
-    "moves": 80,
-    "seconds": 457.0,
+    "jump_after": [
+     19.8,
+     "hand_r",
+     22
+    ],
+    "continuity": [
+     22,
+     28,
+     30,
+     20,
+     13,
+     14,
+     13,
+     12
+    ],
+    "moves": 108,
+    "seconds": 754.0,
     "before": {
      "arms_in": {
       "in_betweens_past": 47,
@@ -498,6 +566,13 @@
       "at_frame": null,
       "limit": 15.0
      },
+     "wrist_comfort": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 0.0,
+      "at_frame": null,
+      "limit": 15.0
+     },
      "string_in": {
       "in_betweens_past": 23,
       "frames_past": 7,
@@ -508,10 +583,10 @@
     },
     "after": {
      "arms_in": {
-      "in_betweens_past": 0,
-      "frames_past": 0,
-      "worst": 0.32,
-      "at_frame": 4.6,
+      "in_betweens_past": 7,
+      "frames_past": 1,
+      "worst": 4.16,
+      "at_frame": 22.2,
       "limit": 0.5
      },
      "elbow_back": {
@@ -538,8 +613,8 @@
      "wrist_swing": {
       "in_betweens_past": 0,
       "frames_past": 0,
-      "worst": 66.6,
-      "at_frame": 23.0,
+      "worst": 0.0,
+      "at_frame": null,
       "limit": 75.0
      },
      "wrist_twist": {
@@ -556,11 +631,18 @@
       "at_frame": null,
       "limit": 15.0
      },
+     "wrist_comfort": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 8.16,
+      "at_frame": 0.0,
+      "limit": 15.0
+     },
      "string_in": {
-      "in_betweens_past": 3,
+      "in_betweens_past": 0,
       "frames_past": 1,
-      "worst": 1.96,
-      "at_frame": 25.8,
+      "worst": 2.96,
+      "at_frame": 26.0,
       "limit": 0.5
      }
     }
@@ -572,6 +654,7 @@
       "frames": 21,
       "measures": [
        "arms_in",
+       "wrist_comfort",
        "wrist_twist"
       ],
       "samples_past": 89
@@ -579,68 +662,78 @@
      {
       "frames": 9,
       "measures": [
+       "arms_in"
+      ],
+      "samples_past": 29
+     },
+     {
+      "frames": 9,
+      "measures": [
        "arms_in",
        "wrist_twist"
       ],
-      "samples_past": 22
+      "samples_past": 28
      },
      {
-      "frames": 6,
+      "frames": 8,
       "measures": [
        "arms_in"
       ],
-      "samples_past": 12
+      "samples_past": 26
      },
      {
-      "frames": 5,
-      "measures": [
-       "arms_in",
-       "wrist_twist"
-      ],
-      "samples_past": 9
-     },
-     {
-      "frames": 3,
-      "measures": [
-       "arms_in",
-       "wrist_twist"
-      ],
-      "samples_past": 6
-     },
-     {
-      "frames": 4,
-      "measures": [
-       "arms_in",
-       "wrist_twist"
-      ],
-      "samples_past": 7
-     },
-     {
-      "frames": 3,
+      "frames": 8,
       "measures": [
        "arms_in"
       ],
-      "samples_past": 8
+      "samples_past": 27
      },
      {
-      "frames": 2,
+      "frames": 9,
       "measures": [
-       "arms_in",
-       "wrist_twist"
+       "arms_in"
       ],
-      "samples_past": 4
+      "samples_past": 28
      },
      {
-      "frames": 4,
+      "frames": 8,
       "measures": [
-       "arms_in",
-       "wrist_twist"
+       "arms_in"
       ],
-      "samples_past": 9
+      "samples_past": 27
+     },
+     {
+      "frames": 9,
+      "measures": [
+       "arms_in"
+      ],
+      "samples_past": 29
+     },
+     {
+      "frames": 8,
+      "measures": [
+       "arms_in"
+      ],
+      "samples_past": 28
      }
     ],
-    "moves": 100,
-    "seconds": 301.0,
+    "jump_after": [
+     31.5,
+     "upperarm_r",
+     15
+    ],
+    "continuity": [
+     70,
+     49,
+     80,
+     50,
+     50,
+     46,
+     47,
+     60
+    ],
+    "moves": 165,
+    "seconds": 725.0,
     "before": {
      "arms_in": {
       "in_betweens_past": 28,
@@ -690,14 +783,21 @@
       "worst": 0.0,
       "at_frame": null,
       "limit": 15.0
+     },
+     "wrist_comfort": {
+      "in_betweens_past": 9,
+      "frames_past": 3,
+      "worst": 15.5,
+      "at_frame": 10.8,
+      "limit": 15.0
      }
     },
     "after": {
      "arms_in": {
-      "in_betweens_past": 3,
-      "frames_past": 0,
-      "worst": 5.03,
-      "at_frame": 17.4,
+      "in_betweens_past": 22,
+      "frames_past": 4,
+      "worst": 6.03,
+      "at_frame": 3.0,
       "limit": 0.5
      },
      "elbow_back": {
@@ -730,9 +830,9 @@
      },
      "wrist_twist": {
       "in_betweens_past": 0,
-      "frames_past": 1,
-      "worst": 81.29,
-      "at_frame": 17.0,
+      "frames_past": 0,
+      "worst": 73.76,
+      "at_frame": 11.0,
       "limit": 80.0
      },
      "pinch": {
@@ -740,6 +840,13 @@
       "frames_past": 0,
       "worst": 0.0,
       "at_frame": null,
+      "limit": 15.0
+     },
+     "wrist_comfort": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 13.65,
+      "at_frame": 8.6,
       "limit": 15.0
      }
     }

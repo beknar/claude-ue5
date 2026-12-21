@@ -708,9 +708,13 @@ def fix30(arm_obj, scene, ctx, out):
             pf = AF.bow_string(rig, os.path.abspath(VIEWER_EXPORT), AF.TAG_HERO.get(tag, tag))
             if pf: extra, extra_fix = AF.held("string_in", "l", pf)
         t1 = time.time(); before = fx.report(out[name], extra)
-        fixed, log = fx.fix(out[name], extra=extra, extra_fix=extra_fix, label=name); out[name] = fixed
+        # (the crossbow is held in both hands, the left under its forestock (rogue_clips.shoot): linked on the frames the clip holds it
+        # there, the two hands moved together and the left put back on the stock (PR #317's review; solved free, the Warlock's left
+        # hand jumped 9 and 19 cm between frames 18 and 20 as she lowered it; linked on every frame, the raise and the lowering kept
+        # the clip's own arms in her body, 18 samples at 6 cm). The bow's hands are apart: the string's hand draws)
+        fixed, log = fx.fix(out[name], extra=extra, extra_fix=extra_fix, label=name, linked=("held" if name == "W5_Shoot" else False)); out[name] = fixed
         after = fx.report(fixed, extra)
-        rec[name] = {"string": bool(extra), "rounds": log["rounds"], "moves": len(log.get("moves", [])), "seconds": round(time.time() - t1, 0),
+        rec[name] = {"string": bool(extra), "rounds": log["rounds"], "jump_after": log.get("jump_after"), "continuity": log.get("continuity"), "moves": len(log.get("moves", [])), "seconds": round(time.time() - t1, 0),
                      "before": before, "after": after}
         print("W530", tag, AF.summary_line(name, {"before": before, "after": after}), "(%.0f s)" % (time.time() - t1))
     for pb in arm_obj.pose.bones: pb.matrix_basis.identity()

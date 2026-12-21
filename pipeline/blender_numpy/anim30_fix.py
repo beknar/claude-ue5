@@ -346,14 +346,84 @@ class Fixer:
             if not eased: break
         return out, count
 
-    def rehold(self, fr, ref):
+    JUMP_BONES = SMOOTH_BONES + ("thigh_l", "calf_l", "foot_l", "thigh_r", "calf_r", "foot_r")
+    JUMP_DEG = 20.0
+
+    def key_turns(self, frames, b_):
+        """a bone's turn from each key to the next (degrees, the short way)"""
+        out = []
+        for j in range(len(frames) - 1):
+            a = math.degrees(frames[j][b_][1].rotation_difference(frames[j + 1][b_][1]).angle); out.append(min(a, 360.0 - a))
+        return out
+
+    def jumps(self, orig, frames):
+        """the worst key-to-key turn of an arm or leg bone past the clip's own turn there: (degrees, bone, key)"""
+        w = (0.0, "", -1)
+        for b_ in self.JUMP_BONES:
+            if b_ not in orig[0]: continue
+            for j, (s_, o_) in enumerate(zip(self.key_turns(frames, b_), self.key_turns(orig, b_))):
+                if s_ - o_ > w[0]: w = (round(s_ - o_, 1), b_, j)
+        return w
+
+    def continuity(self, orig, frames, passes=8):
+        """no bone turning between two keys more than JUMP_DEG past the clip's own turn there: the two keys' corrections (each bone's
+        local turn against the clip's own) eased toward each other. The solve mends each pose alone and its corrections can roll an
+        arm round its own line on one key and not the next: the crossbow's hand turned 76 degrees a frame where the clip turned 9,
+        her upper arm 166 (PR #317's review); the measures between keys never saw it. Returns (frames, bone-keys eased)"""
+        n = len(frames); out = [dict(f) for f in frames]; count = 0
+        for _ in range(passes):
+            eased = 0
+            for b_ in self.JUMP_BONES:
+                if b_ not in orig[0]: continue
+                so, oo = self.key_turns(out, b_), self.key_turns(orig, b_)
+                for j in range(n - 1):
+                    if so[j] - oo[j] <= self.JUMP_DEG: continue
+                    c0 = orig[j][b_][1].rotation_difference(out[j][b_][1]); c1 = orig[j + 1][b_][1].rotation_difference(out[j + 1][b_][1])
+                    if c0.w < 0: c0 = -c0
+                    if c1.dot(c0) < 0: c1 = -c1
+                    m = c0.slerp(c1, 0.5)
+                    for k, c in ((j, c0), (j + 1, c1)):
+                        l_, q_, s_ = out[k][b_]; out[k][b_] = (l_, orig[k][b_][1] @ c.slerp(m, 0.6), s_)
+                    eased += 1
+            count += eased
+            if not eased: break
+        return out, count
+
+    def smooth_free_hand(self, frames, held, passes=3):
+        """the left hand's way against the right on the frames outside a hold smoothed (each place a quarter of each neighbour's and
+        half its own, the held frames and the clip's ends kept), the left arm put on it: solved free, the crossbow's lowering moved the
+        left hand 35 cm a frame against the right where the clip moved it 7 (PR #317's review); returns (frames, largest move cm)"""
+        ir, il = self.rig.idx["hand_r"], self.rig.idx["hand_l"]; n = len(frames)
+        rel = [np.linalg.inv(W[ir]) @ W[il] for W in (self.rig.world(f) for f in frames)]
+        pos = [r[:3, 3].copy() for r in rel]
+        for _ in range(passes):
+            pos = [pos[j] if (j in held or j in (0, n - 1)) else 0.25 * pos[j - 1] + 0.5 * pos[j] + 0.25 * pos[j + 1] for j in range(n)]
+        out = list(frames); mx = 0.0; self.rehold_refused = 0
+        for j in range(n):
+            if j in held or j in (0, n - 1): continue
+            R = rel[j].copy(); R[:3, 3] = pos[j]
+            out[j], o_ = self.rehold(frames[j], None, rel=R); mx = max(mx, o_)
+        print("A30FIX free hand smoothed: moved up to %.1f cm, %d frames refused" % (mx, self.rehold_refused))
+        return out, mx
+
+    def rehold(self, fr, ref, w=1.0, rel=None):
         """the left hand put back where it held the haft against the right hand in ref (the clip's own frame before the solve): its
         place and turn in the right hand's frame, the left arm solved again as two bones from the shoulder (the elbow kept on its
         side). The solve's spread and gap corrections turn each arm's bones apart, and the Warrior's two-handed swing let go of its
-        haft by 46 cm between its frames (868 bluntclips29); returns (frame, cm the hand was off)"""
+        haft by 46 cm between its frames (868 bluntclips29); w under 1 moves it that share of the way (the frames easing into a
+        hold); rel, when given, is the left hand's place in the right hand's frame in place of ref's; returns (frame, cm the hand was off)"""
         ir, il = self.rig.idx["hand_r"], self.rig.idx["hand_l"]
-        Wr = self.rig.world(ref); W = self.rig.world(fr)
-        T = W[ir] @ (np.linalg.inv(Wr[ir]) @ Wr[il])
+        W = self.rig.world(fr)
+        if rel is not None: Wr = {ir: np.eye(4), il: rel}
+        else: Wr = self.rig.world(ref)
+        def part(T_):
+            if w >= 1.0: return T_
+            from mathutils import Matrix as _M
+            qa = _M(W[il][:3, :3].tolist()).to_quaternion(); qb = _M(T_[:3, :3].tolist()).to_quaternion()
+            T2 = T_.copy(); T2[:3, :3] = np.array(qa.slerp(qb, w).to_matrix())
+            T2[:3, 3] = W[il][:3, 3] + (T_[:3, 3] - W[il][:3, 3]) * w
+            return T2
+        T = part(W[ir] @ (np.linalg.inv(Wr[ir]) @ Wr[il]))
         delta = T[:3, 3] - W[il][:3, 3]; off = float(np.linalg.norm(delta)) * 100
         turn_off = float(np.linalg.norm(T[:3, :3] - W[il][:3, :3]))
         if off < 0.05 and turn_off < 1e-3: return fr, 0.0
@@ -362,18 +432,37 @@ class Fixer:
         iu, il_ = self.rig.idx["upperarm_l"], self.rig.idx["lowerarm_l"]
         S = W[iu][:3, 3]; a_ = np.linalg.norm(W[il_][:3, 3] - S); b_ = np.linalg.norm(W[il][:3, 3] - W[il_][:3, 3])
         c_ = np.linalg.norm(T[:3, 3] - S)
-        if c_ > (a_ + b_) * 0.99:
+        if c_ > (a_ + b_) * 0.99 and (w < 1.0 or rel is not None):
+            # (a hand outside a hold (eased in, or its free way smoothed) leaves the right hand where it is: moved with it, the
+            # crossbow's lowering jumped 42 cm in a frame. The left hand's place drawn back within its reach)
+            T = T.copy(); T[:3, 3] = S + (T[:3, 3] - S) / c_ * (a_ + b_) * 0.97; delta = T[:3, 3] - W[il][:3, 3]
+        elif c_ > (a_ + b_) * 0.99:
             d2 = (S - T[:3, 3]) / c_ * (c_ - (a_ + b_) * 0.97)
             W3, nm3 = self.move_hands(fr, W, "r", d2)
             if W3 is not None:
                 fr = self.apply(fr, W3, nm3); W = self.rig.world(fr)
-                T = W[ir] @ (np.linalg.inv(Wr[ir]) @ Wr[il]); delta = T[:3, 3] - W[il][:3, 3]
+                T = part(W[ir] @ (np.linalg.inv(Wr[ir]) @ Wr[il])); delta = T[:3, 3] - W[il][:3, 3]
         W2, nm = self.move_hands(fr, W, "l", delta)
-        if W2 is None: return fr, off
+        if W2 is None:
+            self.rehold_refused = getattr(self, "rehold_refused", 0) + 1; return fr, off
         keep = W2[il].copy(); D = T @ np.linalg.inv(keep)
         W2[il] = T
         for n in self.descend("hand_l"): W2[self.rig.idx[n]] = D @ W2[self.rig.idx[n]]
-        return self.apply(fr, W2, nm), off
+        fr = self.apply(fr, W2, nm)
+        # (the hand put on the haft with its forearm's roll left as it was bends the wrist: the Warrior's Swing2H 47 degrees past its
+        # comfort at the frames re-seated (868 bluntclips29, PR #317's review). The forearm rolled about its own line, the hand kept,
+        # to the least roll that brings the wrist within its comfort, else to its best)
+        want_c = self.limits["wrist_comfort"] - SAFE["wrist_comfort"]
+        W = self.rig.world(fr); c0 = self.comfort_past(W, "l")
+        if c0 > want_c:
+            best = None
+            for ra in sorted(range(-90, 91, 6), key=abs):
+                if not ra: continue
+                Wr, nr = self.roll_forearm(fr, W, "l", ra); cp = self.comfort_past(Wr, "l")
+                c = max(0.0, cp - want_c) * 10.0 + abs(ra) * 0.05
+                if cp < c0 and (best is None or c < best[0]): best = (c, ra, Wr, nr)
+            if best: fr = self.apply(fr, best[2], best[3])
+        return fr, off
 
     def joint_cost(self, W2, W0=None):
         """what moving a hand may break, as a cost: an elbow bent back or off its plane, a wrist past its range (only past what it
@@ -666,11 +755,26 @@ class Fixer:
 
     _linked = False
 
+    def held_frames(self, frames, tol_cm=1.0):
+        """the frames where the clip holds its left hand where it is at the clip's middle in the right hand's frame, within tol_cm
+        (the crossbow's forestock: held between the raise and the lowering, on its way there and back otherwise)"""
+        ir, il = self.rig.idx["hand_r"], self.rig.idx["hand_l"]
+        rel = []
+        for fr in frames:
+            W = self.rig.world(fr); rel.append((np.linalg.inv(W[ir]) @ W[il])[:3, 3])
+        ref = rel[len(rel) // 2]
+        return {j for j, r in enumerate(rel) if float(np.linalg.norm(r - ref)) * 100 <= tol_cm}
+
     def fix(self, frames, free="", bound="lr", extra=None, extra_fix=None, label="", linked=False):
         """the clip's frames solved again where they go past a limit; free: the sides whose hand holds nothing that must stay (it may
-        move); linked: both hands hold one thing (a hand that must move to clear her body moves both); returns (frames, log)"""
-        frames = [dict(f) for f in frames]; orig = list(frames); self._linked = linked
+        move); linked: both hands hold one thing (a hand that must move to clear her body moves both): True on every frame, "held" on
+        the frames where the clip itself holds them together (held_frames: the crossbow, raised and lowered with the left hand on its
+        way); returns (frames, log)"""
+        frames = [dict(f) for f in frames]; orig = list(frames)
         n = len(frames); log = {"rounds": []}
+        link = set(range(n)) if linked is True else (self.held_frames(frames) if linked == "held" else set())
+        if linked == "held": log["held_frames"] = sorted(link)
+        self._linked = bool(link)
         sides = "lr"
         kept = None   # (the round with the least past its limits: a round's correction can break what an earlier round mended)
         for rnd in range(ROUNDS + 1):
@@ -695,6 +799,8 @@ class Fixer:
             want_back = self.limits["elbow_back"] - SAFE["elbow_back"]
             self._want_c = max(2.0, self.limits["wrist_comfort"] - SAFE["wrist_comfort"] - 2 * rnd)
             def solve_pose(fr, i):
+                # (linked on a held frame, or an in-between whose keys are both held)
+                lk_ = int(math.floor(i)) in link and (i == int(i) or int(math.floor(i)) + 1 in link); self._linked = lk_
                 W = self.rig.world(fr); X = self.b.skin(W); torso = self.torso_now(X)
                 for s in sides:
                     fr, lg = self.solve_side(fr, s, s in free, torso, want_in, want_tw, want_pinch, want_back)
@@ -705,8 +811,8 @@ class Fixer:
                 W_ = self.rig.world(fr)
                 worst = max("lr", key=lambda s_: self.side_depth(W_, s_, torso)[0])
                 if self.side_depth(W_, worst, torso)[0] > want_in:
-                    fr, mv = self.push_hands(fr, "lr" if linked else worst, self.torso_now(self.b.skin(W_)), want_in)
-                    if mv: log.setdefault("moves", []).append((rnd, i, "lr" if linked else worst, {"hands_out_cm": mv}))
+                    fr, mv = self.push_hands(fr, "lr" if lk_ else worst, self.torso_now(self.b.skin(W_)), want_in)
+                    if mv: log.setdefault("moves", []).append((rnd, i, "lr" if lk_ else worst, {"hands_out_cm": mv}))
                 if extra_fix: fr = extra_fix(self, fr, i)
                 return fr
             fixed = {}
@@ -754,21 +860,35 @@ class Fixer:
                     part = Quaternion((1.0, 0.0, 0.0, 0.0)).slerp(dq, w)
                     fj[b_] = (l_, q_ @ part, s_)
                 new[j] = fj
+            # (no bone turning between keys past the clip's own turn: every clip, one hand or two)
+            new, cn_ = self.continuity(orig, new)
+            if cn_: log.setdefault("continuity", []).append(cn_)
             if linked:
                 # (each arm bone's correction kept near its neighbours': the Warrior's Swing2H took corrections 145 to 178 degrees
                 # apart on frames side by side (an upper arm rolled round its own line on one frame and not the next), and the
                 # engine's blend between them swung each arm its own way: the left hand 28 cm off the haft between frames)
                 new, sm = self.smooth_corrections(orig, new)
                 if sm: log.setdefault("smoothed", []).append(sm)
-                # (both hands on one haft: the left hand put back on it in every frame, after the spread and the gaps)
-                offs = []
-                for j in range(n): new[j], o_ = self.rehold(new[j], orig[j]); offs.append(o_)
+                # (both hands on one haft: the left hand put back on it in every held frame, after the spread and the gaps)
+                # (a hold's first and last frames eased in: put back on the held frames alone, the Warlock's crossbow hand moved
+                # 39 a frame into its hold and 2 inside it, where the clip's own moved 7; the two frames either side of a held span
+                # are put back two thirds and one third of the way to the clip's own place)
+                offs = [0.0]
+                for j in range(n):
+                    dj = 0 if j in link else min([abs(j - k) for k in link] or [9])
+                    if dj > 2: continue
+                    new[j], o_ = self.rehold(new[j], orig[j], (1.0, 2.0 / 3.0, 1.0 / 3.0)[dj]); offs.append(o_)
                 log.setdefault("rehold_cm", []).append(round(max(offs), 2))
             frames = new
         if kept is not None and kept[1] is not frames:
             frames = kept[1]; log["kept_round"] = kept[2]
+        if linked == "held" and link:
+            frames, sm_ = self.smooth_free_hand(frames, link); log["free_hand_smoothed_cm"] = round(sm_, 2)
         frames, lifted = self.keep_floor(orig, frames)
         if lifted: log["floor_lift_cm"] = lifted
+        # (the worst turn between keys past the clip's own, before and after: the clip's own is 0 by this measure)
+        log["jump_after"] = self.jumps(orig, frames)
+        print("A30FIX %s: worst turn between keys past the clip's own %s" % (label, log["jump_after"]))
         return frames, log
 
     def keep_floor(self, before, after):
@@ -935,6 +1055,9 @@ def lowest(fixer, frames):
 
 
 # ---------------------------------------------------------------- a GLB's clips solved again (the clips carried onto another body)
+LINKED_CLIPS = ("Shoot", "W5_Shoot")        # (clips holding one thing in both hands: the crossbow's)
+
+
 def sample_action(arm, act, scene):
     import bpy
     ad = arm.animation_data or arm.animation_data_create()
@@ -1003,16 +1126,27 @@ def main():
     for n in names:
         act = acts.get(n)
         if act is None: print("A30FIX %s: no clip %s (%s)" % (tag, n, sorted(acts))); continue
+        # (the glTF import lays a clip's keys at the scene's rate (24 after the factory settings) and the frames are sampled whole: a
+        # clip keyed at another rate would be resampled (PR #317's review). The carried clips are keyed at 24 (measured); refuse others)
+        fcs = list(getattr(act, "fcurves", None) or [])
+        for ly in getattr(act, "layers", []):                     # (Blender 5's layered actions keep them in channel bags)
+            for st in ly.strips:
+                for cb in getattr(st, "channelbags", []): fcs += list(cb.fcurves)
+        assert fcs, "A30FIX %s: %s has no curves to read its keys from" % (tag, n)
+        offk = [k.co.x for fc in fcs for k in fc.keyframe_points if abs(k.co.x - round(k.co.x)) > 1e-3]
+        if offk: raise SystemExit("A30FIX %s: %s's keys are not on whole frames at %.0f fps (%s ...): give the scene the clip's own rate" % (tag, n, fps, offk[:3]))
         t1 = time.time(); f0, frames = sample_action(arm, act, sc)
         extra = extra_fix = None
         if "Bow" in n and "bow" in opt:
             pf = bow_string(rig, *opt["bow"])
             if pf: extra, extra_fix = held("string_in", "l", pf)
         before = fx.report(frames, extra)
-        fixed, log = fx.fix(frames, free=opt.get("free", {}).get(n, ""), extra=extra, extra_fix=extra_fix, label=n) if not opt.get("dry") else (frames, {"rounds": []})
+        # (the crossbow's Shoot holds it in both hands: solved linked, as weapon5_clips' W5_Shoot)
+        fixed, log = fx.fix(frames, free=opt.get("free", {}).get(n, ""), extra=extra, extra_fix=extra_fix, label=n,
+                            linked=("held" if n in LINKED_CLIPS else False)) if not opt.get("dry") else (frames, {"rounds": []})
         after = fx.report(fixed, extra)
         lo0, lo1 = lowest(fx, frames), lowest(fx, fixed)
-        rec[n] = {"frames": len(frames), "fps": fps, "rounds": log["rounds"], "moves": len(log.get("moves", [])), "floor_lift_cm": log.get("floor_lift_cm", 0.0),
+        rec[n] = {"frames": len(frames), "fps": fps, "rounds": log["rounds"], "jump_after": log.get("jump_after"), "continuity": log.get("continuity"), "moves": len(log.get("moves", [])), "floor_lift_cm": log.get("floor_lift_cm", 0.0),
                   "lowest_cm": {"before": min(lo0), "after": min(lo1), "worst_drop": round(max(a - b for a, b in zip(lo0, lo1)), 1)},
                   "seconds": round(time.time() - t1, 0), "before": before, "after": after}
         print("A30FIX", tag, summary_line(n, {"before": before, "after": after}), "lowest %.1f -> %.1f cm (%.0f s)" % (min(lo0), min(lo1), time.time() - t1))
