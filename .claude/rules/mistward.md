@@ -483,3 +483,11 @@ Every rule a switch on the generator ("Mistward2" category), on in Mistward and 
 
 - **Every weapon fit strikes, the held things too**: rounds g29d and g29e found 147 item fits with no type: 132 shields', the torch's, the road flare's and the ankh's. Rules by a weapon's type and name took none of them; a shield held bashes, a torch and a flare burn, the ankh shines. A rule for "every weapon" is checked against every fit the game lays, by the game's own list (`GetTypes29Missing`).
 - **`str()` of an engine enum is not its name**: `str(unreal.RDDamageType.FIRE)` is "<RDDamageType.FIRE: 4>"; split at its last dot it read "FIRE: 4>", which matched no type, and no monster would have been given its own magic's Tier resistance (h29f). Read the entry's `.name`.
+
+## The list of 2026-12-19, PRs 9 to 12: the blunt grips and the clips solved on her body (`981 blunt,w5,rogue`, `anim30_fix.py`, `868 grip30,bluntclips29,bow30,roll30`)
+
+- **A solve frame by frame can let go of what two hands hold**: corrections spread to neighbours and given to a gap's two keys turn each arm's bones apart; the Warrior's Swing2H held its haft at every frame and 46 cm off between two of them, where the engine blends. Re-seat the left hand against the right after every round, ease each bone's correction toward its neighbours' (145 to 178 degrees apart side by side), and measure the hold between frames, not only at them.
+- **A re-seat can ask for a place out of reach**: the solve had moved the right hand and haft out, and the two-bone solve gave up (7.3 cm off at one frame). Move both hands toward the far shoulder by the shortfall, the grip kept.
+- **A haft wide along its whole run is held at its narrowest**: the Troll's Maul is 10 to 13 cm from end to end; a 7.5 cm rule cannot pass it. The profile names such a weapon in its overrides, and the test takes the run's least width from there.
+- **Two assets of one name**: the Warrior's W5 clips are under `/Game/JRPG/Warrior3Anims` and `/Game/RandomDungeon/Magic5/Anims/Warrior3`; only the second is referenced. Ask the asset registry for referencers before judging which one plays.
+- **`powershell -File script.ps1 -Tags a,b`** passes "a,b" as one string to a `[string[]]` parameter; `-Command "& 'script.ps1' -Tags a,b"` passes two.
