@@ -300,9 +300,9 @@ def wl_map(one, two, grip_new):
     her fit of the same item), the grip moved with the sword's (the weapon's place against her old sword grip kept on the new)"""
     ML = unreal.MathLibrary
     def has(g, n):
-        # (the hero menu's RDHeroSelect has heroes but no level weapons or items)
-        try: g.get_editor_property(n); return True
-        except Exception: return False
+        # (the hero menu's RDHeroSelect has heroes but no level weapons or items: told by its class, never by a read that fails, which on a
+        # generator would have skipped its fits without a word; PR #319's review)
+        return not isinstance(g, unreal.RDHeroSelect)
     def go(g):
         heroes = list(g.get_editor_property("heroes"))
         wi = next((i for i, h in enumerate(heroes) if str(h.get_editor_property("name")) == "Warlock"), None)
@@ -365,7 +365,7 @@ def wl_map(one, two, grip_new):
         # (read back: none left on the old slashes)
         left = sum(1 for h in g.get_editor_property("heroes") if str(h.get_editor_property("name")) == "Warlock"
                    for p in ("weapons", "locked_weapons", "later_weapons") for wd in h.get_editor_property(p) if is_old(wd))
-        left += sum(1 for it in items for f in it.get_editor_property("weapon_fits")
+        left += sum(1 for it in (g.get_editor_property("items") if has(g, "items") else []) for f in it.get_editor_property("weapon_fits")
                     if str(f.get_editor_property("hero")) == "Warlock" and is_old(f.get_editor_property("weapon")))
         assert left == 0, ("981 warlock: read back", left)
         return f"{n}" + (f", two-handed with no Warrior's fit (one-handed clips): {no2[:6]}" if no2 else "")
