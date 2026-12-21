@@ -13104,8 +13104,11 @@ STEPS.update({"bluntclips29": step_bluntclips29})
 
 WL30_OLD = "/Game/JRPG/DarkCasterAnims/AS_DarkCaster_Slash"
 WL30_NEW = "/Game/RandomDungeon/List30/Anims/DarkCaster/"
-WL30_SLOW = 0.3          # (the game's time while she swings: every clip read densely whatever its play rate)
+WL30_SLOW = 0.05         # (the game's time while she swings: every clip read densely whatever its play rate. At 0.3 a tick moved
+#                           the Warrior's clip 0.018 of its position and Attack_01's palm, fastest where it reaches farthest (24 arm
+#                           lengths a second of the clip), went a third of her arm between reads: its reach read 0.70 to 0.83 run to run)
 WL30_BLEND = 0.12        # (the clip's first seconds left out of the fastest move: the blend in from the pose before)
+WL30_BLEND_IN_S, WL30_BLEND_OUT_S = 0.1, 0.18   # (the attack montages' blends in game seconds, RDCombat.cpp's PlaySlotAnimationAsDynamicMontage: in the clip's position they are times its play rate, 0.25 of the clip for the Warrior's dagger at 2.5)
 
 
 def step_warlock30():
@@ -13174,13 +13177,16 @@ def step_warlock30():
             wm = c.get_weapon_mesh(); fr = by_mesh.get(wm.get_editor_property("static_mesh").get_path_name().split(".")[0]) if wm else None
             if not fr: H["error"] = "no drawn mesh or no frame for it"; continue
             H["mesh"] = fr["mesh"]; reach_len = fr["blade_len"] + fr["grip_from_guard"]
-            for k in range(3):
+            for k in range(4):
+                # (a fourth swing: the first blends in from the draw and from wherever the step before left her (clip 0's reach read 0.83
+                # and then 0.70 for the Warrior, 0.86 and then 0.90 for the Warlock, a30v / a30w, the other clips the same to the third
+                # decimal); it is recorded as the warm up and left out, clip 0 read again from the swing before it)
                 # (the game slowed to 0.3 while she swings, so each clip is read every 0.02 s or so of its time whatever its play rate:
                 # the Warrior's dagger plays the clips 2.5 times as fast as the Warlock's sword, and at 0.08 s a tick her swing's peaks
                 # fell between reads; the fastest move is her palm's, not the blade's tip, and not in the blend in (the first 0.12 s):
                 # the sword's 1 m tip whipped 1608 cm/s as Attack 03 blended in from the swing before, the dagger's 17 cm did not)
                 GS.set_global_time_dilation(G["w"], WL30_SLOW)
-                sw = {"reach": 0.0, "palm_reach": 0.0, "fast": [0.0, None], "tip_fast": [0.0, None], "palm_r": 0.0, "ticks": 0}
+                sw = {"reach": 0.0, "palm_reach": 0.0, "palm_reach_at": None, "palm_reach_all": 0.0, "fast": [0.0, None], "tip_fast": [0.0, None], "palm_r": 0.0, "ticks": 0}
                 t0 = time.time(); c.start_attack_with(wi); clip = None; mt = None; prev = None; prevp = None; shot_done = False
                 while time.time() - t0 < 6.0 / WL30_SLOW:
                     yield
@@ -13193,6 +13199,8 @@ def step_warlock30():
                         L_ = m_.get_play_length(); near = min(lens, key=lambda l_: abs(l_ - L_))
                         clip = lens[near] if abs(near - L_) < 0.03 else None
                     pos = ai.montage_get_position(m_)
+                    rate_ = abs(ai.montage_get_play_rate(m_)) or 1.0; b_in = max(WL30_BLEND, WL30_BLEND_IN_S * rate_); b_out = WL30_BLEND_OUT_S * rate_
+                    sw["rate"] = round(rate_, 3)
                     at = G["pawn"].get_actor_transform()
                     wt = wm.get_world_transform(); o = wt.transform_location(V(*fr["origin"])); x = wt.transform_direction(V(*fr["x"])).normal()
                     tip = at.inverse_transform_location(o + x * reach_len)
@@ -13204,12 +13212,17 @@ def step_warlock30():
                     bt = body.get_socket_transform("hand_r", unreal.RelativeTransformSpace.RTS_WORLD)
                     pw = bt.transform_location(palm_local); d = pw - o; sw["palm_r"] = max(sw["palm_r"], round((d - x * d.dot(x)).length(), 2))
                     pl = at.inverse_transform_location(pw)
-                    if prevp is not None and pos > prevp[0] and pos >= WL30_BLEND:
+                    if prevp is not None and pos > prevp[0] and pos >= b_in:
                         v_ = (pl - prevp[1]).length() / max(1e-3, pos - prevp[0]) / arm_len
                         if v_ > sw["fast"][0]: sw["fast"] = [round(v_, 2), round(pos, 3)]
                     prevp = (pos, pl)
                     sh = at.inverse_transform_location(body.get_socket_location("upperarm_r"))
-                    sw["palm_reach"] = max(sw["palm_reach"], round((at.inverse_transform_location(pw).x - sh.x) / arm_len, 3))
+                    pr_ = round((at.inverse_transform_location(pw).x - sh.x) / arm_len, 3); sw["palm_reach_all"] = max(sw["palm_reach_all"], pr_)
+                    # (the reach read between the montage's blend in and its blend out: Attack_01's farthest falls in a blend, which mixes
+                    # the pose before or after it, and read over the whole swing it was 0.70 to 0.90 run to run, the other clips the same
+                    # to the third decimal)
+                    if b_in <= pos <= m_.get_play_length() - b_out and pr_ > sw["palm_reach"]:
+                        sw["palm_reach"] = pr_; sw["palm_reach_at"] = round(pos, 3)
                     sw["ticks"] += 1
                     if clip is not None and clip < len(hits) and not shot_done and pos >= hits[clip]:
                         GS.set_global_time_dilation(G["w"], 0.02); yw = G["pawn"].get_actor_rotation().yaw
@@ -13218,7 +13231,7 @@ def step_warlock30():
                         G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-12, yaw=yw))
                         GS.set_global_time_dilation(G["w"], WL30_SLOW); shot_done = True; prev = None; prevp = None
                 GS.set_global_time_dilation(G["w"], 1.0)
-                sw["clip"] = clip; sw["played"] = mt is not None; sw["length"] = round(atk[clip].get_play_length(), 3) if clip is not None else None
+                sw["clip"] = clip; sw["warmup"] = k == 0; sw["played"] = mt is not None; sw["length"] = round(atk[clip].get_play_length(), 3) if clip is not None else None
                 H["swings"].append(sw); yield from rwait(0.4)
             quiet(False)
     except Exception as e_:
@@ -13229,7 +13242,7 @@ def step_warlock30():
         except Exception: pass
         quiet(False)
     D = res["data"]
-    def by_clip(h): return {s_["clip"]: s_ for s_ in res["heroes"].get(h, {}).get("swings", []) if s_.get("clip") is not None}
+    def by_clip(h): return {s_["clip"]: s_ for s_ in res["heroes"].get(h, {}).get("swings", []) if s_.get("clip") is not None and not s_.get("warmup")}
     a, b = by_clip("Warrior"), by_clip("Warlock"); cmp = {}
     for k in range(3):
         if k in a and k in b:
