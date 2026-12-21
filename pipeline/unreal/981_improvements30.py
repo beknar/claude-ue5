@@ -246,8 +246,10 @@ def part_rogue():
 
 
 # ---------------------------------------------------------------- the Warlock's swords the Warrior's (PR 13)
+# (heaven_tower, the skyscrapers' level, was missed at first: its Warlock and 216 fits stayed on her old slashes; the hero menu's heroes
+# are its RDHeroSelect's, not a generator's (PR 14's export found both still cooking the old clips))
 WL_MAPS = ["brokenspire", "mistward_castle", "vel_morrath", "war_engine", "sewers", "kethrys_spire", "heaven_fortress", "caves", "martial_arts",
-           "random_dungeonmagic_level5", "mistward_castle_select"]
+           "random_dungeonmagic_level5", "heaven_tower", "mistward_castle_select"]
 WL_ANIMS = "/Game/RandomDungeon/List30/Anims"; WL_RIGS = "/Game/RandomDungeon/List30/Rigs"
 # (the clips the Warrior's Sword plays: her own copies, the exact swings; the pack's Attack_03 and _08 are not in Content)
 WL_W3 = "/Game/RandomDungeon/Magic5/Anims/Warrior3"
@@ -297,6 +299,10 @@ def wl_map(one, two, grip_new):
     the Warrior's: the attacks and times of the Warrior's like on that map (a one-handed sword's from her Sword, a two-handed one's from
     her fit of the same item), the grip moved with the sword's (the weapon's place against her old sword grip kept on the new)"""
     ML = unreal.MathLibrary
+    def has(g, n):
+        # (the hero menu's RDHeroSelect has heroes but no level weapons or items)
+        try: g.get_editor_property(n); return True
+        except Exception: return False
     def go(g):
         heroes = list(g.get_editor_property("heroes"))
         wi = next((i for i, h in enumerate(heroes) if str(h.get_editor_property("name")) == "Warlock"), None)
@@ -319,7 +325,7 @@ def wl_map(one, two, grip_new):
         if old_sword is None: return "the Warlock has no Sword on her old slashes: left"
         rel_base = ML.invert_transform(old_sword.get_editor_property("grip"))
         two_t = {}
-        for it in g.get_editor_property("items"):
+        for it in (g.get_editor_property("items") if has(g, "items") else []):
             for f in it.get_editor_property("weapon_fits"):
                 if str(f.get_editor_property("hero")) != "Warrior": continue
                 wd = f.get_editor_property("weapon"); at = wd.get_editor_property("attacks")
@@ -336,11 +342,12 @@ def wl_map(one, two, grip_new):
                 if is_old(wd): ws[k] = put(wd, False, t1); n[key] += 1
             wl.set_editor_property(prop, ws)
         heroes[wi] = wl; g.set_editor_property("heroes", heroes)
-        lw = list(g.get_editor_property("weapons"))
-        for k, wd in enumerate(lw):
-            if is_old(wd): lw[k] = put(wd, False, t1); n["level"] += 1
-        g.set_editor_property("weapons", lw)
-        items = list(g.get_editor_property("items")); no2 = []
+        if has(g, "weapons"):
+            lw = list(g.get_editor_property("weapons"))
+            for k, wd in enumerate(lw):
+                if is_old(wd): lw[k] = put(wd, False, t1); n["level"] += 1
+            g.set_editor_property("weapons", lw)
+        items = list(g.get_editor_property("items")) if has(g, "items") else []; no2 = []
         for i, it in enumerate(items):
             fits = list(it.get_editor_property("weapon_fits")); ch_ = False
             for k, f in enumerate(fits):
@@ -354,11 +361,11 @@ def wl_map(one, two, grip_new):
                     if "Plate Knight" in nm: no2.append(nm)
                 f.set_editor_property("weapon", wd); fits[k] = f; ch_ = True
             if ch_: it.set_editor_property("weapon_fits", fits); items[i] = it
-        g.set_editor_property("items", items)
+        if has(g, "items"): g.set_editor_property("items", items)
         # (read back: none left on the old slashes)
         left = sum(1 for h in g.get_editor_property("heroes") if str(h.get_editor_property("name")) == "Warlock"
                    for p in ("weapons", "locked_weapons", "later_weapons") for wd in h.get_editor_property(p) if is_old(wd))
-        left += sum(1 for it in g.get_editor_property("items") for f in it.get_editor_property("weapon_fits")
+        left += sum(1 for it in items for f in it.get_editor_property("weapon_fits")
                     if str(f.get_editor_property("hero")) == "Warlock" and is_old(f.get_editor_property("weapon")))
         assert left == 0, ("981 warlock: read back", left)
         return f"{n}" + (f", two-handed with no Warrior's fit (one-handed clips): {no2[:6]}" if no2 else "")
@@ -385,7 +392,11 @@ def part_warlock():
         if not EAL.does_asset_exist(p): REPORT.append(f"warlock {m}: no map"); continue
         les.load_level(p, unsaved_changes_policy=unreal.LevelEditorUnsavedChangesPolicy.DISCARD); unreal.SystemLibrary.execute_console_command(None, "obj gc")
         g = next((a for a in eas.get_all_level_actors() if isinstance(a, unreal.RDDungeonGenerator)), None)
-        if g is None: REPORT.append(f"warlock {m}: no generator"); continue
+        if g is None:
+            # (the hero menu: its RDHeroSelect holds the heroes it shows and starts)
+            w_ = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world()
+            g = next(iter(unreal.GameplayStatics.get_all_actors_of_class(w_, unreal.RDHeroSelect)), None); w_ = None
+        if g is None: REPORT.append(f"warlock {m}: no generator or hero menu"); continue
         what = wl_map(one, two, grip_new)(g)
         if not what.endswith(": left"): g.modify(); les.save_current_level()
         g = None; gc.collect(); unreal.SystemLibrary.execute_console_command(None, "obj gc")
