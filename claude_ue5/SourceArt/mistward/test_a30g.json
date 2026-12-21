@@ -1,0 +1,261 @@
+{
+ "tag": "a30g",
+ "plan": [
+  "grip30"
+ ],
+ "level": "mistward_castle",
+ "steps": [
+  {
+   "step": "grip30",
+   "ok": true,
+   "heroes": {
+    "Warrior": {
+     "weapons": {
+      "Mace": {
+       "type": "mace",
+       "mesh": "/Game/Medieval_Weapons/Meshes/VOL2/SM_Mace",
+       "verts": 7463,
+       "palm_width_cm": 7.22,
+       "head_end_width_cm": 17.06,
+       "other_end_width_cm": 7.23,
+       "head_thumb_cm": 49.9,
+       "palm_off_axis_cm": 0.0,
+       "width_limit_cm": 7.5,
+       "head_profile": "+z",
+       "head_agrees_profile": true,
+       "ok": true
+      },
+      "Bedvar's Warhammer": {
+       "type": "hammer",
+       "mesh": "/Game/Dwarf_Pack/Bedvar/Mesh/SM_Dwarf_Bedvar_Hammer_Mesh",
+       "verts": 7819,
+       "palm_width_cm": 7.1,
+       "head_end_width_cm": 36.92,
+       "other_end_width_cm": 9.47,
+       "head_thumb_cm": 49.6,
+       "palm_off_axis_cm": 3.52,
+       "width_limit_cm": 7.5,
+       "head_profile": "+z",
+       "head_agrees_profile": true,
+       "ok": true
+      },
+      "Troll's Maul": {
+       "type": "maul",
+       "mesh": "/Game/RandomDungeon/Magic5/Weapons/SM_W5_TrollSMaul",
+       "verts": 1057,
+       "palm_bracketed": true,
+       "palm_width_cm": 10.83,
+       "head_end_width_cm": 61.37,
+       "other_end_width_cm": 20.21,
+       "head_thumb_cm": 99.6,
+       "palm_off_axis_cm": 1.31,
+       "limit_from": "blunt_profile30's override: a troll's maul: its haft is 10 to 13 cm across its whole run (the profile's leas",
+       "width_limit_cm": 12.5,
+       "head_profile": "+z",
+       "head_agrees_profile": true,
+       "ok": true
+      },
+      "Footman's Flail": {
+       "type": "flail",
+       "mesh": "/Game/RandomDungeon/Blunt29/SM_Flail29_Footman_Handle",
+       "verts": 378,
+       "palm_bracketed": true,
+       "palm_width_cm": 3.7,
+       "head_is": "haft tip",
+       "head_end_width_cm": 5.25,
+       "other_end_width_cm": 4.12,
+       "head_thumb_cm": 27.4,
+       "palm_off_axis_cm": 0.15,
+       "width_limit_cm": 7.5,
+       "head_agrees_profile": null,
+       "ok": true
+      },
+      "Primitive Shaman's Staff": {
+       "type": "staff",
+       "mesh": "/Game/Primitive_Characters_Pack/Mesh/Primitive_04/Weapon_Mesh/SM_Primitive_04_Weapon",
+       "verts": 30010,
+       "palm_width_cm": 4.71,
+       "head_end_width_cm": 38.73,
+       "other_end_width_cm": 4.53,
+       "head_thumb_cm": 96.2,
+       "palm_off_axis_cm": 7.53,
+       "width_limit_cm": 7.5,
+       "head_profile": "+z",
+       "head_agrees_profile": true,
+       "ok": true
+      }
+     }
+    },
+    "Warlock": {
+     "weapons": {
+      "Mace": {
+       "type": "mace",
+       "mesh": "/Game/Medieval_Weapons/Meshes/VOL2/SM_Mace",
+       "verts": 7463,
+       "palm_width_cm": 7.22,
+       "head_end_width_cm": 17.06,
+       "other_end_width_cm": 7.23,
+       "head_thumb_cm": 50.6,
+       "palm_off_axis_cm": 0.0,
+       "width_limit_cm": 7.5,
+       "head_profile": "+z",
+       "head_agrees_profile": true,
+       "ok": true
+      },
+      "Bedvar's Warhammer": {
+       "type": "hammer",
+       "mesh": "/Game/Dwarf_Pack/Bedvar/Mesh/SM_Dwarf_Bedvar_Hammer_Mesh",
+       "verts": 7819,
+       "palm_width_cm": 7.1,
+       "head_end_width_cm": 36.92,
+       "other_end_width_cm": 9.47,
+       "head_thumb_cm": 51.6,
+       "palm_off_axis_cm": 3.52,
+       "width_limit_cm": 7.5,
+       "head_profile": "+z",
+       "head_agrees_profile": true,
+       "ok": true
+      },
+      "Troll's Maul": {
+       "type": "maul",
+       "mesh": "/Game/RandomDungeon/Magic5/Weapons/SM_W5_TrollSMaul",
+       "verts": 1057,
+       "palm_bracketed": true,
+       "palm_width_cm": 10.83,
+       "head_end_width_cm": 61.37,
+       "other_end_width_cm": 20.21,
+       "head_thumb_cm": 101.0,
+       "palm_off_axis_cm": 1.31,
+       "limit_from": "blunt_profile30's override: a troll's maul: its haft is 10 to 13 cm across its whole run (the profile's leas",
+       "width_limit_cm": 12.5,
+       "head_profile": "+z",
+       "head_agrees_profile": true,
+       "ok": true
+      },
+      "Footman's Flail": {
+       "type": "flail",
+       "mesh": "/Game/RandomDungeon/Blunt29/SM_Flail29_Footman_Handle",
+       "verts": 378,
+       "palm_bracketed": true,
+       "palm_width_cm": 3.7,
+       "head_is": "haft tip",
+       "head_end_width_cm": 5.25,
+       "other_end_width_cm": 4.12,
+       "head_thumb_cm": 27.8,
+       "palm_off_axis_cm": 0.15,
+       "width_limit_cm": 7.5,
+       "head_agrees_profile": null,
+       "ok": true
+      },
+      "Primitive Shaman's Staff": {
+       "type": "staff",
+       "mesh": "/Game/Primitive_Characters_Pack/Mesh/Primitive_04/Weapon_Mesh/SM_Primitive_04_Weapon",
+       "verts": 30010,
+       "palm_width_cm": 4.71,
+       "head_end_width_cm": 38.73,
+       "other_end_width_cm": 4.53,
+       "head_thumb_cm": 97.0,
+       "palm_off_axis_cm": 7.53,
+       "width_limit_cm": 7.5,
+       "head_profile": "+z",
+       "head_agrees_profile": true,
+       "ok": true
+      }
+     }
+    },
+    "Rogue": {
+     "weapons": {
+      "Viking Club": {
+       "type": "mace",
+       "mesh": "/Game/Vikings/Mesh_Weapon/SM_Viking_Club_01",
+       "verts": 9971,
+       "palm_width_cm": 1.94,
+       "head_end_width_cm": 13.23,
+       "other_end_width_cm": 4.72,
+       "head_thumb_cm": 37.8,
+       "palm_off_axis_cm": 1.8,
+       "width_limit_cm": 7.5,
+       "head_profile": "+z",
+       "head_agrees_profile": true,
+       "ok": true
+      },
+      "Footman's Flail": {
+       "type": "flail",
+       "mesh": "/Game/RandomDungeon/Blunt29/SM_Flail29_Footman_Handle",
+       "verts": 378,
+       "palm_bracketed": true,
+       "palm_width_cm": 3.7,
+       "head_is": "haft tip",
+       "head_end_width_cm": 5.25,
+       "other_end_width_cm": 4.12,
+       "head_thumb_cm": 23.5,
+       "palm_off_axis_cm": 0.15,
+       "width_limit_cm": 7.5,
+       "head_agrees_profile": null,
+       "ok": true
+      }
+     }
+    },
+    "Mage": {
+     "weapons": {
+      "Primitive Shaman's Staff": {
+       "type": "staff",
+       "mesh": "/Game/Primitive_Characters_Pack/Mesh/Primitive_04/Weapon_Mesh/SM_Primitive_04_Weapon",
+       "verts": 30010,
+       "palm_width_cm": 4.71,
+       "head_end_width_cm": 38.73,
+       "other_end_width_cm": 4.53,
+       "head_thumb_cm": 98.4,
+       "palm_off_axis_cm": 7.53,
+       "width_limit_cm": 7.5,
+       "head_profile": "+z",
+       "head_agrees_profile": true,
+       "ok": true
+      }
+     }
+    },
+    "Summoner": {
+     "weapons": {
+      "Primitive Shaman's Staff": {
+       "type": "staff",
+       "mesh": "/Game/Primitive_Characters_Pack/Mesh/Primitive_04/Weapon_Mesh/SM_Primitive_04_Weapon",
+       "verts": 30010,
+       "palm_width_cm": 4.71,
+       "head_end_width_cm": 38.73,
+       "other_end_width_cm": 4.53,
+       "head_thumb_cm": 68.4,
+       "palm_off_axis_cm": 7.53,
+       "width_limit_cm": 7.5,
+       "head_profile": "+z",
+       "head_agrees_profile": true,
+       "ok": true
+      }
+     }
+    },
+    "MartialArtist": {
+     "weapons": {
+      "Primitive Shaman's Staff": {
+       "type": "staff",
+       "mesh": "/Game/Primitive_Characters_Pack/Mesh/Primitive_04/Weapon_Mesh/SM_Primitive_04_Weapon",
+       "verts": 30010,
+       "palm_width_cm": 4.71,
+       "head_end_width_cm": 38.73,
+       "other_end_width_cm": 4.53,
+       "head_thumb_cm": 89.3,
+       "palm_off_axis_cm": 7.53,
+       "width_limit_cm": 7.5,
+       "head_profile": "+z",
+       "head_agrees_profile": true,
+       "ok": true
+      }
+     }
+    }
+   },
+   "failed": []
+  }
+ ],
+ "windows_hidden": "Message Log",
+ "error": null,
+ "saves_put_back": 0,
+ "windows_shown_again": 1
+}

@@ -757,7 +757,7 @@ def fix30(arm, scene, ctx, tag, out, out_frames):
         else:
             log, after = {"rounds": []}, before
         rep_ = {"before": before, "after": after}
-        rec[name] = {"haft_cm": [round(ln, 1), round(back, 1)], "rounds": log["rounds"], "moves": len(log.get("moves", [])),
+        rec[name] = {"haft_cm": [round(ln, 1), round(back, 1)], "rounds": log["rounds"], "jump_after": log.get("jump_after"), "continuity": log.get("continuity"), "moves": len(log.get("moves", [])),
                      "seconds": round(time.time() - t1, 0), **rep_}
         print("B30", tag, AF.summary_line(name, rep_), "(%.0f s)" % (time.time() - t1))
     for pb in arm.pose.bones: pb.matrix_basis.identity()
