@@ -1737,73 +1737,6 @@
     "turned": false
    },
    "clips": {
-    "B29_Smash": {
-     "hand": "1H",
-     "length_s": 1.167,
-     "frames": 29,
-     "keys": {
-      "wind": 0.375,
-      "release": 0.5,
-      "follow": 0.75,
-      "end": 1.15
-     },
-     "hit_s": 0.5,
-     "hit_frame": 12,
-     "head_speed_at_hit_cm_s": 2276.0,
-     "head_len_cm": 45.0,
-     "head_at_wind_cm": [
-      8.6,
-      -42.6,
-      35.5
-     ],
-     "head_at_hit_cm": [
-      8.6,
-      89.6,
-      -6.1
-     ],
-     "head_drop_wind_to_hit_cm": 41.6,
-     "head_across_wind_to_hit_cm": 0.0,
-     "palm_forward_wind_to_hit_cm": 45.5,
-     "right_palm_off_grip_cm": 0.0,
-     "wrists": {
-      "r": {
-       "past_limits_deg": 20.8,
-       "past_comfort_deg": 52.0,
-       "past_limits_in_between_deg": 16.5,
-       "worst_frame": 5,
-       "flex_dev_twist": [
-        7.6,
-        35.8,
-        -44.9
-       ],
-       "past_limits_in_blow_deg": 1.0
-      },
-      "l": {
-       "past_limits_deg": 0.0,
-       "past_comfort_deg": 5.4,
-       "past_limits_in_between_deg": 0.0,
-       "worst_frame": 0,
-       "flex_dev_twist": [
-        -1.8,
-        7.5,
-        -0.0
-       ],
-       "past_limits_in_blow_deg": 0.0
-      }
-     },
-     "hands_min_outside_torso_cm": 1.7,
-     "arms_min_outside_torso_cm": -0.6,
-     "haft_min_outside_torso_cm": 0.2,
-     "worst_wrist_frame": 5,
-     "pictures": [
-      "pics/B29_Smash_wind_front.png",
-      "pics/B29_Smash_wind_side.png",
-      "pics/B29_Smash_wind_three_quarter.png",
-      "pics/B29_Smash_hit_front.png",
-      "pics/B29_Smash_hit_side.png",
-      "pics/B29_Smash_hit_three_quarter.png"
-     ]
-    },
     "B29_Swing": {
      "hand": "1H",
      "length_s": 1.083,
@@ -2177,112 +2110,76 @@
       "pics/B29_Thrust2H_hit_side.png",
       "pics/B29_Thrust2H_hit_three_quarter.png"
      ]
+    },
+    "B29_Smash": {
+     "hand": "1H",
+     "length_s": 1.167,
+     "frames": 29,
+     "keys": {
+      "wind": 0.375,
+      "release": 0.5,
+      "follow": 0.75,
+      "end": 1.15
+     },
+     "hit_s": 0.5,
+     "hit_frame": 12,
+     "head_speed_at_hit_cm_s": 1957.0,
+     "head_len_cm": 45.0,
+     "head_at_wind_cm": [
+      36.6,
+      -11.2,
+      56.6
+     ],
+     "head_at_hit_cm": [
+      12.2,
+      86.8,
+      -8.7
+     ],
+     "head_drop_wind_to_hit_cm": 65.2,
+     "head_across_wind_to_hit_cm": 24.4,
+     "palm_forward_wind_to_hit_cm": 24.1,
+     "right_palm_off_grip_cm": 0.0,
+     "wrists": {
+      "r": {
+       "past_limits_deg": 0.0,
+       "past_comfort_deg": 18.7,
+       "past_limits_in_between_deg": 0.0,
+       "worst_frame": 0,
+       "flex_dev_twist": [
+        4.4,
+        -16.6,
+        53.3
+       ],
+       "past_limits_in_blow_deg": 0.0
+      },
+      "l": {
+       "past_limits_deg": 0.0,
+       "past_comfort_deg": 5.4,
+       "past_limits_in_between_deg": 0.0,
+       "worst_frame": 0,
+       "flex_dev_twist": [
+        -1.8,
+        7.5,
+        -0.0
+       ],
+       "past_limits_in_blow_deg": 0.0
+      }
+     },
+     "hands_min_outside_torso_cm": 14.4,
+     "arms_min_outside_torso_cm": 1.0,
+     "haft_min_outside_torso_cm": 1.1,
+     "worst_wrist_frame": 0,
+     "pictures": [
+      "pics/B29_Smash_wind_front.png",
+      "pics/B29_Smash_wind_side.png",
+      "pics/B29_Smash_wind_three_quarter.png",
+      "pics/B29_Smash_hit_front.png",
+      "pics/B29_Smash_hit_side.png",
+      "pics/B29_Smash_hit_three_quarter.png"
+     ]
     }
    },
    "solve30": {
-    "B29_Smash": {
-     "rounds": [
-      {
-       "frames": 7,
-       "measures": [
-        "arms_in",
-        "haft_in",
-        "pinch"
-       ],
-       "samples_past": 27
-      },
-      {
-       "frames": 4,
-       "measures": [
-        "arms_in",
-        "haft_in",
-        "pinch",
-        "wrist_comfort",
-        "wrist_twist"
-       ],
-       "samples_past": 14
-      },
-      {
-       "frames": 5,
-       "measures": [
-        "arms_in",
-        "haft_in",
-        "pinch",
-        "wrist_comfort",
-        "wrist_twist"
-       ],
-       "samples_past": 14
-      },
-      {
-       "frames": 5,
-       "measures": [
-        "arms_in",
-        "haft_in",
-        "pinch",
-        "wrist_comfort"
-       ],
-       "samples_past": 15
-      },
-      {
-       "frames": 4,
-       "measures": [
-        "arms_in",
-        "haft_in",
-        "pinch",
-        "wrist_comfort"
-       ],
-       "samples_past": 14
-      },
-      {
-       "frames": 5,
-       "measures": [
-        "arms_in",
-        "elbow_off",
-        "haft_in",
-        "pinch",
-        "wrist_comfort",
-        "wrist_swing",
-        "wrist_twist"
-       ],
-       "samples_past": 18
-      },
-      {
-       "frames": 6,
-       "measures": [
-        "arms_in",
-        "haft_in",
-        "pinch",
-        "wrist_comfort",
-        "wrist_swing",
-        "wrist_twist"
-       ],
-       "samples_past": 25
-      },
-      {
-       "frames": 7,
-       "measures": [
-        "arms_in",
-        "pinch",
-        "wrist_comfort",
-        "wrist_swing",
-        "wrist_twist"
-       ],
-       "samples_past": 23
-      },
-      {
-       "frames": 6,
-       "measures": [
-        "arms_in",
-        "pinch",
-        "wrist_comfort",
-        "wrist_swing",
-        "wrist_twist"
-       ],
-       "samples_past": 19
-      }
-     ],
-     "moves": 161
-    },
     "B29_Swing": {
      "rounds": [
       {
@@ -2437,10 +2334,27 @@
       }
      ],
      "moves": 1
+    },
+    "B29_Smash": {
+     "rounds": [
+      {
+       "frames": 3,
+       "measures": [
+        "arms_in"
+       ],
+       "samples_past": 4
+      },
+      {
+       "frames": 0,
+       "measures": [],
+       "samples_past": 0
+      }
+     ],
+     "moves": 3
     }
    },
    "left_on_haft_cm": 14.1,
-   "seconds": 1400.0
+   "seconds": 573.0
   },
   "MartialArtist": {
    "hero": "MartialArtist",
