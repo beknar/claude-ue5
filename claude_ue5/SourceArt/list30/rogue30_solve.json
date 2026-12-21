@@ -1,0 +1,1999 @@
+{
+ "_note": "the list of 2026-12-19, PRs 11 and 12: clips carried onto a hero's body (martialartist3_retarget.py's GLB) solved again on it by anim30_fix.py's GLB pass; each measure: the samples past its limit (frames, in-betweens), the worst and its frame, the limit; her lowest point before and after",
+ "heroes": {
+  "MartialArtist": {
+   "Stab1": {
+    "frames": 18,
+    "fps": 24.0,
+    "rounds": [
+     {
+      "frames": 3,
+      "measures": [
+       "wrist_twist"
+      ],
+      "samples_past": 11
+     },
+     {
+      "frames": 0,
+      "measures": [],
+      "samples_past": 0
+     }
+    ],
+    "jump_after": [
+     9.6,
+     "lowerarm_r",
+     9
+    ],
+    "continuity": null,
+    "moves": 3,
+    "floor_lift_cm": 0.0,
+    "lowest_cm": {
+     "before": -1.1,
+     "after": -1.1,
+     "worst_drop": 0.0
+    },
+    "seconds": 74.0,
+    "before": {
+     "arms_in": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 0.0,
+      "at_frame": null,
+      "limit": 3.17
+     },
+     "elbow_back": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 0.0,
+      "at_frame": null,
+      "limit": 10.0
+     },
+     "elbow_off": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 0.0,
+      "at_frame": null,
+      "limit": 45.0
+     },
+     "knee_back": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 0.0,
+      "at_frame": null,
+      "limit": 10.0
+     },
+     "wrist_swing": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 0.0,
+      "at_frame": null,
+      "limit": 75.0
+     },
+     "wrist_twist": {
+      "in_betweens_past": 8,
+      "frames_past": 3,
+      "worst": 89.55,
+      "at_frame": 10.0,
+      "limit": 80.0
+     },
+     "pinch": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 10.87,
+      "at_frame": 0.0,
+      "limit": 40.51
+     },
+     "wrist_comfort": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 13.88,
+      "at_frame": 8.0,
+      "limit": 15.0
+     }
+    },
+    "after": {
+     "arms_in": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 0.0,
+      "at_frame": null,
+      "limit": 3.17
+     },
+     "elbow_back": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 0.0,
+      "at_frame": null,
+      "limit": 10.0
+     },
+     "elbow_off": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 0.0,
+      "at_frame": null,
+      "limit": 45.0
+     },
+     "knee_back": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 0.0,
+      "at_frame": null,
+      "limit": 10.0
+     },
+     "wrist_swing": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 0.0,
+      "at_frame": null,
+      "limit": 75.0
+     },
+     "wrist_twist": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 76.15,
+      "at_frame": 4.0,
+      "limit": 80.0
+     },
+     "pinch": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 10.87,
+      "at_frame": 0.0,
+      "limit": 40.51
+     },
+     "wrist_comfort": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 13.78,
+      "at_frame": 8.0,
+      "limit": 15.0
+     }
+    }
+   },
+   "Stab2": {
+    "frames": 19,
+    "fps": 24.0,
+    "rounds": [
+     {
+      "frames": 7,
+      "measures": [
+       "wrist_comfort",
+       "wrist_twist"
+      ],
+      "samples_past": 27
+     },
+     {
+      "frames": 2,
+      "measures": [
+       "wrist_comfort"
+      ],
+      "samples_past": 3
+     },
+     {
+      "frames": 0,
+      "measures": [],
+      "samples_past": 0
+     }
+    ],
+    "jump_after": [
+     17.6,
+     "lowerarm_l",
+     8
+    ],
+    "continuity": [
+     5,
+     2
+    ],
+    "moves": 13,
+    "floor_lift_cm": 0.0,
+    "lowest_cm": {
+     "before": -1.1,
+     "after": -1.1,
+     "worst_drop": 0.0
+    },
+    "seconds": 128.0,
+    "before": {
+     "arms_in": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 0.0,
+      "at_frame": null,
+      "limit": 3.17
+     },
+     "elbow_back": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 0.0,
+      "at_frame": null,
+      "limit": 10.0
+     },
+     "elbow_off": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 0.0,
+      "at_frame": null,
+      "limit": 45.0
+     },
+     "knee_back": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 0.0,
+      "at_frame": null,
+      "limit": 10.0
+     },
+     "wrist_swing": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 0.0,
+      "at_frame": null,
+      "limit": 75.0
+     },
+     "wrist_twist": {
+      "in_betweens_past": 14,
+      "frames_past": 4,
+      "worst": 97.96,
+      "at_frame": 7.0,
+      "limit": 80.0
+     },
+     "pinch": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 10.87,
+      "at_frame": 0.0,
+      "limit": 40.51
+     },
+     "wrist_comfort": {
+      "in_betweens_past": 7,
+      "frames_past": 2,
+      "worst": 25.97,
+      "at_frame": 8.6,
+      "limit": 15.0
+     }
+    },
+    "after": {
+     "arms_in": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 0.0,
+      "at_frame": null,
+      "limit": 3.17
+     },
+     "elbow_back": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 0.0,
+      "at_frame": null,
+      "limit": 10.0
+     },
+     "elbow_off": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 0.0,
+      "at_frame": null,
+      "limit": 45.0
+     },
+     "knee_back": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 0.0,
+      "at_frame": null,
+      "limit": 10.0
+     },
+     "wrist_swing": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 0.0,
+      "at_frame": null,
+      "limit": 75.0
+     },
+     "wrist_twist": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 76.84,
+      "at_frame": 8.0,
+      "limit": 80.0
+     },
+     "pinch": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 10.87,
+      "at_frame": 0.0,
+      "limit": 40.51
+     },
+     "wrist_comfort": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 8.57,
+      "at_frame": 9.6,
+      "limit": 15.0
+     }
+    }
+   },
+   "Stab3": {
+    "frames": 20,
+    "fps": 24.0,
+    "rounds": [
+     {
+      "frames": 6,
+      "measures": [
+       "wrist_twist"
+      ],
+      "samples_past": 22
+     },
+     {
+      "frames": 0,
+      "measures": [],
+      "samples_past": 0
+     }
+    ],
+    "jump_after": [
+     15.0,
+     "lowerarm_l",
+     9
+    ],
+    "continuity": [
+     6
+    ],
+    "moves": 7,
+    "floor_lift_cm": 0.0,
+    "lowest_cm": {
+     "before": -1.1,
+     "after": -1.1,
+     "worst_drop": 0.0
+    },
+    "seconds": 120.0,
+    "before": {
+     "arms_in": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 0.0,
+      "at_frame": null,
+      "limit": 3.17
+     },
+     "elbow_back": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 0.0,
+      "at_frame": null,
+      "limit": 10.0
+     },
+     "elbow_off": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 0.0,
+      "at_frame": null,
+      "limit": 45.0
+     },
+     "knee_back": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 0.0,
+      "at_frame": null,
+      "limit": 10.0
+     },
+     "wrist_swing": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 0.0,
+      "at_frame": null,
+      "limit": 75.0
+     },
+     "wrist_twist": {
+      "in_betweens_past": 18,
+      "frames_past": 4,
+      "worst": 101.15,
+      "at_frame": 8.0,
+      "limit": 80.0
+     },
+     "pinch": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 31.26,
+      "at_frame": 5.0,
+      "limit": 40.51
+     },
+     "wrist_comfort": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 12.16,
+      "at_frame": 9.6,
+      "limit": 15.0
+     }
+    },
+    "after": {
+     "arms_in": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 0.0,
+      "at_frame": null,
+      "limit": 3.17
+     },
+     "elbow_back": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 0.0,
+      "at_frame": null,
+      "limit": 10.0
+     },
+     "elbow_off": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 0.0,
+      "at_frame": null,
+      "limit": 45.0
+     },
+     "knee_back": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 0.0,
+      "at_frame": null,
+      "limit": 10.0
+     },
+     "wrist_swing": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 0.0,
+      "at_frame": null,
+      "limit": 75.0
+     },
+     "wrist_twist": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 76.3,
+      "at_frame": 9.0,
+      "limit": 80.0
+     },
+     "pinch": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 31.26,
+      "at_frame": 5.0,
+      "limit": 40.51
+     },
+     "wrist_comfort": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 12.16,
+      "at_frame": 9.6,
+      "limit": 15.0
+     }
+    }
+   },
+   "RollF": {
+    "frames": 20,
+    "fps": 24.0,
+    "rounds": [
+     {
+      "frames": 19,
+      "measures": [
+       "knee_back"
+      ],
+      "samples_past": 87
+     },
+     {
+      "frames": 0,
+      "measures": [],
+      "samples_past": 0
+     }
+    ],
+    "jump_after": [
+     8.5,
+     "calf_r",
+     17
+    ],
+    "continuity": null,
+    "moves": 34,
+    "floor_lift_cm": 41.4,
+    "lowest_cm": {
+     "before": -14.1,
+     "after": -14.1,
+     "worst_drop": 0.0
+    },
+    "seconds": 111.0,
+    "before": {
+     "arms_in": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 0.0,
+      "at_frame": null,
+      "limit": 3.17
+     },
+     "elbow_back": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 0.0,
+      "at_frame": null,
+      "limit": 10.0
+     },
+     "elbow_off": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 0.0,
+      "at_frame": null,
+      "limit": 45.0
+     },
+     "knee_back": {
+      "in_betweens_past": 70,
+      "frames_past": 17,
+      "worst": 135.3,
+      "at_frame": 3.0,
+      "limit": 10.0
+     },
+     "wrist_swing": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 0.0,
+      "at_frame": null,
+      "limit": 75.0
+     },
+     "wrist_twist": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 13.11,
+      "at_frame": 0.0,
+      "limit": 80.0
+     },
+     "pinch": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 10.87,
+      "at_frame": 0.0,
+      "limit": 40.51
+     },
+     "wrist_comfort": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 0.0,
+      "at_frame": null,
+      "limit": 15.0
+     }
+    },
+    "after": {
+     "arms_in": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 0.0,
+      "at_frame": null,
+      "limit": 3.17
+     },
+     "elbow_back": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 0.0,
+      "at_frame": null,
+      "limit": 10.0
+     },
+     "elbow_off": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 0.0,
+      "at_frame": null,
+      "limit": 45.0
+     },
+     "knee_back": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 0.0,
+      "at_frame": null,
+      "limit": 10.0
+     },
+     "wrist_swing": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 0.0,
+      "at_frame": null,
+      "limit": 75.0
+     },
+     "wrist_twist": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 13.11,
+      "at_frame": 0.0,
+      "limit": 80.0
+     },
+     "pinch": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 10.87,
+      "at_frame": 0.0,
+      "limit": 40.51
+     },
+     "wrist_comfort": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 0.0,
+      "at_frame": null,
+      "limit": 15.0
+     }
+    }
+   },
+   "RollB": {
+    "frames": 20,
+    "fps": 24.0,
+    "rounds": [
+     {
+      "frames": 19,
+      "measures": [
+       "knee_back"
+      ],
+      "samples_past": 87
+     },
+     {
+      "frames": 0,
+      "measures": [],
+      "samples_past": 0
+     }
+    ],
+    "jump_after": [
+     8.5,
+     "calf_r",
+     1
+    ],
+    "continuity": null,
+    "moves": 34,
+    "floor_lift_cm": 41.4,
+    "lowest_cm": {
+     "before": -14.1,
+     "after": -14.1,
+     "worst_drop": 0.0
+    },
+    "seconds": 97.0,
+    "before": {
+     "arms_in": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 0.0,
+      "at_frame": null,
+      "limit": 3.17
+     },
+     "elbow_back": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 0.0,
+      "at_frame": null,
+      "limit": 10.0
+     },
+     "elbow_off": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 0.0,
+      "at_frame": null,
+      "limit": 45.0
+     },
+     "knee_back": {
+      "in_betweens_past": 70,
+      "frames_past": 17,
+      "worst": 135.3,
+      "at_frame": 16.0,
+      "limit": 10.0
+     },
+     "wrist_swing": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 0.0,
+      "at_frame": null,
+      "limit": 75.0
+     },
+     "wrist_twist": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 13.11,
+      "at_frame": 19.0,
+      "limit": 80.0
+     },
+     "pinch": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 10.87,
+      "at_frame": 19.0,
+      "limit": 40.51
+     },
+     "wrist_comfort": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 0.0,
+      "at_frame": null,
+      "limit": 15.0
+     }
+    },
+    "after": {
+     "arms_in": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 0.0,
+      "at_frame": null,
+      "limit": 3.17
+     },
+     "elbow_back": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 0.0,
+      "at_frame": null,
+      "limit": 10.0
+     },
+     "elbow_off": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 0.0,
+      "at_frame": null,
+      "limit": 45.0
+     },
+     "knee_back": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 0.0,
+      "at_frame": null,
+      "limit": 10.0
+     },
+     "wrist_swing": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 0.0,
+      "at_frame": null,
+      "limit": 75.0
+     },
+     "wrist_twist": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 13.11,
+      "at_frame": 19.0,
+      "limit": 80.0
+     },
+     "pinch": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 10.87,
+      "at_frame": 19.0,
+      "limit": 40.51
+     },
+     "wrist_comfort": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 0.0,
+      "at_frame": null,
+      "limit": 15.0
+     }
+    }
+   }
+  },
+  "Rogue": {
+   "Stab1": {
+    "frames": 18,
+    "fps": 24.0,
+    "rounds": [
+     {
+      "frames": 6,
+      "measures": [
+       "wrist_comfort",
+       "wrist_twist"
+      ],
+      "samples_past": 19
+     },
+     {
+      "frames": 4,
+      "measures": [
+       "wrist_comfort"
+      ],
+      "samples_past": 12
+     },
+     {
+      "frames": 0,
+      "measures": [],
+      "samples_past": 0
+     }
+    ],
+    "jump_after": [
+     19.3,
+     "lowerarm_r",
+     8
+    ],
+    "continuity": [
+     17,
+     4
+    ],
+    "moves": 16,
+    "floor_lift_cm": 0.0,
+    "lowest_cm": {
+     "before": -2.0,
+     "after": -2.0,
+     "worst_drop": 0.0
+    },
+    "seconds": 101.0,
+    "before": {
+     "arms_in": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 0.0,
+      "at_frame": null,
+      "limit": 0.5
+     },
+     "elbow_back": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 0.0,
+      "at_frame": null,
+      "limit": 10.0
+     },
+     "elbow_off": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 0.0,
+      "at_frame": null,
+      "limit": 45.0
+     },
+     "knee_back": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 0.0,
+      "at_frame": null,
+      "limit": 10.0
+     },
+     "wrist_swing": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 0.0,
+      "at_frame": null,
+      "limit": 75.0
+     },
+     "wrist_twist": {
+      "in_betweens_past": 9,
+      "frames_past": 3,
+      "worst": 92.64,
+      "at_frame": 10.0,
+      "limit": 80.0
+     },
+     "pinch": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 6.95,
+      "at_frame": 7.0,
+      "limit": 32.43
+     },
+     "wrist_comfort": {
+      "in_betweens_past": 6,
+      "frames_past": 1,
+      "worst": 20.95,
+      "at_frame": 8.2,
+      "limit": 15.0
+     }
+    },
+    "after": {
+     "arms_in": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 0.0,
+      "at_frame": null,
+      "limit": 0.5
+     },
+     "elbow_back": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 0.0,
+      "at_frame": null,
+      "limit": 10.0
+     },
+     "elbow_off": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 0.0,
+      "at_frame": null,
+      "limit": 45.0
+     },
+     "knee_back": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 0.0,
+      "at_frame": null,
+      "limit": 10.0
+     },
+     "wrist_swing": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 0.0,
+      "at_frame": null,
+      "limit": 75.0
+     },
+     "wrist_twist": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 62.15,
+      "at_frame": 13.0,
+      "limit": 80.0
+     },
+     "pinch": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 7.11,
+      "at_frame": 7.0,
+      "limit": 32.43
+     },
+     "wrist_comfort": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 14.29,
+      "at_frame": 11.2,
+      "limit": 15.0
+     }
+    }
+   },
+   "Stab2": {
+    "frames": 19,
+    "fps": 24.0,
+    "rounds": [
+     {
+      "frames": 6,
+      "measures": [
+       "wrist_comfort",
+       "wrist_twist"
+      ],
+      "samples_past": 25
+     },
+     {
+      "frames": 0,
+      "measures": [],
+      "samples_past": 0
+     }
+    ],
+    "jump_after": [
+     16.7,
+     "upperarm_l",
+     11
+    ],
+    "continuity": null,
+    "moves": 8,
+    "floor_lift_cm": 0.0,
+    "lowest_cm": {
+     "before": -1.8,
+     "after": -1.8,
+     "worst_drop": 0.0
+    },
+    "seconds": 94.0,
+    "before": {
+     "arms_in": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 0.0,
+      "at_frame": null,
+      "limit": 0.5
+     },
+     "elbow_back": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 0.0,
+      "at_frame": null,
+      "limit": 10.0
+     },
+     "elbow_off": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 0.0,
+      "at_frame": null,
+      "limit": 45.0
+     },
+     "knee_back": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 0.0,
+      "at_frame": null,
+      "limit": 10.0
+     },
+     "wrist_swing": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 0.0,
+      "at_frame": null,
+      "limit": 75.0
+     },
+     "wrist_twist": {
+      "in_betweens_past": 20,
+      "frames_past": 5,
+      "worst": 110.19,
+      "at_frame": 11.0,
+      "limit": 80.0
+     },
+     "pinch": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 12.55,
+      "at_frame": 7.0,
+      "limit": 32.43
+     },
+     "wrist_comfort": {
+      "in_betweens_past": 7,
+      "frames_past": 2,
+      "worst": 20.79,
+      "at_frame": 11.0,
+      "limit": 15.0
+     }
+    },
+    "after": {
+     "arms_in": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 0.0,
+      "at_frame": null,
+      "limit": 0.5
+     },
+     "elbow_back": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 0.0,
+      "at_frame": null,
+      "limit": 10.0
+     },
+     "elbow_off": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 0.0,
+      "at_frame": null,
+      "limit": 45.0
+     },
+     "knee_back": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 0.0,
+      "at_frame": null,
+      "limit": 10.0
+     },
+     "wrist_swing": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 0.0,
+      "at_frame": null,
+      "limit": 75.0
+     },
+     "wrist_twist": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 76.1,
+      "at_frame": 11.0,
+      "limit": 80.0
+     },
+     "pinch": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 12.54,
+      "at_frame": 7.0,
+      "limit": 32.43
+     },
+     "wrist_comfort": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 11.62,
+      "at_frame": 12.0,
+      "limit": 15.0
+     }
+    }
+   },
+   "Stab3": {
+    "frames": 20,
+    "fps": 24.0,
+    "rounds": [
+     {
+      "frames": 10,
+      "measures": [
+       "arms_in",
+       "wrist_comfort",
+       "wrist_twist"
+      ],
+      "samples_past": 33
+     },
+     {
+      "frames": 11,
+      "measures": [
+       "arms_in",
+       "wrist_comfort"
+      ],
+      "samples_past": 29
+     },
+     {
+      "frames": 8,
+      "measures": [
+       "arms_in",
+       "wrist_comfort"
+      ],
+      "samples_past": 20
+     },
+     {
+      "frames": 10,
+      "measures": [
+       "arms_in",
+       "wrist_comfort"
+      ],
+      "samples_past": 27
+     },
+     {
+      "frames": 8,
+      "measures": [
+       "arms_in",
+       "wrist_comfort"
+      ],
+      "samples_past": 19
+     },
+     {
+      "frames": 8,
+      "measures": [
+       "arms_in",
+       "wrist_comfort"
+      ],
+      "samples_past": 20
+     },
+     {
+      "frames": 4,
+      "measures": [
+       "arms_in"
+      ],
+      "samples_past": 11
+     },
+     {
+      "frames": 0,
+      "measures": [],
+      "samples_past": 0
+     }
+    ],
+    "jump_after": [
+     19.0,
+     "lowerarm_l",
+     5
+    ],
+    "continuity": [
+     16,
+     15,
+     32,
+     36,
+     47,
+     18
+    ],
+    "moves": 150,
+    "floor_lift_cm": 0.0,
+    "lowest_cm": {
+     "before": -1.8,
+     "after": -1.8,
+     "worst_drop": 0.0
+    },
+    "seconds": 1635.0,
+    "before": {
+     "arms_in": {
+      "in_betweens_past": 10,
+      "frames_past": 4,
+      "worst": 3.38,
+      "at_frame": 4.0,
+      "limit": 0.5
+     },
+     "elbow_back": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 0.0,
+      "at_frame": null,
+      "limit": 10.0
+     },
+     "elbow_off": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 0.0,
+      "at_frame": null,
+      "limit": 45.0
+     },
+     "knee_back": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 0.0,
+      "at_frame": null,
+      "limit": 10.0
+     },
+     "wrist_swing": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 0.0,
+      "at_frame": null,
+      "limit": 75.0
+     },
+     "wrist_twist": {
+      "in_betweens_past": 8,
+      "frames_past": 2,
+      "worst": 85.51,
+      "at_frame": 12.0,
+      "limit": 80.0
+     },
+     "pinch": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 17.24,
+      "at_frame": 5.0,
+      "limit": 32.43
+     },
+     "wrist_comfort": {
+      "in_betweens_past": 8,
+      "frames_past": 1,
+      "worst": 21.38,
+      "at_frame": 9.8,
+      "limit": 15.0
+     }
+    },
+    "after": {
+     "arms_in": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 0.37,
+      "at_frame": 5.0,
+      "limit": 0.5
+     },
+     "elbow_back": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 0.0,
+      "at_frame": null,
+      "limit": 10.0
+     },
+     "elbow_off": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 0.0,
+      "at_frame": null,
+      "limit": 45.0
+     },
+     "knee_back": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 0.0,
+      "at_frame": null,
+      "limit": 10.0
+     },
+     "wrist_swing": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 0.0,
+      "at_frame": null,
+      "limit": 75.0
+     },
+     "wrist_twist": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 62.74,
+      "at_frame": 1.0,
+      "limit": 80.0
+     },
+     "pinch": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 20.04,
+      "at_frame": 7.0,
+      "limit": 32.43
+     },
+     "wrist_comfort": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 13.3,
+      "at_frame": 10.0,
+      "limit": 15.0
+     }
+    }
+   },
+   "Shoot": {
+    "frames": 24,
+    "fps": 24.0,
+    "rounds": [
+     {
+      "frames": 15,
+      "measures": [
+       "arms_in"
+      ],
+      "samples_past": 45
+     },
+     {
+      "frames": 16,
+      "measures": [
+       "arms_in",
+       "wrist_comfort",
+       "wrist_twist"
+      ],
+      "samples_past": 57
+     },
+     {
+      "frames": 14,
+      "measures": [
+       "arms_in",
+       "wrist_comfort"
+      ],
+      "samples_past": 41
+     },
+     {
+      "frames": 6,
+      "measures": [
+       "arms_in"
+      ],
+      "samples_past": 11
+     },
+     {
+      "frames": 7,
+      "measures": [
+       "arms_in",
+       "wrist_comfort"
+      ],
+      "samples_past": 13
+     },
+     {
+      "frames": 5,
+      "measures": [
+       "arms_in"
+      ],
+      "samples_past": 13
+     },
+     {
+      "frames": 5,
+      "measures": [
+       "arms_in"
+      ],
+      "samples_past": 16
+     },
+     {
+      "frames": 5,
+      "measures": [
+       "arms_in"
+      ],
+      "samples_past": 13
+     },
+     {
+      "frames": 7,
+      "measures": [
+       "arms_in"
+      ],
+      "samples_past": 19
+     }
+    ],
+    "jump_after": [
+     30.7,
+     "hand_l",
+     8
+    ],
+    "continuity": [
+     33,
+     63,
+     50,
+     38,
+     48,
+     24,
+     26,
+     18
+    ],
+    "moves": 195,
+    "floor_lift_cm": 0.0,
+    "lowest_cm": {
+     "before": -1.8,
+     "after": -1.8,
+     "worst_drop": 0.0
+    },
+    "seconds": 1121.0,
+    "before": {
+     "arms_in": {
+      "in_betweens_past": 36,
+      "frames_past": 9,
+      "worst": 4.37,
+      "at_frame": 5.8,
+      "limit": 0.5
+     },
+     "elbow_back": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 0.0,
+      "at_frame": null,
+      "limit": 10.0
+     },
+     "elbow_off": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 0.0,
+      "at_frame": null,
+      "limit": 45.0
+     },
+     "knee_back": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 0.0,
+      "at_frame": null,
+      "limit": 10.0
+     },
+     "wrist_swing": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 0.0,
+      "at_frame": null,
+      "limit": 75.0
+     },
+     "wrist_twist": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 77.64,
+      "at_frame": 10.0,
+      "limit": 80.0
+     },
+     "pinch": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 4.88,
+      "at_frame": 23.0,
+      "limit": 32.43
+     },
+     "wrist_comfort": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 8.32,
+      "at_frame": 9.0,
+      "limit": 15.0
+     }
+    },
+    "after": {
+     "arms_in": {
+      "in_betweens_past": 8,
+      "frames_past": 3,
+      "worst": 1.92,
+      "at_frame": 12.6,
+      "limit": 0.5
+     },
+     "elbow_back": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 0.0,
+      "at_frame": null,
+      "limit": 10.0
+     },
+     "elbow_off": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 0.0,
+      "at_frame": null,
+      "limit": 45.0
+     },
+     "knee_back": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 0.0,
+      "at_frame": null,
+      "limit": 10.0
+     },
+     "wrist_swing": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 0.0,
+      "at_frame": null,
+      "limit": 75.0
+     },
+     "wrist_twist": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 67.52,
+      "at_frame": 16.0,
+      "limit": 80.0
+     },
+     "pinch": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 4.88,
+      "at_frame": 23.0,
+      "limit": 32.43
+     },
+     "wrist_comfort": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 14.21,
+      "at_frame": 16.4,
+      "limit": 15.0
+     }
+    }
+   },
+   "RollF": {
+    "frames": 20,
+    "fps": 24.0,
+    "rounds": [
+     {
+      "frames": 0,
+      "measures": [],
+      "samples_past": 0
+     }
+    ],
+    "jump_after": [
+     0.0,
+     "",
+     -1
+    ],
+    "continuity": null,
+    "moves": 0,
+    "floor_lift_cm": 0.0,
+    "lowest_cm": {
+     "before": -25.7,
+     "after": -25.7,
+     "worst_drop": 0.0
+    },
+    "seconds": 41.0,
+    "before": {
+     "arms_in": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 0.0,
+      "at_frame": null,
+      "limit": 0.5
+     },
+     "elbow_back": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 0.0,
+      "at_frame": null,
+      "limit": 10.0
+     },
+     "elbow_off": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 0.0,
+      "at_frame": null,
+      "limit": 45.0
+     },
+     "knee_back": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 0.0,
+      "at_frame": null,
+      "limit": 10.0
+     },
+     "wrist_swing": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 0.0,
+      "at_frame": null,
+      "limit": 75.0
+     },
+     "wrist_twist": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 21.4,
+      "at_frame": 0.0,
+      "limit": 80.0
+     },
+     "pinch": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 4.88,
+      "at_frame": 0.0,
+      "limit": 32.43
+     },
+     "wrist_comfort": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 0.0,
+      "at_frame": null,
+      "limit": 15.0
+     }
+    },
+    "after": {
+     "arms_in": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 0.0,
+      "at_frame": null,
+      "limit": 0.5
+     },
+     "elbow_back": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 0.0,
+      "at_frame": null,
+      "limit": 10.0
+     },
+     "elbow_off": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 0.0,
+      "at_frame": null,
+      "limit": 45.0
+     },
+     "knee_back": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 0.0,
+      "at_frame": null,
+      "limit": 10.0
+     },
+     "wrist_swing": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 0.0,
+      "at_frame": null,
+      "limit": 75.0
+     },
+     "wrist_twist": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 21.4,
+      "at_frame": 0.0,
+      "limit": 80.0
+     },
+     "pinch": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 4.88,
+      "at_frame": 0.0,
+      "limit": 32.43
+     },
+     "wrist_comfort": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 0.0,
+      "at_frame": null,
+      "limit": 15.0
+     }
+    }
+   },
+   "RollB": {
+    "frames": 20,
+    "fps": 24.0,
+    "rounds": [
+     {
+      "frames": 0,
+      "measures": [],
+      "samples_past": 0
+     }
+    ],
+    "jump_after": [
+     0.0,
+     "",
+     -1
+    ],
+    "continuity": null,
+    "moves": 0,
+    "floor_lift_cm": 0.0,
+    "lowest_cm": {
+     "before": -25.7,
+     "after": -25.7,
+     "worst_drop": 0.0
+    },
+    "seconds": 41.0,
+    "before": {
+     "arms_in": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 0.0,
+      "at_frame": null,
+      "limit": 0.5
+     },
+     "elbow_back": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 0.0,
+      "at_frame": null,
+      "limit": 10.0
+     },
+     "elbow_off": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 0.0,
+      "at_frame": null,
+      "limit": 45.0
+     },
+     "knee_back": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 0.0,
+      "at_frame": null,
+      "limit": 10.0
+     },
+     "wrist_swing": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 0.0,
+      "at_frame": null,
+      "limit": 75.0
+     },
+     "wrist_twist": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 21.4,
+      "at_frame": 19.0,
+      "limit": 80.0
+     },
+     "pinch": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 4.88,
+      "at_frame": 19.0,
+      "limit": 32.43
+     },
+     "wrist_comfort": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 0.0,
+      "at_frame": null,
+      "limit": 15.0
+     }
+    },
+    "after": {
+     "arms_in": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 0.0,
+      "at_frame": null,
+      "limit": 0.5
+     },
+     "elbow_back": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 0.0,
+      "at_frame": null,
+      "limit": 10.0
+     },
+     "elbow_off": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 0.0,
+      "at_frame": null,
+      "limit": 45.0
+     },
+     "knee_back": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 0.0,
+      "at_frame": null,
+      "limit": 10.0
+     },
+     "wrist_swing": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 0.0,
+      "at_frame": null,
+      "limit": 75.0
+     },
+     "wrist_twist": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 21.4,
+      "at_frame": 19.0,
+      "limit": 80.0
+     },
+     "pinch": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 4.88,
+      "at_frame": 19.0,
+      "limit": 32.43
+     },
+     "wrist_comfort": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 0.0,
+      "at_frame": null,
+      "limit": 15.0
+     }
+    }
+   },
+   "W5_Bow": {
+    "frames": 29,
+    "fps": 24.0,
+    "rounds": [
+     {
+      "frames": 25,
+      "measures": [
+       "arms_in",
+       "string_in"
+      ],
+      "samples_past": 93
+     },
+     {
+      "frames": 16,
+      "measures": [
+       "arms_in",
+       "string_in"
+      ],
+      "samples_past": 30
+     },
+     {
+      "frames": 16,
+      "measures": [
+       "arms_in",
+       "string_in"
+      ],
+      "samples_past": 20
+     },
+     {
+      "frames": 11,
+      "measures": [
+       "arms_in",
+       "string_in"
+      ],
+      "samples_past": 13
+     },
+     {
+      "frames": 9,
+      "measures": [
+       "arms_in",
+       "string_in"
+      ],
+      "samples_past": 9
+     },
+     {
+      "frames": 10,
+      "measures": [
+       "arms_in",
+       "string_in"
+      ],
+      "samples_past": 11
+     },
+     {
+      "frames": 7,
+      "measures": [
+       "arms_in",
+       "string_in"
+      ],
+      "samples_past": 6
+     },
+     {
+      "frames": 8,
+      "measures": [
+       "arms_in",
+       "string_in"
+      ],
+      "samples_past": 8
+     },
+     {
+      "frames": 9,
+      "measures": [
+       "arms_in",
+       "string_in"
+      ],
+      "samples_past": 9
+     }
+    ],
+    "jump_after": [
+     21.1,
+     "upperarm_r",
+     18
+    ],
+    "continuity": [
+     20,
+     59,
+     49,
+     29,
+     11,
+     24,
+     22,
+     22
+    ],
+    "moves": 148,
+    "floor_lift_cm": 0.0,
+    "lowest_cm": {
+     "before": -2.1,
+     "after": -2.1,
+     "worst_drop": 0.0
+    },
+    "seconds": 1447.0,
+    "before": {
+     "arms_in": {
+      "in_betweens_past": 60,
+      "frames_past": 15,
+      "worst": 7.56,
+      "at_frame": 19.6,
+      "limit": 0.5
+     },
+     "elbow_back": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 0.0,
+      "at_frame": null,
+      "limit": 10.0
+     },
+     "elbow_off": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 0.0,
+      "at_frame": null,
+      "limit": 45.0
+     },
+     "knee_back": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 0.0,
+      "at_frame": null,
+      "limit": 10.0
+     },
+     "wrist_swing": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 0.0,
+      "at_frame": null,
+      "limit": 75.0
+     },
+     "wrist_twist": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 59.04,
+      "at_frame": 7.0,
+      "limit": 80.0
+     },
+     "pinch": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 14.36,
+      "at_frame": 0.0,
+      "limit": 32.43
+     },
+     "wrist_comfort": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 3.34,
+      "at_frame": 16.0,
+      "limit": 15.0
+     },
+     "string_in": {
+      "in_betweens_past": 17,
+      "frames_past": 5,
+      "worst": 5.4,
+      "at_frame": 26.2,
+      "limit": 0.5
+     }
+    },
+    "after": {
+     "arms_in": {
+      "in_betweens_past": 3,
+      "frames_past": 2,
+      "worst": 3.29,
+      "at_frame": 14.4,
+      "limit": 0.5
+     },
+     "elbow_back": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 0.0,
+      "at_frame": null,
+      "limit": 10.0
+     },
+     "elbow_off": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 0.0,
+      "at_frame": null,
+      "limit": 45.0
+     },
+     "knee_back": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 0.0,
+      "at_frame": null,
+      "limit": 10.0
+     },
+     "wrist_swing": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 0.0,
+      "at_frame": null,
+      "limit": 75.0
+     },
+     "wrist_twist": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 62.57,
+      "at_frame": 13.0,
+      "limit": 80.0
+     },
+     "pinch": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 14.42,
+      "at_frame": 0.0,
+      "limit": 32.43
+     },
+     "wrist_comfort": {
+      "in_betweens_past": 0,
+      "frames_past": 0,
+      "worst": 9.93,
+      "at_frame": 19.0,
+      "limit": 15.0
+     },
+     "string_in": {
+      "in_betweens_past": 1,
+      "frames_past": 0,
+      "worst": 5.3,
+      "at_frame": 1.4,
+      "limit": 0.5
+     }
+    }
+   }
+  }
+ }
+}

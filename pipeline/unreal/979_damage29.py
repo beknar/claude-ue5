@@ -807,23 +807,42 @@ def w854():
     return ns
 
 
-def blunt_frame(ns, P, share):
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "blender_numpy"))
+import blunt_profile30 as BP30                                 # noqa: E402
+_P30 = os.path.join(SA, "list30", "blunt_profile30.json")
+PROFILE30 = json.load(open(_P30, encoding="utf-8")) if os.path.exists(_P30) else {}
+
+
+def blunt_frame(ns, P, share, mesh_name=None):
     """a blunt weapon's frame as 854's are read (its mesh's space, cm): the long axis the vertices' principal one; the head the end
-    wider over its last 10 cm; the origin where the hand closes, `share` of the length up from the other end (the butt), on the handle's
+    beyond the handle's run (PR 9 of list 30: blunt_profile30.py); the origin where the hand closes, `share` of the length up from the other end (the butt), on the handle's
     middle line there; x toward the head, y the head's spread across the axis (a hammer's face to its back), z square to both. Also the
     handle's two sizes across at the hand (792's rule: a handle is under 7.5 cm and not flat)"""
     c, (a, b, z) = ns["pca"](P)
     dot, sub, add, mul, norm, cross = ns["dot"], ns["sub"], ns["add"], ns["mul"], ns["norm"], ns["cross"]
     t = [dot(sub(q, c), a) for q in P]; t0, t1 = min(t), max(t)
-    def width(lo, hi):
-        Q = [q for q, tt in zip(P, t) if lo <= tt <= hi]
-        if len(Q) < 2: return 0.0
-        return max(max(dot(sub(q, c), b) for q in Q) - min(dot(sub(q, c), b) for q in Q), max(dot(sub(q, c), z) for q in Q) - min(dot(sub(q, c), z) for q in Q))
-    head_hi = width(t1 - 10.0, t1) >= width(t0, t0 + 10.0)
+    # (the list of 2026-12-19, PR 9: the head by the profile along the axis (blender_numpy/blunt_profile30.py, shared with the offline
+    # measure): the handle the longest run of slices under 7.5 cm, the head the end beyond it. The old rule (the end wider over its
+    # last 10 cm) took the Troll's Maul's pommel for its head and she held it by the head. A mesh the rule cannot read, or a haft
+    # thicker than 7.5 cm at the hand, stops the stage unless SourceArt/list30/blunt_profile30.json's overrides name it)
+    ov = (PROFILE30.get("overrides") or {}).get(mesh_name, {}) if mesh_name else {}
+    pr = BP30.profile(P, c, (a, b, z), share, ov.get("head"))
+    if "head_hi" not in pr: raise RuntimeError(f"979 blunt: {mesh_name}: {pr.get('why')}; give it an override in blunt_profile30.json")
+    allow = float(ov.get("handle_max_cm", BP30.HANDLE_CM))
+    if pr.get("grip_width_cm") is None or pr["grip_width_cm"] >= allow:
+        raise RuntimeError(f"979 blunt: {mesh_name}: the handle at the hand {pr.get('grip_width_cm')} cm (over {allow}); its slices {pr['slices']}")
+    head_hi = pr["head_hi"]
     X = a if head_hi else mul(a, -1.0)
     L = t1 - t0
-    tg = t0 + share * L if head_hi else t1 - share * L
-    near = [q for q, tt in zip(P, t) if abs(tt - tg) < 2.0] or P
+    tg = pr["grip_t"]
+    # (the haft's middle line and sizes from its own vertices: a haft's long faces leave slices with none, so the window round the hand
+    # grows within the handle's run until it holds a ring; all of P's mean put the maul's origin toward its head)
+    rlo, rhi = t0 + pr["handle_cm"][0], t0 + pr["handle_cm"][1]; win = 2.0; near = []
+    while win <= 64.0:
+        near = [q for q, tt in zip(P, t) if abs(tt - tg) < win and rlo - 0.5 <= tt <= rhi + 0.5]
+        if len(near) >= 6: break
+        win *= 2.0
+    near = near or P
     ctr = ns["mean"](near)
     origin = add(c, add(mul(a, tg), add(mul(b, dot(sub(ctr, c), b)), mul(z, dot(sub(ctr, c), z)))))
     sizes = [max(dot(sub(q, c), b) for q in near) - min(dot(sub(q, c), b) for q in near), max(dot(sub(q, c), z) for q in near) - min(dot(sub(q, c), z) for q in near)]
@@ -831,7 +850,8 @@ def blunt_frame(ns, P, share):
     Hc = [sub(h, mul(a, dot(h, a))) for h in H]
     _, (hb, _, _) = ns["pca"]([tuple(h) for h in Hc]) if len(Hc) >= 3 else (None, (b, None, None))
     Y = norm(sub(hb, mul(X, dot(hb, X)))); Z = norm(cross(X, Y)); Y = norm(cross(Z, X))
-    return {"origin": origin, "x": X, "y": Y, "z": Z, "length": L, "handle_size": sizes, "grip_share": share}
+    return {"origin": origin, "x": X, "y": Y, "z": Z, "length": L, "handle_size": sizes, "grip_share": pr["grip_from_butt"],
+            "head30": pr.get("head_from"), "handle_run30": pr.get("handle_cm")}
 
 
 def handle_at(ns, P, origin, X):
@@ -905,13 +925,14 @@ def blunt_assets(B, rows):
             mesh = unreal.load_asset(path)
             if not isinstance(mesh, unreal.StaticMesh): missing.append(f"{w['name']}: {path} not a static mesh"); continue
             P = ns["verts"](mesh)
-            fr = blunt_frame(ns, P, float(B["grip_share"][w["type"]]))
+            fr = blunt_frame(ns, P, float(B["grip_share"][w["type"]]), path.rsplit("/", 1)[-1])
         rec = {"mesh": path, "verts": len(P), "kind": "blunt", "type": w["type"]}
         for kk, v in fr.items(): rec[kk] = rnd(v)
         frames["weapons"][k] = rec; out[w["name"]] = (mesh, rec)
         hs = rec.get("handle_size") or [0, 0]
         REPORT.append(f"979 blunt frame {w['name']:26s} {w['type']:6s} {len(P):6d} verts, {rec['length']:.0f} cm | origin {rnd(list(fr['origin']))} x {rnd(list(fr['x']))} "
-                      f"y {rnd(list(fr['y']))} | the handle at the hand {hs[0]:.1f} x {hs[1]:.1f} cm" + (" (NOT a handle by 792's rule)" if max(hs) >= 7.5 else ""))
+                      f"y {rnd(list(fr['y']))} | the handle at the hand {hs[0]:.1f} x {hs[1]:.1f} cm" + (" (NOT a handle by 792's rule)" if max(hs) >= 7.5 else "")
+                      + (f" | head by {rec.get('head30')}, run {rec.get('handle_run30')} cm, grip {rec.get('grip_share')} up" if rec.get('head30') else ""))
     json.dump(frames, open(FRAMES_PATH, "w", encoding="utf-8"), indent=1)
     return out, missing
 

@@ -178,3 +178,7 @@ claude_ue5/SourceArt/list29/blunt29_clips/
 # by rdc_sound_prep.py from SourceArt/list29/peaks29_sounds.json (the list of 2026-12-17, PR 12)
 claude_ue5/SourceArt/list29/eagle29/
 claude_ue5/SourceArt/list29/audio_peaks29/
+# the list of 2026-12-19, PRs 11 and 12: the bow's and crossbow's clips built again (weapon5_clips.py through tripo_build.py) and the
+# Rogue's and the Martial Artist's carried clips solved again (anim30_fix.py's GLB pass, then tripo_build.py): FBX, GLB, textures, build.json
+claude_ue5/SourceArt/list30/w5_30/
+claude_ue5/SourceArt/list30/rogue30/

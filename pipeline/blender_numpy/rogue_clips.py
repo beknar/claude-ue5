@@ -148,7 +148,10 @@ def tuck(ctx):
     sp["neck_01"] = [("rot", LEAN, 28)]; sp["head"] = [("rot", LEAN, 18)]
     for s in "lr":
         sp[f"thigh_{s}"] = [("toward", F, 118.0)]
-        sp[f"calf_{s}"] = [("toward", -F, 140.0)]
+        # (the calf folded down and back from the thigh: turned toward -U, past it. "toward -F" turns the calf from the thigh's way,
+        # and with the thigh raised past level the shorter way to her back is over the top: the knee bent 138 degrees backward in
+        # every frame of the roll (the list of 2026-12-19's audit, knee_back 137.8))
+        sp[f"calf_{s}"] = [("toward", -U, 140.0)]
         sp[f"foot_{s}"] = [("toward", -U, 40.0)]
     sp.update(hold("r", D("r", 0.25, 0.75, -0.6), D("r", -0.15, 0.2, -1.0), D("r", -0.1, -0.2, -1.0), D("r", 0.0, -0.6, -0.8)))
     sp.update(hold("l", D("l", 0.25, 0.75, -0.6), D("l", -0.15, 0.2, -1.0), D("l", -0.1, -0.2, -1.0), D("l", 0.0, -0.6, -0.8)))
