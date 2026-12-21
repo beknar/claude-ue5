@@ -275,6 +275,14 @@ def wl_retarget():
     """the pack's three attacks and the Warrior's two-handed slash onto the Warlock (hero_rigs' retarget, her rig)"""
     import hero_rigs
     importlib.reload(hero_rigs)
+    # (made once: the retarget deletes its clips before making them again, and after a first run every map's Warlock weapons
+    # point at them, the last map open with them loaded (PR #318's review). `981 warlock,rebuild` retargets them again)
+    made = [f"{WL_ANIMS}/DarkCaster/{p.rsplit('/', 1)[-1]}_DarkCaster" for p in WL_ATTACKS + [WL_SLASH2H]]
+    if "rebuild" not in sys.argv[1].split(",") and all(EAL.does_asset_exist(p) for p in made):
+        got = [unreal.load_asset(p) for p in made]
+        assert all(got), ("981 warlock: the kept clips", made)
+        print("981 warlock: the retargeted clips kept (rebuild to make them again)")
+        return got[:3], got[3]
     w3 = unreal.load_asset("/Game/JRPG/Character/SK_JRPG_Warrior3")
     assert w3 and EAL.does_asset_exist(WL_SLASH2H) and all(EAL.does_asset_exist(p) for p in WL_ATTACKS), "981 warlock: Warrior3, her slash and her sword's three"
     a = hero_rigs.retarget_onto_heroes(w3, WL_ATTACKS, WL_RIGS, WL_ANIMS, "Sword30", "981 warlock", only=["Warlock"])
@@ -295,8 +303,10 @@ def wl_map(one, two, grip_new):
         ri = next((i for i, h in enumerate(heroes) if str(h.get_editor_property("name")) == "Warrior"), None)
         if wi is None or ri is None: return "no Warlock or Warrior: left"
         def is_old(wd):
+            # (any of her old slashes among its attacks, as the test reads it: a weapon mixing them with another clip would have been
+            # left on them, passed the read back and failed 868's data_none_old; PR #318's review)
             at = wd.get_editor_property("attacks")
-            return bool(at) and all(x and x.get_path_name().startswith(WL_OLD) for x in at)
+            return any(x and x.get_path_name().startswith(WL_OLD) for x in at)
         def times(wd): return ([float(x) for x in wd.get_editor_property("attack_starts")], [float(x) for x in wd.get_editor_property("attack_ends")],
                                [float(x) for x in wd.get_editor_property("hit_times")])
         wr = heroes[ri]

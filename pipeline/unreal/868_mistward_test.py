@@ -13149,20 +13149,25 @@ def step_warlock30():
         if wl and wr:
             D["old_left"] = sum(1 for p_ in ("weapons", "locked_weapons", "later_weapons") for wd in wl.get_editor_property(p_) if old(wd))
             D["old_left"] += sum(1 for wd in g.get_editor_property("weapons") if old(wd))
+            # (the two-handed swords are found as 981 finds them: the items whose Warrior's fit plays her one two-handed slash, not by
+            # a name; an item with no Warrior's fit is given the one-handed clips by the stage and is not asked here. None found fails:
+            # an empty set would pass without testing anything (PR #318's review))
             fits_old = 0; two = {}
             for it in g.get_editor_property("items"):
+                wf = {str(f.hero): f for f in it.weapon_fits}
                 for f in it.weapon_fits:
-                    if str(f.hero) != "Warlock": continue
-                    if old(f.weapon): fits_old += 1
-                    if "Plate Knight" in str(it.name): two[str(it.name)] = [a.get_name() for a in f.weapon.attacks]
-            D["fits_old_left"] = fits_old; D["plate_knight"] = two
+                    if str(f.hero) == "Warlock" and old(f.weapon): fits_old += 1
+                rf, lf = wf.get("Warrior"), wf.get("Warlock")
+                if rf and lf and len(rf.weapon.attacks) == 1 and rf.weapon.attacks[0] and rf.weapon.attacks[0].get_name() == "AS_Warrior3_Slash":
+                    two[str(it.name)] = [a.get_name() for a in lf.weapon.attacks if a]
+            D["fits_old_left"] = fits_old; D["two_handed"] = two
             ws = next((x for x in wl.get_editor_property("weapons") if str(x.name) == "Sword"), None)
             rs = next((x for x in wr.get_editor_property("weapons") if any("Attack_01" in (a.get_name() if a else "") for a in x.attacks)), None)
             D["sword"] = [a.get_path_name() for a in ws.attacks] if ws else None
             D["sword_new"] = bool(ws) and len(ws.attacks) == 3 and all(a.get_path_name().startswith(WL30_NEW) for a in ws.attacks)
             D["hit_times"] = [[round(float(x), 3) for x in ws.hit_times] if ws else None, [round(float(x), 3) for x in rs.hit_times] if rs else None]
             D["hit_times_same"] = bool(ws and rs) and D["hit_times"][0] == D["hit_times"][1]
-            D["two_handed_ok"] = all(len(v) == 1 and v[0].startswith("AS_Warrior3_Slash") for v in two.values())
+            D["two_handed_ok"] = bool(two) and all(len(v) == 1 and v[0].startswith("AS_Warrior3_Slash") for v in two.values())
         for hero in ("Warrior", "Warlock"):
             H = res["heroes"].setdefault(hero, {"swings": []})
             try: c = yield from restart(hero)
@@ -13223,7 +13228,8 @@ def step_warlock30():
                     bt = body.get_socket_transform("hand_r", unreal.RelativeTransformSpace.RTS_WORLD)
                     pw = bt.transform_location(palm_local); d = pw - o; sw["palm_r"] = max(sw["palm_r"], round((d - x * d.dot(x)).length(), 2))
                     pl = at.inverse_transform_location(pw)
-                    if prevp is not None and pos > prevp[0] and pos >= b_in:
+                    # (both blends left out, as the reach is: a whip in the blend out mixes the next pose; PR #318's review)
+                    if prevp is not None and pos > prevp[0] and b_in <= pos <= m_.get_play_length() - b_out:
                         v_ = (pl - prevp[1]).length() / max(1e-3, pos - prevp[0]) / arm_len
                         if v_ > sw["fast"][0]: sw["fast"] = [round(v_, 2), round(pos, 3)]
                     prevp = (pos, pl)
