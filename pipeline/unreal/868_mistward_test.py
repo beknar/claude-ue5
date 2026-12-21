@@ -13113,6 +13113,178 @@ def step_bluntclips29():
 STEPS.update({"bluntclips29": step_bluntclips29})
 
 
+WL30_OLD = "/Game/JRPG/DarkCasterAnims/AS_DarkCaster_Slash"
+WL30_NEW = "/Game/RandomDungeon/List30/Anims/DarkCaster/"
+WL30_SLOW = 0.05         # (the game's time while she swings: every clip read densely whatever its play rate. At 0.3 a tick moved
+#                           the Warrior's clip 0.018 of its position and Attack_01's palm, fastest where it reaches farthest (24 arm
+#                           lengths a second of the clip), went a third of her arm between reads: its reach read 0.70 to 0.83 run to run)
+WL30_BLEND = 0.12        # (the clip's first seconds left out of the fastest move: the blend in from the pose before)
+WL30_BLEND_IN_S, WL30_BLEND_OUT_S = 0.1, 0.18   # (the attack montages' blends in game seconds, RDCombat.cpp's PlaySlotAnimationAsDynamicMontage: in the clip's position they are times its play rate, 0.18 of the clip for the Warrior's dagger at 1.76)
+
+
+def step_warlock30():
+    """the list of 2026-12-19, PR 13 (981 warlock): the Warlock swings the Warrior's own sword slashes. On the map played:
+    - data: none of her weapons (start, locked, later, the level's, the items' fits) on her old slashes (AS_DarkCaster_Slash*); her Sword
+      on the three retargeted clips (List30/Anims/DarkCaster) with the Warrior's Sword's hit times; a two-handed fit (the Plate Knight's
+      Sword) on the Warrior's two-handed slash where the Warrior has one;
+    - play: the Warrior, then the Warlock, draws her Sword and swings three times (start_attack_with); every tick of each clip, the
+      blade's tip (the mesh's frame in weapon_frames.json: the origin plus the blade along x) in her frame: its reach forward of her and
+      the montage position of its fastest move; her right palm within 3 cm of the blade's line;
+    - each of her three clips played, each one's reach (her palm forward of her shoulder over her arm's length) within 10 % of the
+      Warrior's same clip and its fastest move (her palm's, over her arm's length, after the first 0.12 s of blend in) within 10 % of
+      the clip's length of the Warrior's; the game's time at 0.3 while they swing, so both are read densely whatever the weapon's
+      play rate (the blade's tip's fastest move is kept beside it);
+    - pictures at each clip's hit time from her side (time held at 0.02): mw_<TAG>_warlock30_<hero>_<n>_side.
+    Put back in a finally: the time dilation 1, quiet off"""
+    res = {"heroes": {}, "data": {}}; APE = unreal.AnimPoseExtensions; SP = unreal.AnimPoseSpaces.WORLD
+    frames = json.load(open(os.path.join(SA, "random_dungeon_magic5", "weapon_frames.json"), encoding="utf-8"))["weapons"]
+    by_mesh = {v["mesh"]: v for v in frames.values()}
+    def widx(g, n): return next((k for k, d in enumerate(g.get_editor_property("weapons")) if str(d.name) == n), -1)
+    def old(wd): return any(a and a.get_path_name().startswith(WL30_OLD) for a in wd.attacks)
+    try:
+        g = G["gen"]; D = res["data"]
+        hs = {str(h.name): h for h in g.get_editor_property("heroes")}
+        wl, wr = hs.get("Warlock"), hs.get("Warrior")
+        D["heroes"] = bool(wl and wr)
+        if wl and wr:
+            D["old_left"] = sum(1 for p_ in ("weapons", "locked_weapons", "later_weapons") for wd in wl.get_editor_property(p_) if old(wd))
+            D["old_left"] += sum(1 for wd in g.get_editor_property("weapons") if old(wd))
+            # (the two-handed swords are found as 981 finds them: the items whose Warrior's fit plays her one two-handed slash, not by
+            # a name; an item with no Warrior's fit is given the one-handed clips by the stage and is not asked here. None found fails:
+            # an empty set would pass without testing anything (PR #318's review))
+            fits_old = 0; two = {}
+            for it in g.get_editor_property("items"):
+                wf = {str(f.hero): f for f in it.weapon_fits}
+                for f in it.weapon_fits:
+                    if str(f.hero) == "Warlock" and old(f.weapon): fits_old += 1
+                rf, lf = wf.get("Warrior"), wf.get("Warlock")
+                if rf and lf and len(rf.weapon.attacks) == 1 and rf.weapon.attacks[0] and rf.weapon.attacks[0].get_name() == "AS_Warrior3_Slash":
+                    two[str(it.name)] = [a.get_name() for a in lf.weapon.attacks if a]
+            D["fits_old_left"] = fits_old; D["two_handed"] = two
+            ws = next((x for x in wl.get_editor_property("weapons") if str(x.name) == "Sword"), None)
+            rs = next((x for x in wr.get_editor_property("weapons") if any("Attack_01" in (a.get_name() if a else "") for a in x.attacks)), None)
+            D["sword"] = [a.get_path_name() for a in ws.attacks] if ws else None
+            D["sword_new"] = bool(ws) and len(ws.attacks) == 3 and all(a.get_path_name().startswith(WL30_NEW) for a in ws.attacks)
+            D["hit_times"] = [[round(float(x), 3) for x in ws.hit_times] if ws else None, [round(float(x), 3) for x in rs.hit_times] if rs else None]
+            D["hit_times_same"] = bool(ws and rs) and D["hit_times"][0] == D["hit_times"][1]
+            D["two_handed_ok"] = bool(two) and all(len(v) == 1 and v[0].startswith("AS_Warrior3_Slash") for v in two.values())
+        for hero in ("Warrior", "Warlock"):
+            H = res["heroes"].setdefault(hero, {"swings": []})
+            try: c = yield from restart(hero)
+            except Exception as e_: H["error"] = f"restart: {e_}"; continue
+            g = G["gen"]; quiet(True)
+            if str(g.get_editor_property("current_hero")) != hero: H["error"] = "not on the map"; continue
+            body = G["pawn"].get_editor_property("mesh"); ai = body.get_anim_instance()
+            skel = body.get_editor_property("skeletal_mesh_asset").get_editor_property("skeleton"); ref = APE.get_reference_pose(skel)
+            h_ = APE.get_bone_pose(ref, "hand_r", SP); lo = APE.get_bone_pose(ref, "lowerarm_r", SP)
+            palm_local = h_.inverse_transform_location(h_.translation + (h_.translation - lo.translation).normal() * 6.5 + V(0, 0, -2.5))
+            up_ = APE.get_bone_pose(ref, "upperarm_r", SP)
+            arm_len = (lo.translation - up_.translation).length() + (h_.translation - lo.translation).length() + 6.5
+            H["arm_len_cm"] = round(arm_len, 1)
+            # (her sword is the weapon on the Warrior's Attack_01 clips: the Warrior's is named "Dagger" in the castle, the Warlock's
+            # "Sword")
+            wi = next((k for k, d in enumerate(g.get_editor_property("weapons")) if any(a and "Attack_01" in a.get_name() for a in d.attacks)), -1)
+            if wi < 0: H["error"] = "no weapon on the Attack_01 clips"; continue
+            H["weapon"] = str(g.get_editor_property("weapons")[wi].name)
+            wd = g.get_editor_property("weapons")[wi]; atk = list(wd.attacks); hits = [float(x) for x in wd.hit_times]
+            H["attacks"] = [a.get_name() for a in atk]
+            lens = {round(a.get_play_length(), 2): k for k, a in enumerate(atk)}
+            c.select_weapon(wi); yield from rwait(0.8)
+            wm = c.get_weapon_mesh(); fr = by_mesh.get(wm.get_editor_property("static_mesh").get_path_name().split(".")[0]) if wm else None
+            if not fr: H["error"] = "no drawn mesh or no frame for it"; continue
+            H["mesh"] = fr["mesh"]; reach_len = fr["blade_len"] + fr["grip_from_guard"]
+            for k in range(4):
+                # (a fourth swing: the first blends in from the draw and from wherever the step before left her (clip 0's reach read 0.83
+                # and then 0.70 for the Warrior, 0.86 and then 0.90 for the Warlock, a30v / a30w, the other clips the same to the third
+                # decimal); it is recorded as the warm up and left out, clip 0 read again from the swing before it)
+                # (the game slowed to 0.3 while she swings, so each clip is read every 0.02 s or so of its time whatever its play rate:
+                # the Warrior's dagger plays the clips 1.5 times as fast as the Warlock's sword (1.76 and 1.15), and at 0.08 s a tick her swing's peaks
+                # fell between reads; the fastest move is her palm's, not the blade's tip, and not in the blend in (the first 0.12 s):
+                # the sword's 1 m tip whipped 1608 cm/s as Attack 03 blended in from the swing before, the dagger's 17 cm did not)
+                GS.set_global_time_dilation(G["w"], WL30_SLOW)
+                sw = {"reach": 0.0, "palm_reach": 0.0, "palm_reach_at": None, "palm_reach_all": 0.0, "fast": [0.0, None], "tip_fast": [0.0, None], "palm_r": 0.0, "ticks": 0}
+                t0 = time.time(); c.start_attack_with(wi); clip = None; mt = None; prev = None; prevp = None; shot_done = False
+                while time.time() - t0 < 6.0 / WL30_SLOW:
+                    yield
+                    m_ = ai.get_current_active_montage() if ai else None
+                    if m_ is None:
+                        if mt is not None and not c.is_attacking(): break
+                        continue
+                    mt = m_
+                    if clip is None:
+                        L_ = m_.get_play_length(); near = min(lens, key=lambda l_: abs(l_ - L_))
+                        clip = lens[near] if abs(near - L_) < 0.03 else None
+                    pos = ai.montage_get_position(m_)
+                    rate_ = abs(ai.montage_get_play_rate(m_)) or 1.0; b_in = max(WL30_BLEND, WL30_BLEND_IN_S * rate_); b_out = WL30_BLEND_OUT_S * rate_
+                    sw["rate"] = round(rate_, 3)
+                    at = G["pawn"].get_actor_transform()
+                    wt = wm.get_world_transform(); o = wt.transform_location(V(*fr["origin"])); x = wt.transform_direction(V(*fr["x"])).normal()
+                    tip = at.inverse_transform_location(o + x * reach_len)
+                    sw["reach"] = max(sw["reach"], round(tip.x, 1))
+                    if prev is not None and pos > prev[0]:
+                        v_ = (tip - prev[1]).length() / max(1e-3, pos - prev[0])
+                        if v_ > sw["tip_fast"][0]: sw["tip_fast"] = [round(v_, 1), round(pos, 3)]
+                    prev = (pos, tip)
+                    bt = body.get_socket_transform("hand_r", unreal.RelativeTransformSpace.RTS_WORLD)
+                    pw = bt.transform_location(palm_local); d = pw - o; sw["palm_r"] = max(sw["palm_r"], round((d - x * d.dot(x)).length(), 2))
+                    pl = at.inverse_transform_location(pw)
+                    # (both blends left out, as the reach is: a whip in the blend out mixes the next pose; PR #318's review)
+                    if prevp is not None and pos > prevp[0] and b_in <= pos <= m_.get_play_length() - b_out:
+                        v_ = (pl - prevp[1]).length() / max(1e-3, pos - prevp[0]) / arm_len
+                        if v_ > sw["fast"][0]: sw["fast"] = [round(v_, 2), round(pos, 3)]
+                    prevp = (pos, pl)
+                    sh = at.inverse_transform_location(body.get_socket_location("upperarm_r"))
+                    pr_ = round((at.inverse_transform_location(pw).x - sh.x) / arm_len, 3); sw["palm_reach_all"] = max(sw["palm_reach_all"], pr_)
+                    # (the reach read between the montage's blend in and its blend out: Attack_01's farthest falls in a blend, which mixes
+                    # the pose before or after it, and read over the whole swing it was 0.70 to 0.90 run to run, the other clips the same
+                    # to the third decimal)
+                    if b_in <= pos <= m_.get_play_length() - b_out and pr_ > sw["palm_reach"]:
+                        sw["palm_reach"] = pr_; sw["palm_reach_at"] = round(pos, 3)
+                    sw["ticks"] += 1
+                    if clip is not None and clip < len(hits) and not shot_done and pos >= hits[clip]:
+                        GS.set_global_time_dilation(G["w"], 0.02); yw = G["pawn"].get_actor_rotation().yaw
+                        G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-8, yaw=yw + 90.0)); yield from rwait(0.6)
+                        shot(f"warlock30_{hero}_{clip}_side", "1280x720"); yield from rwait(0.7)
+                        G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-12, yaw=yw))
+                        GS.set_global_time_dilation(G["w"], WL30_SLOW); shot_done = True; prev = None; prevp = None
+                GS.set_global_time_dilation(G["w"], 1.0)
+                sw["clip"] = clip; sw["warmup"] = k == 0; sw["played"] = mt is not None; sw["length"] = round(atk[clip].get_play_length(), 3) if clip is not None else None
+                H["swings"].append(sw); yield from rwait(0.4)
+            quiet(False)
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-700:]
+    finally:
+        try: GS.set_global_time_dilation(G["w"], 1.0)
+        except Exception: pass
+        quiet(False)
+    D = res["data"]
+    def by_clip(h): return {s_["clip"]: s_ for s_ in res["heroes"].get(h, {}).get("swings", []) if s_.get("clip") is not None and not s_.get("warmup")}
+    a, b = by_clip("Warrior"), by_clip("Warlock"); cmp = {}
+    for k in range(3):
+        if k in a and k in b:
+            # (the reach compared by her palm forward of her shoulder as a share of her arm's length: the two swords' meshes differ
+            # (the tip's reach is kept beside it) and the Warlock's arms are longer (860))
+            ra, rb = a[k]["palm_reach"], b[k]["palm_reach"]; L = b[k]["length"] or 1.0
+            fa, fb = a[k]["fast"][1], b[k]["fast"][1]
+            cmp[k] = {"palm_reach": [ra, rb], "reach_ratio": round(rb / ra, 3) if ra > 0 else None, "tip_reach": [a[k]["reach"], b[k]["reach"]], "fast": [fa, fb],
+                      "tip_fast": [a[k].get("tip_fast", [0, None])[1], b[k].get("tip_fast", [0, None])[1]], "ticks": [a[k]["ticks"], b[k]["ticks"]],
+                      "fast_off_share": round(abs(fa - fb) / L, 3) if fa is not None and fb is not None else None}
+    res["compare"] = cmp
+    conds = {"no_error": "error" not in res and not any(v.get("error") for v in res["heroes"].values()),
+             "data_none_old": D.get("old_left") == 0 and D.get("fits_old_left") == 0, "data_sword_new": D.get("sword_new") is True,
+             "data_hit_times": D.get("hit_times_same") is True, "data_two_handed": D.get("two_handed_ok") is True,
+             "warlock_three_clips": sorted(b) == [0, 1, 2] and all(s_["played"] and s_["ticks"] > 3 for s_ in b.values()),
+             "warlock_palm": bool(b) and max(s_["palm_r"] for s_ in b.values()) <= 3.0,
+             "reach_10pc": len(cmp) == 3 and all(v["reach_ratio"] is not None and abs(v["reach_ratio"] - 1.0) <= 0.10 for v in cmp.values()),
+             "timing_10pc": len(cmp) == 3 and all(v["fast_off_share"] is not None and v["fast_off_share"] <= 0.10 for v in cmp.values())}
+    res["failed"] = [k for k, v in conds.items() if v is not True]
+    step_result("warlock30", not res["failed"], **res)
+
+
+STEPS.update({"warlock30": step_warlock30})
+
+
 # ======================================================================================== the list of 2026-12-17, PR 15: resistances
 R29_TYPES = ["Slash", "Pierce", "Blunt", "Fire", "Cold", "Lightning", "Wind", "Shadow", "Necrotic", "Radiant", "Force", "Psychic"]
 R29_PHYS = ["Slash", "Pierce", "Blunt"]

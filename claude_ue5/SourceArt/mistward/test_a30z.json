@@ -1,0 +1,343 @@
+{
+ "tag": "a30z",
+ "plan": [
+  "warlock30"
+ ],
+ "level": "mistward_castle",
+ "steps": [
+  {
+   "step": "warlock30",
+   "ok": false,
+   "heroes": {
+    "Warrior": {
+     "swings": [
+      {
+       "reach": 75.2,
+       "palm_reach": 0.852,
+       "palm_reach_at": 0.541,
+       "palm_reach_all": 0.852,
+       "fast": [
+        24.09,
+        0.492
+       ],
+       "tip_fast": [
+        1297.0,
+        0.492
+       ],
+       "palm_r": 3.19,
+       "ticks": 371,
+       "rate": 1.755,
+       "clip": 0,
+       "warmup": true,
+       "played": true,
+       "length": 1.367
+      },
+      {
+       "reach": 47.8,
+       "palm_reach": 0.483,
+       "palm_reach_at": 0.789,
+       "palm_reach_all": 0.483,
+       "fast": [
+        12.37,
+        0.459
+       ],
+       "tip_fast": [
+        934.6,
+        0.456
+       ],
+       "palm_r": 3.19,
+       "ticks": 376,
+       "rate": 1.755,
+       "clip": 1,
+       "warmup": false,
+       "played": true,
+       "length": 1.333
+      },
+      {
+       "reach": 91.0,
+       "palm_reach": 0.974,
+       "palm_reach_at": 0.62,
+       "palm_reach_all": 0.974,
+       "fast": [
+        26.68,
+        0.297
+       ],
+       "tip_fast": [
+        1436.3,
+        0.297
+       ],
+       "palm_r": 3.19,
+       "ticks": 299,
+       "rate": 1.755,
+       "clip": 2,
+       "warmup": false,
+       "played": true,
+       "length": 1.133
+      },
+      {
+       "reach": 75.2,
+       "palm_reach": 0.837,
+       "palm_reach_at": 0.543,
+       "palm_reach_all": 0.837,
+       "fast": [
+        24.09,
+        0.492
+       ],
+       "tip_fast": [
+        1297.1,
+        0.492
+       ],
+       "palm_r": 3.19,
+       "ticks": 386,
+       "rate": 1.755,
+       "clip": 0,
+       "warmup": false,
+       "played": true,
+       "length": 1.367
+      }
+     ],
+     "arm_len_cm": 48.4,
+     "weapon": "Dagger",
+     "attacks": [
+      "Anim_Weapon_Shield_Attack_01_Warrior3",
+      "Anim_Weapon_Shield_Attack_03_Warrior3",
+      "Anim_Weapon_Shield_Attack_08_Warrior3"
+     ],
+     "mesh": "/Game/Medieval_Weapons/Meshes/VOL2/SM_Dagger"
+    },
+    "Warlock": {
+     "swings": [
+      {
+       "reach": 106.7,
+       "palm_reach": 0.952,
+       "palm_reach_at": 0.524,
+       "palm_reach_all": 0.952,
+       "fast": [
+        31.8,
+        0.527
+       ],
+       "tip_fast": [
+        3622.2,
+        0.532
+       ],
+       "palm_r": 0.05,
+       "ticks": 679,
+       "rate": 1.15,
+       "clip": 0,
+       "warmup": true,
+       "played": true,
+       "length": 1.367
+      },
+      {
+       "reach": 84.0,
+       "palm_reach": 0.483,
+       "palm_reach_at": 0.771,
+       "palm_reach_all": 0.483,
+       "fast": [
+        12.94,
+        0.443
+       ],
+       "tip_fast": [
+        1718.2,
+        0.058
+       ],
+       "palm_r": 0.05,
+       "ticks": 661,
+       "rate": 1.15,
+       "clip": 1,
+       "warmup": false,
+       "played": true,
+       "length": 1.333
+      },
+      {
+       "reach": 119.7,
+       "palm_reach": 0.983,
+       "palm_reach_at": 0.329,
+       "palm_reach_all": 0.983,
+       "fast": [
+        37.84,
+        0.331
+       ],
+       "tip_fast": [
+        4045.1,
+        0.332
+       ],
+       "palm_r": 0.05,
+       "ticks": 528,
+       "rate": 1.15,
+       "clip": 2,
+       "warmup": false,
+       "played": true,
+       "length": 1.133
+      },
+      {
+       "reach": 106.7,
+       "palm_reach": 0.949,
+       "palm_reach_at": 0.525,
+       "palm_reach_all": 0.949,
+       "fast": [
+        31.8,
+        0.527
+       ],
+       "tip_fast": [
+        3622.7,
+        0.532
+       ],
+       "palm_r": 0.05,
+       "ticks": 676,
+       "rate": 1.15,
+       "clip": 0,
+       "warmup": false,
+       "played": true,
+       "length": 1.367
+      }
+     ],
+     "arm_len_cm": 55.2,
+     "weapon": "Sword",
+     "attacks": [
+      "Anim_Weapon_Shield_Attack_01_Warrior3_DarkCaster",
+      "Anim_Weapon_Shield_Attack_03_Warrior3_DarkCaster",
+      "Anim_Weapon_Shield_Attack_08_Warrior3_DarkCaster"
+     ],
+     "mesh": "/Game/Medieval_Weapons/Meshes/VOL2/SM_Sword_1"
+    }
+   },
+   "data": {
+    "heroes": true,
+    "old_left": 0,
+    "fits_old_left": 0,
+    "plate_knight": {
+     "Plate Knight's Sword": [
+      "AS_Warrior3_Slash_DarkCaster"
+     ],
+     "Fine Plate Knight's Sword": [
+      "AS_Warrior3_Slash_DarkCaster"
+     ],
+     "Masterwork Plate Knight's Sword": [
+      "AS_Warrior3_Slash_DarkCaster"
+     ],
+     "Exalted Plate Knight's Sword": [
+      "AS_Warrior3_Slash_DarkCaster"
+     ],
+     "Celestial Plate Knight's Sword": [
+      "AS_Warrior3_Slash_DarkCaster"
+     ],
+     "Divine Plate Knight's Sword": [
+      "AS_Warrior3_Slash_DarkCaster"
+     ]
+    },
+    "sword": [
+     "/Game/RandomDungeon/List30/Anims/DarkCaster/Anim_Weapon_Shield_Attack_01_Warrior3_DarkCaster.Anim_Weapon_Shield_Attack_01_Warrior3_DarkCaster",
+     "/Game/RandomDungeon/List30/Anims/DarkCaster/Anim_Weapon_Shield_Attack_03_Warrior3_DarkCaster.Anim_Weapon_Shield_Attack_03_Warrior3_DarkCaster",
+     "/Game/RandomDungeon/List30/Anims/DarkCaster/Anim_Weapon_Shield_Attack_08_Warrior3_DarkCaster.Anim_Weapon_Shield_Attack_08_Warrior3_DarkCaster"
+    ],
+    "sword_new": true,
+    "hit_times": [
+     [
+      0.492,
+      0.458,
+      0.296
+     ],
+     [
+      0.492,
+      0.458,
+      0.296
+     ]
+    ],
+    "hit_times_same": true,
+    "two_handed_ok": true
+   },
+   "compare": {
+    "0": {
+     "palm_reach": [
+      0.837,
+      0.949
+     ],
+     "reach_ratio": 1.134,
+     "tip_reach": [
+      75.2,
+      106.7
+     ],
+     "fast": [
+      0.492,
+      0.527
+     ],
+     "tip_fast": [
+      0.492,
+      0.532
+     ],
+     "ticks": [
+      386,
+      676
+     ],
+     "fast_off_share": 0.026
+    },
+    "1": {
+     "palm_reach": [
+      0.483,
+      0.483
+     ],
+     "reach_ratio": 1.0,
+     "tip_reach": [
+      47.8,
+      84.0
+     ],
+     "fast": [
+      0.459,
+      0.443
+     ],
+     "tip_fast": [
+      0.456,
+      0.058
+     ],
+     "ticks": [
+      376,
+      661
+     ],
+     "fast_off_share": 0.012
+    },
+    "2": {
+     "palm_reach": [
+      0.974,
+      0.983
+     ],
+     "reach_ratio": 1.009,
+     "tip_reach": [
+      91.0,
+      119.7
+     ],
+     "fast": [
+      0.297,
+      0.331
+     ],
+     "tip_fast": [
+      0.297,
+      0.332
+     ],
+     "ticks": [
+      299,
+      528
+     ],
+     "fast_off_share": 0.03
+    }
+   },
+   "failed": [
+    "reach_10pc"
+   ]
+  }
+ ],
+ "windows_hidden": "Message Log",
+ "shots": [
+  "mw_a30z_warlock30_Warrior_0_side.png",
+  "mw_a30z_warlock30_Warrior_1_side.png",
+  "mw_a30z_warlock30_Warrior_2_side.png",
+  "mw_a30z_warlock30_Warrior_0_side.png",
+  "mw_a30z_warlock30_Warlock_0_side.png",
+  "mw_a30z_warlock30_Warlock_1_side.png",
+  "mw_a30z_warlock30_Warlock_2_side.png",
+  "mw_a30z_warlock30_Warlock_0_side.png"
+ ],
+ "error": null,
+ "saves_put_back": 0,
+ "windows_shown_again": 1
+}

@@ -18,10 +18,11 @@ def make(cls, fac, name, folder):
     return unreal.AssetToolsHelpers.get_asset_tools().create_asset(name, folder, cls, fac)
 
 
-def retarget_onto_heroes(src_mesh, clip_paths, rigs, anims, tag, log="RETARGET"):
+def retarget_onto_heroes(src_mesh, clip_paths, rigs, anims, tag, log="RETARGET", only=None):
     """the clips (asset paths) on src_mesh's skeleton retargeted onto every hero's rig: an IK rig on the source mesh
     (IK_<tag>_Source), a retargeter per hero onto IK_JRPG_<rig>_Auto (RTG_<tag>_To_<rig>), the clips into <anims>/<rig> as
-    <clip>_<rig> with their root locked. -> {hero: (rig, [the clips made], None or why none were)}"""
+    <clip>_<rig> with their root locked; only: the heroes to make them for (all six by default).
+    -> {hero: (rig, [the clips made], None or why none were)}"""
     rig = make(unreal.IKRigDefinition, unreal.IKRigDefinitionFactory(), f"IK_{tag}_Source", rigs)
     c = unreal.IKRigController.get_controller(rig); c.set_skeletal_mesh(src_mesh); c.apply_auto_generated_retarget_definition()
     try: c.apply_auto_fbik()
@@ -30,6 +31,7 @@ def retarget_onto_heroes(src_mesh, clip_paths, rigs, anims, tag, log="RETARGET")
     names = [p.rsplit("/", 1)[-1] for p in clip_paths]
     out_by_hero = {}
     for hero, ch in HERO_RIG.items():
+        if only and hero not in only: continue
         tgt_mesh = unreal.load_asset(f"/Game/JRPG/Character/SK_JRPG_{ch}"); tgt_rig = unreal.load_asset(f"/Game/JRPG/Rigs/IK_JRPG_{ch}_Auto")
         if not tgt_mesh or not tgt_rig: out_by_hero[hero] = (ch, [], f"no mesh or rig for {ch}"); continue
         rtg = make(unreal.IKRetargeter, unreal.IKRetargetFactory(), f"RTG_{tag}_To_{ch}", rigs)

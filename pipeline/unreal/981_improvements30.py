@@ -18,6 +18,13 @@
          solved again on their bodies (anim30_fix.py's GLB pass, then tripo_build.py into SourceArt/list30/rogue30/<tag>/, its record
          SourceArt/list30/rogue30_solve.json) copied into their clips in place (/Game/JRPG/<tag>Anims/AS_<tag>_<clip>; the Rogue's W5_Bow
          also /Game/RandomDungeon/Magic5/Anims/Rogue/AS_Rogue_W5_Bow).
+  warlock (PR 13) the Warrior's sword attacks (her own Warrior3 copies of the Weapon_Shield_Animations pack's Attack_01 / 03 / 08:
+           the pack keeps only Attack_01 in Content) and her two-handed slash
+         (AS_Warrior3_Slash) retargeted onto the Warlock (hero_rigs.retarget_onto_heroes, only her: /Game/RandomDungeon/List30/Anims/
+         DarkCaster/<clip>_DarkCaster); on every map of the game, level 5 and the hero menu's, every Warlock weapon on her own
+         AS_DarkCaster_Slash1-3 (her start, locked and later weapons, the level's, the items' fits) on them, with the Warrior's like's
+         starts, ends and hits on that map (a two-handed sword's from her fit of the same item) and its grip moved with her sword's
+         (862's grip from her reference pose); her old three kept, unused.
   seat   (PR 6) brokenspire's saved town built again with rd.Supports30 1 (the wall towers' cone roofs on their posts' measured top: play
          on a fixed seed takes the saved section, whose pieces are not laid again) and the level saved; the open map must be brokenspire.
 
@@ -238,6 +245,153 @@ def part_rogue():
         copy_in("rogue", ch, os.path.join(SA, "list30", "rogue30", ch, f"SK_JRPG_{ch}.glb"), dests)
 
 
+# ---------------------------------------------------------------- the Warlock's swords the Warrior's (PR 13)
+WL_MAPS = ["brokenspire", "mistward_castle", "vel_morrath", "war_engine", "sewers", "kethrys_spire", "heaven_fortress", "caves", "martial_arts",
+           "random_dungeonmagic_level5", "mistward_castle_select"]
+WL_ANIMS = "/Game/RandomDungeon/List30/Anims"; WL_RIGS = "/Game/RandomDungeon/List30/Rigs"
+# (the clips the Warrior's Sword plays: her own copies, the exact swings; the pack's Attack_03 and _08 are not in Content)
+WL_W3 = "/Game/RandomDungeon/Magic5/Anims/Warrior3"
+WL_ATTACKS = [f"{WL_W3}/Anim_Weapon_Shield_Attack_{k}_Warrior3" for k in ("01", "03", "08")]
+WL_SLASH2H = "/Game/JRPG/Warrior3Anims/AS_Warrior3_Slash"
+WL_OLD = "/Game/JRPG/DarkCasterAnims/AS_DarkCaster_Slash"          # (her own three: kept, used by nothing)
+WL_SWORD, WL_HAND_Z = "/Game/Medieval_Weapons/Meshes/VOL2/SM_Sword_1", 69.0
+
+
+def wl_sword_grip(ch):
+    """862's sword grip from a hero's own reference pose (the palm along the forearm, the thumb's way the blade's)"""
+    ML = unreal.MathLibrary; V = unreal.Vector; APE = unreal.AnimPoseExtensions
+    skel = unreal.load_asset(f"/Game/JRPG/Character/SK_JRPG_{ch}").get_editor_property("skeleton")
+    ref = APE.get_reference_pose(skel)
+    bone = lambda n: APE.get_bone_pose(ref, n, unreal.AnimPoseSpaces.WORLD)
+    hand = bone("hand_r"); fore = (hand.translation - bone("lowerarm_r").translation).normal()
+    thumb = V(0, 1, 0); thumb = (thumb - fore * thumb.dot(fore)).normal()
+    palm = hand.translation + fore * 6.5 + V(0, 0, -2.5)
+    b = unreal.load_asset(WL_SWORD).get_bounding_box(); end = 1.0 if b.max.z - WL_HAND_Z >= WL_HAND_Z - b.min.z else -1.0
+    rot = ML.make_rot_from_xz(fore, thumb * end)
+    return ML.make_relative_transform(unreal.Transform(palm - ML.get_up_vector(rot) * WL_HAND_Z, rot, V(1, 1, 1)), hand)
+
+
+def wl_retarget():
+    """the pack's three attacks and the Warrior's two-handed slash onto the Warlock (hero_rigs' retarget, her rig)"""
+    import hero_rigs
+    importlib.reload(hero_rigs)
+    # (made once: the retarget deletes its clips before making them again, and after a first run every map's Warlock weapons
+    # point at them, the last map open with them loaded (PR #318's review). `981 warlock,rebuild` retargets them again)
+    made = [f"{WL_ANIMS}/DarkCaster/{p.rsplit('/', 1)[-1]}_DarkCaster" for p in WL_ATTACKS + [WL_SLASH2H]]
+    if "rebuild" not in sys.argv[1].split(",") and all(EAL.does_asset_exist(p) for p in made):
+        got = [unreal.load_asset(p) for p in made]
+        assert all(got), ("981 warlock: the kept clips", made)
+        print("981 warlock: the retargeted clips kept (rebuild to make them again)")
+        return got[:3], got[3]
+    w3 = unreal.load_asset("/Game/JRPG/Character/SK_JRPG_Warrior3")
+    assert w3 and EAL.does_asset_exist(WL_SLASH2H) and all(EAL.does_asset_exist(p) for p in WL_ATTACKS), "981 warlock: Warrior3, her slash and her sword's three"
+    a = hero_rigs.retarget_onto_heroes(w3, WL_ATTACKS, WL_RIGS, WL_ANIMS, "Sword30", "981 warlock", only=["Warlock"])
+    b = hero_rigs.retarget_onto_heroes(w3, [WL_SLASH2H], WL_RIGS, WL_ANIMS, "W3Slash30", "981 warlock", only=["Warlock"])
+    one, two = a["Warlock"][1], b["Warlock"][1]
+    assert len(one) == 3 and len(two) == 1, ("981 warlock: the retarget", a["Warlock"][2], b["Warlock"][2], [x.get_name() for x in one + two])
+    return one, two[0]
+
+
+def wl_map(one, two, grip_new):
+    """one map: every Warlock weapon on her old slashes (her start weapons, locked and later ones, the level's, the items' fits) on
+    the Warrior's: the attacks and times of the Warrior's like on that map (a one-handed sword's from her Sword, a two-handed one's from
+    her fit of the same item), the grip moved with the sword's (the weapon's place against her old sword grip kept on the new)"""
+    ML = unreal.MathLibrary
+    def go(g):
+        heroes = list(g.get_editor_property("heroes"))
+        wi = next((i for i, h in enumerate(heroes) if str(h.get_editor_property("name")) == "Warlock"), None)
+        ri = next((i for i, h in enumerate(heroes) if str(h.get_editor_property("name")) == "Warrior"), None)
+        if wi is None or ri is None: return "no Warlock or Warrior: left"
+        def is_old(wd):
+            # (any of her old slashes among its attacks, as the test reads it: a weapon mixing them with another clip would have been
+            # left on them, passed the read back and failed 868's data_none_old; PR #318's review)
+            at = wd.get_editor_property("attacks")
+            return any(x and x.get_path_name().startswith(WL_OLD) for x in at)
+        def times(wd): return ([float(x) for x in wd.get_editor_property("attack_starts")], [float(x) for x in wd.get_editor_property("attack_ends")],
+                               [float(x) for x in wd.get_editor_property("hit_times")])
+        wr = heroes[ri]
+        sw = next((x for x in wr.get_editor_property("weapons") if any("Attack_01" in (a.get_name() if a else "") for a in x.get_editor_property("attacks"))), None)
+        if sw is None: return "the Warrior has no sword on the pack's attacks: left"
+        t1 = times(sw)
+        if len(t1[1]) != 3: return f"the Warrior's sword has {len(t1[1])} attacks: left"
+        wl = heroes[wi]
+        old_sword = next((x for x in wl.get_editor_property("weapons") if str(x.get_editor_property("name")) == "Sword" and is_old(x)), None)
+        if old_sword is None: return "the Warlock has no Sword on her old slashes: left"
+        rel_base = ML.invert_transform(old_sword.get_editor_property("grip"))
+        two_t = {}
+        for it in g.get_editor_property("items"):
+            for f in it.get_editor_property("weapon_fits"):
+                if str(f.get_editor_property("hero")) != "Warrior": continue
+                wd = f.get_editor_property("weapon"); at = wd.get_editor_property("attacks")
+                if len(at) == 1 and at[0] and at[0].get_name() == "AS_Warrior3_Slash": two_t[str(it.get_editor_property("name"))] = times(wd)
+        n = {"start": 0, "locked": 0, "later": 0, "level": 0, "fits1": 0, "fits2": 0}
+        def put(wd, two_handed, tt):
+            wd.set_editor_property("attacks", [two] if two_handed else list(one))
+            wd.set_editor_property("attack_starts", tt[0]); wd.set_editor_property("attack_ends", tt[1]); wd.set_editor_property("hit_times", tt[2])
+            wd.set_editor_property("grip", ML.compose_transforms(ML.compose_transforms(wd.get_editor_property("grip"), rel_base), grip_new))
+            return wd
+        for prop, key in (("weapons", "start"), ("locked_weapons", "locked"), ("later_weapons", "later")):
+            ws = list(wl.get_editor_property(prop))
+            for k, wd in enumerate(ws):
+                if is_old(wd): ws[k] = put(wd, False, t1); n[key] += 1
+            wl.set_editor_property(prop, ws)
+        heroes[wi] = wl; g.set_editor_property("heroes", heroes)
+        lw = list(g.get_editor_property("weapons"))
+        for k, wd in enumerate(lw):
+            if is_old(wd): lw[k] = put(wd, False, t1); n["level"] += 1
+        g.set_editor_property("weapons", lw)
+        items = list(g.get_editor_property("items")); no2 = []
+        for i, it in enumerate(items):
+            fits = list(it.get_editor_property("weapon_fits")); ch_ = False
+            for k, f in enumerate(fits):
+                if str(f.get_editor_property("hero")) != "Warlock": continue
+                wd = f.get_editor_property("weapon")
+                if not is_old(wd): continue
+                nm = str(it.get_editor_property("name")); tt = two_t.get(nm)
+                if tt is not None and len(tt[1]) == 1: wd = put(wd, True, tt); n["fits2"] += 1
+                else:
+                    wd = put(wd, False, t1); n["fits1"] += 1
+                    if "Plate Knight" in nm: no2.append(nm)
+                f.set_editor_property("weapon", wd); fits[k] = f; ch_ = True
+            if ch_: it.set_editor_property("weapon_fits", fits); items[i] = it
+        g.set_editor_property("items", items)
+        # (read back: none left on the old slashes)
+        left = sum(1 for h in g.get_editor_property("heroes") if str(h.get_editor_property("name")) == "Warlock"
+                   for p in ("weapons", "locked_weapons", "later_weapons") for wd in h.get_editor_property(p) if is_old(wd))
+        left += sum(1 for it in g.get_editor_property("items") for f in it.get_editor_property("weapon_fits")
+                    if str(f.get_editor_property("hero")) == "Warlock" and is_old(f.get_editor_property("weapon")))
+        assert left == 0, ("981 warlock: read back", left)
+        return f"{n}" + (f", two-handed with no Warrior's fit (one-handed clips): {no2[:6]}" if no2 else "")
+    return go
+
+
+def part_warlock():
+    les = unreal.get_editor_subsystem(unreal.LevelEditorSubsystem); eas = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
+    one, two = wl_retarget()
+    APE = unreal.AnimPoseExtensions; o = unreal.AnimPoseEvaluationOptions()
+    def hit_of(a):
+        L = a.get_play_length(); n = max(30, int(L * 60)); pts = []
+        for k in range(n + 1):
+            p = APE.get_anim_pose_at_time(a, L * k / n, o)
+            h = APE.get_bone_pose(p, "hand_r", unreal.AnimPoseSpaces.WORLD).translation; q = APE.get_bone_pose(p, "pelvis", unreal.AnimPoseSpaces.WORLD).translation
+            pts.append(h - q)
+        sp = [(pts[k + 1] - pts[k]).length() for k in range(n)]
+        k = max(range(n), key=lambda i: sum(sp[max(0, i - 2):i + 3])); return round(L, 3), round(L * (k + 0.5) / n, 3)
+    REPORT.append("warlock clips (length, fastest hand): " + ", ".join(f"{a.get_name()} {hit_of(a)}" for a in list(one) + [two]))
+    grip_new = wl_sword_grip("DarkCaster")
+    REPORT.append(f"warlock sword grip from her reference pose: {grip_new.translation} {grip_new.rotation.rotator()}")
+    for m in WL_MAPS:
+        p = "/Game/RandomDungeon/Maps/" + m
+        if not EAL.does_asset_exist(p): REPORT.append(f"warlock {m}: no map"); continue
+        les.load_level(p, unsaved_changes_policy=unreal.LevelEditorUnsavedChangesPolicy.DISCARD); unreal.SystemLibrary.execute_console_command(None, "obj gc")
+        g = next((a for a in eas.get_all_level_actors() if isinstance(a, unreal.RDDungeonGenerator)), None)
+        if g is None: REPORT.append(f"warlock {m}: no generator"); continue
+        what = wl_map(one, two, grip_new)(g)
+        if not what.endswith(": left"): g.modify(); les.save_current_level()
+        g = None; gc.collect(); unreal.SystemLibrary.execute_console_command(None, "obj gc")
+        REPORT.append(f"warlock {m}: {what}")
+
+
 def part_seat():
     w = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world()
     if not w or w.get_name() != "brokenspire": raise RuntimeError(f"981 seat: open brokenspire first (open: {w.get_name() if w else None})")
@@ -254,7 +408,7 @@ def part_seat():
 
 
 PARTS = {"sway": lambda: (part_sway(), pack_fns(False)), "sway_off": lambda: pack_fns(True), "seat": part_seat}
-PARTS.update({"blunt": part_blunt, "w5": part_w5, "rogue": part_rogue})
+PARTS.update({"blunt": part_blunt, "w5": part_w5, "rogue": part_rogue, "warlock": part_warlock})
 for part in (sys.argv[1] if len(sys.argv) > 1 else "").split(","):
     part = part.strip()
     if not part: continue
