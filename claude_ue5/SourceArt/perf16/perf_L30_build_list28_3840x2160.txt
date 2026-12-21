@@ -1,0 +1,15 @@
+perf|info|3840x2160|NVIDIA GeForce RTX 3060|2026-12-19 23:58|-1|33|brokenspire|res0 view3 aa3 shadow2 gi2 refl2 pp3 tex3 fx3 foliage3 shading3 upscaler 5,1,1,33.3,4,DLSS Ultra Performance (draws 33 %)
+perf25|run|build=Shipping|crowd=1|hide=none|profilegpu=0|trace=0|cores=12|quality27=1
+place|square|Brokenspire|12|1426|-8079|85|90.0
+perf|square|Brokenspire|12|21.4|60.0|82.3|16.81|9.44|14.22|43.87|321|14|-81|farms|0
+q27|square|Brokenspire|12|1|1|city Brokenspire|2|2|2
+place|square|Graymourne|12|9901577|-167|85|90.0
+perf|square|Graymourne|12|15.6|95.1|107.5|13.57|7.69|13.25|62.76|300|99017|-1|coastal regions|0
+q27|square|Graymourne|12|1|1|city Graymourne|2|2|2
+place|square|Vel Morrath|12|2749148|3756325|85|180.0
+perf|square|Vel Morrath|12|27.7|44.3|50.5|13.16|7.99|12.80|34.37|416|27491|37563|mountains|0
+q27|square|Vel Morrath|12|1|1|city Vel Morrath|2|2|2
+place|square|Heaven|12|5714595|-5550494|85|180.0
+perf|square|Heaven|12|32.6|38.2|43.3|9.79|6.54|9.86|29.01|489|57146|-55505|volcanoes|0
+q27|square|Heaven|12|1|1|city Heaven|2|2|2
+perf|done

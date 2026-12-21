@@ -4190,6 +4190,15 @@ public:
 	 *  <groups>|<excused>|<far>|<base z>", then "uns|<group>|<its size>|<component>|<mesh>|<instance>|<x>|<y>|<z>|<foot z>|<ground z>|<sx>|<sy>|<sz>|
 	 *  <what is under it>|<its z>" for the unsupported, the largest groups first, and "exc|..." the excused */
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List30") TArray<FString> GetSupports30(float GapCm = 5.f, int32 MaxLines = 80) const;
+	/** The list of 2026-12-19, PR 7 (RDList30e.cpp): a burst of Frames frames of the game's own output in the box Roi (shares of the viewport) from a
+	 *  camera of its own at At (turning DegPerSec, 0 still), after Warm frames let pass; read by GetBurst30: "done|frames|w|h|fps|luma|luma_dark|
+	 *  dark_share|spark_dark|speck_dark|spark_all|speck_all|noise_dark", "running|n" or "fail|why"; pictures <File>_first, _max, _median, _map */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List30") bool StartBurst30(FVector At, FRotator Rot, float Fov, float DegPerSec, int32 Frames, int32 Warm,
+		float RoiX0, float RoiY0, float RoiX1, float RoiY1, const FString& Dir, const FString& File);
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List30") FString GetBurst30() const;
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List30") void StopBurst30();
+	/** rd.Shimmer30 (RDList30e.cpp): DLSS's preset under Ultra Performance; "shimmer30|<switch>|<upscaler>|<r.NGX.DLSS.Preset>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List30") FString GetShimmer30() const;
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List10") TArray<FString> GetWildTowerLines() const;
 	TArray<FString> WildTowerLines;
 	/** the farmsteads on the map: found as places are (within WildDiscoverM), drawn with wmap_farmstead */
