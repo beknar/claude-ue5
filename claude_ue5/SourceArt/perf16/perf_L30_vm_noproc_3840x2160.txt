@@ -1,0 +1,254 @@
+cvars30|rd.Procession24|0|0|1
+cvars30|rd.Procession25|0|0|1
+perf|info|3840x2160|NVIDIA GeForce RTX 3060|2026-12-20 14:29|-1|33|brokenspire|res0 view3 aa3 shadow3 gi3 refl3 pp3 tex3 fx3 foliage3 shading3 upscaler 5,1,1,33.3,4,DLSS Ultra Performance (draws 33 %)
+perf25|run|build=Development|crowd=1|hide=none|profilegpu=1|trace=0|cores=12|quality27=1
+place|square|Vel Morrath|12|2749249|3756597|85|180.0
+perf|square|Vel Morrath|12|28.2|41.2|48.3|27.27|35.19|20.65|31.24|424|27492|37566|mountains|0
+q27|square|Vel Morrath|12|1|1|city Vel Morrath|2|2|2
+q27change|square|Vel Morrath|12|1|12.59|down|city Brokenspire [shadow+refl+gi]|3 3 3|2 2 2|146.10|1|0.0|0.0|0.0|0.0|0|1|0
+dusk29|square|Vel Morrath|12|0|0|1|62.0|1|424|57|0|0/107
+cpu25|square|Vel Morrath|12|frames|424.000
+cpu25|square|Vel Morrath|12|seconds|15.031
+cpu25|square|Vel Morrath|12|game_ms|27.271
+cpu25|square|Vel Morrath|12|render_ms|35.185
+cpu25|square|Vel Morrath|12|rhi_ms|20.654
+cpu25|square|Vel Morrath|12|gpu_ms|31.240
+cpu25|square|Vel Morrath|12|game_crit_ms|27.785
+cpu25|square|Vel Morrath|12|render_crit_ms|35.186
+cpu25|square|Vel Morrath|12|thread_game|55.615
+cpu25|square|Vel Morrath|12|thread_render|45.740
+cpu25|square|Vel Morrath|12|thread_rhi|103.434
+cpu25|square|Vel Morrath|12|workers_n|16.000
+cpu25|square|Vel Morrath|12|workers_busy|33.207
+cpu25|square|Vel Morrath|12|workers_max|66.219
+cpu25|square|Vel Morrath|12|workers_cores|5.313
+cpu25|square|Vel Morrath|12|other_cores|0.052
+cpu25|square|Vel Morrath|12|process_cores|9.261
+cpu25|square|Vel Morrath|12|game_share|6.005
+cpu25|square|Vel Morrath|12|cores|12.000
+cpu25|square|Vel Morrath|12|thread:Foreground Worker #1|66.219
+cpu25|square|Vel Morrath|12|thread:Foreground Worker #0|63.412
+cpu25|square|Vel Morrath|12|thread:RHIThread|59.254
+cpu25|square|Vel Morrath|12|thread:GameThread|55.615
+cpu25|square|Vel Morrath|12|thread:Background Worker #1|54.368
+cpu25|square|Vel Morrath|12|thread:Background Worker #7|52.912
+cpu25|square|Vel Morrath|12|thread:Background Worker #4|51.249
+cpu25|square|Vel Morrath|12|thread:Background Worker #3|48.131
+cpu25|square|Vel Morrath|12|thread:Background Worker #5|46.987
+cpu25|square|Vel Morrath|12|thread:Background Worker #0|46.155
+cpu25|square|Vel Morrath|12|thread:RenderThread 0|45.740
+cpu25|square|Vel Morrath|12|thread:Background Worker #6|44.284
+cpu25|square|Vel Morrath|12|core_load|95,93,86,86,89,89,90,91,86,87,93,95
+cpu25|square|Vel Morrath|12|core_mean|90.100
+cpu25|square|Vel Morrath|12|core_min|85.981
+cpu25|square|Vel Morrath|12|core_max|95.327
+cpu25|square|Vel Morrath|12|core_sd|3.317
+cpu25|square|Vel Morrath|12|sys:gen.tick|2.227
+cpu25|square|Vel Morrath|12|sys:gen.tick:calls|1.000
+cpu25|square|Vel Morrath|12|sys:town.tick|0.372
+cpu25|square|Vel Morrath|12|sys:town.tick:calls|1.000
+cpu25|square|Vel Morrath|12|sys:crowd.step|0.879
+cpu25|square|Vel Morrath|12|sys:crowd.step:calls|1.000
+cpu25|square|Vel Morrath|12|sys:crowd.pass|0.172
+cpu25|square|Vel Morrath|12|sys:crowd.pass:calls|0.165
+cpu25|square|Vel Morrath|12|sys:crowd.band|0.072
+cpu25|square|Vel Morrath|12|sys:crowd.band:calls|0.134
+cpu25|square|Vel Morrath|12|sys:square.gen|0.001
+cpu25|square|Vel Morrath|12|sys:square.gen:calls|1.000
+cpu25|square|Vel Morrath|12|sys:square.actor|0.106
+cpu25|square|Vel Morrath|12|sys:square.actor:calls|1.000
+cpu25|square|Vel Morrath|12|sys:square.life|0.158
+cpu25|square|Vel Morrath|12|sys:square.life:calls|1.000
+cpu25|square|Vel Morrath|12|sys:townsfolk|0.716
+cpu25|square|Vel Morrath|12|sys:townsfolk:calls|38.797
+cpu25|square|Vel Morrath|12|sys:traffic|0.000
+cpu25|square|Vel Morrath|12|sys:traffic:calls|0.000
+cpu25|square|Vel Morrath|12|sys:heaven.cars|0.000
+cpu25|square|Vel Morrath|12|sys:heaven.cars:calls|0.000
+cpu25|square|Vel Morrath|12|sys:wander|0.248
+cpu25|square|Vel Morrath|12|sys:wander:calls|1.000
+gpu25|square|Vel Morrath|12|frame|31.240
+gpu25|square|Vel Morrath|12|drawcalls|1532.627
+gpu25|square|Vel Morrath|12|primitives|7873679.790
+gpu25|square|Vel Morrath|12|skel_total|810.933
+gpu25|square|Vel Morrath|12|skel_drawn|180.600
+gpu25|square|Vel Morrath|12|skel_ticking|419.267
+gpu25|square|Vel Morrath|12|captures|5
+gpu25|square|Vel Morrath|12|upscaler|6.928
+gpu25|square|Vel Morrath|12|hair_skin|1.510
+gpu25|square|Vel Morrath|12|skinning|2.228
+gpu25|square|Vel Morrath|12|shadows|4.086
+gpu25|square|Vel Morrath|12|lumen|4.815
+gpu25|square|Vel Morrath|12|translucency|1.583
+gpu25|square|Vel Morrath|12|base_nanite|5.455
+gpu25|square|Vel Morrath|12|lights|1.491
+gpu25|square|Vel Morrath|12|fog_sky|2.330
+gpu25|square|Vel Morrath|12|post|1.840
+gpu25|square|Vel Morrath|12|other|6.121
+gpu25|square|Vel Morrath|12|total_graphics|32.265
+gpu25|square|Vel Morrath|12|total_compute|6.123
+gpu25raw|square|Vel Morrath|12|Graphics:Frame 1262|6.987
+gpu25raw|square|Vel Morrath|12|Graphics:Frame 1262/SceneRender - ViewFamilies|6.973
+gpu25raw|square|Vel Morrath|12|Graphics:Frame 1223|6.825
+gpu25raw|square|Vel Morrath|12|Graphics:Frame 1223/SceneRender - ViewFamilies|6.805
+gpu25raw|square|Vel Morrath|12|Graphics:Frame 1202|6.619
+gpu25raw|square|Vel Morrath|12|Graphics:Frame 1202/SceneRender - ViewFamilies|6.597
+gpu25raw|square|Vel Morrath|12|Graphics:Frame 1223/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies|6.330
+gpu25raw|square|Vel Morrath|12|Graphics:Frame 1202/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies|6.159
+gpu25raw|square|Vel Morrath|12|Graphics:Frame 1181|5.921
+gpu25raw|square|Vel Morrath|12|Graphics:Frame 1181/SceneRender - ViewFamilies|5.905
+gpu25raw|square|Vel Morrath|12|Graphics:Frame 1243|5.899
+gpu25raw|square|Vel Morrath|12|Graphics:Frame 1243/SceneRender - ViewFamilies|5.881
+gpu25raw|square|Vel Morrath|12|Graphics:Frame 1262/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies|5.754
+gpu25raw|square|Vel Morrath|12|Graphics:Frame 1243/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies|5.448
+gpu25raw|square|Vel Morrath|12|Graphics:Frame 1181/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies|5.345
+gpu25raw|square|Vel Morrath|12|Compute:Frame 1202|1.606
+gpu25raw|square|Vel Morrath|12|Compute:Frame 1202/SceneRender - ViewFamilies|1.605
+gpu25raw|square|Vel Morrath|12|Compute:Frame 1202/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies|1.602
+gpu25raw|square|Vel Morrath|12|Compute:Frame 1181/SceneRender - ViewFamilies|1.368
+gpu25raw|square|Vel Morrath|12|Compute:Frame 1181|1.368
+gpu25raw|square|Vel Morrath|12|Compute:Frame 1181/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies|1.365
+gpu25raw|square|Vel Morrath|12|Compute:Frame 1243|1.068
+gpu25raw|square|Vel Morrath|12|Compute:Frame 1243/SceneRender - ViewFamilies|1.067
+gpu25raw|square|Vel Morrath|12|Compute:Frame 1243/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies|1.066
+gpu25raw|square|Vel Morrath|12|Compute:Frame 1223|1.059
+gpu25raw|square|Vel Morrath|12|Compute:Frame 1223/SceneRender - ViewFamilies|1.059
+gpu25raw|square|Vel Morrath|12|Compute:Frame 1223/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies|1.057
+gpu25raw|square|Vel Morrath|12|Compute:Frame 1262/SceneRender - ViewFamilies|1.019
+gpu25raw|square|Vel Morrath|12|Compute:Frame 1262|1.019
+gpu25raw|square|Vel Morrath|12|Compute:Frame 1262/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies|1.016
+gpu25raw|square|Vel Morrath|12|Graphics:Frame 1262/SceneRender - ViewFamilies/GPUSkinCache|0.700
+gpu25raw|square|Vel Morrath|12|Graphics:Frame 1181/SceneRender - ViewFamilies/GPUSkinCache|0.465
+gpu25raw|square|Vel Morrath|12|Graphics:Frame 1223/SceneRender - ViewFamilies/GPUSkinCache|0.376
+gpu25raw|square|Vel Morrath|12|Graphics:Frame 1243/SceneRender - ViewFamilies/GPUSkinCache|0.336
+gpu25raw|square|Vel Morrath|12|Graphics:Frame 1202/SceneRender - ViewFamilies/GPUSkinCache|0.335
+gpu25raw|square|Vel Morrath|12|Graphics:Frame 1262/SceneRender - ViewFamilies/UpdateLumenSceneBuffers|0.078
+gpu25raw|square|Vel Morrath|12|Graphics:Frame 1262/SceneRender - ViewFamilies/"DistanceFields"|0.022
+gpu25raw|square|Vel Morrath|12|Graphics:Frame 1202/RenderGraphExecute - Slate|0.009
+gpu25raw|square|Vel Morrath|12|Graphics:Frame 1181/SceneRender - ViewFamilies/UpdateLumenSceneBuffers|0.008
+gpu25raw|square|Vel Morrath|12|Graphics:Frame 1243/SceneRender - ViewFamilies/UpdateLumenSceneBuffers|0.008
+place|square|Vel Morrath|17|2749250|3756450|85|180.0
+perf|square|Vel Morrath|17|28.8|40.7|61.3|23.48|34.70|17.86|32.18|433|27492|37564|mountains|0
+q27|square|Vel Morrath|17|1|1|city Vel Morrath|2|2|2
+dusk29|square|Vel Morrath|17|0|0|1|14.5|1|433|55|0|0/107
+cpu25|square|Vel Morrath|17|frames|433.000
+cpu25|square|Vel Morrath|17|seconds|15.034
+cpu25|square|Vel Morrath|17|game_ms|23.482
+cpu25|square|Vel Morrath|17|render_ms|34.702
+cpu25|square|Vel Morrath|17|rhi_ms|17.856
+cpu25|square|Vel Morrath|17|gpu_ms|32.178
+cpu25|square|Vel Morrath|17|game_crit_ms|24.057
+cpu25|square|Vel Morrath|17|render_crit_ms|34.702
+cpu25|square|Vel Morrath|17|thread_game|45.523
+cpu25|square|Vel Morrath|17|thread_render|37.416
+cpu25|square|Vel Morrath|17|thread_rhi|85.017
+cpu25|square|Vel Morrath|17|workers_n|16.000
+cpu25|square|Vel Morrath|17|workers_busy|34.194
+cpu25|square|Vel Morrath|17|workers_max|61.840
+cpu25|square|Vel Morrath|17|workers_cores|5.471
+cpu25|square|Vel Morrath|17|other_cores|0.057
+cpu25|square|Vel Morrath|17|process_cores|7.490
+cpu25|square|Vel Morrath|17|game_share|6.077
+cpu25|square|Vel Morrath|17|cores|12.000
+cpu25|square|Vel Morrath|17|thread:Foreground Worker #1|61.840
+cpu25|square|Vel Morrath|17|thread:Foreground Worker #0|60.281
+cpu25|square|Vel Morrath|17|thread:Background Worker #7|51.551
+cpu25|square|Vel Morrath|17|thread:Background Worker #0|50.615
+cpu25|square|Vel Morrath|17|thread:Background Worker #4|49.784
+cpu25|square|Vel Morrath|17|thread:Background Worker #1|49.264
+cpu25|square|Vel Morrath|17|thread:Background Worker #5|48.744
+cpu25|square|Vel Morrath|17|thread:Background Worker #2|47.809
+cpu25|square|Vel Morrath|17|thread:Background Worker #3|47.705
+cpu25|square|Vel Morrath|17|thread:RHIThread|46.874
+cpu25|square|Vel Morrath|17|thread:GameThread|45.523
+cpu25|square|Vel Morrath|17|thread:Background Worker #6|45.419
+cpu25|square|Vel Morrath|17|core_load|84,77,66,64,70,70,73,74,63,64,78,79
+cpu25|square|Vel Morrath|17|core_mean|71.954
+cpu25|square|Vel Morrath|17|core_min|63.448
+cpu25|square|Vel Morrath|17|core_max|84.008
+cpu25|square|Vel Morrath|17|core_sd|6.459
+cpu25|square|Vel Morrath|17|sys:gen.tick|2.043
+cpu25|square|Vel Morrath|17|sys:gen.tick:calls|1.000
+cpu25|square|Vel Morrath|17|sys:town.tick|0.285
+cpu25|square|Vel Morrath|17|sys:town.tick:calls|1.000
+cpu25|square|Vel Morrath|17|sys:crowd.step|0.889
+cpu25|square|Vel Morrath|17|sys:crowd.step:calls|1.000
+cpu25|square|Vel Morrath|17|sys:crowd.pass|0.283
+cpu25|square|Vel Morrath|17|sys:crowd.pass:calls|0.162
+cpu25|square|Vel Morrath|17|sys:crowd.band|0.059
+cpu25|square|Vel Morrath|17|sys:crowd.band:calls|0.127
+cpu25|square|Vel Morrath|17|sys:square.gen|0.001
+cpu25|square|Vel Morrath|17|sys:square.gen:calls|1.000
+cpu25|square|Vel Morrath|17|sys:square.actor|0.052
+cpu25|square|Vel Morrath|17|sys:square.actor:calls|1.000
+cpu25|square|Vel Morrath|17|sys:square.life|0.125
+cpu25|square|Vel Morrath|17|sys:square.life:calls|1.000
+cpu25|square|Vel Morrath|17|sys:townsfolk|1.058
+cpu25|square|Vel Morrath|17|sys:townsfolk:calls|38.686
+cpu25|square|Vel Morrath|17|sys:traffic|0.000
+cpu25|square|Vel Morrath|17|sys:traffic:calls|0.000
+cpu25|square|Vel Morrath|17|sys:heaven.cars|0.000
+cpu25|square|Vel Morrath|17|sys:heaven.cars:calls|0.000
+cpu25|square|Vel Morrath|17|sys:wander|0.231
+cpu25|square|Vel Morrath|17|sys:wander:calls|1.000
+gpu25|square|Vel Morrath|17|frame|32.178
+gpu25|square|Vel Morrath|17|drawcalls|1517.300
+gpu25|square|Vel Morrath|17|primitives|7067039.718
+gpu25|square|Vel Morrath|17|skel_total|815.733
+gpu25|square|Vel Morrath|17|skel_drawn|165.333
+gpu25|square|Vel Morrath|17|skel_ticking|399.800
+gpu25|square|Vel Morrath|17|captures|5
+gpu25|square|Vel Morrath|17|upscaler|6.917
+gpu25|square|Vel Morrath|17|hair_skin|1.111
+gpu25|square|Vel Morrath|17|skinning|1.617
+gpu25|square|Vel Morrath|17|shadows|4.299
+gpu25|square|Vel Morrath|17|lumen|5.706
+gpu25|square|Vel Morrath|17|translucency|1.279
+gpu25|square|Vel Morrath|17|base_nanite|5.860
+gpu25|square|Vel Morrath|17|lights|1.423
+gpu25|square|Vel Morrath|17|fog_sky|2.667
+gpu25|square|Vel Morrath|17|post|1.829
+gpu25|square|Vel Morrath|17|other|5.701
+gpu25|square|Vel Morrath|17|total_graphics|31.794
+gpu25|square|Vel Morrath|17|total_compute|6.614
+gpu25raw|square|Vel Morrath|17|Graphics:Frame 2371|6.933
+gpu25raw|square|Vel Morrath|17|Graphics:Frame 2371/SceneRender - ViewFamilies|6.909
+gpu25raw|square|Vel Morrath|17|Graphics:Frame 2329|6.840
+gpu25raw|square|Vel Morrath|17|Graphics:Frame 2329/SceneRender - ViewFamilies|6.819
+gpu25raw|square|Vel Morrath|17|Graphics:Frame 2371/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies|6.503
+gpu25raw|square|Vel Morrath|17|Graphics:Frame 2329/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies|6.406
+gpu25raw|square|Vel Morrath|17|Graphics:Frame 2392|6.117
+gpu25raw|square|Vel Morrath|17|Graphics:Frame 2392/SceneRender - ViewFamilies|6.090
+gpu25raw|square|Vel Morrath|17|Graphics:Frame 2350|6.005
+gpu25raw|square|Vel Morrath|17|Graphics:Frame 2350/SceneRender - ViewFamilies|5.978
+gpu25raw|square|Vel Morrath|17|Graphics:Frame 2413|5.889
+gpu25raw|square|Vel Morrath|17|Graphics:Frame 2413/SceneRender - ViewFamilies|5.871
+gpu25raw|square|Vel Morrath|17|Graphics:Frame 2392/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies|5.675
+gpu25raw|square|Vel Morrath|17|Graphics:Frame 2350/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies|5.552
+gpu25raw|square|Vel Morrath|17|Graphics:Frame 2413/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies|5.462
+gpu25raw|square|Vel Morrath|17|Compute:Frame 2350|1.623
+gpu25raw|square|Vel Morrath|17|Compute:Frame 2350/SceneRender - ViewFamilies|1.623
+gpu25raw|square|Vel Morrath|17|Compute:Frame 2350/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies|1.622
+gpu25raw|square|Vel Morrath|17|Compute:Frame 2371|1.337
+gpu25raw|square|Vel Morrath|17|Compute:Frame 2371/SceneRender - ViewFamilies|1.336
+gpu25raw|square|Vel Morrath|17|Compute:Frame 2371/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies|1.335
+gpu25raw|square|Vel Morrath|17|Compute:Frame 2329|1.329
+gpu25raw|square|Vel Morrath|17|Compute:Frame 2329/SceneRender - ViewFamilies|1.329
+gpu25raw|square|Vel Morrath|17|Compute:Frame 2329/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies|1.326
+gpu25raw|square|Vel Morrath|17|Compute:Frame 2413/SceneRender - ViewFamilies|1.163
+gpu25raw|square|Vel Morrath|17|Compute:Frame 2413|1.163
+gpu25raw|square|Vel Morrath|17|Compute:Frame 2413/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies|1.161
+gpu25raw|square|Vel Morrath|17|Compute:Frame 2392|1.160
+gpu25raw|square|Vel Morrath|17|Compute:Frame 2392/SceneRender - ViewFamilies|1.160
+gpu25raw|square|Vel Morrath|17|Compute:Frame 2392/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies|1.158
+gpu25raw|square|Vel Morrath|17|Graphics:Frame 2350/SceneRender - ViewFamilies/GPUSkinCache|0.330
+gpu25raw|square|Vel Morrath|17|Graphics:Frame 2392/SceneRender - ViewFamilies/GPUSkinCache|0.321
+gpu25raw|square|Vel Morrath|17|Graphics:Frame 2413/SceneRender - ViewFamilies/GPUSkinCache|0.318
+gpu25raw|square|Vel Morrath|17|Graphics:Frame 2329/SceneRender - ViewFamilies/GPUSkinCache|0.318
+gpu25raw|square|Vel Morrath|17|Graphics:Frame 2371/SceneRender - ViewFamilies/GPUSkinCache|0.315
+gpu25raw|square|Vel Morrath|17|Graphics:Frame 2392/RenderGraphExecute - Slate|0.015
+gpu25raw|square|Vel Morrath|17|Graphics:Frame 2350/RenderGraphExecute - Slate|0.013
+gpu25raw|square|Vel Morrath|17|Graphics:Frame 2371/RenderGraphExecute - Slate|0.012
+gpu25raw|square|Vel Morrath|17|Graphics:Frame 2329/RenderGraphExecute - Slate|0.009
+gpu25raw|square|Vel Morrath|17|Graphics:Frame 2413/RenderGraphExecute - Slate|0.008
+perf|done
