@@ -270,7 +270,10 @@ bool URDConsole::Tick(float)
 void URDConsole::Add(const FString& Text)
 {
 	Lines.Add(Text);
-	if (Lines.Num() > 400) Lines.RemoveAt(0, Lines.Num() - 400);
+	// (kept: 2000 lines. At 400 the game's own list outgrew it: list 30 brought the rd. names to 400, and help's list pushed its own
+	// "> help" and its first lines off the top (the package's console run, builds\list30); the lines are wrapped again only when
+	// they change)
+	if (Lines.Num() > 2000) Lines.RemoveAt(0, Lines.Num() - 2000);
 	++LinesVer;
 }
 
