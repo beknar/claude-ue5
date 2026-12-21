@@ -491,3 +491,7 @@ Every rule a switch on the generator ("Mistward2" category), on in Mistward and 
 - **A haft wide along its whole run is held at its narrowest**: the Troll's Maul is 10 to 13 cm from end to end; a 7.5 cm rule cannot pass it. The profile names such a weapon in its overrides, and the test takes the run's least width from there.
 - **Two assets of one name**: the Warrior's W5 clips are under `/Game/JRPG/Warrior3Anims` and `/Game/RandomDungeon/Magic5/Anims/Warrior3`; only the second is referenced. Ask the asset registry for referencers before judging which one plays.
 - **`powershell -File script.ps1 -Tags a,b`** passes "a,b" as one string to a `[string[]]` parameter; `-Command "& 'script.ps1' -Tags a,b"` passes two.
+
+## The list of 2026-12-19, PR 13: the Warlock's swords the Warrior's (`981 warlock`, `868 warlock30`)
+
+- **Read a clip as densely as the fastest weapon plays it**: the Warrior's dagger plays her sword clips 2.5 times as fast as the Warlock's sword, and read every 0.08 s her fastest move fell between reads (`868 warlock30` failed on timing it could not see). The step slows the game to 0.3 while they swing and times her palm, after the blend in, not the blade's tip: a 1 m blade whips as a clip blends in from the last.
