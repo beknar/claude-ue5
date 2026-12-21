@@ -13108,7 +13108,7 @@ WL30_SLOW = 0.05         # (the game's time while she swings: every clip read de
 #                           the Warrior's clip 0.018 of its position and Attack_01's palm, fastest where it reaches farthest (24 arm
 #                           lengths a second of the clip), went a third of her arm between reads: its reach read 0.70 to 0.83 run to run)
 WL30_BLEND = 0.12        # (the clip's first seconds left out of the fastest move: the blend in from the pose before)
-WL30_BLEND_IN_S, WL30_BLEND_OUT_S = 0.1, 0.18   # (the attack montages' blends in game seconds, RDCombat.cpp's PlaySlotAnimationAsDynamicMontage: in the clip's position they are times its play rate, 0.25 of the clip for the Warrior's dagger at 2.5)
+WL30_BLEND_IN_S, WL30_BLEND_OUT_S = 0.1, 0.18   # (the attack montages' blends in game seconds, RDCombat.cpp's PlaySlotAnimationAsDynamicMontage: in the clip's position they are times its play rate, 0.18 of the clip for the Warrior's dagger at 1.76)
 
 
 def step_warlock30():
@@ -13182,7 +13182,7 @@ def step_warlock30():
                 # and then 0.70 for the Warrior, 0.86 and then 0.90 for the Warlock, a30v / a30w, the other clips the same to the third
                 # decimal); it is recorded as the warm up and left out, clip 0 read again from the swing before it)
                 # (the game slowed to 0.3 while she swings, so each clip is read every 0.02 s or so of its time whatever its play rate:
-                # the Warrior's dagger plays the clips 2.5 times as fast as the Warlock's sword, and at 0.08 s a tick her swing's peaks
+                # the Warrior's dagger plays the clips 1.5 times as fast as the Warlock's sword (1.76 and 1.15), and at 0.08 s a tick her swing's peaks
                 # fell between reads; the fastest move is her palm's, not the blade's tip, and not in the blend in (the first 0.12 s):
                 # the sword's 1 m tip whipped 1608 cm/s as Attack 03 blended in from the swing before, the dagger's 17 cm did not)
                 GS.set_global_time_dilation(G["w"], WL30_SLOW)
