@@ -13089,6 +13089,8 @@ STEPS.update({"bluntclips29": step_bluntclips29})
 
 WL30_OLD = "/Game/JRPG/DarkCasterAnims/AS_DarkCaster_Slash"
 WL30_NEW = "/Game/RandomDungeon/List30/Anims/DarkCaster/"
+WL30_SLOW = 0.3          # (the game's time while she swings: every clip read densely whatever its play rate)
+WL30_BLEND = 0.12        # (the clip's first seconds left out of the fastest move: the blend in from the pose before)
 
 
 def step_warlock30():
@@ -13100,8 +13102,9 @@ def step_warlock30():
       blade's tip (the mesh's frame in weapon_frames.json: the origin plus the blade along x) in her frame: its reach forward of her and
       the montage position of its fastest move; her right palm within 3 cm of the blade's line;
     - each of her three clips played, each one's reach (her palm forward of her shoulder over her arm's length) within 10 % of the
-      Warrior's same clip and its fastest move within 10 % of the
-      clip's length of the Warrior's;
+      Warrior's same clip and its fastest move (her palm's, over her arm's length, after the first 0.12 s of blend in) within 10 % of
+      the clip's length of the Warrior's; the game's time at 0.3 while they swing, so both are read densely whatever the weapon's
+      play rate (the blade's tip's fastest move is kept beside it);
     - pictures at each clip's hit time from her side (time held at 0.02): mw_<TAG>_warlock30_<hero>_<n>_side.
     Put back in a finally: the time dilation 1, quiet off"""
     res = {"heroes": {}, "data": {}}; APE = unreal.AnimPoseExtensions; SP = unreal.AnimPoseSpaces.WORLD
@@ -13157,9 +13160,14 @@ def step_warlock30():
             if not fr: H["error"] = "no drawn mesh or no frame for it"; continue
             H["mesh"] = fr["mesh"]; reach_len = fr["blade_len"] + fr["grip_from_guard"]
             for k in range(3):
-                sw = {"reach": 0.0, "palm_reach": 0.0, "fast": [0.0, None], "palm_r": 0.0, "ticks": 0}
-                t0 = time.time(); c.start_attack_with(wi); clip = None; mt = None; prev = None; shot_done = False
-                while time.time() - t0 < 6.0:
+                # (the game slowed to 0.3 while she swings, so each clip is read every 0.02 s or so of its time whatever its play rate:
+                # the Warrior's dagger plays the clips 2.5 times as fast as the Warlock's sword, and at 0.08 s a tick her swing's peaks
+                # fell between reads; the fastest move is her palm's, not the blade's tip, and not in the blend in (the first 0.12 s):
+                # the sword's 1 m tip whipped 1608 cm/s as Attack 03 blended in from the swing before, the dagger's 17 cm did not)
+                GS.set_global_time_dilation(G["w"], WL30_SLOW)
+                sw = {"reach": 0.0, "palm_reach": 0.0, "fast": [0.0, None], "tip_fast": [0.0, None], "palm_r": 0.0, "ticks": 0}
+                t0 = time.time(); c.start_attack_with(wi); clip = None; mt = None; prev = None; prevp = None; shot_done = False
+                while time.time() - t0 < 6.0 / WL30_SLOW:
                     yield
                     m_ = ai.get_current_active_montage() if ai else None
                     if m_ is None:
@@ -13176,10 +13184,15 @@ def step_warlock30():
                     sw["reach"] = max(sw["reach"], round(tip.x, 1))
                     if prev is not None and pos > prev[0]:
                         v_ = (tip - prev[1]).length() / max(1e-3, pos - prev[0])
-                        if v_ > sw["fast"][0]: sw["fast"] = [round(v_, 1), round(pos, 3)]
+                        if v_ > sw["tip_fast"][0]: sw["tip_fast"] = [round(v_, 1), round(pos, 3)]
                     prev = (pos, tip)
                     bt = body.get_socket_transform("hand_r", unreal.RelativeTransformSpace.RTS_WORLD)
                     pw = bt.transform_location(palm_local); d = pw - o; sw["palm_r"] = max(sw["palm_r"], round((d - x * d.dot(x)).length(), 2))
+                    pl = at.inverse_transform_location(pw)
+                    if prevp is not None and pos > prevp[0] and pos >= WL30_BLEND:
+                        v_ = (pl - prevp[1]).length() / max(1e-3, pos - prevp[0]) / arm_len
+                        if v_ > sw["fast"][0]: sw["fast"] = [round(v_, 2), round(pos, 3)]
+                    prevp = (pos, pl)
                     sh = at.inverse_transform_location(body.get_socket_location("upperarm_r"))
                     sw["palm_reach"] = max(sw["palm_reach"], round((at.inverse_transform_location(pw).x - sh.x) / arm_len, 3))
                     sw["ticks"] += 1
@@ -13188,7 +13201,8 @@ def step_warlock30():
                         G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-8, yaw=yw + 90.0)); yield from rwait(0.6)
                         shot(f"warlock30_{hero}_{clip}_side", "1280x720"); yield from rwait(0.7)
                         G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-12, yaw=yw))
-                        GS.set_global_time_dilation(G["w"], 1.0); shot_done = True; prev = None
+                        GS.set_global_time_dilation(G["w"], WL30_SLOW); shot_done = True; prev = None; prevp = None
+                GS.set_global_time_dilation(G["w"], 1.0)
                 sw["clip"] = clip; sw["played"] = mt is not None; sw["length"] = round(atk[clip].get_play_length(), 3) if clip is not None else None
                 H["swings"].append(sw); yield from rwait(0.4)
             quiet(False)
@@ -13209,6 +13223,7 @@ def step_warlock30():
             ra, rb = a[k]["palm_reach"], b[k]["palm_reach"]; L = b[k]["length"] or 1.0
             fa, fb = a[k]["fast"][1], b[k]["fast"][1]
             cmp[k] = {"palm_reach": [ra, rb], "reach_ratio": round(rb / ra, 3) if ra > 0 else None, "tip_reach": [a[k]["reach"], b[k]["reach"]], "fast": [fa, fb],
+                      "tip_fast": [a[k].get("tip_fast", [0, None])[1], b[k].get("tip_fast", [0, None])[1]], "ticks": [a[k]["ticks"], b[k]["ticks"]],
                       "fast_off_share": round(abs(fa - fb) / L, 3) if fa is not None and fb is not None else None}
     res["compare"] = cmp
     conds = {"no_error": "error" not in res and not any(v.get("error") for v in res["heroes"].values()),
