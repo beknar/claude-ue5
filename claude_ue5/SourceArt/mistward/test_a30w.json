@@ -1,0 +1,3389 @@
+{
+ "tag": "a30w",
+ "plan": [
+  "bluntclips29",
+  "grip30",
+  "warlock30",
+  "bow30",
+  "roll30",
+  "blunt29"
+ ],
+ "level": "mistward_castle",
+ "steps": [
+  {
+   "step": "bluntclips29",
+   "ok": true,
+   "heroes": {
+    "Warrior": {
+     "kinds": {
+      "mace": {
+       "weapon": "Mace",
+       "hand": "1H",
+       "swings": [
+        {
+         "palm_r": [
+          0.0,
+          0.0
+         ],
+         "palm_l": [
+          0.0,
+          null,
+          null
+         ],
+         "wrist_r": [
+          1.5,
+          [
+           -9.9,
+           -31.5,
+           54.3
+          ]
+         ],
+         "wrist_l": [
+          0.0,
+          [
+           2.3,
+           8.3,
+           0.2
+          ]
+         ],
+         "ticks": 30,
+         "clip": "B29_Smash",
+         "hit_seen": true,
+         "played": true
+        },
+        {
+         "palm_r": [
+          0.0,
+          0.0
+         ],
+         "palm_l": [
+          0.0,
+          null,
+          null
+         ],
+         "wrist_r": [
+          3.4,
+          [
+           11.5,
+           -33.4,
+           -14.7
+          ]
+         ],
+         "wrist_l": [
+          0.0,
+          [
+           0.9,
+           8.0,
+           0.1
+          ]
+         ],
+         "ticks": 29,
+         "clip": "B29_Swing",
+         "hit_seen": true,
+         "played": true
+        },
+        {
+         "palm_r": [
+          0.0,
+          0.0
+         ],
+         "palm_l": [
+          0.0,
+          null,
+          null
+         ],
+         "wrist_r": [
+          9.2,
+          [
+           -59.2,
+           -24.3,
+           10.6
+          ]
+         ],
+         "wrist_l": [
+          0.0,
+          [
+           2.2,
+           8.4,
+           0.2
+          ]
+         ],
+         "ticks": 27,
+         "clip": "B29_Thrust",
+         "hit_seen": true,
+         "played": true
+        }
+       ],
+       "attacks": [
+        "AS_Warrior3_B29_Smash",
+        "AS_Warrior3_B29_Swing",
+        "AS_Warrior3_B29_Thrust"
+       ],
+       "fit_ok": true,
+       "clips_seen": [
+        "B29_Smash",
+        "B29_Swing",
+        "B29_Thrust"
+       ],
+       "palm_r_cm": 0.0,
+       "palm_r_along_cm": 0.0,
+       "palm_l_cm": null,
+       "wrist_past_deg": 9.2,
+       "ok": true
+      },
+      "hammer": {
+       "weapon": "Bedvar's Warhammer",
+       "hand": "1H",
+       "swings": [
+        {
+         "palm_r": [
+          0.0,
+          0.0
+         ],
+         "palm_l": [
+          0.0,
+          null,
+          null
+         ],
+         "wrist_r": [
+          0.2,
+          [
+           9.3,
+           15.2,
+           19.8
+          ]
+         ],
+         "wrist_l": [
+          0.0,
+          [
+           2.3,
+           8.3,
+           0.2
+          ]
+         ],
+         "ticks": 42,
+         "clip": "B29_Smash",
+         "hit_seen": true,
+         "played": true
+        },
+        {
+         "palm_r": [
+          0.0,
+          0.0
+         ],
+         "palm_l": [
+          0.0,
+          null,
+          null
+         ],
+         "wrist_r": [
+          4.4,
+          [
+           7.8,
+           -34.4,
+           -7.3
+          ]
+         ],
+         "wrist_l": [
+          0.0,
+          [
+           0.9,
+           8.0,
+           0.1
+          ]
+         ],
+         "ticks": 35,
+         "clip": "B29_Swing",
+         "hit_seen": true,
+         "played": true
+        },
+        {
+         "palm_r": [
+          0.0,
+          0.0
+         ],
+         "palm_l": [
+          0.0,
+          null,
+          null
+         ],
+         "wrist_r": [
+          9.0,
+          [
+           -38.1,
+           -39.0,
+           -24.0
+          ]
+         ],
+         "wrist_l": [
+          0.0,
+          [
+           2.2,
+           8.4,
+           0.2
+          ]
+         ],
+         "ticks": 33,
+         "clip": "B29_Thrust",
+         "hit_seen": true,
+         "played": true
+        }
+       ],
+       "attacks": [
+        "AS_Warrior3_B29_Smash",
+        "AS_Warrior3_B29_Swing",
+        "AS_Warrior3_B29_Thrust"
+       ],
+       "fit_ok": true,
+       "clips_seen": [
+        "B29_Smash",
+        "B29_Swing",
+        "B29_Thrust"
+       ],
+       "palm_r_cm": 0.0,
+       "palm_r_along_cm": 0.0,
+       "palm_l_cm": null,
+       "wrist_past_deg": 9.0,
+       "ok": true
+      },
+      "maul": {
+       "weapon": "Troll's Maul",
+       "hand": "2H",
+       "swings": [
+        {
+         "palm_r": [
+          0.0,
+          0.0
+         ],
+         "palm_l": [
+          1.78,
+          -16.9,
+          -14.8
+         ],
+         "wrist_r": [
+          11.9,
+          [
+           23.0,
+           -41.9,
+           13.4
+          ]
+         ],
+         "wrist_l": [
+          10.8,
+          [
+           8.0,
+           25.8,
+           23.1
+          ]
+         ],
+         "ticks": 51,
+         "clip": "B29_Smash2H",
+         "hit_seen": true,
+         "played": true
+        },
+        {
+         "palm_r": [
+          0.0,
+          0.0
+         ],
+         "palm_l": [
+          1.84,
+          -17.4,
+          -15.2
+         ],
+         "wrist_r": [
+          11.6,
+          [
+           -2.2,
+           -41.6,
+           -36.1
+          ]
+         ],
+         "wrist_l": [
+          11.5,
+          [
+           4.7,
+           -41.5,
+           49.0
+          ]
+         ],
+         "ticks": 45,
+         "clip": "B29_Swing2H",
+         "hit_seen": true,
+         "played": true
+        },
+        {
+         "palm_r": [
+          0.0,
+          0.0
+         ],
+         "palm_l": [
+          2.18,
+          -16.8,
+          -16.1
+         ],
+         "wrist_r": [
+          0.0,
+          [
+           -16.5,
+           -3.3,
+           -59.6
+          ]
+         ],
+         "wrist_l": [
+          3.2,
+          [
+           -32.1,
+           -33.2,
+           14.6
+          ]
+         ],
+         "ticks": 39,
+         "clip": "B29_Thrust2H",
+         "hit_seen": true,
+         "played": true
+        }
+       ],
+       "attacks": [
+        "AS_Warrior3_B29_Smash2H",
+        "AS_Warrior3_B29_Swing2H",
+        "AS_Warrior3_B29_Thrust2H"
+       ],
+       "fit_ok": true,
+       "clips_seen": [
+        "B29_Smash2H",
+        "B29_Swing2H",
+        "B29_Thrust2H"
+       ],
+       "palm_r_cm": 0.0,
+       "palm_r_along_cm": 0.0,
+       "palm_l_cm": 2.18,
+       "wrist_past_deg": 11.9,
+       "ok": true
+      },
+      "flail": {
+       "weapon": "Footman's Flail",
+       "hand": "1H",
+       "swings": [
+        {
+         "palm_r": [
+          0.0,
+          0.0
+         ],
+         "palm_l": [
+          0.0,
+          null,
+          null
+         ],
+         "wrist_r": [
+          0.9,
+          [
+           -12.8,
+           -30.9,
+           56.6
+          ]
+         ],
+         "wrist_l": [
+          0.0,
+          [
+           2.3,
+           8.3,
+           0.2
+          ]
+         ],
+         "ticks": 36,
+         "clip": "B29_Smash",
+         "hit_seen": true,
+         "played": true
+        },
+        {
+         "palm_r": [
+          0.0,
+          0.0
+         ],
+         "palm_l": [
+          0.0,
+          null,
+          null
+         ],
+         "wrist_r": [
+          3.4,
+          [
+           0.4,
+           -33.4,
+           3.2
+          ]
+         ],
+         "wrist_l": [
+          0.0,
+          [
+           0.9,
+           8.0,
+           0.1
+          ]
+         ],
+         "ticks": 36,
+         "clip": "B29_Swing",
+         "hit_seen": true,
+         "played": true
+        },
+        {
+         "palm_r": [
+          0.0,
+          0.0
+         ],
+         "palm_l": [
+          0.0,
+          null,
+          null
+         ],
+         "wrist_r": [
+          8.9,
+          [
+           -58.9,
+           -23.3,
+           7.0
+          ]
+         ],
+         "wrist_l": [
+          0.0,
+          [
+           2.2,
+           8.4,
+           0.2
+          ]
+         ],
+         "ticks": 31,
+         "clip": "B29_Thrust",
+         "hit_seen": true,
+         "played": true
+        }
+       ],
+       "attacks": [
+        "AS_Warrior3_B29_Smash",
+        "AS_Warrior3_B29_Swing",
+        "AS_Warrior3_B29_Thrust"
+       ],
+       "fit_ok": true,
+       "clips_seen": [
+        "B29_Smash",
+        "B29_Swing",
+        "B29_Thrust"
+       ],
+       "palm_r_cm": 0.0,
+       "palm_r_along_cm": 0.0,
+       "palm_l_cm": null,
+       "wrist_past_deg": 8.9,
+       "ok": true
+      },
+      "staff": {
+       "weapon": "Primitive Shaman's Staff",
+       "hand": "2H",
+       "swings": [
+        {
+         "palm_r": [
+          0.0,
+          0.0
+         ],
+         "palm_l": [
+          1.7,
+          -16.9,
+          -14.9
+         ],
+         "wrist_r": [
+          11.9,
+          [
+           20.3,
+           -41.9,
+           18.6
+          ]
+         ],
+         "wrist_l": [
+          10.7,
+          [
+           18.3,
+           25.7,
+           32.6
+          ]
+         ],
+         "ticks": 36,
+         "clip": "B29_Smash2H",
+         "hit_seen": true,
+         "played": true
+        },
+        {
+         "palm_r": [
+          0.0,
+          0.0
+         ],
+         "palm_l": [
+          2.0,
+          -17.4,
+          -15.1
+         ],
+         "wrist_r": [
+          8.9,
+          [
+           -5.4,
+           -38.9,
+           -35.7
+          ]
+         ],
+         "wrist_l": [
+          9.2,
+          [
+           2.4,
+           -39.2,
+           51.6
+          ]
+         ],
+         "ticks": 31,
+         "clip": "B29_Swing2H",
+         "hit_seen": true,
+         "played": true
+        },
+        {
+         "palm_r": [
+          0.0,
+          0.0
+         ],
+         "palm_l": [
+          2.16,
+          -16.8,
+          -16.1
+         ],
+         "wrist_r": [
+          0.0,
+          [
+           -16.5,
+           -3.3,
+           -59.6
+          ]
+         ],
+         "wrist_l": [
+          3.8,
+          [
+           -33.5,
+           -33.8,
+           8.3
+          ]
+         ],
+         "ticks": 28,
+         "clip": "B29_Thrust2H",
+         "hit_seen": true,
+         "played": true
+        }
+       ],
+       "attacks": [
+        "AS_Warrior3_B29_Smash2H",
+        "AS_Warrior3_B29_Swing2H",
+        "AS_Warrior3_B29_Thrust2H"
+       ],
+       "fit_ok": true,
+       "clips_seen": [
+        "B29_Smash2H",
+        "B29_Swing2H",
+        "B29_Thrust2H"
+       ],
+       "palm_r_cm": 0.0,
+       "palm_r_along_cm": 0.0,
+       "palm_l_cm": 2.16,
+       "wrist_past_deg": 11.9,
+       "ok": true
+      }
+     }
+    },
+    "Warlock": {
+     "kinds": {
+      "mace": {
+       "weapon": "Mace",
+       "hand": "1H",
+       "swings": [
+        {
+         "palm_r": [
+          0.0,
+          0.0
+         ],
+         "palm_l": [
+          0.0,
+          null,
+          null
+         ],
+         "wrist_r": [
+          0.0,
+          [
+           -21.9,
+           9.0,
+           62.5
+          ]
+         ],
+         "wrist_l": [
+          0.0,
+          [
+           12.0,
+           9.7,
+           0.7
+          ]
+         ],
+         "ticks": 31,
+         "clip": "B29_Smash",
+         "hit_seen": true,
+         "played": true
+        },
+        {
+         "palm_r": [
+          0.0,
+          0.0
+         ],
+         "palm_l": [
+          0.0,
+          null,
+          null
+         ],
+         "wrist_r": [
+          9.1,
+          [
+           -1.1,
+           -39.1,
+           16.5
+          ]
+         ],
+         "wrist_l": [
+          0.0,
+          [
+           11.2,
+           9.1,
+           0.7
+          ]
+         ],
+         "ticks": 30,
+         "clip": "B29_Swing",
+         "hit_seen": true,
+         "played": true
+        },
+        {
+         "palm_r": [
+          0.0,
+          0.0
+         ],
+         "palm_l": [
+          0.0,
+          null,
+          null
+         ],
+         "wrist_r": [
+          1.3,
+          [
+           7.5,
+           -31.3,
+           -39.3
+          ]
+         ],
+         "wrist_l": [
+          0.0,
+          [
+           11.8,
+           9.9,
+           0.7
+          ]
+         ],
+         "ticks": 26,
+         "clip": "B29_Thrust",
+         "hit_seen": true,
+         "played": true
+        }
+       ],
+       "attacks": [
+        "AS_DarkCaster_B29_Smash",
+        "AS_DarkCaster_B29_Swing",
+        "AS_DarkCaster_B29_Thrust"
+       ],
+       "fit_ok": true,
+       "clips_seen": [
+        "B29_Smash",
+        "B29_Swing",
+        "B29_Thrust"
+       ],
+       "palm_r_cm": 0.0,
+       "palm_r_along_cm": 0.0,
+       "palm_l_cm": null,
+       "wrist_past_deg": 9.1,
+       "ok": true
+      },
+      "hammer": {
+       "weapon": "Bedvar's Warhammer",
+       "hand": "1H",
+       "swings": [
+        {
+         "palm_r": [
+          0.0,
+          0.0
+         ],
+         "palm_l": [
+          0.0,
+          null,
+          null
+         ],
+         "wrist_r": [
+          0.0,
+          [
+           -21.6,
+           9.2,
+           62.3
+          ]
+         ],
+         "wrist_l": [
+          0.0,
+          [
+           12.0,
+           9.7,
+           0.7
+          ]
+         ],
+         "ticks": 40,
+         "clip": "B29_Smash",
+         "hit_seen": true,
+         "played": true
+        },
+        {
+         "palm_r": [
+          0.0,
+          0.0
+         ],
+         "palm_l": [
+          0.0,
+          null,
+          null
+         ],
+         "wrist_r": [
+          9.1,
+          [
+           5.4,
+           -39.1,
+           7.8
+          ]
+         ],
+         "wrist_l": [
+          0.0,
+          [
+           11.2,
+           9.1,
+           0.7
+          ]
+         ],
+         "ticks": 39,
+         "clip": "B29_Swing",
+         "hit_seen": true,
+         "played": true
+        },
+        {
+         "palm_r": [
+          0.0,
+          0.0
+         ],
+         "palm_l": [
+          0.0,
+          null,
+          null
+         ],
+         "wrist_r": [
+          1.0,
+          [
+           5.1,
+           -31.0,
+           -36.2
+          ]
+         ],
+         "wrist_l": [
+          0.0,
+          [
+           11.8,
+           9.9,
+           0.7
+          ]
+         ],
+         "ticks": 33,
+         "clip": "B29_Thrust",
+         "hit_seen": true,
+         "played": true
+        }
+       ],
+       "attacks": [
+        "AS_DarkCaster_B29_Smash",
+        "AS_DarkCaster_B29_Swing",
+        "AS_DarkCaster_B29_Thrust"
+       ],
+       "fit_ok": true,
+       "clips_seen": [
+        "B29_Smash",
+        "B29_Swing",
+        "B29_Thrust"
+       ],
+       "palm_r_cm": 0.0,
+       "palm_r_along_cm": 0.0,
+       "palm_l_cm": null,
+       "wrist_past_deg": 9.1,
+       "ok": true
+      },
+      "maul": {
+       "weapon": "Troll's Maul",
+       "hand": "2H",
+       "swings": [
+        {
+         "palm_r": [
+          0.0,
+          0.0
+         ],
+         "palm_l": [
+          1.11,
+          -14.6,
+          -13.9
+         ],
+         "wrist_r": [
+          2.2,
+          [
+           -17.8,
+           -32.2,
+           -54.2
+          ]
+         ],
+         "wrist_l": [
+          3.7,
+          [
+           -8.1,
+           -33.7,
+           9.9
+          ]
+         ],
+         "ticks": 49,
+         "clip": "B29_Smash2H",
+         "hit_seen": true,
+         "played": true
+        },
+        {
+         "palm_r": [
+          0.0,
+          0.0
+         ],
+         "palm_l": [
+          0.94,
+          -14.6,
+          -13.4
+         ],
+         "wrist_r": [
+          12.1,
+          [
+           35.1,
+           27.1,
+           0.3
+          ]
+         ],
+         "wrist_l": [
+          8.2,
+          [
+           -34.9,
+           23.2,
+           55.4
+          ]
+         ],
+         "ticks": 46,
+         "clip": "B29_Swing2H",
+         "hit_seen": true,
+         "played": true
+        },
+        {
+         "palm_r": [
+          0.0,
+          0.0
+         ],
+         "palm_l": [
+          0.42,
+          -14.1,
+          -14.0
+         ],
+         "wrist_r": [
+          0.0,
+          [
+           -14.8,
+           -9.4,
+           -57.6
+          ]
+         ],
+         "wrist_l": [
+          0.0,
+          [
+           -8.2,
+           -12.4,
+           53.3
+          ]
+         ],
+         "ticks": 39,
+         "clip": "B29_Thrust2H",
+         "hit_seen": true,
+         "played": true
+        }
+       ],
+       "attacks": [
+        "AS_DarkCaster_B29_Smash2H",
+        "AS_DarkCaster_B29_Swing2H",
+        "AS_DarkCaster_B29_Thrust2H"
+       ],
+       "fit_ok": true,
+       "clips_seen": [
+        "B29_Smash2H",
+        "B29_Swing2H",
+        "B29_Thrust2H"
+       ],
+       "palm_r_cm": 0.0,
+       "palm_r_along_cm": 0.0,
+       "palm_l_cm": 1.11,
+       "wrist_past_deg": 12.1,
+       "ok": true
+      },
+      "flail": {
+       "weapon": "Footman's Flail",
+       "hand": "1H",
+       "swings": [
+        {
+         "palm_r": [
+          0.0,
+          0.0
+         ],
+         "palm_l": [
+          0.0,
+          null,
+          null
+         ],
+         "wrist_r": [
+          0.0,
+          [
+           -21.6,
+           9.2,
+           62.3
+          ]
+         ],
+         "wrist_l": [
+          0.0,
+          [
+           12.0,
+           9.7,
+           0.7
+          ]
+         ],
+         "ticks": 37,
+         "clip": "B29_Smash",
+         "hit_seen": true,
+         "played": true
+        },
+        {
+         "palm_r": [
+          0.0,
+          0.0
+         ],
+         "palm_l": [
+          0.0,
+          null,
+          null
+         ],
+         "wrist_r": [
+          9.1,
+          [
+           6.1,
+           -39.1,
+           6.9
+          ]
+         ],
+         "wrist_l": [
+          0.0,
+          [
+           11.2,
+           9.1,
+           0.7
+          ]
+         ],
+         "ticks": 38,
+         "clip": "B29_Swing",
+         "hit_seen": true,
+         "played": true
+        },
+        {
+         "palm_r": [
+          0.0,
+          0.0
+         ],
+         "palm_l": [
+          0.0,
+          null,
+          null
+         ],
+         "wrist_r": [
+          1.2,
+          [
+           6.5,
+           -31.2,
+           -38.0
+          ]
+         ],
+         "wrist_l": [
+          0.0,
+          [
+           11.8,
+           9.9,
+           0.7
+          ]
+         ],
+         "ticks": 29,
+         "clip": "B29_Thrust",
+         "hit_seen": true,
+         "played": true
+        }
+       ],
+       "attacks": [
+        "AS_DarkCaster_B29_Smash",
+        "AS_DarkCaster_B29_Swing",
+        "AS_DarkCaster_B29_Thrust"
+       ],
+       "fit_ok": true,
+       "clips_seen": [
+        "B29_Smash",
+        "B29_Swing",
+        "B29_Thrust"
+       ],
+       "palm_r_cm": 0.0,
+       "palm_r_along_cm": 0.0,
+       "palm_l_cm": null,
+       "wrist_past_deg": 9.1,
+       "ok": true
+      },
+      "staff": {
+       "weapon": "Primitive Shaman's Staff",
+       "hand": "2H",
+       "swings": [
+        {
+         "palm_r": [
+          0.0,
+          0.0
+         ],
+         "palm_l": [
+          1.12,
+          -14.6,
+          -13.9
+         ],
+         "wrist_r": [
+          2.1,
+          [
+           -17.6,
+           -32.1,
+           -54.1
+          ]
+         ],
+         "wrist_l": [
+          3.6,
+          [
+           -8.5,
+           -33.6,
+           11.9
+          ]
+         ],
+         "ticks": 30,
+         "clip": "B29_Smash2H",
+         "hit_seen": true,
+         "played": true
+        },
+        {
+         "palm_r": [
+          0.0,
+          0.0
+         ],
+         "palm_l": [
+          1.0,
+          -14.5,
+          -13.5
+         ],
+         "wrist_r": [
+          11.6,
+          [
+           21.2,
+           26.6,
+           -21.2
+          ]
+         ],
+         "wrist_l": [
+          9.6,
+          [
+           -37.1,
+           24.6,
+           54.1
+          ]
+         ],
+         "ticks": 31,
+         "clip": "B29_Swing2H",
+         "hit_seen": true,
+         "played": true
+        },
+        {
+         "palm_r": [
+          0.0,
+          0.0
+         ],
+         "palm_l": [
+          0.41,
+          -14.1,
+          -14.0
+         ],
+         "wrist_r": [
+          0.0,
+          [
+           -14.8,
+           -9.4,
+           -57.6
+          ]
+         ],
+         "wrist_l": [
+          0.0,
+          [
+           -8.2,
+           -12.4,
+           53.3
+          ]
+         ],
+         "ticks": 29,
+         "clip": "B29_Thrust2H",
+         "hit_seen": true,
+         "played": true
+        }
+       ],
+       "attacks": [
+        "AS_DarkCaster_B29_Smash2H",
+        "AS_DarkCaster_B29_Swing2H",
+        "AS_DarkCaster_B29_Thrust2H"
+       ],
+       "fit_ok": true,
+       "clips_seen": [
+        "B29_Smash2H",
+        "B29_Swing2H",
+        "B29_Thrust2H"
+       ],
+       "palm_r_cm": 0.0,
+       "palm_r_along_cm": 0.0,
+       "palm_l_cm": 1.12,
+       "wrist_past_deg": 11.6,
+       "ok": true
+      }
+     }
+    },
+    "Rogue": {
+     "kinds": {
+      "mace": {
+       "weapon": "Viking Club",
+       "hand": "1H",
+       "swings": [
+        {
+         "palm_r": [
+          0.0,
+          0.0
+         ],
+         "palm_l": [
+          0.0,
+          null,
+          null
+         ],
+         "wrist_r": [
+          10.4,
+          [
+           -35.6,
+           25.4,
+           56.2
+          ]
+         ],
+         "wrist_l": [
+          0.0,
+          [
+           6.8,
+           8.4,
+           0.6
+          ]
+         ],
+         "ticks": 29,
+         "clip": "B29_Smash",
+         "hit_seen": true,
+         "played": true
+        },
+        {
+         "palm_r": [
+          0.0,
+          0.0
+         ],
+         "palm_l": [
+          0.0,
+          null,
+          null
+         ],
+         "wrist_r": [
+          0.0,
+          [
+           -23.2,
+           -13.1,
+           66.0
+          ]
+         ],
+         "wrist_l": [
+          0.0,
+          [
+           7.7,
+           5.3,
+           0.6
+          ]
+         ],
+         "ticks": 28,
+         "clip": "B29_Swing",
+         "hit_seen": true,
+         "played": true
+        },
+        {
+         "palm_r": [
+          0.0,
+          0.0
+         ],
+         "palm_l": [
+          0.0,
+          null,
+          null
+         ],
+         "wrist_r": [
+          2.1,
+          [
+           -22.2,
+           -32.1,
+           -27.0
+          ]
+         ],
+         "wrist_l": [
+          0.0,
+          [
+           6.2,
+           9.1,
+           0.6
+          ]
+         ],
+         "ticks": 23,
+         "clip": "B29_Thrust",
+         "hit_seen": true,
+         "played": true
+        }
+       ],
+       "attacks": [
+        "AS_Rogue_B29_Smash",
+        "AS_Rogue_B29_Swing",
+        "AS_Rogue_B29_Thrust"
+       ],
+       "fit_ok": true,
+       "clips_seen": [
+        "B29_Smash",
+        "B29_Swing",
+        "B29_Thrust"
+       ],
+       "palm_r_cm": 0.0,
+       "palm_r_along_cm": 0.0,
+       "palm_l_cm": null,
+       "wrist_past_deg": 10.4,
+       "ok": true
+      },
+      "flail": {
+       "weapon": "Footman's Flail",
+       "hand": "1H",
+       "swings": [
+        {
+         "palm_r": [
+          0.0,
+          0.0
+         ],
+         "palm_l": [
+          0.0,
+          null,
+          null
+         ],
+         "wrist_r": [
+          10.4,
+          [
+           -35.6,
+           25.4,
+           56.1
+          ]
+         ],
+         "wrist_l": [
+          0.0,
+          [
+           6.8,
+           8.4,
+           0.6
+          ]
+         ],
+         "ticks": 38,
+         "clip": "B29_Smash",
+         "hit_seen": true,
+         "played": true
+        },
+        {
+         "palm_r": [
+          0.0,
+          0.0
+         ],
+         "palm_l": [
+          0.0,
+          null,
+          null
+         ],
+         "wrist_r": [
+          0.0,
+          [
+           -22.6,
+           -14.8,
+           66.1
+          ]
+         ],
+         "wrist_l": [
+          0.0,
+          [
+           7.7,
+           5.3,
+           0.6
+          ]
+         ],
+         "ticks": 37,
+         "clip": "B29_Swing",
+         "hit_seen": true,
+         "played": true
+        },
+        {
+         "palm_r": [
+          0.0,
+          0.0
+         ],
+         "palm_l": [
+          0.0,
+          null,
+          null
+         ],
+         "wrist_r": [
+          2.2,
+          [
+           -22.4,
+           -32.2,
+           -27.0
+          ]
+         ],
+         "wrist_l": [
+          0.0,
+          [
+           6.2,
+           9.1,
+           0.6
+          ]
+         ],
+         "ticks": 33,
+         "clip": "B29_Thrust",
+         "hit_seen": true,
+         "played": true
+        }
+       ],
+       "attacks": [
+        "AS_Rogue_B29_Smash",
+        "AS_Rogue_B29_Swing",
+        "AS_Rogue_B29_Thrust"
+       ],
+       "fit_ok": true,
+       "clips_seen": [
+        "B29_Smash",
+        "B29_Swing",
+        "B29_Thrust"
+       ],
+       "palm_r_cm": 0.0,
+       "palm_r_along_cm": 0.0,
+       "palm_l_cm": null,
+       "wrist_past_deg": 10.4,
+       "ok": true
+      }
+     }
+    },
+    "Mage": {
+     "kinds": {
+      "staff": {
+       "weapon": "Primitive Shaman's Staff",
+       "hand": "2H",
+       "swings": [
+        {
+         "palm_r": [
+          0.0,
+          0.0
+         ],
+         "palm_l": [
+          0.86,
+          -12.4,
+          -10.4
+         ],
+         "wrist_r": [
+          3.2,
+          [
+           -8.4,
+           -33.2,
+           -59.8
+          ]
+         ],
+         "wrist_l": [
+          1.8,
+          [
+           43.0,
+           16.8,
+           42.2
+          ]
+         ],
+         "ticks": 33,
+         "clip": "B29_Smash2H",
+         "hit_seen": true,
+         "played": true
+        },
+        {
+         "palm_r": [
+          0.0,
+          0.0
+         ],
+         "palm_l": [
+          2.0,
+          -12.7,
+          -8.2
+         ],
+         "wrist_r": [
+          11.2,
+          [
+           10.8,
+           26.2,
+           -33.2
+          ]
+         ],
+         "wrist_l": [
+          0.0,
+          [
+           -2.0,
+           -27.8,
+           62.3
+          ]
+         ],
+         "ticks": 31,
+         "clip": "B29_Swing2H",
+         "hit_seen": true,
+         "played": true
+        },
+        {
+         "palm_r": [
+          0.0,
+          0.0
+         ],
+         "palm_l": [
+          1.82,
+          -11.9,
+          -11.4
+         ],
+         "wrist_r": [
+          0.0,
+          [
+           -7.1,
+           -23.1,
+           -57.6
+          ]
+         ],
+         "wrist_l": [
+          13.2,
+          [
+           9.1,
+           28.2,
+           27.6
+          ]
+         ],
+         "ticks": 27,
+         "clip": "B29_Thrust2H",
+         "hit_seen": true,
+         "played": true
+        }
+       ],
+       "attacks": [
+        "AS_Caster_B29_Smash2H",
+        "AS_Caster_B29_Swing2H",
+        "AS_Caster_B29_Thrust2H"
+       ],
+       "fit_ok": true,
+       "clips_seen": [
+        "B29_Smash2H",
+        "B29_Swing2H",
+        "B29_Thrust2H"
+       ],
+       "palm_r_cm": 0.0,
+       "palm_r_along_cm": 0.0,
+       "palm_l_cm": 2.0,
+       "wrist_past_deg": 13.2,
+       "ok": true
+      }
+     }
+    },
+    "Summoner": {
+     "kinds": {
+      "staff": {
+       "weapon": "Primitive Shaman's Staff",
+       "hand": "2H",
+       "swings": [
+        {
+         "palm_r": [
+          0.0,
+          0.0
+         ],
+         "palm_l": [
+          3.04,
+          -14.8,
+          -12.0
+         ],
+         "wrist_r": [
+          0.0,
+          [
+           -15.9,
+           1.1,
+           -58.2
+          ]
+         ],
+         "wrist_l": [
+          4.3,
+          [
+           60.2,
+           -34.3,
+           -56.4
+          ]
+         ],
+         "ticks": 35,
+         "clip": "B29_Smash2H",
+         "hit_seen": true,
+         "played": true
+        },
+        {
+         "palm_r": [
+          0.0,
+          0.0
+         ],
+         "palm_l": [
+          2.59,
+          -13.5,
+          -11.1
+         ],
+         "wrist_r": [
+          0.0,
+          [
+           -13.6,
+           -16.8,
+           -13.1
+          ]
+         ],
+         "wrist_l": [
+          0.0,
+          [
+           -21.6,
+           3.6,
+           60.7
+          ]
+         ],
+         "ticks": 31,
+         "clip": "B29_Swing2H",
+         "hit_seen": true,
+         "played": true
+        },
+        {
+         "palm_r": [
+          0.0,
+          0.0
+         ],
+         "palm_l": [
+          0.84,
+          -13.5,
+          -12.3
+         ],
+         "wrist_r": [
+          0.0,
+          [
+           -22.1,
+           1.3,
+           -61.7
+          ]
+         ],
+         "wrist_l": [
+          3.3,
+          [
+           -23.4,
+           -33.3,
+           32.1
+          ]
+         ],
+         "ticks": 26,
+         "clip": "B29_Thrust2H",
+         "hit_seen": true,
+         "played": true
+        }
+       ],
+       "attacks": [
+        "AS_Summoner4_B29_Smash2H",
+        "AS_Summoner4_B29_Swing2H",
+        "AS_Summoner4_B29_Thrust2H"
+       ],
+       "fit_ok": true,
+       "clips_seen": [
+        "B29_Smash2H",
+        "B29_Swing2H",
+        "B29_Thrust2H"
+       ],
+       "palm_r_cm": 0.0,
+       "palm_r_along_cm": 0.0,
+       "palm_l_cm": 3.04,
+       "wrist_past_deg": 4.3,
+       "ok": true
+      }
+     }
+    },
+    "MartialArtist": {
+     "kinds": {
+      "staff": {
+       "weapon": "Primitive Shaman's Staff",
+       "hand": "2H",
+       "swings": [
+        {
+         "palm_r": [
+          0.0,
+          0.0
+         ],
+         "palm_l": [
+          3.36,
+          -14.5,
+          -12.5
+         ],
+         "wrist_r": [
+          10.7,
+          [
+           20.9,
+           25.7,
+           14.3
+          ]
+         ],
+         "wrist_l": [
+          8.4,
+          [
+           37.0,
+           23.4,
+           -7.8
+          ]
+         ],
+         "ticks": 35,
+         "clip": "B29_Smash2H",
+         "hit_seen": true,
+         "played": true
+        },
+        {
+         "palm_r": [
+          0.0,
+          0.0
+         ],
+         "palm_l": [
+          1.75,
+          -14.8,
+          -10.6
+         ],
+         "wrist_r": [
+          10.7,
+          [
+           -0.1,
+           -40.7,
+           -54.8
+          ]
+         ],
+         "wrist_l": [
+          0.0,
+          [
+           -15.8,
+           1.5,
+           61.0
+          ]
+         ],
+         "ticks": 29,
+         "clip": "B29_Swing2H",
+         "hit_seen": true,
+         "played": true
+        },
+        {
+         "palm_r": [
+          0.0,
+          0.0
+         ],
+         "palm_l": [
+          0.33,
+          -13.7,
+          -13.5
+         ],
+         "wrist_r": [
+          0.0,
+          [
+           -15.9,
+           0.1,
+           -56.6
+          ]
+         ],
+         "wrist_l": [
+          0.0,
+          [
+           -18.6,
+           -19.5,
+           41.2
+          ]
+         ],
+         "ticks": 26,
+         "clip": "B29_Thrust2H",
+         "hit_seen": true,
+         "played": true
+        }
+       ],
+       "attacks": [
+        "AS_MartialArtist_B29_Smash2H",
+        "AS_MartialArtist_B29_Swing2H",
+        "AS_MartialArtist_B29_Thrust2H"
+       ],
+       "fit_ok": true,
+       "clips_seen": [
+        "B29_Smash2H",
+        "B29_Swing2H",
+        "B29_Thrust2H"
+       ],
+       "palm_r_cm": 0.0,
+       "palm_r_along_cm": 0.0,
+       "palm_l_cm": 3.36,
+       "wrist_past_deg": 10.7,
+       "ok": true
+      }
+     }
+    }
+   },
+   "json": {
+    "Warrior": {
+     "B29_Smash": {
+      "r_past": 1.0,
+      "l_past": 0.0,
+      "r_past_whole": 2.9,
+      "l_past_whole": 0.0,
+      "left_off": null,
+      "hands_out": 1.0
+     },
+     "B29_Swing": {
+      "r_past": 4.8,
+      "l_past": 0.0,
+      "r_past_whole": 4.8,
+      "l_past_whole": 0.0,
+      "left_off": null,
+      "hands_out": 1.9
+     },
+     "B29_Thrust": {
+      "r_past": 10.3,
+      "l_past": 0.0,
+      "r_past_whole": 10.3,
+      "l_past_whole": 0.0,
+      "left_off": null,
+      "hands_out": 0.8
+     },
+     "B29_Smash2H": {
+      "r_past": 11.4,
+      "l_past": 12.3,
+      "r_past_whole": 11.9,
+      "l_past_whole": 12.3,
+      "left_off": 1.87,
+      "hands_out": 8.5
+     },
+     "B29_Swing2H": {
+      "r_past": 12.6,
+      "l_past": 8.0,
+      "r_past_whole": 12.6,
+      "l_past_whole": 12.0,
+      "left_off": 1.86,
+      "hands_out": 7.9
+     },
+     "B29_Thrust2H": {
+      "r_past": 0.0,
+      "l_past": 4.4,
+      "r_past_whole": 0.0,
+      "l_past_whole": 4.4,
+      "left_off": 2.12,
+      "hands_out": 1.7
+     }
+    },
+    "Warlock": {
+     "B29_Smash": {
+      "r_past": 0.0,
+      "l_past": 0.0,
+      "r_past_whole": 0.0,
+      "l_past_whole": 0.0,
+      "left_off": null,
+      "hands_out": 14.4
+     },
+     "B29_Swing": {
+      "r_past": 9.4,
+      "l_past": 0.0,
+      "r_past_whole": 11.7,
+      "l_past_whole": 0.0,
+      "left_off": null,
+      "hands_out": 8.9
+     },
+     "B29_Thrust": {
+      "r_past": 0.0,
+      "l_past": 0.0,
+      "r_past_whole": 0.0,
+      "l_past_whole": 0.0,
+      "left_off": null,
+      "hands_out": 5.0
+     },
+     "B29_Smash2H": {
+      "r_past": 0.2,
+      "l_past": 3.5,
+      "r_past_whole": 0.2,
+      "l_past_whole": 4.5,
+      "left_off": 0.94,
+      "hands_out": 6.6
+     },
+     "B29_Swing2H": {
+      "r_past": 11.8,
+      "l_past": 0.0,
+      "r_past_whole": 12.2,
+      "l_past_whole": 12.4,
+      "left_off": 0.99,
+      "hands_out": 14.8
+     },
+     "B29_Thrust2H": {
+      "r_past": 0.0,
+      "l_past": 0.0,
+      "r_past_whole": 0.0,
+      "l_past_whole": 0.0,
+      "left_off": 0.37,
+      "hands_out": 14.3
+     }
+    },
+    "Rogue": {
+     "B29_Smash": {
+      "r_past": 10.3,
+      "l_past": 0.0,
+      "r_past_whole": 10.3,
+      "l_past_whole": 0.0,
+      "left_off": null,
+      "hands_out": 0.4
+     },
+     "B29_Swing": {
+      "r_past": 0.0,
+      "l_past": 0.0,
+      "r_past_whole": 0.0,
+      "l_past_whole": 0.0,
+      "left_off": null,
+      "hands_out": 0.4
+     },
+     "B29_Thrust": {
+      "r_past": 0.0,
+      "l_past": 0.0,
+      "r_past_whole": 1.5,
+      "l_past_whole": 0.0,
+      "left_off": null,
+      "hands_out": 1.2
+     }
+    },
+    "Mage": {
+     "B29_Smash2H": {
+      "r_past": 1.8,
+      "l_past": 2.6,
+      "r_past_whole": 3.3,
+      "l_past_whole": 2.6,
+      "left_off": 1.28,
+      "hands_out": 0.1
+     },
+     "B29_Swing2H": {
+      "r_past": 5.8,
+      "l_past": 0.0,
+      "r_past_whole": 11.4,
+      "l_past_whole": 0.0,
+      "left_off": 1.66,
+      "hands_out": 0.1
+     },
+     "B29_Thrust2H": {
+      "r_past": 0.0,
+      "l_past": 11.9,
+      "r_past_whole": 0.0,
+      "l_past_whole": 13.6,
+      "left_off": 1.78,
+      "hands_out": 0.1
+     }
+    },
+    "Summoner": {
+     "B29_Smash2H": {
+      "r_past": 0.2,
+      "l_past": 4.3,
+      "r_past_whole": 3.4,
+      "l_past_whole": 5.0,
+      "left_off": 2.71,
+      "hands_out": 0.3
+     },
+     "B29_Swing2H": {
+      "r_past": 0.0,
+      "l_past": 0.2,
+      "r_past_whole": 0.0,
+      "l_past_whole": 7.8,
+      "left_off": 2.56,
+      "hands_out": 0.6
+     },
+     "B29_Thrust2H": {
+      "r_past": 0.0,
+      "l_past": 0.0,
+      "r_past_whole": 0.0,
+      "l_past_whole": 1.3,
+      "left_off": 1.04,
+      "hands_out": 1.6
+     }
+    },
+    "MartialArtist": {
+     "B29_Smash2H": {
+      "r_past": 10.4,
+      "l_past": 8.1,
+      "r_past_whole": 10.9,
+      "l_past_whole": 11.9,
+      "left_off": 3.05,
+      "hands_out": 1.2
+     },
+     "B29_Swing2H": {
+      "r_past": 9.7,
+      "l_past": 0.0,
+      "r_past_whole": 9.7,
+      "l_past_whole": 0.0,
+      "left_off": 1.6,
+      "hands_out": 2.2
+     },
+     "B29_Thrust2H": {
+      "r_past": 0.0,
+      "l_past": 0.0,
+      "r_past_whole": 0.0,
+      "l_past_whole": 0.0,
+      "left_off": 0.23,
+      "hands_out": 1.6
+     }
+    }
+   },
+   "wrist_max": 25.0,
+   "failed": []
+  },
+  {
+   "step": "grip30",
+   "ok": true,
+   "heroes": {
+    "Warrior": {
+     "weapons": {
+      "Mace": {
+       "type": "mace",
+       "mesh": "/Game/Medieval_Weapons/Meshes/VOL2/SM_Mace",
+       "verts": 7463,
+       "palm_width_cm": 7.22,
+       "head_end_width_cm": 17.06,
+       "other_end_width_cm": 7.23,
+       "head_thumb_cm": 49.9,
+       "palm_off_axis_cm": 0.0,
+       "width_limit_cm": 7.5,
+       "ok": true
+      },
+      "Bedvar's Warhammer": {
+       "type": "hammer",
+       "mesh": "/Game/Dwarf_Pack/Bedvar/Mesh/SM_Dwarf_Bedvar_Hammer_Mesh",
+       "verts": 7819,
+       "palm_width_cm": 7.1,
+       "head_end_width_cm": 36.92,
+       "other_end_width_cm": 9.47,
+       "head_thumb_cm": 49.6,
+       "palm_off_axis_cm": 3.52,
+       "width_limit_cm": 7.5,
+       "ok": true
+      },
+      "Troll's Maul": {
+       "type": "maul",
+       "mesh": "/Game/RandomDungeon/Magic5/Weapons/SM_W5_TrollSMaul",
+       "verts": 1057,
+       "palm_bracketed": true,
+       "palm_width_cm": 10.83,
+       "head_end_width_cm": 61.37,
+       "other_end_width_cm": 20.21,
+       "head_thumb_cm": 99.6,
+       "palm_off_axis_cm": 1.31,
+       "limit_from": "blunt_profile30's override: a troll's maul: its haft is 10 to 13 cm across its whole run (the profile's leas",
+       "width_limit_cm": 12.5,
+       "ok": true
+      },
+      "Footman's Flail": {
+       "type": "flail",
+       "mesh": "/Game/RandomDungeon/Blunt29/SM_Flail29_Footman_Handle",
+       "verts": 378,
+       "palm_bracketed": true,
+       "palm_width_cm": 3.7,
+       "head_is": "haft tip",
+       "head_end_width_cm": 5.25,
+       "other_end_width_cm": 4.12,
+       "head_thumb_cm": 27.4,
+       "palm_off_axis_cm": 0.15,
+       "width_limit_cm": 7.5,
+       "ok": true
+      },
+      "Primitive Shaman's Staff": {
+       "type": "staff",
+       "mesh": "/Game/Primitive_Characters_Pack/Mesh/Primitive_04/Weapon_Mesh/SM_Primitive_04_Weapon",
+       "verts": 30010,
+       "palm_width_cm": 4.71,
+       "head_end_width_cm": 38.73,
+       "other_end_width_cm": 4.53,
+       "head_thumb_cm": 96.2,
+       "palm_off_axis_cm": 7.53,
+       "width_limit_cm": 7.5,
+       "ok": true
+      }
+     }
+    },
+    "Warlock": {
+     "weapons": {
+      "Mace": {
+       "type": "mace",
+       "mesh": "/Game/Medieval_Weapons/Meshes/VOL2/SM_Mace",
+       "verts": 7463,
+       "palm_width_cm": 7.22,
+       "head_end_width_cm": 17.06,
+       "other_end_width_cm": 7.23,
+       "head_thumb_cm": 50.6,
+       "palm_off_axis_cm": 0.0,
+       "width_limit_cm": 7.5,
+       "ok": true
+      },
+      "Bedvar's Warhammer": {
+       "type": "hammer",
+       "mesh": "/Game/Dwarf_Pack/Bedvar/Mesh/SM_Dwarf_Bedvar_Hammer_Mesh",
+       "verts": 7819,
+       "palm_width_cm": 7.1,
+       "head_end_width_cm": 36.92,
+       "other_end_width_cm": 9.47,
+       "head_thumb_cm": 51.6,
+       "palm_off_axis_cm": 3.52,
+       "width_limit_cm": 7.5,
+       "ok": true
+      },
+      "Troll's Maul": {
+       "type": "maul",
+       "mesh": "/Game/RandomDungeon/Magic5/Weapons/SM_W5_TrollSMaul",
+       "verts": 1057,
+       "palm_bracketed": true,
+       "palm_width_cm": 10.83,
+       "head_end_width_cm": 61.37,
+       "other_end_width_cm": 20.21,
+       "head_thumb_cm": 101.0,
+       "palm_off_axis_cm": 1.31,
+       "limit_from": "blunt_profile30's override: a troll's maul: its haft is 10 to 13 cm across its whole run (the profile's leas",
+       "width_limit_cm": 12.5,
+       "ok": true
+      },
+      "Footman's Flail": {
+       "type": "flail",
+       "mesh": "/Game/RandomDungeon/Blunt29/SM_Flail29_Footman_Handle",
+       "verts": 378,
+       "palm_bracketed": true,
+       "palm_width_cm": 3.7,
+       "head_is": "haft tip",
+       "head_end_width_cm": 5.25,
+       "other_end_width_cm": 4.12,
+       "head_thumb_cm": 27.8,
+       "palm_off_axis_cm": 0.15,
+       "width_limit_cm": 7.5,
+       "ok": true
+      },
+      "Primitive Shaman's Staff": {
+       "type": "staff",
+       "mesh": "/Game/Primitive_Characters_Pack/Mesh/Primitive_04/Weapon_Mesh/SM_Primitive_04_Weapon",
+       "verts": 30010,
+       "palm_width_cm": 4.71,
+       "head_end_width_cm": 38.73,
+       "other_end_width_cm": 4.53,
+       "head_thumb_cm": 97.0,
+       "palm_off_axis_cm": 7.53,
+       "width_limit_cm": 7.5,
+       "ok": true
+      }
+     }
+    },
+    "Rogue": {
+     "weapons": {
+      "Viking Club": {
+       "type": "mace",
+       "mesh": "/Game/Vikings/Mesh_Weapon/SM_Viking_Club_01",
+       "verts": 9971,
+       "palm_width_cm": 1.94,
+       "head_end_width_cm": 13.23,
+       "other_end_width_cm": 4.72,
+       "head_thumb_cm": 37.8,
+       "palm_off_axis_cm": 1.8,
+       "width_limit_cm": 7.5,
+       "ok": true
+      },
+      "Footman's Flail": {
+       "type": "flail",
+       "mesh": "/Game/RandomDungeon/Blunt29/SM_Flail29_Footman_Handle",
+       "verts": 378,
+       "palm_bracketed": true,
+       "palm_width_cm": 3.7,
+       "head_is": "haft tip",
+       "head_end_width_cm": 5.25,
+       "other_end_width_cm": 4.12,
+       "head_thumb_cm": 23.5,
+       "palm_off_axis_cm": 0.15,
+       "width_limit_cm": 7.5,
+       "ok": true
+      }
+     }
+    },
+    "Mage": {
+     "weapons": {
+      "Primitive Shaman's Staff": {
+       "type": "staff",
+       "mesh": "/Game/Primitive_Characters_Pack/Mesh/Primitive_04/Weapon_Mesh/SM_Primitive_04_Weapon",
+       "verts": 30010,
+       "palm_width_cm": 4.71,
+       "head_end_width_cm": 38.73,
+       "other_end_width_cm": 4.53,
+       "head_thumb_cm": 98.4,
+       "palm_off_axis_cm": 7.53,
+       "width_limit_cm": 7.5,
+       "ok": true
+      }
+     }
+    },
+    "Summoner": {
+     "weapons": {
+      "Primitive Shaman's Staff": {
+       "type": "staff",
+       "mesh": "/Game/Primitive_Characters_Pack/Mesh/Primitive_04/Weapon_Mesh/SM_Primitive_04_Weapon",
+       "verts": 30010,
+       "palm_width_cm": 4.71,
+       "head_end_width_cm": 38.73,
+       "other_end_width_cm": 4.53,
+       "head_thumb_cm": 68.4,
+       "palm_off_axis_cm": 7.53,
+       "width_limit_cm": 7.5,
+       "ok": true
+      }
+     }
+    },
+    "MartialArtist": {
+     "weapons": {
+      "Primitive Shaman's Staff": {
+       "type": "staff",
+       "mesh": "/Game/Primitive_Characters_Pack/Mesh/Primitive_04/Weapon_Mesh/SM_Primitive_04_Weapon",
+       "verts": 30010,
+       "palm_width_cm": 4.71,
+       "head_end_width_cm": 38.73,
+       "other_end_width_cm": 4.53,
+       "head_thumb_cm": 89.3,
+       "palm_off_axis_cm": 7.53,
+       "width_limit_cm": 7.5,
+       "ok": true
+      }
+     }
+    }
+   },
+   "failed": []
+  },
+  {
+   "step": "warlock30",
+   "ok": false,
+   "heroes": {
+    "Warrior": {
+     "swings": [
+      {
+       "reach": 73.9,
+       "palm_reach": 0.699,
+       "fast": [
+        23.73,
+        0.497
+       ],
+       "tip_fast": [
+        1253.1,
+        0.497
+       ],
+       "palm_r": 3.19,
+       "ticks": 60,
+       "clip": 0,
+       "played": true,
+       "length": 1.367
+      },
+      {
+       "reach": 47.8,
+       "palm_reach": 0.483,
+       "fast": [
+        12.34,
+        0.456
+       ],
+       "tip_fast": [
+        932.4,
+        0.456
+       ],
+       "palm_r": 3.19,
+       "ticks": 63,
+       "clip": 1,
+       "played": true,
+       "length": 1.333
+      },
+      {
+       "reach": 91.0,
+       "palm_reach": 0.974,
+       "fast": [
+        24.91,
+        0.296
+       ],
+       "tip_fast": [
+        1366.0,
+        0.296
+       ],
+       "palm_r": 3.19,
+       "ticks": 45,
+       "clip": 2,
+       "played": true,
+       "length": 1.133
+      }
+     ],
+     "arm_len_cm": 48.4,
+     "weapon": "Dagger",
+     "attacks": [
+      "Anim_Weapon_Shield_Attack_01_Warrior3",
+      "Anim_Weapon_Shield_Attack_03_Warrior3",
+      "Anim_Weapon_Shield_Attack_08_Warrior3"
+     ],
+     "mesh": "/Game/Medieval_Weapons/Meshes/VOL2/SM_Dagger"
+    },
+    "Warlock": {
+     "swings": [
+      {
+       "reach": 106.7,
+       "palm_reach": 0.9,
+       "fast": [
+        24.16,
+        0.492
+       ],
+       "tip_fast": [
+        2082.0,
+        0.492
+       ],
+       "palm_r": 0.05,
+       "ticks": 112,
+       "clip": 0,
+       "played": true,
+       "length": 1.367
+      },
+      {
+       "reach": 84.0,
+       "palm_reach": 0.483,
+       "fast": [
+        12.92,
+        0.455
+       ],
+       "tip_fast": [
+        1701.6,
+        0.061
+       ],
+       "palm_r": 0.05,
+       "ticks": 108,
+       "clip": 1,
+       "played": true,
+       "length": 1.333
+      },
+      {
+       "reach": 119.7,
+       "palm_reach": 0.976,
+       "fast": [
+        28.53,
+        0.303
+       ],
+       "tip_fast": [
+        2678.2,
+        0.303
+       ],
+       "palm_r": 0.05,
+       "ticks": 90,
+       "clip": 2,
+       "played": true,
+       "length": 1.133
+      }
+     ],
+     "arm_len_cm": 55.2,
+     "weapon": "Sword",
+     "attacks": [
+      "Anim_Weapon_Shield_Attack_01_Warrior3_DarkCaster",
+      "Anim_Weapon_Shield_Attack_03_Warrior3_DarkCaster",
+      "Anim_Weapon_Shield_Attack_08_Warrior3_DarkCaster"
+     ],
+     "mesh": "/Game/Medieval_Weapons/Meshes/VOL2/SM_Sword_1"
+    }
+   },
+   "data": {
+    "heroes": true,
+    "old_left": 0,
+    "fits_old_left": 0,
+    "plate_knight": {
+     "Plate Knight's Sword": [
+      "AS_Warrior3_Slash_DarkCaster"
+     ],
+     "Fine Plate Knight's Sword": [
+      "AS_Warrior3_Slash_DarkCaster"
+     ],
+     "Masterwork Plate Knight's Sword": [
+      "AS_Warrior3_Slash_DarkCaster"
+     ],
+     "Exalted Plate Knight's Sword": [
+      "AS_Warrior3_Slash_DarkCaster"
+     ],
+     "Celestial Plate Knight's Sword": [
+      "AS_Warrior3_Slash_DarkCaster"
+     ],
+     "Divine Plate Knight's Sword": [
+      "AS_Warrior3_Slash_DarkCaster"
+     ]
+    },
+    "sword": [
+     "/Game/RandomDungeon/List30/Anims/DarkCaster/Anim_Weapon_Shield_Attack_01_Warrior3_DarkCaster.Anim_Weapon_Shield_Attack_01_Warrior3_DarkCaster",
+     "/Game/RandomDungeon/List30/Anims/DarkCaster/Anim_Weapon_Shield_Attack_03_Warrior3_DarkCaster.Anim_Weapon_Shield_Attack_03_Warrior3_DarkCaster",
+     "/Game/RandomDungeon/List30/Anims/DarkCaster/Anim_Weapon_Shield_Attack_08_Warrior3_DarkCaster.Anim_Weapon_Shield_Attack_08_Warrior3_DarkCaster"
+    ],
+    "sword_new": true,
+    "hit_times": [
+     [
+      0.492,
+      0.458,
+      0.296
+     ],
+     [
+      0.492,
+      0.458,
+      0.296
+     ]
+    ],
+    "hit_times_same": true,
+    "two_handed_ok": true
+   },
+   "compare": {
+    "0": {
+     "palm_reach": [
+      0.699,
+      0.9
+     ],
+     "reach_ratio": 1.288,
+     "tip_reach": [
+      73.9,
+      106.7
+     ],
+     "fast": [
+      0.497,
+      0.492
+     ],
+     "tip_fast": [
+      0.497,
+      0.492
+     ],
+     "ticks": [
+      60,
+      112
+     ],
+     "fast_off_share": 0.004
+    },
+    "1": {
+     "palm_reach": [
+      0.483,
+      0.483
+     ],
+     "reach_ratio": 1.0,
+     "tip_reach": [
+      47.8,
+      84.0
+     ],
+     "fast": [
+      0.456,
+      0.455
+     ],
+     "tip_fast": [
+      0.456,
+      0.061
+     ],
+     "ticks": [
+      63,
+      108
+     ],
+     "fast_off_share": 0.001
+    },
+    "2": {
+     "palm_reach": [
+      0.974,
+      0.976
+     ],
+     "reach_ratio": 1.002,
+     "tip_reach": [
+      91.0,
+      119.7
+     ],
+     "fast": [
+      0.296,
+      0.303
+     ],
+     "tip_fast": [
+      0.296,
+      0.303
+     ],
+     "ticks": [
+      45,
+      90
+     ],
+     "fast_off_share": 0.006
+    }
+   },
+   "failed": [
+    "reach_10pc"
+   ]
+  },
+  {
+   "step": "bow30",
+   "ok": true,
+   "heroes": {
+    "Warrior": {
+     "shots": [
+      {
+       "dev_cm": 0.0,
+       "ticks": 25,
+       "clips": [
+        "AS_Warrior3_W5_Bow"
+       ]
+      },
+      {
+       "dev_cm": 0.01,
+       "ticks": 26,
+       "clips": [
+        "AS_Warrior3_W5_Bow"
+       ]
+      },
+      {
+       "dev_cm": 0.0,
+       "ticks": 26,
+       "clips": [
+        "AS_Warrior3_W5_Bow"
+       ]
+      }
+     ],
+     "attacks": [
+      "/Game/RandomDungeon/Magic5/Anims/Warrior3/AS_Warrior3_W5_Bow"
+     ],
+     "frames": [
+      28
+     ],
+     "dev_cm": 0.01,
+     "ok": true
+    },
+    "Warlock": {
+     "shots": [
+      {
+       "dev_cm": 0.01,
+       "ticks": 26,
+       "clips": [
+        "AS_DarkCaster_W5_Bow"
+       ]
+      },
+      {
+       "dev_cm": 0.01,
+       "ticks": 25,
+       "clips": [
+        "AS_DarkCaster_W5_Bow"
+       ]
+      },
+      {
+       "dev_cm": 0.01,
+       "ticks": 26,
+       "clips": [
+        "AS_DarkCaster_W5_Bow"
+       ]
+      }
+     ],
+     "attacks": [
+      "/Game/RandomDungeon/Magic5/Anims/DarkCaster/AS_DarkCaster_W5_Bow"
+     ],
+     "frames": [
+      28
+     ],
+     "dev_cm": 0.01,
+     "ok": true
+    },
+    "Rogue": {
+     "shots": [
+      {
+       "dev_cm": 0.0,
+       "ticks": 27,
+       "clips": [
+        "AS_Rogue_W5_Bow"
+       ]
+      },
+      {
+       "dev_cm": 0.01,
+       "ticks": 27,
+       "clips": [
+        "AS_Rogue_W5_Bow"
+       ]
+      },
+      {
+       "dev_cm": 0.01,
+       "ticks": 27,
+       "clips": [
+        "AS_Rogue_W5_Bow"
+       ]
+      }
+     ],
+     "attacks": [
+      "/Game/RandomDungeon/Magic5/Anims/Rogue/AS_Rogue_W5_Bow"
+     ],
+     "frames": [
+      28
+     ],
+     "dev_cm": 0.01,
+     "ok": true
+    }
+   },
+   "bow30_solve.json": {},
+   "rogue30_solve.json": {},
+   "failed": []
+  },
+  {
+   "step": "roll30",
+   "ok": true,
+   "heroes": {
+    "Rogue": {
+     "rolls": [
+      {
+       "way": "F",
+       "ticks": 50,
+       "bent": 74,
+       "backward": 0,
+       "worst_back_deg": 0.0
+      },
+      {
+       "way": "B",
+       "ticks": 50,
+       "bent": 75,
+       "backward": 0,
+       "worst_back_deg": 0.0
+      },
+      {
+       "way": "F",
+       "ticks": 49,
+       "bent": 74,
+       "backward": 0,
+       "worst_back_deg": 0.0
+      },
+      {
+       "way": "B",
+       "ticks": 47,
+       "bent": 70,
+       "backward": 0,
+       "worst_back_deg": 0.0
+      }
+     ],
+     "walk_bend_seen": {
+      "l": 2113.9,
+      "r": 2402.9
+     },
+     "ok": true
+    },
+    "MartialArtist": {
+     "rolls": [
+      {
+       "way": "F",
+       "ticks": 50,
+       "bent": 48,
+       "backward": 0,
+       "worst_back_deg": 0.0
+      },
+      {
+       "way": "B",
+       "ticks": 50,
+       "bent": 48,
+       "backward": 0,
+       "worst_back_deg": 0.0
+      },
+      {
+       "way": "F",
+       "ticks": 47,
+       "bent": 43,
+       "backward": 0,
+       "worst_back_deg": 0.0
+      },
+      {
+       "way": "B",
+       "ticks": 51,
+       "bent": 50,
+       "backward": 0,
+       "worst_back_deg": 0.0
+      }
+     ],
+     "walk_bend_seen": {
+      "l": 2304.4,
+      "r": 2654.2
+     },
+     "ok": true
+    }
+   },
+   "failed": []
+  },
+  {
+   "step": "blunt29",
+   "ok": true,
+   "held": {
+    "Warrior|Mace": {
+     "index": 1,
+     "mesh": "/Game/Medieval_Weapons/Meshes/VOL2/SM_Mace",
+     "mesh_ok": true,
+     "palm_off_cm": 0.0,
+     "palm_along_cm": [
+      -0.0,
+      -0.0
+     ],
+     "ok": true
+    },
+    "Warrior|Viking Club": {
+     "index": 2,
+     "mesh": "/Game/Vikings/Mesh_Weapon/SM_Viking_Club_01",
+     "mesh_ok": true,
+     "palm_off_cm": 0.0,
+     "palm_along_cm": [
+      0.0,
+      0.0
+     ],
+     "ok": true
+    },
+    "Warrior|Bone Club": {
+     "index": 3,
+     "mesh": "/Game/Primitive_Characters_Pack/Mesh/Primitive_01/Mesh_Weapon/SM_Primitive_Weapon_02",
+     "mesh_ok": true,
+     "palm_off_cm": 0.0,
+     "palm_along_cm": [
+      0.0,
+      0.0
+     ],
+     "ok": true
+    },
+    "Warrior|Spiked Mace": {
+     "index": 4,
+     "mesh": "/Game/Fantasy_Pack/Characters/Fantasy_Barbarian/Mesh/SM_Fantasy_Barbarian_Weapon_02",
+     "mesh_ok": true,
+     "palm_off_cm": 0.0,
+     "palm_along_cm": [
+      0.0,
+      0.0
+     ],
+     "ok": true
+    },
+    "Warrior|Scrap Club": {
+     "index": 5,
+     "mesh": "/Game/Post_Apocalypse_Pack/Mesh/Mutant_01/SM_Weapon_01",
+     "mesh_ok": true,
+     "palm_off_cm": 0.0,
+     "palm_along_cm": [
+      0.0,
+      0.0
+     ],
+     "ok": true
+    },
+    "Warrior|Alien Mace": {
+     "index": 6,
+     "mesh": "/Game/Aliens_Warrior_Pack/Mesh/Mesh_UE4/Alien_Warrior_02/Separate/SM_UE4_Alien_Warrior_02_Mace",
+     "mesh_ok": true,
+     "palm_off_cm": 0.0,
+     "palm_along_cm": [
+      -0.0,
+      -0.0
+     ],
+     "ok": true
+    },
+    "Warrior|Bedvar's Warhammer": {
+     "index": 7,
+     "mesh": "/Game/Dwarf_Pack/Bedvar/Mesh/SM_Dwarf_Bedvar_Hammer_Mesh",
+     "mesh_ok": true,
+     "palm_off_cm": 0.0,
+     "palm_along_cm": [
+      0.0,
+      0.0
+     ],
+     "ok": true
+    },
+    "Warrior|Orc Warhammer": {
+     "index": 8,
+     "mesh": "/Game/Orcs_Pack/Orc_06/Mesh/SM_Orc_06_Weapon_01",
+     "mesh_ok": true,
+     "palm_off_cm": 0.0,
+     "palm_along_cm": [
+      0.0,
+      0.0
+     ],
+     "ok": true
+    },
+    "Warrior|Troll's Maul": {
+     "index": 9,
+     "mesh": "/Game/RandomDungeon/Magic5/Weapons/SM_W5_TrollSMaul",
+     "mesh_ok": true,
+     "palm_off_cm": 0.0,
+     "palm_along_cm": [
+      0.0,
+      0.0
+     ],
+     "ok": true
+    },
+    "Warrior|Primitive Shaman's Staff": {
+     "index": 10,
+     "mesh": "/Game/Primitive_Characters_Pack/Mesh/Primitive_04/Weapon_Mesh/SM_Primitive_04_Weapon",
+     "mesh_ok": true,
+     "palm_off_cm": 0.0,
+     "palm_along_cm": [
+      0.0,
+      0.0
+     ],
+     "ok": true
+    },
+    "Warrior|Wizard's Staff": {
+     "index": 11,
+     "mesh": "/Game/Medieval_Weapons/Meshes/VOL2/SM_Staff",
+     "mesh_ok": true,
+     "palm_off_cm": 0.0,
+     "palm_along_cm": [
+      0.0,
+      0.0
+     ],
+     "ok": true
+    },
+    "Warrior|Shaman's Totem Staff": {
+     "index": 12,
+     "mesh": "/Game/RandomDungeon/Magic5/Weapons/SM_W5_ShamanSTotemStaff",
+     "mesh_ok": true,
+     "palm_off_cm": 0.0,
+     "palm_along_cm": [
+      0.0,
+      0.0
+     ],
+     "ok": true
+    },
+    "Warrior|Footman's Flail": {
+     "index": 13,
+     "mesh": "/Game/RandomDungeon/Blunt29/SM_Flail29_Footman_Handle",
+     "mesh_ok": true,
+     "palm_off_cm": 0.0,
+     "palm_along_cm": [
+      0.0,
+      0.0
+     ],
+     "ok": true
+    },
+    "Warrior|Knight's Flail": {
+     "index": 14,
+     "mesh": "/Game/RandomDungeon/Blunt29/SM_Flail29_Knight_Handle",
+     "mesh_ok": true,
+     "palm_off_cm": 0.0,
+     "palm_along_cm": [
+      0.0,
+      0.0
+     ],
+     "ok": true
+    },
+    "Warlock|Mace": {
+     "index": 2,
+     "mesh": "/Game/Medieval_Weapons/Meshes/VOL2/SM_Mace",
+     "mesh_ok": true,
+     "palm_off_cm": 0.0,
+     "palm_along_cm": [
+      0.0,
+      0.0
+     ],
+     "ok": true
+    },
+    "Warlock|Viking Club": {
+     "index": 3,
+     "mesh": "/Game/Vikings/Mesh_Weapon/SM_Viking_Club_01",
+     "mesh_ok": true,
+     "palm_off_cm": 0.0,
+     "palm_along_cm": [
+      -0.0,
+      -0.0
+     ],
+     "ok": true
+    },
+    "Warlock|Bone Club": {
+     "index": 4,
+     "mesh": "/Game/Primitive_Characters_Pack/Mesh/Primitive_01/Mesh_Weapon/SM_Primitive_Weapon_02",
+     "mesh_ok": true,
+     "palm_off_cm": 0.0,
+     "palm_along_cm": [
+      -0.0,
+      -0.0
+     ],
+     "ok": true
+    },
+    "Warlock|Spiked Mace": {
+     "index": 5,
+     "mesh": "/Game/Fantasy_Pack/Characters/Fantasy_Barbarian/Mesh/SM_Fantasy_Barbarian_Weapon_02",
+     "mesh_ok": true,
+     "palm_off_cm": 0.0,
+     "palm_along_cm": [
+      -0.0,
+      -0.0
+     ],
+     "ok": true
+    },
+    "Warlock|Scrap Club": {
+     "index": 6,
+     "mesh": "/Game/Post_Apocalypse_Pack/Mesh/Mutant_01/SM_Weapon_01",
+     "mesh_ok": true,
+     "palm_off_cm": 0.0,
+     "palm_along_cm": [
+      -0.0,
+      -0.0
+     ],
+     "ok": true
+    },
+    "Warlock|Alien Mace": {
+     "index": 7,
+     "mesh": "/Game/Aliens_Warrior_Pack/Mesh/Mesh_UE4/Alien_Warrior_02/Separate/SM_UE4_Alien_Warrior_02_Mace",
+     "mesh_ok": true,
+     "palm_off_cm": 0.0,
+     "palm_along_cm": [
+      0.0,
+      0.0
+     ],
+     "ok": true
+    },
+    "Warlock|Bedvar's Warhammer": {
+     "index": 8,
+     "mesh": "/Game/Dwarf_Pack/Bedvar/Mesh/SM_Dwarf_Bedvar_Hammer_Mesh",
+     "mesh_ok": true,
+     "palm_off_cm": 0.0,
+     "palm_along_cm": [
+      -0.0,
+      -0.0
+     ],
+     "ok": true
+    },
+    "Warlock|Orc Warhammer": {
+     "index": 9,
+     "mesh": "/Game/Orcs_Pack/Orc_06/Mesh/SM_Orc_06_Weapon_01",
+     "mesh_ok": true,
+     "palm_off_cm": 0.0,
+     "palm_along_cm": [
+      -0.0,
+      -0.0
+     ],
+     "ok": true
+    },
+    "Warlock|Troll's Maul": {
+     "index": 10,
+     "mesh": "/Game/RandomDungeon/Magic5/Weapons/SM_W5_TrollSMaul",
+     "mesh_ok": true,
+     "palm_off_cm": 0.0,
+     "palm_along_cm": [
+      -0.0,
+      -0.0
+     ],
+     "ok": true
+    },
+    "Warlock|Primitive Shaman's Staff": {
+     "index": 11,
+     "mesh": "/Game/Primitive_Characters_Pack/Mesh/Primitive_04/Weapon_Mesh/SM_Primitive_04_Weapon",
+     "mesh_ok": true,
+     "palm_off_cm": 0.0,
+     "palm_along_cm": [
+      -0.0,
+      -0.0
+     ],
+     "ok": true
+    },
+    "Warlock|Wizard's Staff": {
+     "index": 12,
+     "mesh": "/Game/Medieval_Weapons/Meshes/VOL2/SM_Staff",
+     "mesh_ok": true,
+     "palm_off_cm": 0.0,
+     "palm_along_cm": [
+      -0.0,
+      -0.0
+     ],
+     "ok": true
+    },
+    "Warlock|Shaman's Totem Staff": {
+     "index": 13,
+     "mesh": "/Game/RandomDungeon/Magic5/Weapons/SM_W5_ShamanSTotemStaff",
+     "mesh_ok": true,
+     "palm_off_cm": 0.0,
+     "palm_along_cm": [
+      -0.0,
+      -0.0
+     ],
+     "ok": true
+    },
+    "Warlock|Footman's Flail": {
+     "index": 14,
+     "mesh": "/Game/RandomDungeon/Blunt29/SM_Flail29_Footman_Handle",
+     "mesh_ok": true,
+     "palm_off_cm": 0.0,
+     "palm_along_cm": [
+      -0.0,
+      -0.0
+     ],
+     "ok": true
+    },
+    "Warlock|Knight's Flail": {
+     "index": 15,
+     "mesh": "/Game/RandomDungeon/Blunt29/SM_Flail29_Knight_Handle",
+     "mesh_ok": true,
+     "palm_off_cm": 0.0,
+     "palm_along_cm": [
+      -0.0,
+      -0.0
+     ],
+     "ok": true
+    },
+    "Rogue|Viking Club": {
+     "index": 2,
+     "mesh": "/Game/Vikings/Mesh_Weapon/SM_Viking_Club_01",
+     "mesh_ok": true,
+     "palm_off_cm": 0.0,
+     "palm_along_cm": [
+      -0.0,
+      -0.0
+     ],
+     "ok": true
+    },
+    "Rogue|Bone Club": {
+     "index": 3,
+     "mesh": "/Game/Primitive_Characters_Pack/Mesh/Primitive_01/Mesh_Weapon/SM_Primitive_Weapon_02",
+     "mesh_ok": true,
+     "palm_off_cm": 0.0,
+     "palm_along_cm": [
+      -0.0,
+      -0.0
+     ],
+     "ok": true
+    },
+    "Rogue|Scrap Club": {
+     "index": 4,
+     "mesh": "/Game/Post_Apocalypse_Pack/Mesh/Mutant_01/SM_Weapon_01",
+     "mesh_ok": true,
+     "palm_off_cm": 0.0,
+     "palm_along_cm": [
+      -0.0,
+      -0.0
+     ],
+     "ok": true
+    },
+    "Rogue|Footman's Flail": {
+     "index": 5,
+     "mesh": "/Game/RandomDungeon/Blunt29/SM_Flail29_Footman_Handle",
+     "mesh_ok": true,
+     "palm_off_cm": 0.0,
+     "palm_along_cm": [
+      -0.0,
+      -0.0
+     ],
+     "ok": true
+    }
+   },
+   "hits": {
+    "mace": {
+     "weapon": "Mace",
+     "hp_lost": 33.8,
+     "seen": true,
+     "lines": [
+      [
+       "Rat",
+       "Blunt",
+       33.8
+      ]
+     ]
+    },
+    "hammer": {
+     "weapon": "Bedvar's Warhammer",
+     "hp_lost": 68.9,
+     "seen": true,
+     "lines": [
+      [
+       "Rat",
+       "Blunt",
+       68.9
+      ]
+     ]
+    },
+    "maul": {
+     "weapon": "Troll's Maul",
+     "hp_lost": 101.4,
+     "seen": true,
+     "lines": [
+      [
+       "Rat",
+       "Blunt",
+       101.4
+      ]
+     ]
+    },
+    "flail": {
+     "weapon": "Footman's Flail",
+     "hp_lost": 49.4,
+     "seen": true,
+     "lines": [
+      [
+       "Rat",
+       "Blunt",
+       49.4
+      ]
+     ]
+    },
+    "staff": {
+     "weapon": "Primitive Shaman's Staff",
+     "hp_lost": 33.8,
+     "seen": true,
+     "lines": [
+      [
+       "Rat",
+       "Blunt",
+       33.8
+      ]
+     ]
+    }
+   },
+   "flail": {
+    "still": [
+     5.0,
+     24.32,
+     0.0,
+     21.0,
+     1.0,
+     1.0,
+     68.62,
+     70.78
+    ],
+    "swung": [
+     5.0,
+     41.95,
+     0.0,
+     -7.22,
+     1.0,
+     1.0,
+     7.45,
+     175.58
+    ],
+    "rigid": [
+     5.0,
+     0.0,
+     0.0,
+     6.97,
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "weapon": "Footman's Flail",
+    "chain_cm": 21.0
+   },
+   "items": {
+    "Mace": {
+     "found": true,
+     "flag": true,
+     "fits": [
+      "Warlock",
+      "Warrior"
+     ],
+     "want": [
+      "Warrior",
+      "Warlock"
+     ],
+     "frame": true,
+     "fits_ok": true
+    },
+    "Viking Club": {
+     "found": true,
+     "flag": true,
+     "fits": [
+      "Rogue",
+      "Warlock",
+      "Warrior"
+     ],
+     "want": [
+      "Warrior",
+      "Warlock",
+      "Rogue"
+     ],
+     "frame": true,
+     "fits_ok": true
+    },
+    "Bone Club": {
+     "found": true,
+     "flag": true,
+     "fits": [
+      "Rogue",
+      "Warlock",
+      "Warrior"
+     ],
+     "want": [
+      "Warrior",
+      "Warlock",
+      "Rogue"
+     ],
+     "frame": true,
+     "fits_ok": true
+    },
+    "Spiked Mace": {
+     "found": true,
+     "flag": true,
+     "fits": [
+      "Warlock",
+      "Warrior"
+     ],
+     "want": [
+      "Warrior",
+      "Warlock"
+     ],
+     "frame": true,
+     "fits_ok": true
+    },
+    "Scrap Club": {
+     "found": true,
+     "flag": true,
+     "fits": [
+      "Rogue",
+      "Warlock",
+      "Warrior"
+     ],
+     "want": [
+      "Warrior",
+      "Warlock",
+      "Rogue"
+     ],
+     "frame": true,
+     "fits_ok": true
+    },
+    "Alien Mace": {
+     "found": true,
+     "flag": true,
+     "fits": [
+      "Warlock",
+      "Warrior"
+     ],
+     "want": [
+      "Warrior",
+      "Warlock"
+     ],
+     "frame": true,
+     "fits_ok": true
+    },
+    "Bedvar's Warhammer": {
+     "found": true,
+     "flag": true,
+     "fits": [
+      "Warlock",
+      "Warrior"
+     ],
+     "want": [
+      "Warrior",
+      "Warlock"
+     ],
+     "frame": true,
+     "fits_ok": true
+    },
+    "Orc Warhammer": {
+     "found": true,
+     "flag": true,
+     "fits": [
+      "Warlock",
+      "Warrior"
+     ],
+     "want": [
+      "Warrior",
+      "Warlock"
+     ],
+     "frame": true,
+     "fits_ok": true
+    },
+    "Troll's Maul": {
+     "found": true,
+     "flag": true,
+     "fits": [
+      "Warlock",
+      "Warrior"
+     ],
+     "want": [
+      "Warrior",
+      "Warlock"
+     ],
+     "frame": true,
+     "fits_ok": true
+    },
+    "Primitive Shaman's Staff": {
+     "found": true,
+     "flag": true,
+     "fits": [
+      "Mage",
+      "MartialArtist",
+      "Summoner",
+      "Warlock",
+      "Warrior"
+     ],
+     "want": [
+      "Warrior",
+      "Warlock"
+     ],
+     "frame": true,
+     "fits_ok": true
+    },
+    "Wizard's Staff": {
+     "found": true,
+     "flag": true,
+     "fits": [
+      "Mage",
+      "MartialArtist",
+      "Summoner",
+      "Warlock",
+      "Warrior"
+     ],
+     "want": [
+      "Warrior",
+      "Warlock"
+     ],
+     "frame": true,
+     "fits_ok": true
+    },
+    "Shaman's Totem Staff": {
+     "found": true,
+     "flag": true,
+     "fits": [
+      "Mage",
+      "MartialArtist",
+      "Summoner",
+      "Warlock",
+      "Warrior"
+     ],
+     "want": [
+      "Warrior",
+      "Warlock"
+     ],
+     "frame": true,
+     "fits_ok": true
+    },
+    "Footman's Flail": {
+     "found": true,
+     "flag": true,
+     "fits": [
+      "Rogue",
+      "Warlock",
+      "Warrior"
+     ],
+     "want": [
+      "Warrior",
+      "Warlock",
+      "Rogue"
+     ],
+     "frame": true,
+     "fits_ok": true
+    },
+    "Knight's Flail": {
+     "found": true,
+     "flag": true,
+     "fits": [
+      "Warlock",
+      "Warrior"
+     ],
+     "want": [
+      "Warrior",
+      "Warlock"
+     ],
+     "frame": true,
+     "fits_ok": true
+    }
+   },
+   "kind": "Rat",
+   "draws": {
+    "on": [
+     229,
+     4000,
+     4
+    ],
+    "off": [
+     0,
+     4000,
+     0
+    ],
+    "back": [
+     229,
+     4000,
+     4
+    ]
+   },
+   "failed": []
+  }
+ ],
+ "windows_hidden": "Message Log",
+ "shots": [
+  "mw_a30w_bluntclips29_Warrior_B29_Smash_side.png",
+  "mw_a30w_bluntclips29_Warrior_B29_Smash_three_quarter.png",
+  "mw_a30w_bluntclips29_Warrior_B29_Swing_side.png",
+  "mw_a30w_bluntclips29_Warrior_B29_Swing_three_quarter.png",
+  "mw_a30w_bluntclips29_Warrior_B29_Thrust_side.png",
+  "mw_a30w_bluntclips29_Warrior_B29_Thrust_three_quarter.png",
+  "mw_a30w_bluntclips29_Warrior_B29_Smash2H_side.png",
+  "mw_a30w_bluntclips29_Warrior_B29_Smash2H_three_quarter.png",
+  "mw_a30w_bluntclips29_Warrior_B29_Swing2H_side.png",
+  "mw_a30w_bluntclips29_Warrior_B29_Swing2H_three_quarter.png",
+  "mw_a30w_bluntclips29_Warrior_B29_Thrust2H_side.png",
+  "mw_a30w_bluntclips29_Warrior_B29_Thrust2H_three_quarter.png",
+  "mw_a30w_bluntclips29_Warlock_B29_Smash_side.png",
+  "mw_a30w_bluntclips29_Warlock_B29_Smash_three_quarter.png",
+  "mw_a30w_bluntclips29_Warlock_B29_Swing_side.png",
+  "mw_a30w_bluntclips29_Warlock_B29_Swing_three_quarter.png",
+  "mw_a30w_bluntclips29_Warlock_B29_Thrust_side.png",
+  "mw_a30w_bluntclips29_Warlock_B29_Thrust_three_quarter.png",
+  "mw_a30w_bluntclips29_Warlock_B29_Smash2H_side.png",
+  "mw_a30w_bluntclips29_Warlock_B29_Smash2H_three_quarter.png",
+  "mw_a30w_bluntclips29_Warlock_B29_Swing2H_side.png",
+  "mw_a30w_bluntclips29_Warlock_B29_Swing2H_three_quarter.png",
+  "mw_a30w_bluntclips29_Warlock_B29_Thrust2H_side.png",
+  "mw_a30w_bluntclips29_Warlock_B29_Thrust2H_three_quarter.png",
+  "mw_a30w_bluntclips29_Rogue_B29_Smash_side.png",
+  "mw_a30w_bluntclips29_Rogue_B29_Smash_three_quarter.png",
+  "mw_a30w_bluntclips29_Rogue_B29_Swing_side.png",
+  "mw_a30w_bluntclips29_Rogue_B29_Swing_three_quarter.png",
+  "mw_a30w_bluntclips29_Rogue_B29_Thrust_side.png",
+  "mw_a30w_bluntclips29_Rogue_B29_Thrust_three_quarter.png",
+  "mw_a30w_bluntclips29_Mage_B29_Smash2H_side.png",
+  "mw_a30w_bluntclips29_Mage_B29_Smash2H_three_quarter.png",
+  "mw_a30w_bluntclips29_Mage_B29_Swing2H_side.png",
+  "mw_a30w_bluntclips29_Mage_B29_Swing2H_three_quarter.png",
+  "mw_a30w_bluntclips29_Mage_B29_Thrust2H_side.png",
+  "mw_a30w_bluntclips29_Mage_B29_Thrust2H_three_quarter.png",
+  "mw_a30w_bluntclips29_Summoner_B29_Smash2H_side.png",
+  "mw_a30w_bluntclips29_Summoner_B29_Smash2H_three_quarter.png",
+  "mw_a30w_bluntclips29_Summoner_B29_Swing2H_side.png",
+  "mw_a30w_bluntclips29_Summoner_B29_Swing2H_three_quarter.png",
+  "mw_a30w_bluntclips29_Summoner_B29_Thrust2H_side.png",
+  "mw_a30w_bluntclips29_Summoner_B29_Thrust2H_three_quarter.png",
+  "mw_a30w_bluntclips29_MartialArtist_B29_Smash2H_side.png",
+  "mw_a30w_bluntclips29_MartialArtist_B29_Smash2H_three_quarter.png",
+  "mw_a30w_bluntclips29_MartialArtist_B29_Swing2H_side.png",
+  "mw_a30w_bluntclips29_MartialArtist_B29_Swing2H_three_quarter.png",
+  "mw_a30w_bluntclips29_MartialArtist_B29_Thrust2H_side.png",
+  "mw_a30w_bluntclips29_MartialArtist_B29_Thrust2H_three_quarter.png",
+  "mw_a30w_warlock30_Warrior_0_side.png",
+  "mw_a30w_warlock30_Warrior_1_side.png",
+  "mw_a30w_warlock30_Warrior_2_side.png",
+  "mw_a30w_warlock30_Warlock_0_side.png",
+  "mw_a30w_warlock30_Warlock_1_side.png",
+  "mw_a30w_warlock30_Warlock_2_side.png"
+ ],
+ "error": null,
+ "saves_put_back": 0,
+ "windows_shown_again": 1
+}
