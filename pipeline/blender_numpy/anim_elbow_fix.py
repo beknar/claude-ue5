@@ -46,7 +46,8 @@ so the hand stays on its path between the clip's keys). hero_viewer.py's --overl
           [--record <json>]
 (numpy only besides anim30_measure: Blender's Python runs it; the game is not touched.)
 For a one-handed clip: the solved hand's turn is chosen, so the weapon leans off the clip's aim. A clip whose other hand lies on the
-haft (its palm a median under TWO_HANDS cm off the haft's line) is refused, nothing written.
+haft (its palm a median under TWO_HANDS cm off the haft's line) is refused, nothing written: anim_two_hand_fix.py solves both of
+its arms with the weapon.
 
 The Warrior's B29_Smash as the viewer has it (R = claude_ue5/SourceArt/hero_viewer/blender_fix/Warrior/clips: the solve's record
 AS_Warrior3_B29_Smash.json and AS_Warrior3_B29_Smash.windup.json, the wrist's solve of an earlier version of this script, whose
@@ -249,6 +250,9 @@ class Arm:
         """the forearm twist bone's turn about the forearm's line a degree of the wrist's twist, from the clip's own keys; each key's
         own turn off that share (degrees)"""
         n = len(poses)
+        if f"lowerarm_twist_02_{self.s}" in self.b.index:
+            sys.exit(f"  her rig has a second forearm twist bone (lowerarm_twist_02_{self.s}): only the first is solved, and the second would keep "
+                     "the old wrist's turn and shear the forearm's skin. Nothing written.")
         if self.tw is None: return np.zeros(n)
         b = self.b; xs, ys = [], []
         line = unit(np.linalg.inv(b.world_rest[self.la])[:3, :3] @ (b.world_rest[self.hd][:3, 3] - b.world_rest[self.la][:3, 3]))
@@ -420,7 +424,8 @@ def main():
         off = float(np.median([arm.other_palm(W) for W in poses]))
         if off < TWO_HANDS:
             sys.exit(f"  {A.clip} is two-handed with {A.weapon} (her other palm a median {off:.1f} cm off its haft's line): this solves "
-                     "one arm and chooses that hand's turn, which would take the haft out of her other hand. Nothing written.")
+                     "one arm and chooses that hand's turn, which would take the haft out of her other hand. Nothing written: "
+                     "anim_two_hand_fix.py solves both arms with the weapon.")
     vh = arm.F0.T @ arm.H0 @ arm.hl                                   # (the haft's way in the forearm's frame over rest)
     qj = arm.wx @ (arm.F0.T @ arm.H0).T                               # (the weapon's points there)
     Dg = np.stack([arm.wrist_D(*g) for g in G]); vg = Dg @ vh; Pg = np.einsum("wij,nj->wni", Dg, qj)
