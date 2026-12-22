@@ -126,6 +126,7 @@ renders/
 # the list of 2026-12-14's biomes before and after (docs/improvements28_report.md: the game's own frames, scaled)
 !docs/images/list28/*.jpg
 !docs/images/list29/*.jpg
+!docs/images/fixed_animations/*.jpg
 
 # --- Archives ---
 *.zip
