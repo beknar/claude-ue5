@@ -99,7 +99,9 @@ def reweigh(body, Jn, Wt, inner, outer, say=print):
                     Wt[i, k[0]] = val; Wt[i, k[1:]] = 0.0
                 elif val > 0:
                     free = np.where(Wt[i] <= 0)[0]
-                    if not len(free): full += 1; free = [int(np.argmin(Wt[i]))]
+                    if not len(free):                     # (four influences already: the least of the others gives way, never the pair's own)
+                        full += 1
+                        free = [min((s for s in range(Jn.shape[1]) if Jn[i, s] not in (el.ju, el.jl)), key=lambda s: Wt[i, s])]
                     Jn[i, free[0]] = j; Wt[i, free[0]] = val
             Wt[i] /= max(Wt[i].sum(), 1e-9)
             changed[i] = True

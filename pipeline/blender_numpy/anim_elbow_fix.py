@@ -45,6 +45,8 @@ so the hand stays on its path between the clip's keys). hero_viewer.py's --overl
           [--mesh <her mesh.glb, when skin_elbow_fix.py made another>] [--grip rest|first] [--keep <record json> --keep_to <s>]
           [--record <json>]
 (numpy only besides anim30_measure: Blender's Python runs it; the game is not touched.)
+For a one-handed clip: the solved hand's turn is chosen, so the weapon leans off the clip's aim. A clip whose other hand lies on the
+haft (its palm a median under TWO_HANDS cm off the haft's line) is refused, nothing written.
 
 The Warrior's B29_Smash as the viewer has it (R = claude_ue5/SourceArt/hero_viewer/blender_fix/Warrior/clips: the solve's record
 AS_Warrior3_B29_Smash.json and AS_Warrior3_B29_Smash.windup.json, the wrist's solve of an earlier version of this script, whose
@@ -76,6 +78,7 @@ TURN_NORM = 60.0                                                                
 W_COMF, W_TURN, W_LEAN, W_LEAN_AFTER, W_MACE = 30.0, 40.0, 0.004, 0.03, 10.0
 CLOUD_CM, SKIN_R, UPPER_R, FIST_CM = 2.0, 3.0, 4.5, 8.0                          # (the scan: her skin a cloud of points this far apart, each a ball)
 CLEAR = 1.5                  # (cm: the refined weapon's surface this far from her skin, on every vertex, at every key written)
+TWO_HANDS = 8.0              # (cm: her other palm this near the haft's line over half the clip's keys is a hand on the haft)
 BERTH, W_BERTH = 38.0, 0.3   # (cm: the weapon's head (its last 30 %) this far from her head's middle; a cm short, squared)
 OWN = ("upperarm", "lowerarm", "hand", "thumb", "index", "middle", "ring", "pinky")
 UP = np.array([0.0, 1.0, 0.0])
@@ -171,8 +174,8 @@ class Arm:
         """(shoulder, elbow, wrist, the arm's own side's way, her front) of a pose"""
         S, E, H = (W[i][:3, 3] for i in (self.ua, self.la, self.hd))
         r = S - W[self.other][:3, 3]; r[1] = 0; r = unit(r)
-        f = np.cross([0, 1.0, 0], r); f = f if f @ self.b.fwd > 0 else -f
-        return S, E, H, r, f
+        f = np.cross([0, 1.0, 0], r)                  # (up x her right is her front in the pose, wherever she has turned to)
+        return S, E, H, r, (f if self.s == "r" else -f)
 
     def under(self, W2, W, i, T, skip=()):
         W2[i] = T @ W[i]
@@ -206,8 +209,16 @@ class Arm:
         self.wx = np.array([c + u * (x - c @ u) for x in xs])
         self.wr = np.array([float(np.percentile(rad[np.abs(h - x) < 0.03], 90)) if (np.abs(h - x) < 0.03).any() else 0.02 for x in xs])
         self.top = np.array(xs) >= 0.7 * h.max()
+        self.line = c - u * (c @ u)                    # (the haft's line in the hand's frame: this point, along u)
         print(f"  {name}: its head {h.max() * 100:.0f} cm past the hand bone, its butt {-h.min() * 100:.0f} cm behind, {len(xs)} points along it "
               f"(radius {self.wr.min() * 100:.1f} to {self.wr.max() * 100:.1f} cm)")
+
+    def other_palm(self, W):
+        """her other hand's palm (half way from its wrist to its middle knuckle) off the held weapon's line, cm"""
+        o = "l" if self.s == "r" else "r"
+        p = (W[self.b.index[f"hand_{o}"]][:3, 3] + W[self.b.index[f"middle_01_{o}"]][:3, 3]) / 2
+        q = (np.linalg.inv(W[self.hd]) @ np.r_[p, 1.0])[:3] - self.line
+        return float(np.linalg.norm(q - self.haft[0] * (q @ self.haft[0]))) * 100
 
     def swing(self, W, deg):
         """the pose with the elbow swung by deg round the shoulder-to-wrist line; the hand's place and turn kept (a straight arm's
@@ -404,7 +415,12 @@ def main():
     # ---- the clip as it is
     poses = [body.world(clip.local(float(t))) for t in keys]
     tw_res = arm.read_twist_share(poses)
-    if A.weapon: arm.hold(A.export, A.hero, A.weapon)
+    if A.weapon:
+        arm.hold(A.export, A.hero, A.weapon)
+        off = float(np.median([arm.other_palm(W) for W in poses]))
+        if off < TWO_HANDS:
+            sys.exit(f"  {A.clip} is two-handed with {A.weapon} (her other palm a median {off:.1f} cm off its haft's line): this solves "
+                     "one arm and chooses that hand's turn, which would take the haft out of her other hand. Nothing written.")
     vh = arm.F0.T @ arm.H0 @ arm.hl                                   # (the haft's way in the forearm's frame over rest)
     qj = arm.wx @ (arm.F0.T @ arm.H0).T                               # (the weapon's points there)
     Dg = np.stack([arm.wrist_D(*g) for g in G]); vg = Dg @ vh; Pg = np.einsum("wij,nj->wni", Dg, qj)
