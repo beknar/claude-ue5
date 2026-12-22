@@ -21,7 +21,10 @@ hips instead of pointing at the ground.
 A clip is every weapon's that attacks with it (weapons.json): the solve is made on --weapon, and each of the others is measured
 against her body with the solved clip, printed and recorded, one that is in her longer than before said. --clear_all keeps them all out
 of her in the solve. Not for the Warrior's B29_Smash2H: the shaman staffs' butts lie 67 cm behind the right hand (the maul's 33), and
-kept clear of her they put her left elbow inward again (40 degrees, 0.67 s): what this was made to mend.
+kept clear of her they put her left elbow inward again (40 degrees, 0.67 s): what this was made to mend. So those two have a clip
+of their own (--as <a new clip file> --with "<another weapon>", each kept out of her): their blow goes down to her front right and the
+butt past her left hip, where both elbows stay outward. The viewer gives it to them by <out dir>/<Hero>/weapon_clips.json, written
+beside it (hero_viewer.py --overlay).
 
 For every key but the first (the clip's own pose, where it joins her ready stance) this chooses, all the keys together:
   - the weapon's pose: its grip moved (cm about the clip's, carried with her shoulders when she leans), its haft turned off the
@@ -47,10 +50,16 @@ bones', on SUB times the clip's keys (the in-betweens solved too, so the left ha
 
   blender -b -P anim_two_hand_fix.py -- <export dir> <Hero> <clip file name> <out dir> --weapon "<name>"
           [--lean <degrees> --lean_from <s> --lean_to <s>] [--mesh <her mesh.glb, when skin_elbow_fix.py made another>]
+          [--as <new clip file name> [--with "<name>" ...]] [--w_bow <an inward elbow's weight>]
+          [--w_headz <the weight of its head's height off the clip's>] [--tilt_max <degrees the haft may turn off the clip's>]
+          [--ease_in <s: a weapon in her at the first key drawn out over it>]
+          [--seed <an earlier solve's record: its states, scattered, tried too>]
           [--record <json>] [--clear_all] [--states <json: the solved states kept, or read when the file is there and was solved from the same inputs>] [--check]
 (numpy only besides anim30_measure and anim_elbow_fix: Blender's Python runs it; the game is not touched. --check only compares
 this file's arm solve with the clip's own poses and writes nothing. The Warrior's B29_Smash2H: --lean 40 --lean_from 0.5
---lean_to 0.833.)"""
+--lean_to 0.833; the shaman staffs' own: --weapon "Shaman's Totem Staff" --with "Primitive Shaman's Staff"
+--as AS_Warrior3_B29_Smash2H_Staff --w_bow 40 --w_headz 0.02 --tilt_max 130 --ease_in 0.21 --seed <the maul's record> and the
+same lean.)"""
 import argparse, json, math, os, struct, sys, time
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -347,6 +356,7 @@ class Solver:
         self.body = body = M.Body(A.mesh or os.path.join(d, "mesh.glb"))
         meta = json.load(open(os.path.join(d, "clips.json"), encoding="utf-8"))
         self.cm = next(c for c in meta["clips"] if c.get("file", c["name"]) == A.clip)
+        if A.as_clip in {c.get("file", c["name"]) for c in meta["clips"]}: sys.exit(f"  --as {A.as_clip}: she has a clip of that name. Nothing written.")
         self.src = os.path.join(d, "clips", A.clip + ".glb")
         self.clip0 = self.clip = M.Clip(body, self.src, root_lock=bool(self.cm.get("root_lock")))
         self.J, self.B = M.read_glb(self.src)
@@ -380,7 +390,7 @@ class Solver:
         self.tw_res = {s: self.arm[s].read_twist_share(self.poses0) for s in "rl"}
         self.others = self.other_weapons()                # (the clip's other weapons: their name, their arm holding them, their points)
         self.ox, self.orad = np.zeros((0, 3)), np.zeros(0)                # (their points that no weapon before them covers)
-        for _, a, f in self.others if self.A.clear_all else []:
+        for _, a, f in self.others if self.A.clear_all or self.A.as_clip else []:
             hx, hr = np.r_[self.wx, self.ox], np.r_[self.wr, self.orad]
             new = np.array([not ((np.linalg.norm(hx - p, axis=1) < 0.025) & (hr >= r - 0.004)).any() for p, r in zip(a.wx[f], a.wr[f])], bool)
             self.ox, self.orad = np.r_[self.ox, a.wx[f][new]], np.r_[self.orad, a.wr[f][new]]
@@ -394,8 +404,17 @@ class Solver:
                     d = pt_seg(body.rest_skin[sel], R[body.index[f"thigh_{s}"]][:3, 3], R[body.index[f"calf_{s}"]][:3, 3])
                     self.thigh.append((s, float(np.percentile(d, 85)) * 100))
         pc = body.parent[self.arm["r"].ua]                # (her chest: the bone her collar bones hang on)
+        self.seed = None
+        if A.seed:
+            with open(A.seed, encoding="utf-8") as fh: self.seed = np.array(json.load(fh)["states"], float)
+            assert self.seed.shape == (self.n, 10), "the seed's record is of another clip"
         self.chest = body.parent[pc] if str(body.name[pc]).lower().startswith("clavicle") else pc
         self.envs = [self.env_of(W, W0) for W, W0 in zip(self.poses, self.poses0)]
+        self.envs[0]["ease"] = 0.0; _, R0_, G0_ = self.frame_of(self.envs[0], np.zeros(10))
+        e0 = float(self.weapon_in(self.envs[0], R0_, G0_)[0][0])          # (how far the first key's own weapon is in her margin, cm)
+        for t, e in zip(self.keys, self.envs):
+            u = min(1.0, float(t) / A.ease_in) if A.ease_in else 1.0
+            e["ease"] = e0 * (1 - u * u * (3 - 2 * u))
         self.berth = min(A1.BERTH, min(e["head_gap"] for e in self.envs))
         self.low = min(e["low"] for e in self.envs)
         print(f"  the left hand lies {-self.xl * 100:.1f} cm toward the butt of the right; the weapon's head never nearer her head than "
@@ -407,7 +426,7 @@ class Solver:
         for w in json.load(open(os.path.join(self.A.export, self.A.hero, "weapons.json"), encoding="utf-8"))["weapons"]:
             if not w.get("mesh") or w.get("bone") != "hand_r" or not any(str(p).rsplit("/", 1)[-1].split(".")[0] == self.A.clip for p in w.get("attacks", [])): continue
             shape = (w["mesh"], json.dumps(w["grip"], sort_keys=True))
-            if w["name"] == self.A.weapon or shape in seen: continue
+            if w["name"] == self.A.weapon or shape in seen or (self.A.as_clip and w["name"] not in self.A.also): continue
             seen.add(shape)
             a = Arm(self.body, "r"); a.hold(self.A.export, self.A.hero, w["name"])
             if len(a.wx) == len(self.arm["r"].wx) and np.allclose(a.wx, self.arm["r"].wx, atol=1e-3): continue      # (the same weapon of another tier)
@@ -452,8 +471,8 @@ class Solver:
         Rl = Rs @ self.Trel[:3, :3]; tl = np.einsum("...ij,j->...i", Rs, self.Trel[:3, 3]) + ts
         return pb + np.einsum("nij,nj->ni", Rb, np.broadcast_to(tl, pb.shape)), Rb @ Rl
 
-    def weapon_cost(self, env, Rb, Gb):
-        """the weapon's own cost at each pose: in her torso, by her head, under the clip's lowest"""
+    def weapon_in(self, env, Rb, Gb):
+        """how far the weapon (and the clip's others kept clear) is inside its margin off her torso and thighs, cm; its points"""
         pb = Gb - Rb @ self.line
         Pw = pb[:, None, :] + np.einsum("nij,pj->npi", Rb, self.wx)
         pen = np.maximum(0.0, env["field"](Pw) * 100 + self.wr * 100 + CLEAR).max(1)
@@ -464,7 +483,12 @@ class Solver:
             pen = np.maximum(pen, np.maximum(0.0, env["field"](Po) * 100 + self.orad * 100 + CLEAR).max(1))
             for A_, B_, rad in env["thighs"]:
                 pen = np.maximum(pen, np.maximum(0.0, rad + self.orad * 100 + CLEAR - pt_seg(Po, A_, B_) * 100).max(1))
-        c = W_MACE * pen
+        return pen, Pw
+
+    def weapon_cost(self, env, Rb, Gb):
+        """the weapon's own cost at each pose: in her torso, by her head, under the clip's lowest"""
+        pen, Pw = self.weapon_in(env, Rb, Gb)
+        c = W_MACE * np.maximum(0.0, pen - env["ease"])
         if env["head"] is not None and self.top.any():
             gap = np.linalg.norm(Pw[:, self.top] - env["head"], axis=-1).min(1) * 100
             c = c + W_BERTH * np.maximum(0.0, self.berth - gap) ** 2
@@ -625,6 +649,9 @@ class Solver:
         x[:, 8] = PSI[jr[order, ir[order]]]; x[:, 9] = PSI[jl[order, il[order]]]
         grid_best = float(self.states(k, x)["c"].min())
         x = np.r_[x, self.scatter(k, self.carry(k - 1, prev, k) if prev is not None else None)]
+        if self.seed is not None:                         # (round another weapon's solve of this clip: a family the scatter alone may miss)
+            j = np.random.default_rng(104729 + k).normal(size=(3000, 10)) * np.array([8, 8, 8, 25, 25, 25, 20, 30, 30, 30])
+            x = np.r_[x, self.scatter(k, np.clip(self.seed[k] + j, X_LO, X_HI), n=0, keep=N_TOP)]
         st = self.states(k, x)
         print(f"  key {k:2d} t={self.keys[k]:.3f}: {L} weapon poses, {len(order)} kept (the grids' best {grid_best:7.1f}), {len(x) - len(order)} "
               f"scattered; the best alone {st['c'].min():7.1f} "
@@ -840,16 +867,29 @@ def measure(sv, new):
     return out
 
 
+def crosses(p, q, X, F):
+    """how many of the triangles F of the points X the segment p-q goes through (its place from her skin cannot tell a shaft right
+    through her from one in her surface)"""
+    d = q - p; a = X[F[:, 0]]; e1, e2 = X[F[:, 1]] - a, X[F[:, 2]] - a
+    h = np.cross(d, e2); det = dot(e1, h); ok = np.abs(det) > 1e-14; f = 1 / np.where(ok, det, 1.0)
+    u = f * dot(p - a, h); g = np.cross(p - a, e1); v = f * (g @ d); t = f * dot(e2, g)
+    return int((ok & (u >= 0) & (v >= 0) & (u + v <= 1) & (t >= 0) & (t <= 1)).sum())
+
+
 def others_report(sv, new):
-    """each weapon of the clip from her body, before and after, 24 times a second: the least (cm, s), at the end, the seconds in her"""
+    """each weapon of the clip from her body, before and after, 24 times a second: the least (cm, s), at the end, the seconds in her and the
+    seconds its middle line goes through her skin (her torso, hips and legs)"""
     b = sv.body; hd = sv.arm["r"].hd; ts = np.arange(0.0, float(sv.keys[-1]) + 1e-6, 1 / 24); out = {}
     ws = [(sv.A.weapon, sv.wx, sv.wr)] + [(nm, a.wx[f], a.wr[f]) for nm, a, f in sv.others]
+    F = b.tF
     for tag, clip in (("before", sv.clip0), ("after", new)):
-        P = [(W, b.skin(W)[sv.sets["body"]]) for W in (b.world(clip.local(float(t))) for t in ts)]
+        P = [(W, b.skin(W)) for W in (b.world(clip.local(float(t))) for t in ts)]
         for nm, wx, wr in ws:
-            v = np.array([near(W[hd][:3, 3] + wx @ M._rot3(W[hd]).T, X, wr) for W, X in P]) * 100
+            v = np.array([near(W[hd][:3, 3] + wx @ M._rot3(W[hd]).T, X[sv.sets["body"]], wr) for W, X in P]) * 100
+            ax = wx @ sv.uh; ends = np.array([wx[ax.argmin()], wx[ax.argmax()]])
+            through = sum(crosses(*(W[hd][:3, 3] + ends @ M._rot3(W[hd]).T), X, F) > 0 for W, X in P)
             out.setdefault(nm, {})[tag] = {"least_cm": [round(float(v.min()), 2), round(float(ts[v.argmin()]), 3)], "end_cm": round(float(v[-1]), 2),
-                                           "seconds_in_her": round(float((v < 0).sum()) / 24, 3)}
+                                           "seconds_in_her": round(float((v < 0).sum()) / 24, 3), "seconds_through_her": round(through / 24, 3)}
     return out
 
 
@@ -928,16 +968,26 @@ def main():
     ap.add_argument("--check", action="store_true"); ap.add_argument("--clear_all", action="store_true"); ap.add_argument("--states", default="")
     ap.add_argument("--lean", type=float, default=0.0); ap.add_argument("--lean_from", type=float, default=0.0)
     ap.add_argument("--lean_to", type=float, default=0.0)
+    ap.add_argument("--as", dest="as_clip", default=""); ap.add_argument("--with", dest="also", action="append", default=[])
+    ap.add_argument("--w_bow", type=float, default=W_BOW); ap.add_argument("--w_headz", type=float, default=W_HEADZ)
+    ap.add_argument("--tilt_max", type=float, default=TILT_MAX); ap.add_argument("--seed", default=""); ap.add_argument("--ease_in", type=float, default=0.0)
     A = ap.parse_args(argv)
+    if A.also and not A.as_clip: ap.error("--with names the weapons of a clip of their own: --as <new clip file name>")
+    if A.as_clip == A.clip: ap.error("--as is a new clip's name")
+    globals().update(W_BOW=A.w_bow, W_HEADZ=A.w_headz, TILT_MAX=A.tilt_max)
+    X_LO[3:6], X_HI[3:6] = -A.tilt_max, A.tilt_max
     if A.lean and not 0 <= A.lean_from < A.lean_to: ap.error("--lean needs --lean_from and --lean_to, the first before the second")
     for p in (A.states, A.record):                        # (before the solve: a missing folder at the end would lose it)
         if p: os.makedirs(os.path.dirname(os.path.abspath(p)), exist_ok=True)
     sv = Solver(A)
+    gone = set(A.also) - {nm for nm, _, _ in sv.others}
+    if gone: sys.exit(f"  {sorted(gone)}: no other weapon of its own shape by that name attacks with {A.clip}. Nothing written.")
     print(f"{A.hero} {A.clip}: {sv.n} keys over {sv.keys[-1]:.3f} s, both arms on {A.weapon}"
           + (f"; her torso leaned {sv.lean:.0f} degrees from {A.lean_from:.3f} to {A.lean_to:.3f} s ({', '.join(sv.lean_names)})" if sv.lean else ""))
     sv.check()
     if A.check: return
-    made = {"hero": A.hero, "clip": A.clip, "weapon": A.weapon, "cleared": [nm for nm, _, _ in sv.others] if A.clear_all else [], "keys": sv.n,
+    made = {"hero": A.hero, "clip": A.clip, "weapon": A.weapon, "cleared": [nm for nm, _, _ in sv.others] if A.clear_all or A.as_clip else [], "w_bow": W_BOW, "w_headz": W_HEADZ,
+            "tilt_max": TILT_MAX, "ease_in": A.ease_in, "seed": [os.path.basename(A.seed), os.path.getsize(A.seed)] if A.seed else None, "keys": sv.n,
             "mesh_bytes": os.path.getsize(A.mesh or os.path.join(A.export, A.hero, "mesh.glb")), "clip_bytes": os.path.getsize(sv.src),
             "lean": [sv.lean, A.lean_from, A.lean_to] if sv.lean else None}
     if A.states and os.path.exists(A.states):
@@ -952,7 +1002,7 @@ def main():
             with open(A.states, "w", encoding="utf-8") as fh: json.dump({"made": made, "states": x.tolist()}, fh)
     table(sv, x)
     tt, qs, at_keys = build(sv, x)
-    dst = os.path.join(A.out, A.hero, "clips", A.clip + ".glb")
+    dst = os.path.join(A.out, A.hero, "clips", (A.as_clip or A.clip) + ".glb")
     write(sv, tt, qs, dst)
     new = M.Clip(sv.body, dst, root_lock=bool(sv.cm.get("root_lock")))
     rep_ = []
@@ -979,8 +1029,16 @@ def main():
     strip = lambda r: {k: v for k, v in r.items() if k not in ("length", "frames")}
     print("  audit before:", strip(a0)); print("  audit after: ", strip(a1))
     print("  wrote", dst)
+    if A.as_clip:                                         # (which weapons play it, by their mesh: every tier's)
+        p = os.path.join(A.out, A.hero, "weapon_clips.json"); L = []
+        if os.path.exists(p):
+            with open(p, encoding="utf-8") as fh: L = [e for e in json.load(fh) if e["file"] != A.as_clip]
+        with open(os.path.join(A.export, A.hero, "weapons.json"), encoding="utf-8") as fh: ws = json.load(fh)["weapons"]
+        L.append({"clip": A.clip, "file": A.as_clip, "meshes": sorted({w["mesh"] for w in ws if w.get("mesh") and w["name"] in [A.weapon] + A.also})})
+        with open(p, "w", encoding="utf-8") as fh: json.dump(L, fh, indent=1)
+        print("  wrote", p, L[-1])
     if A.record:
-        json.dump({"hero": A.hero, "clip": A.clip, "weapon": A.weapon, "sub": SUB,
+        json.dump({"hero": A.hero, "clip": A.clip, "as": A.as_clip or None, "weapon": A.weapon, "with": A.also, "tilt_max": TILT_MAX, "ease_in_s": A.ease_in, "seed": os.path.basename(A.seed), "sub": SUB,
                    "lean": {"degrees": sv.lean, "from_s": A.lean_from, "to_s": A.lean_to, "bones": dict(LEAN_BONES)} if sv.lean else None,
                    "state": "grip moved (her right, up, her front, cm), the haft's tilt (a rotation vector, degrees, world), the right "
                             "hand's roll round the haft, the left hand's, the right elbow's swing, the left's",
