@@ -22,7 +22,7 @@ import argparse, base64, json, os, re, shutil, struct
 ap = argparse.ArgumentParser()
 ap.add_argument("src"); ap.add_argument("out")
 ap.add_argument("--heroes", default="Warrior,Mage,Warlock,Rogue,MartialArtist,Summoner")
-ap.add_argument("--overlay", default="", help="a folder of fixes made in Blender, each taken in place of the export's: <Hero>/clips/<file>.glb (anim_elbow_fix.py), <Hero>/mesh.glb (skin_elbow_fix.py); <Hero>/weapon_clips.json: clips of their own for some of a clip's weapons (anim_two_hand_fix.py --as)")
+ap.add_argument("--overlay", default="", help="a folder of fixes made in Blender, each taken in place of the export's: <Hero>/clips/<file>.glb (anim_elbow_fix.py), <Hero>/mesh.glb (skin_elbow_fix.py); <Hero>/weapon_clips.json: clips of their own for some of a clip's weapons (anim_two_hand_fix.py --as); <Hero>/strings.json: a bow's string at each key, drawn in place of the mesh's own (anim_aim_fix.py)")
 A = ap.parse_args()
 ONE_FILE = A.out.lower().endswith(".html")
 TITLES = {"Warrior": "Warrior", "Mage": "Mage", "Warlock": "Warlock", "Rogue": "Rogue", "MartialArtist": "Martial Artist", "Summoner": "Summoner"}
@@ -158,6 +158,9 @@ for hero in [h for h in A.heroes.split(",") if h]:
         c1 = dict(c0, name=e["file"], file=e["file"], asset=c0["asset"].rsplit("/", 1)[0] + "/" + e["file"])
         meta["clips"].append(c1)
         for m in e["meshes"]: moved[(m, c0["asset"])] = c1["asset"]
+    # (a bow's string bent round her, key by key: anim_aim_fix.py's; drawn in place of the bow mesh's own straight one)
+    ps = os.path.join(A.overlay, hero, "strings.json") if A.overlay else ""
+    strings = json.load(open(ps, encoding="utf-8")) if ps and os.path.exists(ps) else []
     clips, kept, folded, missing, locked = [], 0, 0, set(), 0
     used = set(); overlaid = []
     for c in meta["clips"]:
@@ -220,13 +223,13 @@ for hero in [h for h in A.heroes.split(",") if h]:
     cpath = os.path.join(d, "check.json")
     checks = json.load(open(cpath, encoding="utf-8")) if os.path.exists(cpath) else []
     clips.sort(key=lambda x: (ORDER.index(x["kind"]), x["name"].lower()))
-    HEROES.append({"id": hero, "title": TITLES.get(hero, hero), "clips": clips, "weapons": weapons, "checks": checks, "glb": glb})
+    HEROES.append({"id": hero, "title": TITLES.get(hero, hero), "clips": clips, "weapons": weapons, "checks": checks, "strings": strings, "glb": glb})
     print(f"hero {hero}: {len(clips)} clips ({sum(1 for c in clips if c['weapons'])} with a weapon), {len(weapons)} weapons, "
           f"{kept} channels kept, {folded} folded to one key, {locked} root channels held, {len(glb) / 1e6:.1f} MB"
           + (f", bones not on the mesh: {sorted(missing)[:6]}" if missing else "") + (f", from the overlay: {overlaid}" if overlaid else "")
-          + (", her mesh from the overlay" if mesh_over else ""))
+          + (", her mesh from the overlay" if mesh_over else "") + (f", {len(strings)} bow strings" if strings else ""))
 
-META = [{"id": h["id"], "title": h["title"], "clips": h["clips"], "weapons": h["weapons"], "checks": h["checks"]} for h in HEROES]
+META = [{"id": h["id"], "title": h["title"], "clips": h["clips"], "weapons": h["weapons"], "checks": h["checks"], "strings": h["strings"]} for h in HEROES]
 PAGE = r"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hero animations</title>
@@ -382,7 +385,52 @@ const dur = () => acts[list[idx].name].getClip().duration;
 let loopsDone = 0;
 
 // ---- the weapon in her hand
-function dropHeld() { for (const g of held) g.parent && g.parent.remove(g); held = []; heldFor = ''; }
+function dropHeld() { for (const g of held) g.parent && g.parent.remove(g); held = []; heldFor = ''; bow = null; }
+// ---- a bow's string bent round her (anim_aim_fix.py's points, in the bow's own frame, tenths of a millimetre, key by key): the mesh's own
+// straight string hidden and a cord drawn through them; what is wound on the string's middle goes with it
+let bow = null;
+const CORD = 6;
+function stringOf(mesh) { const f = list[idx] && list[idx].asset.split('/').pop().split('.')[0]; return (META.strings || []).find(s => s.mesh === mesh && s.clip === f); }
+function readyString(g, m, mesh) {
+  const s = (META.strings || []).find(x => x.mesh === mesh); if (!s) return;
+  const n = s.points[0].length / 3, inBox = (b, x, y, z, e) => b && x > b.lo[0] - e && x < b.hi[0] + e && y > b.lo[1] - e && y < b.hi[1] + e && z > b.lo[2] - e && z < b.hi[2] + e;
+  const parts = []; let look = null;
+  m.updateMatrixWorld(true);
+  m.traverse(o => { if (!o.isMesh || !o.geometry.index) return;
+    const own = o.geometry, geo = own.clone(), P = own.attributes.position, I = own.index, keep = [], wrap = [];
+    const isStr = new Uint8Array(P.count);
+    for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i);
+      if (inBox(s.box, x, y, z, 1e-4)) isStr[i] = 1; else if (inBox(s.wrap, x, y, z, 1e-4)) wrap.push(i); }
+    for (let i = 0; i < I.count; i += 3) { const a = I.getX(i), b = I.getX(i + 1), c = I.getX(i + 2);
+      if (isStr[a] && isStr[b] && isStr[c]) { look = o.material; continue; } keep.push(a, b, c); }
+    geo.setIndex(keep); parts.push({ o, own, geo, wrap }); });
+  if (!look) { state.error = 'no string found on ' + mesh; return; }
+  const geo = new THREE.BufferGeometry(), ix = [];
+  geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * CORD * 3), 3)); geo.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(n * CORD * 3), 3));
+  for (let i = 0; i + 1 < n; i++) for (let k = 0; k < CORD; k++) { const a = i * CORD + k, b = i * CORD + (k + 1) % CORD; ix.push(a, b, a + CORD, b, b + CORD, a + CORD); }
+  geo.setIndex(ix);
+  const cord = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: 0xcfc4aa, roughness: 0.8, side: THREE.DoubleSide })); cord.castShadow = true; cord.frustumCulled = false; g.add(cord);
+  bow = { mesh, parts, cord, n };
+}
+function poseString() {
+  if (!bow) return;
+  const s = stringOf(bow.mesh); bow.cord.visible = !!s;
+  for (const p of bow.parts) p.o.geometry = s ? p.geo : p.own;
+  if (!s) return;
+  const t = Math.min(T, s.t[s.t.length - 1]); let k = 0; while (k + 2 < s.t.length && s.t[k + 1] <= t) k++;
+  const u = Math.min(1, Math.max(0, (t - s.t[k]) / Math.max(1e-6, s.t[k + 1] - s.t[k]))), A = s.points[k], B = s.points[k + 1], n = bow.n, p = [];
+  for (let i = 0; i < n; i++) p.push(new THREE.Vector3(...[0, 1, 2].map(c => (A[3 * i + c] * (1 - u) + B[3 * i + c] * u) * 1e-4)));
+  const P = bow.cord.geometry.attributes.position, N = bow.cord.geometry.attributes.normal, d = new THREE.Vector3(), a = new THREE.Vector3(), b = new THREE.Vector3(), v = new THREE.Vector3();
+  for (let i = 0; i < n; i++) { d.copy(p[Math.min(n - 1, i + 1)]).sub(p[Math.max(0, i - 1)]).normalize(); a.set(0, 0, 1).addScaledVector(d, -d.z).normalize(); b.crossVectors(d, a);
+    for (let c = 0; c < CORD; c++) { const h = 2 * Math.PI * c / CORD; v.set(0, 0, 0).addScaledVector(a, Math.cos(h)).addScaledVector(b, Math.sin(h));
+      N.setXYZ(i * CORD + c, v.x, v.y, v.z); P.setXYZ(i * CORD + c, p[i].x + v.x * s.r, p[i].y + v.y * s.r, p[i].z + v.z * s.r); } }
+  P.needsUpdate = N.needsUpdate = true;
+  // (the string's own place at a height, and how far the bent one is from it)
+  const x0 = (s.box.lo[0] + s.box.hi[0]) / 2, z0 = (s.box.lo[2] + s.box.hi[2]) / 2, y0 = s.box.lo[1], y1 = s.box.hi[1];
+  for (const q of bow.parts) if (q.wrap.length) { const O = q.own.attributes.position, G = q.geo.attributes.position;
+    for (const i of q.wrap) { const f = (O.getY(i) - y0) / (y1 - y0) * (n - 1), j = Math.min(n - 2, Math.max(0, Math.floor(f))), w = f - j, c = v.copy(p[j]).lerp(p[j + 1], w);
+      G.setXYZ(i, O.getX(i) + c.x - x0, c.y, O.getZ(i) + c.z - z0); } G.needsUpdate = true; }
+}
 function frameOn(bone, grip) {
   const g = new THREE.Group(); g.position.copy(ueT(grip.t)); g.quaternion.copy(ueQ(grip.q)); g.scale.copy(ueS(grip.s));
   const b = model.getObjectByName(bone); if (!b) return null; b.add(g); held.push(g); return g;
@@ -393,7 +441,7 @@ async function hold(wi) {
   if (wi === '' || wi < 0) return;
   const w = META.weapons[wi]; if (!w || !w.mesh) return;
   const g = frameOn(w.bone, w.grip); if (!g) { state.error = 'no bone ' + w.bone; return; }
-  g.name = 'weapon'; const m = await weaponMesh(w.mesh); if (heldFor !== key) return; g.add(m);
+  g.name = 'weapon'; const m = await weaponMesh(w.mesh); if (heldFor !== key) return; g.add(m); readyString(g, m, w.mesh);
   if (w.off && w.off.mesh) { const o = frameOn(w.off.bone, w.off.grip); if (o) { const om = await weaponMesh(w.off.mesh); if (heldFor === key) o.add(om); } }
   if (w.flail && w.flail.head) {
     // (the chain straight on from the haft: each link FlailPitch29 cm on from the tip, the head after the last; +X along the way)
@@ -441,7 +489,7 @@ const follow = new THREE.Vector3();
 function pose() {
   if (!list.length) return;
   for (const n in acts) acts[n].setEffectiveWeight(0);
-  const a = acts[list[idx].name]; a.time = Math.min(T, dur() - 1e-4); a.setEffectiveWeight(1); mixer.update(0);
+  const a = acts[list[idx].name]; a.time = Math.min(T, dur() - 1e-4); a.setEffectiveWeight(1); mixer.update(0); poseString();
   model.updateMatrixWorld(true);
   const f = pelvis.getWorldPosition(new THREE.Vector3()); f.y = 0;
   const d = f.clone().sub(follow); follow.copy(f); camera.position.add(d); controls.target.add(d);

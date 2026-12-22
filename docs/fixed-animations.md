@@ -7,8 +7,14 @@ Hero clips with a fault seen in the three.js viewer, fixed in Blender and shown 
 | Warrior | [B29 Smash](#warrior-b29-smash) | Mace | **Fixed** | **Fixed** | old clip |
 | Warrior | [B29 Smash2H](#warrior-b29-smash2h) | Troll's Maul | **Fixed** | **Fixed** | old clip |
 | Warrior | [B29 Smash2H Staff](#warrior-b29-smash2h-staff) | Shaman's Totem Staff, Primitive Shaman's Staff | **Fixed** | **Fixed** | the staffs still play the old B29 Smash2H |
+| Warrior | [B29 Swing](#warrior-b29-swing) | Mace and the nine other one-handed blunt weapons | **Fixed** | **Fixed** | old clip |
+| Warrior | [B29 Swing2H](#warrior-b29-swing2h) | Troll's Maul, Wizard's Staff | **Fixed** | **Fixed** | old clip |
+| Warrior | [B29 Swing2H Staff](#warrior-b29-swing2h) | Shaman's Totem Staff, Primitive Shaman's Staff | **Fixed** | **Fixed** | the staffs still play the old B29 Swing2H |
+| Warrior | [B29 Thrust](#warrior-b29-thrust) | Mace and the nine other one-handed blunt weapons | **Fixed** | **Fixed** | old clip |
+| Warrior | [W5 Bow](#warrior-w5-bow) | Longbow, Viking Bow, Lightless Bow | **Fixed** | **Fixed** | old clip, rigid string |
+| Warrior | [W5 Shoot](#warrior-w5-shoot) | Crossbow, Dwarf Crossbow | **Fixed** | **Fixed** | old clip |
 
-"Fixed" is measured on her skinned body (120 samples a second, 24 for a weapon's distance from her body) and judged in still pictures. The clips have not been watched in motion. What is left to do is in [TODO.md](../TODO.md).
+"Fixed" is measured on her skinned body (48 to 120 samples a second, 24 for a weapon's distance from her body) and judged in still pictures. The clips have not been watched in motion. What is left to do is in [TODO.md](../TODO.md).
 
 The pictures were taken as each fix was finished. Where a later fix changed the same moment, the caption says so.
 
@@ -99,6 +105,89 @@ The Primitive Shaman's Staff on the new clip (after only), from her left and fro
 ![Primitive Shaman's Staff from her left, after](images/fixed_animations/staff_primitive_left.jpg)
 
 ![Primitive Shaman's Staff from the front, after](images/fixed_animations/staff_primitive_front.jpg)
+
+## Warrior: B29 Swing
+
+Fixed 2026-12-22, [PR #324](https://github.com/beknar/claude-ue5/pull/324). Script: `anim_elbow_fix.py`.
+
+| Fault | Before | After |
+|---|---|---|
+| Right elbow turned in toward her body, at most | 15.1 cm | 0 |
+| Arm inside her torso, at most | 1.9 cm | 0 |
+
+Her hand keeps its path. The mace leans up to 38 degrees off the old clip's direction in the middle of the swing: the old direction needed the arm rolled inward. All ten one-handed blunt weapons stay clear of her body.
+
+At 0.21 and 0.54 s, before (left) and after (right), from the front and from above:
+
+![B29 Swing, before and after](images/fixed_animations/swing.jpg)
+
+## Warrior: B29 Swing2H
+
+Fixed 2026-12-22, [PR #324](https://github.com/beknar/claude-ue5/pull/324). Script: `anim_two_hand_fix.py`.
+
+| Fault | Before | After |
+|---|---|---|
+| Left elbow turned inward, at most | 15.6 cm, for 0.34 s | never |
+| Wrists past their natural range, at most | 15.0 degrees | 0 |
+
+The maul is 2.3 cm in her in the clip's first pose (0.04 s), as it was before; that pose is kept.
+
+At 0.34, 0.44 and 0.54 s with the Troll's Maul, before (left) and after (right):
+
+![B29 Swing2H, before and after](images/fixed_animations/swing2h.jpg)
+
+The two shaman staffs have a clip of their own (B29 Swing2H Staff), as they do for the smash. On the old swing their long butts were in her for 0.96 s, up to 6.3 cm deep. On their own clip that is left only in the first 0.13 to 0.17 s, where the clip's starting pose has them: up to 5.2 cm deep, and the Primitive Shaman's Staff right through her for 0.08 s. Her right wrist goes 3.5 degrees past its range for a moment at 0.56 s.
+
+## Warrior: B29 Thrust
+
+Fixed 2026-12-22, [PR #324](https://github.com/beknar/claude-ue5/pull/324). Script: `anim_aim_fix.py --kind blow`.
+
+| Fault | Before | After |
+|---|---|---|
+| Right elbow turned in toward her body, at most | 6.8 cm | 0 |
+| Right wrist past its natural range, at most | 15.2 degrees | 0 |
+| How far forward the mace's head reaches | 101 cm | 96 cm |
+
+All ten one-handed blunt weapons stay clear of her body.
+
+At 0.30 and 0.51 s, before (left) and after (right):
+
+![B29 Thrust, before and after](images/fixed_animations/thrust.jpg)
+
+## Warrior: W5 Bow
+
+Fixed 2026-12-22, [PR #324](https://github.com/beknar/claude-ue5/pull/324). Script: `anim_aim_fix.py --kind bow`. The whole shot is new: she raises the bow, draws beside her jaw with her elbow out to her right, lets go and lowers it.
+
+| Fault | Before | After |
+|---|---|---|
+| The string through her | at every moment | never, for the Longbow and the Viking Bow |
+| Right elbow turned in toward her body, at most | 10.7 cm | 0 |
+| Right arm inside her torso, at most | 4.5 cm | 0.2 cm |
+| Right hand and forearm | through her head | beside her cheek, 0.6 cm clear at the nearest |
+| Wrists past their natural range, at most | 8.2 degrees | 0 |
+
+The string now bends to her fingers as she draws, and snaps straight when she lets go. The new pose keeps it clear of her, so it never has to bend round her body.
+
+At 0.00, 0.17, 0.41, 0.63 and 1.17 s, before (left) and after (right):
+
+![W5 Bow, before and after](images/fixed_animations/bow.jpg)
+
+## Warrior: W5 Shoot
+
+Fixed 2026-12-22, [PR #324](https://github.com/beknar/claude-ue5/pull/324). Script: `anim_aim_fix.py --kind crossbow`.
+
+| Fault | Before | After |
+|---|---|---|
+| Right elbow turned in toward her body, at most | 11.9 cm | 0 |
+| Right arm inside her torso, at most | 5.9 cm | 0 |
+| Wrists past their natural range, at most | 13.7 degrees | 0 |
+| Crossbow inside her body, at most | 4.8 cm | clear by 2.5 cm or more |
+
+She now fires from the hip. Held higher with the bolt level, the crossbow's grip would bend her wrist past its range.
+
+At 0.09 and 0.17 s, before (left) and after (right):
+
+![W5 Shoot, before and after](images/fixed_animations/shoot.jpg)
 
 ## Where the fixes are
 
