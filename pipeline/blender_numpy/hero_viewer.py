@@ -22,7 +22,7 @@ import argparse, base64, json, os, re, shutil, struct
 ap = argparse.ArgumentParser()
 ap.add_argument("src"); ap.add_argument("out")
 ap.add_argument("--heroes", default="Warrior,Mage,Warlock,Rogue,MartialArtist,Summoner")
-ap.add_argument("--overlay", default="", help="a folder of fixes made in Blender, each taken in place of the export's: <Hero>/clips/<file>.glb (anim_elbow_fix.py), <Hero>/mesh.glb (skin_elbow_fix.py)")
+ap.add_argument("--overlay", default="", help="a folder of fixes made in Blender, each taken in place of the export's: <Hero>/clips/<file>.glb (anim_elbow_fix.py), <Hero>/mesh.glb (skin_elbow_fix.py); <Hero>/weapon_clips.json: clips of their own for some of a clip's weapons (anim_two_hand_fix.py --as)")
 A = ap.parse_args()
 ONE_FILE = A.out.lower().endswith(".html")
 TITLES = {"Warrior": "Warrior", "Mage": "Mage", "Warlock": "Warlock", "Rogue": "Rogue", "MartialArtist": "Martial Artist", "Summoner": "Summoner"}
@@ -147,6 +147,17 @@ for hero in [h for h in A.heroes.split(",") if h]:
     names = {nd.get("name"): i for i, nd in enumerate(J["nodes"]) if nd.get("name")}
     J.setdefault("animations", [])
     if not J.get("buffers"): J["buffers"] = [{"byteLength": 0}]
+    # (a clip of its own for some of a clip's weapons, by their meshes: an entry beside it, and those weapons attack with it instead)
+    own = os.path.join(A.overlay, hero, "weapon_clips.json") if A.overlay else ""
+    own = json.load(open(own, encoding="utf-8")) if own and os.path.exists(own) else []
+    moved = {}
+    for e in own:
+        c0 = next((c for c in meta["clips"] if c.get("file", c["name"]) == e["clip"]), None)
+        assert c0, f"{hero}: weapon_clips.json names {e['clip']}, not among the export's clips"
+        assert os.path.exists(os.path.join(A.overlay, hero, "clips", e["file"] + ".glb")), f"{hero}: weapon_clips.json names {e['file']}, not in the overlay"
+        c1 = dict(c0, name=e["file"], file=e["file"], asset=c0["asset"].rsplit("/", 1)[0] + "/" + e["file"])
+        meta["clips"].append(c1)
+        for m in e["meshes"]: moved[(m, c0["asset"])] = c1["asset"]
     clips, kept, folded, missing, locked = [], 0, 0, set(), 0
     used = set(); overlaid = []
     for c in meta["clips"]:
@@ -193,6 +204,7 @@ for hero in [h for h in A.heroes.split(",") if h]:
     weapons, seen = [], {}
     wpath = os.path.join(d, "weapons.json")
     for w in (json.load(open(wpath, encoding="utf-8"))["weapons"] if os.path.exists(wpath) else []):
+        if w.get("attacks"): w["attacks"] = [moved.get((w.get("mesh"), a), a) for a in w["attacks"]]
         key = json.dumps({k: w.get(k) for k in ("name", "mesh", "bone", "grip", "off", "flail", "attacks")}, sort_keys=True)
         if key in seen: continue
         seen[key] = len(weapons)
