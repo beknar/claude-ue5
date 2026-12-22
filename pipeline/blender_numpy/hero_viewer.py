@@ -22,6 +22,7 @@ import argparse, base64, json, os, re, shutil, struct
 ap = argparse.ArgumentParser()
 ap.add_argument("src"); ap.add_argument("out")
 ap.add_argument("--heroes", default="Warrior,Mage,Warlock,Rogue,MartialArtist,Summoner")
+ap.add_argument("--overlay", default="", help="a folder of fixes made in Blender, each taken in place of the export's: <Hero>/clips/<file>.glb (anim_elbow_fix.py), <Hero>/mesh.glb (skin_elbow_fix.py)")
 A = ap.parse_args()
 ONE_FILE = A.out.lower().endswith(".html")
 TITLES = {"Warrior": "Warrior", "Mage": "Mage", "Warlock": "Warlock", "Rogue": "Rogue", "MartialArtist": "Martial Artist", "Summoner": "Summoner"}
@@ -139,15 +140,19 @@ ROOT_BONE = "root"
 for hero in [h for h in A.heroes.split(",") if h]:
     d = os.path.join(A.src, hero)
     meta = json.load(open(os.path.join(d, "clips.json"), encoding="utf-8"))
-    J, B = read_glb(os.path.join(d, "mesh.glb"))
+    pm = os.path.join(A.overlay, hero, "mesh.glb") if A.overlay else ""
+    mesh_over = bool(pm) and os.path.exists(pm)                    # (her mesh weighted again: skin_elbow_fix.py)
+    J, B = read_glb(pm if mesh_over else os.path.join(d, "mesh.glb"))
     B = bytearray(B)
     names = {nd.get("name"): i for i, nd in enumerate(J["nodes"]) if nd.get("name")}
     J.setdefault("animations", [])
     if not J.get("buffers"): J["buffers"] = [{"byteLength": 0}]
     clips, kept, folded, missing, locked = [], 0, 0, set(), 0
-    used = set()
+    used = set(); overlaid = []
     for c in meta["clips"]:
         p = os.path.join(d, "clips", c.get("file", c["name"]) + ".glb")
+        po = os.path.join(A.overlay, hero, "clips", c.get("file", c["name"]) + ".glb") if A.overlay else ""
+        if po and os.path.exists(po): p = po; overlaid.append(c["name"])
         if not os.path.exists(p): continue
         CJ, CB = read_glb(p)
         if not CJ.get("animations"): continue
@@ -206,7 +211,8 @@ for hero in [h for h in A.heroes.split(",") if h]:
     HEROES.append({"id": hero, "title": TITLES.get(hero, hero), "clips": clips, "weapons": weapons, "checks": checks, "glb": glb})
     print(f"hero {hero}: {len(clips)} clips ({sum(1 for c in clips if c['weapons'])} with a weapon), {len(weapons)} weapons, "
           f"{kept} channels kept, {folded} folded to one key, {locked} root channels held, {len(glb) / 1e6:.1f} MB"
-          + (f", bones not on the mesh: {sorted(missing)[:6]}" if missing else ""))
+          + (f", bones not on the mesh: {sorted(missing)[:6]}" if missing else "") + (f", from the overlay: {overlaid}" if overlaid else "")
+          + (", her mesh from the overlay" if mesh_over else ""))
 
 META = [{"id": h["id"], "title": h["title"], "clips": h["clips"], "weapons": h["weapons"], "checks": h["checks"]} for h in HEROES]
 PAGE = r"""<!doctype html>
@@ -490,12 +496,14 @@ state.check = async () => {
   setPaused(was); state.checked = out; return out;
 };
 // ---- the list of 2026-12-19 (hero_viewer_audit30.py): one frame of a clip held, seen from a named side, the panels hidden
-// view: front (glTF +Z, the way she faces), back, left, right (her right: glTF -X), three (front and right), top; dist in her heights
-state.view = (v, dist) => {
+// view: front (glTF +Z, the way she faces), back, left, right (her right: glTF -X), three (front and right), top, or the camera's
+// way from her as [x, y, z]; dist in her heights; at: a bone's name to aim at instead of her pelvis (a close picture of a joint)
+state.view = (v, dist, at) => {
   // (aimed at her pelvis where it is: a roll or a fall keeps her near the floor)
-  const h = H ? H.height : 1.7, d = (dist || 1.6) * h, c = pelvis ? pelvis.getWorldPosition(new THREE.Vector3()) : follow.clone(); if (!pelvis) c.y = h * 0.55;
+  const h = H ? H.height : 1.7, d = (dist || 1.6) * h, b = at && model ? model.getObjectByName(at) : null;
+  const c = b ? b.getWorldPosition(new THREE.Vector3()) : pelvis ? pelvis.getWorldPosition(new THREE.Vector3()) : follow.clone(); if (!b && !pelvis) c.y = h * 0.55;
   const dirs = { front: [0, 0.15, 1], back: [0, 0.15, -1], right: [-1, 0.15, 0], left: [1, 0.15, 0], three: [-0.75, 0.3, 0.75], top: [0.05, 1, 0.15] };
-  const w = new THREE.Vector3(...(dirs[v] || dirs.three)).normalize();
+  const w = new THREE.Vector3(...(Array.isArray(v) ? v : dirs[v] || dirs.three)).normalize();
   controls.target.copy(c); camera.position.copy(c).addScaledVector(w, d); camera.lookAt(c); controls.update();
 };
 state.shoot = async o => {
@@ -512,7 +520,7 @@ state.shoot = async o => {
     while (state.weapon !== want && !state.error && performance.now() - t0 < 60000) await new Promise(r => setTimeout(r, 50));
     if (state.weapon !== want) return { error: 'weapon not held: ' + o.weapon };
   }
-  T = Math.min(Math.max(0, +o.t || 0), dur() - 1e-4); pose(); state.view(o.view, o.dist);
+  T = Math.min(Math.max(0, +o.t || 0), dur() - 1e-4); pose(); state.view(o.view, o.dist, o.at);
   for (const el of document.querySelectorAll('body > div')) el.style.visibility = o.panels ? '' : 'hidden';
   await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
   return { hero: META.id, clip: list[idx].name, t: +T.toFixed(4), weapon: state.weapon };
