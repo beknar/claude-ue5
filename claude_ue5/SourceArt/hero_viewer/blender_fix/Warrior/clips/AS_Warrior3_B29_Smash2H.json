@@ -614,7 +614,7 @@
   {
    "t": 0.0833,
    "state": [
-    5.4,
+    5.41,
     -0.5,
     0.12,
     -4.32,
@@ -3296,6 +3296,80 @@
     16.68,
     0.833
    ]
+  }
+ },
+ "weapons_from_her_body": {
+  "Troll's Maul": {
+   "before": {
+    "least_cm": [
+     -1.53,
+     0.0
+    ],
+    "end_cm": 14.2,
+    "seconds_in_her": 0.083
+   },
+   "after": {
+    "least_cm": [
+     -1.53,
+     0.0
+    ],
+    "end_cm": 2.04,
+    "seconds_in_her": 0.042
+   }
+  },
+  "Primitive Shaman's Staff": {
+   "before": {
+    "least_cm": [
+     -6.38,
+     0.625
+    ],
+    "end_cm": 15.15,
+    "seconds_in_her": 0.208
+   },
+   "after": {
+    "least_cm": [
+     -5.27,
+     0.083
+    ],
+    "end_cm": -3.56,
+    "seconds_in_her": 0.917
+   }
+  },
+  "Wizard's Staff": {
+   "before": {
+    "least_cm": [
+     3.48,
+     0.0
+    ],
+    "end_cm": 19.8,
+    "seconds_in_her": 0.0
+   },
+   "after": {
+    "least_cm": [
+     3.48,
+     0.0
+    ],
+    "end_cm": 6.68,
+    "seconds_in_her": 0.0
+   }
+  },
+  "Shaman's Totem Staff": {
+   "before": {
+    "least_cm": [
+     -3.79,
+     0.083
+    ],
+    "end_cm": 16.56,
+    "seconds_in_her": 0.208
+   },
+   "after": {
+    "least_cm": [
+     -4.44,
+     0.708
+    ],
+    "end_cm": -3.65,
+    "seconds_in_her": 0.875
+   }
   }
  },
  "audit_before": {

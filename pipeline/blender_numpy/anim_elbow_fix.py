@@ -250,6 +250,9 @@ class Arm:
         """the forearm twist bone's turn about the forearm's line a degree of the wrist's twist, from the clip's own keys; each key's
         own turn off that share (degrees)"""
         n = len(poses)
+        if f"lowerarm_twist_02_{self.s}" in self.b.index:
+            sys.exit(f"  her rig has a second forearm twist bone (lowerarm_twist_02_{self.s}): only the first is solved, and the second would keep "
+                     "the old wrist's turn and shear the forearm's skin. Nothing written.")
         if self.tw is None: return np.zeros(n)
         b = self.b; xs, ys = [], []
         line = unit(np.linalg.inv(b.world_rest[self.la])[:3, :3] @ (b.world_rest[self.hd][:3, 3] - b.world_rest[self.la][:3, 3]))
