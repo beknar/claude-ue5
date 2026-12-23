@@ -26,7 +26,7 @@ of their own (--as <a new clip file> --with "<another weapon>", each kept out of
 butt past her left hip, where both elbows stay outward. The viewer gives it to them by <out dir>/<Hero>/weapon_clips.json, written
 beside it (hero_viewer.py --overlay).
 
-For every key but the first (the clip's own pose, where it joins her ready stance) this chooses, all the keys together:
+For every key but the first (the clip's own pose, where it joins her ready stance; solved too with --free_first) this chooses, all the keys together:
   - the weapon's pose: its grip moved (cm about the clip's, carried with her shoulders when she leans), its haft turned off the
     clip's way and rolled about its own line (the right hand's turn round the haft: the weapon is the right hand's);
   - the left hand's roll round the haft (its place along the haft, and how it lies on it, are the first key's, rigid to the haft);
@@ -53,13 +53,20 @@ bones', on SUB times the clip's keys (the in-betweens solved too, so the left ha
           [--as <new clip file name> [--with "<name>" ...]] [--w_bow <an inward elbow's weight>]
           [--w_headz <the weight of its head's height off the clip's>] [--tilt_max <degrees the haft may turn off the clip's>]
           [--ease_in <s: a weapon in her at the first key drawn out over it>]
+          [--free_first: the first key solved as the others: a clip that starts with an arm or its weapon in her (the Mage's, the Summoner's)]
           [--seed <an earlier solve's record: its states, scattered, tried too>]
           [--record <json>] [--clear_all] [--states <json: the solved states kept, or read when the file is there and was solved from the same inputs>] [--check]
 (numpy only besides anim30_measure and anim_elbow_fix: Blender's Python runs it; the game is not touched. --check only compares
 this file's arm solve with the clip's own poses and writes nothing. The Warrior's B29_Smash2H: --lean 40 --lean_from 0.5
 --lean_to 0.833; the shaman staffs' own: --weapon "Shaman's Totem Staff" --with "Primitive Shaman's Staff"
 --as AS_Warrior3_B29_Smash2H_Staff --w_bow 40 --w_headz 0.02 --tilt_max 130 --ease_in 0.21 --seed <the maul's record> and the
-same lean.)"""
+same lean. All of the Warrior's with --twist clip: solved before a frozen twist bone took the usual share.
+The other heroes' (2026-12-22), all with --clear_all and --mesh <skin_elbow_fix.py's mesh, the Martial Artist's the export's>; the staffs' clips with
+--weapon "Wizard's Staff" --w_bow 40:
+  the Warlock's Swing2H         --weapon "Troll's Maul" --w_bow 10 --ease_in 0.21
+  the Martial Artist's Smash2H  --free_first --tilt_max 130 --w_headz 0.1 --lean 40 --lean_from 0.5 --lean_to 0.833; Swing2H, Thrust2H --ease_in 0.21
+  the Summoner's Smash2H        --free_first --tilt_max 130 --w_headz 0.05 --lean 28 --lean_from 0.5 --lean_to 0.833; Swing2H, Thrust2H --free_first
+  the Mage's Smash2H            --free_first --tilt_max 130 --w_headz 0.04; Swing2H, Thrust2H --free_first)"""
 import argparse, json, math, os, struct, sys, time
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -387,7 +394,7 @@ class Solver:
         self.xl = float((self.Trel[:3, 3] - self.line) @ self.uh)         # (the left hand bone along the haft from the right grip, m)
         far = (np.abs(xs) > A1.FIST_CM / 100) & (np.abs(xs - self.xl) > A1.FIST_CM / 100)
         self.wx, self.wr, self.top = ar.wx[far], ar.wr[far], ar.top[far]  # (the weapon's points outside both fists)
-        self.tw_res = {s: self.arm[s].read_twist_share(self.poses0) for s in "rl"}
+        self.tw_res = {s: (self.arm[s].read_twist_share if A.twist == "clip" else self.arm[s].twist_or_usual)(self.poses0) for s in "rl"}
         self.others = self.other_weapons()                # (the clip's other weapons: their name, their arm holding them, their points)
         self.ox, self.orad = np.zeros((0, 3)), np.zeros(0)                # (their points that no weapon before them covers)
         for _, a, f in self.others if self.A.clear_all or self.A.as_clip else []:
@@ -414,7 +421,7 @@ class Solver:
         e0 = float(self.weapon_in(self.envs[0], R0_, G0_)[0][0])          # (how far the first key's own weapon is in her margin, cm)
         for t, e in zip(self.keys, self.envs):
             u = min(1.0, float(t) / A.ease_in) if A.ease_in else 1.0
-            e["ease"] = e0 * (1 - u * u * (3 - 2 * u))
+            e["ease"] = 0.0 if A.free_first else e0 * (1 - u * u * (3 - 2 * u))
         self.berth = min(A1.BERTH, min(e["head_gap"] for e in self.envs))
         self.low = min(e["low"] for e in self.envs)
         print(f"  the left hand lies {-self.xl * 100:.1f} cm toward the butt of the right; the weapon's head never nearer her head than "
@@ -740,16 +747,16 @@ def pose_report(sv, W, X=None):
 def build(sv, x):
     """the written keys (SUB a key): (their times, the eight channels' turns, the poses under the clip's own keys)"""
     n, body, keys = sv.n, sv.body, sv.keys
-    ks = [sv.own_state(0)] + [sv.states(k, x[k]) for k in range(1, n)]
+    ks = ([] if sv.A.free_first else [sv.own_state(0)]) + [sv.states(k, x[k]) for k in range(0 if sv.A.free_first else 1, n)]
     Ek = {s: np.array([ks[k]["E" + s][0] for k in range(n)]) for s in "rl"}
-    names = [f"{b}_{s}" for s in "rl" for b in ("upperarm", "lowerarm", "hand", "lowerarm_twist_01")] + list(sv.lean_names)
+    names = [nm for s in "rl" for nm in [f"{b}_{s}" for b in ("upperarm", "lowerarm", "hand")] + [body.name[i] for i in sv.arm[s].tws]] + list(sv.lean_names)
     tt, qs, at_keys = [], {nm: [] for nm in names}, []
     for k in range(n):
         for j in range(SUB if k < n - 1 else 1):
             u = j / SUB; t = float(keys[k] + (keys[k + 1] - keys[k]) * u) if j else float(keys[k])
             W = sv.poses[k] if j == 0 else body.world(sv.clip.local(t))
             W2 = dict(W)
-            if k or j:
+            if k or j or sv.A.free_first:
                 xt = x[k] if j == 0 else hermite(x, k, u)
                 env = sv.envs[k] if j == 0 else sv.env_of(W, body.world(sv.clip0.local(t)) if sv.lean else None, field=False)
                 _, Rb, Gb = sv.frame_of(env, xt)
@@ -763,8 +770,8 @@ def build(sv, x):
                                                (a.hd, H[0], d["E"][0, 0] + d["F"][0, 0] @ (sd.Bf[:, 0] * sd.Lf), ())):
                         Mn = np.eye(4); Mn[:3, :3] = Rn; Mn[:3, 3] = pn
                         a.under(W2, W, bone, Mn @ np.linalg.inv(W[bone]), skip=skip)
-                    # (the forearm's twist bone at its share of the wrist's twist; the first key's own turn off it eased away)
-                    a.set_twist(W2, float(d["wr"][0, 0, 2]), float(sv.tw_res[s][0]) * (1 - u) if k == 0 else 0.0)
+                    # (the forearm's twist bones at their shares of the wrist's twist; the first key's own turn off it eased away)
+                    a.set_twist(W2, float(d["wr"][0, 0, 2]), sv.tw_res[s][0] * (1 - u) if k == 0 and not sv.A.free_first else 0.0)
             for nm in names:
                 i = body.index[nm]
                 qs[nm].append(m2q(M._rot3(np.linalg.inv(W2[body.parent[i]]) @ W2[i])))
@@ -901,10 +908,10 @@ def one_of(st, j): return {k: st[k][j:j + 1] for k in LINKED}
 
 def solve(sv):
     """the keys' states x (n, 10), chosen together"""
-    n = sv.n
-    st = [sv.own_state(0)]
+    n = sv.n; f = 0 if sv.A.free_first else 1                 # (the first key chosen)
+    st = [sv.own_state(0)] if f else [sv.candidates(0)]
     for k in range(1, n): st.append(sv.candidates(k, st[-1]["x"]))
-    for k in range(n - 2, 0, -1):                             # (a late key's good pose offered to the keys before it)
+    for k in range(n - 2, f - 1, -1):                             # (a late key's good pose offered to the keys before it)
         nxt = st[k + 1]
         xb = sv.scatter(k, sv.carry(k + 1, nxt["x"][np.argsort(nxt["c"])[:N_CARRY]], k), n=0, keep=N_BACK)
         if len(xb): st[k] = sv.states(k, np.r_[st[k]["x"], xb])
@@ -924,25 +931,25 @@ def solve(sv):
         D = np.zeros((20, 10))
         for i in range(10): D[2 * i, i] = dcm if i < 3 else ddeg; D[2 * i + 1, i] = -D[2 * i, i]
         for it in range(80):
-            T = [None] + [sv.states(k, np.clip(x[k] + D, X_LO, X_HI)) for k in range(1, n)]
+            T = [None] * f + [sv.states(k, np.clip(x[k] + D, X_LO, X_HI)) for k in range(f, n)]
             own = np.zeros(n); lk = np.zeros(n + 1)
-            for k in range(1, n): own[k] = cur[k]["c"][0]; lk[k] = sv.link(cur[k - 1], cur[k])[0, 0]
+            for k in range(f, n): own[k] = cur[k]["c"][0]; lk[k] = sv.link(cur[k - 1], cur[k])[0, 0] if k else 0.0
             c = np.zeros((n, 20)); Lin = np.zeros((n, 20)); Lout = np.zeros((n, 20)); Ld = np.zeros((n, 20))
-            for k in range(1, n):
+            for k in range(f, n):
                 c[k] = T[k]["c"] - own[k]
-                Lin[k] = sv.link(cur[k - 1], T[k])[0] - lk[k]
+                if k: Lin[k] = sv.link(cur[k - 1], T[k])[0] - lk[k]
                 if k + 1 < n: Lout[k] = sv.link(T[k], cur[k + 1])[:, 0] - lk[k + 1]
-                if k >= 2: Ld[k] = np.einsum("jj->j", sv.link(T[k - 1], T[k])) - lk[k]
+                if k > f: Ld[k] = np.einsum("jj->j", sv.link(T[k - 1], T[k])) - lk[k]
             Pc, Pd = np.cumsum(c, 0), np.cumsum(Ld, 0)
             moves = []
-            for a in range(1, n):
-                g = (Pc[a:] - Pc[a - 1]) + (Pd[a:] - Pd[a]) + Lin[a] + Lout[a:]          # (the runs a..b, each of the twenty moves)
+            for a in range(f, n):
+                g = (Pc[a:] - (Pc[a - 1] if a else 0.0)) + (Pd[a:] - Pd[a]) + Lin[a] + Lout[a:]          # (the runs a..b, each of the twenty moves)
                 b, j = np.unravel_index(int(g.argmin()), g.shape)
                 if g[b, j] < -1e-6: moves.append((float(g[b, j]), a, a + int(b), int(j)))
             if not moves: break
             moves.sort(); used = np.zeros(n + 2, bool)
             for _, a, b, j in moves:
-                if used[a - 1:b + 2].any(): continue                                    # (a key between two moved runs is left: their link)
+                if used[max(a - 1, 0):b + 2].any(): continue                                    # (a key between two moved runs is left: their link)
                 used[a:b + 1] = True
                 for k in range(a, b + 1): cur[k] = one_of(T[k], j); x[k] = T[k]["x"][j]
         print(f"  refined to {dcm} cm, {ddeg} degrees: {total():.1f}", flush=True)
@@ -951,7 +958,7 @@ def solve(sv):
 
 def table(sv, x):
     for k in range(sv.n):
-        if not k: print(f"  k{k:2d} t={sv.keys[k]:.3f} the clip's own"); continue
+        if not k and not sv.A.free_first: print(f"  k{k:2d} t={sv.keys[k]:.3f} the clip's own"); continue
         s = sv.states(k, x[k]); r, l = s["r"], s["l"]
         part = lambda d: (f"elbow {d['phi'][0, 0]:5.0f} pole {d['pl'][0, 0]:4.1f} wrist {np.round(d['wr'][0, 0], 0)} [comfort {d['t_comf'][0, 0]:.0f} past "
                           f"{d['t_past'][0, 0]:.0f} way {d['t_way'][0, 0]:.0f} medial {d['t_med'][0, 0]:.0f} bow {d['t_bow'][0, 0]:.0f} cross "
@@ -971,6 +978,8 @@ def main():
     ap.add_argument("--as", dest="as_clip", default=""); ap.add_argument("--with", dest="also", action="append", default=[])
     ap.add_argument("--w_bow", type=float, default=W_BOW); ap.add_argument("--w_headz", type=float, default=W_HEADZ)
     ap.add_argument("--tilt_max", type=float, default=TILT_MAX); ap.add_argument("--seed", default=""); ap.add_argument("--ease_in", type=float, default=0.0)
+    ap.add_argument("--free_first", action="store_true")
+    ap.add_argument("--twist", choices=("usual", "clip"), default="usual", help="a forearm twist bone the clip leaves frozen: at the usual share, or as the clip has it")
     A = ap.parse_args(argv)
     if A.also and not A.as_clip: ap.error("--with names the weapons of a clip of their own: --as <new clip file name>")
     if A.as_clip == A.clip: ap.error("--as is a new clip's name")
@@ -1038,7 +1047,7 @@ def main():
         with open(p, "w", encoding="utf-8") as fh: json.dump(L, fh, indent=1)
         print("  wrote", p, L[-1])
     if A.record:
-        json.dump({"hero": A.hero, "clip": A.clip, "as": A.as_clip or None, "weapon": A.weapon, "with": A.also, "tilt_max": TILT_MAX, "ease_in_s": A.ease_in, "seed": os.path.basename(A.seed), "sub": SUB,
+        json.dump({"hero": A.hero, "clip": A.clip, "as": A.as_clip or None, "weapon": A.weapon, "with": A.also, "tilt_max": TILT_MAX, "ease_in_s": A.ease_in, "free_first": A.free_first, "twist": A.twist, "clear_all": A.clear_all, "seed": os.path.basename(A.seed), "sub": SUB,
                    "lean": {"degrees": sv.lean, "from_s": A.lean_from, "to_s": A.lean_to, "bones": dict(LEAN_BONES)} if sv.lean else None,
                    "state": "grip moved (her right, up, her front, cm), the haft's tilt (a rotation vector, degrees, world), the right "
                             "hand's roll round the haft, the left hand's, the right elbow's swing, the left's",

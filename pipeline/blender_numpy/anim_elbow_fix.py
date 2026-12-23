@@ -30,13 +30,16 @@ all the keys together, as a shortest path over both scans:
 A key where the arm is straight (the elbow under POLE_MIN cm from the shoulder-to-wrist line) keeps its hand as the clip has it, place
 and turn, so the weapon stays on the clip's path: its swing turns the arm about its own line under the hand, its wrist is the one
 that follows, and where its elbow "lies" is where its hinge would bend it. The first and the last key are the clip's own pose,
-and so is a straight key the scan leaves unswung.
+and so is a straight key the scan leaves unswung. --free_ends last (first, both) solves the clip's end as the other keys: for a clip
+that ends in the fault itself (the Rogue's B29_Swing holds its turned in elbow to its end: kept, the arm snapped back to it).
+--w_stay <weight> (0.07) is the pull of the clip's own swing: 0 for the Warlock's B29_Smash, whose nearly straight arm it drew from one
+side of its line to the other in 0.1 s.
 --keep <an earlier solve's record> --keep_to <seconds> takes the keys up to that time from the earlier solve (its swings and wrists)
 and solves the rest to meet them: a fix to one part of a clip leaves the parts already looked at as they were.
 The chosen swings are then refined off the scan's steps (each key's own cost and its ways to both neighbours), and the chosen
 wrists off the scan's grid with the weapon kept CLEAR cm from every vertex of her skin at every key that
 is written (the ones between the clip's own too: a haft clear of her head at two keys passed through her hair between them), and
-the forearm's twist bone is set to its share of the hand's twist (the share and each key's own offset read from the clip).
+the forearm's twist bones (one, or two) are set to their shares of the hand's twist (the share and each key's own offset read from the clip).
 The fixed clip is written apart from the export: <out>/<Hero>/clips/<clip>.glb, the same file with the upper arm's, the hand's and the
 forearm twist's rotation channels on new keys (SUB times the clip's own rate: the swing and the wrist eased between the keys' own,
 so the hand stays on its path between the clip's keys). hero_viewer.py's --overlay <out> takes it in place of the export's.
@@ -148,7 +151,7 @@ class Arm:
         self.b, self.s = body, side
         ix = body.index
         self.ua, self.la, self.hd = (ix[f"{n}_{side}"] for n in ("upperarm", "lowerarm", "hand"))
-        self.tw = ix.get(f"lowerarm_twist_01_{side}")
+        self.tws = [ix[n] for n in (f"lowerarm_twist_{j}_{side}" for j in ("01", "02")) if n in ix]   # (the forearm's twist bones: one, or two)
         self.other = ix[f"upperarm_{'l' if side == 'r' else 'r'}"]
         self.head = ix.get("head")
         self.pin = {s: M.Pinch(body, s) for s in "lr"}
@@ -165,7 +168,7 @@ class Arm:
         self.p0 = -p0 if p0 @ (self.F0.T @ np.array([0.0, -1.0, 0.0])) < 0 else p0
         low = [str(n).lower() for n in body.dom]
         self.own = np.array([n.endswith("_" + side) and n.startswith(OWN) for n in low])      # (this arm's own skin, from the upper arm down)
-        self.twist_fit = None
+        self.twist_fit = {}               # (each twist bone's (degrees a degree of the wrist's twist, at none, the forearm's line, its rest turn))
         self.haft = None                  # ((the haft's way in the hand's frame, toward the head), metres to the head's end)
         self.hl = unit(self.H0.T @ self.F0 @ self.t0)     # (with no weapon: the knuckles' line stands for a haft)
         self.wx, self.wr = np.zeros((0, 3)), np.zeros(0)  # (the weapon's points along its haft in the hand's frame, their radii, metres)
@@ -231,12 +234,13 @@ class Arm:
         return W2
 
     def set_twist(self, W2, tw, tw_off=0.0):
-        """the forearm's twist bone at its share of a wrist's twist under W2's forearm"""
-        if self.tw is None or not self.twist_fit: return
-        slope, icpt, line, L0 = self.twist_fit
-        Lw = np.linalg.inv(W2[self.la]) @ W2[self.tw]
-        Lw[:3, :3] = rot3(line, slope * tw + icpt + tw_off) @ L0
-        W2[self.tw] = W2[self.la] @ Lw
+        """the forearm's twist bones, each at its share of a wrist's twist under W2's forearm (tw_off: degrees off it, one or one a bone)"""
+        for i, off in zip(self.tws, np.broadcast_to(np.asarray(tw_off, float), len(self.tws))):
+            if i not in self.twist_fit: continue
+            slope, icpt, line, L0 = self.twist_fit[i]
+            Lw = np.linalg.inv(W2[self.la]) @ W2[i]
+            Lw[:3, :3] = rot3(line, slope * tw + icpt + float(off)) @ L0
+            W2[i] = W2[self.la] @ Lw
 
     def set_hand(self, W2, W, wv, tw_off=0.0):
         """the hand (and what it carries) turned to a wrist's three under W2's forearm, the forearm's twist bone at its share of the twist"""
@@ -247,30 +251,46 @@ class Arm:
         self.set_twist(W2, wv[2], tw_off)
 
     def read_twist_share(self, poses):
-        """the forearm twist bone's turn about the forearm's line a degree of the wrist's twist, from the clip's own keys; each key's
-        own turn off that share (degrees)"""
-        n = len(poses)
-        if f"lowerarm_twist_02_{self.s}" in self.b.index:
-            sys.exit(f"  her rig has a second forearm twist bone (lowerarm_twist_02_{self.s}): only the first is solved, and the second would keep "
-                     "the old wrist's turn and shear the forearm's skin. Nothing written.")
-        if self.tw is None: return np.zeros(n)
-        b = self.b; xs, ys = [], []
+        """each forearm twist bone's turn about the forearm's line a degree of the wrist's twist, from the clip's own keys; each key's
+        own turn off that share (degrees: keys x twist bones)"""
+        out = np.zeros((len(poses), len(self.tws)))
+        for j, i in enumerate(self.tws): out[:, j] = self.read_twist_bone(poses, i)
+        return out
+
+    def twist_or_usual(self, poses):
+        """read_twist_share, but a twist bone the clip leaves frozen or lets wander (or whose wrist hardly twists in it) takes the usual share:
+        half the wrist's twist for the one nearer the wrist, none for the one nearer the elbow; (each key's own turn off the share)"""
+        res = self.read_twist_share(poses); b = self.b
         line = unit(np.linalg.inv(b.world_rest[self.la])[:3, :3] @ (b.world_rest[self.hd][:3, 3] - b.world_rest[self.la][:3, 3]))
-        L0 = M._rot3(np.linalg.inv(b.world_rest[self.la]) @ b.world_rest[self.tw])
+        for j, i in enumerate(self.tws):
+            fit = self.twist_fit.get(i); lo, hi = (0.3, 0.7) if j == 0 else (-0.1, 0.5)
+            if fit and np.abs(res[:, j]).max() <= 10.0 and lo < fit[0] < hi: continue
+            L0 = M._rot3(np.linalg.inv(b.world_rest[self.la]) @ b.world_rest[i]); share = 0.5 if j == 0 else 0.0
+            self.twist_fit[i] = (share, 0.0, line, L0)
+            for k, W in enumerate(poses):
+                D = M._rot3(np.linalg.inv(W[self.la]) @ W[i]) @ L0.T; v = np.array([D[2, 1] - D[1, 2], D[0, 2] - D[2, 0], D[1, 0] - D[0, 1]])
+                res[k, j] = math.degrees(math.atan2(float(v @ line), float(np.trace(D)) - 1)) - share * M.wrist_parts(b, W, self.s)[2]
+            print(f"  {b.name[i]}: the usual share taken, {share} of the wrist's twist (the clip's own is off it by {np.abs(res[:, j]).max():.0f} degrees at most)")
+        return res
+
+    def read_twist_bone(self, poses, bone):
+        n = len(poses); b = self.b; xs, ys = [], []
+        line = unit(np.linalg.inv(b.world_rest[self.la])[:3, :3] @ (b.world_rest[self.hd][:3, 3] - b.world_rest[self.la][:3, 3]))
+        L0 = M._rot3(np.linalg.inv(b.world_rest[self.la]) @ b.world_rest[bone])
         perp = unit(np.cross(line, [0.0, 0.0, 1.0] if abs(line[2]) < 0.9 else [1.0, 0.0, 0.0]))
         off = 0.0
         for W in poses:
             w3 = M.wrist_parts(b, W, self.s)
-            D = M._rot3(np.linalg.inv(W[self.la]) @ W[self.tw]) @ L0.T
+            D = M._rot3(np.linalg.inv(W[self.la]) @ W[bone]) @ L0.T
             p2 = D @ perp; p2 = unit(p2 - (p2 @ line) * line)
             xs.append(w3[2]); ys.append(math.degrees(math.atan2(float(np.cross(perp, p2) @ line), float(perp @ p2))))
             off = max(off, turn_of(D @ rot3(line, ys[-1]).T))
         xs, ys = np.array(xs), np.array(ys)
         if np.ptp(xs) <= 5: return np.zeros(n)
         slope, icpt = np.polyfit(xs, ys, 1)
-        self.twist_fit = (float(slope), float(icpt), line, L0)
+        self.twist_fit[bone] = (float(slope), float(icpt), line, L0)
         res = ys - (slope * xs + icpt)
-        print(f"  the forearm twist bone turns {slope:.2f} of the wrist's twist {icpt:+.1f} (over {np.ptp(xs):.0f} degrees of it; the fit "
+        print(f"  {b.name[bone]} turns {slope:.2f} of the wrist's twist {icpt:+.1f} (over {np.ptp(xs):.0f} degrees of it; the fit "
               f"within {np.abs(res).max():.1f} degrees, its turn off the forearm's line at most {off:.1f})")
         return res
 
@@ -390,8 +410,9 @@ def main():
     ap.add_argument("--side", default="r"); ap.add_argument("--free", type=float, default=0.0); ap.add_argument("--record", default="")
     ap.add_argument("--weapon", default=""); ap.add_argument("--mesh", default="")
     ap.add_argument("--grip", default="rest", choices=("rest", "first"))
+    ap.add_argument("--free_ends", default="none", choices=("none", "first", "last", "both"))
     ap.add_argument("--keep", default=""); ap.add_argument("--keep_to", type=float, default=-1.0)
-    for nm, dv in (("comf", W_COMF), ("turn", W_TURN), ("lean", W_LEAN), ("lean_after", W_LEAN_AFTER), ("mace", W_MACE), ("berth", W_BERTH),
+    for nm, dv in (("comf", W_COMF), ("turn", W_TURN), ("lean", W_LEAN), ("lean_after", W_LEAN_AFTER), ("mace", W_MACE), ("berth", W_BERTH), ("stay", W_STAY),
                    ("bow", W_BOW), ("roll", W_ROLL)):
         ap.add_argument("--w_" + nm, type=float, default=dv)
     A = ap.parse_args(argv)
@@ -407,7 +428,7 @@ def main():
     an = J["animations"][0]
     chan = {(J["nodes"][c["target"]["node"]].get("name"), c["target"]["path"]): c for c in an["channels"]}
     cu, ch = chan[(f"upperarm_{A.side}", "rotation")], chan[(f"hand_{A.side}", "rotation")]
-    ct = chan.get((f"lowerarm_twist_01_{A.side}", "rotation"))
+    cts = [chan.get((body.name[i], "rotation")) for i in arm.tws]
     keys = M.acc(J, B, an["samplers"][cu["sampler"]]["input"])[:, 0]
     assert np.allclose(keys, M.acc(J, B, an["samplers"][ch["sampler"]]["input"])[:, 0]), "the arm's channels share their keys"
     n = len(keys)
@@ -434,7 +455,7 @@ def main():
     comf = lambda w: A.w_comf * float((((np.asarray(w, float) - grip) / WR_NORM) ** 2).sum())
     comf_g = A.w_comf * (((G - grip) / WR_NORM) ** 2).sum(1)
     past = lambda w: float(np.maximum(0.0, np.maximum(WR_LO - w, w - WR_HI)).max())
-    stay = lambda a: W_STAY * abs((float(a) + 180.0) % 360.0 - 180.0)
+    stay = lambda a: A.w_stay * abs((float(a) + 180.0) % 360.0 - 180.0)
     wl = [A.w_lean if float(t) <= A.free + 1e-6 else A.w_lean_after for t in keys]
     haft0 = [M._rot3(W[arm.hd]) @ arm.hl for W in poses]
     Hp = [W[arm.hd][:3, 3] for W in poses]
@@ -443,8 +464,9 @@ def main():
 
     # ---- each key's kind: "own" the clip's own pose (the first and the last key), "straight" a straight arm (its hand kept, the arm
     # turned about its own line), "bent" (its swing and its wrist chosen); the keys kept from an earlier solve are that solve's
-    kind = ["own" if k in (0, n - 1) else ("straight" if base[k][1]["pole_cm"] < POLE_MIN else "bent") for k in range(n)]
-    fix_ang, fix_wr = {k: 0.0 for k in (0, n - 1)}, {}
+    pinned = ([] if A.free_ends in ("first", "both") else [0]) + ([] if A.free_ends in ("last", "both") else [n - 1])
+    kind = ["own" if k in pinned else ("straight" if base[k][1]["pole_cm"] < POLE_MIN else "bent") for k in range(n)]
+    fix_ang, fix_wr = {k: 0.0 for k in pinned}, {}
     if A.keep:
         rec0 = json.load(open(A.keep, encoding="utf-8")); rk = rec0["keys"]
         assert len(rk) == n and all(abs(rk[k]["t"] - float(keys[k])) < 2e-3 for k in range(n)), "the kept solve is this clip's"
@@ -524,7 +546,7 @@ def main():
         elif not fixed[k]:                                                 # (unwrapped, so the in-betweens turn the short way)
             while ang[k] - ang[k - 1] > 180: ang[k] -= 360
             while ang[k] - ang[k - 1] < -180: ang[k] += 360
-    for k in range(1, n - 1):                               # (a straight key the scan left unswung: the clip's own pose, exactly)
+    for k in range(n):                                      # (a straight key the scan left unswung: the clip's own pose, exactly)
         if kind[k] == "straight" and not fixed[k] and ang[k] == 0.0: kind[k] = "own"
     # ---- the swings refined off the scan's steps: each free key's own cost and its ways to both neighbours (a bent key's wrist as
     # chosen). (The earlier versions eased each swing over its neighbours' instead: a swing is counted from the clip's own elbow, and
@@ -543,12 +565,12 @@ def main():
         return {"c": c + stay(a), "E": E[None], "ud": ud[None], "hw": hw[None], "wr": w[None]}
     def link(p, q): return float(t_elbow(p, q)[0, 0] + t_wrist(p["wr"], q["wr"])[0, 0])
     sta = [dict(st[k], c=0.0) if fixed[k] else state_at(k, float(ang[k])) for k in range(n)]
-    frees = [k for k in range(1, n - 1) if not fixed[k] and kind[k] != "own"]
+    frees = [k for k in range(n) if not fixed[k] and kind[k] != "own"]
     for step in (7.5, 3.75):
         for _ in range(4):
             moved = False
             for k in frees:
-                tot = lambda s_: s_["c"] + link(sta[k - 1], s_) + link(s_, sta[k + 1])
+                tot = lambda s_: s_["c"] + (link(sta[k - 1], s_) if k else 0.0) + (link(s_, sta[k + 1]) if k < n - 1 else 0.0)
                 c0 = tot(sta[k])
                 for sg in (-1.0, 1.0):
                     cand = state_at(k, float(ang[k] + sg * step)); c1 = tot(cand)
@@ -585,7 +607,7 @@ def main():
     def tcost(a, b): return A.w_turn * float((((a - b) / TURN_NORM) ** 2).sum())
     def local(k, w):
         old = wr[k].copy(); wr[k] = w
-        c = comf(w) + wl[k] * lean_of(k, w) ** 2 + tcost(wr[k - 1], w) + (tcost(w, wr[k + 1]) if k + 1 < n else 0.0)
+        c = comf(w) + wl[k] * lean_of(k, w) ** 2 + (tcost(wr[k - 1], w) if k else 0.0) + (tcost(w, wr[k + 1]) if k + 1 < n else 0.0)
         for j in range(max(0, k - 2), min(n - 1, k + 2)):                 # (the spans its easing reaches)
             for s in range(SUB):
                 if (j, s) in smp:
@@ -594,7 +616,7 @@ def main():
         wr[k] = old
         return c
     def worst_short(): return max([short(k, s, wrist_at(k, s)) for (k, s) in smp] or [0.0])
-    free = [k for k in range(1, n) if kind[k] == "bent" and not fixed[k]]
+    free = [k for k in range(n) if kind[k] == "bent" and not fixed[k]]
     print(f"  refining {len(free)} wrists over {len(smp)} written keys; the weapon within {CLEAR} cm of her by "
           f"{worst_short():.2f} cm at most before", flush=True)
     for step in (5.0, 2.5, 1.25):
@@ -612,17 +634,17 @@ def main():
 
     # ---- the new keys: SUB a key, the pose between the clip's keys as the page blends it, the swing and the wrist eased between
     # the keys' own (a kept hand stays the clip's: only the forearm's twist bone follows its wrist)
-    tt, qu, qh, qt, rep = [], [], [], [], []
+    tt, qu, qh, qts, rep = [], [], [], [[] for _ in arm.tws], []
     for k in range(n):
         for s in range(SUB if k < n - 1 else 1):
             W, W2, t = at(k, s)
-            tw_off = float(tw_res[k] if s == 0 else tw_res[k] + (tw_res[k + 1] - tw_res[k]) * s / SUB)
+            tw_off = tw_res[k] if s == 0 else tw_res[k] + (tw_res[k + 1] - tw_res[k]) * s / SUB
             if W2 is None: W2 = W
             elif kept_hand(k, s): arm.set_twist(W2, M.wrist_parts(body, W2, A.side)[2], tw_off)
             else: arm.set_hand(W2, W, wrist_at(k, s), tw_off)
             loc = lambda i: m2q(M._rot3(np.linalg.inv(W2[body.parent[i]]) @ W2[i]))
             tt.append(t); qu.append(loc(arm.ua)); qh.append(loc(arm.hd))
-            if arm.tw is not None: qt.append(loc(arm.tw))
+            for i, qt in zip(arm.tws, qts): qt.append(loc(i))
             if s == 0:
                 p0 = dict(base[k][1]); p1 = dict(p0) if kind[k] == "own" else dict(arm.elbow_cost(W2)[1])
                 wa = M.wrist_parts(body, W2, A.side)[:3]
@@ -633,7 +655,7 @@ def main():
                 rnd = lambda p: {x: (v if isinstance(v, list) else round(float(v), 2)) for x, v in p.items()}
                 rep.append({"t": round(t, 4), "held": kind[k] == "own", "kind": kind[k], "fixed": bool(fixed[k]), "angle": round(float(ang[k]), 1),
                             "before": rnd(p0), "after": rnd(p1)})
-    for arr in (qu, qh, qt):                                              # (each key on its neighbour's side of the sphere)
+    for arr in (qu, qh, *qts):                                            # (each key on its neighbour's side of the sphere)
         for i in range(1, len(arr)):
             if arr[i] @ arr[i - 1] < 0: arr[i] = -arr[i]
 
@@ -649,7 +671,7 @@ def main():
         J["accessors"].append(acc)
         return len(J["accessors"]) - 1
     ti = add(tt, "SCALAR")
-    for c, arr in ((cu, qu), (ch, qh), (ct, qt)):
+    for c, arr in ((cu, qu), (ch, qh), *zip(cts, qts)):
         if c is None or not len(arr): continue
         an["samplers"].append({"input": ti, "output": add(arr, "VEC4"), "interpolation": "LINEAR"})
         c["sampler"] = len(an["samplers"]) - 1
@@ -730,7 +752,7 @@ def main():
         json.dump({"hero": A.hero, "clip": A.clip, "side": A.side, "free_s": A.free, "weapon": A.weapon, "grip": A.grip,
                    "grip_wrist": [round(float(x), 2) for x in grip], "kept_from": os.path.basename(A.keep) if A.keep else "",
                    "kept_to_s": A.keep_to if A.keep else None,
-                   "weights": {"comfort": A.w_comf, "turn": A.w_turn, "lean": A.w_lean, "lean_after": A.w_lean_after, "weapon_in": A.w_mace,
+                   "free_ends": A.free_ends, "weights": {"comfort": A.w_comf, "stay": A.w_stay, "turn": A.w_turn, "lean": A.w_lean, "lean_after": A.w_lean_after, "weapon_in": A.w_mace,
                                "berth": A.w_berth, "berth_cm": BERTH, "clear_cm": CLEAR, "bow": W_BOW, "roll": W_ROLL},
                    "swing": [float(a) for a in ang], "wrist_set": [[float(x) for x in w] for w in wr], "upper_arm_roll": rolls,
                    "keys": rep, "wrist": wsum, "kept": {k: round(v, 3) for k, v in worst.items()}, "audit_before": a0, "audit_after": a1},
