@@ -25,6 +25,9 @@ Hero clips with a fault seen in the three.js viewer, fixed in Blender and shown 
 | Rogue | [B29 Swing](#rogue-b29-swing) | Viking Club and her other blunt weapons | **Fixed** | **Fixed** | old clip |
 | Rogue | [B29 Thrust](#rogue-b29-thrust) | Viking Club and her other blunt weapons | **Fixed** | **Fixed** | old clip |
 | Rogue | [W5 Bow](#rogue-w5-bow) | Longbow, Viking Bow | **Fixed** | **Fixed** | old clip, rigid string |
+| Rogue | [Stab1](#rogue-stab1-stab2-and-stab3) | Her daggers and knives | **Replaced** | **Replaced** | old clip, the same grip in every clip |
+| Rogue | [Stab2](#rogue-stab1-stab2-and-stab3) | Her daggers and knives | **Replaced** | **Replaced** | old clip, the same grip in every clip |
+| Rogue | [Stab3](#rogue-stab1-stab2-and-stab3) | Her daggers and knives | **Replaced** | **Replaced** | old clip, the same grip in every clip |
 | Martial Artist | [B29 Smash2H](#martial-artist-b29-smash2h) | Wizard's Staff, Shaman's Totem Staff, Primitive Shaman's Staff | **Fixed** | **Fixed** | old clip |
 | Martial Artist | [B29 Swing2H](#martial-artist-b29-swing2h) | Wizard's Staff, Shaman's Totem Staff, Primitive Shaman's Staff | **Fixed** | **Fixed** | old clip |
 | Martial Artist | [B29 Thrust2H](#martial-artist-b29-thrust2h) | Wizard's Staff, Shaman's Totem Staff, Primitive Shaman's Staff | **Fixed** | **Fixed** | old clip |
@@ -434,6 +437,55 @@ Script: `anim_aim_fix.py --kind bow`.
 At 0.00, 0.17, 0.41, 0.63 and 1.17 s, before (left) and after (right), from the front and from above:
 
 ![Rogue W5 Bow, before and after](images/fixed_animations/rogue_bow.jpg)
+
+## Rogue: Stab1, Stab2 and Stab3
+
+Replaced 2026-12-22, with the Martial Artist's [Stab1](#martial-artist-stab1), [Stab2](#martial-artist-stab2) and [Stab3](#martial-artist-stab3): the same movements and grips. Script: `anim_stab_fix.py`.
+
+They are made again on her own body, not copied over:
+
+- **Her hands**: her palms are shorter, so the hilt sits closer to her wrist. Her fingers are closed on it anew.
+- **Her stance**: her legs are longer, so her steps are too.
+- **Her arms**: a low hand sits a little further out. Without that her left blade cut through her side in Stab3.
+- **Her cloak**: the Martial Artist has none, so its movement is new. It hangs from her upper back, follows her hips lower down and trails a little behind her turns. She stands lower than before, so it leans back 14 degrees and is gathered by up to 10 % of its length to keep its hem 1 cm over the floor.
+
+Stab1, a straight stab with her forefinger along the blade:
+
+| | Before | After |
+|---|---|---|
+| Length | 0.71 s | 2.0 s |
+| Wrists past their natural range, at most | 14 degrees | 0 |
+| Her two arms' skin, at the nearest | 26.8 cm apart | 21.7 cm apart |
+
+![Rogue Stab1, before and after](images/fixed_animations/rogue_stab1.jpg)
+
+Stab2, a stab in the reverse grip, punched out from under her chin:
+
+| | Before | After |
+|---|---|---|
+| Length | 0.75 s | 1.7 s |
+| Wrists past their natural range, at most | 12 degrees | 0 |
+| Her two arms' skin, at the nearest | 25.8 cm apart | 8.3 cm apart |
+
+![Rogue Stab2, before and after](images/fixed_animations/rogue_stab2.jpg)
+
+Stab3, four cuts with both blades in the reverse grip:
+
+| | Before | After |
+|---|---|---|
+| Length | 0.79 s | 3.0 s |
+| Wrists past their natural range, at most | 12 degrees | 0 |
+| Her two arms' skin, at the nearest | 1.8 cm apart | 16.6 cm apart |
+
+![Rogue Stab3, before and after](images/fixed_animations/rogue_stab3.jpg)
+
+In each picture: from her right (top two rows) and from the front (bottom two). The new grips:
+
+![Rogue's grips in the three stabs](images/fixed_animations/rogue_stab_grips.jpg)
+
+**The nine knives she uses in these clips**, each measured at its own length: seven never go through her. The Kukri touches her right thigh for 0.13 s at the start of Stab3. **The Wrist Blade is not fixed**: it goes through her in parts of all three clips, as it does on the Martial Artist.
+
+Her upper arms press into her sides at the closest moments, by 2 to 3 cm (her old stabs did not). Her arms never go through her cloak. Her elbows stop about 25 degrees short of straight.
 
 ## Martial Artist: B29 Smash2H
 

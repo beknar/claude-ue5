@@ -1,0 +1,201 @@
+{
+ "hero": "Rogue",
+ "clip": "AS_Rogue_Stab3",
+ "hit": 0.47,
+ "grip": {
+  "right": "reverse",
+  "left": "reverse"
+ },
+ "before": {
+  "length_s": 0.792,
+  "forearms_least_apart_cm": [
+   8.9,
+   0.198
+  ],
+  "arms_skin_least_apart_cm": [
+   1.8,
+   0.198
+  ],
+  "arm_in_her_most_cm": [
+   0.0,
+   0.0
+  ],
+  "wrist_past_most_deg": [
+   12.4,
+   0.594
+  ],
+  "elbow_least_deg": 12,
+  "knee_least_deg": 16,
+  "lowest_cm": [
+   -1.8,
+   0.0
+  ],
+  "right_ankle_highest_cm": [
+   14.4,
+   0.33
+  ],
+  "right_ankle_fastest_m_s": [
+   0.1,
+   0.264
+  ]
+ },
+ "after": {
+  "length_s": 3.0,
+  "forearms_least_apart_cm": [
+   22.1,
+   0.433
+  ],
+  "arms_skin_least_apart_cm": [
+   16.6,
+   0.367
+  ],
+  "arm_in_her_most_cm": [
+   1.8,
+   0.6
+  ],
+  "wrist_past_most_deg": [
+   0.0,
+   0.0
+  ],
+  "elbow_least_deg": 27,
+  "knee_least_deg": 35,
+  "lowest_cm": [
+   -0.2,
+   0.0
+  ],
+  "right_ankle_highest_cm": [
+   12.9,
+   0.0
+  ],
+  "right_ankle_fastest_m_s": [
+   0.0,
+   0.0
+  ]
+ },
+ "blades": {
+  "at_the_hit": {
+   "r": {
+    "left_up_front": [
+     0.06,
+     -0.94,
+     0.34
+    ],
+    "off_the_forearm_deg": 80
+   },
+   "l": {
+    "left_up_front": [
+     -0.04,
+     -0.9,
+     0.43
+    ],
+    "off_the_forearm_deg": 80
+   }
+  },
+  "through_her_s": {
+   "r": 0.0,
+   "l": 0.0
+  },
+  "through_her_at": {
+   "r": [],
+   "l": []
+  },
+  "blades_least_apart_cm": [
+   12.3,
+   1.2
+  ]
+ },
+ "first_last_apart": 0.0,
+ "rows": [
+  {"t": 0.0, "forearms_apart_cm": 53.9, "arms_skin_apart_cm": 47.5, "arm_in_her_cm": 0.0, "elbow": [105, 70], "knee": [43, 51], "wrist_past_deg": 0.0, "lowest_cm": -0.2, "foot_r": [-0.116, 0.129, 0.134], "ball_l": [0.112, 0.037, -0.257]},
+  {"t": 0.033, "forearms_apart_cm": 53.6, "arms_skin_apart_cm": 47.4, "arm_in_her_cm": 0.0, "elbow": [108, 68], "knee": [43, 51], "wrist_past_deg": 0.0, "lowest_cm": -0.2, "foot_r": [-0.116, 0.129, 0.134], "ball_l": [0.112, 0.037, -0.257]},
+  {"t": 0.067, "forearms_apart_cm": 52.2, "arms_skin_apart_cm": 46.0, "arm_in_her_cm": 0.0, "elbow": [115, 64], "knee": [43, 51], "wrist_past_deg": 0.0, "lowest_cm": -0.2, "foot_r": [-0.116, 0.129, 0.134], "ball_l": [0.112, 0.037, -0.257]},
+  {"t": 0.1, "forearms_apart_cm": 49.5, "arms_skin_apart_cm": 43.0, "arm_in_her_cm": 0.0, "elbow": [123, 58], "knee": [43, 51], "wrist_past_deg": 0.0, "lowest_cm": -0.2, "foot_r": [-0.116, 0.129, 0.134], "ball_l": [0.112, 0.037, -0.257]},
+  {"t": 0.133, "forearms_apart_cm": 46.1, "arms_skin_apart_cm": 39.7, "arm_in_her_cm": 0.0, "elbow": [128, 53], "knee": [43, 51], "wrist_past_deg": 0.0, "lowest_cm": -0.2, "foot_r": [-0.116, 0.129, 0.134], "ball_l": [0.112, 0.037, -0.257]},
+  {"t": 0.167, "forearms_apart_cm": 42.1, "arms_skin_apart_cm": 35.9, "arm_in_her_cm": 0.0, "elbow": [129, 47], "knee": [42, 51], "wrist_past_deg": 0.0, "lowest_cm": -0.2, "foot_r": [-0.116, 0.129, 0.134], "ball_l": [0.112, 0.037, -0.257]},
+  {"t": 0.2, "forearms_apart_cm": 38.1, "arms_skin_apart_cm": 32.0, "arm_in_her_cm": 0.0, "elbow": [126, 43], "knee": [42, 51], "wrist_past_deg": 0.0, "lowest_cm": -0.2, "foot_r": [-0.116, 0.129, 0.134], "ball_l": [0.112, 0.037, -0.257]},
+  {"t": 0.233, "forearms_apart_cm": 34.7, "arms_skin_apart_cm": 28.4, "arm_in_her_cm": 0.0, "elbow": [122, 40], "knee": [41, 51], "wrist_past_deg": 0.0, "lowest_cm": -0.2, "foot_r": [-0.116, 0.129, 0.134], "ball_l": [0.112, 0.037, -0.257]},
+  {"t": 0.267, "forearms_apart_cm": 32.3, "arms_skin_apart_cm": 24.6, "arm_in_her_cm": 0.0, "elbow": [119, 39], "knee": [41, 51], "wrist_past_deg": 0.0, "lowest_cm": -0.2, "foot_r": [-0.116, 0.129, 0.134], "ball_l": [0.112, 0.037, -0.257]},
+  {"t": 0.3, "forearms_apart_cm": 30.0, "arms_skin_apart_cm": 21.3, "arm_in_her_cm": 0.0, "elbow": [117, 37], "knee": [41, 51], "wrist_past_deg": 0.0, "lowest_cm": -0.2, "foot_r": [-0.116, 0.129, 0.134], "ball_l": [0.112, 0.037, -0.257]},
+  {"t": 0.333, "forearms_apart_cm": 27.0, "arms_skin_apart_cm": 18.5, "arm_in_her_cm": 0.0, "elbow": [116, 35], "knee": [40, 50], "wrist_past_deg": 0.0, "lowest_cm": -0.2, "foot_r": [-0.116, 0.129, 0.134], "ball_l": [0.112, 0.037, -0.257]},
+  {"t": 0.367, "forearms_apart_cm": 24.1, "arms_skin_apart_cm": 16.6, "arm_in_her_cm": 0.0, "elbow": [115, 32], "knee": [40, 50], "wrist_past_deg": 0.0, "lowest_cm": -0.2, "foot_r": [-0.116, 0.129, 0.134], "ball_l": [0.112, 0.037, -0.257]},
+  {"t": 0.4, "forearms_apart_cm": 22.5, "arms_skin_apart_cm": 16.9, "arm_in_her_cm": 0.0, "elbow": [111, 29], "knee": [39, 50], "wrist_past_deg": 0.0, "lowest_cm": -0.2, "foot_r": [-0.116, 0.129, 0.134], "ball_l": [0.112, 0.037, -0.257]},
+  {"t": 0.433, "forearms_apart_cm": 22.1, "arms_skin_apart_cm": 17.5, "arm_in_her_cm": 0.1, "elbow": [105, 27], "knee": [39, 49], "wrist_past_deg": 0.0, "lowest_cm": -0.2, "foot_r": [-0.116, 0.129, 0.134], "ball_l": [0.112, 0.037, -0.257]},
+  {"t": 0.467, "forearms_apart_cm": 22.7, "arms_skin_apart_cm": 17.5, "arm_in_her_cm": 0.4, "elbow": [98, 27], "knee": [38, 49], "wrist_past_deg": 0.0, "lowest_cm": -0.2, "foot_r": [-0.116, 0.129, 0.134], "ball_l": [0.112, 0.037, -0.257]},
+  {"t": 0.5, "forearms_apart_cm": 24.6, "arms_skin_apart_cm": 19.3, "arm_in_her_cm": 0.8, "elbow": [91, 28], "knee": [38, 49], "wrist_past_deg": 0.0, "lowest_cm": -0.2, "foot_r": [-0.116, 0.129, 0.134], "ball_l": [0.112, 0.037, -0.257]},
+  {"t": 0.533, "forearms_apart_cm": 27.6, "arms_skin_apart_cm": 22.6, "arm_in_her_cm": 1.5, "elbow": [85, 31], "knee": [37, 48], "wrist_past_deg": 0.0, "lowest_cm": -0.2, "foot_r": [-0.116, 0.129, 0.134], "ball_l": [0.112, 0.037, -0.257]},
+  {"t": 0.567, "forearms_apart_cm": 31.0, "arms_skin_apart_cm": 26.4, "arm_in_her_cm": 1.7, "elbow": [80, 34], "knee": [37, 47], "wrist_past_deg": 0.0, "lowest_cm": -0.2, "foot_r": [-0.116, 0.129, 0.134], "ball_l": [0.112, 0.037, -0.257]},
+  {"t": 0.6, "forearms_apart_cm": 34.4, "arms_skin_apart_cm": 30.0, "arm_in_her_cm": 1.8, "elbow": [76, 39], "knee": [36, 46], "wrist_past_deg": 0.0, "lowest_cm": -0.2, "foot_r": [-0.116, 0.129, 0.134], "ball_l": [0.112, 0.037, -0.257]},
+  {"t": 0.633, "forearms_apart_cm": 38.0, "arms_skin_apart_cm": 33.4, "arm_in_her_cm": 1.7, "elbow": [72, 43], "knee": [35, 45], "wrist_past_deg": 0.0, "lowest_cm": -0.2, "foot_r": [-0.116, 0.129, 0.134], "ball_l": [0.112, 0.037, -0.257]},
+  {"t": 0.667, "forearms_apart_cm": 41.7, "arms_skin_apart_cm": 37.0, "arm_in_her_cm": 1.7, "elbow": [68, 48], "knee": [35, 44], "wrist_past_deg": 0.0, "lowest_cm": -0.2, "foot_r": [-0.116, 0.129, 0.134], "ball_l": [0.112, 0.037, -0.257]},
+  {"t": 0.7, "forearms_apart_cm": 45.3, "arms_skin_apart_cm": 40.6, "arm_in_her_cm": 1.6, "elbow": [65, 52], "knee": [35, 44], "wrist_past_deg": 0.0, "lowest_cm": -0.2, "foot_r": [-0.116, 0.129, 0.134], "ball_l": [0.112, 0.037, -0.257]},
+  {"t": 0.733, "forearms_apart_cm": 48.0, "arms_skin_apart_cm": 43.3, "arm_in_her_cm": 1.3, "elbow": [63, 55], "knee": [35, 43], "wrist_past_deg": 0.0, "lowest_cm": -0.2, "foot_r": [-0.116, 0.129, 0.134], "ball_l": [0.112, 0.037, -0.257]},
+  {"t": 0.767, "forearms_apart_cm": 50.0, "arms_skin_apart_cm": 45.4, "arm_in_her_cm": 1.3, "elbow": [61, 62], "knee": [35, 43], "wrist_past_deg": 0.0, "lowest_cm": -0.2, "foot_r": [-0.116, 0.129, 0.134], "ball_l": [0.112, 0.037, -0.257]},
+  {"t": 0.8, "forearms_apart_cm": 51.8, "arms_skin_apart_cm": 46.9, "arm_in_her_cm": 0.9, "elbow": [61, 68], "knee": [36, 44], "wrist_past_deg": 0.0, "lowest_cm": -0.2, "foot_r": [-0.116, 0.129, 0.134], "ball_l": [0.112, 0.037, -0.257]},
+  {"t": 0.833, "forearms_apart_cm": 53.3, "arms_skin_apart_cm": 48.4, "arm_in_her_cm": 0.6, "elbow": [62, 71], "knee": [37, 45], "wrist_past_deg": 0.0, "lowest_cm": -0.2, "foot_r": [-0.116, 0.129, 0.134], "ball_l": [0.112, 0.037, -0.257]},
+  {"t": 0.867, "forearms_apart_cm": 53.8, "arms_skin_apart_cm": 48.8, "arm_in_her_cm": 0.3, "elbow": [62, 74], "knee": [38, 46], "wrist_past_deg": 0.0, "lowest_cm": -0.2, "foot_r": [-0.116, 0.129, 0.134], "ball_l": [0.112, 0.037, -0.257]},
+  {"t": 0.9, "forearms_apart_cm": 53.1, "arms_skin_apart_cm": 47.7, "arm_in_her_cm": 0.1, "elbow": [61, 84], "knee": [40, 48], "wrist_past_deg": 0.0, "lowest_cm": -0.2, "foot_r": [-0.116, 0.129, 0.134], "ball_l": [0.112, 0.037, -0.257]},
+  {"t": 0.933, "forearms_apart_cm": 51.6, "arms_skin_apart_cm": 45.9, "arm_in_her_cm": 0.0, "elbow": [58, 95], "knee": [41, 49], "wrist_past_deg": 0.0, "lowest_cm": -0.2, "foot_r": [-0.116, 0.129, 0.134], "ball_l": [0.112, 0.037, -0.257]},
+  {"t": 0.967, "forearms_apart_cm": 49.5, "arms_skin_apart_cm": 43.3, "arm_in_her_cm": 0.0, "elbow": [56, 104], "knee": [41, 50], "wrist_past_deg": 0.0, "lowest_cm": -0.2, "foot_r": [-0.116, 0.129, 0.134], "ball_l": [0.112, 0.037, -0.257]},
+  {"t": 1.0, "forearms_apart_cm": 47.4, "arms_skin_apart_cm": 40.9, "arm_in_her_cm": 0.0, "elbow": [56, 112], "knee": [42, 50], "wrist_past_deg": 0.0, "lowest_cm": -0.2, "foot_r": [-0.116, 0.129, 0.134], "ball_l": [0.112, 0.037, -0.257]},
+  {"t": 1.033, "forearms_apart_cm": 46.2, "arms_skin_apart_cm": 39.7, "arm_in_her_cm": 0.0, "elbow": [54, 118], "knee": [41, 51], "wrist_past_deg": 0.0, "lowest_cm": -0.2, "foot_r": [-0.116, 0.129, 0.134], "ball_l": [0.112, 0.037, -0.257]},
+  {"t": 1.067, "forearms_apart_cm": 44.0, "arms_skin_apart_cm": 37.4, "arm_in_her_cm": 0.0, "elbow": [50, 124], "knee": [41, 52], "wrist_past_deg": 0.0, "lowest_cm": -0.2, "foot_r": [-0.116, 0.129, 0.134], "ball_l": [0.112, 0.037, -0.257]},
+  {"t": 1.1, "forearms_apart_cm": 40.5, "arms_skin_apart_cm": 32.4, "arm_in_her_cm": 0.0, "elbow": [44, 127], "knee": [40, 53], "wrist_past_deg": 0.0, "lowest_cm": -0.2, "foot_r": [-0.116, 0.129, 0.134], "ball_l": [0.112, 0.037, -0.257]},
+  {"t": 1.133, "forearms_apart_cm": 35.9, "arms_skin_apart_cm": 27.2, "arm_in_her_cm": 0.0, "elbow": [37, 128], "knee": [39, 54], "wrist_past_deg": 0.0, "lowest_cm": -0.2, "foot_r": [-0.116, 0.129, 0.134], "ball_l": [0.112, 0.037, -0.257]},
+  {"t": 1.167, "forearms_apart_cm": 31.4, "arms_skin_apart_cm": 22.5, "arm_in_her_cm": 0.0, "elbow": [33, 127], "knee": [39, 54], "wrist_past_deg": 0.0, "lowest_cm": -0.2, "foot_r": [-0.116, 0.129, 0.134], "ball_l": [0.112, 0.037, -0.257]},
+  {"t": 1.2, "forearms_apart_cm": 27.4, "arms_skin_apart_cm": 19.0, "arm_in_her_cm": 1.3, "elbow": [29, 125], "knee": [38, 55], "wrist_past_deg": 0.0, "lowest_cm": -0.2, "foot_r": [-0.116, 0.129, 0.134], "ball_l": [0.112, 0.037, -0.257]},
+  {"t": 1.233, "forearms_apart_cm": 24.7, "arms_skin_apart_cm": 17.5, "arm_in_her_cm": 1.0, "elbow": [27, 124], "knee": [38, 55], "wrist_past_deg": 0.0, "lowest_cm": -0.2, "foot_r": [-0.116, 0.129, 0.134], "ball_l": [0.112, 0.037, -0.257]},
+  {"t": 1.267, "forearms_apart_cm": 24.1, "arms_skin_apart_cm": 18.3, "arm_in_her_cm": 0.7, "elbow": [28, 122], "knee": [38, 55], "wrist_past_deg": 0.0, "lowest_cm": -0.2, "foot_r": [-0.116, 0.129, 0.134], "ball_l": [0.112, 0.037, -0.257]},
+  {"t": 1.3, "forearms_apart_cm": 25.5, "arms_skin_apart_cm": 20.5, "arm_in_her_cm": 0.4, "elbow": [31, 119], "knee": [39, 54], "wrist_past_deg": 0.0, "lowest_cm": -0.2, "foot_r": [-0.116, 0.129, 0.134], "ball_l": [0.112, 0.037, -0.257]},
+  {"t": 1.333, "forearms_apart_cm": 27.9, "arms_skin_apart_cm": 22.3, "arm_in_her_cm": 0.0, "elbow": [37, 115], "knee": [39, 54], "wrist_past_deg": 0.0, "lowest_cm": -0.2, "foot_r": [-0.116, 0.129, 0.134], "ball_l": [0.112, 0.037, -0.257]},
+  {"t": 1.367, "forearms_apart_cm": 30.7, "arms_skin_apart_cm": 24.9, "arm_in_her_cm": 0.1, "elbow": [44, 111], "knee": [40, 53], "wrist_past_deg": 0.0, "lowest_cm": -0.2, "foot_r": [-0.116, 0.129, 0.134], "ball_l": [0.112, 0.037, -0.257]},
+  {"t": 1.4, "forearms_apart_cm": 33.9, "arms_skin_apart_cm": 28.1, "arm_in_her_cm": 0.0, "elbow": [49, 106], "knee": [40, 52], "wrist_past_deg": 0.0, "lowest_cm": -0.2, "foot_r": [-0.116, 0.129, 0.134], "ball_l": [0.112, 0.037, -0.257]},
+  {"t": 1.433, "forearms_apart_cm": 37.3, "arms_skin_apart_cm": 31.7, "arm_in_her_cm": 0.0, "elbow": [54, 102], "knee": [41, 52], "wrist_past_deg": 0.0, "lowest_cm": -0.2, "foot_r": [-0.116, 0.129, 0.134], "ball_l": [0.112, 0.037, -0.257]},
+  {"t": 1.467, "forearms_apart_cm": 40.2, "arms_skin_apart_cm": 34.4, "arm_in_her_cm": 0.0, "elbow": [63, 98], "knee": [42, 51], "wrist_past_deg": 0.0, "lowest_cm": -0.2, "foot_r": [-0.116, 0.129, 0.134], "ball_l": [0.112, 0.037, -0.257]},
+  {"t": 1.5, "forearms_apart_cm": 43.2, "arms_skin_apart_cm": 36.9, "arm_in_her_cm": 0.0, "elbow": [75, 93], "knee": [42, 50], "wrist_past_deg": 0.0, "lowest_cm": -0.2, "foot_r": [-0.116, 0.129, 0.134], "ball_l": [0.112, 0.037, -0.257]},
+  {"t": 1.533, "forearms_apart_cm": 46.8, "arms_skin_apart_cm": 40.1, "arm_in_her_cm": 0.0, "elbow": [86, 87], "knee": [43, 49], "wrist_past_deg": 0.0, "lowest_cm": -0.1, "foot_r": [-0.116, 0.129, 0.134], "ball_l": [0.112, 0.037, -0.257]},
+  {"t": 1.567, "forearms_apart_cm": 50.1, "arms_skin_apart_cm": 43.0, "arm_in_her_cm": 0.0, "elbow": [95, 79], "knee": [43, 48], "wrist_past_deg": 0.0, "lowest_cm": -0.1, "foot_r": [-0.116, 0.129, 0.134], "ball_l": [0.112, 0.037, -0.257]},
+  {"t": 1.6, "forearms_apart_cm": 51.8, "arms_skin_apart_cm": 44.7, "arm_in_her_cm": 0.0, "elbow": [106, 70], "knee": [43, 48], "wrist_past_deg": 0.0, "lowest_cm": -0.1, "foot_r": [-0.116, 0.129, 0.134], "ball_l": [0.112, 0.037, -0.257]},
+  {"t": 1.633, "forearms_apart_cm": 51.2, "arms_skin_apart_cm": 45.0, "arm_in_her_cm": 0.0, "elbow": [118, 63], "knee": [43, 47], "wrist_past_deg": 0.0, "lowest_cm": -0.1, "foot_r": [-0.116, 0.129, 0.134], "ball_l": [0.112, 0.037, -0.257]},
+  {"t": 1.667, "forearms_apart_cm": 47.1, "arms_skin_apart_cm": 40.4, "arm_in_her_cm": 0.0, "elbow": [125, 56], "knee": [43, 47], "wrist_past_deg": 0.0, "lowest_cm": -0.1, "foot_r": [-0.116, 0.129, 0.134], "ball_l": [0.112, 0.037, -0.257]},
+  {"t": 1.7, "forearms_apart_cm": 40.3, "arms_skin_apart_cm": 33.5, "arm_in_her_cm": 0.0, "elbow": [125, 51], "knee": [42, 48], "wrist_past_deg": 0.0, "lowest_cm": -0.2, "foot_r": [-0.116, 0.129, 0.134], "ball_l": [0.112, 0.037, -0.257]},
+  {"t": 1.733, "forearms_apart_cm": 35.4, "arms_skin_apart_cm": 28.6, "arm_in_her_cm": 0.0, "elbow": [120, 48], "knee": [41, 48], "wrist_past_deg": 0.0, "lowest_cm": -0.2, "foot_r": [-0.116, 0.129, 0.134], "ball_l": [0.112, 0.037, -0.257]},
+  {"t": 1.767, "forearms_apart_cm": 32.4, "arms_skin_apart_cm": 25.5, "arm_in_her_cm": 0.0, "elbow": [118, 42], "knee": [40, 49], "wrist_past_deg": 0.0, "lowest_cm": -0.2, "foot_r": [-0.116, 0.129, 0.134], "ball_l": [0.112, 0.037, -0.257]},
+  {"t": 1.8, "forearms_apart_cm": 29.3, "arms_skin_apart_cm": 21.4, "arm_in_her_cm": 0.3, "elbow": [119, 34], "knee": [39, 49], "wrist_past_deg": 0.0, "lowest_cm": -0.2, "foot_r": [-0.116, 0.129, 0.134], "ball_l": [0.112, 0.037, -0.257]},
+  {"t": 1.833, "forearms_apart_cm": 25.8, "arms_skin_apart_cm": 18.4, "arm_in_her_cm": 0.7, "elbow": [120, 31], "knee": [38, 49], "wrist_past_deg": 0.0, "lowest_cm": -0.2, "foot_r": [-0.116, 0.129, 0.134], "ball_l": [0.112, 0.037, -0.257]},
+  {"t": 1.867, "forearms_apart_cm": 23.5, "arms_skin_apart_cm": 17.8, "arm_in_her_cm": 1.5, "elbow": [119, 31], "knee": [38, 49], "wrist_past_deg": 0.0, "lowest_cm": -0.2, "foot_r": [-0.116, 0.129, 0.134], "ball_l": [0.112, 0.037, -0.257]},
+  {"t": 1.9, "forearms_apart_cm": 23.1, "arms_skin_apart_cm": 19.5, "arm_in_her_cm": 0.8, "elbow": [114, 28], "knee": [37, 48], "wrist_past_deg": 0.0, "lowest_cm": -0.2, "foot_r": [-0.116, 0.129, 0.134], "ball_l": [0.112, 0.037, -0.257]},
+  {"t": 1.933, "forearms_apart_cm": 24.9, "arms_skin_apart_cm": 20.2, "arm_in_her_cm": 0.3, "elbow": [106, 33], "knee": [36, 46], "wrist_past_deg": 0.0, "lowest_cm": -0.2, "foot_r": [-0.116, 0.129, 0.134], "ball_l": [0.112, 0.037, -0.257]},
+  {"t": 1.967, "forearms_apart_cm": 28.2, "arms_skin_apart_cm": 23.0, "arm_in_her_cm": 0.1, "elbow": [97, 41], "knee": [36, 45], "wrist_past_deg": 0.0, "lowest_cm": -0.2, "foot_r": [-0.116, 0.129, 0.134], "ball_l": [0.112, 0.037, -0.257]},
+  {"t": 2.0, "forearms_apart_cm": 32.7, "arms_skin_apart_cm": 27.8, "arm_in_her_cm": 0.2, "elbow": [88, 46], "knee": [35, 44], "wrist_past_deg": 0.0, "lowest_cm": -0.2, "foot_r": [-0.116, 0.129, 0.134], "ball_l": [0.112, 0.037, -0.257]},
+  {"t": 2.033, "forearms_apart_cm": 37.8, "arms_skin_apart_cm": 33.2, "arm_in_her_cm": 0.2, "elbow": [81, 48], "knee": [35, 43], "wrist_past_deg": 0.0, "lowest_cm": -0.2, "foot_r": [-0.116, 0.129, 0.134], "ball_l": [0.112, 0.037, -0.257]},
+  {"t": 2.067, "forearms_apart_cm": 43.2, "arms_skin_apart_cm": 38.5, "arm_in_her_cm": 0.4, "elbow": [74, 51], "knee": [35, 43], "wrist_past_deg": 0.0, "lowest_cm": -0.2, "foot_r": [-0.116, 0.129, 0.134], "ball_l": [0.112, 0.037, -0.257]},
+  {"t": 2.1, "forearms_apart_cm": 48.3, "arms_skin_apart_cm": 43.2, "arm_in_her_cm": 0.4, "elbow": [68, 58], "knee": [35, 42], "wrist_past_deg": 0.0, "lowest_cm": -0.1, "foot_r": [-0.116, 0.129, 0.134], "ball_l": [0.112, 0.037, -0.257]},
+  {"t": 2.133, "forearms_apart_cm": 52.1, "arms_skin_apart_cm": 47.0, "arm_in_her_cm": 0.3, "elbow": [64, 63], "knee": [35, 42], "wrist_past_deg": 0.0, "lowest_cm": -0.1, "foot_r": [-0.116, 0.129, 0.134], "ball_l": [0.112, 0.037, -0.257]},
+  {"t": 2.167, "forearms_apart_cm": 53.6, "arms_skin_apart_cm": 48.7, "arm_in_her_cm": 0.2, "elbow": [62, 67], "knee": [35, 43], "wrist_past_deg": 0.0, "lowest_cm": -0.1, "foot_r": [-0.116, 0.129, 0.134], "ball_l": [0.112, 0.037, -0.257]},
+  {"t": 2.2, "forearms_apart_cm": 53.3, "arms_skin_apart_cm": 48.2, "arm_in_her_cm": 0.0, "elbow": [61, 76], "knee": [35, 43], "wrist_past_deg": 0.0, "lowest_cm": -0.1, "foot_r": [-0.116, 0.129, 0.134], "ball_l": [0.112, 0.037, -0.257]},
+  {"t": 2.233, "forearms_apart_cm": 52.1, "arms_skin_apart_cm": 46.7, "arm_in_her_cm": 0.0, "elbow": [58, 89], "knee": [35, 44], "wrist_past_deg": 0.0, "lowest_cm": -0.1, "foot_r": [-0.116, 0.129, 0.134], "ball_l": [0.112, 0.037, -0.257]},
+  {"t": 2.267, "forearms_apart_cm": 50.3, "arms_skin_apart_cm": 44.5, "arm_in_her_cm": 0.0, "elbow": [55, 101], "knee": [36, 45], "wrist_past_deg": 0.0, "lowest_cm": -0.1, "foot_r": [-0.116, 0.129, 0.134], "ball_l": [0.112, 0.037, -0.257]},
+  {"t": 2.3, "forearms_apart_cm": 47.8, "arms_skin_apart_cm": 41.7, "arm_in_her_cm": 0.0, "elbow": [53, 111], "knee": [36, 46], "wrist_past_deg": 0.0, "lowest_cm": -0.1, "foot_r": [-0.116, 0.129, 0.134], "ball_l": [0.112, 0.037, -0.257]},
+  {"t": 2.333, "forearms_apart_cm": 45.6, "arms_skin_apart_cm": 39.6, "arm_in_her_cm": 0.0, "elbow": [51, 119], "knee": [36, 48], "wrist_past_deg": 0.0, "lowest_cm": -0.2, "foot_r": [-0.116, 0.129, 0.134], "ball_l": [0.112, 0.037, -0.257]},
+  {"t": 2.367, "forearms_apart_cm": 42.7, "arms_skin_apart_cm": 35.2, "arm_in_her_cm": 0.0, "elbow": [47, 125], "knee": [37, 50], "wrist_past_deg": 0.0, "lowest_cm": -0.2, "foot_r": [-0.116, 0.129, 0.134], "ball_l": [0.112, 0.037, -0.257]},
+  {"t": 2.4, "forearms_apart_cm": 38.7, "arms_skin_apart_cm": 29.9, "arm_in_her_cm": 0.0, "elbow": [40, 128], "knee": [37, 52], "wrist_past_deg": 0.0, "lowest_cm": -0.2, "foot_r": [-0.116, 0.129, 0.134], "ball_l": [0.112, 0.037, -0.257]},
+  {"t": 2.433, "forearms_apart_cm": 33.8, "arms_skin_apart_cm": 24.9, "arm_in_her_cm": 1.6, "elbow": [34, 128], "knee": [38, 53], "wrist_past_deg": 0.0, "lowest_cm": -0.2, "foot_r": [-0.116, 0.129, 0.134], "ball_l": [0.112, 0.037, -0.257]},
+  {"t": 2.467, "forearms_apart_cm": 29.0, "arms_skin_apart_cm": 20.4, "arm_in_her_cm": 1.6, "elbow": [30, 126], "knee": [38, 54], "wrist_past_deg": 0.0, "lowest_cm": -0.2, "foot_r": [-0.116, 0.129, 0.134], "ball_l": [0.112, 0.037, -0.257]},
+  {"t": 2.5, "forearms_apart_cm": 25.7, "arms_skin_apart_cm": 17.9, "arm_in_her_cm": 1.3, "elbow": [28, 125], "knee": [38, 55], "wrist_past_deg": 0.0, "lowest_cm": -0.2, "foot_r": [-0.116, 0.129, 0.134], "ball_l": [0.112, 0.037, -0.257]},
+  {"t": 2.533, "forearms_apart_cm": 24.4, "arms_skin_apart_cm": 18.2, "arm_in_her_cm": 1.1, "elbow": [28, 123], "knee": [39, 55], "wrist_past_deg": 0.0, "lowest_cm": -0.2, "foot_r": [-0.116, 0.129, 0.134], "ball_l": [0.112, 0.037, -0.257]},
+  {"t": 2.567, "forearms_apart_cm": 24.8, "arms_skin_apart_cm": 19.5, "arm_in_her_cm": 0.7, "elbow": [29, 121], "knee": [39, 55], "wrist_past_deg": 0.0, "lowest_cm": -0.2, "foot_r": [-0.116, 0.129, 0.134], "ball_l": [0.112, 0.037, -0.257]},
+  {"t": 2.6, "forearms_apart_cm": 26.4, "arms_skin_apart_cm": 21.0, "arm_in_her_cm": 0.4, "elbow": [32, 117], "knee": [39, 55], "wrist_past_deg": 0.0, "lowest_cm": -0.2, "foot_r": [-0.116, 0.129, 0.134], "ball_l": [0.112, 0.037, -0.257]},
+  {"t": 2.633, "forearms_apart_cm": 28.6, "arms_skin_apart_cm": 22.8, "arm_in_her_cm": 0.5, "elbow": [35, 114], "knee": [40, 55], "wrist_past_deg": 0.0, "lowest_cm": -0.2, "foot_r": [-0.116, 0.129, 0.134], "ball_l": [0.112, 0.037, -0.257]},
+  {"t": 2.667, "forearms_apart_cm": 31.0, "arms_skin_apart_cm": 25.1, "arm_in_her_cm": 0.0, "elbow": [40, 110], "knee": [40, 54], "wrist_past_deg": 0.0, "lowest_cm": -0.2, "foot_r": [-0.116, 0.129, 0.134], "ball_l": [0.112, 0.037, -0.257]},
+  {"t": 2.7, "forearms_apart_cm": 33.4, "arms_skin_apart_cm": 27.5, "arm_in_her_cm": 0.0, "elbow": [45, 106], "knee": [41, 54], "wrist_past_deg": 0.0, "lowest_cm": -0.2, "foot_r": [-0.116, 0.129, 0.134], "ball_l": [0.112, 0.037, -0.257]},
+  {"t": 2.733, "forearms_apart_cm": 35.7, "arms_skin_apart_cm": 29.9, "arm_in_her_cm": 0.0, "elbow": [51, 103], "knee": [41, 54], "wrist_past_deg": 0.0, "lowest_cm": -0.2, "foot_r": [-0.116, 0.129, 0.134], "ball_l": [0.112, 0.037, -0.257]},
+  {"t": 2.767, "forearms_apart_cm": 37.7, "arms_skin_apart_cm": 31.9, "arm_in_her_cm": 0.0, "elbow": [58, 99], "knee": [41, 53], "wrist_past_deg": 0.0, "lowest_cm": -0.2, "foot_r": [-0.116, 0.129, 0.134], "ball_l": [0.112, 0.037, -0.257]},
+  {"t": 2.8, "forearms_apart_cm": 39.8, "arms_skin_apart_cm": 33.7, "arm_in_her_cm": 0.0, "elbow": [65, 95], "knee": [42, 53], "wrist_past_deg": 0.0, "lowest_cm": -0.2, "foot_r": [-0.116, 0.129, 0.134], "ball_l": [0.112, 0.037, -0.257]},
+  {"t": 2.833, "forearms_apart_cm": 42.7, "arms_skin_apart_cm": 36.1, "arm_in_her_cm": 0.0, "elbow": [72, 91], "knee": [42, 52], "wrist_past_deg": 0.0, "lowest_cm": -0.2, "foot_r": [-0.116, 0.129, 0.134], "ball_l": [0.112, 0.037, -0.257]},
+  {"t": 2.867, "forearms_apart_cm": 46.5, "arms_skin_apart_cm": 39.6, "arm_in_her_cm": 0.0, "elbow": [78, 86], "knee": [43, 52], "wrist_past_deg": 0.0, "lowest_cm": -0.2, "foot_r": [-0.116, 0.129, 0.134], "ball_l": [0.112, 0.037, -0.257]},
+  {"t": 2.9, "forearms_apart_cm": 50.8, "arms_skin_apart_cm": 43.5, "arm_in_her_cm": 0.0, "elbow": [90, 79], "knee": [43, 51], "wrist_past_deg": 0.0, "lowest_cm": -0.2, "foot_r": [-0.116, 0.129, 0.134], "ball_l": [0.112, 0.037, -0.257]},
+  {"t": 2.933, "forearms_apart_cm": 53.1, "arms_skin_apart_cm": 46.3, "arm_in_her_cm": 0.0, "elbow": [100, 73], "knee": [43, 51], "wrist_past_deg": 0.0, "lowest_cm": -0.2, "foot_r": [-0.116, 0.129, 0.134], "ball_l": [0.112, 0.037, -0.257]},
+  {"t": 2.967, "forearms_apart_cm": 53.8, "arms_skin_apart_cm": 47.4, "arm_in_her_cm": 0.0, "elbow": [104, 70], "knee": [43, 51], "wrist_past_deg": 0.0, "lowest_cm": -0.2, "foot_r": [-0.116, 0.129, 0.134], "ball_l": [0.112, 0.037, -0.257]},
+  {"t": 3.0, "forearms_apart_cm": 53.9, "arms_skin_apart_cm": 47.5, "arm_in_her_cm": 0.0, "elbow": [105, 70], "knee": [43, 51], "wrist_past_deg": 0.0, "lowest_cm": -0.2, "foot_r": [-0.116, 0.129, 0.134], "ball_l": [0.112, 0.037, -0.257]}
+ ]
+}
