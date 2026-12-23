@@ -1306,6 +1306,7 @@ private:
 	float HoldTurned[2] = { 0.f, 0.f };
 	bool bHoldWas[2] = { false, false };
 	bool bCordShown = false;
+	double ArtClipUntil = 0.;          // (an art of hers plays a stab without an attack: held to its blow, though she walks)
 	int32 CordVerts = 0, CordsShown = 0, ClipsLetGo = 0;
 	/** per weapon (2 x its index, + 1 the off hand): its meshes carried on her while it is not drawn */
 	UPROPERTY(Transient) TArray<TObjectPtr<UStaticMeshComponent>> HolsterComps;

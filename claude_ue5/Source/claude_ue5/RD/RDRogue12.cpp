@@ -437,8 +437,10 @@ void URDCombatComponent::PlayArtClip(FName Which)
 	for (const FRDWeaponDef& W : Generator->Weapons)
 	{
 		if (W.bScroll || (bBolt ? !(W.bSpell && W.BoltMesh) : W.bSpell) || W.Attacks.Num() == 0 || !W.Attacks[0]) continue;
-		AI->PlaySlotAnimationAsDynamicMontage(W.Attacks[0], FName(TEXT("DefaultSlot")), 0.08f, 0.16f, 1.25f, 1, -1.f,
-			W.AttackStarts.Num() > 0 ? W.AttackStarts[0] : 0.f);          // (982: from where her blow begins, not the stab's still stance before it)
+		// (982: from where her blow begins, not the stab's still stance before it; and not let go before the blow is done)
+		const float From = W.AttackStarts.Num() > 0 ? W.AttackStarts[0] : 0.f, To = W.AttackEnds.Num() > 0 && W.AttackEnds[0] > From ? W.AttackEnds[0] : W.Attacks[0]->GetPlayLength();
+		AI->PlaySlotAnimationAsDynamicMontage(W.Attacks[0], FName(TEXT("DefaultSlot")), 0.08f, 0.16f, 1.25f, 1, -1.f, From);
+		if (GetWorld()) ArtClipUntil = GetWorld()->GetTimeSeconds() + FMath::Max(0.f, To - From) / 1.25f;
 		return;
 	}
 }

@@ -13818,10 +13818,11 @@ def step_hold982():
     - the Longbow and the Viking bow (the Warrior's, the Warlock's, the Rogue's): the bow's clip with its drawn string (the bow without its
       own meanwhile), the bow itself again after;
     - the Warrior's two shaman staffs: the staffs' own two-handed clips;
+    - the Rogue's arts that play her stab: used walking and standing it is played to its blow, a crossbow in her hand is not turned (-opt "hero=Rogue;part=arts" that alone);
     - the Martial Artist's three kicks where she has them (martial_arts): the hit lands on a dummy 2 m ahead;
     - pictures at the blows from her side and three-quarters ahead (time held): mw_<TAG>_hold982_<hero>_<what>_side / _ahead.
     Put back in a finally: rd.ClipHold 1, the time dilation 1, quiet off"""
-    res = {"heroes": {}}; only = str(OPT982.get("hero", "")).split("+") if OPT982.get("hero") else None
+    res = {"heroes": {}}; arts = OPT982.get("part") == "arts"; only = str(OPT982.get("hero", "")).split("+") if OPT982.get("hero") else None
     frames = json.load(open(os.path.join(SA, "random_dungeon_magic5", "weapon_frames.json"), encoding="utf-8"))["weapons"]
     by_mesh = {v["mesh"]: v for v in frames.values()}
     fixdir = os.path.normpath(os.path.join(SA, "..", "..", "renders", "HeroViewer", "blender_fix"))
@@ -13870,7 +13871,7 @@ def step_hold982():
             items = {str(i.name): i for i in g.get_editor_property("items")}
             def fit_of(test): return next((n for n, i in items.items() for f in i.weapon_fits if str(f.hero) == hero and test(f.weapon)), None)
             def widx(test): return next((k for k, d in enumerate(g.get_editor_property("weapons")) if test(d)), -1)
-            if hero in ("MartialArtist", "Rogue"):
+            if hero in ("MartialArtist", "Rogue") and not arts:
                 stab = lambda d: "_Stab" in names(d)[0] if names(d) else False
                 wi = widx(stab)
                 if wi < 0:
@@ -13913,7 +13914,31 @@ def step_hold982():
                     if S["let_go"] < 1 or S["still_playing_after_walk"]: fails.append("the clip not let go when she walks")
                     ht = [float(x) for x in wd.hit_times]
                     for k in range(6): S.setdefault("pictures", []).append((yield from swing(c, wi, None, lambda i: ht[i] - 0.02 if 0 <= i < 6 else None, f"{hero}_stab", 9.0))["pictured"]); yield from rwait(0.3)
-            if hero != "MartialArtist":
+            if hero == "Rogue":
+                # (an art of hers plays her first stab without an attack: used while she walks it is played to its blow all the same, and
+                # with the crossbow drawn the crossbow is not turned (PR #329's review))
+                A = H["arts"] = {}; ai = G["pawn"].get_editor_property("mesh").get_anim_instance(); K_ = widx(lambda d: d.spell and bool(d.bolt_mesh)); D_ = widx(lambda d: not d.spell and not d.scroll)
+                d_ = g.get_editor_property("weapons")[D_]; blow = (float(d_.attack_ends[0]) - float(d_.attack_starts[0])) / 1.25; A["blow_s"] = round(blow, 3)
+                for nm in ("Caltrops", "Hamstring", "AcidFlask"): c.set_secondary_rank(nm, 1, "None")
+                for what, w_, walk, art in (("walking", D_, True, "Caltrops"), ("standing", D_, False, "Hamstring"), ("crossbow", K_, False, "AcidFlask")):          # (an art each: their cooldowns)
+                    if w_ < 0: fails.append(f"arts: no weapon for {what}"); continue
+                    put(V(ctr.x, ctr.y, ctr.z), 0.0); c.select_weapon(w_); yield from wait(1.8); m = spawn_dummy(ahead(230 if walk else 110)); yield from wait(0.3); c.set_dex_energy(c.get_max_dex_energy())
+                    t0 = GS.get_time_seconds(G["w"])
+                    while walk and GS.get_time_seconds(G["w"]) - t0 < 0.35: G["pawn"].add_movement_input(V(1, 0, 0), 1.0, True); yield
+                    r = A[what] = {"used": bool(c.use_secondary(art)), "says": str(c.message), "speed": 0.0, "played_s": 0.0, "turn_r": 0.0}; t0 = GS.get_time_seconds(G["w"])
+                    while GS.get_time_seconds(G["w"]) - t0 < blow + 0.1:
+                        if walk: G["pawn"].add_movement_input(V(0, 1, 0), 1.0, True)
+                        yield
+                        t = GS.get_time_seconds(G["w"]) - t0; r["turn_r"] = max(r["turn_r"], float(line(c)["turn_r"]))
+                        if t < blow - 0.05:
+                            if ai.get_current_active_montage(): r["played_s"] = round(t, 3)
+                            r["speed"] = max(r["speed"], round(G["pawn"].get_velocity().length(), 0))
+                    drop([m])
+                    if not r["used"] or r["played_s"] < 0.75 * blow: fails.append(f"arts {what}: her stab not played to its blow")
+                    if walk and r["speed"] < 100: fails.append("arts: she did not walk")
+                    if what == "crossbow" and r["turn_r"] > 0.0: fails.append("arts: the crossbow turned in her hand")
+                    yield from wait(4.0)
+            if hero != "MartialArtist" and not arts:
                 for mesh in ("SM_Bow", "SM_WeaponBow_01a"):
                     bow = lambda d: bool(d.mesh) and d.mesh.get_name() == mesh and any("W5_Bow" in x for x in names(d))
                     n_ = fit_of(bow); B = H.setdefault("bows", {}).setdefault(mesh, {"item": n_})

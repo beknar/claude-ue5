@@ -1,0 +1,47 @@
+{
+ "tag": "h30i",
+ "plan": [
+  "hold982"
+ ],
+ "level": "mistward_castle",
+ "steps": [
+  {
+   "step": "hold982",
+   "ok": true,
+   "heroes": {
+    "Rogue": {
+     "failed": [],
+     "arts": {
+      "blow_s": 0.56,
+      "walking": {
+       "used": true,
+       "says": "Caltrops",
+       "speed": 377.0,
+       "played_s": 0.494,
+       "turn_r": 1.0
+      },
+      "standing": {
+       "used": true,
+       "says": "Hamstring",
+       "speed": 0.0,
+       "played_s": 0.485,
+       "turn_r": 1.0
+      },
+      "crossbow": {
+       "used": true,
+       "says": "Acid Flask",
+       "speed": 0.0,
+       "played_s": 0.495,
+       "turn_r": 0.0
+      }
+     }
+    }
+   },
+   "failed": []
+  }
+ ],
+ "windows_hidden": "Message Log",
+ "error": null,
+ "saves_put_back": 0,
+ "windows_shown_again": 1
+}

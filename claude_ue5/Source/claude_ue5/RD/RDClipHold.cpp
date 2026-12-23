@@ -162,18 +162,21 @@ void URDCombatComponent::TickClipHold()
 	if (bOn && W && AI)
 	{
 		const FName Bones[2] = { W->HandBone, W->OffHandBone };
+		const double Now = GetWorld() ? GetWorld()->GetTimeSeconds() : 0.;
 		for (FAnimMontageInstance* I : AI->MontageInstances)
 		{
-			const URDClipHold* H = RDCHHoldOf(RDCHClipOf(I));
+			UAnimSequenceBase* Clip = RDCHClipOf(I);
+			const URDClipHold* H = RDCHHoldOf(Clip);
 			if (!H) continue;
 			const float Weight = I->GetWeight();
-			if (H->bLetGoWhenWalking && AttackTime < 0.f && I->IsActive() && !I->IsStopped() && GetOwner() && GetOwner()->GetVelocity().SizeSquared2D() > FMath::Square(60.f))
+			if (H->bLetGoWhenWalking && AttackTime < 0.f && Now >= ArtClipUntil && I->IsActive() && !I->IsStopped() && GetOwner() && GetOwner()->GetVelocity().SizeSquared2D() > FMath::Square(60.f))
 			{
 				AI->Montage_Stop(0.2f, I->Montage);
 				++ClipsLetGo;
 			}
 			if (Weight <= 0.f) continue;
-			for (const FRDClipTurn& U : H->Turns)
+			// (an art's stab played with another weapon drawn: the crossbow stays in its own grip)
+			if (W->Attacks.Contains(Clip)) for (const FRDClipTurn& U : H->Turns)
 				for (int32 K = 0; K < 2; ++K)
 				{
 					if (U.Bone != Bones[K]) continue;
