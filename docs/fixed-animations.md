@@ -754,7 +754,7 @@ At 0.21 and 0.46 s, before (left) and after (right), from the front and from abo
 
 ## In the game
 
-Imported 2026-12-23 by `pipeline/unreal/982_hero_clips.py`, tested in play by `868 hold982`. A packaged game has them once it is cooked again.
+Imported 2026-12-23 by `pipeline/unreal/982_hero_clips.py`, tested in play by `868 hold982`. The Shipping package cooked that day (`builds\heroclips`) has them, all but the Warlock's Slash1 to 3, which no weapon on its levels uses.
 
 - **The clips** replace the old ones under their old names, so every weapon that used a clip plays the fixed one. Each keeps the frames it was solved at (60 to 120 a second). Four chi clips have keys that fit no whole frame rate; there a bone is up to 2 degrees off at its fastest moment.
 - **The stabs** are longer than the old ones, so the game plays the part round each blow. Stab3 has four blows, so a knife now has six attacks in turn. Their rate keeps her attacks a second, and so her damage, as before. The three replaced kicks are done the same way.

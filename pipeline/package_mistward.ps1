@@ -105,18 +105,19 @@ public static class RDWin {
     $ctest = Join-Path $env:TEMP "rd_package_console.txt"
     $wtest = Join-Path $env:TEMP "rd_package_wild.txt"
     $drep = Join-Path $env:TEMP "rd_package_display.txt"
-    # (the wild run saves, loads and may autosave: the packaged game's saves (Shipping's in LocalAppData, a Development
-    #  game's beside it) are kept and put back, so the player's own are as they were)
+    # (every run may autosave (a game started in Brokenspire does): the packaged game's saves (Shipping's in LocalAppData, a
+    #  Development game's beside it) are kept and put back round each run, so the player's own are as they were)
     $saveDirs = @((Join-Path $env:LOCALAPPDATA "claude_ue5\Saved\SaveGames"), (Join-Path $Out "Windows\claude_ue5\Saved\SaveGames"))
     $savesKept = Join-Path $env:TEMP "rd_package_saves_kept"; $savesTaken = $false
     $putSaves = {
         for ($i = 0; $i -lt $saveDirs.Count; $i++) {
             $k = Join-Path $savesKept "$i"
             if (Test-Path $saveDirs[$i]) { Remove-Item $saveDirs[$i] -Recurse -Force }
-            if (Test-Path $k) { Copy-Item $k $saveDirs[$i] -Recurse }
+            if (Test-Path $k) { Copy-Item $k $saveDirs[$i] -Recurse -ErrorAction Stop }
         }
-        # (put back: the kept folder goes, so that one found at the next run's start is always a stopped run's)
-        Remove-Item $savesKept -Recurse -Force
+        # (put back: the kept folder goes, so that one found at the next run's start is always a stopped run's; under another name
+        #  first: a run killed while it is removed must not leave a part of it to be put back as the whole)
+        Move-Item $savesKept "$savesKept.part" -ErrorAction Stop; Remove-Item "$savesKept.part" -Recurse -Force
     }
     # (the runs: the menu and the castle offscreen for 90 s each; then the castle in a window of its own with a display
     #  setting asked as the Escape menu's Apply sets it (-RDApplyDisplay: 1600 x 900, windowed), its window measured)
@@ -144,19 +145,19 @@ public static class RDWin {
 # (2026-11-22, the list of 2026-11-20's eighteenth phase: the wilds' runs (RD/RDList15q.cpp): her horse called, mounted and ridden 15 s
 # 3 km out ("horse|<metres>|<still mounted>"); the nearest village reached by the map's travel, its households standing ("village|<name>|
 # <people>"); the nearest broken tower, into its cave by its mouth as F takes her (the caves level's own mark))
-@{ name = "horse"; args = @("-RDStartHero=Warrior", "-RDTownGo=horse", "-RDMarkFile=$mark"); secs = 150; castle = $true; want = "horse|*|1|Warrior*"; minM = 20; saves = $true },
-@{ name = "village"; args = @("-RDStartHero=Warrior", "-RDTownGo=village", "-RDMarkFile=$mark"); secs = 150; castle = $true; want = "village|*|*|Warrior*"; saves = $true },
-@{ name = "cavetower"; args = @("-RDStartHero=Warrior", "-RDTownGo=cavetower", "-RDMarkFile=$mark"); secs = 180; castle = $true; map = "caves"; saves = $true },
+@{ name = "horse"; args = @("-RDStartHero=Warrior", "-RDTownGo=horse", "-RDMarkFile=$mark"); secs = 150; castle = $true; want = "horse|*|1|Warrior*"; minM = 20 },
+@{ name = "village"; args = @("-RDStartHero=Warrior", "-RDTownGo=village", "-RDMarkFile=$mark"); secs = 150; castle = $true; want = "village|*|*|Warrior*" },
+@{ name = "cavetower"; args = @("-RDStartHero=Warrior", "-RDTownGo=cavetower", "-RDMarkFile=$mark"); secs = 180; castle = $true; map = "caves" },
 # (the list of 2026-12-17's PR 26 (RD/RDPackage29.cpp): the list's biomes, -RDTownGo=biome:<name>: put down in it by rd.GoToBiome's way, 25 s
 #  to settle, the frames counted over 15 s of real time: "biome|<the biome where she stands>|<frames a second>|<seconds>")
-@{ name = "lava"; args = @("-RDStartHero=Warrior", "-RDTownGo=biome:volcanoes", "-RDMarkFile=$mark"); secs = 210; castle = $true; want = "biome|volcanoes|*"; saves = $true },
-@{ name = "marsh"; args = @("-RDStartHero=Warrior", "-RDTownGo=biome:marshes", "-RDMarkFile=$mark"); secs = 210; castle = $true; want = "biome|marshes|*"; saves = $true },
-@{ name = "peaks"; args = @("-RDStartHero=Warrior", "-RDTownGo=biome:peaks", "-RDMarkFile=$mark"); secs = 210; castle = $true; want = "biome|mountains and peaks|*"; saves = $true },
+@{ name = "lava"; args = @("-RDStartHero=Warrior", "-RDTownGo=biome:volcanoes", "-RDMarkFile=$mark"); secs = 210; castle = $true; want = "biome|volcanoes|*" },
+@{ name = "marsh"; args = @("-RDStartHero=Warrior", "-RDTownGo=biome:marshes", "-RDMarkFile=$mark"); secs = 210; castle = $true; want = "biome|marshes|*" },
+@{ name = "peaks"; args = @("-RDStartHero=Warrior", "-RDTownGo=biome:peaks", "-RDMarkFile=$mark"); secs = 210; castle = $true; want = "biome|mountains and peaks|*" },
 # (the list of 2026-12-14's PR 15 (RD/RDList28m.cpp): PCG at run time's gate, in a Development package only (its verdict is in the log): a
 #  grasslands and a pine forest point with rd.WildPcg28 0 then 1, the plants of 977 pcg's kinds counted, a set line walked at 30 m/s for
 #  50 s each time; "pcg28|fast|..." or "pcg28|notfast|..." (no mark when the rules' counts differ by more than 10 % or the graphs laid
 #  nothing); the run ends at its mark, its "RDPCG28 gate" lines shown)
-@{ name = "pcg28"; args = @("-RDStartHero=Warrior", "-RDWildPcg28Gate", "-RDMarkFile=$mark"); secs = 600; castle = $true; want = "pcg28|*|Warrior*"; dev = $true; stopOnMark = $true; gatelog = "RDPCG28"; saves = $true },
+@{ name = "pcg28"; args = @("-RDStartHero=Warrior", "-RDWildPcg28Gate", "-RDMarkFile=$mark"); secs = 600; castle = $true; want = "pcg28|*|Warrior*"; dev = $true; stopOnMark = $true; gatelog = "RDPCG28" },
               @{ name = "ashenreach"; args = @("-RDStartHero=Warrior", "-RDTownGo=town:ashenreach", "-RDMarkFile=$mark"); secs = 150; castle = $true; want = "town|Ashenreach|Warrior*" },
               @{ name = "graymourne"; args = @("-RDStartHero=Warrior", "-RDTownGo=town:graymourne", "-RDMarkFile=$mark"); secs = 150; castle = $true; want = "town|Graymourne|Warrior*" },
 # (the list of 2026-12-01: "when teleporting to graymourne, the fps drops below the target of 30, but then climbs above after a few minutes. is
@@ -205,13 +206,16 @@ public static class RDWin {
         if ($run.disp -and (Test-Path $drep)) { Remove-Item $drep -Force }
         if ($run.console) { foreach ($f in @($ctest, [IO.Path]::ChangeExtension($ctest, "png"))) { if (Test-Path $f) { Remove-Item $f -Force } } }
         if ($run.wild -and (Test-Path $wtest)) { Remove-Item $wtest -Force }
-        # (PR #110's review: the wilds' runs autosave too (the horse owned, a village found): their saves are taken and put back as the walk's)
-        if ($run.wild -or $run.saves) {
+        # (every run's saves are taken and put back, not only the wilds' (2026-12-23: the console run's autosave had been left as the player's))
+        if (-not $savesTaken) {
             # (PR #64's review: a kept folder left over is a run stopped before it put them back (killed, the machine short of
             #  memory): it holds the player's saves and the save folders the test's, so it is kept and taken as the player's)
             if (Test-Path $savesKept) { "    the player's saves kept by a run that was stopped: put back from $savesKept at the end" }
-            else { New-Item -ItemType Directory -Force $savesKept | Out-Null
-                   for ($i = 0; $i -lt $saveDirs.Count; $i++) { if (Test-Path $saveDirs[$i]) { Copy-Item $saveDirs[$i] (Join-Path $savesKept "$i") -Recurse } } }
+            # (copied under another name and named once whole: a run killed in the middle of the copy leaves no half of the saves to put back)
+            else { if (Test-Path "$savesKept.part") { Remove-Item "$savesKept.part" -Recurse -Force -ErrorAction Stop }
+                   New-Item -ItemType Directory -Force "$savesKept.part" | Out-Null
+                   for ($i = 0; $i -lt $saveDirs.Count; $i++) { if (Test-Path $saveDirs[$i]) { Copy-Item $saveDirs[$i] (Join-Path "$savesKept.part" "$i") -Recurse -ErrorAction Stop } }
+                   Move-Item "$savesKept.part" $savesKept -ErrorAction Stop }
             $savesTaken = $true
         }
         $client = $null; $least = $null; $saved = $null; $dpi = 0; $want = "1600x900"
@@ -258,7 +262,7 @@ public static class RDWin {
         if ($run.castle) { $ok = $ok -and $where -like $pat }
         # (PR #110's review: a ride of 0 m mounted had passed: the horse's metres, "horse|<m>|<mounted>", at least minM)
         if ($run.minM) { $f = $where.Split('|'); $ok = $ok -and $f.Count -ge 3 -and [double]$f[1] -ge $run.minM }
-        if ($run.saves -and $savesTaken) { & $putSaves; $savesTaken = $false; "    the game's saves put back as they were" }
+        if (-not $run.wild -and $savesTaken) { & $putSaves; $savesTaken = $false; "    the game's saves put back as they were" }
         if ($run.console) {
             # (its self-test's lines: "check|<name>|ok/FAILED|<measured>", the last "result|ok")
             $lines = if (Test-Path $ctest) { @(Get-Content $ctest -Encoding UTF8) } else { @() }
