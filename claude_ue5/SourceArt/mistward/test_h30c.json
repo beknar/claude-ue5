@@ -1,0 +1,203 @@
+{
+ "tag": "h30c",
+ "plan": [
+  "hold982"
+ ],
+ "level": "martial_arts",
+ "steps": [
+  {
+   "step": "hold982",
+   "ok": true,
+   "heroes": {
+    "MartialArtist": {
+     "failed": [],
+     "stabs": {
+      "weapon": "Dagger",
+      "attacks": [
+       "AS_MartialArtist_Stab1",
+       "AS_MartialArtist_Stab2",
+       "AS_MartialArtist_Stab3",
+       "AS_MartialArtist_Stab3",
+       "AS_MartialArtist_Stab3",
+       "AS_MartialArtist_Stab3"
+      ],
+      "swings": [
+       {
+        "started": true,
+        "index": 0,
+        "turn": [
+         1.0,
+         1.0
+        ],
+        "cord": 0,
+        "bare": 0,
+        "ticks": 12,
+        "clip": "AS_MartialArtist_Stab1",
+        "tip_off_cm": 0.0,
+        "pictured": false,
+        "lost": 14.3,
+        "hits": 1
+       },
+       {
+        "started": true,
+        "index": 1,
+        "turn": [
+         1.0,
+         1.0
+        ],
+        "cord": 0,
+        "bare": 0,
+        "ticks": 13,
+        "clip": "AS_MartialArtist_Stab2",
+        "tip_off_cm": 0.0,
+        "pictured": false,
+        "lost": 14.3,
+        "hits": 1
+       },
+       {
+        "started": true,
+        "index": 2,
+        "turn": [
+         1.0,
+         1.0
+        ],
+        "cord": 0,
+        "bare": 0,
+        "ticks": 9,
+        "clip": "AS_MartialArtist_Stab3",
+        "tip_off_cm": 0.0,
+        "pictured": false,
+        "lost": 14.3,
+        "hits": 1
+       },
+       {
+        "started": true,
+        "index": 3,
+        "turn": [
+         1.0,
+         1.0
+        ],
+        "cord": 0,
+        "bare": 0,
+        "ticks": 10,
+        "clip": "AS_MartialArtist_Stab3",
+        "tip_off_cm": 0.0,
+        "pictured": false,
+        "lost": 14.3,
+        "hits": 1
+       },
+       {
+        "started": true,
+        "index": 4,
+        "turn": [
+         1.0,
+         1.0
+        ],
+        "cord": 0,
+        "bare": 0,
+        "ticks": 8,
+        "clip": "AS_MartialArtist_Stab3",
+        "tip_off_cm": 0.0,
+        "pictured": false,
+        "lost": 14.3,
+        "hits": 1
+       },
+       {
+        "started": true,
+        "index": 5,
+        "turn": [
+         1.0,
+         1.0
+        ],
+        "cord": 0,
+        "bare": 0,
+        "ticks": 9,
+        "clip": "AS_MartialArtist_Stab3",
+        "tip_off_cm": 0.0,
+        "pictured": false,
+        "lost": 14.3,
+        "hits": 1
+       }
+      ],
+      "back": true,
+      "off": [
+       0.0,
+       0.0
+      ],
+      "still_playing_after_walk": false,
+      "let_go": 3,
+      "clip_left_s": 2.26,
+      "pictures": [
+       true,
+       true,
+       true,
+       true,
+       true,
+       true
+      ]
+     },
+     "kicks": {
+      "AS_MartialArtist_Chi_SideKick": {
+       "name": "Side Kick",
+       "start": 0.550000011920929,
+       "hit": 0.9800000190734863,
+       "rate": 1.163,
+       "lost": 24.0,
+       "lost_at": [
+        0.406
+       ],
+       "clip": "AS_MartialArtist_Chi_SideKick"
+      },
+      "AS_MartialArtist_Chi_RoundhouseKick": {
+       "name": "Roundhouse Kick",
+       "start": 0.2199999988079071,
+       "hit": 0.7300000190734863,
+       "rate": 1.288,
+       "lost": 26.0,
+       "lost_at": [
+        0.46
+       ],
+       "clip": "AS_MartialArtist_Chi_RoundhouseKick"
+      },
+      "AS_MartialArtist_Chi_SpinningKick": {
+       "name": "Spinning Kick",
+       "start": 0.10000000149011612,
+       "hit": 0.5600000023841858,
+       "rate": 1.0,
+       "lost": 32.0,
+       "lost_at": [
+        0.499
+       ],
+       "clip": "AS_MartialArtist_Chi_SpinningKick"
+      }
+     }
+    }
+   },
+   "failed": []
+  }
+ ],
+ "windows_hidden": "Message Log",
+ "shots": [
+  "mw_h30c_hold982_MartialArtist_stab_4_side.png",
+  "mw_h30c_hold982_MartialArtist_stab_4_ahead.png",
+  "mw_h30c_hold982_MartialArtist_stab_5_side.png",
+  "mw_h30c_hold982_MartialArtist_stab_5_ahead.png",
+  "mw_h30c_hold982_MartialArtist_stab_0_side.png",
+  "mw_h30c_hold982_MartialArtist_stab_0_ahead.png",
+  "mw_h30c_hold982_MartialArtist_stab_1_side.png",
+  "mw_h30c_hold982_MartialArtist_stab_1_ahead.png",
+  "mw_h30c_hold982_MartialArtist_stab_2_side.png",
+  "mw_h30c_hold982_MartialArtist_stab_2_ahead.png",
+  "mw_h30c_hold982_MartialArtist_stab_3_side.png",
+  "mw_h30c_hold982_MartialArtist_stab_3_ahead.png",
+  "mw_h30c_hold982_MartialArtist_Chi_SideKick_0_side.png",
+  "mw_h30c_hold982_MartialArtist_Chi_SideKick_0_ahead.png",
+  "mw_h30c_hold982_MartialArtist_undhouseKick_0_side.png",
+  "mw_h30c_hold982_MartialArtist_undhouseKick_0_ahead.png",
+  "mw_h30c_hold982_MartialArtist_SpinningKick_0_side.png",
+  "mw_h30c_hold982_MartialArtist_SpinningKick_0_ahead.png"
+ ],
+ "error": null,
+ "saves_put_back": 0,
+ "windows_shown_again": 1
+}

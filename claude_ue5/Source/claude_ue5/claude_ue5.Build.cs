@@ -20,6 +20,6 @@ public class claude_ue5 : ModuleRules
 		// (the user's of 2026-12-13: the drawn view's size read in a post-process callback (RD/RDSquareDynRes.cpp))
 		PrivateDependencyModuleNames.Add("Renderer");
 		// (tests in the editor: play in a window of its own (RD/RDEditorPlay.cpp); never in a game)
-		if (Target.bBuildEditor) PrivateDependencyModuleNames.Add("UnrealEd");
+		if (Target.bBuildEditor) PrivateDependencyModuleNames.AddRange(new string[] { "UnrealEd", "MeshDescription", "SkeletalMeshDescription", "AnimationCore" });
 	}
 }

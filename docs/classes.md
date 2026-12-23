@@ -184,7 +184,7 @@ Stealth, daggers and the crossbow. She has no secondary abilities: the user's li
 
 | Ability | Use | What it does | Base numbers | Grows by | Clips | Effects |
 |---|---|---|---|---|---|---|
-| Daggers (two) | attack | melee stabs | 13, reach 1.5 m | her own weapon growth: 13 / 17.2 / 30 / 166 at tiers 1 / 5 / 10 / 25 | `AS_Rogue_Stab1`, `2`, `3` | none |
+| Daggers (two) | attack | melee stabs | 13, reach 1.5 m | her own weapon growth: 13 / 17.2 / 30 / 166 at tiers 1 / 5 / 10 / 25 | `AS_Rogue_Stab1`, `2`, and the four blows of `3` | none |
 | Crossbow | attack | a bolt that flies straight at the monster she faces and sticks in walls | 26 (33.8 with her +30 %), 26 m | her own weapon growth: 33.8 / 44.6 / 79 / 430 | `AS_Rogue_Shoot` | `P_RDM3_BoltTrail`, `P_Impact`; the bolt is a mesh (`SM_Arrow_Var1`) |
 | Stealth | Q, LB or its quick slot | unseen by monsters and traps for 8 s, for 40 of her 100 dexterity energy (1.5 back a second, none while hidden). Her first blow or bolt out of it does +75 % and ends it. Pressed again: out of it. A speed potion fills the energy. | 8 s, 40 energy, +75 % | does not grow | none | Shadow Veil's dark aura (`NS_Shield_Shadow_01`) round her |
 | Uncanny dodge | B | a roll 4.2 m along the way she pushes (backward roll for a way behind her). Blows are meant to miss her during it, but on these maps its window reads 1 to 1 of the roll: see [Things worth knowing](#things-worth-knowing) | 4.2 m, 0.25 s between | does not grow | `AS_Rogue_RollF`, `AS_Rogue_RollB` | none |
@@ -215,7 +215,7 @@ Fists, feet and chi. Her chi attacks are spells: they cost mana, take her spell 
 | Chi attacks (below) | attack, once drawn | a strike that bursts on the nearest monster within 4 m: that monster takes the damage, others within the burst's radius half. Refused with no monster within 4 m. | damage = 23 x (mana / 7) ^ 0.75 | spell growth (x 1.48 at tier 5, 2.61 at 10, 14.28 at 25) | one clip each (below) | effects on her limbs while it plays, and a burst |
 | Dash | V or right mouse (the pad's RT) | a dash of 5 m forward into a strike; looks for a monster up to 9 m ahead | 5 m, 0.8 s between | does not grow | `AS_MartialArtist_Dash` | none |
 | Dodge | B | a roll, as the Rogue's (with the same dodge window) | 4.2 m | does not grow | `AS_MartialArtist_RollF`, `AS_MartialArtist_RollB` | none |
-| Found knives and daggers | attack | melee, +30 % (her "short blades"), and a Dexterity ring adds | the weapon's own | the weapon's tier and quality | `AS_MartialArtist_Stab1`, `2`, `3` | none |
+| Found knives and daggers | attack | melee, +30 % (her "short blades"), and a Dexterity ring adds | the weapon's own | the weapon's tier and quality | `AS_MartialArtist_Stab1`, `2`, and the four blows of `3` | none |
 
 **Her chi attacks.** She starts with the first two and unlocks two more each time she kills a tier's boss, in this order:
 

@@ -1,0 +1,865 @@
+{
+ "tag": "h30d",
+ "plan": [
+  "bow30",
+  "grip30",
+  "warlock30",
+  "maarm",
+  "roll30"
+ ],
+ "level": "mistward_castle",
+ "steps": [
+  {
+   "step": "bow30",
+   "ok": true,
+   "heroes": {
+    "Warrior": {
+     "shots": [
+      {
+       "dev_cm": 0.0,
+       "ticks": 25,
+       "clips": [
+        "AS_Warrior3_W5_Bow"
+       ]
+      },
+      {
+       "dev_cm": 0.0,
+       "ticks": 25,
+       "clips": [
+        "AS_Warrior3_W5_Bow"
+       ]
+      },
+      {
+       "dev_cm": 0.0,
+       "ticks": 22,
+       "clips": [
+        "AS_Warrior3_W5_Bow"
+       ]
+      }
+     ],
+     "attacks": [
+      "/Game/RandomDungeon/Magic5/Anims/Warrior3/AS_Warrior3_W5_Bow"
+     ],
+     "frames": [
+      112
+     ],
+     "dev_cm": 0.0,
+     "ok": true
+    },
+    "Warlock": {
+     "shots": [
+      {
+       "dev_cm": 0.0,
+       "ticks": 24,
+       "clips": [
+        "AS_DarkCaster_W5_Bow"
+       ]
+      },
+      {
+       "dev_cm": 0.01,
+       "ticks": 27,
+       "clips": [
+        "AS_DarkCaster_W5_Bow"
+       ]
+      },
+      {
+       "dev_cm": 0.0,
+       "ticks": 26,
+       "clips": [
+        "AS_DarkCaster_W5_Bow"
+       ]
+      }
+     ],
+     "attacks": [
+      "/Game/RandomDungeon/Magic5/Anims/DarkCaster/AS_DarkCaster_W5_Bow"
+     ],
+     "frames": [
+      112
+     ],
+     "dev_cm": 0.01,
+     "ok": true
+    },
+    "Rogue": {
+     "shots": [
+      {
+       "dev_cm": 0.0,
+       "ticks": 27,
+       "clips": [
+        "AS_Rogue_W5_Bow"
+       ]
+      },
+      {
+       "dev_cm": 0.01,
+       "ticks": 26,
+       "clips": [
+        "AS_Rogue_W5_Bow"
+       ]
+      },
+      {
+       "dev_cm": 0.0,
+       "ticks": 27,
+       "clips": [
+        "AS_Rogue_W5_Bow"
+       ]
+      }
+     ],
+     "attacks": [
+      "/Game/RandomDungeon/Magic5/Anims/Rogue/AS_Rogue_W5_Bow"
+     ],
+     "frames": [
+      112
+     ],
+     "dev_cm": 0.01,
+     "ok": true
+    }
+   },
+   "bow30_solve.json": {},
+   "rogue30_solve.json": {},
+   "failed": []
+  },
+  {
+   "step": "grip30",
+   "ok": true,
+   "heroes": {
+    "Warrior": {
+     "weapons": {
+      "Mace": {
+       "type": "mace",
+       "mesh": "/Game/Medieval_Weapons/Meshes/VOL2/SM_Mace",
+       "verts": 7463,
+       "palm_width_cm": 7.22,
+       "head_end_width_cm": 17.06,
+       "other_end_width_cm": 7.23,
+       "head_thumb_cm": 49.9,
+       "palm_off_axis_cm": 0.0,
+       "width_limit_cm": 7.5,
+       "head_profile": "+z",
+       "head_agrees_profile": true,
+       "ok": true
+      },
+      "Bedvar's Warhammer": {
+       "type": "hammer",
+       "mesh": "/Game/Dwarf_Pack/Bedvar/Mesh/SM_Dwarf_Bedvar_Hammer_Mesh",
+       "verts": 7819,
+       "palm_width_cm": 7.1,
+       "head_end_width_cm": 36.92,
+       "other_end_width_cm": 9.47,
+       "head_thumb_cm": 49.6,
+       "palm_off_axis_cm": 3.52,
+       "width_limit_cm": 7.5,
+       "head_profile": "+z",
+       "head_agrees_profile": true,
+       "ok": true
+      },
+      "Troll's Maul": {
+       "type": "maul",
+       "mesh": "/Game/RandomDungeon/Magic5/Weapons/SM_W5_TrollSMaul",
+       "verts": 1057,
+       "palm_bracketed": true,
+       "palm_width_cm": 10.83,
+       "head_end_width_cm": 61.37,
+       "other_end_width_cm": 20.21,
+       "head_thumb_cm": 99.6,
+       "palm_off_axis_cm": 1.31,
+       "limit_from": "blunt_profile30's override: a troll's maul: its haft is 10 to 13 cm across its whole run (the profile's leas",
+       "width_limit_cm": 12.5,
+       "head_profile": "+z",
+       "head_agrees_profile": true,
+       "ok": true
+      },
+      "Footman's Flail": {
+       "type": "flail",
+       "mesh": "/Game/RandomDungeon/Blunt29/SM_Flail29_Footman_Handle",
+       "verts": 378,
+       "palm_bracketed": true,
+       "palm_width_cm": 3.7,
+       "head_is": "haft tip",
+       "head_end_width_cm": 5.25,
+       "other_end_width_cm": 4.12,
+       "head_thumb_cm": 27.4,
+       "palm_off_axis_cm": 0.15,
+       "width_limit_cm": 7.5,
+       "head_agrees_profile": null,
+       "ok": true
+      },
+      "Primitive Shaman's Staff": {
+       "type": "staff",
+       "mesh": "/Game/Primitive_Characters_Pack/Mesh/Primitive_04/Weapon_Mesh/SM_Primitive_04_Weapon",
+       "verts": 30010,
+       "palm_width_cm": 4.71,
+       "head_end_width_cm": 38.73,
+       "other_end_width_cm": 4.53,
+       "head_thumb_cm": 96.2,
+       "palm_off_axis_cm": 7.53,
+       "width_limit_cm": 7.5,
+       "head_profile": "+z",
+       "head_agrees_profile": true,
+       "ok": true
+      }
+     }
+    },
+    "Warlock": {
+     "weapons": {
+      "Mace": {
+       "type": "mace",
+       "mesh": "/Game/Medieval_Weapons/Meshes/VOL2/SM_Mace",
+       "verts": 7463,
+       "palm_width_cm": 7.22,
+       "head_end_width_cm": 17.06,
+       "other_end_width_cm": 7.23,
+       "head_thumb_cm": 50.6,
+       "palm_off_axis_cm": 0.0,
+       "width_limit_cm": 7.5,
+       "head_profile": "+z",
+       "head_agrees_profile": true,
+       "ok": true
+      },
+      "Bedvar's Warhammer": {
+       "type": "hammer",
+       "mesh": "/Game/Dwarf_Pack/Bedvar/Mesh/SM_Dwarf_Bedvar_Hammer_Mesh",
+       "verts": 7819,
+       "palm_width_cm": 7.1,
+       "head_end_width_cm": 36.92,
+       "other_end_width_cm": 9.47,
+       "head_thumb_cm": 51.6,
+       "palm_off_axis_cm": 3.52,
+       "width_limit_cm": 7.5,
+       "head_profile": "+z",
+       "head_agrees_profile": true,
+       "ok": true
+      },
+      "Troll's Maul": {
+       "type": "maul",
+       "mesh": "/Game/RandomDungeon/Magic5/Weapons/SM_W5_TrollSMaul",
+       "verts": 1057,
+       "palm_bracketed": true,
+       "palm_width_cm": 10.83,
+       "head_end_width_cm": 61.37,
+       "other_end_width_cm": 20.21,
+       "head_thumb_cm": 101.0,
+       "palm_off_axis_cm": 1.31,
+       "limit_from": "blunt_profile30's override: a troll's maul: its haft is 10 to 13 cm across its whole run (the profile's leas",
+       "width_limit_cm": 12.5,
+       "head_profile": "+z",
+       "head_agrees_profile": true,
+       "ok": true
+      },
+      "Footman's Flail": {
+       "type": "flail",
+       "mesh": "/Game/RandomDungeon/Blunt29/SM_Flail29_Footman_Handle",
+       "verts": 378,
+       "palm_bracketed": true,
+       "palm_width_cm": 3.7,
+       "head_is": "haft tip",
+       "head_end_width_cm": 5.25,
+       "other_end_width_cm": 4.12,
+       "head_thumb_cm": 27.8,
+       "palm_off_axis_cm": 0.15,
+       "width_limit_cm": 7.5,
+       "head_agrees_profile": null,
+       "ok": true
+      },
+      "Primitive Shaman's Staff": {
+       "type": "staff",
+       "mesh": "/Game/Primitive_Characters_Pack/Mesh/Primitive_04/Weapon_Mesh/SM_Primitive_04_Weapon",
+       "verts": 30010,
+       "palm_width_cm": 4.71,
+       "head_end_width_cm": 38.73,
+       "other_end_width_cm": 4.53,
+       "head_thumb_cm": 97.0,
+       "palm_off_axis_cm": 7.53,
+       "width_limit_cm": 7.5,
+       "head_profile": "+z",
+       "head_agrees_profile": true,
+       "ok": true
+      }
+     }
+    },
+    "Rogue": {
+     "weapons": {
+      "Viking Club": {
+       "type": "mace",
+       "mesh": "/Game/Vikings/Mesh_Weapon/SM_Viking_Club_01",
+       "verts": 9971,
+       "palm_width_cm": 1.94,
+       "head_end_width_cm": 13.23,
+       "other_end_width_cm": 4.72,
+       "head_thumb_cm": 37.8,
+       "palm_off_axis_cm": 1.8,
+       "width_limit_cm": 7.5,
+       "head_profile": "+z",
+       "head_agrees_profile": true,
+       "ok": true
+      },
+      "Footman's Flail": {
+       "type": "flail",
+       "mesh": "/Game/RandomDungeon/Blunt29/SM_Flail29_Footman_Handle",
+       "verts": 378,
+       "palm_bracketed": true,
+       "palm_width_cm": 3.7,
+       "head_is": "haft tip",
+       "head_end_width_cm": 5.25,
+       "other_end_width_cm": 4.12,
+       "head_thumb_cm": 23.5,
+       "palm_off_axis_cm": 0.15,
+       "width_limit_cm": 7.5,
+       "head_agrees_profile": null,
+       "ok": true
+      }
+     }
+    },
+    "Mage": {
+     "weapons": {
+      "Primitive Shaman's Staff": {
+       "type": "staff",
+       "mesh": "/Game/Primitive_Characters_Pack/Mesh/Primitive_04/Weapon_Mesh/SM_Primitive_04_Weapon",
+       "verts": 30010,
+       "palm_width_cm": 4.71,
+       "head_end_width_cm": 38.73,
+       "other_end_width_cm": 4.53,
+       "head_thumb_cm": 98.4,
+       "palm_off_axis_cm": 7.53,
+       "width_limit_cm": 7.5,
+       "head_profile": "+z",
+       "head_agrees_profile": true,
+       "ok": true
+      }
+     }
+    },
+    "Summoner": {
+     "weapons": {
+      "Primitive Shaman's Staff": {
+       "type": "staff",
+       "mesh": "/Game/Primitive_Characters_Pack/Mesh/Primitive_04/Weapon_Mesh/SM_Primitive_04_Weapon",
+       "verts": 30010,
+       "palm_width_cm": 4.71,
+       "head_end_width_cm": 38.73,
+       "other_end_width_cm": 4.53,
+       "head_thumb_cm": 68.4,
+       "palm_off_axis_cm": 7.53,
+       "width_limit_cm": 7.5,
+       "head_profile": "+z",
+       "head_agrees_profile": true,
+       "ok": true
+      }
+     }
+    },
+    "MartialArtist": {
+     "weapons": {
+      "Primitive Shaman's Staff": {
+       "type": "staff",
+       "mesh": "/Game/Primitive_Characters_Pack/Mesh/Primitive_04/Weapon_Mesh/SM_Primitive_04_Weapon",
+       "verts": 30010,
+       "palm_width_cm": 4.71,
+       "head_end_width_cm": 38.73,
+       "other_end_width_cm": 4.53,
+       "head_thumb_cm": 89.3,
+       "palm_off_axis_cm": 7.53,
+       "width_limit_cm": 7.5,
+       "head_profile": "+z",
+       "head_agrees_profile": true,
+       "ok": true
+      }
+     }
+    }
+   },
+   "failed": []
+  },
+  {
+   "step": "warlock30",
+   "ok": false,
+   "heroes": {
+    "Warrior": {
+     "swings": [
+      {
+       "reach": 75.1,
+       "palm_reach": 0.878,
+       "palm_reach_at": 0.537,
+       "palm_reach_all": 0.878,
+       "fast": [
+        24.35,
+        0.495
+       ],
+       "tip_fast": [
+        1340.2,
+        0.495
+       ],
+       "palm_r": 3.19,
+       "ticks": 199,
+       "rate": 1.755,
+       "clip": 0,
+       "warmup": true,
+       "played": true,
+       "length": 1.367
+      },
+      {
+       "reach": 47.8,
+       "palm_reach": 0.483,
+       "palm_reach_at": 0.789,
+       "palm_reach_all": 0.483,
+       "fast": [
+        12.37,
+        0.458
+       ],
+       "tip_fast": [
+        934.3,
+        0.458
+       ],
+       "palm_r": 3.19,
+       "ticks": 202,
+       "rate": 1.755,
+       "clip": 1,
+       "warmup": false,
+       "played": true,
+       "length": 1.333
+      },
+      {
+       "reach": 91.0,
+       "palm_reach": 0.974,
+       "palm_reach_at": 0.619,
+       "palm_reach_all": 0.974,
+       "fast": [
+        26.83,
+        0.299
+       ],
+       "tip_fast": [
+        1441.2,
+        0.299
+       ],
+       "palm_r": 3.19,
+       "ticks": 164,
+       "rate": 1.755,
+       "clip": 2,
+       "warmup": false,
+       "played": true,
+       "length": 1.133
+      },
+      {
+       "reach": 75.2,
+       "palm_reach": 0.854,
+       "palm_reach_at": 0.54,
+       "palm_reach_all": 0.854,
+       "fast": [
+        24.27,
+        0.494
+       ],
+       "tip_fast": [
+        1327.9,
+        0.494
+       ],
+       "palm_r": 3.19,
+       "ticks": 316,
+       "rate": 1.755,
+       "clip": 0,
+       "warmup": false,
+       "played": true,
+       "length": 1.367
+      }
+     ],
+     "arm_len_cm": 48.4,
+     "weapon": "Dagger",
+     "attacks": [
+      "Anim_Weapon_Shield_Attack_01_Warrior3",
+      "Anim_Weapon_Shield_Attack_03_Warrior3",
+      "Anim_Weapon_Shield_Attack_08_Warrior3"
+     ],
+     "mesh": "/Game/Medieval_Weapons/Meshes/VOL2/SM_Dagger"
+    },
+    "Warlock": {
+     "swings": [
+      {
+       "reach": 106.7,
+       "palm_reach": 0.951,
+       "palm_reach_at": 0.524,
+       "palm_reach_all": 0.951,
+       "fast": [
+        31.8,
+        0.528
+       ],
+       "tip_fast": [
+        3622.4,
+        0.531
+       ],
+       "palm_r": 0.05,
+       "ticks": 667,
+       "rate": 1.15,
+       "clip": 0,
+       "warmup": true,
+       "played": true,
+       "length": 1.367
+      },
+      {
+       "reach": 84.0,
+       "palm_reach": 0.483,
+       "palm_reach_at": 0.77,
+       "palm_reach_all": 0.483,
+       "fast": [
+        12.94,
+        0.443
+       ],
+       "tip_fast": [
+        1717.7,
+        0.058
+       ],
+       "palm_r": 0.05,
+       "ticks": 628,
+       "rate": 1.15,
+       "clip": 1,
+       "warmup": false,
+       "played": true,
+       "length": 1.333
+      },
+      {
+       "reach": 119.7,
+       "palm_reach": 0.982,
+       "palm_reach_at": 0.33,
+       "palm_reach_all": 0.982,
+       "fast": [
+        37.81,
+        0.331
+       ],
+       "tip_fast": [
+        4049.9,
+        0.333
+       ],
+       "palm_r": 0.05,
+       "ticks": 488,
+       "rate": 1.15,
+       "clip": 2,
+       "warmup": false,
+       "played": true,
+       "length": 1.133
+      },
+      {
+       "reach": 106.7,
+       "palm_reach": 0.951,
+       "palm_reach_at": 0.524,
+       "palm_reach_all": 0.951,
+       "fast": [
+        31.8,
+        0.527
+       ],
+       "tip_fast": [
+        3622.3,
+        0.531
+       ],
+       "palm_r": 0.05,
+       "ticks": 658,
+       "rate": 1.15,
+       "clip": 0,
+       "warmup": false,
+       "played": true,
+       "length": 1.367
+      }
+     ],
+     "arm_len_cm": 55.2,
+     "weapon": "Sword",
+     "attacks": [
+      "Anim_Weapon_Shield_Attack_01_Warrior3_DarkCaster",
+      "Anim_Weapon_Shield_Attack_03_Warrior3_DarkCaster",
+      "Anim_Weapon_Shield_Attack_08_Warrior3_DarkCaster"
+     ],
+     "mesh": "/Game/Medieval_Weapons/Meshes/VOL2/SM_Sword_1"
+    }
+   },
+   "data": {
+    "heroes": true,
+    "old_left": 0,
+    "fits_old_left": 0,
+    "two_handed": {
+     "Plate Knight's Sword": [
+      "AS_Warrior3_Slash_DarkCaster"
+     ],
+     "Fine Plate Knight's Sword": [
+      "AS_Warrior3_Slash_DarkCaster"
+     ],
+     "Masterwork Plate Knight's Sword": [
+      "AS_Warrior3_Slash_DarkCaster"
+     ],
+     "Exalted Plate Knight's Sword": [
+      "AS_Warrior3_Slash_DarkCaster"
+     ],
+     "Celestial Plate Knight's Sword": [
+      "AS_Warrior3_Slash_DarkCaster"
+     ],
+     "Divine Plate Knight's Sword": [
+      "AS_Warrior3_Slash_DarkCaster"
+     ],
+     "Paladin's Sword": [
+      "AS_Warrior3_Slash_DarkCaster"
+     ],
+     "Fine Paladin's Sword": [
+      "AS_Warrior3_Slash_DarkCaster"
+     ],
+     "Masterwork Paladin's Sword": [
+      "AS_Warrior3_Slash_DarkCaster"
+     ],
+     "Exalted Paladin's Sword": [
+      "AS_Warrior3_Slash_DarkCaster"
+     ],
+     "Celestial Paladin's Sword": [
+      "AS_Warrior3_Slash_DarkCaster"
+     ],
+     "Divine Paladin's Sword": [
+      "AS_Warrior3_Slash_DarkCaster"
+     ],
+     "Dark Knight's Sword": [
+      "AS_Warrior3_Slash_DarkCaster"
+     ],
+     "Fine Dark Knight's Sword": [
+      "AS_Warrior3_Slash_DarkCaster"
+     ],
+     "Masterwork Dark Knight's Sword": [
+      "AS_Warrior3_Slash_DarkCaster"
+     ],
+     "Exalted Dark Knight's Sword": [
+      "AS_Warrior3_Slash_DarkCaster"
+     ],
+     "Celestial Dark Knight's Sword": [
+      "AS_Warrior3_Slash_DarkCaster"
+     ],
+     "Divine Dark Knight's Sword": [
+      "AS_Warrior3_Slash_DarkCaster"
+     ],
+     "Ursag's Horn Blade": [
+      "AS_Warrior3_Slash_DarkCaster"
+     ],
+     "Fine Ursag's Horn Blade": [
+      "AS_Warrior3_Slash_DarkCaster"
+     ],
+     "Masterwork Ursag's Horn Blade": [
+      "AS_Warrior3_Slash_DarkCaster"
+     ],
+     "Exalted Ursag's Horn Blade": [
+      "AS_Warrior3_Slash_DarkCaster"
+     ],
+     "Celestial Ursag's Horn Blade": [
+      "AS_Warrior3_Slash_DarkCaster"
+     ],
+     "Divine Ursag's Horn Blade": [
+      "AS_Warrior3_Slash_DarkCaster"
+     ],
+     "Miner's Pick": [
+      "AS_Warrior3_Slash_DarkCaster"
+     ],
+     "Fine Miner's Pick": [
+      "AS_Warrior3_Slash_DarkCaster"
+     ],
+     "Masterwork Miner's Pick": [
+      "AS_Warrior3_Slash_DarkCaster"
+     ],
+     "Exalted Miner's Pick": [
+      "AS_Warrior3_Slash_DarkCaster"
+     ],
+     "Celestial Miner's Pick": [
+      "AS_Warrior3_Slash_DarkCaster"
+     ],
+     "Divine Miner's Pick": [
+      "AS_Warrior3_Slash_DarkCaster"
+     ]
+    },
+    "sword": [
+     "/Game/RandomDungeon/List30/Anims/DarkCaster/Anim_Weapon_Shield_Attack_01_Warrior3_DarkCaster.Anim_Weapon_Shield_Attack_01_Warrior3_DarkCaster",
+     "/Game/RandomDungeon/List30/Anims/DarkCaster/Anim_Weapon_Shield_Attack_03_Warrior3_DarkCaster.Anim_Weapon_Shield_Attack_03_Warrior3_DarkCaster",
+     "/Game/RandomDungeon/List30/Anims/DarkCaster/Anim_Weapon_Shield_Attack_08_Warrior3_DarkCaster.Anim_Weapon_Shield_Attack_08_Warrior3_DarkCaster"
+    ],
+    "sword_new": true,
+    "hit_times": [
+     [
+      0.492,
+      0.458,
+      0.296
+     ],
+     [
+      0.492,
+      0.458,
+      0.296
+     ]
+    ],
+    "hit_times_same": true,
+    "two_handed_ok": true
+   },
+   "compare": {
+    "0": {
+     "palm_reach": [
+      0.854,
+      0.951
+     ],
+     "reach_ratio": 1.114,
+     "tip_reach": [
+      75.2,
+      106.7
+     ],
+     "fast": [
+      0.494,
+      0.527
+     ],
+     "tip_fast": [
+      0.494,
+      0.531
+     ],
+     "ticks": [
+      316,
+      658
+     ],
+     "fast_off_share": 0.024
+    },
+    "1": {
+     "palm_reach": [
+      0.483,
+      0.483
+     ],
+     "reach_ratio": 1.0,
+     "tip_reach": [
+      47.8,
+      84.0
+     ],
+     "fast": [
+      0.458,
+      0.443
+     ],
+     "tip_fast": [
+      0.458,
+      0.058
+     ],
+     "ticks": [
+      202,
+      628
+     ],
+     "fast_off_share": 0.011
+    },
+    "2": {
+     "palm_reach": [
+      0.974,
+      0.982
+     ],
+     "reach_ratio": 1.008,
+     "tip_reach": [
+      91.0,
+      119.7
+     ],
+     "fast": [
+      0.299,
+      0.331
+     ],
+     "tip_fast": [
+      0.299,
+      0.333
+     ],
+     "ticks": [
+      164,
+      488
+     ],
+     "fast_off_share": 0.028
+    }
+   },
+   "failed": [
+    "reach_10pc"
+   ]
+  },
+  {
+   "step": "maarm",
+   "ok": true,
+   "flare_r": 24.6,
+   "flare_l": 23.2,
+   "past_shoulder_r": 13.7,
+   "past_shoulder_l": 13.2
+  },
+  {
+   "step": "roll30",
+   "ok": true,
+   "heroes": {
+    "Rogue": {
+     "rolls": [
+      {
+       "way": "F",
+       "ticks": 44,
+       "bent": 66,
+       "backward": 0,
+       "worst_back_deg": 0.0
+      },
+      {
+       "way": "B",
+       "ticks": 44,
+       "bent": 67,
+       "backward": 0,
+       "worst_back_deg": 0.0
+      },
+      {
+       "way": "F",
+       "ticks": 44,
+       "bent": 66,
+       "backward": 0,
+       "worst_back_deg": 0.0
+      },
+      {
+       "way": "B",
+       "ticks": 45,
+       "bent": 66,
+       "backward": 0,
+       "worst_back_deg": 0.0
+      }
+     ],
+     "walk_bend_seen": {
+      "l": 1834.5,
+      "r": 2061.9
+     },
+     "ok": true
+    },
+    "MartialArtist": {
+     "rolls": [
+      {
+       "way": "F",
+       "ticks": 50,
+       "bent": 50,
+       "backward": 0,
+       "worst_back_deg": 0.0
+      },
+      {
+       "way": "B",
+       "ticks": 48,
+       "bent": 46,
+       "backward": 0,
+       "worst_back_deg": 0.0
+      },
+      {
+       "way": "F",
+       "ticks": 49,
+       "bent": 48,
+       "backward": 0,
+       "worst_back_deg": 0.0
+      },
+      {
+       "way": "B",
+       "ticks": 47,
+       "bent": 48,
+       "backward": 0,
+       "worst_back_deg": 0.0
+      }
+     ],
+     "walk_bend_seen": {
+      "l": 2124.0,
+      "r": 2431.5
+     },
+     "ok": true
+    }
+   },
+   "failed": []
+  }
+ ],
+ "windows_hidden": "Message Log",
+ "shots": [
+  "mw_h30d_warlock30_Warrior_0_side.png",
+  "mw_h30d_warlock30_Warrior_1_side.png",
+  "mw_h30d_warlock30_Warrior_2_side.png",
+  "mw_h30d_warlock30_Warrior_0_side.png",
+  "mw_h30d_warlock30_Warlock_0_side.png",
+  "mw_h30d_warlock30_Warlock_1_side.png",
+  "mw_h30d_warlock30_Warlock_2_side.png",
+  "mw_h30d_warlock30_Warlock_0_side.png",
+  "mw_h30d_ma_stance.png"
+ ],
+ "error": null,
+ "saves_put_back": 0,
+ "windows_shown_again": 1
+}

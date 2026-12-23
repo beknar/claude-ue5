@@ -1,52 +1,52 @@
 # Fixed animations
 
-Hero clips with a fault seen in the three.js viewer, fixed in Blender and shown fixed in the viewer.
+Hero clips with a fault seen in the three.js viewer, fixed in Blender, shown fixed in the viewer and, since 2026-12-23, played by the game ([how](#in-the-game)).
 
 | Hero | Clip in the viewer | Weapon | Blender | three.js viewer | The game |
 |---|---|---|---|---|---|
-| Warrior | [B29 Smash](#warrior-b29-smash) | Mace | **Fixed** | **Fixed** | old clip |
-| Warrior | [B29 Smash2H](#warrior-b29-smash2h) | Troll's Maul | **Fixed** | **Fixed** | old clip |
-| Warrior | [B29 Smash2H Staff](#warrior-b29-smash2h-staff) | Shaman's Totem Staff, Primitive Shaman's Staff | **Fixed** | **Fixed** | the staffs still play the old B29 Smash2H |
-| Warrior | [B29 Swing](#warrior-b29-swing) | Mace and the nine other one-handed blunt weapons | **Fixed** | **Fixed** | old clip |
-| Warrior | [B29 Swing2H](#warrior-b29-swing2h) | Troll's Maul, Wizard's Staff | **Fixed** | **Fixed** | old clip |
-| Warrior | [B29 Swing2H Staff](#warrior-b29-swing2h) | Shaman's Totem Staff, Primitive Shaman's Staff | **Fixed** | **Fixed** | the staffs still play the old B29 Swing2H |
-| Warrior | [B29 Thrust](#warrior-b29-thrust) | Mace and the nine other one-handed blunt weapons | **Fixed** | **Fixed** | old clip |
-| Warrior | [W5 Bow](#warrior-w5-bow) | Longbow, Viking Bow, Lightless Bow | **Fixed** | **Fixed** | old clip, rigid string |
-| Warrior | [W5 Shoot](#warrior-w5-shoot) | Crossbow, Dwarf Crossbow | **Fixed** | **Fixed** | old clip |
-| Warlock | [B29 Smash](#warlock-b29-smash) | Mace and the other one-handed blunt weapons | **Fixed** | **Fixed** | old clip |
-| Warlock | [B29 Swing](#warlock-b29-swing) | Mace and the other one-handed blunt weapons | **Fixed** | **Fixed** | old clip |
-| Warlock | [B29 Swing2H](#warlock-b29-swing2h) | Troll's Maul, the three staffs | **Fixed** | **Fixed** | old clip |
-| Warlock | [W5 Bow](#warlock-w5-bow) | Longbow, Viking Bow | **Fixed** | **Fixed** | old clip, rigid string |
-| Warlock | [W5 Shoot](#warlock-w5-shoot) | Crossbow, Dwarf Crossbow | **Fixed** | **Fixed** | old clip |
-| Warlock | [Slash1](#warlock-slash1) | Sword | **Fixed** | **Fixed** | old clip, no longer an attack in the game |
-| Warlock | [Slash2](#warlock-slash2) | Sword | **Fixed** | **Fixed** | old clip, no longer an attack in the game |
-| Warlock | [Slash3](#warlock-slash3) | Sword | **Fixed** | **Fixed** | old clip, no longer an attack in the game |
-| Rogue | [B29 Smash](#rogue-b29-smash) | Viking Club and her other blunt weapons | **Fixed** | **Fixed** | old clip |
-| Rogue | [B29 Swing](#rogue-b29-swing) | Viking Club and her other blunt weapons | **Fixed** | **Fixed** | old clip |
-| Rogue | [B29 Thrust](#rogue-b29-thrust) | Viking Club and her other blunt weapons | **Fixed** | **Fixed** | old clip |
-| Rogue | [W5 Bow](#rogue-w5-bow) | Longbow, Viking Bow | **Fixed** | **Fixed** | old clip, rigid string |
-| Rogue | [Stab1](#rogue-stab1-stab2-and-stab3) | Her daggers and knives | **Replaced** | **Replaced** | old clip, the same grip in every clip |
-| Rogue | [Stab2](#rogue-stab1-stab2-and-stab3) | Her daggers and knives | **Replaced** | **Replaced** | old clip, the same grip in every clip |
-| Rogue | [Stab3](#rogue-stab1-stab2-and-stab3) | Her daggers and knives | **Replaced** | **Replaced** | old clip, the same grip in every clip |
-| Martial Artist | [B29 Smash2H](#martial-artist-b29-smash2h) | Wizard's Staff, Shaman's Totem Staff, Primitive Shaman's Staff | **Fixed** | **Fixed** | old clip |
-| Martial Artist | [B29 Swing2H](#martial-artist-b29-swing2h) | Wizard's Staff, Shaman's Totem Staff, Primitive Shaman's Staff | **Fixed** | **Fixed** | old clip |
-| Martial Artist | [B29 Thrust2H](#martial-artist-b29-thrust2h) | Wizard's Staff, Shaman's Totem Staff, Primitive Shaman's Staff | **Fixed** | **Fixed** | old clip |
-| Martial Artist | [Stab1](#martial-artist-stab1) | Her daggers and knives | **Fixed** | **Fixed** | old clip, the same grip in every clip |
-| Martial Artist | [Stab2](#martial-artist-stab2) | Her daggers and knives | **Fixed** | **Fixed** | old clip, the same grip in every clip |
-| Martial Artist | [Stab3](#martial-artist-stab3) | Her daggers and knives | **Fixed** | **Fixed** | old clip, the same grip in every clip |
-| Martial Artist | [Chi Chain Punch](#martial-artist-chi-chain-punch-and-straight-punch) | | **Fixed** | **Fixed** | old clip |
-| Martial Artist | [Chi Straight Punch](#martial-artist-chi-chain-punch-and-straight-punch) | | **Fixed** | **Fixed** | old clip |
-| Martial Artist | [Chi Roundhouse Kick](#martial-artist-chi-roundhouse-kick) | | **Fixed** | **Fixed** | old clip |
-| Martial Artist | [Chi Side Kick](#martial-artist-chi-side-kick) | | **Fixed** | **Fixed** | old clip |
-| Martial Artist | [Chi Spinning Kick](#martial-artist-chi-spinning-kick) | | **Fixed** | **Fixed** | old clip |
-| Martial Artist | [the fist, in 11 more clips](#martial-artist-the-fist-in-11-more-clips) | | **Fixed** | **Fixed** | old clip |
-| Summoner | [B29 Smash2H](#summoner-b29-smash2h) | Wizard's Staff, Shaman's Totem Staff, Primitive Shaman's Staff | **Fixed** | **Fixed** | old clip |
-| Summoner | [B29 Swing2H](#summoner-b29-swing2h) | Wizard's Staff, Shaman's Totem Staff, Primitive Shaman's Staff | **Fixed** | **Fixed** | old clip |
-| Summoner | [B29 Thrust2H](#summoner-b29-thrust2h) | Wizard's Staff, Shaman's Totem Staff, Primitive Shaman's Staff | **Fixed** | **Fixed** | old clip |
-| Mage | [B29 Smash2H](#mage-b29-smash2h) | Wizard's Staff, Shaman's Totem Staff, Primitive Shaman's Staff | **Fixed** | **Fixed** | old clip |
-| Mage | [B29 Swing2H](#mage-b29-swing2h) | Wizard's Staff, Shaman's Totem Staff, Primitive Shaman's Staff | **Fixed** | **Fixed** | old clip |
-| Mage | [B29 Thrust2H](#mage-b29-thrust2h) | Wizard's Staff, Shaman's Totem Staff, Primitive Shaman's Staff | **Fixed** | **Fixed** | old clip |
-| Warlock, Rogue, Mage, Summoner | [the elbows, in every clip](#the-other-heroes-elbows) | | **Fixed** | **Fixed** | old weights |
+| Warrior | [B29 Smash](#warrior-b29-smash) | Mace | **Fixed** | **Fixed** | **Imported** |
+| Warrior | [B29 Smash2H](#warrior-b29-smash2h) | Troll's Maul | **Fixed** | **Fixed** | **Imported** |
+| Warrior | [B29 Smash2H Staff](#warrior-b29-smash2h-staff) | Shaman's Totem Staff, Primitive Shaman's Staff | **Fixed** | **Fixed** | **Imported**, given to the two staffs |
+| Warrior | [B29 Swing](#warrior-b29-swing) | Mace and the nine other one-handed blunt weapons | **Fixed** | **Fixed** | **Imported** |
+| Warrior | [B29 Swing2H](#warrior-b29-swing2h) | Troll's Maul, Wizard's Staff | **Fixed** | **Fixed** | **Imported** |
+| Warrior | [B29 Swing2H Staff](#warrior-b29-swing2h) | Shaman's Totem Staff, Primitive Shaman's Staff | **Fixed** | **Fixed** | **Imported**, given to the two staffs |
+| Warrior | [B29 Thrust](#warrior-b29-thrust) | Mace and the nine other one-handed blunt weapons | **Fixed** | **Fixed** | **Imported** |
+| Warrior | [W5 Bow](#warrior-w5-bow) | Longbow, Viking Bow, Lightless Bow | **Fixed** | **Fixed** | **Imported**, with its string |
+| Warrior | [W5 Shoot](#warrior-w5-shoot) | Crossbow, Dwarf Crossbow | **Fixed** | **Fixed** | **Imported** |
+| Warlock | [B29 Smash](#warlock-b29-smash) | Mace and the other one-handed blunt weapons | **Fixed** | **Fixed** | **Imported** |
+| Warlock | [B29 Swing](#warlock-b29-swing) | Mace and the other one-handed blunt weapons | **Fixed** | **Fixed** | **Imported** |
+| Warlock | [B29 Swing2H](#warlock-b29-swing2h) | Troll's Maul, the three staffs | **Fixed** | **Fixed** | **Imported** |
+| Warlock | [W5 Bow](#warlock-w5-bow) | Longbow, Viking Bow | **Fixed** | **Fixed** | **Imported**, with its string |
+| Warlock | [W5 Shoot](#warlock-w5-shoot) | Crossbow, Dwarf Crossbow | **Fixed** | **Fixed** | **Imported** |
+| Warlock | [Slash1](#warlock-slash1) | Sword | **Fixed** | **Fixed** | **Imported**; her swords in the game attack with the Warrior's slashes instead |
+| Warlock | [Slash2](#warlock-slash2) | Sword | **Fixed** | **Fixed** | **Imported**; her swords in the game attack with the Warrior's slashes instead |
+| Warlock | [Slash3](#warlock-slash3) | Sword | **Fixed** | **Fixed** | **Imported**; her swords in the game attack with the Warrior's slashes instead |
+| Rogue | [B29 Smash](#rogue-b29-smash) | Viking Club and her other blunt weapons | **Fixed** | **Fixed** | **Imported** |
+| Rogue | [B29 Swing](#rogue-b29-swing) | Viking Club and her other blunt weapons | **Fixed** | **Fixed** | **Imported** |
+| Rogue | [B29 Thrust](#rogue-b29-thrust) | Viking Club and her other blunt weapons | **Fixed** | **Fixed** | **Imported** |
+| Rogue | [W5 Bow](#rogue-w5-bow) | Longbow, Viking Bow | **Fixed** | **Fixed** | **Imported**, with its string |
+| Rogue | [Stab1](#rogue-stab1-stab2-and-stab3) | Her daggers and knives | **Replaced** | **Replaced** | **Imported**, with its grips |
+| Rogue | [Stab2](#rogue-stab1-stab2-and-stab3) | Her daggers and knives | **Replaced** | **Replaced** | **Imported**, with its grips |
+| Rogue | [Stab3](#rogue-stab1-stab2-and-stab3) | Her daggers and knives | **Replaced** | **Replaced** | **Imported**, with its grips |
+| Martial Artist | [B29 Smash2H](#martial-artist-b29-smash2h) | Wizard's Staff, Shaman's Totem Staff, Primitive Shaman's Staff | **Fixed** | **Fixed** | **Imported** |
+| Martial Artist | [B29 Swing2H](#martial-artist-b29-swing2h) | Wizard's Staff, Shaman's Totem Staff, Primitive Shaman's Staff | **Fixed** | **Fixed** | **Imported** |
+| Martial Artist | [B29 Thrust2H](#martial-artist-b29-thrust2h) | Wizard's Staff, Shaman's Totem Staff, Primitive Shaman's Staff | **Fixed** | **Fixed** | **Imported** |
+| Martial Artist | [Stab1](#martial-artist-stab1) | Her daggers and knives | **Fixed** | **Fixed** | **Imported**, with its grips |
+| Martial Artist | [Stab2](#martial-artist-stab2) | Her daggers and knives | **Fixed** | **Fixed** | **Imported**, with its grips |
+| Martial Artist | [Stab3](#martial-artist-stab3) | Her daggers and knives | **Fixed** | **Fixed** | **Imported**, with its grips |
+| Martial Artist | [Chi Chain Punch](#martial-artist-chi-chain-punch-and-straight-punch) | | **Fixed** | **Fixed** | **Imported** |
+| Martial Artist | [Chi Straight Punch](#martial-artist-chi-chain-punch-and-straight-punch) | | **Fixed** | **Fixed** | **Imported** |
+| Martial Artist | [Chi Roundhouse Kick](#martial-artist-chi-roundhouse-kick) | | **Fixed** | **Fixed** | **Imported** |
+| Martial Artist | [Chi Side Kick](#martial-artist-chi-side-kick) | | **Fixed** | **Fixed** | **Imported** |
+| Martial Artist | [Chi Spinning Kick](#martial-artist-chi-spinning-kick) | | **Fixed** | **Fixed** | **Imported** |
+| Martial Artist | [the fist, in 11 more clips](#martial-artist-the-fist-in-11-more-clips) | | **Fixed** | **Fixed** | **Imported** |
+| Summoner | [B29 Smash2H](#summoner-b29-smash2h) | Wizard's Staff, Shaman's Totem Staff, Primitive Shaman's Staff | **Fixed** | **Fixed** | **Imported** |
+| Summoner | [B29 Swing2H](#summoner-b29-swing2h) | Wizard's Staff, Shaman's Totem Staff, Primitive Shaman's Staff | **Fixed** | **Fixed** | **Imported** |
+| Summoner | [B29 Thrust2H](#summoner-b29-thrust2h) | Wizard's Staff, Shaman's Totem Staff, Primitive Shaman's Staff | **Fixed** | **Fixed** | **Imported** |
+| Mage | [B29 Smash2H](#mage-b29-smash2h) | Wizard's Staff, Shaman's Totem Staff, Primitive Shaman's Staff | **Fixed** | **Fixed** | **Imported** |
+| Mage | [B29 Swing2H](#mage-b29-swing2h) | Wizard's Staff, Shaman's Totem Staff, Primitive Shaman's Staff | **Fixed** | **Fixed** | **Imported** |
+| Mage | [B29 Thrust2H](#mage-b29-thrust2h) | Wizard's Staff, Shaman's Totem Staff, Primitive Shaman's Staff | **Fixed** | **Fixed** | **Imported** |
+| Warlock, Rogue, Mage, Summoner | [the elbows, in every clip](#the-other-heroes-elbows) | | **Fixed** | **Fixed** | **Imported** |
 
 "Fixed" is measured on her skinned body (30 to 120 samples a second, 24 for a weapon's distance from her body, 13 samples a clip for the 11 clips with only a new fist) and judged in still pictures. The clips have not been watched in motion. What is left to do is in [TODO.md](../TODO.md).
 
@@ -225,7 +225,7 @@ At 0.09 and 0.17 s, before (left) and after (right):
 
 ## The other heroes
 
-The same faults were looked for in the other five heroes' copies of these clips (2026-12-22): 18 clips had them and are fixed below, in Blender and the viewer only ([PR #325](https://github.com/beknar/claude-ue5/pull/325)). They are measured at 24 samples a second, the bows' strings at 48.
+The same faults were looked for in the other five heroes' copies of these clips (2026-12-22): 18 clips had them and are fixed below, in Blender and the viewer ([PR #325](https://github.com/beknar/claude-ue5/pull/325)). They are measured at 24 samples a second, the bows' strings at 48.
 
 ### The other heroes' elbows
 
@@ -321,7 +321,7 @@ Fixed 2026-12-22, [PR #326](https://github.com/beknar/claude-ue5/pull/326). Scri
 
 The old clips aimed the blade first and left the wrist to follow, so it twisted further than a wrist can and its skin wound up like a candy wrapper. Now each cut is a swing of the whole arm: her shoulder and elbow move the sword, and her hand only tips a little toward the blade.
 
-The game no longer attacks with these three clips, so the viewer showed them with empty hands. It now shows her starting sword in them.
+The game no longer attacks with these three clips (it has them, but her swords swing the Warrior's slashes), so the viewer showed them with empty hands. It now shows her starting sword in them.
 
 **The grip**, the same in all three: her fingers close on the hilt and her thumb goes round it from the other side.
 
@@ -537,7 +537,7 @@ At 0.21 and 0.46 s, before (left) and after (right), from the front and from abo
 
 Fixed 2026-12-22, [PR #327](https://github.com/beknar/claude-ue5/pull/327), with all the Martial Artist's fixes below. Script: `anim_stab_fix.py`, for the three stabs.
 
-The three stabs are new movements, each made from a video the user chose. She has a blade in each hand, and in these clips she holds them in ways the game does not: the viewer reads each clip's grip from `clip_grips.json`.
+The three stabs are new movements, each made from a video the user chose. She has a blade in each hand, and in these clips she holds them in ways of their own: the viewer reads each clip's grip from `clip_grips.json`.
 
 A straight stab. Her right foot steps in, then the hand goes from her belly straight out at shoulder height as her shoulder turns in. Her forefinger lies along the blade, and her palm turns down on the way.
 
@@ -751,6 +751,18 @@ Script: `anim_two_hand_fix.py`.
 At 0.21 and 0.46 s, before (left) and after (right), from the front and from above:
 
 ![Mage B29 Thrust2H, before and after](images/fixed_animations/mage_thrust2h.jpg)
+
+## In the game
+
+Imported 2026-12-23 by `pipeline/unreal/982_hero_clips.py`, tested in play by `868 hold982`. A packaged game has them once it is cooked again.
+
+- **The clips** replace the old ones under their old names, so every weapon that used a clip plays the fixed one. Each keeps the frames it was solved at (60 to 120 a second). Four chi clips have keys that fit no whole frame rate; there a bone is up to 2 degrees off at its fastest moment.
+- **The stabs** are longer than the old ones, so the game plays the part round each blow. Stab3 has four blows, so a knife now has six attacks in turn. Their rate keeps her attacks a second, and so her damage, as before. The three replaced kicks are done the same way.
+- **The grips** belong to the clip: the knives turn in her hands while a stab plays and turn back after it. The knife's tip is where the viewer has it (0.0 cm off).
+- **The bows' strings** are drawn to her fingers while she shoots. The bow has its own string the rest of the time.
+- **The two shaman staffs** have their own swings for the Warrior.
+- **The elbows' skin** is changed on the five heroes' own meshes, so it holds in every clip.
+- `rd.ClipHold 0` in the console turns the grips and strings off, to compare.
 
 ## Where the fixes are
 
