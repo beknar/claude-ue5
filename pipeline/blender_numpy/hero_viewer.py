@@ -22,7 +22,7 @@ import argparse, base64, json, os, re, shutil, struct
 ap = argparse.ArgumentParser()
 ap.add_argument("src"); ap.add_argument("out")
 ap.add_argument("--heroes", default="Warrior,Mage,Warlock,Rogue,MartialArtist,Summoner")
-ap.add_argument("--overlay", default="", help="a folder of fixes made in Blender, each taken in place of the export's: <Hero>/clips/<file>.glb (anim_elbow_fix.py), <Hero>/mesh.glb (skin_elbow_fix.py); <Hero>/weapon_clips.json: clips of their own for some of a clip's weapons (anim_two_hand_fix.py --as); <Hero>/weapon_also.json: clips a weapon is held in besides the game's (a clip the game no longer attacks with: the Warlock's Slash1 to 3 with her sword), written by hand; <Hero>/strings.json: a bow's string at each key, drawn in place of the mesh's own (anim_aim_fix.py)")
+ap.add_argument("--overlay", default="", help="a folder of fixes made in Blender, each taken in place of the export's: <Hero>/clips/<file>.glb (anim_elbow_fix.py), <Hero>/mesh.glb (skin_elbow_fix.py); <Hero>/weapon_clips.json: clips of their own for some of a clip's weapons (anim_two_hand_fix.py --as); <Hero>/weapon_also.json: clips a weapon is held in besides the game's (a clip the game no longer attacks with: the Warlock's Slash1 to 3 with her sword), written by hand; <Hero>/strings.json: a bow's string at each key, drawn in place of the mesh's own (anim_aim_fix.py); <Hero>/clip_grips.json: how a clip's hands hold their weapons where it is not the game's grip (anim_stab_fix.py)")
 A = ap.parse_args()
 ONE_FILE = A.out.lower().endswith(".html")
 TITLES = {"Warrior": "Warrior", "Mage": "Mage", "Warlock": "Warlock", "Rogue": "Rogue", "MartialArtist": "Martial Artist", "Summoner": "Summoner"}
@@ -168,6 +168,9 @@ for hero in [h for h in A.heroes.split(",") if h]:
         e["assets"] = [next((c["asset"] for c in meta["clips"] if c.get("file", c["name"]) == f), None) for f in e["clips"]]
         assert all(e["assets"]), f"{hero}: weapon_also.json names a clip not among the export's: {e['clips']}"
         e["n"] = 0
+    # (a clip whose hands hold their weapons another way than the game's grip: anim_stab_fix.py's turn of the hand's frame, put before the grip)
+    pg = os.path.join(A.overlay, hero, "clip_grips.json") if A.overlay else ""
+    grips = json.load(open(pg, encoding="utf-8")) if pg and os.path.exists(pg) else []
     clips, kept, folded, missing, locked = [], 0, 0, set(), 0
     used = set(); overlaid = []
     for c in meta["clips"]:
@@ -233,13 +236,13 @@ for hero in [h for h in A.heroes.split(",") if h]:
     cpath = os.path.join(d, "check.json")
     checks = json.load(open(cpath, encoding="utf-8")) if os.path.exists(cpath) else []
     clips.sort(key=lambda x: (ORDER.index(x["kind"]), x["name"].lower()))
-    HEROES.append({"id": hero, "title": TITLES.get(hero, hero), "clips": clips, "weapons": weapons, "checks": checks, "strings": strings, "glb": glb})
+    HEROES.append({"id": hero, "title": TITLES.get(hero, hero), "clips": clips, "weapons": weapons, "checks": checks, "strings": strings, "grips": grips, "glb": glb})
     print(f"hero {hero}: {len(clips)} clips ({sum(1 for c in clips if c['weapons'])} with a weapon), {len(weapons)} weapons, "
           f"{kept} channels kept, {folded} folded to one key, {locked} root channels held, {len(glb) / 1e6:.1f} MB"
           + (f", bones not on the mesh: {sorted(missing)[:6]}" if missing else "") + (f", from the overlay: {overlaid}" if overlaid else "")
           + (", her mesh from the overlay" if mesh_over else "") + (f", {len(strings)} bow strings" if strings else ""))
 
-META = [{"id": h["id"], "title": h["title"], "clips": h["clips"], "weapons": h["weapons"], "checks": h["checks"], "strings": h["strings"]} for h in HEROES]
+META = [{"id": h["id"], "title": h["title"], "clips": h["clips"], "weapons": h["weapons"], "checks": h["checks"], "strings": h["strings"], "grips": h["grips"]} for h in HEROES]
 PAGE = r"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hero animations</title>
@@ -441,18 +444,22 @@ function poseString() {
     for (const i of q.wrap) { const f = (O.getY(i) - y0) / (y1 - y0) * (n - 1), j = Math.min(n - 2, Math.max(0, Math.floor(f))), w = f - j, c = v.copy(p[j]).lerp(p[j + 1], w);
       G.setXYZ(i, O.getX(i) + c.x - x0, c.y, O.getZ(i) + c.z - z0); } G.needsUpdate = true; }
 }
-function frameOn(bone, grip) {
+// (a clip that holds its weapons another way than the game: clip_grips.json's turn of the hand's frame, before the grip)
+function clipGrip(bone) { const f = list[idx] && list[idx].asset.split('/').pop().split('.')[0]; return (META.grips || []).find(x => x.clip === f && x.bone === bone); }
+function frameOn(bone, grip, plain) {
   const g = new THREE.Group(); g.position.copy(ueT(grip.t)); g.quaternion.copy(ueQ(grip.q)); g.scale.copy(ueS(grip.s));
-  const b = model.getObjectByName(bone); if (!b) return null; b.add(g); held.push(g); return g;
+  const b = model.getObjectByName(bone); if (!b) return null; const t = plain ? null : clipGrip(bone);
+  if (t) { const o = new THREE.Group(); new THREE.Matrix4().fromArray(t.turn).decompose(o.position, o.quaternion, o.scale); o.add(g); b.add(o); held.push(o); } else b.add(g);
+  held.push(g); return g;
 }
-async function hold(wi) {
-  const key = META.id + ':' + wi;
+async function hold(wi, plain) {
+  const own = !plain && (clipGrip('hand_r') || clipGrip('hand_l')), key = META.id + ':' + wi + (own ? ':' + own.clip : '');
   if (heldFor === key) return; dropHeld(); heldFor = key; state.weapon = null;
   if (wi === '' || wi < 0) return;
   const w = META.weapons[wi]; if (!w || !w.mesh) return;
-  const g = frameOn(w.bone, w.grip); if (!g) { state.error = 'no bone ' + w.bone; return; }
+  const g = frameOn(w.bone, w.grip, plain); if (!g) { state.error = 'no bone ' + w.bone; return; }
   g.name = 'weapon'; const m = await weaponMesh(w.mesh); if (heldFor !== key) return; g.add(m); readyString(g, m, w.mesh);
-  if (w.off && w.off.mesh) { const o = frameOn(w.off.bone, w.off.grip); if (o) { const om = await weaponMesh(w.off.mesh); if (heldFor === key) o.add(om); } }
+  if (w.off && w.off.mesh) { const o = frameOn(w.off.bone, w.off.grip, plain); if (o) { const om = await weaponMesh(w.off.mesh); if (heldFor === key) o.add(om); } }
   if (w.flail && w.flail.head) {
     // (the chain straight on from the haft: each link FlailPitch29 cm on from the tip, the head after the last; +X along the way)
     const tip = new THREE.Vector3(...w.flail.tip), way = tip.clone().normalize(), turn = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(1, 0, 0), way);
@@ -554,7 +561,7 @@ state.check = async () => {
     for (const c of h.checks) {
       const ci = list.findIndex(x => x.asset === c.clip), wi = META.weapons.findIndex(w => w.name === c.weapon && w.attacks.includes(c.clip) && w.mesh);
       if (ci < 0 || wi < 0) { out.push({ hero: h.id, weapon: c.weapon, error: ci < 0 ? 'clip not in the page' : 'weapon not in the page' }); continue; }
-      play(ci); await hold(wi); T = c.time; pose();
+      play(ci); await hold(wi, true); T = c.time; pose();
       const g = held.find(x => x.name === 'weapon'); g.updateMatrixWorld(true); model.updateMatrixWorld(true);
       const at = p => model.worldToLocal(g.localToWorld(new THREE.Vector3(...p)));
       const o = at([0, 0, 0]), f = at(c.far_local);

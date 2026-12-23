@@ -1,0 +1,75 @@
+{
+ "hero": "MartialArtist",
+ "clip": "AS_MartialArtist_Chi_PiercingPalm",
+ "length_s": 0.917,
+ "new_fist_share_l": 0.12,
+ "old_hand_at_most_deg": 91,
+ "new_fist_share_r": 0.12,
+ "other_bones_moved_cm": 0.0,
+ "before": {
+  "length_s": 0.917,
+  "forearms_least_apart_cm": [
+   17.8,
+   0.535
+  ],
+  "arms_skin_least_apart_cm": [
+   9.1,
+   0.535
+  ],
+  "arm_in_her_most_cm": [
+   0.0,
+   0.0
+  ],
+  "wrist_past_most_deg": [
+   10.7,
+   0.229
+  ],
+  "elbow_least_deg": 5,
+  "knee_least_deg": 37,
+  "lowest_cm": [
+   -4.4,
+   0.688
+  ],
+  "right_ankle_highest_cm": [
+   14.3,
+   0.458
+  ],
+  "right_ankle_fastest_m_s": [
+   0.5,
+   0.306
+  ]
+ },
+ "after": {
+  "length_s": 0.917,
+  "forearms_least_apart_cm": [
+   17.8,
+   0.535
+  ],
+  "arms_skin_least_apart_cm": [
+   9.1,
+   0.535
+  ],
+  "arm_in_her_most_cm": [
+   0.0,
+   0.0
+  ],
+  "wrist_past_most_deg": [
+   10.7,
+   0.229
+  ],
+  "elbow_least_deg": 5,
+  "knee_least_deg": 37,
+  "lowest_cm": [
+   -4.4,
+   0.688
+  ],
+  "right_ankle_highest_cm": [
+   14.3,
+   0.458
+  ],
+  "right_ankle_fastest_m_s": [
+   0.5,
+   0.306
+  ]
+ }
+}

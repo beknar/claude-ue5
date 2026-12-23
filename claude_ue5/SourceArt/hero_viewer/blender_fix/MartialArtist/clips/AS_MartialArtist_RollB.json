@@ -1,0 +1,75 @@
+{
+ "hero": "MartialArtist",
+ "clip": "AS_MartialArtist_RollB",
+ "length_s": 0.792,
+ "new_fist_share_l": 1.0,
+ "old_hand_at_most_deg": 0,
+ "new_fist_share_r": 1.0,
+ "other_bones_moved_cm": 0.0,
+ "before": {
+  "length_s": 0.792,
+  "forearms_least_apart_cm": [
+   30.9,
+   0.792
+  ],
+  "arms_skin_least_apart_cm": [
+   25.0,
+   0.792
+  ],
+  "arm_in_her_most_cm": [
+   0.0,
+   0.0
+  ],
+  "wrist_past_most_deg": [
+   0.0,
+   0.0
+  ],
+  "elbow_least_deg": 5,
+  "knee_least_deg": 14,
+  "lowest_cm": [
+   -9.7,
+   0.66
+  ],
+  "right_ankle_highest_cm": [
+   58.2,
+   0.396
+  ],
+  "right_ankle_fastest_m_s": [
+   6.1,
+   0.0
+  ]
+ },
+ "after": {
+  "length_s": 0.792,
+  "forearms_least_apart_cm": [
+   30.9,
+   0.792
+  ],
+  "arms_skin_least_apart_cm": [
+   25.4,
+   0.792
+  ],
+  "arm_in_her_most_cm": [
+   0.0,
+   0.0
+  ],
+  "wrist_past_most_deg": [
+   0.0,
+   0.0
+  ],
+  "elbow_least_deg": 5,
+  "knee_least_deg": 14,
+  "lowest_cm": [
+   -9.7,
+   0.66
+  ],
+  "right_ankle_highest_cm": [
+   58.2,
+   0.396
+  ],
+  "right_ankle_fastest_m_s": [
+   6.1,
+   0.0
+  ]
+ }
+}

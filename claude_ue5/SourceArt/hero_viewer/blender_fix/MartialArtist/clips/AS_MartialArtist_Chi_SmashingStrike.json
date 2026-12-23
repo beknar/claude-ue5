@@ -1,0 +1,75 @@
+{
+ "hero": "MartialArtist",
+ "clip": "AS_MartialArtist_Chi_SmashingStrike",
+ "length_s": 1.042,
+ "new_fist_share_l": 1.0,
+ "old_hand_at_most_deg": 0,
+ "new_fist_share_r": 1.0,
+ "other_bones_moved_cm": 0.0,
+ "before": {
+  "length_s": 1.042,
+  "forearms_least_apart_cm": [
+   13.9,
+   0.347
+  ],
+  "arms_skin_least_apart_cm": [
+   0.1,
+   0.347
+  ],
+  "arm_in_her_most_cm": [
+   0.0,
+   0.0
+  ],
+  "wrist_past_most_deg": [
+   0.0,
+   0.0
+  ],
+  "elbow_least_deg": 5,
+  "knee_least_deg": 23,
+  "lowest_cm": [
+   -3.8,
+   0.434
+  ],
+  "right_ankle_highest_cm": [
+   12.4,
+   0.26
+  ],
+  "right_ankle_fastest_m_s": [
+   0.5,
+   0.347
+  ]
+ },
+ "after": {
+  "length_s": 1.042,
+  "forearms_least_apart_cm": [
+   13.9,
+   0.347
+  ],
+  "arms_skin_least_apart_cm": [
+   1.8,
+   0.347
+  ],
+  "arm_in_her_most_cm": [
+   0.0,
+   0.0
+  ],
+  "wrist_past_most_deg": [
+   0.0,
+   0.0
+  ],
+  "elbow_least_deg": 5,
+  "knee_least_deg": 23,
+  "lowest_cm": [
+   -3.8,
+   0.434
+  ],
+  "right_ankle_highest_cm": [
+   12.4,
+   0.26
+  ],
+  "right_ankle_fastest_m_s": [
+   0.5,
+   0.347
+  ]
+ }
+}
