@@ -210,7 +210,7 @@ At 0.09 and 0.17 s, before (left) and after (right):
 
 ## The other heroes
 
-The same faults were looked for in the other five heroes' copies of these clips (2026-12-22): 18 clips had them and are fixed below, in Blender and the viewer only. They are measured at 24 samples a second, the bows' strings at 48.
+The same faults were looked for in the other five heroes' copies of these clips (2026-12-22): 18 clips had them and are fixed below, in Blender and the viewer only ([PR #325](https://github.com/beknar/claude-ue5/pull/325)). They are measured at 24 samples a second, the bows' strings at 48.
 
 ### The other heroes' elbows
 
