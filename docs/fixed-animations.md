@@ -440,7 +440,7 @@ At 0.00, 0.17, 0.41, 0.63 and 1.17 s, before (left) and after (right), from the 
 
 ## Rogue: Stab1, Stab2 and Stab3
 
-Replaced 2026-12-22, with the Martial Artist's [Stab1](#martial-artist-stab1), [Stab2](#martial-artist-stab2) and [Stab3](#martial-artist-stab3): the same movements and grips. Script: `anim_stab_fix.py`.
+Replaced 2026-12-22, [PR #328](https://github.com/beknar/claude-ue5/pull/328), with the Martial Artist's [Stab1](#martial-artist-stab1), [Stab2](#martial-artist-stab2) and [Stab3](#martial-artist-stab3): the same movements and grips. Script: `anim_stab_fix.py`.
 
 They are made again on her own body, not copied over:
 
