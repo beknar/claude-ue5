@@ -212,7 +212,7 @@ def report(body, arm, sw, poses, ts):
 
 
 def write(src, dst, body, ts, turns):
-    """the clip with these bones' rotations on new keys (a bone's every other channel as it was)"""
+    """the clip with these bones' rotations on new keys (a bone's every other channel as it was); a key (bone, "translation") its place"""
     raw = open(src, "rb").read(); n = struct.unpack("<I", raw[12:16])[0]; J = json.loads(raw[20:20 + n]); o = 20 + n
     B = bytearray(raw[o + 8:o + 8 + struct.unpack("<I", raw[o:o + 4])[0]]); an = J["animations"][0]
     def add(arr, typ):
@@ -225,14 +225,15 @@ def write(src, dst, body, ts, turns):
     ti = add(ts, "SCALAR"); node = {nd.get("name"): i for i, nd in enumerate(J["nodes"])}
     chan = {(J["nodes"][c["target"]["node"]].get("name"), c["target"]["path"]): c for c in an["channels"]}
     for nm, qs in turns.items():
+        nm, path = nm if isinstance(nm, tuple) else (nm, "rotation")
         qs = np.array(qs)
         for i in range(1, len(qs)):
-            if qs[i] @ qs[i - 1] < 0: qs[i] = -qs[i]
-        c = chan.get((nm, "rotation"))
+            if path == "rotation" and qs[i] @ qs[i - 1] < 0: qs[i] = -qs[i]
+        c = chan.get((nm, path))
         if c is None:
             assert nm in node, f"{nm}: no such bone in the clip"
-            c = {"target": {"node": node[nm], "path": "rotation"}}; an["channels"].append(c)
-        an["samplers"].append({"input": ti, "output": add(qs, "VEC4"), "interpolation": "LINEAR"}); c["sampler"] = len(an["samplers"]) - 1
+            c = {"target": {"node": node[nm], "path": path}}; an["channels"].append(c)
+        an["samplers"].append({"input": ti, "output": add(qs, "VEC4" if path == "rotation" else "VEC3"), "interpolation": "LINEAR"}); c["sampler"] = len(an["samplers"]) - 1
     while len(B) % 4: B.append(0)
     J["buffers"][0]["byteLength"] = len(B); js = json.dumps(J, separators=(",", ":")).encode(); js += b" " * (-len(js) % 4)
     os.makedirs(os.path.dirname(dst), exist_ok=True)

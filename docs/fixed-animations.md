@@ -28,6 +28,15 @@ Hero clips with a fault seen in the three.js viewer, fixed in Blender and shown 
 | Martial Artist | [B29 Smash2H](#martial-artist-b29-smash2h) | Wizard's Staff, Shaman's Totem Staff, Primitive Shaman's Staff | **Fixed** | **Fixed** | old clip |
 | Martial Artist | [B29 Swing2H](#martial-artist-b29-swing2h) | Wizard's Staff, Shaman's Totem Staff, Primitive Shaman's Staff | **Fixed** | **Fixed** | old clip |
 | Martial Artist | [B29 Thrust2H](#martial-artist-b29-thrust2h) | Wizard's Staff, Shaman's Totem Staff, Primitive Shaman's Staff | **Fixed** | **Fixed** | old clip |
+| Martial Artist | [Stab1](#martial-artist-stab1) | Her daggers and knives | **Fixed** | **Fixed** | old clip, the same grip in every clip |
+| Martial Artist | [Stab2](#martial-artist-stab2) | Her daggers and knives | **Fixed** | **Fixed** | old clip, the same grip in every clip |
+| Martial Artist | [Stab3](#martial-artist-stab3) | Her daggers and knives | **Fixed** | **Fixed** | old clip, the same grip in every clip |
+| Martial Artist | [Chi Chain Punch](#martial-artist-chi-chain-punch-and-straight-punch) | | **Fixed** | **Fixed** | old clip |
+| Martial Artist | [Chi Straight Punch](#martial-artist-chi-chain-punch-and-straight-punch) | | **Fixed** | **Fixed** | old clip |
+| Martial Artist | [Chi Roundhouse Kick](#martial-artist-chi-roundhouse-kick) | | **Fixed** | **Fixed** | old clip |
+| Martial Artist | [Chi Side Kick](#martial-artist-chi-side-kick) | | **Fixed** | **Fixed** | old clip |
+| Martial Artist | [Chi Spinning Kick](#martial-artist-chi-spinning-kick) | | **Fixed** | **Fixed** | old clip |
+| Martial Artist | [the fist, in 11 more clips](#martial-artist-the-fist-in-11-more-clips) | | **Fixed** | **Fixed** | old clip |
 | Summoner | [B29 Smash2H](#summoner-b29-smash2h) | Wizard's Staff, Shaman's Totem Staff, Primitive Shaman's Staff | **Fixed** | **Fixed** | old clip |
 | Summoner | [B29 Swing2H](#summoner-b29-swing2h) | Wizard's Staff, Shaman's Totem Staff, Primitive Shaman's Staff | **Fixed** | **Fixed** | old clip |
 | Summoner | [B29 Thrust2H](#summoner-b29-thrust2h) | Wizard's Staff, Shaman's Totem Staff, Primitive Shaman's Staff | **Fixed** | **Fixed** | old clip |
@@ -36,7 +45,7 @@ Hero clips with a fault seen in the three.js viewer, fixed in Blender and shown 
 | Mage | [B29 Thrust2H](#mage-b29-thrust2h) | Wizard's Staff, Shaman's Totem Staff, Primitive Shaman's Staff | **Fixed** | **Fixed** | old clip |
 | Warlock, Rogue, Mage, Summoner | [the elbows, in every clip](#the-other-heroes-elbows) | | **Fixed** | **Fixed** | old weights |
 
-"Fixed" is measured on her skinned body (48 to 120 samples a second, 24 for a weapon's distance from her body) and judged in still pictures. The clips have not been watched in motion. What is left to do is in [TODO.md](../TODO.md).
+"Fixed" is measured on her skinned body (30 to 120 samples a second, 24 for a weapon's distance from her body, 13 samples a clip for the 11 clips with only a new fist) and judged in still pictures. The clips have not been watched in motion. What is left to do is in [TODO.md](../TODO.md).
 
 The pictures were taken as each fix was finished. Where a later fix changed the same moment, the caption says so.
 
@@ -471,6 +480,127 @@ Script: `anim_two_hand_fix.py`.
 At 0.21 and 0.46 s, before (left) and after (right), from the front and from above:
 
 ![Martial Artist B29 Thrust2H, before and after](images/fixed_animations/martialartist_thrust2h.jpg)
+
+## Martial Artist: Stab1
+
+Fixed 2026-12-22, PRLINK, with all the Martial Artist's fixes below. Script: `anim_stab_fix.py`, for the three stabs.
+
+The three stabs are new movements, each made from a video the user chose. She has a blade in each hand, and in these clips she holds them in ways the game does not: the viewer reads each clip's grip from `clip_grips.json`.
+
+A straight stab. Her right foot steps in, then the hand goes from her belly straight out at shoulder height as her shoulder turns in. Her forefinger lies along the blade, and her palm turns down on the way.
+
+| | Before | After |
+|---|---|---|
+| Length | 0.71 s | 2.0 s |
+| Wrists past their natural range, at most | 13 degrees | 0 |
+| Blade off the line of her forearm at the hit | not measured | 4 degrees |
+
+The demonstrator holds the stab for about a second; here it is held for 0.3 s.
+
+Before (top) and after (bottom), from her right. The last column is the new grip:
+
+![Martial Artist Stab1, before and after](images/fixed_animations/martialartist_stab1.jpg)
+
+## Martial Artist: Stab2
+
+A stab in the reverse grip: the blade hangs down from the bottom of her fist, her thumb folded over the top. The fist is punched straight out from under her chin and comes back, her feet planted.
+
+| | Before | After |
+|---|---|---|
+| Length | 0.75 s | 1.7 s |
+| Wrists past their natural range, at most | 9 degrees | 0 |
+
+Before (top) and after (bottom), from her right. The last column is the new grip:
+
+![Martial Artist Stab2, before and after](images/fixed_animations/martialartist_stab2.jpg)
+
+## Martial Artist: Stab3
+
+Four cuts with both blades in the reverse grip: right, left, right, left. Each arm swings up from low, out ahead, over her head and back down past her cheek, half a circle behind the other.
+
+| | Before | After |
+|---|---|---|
+| Length | 0.79 s | 3.0 s |
+| Wrists past their natural range, at most | 12 degrees | 0 |
+| Her two arms' skin, at the nearest | touching (0.1 cm) | 7.4 cm apart |
+
+Before (top) and after (bottom), from her right. The last column is the new grip:
+
+![Martial Artist Stab3, before and after](images/fixed_animations/martialartist_stab3.jpg)
+
+**The nine knives she uses in these clips**, each measured at its own length: seven never go through her. The Kukri grazes her right arm for one frame of Stab3 (0.3 s). **The Wrist Blade is not fixed**: it reaches 29 cm behind her hand and goes through her in parts of all three clips.
+
+Her elbows stop about 25 degrees short of straight. The demonstrator's left hand is empty in the first two videos; hers holds her second blade in the reverse grip, out of the way of the striking arm.
+
+## Martial Artist: Chi Chain Punch and Straight Punch
+
+Script: `anim_chi_fix.py`, for all her chi clips.
+
+| Fault | Before | After |
+|---|---|---|
+| Chain Punch: her two arms' skin, at the nearest | touching (0.1 cm) | 9.4 cm apart |
+| Chain Punch: an arm inside her torso, at most | 1.9 cm | 0 |
+| Chain Punch: wrists past their natural range, at most | 6 degrees | 0 |
+| Both: the hand | fingers hanging open, the thumb sticking out | a closed fist, the thumb across the fingers |
+
+Each fist of the Chain Punch now keeps to its own side. The Straight Punch's arms and body are as they were; only the hands changed.
+
+![Martial Artist Chain Punch and Straight Punch, before and after](images/fixed_animations/martialartist_punches.jpg)
+
+## Martial Artist: Chi Roundhouse Kick
+
+The three kicks are new movements, each made from a video the user chose. The videos kick with the left leg; hers are the mirror image, with her right leg as before.
+
+Her back leg comes up folded, the knee swings through as her hips turn over, and the shin whips out to a straight leg at chest height.
+
+| | Before | After |
+|---|---|---|
+| Length | 0.79 s | 1.6 s |
+| Right ankle at its highest | 1.00 m | 1.21 m |
+
+Before (top) and after (bottom), from her right:
+
+![Martial Artist Roundhouse Kick, before and after](images/fixed_animations/martialartist_roundhouse.jpg)
+
+## Martial Artist: Chi Side Kick
+
+A step up beside the standing foot, a kick at hip height, the knee drawn back, and a second kick at head height with her body leaning away.
+
+| | Before | After |
+|---|---|---|
+| Length | 0.79 s | 2.4 s |
+| Knee bent backwards, at most | 28 degrees | never |
+| An arm inside her torso, at most | 4.5 cm | 0 |
+| Right ankle at its highest | 0.96 m | 1.37 m |
+
+Before (top) and after (bottom), from her right:
+
+![Martial Artist Side Kick, before and after](images/fixed_animations/martialartist_side_kick.jpg)
+
+## Martial Artist: Chi Spinning Kick
+
+She turns away on her front foot, the leg goes up as her back comes round, sweeps through the target with the heel and hooks back.
+
+| | Before | After |
+|---|---|---|
+| Length | 1.17 s | 1.32 s |
+| An arm inside her torso, at most | 4.7 cm | 0 |
+| Wrists past their natural range, at most | 6 degrees | 0 |
+| Right ankle at its highest | 0.90 m | 1.40 m |
+
+Before (top) and after (bottom), from the front:
+
+![Martial Artist Spinning Kick, before and after](images/fixed_animations/martialartist_spinning_kick.jpg)
+
+## Martial Artist: the fist in 11 more clips
+
+The same open hand was in Box 01, Dash, Front Kick 02, Roll B, Roll F, Walk and the chi clips Axe Kick, Rear Kick, Smashing Strike, Meteor Fist and Piercing Palm. They have the closed fist now. Where the clip opens a hand on purpose (the Piercing Palm, the Meteor Fist) it still opens. Nothing but her fingers moved (0.0 cm).
+
+Her arms still touch in Box 01, as they did before.
+
+![Martial Artist's fists, before and after](images/fixed_animations/martialartist_fists.jpg)
+
+![Martial Artist's Piercing Palm, Meteor Fist, Smashing Strike and Box 01, before and after](images/fixed_animations/martialartist_palms.jpg)
 
 ## Summoner: B29 Smash2H
 

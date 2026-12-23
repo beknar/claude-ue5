@@ -1,0 +1,75 @@
+{
+ "hero": "MartialArtist",
+ "clip": "AS_MartialArtist_Chi_AxeKick",
+ "length_s": 0.917,
+ "new_fist_share_l": 1.0,
+ "old_hand_at_most_deg": 0,
+ "new_fist_share_r": 1.0,
+ "other_bones_moved_cm": 0.0,
+ "before": {
+  "length_s": 0.917,
+  "forearms_least_apart_cm": [
+   42.5,
+   0.458
+  ],
+  "arms_skin_least_apart_cm": [
+   26.1,
+   0.458
+  ],
+  "arm_in_her_most_cm": [
+   0.0,
+   0.0
+  ],
+  "wrist_past_most_deg": [
+   0.0,
+   0.0
+  ],
+  "elbow_least_deg": 73,
+  "knee_least_deg": -13,
+  "lowest_cm": [
+   -4.8,
+   0.764
+  ],
+  "right_ankle_highest_cm": [
+   152.4,
+   0.306
+  ],
+  "right_ankle_fastest_m_s": [
+   11.7,
+   0.076
+  ]
+ },
+ "after": {
+  "length_s": 0.917,
+  "forearms_least_apart_cm": [
+   42.5,
+   0.458
+  ],
+  "arms_skin_least_apart_cm": [
+   30.6,
+   0.458
+  ],
+  "arm_in_her_most_cm": [
+   0.0,
+   0.0
+  ],
+  "wrist_past_most_deg": [
+   0.0,
+   0.0
+  ],
+  "elbow_least_deg": 73,
+  "knee_least_deg": -13,
+  "lowest_cm": [
+   -4.8,
+   0.764
+  ],
+  "right_ankle_highest_cm": [
+   152.4,
+   0.306
+  ],
+  "right_ankle_fastest_m_s": [
+   11.7,
+   0.076
+  ]
+ }
+}

@@ -1,0 +1,75 @@
+{
+ "hero": "MartialArtist",
+ "clip": "AS_MartialArtist_Chi_MeteorFist",
+ "length_s": 1.458,
+ "new_fist_share_l": 0.25,
+ "old_hand_at_most_deg": 91,
+ "new_fist_share_r": 1.0,
+ "other_bones_moved_cm": 0.0,
+ "before": {
+  "length_s": 1.458,
+  "forearms_least_apart_cm": [
+   33.0,
+   0.243
+  ],
+  "arms_skin_least_apart_cm": [
+   28.7,
+   0.243
+  ],
+  "arm_in_her_most_cm": [
+   0.0,
+   0.0
+  ],
+  "wrist_past_most_deg": [
+   4.5,
+   0.243
+  ],
+  "elbow_least_deg": 4,
+  "knee_least_deg": 10,
+  "lowest_cm": [
+   -8.1,
+   1.215
+  ],
+  "right_ankle_highest_cm": [
+   52.7,
+   0.608
+  ],
+  "right_ankle_fastest_m_s": [
+   2.8,
+   0.608
+  ]
+ },
+ "after": {
+  "length_s": 1.458,
+  "forearms_least_apart_cm": [
+   33.0,
+   0.243
+  ],
+  "arms_skin_least_apart_cm": [
+   28.7,
+   0.243
+  ],
+  "arm_in_her_most_cm": [
+   0.0,
+   0.0
+  ],
+  "wrist_past_most_deg": [
+   4.5,
+   0.243
+  ],
+  "elbow_least_deg": 4,
+  "knee_least_deg": 10,
+  "lowest_cm": [
+   -8.1,
+   1.215
+  ],
+  "right_ankle_highest_cm": [
+   52.7,
+   0.608
+  ],
+  "right_ankle_fastest_m_s": [
+   2.8,
+   0.608
+  ]
+ }
+}

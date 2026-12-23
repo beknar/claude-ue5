@@ -201,6 +201,7 @@ class Arm:
         """the weapon she holds: its long axis through the fit's grip in the hand's frame, and points along it with its radius there"""
         w = next(x for x in json.load(open(os.path.join(export, hero, "weapons.json"), encoding="utf-8"))["weapons"]
                  if x["name"] == name and x.get("mesh"))
+        if w["bone"] != f"hand_{self.s}" and w.get("off", {}).get("bone") == f"hand_{self.s}": w = w["off"]     # (its twin in the other hand)
         P = M.weapon_points(os.path.join(export, "weapons", w["mesh"] + ".glb"))
         G = M.trs(M.UE_T(w["grip"]["t"]), M.UE_Q(w["grip"]["q"]), M.UE_S(w["grip"]["s"]))
         Ph = (np.c_[P, np.ones(len(P))] @ G.T)[:, :3]                      # (the weapon's points in the hand's frame)
