@@ -11,8 +11,12 @@
 Writes <overlay>/<Hero>/clips/<clip>.glb and <overlay>/<Hero>/clip_grips.json: how the blades lie in each hand in these clips, a turn of the
 hand's frame put before the game's own grip (hero_viewer.py's; her 60 blades share one line and one edge way, so one turn does for all).
 The hands' fingers are solved once and kept in the --fist file.
+
+Another hero takes the same three (the Rogue, the user's of 2026-12-22: "replace the rogue's stabs with the martial artist's stabs"): the turns and
+the arms' ways are the same, the feet's places go by her legs' length and the hilt's place in the hand by her palm's (both 1 for the Martial Artist,
+whose numbers these are), and a cloak with bones of its own hangs from her upper back (hang()).
 """
-import argparse, json, math, os, sys
+import argparse, json, math, os, re, sys
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import anim30_measure as M
@@ -24,6 +28,11 @@ from anim_slash_fix import crossings, write
 BLADE = "Dagger"
 HOLD_R = 1.0                               # (cm: the fingers' skin off the hilt's line)
 OUT = 2.4                                  # (cm: the hilt's line out of the middle of the hand, on the palm's skin)
+LEG, PALM = 0.768, 0.1082                  # (m: the Martial Artist's leg, hip to ankle, and palm, wrist to the middle knuckle: the tracks and the holds are hers)
+CLOAK = ((0.0, 0.0), (0.35, 0.04), (0.6, 0.08), (0.8, 0.12))    # (each bone down a cloak's chain: its share of the hips' turn against her upper back's, its lag in s)
+BACK, LEAN, GATHER, HEM = (0.0, 0.6, 0.9, 1.0), 14.0, 0.15, 1.0   # (to keep the hem over the floor as she sinks: each bone's share of a turn back, the most of it in
+                                           #  degrees, then the cloth gathered by so much of its length at most; the hem's height in cm)
+ROOM = {"Rogue": 0.12}                     # (a hero's own room at her waist: a low hand so much further out, in arm's lengths)
 SABRE = 27.0                               # (degrees between the hand's way and the blade laid along it)
 # The tracks are anim_chi_fix.py's (pel, che, head: turn toward her left, tilt to her left, tilt to the front; at: the pelvis' place, her left and
 # front; fl / fr_: a foot's ball on the ground (her left, front, up; m), its turn, its heel's lift), here from the middle between her feet.
@@ -68,7 +77,16 @@ STABS = {
 }
 
 
+def of_hers(x, hers):
+    """a length against the Martial Artist's (1 for her own)"""
+    k = x / hers; return 1.0 if abs(k - 1) < 0.02 else k
+
+
 # ---------------------------------------------------------------- the hold
+def palm_of(rig, s):
+    b, ix = rig.b, rig.ix; return of_hers(float(np.linalg.norm(b.world_rest[ix[f"middle_01_{s}"]][:3, 3] - b.world_rest[ix[f"hand_{s}"]][:3, 3])), PALM)
+
+
 def hand_axes(rig, s):
     """in the hand's frame: the fingers' way, across the palm toward the thumb, out of the palm"""
     b, ix = rig.b, rig.ix; R = b.world_rest; inv = np.linalg.inv(R[ix[f"hand_{s}"]]); at = lambda n: (inv @ R[ix[f"{n}_{s}"]])[:3, 3]; A = rig.arm[s]
@@ -77,9 +95,9 @@ def hand_axes(rig, s):
 
 def hold_turn(rig, s, how):
     """(the hand frame's turn put before the game's grip, a point of the hilt's line, the blade's way) for a grip"""
-    A = rig.arm[s]; d, k, n = hand_axes(rig, s); u = A.haft[0]; c = A.line + u * ((d * 0.084 - A.line) @ u); e = unit(d - u * (d @ u)); a = math.radians(SABRE)
-    if how == "reverse": u2 = unit(-k * math.cos(math.radians(8)) + d * math.sin(math.radians(8))); e2 = d; c2 = d * 0.084 + n * OUT / 100          # (its edge still to the front)
-    else: u2 = d * math.cos(a) + k * math.sin(a); e2 = -k; c2 = d * 0.082 + n * (OUT + 0.2) / 100                                                  # (its back up, under the forefinger)
+    A = rig.arm[s]; d, k, n = hand_axes(rig, s); u = A.haft[0]; q = palm_of(rig, s); c = A.line + u * ((d * 0.084 * q - A.line) @ u); e = unit(d - u * (d @ u)); a = math.radians(SABRE)
+    if how == "reverse": u2 = unit(-k * math.cos(math.radians(8)) + d * math.sin(math.radians(8))); e2 = d; c2 = d * 0.084 * q + n * OUT / 100          # (its edge still to the front)
+    else: u2 = d * math.cos(a) + k * math.sin(a); e2 = -k; c2 = d * 0.082 * q + n * (OUT + 0.2) / 100                                                  # (its back up, under the forefinger)
     e2 = unit(e2 - u2 * (e2 @ u2)); B = lambda u, e: np.stack([u, e, np.cross(u, e)], 1); T = np.eye(4); T[:3, :3] = B(u2, e2) @ B(u, e).T; T[:3, 3] = c2 - T[:3, :3] @ c; return T, c2, u2
 
 
@@ -138,6 +156,10 @@ class Stab(C.Kick):
     def __init__(self, rig, K, W0):
         K = dict(K, arms="ground", air=[(0, 0)], pf=[(0, 0)], th=[(0, 0, -1, 0)], sh=[(0, 0, -1, 0)], kn=[(0, 1, 0, 0)])
         flip = lambda rows, o: [(t, f, u, i * o) for t, f, u, i in rows]                # (inward -> her left: the right arm's as it is, the left's the other way)
+        q = of_hers(sum(rig.seg["thigh", "r"][2:]), LEG); far = lambda rows, n: [(v[0], *(x * q for x in v[1:1 + n]), *v[1 + n:]) for v in rows]
+        if q != 1: K.update(at=far(K["at"], 2), fl=far(K["fl"], 3), fr_=far(K["fr_"], 3))                                                           # (her stance by her legs)
+        w = ROOM.get(rig.hero, 0.0); wide = lambda rows: [(t, f, u, i - w * smooth(-u / 0.35) * smooth((0.95 - math.hypot(f, u)) / 0.25)) for t, f, u, i in rows]
+        if w: K.update(ar=wide(K["ar"]), al=wide(K["al"]))
         K["ar"], K["al"] = flip(K["ar"], 1), flip(K["al"], -1); super().__init__(rig, K, W0); self.root = np.zeros(3); self.ball0 = {s: np.zeros(3) for s in "lr"}
         for k, o in (("pr", 1), ("pl", -1)): self.tr[k] = [(t, np.array([i * o, u, f], float)) for t, f, u, i in K[k]]
         for k in ("wr", "wl"): self.tr[k] = [(v[0], v[1:]) for v in K[k]]
@@ -148,6 +170,35 @@ class Stab(C.Kick):
             o = X if s == "l" else -X; up = smooth((float(self.at(k, t)[1]) - 0.1) / 0.5); pl = self.K.get("pol", (.55, -1, -.15)) if s == "r" else (.55, -1, -.15)
             d = self.at(k, t); n = float(np.linalg.norm(d)); d = d * ((0.95 + 0.037 * (1 - math.exp(-(n - 0.95) / 0.037))) / n if n > 0.95 else 1)      # (never quite straight: there the elbow snaps)
             g.arm_to(W, s, Cs @ d * sum(g.seg["upperarm", s][2:]), unit(Cs @ (pl[0] * o + pl[1] * Y + pl[2] * Z) * (1 - up) + Cs @ (0.75 * o - 0.7 * Y + 0.35 * Z) * up), unit(self.at("p" + s, t)), tuple(self.at("w" + s, t)), own=True)
+
+
+def hang(rig, poses, ts):
+    """a cloak's chains (summoner5_cloak.py's cloak_<chain>_<bone>, under her upper back): the top as her upper back carries it, further down hanging
+    straight and turned more as her hips are, a little behind in time, leaned out behind her and gathered as far as its hem needs to clear the floor;
+    every chain alike, so the sheet stays whole"""
+    b = rig.b; ch = sorted((int(m.group(2)), i) for i, n in b.name.items() if (m := re.fullmatch(r"cloak_(\d+)_(\d+)", n or "")))
+    if not ch: return
+    n = len(ts) - 1; dt = float(ts[1] - ts[0]); up = [rig.turn(W, rig.spine[-1]) for W in poses]; hips = [rig.turn(W, rig.ix["pelvis"]) for W in poses]
+    hips = [C.yaw_(math.degrees(math.atan2(R[0, 2], R[2, 2]))) for R in hips]
+    sel = np.array([n.startswith("cloak") for n in b.dom.astype(str)]); P = np.c_[b.P[sel], np.ones(int(sel.sum()))]; Jn, Wt = b.Jn[sel], b.W[sel]
+    def lay(W, j, u):
+        back, g = LEAN * min(1.0, 2 * u), 1 - GATHER * max(0.0, 2 * u - 1)
+        for k, i in ch:
+            k = min(k, len(CLOAK) - 1); share, lag = CLOAK[k]; m = (j - int(round(lag / dt))) % n
+            rig.put(W, i, hips[m] @ rot3(X, back * BACK[k]) @ hips[m].T @ blend(up[m], hips[m], share) @ rig.r0[i], None if k == 0 else (lambda a, c: a + (c - a) * g)(W[b.parent[i]][:3, 3], W[i][:3, 3]))
+    def low(W):
+        T = np.stack([(W[q] @ b.ibm[k])[1] for k, q in enumerate(b.joints)]); return float((Wt * np.einsum("nkj,nj->nk", T[Jn], P)).sum(1).min()) * 100
+    need = np.zeros(n + 1)
+    for j, W in enumerate(poses):
+        lo, hi, V = 0.0, 1.0, dict(W); lay(V, j, 0.0)
+        if low(V) >= HEM: continue
+        for _ in range(8):
+            mid = (lo + hi) / 2; V = dict(W); lay(V, j, mid); lo, hi = (lo, mid) if low(V) >= HEM else (mid, hi)
+        need[j] = hi
+    g = int(round(0.10 / dt)); ring = need[:-1]; most = np.max([np.roll(ring, k) for k in range(-g, g + 1)], 0); hat = np.hanning(2 * g + 3)[1:-1]     # (never less than it needs, and eased)
+    back = sum(np.roll(most, k) * h for k, h in zip(range(-g, g + 1), hat / hat.sum()))
+    for j, W in enumerate(poses): lay(W, j, float(back[j % n]))
+    print(f"  the cloak leaned back by {LEAN * min(1, 2 * back.min()):.0f} to {LEAN * min(1, 2 * back.max()):.0f} degrees, gathered by {100 * GATHER * max(0, 2 * back.max() - 1):.1f} % at the most, its hem {min(low(W) for W in poses):.1f} cm over the floor at the least")
 
 
 def blades(rig, H, A, Ws, ts, own, hit):
@@ -171,15 +222,15 @@ def main():
     ap = argparse.ArgumentParser(); [ap.add_argument(n) for n in ("export", "hero", "stabs", "out")]; ap.add_argument("--record", default=""); ap.add_argument("--fist", default=""); A = ap.parse_args(argv)
     d = os.path.join(A.export, A.hero); body = M.Body(os.path.join(d, "mesh.glb")); ix = body.index
     kept = {s: {ix[n]: np.array(T) for n, T in v.items()} for s, v in json.load(open(A.fist, encoding="utf-8")).items()} if A.fist and os.path.exists(A.fist) else None
-    rig = C.Rig(body, kept); gp = os.path.join(A.out, A.hero, "clip_grips.json"); own = {s: rig.arm[s].own for s in "lr"}
+    rig = C.Rig(body, kept); rig.hero = A.hero; gp = os.path.join(A.out, A.hero, "clip_grips.json"); own = {s: rig.arm[s].own for s in "lr"}
     for st in A.stabs.split(","):
         K = STABS[st]; name = f"AS_{A.hero}_{st}"; src = os.path.join(d, "clips", name + ".glb"); clip = M.Clip(body, src); W0 = body.world(clip.local(0.0)); H = hands(rig, A, K["grip"]); fists = {s: rig.fist[s] for s in "lr"}
         for s in "lr": rig.fist[s] = H[s][1]
         rig.tw = {}; k = Stab(rig, K, W0); end = K["length"]; ts = np.linspace(0, end, int(round(end * C.RATE)) + 1)
         for _ in range(30): k.pose(0.0)                                                 # (the forearms' turn settled before the first key)
-        poses = [k.pose(float(t)) for t in ts]
+        poses = [k.pose(float(t)) for t in ts]; hang(rig, poses, ts)
         loc = lambda W, i: np.linalg.inv(W[body.parent[i]]) @ W[i]; names = [i for i in ix.values() if i in body.parent and body.name[i] != "root" and body.name[body.parent[i]] is not None]
-        turns = {body.name[i]: [m2q(M._rot3(loc(W, i))) for W in poses] for i in names}; turns[("pelvis", "translation")] = [loc(W, ix["pelvis"])[:3, 3] for W in poses]
+        turns = {body.name[i]: [m2q(M._rot3(loc(W, i))) for W in poses] for i in names}; turns.update({(n, "translation"): [loc(W, ix[n])[:3, 3] for W in poses] for n in ["pelvis"] + [n for n in ix if (n or "").startswith("cloak_")]})
         # (the last 0.15 s eased onto the first pose, so the clip goes round)
         for nm, v in turns.items():
             for j, t in enumerate(ts):
