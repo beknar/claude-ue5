@@ -19,7 +19,7 @@ Its other weights (a twist bone's, the hand's) are kept. A place is a function o
 of a seam get the same weights.
 
   blender -b -P skin_elbow_fix.py -- <export dir> <Hero> <out dir> [--inner 4.0] [--outer 2.5] [--pics <dir>]
-          [--clip <clip glb> --times 0.0,0.21,0.417] [--dist 1.25] [--tag <before the pictures' names>] [--record <json>]
+          [--clip <clip glb> --times 0.0,0.21,0.417] [--dist 1.25] [--tag <before the pictures' names>] [--family] [--leave_over <cm>] [--zone -14 9] [--record <json>]
 writes <out>/<Hero>/mesh.glb (hero_viewer.py's --overlay <out> takes it in place of the export's) and, with --pics, workbench
 pictures of the arms before and after at the clip's times. numpy only besides anim30_measure and bpy's pictures; the game is not
 touched (its mesh keeps the old weights until the same rule is put into the hero's build).
@@ -28,13 +28,21 @@ The Warrior's as the viewer has it (its record claude_ue5/SourceArt/hero_viewer/
   blender -b -P pipeline/blender_numpy/skin_elbow_fix.py -- renders/HeroViewer/export30 Warrior renders/HeroViewer/blender_fix
           --clip renders/HeroViewer/export30/Warrior/clips/AS_Warrior3_B29_Smash.glb
           --times 0.0,0.083,0.125,0.167,0.208,0.25,0.292,0.333,0.375,0.417,0.458,0.5,0.667
-          --record claude_ue5/SourceArt/hero_viewer/blender_fix/Warrior/skin_elbow.json"""
+          --record claude_ue5/SourceArt/hero_viewer/blender_fix/Warrior/skin_elbow.json
+
+The other heroes (the user's of 2026-12-22): --family shares the sum of the whole upper arm's and the whole forearm's bones (their twist
+bones too) and keeps each side's own split. Only her arm's own surface takes the new share: full within ON_ARM cm of the arm's line, none
+from REACH cm, eased between (a cloak or hair welded to the sleeve was torn from it: edges of 2 cm drawn to 7 on the Rogue). --leave_over: a piece of skin that
+long keeps its weights: the Rogue's cloak (141 cm) hangs in tatters round her elbows, and half taken by the new share they stood out as slivers.
+  Warlock --family --zone -18 14, Mage --family --zone -18 12, Rogue --family --zone -14 16 --leave_over 120, Summoner --family --zone -14 14.
+The Martial Artist's elbows keep their width: her mesh is the export's."""
 import argparse, json, math, os, struct, sys
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import anim30_measure as M
 
-ZONE = (-14.0, 9.0)          # (cm past the elbow joint along the arm: the vertices looked at)
+ZONE = [-14.0, 9.0]          # (cm past the elbow joint along the arm: the vertices looked at: --zone)
+ON_ARM = 5.5                 # (cm from the arm's line: her arm's own surface)
 REACH = 9.0                  # (cm from the arm's line: farther is not the arm)
 BANDS = ((-9.5, -6.0), (-6.0, -3.0), (-3.0, -1.0), (1.0, 3.0), (3.0, 6.0))   # (cm past the joint: the skin measured, by its rest place)
 
@@ -71,8 +79,55 @@ class Elbow:
         return smooth((self.x + h) / (2 * h))
 
 
+def piece_sizes(body):
+    """each vertex's piece of skin's size (cm, its longest side at rest): the pieces are what the triangles join, a seam's doubled vertices as one"""
+    _, w = np.unique(np.round(body.rest_skin * 1e4).astype(np.int64), axis=0, return_inverse=True); w = w.ravel()
+    F = w[body.F]; at = np.arange(w.max() + 1)
+    while True:                                                           # (each point takes the least number among its triangles', to the end)
+        low = at[F].min(1); new = at.copy()
+        for k in range(3): np.minimum.at(new, F[:, k], low)
+        new = new[new]
+        if (new == at).all(): break
+        at = new
+    c = at[w]; size = np.zeros(len(w))
+    for q in np.unique(c): size[c == q] = np.ptp(body.rest_skin[c == q], axis=0).max() * 100
+    return size
+
+
 def weights_of(Jn, Wt, j):
     return np.where(Jn == j, Wt, 0.0).sum(1)
+
+
+def reweigh_all(body, Jn, Wt, inner, outer, say=print, leave_over=0.0):
+    """reweigh for a rig whose twist bones carry weight by the elbow (or lie across it): the upper arm's bones' weights together against the
+    forearm's together (--family); each side's own proportions kept, a side with none given to its main bone"""
+    Jn, Wt = Jn.copy(), Wt.copy(); changed = np.zeros(len(Jn), bool); names = [str(body.name[j]).lower() for j in body.joints]
+    mine_too = piece_sizes(body) < leave_over if leave_over > 0 else np.ones(len(Jn), bool)
+    for side in "rl":
+        el = Elbow(body, side)
+        fam = [[j for j, nm in enumerate(names) if nm.startswith(p) and nm.endswith("_" + side)] for p in ("upperarm", "lowerarm")]
+        inU, inL = np.isin(Jn, fam[0]) & (Wt > 0), np.isin(Jn, fam[1]) & (Wt > 0)
+        wu, wl = np.where(inU, Wt, 0.0).sum(1), np.where(inL, Wt, 0.0).sum(1); S = wu + wl
+        # (hers alone, or mostly: a lock of hair by the elbow at rest is left. Her arm's own surface takes the new share whole; cloth and hair
+        #  welded to it (a cloak's hem on the Rogue's elbow) take less of it the farther they stand off, so nothing is torn from the arm)
+        idx = np.where(el.near & (S > 0.5) & mine_too)[0]; old = wl[idx] / S[idx]
+        L = old + (el.share(inner, outer)[idx] - old) * (1 - smooth((el.r[idx] - ON_ARM) / (REACH - ON_ARM)))
+        say(f"  {side}: {len(idx)} vertices by the elbow; the forearm's bones' share by cm past the joint, before -> after:")
+        for a in range(int(ZONE[0]), int(ZONE[1]), 2):
+            m = (el.x[idx] >= a) & (el.x[idx] < a + 2)
+            if m.sum() >= 3: say(f"     {a:4d}..{a + 2:3d}: n {m.sum():4d}  {old[m].mean():.2f} -> {L[m].mean():.2f}")
+        full = 0
+        for i, l in zip(idx, L):
+            if abs(l - wl[i] / S[i]) < 1.5 / 255: continue
+            for mine, tot, val, main in ((inU[i], wu[i], S[i] * (1 - l), el.ju), (inL[i], wl[i], S[i] * l, el.jl)):
+                if tot > 1e-9: Wt[i, mine] *= val / tot
+                elif val > 0:
+                    free = np.where(Wt[i] <= 0)[0]
+                    if not len(free): full += 1; free = [int(np.argmin(Wt[i]))]
+                    Jn[i, free[0]] = main; Wt[i, free[0]] = val
+            Wt[i] /= max(Wt[i].sum(), 1e-9); changed[i] = True
+        say(f"     {int(changed[idx].sum())} changed" + (f", {full} with no free influence (its least one replaced)" if full else ""))
+    return Jn, Wt, changed
 
 
 def reweigh(body, Jn, Wt, inner, outer, say=print):
@@ -169,28 +224,30 @@ def main():
     ap.add_argument("export"); ap.add_argument("hero"); ap.add_argument("out")
     ap.add_argument("--inner", type=float, default=4.0); ap.add_argument("--outer", type=float, default=2.5)
     ap.add_argument("--pics", default=""); ap.add_argument("--clip", default=""); ap.add_argument("--times", default="")
+    ap.add_argument("--family", action="store_true"); ap.add_argument("--zone", type=float, nargs=2, default=tuple(ZONE))
+    ap.add_argument("--leave_over", type=float, default=0.0, help="(--family) a piece of skin this long or longer, cm, keeps its weights: a cloak")
     ap.add_argument("--record", default=""); ap.add_argument("--tag", default=""); ap.add_argument("--dist", type=float, default=1.25)
-    A = ap.parse_args(argv)
+    A = ap.parse_args(argv); ZONE[:] = A.zone
     src = os.path.join(A.export, A.hero, "mesh.glb")
     body = M.Body(src)
     J, B = M.read_glb(src)
     prims = [p for nd in J["nodes"] if "mesh" in nd and "skin" in nd for p in J["meshes"][nd["mesh"]]["primitives"]]
     assert len(prims) == 1 and len(J["skins"]) == 1, "one skinned primitive (the heroes' export)"
-    aj, aw = (J["accessors"][prims[0]["attributes"][k]] for k in ("JOINTS_0", "WEIGHTS_0"))
-    assert aj["componentType"] == 5121 and aw["componentType"] == 5121 and aw.get("normalized"), "joints and weights as bytes"
-    n = aj["count"]
-    oj = J["bufferViews"][aj["bufferView"]].get("byteOffset", 0) + aj.get("byteOffset", 0)
-    ow = J["bufferViews"][aw["bufferView"]].get("byteOffset", 0) + aw.get("byteOffset", 0)
-    assert "byteStride" not in J["bufferViews"][aj["bufferView"]] and "byteStride" not in J["bufferViews"][aw["bufferView"]]
-    Jn = np.frombuffer(B, np.uint8, n * 4, oj).reshape(n, 4).astype(np.int64)
-    Wb = np.frombuffer(B, np.uint8, n * 4, ow).reshape(n, 4)
+    at = prims[0]["attributes"]; off, Jn, Wb = [], [], []          # (four influences a set: one set, or two)
+    for q in range(2):
+        if f"JOINTS_{q}" not in at: continue
+        for k, into in ((f"JOINTS_{q}", Jn), (f"WEIGHTS_{q}", Wb)):
+            a = J["accessors"][at[k]]; v = J["bufferViews"][a["bufferView"]]; n = a["count"]
+            assert a["componentType"] == 5121 and "byteStride" not in v and (k[0] == "J" or a.get("normalized")), "joints and weights as bytes"
+            off.append(v.get("byteOffset", 0) + a.get("byteOffset", 0)); into.append(np.frombuffer(B, np.uint8, n * 4, off[-1]).reshape(n, 4))
+    Jn, Wb = np.concatenate(Jn, 1).astype(np.int64), np.concatenate(Wb, 1)
     Wt = Wb.astype(np.float64) / np.maximum(Wb.sum(1, keepdims=True), 1)
     print(f"{A.hero}: {n} vertices, the blend {A.inner} cm in the pit to {A.outer} cm at the point")
-    Jn2, Wt2, changed = reweigh(body, Jn, Wt, A.inner, A.outer)
+    Jn2, Wt2, changed = reweigh_all(body, Jn, Wt, A.inner, A.outer, leave_over=A.leave_over) if A.family else reweigh(body, Jn, Wt, A.inner, A.outer)
     B2 = bytearray(B)
-    B2[oj:oj + n * 4] = Jn2.astype(np.uint8).tobytes()
     Wq = to_bytes(Wt2); Wq[~changed] = Wb[~changed]                        # (an unchanged vertex keeps its own bytes)
-    B2[ow:ow + n * 4] = Wq.tobytes()
+    for q, (oj, ow) in enumerate(zip(off[0::2], off[1::2])):
+        B2[oj:oj + n * 4] = Jn2[:, 4 * q:4 * q + 4].astype(np.uint8).tobytes(); B2[ow:ow + n * 4] = Wq[:, 4 * q:4 * q + 4].tobytes()
     dst = os.path.join(A.out, A.hero, "mesh.glb")
     os.makedirs(os.path.dirname(dst), exist_ok=True)
     js = json.dumps(J, separators=(",", ":")).encode("utf-8"); js += b" " * ((4 - len(js) % 4) % 4)
@@ -200,7 +257,7 @@ def main():
                  + struct.pack("<II", len(B2), 0x004E4942) + bytes(B2))
     new = M.Body(dst)
     print(f"  wrote {dst} ({int(changed.sum())} of {n} vertices' weights changed)")
-    rec = {"hero": A.hero, "inner_cm": A.inner, "outer_cm": A.outer, "changed": int(changed.sum()), "vertices": int(n), "poses": []}
+    rec = {"hero": A.hero, "inner_cm": A.inner, "outer_cm": A.outer, "family": A.family, "zone_cm": list(A.zone), "leave_over_cm": A.leave_over, "changed": int(changed.sum()), "vertices": int(n), "poses": []}
 
     # ---- the arms measured and pictured at a clip's times, before and after
     if A.clip:

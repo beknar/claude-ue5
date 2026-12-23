@@ -1,0 +1,1510 @@
+{
+ "hero": "Rogue",
+ "clip": "AS_Rogue_B29_Swing",
+ "side": "r",
+ "free_s": 0.42,
+ "weapon": "Viking Club",
+ "grip": "first",
+ "grip_wrist": [
+  0.06,
+  -18.36,
+  59.26
+ ],
+ "kept_from": "",
+ "kept_to_s": null,
+ "free_ends": "last",
+ "weights": {
+  "comfort": 30.0,
+  "stay": 0.07,
+  "turn": 40.0,
+  "lean": 0.004,
+  "lean_after": 0.03,
+  "weapon_in": 10.0,
+  "berth": 0.3,
+  "berth_cm": 38.0,
+  "clear_cm": 1.5,
+  "bow": 2.0,
+  "roll": 0.005
+ },
+ "swing": [
+  0.0,
+  -30.0,
+  -45.0,
+  -41.25,
+  -22.5,
+  -30.0,
+  -45.0,
+  -67.5,
+  -75.0,
+  -90.0,
+  -105.0,
+  -105.0,
+  -86.25,
+  -78.75,
+  -105.0,
+  -108.75,
+  -108.75,
+  -116.25,
+  -112.5,
+  -116.25,
+  -116.25,
+  -116.25,
+  -116.25,
+  -116.25,
+  -116.25,
+  -116.25,
+  -116.25
+ ],
+ "wrist_set": [
+  [
+   0.06418663114532319,
+   -18.35867707571887,
+   59.263083906319345
+  ],
+  [
+   -2.5,
+   -18.0,
+   66.25
+  ],
+  [
+   -3.75,
+   -18.0,
+   70.0
+  ],
+  [
+   -3.75,
+   -21.75,
+   72.75
+  ],
+  [
+   -5.0,
+   -22.5,
+   74.0
+  ],
+  [
+   -6.25,
+   -21.25,
+   74.0
+  ],
+  [
+   -6.25,
+   -19.25,
+   74.0
+  ],
+  [
+   -6.25,
+   -18.0,
+   74.0
+  ],
+  [
+   -6.25,
+   -18.0,
+   74.0
+  ],
+  [
+   -7.5,
+   -19.25,
+   74.0
+  ],
+  [
+   -8.75,
+   -20.5,
+   74.0
+  ],
+  [
+   -12.5,
+   -27.0,
+   74.0
+  ],
+  [
+   -19.876038828126994,
+   -24.71151570442158,
+   61.25560862632677
+  ],
+  [
+   -14.241753481954191,
+   -21.709280627834364,
+   63.79379969776171
+  ],
+  [
+   -3.75,
+   -27.0,
+   71.25
+  ],
+  [
+   -1.25,
+   -27.0,
+   74.0
+  ],
+  [
+   -1.25,
+   -27.0,
+   74.0
+  ],
+  [
+   -2.5,
+   -27.0,
+   74.0
+  ],
+  [
+   -2.5,
+   -27.0,
+   74.0
+  ],
+  [
+   -2.5,
+   -27.0,
+   74.0
+  ],
+  [
+   -2.5,
+   -27.0,
+   74.0
+  ],
+  [
+   -2.5,
+   -27.0,
+   74.0
+  ],
+  [
+   -2.5,
+   -27.0,
+   74.0
+  ],
+  [
+   -2.5,
+   -27.0,
+   74.0
+  ],
+  [
+   -2.5,
+   -27.0,
+   74.0
+  ],
+  [
+   -2.5,
+   -27.0,
+   74.0
+  ],
+  [
+   -2.5,
+   -27.0,
+   74.0
+  ]
+ ],
+ "upper_arm_roll": {
+  "before": [
+   6.4,
+   14.4,
+   15.7,
+   13.0,
+   14.5,
+   15.6,
+   15.3,
+   4.2,
+   6.9,
+   14.2,
+   13.6,
+   42.4,
+   16.4,
+   34.3,
+   10.1,
+   3.7,
+   3.9,
+   2.3,
+   2.0,
+   2.7,
+   3.0,
+   0.9,
+   0.1,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "after": [
+   14.4,
+   4.0,
+   19.2,
+   28.0,
+   12.6,
+   8.8,
+   1.2,
+   1.5,
+   6.8,
+   10.4,
+   6.5,
+   36.8,
+   9.2,
+   6.7,
+   4.1,
+   0.7,
+   3.8,
+   0.5,
+   1.2,
+   1.1,
+   0.9,
+   1.5,
+   0.2,
+   0.0,
+   0.0,
+   0.0
+  ]
+ },
+ "keys": [
+  {
+   "t": 0.0,
+   "held": true,
+   "kind": "own",
+   "fixed": true,
+   "angle": 0.0,
+   "before": {
+    "arms_in": 0.0,
+    "head_cm": 45.75,
+    "way_off": 74.98,
+    "pole_cm": 18.45,
+    "medial_cm": 0.0,
+    "phi": 23.04,
+    "bow_cm": 0.0,
+    "wrist": [
+     0.1,
+     -18.4,
+     59.3
+    ],
+    "haft_lean": 0.0,
+    "weapon_clear": 8.17,
+    "weapon_head_gap": 44.3
+   },
+   "after": {
+    "arms_in": 0.0,
+    "head_cm": 45.75,
+    "way_off": 74.98,
+    "pole_cm": 18.45,
+    "medial_cm": 0.0,
+    "phi": 23.04,
+    "bow_cm": 0.0,
+    "wrist": [
+     0.1,
+     -18.4,
+     59.3
+    ],
+    "haft_lean": 0.0,
+    "weapon_clear": 8.17,
+    "weapon_head_gap": 44.3
+   }
+  },
+  {
+   "t": 0.0417,
+   "held": false,
+   "kind": "bent",
+   "fixed": false,
+   "angle": -30.0,
+   "before": {
+    "arms_in": 0.0,
+    "head_cm": 45.46,
+    "way_off": 74.45,
+    "pole_cm": 18.57,
+    "medial_cm": 0.0,
+    "phi": 20.62,
+    "bow_cm": 0.0,
+    "wrist": [
+     6.5,
+     -18.1,
+     60.6
+    ],
+    "haft_lean": 0.0,
+    "weapon_clear": 7.97,
+    "weapon_head_gap": 42.5
+   },
+   "after": {
+    "arms_in": 0.0,
+    "head_cm": 45.64,
+    "way_off": 44.45,
+    "pole_cm": 18.57,
+    "medial_cm": 0.0,
+    "phi": 50.62,
+    "bow_cm": 0.0,
+    "wrist": [
+     -2.5,
+     -18.0,
+     66.2
+    ],
+    "haft_lean": 17.6,
+    "weapon_clear": 7.48,
+    "weapon_head_gap": 42.1
+   }
+  },
+  {
+   "t": 0.0833,
+   "held": false,
+   "kind": "bent",
+   "fixed": false,
+   "angle": -45.0,
+   "before": {
+    "arms_in": 0.0,
+    "head_cm": 44.73,
+    "way_off": 65.94,
+    "pole_cm": 18.88,
+    "medial_cm": 0.0,
+    "phi": 16.2,
+    "bow_cm": 0.0,
+    "wrist": [
+     17.5,
+     -17.4,
+     64.2
+    ],
+    "haft_lean": 0.0,
+    "weapon_clear": 7.67,
+    "weapon_head_gap": 38.3
+   },
+   "after": {
+    "arms_in": 0.0,
+    "head_cm": 44.86,
+    "way_off": 20.94,
+    "pole_cm": 18.88,
+    "medial_cm": 0.0,
+    "phi": 61.2,
+    "bow_cm": 0.0,
+    "wrist": [
+     -3.8,
+     -18.0,
+     70.0
+    ],
+    "haft_lean": 23.9,
+    "weapon_clear": 6.78,
+    "weapon_head_gap": 39.9
+   }
+  },
+  {
+   "t": 0.125,
+   "held": false,
+   "kind": "bent",
+   "fixed": false,
+   "angle": -41.2,
+   "before": {
+    "arms_in": 0.0,
+    "head_cm": 43.45,
+    "way_off": 44.46,
+    "pole_cm": 19.24,
+    "medial_cm": 0.0,
+    "phi": 9.37,
+    "bow_cm": 0.0,
+    "wrist": [
+     14.3,
+     -18.0,
+     64.4
+    ],
+    "haft_lean": 0.0,
+    "weapon_clear": 9.19,
+    "weapon_head_gap": 35.8
+   },
+   "after": {
+    "arms_in": 0.0,
+    "head_cm": 43.77,
+    "way_off": 3.21,
+    "pole_cm": 19.24,
+    "medial_cm": 0.0,
+    "phi": 50.62,
+    "bow_cm": 0.0,
+    "wrist": [
+     -3.8,
+     -21.7,
+     72.8
+    ],
+    "haft_lean": 20.7,
+    "weapon_clear": 8.56,
+    "weapon_head_gap": 38.1
+   }
+  },
+  {
+   "t": 0.1667,
+   "held": false,
+   "kind": "bent",
+   "fixed": false,
+   "angle": -22.5,
+   "before": {
+    "arms_in": 0.0,
+    "head_cm": 42.51,
+    "way_off": 23.45,
+    "pole_cm": 19.28,
+    "medial_cm": 0.0,
+    "phi": 6.16,
+    "bow_cm": 0.0,
+    "wrist": [
+     -1.4,
+     -20.6,
+     66.6
+    ],
+    "haft_lean": 0.0,
+    "weapon_clear": 13.38,
+    "weapon_head_gap": 38.7
+   },
+   "after": {
+    "arms_in": 0.0,
+    "head_cm": 42.88,
+    "way_off": 0.95,
+    "pole_cm": 19.28,
+    "medial_cm": 0.0,
+    "phi": 28.66,
+    "bow_cm": 0.0,
+    "wrist": [
+     -5.0,
+     -22.5,
+     74.0
+    ],
+    "haft_lean": 12.3,
+    "weapon_clear": 12.48,
+    "weapon_head_gap": 37.4
+   }
+  },
+  {
+   "t": 0.2083,
+   "held": false,
+   "kind": "bent",
+   "fixed": false,
+   "angle": -30.0,
+   "before": {
+    "arms_in": 0.0,
+    "head_cm": 41.53,
+    "way_off": 28.71,
+    "pole_cm": 18.83,
+    "medial_cm": 0.0,
+    "phi": -6.57,
+    "bow_cm": 2.16,
+    "wrist": [
+     -18.5,
+     -22.3,
+     58.7
+    ],
+    "haft_lean": 0.0,
+    "weapon_clear": 18.23,
+    "weapon_head_gap": 44.6
+   },
+   "after": {
+    "arms_in": 0.0,
+    "head_cm": 42.23,
+    "way_off": 1.29,
+    "pole_cm": 18.83,
+    "medial_cm": 0.0,
+    "phi": 23.43,
+    "bow_cm": 0.0,
+    "wrist": [
+     -6.2,
+     -21.3,
+     74.0
+    ],
+    "haft_lean": 21.0,
+    "weapon_clear": 16.3,
+    "weapon_head_gap": 37.4
+   }
+  },
+  {
+   "t": 0.25,
+   "held": false,
+   "kind": "bent",
+   "fixed": false,
+   "angle": -45.0,
+   "before": {
+    "arms_in": 0.04,
+    "head_cm": 40.36,
+    "way_off": 44.32,
+    "pole_cm": 18.15,
+    "medial_cm": 2.06,
+    "phi": -24.76,
+    "bow_cm": 7.6,
+    "wrist": [
+     -27.4,
+     -22.7,
+     44.3
+    ],
+    "haft_lean": 0.0,
+    "weapon_clear": 21.83,
+    "weapon_head_gap": 52.4
+   },
+   "after": {
+    "arms_in": 0.0,
+    "head_cm": 41.81,
+    "way_off": 0.68,
+    "pole_cm": 18.15,
+    "medial_cm": 0.0,
+    "phi": 20.24,
+    "bow_cm": 0.0,
+    "wrist": [
+     -6.3,
+     -19.2,
+     74.0
+    ],
+    "haft_lean": 29.0,
+    "weapon_clear": 18.81,
+    "weapon_head_gap": 38.6
+   }
+  },
+  {
+   "t": 0.2917,
+   "held": false,
+   "kind": "bent",
+   "fixed": false,
+   "angle": -67.5,
+   "before": {
+    "arms_in": 3.48,
+    "head_cm": 38.62,
+    "way_off": 67.51,
+    "pole_cm": 17.47,
+    "medial_cm": 7.06,
+    "phi": -47.33,
+    "bow_cm": 12.84,
+    "wrist": [
+     -21.6,
+     -16.6,
+     25.2
+    ],
+    "haft_lean": 0.0,
+    "weapon_clear": 23.54,
+    "weapon_head_gap": 57.0
+   },
+   "after": {
+    "arms_in": 0.0,
+    "head_cm": 41.79,
+    "way_off": 0.01,
+    "pole_cm": 17.47,
+    "medial_cm": 0.0,
+    "phi": 20.17,
+    "bow_cm": 0.0,
+    "wrist": [
+     -6.2,
+     -18.0,
+     74.0
+    ],
+    "haft_lean": 33.3,
+    "weapon_clear": 20.37,
+    "weapon_head_gap": 40.4
+   }
+  },
+  {
+   "t": 0.3333,
+   "held": false,
+   "kind": "bent",
+   "fixed": false,
+   "angle": -75.0,
+   "before": {
+    "arms_in": 3.21,
+    "head_cm": 37.54,
+    "way_off": 75.82,
+    "pole_cm": 17.17,
+    "medial_cm": 8.57,
+    "phi": -54.45,
+    "bow_cm": 13.97,
+    "wrist": [
+     -18.8,
+     -15.3,
+     19.3
+    ],
+    "haft_lean": 0.0,
+    "weapon_clear": 24.0,
+    "weapon_head_gap": 58.8
+   },
+   "after": {
+    "arms_in": 0.0,
+    "head_cm": 41.85,
+    "way_off": 0.82,
+    "pole_cm": 17.17,
+    "medial_cm": 0.0,
+    "phi": 20.55,
+    "bow_cm": 0.0,
+    "wrist": [
+     -6.2,
+     -18.0,
+     74.0
+    ],
+    "haft_lean": 34.7,
+    "weapon_clear": 21.35,
+    "weapon_head_gap": 41.6
+   }
+  },
+  {
+   "t": 0.375,
+   "held": false,
+   "kind": "bent",
+   "fixed": false,
+   "angle": -90.0,
+   "before": {
+    "arms_in": 0.0,
+    "head_cm": 35.33,
+    "way_off": 89.85,
+    "pole_cm": 16.8,
+    "medial_cm": 10.81,
+    "phi": -65.81,
+    "bow_cm": 15.33,
+    "wrist": [
+     -16.7,
+     -14.5,
+     9.4
+    ],
+    "haft_lean": 0.0,
+    "weapon_clear": 24.22,
+    "weapon_head_gap": 62.8
+   },
+   "after": {
+    "arms_in": 0.0,
+    "head_cm": 42.08,
+    "way_off": 0.15,
+    "pole_cm": 16.8,
+    "medial_cm": 0.0,
+    "phi": 24.19,
+    "bow_cm": 0.0,
+    "wrist": [
+     -7.5,
+     -19.2,
+     74.0
+    ],
+    "haft_lean": 41.1,
+    "weapon_clear": 23.18,
+    "weapon_head_gap": 43.4
+   }
+  },
+  {
+   "t": 0.4167,
+   "held": false,
+   "kind": "bent",
+   "fixed": false,
+   "angle": -105.0,
+   "before": {
+    "arms_in": 0.0,
+    "head_cm": 31.56,
+    "way_off": 118.0,
+    "pole_cm": 16.48,
+    "medial_cm": 14.32,
+    "phi": -85.94,
+    "bow_cm": 16.43,
+    "wrist": [
+     -19.8,
+     -15.5,
+     -8.9
+    ],
+    "haft_lean": 0.0,
+    "weapon_clear": 22.91,
+    "weapon_head_gap": 72.6
+   },
+   "after": {
+    "arms_in": 0.0,
+    "head_cm": 42.51,
+    "way_off": 13.0,
+    "pole_cm": 16.48,
+    "medial_cm": 0.0,
+    "phi": 19.06,
+    "bow_cm": 0.0,
+    "wrist": [
+     -8.8,
+     -20.5,
+     74.0
+    ],
+    "haft_lean": 48.6,
+    "weapon_clear": 22.96,
+    "weapon_head_gap": 47.5
+   }
+  },
+  {
+   "t": 0.4583,
+   "held": false,
+   "kind": "bent",
+   "fixed": false,
+   "angle": -105.0,
+   "before": {
+    "arms_in": 4.91,
+    "head_cm": 29.41,
+    "way_off": 144.73,
+    "pole_cm": 14.41,
+    "medial_cm": 15.21,
+    "phi": -103.9,
+    "bow_cm": 13.99,
+    "wrist": [
+     -22.0,
+     -7.8,
+     -37.5
+    ],
+    "haft_lean": 0.0,
+    "weapon_clear": 25.02,
+    "weapon_head_gap": 83.1
+   },
+   "after": {
+    "arms_in": 0.0,
+    "head_cm": 43.23,
+    "way_off": 39.73,
+    "pole_cm": 14.41,
+    "medial_cm": 0.68,
+    "phi": 1.1,
+    "bow_cm": 0.0,
+    "wrist": [
+     -12.5,
+     -27.0,
+     74.0
+    ],
+    "haft_lean": 36.3,
+    "weapon_clear": 25.27,
+    "weapon_head_gap": 63.9
+   }
+  },
+  {
+   "t": 0.5,
+   "held": false,
+   "kind": "straight",
+   "fixed": false,
+   "angle": -86.2,
+   "before": {
+    "arms_in": 0.0,
+    "head_cm": 36.32,
+    "way_off": 105.6,
+    "pole_cm": 2.6,
+    "medial_cm": 5.79,
+    "phi": -62.14,
+    "bow_cm": 3.54,
+    "wrist": [
+     -18.3,
+     7.6,
+     -25.5
+    ],
+    "haft_lean": 0.0,
+    "weapon_clear": 25.3,
+    "weapon_head_gap": 87.1
+   },
+   "after": {
+    "arms_in": 0.0,
+    "head_cm": 37.91,
+    "way_off": 19.35,
+    "pole_cm": 2.6,
+    "medial_cm": 2.41,
+    "phi": 24.11,
+    "bow_cm": 0.0,
+    "wrist": [
+     -19.9,
+     -24.7,
+     61.3
+    ],
+    "haft_lean": 0.0,
+    "weapon_clear": 25.3,
+    "weapon_head_gap": 87.1
+   }
+  },
+  {
+   "t": 0.5417,
+   "held": false,
+   "kind": "straight",
+   "fixed": false,
+   "angle": -78.8,
+   "before": {
+    "arms_in": 0.0,
+    "head_cm": 37.17,
+    "way_off": 96.51,
+    "pole_cm": 0.89,
+    "medial_cm": 3.39,
+    "phi": -52.76,
+    "bow_cm": 3.18,
+    "wrist": [
+     -19.6,
+     6.2,
+     -15.2
+    ],
+    "haft_lean": 0.0,
+    "weapon_clear": 25.28,
+    "weapon_head_gap": 88.8
+   },
+   "after": {
+    "arms_in": 0.0,
+    "head_cm": 37.62,
+    "way_off": 17.76,
+    "pole_cm": 0.89,
+    "medial_cm": 2.29,
+    "phi": 25.99,
+    "bow_cm": 0.0,
+    "wrist": [
+     -14.2,
+     -21.7,
+     63.8
+    ],
+    "haft_lean": 0.0,
+    "weapon_clear": 25.28,
+    "weapon_head_gap": 88.8
+   }
+  },
+  {
+   "t": 0.5833,
+   "held": false,
+   "kind": "bent",
+   "fixed": false,
+   "angle": -105.0,
+   "before": {
+    "arms_in": 5.58,
+    "head_cm": 36.12,
+    "way_off": 134.19,
+    "pole_cm": 7.54,
+    "medial_cm": 9.21,
+    "phi": -88.78,
+    "bow_cm": 7.54,
+    "wrist": [
+     -23.0,
+     6.2,
+     -51.1
+    ],
+    "haft_lean": 0.0,
+    "weapon_clear": 25.26,
+    "weapon_head_gap": 92.8
+   },
+   "after": {
+    "arms_in": 0.0,
+    "head_cm": 42.31,
+    "way_off": 29.19,
+    "pole_cm": 7.54,
+    "medial_cm": 0.0,
+    "phi": 16.22,
+    "bow_cm": 0.0,
+    "wrist": [
+     -3.7,
+     -27.0,
+     71.2
+    ],
+    "haft_lean": 21.0,
+    "weapon_clear": 25.38,
+    "weapon_head_gap": 82.4
+   }
+  },
+  {
+   "t": 0.625,
+   "held": false,
+   "kind": "bent",
+   "fixed": false,
+   "angle": -108.8,
+   "before": {
+    "arms_in": 5.74,
+    "head_cm": 35.09,
+    "way_off": 146.97,
+    "pole_cm": 10.35,
+    "medial_cm": 11.04,
+    "phi": -100.02,
+    "bow_cm": 10.19,
+    "wrist": [
+     -24.7,
+     6.5,
+     -61.2
+    ],
+    "haft_lean": 0.0,
+    "weapon_clear": 22.47,
+    "weapon_head_gap": 94.5
+   },
+   "after": {
+    "arms_in": 0.0,
+    "head_cm": 44.14,
+    "way_off": 38.22,
+    "pole_cm": 10.35,
+    "medial_cm": 0.0,
+    "phi": 8.73,
+    "bow_cm": 0.0,
+    "wrist": [
+     -1.2,
+     -27.0,
+     74.0
+    ],
+    "haft_lean": 34.3,
+    "weapon_clear": 24.89,
+    "weapon_head_gap": 77.8
+   }
+  },
+  {
+   "t": 0.6667,
+   "held": false,
+   "kind": "bent",
+   "fixed": false,
+   "angle": -108.8,
+   "before": {
+    "arms_in": 5.67,
+    "head_cm": 34.75,
+    "way_off": 152.92,
+    "pole_cm": 12.13,
+    "medial_cm": 11.88,
+    "phi": -104.12,
+    "bow_cm": 11.77,
+    "wrist": [
+     -24.3,
+     2.9,
+     -64.0
+    ],
+    "haft_lean": 0.0,
+    "weapon_clear": 19.18,
+    "weapon_head_gap": 94.2
+   },
+   "after": {
+    "arms_in": 0.0,
+    "head_cm": 45.25,
+    "way_off": 44.17,
+    "pole_cm": 12.13,
+    "medial_cm": 0.0,
+    "phi": 4.63,
+    "bow_cm": 0.0,
+    "wrist": [
+     -1.2,
+     -27.0,
+     74.0
+    ],
+    "haft_lean": 40.4,
+    "weapon_clear": 22.55,
+    "weapon_head_gap": 74.3
+   }
+  },
+  {
+   "t": 0.7083,
+   "held": false,
+   "kind": "bent",
+   "fixed": false,
+   "angle": -116.2,
+   "before": {
+    "arms_in": 6.21,
+    "head_cm": 34.4,
+    "way_off": 158.01,
+    "pole_cm": 12.64,
+    "medial_cm": 11.82,
+    "phi": -108.41,
+    "bow_cm": 11.99,
+    "wrist": [
+     -22.2,
+     2.3,
+     -67.1
+    ],
+    "haft_lean": 0.0,
+    "weapon_clear": 18.09,
+    "weapon_head_gap": 94.2
+   },
+   "after": {
+    "arms_in": 0.0,
+    "head_cm": 45.74,
+    "way_off": 41.76,
+    "pole_cm": 12.64,
+    "medial_cm": 0.0,
+    "phi": 7.84,
+    "bow_cm": 0.0,
+    "wrist": [
+     -2.5,
+     -27.0,
+     74.0
+    ],
+    "haft_lean": 43.1,
+    "weapon_clear": 21.51,
+    "weapon_head_gap": 72.8
+   }
+  },
+  {
+   "t": 0.75,
+   "held": false,
+   "kind": "bent",
+   "fixed": false,
+   "angle": -112.5,
+   "before": {
+    "arms_in": 5.61,
+    "head_cm": 34.7,
+    "way_off": 155.39,
+    "pole_cm": 13.48,
+    "medial_cm": 12.38,
+    "phi": -104.82,
+    "bow_cm": 13.03,
+    "wrist": [
+     -24.9,
+     -2.6,
+     -64.8
+    ],
+    "haft_lean": 0.0,
+    "weapon_clear": 17.6,
+    "weapon_head_gap": 93.4
+   },
+   "after": {
+    "arms_in": 0.0,
+    "head_cm": 46.23,
+    "way_off": 42.89,
+    "pole_cm": 13.48,
+    "medial_cm": 0.0,
+    "phi": 7.68,
+    "bow_cm": 0.0,
+    "wrist": [
+     -2.5,
+     -27.0,
+     74.0
+    ],
+    "haft_lean": 45.6,
+    "weapon_clear": 21.16,
+    "weapon_head_gap": 70.6
+   }
+  },
+  {
+   "t": 0.7917,
+   "held": false,
+   "kind": "bent",
+   "fixed": false,
+   "angle": -116.2,
+   "before": {
+    "arms_in": 5.58,
+    "head_cm": 34.46,
+    "way_off": 157.64,
+    "pole_cm": 14.69,
+    "medial_cm": 12.88,
+    "phi": -105.44,
+    "bow_cm": 14.16,
+    "wrist": [
+     -24.2,
+     -9.8,
+     -65.8
+    ],
+    "haft_lean": 0.0,
+    "weapon_clear": 17.6,
+    "weapon_head_gap": 91.7
+   },
+   "after": {
+    "arms_in": 0.0,
+    "head_cm": 46.84,
+    "way_off": 41.39,
+    "pole_cm": 14.69,
+    "medial_cm": 0.0,
+    "phi": 10.81,
+    "bow_cm": 0.0,
+    "wrist": [
+     -2.5,
+     -27.0,
+     74.0
+    ],
+    "haft_lean": 49.1,
+    "weapon_clear": 20.96,
+    "weapon_head_gap": 66.3
+   }
+  },
+  {
+   "t": 0.8333,
+   "held": false,
+   "kind": "bent",
+   "fixed": false,
+   "angle": -116.2,
+   "before": {
+    "arms_in": 5.39,
+    "head_cm": 33.94,
+    "way_off": 162.72,
+    "pole_cm": 15.72,
+    "medial_cm": 13.86,
+    "phi": -107.49,
+    "bow_cm": 14.99,
+    "wrist": [
+     -22.6,
+     -15.0,
+     -66.2
+    ],
+    "haft_lean": 0.0,
+    "weapon_clear": 16.79,
+    "weapon_head_gap": 89.8
+   },
+   "after": {
+    "arms_in": 0.0,
+    "head_cm": 46.73,
+    "way_off": 46.47,
+    "pole_cm": 15.72,
+    "medial_cm": 0.0,
+    "phi": 8.76,
+    "bow_cm": 0.0,
+    "wrist": [
+     -2.5,
+     -27.0,
+     74.0
+    ],
+    "haft_lean": 51.1,
+    "weapon_clear": 20.52,
+    "weapon_head_gap": 62.8
+   }
+  },
+  {
+   "t": 0.875,
+   "held": false,
+   "kind": "bent",
+   "fixed": false,
+   "angle": -116.2,
+   "before": {
+    "arms_in": 5.31,
+    "head_cm": 33.42,
+    "way_off": 168.79,
+    "pole_cm": 16.58,
+    "medial_cm": 14.77,
+    "phi": -109.92,
+    "bow_cm": 15.58,
+    "wrist": [
+     -20.4,
+     -19.6,
+     -66.0
+    ],
+    "haft_lean": 0.0,
+    "weapon_clear": 16.04,
+    "weapon_head_gap": 87.9
+   },
+   "after": {
+    "arms_in": 0.0,
+    "head_cm": 46.26,
+    "way_off": 52.54,
+    "pole_cm": 16.58,
+    "medial_cm": 0.0,
+    "phi": 6.33,
+    "bow_cm": 0.0,
+    "wrist": [
+     -2.5,
+     -27.0,
+     74.0
+    ],
+    "haft_lean": 52.5,
+    "weapon_clear": 18.58,
+    "weapon_head_gap": 59.8
+   }
+  },
+  {
+   "t": 0.9167,
+   "held": false,
+   "kind": "bent",
+   "fixed": false,
+   "angle": -116.2,
+   "before": {
+    "arms_in": 4.72,
+    "head_cm": 33.31,
+    "way_off": 172.53,
+    "pole_cm": 17.31,
+    "medial_cm": 15.88,
+    "phi": -109.45,
+    "bow_cm": 16.33,
+    "wrist": [
+     -19.8,
+     -24.5,
+     -63.3
+    ],
+    "haft_lean": 0.0,
+    "weapon_clear": 15.52,
+    "weapon_head_gap": 86.0
+   },
+   "after": {
+    "arms_in": 0.0,
+    "head_cm": 45.64,
+    "way_off": 56.28,
+    "pole_cm": 17.31,
+    "medial_cm": 0.0,
+    "phi": 6.8,
+    "bow_cm": 0.0,
+    "wrist": [
+     -2.5,
+     -27.0,
+     74.0
+    ],
+    "haft_lean": 53.9,
+    "weapon_clear": 16.3,
+    "weapon_head_gap": 56.5
+   }
+  },
+  {
+   "t": 0.9583,
+   "held": false,
+   "kind": "bent",
+   "fixed": false,
+   "angle": -116.2,
+   "before": {
+    "arms_in": 4.66,
+    "head_cm": 33.31,
+    "way_off": 172.83,
+    "pole_cm": 17.38,
+    "medial_cm": 15.99,
+    "phi": -109.37,
+    "bow_cm": 16.39,
+    "wrist": [
+     -19.7,
+     -24.9,
+     -63.0
+    ],
+    "haft_lean": 0.0,
+    "weapon_clear": 15.5,
+    "weapon_head_gap": 85.8
+   },
+   "after": {
+    "arms_in": 0.0,
+    "head_cm": 45.57,
+    "way_off": 56.58,
+    "pole_cm": 17.38,
+    "medial_cm": 0.0,
+    "phi": 6.88,
+    "bow_cm": 0.0,
+    "wrist": [
+     -2.5,
+     -27.0,
+     74.0
+    ],
+    "haft_lean": 54.1,
+    "weapon_clear": 16.09,
+    "weapon_head_gap": 56.1
+   }
+  },
+  {
+   "t": 1.0,
+   "held": false,
+   "kind": "bent",
+   "fixed": false,
+   "angle": -116.2,
+   "before": {
+    "arms_in": 4.66,
+    "head_cm": 33.31,
+    "way_off": 172.83,
+    "pole_cm": 17.38,
+    "medial_cm": 15.99,
+    "phi": -109.37,
+    "bow_cm": 16.39,
+    "wrist": [
+     -19.7,
+     -24.9,
+     -63.0
+    ],
+    "haft_lean": 0.0,
+    "weapon_clear": 15.5,
+    "weapon_head_gap": 85.8
+   },
+   "after": {
+    "arms_in": 0.0,
+    "head_cm": 45.57,
+    "way_off": 56.58,
+    "pole_cm": 17.38,
+    "medial_cm": 0.0,
+    "phi": 6.88,
+    "bow_cm": 0.0,
+    "wrist": [
+     -2.5,
+     -27.0,
+     74.0
+    ],
+    "haft_lean": 54.1,
+    "weapon_clear": 16.09,
+    "weapon_head_gap": 56.1
+   }
+  },
+  {
+   "t": 1.0417,
+   "held": false,
+   "kind": "bent",
+   "fixed": false,
+   "angle": -116.2,
+   "before": {
+    "arms_in": 4.66,
+    "head_cm": 33.31,
+    "way_off": 172.83,
+    "pole_cm": 17.38,
+    "medial_cm": 15.99,
+    "phi": -109.37,
+    "bow_cm": 16.39,
+    "wrist": [
+     -19.7,
+     -24.9,
+     -63.0
+    ],
+    "haft_lean": 0.0,
+    "weapon_clear": 15.5,
+    "weapon_head_gap": 85.8
+   },
+   "after": {
+    "arms_in": 0.0,
+    "head_cm": 45.57,
+    "way_off": 56.58,
+    "pole_cm": 17.38,
+    "medial_cm": 0.0,
+    "phi": 6.88,
+    "bow_cm": 0.0,
+    "wrist": [
+     -2.5,
+     -27.0,
+     74.0
+    ],
+    "haft_lean": 54.1,
+    "weapon_clear": 16.09,
+    "weapon_head_gap": 56.1
+   }
+  },
+  {
+   "t": 1.0833,
+   "held": false,
+   "kind": "bent",
+   "fixed": false,
+   "angle": -116.2,
+   "before": {
+    "arms_in": 4.66,
+    "head_cm": 33.31,
+    "way_off": 172.83,
+    "pole_cm": 17.38,
+    "medial_cm": 15.99,
+    "phi": -109.37,
+    "bow_cm": 16.39,
+    "wrist": [
+     -19.7,
+     -24.9,
+     -63.0
+    ],
+    "haft_lean": 0.0,
+    "weapon_clear": 15.5,
+    "weapon_head_gap": 85.8
+   },
+   "after": {
+    "arms_in": 0.0,
+    "head_cm": 45.57,
+    "way_off": 56.58,
+    "pole_cm": 17.38,
+    "medial_cm": 0.0,
+    "phi": 6.88,
+    "bow_cm": 0.0,
+    "wrist": [
+     -2.5,
+     -27.0,
+     74.0
+    ],
+    "haft_lean": 54.1,
+    "weapon_clear": 16.09,
+    "weapon_head_gap": 56.1
+   }
+  }
+ ],
+ "wrist": {
+  "before": {
+   "flexion": [
+    -27.4,
+    17.5
+   ],
+   "deviation": [
+    -24.9,
+    7.6
+   ],
+   "twist": [
+    -67.1,
+    66.6
+   ],
+   "past_range_deg": 0.0,
+   "fastest_turn_deg_in_1_24s": [
+    17.1,
+    15.4,
+    36.0
+   ]
+  },
+  "after": {
+   "flexion": [
+    -19.9,
+    0.1
+   ],
+   "deviation": [
+    -27.3,
+    -17.7
+   ],
+   "twist": [
+    59.3,
+    74.8
+   ],
+   "past_range_deg": 0.0,
+   "fastest_turn_deg_in_1_24s": [
+    10.5,
+    6.5,
+    12.7
+   ]
+  }
+ },
+ "kept": {
+  "hand_off_cm": 0.113,
+  "others_moved_cm": 0.0,
+  "elbow_cm_a_key": 18.923,
+  "elbow_cm_a_key_before": 8.915,
+  "head_end_cm_free": 53.247,
+  "head_end_cm_after": 58.825,
+  "haft_lean_free": 48.576,
+  "haft_lean_after": 54.053,
+  "weapon_clear_cm_before": 7.675,
+  "weapon_clear_cm": 6.776,
+  "weapon_nearest_at_s": 0.083,
+  "weapon_head_to_her_head_cm_before": 35.836,
+  "weapon_head_to_her_head_cm": 37.378,
+  "elbow_inward_of_line_cm_before": 16.434,
+  "elbow_inward_of_line_cm": 0.0,
+  "elbow_most_inward_at_s": 0.0
+ },
+ "audit_before": {
+  "length": 1.083,
+  "frames": 34,
+  "arms_in": [
+   22,
+   6.12,
+   0.7
+  ],
+  "elbow_back": [
+   0,
+   0.0,
+   0.0
+  ],
+  "elbow_off": [
+   0,
+   26.62,
+   0.3
+  ],
+  "knee_back": [
+   0,
+   0.0,
+   0.0
+  ],
+  "wrist_swing": [
+   0,
+   31.34,
+   1.083
+  ],
+  "wrist_twist": [
+   0,
+   67.03,
+   0.167
+  ],
+  "pinch": [
+   0,
+   7.13,
+   0.767
+  ],
+  "wrist_comfort": [
+   0,
+   0.0,
+   0.0
+  ]
+ },
+ "audit_after": {
+  "length": 1.083,
+  "frames": 34,
+  "arms_in": [
+   0,
+   0.0,
+   0.0
+  ],
+  "elbow_back": [
+   0,
+   0.0,
+   0.0
+  ],
+  "elbow_off": [
+   0,
+   26.62,
+   0.3
+  ],
+  "knee_back": [
+   0,
+   0.0,
+   0.0
+  ],
+  "wrist_swing": [
+   0,
+   28.49,
+   0.5
+  ],
+  "wrist_twist": [
+   0,
+   75.19,
+   0.433
+  ],
+  "pinch": [
+   0,
+   5.21,
+   0.0
+  ],
+  "wrist_comfort": [
+   0,
+   0.0,
+   0.0
+  ]
+ }
+}

@@ -13,6 +13,25 @@ Hero clips with a fault seen in the three.js viewer, fixed in Blender and shown 
 | Warrior | [B29 Thrust](#warrior-b29-thrust) | Mace and the nine other one-handed blunt weapons | **Fixed** | **Fixed** | old clip |
 | Warrior | [W5 Bow](#warrior-w5-bow) | Longbow, Viking Bow, Lightless Bow | **Fixed** | **Fixed** | old clip, rigid string |
 | Warrior | [W5 Shoot](#warrior-w5-shoot) | Crossbow, Dwarf Crossbow | **Fixed** | **Fixed** | old clip |
+| Warlock | [B29 Smash](#warlock-b29-smash) | Mace and the other one-handed blunt weapons | **Fixed** | **Fixed** | old clip |
+| Warlock | [B29 Swing](#warlock-b29-swing) | Mace and the other one-handed blunt weapons | **Fixed** | **Fixed** | old clip |
+| Warlock | [B29 Swing2H](#warlock-b29-swing2h) | Troll's Maul, the three staffs | **Fixed** | **Fixed** | old clip |
+| Warlock | [W5 Bow](#warlock-w5-bow) | Longbow, Viking Bow | **Fixed** | **Fixed** | old clip, rigid string |
+| Warlock | [W5 Shoot](#warlock-w5-shoot) | Crossbow, Dwarf Crossbow | **Fixed** | **Fixed** | old clip |
+| Rogue | [B29 Smash](#rogue-b29-smash) | Viking Club and her other blunt weapons | **Fixed** | **Fixed** | old clip |
+| Rogue | [B29 Swing](#rogue-b29-swing) | Viking Club and her other blunt weapons | **Fixed** | **Fixed** | old clip |
+| Rogue | [B29 Thrust](#rogue-b29-thrust) | Viking Club and her other blunt weapons | **Fixed** | **Fixed** | old clip |
+| Rogue | [W5 Bow](#rogue-w5-bow) | Longbow, Viking Bow | **Fixed** | **Fixed** | old clip, rigid string |
+| Martial Artist | [B29 Smash2H](#martial-artist-b29-smash2h) | Wizard's Staff, Shaman's Totem Staff, Primitive Shaman's Staff | **Fixed** | **Fixed** | old clip |
+| Martial Artist | [B29 Swing2H](#martial-artist-b29-swing2h) | Wizard's Staff, Shaman's Totem Staff, Primitive Shaman's Staff | **Fixed** | **Fixed** | old clip |
+| Martial Artist | [B29 Thrust2H](#martial-artist-b29-thrust2h) | Wizard's Staff, Shaman's Totem Staff, Primitive Shaman's Staff | **Fixed** | **Fixed** | old clip |
+| Summoner | [B29 Smash2H](#summoner-b29-smash2h) | Wizard's Staff, Shaman's Totem Staff, Primitive Shaman's Staff | **Fixed** | **Fixed** | old clip |
+| Summoner | [B29 Swing2H](#summoner-b29-swing2h) | Wizard's Staff, Shaman's Totem Staff, Primitive Shaman's Staff | **Fixed** | **Fixed** | old clip |
+| Summoner | [B29 Thrust2H](#summoner-b29-thrust2h) | Wizard's Staff, Shaman's Totem Staff, Primitive Shaman's Staff | **Fixed** | **Fixed** | old clip |
+| Mage | [B29 Smash2H](#mage-b29-smash2h) | Wizard's Staff, Shaman's Totem Staff, Primitive Shaman's Staff | **Fixed** | **Fixed** | old clip |
+| Mage | [B29 Swing2H](#mage-b29-swing2h) | Wizard's Staff, Shaman's Totem Staff, Primitive Shaman's Staff | **Fixed** | **Fixed** | old clip |
+| Mage | [B29 Thrust2H](#mage-b29-thrust2h) | Wizard's Staff, Shaman's Totem Staff, Primitive Shaman's Staff | **Fixed** | **Fixed** | old clip |
+| Warlock, Rogue, Mage, Summoner | [the elbows, in every clip](#the-other-heroes-elbows) | | **Fixed** | **Fixed** | old weights |
 
 "Fixed" is measured on her skinned body (48 to 120 samples a second, 24 for a weapon's distance from her body) and judged in still pictures. The clips have not been watched in motion. What is left to do is in [TODO.md](../TODO.md).
 
@@ -189,8 +208,300 @@ At 0.09 and 0.17 s, before (left) and after (right):
 
 ![W5 Shoot, before and after](images/fixed_animations/shoot.jpg)
 
+## The other heroes
+
+The same faults were looked for in the other five heroes' copies of these clips (2026-12-22): 18 clips had them and are fixed below, in Blender and the viewer only. They are measured at 24 samples a second, the bows' strings at 48.
+
+### The other heroes' elbows
+
+Script: `skin_elbow_fix.py --family`. The arm's thinnest band against its width at rest, in every clip:
+
+| Hero | Elbow bent | Before | After |
+|---|---|---|---|
+| Warlock | 96 degrees | 45 % | 98 % |
+| Rogue | 129 degrees | 66 % at the elbow, 81 % just above it | 90 % at the elbow, 76 % just above it |
+| Mage | 60 degrees | 69 % | 94 % |
+| Summoner | 73 degrees | 72 % | 87 % |
+
+The Martial Artist's elbows keep their width and were left alone. The Rogue's cloak keeps its old weights, so its tatters hang from her upper arm as they did.
+
+![The four heroes' bent elbows, before and after](images/fixed_animations/elbows.jpg)
+
+## Warlock: B29 Smash
+
+Script: `anim_elbow_fix.py`.
+
+| Fault | Before | After |
+|---|---|---|
+| Right elbow turned in toward her body, at most | 14.1 cm | 0.8 cm |
+| Wrist's fastest turn in 1/24 s | 97 degrees | 22 degrees |
+
+The blow ends with the mace about level, its head 1.06 m over the ground (0.64 m before).
+
+At 0.25, 0.50 and 1.16 s, before (left) and after (right), from the front and from above:
+
+![Warlock B29 Smash, before and after](images/fixed_animations/warlock_smash.jpg)
+
+## Warlock: B29 Swing
+
+Script: `anim_elbow_fix.py`.
+
+| Fault | Before | After |
+|---|---|---|
+| Right elbow turned in toward her body, at most | 11.7 cm | 0 |
+| Wrists past their natural range, at most | 13 degrees | 0 |
+
+At 0.25, 0.46 and 1.08 s, before (left) and after (right), from the front and from above:
+
+![Warlock B29 Swing, before and after](images/fixed_animations/warlock_swing.jpg)
+
+## Warlock: B29 Swing2H
+
+Script: `anim_two_hand_fix.py`.
+
+| Fault | Before | After |
+|---|---|---|
+| Right elbow turned in toward her body, at most | 4.9 cm | 0.2 cm |
+| Wrists past their natural range, at most | 15 degrees | 0 |
+| The two shaman staffs in her | 0.79 and 0.88 s | 0.08 s, up to 3.3 cm, at the start |
+
+At 0.29, 0.54 and 0.88 s, before (left) and after (right), from the front and from above:
+
+![Warlock B29 Swing2H, before and after](images/fixed_animations/warlock_swing2h.jpg)
+
+## Warlock: W5 Bow
+
+Script: `anim_aim_fix.py --kind bow`.
+
+| Fault | Before | After |
+|---|---|---|
+| The Longbow's string through her | 1.15 s | never |
+| The Viking Bow's string through her | 0.15 s | never |
+| Left elbow turned in toward her body, at most | 2.1 cm | 0 |
+| Wrists past their natural range, at most | 12 degrees | 0 |
+
+At 0.00, 0.17, 0.41, 0.63 and 1.17 s, before (left) and after (right), from the front and from above:
+
+![Warlock W5 Bow, before and after](images/fixed_animations/warlock_bow.jpg)
+
+## Warlock: W5 Shoot
+
+Script: `anim_aim_fix.py --kind crossbow`.
+
+| Fault | Before | After |
+|---|---|---|
+| Right elbow turned in toward her body, at most | 15.7 cm | 0 |
+| An arm inside her torso, at most | 7.7 cm | 0.7 cm |
+| Wrists past their natural range, at most | 14 degrees | 0 |
+
+She fires from the hip, as the Warrior does. As she lowers it (0.67 s) the crossbow's stock is 2.1 cm in her, the Dwarf Crossbow's 2.6 cm, for less than 0.1 s.
+
+At 0.17, 0.42 and 0.60 s, before (left) and after (right), from the front and from above:
+
+![Warlock W5 Shoot, before and after](images/fixed_animations/warlock_shoot.jpg)
+
+## Rogue: B29 Smash
+
+Script: `anim_elbow_fix.py`.
+
+| Fault | Before | After |
+|---|---|---|
+| Right elbow turned in toward her body, at most | 10.9 cm, for 0.75 s | 1.9 cm, for a moment at 0.67 s |
+| Wrists past their natural range, at most | 10 degrees | 0 |
+
+At 0.25, 0.50 and 1.16 s, before (left) and after (right), from the front and from above:
+
+![Rogue B29 Smash, before and after](images/fixed_animations/rogue_smash.jpg)
+
+## Rogue: B29 Swing
+
+Script: `anim_elbow_fix.py`.
+
+| Fault | Before | After |
+|---|---|---|
+| Right elbow turned in toward her body, at most | 16.4 cm, for 0.92 s | 0 |
+
+The swing ends with the club raised at her left; it pointed down before.
+
+At 0.25, 0.46 and 1.08 s, before (left) and after (right), from the front and from above:
+
+![Rogue B29 Swing, before and after](images/fixed_animations/rogue_swing.jpg)
+
+## Rogue: B29 Thrust
+
+Script: `anim_aim_fix.py --kind blow`.
+
+| Fault | Before | After |
+|---|---|---|
+| Right elbow turned in toward her body, at most | 5.1 cm | 0 |
+| Wrists past their natural range, at most | 2 degrees | 0 |
+
+At 0.30 and 0.50 s, before (left) and after (right), from the front and from above:
+
+![Rogue B29 Thrust, before and after](images/fixed_animations/rogue_thrust.jpg)
+
+## Rogue: W5 Bow
+
+Script: `anim_aim_fix.py --kind bow`.
+
+| Fault | Before | After |
+|---|---|---|
+| The Longbow's string through her | 1.19 s | 0.08 s, at the edge of her cloak in the first and last moments |
+| The Viking Bow's string through her | 1.19 s | never |
+| Right elbow turned in toward her body, at most | 18.3 cm | 0 |
+| An arm inside her torso, at most | 2.9 cm | 1.9 cm |
+| Wrists past their natural range, at most | 10 degrees | 0 |
+
+At 0.00, 0.17, 0.41, 0.63 and 1.17 s, before (left) and after (right), from the front and from above:
+
+![Rogue W5 Bow, before and after](images/fixed_animations/rogue_bow.jpg)
+
+## Martial Artist: B29 Smash2H
+
+Script: `anim_two_hand_fix.py`.
+
+| Fault | Before | After |
+|---|---|---|
+| Right elbow turned in toward her body, at most | 8.9 cm | 0.7 cm |
+| Left elbow turned in toward her body, at most | 8.0 cm | 0 |
+| Wrists past their natural range, at most | 12 degrees | 0 |
+| A staff in her body, at most | 4.8 cm | never |
+
+Her torso now leans 40 degrees into the blow, as the Warrior's does. The staff's head ends 0.92 to 0.94 m over the ground (0.57 m before).
+
+At 0.29, 0.67 and 1.33 s, before (left) and after (right), from the front and from above:
+
+![Martial Artist B29 Smash2H, before and after](images/fixed_animations/martialartist_smash2h.jpg)
+
+## Martial Artist: B29 Swing2H
+
+Script: `anim_two_hand_fix.py`.
+
+| Fault | Before | After |
+|---|---|---|
+| Right elbow turned in toward her body, at most | 4.7 cm | 0.7 cm |
+| Left elbow turned in toward her body, at most | 2.5 cm | 0 |
+| Wrists past their natural range, at most | 11 degrees | 0 |
+| A staff in her body, at most | 5.6 cm | 3.4 cm, in the first 0.13 s |
+
+At 0.29, 0.54 and 0.88 s, before (left) and after (right), from the front and from above:
+
+![Martial Artist B29 Swing2H, before and after](images/fixed_animations/martialartist_swing2h.jpg)
+
+## Martial Artist: B29 Thrust2H
+
+Script: `anim_two_hand_fix.py`.
+
+| Fault | Before | After |
+|---|---|---|
+| Right elbow turned in toward her body, at most | 2.3 cm | 0.7 cm |
+| Left elbow turned in toward her body, at most | 0.7 cm | 0 |
+| A staff in her body, at most | 4.9 cm, for 1.13 s | 3.2 cm, in the first 0.13 s |
+
+At 0.21 and 0.46 s, before (left) and after (right), from the front and from above:
+
+![Martial Artist B29 Thrust2H, before and after](images/fixed_animations/martialartist_thrust2h.jpg)
+
+## Summoner: B29 Smash2H
+
+Script: `anim_two_hand_fix.py`.
+
+| Fault | Before | After |
+|---|---|---|
+| Right elbow turned in toward her body, at most | 2.4 cm | 0.2 cm |
+| Left elbow turned in toward her body, at most | 4.7 cm | 0 |
+| An arm inside her torso, at most | 7.4 cm | 1.1 cm |
+| Wrists past their natural range, at most | 5 degrees | 0 |
+| A staff in her body, at most | 6.1 cm | never |
+
+Her torso now leans 28 degrees into the blow.
+
+At 0.29, 0.67 and 1.33 s, before (left) and after (right), from the front and from above:
+
+![Summoner B29 Smash2H, before and after](images/fixed_animations/summoner_smash2h.jpg)
+
+## Summoner: B29 Swing2H
+
+Script: `anim_two_hand_fix.py`.
+
+| Fault | Before | After |
+|---|---|---|
+| Right elbow turned in toward her body, at most | 2.8 cm | 0.5 cm |
+| Left elbow turned in toward her body, at most | 3.8 cm | 0 |
+| An arm inside her torso, at most | 7.3 cm | 1.1 cm |
+| Wrists past their natural range, at most | 2 degrees | 0 |
+| A staff in her body, at most | 5.4 cm | 0.7 cm, for a moment |
+
+At 0.29, 0.54 and 0.88 s, before (left) and after (right), from the front and from above:
+
+![Summoner B29 Swing2H, before and after](images/fixed_animations/summoner_swing2h.jpg)
+
+## Summoner: B29 Thrust2H
+
+Script: `anim_two_hand_fix.py`.
+
+| Fault | Before | After |
+|---|---|---|
+| Right elbow turned in toward her body, at most | 2.3 cm | 0.3 cm |
+| Left elbow turned in toward her body, at most | 7.9 cm | 0 |
+| An arm inside her torso, at most | 5.6 cm | 1.2 cm |
+| Wrists past their natural range, at most | 4 degrees | 0 |
+| A staff in her body, at most | 5.6 cm | 1.6 cm, for 0.13 s |
+
+At 0.21 and 0.46 s, before (left) and after (right), from the front and from above:
+
+![Summoner B29 Thrust2H, before and after](images/fixed_animations/summoner_thrust2h.jpg)
+
+## Mage: B29 Smash2H
+
+Script: `anim_two_hand_fix.py`.
+
+| Fault | Before | After |
+|---|---|---|
+| Left elbow turned in toward her body, at most | 2.0 cm | 0 |
+| An arm inside her torso, at most | 4.5 cm | 0.7 cm |
+| Wrists past their natural range, at most | 3 degrees | 0 |
+| A staff in her body, at most | 5.3 cm, and right through her for 0.17 s | 4.6 cm (the Primitive Shaman's Staff), never through her |
+
+The Primitive Shaman's Staff still brushes her sleeve and cloak for 0.88 s, the Totem Staff by 1 cm for 0.83 s.
+
+At 0.29, 0.67 and 1.33 s, before (left) and after (right), from the front and from above:
+
+![Mage B29 Smash2H, before and after](images/fixed_animations/mage_smash2h.jpg)
+
+## Mage: B29 Swing2H
+
+Script: `anim_two_hand_fix.py`.
+
+| Fault | Before | After |
+|---|---|---|
+| Right elbow turned in toward her body, at most | 3.8 cm | 0.7 cm |
+| Left elbow turned in toward her body, at most | 3.6 cm | 0 |
+| An arm inside her torso, at most | 4.6 cm | 0.2 cm |
+| Wrists past their natural range, at most | 9 degrees | 0 |
+| A staff in her body, at most | 4.6 cm | 2.3 cm, for 0.08 s |
+
+At 0.29, 0.54 and 0.88 s, before (left) and after (right), from the front and from above:
+
+![Mage B29 Swing2H, before and after](images/fixed_animations/mage_swing2h.jpg)
+
+## Mage: B29 Thrust2H
+
+Script: `anim_two_hand_fix.py`.
+
+| Fault | Before | After |
+|---|---|---|
+| Left elbow turned in toward her body, at most | 4.6 cm | 0 |
+| An arm inside her torso, at most | 4.5 cm | 0.8 cm |
+| Wrists past their natural range, at most | 12 degrees | 0 |
+| A staff in her body, at most | 5.0 cm, and right through her for 0.71 s | 2.1 cm (the Primitive Shaman's Staff), never through her |
+
+At 0.21 and 0.46 s, before (left) and after (right), from the front and from above:
+
+![Mage B29 Thrust2H, before and after](images/fixed_animations/mage_thrust2h.jpg)
+
 ## Where the fixes are
 
 - **The viewer:** <http://127.0.0.1:8922/> on this machine, built by `pipeline/blender_numpy/hero_viewer.py` with `--overlay renders/HeroViewer/blender_fix`. The fixed clips and mesh are in that folder, which is not in the repository.
-- **The records:** `claude_ue5/SourceArt/hero_viewer/blender_fix/Warrior/` holds each fix's solved poses and measurements.
+- **The records:** `claude_ue5/SourceArt/hero_viewer/blender_fix/<Hero>/` holds each fix's solved poses and measurements.
 - **The scripts:** `pipeline/blender_numpy/`; each one's opening text gives its command.

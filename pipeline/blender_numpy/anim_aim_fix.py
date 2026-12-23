@@ -33,7 +33,7 @@ place of the mesh's own straight one.
 
   blender -b -P anim_aim_fix.py -- <export dir> <Hero> <clip file name> <out dir> --weapon "<name>" --kind bow|crossbow|blow
           [--mesh <her mesh.glb, when skin_elbow_fix.py made another>] [--record <json>] [--states <npz: kept, or read when there>]
-          [--moves <n>] [--seed <n>]
+          [--moves <n>] [--seed <n>] [--ahead <cm: the aim held this much farther before her: the Warlock's crossbow, 10>]
 (numpy only besides anim30_measure, anim_elbow_fix and anim_two_hand_fix: Blender's Python runs it; the game is not touched.)"""
 import argparse, json, math, os, struct, sys, time
 import numpy as np
@@ -52,6 +52,7 @@ BOW = {"up": (0.04, 0.26), "down": (0.80, 1.08), "to_string": (0.08, 0.25), "dra
 XBOW = {"up": (0.02, 0.24), "down": (0.60, 0.92), "on": (0.06, 0.22), "off": (0.60, 0.80), "shot": 0.40}
 XBOW_AT = (-0.15, 1.18, 0.20)  # (the crossbow's grip while she aims: before her right breast, metres)
 BLOW_KEEP = (0.34, 0.46)     # (s: from here on a one-handed blow keeps to the clip's own hand and haft)
+BUILT_ON = (np.array([0.0032, 1.3480, 0.0180]), 0.419)     # (the places here are the Warrior's: her shoulders' middle at the first key, her arm's length)
 STRING_R = 0.35              # (cm: the string's own radius and a little)
 R_FORE, R_UPPER, R_HEAD = 3.9, 4.7, 11.0
 W_STR, W_LIMB, W_HOOK, W_AIM = 14.0, 14.0, 1.2, 0.12
@@ -93,8 +94,7 @@ class Shot:
         self.arm = {s: Arm(body, s) for s in "rl"}
         self.sd = {s: T.Side(body, self.arm[s], self.poses[0]) for s in "rl"}
         for s in "rl":                                   # (the forearm's twist bone: the clip's own share where it reads one, else half)
-            res = self.arm[s].read_twist_share(self.poses); fit = self.arm[s].twist_fit
-            if fit and (np.abs(res).max() > 10.0 or not 0.3 < fit[0] < 0.7): self.arm[s].twist_fit = (0.5, 0.0) + fit[2:]
+            self.arm[s].twist_or_usual(self.poses)
         self.bow, self.blow = A.kind == "bow", A.kind == "blow"
         self.w, self.o = ("l", "r") if self.bow else ("r", "l")            # (the hand that holds the weapon, the other)
         for s in "rl": self.sd[s].grip0 = np.array([0.0, -5.0, 0.0])
@@ -115,6 +115,18 @@ class Shot:
             Hi = np.linalg.inv(W[self.arm[self.o].hd])
             self.hooks.append(np.mean([(Hi @ W[ix[f"{f}_{j}_{self.o}"]])[:3, 3] for f in ("index", "middle", "ring") for j in ("02", "03")], 0))
         self.weapon(A.weapon)
+        mid = self.envs[0]["mid"]; ln = self.sd["r"].Lu + self.sd["r"].Lf; self.size = ln / BUILT_ON[1]
+        if np.linalg.norm(mid - BUILT_ON[0]) < 0.005 and abs(self.size - 1) < 0.01: self.size, self.shift = 1.0, None
+        else: self.shift = mid; print(f"  her shoulders {mid.round(3)}, her arms {self.size:.2f} times the Warrior's: a shot's places set to them")
+
+    def place(self, p):
+        """a place given on the Warrior's body, on this one's: from her shoulders' middle, by her arms' length"""
+        p = np.asarray(p, float)
+        return p if self.shift is None else self.shift + (p - BUILT_ON[0]) * self.size
+
+    def xbow_at(self):
+        """where her right hand holds a crossbow to shoot (--ahead: cm farther before her, for a fuller body than the Warrior's)"""
+        return self.place(XBOW_AT) + np.array([0.0, 0.0, self.A.ahead / 100])
 
     def env_of(self, W, field=True):
         b = self.body
@@ -257,7 +269,7 @@ class Shot:
                     si = si + np.maximum(0.0, R_FORE + 1.0 - seg_dist(Aa, Bb, Eo, hook) * 100) + np.maximum(0.0, R_UPPER + 0.5 - seg_dist(Aa, Bb, So, Eo) * 100)
             c = c + W_STR * si
             # (ready: the bow before her left hip, its limbs up and a little out; aiming: the hand on the arrow's line)
-            tgt = np.array([0.19, 1.10, 0.24]) * (1 - a) + (q["nock"] + np.array([0.0, -0.01, 0.45])) * a
+            tgt = self.place([0.19, 1.10, 0.24]) * (1 - a) + (q["nock"] + np.array([0.0, -0.01, 0.45 * self.size])) * a
             c = c + 0.03 * (np.linalg.norm(Pw - tgt, axis=1) * 100) ** 2
             c = c + (1 - a) * (0.004 * degs(up, unit(np.array([0.25, 1.0, 0.25]))) ** 2 + 0.004 * degs(fw, unit(np.array([0.1, -0.15, 1.0]))) ** 2)
             if q["back"] > 0:                            # (loosed: beside her head, out and a little back)
@@ -276,7 +288,7 @@ class Shot:
             pl = Pw[:, None, :] + np.einsum("nij,pj->npi", Hw, self.under)
             dd = np.linalg.norm(palm[:, None, :] - pl, axis=-1).min(1) * 100
             c = c + q["on"] * (W_HOOK * dd ** 2 + 0.010 * np.maximum(0.0, degs(pa, up) - 30.0) ** 2)
-            c = c + a * 0.06 * (np.linalg.norm(Pw - np.array(XBOW_AT), axis=1) * 100) ** 2
+            c = c + a * 0.06 * (np.linalg.norm(Pw - self.xbow_at(), axis=1) * 100) ** 2
             Pi, Hi = self.own["r"]
             c = c + (1 - a) * (0.03 * (np.linalg.norm(Pw - Pi, axis=1) * 100) ** 2 + 0.004 * turn_deg(Hw, Hi) ** 2)
         if q["other_free"] > 0:
@@ -349,8 +361,8 @@ class Shot:
         if self.bow:
             q = self.wish[near_key(0.52)]
             ow = self.way["r"]; Ho = look(FRONT, UP) @ look(ow[0], ow[1]).T
-            aim = (q["nock"] + np.array([0.0, 0.0, 0.45]), hand_for(FRONT, UP), 0.0, q["nock"] - Ho @ self.hooks[near_key(0.52)], Ho, 0.0)
-            ready = (np.array([0.19, 1.10, 0.24]), hand_for(unit(np.array([0.1, -0.15, 1.0])), unit(np.array([0.25, 1.0, 0.25]))), 0.0, own["r"][0], own["r"][1], 0.0)
+            aim = (q["nock"] + np.array([0.0, 0.0, 0.45 * self.size]), hand_for(FRONT, UP), 0.0, q["nock"] - Ho @ self.hooks[near_key(0.52)], Ho, 0.0)
+            ready = (self.place([0.19, 1.10, 0.24]), hand_for(unit(np.array([0.1, -0.15, 1.0])), unit(np.array([0.25, 1.0, 0.25]))), 0.0, own["r"][0], own["r"][1], 0.0)
             s0 = mark(0.0, ready); marks[n - 1] = s0
             s1 = mark(0.52, aim)
             nock = mark(0.26, s1[:3] + (s1[3] + np.array([-0.02, 0.0, 0.18]), s1[4], s1[5]), (0.08, 25.0))
@@ -367,7 +379,7 @@ class Shot:
             for t in np.arange(0.125, keys[-1] - 0.05, 0.125): mark(float(t), self.states0[near_key(t)], (0.05, 25.0), 6000)
         else:
             Hl = np.eye(3); pw = self.way["l"]
-            Pw = np.array(XBOW_AT); Hw = hand_for(FRONT, UP)
+            Pw = self.xbow_at(); Hw = hand_for(FRONT, UP)
             Hl = look(unit(np.array([-0.5, 0.0, 0.85])), UP) @ look(pw[0], pw[2]).T        # (the left palm up under the stock)
             pal = Pw + Hw @ self.under[1]
             aim = (Pw, Hw, 0.0, pal - Hl @ self.sd["l"].fist, Hl, 0.0)
@@ -432,7 +444,7 @@ class Shot:
     # ---- the written keys
     def build(self):
         S, body, keys, n = self.S, self.body, self.keys, self.n
-        names = [f"{b}_{s}" for s in ("r" if self.blow else "rl") for b in ("upperarm", "lowerarm", "hand", "lowerarm_twist_01")]
+        names = [nm for s in ("r" if self.blow else "rl") for nm in [f"{b}_{s}" for b in ("upperarm", "lowerarm", "hand")] + [body.name[i] for i in self.arm[s].tws]]
         E = {s: [] for s in "rl"}
         for k in range(n):
             f = self.cost(k, tuple(np.asarray(x)[None] if np.ndim(x) else np.array([x]) for x in S[k]))[1]
@@ -616,6 +628,7 @@ def main():
     ap.add_argument("--mesh", default=""); ap.add_argument("--record", default=""); ap.add_argument("--states", default="")
     ap.add_argument("--moves", type=int, default=2400); ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--draw_at", type=float, nargs=3, default=(13.0, -14.0, 8.0), help="the drawn string from her head's middle: her right, up, front (cm)")
+    ap.add_argument("--ahead", type=float, default=0.0, help="a crossbow's hold farther before her than the Warrior's place on her body (cm)")
     A = ap.parse_args(argv)
     sh = Shot(A)
     if A.states and os.path.exists(A.states):
@@ -630,7 +643,7 @@ def main():
     for nm in ("before", "after"): print(f"  {nm}:", json.dumps(rep[nm]))
     a0, a1 = M.audit_clip(sh.body, sh.clip), M.audit_clip(sh.body, new); st = lambda r: {k: v for k, v in r.items() if k not in ("length", "frames")}
     print("  audit before:", st(a0)); print("  audit after: ", st(a1)); print("  wrote", dst)
-    R = {"hero": A.hero, "clip": A.clip, "weapon": A.weapon, "kind": A.kind, "draw_at_cm": list(A.draw_at), "moves": A.moves, "seed": A.seed, "report": rep,
+    R = {"hero": A.hero, "clip": A.clip, "weapon": A.weapon, "kind": A.kind, "draw_at_cm": list(A.draw_at), "moves": A.moves, "seed": A.seed, "ahead_cm": A.ahead, "report": rep,
          "audit_before": a0, "audit_after": a1,
          "states": [[[float(x) for x in np.ravel(v)] for v in s] for s in sh.S]}
     if sh.bow:
