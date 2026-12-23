@@ -1,0 +1,392 @@
+{
+ "tag": "h30e",
+ "plan": [
+  "martial",
+  "stealth",
+  "summoner",
+  "block"
+ ],
+ "level": "mistward_castle",
+ "steps": [
+  {
+   "step": "martial",
+   "ok": false,
+   "hero": "MartialArtist",
+   "hp": 140.0,
+   "mana": 100.0,
+   "weapons": [
+    "Fists",
+    "Straight Punch",
+    "Side Kick"
+   ],
+   "pawn": "BP_MA_MartialArtistCharacter_C",
+   "fists": {
+    "damage": 44.0,
+    "damage_of": 44.0,
+    "bonus": 0.0,
+    "started": true,
+    "lost": 44.0,
+    "hits": 1
+   },
+   "ring_worn": true,
+   "ring": {
+    "amount": 4.25,
+    "fists": 231.0,
+    "chi": 23.0
+   },
+   "knife": {
+    "index": 3,
+    "damage": 11.0,
+    "damage_of": 61.1,
+    "bonus": 4.55,
+    "both_hands": true,
+    "type": "short blades",
+    "lost": 61.1
+   },
+   "ring_off": {
+    "fists": 44.0,
+    "knife": 14.3
+   },
+   "chi": {
+    "name": "Straight Punch",
+    "started": true,
+    "mana": 7.0,
+    "lost": 23.0,
+    "fx": 39,
+    "released": 0,
+    "bolts": 1,
+    "damage_of": 23.0,
+    "pictured": true,
+    "splash_lost": 11.5
+   },
+   "chi_far": {
+    "name": "Straight Punch",
+    "started": true,
+    "mana": 0.0,
+    "lost": 11.5,
+    "fx": 13,
+    "released": 0,
+    "bolts": 1,
+    "damage_of": 23.0,
+    "pictured": false
+   },
+   "dash": {
+    "started": true,
+    "before_m": 6.0,
+    "after_m": 0.76,
+    "length": 444.0,
+    "at_it": true,
+    "attacked": 1,
+    "lost": 44.0,
+    "dashes": 1
+   },
+   "rolls": 1,
+   "medium_worn": "None",
+   "light_worn": "Desert Hero’s Armour",
+   "armour_share": 0.2,
+   "boss": {
+    "weapons": [
+     "Smashing Strike",
+     "Roundhouse Kick"
+    ],
+    "unlocked": 2
+   },
+   "asked": 2,
+   "after_ask": [
+    "Smashing Strike",
+    "Roundhouse Kick",
+    "Chain Punch",
+    "Rear Kick"
+   ],
+   "after_death": [
+    "Fists",
+    "Straight Punch",
+    "Side Kick",
+    "Smashing Strike",
+    "Roundhouse Kick",
+    "Chain Punch",
+    "Rear Kick"
+   ],
+   "after_restart": [
+    "Fists",
+    "Straight Punch",
+    "Side Kick"
+   ]
+  },
+  {
+   "step": "stealth",
+   "ok": true,
+   "energy": 100.0,
+   "cost": 40.0,
+   "abilities": [
+    "@Dodge",
+    "@Stealth"
+   ],
+   "switch": true,
+   "q": {
+    "stealthed": true,
+    "taken": 40.0,
+    "says": "You slip into the shadows: unseen for 8 s (your first blow strikes 75% harder)",
+    "buffs": [
+     "STEALTH"
+    ]
+   },
+   "lasted": 7.8,
+   "regen_in_it": 0.04,
+   "ended_by": "time",
+   "regen_after": 1.51,
+   "monster": {
+    "came": {
+     "attacks": 1,
+     "m": 1.41
+    },
+    "attacks_in_stealth": 0,
+    "hp_lost": 0.0,
+    "aggro": false,
+    "evaded": 0,
+    "still": true
+   },
+   "trap": {
+    "name": "Pit",
+    "triggered": 0,
+    "passed": 1,
+    "hp_lost": 0.0,
+    "state": [
+     0
+    ]
+   },
+   "ambush": {
+    "Daggers": {
+     "plain": 13.0,
+     "ambush": 22.8,
+     "ambushes": 1,
+     "ended_by": "attack",
+     "stealthed": false,
+     "damage_of": 13.0
+    },
+    "Crossbow": {
+     "plain": 33.8,
+     "ambush": 59.2,
+     "ambushes": 1,
+     "ended_by": "attack",
+     "stealthed": false,
+     "damage_of": 33.8
+    }
+   },
+   "refused": {
+    "started": false,
+    "says": "Not enough dexterity energy for stealth (10 of 40)",
+    "stealthed": false
+   },
+   "speed_potion": {
+    "energy": 100.0,
+    "says": "Drank the small speed potion:  +10% speed for 30 s, your dexterity energy full"
+   },
+   "warrior": {
+    "energy": 0.0,
+    "started": false,
+    "abilities": []
+   }
+  },
+  {
+   "step": "summoner",
+   "ok": true,
+   "pawn": "BP_SU4_SummonerCharacter_C",
+   "hp": 85.0,
+   "mana": 60.0,
+   "weapons": [
+    "Fire",
+    "Dark Fire",
+    "Summon Tier 1",
+    "Bare Hands"
+   ],
+   "same_as_mage": [
+    true,
+    true
+   ],
+   "clips": [
+    "AS_Summoner4_CastBolt",
+    "AS_Summoner4_Summon1",
+    "AS_Summoner4_Summon2",
+    "AS_Summoner4_Summon3",
+    "AS_Summoner4_Summon4",
+    "AS_Summoner4_Summon5"
+   ],
+   "fire": {
+    "started": true,
+    "lost": 25.0
+   },
+   "summon": [
+    {
+     "started": true,
+     "mana": 30.0,
+     "count": 1,
+     "message": "Rotting Soldier answers your call  (1 of 2)"
+    },
+    {
+     "started": true,
+     "mana": 30.0,
+     "count": 2,
+     "message": "Rotting Soldier answers your call  (2 of 2)"
+    },
+    {
+     "started": false,
+     "mana": 0.0,
+     "count": 2,
+     "message": "You lead 2 of them already (Rotting Soldier), none of them hurt: no more answer Summon Tier 1"
+    }
+   ],
+   "allies": [
+    {
+     "kind": "Soldier",
+     "hp": 40.0,
+     "damage": 9.0,
+     "m": 2.3
+    },
+    {
+     "kind": "Soldier",
+     "hp": 40.0,
+     "damage": 9.0,
+     "m": 2.3
+    }
+   ],
+   "tier1_soldier": {
+    "hp": 60.0,
+    "damage": 14.0
+   },
+   "want_ally_hp": 40,
+   "allies_fight": 21.6,
+   "dagger": {
+    "index": 4,
+    "both_hands": true
+   },
+   "slash": {
+    "begun": false,
+    "message": "Only a warrior's weapons take the ember slash"
+   },
+   "armour_worn": "None",
+   "hp_ring": false,
+   "magic_ring": true,
+   "mana_ringed": 66.0,
+   "summon_mana_ringed": 33.0,
+   "tome": {
+    "knows": false,
+    "carried": 1
+   },
+   "torch": true,
+   "boss": {
+    "weapons": [
+     "Summon Tier 2"
+    ],
+    "unlocked": 1
+   },
+   "tier2": {
+    "started": true,
+    "mana": 33.0,
+    "kinds": [
+     "Gunner"
+    ]
+   },
+   "after_death": [
+    "Fire",
+    "Dark Fire",
+    "Summon Tier 1",
+    "Bare Hands",
+    "Summon Tier 2"
+   ],
+   "after_restart": [
+    "Fire",
+    "Dark Fire",
+    "Summon Tier 1",
+    "Bare Hands"
+   ]
+  },
+  {
+   "step": "block",
+   "ok": true,
+   "shield": "Kite Shield",
+   "share": 0.24,
+   "refused": [],
+   "hand_rest": [
+    2.2,
+    7.9
+   ],
+   "plain": {
+    "lost": 30.4,
+    "shield_lost": 9.6,
+    "share": 0.24
+   },
+   "blocking": true,
+   "hand_block": [
+    58.2,
+    30.8
+   ],
+   "blocked": {
+    "lost": 18.4,
+    "shield_lost": 108.0,
+    "share": 0.54,
+    "hits": 1
+   },
+   "swing_refused": true,
+   "after_release": {
+    "blocking": false,
+    "speed": 311.0,
+    "hand": [
+     6.1,
+     8.5
+    ]
+   },
+   "lb_blocking": true,
+   "lt_blocking": false,
+   "lt_run_switched": true,
+   "pad_list": [
+    "Left stick|move",
+    "Right stick|look / turn the camera",
+    "A|jump",
+    "LT|switch walk / run",
+    "LB (hold)|block with the shield",
+    "RB|strike",
+    "D-pad left / right|quick slots",
+    "Start|inventory (held: the menu)",
+    "X|open door or container",
+    "Back|map"
+   ],
+   "speed": {
+    "normal": 311.0,
+    "blocking": 90.0,
+    "ratio": 0.289
+   },
+   "walk_block": {
+    "blocking": false,
+    "layer": 0.0,
+    "foot_swing_cm": 65.7,
+    "moved_cm": 182.7,
+    "hand_z_min": 30.8,
+    "hand_fwd_min": 43.0
+   },
+   "after_restart": {
+    "blocking": false,
+    "hand": [
+     2.0,
+     7.9
+    ]
+   },
+   "mage_blocking": false,
+   "block_move_speed": 90.0
+  }
+ ],
+ "windows_hidden": "Message Log",
+ "shots": [
+  "mw_h30e_ma_knife.png",
+  "mw_h30e_ma_chi_straight.png",
+  "mw_h30e_ma_dash.png",
+  "mw_h30e_ma_armour.png",
+  "mw_h30e_stealth_hud.png",
+  "mw_h30e_summoner_soldiers.png",
+  "mw_h30e_block_on.png",
+  "mw_h30e_block_off.png"
+ ],
+ "error": null,
+ "saves_put_back": 0,
+ "windows_shown_again": 1
+}

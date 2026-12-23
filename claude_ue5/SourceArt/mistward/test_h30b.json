@@ -1,0 +1,550 @@
+{
+ "tag": "h30b",
+ "plan": [
+  "hold982"
+ ],
+ "level": "mistward_castle",
+ "steps": [
+  {
+   "step": "hold982",
+   "ok": true,
+   "heroes": {
+    "Rogue": {
+     "failed": [],
+     "stabs": {
+      "weapon": "Daggers",
+      "attacks": [
+       "AS_Rogue_Stab1",
+       "AS_Rogue_Stab2",
+       "AS_Rogue_Stab3",
+       "AS_Rogue_Stab3",
+       "AS_Rogue_Stab3",
+       "AS_Rogue_Stab3"
+      ],
+      "swings": [
+       {
+        "started": true,
+        "index": 0,
+        "turn": [
+         1.0,
+         1.0
+        ],
+        "cord": 0,
+        "bare": 0,
+        "ticks": 18,
+        "clip": "AS_Rogue_Stab1",
+        "tip_off_cm": 0.0,
+        "pictured": false,
+        "lost": 13.0,
+        "hits": 1
+       },
+       {
+        "started": true,
+        "index": 1,
+        "turn": [
+         1.0,
+         1.0
+        ],
+        "cord": 0,
+        "bare": 0,
+        "ticks": 19,
+        "clip": "AS_Rogue_Stab2",
+        "tip_off_cm": 0.0,
+        "pictured": false,
+        "lost": 13.0,
+        "hits": 1
+       },
+       {
+        "started": true,
+        "index": 2,
+        "turn": [
+         1.0,
+         1.0
+        ],
+        "cord": 0,
+        "bare": 0,
+        "ticks": 15,
+        "clip": "AS_Rogue_Stab3",
+        "tip_off_cm": 0.0,
+        "pictured": false,
+        "lost": 13.0,
+        "hits": 1
+       },
+       {
+        "started": true,
+        "index": 3,
+        "turn": [
+         1.0,
+         1.0
+        ],
+        "cord": 0,
+        "bare": 0,
+        "ticks": 15,
+        "clip": "AS_Rogue_Stab3",
+        "tip_off_cm": 0.0,
+        "pictured": false,
+        "lost": 13.0,
+        "hits": 1
+       },
+       {
+        "started": true,
+        "index": 4,
+        "turn": [
+         1.0,
+         1.0
+        ],
+        "cord": 0,
+        "bare": 0,
+        "ticks": 13,
+        "clip": "AS_Rogue_Stab3",
+        "tip_off_cm": 0.0,
+        "pictured": false,
+        "lost": 13.0,
+        "hits": 1
+       },
+       {
+        "started": true,
+        "index": 5,
+        "turn": [
+         1.0,
+         1.0
+        ],
+        "cord": 0,
+        "bare": 0,
+        "ticks": 14,
+        "clip": "AS_Rogue_Stab3",
+        "tip_off_cm": 0.0,
+        "pictured": false,
+        "lost": 13.0,
+        "hits": 1
+       }
+      ],
+      "back": true,
+      "off": [
+       0.0,
+       0.0
+      ],
+      "still_playing_after_walk": false,
+      "let_go": 3,
+      "clip_left_s": 2.28,
+      "pictures": [
+       true,
+       true,
+       true,
+       true,
+       true,
+       true
+      ]
+     },
+     "bows": {
+      "SM_Bow": {
+       "item": "Longbow",
+       "attacks": [
+        "AS_Rogue_W5_Bow"
+       ],
+       "shots": [
+        {
+         "started": true,
+         "index": 0,
+         "turn": [
+          0.0,
+          0.0
+         ],
+         "cord": 22,
+         "bare": 22,
+         "ticks": 22,
+         "clip": "AS_Rogue_W5_Bow",
+         "pictured": true,
+         "after": {
+          "cord": "0",
+          "mesh": "SM_Bow"
+         }
+        },
+        {
+         "started": true,
+         "index": 0,
+         "turn": [
+          0.0,
+          0.0
+         ],
+         "cord": 26,
+         "bare": 26,
+         "ticks": 26,
+         "clip": "AS_Rogue_W5_Bow",
+         "pictured": false,
+         "after": {
+          "cord": "0",
+          "mesh": "SM_Bow"
+         }
+        }
+       ]
+      },
+      "SM_WeaponBow_01a": {
+       "item": "Viking Bow",
+       "attacks": [
+        "AS_Rogue_W5_Bow"
+       ],
+       "shots": [
+        {
+         "started": true,
+         "index": 0,
+         "turn": [
+          0.0,
+          0.0
+         ],
+         "cord": 21,
+         "bare": 21,
+         "ticks": 21,
+         "clip": "AS_Rogue_W5_Bow",
+         "pictured": true,
+         "after": {
+          "cord": "0",
+          "mesh": "SM_WeaponBow_01a"
+         }
+        },
+        {
+         "started": true,
+         "index": 0,
+         "turn": [
+          0.0,
+          0.0
+         ],
+         "cord": 28,
+         "bare": 28,
+         "ticks": 28,
+         "clip": "AS_Rogue_W5_Bow",
+         "pictured": false,
+         "after": {
+          "cord": "0",
+          "mesh": "SM_WeaponBow_01a"
+         }
+        }
+       ]
+      }
+     }
+    },
+    "Warrior": {
+     "failed": [],
+     "bows": {
+      "SM_Bow": {
+       "item": "Longbow",
+       "attacks": [
+        "AS_Warrior3_W5_Bow"
+       ],
+       "shots": [
+        {
+         "started": true,
+         "index": 0,
+         "turn": [
+          0.0,
+          0.0
+         ],
+         "cord": 29,
+         "bare": 29,
+         "ticks": 29,
+         "clip": "AS_Warrior3_W5_Bow",
+         "pictured": true,
+         "after": {
+          "cord": "0",
+          "mesh": "SM_Bow"
+         }
+        },
+        {
+         "started": true,
+         "index": 0,
+         "turn": [
+          0.0,
+          0.0
+         ],
+         "cord": 30,
+         "bare": 30,
+         "ticks": 30,
+         "clip": "AS_Warrior3_W5_Bow",
+         "pictured": false,
+         "after": {
+          "cord": "0",
+          "mesh": "SM_Bow"
+         }
+        }
+       ]
+      },
+      "SM_WeaponBow_01a": {
+       "item": "Viking Bow",
+       "attacks": [
+        "AS_Warrior3_W5_Bow"
+       ],
+       "shots": [
+        {
+         "started": true,
+         "index": 0,
+         "turn": [
+          0.0,
+          0.0
+         ],
+         "cord": 27,
+         "bare": 27,
+         "ticks": 27,
+         "clip": "AS_Warrior3_W5_Bow",
+         "pictured": true,
+         "after": {
+          "cord": "0",
+          "mesh": "SM_WeaponBow_01a"
+         }
+        },
+        {
+         "started": true,
+         "index": 0,
+         "turn": [
+          0.0,
+          0.0
+         ],
+         "cord": 29,
+         "bare": 29,
+         "ticks": 29,
+         "clip": "AS_Warrior3_W5_Bow",
+         "pictured": false,
+         "after": {
+          "cord": "0",
+          "mesh": "SM_WeaponBow_01a"
+         }
+        }
+       ]
+      }
+     },
+     "staffs": {
+      "SM_Primitive_04_Weapon": {
+       "item": "Primitive Shaman's Staff",
+       "attacks": [
+        "AS_Warrior3_B29_Smash2H_Staff",
+        "AS_Warrior3_B29_Swing2H_Staff",
+        "AS_Warrior3_B29_Thrust2H"
+       ],
+       "swings": [
+        {
+         "started": true,
+         "index": 0,
+         "turn": [
+          0.0,
+          0.0
+         ],
+         "cord": 0,
+         "bare": 0,
+         "ticks": 26,
+         "clip": "AS_Warrior3_B29_Smash2H_Staff",
+         "pictured": true
+        },
+        {
+         "started": true,
+         "index": 1,
+         "turn": [
+          0.0,
+          0.0
+         ],
+         "cord": 0,
+         "bare": 0,
+         "ticks": 26,
+         "clip": "AS_Warrior3_B29_Swing2H_Staff",
+         "pictured": true
+        },
+        {
+         "started": true,
+         "index": 2,
+         "turn": [
+          0.0,
+          0.0
+         ],
+         "cord": 0,
+         "bare": 0,
+         "ticks": 24,
+         "clip": "AS_Warrior3_B29_Thrust2H",
+         "pictured": true
+        }
+       ]
+      },
+      "SM_W5_ShamanSTotemStaff": {
+       "item": "Shaman's Totem Staff",
+       "attacks": [
+        "AS_Warrior3_B29_Smash2H_Staff",
+        "AS_Warrior3_B29_Swing2H_Staff",
+        "AS_Warrior3_B29_Thrust2H"
+       ],
+       "swings": [
+        {
+         "started": true,
+         "index": 0,
+         "turn": [
+          0.0,
+          0.0
+         ],
+         "cord": 0,
+         "bare": 0,
+         "ticks": 37,
+         "clip": "AS_Warrior3_B29_Smash2H_Staff",
+         "pictured": true
+        },
+        {
+         "started": true,
+         "index": 1,
+         "turn": [
+          0.0,
+          0.0
+         ],
+         "cord": 0,
+         "bare": 0,
+         "ticks": 36,
+         "clip": "AS_Warrior3_B29_Swing2H_Staff",
+         "pictured": true
+        },
+        {
+         "started": true,
+         "index": 2,
+         "turn": [
+          0.0,
+          0.0
+         ],
+         "cord": 0,
+         "bare": 0,
+         "ticks": 31,
+         "clip": "AS_Warrior3_B29_Thrust2H",
+         "pictured": true
+        }
+       ]
+      }
+     }
+    },
+    "Warlock": {
+     "failed": [],
+     "bows": {
+      "SM_Bow": {
+       "item": "Longbow",
+       "attacks": [
+        "AS_DarkCaster_W5_Bow"
+       ],
+       "shots": [
+        {
+         "started": true,
+         "index": 0,
+         "turn": [
+          0.0,
+          0.0
+         ],
+         "cord": 27,
+         "bare": 27,
+         "ticks": 27,
+         "clip": "AS_DarkCaster_W5_Bow",
+         "pictured": true,
+         "after": {
+          "cord": "0",
+          "mesh": "SM_Bow"
+         }
+        },
+        {
+         "started": true,
+         "index": 0,
+         "turn": [
+          0.0,
+          0.0
+         ],
+         "cord": 28,
+         "bare": 28,
+         "ticks": 28,
+         "clip": "AS_DarkCaster_W5_Bow",
+         "pictured": false,
+         "after": {
+          "cord": "0",
+          "mesh": "SM_Bow"
+         }
+        }
+       ]
+      },
+      "SM_WeaponBow_01a": {
+       "item": "Viking Bow",
+       "attacks": [
+        "AS_DarkCaster_W5_Bow"
+       ],
+       "shots": [
+        {
+         "started": true,
+         "index": 0,
+         "turn": [
+          0.0,
+          0.0
+         ],
+         "cord": 16,
+         "bare": 16,
+         "ticks": 16,
+         "clip": "AS_DarkCaster_W5_Bow",
+         "pictured": true,
+         "after": {
+          "cord": "0",
+          "mesh": "SM_WeaponBow_01a"
+         }
+        },
+        {
+         "started": true,
+         "index": 0,
+         "turn": [
+          0.0,
+          0.0
+         ],
+         "cord": 21,
+         "bare": 21,
+         "ticks": 21,
+         "clip": "AS_DarkCaster_W5_Bow",
+         "pictured": false,
+         "after": {
+          "cord": "0",
+          "mesh": "SM_WeaponBow_01a"
+         }
+        }
+       ]
+      }
+     }
+    }
+   },
+   "failed": []
+  }
+ ],
+ "windows_hidden": "Message Log",
+ "shots": [
+  "mw_h30b_hold982_Rogue_stab_4_side.png",
+  "mw_h30b_hold982_Rogue_stab_4_ahead.png",
+  "mw_h30b_hold982_Rogue_stab_5_side.png",
+  "mw_h30b_hold982_Rogue_stab_5_ahead.png",
+  "mw_h30b_hold982_Rogue_stab_0_side.png",
+  "mw_h30b_hold982_Rogue_stab_0_ahead.png",
+  "mw_h30b_hold982_Rogue_stab_1_side.png",
+  "mw_h30b_hold982_Rogue_stab_1_ahead.png",
+  "mw_h30b_hold982_Rogue_stab_2_side.png",
+  "mw_h30b_hold982_Rogue_stab_2_ahead.png",
+  "mw_h30b_hold982_Rogue_stab_3_side.png",
+  "mw_h30b_hold982_Rogue_stab_3_ahead.png",
+  "mw_h30b_hold982_Rogue_SM_Bow_0_side.png",
+  "mw_h30b_hold982_Rogue_SM_Bow_0_ahead.png",
+  "mw_h30b_hold982_Rogue_SM_WeaponBow_01a_0_side.png",
+  "mw_h30b_hold982_Rogue_SM_WeaponBow_01a_0_ahead.png",
+  "mw_h30b_hold982_Warrior_SM_Bow_0_side.png",
+  "mw_h30b_hold982_Warrior_SM_Bow_0_ahead.png",
+  "mw_h30b_hold982_Warrior_SM_WeaponBow_01a_0_side.png",
+  "mw_h30b_hold982_Warrior_SM_WeaponBow_01a_0_ahead.png",
+  "mw_h30b_hold982_Warrior_SM_Primitive_04_Weapon_0_side.png",
+  "mw_h30b_hold982_Warrior_SM_Primitive_04_Weapon_0_ahead.png",
+  "mw_h30b_hold982_Warrior_SM_Primitive_04_Weapon_1_side.png",
+  "mw_h30b_hold982_Warrior_SM_Primitive_04_Weapon_1_ahead.png",
+  "mw_h30b_hold982_Warrior_SM_Primitive_04_Weapon_2_side.png",
+  "mw_h30b_hold982_Warrior_SM_Primitive_04_Weapon_2_ahead.png",
+  "mw_h30b_hold982_Warrior_SM_W5_ShamanSTotemStaff_0_side.png",
+  "mw_h30b_hold982_Warrior_SM_W5_ShamanSTotemStaff_0_ahead.png",
+  "mw_h30b_hold982_Warrior_SM_W5_ShamanSTotemStaff_1_side.png",
+  "mw_h30b_hold982_Warrior_SM_W5_ShamanSTotemStaff_1_ahead.png",
+  "mw_h30b_hold982_Warrior_SM_W5_ShamanSTotemStaff_2_side.png",
+  "mw_h30b_hold982_Warrior_SM_W5_ShamanSTotemStaff_2_ahead.png",
+  "mw_h30b_hold982_Warlock_SM_Bow_0_side.png",
+  "mw_h30b_hold982_Warlock_SM_Bow_0_ahead.png",
+  "mw_h30b_hold982_Warlock_SM_WeaponBow_01a_0_side.png",
+  "mw_h30b_hold982_Warlock_SM_WeaponBow_01a_0_ahead.png"
+ ],
+ "error": null,
+ "saves_put_back": 0,
+ "windows_shown_again": 1
+}

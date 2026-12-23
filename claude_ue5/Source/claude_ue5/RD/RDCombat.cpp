@@ -218,6 +218,7 @@ void URDCombatComponent::SelectWeapon(int32 Index)
 	if (AttackTime >= 0.f) EndAttack();
 	if (WeaponIndex >= 0 && GetOwner()) Generator->PlaySoundAt(TEXT("Player.Draw"), GetOwner()->GetActorLocation());
 	WeaponIndex = Index;
+	DrawClipCord(nullptr, 0.f, 0.f); bHoldWas[0] = bHoldWas[1] = false;          // (982: the old bow's string and the old grips let go)
 	ReadyAbility = NAME_None; QuickChosen24 = -1; UpdateQuickFirst();          // (the quick bar's choice follows the weapon drawn)
 	const FRDWeaponDef& W = Generator->Weapons[Index];
 	USkeletalMeshComponent* M = Body();
@@ -880,6 +881,7 @@ void URDCombatComponent::TickComponent(float Dt, ELevelTick TickType, FActorComp
 	// (the list of 2026-12-05: the guard ends with the two-handed sword gone from her hands)
 	if (bBlocking && (bDead || (bGuard2H24 ? !CanGuard2H24() : !IsShieldInHand()) || AttackTime >= 0.f)) SetBlocking(false);
 	TickBlockLayer();
+	TickClipHold();          // (982: the clip playing turns the weapons in her hands, bends a bow's string)
 	if (bDead)
 	{
 		bInAir = false;

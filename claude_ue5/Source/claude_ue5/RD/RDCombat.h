@@ -46,6 +46,9 @@ class UFXSystemAsset;
 class UPointLightComponent;
 class APlayerController;
 struct FRDCarry;
+struct FRDClipCord;
+class URDBowCord;
+class UProceduralMeshComponent;
 
 /** mistward6: the key her stealth's look (the Shadow Veil's aura) is kept under among her auras, apart from the veil's own
  *  (whose end would take it off); StartStealth / EndStealth and a stealth carried to another level (RDCarry.cpp) */
@@ -152,6 +155,8 @@ public:
 	/** the weapon in her hand (and the shield), for tests */
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|Combat") UStaticMeshComponent* GetWeaponMesh() const { return WeaponComp; }
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|Combat") UStaticMeshComponent* GetOffHandMesh() const { return OffHandComp; }
+	/** (982's test) how far each hand's weapon is turned by the clip playing, whether a bow's bent string is drawn, and both weapons' places */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|Combat") FString GetClipHoldLine() const;
 	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|Combat") int32 StepsTaken = 0;
 	/** spells: bolts cast, bolts that burst (on a monster / on a wall or at the end of their reach) */
 	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|Combat") int32 BoltsCast = 0;
@@ -1292,6 +1297,17 @@ private:
 	UPROPERTY(Transient) TObjectPtr<ARDDungeonGenerator> Generator;
 	UPROPERTY(Transient) TObjectPtr<UStaticMeshComponent> WeaponComp;
 	UPROPERTY(Transient) TObjectPtr<UStaticMeshComponent> OffHandComp;
+	// ---- what her clip says about the things in her hands (RDClipHold.cpp): the hand's turn before the grip, a bow's string bent round her
+	void TickClipHold();
+	void DrawClipCord(const FRDClipCord* C, float At, float Weight);
+	UPROPERTY(Transient) TObjectPtr<UProceduralMeshComponent> CordComp;
+	UPROPERTY(Transient) TObjectPtr<URDBowCord> CordShownFor;
+	UPROPERTY(Transient) TObjectPtr<URDBowCord> CordWrapFor;
+	float HoldTurned[2] = { 0.f, 0.f };
+	bool bHoldWas[2] = { false, false };
+	bool bCordShown = false;
+	double ArtClipUntil = 0.;          // (an art of hers plays a stab without an attack: held to its blow, though she walks)
+	int32 CordVerts = 0, CordsShown = 0, ClipsLetGo = 0;
 	/** per weapon (2 x its index, + 1 the off hand): its meshes carried on her while it is not drawn */
 	UPROPERTY(Transient) TArray<TObjectPtr<UStaticMeshComponent>> HolsterComps;
 	UPROPERTY(Transient) TObjectPtr<UStaticMeshComponent> LoadedBoltComp;

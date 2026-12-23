@@ -2712,8 +2712,12 @@ def step_chilook():
     for i, w in enumerate(g.get_editor_property("weapons")):
         if not w.spell: continue
         nm = str(w.name); d = data[nm]; t = times[d["clip"]]; hit = float(t["hit"])
-        L = list(w.limb_fx); first = min([float(x.start_at) for x in L] or [0.0])
-        at = sorted({round(max(first + 0.06, hit - 0.12), 3), round(hit, 3), round(min(float(t["length"]) - 0.05, hit + 0.14), 3)})
+        L = list(w.limb_fx); first = min([float(x.start_at) for x in L] or [0.0]); long_ = float(t["length"])
+        # (a kick of 982's plays a part of a longer clip: its times are the weapon's, in seconds of the attack)
+        if w.attack_starts and float(w.attack_starts[0]) > 0.0:
+            s0, r0 = float(w.attack_starts[0]), float(w.play_rate) or 1.0
+            hit, first, long_ = (float(w.hit_times[0]) - s0) / r0, max(0.0, (first - s0) / r0), (float(w.attack_ends[0]) - s0) / r0
+        at = sorted({round(max(first + 0.06, hit - 0.12), 3), round(hit, 3), round(min(long_ - 0.05, hit + 0.14), 3)})
         put(g.get_start_room_center(), 0.0); c.select_weapon(i); yield from wait(0.4)
         G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-6, yaw=G["pawn"].get_actor_rotation().yaw + 135)); yield from wait(0.6)
         # (what she had and what the game said when a move did not start (2026-11-10: one move a run, a different one each time,
@@ -2735,6 +2739,7 @@ def step_chilook():
                     s = fx.get_attach_socket_name(); b = body.get_socket_location(s); o, e, rad = unreal.SystemLibrary.get_component_bounds(fx)
                     place.append([str(s), round(dist3(fx.get_world_location(), b), 1), round(dist3(o, b), 1), round(rad, 1)])
                 places.append(place)
+        ended_at = [round(time.time() - t0, 1), round(c.get_attack_time(), 3), round(c.get_attack_length(), 3)]
         GS.set_global_time_dilation(G["w"], 1.0)
         yield from wait(2.5)
         n = c.get_limb_fx_particles(); left = n[0] if isinstance(n, tuple) else n
@@ -2751,7 +2756,7 @@ def step_chilook():
                 L_ = [str(x) for x in c.get_spell_fx_lines()]
                 after.append([round(0.25 * k2, 2), sum(int(x.split("|")[1]) for x in L_), sorted({x.split("|")[0] for x in L_})]); k2 += 1
         last = max((a[0] for a in after if a[1] > 0), default=0.0)
-        res[nm] = {"started": st, "mana_had": mana_had, "busy_before": busy, "said": said, "made": made, "want": len(L), "pictures_at": at, "particles_then": seen, "most": most, "left": left,
+        res[nm] = {"started": st, "mana_had": mana_had, "busy_before": busy, "said": said, "made": made, "want": len(L), "pictures_at": at, "ended_at": ended_at, "particles_then": seen, "most": most, "left": left,
                    "places": places, "after_move": after, "last_particles_s": last}
     g.set_editor_property("one_room_monsters", 3); quiet(False)
     # (nothing of hers left more than LINGER_S after a move ends)
@@ -13031,7 +13036,7 @@ def step_bluntclips29():
                 it = items.get(w["name"])
                 fit = next((f for f in it.weapon_fits if str(f.hero) == hero), None) if it else None
                 atk = [a.get_name() for a in fit.weapon.attacks] if fit else []
-                r["attacks"] = atk; r["fit_ok"] = bool(fit) and len(atk) == 3 and all(a.endswith(n) for a, n in zip(atk, names))
+                r["attacks"] = atk; r["fit_ok"] = bool(fit) and len(atk) == 3 and all(a.removesuffix("_Staff").endswith(n) for a, n in zip(atk, names))          # (982: her two shaman staffs' own)
                 if not fit: r["error"] = "no fit of hers"; continue
                 lens = {round(a.get_play_length(), 2): n for a, n in zip(fit.weapon.attacks, names)}
                 rate = float(fit.weapon.play_rate); ends = {n: (e_ if e_ > 0 else a.get_play_length()) for a, n, e_ in zip(fit.weapon.attacks, names, list(fit.weapon.attack_ends) + [0.0] * 3)}
@@ -13802,6 +13807,187 @@ def step_lore29():
 
 
 STEPS.update({"lore29": step_lore29})
+
+
+def step_hold982():
+    """the user's of 2026-12-22 (982): the clips made for the viewer, played by the game. On the map played, for each hero it has:
+    - the Rogue's and the Martial Artist's knives (a weapon whose attacks are the six stabs): six swings at a harmless dummy 1.1 m ahead,
+      each one its own attack, each hit landing; while each plays both knives turned in her hands (URDClipHold: the turn's weight 1) and
+      the right one's tip where the viewer's own matrix (blender_fix's clip_grips.json) puts it, within 0.2 cm; after it the grip of before;
+      with rd.ClipHold 0 no turn; walking off after a stab lets the rest of the clip go;
+    - the Longbow and the Viking bow (the Warrior's, the Warlock's, the Rogue's): the bow's clip with its drawn string (the bow without its
+      own meanwhile), the bow itself again after;
+    - the Warrior's two shaman staffs: the staffs' own two-handed clips;
+    - the Rogue's arts that play her stab: used walking and standing it is played to its blow, a crossbow in her hand is not turned (-opt "hero=Rogue;part=arts" that alone);
+    - the Martial Artist's three kicks where she has them (martial_arts): the hit lands on a dummy 2 m ahead;
+    - pictures at the blows from her side and three-quarters ahead (time held): mw_<TAG>_hold982_<hero>_<what>_side / _ahead.
+    Put back in a finally: rd.ClipHold 1, the time dilation 1, quiet off"""
+    res = {"heroes": {}}; arts = OPT982.get("part") == "arts"; only = str(OPT982.get("hero", "")).split("+") if OPT982.get("hero") else None
+    frames = json.load(open(os.path.join(SA, "random_dungeon_magic5", "weapon_frames.json"), encoding="utf-8"))["weapons"]
+    by_mesh = {v["mesh"]: v for v in frames.values()}
+    fixdir = os.path.normpath(os.path.join(SA, "..", "..", "renders", "HeroViewer", "blender_fix"))
+    def line(c): return dict(x.split("=", 1) for x in str(c.get_clip_hold_line()).split("|") if "=" in x)
+    def names(wd): return [a.get_name() if a else "" for a in wd.attacks]
+    def cvar(v): unreal.SystemLibrary.execute_console_command(G["w"], f"rd.ClipHold {v}")
+    def pics(tag):
+        """her side and three-quarters ahead, the time held"""
+        GS.set_global_time_dilation(G["w"], 0.01); yw = G["pawn"].get_actor_rotation().yaw
+        for n, d in (("side", 90.0), ("ahead", 145.0)):
+            G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-6, yaw=yw + d)); yield from rwait(0.6)
+            shot(f"hold982_{tag}_{n}", "1280x720"); yield from rwait(0.7)
+        G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-12, yaw=yw)); GS.set_global_time_dilation(G["w"], 1.0)
+    def swing(c, wi, each=None, at=None, tag=None, limit=7.0):
+        """one attack played to its end: what the hold did; a picture once the clip passes `at`"""
+        ai = G["pawn"].get_editor_property("mesh").get_anim_instance()
+        o = {"started": c.start_attack_with(wi), "index": None, "turn": [0.0, 0.0], "cord": 0, "bare": 0, "ticks": 0, "clip": None}; t0 = time.time(); taken = False
+        d_ = G["gen"].get_editor_property("weapons")[wi]; clips = list(d_.attacks); sts = [float(x) for x in d_.attack_starts]; eds = [float(x) for x in d_.attack_ends]
+        while time.time() - t0 < limit:
+            yield
+            if not c.is_attacking(): break
+            m_ = ai.get_current_active_montage(); h = line(c); o["ticks"] += 1
+            if m_ and o["index"] is None:
+                # (which of its attacks: the clip of the montage's length, and of several parts of one clip the part it plays in)
+                pos = ai.montage_get_position(m_); fit_ = [i for i, a_ in enumerate(clips) if a_ and abs(a_.get_play_length() - m_.get_play_length()) < 0.03]
+                part = [i for i in fit_ if (sts[i] if i < len(sts) else 0.0) - 0.03 <= pos <= ((eds[i] if i < len(eds) else 0.0) or 99.0) + 0.1] or fit_
+                if part: o["index"] = part[0]; o["clip"] = clips[part[0]].get_name()
+                else: o["clip"] = f"other of {m_.get_play_length():.2f}s"
+            o["turn"] = [max(o["turn"][0], float(h["turn_r"])), max(o["turn"][1], float(h["turn_l"]))]
+            o["cord"] += h["cord"] == "1"; o["bare"] += h["mesh"].startswith("SM_Bare_")
+            if each: each(o, h)
+            t = at(o["index"]) if callable(at) and o["index"] is not None else None if callable(at) else at
+            if o["index"] is not None and t is not None and tag and not taken and m_ and ai.montage_get_position(m_) >= t:
+                taken = True; yield from pics(f"{tag}_{o['index']}"); t0 = time.time()
+        o["pictured"] = taken
+        return o
+    try:
+        g = G["gen"]; there = [str(h.name) for h in g.get_editor_property("heroes")]
+        for hero in ("MartialArtist", "Rogue", "Warrior", "Warlock"):
+            if hero not in there or (only and hero not in only): continue
+            H = res["heroes"].setdefault(hero, {}); fails = H.setdefault("failed", [])
+            try: c = yield from restart(hero)
+            except Exception as e_: fails.append(f"restart: {e_}"); continue
+            g = G["gen"]; quiet(True); ctr = g.get_start_room_center(); put(V(ctr.x, ctr.y, ctr.z), 0.0); yield from wait(0.4)
+            kill_all_near(G["pawn"].get_actor_location(), 2500); yield from wait(0.4)
+            items = {str(i.name): i for i in g.get_editor_property("items")}
+            def fit_of(test): return next((n for n, i in items.items() for f in i.weapon_fits if str(f.hero) == hero and test(f.weapon)), None)
+            def widx(test): return next((k for k, d in enumerate(g.get_editor_property("weapons")) if test(d)), -1)
+            if hero in ("MartialArtist", "Rogue") and not arts:
+                stab = lambda d: "_Stab" in names(d)[0] if names(d) else False
+                wi = widx(stab)
+                if wi < 0:
+                    n_ = fit_of(stab)
+                    if n_: c.add_item(n_, 1); yield from rwait(0.3); wi = widx(stab)
+                if wi < 0: fails.append("no knife with the stabs")
+                else:
+                    wd = g.get_editor_property("weapons")[wi]; c.select_weapon(wi); yield from rwait(0.9)
+                    S = H["stabs"] = {"weapon": str(wd.name), "attacks": names(wd), "swings": []}; wm = c.get_weapon_mesh(); rest = line(c)
+                    fr = by_mesh.get(wm.get_editor_property("static_mesh").get_path_name().split(".")[0])
+                    tip = V(*fr["origin"]) + V(*fr["x"]) * (fr["blade_len"] + fr["grip_from_guard"]) if fr else V(20, 0, 0)
+                    J = {x["clip"]: x["turn"] for x in json.load(open(os.path.join(fixdir, hero, "clip_grips.json"), encoding="utf-8")) if x["bone"] == "hand_r"}
+                    P_ = wd.grip.transform_location(tip); q = (P_.x / 100, P_.z / 100, P_.y / 100)
+                    def tip_off(o, h):
+                        if o["clip"] in J and float(h["turn_r"]) > 0.999:
+                            m = J[o["clip"]]; r = [m[k] * q[0] + m[4 + k] * q[1] + m[8 + k] * q[2] + m[12 + k] for k in (0, 1, 2)]
+                            o["tip_off_cm"] = max(o.get("tip_off_cm", 0.0), round((wm.get_relative_transform().transform_location(tip) - V(r[0] * 100, r[2] * 100, r[1] * 100)).length(), 3))
+                    for k in range(6):
+                        put(V(ctr.x, ctr.y, ctr.z), 0.0); yield from wait(0.15); m = spawn_dummy(ahead(110)); yield from wait(0.3); h0 = hp(m); n0 = c.hits_landed
+                        o = yield from swing(c, wi, tip_off); o["lost"] = round(h0 - hp(m), 1); o["hits"] = c.hits_landed - n0; drop([m]); S["swings"].append(o); yield from wait(0.15)
+                    yield from rwait(1.6); now = line(c); S["back"] = now["turn_r"] == "0.000" and now["r"] == rest["r"] and now["l"] == rest["l"]
+                    if sorted(-1 if o["index"] is None else o["index"] for o in S["swings"]) != list(range(6)): fails.append("not the six attacks")
+                    if not all(o["clip"] and "_Stab" in o["clip"] for o in S["swings"]): fails.append("another clip played")
+                    if not all(o["hits"] > 0 and o["lost"] > 0 for o in S["swings"]): fails.append("a stab did not land")
+                    if not all(o["turn"][0] > 0.999 and (o["turn"][1] > 0.999 or not wd.off_hand_mesh) for o in S["swings"]): fails.append("the knives not turned")
+                    if not all(o.get("tip_off_cm", 9.0) <= 0.2 for o in S["swings"]): fails.append("the tip not where the viewer has it")
+                    if not S["back"]: fails.append("the grip not put back")
+                    cvar(0); o = yield from swing(c, wi); S["off"] = o["turn"]; cvar(1); yield from rwait(1.4)
+                    if S["off"] != [0.0, 0.0]: fails.append("turned with rd.ClipHold 0")
+                    # (walking off once the blow is done: the rest of the clip let go)
+                    put(V(ctr.x, ctr.y, ctr.z), 0.0); yield from wait(0.3); L0 = int(line(c)["let_go"]); ai = G["pawn"].get_editor_property("mesh").get_anim_instance(); left = 0.0
+                    for _ in range(3):
+                        yield from swing(c, wi); m_ = ai.get_current_active_montage()
+                        if m_: left = max(left, m_.get_play_length() - ai.montage_get_position(m_))
+                        t0 = time.time()
+                        while time.time() - t0 < 0.6: G["pawn"].add_movement_input(V(1, 0, 0), 1.0, True); yield
+                        S["still_playing_after_walk"] = ai.get_current_active_montage() is not None
+                        put(V(ctr.x, ctr.y, ctr.z), 0.0); yield from wait(0.3)
+                    S["let_go"] = int(line(c)["let_go"]) - L0; S["clip_left_s"] = round(left, 2)
+                    if S["let_go"] < 1 or S["still_playing_after_walk"]: fails.append("the clip not let go when she walks")
+                    ht = [float(x) for x in wd.hit_times]
+                    for k in range(6): S.setdefault("pictures", []).append((yield from swing(c, wi, None, lambda i: ht[i] - 0.02 if 0 <= i < 6 else None, f"{hero}_stab", 9.0))["pictured"]); yield from rwait(0.3)
+            if hero == "Rogue":
+                # (an art of hers plays her first stab without an attack: used while she walks it is played to its blow all the same, and
+                # with the crossbow drawn the crossbow is not turned (PR #329's review))
+                A = H["arts"] = {}; ai = G["pawn"].get_editor_property("mesh").get_anim_instance(); K_ = widx(lambda d: d.spell and bool(d.bolt_mesh)); D_ = widx(lambda d: not d.spell and not d.scroll)
+                d_ = g.get_editor_property("weapons")[D_]; blow = (float(d_.attack_ends[0]) - float(d_.attack_starts[0])) / 1.25; A["blow_s"] = round(blow, 3)
+                for nm in ("Caltrops", "Hamstring", "AcidFlask"): c.set_secondary_rank(nm, 1, "None")
+                for what, w_, walk, art in (("walking", D_, True, "Caltrops"), ("standing", D_, False, "Hamstring"), ("crossbow", K_, False, "AcidFlask")):          # (an art each: their cooldowns)
+                    if w_ < 0: fails.append(f"arts: no weapon for {what}"); continue
+                    put(V(ctr.x, ctr.y, ctr.z), 0.0); c.select_weapon(w_); yield from wait(1.8); m = spawn_dummy(ahead(230 if walk else 110)); yield from wait(0.3); c.set_dex_energy(c.get_max_dex_energy())
+                    t0 = GS.get_time_seconds(G["w"])
+                    while walk and GS.get_time_seconds(G["w"]) - t0 < 0.35: G["pawn"].add_movement_input(V(1, 0, 0), 1.0, True); yield
+                    r = A[what] = {"used": bool(c.use_secondary(art)), "says": str(c.message), "speed": 0.0, "played_s": 0.0, "turn_r": 0.0}; t0 = GS.get_time_seconds(G["w"])
+                    while GS.get_time_seconds(G["w"]) - t0 < blow + 0.1:
+                        if walk: G["pawn"].add_movement_input(V(0, 1, 0), 1.0, True)
+                        yield
+                        t = GS.get_time_seconds(G["w"]) - t0; r["turn_r"] = max(r["turn_r"], float(line(c)["turn_r"]))
+                        if t < blow - 0.05:
+                            if ai.get_current_active_montage(): r["played_s"] = round(t, 3)
+                            r["speed"] = max(r["speed"], round(G["pawn"].get_velocity().length(), 0))
+                    drop([m])
+                    if not r["used"] or r["played_s"] < 0.75 * blow: fails.append(f"arts {what}: her stab not played to its blow")
+                    if walk and r["speed"] < 100: fails.append("arts: she did not walk")
+                    if what == "crossbow" and r["turn_r"] > 0.0: fails.append("arts: the crossbow turned in her hand")
+                    yield from wait(4.0)
+            if hero != "MartialArtist" and not arts:
+                for mesh in ("SM_Bow", "SM_WeaponBow_01a"):
+                    bow = lambda d: bool(d.mesh) and d.mesh.get_name() == mesh and any("W5_Bow" in x for x in names(d))
+                    n_ = fit_of(bow); B = H.setdefault("bows", {}).setdefault(mesh, {"item": n_})
+                    if not n_: continue
+                    c.add_item(n_, 1); yield from rwait(0.3); wi = widx(bow)
+                    if wi < 0: fails.append(f"{n_} not among her weapons"); continue
+                    wd = g.get_editor_property("weapons")[wi]; c.select_weapon(wi); yield from rwait(0.9); ht = [float(x) for x in wd.hit_times]
+                    B["attacks"] = names(wd); B["shots"] = []
+                    for k in range(max(2, len(B["attacks"]))):
+                        o = yield from swing(c, wi, None, (lambda i: max(0.1, ht[i] - 0.06)) if k == 0 or len(set(B["attacks"])) > 1 else None, f"{hero}_{mesh}", 9.0); yield from rwait(1.2); o["after"] = {x: line(c)[x] for x in ("cord", "mesh")}; B["shots"].append(o)
+                    for o in B["shots"]:
+                        if "W5_Bow" in str(o["clip"]) and (o["cord"] < 3 or o["bare"] < 3): fails.append(f"{mesh}: its string not drawn")
+                        if o["after"]["cord"] != "0" or o["after"]["mesh"] != mesh: fails.append(f"{mesh}: not the bow itself after")
+                    if not any("W5_Bow" in str(o["clip"]) for o in B["shots"]): fails.append(f"{mesh}: the bow's clip not played")
+            if hero == "Warrior":
+                for mesh in ("SM_Primitive_04_Weapon", "SM_W5_ShamanSTotemStaff"):
+                    staff = lambda d: bool(d.mesh) and d.mesh.get_name() == mesh
+                    n_ = fit_of(staff); B = H.setdefault("staffs", {}).setdefault(mesh, {"item": n_})
+                    if not n_: continue
+                    c.add_item(n_, 1); yield from rwait(0.3); wi = widx(staff)
+                    if wi < 0: fails.append(f"{n_} not among her weapons"); continue
+                    wd = g.get_editor_property("weapons")[wi]; c.select_weapon(wi); yield from rwait(0.9); ht = [float(x) for x in wd.hit_times]; B["attacks"] = names(wd); B["swings"] = []
+                    for k in range(len(B["attacks"])): B["swings"].append((yield from swing(c, wi, None, lambda i: ht[i], f"{hero}_{mesh}", 9.0))); yield from rwait(0.6)
+                    if sum(x.endswith("_Staff") for x in B["attacks"]) != 2 or {o["clip"] for o in B["swings"]} != set(B["attacks"]): fails.append(f"{mesh}: not its own clips")
+            if hero == "MartialArtist":
+                for wi, wd in enumerate(g.get_editor_property("weapons")):
+                    nn = names(wd)
+                    if len(nn) != 1 or not nn[0].endswith(("SideKick", "RoundhouseKick", "SpinningKick")): continue
+                    K = H.setdefault("kicks", {}).setdefault(nn[0], {"name": str(wd.name), "start": float(wd.attack_starts[0]), "hit": float(wd.hit_times[0]), "rate": round(float(wd.play_rate), 3)})
+                    put(V(ctr.x, ctr.y, ctr.z), 0.0); c.select_weapon(wi); yield from wait(0.4); m = spawn_dummy(ahead(200)); yield from wait(0.4); h0 = hp(m); lost_at = []
+                    def when(o, h, m=m, h0=h0):
+                        if not lost_at and hp(m) < h0: lost_at.append(round(c.get_attack_time(), 3))
+                    o = yield from swing(c, wi, when); yield from wait(0.3); K["lost"] = round(h0 - hp(m), 1); K["lost_at"] = lost_at; K["clip"] = o["clip"]; drop([m])
+                    if K["clip"] != nn[0] or K["lost"] <= 0: fails.append(f"{nn[0]}: no hit")
+                    put(V(ctr.x, ctr.y, ctr.z), 0.0); yield from wait(1.0); m = spawn_dummy(ahead(200)); yield from wait(0.3); yield from swing(c, wi, None, K["hit"], f"{hero}_{nn[0][-12:]}", 9.0); drop([m])
+            quiet(False)
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-900:]
+    finally:
+        try: cvar(1); GS.set_global_time_dilation(G["w"], 1.0)
+        except Exception: pass
+        quiet(False)
+    res["failed"] = (["error"] if "error" in res else []) + [f"{h}: {x}" for h, v in res["heroes"].items() for x in v.get("failed", [])] + ([] if res["heroes"] else ["no hero"])
+    step_result("hold982", not res["failed"], **res)
+
+
+OPT982 = dict(x.split("=", 1) for x in (sys.argv[3] if len(sys.argv) > 3 else "").split(";") if "=" in x)
+STEPS.update({"hold982": step_hold982})
 
 
 def run():
