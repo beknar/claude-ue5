@@ -11,9 +11,10 @@ import { join } from 'node:path';
 const [, , jobsPath, chrome] = process.argv;
 const J = JSON.parse(readFileSync(jobsPath, 'utf8'));
 const [W, H] = J.size || [1280, 960];
-const port = 9300 + Math.floor(Math.random() * 400);
+// (Chrome chooses a free port and writes it in its profile: a random one of 400 met another shoot's, and both drove one page)
+let port = 0;
 const profile = mkdtempSync(join(tmpdir(), 'hv30-'));
-const proc = spawn(chrome, ['--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, '--use-angle=d3d11',
+const proc = spawn(chrome, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--use-angle=d3d11',
   '--enable-webgl', '--ignore-gpu-blocklist', `--window-size=${W},${H}`, '--no-first-run', '--no-default-browser-check', 'about:blank'],
   { stdio: 'ignore' });
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -23,8 +24,10 @@ function send(method, params = {}) {
   return new Promise((ok, no) => waiting.set(i, { ok, no }));
 }
 async function evaluate(expr, timeoutMs = 180000) {
+  // (the timer is cleared: left running, each kept Node alive for three minutes after the last picture)
+  let timer;
   const r = await Promise.race([send('Runtime.evaluate', { expression: expr, awaitPromise: true, returnByValue: true }),
-    sleep(timeoutMs).then(() => ({ timeout: true }))]);
+    new Promise(ok => { timer = setTimeout(() => ok({ timeout: true }), timeoutMs); })]).finally(() => clearTimeout(timer));
   if (r.timeout) throw new Error('timed out: ' + expr.slice(0, 80));
   if (r.exceptionDetails) throw new Error(JSON.stringify(r.exceptionDetails).slice(0, 400));
   return r.result.value;
@@ -34,7 +37,7 @@ try {
   let target = null;
   for (let k = 0; k < 100 && !target; k++) {
     await sleep(200);
-    try { const l = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json(); target = l.find(t => t.type === 'page'); } catch { }
+    try { port = +readFileSync(join(profile, 'DevToolsActivePort'), 'utf8').split('\n')[0]; const l = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json(); target = l.find(t => t.type === 'page'); } catch { }
   }
   if (!target) throw new Error('chrome did not answer on its debugging port');
   ws = new WebSocket(target.webSocketDebuggerUrl);

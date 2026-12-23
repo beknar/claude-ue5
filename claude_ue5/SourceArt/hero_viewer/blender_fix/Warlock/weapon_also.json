@@ -1,0 +1,11 @@
+[
+ {
+  "weapon": "Sword",
+  "source": "start",
+  "clips": [
+   "AS_DarkCaster_Slash1",
+   "AS_DarkCaster_Slash2",
+   "AS_DarkCaster_Slash3"
+  ]
+ }
+]

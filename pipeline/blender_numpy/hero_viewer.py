@@ -22,7 +22,7 @@ import argparse, base64, json, os, re, shutil, struct
 ap = argparse.ArgumentParser()
 ap.add_argument("src"); ap.add_argument("out")
 ap.add_argument("--heroes", default="Warrior,Mage,Warlock,Rogue,MartialArtist,Summoner")
-ap.add_argument("--overlay", default="", help="a folder of fixes made in Blender, each taken in place of the export's: <Hero>/clips/<file>.glb (anim_elbow_fix.py), <Hero>/mesh.glb (skin_elbow_fix.py); <Hero>/weapon_clips.json: clips of their own for some of a clip's weapons (anim_two_hand_fix.py --as); <Hero>/strings.json: a bow's string at each key, drawn in place of the mesh's own (anim_aim_fix.py)")
+ap.add_argument("--overlay", default="", help="a folder of fixes made in Blender, each taken in place of the export's: <Hero>/clips/<file>.glb (anim_elbow_fix.py), <Hero>/mesh.glb (skin_elbow_fix.py); <Hero>/weapon_clips.json: clips of their own for some of a clip's weapons (anim_two_hand_fix.py --as); <Hero>/weapon_also.json: clips a weapon is held in besides the game's (a clip the game no longer attacks with: the Warlock's Slash1 to 3 with her sword), written by hand; <Hero>/strings.json: a bow's string at each key, drawn in place of the mesh's own (anim_aim_fix.py)")
 A = ap.parse_args()
 ONE_FILE = A.out.lower().endswith(".html")
 TITLES = {"Warrior": "Warrior", "Mage": "Mage", "Warlock": "Warlock", "Rogue": "Rogue", "MartialArtist": "Martial Artist", "Summoner": "Summoner"}
@@ -161,6 +161,13 @@ for hero in [h for h in A.heroes.split(",") if h]:
     # (a bow's string bent round her, key by key: anim_aim_fix.py's; drawn in place of the bow mesh's own straight one)
     ps = os.path.join(A.overlay, hero, "strings.json") if A.overlay else ""
     strings = json.load(open(ps, encoding="utf-8")) if ps and os.path.exists(ps) else []
+    # (a weapon of hers held in clips the game does not attack with it in: [{"weapon": its name, "source": where she has it from, "clips": [...]}])
+    also = os.path.join(A.overlay, hero, "weapon_also.json") if A.overlay else ""
+    also = json.load(open(also, encoding="utf-8")) if also and os.path.exists(also) else []
+    for e in also:
+        e["assets"] = [next((c["asset"] for c in meta["clips"] if c.get("file", c["name"]) == f), None) for f in e["clips"]]
+        assert all(e["assets"]), f"{hero}: weapon_also.json names a clip not among the export's: {e['clips']}"
+        e["n"] = 0
     clips, kept, folded, missing, locked = [], 0, 0, set(), 0
     used = set(); overlaid = []
     for c in meta["clips"]:
@@ -208,10 +215,13 @@ for hero in [h for h in A.heroes.split(",") if h]:
     wpath = os.path.join(d, "weapons.json")
     for w in (json.load(open(wpath, encoding="utf-8"))["weapons"] if os.path.exists(wpath) else []):
         if w.get("attacks"): w["attacks"] = [moved.get((w.get("mesh"), a), a) for a in w["attacks"]]
+        for e in also:
+            if w.get("mesh") and w["name"] == e["weapon"] and w["source"] == e["source"]: w["attacks"] = list(w.get("attacks") or []) + e["assets"]; e["n"] += 1
         key = json.dumps({k: w.get(k) for k in ("name", "mesh", "bone", "grip", "off", "flail", "attacks")}, sort_keys=True)
         if key in seen: continue
         seen[key] = len(weapons)
         weapons.append({k: w.get(k) for k in ("name", "label", "type", "source", "spell", "scroll", "damage_type", "mesh", "bone", "grip", "off", "flail", "attacks")})
+    for e in also: assert e["n"], f"{hero}: weapon_also.json names {e['weapon']} ({e['source']}), not among her weapons with a mesh"
     for c in clips:
         c["weapons"] = sorted((i for i, w in enumerate(weapons) if c["asset"] in (w["attacks"] or [])),
                               key=lambda i: (not weapons[i]["mesh"], weapons[i]["source"] != "start", i))
