@@ -483,7 +483,7 @@ At 0.21 and 0.46 s, before (left) and after (right), from the front and from abo
 
 ## Martial Artist: Stab1
 
-Fixed 2026-12-22, PRLINK, with all the Martial Artist's fixes below. Script: `anim_stab_fix.py`, for the three stabs.
+Fixed 2026-12-22, [PR #327](https://github.com/beknar/claude-ue5/pull/327), with all the Martial Artist's fixes below. Script: `anim_stab_fix.py`, for the three stabs.
 
 The three stabs are new movements, each made from a video the user chose. She has a blade in each hand, and in these clips she holds them in ways the game does not: the viewer reads each clip's grip from `clip_grips.json`.
 
