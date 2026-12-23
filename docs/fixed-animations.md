@@ -18,6 +18,9 @@ Hero clips with a fault seen in the three.js viewer, fixed in Blender and shown 
 | Warlock | [B29 Swing2H](#warlock-b29-swing2h) | Troll's Maul, the three staffs | **Fixed** | **Fixed** | old clip |
 | Warlock | [W5 Bow](#warlock-w5-bow) | Longbow, Viking Bow | **Fixed** | **Fixed** | old clip, rigid string |
 | Warlock | [W5 Shoot](#warlock-w5-shoot) | Crossbow, Dwarf Crossbow | **Fixed** | **Fixed** | old clip |
+| Warlock | [Slash1](#warlock-slash1) | Sword | **Fixed** | **Fixed** | old clip, no longer an attack in the game |
+| Warlock | [Slash2](#warlock-slash2) | Sword | **Fixed** | **Fixed** | old clip, no longer an attack in the game |
+| Warlock | [Slash3](#warlock-slash3) | Sword | **Fixed** | **Fixed** | old clip, no longer an attack in the game |
 | Rogue | [B29 Smash](#rogue-b29-smash) | Viking Club and her other blunt weapons | **Fixed** | **Fixed** | old clip |
 | Rogue | [B29 Swing](#rogue-b29-swing) | Viking Club and her other blunt weapons | **Fixed** | **Fixed** | old clip |
 | Rogue | [B29 Thrust](#rogue-b29-thrust) | Viking Club and her other blunt weapons | **Fixed** | **Fixed** | old clip |
@@ -299,6 +302,73 @@ She fires from the hip, as the Warrior does. As she lowers it (0.67 s) the cross
 At 0.17, 0.42 and 0.60 s, before (left) and after (right), from the front and from above:
 
 ![Warlock W5 Shoot, before and after](images/fixed_animations/warlock_shoot.jpg)
+
+## Warlock: Slash1, Slash2 and Slash3
+
+Fixed 2026-12-22, [PR #326](https://github.com/beknar/claude-ue5/pull/326). Script: `anim_slash_fix.py`. All three have a new movement path.
+
+The old clips aimed the blade first and left the wrist to follow, so it twisted further than a wrist can and its skin wound up like a candy wrapper. Now each cut is a swing of the whole arm: her shoulder and elbow move the sword, and her hand only tips a little toward the blade.
+
+The game no longer attacks with these three clips, so the viewer showed them with empty hands. It now shows her starting sword in them.
+
+**The grip**, the same in all three: her fingers close on the hilt and her thumb goes round it from the other side.
+
+![The wrist and the grip in Slash2, Slash1 and Slash3, before and after](images/fixed_animations/warlock_slash_grip.jpg)
+
+### Warlock: Slash1
+
+A cut from over her right shoulder down to her left front.
+
+| Fault | Before | After |
+|---|---|---|
+| Right wrist at its thinnest, against its width at rest | 53 % | 92 % |
+| Right wrist's twist over the clip | 188 degrees | 2 degrees |
+| Right wrist past its natural range, at most | 68 degrees | 0 |
+| Sword turning about its own length, in all | 389 degrees | 92 degrees |
+| Right elbow bent backwards, at most | 38 degrees, for 0.14 s | never |
+| Upper arm across her chest, past straight ahead | 9 degrees | 1 degree |
+| Sword through her | 0.17 s | never, 2.7 cm clear at the nearest |
+
+A first version of the new path cut flat across her chest and bent her shoulder unnaturally at 0.62 s: her upper arm was 31 degrees across her chest with her collarbone still. The cut is diagonal now, her torso's turn carries it to her left, and her collarbone moves with her arm in all three clips.
+
+At 0.17, 0.28, 0.46 and 0.62 s, before (left) and after (right), from the front and from her right:
+
+![Warlock Slash1, before and after](images/fixed_animations/warlock_slash1.jpg)
+
+### Warlock: Slash2
+
+The sword raised in front of her and over her head, then a chop straight down.
+
+| Fault | Before | After |
+|---|---|---|
+| Right wrist at its thinnest, against its width at rest | 28 % | 92 % |
+| Right wrist's twist over the clip | 360 degrees | 2 degrees |
+| Right wrist past its natural range, at most | 94 degrees | 0 |
+| Sword turning about its own length, in all | 323 degrees | 53 degrees |
+| Right elbow bent backwards, at most | 27 degrees, for 0.27 s | never |
+| Sword through her | 0.21 s | never, 2.9 cm clear at the nearest |
+
+At 0.10, 0.20, 0.30 and 0.55 s, before (left) and after (right), from the front and from her right:
+
+![Warlock Slash2, before and after](images/fixed_animations/warlock_slash2.jpg)
+
+### Warlock: Slash3
+
+The sword drawn back at her hip, then thrust straight forward.
+
+| Fault | Before | After |
+|---|---|---|
+| Right wrist at its thinnest, against its width at rest | 40 % | 91 % |
+| Right wrist's twist over the clip | 179 degrees | 1 degree |
+| Right wrist past its natural range, at most | 155 degrees | 0 |
+| Sword turning about its own length, in all | 169 degrees | 34 degrees |
+| Sword through her | 0.25 s | never, 2.6 cm clear at the nearest |
+
+The thrust is at waist height, not chest height: a level blade at chest height would bend her wrist past its range. Its tip moves at 11 m/s at the fastest (24 before, partly the blade whipping round).
+
+At 0.17, 0.28 and 0.46 s, before (left) and after (right), from the front and from her right:
+
+![Warlock Slash3, before and after](images/fixed_animations/warlock_slash3.jpg)
 
 ## Rogue: B29 Smash
 
