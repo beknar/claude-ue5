@@ -30347,3 +30347,298 @@ def step_stutter29():
         quiet(False)
     step_result("stutter29", ok and "error" not in res, failed=failed, **res)
 STEPS.update({"stutter29": step_stutter29})
+
+# ================================================================================================ the list of 2026-12-24 (docs/improvements31_plan.md), PR 10 and PR 15: the walkers of the cities' streets
+WALK31 = ("id", "kind", "x", "y", "z", "yaw", "state", "clip", "rate", "speed", "feet", "solid", "asleep", "hidden", "rt", "steam", "drawn", "why", "still", "held",
+          "s", "lane", "radius", "height", "way", "turns", "vents", "through")
+STATE31 = ("on", "plan", "want", "planned", "live", "waiting", "made", "gone", "gone_seen", "through", "no_room", "ms", "events", "steps")
+
+
+def walkers31():
+    """the walkers (GetWalkers31Lines), numbers where they are numbers, the feet as (x, y, height over the ground)"""
+    out = []
+    for l in G["gen"].get_walkers31_lines():
+        d = {}
+        for k, v in zip(WALK31, str(l).split("|")):
+            try: d[k] = float(v) if "." in v else int(v)
+            except ValueError: d[k] = v
+        d["feet"] = [tuple(float(x) for x in f.split(",")) for f in str(d["feet"]).split(";")] if d.get("feet") not in ("-", None) else []
+        d["at"] = V(float(d["x"]), float(d["y"]), float(d["z"])); out.append(d)
+    return out
+
+
+def walker31(i): return next((w for w in walkers31() if w["id"] == i), None)
+
+
+def state31():
+    d = {}
+    for k, v in zip(STATE31, str(G["gen"].get_walkers31_state()).split("|")):
+        try: d[k] = float(v) if "." in v else int(v)
+        except ValueError: d[k] = v
+    return d
+
+
+def log31(frm=0):
+    out = []
+    for l in G["gen"].get_walkers31_log(int(frm)):
+        q = str(l).split("|"); out.append({"n": int(q[0]), "t": float(q[1]), "ev": q[2], "id": int(q[3]), "at": V(float(q[4]), float(q[5]), float(q[6])), "seen": q[7] == "1"})
+    return out
+
+
+def head31(w): a = math.radians(w["yaw"]); return math.cos(a), math.sin(a)
+
+
+def in_solid31(w, R_):
+    """static things in its body at its place: eight lines out of its middle to 0.85 of its radius at two heights (the names of what they meet)"""
+    out = []
+    lo = 100.0 if w["solid"] or w["kind"] == "Stag" else 0.55 * w["height"]
+    for z in (lo, 0.85 * w["height"]):
+        a = V(w["at"].x, w["at"].y, w["at"].z + z)
+        for k in range(8):
+            t = k * math.pi / 4; b = V(a.x + math.cos(t) * R_ * 0.85, a.y + math.sin(t) * R_ * 0.85, a.z)
+            h = unreal.SystemLibrary.line_trace_single_for_objects(G["w"], a, b, [unreal.ObjectTypeQuery.OBJECT_TYPE_QUERY1], False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
+            t_ = h.to_tuple() if h else None
+            if t_ and t_[0]: out.append(str(t_[9].get_name() if len(t_) > 9 and t_[9] else "?"))
+    return out
+
+
+def ready31(sec=120.0):
+    """until every walker planned is made (they come only out of her sight) or nothing changes any more; the state"""
+    t0 = time.time(); s = state31(); last = (-1, 0.0)
+    while time.time() - t0 < sec:
+        yield from rwait(0.5); s = state31()
+        if s.get("planned") == 1 and s.get("live", 0) > 0 and s.get("waiting") == 0: break
+    s["ready_s"] = round(time.time() - t0, 1); return s
+
+
+def stand31(w, ahead, side=0.0, pitch=0.0, hidden=True):
+    """her before it (ahead cm along its way; less than 0 behind it) and side cm to its right, the camera on it"""
+    c, s = head31(w); at = V(w["at"].x + c * ahead - s * side, w["at"].y + s * ahead + c * side, 0); look_at19(at, w["at"], pitch); G["pawn"].set_actor_hidden_in_game(hidden); stop21()
+
+
+def feet_watch31(i, sec):
+    """a walker's feet frame by frame: the lowest foot's height; a sole's point that stays on the ground (1.5 cm) from one frame to the next is
+    planted, and how far it goes while planted is its slide; which clip ran, at what rate, on the ground covered"""
+    lows = []; runs = {}; slides = []; clips = {}; n = 0; w0 = walker31(i); p0 = w0["at"] if w0 else None; path = 0.0; last = None; ratio = []
+    t0 = now()
+    while now() - t0 < sec:
+        w = walker31(i)
+        if w is None: break
+        if w["drawn"] and w["feet"] and not w["asleep"]:
+            n += 1; clips[w["clip"]] = clips.get(w["clip"], 0) + 1; lows.append(min(f[2] for f in w["feet"]))
+            if last is not None: path += dist2(last, w["at"])
+            last = w["at"]
+            if w["state"] == "walk" and w["speed"] > 5: ratio.append(w["rate"] / w["speed"])
+            for k, f in enumerate(w["feet"]):
+                r = runs.get(k)
+                if f[2] < min(f_[2] for f_ in w["feet"]) + 0.7 and f[2] < lows[-1] + 1.5:
+                    if r is None: runs[k] = {"x": f[0], "y": f[1], "d": 0.0, "n": 1, "state": w["state"]}
+                    else: r["d"] = max(r["d"], math.hypot(f[0] - r["x"], f[1] - r["y"])); r["n"] += 1
+                elif r is not None:
+                    if r["n"] >= 3: slides.append((round(r["d"], 2), r["state"]))
+                    runs[k] = None
+        yield
+    slides.sort(key=lambda s: s[0]); lows.sort()
+    return {"frames": n, "clips": clips, "low_min": round(lows[0], 2) if lows else None, "low_max": round(lows[-1], 2) if lows else None, "planted_runs": len(slides),
+            "slide_median": slides[len(slides) // 2][0] if slides else None, "slide_p90": slides[int(len(slides) * 0.9)][0] if slides else None, "slide_worst": slides[-1] if slides else None,
+            "path_cm": round(path), "rate_per_speed_spread": round(max(ratio) / max(min(ratio), 1e-6), 3) if ratio else None}
+
+
+def cost31(res):
+    """the game's frame at the square with rd.Walkers31 1 and 0 in turns (1 0 1 0), the walkers' own ms"""
+    import tempfile
+    g = G["gen"]; path = os.path.join(tempfile.gettempdir(), f"rd_walkers31_{TAG}.txt"); out = []
+    sq = place("square"); put(V(sq.x, sq.y, 0), yaw=0.0, z=0.0); stop21()
+    for sw in (1, 0, 1, 0):
+        cv25(f"rd.Walkers31 {sw}")
+        if sw: yield from ready31(60.0)
+        yield from rwait(3.0)
+        if os.path.exists(path): os.remove(path)
+        st = ""
+        if g.start_profile25(path, "square", 5.0):
+            t0 = time.time()
+            while time.time() - t0 < 60.0:
+                yield from rwait(0.5); st = str(g.get_profile25_state())
+                if st.startswith("done"): break
+        c = perf25_lines(path)["cpu25"]; s = state31()
+        out.append({"switch": sw, "live": s.get("live"), "game_ms": c.get("game_ms"), "render_ms": c.get("render_ms"), "gpu_ms": c.get("gpu_ms"), "frames": c.get("frames"), "walkers_ms": s.get("ms") if sw else None})
+    cv25("rd.Walkers31 1"); res["cost"] = out; return out
+
+
+def walkers31_core(res, city, kinds, solid):
+    g = G["gen"]; ok = True
+    st = str(g.get_wild_town_state()).split("|")
+    if len(st) < 2 or st[1] != city: yield from to_town(city); refresh(); g = G["gen"]
+    res["world"] = yield from crowd24_world(); g.set_town_hour(12.0); g.force_crowd_hour24(12.0); cv25("rd.Weather clear")
+    sq = place("square"); put(V(sq.x, sq.y, 0), yaw=0.0, z=0.0); stop21()
+    s = yield from ready31(); res["state"] = s; W = walkers31(); res["walkers"] = [{k: w[k] for k in ("id", "kind", "way", "lane", "radius", "height", "state", "why")} for w in W]
+    if not W: return cond(res, "there", {"walkers in the streets (984's part run, rd.City31 on)": False})
+    n = len(W); have = {w["kind"] for w in W}
+    ok &= cond(res, "there", {"the town's frame runs": res["world"].get("ok"), "all planned made": s.get("waiting") == 0, "six to ten walk": 6 <= n <= 10, "every kind": set(kinds) <= have,
+                              "each 15 m of street or more": all(w["lane"] >= 1500 for w in W)})
+    shot_ = yield from shot_file19(f"{city.split()[0].lower()}31_square"); res["shot"] = bool(shot_)
+    # ---- the lanes: nothing static where it would pass, all along
+    bad = {}; seen_ = 0
+    for w in W:
+        P_ = list(g.get_walker_lane31(w["id"])); last = None
+        for a, b in zip(P_, P_[1:]):
+            m = max(1, int(dist2(a, b) / 200.0))
+            for k in range(m):
+                q = dict(w); q["at"] = V(a.x + (b.x - a.x) * k / m, a.y + (b.y - a.y) * k / m, a.z + (b.z - a.z) * k / m); seen_ += 1
+                for x in in_solid31(q, w["radius"]): bad.setdefault(f"{w['kind']} {w['id']}: {x}", 0); bad[f"{w['kind']} {w['id']}: {x}"] += 1
+            yield
+    res["lane_points"] = seen_; res["lane_bad"] = bad
+    # ---- a minute from the square: none in a wall, in another, in a person; none held 10 s by anything but her
+    t0 = now(); walls = {}; near = {}; first = {w["id"]: w["at"] for w in W}; far = {i: 0.0 for i in first}; states = {}; meet = 1e9; crowd = [0, 0]; longest = {}; k = 0
+    while now() - t0 < 60.0:
+        L = walkers31(); k += 1
+        for w in L:
+            states[w["state"]] = states.get(w["state"], 0) + 1
+            if w["id"] in first: far[w["id"]] = max(far[w["id"]], dist2(first[w["id"]], w["at"]))
+            if w["why"] not in ("her", "-"): longest[w["why"]] = max(longest.get(w["why"], 0.0), float(w["still"]))
+            if k % 10 == 0:
+                for x in in_solid31(w, w["radius"]): walls[x] = walls.get(x, 0) + 1
+        for a in range(len(L)):
+            for b in range(a): meet = min(meet, dist2(L[a]["at"], L[b]["at"]) - L[a]["radius"] - L[b]["radius"])
+        if solid and k % 5 == 0:
+            for f in folk():
+                for w in L:
+                    d = dist2(f["at"], w["at"]) - w["radius"]
+                    if abs(f["at"].z - w["at"].z) < 250: near[w["id"]] = min(near.get(w["id"], 1e9), d)
+            for m in crowd24_members():
+                for w in L:
+                    d = dist2(m["at"], w["at"]) - w["radius"]
+                    if d < 100: crowd[0] += 1; crowd[1] += 1 if d < 10 else 0
+        yield
+    L = walkers31(); res["minute"] = {"moved_cm": {i: round(v) for i, v in far.items()}, "states": states, "in_walls": walls, "nearest_two_cm": round(meet), "folk_gap_cm": {i: round(v) for i, v in near.items()},
+                                      "crowd_near_and_touching": crowd, "longest_waits_s": longest, "asleep": sum(w["asleep"] for w in L)}
+    still = [w["id"] for w in L if far.get(w["id"], 0) < 200 and not w["asleep"]]; res["minute"]["barely_moved"] = still
+    ok &= cond(res, "minute", {"no lane point in a static thing": not bad, "none in a wall": not walls, "each awake one went 2 m": not still, "none held over 10 s but by her": max(longest.values(), default=0) <= 10.0,
+                               "no two in each other": meet > 0, "no townsperson in one": min(near.values(), default=99) > -15.0, "the crowd round them": crowd[1] <= 0.1 * max(crowd[0], 10)})
+    # ---- each kind from behind: its feet, its picture
+    res["feet"] = {}
+    for kd in kinds:
+        w = next((x for x in walkers31() if x["kind"] == kd), None)
+        if w is None: continue
+        g.put_walker31(w["id"], 0.5); yield; w = walker31(w["id"]); d_ = 450.0 + 1.2 * w["height"]
+        stand31(w, -d_, pitch=math.degrees(math.atan2(w["height"] * 0.5 - 165.0, d_))); yield from rwait(2.0)
+        r = yield from feet_watch31(w["id"], 9.0); res["feet"][kd] = r
+        if solid or kd == "Stag":
+            ok &= cond(res, f"feet {kd}", {"walked and was read": r["frames"] >= 60 and r["path_cm"] > 250, "its feet on the ground": r["low_min"] is not None and r["low_min"] > -6.0 and r["low_max"] < 6.0,
+                                           "its planted feet do not slide (90 % under 4 cm)": r["slide_p90"] is not None and r["slide_p90"] < 4.0})
+        else:
+            ok &= cond(res, f"drift {kd}", {"it moves on": dist2(w["at"], walker31(w["id"])["at"]) > 100})
+        w = walker31(w["id"]); stand31(w, d_, side=0.25 * d_, pitch=math.degrees(math.atan2(w["height"] * 0.5 - 165.0, d_))); yield from rwait(0.7)
+        shot_ = yield from shot_file19(f"{kd.lower()}31_noon"); res["feet"][kd]["shot"] = bool(shot_)
+    G["pawn"].set_actor_hidden_in_game(False)
+    if solid: ok &= (yield from solid31(res))
+    else: ok &= (yield from through31(res))
+    # ---- far off: asleep, out of the ray tracing scene, no steam
+    put(V(sq.x, sq.y, 0), yaw=0.0, z=0.0); stop21(); cv25("rd.WalkerSleep31M 15"); yield from rwait(1.5); A = {w["id"]: w["at"] for w in walkers31()}; yield from rwait(3.0); B_ = walkers31(); cam = G["pc"].player_camera_manager.get_camera_location()
+    far_ = [w for w in B_ if (w["at"] - cam).length() > 1800]; res["far"] = {"n": len(far_), "asleep": sum(w["asleep"] for w in far_), "moved": sum(1 for w in far_ if dist2(A.get(w["id"], w["at"]), w["at"]) > 1), "ray_traced": sum(w["rt"] for w in far_)}
+    cv25("rd.WalkerSleep31M 90")
+    ok &= cond(res, "far", {"some far off": len(far_) > 0, "asleep and still": res["far"]["asleep"] == len(far_) and res["far"]["moved"] == 0, "out of the ray tracing scene": res["far"]["ray_traced"] == 0})
+    # ---- off: all gone at once; on again while she looks down a street: none made or taken where the test's own lines see it
+    cv25("rd.Walkers31 0"); yield from rwait(0.5); gone = len(walkers31()); w = max(W, key=lambda x: x["lane"]); P_ = list(g.get_walker_lane31(w["id"])) or [w["at"]]
+    look_at19(V(sq.x, sq.y, 0), w["at"]); stop21(); yield from rwait(1.0); cv25("rd.Walkers31 1"); yield; frm = 0; made = []; pop = []; t0 = time.time()
+    while time.time() - t0 < 60.0:
+        for e in log31(frm):
+            frm = e["n"] + 1
+            if e["ev"] in ("made", "gone"):
+                h = next((x["height"] for x in walkers31() if x["id"] == e["id"]), 200.0); vis = wander25_onscreen(e["at"], h); made.append(e["id"])
+                if vis: pop.append([e["ev"], e["id"], round(e["at"].x), round(e["at"].y)])
+        s = state31()
+        if s.get("planned") == 1 and s.get("live", 0) > 0 and s.get("waiting") == 0: break
+        yield
+    s = state31(); res["again"] = {"left_after_off": gone, "made": len(made), "seen_coming": pop, "state": s}
+    ok &= cond(res, "again", {"none with the switch off": gone == 0, "back": s.get("live", 0) >= 5, "none came or went in her sight": not pop and s.get("gone_seen") == 0})
+    G["pawn"].set_actor_hidden_in_game(False); c = yield from cost31(res); on = [x["walkers_ms"] for x in c if x["switch"] and x["walkers_ms"] is not None]
+    ok &= cond(res, "cost", {"read each way": all(isinstance(x.get("game_ms"), float) for x in c), "their step under 0.5 ms": bool(on) and max(on) < 0.5})
+    g.set_town_hour(23.0); g.force_crowd_hour24(23.0); yield from rwait(4.0)
+    for kd in kinds[:2] if solid else kinds:
+        w = next((x for x in walkers31() if x["kind"] == kd), None)
+        if w is None: continue
+        g.put_walker31(w["id"], 0.5); yield; w = walker31(w["id"]); d_ = 450.0 + 1.2 * w["height"]; stand31(w, d_, side=0.25 * d_, pitch=math.degrees(math.atan2(w["height"] * 0.5 - 165.0, d_))); yield from rwait(1.5)
+        yield from shot_file19(f"{kd.lower()}31_night")
+    return bool(ok)
+
+
+def solid31(res):
+    """a clanker and her: it waits for her, turns round in the end; she walks at it and is stopped at its side; walks off again; put inside it she
+    gets out; its vents steam near her only"""
+    g = G["gen"]; ok = True; W = sorted(walkers31(), key=lambda w: -w["lane"]); w = W[0]; i = w["id"]; R_ = w["radius"]; T0 = state31().get("through", 0); r = {"id": i, "kind": w["kind"]}; res["her"] = r
+    for _ in range(3):
+        g.put_walker31(i, 0.5); yield; w = walker31(i); stand31(w, R_ + 260.0, hidden=False); why = set(); gap = 1e9; turned = None; t0 = now()
+        while now() - t0 < 16.0:
+            x = walker31(i); gap = min(gap, dist2(x["at"], G["pawn"].get_actor_location()) - R_ - 34.0); why.add(x["why"])
+            if x["state"] == "turn" and "her" in why: turned = round(now() - t0, 1); break
+            yield
+        if "her" in why: break
+    r["waits"] = {"why": sorted(why), "least_gap_cm": round(gap, 1), "turned_after_s": turned}
+    # (she walks at it from its side as it stands turning or waiting; then away)
+    x = walker31(i); c, s = head31(x); q = V(x["at"].x - s * (R_ + 170.0), x["at"].y + c * (R_ + 170.0), 0); put(q, yaw=math.degrees(math.atan2(x["at"].y - q.y, x["at"].x - q.x)), z=0.0); stop21(); yield from wait(0.4); least = 1e9; t0 = now()
+    while now() - t0 < 3.0:
+        x = walker31(i); p = G["pawn"].get_actor_location(); d = V(x["at"].x - p.x, x["at"].y - p.y, 0); n = max(d.length(), 1.0); least = min(least, n); G["pawn"].add_movement_input(V(d.x / n, d.y / n, 0), 1.0, False); yield
+    p0 = G["pawn"].get_actor_location(); r["pushed_at_it"] = {"least_cm": round(least, 1), "its_side_cm": R_ + 34.0}; t0 = now(); best = 0.0
+    while now() - t0 < 2.5:
+        x = walker31(i); p = G["pawn"].get_actor_location(); d = V(p.x - x["at"].x, p.y - x["at"].y, 0); n = max(d.length(), 1.0); G["pawn"].add_movement_input(V(d.x / n, d.y / n, 0), 1.0, False); best = max(best, dist2(p, p0)); yield
+    r["walked_off_cm"] = round(best); r["let_through_in_the_open"] = state31().get("through", 0) - T0
+    # (set down inside it)
+    x = walker31(i); put(V(x["at"].x + 15.0, x["at"].y, 0), z=0.0); stop21(); p0 = G["pawn"].get_actor_location(); yield from wait(0.7); t0 = now(); best = 0.0; through = 0
+    while now() - t0 < 4.0:
+        x = walker31(i); through |= x["through"]; p = G["pawn"].get_actor_location(); d = V(p.x - x["at"].x, p.y - x["at"].y, 0); n = max(d.length(), 1.0); G["pawn"].add_movement_input(V(d.x / n, d.y / n, 0), 1.0, False); best = max(best, dist2(p, x["at"])); yield
+    yield from wait(0.5); r["inside"] = {"let_through": through, "got_to_cm": round(best), "solid_again": walker31(i)["through"] == 0}
+    ok &= cond(res, "her", {"it waits for her": "her" in why and gap > -4.0, "it turns round for her": turned is not None, "she is stopped at its side": R_ + 26.0 < least < R_ + 60.0, "she walks off it": r["walked_off_cm"] > 200,
+                            "no letting through in the open": r["let_through_in_the_open"] == 0, "put inside it she walks out": best > R_ + 50.0 and r["inside"]["solid_again"]})
+    v = {}; res["vents"] = v
+    for name, reach in (("near", 40), ("reach 3 m", 3)):
+        cv25(f"rd.WalkerSteam31M {reach}"); g.put_walker31(i, 0.5); yield; w = walker31(i); stand31(w, -(500.0 + w["height"]), pitch=8.0); g.vent_walker31(i); t0 = now(); most = 0; clip = 0; shot_ = False
+        while now() - t0 < 12.0:
+            x = walker31(i); clip |= x["state"] == "vent"; most = max(most, x["steam"])
+            if x["steam"] and not shot_: yield from rwait(0.7); shot_ = yield from shot_file19("clanker31_steam")
+            if clip and x["state"] != "vent": break
+            yield
+        v[name] = {"vented": bool(clip), "vents_steaming": most}
+    cv25("rd.WalkerSteam31M 40"); G["pawn"].set_actor_hidden_in_game(False)
+    ok &= cond(res, "vents", {"it vents": v["near"]["vented"] and v["reach 3 m"]["vented"], "steam near her": v["near"]["vents_steaming"] >= 1, "none out of reach": v["reach 3 m"]["vents_steaming"] == 0}); return ok
+
+
+def through31(res):
+    """she walks through a creature of light as if nothing were there; nothing of the walkers collides"""
+    g = G["gen"]; r = {}; res["through"] = r; W = sorted(walkers31(), key=lambda w: -w["lane"])
+    acts = unreal.GameplayStatics.get_all_actors_of_class(G["w"], unreal.RDWalkers31); r["actors"] = len(acts)
+    r["colliding_parts"] = [c.get_name() for a in acts for c in a.get_components_by_class(unreal.PrimitiveComponent) if c.get_collision_enabled() != unreal.CollisionEnabled.NO_COLLISION]
+    w = next((x for x in W if x["kind"] == "Stag"), W[0]); g.put_walker31(w["id"], 0.5); yield; w = walker31(w["id"]); stand31(w, 420.0, hidden=False); yield from wait(0.3); a = G["pawn"].get_actor_location(); least = 1e9; t0 = now(); c, s = head31(w)
+    held = 0.0
+    while now() - t0 < 3.0:
+        x = walker31(w["id"]); p = G["pawn"].get_actor_location(); least = min(least, dist2(p, x["at"])); held = max(held, float(x["still"])); G["pawn"].add_movement_input(V(-c, -s, 0), 1.0, False); yield
+    b = G["pawn"].get_actor_location(); r.update(kind=w["kind"], least_cm=round(least), walked_cm=round(dist2(a, b)), it_waited_s=held)
+    return cond(res, "through", {"one actor": len(acts) == 1, "nothing of theirs collides": not r["colliding_parts"], "she passed through its body": least < 60 and r["walked_cm"] > 500, "it did not wait for her": held < 0.5})
+
+
+def walkers31_step(name, city, kinds, solid):
+    """the list of 2026-12-24, PR 10 ("some mechanical steampunk clankers walking around" Ashenreach) and PR 15 (Kethrys Spire's ethereal creatures):
+    RD/RDWalkers31.cpp, 984 clankers,creatures, rd.Walkers31. From the square at noon: six to ten of them, every kind, each on 15 m of street or
+    more with nothing static in its body all along it (the test's own lines); a minute watched: none in a wall, in a townsperson or in another,
+    each awake one moving, none held 10 s but by her; each kind from behind for 9 s: its lowest sole within 6 cm of the ground, its planted feet
+    sliding under 4 cm; a clanker waits for her, turns round after rd.WalkerWait31, stops her at its side, lets her walk off, and out when she is set
+    down inside it; steam at its vents near her only; a creature is walked through and nothing of it collides; far off asleep, still and out of
+    the ray tracing scene; none with the switch off, none coming in her sight as they come back; the frame at the square with and without; noon and
+    night pictures. `<step>@<Kind>+<Kind>` looks at those kinds' feet and pictures only (the rest is read for all)"""
+    res = {"city": city}; quiet(True); g = G["gen"]; h_was = g.get_town_hour(); ok = False
+    a = [k for k in str(G.get("arg") or "").split("+") if k in kinds]
+    try: ok = yield from walkers31_core(res, city, a or kinds, solid)
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]; ok = False
+    finally:
+        g = G["gen"]
+        for c in ("rd.Walkers31 1", "rd.WalkerSleep31M 90", "rd.WalkerSteam31M 40"): cv25(c)
+        try: g.force_crowd_hour24(-1.0); g.set_town_hour(h_was); G["pawn"].set_actor_hidden_in_game(False)
+        except Exception: pass
+        quiet(False)
+    res.setdefault("failed", []); step_result(name, ok and "error" not in res, **res)
+
+
+STEPS.update({"clankers31": lambda: walkers31_step("clankers31", "Ashenreach", ("Porter", "Walker", "Hauler"), True),
+              "creatures31": lambda: walkers31_step("creatures31", "Kethrys Spire", ("Jelly", "Stag", "Dragon", "Raven"), False)})
