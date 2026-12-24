@@ -250,10 +250,31 @@ class Copies:
         return c
 
 
+LOW_ALL = ("bush", "flower", "grass", "log", "reed", "crop", "litter")
+# (bases whose offset lifts a plant though the graph reads as held: MM_Foliage's Pivot Painter without its textures (list 29's PR 3))
+LIFTS = ("MM_Foliage",)
+
+
 def ours(m): return bool(m) and m.get_path_name().startswith(HERE + "/")
 
 
 # ================================================================================================ the parts
+def mat_lift(mesh):
+    """a wide, low mat's (its width over 2.5 times its height) plane to stand on (cm over its pivot): half the height under which three in four
+    of its cells begin, so its body lies on the ground and not on its few lowest blades (the user's picture of 2026-12-24); 0 for any other"""
+    V = []
+    for s in range(mesh.get_num_sections(0)):
+        V += [(v.x, v.y, v.z) for v in unreal.ProceduralMeshLibrary.get_section_from_static_mesh(mesh, 0, s)[0]]
+    if len(V) < 3: return 0.0
+    x0, y0 = min(v[0] for v in V), min(v[1] for v in V); w = max(max(v[0] for v in V) - x0, max(v[1] for v in V) - y0)
+    if w < 2.5 * (max(v[2] for v in V) - min(v[2] for v in V)): return 0.0
+    c, low = max(w / 24.0, 1e-3), {}
+    for x, y, z in V:
+        k = (int((x - x0) / c), int((y - y0) / c)); low[k] = min(low.get(k, 1e9), z)
+    z = sorted(low.values())
+    return max(0.0, 0.5 * z[min(len(z) - 1, int(0.75 * len(z)))])
+
+
 def each_entry(bios):
     """(biome's index, entry's index, record key, entry) of the volcanic biomes"""
     for bi, B in enumerate(bios):
@@ -306,7 +327,9 @@ def part_plants(g, report):
         if mn not in feet:
             band = max(2.0, min(0.15 * hcm, 25.0 / max(sc, 0.05)))
             pts = list(unreal.RDPlants31.foot_points31(mesh, band)); col = str(unreal.RDPlants31.foot_color31(mesh, max(1.0, 0.08 * hcm)))
-            feet[mn] = {"band_cm": round(band, 1), "points": pts, "color": col, "h_cm": round(hcm, 1)}
+            up = mat_lift(mesh) if kind in LOW and not FLAT.search(mn) else 0.0
+            if up > 0.0: pts = [unreal.Vector(p.x, p.y, max(p.z, up)) for p in pts]
+            feet[mn] = {"band_cm": round(band, 1), "points": pts, "color": col, "h_cm": round(hcm, 1), "mat_cm": round(up, 1)}
         cp = feet[mn]["color"].split("|")
         foot = None if cp[0] == "error" else dict(zip("RGBA", (float(v) for v in cp[1:5])))
         for m in mats:
@@ -330,6 +353,24 @@ def part_plants(g, report):
             if x not in names: names.append(x)
     report.append(f"plants: {len(graphs)} materials on meshes read; bobbing or off their foot: " + ("; ".join(f"{b} ({', '.join(sorted(bob[b]))})" for b in sorted(bob)) or "none"))
 
+    # ---- every biome's low plants whose pack's offset lifts them, by mesh (w31b: the volcanoes' floating bushes were its neighbours' plants,
+    #      blended in, and the bearberry's mats, whose base list 29 names and the wind's set gave their offset back)
+    bob_meshes, bob_why = [], {}
+    for B in bios:
+        for F in B.get_editor_property("foliage"):
+            mesh = F.get_editor_property("mesh")
+            if not mesh or str(F.get_editor_property("kind")) not in LOW_ALL or mesh.get_name() in bob_why: continue
+            mn = mesh.get_name(); bx = mesh.get_bounding_box()
+            cp = str(unreal.RDPlants31.foot_color31(mesh, max(1.0, 0.08 * (bx.max.z - bx.min.z)))).split("|")
+            foot = None if cp[0] == "error" else dict(zip("RGBA", (float(v) for v in cp[1:5])))
+            for m in slots(F):
+                b = m.get_base_material() if m else None
+                if not b or b.get_name().startswith(("M28W_", "M28B_M28W_")): continue
+                ts, _ = G.judge(m); v = wpo_judge31.verdict(ts, foot) if ts is not None else "unread"
+                if v in ("bobs", "shifts", "unread") or b.get_name() in LIFTS:
+                    bob_why[mn] = f"{b.get_name()}: {v}"; bob_meshes.append(mesh); break
+    report.append(f"plants: {len(bob_meshes)} low plants of every biome drawn without their pack's offset: {sorted(bob_why)}")
+
     # ---- the dead trees
     ensure_scalar(mpc); C = Copies(mpc, report); tops, trees, new, others = [], {}, {}, set()
     n_clump, no_foot = 0, set()
@@ -351,13 +392,13 @@ def part_plants(g, report):
         n_clump += cl; new[(bi, fi)] = F
     assert tops, "no dead tree of the volcanic biomes has a material that moves: the graphs or the names are wrong"
     write_back(g, bios, new)
-    g.set_editor_property("wild_bob_bases31", names)
+    g.set_editor_property("wild_bob_bases31", names); g.set_editor_property("wild_bob_meshes31", bob_meshes)
     g.set_editor_property("wild_dead_tree_mats31", tops)
     g.set_editor_property("wild_wind_mats28", [m for m in g.get_editor_property("wild_wind_mats28") if m and not ours(m)] + tops)
     if g.get_editor_property("wind_collection") != mpc: g.set_editor_property("wind_collection", mpc)
     g.modify(); save_level()
-    rec["graphs"] = graphs; rec["bob_bases"] = names; rec["trees"] = trees
-    rec["feet"] = {k: {"band_cm": v["band_cm"], "h_cm": v["h_cm"], "color": v["color"], "points": [[round(p.x, 1), round(p.y, 1), round(p.z, 1)] for p in v["points"]]} for k, v in feet.items()}
+    rec["graphs"] = graphs; rec["bob_bases"] = names; rec["bob_meshes"] = bob_why; rec["trees"] = trees
+    rec["feet"] = {k: {"band_cm": v["band_cm"], "mat_cm": v["mat_cm"], "h_cm": v["h_cm"], "color": v["color"], "points": [[round(p.x, 1), round(p.y, 1), round(p.z, 1)] for p in v["points"]]} for k, v in feet.items()}
     save_record(rec)
     # (read back off the generator: a struct changed in a copy only would show here)
     back = [(k, F) for _, _, k, F in each_entry(list(g.get_editor_property("wild_biomes")))]
@@ -381,7 +422,7 @@ def part_plants_off(g, report):
         F.set_editor_property("clump31", False); F.set_editor_property("foot31", [])
         new[(bi, fi)] = F
     write_back(g, bios, new)
-    g.set_editor_property("wild_bob_bases31", []); g.set_editor_property("wild_dead_tree_mats31", [])
+    g.set_editor_property("wild_bob_bases31", []); g.set_editor_property("wild_bob_meshes31", []); g.set_editor_property("wild_dead_tree_mats31", [])
     g.set_editor_property("wild_wind_mats28", [m for m in g.get_editor_property("wild_wind_mats28") if m and not ours(m)])
     g.modify(); save_level()
     report.append(f"plants_off: {n} entries' materials put back" + (f"; with no record, their mesh's own: {lost}" if lost else ""))
