@@ -22,6 +22,8 @@ from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
 import kit31 as k
 from kit31 import arch, box, cut, prism
+from face_out import face_out
+import bmesh
 
 KIT = "port31"; CHECK = "--check" in sys.argv
 STONE, TP, WP, CLAY, SLATE, IRON, BRICK, CLOTH, RED = "harbour_stone", "timber_plaster", "wharf_plank", "clay_tile", "slate_tile", "iron_rivet", "brick_soot", "sailcloth", "awning_red"
@@ -214,6 +216,9 @@ def check(name, wall):
 def done(name, wall=None, **n):
     flush()
     if CHECK: check(name, wall)
+    if name.startswith(("Sign", "Dormer")):          # (their figures and cheeks were wound inside out: seen through from one side)
+        ob = k.join(k.parts(), name); bm = bmesh.new(); bm.from_mesh(ob.data); bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=0.00002)
+        print("FACEOUT", name, face_out(bm)); bm.to_mesh(ob.data); bm.free()
     k.export(name, KIT, **n)
 
 
