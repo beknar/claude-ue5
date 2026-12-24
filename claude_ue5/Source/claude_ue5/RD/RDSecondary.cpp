@@ -463,10 +463,10 @@ bool URDCombatComponent::UseSecondary(FName Ability)
 			if (BestScore < 0.f) NoTarget(TEXT("no safe place that far"));
 			else
 			{
-				if (Generator->TeleportFx) SpawnFx(Generator->TeleportFx, From - FVector(0, 0, H2), FRotator::ZeroRotator, 1.f);
+				if (Generator->TeleportFx) FireFx31(Generator->TeleportFx, From - FVector(0, 0, H2), FRotator::ZeroRotator, 1.f);
 				Who->SetActorLocation(Best, false, nullptr, ETeleportType::TeleportPhysics);
 				if (Mo) Mo->StunFor(0.6f); else CM->StopMovementImmediately();
-				if (Generator->TeleportFx) SpawnFx(Generator->TeleportFx, Best - FVector(0, 0, H2), FRotator::ZeroRotator, 1.f);
+				if (Generator->TeleportFx) FireFx31(Generator->TeleportFx, Best - FVector(0, 0, H2), FRotator::ZeroRotator, 1.f);
 				LastMoveLength = BestLen; Reached = 1; Number = BestLen / 100.f;
 			}
 		}

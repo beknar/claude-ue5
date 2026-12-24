@@ -1,0 +1,90 @@
+{
+ "tag": "p31h",
+ "plan": [
+  "fxend31"
+ ],
+ "level": "mistward_castle",
+ "steps": [
+  {
+   "step": "fxend31",
+   "ok": false,
+   "runs": {
+    "0": {
+     "cast": 7,
+     "shots": 2,
+     "left": {
+      "NS_Hit_Axe": 2,
+      "NS_Muzzle_Axe": 2,
+      "NS_GroundExplosion_04": 12,
+      "NS_Muzzle_Arrow03": 22,
+      "NS_GroundExplosion_09": 1,
+      "NS_Hit_Shard_V1": 1,
+      "NS_Shield_Blood_01": 1,
+      "NS_Hit_ExplosiveBullet": 1,
+      "NS_Hit_Arrow05": 2
+     },
+     "n": 44
+    },
+    "6": {
+     "cast": 7,
+     "shots": 1,
+     "left": {
+      "NS_Shield_Blood_01": 1
+     },
+     "n": 1
+    }
+   },
+   "tomes": [
+    [
+     "Bone Spear",
+     "Tome of Bone Spear"
+    ],
+    [
+     "Blood Nova",
+     "Tome of Blood Nova"
+    ],
+    [
+     "Blizzard",
+     "Tome of Blizzard"
+    ],
+    [
+     "Summon Abyssal Knight",
+     "Tome of Summon Abyssal Knight"
+    ],
+    [
+     "Meteor Storm",
+     "Tome of Meteor Storm"
+    ]
+   ],
+   "spells": [
+    "Fire",
+    "Dark Fire",
+    "Bone Spear",
+    "Blood Nova",
+    "Blizzard",
+    "Summon Abyssal Knight",
+    "Meteor Storm"
+   ],
+   "shooters": [
+    "Orc_03",
+    "Dardan",
+    "Orc_05"
+   ],
+   "longest_s": 8.0,
+   "cost": {
+    "effect": "NS_Hit_Axe",
+    "still": 200,
+    "ms_before": 31.29,
+    "ms_with_200": 33.81,
+    "ms_after": 31.27
+   },
+   "failed": [
+    "none_left"
+   ]
+  }
+ ],
+ "windows_hidden": "Message Log",
+ "error": null,
+ "saves_put_back": 0,
+ "windows_shown_again": 1
+}

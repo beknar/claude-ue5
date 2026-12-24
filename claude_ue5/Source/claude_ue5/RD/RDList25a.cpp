@@ -74,12 +74,12 @@ bool RDPerfOnly25(const FString& Only, const FString& Kind, const FString& Name,
 
 namespace
 {
-	const int32 RDL25aPasses = 10;
+	const int32 RDL25aPasses = 11;
 	const TCHAR* const RDL25aPassName[RDL25aPasses] = { TEXT("upscaler"), TEXT("hair_skin"), TEXT("skinning"), TEXT("shadows"), TEXT("lumen"),
-		TEXT("translucency"), TEXT("base_nanite"), TEXT("lights"), TEXT("fog_sky"), TEXT("post") };
+		TEXT("translucency"), TEXT("base_nanite"), TEXT("lights"), TEXT("fog_sky"), TEXT("post"), TEXT("raytracing") };          // (raytracing since 2026-12-23: the scene's and the moving bodies' acceleration structures; "other" before)
 	// (a pass found inside another's node takes its time from it only when it ranks higher: the upscaler out of post-processing, the hair
 	// and the skin out of the base pass or translucency, the shadows' projections out of the lights; equal ranks leave it with the outer)
-	const int32 RDL25aPassRank[RDL25aPasses] = { 3, 3, 3, 2, 2, 1, 1, 1, 1, 1 };
+	const int32 RDL25aPassRank[RDL25aPasses] = { 3, 3, 3, 2, 2, 1, 1, 1, 1, 1, 1 };
 
 	/** a breadcrumb's name sorted into a pass (-1: none), the higher ranks tried first */
 	int32 RDL25aClassify(const FString& N)
@@ -97,6 +97,7 @@ namespace
 		if (N.StartsWith(TEXT("Lights")) || Has(TEXT("DeferredLighting")) || Has(TEXT("StochasticLighting")) || Has(TEXT("DirectLighting")) || Has(TEXT("Clustered"))) return 7;
 		if (Has(TEXT("Fog")) || Has(TEXT("Sky")) || Has(TEXT("Cloud")) || Has(TEXT("Atmosphere"))) return 8;
 		if (Has(TEXT("PostProcess")) || N.StartsWith(TEXT("Bloom")) || Has(TEXT("Tonemap")) || Has(TEXT("MotionBlur")) || Has(TEXT("DepthOfField")) || HasCs(TEXT("DOF"))) return 9;
+		if (Has(TEXT("RayTracing"))) return 10;
 		return -1;
 	}
 
@@ -126,7 +127,8 @@ namespace
 
 	/** ProfileGPU's JSON array of a captured frame (GPUProfiler.cpp's AppendJsonEntries: one entry a line, depth first): summed into the
 	 *  passes, each node's inclusive time to the pass of the nearest node of its own or its ancestors that a rule sorts, the higher rank
-	 *  taking its share out of the lower; the queues' totals (the root's children); the nodes three deep or less kept by their path */
+	 *  taking its share out of the lower; the queues' totals (the root's children); the nodes six deep or less kept by their path, the frame's
+	 *  number and the passes' sizes out of it (each capture's path was its own: five captures never added up) */
 	void RDL25aSortFrame(const FString& Json, double* Pass, double& Graphics, double& Compute, TMap<FString, double>& Raw)
 	{
 		TArray<FString> Lines; Json.ParseIntoArrayLines(Lines, true);
@@ -141,7 +143,17 @@ namespace
 			while (Stack.Num() && Stack.Last().Key >= D) Stack.Pop();
 			if (D <= 0) continue;
 			if (D == 1) { if (Q == TEXT("Graphics")) Graphics += T; else Compute += T; }
-			if (D <= 3 && T >= 0.02) Raw.FindOrAdd(Q + TEXT(":") + Path.Replace(TEXT("|"), TEXT("/"))) += T;
+			if (D <= 6 && T >= 0.02)
+			{
+				FString Pk; Pk.Reserve(Path.Len());
+				for (int32 I = 0; I < Path.Len(); ++I)
+				{
+					const TCHAR C = Path[I];
+					if (C >= TEXT('0') && C <= TEXT('9')) { if (Pk.IsEmpty() || Pk[Pk.Len() - 1] != TEXT('#')) Pk.AppendChar(TEXT('#')); }
+					else Pk.AppendChar(C == TEXT('|') ? TEXT('/') : C);
+				}
+				Raw.FindOrAdd(Q + TEXT(":") + Pk) += T;
+			}
 			const int32 Owner = Stack.Num() ? Stack.Last().Value : -1;
 			const int32 P = RDL25aClassify(Nm);
 			if (P >= 0 && (Owner < 0 || RDL25aPassRank[P] > RDL25aPassRank[Owner]))

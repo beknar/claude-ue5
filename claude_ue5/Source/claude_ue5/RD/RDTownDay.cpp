@@ -30,6 +30,14 @@ static TAutoConsoleVariable<float> CVarRDTimeSpeed(TEXT("rd.TimeSpeed"), 1.f,
 static TAutoConsoleVariable<float> CVarRDGameSpeed(TEXT("rd.GameSpeed"), 1.f,
 	TEXT("How fast the whole game runs (the world's time dilation): 1 as made, 0.1 to 10."));
 
+// (2026-12-23, TODO.md's "the square's slowdown at dawn and dusk": at 18:00 the sun stands exactly on the horizon and still cast: its shadow
+// maps, drawn from the side through the whole town and the land beyond it, cost 7.6 to 9.7 ms of the GPU's frame in Brokenspire's and Kethrys
+// Spire's squares against 4 at noon and none at 21:00, for a light that by then meets no ground and few walls. The sun is let go from the
+// surfaces, Lumen's bounce and the fog as it sinks (from rd.SunLow31 degrees over the horizon to half a degree), and casts no shadow after
+// that; the sky keeps its glow, for the light's own strength, which the atmosphere reads, is as before)
+static TAutoConsoleVariable<float> CVarRDSunLow31(TEXT("rd.SunLow31"), 3.f,
+	TEXT("The sun's height (degrees over the horizon) under which its light on the surfaces fades, gone with its shadows at half a degree; the sky's glow is kept. 0: lit and casting down to 3 degrees under the horizon, as before."));
+
 namespace
 {
 	/** the sun's height over the horizon (degrees) at an hour: 0 at 6 and 18, MaxElev at noon, below the horizon at night */
@@ -57,6 +65,7 @@ void ARDDungeonGenerator::BeginDayNight()
 	if (!bDayBaseRead)
 	{
 		DaySunLux = DaySun->Intensity; DaySunColor = DaySun->GetLightColor();
+		DaySunIndirect31 = DaySun->IndirectLightingIntensity; DaySunScatter31 = DaySun->VolumetricScatteringIntensity;
 		DaySkyLight = DaySky ? DaySky->Intensity : 1.f;
 		DayFogLight = DayFog ? DayFog->FogInscatteringLuminance : FLinearColor(0.4f, 0.45f, 0.5f);
 		DayBias = DayPost ? DayPost->Settings.AutoExposureBias : 0.f;
@@ -130,7 +139,16 @@ void ARDDungeonGenerator::ApplyDayNight()
 	DaySun->SetIntensity(DaySunLux * SunUp * FMath::Lerp(0.55f, 1.f, RDTDSmooth(0.f, 25.f, Elev)) * FMath::Lerp(1.f, 0.28f, Cv * Cv));
 	const FLinearColor Low(1.f, 0.55f, 0.28f), High(1.f, 0.96f, 0.9f);
 	DaySun->SetLightColor(FMath::Lerp(Low, High, RDTDSmooth(2.f, 30.f, Elev)) * DaySunColor);
-	DaySun->SetCastShadows(SunUp > 0.01f);
+	// (rd.SunLow31: the low sun's light on the surfaces faded out before its shadows are let go, so nothing it was kept from lights up)
+	const float Low31 = CVarRDSunLow31.GetValueOnGameThread();
+	const float Surface = Low31 > 0.f ? RDTDSmooth(0.5f, FMath::Max(Low31, 0.6f), Elev) : 1.f;
+	if (Surface != DaySunSurface31)
+	{
+		DaySun->SetDiffuseScale(Surface); DaySun->SetSpecularScale(Surface);
+		DaySun->SetIndirectLightingIntensity(DaySunIndirect31 * Surface); DaySun->SetVolumetricScatteringIntensity(DaySunScatter31 * Surface);
+		DaySunSurface31 = Surface;
+	}
+	DaySun->SetCastShadows(SunUp > 0.01f && Surface > 0.f);
 	if (DayMoon)
 	{
 		const float Me = -Elev * 0.75f;      // (the moon opposite, not as high)

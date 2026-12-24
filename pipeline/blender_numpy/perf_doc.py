@@ -38,7 +38,7 @@ import sys
 from datetime import datetime
 
 
-PASSES25 = ("shadows", "base_nanite", "lumen", "translucency", "hair_skin", "skinning", "post", "upscaler", "lights", "fog_sky", "other")
+PASSES25 = ("shadows", "base_nanite", "lumen", "translucency", "hair_skin", "skinning", "post", "upscaler", "lights", "fog_sky", "raytracing", "other")
 SYS25 = ("gen.tick", "town.tick", "crowd.step", "crowd.pass", "crowd.band", "square.gen", "square.actor", "square.life", "townsfolk", "traffic", "heaven.cars", "wander")
 CROWD25 = {"0": "Low", "1": "Medium", "2": "High"}
 

@@ -1,0 +1,6223 @@
+{
+ "tag": "p31p",
+ "plan": [
+  "dusk29",
+  "crowd24"
+ ],
+ "level": "brokenspire",
+ "steps": [
+  {
+   "step": "dusk29",
+   "ok": true,
+   "failed": [],
+   "hours": {
+    "7": {
+     "turns": [
+      {
+       "turn": "off",
+       "cvars": {
+        "rd.Dusk29Sun": 1,
+        "rd.Dusk29Clutter": 1,
+        "rd.TimeSpeed": 1,
+        "rd.Dusk29": 0
+       },
+       "frames": {
+        "n": 110,
+        "median_ms": 36.08,
+        "p95_ms": 41.58,
+        "max_ms": 65.62,
+        "gpu_median_ms": 24.26,
+        "gpu_p95_ms": 25.59
+       },
+       "head": {
+        "dusk29": 0.0,
+        "sun_mode": 0.0,
+        "sun_low": 30.0,
+        "sun_step": 1.0,
+        "clutter": 0.0,
+        "hour": 7.043,
+        "elev": 16.71,
+        "sun_casting": 1.0,
+        "sun_turns_s": 3.0,
+        "sun_turns": 14.0,
+        "sun_held": 0.0,
+        "force_now": 0.0,
+        "force_held": 0.0,
+        "force_changes": 0.0,
+        "clutter_static": 0.0,
+        "clutter_eligible": 115.0,
+        "clutter_wpo": 6.0,
+        "lights": 42.0,
+        "casting": 18.0,
+        "vis_casting": 7.0,
+        "moved_s": 0.0,
+        "recast_s": 0.0,
+        "intens_s": 476.0,
+        "frames_s": 28.0,
+        "frames": 106.0,
+        "secs": 3.9,
+        "in_walls": 1.0,
+        "tracking": 1.0
+       },
+       "every_frame": [],
+       "moving_unshadowed": 0,
+       "moved_or_recast": [],
+       "nearest": [
+        {
+         "kind": "fire",
+         "dist_m": 4.6,
+         "cast": true,
+         "vis": true,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 106
+        },
+        {
+         "kind": "torch",
+         "dist_m": 11.8,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 106
+        },
+        {
+         "kind": "torch",
+         "dist_m": 14.7,
+         "cast": true,
+         "vis": true,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 106
+        },
+        {
+         "kind": "other",
+         "dist_m": 21.9,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 106
+        },
+        {
+         "kind": "other",
+         "dist_m": 26.1,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 106
+        },
+        {
+         "kind": "other",
+         "dist_m": 26.6,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 106
+        },
+        {
+         "kind": "other",
+         "dist_m": 29.7,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 106
+        },
+        {
+         "kind": "other",
+         "dist_m": 29.8,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 106
+        }
+       ],
+       "by_kind": {
+        "fire": {
+         "n": 4,
+         "casting": 1,
+         "moved": 0,
+         "recast": 0,
+         "intens": 318
+        },
+        "torch": {
+         "n": 9,
+         "casting": 5,
+         "moved": 0,
+         "recast": 0,
+         "intens": 530
+        },
+        "other": {
+         "n": 29,
+         "casting": 12,
+         "moved": 0,
+         "recast": 0,
+         "intens": 954
+        }
+       }
+      },
+      {
+       "turn": "on",
+       "cvars": {
+        "rd.Dusk29Sun": 1,
+        "rd.Dusk29Clutter": 1,
+        "rd.TimeSpeed": 1,
+        "rd.Dusk29": 1
+       },
+       "frames": {
+        "n": 91,
+        "median_ms": 44.13,
+        "p95_ms": 51.61,
+        "max_ms": 85.19,
+        "gpu_median_ms": 25.3,
+        "gpu_p95_ms": 32.18
+       },
+       "head": {
+        "dusk29": 1.0,
+        "sun_mode": 1.0,
+        "sun_low": 30.0,
+        "sun_step": 1.0,
+        "clutter": 1.0,
+        "hour": 7.048,
+        "elev": 16.79,
+        "sun_casting": 1.0,
+        "sun_turns_s": 4.0,
+        "sun_turns": 14.0,
+        "sun_held": 0.0,
+        "force_now": 1.0,
+        "force_held": 1.0,
+        "force_changes": 0.0,
+        "clutter_static": 66.0,
+        "clutter_eligible": 115.0,
+        "clutter_wpo": 6.0,
+        "lights": 42.0,
+        "casting": 18.0,
+        "vis_casting": 7.0,
+        "moved_s": 0.0,
+        "recast_s": 0.0,
+        "intens_s": 391.0,
+        "frames_s": 23.0,
+        "frames": 87.0,
+        "secs": 3.9,
+        "in_walls": 1.0,
+        "tracking": 1.0
+       },
+       "every_frame": [],
+       "moving_unshadowed": 0,
+       "moved_or_recast": [],
+       "nearest": [
+        {
+         "kind": "fire",
+         "dist_m": 4.6,
+         "cast": true,
+         "vis": true,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 87
+        },
+        {
+         "kind": "torch",
+         "dist_m": 11.8,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 87
+        },
+        {
+         "kind": "torch",
+         "dist_m": 14.7,
+         "cast": true,
+         "vis": true,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 87
+        },
+        {
+         "kind": "other",
+         "dist_m": 21.9,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 87
+        },
+        {
+         "kind": "other",
+         "dist_m": 26.1,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 87
+        },
+        {
+         "kind": "other",
+         "dist_m": 26.6,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 87
+        },
+        {
+         "kind": "other",
+         "dist_m": 29.7,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 87
+        },
+        {
+         "kind": "other",
+         "dist_m": 29.8,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 87
+        }
+       ],
+       "by_kind": {
+        "fire": {
+         "n": 4,
+         "casting": 1,
+         "moved": 0,
+         "recast": 0,
+         "intens": 261
+        },
+        "torch": {
+         "n": 9,
+         "casting": 5,
+         "moved": 0,
+         "recast": 0,
+         "intens": 435
+        },
+        "other": {
+         "n": 29,
+         "casting": 12,
+         "moved": 0,
+         "recast": 0,
+         "intens": 783
+        }
+       }
+      },
+      {
+       "turn": "off",
+       "cvars": {
+        "rd.Dusk29Sun": 1,
+        "rd.Dusk29Clutter": 1,
+        "rd.TimeSpeed": 1,
+        "rd.Dusk29": 0
+       },
+       "frames": {
+        "n": 92,
+        "median_ms": 43.6,
+        "p95_ms": 50.11,
+        "max_ms": 116.24,
+        "gpu_median_ms": 24.1,
+        "gpu_p95_ms": 35.58
+       },
+       "head": {
+        "dusk29": 0.0,
+        "sun_mode": 0.0,
+        "sun_low": 30.0,
+        "sun_step": 1.0,
+        "clutter": 0.0,
+        "hour": 7.046,
+        "elev": 16.77,
+        "sun_casting": 1.0,
+        "sun_turns_s": 4.0,
+        "sun_turns": 15.0,
+        "sun_held": 0.0,
+        "force_now": 0.0,
+        "force_held": 0.0,
+        "force_changes": 0.0,
+        "clutter_static": 0.0,
+        "clutter_eligible": 115.0,
+        "clutter_wpo": 6.0,
+        "lights": 42.0,
+        "casting": 18.0,
+        "vis_casting": 7.0,
+        "moved_s": 0.0,
+        "recast_s": 0.0,
+        "intens_s": 357.0,
+        "frames_s": 21.0,
+        "frames": 90.0,
+        "secs": 3.9,
+        "in_walls": 1.0,
+        "tracking": 1.0
+       },
+       "every_frame": [],
+       "moving_unshadowed": 0,
+       "moved_or_recast": [],
+       "nearest": [
+        {
+         "kind": "fire",
+         "dist_m": 4.6,
+         "cast": true,
+         "vis": true,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 90
+        },
+        {
+         "kind": "torch",
+         "dist_m": 11.8,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 90
+        },
+        {
+         "kind": "torch",
+         "dist_m": 14.7,
+         "cast": true,
+         "vis": true,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 90
+        },
+        {
+         "kind": "other",
+         "dist_m": 21.9,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 90
+        },
+        {
+         "kind": "other",
+         "dist_m": 26.1,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 90
+        },
+        {
+         "kind": "other",
+         "dist_m": 26.6,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 90
+        },
+        {
+         "kind": "other",
+         "dist_m": 29.7,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 90
+        },
+        {
+         "kind": "other",
+         "dist_m": 29.8,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 90
+        }
+       ],
+       "by_kind": {
+        "fire": {
+         "n": 4,
+         "casting": 1,
+         "moved": 0,
+         "recast": 0,
+         "intens": 270
+        },
+        "torch": {
+         "n": 9,
+         "casting": 5,
+         "moved": 0,
+         "recast": 0,
+         "intens": 450
+        },
+        "other": {
+         "n": 29,
+         "casting": 12,
+         "moved": 0,
+         "recast": 0,
+         "intens": 810
+        }
+       }
+      },
+      {
+       "turn": "on",
+       "cvars": {
+        "rd.Dusk29Sun": 1,
+        "rd.Dusk29Clutter": 1,
+        "rd.TimeSpeed": 1,
+        "rd.Dusk29": 1
+       },
+       "frames": {
+        "n": 110,
+        "median_ms": 35.57,
+        "p95_ms": 44.6,
+        "max_ms": 66.11,
+        "gpu_median_ms": 23.06,
+        "gpu_p95_ms": 36.5
+       },
+       "head": {
+        "dusk29": 1.0,
+        "sun_mode": 1.0,
+        "sun_low": 30.0,
+        "sun_step": 1.0,
+        "clutter": 1.0,
+        "hour": 7.047,
+        "elev": 16.77,
+        "sun_casting": 1.0,
+        "sun_turns_s": 3.0,
+        "sun_turns": 15.0,
+        "sun_held": 0.0,
+        "force_now": 1.0,
+        "force_held": 1.0,
+        "force_changes": 0.0,
+        "clutter_static": 66.0,
+        "clutter_eligible": 115.0,
+        "clutter_wpo": 6.0,
+        "lights": 42.0,
+        "casting": 18.0,
+        "vis_casting": 7.0,
+        "moved_s": 0.0,
+        "recast_s": 0.0,
+        "intens_s": 476.0,
+        "frames_s": 28.0,
+        "frames": 108.0,
+        "secs": 4.0,
+        "in_walls": 1.0,
+        "tracking": 1.0
+       },
+       "every_frame": [],
+       "moving_unshadowed": 0,
+       "moved_or_recast": [],
+       "nearest": [
+        {
+         "kind": "fire",
+         "dist_m": 4.6,
+         "cast": true,
+         "vis": true,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 108
+        },
+        {
+         "kind": "torch",
+         "dist_m": 11.8,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 108
+        },
+        {
+         "kind": "torch",
+         "dist_m": 14.7,
+         "cast": true,
+         "vis": true,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 108
+        },
+        {
+         "kind": "other",
+         "dist_m": 21.9,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 108
+        },
+        {
+         "kind": "other",
+         "dist_m": 26.1,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 108
+        },
+        {
+         "kind": "other",
+         "dist_m": 26.6,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 108
+        },
+        {
+         "kind": "other",
+         "dist_m": 29.7,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 108
+        },
+        {
+         "kind": "other",
+         "dist_m": 29.8,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 108
+        }
+       ],
+       "by_kind": {
+        "fire": {
+         "n": 4,
+         "casting": 1,
+         "moved": 0,
+         "recast": 0,
+         "intens": 324
+        },
+        "torch": {
+         "n": 9,
+         "casting": 5,
+         "moved": 0,
+         "recast": 0,
+         "intens": 540
+        },
+        "other": {
+         "n": 29,
+         "casting": 12,
+         "moved": 0,
+         "recast": 0,
+         "intens": 972
+        }
+       }
+      },
+      {
+       "turn": "on_sun0",
+       "cvars": {
+        "rd.Dusk29Sun": 0,
+        "rd.Dusk29Clutter": 1,
+        "rd.TimeSpeed": 1,
+        "rd.Dusk29": 1
+       },
+       "frames": {
+        "n": 111,
+        "median_ms": 35.59,
+        "p95_ms": 41.6,
+        "max_ms": 51.61,
+        "gpu_median_ms": 22.99,
+        "gpu_p95_ms": 35.08
+       },
+       "head": {
+        "dusk29": 1.0,
+        "sun_mode": 0.0,
+        "sun_low": 30.0,
+        "sun_step": 1.0,
+        "clutter": 1.0,
+        "hour": 7.046,
+        "elev": 16.77,
+        "sun_casting": 1.0,
+        "sun_turns_s": 4.0,
+        "sun_turns": 15.0,
+        "sun_held": 0.0,
+        "force_now": 0.0,
+        "force_held": 0.0,
+        "force_changes": 0.0,
+        "clutter_static": 66.0,
+        "clutter_eligible": 115.0,
+        "clutter_wpo": 6.0,
+        "lights": 42.0,
+        "casting": 18.0,
+        "vis_casting": 7.0,
+        "moved_s": 0.0,
+        "recast_s": 0.0,
+        "intens_s": 493.0,
+        "frames_s": 29.0,
+        "frames": 109.0,
+        "secs": 3.9,
+        "in_walls": 1.0,
+        "tracking": 1.0
+       },
+       "every_frame": [],
+       "moving_unshadowed": 0,
+       "moved_or_recast": [],
+       "nearest": [
+        {
+         "kind": "fire",
+         "dist_m": 4.6,
+         "cast": true,
+         "vis": true,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 109
+        },
+        {
+         "kind": "torch",
+         "dist_m": 11.8,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 109
+        },
+        {
+         "kind": "torch",
+         "dist_m": 14.7,
+         "cast": true,
+         "vis": true,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 109
+        },
+        {
+         "kind": "other",
+         "dist_m": 21.9,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 109
+        },
+        {
+         "kind": "other",
+         "dist_m": 26.1,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 109
+        },
+        {
+         "kind": "other",
+         "dist_m": 26.6,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 109
+        },
+        {
+         "kind": "other",
+         "dist_m": 29.7,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 109
+        },
+        {
+         "kind": "other",
+         "dist_m": 29.8,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 109
+        }
+       ],
+       "by_kind": {
+        "fire": {
+         "n": 4,
+         "casting": 1,
+         "moved": 0,
+         "recast": 0,
+         "intens": 327
+        },
+        "torch": {
+         "n": 9,
+         "casting": 5,
+         "moved": 0,
+         "recast": 0,
+         "intens": 545
+        },
+        "other": {
+         "n": 29,
+         "casting": 12,
+         "moved": 0,
+         "recast": 0,
+         "intens": 981
+        }
+       }
+      },
+      {
+       "turn": "on_clutter0",
+       "cvars": {
+        "rd.Dusk29Sun": 1,
+        "rd.Dusk29Clutter": 0,
+        "rd.TimeSpeed": 1,
+        "rd.Dusk29": 1
+       },
+       "frames": {
+        "n": 112,
+        "median_ms": 35.62,
+        "p95_ms": 40.08,
+        "max_ms": 53.1,
+        "gpu_median_ms": 23.02,
+        "gpu_p95_ms": 35.4
+       },
+       "head": {
+        "dusk29": 1.0,
+        "sun_mode": 1.0,
+        "sun_low": 30.0,
+        "sun_step": 1.0,
+        "clutter": 0.0,
+        "hour": 7.047,
+        "elev": 16.77,
+        "sun_casting": 1.0,
+        "sun_turns_s": 3.0,
+        "sun_turns": 15.0,
+        "sun_held": 0.0,
+        "force_now": 1.0,
+        "force_held": 1.0,
+        "force_changes": 0.0,
+        "clutter_static": 0.0,
+        "clutter_eligible": 115.0,
+        "clutter_wpo": 6.0,
+        "lights": 42.0,
+        "casting": 18.0,
+        "vis_casting": 7.0,
+        "moved_s": 0.0,
+        "recast_s": 0.0,
+        "intens_s": 493.0,
+        "frames_s": 29.0,
+        "frames": 110.0,
+        "secs": 4.0,
+        "in_walls": 1.0,
+        "tracking": 1.0
+       },
+       "every_frame": [],
+       "moving_unshadowed": 0,
+       "moved_or_recast": [],
+       "nearest": [
+        {
+         "kind": "fire",
+         "dist_m": 4.6,
+         "cast": true,
+         "vis": true,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 110
+        },
+        {
+         "kind": "torch",
+         "dist_m": 11.8,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 110
+        },
+        {
+         "kind": "torch",
+         "dist_m": 14.7,
+         "cast": true,
+         "vis": true,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 110
+        },
+        {
+         "kind": "other",
+         "dist_m": 21.9,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 110
+        },
+        {
+         "kind": "other",
+         "dist_m": 26.1,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 110
+        },
+        {
+         "kind": "other",
+         "dist_m": 26.6,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 110
+        },
+        {
+         "kind": "other",
+         "dist_m": 29.7,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 110
+        },
+        {
+         "kind": "other",
+         "dist_m": 29.8,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 110
+        }
+       ],
+       "by_kind": {
+        "fire": {
+         "n": 4,
+         "casting": 1,
+         "moved": 0,
+         "recast": 0,
+         "intens": 330
+        },
+        "torch": {
+         "n": 9,
+         "casting": 5,
+         "moved": 0,
+         "recast": 0,
+         "intens": 550
+        },
+        "other": {
+         "n": 29,
+         "casting": 12,
+         "moved": 0,
+         "recast": 0,
+         "intens": 990
+        }
+       }
+      },
+      {
+       "turn": "on_sunstep",
+       "cvars": {
+        "rd.Dusk29Sun": 2,
+        "rd.Dusk29Clutter": 1,
+        "rd.TimeSpeed": 1,
+        "rd.Dusk29": 1
+       },
+       "frames": {
+        "n": 105,
+        "median_ms": 36.58,
+        "p95_ms": 50.6,
+        "max_ms": 85.18,
+        "gpu_median_ms": 23.05,
+        "gpu_p95_ms": 36.05
+       },
+       "head": {
+        "dusk29": 1.0,
+        "sun_mode": 2.0,
+        "sun_low": 30.0,
+        "sun_step": 1.0,
+        "clutter": 1.0,
+        "hour": 7.046,
+        "elev": 16.72,
+        "sun_casting": 1.0,
+        "sun_turns_s": 1.0,
+        "sun_turns": 4.0,
+        "sun_held": 11.0,
+        "force_now": 0.0,
+        "force_held": 0.0,
+        "force_changes": 0.0,
+        "clutter_static": 66.0,
+        "clutter_eligible": 115.0,
+        "clutter_wpo": 6.0,
+        "lights": 42.0,
+        "casting": 18.0,
+        "vis_casting": 7.0,
+        "moved_s": 0.0,
+        "recast_s": 0.0,
+        "intens_s": 476.0,
+        "frames_s": 28.0,
+        "frames": 104.0,
+        "secs": 4.0,
+        "in_walls": 1.0,
+        "tracking": 1.0
+       },
+       "every_frame": [],
+       "moving_unshadowed": 0,
+       "moved_or_recast": [],
+       "nearest": [
+        {
+         "kind": "fire",
+         "dist_m": 4.6,
+         "cast": true,
+         "vis": true,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 104
+        },
+        {
+         "kind": "torch",
+         "dist_m": 11.8,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 104
+        },
+        {
+         "kind": "torch",
+         "dist_m": 14.7,
+         "cast": true,
+         "vis": true,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 104
+        },
+        {
+         "kind": "other",
+         "dist_m": 21.9,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 104
+        },
+        {
+         "kind": "other",
+         "dist_m": 26.1,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 104
+        },
+        {
+         "kind": "other",
+         "dist_m": 26.6,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 104
+        },
+        {
+         "kind": "other",
+         "dist_m": 29.7,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 104
+        },
+        {
+         "kind": "other",
+         "dist_m": 29.8,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 104
+        }
+       ],
+       "by_kind": {
+        "fire": {
+         "n": 4,
+         "casting": 1,
+         "moved": 0,
+         "recast": 0,
+         "intens": 312
+        },
+        "torch": {
+         "n": 9,
+         "casting": 5,
+         "moved": 0,
+         "recast": 0,
+         "intens": 520
+        },
+        "other": {
+         "n": 29,
+         "casting": 12,
+         "moved": 0,
+         "recast": 0,
+         "intens": 936
+        }
+       }
+      },
+      {
+       "turn": "off_still",
+       "cvars": {
+        "rd.Dusk29Sun": 1,
+        "rd.Dusk29Clutter": 1,
+        "rd.TimeSpeed": 0,
+        "rd.Dusk29": 0
+       },
+       "frames": {
+        "n": 105,
+        "median_ms": 37.08,
+        "p95_ms": 50.11,
+        "max_ms": 56.6,
+        "gpu_median_ms": 23.09,
+        "gpu_p95_ms": 37.02
+       },
+       "head": {
+        "dusk29": 0.0,
+        "sun_mode": 0.0,
+        "sun_low": 30.0,
+        "sun_step": 1.0,
+        "clutter": 0.0,
+        "hour": 7.0,
+        "elev": 16.05,
+        "sun_casting": 1.0,
+        "sun_turns_s": 0.0,
+        "sun_turns": 0.0,
+        "sun_held": 0.0,
+        "force_now": 0.0,
+        "force_held": 0.0,
+        "force_changes": 0.0,
+        "clutter_static": 0.0,
+        "clutter_eligible": 115.0,
+        "clutter_wpo": 6.0,
+        "lights": 42.0,
+        "casting": 18.0,
+        "vis_casting": 7.0,
+        "moved_s": 0.0,
+        "recast_s": 0.0,
+        "intens_s": 459.0,
+        "frames_s": 27.0,
+        "frames": 105.0,
+        "secs": 4.0,
+        "in_walls": 1.0,
+        "tracking": 1.0
+       },
+       "every_frame": [],
+       "moving_unshadowed": 0,
+       "moved_or_recast": [],
+       "nearest": [
+        {
+         "kind": "fire",
+         "dist_m": 4.6,
+         "cast": true,
+         "vis": true,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 105
+        },
+        {
+         "kind": "torch",
+         "dist_m": 11.8,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 105
+        },
+        {
+         "kind": "torch",
+         "dist_m": 14.7,
+         "cast": true,
+         "vis": true,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 105
+        },
+        {
+         "kind": "other",
+         "dist_m": 21.9,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 105
+        },
+        {
+         "kind": "other",
+         "dist_m": 26.1,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 105
+        },
+        {
+         "kind": "other",
+         "dist_m": 26.6,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 105
+        },
+        {
+         "kind": "other",
+         "dist_m": 29.7,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 105
+        },
+        {
+         "kind": "other",
+         "dist_m": 29.8,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 105
+        }
+       ],
+       "by_kind": {
+        "fire": {
+         "n": 4,
+         "casting": 1,
+         "moved": 0,
+         "recast": 0,
+         "intens": 315
+        },
+        "torch": {
+         "n": 9,
+         "casting": 5,
+         "moved": 0,
+         "recast": 0,
+         "intens": 525
+        },
+        "other": {
+         "n": 29,
+         "casting": 12,
+         "moved": 0,
+         "recast": 0,
+         "intens": 945
+        }
+       }
+      }
+     ],
+     "summary": {
+      "off": {
+       "median_ms": 39.84,
+       "p95_ms": 45.84,
+       "gpu_median_ms": 24.18
+      },
+      "on": {
+       "median_ms": 39.85,
+       "p95_ms": 48.11,
+       "gpu_median_ms": 24.18
+      },
+      "on_sun0": {
+       "median_ms": 35.59,
+       "p95_ms": 41.6,
+       "gpu_median_ms": 22.99
+      },
+      "on_clutter0": {
+       "median_ms": 35.62,
+       "p95_ms": 40.08,
+       "gpu_median_ms": 23.02
+      },
+      "on_sunstep": {
+       "median_ms": 36.58,
+       "p95_ms": 50.6,
+       "gpu_median_ms": 23.05
+      },
+      "off_still": {
+       "median_ms": 37.08,
+       "p95_ms": 50.11,
+       "gpu_median_ms": 23.09
+      }
+     },
+     "on_vs_off_median": 1.0
+    },
+    "11": {
+     "turns": [
+      {
+       "turn": "on",
+       "cvars": {
+        "rd.Dusk29Sun": 1,
+        "rd.Dusk29Clutter": 1,
+        "rd.TimeSpeed": 1,
+        "rd.Dusk29": 1
+       },
+       "frames": {
+        "n": 103,
+        "median_ms": 38.07,
+        "p95_ms": 51.11,
+        "max_ms": 87.17,
+        "gpu_median_ms": 19.15,
+        "gpu_p95_ms": 28.86
+       },
+       "head": {
+        "dusk29": 1.0,
+        "sun_mode": 1.0,
+        "sun_low": 30.0,
+        "sun_step": 1.0,
+        "clutter": 1.0,
+        "hour": 11.044,
+        "elev": 60.06,
+        "sun_casting": 1.0,
+        "sun_turns_s": 4.0,
+        "sun_turns": 13.0,
+        "sun_held": 0.0,
+        "force_now": 0.0,
+        "force_held": 0.0,
+        "force_changes": 0.0,
+        "clutter_static": 66.0,
+        "clutter_eligible": 115.0,
+        "clutter_wpo": 6.0,
+        "lights": 42.0,
+        "casting": 18.0,
+        "vis_casting": 7.0,
+        "moved_s": 0.0,
+        "recast_s": 1.0,
+        "intens_s": 460.0,
+        "frames_s": 27.0,
+        "frames": 92.0,
+        "secs": 3.5,
+        "in_walls": 1.0,
+        "tracking": 1.0
+       },
+       "every_frame": [],
+       "moving_unshadowed": 0,
+       "moved_or_recast": [
+        {
+         "kind": "other",
+         "dist_m": 45.4,
+         "cast": false,
+         "vis": true,
+         "mega": true,
+         "moved": 0,
+         "recast": 2,
+         "intens": 2
+        }
+       ],
+       "nearest": [
+        {
+         "kind": "fire",
+         "dist_m": 4.6,
+         "cast": true,
+         "vis": true,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 92
+        },
+        {
+         "kind": "torch",
+         "dist_m": 11.8,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 92
+        },
+        {
+         "kind": "torch",
+         "dist_m": 14.7,
+         "cast": true,
+         "vis": true,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 92
+        },
+        {
+         "kind": "other",
+         "dist_m": 21.9,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 92
+        },
+        {
+         "kind": "other",
+         "dist_m": 26.1,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 92
+        },
+        {
+         "kind": "other",
+         "dist_m": 26.6,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 92
+        },
+        {
+         "kind": "other",
+         "dist_m": 29.7,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 92
+        },
+        {
+         "kind": "other",
+         "dist_m": 29.8,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 92
+        }
+       ],
+       "by_kind": {
+        "fire": {
+         "n": 4,
+         "casting": 1,
+         "moved": 0,
+         "recast": 0,
+         "intens": 276
+        },
+        "torch": {
+         "n": 9,
+         "casting": 5,
+         "moved": 0,
+         "recast": 0,
+         "intens": 460
+        },
+        "other": {
+         "n": 29,
+         "casting": 12,
+         "moved": 0,
+         "recast": 2,
+         "intens": 830
+        }
+       }
+      },
+      {
+       "turn": "off",
+       "cvars": {
+        "rd.Dusk29Sun": 1,
+        "rd.Dusk29Clutter": 1,
+        "rd.TimeSpeed": 1,
+        "rd.Dusk29": 0
+       },
+       "frames": {
+        "n": 76,
+        "median_ms": 52.12,
+        "p95_ms": 61.13,
+        "max_ms": 87.72,
+        "gpu_median_ms": 31.69,
+        "gpu_p95_ms": 43.23
+       },
+       "head": {
+        "dusk29": 0.0,
+        "sun_mode": 0.0,
+        "sun_low": 30.0,
+        "sun_step": 1.0,
+        "clutter": 0.0,
+        "hour": 11.047,
+        "elev": 60.08,
+        "sun_casting": 1.0,
+        "sun_turns_s": 4.0,
+        "sun_turns": 15.0,
+        "sun_held": 0.0,
+        "force_now": 0.0,
+        "force_held": 0.0,
+        "force_changes": 0.0,
+        "clutter_static": 0.0,
+        "clutter_eligible": 115.0,
+        "clutter_wpo": 6.0,
+        "lights": 42.0,
+        "casting": 18.0,
+        "vis_casting": 7.0,
+        "moved_s": 0.0,
+        "recast_s": 1.0,
+        "intens_s": 307.0,
+        "frames_s": 18.0,
+        "frames": 76.0,
+        "secs": 4.0,
+        "in_walls": 1.0,
+        "tracking": 1.0
+       },
+       "every_frame": [],
+       "moving_unshadowed": 0,
+       "moved_or_recast": [
+        {
+         "kind": "other",
+         "dist_m": 45.4,
+         "cast": false,
+         "vis": true,
+         "mega": true,
+         "moved": 0,
+         "recast": 3,
+         "intens": 3
+        }
+       ],
+       "nearest": [
+        {
+         "kind": "fire",
+         "dist_m": 4.6,
+         "cast": true,
+         "vis": true,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 76
+        },
+        {
+         "kind": "torch",
+         "dist_m": 11.8,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 76
+        },
+        {
+         "kind": "torch",
+         "dist_m": 14.7,
+         "cast": true,
+         "vis": true,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 76
+        },
+        {
+         "kind": "other",
+         "dist_m": 21.9,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 76
+        },
+        {
+         "kind": "other",
+         "dist_m": 26.1,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 76
+        },
+        {
+         "kind": "other",
+         "dist_m": 26.6,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 76
+        },
+        {
+         "kind": "other",
+         "dist_m": 29.7,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 76
+        },
+        {
+         "kind": "other",
+         "dist_m": 29.8,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 76
+        }
+       ],
+       "by_kind": {
+        "fire": {
+         "n": 4,
+         "casting": 1,
+         "moved": 0,
+         "recast": 0,
+         "intens": 228
+        },
+        "torch": {
+         "n": 9,
+         "casting": 5,
+         "moved": 0,
+         "recast": 0,
+         "intens": 380
+        },
+        "other": {
+         "n": 29,
+         "casting": 12,
+         "moved": 0,
+         "recast": 3,
+         "intens": 687
+        }
+       }
+      },
+      {
+       "turn": "on",
+       "cvars": {
+        "rd.Dusk29Sun": 1,
+        "rd.Dusk29Clutter": 1,
+        "rd.TimeSpeed": 1,
+        "rd.Dusk29": 1
+       },
+       "frames": {
+        "n": 76,
+        "median_ms": 52.12,
+        "p95_ms": 62.17,
+        "max_ms": 82.19,
+        "gpu_median_ms": 19.86,
+        "gpu_p95_ms": 25.15
+       },
+       "head": {
+        "dusk29": 1.0,
+        "sun_mode": 1.0,
+        "sun_low": 30.0,
+        "sun_step": 1.0,
+        "clutter": 1.0,
+        "hour": 11.046,
+        "elev": 60.07,
+        "sun_casting": 1.0,
+        "sun_turns_s": 3.0,
+        "sun_turns": 14.0,
+        "sun_held": 0.0,
+        "force_now": 0.0,
+        "force_held": 0.0,
+        "force_changes": 0.0,
+        "clutter_static": 66.0,
+        "clutter_eligible": 115.0,
+        "clutter_wpo": 6.0,
+        "lights": 42.0,
+        "casting": 18.0,
+        "vis_casting": 7.0,
+        "moved_s": 0.0,
+        "recast_s": 1.0,
+        "intens_s": 324.0,
+        "frames_s": 19.0,
+        "frames": 76.0,
+        "secs": 4.0,
+        "in_walls": 1.0,
+        "tracking": 1.0
+       },
+       "every_frame": [],
+       "moving_unshadowed": 0,
+       "moved_or_recast": [
+        {
+         "kind": "other",
+         "dist_m": 45.4,
+         "cast": false,
+         "vis": true,
+         "mega": true,
+         "moved": 0,
+         "recast": 3,
+         "intens": 3
+        }
+       ],
+       "nearest": [
+        {
+         "kind": "fire",
+         "dist_m": 4.6,
+         "cast": true,
+         "vis": true,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 76
+        },
+        {
+         "kind": "torch",
+         "dist_m": 11.8,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 76
+        },
+        {
+         "kind": "torch",
+         "dist_m": 14.7,
+         "cast": true,
+         "vis": true,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 76
+        },
+        {
+         "kind": "other",
+         "dist_m": 21.9,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 76
+        },
+        {
+         "kind": "other",
+         "dist_m": 26.1,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 76
+        },
+        {
+         "kind": "other",
+         "dist_m": 26.6,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 76
+        },
+        {
+         "kind": "other",
+         "dist_m": 29.7,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 76
+        },
+        {
+         "kind": "other",
+         "dist_m": 29.8,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 76
+        }
+       ],
+       "by_kind": {
+        "fire": {
+         "n": 4,
+         "casting": 1,
+         "moved": 0,
+         "recast": 0,
+         "intens": 228
+        },
+        "torch": {
+         "n": 9,
+         "casting": 5,
+         "moved": 0,
+         "recast": 0,
+         "intens": 380
+        },
+        "other": {
+         "n": 29,
+         "casting": 12,
+         "moved": 0,
+         "recast": 3,
+         "intens": 687
+        }
+       }
+      },
+      {
+       "turn": "off",
+       "cvars": {
+        "rd.Dusk29Sun": 1,
+        "rd.Dusk29Clutter": 1,
+        "rd.TimeSpeed": 1,
+        "rd.Dusk29": 0
+       },
+       "frames": {
+        "n": 94,
+        "median_ms": 41.59,
+        "p95_ms": 53.11,
+        "max_ms": 61.63,
+        "gpu_median_ms": 19.48,
+        "gpu_p95_ms": 22.59
+       },
+       "head": {
+        "dusk29": 0.0,
+        "sun_mode": 0.0,
+        "sun_low": 30.0,
+        "sun_step": 1.0,
+        "clutter": 0.0,
+        "hour": 11.047,
+        "elev": 60.08,
+        "sun_casting": 1.0,
+        "sun_turns_s": 4.0,
+        "sun_turns": 15.0,
+        "sun_held": 0.0,
+        "force_now": 0.0,
+        "force_held": 0.0,
+        "force_changes": 0.0,
+        "clutter_static": 0.0,
+        "clutter_eligible": 115.0,
+        "clutter_wpo": 6.0,
+        "lights": 42.0,
+        "casting": 18.0,
+        "vis_casting": 7.0,
+        "moved_s": 0.0,
+        "recast_s": 0.0,
+        "intens_s": 425.0,
+        "frames_s": 25.0,
+        "frames": 94.0,
+        "secs": 4.0,
+        "in_walls": 1.0,
+        "tracking": 1.0
+       },
+       "every_frame": [],
+       "moving_unshadowed": 0,
+       "moved_or_recast": [
+        {
+         "kind": "other",
+         "dist_m": 45.4,
+         "cast": false,
+         "vis": true,
+         "mega": true,
+         "moved": 0,
+         "recast": 2,
+         "intens": 2
+        }
+       ],
+       "nearest": [
+        {
+         "kind": "fire",
+         "dist_m": 4.6,
+         "cast": true,
+         "vis": true,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 94
+        },
+        {
+         "kind": "torch",
+         "dist_m": 11.8,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 94
+        },
+        {
+         "kind": "torch",
+         "dist_m": 14.7,
+         "cast": true,
+         "vis": true,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 94
+        },
+        {
+         "kind": "other",
+         "dist_m": 21.9,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 94
+        },
+        {
+         "kind": "other",
+         "dist_m": 26.1,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 94
+        },
+        {
+         "kind": "other",
+         "dist_m": 26.6,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 94
+        },
+        {
+         "kind": "other",
+         "dist_m": 29.7,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 94
+        },
+        {
+         "kind": "other",
+         "dist_m": 29.8,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 94
+        }
+       ],
+       "by_kind": {
+        "fire": {
+         "n": 4,
+         "casting": 1,
+         "moved": 0,
+         "recast": 0,
+         "intens": 282
+        },
+        "torch": {
+         "n": 9,
+         "casting": 5,
+         "moved": 0,
+         "recast": 0,
+         "intens": 470
+        },
+        "other": {
+         "n": 29,
+         "casting": 12,
+         "moved": 0,
+         "recast": 2,
+         "intens": 848
+        }
+       }
+      },
+      {
+       "turn": "on_sun0",
+       "cvars": {
+        "rd.Dusk29Sun": 0,
+        "rd.Dusk29Clutter": 1,
+        "rd.TimeSpeed": 1,
+        "rd.Dusk29": 1
+       },
+       "frames": {
+        "n": 93,
+        "median_ms": 43.11,
+        "p95_ms": 48.12,
+        "max_ms": 53.63,
+        "gpu_median_ms": 19.65,
+        "gpu_p95_ms": 24.14
+       },
+       "head": {
+        "dusk29": 1.0,
+        "sun_mode": 0.0,
+        "sun_low": 30.0,
+        "sun_step": 1.0,
+        "clutter": 1.0,
+        "hour": 11.046,
+        "elev": 60.07,
+        "sun_casting": 1.0,
+        "sun_turns_s": 3.0,
+        "sun_turns": 15.0,
+        "sun_held": 0.0,
+        "force_now": 0.0,
+        "force_held": 0.0,
+        "force_changes": 0.0,
+        "clutter_static": 66.0,
+        "clutter_eligible": 115.0,
+        "clutter_wpo": 6.0,
+        "lights": 42.0,
+        "casting": 18.0,
+        "vis_casting": 7.0,
+        "moved_s": 0.0,
+        "recast_s": 0.0,
+        "intens_s": 391.0,
+        "frames_s": 23.0,
+        "frames": 93.0,
+        "secs": 4.0,
+        "in_walls": 1.0,
+        "tracking": 1.0
+       },
+       "every_frame": [],
+       "moving_unshadowed": 0,
+       "moved_or_recast": [
+        {
+         "kind": "other",
+         "dist_m": 45.4,
+         "cast": false,
+         "vis": true,
+         "mega": true,
+         "moved": 0,
+         "recast": 3,
+         "intens": 4
+        }
+       ],
+       "nearest": [
+        {
+         "kind": "fire",
+         "dist_m": 4.6,
+         "cast": true,
+         "vis": true,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 93
+        },
+        {
+         "kind": "torch",
+         "dist_m": 11.8,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 93
+        },
+        {
+         "kind": "torch",
+         "dist_m": 14.7,
+         "cast": true,
+         "vis": true,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 93
+        },
+        {
+         "kind": "other",
+         "dist_m": 21.9,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 93
+        },
+        {
+         "kind": "other",
+         "dist_m": 26.1,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 93
+        },
+        {
+         "kind": "other",
+         "dist_m": 26.6,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 93
+        },
+        {
+         "kind": "other",
+         "dist_m": 29.7,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 93
+        },
+        {
+         "kind": "other",
+         "dist_m": 29.8,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 93
+        }
+       ],
+       "by_kind": {
+        "fire": {
+         "n": 4,
+         "casting": 1,
+         "moved": 0,
+         "recast": 0,
+         "intens": 279
+        },
+        "torch": {
+         "n": 9,
+         "casting": 5,
+         "moved": 0,
+         "recast": 0,
+         "intens": 465
+        },
+        "other": {
+         "n": 29,
+         "casting": 12,
+         "moved": 0,
+         "recast": 3,
+         "intens": 841
+        }
+       }
+      },
+      {
+       "turn": "on_clutter0",
+       "cvars": {
+        "rd.Dusk29Sun": 1,
+        "rd.Dusk29Clutter": 0,
+        "rd.TimeSpeed": 1,
+        "rd.Dusk29": 1
+       },
+       "frames": {
+        "n": 88,
+        "median_ms": 43.61,
+        "p95_ms": 57.62,
+        "max_ms": 87.19,
+        "gpu_median_ms": 19.78,
+        "gpu_p95_ms": 24.83
+       },
+       "head": {
+        "dusk29": 1.0,
+        "sun_mode": 1.0,
+        "sun_low": 30.0,
+        "sun_step": 1.0,
+        "clutter": 0.0,
+        "hour": 11.047,
+        "elev": 60.08,
+        "sun_casting": 1.0,
+        "sun_turns_s": 4.0,
+        "sun_turns": 15.0,
+        "sun_held": 0.0,
+        "force_now": 0.0,
+        "force_held": 0.0,
+        "force_changes": 0.0,
+        "clutter_static": 0.0,
+        "clutter_eligible": 115.0,
+        "clutter_wpo": 6.0,
+        "lights": 42.0,
+        "casting": 18.0,
+        "vis_casting": 7.0,
+        "moved_s": 0.0,
+        "recast_s": 2.0,
+        "intens_s": 342.0,
+        "frames_s": 20.0,
+        "frames": 88.0,
+        "secs": 4.0,
+        "in_walls": 1.0,
+        "tracking": 1.0
+       },
+       "every_frame": [],
+       "moving_unshadowed": 0,
+       "moved_or_recast": [
+        {
+         "kind": "other",
+         "dist_m": 45.4,
+         "cast": false,
+         "vis": true,
+         "mega": true,
+         "moved": 0,
+         "recast": 3,
+         "intens": 2
+        }
+       ],
+       "nearest": [
+        {
+         "kind": "fire",
+         "dist_m": 4.6,
+         "cast": true,
+         "vis": true,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 88
+        },
+        {
+         "kind": "torch",
+         "dist_m": 11.8,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 88
+        },
+        {
+         "kind": "torch",
+         "dist_m": 14.7,
+         "cast": true,
+         "vis": true,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 88
+        },
+        {
+         "kind": "other",
+         "dist_m": 21.9,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 88
+        },
+        {
+         "kind": "other",
+         "dist_m": 26.1,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 88
+        },
+        {
+         "kind": "other",
+         "dist_m": 26.6,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 88
+        },
+        {
+         "kind": "other",
+         "dist_m": 29.7,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 88
+        },
+        {
+         "kind": "other",
+         "dist_m": 29.8,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 88
+        }
+       ],
+       "by_kind": {
+        "fire": {
+         "n": 4,
+         "casting": 1,
+         "moved": 0,
+         "recast": 0,
+         "intens": 264
+        },
+        "torch": {
+         "n": 9,
+         "casting": 5,
+         "moved": 0,
+         "recast": 0,
+         "intens": 440
+        },
+        "other": {
+         "n": 29,
+         "casting": 12,
+         "moved": 0,
+         "recast": 3,
+         "intens": 794
+        }
+       }
+      },
+      {
+       "turn": "on_sunstep",
+       "cvars": {
+        "rd.Dusk29Sun": 2,
+        "rd.Dusk29Clutter": 1,
+        "rd.TimeSpeed": 1,
+        "rd.Dusk29": 1
+       },
+       "frames": {
+        "n": 92,
+        "median_ms": 43.08,
+        "p95_ms": 51.61,
+        "max_ms": 56.65,
+        "gpu_median_ms": 19.7,
+        "gpu_p95_ms": 23.65
+       },
+       "head": {
+        "dusk29": 1.0,
+        "sun_mode": 2.0,
+        "sun_low": 30.0,
+        "sun_step": 1.0,
+        "clutter": 1.0,
+        "hour": 11.047,
+        "elev": 60.08,
+        "sun_casting": 1.0,
+        "sun_turns_s": 4.0,
+        "sun_turns": 15.0,
+        "sun_held": 0.0,
+        "force_now": 0.0,
+        "force_held": 0.0,
+        "force_changes": 0.0,
+        "clutter_static": 66.0,
+        "clutter_eligible": 115.0,
+        "clutter_wpo": 6.0,
+        "lights": 42.0,
+        "casting": 18.0,
+        "vis_casting": 9.0,
+        "moved_s": 0.0,
+        "recast_s": 4.0,
+        "intens_s": 391.0,
+        "frames_s": 23.0,
+        "frames": 92.0,
+        "secs": 4.0,
+        "in_walls": 1.0,
+        "tracking": 1.0
+       },
+       "every_frame": [],
+       "moving_unshadowed": 0,
+       "moved_or_recast": [
+        {
+         "kind": "torch",
+         "dist_m": 11.8,
+         "cast": true,
+         "vis": true,
+         "mega": true,
+         "moved": 0,
+         "recast": 2,
+         "intens": 92
+        },
+        {
+         "kind": "other",
+         "dist_m": 21.9,
+         "cast": true,
+         "vis": true,
+         "mega": true,
+         "moved": 0,
+         "recast": 2,
+         "intens": 92
+        },
+        {
+         "kind": "other",
+         "dist_m": 45.4,
+         "cast": false,
+         "vis": true,
+         "mega": true,
+         "moved": 0,
+         "recast": 2,
+         "intens": 2
+        }
+       ],
+       "nearest": [
+        {
+         "kind": "fire",
+         "dist_m": 4.6,
+         "cast": true,
+         "vis": true,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 92
+        },
+        {
+         "kind": "torch",
+         "dist_m": 11.8,
+         "cast": true,
+         "vis": true,
+         "mega": true,
+         "moved": 0,
+         "recast": 2,
+         "intens": 92
+        },
+        {
+         "kind": "torch",
+         "dist_m": 14.7,
+         "cast": true,
+         "vis": true,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 92
+        },
+        {
+         "kind": "other",
+         "dist_m": 21.9,
+         "cast": true,
+         "vis": true,
+         "mega": true,
+         "moved": 0,
+         "recast": 2,
+         "intens": 92
+        },
+        {
+         "kind": "other",
+         "dist_m": 26.1,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 92
+        },
+        {
+         "kind": "other",
+         "dist_m": 26.6,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 92
+        },
+        {
+         "kind": "other",
+         "dist_m": 29.7,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 92
+        },
+        {
+         "kind": "other",
+         "dist_m": 29.8,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 92
+        }
+       ],
+       "by_kind": {
+        "fire": {
+         "n": 4,
+         "casting": 1,
+         "moved": 0,
+         "recast": 0,
+         "intens": 276
+        },
+        "torch": {
+         "n": 9,
+         "casting": 5,
+         "moved": 0,
+         "recast": 2,
+         "intens": 460
+        },
+        "other": {
+         "n": 29,
+         "casting": 12,
+         "moved": 0,
+         "recast": 4,
+         "intens": 830
+        }
+       }
+      },
+      {
+       "turn": "off_still",
+       "cvars": {
+        "rd.Dusk29Sun": 1,
+        "rd.Dusk29Clutter": 1,
+        "rd.TimeSpeed": 0,
+        "rd.Dusk29": 0
+       },
+       "frames": {
+        "n": 93,
+        "median_ms": 42.59,
+        "p95_ms": 54.62,
+        "max_ms": 91.71,
+        "gpu_median_ms": 19.72,
+        "gpu_p95_ms": 23.37
+       },
+       "head": {
+        "dusk29": 0.0,
+        "sun_mode": 0.0,
+        "sun_low": 30.0,
+        "sun_step": 1.0,
+        "clutter": 0.0,
+        "hour": 11.0,
+        "elev": 59.89,
+        "sun_casting": 1.0,
+        "sun_turns_s": 0.0,
+        "sun_turns": 0.0,
+        "sun_held": 0.0,
+        "force_now": 0.0,
+        "force_held": 0.0,
+        "force_changes": 0.0,
+        "clutter_static": 0.0,
+        "clutter_eligible": 115.0,
+        "clutter_wpo": 6.0,
+        "lights": 42.0,
+        "casting": 18.0,
+        "vis_casting": 16.0,
+        "moved_s": 0.0,
+        "recast_s": 5.0,
+        "intens_s": 392.0,
+        "frames_s": 23.0,
+        "frames": 89.0,
+        "secs": 3.9,
+        "in_walls": 1.0,
+        "tracking": 1.0
+       },
+       "every_frame": [],
+       "moving_unshadowed": 0,
+       "moved_or_recast": [
+        {
+         "kind": "torch",
+         "dist_m": 11.8,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 2,
+         "intens": 89
+        },
+        {
+         "kind": "other",
+         "dist_m": 21.9,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 2,
+         "intens": 89
+        },
+        {
+         "kind": "other",
+         "dist_m": 26.1,
+         "cast": true,
+         "vis": true,
+         "mega": true,
+         "moved": 0,
+         "recast": 2,
+         "intens": 89
+        },
+        {
+         "kind": "other",
+         "dist_m": 26.6,
+         "cast": true,
+         "vis": true,
+         "mega": true,
+         "moved": 0,
+         "recast": 2,
+         "intens": 89
+        },
+        {
+         "kind": "other",
+         "dist_m": 29.7,
+         "cast": true,
+         "vis": true,
+         "mega": true,
+         "moved": 0,
+         "recast": 2,
+         "intens": 89
+        },
+        {
+         "kind": "other",
+         "dist_m": 29.8,
+         "cast": true,
+         "vis": true,
+         "mega": true,
+         "moved": 0,
+         "recast": 2,
+         "intens": 89
+        },
+        {
+         "kind": "other",
+         "dist_m": 34.8,
+         "cast": true,
+         "vis": true,
+         "mega": true,
+         "moved": 0,
+         "recast": 2,
+         "intens": 89
+        },
+        {
+         "kind": "other",
+         "dist_m": 35.4,
+         "cast": true,
+         "vis": true,
+         "mega": true,
+         "moved": 0,
+         "recast": 2,
+         "intens": 89
+        },
+        {
+         "kind": "torch",
+         "dist_m": 37.2,
+         "cast": true,
+         "vis": true,
+         "mega": true,
+         "moved": 0,
+         "recast": 2,
+         "intens": 89
+        },
+        {
+         "kind": "other",
+         "dist_m": 37.3,
+         "cast": true,
+         "vis": true,
+         "mega": true,
+         "moved": 0,
+         "recast": 2,
+         "intens": 0
+        },
+        {
+         "kind": "other",
+         "dist_m": 41.8,
+         "cast": true,
+         "vis": true,
+         "mega": true,
+         "moved": 0,
+         "recast": 2,
+         "intens": 0
+        },
+        {
+         "kind": "other",
+         "dist_m": 45.4,
+         "cast": false,
+         "vis": true,
+         "mega": true,
+         "moved": 0,
+         "recast": 3,
+         "intens": 3
+        }
+       ],
+       "nearest": [
+        {
+         "kind": "fire",
+         "dist_m": 4.6,
+         "cast": true,
+         "vis": true,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 89
+        },
+        {
+         "kind": "torch",
+         "dist_m": 11.8,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 2,
+         "intens": 89
+        },
+        {
+         "kind": "torch",
+         "dist_m": 14.7,
+         "cast": true,
+         "vis": true,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 89
+        },
+        {
+         "kind": "other",
+         "dist_m": 21.9,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 2,
+         "intens": 89
+        },
+        {
+         "kind": "other",
+         "dist_m": 26.1,
+         "cast": true,
+         "vis": true,
+         "mega": true,
+         "moved": 0,
+         "recast": 2,
+         "intens": 89
+        },
+        {
+         "kind": "other",
+         "dist_m": 26.6,
+         "cast": true,
+         "vis": true,
+         "mega": true,
+         "moved": 0,
+         "recast": 2,
+         "intens": 89
+        },
+        {
+         "kind": "other",
+         "dist_m": 29.7,
+         "cast": true,
+         "vis": true,
+         "mega": true,
+         "moved": 0,
+         "recast": 2,
+         "intens": 89
+        },
+        {
+         "kind": "other",
+         "dist_m": 29.8,
+         "cast": true,
+         "vis": true,
+         "mega": true,
+         "moved": 0,
+         "recast": 2,
+         "intens": 89
+        }
+       ],
+       "by_kind": {
+        "fire": {
+         "n": 4,
+         "casting": 1,
+         "moved": 0,
+         "recast": 0,
+         "intens": 267
+        },
+        "torch": {
+         "n": 9,
+         "casting": 5,
+         "moved": 0,
+         "recast": 4,
+         "intens": 445
+        },
+        "other": {
+         "n": 29,
+         "casting": 12,
+         "moved": 0,
+         "recast": 21,
+         "intens": 804
+        }
+       }
+      }
+     ],
+     "summary": {
+      "off": {
+       "median_ms": 46.86,
+       "p95_ms": 57.12,
+       "gpu_median_ms": 25.59
+      },
+      "on": {
+       "median_ms": 45.09,
+       "p95_ms": 56.64,
+       "gpu_median_ms": 19.5
+      },
+      "on_sun0": {
+       "median_ms": 43.11,
+       "p95_ms": 48.12,
+       "gpu_median_ms": 19.65
+      },
+      "on_clutter0": {
+       "median_ms": 43.61,
+       "p95_ms": 57.62,
+       "gpu_median_ms": 19.78
+      },
+      "on_sunstep": {
+       "median_ms": 43.08,
+       "p95_ms": 51.61,
+       "gpu_median_ms": 19.7
+      },
+      "off_still": {
+       "median_ms": 42.59,
+       "p95_ms": 54.62,
+       "gpu_median_ms": 19.72
+      }
+     },
+     "on_vs_off_median": 0.962
+    },
+    "17": {
+     "turns": [
+      {
+       "turn": "off",
+       "cvars": {
+        "rd.Dusk29Sun": 1,
+        "rd.Dusk29Clutter": 1,
+        "rd.TimeSpeed": 1,
+        "rd.Dusk29": 0
+       },
+       "frames": {
+        "n": 106,
+        "median_ms": 38.07,
+        "p95_ms": 41.07,
+        "max_ms": 47.08,
+        "gpu_median_ms": 24.22,
+        "gpu_p95_ms": 26.02
+       },
+       "head": {
+        "dusk29": 0.0,
+        "sun_mode": 0.0,
+        "sun_low": 30.0,
+        "sun_step": 1.0,
+        "clutter": 0.0,
+        "hour": 17.047,
+        "elev": 15.31,
+        "sun_casting": 1.0,
+        "sun_turns_s": 3.0,
+        "sun_turns": 15.0,
+        "sun_held": 0.0,
+        "force_now": 0.0,
+        "force_held": 0.0,
+        "force_changes": 0.0,
+        "clutter_static": 0.0,
+        "clutter_eligible": 115.0,
+        "clutter_wpo": 6.0,
+        "lights": 42.0,
+        "casting": 18.0,
+        "vis_casting": 7.0,
+        "moved_s": 0.0,
+        "recast_s": 1.0,
+        "intens_s": 460.0,
+        "frames_s": 27.0,
+        "frames": 106.0,
+        "secs": 4.0,
+        "in_walls": 1.0,
+        "tracking": 1.0
+       },
+       "every_frame": [],
+       "moving_unshadowed": 0,
+       "moved_or_recast": [
+        {
+         "kind": "other",
+         "dist_m": 45.4,
+         "cast": false,
+         "vis": true,
+         "mega": true,
+         "moved": 0,
+         "recast": 3,
+         "intens": 2
+        }
+       ],
+       "nearest": [
+        {
+         "kind": "fire",
+         "dist_m": 4.6,
+         "cast": true,
+         "vis": true,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 106
+        },
+        {
+         "kind": "torch",
+         "dist_m": 11.8,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 106
+        },
+        {
+         "kind": "torch",
+         "dist_m": 14.7,
+         "cast": true,
+         "vis": true,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 106
+        },
+        {
+         "kind": "other",
+         "dist_m": 21.9,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 106
+        },
+        {
+         "kind": "other",
+         "dist_m": 26.1,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 106
+        },
+        {
+         "kind": "other",
+         "dist_m": 26.6,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 106
+        },
+        {
+         "kind": "other",
+         "dist_m": 29.7,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 106
+        },
+        {
+         "kind": "other",
+         "dist_m": 29.8,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 106
+        }
+       ],
+       "by_kind": {
+        "fire": {
+         "n": 4,
+         "casting": 1,
+         "moved": 0,
+         "recast": 0,
+         "intens": 318
+        },
+        "torch": {
+         "n": 9,
+         "casting": 5,
+         "moved": 0,
+         "recast": 0,
+         "intens": 530
+        },
+        "other": {
+         "n": 29,
+         "casting": 12,
+         "moved": 0,
+         "recast": 3,
+         "intens": 956
+        }
+       }
+      },
+      {
+       "turn": "on",
+       "cvars": {
+        "rd.Dusk29Sun": 1,
+        "rd.Dusk29Clutter": 1,
+        "rd.TimeSpeed": 1,
+        "rd.Dusk29": 1
+       },
+       "frames": {
+        "n": 76,
+        "median_ms": 50.61,
+        "p95_ms": 69.72,
+        "max_ms": 158.34,
+        "gpu_median_ms": 42.22,
+        "gpu_p95_ms": 59.88
+       },
+       "head": {
+        "dusk29": 1.0,
+        "sun_mode": 1.0,
+        "sun_low": 30.0,
+        "sun_step": 1.0,
+        "clutter": 1.0,
+        "hour": 17.047,
+        "elev": 15.33,
+        "sun_casting": 1.0,
+        "sun_turns_s": 4.0,
+        "sun_turns": 14.0,
+        "sun_held": 0.0,
+        "force_now": 1.0,
+        "force_held": 1.0,
+        "force_changes": 0.0,
+        "clutter_static": 66.0,
+        "clutter_eligible": 115.0,
+        "clutter_wpo": 6.0,
+        "lights": 42.0,
+        "casting": 18.0,
+        "vis_casting": 7.0,
+        "moved_s": 0.0,
+        "recast_s": 0.0,
+        "intens_s": 289.0,
+        "frames_s": 17.0,
+        "frames": 76.0,
+        "secs": 4.0,
+        "in_walls": 1.0,
+        "tracking": 1.0
+       },
+       "every_frame": [],
+       "moving_unshadowed": 0,
+       "moved_or_recast": [
+        {
+         "kind": "other",
+         "dist_m": 45.4,
+         "cast": false,
+         "vis": true,
+         "mega": true,
+         "moved": 0,
+         "recast": 3,
+         "intens": 3
+        }
+       ],
+       "nearest": [
+        {
+         "kind": "fire",
+         "dist_m": 4.6,
+         "cast": true,
+         "vis": true,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 76
+        },
+        {
+         "kind": "torch",
+         "dist_m": 11.8,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 76
+        },
+        {
+         "kind": "torch",
+         "dist_m": 14.7,
+         "cast": true,
+         "vis": true,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 76
+        },
+        {
+         "kind": "other",
+         "dist_m": 21.9,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 76
+        },
+        {
+         "kind": "other",
+         "dist_m": 26.1,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 76
+        },
+        {
+         "kind": "other",
+         "dist_m": 26.6,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 76
+        },
+        {
+         "kind": "other",
+         "dist_m": 29.7,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 76
+        },
+        {
+         "kind": "other",
+         "dist_m": 29.8,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 76
+        }
+       ],
+       "by_kind": {
+        "fire": {
+         "n": 4,
+         "casting": 1,
+         "moved": 0,
+         "recast": 0,
+         "intens": 228
+        },
+        "torch": {
+         "n": 9,
+         "casting": 5,
+         "moved": 0,
+         "recast": 0,
+         "intens": 380
+        },
+        "other": {
+         "n": 29,
+         "casting": 12,
+         "moved": 0,
+         "recast": 3,
+         "intens": 687
+        }
+       }
+      },
+      {
+       "turn": "off",
+       "cvars": {
+        "rd.Dusk29Sun": 1,
+        "rd.Dusk29Clutter": 1,
+        "rd.TimeSpeed": 1,
+        "rd.Dusk29": 0
+       },
+       "frames": {
+        "n": 97,
+        "median_ms": 41.07,
+        "p95_ms": 46.6,
+        "max_ms": 81.14,
+        "gpu_median_ms": 29.22,
+        "gpu_p95_ms": 41.63
+       },
+       "head": {
+        "dusk29": 0.0,
+        "sun_mode": 0.0,
+        "sun_low": 30.0,
+        "sun_step": 1.0,
+        "clutter": 0.0,
+        "hour": 17.047,
+        "elev": 15.32,
+        "sun_casting": 1.0,
+        "sun_turns_s": 4.0,
+        "sun_turns": 15.0,
+        "sun_held": 0.0,
+        "force_now": 0.0,
+        "force_held": 0.0,
+        "force_changes": 0.0,
+        "clutter_static": 0.0,
+        "clutter_eligible": 115.0,
+        "clutter_wpo": 6.0,
+        "lights": 42.0,
+        "casting": 18.0,
+        "vis_casting": 7.0,
+        "moved_s": 0.0,
+        "recast_s": 0.0,
+        "intens_s": 425.0,
+        "frames_s": 25.0,
+        "frames": 97.0,
+        "secs": 4.0,
+        "in_walls": 1.0,
+        "tracking": 1.0
+       },
+       "every_frame": [],
+       "moving_unshadowed": 0,
+       "moved_or_recast": [
+        {
+         "kind": "other",
+         "dist_m": 26.1,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 2,
+         "intens": 97
+        },
+        {
+         "kind": "other",
+         "dist_m": 26.6,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 2,
+         "intens": 97
+        },
+        {
+         "kind": "other",
+         "dist_m": 29.7,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 2,
+         "intens": 97
+        },
+        {
+         "kind": "other",
+         "dist_m": 29.8,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 2,
+         "intens": 97
+        },
+        {
+         "kind": "other",
+         "dist_m": 34.8,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 2,
+         "intens": 97
+        },
+        {
+         "kind": "other",
+         "dist_m": 35.4,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 2,
+         "intens": 97
+        },
+        {
+         "kind": "torch",
+         "dist_m": 37.2,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 2,
+         "intens": 97
+        },
+        {
+         "kind": "other",
+         "dist_m": 37.3,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 2,
+         "intens": 0
+        },
+        {
+         "kind": "other",
+         "dist_m": 41.8,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 2,
+         "intens": 0
+        },
+        {
+         "kind": "other",
+         "dist_m": 45.4,
+         "cast": false,
+         "vis": true,
+         "mega": true,
+         "moved": 0,
+         "recast": 2,
+         "intens": 2
+        }
+       ],
+       "nearest": [
+        {
+         "kind": "fire",
+         "dist_m": 4.6,
+         "cast": true,
+         "vis": true,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 97
+        },
+        {
+         "kind": "torch",
+         "dist_m": 11.8,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 97
+        },
+        {
+         "kind": "torch",
+         "dist_m": 14.7,
+         "cast": true,
+         "vis": true,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 97
+        },
+        {
+         "kind": "other",
+         "dist_m": 21.9,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 97
+        },
+        {
+         "kind": "other",
+         "dist_m": 26.1,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 2,
+         "intens": 97
+        },
+        {
+         "kind": "other",
+         "dist_m": 26.6,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 2,
+         "intens": 97
+        },
+        {
+         "kind": "other",
+         "dist_m": 29.7,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 2,
+         "intens": 97
+        },
+        {
+         "kind": "other",
+         "dist_m": 29.8,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 2,
+         "intens": 97
+        }
+       ],
+       "by_kind": {
+        "fire": {
+         "n": 4,
+         "casting": 1,
+         "moved": 0,
+         "recast": 0,
+         "intens": 291
+        },
+        "torch": {
+         "n": 9,
+         "casting": 5,
+         "moved": 0,
+         "recast": 2,
+         "intens": 485
+        },
+        "other": {
+         "n": 29,
+         "casting": 12,
+         "moved": 0,
+         "recast": 18,
+         "intens": 875
+        }
+       }
+      },
+      {
+       "turn": "on",
+       "cvars": {
+        "rd.Dusk29Sun": 1,
+        "rd.Dusk29Clutter": 1,
+        "rd.TimeSpeed": 1,
+        "rd.Dusk29": 1
+       },
+       "frames": {
+        "n": 96,
+        "median_ms": 41.11,
+        "p95_ms": 48.11,
+        "max_ms": 59.13,
+        "gpu_median_ms": 31.35,
+        "gpu_p95_ms": 43.63
+       },
+       "head": {
+        "dusk29": 1.0,
+        "sun_mode": 1.0,
+        "sun_low": 30.0,
+        "sun_step": 1.0,
+        "clutter": 1.0,
+        "hour": 17.047,
+        "elev": 15.31,
+        "sun_casting": 1.0,
+        "sun_turns_s": 3.0,
+        "sun_turns": 15.0,
+        "sun_held": 0.0,
+        "force_now": 1.0,
+        "force_held": 1.0,
+        "force_changes": 0.0,
+        "clutter_static": 66.0,
+        "clutter_eligible": 115.0,
+        "clutter_wpo": 6.0,
+        "lights": 42.0,
+        "casting": 18.0,
+        "vis_casting": 7.0,
+        "moved_s": 0.0,
+        "recast_s": 0.0,
+        "intens_s": 408.0,
+        "frames_s": 24.0,
+        "frames": 96.0,
+        "secs": 4.0,
+        "in_walls": 1.0,
+        "tracking": 1.0
+       },
+       "every_frame": [],
+       "moving_unshadowed": 0,
+       "moved_or_recast": [
+        {
+         "kind": "other",
+         "dist_m": 45.4,
+         "cast": false,
+         "vis": true,
+         "mega": true,
+         "moved": 0,
+         "recast": 2,
+         "intens": 2
+        }
+       ],
+       "nearest": [
+        {
+         "kind": "fire",
+         "dist_m": 4.6,
+         "cast": true,
+         "vis": true,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 96
+        },
+        {
+         "kind": "torch",
+         "dist_m": 11.8,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 96
+        },
+        {
+         "kind": "torch",
+         "dist_m": 14.7,
+         "cast": true,
+         "vis": true,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 96
+        },
+        {
+         "kind": "other",
+         "dist_m": 21.9,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 96
+        },
+        {
+         "kind": "other",
+         "dist_m": 26.1,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 96
+        },
+        {
+         "kind": "other",
+         "dist_m": 26.6,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 96
+        },
+        {
+         "kind": "other",
+         "dist_m": 29.7,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 96
+        },
+        {
+         "kind": "other",
+         "dist_m": 29.8,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 96
+        }
+       ],
+       "by_kind": {
+        "fire": {
+         "n": 4,
+         "casting": 1,
+         "moved": 0,
+         "recast": 0,
+         "intens": 288
+        },
+        "torch": {
+         "n": 9,
+         "casting": 5,
+         "moved": 0,
+         "recast": 0,
+         "intens": 480
+        },
+        "other": {
+         "n": 29,
+         "casting": 12,
+         "moved": 0,
+         "recast": 2,
+         "intens": 866
+        }
+       }
+      },
+      {
+       "turn": "on_sun0",
+       "cvars": {
+        "rd.Dusk29Sun": 0,
+        "rd.Dusk29Clutter": 1,
+        "rd.TimeSpeed": 1,
+        "rd.Dusk29": 1
+       },
+       "frames": {
+        "n": 96,
+        "median_ms": 41.6,
+        "p95_ms": 47.61,
+        "max_ms": 52.58,
+        "gpu_median_ms": 26.92,
+        "gpu_p95_ms": 37.87
+       },
+       "head": {
+        "dusk29": 1.0,
+        "sun_mode": 0.0,
+        "sun_low": 30.0,
+        "sun_step": 1.0,
+        "clutter": 1.0,
+        "hour": 17.047,
+        "elev": 15.33,
+        "sun_casting": 1.0,
+        "sun_turns_s": 3.0,
+        "sun_turns": 15.0,
+        "sun_held": 0.0,
+        "force_now": 0.0,
+        "force_held": 0.0,
+        "force_changes": 0.0,
+        "clutter_static": 66.0,
+        "clutter_eligible": 115.0,
+        "clutter_wpo": 6.0,
+        "lights": 42.0,
+        "casting": 18.0,
+        "vis_casting": 7.0,
+        "moved_s": 0.0,
+        "recast_s": 1.0,
+        "intens_s": 409.0,
+        "frames_s": 24.0,
+        "frames": 96.0,
+        "secs": 4.0,
+        "in_walls": 1.0,
+        "tracking": 1.0
+       },
+       "every_frame": [],
+       "moving_unshadowed": 0,
+       "moved_or_recast": [
+        {
+         "kind": "other",
+         "dist_m": 45.4,
+         "cast": false,
+         "vis": true,
+         "mega": true,
+         "moved": 0,
+         "recast": 4,
+         "intens": 4
+        }
+       ],
+       "nearest": [
+        {
+         "kind": "fire",
+         "dist_m": 4.6,
+         "cast": true,
+         "vis": true,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 96
+        },
+        {
+         "kind": "torch",
+         "dist_m": 11.8,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 96
+        },
+        {
+         "kind": "torch",
+         "dist_m": 14.7,
+         "cast": true,
+         "vis": true,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 96
+        },
+        {
+         "kind": "other",
+         "dist_m": 21.9,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 96
+        },
+        {
+         "kind": "other",
+         "dist_m": 26.1,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 96
+        },
+        {
+         "kind": "other",
+         "dist_m": 26.6,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 96
+        },
+        {
+         "kind": "other",
+         "dist_m": 29.7,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 96
+        },
+        {
+         "kind": "other",
+         "dist_m": 29.8,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 96
+        }
+       ],
+       "by_kind": {
+        "fire": {
+         "n": 4,
+         "casting": 1,
+         "moved": 0,
+         "recast": 0,
+         "intens": 288
+        },
+        "torch": {
+         "n": 9,
+         "casting": 5,
+         "moved": 0,
+         "recast": 0,
+         "intens": 480
+        },
+        "other": {
+         "n": 29,
+         "casting": 12,
+         "moved": 0,
+         "recast": 4,
+         "intens": 868
+        }
+       }
+      },
+      {
+       "turn": "on_clutter0",
+       "cvars": {
+        "rd.Dusk29Sun": 1,
+        "rd.Dusk29Clutter": 0,
+        "rd.TimeSpeed": 1,
+        "rd.Dusk29": 1
+       },
+       "frames": {
+        "n": 102,
+        "median_ms": 39.08,
+        "p95_ms": 42.59,
+        "max_ms": 46.1,
+        "gpu_median_ms": 25.74,
+        "gpu_p95_ms": 37.81
+       },
+       "head": {
+        "dusk29": 1.0,
+        "sun_mode": 1.0,
+        "sun_low": 30.0,
+        "sun_step": 1.0,
+        "clutter": 0.0,
+        "hour": 17.047,
+        "elev": 15.31,
+        "sun_casting": 1.0,
+        "sun_turns_s": 4.0,
+        "sun_turns": 15.0,
+        "sun_held": 0.0,
+        "force_now": 1.0,
+        "force_held": 1.0,
+        "force_changes": 0.0,
+        "clutter_static": 0.0,
+        "clutter_eligible": 115.0,
+        "clutter_wpo": 6.0,
+        "lights": 42.0,
+        "casting": 18.0,
+        "vis_casting": 7.0,
+        "moved_s": 0.0,
+        "recast_s": 1.0,
+        "intens_s": 443.0,
+        "frames_s": 26.0,
+        "frames": 102.0,
+        "secs": 4.0,
+        "in_walls": 1.0,
+        "tracking": 1.0
+       },
+       "every_frame": [],
+       "moving_unshadowed": 0,
+       "moved_or_recast": [
+        {
+         "kind": "other",
+         "dist_m": 45.4,
+         "cast": false,
+         "vis": true,
+         "mega": true,
+         "moved": 0,
+         "recast": 2,
+         "intens": 2
+        }
+       ],
+       "nearest": [
+        {
+         "kind": "fire",
+         "dist_m": 4.6,
+         "cast": true,
+         "vis": true,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 102
+        },
+        {
+         "kind": "torch",
+         "dist_m": 11.8,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 102
+        },
+        {
+         "kind": "torch",
+         "dist_m": 14.7,
+         "cast": true,
+         "vis": true,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 102
+        },
+        {
+         "kind": "other",
+         "dist_m": 21.9,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 102
+        },
+        {
+         "kind": "other",
+         "dist_m": 26.1,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 102
+        },
+        {
+         "kind": "other",
+         "dist_m": 26.6,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 102
+        },
+        {
+         "kind": "other",
+         "dist_m": 29.7,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 102
+        },
+        {
+         "kind": "other",
+         "dist_m": 29.8,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 102
+        }
+       ],
+       "by_kind": {
+        "fire": {
+         "n": 4,
+         "casting": 1,
+         "moved": 0,
+         "recast": 0,
+         "intens": 306
+        },
+        "torch": {
+         "n": 9,
+         "casting": 5,
+         "moved": 0,
+         "recast": 0,
+         "intens": 510
+        },
+        "other": {
+         "n": 29,
+         "casting": 12,
+         "moved": 0,
+         "recast": 2,
+         "intens": 920
+        }
+       }
+      },
+      {
+       "turn": "on_sunstep",
+       "cvars": {
+        "rd.Dusk29Sun": 2,
+        "rd.Dusk29Clutter": 1,
+        "rd.TimeSpeed": 1,
+        "rd.Dusk29": 1
+       },
+       "frames": {
+        "n": 100,
+        "median_ms": 39.58,
+        "p95_ms": 45.1,
+        "max_ms": 52.12,
+        "gpu_median_ms": 25.59,
+        "gpu_p95_ms": 37.44
+       },
+       "head": {
+        "dusk29": 1.0,
+        "sun_mode": 2.0,
+        "sun_low": 30.0,
+        "sun_step": 1.0,
+        "clutter": 1.0,
+        "hour": 17.047,
+        "elev": 15.36,
+        "sun_casting": 1.0,
+        "sun_turns_s": 0.0,
+        "sun_turns": 4.0,
+        "sun_held": 10.0,
+        "force_now": 0.0,
+        "force_held": 0.0,
+        "force_changes": 0.0,
+        "clutter_static": 66.0,
+        "clutter_eligible": 115.0,
+        "clutter_wpo": 6.0,
+        "lights": 42.0,
+        "casting": 18.0,
+        "vis_casting": 7.0,
+        "moved_s": 0.0,
+        "recast_s": 0.0,
+        "intens_s": 442.0,
+        "frames_s": 26.0,
+        "frames": 100.0,
+        "secs": 4.0,
+        "in_walls": 1.0,
+        "tracking": 1.0
+       },
+       "every_frame": [],
+       "moving_unshadowed": 0,
+       "moved_or_recast": [
+        {
+         "kind": "other",
+         "dist_m": 45.4,
+         "cast": false,
+         "vis": true,
+         "mega": true,
+         "moved": 0,
+         "recast": 2,
+         "intens": 2
+        }
+       ],
+       "nearest": [
+        {
+         "kind": "fire",
+         "dist_m": 4.6,
+         "cast": true,
+         "vis": true,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 100
+        },
+        {
+         "kind": "torch",
+         "dist_m": 11.8,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 100
+        },
+        {
+         "kind": "torch",
+         "dist_m": 14.7,
+         "cast": true,
+         "vis": true,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 100
+        },
+        {
+         "kind": "other",
+         "dist_m": 21.9,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 100
+        },
+        {
+         "kind": "other",
+         "dist_m": 26.1,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 100
+        },
+        {
+         "kind": "other",
+         "dist_m": 26.6,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 100
+        },
+        {
+         "kind": "other",
+         "dist_m": 29.7,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 100
+        },
+        {
+         "kind": "other",
+         "dist_m": 29.8,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 100
+        }
+       ],
+       "by_kind": {
+        "fire": {
+         "n": 4,
+         "casting": 1,
+         "moved": 0,
+         "recast": 0,
+         "intens": 300
+        },
+        "torch": {
+         "n": 9,
+         "casting": 5,
+         "moved": 0,
+         "recast": 0,
+         "intens": 500
+        },
+        "other": {
+         "n": 29,
+         "casting": 12,
+         "moved": 0,
+         "recast": 2,
+         "intens": 902
+        }
+       }
+      },
+      {
+       "turn": "off_still",
+       "cvars": {
+        "rd.Dusk29Sun": 1,
+        "rd.Dusk29Clutter": 1,
+        "rd.TimeSpeed": 0,
+        "rd.Dusk29": 0
+       },
+       "frames": {
+        "n": 99,
+        "median_ms": 40.08,
+        "p95_ms": 44.1,
+        "max_ms": 47.59,
+        "gpu_median_ms": 25.08,
+        "gpu_p95_ms": 37.72
+       },
+       "head": {
+        "dusk29": 0.0,
+        "sun_mode": 0.0,
+        "sun_low": 30.0,
+        "sun_step": 1.0,
+        "clutter": 0.0,
+        "hour": 17.0,
+        "elev": 16.05,
+        "sun_casting": 1.0,
+        "sun_turns_s": 0.0,
+        "sun_turns": 0.0,
+        "sun_held": 0.0,
+        "force_now": 0.0,
+        "force_held": 0.0,
+        "force_changes": 0.0,
+        "clutter_static": 0.0,
+        "clutter_eligible": 115.0,
+        "clutter_wpo": 6.0,
+        "lights": 42.0,
+        "casting": 18.0,
+        "vis_casting": 7.0,
+        "moved_s": 0.0,
+        "recast_s": 1.0,
+        "intens_s": 444.0,
+        "frames_s": 26.0,
+        "frames": 99.0,
+        "secs": 4.0,
+        "in_walls": 1.0,
+        "tracking": 1.0
+       },
+       "every_frame": [],
+       "moving_unshadowed": 0,
+       "moved_or_recast": [
+        {
+         "kind": "other",
+         "dist_m": 45.4,
+         "cast": false,
+         "vis": true,
+         "mega": true,
+         "moved": 0,
+         "recast": 4,
+         "intens": 4
+        }
+       ],
+       "nearest": [
+        {
+         "kind": "fire",
+         "dist_m": 4.6,
+         "cast": true,
+         "vis": true,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 99
+        },
+        {
+         "kind": "torch",
+         "dist_m": 11.8,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 99
+        },
+        {
+         "kind": "torch",
+         "dist_m": 14.7,
+         "cast": true,
+         "vis": true,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 99
+        },
+        {
+         "kind": "other",
+         "dist_m": 21.9,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 99
+        },
+        {
+         "kind": "other",
+         "dist_m": 26.1,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 99
+        },
+        {
+         "kind": "other",
+         "dist_m": 26.6,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 99
+        },
+        {
+         "kind": "other",
+         "dist_m": 29.7,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 99
+        },
+        {
+         "kind": "other",
+         "dist_m": 29.8,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 99
+        }
+       ],
+       "by_kind": {
+        "fire": {
+         "n": 4,
+         "casting": 1,
+         "moved": 0,
+         "recast": 0,
+         "intens": 297
+        },
+        "torch": {
+         "n": 9,
+         "casting": 5,
+         "moved": 0,
+         "recast": 0,
+         "intens": 495
+        },
+        "other": {
+         "n": 29,
+         "casting": 12,
+         "moved": 0,
+         "recast": 4,
+         "intens": 895
+        }
+       }
+      }
+     ],
+     "summary": {
+      "off": {
+       "median_ms": 39.57,
+       "p95_ms": 43.84,
+       "gpu_median_ms": 26.72
+      },
+      "on": {
+       "median_ms": 45.86,
+       "p95_ms": 58.91,
+       "gpu_median_ms": 36.78
+      },
+      "on_sun0": {
+       "median_ms": 41.6,
+       "p95_ms": 47.61,
+       "gpu_median_ms": 26.92
+      },
+      "on_clutter0": {
+       "median_ms": 39.08,
+       "p95_ms": 42.59,
+       "gpu_median_ms": 25.74
+      },
+      "on_sunstep": {
+       "median_ms": 39.58,
+       "p95_ms": 45.1,
+       "gpu_median_ms": 25.59
+      },
+      "off_still": {
+       "median_ms": 40.08,
+       "p95_ms": 44.1,
+       "gpu_median_ms": 25.08
+      }
+     },
+     "on_vs_off_median": 1.159
+    },
+    "18": {
+     "turns": [
+      {
+       "turn": "on",
+       "cvars": {
+        "rd.Dusk29Sun": 1,
+        "rd.Dusk29Clutter": 1,
+        "rd.TimeSpeed": 1,
+        "rd.Dusk29": 1
+       },
+       "frames": {
+        "n": 78,
+        "median_ms": 50.1,
+        "p95_ms": 71.63,
+        "max_ms": 102.32,
+        "gpu_median_ms": 46.18,
+        "gpu_p95_ms": 68.64
+       },
+       "head": {
+        "dusk29": 1.0,
+        "sun_mode": 1.0,
+        "sun_low": 30.0,
+        "sun_step": 1.0,
+        "clutter": 1.0,
+        "hour": 18.047,
+        "elev": -0.74,
+        "sun_casting": 1.0,
+        "sun_turns_s": 4.0,
+        "sun_turns": 14.0,
+        "sun_held": 0.0,
+        "force_now": 1.0,
+        "force_held": 1.0,
+        "force_changes": 0.0,
+        "clutter_static": 66.0,
+        "clutter_eligible": 115.0,
+        "clutter_wpo": 6.0,
+        "lights": 42.0,
+        "casting": 18.0,
+        "vis_casting": 7.0,
+        "moved_s": 0.0,
+        "recast_s": 0.0,
+        "intens_s": 340.0,
+        "frames_s": 20.0,
+        "frames": 78.0,
+        "secs": 4.0,
+        "in_walls": 1.0,
+        "tracking": 1.0
+       },
+       "every_frame": [],
+       "moving_unshadowed": 0,
+       "moved_or_recast": [],
+       "nearest": [
+        {
+         "kind": "fire",
+         "dist_m": 4.6,
+         "cast": true,
+         "vis": true,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 78
+        },
+        {
+         "kind": "torch",
+         "dist_m": 11.8,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 78
+        },
+        {
+         "kind": "torch",
+         "dist_m": 14.7,
+         "cast": true,
+         "vis": true,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 78
+        },
+        {
+         "kind": "other",
+         "dist_m": 21.9,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 78
+        },
+        {
+         "kind": "other",
+         "dist_m": 26.1,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 78
+        },
+        {
+         "kind": "other",
+         "dist_m": 26.6,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 78
+        },
+        {
+         "kind": "other",
+         "dist_m": 29.7,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 78
+        },
+        {
+         "kind": "other",
+         "dist_m": 29.8,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 78
+        }
+       ],
+       "by_kind": {
+        "fire": {
+         "n": 4,
+         "casting": 1,
+         "moved": 0,
+         "recast": 0,
+         "intens": 234
+        },
+        "torch": {
+         "n": 9,
+         "casting": 5,
+         "moved": 0,
+         "recast": 0,
+         "intens": 390
+        },
+        "other": {
+         "n": 29,
+         "casting": 12,
+         "moved": 0,
+         "recast": 0,
+         "intens": 702
+        }
+       }
+      },
+      {
+       "turn": "off",
+       "cvars": {
+        "rd.Dusk29Sun": 1,
+        "rd.Dusk29Clutter": 1,
+        "rd.TimeSpeed": 1,
+        "rd.Dusk29": 0
+       },
+       "frames": {
+        "n": 79,
+        "median_ms": 48.59,
+        "p95_ms": 62.09,
+        "max_ms": 207.36,
+        "gpu_median_ms": 47.67,
+        "gpu_p95_ms": 51.92
+       },
+       "head": {
+        "dusk29": 0.0,
+        "sun_mode": 0.0,
+        "sun_low": 30.0,
+        "sun_step": 1.0,
+        "clutter": 0.0,
+        "hour": 18.047,
+        "elev": -0.73,
+        "sun_casting": 1.0,
+        "sun_turns_s": 3.0,
+        "sun_turns": 14.0,
+        "sun_held": 0.0,
+        "force_now": 0.0,
+        "force_held": 0.0,
+        "force_changes": 0.0,
+        "clutter_static": 0.0,
+        "clutter_eligible": 115.0,
+        "clutter_wpo": 6.0,
+        "lights": 42.0,
+        "casting": 18.0,
+        "vis_casting": 7.0,
+        "moved_s": 0.0,
+        "recast_s": 0.0,
+        "intens_s": 306.0,
+        "frames_s": 18.0,
+        "frames": 79.0,
+        "secs": 4.0,
+        "in_walls": 1.0,
+        "tracking": 1.0
+       },
+       "every_frame": [],
+       "moving_unshadowed": 0,
+       "moved_or_recast": [],
+       "nearest": [
+        {
+         "kind": "fire",
+         "dist_m": 4.6,
+         "cast": true,
+         "vis": true,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 79
+        },
+        {
+         "kind": "torch",
+         "dist_m": 11.8,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 79
+        },
+        {
+         "kind": "torch",
+         "dist_m": 14.7,
+         "cast": true,
+         "vis": true,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 79
+        },
+        {
+         "kind": "other",
+         "dist_m": 21.9,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 79
+        },
+        {
+         "kind": "other",
+         "dist_m": 26.1,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 79
+        },
+        {
+         "kind": "other",
+         "dist_m": 26.6,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 79
+        },
+        {
+         "kind": "other",
+         "dist_m": 29.7,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 79
+        },
+        {
+         "kind": "other",
+         "dist_m": 29.8,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 79
+        }
+       ],
+       "by_kind": {
+        "fire": {
+         "n": 4,
+         "casting": 1,
+         "moved": 0,
+         "recast": 0,
+         "intens": 237
+        },
+        "torch": {
+         "n": 9,
+         "casting": 5,
+         "moved": 0,
+         "recast": 0,
+         "intens": 395
+        },
+        "other": {
+         "n": 29,
+         "casting": 12,
+         "moved": 0,
+         "recast": 0,
+         "intens": 711
+        }
+       }
+      },
+      {
+       "turn": "on",
+       "cvars": {
+        "rd.Dusk29Sun": 1,
+        "rd.Dusk29Clutter": 1,
+        "rd.TimeSpeed": 1,
+        "rd.Dusk29": 1
+       },
+       "frames": {
+        "n": 76,
+        "median_ms": 51.58,
+        "p95_ms": 69.12,
+        "max_ms": 210.87,
+        "gpu_median_ms": 49.84,
+        "gpu_p95_ms": 53.62
+       },
+       "head": {
+        "dusk29": 1.0,
+        "sun_mode": 1.0,
+        "sun_low": 30.0,
+        "sun_step": 1.0,
+        "clutter": 1.0,
+        "hour": 18.047,
+        "elev": -0.74,
+        "sun_casting": 1.0,
+        "sun_turns_s": 4.0,
+        "sun_turns": 15.0,
+        "sun_held": 0.0,
+        "force_now": 1.0,
+        "force_held": 1.0,
+        "force_changes": 0.0,
+        "clutter_static": 66.0,
+        "clutter_eligible": 115.0,
+        "clutter_wpo": 6.0,
+        "lights": 42.0,
+        "casting": 18.0,
+        "vis_casting": 7.0,
+        "moved_s": 0.0,
+        "recast_s": 0.0,
+        "intens_s": 340.0,
+        "frames_s": 20.0,
+        "frames": 76.0,
+        "secs": 4.0,
+        "in_walls": 1.0,
+        "tracking": 1.0
+       },
+       "every_frame": [],
+       "moving_unshadowed": 0,
+       "moved_or_recast": [],
+       "nearest": [
+        {
+         "kind": "fire",
+         "dist_m": 4.6,
+         "cast": true,
+         "vis": true,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 76
+        },
+        {
+         "kind": "torch",
+         "dist_m": 11.8,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 76
+        },
+        {
+         "kind": "torch",
+         "dist_m": 14.7,
+         "cast": true,
+         "vis": true,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 76
+        },
+        {
+         "kind": "other",
+         "dist_m": 21.9,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 76
+        },
+        {
+         "kind": "other",
+         "dist_m": 26.1,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 76
+        },
+        {
+         "kind": "other",
+         "dist_m": 26.6,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 76
+        },
+        {
+         "kind": "other",
+         "dist_m": 29.7,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 76
+        },
+        {
+         "kind": "other",
+         "dist_m": 29.8,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 76
+        }
+       ],
+       "by_kind": {
+        "fire": {
+         "n": 4,
+         "casting": 1,
+         "moved": 0,
+         "recast": 0,
+         "intens": 228
+        },
+        "torch": {
+         "n": 9,
+         "casting": 5,
+         "moved": 0,
+         "recast": 0,
+         "intens": 380
+        },
+        "other": {
+         "n": 29,
+         "casting": 12,
+         "moved": 0,
+         "recast": 0,
+         "intens": 684
+        }
+       }
+      },
+      {
+       "turn": "off",
+       "cvars": {
+        "rd.Dusk29Sun": 1,
+        "rd.Dusk29Clutter": 1,
+        "rd.TimeSpeed": 1,
+        "rd.Dusk29": 0
+       },
+       "frames": {
+        "n": 83,
+        "median_ms": 47.09,
+        "p95_ms": 62.66,
+        "max_ms": 97.72,
+        "gpu_median_ms": 45.06,
+        "gpu_p95_ms": 52.7
+       },
+       "head": {
+        "dusk29": 0.0,
+        "sun_mode": 0.0,
+        "sun_low": 30.0,
+        "sun_step": 1.0,
+        "clutter": 0.0,
+        "hour": 18.047,
+        "elev": -0.74,
+        "sun_casting": 1.0,
+        "sun_turns_s": 4.0,
+        "sun_turns": 15.0,
+        "sun_held": 0.0,
+        "force_now": 0.0,
+        "force_held": 0.0,
+        "force_changes": 0.0,
+        "clutter_static": 0.0,
+        "clutter_eligible": 115.0,
+        "clutter_wpo": 6.0,
+        "lights": 42.0,
+        "casting": 18.0,
+        "vis_casting": 7.0,
+        "moved_s": 0.0,
+        "recast_s": 0.0,
+        "intens_s": 374.0,
+        "frames_s": 22.0,
+        "frames": 83.0,
+        "secs": 4.0,
+        "in_walls": 1.0,
+        "tracking": 1.0
+       },
+       "every_frame": [],
+       "moving_unshadowed": 0,
+       "moved_or_recast": [],
+       "nearest": [
+        {
+         "kind": "fire",
+         "dist_m": 4.6,
+         "cast": true,
+         "vis": true,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 83
+        },
+        {
+         "kind": "torch",
+         "dist_m": 11.8,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 83
+        },
+        {
+         "kind": "torch",
+         "dist_m": 14.7,
+         "cast": true,
+         "vis": true,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 83
+        },
+        {
+         "kind": "other",
+         "dist_m": 21.9,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 83
+        },
+        {
+         "kind": "other",
+         "dist_m": 26.1,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 83
+        },
+        {
+         "kind": "other",
+         "dist_m": 26.6,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 83
+        },
+        {
+         "kind": "other",
+         "dist_m": 29.7,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 83
+        },
+        {
+         "kind": "other",
+         "dist_m": 29.8,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 83
+        }
+       ],
+       "by_kind": {
+        "fire": {
+         "n": 4,
+         "casting": 1,
+         "moved": 0,
+         "recast": 0,
+         "intens": 249
+        },
+        "torch": {
+         "n": 9,
+         "casting": 5,
+         "moved": 0,
+         "recast": 0,
+         "intens": 415
+        },
+        "other": {
+         "n": 29,
+         "casting": 12,
+         "moved": 0,
+         "recast": 0,
+         "intens": 747
+        }
+       }
+      },
+      {
+       "turn": "on_sun0",
+       "cvars": {
+        "rd.Dusk29Sun": 0,
+        "rd.Dusk29Clutter": 1,
+        "rd.TimeSpeed": 1,
+        "rd.Dusk29": 1
+       },
+       "frames": {
+        "n": 85,
+        "median_ms": 46.59,
+        "p95_ms": 65.15,
+        "max_ms": 84.71,
+        "gpu_median_ms": 44.26,
+        "gpu_p95_ms": 56.67
+       },
+       "head": {
+        "dusk29": 1.0,
+        "sun_mode": 0.0,
+        "sun_low": 30.0,
+        "sun_step": 1.0,
+        "clutter": 1.0,
+        "hour": 18.046,
+        "elev": -0.74,
+        "sun_casting": 1.0,
+        "sun_turns_s": 4.0,
+        "sun_turns": 14.0,
+        "sun_held": 0.0,
+        "force_now": 0.0,
+        "force_held": 0.0,
+        "force_changes": 0.0,
+        "clutter_static": 66.0,
+        "clutter_eligible": 115.0,
+        "clutter_wpo": 6.0,
+        "lights": 42.0,
+        "casting": 18.0,
+        "vis_casting": 7.0,
+        "moved_s": 0.0,
+        "recast_s": 0.0,
+        "intens_s": 374.0,
+        "frames_s": 22.0,
+        "frames": 80.0,
+        "secs": 3.8,
+        "in_walls": 1.0,
+        "tracking": 1.0
+       },
+       "every_frame": [],
+       "moving_unshadowed": 0,
+       "moved_or_recast": [],
+       "nearest": [
+        {
+         "kind": "fire",
+         "dist_m": 4.6,
+         "cast": true,
+         "vis": true,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 80
+        },
+        {
+         "kind": "torch",
+         "dist_m": 11.8,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 80
+        },
+        {
+         "kind": "torch",
+         "dist_m": 14.7,
+         "cast": true,
+         "vis": true,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 80
+        },
+        {
+         "kind": "other",
+         "dist_m": 21.9,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 80
+        },
+        {
+         "kind": "other",
+         "dist_m": 26.1,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 80
+        },
+        {
+         "kind": "other",
+         "dist_m": 26.6,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 80
+        },
+        {
+         "kind": "other",
+         "dist_m": 29.7,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 80
+        },
+        {
+         "kind": "other",
+         "dist_m": 29.8,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 80
+        }
+       ],
+       "by_kind": {
+        "fire": {
+         "n": 4,
+         "casting": 1,
+         "moved": 0,
+         "recast": 0,
+         "intens": 240
+        },
+        "torch": {
+         "n": 9,
+         "casting": 5,
+         "moved": 0,
+         "recast": 0,
+         "intens": 400
+        },
+        "other": {
+         "n": 29,
+         "casting": 12,
+         "moved": 0,
+         "recast": 0,
+         "intens": 720
+        }
+       }
+      },
+      {
+       "turn": "on_clutter0",
+       "cvars": {
+        "rd.Dusk29Sun": 1,
+        "rd.Dusk29Clutter": 0,
+        "rd.TimeSpeed": 1,
+        "rd.Dusk29": 1
+       },
+       "frames": {
+        "n": 85,
+        "median_ms": 46.08,
+        "p95_ms": 55.6,
+        "max_ms": 92.17,
+        "gpu_median_ms": 44.07,
+        "gpu_p95_ms": 54.13
+       },
+       "head": {
+        "dusk29": 1.0,
+        "sun_mode": 1.0,
+        "sun_low": 30.0,
+        "sun_step": 1.0,
+        "clutter": 0.0,
+        "hour": 18.047,
+        "elev": -0.76,
+        "sun_casting": 1.0,
+        "sun_turns_s": 4.0,
+        "sun_turns": 14.0,
+        "sun_held": 0.0,
+        "force_now": 1.0,
+        "force_held": 1.0,
+        "force_changes": 0.0,
+        "clutter_static": 0.0,
+        "clutter_eligible": 115.0,
+        "clutter_wpo": 6.0,
+        "lights": 42.0,
+        "casting": 18.0,
+        "vis_casting": 7.0,
+        "moved_s": 0.0,
+        "recast_s": 0.0,
+        "intens_s": 374.0,
+        "frames_s": 22.0,
+        "frames": 85.0,
+        "secs": 4.0,
+        "in_walls": 1.0,
+        "tracking": 1.0
+       },
+       "every_frame": [],
+       "moving_unshadowed": 0,
+       "moved_or_recast": [],
+       "nearest": [
+        {
+         "kind": "fire",
+         "dist_m": 4.6,
+         "cast": true,
+         "vis": true,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 85
+        },
+        {
+         "kind": "torch",
+         "dist_m": 11.8,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 85
+        },
+        {
+         "kind": "torch",
+         "dist_m": 14.7,
+         "cast": true,
+         "vis": true,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 85
+        },
+        {
+         "kind": "other",
+         "dist_m": 21.9,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 85
+        },
+        {
+         "kind": "other",
+         "dist_m": 26.1,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 85
+        },
+        {
+         "kind": "other",
+         "dist_m": 26.6,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 85
+        },
+        {
+         "kind": "other",
+         "dist_m": 29.7,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 85
+        },
+        {
+         "kind": "other",
+         "dist_m": 29.8,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 85
+        }
+       ],
+       "by_kind": {
+        "fire": {
+         "n": 4,
+         "casting": 1,
+         "moved": 0,
+         "recast": 0,
+         "intens": 255
+        },
+        "torch": {
+         "n": 9,
+         "casting": 5,
+         "moved": 0,
+         "recast": 0,
+         "intens": 425
+        },
+        "other": {
+         "n": 29,
+         "casting": 12,
+         "moved": 0,
+         "recast": 0,
+         "intens": 765
+        }
+       }
+      },
+      {
+       "turn": "on_sunstep",
+       "cvars": {
+        "rd.Dusk29Sun": 2,
+        "rd.Dusk29Clutter": 1,
+        "rd.TimeSpeed": 1,
+        "rd.Dusk29": 1
+       },
+       "frames": {
+        "n": 77,
+        "median_ms": 51.59,
+        "p95_ms": 65.62,
+        "max_ms": 76.15,
+        "gpu_median_ms": 49.23,
+        "gpu_p95_ms": 53.38
+       },
+       "head": {
+        "dusk29": 1.0,
+        "sun_mode": 2.0,
+        "sun_low": 30.0,
+        "sun_step": 1.0,
+        "clutter": 1.0,
+        "hour": 18.047,
+        "elev": -0.71,
+        "sun_casting": 1.0,
+        "sun_turns_s": 1.0,
+        "sun_turns": 4.0,
+        "sun_held": 11.0,
+        "force_now": 0.0,
+        "force_held": 0.0,
+        "force_changes": 0.0,
+        "clutter_static": 66.0,
+        "clutter_eligible": 115.0,
+        "clutter_wpo": 6.0,
+        "lights": 42.0,
+        "casting": 18.0,
+        "vis_casting": 7.0,
+        "moved_s": 0.0,
+        "recast_s": 0.0,
+        "intens_s": 323.0,
+        "frames_s": 19.0,
+        "frames": 77.0,
+        "secs": 4.0,
+        "in_walls": 1.0,
+        "tracking": 1.0
+       },
+       "every_frame": [],
+       "moving_unshadowed": 0,
+       "moved_or_recast": [],
+       "nearest": [
+        {
+         "kind": "fire",
+         "dist_m": 4.6,
+         "cast": true,
+         "vis": true,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 77
+        },
+        {
+         "kind": "torch",
+         "dist_m": 11.8,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 77
+        },
+        {
+         "kind": "torch",
+         "dist_m": 14.7,
+         "cast": true,
+         "vis": true,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 77
+        },
+        {
+         "kind": "other",
+         "dist_m": 21.9,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 77
+        },
+        {
+         "kind": "other",
+         "dist_m": 26.1,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 77
+        },
+        {
+         "kind": "other",
+         "dist_m": 26.6,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 77
+        },
+        {
+         "kind": "other",
+         "dist_m": 29.7,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 77
+        },
+        {
+         "kind": "other",
+         "dist_m": 29.8,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 77
+        }
+       ],
+       "by_kind": {
+        "fire": {
+         "n": 4,
+         "casting": 1,
+         "moved": 0,
+         "recast": 0,
+         "intens": 231
+        },
+        "torch": {
+         "n": 9,
+         "casting": 5,
+         "moved": 0,
+         "recast": 0,
+         "intens": 385
+        },
+        "other": {
+         "n": 29,
+         "casting": 12,
+         "moved": 0,
+         "recast": 0,
+         "intens": 693
+        }
+       }
+      },
+      {
+       "turn": "off_still",
+       "cvars": {
+        "rd.Dusk29Sun": 1,
+        "rd.Dusk29Clutter": 1,
+        "rd.TimeSpeed": 0,
+        "rd.Dusk29": 0
+       },
+       "frames": {
+        "n": 76,
+        "median_ms": 52.6,
+        "p95_ms": 63.6,
+        "max_ms": 68.11,
+        "gpu_median_ms": 49.59,
+        "gpu_p95_ms": 53.12
+       },
+       "head": {
+        "dusk29": 0.0,
+        "sun_mode": 0.0,
+        "sun_low": 30.0,
+        "sun_step": 1.0,
+        "clutter": 0.0,
+        "hour": 18.0,
+        "elev": -0.0,
+        "sun_casting": 1.0,
+        "sun_turns_s": 0.0,
+        "sun_turns": 0.0,
+        "sun_held": 0.0,
+        "force_now": 0.0,
+        "force_held": 0.0,
+        "force_changes": 0.0,
+        "clutter_static": 0.0,
+        "clutter_eligible": 115.0,
+        "clutter_wpo": 6.0,
+        "lights": 42.0,
+        "casting": 18.0,
+        "vis_casting": 7.0,
+        "moved_s": 0.0,
+        "recast_s": 0.0,
+        "intens_s": 323.0,
+        "frames_s": 19.0,
+        "frames": 76.0,
+        "secs": 4.0,
+        "in_walls": 1.0,
+        "tracking": 1.0
+       },
+       "every_frame": [],
+       "moving_unshadowed": 0,
+       "moved_or_recast": [],
+       "nearest": [
+        {
+         "kind": "fire",
+         "dist_m": 4.6,
+         "cast": true,
+         "vis": true,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 76
+        },
+        {
+         "kind": "torch",
+         "dist_m": 11.8,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 76
+        },
+        {
+         "kind": "torch",
+         "dist_m": 14.7,
+         "cast": true,
+         "vis": true,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 76
+        },
+        {
+         "kind": "other",
+         "dist_m": 21.9,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 76
+        },
+        {
+         "kind": "other",
+         "dist_m": 26.1,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 76
+        },
+        {
+         "kind": "other",
+         "dist_m": 26.6,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 76
+        },
+        {
+         "kind": "other",
+         "dist_m": 29.7,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 76
+        },
+        {
+         "kind": "other",
+         "dist_m": 29.8,
+         "cast": true,
+         "vis": false,
+         "mega": true,
+         "moved": 0,
+         "recast": 0,
+         "intens": 76
+        }
+       ],
+       "by_kind": {
+        "fire": {
+         "n": 4,
+         "casting": 1,
+         "moved": 0,
+         "recast": 0,
+         "intens": 228
+        },
+        "torch": {
+         "n": 9,
+         "casting": 5,
+         "moved": 0,
+         "recast": 0,
+         "intens": 380
+        },
+        "other": {
+         "n": 29,
+         "casting": 12,
+         "moved": 0,
+         "recast": 0,
+         "intens": 684
+        }
+       }
+      }
+     ],
+     "summary": {
+      "off": {
+       "median_ms": 47.84,
+       "p95_ms": 62.38,
+       "gpu_median_ms": 46.37
+      },
+      "on": {
+       "median_ms": 50.84,
+       "p95_ms": 70.38,
+       "gpu_median_ms": 48.01
+      },
+      "on_sun0": {
+       "median_ms": 46.59,
+       "p95_ms": 65.15,
+       "gpu_median_ms": 44.26
+      },
+      "on_clutter0": {
+       "median_ms": 46.08,
+       "p95_ms": 55.6,
+       "gpu_median_ms": 44.07
+      },
+      "on_sunstep": {
+       "median_ms": 51.59,
+       "p95_ms": 65.62,
+       "gpu_median_ms": 49.23
+      },
+      "off_still": {
+       "median_ms": 52.6,
+       "p95_ms": 63.6,
+       "gpu_median_ms": 49.59
+      }
+     },
+     "on_vs_off_median": 1.063
+    }
+   },
+   "found": {
+    "rd.Dusk29": 0.0,
+    "rd.Dusk29Sun": 1.0,
+    "rd.Dusk29Clutter": 1.0,
+    "rd.Dusk29Track": 0.0,
+    "rd.TimeSpeed": 1.0,
+    "rd.SunLow31": 3.0
+   },
+   "square_dyn_res_found": 0.0,
+   "cover_waited_s": 0.0,
+   "square_dyn_res": 0.0,
+   "lights_found": {
+    "fire": 4,
+    "torch": 9,
+    "other": 28
+   },
+   "fire": [
+    -50,
+    4900,
+    180
+   ],
+   "stand": [
+    268,
+    5218
+   ],
+   "by_hour": {
+    "7": {
+     "on_vs_off_median": 1.0,
+     "off": {
+      "median_ms": 39.84,
+      "p95_ms": 45.84,
+      "gpu_median_ms": 24.18
+     },
+     "on": {
+      "median_ms": 39.85,
+      "p95_ms": 48.11,
+      "gpu_median_ms": 24.18
+     },
+     "off_still": {
+      "median_ms": 37.08,
+      "p95_ms": 50.11,
+      "gpu_median_ms": 23.09
+     }
+    },
+    "11": {
+     "on_vs_off_median": 0.962,
+     "off": {
+      "median_ms": 46.86,
+      "p95_ms": 57.12,
+      "gpu_median_ms": 25.59
+     },
+     "on": {
+      "median_ms": 45.09,
+      "p95_ms": 56.64,
+      "gpu_median_ms": 19.5
+     },
+     "off_still": {
+      "median_ms": 42.59,
+      "p95_ms": 54.62,
+      "gpu_median_ms": 19.72
+     }
+    },
+    "17": {
+     "on_vs_off_median": 1.159,
+     "off": {
+      "median_ms": 39.57,
+      "p95_ms": 43.84,
+      "gpu_median_ms": 26.72
+     },
+     "on": {
+      "median_ms": 45.86,
+      "p95_ms": 58.91,
+      "gpu_median_ms": 36.78
+     },
+     "off_still": {
+      "median_ms": 40.08,
+      "p95_ms": 44.1,
+      "gpu_median_ms": 25.08
+     }
+    },
+    "18": {
+     "on_vs_off_median": 1.063,
+     "off": {
+      "median_ms": 47.84,
+      "p95_ms": 62.38,
+      "gpu_median_ms": 46.37
+     },
+     "on": {
+      "median_ms": 50.84,
+      "p95_ms": 70.38,
+      "gpu_median_ms": 48.01
+     },
+     "off_still": {
+      "median_ms": 52.6,
+      "p95_ms": 63.6,
+      "gpu_median_ms": 49.59
+     }
+    }
+   }
+  },
+  {
+   "step": "crowd24",
+   "ok": false,
+   "counts_low_med_high": [
+    40,
+    60,
+    80
+   ],
+   "square": [
+    1650,
+    6600
+   ],
+   "points": {
+    "stall": 6,
+    "well": 2,
+    "mouth": 8,
+    "free": 140
+   },
+   "parallel_anim_update": 1,
+   "world_wait": {
+    "ok": true,
+    "s": 1.0,
+    "held": {},
+    "first": {
+     "gen_ticks": 5249,
+     "paused": 0,
+     "menu": 0,
+     "panel": 0,
+     "opening_menu": 0,
+     "cover": 0,
+     "game_s": 233.69,
+     "real_s": 237.66
+    },
+    "last": {
+     "gen_ticks": 5263,
+     "paused": 0,
+     "menu": 0,
+     "panel": 0,
+     "opening_menu": 0,
+     "cover": 0,
+     "game_s": 234.47,
+     "real_s": 238.44
+    }
+   },
+   "noon_wait": {
+    "first": {
+     "ok": true,
+     "s": 2.6,
+     "no_crowd_reasons": {}
+    },
+    "after_rebuild": {
+     "ok": true,
+     "s": 8.4,
+     "no_crowd_reasons": {}
+    }
+   },
+   "noon_settled_s": 8.4,
+   "noon": {
+    "on": 1,
+    "city": "Brokenspire",
+    "looks": 100,
+    "want": 60,
+    "count": 60,
+    "fade_in": 0,
+    "fade_out": 0,
+    "b0": 43,
+    "b1": 49,
+    "b2": 9,
+    "b3": 77,
+    "b4": 0,
+    "shadows": 10,
+    "instances": 0,
+    "capsules": 4,
+    "pass_ms": 0.208,
+    "lines": 80,
+    "refused": 77,
+    "hour": 12.0,
+    "setting": 1,
+    "faded_slots": 685,
+    "band_ms": 0.753,
+    "dormant": 0,
+    "faded_now": 0,
+    "faded_steady": 0,
+    "why": "made",
+    "steps": 206,
+    "passes": 46,
+    "add_fails": 0,
+    "filled": 1
+   },
+   "faded_slots_now": 0,
+   "faded_slots_steady": 0,
+   "noon_count": 60,
+   "off_ground": [
+    {
+     "id": 947,
+     "at": [
+      3415,
+      8285,
+      0
+     ],
+     "ground": 0,
+     "why": "a spot (10)"
+    }
+   ],
+   "off_ground_n": 1,
+   "looks_seen": 47,
+   "near_wait": {
+    "s": 1.6,
+    "steps": 23
+   },
+   "bands_state": {
+    "b0": 4,
+    "b1": 28,
+    "b2": 52,
+    "b3": 97,
+    "b4": 0,
+    "shadows": 4,
+    "instances": 4,
+    "capsules": 3,
+    "band_ms": 0.779,
+    "pass_ms": 0.067
+   },
+   "bands": {
+    "near": 3,
+    "middle": 17,
+    "far": 33,
+    "very_far": 7
+   },
+   "near_flag_ticking": 3,
+   "near_ticking_full": 3,
+   "near_detail": [
+    {
+     "id": 912,
+     "state": 3,
+     "ticking": true,
+     "interval": 0.0,
+     "unpaused": true,
+     "clip_adv": 16,
+     "clip_steps": 16,
+     "ext_rate": 1,
+     "screen": true,
+     "hidden": false,
+     "fade": 1.0,
+     "own_drawn_s": 0.07,
+     "vis_tick": 4,
+     "dist": 567
+    },
+    {
+     "id": 936,
+     "state": 0,
+     "ticking": true,
+     "interval": 0.0,
+     "unpaused": true,
+     "clip_adv": 16,
+     "clip_steps": 16,
+     "ext_rate": 1,
+     "screen": true,
+     "hidden": false,
+     "fade": 1.0,
+     "own_drawn_s": 0.07,
+     "vis_tick": 4,
+     "dist": 776
+    },
+    {
+     "id": 941,
+     "state": 3,
+     "ticking": true,
+     "interval": 0.0,
+     "unpaused": true,
+     "clip_adv": 16,
+     "clip_steps": 16,
+     "ext_rate": 1,
+     "screen": true,
+     "hidden": false,
+     "fade": 1.0,
+     "own_drawn_s": 0.07,
+     "vis_tick": 4,
+     "dist": 282
+    }
+   ],
+   "near_rate1": 3,
+   "near_throttled_control": {
+    "forced_rate": 4,
+    "waited_s": 2.1,
+    "steps": 39,
+    "near": 3,
+    "middle": 18,
+    "read": 21,
+    "full": 0,
+    "ext_rates": [
+     4
+    ],
+    "detail": [
+     {
+      "id": 871,
+      "band": 1,
+      "clip_adv": 4,
+      "clip_steps": 16,
+      "ext_rate": 4,
+      "dist": 2206
+     },
+     {
+      "id": 898,
+      "band": 1,
+      "clip_adv": 4,
+      "clip_steps": 16,
+      "ext_rate": 4,
+      "dist": 2955
+     },
+     {
+      "id": 899,
+      "band": 1,
+      "clip_adv": 4,
+      "clip_steps": 16,
+      "ext_rate": 4,
+      "dist": 2025
+     },
+     {
+      "id": 908,
+      "band": 1,
+      "clip_adv": 4,
+      "clip_steps": 16,
+      "ext_rate": 4,
+      "dist": 2796
+     },
+     {
+      "id": 911,
+      "band": 1,
+      "clip_adv": 4,
+      "clip_steps": 16,
+      "ext_rate": 4,
+      "dist": 2014
+     },
+     {
+      "id": 912,
+      "band": 0,
+      "clip_adv": 4,
+      "clip_steps": 16,
+      "ext_rate": 4,
+      "dist": 567
+     },
+     {
+      "id": 916,
+      "band": 1,
+      "clip_adv": 4,
+      "clip_steps": 16,
+      "ext_rate": 4,
+      "dist": 2678
+     },
+     {
+      "id": 922,
+      "band": 1,
+      "clip_adv": 4,
+      "clip_steps": 15,
+      "ext_rate": 4,
+      "dist": 2967
+     }
+    ]
+   },
+   "measure_tells": true,
+   "middle_slower": 17,
+   "middle_tick_off_now": 0,
+   "far_frozen": 20,
+   "far_walkers": 12,
+   "far_standing": 21,
+   "far_walkers_frozen": 0,
+   "far_standing_frozen": 20,
+   "very_far_inst_or_hidden": 7,
+   "very_far_walkers_skinned": 3,
+   "very_far_skinned": [
+    {
+     "id": 921,
+     "fade": 1.0,
+     "fade_dir": 0,
+     "poses": true,
+     "rule26": 1,
+     "anim26": true,
+     "state": 0,
+     "dist": 4500
+    },
+    {
+     "id": 923,
+     "fade": 1.0,
+     "fade_dir": 0,
+     "poses": true,
+     "rule26": 1,
+     "anim26": true,
+     "state": 0,
+     "dist": 5341
+    },
+    {
+     "id": 947,
+     "fade": 1.0,
+     "fade_dir": 0,
+     "poses": true,
+     "rule26": 1,
+     "anim26": true,
+     "state": 0,
+     "dist": 5385
+    }
+   ],
+   "very_far_instanced": 4,
+   "very_far_blocked_hidden": 0,
+   "shadow_casters": 3,
+   "shadow_off_near_band": 0,
+   "forced_lod_by_band": {
+    "0": [
+     0
+    ],
+    "1": [
+     0
+    ],
+    "2": [
+     1
+    ],
+    "3": [
+     1
+    ]
+   },
+   "far_view": {
+    "stand": [
+     -450,
+     4650
+    ],
+    "dormant": 0,
+    "very_far": 6,
+    "instanced": 6,
+    "instanced_skin_hidden": 6,
+    "hidden_not_instanced": 0,
+    "skinned_shown": 0,
+    "state_instances": 6,
+    "ism_instances": 6,
+    "isms_drawn": 6,
+    "walkers_skinned": 0
+   },
+   "far_ok": true,
+   "bands_ok": true,
+   "capsules_near6": {
+    "members_within_6m": 6,
+    "with_capsule": 6,
+    "capsules_on": 6
+   },
+   "shot_noon": true,
+   "cost_editor": {
+    "order": [
+     "off",
+     "medium",
+     "off",
+     "medium",
+     "off",
+     "medium",
+     "off",
+     "high",
+     "off",
+     "high",
+     "off"
+    ],
+    "readings": [
+     {
+      "what": "off",
+      "count": 0,
+      "ms": [
+       34.13,
+       13.08,
+       9.34,
+       19.22,
+       34.47
+      ]
+     },
+     {
+      "what": "medium",
+      "count": 42,
+      "ms": [
+       44.78,
+       57.48,
+       12.99,
+       55.64,
+       64.24
+      ]
+     },
+     {
+      "what": "off",
+      "count": 0,
+      "ms": [
+       33.3,
+       14.1,
+       10.21,
+       19.14,
+       33.67
+      ]
+     },
+     {
+      "what": "medium",
+      "count": 40,
+      "ms": [
+       43.73,
+       18.29,
+       13.27,
+       39.4,
+       43.4
+      ]
+     },
+     {
+      "what": "off",
+      "count": 0,
+      "ms": [
+       34.2,
+       14.86,
+       10.21,
+       19.54,
+       32.6
+      ]
+     },
+     {
+      "what": "medium",
+      "count": 34,
+      "ms": [
+       46.08,
+       57.4,
+       13.32,
+       55.46,
+       62.08
+      ]
+     },
+     {
+      "what": "off",
+      "count": 0,
+      "ms": [
+       33.27,
+       13.98,
+       10.21,
+       22.37,
+       33.68
+      ]
+     },
+     {
+      "what": "high",
+      "count": 48,
+      "ms": [
+       40.16,
+       15.99,
+       12.67,
+       36.8,
+       39.34
+      ]
+     },
+     {
+      "what": "off",
+      "count": 0,
+      "ms": [
+       32.93,
+       14.21,
+       10.62,
+       22.65,
+       33.37
+      ]
+     },
+     {
+      "what": "high",
+      "count": 38,
+      "ms": [
+       43.01,
+       60.06,
+       13.13,
+       58.72,
+       60.11
+      ]
+     },
+     {
+      "what": "off",
+      "count": 0,
+      "ms": [
+       33.05,
+       14.21,
+       10.5,
+       21.25,
+       33.86
+      ]
+     }
+    ],
+    "median_ms": {
+     "off": {
+      "game": 33.28,
+      "render": 14.16,
+      "rhi": 10.21,
+      "gpu": 20.39,
+      "frame": 33.67
+     },
+     "medium": {
+      "game": 44.78,
+      "render": 57.4,
+      "rhi": 13.27,
+      "gpu": 55.46,
+      "frame": 62.08
+     },
+     "high": {
+      "game": 41.58,
+      "render": 38.02,
+      "rhi": 12.9,
+      "gpu": 47.76,
+      "frame": 49.73
+     }
+    },
+    "medium_minus_off_ms": {
+     "game": 11.5,
+     "render": 43.24,
+     "rhi": 3.06,
+     "gpu": 35.07,
+     "frame": 28.41
+    },
+    "high_minus_off_ms": {
+     "game": 8.3,
+     "render": 23.86,
+     "rhi": 2.69,
+     "gpu": 27.37,
+     "frame": 16.06
+    },
+    "gpu_read": true,
+    "note": "recorded only in the editor; the 3 ms GPU bar is judged in the package (perf_mistward.ps1, -RDCrowd=0..2) in PR 12"
+   },
+   "settings": {
+    "low": {
+     "want": 40,
+     "count": 40,
+     "settled": true
+    },
+    "high": {
+     "want": 80,
+     "count": 54,
+     "settled": false
+    },
+    "medium": {
+     "want": 60,
+     "count": 60,
+     "settled": true
+    }
+   },
+   "dusk": {
+    "want": 30,
+    "counts": [
+     60,
+     60,
+     59,
+     58,
+     57,
+     56,
+     55,
+     54,
+     53,
+     52,
+     51,
+     50,
+     49
+    ],
+    "drops": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "largest_drop": 1,
+    "fades_between_0_1_seen": 71
+   },
+   "shot_dusk": true,
+   "night_count": 0,
+   "morning": {
+    "want": 15,
+    "count": 15,
+    "new": 15,
+    "came_at_a_mouth": 15,
+    "fade_in_seen": 83
+   },
+   "containers": {
+    "off": 620,
+    "on": 620,
+    "same": true
+   }
+  }
+ ],
+ "windows_hidden": "claude_ue5 - Unreal Editor, Message Log",
+ "square_dyn_res_found": 1,
+ "shots": [
+  "bs_p31p_dusk29_07_off.png",
+  "bs_p31p_dusk29_07_on.png",
+  "bs_p31p_dusk29_11_on.png",
+  "bs_p31p_dusk29_11_off.png",
+  "bs_p31p_dusk29_17_off.png",
+  "bs_p31p_dusk29_17_on.png",
+  "bs_p31p_dusk29_18_on.png",
+  "bs_p31p_dusk29_18_off.png",
+  "bs_p31p_crowd24_noon.png",
+  "bs_p31p_crowd24_dusk.png"
+ ],
+ "error": null,
+ "saves_put_back": 1,
+ "windows_shown_again": 2
+}

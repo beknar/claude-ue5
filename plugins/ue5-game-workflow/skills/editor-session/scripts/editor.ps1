@@ -30,9 +30,10 @@ public class RDZen { [DllImport("user32.dll")] public static extern IntPtr FindW
 [DllImport("user32.dll")] public static extern IntPtr FindWindowEx(IntPtr p, IntPtr a, string c, string t);
 [DllImport("user32.dll")] public static extern IntPtr SendMessage(IntPtr h, uint m, IntPtr w, IntPtr l); }
 "@ -ErrorAction SilentlyContinue
-    $w = [RDZen]::FindWindow($null, "Wait for ZenServer?")
+    $w = [RDZen]::FindWindow([NullString]::Value, "Wait for ZenServer?")          # ($null is handed over as "", which no window class is: the dialog was never found)
     if ($w -eq [IntPtr]::Zero) { return $false }
     $b = [RDZen]::FindWindowEx($w, [IntPtr]::Zero, "Button", $Answer)
+    if ($b -eq [IntPtr]::Zero) { $b = [RDZen]::FindWindowEx($w, [IntPtr]::Zero, "Button", "&" + $Answer) }
     if ($b -eq [IntPtr]::Zero) { return $false }
     [void][RDZen]::SendMessage($b, 0x00F5, [IntPtr]::Zero, [IntPtr]::Zero)
     return $true

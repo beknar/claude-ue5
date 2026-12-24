@@ -1,0 +1,255 @@
+perf|info|3840x2160|NVIDIA GeForce RTX 3060|2026-12-23 14:00|-1|0|brokenspire|res0 view3 aa3 shadow3 gi3 refl3 pp3 tex3 fx3 foliage3 shading3 upscaler 0,1,0,0.0,4,TSR, the engine's own
+perf25|run|build=Development|crowd=1|hide=none|profilegpu=1|trace=0|cores=12|quality27=1
+place|biome|grasslands|12|301640|33530|1350|45.0
+perf|biome|grasslands|12|28.9|37.3|38.4|11.94|34.65|9.74|33.02|433|3016|335|grasslands|0
+q27|biome|grasslands|12|1|0|none|3|3|3
+q27change|biome|grasslands|12|1|13.73|down|city Brokenspire [shadow+refl+gi]|3 3 3|2 2 2|124.71|1|0.0|0.0|59.7|35.2|9|1|0
+q27change|biome|grasslands|12|2|23.75|up|left [shadow+refl+gi]|2 2 2|3 3 3|59.71|1|7708.4|7708.4|625.0|72.5|42|1|0
+dusk29|biome|grasslands|12|0|0|0|62.0|1|433|108|0|0/0
+cpu25|biome|grasslands|12|frames|433.000
+cpu25|biome|grasslands|12|seconds|15.008
+cpu25|biome|grasslands|12|game_ms|11.943
+cpu25|biome|grasslands|12|render_ms|34.650
+cpu25|biome|grasslands|12|rhi_ms|9.740
+cpu25|biome|grasslands|12|gpu_ms|33.024
+cpu25|biome|grasslands|12|game_crit_ms|13.033
+cpu25|biome|grasslands|12|render_crit_ms|34.650
+cpu25|biome|grasslands|12|thread_game|27.381
+cpu25|biome|grasslands|12|thread_render|27.901
+cpu25|biome|grasslands|12|thread_rhi|69.232
+cpu25|biome|grasslands|12|workers_n|16.000
+cpu25|biome|grasslands|12|workers_busy|16.059
+cpu25|biome|grasslands|12|workers_max|36.126
+cpu25|biome|grasslands|12|workers_cores|2.569
+cpu25|biome|grasslands|12|other_cores|0.025
+cpu25|biome|grasslands|12|process_cores|6.059
+cpu25|biome|grasslands|12|game_share|4.519
+cpu25|biome|grasslands|12|cores|12.000
+cpu25|biome|grasslands|12|thread:Foreground Worker #1|36.126
+cpu25|biome|grasslands|12|thread:RHISubmissionThread|33.627
+cpu25|biome|grasslands|12|thread:Foreground Worker #0|32.482
+cpu25|biome|grasslands|12|thread:RenderThread 0|27.901
+cpu25|biome|grasslands|12|thread:GameThread|27.381
+cpu25|biome|grasslands|12|thread:RHIThread|26.235
+cpu25|biome|grasslands|12|thread:Background Worker #1|24.257
+cpu25|biome|grasslands|12|thread:Background Worker #6|23.112
+cpu25|biome|grasslands|12|thread:Background Worker #0|22.071
+cpu25|biome|grasslands|12|thread:Background Worker #4|21.863
+cpu25|biome|grasslands|12|thread:Background Worker #3|21.655
+cpu25|biome|grasslands|12|thread:Background Worker #7|21.134
+cpu25|biome|grasslands|12|core_load|70,66,59,58,71,69,79,79,51,52,81,84
+cpu25|biome|grasslands|12|core_mean|68.280
+cpu25|biome|grasslands|12|core_min|51.405
+cpu25|biome|grasslands|12|core_max|84.391
+cpu25|biome|grasslands|12|core_sd|10.944
+cpu25|biome|grasslands|12|sys:gen.tick|0.435
+cpu25|biome|grasslands|12|sys:gen.tick:calls|1.000
+cpu25|biome|grasslands|12|sys:town.tick|0.154
+cpu25|biome|grasslands|12|sys:town.tick:calls|1.000
+cpu25|biome|grasslands|12|sys:crowd.step|0.000
+cpu25|biome|grasslands|12|sys:crowd.step:calls|0.000
+cpu25|biome|grasslands|12|sys:crowd.pass|0.000
+cpu25|biome|grasslands|12|sys:crowd.pass:calls|0.000
+cpu25|biome|grasslands|12|sys:crowd.band|0.000
+cpu25|biome|grasslands|12|sys:crowd.band:calls|0.000
+cpu25|biome|grasslands|12|sys:square.gen|0.000
+cpu25|biome|grasslands|12|sys:square.gen:calls|1.000
+cpu25|biome|grasslands|12|sys:square.actor|0.000
+cpu25|biome|grasslands|12|sys:square.actor:calls|0.000
+cpu25|biome|grasslands|12|sys:square.life|0.001
+cpu25|biome|grasslands|12|sys:square.life:calls|1.000
+cpu25|biome|grasslands|12|sys:townsfolk|1.150
+cpu25|biome|grasslands|12|sys:townsfolk:calls|56.000
+cpu25|biome|grasslands|12|sys:traffic|0.000
+cpu25|biome|grasslands|12|sys:traffic:calls|0.000
+cpu25|biome|grasslands|12|sys:heaven.cars|0.000
+cpu25|biome|grasslands|12|sys:heaven.cars:calls|0.000
+cpu25|biome|grasslands|12|sys:wander|0.000
+cpu25|biome|grasslands|12|sys:wander:calls|0.000
+gpu25|biome|grasslands|12|frame|33.024
+gpu25|biome|grasslands|12|drawcalls|1132.115
+gpu25|biome|grasslands|12|primitives|3289424.836
+gpu25|biome|grasslands|12|skel_total|280.000
+gpu25|biome|grasslands|12|skel_drawn|34.733
+gpu25|biome|grasslands|12|skel_ticking|117.800
+gpu25|biome|grasslands|12|captures|5
+gpu25|biome|grasslands|12|upscaler|8.147
+gpu25|biome|grasslands|12|hair_skin|0.000
+gpu25|biome|grasslands|12|skinning|0.499
+gpu25|biome|grasslands|12|shadows|6.012
+gpu25|biome|grasslands|12|lumen|17.721
+gpu25|biome|grasslands|12|translucency|0.507
+gpu25|biome|grasslands|12|base_nanite|6.158
+gpu25|biome|grasslands|12|lights|0.899
+gpu25|biome|grasslands|12|fog_sky|4.648
+gpu25|biome|grasslands|12|post|1.578
+gpu25|biome|grasslands|12|raytracing|1.259
+gpu25|biome|grasslands|12|other|1.949
+gpu25|biome|grasslands|12|total_graphics|31.435
+gpu25|biome|grasslands|12|total_compute|17.940
+gpu25raw|biome|grasslands|12|Graphics:Frame #|31.434
+gpu25raw|biome|grasslands|12|Graphics:Frame #/SceneRender - ViewFamilies|31.275
+gpu25raw|biome|grasslands|12|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies|30.509
+gpu25raw|biome|grasslands|12|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene|29.956
+gpu25raw|biome|grasslands|12|Compute:Frame #|17.939
+gpu25raw|biome|grasslands|12|Compute:Frame #/SceneRender - ViewFamilies|17.938
+gpu25raw|biome|grasslands|12|Compute:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies|17.932
+gpu25raw|biome|grasslands|12|Compute:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene|17.929
+gpu25raw|biome|grasslands|12|Compute:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/DiffuseIndirectAndAO|12.221
+gpu25raw|biome|grasslands|12|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/PostProcessing|8.442
+gpu25raw|biome|grasslands|12|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/PostProcessing/TemporalSuperResolution(sg.AntiAliasingQuality=#) #x# -> #x#|6.866
+gpu25raw|biome|grasslands|12|Compute:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/DiffuseIndirectAndAO/LumenScreenProbeGather|6.697
+gpu25raw|biome|grasslands|12|Compute:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/DiffuseIndirectAndAO/TranslucencyVolumeLighting|5.524
+gpu25raw|biome|grasslands|12|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/VolumetricCloud|4.278
+gpu25raw|biome|grasslands|12|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/VolumetricCloud/CloudView (CS) #x#|4.278
+gpu25raw|biome|grasslands|12|Compute:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/LumenSceneLighting|4.191
+gpu25raw|biome|grasslands|12|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/ShadowDepths|4.003
+gpu25raw|biome|grasslands|12|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/BasePass|3.888
+gpu25raw|biome|grasslands|12|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/RenderDeferredLighting|3.205
+gpu25raw|biome|grasslands|12|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/BasePass/BasePassParallel|3.115
+gpu25raw|biome|grasslands|12|Compute:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/LumenSceneLighting/Radiosity|2.266
+gpu25raw|biome|grasslands|12|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/RenderDeferredLighting/Lights|2.007
+gpu25raw|biome|grasslands|12|Compute:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/LumenSceneLighting/DirectLighting|1.862
+gpu25raw|biome|grasslands|12|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/ShadowDepths/RenderVirtualShadowMaps(Nanite)|1.829
+gpu25raw|biome|grasslands|12|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/ShadowDepths/RenderVirtualShadowMaps(Non-Nanite)|1.671
+gpu25raw|biome|grasslands|12|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/Nanite::VisBuffer|1.356
+gpu25raw|biome|grasslands|12|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/Nanite::VisBuffer/Nanite::DrawGeometry|1.319
+gpu25raw|biome|grasslands|12|Compute:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/PostProcessing|1.202
+gpu25raw|biome|grasslands|12|Compute:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/PostProcessing/TemporalSuperResolution(sg.AntiAliasingQuality=#) #x# -> #x#|1.201
+gpu25raw|biome|grasslands|12|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/RenderDeferredLighting/DiffuseIndirectAndAO|0.930
+gpu25raw|biome|grasslands|12|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/RayTracingDynamicGeometry|0.845
+gpu25raw|biome|grasslands|12|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/RayTracingDynamicGeometry/RayTracingDynamicUpdateBuild|0.820
+gpu25raw|biome|grasslands|12|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/BasePass/NaniteBasePass|0.756
+gpu25raw|biome|grasslands|12|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/RenderVelocities(Opaque)|0.497
+gpu25raw|biome|grasslands|12|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/RenderVelocities(Opaque)/VelocityParallel|0.489
+gpu25raw|biome|grasslands|12|Graphics:Frame #/SceneRender - ViewFamilies/GPUSkinCache|0.482
+gpu25raw|biome|grasslands|12|Graphics:Frame #/SceneRender - ViewFamilies/GPUSkinCache/GPUSkinCache_UpdateSkinningBatches|0.476
+gpu25raw|biome|grasslands|12|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/PostProcessing/Bloom|0.470
+gpu25raw|biome|grasslands|12|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/ShadowDepths/FVirtualShadowMapArray::BuildPageAllocation|0.460
+gpu25raw|biome|grasslands|12|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/StochasticLighting|0.435
+place|biome|meadows|12|250600|189700|540|45.0
+perf|biome|meadows|12|30.2|35.4|36.5|9.02|33.07|7.81|31.58|454|2506|1897|grasslands|0
+q27|biome|meadows|12|1|0|none|3|3|3
+dusk29|biome|meadows|12|0|0|0|62.0|1|454|113|0|0/0
+cpu25|biome|meadows|12|frames|454.000
+cpu25|biome|meadows|12|seconds|15.017
+cpu25|biome|meadows|12|game_ms|9.020
+cpu25|biome|meadows|12|render_ms|33.071
+cpu25|biome|meadows|12|rhi_ms|7.813
+cpu25|biome|meadows|12|gpu_ms|31.577
+cpu25|biome|meadows|12|game_crit_ms|9.314
+cpu25|biome|meadows|12|render_crit_ms|33.071
+cpu25|biome|meadows|12|thread_game|23.307
+cpu25|biome|meadows|12|thread_render|26.220
+cpu25|biome|meadows|12|thread_rhi|55.458
+cpu25|biome|meadows|12|workers_n|16.000
+cpu25|biome|meadows|12|workers_busy|13.130
+cpu25|biome|meadows|12|workers_max|30.903
+cpu25|biome|meadows|12|workers_cores|2.101
+cpu25|biome|meadows|12|other_cores|0.019
+cpu25|biome|meadows|12|process_cores|3.252
+cpu25|biome|meadows|12|game_share|7.168
+cpu25|biome|meadows|12|cores|12.000
+cpu25|biome|meadows|12|thread:Foreground Worker #0|30.903
+cpu25|biome|meadows|12|thread:Foreground Worker #1|29.862
+cpu25|biome|meadows|12|thread:RenderThread 0|26.220
+cpu25|biome|meadows|12|thread:RHISubmissionThread|24.972
+cpu25|biome|meadows|12|thread:RHIThread|24.139
+cpu25|biome|meadows|12|thread:GameThread|23.307
+cpu25|biome|meadows|12|thread:Background Worker #1|19.145
+cpu25|biome|meadows|12|thread:Background Worker #6|19.041
+cpu25|biome|meadows|12|thread:Background Worker #2|17.376
+cpu25|biome|meadows|12|thread:Background Worker #0|17.376
+cpu25|biome|meadows|12|thread:Background Worker #5|17.168
+cpu25|biome|meadows|12|thread:Background Worker #7|16.856
+cpu25|biome|meadows|12|core_load|40,28,32,31,39,36,46,44,30,32,55,54
+cpu25|biome|meadows|12|core_mean|39.077
+cpu25|biome|meadows|12|core_min|27.651
+cpu25|biome|meadows|12|core_max|55.405
+cpu25|biome|meadows|12|core_sd|8.884
+cpu25|biome|meadows|12|sys:gen.tick|0.386
+cpu25|biome|meadows|12|sys:gen.tick:calls|1.000
+cpu25|biome|meadows|12|sys:town.tick|0.137
+cpu25|biome|meadows|12|sys:town.tick:calls|1.000
+cpu25|biome|meadows|12|sys:crowd.step|0.000
+cpu25|biome|meadows|12|sys:crowd.step:calls|0.000
+cpu25|biome|meadows|12|sys:crowd.pass|0.000
+cpu25|biome|meadows|12|sys:crowd.pass:calls|0.000
+cpu25|biome|meadows|12|sys:crowd.band|0.000
+cpu25|biome|meadows|12|sys:crowd.band:calls|0.000
+cpu25|biome|meadows|12|sys:square.gen|0.000
+cpu25|biome|meadows|12|sys:square.gen:calls|1.000
+cpu25|biome|meadows|12|sys:square.actor|0.000
+cpu25|biome|meadows|12|sys:square.actor:calls|0.000
+cpu25|biome|meadows|12|sys:square.life|0.001
+cpu25|biome|meadows|12|sys:square.life:calls|1.000
+cpu25|biome|meadows|12|sys:townsfolk|0.601
+cpu25|biome|meadows|12|sys:townsfolk:calls|31.000
+cpu25|biome|meadows|12|sys:traffic|0.000
+cpu25|biome|meadows|12|sys:traffic:calls|0.000
+cpu25|biome|meadows|12|sys:heaven.cars|0.000
+cpu25|biome|meadows|12|sys:heaven.cars:calls|0.000
+cpu25|biome|meadows|12|sys:wander|0.000
+cpu25|biome|meadows|12|sys:wander:calls|0.000
+gpu25|biome|meadows|12|frame|31.577
+gpu25|biome|meadows|12|drawcalls|939.742
+gpu25|biome|meadows|12|primitives|1960890.661
+gpu25|biome|meadows|12|skel_total|266.000
+gpu25|biome|meadows|12|skel_drawn|23.133
+gpu25|biome|meadows|12|skel_ticking|105.667
+gpu25|biome|meadows|12|captures|5
+gpu25|biome|meadows|12|upscaler|8.058
+gpu25|biome|meadows|12|hair_skin|0.264
+gpu25|biome|meadows|12|skinning|0.371
+gpu25|biome|meadows|12|shadows|6.009
+gpu25|biome|meadows|12|lumen|14.801
+gpu25|biome|meadows|12|translucency|0.254
+gpu25|biome|meadows|12|base_nanite|4.686
+gpu25|biome|meadows|12|lights|0.892
+gpu25|biome|meadows|12|fog_sky|4.878
+gpu25|biome|meadows|12|post|1.651
+gpu25|biome|meadows|12|raytracing|0.791
+gpu25|biome|meadows|12|other|1.794
+gpu25|biome|meadows|12|total_graphics|29.685
+gpu25|biome|meadows|12|total_compute|14.765
+gpu25raw|biome|meadows|12|Graphics:Frame #|29.683
+gpu25raw|biome|meadows|12|Graphics:Frame #/SceneRender - ViewFamilies|29.537
+gpu25raw|biome|meadows|12|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies|28.965
+gpu25raw|biome|meadows|12|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene|28.458
+gpu25raw|biome|meadows|12|Compute:Frame #|14.763
+gpu25raw|biome|meadows|12|Compute:Frame #/SceneRender - ViewFamilies|14.763
+gpu25raw|biome|meadows|12|Compute:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies|14.756
+gpu25raw|biome|meadows|12|Compute:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene|14.754
+gpu25raw|biome|meadows|12|Compute:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/DiffuseIndirectAndAO|9.963
+gpu25raw|biome|meadows|12|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/PostProcessing|8.460
+gpu25raw|biome|meadows|12|Compute:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/DiffuseIndirectAndAO/LumenScreenProbeGather|7.344
+gpu25raw|biome|meadows|12|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/PostProcessing/TemporalSuperResolution(sg.AntiAliasingQuality=#) #x# -> #x#|6.810
+gpu25raw|biome|meadows|12|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/ShadowDepths|4.487
+gpu25raw|biome|meadows|12|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/VolumetricCloud|4.402
+gpu25raw|biome|meadows|12|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/VolumetricCloud/CloudView (CS) #x#|4.402
+gpu25raw|biome|meadows|12|Compute:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/LumenSceneLighting|3.297
+gpu25raw|biome|meadows|12|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/RenderDeferredLighting|3.117
+gpu25raw|biome|meadows|12|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/BasePass|3.031
+gpu25raw|biome|meadows|12|Compute:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/DiffuseIndirectAndAO/TranslucencyVolumeLighting|2.619
+gpu25raw|biome|meadows|12|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/BasePass/BasePassParallel|2.412
+gpu25raw|biome|meadows|12|Compute:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/LumenSceneLighting/Radiosity|2.134
+gpu25raw|biome|meadows|12|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/ShadowDepths/RenderVirtualShadowMaps(Non-Nanite)|1.936
+gpu25raw|biome|meadows|12|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/ShadowDepths/RenderVirtualShadowMaps(Nanite)|1.785
+gpu25raw|biome|meadows|12|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/RenderDeferredLighting/Lights|1.593
+gpu25raw|biome|meadows|12|Compute:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/PostProcessing|1.177
+gpu25raw|biome|meadows|12|Compute:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/PostProcessing/TemporalSuperResolution(sg.AntiAliasingQuality=#) #x# -> #x#|1.176
+gpu25raw|biome|meadows|12|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/RenderDeferredLighting/DiffuseIndirectAndAO|1.061
+gpu25raw|biome|meadows|12|Compute:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/LumenSceneLighting/DirectLighting|1.052
+gpu25raw|biome|meadows|12|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/Nanite::VisBuffer|0.933
+gpu25raw|biome|meadows|12|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/Nanite::VisBuffer/Nanite::DrawGeometry|0.893
+gpu25raw|biome|meadows|12|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/BasePass/NaniteBasePass|0.604
+gpu25raw|biome|meadows|12|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/ShadowDepths/FVirtualShadowMapArray::BuildPageAllocation|0.549
+gpu25raw|biome|meadows|12|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/PostProcessing/Bloom|0.472
+gpu25raw|biome|meadows|12|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/RayTracingDynamicGeometry|0.445
+gpu25raw|biome|meadows|12|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/StochasticLighting|0.437
+gpu25raw|biome|meadows|12|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/StochasticLighting/TileClassificationMark|0.434
+gpu25raw|biome|meadows|12|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/LumenSceneUpdate: # card captures #.#M texels|0.420
+gpu25raw|biome|meadows|12|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/RayTracingDynamicGeometry/RayTracingDynamicUpdateBuild|0.407
+gpu25raw|biome|meadows|12|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/PostProcessing/Tonemap #x# (PS GammaOnly=#)|0.372
+gpu25raw|biome|meadows|12|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/PostProcessing/MotionBlur|0.363
+perf|done

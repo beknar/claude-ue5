@@ -1,0 +1,505 @@
+cvars30|rd.ThatchFar27|0|0|1
+perf|info|3840x2160|NVIDIA GeForce RTX 3060|2026-12-23 13:52|-1|33|brokenspire|res0 view3 aa3 shadow3 gi3 refl3 pp3 tex3 fx3 foliage3 shading3 upscaler 5,1,1,33.3,4,DLSS Ultra Performance (draws 33 %)
+perf25|run|build=Development|crowd=1|hide=none|profilegpu=1|trace=0|cores=12|quality27=1
+place|square|Brokenspire|12|1449|-7340|85|90.0
+perf|square|Brokenspire|12|35.1|32.8|36.2|21.65|28.01|14.28|26.90|528|15|-73|farms|0
+q27|square|Brokenspire|12|1|1|city Brokenspire|2|2|2
+q27change|square|Brokenspire|12|1|11.93|down|city Brokenspire [shadow+refl+gi]|3 3 3|2 2 2|149.50|1|11243.6|11243.6|363.5|64.8|32|1|0
+dusk29|square|Brokenspire|12|0|0|0|62.0|1|528|116|0|0/114
+cpu25|square|Brokenspire|12|frames|528.000
+cpu25|square|Brokenspire|12|seconds|15.026
+cpu25|square|Brokenspire|12|game_ms|21.647
+cpu25|square|Brokenspire|12|render_ms|28.006
+cpu25|square|Brokenspire|12|rhi_ms|14.284
+cpu25|square|Brokenspire|12|gpu_ms|26.900
+cpu25|square|Brokenspire|12|game_crit_ms|23.593
+cpu25|square|Brokenspire|12|render_crit_ms|28.006
+cpu25|square|Brokenspire|12|thread_game|59.064
+cpu25|square|Brokenspire|12|thread_render|52.097
+cpu25|square|Brokenspire|12|thread_rhi|107.521
+cpu25|square|Brokenspire|12|workers_n|16.000
+cpu25|square|Brokenspire|12|workers_busy|33.769
+cpu25|square|Brokenspire|12|workers_max|63.847
+cpu25|square|Brokenspire|12|workers_cores|5.403
+cpu25|square|Brokenspire|12|other_cores|0.062
+cpu25|square|Brokenspire|12|process_cores|9.727
+cpu25|square|Brokenspire|12|game_share|6.072
+cpu25|square|Brokenspire|12|cores|12.000
+cpu25|square|Brokenspire|12|thread:Foreground Worker #0|63.847
+cpu25|square|Brokenspire|12|thread:Foreground Worker #1|63.535
+cpu25|square|Brokenspire|12|thread:GameThread|59.064
+cpu25|square|Brokenspire|12|thread:Background Worker #1|57.296
+cpu25|square|Brokenspire|12|thread:Background Worker #7|53.968
+cpu25|square|Brokenspire|12|thread:RenderThread 0|52.097
+cpu25|square|Brokenspire|12|thread:RHIThread|51.993
+cpu25|square|Brokenspire|12|thread:Background Worker #4|50.641
+cpu25|square|Brokenspire|12|thread:Background Worker #3|50.017
+cpu25|square|Brokenspire|12|thread:Background Worker #2|47.417
+cpu25|square|Brokenspire|12|thread:RHISubmissionThread|45.545
+cpu25|square|Brokenspire|12|thread:Background Worker #6|45.130
+cpu25|square|Brokenspire|12|core_load|96,96,89,90,93,93,93,94,89,92,95,96
+cpu25|square|Brokenspire|12|core_mean|92.897
+cpu25|square|Brokenspire|12|core_min|88.565
+cpu25|square|Brokenspire|12|core_max|96.362
+cpu25|square|Brokenspire|12|core_sd|2.583
+cpu25|square|Brokenspire|12|sys:gen.tick|2.062
+cpu25|square|Brokenspire|12|sys:gen.tick:calls|1.000
+cpu25|square|Brokenspire|12|sys:town.tick|0.339
+cpu25|square|Brokenspire|12|sys:town.tick:calls|1.000
+cpu25|square|Brokenspire|12|sys:crowd.step|0.907
+cpu25|square|Brokenspire|12|sys:crowd.step:calls|1.000
+cpu25|square|Brokenspire|12|sys:crowd.pass|0.170
+cpu25|square|Brokenspire|12|sys:crowd.pass:calls|0.129
+cpu25|square|Brokenspire|12|sys:crowd.band|0.062
+cpu25|square|Brokenspire|12|sys:crowd.band:calls|0.110
+cpu25|square|Brokenspire|12|sys:square.gen|0.001
+cpu25|square|Brokenspire|12|sys:square.gen:calls|1.000
+cpu25|square|Brokenspire|12|sys:square.actor|0.093
+cpu25|square|Brokenspire|12|sys:square.actor:calls|1.000
+cpu25|square|Brokenspire|12|sys:square.life|0.109
+cpu25|square|Brokenspire|12|sys:square.life:calls|1.000
+cpu25|square|Brokenspire|12|sys:townsfolk|0.325
+cpu25|square|Brokenspire|12|sys:townsfolk:calls|23.163
+cpu25|square|Brokenspire|12|sys:traffic|0.000
+cpu25|square|Brokenspire|12|sys:traffic:calls|0.000
+cpu25|square|Brokenspire|12|sys:heaven.cars|0.000
+cpu25|square|Brokenspire|12|sys:heaven.cars:calls|0.000
+cpu25|square|Brokenspire|12|sys:wander|0.250
+cpu25|square|Brokenspire|12|sys:wander:calls|1.000
+gpu25|square|Brokenspire|12|frame|26.900
+gpu25|square|Brokenspire|12|drawcalls|1580.367
+gpu25|square|Brokenspire|12|primitives|5727620.678
+gpu25|square|Brokenspire|12|skel_total|726.933
+gpu25|square|Brokenspire|12|skel_drawn|77.333
+gpu25|square|Brokenspire|12|skel_ticking|338.267
+gpu25|square|Brokenspire|12|captures|5
+gpu25|square|Brokenspire|12|upscaler|6.813
+gpu25|square|Brokenspire|12|hair_skin|0.184
+gpu25|square|Brokenspire|12|skinning|0.884
+gpu25|square|Brokenspire|12|shadows|4.211
+gpu25|square|Brokenspire|12|lumen|4.328
+gpu25|square|Brokenspire|12|translucency|0.137
+gpu25|square|Brokenspire|12|base_nanite|5.602
+gpu25|square|Brokenspire|12|lights|1.673
+gpu25|square|Brokenspire|12|fog_sky|1.464
+gpu25|square|Brokenspire|12|post|1.889
+gpu25|square|Brokenspire|12|raytracing|1.513
+gpu25|square|Brokenspire|12|other|2.241
+gpu25|square|Brokenspire|12|total_graphics|27.200
+gpu25|square|Brokenspire|12|total_compute|3.739
+gpu25raw|square|Brokenspire|12|Graphics:Frame #|27.189
+gpu25raw|square|Brokenspire|12|Graphics:Frame #/SceneRender - ViewFamilies|27.079
+gpu25raw|square|Brokenspire|12|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies|25.626
+gpu25raw|square|Brokenspire|12|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene|25.107
+gpu25raw|square|Brokenspire|12|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/PostProcessing|8.702
+gpu25raw|square|Brokenspire|12|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/PostProcessing/ThirdParty FDLSSSceneViewFamilyUpscaler #x# -> #x#|6.813
+gpu25raw|square|Brokenspire|12|Compute:Frame #|3.736
+gpu25raw|square|Brokenspire|12|Compute:Frame #/SceneRender - ViewFamilies|3.735
+gpu25raw|square|Brokenspire|12|Compute:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies|3.726
+gpu25raw|square|Brokenspire|12|Compute:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene|3.721
+gpu25raw|square|Brokenspire|12|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/ShadowDepths|3.456
+gpu25raw|square|Brokenspire|12|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/RenderDeferredLighting|2.653
+gpu25raw|square|Brokenspire|12|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/Nanite::VisBuffer|2.404
+gpu25raw|square|Brokenspire|12|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/Nanite::VisBuffer/Nanite::DrawGeometry|2.387
+gpu25raw|square|Brokenspire|12|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/ShadowDepths/RenderVirtualShadowMaps(Nanite)|2.274
+gpu25raw|square|Brokenspire|12|Compute:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/DiffuseIndirectAndAO|2.142
+gpu25raw|square|Brokenspire|12|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/BasePass|2.017
+gpu25raw|square|Brokenspire|12|Compute:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/DiffuseIndirectAndAO/LumenScreenProbeGather|1.933
+gpu25raw|square|Brokenspire|12|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/BasePass/BasePassParallel|1.457
+gpu25raw|square|Brokenspire|12|Compute:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/LumenSceneLighting|1.403
+gpu25raw|square|Brokenspire|12|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/RenderDeferredLighting/MegaLights|1.150
+gpu25raw|square|Brokenspire|12|Compute:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/LumenSceneLighting/DirectLighting|1.120
+gpu25raw|square|Brokenspire|12|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/VolumetricCloud|1.037
+gpu25raw|square|Brokenspire|12|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/VolumetricCloud/CloudView (CS) #x#|1.037
+gpu25raw|square|Brokenspire|12|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/ShadowDepths/RenderVirtualShadowMaps(Non-Nanite)|0.982
+gpu25raw|square|Brokenspire|12|Graphics:Frame #/SceneRender - ViewFamilies/GPUSkinCache|0.869
+gpu25raw|square|Brokenspire|12|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/RayTracingScene|0.860
+gpu25raw|square|Brokenspire|12|Graphics:Frame #/SceneRender - ViewFamilies/GPUSkinCache/GPUSkinCache_UpdateSkinningBatches|0.846
+gpu25raw|square|Brokenspire|12|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/RayTracingScene/RayTracingBuildScene|0.795
+gpu25raw|square|Brokenspire|12|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/RenderVelocities(Opaque)|0.734
+gpu25raw|square|Brokenspire|12|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/RenderVelocities(Opaque)/VelocityParallel|0.728
+gpu25raw|square|Brokenspire|12|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/RenderDeferredLighting/Lights|0.689
+gpu25raw|square|Brokenspire|12|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/RayTracingDynamicGeometry|0.611
+gpu25raw|square|Brokenspire|12|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/RayTracingDynamicGeometry/RayTracingDynamicUpdateBuild|0.583
+gpu25raw|square|Brokenspire|12|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/BasePass/NaniteBasePass|0.545
+gpu25raw|square|Brokenspire|12|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/PostProcessing/MotionBlur|0.518
+gpu25raw|square|Brokenspire|12|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/PostProcessing/Bloom|0.490
+gpu25raw|square|Brokenspire|12|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/RenderDeferredLighting/DiffuseIndirectAndAO|0.414
+gpu25raw|square|Brokenspire|12|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/PostProcessing/Tonemap #x# (PS GammaOnly=#)|0.409
+gpu25raw|square|Brokenspire|12|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/LumenSceneUpdate: # card captures #.#M texels|0.292
+place|square|Brokenspire|0|1365|-8019|85|90.0
+perf|square|Brokenspire|0|40.6|27.3|29.4|14.36|24.62|10.26|23.20|610|14|-81|farms|0
+q27|square|Brokenspire|0|1|1|city Brokenspire|2|2|2
+dusk29|square|Brokenspire|0|0|0|0|-10.0|0|610|112|0|0/114
+cpu25|square|Brokenspire|0|frames|610.000
+cpu25|square|Brokenspire|0|seconds|15.022
+cpu25|square|Brokenspire|0|game_ms|14.357
+cpu25|square|Brokenspire|0|render_ms|24.620
+cpu25|square|Brokenspire|0|rhi_ms|10.259
+cpu25|square|Brokenspire|0|gpu_ms|23.197
+cpu25|square|Brokenspire|0|game_crit_ms|15.944
+cpu25|square|Brokenspire|0|render_crit_ms|24.620
+cpu25|square|Brokenspire|0|thread_game|43.373
+cpu25|square|Brokenspire|0|thread_render|36.820
+cpu25|square|Brokenspire|0|thread_rhi|81.961
+cpu25|square|Brokenspire|0|workers_n|16.000
+cpu25|square|Brokenspire|0|workers_busy|30.059
+cpu25|square|Brokenspire|0|workers_max|55.438
+cpu25|square|Brokenspire|0|workers_cores|4.809
+cpu25|square|Brokenspire|0|other_cores|0.038
+cpu25|square|Brokenspire|0|process_cores|6.675
+cpu25|square|Brokenspire|0|game_share|6.497
+cpu25|square|Brokenspire|0|cores|12.000
+cpu25|square|Brokenspire|0|thread:Foreground Worker #0|55.438
+cpu25|square|Brokenspire|0|thread:Foreground Worker #1|55.126
+cpu25|square|Brokenspire|0|thread:Background Worker #1|45.453
+cpu25|square|Brokenspire|0|thread:Background Worker #7|43.789
+cpu25|square|Brokenspire|0|thread:GameThread|43.373
+cpu25|square|Brokenspire|0|thread:Background Worker #3|42.541
+cpu25|square|Brokenspire|0|thread:Background Worker #6|42.021
+cpu25|square|Brokenspire|0|thread:Background Worker #0|42.021
+cpu25|square|Brokenspire|0|thread:Background Worker #4|41.917
+cpu25|square|Brokenspire|0|thread:Background Worker #2|41.813
+cpu25|square|Brokenspire|0|thread:Background Worker #5|40.877
+cpu25|square|Brokenspire|0|thread:RHIThread|40.148
+cpu25|square|Brokenspire|0|core_load|81,72,62,60,65,65,68,67,58,58,76,75
+cpu25|square|Brokenspire|0|core_mean|67.290
+cpu25|square|Brokenspire|0|core_min|57.796
+cpu25|square|Brokenspire|0|core_max|80.977
+cpu25|square|Brokenspire|0|core_sd|7.050
+cpu25|square|Brokenspire|0|sys:gen.tick|1.009
+cpu25|square|Brokenspire|0|sys:gen.tick:calls|1.000
+cpu25|square|Brokenspire|0|sys:town.tick|0.243
+cpu25|square|Brokenspire|0|sys:town.tick:calls|1.000
+cpu25|square|Brokenspire|0|sys:crowd.step|0.338
+cpu25|square|Brokenspire|0|sys:crowd.step:calls|1.000
+cpu25|square|Brokenspire|0|sys:crowd.pass|0.030
+cpu25|square|Brokenspire|0|sys:crowd.pass:calls|0.113
+cpu25|square|Brokenspire|0|sys:crowd.band|0.021
+cpu25|square|Brokenspire|0|sys:crowd.band:calls|0.092
+cpu25|square|Brokenspire|0|sys:square.gen|0.001
+cpu25|square|Brokenspire|0|sys:square.gen:calls|1.000
+cpu25|square|Brokenspire|0|sys:square.actor|0.016
+cpu25|square|Brokenspire|0|sys:square.actor:calls|1.000
+cpu25|square|Brokenspire|0|sys:square.life|0.091
+cpu25|square|Brokenspire|0|sys:square.life:calls|1.000
+cpu25|square|Brokenspire|0|sys:townsfolk|0.156
+cpu25|square|Brokenspire|0|sys:townsfolk:calls|20.034
+cpu25|square|Brokenspire|0|sys:traffic|0.000
+cpu25|square|Brokenspire|0|sys:traffic:calls|0.000
+cpu25|square|Brokenspire|0|sys:heaven.cars|0.000
+cpu25|square|Brokenspire|0|sys:heaven.cars:calls|0.000
+cpu25|square|Brokenspire|0|sys:wander|0.073
+cpu25|square|Brokenspire|0|sys:wander:calls|1.000
+gpu25|square|Brokenspire|0|frame|23.197
+gpu25|square|Brokenspire|0|drawcalls|1829.243
+gpu25|square|Brokenspire|0|primitives|4757772.452
+gpu25|square|Brokenspire|0|skel_total|729.000
+gpu25|square|Brokenspire|0|skel_drawn|52.467
+gpu25|square|Brokenspire|0|skel_ticking|281.267
+gpu25|square|Brokenspire|0|captures|5
+gpu25|square|Brokenspire|0|upscaler|7.162
+gpu25|square|Brokenspire|0|hair_skin|0.177
+gpu25|square|Brokenspire|0|skinning|0.507
+gpu25|square|Brokenspire|0|shadows|0.024
+gpu25|square|Brokenspire|0|lumen|4.356
+gpu25|square|Brokenspire|0|translucency|0.174
+gpu25|square|Brokenspire|0|base_nanite|5.789
+gpu25|square|Brokenspire|0|lights|2.146
+gpu25|square|Brokenspire|0|fog_sky|1.553
+gpu25|square|Brokenspire|0|post|1.662
+gpu25|square|Brokenspire|0|raytracing|0.924
+gpu25|square|Brokenspire|0|other|2.019
+gpu25|square|Brokenspire|0|total_graphics|22.868
+gpu25|square|Brokenspire|0|total_compute|3.625
+gpu25raw|square|Brokenspire|0|Graphics:Frame #|22.860
+gpu25raw|square|Brokenspire|0|Graphics:Frame #/SceneRender - ViewFamilies|22.733
+gpu25raw|square|Brokenspire|0|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies|21.935
+gpu25raw|square|Brokenspire|0|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene|21.422
+gpu25raw|square|Brokenspire|0|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/PostProcessing|8.824
+gpu25raw|square|Brokenspire|0|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/PostProcessing/ThirdParty FDLSSSceneViewFamilyUpscaler #x# -> #x#|7.162
+gpu25raw|square|Brokenspire|0|Compute:Frame #|3.621
+gpu25raw|square|Brokenspire|0|Compute:Frame #/SceneRender - ViewFamilies|3.620
+gpu25raw|square|Brokenspire|0|Compute:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies|3.612
+gpu25raw|square|Brokenspire|0|Compute:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene|3.607
+gpu25raw|square|Brokenspire|0|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/Nanite::VisBuffer|2.728
+gpu25raw|square|Brokenspire|0|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/Nanite::VisBuffer/Nanite::DrawGeometry|2.715
+gpu25raw|square|Brokenspire|0|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/RenderDeferredLighting|2.638
+gpu25raw|square|Brokenspire|0|Compute:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/DiffuseIndirectAndAO|2.634
+gpu25raw|square|Brokenspire|0|Compute:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/DiffuseIndirectAndAO/LumenScreenProbeGather|2.400
+gpu25raw|square|Brokenspire|0|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/BasePass|2.169
+gpu25raw|square|Brokenspire|0|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/RenderDeferredLighting/MegaLights|1.556
+gpu25raw|square|Brokenspire|0|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/BasePass/BasePassParallel|1.542
+gpu25raw|square|Brokenspire|0|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/VolumetricCloud|1.139
+gpu25raw|square|Brokenspire|0|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/VolumetricCloud/CloudView (CS) #x#|1.139
+gpu25raw|square|Brokenspire|0|Compute:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/LumenSceneLighting|0.765
+gpu25raw|square|Brokenspire|0|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/BasePass/NaniteBasePass|0.612
+gpu25raw|square|Brokenspire|0|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/RenderDeferredLighting/DiffuseIndirectAndAO|0.539
+gpu25raw|square|Brokenspire|0|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/RayTracingScene|0.503
+gpu25raw|square|Brokenspire|0|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/PostProcessing/Bloom|0.493
+gpu25raw|square|Brokenspire|0|Graphics:Frame #/SceneRender - ViewFamilies/GPUSkinCache|0.491
+gpu25raw|square|Brokenspire|0|Graphics:Frame #/SceneRender - ViewFamilies/GPUSkinCache/GPUSkinCache_UpdateSkinningBatches|0.485
+gpu25raw|square|Brokenspire|0|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/RenderVelocities(Opaque)|0.443
+gpu25raw|square|Brokenspire|0|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/RayTracingScene/RayTracingBuildScene|0.443
+gpu25raw|square|Brokenspire|0|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/RenderVelocities(Opaque)/VelocityParallel|0.437
+gpu25raw|square|Brokenspire|0|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/RayTracingDynamicGeometry|0.394
+gpu25raw|square|Brokenspire|0|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/PostProcessing/Tonemap #x# (PS GammaOnly=#)|0.390
+gpu25raw|square|Brokenspire|0|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/PostProcessing/MotionBlur|0.366
+gpu25raw|square|Brokenspire|0|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/RayTracingDynamicGeometry/RayTracingDynamicUpdateBuild|0.366
+gpu25raw|square|Brokenspire|0|Compute:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/LumenSceneLighting/Radiosity|0.362
+gpu25raw|square|Brokenspire|0|Compute:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/LumenSceneLighting/DirectLighting|0.343
+gpu25raw|square|Brokenspire|0|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/LumenSceneUpdate: # card captures #.#M texels|0.310
+gpu25raw|square|Brokenspire|0|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/"DistanceFields"|0.263
+gpu25raw|square|Brokenspire|0|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/CaptureConvolveSkyEnvMap|0.239
+gpu25raw|square|Brokenspire|0|Compute:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/DiffuseIndirectAndAO/TranslucencyVolumeLighting|0.233
+place|street|Brokenspire|12|1350|-17850|85|90.0
+perf|street|Brokenspire|12|33.0|33.5|35.3|21.61|30.26|11.08|28.84|495|14|-178|farms|0
+q27|street|Brokenspire|12|1|1|city Brokenspire|2|2|2
+dusk29|street|Brokenspire|12|0|0|0|62.0|1|495|111|0|0/114
+cpu25|street|Brokenspire|12|frames|495.000
+cpu25|street|Brokenspire|12|seconds|15.003
+cpu25|street|Brokenspire|12|game_ms|21.611
+cpu25|street|Brokenspire|12|render_ms|30.256
+cpu25|street|Brokenspire|12|rhi_ms|11.079
+cpu25|street|Brokenspire|12|gpu_ms|28.837
+cpu25|street|Brokenspire|12|game_crit_ms|24.920
+cpu25|street|Brokenspire|12|render_crit_ms|30.256
+cpu25|street|Brokenspire|12|thread_game|47.908
+cpu25|street|Brokenspire|12|thread_render|41.555
+cpu25|street|Brokenspire|12|thread_rhi|77.069
+cpu25|street|Brokenspire|12|workers_n|16.000
+cpu25|street|Brokenspire|12|workers_busy|38.099
+cpu25|street|Brokenspire|12|workers_max|67.488
+cpu25|street|Brokenspire|12|workers_cores|6.096
+cpu25|street|Brokenspire|12|other_cores|0.023
+cpu25|street|Brokenspire|12|process_cores|7.852
+cpu25|street|Brokenspire|12|game_share|6.102
+cpu25|street|Brokenspire|12|cores|12.000
+cpu25|street|Brokenspire|12|thread:Foreground Worker #1|67.488
+cpu25|street|Brokenspire|12|thread:Foreground Worker #0|64.988
+cpu25|street|Brokenspire|12|thread:Background Worker #7|58.219
+cpu25|street|Brokenspire|12|thread:Background Worker #4|56.969
+cpu25|street|Brokenspire|12|thread:Background Worker #1|55.511
+cpu25|street|Brokenspire|12|thread:Background Worker #5|55.198
+cpu25|street|Brokenspire|12|thread:Background Worker #3|54.782
+cpu25|street|Brokenspire|12|thread:Background Worker #2|54.365
+cpu25|street|Brokenspire|12|thread:Background Worker #0|53.219
+cpu25|street|Brokenspire|12|thread:Background Worker #6|51.553
+cpu25|street|Brokenspire|12|thread:GameThread|47.908
+cpu25|street|Brokenspire|12|thread:RenderThread 0|41.555
+cpu25|street|Brokenspire|12|core_load|92,91,84,82,85,86,88,87,83,83,94,90
+cpu25|street|Brokenspire|12|core_mean|87.078
+cpu25|street|Brokenspire|12|core_min|82.083
+cpu25|street|Brokenspire|12|core_max|93.757
+cpu25|street|Brokenspire|12|core_sd|3.713
+cpu25|street|Brokenspire|12|sys:gen.tick|1.510
+cpu25|street|Brokenspire|12|sys:gen.tick:calls|1.000
+cpu25|street|Brokenspire|12|sys:town.tick|0.332
+cpu25|street|Brokenspire|12|sys:town.tick:calls|1.000
+cpu25|street|Brokenspire|12|sys:crowd.step|0.281
+cpu25|street|Brokenspire|12|sys:crowd.step:calls|0.251
+cpu25|street|Brokenspire|12|sys:crowd.pass|0.158
+cpu25|street|Brokenspire|12|sys:crowd.pass:calls|0.125
+cpu25|street|Brokenspire|12|sys:crowd.band|0.098
+cpu25|street|Brokenspire|12|sys:crowd.band:calls|0.166
+cpu25|street|Brokenspire|12|sys:square.gen|0.001
+cpu25|street|Brokenspire|12|sys:square.gen:calls|1.000
+cpu25|street|Brokenspire|12|sys:square.actor|0.072
+cpu25|street|Brokenspire|12|sys:square.actor:calls|1.000
+cpu25|street|Brokenspire|12|sys:square.life|0.071
+cpu25|street|Brokenspire|12|sys:square.life:calls|1.000
+cpu25|street|Brokenspire|12|sys:townsfolk|0.323
+cpu25|street|Brokenspire|12|sys:townsfolk:calls|12.863
+cpu25|street|Brokenspire|12|sys:traffic|0.000
+cpu25|street|Brokenspire|12|sys:traffic:calls|0.000
+cpu25|street|Brokenspire|12|sys:heaven.cars|0.000
+cpu25|street|Brokenspire|12|sys:heaven.cars:calls|0.000
+cpu25|street|Brokenspire|12|sys:wander|0.257
+cpu25|street|Brokenspire|12|sys:wander:calls|1.000
+gpu25|street|Brokenspire|12|frame|28.837
+gpu25|street|Brokenspire|12|drawcalls|2217.681
+gpu25|street|Brokenspire|12|primitives|9398435.384
+gpu25|street|Brokenspire|12|skel_total|763.000
+gpu25|street|Brokenspire|12|skel_drawn|110.000
+gpu25|street|Brokenspire|12|skel_ticking|281.267
+gpu25|street|Brokenspire|12|captures|5
+gpu25|street|Brokenspire|12|upscaler|6.936
+gpu25|street|Brokenspire|12|hair_skin|0.150
+gpu25|street|Brokenspire|12|skinning|0.751
+gpu25|street|Brokenspire|12|shadows|4.321
+gpu25|street|Brokenspire|12|lumen|3.953
+gpu25|street|Brokenspire|12|translucency|0.171
+gpu25|street|Brokenspire|12|base_nanite|9.250
+gpu25|street|Brokenspire|12|lights|1.301
+gpu25|street|Brokenspire|12|fog_sky|2.010
+gpu25|street|Brokenspire|12|post|1.628
+gpu25|street|Brokenspire|12|raytracing|0.668
+gpu25|street|Brokenspire|12|other|2.026
+gpu25|street|Brokenspire|12|total_graphics|29.681
+gpu25|street|Brokenspire|12|total_compute|3.484
+gpu25raw|street|Brokenspire|12|Graphics:Frame #|29.673
+gpu25raw|street|Brokenspire|12|Graphics:Frame #/SceneRender - ViewFamilies|29.575
+gpu25raw|street|Brokenspire|12|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies|28.420
+gpu25raw|street|Brokenspire|12|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene|27.923
+gpu25raw|street|Brokenspire|12|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/PostProcessing|8.565
+gpu25raw|street|Brokenspire|12|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/PostProcessing/ThirdParty FDLSSSceneViewFamilyUpscaler #x# -> #x#|6.936
+gpu25raw|street|Brokenspire|12|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/BasePass|4.170
+gpu25raw|street|Brokenspire|12|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/ShadowDepths|3.717
+gpu25raw|street|Brokenspire|12|Compute:Frame #|3.481
+gpu25raw|street|Brokenspire|12|Compute:Frame #/SceneRender - ViewFamilies|3.480
+gpu25raw|street|Brokenspire|12|Compute:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies|3.472
+gpu25raw|street|Brokenspire|12|Compute:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene|3.467
+gpu25raw|street|Brokenspire|12|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/BasePass/BasePassParallel|3.302
+gpu25raw|street|Brokenspire|12|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/ShadowDepths/RenderVirtualShadowMaps(Nanite)|2.470
+gpu25raw|street|Brokenspire|12|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/Nanite::VisBuffer|2.425
+gpu25raw|street|Brokenspire|12|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/Nanite::VisBuffer/Nanite::DrawGeometry|2.411
+gpu25raw|street|Brokenspire|12|Compute:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/DiffuseIndirectAndAO|2.318
+gpu25raw|street|Brokenspire|12|Compute:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/DiffuseIndirectAndAO/LumenScreenProbeGather|2.158
+gpu25raw|street|Brokenspire|12|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/RenderDeferredLighting|2.002
+gpu25raw|street|Brokenspire|12|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/RenderVelocities(Opaque)|1.964
+gpu25raw|street|Brokenspire|12|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/RenderVelocities(Opaque)/VelocityParallel|1.958
+gpu25raw|street|Brokenspire|12|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/VolumetricCloud|1.690
+gpu25raw|street|Brokenspire|12|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/VolumetricCloud/CloudView (CS) #x#|1.690
+gpu25raw|street|Brokenspire|12|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/ShadowDepths/RenderVirtualShadowMaps(Non-Nanite)|1.050
+gpu25raw|street|Brokenspire|12|Compute:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/LumenSceneLighting|0.955
+gpu25raw|street|Brokenspire|12|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/BasePass/NaniteBasePass|0.853
+gpu25raw|street|Brokenspire|12|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/RenderDeferredLighting/MegaLights|0.798
+gpu25raw|street|Brokenspire|12|Graphics:Frame #/SceneRender - ViewFamilies/GPUSkinCache|0.735
+gpu25raw|street|Brokenspire|12|Graphics:Frame #/SceneRender - ViewFamilies/GPUSkinCache/GPUSkinCache_UpdateSkinningBatches|0.728
+gpu25raw|street|Brokenspire|12|Compute:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/LumenSceneLighting/DirectLighting|0.688
+gpu25raw|street|Brokenspire|12|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/RenderDeferredLighting/Lights|0.537
+gpu25raw|street|Brokenspire|12|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/RayTracingScene|0.509
+gpu25raw|street|Brokenspire|12|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/PostProcessing/Bloom|0.491
+gpu25raw|street|Brokenspire|12|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/RayTracingScene/RayTracingBuildScene|0.430
+gpu25raw|street|Brokenspire|12|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/PrePass DDM_AllOpaqueNoVelocity (Forced by Nanite)|0.399
+gpu25raw|street|Brokenspire|12|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/PostProcessing/Tonemap #x# (PS GammaOnly=#)|0.397
+gpu25raw|street|Brokenspire|12|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/PrePass DDM_AllOpaqueNoVelocity (Forced by Nanite)/DepthPassParallel|0.395
+gpu25raw|street|Brokenspire|12|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/PostProcessing/MotionBlur|0.341
+gpu25raw|street|Brokenspire|12|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/LumenSceneUpdate: # card captures #.#M texels|0.323
+gpu25raw|street|Brokenspire|12|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/RenderDeferredLighting/DiffuseIndirectAndAO|0.311
+place|street|Brokenspire|0|1350|-17850|85|90.0
+perf|street|Brokenspire|0|39.6|27.4|28.6|16.96|25.26|9.74|23.93|594|14|-178|farms|0
+q27|street|Brokenspire|0|1|1|city Brokenspire|2|2|2
+dusk29|street|Brokenspire|0|0|0|0|-10.0|0|594|116|0|0/114
+cpu25|street|Brokenspire|0|frames|594.000
+cpu25|street|Brokenspire|0|seconds|15.012
+cpu25|street|Brokenspire|0|game_ms|16.961
+cpu25|street|Brokenspire|0|render_ms|25.262
+cpu25|street|Brokenspire|0|rhi_ms|9.741
+cpu25|street|Brokenspire|0|gpu_ms|23.926
+cpu25|street|Brokenspire|0|game_crit_ms|19.812
+cpu25|street|Brokenspire|0|render_crit_ms|25.262
+cpu25|street|Brokenspire|0|thread_game|49.647
+cpu25|street|Brokenspire|0|thread_render|37.678
+cpu25|street|Brokenspire|0|thread_rhi|79.831
+cpu25|street|Brokenspire|0|workers_n|16.000
+cpu25|street|Brokenspire|0|workers_busy|35.596
+cpu25|street|Brokenspire|0|workers_max|64.114
+cpu25|street|Brokenspire|0|workers_cores|5.695
+cpu25|street|Brokenspire|0|other_cores|0.019
+cpu25|street|Brokenspire|0|process_cores|7.485
+cpu25|street|Brokenspire|0|game_share|6.633
+cpu25|street|Brokenspire|0|cores|12.000
+cpu25|street|Brokenspire|0|thread:Foreground Worker #1|64.114
+cpu25|street|Brokenspire|0|thread:Foreground Worker #0|62.553
+cpu25|street|Brokenspire|0|thread:Background Worker #7|51.729
+cpu25|street|Brokenspire|0|thread:Background Worker #1|51.625
+cpu25|street|Brokenspire|0|thread:Background Worker #4|50.896
+cpu25|street|Brokenspire|0|thread:Background Worker #2|50.584
+cpu25|street|Brokenspire|0|thread:Background Worker #6|50.271
+cpu25|street|Brokenspire|0|thread:Background Worker #0|49.855
+cpu25|street|Brokenspire|0|thread:Background Worker #3|49.855
+cpu25|street|Brokenspire|0|thread:Background Worker #5|49.751
+cpu25|street|Brokenspire|0|thread:GameThread|49.647
+cpu25|street|Brokenspire|0|thread:RenderThread 0|37.678
+cpu25|street|Brokenspire|0|core_load|89,86,76,76,80,79,80,82,75,75,88,88
+cpu25|street|Brokenspire|0|core_mean|81.139
+cpu25|street|Brokenspire|0|core_min|74.714
+cpu25|street|Brokenspire|0|core_max|88.762
+cpu25|street|Brokenspire|0|core_sd|5.126
+cpu25|street|Brokenspire|0|sys:gen.tick|0.963
+cpu25|street|Brokenspire|0|sys:gen.tick:calls|1.000
+cpu25|street|Brokenspire|0|sys:town.tick|0.294
+cpu25|street|Brokenspire|0|sys:town.tick:calls|1.000
+cpu25|street|Brokenspire|0|sys:crowd.step|0.107
+cpu25|street|Brokenspire|0|sys:crowd.step:calls|0.231
+cpu25|street|Brokenspire|0|sys:crowd.pass|0.013
+cpu25|street|Brokenspire|0|sys:crowd.pass:calls|0.116
+cpu25|street|Brokenspire|0|sys:crowd.band|0.055
+cpu25|street|Brokenspire|0|sys:crowd.band:calls|0.121
+cpu25|street|Brokenspire|0|sys:square.gen|0.001
+cpu25|street|Brokenspire|0|sys:square.gen:calls|1.000
+cpu25|street|Brokenspire|0|sys:square.actor|0.004
+cpu25|street|Brokenspire|0|sys:square.actor:calls|0.253
+cpu25|street|Brokenspire|0|sys:square.life|0.065
+cpu25|street|Brokenspire|0|sys:square.life:calls|1.000
+cpu25|street|Brokenspire|0|sys:townsfolk|0.108
+cpu25|street|Brokenspire|0|sys:townsfolk:calls|6.924
+cpu25|street|Brokenspire|0|sys:traffic|0.000
+cpu25|street|Brokenspire|0|sys:traffic:calls|0.000
+cpu25|street|Brokenspire|0|sys:heaven.cars|0.000
+cpu25|street|Brokenspire|0|sys:heaven.cars:calls|0.000
+cpu25|street|Brokenspire|0|sys:wander|0.091
+cpu25|street|Brokenspire|0|sys:wander:calls|1.000
+gpu25|street|Brokenspire|0|frame|23.926
+gpu25|street|Brokenspire|0|drawcalls|2297.556
+gpu25|street|Brokenspire|0|primitives|7048555.882
+gpu25|street|Brokenspire|0|skel_total|759.000
+gpu25|street|Brokenspire|0|skel_drawn|89.800
+gpu25|street|Brokenspire|0|skel_ticking|260.600
+gpu25|street|Brokenspire|0|captures|5
+gpu25|street|Brokenspire|0|upscaler|7.266
+gpu25|street|Brokenspire|0|hair_skin|0.130
+gpu25|street|Brokenspire|0|skinning|0.503
+gpu25|street|Brokenspire|0|shadows|0.028
+gpu25|street|Brokenspire|0|lumen|3.508
+gpu25|street|Brokenspire|0|translucency|0.175
+gpu25|street|Brokenspire|0|base_nanite|6.748
+gpu25|street|Brokenspire|0|lights|1.791
+gpu25|street|Brokenspire|0|fog_sky|2.262
+gpu25|street|Brokenspire|0|post|1.623
+gpu25|street|Brokenspire|0|raytracing|0.596
+gpu25|street|Brokenspire|0|other|1.885
+gpu25|street|Brokenspire|0|total_graphics|23.527
+gpu25|street|Brokenspire|0|total_compute|2.987
+gpu25raw|street|Brokenspire|0|Graphics:Frame #|23.519
+gpu25raw|street|Brokenspire|0|Graphics:Frame #/SceneRender - ViewFamilies|23.405
+gpu25raw|street|Brokenspire|0|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies|22.594
+gpu25raw|street|Brokenspire|0|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene|22.126
+gpu25raw|street|Brokenspire|0|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/PostProcessing|8.888
+gpu25raw|street|Brokenspire|0|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/PostProcessing/ThirdParty FDLSSSceneViewFamilyUpscaler #x# -> #x#|7.266
+gpu25raw|street|Brokenspire|0|Compute:Frame #|2.984
+gpu25raw|street|Brokenspire|0|Compute:Frame #/SceneRender - ViewFamilies|2.984
+gpu25raw|street|Brokenspire|0|Compute:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies|2.976
+gpu25raw|street|Brokenspire|0|Compute:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene|2.971
+gpu25raw|street|Brokenspire|0|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/Nanite::VisBuffer|2.700
+gpu25raw|street|Brokenspire|0|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/Nanite::VisBuffer/Nanite::DrawGeometry|2.683
+gpu25raw|street|Brokenspire|0|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/BasePass|2.596
+gpu25raw|street|Brokenspire|0|Compute:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/DiffuseIndirectAndAO|2.137
+gpu25raw|street|Brokenspire|0|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/RenderDeferredLighting|2.080
+gpu25raw|street|Brokenspire|0|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/VolumetricCloud|2.042
+gpu25raw|street|Brokenspire|0|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/VolumetricCloud/CloudView (CS) #x#|2.041
+gpu25raw|street|Brokenspire|0|Compute:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/DiffuseIndirectAndAO/LumenScreenProbeGather|2.038
+gpu25raw|street|Brokenspire|0|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/BasePass/BasePassParallel|1.850
+gpu25raw|street|Brokenspire|0|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/RenderDeferredLighting/MegaLights|1.172
+gpu25raw|street|Brokenspire|0|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/RenderVelocities(Opaque)|0.803
+gpu25raw|street|Brokenspire|0|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/RenderVelocities(Opaque)/VelocityParallel|0.797
+gpu25raw|street|Brokenspire|0|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/BasePass/NaniteBasePass|0.732
+gpu25raw|street|Brokenspire|0|Compute:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/LumenSceneLighting|0.623
+gpu25raw|street|Brokenspire|0|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/PostProcessing/Bloom|0.491
+gpu25raw|street|Brokenspire|0|Graphics:Frame #/SceneRender - ViewFamilies/GPUSkinCache|0.488
+gpu25raw|street|Brokenspire|0|Graphics:Frame #/SceneRender - ViewFamilies/GPUSkinCache/GPUSkinCache_UpdateSkinningBatches|0.482
+gpu25raw|street|Brokenspire|0|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/RayTracingScene|0.477
+gpu25raw|street|Brokenspire|0|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/RayTracingScene/RayTracingBuildScene|0.407
+gpu25raw|street|Brokenspire|0|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/PostProcessing/Tonemap #x# (PS GammaOnly=#)|0.387
+gpu25raw|street|Brokenspire|0|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/RenderDeferredLighting/DiffuseIndirectAndAO|0.378
+gpu25raw|street|Brokenspire|0|Compute:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/LumenSceneLighting/DirectLighting|0.376
+gpu25raw|street|Brokenspire|0|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/PrePass DDM_AllOpaqueNoVelocity (Forced by Nanite)|0.362
+gpu25raw|street|Brokenspire|0|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/PrePass DDM_AllOpaqueNoVelocity (Forced by Nanite)/DepthPassParallel|0.357
+gpu25raw|street|Brokenspire|0|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/PostProcessing/MotionBlur|0.334
+gpu25raw|street|Brokenspire|0|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/LumenSceneUpdate: # card captures #.#M texels|0.299
+gpu25raw|street|Brokenspire|0|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/RenderDeferredLighting/TranslucencyLightingVolume|0.235
+gpu25raw|street|Brokenspire|0|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/"DistanceFields"|0.232
+gpu25raw|street|Brokenspire|0|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/StochasticLighting|0.220
+gpu25raw|street|Brokenspire|0|Graphics:Frame #/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies/Scene/StochasticLighting/TileClassificationMark|0.217
+perf|done

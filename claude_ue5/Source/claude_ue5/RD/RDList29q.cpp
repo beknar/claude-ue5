@@ -416,7 +416,7 @@ void ARDDungeonGenerator::TickMechEscape29(FRDMech29& Mc, float Dt, const FVecto
 			if (Now >= Mc.NextRock && Her.Z - 92.f < Wp->GetComponentLocation().Z && WaterSplash29)
 			{
 				Mc.NextRock = Now + 1.2f;
-				UNiagaraFunctionLibrary::SpawnSystemAtLocation(GetWorld(), WaterSplash29, FVector(Her.X, Her.Y, Wp->GetComponentLocation().Z), FRotator::ZeroRotator, FVector(1.f), true, true, ENCPoolMethod::None, true);
+				WaterFxSplash29(FVector(Her.X, Her.Y, Wp->GetComponentLocation().Z), 0.33f, false, TEXT("flood"));          // (2026-12-23: it loops; that one ends it)
 			}
 		}
 	}

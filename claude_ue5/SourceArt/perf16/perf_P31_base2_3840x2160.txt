@@ -1,0 +1,252 @@
+perf|info|3840x2160|NVIDIA GeForce RTX 3060|2026-12-23 10:44|-1|33|brokenspire|res0 view3 aa3 shadow3 gi3 refl3 pp3 tex3 fx3 foliage3 shading3 upscaler 5,1,1,33.3,4,DLSS Ultra Performance (draws 33 %)
+perf25|run|build=Development|crowd=1|hide=none|profilegpu=1|trace=0|cores=12|quality27=1
+place|square|Ashenreach|12|3501650|-7212|85|-90.0
+perf|square|Ashenreach|12|31.3|38.2|42.2|28.59|28.32|17.08|28.79|470|35017|-75|burned plain|0
+q27|square|Ashenreach|12|1|1|city Ashenreach|2|2|2
+q27change|square|Ashenreach|12|1|12.61|down|city Brokenspire [shadow+refl+gi]|3 3 3|2 2 2|152.93|1|0.0|0.0|0.0|0.0|0|1|0
+dusk29|square|Ashenreach|12|0|0|0|62.0|1|470|112|0|0/112
+cpu25|square|Ashenreach|12|frames|470.000
+cpu25|square|Ashenreach|12|seconds|15.010
+cpu25|square|Ashenreach|12|game_ms|28.594
+cpu25|square|Ashenreach|12|render_ms|28.322
+cpu25|square|Ashenreach|12|rhi_ms|17.076
+cpu25|square|Ashenreach|12|gpu_ms|28.785
+cpu25|square|Ashenreach|12|game_crit_ms|30.170
+cpu25|square|Ashenreach|12|render_crit_ms|28.324
+cpu25|square|Ashenreach|12|thread_game|66.516
+cpu25|square|Ashenreach|12|thread_render|51.735
+cpu25|square|Ashenreach|12|thread_rhi|98.057
+cpu25|square|Ashenreach|12|workers_n|16.000
+cpu25|square|Ashenreach|12|workers_busy|38.931
+cpu25|square|Ashenreach|12|workers_max|71.305
+cpu25|square|Ashenreach|12|workers_cores|6.229
+cpu25|square|Ashenreach|12|other_cores|0.066
+cpu25|square|Ashenreach|12|process_cores|8.948
+cpu25|square|Ashenreach|12|game_share|7.434
+cpu25|square|Ashenreach|12|cores|12.000
+cpu25|square|Ashenreach|12|thread:Foreground Worker #0|71.305
+cpu25|square|Ashenreach|12|thread:Foreground Worker #1|69.431
+cpu25|square|Ashenreach|12|thread:GameThread|66.516
+cpu25|square|Ashenreach|12|thread:Background Worker #1|64.122
+cpu25|square|Ashenreach|12|thread:Background Worker #7|63.602
+cpu25|square|Ashenreach|12|thread:Background Worker #5|58.189
+cpu25|square|Ashenreach|12|thread:Background Worker #4|57.980
+cpu25|square|Ashenreach|12|thread:Background Worker #2|57.668
+cpu25|square|Ashenreach|12|thread:Background Worker #3|56.940
+cpu25|square|Ashenreach|12|thread:Background Worker #0|56.211
+cpu25|square|Ashenreach|12|thread:Background Worker #6|55.066
+cpu25|square|Ashenreach|12|thread:RenderThread 0|51.735
+cpu25|square|Ashenreach|12|core_load|96,92,88,85,89,88,90,89,85,86,94,92
+cpu25|square|Ashenreach|12|core_mean|89.403
+cpu25|square|Ashenreach|12|core_min|84.703
+cpu25|square|Ashenreach|12|core_max|95.734
+cpu25|square|Ashenreach|12|core_sd|3.277
+cpu25|square|Ashenreach|12|sys:gen.tick|2.083
+cpu25|square|Ashenreach|12|sys:gen.tick:calls|1.000
+cpu25|square|Ashenreach|12|sys:town.tick|0.347
+cpu25|square|Ashenreach|12|sys:town.tick:calls|1.000
+cpu25|square|Ashenreach|12|sys:crowd.step|0.839
+cpu25|square|Ashenreach|12|sys:crowd.step:calls|1.000
+cpu25|square|Ashenreach|12|sys:crowd.pass|0.224
+cpu25|square|Ashenreach|12|sys:crowd.pass:calls|0.149
+cpu25|square|Ashenreach|12|sys:crowd.band|0.055
+cpu25|square|Ashenreach|12|sys:crowd.band:calls|0.119
+cpu25|square|Ashenreach|12|sys:square.gen|0.001
+cpu25|square|Ashenreach|12|sys:square.gen:calls|1.000
+cpu25|square|Ashenreach|12|sys:square.actor|0.120
+cpu25|square|Ashenreach|12|sys:square.actor:calls|1.000
+cpu25|square|Ashenreach|12|sys:square.life|0.132
+cpu25|square|Ashenreach|12|sys:square.life:calls|1.000
+cpu25|square|Ashenreach|12|sys:townsfolk|0.395
+cpu25|square|Ashenreach|12|sys:townsfolk:calls|23.121
+cpu25|square|Ashenreach|12|sys:traffic|0.000
+cpu25|square|Ashenreach|12|sys:traffic:calls|0.000
+cpu25|square|Ashenreach|12|sys:heaven.cars|0.000
+cpu25|square|Ashenreach|12|sys:heaven.cars:calls|0.000
+cpu25|square|Ashenreach|12|sys:wander|0.228
+cpu25|square|Ashenreach|12|sys:wander:calls|1.000
+gpu25|square|Ashenreach|12|frame|28.785
+gpu25|square|Ashenreach|12|drawcalls|1356.743
+gpu25|square|Ashenreach|12|primitives|5008435.002
+gpu25|square|Ashenreach|12|skel_total|756.733
+gpu25|square|Ashenreach|12|skel_drawn|121.267
+gpu25|square|Ashenreach|12|skel_ticking|342.600
+gpu25|square|Ashenreach|12|captures|5
+gpu25|square|Ashenreach|12|upscaler|6.894
+gpu25|square|Ashenreach|12|hair_skin|0.330
+gpu25|square|Ashenreach|12|skinning|1.702
+gpu25|square|Ashenreach|12|shadows|4.685
+gpu25|square|Ashenreach|12|lumen|4.077
+gpu25|square|Ashenreach|12|translucency|0.267
+gpu25|square|Ashenreach|12|base_nanite|5.109
+gpu25|square|Ashenreach|12|lights|1.826
+gpu25|square|Ashenreach|12|fog_sky|1.502
+gpu25|square|Ashenreach|12|post|1.769
+gpu25|square|Ashenreach|12|other|4.767
+gpu25|square|Ashenreach|12|total_graphics|29.473
+gpu25|square|Ashenreach|12|total_compute|3.455
+gpu25raw|square|Ashenreach|12|Graphics:Frame 1276|6.603
+gpu25raw|square|Ashenreach|12|Graphics:Frame 1276/SceneRender - ViewFamilies|6.586
+gpu25raw|square|Ashenreach|12|Graphics:Frame 1276/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies|6.172
+gpu25raw|square|Ashenreach|12|Graphics:Frame 1210|6.071
+gpu25raw|square|Ashenreach|12|Graphics:Frame 1233|6.013
+gpu25raw|square|Ashenreach|12|Graphics:Frame 1210/SceneRender - ViewFamilies|6.001
+gpu25raw|square|Ashenreach|12|Graphics:Frame 1233/SceneRender - ViewFamilies|5.998
+gpu25raw|square|Ashenreach|12|Graphics:Frame 1255|5.569
+gpu25raw|square|Ashenreach|12|Graphics:Frame 1233/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies|5.564
+gpu25raw|square|Ashenreach|12|Graphics:Frame 1210/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies|5.549
+gpu25raw|square|Ashenreach|12|Graphics:Frame 1255/SceneRender - ViewFamilies|5.545
+gpu25raw|square|Ashenreach|12|Graphics:Frame 1189|5.168
+gpu25raw|square|Ashenreach|12|Graphics:Frame 1189/SceneRender - ViewFamilies|5.148
+gpu25raw|square|Ashenreach|12|Graphics:Frame 1255/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies|5.109
+gpu25raw|square|Ashenreach|12|Graphics:Frame 1189/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies|4.720
+gpu25raw|square|Ashenreach|12|Compute:Frame 1276|0.823
+gpu25raw|square|Ashenreach|12|Compute:Frame 1276/SceneRender - ViewFamilies|0.823
+gpu25raw|square|Ashenreach|12|Compute:Frame 1276/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies|0.822
+gpu25raw|square|Ashenreach|12|Compute:Frame 1210|0.715
+gpu25raw|square|Ashenreach|12|Compute:Frame 1210/SceneRender - ViewFamilies|0.715
+gpu25raw|square|Ashenreach|12|Compute:Frame 1210/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies|0.713
+gpu25raw|square|Ashenreach|12|Compute:Frame 1233|0.677
+gpu25raw|square|Ashenreach|12|Compute:Frame 1233/SceneRender - ViewFamilies|0.677
+gpu25raw|square|Ashenreach|12|Compute:Frame 1233/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies|0.675
+gpu25raw|square|Ashenreach|12|Compute:Frame 1189/SceneRender - ViewFamilies|0.658
+gpu25raw|square|Ashenreach|12|Compute:Frame 1189|0.658
+gpu25raw|square|Ashenreach|12|Compute:Frame 1189/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies|0.657
+gpu25raw|square|Ashenreach|12|Compute:Frame 1255|0.579
+gpu25raw|square|Ashenreach|12|Compute:Frame 1255/SceneRender - ViewFamilies|0.579
+gpu25raw|square|Ashenreach|12|Compute:Frame 1255/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies|0.578
+gpu25raw|square|Ashenreach|12|Graphics:Frame 1210/SceneRender - ViewFamilies/GPUSkinCache|0.349
+gpu25raw|square|Ashenreach|12|Graphics:Frame 1189/SceneRender - ViewFamilies/GPUSkinCache|0.343
+gpu25raw|square|Ashenreach|12|Graphics:Frame 1233/SceneRender - ViewFamilies/GPUSkinCache|0.336
+gpu25raw|square|Ashenreach|12|Graphics:Frame 1255/SceneRender - ViewFamilies/GPUSkinCache|0.335
+gpu25raw|square|Ashenreach|12|Graphics:Frame 1276/SceneRender - ViewFamilies/GPUSkinCache|0.324
+gpu25raw|square|Ashenreach|12|Graphics:BufferPoolCopyOps|0.050
+gpu25raw|square|Ashenreach|12|Graphics:Frame 1255/RenderGraphExecute - Slate|0.012
+gpu25raw|square|Ashenreach|12|Graphics:Frame 1210/RenderGraphExecute - Slate|0.011
+gpu25raw|square|Ashenreach|12|Graphics:Frame 1189/RenderGraphExecute - Slate|0.010
+gpu25raw|square|Ashenreach|12|Graphics:Frame 1276/RenderGraphExecute - Slate|0.008
+place|square|Kethrys Spire|12|7630182|-3504567|85|-90.0
+perf|square|Kethrys Spire|12|24.4|46.8|53.7|34.88|39.68|20.65|34.37|367|76302|-35046|glacial|0
+q27|square|Kethrys Spire|12|1|1|city Kethrys Spire|2|2|2
+dusk29|square|Kethrys Spire|12|0|0|0|62.0|1|367|112|0|0/111
+cpu25|square|Kethrys Spire|12|frames|367.000
+cpu25|square|Kethrys Spire|12|seconds|15.024
+cpu25|square|Kethrys Spire|12|game_ms|34.876
+cpu25|square|Kethrys Spire|12|render_ms|39.678
+cpu25|square|Kethrys Spire|12|rhi_ms|20.650
+cpu25|square|Kethrys Spire|12|gpu_ms|34.368
+cpu25|square|Kethrys Spire|12|game_crit_ms|36.322
+cpu25|square|Kethrys Spire|12|render_crit_ms|39.678
+cpu25|square|Kethrys Spire|12|thread_game|56.263
+cpu25|square|Kethrys Spire|12|thread_render|42.639
+cpu25|square|Kethrys Spire|12|thread_rhi|90.999
+cpu25|square|Kethrys Spire|12|workers_n|16.000
+cpu25|square|Kethrys Spire|12|workers_busy|38.629
+cpu25|square|Kethrys Spire|12|workers_max|72.279
+cpu25|square|Kethrys Spire|12|workers_cores|6.181
+cpu25|square|Kethrys Spire|12|other_cores|0.037
+cpu25|square|Kethrys Spire|12|process_cores|8.122
+cpu25|square|Kethrys Spire|12|game_share|6.927
+cpu25|square|Kethrys Spire|12|cores|12.000
+cpu25|square|Kethrys Spire|12|thread:Foreground Worker #1|72.279
+cpu25|square|Kethrys Spire|12|thread:Foreground Worker #0|70.199
+cpu25|square|Kethrys Spire|12|thread:Background Worker #1|61.255
+cpu25|square|Kethrys Spire|12|thread:Background Worker #7|59.799
+cpu25|square|Kethrys Spire|12|thread:Background Worker #2|57.615
+cpu25|square|Kethrys Spire|12|thread:Background Worker #6|56.991
+cpu25|square|Kethrys Spire|12|thread:Background Worker #3|56.887
+cpu25|square|Kethrys Spire|12|thread:Background Worker #4|56.471
+cpu25|square|Kethrys Spire|12|thread:GameThread|56.263
+cpu25|square|Kethrys Spire|12|thread:Background Worker #5|56.055
+cpu25|square|Kethrys Spire|12|thread:Background Worker #0|56.055
+cpu25|square|Kethrys Spire|12|thread:RHIThread|49.503
+cpu25|square|Kethrys Spire|12|core_load|95,91,86,83,86,87,88,89,87,89,92,92
+cpu25|square|Kethrys Spire|12|core_mean|88.730
+cpu25|square|Kethrys Spire|12|core_min|83.056
+cpu25|square|Kethrys Spire|12|core_max|94.699
+cpu25|square|Kethrys Spire|12|core_sd|3.155
+cpu25|square|Kethrys Spire|12|sys:gen.tick|2.878
+cpu25|square|Kethrys Spire|12|sys:gen.tick:calls|1.000
+cpu25|square|Kethrys Spire|12|sys:town.tick|0.394
+cpu25|square|Kethrys Spire|12|sys:town.tick:calls|1.000
+cpu25|square|Kethrys Spire|12|sys:crowd.step|1.361
+cpu25|square|Kethrys Spire|12|sys:crowd.step:calls|1.000
+cpu25|square|Kethrys Spire|12|sys:crowd.pass|0.678
+cpu25|square|Kethrys Spire|12|sys:crowd.pass:calls|0.185
+cpu25|square|Kethrys Spire|12|sys:crowd.band|0.084
+cpu25|square|Kethrys Spire|12|sys:crowd.band:calls|0.153
+cpu25|square|Kethrys Spire|12|sys:square.gen|0.001
+cpu25|square|Kethrys Spire|12|sys:square.gen:calls|1.000
+cpu25|square|Kethrys Spire|12|sys:square.actor|0.097
+cpu25|square|Kethrys Spire|12|sys:square.actor:calls|1.000
+cpu25|square|Kethrys Spire|12|sys:square.life|0.168
+cpu25|square|Kethrys Spire|12|sys:square.life:calls|1.000
+cpu25|square|Kethrys Spire|12|sys:townsfolk|0.662
+cpu25|square|Kethrys Spire|12|sys:townsfolk:calls|33.613
+cpu25|square|Kethrys Spire|12|sys:traffic|0.000
+cpu25|square|Kethrys Spire|12|sys:traffic:calls|0.000
+cpu25|square|Kethrys Spire|12|sys:heaven.cars|0.000
+cpu25|square|Kethrys Spire|12|sys:heaven.cars:calls|0.000
+cpu25|square|Kethrys Spire|12|sys:wander|0.221
+cpu25|square|Kethrys Spire|12|sys:wander:calls|1.000
+gpu25|square|Kethrys Spire|12|frame|34.368
+gpu25|square|Kethrys Spire|12|drawcalls|2719.537
+gpu25|square|Kethrys Spire|12|primitives|11183022.351
+gpu25|square|Kethrys Spire|12|skel_total|810.267
+gpu25|square|Kethrys Spire|12|skel_drawn|184.000
+gpu25|square|Kethrys Spire|12|skel_ticking|396.267
+gpu25|square|Kethrys Spire|12|captures|5
+gpu25|square|Kethrys Spire|12|upscaler|6.820
+gpu25|square|Kethrys Spire|12|hair_skin|0.165
+gpu25|square|Kethrys Spire|12|skinning|1.897
+gpu25|square|Kethrys Spire|12|shadows|5.384
+gpu25|square|Kethrys Spire|12|lumen|4.836
+gpu25|square|Kethrys Spire|12|translucency|0.176
+gpu25|square|Kethrys Spire|12|base_nanite|11.555
+gpu25|square|Kethrys Spire|12|lights|2.379
+gpu25|square|Kethrys Spire|12|fog_sky|1.164
+gpu25|square|Kethrys Spire|12|post|1.700
+gpu25|square|Kethrys Spire|12|other|7.765
+gpu25|square|Kethrys Spire|12|total_graphics|39.642
+gpu25|square|Kethrys Spire|12|total_compute|4.199
+gpu25raw|square|Kethrys Spire|12|Graphics:Frame 2249|10.067
+gpu25raw|square|Kethrys Spire|12|Graphics:Frame 2249/SceneRender - ViewFamilies|10.050
+gpu25raw|square|Kethrys Spire|12|Graphics:Frame 2249/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies|9.524
+gpu25raw|square|Kethrys Spire|12|Graphics:Frame 2230|7.642
+gpu25raw|square|Kethrys Spire|12|Graphics:Frame 2230/SceneRender - ViewFamilies|7.624
+gpu25raw|square|Kethrys Spire|12|Graphics:Frame 2268|7.579
+gpu25raw|square|Kethrys Spire|12|Graphics:Frame 2268/SceneRender - ViewFamilies|7.565
+gpu25raw|square|Kethrys Spire|12|Graphics:Frame 2212|7.423
+gpu25raw|square|Kethrys Spire|12|Graphics:Frame 2212/SceneRender - ViewFamilies|7.405
+gpu25raw|square|Kethrys Spire|12|Graphics:Frame 2230/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies|7.137
+gpu25raw|square|Kethrys Spire|12|Graphics:Frame 2268/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies|7.082
+gpu25raw|square|Kethrys Spire|12|Graphics:Frame 2212/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies|6.906
+gpu25raw|square|Kethrys Spire|12|Graphics:Frame 2286|6.870
+gpu25raw|square|Kethrys Spire|12|Graphics:Frame 2286/SceneRender - ViewFamilies|6.856
+gpu25raw|square|Kethrys Spire|12|Graphics:Frame 2286/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies|6.361
+gpu25raw|square|Kethrys Spire|12|Compute:Frame 2268|1.374
+gpu25raw|square|Kethrys Spire|12|Compute:Frame 2268/SceneRender - ViewFamilies|1.373
+gpu25raw|square|Kethrys Spire|12|Compute:Frame 2268/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies|1.372
+gpu25raw|square|Kethrys Spire|12|Compute:Frame 2212|1.018
+gpu25raw|square|Kethrys Spire|12|Compute:Frame 2212/SceneRender - ViewFamilies|1.017
+gpu25raw|square|Kethrys Spire|12|Compute:Frame 2212/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies|1.016
+gpu25raw|square|Kethrys Spire|12|Compute:Frame 2230/SceneRender - ViewFamilies|0.685
+gpu25raw|square|Kethrys Spire|12|Compute:Frame 2230|0.685
+gpu25raw|square|Kethrys Spire|12|Compute:Frame 2230/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies|0.683
+gpu25raw|square|Kethrys Spire|12|Compute:Frame 2249|0.612
+gpu25raw|square|Kethrys Spire|12|Compute:Frame 2249/SceneRender - ViewFamilies|0.612
+gpu25raw|square|Kethrys Spire|12|Compute:Frame 2249/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies|0.610
+gpu25raw|square|Kethrys Spire|12|Compute:Frame 2286/SceneRender - ViewFamilies|0.508
+gpu25raw|square|Kethrys Spire|12|Compute:Frame 2286|0.508
+gpu25raw|square|Kethrys Spire|12|Compute:Frame 2286/SceneRender - ViewFamilies/RenderGraphExecute - /ViewFamilies|0.507
+gpu25raw|square|Kethrys Spire|12|Graphics:Frame 2249/SceneRender - ViewFamilies/GPUSkinCache|0.407
+gpu25raw|square|Kethrys Spire|12|Graphics:Frame 2230/SceneRender - ViewFamilies/GPUSkinCache|0.373
+gpu25raw|square|Kethrys Spire|12|Graphics:Frame 2212/SceneRender - ViewFamilies/GPUSkinCache|0.371
+gpu25raw|square|Kethrys Spire|12|Graphics:Frame 2286/SceneRender - ViewFamilies/GPUSkinCache|0.367
+gpu25raw|square|Kethrys Spire|12|Graphics:Frame 2268/SceneRender - ViewFamilies/GPUSkinCache|0.362
+gpu25raw|square|Kethrys Spire|12|Graphics:BufferPoolCopyOps|0.058
+gpu25raw|square|Kethrys Spire|12|Graphics:Frame 2212/SceneRender - ViewFamilies/UpdateLumenSceneBuffers|0.010
+gpu25raw|square|Kethrys Spire|12|Graphics:Frame 2249/RenderGraphExecute - Slate|0.008
+gpu25raw|square|Kethrys Spire|12|Graphics:Frame 2286/RenderGraphExecute - Slate|0.008
+gpu25raw|square|Kethrys Spire|12|Graphics:Frame 2212/RenderGraphExecute - Slate|0.007
+perf|done

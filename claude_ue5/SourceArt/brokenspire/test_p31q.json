@@ -1,0 +1,1271 @@
+{
+ "tag": "p31q",
+ "plan": [
+  "quiet31",
+  "quality27"
+ ],
+ "level": "brokenspire",
+ "steps": [
+  {
+   "step": "quiet31",
+   "ok": true,
+   "turns": [
+    {
+     "quiet": 0,
+     "on": {
+      "mode": 1,
+      "active": 1,
+      "why": "city Brokenspire",
+      "gi": 2,
+      "refl": 2,
+      "shadow": 2,
+      "saved_gi": 3,
+      "saved_refl": 3,
+      "saved_shadow": 3,
+      "changes": 5,
+      "since": 0.08,
+      "biome": "-",
+      "wanted": 1,
+      "cover": 0,
+      "gap": 5.0,
+      "evals": 71,
+      "spread": 1.0,
+      "stepping": 0
+     },
+     "on_after_s": 2.71,
+     "light_on": {
+      "gi_downsample": "32",
+      "refl_downsample": "2",
+      "vsm_pages": "2048",
+      "vsm_bias_dir": "0",
+      "radiosity_spacing": "8",
+      "mesh_sdfs": "0",
+      "hit_lighting": "0",
+      "fog_grid": "16",
+      "ssr": "2",
+      "vsm_rays_local": "4"
+     },
+     "off": {
+      "mode": 0,
+      "active": 0,
+      "why": "none",
+      "gi": 3,
+      "refl": 3,
+      "shadow": 3,
+      "saved_gi": -1,
+      "saved_refl": -1,
+      "saved_shadow": -1,
+      "changes": 6,
+      "since": 0.09,
+      "biome": "-",
+      "wanted": 0,
+      "cover": 0,
+      "gap": 5.0,
+      "evals": 77,
+      "spread": 1.0,
+      "stepping": 0
+     },
+     "off_after_s": 1.38,
+     "light_off": {
+      "gi_downsample": "16",
+      "refl_downsample": "1",
+      "vsm_pages": "4096",
+      "vsm_bias_dir": "-1.5",
+      "radiosity_spacing": "4",
+      "mesh_sdfs": "1",
+      "hit_lighting": "1",
+      "fog_grid": "8",
+      "ssr": "3",
+      "vsm_rays_local": "8"
+     },
+     "gi_ms": [
+      473.1,
+      728.95
+     ],
+     "changes": [
+      {
+       "dir": "down",
+       "why": "city Brokenspire [shadow]",
+       "from": "3 3 3",
+       "to": "3 3 2",
+       "set_ms": 0.44,
+       "before_mean": 99.6,
+       "after_max": 625.4
+      },
+      {
+       "dir": "down",
+       "why": "city Brokenspire [refl]",
+       "from": "3 3 2",
+       "to": "3 2 2",
+       "set_ms": 0.36,
+       "before_mean": 112.5,
+       "after_max": 625.4
+      },
+      {
+       "dir": "down",
+       "why": "city Brokenspire [gi]",
+       "from": "3 2 2",
+       "to": "2 2 2",
+       "set_ms": 473.1,
+       "before_mean": 120.4,
+       "after_max": 2528.5
+      },
+      {
+       "dir": "up",
+       "why": "rd.Quality27 0 [shadow+refl+gi]",
+       "from": "2 2 2",
+       "to": "3 3 3",
+       "set_ms": 728.95,
+       "before_mean": 214.7,
+       "after_max": 1841.8
+      }
+     ]
+    },
+    {
+     "quiet": 1,
+     "on": {
+      "mode": 1,
+      "active": 1,
+      "why": "city Brokenspire",
+      "gi": 2,
+      "refl": 2,
+      "shadow": 2,
+      "saved_gi": 3,
+      "saved_refl": 3,
+      "saved_shadow": 3,
+      "changes": 9,
+      "since": 0.23,
+      "biome": "-",
+      "wanted": 1,
+      "cover": 0,
+      "gap": 5.0,
+      "evals": 91,
+      "spread": 1.0,
+      "stepping": 0
+     },
+     "on_after_s": 2.37,
+     "light_on": {
+      "gi_downsample": "32",
+      "refl_downsample": "2",
+      "vsm_pages": "2048",
+      "vsm_bias_dir": "0",
+      "radiosity_spacing": "8",
+      "mesh_sdfs": "0",
+      "hit_lighting": "0",
+      "fog_grid": "16",
+      "ssr": "2",
+      "vsm_rays_local": "4"
+     },
+     "off": {
+      "mode": 0,
+      "active": 0,
+      "why": "none",
+      "gi": 3,
+      "refl": 3,
+      "shadow": 3,
+      "saved_gi": -1,
+      "saved_refl": -1,
+      "saved_shadow": -1,
+      "changes": 10,
+      "since": 0.01,
+      "biome": "-",
+      "wanted": 0,
+      "cover": 0,
+      "gap": 5.0,
+      "evals": 102,
+      "spread": 1.0,
+      "stepping": 0
+     },
+     "off_after_s": 0.39,
+     "light_off": {
+      "gi_downsample": "16",
+      "refl_downsample": "1",
+      "vsm_pages": "4096",
+      "vsm_bias_dir": "-1.5",
+      "radiosity_spacing": "4",
+      "mesh_sdfs": "1",
+      "hit_lighting": "1",
+      "fog_grid": "8",
+      "ssr": "3",
+      "vsm_rays_local": "8"
+     },
+     "gi_ms": [
+      0.68,
+      1.01
+     ],
+     "changes": [
+      {
+       "dir": "down",
+       "why": "city Brokenspire [shadow]",
+       "from": "3 3 3",
+       "to": "3 3 2",
+       "set_ms": 0.41,
+       "before_mean": 196.7,
+       "after_max": 601.8
+      },
+      {
+       "dir": "down",
+       "why": "city Brokenspire [refl]",
+       "from": "3 3 2",
+       "to": "3 2 2",
+       "set_ms": 0.29,
+       "before_mean": 244.0,
+       "after_max": 359.1
+      },
+      {
+       "dir": "down",
+       "why": "city Brokenspire [gi]",
+       "from": "3 2 2",
+       "to": "2 2 2",
+       "set_ms": 0.68,
+       "before_mean": 268.8,
+       "after_max": 251.9
+      },
+      {
+       "dir": "up",
+       "why": "rd.Quality27 0 [shadow+refl+gi]",
+       "from": "2 2 2",
+       "to": "3 3 3",
+       "set_ms": 1.01,
+       "before_mean": 195.3,
+       "after_max": 461.7
+      }
+     ]
+    },
+    {
+     "quiet": 0,
+     "on": {
+      "mode": 1,
+      "active": 1,
+      "why": "city Brokenspire",
+      "gi": 2,
+      "refl": 2,
+      "shadow": 2,
+      "saved_gi": 3,
+      "saved_refl": 3,
+      "saved_shadow": 3,
+      "changes": 13,
+      "since": 0.07,
+      "biome": "-",
+      "wanted": 1,
+      "cover": 0,
+      "gap": 5.0,
+      "evals": 118,
+      "spread": 1.0,
+      "stepping": 0
+     },
+     "on_after_s": 2.39,
+     "light_on": {
+      "gi_downsample": "32",
+      "refl_downsample": "2",
+      "vsm_pages": "2048",
+      "vsm_bias_dir": "0",
+      "radiosity_spacing": "8",
+      "mesh_sdfs": "0",
+      "hit_lighting": "0",
+      "fog_grid": "16",
+      "ssr": "2",
+      "vsm_rays_local": "4"
+     },
+     "off": {
+      "mode": 0,
+      "active": 0,
+      "why": "none",
+      "gi": 3,
+      "refl": 3,
+      "shadow": 3,
+      "saved_gi": -1,
+      "saved_refl": -1,
+      "saved_shadow": -1,
+      "changes": 14,
+      "since": 0.07,
+      "biome": "-",
+      "wanted": 0,
+      "cover": 0,
+      "gap": 5.0,
+      "evals": 125,
+      "spread": 1.0,
+      "stepping": 0
+     },
+     "off_after_s": 0.86,
+     "light_off": {
+      "gi_downsample": "16",
+      "refl_downsample": "1",
+      "vsm_pages": "4096",
+      "vsm_bias_dir": "-1.5",
+      "radiosity_spacing": "4",
+      "mesh_sdfs": "1",
+      "hit_lighting": "1",
+      "fog_grid": "8",
+      "ssr": "3",
+      "vsm_rays_local": "8"
+     },
+     "gi_ms": [
+      526.01,
+      537.09
+     ],
+     "changes": [
+      {
+       "dir": "down",
+       "why": "city Brokenspire [shadow]",
+       "from": "3 3 3",
+       "to": "3 3 2",
+       "set_ms": 0.49,
+       "before_mean": 181.6,
+       "after_max": 1795.6
+      },
+      {
+       "dir": "down",
+       "why": "city Brokenspire [refl]",
+       "from": "3 3 2",
+       "to": "3 2 2",
+       "set_ms": 0.36,
+       "before_mean": 187.2,
+       "after_max": 1795.6
+      },
+      {
+       "dir": "down",
+       "why": "city Brokenspire [gi]",
+       "from": "3 2 2",
+       "to": "2 2 2",
+       "set_ms": 526.01,
+       "before_mean": 185.8,
+       "after_max": 1795.6
+      },
+      {
+       "dir": "up",
+       "why": "rd.Quality27 0 [shadow+refl+gi]",
+       "from": "2 2 2",
+       "to": "3 3 3",
+       "set_ms": 537.09,
+       "before_mean": 183.0,
+       "after_max": 1979.4
+      }
+     ]
+    },
+    {
+     "quiet": 1,
+     "on": {
+      "mode": 1,
+      "active": 1,
+      "why": "city Brokenspire",
+      "gi": 2,
+      "refl": 2,
+      "shadow": 2,
+      "saved_gi": 3,
+      "saved_refl": 3,
+      "saved_shadow": 3,
+      "changes": 17,
+      "since": 0.31,
+      "biome": "-",
+      "wanted": 1,
+      "cover": 0,
+      "gap": 5.0,
+      "evals": 139,
+      "spread": 1.0,
+      "stepping": 0
+     },
+     "on_after_s": 2.11,
+     "light_on": {
+      "gi_downsample": "32",
+      "refl_downsample": "2",
+      "vsm_pages": "2048",
+      "vsm_bias_dir": "0",
+      "radiosity_spacing": "8",
+      "mesh_sdfs": "0",
+      "hit_lighting": "0",
+      "fog_grid": "16",
+      "ssr": "2",
+      "vsm_rays_local": "4"
+     },
+     "off": {
+      "mode": 0,
+      "active": 0,
+      "why": "none",
+      "gi": 3,
+      "refl": 3,
+      "shadow": 3,
+      "saved_gi": -1,
+      "saved_refl": -1,
+      "saved_shadow": -1,
+      "changes": 18,
+      "since": 0.27,
+      "biome": "-",
+      "wanted": 0,
+      "cover": 0,
+      "gap": 5.0,
+      "evals": 151,
+      "spread": 1.0,
+      "stepping": 0
+     },
+     "off_after_s": 0.39,
+     "light_off": {
+      "gi_downsample": "16",
+      "refl_downsample": "1",
+      "vsm_pages": "4096",
+      "vsm_bias_dir": "-1.5",
+      "radiosity_spacing": "4",
+      "mesh_sdfs": "1",
+      "hit_lighting": "1",
+      "fog_grid": "8",
+      "ssr": "3",
+      "vsm_rays_local": "8"
+     },
+     "gi_ms": [
+      0.38,
+      0.81
+     ],
+     "changes": [
+      {
+       "dir": "down",
+       "why": "city Brokenspire [shadow]",
+       "from": "3 3 3",
+       "to": "3 3 2",
+       "set_ms": 0.36,
+       "before_mean": 217.6,
+       "after_max": 537.8
+      },
+      {
+       "dir": "down",
+       "why": "city Brokenspire [refl]",
+       "from": "3 3 2",
+       "to": "3 2 2",
+       "set_ms": 0.29,
+       "before_mean": 228.3,
+       "after_max": 317.0
+      },
+      {
+       "dir": "down",
+       "why": "city Brokenspire [gi]",
+       "from": "3 2 2",
+       "to": "2 2 2",
+       "set_ms": 0.38,
+       "before_mean": 209.8,
+       "after_max": 317.0
+      },
+      {
+       "dir": "up",
+       "why": "rd.Quality27 0 [shadow+refl+gi]",
+       "from": "2 2 2",
+       "to": "3 3 3",
+       "set_ms": 0.81,
+       "before_mean": 83.7,
+       "after_max": 260.1
+      }
+     ]
+    }
+   ],
+   "forced_epic": [
+    "sg.GlobalIlluminationQuality",
+    "sg.ReflectionQuality",
+    "sg.ShadowQuality"
+   ],
+   "callback_ms": 497.6,
+   "gi_ms_off": [
+    473.1,
+    728.95,
+    526.01,
+    537.09
+   ],
+   "gi_ms_on": [
+    0.68,
+    1.01,
+    0.38,
+    0.81
+   ],
+   "failed": []
+  },
+  {
+   "step": "quality27",
+   "ok": true,
+   "cities": {
+    "Brokenspire": {
+     "cover_waited": 0.0,
+     "in_walls": true,
+     "lowered_after_s": 0.7,
+     "on": {
+      "mode": 1,
+      "active": 1,
+      "why": "city Brokenspire",
+      "gi": 2,
+      "refl": 2,
+      "shadow": 2,
+      "saved_gi": 3,
+      "saved_refl": 3,
+      "saved_shadow": 3,
+      "changes": 21,
+      "since": 0.18,
+      "biome": "-",
+      "wanted": 1,
+      "cover": 0,
+      "gap": 5.0,
+      "evals": 171,
+      "spread": 1.0,
+      "stepping": 0
+     },
+     "light_on": {
+      "gi_downsample": "32",
+      "refl_downsample": "2",
+      "vsm_pages": "2048",
+      "vsm_bias_dir": "0",
+      "radiosity_spacing": "8",
+      "mesh_sdfs": "0",
+      "hit_lighting": "0",
+      "fog_grid": "16",
+      "ssr": "2",
+      "vsm_rays_local": "4"
+     },
+     "shot_on": true,
+     "back_after_s": 0.31,
+     "back_after_evals": 1,
+     "off": {
+      "mode": 0,
+      "active": 0,
+      "why": "none",
+      "gi": 3,
+      "refl": 3,
+      "shadow": 3,
+      "saved_gi": -1,
+      "saved_refl": -1,
+      "saved_shadow": -1,
+      "changes": 22,
+      "since": 0.02,
+      "biome": "-",
+      "wanted": 0,
+      "cover": 0,
+      "gap": 5.0,
+      "evals": 180,
+      "spread": 1.0,
+      "stepping": 0
+     },
+     "light_off": {
+      "gi_downsample": "16",
+      "refl_downsample": "1",
+      "vsm_pages": "4096",
+      "vsm_bias_dir": "-1.5",
+      "radiosity_spacing": "4",
+      "mesh_sdfs": "1",
+      "hit_lighting": "1",
+      "fog_grid": "8",
+      "ssr": "3",
+      "vsm_rays_local": "8"
+     },
+     "shot_off": true,
+     "again_after_s": 2.33,
+     "again": {
+      "mode": 1,
+      "active": 1,
+      "why": "city Brokenspire",
+      "gi": 2,
+      "refl": 2,
+      "shadow": 2,
+      "saved_gi": 3,
+      "saved_refl": 3,
+      "saved_shadow": 3,
+      "changes": 25,
+      "since": 0.53,
+      "biome": "-",
+      "wanted": 1,
+      "cover": 0,
+      "gap": 5.0,
+      "evals": 194,
+      "spread": 1.0,
+      "stepping": 0
+     },
+     "others_after": {
+      "sg.PostProcessQuality": 3,
+      "sg.TextureQuality": 3,
+      "sg.EffectsQuality": 3,
+      "sg.FoliageQuality": 3,
+      "sg.ViewDistanceQuality": 3
+     },
+     "portcullis_up": true,
+     "walked_out": {
+      "from_gate_m": 78.5,
+      "in_walls": false,
+      "biome": "farms",
+      "back_after_s": 0.0,
+      "state": {
+       "mode": 1,
+       "active": 0,
+       "why": "none",
+       "gi": 3,
+       "refl": 3,
+       "shadow": 3,
+       "saved_gi": -1,
+       "saved_refl": -1,
+       "saved_shadow": -1,
+       "changes": 28,
+       "since": 23.16,
+       "biome": "farms",
+       "wanted": 0,
+       "cover": 0,
+       "gap": 5.0,
+       "evals": 283,
+       "spread": 1.0,
+       "stepping": 0
+      }
+     },
+     "walked_in": {
+      "state": {
+       "mode": 1,
+       "active": 1,
+       "why": "city Brokenspire",
+       "gi": 2,
+       "refl": 2,
+       "shadow": 2,
+       "saved_gi": 3,
+       "saved_refl": 3,
+       "saved_shadow": 3,
+       "changes": 31,
+       "since": 0.03,
+       "biome": "-",
+       "wanted": 1,
+       "cover": 0,
+       "gap": 5.0,
+       "evals": 286,
+       "spread": 1.0,
+       "stepping": 0
+      },
+      "after_s": 0.54
+     }
+    },
+    "Heaven": {
+     "cover_waited": 0.0,
+     "in_walls": true,
+     "lowered_after_s": 0.0,
+     "on": {
+      "mode": 1,
+      "active": 1,
+      "why": "city Heaven",
+      "gi": 2,
+      "refl": 2,
+      "shadow": 2,
+      "saved_gi": 3,
+      "saved_refl": 3,
+      "saved_shadow": 3,
+      "changes": 31,
+      "since": 21.34,
+      "biome": "-",
+      "wanted": 1,
+      "cover": 0,
+      "gap": 5.0,
+      "evals": 317,
+      "spread": 1.0,
+      "stepping": 0
+     },
+     "light_on": {
+      "gi_downsample": "32",
+      "refl_downsample": "2",
+      "vsm_pages": "2048",
+      "vsm_bias_dir": "0",
+      "radiosity_spacing": "8",
+      "mesh_sdfs": "0",
+      "hit_lighting": "0",
+      "fog_grid": "16",
+      "ssr": "2",
+      "vsm_rays_local": "4"
+     },
+     "shot_on": true,
+     "back_after_s": 0.37,
+     "back_after_evals": 1,
+     "off": {
+      "mode": 0,
+      "active": 0,
+      "why": "none",
+      "gi": 3,
+      "refl": 3,
+      "shadow": 3,
+      "saved_gi": -1,
+      "saved_refl": -1,
+      "saved_shadow": -1,
+      "changes": 32,
+      "since": 0.01,
+      "biome": "-",
+      "wanted": 0,
+      "cover": 0,
+      "gap": 5.0,
+      "evals": 324,
+      "spread": 1.0,
+      "stepping": 0
+     },
+     "light_off": {
+      "gi_downsample": "16",
+      "refl_downsample": "1",
+      "vsm_pages": "4096",
+      "vsm_bias_dir": "-1.5",
+      "radiosity_spacing": "4",
+      "mesh_sdfs": "1",
+      "hit_lighting": "1",
+      "fog_grid": "8",
+      "ssr": "3",
+      "vsm_rays_local": "8"
+     },
+     "shot_off": true,
+     "again_after_s": 2.21,
+     "again": {
+      "mode": 1,
+      "active": 1,
+      "why": "city Heaven",
+      "gi": 2,
+      "refl": 2,
+      "shadow": 2,
+      "saved_gi": 3,
+      "saved_refl": 3,
+      "saved_shadow": 3,
+      "changes": 35,
+      "since": 0.63,
+      "biome": "-",
+      "wanted": 1,
+      "cover": 0,
+      "gap": 5.0,
+      "evals": 335,
+      "spread": 1.0,
+      "stepping": 0
+     },
+     "others_after": {
+      "sg.PostProcessQuality": 3,
+      "sg.TextureQuality": 3,
+      "sg.EffectsQuality": 3,
+      "sg.FoliageQuality": 3,
+      "sg.ViewDistanceQuality": 3
+     }
+    }
+   },
+   "groups_before": {
+    "sg.GlobalIlluminationQuality": 2,
+    "sg.ReflectionQuality": 2,
+    "sg.ShadowQuality": 2,
+    "sg.PostProcessQuality": 3,
+    "sg.TextureQuality": 3
+   },
+   "forced_epic": [
+    "sg.GlobalIlluminationQuality",
+    "sg.ReflectionQuality",
+    "sg.ShadowQuality"
+   ],
+   "changes": [
+    {
+     "n": 19,
+     "t": 526.0,
+     "dir": "down",
+     "why": "city Brokenspire [shadow]",
+     "from": "3 3 3",
+     "to": "3 3 2",
+     "set_ms": 0.5,
+     "cover": 0,
+     "before_max": 584.1,
+     "before_mean": 224.9,
+     "after_max": 362.9,
+     "after_mean": 154.6,
+     "after_n": 18,
+     "done": 1,
+     "step": 0
+    },
+    {
+     "n": 20,
+     "t": 526.37,
+     "dir": "down",
+     "why": "city Brokenspire [refl]",
+     "from": "3 3 2",
+     "to": "3 2 2",
+     "set_ms": 0.33,
+     "cover": 0,
+     "before_max": 584.1,
+     "before_mean": 225.4,
+     "after_max": 214.0,
+     "after_mean": 142.4,
+     "after_n": 17,
+     "done": 1,
+     "step": 1
+    },
+    {
+     "n": 21,
+     "t": 526.42,
+     "dir": "down",
+     "why": "city Brokenspire [gi]",
+     "from": "3 2 2",
+     "to": "2 2 2",
+     "set_ms": 0.78,
+     "cover": 0,
+     "before_max": 584.1,
+     "before_mean": 225.2,
+     "after_max": 214.0,
+     "after_mean": 147.9,
+     "after_n": 16,
+     "done": 1,
+     "step": 1
+    },
+    {
+     "n": 22,
+     "t": 531.23,
+     "dir": "up",
+     "why": "rd.Quality27 0 [shadow+refl+gi]",
+     "from": "2 2 2",
+     "to": "3 3 3",
+     "set_ms": 0.8,
+     "cover": 0,
+     "before_max": 2056.5,
+     "before_mean": 488.7,
+     "after_max": 418.2,
+     "after_mean": 160.8,
+     "after_n": 14,
+     "done": 1,
+     "step": 0
+    },
+    {
+     "n": 23,
+     "t": 536.6,
+     "dir": "down",
+     "why": "city Brokenspire [shadow]",
+     "from": "3 3 3",
+     "to": "3 3 2",
+     "set_ms": 0.47,
+     "cover": 0,
+     "before_max": 1364.0,
+     "before_mean": 283.8,
+     "after_max": 797.6,
+     "after_mean": 533.4,
+     "after_n": 4,
+     "done": 1,
+     "step": 0
+    },
+    {
+     "n": 24,
+     "t": 537.09,
+     "dir": "down",
+     "why": "city Brokenspire [refl]",
+     "from": "3 3 2",
+     "to": "3 2 2",
+     "set_ms": 0.26,
+     "cover": 0,
+     "before_max": 489.6,
+     "before_mean": 251.3,
+     "after_max": 797.6,
+     "after_mean": 548.0,
+     "after_n": 3,
+     "done": 1,
+     "step": 1
+    },
+    {
+     "n": 25,
+     "t": 537.15,
+     "dir": "down",
+     "why": "city Brokenspire [gi]",
+     "from": "3 2 2",
+     "to": "2 2 2",
+     "set_ms": 0.42,
+     "cover": 0,
+     "before_max": 489.6,
+     "before_mean": 229.6,
+     "after_max": 797.6,
+     "after_mean": 794.0,
+     "after_n": 2,
+     "done": 1,
+     "step": 1
+    },
+    {
+     "n": 26,
+     "t": 543.12,
+     "dir": "up",
+     "why": "left [shadow]",
+     "from": "2 2 2",
+     "to": "2 2 3",
+     "set_ms": 0.61,
+     "cover": 0,
+     "before_max": 2651.2,
+     "before_mean": 336.9,
+     "after_max": 889.4,
+     "after_mean": 134.5,
+     "after_n": 22,
+     "done": 1,
+     "step": 0
+    },
+    {
+     "n": 27,
+     "t": 543.25,
+     "dir": "up",
+     "why": "left [refl]",
+     "from": "2 2 3",
+     "to": "2 3 3",
+     "set_ms": 0.35,
+     "cover": 0,
+     "before_max": 2651.2,
+     "before_mean": 322.4,
+     "after_max": 889.4,
+     "after_mean": 129.0,
+     "after_n": 23,
+     "done": 1,
+     "step": 1
+    },
+    {
+     "n": 28,
+     "t": 543.32,
+     "dir": "up",
+     "why": "left [gi]",
+     "from": "2 3 3",
+     "to": "3 3 3",
+     "set_ms": 0.88,
+     "cover": 0,
+     "before_max": 2651.2,
+     "before_mean": 305.7,
+     "after_max": 889.4,
+     "after_mean": 129.0,
+     "after_n": 23,
+     "done": 1,
+     "step": 1
+    },
+    {
+     "n": 29,
+     "t": 566.74,
+     "dir": "down",
+     "why": "city Brokenspire [shadow]",
+     "from": "3 3 3",
+     "to": "3 3 2",
+     "set_ms": 0.44,
+     "cover": 0,
+     "before_max": 107.3,
+     "before_mean": 42.1,
+     "after_max": 168.8,
+     "after_mean": 127.3,
+     "after_n": 2,
+     "done": 1,
+     "step": 0
+    },
+    {
+     "n": 30,
+     "t": 566.91,
+     "dir": "down",
+     "why": "city Brokenspire [refl]",
+     "from": "3 3 2",
+     "to": "3 2 2",
+     "set_ms": 0.3,
+     "cover": 0,
+     "before_max": 168.8,
+     "before_mean": 45.3,
+     "after_max": 85.8,
+     "after_mean": 85.8,
+     "after_n": 1,
+     "done": 1,
+     "step": 1
+    },
+    {
+     "n": 31,
+     "t": 566.99,
+     "dir": "down",
+     "why": "city Brokenspire [gi]",
+     "from": "3 2 2",
+     "to": "2 2 2",
+     "set_ms": 0.48,
+     "cover": 0,
+     "before_max": 168.8,
+     "before_mean": 46.6,
+     "after_max": 0.0,
+     "after_mean": 0.0,
+     "after_n": 0,
+     "done": 1,
+     "step": 1
+    },
+    {
+     "n": 32,
+     "t": 592.3,
+     "dir": "up",
+     "why": "rd.Quality27 0 [shadow+refl+gi]",
+     "from": "2 2 2",
+     "to": "3 3 3",
+     "set_ms": 1.55,
+     "cover": 0,
+     "before_max": 1095.5,
+     "before_mean": 210.6,
+     "after_max": 715.5,
+     "after_mean": 237.4,
+     "after_n": 9,
+     "done": 1,
+     "step": 0
+    },
+    {
+     "n": 33,
+     "t": 597.41,
+     "dir": "down",
+     "why": "city Heaven [shadow]",
+     "from": "3 3 3",
+     "to": "3 3 2",
+     "set_ms": 0.41,
+     "cover": 0,
+     "before_max": 1353.1,
+     "before_mean": 297.8,
+     "after_max": 615.0,
+     "after_mean": 162.0,
+     "after_n": 18,
+     "done": 1,
+     "step": 0
+    },
+    {
+     "n": 34,
+     "t": 597.87,
+     "dir": "down",
+     "why": "city Heaven [refl]",
+     "from": "3 3 2",
+     "to": "3 2 2",
+     "set_ms": 0.27,
+     "cover": 0,
+     "before_max": 462.5,
+     "before_mean": 225.2,
+     "after_max": 615.0,
+     "after_mean": 136.4,
+     "after_n": 22,
+     "done": 1,
+     "step": 1
+    },
+    {
+     "n": 35,
+     "t": 597.92,
+     "dir": "down",
+     "why": "city Heaven [gi]",
+     "from": "3 2 2",
+     "to": "2 2 2",
+     "set_ms": 0.5,
+     "cover": 0,
+     "before_max": 462.5,
+     "before_mean": 224.6,
+     "after_max": 615.0,
+     "after_mean": 140.8,
+     "after_n": 21,
+     "done": 1,
+     "step": 1
+    }
+   ],
+   "gaps": [
+    5.37,
+    5.97,
+    23.42,
+    5.11
+   ],
+   "hitches": [
+    {
+     "n": 19,
+     "ns": [
+      19,
+      20,
+      21
+     ],
+     "dir": "down",
+     "why": [
+      "city Brokenspire [shadow]",
+      "city Brokenspire [refl]",
+      "city Brokenspire [gi]"
+     ],
+     "set_ms": [
+      0.5,
+      0.33,
+      0.78
+     ],
+     "cover": 0,
+     "before_max": 584.1,
+     "before_mean": 224.9,
+     "after_max": 362.9,
+     "excess_ms": 138.0,
+     "judged": false,
+     "note": "NOT JUDGED: editor stalls (a frame over 500 ms in the 2 s before the change)"
+    },
+    {
+     "n": 22,
+     "ns": [
+      22
+     ],
+     "dir": "up",
+     "why": [
+      "rd.Quality27 0 [shadow+refl+gi]"
+     ],
+     "set_ms": [
+      0.8
+     ],
+     "cover": 0,
+     "before_max": 2056.5,
+     "before_mean": 488.7,
+     "after_max": 418.2,
+     "excess_ms": -70.5,
+     "judged": false,
+     "note": "NOT JUDGED: editor stalls (a frame over 500 ms in the 2 s before the change)"
+    },
+    {
+     "n": 23,
+     "ns": [
+      23,
+      24,
+      25
+     ],
+     "dir": "down",
+     "why": [
+      "city Brokenspire [shadow]",
+      "city Brokenspire [refl]",
+      "city Brokenspire [gi]"
+     ],
+     "set_ms": [
+      0.47,
+      0.26,
+      0.42
+     ],
+     "cover": 0,
+     "before_max": 1364.0,
+     "before_mean": 283.8,
+     "after_max": 797.6,
+     "excess_ms": 513.8,
+     "judged": false,
+     "note": "NOT JUDGED: editor stalls (a frame over 500 ms in the 2 s before the change)"
+    },
+    {
+     "n": 26,
+     "ns": [
+      26,
+      27,
+      28
+     ],
+     "dir": "up",
+     "why": [
+      "left [shadow]",
+      "left [refl]",
+      "left [gi]"
+     ],
+     "set_ms": [
+      0.61,
+      0.35,
+      0.88
+     ],
+     "cover": 0,
+     "before_max": 2651.2,
+     "before_mean": 336.9,
+     "after_max": 889.4,
+     "excess_ms": 552.5,
+     "judged": false,
+     "note": "NOT JUDGED: editor stalls (a frame over 500 ms in the 2 s before the change)"
+    },
+    {
+     "n": 29,
+     "ns": [
+      29,
+      30,
+      31
+     ],
+     "dir": "down",
+     "why": [
+      "city Brokenspire [shadow]",
+      "city Brokenspire [refl]",
+      "city Brokenspire [gi]"
+     ],
+     "set_ms": [
+      0.44,
+      0.3,
+      0.48
+     ],
+     "cover": 0,
+     "before_max": 107.3,
+     "before_mean": 42.1,
+     "after_max": 168.8,
+     "excess_ms": 126.7,
+     "judged": true,
+     "note": null
+    },
+    {
+     "n": 32,
+     "ns": [
+      32
+     ],
+     "dir": "up",
+     "why": [
+      "rd.Quality27 0 [shadow+refl+gi]"
+     ],
+     "set_ms": [
+      1.55
+     ],
+     "cover": 0,
+     "before_max": 1095.5,
+     "before_mean": 210.6,
+     "after_max": 715.5,
+     "excess_ms": 504.9,
+     "judged": false,
+     "note": "NOT JUDGED: editor stalls (a frame over 500 ms in the 2 s before the change)"
+    },
+    {
+     "n": 33,
+     "ns": [
+      33,
+      34,
+      35
+     ],
+     "dir": "down",
+     "why": [
+      "city Heaven [shadow]",
+      "city Heaven [refl]",
+      "city Heaven [gi]"
+     ],
+     "set_ms": [
+      0.41,
+      0.27,
+      0.5
+     ],
+     "cover": 0,
+     "before_max": 1353.1,
+     "before_mean": 297.8,
+     "after_max": 615.0,
+     "excess_ms": 317.2,
+     "judged": false,
+     "note": "NOT JUDGED: editor stalls (a frame over 500 ms in the 2 s before the change)"
+    }
+   ],
+   "hitch": {
+    "worst_after_ms": 889.4,
+    "worst_before_ms": 2651.2,
+    "worst_set_ms": 1.55,
+    "worst_excess_ms": 552.5,
+    "judged": 1,
+    "not_judged": 6,
+    "worst_judged_excess_ms": 126.7,
+    "set_ms_by_groups": {
+     "shadow": [
+      0.5,
+      0.47,
+      0.61,
+      0.44,
+      0.41
+     ],
+     "refl": [
+      0.33,
+      0.26,
+      0.35,
+      0.3,
+      0.27
+     ],
+     "gi": [
+      0.78,
+      0.42,
+      0.88,
+      0.48,
+      0.5
+     ],
+     "shadow+refl+gi": [
+      0.8,
+      1.55
+     ]
+    }
+   },
+   "hitch_editor_measures": {
+    "no_long_hitch": true,
+    "set_ms_under_1500": true,
+    "note": "NOT JUDGED in the editor: measured in the package (q27change lines)"
+   },
+   "failed": []
+  }
+ ],
+ "windows_hidden": "claude_ue5 - Unreal Editor, Message Log",
+ "square_dyn_res_found": 1,
+ "shots": [
+  "bs_p31q_quality27_Brokenspire_on.png",
+  "bs_p31q_quality27_Brokenspire_off.png",
+  "bs_p31q_quality27_Heaven_on.png",
+  "bs_p31q_quality27_Heaven_off.png"
+ ],
+ "error": null,
+ "saves_put_back": 1,
+ "windows_shown_again": 2
+}

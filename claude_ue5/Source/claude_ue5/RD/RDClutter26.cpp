@@ -6,6 +6,7 @@
 #include "RD/RDCrowd24.h"
 #include "Components/HierarchicalInstancedStaticMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
+#include "Components/SkeletalMeshComponent.h"
 #include "Components/BoxComponent.h"
 #include "Components/DecalComponent.h"
 #include "NiagaraComponent.h"
@@ -50,6 +51,15 @@ static TAutoConsoleVariable<int32> CVarRDDecalSurface26(TEXT("rd.DecalSurface26"
 	TEXT("PR 6: a clutter decal laid only where a line along its normal meets a surface within 80 cm, and moved onto it (0: where asked)."), ECVF_Default);
 static TAutoConsoleVariable<int32> CVarRDGroundPaint26(TEXT("rd.GroundPaint26"), 1,
 	TEXT("The town ground's mud and wetness (M_IV_Ground26's B channel) where the clutter paints it; 0 the old ground."), ECVF_Default);
+
+// (2026-12-23: Graymourne's clutter took one frame of 2.3 s, Brokenspire's 0.6 s: every place asked built a string for every footprint of the
+//  town, every zone point measured every lane and door anew, and LayKind read everything laid again at each call. The same questions asked
+//  cheaply: what is laid is the same to the bit (884 clutter31))
+static TAutoConsoleVariable<int32> CVarRDClutterFast31(TEXT("rd.ClutterFast31"), 1,
+	TEXT("The town's clutter laid with its questions asked cheaply (the same clutter); 0 as before 2026-12-23, for comparison."), ECVF_Default);
+
+static TAutoConsoleVariable<float> CVarRDClutterSlice31(TEXT("rd.ClutterSliceMs31"), 6.f,
+	TEXT("The milliseconds a frame a town's clutter (its zones and its stands' things) is laid for as the town comes (four times it under the loading cover); 0 all in one frame, as before 2026-12-23."), ECVF_Default);
 
 bool RDClutter26On() { return CVarRDClutter26.GetValueOnGameThread() != 0; }
 bool RDClutterPcg26On() { return CVarRDClutterPcg26.GetValueOnGameThread() != 0; }
@@ -112,7 +122,7 @@ ERDClutterZone26 RDClutterZoneByName26(const FString& Name)
 }
 
 // ================================================================================================ the layers (PRs 6 to 9)
-FRDClutterLayer26::FRDClutterLayer26(const TCHAR* InName, int32 InOrder, FFn InFn) : Name(InName), Order(InOrder), Fn(InFn)
+FRDClutterLayer26::FRDClutterLayer26(const TCHAR* InName, int32 InOrder, FFn InFn, FStepFn InStep) : Name(InName), Order(InOrder), Fn(InFn), StepFn(InStep)
 {
 	All().Add(this);
 }
@@ -254,8 +264,17 @@ FString ARDSection::Clutter26TileWhy(const FVector& P, uint32 Flags) const
 FString ARDSection::Clutter26FootWhy(const FVector& P, float R) const
 {
 	const FVector2D Q(P.X, P.Y);
+	const bool bFast = CVarRDClutterFast31.GetValueOnGameThread() != 0;
 	for (const FFoot& F : TownFeet)
 	{
+		if (bFast)
+		{
+			// (out of its circle: no turn, no name asked)
+			const double Rr = F.H.X + F.H.Y + 2.0 * R + 1.0;
+			if (FVector2D::DistSquared(Q, F.C) > Rr * Rr) continue;
+			const FVector2D Df = (Q - F.C).GetRotated(-F.Yaw);
+			if (FMath::Abs(Df.X) > F.H.X + R || FMath::Abs(Df.Y) > F.H.Y + R) continue;
+		}
 		if (F.Name.ToString().StartsWith(TEXT("Clutter26."))) continue;
 		const FVector2D D = (Q - F.C).GetRotated(-F.Yaw);
 		if (FMath::Abs(D.X) <= F.H.X + R && FMath::Abs(D.Y) <= F.H.Y + R) return FString::Printf(TEXT("a footprint (%s)"), *F.Name.ToString());
@@ -269,6 +288,23 @@ float ARDSection::Clutter26WaterDist(const FVector& P) const
 	const float M = TileSize24();
 	const FIntPoint T = WorldToLocal(P);
 	float Best = 1e5f;
+	if (CVarRDClutterFast31.GetValueOnGameThread() != 0)
+	{
+		// (only the harbour's own tiles within the 8 are asked: none for a place far from it)
+		const int32 X0 = FMath::Max(T.X - 8, FMath::Max(TownHarbour.Min.X, 0)), X1 = FMath::Min(T.X + 8, FMath::Min(TownHarbour.Max.X, N) - 1);
+		const int32 Y0 = FMath::Max(T.Y - 8, FMath::Max(TownHarbour.Min.Y, 0)), Y1 = FMath::Min(T.Y + 8, FMath::Min(TownHarbour.Max.Y, N) - 1);
+		float Best2 = 1e10f;
+		for (int32 X = X0; X <= X1; ++X)
+			for (int32 Y = Y0; Y <= Y1; ++Y)
+			{
+				const FIntPoint O(X, Y);
+				const FVector C = LocalToWorld(O);
+				const float Ex = FMath::Max(FMath::Abs(P.X - C.X) - M * 0.5f, 0.f), Ey = FMath::Max(FMath::Abs(P.Y - C.Y) - M * 0.5f, 0.f);
+				const float E2 = Ex * Ex + Ey * Ey;
+				if (E2 < Best2 && InHarbourWater(O)) Best2 = E2;
+			}
+		return Best2 < 1e10f ? FMath::Min(Best, FMath::Sqrt(Best2)) : Best;
+	}
 	for (int32 Dx = -8; Dx <= 8; ++Dx)
 		for (int32 Dy = -8; Dy <= 8; ++Dy)
 		{
@@ -367,32 +403,107 @@ void ARDClutter26::Init(ARDDungeonGenerator* InGen, ARDSection* InSection, uint3
 		if (UBoxComponent* Bx = Cast<UBoxComponent>(RootComponent)) Bx->SetBoxExtent(FVector(Half * 2.f, Half * 2.f, 3000.f));
 	}
 	GateT = FPlatformTime::Seconds();
-	Build();
+	StartBuild31();
+}
+
+int32 ARDClutter26::KeyNow31() const
+{
+	// (PR 7: laid again once the square's crowd stands, its queue places and ways known)
+	return ARDDungeonGenerator::CrowdChoice24() * 16 + (Gen.IsValid() && Gen->Crowd24 != nullptr ? 8 : 0) + (RDClutterSample26On() ? 2 : 0) + (RDClutterPcg26On() ? 1 : 0);
 }
 
 void ARDClutter26::Build()
 {
+	StartBuild31();
+	FinishBuild31();
+}
+
+void ARDClutter26::FinishBuild31()
+{
+	if (Bld31.bOn) StepBuild31(DBL_MAX);
+}
+
+void ARDClutter26::StartBuild31()
+{
 	ClearAll();
+	LaidKey = KeyNow31();
 	if (!Section.IsValid() || !Gen.IsValid()) return;
+	Points.Reset();
+	Bld31.bOn = true;
+	Bld31.Started = FPlatformTime::Seconds();
+	Bld31.Ls = FRDClutterLayer26::All();
+	Bld31.Ls.Sort([](const FRDClutterLayer26& A, const FRDClutterLayer26& B) { return A.Order < B.Order; });
+}
+
+bool ARDClutter26::StepBuild31(double Deadline)
+{
+	// (2026-12-23: the zones and the stands' things were 90 to 160 and 170 to 280 ms of the one frame a town's clutter was laid in. The same
+	//  work in the same order, stopped when the frame's share is spent: the zones read, their points' distances, the layers one after another)
+	if (!Bld31.bOn) return true;
+	FBuild31& B = Bld31;
 	const double T0 = FPlatformTime::Seconds();
-	GatherZones();
-	TArray<FRDClutterLayer26*> Ls = FRDClutterLayer26::All();
-	Ls.Sort([](const FRDClutterLayer26& A, const FRDClutterLayer26& B) { return A.Order < B.Order; });
-	for (FRDClutterLayer26* L : Ls) if (L && L->Fn) L->Fn(*this);
-	if (RDClutterSample26On())
-		for (const FRDClutterKind26& K : Gen->ClutterKinds26) if (K.bSample && KindHere(K)) RunKind(K.Name, -1);
-	LaidKey = ARDDungeonGenerator::CrowdChoice24() * 16 + (Gen->Crowd24 != nullptr ? 8 : 0) + (RDClutterSample26On() ? 2 : 0) + (RDClutterPcg26On() ? 1 : 0);          // (PR 7: laid again once the square's crowd stands, its queue places and ways known)
+	auto Over = [&]() { return FPlatformTime::Seconds() >= Deadline; };
+	const TCHAR* At = TEXT("zones");
+	bool bDone = false;
+	if (B.Stage == 0)
+	{
+		if (ARDSection* S = Section.Get()) S->Clutter26Zones(B.Own);
+		B.GatherMs = (FPlatformTime::Seconds() - T0) * 1000.0; B.ZonesMs = B.GatherMs;
+		Points.Reserve(B.Own.Num());
+		B.Stage = 1;
+	}
+	if (B.Stage == 1 && !Over())
+	{
+		const double T1 = FPlatformTime::Seconds();
+		while (B.NextPoint < B.Own.Num())
+		{
+			PointAttrs(B.Own[B.NextPoint]); Points.Add(B.Own[B.NextPoint]); ++B.NextPoint;          // (each keeps its own zone)
+			if ((B.NextPoint & 31) == 0 && Over()) break;
+		}
+		B.ZonesMs += (FPlatformTime::Seconds() - T1) * 1000.0;
+		if (B.NextPoint >= B.Own.Num()) { B.Own.Empty(); B.Stage = 2; }
+	}
+	while (B.Stage == 2 && !Over())
+	{
+		if (!B.Ls.IsValidIndex(B.Layer)) { B.Stage = 3; break; }
+		FRDClutterLayer26* L = B.Ls[B.Layer];
+		const double Tl = FPlatformTime::Seconds();
+		bool bLaid = true;
+		if (L && L->StepFn) bLaid = L->StepFn(*this, Deadline, B.bLayerFirst);
+		else if (L && L->Fn) L->Fn(*this);
+		B.bLayerFirst = false;
+		B.LayerMs += (FPlatformTime::Seconds() - Tl) * 1000.0;
+		if (L) At = L->Name;
+		if (!bLaid) break;
+		if (L) B.LayersMs += FString::Printf(TEXT(", %s %.1f"), L->Name, B.LayerMs);
+		++B.Layer; B.bLayerFirst = true; B.LayerMs = 0.0;
+	}
+	if (B.Stage == 3)
+	{
+		if (RDClutterSample26On())
+			for (const FRDClutterKind26& K : Gen->ClutterKinds26) if (K.bSample && KindHere(K)) RunKind(K.Name, -1);
+		bDone = true;
+	}
+	const double Took = (FPlatformTime::Seconds() - T0) * 1000.0;
+	++B.Frames; B.Ms += Took;
+	if (Took > B.Longest) { B.Longest = Took; B.LongestAt = At; }
+	if (!bDone) return false;
+	B.bOn = false;
+	BuildLine31 = FString::Printf(TEXT("build31|%.1f|%d|%.1f|%s|%.2f"), B.Ms, B.Frames, B.Longest, *B.LongestAt, FPlatformTime::Seconds() - B.Started);
 	TMap<FName, int32> ByKind; for (const FRDClutterLaid26& L : Laid) ByKind.FindOrAdd(L.Kind)++;
 	FString S; for (const auto& Kv : ByKind) S += FString::Printf(TEXT(" %s=%d"), *Kv.Key.ToString(), Kv.Value);
-	UE_LOG(LogRDClutter26, Log, TEXT("RDCLUTTER26 %s: %d points, %d layers, %d laid (%d queued for PCG), %d decals, %d effects, %d refused, %.1f ms:%s"),
-		*TownName, Points.Num(), Ls.Num(), Laid.Num(), PcgQueue.Num(), Decals.Num(), Fxs.Num(), Refused, (FPlatformTime::Seconds() - T0) * 1000.0, *S);
+	UE_LOG(LogRDClutter26, Log, TEXT("RDCLUTTER26 %s: %d points, %d layers, %d laid (%d queued for PCG), %d decals, %d effects, %d refused, %.1f ms in %d frames over %.1f s, the longest %.1f ms (%s) (the zones %.1f, read in %.1f%s):%s"),
+		*TownName, Points.Num(), B.Ls.Num(), Laid.Num(), PcgQueue.Num(), Decals.Num(), Fxs.Num(), Refused, B.Ms, B.Frames, FPlatformTime::Seconds() - B.Started, B.Longest, *B.LongestAt, B.ZonesMs, B.GatherMs, *B.LayersMs, *S);
+	return true;
 }
 
 void ARDClutter26::ClearAll()
 {
+	Bld31 = FBuild31();          // (a build under way is let go)
 	for (auto& Kv : Hisms) if (Kv.Value) Kv.Value->DestroyComponent();
 	Hisms.Empty();
 	Laid.Empty();
+	LaidCells31.Empty(); LaidKinds31.Empty(); LaidRead31 = 0;
 	for (FDecal& D : Decals) if (D.C.IsValid()) D.C->DestroyComponent();
 	Decals.Empty();
 	for (FFx& F : Fxs) if (F.C.IsValid()) F.C->DestroyComponent();
@@ -477,21 +588,32 @@ void ARDClutter26::PointAttrs(FRDClutterPoint26& P) const
 	if (S->TownBlds.IsValidIndex(P.Bld)) P.BldKind = S->TownBlds[P.Bld].Kind;
 	P.DWater = S->Clutter26WaterDist(P.At);
 	// (the lanes' cores, read once a town)
-	static TWeakObjectPtr<const ARDSection> LaneOf; static TArray<FVector> La, Lb; static TArray<float> Lh; static TArray<uint8> Lk; static int32 LaneBlds = -1;
-	if (LaneOf.Get() != S || LaneBlds != S->TownBlds.Num()) { La.Reset(); Lb.Reset(); Lh.Reset(); Lk.Reset(); S->Clutter26Lanes(La, Lb, Lh, Lk); LaneOf = S; LaneBlds = S->TownBlds.Num(); }
+	static TWeakObjectPtr<const ARDSection> LaneOf; static TArray<FVector> La, Lb; static TArray<float> Lh; static TArray<uint8> Lk; static int32 LaneBlds = -1; static TArray<FVector> Doors;
+	if (LaneOf.Get() != S || LaneBlds != S->TownBlds.Num()) { La.Reset(); Lb.Reset(); Lh.Reset(); Lk.Reset(); S->Clutter26Lanes(La, Lb, Lh, Lk); LaneOf = S; LaneBlds = S->TownBlds.Num();
+		Doors.Reset();
+		for (const ARDSection::FTownBld& Bd : S->TownBlds)
+			if (Bd.DoorSide >= 0 && Bd.DoorSide <= 3) Doors.Add(S->LocalToWorld(Bd.DoorTile) + FVector(RDCl26Dir4[Bd.DoorSide].X, RDCl26Dir4[Bd.DoorSide].Y, 0.f) * (S->TileSize24() * 0.5f));
+	}
 	const FVector2D Q(P.At.X, P.At.Y);
 	P.DPath = 1e5f;
-	for (int32 I = 0; I < La.Num(); ++I) P.DPath = FMath::Min(P.DPath, RDCl26SegDist(Q, FVector2D(La[I].X, La[I].Y), FVector2D(Lb[I].X, Lb[I].Y)) - Lh[I]);
+	const bool bFast = CVarRDClutterFast31.GetValueOnGameThread() != 0;
+	for (int32 I = 0; I < La.Num(); ++I)
+	{
+		if (bFast)
+		{
+			// (a lane whose box is farther than the best so far cannot be nearer: no root taken)
+			const double Need = (double)P.DPath + Lh[I] + 1.0;
+			if (Need <= 0.0) continue;
+			const double Bx = FMath::Max3(FMath::Min(La[I].X, Lb[I].X) - Q.X, Q.X - FMath::Max(La[I].X, Lb[I].X), 0.0);
+			const double By = FMath::Max3(FMath::Min(La[I].Y, Lb[I].Y) - Q.Y, Q.Y - FMath::Max(La[I].Y, Lb[I].Y), 0.0);
+			if (Bx * Bx + By * By > Need * Need) continue;
+		}
+		P.DPath = FMath::Min(P.DPath, RDCl26SegDist(Q, FVector2D(La[I].X, La[I].Y), FVector2D(Lb[I].X, Lb[I].Y)) - Lh[I]);
+	}
 	P.DStall = 1e5f;
 	for (const ARDSection::FTownSpot& Sp : S->TownSpots) if (Sp.Kind == TS_Stall) P.DStall = FMath::Min(P.DStall, (float)FVector::Dist2D(Sp.At, P.At));
 	P.DDoor = 1e5f;
-	const float M = S->TileSize24();
-	for (const ARDSection::FTownBld& Bd : S->TownBlds)
-	{
-		if (Bd.DoorSide < 0 || Bd.DoorSide > 3) continue;
-		const FVector Door = S->LocalToWorld(Bd.DoorTile) + FVector(RDCl26Dir4[Bd.DoorSide].X, RDCl26Dir4[Bd.DoorSide].Y, 0.f) * (M * 0.5f);
-		P.DDoor = FMath::Min(P.DDoor, (float)FVector::Dist2D(Door, P.At));
-	}
+	for (const FVector& Door : Doors) P.DDoor = FMath::Min(P.DDoor, (float)FVector::Dist2D(Door, P.At));
 	P.Hash = RDCl26H(TownSeed, HashCombine(GetTypeHash(FIntPoint(FMath::RoundToInt(P.At.X / 10.f), FMath::RoundToInt(P.At.Y / 10.f))), (uint32)P.Zone));
 }
 
@@ -681,11 +803,17 @@ int32 ARDClutter26::LayKind(const FRDClutterKind26& K, const TArray<FRDClutterLa
 	UWorld* W = GetWorld();
 	if (!S || !G || !W) return 0;
 	const float Share = ShareNow();
-	int32 Have = 0; for (const FRDClutterLaid26& L : Laid) if (L.Kind == K.Name && !L.Piece.ToString().StartsWith(TEXT("pile:"))) ++Have;
-	// (what is laid already, by 4 m cells, for the apart rule)
-	TMap<FIntPoint, TArray<int32>> Cells;
+	const bool bFast = CVarRDClutterFast31.GetValueOnGameThread() != 0;
+	int32 Have = 0;
+	// (what is laid already, by 4 m cells, for the apart rule: kept with Laid (rd.ClutterFast31), CellsNow this call's own places)
+	TMap<FIntPoint, TArray<int32>> CellsNow;
 	auto CellOf = [](const FVector& P) { return FIntPoint(FMath::FloorToInt(P.X / 400.f), FMath::FloorToInt(P.Y / 400.f)); };
-	for (int32 I = 0; I < Laid.Num(); ++I) if (Laid[I].R > 0.f) Cells.FindOrAdd(CellOf(Laid[I].At)).Add(I);
+	if (bFast) { ReadLaid31(); Have = LaidKinds31.FindRef(K.Name); }
+	else
+	{
+		for (const FRDClutterLaid26& L : Laid) if (L.Kind == K.Name && !L.Piece.ToString().StartsWith(TEXT("pile:"))) ++Have;
+		for (int32 I = 0; I < Laid.Num(); ++I) if (Laid[I].R > 0.f) CellsNow.FindOrAdd(CellOf(Laid[I].At)).Add(I);
+	}
 	auto Refuse = [&](const TCHAR* Why) { ++Refused; RefusedWhy.FindOrAdd(FName(Why))++; RefusedByKind.FindOrAdd(K.Name.ToString() + TEXT("|") + Why)++; };
 	FCollisionQueryParams Qp(SCENE_QUERY_STAT(RDClutter26), false, this);
 	FCollisionObjectQueryParams Op; Op.AddObjectTypesToQuery(ECC_WorldStatic);
@@ -725,8 +853,13 @@ int32 ARDClutter26::LayKind(const FRDClutterKind26& K, const TArray<FRDClutterLa
 		const FIntPoint C0 = CellOf(At);
 		for (int32 Dx = -1; Dx <= 1 && !bNear; ++Dx)
 			for (int32 Dy = -1; Dy <= 1 && !bNear; ++Dy)
-				if (const TArray<int32>* Ci = Cells.Find(C0 + FIntPoint(Dx, Dy)))
+			{
+				if (const TArray<int32>* Ci = CellsNow.Find(C0 + FIntPoint(Dx, Dy)))
 					for (int32 I : *Ci) if (FVector::Dist2D(Laid[I].At, At) < Laid[I].R + R + K.Gap) { bNear = true; break; }
+				if (bNear || !bFast) continue;
+				if (const TArray<int32>* Ci = LaidCells31.Find(C0 + FIntPoint(Dx, Dy)))
+					for (int32 I : *Ci) if (FVector::Dist2D(Laid[I].At, At) < Laid[I].R + R + K.Gap) { bNear = true; break; }
+			}
 		if (bNear && !K.bFlat) { Refuse(TEXT("apart")); continue; }
 		// (clear of what the world has built there: walls, the town's own things, list 24's clutter)
 		if (K.bSolid && !K.bFlat && !K.bOnWall)
@@ -766,10 +899,21 @@ int32 ARDClutter26::LayKind(const FRDClutterKind26& K, const TArray<FRDClutterLa
 		if (!K.Fx.IsNone() && RDCl26U(RDCl26H(Kh ^ 0xF0Fu, L.Hash)) < K.FxChance) AddFx(K.Fx, At + FVector(0, 0, Top));
 		if (K.Paint > 0.f) AddGroundPaint(At, K.Paint, K.PaintStrength);
 		if (K.bSolid && !K.bFlat && !K.bOnWall) S->AddClutter26Foot(K.Name, At, R);
-		if (!K.bFlat && R > 0.f) Cells.FindOrAdd(CellOf(At)).Add(Laid.Num() - 1);
+		if (!K.bFlat && R > 0.f) CellsNow.FindOrAdd(CellOf(At)).Add(Laid.Num() - 1);
 		++Made;
 	}
 	return Made;
+}
+
+void ARDClutter26::ReadLaid31()
+{
+	if (LaidRead31 > Laid.Num()) { LaidCells31.Empty(); LaidKinds31.Empty(); LaidRead31 = 0; }
+	for (; LaidRead31 < Laid.Num(); ++LaidRead31)
+	{
+		const FRDClutterLaid26& L = Laid[LaidRead31];
+		if (L.R > 0.f) LaidCells31.FindOrAdd(FIntPoint(FMath::FloorToInt(L.At.X / 400.f), FMath::FloorToInt(L.At.Y / 400.f))).Add(LaidRead31);
+		if (!L.Piece.ToString().StartsWith(TEXT("pile:"))) LaidKinds31.FindOrAdd(L.Kind)++;
+	}
 }
 
 int32 ARDClutter26::LayInstance(FName Piece, const FTransform& Xf, const FVector4f& Data, const FRDClutterLaid26& Rec)
@@ -863,9 +1007,21 @@ int32 ARDClutter26::AddDecal(FName Decal, const FVector& At, const FVector& Norm
 		if (APawn* Pw = UGameplayStatics::GetPlayerPawn(W, 0)) Qp.AddIgnoredActor(Pw);
 		const float Hd = Dd->Depth * 0.5f + 5.f, Reach = FMath::Max(80.f, Hd);
 		FHitResult Hit;
-		bool bHit = W->LineTraceSingleByChannel(Hit, At + Nrm * Reach, At - Nrm * Reach, ECC_Visibility, Qp);
-		if (bHit && FVector::DotProduct(Hit.ImpactPoint - At, Nrm) > Hd)
-			bHit = W->LineTraceSingleByChannel(Hit, At + Nrm * Hd, At - Nrm * Reach, ECC_Visibility, Qp);
+		// (2026-12-23, 884 clutter31: a line begun inside a box or a passer-by "hit" at its own start, and the mud lay 35 to 45 cm in the air at a
+		//  different place each time: what the line starts in, and everyone who walks, is no surface)
+		auto Surface = [&](const FVector& A, const FVector& B) -> bool
+		{
+			for (int32 I = 0; I < 8; ++I)
+			{
+				if (!W->LineTraceSingleByChannel(Hit, A, B, ECC_Visibility, Qp)) return false;
+				UPrimitiveComponent* Hc = Hit.GetComponent();
+				if (!Hc || (!Hit.bStartPenetrating && !Hc->IsA<USkeletalMeshComponent>() && !Cast<APawn>(Hit.GetActor()))) return true;
+				Qp.AddIgnoredComponent(Hc);
+			}
+			return false;
+		};
+		bool bHit = Surface(At + Nrm * Reach, At - Nrm * Reach);
+		if (bHit && FVector::DotProduct(Hit.ImpactPoint - At, Nrm) > Hd) bHit = Surface(At + Nrm * Hd, At - Nrm * Reach);
 		if (!bHit) { ++Refused; RefusedWhy.FindOrAdd(FName(TEXT("a decal: no surface")))++; return -1; }
 		On = Hit.ImpactPoint;
 	}
@@ -955,12 +1111,16 @@ int32 ARDClutter26::AddFx(FName Fx, const FVector& At, USceneComponent* Attach)
 void ARDClutter26::Step(float Dt)
 {
 	const double Now = FPlatformTime::Seconds();
-	const int32 Key = ARDDungeonGenerator::CrowdChoice24() * 16 + (Gen.IsValid() && Gen->Crowd24 != nullptr ? 8 : 0) + (RDClutterSample26On() ? 2 : 0) + (RDClutterPcg26On() ? 1 : 0);
-	if (Key != LaidKey && PcgQueue.Num() == 0 && GateStage == 0) Build();
+	if (KeyNow31() != LaidKey && PcgQueue.Num() == 0 && GateStage == 0) StartBuild31();
+	if (Bld31.bOn)
+	{
+		const float Ms = CVarRDClutterSlice31.GetValueOnGameThread();
+		StepBuild31(Ms <= 0.f ? DBL_MAX : Now + (Gen.IsValid() && Gen->IsCoverUp16() ? 4.0 : 1.0) * Ms / 1000.0);
+	}
 	StepPcg();
 	if (Now >= SlowAt) { SlowAt = Now + 0.5; StepDistances(); }
-	FlushGround();
-	StepGate();
+	if (!Bld31.bOn) FlushGround();          // (the ground's mesh sent again once, when the marks are all painted)
+	if (!Bld31.bOn) StepGate();
 	LastStepReal = Now;
 }
 
@@ -1173,6 +1333,7 @@ FString ARDClutter26::State() const
 TArray<FString> ARDClutter26::Lines() const
 {
 	TArray<FString> Out;
+	if (!BuildLine31.IsEmpty()) Out.Add(BuildLine31);
 	Out.Add(State());
 	for (int32 Z = 0; Z < (int32)ERDClutterZone26::Count; ++Z) Out.Add(FString::Printf(TEXT("zone|%s|%d"), RDClutterZoneName26((ERDClutterZone26)Z), ZoneCount((ERDClutterZone26)Z)));
 	for (const FRDClutterLaid26& L : Laid)
@@ -1229,6 +1390,7 @@ int32 ARDDungeonGenerator::RunClutter26(int32 Backend, const FString& Kinds, boo
 	TickClutter26(0.f);
 	ARDClutter26* C = Clutter26.Get();
 	if (!C) return -1;
+	C->FinishBuild31();
 	if (bClear) { C->ClearAll(); C->GatherZones(); }
 	TArray<FString> Ks; Kinds.ParseIntoArray(Ks, TEXT(","), true);
 	int32 Nn = 0;
@@ -1246,6 +1408,7 @@ int32 ARDDungeonGenerator::RebuildClutter26()
 {
 	if (Clutter26) { Clutter26->ClearAll(); Clutter26->Destroy(); Clutter26 = nullptr; }
 	TickClutter26(0.f);
+	if (Clutter26) Clutter26->FinishBuild31();
 	return Clutter26 ? Clutter26->Laid.Num() : -1;
 }
 
@@ -1281,18 +1444,21 @@ TArray<FString> ARDDungeonGenerator::GetClutter26Lanes() const
 int32 ARDDungeonGenerator::Clutter26Paint(FVector At, float Radius, float Strength)
 {
 	TickClutter26(0.f);
+	if (Clutter26) Clutter26->FinishBuild31();
 	return Clutter26 ? Clutter26->AddGroundPaint(At, Radius, Strength) : -1;
 }
 
 int32 ARDDungeonGenerator::Clutter26Decal(FName Decal, FVector At, FVector Normal, float Size)
 {
 	TickClutter26(0.f);
+	if (Clutter26) Clutter26->FinishBuild31();
 	return Clutter26 ? Clutter26->AddDecal(Decal, At, Normal, Size, 0.f) : -1;
 }
 
 int32 ARDDungeonGenerator::Clutter26Fx(FName Fx, FVector At)
 {
 	TickClutter26(0.f);
+	if (Clutter26) Clutter26->FinishBuild31();
 	return Clutter26 ? Clutter26->AddFx(Fx, At) : -1;
 }
 

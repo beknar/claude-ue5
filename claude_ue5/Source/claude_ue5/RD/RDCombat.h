@@ -1463,6 +1463,9 @@ private:
 	TArray<FStuck> Stuck;
 	void PlaceBoltMesh(UStaticMeshComponent* C, const FRDWeaponDef& W, const FVector& At, const FVector& Dir) const;
 	UFXSystemComponent* SpawnFx(UFXSystemAsset* Asset, const FVector& At, const FRotator& Rot, float Scale, USceneComponent* AttachTo = nullptr, FName Socket = NAME_None);
+	/** the same for an effect fired and forgotten: told to end (RDFxEnd31), a spell's not before its Duration */
+	void FireFx31(UFXSystemAsset* Asset, const FVector& At, const FRotator& Rot, float Scale, USceneComponent* AttachTo = nullptr, FName Socket = NAME_None);
+	void FireSpellFx31(UFXSystemAsset* Asset, const FVector& At, const FRotator& Rot, float Scale, const FRDSpellDef* S, USceneComponent* AttachTo = nullptr);
 	UPointLightComponent* MakeLight(const FVector& At, const FLinearColor& Color, float Intensity, float Radius);
 	ARDMonster* PickTarget(float Reach, bool bNeedSight) const;
 	bool CanSee(const FVector& From, const AActor* Target) const;

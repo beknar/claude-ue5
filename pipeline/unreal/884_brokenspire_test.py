@@ -20053,7 +20053,7 @@ STEPS.update({"perf25": step_perf25})
 
 # ------------------------------------------------------------------------------------------------ the list of 2026-12-07, PR 2: animation and mesh settings
 ANIM25_STATE = ["budget", "budget_enabled", "budget_ms", "view_quality", "uro", "uro_dist", "fixed", "npc_shadow_m", "contact", "sun_contact",
-                "parallel_update", "parallel_eval", "force_parallel", "engine_mt", "bodies", "boxes", "passes", "probe", "probe_frames", "near_m", "far_m", "grown"]
+                "parallel_update", "parallel_eval", "force_parallel", "engine_mt", "bodies", "boxes", "passes", "probe", "probe_frames", "near_m", "far_m", "grown", "rt_in", "rt_out"]
 ANIM25_BUDGET_MS = {0: 0.75, 1: 1.0, 2: 1.5, 3: 2.0, 4: 3.0}          # (Config/DefaultScalability.ini's ViewDistanceQuality groups)
 
 
@@ -25753,6 +25753,372 @@ def step_streets26():
 STEPS.update({"streets26": step_streets26})
 
 
+# ================================================================================================ 2026-12-23: the clutter laid cheaply (rd.ClutterFast31)
+CLUTTER31_CITIES = ("Brokenspire", "Graymourne", "Ashenreach")
+
+
+CLUTTER31_WHOLE = 100000.0          # (a slice no layer fills: the docks and streets laid whole, so no slice's edge falls elsewhere)
+
+
+def clutter31_lay(fast, slice_ms=8.0, limit=60.0):
+    """the town's clutter laid again with the questions asked cheaply (1) or as before (0): its lines once every layer has stood still 2 s
+    (the docks' and streets' slices), and the first frame's cost as the game's log says it"""
+    g = G["gen"]
+    clutter24_cvar("rd.ClutterFast31", fast)
+    for c in ("rd.Docks26SliceMs", "rd.Streets26SliceMs"): clutter24_cvar(c, slice_ms)
+    t = time.perf_counter(); g.rebuild_clutter26(); call_ms = (time.perf_counter() - t) * 1000.0
+    t0 = time.time(); n = -1; still = time.time()
+    while time.time() - t0 < limit:
+        yield from rwait(0.5)
+        m = len(clutter26_lines()["inst"])
+        if m != n: n = m; still = time.time()
+        if time.time() - still > 2.0 and streets26_lines()["state"].get("done", True): break
+    out = [str(s) for s in g.get_clutter26_lines()]
+    st = streets26_lines()["state"]
+    # (what is laid and refused; a decal's or an effect's "shown now" is her place's, not the laying's)
+    keep = []
+    for s in out:
+        k = s.split("|")[0]
+        if k in ("inst", "refused", "refusedk", "paint", "zone"): keep.append(s)
+        elif k == "hism": keep.append("|".join(s.split("|")[:3]))
+        elif k == "decal": keep.append("|".join(s.split("|")[:-1]))
+        elif k == "fx": keep.append("|".join(s.split("|")[:5]))
+    return {"call_ms": round(call_ms, 1), "inst": n, "streets_longest_ms": round(st.get("ms", 0.0), 1), "streets_total_ms": round(st.get("total_ms", 0.0), 1)}, sorted(keep)
+
+
+def clutter31_play(slice_ms, limit=60.0):
+    """the clutter as play lays it: taken away and asked for again, a slice a frame (0: in one frame); the game's own build line"""
+    g = G["gen"]
+    clutter24_cvar("rd.ClutterSliceMs31", slice_ms); clutter24_cvar("rd.Clutter26", 0); yield from rwait(0.5)
+    clutter24_cvar("rd.Clutter26", 1); yield from rwait(0.3)
+    t0 = time.time(); n = -1; still = time.time()
+    while time.time() - t0 < limit:
+        yield from rwait(0.3)
+        m = len(clutter26_lines()["inst"])
+        if m != n or g.is_clutter26_busy(): n = m; still = time.time()
+        if time.time() - still > 2.0 and streets26_lines()["state"].get("done", True): break
+    b = [str(s) for s in g.get_clutter26_lines() if str(s).startswith("build31|")]
+    if not b: return {"inst": n, "why": "no build line"}
+    p = b[0].split("|")
+    return {"inst": n, "ms": float(p[1]), "frames": int(p[2]), "longest_ms": float(p[3]), "at": p[4], "over_s": float(p[5])}
+
+
+def step_clutter31():
+    """2026-12-23: the town's clutter was laid in one frame of 2.3 s in Graymourne (0.6 s in Brokenspire) from questions asked the long way
+    (RDClutter26.cpp, rd.ClutterFast31): laid as before, cheaply and as before again in three cities, every instance, decal, effect, refusal and
+    painted vertex the same, and the call's time against the old one's"""
+    g = G["gen"]; res = {"cities": {}}; quiet(True); ok = False; conds = {}
+    h_was = g.get_town_hour(); set_was = g.get_crowd_setting24()
+    try:
+        for city in CLUTTER31_CITIES:
+            st = str(g.get_wild_town_state()).split("|")
+            if city != "Brokenspire" or (len(st) > 1 and st[1] not in ("Brokenspire", "")): yield from to_town(city)
+            refresh(); g = G["gen"]
+            yield from cover26_wait()
+            g.set_town_hour(12.0); g.set_crowd_setting24(2, False)
+            settle = yield from vendors26_settle(city)
+            clutter24_cvar("rd.TimeSpeed", 0)          # (list 24's events and places of work block tiles by the hour)
+            rc = {"settled": settle, "runs": []}; keeps = []
+            # (laid whole: old, cheap, old, cheap; then in slices as in play, for their times)
+            for fast, sl in ((0, CLUTTER31_WHOLE), (1, CLUTTER31_WHOLE), (0, CLUTTER31_WHOLE), (1, CLUTTER31_WHOLE), (0, 8.0), (1, 8.0)):
+                r, k = yield from clutter31_lay(fast, sl)
+                r["fast"] = fast; r["whole"] = sl > 100.0; rc["runs"].append(r); keeps.append(k)
+            import collections
+            def diff(a, b):
+                ca, cb = collections.Counter(a), collections.Counter(b)
+                return list((ca - cb).elements()), list((cb - ca).elements())
+            for name, (i, j) in {"old_new": (0, 1), "old_old": (0, 2), "new_new": (1, 3), "sliced": (4, 5)}.items():
+                d1, d2 = diff(keeps[i], keeps[j])
+                rc[name] = {"only_first": len(d1), "only_second": len(d2), "some": d1[:4] + d2[:4],
+                            "inst_differ": sum(1 for s in d1 + d2 if s.startswith("inst|"))}
+            rc["lines"] = len(keeps[0])
+            old = min(r["call_ms"] for r in rc["runs"] if r["fast"] == 0 and r["whole"]); new = max(r["call_ms"] for r in rc["runs"] if r["fast"] == 1 and r["whole"])
+            rc["old_ms"] = old; rc["new_ms"] = new
+            rc["one_frame"] = yield from clutter31_play(0.0)
+            rc["play"] = yield from clutter31_play(6.0)
+            res["cities"][city] = rc
+            k = city.replace(" ", "")
+            conds[f"{k}_laid"] = rc["lines"] > 200
+            # (laid whole and asked either way: no more of the instances differ than between two layings of one way (people and events block other
+            # tiles from one second to the next, p31b) and 1 % of them)
+            conds[f"{k}_same"] = rc["old_new"]["inst_differ"] <= max(rc["old_old"]["inst_differ"], rc["new_new"]["inst_differ"]) + 0.01 * rc["runs"][0]["inst"]
+            conds[f"{k}_faster"] = new < old
+            # (in play: no frame's share of it over 40 ms, and as much laid as in one go)
+            conds[f"{k}_sliced"] = rc["play"].get("frames", 0) > 5 and rc["play"].get("longest_ms", 1e9) < 40.0 and rc["play"].get("longest_ms", 1e9) < 0.25 * rc["one_frame"].get("longest_ms", 0.0)
+            conds[f"{k}_as_much"] = abs(rc["play"]["inst"] - rc["one_frame"]["inst"]) <= 0.03 * rc["one_frame"]["inst"]
+            clutter24_cvar("rd.TimeSpeed", 1)
+        res["failed"] = [k for k, v in conds.items() if not v]
+        ok = not res["failed"]
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        g = G["gen"]
+        clutter24_cvar("rd.ClutterFast31", 1); clutter24_cvar("rd.TimeSpeed", 1); clutter24_cvar("rd.ClutterSliceMs31", 6.0); clutter24_cvar("rd.Clutter26", 1)
+        for c in ("rd.Docks26SliceMs", "rd.Streets26SliceMs"): clutter24_cvar(c, 8.0)
+        try: g.set_town_hour(h_was); g.set_crowd_setting24(set_was, False)
+        except Exception: pass
+        quiet(False)
+    res.setdefault("failed", [])
+    step_result("clutter31", ok and "error" not in res, **res)
+
+
+STEPS.update({"clutter31": step_clutter31})
+
+
+def vendors31_read(table):
+    """the stands' clutter now: each thing (its stand, kind, piece and place), and the counts vendors26 judges"""
+    L = vendors26_lines(); per = {}
+    for i in L["inst"]:
+        if i["what"] == 2 or i["piece"] == "mark": continue
+        per.setdefault(i["stand"], {}); per[i["stand"]][i["kind"]] = per[i["stand"]].get(i["kind"], 0) + 1
+    roomy = [s for s in L["stands"] if s["room"] >= 2]
+    things = [(i["stand"], i["kind"], i["piece"], round(i["at"].x), round(i["at"].y), round(i["yaw"])) for i in L["inst"]]
+    return {"placed": L["state"].get("placed"), "roomy": len(roomy), "need": math.ceil(len(roomy) * 10 / 12),
+            "goods": sum(1 for s in roomy if any("*" not in table.get(k, {"trades": ["*"]})["trades"] for k in per.get(s["i"], {}))),
+            "kinds": sorted({k for d in per.values() for k in d}), "piles": sum(1 for i in L["inst"] if i["what"] == 1),
+            "paint": sum(1 for m in L["marks"] if m["what"] == "paint"), "ms": L["state"].get("ms")}, things
+
+
+def step_vendors31():
+    """2026-12-23: the stands' clutter laid in slices with its questions asked cheaply (rd.ClutterSliceMs31 6, rd.ClutterFast31 1: as played)
+    against the old way (0, 0) in the same game, old, new, old, new in each medieval city's square: as much laid, and no more of the things
+    differ than between two layings of the old way and 5 % of them (the people and events block other tiles from one laying to the next)"""
+    import collections
+    g = G["gen"]; res = {"cities": {}}; quiet(True); conds = {}
+    h_was = g.get_town_hour(); set_was = g.get_crowd_setting24()
+    try:
+        table = vendors26_table()
+        for city in ("Brokenspire", "Vel Morrath", "Ashenreach", "Graymourne", "Kethrys Spire"):
+            st_ = str(G["gen"].get_wild_town_state()).split("|")
+            if not (len(st_) > 3 and st_[1] == city and st_[3] == "1"): yield from to_town(city)
+            refresh(); g = G["gen"]
+            yield from cover26_wait()
+            g.set_town_hour(12.0); g.set_crowd_setting24(2, False)
+            sq = place("square")
+            if sq: put(V(sq.x, sq.y, 0), yaw=0.0, z=0.0); stop21()
+            rc = {"settled": (yield from vendors26_settle(city)), "runs": []}; keep = []
+            clutter24_cvar("rd.TimeSpeed", 0)
+            for way in ("old", "new", "old", "new"):
+                clutter24_cvar("rd.ClutterFast31", 0 if way == "old" else 1)
+                b = yield from clutter31_play(0.0 if way == "old" else 6.0)
+                r, t = vendors31_read(table); r["way"] = way; r["build"] = b
+                rc["runs"].append(r); keep.append(collections.Counter(t))
+            clutter24_cvar("rd.TimeSpeed", 1)
+            def differ(a, b): return sum((keep[a] - keep[b]).values()) + sum((keep[b] - keep[a]).values())
+            rc["differ"] = {"old_new": differ(0, 1), "old_new2": differ(2, 3), "old_old": differ(0, 2), "new_new": differ(1, 3)}
+            rc["things"] = sum(keep[0].values())
+            k = city.replace(" ", ""); res["cities"][k] = rc
+            conds[f"{k}_laid"] = rc["things"] > 20
+            conds[f"{k}_sliced"] = all(r["build"].get("frames", 0) > 5 for r in rc["runs"] if r["way"] == "new") and all(r["build"].get("frames", 0) == 1 for r in rc["runs"] if r["way"] == "old")
+            conds[f"{k}_same"] = min(rc["differ"]["old_new"], rc["differ"]["old_new2"]) <= max(rc["differ"]["old_old"], rc["differ"]["new_new"]) + 0.05 * rc["things"]
+        res["failed"] = [k for k, v in conds.items() if not v]
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        g = G["gen"]
+        clutter24_cvar("rd.ClutterFast31", 1); clutter24_cvar("rd.ClutterSliceMs31", 6.0); clutter24_cvar("rd.Clutter26", 1); clutter24_cvar("rd.TimeSpeed", 1)
+        try: g.set_town_hour(h_was); g.set_crowd_setting24(set_was, False)
+        except Exception: pass
+        quiet(False)
+    res.setdefault("failed", [])
+    step_result("vendors31", bool(conds) and not res["failed"] and "error" not in res, **res)
+
+
+STEPS.update({"vendors31": step_vendors31})
+
+
+# ================================================================================================ 2026-12-23: the bodies in the ray tracing scene (rd.NpcRT31)
+def npcrt31_read():
+    """every shown NPC body: its distance to the camera (its own box's middle, as the rule reads it), its flag, its parts' flags"""
+    cam = unreal.GameplayStatics.get_player_camera_manager(G["w"], 0).get_camera_location()
+    out = []
+    for kind, b in anim25_bodies():
+        if not b.is_visible(): continue
+        o = unreal.SystemLibrary.get_component_bounds(b)[0]
+        d = math.sqrt((o.x - cam.x) ** 2 + (o.y - cam.y) ** 2 + (o.z - cam.z) ** 2)
+        parts = [bool(p.get_editor_property("visible_in_ray_tracing")) for p in b.get_children_components(False) if isinstance(p, unreal.SkeletalMeshComponent)]
+        out.append({"kind": kind, "m": d / 100.0, "in": bool(b.get_editor_property("visible_in_ray_tracing")), "parts": parts})
+    return out
+
+
+def step_npcrt31():
+    """2026-12-23, rd.NpcRT31 (RD/RDList25b.cpp): in Kethrys Spire's square at noon every body and part past the metres is out of the ray tracing
+    scene and every nearer one in it; none out with 0 (as before), all in again; the rule back; a picture each way from one place"""
+    g = G["gen"]; res = {}; quiet(True); ok = False; conds = {}
+    h_was = g.get_town_hour()
+    try:
+        st = str(g.get_wild_town_state()).split("|")
+        if len(st) < 2 or st[1] != "Kethrys Spire":
+            yield from to_town("Kethrys Spire"); refresh(); g = G["gen"]
+        yield from cover26_wait(); g.set_town_hour(12.0)
+        # (p31c: at the travel's own landing the pictures were the black tower's door; from the square's corner, over its people)
+        sq = place("square"); put(V(sq.x, sq.y, 0), yaw=0.0, z=0.0); stop21()
+        res["world_wait"] = yield from crowd24_world(300.0)
+        res["crowd_ready"] = yield from crowd24_ready(g.get_editor_property("crowd_counts24").y, 60.0)
+        stands, _ = faranim26_stands(sq); _, at, look = stands[0]
+        look_at19(at, look, -5.0); stop21()
+        yield from rwait(4.0)
+        def count(L, m):
+            # (the bodies walk between the rule's passes, four a second: 1 m either side of its 2 m of hysteresis is not judged)
+            return {"bodies": len(L), "far": sum(1 for b in L if b["m"] > m + 3.0), "far_in": sum(1 for b in L if b["m"] > m + 3.0 and (b["in"] or any(b["parts"]))),
+                    "near": sum(1 for b in L if b["m"] < m - 1.0), "near_out": sum(1 for b in L if b["m"] < m - 1.0 and not (b["in"] and all(b["parts"]))),
+                    "parts": sum(len(b["parts"]) for b in L), "out": sum(1 for b in L if not b["in"])}
+        for name, m in (("on", 12), ("off", 0), ("wide", 30), ("again", 12)):
+            anim25_cv("rd.NpcRT31", m); g.apply_anim25(); L = npcrt31_read()
+            res[name] = count(L, m if m else 1e6); s_ = anim25_state(); res[name]["state"] = (s_.get("rt_in"), s_.get("rt_out"))
+            yield from rwait(1.0)
+            if name in ("on", "off"): p_ = yield from shot_file19(f"npcrt31_{name}"); res[name]["shot"] = bool(p_)
+        # (the same at night, when the lamps light them; pictures only)
+        g.set_town_hour(21.5); yield from rwait(6.0)
+        for name, m in (("night_on", 12), ("night_off", 0)):
+            anim25_cv("rd.NpcRT31", m); g.apply_anim25(); yield from rwait(1.5)
+            p_ = yield from shot_file19(f"npcrt31_{name}"); res[name] = {"shot": bool(p_)}
+        conds = {"on_far_out": res["on"]["far"] > 10 and res["on"]["far_in"] == 0, "on_near_in": res["on"]["near_out"] == 0 and res["on"]["near"] + res["wide"]["near"] > 0,          # (p31a: nobody within 11 m of the camera at the stand, 10 within 29 m)
+                 "off_all_in": res["off"]["out"] == 0, "wide_moves": res["wide"]["bodies"] - res["wide"]["out"] > res["on"]["bodies"] - res["on"]["out"] and res["wide"]["far_in"] == 0 and res["wide"]["near_out"] == 0,
+                 "again": res["again"]["far_in"] == 0 and res["again"]["near_out"] == 0, "parts": res["on"]["parts"] > 0}
+        res["failed"] = [k for k, v in conds.items() if not v]; ok = not res["failed"]
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        g = G["gen"]; anim25_cv("rd.NpcRT31", 12)
+        try: G["pawn"].set_actor_hidden_in_game(False)
+        except Exception: pass
+        try: g.set_town_hour(h_was)
+        except Exception: pass
+        quiet(False)
+    res.setdefault("failed", [])
+    step_result("npcrt31", ok and "error" not in res, **res)
+
+
+STEPS.update({"npcrt31": step_npcrt31})
+
+
+# ================================================================================================ 2026-12-23: the sun at the horizon (rd.SunLow31)
+def step_sun31():
+    """2026-12-23, rd.SunLow31 (RD/RDTownDay.cpp): the sun's light on the surfaces fades from 3 degrees over the horizon to half a degree, and it
+    casts no shadow after that (its shadow maps cost 8 ms of the frame at 18:00). In Brokenspire's square, clear weather, at noon, 17:36, 17:48,
+    17:54, 18:00, 06:00 and 06:15, the rule off and on: the sun's own scales and whether it casts, a picture each way toward the walls it lights
+    and toward the sun; then two from a hill in the wilds at 17:54 and 18:00"""
+    g = G["gen"]; res = {"hours": {}}; quiet(True); ok = False; conds = {}
+    h_was = g.get_town_hour()
+    try: wk0 = g.get_weather()
+    except Exception: wk0 = None
+    def sun():
+        for a in unreal.GameplayStatics.get_all_actors_of_class(G["w"], unreal.DirectionalLight):
+            c = a.get_component_by_class(unreal.DirectionalLightComponent)
+            if c and c.get_editor_property("atmosphere_sun_light"): return c
+        return None
+    try:
+        st = str(g.get_wild_town_state()).split("|")
+        if len(st) < 2 or st[1] != "Brokenspire":
+            yield from to_town("Brokenspire"); refresh(); g = G["gen"]
+        yield from cover26_wait(); g.set_weather(0, True); clutter24_cvar("rd.TimeSpeed", 0)
+        sq = place("square"); put(V(sq.x, sq.y, 0), yaw=0.0, z=0.0); stop21(); yield from rwait(4.0)
+        stands, _ = faranim26_stands(sq); _, at, look = stands[0]
+        def read():
+            c = sun(); lit = str(g.get_day_night_state()).split("|")
+            return {"cast": bool(c.get_editor_property("cast_shadows")), "diffuse": round(float(c.get_editor_property("diffuse_scale")), 3),
+                    "specular": round(float(c.get_editor_property("specular_scale")), 3), "lux": round(float(c.get_editor_property("intensity")), 3), "elev": float(lit[2])}
+        def pictures(tag, views, hours, keep):
+            for h in hours:
+                for name, v in (("off", 0), ("on", 3)):
+                    clutter24_cvar("rd.SunLow31", v); g.set_town_hour(h); yield from rwait(2.5)
+                    keep.setdefault(str(h), {})[name] = read()
+                    for vn, yaw in views:
+                        G["pc"].set_control_rotation(unreal.Rotator(roll=0.0, pitch=4.0, yaw=yaw)); yield from rwait(1.2)
+                        p_ = yield from shot_file19(f"sun31_{tag}_{str(h).replace('.', '')}_{vn}_{name}"); keep[str(h)][name][vn] = bool(p_)
+        look_at19(at, look, 4.0); stop21(); yield from rwait(1.0)
+        yield from pictures("sq", (("walls", 90.0), ("sun", 270.0)), (12.0, 17.6, 17.8, 17.9, 18.0), res["hours"])
+        yield from pictures("sq", (("walls", 270.0),), (6.0, 6.25), res["hours"])
+        res["wilds"] = {}
+        g.wild_put_her(900.0, 900.0); yield from rwait(12.0); stop21()
+        yield from pictures("wild", (("walls", 90.0), ("sun", 270.0)), (17.9, 18.0), res["wilds"])
+        H = res["hours"]
+        conds = {"noon_same": H["12.0"]["on"]["cast"] and H["12.0"]["on"]["diffuse"] == 1.0, "early_same": H["17.6"]["on"]["cast"] and H["17.6"]["on"]["diffuse"] == 1.0,
+                 "sets": not H["18.0"]["on"]["cast"] and H["18.0"]["on"]["diffuse"] == 0.0, "rises": not H["6.0"]["on"]["cast"] and H["6.25"]["on"]["cast"],
+                 "fades": 0.0 < H["17.9"]["on"]["diffuse"] < 1.0 and H["17.9"]["on"]["cast"],
+                 "off_as_before": all(H[h]["off"]["cast"] and H[h]["off"]["diffuse"] == 1.0 for h in H),
+                 "sky_kept": all(abs(H[h]["off"]["lux"] - H[h]["on"]["lux"]) < 0.01 for h in H)}
+        res["failed"] = [k for k, v in conds.items() if not v]; ok = not res["failed"]
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        g = G["gen"]; clutter24_cvar("rd.SunLow31", 3); clutter24_cvar("rd.TimeSpeed", 1)
+        try:
+            g.set_town_hour(h_was)
+            if wk0 is not None: g.set_weather(wk0, False)
+        except Exception: pass
+        quiet(False)
+    res.setdefault("failed", [])
+    step_result("sun31", ok and "error" not in res, **res)
+
+
+STEPS.update({"sun31": step_sun31})
+
+
+def step_quiet31():
+    """TODO.md's performance work of 2026-12-23: the light lowered at a city's gate without the engine's rebuild of every render state
+    (RD/RDList27a.cpp, rd.QualityQuiet31): in Brokenspire's square the rule let go and taken again with the switch 0, 1, 0, 1 in one game;
+    the global illumination group's own call timed each time (set_ms): with the switch on, the slowest under half the fastest with it off;
+    the groups and the engine's Lumen variables the same both ways; and the callbacks put back: r.Lumen.DiffuseIndirect.Allow written by
+    the console afterwards still rebuilds (timed: longer than the quiet change)"""
+    g = G["gen"]; gs = unreal.SystemLibrary; res = {"turns": []}; ok = False; quiet(True)
+    names = ("sg.GlobalIlluminationQuality", "sg.ReflectionQuality", "sg.ShadowQuality")
+    was = {n: gs.get_console_variable_int_value(n) for n in names}; forced = []
+    try:
+        q27_cvar("rd.Quality27", 0); yield from rwait(0.6)
+        for n in names:
+            if was[n] != 3: q27_cvar(n, 3); forced.append(n)
+        res["forced_epic"] = forced
+        sq = place("square"); put(V(sq.x, sq.y, sq.z)); yield from cover26_wait(60.0); yield from rwait(2.0)
+        for sw in (0, 1, 0, 1):
+            q27_cvar("rd.QualityQuiet31", sw); yield from rwait(0.3)
+            unreal.RDQuality27Lib.clear_quality27_changes()
+            t = {"quiet": sw}
+            q27_cvar("rd.Quality27", 1)
+            t["on"], t["on_after_s"] = yield from q27_until(q27_lowered, 30.0); t["light_on"] = q27_light()
+            yield from rwait(3.5)
+            q27_cvar("rd.Quality27", 0)
+            t["off"], t["off_after_s"] = yield from q27_until(q27_epic, 30.0); t["light_off"] = q27_light()
+            yield from rwait(3.5)
+            ch = q27_changes()
+            t["gi_ms"] = [c["set_ms"] for c in ch if c["from"].split()[0] != c["to"].split()[0]]
+            t["changes"] = [{k: c[k] for k in ("dir", "why", "from", "to", "set_ms", "before_mean", "after_max")} for c in ch]
+            res["turns"].append(t)
+        t0 = time.perf_counter()
+        gs.execute_console_command(G["w"], "r.Lumen.DiffuseIndirect.Allow 1")
+        res["callback_ms"] = round((time.perf_counter() - t0) * 1000.0, 1)
+        loud = [x for t in res["turns"] if not t["quiet"] for x in t["gi_ms"]]
+        soft = [x for t in res["turns"] if t["quiet"] for x in t["gi_ms"]]
+        res["gi_ms_off"], res["gi_ms_on"] = loud, soft
+        conds = {"both_measured": len(loud) == 4 and len(soft) == 4,
+                 "lowered_each_time": all(q27_lowered(t["on"]) for t in res["turns"]),
+                 "put_back_each_time": all(q27_epic(t["off"]) for t in res["turns"]),
+                 "same_light": all(t["light_on"] == res["turns"][0]["light_on"] and t["light_off"] == res["turns"][0]["light_off"] for t in res["turns"]),
+                 "light_differs": res["turns"][0]["light_on"] != res["turns"][0]["light_off"],
+                 "quieter": bool(loud and soft) and max(soft) < 0.5 * min(loud),
+                 "callback_put_back": bool(soft) and res["callback_ms"] > 2.0 * max(soft)}
+        res["failed"] = [k for k, v in conds.items() if not v]
+        ok = not res["failed"]
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        q27_cvar("rd.QualityQuiet31", 1); q27_cvar("rd.Quality27", 0)
+        yield from rwait(0.6)
+        for n in forced: q27_cvar(n, was[n])
+        q27_cvar("rd.Quality27", 1); quiet(False)
+    res.setdefault("failed", [])
+    step_result("quiet31", ok and "error" not in res, **res)
+
+
+STEPS.update({"quiet31": step_quiet31})
+
+
 # ================================================================================================ the list of 2026-12-09, PR 9: wear and ambience
 WEAR26_GROUND = ("door", "square", "water", "stable", "hollow", "midden", "ruts", "footprints", "dirt")
 WEAR26_WALL = ("window_stain", "damp", "moss_wall")
@@ -29492,7 +29858,7 @@ def step_dusk29():
     def cvf(n):
         try: return unreal.SystemLibrary.get_console_variable_float_value(n)
         except Exception: return None
-    NAMES = ("rd.Dusk29", "rd.Dusk29Sun", "rd.Dusk29Clutter", "rd.Dusk29Track", "rd.TimeSpeed")
+    NAMES = ("rd.Dusk29", "rd.Dusk29Sun", "rd.Dusk29Clutter", "rd.Dusk29Track", "rd.TimeSpeed", "rd.SunLow31")
     was = {n: cvf(n) for n in NAMES}
     res["found"] = was
     h0 = g.get_town_hour()
@@ -29507,6 +29873,7 @@ def step_dusk29():
              ("on_sunstep", (("rd.Dusk29", 1), ("rd.Dusk29Sun", 2))), ("off_still", (("rd.Dusk29", 0), ("rd.TimeSpeed", 0))))
     try:
         if sdr0 is None or int(sdr0) != 0: cmd("rd.SquareDynRes 0")
+        cmd("rd.SunLow31 0")          # (2026-12-23: with it the sun at the horizon casts nothing, and the rule measured here has no shadow to hold)
         st = str(g.get_wild_town_state()).split("|")
         if not (len(st) > 3 and st[1] == "Brokenspire" and st[2] == "0" and st[3] == "1"):
             yield from to_town("Brokenspire")

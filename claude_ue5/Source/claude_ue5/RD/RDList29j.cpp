@@ -51,6 +51,11 @@ namespace
 	TAutoConsoleVariable<int32> CVarRDWaterFountainMax29(TEXT("rd.WaterFountainMax29"), 4,
 		TEXT("The cities' fountains' sprays playing at once near her, the nearest (as the rivers', springs' and rain's are capped; the review of PR #283)"));
 
+	// (2026-12-23, TODO.md's marshes' cost: her splash, 20 s after she had come into the wetlands' water and stood still, was still playing, its
+	// refraction and its spray 5.1 ms of the GPU's 30 ms frame at 4K: the pack's systems loop, and nothing had ever told one to stop)
+	TAutoConsoleVariable<float> CVarRDWaterFxEnd31(TEXT("rd.WaterFxEnd31"), 1.5f,
+		TEXT("Seconds a splash and a raindrop's ring of Nature Water FX play before they are told to end (their drops live out their own time). 0: never told, as before."));
+
 	thread_local int32 GRDL29jNoMarsh = 0;
 
 	constexpr float RDL29jPoolThr = -0.05f;          // (the pools' noise under this is still water: about a third of a whole marsh)
@@ -244,10 +249,10 @@ void ARDDungeonGenerator::WaterFxSplash29(const FVector& At, float Hard, bool bB
 	int32 Recent = 0;
 	for (const FRDSplash29& S : WaterSplashes29) if (Now - S.T < 1.f) ++Recent;
 	if (Recent >= 6) return;
-	UNiagaraFunctionLibrary::SpawnSystemAtLocation(this, Sys, At + FVector(0.f, 0.f, 2.f), FRotator::ZeroRotator, FVector(WaterSplashScale29 * (0.8f + 0.6f * FMath::Clamp(Hard, 0.f, 1.f))),
+	UNiagaraComponent* C31 = UNiagaraFunctionLibrary::SpawnSystemAtLocation(this, Sys, At + FVector(0.f, 0.f, 2.f), FRotator::ZeroRotator, FVector(WaterSplashScale29 * (0.8f + 0.6f * FMath::Clamp(Hard, 0.f, 1.f))),
 		true, true, ENCPoolMethod::AutoRelease, true);
 	++WaterFxMade29.FindOrAdd(RDL29jSplash);
-	WaterSplashes29.Add({ Who, At, Now });
+	WaterSplashes29.Add({ Who, At, Now, C31 });
 	if (WaterSplashes29.Num() > 16) WaterSplashes29.RemoveAt(0);
 }
 
@@ -299,6 +304,19 @@ void ARDDungeonGenerator::TickWaterFx29(float Dt, const FVector& Her)
 	if (WaterFxClock29 > 0.f) return;
 	WaterFxClock29 = 0.35f;
 	const float Now = Wd->GetTimeSeconds();
+	// ---- the splashes and the rain's rings that have played long enough told to end (rd.WaterFxEnd31), while they are still ours
+	if (const float End31 = CVarRDWaterFxEnd31.GetValueOnGameThread(); End31 > 0.f)
+	{
+		for (FRDSplash29& S : WaterSplashes29)
+			if (!S.bLet && Now - S.T >= End31)
+			{
+				S.bLet = true;
+				UNiagaraComponent* C = S.C.Get();
+				if (C && C->IsActive() && (C->GetAsset() == WaterSplash29.Get() || C->GetAsset() == WaterSplashBig29.Get()) && FVector::DistSquared(C->GetComponentLocation(), S.At) < 25.0) C->Deactivate();
+			}
+		for (FRDRain29& Rw : WaterRainLive29)
+			if (!Rw.bLet && Now - Rw.T >= End31) { Rw.bLet = true; if (UNiagaraComponent* C = RDL29jRainOurs(Rw.C, Rw.At, WaterRain29)) C->Deactivate(); }
+	}
 	TArray<FRDL29jWant> Want;
 	WaterFxCand29.Reset();
 	// (the review of PR #283: the keys playing now, kept a margin past the reach and the caps)
@@ -514,7 +532,7 @@ TArray<FString> ARDDungeonGenerator::GetWaterFx29Lines() const
 	}
 	Out.Add(FString::Printf(TEXT("made|splash|%d"), WaterFxMade29.FindRef(RDL29jSplash)));
 	const float Now = GetWorld() ? GetWorld()->GetTimeSeconds() : 0.f;
-	for (const FRDSplash29& S : WaterSplashes29) Out.Add(FString::Printf(TEXT("splash|%s|%.0f|%.0f|%.0f|%.2f"), *S.Who.ToString(), S.At.X, S.At.Y, S.At.Z, Now - S.T));
+	for (const FRDSplash29& S : WaterSplashes29) Out.Add(FString::Printf(TEXT("splash|%s|%.0f|%.0f|%.0f|%.2f|%d"), *S.Who.ToString(), S.At.X, S.At.Y, S.At.Z, Now - S.T, S.C.IsValid() && S.C->IsActive() ? 1 : 0));
 	return Out;
 }
 

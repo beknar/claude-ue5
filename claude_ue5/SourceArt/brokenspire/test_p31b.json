@@ -1,0 +1,387 @@
+{
+ "tag": "p31b",
+ "plan": [
+  "clutter31"
+ ],
+ "level": "brokenspire",
+ "steps": [
+  {
+   "step": "clutter31",
+   "ok": false,
+   "cities": {
+    "Brokenspire": {
+     "settled": {
+      "waited_s": 0.0,
+      "cover": false,
+      "paused": false,
+      "unpaused_by_test": false,
+      "crowd": true,
+      "ways": 184
+     },
+     "runs": [
+      {
+       "call_ms": 675.7,
+       "inst": 1587,
+       "streets_longest_ms": 246.8,
+       "streets_total_ms": 246.8,
+       "fast": 0,
+       "whole": true
+      },
+      {
+       "call_ms": 429.0,
+       "inst": 1581,
+       "streets_longest_ms": 46.5,
+       "streets_total_ms": 46.5,
+       "fast": 1,
+       "whole": true
+      },
+      {
+       "call_ms": 708.1,
+       "inst": 1584,
+       "streets_longest_ms": 253.2,
+       "streets_total_ms": 253.2,
+       "fast": 0,
+       "whole": true
+      },
+      {
+       "call_ms": 427.6,
+       "inst": 1584,
+       "streets_longest_ms": 47.5,
+       "streets_total_ms": 47.5,
+       "fast": 1,
+       "whole": true
+      },
+      {
+       "call_ms": 461.0,
+       "inst": 1573,
+       "streets_longest_ms": 48.6,
+       "streets_total_ms": 363.2,
+       "fast": 0,
+       "whole": false
+      },
+      {
+       "call_ms": 375.6,
+       "inst": 1576,
+       "streets_longest_ms": 22.8,
+       "streets_total_ms": 82.0,
+       "fast": 1,
+       "whole": false
+      }
+     ],
+     "old_new": {
+      "only_first": 26,
+      "only_second": 16,
+      "some": [
+       "decal|Mud|5742|1660|0|0.00|0.00|1.00|214|80",
+       "decal|Mud|8082|2445|0|0.00|0.00|1.00|213|80",
+       "decal|Mud|8180|-932|0|0.00|0.00|1.00|153|80",
+       "decal|Mud|8212|-860|0|0.00|0.00|1.00|149|80",
+       "hism|Town.Clutter26.Sack|8",
+       "hism|Town.Clutter26.V26Garlic|1",
+       "hism|Town.Clutter26.V26HayPile|12",
+       "hism|Town.Clutter26.V26JuteSack|2"
+      ],
+      "inst_differ": 12
+     },
+     "old_old": {
+      "only_first": 12,
+      "only_second": 6,
+      "some": [
+       "decal|Mud|8180|-932|0|0.00|0.00|1.00|153|80",
+       "decal|Mud|8212|-860|0|0.00|0.00|1.00|149|80",
+       "hism|Town.Clutter26.V26Cushion|1",
+       "hism|Town.Clutter26.V26HayPile|15",
+       "hism|Town.Clutter26.V26HayPile|14",
+       "paint|1253|1",
+       "refusedk|VendJewels|a blocked tile|17",
+       "refusedk|VendMud|a blocked tile|19"
+      ],
+      "inst_differ": 3
+     },
+     "new_new": {
+      "only_first": 16,
+      "only_second": 20,
+      "some": [
+       "decal|Mud|17237|-7634|0|0.00|0.00|1.00|145|80",
+       "hism|Town.Clutter26.Sack|8",
+       "hism|Town.Clutter26.V26Garlic|1",
+       "hism|Town.Clutter26.V26HayPile|12",
+       "decal|Mud|17237|-7634|45|0.00|0.00|1.00|145|80",
+       "decal|Mud|5742|1660|0|0.00|0.00|1.00|214|80",
+       "decal|Mud|8082|2445|0|0.00|0.00|1.00|213|80",
+       "hism|Town.Clutter26.Sack|7"
+      ],
+      "inst_differ": 9
+     },
+     "sliced": {
+      "only_first": 15,
+      "only_second": 23,
+      "some": [
+       "hism|Town.Clutter26.Sack|8",
+       "hism|Town.Clutter26.V26Garlic|1",
+       "hism|Town.Clutter26.V26HayPile|12",
+       "hism|Town.Clutter26.V26JuteSack|2",
+       "decal|Mud|5742|1660|0|0.00|0.00|1.00|214|80",
+       "decal|Mud|8082|2445|0|0.00|0.00|1.00|213|80",
+       "decal|WetPatch|3464|-661|0|0.00|0.00|1.00|107|80",
+       "decal|WetPatch|3492|-625|0|0.00|0.00|1.00|136|80"
+      ],
+      "inst_differ": 9
+     },
+     "lines": 2155,
+     "old_ms": 461.0,
+     "new_ms": 429.0
+    },
+    "Graymourne": {
+     "settled": {
+      "waited_s": 0.0,
+      "cover": false,
+      "paused": false,
+      "unpaused_by_test": false,
+      "crowd": true,
+      "ways": 322
+     },
+     "runs": [
+      {
+       "call_ms": 1467.5,
+       "inst": 3604,
+       "streets_longest_ms": 317.5,
+       "streets_total_ms": 317.5,
+       "fast": 0,
+       "whole": true
+      },
+      {
+       "call_ms": 934.6,
+       "inst": 3611,
+       "streets_longest_ms": 70.9,
+       "streets_total_ms": 70.9,
+       "fast": 1,
+       "whole": true
+      },
+      {
+       "call_ms": 1541.9,
+       "inst": 3611,
+       "streets_longest_ms": 341.8,
+       "streets_total_ms": 341.8,
+       "fast": 0,
+       "whole": true
+      },
+      {
+       "call_ms": 734.0,
+       "inst": 3611,
+       "streets_longest_ms": 46.0,
+       "streets_total_ms": 46.0,
+       "fast": 1,
+       "whole": true
+      },
+      {
+       "call_ms": 642.8,
+       "inst": 3610,
+       "streets_longest_ms": 56.1,
+       "streets_total_ms": 435.3,
+       "fast": 0,
+       "whole": false
+      },
+      {
+       "call_ms": 485.0,
+       "inst": 3618,
+       "streets_longest_ms": 18.5,
+       "streets_total_ms": 99.3,
+       "fast": 1,
+       "whole": false
+      }
+     ],
+     "old_new": {
+      "only_first": 38,
+      "only_second": 42,
+      "some": [
+       "decal|Mud|9896744|-6780|0|0.00|0.00|1.00|124|80",
+       "decal|Mud|9906045|13013|0|0.00|0.00|1.00|204|80",
+       "decal|Mud|9914162|-8836|0|0.00|0.00|1.00|148|80",
+       "decal|Mud|9927962|-21167|0|0.00|0.00|1.00|145|80",
+       "decal|Mud|9896744|-6780|45|0.00|0.00|1.00|124|80",
+       "decal|Mud|9899538|-930|0|0.00|0.00|1.00|209|80",
+       "decal|Mud|9899788|1460|0|0.00|0.00|1.00|217|80",
+       "decal|Mud|9899828|-1630|0|0.00|0.00|1.00|172|80"
+      ],
+      "inst_differ": 29
+     },
+     "old_old": {
+      "only_first": 39,
+      "only_second": 43,
+      "some": [
+       "decal|Mud|9900659|15124|0|0.00|0.00|1.00|135|80",
+       "decal|Mud|9906045|13013|0|0.00|0.00|1.00|204|80",
+       "decal|Mud|9914162|-8836|0|0.00|0.00|1.00|148|80",
+       "decal|Mud|9927962|-21167|0|0.00|0.00|1.00|145|80",
+       "decal|Mud|9899538|-930|0|0.00|0.00|1.00|209|80",
+       "decal|Mud|9899788|1460|0|0.00|0.00|1.00|217|80",
+       "decal|Mud|9899828|-1630|0|0.00|0.00|1.00|172|80",
+       "decal|Mud|9900659|15124|45|0.00|0.00|1.00|135|80"
+      ],
+      "inst_differ": 29
+     },
+     "new_new": {
+      "only_first": 2,
+      "only_second": 2,
+      "some": [
+       "decal|Mud|9896744|-6780|45|0.00|0.00|1.00|124|80",
+       "decal|Puddle|9914775|433|0|0.00|0.00|1.00|118|60",
+       "decal|Mud|9896744|-6780|0|0.00|0.00|1.00|124|80",
+       "decal|Puddle|9914775|433|35|0.00|0.00|1.00|118|60"
+      ],
+      "inst_differ": 0
+     },
+     "sliced": {
+      "only_first": 25,
+      "only_second": 33,
+      "some": [
+       "decal|Puddle|9914775|433|35|0.00|0.00|1.00|118|60",
+       "decal|Soot|9908590|7977|103|-0.83|0.55|0.00|206|60",
+       "decal|WetPlanks|9921151|1012|0|0.00|0.00|1.00|212|80",
+       "decal|WetPlanks|9922175|17074|0|0.00|0.00|1.00|207|80",
+       "decal|Puddle|9914775|433|0|0.00|0.00|1.00|118|60",
+       "decal|WaterStain|9916105|-5044|78|0.77|0.64|0.00|156|60",
+       "decal|WetPatch|9904150|4856|0|0.00|0.00|1.00|135|80",
+       "decal|WetPatch|9907995|-4706|-2|0.00|0.00|1.00|173|80"
+      ],
+      "inst_differ": 20
+     },
+     "lines": 4412,
+     "old_ms": 642.8,
+     "new_ms": 934.6
+    },
+    "Ashenreach": {
+     "settled": {
+      "waited_s": 0.0,
+      "cover": false,
+      "paused": false,
+      "unpaused_by_test": false,
+      "crowd": true,
+      "ways": 182
+     },
+     "runs": [
+      {
+       "call_ms": 608.6,
+       "inst": 1767,
+       "streets_longest_ms": 249.1,
+       "streets_total_ms": 249.1,
+       "fast": 0,
+       "whole": true
+      },
+      {
+       "call_ms": 373.7,
+       "inst": 1766,
+       "streets_longest_ms": 49.0,
+       "streets_total_ms": 49.0,
+       "fast": 1,
+       "whole": true
+      },
+      {
+       "call_ms": 610.0,
+       "inst": 1766,
+       "streets_longest_ms": 254.6,
+       "streets_total_ms": 254.6,
+       "fast": 0,
+       "whole": true
+      },
+      {
+       "call_ms": 368.5,
+       "inst": 1766,
+       "streets_longest_ms": 50.7,
+       "streets_total_ms": 50.7,
+       "fast": 1,
+       "whole": true
+      },
+      {
+       "call_ms": 390.9,
+       "inst": 1749,
+       "streets_longest_ms": 53.6,
+       "streets_total_ms": 343.0,
+       "fast": 0,
+       "whole": false
+      },
+      {
+       "call_ms": 333.3,
+       "inst": 1749,
+       "streets_longest_ms": 14.2,
+       "streets_total_ms": 77.5,
+       "fast": 1,
+       "whole": false
+      }
+     ],
+     "old_new": {
+      "only_first": 9,
+      "only_second": 8,
+      "some": [
+       "decal|Mud|3493867|-9202|0|0.00|0.00|1.00|147|80",
+       "decal|Mud|3498682|-19024|0|0.00|0.00|1.00|127|80",
+       "decal|Mud|3501666|14840|45|0.00|0.00|1.00|153|80",
+       "decal|Mud|3509770|182|45|0.00|0.00|1.00|129|80",
+       "decal|Mud|3493867|-9202|45|0.00|0.00|1.00|147|80",
+       "decal|Mud|3498682|-19024|45|0.00|0.00|1.00|127|80",
+       "decal|Mud|3501666|14840|0|0.00|0.00|1.00|153|80",
+       "decal|Mud|3509770|182|0|0.00|0.00|1.00|129|80"
+      ],
+      "inst_differ": 3
+     },
+     "old_old": {
+      "only_first": 9,
+      "only_second": 8,
+      "some": [
+       "decal|Mud|3493510|18127|0|0.00|0.00|1.00|132|80",
+       "decal|Mud|3501666|14840|45|0.00|0.00|1.00|153|80",
+       "decal|Mud|3509770|182|45|0.00|0.00|1.00|129|80",
+       "decal|Puddle|3486945|-3509|0|0.00|0.00|1.00|176|60",
+       "decal|Mud|3493510|18127|45|0.00|0.00|1.00|132|80",
+       "decal|Mud|3501666|14840|0|0.00|0.00|1.00|153|80",
+       "decal|Mud|3509770|182|0|0.00|0.00|1.00|129|80",
+       "decal|Puddle|3486945|-3509|35|0.00|0.00|1.00|176|60"
+      ],
+      "inst_differ": 3
+     },
+     "new_new": {
+      "only_first": 4,
+      "only_second": 4,
+      "some": [
+       "decal|Mud|3493510|18127|0|0.00|0.00|1.00|132|80",
+       "decal|Mud|3493867|-9202|45|0.00|0.00|1.00|147|80",
+       "decal|Mud|3498682|-19024|45|0.00|0.00|1.00|127|80",
+       "decal|Puddle|3486945|-3509|0|0.00|0.00|1.00|176|60",
+       "decal|Mud|3493510|18127|45|0.00|0.00|1.00|132|80",
+       "decal|Mud|3493867|-9202|0|0.00|0.00|1.00|147|80",
+       "decal|Mud|3498682|-19024|0|0.00|0.00|1.00|127|80",
+       "decal|Puddle|3486945|-3509|35|0.00|0.00|1.00|176|60"
+      ],
+      "inst_differ": 0
+     },
+     "sliced": {
+      "only_first": 2,
+      "only_second": 2,
+      "some": [
+       "decal|Mud|3493510|18127|45|0.00|0.00|1.00|132|80",
+       "decal|Puddle|3486945|-3509|35|0.00|0.00|1.00|176|60",
+       "decal|Mud|3493510|18127|0|0.00|0.00|1.00|132|80",
+       "decal|Puddle|3486945|-3509|0|0.00|0.00|1.00|176|60"
+      ],
+      "inst_differ": 0
+     },
+     "lines": 2386,
+     "old_ms": 390.9,
+     "new_ms": 373.7
+    }
+   },
+   "failed": [
+    "Brokenspire_same",
+    "Brokenspire_faster",
+    "Graymourne_faster",
+    "Ashenreach_faster"
+   ]
+  }
+ ],
+ "windows_hidden": "claude_ue5 - Unreal Editor, Message Log",
+ "square_dyn_res_found": 1,
+ "error": null,
+ "saves_put_back": 1,
+ "windows_shown_again": 2
+}

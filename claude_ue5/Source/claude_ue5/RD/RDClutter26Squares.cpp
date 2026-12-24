@@ -199,41 +199,55 @@ namespace
 		return FString();
 	}
 
-	/** the shoppers' ways: from each road mouth of the square to each stand's first and last queue place (or its front), by the crowd's paths */
-	void RDCl26vWays(const ARDSection& S, const ARDDungeonGenerator& G)
+	/** where the layer's laying is (2026-12-23: in steps, a share of a frame each): its kinds, the ways' next stand and mouth, the next stand */
+	struct FRDCl26vRun { TArray<FRDCl26vKind> Ks; TArray<const FRDCl26vKind*> Order2; int32 Stage = 0, Si = 0, Mo = 0, Round = 0; };
+	FRDCl26vRun GRDCl26vRun;
+
+	/** the shoppers' ways: from each road mouth of the square to each stand's first and last queue place (or its front), by the crowd's paths;
+	 *  true when the last is found */
+	bool RDCl26vWays(const ARDSection& S, const ARDDungeonGenerator& G, double Deadline)
 	{
 		const ARDCrowd24* Cr = G.Crowd24;
-		if (!Cr || Cr->MouthAt24.Num() == 0) return;
+		if (!Cr || Cr->MouthAt24.Num() == 0) return true;
 		const double T0 = FPlatformTime::Seconds();
-		for (int32 Si = 0; Si < GRDCl26v.Stands.Num(); ++Si)
+		FRDCl26vRun& Rn = GRDCl26vRun;
+		bool bAll = true;
+		for (; Rn.Si < GRDCl26v.Stands.Num(); ++Rn.Si, Rn.Mo = 0)
 		{
-			const FRDCl26vStand& St = GRDCl26v.Stands[Si];
+			const FRDCl26vStand& St = GRDCl26v.Stands[Rn.Si];
 			TArray<FVector> Goals;
 			if (St.Slots.Num() > 0) { Goals.Add(St.Slots[0]); if (St.Slots.Num() > 1) Goals.Add(St.Slots.Last()); }
 			else Goals.Add(St.At + RDCl26vDir(St.Yaw) * 205.f);
-			for (const FVector& Mo : Cr->MouthAt24)
+			for (; Rn.Mo < Cr->MouthAt24.Num(); ++Rn.Mo)
+			{
+				if (FPlatformTime::Seconds() >= Deadline) { bAll = false; break; }
 				for (const FVector& Go : Goals)
 				{
 					TArray<FVector> Path;
-					if (S.CrowdTilePath24(Mo, Go, Path)) { GRDCl26v.Ways.Add(Path); GRDCl26v.WayStand.Add(Si); }
+					if (S.CrowdTilePath24(Cr->MouthAt24[Rn.Mo], Go, Path)) { GRDCl26v.Ways.Add(Path); GRDCl26v.WayStand.Add(Rn.Si); }
 					else ++GRDCl26v.WaysFailed;
 				}
+			}
+			if (!bAll) break;
 		}
-		GRDCl26v.WaysMs = (FPlatformTime::Seconds() - T0) * 1000.0;
+		GRDCl26v.WaysMs += (FPlatformTime::Seconds() - T0) * 1000.0;
+		return bAll;
 	}
 
-	void RDCl26vLayer(ARDClutter26& C)
+	/** the layer begun: its kinds, its stands; false when there is nothing to lay */
+	bool RDCl26vBegin(ARDClutter26& C)
 	{
 		GRDCl26v = FRDCl26vState();
+		GRDCl26vRun = FRDCl26vRun();
+		GRDCl26vCur = -1;
 		GRDCl26v.Owner = &C;
 		ARDSection* S = C.Section.Get();
 		ARDDungeonGenerator* G = C.Gen.Get();
-		if (!S || !G) return;
+		if (!S || !G) return false;
 		GRDCl26v.bOn = CVarRDVendors26.GetValueOnGameThread() != 0;
-		if (!GRDCl26v.bOn) return;
-		const double T0 = FPlatformTime::Seconds();
+		if (!GRDCl26v.bOn) return false;
 		// ---- the layer's kinds (a "trade:" token), here (their era and towns), their radius the largest of their pieces'
-		TArray<FRDCl26vKind> Ks;
+		TArray<FRDCl26vKind>& Ks = GRDCl26vRun.Ks;
 		for (const FRDClutterKind26& K : G->ClutterKinds26)
 		{
 			FRDCl26vKind Vk;
@@ -272,12 +286,17 @@ namespace
 			if (Cr) for (const FRDShopStall24& Ss : Cr->ShopStalls24) if (FVector::Dist2D(Ss.At, Sp.At) < 50.f) { St.Slots = Ss.Slots; break; }
 			GRDCl26v.Stands.Add(St);
 		}
-		if (Ks.Num() == 0 || GRDCl26v.Stands.Num() == 0) { GRDCl26v.Ms = (FPlatformTime::Seconds() - T0) * 1000.0; return; }
-		RDCl26vWays(*S, *G);
-		const uint32 StallMask = 1u << (uint32)ERDClutterZone26::StallSurround;
-		// ---- the stands' places, their flies and front marks
-		GRDCl26vCur = -1;
-		for (int32 Si = 0; Si < GRDCl26v.Stands.Num(); ++Si)
+		if (Ks.Num() == 0 || GRDCl26v.Stands.Num() == 0) return false;
+		TArray<const FRDCl26vKind*>& Order2 = GRDCl26vRun.Order2;
+		for (const FRDCl26vKind& Vk : Ks) if (!Vk.Trades.Contains(TEXT("*"))) Order2.Add(&Vk);
+		for (const FRDCl26vKind& Vk : Ks) if (Vk.Trades.Contains(TEXT("*"))) Order2.Add(&Vk);
+		return true;
+	}
+
+	/** a stand's places, its flies and front marks */
+	void RDCl26vPlaces(ARDClutter26& C, const ARDSection* S, int32 Si)
+	{
+		const TArray<FRDCl26vKind>& Ks = GRDCl26vRun.Ks;
 		{
 			FRDCl26vStand& St = GRDCl26v.Stands[Si];
 			const FVector F = RDCl26vDir(St.Yaw), Side(-F.Y, F.X, 0.f);
@@ -330,17 +349,19 @@ namespace
 				}
 			}
 		}
+	}
+
 		// ---- the things, in two rounds: every stand its first two, then every stand the rest. w26a/w26f: laid stand by stand to the full,
 		// an earlier stand's things took a later one's places (Vel Morrath's enchanter's "a footprint (Clutter26.VendLeather)" 46 times;
 		// Heaven 10 stands with room, 2 of them left bare)
-		TArray<const FRDCl26vKind*> Order2;
-		for (const FRDCl26vKind& Vk : Ks) if (!Vk.Trades.Contains(TEXT("*"))) Order2.Add(&Vk);
-		for (const FRDCl26vKind& Vk : Ks) if (Vk.Trades.Contains(TEXT("*"))) Order2.Add(&Vk);
-		for (const int32 Cap : { 2, MAX_int32 })
-		for (int32 Si = 0; Si < GRDCl26v.Stands.Num(); ++Si)
+	void RDCl26vThings(ARDClutter26& C, ARDSection* S, ARDDungeonGenerator* G, int32 Si, int32 Cap)
+	{
+		const TArray<FRDCl26vKind>& Ks = GRDCl26vRun.Ks;
+		const TArray<const FRDCl26vKind*>& Order2 = GRDCl26vRun.Order2;
+		const uint32 StallMask = 1u << (uint32)ERDClutterZone26::StallSurround;
 		{
 			FRDCl26vStand& St = GRDCl26v.Stands[Si];
-			if (St.Laid >= Cap) continue;
+			if (St.Laid >= Cap) return;
 			GRDCl26vCur = Si;
 			// (the first round takes the stand's trade's kinds first (Order2: a kind whose trades are not "*", the fish for the fishmonger),
 			// then the rest: x26a's first round gave its two to the large generic kinds, and the trade's lost their places (Vel Morrath 8,
@@ -423,6 +444,11 @@ namespace
 				}
 			}
 		}
+		GRDCl26vCur = -1;
+	}
+
+	void RDCl26vEnd(ARDClutter26& C)
+	{
 		// (each stand's room, from its own laying: what it holds, and its places where nothing went but a try was refused only by this layer's
 		// own things (w26a: a probe apart from the laying disagreed with it both ways); a stand holding 2 has room 2 by construction)
 		for (FRDCl26vStand& St : GRDCl26v.Stands)
@@ -431,17 +457,50 @@ namespace
 			St.Room = St.Laid + Own;
 			St.RoomWhy = St.Why;
 		}
-		GRDCl26vCur = -1;
-		GRDCl26v.Ms = (FPlatformTime::Seconds() - T0) * 1000.0;
 		for (const FRDCl26vStand& St : GRDCl26v.Stands)
 			UE_LOG(LogRDVendors26, Log, TEXT("RDVENDORS26 stand %s: %d laid, room %d of %d places"), *St.Key, St.Laid, St.Room, St.Places);
 		int32 Nl = 0; for (const FRDCl26vInst& In : GRDCl26v.Insts) Nl += In.L1 - In.L0;
 		UE_LOG(LogRDVendors26, Log, TEXT("RDVENDORS26 %s: %d stands, %d kinds, %d placed (%d records), %d marks, %d ways (%d failed, %.1f ms), %d candidates, %.1f ms"),
-			*C.TownName, GRDCl26v.Stands.Num(), Ks.Num(), GRDCl26v.Insts.Num(), Nl, GRDCl26v.Marks.Num(), GRDCl26v.Ways.Num(), GRDCl26v.WaysFailed, GRDCl26v.WaysMs,
+			*C.TownName, GRDCl26v.Stands.Num(), GRDCl26vRun.Ks.Num(), GRDCl26v.Insts.Num(), Nl, GRDCl26v.Marks.Num(), GRDCl26v.Ways.Num(), GRDCl26v.WaysFailed, GRDCl26v.WaysMs,
 			GRDCl26v.Candidates, GRDCl26v.Ms);
 	}
 
-	static FRDClutterLayer26 RDCl26vVendors(TEXT("vendors"), 70, &RDCl26vLayer);
+	/** the layer laid on until Deadline: the ways, each stand's places, then its things in two rounds; the same order as in one go */
+	bool RDCl26vStep(ARDClutter26& C, double Deadline, bool bFirst)
+	{
+		const double T0 = FPlatformTime::Seconds();
+		auto Over = [&]() { return FPlatformTime::Seconds() >= Deadline; };
+		auto Spent = [&](bool bDone) { GRDCl26v.Ms += (FPlatformTime::Seconds() - T0) * 1000.0; return bDone; };
+		if (bFirst && !RDCl26vBegin(C)) return Spent(true);
+		ARDSection* S = C.Section.Get();
+		ARDDungeonGenerator* G = C.Gen.Get();
+		if (!S || !G || GRDCl26v.Owner.Get() != &C) return true;
+		FRDCl26vRun& Rn = GRDCl26vRun;
+		if (Rn.Stage == 0)
+		{
+			if (!RDCl26vWays(*S, *G, Deadline)) return Spent(false);
+			Rn.Stage = 1; Rn.Si = 0;
+		}
+		for (; Rn.Stage == 1; ++Rn.Si)
+		{
+			if (Rn.Si >= GRDCl26v.Stands.Num()) { Rn.Stage = 2; Rn.Si = 0; break; }
+			if (Over()) return Spent(false);
+			RDCl26vPlaces(C, S, Rn.Si);
+		}
+		for (; Rn.Round < 2; ++Rn.Round, Rn.Si = 0)
+			for (; Rn.Si < GRDCl26v.Stands.Num(); ++Rn.Si)
+			{
+				if (Over()) return Spent(false);
+				RDCl26vThings(C, S, G, Rn.Si, Rn.Round == 0 ? 2 : MAX_int32);
+			}
+		Spent(true);
+		RDCl26vEnd(C);
+		return true;
+	}
+
+	void RDCl26vLayer(ARDClutter26& C) { RDCl26vStep(C, DBL_MAX, true); }
+
+	static FRDClutterLayer26 RDCl26vVendors(TEXT("vendors"), 70, &RDCl26vLayer, &RDCl26vStep);
 }
 
 TArray<FString> ARDDungeonGenerator::GetVendors26Lines() const

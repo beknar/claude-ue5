@@ -29,10 +29,31 @@
 #include "NiagaraEmitterInstance.h"
 #include "Particles/ParticleSystem.h"
 #include "Particles/ParticleSystemComponent.h"
+#include "TimerManager.h"
 #include "Animation/AnimationAsset.h"
 #include "Animation/AnimSequenceBase.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogRDMistward, Log, All);
+
+static TAutoConsoleVariable<float> CVarRDFxEnd31(TEXT("rd.FxEnd31"), 6.f,
+	TEXT("The seconds after which an effect fired once (a hit, a muzzle, a burst, a trap's strike) is told to end if it has not by itself: many of the packs' never do. 0: never, as before."));
+static int32 GRDFxEnded31 = 0;
+int32 RDFxEnded31() { return GRDFxEnded31; }
+void RDFxEnd31(UFXSystemComponent* C, float Life)
+{
+	const float Least = CVarRDFxEnd31.GetValueOnGameThread();
+	UWorld* W = C ? C->GetWorld() : nullptr;
+	if (Least <= 0.f || !W) return;
+	FTimerHandle H;
+	W->GetTimerManager().SetTimer(H, FTimerDelegate::CreateWeakLambda(C, [C]()
+	{
+		if (!C->IsActive()) return;
+		C->Deactivate(); ++GRDFxEnded31;
+		// (a shield's particles never die: the Blood Nova's dome stayed where she had cast it; gone after 4 s more)
+		UWorld* Wl = C->GetWorld(); FTimerHandle K;
+		if (Wl) Wl->GetTimerManager().SetTimer(K, FTimerDelegate::CreateWeakLambda(C, [C]() { C->DeactivateImmediate(); C->DestroyComponent(); }), 4.f, false);
+	}), Life > 0.f ? Life : Least, false);
+}
 
 UFXSystemComponent* RDMSpawnFx(UObject* Ctx, UFXSystemAsset* Asset, const FVector& At, const FRotator& Rot, float Scale, USceneComponent* AttachTo, bool bUserScale, bool bAutoDestroy)
 {
@@ -46,6 +67,7 @@ UFXSystemComponent* RDMSpawnFx(UObject* Ctx, UFXSystemAsset* Asset, const FVecto
 		if (!C) return nullptr;
 		if (bUserScale) C->SetVariableFloat(TEXT("User.Scale"), Scale);
 		C->Activate(true);
+		if (bAutoDestroy) RDFxEnd31(C);
 		return C;
 	}
 	if (UParticleSystem* Ps = Cast<UParticleSystem>(Asset))

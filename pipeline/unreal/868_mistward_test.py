@@ -13989,6 +13989,96 @@ def step_hold982():
 OPT982 = dict(x.split("=", 1) for x in (sys.argv[3] if len(sys.argv) > 3 else "").split(";") if "=" in x)
 STEPS.update({"hold982": step_hold982})
 
+def step_fxend31():
+    """the effects fired once and forgotten (2026-12-23, rd.FxEnd31): many of the packs' hits, muzzles and bursts never complete by
+    themselves and went on ticking where they fell for the rest of the level. With rd.FxEnd31 0 (as before) and 6 (the default):
+    - the Mage casts every spell she knows, and three shooters whose hit is one of those shoot at her, twice each;
+    - the Niagara components of the effects a system in play started since, still active 12 s after the last (her auras and the spells
+      still lasting left out by waiting for them: the longest Duration), looked at until none is left, 30 s at most: some with 0, none with 6;
+    - what 200 of an ended hit cost: the editor's frame time with them left and without (recorded, no condition: an editor's).
+    Put back in a finally: rd.FxEnd31 6, the monsters laid, quiet off"""
+    res = {"runs": {}}; spawned = []
+    def live():
+        out = {}
+        for c_ in unreal.ObjectIterator(unreal.NiagaraComponent):
+            try:
+                if c_.get_world() == G["w"] and c_.is_active() and c_.get_asset(): out[c_.get_path_name()] = c_.get_asset().get_name()
+            except Exception: pass
+        return out
+    def frame(s):
+        t0 = time.time(); k = 0
+        while time.time() - t0 < s: k += 1; yield
+        res["_ms"] = 1000.0 * (time.time() - t0) / max(k, 1)
+    try:
+        c = yield from restart("Mage"); g = G["gen"]; quiet(True)
+        defs = {str(d.name): d for d in g.get_editor_property("monsters")}
+        stay = ("NS_Hit_Axe", "NS_Hit_Rock_V1", "NS_Hit_Shard_V1", "NS_Hit_Arrow05", "NS_Hit_Rod_V1", "NS_Hit_ExplosiveBullet")
+        sh = [k for k, d in defs.items() if d.shoots and d.ranged_hit_fx and d.ranged_hit_fx.get_name() in stay][:3]
+        melee = next(k for k, d in defs.items() if not d.shoots and not d.sky_beam)
+        # (and the spells whose hit, cast or ground effect never completes, from their tomes)
+        SP = list(g.get_editor_property("spells")); never = stay + ("NS_GroundExplosion_04", "NS_GroundExplosion_09", "NS_Muzzle_Arrow05", "NS_Muzzle_Arrow03")
+        lasting = [str(s_.name) for s_ in SP if any(f_ and f_.get_name() in never for f_ in (s_.impact_fx, s_.area_fx, s_.cast_fx))]
+        known = {str(d.name) for d in g.get_editor_property("weapons")}
+        tomes = [(str(i_.spell), str(i_.name)) for i_ in g.get_editor_property("items") if i_.kind == unreal.RDItemKind.TOME and str(i_.spell) in lasting and str(i_.spell) not in known][:5]
+        for _, it in tomes: c.add_item(it, 1); yield from rwait(0.3)
+        res["tomes"] = tomes
+        W = list(g.get_editor_property("weapons")); SP = list(g.get_editor_property("spells"))
+        mine = [i for i, d in enumerate(W) if d.spell and 0 <= d.spell_index < len(SP)]
+        res["spells"] = [str(W[i].name) for i in mine]; res["shooters"] = sh
+        longest = max([SP[W[i].spell_index].duration for i in mine] + [0.0]); res["longest_s"] = longest
+        for v in (0, 6):
+            cvar27("rd.FxEnd31", v); base = live(); ended0 = 0; cast = 0; shots = 0
+            for i in mine:
+                m = g.spawn_monster_named(melee, ahead(500), 1, 30.0, 0.0, 1.0); spawned.append(m); yield from rwait(0.3)
+                c.set_mana(c.get_max_mana()); c.set_health(c.get_max_health())
+                cast += int(bool(c.cast_spell_now(i, m))); yield from rwait(1.0); drop(spawned); spawned.clear()
+            for k in sh:
+                m = g.spawn_monster_named(k, ahead(600), 1, 30.0, 0.0, 1.0); spawned.append(m); yield from rwait(0.4)
+                # (it shoots of itself, its muzzle and its hit drawn: test_shot_at_her29's shot has neither)
+                s0 = m.get_editor_property("shots_fired") if hasattr(m, "shots_fired") else 0; quiet(False); t0 = time.time()
+                while time.time() - t0 < 14.0 and (m.get_editor_property("shots_fired") - s0 if hasattr(m, "shots_fired") else 0) < 2:
+                    c.set_health(c.get_max_health()); yield from rwait(0.2)
+                yield from rwait(1.5); quiet(True); shots += (m.get_editor_property("shots_fired") - s0) if hasattr(m, "shots_fired") else 0
+                drop(spawned); spawned.clear()
+            g0 = GS.get_time_seconds(G["w"])
+            while GS.get_time_seconds(G["w"]) - g0 < max(12.0, longest + 5.0): yield
+            # (a summoning's ring lives as long as its spell's Duration after it is told to end: up to 30 s)
+            while True:
+                left = {}
+                for k_, a_ in live().items():
+                    if k_ not in base and not a_.startswith("NS_LootDrop"): left[a_] = left.get(a_, 0) + 1
+                gone = GS.get_time_seconds(G["w"]) - g0
+                if not left or gone > 30.0: break
+                yield from rwait(0.5)
+            res["runs"][str(v)] = {"cast": cast, "shots": shots, "left": left, "n": sum(left.values()), "looked_s": round(gone, 1)}
+        # ---- what a fight's worth of them costs
+        ns = next((defs[k].ranged_hit_fx for k in sh), None); made = []
+        if ns:
+            yield from frame(4.0); a0 = res["_ms"]
+            for i in range(200):
+                made.append(unreal.NiagaraFunctionLibrary.spawn_system_at_location(G["w"], ns, ahead(300 + 4 * i), unreal.Rotator(), V(1, 1, 1), True, True, unreal.NCPoolMethod.NONE, False))
+            yield from rwait(6.0); yield from frame(4.0); a1 = res["_ms"]
+            still = sum(1 for x in made if x and unreal.SystemLibrary.is_valid(x) and x.is_active())
+            for x in made:
+                if x and unreal.SystemLibrary.is_valid(x): x.destroy_component(x)
+            made.clear(); yield from rwait(1.0); yield from frame(4.0)
+            res["cost"] = {"effect": ns.get_name(), "still": still, "ms_before": round(a0, 2), "ms_with_200": round(a1, 2), "ms_after": round(res["_ms"], 2)}
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-700:]
+    finally:
+        try: cvar27("rd.FxEnd31", 6); drop(spawned); quiet(False)
+        except Exception: pass
+        res.pop("_ms", None)
+    R = res["runs"]
+    conds = {"no_error": "error" not in res, "cast": all(r["cast"] > 0 for r in R.values()) and len(R) == 2, "shot": all(r["shots"] > 0 for r in R.values()) and bool(R),
+             "left_before": R.get("0", {}).get("n", 0) > 0, "none_left": R.get("6", {}).get("n", 99) == 0}
+    res["failed"] = [k for k, v in conds.items() if not v]
+    step_result("fxend31", not res["failed"], **res)
+
+
+STEPS.update({"fxend31": step_fxend31})
+
 
 def run():
     G["saves"] = saves_snapshot()
