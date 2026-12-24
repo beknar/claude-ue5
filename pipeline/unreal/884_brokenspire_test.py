@@ -30632,7 +30632,8 @@ def step_nightlight31():
     """the list of 2026-12-24, PR 5 (rd.NightLight31: rd.NightExposure31, rd.NightAmbient31, rd.NightMoon31, rd.NightSky31; RDList31d.cpp): some
     light in the cities' streets at night, and no sparkle with it. Args (@, ";" or "/" between, "+" in a list; no comma):
     cities=brokenspire+vel+heaven (by how their names begin; all six), part=light+rooms+burst (all), hours=22+0+3 (the burst's), views=3 (the
-    burst's a city), up=<n> (rd.Upscaler for the burst, 5: DLSS Ultra Performance, list 30's; else as it is set).
+    burst's a city), up=<n> (rd.Upscaler for the burst, 5: DLSS Ultra Performance, list 30's; else as it is set),
+    set=nightexposure31:0.65+nightambient31:0.06 (rd.<name> <value> for the step, put back after it).
     Clear weather, the clock held (rd.TimeSpeed 0), the people, the HUD and the messages hidden. Every reading is taken 0, 1, 0, 1 in turn.
     - light: in each city a stand on open ground as far from its lamps as there is (dark_stand31), seen from 15 m by a camera of the test's
       own under the game's own exposure: she stands there, a person in the dark, with the ground before her. At 0:00 and 2:00 the ground's
@@ -30654,7 +30655,7 @@ def step_nightlight31():
     arg = {}
     for t in [x for x in (G.get("arg") or "").replace("/", ";").split(";") if x]:
         k_, _, v_ = t.partition("="); arg[k_.strip()] = [x.strip().lower() for x in v_.split("+") if x.strip()]
-    bad = [k_ for k_ in arg if k_ not in ("cities", "part", "hours", "views", "up")]
+    bad = [k_ for k_ in arg if k_ not in ("cities", "part", "hours", "views", "up", "set")]
     cities = [c for c in F30V_CITIES if "cities" not in arg or any(c.lower().startswith(w) for w in arg["cities"])]
     parts = arg.get("part", ["light", "rooms", "burst"])
     bad += [w for w in arg.get("cities", []) if not any(c.lower().startswith(w) for c in F30V_CITIES)] + [p for p in parts if p not in ("light", "rooms", "burst")]
@@ -30691,6 +30692,10 @@ def step_nightlight31():
     def structures(v):
         G["travel_until"] = time.time() + 240
         yield from structures22(v); refresh()
+    held = {}
+    for kv in arg.get("set", []):
+        k_, _, v_ = kv.partition(":"); held[k_] = unreal.SystemLibrary.get_console_variable_float_value(f"rd.{k_}"); cv25(f"rd.{k_} {v_}")
+    res["set"] = {k_: [v_, unreal.SystemLibrary.get_console_variable_float_value(f"rd.{k_}")] for k_, v_ in held.items()}
     def mean(xs): return sum(xs) / max(len(xs), 1)
 
     # ---- the ground and a person in the dark
@@ -30833,6 +30838,11 @@ def step_nightlight31():
                     h = hit_of24(cam, V(b["c"].x, b["c"].y, b["c"].z + 250.0))
                     if not h or math.hypot(h[3].x - b["c"].x, h[3].y - b["c"].y) > max(b["hx"], b["hy"]) + 400.0: continue
                     views.append({"bld": i, "style": b["style"], "d": d, "cam": cam, "yaw": math.degrees(math.atan2(b["c"].y - cam.y, b["c"].x - cam.x))}); break
+        # (Heaven's buildings are not in that list: the streets from the square, over the heads)
+        sq_ = place("square")
+        for yw in (0.0, 90.0, 180.0, 270.0):
+            if len(views) >= nviews: break
+            a_ = math.radians(yw); views.append({"bld": -1, "style": -1, "d": 0.0, "cam": V(sq_.x - 1200.0 * math.cos(a_), sq_.y - 1200.0 * math.sin(a_), sq_.z + 320.0), "yaw": yw})
         r["views"] = [{k_: v[k_] for k_ in ("bld", "style", "d")} for v in views]
         for hour in hours:
             G["gen"].set_town_hour(hour); yield from rwait(4.0)
@@ -30844,6 +30854,8 @@ def step_nightlight31():
                     x = yield from burst30(f"night31_{city.split()[0].lower()}_{int(hour):02d}_{vi}_{s_}_{k}", v["cam"], v["yaw"], warm=40, keep=vi == 0)
                     x.update({"hour": hour, "view": vi, "switch": s_, "state": night31()}); r["rows"].append(x)
         switch(1); G["gen"].stop_burst30()
+        # (Ultra Performance builds the towns Immersive whatever the Structures line says: the rooms' closed mode was "not let in" under it (n31b))
+        if up is not None and up0 is not None and up != up0: G["travel_until"] = time.time() + 240; cv25(f"rd.Upscaler {up0}"); yield from rwait(6.0); refresh()
 
     try:
         for city in cities:
@@ -30875,6 +30887,7 @@ def step_nightlight31():
             if bstate17()["in"] >= 0: G["gen"].leave_building17()
         except Exception: pass
         if up is not None and up0 is not None and up != up0: G["travel_until"] = time.time() + 240; cv25(f"rd.Upscaler {up0}"); yield from rwait(6.0)
+        for k_, v_ in held.items(): cv25(f"rd.{k_} {v_}")
         try: yield from structures(st0)
         except Exception as e_: res["structures_put_back"] = str(e_)[:120]
         try: refresh(); G["gen"].set_town_hour(h0); G["pawn"].set_actor_hidden_in_game(False)
