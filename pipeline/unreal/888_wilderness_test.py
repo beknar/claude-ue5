@@ -22726,6 +22726,7 @@ def step_lava31():
             fx, fy = (float(v) for v in str(g.get_lava_edge31(lx, ly)).split("|")[2:4]); fyaw = math.degrees(math.atan2(fy, fx))
             on = k_["on"] = {"outline": l31_outline(lx, ly, 90.0, False), "on_it": l31_on_it(lx, ly, 150.0)}
             on["day"] = yield from shot_wait13(f"lava31_{kind}_day")
+            q27_cvar("rd.LavaLook31Smoke", 0); yield from rwait(6.0); on["day_no_smoke"] = yield from shot_wait13(f"lava31_{kind}_day_nosmoke"); q27_cvar("rd.LavaLook31Smoke", 3); yield from rwait(4.0)
             on["gpu_ms"] = yield from d28_gpu(4.0); on["fps"] = yield from rate()
             # (the picture's right is the way it flows: the camera's yaw a quarter turn before it; 60 degrees across: 2 x tan 30 x its height)
             fp = yield from above(lx, ly, fyaw - 90.0, 45.0, f"lava31_{kind}_above")
