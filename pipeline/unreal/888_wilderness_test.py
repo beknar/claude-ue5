@@ -22578,12 +22578,12 @@ def step_shell31():
                 m = m.get_editor_property("parent")
             return bool(m.get_editor_property("two_sided")) if isinstance(m, unreal.Material) else False
         names = {p.split("/")[-1] for p in fix}; old = []; one = []
-        for k, p in g.get_editor_property("pieces").items():
-            if "#" not in str(k) or not p.mesh: continue
-            n = p.mesh.get_name()
+        for k, m_ in g.get_editor_property("wild_pieces").items():
+            if not m_: continue
+            n = m_.get_name()
             if n in names: old.append(str(k))
             if n.endswith("_S31"):
-                ms = [p.material] if p.material else [p.mesh.get_material(i) for i in range(len(p.mesh.get_editor_property("static_materials")))]
+                ms = [m_.get_material(i) for i in range(len(m_.get_editor_property("static_materials")))]
                 res["pieces"].setdefault(n, []).append(str(k))
                 if not all(two(m) for m in ms if m): one.append(str(k))
         res["old_mesh_left"] = old[:12]; res["one_sided_left"] = one[:12]
