@@ -232,7 +232,8 @@ void ARDTownsfolk::TickStep25(float Dt)
 	if (Section && (Section->TownLiftW.Num() > 0 || Section->BldFar30) && !bInBed)          // (in bed it lies on the bed's top)
 	{
 		const FVector P = GetActorLocation();
-		const float Lz = Section->TownLiftW.Num() > 0 ? Section->TownLiftAt(FVector2D(P)) : 0.f;
+		// (the list of 2026-12-24, PR 7: and on the flights of the cathedral's porch)
+		const float Lz = (Section->TownLiftW.Num() > 0 ? Section->TownLiftAt(FVector2D(P)) : 0.f) + Section->PorchLift31(FVector2D(P));
 		const double Cur = Section->IsUp30(P) ? ARDSection::Far30Up : 0.0;
 		const double Want = Section->BldFar30 ? Section->Far30PersonUp(P) : 0.0;
 		// (spawned on the flat floor's height, the lift not in it: the PR review's find, taken off it a townsperson posted on a

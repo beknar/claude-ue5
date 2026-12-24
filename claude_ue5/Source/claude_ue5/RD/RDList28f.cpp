@@ -75,6 +75,7 @@ bool ARDDungeonGenerator::WildWindComp28(UHierarchicalInstancedStaticMeshCompone
 	// (the list of 2026-12-17, PR 3 (RDList29b.cpp): a plant of rd.Float29Masters' materials drawn without its offset; a swaying one's set
 	// again below by its own rule)
 	extern void RDFloat29Comp(UHierarchicalInstancedStaticMeshComponent*);
+	SyncBob31();          // (the list of 2026-12-24's PR 3, RDList31b.cpp: the bases 983 plants found bobbing, for that rule)
 	RDFloat29Comp(H);
 	if (!H || !H->GetStaticMesh() || WildWindMats28.Num() == 0) return false;
 	if (WildWindSetNum28 != WildWindMats28.Num())
@@ -98,6 +99,8 @@ bool ARDDungeonGenerator::WildWindComp28(UHierarchicalInstancedStaticMeshCompone
 
 // (the list of 2026-12-19's PR 4, RDList30b.cpp: MPC_RD_Wind's Phase30 from rd.SwayPhase30)
 void RDSwayPhase30(UObject* Ctx, UMaterialParameterCollection* Mpc);
+// (the list of 2026-12-24's PR 3, RDList31b.cpp: its DeadTrees31 from rd.DeadTrees31)
+void RDDeadTrees31(UObject* Ctx, UMaterialParameterCollection* Mpc);
 
 void ARDDungeonGenerator::ApplyWildWind28(float Wind)
 {
@@ -111,6 +114,7 @@ void ARDDungeonGenerator::ApplyWildWind28(float Wind)
 		if (WindCollection->GetScalarParameterByName(TEXT("Sway28"))) UKismetMaterialLibrary::SetScalarParameterValue(this, WindCollection, TEXT("Sway28"), Sw);
 		if (WindCollection->GetVectorParameterByName(TEXT("Dir28"))) UKismetMaterialLibrary::SetVectorParameterValue(this, WindCollection, TEXT("Dir28"), FLinearColor(SkyHighWindDir.X, SkyHighWindDir.Y, 0.f, 0.f));
 		RDSwayPhase30(this, WindCollection);
+		RDDeadTrees31(this, WindCollection);
 	}
 	// (the packs' own wind: its default at the wind 977 calls the reference, more in a storm, none at the switch's 0; its speed is left
 	// at its default: a speed changed mid-sway jumps every plant's phase)

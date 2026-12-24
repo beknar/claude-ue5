@@ -2977,6 +2977,9 @@ void ARDSection::TownGround()
 	// middles, every road's edge ragged by noise, soil patches in the earth, a little lusher grass along the earth's edges, and
 	// the roads' surfaces raised and sunk a few cm (seen only: everyone walks on the flat floor), their normals from the heights
 	UMaterialInterface* Mat = Generator->TownGroundMaterial;
+	// (the list of 2026-12-24, PR 7: a city's own paving where the cobbles are)
+	const FRDCityGround31* Gr31 = Generator->CityGroundOf31();
+	if (Gr31 && Gr31->Material) Mat = Gr31->Material;
 	const float M = Generator->TileSize;
 	const float TownCobbleHalfWidth = Generator->TownCobbleHalfWidth;
 	const int32 Sub = 3;                          // vertices a tile
@@ -3024,7 +3027,7 @@ void ARDSection::TownGround()
 	{
 		const FBox2D Bx(FVector2D(Rr.Min.X * M, Rr.Min.Y * M), FVector2D(Rr.Max.X * M, Rr.Max.Y * M));
 		const FVector2D Sz = Bx.GetSize();
-		if (FMath::Min(Sz.X, Sz.Y) <= 3.f * M + 1.f)
+		if (FMath::Min(Sz.X, Sz.Y) <= 3.f * M + 1.f && !(Gr31 && Gr31->bWide))
 		{
 			const FVector2D Ct = Bx.GetCenter();
 			const FVector2D Hf = Sz.X >= Sz.Y ? FVector2D(Sz.X * 0.5f, TownCobbleHalfWidth) : FVector2D(TownCobbleHalfWidth, Sz.Y * 0.5f);

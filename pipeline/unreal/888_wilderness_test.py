@@ -75,6 +75,14 @@ Steps:
           mark at its place (dry, of its thing's terrain), drawn by the big map and the minimap; there, the cache laid on the ground, F
           opens it (its thing and recipe); a board notice taken, marked, its cache's reward; a wild giver's quest by F; rd.Lore29 0 no
           marks, no cache, no read
+  lava31 (2026-12-24, PR 4: 983 lava, RD/RDList31c.cpp, rd.LavaLook31) the lava's look at a river, a pool and a gully (lava31=<kind>+<kind>
+          for some): the outline's sharpest turn from the drawn mesh's own vertices, plants and decals on it, its repeat along the flow and
+          its light on the ground from straight above, from 550 m, rd.GoToLava, and the same with the switch 0 where she stands
+  plants31 (2026-12-24, PR 3: 983 plants, RD/RDList31b.cpp, rd.Clump31) the three volcanic biomes' low plants and trees: each one's outline at its
+          foot against the ground drawn, with the switch on and off (over 5 cm, the whole plant in the air, buried by more than half), the
+          bobbing bases drawing no offset, the plants' feet in pictures 0.5 s apart, nothing else moved; plants31=<biome>+<biome> for some
+  trees31 (its PR 3, rd.DeadTrees31) 12 or more dead trees' branches followed over 41 pictures 1 s apart with the switch on and off: every pair of
+          tracks compared (none in step on, in step off), each track against the rule at its place, the combinations round her counted
 Writes SourceArt/wilderness/test_<tag>.json and logs "WILDTEST done | <tag> | ok / FAILED | ...". Args: plan tag"""
 import unreal, sys, json, math, os, time
 __keep__ = True
@@ -18619,6 +18627,7 @@ def step_lava29():
         yield from wait_ready(90)
         if str(g.get_editor_property("current_hero")) != "Warrior": g.switch_hero("Warrior"); yield from rwait(1.0); refresh(); g = G["gen"]
         quiet(True); q27_cvar("rd.Lava29", 1); q27_cvar("rd.Types29Log", 1)
+        q27_cvar("rd.LavaLook31", 0); yield from rwait(2.0)          # (its ribbons are what this step measures: the look (step lava31) takes their place)
         g.set_town_hour(12.0)
         w0 = l29_lines(0.0, 0.0, 1.0); res["world"] = {k: w0[k] for k in ("switch", "world", "rivers", "pools", "material", "stats")}
         if not w0.get("world"): raise RuntimeError("the world was made without the lava (rd.Lava29 0 when play began?)")
@@ -18699,7 +18708,7 @@ def step_lava29():
         import traceback
         res["error"] = str(e_) + traceback.format_exc()[-800:]
     finally:
-        try: q27_cvar("rd.Lava29", 1); q27_cvar("rd.Types29Log", 0)
+        try: q27_cvar("rd.Lava29", 1); q27_cvar("rd.LavaLook31", 1); q27_cvar("rd.Types29Log", 0)
         except Exception: pass
         try: drop_()
         except Exception: pass
@@ -22290,6 +22299,115 @@ def step_log31():
             res["dig"] = d; conds["dug_up"] = "chest" in d["prompt"] and d["gold"] > 0 and d["dug"] and d["map_gone"] and d["log"] is True
         else:
             for k in ("each_its_own", "nearest_first", "shipwrecks", "treasure_maps", "dry_spots", "kept_by_a_save", "dug_up"): conds[k] = False
+# ================================================================================================ the list of 2026-12-24, PR 3 (983 plants)
+P31_BIOMES = ("volcanoes", "volcanic tundra", "geothermal caldera")
+
+
+def p31_info(reset=False):
+    p = str(G["gen"].get_plants31_info(reset)).split("|")
+    k = ("clump", "dead", "mpc", "marked", "dead_mats", "asked", "turned", "sunk", "not_laid")
+    d = {a: f29_num(b) for a, b in zip(k, p)}; d["bases"] = [b for b in (p[9] if len(p) > 9 else "").split(",") if b]
+    return d
+
+
+def p31_clumps(r_m, worst=12):
+    """GetClumps31Lines: a row a mesh, and the worst edges"""
+    k = ("mesh", "kind", "n", "edge_max", "edge_p95", "over5", "over10", "whole_max", "whole_over2", "buried", "wpo", "base"); rows, bad = [], []
+    for ln in G["gen"].get_clumps31_lines(r_m, worst):
+        p = str(ln).split("|")
+        if p[0] == "m" and len(p) >= 13: rows.append({a: (b if a in ("mesh", "kind", "base") else f29_num(b)) for a, b in zip(k, p[1:])})
+        elif p[0] == "w": bad.append("|".join(p[1:]))
+    return rows, bad
+
+
+def step_plants31():
+    """the list of 2026-12-24's PR 3 (983 plants, RD/RDList31b.cpp, rd.Clump31): "in the volcanoes biome, there are still floating and moving
+    bushes". In each volcanic biome at noon in fair weather, put at the same point with rd.Clump31 1 and 0 (the chunks made again): every marked
+    plant within 120 m on chunks drawn at every vertex, its mesh's own low outline against the drawn triangles (its highest edge, the whole of
+    it in the air, buried by more than half: GetClumps31Lines), the rocks' places (which must not move by the switch), each plant's place among
+    those of the switch at 0 (nothing drawn anew); then the camera held toward the most low plants 5 to 30 m off, the share of the pixels of their
+    lower 40 % that moved between base colour pictures 0.5 s apart (four pairs), and lit pictures for the eye. Ok: marked plants in every biome;
+    with 1 no edge over 5 cm, no whole plant over 2 cm, none buried by more than half; the listed bases draw no offset; the rocks the same; at
+    most a tenth of the plants not laid; the feet move no more than with 0 (0.01 is the pictures' noise, f30c to f30e). The fault with 0: shown
+    or NOT SHOWN"""
+    g = G["gen"]; res = {"biomes": {}}; ok = False; quiet(True); still = {}; conds = {}; shown = {}
+    hour0 = g.get_town_hour(); start = G["pawn"].get_actor_location(); hud = G["pc"].get_hud(); rot0 = G["pc"].get_control_rotation()
+    weather0 = g.get_weather(); held0 = g.get_editor_property("weather_held")
+    sw0 = {k: unreal.SystemLibrary.get_console_variable_int_value(k) for k in ("rd.Clump31", "rd.Float30", "rd.Float29", "rd.Float29Wpo")}
+    only = G.pop("look_only", None); todo = [b for b in P31_BIOMES if not only or b in only]
+    try:
+        yield from wait_ready(90)
+        g.set_town_hour(12.0); g.set_weather(1, True)
+        for k in sw0: q27_cvar(k, 1)
+        res["info"] = p31_info(True); bases = res["info"]["bases"]
+        conds["stage_run"] = res["info"]["marked"] > 0
+        for bn in todo:
+            b_ = bn.replace(" ", "_"); bl = {}; res["biomes"][bn] = bl; rocks = {}; places = {}; view = None; cells = None
+            pt = f30_where(bn)
+            if not pt: bl["error"] = "not found"; conds[f"{b_}_found"] = False; continue
+            bl["at_m"] = [round(pt[0]), round(pt[1])]
+            for sw in (1, 0):
+                q27_cvar("rd.Clump31", sw); g.wild_drop_all(); yield from rwait(1.0); p31_info(True)
+                yield from l28_put(pt); yield from f29_lod_settle()
+                G["pawn"].get_movement_component().stop_movement_immediately()
+                inf = p31_info(); rows, bad = p31_clumps(120.0)
+                bl[f"info_{sw}"] = {k: inf[k] for k in ("asked", "turned", "sunk", "not_laid")}
+                bl[f"meshes_{sw}"] = rows; bl[f"worst_{sw}"] = bad
+                low = [r for r in rows if r["kind"] != "tree"]
+                bl[f"all_{sw}"] = {k: sum(r[k] for r in rows) for k in ("n", "over5", "over10", "whole_over2", "buried")}
+                bl[f"low_{sw}"] = {k: sum(r[k] for r in low) for k in ("n", "over5", "over10", "whole_over2", "buried")}
+                bl[f"listed_wpo_{sw}"] = {r["mesh"]: [r["wpo"], r["n"]] for r in rows if any(r["base"] == b or (r["base"].startswith("M28B_") and f"_{b}_" in r["base"]) for b in bases)}
+                marked = {r["mesh"] for r in rows}
+                _, pl = f29_plants("", 100.0, 20000)
+                # (on chunks drawn at every vertex; those within 90 m are asked for among the other switch's within 100: she stands a hair off)
+                full = [r for r in pl if r["ev"] <= 1]
+                rocks[sw] = {(r["mesh"], r["x"], r["y"], r["z"]): r["m"] for r in full if r["kind"] == "rock" and r["mesh"] not in marked}
+                places[sw] = {(r["mesh"], r["x"], r["y"]): r["m"] for r in full if r["mesh"] in marked}
+                near = [r for r in pl if r["mesh"] in marked and r["kind"] != "tree" and 5.0 <= r["m"] <= 30.0]
+                bl[f"near_{sw}"] = len(near)
+                if sw == 1 and near:
+                    best = (-1, 0.0)
+                    for yaw in range(0, 360, 30):
+                        G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-12.0, yaw=float(yaw))); yield from rwait(0.3)
+                        n_ = sum(1 for q in bl28_project([V(r["x"], r["y"], r["top"]) for r in near[:600]]) if q)
+                        if n_ > best[0]: best = (n_, float(yaw))
+                    view = best[1]; bl["yaw"] = view; bl["in_view"] = best[0]
+                if view is None: continue
+                G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-12.0, yaw=view)); yield from rwait(1.0)
+                yield from shot_wait13(f"p31_{b_}_lit_{sw}")
+                G["pawn"].set_actor_hidden_in_game(True); hud.set_editor_property("show_hud", False); yield from rwait(0.5)
+                try:
+                    # (the same cells with both: the feet as they stand with the switch on)
+                    if cells is None:
+                        cells = w28_mask([(V(r["x"], r["y"], r["bottom"]), V(r["x"], r["y"], r["bottom"] + 0.4 * (r["top"] - r["bottom"])), False, False) for r in near[:600]])[1]
+                        bl["cells"] = len(cells)
+                    yield from w28_still(True, still)
+                    try: bl[f"moving_{sw}"] = yield from f30_moving(f"p31_{b_}_{sw}", cells)
+                    finally: w28_still_off(still)
+                finally:
+                    G["pawn"].set_actor_hidden_in_game(False); hud.set_editor_property("show_hud", True)
+            a1, a0, l0 = bl.get("all_1", {}), bl.get("all_0", {}), bl.get("low_0", {})
+            conds[f"{b_}_plants"] = a1.get("n", 0) >= 20
+            conds[f"{b_}_no_edge_over_5cm"] = a1.get("over5", 1) == 0
+            conds[f"{b_}_none_in_the_air"] = a1.get("whole_over2", 1) == 0
+            conds[f"{b_}_none_buried"] = a1.get("buried", 1) == 0
+            conds[f"{b_}_listed_bases_still"] = all(v[0] == 0 for v in bl.get("listed_wpo_1", {}).values())
+            def astray(d, a_, b2): return sum(1 for k, m in d.get(a_, {}).items() if m <= 90.0 and k not in d.get(b2, {}))
+            bl["rocks"] = [len(rocks.get(1, ())), len(rocks.get(0, ())), astray(rocks, 1, 0) + astray(rocks, 0, 1)]
+            conds[f"{b_}_rocks_unmoved"] = bl["rocks"][2] == 0
+            new_ = astray(places, 1, 0); bl["places"] = [len(places.get(1, ())), len(places.get(0, ())), new_]
+            conds[f"{b_}_no_plant_anew"] = new_ == 0
+            conds[f"{b_}_few_not_laid"] = bl["info_1"]["asked"] > 0 and bl["info_1"]["not_laid"] <= 0.1 * bl["info_1"]["asked"]
+            m1, m0 = (bl.get("moving_1") or {}).get("mean"), (bl.get("moving_0") or {}).get("mean")
+            conds[f"{b_}_feet_move_no_more"] = m1 is not None and m0 is not None and m1 <= m0 + 0.01
+            shown[f"{b_}_floating"] = l0.get("over5", 0) > 0
+            shown[f"{b_}_offset_drawn"] = any(v[0] > 0 for v in bl.get("listed_wpo_0", {}).values())
+            shown[f"{b_}_moving"] = m1 is not None and m0 is not None and m0 >= 2.0 * m1 and m0 >= m1 + 0.005
+            q27_cvar("rd.Clump31", 1)
+            yield
+        res["shown"] = {k: ("shown" if v_ else "NOT SHOWN") for k, v_ in shown.items()}
+        res["failed"] = [k for k, v_ in conds.items() if not v_]
+        ok = not res["failed"]
     except Exception as e_:
         import traceback
         res["error"] = str(e_) + traceback.format_exc()[-800:]
@@ -22308,3 +22426,441 @@ def step_log31():
 
 
 STEPS["log31"] = step_log31
+            for k, v_ in sw0.items(): q27_cvar(k, v_)
+            w28_still_off(still)
+            G["pawn"].set_actor_hidden_in_game(False); hud.set_editor_property("show_hud", True); G["pc"].set_control_rotation(rot0)
+            g.set_town_hour(hour0 if hour0 >= 0 else 12.0); g.set_weather(weather0, True); g.set_editor_property("weather_held", held0)
+            g.wild_drop_all(); g.wild_put_her(start.x / 100.0, start.y / 100.0)
+        except Exception: pass
+        quiet(False)
+    res.setdefault("failed", [k for k, v_ in conds.items() if not v_])
+    step_result("plants31", ok and "error" not in res, **res)
+    yield from wait_chunks(30, 40)
+
+
+STEPS["plants31"] = step_plants31
+
+
+def t31_trees(r_m):
+    """GetDeadTrees31Lines: the dead trees within r_m of her, nearest first, each with its rule's numbers"""
+    k = ("mesh", "x", "y", "z", "top", "m", "wpo", "off_cm", "speed", "phase", "bearing", "strength", "move", "rest", "off", "code")
+    return [{a: (b if a == "mesh" else f29_num(b)) for a, b in zip(k, str(ln).split("|"))} for ln in G["gen"].get_dead_trees31_lines(r_m)]
+
+
+def t31_rule(tr, t, right):
+    """the rule's sway of a tree at the game's time t along the camera's right, in units of its own amplitude (plants31.py's DEAD_HLSL)"""
+    per = tr["move"] + tr["rest"]; c = math.fmod(t + tr["off"], per); ease = min(1.2, 0.35 * tr["move"])
+    ss = lambda a, b, x: (lambda q: q * q * (3.0 - 2.0 * q))(max(0.0, min(1.0, (x - a) / (b - a))))
+    win = ss(0.0, ease, c) * (1.0 - ss(tr["move"] - ease, tr["move"], c)); om = 2.1 * tr["speed"]; ph = tr["phase"]
+    s1 = 0.35 + 0.7 * math.sin(t * om + ph) + 0.3 * math.sin(t * om * 1.7 + ph * 2.3); s2 = 0.3 * math.sin(t * om * 1.31 + ph * 1.9)
+    a = math.radians(tr["bearing"]); dx, dy = math.cos(a), math.sin(a)
+    return win * ((dx * s1 - dy * s2) * right[0] + (dy * s1 + dx * s2) * right[1]), win
+
+
+def t31_shift(ref, cur, reach):
+    """how many pixels cur's columns stand to the right of ref's (within reach; a fraction by a parabola through the least three); None when the
+    box has nothing to follow or the best is at the reach's end"""
+    n = len(ref)
+    if n < 2 * reach + 8 or max(ref) - min(ref) < 2.0: return None
+    e = []
+    for s in range(-reach, reach + 1):
+        e.append(sum(abs(cur[i + s] - ref[i]) for i in range(reach, n - reach)))
+    k = min(range(len(e)), key=lambda i: e[i])
+    if k in (0, len(e) - 1): return None
+    d = e[k - 1] - 2.0 * e[k] + e[k + 1]
+    return k - reach + (0.5 * (e[k - 1] - e[k + 1]) / d if d > 1e-9 else 0.0)
+
+
+def t31_seq(name, n, gap, slow=0.2):
+    """n pictures gap s of game time apart (s30_seq's way, at 1920 x 1080) and the game's time each was asked: [(path, s)], or None"""
+    gs = unreal.GameplayStatics; out = []
+    gs.set_global_time_dilation(G["w"], slow)
+    try:
+        t_next = gs.get_time_seconds(G["w"]) + 0.05
+        for k in range(n):
+            f = os.path.join(SHOTS, f"wd_{TAG}_{name}_{k:02d}.png")
+            if os.path.exists(f): os.remove(f)
+            while gs.get_time_seconds(G["w"]) < t_next: yield
+            t = gs.get_time_seconds(G["w"]); t_next += gap
+            shot(f"{name}_{k:02d}", "1920x1080"); out.append((f, t))
+            t0 = time.time(); last = -1
+            while True:
+                yield from rwait(0.2)
+                s_ = os.path.getsize(f) if os.path.exists(f) else 0
+                if s_ > 0 and s_ == last: break
+                last = s_
+                if time.time() - t0 > 20.0: return None
+    finally:
+        gs.set_global_time_dilation(G["w"], 1.0)
+    return out
+
+
+def step_trees31():
+    """the list of 2026-12-24's PR 3 (983 plants, rd.DeadTrees31): "the dead trees are still moving at the same time with the same speed, and
+    often in the same direction and motion ... at least 30 different combinations of speed, timing, direction and when they move". In the
+    volcanic biomes at noon in fair weather, 45 m from the closest stand of dead trees, the camera held toward the most of them (their offset
+    drawn to 200 m for the step: rd.WildWindDist28), the world normals pictured without anti-aliasing (a bare branch shows on them against the sky and the
+    ground, and no light, ash or rain does): 41 pictures 1 s apart with rd.DeadTrees31 1 and 0. Each tree's upper 30 % is boxed where it projects
+    (apart from every other's) and followed: how far its columns moved from the first picture's (t31_shift), a track of 40 s. Ok: the
+    collection's scalar as the switch; 12 trees or more whose track moves 0.8 pixel or more with 1; no two of them in step (r over 0.8); with 0
+    the fault (the mean r of the pairs 0.3 higher than with 1, or a fifth of the pairs in step); the tracks are the rule's (r with the rule at the tree's
+    place, the median of those the rule moves 0.5 or more: the numbers counted are the ones drawn); 30 different combinations or more among
+    the dead trees round her (GetDeadTrees31Lines: speed in 4 bins, phase 4, bearing 8, moving time 3, resting time 3)"""
+    g = G["gen"]; res = {"tried": {}}; ok = False; quiet(True); still = {}; conds = {}
+    hour0 = g.get_town_hour(); start = G["pawn"].get_actor_location(); hud = G["pc"].get_hud(); rot0 = G["pc"].get_control_rotation()
+    weather0 = g.get_weather(); held0 = g.get_editor_property("weather_held")
+    sw0 = {k: unreal.SystemLibrary.get_console_variable_int_value(k) for k in ("rd.DeadTrees31", "rd.WildWindDist28")}
+    try:
+        yield from wait_ready(90)
+        g.set_town_hour(12.0); g.set_weather(1, True)
+        q27_cvar("rd.DeadTrees31", 1); q27_cvar("rd.WildWindDist28", 200)
+        best = None
+        for bn in P31_BIOMES:
+            tr_ = {}; res["tried"][bn] = tr_
+            pt = f30_where(bn)
+            if not pt: tr_["error"] = "not found"; continue
+            yield from l28_put(pt); yield from f29_lod_settle()
+            all_ = t31_trees(400.0); tr_["within_400m"] = len(all_)
+            if not all_: continue
+            # (the tree with the most others within 35 m, seen from 45 m on her side of it)
+            near = [t for t in all_ if t["m"] <= 260.0][:500] or all_[:500]
+            c = max(near, key=lambda t: sum(1 for o in near if math.hypot(o["x"] - t["x"], o["y"] - t["y"]) <= 3500.0))
+            h = G["pawn"].get_actor_location(); d = max(math.hypot(h.x - c["x"], h.y - c["y"]), 1.0)
+            at = ((c["x"] + (h.x - c["x"]) / d * 4500.0) / 100.0, (c["y"] + (h.y - c["y"]) / d * 4500.0) / 100.0)
+            yield from l28_put(at); yield from f29_lod_settle()
+            G["pawn"].get_movement_component().stop_movement_immediately()
+            trees = [t for t in t31_trees(130.0) if t["m"] >= 8.0]; n_best = (-1, 0.0)
+            for yaw in range(0, 360, 20):
+                G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=2.0, yaw=float(yaw))); yield from rwait(0.3)
+                n = len(t31_boxes(trees)); n_best = max(n_best, (n, float(yaw)))
+            tr_.update(at_m=[round(at[0]), round(at[1])], boxes=n_best[0], yaw=n_best[1])
+            if best is None or n_best[0] > best[0]: best = (n_best[0], n_best[1], at, bn)
+            if n_best[0] >= 20: break
+        if best is None: raise RuntimeError("no dead tree of 983's in any volcanic biome (983 plants not run?)")
+        n, yaw, at, bn = best; res.update(biome=bn, at_m=[round(at[0]), round(at[1])], yaw=yaw)
+        yield from l28_put(at); yield from f29_lod_settle(); G["pawn"].get_movement_component().stop_movement_immediately()
+        rnd = t31_trees(600.0); codes = {t["code"] for t in rnd}
+        res["combinations"] = {"trees": len(rnd), "different": len(codes), "speeds": len({round(t["speed"], 1) for t in rnd}), "bearings_30deg": len({int(t["bearing"] // 30) for t in rnd})}
+        G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=2.0, yaw=yaw)); yield from rwait(1.0)
+        yield from shot_wait13("t31_lit")
+        G["pawn"].set_actor_hidden_in_game(True); hud.set_editor_property("show_hud", False); yield from rwait(1.0)
+        got = t31_boxes([t for t in t31_trees(130.0) if t["m"] >= 8.0]); res["boxes"] = len(got)
+        ya = math.radians(yaw); right = (-math.sin(ya), math.cos(ya)); mpc = g.get_editor_property("wind_collection"); runs = {}
+        for sw in (1, 0):
+            q27_cvar("rd.DeadTrees31", sw); yield from rwait(1.0); r = {}; res[f"switch_{sw}"] = r
+            r["scalar"] = unreal.MaterialLibrary.get_scalar_parameter_value(G["w"], mpc, "DeadTrees31") if mpc else None
+            yield from w28_still(True, still)
+            unreal.SystemLibrary.execute_console_command(G["w"], "r.BufferVisualizationTarget WorldNormal"); yield from rwait(0.5)
+            try: seq = yield from t31_seq(f"t31_{sw}", 41, 1.0)
+            finally: w28_still_off(still)
+            if not seq: r["error"] = "pictures"; continue
+            # (each picture decoded once, a frame of the editor between them)
+            cols = []
+            for f, _ in seq:
+                c_, size = kit().box_columns(f, [b for _, b in got]); cols.append(c_); yield
+            tracks = {}; lost = 0
+            for i, (t, b) in enumerate(got):
+                reach = max(4, min(24, len(cols[0][i]) // 4))
+                s = [t31_shift(cols[0][i], c_[i], reach) for c_ in cols]
+                if sum(1 for v in s if v is None) > 4: lost += 1; continue
+                # (a picture its box could not be followed in: the one before's)
+                last = 0.0; tr = []
+                for v in s: last = last if v is None else v; tr.append(last)
+                q = sorted(tr)
+                if q[int(0.95 * (len(q) - 1))] - q[int(0.05 * (len(q) - 1))] >= 0.8: tracks[i] = tr
+                yield
+            ids = sorted(tracks); cc = []
+            for a in range(len(ids)):
+                for b in range(a + 1, len(ids)):
+                    c_ = s30_corr(tracks[ids[a]], tracks[ids[b]])
+                    if c_ is not None: cc.append((c_, ids[a], ids[b]))
+            with_rule = []
+            for i in ids:
+                p_ = [t31_rule(got[i][0], s, right)[0] for _, s in seq]
+                if max(p_) - min(p_) < 0.4: continue          # (it bends toward the camera or rests nearly all of the 40 s)
+                c_ = s30_corr(tracks[i], p_)
+                if c_ is not None: with_rule.append(round(c_, 2))
+            with_rule.sort()
+            r.update(followed=len(got) - lost, lost=lost, moving=len(ids), pairs=len(cc), mean_r=round(sum(c_[0] for c_ in cc) / len(cc), 3) if cc else None,
+                     in_step=[[round(c_[0], 2), c_[1], c_[2]] for c_ in sorted(cc, reverse=True) if c_[0] > 0.8][:20], in_step_n=sum(1 for c_ in cc if c_[0] > 0.8),
+                     most_r=round(max(cc)[0], 3) if cc else None, with_rule=with_rule, with_rule_median=with_rule[len(with_rule) // 2] if with_rule else None,
+                     range_px=[round(max(tracks[i]) - min(tracks[i]), 1) for i in ids], tracks={i: [round(v, 1) for v in tracks[i]] for i in ids[:16]})
+        r1, r0 = res.get("switch_1", {}), res.get("switch_0", {})
+        res["trees"] = [{k: t[k] for k in ("mesh", "m", "speed", "phase", "bearing", "strength", "move", "rest", "code")} for t, _ in got]
+        conds["scalar_follows_the_switch"] = r1.get("scalar") == 1.0 and r0.get("scalar") == 0.0
+        conds["offset_drawn"] = bool(got) and all(t["wpo"] for t, _ in got)
+        conds["12_trees_followed_moving"] = r1.get("moving", 0) >= 12
+        conds["no_pair_in_step"] = r1.get("pairs", 0) > 0 and r1.get("in_step_n") == 0
+        conds["the_fault_with_the_switch_0"] = (r1.get("mean_r") is not None and r0.get("mean_r") is not None
+                                               and (r0["mean_r"] >= r1["mean_r"] + 0.3 or r0["in_step_n"] >= 0.2 * r0["pairs"]))
+        conds["the_rule_is_what_is_drawn"] = len(r1.get("with_rule") or []) >= 6 and r1["with_rule_median"] >= 0.5
+        conds["30_combinations"] = res["combinations"]["different"] >= 30
+        res["failed"] = [k for k, v_ in conds.items() if not v_]
+        ok = not res["failed"]
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        try:
+            w28_still_off(still)
+            for k, v_ in sw0.items(): q27_cvar(k, v_)
+            G["pawn"].set_actor_hidden_in_game(False); hud.set_editor_property("show_hud", True); G["pc"].set_control_rotation(rot0)
+            g.set_town_hour(hour0 if hour0 >= 0 else 12.0); g.set_weather(weather0, True); g.set_editor_property("weather_held", held0)
+            g.wild_drop_all(); g.wild_put_her(start.x / 100.0, start.y / 100.0)
+        except Exception: pass
+        quiet(False)
+    res.setdefault("failed", [k for k, v_ in conds.items() if not v_])
+    step_result("trees31", ok and "error" not in res, **res)
+    yield from wait_chunks(30, 40)
+
+
+def t31_boxes(trees, most=28):
+    """[(tree, box)]: the box (shares of the picture) of each tree's upper 30 % where it projects now, nearest first, none over another"""
+    vs = unreal.WidgetLayoutLibrary.get_viewport_size(G["w"]); out = []
+    for t in trees:
+        h = t["top"] - t["z"]
+        p = bl28_project([V(t["x"], t["y"], t["top"]), V(t["x"], t["y"], t["top"] - 0.3 * h)])
+        if not p[0] or not p[1]: continue
+        (ux, uy), (_, ly) = p; hh = abs(ly - uy)
+        # (as wide as the part is high, and 24 pixels more for the columns to move in)
+        hw = 0.5 * hh * vs.y / max(vs.x, 1.0) + 24.0 / 1920.0
+        b = (ux - hw, min(uy, ly), ux + hw, max(uy, ly))
+        if b[0] < 0.0 or b[2] > 1.0 or hh < 0.02: continue
+        if any(not (b[2] <= o[0] or o[2] <= b[0] or b[3] <= o[1] or o[3] <= b[1]) for _, o in out): continue
+        out.append((t, b))
+        if len(out) >= most: break
+    return out
+
+
+STEPS["trees31"] = step_trees31
+# ================================================================================================ the list of 2026-12-24, PR 2 (983 shell)
+def step_shell31():
+    """the list of 2026-12-24, PR 2: "in the volcanoes biome, some of the points of interest have one side of them with textures and the others
+    side you can see through" (983 scan, shell): every wild piece on the map whose mesh shell31.json names is laid by its two-sided copy, each
+    slot of it drawn from both sides; the shelter design with the cave laid near her (LayTentTest18, at a volcano's edge and in the hills) and
+    pictured from eight sides, 14 m off, looking at its middle: the pictures are what is judged"""
+    g = G["gen"]; res = {"pieces": {}, "pics": {}}; failed = []; quiet(True); w = UES.get_game_world(); hour0 = g.get_town_hour()
+    try:
+        yield from wait_ready(90)
+        fix = json.load(open(os.path.join(unreal.Paths.project_dir(), "SourceArt", "list31", "shell31.json"), encoding="utf-8"))["fix"]
+        def two(m):
+            while isinstance(m, unreal.MaterialInstanceConstant):
+                o = m.get_editor_property("base_property_overrides")
+                if o.get_editor_property("override_two_sided"): return bool(o.get_editor_property("two_sided"))
+                m = m.get_editor_property("parent")
+            return bool(m.get_editor_property("two_sided")) if isinstance(m, unreal.Material) else False
+        names = {p.split("/")[-1] for p in fix}; old = []; one = []
+        for k, m_ in g.get_editor_property("wild_pieces").items():
+            if not m_: continue
+            n = m_.get_name()
+            if n in names: old.append(str(k))
+            if n.endswith("_S31"):
+                ms = [m_.get_material(i) for i in range(len(m_.get_editor_property("static_materials")))]
+                res["pieces"].setdefault(n, []).append(str(k))
+                if not all(two(m) for m in ms if m): one.append(str(k))
+        res["old_mesh_left"] = old[:12]; res["one_sided_left"] = one[:12]
+        designs = [str(d.get_editor_property("name")) for d in g.get_editor_property("tent_designs18")]
+        g.set_town_hour(12.0)
+        for bn in ("volcanoes", "hills"):
+            p = find_biome_point(bn, 160)
+            if not p: res["pics"][bn] = "no such ground found"; failed.append(f"no {bn}"); continue
+            x, y = p[0], p[1]
+            g = G["gen"]; g.wild_drop_all(); g.wild_put_her(x - 20.0, y); yield from wait_chunks(40, 50); yield from rwait(2.0)
+            ret = str(g.lay_tent_test18(designs.index("cave_hide"), x, y, 37.0)); yield from rwait(1.0)
+            if not ret or ret == "None": res["pics"][bn] = "not laid"; failed.append(f"{bn}: not laid"); continue
+            G["pawn"].set_actor_hidden_in_game(True); L = []
+            for k in range(8):
+                a = math.radians(k * 45.0); c = V((x + 14.0 * math.cos(a)) * 100.0, (y + 14.0 * math.sin(a)) * 100.0, 0)
+                put(c, yaw=k * 45.0 + 180.0, z=g.wild_ground_z(c)); G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-4, yaw=k * 45.0 + 180.0)); yield from rwait(1.2)
+                f = yield from shot_wait13(f"shell31_{bn}_{k}", "1280x720"); L.append(os.path.basename(f) if f else None)
+            G["pawn"].set_actor_hidden_in_game(False); g.clear_tent_test18(); res["pics"][bn] = L
+            if not all(L): failed.append(f"{bn}: a picture missing")
+        if not res["pieces"]: failed.append("no two-sided copy laid")
+        if old: failed.append("the old mesh still laid")
+        if one: failed.append("a slot still one-sided")
+    except Exception as e_:
+        import traceback; res["error"] = str(e_) + traceback.format_exc()[-600:]; failed.append("error")
+    finally:
+        g = G["gen"]; g.set_town_hour(hour0); G["pawn"].set_actor_hidden_in_game(False); quiet(False)
+    step_result("shell31", not failed, failed=failed, **res)
+
+
+STEPS["shell31"] = step_shell31
+
+
+# ================================================================================================ the list of 2026-12-24, PR 4: the lava's look
+L31_KEYS = ["switch", "state", "material", "surfaces", "tris", "bank_tris", "rocks", "smokes", "pending", "refused", "job_ms", "job_ms_max", "flips"]
+
+
+def l31_info():
+    """GetLavaLook31Info as a dict (numbers as numbers)"""
+    out = {}
+    for k, v in zip(L31_KEYS, str(G["gen"].get_lava_look31_info()).split("|")):
+        try: out[k] = float(v) if "." in v else int(v)
+        except ValueError: out[k] = v
+    return out
+
+
+def l31_outline(x, y, r, old):
+    """GetLavaOutline31: the drawn outline's own vertices, a point a metre along it, the sharpest turn from one metre to the next"""
+    v = [float(n) for n in str(G["gen"].get_lava_outline31(x, y, r, old)).split("|")]
+    return dict(zip(["tris", "lines", "m", "sharpest_deg", "turns", "over45", "x", "y", "lift_min_cm", "lift_max_cm"], v))
+
+
+def l31_on_it(x, y, r):
+    p = str(G["gen"].get_lava_on_it31(x, y, r)).split("|", 6)
+    out = dict(zip(["plants", "plants_on", "pieces", "pieces_on", "decals", "decals_on"], [int(n) for n in p[:6]])); out["names"] = p[6] if len(p) > 6 else ""
+    return out
+
+
+def l31_settle(on, sec=60.0):
+    """waited until the chunks round her are made and, with the look on, their surfaces laid"""
+    yield from wait_chunks(50, 50)
+    t0 = time.time(); i = l31_info()
+    while time.time() - t0 < sec:
+        i = l31_info()
+        if i.get("state") == (1 if on else 0) and (not on or (i.get("surfaces", 0) > 0 and i.get("pending", 1) == 0)): break
+        yield from rwait(0.5)
+    yield from rwait(2.5)
+    return i
+
+
+def l31_repeat(fp, px_m):
+    """the strongest repeat along a picture's strip (the flow runs across it): the greatest local maximum of the column means'
+    autocorrelation at 1.5 to 25 m, and at how many metres; the strip 3 m high about the middle"""
+    h = int(1.5 * px_m); rows = kit().pixels(fp, (64, 360 - h, 1216, 360 + h))
+    if not rows: return None
+    n = len(rows[0]); prof = [sum(r[i] for r in rows) / len(rows) for i in range(n)]
+    # (the slow light and dark along it taken out: a 12 m running mean)
+    w = max(3, int(6 * px_m)); cum = [0.0]
+    for p in prof: cum.append(cum[-1] + p)
+    d = [prof[i] - (cum[min(n, i + w)] - cum[max(0, i - w)]) / (min(n, i + w) - max(0, i - w)) for i in range(n)]
+    var = sum(v * v for v in d) / n
+    if var < 1.0: return {"best": 0.0, "at_m": 0.0, "var": round(var, 2)}
+    ac = [sum(d[i] * d[i + g_] for i in range(n - g_)) / (n - g_) / var for g_ in range(0, min(n - 200, int(25 * px_m) + 2))]
+    best, at_ = 0.0, 0
+    for g_ in range(int(1.5 * px_m), len(ac) - 1):
+        if ac[g_] >= ac[g_ - 1] and ac[g_] >= ac[g_ + 1] and ac[g_] > best: best, at_ = ac[g_], g_
+    return {"best": round(best, 3), "at_m": round(at_ / px_m, 2), "var": round(var, 1)}
+
+
+def l31_glow(fp, x, y, yaw, w_m):
+    """a picture from straight above (w_m metres across its width at the ground): the mean luma of its cells by how far the lava's edge
+    lies from each (GetLavaEdge31): in it, the first metre out, 1.5 to 4 m, 5 to 12 m"""
+    nx, ny = 64, 36; gr = png_grid(fp, (0.0, 0.0, 1.0, 1.0), nx, ny); h_m = w_m * 9.0 / 16.0
+    c, s = math.cos(math.radians(yaw)), math.sin(math.radians(yaw)); bins = {"in": [], "first_m": [], "1.5-4": [], "5-12": []}
+    for j in range(ny):
+        for i in range(nx):
+            r_ = ((i + 0.5) / nx - 0.5) * w_m; u_ = (0.5 - (j + 0.5) / ny) * h_m          # (right and up in the picture: up is the camera's yaw)
+            e = float(str(G["gen"].get_lava_edge31(x + u_ * c - r_ * s, y + u_ * s + r_ * c)).split("|")[0])
+            k = "in" if e < -0.4 else "first_m" if 0.0 <= e < 1.0 else "1.5-4" if 1.5 <= e < 4.0 else "5-12" if 5.0 <= e < 12.0 else None
+            if k: bins[k].append(gr[j][i])
+    return {k: {"n": len(v), "luma": round(sum(v) / len(v), 1) if v else None} for k, v in bins.items()}
+
+
+def step_lava31():
+    """the list of 2026-12-24, PR 4 (C++ RD/RDList31c.cpp, 983 lava, rd.LavaLook31): the lava's look, at one river, one pool and one gully
+    (FindLava31; lava31=<kind>+<kind> for some). At each, with the switch on, what is drawn is measured:
+    - the outline: the surface's own vertices on its cut, a point a metre along it: its sharpest turn (60 degrees at most) and its lift over
+      the drawn ground's triangles (above it everywhere, 45 cm at most: 7 cm and 2 cm a step the ground is drawn at);
+    - the plants, the places' pieces and the decals standing on it, counted from the drawn instances (no plant, no decal);
+    - from straight above by day: the strongest repeat along the flow (a river's and a gully's; under 0.6 at 1.5 to 25 m);
+    - from straight above by night: the ground's light by its distance from the edge: 1.5 to 4 m out under 0.45 of the lava's own;
+    - a picture from her stand point by day and by night, and one from 550 m (the surface still drawn there);
+    - rd.GoToLava's own way (ConsoleGoToLava31) for the kind: she stands 3 m or more off it, on the ground;
+    then rd.LavaLook31 0 in play where she stands: the chunks made again, no surface, the old sheet's sharpest turn (a pool's and a gully's:
+    90 degrees at its 2 m quads, the fault shown), its repeat and light; the GPU's frame and the frame rate with each.
+    Put back in a finally: rd.LavaLook31 1, the hour, her view, quiet"""
+    g = G["gen"]; res = {"kinds": {}}; hour0 = float(g.get_town_hour()) if hasattr(g, "get_town_hour") else 12.0
+    want = [k for k in (L31_ONLY or "river+pool+gully").split("+") if k]
+    def rate(sec=4.0):
+        fs = []; t0 = time.time()
+        while time.time() - t0 < sec:
+            f = g.get_fps()
+            if f > 0: fs.append(f)
+            yield
+        return round(sum(fs) / max(len(fs), 1), 1)
+    def above(x, y, yaw, up, nm):
+        g.lava_test_cam31(x, y, up, yaw, -89.9, 60.0); yield from rwait(3.0)
+        fp = yield from shot_wait13(nm); return fp
+    try:
+        yield from wait_ready(90)
+        quiet(True); q27_cvar("rd.Lava29", 1); q27_cvar("rd.LavaLook31", 1); g.set_town_hour(12.0)
+        res["info0"] = l31_info()
+        if res["info0"].get("material") == "none": raise RuntimeError("no LavaMaterial31 on the generator (983 lava)")
+        for kind in want:
+            k_ = res["kinds"][kind] = {}
+            f = str(g.find_lava31(kind, 0.0, 0.0, 300.0)).split("|"); k_["find"] = f
+            if f[0] != "ok": continue
+            lx, ly, sx, sy = (float(v) for v in f[3:7])
+            g.wild_drop_all(); g.wild_put_her(sx, sy); k_["info"] = yield from l31_settle(True)
+            l29_face(sx, sy, lx, ly); yield from rwait(2.0)
+            fx, fy = (float(v) for v in str(g.get_lava_edge31(lx, ly)).split("|")[2:4]); fyaw = math.degrees(math.atan2(fy, fx))
+            on = k_["on"] = {"outline": l31_outline(lx, ly, 90.0, False), "on_it": l31_on_it(lx, ly, 150.0)}
+            on["day"] = yield from shot_wait13(f"lava31_{kind}_day")
+            on["gpu_ms"] = yield from d28_gpu(4.0); on["fps"] = yield from rate()
+            # (the picture's right is the way it flows: the camera's yaw a quarter turn before it; 60 degrees across: 2 x tan 30 x its height)
+            fp = yield from above(lx, ly, fyaw - 90.0, 45.0, f"lava31_{kind}_above")
+            if fp: on["repeat"] = l31_repeat(fp, 1280.0 / (2.0 * 45.0 * math.tan(math.radians(30.0))))
+            g.set_town_hour(23.0); yield from rwait(3.0)
+            fp = yield from above(lx, ly, fyaw - 90.0, 26.0, f"lava31_{kind}_above_night")
+            if fp: on["glow"] = l31_glow(fp, lx, ly, fyaw - 90.0, 2.0 * 26.0 * math.tan(math.radians(30.0)))
+            g.lava_test_cam31(0.0, 0.0, 0.0, 0.0, 0.0, 60.0); l29_face(sx, sy, lx, ly); yield from rwait(1.0)
+            on["night"] = yield from shot_wait13(f"lava31_{kind}_night"); g.set_town_hour(12.0); yield from rwait(2.0)
+            # ---- the switch off where she stands
+            q27_cvar("rd.LavaLook31", 0); yield from rwait(1.0); i0 = yield from l31_settle(False); l29_face(sx, sy, lx, ly); yield from rwait(1.5)
+            off = k_["off"] = {"info": i0, "outline": l31_outline(lx, ly, 90.0, True), "on_it": l31_on_it(lx, ly, 150.0), "ribbons": l29_lines(sx, sy, 200.0).get("ribbons")}
+            off["day"] = yield from shot_wait13(f"lava31_{kind}_day_off"); off["gpu_ms"] = yield from d28_gpu(4.0); off["fps"] = yield from rate()
+            fp = yield from above(lx, ly, fyaw - 90.0, 45.0, f"lava31_{kind}_above_off")
+            if fp: off["repeat"] = l31_repeat(fp, 1280.0 / (2.0 * 45.0 * math.tan(math.radians(30.0))))
+            g.set_town_hour(23.0); yield from rwait(3.0)
+            fp = yield from above(lx, ly, fyaw - 90.0, 26.0, f"lava31_{kind}_above_night_off")
+            if fp: off["glow"] = l31_glow(fp, lx, ly, fyaw - 90.0, 2.0 * 26.0 * math.tan(math.radians(30.0)))
+            g.lava_test_cam31(0.0, 0.0, 0.0, 0.0, 0.0, 60.0); g.set_town_hour(12.0)
+            q27_cvar("rd.LavaLook31", 1); yield from rwait(1.0); k_["back"] = yield from l31_settle(True)
+            # ---- from 550 m: she is put there (the chunks' steps go by her), a camera 60 m over her looking back
+            ux, uy = (sx - lx), (sy - ly); un = max(math.hypot(ux, uy), 0.1); hx, hy = lx + ux / un * 550.0, ly + uy / un * 550.0
+            g.wild_put_her(hx, hy); yield from l31_settle(True); d_h = sample(hx, hy)["h"] - sample(lx, ly)["h"]
+            g.lava_test_cam31(hx, hy, 60.0, math.degrees(math.atan2(ly - hy, lx - hx)), -math.degrees(math.atan2(60.0 + d_h, 550.0)), 35.0); yield from rwait(2.5)
+            k_["far"] = {"day": (yield from shot_wait13(f"lava31_{kind}_far")), "outline": l31_outline(lx, ly, 90.0, False)}
+            g.set_town_hour(23.0); yield from rwait(3.0); k_["far"]["night"] = yield from shot_wait13(f"lava31_{kind}_far_night"); g.set_town_hour(12.0)
+            g.lava_test_cam31(0.0, 0.0, 0.0, 0.0, 0.0, 60.0)
+            # ---- the command
+            c_ = str(g.console_go_to_lava31(kind)); yield from rwait(3.0); p_ = G["pawn"].get_actor_location()
+            k_["command"] = {"said": c_, "edge_m": float(str(g.get_lava_edge31(p_.x / 100.0, p_.y / 100.0)).split("|")[0]),
+                             "over_ground_m": round(p_.z / 100.0 - sample(p_.x / 100.0, p_.y / 100.0)["z"] / 100.0, 2)}
+            yield from wait_chunks(40, 50)
+        res["none_named"] = str(g.console_go_to_lava31("lake"))
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        try: g.lava_test_cam31(0.0, 0.0, 0.0, 0.0, 0.0, 60.0)
+        except Exception: pass
+        try: q27_cvar("rd.LavaLook31", 1); g.set_town_hour(hour0)
+        except Exception: pass
+        quiet(False)
+    conds = {"no_error": "error" not in res, "unknown_kind_said": str(res.get("none_named", "")).startswith("no|")}
+    for kind in want:
+        k_ = res["kinds"].get(kind, {}); on, off = k_.get("on", {}), k_.get("off", {}); o_ = on.get("outline", {}); i_ = k_.get("info", {})
+        conds[f"{kind}_found"] = k_.get("find", [""])[0] == "ok"
+        conds[f"{kind}_drawn"] = i_.get("surfaces", 0) > 0 and i_.get("refused", 1) == 0 and o_.get("tris", 0) > 0
+        conds[f"{kind}_outline"] = o_.get("turns", 0) > 20 and o_.get("sharpest_deg", 180) <= 60.0
+        conds[f"{kind}_on_ground"] = o_.get("tris", 0) > 0 and o_.get("lift_min_cm", -1) >= 1.0 and o_.get("lift_max_cm", 999) <= 45.0
+        conds[f"{kind}_nothing_on_it"] = on.get("on_it", {}).get("plants_on", 1) == 0 and on.get("on_it", {}).get("decals_on", 1) == 0
+        gl = on.get("glow", {}); a_, b_ = gl.get("in", {}).get("luma"), gl.get("1.5-4", {}).get("luma")
+        # (a cone's slope moves the picture's metres off the world's: a gully's light and repeat are recorded)
+        if kind != "gully":
+            conds[f"{kind}_glow"] = a_ is not None and b_ is not None and b_ <= 0.45 * a_
+        if kind == "river": conds["river_repeat"] = on.get("repeat") is not None and on["repeat"]["best"] < 0.6
+        conds[f"{kind}_off"] = off.get("info", {}).get("state") == 0 and off.get("info", {}).get("surfaces", 1) == 0
+        if kind != "river": conds[f"{kind}_off_fault"] = off.get("outline", {}).get("sharpest_deg", 0) >= 80.0
+        conds[f"{kind}_back"] = k_.get("back", {}).get("state") == 1 and k_.get("back", {}).get("surfaces", 0) > 0
+        conds[f"{kind}_far"] = k_.get("far", {}).get("outline", {}).get("tris", 0) > 0
+        c_ = k_.get("command", {}); conds[f"{kind}_command"] = str(c_.get("said", "")).startswith(f"ok|{kind}|") and c_.get("edge_m", 0) >= 3.0
+    res["conds"] = conds; res["failed"] = [k for k, v in conds.items() if v is not True]
+    step_result("lava31", not res["failed"], **res)
+
+
+L31_ONLY = next((s.split("=", 1)[1] for s in PLAN if s.startswith("lava31=")), None)
+STEPS["lava31"] = step_lava31

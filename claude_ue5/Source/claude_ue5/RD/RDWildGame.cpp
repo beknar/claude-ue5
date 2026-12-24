@@ -164,7 +164,8 @@ void ARDDungeonGenerator::TickWild(float Dt, APlayerController* PC)
 	}
 	// ---- the missing ones asked for, nearest first; none while the marshes' flip waits for the jobs in flight (the list of 2026-12-17, PR 11's
 	// review: TryFlipMarsh29, which drops every chunk and makes those round her again once it is done)
-	const bool bAsk29 = TryFlipMarsh29();
+	const bool bFlip31 = TryFlipLava31();          // (the list of 2026-12-24, PR 4: rd.LavaLook31 changed, the same way)
+	const bool bAsk29 = TryFlipMarsh29() && bFlip31;
 	auto Making = [this](const FIntPoint& C) { for (const FWildBuild& B : WildBuilding) if (B.D.IsValid() && B.D->Coord == C) return true; return false; };
 	TTuple<double, FIntPoint> Want[256]; int32 Nw = 0;
 	const int32 I0 = FMath::FloorToInt((Xm - WildActiveM) / Cm), I1 = FMath::FloorToInt((Xm + WildActiveM) / Cm);
@@ -242,6 +243,7 @@ void ARDDungeonGenerator::TickWild(float Dt, APlayerController* PC)
 	TickWildJungle28(Dt, FVector2D(Xm, Ym));          // (the list of 2026-12-14, PR 13: the jungle's mist and light shafts round her (RDList28k.cpp))
 	TickWildPcg28(Dt);          // (the list of 2026-12-14, PR 15: the chunks' PCG graphs started, watched and their fallbacks laid (RDList28m.cpp))
 	TickWildLava29(Dt, FVector2D(Xm, Ym));          // (the list of 2026-12-17, PR 13a: the lava rivers' ribbons, the lava's lights and its harm round her (RDList29l.cpp))
+	TickWildLavaLook31(Dt, FVector2D(Xm, Ym));          // (the list of 2026-12-24, PR 4: the lava's surfaces, its banks' rocks and smoke (RDList31c.cpp))
 	TickWildAsh29(Dt, FVector2D(Xm, Ym));          // (the list of 2026-12-17, PR 13b: the ash, the embers and the burning houses' fires round her (RDList29x.cpp))
 	TickWildVolcano29(Dt, FVector2D(Xm, Ym));          // (the list of 2026-12-17, PR 10: the volcanoes' frame rate's fixes round her (RDList29i.cpp))
 	// ---- the map's fog lifted round her; the places she comes to found (four times a second)

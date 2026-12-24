@@ -2,6 +2,7 @@
 // and rocks scattered by the biomes' tables, the places in it) and how the game thread makes the actor from it.
 #include "RD/RDWild.h"
 #include "RD/RDWildChunkData.h"
+#include "RD/RDLava31.h"
 #include "ProceduralMeshComponent.h"
 #include "Components/HierarchicalInstancedStaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
@@ -227,6 +228,7 @@ void RDWildComputeChunk(const FRDWildWorld& W, FRDWChunkData& D)
 			D.C[K] = G.C;
 			D.UV0[K] = G.UV0; D.UV1[K] = G.UV1; D.UV2[K] = G.UV2; D.UV3[K] = G.UV3;
 		}
+	if (D.LavaLook31 != 0) RDWildLava31Ground(W, D, Nv, X0, Y0, St);          // (the list of 2026-12-24, PR 4: the lava near it found, its banks black)
 	D.T.Reserve((Nv - 1) * (Nv - 1) * 6);
 	for (int32 I = 0; I + 1 < Nv; ++I)
 		for (int32 J = 0; J + 1 < Nv; ++J)
@@ -257,7 +259,7 @@ void RDWildComputeChunk(const FRDWildWorld& W, FRDWChunkData& D)
 			for (const FRDWSample* Q : Qs) if (Q->WaterKind) { Kind = Q->WaterKind; Lv = FMath::Max(Lv, Q->Water); Deep = FMath::Max(Deep, Q->Water - Q->H); }
 			// (the list of 2026-12-17, PR 13a: the sheet's share, the lava rivers left to their ribbons (RDList29l.cpp); Lava itself before)
 			const float LavaQ = FMath::Max(FMath::Max(Qs[0]->Sheet29(), Qs[1]->Sheet29()), FMath::Max(Qs[2]->Sheet29(), Qs[3]->Sheet29()));
-			if (!Kind && LavaQ < 0.45f) continue;
+			if (!Kind && (LavaQ < 0.45f || D.LavaLook31 != 0)) continue;          // (the list of 2026-12-24, PR 4: the look's surface is RDList31c.cpp's)
 			// (none in a loaded town's section: the port's harbour has its own water there at the same height (the list of 2026-11-11))
 			if (D.bTownHole)
 			{
@@ -492,6 +494,7 @@ void RDWildComputeChunk(const FRDWildWorld& W, FRDWChunkData& D)
 					if (R28 && R28->bUseLandmark && FRDWildWorld::Rand01(Wx, Wy, Hs + 0x2810u) > RDWildLandmark28Factor(*R28, Lm28, X0 + Lx, Y0 + Ly)) continue;
 					if (RDWildJungle28Thinned(F, D.Jungle28Density, Wx, Wy, Hs)) continue;          // (PR 13: rd.Jungle28Density, the dressing's cost measured)
 					if (RDWildLava29Thinned(F, D.Lava29, Wx, Wy, Hs)) continue;          // (the list of 2026-12-17's PR 13b: the volcanoes' green plants thinned)
+					if (D.Lava31.IsValid() && RDWildLava31Off(W, D.Lava31.Get(), F, X0 + Lx, Y0 + Ly, Wx, Wy, Hs)) continue;          // (the list of 2026-12-24, PR 4: none on the lava)
 					if (bTr28)
 					{
 						// (none within its distance of the edge, thinning to none taken past the soft band: a draw of the point's own)
@@ -535,6 +538,8 @@ void RDWildComputeChunk(const FRDWildWorld& W, FRDWChunkData& D)
 						Rq = FQuat::FindBetweenNormals(FVector::UpVector, Nt) * FQuat(FVector::UpVector, FMath::DegreesToRadians(Yd));
 						Loc = FVector(Lx * 100.0, Ly * 100.0, Zc) - Nt * (double)(L28->DebrisSink * Sc);
 					}
+					// (the list of 2026-12-24's PR 3 (RDList31b.cpp): a volcanic biome's low plant held to the drawn ground, or not laid)
+					if (D.Clump31 != 0 && !RDWildClump31(F, Sc, Z, Nb, St, Rq, Loc)) continue;
 					const FTransform Xf(Rq, Loc, FVector(Sc));
 					// (the list of 2026-12-14: a far form's share on its own component, culled farther; the colour's shift beside each)
 					FRDWChunkData::FInst& To = bFar28 && FRDWildWorld::Rand01(Wx, Wy, Hs + 8u) < R28->FarShare ? Far28 : Ins;
