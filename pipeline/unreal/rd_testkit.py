@@ -89,6 +89,38 @@ def pixels(path, box_px):
     return out
 
 
+def box_columns(path, boxes, every=2):
+    """the mean luma of each pixel column of each box (shares of the picture: (x0, y0, x1, y1)), over every <every>th row; one decoding, stopped
+    under the lowest box: ([[luma, ...], ...], (w, h)) (the list of 2026-12-24's PR 3: a branch followed by the way its columns move)"""
+    data = open(path, "rb").read(); pos = 8; w = h = 0; ct = 6; idat = b""
+    while pos + 8 <= len(data):
+        ln, typ = struct.unpack(">I4s", data[pos:pos + 8]); body = data[pos + 8:pos + 8 + ln]; pos += 12 + ln
+        if typ == b"IHDR": w, h, bd, ct = struct.unpack(">IIBB", body[:10])
+        elif typ == b"IDAT": idat += body
+        elif typ == b"IEND": break
+    bpp = 4 if ct == 6 else 3; raw = zlib.decompress(idat); stride = w * bpp
+    px = [(max(0, int(a * w)), max(0, int(b * h)), min(w, int(c * w)), min(h, int(d * h))) for a, b, c, d in boxes]
+    sums = [[0.0] * max(0, c - a) for a, b, c, d in px]; rows = [0] * len(px)
+    prev = bytearray(stride); i = 0
+    for y in range(min(h, max([b[3] for b in px] + [0]))):
+        f = raw[i]; line = bytearray(raw[i + 1:i + 1 + stride]); i += 1 + stride
+        for x in range(stride if f else 0):
+            a = line[x - bpp] if x >= bpp else 0; b = prev[x]; c = prev[x - bpp] if x >= bpp else 0
+            if f == 1: line[x] = (line[x] + a) & 255
+            elif f == 2: line[x] = (line[x] + b) & 255
+            elif f == 3: line[x] = (line[x] + (a + b) // 2) & 255
+            elif f == 4:
+                p_ = a + b - c; pa, pb, pc = abs(p_ - a), abs(p_ - b), abs(p_ - c)
+                line[x] = (line[x] + (a if pa <= pb and pa <= pc else b if pb <= pc else c)) & 255
+        prev = line
+        for k, (x0, y0, x1, y1) in enumerate(px):
+            if not (y0 <= y < y1) or (y - y0) % every: continue
+            s = sums[k]; rows[k] += 1
+            for x in range(x0, x1):
+                o = x * bpp; s[x - x0] += 0.2126 * line[o] + 0.7152 * line[o + 1] + 0.0722 * line[o + 2]
+    return [[v / rows[k] if rows[k] else 0.0 for v in s] for k, s in enumerate(sums)], (w, h)
+
+
 def rgb_points(path, pts):
     """the red, green and blue (0-255) of a PNG at each (x share, y share) of pts (None outside it), and its size: ([rgb or None], (w, h));
     one decoding, only the rows asked kept (the list of 2026-12-14's PR 14: the grass's roots against the ground, point by point)"""

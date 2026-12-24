@@ -165,15 +165,17 @@ void RDWildPcg28Field(const FRDWildWorld& W, FRDWChunkData& D, const TArray<FRDW
 	F->Layers28 = D.Layers28; F->Jungle28 = D.Jungle28; F->Savannah28 = D.Savannah28; F->Forests28 = D.Forests28; F->Trails28 = D.Trails28;
 	F->Jungle28Density = D.Jungle28Density;
 	F->Lava29 = D.Lava29; F->Lava31 = D.Lava31;
+	F->Clump31 = D.Clump31;          // (the list of 2026-12-24's PR 3)
+	if (D.Clump31 != 0) F->Zb31 = Z;
 	F->bTownHole = D.bTownHole; F->TownAt = D.TownAt; F->TownHalfM = D.TownHalfM;
 	F->Rules28 = D.Rules28; F->Cover = D.Pcg28Cover;
 	// (the key: what decides the chunk's plants; the job's ticket left out)
-	struct FKey { int32 Cx, Cy; uint32 Seed; int32 L, Jg, Sv, Fo, Tr, Rv, Sc, Th; float Jd; double Tx, Ty, Th2; int32 Lv; } K;
+	struct FKey { int32 Cx, Cy; uint32 Seed; int32 L, Jg, Sv, Fo, Tr, Rv, Sc, Th; float Jd; double Tx, Ty, Th2; int32 Lv, Cl; } K;
 	FMemory::Memzero(&K, sizeof(K));
 	K.Cx = D.Coord.X; K.Cy = D.Coord.Y; K.Seed = W.Seed; K.L = D.Layers28; K.Jg = D.Jungle28; K.Sv = D.Savannah28; K.Fo = D.Forests28; K.Tr = D.Trails28;
 	K.Rv = D.Rules28.IsValid() ? D.Rules28->Version : -1; K.Sc = RDScrub18On() ? 1 : 0; K.Th = D.bTownHole ? 1 : 0; K.Jd = D.Jungle28Density;
 	K.Tx = D.bTownHole ? D.TownAt.X : 0.0; K.Ty = D.bTownHole ? D.TownAt.Y : 0.0; K.Th2 = D.bTownHole ? D.TownHalfM : 0.0;
-	K.Lv = D.Lava29 + 16 * D.LavaLook31;
+	K.Lv = D.Lava29 + 16 * D.LavaLook31; K.Cl = D.Clump31;
 	F->Key = FCrc::MemCrc32(&K, sizeof(K));
 	D.Pcg28Field = F;
 }
@@ -305,7 +307,8 @@ int32 RDWildPcg28Scatter(const FRDWildWorld& W, const FRDWPcgField28& Fd, int32 
 					FQuat Rq = FQuat(FVector::UpVector, FMath::DegreesToRadians(Yaw));
 					if (R28 && R28->bUseCurve && R28->CurveLeanDeg > 0.f && E28.Rise > 0.f) Rq = RDWildLean28(W, R28->CurveLeanDeg * E28.Rise) * Rq;
 					if (F.bAlign || RDScrub18Align(F)) Rq = FQuat::FindBetweenNormals(FVector::UpVector, Fd.FineN[I * Nv + J]) * Rq;
-					const FVector Loc(Lx * 100.0, Ly * 100.0, Zc - F.Sink * Sc - RDScrub18ExtraSink(F, Sc, Fd.FineN[I * Nv + J]));
+					FVector Loc(Lx * 100.0, Ly * 100.0, Zc - F.Sink * Sc - RDScrub18ExtraSink(F, Sc, Fd.FineN[I * Nv + J]));
+					if (Fd.Clump31 != 0 && !RDWildClump31(F, Sc, Fd.Zb31, Nv + 2, St, Rq, Loc)) continue;          // (the list of 2026-12-24's PR 3)
 					FRDWPcgPoint28& P = Out.AddDefaulted_GetRef();
 					P.Xf = FTransform(Rq, Loc, FVector(Sc));
 					P.Biome = Bi; P.Foliage = Fi;

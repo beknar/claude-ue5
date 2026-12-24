@@ -184,6 +184,7 @@ void ARDDungeonGenerator::StampWildJob28(FRDWChunkData& D)
 	D.Jungle28Density = RDWildJungle28Density();
 	D.Blend28 = RDWildBlend28Switch();            // (PR 14, RDList28l.cpp: the marked plants' root colour, read once for the job, whatever the layers' switch)
 	D.Lava29 = RDLava29Switch();                  // (the list of 2026-12-17's PR 13b, RDList29x.cpp: the burned land, read once for the job, whatever the layers' switch)
+	D.Clump31 = RDWildClump31Switch();            // (the list of 2026-12-24's PR 3, RDList31b.cpp: the low plants' outlines, read once for the job)
 	StampWildFarms28(D);                          // (PR 9, RDList28g.cpp: rd.Farms28 and the farms' table, read once for the job)
 	D.Layers28 = RDWildLayers28Switch();
 	// (PR 13: the jungle's dressing or PR 4's stand-ins, read once for the job; with the layers' switch at 0 PR 4's, the wilds before
