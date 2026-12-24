@@ -1077,7 +1077,7 @@ FString ARDDungeonGenerator::GetLavaOutline31(float Xm, float Ym, float Rm, bool
 		}
 		for (const auto& Kv : Uses)
 		{
-			if (bOld && Kv.Value != 1) continue;
+			if (Kv.Value != 1) continue;          // (an edge of two triangles is inside it: a chord between two points of the cut read as a corner of 112 degrees)
 			bool bIn = false; Has.Add(Kv.Key, &bIn);
 			if (bIn) continue;
 			const TPair<FIntPoint, FIntPoint>& Ed = Ends[Kv.Key];
