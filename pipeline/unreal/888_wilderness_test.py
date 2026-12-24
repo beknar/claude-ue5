@@ -22490,8 +22490,8 @@ def t31_seq(name, n, gap, slow=0.2):
 def step_trees31():
     """the list of 2026-12-24's PR 3 (983 plants, rd.DeadTrees31): "the dead trees are still moving at the same time with the same speed, and
     often in the same direction and motion ... at least 30 different combinations of speed, timing, direction and when they move". In the
-    volcanic biomes at noon in fair weather, 45 m from the closest stand of dead trees, the camera held toward the most of them (their offset
-    drawn to 200 m for the step: rd.WildWindDist28), the world normals pictured without anti-aliasing (a bare branch shows on them against the sky and the
+    volcanic biomes at noon in fair weather, 45 m from the closest stand of dead trees, a camera 10 m up toward the most of them within 220 m (their offset
+    drawn to 400 m for the step: rd.WildWindDist28), the world normals pictured without anti-aliasing (a bare branch shows on them against the sky and the
     ground, and no light, ash or rain does): 41 pictures 1 s apart with rd.DeadTrees31 1 and 0. Each tree's upper 30 % is boxed where it projects
     (apart from every other's) and followed: how far its columns moved from the first picture's (t31_shift), a track of 40 s. Ok: the
     collection's scalar as the switch; 12 trees or more whose track moves 0.8 pixel or more with 1; no two of them in step (r over 0.8); with 0
@@ -22505,7 +22505,9 @@ def step_trees31():
     try:
         yield from wait_ready(90)
         g.set_town_hour(12.0); g.set_weather(1, True)
-        q27_cvar("rd.DeadTrees31", 1); q27_cvar("rd.WildWindDist28", 200)
+        q27_cvar("rd.DeadTrees31", 1); q27_cvar("rd.WildWindDist28", 400)
+        # (from 10 m up, 75 degrees wide: a stand is thin (150 trees within 400 m), and from her own eyes four were seen at once (w31cr))
+        look = lambda at_, yaw_: g.lava_test_cam31(at_[0], at_[1], 10.0, yaw_, -1.5, 75.0)
         best = None
         for bn in P31_BIOMES:
             tr_ = {}; res["tried"][bn] = tr_
@@ -22521,9 +22523,9 @@ def step_trees31():
             at = ((c["x"] + (h.x - c["x"]) / d * 4500.0) / 100.0, (c["y"] + (h.y - c["y"]) / d * 4500.0) / 100.0)
             yield from l28_put(at); yield from f29_lod_settle()
             G["pawn"].get_movement_component().stop_movement_immediately()
-            trees = [t for t in t31_trees(130.0) if t["m"] >= 8.0]; n_best = (-1, 0.0)
-            for yaw in range(0, 360, 20):
-                G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=2.0, yaw=float(yaw))); yield from rwait(0.3)
+            trees = [t for t in t31_trees(220.0) if t["m"] >= 12.0]; n_best = (-1, 0.0)
+            for yaw in range(0, 360, 15):
+                look(at, float(yaw)); yield from rwait(0.3)
                 n = len(t31_boxes(trees)); n_best = max(n_best, (n, float(yaw)))
             tr_.update(at_m=[round(at[0]), round(at[1])], boxes=n_best[0], yaw=n_best[1])
             if best is None or n_best[0] > best[0]: best = (n_best[0], n_best[1], at, bn)
@@ -22533,10 +22535,10 @@ def step_trees31():
         yield from l28_put(at); yield from f29_lod_settle(); G["pawn"].get_movement_component().stop_movement_immediately()
         rnd = t31_trees(600.0); codes = {t["code"] for t in rnd}
         res["combinations"] = {"trees": len(rnd), "different": len(codes), "speeds": len({round(t["speed"], 1) for t in rnd}), "bearings_30deg": len({int(t["bearing"] // 30) for t in rnd})}
-        G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=2.0, yaw=yaw)); yield from rwait(1.0)
+        look(at, yaw); yield from rwait(1.0)
         yield from shot_wait13("t31_lit")
         G["pawn"].set_actor_hidden_in_game(True); hud.set_editor_property("show_hud", False); yield from rwait(1.0)
-        got = t31_boxes([t for t in t31_trees(130.0) if t["m"] >= 8.0]); res["boxes"] = len(got)
+        got = t31_boxes([t for t in t31_trees(220.0) if t["m"] >= 12.0]); res["boxes"] = len(got)
         ya = math.radians(yaw); right = (-math.sin(ya), math.cos(ya)); mpc = g.get_editor_property("wind_collection"); runs = {}
         for sw in (1, 0):
             q27_cvar("rd.DeadTrees31", sw); yield from rwait(1.0); r = {}; res[f"switch_{sw}"] = r
@@ -22594,7 +22596,7 @@ def step_trees31():
         res["error"] = str(e_) + traceback.format_exc()[-800:]
     finally:
         try:
-            w28_still_off(still)
+            w28_still_off(still); g.lava_test_cam31(0.0, 0.0, 0.0, 0.0, 0.0, 60.0)
             for k, v_ in sw0.items(): q27_cvar(k, v_)
             G["pawn"].set_actor_hidden_in_game(False); hud.set_editor_property("show_hud", True); G["pc"].set_control_rotation(rot0)
             g.set_town_hour(hour0 if hour0 >= 0 else 12.0); g.set_weather(weather0, True); g.set_editor_property("weather_held", held0)
@@ -22617,7 +22619,7 @@ def t31_boxes(trees, most=28):
         # (as wide as the part is high, and 24 pixels more for the columns to move in)
         hw = 0.5 * hh * vs.y / max(vs.x, 1.0) + 24.0 / 1920.0
         b = (ux - hw, min(uy, ly), ux + hw, max(uy, ly))
-        if b[0] < 0.0 or b[2] > 1.0 or hh < 0.02: continue
+        if b[0] < 0.0 or b[2] > 1.0 or hh < 0.012: continue
         if any(not (b[2] <= o[0] or o[2] <= b[0] or b[3] <= o[1] or o[3] <= b[1]) for _, o in out): continue
         out.append((t, b))
         if len(out) >= most: break
