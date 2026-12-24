@@ -1720,7 +1720,8 @@ private:
 	struct FCitySetLaid31 { int32 Spec = -1; FName Piece; FVector At = FVector::ZeroVector; float Yaw = 0.f; FVector Scale = FVector::OneVector; FIntRect Tiles, Tiles2; };
 	struct FCityLaid31 { int32 Bld = -1; FName Piece; FVector At = FVector::ZeroVector; float Yaw = 0.f, Scale = 1.f; FName How; };
 	struct FCityMover31 { TWeakObjectPtr<USceneComponent> Pivot; TWeakObjectPtr<class UNiagaraComponent> Fx; FTransform Base; int32 Set = -1; FName Motion; FVector Axis = FVector::ForwardVector;
-		float Speed = 0.f, Amp = 0.f, Phase = 0.f; };
+		float Speed = 0.f, Amp = 0.f, Phase = 0.f; bool bSky = false; TArray<TWeakObjectPtr<class UMaterialInstanceDynamic>> Mids; };
+	float CitySkyGlow31 = -1.f;
 	TArray<FCitySetLaid31> CitySets31Laid; TArray<FCityLaid31> CityLaid31; TArray<FCityMover31> CityMovers31; TArray<FString> CityWhy31;
 	void PlanCity31();
 	void LayCity31();

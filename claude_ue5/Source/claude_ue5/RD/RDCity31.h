@@ -87,6 +87,16 @@ struct FRDCityDress31
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "City31") float Radius = 700.f;
 };
 
+/** what stands in the sky over a city's landmark (PR 14: Kethrys Spire's ring of light, its beam and wisps): parts at the tower's axis, their
+ *  heights over the ground; unlit, drawn from any distance, fainter by day */
+USTRUCT(BlueprintType)
+struct FRDCitySky31
+{
+	GENERATED_BODY()
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "City31") int32 Plan = 0;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "City31") TArray<FRDCityPart31> Parts;
+};
+
 /** a city's paving (PR 7): the town ground's material with the kit's paving where its cobbles were (984 makes it) */
 USTRUCT(BlueprintType)
 struct FRDCityGround31

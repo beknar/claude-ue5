@@ -11,6 +11,7 @@
 #include "NiagaraComponent.h"
 #include "NiagaraFunctionLibrary.h"
 #include "NiagaraSystem.h"
+#include "Materials/MaterialInstanceDynamic.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogRDCity31, Log, All);
 
@@ -176,7 +177,7 @@ void ARDSection::CityRoof31(int32 BI, float Top)
 // ================================================================================================ the set pieces: planned
 void ARDSection::PlanCity31()
 {
-	CitySets31Laid.Reset(); CityLaid31.Reset(); CityMovers31.Reset(); CityWhy31.Reset();
+	CitySets31Laid.Reset(); CityLaid31.Reset(); CityMovers31.Reset(); CityWhy31.Reset(); CitySkyGlow31 = -1.f;
 	if (!Generator || Generator->CitySets31.Num() == 0 || !RDCity31On(Generator->TownPlan)) return;
 	const double T0 = FPlatformTime::Seconds();
 	const float M = Generator->TileSize;
@@ -348,7 +349,7 @@ void ARDSection::LayCity31()
 				if (!bPlay || !bBuildInteractive) continue;
 				const FRDPiece* Pc_ = Generator->Piece(P.Piece);
 				if (!Pc_ || !Pc_->Mesh) continue;
-				FCityMover31 Mv; Mv.Base = At; Mv.Base.AddToTranslation(FVector(0, 0, Lz)); Mv.Set = Li; Mv.Motion = P.Motion; Mv.Axis = P.Axis.GetSafeNormal(); Mv.Speed = P.Speed; Mv.Amp = P.Amp; Mv.Phase = C31Share((uint32)Li, 77u);
+				FCityMover31 Mv; Mv.Base = At; Mv.Base.AddToTranslation(FVector(0, 0, Lz)); Mv.Set = Li; Mv.Motion = P.Motion; Mv.Axis = P.Axis.GetSafeNormal(); Mv.Speed = P.Speed; Mv.Amp = P.Amp; Mv.Phase = C31Share((uint32)Li, 77u);          // (one phase a set: its spins by the time (TickCity31), so meshing gears stay meshed)
 				USceneComponent* Pv = AddPivot(RootComponent, FTransform::Identity);
 				Pv->SetWorldTransform(Mv.Base);
 				UStaticMeshComponent* C = AddMesh(Pv, Pc_->Mesh, Pc_->Adjust, false);
@@ -368,11 +369,35 @@ void ARDSection::LayCity31()
 			}
 		}
 	}
+	// (the sky over the landmark: on its tower's axis, which stands over its second room, as RDMage.cpp's)
+	const FRDCitySky31* Sky = bPlay && bBuildInteractive && RDCity31On(Generator->TownPlan) ? Generator->CitySky31.FindByPredicate([this](const FRDCitySky31& Q) { return Q.Plan == Generator->TownPlan; }) : nullptr;
+	const int32 Lm = Sky ? TownBlds.IndexOfByPredicate([](const FTownBld& B) { return C31Landmark(B.Kind); }) : -1;
+	if (Lm >= 0)
+	{
+		const FTownBld& B = TownBlds[Lm]; const int32 Rm = B.Rooms.Num() > 1 ? B.Rooms[1] : B.Rooms.Num() > 0 ? B.Rooms[0] : -1;
+		const FIntPoint A = Rm >= 0 ? Rooms[Rm].Min : B.Min, C_ = Rm >= 0 ? Rooms[Rm].Max : B.Max;
+		const FTransform T(FRotator::ZeroRotator, (TileWorld(A) + TileWorld(C_ - FIntPoint(1, 1))) * 0.5f);
+		for (const FRDCityPart31& P : Sky->Parts)
+		{
+			const FRDPiece* Pc_ = Generator->Piece(P.Piece);
+			if (!Pc_ || !Pc_->Mesh) continue;
+			FCityMover31 Mv; Mv.bSky = true; Mv.Base = P.Xf * T; Mv.Motion = P.Motion; Mv.Axis = P.Axis.GetSafeNormal(); Mv.Speed = P.Speed; Mv.Amp = P.Amp;
+			USceneComponent* Pv = AddPivot(RootComponent, FTransform::Identity); Pv->SetWorldTransform(Mv.Base);
+			UStaticMeshComponent* C = AddMesh(Pv, Pc_->Mesh, Pc_->Adjust, false);
+			C->SetCastShadow(false); C->SetVisibleInRayTracing(false); C->SetAffectDistanceFieldLighting(false); C->SetAffectDynamicIndirectLighting(false); C->SetReceivesDecals(false); C->bNeverDistanceCull = true; C->MarkRenderStateDirty();
+			for (int32 K = 0; K < C->GetNumMaterials(); ++K) if (UMaterialInstanceDynamic* Md = C->CreateDynamicMaterialInstance(K)) Mv.Mids.Add(Md);
+			Mv.Pivot = Pv; CityMovers31.Add(Mv);
+		}
+	}
 }
 
 void ARDSection::TickCity31(float Dt, float Now, const FVector& Her)
 {
 	const float Reach = FMath::Max(1.f, CVarCityReach31.GetValueOnGameThread()) * 100.f;
+	// (the sky's light: full at night, a fifth of it at noon; set when it has moved a fiftieth)
+	const float Glow = Generator ? FMath::Lerp(1.f, 0.2f, FMath::Clamp(Generator->DayLight, 0.f, 1.f)) : 1.f;
+	const bool bGlow = FMath::Abs(Glow - CitySkyGlow31) > 0.02f;
+	if (bGlow) CitySkyGlow31 = Glow;
 	for (FCityMover31& M : CityMovers31)
 	{
 		const float D2 = FVector::DistSquared(M.Base.GetLocation(), Her);
@@ -383,10 +408,11 @@ void ARDSection::TickCity31(float Dt, float Now, const FVector& Her)
 			continue;
 		}
 		USceneComponent* C = M.Pivot.Get();
-		if (!C || D2 > Reach * Reach) continue;
+		if (M.bSky && bGlow) for (const TWeakObjectPtr<UMaterialInstanceDynamic>& Md : M.Mids) if (Md.IsValid()) Md->SetScalarParameterValue(TEXT("Light"), Glow);
+		if (!C || (!M.bSky && D2 > Reach * Reach)) continue;
 		FTransform T = M.Base;
 		const float Turn = FMath::Frac(Now * M.Speed / 60.f + M.Phase);          // (a turn of the slow ones: 0 to 1)
-		if (M.Motion == TEXT("spin")) T.SetRotation(T.GetRotation() * FQuat(M.Axis, FMath::DegreesToRadians(FMath::Fmod(Now * M.Speed + M.Phase * 360.f, 360.f))));
+		if (M.Motion == TEXT("spin")) T.SetRotation(T.GetRotation() * FQuat(M.Axis, FMath::DegreesToRadians(FMath::Fmod((Now + M.Phase * 60.f) * M.Speed, 360.f))));
 		else if (M.Motion == TEXT("rock")) T.SetRotation(T.GetRotation() * FQuat(M.Axis, FMath::DegreesToRadians(M.Amp * FMath::Sin(Turn * 2.f * UE_PI))));
 		else if (M.Motion == TEXT("slide")) T.AddToTranslation(T.GetRotation().RotateVector(M.Axis) * M.Amp * FMath::Sin(Turn * 2.f * UE_PI));
 		else

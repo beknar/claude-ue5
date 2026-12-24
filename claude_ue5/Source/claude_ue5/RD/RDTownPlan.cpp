@@ -1623,6 +1623,8 @@ void ARDSection::TownShellBuilding(int32 BI)
 			const FVector2D P = A * ((Al + 0.5f) * M - HAlong) + C * ((Ac + 0.5f) * M - HAcross);
 			const FTransform T = WallT(P, Out, Top + Level * M);
 			// (an odd span's middle row is the ridge: the roof pieces of both sides meet over it)
+			// (the list of 2026-12-24, PR 8: a facing's own ridge tile, both slopes in one, and the triangle under it at the gable)
+			if (Span % 2 == 1 && Ac == Span / 2 && Generator->Piece(TownPiece(B, TEXT("RoofRidge")))) { AddPiece(TownPiece(B, TEXT("RoofRidge")), WallT(P, C, Top + Level * M)); continue; }
 			if (Span % 2 == 1 && Ac == Span / 2) { AddPiece(TownPiece(B, TEXT("Roof")), WallT(P, C * -1.f, Top + Level * M)); AddPiece(TownPiece(B, TEXT("Roof")), WallT(P, C, Top + Level * M)); continue; }
 			AddPiece(TownPiece(B, TEXT("Roof")), T);
 			if (Level == 0) AddPiece(TownPiece(B, TEXT("RoofTrim")), T);
@@ -1645,6 +1647,7 @@ void ARDSection::TownShellBuilding(int32 BI)
 				AddPiece(TownPiece(B, TEXT("GablePos")), WallT(P0 + Yp * (Half - M * 0.5f), Out, Top + Lv * M));
 				for (float Yv = -Half + M; Yv < Half - M + 1.f; Yv += M) AddPiece(CityUp31(TownPiece(B, TEXT("Wall")), B.Storeys), WallT(P0 + Yp * (Yv + 0.f), Out, Top + Lv * M));
 			}
+			if (Span % 2 == 1 && Generator->Piece(TownPiece(B, TEXT("GableTop")))) AddPiece(TownPiece(B, TEXT("GableTop")), WallT(P0, Out, Top + (Span / 2) * M));
 		}
 	Shell17Kind = 2;          // (its torch's sconce is its inside too (its flame and light stay the town's, shown while she is in it); its sign is the town's)
 	// (a torch inside beside the door of every building someone can be in: the store and the storehouse had none of the

@@ -79,7 +79,15 @@ def masters():
         e = node(m, U.MaterialExpressionMultiply, -500, 60); MEL.connect_material_expressions(c, "", e, "A"); MEL.connect_material_expressions(g, "", e, "B"); no_gi(m, e, MP)
         k = node(m, U.MaterialExpressionConstant, -500, -150, r=0.08); b = node(m, U.MaterialExpressionMultiply, -350, -80); MEL.connect_material_expressions(c, "", b, "A"); MEL.connect_material_expressions(k, "", b, "B"); MEL.connect_material_property(b, "", MP.MP_BASE_COLOR)
         rr = node(m, U.MaterialExpressionConstant, -500, 300, r=0.7); MEL.connect_material_property(rr, "", MP.MP_ROUGHNESS); usage(m); MEL.recompile_material(m); eal.save_loaded_asset(m, False)
-    out["glow"] = unreal.load_asset(path); return out
+    out["glow"] = unreal.load_asset(path)
+    # (what stands in the sky (PR 14): unlit, added to what is behind it, seen from both sides; "Light" the game's own, by the hour)
+    path = ROOT + "/Mat/M_T31_Sky"
+    if not eal.does_asset_exist(path):
+        m = AT.create_asset("M_T31_Sky", ROOT + "/Mat", U.Material, U.MaterialFactoryNew()); m.set_editor_property("blend_mode", U.BlendMode.BLEND_ADDITIVE); m.set_editor_property("shading_model", U.MaterialShadingModel.MSM_UNLIT); m.set_editor_property("two_sided", True)
+        c = node(m, U.MaterialExpressionVectorParameter, -800, 0, parameter_name="Color", default_value=U.LinearColor(0.2, 0.6, 1, 1)); g = node(m, U.MaterialExpressionScalarParameter, -800, 200, parameter_name="Glow", default_value=0.6); l = node(m, U.MaterialExpressionScalarParameter, -800, 300, parameter_name="Light", default_value=1.0)
+        a = node(m, U.MaterialExpressionMultiply, -500, 220); MEL.connect_material_expressions(g, "", a, "A"); MEL.connect_material_expressions(l, "", a, "B"); e = node(m, U.MaterialExpressionMultiply, -300, 60); MEL.connect_material_expressions(c, "", e, "A"); MEL.connect_material_expressions(a, "", e, "B")
+        MEL.connect_material_property(e, "", MP.MP_EMISSIVE_COLOR); MEL.recompile_material(m); eal.save_loaded_asset(m, False)
+    out["sky"] = unreal.load_asset(path); return out
 
 
 def no_gi(m, e, MP):
@@ -116,6 +124,7 @@ def materials(ids):
     for c, v in GLOWS.items():
         mi = instance("MI_T31_glow_" + c, M["glow"]); MEL.set_material_instance_vector_parameter_value(mi, "Color", unreal.LinearColor(*v, 1.0)); MEL.set_material_instance_scalar_parameter_value(mi, "Glow", 5.0)
         MEL.update_material_instance(mi); eal.save_loaded_asset(mi, False)
+        mi = instance("MI_T31_sky_" + c, M["sky"]); MEL.set_material_instance_vector_parameter_value(mi, "Color", unreal.LinearColor(*v, 1.0)); MEL.update_material_instance(mi); eal.save_loaded_asset(mi, False)
     P("materials", n, "and", len(GLOWS), "glows")
 
 
@@ -124,14 +133,14 @@ def part_textures(ids=None):
 
 
 # ---------------------------------------------------------------------------------------------------------------- a city's kit
-def mesh_import(src, dest, name, collide):
+def mesh_import(src, dest, name, collide, sky=False):
     f = os.path.join(src, name + ".fbx"); assert os.path.exists(f), ("no FBX: run its Blender kit first", f)
     o = unreal.FbxImportUI(); o.import_mesh = True; o.import_materials = False; o.import_textures = False; o.import_as_skeletal = False; d = o.static_mesh_import_data
-    d.combine_meshes = True; d.auto_generate_collision = False; d.generate_lightmap_u_vs = False; d.build_nanite = True
+    d.combine_meshes = True; d.auto_generate_collision = False; d.generate_lightmap_u_vs = False; d.build_nanite = not sky
     tk = unreal.AssetImportTask(); tk.filename = f; tk.destination_path = dest; tk.destination_name = "SM_" + name; tk.replace_existing = True; tk.automated = True; tk.save = False; tk.options = o
     AT.import_asset_tasks([tk]); m = unreal.load_asset(f"{dest}/SM_{name}"); assert m, ("not imported", name)
     for i, sm in enumerate(list(m.get_editor_property("static_materials"))):
-        s = str(sm.get_editor_property("material_slot_name")).split(".")[0]; mi = unreal.load_asset(f"{ROOT}/Mat/MI_{s}"); assert mi, (name, "no material for the slot", s); m.set_material(i, mi)
+        s = str(sm.get_editor_property("material_slot_name")).split(".")[0]; s = s.replace("T31_glow_", "T31_sky_") if sky else s; mi = unreal.load_asset(f"{ROOT}/Mat/MI_{s}"); assert mi, (name, "no material for the slot", s); m.set_material(i, mi)
     b = m.get_editor_property("body_setup")
     if b: b.set_editor_property("collision_trace_flag", unreal.CollisionTraceFlag.CTF_USE_COMPLEX_AS_SIMPLE)
     eal.save_loaded_asset(m, False); return m
@@ -152,6 +161,21 @@ def fill(o, d, keys):
         if k in d: o.set_editor_property(k, d[k])
 
 
+def part(q):
+    p = unreal.RDCityPart31(); p.piece = unreal.Name(q.get("piece", "None")); r = q.get("rot", [0, 0, 0]); s = q.get("scale", 1); s = [s] * 3 if not isinstance(s, list) else s
+    p.xf = unreal.Transform(location=V(q.get("at", [0, 0, 0])), rotation=unreal.Rotator(roll=r[0], pitch=r[1], yaw=r[2]), scale=V(s)); p.motion = unreal.Name(q.get("motion", "None"))
+    fill(p, q, ("speed", "amp", "candelas", "radius", "fx_reach"))
+    if "axis" in q: p.axis = V(q["axis"])
+    if "color" in q: p.color = color(q["color"])
+    if q.get("fx"): fx = unreal.load_asset(q["fx"]); assert fx, ("no effect", q["fx"]); p.fx = fx
+    return p
+
+
+def sky(J):
+    if not J.get("sky"): return []
+    o = unreal.RDCitySky31(); o.plan = J["plan"]; o.parts = [part(q) for q in J["sky"]]; return [o]
+
+
 def tables(J):
     F = []; D = []; S = []; plan = J["plan"]
     for d in J.get("facings", []):
@@ -165,13 +189,7 @@ def tables(J):
     for d in J.get("sets", []):
         o = unreal.RDCitySet31(); o.id = unreal.Name(d["id"]); o.plan = plan; o.pieces = names(d.get("pieces", [])); o.where = unreal.Name(d["where"]); o.size = unreal.Vector2D(*[float(x) for x in d["size"]]); fill(o, d, ("count", "apart", "collision")); L = []
         for q in d.get("parts", []):
-            p = unreal.RDCityPart31(); p.piece = unreal.Name(q.get("piece", "None")); r = q.get("rot", [0, 0, 0]); s = q.get("scale", 1); s = [s] * 3 if not isinstance(s, list) else s
-            p.xf = unreal.Transform(location=V(q.get("at", [0, 0, 0])), rotation=unreal.Rotator(roll=r[0], pitch=r[1], yaw=r[2]), scale=V(s)); p.motion = unreal.Name(q.get("motion", "None"))
-            fill(p, q, ("speed", "amp", "candelas", "radius", "fx_reach"))
-            if "axis" in q: p.axis = V(q["axis"])
-            if "color" in q: p.color = color(q["color"])
-            if q.get("fx"): fx = unreal.load_asset(q["fx"]); assert fx, ("no effect", q["fx"]); p.fx = fx
-            L.append(p)
+            L.append(part(q))
         o.parts = L; S.append(o)
     return F, D, S
 
@@ -202,7 +220,7 @@ def generator():
     return next(a for a in unreal.get_editor_subsystem(unreal.EditorActorSubsystem).get_all_level_actors() if isinstance(a, unreal.RDDungeonGenerator))
 
 
-def write(J, pcs, F, D, S, G=()):
+def write(J, pcs, F, D, S, G=(), K=()):
     g = generator(); allp = g.get_editor_property("pieces"); pre = J["prefix"]
     if pcs is not None:
         gone = [k for k in allp.keys() if str(k).startswith(pre) and str(k) not in pcs]
@@ -214,7 +232,7 @@ def write(J, pcs, F, D, S, G=()):
             for n in o.pieces: assert str(n) in have, ("a piece that is not there", str(n))
         for o in S:
             for p in o.parts: assert str(p.piece) == "None" or str(p.piece) in have, ("a part that is not there", str(p.piece))
-    for prop, mine in (("city_facing31", F), ("city_dress31", D), ("city_sets31", S), ("city_ground31", list(G))): g.set_editor_property(prop, [o for o in g.get_editor_property(prop) if o.plan != J["plan"]] + mine)
+    for prop, mine in (("city_facing31", F), ("city_dress31", D), ("city_sets31", S), ("city_ground31", list(G)), ("city_sky31", list(K))): g.set_editor_property(prop, [o for o in g.get_editor_property(prop) if o.plan != J["plan"]] + mine)
     g.modify(); ok = unreal.get_editor_subsystem(unreal.LevelEditorSubsystem).save_current_level(); P(J["kit"], "pieces", len(pcs or {}), "facings", len(F), "dress", len(D), "sets", len(S), "saved", ok); g = None
 
 
@@ -222,12 +240,12 @@ def city(name, only=None):
     J = json.load(open(os.path.join(ART, f"city_{name}31.json"), encoding="utf-8")); src = os.path.join(ART, *J["dir"].split("/")); dest = f"{ROOT}/{J['kit'].capitalize()}"; done = {}; pcs = {}
     for k, d in J["pieces"].items():
         assert k.startswith(J["prefix"]), ("a piece out of the city's prefix", k); n = d["mesh"]
-        if n not in done: done[n] = unreal.load_asset(f"{dest}/SM_{n}") if only and n not in only and eal.does_asset_exist(f"{dest}/SM_{n}") else mesh_import(src, dest, n, d.get("collision", True))
+        if n not in done: done[n] = unreal.load_asset(f"{dest}/SM_{n}") if only and n not in only and eal.does_asset_exist(f"{dest}/SM_{n}") else mesh_import(src, dest, n, d.get("collision", True), k in {q["piece"] for q in J.get("sky", [])})
         m = done[n]; b = m.get_bounding_box(); p = unreal.RDPiece(); p.mesh = m; p.collision = bool(d.get("collision", True)); s = d.get("scale", 1.0); r = d.get("rot", [0, 0, 0])
         p.adjust = unreal.Transform(location=V(d.get("at", [0, 0, 0])), rotation=unreal.Rotator(roll=r[0], pitch=r[1], yaw=r[2]), scale=unreal.Vector(s, s, s)); p.size = (b.max - b.min) * s
         if d.get("cull"): p.cull_distance = float(d["cull"])
         pcs[k] = p
-    F, D, S = tables(J); write(J, pcs, F, D, S, ground(J) if J.get("ground") else ())
+    F, D, S = tables(J); write(J, pcs, F, D, S, ground(J) if J.get("ground") else (), sky(J))
 
 
 def city_off(name):
