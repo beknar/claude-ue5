@@ -226,4 +226,80 @@ def sets():
         k.export("Rotunda", KIT)
 
 
-k.reset(); temple_walls(); home_walls(); dressing(); sets()
+# ------------------------------------------------------------------------------------------------ the cathedral (PR 7): modules 3 m wide, 6 m a storey, outer face at x 0.25
+def cathedral():
+    F = 0.25
+    def shell(): return box((0.62, 3.0, 5.99), at=(F - 0.31, 0, 0), mat=STONE)
+    def trims():
+        for y in (-1.28, 1.28):
+            box((0.42, 0.44, 5.5), at=(F + 0.21, y, 0), mat=WHITE); box((0.56, 0.44, 0.5), at=(F + 0.28, y, 0), mat=WHITE); prism([(-0.22, 5.5), (0.22, 5.5), (0, 5.95)], 0.42, at=(F + 0.21, y, 0), mat=WHITE); box((0.48, 0.46, 0.1), at=(F + 0.24, y, 4.2), mat=GOLD, bevel=0.02)
+        box((0.26, 3.0, 0.22), at=(F + 0.13, 0, 5.74), mat=WHITE); box((0.30, 3.0, 0.07), at=(F + 0.15, 0, 5.66), mat=GOLD); box((0.2, 3.0, 0.3), at=(F + 0.1, 0, 0), mat=WHITE)
+    if k.want("C_WallOut"):
+        shell(); trims(); A = arch(1.55, 4.3, 3.0, z=0.7); ring(A, 0.12, 0.12, at=(F + 0.05, 0, 0), mat=WHITE); ring(arch(0.9, 3.5, 2.5, z=0.95), 0.05, 0.08, at=(F + 0.03, 0, 0), mat=GOLD); k.export("C_WallOut", KIT)
+    if k.want("C_WindowOut"):
+        o = shell(); A = arch(1.6, 4.5, 3.1, z=0.7); cut(o, prism(A, 0.5, at=(F + 0.1, 0, 0), mat=STONE)); trims()
+        g = prism(A, 0.03, at=(F - 0.12, 0, 0), mat="glass_amber"); uv_panel(g, -0.8, 0.8, 0.7, 5.2)
+        ring(A, 0.14, 0.2, at=(F + 0.06, 0, 0), mat=GOLD); box((0.08, 0.07, 3.4), at=(F - 0.05, 0, 0.7), mat=WHITE)
+        for z in (1.6, 2.6, 3.6): box((0.07, 1.56, 0.05), at=(F - 0.05, 0, z), mat=WHITE)
+        for y in (-0.4, 0.4): ring(arch(0.78, 0.8, 0.02, z=3.75, y=y), 0.05, 0.08, at=(F - 0.05, 0, 0), mat=WHITE)
+        k.export("C_WindowOut", KIT)
+    if k.want("C_Rose"):
+        import mathutils
+        turn = mathutils.Matrix.Rotation(math.pi / 2, 4, "Y")
+        for prof, m in (([(2.35, -0.2), (2.95, -0.2), (2.95, 0.12), (2.75, 0.26), (2.5, 0.2), (2.35, 0.05)], WHITE), ([(2.3, -0.05), (2.42, -0.05), (2.46, 0.24), (2.3, 0.18)], GOLD), ([(0.0, 0.0), (2.36, 0.0)], "glass_amber"), ([(0.0, 0.2), (0.45, 0.16), (0.5, 0.0)], GOLD)):
+            lathe(prof, mat=m, seg=48).matrix_world = turn
+        for i in range(12):
+            a = 2 * math.pi * i / 12; tube([(0.06, 0.45 * math.cos(a), 0.45 * math.sin(a)), (0.06, 1.7 * math.cos(a), 1.7 * math.sin(a))], 0.055, WHITE, 6)
+            b = a + math.pi / 12; c = 1.95; tube([(0.06, c * math.cos(b) + 0.36 * math.cos(q * math.pi / 6), c * math.sin(b) + 0.36 * math.sin(q * math.pi / 6)) for q in range(13)], 0.045, GOLD, 6)
+        k.export("C_Rose", KIT)
+    if k.want("C_Spire"):
+        # (on a tower 11.5 m wide: a balustraded foot, an eight-sided lantern of tall arches, a white spire with gold ribs, a gold star: 30 m)
+        box((11.9, 11.9, 0.7), mat=WHITE, bevel=0.06); box((11.7, 11.7, 0.16), at=(0, 0, 0.7), mat=GOLD)
+        for a in range(4):
+            c, s_ = math.cos(a * math.pi / 2), math.sin(a * math.pi / 2); box((0.4, 10.4, 0.2), at=(5.4 * c, 5.4 * s_, 1.95), mat=WHITE, rot=(0, 0, a * math.pi / 2))
+            for j in range(16): y = -4.9 + j * 0.653; lathe([(0.12, 0), (0.07, 0.2), (0.14, 0.5), (0.07, 0.95), (0.12, 1.1)], at=(5.4 * c - y * s_, 5.4 * s_ + y * c, 0.86), mat=WHITE, seg=6)
+        for sx in (-1, 1):
+            for sy in (-1, 1): box((1.5, 1.5, 3.4), at=(sx * 5.0, sy * 5.0, 0.86), mat=WHITE, bevel=0.05); box((1.7, 1.7, 0.16), at=(sx * 5.0, sy * 5.0, 4.26), mat=GOLD); lathe([(0.72, 4.42), (0.1, 8.6)], at=(sx * 5.0, sy * 5.0, 0), mat=WHITE, seg=8, smooth=False); finial(8.5, 1.2, 0.16, (sx * 5.0, sy * 5.0))
+        R = 3.9; lathe([(R + 0.3, 0.86), (R + 0.3, 1.6), (R, 1.7), (R, 8.6), (R + 0.4, 8.75), (R + 0.5, 9.3), (R + 0.1, 9.4)], mat=STONE, seg=8, smooth=False)
+        for i in range(8):
+            a = 2 * math.pi * (i + 0.5) / 8; q = R * math.cos(math.pi / 8); A = arch(1.7, 5.4, 3.8, z=2.3); ring(A, 0.18, 0.24, at=(q * math.cos(a), q * math.sin(a), 0), mat=GOLD, rot_z=a)
+            g = prism(A, 0.08, at=(q * math.cos(a), q * math.sin(a), 0), mat="glow_amber", rot_z=a); v = 2 * math.pi * i / 8; column((R + 0.1) * math.cos(v), (R + 0.1) * math.sin(v), 6.9, 0.28, 1.7); lathe([(0.34, 9.4), (0.05, 11.8)], at=((R + 0.1) * math.cos(v), (R + 0.1) * math.sin(v), 0), mat=WHITE, seg=6, smooth=False)
+        lathe([(R - 0.1, 9.4), (2.3, 14.5), (1.1, 21.0), (0.16, 27.4)], mat=WHITE, seg=8, smooth=False)
+        for i in range(8): v = 2 * math.pi * i / 8; tube([(r_ * math.cos(v), r_ * math.sin(v), z_) for r_, z_ in ((R - 0.08, 9.4), (2.32, 14.5), (1.12, 21.0), (0.18, 27.4))], 0.09, GOLD, 5)
+        lathe([(0.0, 27.2), (0.35, 27.3), (0.42, 27.6), (0.2, 27.9), (0.12, 28.6), (0.0, 28.7)], mat=GOLD, seg=12); star(29.6, 1.15); k.export("C_Spire", KIT)
+    if k.want("C_Porch"):
+        # (before the great door, its back on the front wall at x 0, 15 m wide, 5.4 m out: a way 5 m wide through its middle at the street's height;
+        #  a flight of five broad steps up to a terrace each side; six columns, a gable with a gold star, drapes)
+        for sy in (-1, 1):
+            for i in range(5): box((4.6 - i * 0.42, 5.0 - i * 0.36, 0.75), at=((4.6 - i * 0.42) / 2, sy * (2.5 + (5.0 - i * 0.36) / 2), -0.6 + i * 0.15 - 0.0), mat="marble_floor" if i == 4 else WHITE)
+            for y in (3.1, 5.0, 6.4): column(2.45, sy * y, 6.6 if y < 6 else 6.6, 0.36, 0.75)
+            box((0.9, 0.9, 0.3), at=(3.7, sy * 2.0, 0.0), mat=WHITE, bevel=0.03) if False else None
+        box((3.3, 14.2, 0.55), at=(1.6, 0, 7.35), mat=WHITE, bevel=0.04); f = box((0.04, 14.1, 0.4), at=(3.27, 0, 7.42), mat="gold_frieze"); uv_strip(f, "gold_frieze", 7.42, 7.82); box((3.6, 14.5, 0.2), at=(1.75, 0, 7.9), mat=WHITE); box((3.66, 14.56, 0.08), at=(1.78, 0, 8.1), mat=GOLD)
+        prism([(-7.1, 8.18), (7.1, 8.18), (0, 11.9)], 3.2, at=(1.6, 0, 0), mat=STONE); ring([(-7.2, 8.18), (0, 11.95), (7.2, 8.18)], 0.32, 3.7, at=(1.75, 0, 0), mat=WHITE); ring([(-7.0, 8.2), (0, 11.62), (7.0, 8.2)], 0.12, 0.16, at=(3.24, 0, 0), mat=GOLD)
+        import mathutils
+        lathe([(0.0, 0.1), (0.85, 0.08), (0.95, 0.0), (0.95, -0.2)], mat=GOLD, seg=32).matrix_world = mathutils.Matrix.Translation((3.25, 0, 9.6)) @ mathutils.Matrix.Rotation(math.pi / 2, 4, "Y")
+        finial(12.0, 1.8, 0.2, (1.75, 0))
+        for y in (-4.05, 4.05): card(1.5, 5.2, at=(3.32, y, 7.35), mat="cloth_white", bow=0.3, seg=10, uv=(0, 0, 1.0, 3.4))
+        for y in (-5.7, 5.7): card(1.1, 3.9, at=(3.32, y, 7.35), mat="banner_crimson", bow=0.08)
+        k.export("C_Porch", KIT, way=5.0)
+    if k.want("C_Front"):
+        # (the nave's front over its walls: 33 m wide, a gable 9 m high between two shoulders, its face at x 0.25 over the outer stone, gilded, a blind
+        #  arcade under the slopes (the rose window goes between them, 4.3 m up), crockets up the edges, a star; its back is seen from the roof)
+        G = [(-16.5, 0.0), (16.5, 0.0), (16.5, 2.2), (13.4, 2.2), (0.0, 9.4), (-13.4, 2.2), (-16.5, 2.2)]
+        prism(G, 0.9, at=(F - 0.45, 0, 0), mat=STONE); E = [(-16.7, 2.2), (-13.4, 2.2), (0.0, 9.4), (13.4, 2.2), (16.7, 2.2)]
+        ring(E, 0.42, 1.3, at=(F - 0.42, 0, 0), mat=WHITE); ring([(a, b - 0.34) for a, b in E], 0.12, 0.16, at=(F + 0.06, 0, 0), mat=GOLD)
+        f = box((0.06, 32.6, 0.7), at=(F + 0.03, 0, 0.25), mat="gold_frieze"); uv_strip(f, "gold_frieze", 0.25, 0.95); box((0.3, 33.0, 0.16), at=(F + 0.1, 0, 0.98), mat=WHITE)
+        for i in range(-7, 8):
+            if abs(i) < 3: continue
+            y = i * 1.62; top = 9.4 - 7.2 * abs(y) / 13.4 - 0.95; h = min(top - 1.35, 4.4)
+            if h > 1.0: A = arch(0.95, h, h - 0.75, z=1.3, y=y); ring(A, 0.12, 0.14, at=(F + 0.05, 0, 0), mat=GOLD); prism(A, 0.04, at=(F, 0, 0), mat=WHITE)
+        for sy in (-1, 1):
+            for i in range(1, 7): t_ = i / 7; finial(2.3 + 7.2 * t_, 0.9, 0.13, (F - 0.4, sy * 13.4 * (1 - t_)))
+            box((1.5, 1.5, 3.2), at=(F - 0.45, sy * 15.6, 0), mat=WHITE, bevel=0.05); box((1.7, 1.7, 0.16), at=(F - 0.45, sy * 15.6, 3.2), mat=GOLD); lathe([(0.7, 3.36), (0.1, 6.6)], at=(F - 0.45, sy * 15.6, 0), mat=WHITE, seg=8, smooth=False); finial(6.5, 1.1, 0.15, (F - 0.45, sy * 15.6))
+        lathe([(0.5, 9.5), (0.3, 9.9), (0.16, 10.9), (0.0, 11.0)], at=(F - 0.42, 0, 0), mat=GOLD, seg=12); star(11.7, 1.0); k.export("C_Front", KIT, wide=33.0)
+    if k.want("C_Drape"):
+        for y, h, b in ((-0.85, 9.0, 0.4), (-0.1, 11.0, 0.6), (0.75, 8.0, 0.35)): card(1.15, h, at=(0.25 + b * 0.3, y, 0), mat="cloth_white", bow=b, seg=12, uv=(0, 0, 0.8, h / 1.5))
+        box((0.5, 3.0, 0.14), at=(0.0, 0, -0.04), mat=GOLD, bevel=0.03); k.export("C_Drape", KIT)
+
+
+k.reset(); temple_walls(); home_walls(); dressing(); sets(); cathedral()
