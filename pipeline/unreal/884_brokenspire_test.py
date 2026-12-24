@@ -31097,9 +31097,7 @@ def step_holy31b():
     the street's height to the door; every person posted on the porch stands on it (their feet within 6 cm of the step traced under them); the paving
     is the kit's material on the drawn ground, the square's ground bright (a box of the picture, 90 of 255 or more at 11:00) and paved over the
     main street's whole width; pictures from the plaza, before the porch, from above, and of a street"""
-    from PIL import Image
-    import numpy as np
-    g = G["gen"]; res = {}; failed = []; quiet(True); h0 = g.get_town_hour(); act = None
+    g = G["gen"]; res = {}; failed = []; quiet(True); h0 = g.get_town_hour()
     def cv(v): unreal.SystemLibrary.execute_console_command(UES.get_game_world(), v)
     try:
         yield from city31_in("Vel Morrath"); g = G["gen"]; g.set_town_hour(11.0); cv("rd.Weather clear"); yield from rwait(3.0); S = section(); L = city31_lines()
@@ -31138,22 +31136,16 @@ def step_holy31b():
         if "Ground_holy31" not in str(res["ground"]): failed.append("the ground is not the kit's")
         # (the pictures: her own camera hidden from them)
         def look(x, y, z, tx, ty, tz, name):
-            nonlocal act
-            cam, aim_at = at(x, y, z), at(tx, ty, tz); rot = unreal.MathLibrary.find_look_at_rotation(cam, aim_at)
-            if act: act.destroy_actor()
-            act = unreal.GameplayStatics.begin_deferred_actor_spawn_from_class(UES.get_game_world(), unreal.CameraActor, unreal.Transform(cam, rot)); unreal.GameplayStatics.finish_spawning_actor(act, unreal.Transform(cam, rot))
-            G["pc"].set_view_target_with_blend(act, 0.0); yield from rwait(3.0); r = yield from shot_file16(name); res.setdefault("pics", []).append(r); return r
+            r = yield from cam31(at(x, y, z), at(tx, ty, tz), name); res.setdefault("pics", []).append(r); return r
         G["pawn"].set_actor_hidden_in_game(True)
         yield from look(6500, 1200, 300, 0, 0, 1900, "holy31b_plaza"); yield from look(1700, 500, 180, 0, 0, 700, "holy31b_porch"); yield from look(9000, 9000, 5500, -3500, 0, 1200, "holy31b_above")
         pg = yield from look(3500, 0, 350, 1500, 0, 0, "holy31b_paving")
         if pg:
-            im = np.asarray(Image.open(pg).convert("RGB"), np.float32); H, W_ = im.shape[:2]; bx = im[int(H * 0.45):int(H * 0.62), int(W_ * 0.4):int(W_ * 0.6)]; res["paving_luma"] = round(float((bx @ [0.299, 0.587, 0.114]).mean()))
+            res["paving_luma"] = png_look31(pg, {"g": (0.4, 0.45, 0.6, 0.62)})["g"]["luma"]
             if res["paving_luma"] < 90: failed.append("the paving is not bright")
     except Exception as e_:
         import traceback; res["error"] = str(e_) + traceback.format_exc()[-900:]; failed.append("error")
     finally:
-        G["pc"].set_view_target_with_blend(G["pawn"], 0.0)
-        if act: act.destroy_actor()
         G["gen"].set_town_hour(h0); quiet(False); G["pawn"].set_actor_hidden_in_game(False)
     step_result("holy31b", not failed, failed=failed, **res)
 
