@@ -128,9 +128,10 @@ try {
         if (Test-Path $shots) { Remove-Item $shots -Recurse -Force }
         # (BEFORE's places at this resolution, replayed by the later runs)
         $tag = $Label -replace '[^A-Za-z0-9]+', '_'
-        $placesFrom = Join-Path $repo "claude_ue5\SourceArt\perf16\perf_BEFORE_LIST16_changes_$r.txt"
-        if ($PlacesFrom) { $placesFrom = $PlacesFrom }
-        $replay = if ($tag -ne $refTag -and (Test-Path $placesFrom)) { @("-RDPerfPlaces=`"$placesFrom`"") } else { @() }
+        # (2026-12-23: held in a variable named as the parameter but for a letter's case, which PowerShell takes as one and the same, BEFORE's
+        #  file was written over -PlacesFrom's and every run ever made with it stood at BEFORE's places)
+        $replayFile = if ($PlacesFrom) { $PlacesFrom } else { Join-Path $repo "claude_ue5\SourceArt\perf16\perf_BEFORE_LIST16_changes_$r.txt" }
+        $replay = if ($tag -ne $refTag -and (Test-Path $replayFile)) { @("-RDPerfPlaces=`"$replayFile`"") } else { @() }
         $mode = if ($Structures) { @("-RDStructures=$Structures") } else { @() }
         if ($Upscaler -ge 0) { $mode = @($mode) + @("-RDUpscaler=$Upscaler") }
         if ($Crowd -ge 0) { $mode = @($mode) + @("-RDCrowd=$Crowd") }

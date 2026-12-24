@@ -60,6 +60,9 @@ namespace
 	TAutoConsoleVariable<int32> CVarRDFixedBounds25(TEXT("rd.FixedBounds25"), 1, TEXT("An NPC body's bounds the box 970 bounds measured over its clip (1), or the engine's from its physics bodies (0)"));
 	TAutoConsoleVariable<float> CVarRDFixedPad25(TEXT("rd.FixedPad25"), 5.f, TEXT("Centimetres added round each measured box (its lowest level of detail was measured)"));
 	TAutoConsoleVariable<float> CVarRDNpcShadow25(TEXT("rd.NpcShadow25"), 25.f, TEXT("Metres from the camera past which townsfolk and workers cast no shadow (0: always cast)"));
+	// (2026-12-23: every skinned body and part near or far had its ray tracing structure built again each frame (RayTracingDynamicGeometry), at a
+	// full square the largest single thing its people cost)
+	TAutoConsoleVariable<float> CVarRDNpcRT31(TEXT("rd.NpcRT31"), 12.f, TEXT("Metres from the camera past which an NPC body and its parts are left out of the ray tracing scene (Lumen's bounce and reflections and MegaLights' shadows do not see it); 0: never left out, as before"));
 	TAutoConsoleVariable<int32> CVarRDContact25(TEXT("rd.Contact25"), 1, TEXT("The town's sun casts contact shadows (rd.ContactLen25) where it had none (1), or as it was (0)"));
 	TAutoConsoleVariable<float> CVarRDContactLen25(TEXT("rd.ContactLen25"), 0.03f, TEXT("The contact shadow length given to the town's sun (screen share)"));
 
@@ -87,6 +90,8 @@ namespace
 	int32 GRDL25bProbeFrames = 0;
 	/** boxes grown in play (a drawn body's head, hands or feet found outside its measured box) and the bones looked at */
 	int32 GRDL25bGrown = 0;
+	/** rd.NpcRT31: the bodies in the ray tracing scene and left out of it, at the last pass */
+	int32 GRDL25bRtIn = 0, GRDL25bRtOut = 0;
 	const FName RDL25bCheckBones[5] = { FName(TEXT("head")), FName(TEXT("hand_l")), FName(TEXT("hand_r")), FName(TEXT("foot_l")), FName(TEXT("foot_r")) };
 	/** the sun given a contact length (and what it had) */
 	TWeakObjectPtr<UDirectionalLightComponent> GRDL25bSun;
@@ -421,6 +426,8 @@ void ARDDungeonGenerator::ApplyAnim25()
 	const TArray<float> Thr = bUro ? RDL25bUroThresholds() : RDL25bUroDefault();
 	const bool bFixed = CVarRDFixedBounds25.GetValueOnGameThread() != 0;
 	const float ShadowCm = FMath::Max(CVarRDNpcShadow25.GetValueOnGameThread(), 0.f) * 100.f;
+	const float RtCm = FMath::Max(CVarRDNpcRT31.GetValueOnGameThread(), 0.f) * 100.f;
+	GRDL25bRtIn = GRDL25bRtOut = 0;
 	TArray<USkeletalMeshComponent*> Ps;
 	for (int32 I = GRDL25bNpcs.Num() - 1; I >= 0; --I)
 	{
@@ -480,6 +487,15 @@ void ARDDungeonGenerator::ApplyAnim25()
 				C->SetFixedBox25(Bx);
 			}
 		}
+		// (2026-12-23, rd.NpcRT31: out of the ray tracing scene past it, 2 m kept between out and in again; the flag read off the body itself, so
+		// a pooled body taken again needs no state of its own here)
+		{
+			const bool bIn = RtCm <= 0.f || D < RtCm || (C->bVisibleInRayTracing && D < RtCm + 200.f);
+			if (C->bVisibleInRayTracing != bIn) C->SetVisibleInRayTracing(bIn);
+			for (USceneComponent* K : C->GetAttachChildren())
+				if (USkeletalMeshComponent* S = Cast<USkeletalMeshComponent>(K); S && S->LeaderPoseComponent.Get() == C && S->bVisibleInRayTracing != bIn) S->SetVisibleInRayTracing(bIn);
+			++(bIn ? GRDL25bRtIn : GRDL25bRtOut);
+		}
 		// (townsfolk and workers: no shadow past rd.NpcShadow25, 2 m kept between turning off and on again; contact shadows with rd.Contact25)
 		if (E.Kind == ERDNpc25::Folk)
 		{
@@ -521,13 +537,13 @@ FString ARDDungeonGenerator::GetAnimState25() const
 	const UWorld* W = GetWorld();
 	int32 N = 0; for (const FRDL25bEntry& E : GRDL25bNpcs) if (const URDNpcMesh25* C = E.C.Get(); C && C->GetWorld() == W && !C->bPooled25) ++N;
 	const UDirectionalLightComponent* Sun = DaySun.Get();
-	return FString::Printf(TEXT("%d|%d|%.3f|%d|%d|%.1f|%d|%.1f|%d|%.4f|%d|%d|%d|%d|%d|%d|%d|%d|%d|%.1f|%.1f|%d"),
+	return FString::Printf(TEXT("%d|%d|%.3f|%d|%d|%.1f|%d|%.1f|%d|%.4f|%d|%d|%d|%d|%d|%d|%d|%d|%d|%.1f|%.1f|%d|%d|%d"),
 		CVarRDAnimBudget25.GetValueOnGameThread(), RDL25bCVarInt(TEXT("a.Budget.Enabled")), RDL25bCVarFloat(TEXT("a.Budget.BudgetMs")), Q.ViewDistanceQuality,
 		CVarRDURO25.GetValueOnGameThread(), CVarRDURODist25.GetValueOnGameThread(), CVarRDFixedBounds25.GetValueOnGameThread(), CVarRDNpcShadow25.GetValueOnGameThread(),
 		CVarRDContact25.GetValueOnGameThread(), Sun ? Sun->ContactShadowLength : -1.f,
 		RDL25bCVarInt(TEXT("a.ParallelAnimUpdate")), RDL25bCVarInt(TEXT("a.ParallelAnimEvaluation")), RDL25bCVarInt(TEXT("a.ForceParallelAnimUpdate")),
 		GEngine && GEngine->bAllowMultiThreadedAnimationUpdate ? 1 : 0, N, GRDL25bBoxes.Num(), GRDL25bPasses, GRDL25bProbe ? 1 : 0, GRDL25bProbeFrames,
-		CVarRDAnimNear25.GetValueOnGameThread(), CVarRDAnimFar25.GetValueOnGameThread(), GRDL25bGrown);
+		CVarRDAnimNear25.GetValueOnGameThread(), CVarRDAnimFar25.GetValueOnGameThread(), GRDL25bGrown, GRDL25bRtIn, GRDL25bRtOut);
 }
 
 TArray<FString> ARDDungeonGenerator::GetAnimLines25() const

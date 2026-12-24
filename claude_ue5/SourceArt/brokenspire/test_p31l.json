@@ -1,0 +1,4262 @@
+{
+ "tag": "p31l",
+ "plan": [
+  "vendors26",
+  "clutter26",
+  "docks26",
+  "streets26",
+  "wear26"
+ ],
+ "level": "brokenspire",
+ "steps": [
+  {
+   "step": "vendors26",
+   "ok": false,
+   "table_missing": [],
+   "Brokenspire": {
+    "state": {
+     "town": "Brokenspire",
+     "on": true,
+     "placed": 56,
+     "stands": 12,
+     "kinds": 36,
+     "marks": 23,
+     "ms": 258.62,
+     "crowd": true,
+     "ways": 176,
+     "ways_failed": 16,
+     "ways_ms": 55.4,
+     "candidates": 2446
+    },
+    "why": {
+     "a stand's front": 919,
+     "a shopper's way": 401,
+     "PR 5's rules": 318,
+     "list 24: a blocked tile": 228,
+     "list 24: a stand or its queue": 112,
+     "a queue place": 83,
+     "the main road's cart way": 68,
+     "list 24: a mouth of the square's roads": 62
+    },
+    "by_stand": {
+     "0:enchanter": {
+      "VendPotionBoxes": 1,
+      "VendJewels": 1,
+      "VendCandles": 1
+     },
+     "1:jeweller": {
+      "VendTarp": 1,
+      "VendStraw": 1
+     },
+     "2:food": {
+      "VendSpill": 2,
+      "VendStraw": 1
+     },
+     "3:chandler": {
+      "VendTarp": 1
+     },
+     "4:scribe": {
+      "VendPaperCrates": 1,
+      "VendJewels": 2,
+      "VendStool": 1,
+      "VendStraw": 1,
+      "VendParchment": 2
+     },
+     "5:shieldmaker": {
+      "VendStraw": 2
+     },
+     "6:tinker": {
+      "VendSacks": 1,
+      "VendBuckets": 2,
+      "VendStraw": 2
+     },
+     "7:armourer": {
+      "VendChest": 1,
+      "VendStraw": 1
+     },
+     "8:bookseller": {
+      "VendBooks": 3,
+      "VendTarp": 1,
+      "VendStool": 1,
+      "VendStraw": 2
+     },
+     "9:weaponsmith": {
+      "VendWeapons": 1,
+      "VendGrind": 1,
+      "VendTarp": 1,
+      "VendHafts": 1,
+      "VendStool": 1,
+      "VendStraw": 2
+     },
+     "10:herbalist": {
+      "VendSacks": 1,
+      "VendSifter": 1,
+      "VendStraw": 1,
+      "VendJars": 2
+     },
+     "11:potions": {
+      "VendPotionBoxes": 2,
+      "VendStraw": 2,
+      "VendJars": 2
+     }
+    },
+    "stand_keys_bad": [],
+    "trade_bad": [],
+    "trade_bad_n": 0,
+    "room": {
+     "0:enchanter": [
+      3,
+      21,
+      3
+     ],
+     "1:jeweller": [
+      2,
+      21,
+      2
+     ],
+     "2:food": [
+      3,
+      21,
+      3
+     ],
+     "3:chandler": [
+      1,
+      21,
+      1
+     ],
+     "4:scribe": [
+      9,
+      21,
+      8
+     ],
+     "5:shieldmaker": [
+      4,
+      21,
+      2
+     ],
+     "6:tinker": [
+      9,
+      21,
+      6
+     ],
+     "7:armourer": [
+      4,
+      21,
+      2
+     ],
+     "8:bookseller": [
+      8,
+      21,
+      8
+     ],
+     "9:weaponsmith": [
+      10,
+      21,
+      8
+     ],
+     "10:herbalist": [
+      6,
+      21,
+      6
+     ],
+     "11:potions": [
+      7,
+      21,
+      7
+     ]
+    },
+    "no_room": {
+     "3:chandler": {
+      "a stand's front": 276,
+      "PR 5's rules": 139,
+      "list 24: a blocked tile": 94,
+      "list 24: a footprint (Event24.Gallows)": 54
+     }
+    },
+    "room_contradicted": [],
+    "bare_why": {
+     "3:chandler": {
+      "a stand's front": 276,
+      "PR 5's rules": 139,
+      "list 24: a blocked tile": 94,
+      "list 24: a footprint (Event24.Gallows)": 54,
+      "list 24: a stand or its queue": 54
+     }
+    },
+    "roomy": 11,
+    "stands_cluttered": 11,
+    "stands_trade_goods": 9,
+    "roomy_cluttered": 11,
+    "roomy_trade_goods": 9,
+    "roomy_need": 10,
+    "kinds_laid": [
+     "VendBooks",
+     "VendBuckets",
+     "VendCandles",
+     "VendChest",
+     "VendGrind",
+     "VendHafts",
+     "VendJars",
+     "VendJewels",
+     "VendPaperCrates",
+     "VendParchment",
+     "VendPotionBoxes",
+     "VendSacks",
+     "VendSifter",
+     "VendSpill",
+     "VendStool",
+     "VendStraw",
+     "VendTarp",
+     "VendWeapons"
+    ],
+    "sides": {
+     "behind": 25,
+     "beside": 31
+    },
+    "piles": 0,
+    "marks": {
+     "paint": 12,
+     "decals": 11
+    },
+    "measured": 50,
+    "measured_others": 0,
+    "recorded": 50,
+    "others_in_front": [],
+    "in_front": [],
+    "in_front_n": 0,
+    "in_queue": [],
+    "in_queue_n": 0,
+    "on_ways": [],
+    "on_ways_n": 0,
+    "ways_swept": 532,
+    "ways_met_clutter": [],
+    "ways_met_n": 0,
+    "ways_met_others": [],
+    "flies_at_food": 1,
+    "dust": 2,
+    "medieval_in_heaven": [],
+    "settled": {
+     "waited_s": 4.3,
+     "cover": false,
+     "paused": false,
+     "unpaused_by_test": false,
+     "crowd": true,
+     "ways": 176
+    },
+    "off_placed": 0,
+    "places_on_off": {
+     "720": [
+      3,
+      3
+     ],
+     "420": [
+      3,
+      3
+     ],
+     "675": [
+      3,
+      3
+     ],
+     "465": [
+      3,
+      3
+     ],
+     "695": [
+      3,
+      3
+     ],
+     "445": [
+      3,
+      3
+     ]
+    },
+    "places_lost": [],
+    "master_off": {
+     "actor": false,
+     "measured": 0,
+     "state": {
+      "town": "",
+      "on": false,
+      "placed": 0,
+      "stands": 0,
+      "kinds": 0,
+      "marks": 0,
+      "ms": 0.0,
+      "crowd": false,
+      "ways": 0,
+      "ways_failed": 0,
+      "ways_ms": 0.0,
+      "candidates": 0
+     },
+     "after_s": 0.3
+    },
+    "relaid": 7,
+    "shots": 3,
+    "cluttered_roomy": {
+     "roomy": 11,
+     "roomy_cluttered": 11,
+     "need": 10,
+     "roomy_min": 9
+    }
+   },
+   "VelMorrath": {
+    "state": {
+     "town": "Vel Morrath",
+     "on": true,
+     "placed": 53,
+     "stands": 12,
+     "kinds": 36,
+     "marks": 18,
+     "ms": 282.66,
+     "crowd": true,
+     "ways": 200,
+     "ways_failed": 30,
+     "ways_ms": 40.04,
+     "candidates": 3462
+    },
+    "why": {
+     "a stand's front": 1195,
+     "list 24: a blocked tile": 423,
+     "PR 5's rules": 314,
+     "a performer's ring": 294,
+     "a shopper's way": 248,
+     "list 24: a mouth of the square's roads": 223,
+     "list 24: a stand or its queue": 112,
+     "list 24's clutter": 100
+    },
+    "by_stand": {
+     "0:enchanter": {
+      "VendTarp": 1
+     },
+     "1:armourer": {
+      "VendStraw": 1,
+      "VendTarp": 1
+     },
+     "2:shieldmaker": {
+      "VendTarp": 1
+     },
+     "3:potions": {
+      "VendTarp": 1
+     },
+     "4:herbalist": {
+      "VendSifter": 1,
+      "VendSpill": 3,
+      "VendStool": 1,
+      "VendStraw": 1,
+      "VendJars": 2
+     },
+     "5:bookseller": {
+      "VendChest": 1,
+      "VendBooks": 3,
+      "VendStool": 1,
+      "VendStraw": 1
+     },
+     "6:chandler": {
+      "VendCrates": 1,
+      "VendTarp": 1
+     },
+     "7:jeweller": {
+      "VendJewels": 2,
+      "VendStraw": 2
+     },
+     "8:scribe": {
+      "VendPaperCrates": 2,
+      "VendStool": 1,
+      "VendJewels": 2,
+      "VendStraw": 2,
+      "VendParchment": 2
+     },
+     "9:weaponsmith": {
+      "VendGrind": 1,
+      "VendHafts": 1,
+      "VendStraw": 2
+     },
+     "10:tinker": {
+      "VendCart": 1,
+      "VendSacks": 1,
+      "VendBuckets": 1,
+      "VendAnvil": 1,
+      "VendStraw": 2
+     },
+     "11:food": {
+      "VendSpill": 1,
+      "VendTarp": 1,
+      "VendStraw": 1
+     }
+    },
+    "stand_keys_bad": [],
+    "trade_bad": [],
+    "trade_bad_n": 0,
+    "room": {
+     "0:enchanter": [
+      1,
+      21,
+      1
+     ],
+     "1:armourer": [
+      2,
+      21,
+      2
+     ],
+     "2:shieldmaker": [
+      1,
+      21,
+      1
+     ],
+     "3:potions": [
+      1,
+      21,
+      1
+     ],
+     "4:herbalist": [
+      9,
+      21,
+      9
+     ],
+     "5:bookseller": [
+      8,
+      21,
+      7
+     ],
+     "6:chandler": [
+      3,
+      21,
+      2
+     ],
+     "7:jeweller": [
+      7,
+      21,
+      5
+     ],
+     "8:scribe": [
+      14,
+      21,
+      10
+     ],
+     "9:weaponsmith": [
+      10,
+      21,
+      5
+     ],
+     "10:tinker": [
+      13,
+      21,
+      7
+     ],
+     "11:food": [
+      3,
+      21,
+      3
+     ]
+    },
+    "no_room": {
+     "0:enchanter": {
+      "a stand's front": 302,
+      "PR 5's rules": 130,
+      "list 24: a blocked tile": 108,
+      "list 24: a footprint (Event24.Gallows)": 52
+     },
+     "2:shieldmaker": {
+      "a stand's front": 108,
+      "a shopper's way": 64,
+      "the main road's cart way": 44,
+      "list 24: a mouth of the square's roads": 14
+     },
+     "3:potions": {
+      "a stand's front": 202,
+      "list 24: a mouth of the square's roads": 104,
+      "a shopper's way": 101,
+      "PR 5's rules": 40
+     }
+    },
+    "room_contradicted": [],
+    "bare_why": {
+     "0:enchanter": {
+      "a stand's front": 302,
+      "PR 5's rules": 130,
+      "list 24: a blocked tile": 108,
+      "list 24: a footprint (Event24.Gallows)": 52,
+      "a queue place": 42
+     },
+     "2:shieldmaker": {
+      "a stand's front": 108,
+      "a shopper's way": 64,
+      "the main road's cart way": 44,
+      "list 24: a mouth of the square's roads": 14,
+      "a queue place": 11
+     },
+     "3:potions": {
+      "a stand's front": 202,
+      "list 24: a mouth of the square's roads": 104,
+      "a shopper's way": 101,
+      "PR 5's rules": 40,
+      "list 24: a stand or its queue": 36
+     }
+    },
+    "roomy": 9,
+    "stands_cluttered": 9,
+    "stands_trade_goods": 7,
+    "roomy_cluttered": 9,
+    "roomy_trade_goods": 7,
+    "roomy_need": 8,
+    "kinds_laid": [
+     "VendAnvil",
+     "VendBooks",
+     "VendBuckets",
+     "VendCart",
+     "VendChest",
+     "VendCrates",
+     "VendGrind",
+     "VendHafts",
+     "VendJars",
+     "VendJewels",
+     "VendPaperCrates",
+     "VendParchment",
+     "VendSacks",
+     "VendSifter",
+     "VendSpill",
+     "VendStool",
+     "VendStraw",
+     "VendTarp"
+    ],
+    "sides": {
+     "behind": 24,
+     "beside": 29
+    },
+    "piles": 0,
+    "marks": {
+     "paint": 11,
+     "decals": 7
+    },
+    "measured": 47,
+    "measured_others": 0,
+    "recorded": 47,
+    "others_in_front": [],
+    "in_front": [],
+    "in_front_n": 0,
+    "in_queue": [],
+    "in_queue_n": 0,
+    "on_ways": [],
+    "on_ways_n": 0,
+    "ways_swept": 544,
+    "ways_met_clutter": [],
+    "ways_met_n": 0,
+    "ways_met_others": [],
+    "flies_at_food": 1,
+    "dust": 1,
+    "medieval_in_heaven": [],
+    "settled": {
+     "waited_s": 0.0,
+     "cover": false,
+     "paused": false,
+     "unpaused_by_test": false,
+     "crowd": true,
+     "ways": 200
+    },
+    "off_placed": 0,
+    "places_on_off": {
+     "274860": [
+      3,
+      3
+     ],
+     "274990": [
+      3,
+      3
+     ],
+     "274790": [
+      3,
+      3
+     ],
+     "275060": [
+      3,
+      3
+     ]
+    },
+    "places_lost": [],
+    "master_off": {
+     "actor": false,
+     "measured": 0,
+     "state": {
+      "town": "",
+      "on": false,
+      "placed": 0,
+      "stands": 0,
+      "kinds": 0,
+      "marks": 0,
+      "ms": 0.0,
+      "crowd": false,
+      "ways": 0,
+      "ways_failed": 0,
+      "ways_ms": 0.0,
+      "candidates": 0
+     },
+     "after_s": 0.3
+    },
+    "relaid": 21,
+    "shots": 3,
+    "cluttered_roomy": {
+     "roomy": 9,
+     "roomy_cluttered": 9,
+     "need": 8,
+     "roomy_min": 9
+    }
+   },
+   "Ashenreach": {
+    "state": {
+     "town": "Ashenreach",
+     "on": true,
+     "placed": 47,
+     "stands": 12,
+     "kinds": 36,
+     "marks": 12,
+     "ms": 197.78,
+     "crowd": true,
+     "ways": 162,
+     "ways_failed": 91,
+     "ways_ms": 43.04,
+     "candidates": 2390
+    },
+    "why": {
+     "a stand's front": 815,
+     "a shopper's way": 325,
+     "PR 5's rules": 256,
+     "list 24: a blocked tile": 254,
+     "list 24: a mouth of the square's roads": 218,
+     "list 24: a stand or its queue": 114,
+     "a performer's ring": 72,
+     "list 24: a footprint (Clutter26.VendSacks)": 48
+    },
+    "by_stand": {
+     "0:enchanter": {
+      "VendCandleStand": 1,
+      "VendTarp": 1
+     },
+     "1:scribe": {
+      "VendParchment": 2,
+      "VendStraw": 1
+     },
+     "2:bookseller": {
+      "VendBooks": 2,
+      "VendStraw": 1
+     },
+     "3:armourer": {},
+     "4:food": {
+      "VendProducePile": 1,
+      "VendSpill": 1,
+      "VendStraw": 1
+     },
+     "5:weaponsmith": {
+      "VendGrind": 1,
+      "VendTarp": 1,
+      "VendStraw": 2
+     },
+     "6:tinker": {
+      "VendSacks": 1,
+      "VendStraw": 1,
+      "VendTarp": 1
+     },
+     "7:herbalist": {
+      "VendSpill": 1
+     },
+     "8:potions": {
+      "VendSacks": 2,
+      "VendTarp": 1,
+      "VendCrates": 1,
+      "VendStool": 1,
+      "VendPotionBoxes": 1,
+      "VendStraw": 2,
+      "VendJars": 2
+     },
+     "9:chandler": {
+      "VendStool": 1,
+      "VendTarp": 1
+     },
+     "10:shieldmaker": {
+      "VendShields": 2,
+      "VendTarp": 1,
+      "VendCrates": 1,
+      "VendStool": 1,
+      "VendStraw": 1
+     },
+     "11:jeweller": {
+      "VendJewels": 2,
+      "VendStool": 1,
+      "VendStraw": 2
+     }
+    },
+    "stand_keys_bad": [],
+    "trade_bad": [],
+    "trade_bad_n": 0,
+    "room": {
+     "0:enchanter": [
+      4,
+      21,
+      3
+     ],
+     "1:scribe": [
+      3,
+      21,
+      3
+     ],
+     "2:bookseller": [
+      3,
+      21,
+      3
+     ],
+     "3:armourer": [
+      0,
+      21,
+      0
+     ],
+     "4:food": [
+      3,
+      21,
+      3
+     ],
+     "5:weaponsmith": [
+      5,
+      21,
+      4
+     ],
+     "6:tinker": [
+      5,
+      21,
+      3
+     ],
+     "7:herbalist": [
+      1,
+      21,
+      1
+     ],
+     "8:potions": [
+      15,
+      21,
+      11
+     ],
+     "9:chandler": [
+      3,
+      21,
+      3
+     ],
+     "10:shieldmaker": [
+      12,
+      21,
+      7
+     ],
+     "11:jeweller": [
+      7,
+      21,
+      6
+     ]
+    },
+    "no_room": {
+     "3:armourer": {
+      "a stand's front": 116,
+      "list 24: a mouth of the square's roads": 58,
+      "a shopper's way": 40,
+      "list 24: a stand or its queue": 32
+     },
+     "7:herbalist": {
+      "a stand's front": 256,
+      "list 24: a blocked tile": 172,
+      "a performer's ring": 62,
+      "a shopper's way": 60
+     }
+    },
+    "room_contradicted": [],
+    "bare_why": {
+     "3:armourer": {
+      "a stand's front": 116,
+      "list 24: a mouth of the square's roads": 58,
+      "a shopper's way": 40,
+      "list 24: a stand or its queue": 32,
+      "PR 5's rules": 16
+     },
+     "7:herbalist": {
+      "a stand's front": 256,
+      "list 24: a blocked tile": 172,
+      "a performer's ring": 62,
+      "a shopper's way": 60,
+      "list 24: a stand or its queue": 54
+     }
+    },
+    "roomy": 10,
+    "stands_cluttered": 10,
+    "stands_trade_goods": 10,
+    "roomy_cluttered": 10,
+    "roomy_trade_goods": 9,
+    "roomy_need": 9,
+    "kinds_laid": [
+     "VendBooks",
+     "VendCandleStand",
+     "VendCrates",
+     "VendGrind",
+     "VendJars",
+     "VendJewels",
+     "VendParchment",
+     "VendPotionBoxes",
+     "VendProducePile",
+     "VendSacks",
+     "VendShields",
+     "VendSpill",
+     "VendStool",
+     "VendStraw",
+     "VendTarp"
+    ],
+    "sides": {
+     "behind": 30,
+     "beside": 17
+    },
+    "piles": 0,
+    "marks": {
+     "paint": 7,
+     "decals": 5
+    },
+    "measured": 42,
+    "measured_others": 3,
+    "recorded": 42,
+    "others_in_front": [],
+    "in_front": [],
+    "in_front_n": 0,
+    "in_queue": [],
+    "in_queue_n": 0,
+    "on_ways": [],
+    "on_ways_n": 0,
+    "ways_swept": 605,
+    "ways_met_clutter": [],
+    "ways_met_n": 0,
+    "ways_met_others": [],
+    "flies_at_food": 1,
+    "dust": 2,
+    "medieval_in_heaven": [],
+    "settled": {
+     "waited_s": 0.0,
+     "cover": false,
+     "paused": false,
+     "unpaused_by_test": false,
+     "crowd": true,
+     "ways": 162
+    },
+    "off_placed": 0,
+    "places_on_off": {
+     "350230": [
+      3,
+      3
+     ],
+     "350100": [
+      3,
+      3
+     ],
+     "350300": [
+      3,
+      3
+     ],
+     "350030": [
+      3,
+      3
+     ]
+    },
+    "places_lost": [],
+    "master_off": {
+     "actor": false,
+     "measured": 0,
+     "state": {
+      "town": "",
+      "on": false,
+      "placed": 0,
+      "stands": 0,
+      "kinds": 0,
+      "marks": 0,
+      "ms": 0.0,
+      "crowd": false,
+      "ways": 0,
+      "ways_failed": 0,
+      "ways_ms": 0.0,
+      "candidates": 0
+     },
+     "after_s": 0.3
+    },
+    "relaid": 13,
+    "shots": 3,
+    "cluttered_roomy": {
+     "roomy": 10,
+     "roomy_cluttered": 10,
+     "need": 9,
+     "roomy_min": 9
+    }
+   },
+   "Graymourne": {
+    "state": {
+     "town": "Graymourne",
+     "on": true,
+     "placed": 40,
+     "stands": 12,
+     "kinds": 36,
+     "marks": 23,
+     "ms": 425.28,
+     "crowd": true,
+     "ways": 322,
+     "ways_failed": 14,
+     "ways_ms": 134.04,
+     "candidates": 3221
+    },
+    "why": {
+     "a stand's front": 1194,
+     "a shopper's way": 662,
+     "list 24: a blocked tile": 255,
+     "a performer's ring": 223,
+     "PR 5's rules": 212,
+     "list 24: a mouth of the square's roads": 154,
+     "list 24: a stand or its queue": 128,
+     "a queue place": 72
+    },
+    "by_stand": {
+     "0:scribe": {
+      "VendJewels": 2,
+      "VendStool": 1,
+      "VendParchment": 2
+     },
+     "1:tinker": {
+      "VendStraw": 1,
+      "VendTarp": 1
+     },
+     "2:bookseller": {
+      "VendBooks": 2,
+      "VendStraw": 1
+     },
+     "3:armourer": {
+      "VendTarp": 1
+     },
+     "4:fish": {
+      "VendTarp": 1
+     },
+     "5:potions": {},
+     "6:shieldmaker": {
+      "VendShields": 1,
+      "VendStraw": 1
+     },
+     "7:weaponsmith": {
+      "VendWeapons": 1,
+      "VendStraw": 1
+     },
+     "8:herbalist": {
+      "VendSifter": 1,
+      "VendSpill": 2,
+      "VendTarp": 1,
+      "VendStraw": 1,
+      "VendJars": 2
+     },
+     "9:chandler": {
+      "VendOil": 1,
+      "VendLanterns": 2,
+      "VendTarp": 1,
+      "VendStraw": 2,
+      "VendCandles": 1
+     },
+     "10:enchanter": {
+      "VendCandles": 2,
+      "VendStraw": 1
+     },
+     "11:jeweller": {
+      "VendJewels": 2,
+      "VendStraw": 1
+     }
+    },
+    "stand_keys_bad": [],
+    "trade_bad": [],
+    "trade_bad_n": 0,
+    "room": {
+     "0:scribe": [
+      5,
+      21,
+      5
+     ],
+     "1:tinker": [
+      2,
+      21,
+      2
+     ],
+     "2:bookseller": [
+      3,
+      21,
+      3
+     ],
+     "3:armourer": [
+      1,
+      21,
+      1
+     ],
+     "4:fish": [
+      3,
+      21,
+      1
+     ],
+     "5:potions": [
+      0,
+      21,
+      0
+     ],
+     "6:shieldmaker": [
+      2,
+      21,
+      2
+     ],
+     "7:weaponsmith": [
+      7,
+      21,
+      3
+     ],
+     "8:herbalist": [
+      8,
+      21,
+      8
+     ],
+     "9:chandler": [
+      9,
+      21,
+      8
+     ],
+     "10:enchanter": [
+      4,
+      21,
+      4
+     ],
+     "11:jeweller": [
+      3,
+      21,
+      3
+     ]
+    },
+    "no_room": {
+     "3:armourer": {
+      "a stand's front": 212,
+      "a shopper's way": 90,
+      "list 24: a mouth of the square's roads": 87,
+      "a queue place": 40
+     },
+     "5:potions": {
+      "a stand's front": 274,
+      "list 24: a blocked tile": 218,
+      "PR 5's rules": 28,
+      "a shopper's way": 16
+     }
+    },
+    "room_contradicted": [],
+    "bare_why": {
+     "3:armourer": {
+      "a stand's front": 212,
+      "a shopper's way": 90,
+      "list 24: a mouth of the square's roads": 87,
+      "a queue place": 40,
+      "list 24: a stand or its queue": 34
+     },
+     "4:fish": {
+      "a stand's front": 221,
+      "a performer's ring": 140,
+      "a shopper's way": 47,
+      "list 24: a footprint (Event24.fire)": 40,
+      "list 24: a stand or its queue": 38
+     },
+     "5:potions": {
+      "a stand's front": 274,
+      "list 24: a blocked tile": 218,
+      "PR 5's rules": 28,
+      "a shopper's way": 16,
+      "list 24: a stand or its queue": 14
+     }
+    },
+    "roomy": 10,
+    "stands_cluttered": 9,
+    "stands_trade_goods": 8,
+    "roomy_cluttered": 9,
+    "roomy_trade_goods": 8,
+    "roomy_need": 9,
+    "kinds_laid": [
+     "VendBooks",
+     "VendCandles",
+     "VendJars",
+     "VendJewels",
+     "VendLanterns",
+     "VendOil",
+     "VendParchment",
+     "VendShields",
+     "VendSifter",
+     "VendSpill",
+     "VendStool",
+     "VendStraw",
+     "VendTarp",
+     "VendWeapons"
+    ],
+    "sides": {
+     "behind": 27,
+     "beside": 13
+    },
+    "piles": 0,
+    "marks": {
+     "paint": 12,
+     "decals": 11
+    },
+    "measured": 36,
+    "measured_others": 0,
+    "recorded": 36,
+    "others_in_front": [],
+    "in_front": [],
+    "in_front_n": 0,
+    "in_queue": [],
+    "in_queue_n": 0,
+    "on_ways": [],
+    "on_ways_n": 0,
+    "ways_swept": 1020,
+    "ways_met_clutter": [],
+    "ways_met_n": 0,
+    "ways_met_others": [],
+    "flies_at_food": 1,
+    "dust": 0,
+    "medieval_in_heaven": [],
+    "settled": {
+     "waited_s": 5.5,
+     "cover": false,
+     "paused": false,
+     "unpaused_by_test": false,
+     "crowd": true,
+     "ways": 322
+    },
+    "off_placed": 0,
+    "places_on_off": {
+     "989990": [
+      3,
+      3
+     ],
+     "990290": [
+      3,
+      3
+     ],
+     "990035": [
+      3,
+      3
+     ],
+     "990245": [
+      3,
+      3
+     ],
+     "990015": [
+      3,
+      3
+     ],
+     "990265": [
+      3,
+      3
+     ]
+    },
+    "places_lost": [],
+    "master_off": {
+     "actor": false,
+     "measured": 0,
+     "state": {
+      "town": "",
+      "on": false,
+      "placed": 0,
+      "stands": 0,
+      "kinds": 0,
+      "marks": 0,
+      "ms": 0.0,
+      "crowd": false,
+      "ways": 0,
+      "ways_failed": 0,
+      "ways_ms": 0.0,
+      "candidates": 0
+     },
+     "after_s": 0.3
+    },
+    "relaid": 8,
+    "shots": 3,
+    "cluttered_roomy": {
+     "roomy": 10,
+     "roomy_cluttered": 9,
+     "need": 9,
+     "roomy_min": 9
+    }
+   },
+   "KethrysSpire": {
+    "state": {
+     "town": "Kethrys Spire",
+     "on": true,
+     "placed": 59,
+     "stands": 12,
+     "kinds": 36,
+     "marks": 21,
+     "ms": 168.22,
+     "crowd": true,
+     "ways": 76,
+     "ways_failed": 154,
+     "ways_ms": 30.05,
+     "candidates": 2268
+    },
+    "why": {
+     "a stand's front": 700,
+     "list 24: a mouth of the square's roads": 361,
+     "PR 5's rules": 249,
+     "a shopper's way": 217,
+     "list 24: a blocked tile": 153,
+     "a queue place": 82,
+     "list 24: a stand or its queue": 81,
+     "the main road's cart way": 65
+    },
+    "by_stand": {
+     "0:shieldmaker": {
+      "VendTarp": 1,
+      "VendBarrow": 1
+     },
+     "1:bookseller": {
+      "VendBooks": 3
+     },
+     "2:chandler": {
+      "VendStraw": 1,
+      "VendTarp": 1
+     },
+     "3:herbalist": {
+      "VendTarp": 1
+     },
+     "4:scribe": {
+      "VendJewels": 2,
+      "VendStool": 1,
+      "VendStraw": 1,
+      "VendParchment": 2
+     },
+     "5:potions": {
+      "VendSacks": 1,
+      "VendJars": 2,
+      "VendStraw": 2
+     },
+     "6:enchanter": {
+      "VendPotionBoxes": 2,
+      "VendTarp": 1,
+      "VendStool": 1,
+      "VendJewels": 2,
+      "VendStraw": 1,
+      "VendCandles": 2
+     },
+     "7:armourer": {
+      "VendAnvil": 1,
+      "VendTarp": 1,
+      "VendStool": 1,
+      "VendStraw": 2
+     },
+     "8:weaponsmith": {
+      "VendWeapons": 1,
+      "VendGrind": 1,
+      "VendTarp": 1,
+      "VendHafts": 1,
+      "VendStraw": 2
+     },
+     "9:food": {
+      "VendSacks": 1,
+      "VendProduceBox": 2,
+      "VendProducePile": 1,
+      "VendStraw": 2,
+      "VendSpill": 3
+     },
+     "10:tinker": {
+      "VendCart": 1,
+      "VendSacks": 2
+     },
+     "11:jeweller": {
+      "VendStraw": 2,
+      "VendJewels": 1
+     }
+    },
+    "stand_keys_bad": [],
+    "trade_bad": [],
+    "trade_bad_n": 0,
+    "room": {
+     "0:shieldmaker": [
+      4,
+      21,
+      2
+     ],
+     "1:bookseller": [
+      3,
+      21,
+      3
+     ],
+     "2:chandler": [
+      2,
+      21,
+      2
+     ],
+     "3:herbalist": [
+      1,
+      21,
+      1
+     ],
+     "4:scribe": [
+      6,
+      21,
+      6
+     ],
+     "5:potions": [
+      7,
+      21,
+      5
+     ],
+     "6:enchanter": [
+      12,
+      21,
+      10
+     ],
+     "7:armourer": [
+      6,
+      21,
+      6
+     ],
+     "8:weaponsmith": [
+      15,
+      21,
+      7
+     ],
+     "9:food": [
+      11,
+      21,
+      10
+     ],
+     "10:tinker": [
+      7,
+      21,
+      4
+     ],
+     "11:jeweller": [
+      4,
+      21,
+      3
+     ]
+    },
+    "no_room": {
+     "3:herbalist": {
+      "a stand's front": 264,
+      "list 24: a mouth of the square's roads": 149,
+      "a shopper's way": 130,
+      "list 24: a stand or its queue": 62
+     }
+    },
+    "room_contradicted": [],
+    "bare_why": {
+     "3:herbalist": {
+      "a stand's front": 264,
+      "list 24: a mouth of the square's roads": 149,
+      "a shopper's way": 130,
+      "list 24: a stand or its queue": 62,
+      "a queue place": 52
+     }
+    },
+    "roomy": 11,
+    "stands_cluttered": 11,
+    "stands_trade_goods": 9,
+    "roomy_cluttered": 11,
+    "roomy_trade_goods": 9,
+    "roomy_need": 10,
+    "kinds_laid": [
+     "VendAnvil",
+     "VendBarrow",
+     "VendBooks",
+     "VendCandles",
+     "VendCart",
+     "VendGrind",
+     "VendHafts",
+     "VendJars",
+     "VendJewels",
+     "VendParchment",
+     "VendPotionBoxes",
+     "VendProduceBox",
+     "VendProducePile",
+     "VendSacks",
+     "VendSpill",
+     "VendStool",
+     "VendStraw",
+     "VendTarp",
+     "VendWeapons"
+    ],
+    "sides": {
+     "behind": 31,
+     "beside": 28
+    },
+    "piles": 0,
+    "marks": {
+     "paint": 11,
+     "decals": 10
+    },
+    "measured": 54,
+    "measured_others": 1,
+    "recorded": 54,
+    "others_in_front": [],
+    "in_front": [],
+    "in_front_n": 0,
+    "in_queue": [],
+    "in_queue_n": 0,
+    "on_ways": [],
+    "on_ways_n": 0,
+    "ways_swept": 198,
+    "ways_met_clutter": [],
+    "ways_met_n": 0,
+    "ways_met_others": [],
+    "flies_at_food": 1,
+    "dust": 3,
+    "medieval_in_heaven": [],
+    "settled": {
+     "waited_s": 0.0,
+     "cover": false,
+     "paused": false,
+     "unpaused_by_test": false,
+     "crowd": true,
+     "ways": 76
+    },
+    "off_placed": 0,
+    "places_on_off": {
+     "763080": [
+      3,
+      3
+     ],
+     "762950": [
+      3,
+      3
+     ],
+     "763150": [
+      0,
+      0
+     ],
+     "762880": [
+      3,
+      3
+     ]
+    },
+    "places_lost": [],
+    "master_off": {
+     "actor": false,
+     "measured": 0,
+     "state": {
+      "town": "",
+      "on": false,
+      "placed": 0,
+      "stands": 0,
+      "kinds": 0,
+      "marks": 0,
+      "ms": 0.0,
+      "crowd": false,
+      "ways": 0,
+      "ways_failed": 0,
+      "ways_ms": 0.0,
+      "candidates": 0
+     },
+     "after_s": 0.3
+    },
+    "relaid": 31,
+    "shots": 3,
+    "cluttered_roomy": {
+     "roomy": 11,
+     "roomy_cluttered": 11,
+     "need": 10,
+     "roomy_min": 9
+    }
+   },
+   "kinds_all": [
+    "VendAnvil",
+    "VendBarrow",
+    "VendBooks",
+    "VendBuckets",
+    "VendCandleStand",
+    "VendCandles",
+    "VendCart",
+    "VendChest",
+    "VendCrates",
+    "VendGrind",
+    "VendHafts",
+    "VendJars",
+    "VendJewels",
+    "VendLanterns",
+    "VendOil",
+    "VendPaperCrates",
+    "VendParchment",
+    "VendPotionBoxes",
+    "VendProduceBox",
+    "VendProducePile",
+    "VendSacks",
+    "VendShields",
+    "VendSifter",
+    "VendSpill",
+    "VendStool",
+    "VendStraw",
+    "VendTarp",
+    "VendWeapons"
+   ],
+   "fish_room": [
+    3
+   ],
+   "failed": [
+    "Brokenspire_trade_goods",
+    "VelMorrath_trade_goods",
+    "Ashenreach_front_mud",
+    "Graymourne_trade_goods",
+    "KethrysSpire_trade_goods",
+    "kind_VendFish",
+    "piles"
+   ]
+  },
+  {
+   "step": "clutter26",
+   "ok": true,
+   "world_wait": {
+    "ok": true,
+    "s": 1.0,
+    "held": {},
+    "first": {
+     "gen_ticks": 1682,
+     "paused": 0,
+     "menu": 0,
+     "panel": 0,
+     "opening_menu": 0,
+     "cover": 0,
+     "game_s": 130.04,
+     "real_s": 162.03
+    },
+    "last": {
+     "gen_ticks": 1696,
+     "paused": 0,
+     "menu": 0,
+     "panel": 0,
+     "opening_menu": 0,
+     "cover": 0,
+     "game_s": 131.04,
+     "real_s": 163.04
+    }
+   },
+   "kinds_in_table": 109,
+   "graphs": 69,
+   "lanes": {
+    "n": 1843,
+    "doors": 123,
+    "stands": 12
+   },
+   "cpp": {
+    "by_kind": {
+     "WallCrates": 188,
+     "WallBarrels": 22,
+     "WallLogs": 40,
+     "StallSacks": 14,
+     "StallCrates": 7,
+     "DoorBits": 72,
+     "GroundDebris": 921,
+     "SquareMarks": 22,
+     "WallStains": 60,
+     "WetPatches": 25,
+     "FlySpots": 8,
+     "DustSpots": 4,
+     "StreetHay": 60,
+     "StreetWoodStack": 15,
+     "StreetPottery": 60,
+     "StreetHearthWood": 61,
+     "StreetBenches": 27,
+     "StreetFlowerPots": 39,
+     "StreetBuckets": 69,
+     "StreetTools": 28,
+     "StreetCornerBarrels": 37,
+     "StreetWindowBoxes": 205,
+     "StreetDeadBoxes": 37,
+     "StreetRuin": 160,
+     "StreetDebris": 120,
+     "StreetAlleyFill": 114,
+     "StreetStable": 2,
+     "StreetLaundry": 188,
+     "StreetSigns": 9
+    },
+    "kinds_missing": [],
+    "missing_why": {},
+    "instances": 2614,
+    "components": 61,
+    "hism_instances": 2471,
+    "custom_data": {
+     "components_4_floats": 61,
+     "components": 61,
+     "read_back": 61,
+     "out_of_range": 0,
+     "wear_spread": 0.999
+    },
+    "small_no_shadow": 0,
+    "rule_later": [],
+    "rule_bad": [],
+    "rule_bad_n": 0,
+    "on_lanes": [],
+    "on_lanes_n": 0,
+    "doors_swept": 123,
+    "doors_hit_clutter": [],
+    "decals": {
+     "n": 400,
+     "on_surface": 400,
+     "shown": 39,
+     "kinds": [
+      "DirtPath",
+      "Footprints",
+      "Moss",
+      "Mud",
+      "WaterStain",
+      "WetPatch"
+     ],
+     "near_39m": 39,
+     "near_shown": 39,
+     "far_41m_shown": 0
+    },
+    "fx": {
+     "n": 12,
+     "active": 4,
+     "kinds": [
+      "Dust26",
+      "Flies26"
+     ],
+     "no_system": [],
+     "may_play": 12,
+     "near_39m": 4,
+     "near_active": 4,
+     "far_46m_active": 0,
+     "cap": 24
+    },
+    "paint": {
+     "vertices": 580,
+     "material_swapped": 1
+    },
+    "runs": {
+     "n": 12,
+     "laid": 1372,
+     "ms": 163.5,
+     "max_frame_ms": 44.5,
+     "fallbacks": []
+    },
+    "refused": {
+     "something stands there": 1939,
+     "apart": 156,
+     "a blocked tile": 94,
+     "a post": 84,
+     "a footprint (ShelfRack)": 59,
+     "a footprint (Barrel)": 45,
+     "beside a door": 31,
+     "a footprint (Fireplace)": 24,
+     "a footprint (BreadOven)": 23,
+     "a footprint (Crate)": 23
+    },
+    "laid_at_call": 1372,
+    "wall_ms": 3307.1,
+    "test_longest_frame_ms": 0.0,
+    "zones": {
+     "DockEdge": 0,
+     "WallFoot": 6092,
+     "StallSurround": 108,
+     "Doorway": 246,
+     "Alley": 1040,
+     "Facade": 1628,
+     "Window": 1463,
+     "Square": 624,
+     "Ground": 0
+    },
+    "points": 11201,
+    "backends_laid": [
+     0,
+     2
+    ],
+    "shot": true
+   },
+   "pcg": {
+    "by_kind": {
+     "WallCrates": 121,
+     "WallBarrels": 15,
+     "WallLogs": 49,
+     "StallSacks": 11,
+     "StallCrates": 4,
+     "DoorBits": 67,
+     "GroundDebris": 634,
+     "SquareMarks": 11,
+     "WallStains": 60,
+     "WetPatches": 25,
+     "FlySpots": 8,
+     "DustSpots": 4
+    },
+    "kinds_missing": [],
+    "missing_why": {},
+    "instances": 1009,
+    "components": 26,
+    "hism_instances": 899,
+    "custom_data": {
+     "components_4_floats": 26,
+     "components": 26,
+     "read_back": 26,
+     "out_of_range": 0,
+     "wear_spread": 0.592
+    },
+    "small_no_shadow": 0,
+    "rule_later": [],
+    "rule_bad": [],
+    "rule_bad_n": 0,
+    "on_lanes": [],
+    "on_lanes_n": 0,
+    "doors_swept": 123,
+    "doors_hit_clutter": [],
+    "decals": {
+     "n": 281,
+     "on_surface": 281,
+     "shown": 21,
+     "kinds": [
+      "DirtPath",
+      "Footprints",
+      "Moss",
+      "Mud",
+      "WaterStain",
+      "WetPatch"
+     ],
+     "near_39m": 21,
+     "near_shown": 21,
+     "far_41m_shown": 0
+    },
+    "fx": {
+     "n": 12,
+     "active": 4,
+     "kinds": [
+      "Dust26",
+      "Flies26"
+     ],
+     "no_system": [],
+     "may_play": 12,
+     "near_39m": 4,
+     "near_active": 4,
+     "far_46m_active": 0,
+     "cap": 24
+    },
+    "paint": {
+     "vertices": 415,
+     "material_swapped": 1
+    },
+    "runs": {
+     "n": 24,
+     "laid": 2372,
+     "ms": 2686.7,
+     "max_frame_ms": 140.2,
+     "fallbacks": []
+    },
+    "refused": {
+     "something stands there": 1355,
+     "apart": 68,
+     "a blocked tile": 44,
+     "a footprint (ShelfRack)": 40,
+     "a footprint (Barrel)": 27,
+     "a post": 25,
+     "a footprint (Crate)": 17,
+     "a decal: no surface": 16,
+     "a footprint (Chest)": 15,
+     "a footprint (Fireplace)": 14
+    },
+    "laid_at_call": 0,
+    "wall_ms": 4309.1,
+    "test_longest_frame_ms": 272.0,
+    "zones": {
+     "DockEdge": 0,
+     "WallFoot": 6092,
+     "StallSurround": 108,
+     "Doorway": 246,
+     "Alley": 1040,
+     "Facade": 1628,
+     "Window": 1463,
+     "Square": 624,
+     "Ground": 0
+    },
+    "points": 11201,
+    "backends_laid": [
+     1,
+     2
+    ],
+    "shot": true
+   },
+   "pcg_default": 0,
+   "pcg_speed": "NOT FAST: longest frame 140.2 ms, 0 kinds past 10 s; rd.ClutterPcg26 must stay 0",
+   "failed": []
+  },
+  {
+   "step": "docks26",
+   "ok": true,
+   "world_wait": {
+    "ok": true,
+    "s": 1.1,
+    "held": {},
+    "first": {
+     "gen_ticks": 1917,
+     "paused": 0,
+     "menu": 0,
+     "panel": 0,
+     "opening_menu": 0,
+     "cover": 0,
+     "game_s": 149.64,
+     "real_s": 188.17
+    },
+    "last": {
+     "gen_ticks": 1929,
+     "paused": 0,
+     "menu": 0,
+     "panel": 0,
+     "opening_menu": 0,
+     "cover": 0,
+     "game_s": 150.75,
+     "real_s": 189.28
+    }
+   },
+   "open": true,
+   "timing": {
+    "laid_at_call": 1282,
+    "wall_ms": 6977.2,
+    "test_longest_frame_ms": 750.5
+   },
+   "docks": {
+    "on": true,
+    "ms": 15.84,
+    "band": 1198,
+    "racks": 4,
+    "chimneys": 4,
+    "smokes": 4,
+    "gulls": 3,
+    "mud": 40,
+    "own": 72,
+    "flies": 4,
+    "guts": 12,
+    "lane_refused": 21,
+    "why": "",
+    "done": true,
+    "slices": 61,
+    "total_ms": 633.26,
+    "first_ms": 15.84,
+    "pcg": false
+   },
+   "own": {
+    "DkWhDoor": "46 candidates, 0 on a way, 17 laid; apart=21,a footprint (ShelfRack)=5,a footprint (Crate)=2,something stands there=1",
+    "DkRackBits": "118 candidates, 21 on a way, 15 laid; a blocked tile=71,a post=10,a spot (body)=1",
+    "DkPosts": "93 candidates, 0 on a way, 68 laid; something stands there=16,apart=9",
+    "DkFrames": "7 candidates, 0 on a way, 4 laid; apart=28,a post=3",
+    "DkNets": "154 candidates, 0 on a way, 54 laid; apart=85,a post=8,a spot (body)=3,a spot (pier)=1",
+    "DkCrates": "195 candidates, 0 on a way, 15 laid; apart=175,a post=13,something stands there=7,a blocked tile=6",
+    "DkBarrels": "173 candidates, 0 on a way, 83 laid; apart=71,something stands there=24,outside the wall=1,a footprint (Barrel)=1",
+    "DkSacks": "157 candidates, 0 on a way, 32 laid; apart=109,something stands there=25,a post=24,a footprint (Clutter24.Barrel)=3",
+    "DkFish": "250 candidates, 0 on a way, 56 laid; apart=164,a blocked tile=37,something stands there=26,a post=23",
+    "DkGear": "90 candidates, 0 on a way, 0 laid; apart=89,a decal: no surface=21,a blocked tile=10,beside a door=7",
+    "DkRopes": "247 candidates, 0 on a way, 26 laid; apart=217,something stands there=5,a footprint (ShelfRack)=5,a post=4",
+    "DkBuckets": "165 candidates, 0 on a way, 62 laid; apart=76,something stands there=26,outside the wall=1",
+    "DkPlanks": "0 candidates, 0 on a way, 0 laid; ",
+    "DkDebris": "170 candidates, 0 on a way, 51 laid; apart=118,outside the wall=1,a blocked tile=1",
+    "DkWetEdge": "132 candidates, 0 on a way, 60 laid; ",
+    "DkEdgeStain": "75 candidates, 0 on a way, 40 laid; ",
+    "DkWhPiles": "64 candidates, 0 on a way, 8 laid; apart=22,something stands there=13,a footprint (ShelfRack)=10,a footprint (Barrel2)=5",
+    "DkMud": "58 candidates, 0 on a way, 40 laid; a blocked tile=8"
+   },
+   "ways_records": 914,
+   "quay": {
+    "a": [
+     9919950,
+     -16750
+    ],
+    "b": [
+     9919950,
+     16750
+    ],
+    "half": 120.0,
+    "off": 1250.0,
+    "free": 324,
+    "samples": 336
+   },
+   "piers": 5,
+   "ramps": 8,
+   "planks": 5,
+   "lanes": {
+    "pier_middles": 5,
+    "heads_landings_roots": 18,
+    "quay": 1
+   },
+   "by_kind": {
+    "DkBarrels": 91,
+    "DkBuckets": 62,
+    "DkChimney": 8,
+    "DkCrates": 34,
+    "DkDebris": 51,
+    "DkEdgeStain": 40,
+    "DkFish": 68,
+    "DkFrames": 4,
+    "DkMud": 40,
+    "DkNets": 99,
+    "DkPosts": 68,
+    "DkRackBits": 15,
+    "DkRopes": 26,
+    "DkSacks": 32,
+    "DkWetEdge": 60,
+    "DkWhDoor": 17,
+    "DkWhPiles": 8
+   },
+   "by_zone": {
+    "Ground": 63,
+    "WallFoot": 25,
+    "DockEdge": 635
+   },
+   "kinds_missing": [],
+   "on_piers": 296,
+   "piles": 18,
+   "density": {
+    "near": 64,
+    "far": 23,
+    "near_per_m": 16.84,
+    "far_per_m": 4.18
+   },
+   "wetness": {
+    "near_mean": 0.98,
+    "far_mean": 0.16
+   },
+   "on_ways": [],
+   "on_ways_n": 0,
+   "rules": {
+    "bad_n": 0,
+    "bad": [],
+    "pr5_bad_n": 0,
+    "doors_hit": [],
+    "on_lanes_n": 0,
+    "on_lanes": []
+   },
+   "decals": {
+    "n": 400,
+    "on_surface": 400,
+    "shown": 44,
+    "kinds": [
+     "DampFoot26",
+     "DirtPath",
+     "DockStain",
+     "FishGuts",
+     "FishScales",
+     "Footprints",
+     "Midden26",
+     "Moss",
+     "Mud",
+     "Puddle",
+     "Soot",
+     "WaterStain",
+     "WetPatch",
+     "WetPlanks"
+    ]
+   },
+   "fx": {
+    "n": 108,
+    "active": 2,
+    "kinds": [
+     "ChimneySmoke26",
+     "ChimneySmokeDay26",
+     "ChimneySmokeNight26",
+     "DustMotes26",
+     "Flies26",
+     "FliesMidden26",
+     "Gulls26"
+    ],
+    "no_system": []
+   },
+   "paint": {
+    "vertices": 2874,
+    "material_swapped": 1
+   },
+   "refused": {
+    "apart": 1202,
+    "a blocked tile": 346,
+    "something stands there": 147,
+    "a post": 92,
+    "a decal: no surface": 27,
+    "beside a door": 24,
+    "a footprint (ShelfRack)": 20,
+    "outside the wall": 11,
+    "a spot (pier)": 10,
+    "a footprint (Barrel2)": 9
+   },
+   "runs": {
+    "n": 15,
+    "laid": 559,
+    "ms": 404.7,
+    "max_frame_ms": 13.3,
+    "frames": 54,
+    "pcg": false,
+    "all_kinds": {
+     "n": 15,
+     "laid": 559,
+     "ms": 404.7,
+     "max_frame_ms": 13.3,
+     "fallbacks": []
+    },
+    "fallbacks": []
+   },
+   "fx_cap": 24,
+   "swept": 24,
+   "sweep_hits": [],
+   "walks": [
+    {
+     "way": "pier0",
+     "len_m": 49.5,
+     "short_cm": 76,
+     "stood_s": 0.3,
+     "ok": true,
+     "z_end": 91
+    },
+    {
+     "way": "pier1",
+     "len_m": 49.5,
+     "short_cm": 73,
+     "stood_s": 0.5,
+     "ok": true,
+     "z_end": 91
+    },
+    {
+     "way": "pier2",
+     "len_m": 49.5,
+     "short_cm": 78,
+     "stood_s": 0.2,
+     "ok": true,
+     "z_end": 91
+    },
+    {
+     "way": "pier3",
+     "len_m": 49.5,
+     "short_cm": 72,
+     "stood_s": 0.2,
+     "ok": true,
+     "z_end": 91
+    },
+    {
+     "way": "pier4",
+     "len_m": 49.5,
+     "short_cm": 71,
+     "stood_s": 0.1,
+     "ok": true,
+     "z_end": 91
+    },
+    {
+     "way": "quay",
+     "len_m": 335.0,
+     "short_cm": 75,
+     "stood_s": 0.2,
+     "ok": true,
+     "z_end": 85
+    },
+    {
+     "way": "quay_back",
+     "len_m": 335.0,
+     "short_cm": 72,
+     "stood_s": 0.7,
+     "ok": true,
+     "z_end": 85
+    }
+   ],
+   "warehouses": 4,
+   "chimneys": 4,
+   "racks": 4,
+   "shots": {
+    "quay": true,
+    "pier": true,
+    "deck": true
+   },
+   "docks_off": {
+    "dw": 0,
+    "laid": 1895
+   },
+   "clutter_off": {
+    "dw": 0,
+    "laid": 0,
+    "decals": 0,
+    "fx": 0
+   },
+   "restored": 723,
+   "gulls": 3,
+   "failed": []
+  },
+  {
+   "step": "streets26",
+   "ok": true,
+   "cities": {
+    "Brokenspire": {
+     "cover_waited": 0.0,
+     "state": {
+      "town": "Brokenspire",
+      "on": true,
+      "fronts": 495,
+      "laid": 1417,
+      "ms": 23.44,
+      "blds": 122,
+      "skipped": 1,
+      "done": true,
+      "total_ms": 83.52,
+      "slices": 8,
+      "plan_ms": 4.47
+     },
+     "by_kind": {
+      "StreetForge": 3,
+      "StreetToolBoards": 1,
+      "StreetTavernYard": 9,
+      "StreetStoreCrates": 54,
+      "StreetStoreBarrels": 42,
+      "StreetStoreSacks": 21,
+      "StreetCarts": 22,
+      "StreetHay": 60,
+      "StreetWoodStack": 15,
+      "StreetPottery": 60,
+      "StreetHearthWood": 74,
+      "StreetBenches": 27,
+      "StreetFlowerPots": 38,
+      "StreetBuckets": 72,
+      "StreetTools": 27,
+      "StreetCornerBarrels": 39,
+      "StreetWindowBoxes": 205,
+      "StreetDeadBoxes": 37,
+      "StreetRuin": 160,
+      "StreetDebris": 120,
+      "StreetAlleyFill": 132,
+      "StreetStable": 2,
+      "StreetLaundry": 188,
+      "StreetSigns": 9
+     },
+     "by_bld_kind": {
+      "smithy": 21,
+      "tavern": 26,
+      "store": 89,
+      "storehouse": 39,
+      "barracks": 9,
+      "home": 1078,
+      "temple": 7,
+      "witch's hut": 4,
+      "healer": 7,
+      "chapel": 3,
+      "-": 134
+     },
+     "lines": 14,
+     "cloths": 90,
+     "refused": {
+      "StreetPottery: into the street": 12,
+      "StreetLaundry: a line's way taken": 12,
+      "StreetStable: a street": 2,
+      "StreetStoreCrates: into the street": 1,
+      "StreetCarts: into the street": 1,
+      "StreetPottery: a one-tile street": 1,
+      "StreetPottery: a door's way": 1,
+      "StreetRuin: a door's way": 1
+     },
+     "goods_by_bld_kind": {
+      "smithy": 10,
+      "store": 63,
+      "storehouse": 26,
+      "barracks": 8,
+      "tavern": 10
+     },
+     "goods_at_ruins": [],
+     "ruins": 43,
+     "ruin_debris": 199,
+     "wealth": {
+      "rich": 27,
+      "poor": 61,
+      "flowers_rich": 4.444,
+      "flowers_poor": 0.148,
+      "debris_rich": 1.037,
+      "debris_poor": 1.361
+     },
+     "into_street": [],
+     "on_lanes": [],
+     "on_lanes_n": 0,
+     "face": {
+      "measured": 54,
+      "within_25cm": 54,
+      "median_diff": 0.5,
+      "median_dist": 44.5,
+      "inside_wall": [],
+      "sample": [
+       [
+        "StreetForge",
+        57.6,
+        56.1
+       ],
+       [
+        "StreetTavernYard",
+        44.3,
+        44.2
+       ],
+       [
+        "StreetStoreCrates",
+        82.9,
+        83.2
+       ],
+       [
+        "StreetStoreCrates",
+        37.7,
+        34.1
+       ],
+       [
+        "StreetStoreCrates",
+        229.4,
+        229.2
+       ],
+       [
+        "StreetStoreCrates",
+        311.5,
+        311.8
+       ],
+       [
+        "StreetStoreCrates",
+        173.0,
+        174.4
+       ],
+       [
+        "StreetStoreBarrels",
+        107.7,
+        107.7
+       ]
+      ]
+     },
+     "against_wall": 0.974,
+     "against_wall_all_pieces": 0.869,
+     "against_wall_by_kind": {
+      "StreetPottery": [
+       51,
+       60
+      ],
+      "StreetStoreCrates": [
+       24,
+       25
+      ],
+      "StreetTavernYard": [
+       5,
+       6
+      ]
+     },
+     "piles": 20,
+     "doors": {
+      "n": 10,
+      "swept_clutter": [],
+      "other_layers": [],
+      "reached": 9,
+      "stuck_by_clutter": []
+     },
+     "roads": {
+      "swept": 1708,
+      "swept_clutter": [],
+      "other_layers": [],
+      "walks": [
+       {
+        "m": 387.0,
+        "reached": false,
+        "stopped": [
+         -18000,
+         -1050
+        ],
+        "stuck_by_clutter": false
+       },
+       {
+        "m": 339.0,
+        "reached": false,
+        "stopped": [
+         5567,
+         -8782
+        ],
+        "stuck_by_clutter": false
+       }
+      ]
+     },
+     "shot_lanes": {
+      "over_12m": 2,
+      "rest": 1699,
+      "rest_longest_m": 2.4
+     },
+     "shots": [
+      {
+       "along": 5,
+       "shot": true
+      },
+      {
+       "along": 3,
+       "shot": true
+      },
+      {
+       "along": 4,
+       "shot": true
+      }
+     ]
+    },
+    "Vel Morrath": {
+     "cover_waited": 0.0,
+     "state": {
+      "town": "Vel Morrath",
+      "on": true,
+      "fronts": 419,
+      "laid": 1477,
+      "ms": 21.82,
+      "blds": 101,
+      "skipped": 0,
+      "done": true,
+      "total_ms": 94.39,
+      "slices": 9,
+      "plan_ms": 5.7
+     },
+     "by_kind": {
+      "StreetForge": 3,
+      "StreetToolBoards": 1,
+      "StreetTavernYard": 11,
+      "StreetStoreCrates": 46,
+      "StreetStoreBarrels": 11,
+      "StreetStoreSacks": 20,
+      "StreetCarts": 29,
+      "StreetHay": 60,
+      "StreetWoodStack": 11,
+      "StreetPottery": 60,
+      "StreetHearthWood": 87,
+      "StreetBenches": 26,
+      "StreetCandles": 89,
+      "StreetOfferings": 37,
+      "StreetFlowerPots": 45,
+      "StreetBuckets": 55,
+      "StreetTools": 32,
+      "StreetCornerBarrels": 52,
+      "StreetWindowBoxes": 220,
+      "StreetDeadBoxes": 50,
+      "StreetRuin": 88,
+      "StreetDebris": 120,
+      "StreetAlleyFill": 146,
+      "StreetStable": 4,
+      "StreetLaundry": 167,
+      "StreetSigns": 7
+     },
+     "by_bld_kind": {
+      "smithy": 20,
+      "tavern": 23,
+      "store": 56,
+      "storehouse": 20,
+      "barracks": 18,
+      "home": 1075,
+      "temple": 18,
+      "monastery": 14,
+      "chapel": 50,
+      "healer": 29,
+      "cathedral": 4,
+      "-": 150
+     },
+     "lines": 14,
+     "cloths": 83,
+     "refused": {
+      "StreetCandles: something stands there": 24,
+      "StreetOfferings: something stands there": 21,
+      "StreetLaundry: a line's way taken": 18,
+      "StreetCandles: a door's way": 9,
+      "StreetPottery: into the street": 6,
+      "StreetCandles: into the street": 5,
+      "StreetStoreCrates: into the street": 4,
+      "StreetPottery: a door's way": 2,
+      "StreetStable: a street": 2,
+      "StreetTavernYard: into the street": 1,
+      "StreetStoreBarrels: into the street": 1,
+      "StreetStoreSacks: into the street": 1
+     },
+     "goods_by_bld_kind": {
+      "tavern": 9,
+      "smithy": 12,
+      "store": 34,
+      "storehouse": 9,
+      "barracks": 13
+     },
+     "goods_at_ruins": [],
+     "ruins": 12,
+     "ruin_debris": 118,
+     "wealth": {
+      "rich": 52,
+      "poor": 21,
+      "flowers_rich": 3.615,
+      "flowers_poor": 0.143,
+      "debris_rich": 1.096,
+      "debris_poor": 2.619
+     },
+     "into_street": [],
+     "on_lanes": [],
+     "on_lanes_n": 0,
+     "face": {
+      "measured": 50,
+      "within_25cm": 50,
+      "median_diff": 1.2,
+      "median_dist": 44.4,
+      "inside_wall": [],
+      "sample": [
+       [
+        "StreetForge",
+        41.9,
+        40.5
+       ],
+       [
+        "StreetTavernYard",
+        218.9,
+        217.6
+       ],
+       [
+        "StreetStoreCrates",
+        232.2,
+        229.9
+       ],
+       [
+        "StreetStoreCrates",
+        66.9,
+        65.6
+       ],
+       [
+        "StreetStoreBarrels",
+        49.6,
+        49.0
+       ],
+       [
+        "StreetStoreBarrels",
+        44.8,
+        44.9
+       ],
+       [
+        "StreetStoreSacks",
+        36.6,
+        36.2
+       ],
+       [
+        "StreetStoreSacks",
+        38.4,
+        35.5
+       ]
+      ]
+     },
+     "against_wall": 0.986,
+     "against_wall_all_pieces": 0.891,
+     "against_wall_by_kind": {
+      "StreetPottery": [
+       54,
+       60
+      ]
+     },
+     "piles": 20,
+     "doors": {
+      "n": 10,
+      "swept_clutter": [],
+      "other_layers": [],
+      "reached": 10,
+      "stuck_by_clutter": []
+     },
+     "roads": {
+      "swept": 1632,
+      "swept_clutter": [],
+      "other_layers": [],
+      "walks": [
+       {
+        "m": 366.0,
+        "reached": false,
+        "stopped": [
+         2741050,
+         3742950
+        ],
+        "stuck_by_clutter": false
+       },
+       {
+        "m": 357.0,
+        "reached": false,
+        "stopped": [
+         2739060,
+         3756151
+        ],
+        "stuck_by_clutter": false
+       },
+       {
+        "m": 183.0,
+        "reached": false,
+        "stopped": [
+         2749268,
+         3754752
+        ],
+        "stuck_by_clutter": false
+       }
+      ]
+     },
+     "shots": [
+      {
+       "along": 22,
+       "shot": true
+      },
+      {
+       "along": 19,
+       "shot": true
+      },
+      {
+       "along": 15,
+       "shot": true
+      }
+     ]
+    },
+    "Ashenreach": {
+     "cover_waited": 0.0,
+     "state": {
+      "town": "Ashenreach",
+      "on": true,
+      "fronts": 403,
+      "laid": 1541,
+      "ms": 18.43,
+      "blds": 99,
+      "skipped": 0,
+      "done": true,
+      "total_ms": 89.92,
+      "slices": 9,
+      "plan_ms": 4.66
+     },
+     "by_kind": {
+      "StreetForge": 6,
+      "StreetToolBoards": 6,
+      "StreetTavernYard": 6,
+      "StreetStoreCrates": 82,
+      "StreetStoreBarrels": 59,
+      "StreetStoreSacks": 60,
+      "StreetCarts": 24,
+      "StreetHay": 48,
+      "StreetWoodStack": 8,
+      "StreetPottery": 60,
+      "StreetCoal": 128,
+      "StreetHearthWood": 44,
+      "StreetBenches": 12,
+      "StreetFlowerPots": 30,
+      "StreetBuckets": 61,
+      "StreetTools": 37,
+      "StreetCornerBarrels": 52,
+      "StreetWindowBoxes": 213,
+      "StreetDeadBoxes": 63,
+      "StreetRuin": 136,
+      "StreetDebris": 120,
+      "StreetAlleyFill": 112,
+      "StreetStable": 1,
+      "StreetLaundry": 165,
+      "StreetSigns": 8
+     },
+     "by_bld_kind": {
+      "smithy": 28,
+      "foundry": 14,
+      "workshop": 180,
+      "tavern": 35,
+      "store": 68,
+      "storehouse": 15,
+      "barracks": 6,
+      "home": 1056,
+      "temple": 2,
+      "healer": 10,
+      "chapel": 14,
+      "-": 113
+     },
+     "lines": 14,
+     "cloths": 82,
+     "refused": {
+      "StreetPottery: into the street": 12,
+      "StreetLaundry: a line's way taken": 10,
+      "StreetStoreCrates: into the street": 2,
+      "StreetStoreBarrels: a one-tile street": 2,
+      "StreetCarts: into the street": 2,
+      "StreetCoal: into the street": 2,
+      "StreetStable: a street": 2,
+      "StreetForge: a street's core": 1,
+      "StreetStoreSacks: into the street": 1
+     },
+     "goods_by_bld_kind": {
+      "tavern": 23,
+      "smithy": 17,
+      "store": 42,
+      "storehouse": 9,
+      "barracks": 5,
+      "workshop": 97,
+      "foundry": 8
+     },
+     "goods_at_ruins": [],
+     "ruins": 17,
+     "ruin_debris": 148,
+     "wealth": {
+      "rich": 12,
+      "poor": 44,
+      "flowers_rich": 2.5,
+      "flowers_poor": 0.864,
+      "debris_rich": 0.917,
+      "debris_poor": 2.159
+     },
+     "into_street": [],
+     "on_lanes": [],
+     "on_lanes_n": 0,
+     "face": {
+      "measured": 52,
+      "within_25cm": 51,
+      "median_diff": 0.6,
+      "median_dist": 51.8,
+      "inside_wall": [],
+      "sample": [
+       [
+        "StreetForge",
+        66.6,
+        65.5
+       ],
+       [
+        "StreetStoreCrates",
+        77.8,
+        78.3
+       ],
+       [
+        "StreetStoreCrates",
+        347.5,
+        349.1
+       ],
+       [
+        "StreetStoreCrates",
+        209.8,
+        209.8
+       ],
+       [
+        "StreetStoreCrates",
+        32.6,
+        33.8
+       ],
+       [
+        "StreetStoreCrates",
+        35.6,
+        35.0
+       ],
+       [
+        "StreetStoreCrates",
+        133.6,
+        132.8
+       ],
+       [
+        "StreetStoreCrates",
+        35.4,
+        35.1
+       ]
+      ]
+     },
+     "against_wall": 0.927,
+     "against_wall_all_pieces": 0.841,
+     "against_wall_by_kind": {
+      "StreetCoal": [
+       91,
+       128
+      ],
+      "StreetPottery": [
+       56,
+       60
+      ],
+      "StreetStoreBarrels": [
+       34,
+       35
+      ]
+     },
+     "piles": 21,
+     "doors": {
+      "n": 10,
+      "swept_clutter": [],
+      "other_layers": [],
+      "reached": 10,
+      "stuck_by_clutter": []
+     },
+     "roads": {
+      "swept": 1727,
+      "swept_clutter": [],
+      "other_layers": [],
+      "walks": [
+       {
+        "m": 357.0,
+        "reached": false,
+        "stopped": [
+         3492362,
+         -5862
+        ],
+        "stuck_by_clutter": false
+       },
+       {
+        "m": 321.0,
+        "reached": false,
+        "stopped": [
+         3491705,
+         6750
+        ],
+        "stuck_by_clutter": false
+       },
+       {
+        "m": 183.0,
+        "reached": false,
+        "stopped": [
+         3501650,
+         -11881
+        ],
+        "stuck_by_clutter": false
+       }
+      ]
+     },
+     "shots": [
+      {
+       "along": 28,
+       "shot": true
+      },
+      {
+       "along": 16,
+       "shot": true
+      },
+      {
+       "along": 11,
+       "shot": true
+      }
+     ]
+    },
+    "Graymourne": {
+     "cover_waited": 0.0,
+     "state": {
+      "town": "Graymourne",
+      "on": true,
+      "fronts": 491,
+      "laid": 1691,
+      "ms": 18.99,
+      "blds": 121,
+      "skipped": 0,
+      "done": true,
+      "total_ms": 78.74,
+      "slices": 8,
+      "plan_ms": 3.68
+     },
+     "by_kind": {
+      "StreetForge": 3,
+      "StreetToolBoards": 1,
+      "StreetTavernYard": 16,
+      "StreetWagon": 1,
+      "StreetStoreCrates": 95,
+      "StreetStoreBarrels": 50,
+      "StreetStoreSacks": 30,
+      "StreetCarts": 29,
+      "StreetHay": 60,
+      "StreetWoodStack": 3,
+      "StreetPottery": 60,
+      "StreetNets": 144,
+      "StreetHearthWood": 53,
+      "StreetBenches": 23,
+      "StreetFlowerPots": 33,
+      "StreetBuckets": 80,
+      "StreetTools": 32,
+      "StreetCornerBarrels": 61,
+      "StreetWindowBoxes": 220,
+      "StreetDeadBoxes": 70,
+      "StreetRuin": 160,
+      "StreetDebris": 120,
+      "StreetAlleyFill": 164,
+      "StreetStable": 1,
+      "StreetLaundry": 168,
+      "StreetSigns": 14
+     },
+     "by_bld_kind": {
+      "smithy": 11,
+      "tavern": 70,
+      "warehouse": 86,
+      "store": 73,
+      "storehouse": 23,
+      "barracks": 21,
+      "sluice house": 6,
+      "home": 1205,
+      "temple": 14,
+      "chapel": 5,
+      "healer": 12,
+      "-": 165
+     },
+     "lines": 14,
+     "cloths": 80,
+     "refused": {
+      "StreetLaundry: a line's way taken": 10,
+      "StreetPottery: into the street": 9,
+      "StreetStoreCrates: into the street": 8,
+      "StreetStable: a street": 4,
+      "StreetNets: into the street": 3,
+      "StreetRuin: a door's way": 2,
+      "StreetStoreCrates: a street's core": 1,
+      "StreetStoreSacks: a door's way": 1,
+      "StreetCarts: into the street": 1,
+      "StreetPottery: a one-tile street": 1,
+      "StreetPottery: a pier's way": 1,
+      "StreetNets: a pier's way": 1
+     },
+     "goods_by_bld_kind": {
+      "tavern": 12,
+      "smithy": 6,
+      "store": 48,
+      "storehouse": 17,
+      "barracks": 18,
+      "warehouse": 69,
+      "sluice house": 5
+     },
+     "goods_at_ruins": [],
+     "ruins": 24,
+     "ruin_debris": 196,
+     "wealth": {
+      "rich": 15,
+      "poor": 55,
+      "flowers_rich": 2.533,
+      "flowers_poor": 0.655,
+      "debris_rich": 1.0,
+      "debris_poor": 1.655
+     },
+     "into_street": [],
+     "on_lanes": [],
+     "on_lanes_n": 0,
+     "face": {
+      "measured": 53,
+      "within_25cm": 53,
+      "median_diff": 0.7,
+      "median_dist": 45.9,
+      "inside_wall": [],
+      "sample": [
+       [
+        "StreetForge",
+        43.6,
+        42.9
+       ],
+       [
+        "StreetTavernYard",
+        59.0,
+        58.6
+       ],
+       [
+        "StreetStoreCrates",
+        32.5,
+        33.0
+       ],
+       [
+        "StreetStoreCrates",
+        283.2,
+        282.1
+       ],
+       [
+        "StreetStoreCrates",
+        221.3,
+        220.6
+       ],
+       [
+        "StreetStoreCrates",
+        121.7,
+        120.1
+       ],
+       [
+        "StreetStoreCrates",
+        73.5,
+        72.4
+       ],
+       [
+        "StreetStoreCrates",
+        164.5,
+        164.3
+       ]
+      ]
+     },
+     "against_wall": 0.99,
+     "against_wall_all_pieces": 0.858,
+     "against_wall_by_kind": {
+      "StreetNets": [
+       109,
+       112
+      ],
+      "StreetPottery": [
+       58,
+       60
+      ],
+      "StreetStoreCrates": [
+       51,
+       52
+      ]
+     },
+     "piles": 27,
+     "doors": {
+      "n": 10,
+      "swept_clutter": [],
+      "other_layers": [],
+      "reached": 10,
+      "stuck_by_clutter": []
+     },
+     "roads": {
+      "swept": 1793,
+      "swept_clutter": [],
+      "other_layers": [],
+      "walks": [
+       {
+        "m": 369.0,
+        "reached": false,
+        "stopped": [
+         9909350,
+         -8892
+        ],
+        "stuck_by_clutter": false
+       },
+       {
+        "m": 354.0,
+        "reached": false,
+        "stopped": [
+         9901528,
+         -8478
+        ],
+        "stuck_by_clutter": false
+       },
+       {
+        "m": 336.0,
+        "reached": false,
+        "stopped": [
+         9920817,
+         -9747
+        ],
+        "stuck_by_clutter": false
+       }
+      ]
+     },
+     "shots": [
+      {
+       "along": 14,
+       "shot": true
+      },
+      {
+       "along": 13,
+       "shot": true
+      },
+      {
+       "along": 7,
+       "shot": true
+      }
+     ]
+    },
+    "Kethrys Spire": {
+     "cover_waited": 0.0,
+     "state": {
+      "town": "Kethrys Spire",
+      "on": true,
+      "fronts": 457,
+      "laid": 1515,
+      "ms": 25.62,
+      "blds": 112,
+      "skipped": 1,
+      "done": true,
+      "total_ms": 90.22,
+      "slices": 9,
+      "plan_ms": 5.35
+     },
+     "by_kind": {
+      "StreetForge": 3,
+      "StreetToolBoards": 1,
+      "StreetTavernYard": 12,
+      "StreetStoreCrates": 55,
+      "StreetStoreBarrels": 18,
+      "StreetStoreSacks": 34,
+      "StreetCarts": 29,
+      "StreetHay": 60,
+      "StreetWoodStack": 11,
+      "StreetPottery": 60,
+      "StreetReagents": 100,
+      "StreetHearthWood": 54,
+      "StreetBenches": 35,
+      "StreetFlowerPots": 90,
+      "StreetBuckets": 75,
+      "StreetTools": 23,
+      "StreetCornerBarrels": 68,
+      "StreetWindowBoxes": 220,
+      "StreetDeadBoxes": 49,
+      "StreetRuin": 8,
+      "StreetDebris": 93,
+      "StreetAlleyFill": 136,
+      "StreetStable": 3,
+      "StreetLaundry": 180,
+      "StreetSigns": 10,
+      "StreetReagentTops": 88
+     },
+     "by_bld_kind": {
+      "smithy": 30,
+      "tavern": 38,
+      "store": 109,
+      "storehouse": 20,
+      "barracks": 15,
+      "home": 1062,
+      "library": 22,
+      "study": 23,
+      "laboratory": 5,
+      "chapel": 13,
+      "temple": 12,
+      "healer": 26,
+      "meditation chamber": 1,
+      "-": 139
+     },
+     "lines": 14,
+     "cloths": 90,
+     "refused": {
+      "StreetPottery: into the street": 14,
+      "StreetLaundry: a line's way taken": 8,
+      "StreetReagents: a door's way": 3,
+      "StreetStoreSacks: a door's way": 2,
+      "StreetStable: a street": 2,
+      "StreetStoreCrates: a door's way": 1,
+      "StreetCarts: into the street": 1
+     },
+     "goods_by_bld_kind": {
+      "tavern": 12,
+      "smithy": 13,
+      "store": 63,
+      "storehouse": 8,
+      "barracks": 11
+     },
+     "goods_at_ruins": [],
+     "ruins": 1,
+     "ruin_debris": 11,
+     "wealth": {
+      "rich": 94,
+      "poor": 1,
+      "flowers_rich": 2.798,
+      "flowers_poor": 0.0,
+      "debris_rich": 1.043,
+      "debris_poor": 3.0
+     },
+     "into_street": [],
+     "on_lanes": [],
+     "on_lanes_n": 0,
+     "face": {
+      "measured": 51,
+      "within_25cm": 51,
+      "median_diff": 0.9,
+      "median_dist": 42.6,
+      "inside_wall": [],
+      "sample": [
+       [
+        "StreetForge",
+        68.8,
+        68.9
+       ],
+       [
+        "StreetTavernYard",
+        46.8,
+        46.4
+       ],
+       [
+        "StreetStoreCrates",
+        222.8,
+        222.5
+       ],
+       [
+        "StreetStoreCrates",
+        192.9,
+        192.0
+       ],
+       [
+        "StreetStoreCrates",
+        166.4,
+        164.0
+       ],
+       [
+        "StreetStoreBarrels",
+        46.6,
+        44.7
+       ],
+       [
+        "StreetStoreBarrels",
+        133.8,
+        133.9
+       ],
+       [
+        "StreetStoreSacks",
+        41.6,
+        39.9
+       ]
+      ]
+     },
+     "against_wall": 0.987,
+     "against_wall_all_pieces": 0.929,
+     "against_wall_by_kind": {
+      "StreetPottery": [
+       52,
+       60
+      ]
+     },
+     "piles": 17,
+     "doors": {
+      "n": 10,
+      "swept_clutter": [],
+      "other_layers": [],
+      "reached": 10,
+      "stuck_by_clutter": []
+     },
+     "roads": {
+      "swept": 1684,
+      "swept_clutter": [],
+      "other_layers": [],
+      "walks": [
+       {
+        "m": 342.0,
+        "reached": false,
+        "stopped": [
+         7619466,
+         -3494450
+        ],
+        "stuck_by_clutter": false
+       },
+       {
+        "m": 333.0,
+        "reached": false,
+        "stopped": [
+         7620717,
+         -3504650
+        ],
+        "stuck_by_clutter": false
+       },
+       {
+        "m": 186.0,
+        "reached": false,
+        "stopped": [
+         7630150,
+         -3512271
+        ],
+        "stuck_by_clutter": false
+       }
+      ]
+     },
+     "shots": [
+      {
+       "along": 15,
+       "shot": true
+      },
+      {
+       "along": 10,
+       "shot": true
+      },
+      {
+       "along": 7,
+       "shot": true
+      }
+     ]
+    }
+   },
+   "kinds_in_table": 31,
+   "streets_off": {
+    "laid": 0,
+    "other_clutter": 204
+   },
+   "clutter_off": {
+    "laid": 0,
+    "actors": 0
+   },
+   "back_on": 1515,
+   "wealth": {
+    "flowers_rich": 3.178,
+    "flowers_poor": 0.362,
+    "debris_rich": 1.0186,
+    "debris_poor": 2.1588000000000003
+   },
+   "failed": []
+  },
+  {
+   "step": "wear26",
+   "ok": true,
+   "cities": {
+    "Brokenspire": {
+     "cover_waited": 0.0,
+     "state": {
+      "town": "Brokenspire",
+      "on": true,
+      "wet": 0.0,
+      "ms": 21.08,
+      "fronts": 495,
+      "from_streets": true,
+      "decals": 219,
+      "cap_refused": 1053,
+      "paints": 115,
+      "verts": 1014,
+      "fx": 106,
+      "smokes": 42,
+      "hearths": 42,
+      "smoked_already": 0,
+      "laid": 154
+     },
+     "decals_by_cat": {
+      "door": 31,
+      "square": 4,
+      "water": 3,
+      "stable": 3,
+      "hollow": 10,
+      "midden": 12,
+      "footprints": 18,
+      "dirt": 34,
+      "window_stain": 40,
+      "barrel_stain": 12,
+      "damp": 27,
+      "moss_ground": 5,
+      "moss_wall": 20
+     },
+     "decals_by_name": {
+      "Mud": 31,
+      "Puddle": 20,
+      "Midden26": 12,
+      "Footprints": 18,
+      "DirtPath": 34,
+      "WaterStain": 40,
+      "WetPatch": 12,
+      "DampFoot26": 27,
+      "Moss": 25
+     },
+     "fx_by_cat": {
+      "flies": 12,
+      "smoke": 42,
+      "smoke_night": 42,
+      "dust_alley": 5,
+      "dust_trade": 2,
+      "dust_cart": 3
+     },
+     "inst_by_kind": {
+      "WearIvy": 40,
+      "WearPlanks": 30,
+      "WearChimney": 84
+     },
+     "count": {
+      "decal_budget": 260,
+      "door": 31,
+      "square": 4,
+      "water": 3,
+      "stable": 3,
+      "hollow": 10,
+      "hollow_tiles": 568,
+      "midden": 12,
+      "footprints": 18,
+      "dirt": 34,
+      "window_stain": 40,
+      "barrel_stain": 12,
+      "damp": 27,
+      "moss_ground": 5,
+      "moss_wall": 20,
+      "WearIvy": 40,
+      "WearPlanks": 30,
+      "chimney": 42
+     },
+     "refused": {
+      "WearPlanks: under another thing": 2,
+      "midden: a post": 1
+     },
+     "decals_on_surface": {
+      "n": 219,
+      "on": 219,
+      "off": []
+     },
+     "wall_decals_upright": 87,
+     "wall_decals": 87,
+     "doors": {
+      "n": 79,
+      "sample": [
+       {
+        "bld": 0,
+        "at": [
+         -150,
+         -1690
+        ],
+        "s": 0.52,
+        "b_on": 0.5176470875740051
+       },
+       {
+        "bld": 1,
+        "at": [
+         9410,
+         3450
+        ],
+        "s": 0.66,
+        "b_on": 0.658823549747467
+       },
+       {
+        "bld": 2,
+        "at": [
+         3750,
+         3490
+        ],
+        "s": 0.66,
+        "b_on": 0.6627451181411743
+       },
+       {
+        "bld": 3,
+        "at": [
+         3110,
+         1050
+        ],
+        "s": 0.5,
+        "b_on": 0.501960813999176
+       },
+       {
+        "bld": 4,
+        "at": [
+         10050,
+         -1690
+        ],
+        "s": 0.5,
+        "b_on": 0.5058823823928833
+       },
+       {
+        "bld": 5,
+        "at": [
+         2550,
+         -5290
+        ],
+        "s": 0.52,
+        "b_on": 0.5176470875740051
+       }
+      ]
+     },
+     "doors_painted": 79,
+     "on_lanes": [],
+     "on_lanes_n": 0,
+     "solid": 0,
+     "colliding_components": [],
+     "swept": {
+      "wear_meshes": 10,
+      "other_layers_clutter": [],
+      "doors": 15,
+      "doors_clutter": [],
+      "lanes": 1708,
+      "lanes_clutter": []
+     },
+     "caps": {
+      "fx_active": 2,
+      "fx_cap": 24,
+      "decals": 219,
+      "wear_cap": 260,
+      "town_decals": 266,
+      "town_cap": 400,
+      "shown_far": 0
+     },
+     "smoke": {
+      "n": 42,
+      "bad": [],
+      "traced": 0,
+      "hearth_blds": 42,
+      "why_not": {},
+      "fx_day": 42,
+      "fx_night": 42
+     },
+     "shots": [
+      {
+       "what": "door_day",
+       "shot": true
+      },
+      {
+       "what": "smoke_day",
+       "shot": true
+      },
+      {
+       "what": "door_dusk",
+       "shot": true
+      },
+      {
+       "what": "smoke_dusk",
+       "shot": true
+      }
+     ]
+    },
+    "Vel Morrath": {
+     "cover_waited": 0.0,
+     "state": {
+      "town": "Vel Morrath",
+      "on": true,
+      "wet": 0.0,
+      "ms": 22.27,
+      "fronts": 419,
+      "from_streets": true,
+      "decals": 233,
+      "cap_refused": 1126,
+      "paints": 126,
+      "verts": 1116,
+      "fx": 106,
+      "smokes": 42,
+      "hearths": 42,
+      "smoked_already": 0,
+      "laid": 154
+     },
+     "decals_by_cat": {
+      "door": 46,
+      "square": 8,
+      "water": 2,
+      "stable": 2,
+      "hollow": 10,
+      "midden": 12,
+      "dirt": 34,
+      "footprints": 18,
+      "window_stain": 40,
+      "barrel_stain": 9,
+      "damp": 27,
+      "moss_wall": 17,
+      "moss_ground": 8
+     },
+     "decals_by_name": {
+      "Mud": 46,
+      "Puddle": 22,
+      "Midden26": 12,
+      "DirtPath": 34,
+      "Footprints": 18,
+      "WaterStain": 40,
+      "WetPatch": 9,
+      "DampFoot26": 27,
+      "Moss": 25
+     },
+     "fx_by_cat": {
+      "flies": 12,
+      "smoke": 42,
+      "smoke_night": 42,
+      "dust_alley": 5,
+      "dust_trade": 2,
+      "dust_cart": 3
+     },
+     "inst_by_kind": {
+      "WearIvy": 40,
+      "WearPlanks": 30,
+      "WearChimney": 84
+     },
+     "count": {
+      "decal_budget": 260,
+      "door": 46,
+      "square": 8,
+      "water": 2,
+      "stable": 2,
+      "hollow": 10,
+      "hollow_tiles": 553,
+      "midden": 12,
+      "dirt": 34,
+      "footprints": 18,
+      "window_stain": 40,
+      "barrel_stain": 9,
+      "damp": 27,
+      "moss_wall": 17,
+      "moss_ground": 8,
+      "WearIvy": 40,
+      "WearPlanks": 30,
+      "chimney": 42
+     },
+     "refused": {
+      "WearPlanks: under another thing": 5,
+      "water: no open ground": 2,
+      "midden: a post": 1,
+      "WearIvy: a street's core": 1
+     },
+     "decals_on_surface": {
+      "n": 233,
+      "on": 233,
+      "off": []
+     },
+     "wall_decals_upright": 84,
+     "wall_decals": 84,
+     "doors": {
+      "n": 89,
+      "sample": [
+       {
+        "bld": 0,
+        "at": [
+         2755550,
+         3757090
+        ],
+        "s": 0.49,
+        "b_on": 0.4901960790157318
+       },
+       {
+        "bld": 1,
+        "at": [
+         2744750,
+         3756790
+        ],
+        "s": 0.48,
+        "b_on": 0.4745098054409027
+       },
+       {
+        "bld": 2,
+        "at": [
+         2753490,
+         3750750
+        ],
+        "s": 0.71,
+        "b_on": 0.7058823704719543
+       },
+       {
+        "bld": 3,
+        "at": [
+         2754350,
+         3755510
+        ],
+        "s": 0.69,
+        "b_on": 0.6901960968971252
+       },
+       {
+        "bld": 4,
+        "at": [
+         2744710,
+         3750450
+        ],
+        "s": 0.5,
+        "b_on": 0.501960813999176
+       },
+       {
+        "bld": 5,
+        "at": [
+         2747450,
+         3761290
+        ],
+        "s": 0.64,
+        "b_on": 0.6352941393852234
+       }
+      ]
+     },
+     "doors_painted": 89,
+     "on_lanes": [],
+     "on_lanes_n": 0,
+     "solid": 0,
+     "colliding_components": [],
+     "swept": {
+      "wear_meshes": 10,
+      "other_layers_clutter": [],
+      "doors": 15,
+      "doors_clutter": [],
+      "lanes": 1632,
+      "lanes_clutter": []
+     },
+     "caps": {
+      "fx_active": 1,
+      "fx_cap": 24,
+      "decals": 233,
+      "wear_cap": 260,
+      "town_decals": 282,
+      "town_cap": 400,
+      "shown_far": 0
+     },
+     "smoke": {
+      "n": 42,
+      "bad": [],
+      "traced": 0,
+      "hearth_blds": 42,
+      "why_not": {},
+      "fx_day": 42,
+      "fx_night": 42
+     },
+     "shots": [
+      {
+       "what": "door_day",
+       "shot": true
+      },
+      {
+       "what": "smoke_day",
+       "shot": true
+      },
+      {
+       "what": "door_dusk",
+       "shot": true
+      },
+      {
+       "what": "smoke_dusk",
+       "shot": true
+      }
+     ]
+    },
+    "Ashenreach": {
+     "cover_waited": 0.0,
+     "state": {
+      "town": "Ashenreach",
+      "on": true,
+      "wet": 0.0,
+      "ms": 40.79,
+      "fronts": 403,
+      "from_streets": true,
+      "decals": 225,
+      "cap_refused": 935,
+      "paints": 121,
+      "verts": 1104,
+      "fx": 102,
+      "smokes": 41,
+      "hearths": 41,
+      "smoked_already": 0,
+      "laid": 152
+     },
+     "decals_by_cat": {
+      "door": 35,
+      "square": 6,
+      "water": 3,
+      "stable": 3,
+      "hollow": 10,
+      "midden": 12,
+      "dirt": 32,
+      "footprints": 20,
+      "window_stain": 40,
+      "barrel_stain": 12,
+      "damp": 27,
+      "moss_ground": 9,
+      "moss_wall": 16
+     },
+     "decals_by_name": {
+      "Mud": 34,
+      "Puddle": 23,
+      "Midden26": 12,
+      "DirtPath": 32,
+      "Footprints": 20,
+      "WaterStain": 40,
+      "WetPatch": 12,
+      "DampFoot26": 27,
+      "Moss": 25
+     },
+     "fx_by_cat": {
+      "flies": 12,
+      "smoke": 41,
+      "smoke_night": 41,
+      "dust_alley": 5,
+      "dust_trade": 3
+     },
+     "inst_by_kind": {
+      "WearIvy": 40,
+      "WearPlanks": 30,
+      "WearChimney": 82
+     },
+     "count": {
+      "decal_budget": 260,
+      "door": 35,
+      "square": 6,
+      "water": 3,
+      "stable": 3,
+      "hollow": 10,
+      "hollow_tiles": 479,
+      "midden": 12,
+      "dirt": 32,
+      "footprints": 20,
+      "window_stain": 40,
+      "barrel_stain": 12,
+      "damp": 27,
+      "moss_ground": 9,
+      "moss_wall": 16,
+      "WearIvy": 40,
+      "WearPlanks": 30,
+      "chimney": 41
+     },
+     "refused": {
+      "WearPlanks: under another thing": 8,
+      "door: not the open ground before it": 1,
+      "midden: a post": 1
+     },
+     "decals_on_surface": {
+      "n": 225,
+      "on": 225,
+      "off": []
+     },
+     "wall_decals_upright": 83,
+     "wall_decals": 83,
+     "doors": {
+      "n": 81,
+      "sample": [
+       {
+        "bld": 0,
+        "at": [
+         3501010,
+         -13950
+        ],
+        "s": 0.56,
+        "b_on": 0.5568627715110779
+       },
+       {
+        "bld": 1,
+        "at": [
+         3508210,
+         -2850
+        ],
+        "s": 0.69,
+        "b_on": 0.6901960968971252
+       },
+       {
+        "bld": 2,
+        "at": [
+         3507310,
+         -9150
+        ],
+        "s": 0.53,
+        "b_on": 0.5333333611488342
+       },
+       {
+        "bld": 3,
+        "at": [
+         3496810,
+         450
+        ],
+        "s": 0.56,
+        "b_on": 0.5607843399047852
+       },
+       {
+        "bld": 4,
+        "at": [
+         3500710,
+         -10050
+        ],
+        "s": 0.53,
+        "b_on": 0.5254902243614197
+       },
+       {
+        "bld": 5,
+        "at": [
+         3502290,
+         -9450
+        ],
+        "s": 0.52,
+        "b_on": 0.5215686559677124
+       }
+      ]
+     },
+     "doors_painted": 81,
+     "on_lanes": [],
+     "on_lanes_n": 0,
+     "solid": 0,
+     "colliding_components": [],
+     "swept": {
+      "wear_meshes": 10,
+      "other_layers_clutter": [],
+      "doors": 15,
+      "doors_clutter": [],
+      "lanes": 1727,
+      "lanes_clutter": []
+     },
+     "caps": {
+      "fx_active": 0,
+      "fx_cap": 24,
+      "decals": 225,
+      "wear_cap": 260,
+      "town_decals": 274,
+      "town_cap": 400,
+      "shown_far": 0
+     },
+     "smoke": {
+      "n": 41,
+      "bad": [],
+      "traced": 0,
+      "hearth_blds": 41,
+      "why_not": {},
+      "fx_day": 41,
+      "fx_night": 41
+     },
+     "shots": [
+      {
+       "what": "door_day",
+       "shot": true
+      },
+      {
+       "what": "smoke_day",
+       "shot": true
+      },
+      {
+       "what": "door_dusk",
+       "shot": true
+      },
+      {
+       "what": "smoke_dusk",
+       "shot": true
+      }
+     ]
+    },
+    "Graymourne": {
+     "cover_waited": 0.0,
+     "state": {
+      "town": "Graymourne",
+      "on": true,
+      "wet": 0.0,
+      "ms": 20.95,
+      "fronts": 491,
+      "from_streets": true,
+      "decals": 127,
+      "cap_refused": 1735,
+      "paints": 134,
+      "verts": 1203,
+      "fx": 99,
+      "smokes": 38,
+      "hearths": 38,
+      "smoked_already": 0,
+      "laid": 146
+     },
+     "decals_by_cat": {
+      "door": 47,
+      "square": 5,
+      "footprints": 9,
+      "dirt": 16,
+      "window_stain": 25,
+      "damp": 14,
+      "moss_wall": 9,
+      "moss_ground": 2
+     },
+     "decals_by_name": {
+      "Mud": 39,
+      "Puddle": 13,
+      "Footprints": 9,
+      "DirtPath": 16,
+      "WaterStain": 25,
+      "DampFoot26": 14,
+      "Moss": 11
+     },
+     "fx_by_cat": {
+      "flies": 12,
+      "smoke": 38,
+      "smoke_night": 38,
+      "dust_alley": 5,
+      "dust_trade": 3,
+      "dust_cart": 3
+     },
+     "inst_by_kind": {
+      "WearIvy": 40,
+      "WearPlanks": 30,
+      "WearChimney": 76
+     },
+     "count": {
+      "decal_budget": 127,
+      "door": 47,
+      "square": 5,
+      "hollow_tiles": 521,
+      "footprints": 9,
+      "dirt": 16,
+      "window_stain": 25,
+      "damp": 14,
+      "moss_wall": 9,
+      "moss_ground": 2,
+      "WearIvy": 40,
+      "WearPlanks": 30,
+      "chimney": 38
+     },
+     "refused": {
+      "WearPlanks: under another thing": 4,
+      "water: no open ground": 3,
+      "WearIvy: a walked way": 3,
+      "midden: a blocked tile": 1,
+      "WearPlanks: a walked way": 1
+     },
+     "decals_on_surface": {
+      "n": 127,
+      "on": 127,
+      "off": []
+     },
+     "wall_decals_upright": 48,
+     "wall_decals": 48,
+     "doors": {
+      "n": 97,
+      "sample": [
+       {
+        "bld": 0,
+        "at": [
+         9900910,
+         -6150
+        ],
+        "s": 0.55,
+        "b_on": 0.545098066329956
+       },
+       {
+        "bld": 1,
+        "at": [
+         9903650,
+         2590
+        ],
+        "s": 0.54,
+        "b_on": 0.5372549295425415
+       },
+       {
+        "bld": 2,
+        "at": [
+         9908710,
+         -3750
+        ],
+        "s": 0.55,
+        "b_on": 0.5529412031173706
+       },
+       {
+        "bld": 3,
+        "at": [
+         9896450,
+         -3710
+        ],
+        "s": 0.54,
+        "b_on": 0.5411764979362488
+       },
+       {
+        "bld": 4,
+        "at": [
+         9906050,
+         2590
+        ],
+        "s": 0.55,
+        "b_on": 0.545098066329956
+       },
+       {
+        "bld": 5,
+        "at": [
+         9893750,
+         -790
+        ],
+        "s": 0.56,
+        "b_on": 0.5568627715110779
+       }
+      ]
+     },
+     "doors_painted": 97,
+     "on_lanes": [],
+     "on_lanes_n": 0,
+     "solid": 0,
+     "colliding_components": [],
+     "swept": {
+      "wear_meshes": 10,
+      "other_layers_clutter": [],
+      "doors": 15,
+      "doors_clutter": [],
+      "lanes": 1793,
+      "lanes_clutter": []
+     },
+     "caps": {
+      "fx_active": 2,
+      "fx_cap": 24,
+      "decals": 127,
+      "wear_cap": 260,
+      "town_decals": 400,
+      "town_cap": 400,
+      "shown_far": 0
+     },
+     "smoke": {
+      "n": 38,
+      "bad": [],
+      "traced": 0,
+      "hearth_blds": 38,
+      "why_not": {},
+      "fx_day": 38,
+      "fx_night": 38
+     },
+     "shots": [
+      {
+       "what": "door_day",
+       "shot": true
+      },
+      {
+       "what": "smoke_day",
+       "shot": true
+      },
+      {
+       "what": "door_dusk",
+       "shot": true
+      },
+      {
+       "what": "smoke_dusk",
+       "shot": true
+      }
+     ]
+    },
+    "Kethrys Spire": {
+     "cover_waited": 0.0,
+     "state": {
+      "town": "Kethrys Spire",
+      "on": true,
+      "wet": 0.0,
+      "ms": 14.86,
+      "fronts": 457,
+      "from_streets": true,
+      "decals": 217,
+      "cap_refused": 684,
+      "paints": 143,
+      "verts": 1255,
+      "fx": 114,
+      "smokes": 49,
+      "hearths": 49,
+      "smoked_already": 0,
+      "laid": 140
+     },
+     "decals_by_cat": {
+      "door": 34,
+      "square": 5,
+      "water": 3,
+      "stable": 3,
+      "hollow": 10,
+      "midden": 6,
+      "footprints": 16,
+      "dirt": 36,
+      "window_stain": 40,
+      "barrel_stain": 12,
+      "moss_wall": 22,
+      "damp": 19,
+      "moss_ground": 11
+     },
+     "decals_by_name": {
+      "Mud": 31,
+      "Puddle": 24,
+      "Midden26": 6,
+      "Footprints": 16,
+      "DirtPath": 36,
+      "WaterStain": 40,
+      "WetPatch": 12,
+      "Moss": 33,
+      "DampFoot26": 19
+     },
+     "fx_by_cat": {
+      "flies": 6,
+      "smoke": 49,
+      "smoke_night": 49,
+      "dust_alley": 5,
+      "dust_trade": 2,
+      "dust_cart": 3
+     },
+     "inst_by_kind": {
+      "WearIvy": 40,
+      "WearPlanks": 2,
+      "WearChimney": 98
+     },
+     "count": {
+      "decal_budget": 260,
+      "door": 34,
+      "square": 5,
+      "water": 3,
+      "stable": 3,
+      "hollow": 10,
+      "hollow_tiles": 449,
+      "midden": 6,
+      "footprints": 16,
+      "dirt": 36,
+      "window_stain": 40,
+      "barrel_stain": 12,
+      "moss_wall": 22,
+      "damp": 19,
+      "moss_ground": 11,
+      "WearIvy": 40,
+      "WearPlanks": 2,
+      "chimney": 49
+     },
+     "refused": {
+      "midden: a post": 1
+     },
+     "decals_on_surface": {
+      "n": 217,
+      "on": 217,
+      "off": []
+     },
+     "wall_decals_upright": 81,
+     "wall_decals": 81,
+     "doors": {
+      "n": 111,
+      "sample": [
+       {
+        "bld": 0,
+        "at": [
+         7625350,
+         -3505590
+        ],
+        "s": 0.43,
+        "b_on": 0.4313725531101227
+       },
+       {
+        "bld": 1,
+        "at": [
+         7626510,
+         -3501350
+        ],
+        "s": 0.44,
+        "b_on": 0.43529412150382996
+       },
+       {
+        "bld": 2,
+        "at": [
+         7631090,
+         -3513050
+        ],
+        "s": 0.45,
+        "b_on": 0.45490196347236633
+       },
+       {
+        "bld": 3,
+        "at": [
+         7618490,
+         -3502550
+        ],
+        "s": 0.48,
+        "b_on": 0.4745098054409027
+       },
+       {
+        "bld": 4,
+        "at": [
+         7635810,
+         -3509450
+        ],
+        "s": 0.59,
+        "b_on": 0.5882353186607361
+       },
+       {
+        "bld": 5,
+        "at": [
+         7631950,
+         -3507090
+        ],
+        "s": 0.42,
+        "b_on": 0.41960784792900085
+       }
+      ]
+     },
+     "doors_painted": 111,
+     "on_lanes": [],
+     "on_lanes_n": 0,
+     "solid": 0,
+     "colliding_components": [],
+     "swept": {
+      "wear_meshes": 8,
+      "other_layers_clutter": [],
+      "doors": 15,
+      "doors_clutter": [],
+      "lanes": 1684,
+      "lanes_clutter": []
+     },
+     "caps": {
+      "fx_active": 1,
+      "fx_cap": 24,
+      "decals": 217,
+      "wear_cap": 260,
+      "town_decals": 254,
+      "town_cap": 400,
+      "shown_far": 0
+     },
+     "smoke": {
+      "n": 49,
+      "bad": [],
+      "traced": 0,
+      "hearth_blds": 49,
+      "why_not": {},
+      "fx_day": 49,
+      "fx_night": 49
+     },
+     "shots": [
+      {
+       "what": "door_day",
+       "shot": true
+      },
+      {
+       "what": "smoke_day",
+       "shot": true
+      },
+      {
+       "what": "door_dusk",
+       "shot": true
+      },
+      {
+       "what": "smoke_dusk",
+       "shot": true
+      }
+     ]
+    }
+   },
+   "kinds_in_table": [
+    "WearIvy",
+    "WearPlanks"
+   ],
+   "decals_in_table": [
+    "DampFoot26",
+    "Erosion26",
+    "Midden26",
+    "Ruts26"
+   ],
+   "fx_in_table": [
+    "ChimneySmoke26",
+    "ChimneySmokeDay26",
+    "ChimneySmokeNight26",
+    "Dust26",
+    "DustMotes26",
+    "Flies26",
+    "FliesMidden26",
+    "Gulls26"
+   ],
+   "wear_off": {
+    "decals": 0,
+    "fx": 0,
+    "inst": 0,
+    "other_clutter": 1564,
+    "doors": 111,
+    "doors_lighter": 111,
+    "sample": [
+     {
+      "s": 0.43,
+      "on": 0.4313725531101227,
+      "off": 0.0
+     },
+     {
+      "s": 0.44,
+      "on": 0.43529412150382996,
+      "off": 0.0
+     },
+     {
+      "s": 0.45,
+      "on": 0.45490196347236633,
+      "off": 0.0
+     },
+     {
+      "s": 0.48,
+      "on": 0.4745098054409027,
+      "off": 0.0
+     },
+     {
+      "s": 0.59,
+      "on": 0.5882353186607361,
+      "off": 0.0
+     },
+     {
+      "s": 0.42,
+      "on": 0.41960784792900085,
+      "off": 0.0
+     }
+    ]
+   },
+   "clutter_off": {
+    "decals": 0,
+    "inst": 0,
+    "actors": 0
+   },
+   "back_on": 217,
+   "failed": []
+  }
+ ],
+ "windows_hidden": "claude_ue5 - Unreal Editor, Message Log",
+ "square_dyn_res_found": 1,
+ "shots": [
+  "bs_p31l_vendors26_Brokenspire_0_scribe.png",
+  "bs_p31l_vendors26_Brokenspire_1_bookseller.png",
+  "bs_p31l_vendors26_Brokenspire_2_weaponsmith.png",
+  "bs_p31l_vendors26_VelMorrath_0_scribe.png",
+  "bs_p31l_vendors26_VelMorrath_1_herbalist.png",
+  "bs_p31l_vendors26_VelMorrath_2_bookseller.png",
+  "bs_p31l_vendors26_Ashenreach_0_potions.png",
+  "bs_p31l_vendors26_Ashenreach_1_shieldmaker.png",
+  "bs_p31l_vendors26_Ashenreach_2_jeweller.png",
+  "bs_p31l_vendors26_Graymourne_0_herbalist.png",
+  "bs_p31l_vendors26_Graymourne_1_chandler.png",
+  "bs_p31l_vendors26_Graymourne_2_scribe.png",
+  "bs_p31l_vendors26_KethrysSpire_0_enchanter.png",
+  "bs_p31l_vendors26_KethrysSpire_1_food.png",
+  "bs_p31l_vendors26_KethrysSpire_2_weaponsmith.png",
+  "bs_p31l_clutter26_cpp.png",
+  "bs_p31l_clutter26_pcg.png",
+  "bs_p31l_docks26_quay.png",
+  "bs_p31l_docks26_pier.png",
+  "bs_p31l_docks26_deck.png",
+  "bs_p31l_streets26_Brokenspire_0.png",
+  "bs_p31l_streets26_Brokenspire_1.png",
+  "bs_p31l_streets26_Brokenspire_2.png",
+  "bs_p31l_streets26_VelMorrath_0.png",
+  "bs_p31l_streets26_VelMorrath_1.png",
+  "bs_p31l_streets26_VelMorrath_2.png",
+  "bs_p31l_streets26_Ashenreach_0.png",
+  "bs_p31l_streets26_Ashenreach_1.png",
+  "bs_p31l_streets26_Ashenreach_2.png",
+  "bs_p31l_streets26_Graymourne_0.png",
+  "bs_p31l_streets26_Graymourne_1.png",
+  "bs_p31l_streets26_Graymourne_2.png",
+  "bs_p31l_streets26_KethrysSpire_0.png",
+  "bs_p31l_streets26_KethrysSpire_1.png",
+  "bs_p31l_streets26_KethrysSpire_2.png",
+  "bs_p31l_wear26_Brokenspire_door_day.png",
+  "bs_p31l_wear26_Brokenspire_smoke_day.png",
+  "bs_p31l_wear26_Brokenspire_door_dusk.png",
+  "bs_p31l_wear26_Brokenspire_smoke_dusk.png",
+  "bs_p31l_wear26_VelMorrath_door_day.png",
+  "bs_p31l_wear26_VelMorrath_smoke_day.png",
+  "bs_p31l_wear26_VelMorrath_door_dusk.png",
+  "bs_p31l_wear26_VelMorrath_smoke_dusk.png",
+  "bs_p31l_wear26_Ashenreach_door_day.png",
+  "bs_p31l_wear26_Ashenreach_smoke_day.png",
+  "bs_p31l_wear26_Ashenreach_door_dusk.png",
+  "bs_p31l_wear26_Ashenreach_smoke_dusk.png",
+  "bs_p31l_wear26_Graymourne_door_day.png",
+  "bs_p31l_wear26_Graymourne_smoke_day.png",
+  "bs_p31l_wear26_Graymourne_door_dusk.png",
+  "bs_p31l_wear26_Graymourne_smoke_dusk.png",
+  "bs_p31l_wear26_KethrysSpire_door_day.png",
+  "bs_p31l_wear26_KethrysSpire_smoke_day.png",
+  "bs_p31l_wear26_KethrysSpire_door_dusk.png",
+  "bs_p31l_wear26_KethrysSpire_smoke_dusk.png"
+ ],
+ "error": null,
+ "saves_put_back": 1,
+ "windows_shown_again": 2
+}

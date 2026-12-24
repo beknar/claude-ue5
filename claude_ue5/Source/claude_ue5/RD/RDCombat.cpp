@@ -2516,6 +2516,16 @@ int32 URDCombatComponent::GetSpellParticles(FVector Location, float Radius, int3
 	return Num;
 }
 
+void URDCombatComponent::FireFx31(UFXSystemAsset* Asset, const FVector& At, const FRotator& Rot, float Scale, USceneComponent* AttachTo, FName Socket)
+{
+	RDFxEnd31(SpawnFx(Asset, At, Rot, Scale, AttachTo, Socket));
+}
+
+void URDCombatComponent::FireSpellFx31(UFXSystemAsset* Asset, const FVector& At, const FRotator& Rot, float Scale, const FRDSpellDef* S, USceneComponent* AttachTo)
+{
+	RDFxEnd31(SpawnSpellFx(Asset, At, Rot, Scale, S, AttachTo), S && S->Duration > 4.f ? S->Duration + 2.f : 0.f);
+}
+
 UFXSystemComponent* URDCombatComponent::SpawnFx(UFXSystemAsset* Asset, const FVector& At, const FRotator& Rot, float Scale, USceneComponent* AttachTo, FName Socket)
 {
 	UFXSystemComponent* C = nullptr;
@@ -2782,7 +2792,7 @@ void URDCombatComponent::Burst(FBolt& B, const FVector& At, ARDMonster* Direct)
 	if (!Generator->Weapons.IsValidIndex(B.Weapon)) return;
 	const FRDWeaponDef& W = Generator->Weapons[B.Weapon];
 	AActor* O = GetOwner();
-	if (W.BurstEffect) SpawnFx(W.BurstEffect, At, B.Vel.Rotation(), W.BurstEffectScale);
+	if (W.BurstEffect) FireFx31(W.BurstEffect, At, B.Vel.Rotation(), W.BurstEffectScale);
 	if (W.BurstFlameEffect)
 		if (UFXSystemComponent* Fl = SpawnFx(W.BurstFlameEffect, At, FRotator::ZeroRotator, W.BurstFlameEffectScale)) TimedFx.Add({ Fl, W.BurstFlameSeconds });
 	Generator->PlaySoundAt(HitSoundOf(W), At);

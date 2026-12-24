@@ -30,6 +30,8 @@
 #include "Animation/AnimMontage.h"
 #include "Animation/AnimSequenceBase.h"
 #include "NiagaraFunctionLibrary.h"
+#include "NiagaraComponent.h"
+#include "RD/RDMistward.h"
 #include "NiagaraSystem.h"
 #include "Kismet/GameplayStatics.h"
 #include "Engine/World.h"
@@ -329,7 +331,7 @@ void ARDDungeonGenerator::TickRide15(float Dt, ACharacter* C)
 			R.bStop = true; ++R.Stops;
 			Horse->PlayClip15(TEXT("stop"), D.Stop, true, 1.f, 0.25f, 0.f);
 			// (counted only when made: PR #93's review)
-			if (D.DustStop) { UNiagaraFunctionLibrary::SpawnSystemAtLocation(this, D.DustStop, Feet + Horse->GetActorForwardVector() * 40.f, Horse->GetActorRotation(), FVector(D.DustScale), true, true); ++R.Dust; }
+			if (D.DustStop) { RDFxEnd31(UNiagaraFunctionLibrary::SpawnSystemAtLocation(this, D.DustStop, Feet + Horse->GetActorForwardVector() * 40.f, Horse->GetActorRotation(), FVector(D.DustScale), true, true), 1.2f); ++R.Dust; }
 			PlaySoundAt(TEXT("Horse.Snort"), Horse->GetActorLocation() + FVector(0, 0, 140.f));
 		}
 		if (!R.bAir)
@@ -385,7 +387,7 @@ void ARDDungeonGenerator::TickRide15(float Dt, ACharacter* C)
 			if (D.JumpLand) { Horse->PlayClip15(TEXT("land"), D.JumpLand, false, 1.f, 0.1f, 0.f); R.ActT = RDRide15Len(D.JumpLand); }
 			if (RC && RC->JumpLand) Rider(RC->JumpLand, TEXT("land"), false, 1.f, 0.1f);
 			PlaySoundAt(*FString::Printf(TEXT("Horse.Hoof.%s"), *HoofSurface15(Feet)), Feet, 1.4f);
-			if (D.DustStop && HoofSurface15(Feet) != TEXT("Hard")) { UNiagaraFunctionLibrary::SpawnSystemAtLocation(this, D.DustStop, Feet, Horse->GetActorRotation(), FVector(D.DustScale), true, true); ++R.Dust; }
+			if (D.DustStop && HoofSurface15(Feet) != TEXT("Hard")) { RDFxEnd31(UNiagaraFunctionLibrary::SpawnSystemAtLocation(this, D.DustStop, Feet, Horse->GetActorRotation(), FVector(D.DustScale), true, true), 1.2f); ++R.Dust; }
 			R.Gait = TEXT("land");
 		}
 		if (R.bAir && R.bJumped && HA && HA->IsClipDone() && Horse->ClipNow == TEXT("jump") && D.JumpLoop)
@@ -453,7 +455,7 @@ void ARDDungeonGenerator::TickRide15(float Dt, ACharacter* C)
 			if (Surf == TEXT("Dirt") || (bGallop && Surf == TEXT("Grass") && (K & 1)))
 				if (UNiagaraSystem* Fx = bGallop && D.DustGallop ? D.DustGallop.Get() : D.DustStep.Get())
 				{
-					UNiagaraFunctionLibrary::SpawnSystemAtLocation(this, Fx, At, Horse->GetActorRotation(), FVector(D.DustScale * (bGallop ? 1.f : 0.6f)), true, true);
+					RDFxEnd31(UNiagaraFunctionLibrary::SpawnSystemAtLocation(this, Fx, At, Horse->GetActorRotation(), FVector(D.DustScale * (bGallop ? 1.f : 0.6f)), true, true), 1.2f);
 					++R.Dust;
 				}
 		}

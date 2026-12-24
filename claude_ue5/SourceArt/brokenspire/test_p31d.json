@@ -1,0 +1,499 @@
+{
+ "tag": "p31d",
+ "plan": [
+  "sun31",
+  "npcrt31",
+  "clutter31"
+ ],
+ "level": "brokenspire",
+ "steps": [
+  {
+   "step": "sun31",
+   "ok": false,
+   "hours": {},
+   "error": "'DirectionalLightComponent' object has no attribute 'is_used_as_atmosphere_sun_light'spire_test.py\", line 25972, in step_sun31\n    yield from pictures(\"sq\", ((\"walls\", 90.0), (\"sun\", 270.0)), (12.0, 17.6, 17.8, 17.9, 18.0), res[\"hours\"])\n  File \"E:\\code\\claude-ue5\\pipeline\\unreal\\884_brokenspire_test.py\", line 25967, in pictures\n    keep.setdefault(str(h), {})[name] = read()\n                                        ^^^^^^\n  File \"E:\\code\\claude-ue5\\pipeline\\unreal\\884_brokenspire_test.py\", line 25960, in read\n    c = sun(); lit = str(g.get_day_night_state()).split(\"|\")\n        ^^^^^\n  File \"E:\\code\\claude-ue5\\pipeline\\unreal\\884_brokenspire_test.py\", line 25950, in sun\n    if c and c.is_used_as_atmosphere_sun_light(): return c\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'DirectionalLightComponent' object has no attribute 'is_used_as_atmosphere_sun_light'\n",
+   "failed": []
+  },
+  {
+   "step": "npcrt31",
+   "ok": true,
+   "world_wait": {
+    "ok": true,
+    "s": 1.0,
+    "held": {},
+    "first": {
+     "gen_ticks": 278,
+     "paused": 0,
+     "menu": 0,
+     "panel": 0,
+     "opening_menu": 0,
+     "cover": 0,
+     "game_s": 27.03,
+     "real_s": 32.87
+    },
+    "last": {
+     "gen_ticks": 288,
+     "paused": 0,
+     "menu": 0,
+     "panel": 0,
+     "opening_menu": 0,
+     "cover": 0,
+     "game_s": 27.66,
+     "real_s": 33.49
+    }
+   },
+   "crowd_ready": {
+    "ok": true,
+    "s": 11.7,
+    "no_crowd_reasons": {}
+   },
+   "on": {
+    "bodies": 314,
+    "far": 300,
+    "far_in": 0,
+    "near": 6,
+    "near_out": 0,
+    "parts": 205,
+    "out": 303,
+    "state": [
+     12,
+     329
+    ],
+    "shot": true
+   },
+   "off": {
+    "bodies": 307,
+    "far": 0,
+    "far_in": 0,
+    "near": 307,
+    "near_out": 0,
+    "parts": 197,
+    "out": 0,
+    "state": [
+     338,
+     0
+    ],
+    "shot": true
+   },
+   "wide": {
+    "bodies": 306,
+    "far": 231,
+    "far_in": 0,
+    "near": 59,
+    "near_out": 0,
+    "parts": 197,
+    "out": 236,
+    "state": [
+     72,
+     266
+    ]
+   },
+   "again": {
+    "bodies": 304,
+    "far": 291,
+    "far_in": 0,
+    "near": 6,
+    "near_out": 0,
+    "parts": 194,
+    "out": 293,
+    "state": [
+     12,
+     325
+    ]
+   },
+   "night_on": {
+    "shot": true
+   },
+   "night_off": {
+    "shot": true
+   },
+   "failed": []
+  },
+  {
+   "step": "clutter31",
+   "ok": true,
+   "cities": {
+    "Brokenspire": {
+     "settled": {
+      "waited_s": 4.0,
+      "cover": false,
+      "paused": false,
+      "unpaused_by_test": false,
+      "crowd": true,
+      "ways": 184
+     },
+     "runs": [
+      {
+       "call_ms": 634.7,
+       "inst": 1574,
+       "streets_longest_ms": 226.8,
+       "streets_total_ms": 226.8,
+       "fast": 0,
+       "whole": true
+      },
+      {
+       "call_ms": 382.6,
+       "inst": 1571,
+       "streets_longest_ms": 43.9,
+       "streets_total_ms": 43.9,
+       "fast": 1,
+       "whole": true
+      },
+      {
+       "call_ms": 681.9,
+       "inst": 1571,
+       "streets_longest_ms": 251.1,
+       "streets_total_ms": 251.1,
+       "fast": 0,
+       "whole": true
+      },
+      {
+       "call_ms": 408.0,
+       "inst": 1571,
+       "streets_longest_ms": 50.6,
+       "streets_total_ms": 50.6,
+       "fast": 1,
+       "whole": true
+      },
+      {
+       "call_ms": 425.6,
+       "inst": 1540,
+       "streets_longest_ms": 54.6,
+       "streets_total_ms": 342.6,
+       "fast": 0,
+       "whole": false
+      },
+      {
+       "call_ms": 404.0,
+       "inst": 1540,
+       "streets_longest_ms": 20.9,
+       "streets_total_ms": 78.5,
+       "fast": 1,
+       "whole": false
+      }
+     ],
+     "old_new": {
+      "only_first": 30,
+      "only_second": 26,
+      "some": [
+       "decal|Mud|4688|1160|0|0.00|0.00|1.00|154|80",
+       "decal|Mud|4900|-2172|0|0.00|0.00|1.00|150|80",
+       "decal|Mud|5482|-1360|0|0.00|0.00|1.00|208|80",
+       "fx|Dust26|4688|1160|60",
+       "decal|Mud|4975|-2172|0|0.00|0.00|1.00|204|80",
+       "decal|Mud|5482|-1445|0|0.00|0.00|1.00|187|80",
+       "decal|Mud|5490|572|0|0.00|0.00|1.00|218|80",
+       "fx|Dust26|4975|-2172|60"
+      ],
+      "inst_differ": 25
+     },
+     "old_old": {
+      "only_first": 30,
+      "only_second": 26,
+      "some": [
+       "decal|Mud|4688|1160|0|0.00|0.00|1.00|154|80",
+       "decal|Mud|4900|-2172|0|0.00|0.00|1.00|150|80",
+       "decal|Mud|5482|-1360|0|0.00|0.00|1.00|208|80",
+       "fx|Dust26|4688|1160|60",
+       "decal|Mud|4975|-2172|0|0.00|0.00|1.00|204|80",
+       "decal|Mud|5482|-1445|0|0.00|0.00|1.00|187|80",
+       "decal|Mud|5490|572|0|0.00|0.00|1.00|218|80",
+       "fx|Dust26|4975|-2172|60"
+      ],
+      "inst_differ": 25
+     },
+     "new_new": {
+      "only_first": 0,
+      "only_second": 0,
+      "some": [],
+      "inst_differ": 0
+     },
+     "sliced": {
+      "only_first": 0,
+      "only_second": 9,
+      "some": [
+       "decal|WetPatch|-1715|1746|0|0.00|0.00|1.00|148|80",
+       "decal|WetPatch|-3670|1826|0|0.00|0.00|1.00|156|80",
+       "decal|WetPatch|2503|-1154|0|0.00|0.00|1.00|136|80",
+       "decal|WetPatch|271|-1856|-7|0.00|0.00|1.00|171|80"
+      ],
+      "inst_differ": 0
+     },
+     "lines": 2128,
+     "old_ms": 634.7,
+     "new_ms": 408.0,
+     "one_frame": {
+      "inst": 1540,
+      "ms": 333.5,
+      "frames": 1,
+      "longest_ms": 333.5,
+      "at": "wear",
+      "over_s": 0.39
+     },
+     "play": {
+      "inst": 1543,
+      "ms": 431.3,
+      "frames": 51,
+      "longest_ms": 25.2,
+      "at": "vendors",
+      "over_s": 2.92
+     }
+    },
+    "Graymourne": {
+     "settled": {
+      "waited_s": 6.3,
+      "cover": false,
+      "paused": false,
+      "unpaused_by_test": false,
+      "crowd": true,
+      "ways": 322
+     },
+     "runs": [
+      {
+       "call_ms": 1526.3,
+       "inst": 3535,
+       "streets_longest_ms": 353.7,
+       "streets_total_ms": 353.7,
+       "fast": 0,
+       "whole": true
+      },
+      {
+       "call_ms": 738.3,
+       "inst": 3536,
+       "streets_longest_ms": 54.8,
+       "streets_total_ms": 54.8,
+       "fast": 1,
+       "whole": true
+      },
+      {
+       "call_ms": 1586.4,
+       "inst": 3536,
+       "streets_longest_ms": 359.0,
+       "streets_total_ms": 359.0,
+       "fast": 0,
+       "whole": true
+      },
+      {
+       "call_ms": 799.9,
+       "inst": 3536,
+       "streets_longest_ms": 55.5,
+       "streets_total_ms": 55.5,
+       "fast": 1,
+       "whole": true
+      },
+      {
+       "call_ms": 586.7,
+       "inst": 3515,
+       "streets_longest_ms": 60.8,
+       "streets_total_ms": 429.2,
+       "fast": 0,
+       "whole": false
+      },
+      {
+       "call_ms": 464.2,
+       "inst": 3521,
+       "streets_longest_ms": 24.7,
+       "streets_total_ms": 74.2,
+       "fast": 1,
+       "whole": false
+      }
+     ],
+     "old_new": {
+      "only_first": 10,
+      "only_second": 11,
+      "some": [
+       "decal|Mud|9914162|-8836|0|0.00|0.00|1.00|148|80",
+       "hism|Town.Clutter26.V26HayPile|10",
+       "hism|Town.Clutter26.V26WeaponRack2|1",
+       "inst|VendHafts|Town.Clutter26.Barrel|9902210|868|0|-114|48|1|2|0.358|1.034|0.209|0.000|StallSurround|92|0",
+       "decal|Mud|9902210|872|0|0.00|0.00|1.00|172|80",
+       "fx|Dust26|9902210|872|60",
+       "hism|Town.Clutter26.V26HayPile|11",
+       "inst|VendHafts|Town.Clutter26.Barrel|9902222|675|0|72|49|1|2|0.811|1.014|0.104|0.000|StallSurround|94|0"
+      ],
+      "inst_differ": 5
+     },
+     "old_old": {
+      "only_first": 10,
+      "only_second": 11,
+      "some": [
+       "decal|Mud|9914162|-8836|0|0.00|0.00|1.00|148|80",
+       "hism|Town.Clutter26.V26HayPile|10",
+       "hism|Town.Clutter26.V26WeaponRack2|1",
+       "inst|VendHafts|Town.Clutter26.Barrel|9902210|868|0|-114|48|1|2|0.358|1.034|0.209|0.000|StallSurround|92|0",
+       "decal|Mud|9902210|872|0|0.00|0.00|1.00|172|80",
+       "fx|Dust26|9902210|872|60",
+       "hism|Town.Clutter26.V26HayPile|11",
+       "inst|VendHafts|Town.Clutter26.Barrel|9902222|675|0|72|49|1|2|0.811|1.014|0.104|0.000|StallSurround|94|0"
+      ],
+      "inst_differ": 5
+     },
+     "new_new": {
+      "only_first": 0,
+      "only_second": 0,
+      "some": [],
+      "inst_differ": 0
+     },
+     "sliced": {
+      "only_first": 20,
+      "only_second": 26,
+      "some": [
+       "decal|WetPlanks|9921151|14512|0|0.00|0.00|1.00|145|80",
+       "decal|WetPlanks|9923150|6072|6|0.00|0.00|1.00|248|80",
+       "decal|WetPlanks|9923338|6049|0|0.00|0.00|1.00|234|80",
+       "decal|WetPlanks|9924350|13128|6|0.00|0.00|1.00|237|80",
+       "decal|WaterStain|9894132|4383|102|-0.82|0.57|0.00|204|60",
+       "decal|WetPatch|9902729|4985|0|0.00|0.00|1.00|99|80",
+       "decal|WetPatch|9905142|4301|0|0.00|0.00|1.00|96|80",
+       "decal|WetPatch|9905151|4224|0|0.00|0.00|1.00|129|80"
+      ],
+      "inst_differ": 12
+     },
+     "lines": 4340,
+     "old_ms": 1526.3,
+     "new_ms": 799.9,
+     "one_frame": {
+      "inst": 3521,
+      "ms": 448.7,
+      "frames": 1,
+      "longest_ms": 448.7,
+      "at": "wear",
+      "over_s": 0.48
+     },
+     "play": {
+      "inst": 3524,
+      "ms": 541.8,
+      "frames": 66,
+      "longest_ms": 28.5,
+      "at": "docksolid27",
+      "over_s": 3.52
+     }
+    },
+    "Ashenreach": {
+     "settled": {
+      "waited_s": 3.9,
+      "cover": false,
+      "paused": false,
+      "unpaused_by_test": false,
+      "crowd": true,
+      "ways": 162
+     },
+     "runs": [
+      {
+       "call_ms": 632.2,
+       "inst": 1685,
+       "streets_longest_ms": 257.2,
+       "streets_total_ms": 257.2,
+       "fast": 0,
+       "whole": true
+      },
+      {
+       "call_ms": 367.8,
+       "inst": 1685,
+       "streets_longest_ms": 54.4,
+       "streets_total_ms": 54.4,
+       "fast": 1,
+       "whole": true
+      },
+      {
+       "call_ms": 595.4,
+       "inst": 1685,
+       "streets_longest_ms": 248.2,
+       "streets_total_ms": 248.2,
+       "fast": 0,
+       "whole": true
+      },
+      {
+       "call_ms": 339.5,
+       "inst": 1685,
+       "streets_longest_ms": 46.1,
+       "streets_total_ms": 46.1,
+       "fast": 1,
+       "whole": true
+      },
+      {
+       "call_ms": 350.5,
+       "inst": 1664,
+       "streets_longest_ms": 48.6,
+       "streets_total_ms": 334.6,
+       "fast": 0,
+       "whole": false
+      },
+      {
+       "call_ms": 298.5,
+       "inst": 1665,
+       "streets_longest_ms": 20.6,
+       "streets_total_ms": 69.3,
+       "fast": 1,
+       "whole": false
+      }
+     ],
+     "old_new": {
+      "only_first": 0,
+      "only_second": 0,
+      "some": [],
+      "inst_differ": 0
+     },
+     "old_old": {
+      "only_first": 0,
+      "only_second": 0,
+      "some": [],
+      "inst_differ": 0
+     },
+     "new_new": {
+      "only_first": 0,
+      "only_second": 0,
+      "some": [],
+      "inst_differ": 0
+     },
+     "sliced": {
+      "only_first": 28,
+      "only_second": 38,
+      "some": [
+       "hism|Town.Clutter26.Barrel|73",
+       "hism|Town.Clutter26.LogA|15",
+       "hism|Town.Clutter26.LogC|45",
+       "hism|Town.Clutter26.StBarrelA|13",
+       "decal|WetPatch|3495451|1659|0|0.00|0.00|1.00|128|80",
+       "decal|WetPatch|3495456|1649|0|0.00|0.00|1.00|166|80",
+       "decal|WetPatch|3495459|1685|1|0.00|0.00|1.00|111|80",
+       "decal|WetPatch|3495492|1626|0|0.00|0.00|1.00|143|80"
+      ],
+      "inst_differ": 21
+     },
+     "lines": 2282,
+     "old_ms": 595.4,
+     "new_ms": 367.8,
+     "one_frame": {
+      "inst": 1665,
+      "ms": 291.5,
+      "frames": 1,
+      "longest_ms": 291.5,
+      "at": "wear",
+      "over_s": 0.34
+     },
+     "play": {
+      "inst": 1673,
+      "ms": 474.4,
+      "frames": 57,
+      "longest_ms": 25.0,
+      "at": "vendors",
+      "over_s": 2.83
+     }
+    }
+   },
+   "failed": []
+  }
+ ],
+ "windows_hidden": "claude_ue5 - Unreal Editor, Message Log",
+ "square_dyn_res_found": 1,
+ "shots": [
+  "bs_p31d_npcrt31_on.png",
+  "bs_p31d_npcrt31_off.png",
+  "bs_p31d_npcrt31_night_on.png",
+  "bs_p31d_npcrt31_night_off.png"
+ ],
+ "error": null,
+ "saves_put_back": 1,
+ "windows_shown_again": 2
+}

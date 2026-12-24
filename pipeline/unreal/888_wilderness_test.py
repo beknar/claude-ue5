@@ -17106,6 +17106,57 @@ def step_waterfx29():
 STEPS.update({"marsh29": step_marsh29, "waterfx29": step_waterfx29})
 
 
+def step_splash31():
+    """2026-12-23, rd.WaterFxEnd31 (RD/RDList29j.cpp): a splash of Nature Water FX loops, and nothing told it to end (5 ms of the GPU's frame where
+    she stood still in the wetlands): dropped into a marsh pool, she stands still; her splash plays, then ends within a few seconds of the rule's
+    1.5; with 0 it still plays 12 s later (as before). Then rain on the pool: the live rings' count after 14 s, each way"""
+    g = G["gen"]; res = {}; ok = False; quiet(True); hour0 = g.get_town_hour(); conds = {}
+    def live(word):
+        n = 0
+        for c in unreal.ObjectIterator(unreal.NiagaraComponent):
+            try:
+                if c.get_world() == G["w"] and c.is_active() and c.get_asset() and word in str(c.get_asset().get_name()): n += 1
+            except Exception: pass
+        return n
+    try:
+        yield from wait_ready(90)
+        q27_cvar("rd.Weather", "fair"); q27_cvar("rd.WaterFx29", 1); g.set_town_hour(12.0)
+        pt, f = yield from w29_marsh_point(res)
+        if not f: raise RuntimeError("no marsh pool found")
+        px, py, facez, sx, sy = float(f[1]), float(f[2]), float(f[5]), float(f[6]), float(f[7])
+        for name, end in (("on", 1.5), ("off", 0.0)):
+            rc = res[name] = {}; q27_cvar("rd.WaterFxEnd31", end)
+            yield from l28_put((sx, sy)); yield from rwait(3.0)
+            rc["before"] = live("NS_Impact")
+            half, _ = w29_half()
+            put(V(px * 100.0, py * 100.0, 0.0), z=facez + 100.0 + half)
+            most = 0; t0 = time.time()
+            while time.time() - t0 < 2.0: most = max(most, live("NS_Impact")); yield from rwait(0.2)
+            rc["at_first"] = most
+            yield from rwait(10.0)
+            rc["after_12s"] = live("NS_Impact")
+            q27_cvar("rd.Weather", "rain"); yield from rwait(14.0)
+            rc["rain_rings"] = live("NS_Impact_Small"); rc["rain"] = str(g.get_sky_state()) if hasattr(g, "get_sky_state") else None
+            q27_cvar("rd.Weather", "fair"); yield from rwait(8.0)
+            rc["rings_after_rain"] = live("NS_Impact_Small")
+        a, b = res["on"], res["off"]
+        conds = {"splashed": a["at_first"] > a["before"], "ends": a["after_12s"] == 0, "looped_before": b["after_12s"] > 0, "rain_falls": a["rain_rings"] > 0,
+                 "rain_fewer": a["rain_rings"] <= b["rain_rings"], "rain_ends": a["rings_after_rain"] == 0}
+        res["failed"] = [k for k, v in conds.items() if not v]; ok = not res["failed"]
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        try: q27_cvar("rd.WaterFxEnd31", 1.5); q27_cvar("rd.Weather", "auto"); g.set_town_hour(hour0)
+        except Exception: pass
+        quiet(False)
+    res.setdefault("failed", [])
+    step_result("splash31", ok and "error" not in res, **res)
+
+
+STEPS.update({"splash31": step_splash31})
+
+
 # ======================================================================================== the list of 2026-12-17, PR 14: damage types
 def t29_from():
     """the log's place now (its bytes): the lines after it are read by t29_lines"""

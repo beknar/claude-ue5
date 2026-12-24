@@ -22,6 +22,12 @@ class UFXSystemAsset;
 class UNiagaraComponent;
 class UPointLightComponent;
 
+/** an effect fired once and forgotten is told to end after Life seconds (its last particles live out, 4 s at most: a shield's never go; it destroys itself): many of the
+ *  packs' hits, muzzles and bursts never complete on their own and went on ticking where they fell for the rest of the level
+ *  (2026-12-23; rd.FxEnd31: the least life, 0: never ended, as before) */
+CLAUDE_UE5_API void RDFxEnd31(UFXSystemComponent* C, float Life = 0.f);
+/** the effects told to end so far (the tests') */
+CLAUDE_UE5_API int32 RDFxEnded31();
 /** an effect at a place or on a component (a Niagara system or a Cascade one); bUserScale: the magic packs' User.Scale.
  *  The castle's effects (traps, the torch, piles, pads); a spell's go through URDCombatComponent::SpawnSpellFx (its colours). */
 CLAUDE_UE5_API UFXSystemComponent* RDMSpawnFx(UObject* Ctx, UFXSystemAsset* Asset, const FVector& At, const FRotator& Rot, float Scale, USceneComponent* AttachTo, bool bUserScale, bool bAutoDestroy);

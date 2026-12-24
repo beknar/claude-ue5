@@ -2066,6 +2066,8 @@ public:
 	UPROPERTY(Transient) TObjectPtr<class UExponentialHeightFogComponent> DayFog;
 	UPROPERTY(Transient) TObjectPtr<class APostProcessVolume> DayPost;
 	float DaySunLux = 7.5f, DaySkyLight = 1.f, DayBias = 0.f, DayApplyT = 0.f;
+	/** the level's own share of the sun's light that Lumen bounces and the fog scatters (rd.SunLow31, RDTownDay.cpp), and the share last put on the surfaces */
+	float DaySunIndirect31 = 1.f, DaySunScatter31 = 1.f, DaySunSurface31 = 1.f;
 	bool bDayBaseRead = false;
 	UPROPERTY(Transient) TObjectPtr<class UDirectionalLightComponent> DayMoonKept;
 	FLinearColor DaySunColor = FLinearColor::White, DayFogLight = FLinearColor::White;
@@ -7511,7 +7513,7 @@ private:
 	TArray<uint64> WaterFxKey29;
 	TArray<FName> WaterFxKind29;
 	TMap<FName, int32> WaterFxMade29, WaterFxCand29;
-	struct FRDSplash29 { FName Who; FVector At = FVector::ZeroVector; float T = 0.f; };
+	struct FRDSplash29 { FName Who; FVector At = FVector::ZeroVector; float T = 0.f; TWeakObjectPtr<class UNiagaraComponent> C; bool bLet = false; };          // (C, bLet: rd.WaterFxEnd31)
 	TArray<FRDSplash29> WaterSplashes29;
 	TSet<TWeakObjectPtr<class ARDMonster>> MonstersWet29;
 	float WaterFxClock29 = 0.f;
@@ -7520,7 +7522,7 @@ private:
 	/** the review of PR #283: the rain's impacts spawned from Niagara's pool (where each was put, for the test's lines), the share of one
 	 *  carried to the next look, the last look's time, their draws' count; the marshes' flip waiting (-1 none) and the pools as the world
 	 *  was made (-1 no world) */
-	struct FRDRain29 { TWeakObjectPtr<class UNiagaraComponent> C; FVector At = FVector::ZeroVector; float T = 0.f; };
+	struct FRDRain29 { TWeakObjectPtr<class UNiagaraComponent> C; FVector At = FVector::ZeroVector; float T = 0.f; bool bLet = false; };
 	TArray<FRDRain29> WaterRainLive29;
 	float WaterRainCarry29 = 0.f, WaterRainT29 = -1.f;
 	uint32 WaterRainSeq29 = 0;

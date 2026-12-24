@@ -221,8 +221,11 @@ class ARDClutter26;
 struct CLAUDE_UE5_API FRDClutterLayer26
 {
 	typedef void (*FFn)(ARDClutter26& C);
-	const TCHAR* Name; int32 Order; FFn Fn;
-	FRDClutterLayer26(const TCHAR* InName, int32 InOrder, FFn InFn);
+	/** (2026-12-23) a layer that can stop: laid on from where it was until Deadline (FPlatformTime::Seconds); bFirst begins it; true when it is
+	 *  laid to the end. A layer without one is laid by Fn in one frame */
+	typedef bool (*FStepFn)(ARDClutter26& C, double Deadline, bool bFirst);
+	const TCHAR* Name; int32 Order; FFn Fn; FStepFn StepFn;
+	FRDClutterLayer26(const TCHAR* InName, int32 InOrder, FFn InFn, FStepFn InStep = nullptr);
 	static TArray<FRDClutterLayer26*>& All();
 };
 
@@ -242,8 +245,22 @@ public:
 	void Init(ARDDungeonGenerator* InGen, ARDSection* InSection, uint32 InSeed);
 	/** a frame, stepped by the generator's town tick: the PCG queue, the effects' and decals' distances */
 	void Step(float Dt);
-	/** every registered layer in order, and PR 5's sample while rd.ClutterSample26 */
+	/** every registered layer in order, and PR 5's sample while rd.ClutterSample26: the whole of it now */
 	void Build();
+	/** (2026-12-23) the same begun, and laid on a slice a frame (Step) until rd.ClutterSliceMs31 is spent; FinishBuild31 lays what is left now */
+	void StartBuild31();
+	bool StepBuild31(double Deadline);
+	void FinishBuild31();
+	int32 KeyNow31() const;
+	struct FBuild31
+	{
+		bool bOn = false; int32 Stage = 0, NextPoint = 0, Layer = 0, Frames = 0; bool bLayerFirst = true;
+		TArray<FRDClutterPoint26> Own; TArray<FRDClutterLayer26*> Ls;
+		double GatherMs = 0.0, ZonesMs = 0.0, LayerMs = 0.0, Ms = 0.0, Longest = 0.0, Started = 0.0; FString LayersMs, LongestAt;
+	};
+	FBuild31 Bld31;
+	/** the last build's milliseconds, its frames and the longest of them (Lines' "build31|") */
+	FString BuildLine31;
 	/** everything laid taken away (its footprints out of the town's, the ground's paint undone) */
 	void ClearAll();
 
@@ -300,6 +317,12 @@ public:
 	// ---- what was laid
 	UPROPERTY() TMap<FName, TObjectPtr<UHierarchicalInstancedStaticMeshComponent>> Hisms;
 	TArray<FRDClutterLaid26> Laid;
+	/** (2026-12-23, rd.ClutterFast31) what LayKind asks of Laid, kept as records are added instead of read again at every call: the records with
+	 *  a radius by 4 m cells, and how many of each kind (a pile's own record not counted); how many records are read into them */
+	TMap<FIntPoint, TArray<int32>> LaidCells31;
+	TMap<FName, int32> LaidKinds31;
+	int32 LaidRead31 = 0;
+	void ReadLaid31();
 	struct FDecal { FName Name; TWeakObjectPtr<UDecalComponent> C; FVector At = FVector::ZeroVector; FVector Normal = FVector::UpVector; float Size = 0.f, Depth = 0.f; bool bShown = false; };
 	TArray<FDecal> Decals;
 	struct FFx { FName Name; FName Effect; FVector At = FVector::ZeroVector; TWeakObjectPtr<USceneComponent> Attach; TWeakObjectPtr<UNiagaraComponent> C; float Scale = 1.f; uint8 When = 0; bool bActive = false; };
@@ -327,7 +350,7 @@ public:
 	void PcgPoints(TArray<FRDClutterPoint26>& Out, TArray<float>& Density, FName& OutKind) const;
 	/** the spawn node's points (after PCG's filters): laid through LayKind */
 	int32 PcgLay(FName Kind, const TArray<FRDClutterLayIn26>& In);
-	bool IsBusy() const { return PcgQueue.Num() > 0; }
+	bool IsBusy() const { return Bld31.bOn || PcgQueue.Num() > 0; }
 	/** the kind of the job PCG runs now (NAME_None none) */
 	FName PcgKindNow() const { return PcgQueue.Num() > 0 ? PcgQueue[0].Kind : NAME_None; }
 

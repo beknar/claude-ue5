@@ -8666,3 +8666,38 @@ The 24 the user saw is within what one package reads from one game to another (B
 **The long game.** `docs/square_fps.md` had seen a game slow the GPU (9 fps four hours in at 98 W, against 26 fresh at 159 W). An hour's game of every city and biome on list 29's package (2026-12-20, 14:53 to 15:52, `perf_L30_long_3840x2160.txt`) with nvidia-smi every 2 s did not slow: the squares read 28.9 to 34.9 at noon in the order they came (Brokenspire 34.9 first, Heaven 33.7 sixth), the busy samples drew 159 to 166 W in every tenth of the hour (peak 170, throttled by the power cap alone), the SM clock 1.9 GHz, the video memory 9.6 to 11.5 of 12 GB with no climb, and no sample run of 10 s was 90 % busy under 70 % of the peak power. The slow spells are NOT REPRODUCED; `perf_mistward.ps1 -GpuLog` now logs the GPU beside any run, so the next one says whether it was memory, clocks or power.
 
 **Fixes:** none. No switch, hour or list was shown to cost in a fresh game. The squares' frame rate the user saw is the game's state (a long or slowed game), not a list's change.
+
+## The TODO's performance work (4K, DLSS Ultra Performance; 2026-12-23)
+
+The performance entries of [TODO.md](../TODO.md) worked through. Every run is a Development package at 3840 x 2160 on the RTX 3060 (`perf_mistward.ps1 -Upscaler 5 -SquareDynRes 0 -Cvars ...`), old and new behaviour by switch in the same package, games one after another in the order old, new, old, new; the raw lines are in `claude_ue5/SourceArt/perf16/perf_P31_*_3840x2160.txt`. A Development package is a little slower than a Shipping one: read the differences.
+
+**The squares at noon** (`rd.NpcRT31`: people more than 12 m away left out of the ray tracing scene; the two games each way):
+
+| Square | Old | New | Change |
+|---|---|---|---|
+| Ashenreach | 27.6 / 28.1 | 31.6 / 31.4 | +13 % |
+| Graymourne | 29.3 / 31.0 | 32.9 / 32.8 | +9 % |
+| Kethrys Spire | 27.9 / 26.0 | 31.5 / 29.5 | +13 % |
+
+The GPU's frame is 2.3 to 2.6 ms shorter, the game thread's 3 ms, the render thread's 3 to 4.5 ms.
+
+**The squares at 18:00** (`rd.SunLow31`: the sun lets go of the ground as it sinks and casts no shadow at the horizon) **and the wetlands at noon** (`rd.WaterFxEnd31`: a splash told to end):
+
+| Place | Old | New | Change | GPU ms, old | GPU ms, new | What went |
+|---|---|---|---|---|---|---|
+| Brokenspire's square, 18:00 | 28.3 / 28.0 | 35.3 / 36.0 | +27 % | 33.4 / 33.1 | 26.2 / 26.2 | the shadows 7.3 ms to 0.03 |
+| Kethrys Spire's square, 18:00 | 25.8 / 26.0 | 28.9 / 30.5 | +15 % | 35.9 / 35.7 | 29.5 / 28.7 | the shadows 8.9 ms to 0.06 |
+| Wetlands, noon | 33.5 / 31.9 | 39.1 / 39.1 | +20 % | 28.6 / 30.1 | 24.4 / 24.4 | the translucency 4.4 ms to 0.2 |
+
+The wetlands' gain is the splash she makes as she is put down in the water: ground she has not splashed in was never that slow.
+
+**The hitches:**
+
+- **The light's quality changed at a city's gate** (`rd.QualityQuiet31`): the call on the game thread took 104 to 186 ms and takes 0.4 to 0.8. The walk through a gate itself was not filmed in the package; the change was read as she left a city for the wetlands, among the frames of the journey.
+- **A city's clutter laid as it comes** (`rd.ClutterFast31`, `rd.ClutterSliceMs31`): its longest frame's share went from 2043 to 55 ms in Graymourne, 621 to 59 in Brokenspire, 417 to 39 in Ashenreach, 419 to 41 in Kethrys Spire (29 to 56 ms in the four games above).
+
+**Measured and found to cost nothing that shows:** Heaven's textured gondolas (35.4 / 34.6 with, 34.5 / 34.8 without), the thatch's far light (35.9 / 34.2 with, 34.1 / 35.1 without at noon), the marshes' wet ground (35.6 with and without). Two wild villages with TSR: 26.5 and 29.1 in Immersive Interiors, 28.9 and 30.2 in Closed Structures.
+
+**What is left at 18:00:** the clouds, about 3 ms of the frame (without them 29.9 against 26.5 in Brokenspire, 28.7 against 25.5 in Kethrys Spire, one game each).
+
+**A correction to the sections above:** until this day `perf_mistward.ps1`'s `-PlacesFrom` was overwritten by the first run's places for every place that run had (PowerShell's variables ignore case, and the script's own `$placesFrom` was the parameter). The runs of the lists of 2026-12-17 and 2026-12-19 that say they stood at list 28's places stood at that first run's instead, both sides of each comparison alike.

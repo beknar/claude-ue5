@@ -48,6 +48,12 @@ static TAutoConsoleVariable<FString> CVarRDQualityBiomes27(TEXT("rd.QualityBiome
 static TAutoConsoleVariable<int32> CVarRDQualitySpread27(TEXT("rd.QualitySpread27"), 1,
 	TEXT("The list of 2026-12-11 (PR 1): 0 = the three groups changed together; n = one group at a time (the shadows, the reflections, then the global illumination), n frames apart (1, the default: one a frame), each change recorded by itself (all together while the loading cover is up)"));
 
+// (TODO.md's performance work of 2026-12-23: the global illumination group's call took 130 to 225 ms of the game thread at every city's gate.
+// Its section writes r.Lumen.DiffuseIndirect.Allow and r.MeshCardRepresentation.SkeletalMesh, whose callbacks make every component's render
+// state again, and the engine calls them on every write, also of the value already held, as both are at Epic and at High)
+static TAutoConsoleVariable<int32> CVarRDQualityQuiet31(TEXT("rd.QualityQuiet31"), 1,
+	TEXT("rd.Quality27's change without the engine's needless rebuild of every render state: 1 = the two Lumen variables that rebuild it do so only when their value changed; 0 = on every change, as before"));
+
 int32 RDQuality27Mode() { return FMath::Clamp(CVarRDQuality27.GetValueOnGameThread(), 0, 2); }
 
 namespace
@@ -131,9 +137,38 @@ namespace
 		S.LastChange = C.T; S.LastChangeFrame = GFrameCounter;
 	}
 
+	/** the variables whose callback makes the render states again, held quiet while a group is set: each one's callback is put back at the end,
+	 *  and called once then if its value did change (rd.QualityQuiet31) */
+	struct FRDQ31Quiet
+	{
+		struct FHeld { IConsoleVariable* Var = nullptr; FString Was; FConsoleVariableMulticastDelegate Call; };
+		TArray<FHeld> Held;
+		FRDQ31Quiet()
+		{
+			if (CVarRDQualityQuiet31.GetValueOnGameThread() == 0) return;
+			for (const TCHAR* Name : { TEXT("r.Lumen.DiffuseIndirect.Allow"), TEXT("r.MeshCardRepresentation.SkeletalMesh") })
+			{
+				IConsoleVariable* V = IConsoleManager::Get().FindConsoleVariable(Name);
+				if (!V) continue;
+				FHeld& H = Held.AddDefaulted_GetRef();
+				H.Var = V; H.Was = V->GetString(); H.Call = V->OnChangedDelegate();
+				V->OnChangedDelegate().Clear();
+			}
+		}
+		~FRDQ31Quiet()
+		{
+			for (FHeld& H : Held)
+			{
+				H.Var->OnChangedDelegate() = H.Call;
+				if (H.Var->GetString() != H.Was) H.Call.Broadcast(H.Var);
+			}
+		}
+	};
+
 	/** set the groups to Q through the engine; a group that did not take (a higher priority holds its variable) set at that priority */
 	void RDQ27Apply(const Scalability::FQualityLevels& Want)
 	{
+		FRDQ31Quiet Quiet;
 		Scalability::SetQualityLevels(Want);
 		Scalability::FQualityLevels Got = Scalability::GetQualityLevels();
 		for (int32 I = 0; I < RDQ27Groups; ++I)

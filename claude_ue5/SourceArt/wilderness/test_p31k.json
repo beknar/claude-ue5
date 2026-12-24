@@ -1,0 +1,259 @@
+{
+ "tag": "p31k",
+ "plan": [
+  "horse15",
+  "splash31"
+ ],
+ "level": "brokenspire",
+ "steps": [
+  {
+   "step": "horse15",
+   "ok": false,
+   "def": {
+    "pack": true,
+    "mesh": "SK_HorseRealistic",
+    "saddle": true,
+    "anim": "RDHorseAnimInstance",
+    "top_walk": 208.0,
+    "top_run": 1200.0,
+    "walk_clip": 173.39999389648438,
+    "run_clip": 714.7999877929688,
+    "gallop_edge": 360.0
+   },
+   "mount_prompt": "ride your horse",
+   "mount": {
+    "phases": [
+     "mounting"
+    ],
+    "riders": [
+     "mountl"
+    ],
+    "foot_over_ground_cm_at_start": 50.0,
+    "pelvis_rise_cm": [
+     139.4,
+     181.5
+    ],
+    "after": {
+     "phase": "mounting",
+     "speed": 0.0,
+     "yaw": 0.0,
+     "clip": "idle",
+     "rate": 1.0,
+     "loops": 0.0,
+     "pitch": -1.4,
+     "swim": 0.0,
+     "air": 0.0,
+     "rear": 0.0,
+     "jumps": 0.0,
+     "rears": 0.0,
+     "hits": 0.0,
+     "stops": 0.0,
+     "swims": 0.0,
+     "falls": 0.0,
+     "dust": 0.0,
+     "surface": "",
+     "seat_err": -1.0,
+     "hand_l": -1.0,
+     "hand_r": -1.0,
+     "back": 0.0,
+     "mounts": 1.0,
+     "dismounts": 0.0,
+     "blocked": 0.0,
+     "grass": 0.0,
+     "dirt": 0.0,
+     "hard": 0.0,
+     "lift": 0.0
+    }
+   },
+   "seated": {
+    "seat_err_cm": 3.3,
+    "hands_off_reins_cm": [
+     17.7,
+     15.6
+    ],
+    "rider": "idle",
+    "clip": "idle"
+   },
+   "attack_rears_not_strikes": true,
+   "walk": {
+    "speed_end": 206,
+    "clip": "walk",
+    "rate": 1.19,
+    "rider": "walk",
+    "pairs": 302,
+    "slide_median_cm_s": 3,
+    "speed_cm_s": 206,
+    "slide_share": 0.016
+   },
+   "gallop_rise": {
+    "t_600": 1.22,
+    "t_1000": 2.49,
+    "t_1150": null,
+    "speed_end": 0,
+    "clips": [
+     "idle",
+     "run",
+     "walk"
+    ],
+    "rate_end": 1.0
+   },
+   "gallop": {
+    "clip": "idle",
+    "rate": 1.0,
+    "rider": "idle",
+    "pairs": 584,
+    "slide_median_cm_s": 0,
+    "speed_cm_s": 0,
+    "slide_share": 0.136
+   },
+   "turn_gallop": {
+    "deg_s": 149.3,
+    "speed": 325
+   },
+   "stop": {
+    "stops": 0.0,
+    "clips": [
+     "idle",
+     "walk"
+    ],
+    "t_under_100": 0.56,
+    "dust": 9.0
+   },
+   "turn_walk": {
+    "deg_s": 145.4,
+    "speed": 206
+   },
+   "back": {
+    "speed_end": -92,
+    "clip": "back",
+    "backing": 1.0,
+    "yaw_kept": 0.0
+   },
+   "jump": {
+    "jumps": 1.0,
+    "rise_cm": 103,
+    "clips": [
+     "jump",
+     "jumploop",
+     "land",
+     "run"
+    ],
+    "riders": [
+     "jump",
+     "jumploop",
+     "land",
+     "run"
+    ]
+   },
+   "rear": {
+    "rears": 1.0,
+    "clips": [
+     "rear"
+    ],
+    "head_over_pelvis_cm_min": 38.6
+   },
+   "hit": {
+    "hits": 1.0,
+    "clips": [
+     "hit",
+     "idle"
+    ]
+   },
+   "hooves": {
+    "falls": 70.0,
+    "grass": 70.0,
+    "dirt": 0.0,
+    "hard": 0.0,
+    "dust": 14.0
+   },
+   "dismount": {
+    "phases": [
+     "dismounting",
+     "none"
+    ],
+    "mounted_after": false,
+    "beside_cm": 96,
+    "feet_over_horse_ground_cm": -7.0
+   },
+   "swim": {
+    "shore_m": 245,
+    "swims": 1.0,
+    "deepest_cm": 8883,
+    "rode_m": 78,
+    "frames_swimming": 32,
+    "clips": [
+     "swim"
+    ],
+    "speed_max": 1110,
+    "lift_cm": 155,
+    "pelvis_over_horse_cm": 307
+   },
+   "sounds": {
+    "Horse.Hoof.Grass": 144,
+    "Horse.Hoof.Dirt": 0,
+    "Horse.Hoof.Hard": 0,
+    "Horse.Mount": 2,
+    "Horse.Dismount": 1,
+    "Horse.Jump": 1,
+    "Horse.Neigh": 1,
+    "Horse.Snort": 1,
+    "Horse.Hit": 1,
+    "Horse.Swim": 1
+   },
+   "checks": {
+    "pack_horse": true,
+    "mount_clip": false,
+    "seat": true,
+    "walk": true,
+    "momentum": false,
+    "gallop": false,
+    "turns": false,
+    "stop": false,
+    "back": true,
+    "jump": true,
+    "rear": true,
+    "hit": true,
+    "hooves": true,
+    "sounds": true,
+    "dismount": true,
+    "swim": true
+   }
+  },
+  {
+   "step": "splash31",
+   "ok": true,
+   "goto": "ok|marshes|21556|9460|23.54|1",
+   "on": {
+    "before": 0,
+    "at_first": 1,
+    "after_12s": 0,
+    "rain_rings": 65,
+    "rain": "rain|0.89|0.60|0.47|0.35|0|2|526|1|0.000|0.000|1000000|1|0|0|187346|0.000|1.000|0.000|0.4200|0.4500|0.5000|0.05164|250.0|0.000",
+    "rings_after_rain": 0
+   },
+   "off": {
+    "before": 0,
+    "at_first": 1,
+    "after_12s": 1,
+    "rain_rings": 334,
+    "rain": "rain|0.71|0.38|0.30|0.35|0|4|526|1|0.000|0.000|1000000|1|0|0|259532|0.000|1.000|0.000|0.4200|0.4500|0.5000|0.04912|250.0|0.000",
+    "rings_after_rain": 334
+   },
+   "failed": []
+  }
+ ],
+ "windows_hidden": "claude_ue5 - Unreal Editor, Message Log",
+ "square_dyn_res_found": 1,
+ "shots": [
+  "wd_p31k_horse15_mount.png",
+  "wd_p31k_horse15_seated.png",
+  "wd_p31k_horse15_gallop.png",
+  "wd_p31k_horse15_jump.png",
+  "wd_p31k_horse15_rear.png",
+  "wd_p31k_horse15_dismount.png",
+  "wd_p31k_horse15_swim.png"
+ ],
+ "error": null,
+ "saves_put_back": 1,
+ "windows_shown_again": 2
+}

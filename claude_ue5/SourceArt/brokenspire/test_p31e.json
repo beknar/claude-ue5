@@ -1,0 +1,233 @@
+{
+ "tag": "p31e",
+ "plan": [
+  "sun31"
+ ],
+ "level": "brokenspire",
+ "steps": [
+  {
+   "step": "sun31",
+   "ok": true,
+   "hours": {
+    "12.0": {
+     "off": {
+      "cast": true,
+      "diffuse": 1.0,
+      "specular": 1.0,
+      "lux": 7.491,
+      "elev": 62.0,
+      "walls": true,
+      "sun": true
+     },
+     "on": {
+      "cast": true,
+      "diffuse": 1.0,
+      "specular": 1.0,
+      "lux": 7.491,
+      "elev": 62.0,
+      "walls": true,
+      "sun": true
+     }
+    },
+    "17.6": {
+     "off": {
+      "cast": true,
+      "diffuse": 1.0,
+      "specular": 1.0,
+      "lux": 4.682,
+      "elev": 6.48,
+      "walls": true,
+      "sun": true
+     },
+     "on": {
+      "cast": true,
+      "diffuse": 1.0,
+      "specular": 1.0,
+      "lux": 4.682,
+      "elev": 6.48,
+      "walls": true,
+      "sun": true
+     }
+    },
+    "17.8": {
+     "off": {
+      "cast": true,
+      "diffuse": 1.0,
+      "specular": 1.0,
+      "lux": 4.137,
+      "elev": 3.24,
+      "walls": true,
+      "sun": true
+     },
+     "on": {
+      "cast": true,
+      "diffuse": 1.0,
+      "specular": 1.0,
+      "lux": 4.137,
+      "elev": 3.24,
+      "walls": true,
+      "sun": true
+     }
+    },
+    "17.9": {
+     "off": {
+      "cast": true,
+      "diffuse": 1.0,
+      "specular": 1.0,
+      "lux": 3.047,
+      "elev": 1.62,
+      "walls": true,
+      "sun": true
+     },
+     "on": {
+      "cast": true,
+      "diffuse": 0.424,
+      "specular": 0.424,
+      "lux": 3.047,
+      "elev": 1.62,
+      "walls": true,
+      "sun": true
+     }
+    },
+    "18.0": {
+     "off": {
+      "cast": true,
+      "diffuse": 1.0,
+      "specular": 1.0,
+      "lux": 1.622,
+      "elev": -0.0,
+      "walls": true,
+      "sun": true
+     },
+     "on": {
+      "cast": false,
+      "diffuse": 0.0,
+      "specular": 0.0,
+      "lux": 1.622,
+      "elev": -0.0,
+      "walls": true,
+      "sun": true
+     }
+    },
+    "6.0": {
+     "off": {
+      "cast": true,
+      "diffuse": 1.0,
+      "specular": 1.0,
+      "lux": 1.622,
+      "elev": 0.0,
+      "walls": true
+     },
+     "on": {
+      "cast": false,
+      "diffuse": 0.0,
+      "specular": 0.0,
+      "lux": 1.622,
+      "elev": 0.0,
+      "walls": true
+     }
+    },
+    "6.25": {
+     "off": {
+      "cast": true,
+      "diffuse": 1.0,
+      "specular": 1.0,
+      "lux": 4.358,
+      "elev": 4.05,
+      "walls": true
+     },
+     "on": {
+      "cast": true,
+      "diffuse": 1.0,
+      "specular": 1.0,
+      "lux": 4.358,
+      "elev": 4.05,
+      "walls": true
+     }
+    }
+   },
+   "wilds": {
+    "17.9": {
+     "off": {
+      "cast": true,
+      "diffuse": 1.0,
+      "specular": 1.0,
+      "lux": 3.047,
+      "elev": 1.62,
+      "walls": true,
+      "sun": true
+     },
+     "on": {
+      "cast": true,
+      "diffuse": 0.424,
+      "specular": 0.424,
+      "lux": 3.047,
+      "elev": 1.62,
+      "walls": true,
+      "sun": true
+     }
+    },
+    "18.0": {
+     "off": {
+      "cast": true,
+      "diffuse": 1.0,
+      "specular": 1.0,
+      "lux": 1.622,
+      "elev": -0.0,
+      "walls": true,
+      "sun": true
+     },
+     "on": {
+      "cast": false,
+      "diffuse": 0.0,
+      "specular": 0.0,
+      "lux": 1.622,
+      "elev": -0.0,
+      "walls": true,
+      "sun": true
+     }
+    }
+   },
+   "failed": []
+  }
+ ],
+ "windows_hidden": "claude_ue5 - Unreal Editor, Message Log",
+ "square_dyn_res_found": 1,
+ "shots": [
+  "bs_p31e_sun31_sq_120_walls_off.png",
+  "bs_p31e_sun31_sq_120_sun_off.png",
+  "bs_p31e_sun31_sq_120_walls_on.png",
+  "bs_p31e_sun31_sq_120_sun_on.png",
+  "bs_p31e_sun31_sq_176_walls_off.png",
+  "bs_p31e_sun31_sq_176_sun_off.png",
+  "bs_p31e_sun31_sq_176_walls_on.png",
+  "bs_p31e_sun31_sq_176_sun_on.png",
+  "bs_p31e_sun31_sq_178_walls_off.png",
+  "bs_p31e_sun31_sq_178_sun_off.png",
+  "bs_p31e_sun31_sq_178_walls_on.png",
+  "bs_p31e_sun31_sq_178_sun_on.png",
+  "bs_p31e_sun31_sq_179_walls_off.png",
+  "bs_p31e_sun31_sq_179_sun_off.png",
+  "bs_p31e_sun31_sq_179_walls_on.png",
+  "bs_p31e_sun31_sq_179_sun_on.png",
+  "bs_p31e_sun31_sq_180_walls_off.png",
+  "bs_p31e_sun31_sq_180_sun_off.png",
+  "bs_p31e_sun31_sq_180_walls_on.png",
+  "bs_p31e_sun31_sq_180_sun_on.png",
+  "bs_p31e_sun31_sq_60_walls_off.png",
+  "bs_p31e_sun31_sq_60_walls_on.png",
+  "bs_p31e_sun31_sq_625_walls_off.png",
+  "bs_p31e_sun31_sq_625_walls_on.png",
+  "bs_p31e_sun31_wild_179_walls_off.png",
+  "bs_p31e_sun31_wild_179_sun_off.png",
+  "bs_p31e_sun31_wild_179_walls_on.png",
+  "bs_p31e_sun31_wild_179_sun_on.png",
+  "bs_p31e_sun31_wild_180_walls_off.png",
+  "bs_p31e_sun31_wild_180_sun_off.png",
+  "bs_p31e_sun31_wild_180_walls_on.png",
+  "bs_p31e_sun31_wild_180_sun_on.png"
+ ],
+ "error": null,
+ "saves_put_back": 1,
+ "windows_shown_again": 2
+}

@@ -1,0 +1,2114 @@
+{
+ "tag": "p31m",
+ "plan": [
+  "vendors26h",
+  "anim25",
+  "docks27"
+ ],
+ "level": "brokenspire",
+ "steps": [
+  {
+   "step": "vendors26h",
+   "ok": true,
+   "table_missing": [],
+   "Heaven": {
+    "state": {
+     "town": "Heaven",
+     "on": true,
+     "placed": 50,
+     "stands": 12,
+     "kinds": 6,
+     "marks": 0,
+     "ms": 153.88,
+     "crowd": true,
+     "ways": 264,
+     "ways_failed": 0,
+     "ways_ms": 46.84,
+     "candidates": 1537
+    },
+    "why": {
+     "a stand's front": 446,
+     "a shopper's way": 291,
+     "list 24: a mouth of the square's roads": 244,
+     "PR 5's rules": 134,
+     "a queue place": 92,
+     "list 24: a stand or its queue": 87,
+     "a performer's ring": 67,
+     "laid nothing": 26
+    },
+    "by_stand": {
+     "0:shieldmaker": {
+      "HvVendNewsRack": 1
+     },
+     "1:bookseller": {
+      "HvVendBag": 1,
+      "HvVendBin": 1,
+      "HvVendNewsRack": 1
+     },
+     "2:weaponsmith": {},
+     "3:chandler": {},
+     "4:enchanter": {
+      "HvVendLitter": 3,
+      "HvVendTrolley": 1,
+      "HvVendBin": 1,
+      "HvVendNewsRack": 1
+     },
+     "5:jeweller": {
+      "HvVendLitter": 3,
+      "HvVendBoxes": 1,
+      "HvVendBin": 1
+     },
+     "6:armourer": {
+      "HvVendLitter": 3,
+      "HvVendBoxes": 1,
+      "HvVendTrolley": 1,
+      "HvVendBin": 1,
+      "HvVendNewsRack": 1
+     },
+     "7:scribe": {
+      "HvVendLitter": 3,
+      "HvVendBoxes": 1,
+      "HvVendTrolley": 1,
+      "HvVendBin": 1
+     },
+     "8:food": {
+      "HvVendLitter": 3,
+      "HvVendBoxes": 3,
+      "HvVendTrolley": 1,
+      "HvVendBag": 1,
+      "HvVendBin": 1
+     },
+     "9:herbalist": {
+      "HvVendLitter": 3,
+      "HvVendBoxes": 2,
+      "HvVendTrolley": 1,
+      "HvVendBag": 1,
+      "HvVendBin": 1
+     },
+     "10:tinker": {
+      "HvVendBag": 1,
+      "HvVendBin": 1
+     },
+     "11:potions": {
+      "HvVendTrolley": 1,
+      "HvVendBag": 1,
+      "HvVendBin": 1
+     }
+    },
+    "stand_keys_bad": [],
+    "trade_bad": [],
+    "trade_bad_n": 0,
+    "room": {
+     "0:shieldmaker": [
+      2,
+      21,
+      1
+     ],
+     "1:bookseller": [
+      3,
+      21,
+      3
+     ],
+     "2:weaponsmith": [
+      0,
+      21,
+      0
+     ],
+     "3:chandler": [
+      0,
+      21,
+      0
+     ],
+     "4:enchanter": [
+      7,
+      21,
+      6
+     ],
+     "5:jeweller": [
+      7,
+      21,
+      5
+     ],
+     "6:armourer": [
+      7,
+      21,
+      7
+     ],
+     "7:scribe": [
+      6,
+      21,
+      6
+     ],
+     "8:food": [
+      12,
+      21,
+      9
+     ],
+     "9:herbalist": [
+      9,
+      21,
+      8
+     ],
+     "10:tinker": [
+      9,
+      21,
+      2
+     ],
+     "11:potions": [
+      8,
+      21,
+      3
+     ]
+    },
+    "no_room": {
+     "2:weaponsmith": {
+      "a stand's front": 122,
+      "list 24: a mouth of the square's roads": 88,
+      "a shopper's way": 56,
+      "a queue place": 32
+     },
+     "3:chandler": {
+      "a stand's front": 120,
+      "list 24: a mouth of the square's roads": 110,
+      "a shopper's way": 34,
+      "list 24: a stand or its queue": 28
+     }
+    },
+    "room_contradicted": [],
+    "bare_why": {
+     "0:shieldmaker": {
+      "a stand's front": 107,
+      "a performer's ring": 54,
+      "a shopper's way": 44,
+      "a queue place": 28,
+      "list 24: a stand or its queue": 20
+     },
+     "2:weaponsmith": {
+      "a stand's front": 122,
+      "list 24: a mouth of the square's roads": 88,
+      "a shopper's way": 56,
+      "a queue place": 32,
+      "PR 5's rules": 28
+     },
+     "3:chandler": {
+      "a stand's front": 120,
+      "list 24: a mouth of the square's roads": 110,
+      "a shopper's way": 34,
+      "list 24: a stand or its queue": 28,
+      "a queue place": 26
+     }
+    },
+    "roomy": 10,
+    "stands_cluttered": 9,
+    "stands_trade_goods": 0,
+    "roomy_cluttered": 9,
+    "roomy_trade_goods": 0,
+    "roomy_need": 9,
+    "kinds_laid": [
+     "HvVendBag",
+     "HvVendBin",
+     "HvVendBoxes",
+     "HvVendLitter",
+     "HvVendNewsRack",
+     "HvVendTrolley"
+    ],
+    "sides": {
+     "behind": 21,
+     "beside": 29
+    },
+    "piles": 0,
+    "marks": {
+     "paint": 0,
+     "decals": 0
+    },
+    "measured": 50,
+    "measured_others": 0,
+    "recorded": 50,
+    "others_in_front": [],
+    "in_front": [],
+    "in_front_n": 0,
+    "in_queue": [],
+    "in_queue_n": 0,
+    "on_ways": [],
+    "on_ways_n": 0,
+    "ways_swept": 731,
+    "ways_met_clutter": [],
+    "ways_met_n": 0,
+    "ways_met_others": [],
+    "flies_at_food": 0,
+    "dust": 0,
+    "medieval_in_heaven": [],
+    "settled": {
+     "waited_s": 0.0,
+     "cover": false,
+     "paused": false,
+     "unpaused_by_test": false,
+     "crowd": true,
+     "ways": 264
+    },
+    "off_placed": 0,
+    "places_on_off": {
+     "571543": [
+      3,
+      3
+     ],
+     "571413": [
+      3,
+      3
+     ],
+     "571613": [
+      3,
+      3
+     ],
+     "571343": [
+      3,
+      3
+     ]
+    },
+    "places_lost": [],
+    "master_off": {
+     "actor": false,
+     "measured": 0,
+     "state": {
+      "town": "",
+      "on": false,
+      "placed": 0,
+      "stands": 0,
+      "kinds": 0,
+      "marks": 0,
+      "ms": 0.0,
+      "crowd": false,
+      "ways": 0,
+      "ways_failed": 0,
+      "ways_ms": 0.0,
+      "candidates": 0
+     },
+     "after_s": 0.3
+    },
+    "relaid": 24,
+    "shots": 3,
+    "cluttered_roomy": {
+     "roomy": 10,
+     "roomy_cluttered": 9,
+     "need": 9,
+     "roomy_min": 9
+    }
+   },
+   "failed": []
+  },
+  {
+   "step": "anim25",
+   "ok": true,
+   "city": "Brokenspire",
+   "world_wait": {
+    "ok": true,
+    "s": 1.0,
+    "held": {},
+    "first": {
+     "gen_ticks": 446,
+     "paused": 0,
+     "menu": 0,
+     "panel": 0,
+     "opening_menu": 0,
+     "cover": 0,
+     "game_s": 34.14,
+     "real_s": 47.21
+    },
+    "last": {
+     "gen_ticks": 459,
+     "paused": 0,
+     "menu": 0,
+     "panel": 0,
+     "opening_menu": 0,
+     "cover": 0,
+     "game_s": 34.84,
+     "real_s": 47.91
+    }
+   },
+   "crowd_ready": {
+    "ok": true,
+    "s": 17.7,
+    "no_crowd_reasons": {}
+   },
+   "state": {
+    "budget": 1,
+    "budget_enabled": 1,
+    "budget_ms": 2.0,
+    "view_quality": 3,
+    "uro": 1,
+    "uro_dist": 15.0,
+    "fixed": 1,
+    "npc_shadow_m": 25.0,
+    "contact": 1,
+    "sun_contact": 0.03,
+    "parallel_update": 1,
+    "parallel_eval": 1,
+    "force_parallel": 0,
+    "engine_mt": 1,
+    "bodies": 335,
+    "boxes": 2734,
+    "passes": 170,
+    "probe": 0,
+    "probe_frames": 0,
+    "near_m": 15.0,
+    "far_m": 80.0,
+    "grown": 60,
+    "rt_in": 38,
+    "rt_out": 297
+   },
+   "failed": [],
+   "switches_conds": {
+    "budget_enabled": true,
+    "budget_ms_from_settings": true,
+    "parallel_update": true,
+    "parallel_eval": true,
+    "engine_mt": true,
+    "sun_contact": true,
+    "bodies_listed": true
+   },
+   "switches_conds_ok": true,
+   "n_by_kind": {
+    "crowd": 150,
+    "folk": 179,
+    "fig": 6
+   },
+   "workers": 11,
+   "components": {
+    "folk": 162,
+    "crowd": 150
+   },
+   "not_budgeted": [],
+   "not_driven": [],
+   "budgeted_conds": {
+    "crowd_listed": true,
+    "folk_listed": true,
+    "workers_listed": true,
+    "every_component_budgeted": true,
+    "every_body_driven": true,
+    "every_townsperson_listed": true
+   },
+   "budgeted_conds_ok": true,
+   "event_forced": false,
+   "figs": [
+    {
+     "never": true,
+     "sig": 1.0,
+     "driven": true,
+     "vis_tick": 1
+    },
+    {
+     "never": true,
+     "sig": 1.0,
+     "driven": true,
+     "vis_tick": 1
+    },
+    {
+     "never": true,
+     "sig": 1.0,
+     "driven": true,
+     "vis_tick": 1
+    },
+    {
+     "never": true,
+     "sig": 1.0,
+     "driven": true,
+     "vis_tick": 1
+    },
+    {
+     "never": true,
+     "sig": 1.0,
+     "driven": true,
+     "vis_tick": 1
+    },
+    {
+     "never": true,
+     "sig": 1.0,
+     "driven": true,
+     "vis_tick": 1
+    }
+   ],
+   "figs_conds": {
+    "made": true,
+    "never_skipped": true
+   },
+   "figs_conds_ok": true,
+   "budget_rates": {
+    "near_left_out": [],
+    "near_detail": [
+     {
+      "owner": "RDTownsfolk_413",
+      "dist": 721,
+      "dist0": 721,
+      "frames": 72,
+      "updates": 71,
+      "ratio": 0.986,
+      "rate": 1,
+      "driven": true,
+      "uro": false,
+      "uro_rate": 1,
+      "uro_eval": 1,
+      "interval": 0.0,
+      "ticking": true,
+      "never": true,
+      "mdf_engine": 0.0,
+      "mdf_own": 0.0151977,
+      "mdf": 0.0,
+      "recent": true,
+      "screen_age": 0.23,
+      "render_age": 0.23,
+      "actor_interval": 0.0,
+      "actor_tick": true
+     },
+     {
+      "owner": "RDTownsfolk_528",
+      "dist": 1201,
+      "dist0": 1201,
+      "frames": 72,
+      "updates": 71,
+      "ratio": 0.986,
+      "rate": 1,
+      "driven": true,
+      "uro": false,
+      "uro_rate": 1,
+      "uro_eval": 1,
+      "interval": 0.0,
+      "ticking": true,
+      "never": true,
+      "mdf_engine": 0.0061057,
+      "mdf_own": 0.0054838,
+      "mdf": 0.0061057,
+      "recent": true,
+      "screen_age": 0.23,
+      "render_age": 0.23,
+      "actor_interval": 0.0,
+      "actor_tick": true
+     },
+     {
+      "owner": "RDCrowd24_15",
+      "dist": 1274,
+      "dist0": 1274,
+      "frames": 72,
+      "updates": 71,
+      "ratio": 0.986,
+      "rate": 1,
+      "driven": true,
+      "uro": true,
+      "uro_rate": 3,
+      "uro_eval": 3,
+      "interval": 0.0,
+      "ticking": true,
+      "never": true,
+      "mdf_engine": 0.0057135,
+      "mdf_own": 0.0048717,
+      "mdf": 0.0057135,
+      "recent": true,
+      "screen_age": 0.23,
+      "render_age": 0.23,
+      "actor_interval": 0.0,
+      "actor_tick": false
+     },
+     {
+      "owner": "RDCrowd24_15",
+      "dist": 1350,
+      "dist0": 1350,
+      "frames": 72,
+      "updates": 71,
+      "ratio": 0.986,
+      "rate": 1,
+      "driven": true,
+      "uro": true,
+      "uro_rate": 3,
+      "uro_eval": 3,
+      "interval": 0.0,
+      "ticking": true,
+      "never": true,
+      "mdf_engine": 0.0052249,
+      "mdf_own": 0.0043333,
+      "mdf": 0.0052249,
+      "recent": true,
+      "screen_age": 0.23,
+      "render_age": 0.23,
+      "actor_interval": 0.0,
+      "actor_tick": false
+     },
+     {
+      "owner": "RDCrowd24_15",
+      "dist": 637,
+      "dist0": 644,
+      "frames": 72,
+      "updates": 71,
+      "ratio": 0.986,
+      "rate": 1,
+      "driven": true,
+      "uro": true,
+      "uro_rate": 3,
+      "uro_eval": 3,
+      "interval": 0.0,
+      "ticking": true,
+      "never": true,
+      "mdf_engine": 0.0229076,
+      "mdf_own": 0.0194555,
+      "mdf": 0.0229076,
+      "recent": true,
+      "screen_age": 0.23,
+      "render_age": 0.23,
+      "actor_interval": 0.0,
+      "actor_tick": false
+     },
+     {
+      "owner": "RDCrowd24_15",
+      "dist": 549,
+      "dist0": 552,
+      "frames": 72,
+      "updates": 71,
+      "ratio": 0.986,
+      "rate": 1,
+      "driven": true,
+      "uro": true,
+      "uro_rate": 3,
+      "uro_eval": 3,
+      "interval": 0.0,
+      "ticking": true,
+      "never": true,
+      "mdf_engine": 0.0350807,
+      "mdf_own": 0.0261956,
+      "mdf": 0.0350807,
+      "recent": true,
+      "screen_age": 0.23,
+      "render_age": 0.23,
+      "actor_interval": 0.0,
+      "actor_tick": false
+     },
+     {
+      "owner": "RDCrowd24_15",
+      "dist": 864,
+      "dist0": 841,
+      "frames": 72,
+      "updates": 71,
+      "ratio": 0.986,
+      "rate": 1,
+      "driven": true,
+      "uro": true,
+      "uro_rate": 3,
+      "uro_eval": 3,
+      "interval": 0.0,
+      "ticking": true,
+      "never": true,
+      "mdf_engine": 0.0122851,
+      "mdf_own": 0.0105854,
+      "mdf": 0.0122851,
+      "recent": true,
+      "screen_age": 0.23,
+      "render_age": 0.23,
+      "actor_interval": 0.0,
+      "actor_tick": false
+     },
+     {
+      "owner": "RDCrowd24_15",
+      "dist": 464,
+      "dist0": 464,
+      "frames": 72,
+      "updates": 71,
+      "ratio": 0.986,
+      "rate": 1,
+      "driven": true,
+      "uro": true,
+      "uro_rate": 3,
+      "uro_eval": 3,
+      "interval": 0.0,
+      "ticking": true,
+      "never": true,
+      "mdf_engine": 0.0489404,
+      "mdf_own": 0.0366904,
+      "mdf": 0.0489404,
+      "recent": true,
+      "screen_age": 0.23,
+      "render_age": 0.23,
+      "actor_interval": 0.0,
+      "actor_tick": false
+     }
+    ],
+    "near_n": 8,
+    "far_n": 92,
+    "near_min": 0.986,
+    "near_median": 0.9861111111111112,
+    "far_median": 0.22916666666666666,
+    "far_slowed": 63,
+    "near_rates": [
+     1
+    ],
+    "far_rates": [
+     1,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "near_uro_rates": [
+     1,
+     3
+    ],
+    "far_uro_rates": [
+     1,
+     3
+    ]
+   },
+   "budget_rates_conds": {
+    "near_read": true,
+    "far_read": true,
+    "near_full_rate": true,
+    "near_never_skipped": true,
+    "far_slower": true,
+    "far_below_near": true
+   },
+   "budget_rates_conds_ok": true,
+   "crowd_bands_budget": {
+    "middle": 14,
+    "middle_interval_0": 14,
+    "far": 34,
+    "far_frozen": 22,
+    "far_walkers": 12,
+    "far_walkers_frozen": 0,
+    "far_standing_frozen": 21
+   },
+   "bands_budget_conds": {
+    "middle_no_interval": true,
+    "far_walkers_not_frozen": true
+   },
+   "bands_budget_conds_ok": true,
+   "uro_rates": {
+    "near_left_out": [],
+    "near_detail": [
+     {
+      "owner": "RDTownsfolk_413",
+      "dist": 721,
+      "dist0": 721,
+      "frames": 84,
+      "updates": 83,
+      "ratio": 0.988,
+      "rate": 1,
+      "driven": false,
+      "uro": true,
+      "uro_rate": 1,
+      "uro_eval": 1,
+      "interval": 0.0,
+      "ticking": true,
+      "never": true,
+      "mdf_engine": 0.0,
+      "mdf_own": 0.0151977,
+      "mdf": 0.0151977,
+      "recent": true,
+      "screen_age": 0.16,
+      "render_age": 0.16,
+      "actor_interval": 0.0,
+      "actor_tick": true
+     },
+     {
+      "owner": "RDTownsfolk_528",
+      "dist": 1201,
+      "dist0": 1201,
+      "frames": 84,
+      "updates": 83,
+      "ratio": 0.988,
+      "rate": 1,
+      "driven": false,
+      "uro": true,
+      "uro_rate": 1,
+      "uro_eval": 1,
+      "interval": 0.0,
+      "ticking": true,
+      "never": true,
+      "mdf_engine": 0.0061057,
+      "mdf_own": 0.0054838,
+      "mdf": 0.0054838,
+      "recent": true,
+      "screen_age": 0.16,
+      "render_age": 0.16,
+      "actor_interval": 0.0,
+      "actor_tick": true
+     }
+    ],
+    "near_n": 2,
+    "far_n": 19,
+    "near_min": 0.988,
+    "near_median": 0.9880952380952381,
+    "far_median": 0.3333333333333333,
+    "far_slowed": 19,
+    "near_rates": [
+     1
+    ],
+    "far_rates": [
+     1,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "near_uro_rates": [
+     1
+    ],
+    "far_uro_rates": [
+     2,
+     3,
+     4
+    ]
+   },
+   "uro_rates_engine_factor": {
+    "near_n": 2,
+    "near_min": 0.253,
+    "near_median": 0.6212121212121212,
+    "near_uro_rates": [
+     1,
+     4
+    ],
+    "near_detail": [
+     {
+      "owner": "RDTownsfolk_413",
+      "dist": 675,
+      "dist0": 721,
+      "frames": 99,
+      "updates": 25,
+      "ratio": 0.253,
+      "rate": 1,
+      "driven": false,
+      "uro": true,
+      "uro_rate": 4,
+      "uro_eval": 4,
+      "interval": 0.0,
+      "ticking": true,
+      "never": true,
+      "mdf_engine": 0.0,
+      "mdf_own": -1.0,
+      "mdf": 0.0,
+      "recent": true,
+      "screen_age": 0.18,
+      "render_age": 0.18,
+      "actor_interval": 0.0,
+      "actor_tick": true
+     },
+     {
+      "owner": "RDTownsfolk_528",
+      "dist": 1238,
+      "dist0": 1201,
+      "frames": 99,
+      "updates": 98,
+      "ratio": 0.99,
+      "rate": 1,
+      "driven": false,
+      "uro": true,
+      "uro_rate": 1,
+      "uro_eval": 1,
+      "interval": 0.0,
+      "ticking": true,
+      "never": true,
+      "mdf_engine": 0.0057429,
+      "mdf_own": -1.0,
+      "mdf": 0.0057429,
+      "recent": true,
+      "screen_age": 0.18,
+      "render_age": 0.18,
+      "actor_interval": 0.0,
+      "actor_tick": true
+     }
+    ],
+    "far_n": 18,
+    "far_median": 0.3385801128962223,
+    "far_uro_rates": [
+     2,
+     3
+    ]
+   },
+   "uro": {
+    "driven": 0,
+    "folk_uro_on": 179,
+    "folk": 179,
+    "thresholds_seen": [
+     [
+      0.0035125,
+      0.0008781,
+      0.0002195
+     ]
+    ],
+    "want": [
+     0.0035125,
+     0.0008781,
+     0.0002195
+    ],
+    "crowd_middle": 15,
+    "crowd_middle_interval": 15
+   },
+   "uro_conds": {
+    "none_driven": true,
+    "folk_uro_on": true,
+    "folk_thresholds_ours": true,
+    "near_full_rate": true,
+    "far_slower": true,
+    "far_read": true,
+    "crowd_middle_own_interval": true
+   },
+   "uro_conds_ok": true,
+   "budget_back_conds": {
+    "driven_again": true
+   },
+   "budget_back_conds_ok": true,
+   "fixed": {
+    "grown_in_play": 127,
+    "boxes": 2734,
+    "bodies": 346,
+    "on_box": 346,
+    "outside": [],
+    "outside_n": 0,
+    "off": 0,
+    "on_again": 347,
+    "parts_on_box": 87,
+    "parts": 87,
+    "box_sizes_sample": [
+     [
+      100.0,
+      109.0,
+      117.0
+     ],
+     [
+      86.0,
+      128.0,
+      187.0
+     ],
+     [
+      74.0,
+      81.0,
+      192.0
+     ],
+     [
+      73.0,
+      64.0,
+      194.0
+     ]
+    ]
+   },
+   "fixed_conds": {
+    "boxes_measured": true,
+    "bodies_on_box": true,
+    "bones_inside": true,
+    "switch_off": true,
+    "switch_on": true,
+    "parts_follow": true
+   },
+   "fixed_conds_ok": true,
+   "shadows": {
+    "near": 22,
+    "near_cast": 22,
+    "near_contact": 22,
+    "far": 51,
+    "far_cast": 0,
+    "crowd_shadows": 10,
+    "far_with_0": 51,
+    "far_cast_with_0": 51
+   },
+   "shadows_conds": {
+    "near_read": true,
+    "far_read": true,
+    "near_cast": true,
+    "near_contact": true,
+    "far_none": true,
+    "switch_back": true,
+    "crowd_10": true
+   },
+   "shadows_conds_ok": true,
+   "heads": {
+    "read": 15,
+    "turned": 10,
+    "wanted": 10
+   },
+   "fade": {
+    "between_seen": 176,
+    "settled": true,
+    "faded_steady": 0
+   },
+   "react_conds": {
+    "heads_read": true,
+    "heads_turned": true,
+    "fade_in_seen": true,
+    "fade_settled": true,
+    "no_faded_copy_left": true
+   },
+   "react_conds_ok": true,
+   "shot": true
+  },
+  {
+   "step": "docks27",
+   "ok": true,
+   "world_wait": {
+    "ok": true,
+    "s": 1.0,
+    "held": {},
+    "first": {
+     "gen_ticks": 1490,
+     "paused": 0,
+     "menu": 0,
+     "panel": 0,
+     "opening_menu": 0,
+     "cover": 0,
+     "game_s": 113.1,
+     "real_s": 130.67
+    },
+    "last": {
+     "gen_ticks": 1502,
+     "paused": 0,
+     "menu": 0,
+     "panel": 0,
+     "opening_menu": 0,
+     "cover": 0,
+     "game_s": 113.78,
+     "real_s": 131.36
+    }
+   },
+   "open": true,
+   "timing": {
+    "laid_at_call": 1231,
+    "wall_ms": 4865.7,
+    "test_longest_frame_ms": 602.4
+   },
+   "auto": {
+    "s": 1.0,
+    "sum": {
+     "on": true,
+     "measured": 287,
+     "boxed": 88,
+     "bodies": 14,
+     "bodies_boxed": 12,
+     "low": 184,
+     "water": 3,
+     "overhead": 10,
+     "flat": 0,
+     "way": 2,
+     "solid_clutter": 244,
+     "ms": 28.65,
+     "clutter": true,
+     "why": ""
+    }
+   },
+   "kinds_unlisted": [],
+   "port_unlisted": [],
+   "capsule_cm": 36.0,
+   "off_boxed": 0,
+   "off_sum": {
+    "on": false,
+    "measured": 287,
+    "boxed": 0,
+    "bodies": 14,
+    "bodies_boxed": 0,
+    "low": 184,
+    "water": 3,
+    "overhead": 10,
+    "flat": 0,
+    "way": 2,
+    "solid_clutter": 244,
+    "ms": 2.06,
+    "clutter": true,
+    "why": ""
+   },
+   "off_components": 0,
+   "off_walks": [
+    {
+     "kind": "body",
+     "piece": "Port.Body2",
+     "at": [
+      9920744,
+      -2240
+     ],
+     "size": [
+      102,
+      144,
+      102
+     ],
+     "way_deg": 86,
+     "over": true,
+     "gap_cm": -36,
+     "held": false
+    },
+    {
+     "kind": "body",
+     "piece": "Port.Body",
+     "at": [
+      9920746,
+      2452
+     ],
+     "size": [
+      92,
+      168,
+      100
+     ],
+     "way_deg": 297,
+     "over": true,
+     "gap_cm": -36,
+     "held": false
+    },
+    {
+     "kind": "body",
+     "piece": "Port.Body2",
+     "at": [
+      9920754,
+      -8724
+     ],
+     "size": [
+      102,
+      144,
+      102
+     ],
+     "way_deg": 282,
+     "over": true,
+     "gap_cm": -36,
+     "held": false
+    },
+    {
+     "kind": "body",
+     "piece": "Port.Body2",
+     "at": [
+      9920763,
+      -2569
+     ],
+     "size": [
+      102,
+      144,
+      102
+     ],
+     "way_deg": 141,
+     "over": true,
+     "gap_cm": -36,
+     "held": false
+    },
+    {
+     "kind": "body",
+     "piece": "Port.Body2",
+     "at": [
+      9920774,
+      15125
+     ],
+     "size": [
+      102,
+      144,
+      102
+     ],
+     "way_deg": 264,
+     "over": true,
+     "gap_cm": -36,
+     "held": false
+    },
+    {
+     "kind": "body",
+     "piece": "Port.Body",
+     "at": [
+      9920823,
+      15455
+     ],
+     "size": [
+      92,
+      168,
+      100
+     ],
+     "way_deg": 113,
+     "over": true,
+     "gap_cm": -36,
+     "held": false
+    },
+    {
+     "kind": "body",
+     "piece": "Port.Body2",
+     "at": [
+      9920834,
+      10258
+     ],
+     "size": [
+      102,
+      144,
+      102
+     ],
+     "way_deg": 190,
+     "over": true,
+     "gap_cm": -36,
+     "held": false
+    },
+    {
+     "kind": "body",
+     "piece": "Port.Body",
+     "at": [
+      9920851,
+      -14624
+     ],
+     "size": [
+      92,
+      168,
+      100
+     ],
+     "way_deg": 111,
+     "over": true,
+     "gap_cm": -36,
+     "held": false
+    },
+    {
+     "kind": "body",
+     "piece": "Port.Body",
+     "at": [
+      9920885,
+      2782
+     ],
+     "size": [
+      92,
+      168,
+      100
+     ],
+     "way_deg": 114,
+     "over": true,
+     "gap_cm": -36,
+     "held": false
+    },
+    {
+     "kind": "body",
+     "piece": "Port.Body2",
+     "at": [
+      9920892,
+      -9054
+     ],
+     "size": [
+      102,
+      144,
+      102
+     ],
+     "way_deg": 195,
+     "over": true,
+     "gap_cm": -36,
+     "held": false
+    },
+    {
+     "kind": "body",
+     "piece": "Port.Body2",
+     "at": [
+      9920896,
+      -1909
+     ],
+     "size": [
+      102,
+      144,
+      102
+     ],
+     "way_deg": 115,
+     "over": true,
+     "gap_cm": -36,
+     "held": false
+    },
+    {
+     "kind": "body",
+     "piece": "Port.Body",
+     "at": [
+      9920913,
+      -14298
+     ],
+     "size": [
+      92,
+      168,
+      100
+     ],
+     "way_deg": 312,
+     "over": true,
+     "gap_cm": -36,
+     "held": false
+    }
+   ],
+   "on_boxed": 88,
+   "sum": {
+    "on": true,
+    "measured": 287,
+    "boxed": 88,
+    "bodies": 14,
+    "bodies_boxed": 12,
+    "low": 184,
+    "water": 3,
+    "overhead": 10,
+    "flat": 0,
+    "way": 2,
+    "solid_clutter": 244,
+    "ms": 21.04,
+    "clutter": true,
+    "why": ""
+   },
+   "components": 88,
+   "bad_collision": [],
+   "unboxed_why": {
+    "water": 3,
+    "landing": 2,
+    "overhead": 10,
+    "low": 184
+   },
+   "boxed_by_kind": {
+    "DkCrates": 5,
+    "DkFish": 3,
+    "DkFrames": 5,
+    "DkNets": 35,
+    "DkRopes": 12,
+    "DkWhDoor": 3,
+    "DkWhPiles": 1,
+    "Port.FishRack2": 4,
+    "Port.FishRack3": 4,
+    "Port.Net": 4,
+    "body": 12
+   },
+   "bodies": {
+    "spots": 14,
+    "measured": 14,
+    "boxed": 12,
+    "refused": [
+     [
+      "landing",
+      9920880,
+      9931
+     ],
+     [
+      "landing",
+      9920869,
+      9598
+     ]
+    ]
+   },
+   "bad_unboxed": [],
+   "bad_boxed": [],
+   "on_ways": [],
+   "on_ways_n": 0,
+   "targets": 42,
+   "walks": [
+    {
+     "kind": "body",
+     "piece": "Port.Body2",
+     "at": [
+      9920744,
+      -2240
+     ],
+     "size": [
+      102,
+      144,
+      102
+     ],
+     "way_deg": 86,
+     "over": false,
+     "gap_cm": 0,
+     "held": true
+    },
+    {
+     "kind": "body",
+     "piece": "Port.Body",
+     "at": [
+      9920746,
+      2452
+     ],
+     "size": [
+      92,
+      168,
+      100
+     ],
+     "way_deg": 297,
+     "over": false,
+     "gap_cm": 0,
+     "held": true
+    },
+    {
+     "kind": "body",
+     "piece": "Port.Body2",
+     "at": [
+      9920754,
+      -8724
+     ],
+     "size": [
+      102,
+      144,
+      102
+     ],
+     "way_deg": 282,
+     "over": false,
+     "gap_cm": 0,
+     "held": true
+    },
+    {
+     "kind": "body",
+     "piece": "Port.Body2",
+     "at": [
+      9920763,
+      -2569
+     ],
+     "size": [
+      102,
+      144,
+      102
+     ],
+     "way_deg": 141,
+     "over": false,
+     "gap_cm": 0,
+     "held": true
+    },
+    {
+     "kind": "body",
+     "piece": "Port.Body2",
+     "at": [
+      9920774,
+      15125
+     ],
+     "size": [
+      102,
+      144,
+      102
+     ],
+     "way_deg": 264,
+     "over": false,
+     "gap_cm": 0,
+     "held": true
+    },
+    {
+     "kind": "body",
+     "piece": "Port.Body",
+     "at": [
+      9920823,
+      15455
+     ],
+     "size": [
+      92,
+      168,
+      100
+     ],
+     "way_deg": 113,
+     "over": false,
+     "gap_cm": 1,
+     "held": true
+    },
+    {
+     "kind": "body",
+     "piece": "Port.Body2",
+     "at": [
+      9920834,
+      10258
+     ],
+     "size": [
+      102,
+      144,
+      102
+     ],
+     "way_deg": 190,
+     "over": false,
+     "gap_cm": 0,
+     "held": true
+    },
+    {
+     "kind": "body",
+     "piece": "Port.Body",
+     "at": [
+      9920851,
+      -14624
+     ],
+     "size": [
+      92,
+      168,
+      100
+     ],
+     "way_deg": 111,
+     "over": false,
+     "gap_cm": 0,
+     "held": true
+    },
+    {
+     "kind": "body",
+     "piece": "Port.Body",
+     "at": [
+      9920885,
+      2782
+     ],
+     "size": [
+      92,
+      168,
+      100
+     ],
+     "way_deg": 114,
+     "over": false,
+     "gap_cm": 1,
+     "held": true
+    },
+    {
+     "kind": "body",
+     "piece": "Port.Body2",
+     "at": [
+      9920892,
+      -9054
+     ],
+     "size": [
+      102,
+      144,
+      102
+     ],
+     "way_deg": 195,
+     "over": false,
+     "gap_cm": 0,
+     "held": true
+    },
+    {
+     "kind": "body",
+     "piece": "Port.Body2",
+     "at": [
+      9920896,
+      -1909
+     ],
+     "size": [
+      102,
+      144,
+      102
+     ],
+     "way_deg": 115,
+     "over": false,
+     "gap_cm": -1,
+     "held": true
+    },
+    {
+     "kind": "body",
+     "piece": "Port.Body",
+     "at": [
+      9920913,
+      -14298
+     ],
+     "size": [
+      92,
+      168,
+      100
+     ],
+     "way_deg": 312,
+     "over": false,
+     "gap_cm": 0,
+     "held": true
+    },
+    {
+     "kind": "DkRopes",
+     "piece": "Town.Clutter26.RopeBundle",
+     "at": [
+      9920975,
+      -11727
+     ],
+     "size": [
+      152,
+      188,
+      102
+     ],
+     "way_deg": 120,
+     "over": false,
+     "gap_cm": 0,
+     "held": true
+    },
+    {
+     "kind": "DkFish",
+     "piece": "Town.Clutter26.FishBox",
+     "at": [
+      9921024,
+      427
+     ],
+     "size": [
+      70,
+      40,
+      66
+     ],
+     "way_deg": 195,
+     "over": false,
+     "gap_cm": 0,
+     "held": true
+    },
+    {
+     "kind": "DkCrates",
+     "piece": "Town.Clutter26.WhCrateB",
+     "at": [
+      9921080,
+      16012
+     ],
+     "size": [
+      86,
+      60,
+      100
+     ],
+     "way_deg": 200,
+     "over": false,
+     "gap_cm": 0,
+     "held": true
+    },
+    {
+     "kind": "DkNets",
+     "piece": "Town.Clutter26.FishNet",
+     "at": [
+      9921085,
+      -14213
+     ],
+     "size": [
+      202,
+      146,
+      252
+     ],
+     "way_deg": 275,
+     "over": false,
+     "gap_cm": -1,
+     "held": true
+    },
+    {
+     "kind": "DkNets",
+     "piece": "Town.Clutter26.FishNet",
+     "at": [
+      9921085,
+      -12563
+     ],
+     "size": [
+      178,
+      128,
+      222
+     ],
+     "way_deg": 234,
+     "over": false,
+     "gap_cm": 0,
+     "held": true
+    },
+    {
+     "kind": "DkNets",
+     "piece": "Town.Clutter26.FishNet",
+     "at": [
+      9921085,
+      -5512
+     ],
+     "size": [
+      210,
+      150,
+      260
+     ],
+     "way_deg": 171,
+     "over": false,
+     "gap_cm": 0,
+     "held": true
+    },
+    {
+     "kind": "DkNets",
+     "piece": "Town.Clutter26.FishNet",
+     "at": [
+      9921085,
+      -4762
+     ],
+     "size": [
+      192,
+      138,
+      238
+     ],
+     "way_deg": 191,
+     "over": false,
+     "gap_cm": 0,
+     "held": true
+    },
+    {
+     "kind": "DkNets",
+     "piece": "Town.Clutter26.FishNet",
+     "at": [
+      9921085,
+      -2663
+     ],
+     "size": [
+      198,
+      142,
+      246
+     ],
+     "way_deg": 233,
+     "over": false,
+     "gap_cm": 0,
+     "held": true
+    },
+    {
+     "kind": "DkNets",
+     "piece": "Town.Clutter26.FishNet",
+     "at": [
+      9921085,
+      -2138
+     ],
+     "size": [
+      180,
+      128,
+      222
+     ],
+     "way_deg": 219,
+     "over": false,
+     "gap_cm": 0,
+     "held": true
+    },
+    {
+     "kind": "DkNets",
+     "piece": "Town.Clutter26.FishNet",
+     "at": [
+      9921085,
+      3487
+     ],
+     "size": [
+      200,
+      144,
+      248
+     ],
+     "way_deg": 214,
+     "over": false,
+     "gap_cm": 0,
+     "held": true
+    },
+    {
+     "kind": "DkNets",
+     "piece": "Town.Clutter26.FishNet",
+     "at": [
+      9921085,
+      4012
+     ],
+     "size": [
+      188,
+      134,
+      232
+     ],
+     "way_deg": 212,
+     "over": false,
+     "gap_cm": 0,
+     "held": true
+    },
+    {
+     "kind": "DkNets",
+     "piece": "Town.Clutter26.FishNet",
+     "at": [
+      9921085,
+      8812
+     ],
+     "size": [
+      208,
+      150,
+      258
+     ],
+     "way_deg": 208,
+     "over": false,
+     "gap_cm": 0,
+     "held": true
+    },
+    {
+     "kind": "DkNets",
+     "piece": "Town.Clutter26.FishNet",
+     "at": [
+      9921085,
+      13912
+     ],
+     "size": [
+      200,
+      142,
+      248
+     ],
+     "way_deg": 185,
+     "over": false,
+     "gap_cm": 0,
+     "held": true
+    },
+    {
+     "kind": "DkRopes",
+     "piece": "Town.Clutter26.RopeCoilA",
+     "at": [
+      9921090,
+      -4388
+     ],
+     "size": [
+      20,
+      22,
+      246
+     ],
+     "way_deg": 62,
+     "over": false,
+     "gap_cm": 1,
+     "held": true
+    },
+    {
+     "kind": "DkRopes",
+     "piece": "Town.Clutter26.RopeCoilA",
+     "at": [
+      9921090,
+      8587
+     ],
+     "size": [
+      18,
+      20,
+      220
+     ],
+     "way_deg": 241,
+     "over": false,
+     "gap_cm": 0,
+     "held": true
+    },
+    {
+     "kind": "DkRopes",
+     "piece": "Town.Clutter26.RopeBundle2",
+     "at": [
+      9921116,
+      -11815
+     ],
+     "size": [
+      114,
+      128,
+      110
+     ],
+     "way_deg": 230,
+     "over": false,
+     "gap_cm": 0,
+     "held": true
+    },
+    {
+     "kind": "DkFish",
+     "piece": "Town.Clutter26.FishBox",
+     "at": [
+      9921132,
+      413
+     ],
+     "size": [
+      68,
+      40,
+      36
+     ],
+     "way_deg": 236,
+     "over": false,
+     "gap_cm": 1,
+     "held": true
+    },
+    {
+     "kind": "DkFish",
+     "piece": "Town.Clutter26.FishBox",
+     "at": [
+      9921163,
+      407
+     ],
+     "size": [
+      68,
+      40,
+      66
+     ],
+     "way_deg": 243,
+     "over": false,
+     "gap_cm": 0,
+     "held": true
+    },
+    {
+     "kind": "Port.FishRack2",
+     "piece": "Port.FishRack2",
+     "at": [
+      9920597,
+      -10492
+     ],
+     "size": [
+      22,
+      162,
+      88
+     ],
+     "no_way": true,
+     "held": null,
+     "over": null
+    },
+    {
+     "kind": "Port.FishRack2",
+     "piece": "Port.FishRack2",
+     "at": [
+      9920597,
+      -3892
+     ],
+     "size": [
+      22,
+      162,
+      88
+     ],
+     "no_way": true,
+     "held": null,
+     "over": null
+    },
+    {
+     "kind": "Port.FishRack2",
+     "piece": "Port.FishRack2",
+     "at": [
+      9920597,
+      2708
+     ],
+     "size": [
+      22,
+      162,
+      88
+     ],
+     "no_way": true,
+     "held": null,
+     "over": null
+    },
+    {
+     "kind": "Port.FishRack2",
+     "piece": "Port.FishRack2",
+     "at": [
+      9920597,
+      9308
+     ],
+     "size": [
+      22,
+      162,
+      88
+     ],
+     "no_way": true,
+     "held": null,
+     "over": null
+    },
+    {
+     "kind": "Port.FishRack3",
+     "piece": "Port.FishRack3",
+     "at": [
+      9920599,
+      -10493
+     ],
+     "size": [
+      38,
+      268,
+      46
+     ],
+     "no_way": true,
+     "held": null,
+     "over": null
+    },
+    {
+     "kind": "Port.FishRack3",
+     "piece": "Port.FishRack3",
+     "at": [
+      9920599,
+      -3893
+     ],
+     "size": [
+      38,
+      268,
+      46
+     ],
+     "no_way": true,
+     "held": null,
+     "over": null
+    },
+    {
+     "kind": "Port.FishRack3",
+     "piece": "Port.FishRack3",
+     "at": [
+      9920599,
+      2707
+     ],
+     "size": [
+      38,
+      268,
+      46
+     ],
+     "no_way": true,
+     "held": null,
+     "over": null
+    },
+    {
+     "kind": "Port.FishRack3",
+     "piece": "Port.FishRack3",
+     "at": [
+      9920599,
+      9307
+     ],
+     "size": [
+      38,
+      268,
+      46
+     ],
+     "no_way": true,
+     "held": null,
+     "over": null
+    },
+    {
+     "kind": "Port.Net",
+     "piece": "Port.Net",
+     "at": [
+      9920600,
+      -10760
+     ],
+     "size": [
+      290,
+      104,
+      312
+     ],
+     "way_deg": 212,
+     "over": false,
+     "gap_cm": 0,
+     "held": true
+    },
+    {
+     "kind": "Port.Net",
+     "piece": "Port.Net",
+     "at": [
+      9920600,
+      -4160
+     ],
+     "size": [
+      290,
+      104,
+      312
+     ],
+     "way_deg": 238,
+     "over": false,
+     "gap_cm": 0,
+     "held": true
+    },
+    {
+     "kind": "Port.Net",
+     "piece": "Port.Net",
+     "at": [
+      9920600,
+      2440
+     ],
+     "size": [
+      290,
+      104,
+      312
+     ],
+     "way_deg": 234,
+     "over": false,
+     "gap_cm": 0,
+     "held": true
+    },
+    {
+     "kind": "Port.Net",
+     "piece": "Port.Net",
+     "at": [
+      9920600,
+      9040
+     ],
+     "size": [
+      290,
+      104,
+      312
+     ],
+     "way_deg": 185,
+     "over": false,
+     "gap_cm": 0,
+     "held": true
+    }
+   ],
+   "walks_capped": false,
+   "walks_held": 34,
+   "walks_no_way": 8,
+   "not_held": [],
+   "piers_walked": [
+    {
+     "way": "pier0",
+     "len_m": 49.5,
+     "short_cm": 73,
+     "stood_s": 0.3,
+     "ok": true,
+     "z_end": 91
+    },
+    {
+     "way": "pier1",
+     "len_m": 49.5,
+     "short_cm": 73,
+     "stood_s": 0.2,
+     "ok": true,
+     "z_end": 91
+    },
+    {
+     "way": "pier2",
+     "len_m": 49.5,
+     "short_cm": 78,
+     "stood_s": 0.1,
+     "ok": true,
+     "z_end": 91
+    },
+    {
+     "way": "pier3",
+     "len_m": 49.5,
+     "short_cm": 72,
+     "stood_s": 0.2,
+     "ok": true,
+     "z_end": 91
+    },
+    {
+     "way": "pier4",
+     "len_m": 49.5,
+     "short_cm": 72,
+     "stood_s": 0.2,
+     "ok": true,
+     "z_end": 91
+    }
+   ],
+   "ramps_walked": [
+    {
+     "ramp": 0,
+     "past_top_cm": 223,
+     "z": 85,
+     "top_z": 5,
+     "stood_s": 0.2,
+     "ok": true
+    },
+    {
+     "ramp": 1,
+     "past_top_cm": 233,
+     "z": 85,
+     "top_z": 5,
+     "stood_s": 0.0,
+     "ok": true
+    },
+    {
+     "ramp": 2,
+     "past_top_cm": 230,
+     "z": 85,
+     "top_z": 5,
+     "stood_s": 0.0,
+     "ok": true
+    },
+    {
+     "ramp": 3,
+     "past_top_cm": 237,
+     "z": 85,
+     "top_z": 5,
+     "stood_s": 0.1,
+     "ok": true
+    },
+    {
+     "ramp": 4,
+     "past_top_cm": 244,
+     "z": 85,
+     "top_z": 5,
+     "stood_s": 0.1,
+     "ok": true
+    },
+    {
+     "ramp": 5,
+     "past_top_cm": 236,
+     "z": 85,
+     "top_z": 5,
+     "stood_s": 0.1,
+     "ok": true
+    },
+    {
+     "ramp": 6,
+     "past_top_cm": 224,
+     "z": 105,
+     "top_z": 5,
+     "stood_s": 0.1,
+     "ok": true
+    },
+    {
+     "ramp": 7,
+     "past_top_cm": 244,
+     "z": 94,
+     "top_z": 5,
+     "stood_s": 0.1,
+     "ok": true
+    }
+   ],
+   "failed": []
+  }
+ ],
+ "windows_hidden": "claude_ue5 - Unreal Editor, Message Log",
+ "square_dyn_res_found": 1,
+ "shots": [
+  "bs_p31m_vendors26_Heaven_0_food.png",
+  "bs_p31m_vendors26_Heaven_1_herbalist.png",
+  "bs_p31m_vendors26_Heaven_2_armourer.png",
+  "bs_p31m_anim25.png"
+ ],
+ "error": null,
+ "saves_put_back": 1,
+ "windows_shown_again": 2
+}

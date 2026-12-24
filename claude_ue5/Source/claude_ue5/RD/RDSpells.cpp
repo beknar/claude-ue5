@@ -6,6 +6,7 @@
 // ShieldFx: MagicProjectilesVol4 / 5, ToonExplosionVol1 / ToonExplosionsVol2, StylizedShieldsVol1), spawned with the
 // packs' own parameters (User.Scale, User.Color01-03, User.Duration).
 #include "RD/RDCombat.h"
+#include "RD/RDMistward.h"
 #include "RD/RDDungeonGenerator.h"
 #include "RD/RDMonster.h"
 #include "RD/RDBlood.h"
@@ -365,7 +366,7 @@ void URDCombatComponent::SpellPierce(FBolt& B, ARDMonster* Mo, const FVector& At
 	const float Dmg = B.Dmg >= 0.f ? B.Dmg : (Generator->Weapons.IsValidIndex(B.Weapon) ? GetDamageOf(B.Weapon) : S->Damage);
 	SpellHurt(Mo, Dmg, At, true);
 	if (S->Slow > 0.f) Mo->SlowFor(S->Slow, S->Duration > 0.f ? S->Duration : 2.f);
-	SpawnSpellFx(S->ImpactFx, At, B.Vel.Rotation(), S->ImpactFxScale * 0.7f, S);
+	FireSpellFx31(S->ImpactFx, At, B.Vel.Rotation(), S->ImpactFxScale * 0.7f, S);
 	Generator->PlaySoundAt(FName(*FString::Printf(TEXT("Player.Hit.%s"), *S->SoundKey.ToString())), At);
 	++BoltsOnMonsters;
 }
@@ -381,6 +382,7 @@ void URDCombatComponent::SpellBurst(FBolt& B, const FVector& At, ARDMonster* Dir
 	// are left as they were)
 	if (HitFx && Generator->Weapons.IsValidIndex(B.Weapon) && Generator->Weapons[B.Weapon].BoltRange > 0.f)
 		TimedFx.Add({ HitFx, Generator->Weapons[B.Weapon].BurstLife > 0.f ? Generator->Weapons[B.Weapon].BurstLife : 2.f, true });
+	else RDFxEnd31(HitFx, S->Duration > 4.f ? S->Duration + 2.f : 0.f);
 	Generator->PlaySoundAt(FName(*FString::Printf(TEXT("Player.Hit.%s"), *S->SoundKey.ToString())), At);
 	if (UPointLightComponent* L = B.Light.Get()) { L->SetWorldLocation(At); Flashes.Add({ L, 0.f, S->LightIntensity * 3.f }); }
 	// (the list of 2026-11-11: a free chi pays when it meets one, or does no harm)
@@ -490,7 +492,7 @@ void URDCombatComponent::ReleaseSpell(int32 Wi)
 	case ERDSpellKind::Lash:
 	{
 		// (an arc in front of her: hurt and pushed away)
-		SpawnSpellFx(S->ImpactFx, L + Fw * 90.f + FVector(0, 0, 20.f), Fw.Rotation(), S->ImpactFxScale, S);
+		FireSpellFx31(S->ImpactFx, L + Fw * 90.f + FVector(0, 0, 20.f), Fw.Rotation(), S->ImpactFxScale, S);
 		const float MinCos = FMath::Cos(FMath::DegreesToRadians(FMath::Max(S->Radius, 30.f) * 0.5f));
 		Around(L, S->Reach, [&](ARDMonster* Mo)
 		{
@@ -511,7 +513,7 @@ void URDCombatComponent::ReleaseSpell(int32 Wi)
 		break;
 	case ERDSpellKind::Dispel:
 		ClearAfflictions(); DispelUntil = Now + FMath::Max(S->Duration, 2.f);
-		SpawnSpellFx(S->ImpactFx, L, FRotator::ZeroRotator, S->ImpactFxScale, S);
+		FireSpellFx31(S->ImpactFx, L, FRotator::ZeroRotator, S->ImpactFxScale, S);
 		SetAura(ERDSpellKind::Dispel, S, true);
 		break;
 	case ERDSpellKind::Drain:
@@ -520,27 +522,27 @@ void URDCombatComponent::ReleaseSpell(int32 Wi)
 		if (!T || T->IsDead()) T = PickTarget(S->Reach, true);
 		if (!T) { SetMessage(TEXT("Nothing in front of you to drain")); break; }
 		DrainTarget = T; DrainUntil = Now + S->Duration; DrainDps = Dmg; DrainShare = S->Drain; DrainSpell = Si; DrainTick = DrainWisp = 0.f;
-		SpawnSpellFx(S->ImpactFx, T->GetActorLocation(), FRotator::ZeroRotator, S->ImpactFxScale, S);
+		FireSpellFx31(S->ImpactFx, T->GetActorLocation(), FRotator::ZeroRotator, S->ImpactFxScale, S);
 		break;
 	}
 	case ERDSpellKind::Cloud:
 	{
 		const FVector At = SpellTargetPoint(S->Reach);
-		SpawnSpellFx(S->ImpactFx, At, FRotator::ZeroRotator, S->ImpactFxScale, S);
+		FireSpellFx31(S->ImpactFx, At, FRotator::ZeroRotator, S->ImpactFxScale, S);
 		AddArea(ERDSpellKind::Cloud, At, S->Duration, Dmg, S->Slow, 0, false);
 		break;
 	}
 	case ERDSpellKind::Veil:
 		VeilUntil = Now + S->Duration; VeilEvade = S->Amount;
 		SetAura(ERDSpellKind::Veil, S, true);
-		SpawnSpellFx(S->ImpactFx, L, FRotator::ZeroRotator, S->ImpactFxScale, S);
+		FireSpellFx31(S->ImpactFx, L, FRotator::ZeroRotator, S->ImpactFxScale, S);
 		break;
 	case ERDSpellKind::Curse:
 	{
 		// (the list of 2026-11-11: the Warlock's thirteen, RDList11c.cpp)
 		if (S->CurseEffect != ERDCurseEffect::None) { ReleaseCurse11(*S, Si); break; }
 		const FVector At = SpellTargetPoint(S->Reach);
-		SpawnSpellFx(S->ImpactFx, At, FRotator::ZeroRotator, S->ImpactFxScale, S);
+		FireSpellFx31(S->ImpactFx, At, FRotator::ZeroRotator, S->ImpactFxScale, S);
 		Around(At, S->Radius, [&](ARDMonster* Mo)
 		{
 			Mo->CurseFor(S->Amount, S->Duration);
@@ -560,8 +562,8 @@ void URDCombatComponent::ReleaseSpell(int32 Wi)
 			if (Generator->RaiseAlly(C, S->Duration, S->Amount > 0.f ? S->Amount : 0.6f))
 			{
 				++N;
-				SpawnSpellFx(S->ImpactFx, At, FRotator::ZeroRotator, S->ImpactFxScale, S);
-				SpawnSpellFx(S->AreaFx, At, FRotator::ZeroRotator, S->AreaFxScale, S);
+				FireSpellFx31(S->ImpactFx, At, FRotator::ZeroRotator, S->ImpactFxScale, S);
+				FireSpellFx31(S->AreaFx, At, FRotator::ZeroRotator, S->AreaFxScale, S);
 			}
 		}
 		SetMessage(N > 0 ? FString::Printf(TEXT("%d of the dead rise to fight for you"), N) : FString(TEXT("No dead near you to raise")));
@@ -569,7 +571,7 @@ void URDCombatComponent::ReleaseSpell(int32 Wi)
 	}
 	case ERDSpellKind::Rune:
 		RuneAt = Feet; RuneRadius = S->Radius; RuneUntil = Now + S->Duration; RuneShare = S->Amount;
-		SpawnSpellFx(S->ImpactFx, Feet, FRotator::ZeroRotator, S->ImpactFxScale, S);
+		FireSpellFx31(S->ImpactFx, Feet, FRotator::ZeroRotator, S->ImpactFxScale, S);
 		AddArea(ERDSpellKind::Rune, Feet, S->Duration, 0.f, 0.f, 0, true);
 		break;
 	case ERDSpellKind::Nova:
@@ -577,8 +579,8 @@ void URDCombatComponent::ReleaseSpell(int32 Wi)
 		// (it costs her: a share of her hit points, never the last of them)
 		const float Price = FMath::Min(Health * S->Amount, Health - 1.f);
 		if (Price > 0.f) { Health -= Price; DamageTaken += Price; Generator->AddHitText(L + FVector(0, 0, 90.f), Price, true); }
-		SpawnSpellFx(S->ImpactFx, L, FRotator::ZeroRotator, S->ImpactFxScale, S);
-		if (S->ShieldFx) SpawnSpellFx(S->ShieldFx, L, FRotator::ZeroRotator, S->ShieldFxScale, S);
+		FireSpellFx31(S->ImpactFx, L, FRotator::ZeroRotator, S->ImpactFxScale, S);
+		if (S->ShieldFx) if (UFXSystemComponent* Dome = SpawnSpellFx(S->ShieldFx, L, FRotator::ZeroRotator, S->ShieldFxScale, S)) TimedFx.Add({ Dome, 2.f, true });          // (the nova's dome: it had stayed for ever)
 		Around(L, S->Radius, [&](ARDMonster* Mo) { SpellHurt(Mo, Dmg, Mo->GetActorLocation(), true); });
 		break;
 	}
@@ -590,7 +592,7 @@ void URDCombatComponent::ReleaseSpell(int32 Wi)
 	{
 		ARDMonster* T = LastTarget.Get();
 		if (!T || T->IsDead()) T = PickTarget(S->Reach, true);
-		if (T) { SpawnSpellFx(S->ImpactFx, T->GetActorLocation(), FRotator::ZeroRotator, S->ImpactFxScale, S); SpellHurt(T, Dmg, T->GetActorLocation(), true); }
+		if (T) { FireSpellFx31(S->ImpactFx, T->GetActorLocation(), FRotator::ZeroRotator, S->ImpactFxScale, S); SpellHurt(T, Dmg, T->GetActorLocation(), true); }
 		break;
 	}
 	case ERDSpellKind::Corpse:
@@ -604,7 +606,7 @@ void URDCombatComponent::ReleaseSpell(int32 Wi)
 		{
 			if (N >= FMath::Max(S->Count, 1)) break;
 			const FVector P = C->GetActorLocation();
-			SpawnSpellFx(S->ImpactFx, P, FRotator::ZeroRotator, S->ImpactFxScale, S);
+			FireSpellFx31(S->ImpactFx, P, FRotator::ZeroRotator, S->ImpactFxScale, S);
 			if (URDBloodComponent* Bl = Generator->GetBlood()) Bl->Burst(P + FVector(0, 0, 30.f), FVector(0, 0, 1.f), 1.f);
 			Around(P, S->Radius, [&](ARDMonster* Mo) { SpellHurt(Mo, Dmg, Mo->GetActorLocation(), true); });
 			Generator->ConsumeCorpse(C);
@@ -616,7 +618,7 @@ void URDCombatComponent::ReleaseSpell(int32 Wi)
 	case ERDSpellKind::Pillar:
 	{
 		const FVector At = SpellTargetPoint(S->Reach);
-		SpawnSpellFx(S->ImpactFx, At, FRotator::ZeroRotator, S->ImpactFxScale, S);
+		FireSpellFx31(S->ImpactFx, At, FRotator::ZeroRotator, S->ImpactFxScale, S);
 		Around(At, S->Radius * 0.6f, [&](ARDMonster* Mo) { SpellHurt(Mo, Dmg, Mo->GetActorLocation(), true); });
 		AddArea(ERDSpellKind::Pillar, At, S->Duration, Dmg * FMath::Max(S->Burn, 0.1f), 0.f, 0, false);
 		break;
@@ -624,7 +626,7 @@ void URDCombatComponent::ReleaseSpell(int32 Wi)
 	case ERDSpellKind::Rift:
 	{
 		const FVector At = SpellTargetPoint(S->Reach);
-		SpawnSpellFx(S->ImpactFx, At + FVector(0, 0, 80.f), FRotator::ZeroRotator, S->ImpactFxScale, S);
+		FireSpellFx31(S->ImpactFx, At + FVector(0, 0, 80.f), FRotator::ZeroRotator, S->ImpactFxScale, S);
 		AddArea(ERDSpellKind::Rift, At, S->Duration, Dmg, 0.f, 0, false);
 		break;
 	}
@@ -640,8 +642,8 @@ void URDCombatComponent::ReleaseSpell(int32 Wi)
 		ARDMonster* K = Generator->SummonAlly(Generator->KnightMonster, At - FVector(0, 0, O->GetSimpleCollisionHalfHeight()), Generator->KnightStrength);
 		if (K)
 		{
-			SpawnSpellFx(S->ImpactFx, K->GetActorLocation(), FRotator::ZeroRotator, S->ImpactFxScale, S);
-			SpawnSpellFx(S->AreaFx, At - FVector(0, 0, O->GetSimpleCollisionHalfHeight() - 5.f), FRotator::ZeroRotator, S->AreaFxScale, S);
+			FireSpellFx31(S->ImpactFx, K->GetActorLocation(), FRotator::ZeroRotator, S->ImpactFxScale, S);
+			FireSpellFx31(S->AreaFx, At - FVector(0, 0, O->GetSimpleCollisionHalfHeight() - 5.f), FRotator::ZeroRotator, S->AreaFxScale, S);
 			SetMessage(FString::Printf(TEXT("%s comes to your side"), *(K->Title.IsEmpty() ? K->MonsterName.ToString() : K->Title)));
 		}
 		break;
@@ -691,8 +693,8 @@ void URDCombatComponent::ReleaseSpell(int32 Wi)
 		if (K)
 		{
 			++Summoned;
-			SpawnSpellFx(S->ImpactFx, K->GetActorLocation(), FRotator::ZeroRotator, S->ImpactFxScale, S);
-			SpawnSpellFx(S->AreaFx, At - FVector(0, 0, O->GetSimpleCollisionHalfHeight() - 5.f), FRotator::ZeroRotator, S->AreaFxScale, S);
+			FireSpellFx31(S->ImpactFx, K->GetActorLocation(), FRotator::ZeroRotator, S->ImpactFxScale, S);
+			FireSpellFx31(S->AreaFx, At - FVector(0, 0, O->GetSimpleCollisionHalfHeight() - 5.f), FRotator::ZeroRotator, S->AreaFxScale, S);
 			if (!Worst15) SetMessage(FString::Printf(TEXT("%s answers your call  (%d of %d)"), *(K->Title.IsEmpty() ? K->MonsterName.ToString() : K->Title), Generator->CountSummoned(S->Name), FMath::Max(S->Count, 1)));
 		}
 		else
@@ -716,18 +718,18 @@ void URDCombatComponent::ReleaseSpell(int32 Wi)
 	}
 	case ERDSpellKind::Sanctum:
 		SanctumAt = Feet; SanctumRadius = S->Radius; SanctumUntil = Now + S->Duration;
-		SpawnSpellFx(S->ImpactFx, Feet, FRotator::ZeroRotator, S->ImpactFxScale, S);
+		FireSpellFx31(S->ImpactFx, Feet, FRotator::ZeroRotator, S->ImpactFxScale, S);
 		if (S->ShieldFx) { FArea Ar; Ar.Kind = ERDSpellKind::Sanctum; Ar.At = Feet; Ar.Radius = S->Radius; Ar.Left = S->Duration; Ar.Spell = Si; Ar.Fx = SpawnSpellFx(S->ShieldFx, Feet + FVector(0, 0, 90.f), FRotator::ZeroRotator, S->ShieldFxScale, S); Areas.Add(Ar); }
 		break;
 	case ERDSpellKind::Apocalypse:
 	{
-		SpawnSpellFx(S->CastFx, L, FRotator::ZeroRotator, S->CastFxScale, S);
-		SpawnSpellFx(S->ImpactFx, Feet, FRotator::ZeroRotator, S->ImpactFxScale, S);
+		FireSpellFx31(S->CastFx, L, FRotator::ZeroRotator, S->CastFxScale, S);
+		FireSpellFx31(S->ImpactFx, Feet, FRotator::ZeroRotator, S->ImpactFxScale, S);
 		const FVector Eye = L + FVector(0, 0, 50.f);
 		Around(L, S->Reach, [&](ARDMonster* Mo)
 		{
 			if (!CanSee(Eye, Mo)) return;
-			SpawnSpellFx(S->AreaFx, Mo->GetActorLocation(), FRotator::ZeroRotator, S->AreaFxScale, S);
+			FireSpellFx31(S->AreaFx, Mo->GetActorLocation(), FRotator::ZeroRotator, S->AreaFxScale, S);
 			SpellHurt(Mo, Dmg, Mo->GetActorLocation(), true);
 		});
 		break;
@@ -794,7 +796,7 @@ void URDCombatComponent::TickSpells(float Dt, float Now)
 		{
 			Ar.FxTimer = Ar.Every;
 			const FVector P = Ar.At + FVector(SpellR.FRandRange(-0.6f, 0.6f) * Ar.Radius, SpellR.FRandRange(-0.6f, 0.6f) * Ar.Radius, 0.f);
-			SpawnSpellFx(S->AreaFx, P, FRotator::ZeroRotator, S->AreaFxScale, S);
+			FireSpellFx31(S->AreaFx, P, FRotator::ZeroRotator, S->AreaFxScale, S);
 		}
 		if (Ar.Kind == ERDSpellKind::Rift)
 			for (ARDMonster* Mo : Generator->GetMonsters())

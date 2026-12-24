@@ -62,3 +62,8 @@ paths:
 - **`TextureExporterTGA` asserts and takes the editor down** on a texture whose source format it does not take (`SupportsTexture`: `T_FloorTile_v1_BaseColor`). Do not export textures to read their colour in a stage that must finish.
 - **A handle held across a level load**: `SystemLibrary.is_valid` on it raises ("Cannot nativize ... ObjectInstance is null") instead of returning False. Wrap it in a try.
 - **A zero or NaN scale is a crash**: a transform the renderer cannot invert makes Lumen's cards assert (the palisaded villages' crash: `InverseFast` errors 20 ms after each palisade was laid). Refuse it where it is laid (`RDLaySane23`) and log it.
+
+## Stopping what a script is in the middle of (2026-12-23)
+
+- **A package run stopped from outside leaves `DefaultEngine.ini` changed**: `package_mistward.ps1` sets the packaged game's start map and game mode for the cook and puts them back in its `finally`, which a killed process never runs; the next run then refuses ("no GameDefaultMap / GlobalDefaultGameMode to set"). Look at `git diff claude_ue5/Config/DefaultEngine.ini` after stopping one and put the two lines back (`L_Fig4_Meadow`, `BP_Fig4GameMode`).
+- **PowerShell hands `$null` to a Windows call as an empty string**: `FindWindow($null, "Wait for ZenServer?")` asked for a window of class "" and never found the dialog, so `editor.ps1`'s launch hung behind it. Pass `[NullString]::Value`.

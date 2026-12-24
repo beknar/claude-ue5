@@ -135,7 +135,7 @@ void ARDArtProp::Land()
 	if (Art == RDArtAcid)
 	{
 		// (the vial breaks: its glass, then a bubbling pool where it fell)
-		if (D->Fx) Pc->SpawnFx(D->Fx, To, FRotator::ZeroRotator, D->FxScale);
+		if (D->Fx) Pc->FireFx31(D->Fx, To, FRotator::ZeroRotator, D->FxScale);
 		Pc->SpawnArtProp(*D, (uint8)ERDArtProp::Acid, To);
 		Destroy(); return;
 	}
@@ -164,7 +164,7 @@ void ARDArtProp::Land()
 	if (Art == RDArtRicochet)
 	{
 		// (at its monster: struck, sparks; on to the next, else gone)
-		if (Mo && !Mo->IsDead()) { Pc->ArtHit(Mo, A, D->DamageType); ++Reached; if (D->Fx2) Pc->SpawnFx(D->Fx2, Mo->GetActorLocation(), FRotator::ZeroRotator, D->FxScale); }
+		if (Mo && !Mo->IsDead()) { Pc->ArtHit(Mo, A, D->DamageType); ++Reached; if (D->Fx2) Pc->FireFx31(D->Fx2, Mo->GetActorLocation(), FRotator::ZeroRotator, D->FxScale); }
 		while (Next.Num() > 0 && (!Next[0].IsValid() || Next[0]->IsDead())) Next.RemoveAt(0);
 		if (Next.Num() > 0)
 		{
@@ -206,7 +206,7 @@ void ARDArtProp::Tick(float Dt)
 			if (URDCombatComponent* Pc = G->GetPlayerCombat())
 			{
 				const FRDSecondaryDef* Dd = G->FindSecondary(Art);
-				if (Dd && Dd->Fx2) Pc->SpawnFx(Dd->Fx2, GetActorLocation(), FRotator::ZeroRotator, Dd->FxScale);
+				if (Dd && Dd->Fx2) Pc->FireFx31(Dd->Fx2, GetActorLocation(), FRotator::ZeroRotator, Dd->FxScale);
 				for (ARDMonster* Mo : G->GetMonsters())
 					if (IsValid(Mo) && !Mo->IsDead() && !Mo->IsAlly() && FVector::Dist(Mo->GetActorLocation(), GetActorLocation()) < B) { Pc->ArtHit(Mo, A, Dd ? Dd->DamageType : ERDDamageType::None); ++Reached; }
 			}
@@ -500,8 +500,8 @@ bool URDCombatComponent::UseRogueArt(const FRDSecondaryDef& D)
 		{
 			ArtStrikeFromHiding();
 			ArtHit(Mo, Dag * V2 * AmbushArtMul(), D.DamageType); Mo->SlowFor(V, S);
-			if (D.Fx && Bd) SpawnFx(D.Fx, Bd->GetSocketLocation(TEXT("hand_r")), FRotator::ZeroRotator, D.FxScale, Bd, TEXT("hand_r"));
-			if (D.Fx2) SpawnFx(D.Fx2, Mo->GetActorLocation(), (Mo->GetActorLocation() - L).Rotation(), D.FxScale);
+			if (D.Fx && Bd) FireFx31(D.Fx, Bd->GetSocketLocation(TEXT("hand_r")), FRotator::ZeroRotator, D.FxScale, Bd, TEXT("hand_r"));
+			if (D.Fx2) FireFx31(D.Fx2, Mo->GetActorLocation(), (Mo->GetActorLocation() - L).Rotation(), D.FxScale);
 			Reached = 1; Number = Mo->GetSlowShare();
 		}
 	}
@@ -687,7 +687,7 @@ bool URDCombatComponent::UseRogueArt(const FRDSecondaryDef& D)
 				const FRDHeroDef* H = Generator->FindHero(Generator->CurrentHero);
 				if (IsStealthed()) ArtStrikeFromHiding();
 				ArtHit(Mo, Dag * V2 * (1.f + (H ? H->AmbushBonus : 0.f)), D.DamageType);
-				if (D.Fx2) SpawnFx(D.Fx2, Ml, (Ml - Spot).Rotation(), D.FxScale);
+				if (D.Fx2) FireFx31(D.Fx2, Ml, (Ml - Spot).Rotation(), D.FxScale);
 				LastMoveLength = FVector::Dist2D(L, Spot); Reached = 1; Number = Dag * V2 * (1.f + (H ? H->AmbushBonus : 0.f));
 			}
 		}
@@ -840,7 +840,7 @@ void URDCombatComponent::TickRogueArts(float Dt)
 		{
 			const int32 K = FMath::RoundToInt(RDArtNum(D->Values, 3.f)) - ArtLotusLeft;
 			for (ARDMonster* Mo : SecTargetsAround(D->Share * 100.f, -2.f)) { ArtHit(Mo, ArtLotusDmg, D->DamageType); ++ArtLotusHits; }
-			if (D->Fx) SpawnFx(D->Fx, C->GetActorLocation(), FRotator(0.f, C->GetActorRotation().Yaw + 120.f * K, 0.f), D->FxScale);
+			if (D->Fx) FireFx31(D->Fx, C->GetActorLocation(), FRotator(0.f, C->GetActorRotation().Yaw + 120.f * K, 0.f), D->FxScale);
 			if (ARDArtProp* P = SpawnArtProp(*D, (uint8)ERDArtProp::Afterimage, C->GetActorLocation()))
 			{
 				P->Until = Now + 0.45f; P->CopyPose(Body(), D->Material);
@@ -879,7 +879,7 @@ void URDCombatComponent::TickRogueArts(float Dt)
 					break;
 				}
 				ArtHit(Mo, ArtCutsDmg, D->DamageType); ++ArtCutsHits;
-				if (D->Fx) SpawnFx(D->Fx, Ml, FRotator(0.f, (Ml - C->GetActorLocation()).Rotation().Yaw, 35.f * (ArtCutsHits % 2 ? 1.f : -1.f)), D->FxScale);
+				if (D->Fx) FireFx31(D->Fx, Ml, FRotator(0.f, (Ml - C->GetActorLocation()).Rotation().Yaw, 35.f * (ArtCutsHits % 2 ? 1.f : -1.f)), D->FxScale);
 				PlayArtClip(D->Clip);
 			}
 			ArtCutsNext = Now + 0.15f;

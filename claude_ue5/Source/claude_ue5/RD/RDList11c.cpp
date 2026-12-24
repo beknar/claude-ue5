@@ -331,7 +331,7 @@ void URDCombatComponent::ReleaseCurse11(const FRDSpellDef& S, int32 SpellIndex)
 	if (bArea)
 	{
 		const FVector At = SpellTargetPoint(S.Reach);
-		SpawnSpellFx(S.ImpactFx, At, FRotator::ZeroRotator, S.ImpactFxScale, &S);
+		FireSpellFx31(S.ImpactFx, At, FRotator::ZeroRotator, S.ImpactFxScale, &S);
 		TArray<ARDMonster*> In;
 		for (ARDMonster* Mo : Generator->GetMonsters())
 		{
@@ -355,7 +355,7 @@ void URDCombatComponent::ReleaseCurse11(const FRDSpellDef& S, int32 SpellIndex)
 	ARDMonster* T = LastTarget.Get();
 	if (!T || T->IsDead()) T = PickTarget(S.Reach, true);
 	if (!T) { SetMessage(FString::Printf(TEXT("No enemy in front of you for %s"), *S.Name.ToString())); return; }
-	SpawnSpellFx(S.ImpactFx, T->GetActorLocation(), FRotator::ZeroRotator, S.ImpactFxScale, &S);
+	FireSpellFx31(S.ImpactFx, T->GetActorLocation(), FRotator::ZeroRotator, S.ImpactFxScale, &S);
 	float Secs = S.Duration, Amount = S.Amount;
 	FName Element = NAME_None;
 	switch (E)
