@@ -31,8 +31,16 @@
   "Holy31.BellTower": {"mesh": "BellTower", "collision": true},
   "Holy31.StreetArch": {"mesh": "StreetArch", "collision": true},
   "Holy31.BannerPole": {"mesh": "BannerPole", "collision": true},
-  "Holy31.Rotunda": {"mesh": "Rotunda", "collision": true}
+  "Holy31.Rotunda": {"mesh": "Rotunda", "collision": true},
+  "Holy31.C_WallOut": {"mesh": "C_WallOut", "collision": true},
+  "Holy31.C_WindowOut": {"mesh": "C_WindowOut", "collision": true},
+  "Holy31.C_Rose": {"mesh": "C_Rose", "collision": false},
+  "Holy31.C_Front": {"mesh": "C_Front", "collision": true},
+  "Holy31.C_Spire": {"mesh": "C_Spire", "collision": true},
+  "Holy31.C_Porch": {"mesh": "C_Porch", "collision": true},
+  "Holy31.C_Drape": {"mesh": "C_Drape", "collision": false}
  },
+ "ground": {"texture": "marble_floor", "tile": 300, "wide": true},
  "facings": [
   {"kinds": ["temple", "chapel", "monastery", "healer"], "names": ["Holy31T"]},
   {"kinds": ["home", "store", "smithy", "tavern", "storehouse", "barracks", "library"], "names": ["Holy31H"]}

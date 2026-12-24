@@ -87,6 +87,17 @@ struct FRDCityDress31
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "City31") float Radius = 700.f;
 };
 
+/** a city's paving (PR 7): the town ground's material with the kit's paving where its cobbles were (984 makes it) */
+USTRUCT(BlueprintType)
+struct FRDCityGround31
+{
+	GENERATED_BODY()
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "City31") int32 Plan = 0;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "City31") TObjectPtr<class UMaterialInterface> Material = nullptr;
+	/** the straight streets paved their whole width (before: a strip down their middle, the rest trodden earth) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "City31") bool bWide = false;
+};
+
 /** a city's building kinds given other walls: "<Facing>.<part>" in place of the style's own piece, wherever that piece exists */
 USTRUCT(BlueprintType)
 struct FRDCityFacing31

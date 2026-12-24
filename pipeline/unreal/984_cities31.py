@@ -176,13 +176,33 @@ def tables(J):
     return F, D, S
 
 
+def ground(J):
+    """a city's paving: a copy of the town ground's material whose cobbles (the vertex colour's G) are the kit's paving"""
+    d = J.get("ground"); g = generator(); src = g.get_editor_property("town_ground_material"); assert src, "no town ground material"
+    U = unreal; MP = U.MaterialProperty; name = f"M_T31_Ground_{J['kit']}"; path = f"{ROOT}/Mat/{name}"; t = d["texture"]
+    if not eal.does_asset_exist(path):
+        m = eal.duplicate_asset(src.get_path_name().split(".")[0], path); assert m, ("not copied", src)
+        wp = node(m, U.MaterialExpressionWorldPosition, -1500, 1700); xy = node(m, U.MaterialExpressionComponentMask, -1350, 1700, r=True, g=True, b=False); MEL.connect_material_expressions(wp, "", xy, "")
+        ts = node(m, U.MaterialExpressionScalarParameter, -1350, 1850, parameter_name="PavingTile", default_value=float(d.get("tile", 300.0))); uv = node(m, U.MaterialExpressionDivide, -1200, 1700); MEL.connect_material_expressions(xy, "", uv, "A"); MEL.connect_material_expressions(ts, "", uv, "B")
+        vc = node(m, U.MaterialExpressionVertexColor, -900, 2300); ST = U.MaterialSamplerType
+        def tx(k, y, st):
+            q = node(m, U.MaterialExpressionTextureSampleParameter2D, -1000, y, parameter_name="Paving" + k, texture=unreal.load_asset(f"{ROOT}/Tex/T31_{t}_{k}"), sampler_type=st, sampler_source=U.SamplerSourceMode.SSM_WRAP_WORLD_GROUP_SETTINGS); MEL.connect_material_expressions(uv, "", q, "UVs"); return q
+        T = {"D": tx("D", 1600, ST.SAMPLERTYPE_COLOR), "N": tx("N", 1850, ST.SAMPLERTYPE_NORMAL), "ORM": tx("ORM", 2100, ST.SAMPLERTYPE_MASKS)}
+        for prop, k, pin in ((MP.MP_BASE_COLOR, "D", "RGB"), (MP.MP_NORMAL, "N", "RGB"), (MP.MP_ROUGHNESS, "ORM", "G")):
+            was, out = MEL.get_material_property_input_node(m, prop), MEL.get_material_property_input_node_output_name(m, prop); assert was, ("the ground has no", prop)
+            l = node(m, U.MaterialExpressionLinearInterpolate, -150, {"D": 1600, "N": 1850, "ORM": 2100}[k]); a = MEL.connect_material_expressions(was, out, l, "A"); b = MEL.connect_material_expressions(T[k], pin, l, "B"); c = MEL.connect_material_expressions(vc, "G", l, "Alpha")
+            assert a and b and c and MEL.connect_material_property(l, "", prop), ("not joined", prop)
+        MEL.recompile_material(m); eal.save_loaded_asset(m, False); P(name, "made from", src.get_name(), MEL.get_statistics(m).num_pixel_shader_instructions, "instructions")
+    o = unreal.RDCityGround31(); o.plan = J["plan"]; o.material = unreal.load_asset(path); o.wide = bool(d.get("wide", False)); return [o]
+
+
 def generator():
     w = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world()
     if not w or not w.get_path_name().startswith(MAP + "."): unreal.get_editor_subsystem(unreal.LevelEditorSubsystem).load_level(MAP)
     return next(a for a in unreal.get_editor_subsystem(unreal.EditorActorSubsystem).get_all_level_actors() if isinstance(a, unreal.RDDungeonGenerator))
 
 
-def write(J, pcs, F, D, S):
+def write(J, pcs, F, D, S, G=()):
     g = generator(); allp = g.get_editor_property("pieces"); pre = J["prefix"]
     if pcs is not None:
         gone = [k for k in allp.keys() if str(k).startswith(pre) and str(k) not in pcs]
@@ -194,7 +214,7 @@ def write(J, pcs, F, D, S):
             for n in o.pieces: assert str(n) in have, ("a piece that is not there", str(n))
         for o in S:
             for p in o.parts: assert str(p.piece) == "None" or str(p.piece) in have, ("a part that is not there", str(p.piece))
-    for prop, mine in (("city_facing31", F), ("city_dress31", D), ("city_sets31", S)): g.set_editor_property(prop, [o for o in g.get_editor_property(prop) if o.plan != J["plan"]] + mine)
+    for prop, mine in (("city_facing31", F), ("city_dress31", D), ("city_sets31", S), ("city_ground31", list(G))): g.set_editor_property(prop, [o for o in g.get_editor_property(prop) if o.plan != J["plan"]] + mine)
     g.modify(); ok = unreal.get_editor_subsystem(unreal.LevelEditorSubsystem).save_current_level(); P(J["kit"], "pieces", len(pcs or {}), "facings", len(F), "dress", len(D), "sets", len(S), "saved", ok); g = None
 
 
@@ -207,7 +227,7 @@ def city(name, only=None):
         p.adjust = unreal.Transform(location=V(d.get("at", [0, 0, 0])), rotation=unreal.Rotator(roll=r[0], pitch=r[1], yaw=r[2]), scale=unreal.Vector(s, s, s)); p.size = (b.max - b.min) * s
         if d.get("cull"): p.cull_distance = float(d["cull"])
         pcs[k] = p
-    F, D, S = tables(J); write(J, pcs, F, D, S)
+    F, D, S = tables(J); write(J, pcs, F, D, S, ground(J) if J.get("ground") else ())
 
 
 def city_off(name):

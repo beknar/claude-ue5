@@ -1726,11 +1726,19 @@ private:
 	void LayCity31();
 	void CityDress31(int32 BI);
 	void CityRoof31(int32 BI, float Top);
+	/** (PR 7) Vel Morrath's cathedral in the kit's marble: its piece's name (the old one where the kit has none), its roofs, spires, porch and
+	 *  drapes; the porch's flights, on which the people posted there stand */
+	FName HolyPc31(const TCHAR* Part, const TCHAR* Was) const;
+	bool CathedralTop31(int32 BI, float T);
+	void CathedralPorch31(const FVector& Edge, const FVector& Out, float T);
+	FVector PorchAt31 = FVector::ZeroVector, PorchOut31 = FVector::ZeroVector;
 	void TickCity31(float Dt, float Now, const FVector& Her);
 	FVector GateIn31() const;
 public:
 	/** (for the generator's GetCity31Lines / GetCityMovers31: this section's own part) */
 	TArray<FString> City31Lines() const;
+	/** how high the cathedral's porch stands over the ground at a point (cm; 0 off its flights) */
+	float PorchLift31(const FVector2D& P) const;
 	TArray<FString> CityMoverLines31() const;
 private:
 	/** the square's middle and axes, kept by the plan for PlanStalls17 */

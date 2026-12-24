@@ -452,3 +452,109 @@ TArray<FString> ARDDungeonGenerator::GetCityMovers31() const
 	const ARDSection* S = GetSection(FIntPoint::ZeroValue);
 	return S ? S->CityMoverLines31() : TArray<FString>();
 }
+
+// ================================================================================================ PR 7: the cities' paving; Vel Morrath's cathedral
+const FRDCityGround31* ARDDungeonGenerator::CityGroundOf31() const
+{
+	if (!bTown || !RDCity31On(TownPlan)) return nullptr;
+	return CityGround31.FindByPredicate([this](const FRDCityGround31& G) { return G.Plan == TownPlan; });
+}
+
+FName ARDSection::HolyPc31(const TCHAR* Part, const TCHAR* Was) const
+{
+	if (Generator && Generator->TownPlan == 1 && RDCity31On(1))
+	{
+		const FName Nm(*FString::Printf(TEXT("Holy31.%s"), Part));
+		if (Generator->Piece(Nm)) return Nm;
+	}
+	return FName(Was);
+}
+
+void ARDSection::CathedralPorch31(const FVector& Edge, const FVector& Out, float T)
+{
+	// (its back on the outer stone's face, 25 cm out of the wall's line; a way 5 m wide through its middle at the street's height)
+	PorchAt31 = PorchOut31 = FVector::ZeroVector;
+	const FVector At = Edge + Out * (T + 25.f);
+	if (!AddPiece(TEXT("Holy31.C_Porch"), FTransform(FRotator(0, Out.Rotation().Yaw, 0), At))) return;
+	PorchAt31 = At; PorchOut31 = Out;
+}
+
+float ARDSection::PorchLift31(const FVector2D& P) const
+{
+	if (PorchOut31.IsNearlyZero()) return 0.f;
+	const FVector2D O(PorchOut31), D = P - FVector2D(PorchAt31);
+	const float X = FVector2D::DotProduct(D, O), Y = FMath::Abs(-O.Y * D.X + O.X * D.Y);
+	// (blender_numpy/holy31.py's C_Porch: five steps of 15 cm, each 42 cm in from the one below at the front and 36 cm at the side)
+	if (X < 0.f || X > 460.f || Y < 250.f || Y > 750.f) return 0.f;
+	return 15.f * (1 + FMath::Min3(FMath::FloorToInt((460.f - X) / 42.f), FMath::FloorToInt((750.f - Y) / 36.f), 4));
+}
+
+bool ARDSection::CathedralTop31(int32 BI, float T)
+{
+	const FTownBld& B = TownBlds[BI];
+	const FName Roof(TEXT("Holy31T.FlatRoof")), Para(TEXT("Holy31T.Parapet")), Corner(TEXT("Holy31T.ParapetCorner")), Front(TEXT("Holy31.C_Front")), Spire(TEXT("Holy31.C_Spire")), Dome(TEXT("Holy31.DomeLarge")), Small(TEXT("Holy31.DomeSmall"));
+	for (const FName& Nm : { Roof, Para, Front, Spire, Dome }) if (!Generator->Piece(Nm)) return false;
+	const float M = Generator->TileSize, Yaw0 = TownBldYaw(B);
+	const FVector Fw = FRotator(0, Yaw0, 0).RotateVector(FVector(1, 0, 0));          // (out of the great door)
+	auto Rect = [&](int32 K0, int32 K1)
+	{
+		FIntRect U(FIntPoint(MAX_int32, MAX_int32), FIntPoint(MIN_int32, MIN_int32));
+		for (int32 K = K0; K <= K1; ++K) { const FRoom& Rm = Rooms[B.Rooms[K]]; U.Min = U.Min.ComponentMin(Rm.Min); U.Max = U.Max.ComponentMax(Rm.Max); }
+		return U;
+	};
+	auto MidOf = [&](const FIntRect& U) { return (TileWorld(U.Min) + TileWorld(U.Max - FIntPoint(1, 1))) * 0.5f; };
+	// (a flat roof over a rectangle and its walls' outer stone: tiles and balustrade stretched by the walls' thickness; none under the front's
+	// gable, nor where a part of the cathedral as high or higher stands beside it)
+	auto TopOf = [&](const FIntPoint& Q)
+	{
+		const int32 K = In(Q) ? B.Rooms.IndexOfByKey((int32)Owner[Idx(Q)]) : INDEX_NONE;
+		return K == INDEX_NONE ? 0.f : K <= 2 ? 1500.f : K <= 4 ? 900.f : 2700.f;
+	};
+	auto Flat = [&](const FIntRect& U, float Top, bool bGable)
+	{
+		const FVector C = MidOf(U);
+		const float Hx = U.Width() * M * 0.5f, Hy = U.Height() * M * 0.5f, Sx = (Hx + T) / Hx, Sy = (Hy + T) / Hy;
+		for (int32 X = 0; X < U.Width(); ++X)
+			for (int32 Y = 0; Y < U.Height(); ++Y) AddPiece(Roof, FTransform(FRotator::ZeroRotator, C + FVector(((X + 0.5f) * M - Hx) * Sx, ((Y + 0.5f) * M - Hy) * Sy, Top), FVector(Sx, Sy, 1.f)));
+		for (const FIntPoint& D : C31Dir4)
+		{
+			const FVector O(D.X, D.Y, 0.f), Al(-O.Y, O.X, 0.f);
+			if (bGable && FVector::DotProduct(Fw, O) > 0.7f) continue;
+			const float Half = D.X ? Hy : Hx, Off = (D.X ? Hx : Hy) + T, St = D.X ? Sy : Sx;
+			for (int32 K = 0; K < FMath::RoundToInt(2.f * Half / M); ++K)
+			{
+				const FIntPoint Q = D.X ? FIntPoint(D.X > 0 ? U.Max.X : U.Min.X - 1, U.Min.Y + K) : FIntPoint(U.Min.X + K, D.Y > 0 ? U.Max.Y : U.Min.Y - 1);
+				if (TopOf(Q) >= Top - 5.f) continue;
+				AddPiece(Para, FTransform(FRotator(0, O.Rotation().Yaw, 0), C + O * Off + Al * (((K + 0.5f) * M - Half) * St) + FVector(0, 0, Top), FVector(1.f, St, 1.f)));
+			}
+		}
+	};
+	const FIntRect Nave = Rect(0, 2), Choir = Rect(2, 2);
+	const FVector Nc = MidOf(Nave);
+	const float NaveW = FMath::Min(Nave.Width(), Nave.Height()) * M, NaveL = FMath::Max(Nave.Width(), Nave.Height()) * M;
+	Flat(Nave, 1502.f, true);
+	// (the front's gable with the rose window, on the outer stone's line, made 33 m wide)
+	AddPiece(Front, FTransform(FRotator(0, Yaw0, 0), Nc + Fw * (NaveL * 0.5f + T) + FVector(0, 0, 1502.f), FVector(1.f, NaveW / 3300.f, 1.f)), true);
+	// (the great dome over the choir's end of the nave, made as wide as its piece)
+	const FRDPiece* Dp = Generator->Piece(Dome); const FRDPiece* Sp = Generator->Piece(Small); const FRDPiece* Tp = Generator->Piece(Spire);
+	AddPieceAt(Dome, MidOf(Choir) + Fw * (3.f * M) + FVector(0, 0, 1502.f), Yaw0, 0.74f * NaveW / FMath::Max(100.f, (float)Dp->Size.Y), true);
+	for (int32 K = 3; K <= 4; ++K)
+	{
+		const FIntRect A = Rect(K, K);
+		const FVector Ac = MidOf(A);
+		Flat(A, 902.f, false);
+		const float L = FMath::Max(A.Width(), A.Height()) * M;
+		if (Sp) for (int32 I = 0; I < 3; ++I) AddPieceAt(Small, Ac + Fw * ((I - 1) * L * 0.31f) + FVector(0, 0, 902.f), Yaw0, 660.f / FMath::Max(100.f, (float)Sp->Size.Y), true);
+	}
+	for (int32 K = 5; K <= 6; ++K)
+	{
+		const FIntRect A = Rect(K, K);
+		const FVector Tc = MidOf(A);
+		const float Wd = FMath::Min(A.Width(), A.Height()) * M + 2.f * T;
+		for (int32 X = 0; X < A.Width(); ++X) for (int32 Y = 0; Y < A.Height(); ++Y) AddPiece(Roof, FTransform(FRotator::ZeroRotator, TileWorld(A.Min + FIntPoint(X, Y)) + FVector(0, 0, 2702.f)));
+		AddPieceAt(Spire, Tc + FVector(0, 0, 2702.f), Yaw0, (Wd + 40.f) / FMath::Max(100.f, (float)Tp->Size.Y), true);
+		AddPiece(TEXT("Holy31.C_Drape"), FTransform(FRotator(0, Yaw0, 0), Tc + Fw * (A.Width() == A.Height() ? Wd * 0.5f : (FMath::Abs(Fw.X) > 0.5f ? A.Width() : A.Height()) * M * 0.5f + T) + FVector(0, 0, 2660.f)), true);
+	}
+	UE_LOG(LogRDCity31, Log, TEXT("RDCITY31 the cathedral's top: the nave %.0f x %.0f cm, the porch %s"), NaveL, NaveW, PorchOut31.IsNearlyZero() ? TEXT("none") : TEXT("laid"));
+	return true;
+}
