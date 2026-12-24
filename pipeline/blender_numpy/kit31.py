@@ -169,6 +169,68 @@ def card(w, h, at=(0, 0, 0), mat="banner_crimson", rot_z=0.0, bow=0.0, seg=6, uv
     return ob
 
 
+def uv_strip(ob, mat, z0, z1, along="y"):
+    """a band's faces that look out: the picture's height over z0..z1 m, its length by tile_m (a frieze, a rune band)"""
+    me = ob.data; uv = me.uv_layers.get("UVMap") or me.uv_layers.new(name="UVMap"); t = tile_m(mat); M = ob.matrix_world
+    for p in me.polygons:
+        for li in p.loop_indices:
+            v = M @ me.vertices[me.loops[li].vertex_index].co
+            uv.data[li].uv = ((v.y if along == "y" else v.x) / t, (v.z - z0) / (z1 - z0))
+    return ob
+
+
+def uv_panel(ob, y0, y1, z0, z1):
+    """a picture shown once on the faces that look along X, over y0..y1 and z0..z1 m (a window, a panel)"""
+    me = ob.data; uv = me.uv_layers.get("UVMap") or me.uv_layers.new(name="UVMap"); M = ob.matrix_world
+    for p in me.polygons:
+        for li in p.loop_indices:
+            v = M @ me.vertices[me.loops[li].vertex_index].co; uv.data[li].uv = ((v.y - y0) / (y1 - y0), (v.z - z0) / (z1 - z0))
+    return ob
+
+
+def arch(w, h, spring, n=7, pointed=True, y=0.0, z=0.0):
+    """an arch's outline [(across, up)] from its foot left round to its foot right: w wide, h high in all, its curve from `spring` up"""
+    r = h - spring; out = [(y - w / 2, z), (y - w / 2, z + spring)]
+    if pointed and r > w / 2 + 1e-4:          # (a rise lower than half the width: a round or flattened arch)
+        # (two arcs, each struck from a centre on the springing line, meeting at the crown)
+        R_ = (r * r + (w / 2) ** 2) / w; a1 = math.acos(max(-1.0, min(1.0, (R_ - w / 2) / R_)))
+        L = [(y - w / 2 + R_ - R_ * math.cos(a1 * i / n), z + spring + R_ * math.sin(a1 * i / n)) for i in range(1, n + 1)]
+        out += L + [(2 * y - a, b) for a, b in reversed(L[:-1])]
+    else:
+        out += [(y - w / 2 * math.cos(math.pi * i / (2 * n)), z + spring + r * math.sin(math.pi * i / (2 * n))) for i in range(1, 2 * n)]
+    return out + [(y + w / 2, z + spring), (y + w / 2, z)]
+
+
+def cut(ob, *cutters):
+    """the cutters taken out of ob (exact boolean); its UVs laid again by its faces"""
+    mat = ob.data.materials[0].name[4:]
+    for c in cutters:
+        m = ob.modifiers.new("cut", "BOOLEAN"); m.operation = "DIFFERENCE"; m.solver = "EXACT"; m.object = c
+        me = bpy.data.meshes.new_from_object(ob.evaluated_get(bpy.context.evaluated_depsgraph_get())); ob.modifiers.clear(); ob.data = me
+        bpy.data.objects.remove(c, do_unlink=True)
+    ob.data.materials.clear(); ob.data.materials.append(material(mat))
+    for p in ob.data.polygons: p.material_index = 0
+    return uv_box(ob, mat)
+
+
+def ring(outline, width, depth, at=(0, 0, 0), mat="gold_leaf", closed=False, rot_z=0.0, name="ring"):
+    """a moulding width m wide round the outside of an open outline [(across, up)] (an arch's), depth m thick, its middle at `at`"""
+    bm = bmesh.new(); uvl = bm.loops.layers.uv.new("UVMap"); t = tile_m(mat); P = [Vector((0, a, b)) for a, b in outline]; Q = []
+    for i, p in enumerate(P):
+        a = (P[i] - P[i - 1]).normalized() if i else (P[1] - P[0]).normalized(); b = (P[i + 1] - P[i]).normalized() if i + 1 < len(P) else a
+        d = (a + b).normalized() if (a + b).length > 1e-4 else a; n = Vector((0, -d.z, d.y)); Q.append(p + n * width / max(0.4, d.dot(b)))
+    c = [(P, -depth / 2), (P, depth / 2), (Q, depth / 2), (Q, -depth / 2)]
+    R_ = [[bm.verts.new((x, v.y, v.z)) for v in L] for L, x in c]; s = 0.0
+    for i in range(len(P) - 1):
+        s1 = s + (P[i + 1] - P[i]).length
+        for k in range(4):
+            k1 = (k + 1) % 4; f = bm.faces.new([R_[k][i], R_[k][i + 1], R_[k1][i + 1], R_[k1][i]]); w = width if k in (1, 3) else depth
+            for lp, u in zip(f.loops, ((s, 0), (s1, 0), (s1, w), (s, w))): lp[uvl].uv = (u[0] / t, u[1] / t)
+        s = s1
+    for e in (0, -1): bm.faces.new([R_[k][e] for k in range(4)])
+    return link(bm, name, mat, False, Matrix.Translation(at) @ Matrix.Rotation(rot_z, 4, "Z"))
+
+
 def copy(ob, at=(0, 0, 0), rot_z=0.0):
     c = ob.copy(); c.data = ob.data.copy(); bpy.context.scene.collection.objects.link(c)
     c.matrix_world = Matrix.Translation(at) @ Matrix.Rotation(rot_z, 4, "Z") @ ob.matrix_world; return c
