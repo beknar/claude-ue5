@@ -41,10 +41,14 @@ static TAutoConsoleVariable<FString> CVarRDFloat30Masters(TEXT("rd.Float30Master
 static TAutoConsoleVariable<int32> CVarRDSwayPhase30(TEXT("rd.SwayPhase30"), 1,
 	TEXT("PR 4: 1 = list 28's sway (977 wind's copies) given each instance's own phase, frequency and gust (MPC_RD_Wind's Phase30 1); 0 = the phase by the tree's place alone, as list 28"));
 
+// (the list of 2026-12-24's PR 3, RDList31b.cpp: the bases 983 plants read as bobbing off their graphs)
+bool RDBobBase31(const FString& BaseName);
+
 /** RDList29b.cpp's master rule asks it: the base material's name bobs a plant (rd.Float30 on) */
 bool RDFloat30BaseBobs(const FString& BaseName)
 {
 	if (CVarRDFloat30.GetValueOnGameThread() == 0 || BaseName.IsEmpty()) return false;
+	if (RDBobBase31(BaseName)) return true;
 	TArray<FString> Names; CVarRDFloat30Masters.GetValueOnGameThread().ParseIntoArray(Names, TEXT(","), true);
 	for (FString& N : Names)
 	{
