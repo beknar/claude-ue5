@@ -4210,6 +4210,9 @@ public:
 	/** the base materials whose plants bob or stand off their foot, read off their graphs by 983 plants (rd.Clump31): drawn without their
 	 *  world position offset by list 29's and 30's rule */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List31") TArray<FString> WildBobBases31;
+	/** the low plants of every biome whose pack's own offset lifts them off their foot, by mesh (983 plants; rd.Clump31): drawn without it,
+	 *  whatever their base is called and though the wind's set names their material */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List31") TArray<TObjectPtr<UStaticMesh>> WildBobMeshes31;
 	/** the dead trees' materials with a sway of each tree's own (983 plants' copies; rd.DeadTrees31) */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List31") TArray<TObjectPtr<UMaterialInterface>> WildDeadTreeMats31;
 	void SyncBob31() const;
