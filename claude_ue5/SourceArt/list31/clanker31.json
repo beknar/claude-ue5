@@ -1,0 +1,716 @@
+{
+ "Hauler": {
+  "fbx": "SK_Clanker_Hauler.fbx",
+  "height_cm": 450.0,
+  "half_width_cm": 158.5,
+  "front_cm": 106.0,
+  "back_cm": 141.0,
+  "radius_cm": 162,
+  "reach_cm": 191.6,
+  "tallest_cm": 441.7,
+  "triangles": 24158,
+  "slots": [
+   "T31_iron_rivet",
+   "T31_brass_worn",
+   "T31_copper_rivet",
+   "T31_glow_orange",
+   "T31_glow_amber"
+  ],
+  "bones": [
+   "root",
+   "hips",
+   "body",
+   "head",
+   "thigh_L",
+   "shin_L",
+   "foot_L",
+   "pcyl_L",
+   "prod_L",
+   "arm_L",
+   "fore_L",
+   "hand_L",
+   "thigh_R",
+   "shin_R",
+   "foot_R",
+   "pcyl_R",
+   "prod_R",
+   "arm_R",
+   "fore_R",
+   "hand_R",
+   "vent_L",
+   "vent_R",
+   "wheel"
+  ],
+  "stride_cm": 245.0,
+  "walk_speed_cm_s": 99.32,
+  "planted_share": 0.64,
+  "turn_deg": 40.0,
+  "turn_deg_s": 13.33,
+  "clips": {
+   "Idle": {
+    "length_s": 6.0,
+    "frames": 181
+   },
+   "Walk": {
+    "length_s": 2.4667,
+    "frames": 75
+   },
+   "Turn": {
+    "length_s": 3.0,
+    "frames": 91
+   },
+   "TurnR": {
+    "length_s": 3.0,
+    "frames": 91
+   },
+   "Vent": {
+    "length_s": 4.4,
+    "frames": 133
+   }
+  },
+  "vent_from_s": 0.8,
+  "vent_to_s": 3.4,
+  "vents": {
+   "vent_L": {
+    "bone": "vent_L",
+    "on": "body",
+    "at_cm": [
+     -16.0,
+     -0.0,
+     446.0
+    ]
+   },
+   "vent_R": {
+    "bone": "vent_R",
+    "on": "body",
+    "at_cm": [
+     -10.0,
+     -70.0,
+     398.0
+    ]
+   }
+  },
+  "feet": {
+   "foot_L": {
+    "bone": "foot_L",
+    "pivot_z_cm": 30.0,
+    "sole_cm": [
+     [
+      -30.5,
+      -43.2,
+      0.0
+     ],
+     [
+      -30.5,
+      -76.8,
+      0.0
+     ],
+     [
+      65.0,
+      -32.6,
+      0.0
+     ],
+     [
+      65.0,
+      -87.4,
+      0.0
+     ],
+     [
+      -17.3,
+      -32.0,
+      0.0
+     ],
+     [
+      -17.3,
+      -88.0,
+      0.0
+     ]
+    ]
+   },
+   "foot_R": {
+    "bone": "foot_R",
+    "pivot_z_cm": 30.0,
+    "sole_cm": [
+     [
+      -30.5,
+      76.8,
+      0.0
+     ],
+     [
+      -30.5,
+      43.2,
+      0.0
+     ],
+     [
+      65.0,
+      87.4,
+      0.0
+     ],
+     [
+      65.0,
+      32.6,
+      0.0
+     ],
+     [
+      -17.3,
+      88.0,
+      0.0
+     ],
+     [
+      -17.3,
+      32.0,
+      0.0
+     ]
+    ]
+   }
+  },
+  "measured": {
+   "Idle": {
+    "sole_lowest_cm": -0.0,
+    "planted_sole_highest_cm": 0.0,
+    "planted_slide_cm": 0.0,
+    "joint_open_cm": 0.0001,
+    "piston_off_cm": 0.0,
+    "ends_meet_cm": 0.0001
+   },
+   "Walk": {
+    "sole_lowest_cm": -0.047,
+    "planted_sole_highest_cm": 0.0,
+    "planted_slide_cm": 0.024,
+    "joint_open_cm": 0.0001,
+    "piston_off_cm": 0.05,
+    "ends_meet_cm": 0.0001
+   },
+   "Turn": {
+    "sole_lowest_cm": -0.002,
+    "planted_sole_highest_cm": 0.016,
+    "planted_slide_cm": 0.166,
+    "joint_open_cm": 0.0001,
+    "piston_off_cm": 0.005,
+    "ends_meet_cm": 0.0001
+   },
+   "TurnR": {
+    "sole_lowest_cm": -0.002,
+    "planted_sole_highest_cm": 0.016,
+    "planted_slide_cm": 0.166,
+    "joint_open_cm": 0.0001,
+    "piston_off_cm": 0.005,
+    "ends_meet_cm": 0.0001
+   },
+   "Vent": {
+    "sole_lowest_cm": -0.01,
+    "planted_sole_highest_cm": 0.0,
+    "planted_slide_cm": 0.001,
+    "joint_open_cm": 0.0001,
+    "piston_off_cm": 0.009,
+    "ends_meet_cm": 0.0001
+   },
+   "mesh_lowest_cm": -0.047,
+   "leg_short_cm": 0.0,
+   "weights_off_cm": 0.0001
+  },
+  "read_back": {
+   "bones": 23,
+   "root": [
+    "root"
+   ],
+   "triangles": 24158,
+   "takes": [
+    "Armature|Armature|Idle",
+    "Armature|Armature|Turn",
+    "Armature|Armature|TurnR",
+    "Armature|Armature|Vent",
+    "Armature|Armature|Walk"
+   ],
+   "colours": [],
+   "box": [
+    [
+     -141.0,
+     -158.5,
+     -0.0
+    ],
+    [
+     106.0,
+     158.5,
+     450.0
+    ]
+   ]
+  }
+ },
+ "Porter": {
+  "fbx": "SK_Clanker_Porter.fbx",
+  "height_cm": 218.0,
+  "half_width_cm": 66.4,
+  "front_cm": 37.3,
+  "back_cm": 63.0,
+  "radius_cm": 70,
+  "reach_cm": 86.1,
+  "tallest_cm": 213.9,
+  "triangles": 17674,
+  "slots": [
+   "T31_iron_rivet",
+   "T31_brass_worn",
+   "T31_copper_rivet",
+   "T31_glow_orange",
+   "T31_glow_amber"
+  ],
+  "bones": [
+   "root",
+   "hips",
+   "body",
+   "head",
+   "thigh_L",
+   "shin_L",
+   "foot_L",
+   "pcyl_L",
+   "prod_L",
+   "arm_L",
+   "fore_L",
+   "hand_L",
+   "thigh_R",
+   "shin_R",
+   "foot_R",
+   "pcyl_R",
+   "prod_R",
+   "arm_R",
+   "fore_R",
+   "hand_R",
+   "vent_L",
+   "vent_R",
+   "wheel"
+  ],
+  "stride_cm": 122.0,
+  "walk_speed_cm_s": 107.65,
+  "planted_share": 0.62,
+  "turn_deg": 50.0,
+  "turn_deg_s": 31.25,
+  "clips": {
+   "Idle": {
+    "length_s": 4.0,
+    "frames": 121
+   },
+   "Walk": {
+    "length_s": 1.1333,
+    "frames": 35
+   },
+   "Turn": {
+    "length_s": 1.6,
+    "frames": 49
+   },
+   "TurnR": {
+    "length_s": 1.6,
+    "frames": 49
+   },
+   "Vent": {
+    "length_s": 3.2,
+    "frames": 97
+   }
+  },
+  "vent_from_s": 0.8,
+  "vent_to_s": 2.2,
+  "vents": {
+   "vent_L": {
+    "bone": "vent_L",
+    "on": "body",
+    "at_cm": [
+     -16.0,
+     -17.0,
+     218.0
+    ]
+   },
+   "vent_R": {
+    "bone": "vent_R",
+    "on": "body",
+    "at_cm": [
+     12.0,
+     36.0,
+     136.0
+    ]
+   }
+  },
+  "feet": {
+   "foot_L": {
+    "bone": "foot_L",
+    "pivot_z_cm": 14.0,
+    "sole_cm": [
+     [
+      -11.6,
+      -14.7,
+      0.0
+     ],
+     [
+      -11.6,
+      -27.3,
+      0.0
+     ],
+     [
+      27.5,
+      -10.7,
+      0.0
+     ],
+     [
+      27.5,
+      -31.3,
+      0.0
+     ],
+     [
+      -6.2,
+      -10.5,
+      0.0
+     ],
+     [
+      -6.2,
+      -31.5,
+      0.0
+     ]
+    ]
+   },
+   "foot_R": {
+    "bone": "foot_R",
+    "pivot_z_cm": 14.0,
+    "sole_cm": [
+     [
+      -11.6,
+      27.3,
+      0.0
+     ],
+     [
+      -11.6,
+      14.7,
+      0.0
+     ],
+     [
+      27.5,
+      31.3,
+      0.0
+     ],
+     [
+      27.5,
+      10.7,
+      0.0
+     ],
+     [
+      -6.2,
+      31.5,
+      0.0
+     ],
+     [
+      -6.2,
+      10.5,
+      0.0
+     ]
+    ]
+   }
+  },
+  "measured": {
+   "Idle": {
+    "sole_lowest_cm": -0.0,
+    "planted_sole_highest_cm": 0.0,
+    "planted_slide_cm": 0.0,
+    "joint_open_cm": 0.0,
+    "piston_off_cm": 0.0,
+    "ends_meet_cm": 0.0
+   },
+   "Walk": {
+    "sole_lowest_cm": -0.065,
+    "planted_sole_highest_cm": 0.0,
+    "planted_slide_cm": 0.029,
+    "joint_open_cm": 0.0,
+    "piston_off_cm": 0.072,
+    "ends_meet_cm": 0.0
+   },
+   "Turn": {
+    "sole_lowest_cm": -0.002,
+    "planted_sole_highest_cm": 0.009,
+    "planted_slide_cm": 0.083,
+    "joint_open_cm": 0.0,
+    "piston_off_cm": 0.006,
+    "ends_meet_cm": 0.0
+   },
+   "TurnR": {
+    "sole_lowest_cm": -0.002,
+    "planted_sole_highest_cm": 0.009,
+    "planted_slide_cm": 0.082,
+    "joint_open_cm": 0.0,
+    "piston_off_cm": 0.006,
+    "ends_meet_cm": 0.0
+   },
+   "Vent": {
+    "sole_lowest_cm": -0.005,
+    "planted_sole_highest_cm": 0.0,
+    "planted_slide_cm": 0.0,
+    "joint_open_cm": 0.0,
+    "piston_off_cm": 0.003,
+    "ends_meet_cm": 0.0
+   },
+   "mesh_lowest_cm": -0.064,
+   "leg_short_cm": 0.0,
+   "weights_off_cm": 0.0
+  },
+  "read_back": {
+   "bones": 23,
+   "root": [
+    "root"
+   ],
+   "triangles": 17674,
+   "takes": [
+    "Armature|Armature|Idle",
+    "Armature|Armature|Turn",
+    "Armature|Armature|TurnR",
+    "Armature|Armature|Vent",
+    "Armature|Armature|Walk"
+   ],
+   "colours": [],
+   "box": [
+    [
+     -63.0,
+     -66.4,
+     -0.0
+    ],
+    [
+     37.3,
+     66.4,
+     218.0
+    ]
+   ]
+  }
+ },
+ "Walker": {
+  "fbx": "SK_Clanker_Walker.fbx",
+  "height_cm": 300.0,
+  "half_width_cm": 117.8,
+  "front_cm": 79.0,
+  "back_cm": 87.4,
+  "radius_cm": 122,
+  "reach_cm": 140.9,
+  "tallest_cm": 294.1,
+  "triangles": 23820,
+  "slots": [
+   "T31_iron_rivet",
+   "T31_brass_worn",
+   "T31_copper_rivet",
+   "T31_glow_amber",
+   "T31_glow_orange"
+  ],
+  "bones": [
+   "root",
+   "hips",
+   "body",
+   "head",
+   "thigh_L",
+   "shin_L",
+   "foot_L",
+   "pcyl_L",
+   "prod_L",
+   "arm_L",
+   "fore_L",
+   "hand_L",
+   "thigh_R",
+   "shin_R",
+   "foot_R",
+   "pcyl_R",
+   "prod_R",
+   "arm_R",
+   "fore_R",
+   "hand_R",
+   "vent_L",
+   "vent_R",
+   "wheel"
+  ],
+  "stride_cm": 166.0,
+  "walk_speed_cm_s": 97.65,
+  "planted_share": 0.63,
+  "turn_deg": 45.0,
+  "turn_deg_s": 20.45,
+  "clips": {
+   "Idle": {
+    "length_s": 5.0,
+    "frames": 151
+   },
+   "Walk": {
+    "length_s": 1.7,
+    "frames": 52
+   },
+   "Turn": {
+    "length_s": 2.2,
+    "frames": 67
+   },
+   "TurnR": {
+    "length_s": 2.2,
+    "frames": 67
+   },
+   "Vent": {
+    "length_s": 3.8,
+    "frames": 115
+   }
+  },
+  "vent_from_s": 0.8,
+  "vent_to_s": 2.8,
+  "vents": {
+   "vent_L": {
+    "bone": "vent_L",
+    "on": "body",
+    "at_cm": [
+     -24.0,
+     -50.0,
+     296.0
+    ]
+   },
+   "vent_R": {
+    "bone": "vent_R",
+    "on": "body",
+    "at_cm": [
+     -24.0,
+     50.0,
+     296.0
+    ]
+   }
+  },
+  "feet": {
+   "foot_L": {
+    "bone": "foot_L",
+    "pivot_z_cm": 20.0,
+    "sole_cm": [
+     [
+      -18.8,
+      -34.8,
+      0.0
+     ],
+     [
+      -18.8,
+      -55.2,
+      0.0
+     ],
+     [
+      42.0,
+      -28.3,
+      0.0
+     ],
+     [
+      42.0,
+      -61.7,
+      0.0
+     ],
+     [
+      -10.4,
+      -28.0,
+      0.0
+     ],
+     [
+      -10.4,
+      -62.0,
+      0.0
+     ]
+    ]
+   },
+   "foot_R": {
+    "bone": "foot_R",
+    "pivot_z_cm": 20.0,
+    "sole_cm": [
+     [
+      -18.8,
+      55.2,
+      0.0
+     ],
+     [
+      -18.8,
+      34.8,
+      0.0
+     ],
+     [
+      42.0,
+      61.7,
+      0.0
+     ],
+     [
+      42.0,
+      28.3,
+      0.0
+     ],
+     [
+      -10.4,
+      62.0,
+      0.0
+     ],
+     [
+      -10.4,
+      28.0,
+      0.0
+     ]
+    ]
+   }
+  },
+  "measured": {
+   "Idle": {
+    "sole_lowest_cm": -0.0,
+    "planted_sole_highest_cm": 0.0,
+    "planted_slide_cm": 0.0,
+    "joint_open_cm": 0.0,
+    "piston_off_cm": 0.0,
+    "ends_meet_cm": 0.0
+   },
+   "Walk": {
+    "sole_lowest_cm": -0.078,
+    "planted_sole_highest_cm": 0.052,
+    "planted_slide_cm": 0.392,
+    "joint_open_cm": 0.0001,
+    "piston_off_cm": 0.066,
+    "ends_meet_cm": 0.0
+   },
+   "Turn": {
+    "sole_lowest_cm": -0.003,
+    "planted_sole_highest_cm": 0.022,
+    "planted_slide_cm": 0.163,
+    "joint_open_cm": 0.0001,
+    "piston_off_cm": 0.006,
+    "ends_meet_cm": 0.0
+   },
+   "TurnR": {
+    "sole_lowest_cm": -0.003,
+    "planted_sole_highest_cm": 0.022,
+    "planted_slide_cm": 0.163,
+    "joint_open_cm": 0.0001,
+    "piston_off_cm": 0.006,
+    "ends_meet_cm": 0.0
+   },
+   "Vent": {
+    "sole_lowest_cm": -0.007,
+    "planted_sole_highest_cm": 0.0,
+    "planted_slide_cm": 0.001,
+    "joint_open_cm": 0.0,
+    "piston_off_cm": 0.005,
+    "ends_meet_cm": 0.0
+   },
+   "mesh_lowest_cm": -0.078,
+   "leg_short_cm": 0.0,
+   "weights_off_cm": 0.0
+  },
+  "read_back": {
+   "bones": 23,
+   "root": [
+    "root"
+   ],
+   "triangles": 23820,
+   "takes": [
+    "Armature|Armature|Idle",
+    "Armature|Armature|Turn",
+    "Armature|Armature|TurnR",
+    "Armature|Armature|Vent",
+    "Armature|Armature|Walk"
+   ],
+   "colours": [],
+   "box": [
+    [
+     -87.4,
+     -117.8,
+     -0.0
+    ],
+    [
+     79.0,
+     117.8,
+     300.0
+    ]
+   ]
+  }
+ }
+}

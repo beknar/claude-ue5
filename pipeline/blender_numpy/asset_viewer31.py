@@ -12,7 +12,7 @@ picture they are made after.
 
 assets.json: {"assets": [{"id", "title", "ref": <picture or null>, "light": "noon|dusk|night|forge|arcane|fog", "ground": "#rrggbb",
 "parts": [{"glb": <path>, "at": [x, y, z] (metres, Blender's axes: +X, +Y, up +Z), "yaw": degrees, "scale": 1}], "clip": <name or null>,
-"views": [{"name", "az": degrees, "el": degrees, "dist": metres, "look": [x, y, z], "fov": 45}]}]}. Paths are relative to assets.json.
+"views": [{"name", "az": degrees, "el": degrees, "dist": metres, "look": [x, y, z], "fov": 45, "t": seconds into the clip}]}]}. Paths are relative to assets.json.
 Page: ?id=<asset>; drag to turn, the wheel to zoom."""
 import json, os, shutil, subprocess, sys
 
@@ -155,7 +155,7 @@ def shots(folder, out, only, url, size):
     W, H = (int(v) for v in size.split("x")); jobs = []
     for a in D["assets"]:
         if only and a["id"] not in only: continue
-        for i, v in enumerate(a["views"]): jobs.append(dict(id=a["id"], view=i, out=os.path.abspath(os.path.join(out, f"{a['id']}_{v['name']}.png"))))
+        for i, v in enumerate(a["views"]): jobs.append(dict(id=a["id"], view=i, t=v.get("t", 0), out=os.path.abspath(os.path.join(out, f"{a['id']}_{v['name']}.png"))))
     jf = os.path.join(out, "_jobs.json"); json.dump(dict(url=url, size=[W, H], jobs=jobs), open(jf, "w", encoding="utf-8"))
     chrome = os.environ.get("CHROME", r"C:\Program Files\Google\Chrome\Application\chrome.exe")
     r = subprocess.run(["node", os.path.join(os.path.dirname(os.path.abspath(__file__)), "hero_viewer_shoot30.mjs"), jf, chrome], capture_output=True, text=True, timeout=600)

@@ -29,6 +29,7 @@
 #include "RDList25b.h"
 #include "RDClutter26.h"
 #include "RDCity31.h"
+#include "RDWalkers31.h"
 #include "UObject/ObjectKey.h"
 #include "RDDungeonGenerator.generated.h"
 
@@ -3164,6 +3165,21 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List31") TArray<FString> GetCity31Lines() const;
 	/** set|motion|x|y|z|roll|pitch|yaw|shown (an effect: set|fx|x|y|z|running|0|0|system) */
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List31") TArray<FString> GetCityMovers31() const;
+	/** PR 10 and PR 15 (walkers31.py, RDWalkers31.cpp; rd.Walkers31): the kinds that walk the cities' main streets, clankers and creatures of light */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List31") TArray<FRDWalkerKind31> WalkerKinds31;
+	UPROPERTY(Transient) TObjectPtr<ARDWalkers31> Walkers31;
+	void TickWalkers31(float Dt);
+	/** its tests, one a line: id|kind|x|y|z|yaw|state|clip|rate|speed|feet (x,y,height over the ground; ...)|solid|asleep|hidden|ray traced|vents
+	 *  blowing|on screen|waits for|for s|longest so but for her|along|lane length|radius|height|street|turns|vents|lets her through */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List31") TArray<FString> GetWalkers31Lines() const;
+	/** on|plan|want|planned|live|waiting|made|gone|gone in sight|let through|no room|ms|events|steps */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List31") FString GetWalkers31State() const;
+	/** n|s|made, gone, cleared or through|id|x|y|z|seen, from event n on */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List31") TArray<FString> GetWalkers31Log(int32 From) const;
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List31") TArray<FVector> GetWalkerLane31(int32 Id) const;
+	/** a walker put at a share of its lane; made to vent (or rest) as soon as it can */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List31") bool PutWalker31(int32 Id, float Share);
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List31") bool VentWalker31(int32 Id);
 	/** tests: "<x>|<y>|<yaw>|<trade>|<design index>|<design id>|<parts>" a stand of the town's square */
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List18") TArray<FString> GetStalls18() const;
 	/** the list of 2026-11-27's third phase (RDList18b.cpp, 951 windows): Closed Structures' windows glass or boarded, outside and in */
