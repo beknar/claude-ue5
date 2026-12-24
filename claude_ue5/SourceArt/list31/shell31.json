@@ -2,54 +2,12 @@
  "what": "983 scan's meshes seen through from outside (shell31_scan.py); fix: made two-sided by 983 shell",
  "limit": 0.05,
  "fix": [
-  "/Game/RandomDungeon/Wild13/Kit/SM_N13_Bomb_A",
-  "/Game/RandomDungeon/Wild13/Kit/SM_N13_Bomb_B",
-  "/Game/RandomDungeon/Wild13/Kit/SM_N13_Drystone_A",
-  "/Game/RandomDungeon/Wild13/Kit/SM_N13_Drystone_B",
-  "/Game/RandomDungeon/Wild13/Kit/SM_N13_Inuksuk",
-  "/Game/RandomDungeon/Wild13/Kit/SM_N13_NaturalArch",
-  "/Game/RandomDungeon/Wild13/Kit/SM_N13_SandRock_A",
-  "/Game/RandomDungeon/Wild13/Kit/SM_N13_SandRock_B",
-  "/Game/RandomDungeon/Wild13/Kit/SM_N13_SandRock_C",
-  "/Game/RandomDungeon/Wild13/Kit/SM_N13_SeidStone",
-  "/Game/RandomDungeon/Wild13/Kit/SM_N13_Serac_A",
-  "/Game/RandomDungeon/Wild13/Kit/SM_N13_Serac_B",
-  "/Game/RandomDungeon/Wild13/Kit/SM_N13_SunDagger",
-  "/Game/RandomDungeon/Wild13/Kit/SM_N13_TurfStack_A",
-  "/Game/RandomDungeon/Wild13/Kit/SM_N13_TurfStack_B",
-  "/Game/RandomDungeon/Wild13/Kit/SM_N13_CharcoalMound",
-  "/Game/RandomDungeon/Wild13/Kit/SM_N13_Pueblo",
-  "/Game/RandomDungeon/Wild13/Kit/SM_N13_Petroglyph_B",
-  "/Game/RandomDungeon/Wild13/Kit/SM_N13_CliffDwelling",
-  "/Game/RandomDungeon/Wild13/Kit/SM_N13_Petroglyph_A",
   "/Game/RandomDungeon/Wild13/Kit/SM_N13_IceArch",
-  "/Game/RandomDungeon/Wild13/Kit/SM_N13_Balbal_B",
-  "/Game/RandomDungeon/Wild13/Kit/SM_N13_Balbal_A",
-  "/Game/RandomDungeon/Wild13/Kit/SM_N13_BeaverDam",
-  "/Game/RandomDungeon/Wild13/Kit/SM_N13_BeaverLodge",
   "/Game/Scene_OldMine/Assets/Custom/Ind_Min_Cave/SM_Ind_Min_Cave",
-  "/Game/RandomDungeon/Wild13/Kit/SM_N13_Sledge",
-  "/Game/RandomDungeon/Wild13/Kit/SM_N13_Milestone",
-  "/Game/RandomDungeon/Wild13/Kit/SM_N13_Heron_A",
-  "/Game/RandomDungeon/Wild13/Kit/SM_N13_RopeBridge",
-  "/Game/RandomDungeon/Wild13/Kit/SM_N13_MammothTusks",
-  "/Game/RandomDungeon/Wild13/Kit/SM_N13_Heron_B",
-  "/Game/RandomDungeon/Wild13/Kit/SM_N13_PrayerCairn",
-  "/Game/RandomDungeon/Wild13/Kit/SM_N13_Skep_A",
   "/Game/RandomDungeon/Wild13/Kit/SM_N13_Nest",
-  "/Game/RandomDungeon/Wild13/Kit/SM_N13_HotSpring",
   "/Game/BoneTemple/Meshes/SM_SkullPile01_Item01_Light",
-  "/Game/RandomDungeon/Wild13/Kit/SM_N13_StiltHut",
-  "/Game/RandomDungeon/Wild13/Kit/SM_N13_ExpeditionHut",
   "/Game/Hyper/ResourcePack/Environments/Cliffs/Cliff01/SM_Cliff01",
-  "/Game/RandomDungeon/Wild13/Kit/SM_N13_Granary",
-  "/Game/RandomDungeon/Wild13/Kit/SM_N13_ChurchSpire",
-  "/Game/RandomDungeon/Wild13/Kit/SM_N13_StiltCache",
-  "/Game/RandomDungeon/Wild13/Kit/SM_N13_FrozenTent",
   "/Game/BoneTemple/Meshes/SM_Sanctuary01_Item01_Light",
-  "/Game/RandomDungeon/Wild13/Kit/SM_N13_Hoodoo_B",
-  "/Game/RandomDungeon/Wild13/Kit/SM_N13_Hoodoo_A",
-  "/Game/RandomDungeon/Wild13/Kit/SM_N13_Skep_B",
   "/Game/MysticDungeon/Meshes/Details/SM_RockRift_A",
   "/Game/RandomDungeon/Wild13/Kit/SM_N13_SodHut",
   "/Game/BefourStudios/RiversideEuropeanVillage/Meshes/HouseKit/Deco/SM_ChimneyBottom",
@@ -59,331 +17,25 @@
   "/Game/RandomDungeon/Wild13/Kit/SM_N13_Flume",
   "/Game/MysticDungeon/Meshes/Rock/SM_Rock_Wall_Bend_A",
   "/Game/WarCamp_Collection/Props/SM_Camp_Tent_Var/Meshes/FBX/SM_Camp_04_SM_Camp04",
-  "/Game/RandomDungeon/Wild13/Kit/SM_N13_LogJam",
-  "/Game/RandomDungeon/Wild13/Kit/SM_N13_FungusLog",
-  "/Game/RandomDungeon/Wild13/Kit/SM_N13_Igloo",
   "/Game/Castle_Collection/Props/SM_RollPaper/Meshes/FBX/SM_RollPaper",
   "/Game/WarCamp_Collection/Props/SM_CoveredBoxes_Var/Meshes/FBX/SM_CoveredBoxes_Var2",
   "/Game/WarCamp_Collection/Props/SM_CoveredBoxes_Var/Meshes/FBX/SM_CoveredBoxes_Var1",
   "/Game/WarCamp_Collection/Props/SM_CoveredBoxes_Var/Meshes/FBX/SM_CoveredBoxes_Var3",
   "/Game/BoneTemple/Meshes/SM_BoneColumns_Prefab01_Light",
-  "/Game/RandomDungeon/Wild13/Kit/SM_N13_DuckBlind",
   "/Game/BefourStudios/RiversideEuropeanVillage/Meshes/HouseKit/Roof/SM_RoofShort",
   "/Game/RandomDungeon/Wild13/Kit/SM_N13_EelTrap",
   "/Game/Medieval_Lake_Village/Meshs/SM_StorageSet",
   "/Game/BefourStudios/RiversideEuropeanVillage/Meshes/HouseKit/Roof/SM_RoofSolo",
   "/Game/AncientRuins/VOL1/Meshes/SM_Temple_Trim_NN_01a",
-  "/Game/RandomDungeon/Wild13/Kit/SM_N13_SeaStack_A",
   "/Game/BefourStudios/RiversideEuropeanVillage/Meshes/GroundKit/RiverWall/SM_RiverWallSolo",
-  "/Game/RandomDungeon/Wild13/Kit/SM_N13_SeaStack_B",
   "/Game/Castle/Furniture/Kit/SM_Kit_Cart",
   "/Game/AncientRuins/VOL1/Meshes/SM_Temple_Front_NN_01a"
  ],
  "over": [
   {
-   "mesh": "/Game/RandomDungeon/Wild13/Kit/SM_N13_Bomb_A",
-   "share": 1.0,
-   "worst_view": 1.0,
-   "tris": 180,
-   "size_cm": [
-    208,
-    143,
-    113
-   ],
-   "pieces": [
-    "n13_bomb#1"
-   ],
-   "sampled": false
-  },
-  {
-   "mesh": "/Game/RandomDungeon/Wild13/Kit/SM_N13_Bomb_B",
-   "share": 1.0,
-   "worst_view": 1.0,
-   "tris": 180,
-   "size_cm": [
-    236,
-    148,
-    111
-   ],
-   "pieces": [
-    "n13_bomb#2"
-   ],
-   "sampled": false
-  },
-  {
-   "mesh": "/Game/RandomDungeon/Wild13/Kit/SM_N13_Drystone_A",
-   "share": 1.0,
-   "worst_view": 1.0,
-   "tris": 4812,
-   "size_cm": [
-    310,
-    68,
-    127
-   ],
-   "pieces": [
-    "n13_drystone#1"
-   ],
-   "sampled": false
-  },
-  {
-   "mesh": "/Game/RandomDungeon/Wild13/Kit/SM_N13_Drystone_B",
-   "share": 1.0,
-   "worst_view": 1.0,
-   "tris": 5484,
-   "size_cm": [
-    304,
-    66,
-    129
-   ],
-   "pieces": [
-    "n13_drystone#2"
-   ],
-   "sampled": false
-  },
-  {
-   "mesh": "/Game/RandomDungeon/Wild13/Kit/SM_N13_Inuksuk",
-   "share": 1.0,
-   "worst_view": 1.0,
-   "tris": 84,
-   "size_cm": [
-    61,
-    197,
-    219
-   ],
-   "pieces": [
-    "n13_inuksuk#1"
-   ],
-   "sampled": false
-  },
-  {
-   "mesh": "/Game/RandomDungeon/Wild13/Kit/SM_N13_NaturalArch",
-   "share": 1.0,
-   "worst_view": 1.0,
-   "tris": 324,
-   "size_cm": [
-    1830,
-    420,
-    1060
-   ],
-   "pieces": [
-    "n13_naturalarch#1"
-   ],
-   "sampled": false
-  },
-  {
-   "mesh": "/Game/RandomDungeon/Wild13/Kit/SM_N13_SandRock_A",
-   "share": 1.0,
-   "worst_view": 1.0,
-   "tris": 144,
-   "size_cm": [
-    152,
-    121,
-    74
-   ],
-   "pieces": [
-    "n13_sandrock#1"
-   ],
-   "sampled": false
-  },
-  {
-   "mesh": "/Game/RandomDungeon/Wild13/Kit/SM_N13_SandRock_B",
-   "share": 1.0,
-   "worst_view": 1.0,
-   "tris": 144,
-   "size_cm": [
-    146,
-    109,
-    61
-   ],
-   "pieces": [
-    "n13_sandrock#2"
-   ],
-   "sampled": false
-  },
-  {
-   "mesh": "/Game/RandomDungeon/Wild13/Kit/SM_N13_SandRock_C",
-   "share": 1.0,
-   "worst_view": 1.0,
-   "tris": 144,
-   "size_cm": [
-    122,
-    109,
-    66
-   ],
-   "pieces": [
-    "n13_sandrock#3"
-   ],
-   "sampled": false
-  },
-  {
-   "mesh": "/Game/RandomDungeon/Wild13/Kit/SM_N13_SeidStone",
-   "share": 1.0,
-   "worst_view": 1.0,
-   "tris": 516,
-   "size_cm": [
-    324,
-    246,
-    268
-   ],
-   "pieces": [
-    "n13_seidstone#1"
-   ],
-   "sampled": false
-  },
-  {
-   "mesh": "/Game/RandomDungeon/Wild13/Kit/SM_N13_Serac_A",
-   "share": 1.0,
-   "worst_view": 1.0,
-   "tris": 60,
-   "size_cm": [
-    446,
-    305,
-    938
-   ],
-   "pieces": [
-    "n13_serac#1"
-   ],
-   "sampled": false
-  },
-  {
-   "mesh": "/Game/RandomDungeon/Wild13/Kit/SM_N13_Serac_B",
-   "share": 1.0,
-   "worst_view": 1.0,
-   "tris": 48,
-   "size_cm": [
-    621,
-    423,
-    815
-   ],
-   "pieces": [
-    "n13_serac#2"
-   ],
-   "sampled": false
-  },
-  {
-   "mesh": "/Game/RandomDungeon/Wild13/Kit/SM_N13_SunDagger",
-   "share": 1.0,
-   "worst_view": 1.0,
-   "tris": 36,
-   "size_cm": [
-    142,
-    220,
-    260
-   ],
-   "pieces": [
-    "n13_sundagger#1"
-   ],
-   "sampled": false
-  },
-  {
-   "mesh": "/Game/RandomDungeon/Wild13/Kit/SM_N13_TurfStack_A",
-   "share": 1.0,
-   "worst_view": 1.0,
-   "tris": 420,
-   "size_cm": [
-    294,
-    69,
-    98
-   ],
-   "pieces": [
-    "n13_turfstack#1"
-   ],
-   "sampled": false
-  },
-  {
-   "mesh": "/Game/RandomDungeon/Wild13/Kit/SM_N13_TurfStack_B",
-   "share": 1.0,
-   "worst_view": 1.0,
-   "tris": 420,
-   "size_cm": [
-    294,
-    70,
-    98
-   ],
-   "pieces": [
-    "n13_turfstack#2"
-   ],
-   "sampled": false
-  },
-  {
-   "mesh": "/Game/RandomDungeon/Wild13/Kit/SM_N13_CharcoalMound",
-   "share": 0.997,
-   "worst_view": 1.0,
-   "tris": 460,
-   "size_cm": [
-    471,
-    451,
-    172
-   ],
-   "pieces": [
-    "n13_charcoalmound#1"
-   ],
-   "sampled": false
-  },
-  {
-   "mesh": "/Game/RandomDungeon/Wild13/Kit/SM_N13_Pueblo",
-   "share": 0.961,
-   "worst_view": 0.999,
-   "tris": 714,
-   "size_cm": [
-    784,
-    1265,
-    750
-   ],
-   "pieces": [
-    "n13_pueblo#1"
-   ],
-   "sampled": false
-  },
-  {
-   "mesh": "/Game/RandomDungeon/Wild13/Kit/SM_N13_Petroglyph_B",
-   "share": 0.957,
-   "worst_view": 1.0,
-   "tris": 182,
-   "size_cm": [
-    291,
-    180,
-    202
-   ],
-   "pieces": [
-    "n13_petroglyph#2"
-   ],
-   "sampled": false
-  },
-  {
-   "mesh": "/Game/RandomDungeon/Wild13/Kit/SM_N13_CliffDwelling",
-   "share": 0.95,
-   "worst_view": 1.0,
-   "tris": 272,
-   "size_cm": [
-    655,
-    1750,
-    830
-   ],
-   "pieces": [
-    "n13_cliffdwelling#1"
-   ],
-   "sampled": false
-  },
-  {
-   "mesh": "/Game/RandomDungeon/Wild13/Kit/SM_N13_Petroglyph_A",
-   "share": 0.946,
-   "worst_view": 1.0,
-   "tris": 182,
-   "size_cm": [
-    284,
-    180,
-    202
-   ],
-   "pieces": [
-    "n13_petroglyph#1"
-   ],
-   "sampled": false
-  },
-  {
    "mesh": "/Game/RandomDungeon/Wild13/Kit/SM_N13_IceArch",
-   "share": 0.89,
-   "worst_view": 1.0,
+   "share": 0.11,
+   "worst_view": 0.487,
    "tris": 158,
    "size_cm": [
     220,
@@ -392,66 +44,6 @@
    ],
    "pieces": [
     "n13_icearch#1"
-   ],
-   "sampled": false
-  },
-  {
-   "mesh": "/Game/RandomDungeon/Wild13/Kit/SM_N13_Balbal_B",
-   "share": 0.889,
-   "worst_view": 1.0,
-   "tris": 126,
-   "size_cm": [
-    47,
-    53,
-    215
-   ],
-   "pieces": [
-    "n13_balbal#2"
-   ],
-   "sampled": false
-  },
-  {
-   "mesh": "/Game/RandomDungeon/Wild13/Kit/SM_N13_Balbal_A",
-   "share": 0.88,
-   "worst_view": 1.0,
-   "tris": 126,
-   "size_cm": [
-    49,
-    53,
-    208
-   ],
-   "pieces": [
-    "n13_balbal#1"
-   ],
-   "sampled": false
-  },
-  {
-   "mesh": "/Game/RandomDungeon/Wild13/Kit/SM_N13_BeaverDam",
-   "share": 0.876,
-   "worst_view": 0.909,
-   "tris": 1728,
-   "size_cm": [
-    1060,
-    281,
-    155
-   ],
-   "pieces": [
-    "n13_beaverdam#1"
-   ],
-   "sampled": false
-  },
-  {
-   "mesh": "/Game/RandomDungeon/Wild13/Kit/SM_N13_BeaverLodge",
-   "share": 0.873,
-   "worst_view": 0.905,
-   "tris": 824,
-   "size_cm": [
-    591,
-    582,
-    185
-   ],
-   "pieces": [
-    "n13_beaverlodge#1"
    ],
    "sampled": false
   },
@@ -468,126 +60,6 @@
    "pieces": [
     "cave1",
     "r12_cave#1"
-   ],
-   "sampled": false
-  },
-  {
-   "mesh": "/Game/RandomDungeon/Wild13/Kit/SM_N13_Sledge",
-   "share": 0.781,
-   "worst_view": 0.954,
-   "tris": 448,
-   "size_cm": [
-    302,
-    100,
-    76
-   ],
-   "pieces": [
-    "n13_sledge#1"
-   ],
-   "sampled": false
-  },
-  {
-   "mesh": "/Game/RandomDungeon/Wild13/Kit/SM_N13_Milestone",
-   "share": 0.739,
-   "worst_view": 0.968,
-   "tris": 44,
-   "size_cm": [
-    30,
-    46,
-    145
-   ],
-   "pieces": [
-    "n13_milestone#1"
-   ],
-   "sampled": false
-  },
-  {
-   "mesh": "/Game/RandomDungeon/Wild13/Kit/SM_N13_Heron_A",
-   "share": 0.675,
-   "worst_view": 0.741,
-   "tris": 426,
-   "size_cm": [
-    96,
-    27,
-    128
-   ],
-   "pieces": [
-    "n13_heron#1"
-   ],
-   "sampled": false
-  },
-  {
-   "mesh": "/Game/RandomDungeon/Wild13/Kit/SM_N13_RopeBridge",
-   "share": 0.673,
-   "worst_view": 0.765,
-   "tris": 1320,
-   "size_cm": [
-    2417,
-    160,
-    294
-   ],
-   "pieces": [
-    "n13_ropebridge#1"
-   ],
-   "sampled": false
-  },
-  {
-   "mesh": "/Game/RandomDungeon/Wild13/Kit/SM_N13_MammothTusks",
-   "share": 0.639,
-   "worst_view": 0.754,
-   "tris": 532,
-   "size_cm": [
-    339,
-    285,
-    190
-   ],
-   "pieces": [
-    "n13_mammothtusks#1"
-   ],
-   "sampled": false
-  },
-  {
-   "mesh": "/Game/RandomDungeon/Wild13/Kit/SM_N13_Heron_B",
-   "share": 0.629,
-   "worst_view": 0.691,
-   "tris": 426,
-   "size_cm": [
-    113,
-    27,
-    78
-   ],
-   "pieces": [
-    "n13_heron#2"
-   ],
-   "sampled": false
-  },
-  {
-   "mesh": "/Game/RandomDungeon/Wild13/Kit/SM_N13_PrayerCairn",
-   "share": 0.59,
-   "worst_view": 0.656,
-   "tris": 2484,
-   "size_cm": [
-    598,
-    598,
-    342
-   ],
-   "pieces": [
-    "n13_prayercairn#1"
-   ],
-   "sampled": false
-  },
-  {
-   "mesh": "/Game/RandomDungeon/Wild13/Kit/SM_N13_Skep_A",
-   "share": 0.535,
-   "worst_view": 0.622,
-   "tris": 320,
-   "size_cm": [
-    80,
-    46,
-    98
-   ],
-   "pieces": [
-    "n13_skep#1"
    ],
    "sampled": false
   },
@@ -609,8 +81,8 @@
   },
   {
    "mesh": "/Game/RandomDungeon/Wild13/Kit/SM_N13_Nest",
-   "share": 0.495,
-   "worst_view": 0.629,
+   "share": 0.071,
+   "worst_view": 0.192,
    "tris": 3944,
    "size_cm": [
     233,
@@ -619,21 +91,6 @@
    ],
    "pieces": [
     "n13_nest#1"
-   ],
-   "sampled": false
-  },
-  {
-   "mesh": "/Game/RandomDungeon/Wild13/Kit/SM_N13_HotSpring",
-   "share": 0.494,
-   "worst_view": 0.726,
-   "tris": 2212,
-   "size_cm": [
-    598,
-    578,
-    49
-   ],
-   "pieces": [
-    "n13_hotspring#1"
    ],
    "sampled": false
   },
@@ -669,36 +126,6 @@
    "sampled": false
   },
   {
-   "mesh": "/Game/RandomDungeon/Wild13/Kit/SM_N13_StiltHut",
-   "share": 0.468,
-   "worst_view": 0.607,
-   "tris": 168,
-   "size_cm": [
-    533,
-    360,
-    501
-   ],
-   "pieces": [
-    "n13_stilthut#1"
-   ],
-   "sampled": false
-  },
-  {
-   "mesh": "/Game/RandomDungeon/Wild13/Kit/SM_N13_ExpeditionHut",
-   "share": 0.45,
-   "worst_view": 0.624,
-   "tris": 20,
-   "size_cm": [
-    550,
-    460,
-    340
-   ],
-   "pieces": [
-    "n13_expeditionhut#1"
-   ],
-   "sampled": false
-  },
-  {
    "mesh": "/Game/Hyper/ResourcePack/Environments/Cliffs/Cliff01/SM_Cliff01",
    "share": 0.446,
    "worst_view": 0.996,
@@ -710,66 +137,6 @@
    ],
    "pieces": [
     "s12_overhang#1"
-   ],
-   "sampled": false
-  },
-  {
-   "mesh": "/Game/RandomDungeon/Wild13/Kit/SM_N13_Granary",
-   "share": 0.435,
-   "worst_view": 0.588,
-   "tris": 416,
-   "size_cm": [
-    486,
-    389,
-    400
-   ],
-   "pieces": [
-    "n13_granary#1"
-   ],
-   "sampled": false
-  },
-  {
-   "mesh": "/Game/RandomDungeon/Wild13/Kit/SM_N13_ChurchSpire",
-   "share": 0.427,
-   "worst_view": 0.5,
-   "tris": 76,
-   "size_cm": [
-    470,
-    470,
-    1100
-   ],
-   "pieces": [
-    "n13_churchspire#1"
-   ],
-   "sampled": false
-  },
-  {
-   "mesh": "/Game/RandomDungeon/Wild13/Kit/SM_N13_StiltCache",
-   "share": 0.424,
-   "worst_view": 0.519,
-   "tris": 156,
-   "size_cm": [
-    317,
-    247,
-    476
-   ],
-   "pieces": [
-    "n13_stiltcache#1"
-   ],
-   "sampled": false
-  },
-  {
-   "mesh": "/Game/RandomDungeon/Wild13/Kit/SM_N13_FrozenTent",
-   "share": 0.407,
-   "worst_view": 0.618,
-   "tris": 116,
-   "size_cm": [
-    311,
-    255,
-    105
-   ],
-   "pieces": [
-    "n13_frozentent#1"
    ],
    "sampled": false
   },
@@ -820,51 +187,6 @@
    "sampled": false
   },
   {
-   "mesh": "/Game/RandomDungeon/Wild13/Kit/SM_N13_Hoodoo_B",
-   "share": 0.372,
-   "worst_view": 0.474,
-   "tris": 210,
-   "size_cm": [
-    308,
-    253,
-    577
-   ],
-   "pieces": [
-    "n13_hoodoo#2"
-   ],
-   "sampled": false
-  },
-  {
-   "mesh": "/Game/RandomDungeon/Wild13/Kit/SM_N13_Hoodoo_A",
-   "share": 0.371,
-   "worst_view": 0.481,
-   "tris": 210,
-   "size_cm": [
-    288,
-    237,
-    590
-   ],
-   "pieces": [
-    "n13_hoodoo#1"
-   ],
-   "sampled": false
-  },
-  {
-   "mesh": "/Game/RandomDungeon/Wild13/Kit/SM_N13_Skep_B",
-   "share": 0.36,
-   "worst_view": 0.441,
-   "tris": 604,
-   "size_cm": [
-    130,
-    49,
-    102
-   ],
-   "pieces": [
-    "n13_skep#2"
-   ],
-   "sampled": false
-  },
-  {
    "mesh": "/Game/MysticDungeon/Meshes/Details/SM_RockRift_A",
    "share": 0.347,
    "worst_view": 0.68,
@@ -876,21 +198,6 @@
    ],
    "pieces": [
     "s12_rift#1"
-   ],
-   "sampled": false
-  },
-  {
-   "mesh": "/Game/RandomDungeon/Wild13/Kit/SM_N13_PitcherPlant",
-   "share": 0.312,
-   "worst_view": 0.42,
-   "tris": 1332,
-   "size_cm": [
-    328,
-    262,
-    277
-   ],
-   "pieces": [
-    "n13_pitcherplant#1"
    ],
    "sampled": false
   },
@@ -912,8 +219,8 @@
   },
   {
    "mesh": "/Game/RandomDungeon/Wild13/Kit/SM_N13_SodHut",
-   "share": 0.293,
-   "worst_view": 0.49,
+   "share": 0.087,
+   "worst_view": 0.476,
    "tris": 46,
    "size_cm": [
     640,
@@ -972,8 +279,8 @@
   },
   {
    "mesh": "/Game/RandomDungeon/Wild13/Kit/SM_N13_LavaTube",
-   "share": 0.208,
-   "worst_view": 0.423,
+   "share": 0.071,
+   "worst_view": 0.342,
    "tris": 1442,
    "size_cm": [
     456,
@@ -987,8 +294,8 @@
   },
   {
    "mesh": "/Game/RandomDungeon/Wild13/Kit/SM_N13_Flume",
-   "share": 0.194,
-   "worst_view": 0.52,
+   "share": 0.154,
+   "worst_view": 0.5,
    "tris": 256,
    "size_cm": [
     1214,
@@ -1027,51 +334,6 @@
    ],
    "pieces": [
     "t18_wartent#3"
-   ],
-   "sampled": false
-  },
-  {
-   "mesh": "/Game/RandomDungeon/Wild13/Kit/SM_N13_LogJam",
-   "share": 0.177,
-   "worst_view": 0.277,
-   "tris": 384,
-   "size_cm": [
-    854,
-    762,
-    258
-   ],
-   "pieces": [
-    "n13_logjam#1"
-   ],
-   "sampled": false
-  },
-  {
-   "mesh": "/Game/RandomDungeon/Wild13/Kit/SM_N13_FungusLog",
-   "share": 0.171,
-   "worst_view": 0.492,
-   "tris": 1372,
-   "size_cm": [
-    704,
-    98,
-    68
-   ],
-   "pieces": [
-    "n13_funguslog#1"
-   ],
-   "sampled": false
-  },
-  {
-   "mesh": "/Game/RandomDungeon/Wild13/Kit/SM_N13_Igloo",
-   "share": 0.168,
-   "worst_view": 0.228,
-   "tris": 338,
-   "size_cm": [
-    472,
-    355,
-    200
-   ],
-   "pieces": [
-    "n13_igloo#1"
    ],
    "sampled": false
   },
@@ -1151,21 +413,6 @@
    "sampled": true
   },
   {
-   "mesh": "/Game/RandomDungeon/Wild13/Kit/SM_N13_DuckBlind",
-   "share": 0.113,
-   "worst_view": 0.188,
-   "tris": 492,
-   "size_cm": [
-    196,
-    310,
-    169
-   ],
-   "pieces": [
-    "n13_duckblind#1"
-   ],
-   "sampled": false
-  },
-  {
    "mesh": "/Game/BefourStudios/RiversideEuropeanVillage/Meshes/HouseKit/Roof/SM_RoofShort",
    "share": 0.105,
    "worst_view": 0.5,
@@ -1241,21 +488,6 @@
    "sampled": false
   },
   {
-   "mesh": "/Game/RandomDungeon/Wild13/Kit/SM_N13_SeaStack_A",
-   "share": 0.072,
-   "worst_view": 0.111,
-   "tris": 480,
-   "size_cm": [
-    871,
-    665,
-    1438
-   ],
-   "pieces": [
-    "n13_seastack#1"
-   ],
-   "sampled": false
-  },
-  {
    "mesh": "/Game/BefourStudios/RiversideEuropeanVillage/Meshes/GroundKit/RiverWall/SM_RiverWallSolo",
    "share": 0.07,
    "worst_view": 0.144,
@@ -1267,21 +499,6 @@
    ],
    "pieces": [
     "s12_riverwall#1"
-   ],
-   "sampled": false
-  },
-  {
-   "mesh": "/Game/RandomDungeon/Wild13/Kit/SM_N13_SeaStack_B",
-   "share": 0.069,
-   "worst_view": 0.111,
-   "tris": 480,
-   "size_cm": [
-    808,
-    724,
-    1352
-   ],
-   "pieces": [
-    "n13_seastack#2"
    ],
    "sampled": false
   },
