@@ -255,7 +255,7 @@ def fin(P, d, y=0.0, mat=ST):
 
 def pennant(w, h, x=0.0, z=0.0, mat="banner_arcane", bow=0.05, seg=8):
     """the long banner facing +X, its top at z, its foot cut to a point as its picture's"""
-    bm = bmesh.new(); uvl = bm.loops.layers.uv.new("UVMap"); g = []; sh = 0.93
+    bm = bmesh.new(); uvl = bm.loops.layers.uv.new("UVMap"); g = []; sh = 0.67 if mat == BC else 0.93          # (the shoulders where its own picture's are)
     for i in range(seg + 1):
         f = i / seg; q = bow * math.sin(math.pi * f * 1.5) * (0.4 + f); row = []
         for e in (-1, 0, 1): v = f * (sh if e else 1.0); row.append((bm.verts.new((x + q + 0.02 * (e == 0), e * w / 2, z - h * v)), (0.5 + e * 0.465, 1 - v * 0.99)))
