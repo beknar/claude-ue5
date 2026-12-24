@@ -1627,10 +1627,10 @@ void ARDPileSettle26::Tick(float DeltaSeconds)
 	if (GT0 < 0.0) { GT0 = Gt; WinT0 = Gt; }
 	// (a piece is measured where it is drawn: its mesh's transform, the one written; what fell off is left out, as Finish leaves it out)
 	auto OnFloor = [](const FDesign& D, const FVector& L) { return L.Z > D.Origin.Z - 50.f && FVector::Dist2D(L, D.Origin) <= 830.f; };
-	// (from DampFrom s of game time the bodies' damping is raised, twice and no more: Chaos has no rolling resistance and a log or a coil
+	// (from DampFrom s of game time the bodies' damping is raised, three times and no more: Chaos has no rolling resistance and a log or a coil
 	//  rolled on for 25 s. Set every frame (m26a), it was asked of every body each tick for nothing. It only slows: under gravity a tipping
 	//  piece still turns tens of degrees a second, far over the 0.5 degrees a second it must stay under)
-	const int32 Stage = (Gt - GT0) >= DampFrom + 4.f ? 2 : (Gt - GT0) >= DampFrom ? 1 : 0;
+	const int32 Stage = (Gt - GT0) >= DampFrom + 8.f ? 3 : (Gt - GT0) >= DampFrom + 4.f ? 2 : (Gt - GT0) >= DampFrom ? 1 : 0;
 	if (Stage > DampStage)
 	{
 		DampStage = Stage;
@@ -1638,8 +1638,8 @@ void ARDPileSettle26::Tick(float DeltaSeconds)
 			for (FPiece& P : D.Pieces)
 				if (P.Body && P.Body->IsSimulatingPhysics())
 				{
-					P.Body->SetLinearDamping(Stage == 1 ? 3.f : 6.f);
-					P.Body->SetAngularDamping(Stage == 1 ? 12.f : 30.f);
+					P.Body->SetLinearDamping(Stage == 1 ? 3.f : Stage == 2 ? 6.f : 15.f);          // (the third, the list of 2026-12-24: a rope pile crept 0.8 cm a second at 25 s)
+					P.Body->SetAngularDamping(Stage == 1 ? 12.f : Stage == 2 ? 30.f : 80.f);
 				}
 	}
 	// (every second of game time: each piece's move and turn since the last. Each design is taken on its own: once its pieces moved under
