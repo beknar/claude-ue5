@@ -1715,6 +1715,19 @@ private:
 	bool bStalls18Picked = false;
 	TMap<FIntPoint, int32> Stalls18;
 	void PostStallKeepers17();
+	/** the list of 2026-12-24, PR 6 (RDCity31.cpp): the cities' set pieces planned (after every spot) and laid (after the town wall), a
+	 *  building's dress (after its shell), what of them moves */
+	struct FCitySetLaid31 { int32 Spec = -1; FName Piece; FVector At = FVector::ZeroVector; float Yaw = 0.f; FVector Scale = FVector::OneVector; FIntRect Tiles, Tiles2; };
+	struct FCityLaid31 { int32 Bld = -1; FName Piece; FVector At = FVector::ZeroVector; float Yaw = 0.f, Scale = 1.f; FName How; };
+	struct FCityMover31 { TWeakObjectPtr<USceneComponent> Pivot; TWeakObjectPtr<class UNiagaraComponent> Fx; FTransform Base; int32 Set = -1; FName Motion; FVector Axis = FVector::ForwardVector;
+		float Speed = 0.f, Amp = 0.f, Phase = 0.f; };
+	TArray<FCitySetLaid31> CitySets31Laid; TArray<FCityLaid31> CityLaid31; TArray<FCityMover31> CityMovers31; TArray<FString> CityWhy31;
+	void PlanCity31();
+	void LayCity31();
+	void CityDress31(int32 BI);
+	void CityRoof31(int32 BI, float Top);
+	void TickCity31(float Dt, float Now, const FVector& Her);
+	FVector GateIn31() const;
 	/** the square's middle and axes, kept by the plan for PlanStalls17 */
 	FVector Stall17Mid = FVector::ZeroVector, Stall17Ua = FVector::ForwardVector, Stall17Va = FVector::RightVector;
 	USceneComponent* AddPivot(USceneComponent* Parent, const FTransform& Rel);

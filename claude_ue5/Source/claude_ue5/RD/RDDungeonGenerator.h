@@ -28,6 +28,7 @@
 #include "RDList22.h"
 #include "RDList25b.h"
 #include "RDClutter26.h"
+#include "RDCity31.h"
 #include "UObject/ObjectKey.h"
 #include "RDDungeonGenerator.generated.h"
 
@@ -3151,6 +3152,14 @@ public:
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List18") FString GetGate18() const;
 	/** the list of 2026-11-27's fourth phase (RDList18c.cpp, 951 stalls): the squares' stands' designs (rd.Stalls18) */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List18") TArray<FRDStallDesign18> StallDesigns18;
+	/** the list of 2026-12-24, PR 6 (984_cities31.py, RDCity31.cpp): the four cities' set pieces, the things put on their buildings, their walls */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List31") TArray<FRDCitySet31> CitySets31;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List31") TArray<FRDCityDress31> CityDress31;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List31") TArray<FRDCityFacing31> CityFacing31;
+	/** its tests: town|plan|mask|sets|dress|movers|lights, short|why, set|..., dress|..., bld|..., post|..., cont|... */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List31") TArray<FString> GetCity31Lines() const;
+	/** set|motion|x|y|z|roll|pitch|yaw|shown (an effect: set|fx|x|y|z|running|0|0|system) */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List31") TArray<FString> GetCityMovers31() const;
 	/** tests: "<x>|<y>|<yaw>|<trade>|<design index>|<design id>|<parts>" a stand of the town's square */
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List18") TArray<FString> GetStalls18() const;
 	/** the list of 2026-11-27's third phase (RDList18b.cpp, 951 windows): Closed Structures' windows glass or boarded, outside and in */
