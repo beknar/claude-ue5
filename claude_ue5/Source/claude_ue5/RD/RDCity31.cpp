@@ -126,6 +126,19 @@ void ARDSection::CityDress31(int32 BI)
 				}
 			}
 		}
+		else if (D.At == TEXT("window"))
+		{
+			// (under each ground storey's window: Z the sill's height)
+			const FTransform Bf(FRotator(0, Yaw0, 0), TownBldPoint(B, 0.f, 0.f, 0.f));
+			for (const FTownWin16& Wn : TownWindows16)
+			{
+				if (Wn.Bld != BI) continue;
+				const FVector L = Bf.InverseTransformPosition(Wn.Xf.GetLocation());
+				if (L.Z > 100.f || C31Share(B.Seed, 1009u + DressIx * 97u + (Place++)) >= D.Fill) continue;
+				const FVector2D O2 = FMath::Abs(FMath::Abs(L.X) - Hx) < 5.f ? FVector2D(FMath::Sign(L.X), 0) : FVector2D(0, FMath::Sign(L.Y));
+				Lay(FVector2D(L) + O2 * (Face + D.Out), Z, O2.X > 0.5f ? 0.f : O2.X < -0.5f ? 180.f : O2.Y > 0.f ? 90.f : -90.f, D.Scale);
+			}
+		}
 		else if (D.At == TEXT("door")) Lay(FVector2D(Hx + Face + D.Out, DoorY), Z, 0.f, D.Scale);
 		else if (D.At == TEXT("doorsides"))
 		{
@@ -429,6 +442,29 @@ void ARDSection::TickCity31(float Dt, float Now, const FVector& Her)
 		}
 		C->SetWorldTransform(T);
 	}
+}
+
+bool ARDSection::StackOf31(int32 BI, FVector& Top) const
+{
+	for (const FCityLaid31& L : CityLaid31)
+	{
+		if (L.Bld != BI) continue;
+		const FString Nm = L.Piece.ToString();
+		if (!Nm.Contains(TEXT("Chimney")) && !Nm.Contains(TEXT("Stack")) && !Nm.Contains(TEXT("StovePipe"))) continue;
+		const FRDPiece* P = Generator ? Generator->Piece(L.Piece) : nullptr;
+		Top = L.At + FVector(0, 0, P ? (float)P->Size.Z * L.Scale : 300.f);
+		return true;
+	}
+	return false;
+}
+
+float ARDSection::RoofOff31(int32 BI, float HalfSpan) const
+{
+	const FTownBld& B = TownBlds[BI];
+	if (!Generator || RDCityFace31(Generator, B.Kind, B.State, B.Seed, TEXT("Wall"), NAME_None).IsNone()) return 0.f;
+	if (Generator->Piece(RDCityFace31(Generator, B.Kind, B.State, B.Seed, TEXT("FlatRoof"), NAME_None))) return -HalfSpan;
+	const FRDPiece* Rf = Generator->Piece(RDCityFace31(Generator, B.Kind, B.State, B.Seed, TEXT("Roof"), NAME_None));
+	return Rf && Rf->Mesh ? FMath::Max(0.f, (float)(Rf->Mesh->GetBoundingBox().Max.Z * Rf->Adjust.GetScale3D().Z + Rf->Adjust.GetLocation().Z) - Generator->TileSize) : 0.f;
 }
 
 FVector ARDSection::GateIn31() const { return TownGate + TownGateOut * -450.f; }

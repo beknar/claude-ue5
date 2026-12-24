@@ -1724,6 +1724,12 @@ private:
 	float CitySkyGlow31 = -1.f;
 	TArray<FCitySetLaid31> CitySets31Laid; TArray<FCityLaid31> CityLaid31; TArray<FCityMover31> CityMovers31; TArray<FString> CityWhy31;
 	void PlanCity31();
+public:
+	/** the top of the stack the city's dress put on a building (its "Chimney", "Stack" or "StovePipe"), for the smoke of list 26 */
+	bool StackOf31(int32 BI, FVector& Top) const;
+	/** how far a facing's roof stands off the packs' 45 degree roof at the ridge (cm): a flat roof's the half span down */
+	float RoofOff31(int32 BI, float HalfSpan) const;
+private:
 	void LayCity31();
 	void CityDress31(int32 BI);
 	void CityRoof31(int32 BI, float Top);

@@ -3088,8 +3088,8 @@ def step_port():
     said = str(g.interact_nearest(G["pawn"].get_actor_location())) if hm else None; yield from rwait(0.5)
     res["harbourmaster"] = {"found": hm is not None, "said": said, "panel": [p[1] for p in panel()][:8]}
     g.close_town_panel(); yield from wait(0.3)
-    # (the fog eases in over some seconds as the town comes (gm3 read it at 0.88): wait until it has settled)
-    t0 = time.time()
+    # (the fog eases in over some seconds as the town comes (gm3 read it at 0.88): wait until it has settled; whole under a clear sky too: rd.PortFog31 1)
+    unreal.SystemLibrary.execute_console_command(UES.get_game_world(), "rd.PortFog31 1"); t0 = time.time()
     while time.time() - t0 < 30 and float(g.get_editor_property("port_fog")) < 0.995: yield
     res["port_fog"] = round(float(g.get_editor_property("port_fog")), 2); res["port_fog_wait_s"] = round(time.time() - t0, 1)
     # (the fog itself, as the world has it: its start drawn in from the wilds' 250 m, its density raised)
@@ -31224,6 +31224,7 @@ def step_cough31():
         if "brokenspire" not in G["w"].get_path_name(): yield from travel("brokenspire", via_menu)
         yield from as_hero("Warrior"); yield from to_town("Graymourne"); refresh(); g = G["gen"]; c = cb(); quiet(True); g.set_town_hour(12.0)
         stay = g.get_editor_property("cough_stay_seconds31"); whole = g.get_editor_property("cough_clear_seconds31"); mv = G["pawn"].get_component_by_class(unreal.CharacterMovementComponent)
+        unreal.SystemLibrary.execute_console_command(UES.get_game_world(), "rd.PortFog31 1")          # (a foggy day's fog, whatever the sky)
         sq = place("square"); put(sq); c.set_fog_cough31(0.0, 0.0, -1.0); yield from wait(7.0)
         st = yield from in_time(lambda s: s["fog"], 40.0); res["square"] = st; res["port_fog"] = round(g.get_editor_property("port_fog"), 2); conds["fog_in_the_square"] = st["fog"]
         # ---- breathed, not caught before the stay, caught after it
@@ -31663,3 +31664,165 @@ def walkers31_step(name, city, kinds, solid):
 
 STEPS.update({"clankers31": lambda: walkers31_step("clankers31", "Ashenreach", ("Porter", "Walker", "Hauler"), True),
               "creatures31": lambda: walkers31_step("creatures31", "Kethrys Spire", ("Jelly", "Stag", "Dragon", "Raven"), False)})
+
+
+# ------------------------------------------------------------------------------------- the list of 2026-12-24, PRs 8, 9, 11, 14: the cities' own looks
+def cam31(at, to, name):
+    """a picture from a camera of the test's own; the camera is taken away after it"""
+    rot = unreal.MathLibrary.find_look_at_rotation(at, to); w = UES.get_game_world(); act = unreal.GameplayStatics.begin_deferred_actor_spawn_from_class(w, unreal.CameraActor, unreal.Transform(at, rot))
+    unreal.GameplayStatics.finish_spawning_actor(act, unreal.Transform(at, rot)); G["pc"].set_view_target_with_blend(act, 0.0); yield from rwait(3.0); p = yield from shot_file16(name)
+    G["pc"].set_view_target_with_blend(G["pawn"], 0.0); act.destroy_actor(); return p
+
+
+def look31(step, name, pre, asks, body=None, hours=(12.0, 22.0)):
+    """one city's own look: "asks" {set id: the least count}; each set's first piece pictured at the hours from its front, a street looked down,
+    the pictures' brightness; then the step's own part"""
+    from PIL import Image
+    import numpy as np
+    res = {"pics": {}}; failed = []; quiet(True); h0 = G["gen"].get_town_hour()
+    def cv(v): unreal.SystemLibrary.execute_console_command(UES.get_game_world(), v)
+    try:
+        yield from city31_in(name); G["gen"].set_town_hour(12.0); cv("rd.Weather clear"); yield from rwait(3.0); L = city31_lines(); sets = {}
+        for r in L.get("set", []): sets.setdefault(r[0], []).append([r[1]] + [float(q) for q in r[2:6]])
+        res["sets"] = {k: len(v) for k, v in sets.items()}; res["short"] = L.get("short", []); res["faced"] = {}
+        for r in L.get("bld", []):
+            k = r[11].split(".")[0]
+            if k.startswith(pre): res["faced"][k] = res["faced"].get(k, 0) + 1
+        for k, n in asks.items():
+            if len(sets.get(k, [])) < n: failed.append(f"{k}: {len(sets.get(k, []))} of {n}")
+        G["pawn"].set_actor_hidden_in_game(True); sq = place("square")
+        for h in hours:
+            G["gen"].set_town_hour(h); yield from rwait(2.0)
+            for k, v in sets.items():
+                nm, x, y, z, yw = v[0]; f = V(math.cos(math.radians(yw)), math.sin(math.radians(yw)), 0); d = 1100.0 if asks.get(k) is None else 3600.0
+                put(V(x + f.x * 1200.0, y + f.y * 1200.0, 0), z=0.0); yield from rwait(1.0); q = unreal.SystemLibrary.line_trace_single(UES.get_game_world(), V(x + f.x * 1200, y + f.y * 1200, z + 400), V(x + f.x * d, y + f.y * d, z + 400), unreal.TraceTypeQuery.ECC_VISIBILITY, False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
+                q = q.to_tuple() if q else None; d = max(1000.0, (1200.0 + float(q[3]) - 100.0) if q and q[0] else d)
+                p = yield from cam31(V(x + f.x * d, y + f.y * d, z + 330.0), V(x, y, z + (900.0 if d > 2000 else 420.0)), f"{step}_{k}_{int(h)}")
+                if p: a = np.asarray(Image.open(p).convert("L"), np.float32); res["pics"].setdefault(k, []).append({"h": h, "pic": os.path.basename(p), "luma": round(float(a.mean()), 1), "bright_pct": round(float((a > 200).mean()) * 100, 2)})
+            put(V(sq.x, sq.y, 0), z=0.0); yield from rwait(2.0); p = yield from cam31(V(sq.x - 900.0, sq.y, sq.z + 260.0), V(sq.x + 4000.0, sq.y + 300.0, sq.z + 900.0), f"{step}_street_{int(h)}"); res.setdefault("street", []).append(os.path.basename(p) if p else None)
+        G["pawn"].set_actor_hidden_in_game(False)
+        if body: yield from body(res, failed, sets, L, cv)
+    except Exception as e_:
+        import traceback; res["error"] = str(e_) + traceback.format_exc()[-900:]; failed.append("error")
+    finally:
+        G["gen"].set_town_hour(h0); quiet(False); G["pawn"].set_actor_hidden_in_game(False)
+    step_result(step, not failed, failed=failed, **res)
+
+
+def movers31(secs, every=0.25):
+    """each moving part's readings over some seconds of play: {index: [set, motion, [(place, turn, shown)...]]}"""
+    out = {}; t0 = time.time()
+    while time.time() - t0 < secs:
+        for i, l in enumerate(G["gen"].get_city_movers31()):
+            p = str(l).split("|"); out.setdefault(i, [p[0], p[1], []])[2].append((tuple(float(q) for q in p[2:5]), tuple(float(q) for q in p[5:8]) if p[1] != "fx" else (0, 0, 0), p[8] if p[1] != "fx" else p[5]))
+        yield from rwait(every)
+    return out
+
+
+def step_forge31():
+    """the list of 2026-12-24, PR 8: Ashenreach's forges and factories: a giant forge or more of each kind standing (its drawn top 18 m or more over
+    the ground), four factories or more wearing the works' walls, the homes the soot brick; over a pour's turn (24 s) every spinning part has turned,
+    a ladle has tipped 20 degrees or more and a stream has shown and gone; her walk from the square to a forge's front; pictures at noon and 22:00"""
+    def body(res, failed, sets, L, cv):
+        n = sum(len(v) for k, v in sets.items() if k.startswith("giant_forge")); res["giants"] = n
+        if n < 3: failed.append("fewer than three giant forges")
+        tops = {}
+        for c in isms(section()):
+            m = c.get_editor_property("static_mesh"); nm = m.get_name() if m else ""
+            if nm.startswith("SM_Giant"):
+                b = m.get_bounding_box(); tops[nm] = round((b.max.z - max(0.0, b.min.z)) / 100.0, 1)
+        res["tops_m"] = tops
+        if not tops or min(tops.values()) < 18.0: failed.append("a giant forge under 18 m")
+        works = res["faced"].get("Forge31F", 0) + res["faced"].get("Forge31G", 0)
+        if works < 4: failed.append("fewer than four factories")
+        if not res["faced"].get("Forge31H"): failed.append("no home in soot brick")
+        g0 = [v[0] for k, v in sets.items() if k.startswith("giant_forge")][0]; yw = math.radians(g0[4]); put(V(g0[1] + math.cos(yw) * 1700.0, g0[2] + math.sin(yw) * 1700.0, 0), z=0.0); yield from rwait(1.0)
+        M = yield from movers31(24.0); near = {i: m for i, m in M.items() if m[1] not in ("fx",) and math.hypot(m[2][0][0][0] - g0[1], m[2][0][0][1] - g0[2]) < 1600.0}; by = {}
+        for i, (st, mo, R) in near.items():
+            span = max(max(abs(((a - b + 180.0) % 360.0) - 180.0) for a, b in zip(r[1], R[0][1])) for r in R); move = max(math.dist(r[0], R[0][0]) for r in R); shown = {r[2] for r in R}
+            by.setdefault(mo, []).append({"turned": round(span, 1), "moved_cm": round(move, 1), "shown": sorted(shown)})
+        res["moving"] = by
+        if not by.get("spin") or any(q["turned"] < 5.0 for q in by["spin"]): failed.append("a wheel does not turn")
+        if not by.get("pour") or max(q["turned"] for q in by["pour"]) < 20.0: failed.append("no ladle tips")
+        if not by.get("stream") or not any(len(q["shown"]) == 2 for q in by["stream"]): failed.append("no stream seen to start and stop")
+    yield from look31("forge31", "Ashenreach", "Forge31", {"giant_forge_a": 1, "giant_forge_b": 1, "giant_forge_c": 1, "chimney": 1}, body)
+
+
+def step_rail31():
+    """the list of 2026-12-24, PR 9: Ashenreach's streets: the siding with its locomotive, the crane, the pipe bridges over the streets (each clear of
+    her head: 3 m or more under it along its middle), the tall lamps; no set piece on a road's tiles; the haze brown (the fog's colour redder than
+    blue by a tenth or more with rd.CityHaze31 1, not with 0) and the square still seen through it; pictures"""
+    def body(res, failed, sets, L, cv):
+        low = []
+        for v in sets.get("pipe_bridge", []):
+            x, y, z = v[1:4]; h = unreal.SystemLibrary.line_trace_single(UES.get_game_world(), V(x, y, z + 40), V(x, y, z + 2500), unreal.TraceTypeQuery.ECC_VISIBILITY, True, [G["pawn"]], unreal.DrawDebugTrace.NONE, True); h = h.to_tuple() if h else None
+            low.append(round(h[4].z - z) if h and h[0] else None)
+        res["under_bridges_cm"] = low
+        if any(q is not None and q < 300 for q in low): failed.append("a bridge too low")
+        fog = next((c for a in unreal.GameplayStatics.get_all_actors_of_class(UES.get_game_world(), unreal.ExponentialHeightFog) for c in a.get_components_by_class(unreal.ExponentialHeightFogComponent)), None); G["gen"].set_town_hour(12.0); H = {}
+        sq = place("square"); put(V(sq.x, sq.y, 0), z=0.0)
+        for v in (0, 1):
+            cv(f"rd.CityHaze31 {v}"); t0 = time.time()
+            while time.time() - t0 < 25.0 and abs(float(G["gen"].get_editor_property("city_haze31")) - v) > 0.01: yield
+            yield from rwait(1.5); c = fog.get_editor_property("fog_inscattering_luminance"); p = yield from cam31(V(sq.x - 900.0, sq.y, sq.z + 260.0), V(sq.x + 4000.0, sq.y + 300.0, sq.z + 900.0), f"rail31_haze{v}")
+            H[v] = {"r_b": round(c.r / max(c.b, 1e-4), 2), "density": round(float(fog.get_editor_property("fog_density")), 4), "start_m": round(float(fog.get_editor_property("start_distance")) / 100.0, 1), "pic": os.path.basename(p) if p else None}
+        res["haze"] = H
+        if H[1]["r_b"] < H[0]["r_b"] * 1.1 or H[1]["density"] <= H[0]["density"]: failed.append("no brown haze")
+    yield from look31("rail31", "Ashenreach", "Forge31", {"crane": 1, "rail_siding": 1, "pipe_bridge": 1, "tall_lamp": 2}, body, hours=(12.0,))
+
+
+def step_mage31():
+    """the list of 2026-12-24, PR 14: Kethrys Spire: a gothic spire, a copper-domed tower, a needle and a bridge over a street or more; the public
+    buildings, the laboratories and the timbered homes each faced as its own; the ring, beam and wisps over the black tower turning, brighter by night
+    (the sky's light 1 at 23:00, 0.3 or less at noon); 4 m or more under each bridge; pictures at noon and 22:00, and of the sky from the square"""
+    def body(res, failed, sets, L, cv):
+        for k in ("Arcane31A", "Arcane31L", "Arcane31H"):
+            if not res["faced"].get(k): failed.append("none faced " + k)
+        low = []
+        for k in ("bridge_hall", "bridge_open"):
+            for v in sets.get(k, []):
+                x, y, z = v[1:4]; h = unreal.SystemLibrary.line_trace_single(UES.get_game_world(), V(x, y, z + 40), V(x, y, z + 3500), unreal.TraceTypeQuery.ECC_VISIBILITY, True, [G["pawn"]], unreal.DrawDebugTrace.NONE, True); h = h.to_tuple() if h else None; low.append(round(h[4].z - z) if h and h[0] else None)
+        res["under_bridges_cm"] = low
+        if any(q is not None and q < 400 for q in low): failed.append("a bridge too low")
+        if not low: failed.append("no bridge")
+        up = [i for i, l in enumerate(G["gen"].get_city_movers31()) if str(l).split("|")[0] == "-1"]; res["sky_parts"] = len(up)
+        M = yield from movers31(4.0, 0.5); turn = {i: max(max(abs(((a - b + 180.0) % 360.0) - 180.0) for a, b in zip(r[1], M[i][2][0][1])) for r in M[i][2]) for i in up if i in M}; res["sky_turned"] = [round(v, 2) for v in turn.values()]
+        if len(up) < 3 or min(turn.values(), default=0) < 1.0: failed.append("the sky's pieces missing or still")
+        sq = place("square"); tw = place("castle") or place("landmark") or sq
+        for h in (12.0, 23.0): G["gen"].set_town_hour(h); put(V(sq.x, sq.y, 0), z=0.0); yield from rwait(2.0); res.setdefault("sky_pics", []).append((yield from cam31(V(sq.x - 1500.0, sq.y, sq.z + 200.0), V(sq.x + 5000.0, sq.y, sq.z + 6500.0), f"mage31_sky_{int(h)}")))
+    yield from look31("mage31", "Kethrys Spire", "Arcane31", {"minster": 1, "cluster": 1, "dome_tower": 1, "needle": 1}, body)
+
+
+def step_port31look():
+    """the list of 2026-12-24, PR 11: Graymourne's look: its homes in stone and timber under clay or slate (two thirds or more of the faced ones clay), a
+    watchtower, the harbour's light, a crane, a street bridge she walks under (3 m or more), signs, lanterns, awnings and flower boxes on the fronts;
+    no set piece on a pier, on the quay's way or over the water; the port's own fog thinner under a clear sky (0.35 to 0.6) and whole under an overcast
+    one; pictures at noon and 22:00"""
+    def body(res, failed, sets, L, cv):
+        clay = res["faced"].get("Port31A", 0) + res["faced"].get("Port31B", 0); slate = res["faced"].get("Port31C", 0); res["roofs"] = {"clay": clay, "slate": slate}
+        if clay < 10 or clay < 1.5 * slate: failed.append("not mostly clay")
+        by = {}
+        for r in L.get("dress", []): by[r[2]] = by.get(r[2], 0) + 1
+        res["dress"] = by
+        for k in ("Sign", "Lantern", "Awning", "FlowerBox"):
+            if not any(k in q for q in by): failed.append("no " + k)
+        low = []
+        for v in sets.get("street_bridge", []):
+            x, y, z = v[1:4]; h = unreal.SystemLibrary.line_trace_single(UES.get_game_world(), V(x, y, z + 40), V(x, y, z + 2500), unreal.TraceTypeQuery.ECC_VISIBILITY, True, [G["pawn"]], unreal.DrawDebugTrace.NONE, True); h = h.to_tuple() if h else None; low.append(round(h[4].z - z) if h and h[0] else None)
+        res["under_bridges_cm"] = low
+        if any(q is not None and q < 300 for q in low): failed.append("a bridge too low")
+        F = {}
+        for tag, w in (("clear", "clear"), ("overcast", "overcast")):
+            cv("rd.Weather " + w); t0 = time.time(); last = -1.0; same = time.time()
+            while time.time() - t0 < 45.0 and time.time() - same < 6.0:
+                q = float(G["gen"].get_editor_property("port_fog"))
+                if abs(q - last) > 0.002: last = q; same = time.time()
+                yield
+            F[tag] = round(last, 2)
+        cv("rd.Weather clear"); res["fog"] = F
+        if not 0.35 <= F["clear"] <= 0.6: failed.append("the fog not thinned under a clear sky")
+        if F["overcast"] < 0.95: failed.append("the fog not whole under an overcast sky")
+    yield from look31("port31look", "Graymourne", "Port31", {"watchtower": 1, "harbour_light": 1, "crane": 1, "street_bridge": 1}, body)
+
+
+STEPS.update({"forge31": step_forge31, "rail31": step_rail31, "mage31": step_mage31, "port31look": step_port31look})

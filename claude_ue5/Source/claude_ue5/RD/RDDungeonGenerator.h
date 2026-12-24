@@ -2195,6 +2195,10 @@ public:
 	 *  PortFogBoost times it, and its start (the wilds' 250 m, which left the whole town clear) drawn in to PortFogStart (cm) */
 	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|Wild") float PortFog = 0.f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|Wild") float PortFogBoost = 8.f;
+	/** the list of 2026-12-24, PR 9 (RDSky.cpp, rd.CityHaze31): Ashenreach's smoke round her, 0 to 1, its share of the fog's density and its brown */
+	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List31") float CityHaze31 = 0.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List31") float CityHazeBoost31 = 2.5f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List31") FLinearColor CityHazeTint31 = FLinearColor(1.15f, 0.80f, 0.52f);
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|Wild") float PortFogStart = 500.f;
 	/** the weather now (tests, reels) and a weather set (tests): see Weather */
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|Sky") FString GetSkyState() const;

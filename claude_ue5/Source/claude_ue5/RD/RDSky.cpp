@@ -20,6 +20,11 @@
 #include "HAL/IConsoleManager.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/DirectionalLightComponent.h"
+#include "RD/RDCity31.h"
+
+// the list of 2026-12-24, PR 9 and PR 11: Ashenreach's brown haze; Graymourne's fog thinner under a clear sky, so its roofs are seen
+static TAutoConsoleVariable<float> CVarCityHaze31(TEXT("rd.CityHaze31"), 1.f, TEXT("Ashenreach's brown haze of smoke round her inside the city (the list of 2026-12-24): 1 (default), 0 none, as before"));
+static TAutoConsoleVariable<float> CVarPortFog31(TEXT("rd.PortFog31"), 0.45f, TEXT("Graymourne's own fog under a clear sky, as a share of its whole (the list of 2026-12-24; it is whole again as clouds, fog or rain close in): 0.45 (default); 1 always whole, as before"));
 #include "Components/SkyLightComponent.h"
 #include "Components/ExponentialHeightFogComponent.h"
 #include "Components/AudioComponent.h"
@@ -410,8 +415,12 @@ void ARDDungeonGenerator::ApplySky7()
 	{
 		const bool bPortNear = bWild && WildTownIdx >= 0 && TownPlan == 3;
 		// (the fourth phase: a scenery's mist round her ("rolling mist that wipes out landmarks"), the same fog: the greater of the two)
-		const float Want = FMath::Max(bPortNear ? 1.f - FMath::Clamp((LoadedTownDistM - 700.f) / 900.f, 0.f, 1.f) : 0.f, bWild ? WildMistWant : 0.f);
+		const float Whole31 = FMath::Lerp(FMath::Clamp(CVarPortFog31.GetValueOnGameThread(), 0.f, 1.f), 1.f, FMath::Max3(RDSkySmooth(0.45f, 0.75f, SkyCover), FMath::Clamp(SkyFog * 2.f, 0.f, 1.f), FMath::Clamp(SkyRain * 2.f, 0.f, 1.f)));
+		const float Want = FMath::Max(bPortNear ? (1.f - FMath::Clamp((LoadedTownDistM - 700.f) / 900.f, 0.f, 1.f)) * Whole31 : 0.f, bWild ? WildMistWant : 0.f);
 		PortFog = FMath::FInterpConstantTo(PortFog, Want, 1.f, 0.04f);
+		// (the forge city's smoke: whole within 250 m of its middle, gone by 600 m; its brown is ApplyDayNight's, by CityHaze31)
+		const bool bForgeNear = bWild && WildTownIdx >= 0 && TownPlan == 2 && RDCity31On(TownPlan);
+		CityHaze31 = FMath::FInterpConstantTo(CityHaze31, bForgeNear ? CVarCityHaze31.GetValueOnGameThread() * (1.f - FMath::Clamp((LoadedTownDistM - 250.f) / 350.f, 0.f, 1.f)) : 0.f, 1.f, 0.04f);
 	}
 	// (the user's of 2026-11-29, piece 2: inside a building the fog the world thickens round her eases out within half a second (this is
 	// called four times a second), and back as she goes out (RD/RDList19.cpp))
@@ -422,17 +431,17 @@ void ARDDungeonGenerator::ApplySky7()
 	if (DayFog)
 	{
 		if (DayFogMax < 0.f) DayFogMax = DayFog->FogMaxOpacity;          // (the level's, read once)
-		const float Fogness = FMath::Clamp(FMath::Max(SkyFog, PortFog) * Out19, 0.f, 1.f);
+		const float Fogness = FMath::Clamp(FMath::Max3(SkyFog, PortFog, CityHaze31 * 0.6f) * Out19, 0.f, 1.f);
 		const float Cap = FogMaxOpacityWant >= 0.f ? FogMaxOpacityWant
 			: (bWild && FogClearMaxOpacity >= 0.f ? FMath::Lerp(FMath::Min(FogClearMaxOpacity, DayFogMax), DayFogMax, Fogness) : DayFogMax);
 		if (!FMath::IsNearlyEqual(DayFog->FogMaxOpacity, Cap, 0.002f)) DayFog->SetFogMaxOpacity(Cap);
 	}
 	if (DayFog)
 	{
-		DayFog->SetFogDensity(DayFogDensity * (1.f + (3.5f * SkyFog + 0.6f * SkyRain + PortFogBoost * PortFog) * Out19));
+		DayFog->SetFogDensity(DayFogDensity * (1.f + (3.5f * SkyFog + 0.6f * SkyRain + PortFogBoost * PortFog + CityHazeBoost31 * CityHaze31) * Out19));
 		// (the port's fog reaches the town itself: the wilds' fog starts 250 m out, so at density x 9 the whole town stayed clear
 		// (884 gm1's pictures: the wall 80 m off sharp))
-		DayFog->SetStartDistance(FMath::Lerp(DayFogStart, FMath::Min(PortFogStart, DayFogStart), PortFog * Out19));
+		DayFog->SetStartDistance(FMath::Lerp(DayFogStart, FMath::Min(PortFogStart, DayFogStart), FMath::Max(PortFog, CityHaze31) * Out19));
 	}
 	if (WindCollection) UKismetMaterialLibrary::SetScalarParameterValue(this, WindCollection, TEXT("Strength"), Wind);
 	// (the list of 2026-12-14, PR 8: the same wind onto the trees' and tall grasses' sway, the packs' own wind and the switches (RDList28f.cpp))

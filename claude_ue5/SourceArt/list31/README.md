@@ -25,7 +25,8 @@ Units are cm and degrees **in Unreal's frame**: +X the piece's front, +Z up; Ble
   `Parapet` (a 3 m bay) and `ParapetCorner`. What a facing leaves out stays the town's own piece. A module is 3 m wide and 3 m a storey: its line
   at x 0, the outside +X, its middle at y 0, its foot at z 0, its inner face 20 cm in; what stands out of the wall 20 to 50 cm. A window's hole goes
   through (the stage `951 windows` fills it); `WallUp`, `WallWindowUp`, `WallWindow2Up` and `PillarUp`, where a facing has them, are the storeys over the
-  ground's (and a gable's middle); a doorway's hole is 116 cm wide and 218 cm high about y 0, for the town's own door.
+  ground's (and a gable's middle); `RoofRidge` (both slopes in
+  one tile, its ridge along Y) and `GableTop` an odd span's middle row and the triangle under it, `RidgeCap` and `RidgeCapEnd` an even span's ridge tiles; a doorway's hole is 116 cm wide and 218 cm high about y 0, for the town's own door.
 - **`rot`** is [roll, pitch, yaw] in degrees. A piece may carry its own `at`, `rot`, `scale` (its mesh put into the piece's frame) and `cull` (cm).
 - **A dress piece's back**: what hangs on a wall starts at x -20: the walls' mouldings stand up to 20 cm out of the face the game measures.
 - **Building kinds** (`kinds`): the words of `KINDS` in `984_cities31.py` (home, smithy, workshop, temple, chapel, tavern, library, laboratory...).

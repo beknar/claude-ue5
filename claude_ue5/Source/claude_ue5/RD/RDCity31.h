@@ -5,6 +5,9 @@
 #include "CoreMinimal.h"
 #include "RDCity31.generated.h"
 
+/** rd.City31's bit of a town's plan (RDCity31.cpp) */
+bool RDCity31On(int32 Plan);
+
 /** one part of a set piece beyond its base: a mesh that moves, a light, an effect; all in the set's frame (its front +X, its middle at its foot, cm) */
 USTRUCT(BlueprintType)
 struct FRDCityPart31
@@ -60,7 +63,8 @@ struct FRDCityDress31
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "City31") TArray<int32> Kinds;
 	/** its pieces, one by the building's hash */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "City31") TArray<FName> Pieces;
-	/** "front" on the front wall between its 3 m bays (never beside the door's own), "walls" the same on every side, "cornice" each 3 m bay of
+	/** "front" on the front wall between its 3 m bays (never beside the door's own), "walls" the same on every side, "window" under each window
+	 *  of the ground storey, "cornice" each 3 m bay of
 	 *  every side at Z, "door" over the door, "doorsides" both sides of the door on the ground, "corner" the four corners, "ridge" the roof's
 	 *  middle on its ridge, "gable" the ridge's two ends, "eave" the roof's middle at the walls' top (a dome on a drum) */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "City31") FName At;

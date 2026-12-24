@@ -1645,7 +1645,15 @@ void ARDSection::TownShellBuilding(int32 BI)
 				const float Half = (Span * 0.5f - Lv) * M;
 				AddPiece(TownPiece(B, TEXT("GableNeg")), WallT(P0 + Yp * (-Half + M * 0.5f), Out, Top + Lv * M));
 				AddPiece(TownPiece(B, TEXT("GablePos")), WallT(P0 + Yp * (Half - M * 0.5f), Out, Top + Lv * M));
-				for (float Yv = -Half + M; Yv < Half - M + 1.f; Yv += M) AddPiece(CityUp31(TownPiece(B, TEXT("Wall")), B.Storeys), WallT(P0 + Yp * (Yv + 0.f), Out, Top + Lv * M));
+				// (a facing's own gable (the list of 2026-12-24): the bays between its triangles meet them; the packs' stand half a bay out)
+				const float In31 = Generator->Piece(TownPiece(B, TEXT("GableNeg"))) && TownPiece(B, TEXT("GableNeg")) != RDTStylePiece31(B, TEXT("GableNeg")) ? M * 1.5f : M;
+				for (float Yv = -Half + In31; Yv < Half - In31 + 1.f; Yv += M) AddPiece(CityUp31(TownPiece(B, TEXT("Wall")), B.Storeys), WallT(P0 + Yp * (Yv + 0.f), Out, Top + Lv * M));
+			}
+			// (an even span's ridge: a facing's cap tiles over it, their end at the gable)
+			if (Span % 2 == 0 && Generator->Piece(TownPiece(B, TEXT("RidgeCap"))))
+			{
+				if (End == 0) for (int32 Al = 0; Al < NAlong; ++Al) AddPiece(TownPiece(B, TEXT("RidgeCap")), WallT(A * ((Al + 0.5f) * M - HAlong), C, Top + HAcross));
+				if (Generator->Piece(TownPiece(B, TEXT("RidgeCapEnd")))) AddPiece(TownPiece(B, TEXT("RidgeCapEnd")), WallT(P0, Out, Top + HAcross));
 			}
 			if (Span % 2 == 1 && Generator->Piece(TownPiece(B, TEXT("GableTop")))) AddPiece(TownPiece(B, TEXT("GableTop")), WallT(P0, Out, Top + (Span / 2) * M));
 		}
