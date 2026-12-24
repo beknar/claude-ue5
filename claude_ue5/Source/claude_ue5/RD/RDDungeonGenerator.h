@@ -4192,6 +4192,11 @@ public:
 	 *  <groups>|<excused>|<far>|<base z>", then "uns|<group>|<its size>|<component>|<mesh>|<instance>|<x>|<y>|<z>|<foot z>|<ground z>|<sx>|<sy>|<sz>|
 	 *  <what is under it>|<its z>" for the unsupported, the largest groups first, and "exc|..." the excused */
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List30") TArray<FString> GetSupports30(float GapCm = 5.f, int32 MaxLines = 80) const;
+	/** The list of 2026-12-24, PR 2 (RDList31a.cpp), tests: every townsperson "night|<name>|<role>|<title>|<worker>|<homeless>|<away>|<fade25>|<hidden>|
+	 *  <least Fade of its slots (2: none faded)>|<faded slots>|<collides>|<x>|<y>|<z>|<cm from the camera>|<building>|<mesh>"; every drawn body of
+	 *  any actor with a faded slot "faded|<class>|<actor>|<mesh>|<least Fade>|<faded slots>|<slots>|<x>|<y>|<z>" */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List31") TArray<FString> GetNight31Lines() const;
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List31") TArray<FString> GetFaded31Lines() const;
 	/** The list of 2026-12-19, PR 7 (RDList30e.cpp): a burst of Frames frames of the game's own output in the box Roi (shares of the viewport) from a
 	 *  camera of its own at At (turning DegPerSec, 0 still), after Warm frames let pass; read by GetBurst30: "done|frames|w|h|fps|luma|luma_dark|
 	 *  dark_share|spark_dark|speck_dark|spark_all|speck_all|noise_dark", "running|n" or "fail|why"; pictures <File>_first, _max, _median, _map */
