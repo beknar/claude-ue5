@@ -102,7 +102,7 @@ def cut(path, e):
     mx, mn = rgb.max(2), rgb.min(2)
     edge_col = np.median(np.concatenate([rgb[0], rgb[-1], rgb[:, 0], rgb[:, -1]]), axis=0)
     if "backdrop" in e:
-        g0 = joined(np.linalg.norm(rgb - edge_col, axis=2) < 48)
+        g0 = joined(np.linalg.norm(rgb - edge_col, axis=2) < e.get("reach", 48))          # ("reach": a backdrop lit brighter behind the thing)
     else:
         g0 = joined((mx > 170) & ((mx - mn) / np.maximum(mx, 1) < 0.12))
     g0 = g0.astype(np.float32)
