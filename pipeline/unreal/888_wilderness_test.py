@@ -22369,6 +22369,48 @@ def step_plants31():
 STEPS["plants31"] = step_plants31
 
 
+def step_plantlook31():
+    """the list of 2026-12-24, PR 3, for the eye: in each volcanic biome at noon every low plant's nearest one pictured from beside it, 45 cm
+    over the ground, four times 0.8 s apart ("p31look_<biome>_<mesh>_<n>"), with rd.Clump31 1; what moved in the picture's middle between them
+    recorded. plantlook31=<biome>+<biome> for some. Ok when every mesh was pictured: what floats is judged in the pictures"""
+    g = G["gen"]; res = {"biomes": {}}; quiet(True); hour0 = g.get_town_hour(); start = G["pawn"].get_actor_location(); hud = G["pc"].get_hud()
+    only = next((s.split("=", 1)[1].replace("_", " ").split("+") for s in PLAN if s.startswith("plantlook31=")), None); ok = True
+    try:
+        yield from wait_ready(90)
+        g.set_town_hour(12.0); g.set_weather(1, True); q27_cvar("rd.Clump31", 1)
+        for bn in [b for b in P31_BIOMES if not only or b in only]:
+            pt = f30_where(bn); d = res["biomes"][bn] = {}
+            if not pt: ok = False; continue
+            yield from l28_put(pt); yield from f29_lod_settle(); G["pawn"].get_movement_component().stop_movement_immediately()
+            rows, _ = p31_clumps(120.0); marked = {r["mesh"] for r in rows if r["kind"] != "tree"}; _, pl = f29_plants("", 100.0, 20000)
+            G["pawn"].set_actor_hidden_in_game(True); hud.set_editor_property("show_hud", False)
+            for mn in sorted(marked):
+                c = sorted((r for r in pl if r["mesh"] == mn and r["ev"] <= 1 and r["m"] > 4.0), key=lambda r: r["m"])
+                if not c: d[mn] = "none near"; continue
+                r = c[0]; hm = max(0.1, (r["top"] - r["bottom"]) / 100.0)
+                x, y = r["x"] / 100.0, r["y"] / 100.0
+                back = 2.2 + 1.2 * hm; g.lava_test_cam31(x - back, y, 0.45, 0.0, -4.0, 70.0); yield from rwait(1.6)
+                fps = []
+                for k in range(4):
+                    fps.append((yield from shot_wait13(f"p31look_{bn.replace(' ', '_')}_{mn}_{k}"))); yield from rwait(0.4)
+                d[mn] = {"at": [round(x, 2), round(y, 2)], "h_m": round(hm, 2), "pics": [os.path.basename(p) if p else None for p in fps]}; ok = ok and all(fps)
+            g.lava_test_cam31(0.0, 0.0, 0.0, 0.0, 0.0, 60.0); G["pawn"].set_actor_hidden_in_game(False); hud.set_editor_property("show_hud", True)
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]; ok = False
+    finally:
+        try:
+            g.lava_test_cam31(0.0, 0.0, 0.0, 0.0, 0.0, 60.0); G["pawn"].set_actor_hidden_in_game(False); hud.set_editor_property("show_hud", True)
+            g.set_town_hour(hour0 if hour0 >= 0 else 12.0); g.wild_drop_all(); g.wild_put_her(start.x / 100.0, start.y / 100.0)
+        except Exception: pass
+        quiet(False)
+    step_result("plantlook31", ok, **res)
+    yield from wait_chunks(30, 40)
+
+
+STEPS["plantlook31"] = step_plantlook31
+
+
 def t31_trees(r_m):
     """GetDeadTrees31Lines: the dead trees within r_m of her, nearest first, each with its rule's numbers"""
     k = ("mesh", "x", "y", "z", "top", "m", "wpo", "off_cm", "speed", "phase", "bearing", "strength", "move", "rest", "off", "code")
