@@ -1,0 +1,1681 @@
+{
+ "A_Doorway": {
+  "size_m": [
+   0.573,
+   3.0,
+   3.0
+  ],
+  "min_m": [
+   -0.2,
+   -1.5,
+   0.0
+  ],
+  "max_m": [
+   0.373,
+   1.5,
+   3.0
+  ],
+  "tris": 636,
+  "slots": [
+   "T31_arcane_stone"
+  ],
+  "door": [
+   1.16,
+   2.18
+  ]
+ },
+ "A_GableNeg": {
+  "size_m": [
+   0.4,
+   3.0,
+   3.0
+  ],
+  "min_m": [
+   -0.2,
+   -1.5,
+   0.0
+  ],
+  "max_m": [
+   0.2,
+   1.5,
+   3.0
+  ],
+  "tris": 8,
+  "slots": [
+   "T31_arcane_stone"
+  ]
+ },
+ "A_GablePos": {
+  "size_m": [
+   0.4,
+   3.0,
+   3.0
+  ],
+  "min_m": [
+   -0.2,
+   -1.5,
+   0.0
+  ],
+  "max_m": [
+   0.2,
+   1.5,
+   3.0
+  ],
+  "tris": 8,
+  "slots": [
+   "T31_arcane_stone"
+  ]
+ },
+ "A_Pillar": {
+  "size_m": [
+   0.9,
+   0.9,
+   3.0
+  ],
+  "min_m": [
+   -0.45,
+   -0.45,
+   0.0
+  ],
+  "max_m": [
+   0.45,
+   0.45,
+   3.0
+  ],
+  "tris": 160,
+  "slots": [
+   "T31_arcane_stone"
+  ]
+ },
+ "A_Wall": {
+  "size_m": [
+   0.64,
+   3.0,
+   3.0
+  ],
+  "min_m": [
+   -0.2,
+   -1.5,
+   0.0
+  ],
+  "max_m": [
+   0.44,
+   1.5,
+   3.0
+  ],
+  "tris": 484,
+  "slots": [
+   "T31_arcane_stone",
+   "T31_gothic_panel",
+   "T31_glass_amber"
+  ]
+ },
+ "A_WallWindow": {
+  "size_m": [
+   0.6,
+   3.0,
+   3.0
+  ],
+  "min_m": [
+   -0.2,
+   -1.5,
+   0.0
+  ],
+  "max_m": [
+   0.4,
+   1.5,
+   3.0
+  ],
+  "tris": 860,
+  "slots": [
+   "T31_arcane_stone",
+   "T31_brass_worn"
+  ],
+  "hole": [
+   0.92,
+   0.42,
+   2.37
+  ]
+ },
+ "A_WallWindow2": {
+  "size_m": [
+   0.6,
+   3.0,
+   3.0
+  ],
+  "min_m": [
+   -0.2,
+   -1.5,
+   0.0
+  ],
+  "max_m": [
+   0.4,
+   1.5,
+   3.0
+  ],
+  "tris": 948,
+  "slots": [
+   "T31_arcane_stone"
+  ],
+  "hole": [
+   1.24,
+   0.34,
+   2.42
+  ]
+ },
+ "Alembic": {
+  "size_m": [
+   2.119,
+   3.029,
+   4.3
+  ],
+  "min_m": [
+   -1.059,
+   -1.059,
+   0.0
+  ],
+  "max_m": [
+   1.059,
+   1.97,
+   4.3
+  ],
+  "tris": 3472,
+  "slots": [
+   "T31_copper_rivet",
+   "T31_glow_amber",
+   "T31_glass_arcane",
+   "T31_glow_violet",
+   "T31_brass_worn",
+   "T31_glow_cyan"
+  ]
+ },
+ "AwningBlue": {
+  "size_m": [
+   1.615,
+   2.7,
+   0.82
+  ],
+  "min_m": [
+   -0.205,
+   -1.35,
+   -0.82
+  ],
+  "max_m": [
+   1.41,
+   1.35,
+   0.0
+  ],
+  "tris": 440,
+  "slots": [
+   "T31_banner_arcane",
+   "T31_iron_rivet"
+  ]
+ },
+ "AwningStriped": {
+  "size_m": [
+   1.615,
+   2.7,
+   0.82
+  ],
+  "min_m": [
+   -0.205,
+   -1.35,
+   -0.82
+  ],
+  "max_m": [
+   1.41,
+   1.35,
+   0.0
+  ],
+  "tris": 440,
+  "slots": [
+   "T31_banner_arcane",
+   "T31_cloth_white",
+   "T31_iron_rivet"
+  ]
+ },
+ "BannerCopper": {
+  "size_m": [
+   1.795,
+   0.15,
+   3.836
+  ],
+  "min_m": [
+   -0.205,
+   -0.09,
+   -3.2
+  ],
+  "max_m": [
+   1.59,
+   0.06,
+   0.636
+  ],
+  "tris": 370,
+  "slots": [
+   "T31_iron_rivet",
+   "T31_brass_worn",
+   "T31_banner_copper"
+  ]
+ },
+ "BannerLong": {
+  "size_m": [
+   0.611,
+   1.36,
+   5.04
+  ],
+  "min_m": [
+   -0.211,
+   -0.68,
+   -4.81
+  ],
+  "max_m": [
+   0.4,
+   0.68,
+   0.23
+  ],
+  "tris": 236,
+  "slots": [
+   "T31_iron_rivet",
+   "T31_brass_worn",
+   "T31_banner_arcane"
+  ]
+ },
+ "BannerLongC": {
+  "size_m": [
+   0.611,
+   1.36,
+   5.04
+  ],
+  "min_m": [
+   -0.211,
+   -0.68,
+   -4.81
+  ],
+  "max_m": [
+   0.4,
+   0.68,
+   0.23
+  ],
+  "tris": 236,
+  "slots": [
+   "T31_iron_rivet",
+   "T31_brass_worn",
+   "T31_banner_copper"
+  ]
+ },
+ "BridgeHall": {
+  "size_m": [
+   3.08,
+   18.08,
+   23.186
+  ],
+  "min_m": [
+   -1.54,
+   -9.04,
+   -0.6
+  ],
+  "max_m": [
+   1.54,
+   9.04,
+   22.586
+  ],
+  "tris": 12642,
+  "slots": [
+   "T31_arcane_stone",
+   "T31_glass_amber",
+   "T31_brass_worn",
+   "T31_gothic_panel",
+   "T31_copper_rivet",
+   "T31_rune_band",
+   "T31_slate_tile",
+   "T31_verdigris"
+  ],
+  "span": 15.0
+ },
+ "BridgeOpen": {
+  "size_m": [
+   3.216,
+   18.08,
+   20.64
+  ],
+  "min_m": [
+   -1.608,
+   -9.04,
+   -0.6
+  ],
+  "max_m": [
+   1.608,
+   9.04,
+   20.04
+  ],
+  "tris": 11034,
+  "slots": [
+   "T31_arcane_stone",
+   "T31_glass_amber",
+   "T31_brass_worn",
+   "T31_gothic_panel",
+   "T31_copper_rivet",
+   "T31_rune_band",
+   "T31_iron_rivet",
+   "T31_banner_arcane",
+   "T31_verdigris",
+   "T31_glow_amber"
+  ],
+  "span": 15.0
+ },
+ "Capstone": {
+  "size_m": [
+   1.46,
+   1.46,
+   1.72
+  ],
+  "min_m": [
+   -0.73,
+   -0.73,
+   -0.85
+  ],
+  "max_m": [
+   0.73,
+   0.73,
+   0.87
+  ],
+  "tris": 352,
+  "slots": [
+   "T31_copper_rivet",
+   "T31_glow_cyan",
+   "T31_arcane_stone"
+  ]
+ },
+ "DomeTower": {
+  "size_m": [
+   8.79,
+   8.3,
+   36.992
+  ],
+  "min_m": [
+   -4.15,
+   -4.15,
+   -0.6
+  ],
+  "max_m": [
+   4.64,
+   4.15,
+   36.392
+  ],
+  "tris": 11289,
+  "slots": [
+   "T31_arcane_stone",
+   "T31_gothic_panel",
+   "T31_brass_worn",
+   "T31_glass_amber",
+   "T31_rune_band",
+   "T31_verdigris",
+   "T31_copper_rivet",
+   "T31_glow_amber",
+   "T31_iron_rivet",
+   "T31_banner_arcane"
+  ]
+ },
+ "Fleche": {
+  "size_m": [
+   1.66,
+   1.66,
+   10.21
+  ],
+  "min_m": [
+   -0.83,
+   -0.83,
+   -1.0
+  ],
+  "max_m": [
+   0.83,
+   0.83,
+   9.21
+  ],
+  "tris": 2580,
+  "slots": [
+   "T31_arcane_stone",
+   "T31_glass_arcane",
+   "T31_brass_worn",
+   "T31_verdigris"
+  ]
+ },
+ "FloatStone0": {
+  "size_m": [
+   1.062,
+   0.862,
+   2.341
+  ],
+  "min_m": [
+   -0.498,
+   -0.425,
+   -0.95
+  ],
+  "max_m": [
+   0.564,
+   0.437,
+   1.391
+  ],
+  "tris": 140,
+  "slots": [
+   "T31_arcane_stone",
+   "T31_glass_arcane",
+   "T31_glow_cyan"
+  ]
+ },
+ "FloatStone1": {
+  "size_m": [
+   1.003,
+   0.914,
+   2.341
+  ],
+  "min_m": [
+   -0.504,
+   -0.424,
+   -0.95
+  ],
+  "max_m": [
+   0.499,
+   0.489,
+   1.391
+  ],
+  "tris": 140,
+  "slots": [
+   "T31_arcane_stone",
+   "T31_glass_arcane",
+   "T31_glow_violet"
+  ]
+ },
+ "FloatStone2": {
+  "size_m": [
+   1.101,
+   0.856,
+   2.341
+  ],
+  "min_m": [
+   -0.546,
+   -0.408,
+   -0.95
+  ],
+  "max_m": [
+   0.555,
+   0.449,
+   1.391
+  ],
+  "tris": 140,
+  "slots": [
+   "T31_arcane_stone",
+   "T31_glass_arcane",
+   "T31_glow_cyan"
+  ]
+ },
+ "Fountain": {
+  "size_m": [
+   7.9,
+   7.9,
+   5.7
+  ],
+  "min_m": [
+   -3.95,
+   -3.95,
+   -0.6
+  ],
+  "max_m": [
+   3.95,
+   3.95,
+   5.1
+  ],
+  "tris": 2276,
+  "slots": [
+   "T31_arcane_stone",
+   "T31_rune_band",
+   "T31_glass_arcane",
+   "T31_verdigris",
+   "T31_brass_worn",
+   "T31_glow_cyan",
+   "T31_glow_violet"
+  ]
+ },
+ "GlassDome": {
+  "size_m": [
+   7.9,
+   7.9,
+   10.094
+  ],
+  "min_m": [
+   -3.95,
+   -3.95,
+   0.0
+  ],
+  "max_m": [
+   3.95,
+   3.95,
+   10.094
+  ],
+  "tris": 3496,
+  "slots": [
+   "T31_arcane_stone",
+   "T31_rune_band",
+   "T31_glass_arcane",
+   "T31_verdigris",
+   "T31_copper_rivet",
+   "T31_glow_cyan",
+   "T31_brass_worn"
+  ],
+  "wide": 8.0
+ },
+ "H_Doorway": {
+  "size_m": [
+   0.6,
+   3.0,
+   3.0
+  ],
+  "min_m": [
+   -0.2,
+   -1.5,
+   0.0
+  ],
+  "max_m": [
+   0.4,
+   1.5,
+   3.0
+  ],
+  "tris": 120,
+  "slots": [
+   "T31_arcane_stone"
+  ],
+  "door": [
+   1.16,
+   2.18
+  ]
+ },
+ "H_GableNeg": {
+  "size_m": [
+   0.68,
+   3.068,
+   3.0
+  ],
+  "min_m": [
+   -0.2,
+   -1.568,
+   -0.0
+  ],
+  "max_m": [
+   0.48,
+   1.5,
+   3.0
+  ],
+  "tris": 80,
+  "slots": [
+   "T31_timber_plaster"
+  ]
+ },
+ "H_GablePos": {
+  "size_m": [
+   0.68,
+   3.068,
+   3.0
+  ],
+  "min_m": [
+   -0.2,
+   -1.5,
+   0.0
+  ],
+  "max_m": [
+   0.48,
+   1.568,
+   3.0
+  ],
+  "tris": 80,
+  "slots": [
+   "T31_timber_plaster"
+  ]
+ },
+ "H_Pillar": {
+  "size_m": [
+   0.64,
+   0.64,
+   3.0
+  ],
+  "min_m": [
+   -0.32,
+   -0.32,
+   0.0
+  ],
+  "max_m": [
+   0.32,
+   0.32,
+   3.0
+  ],
+  "tris": 104,
+  "slots": [
+   "T31_arcane_stone"
+  ]
+ },
+ "H_PillarUp": {
+  "size_m": [
+   1.04,
+   1.04,
+   2.98
+  ],
+  "min_m": [
+   -0.52,
+   -0.52,
+   0.0
+  ],
+  "max_m": [
+   0.52,
+   0.52,
+   2.98
+  ],
+  "tris": 168,
+  "slots": [
+   "T31_timber_plaster",
+   "T31_iron_rivet"
+  ]
+ },
+ "H_Wall": {
+  "size_m": [
+   0.63,
+   3.0,
+   3.0
+  ],
+  "min_m": [
+   -0.2,
+   -1.5,
+   0.0
+  ],
+  "max_m": [
+   0.43,
+   1.5,
+   3.0
+  ],
+  "tris": 364,
+  "slots": [
+   "T31_arcane_stone",
+   "T31_glass_amber"
+  ]
+ },
+ "H_WallUp": {
+  "size_m": [
+   0.73,
+   3.0,
+   3.17
+  ],
+  "min_m": [
+   -0.2,
+   -1.5,
+   -0.17
+  ],
+  "max_m": [
+   0.53,
+   1.5,
+   3.0
+  ],
+  "tris": 304,
+  "slots": [
+   "T31_timber_plaster",
+   "T31_glass_amber"
+  ]
+ },
+ "H_WallWindow": {
+  "size_m": [
+   0.6,
+   3.0,
+   3.0
+  ],
+  "min_m": [
+   -0.2,
+   -1.5,
+   0.0
+  ],
+  "max_m": [
+   0.4,
+   1.5,
+   3.0
+  ],
+  "tris": 424,
+  "slots": [
+   "T31_arcane_stone"
+  ],
+  "hole": [
+   0.8,
+   0.8,
+   2.25
+  ]
+ },
+ "H_WallWindow2": {
+  "size_m": [
+   0.6,
+   3.0,
+   3.0
+  ],
+  "min_m": [
+   -0.2,
+   -1.5,
+   0.0
+  ],
+  "max_m": [
+   0.4,
+   1.5,
+   3.0
+  ],
+  "tris": 424,
+  "slots": [
+   "T31_arcane_stone"
+  ],
+  "hole": [
+   1.0,
+   0.62,
+   2.34
+  ]
+ },
+ "H_WallWindow2Up": {
+  "size_m": [
+   0.73,
+   3.0,
+   3.17
+  ],
+  "min_m": [
+   -0.2,
+   -1.5,
+   -0.17
+  ],
+  "max_m": [
+   0.53,
+   1.5,
+   3.0
+  ],
+  "tris": 292,
+  "slots": [
+   "T31_timber_plaster"
+  ],
+  "hole": [
+   1.8,
+   1.06,
+   2.24
+  ]
+ },
+ "H_WallWindowUp": {
+  "size_m": [
+   0.73,
+   3.0,
+   3.17
+  ],
+  "min_m": [
+   -0.2,
+   -1.5,
+   -0.17
+  ],
+  "max_m": [
+   0.53,
+   1.5,
+   3.0
+  ],
+  "tris": 316,
+  "slots": [
+   "T31_timber_plaster"
+  ],
+  "hole": [
+   0.9,
+   1.08,
+   2.28
+  ]
+ },
+ "L_FlatRoof": {
+  "size_m": [
+   3.0,
+   3.0,
+   0.22
+  ],
+  "min_m": [
+   -1.5,
+   -1.5,
+   0.0
+  ],
+  "max_m": [
+   1.5,
+   1.5,
+   0.22
+  ],
+  "tris": 12,
+  "slots": [
+   "T31_arcane_stone"
+  ]
+ },
+ "L_Parapet": {
+  "size_m": [
+   0.63,
+   3.0,
+   2.942
+  ],
+  "min_m": [
+   -0.28,
+   -1.5,
+   0.0
+  ],
+  "max_m": [
+   0.35,
+   1.5,
+   2.942
+  ],
+  "tris": 267,
+  "slots": [
+   "T31_arcane_stone",
+   "T31_copper_rivet",
+   "T31_rune_band",
+   "T31_gothic_panel",
+   "T31_brass_worn"
+  ]
+ },
+ "L_ParapetCorner": {
+  "size_m": [
+   1.36,
+   1.36,
+   5.384
+  ],
+  "min_m": [
+   -0.68,
+   -0.68,
+   0.0
+  ],
+  "max_m": [
+   0.68,
+   0.68,
+   5.384
+  ],
+  "tris": 968,
+  "slots": [
+   "T31_arcane_stone",
+   "T31_rune_band",
+   "T31_verdigris",
+   "T31_brass_worn"
+  ]
+ },
+ "L_Wall": {
+  "size_m": [
+   0.64,
+   3.0,
+   3.0
+  ],
+  "min_m": [
+   -0.2,
+   -1.5,
+   0.0
+  ],
+  "max_m": [
+   0.44,
+   1.5,
+   3.0
+  ],
+  "tris": 484,
+  "slots": [
+   "T31_arcane_stone",
+   "T31_gothic_panel",
+   "T31_glass_arcane"
+  ]
+ },
+ "LampPost": {
+  "size_m": [
+   0.68,
+   1.595,
+   5.16
+  ],
+  "min_m": [
+   -0.34,
+   -0.798,
+   -0.3
+  ],
+  "max_m": [
+   0.34,
+   0.798,
+   4.86
+  ],
+  "tris": 1740,
+  "slots": [
+   "T31_iron_rivet",
+   "T31_glow_amber",
+   "T31_verdigris",
+   "T31_brass_worn"
+  ],
+  "light_m": [
+   0,
+   0,
+   4.0
+  ]
+ },
+ "LampWallA": {
+  "size_m": [
+   1.15,
+   0.433,
+   1.19
+  ],
+  "min_m": [
+   -0.2,
+   -0.217,
+   -0.76
+  ],
+  "max_m": [
+   0.95,
+   0.217,
+   0.43
+  ],
+  "tris": 820,
+  "slots": [
+   "T31_iron_rivet",
+   "T31_glow_amber",
+   "T31_verdigris",
+   "T31_brass_worn"
+  ],
+  "light_m": [
+   0.7,
+   0,
+   -0.42
+  ]
+ },
+ "LampWallC": {
+  "size_m": [
+   1.15,
+   0.433,
+   1.19
+  ],
+  "min_m": [
+   -0.2,
+   -0.217,
+   -0.76
+  ],
+  "max_m": [
+   0.95,
+   0.217,
+   0.43
+  ],
+  "tris": 820,
+  "slots": [
+   "T31_iron_rivet",
+   "T31_glow_cyan",
+   "T31_verdigris",
+   "T31_brass_worn"
+  ],
+  "light_m": [
+   0.7,
+   0,
+   -0.42
+  ]
+ },
+ "LampWallV": {
+  "size_m": [
+   1.15,
+   0.433,
+   1.19
+  ],
+  "min_m": [
+   -0.2,
+   -0.217,
+   -0.76
+  ],
+  "max_m": [
+   0.95,
+   0.217,
+   0.43
+  ],
+  "tris": 820,
+  "slots": [
+   "T31_iron_rivet",
+   "T31_glow_violet",
+   "T31_verdigris",
+   "T31_brass_worn"
+  ],
+  "light_m": [
+   0.7,
+   0,
+   -0.42
+  ]
+ },
+ "LightBeam": {
+  "size_m": [
+   8.421,
+   8.458,
+   90.0
+  ],
+  "min_m": [
+   -3.956,
+   -4.284,
+   0.0
+  ],
+  "max_m": [
+   4.465,
+   4.174,
+   90.0
+  ],
+  "tris": 1844,
+  "slots": [
+   "T31_glow_cyan",
+   "T31_glow_violet"
+  ]
+ },
+ "LightWisps": {
+  "size_m": [
+   8.401,
+   8.449,
+   75.978
+  ],
+  "min_m": [
+   -4.155,
+   -4.342,
+   0.191
+  ],
+  "max_m": [
+   4.246,
+   4.107,
+   76.168
+  ],
+  "tris": 2364,
+  "slots": [
+   "T31_glow_violet",
+   "T31_glow_cyan"
+  ]
+ },
+ "Needle": {
+  "size_m": [
+   5.0,
+   5.0,
+   47.2
+  ],
+  "min_m": [
+   -2.5,
+   -2.5,
+   -0.6
+  ],
+  "max_m": [
+   2.5,
+   2.5,
+   46.6
+  ],
+  "tris": 4060,
+  "slots": [
+   "T31_arcane_stone",
+   "T31_copper_rivet",
+   "T31_brass_worn",
+   "T31_glow_cyan",
+   "T31_glow_violet"
+  ]
+ },
+ "NeedleRingA": {
+  "size_m": [
+   6.63,
+   6.63,
+   1.6
+  ],
+  "min_m": [
+   -3.315,
+   -3.315,
+   -0.6
+  ],
+  "max_m": [
+   3.315,
+   3.315,
+   1.0
+  ],
+  "tris": 1148,
+  "slots": [
+   "T31_brass_worn",
+   "T31_glow_cyan"
+  ]
+ },
+ "NeedleRingB": {
+  "size_m": [
+   4.975,
+   4.99,
+   1.6
+  ],
+  "min_m": [
+   -2.46,
+   -2.495,
+   -0.6
+  ],
+  "max_m": [
+   2.515,
+   2.495,
+   1.0
+  ],
+  "tris": 1028,
+  "slots": [
+   "T31_brass_worn",
+   "T31_glow_violet"
+  ]
+ },
+ "NeedleRingC": {
+  "size_m": [
+   3.63,
+   3.525,
+   1.6
+  ],
+  "min_m": [
+   -1.815,
+   -1.763,
+   -0.6
+  ],
+  "max_m": [
+   1.815,
+   1.763,
+   1.0
+  ],
+  "tris": 908,
+  "slots": [
+   "T31_brass_worn",
+   "T31_glow_cyan"
+  ]
+ },
+ "Obelisk": {
+  "size_m": [
+   2.9,
+   2.9,
+   6.32
+  ],
+  "min_m": [
+   -1.45,
+   -1.45,
+   -0.6
+  ],
+  "max_m": [
+   1.45,
+   1.45,
+   5.72
+  ],
+  "tris": 1040,
+  "slots": [
+   "T31_arcane_stone",
+   "T31_copper_rivet",
+   "T31_glow_cyan",
+   "T31_glow_violet"
+  ]
+ },
+ "Oriel": {
+  "size_m": [
+   1.73,
+   1.78,
+   6.012
+  ],
+  "min_m": [
+   -0.84,
+   -0.89,
+   -1.15
+  ],
+  "max_m": [
+   0.89,
+   0.89,
+   4.862
+  ],
+  "tris": 1768,
+  "slots": [
+   "T31_arcane_stone",
+   "T31_gothic_panel",
+   "T31_glass_amber",
+   "T31_verdigris",
+   "T31_brass_worn"
+  ]
+ },
+ "Orrery": {
+  "size_m": [
+   3.553,
+   3.493,
+   3.859
+  ],
+  "min_m": [
+   -1.841,
+   -1.788,
+   -0.48
+  ],
+  "max_m": [
+   1.712,
+   1.705,
+   3.379
+  ],
+  "tris": 4712,
+  "slots": [
+   "T31_arcane_stone",
+   "T31_rune_band",
+   "T31_brass_worn",
+   "T31_glow_violet",
+   "T31_copper_rivet",
+   "T31_verdigris",
+   "T31_glow_cyan",
+   "T31_glow_amber"
+  ]
+ },
+ "OrreryArm0": {
+  "size_m": [
+   1.951,
+   1.27,
+   1.04
+  ],
+  "min_m": [
+   -0.635,
+   -0.635,
+   -0.52
+  ],
+  "max_m": [
+   1.316,
+   0.635,
+   0.52
+  ],
+  "tris": 824,
+  "slots": [
+   "T31_glow_violet",
+   "T31_brass_worn",
+   "T31_copper_rivet"
+  ]
+ },
+ "OrreryArm1": {
+  "size_m": [
+   3.416,
+   3.345,
+   0.52
+  ],
+  "min_m": [
+   -1.67,
+   -1.675,
+   -0.26
+  ],
+  "max_m": [
+   1.746,
+   1.67,
+   0.26
+  ],
+  "tris": 1976,
+  "slots": [
+   "T31_brass_worn",
+   "T31_verdigris",
+   "T31_glow_cyan"
+  ]
+ },
+ "OrreryArm2": {
+  "size_m": [
+   5.23,
+   4.76,
+   0.64
+  ],
+  "min_m": [
+   -2.38,
+   -2.38,
+   -0.32
+  ],
+  "max_m": [
+   2.85,
+   2.38,
+   0.32
+  ],
+  "tris": 1592,
+  "slots": [
+   "T31_rune_band",
+   "T31_brass_worn",
+   "T31_verdigris",
+   "T31_glow_amber",
+   "T31_copper_rivet"
+  ]
+ },
+ "OrreryBase": {
+  "size_m": [
+   3.0,
+   3.0,
+   3.7
+  ],
+  "min_m": [
+   -1.5,
+   -1.5,
+   -0.6
+  ],
+  "max_m": [
+   1.5,
+   1.5,
+   3.1
+  ],
+  "tris": 320,
+  "slots": [
+   "T31_arcane_stone",
+   "T31_rune_band",
+   "T31_brass_worn"
+  ]
+ },
+ "PipeFlask": {
+  "size_m": [
+   0.741,
+   1.4,
+   5.772
+  ],
+  "min_m": [
+   -0.221,
+   -0.67,
+   -0.3
+  ],
+  "max_m": [
+   0.52,
+   0.73,
+   5.472
+  ],
+  "tris": 1754,
+  "slots": [
+   "T31_copper_rivet",
+   "T31_verdigris",
+   "T31_brass_worn",
+   "T31_iron_rivet",
+   "T31_glass_arcane",
+   "T31_glow_cyan",
+   "T31_glow_violet",
+   "T31_glow_amber"
+  ]
+ },
+ "Reliquary": {
+  "size_m": [
+   3.24,
+   3.24,
+   10.455
+  ],
+  "min_m": [
+   -1.62,
+   -1.62,
+   -4.4
+  ],
+  "max_m": [
+   1.62,
+   1.62,
+   6.055
+  ],
+  "tris": 4812,
+  "slots": [
+   "T31_verdigris",
+   "T31_copper_rivet",
+   "T31_glass_amber",
+   "T31_arcane_stone",
+   "T31_brass_worn",
+   "T31_glow_violet"
+  ]
+ },
+ "ReliquaryBase": {
+  "size_m": [
+   5.4,
+   5.4,
+   9.7
+  ],
+  "min_m": [
+   -2.7,
+   -2.7,
+   -0.6
+  ],
+  "max_m": [
+   2.7,
+   2.7,
+   9.1
+  ],
+  "tris": 2412,
+  "slots": [
+   "T31_arcane_stone",
+   "T31_copper_rivet",
+   "T31_rune_band",
+   "T31_glass_arcane",
+   "T31_brass_worn",
+   "T31_glow_violet",
+   "T31_verdigris"
+  ]
+ },
+ "RidgeFinial": {
+  "size_m": [
+   0.64,
+   0.64,
+   2.4
+  ],
+  "min_m": [
+   -0.32,
+   -0.32,
+   -0.4
+  ],
+  "max_m": [
+   0.32,
+   0.32,
+   2.0
+  ],
+  "tris": 362,
+  "slots": [
+   "T31_copper_rivet",
+   "T31_verdigris",
+   "T31_brass_worn"
+  ]
+ },
+ "RuneCircleC": {
+  "size_m": [
+   0.3,
+   1.7,
+   1.7
+  ],
+  "min_m": [
+   -0.2,
+   -0.85,
+   -0.85
+  ],
+  "max_m": [
+   0.1,
+   0.85,
+   0.85
+  ],
+  "tris": 1648,
+  "slots": [
+   "T31_arcane_stone",
+   "T31_glow_cyan"
+  ]
+ },
+ "RuneCircleV": {
+  "size_m": [
+   0.3,
+   1.7,
+   1.7
+  ],
+  "min_m": [
+   -0.2,
+   -0.85,
+   -0.85
+  ],
+  "max_m": [
+   0.1,
+   0.85,
+   0.85
+  ],
+  "tris": 1648,
+  "slots": [
+   "T31_arcane_stone",
+   "T31_glow_violet"
+  ]
+ },
+ "RuneFrieze": {
+  "size_m": [
+   0.17,
+   3.0,
+   0.25
+  ],
+  "min_m": [
+   -0.26,
+   -1.5,
+   -0.125
+  ],
+  "max_m": [
+   -0.09,
+   1.5,
+   0.125
+  ],
+  "tris": 48,
+  "slots": [
+   "T31_arcane_stone",
+   "T31_rune_band"
+  ]
+ },
+ "RuneHalo": {
+  "size_m": [
+   3.8,
+   3.8,
+   0.04
+  ],
+  "min_m": [
+   -1.9,
+   -1.9,
+   -0.02
+  ],
+  "max_m": [
+   1.9,
+   1.9,
+   0.02
+  ],
+  "tris": 1956,
+  "slots": [
+   "T31_glow_cyan"
+  ]
+ },
+ "SkyRing": {
+  "size_m": [
+   100.0,
+   100.0,
+   0.05
+  ],
+  "min_m": [
+   -50.0,
+   -50.0,
+   -0.025
+  ],
+  "max_m": [
+   50.0,
+   50.0,
+   0.025
+  ],
+  "tris": 5960,
+  "slots": [
+   "T31_glow_cyan",
+   "T31_glow_violet"
+  ]
+ },
+ "SkyRingInner": {
+  "size_m": [
+   40.0,
+   40.0,
+   0.05
+  ],
+  "min_m": [
+   -20.0,
+   -20.0,
+   -0.025
+  ],
+  "max_m": [
+   20.0,
+   20.0,
+   0.025
+  ],
+  "tris": 2428,
+  "slots": [
+   "T31_glow_violet",
+   "T31_glow_cyan"
+  ]
+ },
+ "SpireCluster": {
+  "size_m": [
+   8.7,
+   8.7,
+   41.861
+  ],
+  "min_m": [
+   -4.35,
+   -4.35,
+   -0.6
+  ],
+  "max_m": [
+   4.35,
+   4.35,
+   41.261
+  ],
+  "tris": 24034,
+  "slots": [
+   "T31_arcane_stone",
+   "T31_gothic_panel",
+   "T31_glass_amber",
+   "T31_brass_worn",
+   "T31_rune_band",
+   "T31_glass_arcane",
+   "T31_verdigris"
+  ]
+ },
+ "SpireCopper": {
+  "size_m": [
+   6.04,
+   6.04,
+   37.42
+  ],
+  "min_m": [
+   -3.02,
+   -3.02,
+   -0.6
+  ],
+  "max_m": [
+   3.02,
+   3.02,
+   36.82
+  ],
+  "tris": 12636,
+  "slots": [
+   "T31_arcane_stone",
+   "T31_glass_amber",
+   "T31_brass_worn",
+   "T31_gothic_panel",
+   "T31_rune_band",
+   "T31_copper_rivet",
+   "T31_verdigris"
+  ]
+ },
+ "SpireMinster": {
+  "size_m": [
+   10.6,
+   10.6,
+   56.76
+  ],
+  "min_m": [
+   -5.3,
+   -5.3,
+   -0.6
+  ],
+  "max_m": [
+   5.3,
+   5.3,
+   56.16
+  ],
+  "tris": 29622,
+  "slots": [
+   "T31_arcane_stone",
+   "T31_glass_amber",
+   "T31_brass_worn",
+   "T31_gothic_panel",
+   "T31_glass_arcane",
+   "T31_rune_band"
+  ]
+ },
+ "Turret": {
+  "size_m": [
+   2.76,
+   2.76,
+   8.51
+  ],
+  "min_m": [
+   -1.38,
+   -1.38,
+   -1.5
+  ],
+  "max_m": [
+   1.38,
+   1.38,
+   7.01
+  ],
+  "tris": 3260,
+  "slots": [
+   "T31_arcane_stone",
+   "T31_glass_amber",
+   "T31_verdigris",
+   "T31_copper_rivet",
+   "T31_glow_amber",
+   "T31_brass_worn"
+  ]
+ }
+}
