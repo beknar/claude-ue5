@@ -22459,12 +22459,14 @@ def t31_shift(ref, cur, reach):
         e.append(sum(abs(cur[i + s] - ref[i]) for i in range(reach, n - reach)))
     k = min(range(len(e)), key=lambda i: e[i])
     if k in (0, len(e) - 1): return None
+    # (a match hardly better than the others': the box followed something else, or jumped from branch to branch (w31d's ninth tree))
+    if e[k] > 0.55 * sorted(e)[len(e) // 2]: return None
     d = e[k - 1] - 2.0 * e[k] + e[k + 1]
     return k - reach + (0.5 * (e[k - 1] - e[k + 1]) / d if d > 1e-9 else 0.0)
 
 
-def t31_seq(name, n, gap, slow=0.2):
-    """n pictures gap s of game time apart (s30_seq's way, at 1920 x 1080) and the game's time each was asked: [(path, s)], or None"""
+def t31_seq(name, n, gap, slow=0.2, res="3840x2160"):
+    """n pictures gap s of game time apart (s30_seq's way, at 4K) and the game's time each was asked: [(path, s)], or None"""
     gs = unreal.GameplayStatics; out = []
     gs.set_global_time_dilation(G["w"], slow)
     try:
@@ -22474,7 +22476,7 @@ def t31_seq(name, n, gap, slow=0.2):
             if os.path.exists(f): os.remove(f)
             while gs.get_time_seconds(G["w"]) < t_next: yield
             t = gs.get_time_seconds(G["w"]); t_next += gap
-            shot(f"{name}_{k:02d}", "1920x1080"); out.append((f, t))
+            shot(f"{name}_{k:02d}", res); out.append((f, t))
             t0 = time.time(); last = -1
             while True:
                 yield from rwait(0.2)
@@ -22492,10 +22494,11 @@ def step_trees31():
     often in the same direction and motion ... at least 30 different combinations of speed, timing, direction and when they move". In the
     volcanic biomes at noon in fair weather, 45 m from the closest stand of dead trees, a camera 10 m up toward the most of them within 220 m (their offset
     drawn to 400 m for the step: rd.WildWindDist28), the world normals pictured without anti-aliasing (a bare branch shows on them against the sky and the
-    ground, and no light, ash or rain does): 41 pictures 1 s apart with rd.DeadTrees31 1 and 0. Each tree's upper 30 % is boxed where it projects
+    ground, and no light, ash or rain does): 41 pictures 1 s apart at up to five stands with
+    rd.DeadTrees31 1, and at the first with 0. Each tree's upper 30 % is boxed where it projects
     (apart from every other's) and followed: how far its columns moved from the first picture's (t31_shift), a track of 40 s. Ok: the
-    collection's scalar as the switch; 12 trees or more whose track moves 0.8 pixel or more with 1; no two of them in step (r over 0.8); with 0
-    the fault (the mean r of the pairs 0.3 higher than with 1, or a fifth of the pairs in step); the tracks are the rule's (r with the rule at the tree's
+    collection's scalar as the switch; 12 trees or more whose track moves 0.8 pixel or more with 1; no two of them in step (r over 0.8); half
+    of them resting 2 s or more at a time; with 0 (at the first stand) what the fault was is said; the tracks are the rule's (r with the rule at the tree's
     place, the median of those the rule moves 0.5 or more: the numbers counted are the ones drawn); 30 different combinations or more among
     the dead trees round her (GetDeadTrees31Lines: speed in 4 bins, phase 4, bearing 8, moving time 3, resting time 3)"""
     g = G["gen"]; res = {"tried": {}}; ok = False; quiet(True); still = {}; conds = {}
@@ -22508,85 +22511,92 @@ def step_trees31():
         q27_cvar("rd.DeadTrees31", 1); q27_cvar("rd.WildWindDist28", 400)
         # (from 10 m up, 75 degrees wide: a stand is thin (150 trees within 400 m), and from her own eyes four were seen at once (w31cr))
         look = lambda at_, yaw_: g.lava_test_cam31(at_[0], at_[1], 10.0, yaw_, -1.5, 75.0)
+        # (the biome with the most of them round her)
         best = None
         for bn in P31_BIOMES:
-            tr_ = {}; res["tried"][bn] = tr_
-            pt = f30_where(bn)
+            tr_ = {}; res["tried"][bn] = tr_; pt = f30_where(bn)
             if not pt: tr_["error"] = "not found"; continue
-            yield from l28_put(pt); yield from f29_lod_settle()
-            all_ = t31_trees(400.0); tr_["within_400m"] = len(all_)
-            if not all_: continue
-            # (the tree with the most others within 35 m, seen from 45 m on her side of it)
-            near = [t for t in all_ if t["m"] <= 260.0][:500] or all_[:500]
-            c = max(near, key=lambda t: sum(1 for o in near if math.hypot(o["x"] - t["x"], o["y"] - t["y"]) <= 3500.0))
-            h = G["pawn"].get_actor_location(); d = max(math.hypot(h.x - c["x"], h.y - c["y"]), 1.0)
-            at = ((c["x"] + (h.x - c["x"]) / d * 4500.0) / 100.0, (c["y"] + (h.y - c["y"]) / d * 4500.0) / 100.0)
-            yield from l28_put(at); yield from f29_lod_settle()
-            G["pawn"].get_movement_component().stop_movement_immediately()
-            trees = [t for t in t31_trees(220.0) if t["m"] >= 12.0]; n_best = (-1, 0.0)
-            for yaw in range(0, 360, 15):
-                look(at, float(yaw)); yield from rwait(0.3)
-                n = len(t31_boxes(trees)); n_best = max(n_best, (n, float(yaw)))
-            tr_.update(at_m=[round(at[0]), round(at[1])], boxes=n_best[0], yaw=n_best[1])
-            if best is None or n_best[0] > best[0]: best = (n_best[0], n_best[1], at, bn)
-            if n_best[0] >= 20: break
+            yield from l28_put(pt); yield from f29_lod_settle(); all_ = t31_trees(400.0); tr_["within_400m"] = len(all_)
+            if all_ and (best is None or len(all_) > best[0]): best = (len(all_), bn, pt, all_)
+            if len(all_) >= 120: break
         if best is None: raise RuntimeError("no dead tree of 983's in any volcanic biome (983 plants not run?)")
-        n, yaw, at, bn = best; res.update(biome=bn, at_m=[round(at[0]), round(at[1])], yaw=yaw)
-        yield from l28_put(at); yield from f29_lod_settle(); G["pawn"].get_movement_component().stop_movement_immediately()
+        _, bn, pt, all_ = best; res["biome"] = bn; yield from l28_put(pt); yield from f29_lod_settle()
         rnd = t31_trees(600.0); codes = {t["code"] for t in rnd}
         res["combinations"] = {"trees": len(rnd), "different": len(codes), "speeds": len({round(t["speed"], 1) for t in rnd}), "bearings_30deg": len({int(t["bearing"] // 30) for t in rnd})}
-        look(at, yaw); yield from rwait(1.0)
-        yield from shot_wait13("t31_lit")
-        G["pawn"].set_actor_hidden_in_game(True); hud.set_editor_property("show_hud", False); yield from rwait(1.0)
-        got = t31_boxes([t for t in t31_trees(220.0) if t["m"] >= 12.0]); res["boxes"] = len(got)
-        ya = math.radians(yaw); right = (-math.sin(ya), math.cos(ya)); mpc = g.get_editor_property("wind_collection"); runs = {}
+        # (they stand thin, about nine to a view: up to five stands 120 m apart, each the tree with the most others within 35 m)
+        crowd = sorted(all_, key=lambda t: -sum(1 for o in all_ if math.hypot(o["x"] - t["x"], o["y"] - t["y"]) <= 3500.0)); stands = []
+        for t in crowd:
+            if all(math.hypot(t["x"] - o["x"], t["y"] - o["y"]) >= 12000.0 for o in stands): stands.append(t)
+            if len(stands) >= 5: break
+        mpc = g.get_editor_property("wind_collection"); res["stands"] = []; shown = []; h0_ = G["pawn"].get_actor_location()
+        S_ = {1: [], 0: []}          # every stand's readings by the switch
+        for si, c in enumerate(stands):
+            d = max(math.hypot(h0_.x - c["x"], h0_.y - c["y"]), 1.0); at = ((c["x"] + (h0_.x - c["x"]) / d * 4500.0) / 100.0, (c["y"] + (h0_.y - c["y"]) / d * 4500.0) / 100.0)
+            yield from l28_put(at); yield from f29_lod_settle(); G["pawn"].get_movement_component().stop_movement_immediately()
+            trees = [t for t in t31_trees(180.0) if t["m"] >= 12.0]; n_best = (-1, 0.0)
+            for yaw in range(0, 360, 15):
+                look(at, float(yaw)); yield from rwait(0.25); n_best = max(n_best, (len(t31_boxes(trees)), float(yaw)))
+            n, yaw = n_best; look(at, yaw); yield from rwait(1.0); st_ = {"at_m": [round(at[0]), round(at[1])], "yaw": yaw}; res["stands"].append(st_)
+            if si == 0: yield from shot_wait13("t31_lit")
+            G["pawn"].set_actor_hidden_in_game(True); hud.set_editor_property("show_hud", False); yield from rwait(1.0)
+            got = t31_boxes([t for t in t31_trees(180.0) if t["m"] >= 12.0]); st_["boxes"] = len(got); shown += [t for t, _ in got]
+            ya = math.radians(yaw); right = (-math.sin(ya), math.cos(ya))
+            for sw in ((1, 0) if si == 0 else (1,)):
+                q27_cvar("rd.DeadTrees31", sw); yield from rwait(1.0); r = {}; S_[sw].append(r); st_[f"switch_{sw}"] = r
+                r["scalar"] = unreal.MaterialLibrary.get_scalar_parameter_value(G["w"], mpc, "DeadTrees31") if mpc else None
+                yield from w28_still(True, still)
+                unreal.SystemLibrary.execute_console_command(G["w"], "r.BufferVisualizationTarget WorldNormal"); yield from rwait(0.5)
+                try: seq = yield from t31_seq(f"t31_{si}_{sw}", 41, 1.0)
+                finally: w28_still_off(still)
+                if not seq: r["error"] = "pictures"; continue
+                # (each picture decoded once, a frame of the editor between them)
+                cols = []
+                for f, _ in seq:
+                    c_, size = kit().box_columns(f, [b for _, b in got]); cols.append(c_); yield
+                tracks = {}; lost = 0; still_s = {}
+                for i, (t, b) in enumerate(got):
+                    reach = max(4, min(48, len(cols[0][i]) // 4)); s = [t31_shift(cols[0][i], c_[i], reach) for c_ in cols]
+                    if sum(1 for v in s if v is None) > 8: lost += 1; continue
+                    # (a picture its box could not be followed in: the one before's)
+                    last = 0.0; tr = []
+                    for v in s: last = last if v is None else v; tr.append(last)
+                    q = sorted(tr)
+                    if q[int(0.95 * (len(q) - 1))] - q[int(0.05 * (len(q) - 1))] >= 1.0:
+                        tracks[i] = tr; run = most = 0
+                        for u, v in zip(tr, tr[1:]): run = run + 1 if abs(v - u) < 0.15 else 0; most = max(most, run)
+                        still_s[i] = most
+                    yield
+                ids = sorted(tracks); cc = []
+                for a in range(len(ids)):
+                    for b in range(a + 1, len(ids)):
+                        c_ = s30_corr(tracks[ids[a]], tracks[ids[b]])
+                        if c_ is not None: cc.append((c_, ids[a], ids[b]))
+                with_rule = []
+                for i in ids:
+                    p_ = [t31_rule(got[i][0], s, right)[0] for _, s in seq]
+                    if max(p_) - min(p_) < 0.4: continue          # (it bends toward the camera or rests nearly all of the 40 s)
+                    c_ = s30_corr(tracks[i], p_)
+                    if c_ is not None: with_rule.append(round(c_, 2))
+                r.update(followed=len(got) - lost, lost=lost, moving=len(ids), cc=[round(c_[0], 2) for c_ in cc], with_rule=sorted(with_rule), longest_still_s=[still_s[i] for i in ids],
+                         range_px=[round(max(tracks[i]) - min(tracks[i]), 1) for i in ids], tracks={i: [round(v, 1) for v in tracks[i]] for i in ids[:12]})
+            q27_cvar("rd.DeadTrees31", 1); G["pawn"].set_actor_hidden_in_game(False); hud.set_editor_property("show_hud", True)
+            if si >= 1 and sum(r.get("moving", 0) for r in S_[1]) >= 16: break
         for sw in (1, 0):
-            q27_cvar("rd.DeadTrees31", sw); yield from rwait(1.0); r = {}; res[f"switch_{sw}"] = r
-            r["scalar"] = unreal.MaterialLibrary.get_scalar_parameter_value(G["w"], mpc, "DeadTrees31") if mpc else None
-            yield from w28_still(True, still)
-            unreal.SystemLibrary.execute_console_command(G["w"], "r.BufferVisualizationTarget WorldNormal"); yield from rwait(0.5)
-            try: seq = yield from t31_seq(f"t31_{sw}", 41, 1.0)
-            finally: w28_still_off(still)
-            if not seq: r["error"] = "pictures"; continue
-            # (each picture decoded once, a frame of the editor between them)
-            cols = []
-            for f, _ in seq:
-                c_, size = kit().box_columns(f, [b for _, b in got]); cols.append(c_); yield
-            tracks = {}; lost = 0
-            for i, (t, b) in enumerate(got):
-                reach = max(4, min(24, len(cols[0][i]) // 4))
-                s = [t31_shift(cols[0][i], c_[i], reach) for c_ in cols]
-                if sum(1 for v in s if v is None) > 4: lost += 1; continue
-                # (a picture its box could not be followed in: the one before's)
-                last = 0.0; tr = []
-                for v in s: last = last if v is None else v; tr.append(last)
-                q = sorted(tr)
-                if q[int(0.95 * (len(q) - 1))] - q[int(0.05 * (len(q) - 1))] >= 0.8: tracks[i] = tr
-                yield
-            ids = sorted(tracks); cc = []
-            for a in range(len(ids)):
-                for b in range(a + 1, len(ids)):
-                    c_ = s30_corr(tracks[ids[a]], tracks[ids[b]])
-                    if c_ is not None: cc.append((c_, ids[a], ids[b]))
-            with_rule = []
-            for i in ids:
-                p_ = [t31_rule(got[i][0], s, right)[0] for _, s in seq]
-                if max(p_) - min(p_) < 0.4: continue          # (it bends toward the camera or rests nearly all of the 40 s)
-                c_ = s30_corr(tracks[i], p_)
-                if c_ is not None: with_rule.append(round(c_, 2))
-            with_rule.sort()
-            r.update(followed=len(got) - lost, lost=lost, moving=len(ids), pairs=len(cc), mean_r=round(sum(c_[0] for c_ in cc) / len(cc), 3) if cc else None,
-                     in_step=[[round(c_[0], 2), c_[1], c_[2]] for c_ in sorted(cc, reverse=True) if c_[0] > 0.8][:20], in_step_n=sum(1 for c_ in cc if c_[0] > 0.8),
-                     most_r=round(max(cc)[0], 3) if cc else None, with_rule=with_rule, with_rule_median=with_rule[len(with_rule) // 2] if with_rule else None,
-                     range_px=[round(max(tracks[i]) - min(tracks[i]), 1) for i in ids], tracks={i: [round(v, 1) for v in tracks[i]] for i in ids[:16]})
+            R = S_[sw]; cc = [c for r in R for c in r.get("cc", [])]; wr = sorted(w for r in R for w in r.get("with_rule", [])); st = [q for r in R for q in r.get("longest_still_s", [])]
+            res[f"switch_{sw}"] = {"scalar": R[0].get("scalar") if R else None, "moving": sum(r.get("moving", 0) for r in R), "lost": sum(r.get("lost", 0) for r in R), "pairs": len(cc),
+                                   "mean_r": round(sum(cc) / len(cc), 3) if cc else None, "most_r": max(cc) if cc else None, "in_step_n": sum(1 for c in cc if c > 0.8),
+                                   "with_rule": wr, "with_rule_median": wr[len(wr) // 2] if wr else None, "rest_2s": sum(1 for q in st if q >= 2), "longest_still_s": st}
         r1, r0 = res.get("switch_1", {}), res.get("switch_0", {})
-        res["trees"] = [{k: t[k] for k in ("mesh", "m", "speed", "phase", "bearing", "strength", "move", "rest", "code")} for t, _ in got]
+        res["trees"] = [{k: t[k] for k in ("mesh", "m", "speed", "phase", "bearing", "strength", "move", "rest", "code")} for t in shown]
         conds["scalar_follows_the_switch"] = r1.get("scalar") == 1.0 and r0.get("scalar") == 0.0
-        conds["offset_drawn"] = bool(got) and all(t["wpo"] for t, _ in got)
+        conds["offset_drawn"] = bool(shown) and all(t["wpo"] for t in shown)
         conds["12_trees_followed_moving"] = r1.get("moving", 0) >= 12
         conds["no_pair_in_step"] = r1.get("pairs", 0) > 0 and r1.get("in_step_n") == 0
-        conds["the_fault_with_the_switch_0"] = (r1.get("mean_r") is not None and r0.get("mean_r") is not None
-                                               and (r0["mean_r"] >= r1["mean_r"] + 0.3 or r0["in_step_n"] >= 0.2 * r0["pairs"]))
+        # (each on a clock of its own: half of them or more seen to rest 2 s or longer; with 0 nobody rests. Whether the old sway was in step is said, not asked:
+        #  list 30 had given its trees phases of their own, and w31d's tracks with 0 were no more alike than with 1)
+        conds["they_rest_in_turn"] = r1.get("rest_2s", 0) * 2 >= max(r1.get("moving", 0), 1)
+        res["fault_with_0"] = {"in_step": "shown" if (r0.get("mean_r") is not None and r1.get("mean_r") is not None and (r0["mean_r"] >= r1["mean_r"] + 0.3 or r0["in_step_n"] >= 0.2 * r0["pairs"])) else "NOT SHOWN",
+                               "never_resting": "shown" if r0.get("moving", 0) and r0.get("rest_2s", 0) * 4 <= r0["moving"] else "NOT SHOWN"}
         conds["the_rule_is_what_is_drawn"] = len(r1.get("with_rule") or []) >= 6 and r1["with_rule_median"] >= 0.5
         conds["30_combinations"] = res["combinations"]["different"] >= 30
         res["failed"] = [k for k, v_ in conds.items() if not v_]
