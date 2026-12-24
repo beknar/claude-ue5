@@ -31368,6 +31368,7 @@ def step_holy31b():
 
 
 STEPS.update({"holy31b": step_holy31b})
+
 # ================================================================================================ the list of 2026-12-24 (docs/improvements31_plan.md), PR 10 and PR 15: the walkers of the cities' streets
 WALK31 = ("id", "kind", "x", "y", "z", "yaw", "state", "clip", "rate", "speed", "feet", "solid", "asleep", "hidden", "rt", "steam", "drawn", "why", "still", "held",
           "s", "lane", "radius", "height", "way", "turns", "vents", "through")
