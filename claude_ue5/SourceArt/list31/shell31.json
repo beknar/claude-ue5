@@ -5,9 +5,7 @@
   "/Game/RandomDungeon/Wild13/Kit/SM_N13_IceArch",
   "/Game/Scene_OldMine/Assets/Custom/Ind_Min_Cave/SM_Ind_Min_Cave",
   "/Game/RandomDungeon/Wild13/Kit/SM_N13_Nest",
-  "/Game/BoneTemple/Meshes/SM_SkullPile01_Item01_Light",
   "/Game/Hyper/ResourcePack/Environments/Cliffs/Cliff01/SM_Cliff01",
-  "/Game/BoneTemple/Meshes/SM_Sanctuary01_Item01_Light",
   "/Game/MysticDungeon/Meshes/Details/SM_RockRift_A",
   "/Game/RandomDungeon/Wild13/Kit/SM_N13_SodHut",
   "/Game/BefourStudios/RiversideEuropeanVillage/Meshes/HouseKit/Deco/SM_ChimneyBottom",
@@ -21,7 +19,6 @@
   "/Game/WarCamp_Collection/Props/SM_CoveredBoxes_Var/Meshes/FBX/SM_CoveredBoxes_Var2",
   "/Game/WarCamp_Collection/Props/SM_CoveredBoxes_Var/Meshes/FBX/SM_CoveredBoxes_Var1",
   "/Game/WarCamp_Collection/Props/SM_CoveredBoxes_Var/Meshes/FBX/SM_CoveredBoxes_Var3",
-  "/Game/BoneTemple/Meshes/SM_BoneColumns_Prefab01_Light",
   "/Game/BefourStudios/RiversideEuropeanVillage/Meshes/HouseKit/Roof/SM_RoofShort",
   "/Game/RandomDungeon/Wild13/Kit/SM_N13_EelTrap",
   "/Game/Medieval_Lake_Village/Meshs/SM_StorageSet",
@@ -533,5 +530,13 @@
    "sampled": false
   }
  ],
- "meshes": 404
+ "meshes": 404,
+ "left": {
+  "meshes": [
+   "/Game/BoneTemple/Meshes/SM_SkullPile01_Item01_Light",
+   "/Game/BoneTemple/Meshes/SM_Sanctuary01_Item01_Light",
+   "/Game/BoneTemple/Meshes/SM_BoneColumns_Prefab01_Light"
+  ],
+  "why": "sculptures of 78 thousand to 1.8 million triangles: a copy's Nanite build waited for memory in the editor for 11 minutes (2026-12-24); drawn from one side as before"
+ }
 }
