@@ -117,6 +117,7 @@ void ARDDungeonGenerator::TickDayNight(float Dt)
 	TownHour += Dt * FMath::Clamp(CVarRDTimeSpeed.GetValueOnGameThread(), 0.f, 240.f) * 24.f / DayLengthSeconds;
 	if (TownHour >= 24.f) { TownHour -= 24.f; ++TownDay; }
 	if (URDGameInstance* GI = URDGameInstance::Of(this)) { GI->TownHour = TownHour; GI->TownDay = TownDay; }
+	TickNight31(Dt);          // (the list of 2026-12-24, PR 5: the cities' night light eased with the camera, every frame: RDList31d.cpp)
 	// (the lights four times a second: a quarter second is 1/7200 of the day, and every change sends the lights, the sky
 	// light and the fog to the render thread again (the PR review's find: they were set every frame))
 	DayApplyT += Dt;
@@ -153,10 +154,16 @@ void ARDDungeonGenerator::ApplyDayNight()
 	{
 		const float Me = -Elev * 0.75f;      // (the moon opposite, not as high)
 		DayMoon->SetWorldRotation(RDTDLightFrom(FMath::Max(Me, -10.f), Azim + 180.f));
-		DayMoon->SetIntensity(MoonLux * RDTDSmooth(-2.f, 8.f, Me) * FMath::Lerp(1.f, 0.35f, Cv * Cv));
+		// (the list of 2026-12-24, PR 5: rd.NightMoon31's and rd.NightSky31's factors, 1 but in a city's streets at night: RDList31d.cpp)
+		NightMoonBase31 = MoonLux * RDTDSmooth(-2.f, 8.f, Me) * FMath::Lerp(1.f, 0.35f, Cv * Cv);
+		NightMoonPut31 = NightMoonK31();
+		DayMoon->SetIntensity(NightMoonBase31 * NightMoonPut31);
 	}
 	// (the list of 2026-11-16's tenth phase: a lightning strike's flash on top)
-	if (DaySky) DaySky->SetIntensity(DaySkyLight * FMath::Lerp(NightSkyShare, 1.f, DayLight) * FMath::Lerp(1.f, 0.7f, Cv) * (1.f + LightningSkyBoost14 * LightningFlash14));
+	const float SkyRest = FMath::Lerp(1.f, 0.7f, Cv) * (1.f + LightningSkyBoost14 * LightningFlash14);
+	NightSkyBase31 = DaySkyLight * FMath::Lerp(NightSkyShare, 1.f, DayLight) * SkyRest;
+	NightSkyPut31 = NightSkyK31();
+	if (DaySky) DaySky->SetIntensity(DaySkyLight * FMath::Lerp(NightSkyShare * NightSkyPut31, 1.f, DayLight) * SkyRest);
 	if (DayFog)
 	{
 		// (in the wilds the fog by the low sun dims and warms toward FogLowSunShare of the sun's low colour, as the sky by the
@@ -167,11 +174,8 @@ void ARDDungeonGenerator::ApplyDayNight()
 		// (the list of 2026-11-14: a whiteout's white and a dust storm's brown, eased in with the weather (SkyFogTint))
 		DayFog->SetFogInscatteringColor(DayFogLight * FMath::Lerp(0.12f, 1.f, DayLight) * DuskTint * SkyFogTint);
 	}
-	if (DayPost)
-	{
-		DayPost->Settings.bOverride_AutoExposureBias = true;
-		DayPost->Settings.AutoExposureBias = DayBias + NightExposureBias * (1.f - DayLight);
-	}
+	// (the exposure's bias, DayBias + NightExposureBias by night, and rd.NightLight31's share of it kept and ambient light: RDList31d.cpp)
+	ApplyNightPost31();
 }
 
 void ARDDungeonGenerator::SetTownHour(float Hour)
