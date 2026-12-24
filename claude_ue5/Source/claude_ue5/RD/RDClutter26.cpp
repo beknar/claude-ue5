@@ -844,7 +844,25 @@ int32 ARDClutter26::LayKind(const FRDClutterKind26& K, const TArray<FRDClutterLa
 				}
 			if (Can.Num() > 0) Pile = Can[RDCl26H(Kh ^ 0x1D3u, L.Hash) % (uint32)Can.Num()];
 		}
+		// (the list of 2026-12-24: its whole circle off the harbour's water, or its kind's single piece in its stead)
+		if (Pile && K.Pieces.Num() > 0 && RDPileFoot31On())
+			for (int32 Qi = 0; Qi < 12; ++Qi)
+			{
+				const float An = Qi * (UE_TWO_PI / 12.f);
+				if (S->IsHarbourWaterTile(S->WorldToLocal(At + FVector(FMath::Cos(An), FMath::Sin(An), 0.f) * (Pile->Radius - 10.f)))) { Pile = nullptr; break; }
+			}
 		const float R = Pile ? Pile->Radius : K.Radius * Sc;
+		// (and a single piece's own circle)
+		if (!Pile && !K.bFlat && !K.bOnWall && RDPileFoot31On())
+		{
+			bool bWet = false;
+			for (int32 Qi = 0; Qi < 8 && !bWet; ++Qi)
+			{
+				const float An = Qi * (UE_TWO_PI / 8.f);
+				bWet = S->IsHarbourWaterTile(S->WorldToLocal(At + FVector(FMath::Cos(An), FMath::Sin(An), 0.f) * (R * 0.8f)));
+			}
+			if (bWet) { Refuse(TEXT("over the water")); continue; }
+		}
 		const uint32 Flags = (K.bFlat ? 1u : 0u) | (L.Zone == ERDClutterZone26::DockEdge ? 2u : 0u) | (K.bOnWall ? 4u : 0u);
 		const FString Wy = Why(At, K.bFlat ? R * 0.3f : R, Flags);
 		if (!Wy.IsEmpty()) { Refuse(*Wy.Left(40)); continue; }
@@ -1554,7 +1572,10 @@ bool ARDPileSettle26::Start(ARDDungeonGenerator* InGen, const FString& SpecPath,
 				UStaticMeshComponent* Mc = NewObject<UStaticMeshComponent>(this);
 				Mc->SetStaticMesh(Rp->Mesh);
 				const UBodySetup* Bs = Rp->Mesh->GetBodySetup();
-				const bool bSimple = Bs && Bs->AggGeom.GetElementCount() > 0;
+				// (the list of 2026-12-24: a mesh whose complex collision stands for its simple one never simulates: its piece hung where it was
+				//  dropped from (CrateA, Sacks, LogA and the net on poles: 1.3 to 3.5 m up, baked so by list 26))
+				const bool bSimple = Bs && Bs->AggGeom.GetElementCount() > 0 && Bs->GetCollisionTraceFlag() != CTF_UseComplexAsSimple;
+				Pi.bBoxed31 = !bSimple;
 				if (bSimple)
 				{
 					Mc->SetupAttachment(RootComponent);
@@ -1584,6 +1605,8 @@ bool ARDPileSettle26::Start(ARDDungeonGenerator* InGen, const FString& SpecPath,
 				Pi.Body->SetLinearDamping(0.4f);
 				Pi.Body->SetAngularDamping(0.8f);
 				Pi.Body->SetSimulatePhysics(true);
+				if (!Pi.Body->IsSimulatingPhysics())
+					UE_LOG(LogRDClutter26, Warning, TEXT("RDCLUTTER26 piles: %s %s does not simulate (%s)"), *Dg.Id.ToString(), *Pc.ToString(), *Rp->Mesh->GetName());
 				Pi.PrevAt = World.GetLocation(); Pi.PrevQ = World.GetRotation();
 				Dg.Pieces.Add(Pi);
 			}
@@ -1677,7 +1700,7 @@ void ARDPileSettle26::Finish()
 	for (FDesign& D : Designs)
 	{
 		// (what fell off the floor is left out; the rest set about its middle, its lowest point on the ground)
-		TArray<TPair<FName, FTransform>> Keep; TArray<FBox> Boxes;
+		TArray<TPair<FName, FTransform>> Keep; TArray<FBox> Boxes; TArray<TSharedPtr<FJsonValue>> Hung; int32 Boxed = 0;
 		for (FPiece& P : D.Pieces)
 		{
 			if (!P.Mesh) continue;
@@ -1685,13 +1708,28 @@ void ARDPileSettle26::Finish()
 			if (Wt.GetLocation().Z < D.Origin.Z - 50.f || FVector::Dist2D(Wt.GetLocation(), D.Origin) > 830.f) { ++Dropped; continue; }   // (past the rim at 810 cm, or under the floor)
 			Keep.Add(TPair<FName, FTransform>(P.Piece, P.Adjust.Inverse() * FTransform(Wt.GetRotation(), Wt.GetLocation() - D.Origin, Wt.GetScale3D())));
 			Boxes.Add(P.Mesh->Bounds.GetBox().ShiftBy(-D.Origin));
+			if (P.bBoxed31) ++Boxed;
 		}
 		if (Keep.Num() == 0) continue;
+		// (the list of 2026-12-24: a piece resting on nothing: its box touches (within 5 cm) neither the floor nor a piece that rests)
+		{
+			TArray<bool> Rests; Rests.Init(false, Boxes.Num());
+			for (int32 I = 0; I < Boxes.Num(); ++I) Rests[I] = Boxes[I].Min.Z < 8.f;
+			for (bool bMore = true; bMore;)
+			{
+				bMore = false;
+				for (int32 I = 0; I < Boxes.Num(); ++I)
+					for (int32 J = 0; J < Boxes.Num() && !Rests[I]; ++J)
+						if (I != J && Rests[J] && Boxes[I].ExpandBy(5.f).Intersect(Boxes[J])) { Rests[I] = true; bMore = true; }
+			}
+			for (int32 I = 0; I < Boxes.Num(); ++I) if (!Rests[I]) Hung.Add(MakeShared<FJsonValueString>(Keep[I].Key.ToString()));
+		}
 		FBox All(ForceInit); for (const FBox& B : Boxes) All += B;
 		const FVector Shift(-All.GetCenter().X, -All.GetCenter().Y, -FMath::Max((float)All.Min.Z, 0.f));
 		TSharedPtr<FJsonObject> O = MakeShared<FJsonObject>();
 		O->SetStringField(TEXT("id"), D.Id.ToString()); O->SetStringField(TEXT("kind"), D.Kind.ToString());
 		O->SetNumberField(TEXT("moved_cm"), FMath::RoundToFloat(D.Moved * 1000.f) / 1000.f); O->SetNumberField(TEXT("turned_deg"), FMath::RoundToFloat(D.Turned * 1000.f) / 1000.f);
+		O->SetArrayField(TEXT("hung"), Hung); O->SetNumberField(TEXT("boxed"), Boxed);
 		O->SetBoolField(TEXT("still"), D.bFrozen); O->SetNumberField(TEXT("still_at_s"), FMath::RoundToFloat(D.FrozenAt * 10.f) / 10.f);          // (its record's second: the move and turn above)
 		O->SetNumberField(TEXT("radius"), FMath::RoundToFloat(FMath::Max(All.GetExtent().X, All.GetExtent().Y) + 10.f));
 		O->SetNumberField(TEXT("height"), FMath::RoundToFloat(All.Max.Z + Shift.Z));

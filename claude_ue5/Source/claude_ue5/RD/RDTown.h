@@ -280,6 +280,8 @@ public:
 	/** 0 at work, 1 walking off, 2 fading out, 3 gone, 4 fading in (tests) */
 	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List24") int32 Work24Away = 0;
 	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List24") float Work24Fade = 1.f;
+	/** the list of 2026-12-24 (RDList31a.cpp, rd.NightGone31): faded out and gone for the night: no other rule shows it */
+	bool GoneForNight31() const;
 	/** times it left and came back (tests) */
 	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List24") int32 Work24Lefts = 0;
 	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List24") int32 Work24Backs = 0;
