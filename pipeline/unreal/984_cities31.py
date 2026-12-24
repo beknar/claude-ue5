@@ -15,7 +15,7 @@ ROOT = "/Game/RandomDungeon/List31"; MAP = "/Game/RandomDungeon/Maps/brokenspire
 KINDS = ["castle", "smithy", "store", "healer", "temple", "storehouse", "tavern", "home", "chapel", "barracks", "witch", "cathedral", "monastery", "foundry",
          "workshop", "sluice", "warehouse", "spire", "library", "laboratory", "study", "meditation", "research", "skytower", "office", "shop"]
 GLOWS = {"orange": (1.0, 0.34, 0.06), "amber": (1.0, 0.62, 0.22), "cyan": (0.12, 0.85, 1.0), "violet": (0.55, 0.22, 1.0), "green": (0.2, 1.0, 0.45)}
-CLOTH = ("banner", "cloth", "sail", "net")          # (thin things seen from both sides)
+CLOTH = ("banner", "cloth", "sail", "net", "awning")          # (thin things seen from both sides)
 eal = unreal.EditorAssetLibrary; AT = unreal.AssetToolsHelpers.get_asset_tools(); MEL = unreal.MaterialEditingLibrary
 TEX = {t["id"]: t for t in json.load(open(os.path.join(ART, "textures31.json"), encoding="utf-8"))["textures"]}
 
