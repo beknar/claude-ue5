@@ -276,7 +276,7 @@ void ARDDungeonGenerator::TickCaveLinks16(float Dt, const FVector& Her)
 				const bool bSite = P.Id >= FRDWildWorld::SiteIdBase && P.Id < FRDWildWorld::FarmIdBase;
 				bool bRuin = P.Kind == TEXT("ruins") && P.Id < FRDWildWorld::QuestIdBase && !RuinHasMap15(P);
 				if (bRuin) { const int32 Rk = WildRuinKindOf(P); if (Rk >= 0 && WildRuinKinds[Rk].bWater) bRuin = false; }          // (no water kind: their middles lie in the water (PR #123's review))
-				if ((!bSite && !bRuin) || P.Town >= 0 || Taken.Contains(P.Id) || GI->TreasuresDug15.Contains(P.Id) || FVector2D::Distance(P.At, S) > CaveMapKm16 * 1000.0) continue;
+				if ((!bSite && !bRuin) || P.Town >= 0 || Taken.Contains(P.Id) || GI->ShipLogs31.Contains(P.Id) || GI->TreasuresDug15.Contains(P.Id) || FVector2D::Distance(P.At, S) > CaveMapKm16 * 1000.0) continue;
 				if (!Cand.ContainsByPredicate([&P](const FRDWildPlace& Q) { return Q.Id == P.Id; })) Cand.Add(P);
 			}
 			Cand.Sort([&S](const FRDWildPlace& A, const FRDWildPlace& B) { return FVector2D::DistSquared(A.At, S) < FVector2D::DistSquared(B.At, S); });

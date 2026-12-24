@@ -141,6 +141,7 @@ TArray<FString> URDCombatComponent::GetBuffLines() const
 	Add(FString::Printf(TEXT("EVASION %.0f%%"), SlashEvadeShare * 100.f), SlashEvadeUntil, true);
 	Add(FString::Printf(TEXT("DEFLECT %.0f%%"), DeflectShare * 100.f), DeflectUntil, true);
 	if (bSlashShieldUp) Out.Add(TEXT("CRYSTAL SHIELD|0.0|1"));
+	if (HasFogCough31()) Out.Add(FString::Printf(TEXT("FOG-COUGH -%.0f%%|%.1f|0"), (Generator ? Generator->CoughSlow31 : 0.f) * 100.f, CoughClear31));          // (the list of 2026-12-24, PR 13: the clear air left to go)
 	return Out;
 }
 
@@ -175,6 +176,7 @@ void URDCombatComponent::ClearAfflictions()
 {
 	PoisonDps = 0.f; PoisonUntil = WeakUntil = SlowMeUntil = -100.f; PoisonAcc = 0.f; WeakShare = SlowMeShare = 0.f;
 	if (bSlowMeOn) { bSlowMeOn = false; UpdateWalkSpeed(); }
+	EndCough31(TEXT("cure"));          // (the list of 2026-12-24, PR 13)
 }
 
 // ------------------------------------------------------------------------------------------------ rings

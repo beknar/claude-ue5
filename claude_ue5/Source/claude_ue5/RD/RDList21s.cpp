@@ -23,7 +23,7 @@ FString ARDDungeonGenerator::StallWords21(int32 Trade) const
 
 TArray<FName> ARDDungeonGenerator::StallStockAt21(int32 Trade, bool* bAllFit) const
 {
-	if (!IsSeaStall21(Trade)) return StallStock17(Trade, bAllFit);
+	if (!IsSeaStall21(Trade)) return PortStock31(Trade, StallStock17(Trade, bAllFit), bAllFit);          // (the list of 2026-12-24, PR 12: a port's goods on the other stands)
 	// (the sea's goods in the table's order, those the map has and the store would price (food fits every hero))
 	TArray<FName> Out;
 	for (const FName& N_ : SeaStallItems21) if (FindItem(N_) >= 0 && PriceOf(N_) > 0) Out.Add(N_);

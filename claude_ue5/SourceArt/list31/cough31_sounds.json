@@ -1,0 +1,35 @@
+{
+ "comment": "The list of 2026-12-24's PR 13 (RD/RDList31e.cpp, rd.FogCough31): the hero's fog-cough, Player.Cough31, on every map of the game (she can carry it out of the port). No cough was in the project's sounds. Six short coughs of one adult woman's voice (Human Vocals Vol 1, the soldier Nadia), chosen by name; nobody here has heard them. The six heroes share the one voice. Converted by rdc_sound_prep.py SourceArt/list31/cough31_sounds.json SourceArt/list31/audio_cough31 (ignored), imported by 984 goods (goods31.py).",
+ "maps": [
+  "brokenspire",
+  "mistward_castle",
+  "vel_morrath",
+  "war_engine",
+  "sewers",
+  "kethrys_spire",
+  "heaven_fortress",
+  "caves",
+  "heaven_tower",
+  "martial_arts"
+ ],
+ "root": "I:/game assets",
+ "packs": {
+  "vocals": "complete rpg creator bundle/human vocals vol 1/Human Vocals Vol1/Women"
+ },
+ "sets": {
+  "Player.Cough31": {
+   "from": [
+    [
+     "vocals",
+     "Nadia/WAV/Soldier_Nadia_Coughing_Short_\\d+\\.wav$"
+    ]
+   ],
+   "max_len": 1.6,
+   "level": -20,
+   "volume": 0.7,
+   "pitch_var": 0.05,
+   "inner": 200,
+   "falloff": 2500
+  }
+ }
+}

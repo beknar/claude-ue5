@@ -30347,3 +30347,261 @@ def step_stutter29():
         quiet(False)
     step_result("stutter29", ok and "error" not in res, failed=failed, **res)
 STEPS.update({"stutter29": step_stutter29})
+
+
+# ================================================================================================ the list of 2026-12-24 (docs/improvements31_plan.md), PRs 12 and 13: a port's goods, the fog-cough
+PORT31 = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "claude_ue5", "SourceArt", "list31", "port_goods31.json"), encoding="utf-8"))
+def port31(trade):
+    """GetPortStand31 as a dict: its things of today {name: gold}, its pool"""
+    p = str(G["gen"].get_port_stand31(trade)).split("|")
+    return {"on": p[0] == "1", "how": p[1], "a_day": int(p[2] or 0), "day": int(p[3]), "today": {x.rsplit(":", 1)[0]: int(x.rsplit(":", 1)[1]) for x in p[4].split(";") if x}, "pool": [x for x in p[5].split(";") if x]}
+def cough31():
+    p = str(cb().get_fog_cough31()).split("|")
+    return {"has": p[1] == "1", "breathed": float(p[2]), "clear": float(p[3]), "next": float(p[4]), "coughs": int(p[5]), "heard": int(p[6]), "caught": int(p[7]), "ended": p[8],
+            "fog": p[9] == "1", "fight": p[10] == "1", "speed": float(p[11]), "guard": float(p[12])}
+def buy_line31(name): return next((i for i, p in enumerate(panel()) if p[0] == "buy" and p[1] == name), -1)
+def open_stand31(trade):
+    """she stands 1.7 m before the stand and F opens its store; the names it sells"""
+    g = G["gen"]; s = next((s for s in stalls17() if s["trade"] == trade), None)
+    if s is None: return None
+    a = math.radians(s["yaw"])
+    put(V(s["at"].x + math.cos(a) * 170.0, s["at"].y + math.sin(a) * 170.0, s["at"].z), yaw=s["yaw"] + 180.0)
+    G["pawn"].get_movement_component().stop_movement_immediately(); yield from wait(0.3)
+    g.interact_nearest(G["pawn"].get_actor_location()); yield from rwait(0.4)
+    return [p[1] for p in panel() if p[0] == "buy"] if str(g.get_town_panel()) == "store" else None
+def back_in31(name, sec=150):
+    t0 = time.time()
+    while time.time() - t0 < sec:
+        yield
+        st = str(G["gen"].get_wild_town_state()).split("|")
+        if len(st) > 3 and st[1] == name and st[2] == "0" and st[3] == "1": break
+    yield from wait(2.0)
+
+
+def step_goods31():
+    """the list of 2026-12-24, PR 12 (984 goods, RD/RDList31e.cpp, rd.PortGoods31): the port's things on the map (weight 0, their words, their
+    recipes at their stations, their charms); in Graymourne each stand of port_goods31.json opened with F: its things in the store, each
+    bought (her gold down by its price, the thing in her pack); the fishmonger's stock sea21.json's as before; Captain Vey's finds the day's
+    number out of the pool, the same at another hour of the day, others the next day; with rd.PortGoods31 0 none of it sold. The things used: a
+    pearl ring and the coral charm worn (her hit points up by their shares), the amber's guard, a cursed find's good and cost, the tar and the
+    sailcloth mend worn armour, the tonic ends a cough, the breath draught her breath three times as long; the tonic, the draught, the broth and
+    the tarred sailcloth made from their parts. Then down into the sewers with the kelp, the draught at work and a cough, and back (all as they
+    were); a save and a load (the pack, the worn charm, the day's finds the same). @stands: the stands alone, no trip, no save"""
+    g = G["gen"]; res = {}; conds = {}; short = G.get("arg") == "stands"; slot = "save_goods31"; X = {x["name"]: x for x in PORT31["items"]}
+    try:
+        if "brokenspire" not in G["w"].get_path_name(): yield from travel("brokenspire", via_menu)
+        yield from as_hero("Warrior"); g = G["gen"]; quiet(True); g.set_town_hour(12.0)
+        its = {str(i.get_editor_property("name")): i for i in g.get_editor_property("items")}
+        bad = [n for n, x in X.items() if n not in its or its[n].get_editor_property("weight") != 0 or str(its[n].get_editor_property("looks")) != x["looks"]]
+        res["items_wrong"] = bad; conds["items"] = not bad
+        art = {str(k) for k in g.get_editor_property("ui_art").keys()}
+        res["pictures_missing"] = [x["icon"] for x in X.values() if x["icon"] not in art]
+        conds["pictures"] = True if not res["pictures_missing"] else f"NOT MEASURED ({len(res['pictures_missing'])} pictures not painted yet)"
+        res["stations"] = {n: str(g.get_cave_craft16(n)).split("|")[0] for n, x in X.items() if x.get("recipe")}
+        conds["stations"] = all(res["stations"][n] == X[n]["recipe"][0] for n in res["stations"]) and len(res["stations"]) == 4
+        # ---- the stands
+        yield from to_town("Graymourne"); refresh(); g = G["gen"]; c = cb(); quiet(True); g.set_town_hour(12.0); g.add_gold(80000, "the test")
+        res["stands"] = {}
+        for s in PORT31["stands"]:
+            t = s["trade"]; p = port31(t); r = {"port": p}; res["stands"][str(t)] = r
+            r["sold"] = yield from open_stand31(t)
+            if r["sold"] is None: r["ok"] = False; continue
+            if t == 3: shot("goods31_pearls", "1280x720"); yield from rwait(1.2)
+            r["bought"] = {}
+            for n, price in p["today"].items():
+                n0 = c.get_item_count(n); g0 = gold(); i = buy_line31(n)
+                okb = g.activate_town_entry(i) if i >= 0 else False
+                yield from rwait(0.15)
+                r["bought"][n] = {"ok": bool(okb), "price": price, "paid": g0 - gold(), "count": c.get_item_count(n) - n0}
+            g.close_town_panel(); yield from rwait(0.3)
+            r["ok"] = (p["on"] and p["today"] and set(p["today"]) <= set(s["sells"]) and (s["a_day"] == 0 or len(p["today"]) == s["a_day"]) and set(p["today"]) <= set(r["sold"])
+                       and all(b["ok"] and b["count"] == 1 and b["paid"] == b["price"] > 0 for b in r["bought"].values())
+                       and (t == 3 or s["a_day"] or set(p["today"]) == set(s["sells"])))
+            # (what the trade sold before stands after them)
+            r["own"] = len(r["sold"]) - len(p["today"])
+        conds["stands"] = all(r["ok"] for r in res["stands"].values())
+        conds["pearls_fit_her"] = "Rose Pearl Ring" in res["stands"]["3"]["port"]["today"] and "White Pearl Ring" not in res["stands"]["3"]["port"]["today"]
+        sea = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "claude_ue5", "SourceArt", "list21", "sea21.json"), encoding="utf-8"))["stall"]
+        res["fishmonger"] = [x.split(":")[0] for x in str(g.get_sea_stall21(sea["trade"])).split("|")[2].split(";")]; conds["fishmonger_as_before"] = res["fishmonger"] == sea["sells"]
+        # ---- Vey's days
+        d0 = port31(11); g.set_town_hour(18.0); d1 = port31(11)
+        g.set_town_hour(23.995); yield from wait(3.0); d2 = port31(11); g.set_town_hour(12.0)
+        res["days"] = [[d["day"], list(d["today"])] for d in (d0, d1, d2)]
+        conds["same_all_day"] = d0["today"] == d1["today"] and d0["day"] == d1["day"]
+        conds["others_next_day"] = d2["day"] == d0["day"] + 1 and not set(d2["today"]) & set(d0["today"]) if len(d0["pool"]) >= 2 * d0["a_day"] else d2["today"] != d0["today"]
+        # ---- the switch
+        q27_cvar("rd.PortGoods31", 0); yield from rwait(0.2)
+        off = {}
+        for s in PORT31["stands"]:
+            sold = yield from open_stand31(s["trade"]); g.close_town_panel(); yield from rwait(0.2)
+            off[str(s["trade"])] = sorted(set(sold or []) & set(X))
+        q27_cvar("rd.PortGoods31", 1); yield from rwait(0.2)
+        res["off"] = off; conds["off_none"] = not any(off.values())
+        if not short:
+            # ---- each used
+            u = {}; res["used"] = u
+            hp0 = c.get_max_health(); c.add_item("Rose Pearl Ring", 1); c.use_item("Rose Pearl Ring"); yield from wait(0.2)
+            u["ring_hp"] = round(c.get_max_health() / hp0, 3); u["ring_worn"] = str(c.get_worn_ring(unreal.RDRingKind.HEALTH))
+            hp1 = c.get_max_health(); c.add_item("Coral Charm", 1); c.use_item("Coral Charm"); yield from wait(0.2)
+            u["coral_hp"] = round(c.get_max_health() / hp1, 3)
+            c.add_item("Amber Charm", 1); c.use_item("Amber Charm"); yield from wait(0.2); u["amber_guard"] = round(c.get_charm16("guard"), 3)
+            n = "Drowned Captain's Medal"; ch = X[n]["charm"]; c.add_item(n, 1); c.use_item(n); yield from wait(0.2)
+            u["medal"] = [round(c.get_charm16("damage"), 3), round(c.get_charm16("maxhp"), 3)]
+            u["medal_lift"] = f"lift|{n}|{ch['lift']}" in [str(l) for l in g.get_lift_lines16()]
+            conds["pearl_ring"] = u["ring_worn"] == "Rose Pearl Ring" and abs(u["ring_hp"] - 1.5) < 0.02
+            conds["charms"] = u["coral_hp"] > 1.03 and abs(u["amber_guard"] - 0.05) < 0.001
+            conds["cursed_find"] = abs(u["medal"][0] - ch["good_amount"]) < 0.001 and abs(u["medal"][1] - ch["cost_amount"]) < 0.001
+            conds["cursed_lifted_at_temple"] = u["medal_lift"]
+            arm = next((k for k, i in its.items() if i.kind == unreal.RDItemKind.ARMOUR and i.durability > 0 and i.weight > 0 and (c.add_item(k, 1), c.wear_armour(k))[1]), None)
+            for n in ("Tar", "Sailcloth"):
+                c.add_item(n, 1); c.set_armour_wear(arm, 1.0); n0 = c.get_item_count(n); w0 = c.get_armour_wear(arm)
+                c.use_item(n); yield from rwait(0.2)
+                li = next((k for k, l in enumerate(str(x) for x in c.get_repair_lines()) if l.startswith("armour|") and arm in l), None)
+                okr = c.repair_entry(li) if li is not None else False
+                c.cancel_repair()
+                u[n] = {"armour": arm, "ok": bool(okr), "mended": round((c.get_armour_wear(arm) - w0) / max(its[arm].durability, 1.0), 3), "used": n0 - c.get_item_count(n)}
+            conds["tar_and_sailcloth_mend"] = all(u[n]["ok"] and abs(u[n]["mended"] - X[n]["amount"]) < 0.05 and u[n]["used"] == 1 for n in ("Tar", "Sailcloth"))
+            c.set_fog_cough31(-1.0, 100.0, 60.0); yield from wait(0.4); a = cough31()
+            c.add_item("Fog-Cough Tonic", 1); okt = c.use_item("Fog-Cough Tonic"); yield from wait(0.4); b = cough31()
+            u["tonic"] = {"drunk": okt, "before": a["has"], "after": b}; conds["tonic"] = bool(okt) and a["has"] and not b["has"] and b["ended"] == "tonic" and b["guard"] > 590
+            br0 = float(str(c.get_breath16()).split("|")[2]); c.add_item("Breath Draught", 1); okb = c.use_item("Breath Draught"); yield from wait(0.2)
+            u["breath"] = [br0, float(str(c.get_breath16()).split("|")[2]), bool(okb)]; conds["breath_draught"] = bool(okb) and abs(u["breath"][1] - 3.0 * br0) < 0.1
+            made = {}
+            for n, x in X.items():
+                if not x.get("recipe"): continue
+                for _, any_of, k in x["recipe"][1]: c.add_item(any_of[0], k)
+                n0 = c.get_item_count(n); okc = c.craft(n); yield from wait(0.1); made[n] = [bool(okc), c.get_item_count(n) - n0]
+            u["made"] = made; conds["made"] = all(v == [True, 1] for v in made.values()) and len(made) == 4
+            # ---- into the sewers and back: the kelp, the worn charm, the draught, a cough
+            c.remove_effects_of15("Fog-Cough Tonic"); c.set_fog_cough31(0.0, 140.0, 60.0)
+            c.add_item("Kelp", 3)
+            def carried():
+                c_ = cb(); return {"kelp": c_.get_item_count("Kelp"), "log": c_.get_item_count("Ship's Log"), "charm": str(c_.get_worn_ring(unreal.RDRingKind.CHARM)), "breath": float(str(c_.get_breath16()).split("|")[2]), "cough": cough31()["has"]}
+            # (the fog of the way to the gate makes the clear air whole again: under the ground it runs down)
+            whole_ = g.get_editor_property("cough_clear_seconds31") - 0.5; t0_ = carried(); mg = place("mistgate")
+            yield from travel("sewers", lambda: put(V(mg.x, mg.y, 0)))
+            quiet(True); t1_ = carried(); res["sewers"] = {"level": G["w"].get_path_name(), "before": t0_, "there": t1_, "clear_left": cough31()["clear"]}
+            yield from travel("brokenspire", via_menu); yield from back_in31("Graymourne"); refresh(); g = G["gen"]; c = cb(); quiet(True)
+            res["sewers"]["back"] = carried()
+            conds["carried_down"] = "sewers" in res["sewers"]["level"] and t1_ == t0_ and t0_["cough"] and res["sewers"]["clear_left"] < whole_
+            conds["carried_back"] = {k: v for k, v in res["sewers"]["back"].items() if k != "cough"} == {k: v for k, v in t0_.items() if k != "cough"}
+            # ---- a save and a load
+            c.set_fog_cough31(-1.0, 140.0, 60.0); before = {"pack": carried(), "vey": port31(11)["today"], "day": port31(11)["day"]}
+            res["saved"] = g.save_game_now(slot, "test", "Goods31"); yield from rwait(0.5)
+            res["loaded"] = g.load_game_from(slot); yield from until_loaded(); yield from back_in31("Graymourne"); refresh(); g = G["gen"]; quiet(True)
+            after = {"pack": carried(), "vey": port31(11)["today"], "day": port31(11)["day"]}
+            res["save"] = {"before": before, "after": after}; conds["kept_by_a_save"] = bool(res["saved"]) and after == before
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        try: q27_cvar("rd.PortGoods31", 1); G["gen"].close_town_panel()
+        except Exception: pass
+        try:
+            c_ = cb(); c_.set_fog_cough31(0.0, 0.0, -1.0)
+            for n in X:
+                k = c_.get_item_count(n)
+                if k: c_.remove_item(n, k)
+                c_.remove_effects_of15(n)
+        except Exception: pass
+        try: unreal.GameplayStatics.delete_game_in_slot(slot, 0)
+        except Exception: pass
+        quiet(False)
+    conds["no_error"] = "error" not in res
+    res["failed"] = [k for k, v in conds.items() if v is not True and not (isinstance(v, str) and v.startswith("NOT MEASURED"))]
+    res["conds"] = conds
+    step_result("goods31", not res["failed"], **res)
+STEPS.update({"goods31": step_goods31})
+
+
+def step_cough31():
+    """the list of 2026-12-24, PR 13 (RD/RDList31e.cpp, rd.FogCough31): the fog-cough. In Graymourne's square the fog is thick and she breathes it (a
+    second a second); a short stay gives nothing; past the stay she has it: a badge, her speed 5 % lower, the healer would cure it; a cough:
+    counted (its sound played), a monster 10 m off comes to look (hunting), one 30 m off does not; struck a moment ago, no cough is heard and
+    none is caught, though both are due; a few seconds after it both come. Outdoors in the fog the clear air left stays whole; inside a building
+    it runs down and at its end the cough is gone. The healer ends it, the tonic ends it and none is caught while it works. rd.FogCough31 0:
+    gone, none caught"""
+    g = G["gen"]; res = {}; conds = {}; ms = []
+    def in_time(pred, sec):
+        t0 = now()
+        while now() - t0 < sec:
+            if pred(cough31()): break
+            yield
+        return cough31()
+    try:
+        if "brokenspire" not in G["w"].get_path_name(): yield from travel("brokenspire", via_menu)
+        yield from as_hero("Warrior"); yield from to_town("Graymourne"); refresh(); g = G["gen"]; c = cb(); quiet(True); g.set_town_hour(12.0)
+        stay = g.get_editor_property("cough_stay_seconds31"); whole = g.get_editor_property("cough_clear_seconds31"); mv = G["pawn"].get_component_by_class(unreal.CharacterMovementComponent)
+        sq = place("square"); put(sq); c.set_fog_cough31(0.0, 0.0, -1.0); yield from wait(7.0)
+        st = yield from in_time(lambda s: s["fog"], 40.0); res["square"] = st; res["port_fog"] = round(g.get_editor_property("port_fog"), 2); conds["fog_in_the_square"] = st["fog"]
+        # ---- breathed, not caught before the stay, caught after it
+        c.set_fog_cough31(0.0, -1.0, -1.0); t0 = now(); yield from wait(5.0); a = cough31(); res["breathed_a_second"] = round(a["breathed"] / (now() - t0), 2)
+        conds["breathed"] = 0.85 <= res["breathed_a_second"] <= 1.1 and not a["has"]
+        s0 = mv.get_editor_property("max_walk_speed"); c.set_fog_cough31(stay - 2.0, -1.0, -1.0); yield from wait(0.8); early = cough31()
+        got = yield from in_time(lambda s: s["has"], 6.0); c.set_fog_cough31(-1.0, -1.0, 60.0); s1 = mv.get_editor_property("max_walk_speed")
+        res["caught"] = {"early": early["has"], "after": got, "speed": [round(s0, 1), round(s1, 1)], "badge": [str(l) for l in c.get_buff_lines()], "afflicted": c.is_afflicted(), "message": str(c.get_editor_property("message"))}
+        conds["caught_after_the_stay"] = not early["has"] and got["has"]
+        conds["slower_by_5"] = abs(s1 / max(s0, 1.0) - 0.95) < 0.005
+        conds["badge"] = any(l.startswith("FOG-COUGH") and l.endswith("|0") for l in res["caught"]["badge"]) and res["caught"]["afflicted"]
+        yield from rwait(0.3); shot("cough31_badge", "1280x720"); yield from rwait(1.2)
+        # ---- a cough, and who hears it
+        yield from in_time(lambda s: not s["fight"], 10.0)
+        her = G["pawn"].get_actor_location(); kinds = [str(m.get_editor_property("name")) for m in g.get_editor_property("monsters")]; kind = "Rat" if "Rat" in kinds else kinds[0]
+        for d in (1000.0, 3000.0):
+            m = g.spawn_monster_named(kind, V(her.x + d, her.y, her.z + 50.0), 1, 50.0, 0.0, 1.0)
+            if m: ms.append(m)
+        yield from wait(0.3); a = cough31(); snd0 = g.get_sound_count("Player.Cough31"); c.set_fog_cough31(-1.0, -1.0, 0.0)
+        b = yield from in_time(lambda s: s["coughs"] > a["coughs"], 3.0)
+        res["cough"] = {"coughs": b["coughs"] - a["coughs"], "heard": b["heard"] - a["heard"], "hunting": [bool(m.get_editor_property("hunting")) for m in ms], "away_m": [round(dist2(m.get_actor_location(), G["pawn"].get_actor_location()) / 100, 1) for m in ms],
+                        "sound": g.get_sound_count("Player.Cough31") - snd0, "next": b["next"]}
+        for m in ms: m.destroy_actor()
+        ms = []
+        conds["coughed"] = res["cough"]["coughs"] == 1 and 10.0 < res["cough"]["next"] < 40.0
+        conds["heard_near_only"] = res["cough"]["hunting"] == [True, False] and res["cough"]["heard"] == 1
+        has_set = "Player.Cough31" in {str(k) for k in g.get_editor_property("sounds").keys()}
+        conds["sound"] = res["cough"]["sound"] == 1 if has_set else "NOT MEASURED (the cough's sound is not converted and imported)"
+        # ---- in a fight: none heard, none caught
+        yield from in_time(lambda s: not s["fight"], 10.0); a = cough31()
+        c.apply_damage(5.0, None); c.set_fog_cough31(-1.0, -1.0, 0.0); yield from wait(3.0); b = cough31()
+        res["fight_cough"] = {"in_fight": b["fight"], "coughs": b["coughs"] - a["coughs"]}
+        d_ = yield from in_time(lambda s: s["coughs"] > a["coughs"], 12.0); res["fight_cough"]["after"] = d_["coughs"] - a["coughs"]
+        conds["no_cough_in_a_fight"] = b["fight"] and res["fight_cough"]["coughs"] == 0 and res["fight_cough"]["after"] == 1
+        c.set_fog_cough31(0.0, 0.0, -1.0); c.apply_damage(5.0, None); c.set_fog_cough31(stay + 5.0, -1.0, -1.0); yield from wait(3.0); b = cough31()
+        d_ = yield from in_time(lambda s: s["has"], 10.0); res["fight_caught"] = {"in_fight": b["fight"], "has": b["has"], "after": d_["has"]}
+        conds["none_caught_in_a_fight"] = b["fight"] and not b["has"] and d_["has"]
+        # ---- the clear air: whole in the fog, run down inside
+        c.set_fog_cough31(-1.0, 60.0, 60.0); yield from wait(1.0); a = cough31(); conds["fog_keeps_it"] = abs(a["clear"] - whole) < 1.0
+        home = next((b_ for b_ in blds() if b_["kind"] == "home" and b_["state"] == 0), None) or blds()[0]
+        g.set_town_hour(12.0); put(V(home["c"].x, home["c"].y, 20.0)); yield from wait(1.0); a = cough31(); yield from wait(4.0); b = cough31()
+        res["inside"] = {"kind": home["kind"], "fog": a["fog"], "clear": [a["clear"], b["clear"]]}
+        c.set_fog_cough31(-1.0, 1.0, 60.0); e_ = yield from in_time(lambda s: not s["has"], 5.0); res["inside"]["ended"] = e_["ended"]; res["inside"]["speed"] = round(mv.get_editor_property("max_walk_speed"), 1)
+        conds["clear_air_ends_it"] = not a["fog"] and 3.0 < a["clear"] - b["clear"] < 5.5 and not e_["has"] and e_["ended"] == "clear air" and abs(res["inside"]["speed"] - s0) < 1.0
+        # ---- the healer, the tonic, the switch
+        put(sq); yield from in_time(lambda s: s["fog"], 10.0); g.add_gold(2000, "the test")
+        c.set_fog_cough31(-1.0, 100.0, 60.0); g.open_town_panel("healer", -1); yield from rwait(0.3); i = line_of("heal"); g0 = gold()
+        okh = g.activate_town_entry(i) if i >= 0 else False
+        yield from rwait(0.2); g.close_town_panel(); b = cough31(); res["healer"] = {"ok": bool(okh), "gold": gold() - g0, "has": b["has"]}
+        conds["healer"] = bool(okh) and res["healer"]["gold"] < 0 and not b["has"]
+        c.set_fog_cough31(-1.0, 100.0, 60.0); c.add_item("Fog-Cough Tonic", 1); okt = c.use_item("Fog-Cough Tonic"); yield from wait(0.5); a = cough31()
+        c.set_fog_cough31(stay + 5.0, -1.0, -1.0); yield from wait(2.0); b = cough31(); res["tonic"] = {"drunk": bool(okt), "after": a, "in_the_fog": b}
+        conds["tonic_keeps_it_off"] = bool(okt) and not a["has"] and a["ended"] == "tonic" and not b["has"] and b["breathed"] < 1.0
+        c.remove_effects_of15("Fog-Cough Tonic"); c.set_fog_cough31(-1.0, 100.0, 60.0); yield from wait(0.4); a = cough31()
+        q27_cvar("rd.FogCough31", 0); c.set_fog_cough31(stay + 5.0, -1.0, -1.0); yield from wait(1.5); b = cough31(); q27_cvar("rd.FogCough31", 1)
+        res["off"] = [a["has"], b["has"], b["breathed"]]; conds["switch"] = a["has"] and not b["has"] and b["breathed"] == 0
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        try: q27_cvar("rd.FogCough31", 1); G["gen"].close_town_panel()
+        except Exception: pass
+        for m in ms:
+            try: m.destroy_actor()
+            except Exception: pass
+        try: c_ = cb(); c_.set_fog_cough31(0.0, 0.0, -1.0); c_.remove_effects_of15("Fog-Cough Tonic"); c_.set_health(c_.get_max_health())
+        except Exception: pass
+        quiet(False)
+    conds["no_error"] = "error" not in res
+    res["failed"] = [k for k, v in conds.items() if v is not True and not (isinstance(v, str) and v.startswith("NOT MEASURED"))]
+    res["conds"] = conds
+    step_result("cough31", not res["failed"], **res)
+STEPS.update({"cough31": step_cough31})

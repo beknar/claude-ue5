@@ -818,6 +818,31 @@ public:
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|Cave16") bool IsUnderWater16() const { return bUnder16; }
 	float Breath16 = -1.f, DrownAcc16 = 0.f, DrownTaken16 = 0.f, LastDrownMsg16 = -100.f;
 	bool bUnder16 = false; int32 Dives16 = 0; float LastBreathMax16 = 0.f;
+	// ---- the list of 2026-12-24, PRs 12 and 13 (RDList31e.cpp): the breath draught, the fog-cough (rd.FogCough31)
+	/** a potion of the port's taking hold (called before its effect is laid): the tonic ends the cough, the breath draught drunk under water
+	 *  gives her the longer breath at once */
+	void OnPortBuff31(ERDItemKind Kind, float Amount);
+	/** the fog breathed, the cough caught, coughed and ended: each tick */
+	void TickFogCough31(float Dt);
+	void BeginCough31();
+	/** the cough gone (Why: "tonic", "cure", "clear air", "off"; a cure and the tonic have words of their own) */
+	void EndCough31(const TCHAR* Why);
+	/** one cough: its sound, and the monsters within the generator's CoughHearM31 come to look */
+	void CoughOnce31();
+	/** a blow given or taken in the last 6 s, or a monster after her within 40 m: no cough begins and none is heard */
+	bool InFight31() const;
+	/** her speed's share with the cough (on foot) */
+	float CoughSpeed31() const;
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List31") bool HasFogCough31() const { return CoughClear31 > 0.f; }
+	/** tests: "cough|<has it 0/1>|<fog breathed s>|<clear air left s>|<next cough s>|<coughs>|<monsters that came to look>|<caught>|<ended by>|<in thick
+	 *  fog 0/1>|<in a fight 0/1>|<her speed's share>|<the tonic's guard s>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List31") FString GetFogCough31() const;
+	/** tests: the seconds of fog she has breathed, the clear air left to go (0: the cough gone; more: she has it), the seconds to the next cough; a negative
+	 *  one is left as it is */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List31") void SetFogCough31(float Breathed, float ClearLeft, float NextIn);
+	float CoughStay31 = 0.f, CoughClear31 = 0.f, CoughNext31 = 0.f, CoughAcc31 = 0.f;
+	int32 CoughsMade31 = 0, CoughHeard31 = 0, CoughsCaught31 = 0;
+	FString CoughEnded31;
 	// ---- phase 14: her charm (RDCave16f.cpp)
 	/** the worn charm's share of a stat: its good, and its cost unless a temple has lifted it */
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|Cave16") float GetCharm16(FName Stat) const;

@@ -953,7 +953,11 @@ enum class ERDItemKind : uint8
 	Resist29 UMETA(Hidden),
 	/** the list of 2026-12-17, PR 24 (RDList29u.cpp): a book ("<kind>#<seed>"): read from the inventory, it names a component or an
 	 *  essence and a place in the wilds, marked on her map (kept, not used up) */
-	Book
+	Book,
+	/** the list of 2026-12-24, PRs 12 and 13 (RDList31e.cpp): buffs' kinds among her effects only: the breath draught (her breath under
+	 *  water 1 + Amount times as long), the fog-cough's tonic (no fog-cough takes hold while it lasts) */
+	Breath31 UMETA(Hidden),
+	Lungs31 UMETA(Hidden)
 };
 
 /** the list of 2026-11-08b's eighth phase (913): the ridable horse: its meshes (her bay, the stable's grey), its clips (made in

@@ -4369,6 +4369,54 @@ public:
 	TArray<FName> StallStockAt21(int32 Trade, bool* bAllFit = nullptr) const;
 	/** tests: "<sea 0/1>|<the stand's name>|<item>;<item>..." for a trade of the town she is in */
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List21") FString GetSeaStall21(int32 Trade) const;
+	// ---- the list of 2026-12-24, PR 12 (RDList31e.cpp, 984 goods, SourceArt/list31/port_goods31.json): a port's goods (rd.PortGoods31)
+	/** a town's stand's own stock: "<town>|<trade>|<add or replace>|<how many a day, 0 all>|<item>;<item>..." (add: before the trade's own) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List31") TArray<FString> PortStands31;
+	/** what they cost: "<item>|<gold>", whatever the game's tier (never under what a trader pays for a trade good) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List31") TArray<FString> PortPrices31;
+	/** the port's own new things: in no draw, chest, store, shelf or other stand */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List31") TArray<FName> PortItems31;
+	bool IsPortGood31(FName Item) const { return PortItems31.Contains(Item); }
+	int32 PortPrice31(FName Item) const;
+	TArray<FName> PortStock31(int32 Trade, const TArray<FName>& Was, bool* bAllFit) const;
+	/** tests: "<port goods 0/1>|<add or replace>|<how many a day>|<the game day>|<item>:<gold>;...|<the pool's item>;..." for a trade of the town
+	 *  she is in: the port's own things on the stand today */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List31") FString GetPortStand31(int32 Trade) const;
+	/** PortPrices31 read once (its lines' number) */
+	mutable TMap<FName, int32> PortPriceOf31;
+	mutable int32 PortPricesRead31 = -1;
+	bool PortStandLine31(int32 Trade, TArray<FString>& Fields) const;
+	TArray<FName> PortToday31(const TArray<FString>& Fields, TArray<FName>* Pool = nullptr) const;
+	// ---- PR 13: the fog-cough (RDList31e.cpp, rd.FogCough31): seconds outdoors in a port's fog of CoughFogMin31 or more to catch it, seconds of clear
+	// air that end it (an hour of the game's day), the seconds between two coughs, how far a cough is heard (m), how much slower she is
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List31") float CoughStaySeconds31 = 240.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List31") float CoughClearSeconds31 = 150.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List31") FVector2D CoughEvery31 = FVector2D(18.0, 32.0);
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List31") float CoughHearM31 = 18.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List31") float CoughSlow31 = 0.05f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List31") float CoughFogMin31 = 0.5f;
+	/** she stands outdoors in a port's thick fog */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List31") bool IsInPortFog31() const;
+	// ---- PR 13: the ships' logs (RDList31f.cpp): the log's item, the structure's kind it marks, the town the wrecks are looked for round and how far (km),
+	// the lost ships' names
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List31") FName ShipLogItem31;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List31") FName ShipLogKind31 = TEXT("shipwreck");
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List31") FString ShipLogTown31 = TEXT("Graymourne");
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List31") float ShipLogKm31 = 60.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List31") TArray<FString> ShipLogShips31;
+	/** a log used: 1 read (used up), 0 refused, -1 no log */
+	int32 UseShipLog31(FName Item);
+	void TickShipLogs31(float Dt, const FVector& Her);
+	void SearchWreck31(class URDGameInstance* GI, int32 Slot, const FVector2D& Her);
+	bool WreckSpot31(const FRDWildPlace& P, FVector2D& Spot) const;
+	FString LogShip31(int32 WreckId) const;
+	/** tests: "search|<waiting>|<ring>|<cells asked>", then a line a log read: "log|<wreck's id>|<x>|<y>|<chest x>|<chest y>|<marked 0/1>|<dug 0/1>|<ship>" (m) */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List31") TArray<FString> GetShipLogs31() const;
+	/** tests: the logs read forgotten, their marks, chests and diggings with them (how many) */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List31") int32 ForgetShipLogs31();
+	float ShipLogLook31 = 0.f;
+	int32 WreckRing31 = -1, WreckStep31 = 0, WreckAsked31 = 0;
+	TArray<FRDWildPlace> WreckCand31;
 	/** the list of 2026-12-01, PR 8: the town of the stands' keepers' defs here ("<the city>.Stalls") */
 	FString StallsTown21() const;
 	/** the list of 2026-12-03b, PR 10 (RDList23j.cpp, 961 vendors): the market's own trader here, the def "Market23" of "<the city>.Stalls"

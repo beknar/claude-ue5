@@ -47,6 +47,7 @@ bool ARDDungeonGenerator::CaveItemAllowed16(const FRDItemDef& It) const
 	if (PlaceItems29.Contains(It.Name)) return false;
 	// (the list of 2026-12-17, PR 22: the resistance potions, their components and recipes are the wilds' alone, whatever rd.Potions29)
 	if (IsPotionDef29(It.Name)) return false;
+	if (IsPortGood31(It.Name)) return false;          // (the list of 2026-12-24, PR 12: a port's goods are its stands' alone, whatever rd.PortGoods31)
 	if (IsWardDef29(It.Name)) return false;          // (the list of 2026-12-17, PR 23: the wards, their blanks, essences and recipes likewise, whatever rd.Wards29)
 	// (the list of 2026-11-22's phase 22: Heaven's twins come only from its stores and tables (TownStock swaps them in), never a draw)
 	if (HeavenGoods22.Num() > 0 && IsHeavenTwin22(It.Name)) return false;

@@ -295,6 +295,9 @@ public:
 	UPROPERTY(SaveGame, BlueprintReadOnly, Category = "RandomDungeon|List29") TArray<FString> LoreBooks29;
 	UPROPERTY(SaveGame, BlueprintReadOnly, Category = "RandomDungeon|List29") TArray<int32> LoreQuests29;
 	UPROPERTY(SaveGame, BlueprintReadOnly, Category = "RandomDungeon|List29") TArray<int32> LoreCaches29;
+	/** the list of 2026-12-24, PR 13 (RDList31f.cpp): the ships' logs she has read, each the wreck it marks (its site's id; -1: read, its wreck
+	 *  not looked up yet: she was not under the open sky). An old save loads with none */
+	UPROPERTY(SaveGame, BlueprintReadOnly, Category = "RandomDungeon|List31") TArray<int32> ShipLogs31;
 	/** the eighteenth phase: a packaged game's run of the wilds (-RDTownGo=horse, village, cavetower; RDList15q.cpp): its way, its step, when
 	 *  it goes on, and what it carries between its steps (not saved) */
 	FString Go15, Go15Name;

@@ -477,7 +477,8 @@ bool URDCombatComponent::IsAfflicted() const
 {
 	const UWorld* W = GetWorld();
 	const float Now = W ? W->GetTimeSeconds() : 0.f;
-	return (PoisonDps > 0.f && Now < PoisonUntil) || (WeakShare > 0.f && Now < WeakUntil) || (SlowMeShare > 0.f && Now < SlowMeUntil);
+	return (PoisonDps > 0.f && Now < PoisonUntil) || (WeakShare > 0.f && Now < WeakUntil) || (SlowMeShare > 0.f && Now < SlowMeUntil)
+		|| HasFogCough31();          // (the list of 2026-12-24, PR 13: the healer cures it)
 }
 
 float URDCombatComponent::GetBlessLeft() const
@@ -570,6 +571,7 @@ int32 ARDDungeonGenerator::PriceOf(FName Item) const
 {
 	const int32 Ix = FindItem(Item);
 	if (Ix < 0) return 0;
+	if (const int32 Pp = PortPrice31(Item); Pp > 0) return Pp;          // (the list of 2026-12-24, PR 12: a port's goods by their own table)
 	const FRDItemDef& It = Items[Ix];
 	const int32 T = RDLowTier(It);
 	float Base = 10.f;
