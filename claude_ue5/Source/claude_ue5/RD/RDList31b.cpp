@@ -29,6 +29,7 @@
 #include "EngineUtils.h"
 #include "GameFramework/Pawn.h"
 #include "HAL/IConsoleManager.h"
+#include "UObject/ObjectKey.h"
 #include "Kismet/GameplayStatics.h"
 #include "Kismet/KismetMaterialLibrary.h"
 #include "Materials/Material.h"
@@ -56,6 +57,7 @@ namespace
 {
 	// (the names the generator holds, for RDList30b.cpp's rule, which has no generator; the game thread's)
 	TArray<FString> GRDL31bBases;
+	TSet<TObjectKey<UStaticMesh>> GRDL31bMeshes;
 	TWeakObjectPtr<const ARDDungeonGenerator> GRDL31bBasesOf;
 
 	std::atomic<int32> GRDL31bAsked{ 0 }, GRDL31bSunk{ 0 }, GRDL31bTurned{ 0 }, GRDL31bRefused{ 0 };
@@ -101,11 +103,19 @@ bool RDBobBase31(const FString& BaseName)
 	return false;
 }
 
+/** RDList29b.cpp's rule and RDList30b.cpp's RDFloat30Keep ask it: a low plant's mesh 983 plants found lifted by its pack's own offset */
+bool RDBobMesh31(const UStaticMesh* M)
+{
+	return M && CVarRDClump31.GetValueOnGameThread() != 0 && GRDL31bMeshes.Contains(TObjectKey<UStaticMesh>(M));
+}
+
 void ARDDungeonGenerator::SyncBob31() const
 {
 	// (another generator's names (another level, another play) are not this one's)
 	if (GRDL31bBasesOf.Get() == this && GRDL31bBases.Num() == WildBobBases31.Num()) return;
 	GRDL31bBases = WildBobBases31; GRDL31bBasesOf = this;
+	GRDL31bMeshes.Reset();
+	for (const TObjectPtr<UStaticMesh>& M : WildBobMeshes31) if (M) GRDL31bMeshes.Add(TObjectKey<UStaticMesh>(M.Get()));
 }
 
 // ================================================================================================ the clumps on the drawn ground
