@@ -228,6 +228,10 @@ struct FRDWChunkData
 	/** (the list of 2026-12-17's PR 13b, RDList29x.cpp) rd.Lava29 as the job was asked (StampWildJob28, whatever the layers' switch): 0 (a job
 	 *  nobody stamped too: the probe's) the volcanoes as list 28 left them; 1 the burned land's entries laid and the green ones thinned */
 	int32 Lava29 = 0;
+	/** (the list of 2026-12-24, PR 4, RDList31c.cpp) rd.LavaLook31 as the job was asked (StampWildGround28, every job, a ground's alone too): 0 (a
+	 *  job nobody stamped too) the lava as before; 1 the look, and what lava comes near the chunk (RDWildLava31Ground; null: none) */
+	int32 LavaLook31 = 0;
+	TSharedPtr<const struct FRDWLavaNear31, ESPMode::ThreadSafe> Lava31;
 	/** (PR 12, RDList28j.cpp) rd.Savannah28 as the job was asked (StampWildJob28; 0 with rd.WildLayers28 0): 0 (a job nobody stamped too)
 	 *  no savannah-only entry laid and the table Layer28's; 1 the savannahs' entries laid and Rules28 rd.Savannah28's table */
 	int32 Savannah28 = 0;

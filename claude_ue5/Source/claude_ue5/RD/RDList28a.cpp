@@ -13,6 +13,7 @@
 #include "RD/RDDungeonGenerator.h"
 #include "RD/RDWild.h"
 #include "RD/RDWildChunkData.h"
+#include "RD/RDLava31.h"
 #include "Components/HierarchicalInstancedStaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
 #include "GameFramework/Pawn.h"
@@ -1034,6 +1035,7 @@ struct FRDWScatter28::FImpl
 		}
 		if (RDWildJungle28Thinned(F, D.Jungle28Density, Wx, Wy, Hs)) return false;          // (PR 13: as the chunk's own loop thins it)
 		if (RDWildLava29Thinned(F, D.Lava29, Wx, Wy, Hs)) return false;          // (the list of 2026-12-17's PR 13b: as the chunk's own loop thins it)
+		if (D.Lava31.IsValid() && RDWildLava31Off(W, D.Lava31.Get(), F, Xc0 + Lx, Yc0 + Ly, Wx, Wy, Hs)) return false;          // (the list of 2026-12-24, PR 4)
 		Out.X = Xc0 + Lx; Out.Y = Yc0 + Ly; Out.Wx = Wx; Out.Wy = Wy; Out.E = E;
 		Out.Pri = FRDWildWorld::Rand01(Wx, Wy, Hs + 0x28B1u);
 		Out.Lm = L28 && L28->bNeigh ? FMath::Clamp(L28->L.LeastM, 0.f, 16.f) : 0.f;

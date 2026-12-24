@@ -599,6 +599,7 @@ namespace
 
 void ARDDungeonGenerator::ReleaseWildLava29()
 {
+	ReleaseWildLavaLook31();          // (the list of 2026-12-24, PR 4: the look's surfaces go wherever these do)
 	if (WildLavaRt29.IsValid())
 	{
 		FRDLavaRt29& R = *WildLavaRt29;
@@ -691,7 +692,9 @@ void ARDDungeonGenerator::TickWildLava29(float Dt, const FVector2D& Her)
 		}
 		else
 		{
-			const double Reach = FMath::Max(50.0, (double)CVarRDLava29RibbonM.GetValueOnGameThread()), Keep = Reach + 25.0;
+			// (the list of 2026-12-24, PR 4: with the look on the rivers are its surface's, no ribbon)
+			const bool bLook31 = WildLavaLookOn31();
+			const double Reach = bLook31 ? -1.0 : FMath::Max(50.0, (double)CVarRDLava29RibbonM.GetValueOnGameThread()), Keep = bLook31 ? -1.0 : Reach + 25.0;
 			for (auto It = R.Recs.CreateIterator(); It; ++It)
 			{
 				TObjectPtr<ARDWildChunk>* Cp = WildChunks.Find(It->Key);

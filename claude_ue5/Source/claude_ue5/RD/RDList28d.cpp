@@ -167,6 +167,7 @@ void RDWildGround28Chunk(const FRDWildWorld& W, FRDWChunkData& D, const TArray<F
 void ARDDungeonGenerator::StampWildGround28(FRDWChunkData& D)
 {
 	D.Ground28 = RDWildGround28Switch();
+	D.LavaLook31 = WildLavaLookOn31() ? 1 : 0;          // (the list of 2026-12-24, PR 4: every job comes by here, a ground's alone too)
 }
 
 FRDWGroundLayers28 RDWildGround28At(const FRDWildWorld& W, const FRDWSample& Q, double X, double Y)

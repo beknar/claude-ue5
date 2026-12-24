@@ -75,6 +75,9 @@ Steps:
           mark at its place (dry, of its thing's terrain), drawn by the big map and the minimap; there, the cache laid on the ground, F
           opens it (its thing and recipe); a board notice taken, marked, its cache's reward; a wild giver's quest by F; rd.Lore29 0 no
           marks, no cache, no read
+  lava31 (2026-12-24, PR 4: 983 lava, RD/RDList31c.cpp, rd.LavaLook31) the lava's look at a river, a pool and a gully (lava31=<kind>+<kind>
+          for some): the outline's sharpest turn from the drawn mesh's own vertices, plants and decals on it, its repeat along the flow and
+          its light on the ground from straight above, from 550 m, rd.GoToLava, and the same with the switch 0 where she stands
 Writes SourceArt/wilderness/test_<tag>.json and logs "WILDTEST done | <tag> | ok / FAILED | ...". Args: plan tag"""
 import unreal, sys, json, math, os, time
 __keep__ = True
@@ -18619,6 +18622,7 @@ def step_lava29():
         yield from wait_ready(90)
         if str(g.get_editor_property("current_hero")) != "Warrior": g.switch_hero("Warrior"); yield from rwait(1.0); refresh(); g = G["gen"]
         quiet(True); q27_cvar("rd.Lava29", 1); q27_cvar("rd.Types29Log", 1)
+        q27_cvar("rd.LavaLook31", 0); yield from rwait(2.0)          # (its ribbons are what this step measures: the look (step lava31) takes their place)
         g.set_town_hour(12.0)
         w0 = l29_lines(0.0, 0.0, 1.0); res["world"] = {k: w0[k] for k in ("switch", "world", "rivers", "pools", "material", "stats")}
         if not w0.get("world"): raise RuntimeError("the world was made without the lava (rd.Lava29 0 when play began?)")
@@ -18699,7 +18703,7 @@ def step_lava29():
         import traceback
         res["error"] = str(e_) + traceback.format_exc()[-800:]
     finally:
-        try: q27_cvar("rd.Lava29", 1); q27_cvar("rd.Types29Log", 0)
+        try: q27_cvar("rd.Lava29", 1); q27_cvar("rd.LavaLook31", 1); q27_cvar("rd.Types29Log", 0)
         except Exception: pass
         try: drop_()
         except Exception: pass
@@ -22229,3 +22233,181 @@ def step_behave29():
 
 
 STEPS["behave29"] = step_behave29
+
+
+# ================================================================================================ the list of 2026-12-24, PR 4: the lava's look
+L31_KEYS = ["switch", "state", "material", "surfaces", "tris", "bank_tris", "rocks", "smokes", "pending", "refused", "job_ms", "job_ms_max", "flips"]
+
+
+def l31_info():
+    """GetLavaLook31Info as a dict (numbers as numbers)"""
+    out = {}
+    for k, v in zip(L31_KEYS, str(G["gen"].get_lava_look31_info()).split("|")):
+        try: out[k] = float(v) if "." in v else int(v)
+        except ValueError: out[k] = v
+    return out
+
+
+def l31_outline(x, y, r, old):
+    """GetLavaOutline31: the drawn outline's own vertices, a point a metre along it, the sharpest turn from one metre to the next"""
+    v = [float(n) for n in str(G["gen"].get_lava_outline31(x, y, r, old)).split("|")]
+    return dict(zip(["tris", "lines", "m", "sharpest_deg", "turns", "over45", "x", "y", "lift_min_cm", "lift_max_cm"], v))
+
+
+def l31_on_it(x, y, r):
+    p = str(G["gen"].get_lava_on_it31(x, y, r)).split("|", 6)
+    out = dict(zip(["plants", "plants_on", "pieces", "pieces_on", "decals", "decals_on"], [int(n) for n in p[:6]])); out["names"] = p[6] if len(p) > 6 else ""
+    return out
+
+
+def l31_settle(on, sec=60.0):
+    """waited until the chunks round her are made and, with the look on, their surfaces laid"""
+    yield from wait_chunks(50, 50)
+    t0 = time.time(); i = l31_info()
+    while time.time() - t0 < sec:
+        i = l31_info()
+        if i.get("state") == (1 if on else 0) and (not on or (i.get("surfaces", 0) > 0 and i.get("pending", 1) == 0)): break
+        yield from rwait(0.5)
+    yield from rwait(2.5)
+    return i
+
+
+def l31_repeat(fp, px_m):
+    """the strongest repeat along a picture's strip (the flow runs across it): the greatest local maximum of the column means'
+    autocorrelation at 1.5 to 25 m, and at how many metres; the strip 3 m high about the middle"""
+    h = int(1.5 * px_m); rows = kit().pixels(fp, (64, 360 - h, 1216, 360 + h))
+    if not rows: return None
+    n = len(rows[0]); prof = [sum(r[i] for r in rows) / len(rows) for i in range(n)]
+    # (the slow light and dark along it taken out: a 12 m running mean)
+    w = max(3, int(6 * px_m)); cum = [0.0]
+    for p in prof: cum.append(cum[-1] + p)
+    d = [prof[i] - (cum[min(n, i + w)] - cum[max(0, i - w)]) / (min(n, i + w) - max(0, i - w)) for i in range(n)]
+    var = sum(v * v for v in d) / n
+    if var < 1.0: return {"best": 0.0, "at_m": 0.0, "var": round(var, 2)}
+    ac = [sum(d[i] * d[i + g_] for i in range(n - g_)) / (n - g_) / var for g_ in range(0, min(n - 200, int(25 * px_m) + 2))]
+    best, at_ = 0.0, 0
+    for g_ in range(int(1.5 * px_m), len(ac) - 1):
+        if ac[g_] >= ac[g_ - 1] and ac[g_] >= ac[g_ + 1] and ac[g_] > best: best, at_ = ac[g_], g_
+    return {"best": round(best, 3), "at_m": round(at_ / px_m, 2), "var": round(var, 1)}
+
+
+def l31_glow(fp, x, y, yaw, w_m):
+    """a picture from straight above (w_m metres across its width at the ground): the mean luma of its cells by how far the lava's edge
+    lies from each (GetLavaEdge31): in it, the first metre out, 1.5 to 4 m, 5 to 12 m"""
+    nx, ny = 64, 36; gr = png_grid(fp, (0.0, 0.0, 1.0, 1.0), nx, ny); h_m = w_m * 9.0 / 16.0
+    c, s = math.cos(math.radians(yaw)), math.sin(math.radians(yaw)); bins = {"in": [], "first_m": [], "1.5-4": [], "5-12": []}
+    for j in range(ny):
+        for i in range(nx):
+            r_ = ((i + 0.5) / nx - 0.5) * w_m; u_ = (0.5 - (j + 0.5) / ny) * h_m          # (right and up in the picture: up is the camera's yaw)
+            e = float(str(G["gen"].get_lava_edge31(x + u_ * c - r_ * s, y + u_ * s + r_ * c)).split("|")[0])
+            k = "in" if e < -0.4 else "first_m" if 0.0 <= e < 1.0 else "1.5-4" if 1.5 <= e < 4.0 else "5-12" if 5.0 <= e < 12.0 else None
+            if k: bins[k].append(gr[j][i])
+    return {k: {"n": len(v), "luma": round(sum(v) / len(v), 1) if v else None} for k, v in bins.items()}
+
+
+def step_lava31():
+    """the list of 2026-12-24, PR 4 (C++ RD/RDList31c.cpp, 983 lava, rd.LavaLook31): the lava's look, at one river, one pool and one gully
+    (FindLava31; lava31=<kind>+<kind> for some). At each, with the switch on, what is drawn is measured:
+    - the outline: the surface's own vertices on its cut, a point a metre along it: its sharpest turn (60 degrees at most) and its lift over
+      the drawn ground's triangles (above it everywhere, 45 cm at most: 7 cm and 2 cm a step the ground is drawn at);
+    - the plants, the places' pieces and the decals standing on it, counted from the drawn instances (no plant, no decal);
+    - from straight above by day: the strongest repeat along the flow (a river's and a gully's; under 0.6 at 1.5 to 25 m);
+    - from straight above by night: the ground's light by its distance from the edge: 1.5 to 4 m out under 0.45 of the lava's own;
+    - a picture from her stand point by day and by night, and one from 550 m (the surface still drawn there);
+    - rd.GoToLava's own way (ConsoleGoToLava31) for the kind: she stands 3 m or more off it, on the ground;
+    then rd.LavaLook31 0 in play where she stands: the chunks made again, no surface, the old sheet's sharpest turn (a pool's and a gully's:
+    90 degrees at its 2 m quads, the fault shown), its repeat and light; the GPU's frame and the frame rate with each.
+    Put back in a finally: rd.LavaLook31 1, the hour, her view, quiet"""
+    g = G["gen"]; res = {"kinds": {}}; hour0 = float(g.get_town_hour()) if hasattr(g, "get_town_hour") else 12.0
+    want = [k for k in (L31_ONLY or "river+pool+gully").split("+") if k]
+    def rate(sec=4.0):
+        fs = []; t0 = time.time()
+        while time.time() - t0 < sec:
+            f = g.get_fps()
+            if f > 0: fs.append(f)
+            yield
+        return round(sum(fs) / max(len(fs), 1), 1)
+    def above(x, y, yaw, up, nm):
+        g.lava_test_cam31(x, y, up, yaw, -89.9, 60.0); yield from rwait(3.0)
+        fp = yield from shot_wait13(nm); return fp
+    try:
+        yield from wait_ready(90)
+        quiet(True); q27_cvar("rd.Lava29", 1); q27_cvar("rd.LavaLook31", 1); g.set_town_hour(12.0)
+        res["info0"] = l31_info()
+        if res["info0"].get("material") == "none": raise RuntimeError("no LavaMaterial31 on the generator (983 lava)")
+        for kind in want:
+            k_ = res["kinds"][kind] = {}
+            f = str(g.find_lava31(kind, 0.0, 0.0, 300.0)).split("|"); k_["find"] = f
+            if f[0] != "ok": continue
+            lx, ly, sx, sy = (float(v) for v in f[3:7])
+            g.wild_drop_all(); g.wild_put_her(sx, sy); k_["info"] = yield from l31_settle(True)
+            l29_face(sx, sy, lx, ly); yield from rwait(2.0)
+            fx, fy = (float(v) for v in str(g.get_lava_edge31(lx, ly)).split("|")[2:4]); fyaw = math.degrees(math.atan2(fy, fx))
+            on = k_["on"] = {"outline": l31_outline(lx, ly, 90.0, False), "on_it": l31_on_it(lx, ly, 150.0)}
+            on["day"] = yield from shot_wait13(f"lava31_{kind}_day")
+            on["gpu_ms"] = yield from d28_gpu(4.0); on["fps"] = yield from rate()
+            # (the picture's right is the way it flows: the camera's yaw a quarter turn before it; 60 degrees across: 2 x tan 30 x its height)
+            fp = yield from above(lx, ly, fyaw - 90.0, 45.0, f"lava31_{kind}_above")
+            if fp: on["repeat"] = l31_repeat(fp, 1280.0 / (2.0 * 45.0 * math.tan(math.radians(30.0))))
+            g.set_town_hour(23.0); yield from rwait(3.0)
+            fp = yield from above(lx, ly, fyaw - 90.0, 26.0, f"lava31_{kind}_above_night")
+            if fp: on["glow"] = l31_glow(fp, lx, ly, fyaw - 90.0, 2.0 * 26.0 * math.tan(math.radians(30.0)))
+            g.lava_test_cam31(0.0, 0.0, 0.0, 0.0, 0.0, 60.0); l29_face(sx, sy, lx, ly); yield from rwait(1.0)
+            on["night"] = yield from shot_wait13(f"lava31_{kind}_night"); g.set_town_hour(12.0); yield from rwait(2.0)
+            # ---- the switch off where she stands
+            q27_cvar("rd.LavaLook31", 0); yield from rwait(1.0); i0 = yield from l31_settle(False); l29_face(sx, sy, lx, ly); yield from rwait(1.5)
+            off = k_["off"] = {"info": i0, "outline": l31_outline(lx, ly, 90.0, True), "on_it": l31_on_it(lx, ly, 150.0), "ribbons": l29_lines(sx, sy, 200.0).get("ribbons")}
+            off["day"] = yield from shot_wait13(f"lava31_{kind}_day_off"); off["gpu_ms"] = yield from d28_gpu(4.0); off["fps"] = yield from rate()
+            fp = yield from above(lx, ly, fyaw - 90.0, 45.0, f"lava31_{kind}_above_off")
+            if fp: off["repeat"] = l31_repeat(fp, 1280.0 / (2.0 * 45.0 * math.tan(math.radians(30.0))))
+            g.set_town_hour(23.0); yield from rwait(3.0)
+            fp = yield from above(lx, ly, fyaw - 90.0, 26.0, f"lava31_{kind}_above_night_off")
+            if fp: off["glow"] = l31_glow(fp, lx, ly, fyaw - 90.0, 2.0 * 26.0 * math.tan(math.radians(30.0)))
+            g.lava_test_cam31(0.0, 0.0, 0.0, 0.0, 0.0, 60.0); g.set_town_hour(12.0)
+            q27_cvar("rd.LavaLook31", 1); yield from rwait(1.0); k_["back"] = yield from l31_settle(True)
+            # ---- from 550 m: she is put there (the chunks' steps go by her), a camera 60 m over her looking back
+            ux, uy = (sx - lx), (sy - ly); un = max(math.hypot(ux, uy), 0.1); hx, hy = lx + ux / un * 550.0, ly + uy / un * 550.0
+            g.wild_put_her(hx, hy); yield from l31_settle(True); d_h = sample(hx, hy)["h"] - sample(lx, ly)["h"]
+            g.lava_test_cam31(hx, hy, 60.0, math.degrees(math.atan2(ly - hy, lx - hx)), -math.degrees(math.atan2(60.0 + d_h, 550.0)), 35.0); yield from rwait(2.5)
+            k_["far"] = {"day": (yield from shot_wait13(f"lava31_{kind}_far")), "outline": l31_outline(lx, ly, 90.0, False)}
+            g.set_town_hour(23.0); yield from rwait(3.0); k_["far"]["night"] = yield from shot_wait13(f"lava31_{kind}_far_night"); g.set_town_hour(12.0)
+            g.lava_test_cam31(0.0, 0.0, 0.0, 0.0, 0.0, 60.0)
+            # ---- the command
+            c_ = str(g.console_go_to_lava31(kind)); yield from rwait(3.0); p_ = G["pawn"].get_actor_location()
+            k_["command"] = {"said": c_, "edge_m": float(str(g.get_lava_edge31(p_.x / 100.0, p_.y / 100.0)).split("|")[0]),
+                             "over_ground_m": round(p_.z / 100.0 - sample(p_.x / 100.0, p_.y / 100.0)["z"] / 100.0, 2)}
+            yield from wait_chunks(40, 50)
+        res["none_named"] = str(g.console_go_to_lava31("lake"))
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        try: g.lava_test_cam31(0.0, 0.0, 0.0, 0.0, 0.0, 60.0)
+        except Exception: pass
+        try: q27_cvar("rd.LavaLook31", 1); g.set_town_hour(hour0)
+        except Exception: pass
+        quiet(False)
+    conds = {"no_error": "error" not in res, "unknown_kind_said": str(res.get("none_named", "")).startswith("no|")}
+    for kind in want:
+        k_ = res["kinds"].get(kind, {}); on, off = k_.get("on", {}), k_.get("off", {}); o_ = on.get("outline", {}); i_ = k_.get("info", {})
+        conds[f"{kind}_found"] = k_.get("find", [""])[0] == "ok"
+        conds[f"{kind}_drawn"] = i_.get("surfaces", 0) > 0 and i_.get("refused", 1) == 0 and o_.get("tris", 0) > 0
+        conds[f"{kind}_outline"] = o_.get("turns", 0) > 20 and o_.get("sharpest_deg", 180) <= 60.0
+        conds[f"{kind}_on_ground"] = o_.get("tris", 0) > 0 and o_.get("lift_min_cm", -1) >= 1.0 and o_.get("lift_max_cm", 999) <= 45.0
+        conds[f"{kind}_nothing_on_it"] = on.get("on_it", {}).get("plants_on", 1) == 0 and on.get("on_it", {}).get("decals_on", 1) == 0
+        gl = on.get("glow", {}); a_, b_ = gl.get("in", {}).get("luma"), gl.get("1.5-4", {}).get("luma")
+        # (a cone's slope moves the picture's metres off the world's: a gully's light and repeat are recorded)
+        if kind != "gully":
+            conds[f"{kind}_glow"] = a_ is not None and b_ is not None and b_ <= 0.45 * a_
+        if kind == "river": conds["river_repeat"] = on.get("repeat") is not None and on["repeat"]["best"] < 0.6
+        conds[f"{kind}_off"] = off.get("info", {}).get("state") == 0 and off.get("info", {}).get("surfaces", 1) == 0
+        if kind != "river": conds[f"{kind}_off_fault"] = off.get("outline", {}).get("sharpest_deg", 0) >= 80.0
+        conds[f"{kind}_back"] = k_.get("back", {}).get("state") == 1 and k_.get("back", {}).get("surfaces", 0) > 0
+        conds[f"{kind}_far"] = k_.get("far", {}).get("outline", {}).get("tris", 0) > 0
+        c_ = k_.get("command", {}); conds[f"{kind}_command"] = str(c_.get("said", "")).startswith(f"ok|{kind}|") and c_.get("edge_m", 0) >= 3.0
+    res["conds"] = conds; res["failed"] = [k for k, v in conds.items() if v is not True]
+    step_result("lava31", not res["failed"], **res)
+
+
+L31_ONLY = next((s.split("=", 1)[1] for s in PLAN if s.startswith("lava31=")), None)
+STEPS["lava31"] = step_lava31
