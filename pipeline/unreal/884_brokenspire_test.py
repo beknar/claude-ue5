@@ -30468,14 +30468,17 @@ def step_float31():
                 for m in q["meshes"]: by[m] = by.get(m, 0) + 1
             r["rest"] = {"n": len(rest), "by_mesh": dict(sorted(by.items(), key=lambda kv: -kv[1])[:14])}
             if city == "Graymourne":
-                D = docks26_lines(); e = D["edge"]; L = clutter26_lines(); over = []
+                D = docks26_lines(); e = D["edge"]; L = clutter26_lines(); over = []; asked = kept = 0
                 for i_ in L["inst"]:
                     if i_["r"] <= 0 or not i_["kind"].startswith("Dk"): continue
+                    # (DkKeep: a way kept clear, a record with nothing drawn; 171 of the 181 "over the water" of a31a were these)
+                    if i_["kind"] == "DkKeep": kept += 1; continue
+                    asked += 1
                     if any(clutter26_segdist(i_["at"], p_["root"], p_["tip"]) - p_["half"] <= i_["r"] for p_ in D["pier"]): continue
                     d_ = (i_["at"].x - e["a"].x) * e["land"].x + (i_["at"].y - e["a"].y) * e["land"].y
                     if d_ - i_["r"] < -25.0: over.append((i_["kind"], i_["piece"], round(d_), round(i_["r"]), round(i_["at"].x), round(i_["at"].y)))
-                r["over_water"] = {"n": len(over), "first": over[:8]}
-                if over: failed.append(f"{city}: over the water")
+                r["over_water"] = {"n": len(over), "asked": asked, "ways_kept_clear": kept, "first": over[:8]}
+                if over or not asked: failed.append(f"{city}: over the water")
             for k, q in enumerate(hung[:3] or [{"c": [round(place('square').x), round(place('square').y), 0]}]):
                 c_ = q["c"]; put(V(c_[0] + 600.0, c_[1] + 350.0, 0), z=0.0); G["pawn"].set_actor_hidden_in_game(True)
                 G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-8, yaw=math.degrees(math.atan2(-350.0, -600.0)))); yield from rwait(1.5)
