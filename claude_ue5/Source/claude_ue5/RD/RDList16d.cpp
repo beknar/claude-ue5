@@ -41,7 +41,13 @@ void ARDDungeonGenerator::SetHidden16(AActor* A, FName Why, bool bHide)
 	if (bHide) A->Tags.AddUnique(Why); else A->Tags.Remove(Why);
 	const bool bWant = A->Tags.Contains(FName(TEXT("RDDist16"))) || A->Tags.Contains(FName(TEXT("RDInt16")));
 	if (bWant && !A->IsHidden()) { A->SetActorHiddenInGame(true); A->Tags.AddUnique(By); }
-	else if (!bWant && A->Tags.Contains(By)) { A->SetActorHiddenInGame(false); A->Tags.Remove(By); }
+	else if (!bWant && A->Tags.Contains(By))
+	{
+		// (the list of 2026-12-24: one gone for the night meanwhile stays gone: shown here it stood with every slot faded to nothing)
+		const ARDTownsfolk* T = Cast<ARDTownsfolk>(A);
+		if (!T || !T->GoneForNight31()) A->SetActorHiddenInGame(false);
+		A->Tags.Remove(By);
+	}
 }
 
 void ARDDungeonGenerator::TickTownLod16(float Dt)
