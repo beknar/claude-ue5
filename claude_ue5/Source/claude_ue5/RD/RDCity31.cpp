@@ -401,16 +401,16 @@ void ARDSection::TickCity31(float Dt, float Now, const FVector& Her)
 FVector ARDSection::GateIn31() const { return TownGate + TownGateOut * -450.f; }
 
 // ================================================================================================ the tests
-TArray<FString> ARDDungeonGenerator::GetCity31Lines() const
+TArray<FString> ARDSection::City31Lines() const
 {
 	TArray<FString> Out;
-	const ARDSection* S = GetSection(FIntPoint::ZeroValue);
-	if (!S || !bTown) return Out;
-	Out.Add(FString::Printf(TEXT("town|%d|%d|%d|%d|%d|%d"), TownPlan, CVarCity31.GetValueOnGameThread(), S->CitySets31Laid.Num(), S->CityLaid31.Num(), S->CityMovers31.Num(), S->NumLights));
+	const ARDSection* S = this; const ARDDungeonGenerator* G = Generator;
+	if (!G) return Out;
+	Out.Add(FString::Printf(TEXT("town|%d|%d|%d|%d|%d|%d"), G->TownPlan, CVarCity31.GetValueOnGameThread(), S->CitySets31Laid.Num(), S->CityLaid31.Num(), S->CityMovers31.Num(), S->NumLights));
 	for (const FString& W : S->CityWhy31) Out.Add(TEXT("short|") + W);
 	for (const ARDSection::FCitySetLaid31& L : S->CitySets31Laid)
 	{
-		const FRDCitySet31* D = CitySets31.IsValidIndex(L.Spec) ? &CitySets31[L.Spec] : nullptr;
+		const FRDCitySet31* D = G->CitySets31.IsValidIndex(L.Spec) ? &G->CitySets31[L.Spec] : nullptr;
 		Out.Add(FString::Printf(TEXT("set|%s|%s|%.0f|%.0f|%.0f|%.0f|%.0f|%.0f|%.2f|%s"), D ? *D->Id.ToString() : TEXT("?"), *L.Piece.ToString(), L.At.X, L.At.Y, L.At.Z + S->TownLiftAt(FVector2D(L.At)), L.Yaw,
 			D ? D->Size.X : 0.0, D ? D->Size.Y : 0.0, L.Scale.Y, D ? *D->Where.ToString() : TEXT("?")));
 	}
@@ -423,21 +423,32 @@ TArray<FString> ARDDungeonGenerator::GetCity31Lines() const
 		Out.Add(FString::Printf(TEXT("bld|%d|%s|%d|%d|%d|%d|%d|%d|%d|%d|%d|%s"), I, *RDTownKindName(B.Kind), B.Min.X, B.Min.Y, B.Max.X, B.Max.Y, B.DoorTile.X, B.DoorTile.Y, B.DoorSide, B.State, B.Storeys, *S->TownPiece(B, TEXT("Wall")).ToString()));
 	}
 	for (const ARDSection::FTownPost& P : S->TownPosts) Out.Add(FString::Printf(TEXT("post|%d|%.0f|%.0f|%d"), (int32)P.Role, P.At.X, P.At.Y, P.Bld));
-	for (const ARDSection::FMover& C : S->Containers) Out.Add(FString::Printf(TEXT("cont|%s|%.0f|%.0f|%.0f"), *C.Kind.ToString(), C.Center.X, C.Center.Y, C.Center.Z));
+	for (const ARDSection::FMover& C : S->Containers) Out.Add(FString::Printf(TEXT("cont|%s|%.0f|%.0f|%.0f"), *FString(C.Kind), C.Center.X, C.Center.Y, C.Center.Z));
 	return Out;
+}
+
+TArray<FString> ARDSection::CityMoverLines31() const
+{
+	TArray<FString> Out;
+	for (const FCityMover31& M : CityMovers31)
+	{
+		if (const UNiagaraComponent* Nc = M.Fx.Get()) { Out.Add(FString::Printf(TEXT("%d|fx|%.0f|%.0f|%.0f|%d|0|0|%s"), M.Set, M.Base.GetLocation().X, M.Base.GetLocation().Y, M.Base.GetLocation().Z, Nc->IsActive() ? 1 : 0, *GetNameSafe(Nc->GetAsset()))); continue; }
+		const USceneComponent* C = M.Pivot.Get();
+		if (!C) { Out.Add(FString::Printf(TEXT("%d|gone"), M.Set)); continue; }
+		const FRotator R = C->GetComponentRotation(); const FVector L = C->GetComponentLocation();
+		Out.Add(FString::Printf(TEXT("%d|%s|%.1f|%.1f|%.1f|%.1f|%.1f|%.1f|%d"), M.Set, *M.Motion.ToString(), L.X, L.Y, L.Z, R.Roll, R.Pitch, R.Yaw, C->IsVisible() ? 1 : 0));
+	}
+	return Out;
+}
+
+TArray<FString> ARDDungeonGenerator::GetCity31Lines() const
+{
+	const ARDSection* S = bTown ? GetSection(FIntPoint::ZeroValue) : nullptr;
+	return S ? S->City31Lines() : TArray<FString>();
 }
 
 TArray<FString> ARDDungeonGenerator::GetCityMovers31() const
 {
-	TArray<FString> Out;
-	if (const ARDSection* S = GetSection(FIntPoint::ZeroValue))
-		for (const ARDSection::FCityMover31& M : S->CityMovers31)
-		{
-			if (const UNiagaraComponent* Nc = M.Fx.Get()) { Out.Add(FString::Printf(TEXT("%d|fx|%.0f|%.0f|%.0f|%d|0|0|%s"), M.Set, M.Base.GetLocation().X, M.Base.GetLocation().Y, M.Base.GetLocation().Z, Nc->IsActive() ? 1 : 0, *GetNameSafe(Nc->GetAsset()))); continue; }
-			const USceneComponent* C = M.Pivot.Get();
-			if (!C) { Out.Add(FString::Printf(TEXT("%d|gone"), M.Set)); continue; }
-			const FRotator R = C->GetComponentRotation(); const FVector L = C->GetComponentLocation();
-			Out.Add(FString::Printf(TEXT("%d|%s|%.1f|%.1f|%.1f|%.1f|%.1f|%.1f|%d"), M.Set, *M.Motion.ToString(), L.X, L.Y, L.Z, R.Roll, R.Pitch, R.Yaw, C->IsVisible() ? 1 : 0));
-		}
-	return Out;
+	const ARDSection* S = GetSection(FIntPoint::ZeroValue);
+	return S ? S->CityMoverLines31() : TArray<FString>();
 }

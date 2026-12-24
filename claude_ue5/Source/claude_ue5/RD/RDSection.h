@@ -1728,6 +1728,11 @@ private:
 	void CityRoof31(int32 BI, float Top);
 	void TickCity31(float Dt, float Now, const FVector& Her);
 	FVector GateIn31() const;
+public:
+	/** (for the generator's GetCity31Lines / GetCityMovers31: this section's own part) */
+	TArray<FString> City31Lines() const;
+	TArray<FString> CityMoverLines31() const;
+private:
 	/** the square's middle and axes, kept by the plan for PlanStalls17 */
 	FVector Stall17Mid = FVector::ZeroVector, Stall17Ua = FVector::ForwardVector, Stall17Va = FVector::RightVector;
 	USceneComponent* AddPivot(USceneComponent* Parent, const FTransform& Rel);
