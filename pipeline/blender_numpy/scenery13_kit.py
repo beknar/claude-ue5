@@ -52,6 +52,7 @@ ONLY = set(argv[1:])
 os.makedirs(OUT, exist_ok=True)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import wild_trees as WT
+from face_out import face_out
 WT.OUT = OUT
 tube, card, cluster, noise = WT.tube, WT.card, WT.cluster, WT.noise
 REC = {}
@@ -129,6 +130,7 @@ def floor(bm):
 def finish(me, ob, bm, slots, masked=(), translucent=(), flat=False, params=None):
     """the mesh written as an FBX (flat: every face flat-shaded, a dry wall's stones), its record"""
     bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=0.0005)
+    face_out(bm, {i for i, s in enumerate(slots) if s in set(masked) | set(translucent)})
     bm.to_mesh(me); bm.free()
     for s in slots:
         m = bpy.data.materials.get(s) or bpy.data.materials.new(s); me.materials.append(m)

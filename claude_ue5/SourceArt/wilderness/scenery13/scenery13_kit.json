@@ -12,7 +12,8 @@
    "SkepAWood"
   ],
   "masked": [],
-  "translucent": []
+  "translucent": [],
+  "params": {}
  },
  "SM_N13_Skep_B": {
   "fbx": "E:\\code\\claude-ue5\\claude_ue5\\SourceArt\\wilderness\\scenery13\\SM_N13_Skep_B.fbx",
@@ -27,7 +28,8 @@
    "SkepBWood"
   ],
   "masked": [],
-  "translucent": []
+  "translucent": [],
+  "params": {}
  },
  "SM_N13_Nest": {
   "fbx": "E:\\code\\claude-ue5\\claude_ue5\\SourceArt\\wilderness\\scenery13\\SM_N13_Nest.fbx",
@@ -42,7 +44,8 @@
    "NestEggs"
   ],
   "masked": [],
-  "translucent": []
+  "translucent": [],
+  "params": {}
  },
  "SM_N13_Heron_A": {
   "fbx": "E:\\code\\claude-ue5\\claude_ue5\\SourceArt\\wilderness\\scenery13\\SM_N13_Heron_A.fbx",
@@ -59,7 +62,8 @@
    "HeronADark"
   ],
   "masked": [],
-  "translucent": []
+  "translucent": [],
+  "params": {}
  },
  "SM_N13_Heron_B": {
   "fbx": "E:\\code\\claude-ue5\\claude_ue5\\SourceArt\\wilderness\\scenery13\\SM_N13_Heron_B.fbx",
@@ -76,7 +80,8 @@
    "HeronBDark"
   ],
   "masked": [],
-  "translucent": []
+  "translucent": [],
+  "params": {}
  },
  "SM_N13_BurrowMouth": {
   "fbx": "E:\\code\\claude-ue5\\claude_ue5\\SourceArt\\wilderness\\scenery13\\SM_N13_BurrowMouth.fbx",
@@ -91,7 +96,8 @@
    "BurrowHole"
   ],
   "masked": [],
-  "translucent": []
+  "translucent": [],
+  "params": {}
  },
  "SM_N13_Milestone": {
   "fbx": "E:\\code\\claude-ue5\\claude_ue5\\SourceArt\\wilderness\\scenery13\\SM_N13_Milestone.fbx",
@@ -106,7 +112,8 @@
    "MilestoneFace"
   ],
   "masked": [],
-  "translucent": []
+  "translucent": [],
+  "params": {}
  },
  "SM_N13_Noose": {
   "fbx": "E:\\code\\claude-ue5\\claude_ue5\\SourceArt\\wilderness\\scenery13\\SM_N13_Noose.fbx",
@@ -120,7 +127,8 @@
    "NooseRope"
   ],
   "masked": [],
-  "translucent": []
+  "translucent": [],
+  "params": {}
  },
  "SM_N13_AppleTree_A": {
   "fbx": "E:\\code\\claude-ue5\\claude_ue5\\SourceArt\\wilderness\\scenery13\\SM_N13_AppleTree_A.fbx",
@@ -137,7 +145,8 @@
   "masked": [
    "AppleTreeLeaves"
   ],
-  "translucent": []
+  "translucent": [],
+  "params": {}
  },
  "SM_N13_AppleTree_B": {
   "fbx": "E:\\code\\claude-ue5\\claude_ue5\\SourceArt\\wilderness\\scenery13\\SM_N13_AppleTree_B.fbx",
@@ -154,7 +163,8 @@
   "masked": [
    "AppleTreeLeaves"
   ],
-  "translucent": []
+  "translucent": [],
+  "params": {}
  },
  "SM_N13_PlumTree_A": {
   "fbx": "E:\\code\\claude-ue5\\claude_ue5\\SourceArt\\wilderness\\scenery13\\SM_N13_PlumTree_A.fbx",
@@ -171,7 +181,8 @@
   "masked": [
    "PlumTreeLeaves"
   ],
-  "translucent": []
+  "translucent": [],
+  "params": {}
  },
  "SM_N13_PlumTree_B": {
   "fbx": "E:\\code\\claude-ue5\\claude_ue5\\SourceArt\\wilderness\\scenery13\\SM_N13_PlumTree_B.fbx",
@@ -188,7 +199,8 @@
   "masked": [
    "PlumTreeLeaves"
   ],
-  "translucent": []
+  "translucent": [],
+  "params": {}
  },
  "SM_N13_Drystone_A": {
   "fbx": "E:\\code\\claude-ue5\\claude_ue5\\SourceArt\\wilderness\\scenery13\\SM_N13_Drystone_A.fbx",
@@ -202,7 +214,8 @@
    "DrystoneAStone"
   ],
   "masked": [],
-  "translucent": []
+  "translucent": [],
+  "params": {}
  },
  "SM_N13_Drystone_B": {
   "fbx": "E:\\code\\claude-ue5\\claude_ue5\\SourceArt\\wilderness\\scenery13\\SM_N13_Drystone_B.fbx",
@@ -216,7 +229,8 @@
    "DrystoneBStone"
   ],
   "masked": [],
-  "translucent": []
+  "translucent": [],
+  "params": {}
  },
  "SM_N13_StormCell": {
   "fbx": "E:\\code\\claude-ue5\\claude_ue5\\SourceArt\\wilderness\\scenery13\\SM_N13_StormCell.fbx",
@@ -234,7 +248,8 @@
   "masked": [],
   "translucent": [
    "StormRain"
-  ]
+  ],
+  "params": {}
  },
  "SM_N13_Baobab_A": {
   "fbx": "E:\\code\\claude-ue5\\claude_ue5\\SourceArt\\wilderness\\scenery13\\SM_N13_Baobab_A.fbx",
@@ -251,7 +266,8 @@
   "masked": [
    "BaobabALeaves"
   ],
-  "translucent": []
+  "translucent": [],
+  "params": {}
  },
  "SM_N13_Baobab_B": {
   "fbx": "E:\\code\\claude-ue5\\claude_ue5\\SourceArt\\wilderness\\scenery13\\SM_N13_Baobab_B.fbx",
@@ -268,7 +284,8 @@
   "masked": [
    "BaobabBLeaves"
   ],
-  "translucent": []
+  "translucent": [],
+  "params": {}
  },
  "SM_N13_Termite_A": {
   "fbx": "E:\\code\\claude-ue5\\claude_ue5\\SourceArt\\wilderness\\scenery13\\SM_N13_Termite_A.fbx",
@@ -282,7 +299,8 @@
    "TermiteAEarth"
   ],
   "masked": [],
-  "translucent": []
+  "translucent": [],
+  "params": {}
  },
  "SM_N13_Termite_B": {
   "fbx": "E:\\code\\claude-ue5\\claude_ue5\\SourceArt\\wilderness\\scenery13\\SM_N13_Termite_B.fbx",
@@ -296,7 +314,8 @@
    "TermiteBEarth"
   ],
   "masked": [],
-  "translucent": []
+  "translucent": [],
+  "params": {}
  },
  "SM_N13_Yurt_A": {
   "fbx": "E:\\code\\claude-ue5\\claude_ue5\\SourceArt\\wilderness\\scenery13\\SM_N13_Yurt_A.fbx",
@@ -312,7 +331,8 @@
    "YurtADoor"
   ],
   "masked": [],
-  "translucent": []
+  "translucent": [],
+  "params": {}
  },
  "SM_N13_Yurt_B": {
   "fbx": "E:\\code\\claude-ue5\\claude_ue5\\SourceArt\\wilderness\\scenery13\\SM_N13_Yurt_B.fbx",
@@ -328,7 +348,8 @@
    "YurtBDoor"
   ],
   "masked": [],
-  "translucent": []
+  "translucent": [],
+  "params": {}
  },
  "SM_N13_Balbal_A": {
   "fbx": "E:\\code\\claude-ue5\\claude_ue5\\SourceArt\\wilderness\\scenery13\\SM_N13_Balbal_A.fbx",
@@ -343,7 +364,8 @@
    "BalbalAFace"
   ],
   "masked": [],
-  "translucent": []
+  "translucent": [],
+  "params": {}
  },
  "SM_N13_Balbal_B": {
   "fbx": "E:\\code\\claude-ue5\\claude_ue5\\SourceArt\\wilderness\\scenery13\\SM_N13_Balbal_B.fbx",
@@ -358,7 +380,8 @@
    "BalbalBFace"
   ],
   "masked": [],
-  "translucent": []
+  "translucent": [],
+  "params": {}
  },
  "SM_N13_PrayerCairn": {
   "fbx": "E:\\code\\claude-ue5\\claude_ue5\\SourceArt\\wilderness\\scenery13\\SM_N13_PrayerCairn.fbx",
@@ -376,7 +399,8 @@
   "masked": [
    "PrayerCairnFlags"
   ],
-  "translucent": []
+  "translucent": [],
+  "params": {}
  },
  "SM_N13_HotSpring": {
   "fbx": "E:\\code\\claude-ue5\\claude_ue5\\SourceArt\\wilderness\\scenery13\\SM_N13_HotSpring.fbx",
@@ -393,7 +417,8 @@
   "masked": [],
   "translucent": [
    "HotSpringWater"
-  ]
+  ],
+  "params": {}
  },
  "SM_N13_SaltPan": {
   "fbx": "E:\\code\\claude-ue5\\claude_ue5\\SourceArt\\wilderness\\scenery13\\SM_N13_SaltPan.fbx",
@@ -409,7 +434,8 @@
   "masked": [
    "SaltPanCrust"
   ],
-  "translucent": []
+  "translucent": [],
+  "params": {}
  },
  "SM_N13_Petroglyph_A": {
   "fbx": "E:\\code\\claude-ue5\\claude_ue5\\SourceArt\\wilderness\\scenery13\\SM_N13_Petroglyph_A.fbx",
@@ -426,7 +452,8 @@
   "masked": [
    "PetroglyphAFace"
   ],
-  "translucent": []
+  "translucent": [],
+  "params": {}
  },
  "SM_N13_Petroglyph_B": {
   "fbx": "E:\\code\\claude-ue5\\claude_ue5\\SourceArt\\wilderness\\scenery13\\SM_N13_Petroglyph_B.fbx",
@@ -443,7 +470,8 @@
   "masked": [
    "PetroglyphBFace"
   ],
-  "translucent": []
+  "translucent": [],
+  "params": {}
  },
  "SM_N13_FusedGlass": {
   "fbx": "E:\\code\\claude-ue5\\claude_ue5\\SourceArt\\wilderness\\scenery13\\SM_N13_FusedGlass.fbx",
@@ -457,7 +485,8 @@
    "FusedGlassGlass"
   ],
   "masked": [],
-  "translucent": []
+  "translucent": [],
+  "params": {}
  },
  "SM_N13_SmokePlume": {
   "fbx": "E:\\code\\claude-ue5\\claude_ue5\\SourceArt\\wilderness\\scenery13\\SM_N13_SmokePlume.fbx",
@@ -473,7 +502,8 @@
   "masked": [],
   "translucent": [
    "SmokePlumeSmoke"
-  ]
+  ],
+  "params": {}
  },
  "SM_N13_Fireweed": {
   "fbx": "E:\\code\\claude-ue5\\claude_ue5\\SourceArt\\wilderness\\scenery13\\SM_N13_Fireweed.fbx",
@@ -489,7 +519,8 @@
   "masked": [
    "FireweedSpike"
   ],
-  "translucent": []
+  "translucent": [],
+  "params": {}
  },
  "SM_N13_Granary": {
   "fbx": "E:\\code\\claude-ue5\\claude_ue5\\SourceArt\\wilderness\\scenery13\\SM_N13_Granary.fbx",
@@ -505,7 +536,8 @@
    "GranaryThatch"
   ],
   "masked": [],
-  "translucent": []
+  "translucent": [],
+  "params": {}
  },
  "SM_N13_Flume": {
   "fbx": "E:\\code\\claude-ue5\\claude_ue5\\SourceArt\\wilderness\\scenery13\\SM_N13_Flume.fbx",
@@ -520,7 +552,8 @@
    "FlumeTrestle"
   ],
   "masked": [],
-  "translucent": []
+  "translucent": [],
+  "params": {}
  },
  "SM_N13_SeidStone": {
   "fbx": "E:\\code\\claude-ue5\\claude_ue5\\SourceArt\\wilderness\\scenery13\\SM_N13_SeidStone.fbx",
@@ -534,7 +567,8 @@
    "SeidStoneRock"
   ],
   "masked": [],
-  "translucent": []
+  "translucent": [],
+  "params": {}
  },
  "SM_N13_Lavvu_A": {
   "fbx": "E:\\code\\claude-ue5\\claude_ue5\\SourceArt\\wilderness\\scenery13\\SM_N13_Lavvu_A.fbx",
@@ -550,7 +584,8 @@
    "LavvuADoor"
   ],
   "masked": [],
-  "translucent": []
+  "translucent": [],
+  "params": {}
  },
  "SM_N13_Lavvu_B": {
   "fbx": "E:\\code\\claude-ue5\\claude_ue5\\SourceArt\\wilderness\\scenery13\\SM_N13_Lavvu_B.fbx",
@@ -566,7 +601,8 @@
    "LavvuBDoor"
   ],
   "masked": [],
-  "translucent": []
+  "translucent": [],
+  "params": {}
  },
  "SM_N13_BeaverLodge": {
   "fbx": "E:\\code\\claude-ue5\\claude_ue5\\SourceArt\\wilderness\\scenery13\\SM_N13_BeaverLodge.fbx",
@@ -581,7 +617,8 @@
    "BeaverLodgeSticks"
   ],
   "masked": [],
-  "translucent": []
+  "translucent": [],
+  "params": {}
  },
  "SM_N13_BeaverDam": {
   "fbx": "E:\\code\\claude-ue5\\claude_ue5\\SourceArt\\wilderness\\scenery13\\SM_N13_BeaverDam.fbx",
@@ -596,7 +633,8 @@
    "BeaverLodgeSticks"
   ],
   "masked": [],
-  "translucent": []
+  "translucent": [],
+  "params": {}
  },
  "SM_N13_FurStretcher": {
   "fbx": "E:\\code\\claude-ue5\\claude_ue5\\SourceArt\\wilderness\\scenery13\\SM_N13_FurStretcher.fbx",
@@ -613,7 +651,8 @@
   "masked": [
    "FurStretcherPelt"
   ],
-  "translucent": []
+  "translucent": [],
+  "params": {}
  },
  "SM_N13_StiltCache": {
   "fbx": "E:\\code\\claude-ue5\\claude_ue5\\SourceArt\\wilderness\\scenery13\\SM_N13_StiltCache.fbx",
@@ -628,7 +667,8 @@
    "StiltCacheRoof"
   ],
   "masked": [],
-  "translucent": []
+  "translucent": [],
+  "params": {}
  },
  "SM_N13_CharcoalMound": {
   "fbx": "E:\\code\\claude-ue5\\claude_ue5\\SourceArt\\wilderness\\scenery13\\SM_N13_CharcoalMound.fbx",
@@ -643,7 +683,8 @@
    "CharcoalMoundVent"
   ],
   "masked": [],
-  "translucent": []
+  "translucent": [],
+  "params": {}
  },
  "SM_N13_FungusLog": {
   "fbx": "E:\\code\\claude-ue5\\claude_ue5\\SourceArt\\wilderness\\scenery13\\SM_N13_FungusLog.fbx",
@@ -658,7 +699,8 @@
    "FungusLogShelf"
   ],
   "masked": [],
-  "translucent": []
+  "translucent": [],
+  "params": {}
  },
  "SM_N13_CarvedFace": {
   "fbx": "E:\\code\\claude-ue5\\claude_ue5\\SourceArt\\wilderness\\scenery13\\SM_N13_CarvedFace.fbx",
@@ -675,7 +717,8 @@
   "masked": [
    "CarvedFaceFace"
   ],
-  "translucent": []
+  "translucent": [],
+  "params": {}
  },
  "SM_N13_ResinPine_A": {
   "fbx": "E:\\code\\claude-ue5\\claude_ue5\\SourceArt\\wilderness\\scenery13\\SM_N13_ResinPine_A.fbx",
@@ -695,7 +738,8 @@
    "ResinPineANeedles",
    "ResinPineAScar"
   ],
-  "translucent": []
+  "translucent": [],
+  "params": {}
  },
  "SM_N13_ResinPine_B": {
   "fbx": "E:\\code\\claude-ue5\\claude_ue5\\SourceArt\\wilderness\\scenery13\\SM_N13_ResinPine_B.fbx",
@@ -715,7 +759,8 @@
    "ResinPineBNeedles",
    "ResinPineBScar"
   ],
-  "translucent": []
+  "translucent": [],
+  "params": {}
  },
  "SM_N13_GoldCard": {
   "fbx": "E:\\code\\claude-ue5\\claude_ue5\\SourceArt\\wilderness\\scenery13\\SM_N13_GoldCard.fbx",
@@ -733,7 +778,8 @@
    "GoldLeaves",
    "GoldNeedles"
   ],
-  "translucent": []
+  "translucent": [],
+  "params": {}
  },
  "SM_N13_TurfStack_A": {
   "fbx": "E:\\code\\claude-ue5\\claude_ue5\\SourceArt\\wilderness\\scenery13\\SM_N13_TurfStack_A.fbx",
@@ -747,7 +793,8 @@
    "TurfStackAPeat"
   ],
   "masked": [],
-  "translucent": []
+  "translucent": [],
+  "params": {}
  },
  "SM_N13_TurfStack_B": {
   "fbx": "E:\\code\\claude-ue5\\claude_ue5\\SourceArt\\wilderness\\scenery13\\SM_N13_TurfStack_B.fbx",
@@ -761,7 +808,8 @@
    "TurfStackBPeat"
   ],
   "masked": [],
-  "translucent": []
+  "translucent": [],
+  "params": {}
  },
  "SM_N13_RopeBridge": {
   "fbx": "E:\\code\\claude-ue5\\claude_ue5\\SourceArt\\wilderness\\scenery13\\SM_N13_RopeBridge.fbx",
@@ -777,7 +825,8 @@
    "RopeBridgeRope"
   ],
   "masked": [],
-  "translucent": []
+  "translucent": [],
+  "params": {}
  },
  "SM_N13_Serac_A": {
   "fbx": "E:\\code\\claude-ue5\\claude_ue5\\SourceArt\\wilderness\\scenery13\\SM_N13_Serac_A.fbx",
@@ -791,7 +840,8 @@
    "SeracAIce"
   ],
   "masked": [],
-  "translucent": []
+  "translucent": [],
+  "params": {}
  },
  "SM_N13_Serac_B": {
   "fbx": "E:\\code\\claude-ue5\\claude_ue5\\SourceArt\\wilderness\\scenery13\\SM_N13_Serac_B.fbx",
@@ -805,7 +855,8 @@
    "SeracBIce"
   ],
   "masked": [],
-  "translucent": []
+  "translucent": [],
+  "params": {}
  },
  "SM_N13_IceArch": {
   "fbx": "E:\\code\\claude-ue5\\claude_ue5\\SourceArt\\wilderness\\scenery13\\SM_N13_IceArch.fbx",
@@ -820,7 +871,8 @@
    "IceArchDark"
   ],
   "masked": [],
-  "translucent": []
+  "translucent": [],
+  "params": {}
  },
  "SM_N13_FrozenTent": {
   "fbx": "E:\\code\\claude-ue5\\claude_ue5\\SourceArt\\wilderness\\scenery13\\SM_N13_FrozenTent.fbx",
@@ -835,7 +887,8 @@
    "FrozenTentSnow"
   ],
   "masked": [],
-  "translucent": []
+  "translucent": [],
+  "params": {}
  },
  "SM_N13_IceBlock": {
   "fbx": "E:\\code\\claude-ue5\\claude_ue5\\SourceArt\\wilderness\\scenery13\\SM_N13_IceBlock.fbx",
@@ -851,7 +904,8 @@
   "masked": [],
   "translucent": [
    "IceBlockIce"
-  ]
+  ],
+  "params": {}
  },
  "SM_N13_NaturalArch": {
   "fbx": "E:\\code\\claude-ue5\\claude_ue5\\SourceArt\\wilderness\\scenery13\\SM_N13_NaturalArch.fbx",
@@ -865,7 +919,8 @@
    "NaturalArchStone"
   ],
   "masked": [],
-  "translucent": []
+  "translucent": [],
+  "params": {}
  },
  "SM_N13_Hoodoo_A": {
   "fbx": "E:\\code\\claude-ue5\\claude_ue5\\SourceArt\\wilderness\\scenery13\\SM_N13_Hoodoo_A.fbx",
@@ -880,7 +935,8 @@
    "HoodooACap"
   ],
   "masked": [],
-  "translucent": []
+  "translucent": [],
+  "params": {}
  },
  "SM_N13_Hoodoo_B": {
   "fbx": "E:\\code\\claude-ue5\\claude_ue5\\SourceArt\\wilderness\\scenery13\\SM_N13_Hoodoo_B.fbx",
@@ -895,7 +951,8 @@
    "HoodooBCap"
   ],
   "masked": [],
-  "translucent": []
+  "translucent": [],
+  "params": {}
  },
  "SM_N13_CliffDwelling": {
   "fbx": "E:\\code\\claude-ue5\\claude_ue5\\SourceArt\\wilderness\\scenery13\\SM_N13_CliffDwelling.fbx",
@@ -912,7 +969,8 @@
    "CliffDwellingBeam"
   ],
   "masked": [],
-  "translucent": []
+  "translucent": [],
+  "params": {}
  },
  "SM_N13_SunDagger": {
   "fbx": "E:\\code\\claude-ue5\\claude_ue5\\SourceArt\\wilderness\\scenery13\\SM_N13_SunDagger.fbx",
@@ -927,7 +985,8 @@
    "SunDaggerSlab"
   ],
   "masked": [],
-  "translucent": []
+  "translucent": [],
+  "params": {}
  },
  "SM_N13_LogJam": {
   "fbx": "E:\\code\\claude-ue5\\claude_ue5\\SourceArt\\wilderness\\scenery13\\SM_N13_LogJam.fbx",
@@ -942,7 +1001,8 @@
    "LogJamRoots"
   ],
   "masked": [],
-  "translucent": []
+  "translucent": [],
+  "params": {}
  },
  "SM_N13_SandRock_A": {
   "fbx": "E:\\code\\claude-ue5\\claude_ue5\\SourceArt\\wilderness\\scenery13\\SM_N13_SandRock_A.fbx",
@@ -956,7 +1016,8 @@
    "SandRockAStone"
   ],
   "masked": [],
-  "translucent": []
+  "translucent": [],
+  "params": {}
  },
  "SM_N13_SandRock_B": {
   "fbx": "E:\\code\\claude-ue5\\claude_ue5\\SourceArt\\wilderness\\scenery13\\SM_N13_SandRock_B.fbx",
@@ -970,7 +1031,8 @@
    "SandRockBStone"
   ],
   "masked": [],
-  "translucent": []
+  "translucent": [],
+  "params": {}
  },
  "SM_N13_SandRock_C": {
   "fbx": "E:\\code\\claude-ue5\\claude_ue5\\SourceArt\\wilderness\\scenery13\\SM_N13_SandRock_C.fbx",
@@ -984,7 +1046,8 @@
    "SandRockCStone"
   ],
   "masked": [],
-  "translucent": []
+  "translucent": [],
+  "params": {}
  },
  "SM_N13_Pueblo": {
   "fbx": "E:\\code\\claude-ue5\\claude_ue5\\SourceArt\\wilderness\\scenery13\\SM_N13_Pueblo.fbx",
@@ -1000,7 +1063,8 @@
    "PuebloBeam"
   ],
   "masked": [],
-  "translucent": []
+  "translucent": [],
+  "params": {}
  },
  "SM_N13_Basalt_A": {
   "fbx": "E:\\code\\claude-ue5\\claude_ue5\\SourceArt\\wilderness\\scenery13\\SM_N13_Basalt_A.fbx",
@@ -1014,7 +1078,8 @@
    "BasaltAStone"
   ],
   "masked": [],
-  "translucent": []
+  "translucent": [],
+  "params": {}
  },
  "SM_N13_Basalt_B": {
   "fbx": "E:\\code\\claude-ue5\\claude_ue5\\SourceArt\\wilderness\\scenery13\\SM_N13_Basalt_B.fbx",
@@ -1028,7 +1093,8 @@
    "BasaltBStone"
   ],
   "masked": [],
-  "translucent": []
+  "translucent": [],
+  "params": {}
  },
  "SM_N13_Obsidian": {
   "fbx": "E:\\code\\claude-ue5\\claude_ue5\\SourceArt\\wilderness\\scenery13\\SM_N13_Obsidian.fbx",
@@ -1042,7 +1108,8 @@
    "ObsidianGlass"
   ],
   "masked": [],
-  "translucent": []
+  "translucent": [],
+  "params": {}
  },
  "SM_N13_Fumarole": {
   "fbx": "E:\\code\\claude-ue5\\claude_ue5\\SourceArt\\wilderness\\scenery13\\SM_N13_Fumarole.fbx",
@@ -1058,7 +1125,8 @@
    "FumaroleVent"
   ],
   "masked": [],
-  "translucent": []
+  "translucent": [],
+  "params": {}
  },
  "SM_N13_Bomb_A": {
   "fbx": "E:\\code\\claude-ue5\\claude_ue5\\SourceArt\\wilderness\\scenery13\\SM_N13_Bomb_A.fbx",
@@ -1072,7 +1140,8 @@
    "BombACrust"
   ],
   "masked": [],
-  "translucent": []
+  "translucent": [],
+  "params": {}
  },
  "SM_N13_Bomb_B": {
   "fbx": "E:\\code\\claude-ue5\\claude_ue5\\SourceArt\\wilderness\\scenery13\\SM_N13_Bomb_B.fbx",
@@ -1086,7 +1155,8 @@
    "BombBCrust"
   ],
   "masked": [],
-  "translucent": []
+  "translucent": [],
+  "params": {}
  },
  "SM_N13_SodHut": {
   "fbx": "E:\\code\\claude-ue5\\claude_ue5\\SourceArt\\wilderness\\scenery13\\SM_N13_SodHut.fbx",
@@ -1103,7 +1173,8 @@
    "SodHutDoor"
   ],
   "masked": [],
-  "translucent": []
+  "translucent": [],
+  "params": {}
  },
  "SM_N13_GeyserCone": {
   "fbx": "E:\\code\\claude-ue5\\claude_ue5\\SourceArt\\wilderness\\scenery13\\SM_N13_GeyserCone.fbx",
@@ -1118,7 +1189,8 @@
    "GeyserConeVent"
   ],
   "masked": [],
-  "translucent": []
+  "translucent": [],
+  "params": {}
  },
  "SM_N13_ChurchSpire": {
   "fbx": "E:\\code\\claude-ue5\\claude_ue5\\SourceArt\\wilderness\\scenery13\\SM_N13_ChurchSpire.fbx",
@@ -1134,7 +1206,8 @@
    "ChurchSpireDark"
   ],
   "masked": [],
-  "translucent": []
+  "translucent": [],
+  "params": {}
  },
  "SM_N13_LavaTube": {
   "fbx": "E:\\code\\claude-ue5\\claude_ue5\\SourceArt\\wilderness\\scenery13\\SM_N13_LavaTube.fbx",
@@ -1149,7 +1222,8 @@
    "LavaTubeDark"
   ],
   "masked": [],
-  "translucent": []
+  "translucent": [],
+  "params": {}
  },
  "SM_N13_Inuksuk": {
   "fbx": "E:\\code\\claude-ue5\\claude_ue5\\SourceArt\\wilderness\\scenery13\\SM_N13_Inuksuk.fbx",
@@ -1163,7 +1237,8 @@
    "InuksukStone"
   ],
   "masked": [],
-  "translucent": []
+  "translucent": [],
+  "params": {}
  },
  "SM_N13_MammothTusks": {
   "fbx": "E:\\code\\claude-ue5\\claude_ue5\\SourceArt\\wilderness\\scenery13\\SM_N13_MammothTusks.fbx",
@@ -1178,7 +1253,8 @@
    "MammothTusksSkull"
   ],
   "masked": [],
-  "translucent": []
+  "translucent": [],
+  "params": {}
  },
  "SM_N13_ExpeditionHut": {
   "fbx": "E:\\code\\claude-ue5\\claude_ue5\\SourceArt\\wilderness\\scenery13\\SM_N13_ExpeditionHut.fbx",
@@ -1195,7 +1271,8 @@
    "ExpeditionHutDoor"
   ],
   "masked": [],
-  "translucent": []
+  "translucent": [],
+  "params": {}
  },
  "SM_N13_Igloo": {
   "fbx": "E:\\code\\claude-ue5\\claude_ue5\\SourceArt\\wilderness\\scenery13\\SM_N13_Igloo.fbx",
@@ -1210,7 +1287,8 @@
    "IglooDark"
   ],
   "masked": [],
-  "translucent": []
+  "translucent": [],
+  "params": {}
  },
  "SM_N13_Sledge": {
   "fbx": "E:\\code\\claude-ue5\\claude_ue5\\SourceArt\\wilderness\\scenery13\\SM_N13_Sledge.fbx",
@@ -1240,7 +1318,8 @@
    "AntlerPileBone"
   ],
   "masked": [],
-  "translucent": []
+  "translucent": [],
+  "params": {}
  },
  "SM_N13_Aurora": {
   "fbx": "E:\\code\\claude-ue5\\claude_ue5\\SourceArt\\wilderness\\scenery13\\SM_N13_Aurora.fbx",

@@ -30347,3 +30347,145 @@ def step_stutter29():
         quiet(False)
     step_result("stutter29", ok and "error" not in res, failed=failed, **res)
 STEPS.update({"stutter29": step_stutter29})
+
+# ================================================================================================ the list of 2026-12-24, PR 2 (RD/RDList31a.cpp)
+def night31_rows():
+    K = ("name", "role", "title", "worker", "homeless", "away", "fade25", "hidden", "fade", "slots", "collides", "x", "y", "z", "cm", "bld", "mesh")
+    out = []
+    for l in G["gen"].get_night31_lines():
+        r = dict(zip(K, str(l).split("|")[1:]))
+        for k in ("worker", "homeless", "away", "fade25", "hidden", "slots", "collides", "bld"): r[k] = int(r[k])
+        for k in ("fade", "x", "y", "z", "cm"): r[k] = float(r[k])
+        out.append(r)
+    return out
+
+
+def step_night31():
+    """the list of 2026-12-24, PR 2: "in ashenreach at 2am, there are some beggars that are invisible, even in the light" (rd.NightGone31):
+    Ashenreach, noon to 02:00 with her over 110 m from the square (the distance rule hides the square's homeless, they fade out and go for the
+    night while hidden), then beside where each went at 02:00: with the switch 0 (the fault shown: gone for the night, drawn, every slot
+    faded to nothing) and 1 (stays hidden); at 02:00 with 1 every person near her read: none drawn with a slot faded over 3 s, none hidden
+    but colliding within 60 m; every other body with a faded slot too; the morning: all of them back, whole"""
+    g = G["gen"]; res = {}; failed = []; quiet(True); h_was = g.get_town_hour()
+    def cv(n, v): unreal.SystemLibrary.execute_console_command(G["w"], f"{n} {v}")
+    try:
+        st = str(g.get_wild_town_state()).split("|")
+        if not (len(st) > 3 and st[1] == "Ashenreach" and st[3] == "1"): yield from to_town("Ashenreach")
+        refresh(); g = G["gen"]; res["world_wait"] = yield from crowd24_world(300.0)
+        sq = place("square"); S = section()
+        far = max((b["door"] for b in blds()), key=lambda d: dist2(d, sq)); res["far_m"] = round(dist2(far, sq) / 100)
+        for sw in (0, 1):
+            r = {}; res["on" if sw else "off"] = r; cv("rd.NightGone31", sw)
+            g.set_town_hour(12.0); put(V(sq.x, sq.y, 0), yaw=0.0, z=0.0); stop21()
+            t0 = time.time()
+            while time.time() - t0 < 40.0:
+                yield from rwait(1.0)
+                H = [x for x in night31_rows() if x["homeless"]]
+                if H and all(x["away"] == 0 for x in H): break
+            r["homeless"] = len(H); r["at_noon"] = {"s": round(time.time() - t0, 1), "back": sum(1 for x in H if x["away"] == 0 and not x["hidden"] and x["slots"] == 0)}
+            g.set_town_hour(19.6); put(V(far.x, far.y, 0), yaw=0.0, z=0.0); stop21()
+            t0 = time.time()
+            while time.time() - t0 < 150.0:
+                yield from rwait(2.0)
+                H = [x for x in night31_rows() if x["homeless"]]
+                if all(x["away"] == 3 for x in H): break
+            r["gone_s"] = round(time.time() - t0, 1); r["gone"] = sum(1 for x in H if x["away"] == 3); r["seen_far_cm"] = round(min([x["cm"] for x in H] or [0]))
+            g.set_town_hour(2.0); yield from rwait(2.0)
+            r["ghosts"] = []; r["near"] = 0
+            for n_ in [x["name"] for x in H]:
+                x = next((q for q in night31_rows() if q["name"] == n_), None)
+                if not x or x["away"] != 3: continue
+                put(V(x["x"] + 400.0, x["y"], 0), yaw=180.0, z=0.0); stop21(); yield from rwait(1.5)
+                x = next(q for q in night31_rows() if q["name"] == n_); r["near"] += 1
+                if not x["hidden"]:
+                    r["ghosts"].append({"name": n_, "title": x["title"], "fade": x["fade"], "slots": x["slots"], "mesh": x["mesh"], "at": [round(x["x"]), round(x["y"])]})
+                    if len(r["ghosts"]) == 1: r["pic"] = yield from shot_file16(f"night31_{sw}")
+            if sw == 1:
+                # ---- everyone at 02:00, from six places of the town
+                bad = {}; r["census"] = 0
+                pts = [V(sq.x, sq.y, 0)] + [door_front(b, 400.0) for b in blds()[::max(1, len(blds()) // 5)][:5]]
+                for p_ in pts:
+                    put(p_, yaw=0.0, z=0.0); stop21(); yield from rwait(3.0)
+                    a = {x["name"]: x for x in night31_rows()}; fa = {str(l).split("|")[2]: str(l) for l in g.get_faded31_lines()}
+                    yield from rwait(3.5)
+                    b_ = {x["name"]: x for x in night31_rows()}; fb = {str(l).split("|")[2]: str(l) for l in g.get_faded31_lines()}
+                    for n_, x in b_.items():
+                        y = a.get(n_)
+                        if not y or x["cm"] > 6000.0: continue
+                        r["census"] += 1
+                        if not x["hidden"] and x["slots"] and x["fade"] < 0.95 and y["slots"] and y["fade"] < 0.95: bad.setdefault("drawn faded", []).append((n_, x["title"], x["away"], x["fade25"], x["fade"]))
+                        if x["hidden"] and y["hidden"] and x["collides"] and x["bld"] < 0: bad.setdefault("hidden outdoors, collides", []).append((n_, x["title"], x["away"], round(x["cm"])))
+                        if x["mesh"] == "none": bad.setdefault("no mesh", []).append((n_, x["title"]))
+                    for n_ in set(fa) & set(fb): bad.setdefault("any body faded", []).append(fb[n_][:120])
+                r["bad"] = {k: {"n": len(v), "first": v[:6]} for k, v in bad.items()}
+        # ---- the morning: back, whole
+        g.set_town_hour(8.0); put(V(sq.x, sq.y, 0), yaw=0.0, z=0.0); t0 = time.time()
+        while time.time() - t0 < 60.0:
+            yield from rwait(1.0); H = [x for x in night31_rows() if x["homeless"]]
+            if all(x["away"] == 0 for x in H): break
+        res["morning"] = {"s": round(time.time() - t0, 1), "n": len(H), "whole": sum(1 for x in H if x["away"] == 0 and not x["hidden"] and x["slots"] == 0)}
+        off, on = res["off"], res["on"]
+        conds = {"homeless there": on["homeless"] > 0, "all gone by night": off["gone"] == off["homeless"] and on["gone"] == on["homeless"], "near each": on["near"] == on["homeless"],
+                 "the fault shown with it off": len(off["ghosts"]) > 0, "none with it on": not on["ghosts"], "nobody else unseen": not on["bad"],
+                 "back whole in the morning": res["morning"]["whole"] == res["morning"]["n"] > 0}
+        failed = [k for k, v in conds.items() if not v]
+    except Exception as e_:
+        import traceback; res["error"] = str(e_) + traceback.format_exc()[-700:]; failed.append("error")
+    finally:
+        cv("rd.NightGone31", 1); g.set_town_hour(h_was); quiet(False)
+    step_result("night31", not failed, failed=failed, **res)
+
+
+F31_CITIES = ("Graymourne", "Brokenspire", "Vel Morrath", "Ashenreach", "Kethrys Spire")
+
+
+def step_float31():
+    """the list of 2026-12-24, PR 2: "on the docks in graymourne, there are some structures that float without any support": the support graph
+    (GetSupports30) of each medieval city with its clutter laid again: the clutter's groups resting on nothing, by piece (none may be a
+    pile's: sacks, crates, logs, nets, barrels, baskets, ropes); in Graymourne no solid thing's circle past the quay's edge; the first
+    three pictured from 7 m. Run on the old piles26.json (rd.PileFoot31 0) it shows the fault"""
+    g = G["gen"]; res = {"cities": {}}; failed = []; quiet(True); h_was = g.get_town_hour()
+    want = next((s.split("@", 1)[1].lower().split("+") for s in PLAN if s.startswith("float31@")), [])          # (float31@graymourne+vel: some cities)
+    PILES = ("crate", "sack", "log", "net", "barrel", "basket", "rope", "plank", "woodpile", "fish")
+    try:
+        for city in [c for c in F31_CITIES if not want or c.split()[0].lower() in want]:
+            r = {}; res["cities"][city] = r
+            st = str(G["gen"].get_wild_town_state()).split("|")
+            if not (len(st) > 3 and st[1] == city and st[3] == "1"): yield from to_town(city)
+            refresh(); g = G["gen"]; yield from crowd24_world(300.0); g.set_town_hour(12.0)
+            r["laid"] = (yield from docks26_rebuild())["wall_ms"]; yield from rwait(2.0)
+            s = supports30(6.0, 8000); r["sum"] = s.get("sum"); grp = {}
+            hisms = {h["first"].split(".")[-1] if h.get("first") else h["piece"] for h in clutter26_lines()["hism"]}
+            for u in s["uns"]:
+                q = grp.setdefault(u["group"], {"meshes": {}, "foot": 1e9, "under": -1e9, "c": [round(x) for x in u["c"]], "comp": u["comp"]})
+                q["meshes"][u["mesh"]] = q["meshes"].get(u["mesh"], 0) + 1
+                q["foot"] = min(q["foot"], u["foot"]); q["under"] = max(q["under"], u["below_z"] if (u["below"] != "-" and u["below_z"] > -1e8) else u["ground"])
+            hung = [q for q in grp.values() if q["foot"] - q["under"] > 20.0 and any(any(w in m.lower() for w in PILES) for m in q["meshes"])]
+            rest = [q for q in grp.values() if q not in hung]
+            hung.sort(key=lambda q: q["under"] - q["foot"]); r["hung"] = len(hung); r["hung_first"] = [{**q, "gap_cm": round(q["foot"] - q["under"])} for q in hung[:8]]
+            by = {}
+            for q in rest:
+                for m in q["meshes"]: by[m] = by.get(m, 0) + 1
+            r["rest"] = {"n": len(rest), "by_mesh": dict(sorted(by.items(), key=lambda kv: -kv[1])[:14])}
+            if city == "Graymourne":
+                D = docks26_lines(); e = D["edge"]; L = clutter26_lines(); over = []
+                for i_ in L["inst"]:
+                    if i_["r"] <= 0 or not i_["kind"].startswith("Dk"): continue
+                    if any(clutter26_segdist(i_["at"], p_["root"], p_["tip"]) - p_["half"] <= i_["r"] for p_ in D["pier"]): continue
+                    d_ = (i_["at"].x - e["a"].x) * e["land"].x + (i_["at"].y - e["a"].y) * e["land"].y
+                    if d_ - i_["r"] < -25.0: over.append((i_["kind"], i_["piece"], round(d_), round(i_["r"]), round(i_["at"].x), round(i_["at"].y)))
+                r["over_water"] = {"n": len(over), "first": over[:8]}
+                if over: failed.append(f"{city}: over the water")
+            for k, q in enumerate(hung[:3] or [{"c": [round(place('square').x), round(place('square').y), 0]}]):
+                c_ = q["c"]; put(V(c_[0] + 600.0, c_[1] + 350.0, 0), z=0.0); G["pawn"].set_actor_hidden_in_game(True)
+                G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-8, yaw=math.degrees(math.atan2(-350.0, -600.0)))); yield from rwait(1.5)
+                r.setdefault("pics", []).append((yield from shot_file16(f"float31_{city.split()[0].lower()}_{k}"))); G["pawn"].set_actor_hidden_in_game(False)
+            if hung: failed.append(f"{city}: hung")
+    except Exception as e_:
+        import traceback; res["error"] = str(e_) + traceback.format_exc()[-700:]; failed.append("error")
+    finally:
+        g = G["gen"]; g.set_town_hour(h_was); quiet(False)
+    step_result("float31", not failed, failed=failed, **res)
+
+
+STEPS.update({"night31": step_night31, "float31": step_float31})

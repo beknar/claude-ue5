@@ -231,6 +231,8 @@ struct CLAUDE_UE5_API FRDClutterLayer26
 
 /** rd.Clutter26 (the master switch), rd.ClutterPcg26 (the back-end), rd.ClutterSample26 (PR 5's sample in the square) */
 bool RDClutter26On();
+/** the list of 2026-12-24 (RDList31a.cpp): a pile's whole circle asked for the harbour's water */
+bool RDPileFoot31On();
 bool RDClutterPcg26On();
 bool RDClutterSample26On();
 
@@ -387,7 +389,8 @@ public:
 	bool Start(ARDDungeonGenerator* InGen, const FString& SpecPath, const FString& OutPath, const FVector& Near);
 	FString StateLine() const;
 	struct FPiece { FName Piece; TObjectPtr<UStaticMeshComponent> Mesh = nullptr; TObjectPtr<class UPrimitiveComponent> Body = nullptr; FTransform Adjust;
-		FVector PrevAt = FVector::ZeroVector; FQuat PrevQ = FQuat::Identity; float Moved = 0.f, Turned = 0.f; };          // (its move and turn over the last window)
+		FVector PrevAt = FVector::ZeroVector; FQuat PrevQ = FQuat::Identity; float Moved = 0.f, Turned = 0.f;          // (its move and turn over the last window)
+		bool bBoxed31 = false; };          // (2026-12-24: carried by a box)
 	struct FDesign { FName Id; FName Kind; FVector Origin = FVector::ZeroVector; TArray<FPiece> Pieces; TObjectPtr<UStaticMeshComponent> Floor = nullptr; float Moved = 0.f, Turned = 0.f;
 		bool bFrozen = false; double FrozenAt = -1.0; };          // (still: its bodies stopped where they lay, Moved / Turned that second's)
 	TArray<FDesign> Designs;
