@@ -135,19 +135,19 @@ def dressing():
     if k.want("Portal"):
         # (round the door: two columns a side on a plinth, a gilded pointed gable; its middle stays open 1.5 m)
         for y in (-1.02, 1.02):
-            box((0.62, 0.42, 0.34), at=(0.36, y, 0), mat=WHITE, bevel=0.03); column(0.40, y, 2.35, 0.14, 0.34)
-        box((0.66, 2.7, 0.26), at=(0.34, 0, 2.69), mat=WHITE, bevel=0.02); f = box((0.03, 2.62, 0.18), at=(0.685, 0, 2.73), mat="gold_frieze"); uv_strip(f, "gold_frieze", 2.73, 2.91)
-        prism([(-1.35, 2.95), (1.35, 2.95), (0, 4.35)], 0.5, at=(0.27, 0, 0), mat=WHITE); ring([(-1.35, 2.95), (0, 4.35), (1.35, 2.95)], 0.13, 0.62, at=(0.31, 0, 0), mat=GOLD)
+            box((0.87, 0.42, 0.34), at=(0.235, y, 0), mat=WHITE, bevel=0.03); column(0.40, y, 2.35, 0.14, 0.34)
+        box((0.89, 2.7, 0.26), at=(0.225, 0, 2.69), mat=WHITE, bevel=0.02); f = box((0.03, 2.62, 0.18), at=(0.685, 0, 2.73), mat="gold_frieze"); uv_strip(f, "gold_frieze", 2.73, 2.91)
+        prism([(-1.35, 2.95), (1.35, 2.95), (0, 4.35)], 0.74, at=(0.15, 0, 0), mat=WHITE); ring([(-1.35, 2.95), (0, 4.35), (1.35, 2.95)], 0.13, 0.84, at=(0.20, 0, 0), mat=GOLD)
         lathe([(0.0, -0.05), (0.34, -0.05), (0.38, 0.0), (0.34, 0.05), (0.0, 0.05)], mat=GOLD, seg=24).matrix_world = __import__("mathutils").Matrix.Translation((0.55, 0, 3.42)) @ __import__("mathutils").Matrix.Rotation(math.pi / 2, 4, "Y")
         finial(4.42, 0.9, 0.1, (0.3, 0)); k.export("Portal", KIT)
     if k.want("Banner"):
-        tube([(0.0, 0, 0.1), (0.42, 0, 0.1)], 0.03, GOLD, 8); tube([(0.34, -0.55, 0.1), (0.34, 0.55, 0.1)], 0.028, GOLD, 8)
+        tube([(-0.2, 0, 0.1), (0.42, 0, 0.1)], 0.03, GOLD, 8); tube([(0.34, -0.55, 0.1), (0.34, 0.55, 0.1)], 0.028, GOLD, 8)
         for y in (-0.55, 0.55): lathe([(0, -0.07), (0.05, -0.03), (0.05, 0.03), (0, 0.07)], at=(0.34, y, 0.1), mat=GOLD, seg=8)
         card(0.96, 3.1, at=(0.34, 0, 0.09), mat="banner_crimson", bow=0.05); k.export("Banner", KIT)
     if k.want("Drape"):
         # (a white cloth from the parapet down the front, gathered at its foot)
         for y, h, b in ((-0.34, 4.0, 0.16), (0.06, 4.5, 0.24), (0.42, 3.7, 0.13)): card(0.5, h, at=(0.10 + b * 0.3, y, 0), mat="cloth_white", bow=b, seg=9, uv=(0, 0, 0.34, h / 1.5))
-        box((0.18, 1.35, 0.08), at=(0.06, 0, -0.02), mat=GOLD, bevel=0.02); k.export("Drape", KIT)
+        box((0.40, 1.35, 0.08), at=(-0.05, 0, -0.02), mat=GOLD, bevel=0.02); k.export("Drape", KIT)
     if k.want("Awning"):
         # (a crimson swag awning 2.7 m wide over a front, on two gilt poles)
         import bpy, bmesh
@@ -162,7 +162,7 @@ def dressing():
         o = k.uv_box(k.link(bm, "aw", "banner_crimson", True), "banner_crimson"); m = o.modifiers.new("t", "SOLIDIFY"); m.thickness = 0.02
         for l in o.data.uv_layers[0].data: l.uv = (0.3 + 0.4 * (l.uv[0] % 1.0) * 0.5, 0.35 + 0.25 * (l.uv[1] % 1.0) * 0.5)          # (the cloth's plain crimson, not its border)
         for y in (-1.33, 1.33): tube([(1.68, y, -2.55), (1.68, y, -0.72)], 0.035, GOLD, 8)
-        tube([(0.02, -1.36, 0.0), (0.02, 1.36, 0.0)], 0.03, GOLD, 8); k.export("Awning", KIT)
+        tube([(0.02, -1.36, 0.0), (0.02, 1.36, 0.0)], 0.03, GOLD, 8); [tube([(-0.2, y, 0.0), (0.04, y, 0.0)], 0.025, GOLD, 6) for y in (-1.2, 1.2)]; k.export("Awning", KIT)
     if k.want("Pinnacle"):
         box((0.62, 0.62, 1.2), mat=WHITE, bevel=0.03); box((0.74, 0.74, 0.12), at=(0, 0, 1.2), mat=GOLD, bevel=0.02)
         for a in range(4):

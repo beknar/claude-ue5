@@ -1,0 +1,58 @@
+{
+ "about": "Vel Morrath after velmorrath1.png (984 holy)",
+ "plan": 1,
+ "prefix": "Holy31",
+ "kit": "holy31",
+ "dir": "kits/holy",
+ "pieces": {
+  "Holy31T.Wall": {"mesh": "T_Wall", "collision": true},
+  "Holy31T.WallWindow": {"mesh": "T_WallWindow", "collision": true},
+  "Holy31T.WallWindow2": {"mesh": "T_WallWindow2", "collision": true},
+  "Holy31T.Doorway": {"mesh": "T_Doorway", "collision": true},
+  "Holy31T.Pillar": {"mesh": "T_Pillar", "collision": true},
+  "Holy31T.FlatRoof": {"mesh": "T_FlatRoof", "collision": true},
+  "Holy31T.Parapet": {"mesh": "T_Parapet", "collision": true},
+  "Holy31T.ParapetCorner": {"mesh": "T_ParapetCorner", "collision": true},
+  "Holy31H.Wall": {"mesh": "H_Wall", "collision": true},
+  "Holy31H.WallWindow": {"mesh": "H_WallWindow", "collision": true},
+  "Holy31H.WallWindow2": {"mesh": "H_WallWindow2", "collision": true},
+  "Holy31H.Doorway": {"mesh": "H_Doorway", "collision": true},
+  "Holy31H.Pillar": {"mesh": "H_Pillar", "collision": true},
+  "Holy31H.FlatRoof": {"mesh": "H_FlatRoof", "collision": true},
+  "Holy31H.Parapet": {"mesh": "H_Parapet", "collision": true},
+  "Holy31H.ParapetCorner": {"mesh": "H_ParapetCorner", "collision": true},
+  "Holy31.DomeLarge": {"mesh": "DomeLarge", "collision": true},
+  "Holy31.DomeSmall": {"mesh": "DomeSmall", "collision": true},
+  "Holy31.Portal": {"mesh": "Portal", "collision": false},
+  "Holy31.Banner": {"mesh": "Banner", "collision": false},
+  "Holy31.Drape": {"mesh": "Drape", "collision": false},
+  "Holy31.Awning": {"mesh": "Awning", "collision": false},
+  "Holy31.Pinnacle": {"mesh": "Pinnacle", "collision": false},
+  "Holy31.BellTower": {"mesh": "BellTower", "collision": true},
+  "Holy31.StreetArch": {"mesh": "StreetArch", "collision": true},
+  "Holy31.BannerPole": {"mesh": "BannerPole", "collision": true},
+  "Holy31.Rotunda": {"mesh": "Rotunda", "collision": true}
+ },
+ "facings": [
+  {"kinds": ["temple", "chapel", "monastery", "healer"], "names": ["Holy31T"]},
+  {"kinds": ["home", "store", "smithy", "tavern", "storehouse", "barracks", "library"], "names": ["Holy31H"]}
+ ],
+ "dress": [
+  {"kinds": ["temple", "monastery"], "pieces": ["Holy31.DomeLarge"], "at": "eave", "share": 1, "z": 22, "from_top": true, "fit_width": 970, "fit_share": 0.62, "collision": true},
+  {"kinds": ["chapel", "healer"], "pieces": ["Holy31.DomeSmall"], "at": "eave", "share": 1, "z": 22, "from_top": true, "fit_width": 330, "fit_share": 0.52, "collision": true},
+  {"kinds": ["home", "store", "tavern"], "pieces": ["Holy31.DomeSmall"], "at": "eave", "share": 0.22, "z": 20, "from_top": true, "fit_width": 330, "fit_share": 0.34, "collision": true},
+  {"kinds": ["temple", "chapel", "monastery", "healer"], "pieces": ["Holy31.Portal"], "at": "door", "share": 1},
+  {"kinds": ["temple", "chapel", "monastery", "healer"], "pieces": ["Holy31.Banner"], "at": "front", "share": 1, "fill": 0.55, "z": -22, "from_top": true},
+  {"kinds": ["temple", "monastery"], "pieces": ["Holy31.Drape"], "at": "front", "share": 0.8, "fill": 0.3, "z": -4, "from_top": true, "min_storeys": 2},
+  {"kinds": ["home", "store", "tavern", "barracks"], "pieces": ["Holy31.Banner"], "at": "front", "share": 0.35, "fill": 0.3, "z": -30, "from_top": true, "scale": 0.9},
+  {"kinds": ["store", "tavern", "smithy"], "pieces": ["Holy31.Awning"], "at": "front", "share": 0.9, "fill": 0.6, "z": 256}
+ ],
+ "sets": [
+  {"id": "street_arch", "pieces": ["Holy31.StreetArch"], "where": "over", "count": 2, "size": [290, 1500], "apart": 6000, "collision": true},
+  {"id": "bell_tower", "pieces": ["Holy31.BellTower"], "where": "flank", "count": 2, "size": [600, 600], "apart": 5000, "collision": true},
+  {"id": "bell_tower_far", "pieces": ["Holy31.BellTower"], "where": "open", "count": 2, "size": [600, 600], "apart": 9000, "collision": true},
+  {"id": "rotunda", "pieces": ["Holy31.Rotunda"], "where": "open", "count": 2, "size": [600, 600], "apart": 6000, "collision": true, "parts": [{"piece": "None", "at": [0, 0, 190], "candelas": 60, "color": [1, 0.72, 0.38], "radius": 800}]},
+  {"id": "banner_square", "pieces": ["Holy31.BannerPole"], "where": "square", "count": 6, "size": [300, 300], "apart": 900, "collision": true},
+  {"id": "banner_main", "pieces": ["Holy31.BannerPole"], "where": "main", "count": 12, "size": [300, 300], "apart": 1500, "collision": true}
+ ]
+}
