@@ -9,6 +9,9 @@ stage, by part.
         materials as instances drawn from both sides, and every piece that lays it pointed at the copy. Run it after any stage that writes
         those tables anew (887 data, 924, 926 scenery, 951 tents), then 944 nanite_wild and 869.
     983_improvements31.py shell_off      the pieces pointed back at the packs' meshes
+    983_improvements31.py plants         PR 3 on brokenspire (plants31.py): the volcanoes' bushes that bobbed off the ground and the dead trees that swayed
+        together given copies of their materials that stand still or move each its own way. After 978 burned, 977 wind, 977 blend and 981 sway,
+        then 944 nanite_wild and 869; plants_off puts the materials back (before 977 wind or blend is run again).
 Run on the editor with any level open (the parts open brokenspire and save it)."""
 import os, sys, json, re
 import unreal
@@ -111,5 +114,7 @@ for part in parts:
     if part == "scan": scan(sys.argv[2])
     elif part == "shell": shell()
     elif part == "shell_off": shell(True)
+    elif part in ("plants", "plants_off"):
+        import importlib; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); m = importlib.reload(importlib.import_module("plants31")); getattr(m, "part_" + part)(gen(), REPORT); m = None
     else: raise SystemExit(f"983: no part {part!r}")
 for l in REPORT: print("983", l)
