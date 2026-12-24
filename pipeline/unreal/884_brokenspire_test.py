@@ -31297,6 +31297,8 @@ def step_cough31():
     res["conds"] = conds
     step_result("cough31", not res["failed"], **res)
 STEPS.update({"cough31": step_cough31})
+
+
 # ------------------------------------------------------------------------------------- the list of 2026-12-24, PR 7: Vel Morrath's cathedral, its paving
 def step_holy31b():
     """the list of 2026-12-24, PR 7: the cathedral in the kit's marble: its porch laid; its outer stone, windows, spires, dome, gable the kit's and
