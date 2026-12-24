@@ -1726,6 +1726,8 @@ private:
 	void LayCity31();
 	void CityDress31(int32 BI);
 	void CityRoof31(int32 BI, float Top);
+	/** a wall piece as an upper storey wears it: "<piece>Up" where the city's facing has one (the ground storey 0: itself) */
+	FName CityUp31(FName Piece, int32 Storey) const;
 	/** (PR 7) Vel Morrath's cathedral in the kit's marble: its piece's name (the old one where the kit has none), its roofs, spires, porch and
 	 *  drapes; the porch's flights, on which the people posted there stand */
 	FName HolyPc31(const TCHAR* Part, const TCHAR* Was) const;

@@ -44,6 +44,13 @@ FName RDCityFace31(const ARDDungeonGenerator* G, uint8 Kind, uint8 State, uint32
 	return Was;
 }
 
+FName ARDSection::CityUp31(FName Piece, int32 Storey) const
+{
+	if (Storey <= 0 || !Generator || Generator->CityFacing31.Num() == 0 || !RDCity31On(Generator->TownPlan)) return Piece;
+	const FName Up(*(Piece.ToString() + TEXT("Up")));
+	return Generator->Piece(Up) ? Up : Piece;
+}
+
 // ================================================================================================ the buildings' dress
 void ARDSection::CityDress31(int32 BI)
 {

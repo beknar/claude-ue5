@@ -1562,20 +1562,22 @@ void ARDSection::TownShellBuilding(int32 BI)
 				// whose glass slot is clear (954 glass); never the skyscrapers' (they lead to the tower level) nor the research facility's)
 				if (BldUp21 && B.Style >= 7 && B.Kind != TK_SkyTower && B.Kind != TK_Research && Nm != TownPiece(B, TEXT("Wall")) && Nm != TownPiece(B, TEXT("Doorway")))
 					if (const FName See(*(PcName(Nm).ToString() + TEXT(".See21"))); Generator->Piece(See)) { Nm = See; ++See21; }
-				AddPiece(Nm, WallT(P, Sd.Out, Z));
-				NoteWall26(BI, Si, K, St, Nm);          // (the list of 2026-12-09, PR 3: the torches and lights kept out of it, RDList26c.cpp)
+				// (the list of 2026-12-24, PR 8: a facing whose upper storeys are walls of their own: "<facing>.WallUp"...: RDCity31.cpp)
+				const FName Laid31 = CityUp31(Nm, St);
+				AddPiece(Laid31, WallT(P, Sd.Out, Z));
+				NoteWall26(BI, Si, K, St, Laid31);          // (the list of 2026-12-09, PR 3: the torches and lights kept out of it, RDList26c.cpp)
 				if (Generator->TownPlan == 5) Lining23Segs.Add(FIntVector(Si, K, St), Nm);          // PR 7 (RDList23i.cpp): the lining's pieces
 				// (the list of 2026-11-22's seventh phase: a window, its middle and its way out, for the interiors' sight lines)
 				// (PR #175's review: under Ultra Performance a boarded home's windows are bare and seen through)
 				if (!bDoor && (!bBoarded || BldUp21) && Nm != TownPiece(B, TEXT("Wall")))
 				{
 					FTownWin16 Wn; Wn.Bld = BI; Wn.At = WallT(P, Sd.Out, Z + 150.f).GetLocation(); Wn.Out = FRotator(0, Yaw0, 0).RotateVector(FVector(Sd.Out.X, Sd.Out.Y, 0));
-					Wn.Piece = Nm; Wn.Xf = WallT(P, Sd.Out, Z);
+					Wn.Piece = Laid31; Wn.Xf = WallT(P, Sd.Out, Z);
 					TownWindows16.Add(Wn);
 				}
 				// (a window's sill stands out of the wall where its collision does not reach: a hidden box over the piece's
 				// whole bounds (the user's of 2026-11-02: she walked through the ledges))
-				if (Nm != TownPiece(B, TEXT("Wall")) && !bDoor) AddMeshBoundsCollider(Nm, WallT(P, Sd.Out, Z));
+				if (Nm != TownPiece(B, TEXT("Wall")) && !bDoor) AddMeshBoundsCollider(Laid31, WallT(P, Sd.Out, Z));
 				// (a boarded house: planks across its lower windows (and the door, AddTownDoor))
 				// (the planks stand out of the wall past the window's box: a hidden box over their own bounds too (the user's
 				// of 2026-11-07: she walked through the boards under the windows))
@@ -1591,7 +1593,7 @@ void ARDSection::TownShellBuilding(int32 BI)
 	for (int32 Cx = -1; Cx <= 1; Cx += 2)
 		for (int32 Cy = -1; Cy <= 1; Cy += 2)
 			for (int32 St = 0; St < B.Storeys; ++St)
-				AddPiece(TownPiece(B, TEXT("Pillar")), FTransform(FRotator(0, Yaw0, 0), TownBldPoint(B, Cx * Hx, Cy * Hy, 2.f + St * WH)));
+				AddPiece(CityUp31(TownPiece(B, TEXT("Pillar")), St), FTransform(FRotator(0, Yaw0, 0), TownBldPoint(B, Cx * Hx, Cy * Hy, 2.f + St * WH)));
 	// (the list of 2026-11-22's twentieth phase: Heaven's floors between the storeys, its stair and lift core)
 	if (B.Style >= 7) { Shell17Kind = 2; HeavenStoreys20(BI); Shell17Kind = 1; }
 	if (B.Style >= 7) HvSurfaces23(BI);          // PR 7 (RDList23i.cpp): the walls lined, the ceilings tiled
@@ -1641,7 +1643,7 @@ void ARDSection::TownShellBuilding(int32 BI)
 				const float Half = (Span * 0.5f - Lv) * M;
 				AddPiece(TownPiece(B, TEXT("GableNeg")), WallT(P0 + Yp * (-Half + M * 0.5f), Out, Top + Lv * M));
 				AddPiece(TownPiece(B, TEXT("GablePos")), WallT(P0 + Yp * (Half - M * 0.5f), Out, Top + Lv * M));
-				for (float Yv = -Half + M; Yv < Half - M + 1.f; Yv += M) AddPiece(TownPiece(B, TEXT("Wall")), WallT(P0 + Yp * (Yv + 0.f), Out, Top + Lv * M));
+				for (float Yv = -Half + M; Yv < Half - M + 1.f; Yv += M) AddPiece(CityUp31(TownPiece(B, TEXT("Wall")), B.Storeys), WallT(P0 + Yp * (Yv + 0.f), Out, Top + Lv * M));
 			}
 		}
 	Shell17Kind = 2;          // (its torch's sconce is its inside too (its flame and light stay the town's, shown while she is in it); its sign is the town's)
