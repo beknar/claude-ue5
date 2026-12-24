@@ -31711,18 +31711,9 @@ STEPS.update({"clankers31": lambda: walkers31_step("clankers31", "Ashenreach", (
 
 
 # ------------------------------------------------------------------------------------- the list of 2026-12-24, PRs 8, 9, 11, 14: the cities' own looks
-def cam31(at, to, name):
-    """a picture from a camera of the test's own; the camera is taken away after it"""
-    rot = unreal.MathLibrary.find_look_at_rotation(at, to); w = UES.get_game_world(); act = unreal.GameplayStatics.begin_deferred_actor_spawn_from_class(w, unreal.CameraActor, unreal.Transform(at, rot))
-    unreal.GameplayStatics.finish_spawning_actor(act, unreal.Transform(at, rot)); G["pc"].set_view_target_with_blend(act, 0.0); yield from rwait(3.0); p = yield from shot_file16(name)
-    G["pc"].set_view_target_with_blend(G["pawn"], 0.0); act.destroy_actor(); return p
-
-
 def look31(step, name, pre, asks, body=None, hours=(12.0, 22.0)):
     """one city's own look: "asks" {set id: the least count}; each set's first piece pictured at the hours from its front, a street looked down,
     the pictures' brightness; then the step's own part"""
-    from PIL import Image
-    import numpy as np
     res = {"pics": {}}; failed = []; quiet(True); h0 = G["gen"].get_town_hour()
     def cv(v): unreal.SystemLibrary.execute_console_command(UES.get_game_world(), v)
     try:
@@ -31742,7 +31733,7 @@ def look31(step, name, pre, asks, body=None, hours=(12.0, 22.0)):
                 put(V(x + f.x * 1200.0, y + f.y * 1200.0, 0), z=0.0); yield from rwait(1.0); q = unreal.SystemLibrary.line_trace_single(UES.get_game_world(), V(x + f.x * 1200, y + f.y * 1200, z + 400), V(x + f.x * d, y + f.y * d, z + 400), unreal.TraceTypeQuery.ECC_VISIBILITY, False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
                 q = q.to_tuple() if q else None; d = max(1000.0, (1200.0 + float(q[3]) - 100.0) if q and q[0] else d)
                 p = yield from cam31(V(x + f.x * d, y + f.y * d, z + 330.0), V(x, y, z + (900.0 if d > 2000 else 420.0)), f"{step}_{k}_{int(h)}")
-                if p: a = np.asarray(Image.open(p).convert("L"), np.float32); res["pics"].setdefault(k, []).append({"h": h, "pic": os.path.basename(p), "luma": round(float(a.mean()), 1), "bright_pct": round(float((a > 200).mean()) * 100, 2)})
+                if p: a = png_look31(p, {"all": (0.0, 0.0, 1.0, 1.0)})["all"]; res["pics"].setdefault(k, []).append({"h": h, "pic": os.path.basename(p), "luma": a["luma"], "bright_pct": a["bright_pct"]})
             put(V(sq.x, sq.y, 0), z=0.0); yield from rwait(2.0); p = yield from cam31(V(sq.x - 900.0, sq.y, sq.z + 260.0), V(sq.x + 4000.0, sq.y + 300.0, sq.z + 900.0), f"{step}_street_{int(h)}"); res.setdefault("street", []).append(os.path.basename(p) if p else None)
         G["pawn"].set_actor_hidden_in_game(False)
         if body: yield from body(res, failed, sets, L, cv)
