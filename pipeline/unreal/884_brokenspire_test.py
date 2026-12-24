@@ -30630,7 +30630,7 @@ def dark_stand31():
 
 def step_nightlight31():
     """the list of 2026-12-24, PR 5 (rd.NightLight31: rd.NightExposure31, rd.NightAmbient31, rd.NightMoon31, rd.NightSky31; RDList31d.cpp): some
-    light in the cities' streets at night, and no sparkle with it. Args (@, ";" between, "+" in a list; no comma):
+    light in the cities' streets at night, and no sparkle with it. Args (@, ";" or "/" between, "+" in a list; no comma):
     cities=brokenspire+vel+heaven (by how their names begin; all six), part=light+rooms+burst (all), hours=22+0+3 (the burst's), views=3 (the
     burst's a city), up=<n> (rd.Upscaler for the burst, 5: DLSS Ultra Performance, list 30's; else as it is set).
     Clear weather, the clock held (rd.TimeSpeed 0), the people, the HUD and the messages hidden. Every reading is taken 0, 1, 0, 1 in turn.
@@ -30652,7 +30652,7 @@ def step_nightlight31():
     beyond the readings' own spread (half the two pairs' differences, the views' mean)"""
     g = G["gen"]; res = {"failed": []}; quiet(True); T0 = time.time(); failed = res["failed"]
     arg = {}
-    for t in [x for x in (G.get("arg") or "").split(";") if x]:
+    for t in [x for x in (G.get("arg") or "").replace("/", ";").split(";") if x]:
         k_, _, v_ = t.partition("="); arg[k_.strip()] = [x.strip().lower() for x in v_.split("+") if x.strip()]
     bad = [k_ for k_ in arg if k_ not in ("cities", "part", "hours", "views", "up")]
     cities = [c for c in F30V_CITIES if "cities" not in arg or any(c.lower().startswith(w) for w in arg["cities"])]
