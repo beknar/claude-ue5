@@ -22372,7 +22372,11 @@ STEPS["plants31"] = step_plants31
 def step_plantlook31():
     """the list of 2026-12-24, PR 3, for the eye: in each volcanic biome at noon every low plant's nearest one pictured from beside it, 45 cm
     over the ground, four times 0.8 s apart ("p31look_<biome>_<mesh>_<n>"), with rd.Clump31 1; what moved in the picture's middle between them
-    recorded. plantlook31=<biome>+<biome> for some. Ok when every mesh was pictured: what floats is judged in the pictures"""
+    recorded. plantlook31=<biome>+<biome> for some. Before them, from where she stands at an eye's height, along the ground both ways, with the
+    switch at 1 and 0 (the chunks made again): the plants of 983's list that draw their offset, a lit picture ("p31air_<biome>_<way>_<switch>"),
+    and the share of the band the horizon lies in that changed between base colour pictures 0.7 s apart (six pairs: a bush that jumps into
+    the air is in one of them). Ok when every mesh was pictured, none on the list draws its offset with 1, and the band changes no more than
+    with 0; the fault with 0 shown or NOT SHOWN; what floats is judged in the pictures"""
     g = G["gen"]; res = {"biomes": {}}; quiet(True); hour0 = g.get_town_hour(); start = G["pawn"].get_actor_location(); hud = G["pc"].get_hud()
     only = next((s.split("=", 1)[1].replace("_", " ").split("+") for s in PLAN if s.startswith("plantlook31=")), None); ok = True
     try:
@@ -22384,6 +22388,24 @@ def step_plantlook31():
             yield from l28_put(pt); yield from f29_lod_settle(); G["pawn"].get_movement_component().stop_movement_immediately()
             rows, _ = p31_clumps(120.0); marked = {r["mesh"] for r in rows if r["kind"] != "tree"}; _, pl = f29_plants("", 100.0, 20000)
             G["pawn"].set_actor_hidden_in_game(True); hud.set_editor_property("show_hud", False)
+            lifted = {m.get_name() for m in g.get_editor_property("wild_bob_meshes31") if m}; nx, ny = W28_GRID; air = d["air"] = {}
+            band = {(cx, cy) for cx in range(nx) for cy in range(ny) if 0.28 <= (cy + 0.5) / ny <= 0.55}
+            for sw in (0, 1):
+                q27_cvar("rd.Clump31", sw); g.wild_drop_all(); yield from rwait(1.0); yield from l28_put(pt); yield from f29_lod_settle()
+                G["pawn"].get_movement_component().stop_movement_immediately(); _, pl = f29_plants("", 100.0, 20000)
+                here = [r for r in pl if r["mesh"] in lifted]
+                air[f"listed_{sw}"] = len(here); air[f"offset_{sw}"] = sum(1 for r in here if r["wpo"])
+                air[f"offset_meshes_{sw}"] = sorted({r["mesh"] for r in here if r["wpo"]})
+                for way in (0, 180):
+                    g.lava_test_cam31(pt[0], pt[1], 1.7, float(way), 0.0, 60.0); yield from rwait(1.5)
+                    yield from shot_wait13(f"p31air_{bn.replace(' ', '_')}_{way}_{sw}")
+                    st = {}; yield from w28_still(True, st)
+                    try: air[f"moved_{way}_{sw}"] = yield from f30_moving(f"p31air_{way}_{sw}", band, 6, 0.7)
+                    finally: w28_still_off(st)
+            m1 = max((air[f"moved_{w_}_1"]["mean"] if air[f"moved_{w_}_1"]["mean"] is not None else 1.0) for w_ in (0, 180))
+            m0 = max((air[f"moved_{w_}_0"]["mean"] or 0.0) for w_ in (0, 180))
+            air["shown"] = "shown" if m0 >= 2.0 * m1 and m0 >= m1 + 0.002 else "NOT SHOWN"
+            ok = ok and air["listed_1"] > 0 and air["offset_1"] == 0 and m1 <= m0 + 0.002
             for mn in sorted(marked):
                 c = sorted((r for r in pl if r["mesh"] == mn and r["ev"] <= 1 and r["m"] > 4.0), key=lambda r: r["m"])
                 if not c: d[mn] = "none near"; continue
