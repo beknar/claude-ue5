@@ -408,6 +408,7 @@ TArray<FString> ARDSection::City31Lines() const
 	if (!G) return Out;
 	Out.Add(FString::Printf(TEXT("town|%d|%d|%d|%d|%d|%d"), G->TownPlan, CVarCity31.GetValueOnGameThread(), S->CitySets31Laid.Num(), S->CityLaid31.Num(), S->CityMovers31.Num(), S->NumLights));
 	for (const FString& W : S->CityWhy31) Out.Add(TEXT("short|") + W);
+	if (!PorchOut31.IsNearlyZero()) Out.Add(FString::Printf(TEXT("porch|%.0f|%.0f|%.0f|%.0f"), PorchAt31.X, PorchAt31.Y, PorchAt31.Z, PorchOut31.Rotation().Yaw));
 	for (const ARDSection::FCitySetLaid31& L : S->CitySets31Laid)
 	{
 		const FRDCitySet31* D = G->CitySets31.IsValidIndex(L.Spec) ? &G->CitySets31[L.Spec] : nullptr;

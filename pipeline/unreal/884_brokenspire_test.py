@@ -31039,3 +31039,74 @@ def step_float31():
 
 
 STEPS.update({"night31": step_night31, "float31": step_float31})
+
+
+# ------------------------------------------------------------------------------------- the list of 2026-12-24, PR 7: Vel Morrath's cathedral, its paving
+def step_holy31b():
+    """the list of 2026-12-24, PR 7: the cathedral in the kit's marble: its porch laid; its outer stone, windows, spires, dome, gable the kit's and
+    none of the old outer pieces left; she walks up one of the porch's flights (her feet 70 to 80 cm higher on the terrace) and through its middle at
+    the street's height to the door; every person posted on the porch stands on it (their feet within 6 cm of the step traced under them); the paving
+    is the kit's material on the drawn ground, the square's ground bright (a box of the picture, 90 of 255 or more at 11:00) and paved over the
+    main street's whole width; pictures from the plaza, before the porch, from above, and of a street"""
+    from PIL import Image
+    import numpy as np
+    g = G["gen"]; res = {}; failed = []; quiet(True); h0 = g.get_town_hour(); act = None
+    def cv(v): unreal.SystemLibrary.execute_console_command(UES.get_game_world(), v)
+    try:
+        yield from city31_in("Vel Morrath"); g = G["gen"]; g.set_town_hour(11.0); cv("rd.Weather clear"); yield from rwait(3.0); S = section(); L = city31_lines()
+        p = [float(q) for q in (L.get("porch") or [[]])[0]]; res["porch"] = p
+        if not p: raise AssertionError("no porch laid")
+        o = V(math.cos(math.radians(p[3])), math.sin(math.radians(p[3])), 0); at = lambda x, y, z=0.0: V(p[0] + o.x * x - o.y * y, p[1] + o.y * x + o.x * y, p[2] + z)
+        n = {}
+        for c in isms(S):
+            m = c.get_editor_property("static_mesh"); nm = m.get_name() if m else ""
+            if nm.startswith("SM_C_") or nm in ("SM_DomeLarge", "SM_S_SpireV1", "SM_ArchWall_Window_Bricks_4x6_A", "SM_ArchWallStone_Blind_Column_F_4x6_B"): n[nm] = n.get(nm, 0) + c.get_instance_count()
+        res["pieces"] = n
+        for k in ("SM_C_WallOut", "SM_C_WindowOut", "SM_C_Spire", "SM_C_Front", "SM_C_Porch", "SM_C_Rose", "SM_C_Drape", "SM_DomeLarge"):
+            if not n.get(k): failed.append("none of " + k)
+        for k in ("SM_S_SpireV1", "SM_ArchWall_Window_Bricks_4x6_A", "SM_ArchWallStone_Blind_Column_F_4x6_B"):
+            if n.get(k): failed.append("the old " + k + " still stands")
+        # (up a flight, then through the middle)
+        walks = {}
+        for tag, a, b_ in (("flight", (800, 500), (120, 500)), ("flight2", (800, -500), (120, -500)), ("middle", (900, 0), (40, 0))):
+            s_ = at(*a); put(s_, yaw=p[3] + 180.0, z=p[2]); yield from rwait(1.5); z0 = G["pawn"].get_actor_location().z; e = at(*b_); near, z1 = yield from walk20(e, 9.0, 60.0)
+            q = G["pawn"].get_actor_location(); walks[tag] = {"near_cm": near, "rise_cm": round(z1 - z0, 1)}
+        res["walks"] = walks
+        for tag in ("flight", "flight2"):
+            if walks[tag]["near_cm"] > 90 or not 68.0 <= walks[tag]["rise_cm"] <= 84.0: failed.append(tag + " not climbed")
+        if walks["middle"]["near_cm"] > 90 or abs(walks["middle"]["rise_cm"]) > 12.0: failed.append("the middle not walked at the street's height")
+        put(at(2500, 0), z=p[2]); yield from rwait(1.5); on = []
+        for f_ in folk():
+            dx, dy = f_["at"].x - p[0], f_["at"].y - p[1]; u, v = dx * o.x + dy * o.y, -dx * o.y + dy * o.x
+            if not (0 < u < 460 and abs(v) < 750): continue
+            t_ = G["gen"].get_townsfolk(f_["i"]); q = t_.get_actor_location(); h = unreal.SystemLibrary.line_trace_single(G["w"], V(q.x, q.y, p[2] + 160), V(q.x, q.y, p[2] - 60), unreal.TraceTypeQuery.ECC_VISIBILITY, True, [G["pawn"], t_], unreal.DrawDebugTrace.NONE, True)
+            h = h.to_tuple() if h else None; ms = [c for c in t_.get_components_by_class(unreal.SkeletalMeshComponent)]; ft = ms[0].get_world_location().z if ms else None
+            on.append({"who": f_["title"], "u": round(u), "v": round(v), "step": round(h[4].z - p[2], 1) if h and h[0] else None, "feet": round(ft - p[2], 1) if ft is not None else None})
+        res["people_on_porch"] = on
+        if not on: failed.append("nobody posted on the porch")
+        if any(w["step"] is None or w["feet"] is None or abs(w["feet"] - w["step"]) > 6.0 for w in on): failed.append("a person not on the step")
+        gc_ = next((c for c in S.get_components_by_class(unreal.ProceduralMeshComponent) if c.get_name() == "TownGround"), None); res["ground"] = gc_.get_material(0).get_name() if gc_ else None
+        if "Ground_holy31" not in str(res["ground"]): failed.append("the ground is not the kit's")
+        # (the pictures: her own camera hidden from them)
+        def look(x, y, z, tx, ty, tz, name):
+            nonlocal act
+            cam, aim_at = at(x, y, z), at(tx, ty, tz); rot = unreal.MathLibrary.find_look_at_rotation(cam, aim_at)
+            if act: act.destroy_actor()
+            act = unreal.GameplayStatics.begin_deferred_actor_spawn_from_class(UES.get_game_world(), unreal.CameraActor, unreal.Transform(cam, rot)); unreal.GameplayStatics.finish_spawning_actor(act, unreal.Transform(cam, rot))
+            G["pc"].set_view_target_with_blend(act, 0.0); yield from rwait(3.0); r = yield from shot_file16(name); res.setdefault("pics", []).append(r); return r
+        G["pawn"].set_actor_hidden_in_game(True)
+        yield from look(6500, 1200, 300, 0, 0, 1900, "holy31b_plaza"); yield from look(1700, 500, 180, 0, 0, 700, "holy31b_porch"); yield from look(9000, 9000, 5500, -3500, 0, 1200, "holy31b_above")
+        pg = yield from look(3500, 0, 350, 1500, 0, 0, "holy31b_paving")
+        if pg:
+            im = np.asarray(Image.open(pg).convert("RGB"), np.float32); H, W_ = im.shape[:2]; bx = im[int(H * 0.45):int(H * 0.62), int(W_ * 0.4):int(W_ * 0.6)]; res["paving_luma"] = round(float((bx @ [0.299, 0.587, 0.114]).mean()))
+            if res["paving_luma"] < 90: failed.append("the paving is not bright")
+    except Exception as e_:
+        import traceback; res["error"] = str(e_) + traceback.format_exc()[-900:]; failed.append("error")
+    finally:
+        G["pc"].set_view_target_with_blend(G["pawn"], 0.0)
+        if act: act.destroy_actor()
+        G["gen"].set_town_hour(h0); quiet(False); G["pawn"].set_actor_hidden_in_game(False)
+    step_result("holy31b", not failed, failed=failed, **res)
+
+
+STEPS.update({"holy31b": step_holy31b})
