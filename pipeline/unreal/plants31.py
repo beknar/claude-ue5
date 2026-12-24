@@ -181,7 +181,13 @@ def tree_graph(m, mpc):
     tv = n(unreal.MaterialExpressionTransform, 220, 0, transform_source_type=unreal.MaterialVectorCoordTransformSource.TRANSFORMSOURCE_LOCAL,
            transform_type=unreal.MaterialVectorCoordTransform.TRANSFORM_WORLD)
     link(lp, tv, "")
-    ins = [("W", tv), ("O", n(unreal.MaterialExpressionObjectPositionWS, 0, 120)), ("T", n(unreal.MaterialExpressionTime, 0, 240)),
+    # (each tree's own origin. ObjectPositionWS can be the component's for an instance (MaterialTemplate.ush's bEnableObjectWorldPositionFix):
+    #  the trees of a mesh on a chunk moved together, and not by the numbers of their places (w31cr))
+    zero = n(unreal.MaterialExpressionConstant3Vector, 0, 120)
+    op = n(unreal.MaterialExpressionTransformPosition, 220, 120, transform_source_type=unreal.MaterialPositionTransformSource.TRANSFORMPOSSOURCE_INSTANCE,
+           transform_type=unreal.MaterialPositionTransformSource.TRANSFORMPOSSOURCE_WORLD)
+    link(zero, op, "")
+    ins = [("W", tv), ("O", op), ("T", n(unreal.MaterialExpressionTime, 0, 240)),
            ("S", n(unreal.MaterialExpressionCollectionParameter, 0, 360, collection=mpc, parameter_name="Strength")),
            ("K", n(unreal.MaterialExpressionCollectionParameter, 0, 480, collection=mpc, parameter_name="Sway28"))]
     for i, (nm, par, v) in enumerate((("Bend", "D31Bend", BEND_CM), ("R", "D31RefH", REF_H_CM), ("Twig", "D31Twig", TWIG_CM))):
@@ -207,7 +213,7 @@ class Copies:
         EAL, MEL = unreal.EditorAssetLibrary, unreal.MaterialEditingLibrary
         bp = b.get_path_name()
         if bp in self.bases: return self.bases[bp]
-        dst = f"{HERE}/M31T_{b.get_name()}_{crc(bp)}"; fresh = not EAL.does_asset_exist(dst)
+        dst = f"{HERE}/M31V_{b.get_name()}_{crc(bp)}"; fresh = not EAL.does_asset_exist(dst)
         c = EAL.duplicate_asset(pkg(b), dst) if fresh else unreal.load_asset(dst)
         assert c, ("no copy", bp)
         try:
@@ -275,11 +281,11 @@ def mat_lift(mesh):
     return max(0.0, 0.5 * z[min(len(z) - 1, int(0.75 * len(z)))])
 
 
-def each_entry(bios):
-    """(biome's index, entry's index, record key, entry) of the volcanic biomes"""
+def each_entry(bios, only=BIOMES):
+    """(biome's index, entry's index, record key, entry) of the volcanic biomes (only None: of every biome)"""
     for bi, B in enumerate(bios):
         bn = str(B.get_editor_property("name")).lower()
-        if bn not in BIOMES: continue
+        if only is not None and bn not in only: continue
         for fi, F in enumerate(B.get_editor_property("foliage")):
             m = F.get_editor_property("mesh")
             if m: yield bi, fi, f"{bn}|{fi}|{pkg(m)}", F
@@ -390,6 +396,16 @@ def part_plants(g, report):
         if kind in LOW + ("tree",) and not FLAT.search(mn) and not cl: no_foot.add(mn)
         F.set_editor_property("clump31", cl); F.set_editor_property("foot31", feet[mn]["points"] if cl else [])
         n_clump += cl; new[(bi, fi)] = F
+    # (the same meshes where another biome lays them, blended into the volcanoes: held by their outline too (w31cr: a neighbour's grass 7 cm up))
+    held = {}
+    for (b_, f_), F in new.items():
+        if F.get_editor_property("clump31"): held[F.get_editor_property("mesh").get_name()] = F.get_editor_property("foot31")
+    n_other = 0
+    for bi, fi, key, F in each_entry(bios, None):
+        mn = F.get_editor_property("mesh").get_name()
+        if (bi, fi) in new or mn not in held or str(F.get_editor_property("kind")) not in LOW: continue
+        F.set_editor_property("clump31", True); F.set_editor_property("foot31", held[mn]); new[(bi, fi)] = F; n_other += 1
+    report.append(f"plants: {n_other} entries of other biomes with the same meshes held too")
     assert tops, "no dead tree of the volcanic biomes has a material that moves: the graphs or the names are wrong"
     write_back(g, bios, new)
     g.set_editor_property("wild_bob_bases31", names); g.set_editor_property("wild_bob_meshes31", bob_meshes)
@@ -409,12 +425,15 @@ def part_plants(g, report):
                   f"({C.made} bases copied, {C.kept} kept): " + ", ".join(f"{k}{' (still: left)' if v == 'still' else ''}" for k, v in sorted(trees.items())))
     if no_foot: report.append(f"plants: no outline read (left as they were): {sorted(no_foot)}")
     if others: report.append(f"plants: trees that move and are not called dead (left): {sorted(others)}")
+    # (the first copies, M31T_: their instances stand on the new base)
+    for p in unreal.EditorAssetLibrary.list_assets(HERE, recursive=False):
+        if p.split("/")[-1].startswith("M31T_") and not unreal.EditorAssetLibrary.find_package_referencers_for_asset(p.split(".")[0]): unreal.EditorAssetLibrary.delete_asset(p.split(".")[0])
     del plan, new, back, bios; gc.collect()
 
 
 def part_plants_off(g, report):
     rec = load_record(); entries = rec.get("entries", {}); bios = list(g.get_editor_property("wild_biomes")); new = {}; n = 0; lost = []
-    for bi, fi, key, F in each_entry(bios):
+    for bi, fi, key, F in each_entry(bios, None):
         cur = list(F.get_editor_property("materials"))
         if any(ours(m) for m in cur):
             if key not in entries: lost.append(key)
