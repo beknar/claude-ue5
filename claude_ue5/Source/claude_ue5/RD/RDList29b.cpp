@@ -48,6 +48,7 @@ DEFINE_LOG_CATEGORY_STATIC(LogRDList29b, Log, All);
 
 // (the list of 2026-12-19's PR 4, RDList30b.cpp: the bases that bob a plant besides rd.Float29Masters)
 bool RDFloat30BaseBobs(const FString& BaseName);
+bool RDBobMesh31(const UStaticMesh* M);          // (the list of 2026-12-24, PR 3: RDList31b.cpp)
 
 static TAutoConsoleVariable<int32> CVarRDFloat29(TEXT("rd.Float29"), 1,
 	TEXT("The list of 2026-12-17, PR 3: 1 = the wilds' floating plants fixed (rd.Float29Wpo, rd.Float29Seat); 0 = the plants as list 28 left them (applied at once to every loaded chunk)"));
@@ -275,7 +276,7 @@ void RDFloat29Comp(UHierarchicalInstancedStaticMeshComponent* H)
 {
 	// (called first in WildWindComp28 for every plant component the chunks make: one whose material's base is a master of the list is
 	// tagged (for the switch's live change) and drawn without its offset; a component 977 wind sways is set again by its own rule after this)
-	if (!H || !H->GetStaticMesh() || !RDL29bCompMaster(H)) return;
+	if (!H || !H->GetStaticMesh() || !(RDL29bCompMaster(H) || RDBobMesh31(H->GetStaticMesh()))) return;
 	H->ComponentTags.AddUnique(RDL29bFloatTag);
 	const bool bEval = !RDL29bWpoOn();
 	if (H->bEvaluateWorldPositionOffset != bEval) H->SetEvaluateWorldPositionOffset(bEval);
