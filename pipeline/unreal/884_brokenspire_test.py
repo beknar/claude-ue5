@@ -30384,8 +30384,9 @@ def step_city31():
             res["town_" + tag] = L.get("town"); sq = place("square"); put(V(sq.x, sq.y, 0), yaw=0.0, z=0.0); yield from rwait(3.0)
             res["fps_" + tag] = yield from fps_l21(8.0)
             for i_, yw in enumerate((0.0, 90.0, 180.0, 270.0)):
-                G["pawn"].set_actor_hidden_in_game(True); G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=8, yaw=yw)); yield from rwait(1.0)
-                res.setdefault("pics_" + tag, []).append((yield from shot_file16(f"city31_{key}_{tag}_sq{i_}")))
+                # (from over the crowd's heads: from her own eyes a passer-by filled half the pictures, c31a)
+                G["pawn"].set_actor_hidden_in_game(True); h_ = G["pawn"].get_actor_location(); a_ = V(h_.x, h_.y, h_.z + 230.0)
+                res.setdefault("pics_" + tag, []).append((yield from cam31(a_, a_ + V(1000.0 * math.cos(math.radians(yw)), 1000.0 * math.sin(math.radians(yw)), 90.0), f"city31_{key}_{tag}_sq{i_}", 1.5)))
             G["pawn"].set_actor_hidden_in_game(False)
         a, b = passes["off"], passes["on"]
         for k in ("bld", "post", "cont"):
@@ -30417,11 +30418,12 @@ def step_city31():
             if r[0] in seen: continue
             seen.add(r[0]); x, y, z, yw = (float(q) for q in r[2:6]); fw = V(math.cos(math.radians(yw)), math.sin(math.radians(yw)), 0)
             put(V(x + fw.x * 1600.0, y + fw.y * 1600.0, 0), z=0.0); G["pawn"].set_actor_hidden_in_game(True)
-            G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=12, yaw=yw + 180.0)); yield from rwait(1.5); res.setdefault("pics_sets", []).append((yield from shot_file16(f"city31_{key}_{r[0]}")))
-        sq = place("square"); cam = V(sq.x - 7000.0, sq.y - 7000.0, sq.z + 4200.0); aim = unreal.MathLibrary.find_look_at_rotation(cam, V(sq.x, sq.y, sq.z))
-        act = unreal.GameplayStatics.begin_deferred_actor_spawn_from_class(UES.get_game_world(), unreal.CameraActor, unreal.Transform(cam, aim)); unreal.GameplayStatics.finish_spawning_actor(act, unreal.Transform(cam, aim))
-        G["pc"].set_view_target_with_blend(act, 0.0); yield from rwait(2.5); res["pic_above"] = yield from shot_file16(f"city31_{key}_above")
-        G["pc"].set_view_target_with_blend(G["pawn"], 0.0); act.destroy_actor(); res["map"] = "the town map is not looked at here"
+            # (from 16 m before it, nearer where a building stands between: the rotunda was pictured from inside a house, c31a)
+            q = unreal.SystemLibrary.line_trace_single(UES.get_game_world(), V(x + fw.x * 700, y + fw.y * 700, z + 330), V(x + fw.x * 2200, y + fw.y * 2200, z + 330), unreal.TraceTypeQuery.ECC_VISIBILITY, False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
+            q = q.to_tuple() if q else None; d = 2200.0 if not (q and q[0]) else max(800.0, 700.0 + float(q[3]) - 80.0)
+            res.setdefault("pics_sets", []).append((yield from cam31(V(x + fw.x * d, y + fw.y * d, z + 330.0), V(x, y, z + 520.0), f"city31_{key}_{r[0]}")))
+        sq = place("square"); cam = V(sq.x - 7000.0, sq.y - 7000.0, sq.z + 4200.0)
+        res["pic_above"] = yield from cam31(cam, V(sq.x, sq.y, sq.z), f"city31_{key}_above"); res["map"] = "the town map is not looked at here"
         G["pawn"].set_actor_hidden_in_game(False)
     except Exception as e_:
         import traceback; res["error"] = str(e_) + traceback.format_exc()[-900:]; failed.append("error")
@@ -30436,13 +30438,58 @@ def floor_z31(x, y, z):
     except Exception: return None
 
 
+def png_look31(path, boxes, step=2):
+    """for each named box (shares of the picture) of a PNG, every step-th pixel of every step-th row (the editor's Python has no numpy or Pillow):
+    {"rgb": its mean colour, "luma": its brightness 0-255, "bright_pct": the share over 200, "gold_pct": the share of gold's hue}"""
+    import zlib, struct
+    data = open(path, "rb").read(); pos = 8; w = h = 0; ct = 6; idat = b""
+    while pos + 8 <= len(data):
+        ln, typ = struct.unpack(">I4s", data[pos:pos + 8]); body = data[pos + 8:pos + 8 + ln]; pos += 12 + ln
+        if typ == b"IHDR": w, h, bd, ct = struct.unpack(">IIBB", body[:10])
+        elif typ == b"IDAT": idat += body
+        elif typ == b"IEND": break
+    bpp = 4 if ct == 6 else 3; raw = zlib.decompress(idat); st = w * bpp; prev = bytearray(st)
+    px = {k: (max(0, int(b[0] * w)), int(b[1] * h), min(w, int(b[2] * w)), int(b[3] * h)) for k, b in boxes.items()}; acc = {k: [0.0, 0.0, 0.0, 0, 0, 0] for k in boxes}
+    for y in range(h):
+        f = raw[y * (st + 1)]; line = bytearray(raw[y * (st + 1) + 1:(y + 1) * (st + 1)])
+        if f == 1:
+            for i in range(bpp, st): line[i] = (line[i] + line[i - bpp]) & 255
+        elif f == 2:
+            for i in range(st): line[i] = (line[i] + prev[i]) & 255
+        elif f == 3:
+            for i in range(st): line[i] = (line[i] + (((line[i - bpp] if i >= bpp else 0) + prev[i]) >> 1)) & 255
+        elif f == 4:
+            for i in range(st):
+                a = line[i - bpp] if i >= bpp else 0; b = prev[i]; c_ = prev[i - bpp] if i >= bpp else 0
+                p = a + b - c_; pa, pb, pc = abs(p - a), abs(p - b), abs(p - c_)
+                line[i] = (line[i] + (a if pa <= pb and pa <= pc else b if pb <= pc else c_)) & 255
+        if y % step == 0:
+            for k, (x0, y0, x1, y1) in px.items():
+                if not y0 <= y < y1: continue
+                q = acc[k]
+                for i in range(x0 * bpp, x1 * bpp, step * bpp):
+                    r, g_, b = line[i], line[i + 1], line[i + 2]; q[0] += r; q[1] += g_; q[2] += b; q[3] += 1
+                    if 0.299 * r + 0.587 * g_ + 0.114 * b > 200: q[4] += 1
+                    if r > 70 and r > g_ * 1.08 and g_ > b * 1.25 and r < g_ * 1.75: q[5] += 1
+        prev = line
+    out = {}
+    for k, q in acc.items():
+        n = max(q[3], 1); m = [q[0] / n, q[1] / n, q[2] / n]
+        out[k] = {"rgb": [round(v) for v in m], "luma": round(0.299 * m[0] + 0.587 * m[1] + 0.114 * m[2], 1), "bright_pct": round(100.0 * q[4] / n, 2), "gold_pct": round(100.0 * q[5] / n, 2)}
+    return out
+
+
+def cam31(at, to, name, wait=3.0):
+    """a picture from a camera of the test's own (SetTestView23), her own given back after it"""
+    G["gen"].set_test_view23(at, unreal.MathLibrary.find_look_at_rotation(at, to), True); yield from rwait(wait); p = yield from shot_file16(name)
+    G["gen"].set_test_view23(at, unreal.Rotator(), False); return p
+
+
 def step_holy31():
     """the list of 2026-12-24, PR 6: "the temples should have a white textures and gold trim": each temple, chapel and monastery of Vel Morrath
     seen from 16 m before its door at 11:00: its front's stone bright and near white (a box on the wall beside the door: brightness 130 of 255 or
     more with the sun or sky on it, the colours' spread 45 or less), gold on it (its share of the picture's pixels of gold's hue 0.1 % or more),
     the marble, gold and dome in its pieces; a picture of each and of a home"""
-    from PIL import Image
-    import numpy as np
     g = G["gen"]; res = {"fronts": []}; failed = []; quiet(True); h0 = g.get_town_hour()
     try:
         yield from city31_in("Vel Morrath"); g = G["gen"]; g.set_town_hour(11.0); yield from rwait(3.0); L = city31_lines()
@@ -30452,10 +30499,12 @@ def step_holy31():
             put(V(x + fw.x * d, y + fw.y * d, 0), z=0.0); G["pawn"].set_actor_hidden_in_game(True); G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=9, yaw=yw + 180.0)); yield from rwait(2.0)
             p = yield from shot_file16(f"holy31_{r[1]}_{bi}")
             if not p: failed.append("no picture"); continue
-            a = np.asarray(Image.open(p).convert("RGB"), np.float32); q = project25(V(x + fw.y * 260.0 , y - fw.x * 260.0, z + 260.0), (0.03, 0.06)); o = {"kind": r[1], "bld": bi, "pic": os.path.basename(p)}
-            if q:
-                H, W = a.shape[:2]; bx = a[int(q[1] * H):int(q[3] * H), int(q[0] * W):int(q[2] * W)]; m = bx.reshape(-1, 3).mean(0); o["wall"] = [round(float(v)) for v in m]; o["luma"] = round(float(m @ [0.299, 0.587, 0.114])); o["spread"] = round(float(m.max() - m.min()))
-            R_, G_, B_ = a[..., 0], a[..., 1], a[..., 2]; gold = (R_ > 70) & (R_ > G_ * 1.08) & (G_ > B_ * 1.25) & (R_ < G_ * 1.75); o["gold_pct"] = round(float(gold.mean()) * 100, 2); res["fronts"].append(o); n += 1
+            q = project25(V(x + fw.y * 260.0 , y - fw.x * 260.0, z + 260.0), (0.03, 0.06)); o = {"kind": r[1], "bld": bi, "pic": os.path.basename(p)}
+            bx = {"all": (0.0, 0.0, 1.0, 1.0)}
+            if q: bx["wall"] = (q[0], q[1], q[2], q[3])
+            m = png_look31(p, bx); o["gold_pct"] = m["all"]["gold_pct"]
+            if q: o["wall"] = m["wall"]["rgb"]; o["luma"] = m["wall"]["luma"]; o["spread"] = max(o["wall"]) - min(o["wall"])
+            res["fronts"].append(o); n += 1
         F_ = res["fronts"]; bright = [o for o in F_ if o.get("luma", 0) >= 130 and o.get("spread", 99) <= 45]; res["bright"] = f"{len(bright)} of {len(F_)}"
         if n < 2: failed.append("fewer than two temples pictured")
         if len(bright) * 2 < len(F_): failed.append("fronts not white")
@@ -31310,9 +31359,7 @@ def step_holy31b():
     the street's height to the door; every person posted on the porch stands on it (their feet within 6 cm of the step traced under them); the paving
     is the kit's material on the drawn ground, the square's ground bright (a box of the picture, 90 of 255 or more at 11:00) and paved over the
     main street's whole width; pictures from the plaza, before the porch, from above, and of a street"""
-    from PIL import Image
-    import numpy as np
-    g = G["gen"]; res = {}; failed = []; quiet(True); h0 = g.get_town_hour(); act = None
+    g = G["gen"]; res = {}; failed = []; quiet(True); h0 = g.get_town_hour()
     def cv(v): unreal.SystemLibrary.execute_console_command(UES.get_game_world(), v)
     try:
         yield from city31_in("Vel Morrath"); g = G["gen"]; g.set_town_hour(11.0); cv("rd.Weather clear"); yield from rwait(3.0); S = section(); L = city31_lines()
@@ -31351,22 +31398,16 @@ def step_holy31b():
         if "Ground_holy31" not in str(res["ground"]): failed.append("the ground is not the kit's")
         # (the pictures: her own camera hidden from them)
         def look(x, y, z, tx, ty, tz, name):
-            nonlocal act
-            cam, aim_at = at(x, y, z), at(tx, ty, tz); rot = unreal.MathLibrary.find_look_at_rotation(cam, aim_at)
-            if act: act.destroy_actor()
-            act = unreal.GameplayStatics.begin_deferred_actor_spawn_from_class(UES.get_game_world(), unreal.CameraActor, unreal.Transform(cam, rot)); unreal.GameplayStatics.finish_spawning_actor(act, unreal.Transform(cam, rot))
-            G["pc"].set_view_target_with_blend(act, 0.0); yield from rwait(3.0); r = yield from shot_file16(name); res.setdefault("pics", []).append(r); return r
+            r = yield from cam31(at(x, y, z), at(tx, ty, tz), name); res.setdefault("pics", []).append(r); return r
         G["pawn"].set_actor_hidden_in_game(True)
         yield from look(6500, 1200, 300, 0, 0, 1900, "holy31b_plaza"); yield from look(1700, 500, 180, 0, 0, 700, "holy31b_porch"); yield from look(9000, 9000, 5500, -3500, 0, 1200, "holy31b_above")
         pg = yield from look(3500, 0, 350, 1500, 0, 0, "holy31b_paving")
         if pg:
-            im = np.asarray(Image.open(pg).convert("RGB"), np.float32); H, W_ = im.shape[:2]; bx = im[int(H * 0.45):int(H * 0.62), int(W_ * 0.4):int(W_ * 0.6)]; res["paving_luma"] = round(float((bx @ [0.299, 0.587, 0.114]).mean()))
+            res["paving_luma"] = png_look31(pg, {"g": (0.4, 0.45, 0.6, 0.62)})["g"]["luma"]
             if res["paving_luma"] < 90: failed.append("the paving is not bright")
     except Exception as e_:
         import traceback; res["error"] = str(e_) + traceback.format_exc()[-900:]; failed.append("error")
     finally:
-        G["pc"].set_view_target_with_blend(G["pawn"], 0.0)
-        if act: act.destroy_actor()
         G["gen"].set_town_hour(h0); quiet(False); G["pawn"].set_actor_hidden_in_game(False)
     step_result("holy31b", not failed, failed=failed, **res)
 
