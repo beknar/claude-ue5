@@ -30347,3 +30347,124 @@ def step_stutter29():
         quiet(False)
     step_result("stutter29", ok and "error" not in res, failed=failed, **res)
 STEPS.update({"stutter29": step_stutter29})
+
+
+# ------------------------------------------------------------------------------------- the list of 2026-12-24, PR 6: the four cities dressed
+CITY31 = {"vel": ("Vel Morrath", 1, "Holy31"), "ashen": ("Ashenreach", 2, "Forge31"), "gray": ("Graymourne", 4, "Port31"), "kethrys": ("Kethrys Spire", 8, "Arcane31")}
+
+
+def city31_lines():
+    """GetCity31Lines by kind"""
+    d = {}
+    for l in G["gen"].get_city31_lines(): p = str(l).split("|"); d.setdefault(p[0], []).append(p[1:])
+    return d
+
+
+def city31_in(name):
+    st = str(G["gen"].get_wild_town_state()).split("|")
+    if not (len(st) > 3 and st[1] == name and st[2] == "0" and st[3] == "1"): yield from to_town(name)
+    yield from settle23(); refresh()
+
+
+def step_city31():
+    """the list of 2026-12-24, PR 6 ("city31@vel", "@ashen", "@gray", "@kethrys"): a city built with rd.City31 off for it, then on: the same
+    buildings (footprint, door, state, storeys), people's posts and containers in both (nothing the player uses has moved); every set and
+    dress piece laid that the data asks for (what found no room is said); each set piece's foot on the ground (traces round it: no gap over
+    55 cm: their foundations go 60 cm down); the moving parts moving; (the ways out of the doors are the planner's own flood fill: "short" says
+    what it refused); the frame rate at the square both ways; pictures of the square, the main street and the city from above"""
+    g = G["gen"]; res = {}; failed = []; key = (G.get("arg") or "vel").split("+")[0]; name, bit, pre = CITY31.get(key, CITY31["vel"]); quiet(True); h0 = g.get_town_hour(); passes = {}
+    def cv(v): unreal.SystemLibrary.execute_console_command(UES.get_game_world(), f"rd.City31 {v}")
+    try:
+        yield from city31_in(name)
+        for tag, v in (("off", 15 & ~bit), ("on", 15)):
+            cv(v); yield from rebuild27(res, tag); g = G["gen"]; L = city31_lines(); passes[tag] = L
+            res["town_" + tag] = L.get("town"); sq = place("square"); put(V(sq.x, sq.y, 0), yaw=0.0, z=0.0); yield from rwait(3.0)
+            res["fps_" + tag] = yield from fps_l21(8.0)
+            for i_, yw in enumerate((0.0, 90.0, 180.0, 270.0)):
+                G["pawn"].set_actor_hidden_in_game(True); G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=8, yaw=yw)); yield from rwait(1.0)
+                res.setdefault("pics_" + tag, []).append((yield from shot_file16(f"city31_{key}_{tag}_sq{i_}")))
+            G["pawn"].set_actor_hidden_in_game(False)
+        a, b = passes["off"], passes["on"]
+        for k in ("bld", "post", "cont"):
+            x = [r[:11] if k == "bld" else r for r in a.get(k, [])]; y = [r[:11] if k == "bld" else r for r in b.get(k, [])]
+            moved = [(p, q) for p, q in zip(x, y) if p != q]; res[k] = {"off": len(x), "on": len(y), "moved": len(moved), "first": moved[:4]}
+            if len(x) != len(y) or moved: failed.append(k + " moved")
+        res["short"] = b.get("short", []); res["sets"] = len(b.get("set", [])); res["dress"] = len(b.get("dress", [])); by = {}
+        for r in b.get("dress", []): by[r[2]] = by.get(r[2], 0) + 1
+        res["dress_by"] = by; sets = {}
+        for r in b.get("set", []): sets[r[0]] = sets.get(r[0], 0) + 1
+        res["sets_by"] = sets; res["faced"] = sum(1 for r in b.get("bld", []) if r[11].startswith(pre))
+        if not res["sets"] or not res["dress"]: failed.append("nothing laid")
+        if not res["faced"]: failed.append("no building faced")
+        # (the feet: the ground beside each piece against its own foot)
+        gaps = []
+        for r in b.get("set", []):
+            x, y, z = (float(q) for q in r[2:5]); lo = []
+            for dx, dy in ((0, 0), (120, 0), (-120, 0), (0, 120), (0, -120)):
+                h = floor_z31(x + dx, y + dy, z)
+                if h is not None: lo.append(h)
+            if lo and z - min(lo) > 55.0: gaps.append((r[0], r[1], round(z - min(lo)), round(x), round(y)))
+        res["gaps"] = gaps
+        if gaps: failed.append("a set piece over the ground")
+        m0 = [str(l) for l in G["gen"].get_city_movers31()]; yield from rwait(3.0); m1 = [str(l) for l in G["gen"].get_city_movers31()]
+        res["movers"] = {"n": len(m1), "changed": sum(1 for p, q in zip(m0, m1) if p != q), "first": m1[:4]}
+        # (each set piece looked at, the first of its kind; then the city from above)
+        seen = set()
+        for r in b.get("set", []):
+            if r[0] in seen: continue
+            seen.add(r[0]); x, y, z, yw = (float(q) for q in r[2:6]); fw = V(math.cos(math.radians(yw)), math.sin(math.radians(yw)), 0)
+            put(V(x + fw.x * 1600.0, y + fw.y * 1600.0, 0), z=0.0); G["pawn"].set_actor_hidden_in_game(True)
+            G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=12, yaw=yw + 180.0)); yield from rwait(1.5); res.setdefault("pics_sets", []).append((yield from shot_file16(f"city31_{key}_{r[0]}")))
+        sq = place("square"); cam = V(sq.x - 7000.0, sq.y - 7000.0, sq.z + 4200.0); aim = unreal.MathLibrary.find_look_at_rotation(cam, V(sq.x, sq.y, sq.z))
+        act = unreal.GameplayStatics.begin_deferred_actor_spawn_from_class(UES.get_game_world(), unreal.CameraActor, unreal.Transform(cam, aim)); unreal.GameplayStatics.finish_spawning_actor(act, unreal.Transform(cam, aim))
+        G["pc"].set_view_target_with_blend(act, 0.0); yield from rwait(2.5); res["pic_above"] = yield from shot_file16(f"city31_{key}_above")
+        G["pc"].set_view_target_with_blend(G["pawn"], 0.0); act.destroy_actor(); res["map"] = "the town map is not looked at here"
+        G["pawn"].set_actor_hidden_in_game(False)
+    except Exception as e_:
+        import traceback; res["error"] = str(e_) + traceback.format_exc()[-900:]; failed.append("error")
+    finally:
+        cv(15); G["gen"].set_town_hour(h0); quiet(False); G["pawn"].set_actor_hidden_in_game(False)
+    step_result("city31", not failed, failed=failed, **res)
+
+
+def floor_z31(x, y, z):
+    """the walked ground's height at a point (the generator's own), or None"""
+    try: return section().get_actor_location().z + section().get_town_lift_at(V(x, y, 0))
+    except Exception: return None
+
+
+def step_holy31():
+    """the list of 2026-12-24, PR 6: "the temples should have a white textures and gold trim": each temple, chapel and monastery of Vel Morrath
+    seen from 16 m before its door at 11:00: its front's stone bright and near white (a box on the wall beside the door: brightness 130 of 255 or
+    more with the sun or sky on it, the colours' spread 45 or less), gold on it (its share of the picture's pixels of gold's hue 0.1 % or more),
+    the marble, gold and dome in its pieces; a picture of each and of a home"""
+    from PIL import Image
+    import numpy as np
+    g = G["gen"]; res = {"fronts": []}; failed = []; quiet(True); h0 = g.get_town_hour()
+    try:
+        yield from city31_in("Vel Morrath"); g = G["gen"]; g.set_town_hour(11.0); yield from rwait(3.0); L = city31_lines()
+        doors = {r[0]: r for r in L.get("dress", []) if r[2] == "Holy31.Portal"}; n = 0
+        for bi, r in list(doors.items())[:8]:
+            x, y, z, yw = (float(q) for q in r[3:7]); fw = V(math.cos(math.radians(yw)), math.sin(math.radians(yw)), 0); d = 1600.0
+            put(V(x + fw.x * d, y + fw.y * d, 0), z=0.0); G["pawn"].set_actor_hidden_in_game(True); G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=9, yaw=yw + 180.0)); yield from rwait(2.0)
+            p = yield from shot_file16(f"holy31_{r[1]}_{bi}")
+            if not p: failed.append("no picture"); continue
+            a = np.asarray(Image.open(p).convert("RGB"), np.float32); q = project25(V(x + fw.y * 260.0 , y - fw.x * 260.0, z + 260.0), (0.03, 0.06)); o = {"kind": r[1], "bld": bi, "pic": os.path.basename(p)}
+            if q:
+                H, W = a.shape[:2]; bx = a[int(q[1] * H):int(q[3] * H), int(q[0] * W):int(q[2] * W)]; m = bx.reshape(-1, 3).mean(0); o["wall"] = [round(float(v)) for v in m]; o["luma"] = round(float(m @ [0.299, 0.587, 0.114])); o["spread"] = round(float(m.max() - m.min()))
+            R_, G_, B_ = a[..., 0], a[..., 1], a[..., 2]; gold = (R_ > 70) & (R_ > G_ * 1.08) & (G_ > B_ * 1.25) & (R_ < G_ * 1.75); o["gold_pct"] = round(float(gold.mean()) * 100, 2); res["fronts"].append(o); n += 1
+        F_ = res["fronts"]; bright = [o for o in F_ if o.get("luma", 0) >= 130 and o.get("spread", 99) <= 45]; res["bright"] = f"{len(bright)} of {len(F_)}"
+        if n < 2: failed.append("fewer than two temples pictured")
+        if len(bright) * 2 < len(F_): failed.append("fronts not white")
+        if any(o["gold_pct"] < 0.1 for o in F_): failed.append("no gold on a front")
+        hs = [r for r in L.get("dress", []) if r[1] == "home"][:1]
+        for r in hs:
+            x, y, z, yw = (float(q) for q in r[3:7]); put(V(x + 1500.0 * math.cos(math.radians(yw)), y + 1500.0 * math.sin(math.radians(yw)), 0), z=0.0); G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=8, yaw=yw + 180.0)); yield from rwait(2.0); res["home"] = yield from shot_file16("holy31_home")
+    except Exception as e_:
+        import traceback; res["error"] = str(e_) + traceback.format_exc()[-900:]; failed.append("error")
+    finally:
+        G["gen"].set_town_hour(h0); quiet(False); G["pawn"].set_actor_hidden_in_game(False)
+    step_result("holy31", not failed, failed=failed, **res)
+
+
+STEPS.update({"city31": step_city31, "holy31": step_holy31})

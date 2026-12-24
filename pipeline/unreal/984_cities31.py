@@ -1,0 +1,229 @@
+"""984 cities31: the four cities' look (the user's list of 2026-12-24, docs/improvements31.txt; the plan docs/improvements31_plan.md, PRs 6 to 15).
+  textures [ids]   the painted textures of SourceArt/list31/textures31.json (cut by blender_numpy/tex31_paint.py maps into SourceArt/list31/art31/maps,
+                   ignored) as /Game/RandomDungeon/List31/Tex/T31_<id>_D, _N, _ORM, _E, and their materials /Game/RandomDungeon/List31/Mat/MI_T31_<id>
+                   (parents M_T31 and, for what glows by itself, M_T31_Glow: its glow is no light in Lumen's scene, which had made the cities sparkle)
+  <city> [only=a+b]  holy | forge | port | mage: the kit's meshes (blender_numpy/<kit>31.py's FBX in SourceArt/list31/kits/<name>, ignored) under
+                   /Game/RandomDungeon/List31/<Kit>, and city_<name>31.json's pieces, facings, dress and sets onto brokenspire's generator (CityFacing31,
+                   CityDress31, CitySets31), the city's old ones first taken away; the other cities' entries stay. SourceArt/list31/README.md is the format.
+  <city>_off       that city's entries taken off the generator (its pieces too)
+Then 869 (the materials' usage) and, for a kit with windows, 951 windows. Run after 882 to 966 (the stages that write brokenspire's pieces)."""
+import gc, json, os, sys
+import unreal
+
+HERE = os.path.dirname(os.path.abspath(__file__)); ART = os.path.normpath(os.path.join(HERE, "..", "..", "claude_ue5", "SourceArt", "list31"))
+ROOT = "/Game/RandomDungeon/List31"; MAP = "/Game/RandomDungeon/Maps/brokenspire"
+KINDS = ["castle", "smithy", "store", "healer", "temple", "storehouse", "tavern", "home", "chapel", "barracks", "witch", "cathedral", "monastery", "foundry",
+         "workshop", "sluice", "warehouse", "spire", "library", "laboratory", "study", "meditation", "research", "skytower", "office", "shop"]
+GLOWS = {"orange": (1.0, 0.34, 0.06), "amber": (1.0, 0.62, 0.22), "cyan": (0.12, 0.85, 1.0), "violet": (0.55, 0.22, 1.0), "green": (0.2, 1.0, 0.45)}
+CLOTH = ("banner", "cloth", "sail", "net")          # (thin things seen from both sides)
+eal = unreal.EditorAssetLibrary; AT = unreal.AssetToolsHelpers.get_asset_tools(); MEL = unreal.MaterialEditingLibrary
+TEX = {t["id"]: t for t in json.load(open(os.path.join(ART, "textures31.json"), encoding="utf-8"))["textures"]}
+
+
+def P(*a): print("984", *a)
+
+
+# ---------------------------------------------------------------------------------------------------------------- textures and materials
+def tex_import(ids):
+    maps = os.path.join(ART, "art31", "maps"); n = 0
+    for i in ids:
+        for k in ("D", "N", "ORM", "E"):
+            f = os.path.join(maps, f"T31_{i}_{k}.png")
+            if not os.path.exists(f):
+                if k != "E": P("NO MAP", i, k)
+                continue
+            tk = unreal.AssetImportTask(); tk.filename = f; tk.destination_path = ROOT + "/Tex"; tk.destination_name = f"T31_{i}_{k}"; tk.replace_existing = True; tk.automated = True; tk.save = False
+            AT.import_asset_tasks([tk]); t = unreal.load_asset(f"{ROOT}/Tex/T31_{i}_{k}"); assert t, ("not imported", f)
+            t.set_editor_property("srgb", k in ("D", "E"))
+            t.set_editor_property("compression_settings", {"N": unreal.TextureCompressionSettings.TC_NORMALMAP, "ORM": unreal.TextureCompressionSettings.TC_MASKS}.get(k, unreal.TextureCompressionSettings.TC_DEFAULT))
+            if k == "N": t.set_editor_property("flip_green_channel", True)          # (cut with OpenGL's green, as glTF wants it)
+            eal.save_loaded_asset(t, False); n += 1
+    P("textures", n)
+
+
+def node(m, cls, x, y, **kw):
+    e = MEL.create_material_expression(m, cls, x, y)
+    for k, v in kw.items(): e.set_editor_property(k, v)
+    return e
+
+
+def masters():
+    """M_T31: colour, normal, occlusion / roughness / metal, a glow picture; M_T31_Glow: a colour that glows"""
+    U = unreal; MP = U.MaterialProperty; out = {}
+    grey = "/Engine/EngineResources/DefaultTexture"; blackt = "/Engine/EngineResources/Black"; nrm = "/Engine/EngineMaterials/DefaultNormal"; white = "/Engine/EngineResources/WhiteSquareTexture"
+    path = ROOT + "/Mat/M_T31"
+    if not eal.does_asset_exist(path):
+        m = AT.create_asset("M_T31", ROOT + "/Mat", U.Material, U.MaterialFactoryNew()); ST = U.MaterialSamplerType
+        uv = node(m, U.MaterialExpressionTextureCoordinate, -1300, 0); til = node(m, U.MaterialExpressionScalarParameter, -1300, 120, parameter_name="Tile", default_value=1.0)
+        mu = node(m, U.MaterialExpressionMultiply, -1100, 40); MEL.connect_material_expressions(uv, "", mu, "A"); MEL.connect_material_expressions(til, "", mu, "B")
+        S = {}
+        for k, y, t, st in (("D", -300, grey, ST.SAMPLERTYPE_COLOR), ("N", 0, nrm, ST.SAMPLERTYPE_NORMAL), ("ORM", 300, white, ST.SAMPLERTYPE_MASKS), ("E", 620, blackt, ST.SAMPLERTYPE_COLOR)):
+            tx = unreal.load_asset(ROOT + "/Tex/T31_marble_block_" + k) or unreal.load_asset(t)
+            S[k] = node(m, U.MaterialExpressionTextureSampleParameter2D, -850, y, parameter_name=k, texture=tx, sampler_type=st if tx.get_name().startswith("T31_") or k in ("N", "E", "D") else ST.SAMPLERTYPE_COLOR)
+            MEL.connect_material_expressions(mu, "", S[k], "UVs")
+        tint = node(m, U.MaterialExpressionVectorParameter, -850, -520, parameter_name="Tint", default_value=U.LinearColor(1, 1, 1, 1))
+        c = node(m, U.MaterialExpressionMultiply, -500, -350); MEL.connect_material_expressions(S["D"], "RGB", c, "A"); MEL.connect_material_expressions(tint, "", c, "B"); MEL.connect_material_property(c, "", MP.MP_BASE_COLOR)
+        MEL.connect_material_property(S["N"], "RGB", MP.MP_NORMAL); MEL.connect_material_property(S["ORM"], "R", MP.MP_AMBIENT_OCCLUSION); MEL.connect_material_property(S["ORM"], "B", MP.MP_METALLIC)
+        # (the roughness from the normal's own mips: a far wall's fine relief otherwise sparkles, as Heaven's and the thatch's did)
+        rs = node(m, U.MaterialExpressionScalarParameter, -650, 460, parameter_name="RoughScale", default_value=1.0); r = node(m, U.MaterialExpressionMultiply, -480, 380)
+        MEL.connect_material_expressions(S["ORM"], "G", r, "A"); MEL.connect_material_expressions(rs, "", r, "B"); rm = node(m, U.MaterialExpressionScalarParameter, -480, 520, parameter_name="RoughMin", default_value=0.28)
+        mx = node(m, U.MaterialExpressionMax, -300, 420); MEL.connect_material_expressions(r, "", mx, "A"); MEL.connect_material_expressions(rm, "", mx, "B"); MEL.connect_material_property(mx, "", MP.MP_ROUGHNESS)
+        g = node(m, U.MaterialExpressionScalarParameter, -650, 760, parameter_name="Glow", default_value=0.0); e = node(m, U.MaterialExpressionMultiply, -480, 660)
+        MEL.connect_material_expressions(S["E"], "RGB", e, "A"); MEL.connect_material_expressions(g, "", e, "B"); no_gi(m, e, MP)
+        usage(m); MEL.recompile_material(m); eal.save_loaded_asset(m, False)
+    out["tile"] = unreal.load_asset(path)
+    path = ROOT + "/Mat/M_T31_Glow"
+    if not eal.does_asset_exist(path):
+        m = AT.create_asset("M_T31_Glow", ROOT + "/Mat", U.Material, U.MaterialFactoryNew())
+        c = node(m, U.MaterialExpressionVectorParameter, -800, 0, parameter_name="Color", default_value=U.LinearColor(1, 0.4, 0.1, 1)); g = node(m, U.MaterialExpressionScalarParameter, -800, 200, parameter_name="Glow", default_value=6.0)
+        e = node(m, U.MaterialExpressionMultiply, -500, 60); MEL.connect_material_expressions(c, "", e, "A"); MEL.connect_material_expressions(g, "", e, "B"); no_gi(m, e, MP)
+        k = node(m, U.MaterialExpressionConstant, -500, -150, r=0.08); b = node(m, U.MaterialExpressionMultiply, -350, -80); MEL.connect_material_expressions(c, "", b, "A"); MEL.connect_material_expressions(k, "", b, "B"); MEL.connect_material_property(b, "", MP.MP_BASE_COLOR)
+        rr = node(m, U.MaterialExpressionConstant, -500, 300, r=0.7); MEL.connect_material_property(rr, "", MP.MP_ROUGHNESS); usage(m); MEL.recompile_material(m); eal.save_loaded_asset(m, False)
+    out["glow"] = unreal.load_asset(path); return out
+
+
+def no_gi(m, e, MP):
+    """the glow seen, but no source of bounced light"""
+    try:
+        gi = node(m, unreal.MaterialExpressionGIReplace, -250, 640); z = node(m, unreal.MaterialExpressionConstant3Vector, -420, 820, constant=unreal.LinearColor(0, 0, 0, 1))
+        MEL.connect_material_expressions(e, "", gi, "Default"); MEL.connect_material_expressions(z, "", gi, "DynamicIndirect"); ok = MEL.connect_material_property(gi, "", MP.MP_EMISSIVE_COLOR); P("GIReplace", m.get_name(), ok)
+    except AttributeError as x:
+        P("no GIReplace here:", x); MEL.connect_material_property(e, "", MP.MP_EMISSIVE_COLOR)
+
+
+def usage(m):
+    for u in ("MATUSAGE_INSTANCED_STATIC_MESHES", "MATUSAGE_NANITE", "MATUSAGE_SKELETAL_MESH"):
+        try: MEL.set_material_usage(m, getattr(unreal.MaterialUsage, u))
+        except Exception as x: P("usage", u, x)
+
+
+def instance(name, parent):
+    p = f"{ROOT}/Mat/{name}"; mi = unreal.load_asset(p) if eal.does_asset_exist(p) else AT.create_asset(name, ROOT + "/Mat", unreal.MaterialInstanceConstant, unreal.MaterialInstanceConstantFactoryNew())
+    MEL.set_material_instance_parent(mi, parent); return mi
+
+
+def materials(ids):
+    M = masters(); n = 0
+    for i in ids:
+        if not eal.does_asset_exist(f"{ROOT}/Tex/T31_{i}_D"): P("NO TEXTURE", i); continue
+        mi = instance("MI_T31_" + i, M["tile"]); t = TEX.get(i, {})
+        for k in ("D", "N", "ORM", "E"):
+            if eal.does_asset_exist(f"{ROOT}/Tex/T31_{i}_{k}"): MEL.set_material_instance_texture_parameter_value(mi, k, unreal.load_asset(f"{ROOT}/Tex/T31_{i}_{k}"))
+        g = t.get("glow"); MEL.set_material_instance_scalar_parameter_value(mi, "Glow", float(t.get("glow_strength", 3.0)) if g else 0.0)
+        if i.startswith(CLOTH):
+            o = mi.get_editor_property("base_property_overrides"); o.set_editor_property("override_two_sided", True); o.set_editor_property("two_sided", True); mi.set_editor_property("base_property_overrides", o)
+        MEL.update_material_instance(mi); eal.save_loaded_asset(mi, False); n += 1
+    for c, v in GLOWS.items():
+        mi = instance("MI_T31_glow_" + c, M["glow"]); MEL.set_material_instance_vector_parameter_value(mi, "Color", unreal.LinearColor(*v, 1.0)); MEL.set_material_instance_scalar_parameter_value(mi, "Glow", 5.0)
+        MEL.update_material_instance(mi); eal.save_loaded_asset(mi, False)
+    P("materials", n, "and", len(GLOWS), "glows")
+
+
+def part_textures(ids=None):
+    ids = ids or list(TEX); tex_import(ids); materials(ids)
+
+
+# ---------------------------------------------------------------------------------------------------------------- a city's kit
+def mesh_import(src, dest, name, collide):
+    f = os.path.join(src, name + ".fbx"); assert os.path.exists(f), ("no FBX: run its Blender kit first", f)
+    o = unreal.FbxImportUI(); o.import_mesh = True; o.import_materials = False; o.import_textures = False; o.import_as_skeletal = False; d = o.static_mesh_import_data
+    d.combine_meshes = True; d.auto_generate_collision = False; d.generate_lightmap_u_vs = False; d.build_nanite = True
+    tk = unreal.AssetImportTask(); tk.filename = f; tk.destination_path = dest; tk.destination_name = "SM_" + name; tk.replace_existing = True; tk.automated = True; tk.save = False; tk.options = o
+    AT.import_asset_tasks([tk]); m = unreal.load_asset(f"{dest}/SM_{name}"); assert m, ("not imported", name)
+    for i, sm in enumerate(list(m.get_editor_property("static_materials"))):
+        s = str(sm.get_editor_property("material_slot_name")).split(".")[0]; mi = unreal.load_asset(f"{ROOT}/Mat/MI_{s}"); assert mi, (name, "no material for the slot", s); m.set_material(i, mi)
+    b = m.get_editor_property("body_setup")
+    if b: b.set_editor_property("collision_trace_flag", unreal.CollisionTraceFlag.CTF_USE_COMPLEX_AS_SIMPLE)
+    eal.save_loaded_asset(m, False); return m
+
+
+def V(a): return unreal.Vector(*[float(x) for x in a])
+def color(a): return unreal.LinearColor(float(a[0]), float(a[1]), float(a[2]), 1.0)
+def names(a): return [unreal.Name(x) for x in a]
+
+
+def kinds(a, who):
+    for k in a: assert k in KINDS, (who, "no such building kind", k, KINDS)
+    return [KINDS.index(k) for k in a]
+
+
+def fill(o, d, keys):
+    for k in keys:
+        if k in d: o.set_editor_property(k, d[k])
+
+
+def tables(J):
+    F = []; D = []; S = []; plan = J["plan"]
+    for d in J.get("facings", []):
+        o = unreal.RDCityFacing31(); o.plan = plan; o.kinds = kinds(d["kinds"], "facing"); o.facings = names(d["names"]); F.append(o)
+    for d in J.get("dress", []):
+        o = unreal.RDCityDress31(); o.plan = plan; o.kinds = kinds(d.get("kinds", []), d["pieces"]); o.pieces = names(d["pieces"]); o.at = unreal.Name(d["at"])
+        fill(o, d, ("share", "fill", "z", "from_top", "out", "scale", "fit_width", "fit_share", "collision", "min_storeys", "boarded", "candelas", "radius"))
+        if "color" in d: o.color = color(d["color"])
+        if "light_at" in d: o.light_at = V(d["light_at"])
+        D.append(o)
+    for d in J.get("sets", []):
+        o = unreal.RDCitySet31(); o.id = unreal.Name(d["id"]); o.plan = plan; o.pieces = names(d.get("pieces", [])); o.where = unreal.Name(d["where"]); o.size = unreal.Vector2D(*[float(x) for x in d["size"]]); fill(o, d, ("count", "apart", "collision")); L = []
+        for q in d.get("parts", []):
+            p = unreal.RDCityPart31(); p.piece = unreal.Name(q.get("piece", "None")); r = q.get("rot", [0, 0, 0]); s = q.get("scale", 1); s = [s] * 3 if not isinstance(s, list) else s
+            p.xf = unreal.Transform(location=V(q.get("at", [0, 0, 0])), rotation=unreal.Rotator(roll=r[0], pitch=r[1], yaw=r[2]), scale=V(s)); p.motion = unreal.Name(q.get("motion", "None"))
+            fill(p, q, ("speed", "amp", "candelas", "radius", "fx_reach"))
+            if "axis" in q: p.axis = V(q["axis"])
+            if "color" in q: p.color = color(q["color"])
+            if q.get("fx"): fx = unreal.load_asset(q["fx"]); assert fx, ("no effect", q["fx"]); p.fx = fx
+            L.append(p)
+        o.parts = L; S.append(o)
+    return F, D, S
+
+
+def generator():
+    w = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world()
+    if not w or not w.get_path_name().startswith(MAP + "."): unreal.get_editor_subsystem(unreal.LevelEditorSubsystem).load_level(MAP)
+    return next(a for a in unreal.get_editor_subsystem(unreal.EditorActorSubsystem).get_all_level_actors() if isinstance(a, unreal.RDDungeonGenerator))
+
+
+def write(J, pcs, F, D, S):
+    g = generator(); allp = g.get_editor_property("pieces"); pre = J["prefix"]
+    if pcs is not None:
+        gone = [k for k in allp.keys() if str(k).startswith(pre) and str(k) not in pcs]
+        for k in gone: allp.pop(k)
+        for k, v in pcs.items(): allp[unreal.Name(k)] = v
+        g.set_editor_property("pieces", allp)
+        have = {str(k) for k in allp.keys()}
+        for o in D + S:
+            for n in o.pieces: assert str(n) in have, ("a piece that is not there", str(n))
+        for o in S:
+            for p in o.parts: assert str(p.piece) == "None" or str(p.piece) in have, ("a part that is not there", str(p.piece))
+    for prop, mine in (("city_facing31", F), ("city_dress31", D), ("city_sets31", S)): g.set_editor_property(prop, [o for o in g.get_editor_property(prop) if o.plan != J["plan"]] + mine)
+    g.modify(); ok = unreal.get_editor_subsystem(unreal.LevelEditorSubsystem).save_current_level(); P(J["kit"], "pieces", len(pcs or {}), "facings", len(F), "dress", len(D), "sets", len(S), "saved", ok); g = None
+
+
+def city(name, only=None):
+    J = json.load(open(os.path.join(ART, f"city_{name}31.json"), encoding="utf-8")); src = os.path.join(ART, *J["dir"].split("/")); dest = f"{ROOT}/{J['kit'].capitalize()}"; done = {}; pcs = {}
+    for k, d in J["pieces"].items():
+        assert k.startswith(J["prefix"]), ("a piece out of the city's prefix", k); n = d["mesh"]
+        if n not in done: done[n] = unreal.load_asset(f"{dest}/SM_{n}") if only and n not in only and eal.does_asset_exist(f"{dest}/SM_{n}") else mesh_import(src, dest, n, d.get("collision", True))
+        m = done[n]; b = m.get_bounding_box(); p = unreal.RDPiece(); p.mesh = m; p.collision = bool(d.get("collision", True)); s = d.get("scale", 1.0); r = d.get("rot", [0, 0, 0])
+        p.adjust = unreal.Transform(location=V(d.get("at", [0, 0, 0])), rotation=unreal.Rotator(roll=r[0], pitch=r[1], yaw=r[2]), scale=unreal.Vector(s, s, s)); p.size = (b.max - b.min) * s
+        if d.get("cull"): p.cull_distance = float(d["cull"])
+        pcs[k] = p
+    F, D, S = tables(J); write(J, pcs, F, D, S)
+
+
+def city_off(name):
+    J = json.load(open(os.path.join(ART, f"city_{name}31.json"), encoding="utf-8")); write(J, {}, [], [], [])
+
+
+args = sys.argv[1:]; opts = dict(a.split("=", 1) for a in args if "=" in a); parts = [q for a in args if "=" not in a for q in a.split(",") if q]
+if not parts: raise SystemExit(__doc__)
+i = 0
+while i < len(parts):
+    q = parts[i]; i += 1
+    if q == "textures": ids = [x for x in parts[i:] if x in TEX]; i += len(ids); part_textures(ids or None)
+    elif q in ("holy", "forge", "port", "mage"): city(q, set(opts["only"].split("+")) if opts.get("only") else None)
+    elif q.endswith("_off") and q[:-4] in ("holy", "forge", "port", "mage"): city_off(q[:-4])
+    elif q == "goods": import goods31; goods31.part_goods()
+    elif q in ("clankers", "creatures"): import walkers31; getattr(walkers31, "part_" + q)()
+    else: raise SystemExit(("no such part", q))
+del TEX
+gc.collect()
