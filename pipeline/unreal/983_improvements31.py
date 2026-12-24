@@ -31,8 +31,8 @@ def gen():
 
 
 def wild_pieces(g):
-    """the wilds' own pieces: every table's names carry the piece's number ("cave#2"); the towns' and dungeons' carry none"""
-    return {str(k): p for k, p in g.get_editor_property("pieces").items() if "#" in str(k) and p.mesh}
+    """the wilds' own pieces (WildPieces: a name with the piece's number, "cave#2", to its mesh)"""
+    return {str(k): m for k, m in g.get_editor_property("wild_pieces").items() if m}
 
 
 def two_sided(m):
@@ -47,7 +47,8 @@ def two_sided(m):
 def scan(out):
     g = gen(); os.makedirs(out, exist_ok=True)
     by = {}
-    for k, p in wild_pieces(g).items(): by.setdefault(p.mesh.get_path_name().split(".")[0], []).append(k)
+    for k, m in wild_pieces(g).items(): by.setdefault(m.get_path_name().split(".")[0], []).append(k)
+    assert by, "no wild piece"
     n = 0
     for path, names in sorted(by.items()):
         m = unreal.load_asset(path); secs = []
@@ -81,14 +82,13 @@ def both_sides(m, tag):
 
 def shell(off=False):
     g = gen(); fix = json.load(open(os.path.join(ART, "shell31.json"), encoding="utf-8"))["fix"]
-    pcs = g.get_editor_property("pieces"); n = 0
+    pcs = g.get_editor_property("wild_pieces"); n = 0
     for spath in fix:
         src = unreal.load_asset(spath); assert src, ("no mesh", spath)
         cpath = f"{L31}/Shell/{src.get_name()}_S31"
         if off:
             for k in list(pcs.keys()):
-                p = pcs[k]
-                if p.mesh and p.mesh.get_path_name().split(".")[0] == cpath: p.set_editor_property("mesh", src); pcs[k] = p; n += 1
+                if pcs[k] and pcs[k].get_path_name().split(".")[0] == cpath: pcs[k] = src; n += 1
             continue
         cm = unreal.load_asset(cpath) if eal.does_asset_exist(cpath) else eal.duplicate_asset(spath, cpath)
         assert cm, ("no copy", spath)
@@ -97,14 +97,10 @@ def shell(off=False):
             mi = both_sides(src.get_material(i), src.get_name()); cm.set_material(i, mi); done.append(mi.get_name() if mi else None)
         eal.save_loaded_asset(cm, False); names = []
         for k in list(pcs.keys()):
-            p = pcs[k]
-            if p.mesh and p.mesh.get_path_name().split(".")[0] in (spath, cpath):
-                p.set_editor_property("mesh", cm)
-                if p.material: p.set_editor_property("material", both_sides(p.material, src.get_name()))
-                pcs[k] = p; names.append(str(k)); n += 1
+            if pcs[k] and pcs[k].get_path_name().split(".")[0] in (spath, cpath): pcs[k] = cm; names.append(str(k)); n += 1
         REPORT.append(f"shell: {src.get_name()} -> {cm.get_name()} {done}, {len(names)} pieces {names[:12]}")
         assert names, ("no piece lays it", spath)
-    g.set_editor_property("pieces", pcs)
+    g.set_editor_property("wild_pieces", pcs)
     assert les.save_current_level(), "brokenspire not saved"
     REPORT.append(f"shell{'_off' if off else ''}: {n} pieces")
 
