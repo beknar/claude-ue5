@@ -287,6 +287,13 @@ def city_off(name):
     J = json.load(open(os.path.join(ART, f"city_{name}31.json"), encoding="utf-8")); write(J, {}, [], [], [])
 
 
+def module(n):
+    """a module beside this file, read anew (the editor's Python keeps the first)"""
+    import importlib
+    if HERE not in sys.path: sys.path.insert(0, HERE)
+    return importlib.reload(importlib.import_module(n))
+
+
 args = sys.argv[1:]; opts = dict(a.split("=", 1) for a in args if "=" in a); parts = [q for a in args if "=" not in a for q in a.split(",") if q]
 if not parts: raise SystemExit(__doc__)
 i = 0
@@ -295,8 +302,8 @@ while i < len(parts):
     if q == "textures": ids = [x for x in parts[i:] if x in TEX]; i += len(ids); part_textures(ids or None)
     elif q in ("holy", "forge", "port", "mage"): city(q, set(opts["only"].split("+")) if opts.get("only") else None)
     elif q.endswith("_off") and q[:-4] in ("holy", "forge", "port", "mage"): city_off(q[:-4])
-    elif q == "goods": import goods31; (goods31.part_goods_icons(opts["icons"]) if opts.get("icons") else goods31.part_goods())
-    elif q in ("clankers", "creatures"): import walkers31; getattr(walkers31, "part_" + q)()
+    elif q == "goods": m = module("goods31"); print("\n".join(str(x) for x in (m.part_goods_icons(opts["icons"]) if opts.get("icons") else m.part_goods()) or [])); m = None
+    elif q in ("clankers", "creatures"): m = module("walkers31"); getattr(m, "part_" + q)(); m = None
     else: raise SystemExit(("no such part", q))
 del TEX
 gc.collect()
