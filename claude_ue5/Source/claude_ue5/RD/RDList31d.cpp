@@ -52,6 +52,9 @@ namespace
 	TAutoConsoleVariable<float> CVarRDL31dEase(TEXT("rd.NightEase31"), 0.8f,
 		TEXT("rd.NightLight31: the seconds its light takes to go as the camera comes under a roof, and to come back"));
 
+	TAutoConsoleVariable<int32> CVarRDL31dCube(TEXT("rd.NightCube31"), 0,
+		TEXT("rd.NightAmbient31's cube: 0 our own white one made in play, 1 the engine's grey one (a trial)"));
+
 	/** the view moved farther than this in one frame (cm): a cut, not a walk */
 	constexpr double RDL31dCutCm = 3000.0;
 	/** an ambient light under this is not drawn */
@@ -118,7 +121,8 @@ void ARDDungeonGenerator::ApplyNightPost31()
 	const float Ambient = FMath::Clamp(CVarRDL31dAmbient.GetValueOnGameThread(), 0.f, 1.f) * W * Night;
 	if (Ambient > RDL31dLeast)
 	{
-		if (!NightCube31) NightCube31 = RDL31dWhiteCube();
+			const int32 Which = CVarRDL31dCube.GetValueOnGameThread();
+			if (!NightCube31 || Which != NightCubeIs31) { NightCubeIs31 = Which; NightCube31 = Which ? LoadObject<UTextureCube>(nullptr, TEXT("/Engine/EngineResources/GrayLightTextureCube.GrayLightTextureCube")) : RDL31dWhiteCube(); }
 		Pp.AmbientCubemap = NightCube31;
 		Pp.bOverride_AmbientCubemapIntensity = true;
 		Pp.AmbientCubemapIntensity = Ambient;

@@ -112,6 +112,8 @@ struct FRDCityGround31
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "City31") bool bWide = false;
 	/** the town's ground paved this many tiles back from its harbour's edge, where no road is (0: none) */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "City31") int32 Quay = 0;
+	/** the share of the town's grass clumps kept (a forge city's ashen ground grows little); the draws of those left out still made */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "City31") float Grass = 1.f;
 };
 
 /** a city's building kinds given other walls: "<Facing>.<part>" in place of the style's own piece, wherever that piece exists */

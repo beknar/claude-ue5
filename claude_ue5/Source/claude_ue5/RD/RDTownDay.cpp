@@ -68,6 +68,7 @@ void ARDDungeonGenerator::BeginDayNight()
 		DaySunIndirect31 = DaySun->IndirectLightingIntensity; DaySunScatter31 = DaySun->VolumetricScatteringIntensity;
 		DaySkyLight = DaySky ? DaySky->Intensity : 1.f;
 		DayFogLight = DayFog ? DayFog->FogInscatteringLuminance : FLinearColor(0.4f, 0.45f, 0.5f);
+		DayFogSky31 = DayFog ? DayFog->SkyAtmosphereAmbientContributionColorScale : FLinearColor::White;
 		DayBias = DayPost ? DayPost->Settings.AutoExposureBias : 0.f;
 		bDayBaseRead = true;
 	}
@@ -172,7 +173,11 @@ void ARDDungeonGenerator::ApplyDayNight()
 		const float Dusk = bSky7 && bWild ? RDTDSmooth(-6.f, 0.f, Elev) * (1.f - RDTDSmooth(4.f, 28.f, Elev)) : 0.f;
 		const FLinearColor DuskTint = FMath::Lerp(FLinearColor::White, Low * FogLowSunShare, Dusk);
 		// (the list of 2026-11-14: a whiteout's white and a dust storm's brown, eased in with the weather (SkyFogTint))
-		DayFog->SetFogInscatteringColor(DayFogLight * FMath::Lerp(0.12f, 1.f, DayLight) * DuskTint * SkyFogTint * FMath::Lerp(FLinearColor::White, CityHazePlan31 == 4 ? CityHazeTintMage31 : CityHazeTint31, FMath::Clamp(CityHaze31, 0.f, 1.f)));
+		const FLinearColor Haze31 = FMath::Lerp(FLinearColor::White, CityHazePlan31 == 4 ? CityHazeTintMage31 : CityHazeTint31, FMath::Clamp(CityHaze31, 0.f, 1.f));
+		DayFog->SetFogInscatteringColor(DayFogLight * FMath::Lerp(0.12f, 1.f, DayLight) * DuskTint * SkyFogTint * Haze31);
+		// (the sky's own share of the fog is blue: tinted without it, Ashenreach's brown haze read mauve (f31b))
+		const FLinearColor Sky31 = DayFogSky31 * Haze31;
+		if (!Sky31.Equals(DayFog->SkyAtmosphereAmbientContributionColorScale, 1.e-3f)) DayFog->SetSkyAtmosphereAmbientContributionColorScale(Sky31);
 	}
 	// (the exposure's bias, DayBias + NightExposureBias by night, and rd.NightLight31's share of it kept and ambient light: RDList31d.cpp)
 	ApplyNightPost31();

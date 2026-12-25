@@ -2915,13 +2915,14 @@ void ARDSection::TownGrass(FRandomStream& R)
 			for (int32 D = 0; D < 4 && !bByRoad; ++D) { const FIntPoint Q = T + RDTDir4[D]; bByRoad = In(Q) && Road[Idx(Q)]; }
 			const FVector C = TileWorld(T);
 			const int32 Nc = bByRoad ? R.RandRange(1, 2) : R.RandRange(2, 4);
+			const FRDCityGround31* Gg = Generator->CityGroundOf31(); const float Keep = Gg ? Gg->Grass : 1.f;
 			const bool bPaved = CityQuay31(T);          // (a paved quay grows nothing; the draws still made, so the rest of the town's stay as they are)
 			for (int32 K = 0; K < Nc; ++K)
 			{
 				const float Sp = bByRoad ? 80.f : 135.f;
 				const FTransform Gt(FRotator(0, R.FRandRange(0.f, 360.f), 0), C + FVector(R.FRandRange(-Sp, Sp), R.FRandRange(-Sp, Sp), 0.f), FVector(R.FRandRange(0.7f, 1.25f)));
 				const TCHAR* Gm = Grass[R.RandRange(0, 3)];
-				if (bPaved) continue;
+				if (bPaved || (Keep < 1.f && (HashCombineFast(GetTypeHash(T), K * 2654435761u) % 1000u) >= uint32(Keep * 1000.f))) continue;
 				AddPiece(Gm, Gt, true);
 				++TownGrassClumps;
 			}

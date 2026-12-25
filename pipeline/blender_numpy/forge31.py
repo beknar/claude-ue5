@@ -779,7 +779,7 @@ def city():
     def light(at, cd, radius, color=FURNACE): return part(at=at, cd=cd, radius=radius, color=color)
     def smoke(at, scale=1.0): return part("Plume", at, scale=scale)
     def one(id_, pieces, where, count, size, apart, parts): return {"id": id_, "pieces": ["Forge31." + p for p in pieces], "where": where, "count": count, "size": size, "apart": apart, "collision": True, "parts": parts}
-    D = {"plan": 2, "prefix": "Forge31", "kit": "forge31", "dir": "kits/forge", "ground": {"texture": "cobble_soot", "tile": 200, "wide": True}, "pieces": P,
+    D = {"plan": 2, "prefix": "Forge31", "kit": "forge31", "dir": "kits/forge", "ground": {"texture": "cobble_soot", "tile": 200, "wide": True, "grass": 0.12, "soil": {"grey": 0.85, "tint": [0.62, 0.50, 0.42]}}, "pieces": P,
          "facings": [{"kinds": works, "names": ["Forge31F", "Forge31G"]}, {"kinds": homes, "names": ["Forge31H"]}],
          "dress": [
              dress(works, ["BoilerDome"], "eave", 0.5, z=20, fit_width=1000, fit_share=0.58, collision=True, boarded=True),

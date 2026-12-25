@@ -2072,7 +2072,7 @@ public:
 	float DaySunIndirect31 = 1.f, DaySunScatter31 = 1.f, DaySunSurface31 = 1.f;
 	bool bDayBaseRead = false;
 	UPROPERTY(Transient) TObjectPtr<class UDirectionalLightComponent> DayMoonKept;
-	FLinearColor DaySunColor = FLinearColor::White, DayFogLight = FLinearColor::White;
+	FLinearColor DaySunColor = FLinearColor::White, DayFogLight = FLinearColor::White, DayFogSky31 = FLinearColor::White;
 
 	// ---- the user's list of 2026-11-04 (docs/improvements7.txt; RDTown7.cpp, RDSky.cpp, RDWildLife.cpp; 890 sets them)
 	/** the town: a street's cobbles half as wide as this (cm: "at most 3 people wide"), the open ground's rise and fall (cm), how
@@ -2198,7 +2198,7 @@ public:
 	/** the list of 2026-12-24, PR 9 (RDSky.cpp, rd.CityHaze31): Ashenreach's smoke round her, 0 to 1, its share of the fog's density and its brown */
 	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List31") float CityHaze31 = 0.f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List31") float CityHazeBoost31 = 4.f;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List31") FLinearColor CityHazeTint31 = FLinearColor(1.20f, 0.70f, 0.38f);
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List31") FLinearColor CityHazeTint31 = FLinearColor(1.15f, 0.76f, 0.44f);
 	/** Kethrys Spire's: the haze there is 0.45 at most, so the tint is strong */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List31") FLinearColor CityHazeTintMage31 = FLinearColor(0.45f, 0.72f, 1.5f);
 	int32 CityHazePlan31 = 0;
@@ -7776,7 +7776,7 @@ public:
 	float NightTown31 = 0.f, NightOpen31 = 1.f, NightTownWant31 = 0.f, NightOpenWant31 = 1.f, NightLookT31 = 0.f;
 	double NightTickAt31 = -100.0;
 	FVector NightCam31 = FVector::ZeroVector;
-	bool bNightAmbient31 = false;
+	int32 NightCubeIs31 = 0; bool bNightAmbient31 = false;
 	int32 NightSaid31 = -1;
 	// ---- the list of 2026-12-17, PR 8 (RDList29g.h, RDList29g.cpp): no stutter in a walking line (rd.Smooth29, rd.Smooth29Reach)
 	/** every frame after the actors' ticks (the world's post-actor tick): the townsfolk thinking at an interval, drawn within the reach, their

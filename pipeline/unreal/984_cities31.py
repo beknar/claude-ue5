@@ -98,27 +98,30 @@ def smoke():
     U = unreal; MP = U.MaterialProperty; path = ROOT + "/Mat/M_T31_Smoke"
     if not eal.does_asset_exist(ROOT + "/Tex/T31_smoke_D"): tex_import(["smoke"])
     tx = U.load_asset(ROOT + "/Tex/T31_smoke_D"); assert tx, "run tex31_paint.py smoke first"
-    if not eal.does_asset_exist(path):
-        m = AT.create_asset("M_T31_Smoke", ROOT + "/Mat", U.Material, U.MaterialFactoryNew()); m.set_editor_property("blend_mode", U.BlendMode.BLEND_TRANSLUCENT)
+    # (its graph made anew in place each run: f31b's was 8 % solid, its thresholds for the picture's greys and not for the light they are read as, and
+    #  its foot and end changed about (a mesh's v runs down from Blender's))
+    m = U.load_asset(path) if eal.does_asset_exist(path) else AT.create_asset("M_T31_Smoke", ROOT + "/Mat", U.Material, U.MaterialFactoryNew()); MEL.delete_all_material_expressions(m)
+    if m:
+        m.set_editor_property("blend_mode", U.BlendMode.BLEND_TRANSLUCENT)
         m.set_editor_property("translucency_lighting_mode", U.TranslucencyLightingMode.TLM_VOLUMETRIC_NON_DIRECTIONAL)
-        uv = node(m, U.MaterialExpressionTextureCoordinate, -1600, 0); v = node(m, U.MaterialExpressionComponentMask, -1400, 500, r=False, g=True, b=False, a=False); MEL.connect_material_expressions(uv, "", v, "")
+        uv = node(m, U.MaterialExpressionTextureCoordinate, -1600, 0); v0 = node(m, U.MaterialExpressionComponentMask, -1500, 500, r=False, g=True, b=False, a=False); MEL.connect_material_expressions(uv, "", v0, ""); v = node(m, U.MaterialExpressionOneMinus, -1350, 500); MEL.connect_material_expressions(v0, "", v, "")
         def mul(a, b, x, y, kb=None):
             e = node(m, U.MaterialExpressionMultiply, x, y); MEL.connect_material_expressions(a, "", e, "A")
             if b is not None: MEL.connect_material_expressions(b, "", e, "B")
             else: e.set_editor_property("const_b", kb)
             return e
         S = []
-        for q, (tu, tv, sp) in enumerate(((2.0, 2.2, -0.055), (3.0, 4.6, -0.10))):
+        for q, (tu, tv, sp) in enumerate(((2.0, 2.2, 0.055), (3.0, 4.6, 0.10))):
             c = node(m, U.MaterialExpressionTextureCoordinate, -1400, 200 * q, u_tiling=tu, v_tiling=tv); p = node(m, U.MaterialExpressionPanner, -1200, 200 * q, speed_x=0.012 * (1 - 2 * q), speed_y=sp); MEL.connect_material_expressions(c, "", p, "Coordinate")
             t = node(m, U.MaterialExpressionTextureSample, -1000, 200 * q, texture=tx); MEL.connect_material_expressions(p, "", t, "UVs"); S.append(t)
         ad = node(m, U.MaterialExpressionAdd, -750, 100); MEL.connect_material_expressions(S[0], "R", ad, "A"); MEL.connect_material_expressions(S[1], "R", ad, "B"); half = mul(ad, None, -620, 100, 0.5)
-        # (its body: over 0.25 of the billows, whole at 0.7)
-        b = node(m, U.MaterialExpressionSmoothStep, -480, 100, const_min=0.22, const_max=0.68); MEL.connect_material_expressions(half, "", b, "Value")
-        fr = node(m, U.MaterialExpressionFresnel, -900, 420, exponent=1.4, base_reflect_fraction=0.0); inv = node(m, U.MaterialExpressionOneMinus, -750, 420); MEL.connect_material_expressions(fr, "", inv, "")
+        # (its body: the greys of the picture as light: half of it under 0.24)
+        b = node(m, U.MaterialExpressionSmoothStep, -480, 100, const_min=0.05, const_max=0.26); MEL.connect_material_expressions(half, "", b, "Value")
+        fr = node(m, U.MaterialExpressionFresnel, -900, 420, exponent=2.2, base_reflect_fraction=0.0); inv = node(m, U.MaterialExpressionOneMinus, -750, 420); MEL.connect_material_expressions(fr, "", inv, "")
         foot = node(m, U.MaterialExpressionSmoothStep, -1100, 560, const_min=0.0, const_max=0.05); MEL.connect_material_expressions(v, "", foot, "Value")
         up = node(m, U.MaterialExpressionSmoothStep, -1100, 680, const_min=0.35, const_max=1.0); MEL.connect_material_expressions(v, "", up, "Value"); end = node(m, U.MaterialExpressionOneMinus, -950, 680); MEL.connect_material_expressions(up, "", end, "")
-        o = mul(mul(b, inv, -350, 250), mul(foot, end, -750, 600), -220, 350); op = node(m, U.MaterialExpressionScalarParameter, -350, 480, parameter_name="Opacity", default_value=0.85); MEL.connect_material_property(mul(o, op, -90, 350), "", MP.MP_OPACITY)
-        c = node(m, U.MaterialExpressionVectorParameter, -600, -250, parameter_name="Color", default_value=U.LinearColor(0.20, 0.175, 0.15, 1)); sh = node(m, U.MaterialExpressionLinearInterpolate, -400, -80, const_a=0.45, const_b=1.15); MEL.connect_material_expressions(half, "", sh, "Alpha")
+        o = mul(mul(b, inv, -350, 250), mul(foot, end, -750, 600), -220, 350); op = node(m, U.MaterialExpressionScalarParameter, -350, 480, parameter_name="Opacity", default_value=0.95); MEL.connect_material_property(mul(o, op, -90, 350), "", MP.MP_OPACITY)
+        c = node(m, U.MaterialExpressionVectorParameter, -600, -250, parameter_name="Color", default_value=U.LinearColor(0.15, 0.125, 0.10, 1)); sh = node(m, U.MaterialExpressionLinearInterpolate, -400, -80, const_a=0.35, const_b=2.2); MEL.connect_material_expressions(half, "", sh, "Alpha")
         MEL.connect_material_property(mul(c, sh, -250, -200), "", MP.MP_BASE_COLOR); r = node(m, U.MaterialExpressionConstant, -250, 0, r=1.0); MEL.connect_material_property(r, "", MP.MP_ROUGHNESS)
         MEL.set_material_usage(m, U.MaterialUsage.MATUSAGE_INSTANCED_STATIC_MESHES); MEL.recompile_material(m); eal.save_loaded_asset(m, False)
     mi = instance("MI_T31_smoke", U.load_asset(path)); MEL.update_material_instance(mi); eal.save_loaded_asset(mi, False); P("smoke", mi.get_path_name())
@@ -246,7 +249,25 @@ def ground(J):
             l = node(m, U.MaterialExpressionLinearInterpolate, -150, {"D": 1600, "N": 1850, "ORM": 2100}[k]); a = MEL.connect_material_expressions(was, out, l, "A"); b = MEL.connect_material_expressions(T[k], pin, l, "B"); c = MEL.connect_material_expressions(vc, "G", l, "Alpha")
             assert a and b and c and MEL.connect_material_property(l, "", prop), ("not joined", prop)
         MEL.recompile_material(m); eal.save_loaded_asset(m, False); P(name, "made from", src.get_name(), MEL.get_statistics(m).num_pixel_shader_instructions, "instructions")
-    o = unreal.RDCityGround31(); o.plan = J["plan"]; o.material = unreal.load_asset(path); o.wide = bool(d.get("wide", False)); o.quay = int(d.get("quay", 0)); return [o]
+    if d.get("soil"): soil(path, d["soil"])
+    o = unreal.RDCityGround31(); o.plan = J["plan"]; o.material = unreal.load_asset(path); o.grass = float(d.get("grass", 1.0)); o.wide = bool(d.get("wide", False)); o.quay = int(d.get("quay", 0)); return [o]
+
+
+def soil(path, d):
+    """the ground under the paving turned toward its own grey and tinted (a forge city's ash in place of the grass's green): once in the graph, its
+    numbers set each run"""
+    U = unreal; MP = U.MaterialProperty; m = U.load_asset(path); names_ = {str(x) for x in MEL.get_vector_parameter_names(m)}
+    if "SoilTint" not in names_:
+        l = MEL.get_material_property_input_node(m, MP.MP_BASE_COLOR); was = next(iter(MEL.get_inputs_for_material_expression(m, l))); assert isinstance(l, U.MaterialExpressionLinearInterpolate) and was, ("not the paving's lerp", l)
+        out = MEL.get_input_node_output_name_for_material_expression(l, was); s = node(m, U.MaterialExpressionDesaturation, -480, 1400); k = node(m, U.MaterialExpressionScalarParameter, -650, 1450, parameter_name="SoilGrey", default_value=float(d["grey"]))
+        mu = node(m, U.MaterialExpressionMultiply, -320, 1400); v = node(m, U.MaterialExpressionVectorParameter, -650, 1520, parameter_name="SoilTint", default_value=U.LinearColor(*d["tint"], 1.0))
+        a = [MEL.connect_material_expressions(was, out, s, ""), MEL.connect_material_expressions(k, "", s, "Fraction"), MEL.connect_material_expressions(s, "", mu, "A"), MEL.connect_material_expressions(v, "", mu, "B"), MEL.connect_material_expressions(mu, "", l, "A")]
+        assert all(a), ("the soil not joined", a)
+    else:
+        for e in MEL.get_material_expressions(m) if hasattr(MEL, "get_material_expressions") else []:
+            if isinstance(e, U.MaterialExpressionVectorParameter) and str(e.get_editor_property("parameter_name")) == "SoilTint": e.set_editor_property("default_value", U.LinearColor(*d["tint"], 1.0))
+            if isinstance(e, U.MaterialExpressionScalarParameter) and str(e.get_editor_property("parameter_name")) == "SoilGrey": e.set_editor_property("default_value", float(d["grey"]))
+    MEL.recompile_material(m); eal.save_loaded_asset(m, False); P("soil", m.get_name(), d)
 
 
 def generator():
