@@ -31629,11 +31629,11 @@ def walkers31_core(res, city, kinds, solid):
     for kd in kinds:
         w = next((x for x in walkers31() if x["kind"] == kd), None)
         if w is None: continue
-        g.put_walker31(w["id"], 0.5); yield; w = walker31(w["id"]); d_ = 450.0 + 1.2 * w["height"]
-        stand31(w, -d_, pitch=math.degrees(math.atan2(w["height"] * 0.5 - 165.0, d_))); yield from rwait(2.0)
-        for _ in range(3):          # (one that stood to rest most of the time says nothing of its walk: watched again)
-            r = yield from feet_watch31(w["id"], 9.0); res["feet"][kd] = r
-            if not r["frames"] or r["path_cm"] > 250: break
+        for sh_ in (0.5, 0.3, 0.7, 0.4):          # (one that stood to rest most of the time, or behind something from there, says nothing of its walk: watched again, farther on)
+            g.put_walker31(w["id"], sh_); yield; w = walker31(w["id"]); d_ = 450.0 + 1.2 * w["height"]
+            stand31(w, -d_, pitch=math.degrees(math.atan2(w["height"] * 0.5 - 165.0, d_))); yield from rwait(2.0)
+            r = yield from feet_watch31(w["id"], 9.0); r["share"] = sh_; res["feet"][kd] = r
+            if r["frames"] >= 60 and r["path_cm"] > 250: break
         if solid or kd == "Stag":
             ok &= cond(res, f"feet {kd}", {"walked and was read": r["frames"] >= 60 and r["path_cm"] > 250, "its feet on the ground": r["low_min"] is not None and r["low_min"] > -6.0 and r["low_max"] < 6.0,
                                            # (the stag on its four feet has no pose of its walk with all of them under it: its set-out and stop still drag a hoof; its walk is asked)
@@ -31707,9 +31707,10 @@ def solid31(res):
     for name, reach in (("near", 40), ("reach 3 m", 3)):
         t0 = now()          # (the last vent's steam gone first: k31a read it as the next one's)
         while now() - t0 < 15.0 and walker31(i)["steam"]: yield
-        cv25(f"rd.WalkerSteam31M {reach}"); g.put_walker31(i, 0.5); yield; w = walker31(i); stand31(w, -(500.0 + w["height"]), pitch=8.0); g.vent_walker31(i); t0 = now(); most = 0; clip = 0; shot_ = False
-        while now() - t0 < 12.0:
+        cv25(f"rd.WalkerSteam31M {reach}"); g.put_walker31(i, 0.5); yield; w = walker31(i); stand31(w, -(500.0 + w["height"]), pitch=8.0); t0 = now(); most = 0; clip = 0; shot_ = False
+        while now() - t0 < 20.0:
             x = walker31(i); clip |= x["state"] == "vent"; most = max(most, x["steam"])
+            if not clip and x["state"] == "walk": g.vent_walker31(i)          # (asked while it turned or stood it did not: k31c)
             if x["steam"] and not shot_: yield from rwait(0.7); shot_ = yield from shot_file19("clanker31_steam")
             if clip and x["state"] != "vent": break
             yield

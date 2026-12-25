@@ -608,6 +608,9 @@ void ARDWalkers31::Bands(FRDWalker31& W, const FVector& Cam, float Now)
 		W.Body->bPauseAnims = bSl; W.Body->SetComponentTickEnabled(!bSl);
 		if (bSl) W.SpeedNow = 0.f;
 	}
+	// (every frame's pose within 30 m: with the engine's rate by its size on the screen a pose held some frames carried its planted feet along (72 cm, 884 k31c))
+	const bool bUro = W.Dist > (W.Body->bEnableUpdateRateOptimizations ? 2700.f : 3000.f);
+	if (W.Body->bEnableUpdateRateOptimizations != bUro) W.Body->bEnableUpdateRateOptimizations = bUro;
 	if (bHd != W.bHidden) { W.bHidden = bHd; W.Body->SetVisibility(!bHd); if (W.Light) W.Light->SetVisibility(!bHd); }
 	static IConsoleVariable* Rt = IConsoleManager::Get().FindConsoleVariable(TEXT("rd.NpcRT31"));
 	const float RtCm = Rt ? Rt->GetFloat() * 100.f : 1200.f;
