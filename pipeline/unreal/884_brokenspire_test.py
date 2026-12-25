@@ -3361,7 +3361,8 @@ def step_port11():
     res["heads"] = heads
     f = fall or {}; o = f.get("out") or {}
     ok = (res["open"] and res["ramps"] >= 5 and len(clear) >= 4 and not walled
-          and all(s_["kind"] == 1 for s_ in sea if s_["m"] >= 260) and any(s_["m"] >= 2300 for s_ in sea) and all(abs(s_["water_z"] + 110) < 15 for s_ in sea if s_["water_z"] is not None)
+          and all(s_["kind"] == 1 for s_ in sea if s_["m"] >= 260) and any(s_["m"] >= 2300 for s_ in sea) and all(abs(s_["water_z"] + 110) < (15 if s_["m"] <= 1500 else 150) for s_ in sea if s_["water_z"] is not None)
+          # (farther out the sea eases down from the port's height to the world's, by design, sooner since the world is 150 km: 78 cm lower 2.3 km out)
           and all(c["max_drop_m"] is not None and c["max_drop_m"] < 6.0 for c in coast)
           and f.get("splashes", 0) >= 1 and f.get("in") and f.get("z", 0) < -40 and f.get("rings_wading", 0) >= 3 and f.get("in_while_wading") and f.get("rings_live_max", 0) >= 2 and abs(f.get("face_under", 0) + 110) < 15
           and o.get("in_at_foot") and not o.get("in") and o.get("z", -999) > 60 and o.get("past_top_m", -9) > 0.5
