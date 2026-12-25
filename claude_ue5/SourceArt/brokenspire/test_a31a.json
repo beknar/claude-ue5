@@ -1,0 +1,428 @@
+{
+ "tag": "a31a",
+ "plan": [
+  "float31@graymourne+brokenspire",
+  "night31"
+ ],
+ "level": "brokenspire",
+ "steps": [
+  {
+   "step": "float31",
+   "ok": false,
+   "failed": [
+    "Graymourne: over the water",
+    "Graymourne: hung",
+    "Brokenspire: hung"
+   ],
+   "cities": {
+    "Graymourne": {
+     "laid": 5723.3,
+     "sum": {
+      "nodes": 46469.0,
+      "ground": 33404.0,
+      "supported": 46226.0,
+      "unsupported": 243.0,
+      "groups": 224.0,
+      "excused": 204.0,
+      "far": 0.0,
+      "base": 0.0
+     },
+     "hung": 11,
+     "hung_first": [
+      {
+       "meshes": {
+        "SM_BigFishNet": 1
+       },
+       "foot": 317.0,
+       "under": 7.0,
+       "c": [
+        9920237,
+        -17667,
+        513
+       ],
+       "comp": "HierarchicalInstancedStaticMeshComponent_79",
+       "gap_cm": 310
+      },
+      {
+       "meshes": {
+        "SM_BigFishNet": 1
+       },
+       "foot": 298.0,
+       "under": -10.0,
+       "c": [
+        9887167,
+        2164,
+        494
+       ],
+       "comp": "HierarchicalInstancedStaticMeshComponent_79",
+       "gap_cm": 308
+      },
+      {
+       "meshes": {
+        "SM_BigFishNet": 1
+       },
+       "foot": 305.0,
+       "under": 0.0,
+       "c": [
+        9922212,
+        -21816,
+        501
+       ],
+       "comp": "HierarchicalInstancedStaticMeshComponent_79",
+       "gap_cm": 305
+      },
+      {
+       "meshes": {
+        "SM_BigFishNet": 1
+       },
+       "foot": 303.0,
+       "under": -2.0,
+       "c": [
+        9922418,
+        17952,
+        499
+       ],
+       "comp": "HierarchicalInstancedStaticMeshComponent_79",
+       "gap_cm": 305
+      },
+      {
+       "meshes": {
+        "SM_BigFishNet": 1
+       },
+       "foot": 306.0,
+       "under": 2.0,
+       "c": [
+        9924231,
+        18095,
+        502
+       ],
+       "comp": "HierarchicalInstancedStaticMeshComponent_79",
+       "gap_cm": 304
+      },
+      {
+       "meshes": {
+        "SM_Crate_A_01": 1
+       },
+       "foot": 203.0,
+       "under": -3.0,
+       "c": [
+        9892670,
+        -1632,
+        272
+       ],
+       "comp": "HierarchicalInstancedStaticMeshComponent_25",
+       "gap_cm": 206
+      },
+      {
+       "meshes": {
+        "SM_Crate_A_01": 1
+       },
+       "foot": 205.0,
+       "under": 0.0,
+       "c": [
+        9906586,
+        1544,
+        273
+       ],
+       "comp": "HierarchicalInstancedStaticMeshComponent_25",
+       "gap_cm": 205
+      },
+      {
+       "meshes": {
+        "SM_Crate_A_01": 1
+       },
+       "foot": 188.0,
+       "under": -2.0,
+       "c": [
+        9895457,
+        -2523,
+        269
+       ],
+       "comp": "HierarchicalInstancedStaticMeshComponent_25",
+       "gap_cm": 190
+      }
+     ],
+     "rest": {
+      "n": 213,
+      "by_mesh": {
+       "SM_Torch_A": 97,
+       "SM_C24_Cloth": 79,
+       "SM_Kit_BreadLoaf": 20,
+       "SM_Kit_BreadRound": 14,
+       "SM_Kit_Cheese": 9,
+       "SM_Crate_A_01": 3,
+       "SM_Hay_02a": 1
+      }
+     },
+     "over_water": {
+      "n": 181,
+      "first": [
+       [
+        "DkKeep",
+        "keep",
+        -10,
+        195,
+        9921210,
+        -15150
+       ],
+       [
+        "DkKeep",
+        "keep",
+        53,
+        195,
+        9921147,
+        -15150
+       ],
+       [
+        "DkKeep",
+        "keep",
+        117,
+        195,
+        9921083,
+        -15150
+       ],
+       [
+        "DkKeep",
+        "keep",
+        -10,
+        195,
+        9921210,
+        -10050
+       ],
+       [
+        "DkKeep",
+        "keep",
+        53,
+        195,
+        9921147,
+        -10050
+       ],
+       [
+        "DkKeep",
+        "keep",
+        117,
+        195,
+        9921083,
+        -10050
+       ],
+       [
+        "DkKeep",
+        "keep",
+        -10,
+        195,
+        9921210,
+        -3450
+       ],
+       [
+        "DkKeep",
+        "keep",
+        53,
+        195,
+        9921147,
+        -3450
+       ]
+      ]
+     },
+     "pics": [
+      "E:\\code\\claude-ue5\\claude_ue5\\Saved\\Screenshots\\WindowsEditor\\bs_a31a_float31_graymourne_0.png",
+      "E:\\code\\claude-ue5\\claude_ue5\\Saved\\Screenshots\\WindowsEditor\\bs_a31a_float31_graymourne_1.png",
+      "E:\\code\\claude-ue5\\claude_ue5\\Saved\\Screenshots\\WindowsEditor\\bs_a31a_float31_graymourne_2.png"
+     ]
+    },
+    "Brokenspire": {
+     "laid": 893.2,
+     "sum": {
+      "nodes": 47778.0,
+      "ground": 34086.0,
+      "supported": 47497.0,
+      "unsupported": 281.0,
+      "groups": 235.0,
+      "excused": 139.0,
+      "far": 0.0,
+      "base": 0.0
+     },
+     "hung": 4,
+     "hung_first": [
+      {
+       "meshes": {
+        "SM_Crate_A_01": 1
+       },
+       "foot": 192.0,
+       "under": 1.0,
+       "c": [
+        -14952,
+        3029,
+        273
+       ],
+       "comp": "HierarchicalInstancedStaticMeshComponent_37",
+       "gap_cm": 191
+      },
+      {
+       "meshes": {
+        "SM_Crate_A_01": 1
+       },
+       "foot": 190.0,
+       "under": -0.0,
+       "c": [
+        -11172,
+        -2350,
+        271
+       ],
+       "comp": "HierarchicalInstancedStaticMeshComponent_37",
+       "gap_cm": 190
+      },
+      {
+       "meshes": {
+        "SM_Log_A": 1
+       },
+       "foot": 100.0,
+       "under": 0.0,
+       "c": [
+        15493,
+        -1894,
+        140
+       ],
+       "comp": "HierarchicalInstancedStaticMeshComponent_68",
+       "gap_cm": 100
+      },
+      {
+       "meshes": {
+        "SM_Log_A": 1
+       },
+       "foot": 100.0,
+       "under": 0.0,
+       "c": [
+        -17507,
+        4406,
+        140
+       ],
+       "comp": "HierarchicalInstancedStaticMeshComponent_68",
+       "gap_cm": 100
+      }
+     ],
+     "rest": {
+      "n": 231,
+      "by_mesh": {
+       "SM_Torch_A": 91,
+       "SM_C24_Cloth": 74,
+       "SM_Shield_1": 37,
+       "SM_Axe": 25,
+       "SM_Kit_Cheese": 12,
+       "SM_Kit_BreadRound": 10,
+       "SM_Kit_BreadLoaf": 9,
+       "SM_Spear": 9,
+       "SM_Kit_PotRack": 3,
+       "SM_Crate_A_01": 2,
+       "SM_Hay_02a": 1
+      }
+     },
+     "pics": [
+      "E:\\code\\claude-ue5\\claude_ue5\\Saved\\Screenshots\\WindowsEditor\\bs_a31a_float31_brokenspire_0.png",
+      "E:\\code\\claude-ue5\\claude_ue5\\Saved\\Screenshots\\WindowsEditor\\bs_a31a_float31_brokenspire_1.png",
+      "E:\\code\\claude-ue5\\claude_ue5\\Saved\\Screenshots\\WindowsEditor\\bs_a31a_float31_brokenspire_2.png"
+     ]
+    }
+   }
+  },
+  {
+   "step": "night31",
+   "ok": true,
+   "failed": [],
+   "world_wait": {
+    "ok": true,
+    "s": 1.0,
+    "held": {},
+    "first": {
+     "gen_ticks": 555,
+     "paused": 0,
+     "menu": 0,
+     "panel": 0,
+     "opening_menu": 0,
+     "cover": 0,
+     "game_s": 60.21,
+     "real_s": 111.64
+    },
+    "last": {
+     "gen_ticks": 569,
+     "paused": 0,
+     "menu": 0,
+     "panel": 0,
+     "opening_menu": 0,
+     "cover": 0,
+     "game_s": 61.24,
+     "real_s": 112.67
+    }
+   },
+   "far_m": 265,
+   "off": {
+    "homeless": 2,
+    "at_noon": {
+     "s": 1.0,
+     "back": 2
+    },
+    "gone_s": 40.6,
+    "gone": 2,
+    "seen_far_cm": 29057,
+    "ghosts": [
+     {
+      "name": "RDTownsfolk_699",
+      "title": "a beggar",
+      "fade": 0.0,
+      "slots": 3,
+      "mesh": "SK_UE5_NPC_Beggar_01_Full_01",
+      "at": [
+       3501350,
+       -8577
+      ]
+     },
+     {
+      "name": "RDTownsfolk_700",
+      "title": "a beggar",
+      "fade": 0.0,
+      "slots": 3,
+      "mesh": "SK_UE5_NPC_Beggar_01_Full_01",
+      "at": [
+       3501350,
+       -8550
+      ]
+     }
+    ],
+    "near": 2,
+    "pic": "E:\\code\\claude-ue5\\claude_ue5\\Saved\\Screenshots\\WindowsEditor\\bs_a31a_night31_0.png"
+   },
+   "on": {
+    "homeless": 2,
+    "at_noon": {
+     "s": 3.1,
+     "back": 2
+    },
+    "gone_s": 6.1,
+    "gone": 2,
+    "seen_far_cm": 29061,
+    "ghosts": [],
+    "near": 2,
+    "census": 108,
+    "bad": {}
+   },
+   "morning": {
+    "s": 1.1,
+    "n": 2,
+    "whole": 2
+   }
+  }
+ ],
+ "windows_hidden": "claude_ue5 - Unreal Editor, Message Log",
+ "square_dyn_res_found": 1,
+ "shots": [
+  "bs_a31a_float31_graymourne_0.png",
+  "bs_a31a_float31_graymourne_1.png",
+  "bs_a31a_float31_graymourne_2.png",
+  "bs_a31a_float31_brokenspire_0.png",
+  "bs_a31a_float31_brokenspire_1.png",
+  "bs_a31a_float31_brokenspire_2.png",
+  "bs_a31a_night31_0.png"
+ ],
+ "error": null,
+ "saves_put_back": 1,
+ "windows_shown_again": 2
+}

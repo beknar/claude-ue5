@@ -1,0 +1,1536 @@
+{
+ "tag": "n31a",
+ "plan": [
+  "night31",
+  "float31",
+  "docks27"
+ ],
+ "level": "brokenspire",
+ "steps": [
+  {
+   "step": "night31",
+   "ok": true,
+   "failed": [],
+   "world_wait": {
+    "ok": true,
+    "s": 1.0,
+    "held": {},
+    "first": {
+     "gen_ticks": 143,
+     "paused": 0,
+     "menu": 0,
+     "panel": 0,
+     "opening_menu": 0,
+     "cover": 0,
+     "game_s": 12.86,
+     "real_s": 19.11
+    },
+    "last": {
+     "gen_ticks": 162,
+     "paused": 0,
+     "menu": 0,
+     "panel": 0,
+     "opening_menu": 0,
+     "cover": 0,
+     "game_s": 13.9,
+     "real_s": 20.15
+    }
+   },
+   "far_m": 265,
+   "off": {
+    "homeless": 2,
+    "at_noon": {
+     "s": 1.0,
+     "back": 2
+    },
+    "gone_s": 38.7,
+    "gone": 2,
+    "seen_far_cm": 29073,
+    "ghosts": [
+     {
+      "name": "RDTownsfolk_307",
+      "title": "a beggar",
+      "fade": 0.0,
+      "slots": 3,
+      "mesh": "SK_UE5_NPC_Beggar_01_Full_01",
+      "at": [
+       3501350,
+       -8585
+      ]
+     },
+     {
+      "name": "RDTownsfolk_308",
+      "title": "a beggar",
+      "fade": 0.0,
+      "slots": 3,
+      "mesh": "SK_UE5_NPC_Beggar_01_Full_01",
+      "at": [
+       3501350,
+       -8566
+      ]
+     }
+    ],
+    "near": 2,
+    "pic": "E:\\code\\claude-ue5\\claude_ue5\\Saved\\Screenshots\\WindowsEditor\\bs_n31a_night31_0.png"
+   },
+   "on": {
+    "homeless": 2,
+    "at_noon": {
+     "s": 3.1,
+     "back": 2
+    },
+    "gone_s": 6.0,
+    "gone": 2,
+    "seen_far_cm": 29041,
+    "ghosts": [],
+    "near": 2,
+    "census": 108,
+    "bad": {}
+   },
+   "morning": {
+    "s": 3.1,
+    "n": 2,
+    "whole": 2
+   }
+  },
+  {
+   "step": "float31",
+   "ok": false,
+   "failed": [
+    "Graymourne: over the water"
+   ],
+   "cities": {
+    "Graymourne": {
+     "laid": 3836.6,
+     "sum": {
+      "nodes": 46435.0,
+      "ground": 33390.0,
+      "supported": 46202.0,
+      "unsupported": 233.0,
+      "groups": 214.0,
+      "excused": 186.0,
+      "far": 0.0,
+      "base": 0.0
+     },
+     "hung": 0,
+     "hung_first": [],
+     "rest": {
+      "n": 214,
+      "by_mesh": {
+       "SM_Torch_A": 97,
+       "SM_C24_Cloth": 83,
+       "SM_Kit_BreadLoaf": 20,
+       "SM_Kit_BreadRound": 14,
+       "SM_Kit_Cheese": 9,
+       "SM_Hay_02a": 1
+      }
+     },
+     "over_water": {
+      "n": 171,
+      "first": [
+       [
+        "DkKeep",
+        "keep",
+        -10,
+        195,
+        9921210,
+        -15150
+       ],
+       [
+        "DkKeep",
+        "keep",
+        53,
+        195,
+        9921147,
+        -15150
+       ],
+       [
+        "DkKeep",
+        "keep",
+        117,
+        195,
+        9921083,
+        -15150
+       ],
+       [
+        "DkKeep",
+        "keep",
+        -10,
+        195,
+        9921210,
+        -10050
+       ],
+       [
+        "DkKeep",
+        "keep",
+        53,
+        195,
+        9921147,
+        -10050
+       ],
+       [
+        "DkKeep",
+        "keep",
+        117,
+        195,
+        9921083,
+        -10050
+       ],
+       [
+        "DkKeep",
+        "keep",
+        -10,
+        195,
+        9921210,
+        -3450
+       ],
+       [
+        "DkKeep",
+        "keep",
+        53,
+        195,
+        9921147,
+        -3450
+       ]
+      ]
+     },
+     "pics": [
+      "E:\\code\\claude-ue5\\claude_ue5\\Saved\\Screenshots\\WindowsEditor\\bs_n31a_float31_graymourne_0.png"
+     ]
+    },
+    "Brokenspire": {
+     "laid": 403.0,
+     "sum": {
+      "nodes": 45855.0,
+      "ground": 33153.0,
+      "supported": 45634.0,
+      "unsupported": 221.0,
+      "groups": 188.0,
+      "excused": 136.0,
+      "far": 0.0,
+      "base": 0.0
+     },
+     "hung": 0,
+     "hung_first": [],
+     "rest": {
+      "n": 188,
+      "by_mesh": {
+       "SM_Torch_A": 72,
+       "SM_C24_Cloth": 71,
+       "SM_Shield_1": 34,
+       "SM_Axe": 22,
+       "SM_Spear": 10,
+       "SM_Kit_BreadLoaf": 4,
+       "SM_Kit_Cheese": 3,
+       "SM_Kit_BreadRound": 3,
+       "SM_Hay_02a": 1,
+       "SM_Kit_PotRack": 1
+      }
+     },
+     "pics": [
+      "E:\\code\\claude-ue5\\claude_ue5\\Saved\\Screenshots\\WindowsEditor\\bs_n31a_float31_brokenspire_0.png"
+     ]
+    },
+    "Vel Morrath": {
+     "laid": 980.3,
+     "sum": {
+      "nodes": 41252.0,
+      "ground": 29629.0,
+      "supported": 41034.0,
+      "unsupported": 218.0,
+      "groups": 201.0,
+      "excused": 190.0,
+      "far": 0.0,
+      "base": 0.0
+     },
+     "hung": 0,
+     "hung_first": [],
+     "rest": {
+      "n": 201,
+      "by_mesh": {
+       "SM_Torch_A": 88,
+       "SM_C24_Cloth": 79,
+       "SM_Kit_BreadLoaf": 18,
+       "SM_Kit_BreadRound": 12,
+       "SM_Kit_Cheese": 9,
+       "SM_Candle_low_001": 1,
+       "SM_Prop_Bookset_A": 1
+      }
+     },
+     "pics": [
+      "E:\\code\\claude-ue5\\claude_ue5\\Saved\\Screenshots\\WindowsEditor\\bs_n31a_float31_vel_0.png"
+     ]
+    },
+    "Ashenreach": {
+     "laid": 359.6,
+     "sum": {
+      "nodes": 42891.0,
+      "ground": 29247.0,
+      "supported": 42613.0,
+      "unsupported": 278.0,
+      "groups": 231.0,
+      "excused": 107.0,
+      "far": 0.0,
+      "base": 0.0
+     },
+     "hung": 0,
+     "hung_first": [],
+     "rest": {
+      "n": 231,
+      "by_mesh": {
+       "SM_Torch_A": 81,
+       "SM_C24_Cloth": 81,
+       "SM_Shield_1": 38,
+       "SM_Axe": 23,
+       "SM_Kit_BreadLoaf": 17,
+       "SM_Spear": 13,
+       "SM_Kit_BreadRound": 12,
+       "SM_Kit_Cheese": 11
+      }
+     },
+     "pics": [
+      "E:\\code\\claude-ue5\\claude_ue5\\Saved\\Screenshots\\WindowsEditor\\bs_n31a_float31_ashenreach_0.png"
+     ]
+    },
+    "Kethrys Spire": {
+     "laid": 361.2,
+     "sum": {
+      "nodes": 41989.0,
+      "ground": 28919.0,
+      "supported": 41725.0,
+      "unsupported": 264.0,
+      "groups": 249.0,
+      "excused": 126.0,
+      "far": 0.0,
+      "base": 0.0
+     },
+     "hung": 0,
+     "hung_first": [],
+     "rest": {
+      "n": 249,
+      "by_mesh": {
+       "SM_Torch_A": 115,
+       "SM_C24_Cloth": 92,
+       "SM_Kit_BreadRound": 18,
+       "SM_Kit_BreadLoaf": 18,
+       "SM_Kit_Cheese": 13,
+       "SM_Kit_PotRack": 1
+      }
+     },
+     "pics": [
+      "E:\\code\\claude-ue5\\claude_ue5\\Saved\\Screenshots\\WindowsEditor\\bs_n31a_float31_kethrys_0.png"
+     ]
+    }
+   }
+  },
+  {
+   "step": "docks27",
+   "ok": true,
+   "world_wait": {
+    "ok": true,
+    "s": 1.0,
+    "held": {},
+    "first": {
+     "gen_ticks": 3775,
+     "paused": 0,
+     "menu": 0,
+     "panel": 0,
+     "opening_menu": 0,
+     "cover": 0,
+     "game_s": 187.61,
+     "real_s": 212.46
+    },
+    "last": {
+     "gen_ticks": 3790,
+     "paused": 0,
+     "menu": 0,
+     "panel": 0,
+     "opening_menu": 0,
+     "cover": 0,
+     "game_s": 188.66,
+     "real_s": 213.52
+    }
+   },
+   "open": true,
+   "timing": {
+    "laid_at_call": 1277,
+    "wall_ms": 6515.2,
+    "test_longest_frame_ms": 667.1
+   },
+   "auto": {
+    "s": 1.0,
+    "sum": {
+     "on": true,
+     "measured": 289,
+     "boxed": 89,
+     "bodies": 14,
+     "bodies_boxed": 12,
+     "low": 188,
+     "water": 2,
+     "overhead": 8,
+     "flat": 0,
+     "way": 2,
+     "solid_clutter": 225,
+     "ms": 21.18,
+     "clutter": true,
+     "why": ""
+    }
+   },
+   "kinds_unlisted": [],
+   "port_unlisted": [],
+   "capsule_cm": 36.0,
+   "off_boxed": 0,
+   "off_sum": {
+    "on": false,
+    "measured": 289,
+    "boxed": 0,
+    "bodies": 14,
+    "bodies_boxed": 0,
+    "low": 188,
+    "water": 2,
+    "overhead": 8,
+    "flat": 0,
+    "way": 2,
+    "solid_clutter": 225,
+    "ms": 4.51,
+    "clutter": true,
+    "why": ""
+   },
+   "off_components": 0,
+   "off_walks": [
+    {
+     "kind": "body",
+     "piece": "Port.Body2",
+     "at": [
+      9920744,
+      -2240
+     ],
+     "size": [
+      102,
+      144,
+      102
+     ],
+     "way_deg": 86,
+     "over": true,
+     "gap_cm": -36,
+     "held": false
+    },
+    {
+     "kind": "body",
+     "piece": "Port.Body",
+     "at": [
+      9920746,
+      2452
+     ],
+     "size": [
+      92,
+      168,
+      100
+     ],
+     "way_deg": 297,
+     "over": true,
+     "gap_cm": -36,
+     "held": false
+    },
+    {
+     "kind": "body",
+     "piece": "Port.Body2",
+     "at": [
+      9920754,
+      -8724
+     ],
+     "size": [
+      102,
+      144,
+      102
+     ],
+     "way_deg": 282,
+     "over": false,
+     "gap_cm": 30,
+     "held": true
+    },
+    {
+     "kind": "body",
+     "piece": "Port.Body2",
+     "at": [
+      9920763,
+      -2569
+     ],
+     "size": [
+      102,
+      144,
+      102
+     ],
+     "way_deg": 141,
+     "over": false,
+     "gap_cm": 111,
+     "held": false
+    },
+    {
+     "kind": "body",
+     "piece": "Port.Body2",
+     "at": [
+      9920774,
+      15125
+     ],
+     "size": [
+      102,
+      144,
+      102
+     ],
+     "way_deg": 264,
+     "over": false,
+     "gap_cm": 111,
+     "held": false
+    },
+    {
+     "kind": "body",
+     "piece": "Port.Body",
+     "at": [
+      9920823,
+      15455
+     ],
+     "size": [
+      92,
+      168,
+      100
+     ],
+     "way_deg": 113,
+     "over": false,
+     "gap_cm": 123,
+     "held": false
+    },
+    {
+     "kind": "body",
+     "piece": "Port.Body2",
+     "at": [
+      9920834,
+      10258
+     ],
+     "size": [
+      102,
+      144,
+      102
+     ],
+     "way_deg": 190,
+     "over": false,
+     "gap_cm": 93,
+     "held": false
+    },
+    {
+     "kind": "body",
+     "piece": "Port.Body",
+     "at": [
+      9920851,
+      -14624
+     ],
+     "size": [
+      92,
+      168,
+      100
+     ],
+     "way_deg": 111,
+     "over": true,
+     "gap_cm": -36,
+     "held": false
+    },
+    {
+     "kind": "body",
+     "piece": "Port.Body",
+     "at": [
+      9920885,
+      2782
+     ],
+     "size": [
+      92,
+      168,
+      100
+     ],
+     "way_deg": 114,
+     "over": true,
+     "gap_cm": -36,
+     "held": false
+    },
+    {
+     "kind": "body",
+     "piece": "Port.Body2",
+     "at": [
+      9920892,
+      -9054
+     ],
+     "size": [
+      102,
+      144,
+      102
+     ],
+     "way_deg": 195,
+     "over": true,
+     "gap_cm": -36,
+     "held": false
+    },
+    {
+     "kind": "body",
+     "piece": "Port.Body2",
+     "at": [
+      9920896,
+      -1909
+     ],
+     "size": [
+      102,
+      144,
+      102
+     ],
+     "way_deg": 115,
+     "over": true,
+     "gap_cm": -36,
+     "held": false
+    },
+    {
+     "kind": "body",
+     "piece": "Port.Body",
+     "at": [
+      9920913,
+      -14298
+     ],
+     "size": [
+      92,
+      168,
+      100
+     ],
+     "way_deg": 87,
+     "over": true,
+     "gap_cm": -36,
+     "held": false
+    }
+   ],
+   "on_boxed": 89,
+   "sum": {
+    "on": true,
+    "measured": 289,
+    "boxed": 89,
+    "bodies": 14,
+    "bodies_boxed": 12,
+    "low": 188,
+    "water": 2,
+    "overhead": 8,
+    "flat": 0,
+    "way": 2,
+    "solid_clutter": 225,
+    "ms": 18.79,
+    "clutter": true,
+    "why": ""
+   },
+   "components": 89,
+   "bad_collision": [],
+   "unboxed_why": {
+    "water": 2,
+    "landing": 2,
+    "overhead": 8,
+    "low": 188
+   },
+   "boxed_by_kind": {
+    "DkCrates": 5,
+    "DkFish": 2,
+    "DkFrames": 3,
+    "DkNets": 41,
+    "DkRopes": 8,
+    "DkWhDoor": 3,
+    "DkWhPiles": 3,
+    "Port.FishRack2": 4,
+    "Port.FishRack3": 4,
+    "Port.Net": 4,
+    "body": 12
+   },
+   "bodies": {
+    "spots": 14,
+    "measured": 14,
+    "boxed": 12,
+    "refused": [
+     [
+      "landing",
+      9920880,
+      9931
+     ],
+     [
+      "landing",
+      9920869,
+      9598
+     ]
+    ]
+   },
+   "bad_unboxed": [],
+   "bad_boxed": [],
+   "on_ways": [],
+   "on_ways_n": 0,
+   "targets": 44,
+   "walks": [
+    {
+     "kind": "body",
+     "piece": "Port.Body2",
+     "at": [
+      9920744,
+      -2240
+     ],
+     "size": [
+      102,
+      144,
+      102
+     ],
+     "way_deg": 86,
+     "over": false,
+     "gap_cm": 0,
+     "held": true
+    },
+    {
+     "kind": "body",
+     "piece": "Port.Body",
+     "at": [
+      9920746,
+      2452
+     ],
+     "size": [
+      92,
+      168,
+      100
+     ],
+     "way_deg": 297,
+     "over": false,
+     "gap_cm": 0,
+     "held": true
+    },
+    {
+     "kind": "body",
+     "piece": "Port.Body2",
+     "at": [
+      9920754,
+      -8724
+     ],
+     "size": [
+      102,
+      144,
+      102
+     ],
+     "way_deg": 282,
+     "over": false,
+     "gap_cm": 0,
+     "held": true
+    },
+    {
+     "kind": "body",
+     "piece": "Port.Body2",
+     "at": [
+      9920763,
+      -2569
+     ],
+     "size": [
+      102,
+      144,
+      102
+     ],
+     "way_deg": 141,
+     "over": false,
+     "gap_cm": 0,
+     "held": true
+    },
+    {
+     "kind": "body",
+     "piece": "Port.Body2",
+     "at": [
+      9920774,
+      15125
+     ],
+     "size": [
+      102,
+      144,
+      102
+     ],
+     "way_deg": 264,
+     "over": false,
+     "gap_cm": 0,
+     "held": true
+    },
+    {
+     "kind": "body",
+     "piece": "Port.Body",
+     "at": [
+      9920823,
+      15455
+     ],
+     "size": [
+      92,
+      168,
+      100
+     ],
+     "way_deg": 113,
+     "over": false,
+     "gap_cm": 1,
+     "held": true
+    },
+    {
+     "kind": "body",
+     "piece": "Port.Body2",
+     "at": [
+      9920834,
+      10258
+     ],
+     "size": [
+      102,
+      144,
+      102
+     ],
+     "way_deg": 190,
+     "over": false,
+     "gap_cm": 0,
+     "held": true
+    },
+    {
+     "kind": "body",
+     "piece": "Port.Body",
+     "at": [
+      9920851,
+      -14624
+     ],
+     "size": [
+      92,
+      168,
+      100
+     ],
+     "way_deg": 111,
+     "over": false,
+     "gap_cm": 0,
+     "held": true
+    },
+    {
+     "kind": "body",
+     "piece": "Port.Body",
+     "at": [
+      9920885,
+      2782
+     ],
+     "size": [
+      92,
+      168,
+      100
+     ],
+     "way_deg": 114,
+     "over": false,
+     "gap_cm": 1,
+     "held": true
+    },
+    {
+     "kind": "body",
+     "piece": "Port.Body2",
+     "at": [
+      9920892,
+      -9054
+     ],
+     "size": [
+      102,
+      144,
+      102
+     ],
+     "way_deg": 195,
+     "over": false,
+     "gap_cm": 0,
+     "held": true
+    },
+    {
+     "kind": "body",
+     "piece": "Port.Body2",
+     "at": [
+      9920896,
+      -1909
+     ],
+     "size": [
+      102,
+      144,
+      102
+     ],
+     "way_deg": 115,
+     "over": false,
+     "gap_cm": -1,
+     "held": true
+    },
+    {
+     "kind": "body",
+     "piece": "Port.Body",
+     "at": [
+      9920913,
+      -14298
+     ],
+     "size": [
+      92,
+      168,
+      100
+     ],
+     "way_deg": 87,
+     "over": false,
+     "gap_cm": 0,
+     "held": true
+    },
+    {
+     "kind": "DkCrates",
+     "piece": "Town.Clutter26.WhCrateB",
+     "at": [
+      9921080,
+      -6262
+     ],
+     "size": [
+      80,
+      56,
+      100
+     ],
+     "way_deg": 187,
+     "over": false,
+     "gap_cm": 0,
+     "held": true
+    },
+    {
+     "kind": "DkCrates",
+     "piece": "Town.Clutter26.WhCrateB",
+     "at": [
+      9921080,
+      337
+     ],
+     "size": [
+      94,
+      66,
+      100
+     ],
+     "way_deg": 227,
+     "over": false,
+     "gap_cm": 0,
+     "held": true
+    },
+    {
+     "kind": "DkNets",
+     "piece": "Town.Clutter26.FishNet",
+     "at": [
+      9921085,
+      -7763
+     ],
+     "size": [
+      184,
+      132,
+      228
+     ],
+     "way_deg": 188,
+     "over": false,
+     "gap_cm": 0,
+     "held": true
+    },
+    {
+     "kind": "DkNets",
+     "piece": "Town.Clutter26.FishNet",
+     "at": [
+      9921085,
+      -5512
+     ],
+     "size": [
+      214,
+      154,
+      266
+     ],
+     "way_deg": 215,
+     "over": false,
+     "gap_cm": 0,
+     "held": true
+    },
+    {
+     "kind": "DkNets",
+     "piece": "Town.Clutter26.FishNet",
+     "at": [
+      9921085,
+      -4987
+     ],
+     "size": [
+      196,
+      140,
+      244
+     ],
+     "way_deg": 170,
+     "over": false,
+     "gap_cm": 0,
+     "held": true
+    },
+    {
+     "kind": "DkNets",
+     "piece": "Town.Clutter26.FishNet",
+     "at": [
+      9921085,
+      -4162
+     ],
+     "size": [
+      204,
+      146,
+      252
+     ],
+     "way_deg": 183,
+     "over": false,
+     "gap_cm": -1,
+     "held": true
+    },
+    {
+     "kind": "DkNets",
+     "piece": "Town.Clutter26.FishNet",
+     "at": [
+      9921085,
+      -2888
+     ],
+     "size": [
+      204,
+      146,
+      254
+     ],
+     "way_deg": 199,
+     "over": false,
+     "gap_cm": 0,
+     "held": true
+    },
+    {
+     "kind": "DkNets",
+     "piece": "Town.Clutter26.FishNet",
+     "at": [
+      9921085,
+      -2212
+     ],
+     "size": [
+      212,
+      152,
+      262
+     ],
+     "way_deg": 241,
+     "over": false,
+     "gap_cm": 0,
+     "held": true
+    },
+    {
+     "kind": "DkNets",
+     "piece": "Town.Clutter26.FishNet",
+     "at": [
+      9921085,
+      -1463
+     ],
+     "size": [
+      192,
+      138,
+      236
+     ],
+     "way_deg": 239,
+     "over": false,
+     "gap_cm": -1,
+     "held": true
+    },
+    {
+     "kind": "DkNets",
+     "piece": "Town.Clutter26.FishNet",
+     "at": [
+      9921085,
+      638
+     ],
+     "size": [
+      204,
+      146,
+      252
+     ],
+     "way_deg": 174,
+     "over": false,
+     "gap_cm": -1,
+     "held": true
+    },
+    {
+     "kind": "DkNets",
+     "piece": "Town.Clutter26.FishNet",
+     "at": [
+      9921085,
+      2662
+     ],
+     "size": [
+      210,
+      150,
+      260
+     ],
+     "way_deg": 83,
+     "over": false,
+     "gap_cm": 1,
+     "held": true
+    },
+    {
+     "kind": "DkNets",
+     "piece": "Town.Clutter26.FishNet",
+     "at": [
+      9921085,
+      4538
+     ],
+     "size": [
+      194,
+      140,
+      242
+     ],
+     "way_deg": 229,
+     "over": false,
+     "gap_cm": 1,
+     "held": true
+    },
+    {
+     "kind": "DkNets",
+     "piece": "Town.Clutter26.FishNet",
+     "at": [
+      9921085,
+      10612
+     ],
+     "size": [
+      182,
+      130,
+      226
+     ],
+     "way_deg": 180,
+     "over": false,
+     "gap_cm": 1,
+     "held": true
+    },
+    {
+     "kind": "DkNets",
+     "piece": "Town.Clutter26.FishNet",
+     "at": [
+      9921085,
+      11288
+     ],
+     "size": [
+      184,
+      132,
+      228
+     ],
+     "way_deg": 197,
+     "over": false,
+     "gap_cm": 0,
+     "held": true
+    },
+    {
+     "kind": "DkNets",
+     "piece": "Town.Clutter26.FishNet",
+     "at": [
+      9921085,
+      12488
+     ],
+     "size": [
+      178,
+      128,
+      220
+     ],
+     "way_deg": 190,
+     "over": false,
+     "gap_cm": 0,
+     "held": true
+    },
+    {
+     "kind": "DkRopes",
+     "piece": "Town.Clutter26.RopeCoilA",
+     "at": [
+      9921090,
+      -16312
+     ],
+     "size": [
+      18,
+      18,
+      202
+     ],
+     "way_deg": 194,
+     "over": false,
+     "gap_cm": 0,
+     "held": true
+    },
+    {
+     "kind": "DkRopes",
+     "piece": "Town.Clutter26.RopeCoilA",
+     "at": [
+      9921090,
+      -11138
+     ],
+     "size": [
+      18,
+      18,
+      204
+     ],
+     "way_deg": 161,
+     "over": false,
+     "gap_cm": 0,
+     "held": true
+    },
+    {
+     "kind": "DkRopes",
+     "piece": "Town.Clutter26.RopeCoilA",
+     "at": [
+      9921090,
+      -8588
+     ],
+     "size": [
+      20,
+      20,
+      226
+     ],
+     "way_deg": 297,
+     "over": false,
+     "gap_cm": 0,
+     "held": true
+    },
+    {
+     "kind": "DkRopes",
+     "piece": "Town.Clutter26.RopeCoilA",
+     "at": [
+      9921090,
+      5288
+     ],
+     "size": [
+      20,
+      22,
+      230
+     ],
+     "way_deg": 126,
+     "over": false,
+     "gap_cm": -1,
+     "held": true
+    },
+    {
+     "kind": "DkRopes",
+     "piece": "Town.Clutter26.RopeCoilA",
+     "at": [
+      9921090,
+      8812
+     ],
+     "size": [
+      18,
+      20,
+      218
+     ],
+     "way_deg": 119,
+     "over": false,
+     "gap_cm": 1,
+     "held": true
+    },
+    {
+     "kind": "Port.FishRack2",
+     "piece": "Port.FishRack2",
+     "at": [
+      9920597,
+      -10492
+     ],
+     "size": [
+      22,
+      162,
+      88
+     ],
+     "no_way": true,
+     "held": null,
+     "over": null
+    },
+    {
+     "kind": "Port.FishRack2",
+     "piece": "Port.FishRack2",
+     "at": [
+      9920597,
+      -3892
+     ],
+     "size": [
+      22,
+      162,
+      88
+     ],
+     "no_way": true,
+     "held": null,
+     "over": null
+    },
+    {
+     "kind": "Port.FishRack2",
+     "piece": "Port.FishRack2",
+     "at": [
+      9920597,
+      2708
+     ],
+     "size": [
+      22,
+      162,
+      88
+     ],
+     "no_way": true,
+     "held": null,
+     "over": null
+    },
+    {
+     "kind": "Port.FishRack2",
+     "piece": "Port.FishRack2",
+     "at": [
+      9920597,
+      9308
+     ],
+     "size": [
+      22,
+      162,
+      88
+     ],
+     "no_way": true,
+     "held": null,
+     "over": null
+    },
+    {
+     "kind": "Port.FishRack3",
+     "piece": "Port.FishRack3",
+     "at": [
+      9920599,
+      -10493
+     ],
+     "size": [
+      38,
+      268,
+      46
+     ],
+     "no_way": true,
+     "held": null,
+     "over": null
+    },
+    {
+     "kind": "Port.FishRack3",
+     "piece": "Port.FishRack3",
+     "at": [
+      9920599,
+      -3893
+     ],
+     "size": [
+      38,
+      268,
+      46
+     ],
+     "no_way": true,
+     "held": null,
+     "over": null
+    },
+    {
+     "kind": "Port.FishRack3",
+     "piece": "Port.FishRack3",
+     "at": [
+      9920599,
+      2707
+     ],
+     "size": [
+      38,
+      268,
+      46
+     ],
+     "no_way": true,
+     "held": null,
+     "over": null
+    },
+    {
+     "kind": "Port.FishRack3",
+     "piece": "Port.FishRack3",
+     "at": [
+      9920599,
+      9307
+     ],
+     "size": [
+      38,
+      268,
+      46
+     ],
+     "no_way": true,
+     "held": null,
+     "over": null
+    },
+    {
+     "kind": "Port.Net",
+     "piece": "Port.Net",
+     "at": [
+      9920600,
+      -10760
+     ],
+     "size": [
+      290,
+      104,
+      312
+     ],
+     "way_deg": 212,
+     "over": false,
+     "gap_cm": 0,
+     "held": true
+    },
+    {
+     "kind": "Port.Net",
+     "piece": "Port.Net",
+     "at": [
+      9920600,
+      -4160
+     ],
+     "size": [
+      290,
+      104,
+      312
+     ],
+     "way_deg": 238,
+     "over": false,
+     "gap_cm": 0,
+     "held": true
+    },
+    {
+     "kind": "Port.Net",
+     "piece": "Port.Net",
+     "at": [
+      9920600,
+      2440
+     ],
+     "size": [
+      290,
+      104,
+      312
+     ],
+     "way_deg": 234,
+     "over": false,
+     "gap_cm": 0,
+     "held": true
+    },
+    {
+     "kind": "Port.Net",
+     "piece": "Port.Net",
+     "at": [
+      9920600,
+      9040
+     ],
+     "size": [
+      290,
+      104,
+      312
+     ],
+     "way_deg": 185,
+     "over": false,
+     "gap_cm": 0,
+     "held": true
+    }
+   ],
+   "walks_capped": false,
+   "walks_held": 36,
+   "walks_no_way": 8,
+   "not_held": [],
+   "piers_walked": [
+    {
+     "way": "pier0",
+     "len_m": 49.5,
+     "short_cm": 76,
+     "stood_s": 0.1,
+     "ok": true,
+     "z_end": 91
+    },
+    {
+     "way": "pier1",
+     "len_m": 49.5,
+     "short_cm": 74,
+     "stood_s": 0.1,
+     "ok": true,
+     "z_end": 91
+    },
+    {
+     "way": "pier2",
+     "len_m": 49.5,
+     "short_cm": 79,
+     "stood_s": 0.1,
+     "ok": true,
+     "z_end": 91
+    },
+    {
+     "way": "pier3",
+     "len_m": 49.5,
+     "short_cm": 75,
+     "stood_s": 0.2,
+     "ok": true,
+     "z_end": 91
+    },
+    {
+     "way": "pier4",
+     "len_m": 49.5,
+     "short_cm": 78,
+     "stood_s": 0.1,
+     "ok": true,
+     "z_end": 91
+    }
+   ],
+   "ramps_walked": [
+    {
+     "ramp": 0,
+     "past_top_cm": 250,
+     "z": 85,
+     "top_z": 5,
+     "stood_s": 0.2,
+     "ok": true
+    },
+    {
+     "ramp": 1,
+     "past_top_cm": 252,
+     "z": 85,
+     "top_z": 5,
+     "stood_s": 0.1,
+     "ok": true
+    },
+    {
+     "ramp": 2,
+     "past_top_cm": 238,
+     "z": 85,
+     "top_z": 5,
+     "stood_s": 0.0,
+     "ok": true
+    },
+    {
+     "ramp": 3,
+     "past_top_cm": 245,
+     "z": 85,
+     "top_z": 5,
+     "stood_s": 0.1,
+     "ok": true
+    },
+    {
+     "ramp": 4,
+     "past_top_cm": 224,
+     "z": 85,
+     "top_z": 5,
+     "stood_s": 0.1,
+     "ok": true
+    },
+    {
+     "ramp": 5,
+     "past_top_cm": 235,
+     "z": 85,
+     "top_z": 5,
+     "stood_s": 0.1,
+     "ok": true
+    },
+    {
+     "ramp": 6,
+     "past_top_cm": 233,
+     "z": 106,
+     "top_z": 5,
+     "stood_s": 0.1,
+     "ok": true
+    },
+    {
+     "ramp": 7,
+     "past_top_cm": 226,
+     "z": 93,
+     "top_z": 5,
+     "stood_s": 0.1,
+     "ok": true
+    }
+   ],
+   "failed": []
+  }
+ ],
+ "windows_hidden": "claude_ue5 - Unreal Editor, Message Log",
+ "square_dyn_res_found": 1,
+ "shots": [
+  "bs_n31a_night31_0.png",
+  "bs_n31a_float31_graymourne_0.png",
+  "bs_n31a_float31_brokenspire_0.png",
+  "bs_n31a_float31_vel_0.png",
+  "bs_n31a_float31_ashenreach_0.png",
+  "bs_n31a_float31_kethrys_0.png"
+ ],
+ "error": null,
+ "saves_put_back": 1,
+ "windows_shown_again": 2
+}

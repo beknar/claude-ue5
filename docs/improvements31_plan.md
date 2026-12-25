@@ -92,6 +92,8 @@ This file, the list, `asset_viewer31.py`, `tex31_paint.py`, `textures31.json`, a
 
 ## PR 2: the docks' floating things, the invisible beggars, the see-through shelter
 
+**Delivered.** What was built and measured: [Graymourne](levels/graymourne.md#the-list-of-2026-12-24-nothing-hanging-over-the-docks-pr-2), [Ashenreach](levels/ashenreach.md#the-list-of-2026-12-24-the-beggars-nobody-could-see-pr-2), [the wilderness](levels/wilderness.md#the-list-of-2026-12-24-the-shelters-seen-through-pr-2).
+
 `RD/RDList31a.cpp`, `983 scan,shell`; `884 piles26` and `975 level` run again.
 
 - **Piles:** why those bodies never simulate is found first (the suspect: a mesh whose complex collision stands for its simple one); a
