@@ -2574,6 +2574,8 @@ def step_spire():
     elder not among them; the archmage's panel with his first quest; the sealed gate at the hall's far wall refused without the
     Spire Key and opened with it (dry runs); pictures of the tower from the square and from afar (by day and at 23:00), the
     square, a library, a laboratory, a study, a meditation chamber, the gate"""
+    # (list 23's guards by the dungeon's way down struck her dead in three runs of these steps (RDHURT31), which are older than they)
+    unreal.SystemLibrary.execute_console_command(G["w"], "rd.Guards23 0")
     g = G["gen"]; res = {}
     ti, x, y = town_of("Kethrys Spire")
     tg, gx, gy = town_of("Graymourne")
@@ -2693,6 +2695,7 @@ def step_spire():
           and "Archmage Velis Kethran" in res["titles"] and "Aldric Venn" not in res["titles"]
           and any("Hundred Years" in str(p) for p in res["archmage"]["panel"]) and res.get("gate_without_key") == "locked" and res.get("gate_with_keys") == "catacombs")
     yield from structures22(was17); set_structures17(-1)
+    unreal.SystemLibrary.execute_console_command(G["w"], "rd.Guards23 1")
     step_result("spire", ok, **res)
 
 def step_heaven():
@@ -3049,6 +3052,8 @@ def step_port():
     (pushed sideways off the pier for 2.5 s she stays on it); the port's fog thick in the town (PortFog); the gate's dry run
     (walked into, it would open the sewers); pictures of the harbour from the quay, the quay from a pier's end, the dead on the
     quay and the sewer gate"""
+    # (list 23's guards by the dungeon's way down struck her dead in three runs of these steps (RDHURT31), which are older than they)
+    unreal.SystemLibrary.execute_console_command(G["w"], "rd.Guards23 0")
     g = G["gen"]; res = {}
     ti, x, y = town_of("Graymourne")
     res["site_km"] = [round(x / 1000, 1), round(y / 1000, 1)]
@@ -3244,6 +3249,7 @@ def step_port():
           and "Harbourmaster Edda Strand" in res["titles"] and "Aldric Venn" not in res["titles"]
           and any("Old Grate" in str(p) for p in res["harbourmaster"]["panel"]) and res["port_fog"] > 0.8 and res["fog"] and all(f["start_m"] < 20 and f["density"] > 0.1 for f in res["fog"])
           and held and res.get("gate_travel") == "catacombs")
+    unreal.SystemLibrary.execute_console_command(G["w"], "rd.Guards23 1")
     step_result("port", ok, **res)
 
 def step_port11():
@@ -3253,6 +3259,8 @@ def step_port11():
     lines across the coast 1 to 4 km either side); she falls off the quay into the water (her feet on the harbour's floor, a
     splash made where she came in), wades (rings made) and walks out up a ramp onto the quay; every townsperson has a head
     (the highest of its meshes 12 cm or more over its neck)"""
+    # (list 23's guards by the dungeon's way down struck her dead in three runs of these steps (RDHURT31), which are older than they)
+    unreal.SystemLibrary.execute_console_command(G["w"], "rd.Guards23 0")
     g = G["gen"]; res = {}
     ti, x, y = yield from to_town("Graymourne")
     res["open"] = bool(g.get_editor_property("port_water_open"))
@@ -3358,6 +3366,7 @@ def step_port11():
           and f.get("splashes", 0) >= 1 and f.get("in") and f.get("z", 0) < -40 and f.get("rings_wading", 0) >= 3 and f.get("in_while_wading") and f.get("rings_live_max", 0) >= 2 and abs(f.get("face_under", 0) + 110) < 15
           and o.get("in_at_foot") and not o.get("in") and o.get("z", -999) > 60 and o.get("past_top_m", -9) > 0.5
           and heads["people"] > 30 and not heads["headless"])
+    unreal.SystemLibrary.execute_console_command(G["w"], "rd.Guards23 1")
     step_result("port11", ok, **res)
 
 SWIM_HEROES = ("Warrior", "Mage", "Warlock", "Rogue", "MartialArtist", "Summoner")
