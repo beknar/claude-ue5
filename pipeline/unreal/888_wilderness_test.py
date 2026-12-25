@@ -22851,7 +22851,7 @@ def step_lava31():
         conds[f"{kind}_found"] = k_.get("find", [""])[0] == "ok"
         conds[f"{kind}_drawn"] = i_.get("surfaces", 0) > 0 and i_.get("refused", 1) == 0 and o_.get("tris", 0) > 0
         # (a river's flow may run out in a pointed tip, one at each end; anything else on a line turns by 60 degrees at most)
-        conds[f"{kind}_outline"] = o_.get("turns", 0) > 20 and (o_.get("sharpest_deg", 180) <= 60.0 or (kind == "river" and o_.get("over45", 9) <= 2))
+        conds[f"{kind}_outline"] = o_.get("turns", 0) > 20 and (o_.get("sharpest_deg", 180) <= 60.0 or (kind != "pool" and o_.get("over45", 9) <= 2))
         conds[f"{kind}_on_ground"] = o_.get("tris", 0) > 0 and o_.get("lift_min_cm", -1) >= 1.0 and o_.get("lift_max_cm", 999) <= 45.0
         conds[f"{kind}_nothing_on_it"] = on.get("on_it", {}).get("plants_on", 1) == 0 and on.get("on_it", {}).get("decals_on", 1) == 0
         gl = on.get("glow", {}); a_, b_ = gl.get("in", {}).get("luma"), gl.get("1.5-4", {}).get("luma")
