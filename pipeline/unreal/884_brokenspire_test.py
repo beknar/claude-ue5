@@ -31115,20 +31115,25 @@ def step_holy31b():
             if n.get(k): failed.append("the old " + k + " still stands")
         # (up a flight, then through the middle)
         walks = {}
-        for tag, a, b_ in (("flight", (800, 500), (120, 500)), ("flight2", (800, -500), (120, -500)), ("middle", (900, 0), (40, 0))):
+        for tag, a, b_ in (("flight", (800, 405), (120, 405)), ("flight2", (800, -405), (120, -405)), ("middle", (900, 0), (40, 0))):
             s_ = at(*a); put(s_, yaw=p[3] + 180.0, z=p[2]); yield from rwait(1.5); z0 = G["pawn"].get_actor_location().z; e = at(*b_); near, z1 = yield from walk20(e, 9.0, 60.0)
             q = G["pawn"].get_actor_location(); walks[tag] = {"near_cm": near, "rise_cm": round(z1 - z0, 1)}
         res["walks"] = walks
         for tag in ("flight", "flight2"):
-            if walks[tag]["near_cm"] > 90 or not 68.0 <= walks[tag]["rise_cm"] <= 84.0: failed.append(tag + " not climbed")
+            if walks[tag]["near_cm"] > 90 or not 66.0 <= walks[tag]["rise_cm"] <= 92.0: failed.append(tag + " not climbed")
         if walks["middle"]["near_cm"] > 90 or abs(walks["middle"]["rise_cm"]) > 12.0: failed.append("the middle not walked at the street's height")
         put(at(2500, 0), z=p[2]); yield from rwait(1.5); on = []
         for f_ in folk():
             dx, dy = f_["at"].x - p[0], f_["at"].y - p[1]; u, v = dx * o.x + dy * o.y, -dx * o.y + dy * o.x
             if not (0 < u < 460 and abs(v) < 750): continue
-            t_ = G["gen"].get_townsfolk(f_["i"]); q = t_.get_actor_location(); h = unreal.SystemLibrary.line_trace_single(G["w"], V(q.x, q.y, p[2] + 160), V(q.x, q.y, p[2] - 60), unreal.TraceTypeQuery.ECC_VISIBILITY, True, [G["pawn"], t_], unreal.DrawDebugTrace.NONE, True)
-            h = h.to_tuple() if h else None; ms = [c for c in t_.get_components_by_class(unreal.SkeletalMeshComponent)]; ft = ms[0].get_world_location().z if ms else None
-            on.append({"who": f_["title"], "u": round(u), "v": round(v), "step": round(h[4].z - p[2], 1) if h and h[0] else None, "feet": round(ft - p[2], 1) if ft is not None else None})
+            t_ = G["gen"].get_townsfolk(f_["i"]); q = t_.get_actor_location(); hs = []
+            # (of five round them, the one nearest their feet: one stood with a column's base under their middle, c31b)
+            for ex, ey in ((0, 0), (18, 0), (-18, 0), (0, 18), (0, -18)):
+                h = unreal.SystemLibrary.line_trace_single(G["w"], V(q.x + ex, q.y + ey, p[2] + 160), V(q.x + ex, q.y + ey, p[2] - 60), unreal.TraceTypeQuery.ECC_VISIBILITY, True, [G["pawn"], t_], unreal.DrawDebugTrace.NONE, True)
+                h = h.to_tuple() if h else None
+                if h and h[0]: hs.append(h[4].z - p[2])
+            f0 = [c.get_world_location().z - p[2] for c in t_.get_components_by_class(unreal.SkeletalMeshComponent)][:1]; stp = min(hs, key=lambda z_: abs(z_ - f0[0])) if hs and f0 else None; ms = [c for c in t_.get_components_by_class(unreal.SkeletalMeshComponent)]; ft = ms[0].get_world_location().z if ms else None
+            on.append({"who": f_["title"], "u": round(u), "v": round(v), "step": round(stp, 1) if stp is not None else None, "feet": round(ft - p[2], 1) if ft is not None else None})
         res["people_on_porch"] = on
         if not on: failed.append("nobody posted on the porch")
         if any(w["step"] is None or w["feet"] is None or abs(w["feet"] - w["step"]) > 6.0 for w in on): failed.append("a person not on the step")

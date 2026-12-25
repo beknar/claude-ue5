@@ -468,6 +468,13 @@ const FRDCityGround31* ARDDungeonGenerator::CityGroundOf31() const
 	return CityGround31.FindByPredicate([this](const FRDCityGround31& G) { return G.Plan == TownPlan; });
 }
 
+UMaterialInterface* ARDDungeonGenerator::TownGroundMud31() const
+{
+	// (c31b: the clutter put list 26's ground over Vel Morrath's paving; the paving is made from that ground, its mud in the same channel)
+	const FRDCityGround31* G = CityGroundOf31();
+	return G && G->Material ? G->Material.Get() : TownGroundMat26.Get();
+}
+
 FName ARDSection::HolyPc31(const TCHAR* Part, const TCHAR* Was) const
 {
 	if (Generator && Generator->TownPlan == 1 && RDCity31On(1))

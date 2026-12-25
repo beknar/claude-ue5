@@ -180,7 +180,7 @@ namespace
 			if (G && G->TownGroundMat26 && !C.GroundMatWas.IsValid())
 			{
 				C.GroundMatWas = Gm->GetMaterial(0);
-				Gm->SetMaterial(0, G->TownGroundMat26);
+				Gm->SetMaterial(0, G->TownGroundMud31());
 			}
 			Gm->MarkRenderStateDirty();
 		}

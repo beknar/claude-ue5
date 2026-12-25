@@ -178,8 +178,8 @@ def tables(J):
 
 def ground(J):
     """a city's paving: a copy of the town ground's material whose cobbles (the vertex colour's G) are the kit's paving"""
-    d = J.get("ground"); g = generator(); src = g.get_editor_property("town_ground_material"); assert src, "no town ground material"
-    U = unreal; MP = U.MaterialProperty; name = f"M_T31_Ground_{J['kit']}"; path = f"{ROOT}/Mat/{name}"; t = d["texture"]
+    d = J.get("ground"); g = generator(); src = g.get_editor_property("town_ground_mat26") or g.get_editor_property("town_ground_material"); assert src, "no town ground material"
+    U = unreal; MP = U.MaterialProperty; name = f"M_T31_Ground_{J['kit']}_{src.get_name()}"; path = f"{ROOT}/Mat/{name}"; t = d["texture"]
     if not eal.does_asset_exist(path):
         m = eal.duplicate_asset(src.get_path_name().split(".")[0], path); assert m, ("not copied", src)
         wp = node(m, U.MaterialExpressionWorldPosition, -1500, 1700); xy = node(m, U.MaterialExpressionComponentMask, -1350, 1700, r=True, g=True, b=False); MEL.connect_material_expressions(wp, "", xy, "")
