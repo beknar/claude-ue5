@@ -2066,7 +2066,8 @@ void FRDWildWorld::SitesInCell(FIntPoint Cell, TArray<FRDWildPlace>& Out) const
 	int32 Ki = Pick(false, 1204u);
 	if (Ki < 0) return;
 	const FVector2D At0 = At; const FRDWSample S0 = S;
-	if (const int32 Wk = WaterOf(SiteKinds[Ki].NeedWater); Wk >= 0)
+	// (its middle moved from At0 to the shore of the water it wants, 600 m off at most: false, and nothing moved, where there is none it can stand by)
+	auto AtWater = [&](const int32 Wk) -> bool
 	{
 		double Best = 1e9; FVector2D Hit = At, Way(1, 0);
 		for (int32 K = 0; K < 16; ++K)
@@ -2120,8 +2121,7 @@ void FRDWildWorld::SitesInCell(FIntPoint Cell, TArray<FRDWildPlace>& Out) const
 				}
 			}
 		}
-		if (Best > 1e8) { Ki = Pick(true, 1206u); if (Ki < 0) return; }
-		else
+		if (Best > 1e8) return false;
 		{
 			// (its middle on the shore: from the wet sample back toward the spot to the first ground with no water, 4 m on)
 			FVector2D Q = Hit;
@@ -2144,7 +2144,26 @@ void FRDWildWorld::SitesInCell(FIntPoint Cell, TArray<FRDWildPlace>& Out) const
 				for (int32 I = -1; I <= 1; ++I) for (int32 J = -1; J <= 1; ++J) PlacesIn(Pc + FIntPoint(I, J), Ps);
 				for (const FRDWildPlace& Pq : Ps) if (FVector2D::Distance(Pq.At, At) < 150.0) bShore = false;
 			}
-			if (!bShore) { At = At0; S = S0; Ki = Pick(true, 1206u); if (Ki < 0) return; }
+			if (!bShore) { At = At0; S = S0; return false; }
+		}
+		return true;
+	};
+	if (const int32 Wk = WaterOf(SiteKinds[Ki].NeedWater); Wk >= 0 && !AtWater(Wk)) { Ki = Pick(true, 1206u); if (Ki < 0) return; }
+	// (the list of 2026-12-24, PR 12: the shores round the port are wreckers' shores: a structure drawn near one is a wreck two times in three (a ship's
+	// log is to lead to one, and the draw left none within 60 km of Graymourne: 888 log31, s31w); coarse rays first, the sea being far from most)
+	if (WreckCoastM31 > 0.0 && SiteKinds[Ki].Name != TEXT("shipwreck") && Rand01(Cell.X, Cell.Y, Seed + 1211u) < 0.67f)
+	{
+		const FRDWildTown* Port = Towns.FindByPredicate([](const FRDWildTown& T) { return T.Plan == 3; });
+		const int32 Wr = SiteKinds.IndexOfByPredicate([](const FRDWildSiteKind& K) { return K.Name == TEXT("shipwreck"); });
+		if (Port && Wr >= 0 && Fits(SiteKinds[Wr]) && FVector2D::Distance(Port->Site, At0) < WreckCoastM31)
+		{
+			bool bSea = false;
+			for (int32 K = 0; K < 32 && !bSea; ++K)
+			{
+				const FVector2D Q = At0 + FVector2D(FMath::Cos((K % 8) * PI / 4.0), FMath::Sin((K % 8) * PI / 4.0)) * (150.0 * (1 + K / 8));
+				FRDWSample Sq; Sample(Q.X, Q.Y, Sq, false); bSea = Sq.WaterKind == 1;
+			}
+			if (bSea) { const FVector2D At1 = At; const FRDWSample S1 = S; At = At0; S = S0; if (AtWater(1)) Ki = Wr; else { At = At1; S = S1; } }
 		}
 	}
 	FRDWildPlace P;
