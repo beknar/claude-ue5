@@ -1,0 +1,259 @@
+{
+ "tag": "m31b",
+ "plan": [
+  "mage31"
+ ],
+ "level": "brokenspire",
+ "steps": [
+  {
+   "step": "mage31",
+   "ok": true,
+   "failed": [],
+   "pics": {
+    "minster": [
+     {
+      "h": 12.0,
+      "pic": "bs_m31b_mage31_minster_12.png",
+      "luma": 81.0,
+      "bright_pct": 2.52
+     },
+     {
+      "h": 22.0,
+      "pic": "bs_m31b_mage31_minster_22.png",
+      "luma": 58.5,
+      "bright_pct": 2.22
+     }
+    ],
+    "cluster": [
+     {
+      "h": 12.0,
+      "pic": "bs_m31b_mage31_cluster_12.png",
+      "luma": 78.1,
+      "bright_pct": 2.42
+     },
+     {
+      "h": 22.0,
+      "pic": "bs_m31b_mage31_cluster_22.png",
+      "luma": 56.6,
+      "bright_pct": 2.31
+     }
+    ],
+    "reliquary": [
+     {
+      "h": 12.0,
+      "pic": "bs_m31b_mage31_reliquary_12.png",
+      "luma": 63.1,
+      "bright_pct": 0.76
+     },
+     {
+      "h": 22.0,
+      "pic": "bs_m31b_mage31_reliquary_22.png",
+      "luma": 39.6,
+      "bright_pct": 0.72
+     }
+    ],
+    "copper": [
+     {
+      "h": 12.0,
+      "pic": "bs_m31b_mage31_copper_12.png",
+      "luma": 104.8,
+      "bright_pct": 6.77
+     },
+     {
+      "h": 22.0,
+      "pic": "bs_m31b_mage31_copper_22.png",
+      "luma": 78.8,
+      "bright_pct": 5.86
+     }
+    ],
+    "dome_tower": [
+     {
+      "h": 12.0,
+      "pic": "bs_m31b_mage31_dome_tower_12.png",
+      "luma": 69.9,
+      "bright_pct": 2.16
+     },
+     {
+      "h": 22.0,
+      "pic": "bs_m31b_mage31_dome_tower_22.png",
+      "luma": 53.6,
+      "bright_pct": 1.88
+     }
+    ],
+    "needle": [
+     {
+      "h": 12.0,
+      "pic": "bs_m31b_mage31_needle_12.png",
+      "luma": 62.4,
+      "bright_pct": 0.86
+     },
+     {
+      "h": 22.0,
+      "pic": "bs_m31b_mage31_needle_22.png",
+      "luma": 43.8,
+      "bright_pct": 0.66
+     }
+    ],
+    "needle_far": [
+     {
+      "h": 12.0,
+      "pic": "bs_m31b_mage31_needle_far_12.png",
+      "luma": 76.6,
+      "bright_pct": 3.62
+     },
+     {
+      "h": 22.0,
+      "pic": "bs_m31b_mage31_needle_far_22.png",
+      "luma": 55.5,
+      "bright_pct": 0.8
+     }
+    ],
+    "bridge_hall": [
+     {
+      "h": 12.0,
+      "pic": "bs_m31b_mage31_bridge_hall_12.png",
+      "luma": 77.6,
+      "bright_pct": 5.66
+     },
+     {
+      "h": 22.0,
+      "pic": "bs_m31b_mage31_bridge_hall_22.png",
+      "luma": 70.6,
+      "bright_pct": 4.12
+     }
+    ],
+    "bridge_open": [
+     {
+      "h": 12.0,
+      "pic": "bs_m31b_mage31_bridge_open_12.png",
+      "luma": 91.5,
+      "bright_pct": 9.22
+     },
+     {
+      "h": 22.0,
+      "pic": "bs_m31b_mage31_bridge_open_22.png",
+      "luma": 86.4,
+      "bright_pct": 7.56
+     }
+    ],
+    "obelisk": [
+     {
+      "h": 12.0,
+      "pic": "bs_m31b_mage31_obelisk_12.png",
+      "luma": 85.5,
+      "bright_pct": 2.41
+     },
+     {
+      "h": 22.0,
+      "pic": "bs_m31b_mage31_obelisk_22.png",
+      "luma": 53.0,
+      "bright_pct": 1.28
+     }
+    ],
+    "fountain": [
+     {
+      "h": 12.0,
+      "pic": "bs_m31b_mage31_fountain_12.png",
+      "luma": 89.8,
+      "bright_pct": 2.05
+     },
+     {
+      "h": 22.0,
+      "pic": "bs_m31b_mage31_fountain_22.png",
+      "luma": 59.9,
+      "bright_pct": 1.64
+     }
+    ],
+    "orrery": [
+     {
+      "h": 12.0,
+      "pic": "bs_m31b_mage31_orrery_12.png",
+      "luma": 78.9,
+      "bright_pct": 2.66
+     },
+     {
+      "h": 22.0,
+      "pic": "bs_m31b_mage31_orrery_22.png",
+      "luma": 49.9,
+      "bright_pct": 1.35
+     }
+    ]
+   },
+   "sets": {
+    "minster": 1,
+    "cluster": 1,
+    "reliquary": 1,
+    "copper": 2,
+    "dome_tower": 2,
+    "needle": 1,
+    "needle_far": 1,
+    "bridge_hall": 1,
+    "bridge_open": 2,
+    "obelisk": 4,
+    "fountain": 1,
+    "orrery": 1
+   },
+   "short": [],
+   "faced": {
+    "Arcane31A": 14,
+    "Arcane31H": 96,
+    "Arcane31L": 2
+   },
+   "street": [
+    "bs_m31b_mage31_street_12.png",
+    "bs_m31b_mage31_street_22.png"
+   ],
+   "under_bridges_cm": [
+    772,
+    772,
+    772
+   ],
+   "sky_parts": 4,
+   "sky_turned": [
+    4.5,
+    9.3,
+    37.4,
+    22.5
+   ],
+   "sky_pics": [
+    "E:\\code\\claude-ue5\\claude_ue5\\Saved\\Screenshots\\WindowsEditor\\bs_m31b_mage31_sky_12.png",
+    "E:\\code\\claude-ue5\\claude_ue5\\Saved\\Screenshots\\WindowsEditor\\bs_m31b_mage31_sky_23.png"
+   ]
+  }
+ ],
+ "windows_hidden": "claude_ue5 - Unreal Editor, Message Log",
+ "square_dyn_res_found": 1,
+ "shots": [
+  "bs_m31b_mage31_minster_12.png",
+  "bs_m31b_mage31_cluster_12.png",
+  "bs_m31b_mage31_reliquary_12.png",
+  "bs_m31b_mage31_copper_12.png",
+  "bs_m31b_mage31_dome_tower_12.png",
+  "bs_m31b_mage31_needle_12.png",
+  "bs_m31b_mage31_needle_far_12.png",
+  "bs_m31b_mage31_bridge_hall_12.png",
+  "bs_m31b_mage31_bridge_open_12.png",
+  "bs_m31b_mage31_obelisk_12.png",
+  "bs_m31b_mage31_fountain_12.png",
+  "bs_m31b_mage31_orrery_12.png",
+  "bs_m31b_mage31_street_12.png",
+  "bs_m31b_mage31_minster_22.png",
+  "bs_m31b_mage31_cluster_22.png",
+  "bs_m31b_mage31_reliquary_22.png",
+  "bs_m31b_mage31_copper_22.png",
+  "bs_m31b_mage31_dome_tower_22.png",
+  "bs_m31b_mage31_needle_22.png",
+  "bs_m31b_mage31_needle_far_22.png",
+  "bs_m31b_mage31_bridge_hall_22.png",
+  "bs_m31b_mage31_bridge_open_22.png",
+  "bs_m31b_mage31_obelisk_22.png",
+  "bs_m31b_mage31_fountain_22.png",
+  "bs_m31b_mage31_orrery_22.png",
+  "bs_m31b_mage31_street_22.png",
+  "bs_m31b_mage31_sky_12.png",
+  "bs_m31b_mage31_sky_23.png"
+ ],
+ "error": null,
+ "saves_put_back": 1,
+ "windows_shown_again": 2
+}

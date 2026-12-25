@@ -282,6 +282,8 @@ measured first (the largest free rectangles of its plan, printed), and the forge
 
 ## PR 14: Kethrys Spire's spires, buildings and sky
 
+**Delivered.** What was built and measured: [Kethrys Spire](levels/kethrys_spire.md#the-list-of-2026-12-24-spires-buildings-and-sky-pr-14).
+
 `984 mage`, `blender_numpy/mage31.py`; pieces under `Arcane31.`.
 
 - **Spires:** gothic spires, round towers with green copper domes, slim needles, 25 to 55 m, as set pieces off the streets; arched bridges
@@ -292,6 +294,8 @@ measured first (the largest free rectangles of its plan, printed), and the forge
 - **Tests:** `884 mage31` with `spire`, `kethrys21`. This square has the least to spare: what costs there goes to the streets.
 
 ## PR 15: Kethrys Spire's creatures
+
+**Delivered.** What was built and measured: [Kethrys Spire](levels/kethrys_spire.md#the-list-of-2026-12-24-the-creatures-of-light-pr-15).
 
 - On PR 10's walkers: a stag of light, a small dragon, ravens of light, and a drifting jellyfish made in Blender, in a masked glowing material
   of our own; six to ten; she passes through them; they cannot be struck.
