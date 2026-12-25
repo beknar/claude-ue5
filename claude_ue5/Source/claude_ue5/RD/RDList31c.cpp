@@ -625,11 +625,12 @@ bool ARDDungeonGenerator::TryFlipLava31()
 	FRDLavaRt31& R = *LavaRt31;
 	const int32 On = WildLavaLookOn31() ? 1 : 0;
 	if (R.State < 0) R.State = On;
+	bLavaFlipWaits31 = R.State != On;
 	if (R.State == On) return true;
 	// (the chunks asked before the change would be half one way: none asked until the last job in flight is back, as the marshes' flip)
 	for (const FIntPoint& Ck : WildInFlight) WildStale.Add(Ck);
 	if (WildInFlight.Num() > 0 || WildRegridInFlight16 > 0) return false;
-	R.State = On; ++R.Flips;
+	R.State = On; ++R.Flips; bLavaFlipWaits31 = false;
 	const int32 Dropped = WildChunks.Num();
 	WildDropAll();
 	if (APawn* Her = UGameplayStatics::GetPlayerPawn(this, 0); Her && !IsInTownWalls(Her->GetActorLocation()))
@@ -649,6 +650,7 @@ void ARDDungeonGenerator::TickWildLavaLook31(float Dt, const FVector2D& Her)
 		while (R.Done.Dequeue(J))
 		{
 			R.InFlight = FMath::Max(0, R.InFlight - 1);
+			R.Timer = 0.f;          // (the next asked at once: 64 chunks of a cone at two a quarter second were 8 s)
 			FRDLavaRt31::FRec* Rc = R.Recs.Find(J->Coord);
 			if (!Rc) continue;
 			Rc->bPending = false;

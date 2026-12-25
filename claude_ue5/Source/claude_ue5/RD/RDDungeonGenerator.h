@@ -6479,6 +6479,8 @@ public:
 	bool WildLavaLookOn31() const;
 	/** a change of rd.LavaLook31: true when there is none to make; else the chunks dropped and made again once no job is in flight */
 	bool TryFlipLava31();
+	/** the lava's look waits for the jobs in flight to change: no regrid of the ground asked meanwhile (TickWildLod16) */
+	bool bLavaFlipWaits31 = false;
 	void TickWildLavaLook31(float Dt, const FVector2D& Her);
 	void ReleaseWildLavaLook31();
 	/** the nearest lava of a kind ("river", "pool", "gully"; empty: any) with ground to stand on 6 m from its edge: "ok|<kind>|<index>|<lava x

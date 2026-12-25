@@ -818,7 +818,7 @@ void ARDDungeonGenerator::TickWildLava29(float Dt, const FVector2D& Her)
 					continue;
 				}
 				Lt->SetWorldLocation(Lp);
-				Lt->SetIntensity(Lava29LightCd); Lt->SetSpecularScale(0.f);          // (its own reflection was a star on the lava: w31b)
+				Lt->SetIntensity(Lava29LightCd); Lt->SetSpecularScale(WildLavaLookOn31() ? 0.f : 1.f);          // (its own reflection was a star on the lava: w31b)
 		 Lt->SetLightColor(Lava29LightColour); Lt->SetAttenuationRadius(Lava29LightReachCm);
 				if (!Lt->IsVisible()) Lt->SetVisibility(true);
 				++R.LightsOn;
