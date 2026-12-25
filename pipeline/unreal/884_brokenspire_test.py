@@ -30921,14 +30921,13 @@ def step_float31():
                 for m in q["meshes"]: by[m] = by.get(m, 0) + 1
             r["rest"] = {"n": len(rest), "by_mesh": dict(sorted(by.items(), key=lambda kv: -kv[1])[:14])}
             if city == "Graymourne":
-                D = docks26_lines(); e = D["edge"]; L = clutter26_lines(); over = []
-                for i_ in L["inst"]:
-                    if i_["r"] <= 0 or not i_["kind"].startswith("Dk"): continue
-                    if any(clutter26_segdist(i_["at"], p_["root"], p_["tip"]) - p_["half"] <= i_["r"] for p_ in D["pier"]): continue
-                    d_ = (i_["at"].x - e["a"].x) * e["land"].x + (i_["at"].y - e["a"].y) * e["land"].y
-                    if d_ - i_["r"] < -25.0: over.append((i_["kind"], i_["piece"], round(d_), round(i_["r"]), round(i_["at"].x), round(i_["at"].y)))
-                r["over_water"] = {"n": len(over), "first": over[:8]}
-                if over: failed.append(f"{city}: over the water")
+                # (each thing's own distance to the harbour's water. Measured from the harbour's back edge alone, what stood on its side quays and the
+                #  ways kept clear on the piers were "over the water": 181 and 151 of them, none real (a31a, n31b))
+                L = [q for q in docks26_lines()["dw"] if q["r"] > 0 and not q["pier"]]; over = [q for q in L if q["water"] - q["r"] < -25.0]
+                r["over_water"] = {"n": len(over), "asked": len(L), "least_clear_cm": round(min([q["water"] - q["r"] for q in L] or [0.0])),
+                                   "first": [[q["kind"], q["piece"], round(q["water"]), round(q["r"]), round(q["at"].x), round(q["at"].y)] for q in over[:8]]}
+                asked = len(L)
+                if over or not asked: failed.append(f"{city}: over the water")
             for k, q in enumerate(hung[:3] or [{"c": [round(place('square').x), round(place('square').y), 0]}]):
                 c_ = q["c"]; put(V(c_[0] + 600.0, c_[1] + 350.0, 0), z=0.0); G["pawn"].set_actor_hidden_in_game(True)
                 G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-8, yaw=math.degrees(math.atan2(-350.0, -600.0)))); yield from rwait(1.5)

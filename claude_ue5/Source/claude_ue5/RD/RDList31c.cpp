@@ -229,9 +229,10 @@ float RDWildLavaEdge31(const FRDWildWorld& W, const FRDWLavaNear31* Near, double
 	}
 	else if (Ep <= Eg && Bp >= 0)
 	{
-		// (a pool turns slowly round its middle)
-		const FVector2D R = P - W.LavaPools29[Bp].C;
-		Out->Kind = 2; Out->Flow = R.Size() > 0.5 ? FVector2D(-R.Y, R.X).GetSafeNormal() : FVector2D(1.0, 0.0); Out->Speed = 0.22f;
+		// (a pool drifts slowly one way, its own: turning round its middle, the cracks' rule drew them as rays out of it (w31b))
+		const FVector2D C = W.LavaPools29[Bp].C; double Si = 0.0, Co = 1.0;
+		FMath::SinCos(&Si, &Co, UE_DOUBLE_TWO_PI * FMath::Frac(FMath::Abs(C.X * 0.0137 + C.Y * 0.0291)));
+		Out->Kind = 2; Out->Flow = FVector2D(Co, Si); Out->Speed = 0.22f;
 	}
 	else if (Eg < 99.f)
 	{
@@ -1077,7 +1078,7 @@ FString ARDDungeonGenerator::GetLavaOutline31(float Xm, float Ym, float Rm, bool
 		}
 		for (const auto& Kv : Uses)
 		{
-			if (bOld && Kv.Value != 1) continue;
+			if (Kv.Value != 1) continue;          // (an edge of two triangles is inside it: a chord between two points of the cut read as a corner of 112 degrees)
 			bool bIn = false; Has.Add(Kv.Key, &bIn);
 			if (bIn) continue;
 			const TPair<FIntPoint, FIntPoint>& Ed = Ends[Kv.Key];

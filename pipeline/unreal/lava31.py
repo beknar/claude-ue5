@@ -32,8 +32,8 @@ SLOTS = {
 }
 ROCKS = ["/Game/PureNature_Volcano/Models/LavaDry/SM_LavaDry_0", "/Game/PureNature_Volcano/Models/LavaDry/SM_LavaDry_3",
          "/Game/VolcanoLand/Meshes/Rocks/SM_LavaRock03", "/Game/VolcanoLand/Meshes/Rocks/SM_LavaRock06"]
-SMOKES = ["/Game/PureNature_Volcano/Fx/FXS_Smoke", "/Game/VolcanoLand/Niagara/NS_Smoke"]
-SMOKE_SCALE = 0.35
+SMOKES = ["/Game/BeekeepersHut/VFX/NS_Smoke_01a"]          # (when the hot springs' steam is not on the generator; the volcano pack's FXS_Smoke hid the river from her at 0.35)
+SMOKE_SCALE = 0.7          # (of the hot springs' own scale)
 
 # ================================================================================================ the shader
 # UVa / UVb: metres within an 8 m block and the block (a procedural mesh keeps half floats); EV: the edge's distance in metres (negative in
@@ -282,8 +282,9 @@ def part_lava(g, report, force=False):
     tx = textures(report, force)
     lava = instance(lava_material(tx, report), "MI_L31_Lava"); bank = instance(bank_material(tx, report), "MI_L31_LavaBank")
     rk = rocks(report)
-    smoke = next((unreal.load_asset(p) for p in SMOKES if eal.does_asset_exist(p)), None)
-    for k, v in (("lava_material31", lava), ("lava_bank_material31", bank), ("lava_rocks31", rk), ("lava_smoke31_system", smoke), ("lava_smoke_scale31", SMOKE_SCALE)): g.set_editor_property(k, v)
+    smoke = g.get_editor_property("water_steam29") or next((unreal.load_asset(p) for p in SMOKES if eal.does_asset_exist(p)), None)
+    scale = SMOKE_SCALE * (g.get_editor_property("water_steam_scale29") if g.get_editor_property("water_steam29") else 1.0)
+    for k, v in (("lava_material31", lava), ("lava_bank_material31", bank), ("lava_rocks31", rk), ("lava_smoke31_system", smoke), ("lava_smoke_scale31", scale)): g.set_editor_property(k, v)
     assert les.save_current_level(), "the level was not saved"
     report.append(f"lava: {lava.get_name()}, {bank.get_name()}, {len(rk)} rocks, smoke {smoke.get_name() if smoke else 'none'}; textures " +
                   ", ".join(f"{s} {t.get_name() if t else 'none'}" for s, t in tx.items()))

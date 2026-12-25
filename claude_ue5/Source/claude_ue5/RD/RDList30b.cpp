@@ -43,6 +43,7 @@ static TAutoConsoleVariable<int32> CVarRDSwayPhase30(TEXT("rd.SwayPhase30"), 1,
 
 // (the list of 2026-12-24's PR 3, RDList31b.cpp: the bases 983 plants read as bobbing off their graphs)
 bool RDBobBase31(const FString& BaseName);
+bool RDBobMesh31(const UStaticMesh* M);
 
 /** RDList29b.cpp's master rule asks it: the base material's name bobs a plant (rd.Float30 on) */
 bool RDFloat30BaseBobs(const FString& BaseName)
@@ -68,6 +69,9 @@ bool RDFloat30Keep(const UHierarchicalInstancedStaticMeshComponent* H)
 	// (PR #312's review: only while list 29's rule holds them still (rd.Float29, rd.Float29Wpo): with it off they keep list 28's handling)
 	extern bool RDFloat29WpoOn30();
 	if (!H || CVarRDFloat30.GetValueOnGameThread() == 0 || !RDFloat29WpoOn30()) return false;
+	// (the list of 2026-12-24, PR 3: a low plant 983 plants found lifted, by its mesh: the bearberry's MM_Foliage was list 29's master, not
+	// this list's, and the wind's set gave its mats their offset back: they hung metres over the volcanoes' slopes)
+	if (RDBobMesh31(H->GetStaticMesh())) return true;
 	for (int32 S = 0; S < H->GetNumMaterials(); ++S)
 		if (const UMaterialInterface* M = H->GetMaterial(S))
 			if (const UMaterial* B = const_cast<UMaterialInterface*>(M)->GetBaseMaterial(); B && RDFloat30BaseBobs(B->GetName())) return true;
