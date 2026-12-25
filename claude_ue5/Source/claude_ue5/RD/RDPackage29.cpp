@@ -25,7 +25,8 @@ bool ARDDungeonGenerator::TickGoBiome29(APawn* P, float Now, FString& Why)
 	{
 	case 0:
 	{
-		const FString R = ConsoleGoToBiome(GI->Go15Name);
+		// (the list of 2026-12-24: "biome:lava", "biome:lava river": on a lava's bank by rd.GoToLava's way, facing it)
+		const FString R = GI->Go15Name.StartsWith(TEXT("lava")) ? ConsoleGoToLava31(GI->Go15Name.Mid(4).TrimStartAndEnd()) : ConsoleGoToBiome(GI->Go15Name);
 		UE_LOG(LogRDPackage29, Log, TEXT("RDGO29 biome %s: %s"), *GI->Go15Name, *R);
 		if (!R.StartsWith(TEXT("ok|")))
 		{

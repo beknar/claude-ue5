@@ -151,6 +151,8 @@ public static class RDWin {
 # (the list of 2026-12-17's PR 26 (RD/RDPackage29.cpp): the list's biomes, -RDTownGo=biome:<name>: put down in it by rd.GoToBiome's way, 25 s
 #  to settle, the frames counted over 15 s of real time: "biome|<the biome where she stands>|<frames a second>|<seconds>")
 @{ name = "lava"; args = @("-RDStartHero=Warrior", "-RDTownGo=biome:volcanoes", "-RDMarkFile=$mark"); secs = 210; castle = $true; want = "biome|volcanoes|*" },
+# (the list of 2026-12-24: on the bank of the nearest lava, facing it, by rd.GoToLava's way (RD/RDList31c.cpp))
+@{ name = "lavabank"; args = @("-RDStartHero=Warrior", "-RDTownGo=biome:lava", "-RDMarkFile=$mark"); secs = 210; castle = $true; want = "biome|volcan*|*" },
 @{ name = "marsh"; args = @("-RDStartHero=Warrior", "-RDTownGo=biome:marshes", "-RDMarkFile=$mark"); secs = 210; castle = $true; want = "biome|marshes|*" },
 @{ name = "peaks"; args = @("-RDStartHero=Warrior", "-RDTownGo=biome:peaks", "-RDMarkFile=$mark"); secs = 210; castle = $true; want = "biome|mountains and peaks|*" },
 # (the list of 2026-12-14's PR 15 (RD/RDList28m.cpp): PCG at run time's gate, in a Development package only (its verdict is in the log): a
@@ -169,6 +171,11 @@ public static class RDWin {
               @{ name = "kethrys"; args = @("-RDStartHero=Warrior", "-RDTownGo=town:kethrysspire", "-RDMarkFile=$mark"); secs = 150; castle = $true; want = "town|Kethrys Spire|Warrior*" },
               @{ name = "heaven"; args = @("-RDStartHero=Warrior", "-RDTownGo=town:heaven", "-RDMarkFile=$mark"); secs = 150; castle = $true; want = "town|Heaven|Warrior*" },
               # (the list of 2026-11-22's phase 24: out to Heaven and in by its first tower's door, the tower built round her)
+              # (the list of 2026-12-24: the four dressed cities from midnight on: their lit windows, glows, walkers and the night's light)
+              @{ name = "velmorrath_night"; args = @("-RDStartHero=Warrior", "-RDTownGo=town:velmorrath", "-RDTownHour=0", "-RDMarkFile=$mark"); secs = 150; castle = $true; want = "town|Vel Morrath|Warrior*" },
+              @{ name = "ashenreach_night"; args = @("-RDStartHero=Warrior", "-RDTownGo=town:ashenreach", "-RDTownHour=0", "-RDMarkFile=$mark"); secs = 150; castle = $true; want = "town|Ashenreach|Warrior*" },
+              @{ name = "graymourne_night"; args = @("-RDStartHero=Warrior", "-RDTownGo=town:graymourne", "-RDTownHour=0", "-RDMarkFile=$mark"); secs = 150; castle = $true; want = "town|Graymourne|Warrior*" },
+              @{ name = "kethrys_night"; args = @("-RDStartHero=Warrior", "-RDTownGo=town:kethrysspire", "-RDTownHour=0", "-RDMarkFile=$mark"); secs = 150; castle = $true; want = "town|Kethrys Spire|Warrior*" },
               @{ name = "tower"; args = @("-RDStartHero=Warrior", "-RDTownGo=tower", "-RDMarkFile=$mark"); secs = 210; castle = $true; want = "tower|*|Warrior*" },
 # (the list of 2026-11-26's ninth phase: Brokenspire built in Closed Structures, in by the general store's door (F), its level laid round her:
 #  "closed|<the building>|<pieces laid>|<panes>|<hero>")
