@@ -2381,7 +2381,7 @@ def step_forge():
     hall"""
     g = G["gen"]; res = {}
     ti, x, y = town_of("Ashenreach")
-    res["site_km"] = [round(x / 1000, 1), round(y / 1000, 1)]; res["north_middle"] = x > 40000 and abs(y) < 15000
+    res["site_km"] = [round(x / 1000, 1), round(y / 1000, 1)]; res["north_middle"] = x > 30000 and abs(y) < 15000
     s_n = str(g.get_wild_sample_at(V((x + 6000.0) * 100.0, y * 100.0, 0))).split("|"); s_s = str(g.get_wild_sample_at(V((x - 9000.0) * 100.0, y * 100.0, 0))).split("|")
     res["biome_6km_north"] = s_n[2] if len(s_n) > 2 else None; res["biome_9km_south"] = s_s[2] if len(s_s) > 2 else None
     ti, x, y = yield from to_town("Ashenreach")
