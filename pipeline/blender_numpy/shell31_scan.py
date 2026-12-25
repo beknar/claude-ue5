@@ -7,6 +7,7 @@ what looks like a wall. Prints and writes each mesh's share of such rays among t
 "fix" in the output is what 983 shell makes two-sided: the meshes over the limit that are walls or rocks a player walks round (leaves, grass
 and cards are left: named so by their mesh). Judge the list by the pictures before the stage runs it."""
 import glob, json, os, sys
+from multiprocessing import Pool
 import numpy as np
 
 CARD = ("grass", "leaf", "leaves", "fern", "ivy", "flower", "bush", "reed", "plant", "tree", "moss", "web", "vine", "branch", "hay", "wheat", "corn")
@@ -32,9 +33,10 @@ def look(P, T, two, az, el, n=56):
     # (the engine's winding: a front face's normal by its corners' order looks at the eye)
     N = np.cross(P[T[:, 1]] - P[T[:, 0]], P[T[:, 2]] - P[T[:, 0]]) @ d
     depth = np.full((n, n), 1e18); back = np.zeros((n, n), bool)
-    for i in np.argsort(Z.mean(1)):
-        x0, x1 = int(np.ceil(X[i].min())), int(np.floor(X[i].max())); y0, y1 = int(np.ceil(Y[i].min())), int(np.floor(Y[i].max()))
-        if x0 > x1 or y0 > y1: continue
+    # (only the triangles whose box holds a pixel's middle: of a dense mesh most hold none)
+    XA, XB, YA, YB = np.ceil(X.min(1)).astype(int), np.floor(X.max(1)).astype(int), np.ceil(Y.min(1)).astype(int), np.floor(Y.max(1)).astype(int); K = np.nonzero((XA <= XB) & (YA <= YB))[0]
+    for i in K[np.argsort(Z.mean(1)[K])]:
+        x0, x1, y0, y1 = XA[i], XB[i], YA[i], YB[i]
         gx, gy = np.meshgrid(np.arange(max(x0, 0), min(x1, n - 1) + 1), np.arange(max(y0, 0), min(y1, n - 1) + 1))
         ax, ay, bx, by, cx, cy = X[i, 0], Y[i, 0], X[i, 1], Y[i, 1], X[i, 2], Y[i, 2]
         D = (by - cy) * (ax - cx) + (cx - bx) * (ay - cy)
@@ -49,6 +51,16 @@ def look(P, T, two, az, el, n=56):
 
 
 SIGN = 1.0
+
+
+def judge(a):
+    """one mesh from its sixteen sides (a process of its own)"""
+    global SIGN
+    d, P, T, two, SIGN = a; met = bad = 0; worst = 0.0
+    for el in (8, 35):
+        for az in range(0, 360, 45):
+            m, b = look(P, T, two, az, el); met += m; bad += b; worst = max(worst, b / max(m, 1))
+    return {"mesh": d["mesh"], "share": round(bad / max(met, 1), 3), "worst_view": round(worst, 3), "tris": len(T), "size_cm": [round(x) for x in (P.max(0) - P.min(0))], "pieces": d["pieces"][:8]}
 
 
 def main():
@@ -71,16 +83,7 @@ def main():
     smp = [m for m in M if len(m[2]) < 4000][:40]; r = {}
     for s in (1.0, -1.0): SIGN = s; r[s] = float(np.median([total(m) for m in smp]))
     SIGN = min(r, key=r.get); print("sign", SIGN, "median back share either way", {k: round(v, 3) for k, v in r.items()})
-    rows = []
-    for d, P, T, two in M:
-        if len(T) > 60000: idx = np.random.default_rng(31).choice(len(T), 60000, False); T2, w2 = T[idx], two[idx]
-        else: T2, w2 = T, two
-        met = bad = 0; worst = 0.0
-        for el in (8, 35):
-            for az in range(0, 360, 45):
-                a, b = look(P, T2, w2, az, el); met += a; bad += b; worst = max(worst, b / max(a, 1))
-        rows.append({"mesh": d["mesh"], "share": round(bad / max(met, 1), 3), "worst_view": round(worst, 3), "tris": len(T), "size_cm": [round(x) for x in (P.max(0) - P.min(0))],
-                     "pieces": d["pieces"][:8], "sampled": len(T) > 60000})
+    with Pool(4) as pool: rows = pool.map(judge, [({"mesh": d["mesh"], "pieces": d["pieces"]}, P, T, two, SIGN) for d, P, T, two in M], chunksize=4)
     rows.sort(key=lambda q: -q["share"])
     over = [q for q in rows if q["share"] >= limit]
     card = lambda q: any(c in q["mesh"].split("/")[-1].lower() for c in CARD)
@@ -89,4 +92,4 @@ def main():
                        "fix": [q["mesh"] for q in over if not card(q)], "over": over, "meshes": len(rows)}, open(out, "w", encoding="utf-8", newline="\n"), indent=1)
 
 
-main()
+if __name__ == "__main__": main()

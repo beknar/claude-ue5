@@ -832,3 +832,8 @@ A continent of 150 x 150 km round Brokenspire (300 x 300 km until the list of 20
 - **A pack's splash can loop**: Nature Water FX's systems play until they are told to stop. Her own splash still played 20 s after she had come into the wetlands' water and stood still, 5.1 ms of a 30 ms frame at 4K. Every effect fired once is told to end (`rd.WaterFxEnd31` for the water's, `rd.FxEnd31` for the rest). Spawned with auto destroy is not enough: a looping system never finishes.
 - **A frame rate in a biome measures what she did on the way there**: she is put down in the water, so the splash was in the wetlands' reading. Wait for what the arrival fires, or look at the effects alive before calling a biome slow.
 - **PowerShell's variables ignore case**: `perf_mistward.ps1`'s own `$placesFrom` was its parameter `$PlacesFrom`, so for every key also in list 16's first run, that run's place was used instead of the file named. The reports of lists 29 and 30 that say "over list 28's places" stood there on both sides; their comparisons hold, their named places do not. Name a script's own variables unlike its parameters.
+
+## The shelters seen through (the list of 2026-12-24, PR 2: `983 shell`)
+
+- **Outward normals are not a mesh's to be assumed**: 47 of 84 meshes of our own kit had closed parts inside out, unseen because each was looked at from the side that was right. `face_out.py` in every kit's `done()`; the scan (`shell31_scan.py`) from eight bearings before the import.
+- **A copy of a mesh of a million triangles is not made in passing**: its Nanite build asked for 3.2 GB and waited for ever beside brokenspire. Look at the triangle count first.
