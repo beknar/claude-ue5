@@ -153,6 +153,8 @@ This file, the list, `asset_viewer31.py`, `tex31_paint.py`, `textures31.json`, a
 
 ## PR 5: the cities' night
 
+**Delivered.** What was built and measured: [Brokenspire's document](levels/brokenspire.md#the-list-of-2026-12-24-the-cities-night-pr-5).
+
 `RD/RDList31d.cpp`.
 
 - The four live values are logged at midnight first. Then in this order, each at midnight and 02:00 in every city: a smaller cut of the

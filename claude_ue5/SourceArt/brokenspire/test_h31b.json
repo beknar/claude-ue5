@@ -1,0 +1,290 @@
+{
+ "tag": "h31b",
+ "plan": [
+  "heaven16_lamps",
+  "daynight",
+  "wagon25"
+ ],
+ "level": "brokenspire",
+ "steps": [
+  {
+   "step": "heaven16_lamps",
+   "ok": true,
+   "poles": 154,
+   "noon": [
+    "lamps|154|0|0"
+   ],
+   "midnight": "lamps|154|154|1",
+   "lamp_cd_radius": [
+    "1000",
+    "1800"
+   ],
+   "pair_m": 20.7,
+   "luma_on": {
+    "under": 125.18,
+    "between": 131.23,
+    "contrast": 0.954
+   },
+   "fps_on": 36.9,
+   "luma_off": {
+    "under": 28.17,
+    "between": 56.81,
+    "contrast": 0.496
+   },
+   "fps_off": 42.3,
+   "gain": {
+    "under": 4.44,
+    "between": 2.31
+   }
+  },
+  {
+   "step": "daynight",
+   "ok": false,
+   "error": "RDSection: Internal Error - ObjectInstance is null!",
+   "trace": "Traceback (most recent call last):\n  File \"E:\\code\\claude-ue5\\pipeline\\unreal\\884_brokenspire_test.py\", line 9075, in run\n    yield from STEPS[s]()\n  File \"E:\\code\\claude-ue5\\pipeline\\unreal\\884_brokenspire_test.py\", line 1083, in step_daynight\n    st_ = yield from dark_stand31()\n          ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"E:\\code\\claude-ue5\\pipeline\\unreal\\884_brokenspire_test.py\", line 30627, in dark_stand31\n    if math.hypot(x - sq.x, y - sq.y) > 9000.0 or not in_border31(B, x, y) or S.town_building_at(V(x, y, sq.z + 100.0)) >= 0: continue\n                                                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nException: RDSection: Internal Error - ObjectInstance is null!\n"
+  },
+  {
+   "step": "wagon25",
+   "ok": true,
+   "world_wait": {
+    "ok": true,
+    "s": 1.0,
+    "held": {},
+    "first": {
+     "gen_ticks": 1359,
+     "paused": 0,
+     "menu": 0,
+     "panel": 0,
+     "opening_menu": 0,
+     "cover": 0,
+     "game_s": 55.57,
+     "real_s": 65.88
+    },
+    "last": {
+     "gen_ticks": 1367,
+     "paused": 0,
+     "menu": 0,
+     "panel": 0,
+     "opening_menu": 0,
+     "cover": 0,
+     "game_s": 56.63,
+     "real_s": 66.97
+    }
+   },
+   "crowd_ready": {
+    "ok": true,
+    "s": 20.2,
+    "no_crowd_reasons": {
+     "the town is being built": 6
+    }
+   },
+   "data": {
+    "mesh": "SK_W25_Wagon",
+    "looks": 167,
+    "collar_bone": "Neck1_M",
+    "bit_bone": "Head_M"
+   },
+   "made": true,
+   "counts": {
+    "made": "1",
+    "cvar": "1",
+    "want": "1",
+    "hold": "0",
+    "carts": "1",
+    "missing": ""
+   },
+   "moved_cm": 1500,
+   "wheels": {
+    "0": {
+     "turned_rad": 27.36,
+     "hub_cm": 1470,
+     "want_rad": 27.215,
+     "off": 0.005
+    },
+    "1": {
+     "turned_rad": 27.36,
+     "hub_cm": 1483,
+     "want_rad": 27.454,
+     "off": 0.003
+    },
+    "2": {
+     "turned_rad": 22.379,
+     "hub_cm": 1472,
+     "want_rad": 22.309,
+     "off": 0.003
+    },
+    "3": {
+     "turned_rad": 22.38,
+     "hub_cm": 1479,
+     "want_rad": 22.412,
+     "off": 0.001
+    }
+   },
+   "steer_max": 2.45,
+   "steer_vs_hubs_deg_max": 0.21,
+   "horse_pace": [
+    {
+     "clip": "A_Horse_Walk_Alternate",
+     "pace": 118,
+     "speed": 118
+    },
+    {
+     "clip": "A_Horse_Walk_Alternate",
+     "pace": 118,
+     "speed": 118
+    },
+    {
+     "clip": "A_Horse_Walk_Alternate",
+     "pace": 118,
+     "speed": 118
+    },
+    {
+     "clip": "A_Horse_Walk_Alternate",
+     "pace": 118,
+     "speed": 118
+    }
+   ],
+   "horse_off": {
+    "0": [
+     [
+      379,
+      -42
+     ],
+     [
+      377,
+      -52
+     ]
+    ],
+    "1": [
+     [
+      373,
+      62
+     ],
+     [
+      376,
+      52
+     ]
+    ]
+   },
+   "horse_drift_cm": {
+    "0": 20,
+    "1": 21
+   },
+   "drive": {
+    "n": 108,
+    "clip_ok": 108,
+    "pelvis_dz": [
+     13.3,
+     13.3
+    ],
+    "pelvis_across": [
+     2.7,
+     2.8
+    ],
+    "fist_cm": [
+     0.2,
+     6.9
+    ]
+   },
+   "crowd": {
+    "py_min_gap": 265.5,
+    "inside": [],
+    "game_intruders": 0,
+    "game_min_gap": 94.0,
+    "pushed": 2
+   },
+   "held": {
+    "moving": false,
+    "why": "held (test)",
+    "driver_clip": "AS_W25_Reins",
+    "horse_clips": [
+     "A_Horse_Idle",
+     "A_Horse_Idle"
+    ],
+    "fist_l_cm": 0.5,
+    "fist_r_cm": 0.51,
+    "reins_from_fists_cm": [
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rein_to_bit_cm": [
+     0.0,
+     0.0
+    ],
+    "reins_shown": [
+     true,
+     true,
+     true,
+     true
+    ],
+    "traces_shown": [
+     true,
+     true,
+     true,
+     true
+    ]
+   },
+   "pushes": {
+    "right side": {
+     "nearest_cm": 125,
+     "edge_cm": 88,
+     "walked_cm": 255
+    },
+    "left side": {
+     "nearest_cm": 125,
+     "edge_cm": 88,
+     "walked_cm": 255
+    },
+    "back": {
+     "nearest_cm": 257,
+     "edge_cm": 221,
+     "walked_cm": 264
+    },
+    "horse 0": {
+     "nearest_cm": 63,
+     "edge_cm": 27,
+     "walked_cm": 267
+    },
+    "horse 1": {
+     "nearest_cm": 63,
+     "edge_cm": 27,
+     "walked_cm": 267
+    }
+   },
+   "shot": true,
+   "off": {
+    "made": true,
+    "animals": [
+     "HorsePair",
+     "HorsePair",
+     "Horse"
+    ],
+    "wagons_after": "1",
+    "lines": {
+     "made": "2",
+     "cvar": "0",
+     "want": "0",
+     "hold": "0",
+     "carts": "3",
+     "missing": ""
+    }
+   },
+   "failed": []
+  }
+ ],
+ "windows_hidden": "claude_ue5 - Unreal Editor, Message Log",
+ "square_dyn_res_found": 1,
+ "shots": [
+  "bs_h31b_heaven16_lamp_under_on.png",
+  "bs_h31b_heaven16_lamp_between_on.png",
+  "bs_h31b_heaven16_lamps_night.png",
+  "bs_h31b_heaven16_lamp_under_off.png",
+  "bs_h31b_heaven16_lamp_between_off.png",
+  "bs_h31b_wagon25.png"
+ ],
+ "error": null,
+ "saves_put_back": 1,
+ "windows_shown_again": 2
+}

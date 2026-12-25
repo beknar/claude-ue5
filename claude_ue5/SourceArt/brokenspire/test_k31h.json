@@ -1,0 +1,523 @@
+{
+ "tag": "k31h",
+ "plan": [
+  "clankers31",
+  "daynight"
+ ],
+ "level": "brokenspire",
+ "steps": [
+  {
+   "step": "clankers31",
+   "ok": false,
+   "city": "Ashenreach",
+   "world": {
+    "ok": true,
+    "s": 1.1,
+    "held": {},
+    "first": {
+     "gen_ticks": 241,
+     "paused": 0,
+     "menu": 0,
+     "panel": 0,
+     "opening_menu": 0,
+     "cover": 0,
+     "game_s": 23.1,
+     "real_s": 29.48
+    },
+    "last": {
+     "gen_ticks": 258,
+     "paused": 0,
+     "menu": 0,
+     "panel": 0,
+     "opening_menu": 0,
+     "cover": 0,
+     "game_s": 24.19,
+     "real_s": 30.57
+    }
+   },
+   "state": {
+    "on": 1,
+    "plan": 2,
+    "want": 8,
+    "planned": 1,
+    "live": 8,
+    "waiting": 0,
+    "made": 8,
+    "gone": 0,
+    "gone_seen": 0,
+    "through": 0,
+    "no_room": 0,
+    "ms": 0.2711,
+    "events": 8,
+    "steps": 148,
+    "ready_s": 11.3
+   },
+   "walkers": [
+    {
+     "id": 2,
+     "kind": "Hauler",
+     "way": 0,
+     "lane": 4500,
+     "radius": 162,
+     "height": 450,
+     "state": "walk",
+     "why": "-"
+    },
+    {
+     "id": 3,
+     "kind": "Porter",
+     "way": 0,
+     "lane": 4800,
+     "radius": 70,
+     "height": 218,
+     "state": "walk",
+     "why": "-"
+    },
+    {
+     "id": 4,
+     "kind": "Porter",
+     "way": 1,
+     "lane": 4200,
+     "radius": 70,
+     "height": 218,
+     "state": "walk",
+     "why": "-"
+    },
+    {
+     "id": 5,
+     "kind": "Walker",
+     "way": 1,
+     "lane": 4200,
+     "radius": 122,
+     "height": 300,
+     "state": "walk",
+     "why": "-"
+    },
+    {
+     "id": 1,
+     "kind": "Walker",
+     "way": 0,
+     "lane": 4200,
+     "radius": 122,
+     "height": 300,
+     "state": "walk",
+     "why": "-"
+    },
+    {
+     "id": 6,
+     "kind": "Hauler",
+     "way": 1,
+     "lane": 4500,
+     "radius": 162,
+     "height": 450,
+     "state": "walk",
+     "why": "-"
+    },
+    {
+     "id": 7,
+     "kind": "Walker",
+     "way": 3,
+     "lane": 4650,
+     "radius": 122,
+     "height": 300,
+     "state": "walk",
+     "why": "-"
+    },
+    {
+     "id": 8,
+     "kind": "Porter",
+     "way": 3,
+     "lane": 5700,
+     "radius": 70,
+     "height": 218,
+     "state": "walk",
+     "why": "-"
+    }
+   ],
+   "failed": [
+    "feet Walker.its planted feet do not slide (90 % under 4 cm)"
+   ],
+   "there_conds": {
+    "the town's frame runs": true,
+    "all planned made": true,
+    "six to ten walk": true,
+    "every kind": true,
+    "each 15 m of street or more": true
+   },
+   "there_conds_ok": true,
+   "shot": true,
+   "lane_points": 181,
+   "lane_bad": {},
+   "minute": {
+    "moved_cm": {
+     "2": 0,
+     "3": 0,
+     "4": 2995,
+     "5": 1418,
+     "1": 2622,
+     "6": 0,
+     "7": 2769,
+     "8": 0
+    },
+    "states": {
+     "walk": 5380,
+     "turn": 385,
+     "stand": 57,
+     "vent": 186
+    },
+    "in_walls": {},
+    "nearest_two_cm": 719,
+    "folk_gap_cm": {
+     "2": 653,
+     "3": 451,
+     "4": 1184,
+     "5": 480,
+     "1": 481,
+     "6": 739,
+     "7": 95,
+     "8": 440
+    },
+    "crowd_near_and_touching": [
+     0,
+     0
+    ],
+    "longest_waits_s": {
+     "turning": 0.0,
+     "venting": 0.0
+    },
+    "asleep": 5,
+    "folk_in": {},
+    "barely_moved": []
+   },
+   "minute_conds": {
+    "no lane point in a static thing": true,
+    "none in a wall": true,
+    "each awake one went 2 m": true,
+    "none held over 10 s but by her": true,
+    "no two in each other": true,
+    "no townsperson in one": true,
+    "the crowd round them": true
+   },
+   "minute_conds_ok": true,
+   "feet": {
+    "Porter": {
+     "frames": 64,
+     "clips": {
+      "AS_Porter_Walk": 64
+     },
+     "low_min": -0.07,
+     "low_max": -0.0,
+     "planted_runs": 26,
+     "walking_runs": 26,
+     "slide_walking_p90": 0.03,
+     "slide_median": 0.02,
+     "slide_p90": 0.03,
+     "slide_worst": [
+      0.04,
+      "walk",
+      "walk"
+     ],
+     "path_cm": 869,
+     "rate_per_speed_spread": 1.0,
+     "share": 0.3,
+     "shot": true
+    },
+    "Walker": {
+     "frames": 100,
+     "clips": {
+      "AS_Walker_Vent": 21,
+      "AS_Walker_Idle": 5,
+      "AS_Walker_Walk": 74
+     },
+     "low_min": -0.15,
+     "low_max": -0.0,
+     "planted_runs": 14,
+     "walking_runs": 10,
+     "slide_walking_p90": 12.24,
+     "slide_median": 0.04,
+     "slide_p90": 12.22,
+     "slide_worst": [
+      12.24,
+      "walk",
+      "walk"
+     ],
+     "path_cm": 491,
+     "rate_per_speed_spread": 1.002,
+     "share": 0.5,
+     "shot": true
+    },
+    "Hauler": {
+     "frames": 79,
+     "clips": {
+      "AS_Hauler_Walk": 79
+     },
+     "low_min": -0.1,
+     "low_max": -0.0,
+     "planted_runs": 14,
+     "walking_runs": 14,
+     "slide_walking_p90": 0.09,
+     "slide_median": 0.06,
+     "slide_p90": 0.09,
+     "slide_worst": [
+      0.09,
+      "walk",
+      "walk"
+     ],
+     "path_cm": 890,
+     "rate_per_speed_spread": 1.0,
+     "share": 0.3,
+     "shot": true
+    }
+   },
+   "feet Porter_conds": {
+    "walked and was read": true,
+    "its feet on the ground": true,
+    "its planted feet do not slide (90 % under 4 cm)": true
+   },
+   "feet Porter_conds_ok": true,
+   "feet Walker_conds": {
+    "walked and was read": true,
+    "its feet on the ground": true,
+    "its planted feet do not slide (90 % under 4 cm)": false
+   },
+   "feet Walker_conds_ok": false,
+   "feet Hauler_conds": {
+    "walked and was read": true,
+    "its feet on the ground": true,
+    "its planted feet do not slide (90 % under 4 cm)": true
+   },
+   "feet Hauler_conds_ok": true,
+   "her": {
+    "id": 8,
+    "kind": "Porter",
+    "waits": {
+     "why": [
+      "-",
+      "her",
+      "venting"
+     ],
+     "least_gap_cm": 44.1,
+     "turned_after_s": 14.9
+    },
+    "pushed_at_it": {
+     "least_cm": 106.1,
+     "its_side_cm": 104.0
+    },
+    "walked_off_cm": 820,
+    "let_through_in_the_open": 0,
+    "inside": {
+     "let_through": 1,
+     "got_to_cm": 1673,
+     "solid_again": true
+    }
+   },
+   "her_conds": {
+    "it waits for her": true,
+    "it turns round for her": true,
+    "she is stopped at its side": true,
+    "she walks off it": true,
+    "no letting through in the open": true,
+    "put inside it she walks out": true
+   },
+   "her_conds_ok": true,
+   "vents": {
+    "near": {
+     "vented": true,
+     "vents_steaming": 2
+    },
+    "reach 3 m": {
+     "vented": true,
+     "vents_steaming": 0
+    }
+   },
+   "vents_conds": {
+    "it vents": true,
+    "steam near her": true,
+    "none out of reach": true
+   },
+   "vents_conds_ok": true,
+   "far": {
+    "n": 8,
+    "asleep": 8,
+    "moved": 0,
+    "ray_traced": 0
+   },
+   "far_conds": {
+    "some far off": true,
+    "asleep and still": true,
+    "out of the ray tracing scene": true
+   },
+   "far_conds_ok": true,
+   "again": {
+    "left_after_off": 0,
+    "made": 8,
+    "seen_coming": [],
+    "state": {
+     "on": 1,
+     "plan": 2,
+     "want": 8,
+     "planned": 1,
+     "live": 8,
+     "waiting": 0,
+     "made": 8,
+     "gone": 0,
+     "gone_seen": 0,
+     "through": 0,
+     "no_room": 0,
+     "ms": 0.1347,
+     "events": 8,
+     "steps": 180
+    }
+   },
+   "again_conds": {
+    "none with the switch off": true,
+    "back": true,
+    "none came or went in her sight": true
+   },
+   "again_conds_ok": true,
+   "cost": [
+    {
+     "switch": 1,
+     "live": 8,
+     "game_ms": 46.36,
+     "render_ms": 75.603,
+     "gpu_ms": 73.447,
+     "frames": 67.0,
+     "walkers_ms": 0.059
+    },
+    {
+     "switch": 0,
+     "live": 0,
+     "game_ms": 46.342,
+     "render_ms": 73.69,
+     "gpu_ms": 71.428,
+     "frames": 68.0,
+     "walkers_ms": null
+    },
+    {
+     "switch": 1,
+     "live": 8,
+     "game_ms": 49.224,
+     "render_ms": 94.464,
+     "gpu_ms": 92.585,
+     "frames": 53.0,
+     "walkers_ms": 0.0492
+    },
+    {
+     "switch": 0,
+     "live": 0,
+     "game_ms": 47.528,
+     "render_ms": 94.223,
+     "gpu_ms": 92.31,
+     "frames": 54.0,
+     "walkers_ms": null
+    }
+   ],
+   "cost_conds": {
+    "read each way": true,
+    "their step under 0.5 ms": true
+   },
+   "cost_conds_ok": true
+  },
+  {
+   "step": "daynight",
+   "ok": true,
+   "on": true,
+   "day_length": 3600.0,
+   "stand_tries": 2,
+   "stand": "open ground",
+   "clock": {
+    "from": 8.169,
+    "to": 8.302,
+    "game_s": 20.0,
+    "hours": 0.133,
+    "day_s": 3609.6
+   },
+   "kept_by_game": true,
+   "pictures": {
+    "noon": {
+     "day": 1,
+     "hour": 12.034,
+     "sun_elev": 62.0,
+     "daylight": 1.0,
+     "sun_lux": 7.49,
+     "moon_lux": 0.0,
+     "sky": 1.581,
+     "bias": 0.6,
+     "sun_world": {
+      "elev": 62.0,
+      "lux": 7.491,
+      "n": 1
+     },
+     "moon_world": {
+      "elev": -10.0,
+      "lux": 0.0,
+      "n": 1
+     },
+     "luma": 78.15,
+     "clock": "12:02"
+    },
+    "dusk": {
+     "day": 1,
+     "hour": 18.533,
+     "sun_elev": -8.63,
+     "daylight": 0.0,
+     "sun_lux": 0.0,
+     "moon_lux": 3.815,
+     "sky": 0.806,
+     "bias": 0.0,
+     "sun_world": {
+      "elev": -8.61,
+      "lux": 0.0,
+      "n": 1
+     },
+     "moon_world": {
+      "elev": 6.46,
+      "lux": 3.815,
+      "n": 1
+     },
+     "luma": 14.18,
+     "clock": "18:32"
+    },
+    "night": {
+     "day": 1,
+     "hour": 0.033,
+     "sun_elev": -62.0,
+     "daylight": 0.0,
+     "sun_lux": 0.0,
+     "moon_lux": 4.076,
+     "sky": 0.806,
+     "bias": 0.0,
+     "sun_world": {
+      "elev": -10.0,
+      "lux": 0.0,
+      "n": 1
+     },
+     "moon_world": {
+      "elev": 46.5,
+      "lux": 4.076,
+      "n": 1
+     },
+     "luma": 36.39,
+     "clock": "00:02"
+    }
+   }
+  }
+ ],
+ "windows_hidden": "claude_ue5 - Unreal Editor, Message Log",
+ "square_dyn_res_found": 1,
+ "shots": [
+  "bs_k31h_ashenreach31_square.png",
+  "bs_k31h_porter31_noon.png",
+  "bs_k31h_walker31_noon.png",
+  "bs_k31h_hauler31_noon.png",
+  "bs_k31h_clanker31_steam.png",
+  "bs_k31h_walker31_night.png",
+  "bs_k31h_day_noon.png",
+  "bs_k31h_day_dusk.png",
+  "bs_k31h_day_night.png"
+ ],
+ "error": null,
+ "saves_put_back": 1,
+ "windows_shown_again": 2
+}
