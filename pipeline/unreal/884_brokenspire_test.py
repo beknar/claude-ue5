@@ -31759,8 +31759,12 @@ def look31(step, name, pre, asks, body=None, hours=(12.0, 22.0)):
             G["gen"].set_town_hour(h); yield from rwait(2.0)
             for k, v in sets.items():
                 nm, x, y, z, yw = v[0]; f = V(math.cos(math.radians(yw)), math.sin(math.radians(yw)), 0); d = 1100.0 if asks.get(k) is None else 3600.0
-                put(V(x + f.x * 1200.0, y + f.y * 1200.0, 0), z=0.0); yield from rwait(1.0); q = unreal.SystemLibrary.line_trace_single(UES.get_game_world(), V(x + f.x * 1200, y + f.y * 1200, z + 400), V(x + f.x * d, y + f.y * d, z + 400), unreal.TraceTypeQuery.ECC_VISIBILITY, False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
-                q = q.to_tuple() if q else None; d = max(1000.0, (1200.0 + float(q[3]) - 100.0) if q and q[0] else d)
+                # (12 m before it was inside a neighbour's house (m31a's fountain and orrery): a small one's stand is short of the first thing before it)
+                st = 1200.0; w0 = unreal.SystemLibrary.line_trace_single(UES.get_game_world(), V(x + f.x * 500, y + f.y * 500, z + 200), V(x + f.x * 1320, y + f.y * 1320, z + 200), unreal.TraceTypeQuery.ECC_VISIBILITY, False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True) if asks.get(k) is None else None
+                w0 = w0.to_tuple() if w0 else None
+                if w0 and w0[0]: st = max(560.0, 500.0 + float(w0[3]) - 120.0)
+                put(V(x + f.x * st, y + f.y * st, 0), z=0.0); yield from rwait(1.0); q = unreal.SystemLibrary.line_trace_single(UES.get_game_world(), V(x + f.x * 1200, y + f.y * 1200, z + 400), V(x + f.x * d, y + f.y * d, z + 400), unreal.TraceTypeQuery.ECC_VISIBILITY, False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
+                q = q.to_tuple() if q else None; d = max(1000.0, (1200.0 + float(q[3]) - 100.0) if q and q[0] else d) if st == 1200.0 else st
                 p = yield from cam31(V(x + f.x * d, y + f.y * d, z + 330.0), V(x, y, z + (900.0 if d > 2000 else 420.0)), f"{step}_{k}_{int(h)}")
                 if p: a = png_look31(p, {"all": (0.0, 0.0, 1.0, 1.0)})["all"]; res["pics"].setdefault(k, []).append({"h": h, "pic": os.path.basename(p), "luma": a["luma"], "bright_pct": a["bright_pct"]})
             put(V(sq.x, sq.y, 0), z=0.0); yield from rwait(2.0); p = yield from cam31(V(sq.x - 900.0, sq.y, sq.z + 260.0), V(sq.x + 4000.0, sq.y + 300.0, sq.z + 900.0), f"{step}_street_{int(h)}"); res.setdefault("street", []).append(os.path.basename(p) if p else None)

@@ -2199,6 +2199,9 @@ public:
 	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List31") float CityHaze31 = 0.f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List31") float CityHazeBoost31 = 4.f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List31") FLinearColor CityHazeTint31 = FLinearColor(1.20f, 0.70f, 0.38f);
+	/** Kethrys Spire's: the haze there is 0.45 at most, so the tint is strong */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List31") FLinearColor CityHazeTintMage31 = FLinearColor(0.45f, 0.72f, 1.5f);
+	int32 CityHazePlan31 = 0;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|Wild") float PortFogStart = 500.f;
 	/** the weather now (tests, reels) and a weather set (tests): see Weather */
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|Sky") FString GetSkyState() const;

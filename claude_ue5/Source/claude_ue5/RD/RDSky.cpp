@@ -23,7 +23,7 @@
 #include "RD/RDCity31.h"
 
 // the list of 2026-12-24, PR 9 and PR 11: Ashenreach's brown haze; Graymourne's fog thinner under a clear sky, so its roofs are seen
-static TAutoConsoleVariable<float> CVarCityHaze31(TEXT("rd.CityHaze31"), 1.f, TEXT("Ashenreach's brown haze of smoke round her inside the city (the list of 2026-12-24): 1 (default), 0 none, as before"));
+static TAutoConsoleVariable<float> CVarCityHaze31(TEXT("rd.CityHaze31"), 1.f, TEXT("Ashenreach's brown haze of smoke and Kethrys Spire's thinner blue one round her inside the city (the list of 2026-12-24): 1 (default), 0 none, as before"));
 static TAutoConsoleVariable<float> CVarPortFog31(TEXT("rd.PortFog31"), 0.45f, TEXT("Graymourne's own fog under a clear sky, as a share of its whole (the list of 2026-12-24; it is whole again as clouds, fog or rain close in): 0.45 (default); 1 always whole, as before"));
 #include "Components/SkyLightComponent.h"
 #include "Components/ExponentialHeightFogComponent.h"
@@ -419,8 +419,10 @@ void ARDDungeonGenerator::ApplySky7()
 		const float Want = FMath::Max(bPortNear ? (1.f - FMath::Clamp((LoadedTownDistM - 700.f) / 900.f, 0.f, 1.f)) * Whole31 : 0.f, bWild ? WildMistWant : 0.f);
 		PortFog = FMath::FInterpConstantTo(PortFog, Want, 1.f, 0.04f);
 		// (the forge city's smoke: whole within 250 m of its middle, gone by 600 m; its brown is ApplyDayNight's, by CityHaze31)
-		const bool bForgeNear = bWild && WildTownIdx >= 0 && TownPlan == 2 && RDCity31On(TownPlan);
-		CityHaze31 = FMath::FInterpConstantTo(CityHaze31, bForgeNear ? CVarCityHaze31.GetValueOnGameThread() * (1.f - FMath::Clamp((LoadedTownDistM - 250.f) / 350.f, 0.f, 1.f)) : 0.f, 1.f, 0.04f);
+		// (PR 14: Kethrys Spire's blue air, under half as thick, so its towers stand behind one another)
+		const bool bHazeNear = bWild && WildTownIdx >= 0 && (TownPlan == 2 || TownPlan == 4) && RDCity31On(TownPlan);
+		if (bHazeNear) CityHazePlan31 = TownPlan;
+		CityHaze31 = FMath::FInterpConstantTo(CityHaze31, bHazeNear ? CVarCityHaze31.GetValueOnGameThread() * (TownPlan == 4 ? 0.45f : 1.f) * (1.f - FMath::Clamp((LoadedTownDistM - 250.f) / 350.f, 0.f, 1.f)) : 0.f, 1.f, 0.04f);
 	}
 	// (the user's of 2026-11-29, piece 2: inside a building the fog the world thickens round her eases out within half a second (this is
 	// called four times a second), and back as she goes out (RD/RDList19.cpp))
