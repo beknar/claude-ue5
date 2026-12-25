@@ -19,6 +19,7 @@
 #include "RD/RDDungeonGenerator.h"
 #include "RD/RDWild.h"
 #include "RD/RDWildChunkData.h"
+#include "RD/RDLava31.h"
 #include "PCGComponent.h"
 #include "PCGGraph.h"
 #include "PCGPin.h"
@@ -163,7 +164,7 @@ void RDWildPcg28Field(const FRDWildWorld& W, FRDWChunkData& D, const TArray<FRDW
 	Present.GetKeys(F->Present);
 	F->Layers28 = D.Layers28; F->Jungle28 = D.Jungle28; F->Savannah28 = D.Savannah28; F->Forests28 = D.Forests28; F->Trails28 = D.Trails28;
 	F->Jungle28Density = D.Jungle28Density;
-	F->Lava29 = D.Lava29;
+	F->Lava29 = D.Lava29; F->Lava31 = D.Lava31;
 	F->Clump31 = D.Clump31;          // (the list of 2026-12-24's PR 3)
 	if (D.Clump31 != 0) F->Zb31 = Z;
 	F->bTownHole = D.bTownHole; F->TownAt = D.TownAt; F->TownHalfM = D.TownHalfM;
@@ -174,7 +175,7 @@ void RDWildPcg28Field(const FRDWildWorld& W, FRDWChunkData& D, const TArray<FRDW
 	K.Cx = D.Coord.X; K.Cy = D.Coord.Y; K.Seed = W.Seed; K.L = D.Layers28; K.Jg = D.Jungle28; K.Sv = D.Savannah28; K.Fo = D.Forests28; K.Tr = D.Trails28;
 	K.Rv = D.Rules28.IsValid() ? D.Rules28->Version : -1; K.Sc = RDScrub18On() ? 1 : 0; K.Th = D.bTownHole ? 1 : 0; K.Jd = D.Jungle28Density;
 	K.Tx = D.bTownHole ? D.TownAt.X : 0.0; K.Ty = D.bTownHole ? D.TownAt.Y : 0.0; K.Th2 = D.bTownHole ? D.TownHalfM : 0.0;
-	K.Lv = D.Lava29; K.Cl = D.Clump31;
+	K.Lv = D.Lava29 + 16 * D.LavaLook31; K.Cl = D.Clump31;
 	F->Key = FCrc::MemCrc32(&K, sizeof(K));
 	D.Pcg28Field = F;
 }
@@ -286,6 +287,7 @@ int32 RDWildPcg28Scatter(const FRDWildWorld& W, const FRDWPcgField28& Fd, int32 
 					if (R28 && R28->bUseLandmark && FRDWildWorld::Rand01(Wx, Wy, Hs + 0x2810u) > RDWildLandmark28Factor(*R28, Fd.Lm, X0 + Lx, Y0 + Ly)) continue;
 					if (RDWildJungle28Thinned(F, Fd.Jungle28Density, Wx, Wy, Hs)) continue;
 					if (RDWildLava29Thinned(F, Fd.Lava29, Wx, Wy, Hs)) continue;
+					if (Fd.Lava31.IsValid() && RDWildLava31Off(W, Fd.Lava31.Get(), F, X0 + Lx, Y0 + Ly, Wx, Wy, Hs)) continue;          // (the list of 2026-12-24, PR 4)
 					if (bTr28)
 					{
 						const double Ed = Trail28Edge(X0 + Lx, Y0 + Ly, Tr28Keep + Tr28Soft, bTr28Woody);

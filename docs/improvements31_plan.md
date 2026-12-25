@@ -131,6 +131,8 @@ This file, the list, `asset_viewer31.py`, `tex31_paint.py`, `textures31.json`, a
 
 ## PR 4: lava
 
+**Delivered.** What was built and measured: [the wilderness](levels/wilderness.md#the-list-of-2026-12-24-lava-that-looks-like-lava-pr-4).
+
 `RD/RDList31c.cpp`, `983 lava`. All three kinds: rivers, pools and the cones' gullies.
 
 - **Shape:** the surface is cut from the ground's triangles along a smooth line of the lava's share, with a noisy outline and a ridge of ropy

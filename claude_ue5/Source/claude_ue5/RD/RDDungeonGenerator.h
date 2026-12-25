@@ -6464,6 +6464,43 @@ public:
 	/** tests: the nearest place of Kinds (comma separated; empty: any) within MaxKm of (Xm, Ym) whose middle is in the volcanic biomes (a
 	 *  share of 0.5 or more): "ok|<kind>|<id>|<x m>|<y m>|<name>|<share>" or "none|<why>" */
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List29") FString FindBurned29(float Xm, float Ym, float MaxKm, const FString& Kinds) const;
+	// ---- the list of 2026-12-24, PR 4 (RDList31c.cpp, 983 lava; behind rd.LavaLook31, 0: the lava as before): the lava's look
+	/** the crusted, flowing lava (M_L31_Lava's instance; none: the lava as before) and the broken basalt of its banks (masked) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|Wild") TObjectPtr<UMaterialInterface> LavaMaterial31 = nullptr;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|Wild") TObjectPtr<UMaterialInterface> LavaBankMaterial31 = nullptr;
+	/** the banks' dry lava rocks (each laid 0.3 to 1.5 m long whatever its mesh's size), and the thin smoke's looping system and its scale */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|Wild") TArray<TObjectPtr<UStaticMesh>> LavaRocks31;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|Wild") TObjectPtr<UNiagaraSystem> LavaSmoke31System = nullptr;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|Wild") float LavaSmokeScale31 = 1.f;
+	UPROPERTY(Transient) TArray<TObjectPtr<UProceduralMeshComponent>> LavaMeshes31;
+	UPROPERTY(Transient) TArray<TObjectPtr<class UInstancedStaticMeshComponent>> LavaRockComps31;
+	UPROPERTY(Transient) TArray<TObjectPtr<class UNiagaraComponent>> LavaSmokes31;
+	TSharedPtr<struct FRDLavaRt31, ESPMode::ThreadSafe> LavaRt31;
+	bool WildLavaLookOn31() const;
+	/** a change of rd.LavaLook31: true when there is none to make; else the chunks dropped and made again once no job is in flight */
+	bool TryFlipLava31();
+	/** the lava's look waits for the jobs in flight to change: no regrid of the ground asked meanwhile (TickWildLod16) */
+	bool bLavaFlipWaits31 = false;
+	void TickWildLavaLook31(float Dt, const FVector2D& Her);
+	void ReleaseWildLavaLook31();
+	/** the nearest lava of a kind ("river", "pool", "gully"; empty: any) with ground to stand on 6 m from its edge: "ok|<kind>|<index>|<lava x
+	 *  m>|<lava y>|<stand x>|<stand y>|<the edge's distance at the lava's point, negative>|<at the stand>|<its rise a metre>|<km>" or "none|<why>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List31") FString FindLava31(const FString& KindName, float Xm, float Ym, float MaxKm) const;
+	/** rd.GoToLava: she is put down there, facing it: "ok|<kind>|<x m>|<y m>|<lava x>|<lava y>|<km>" or "no|<what to say>" */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List31") FString ConsoleGoToLava31(const FString& KindName);
+	/** tests: "<the lava's edge m, negative inside>|<kind 1 river 2 pool 3 gully>|<flow x>|<flow y>" at a point (m) */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List31") FString GetLavaEdge31(float Xm, float Ym) const;
+	/** tests: "<switch>|<chunks made with it 0/1>|<material>|<surfaces>|<lava triangles>|<bank triangles>|<rocks>|<smokes>|<surfaces still to
+	 *  come>|<refused>|<mean job ms>|<greatest>|<flips>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List31") FString GetLavaLook31Info() const;
+	/** tests: the drawn lava's outline within Rm metres, from its meshes' own vertices (bOld: the 2 m sheet's), a point a metre along it:
+	 *  "<triangles>|<lines>|<m>|<sharpest turn deg>|<turns>|<over 45>|<its x m>|<y>|<least lift over the drawn ground cm>|<greatest>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List31") FString GetLavaOutline31(float Xm, float Ym, float Rm, bool bOld) const;
+	/** tests: drawn instances within Rm metres and those standing on lava: "<plants>|<on it>|<other pieces>|<on it>|<decals>|<on it>|<names>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List31") FString GetLavaOnIt31(float Xm, float Ym, float Rm) const;
+	/** tests: the view from a camera Up metres over the ground at a point (m); Up 0 or less: hers again */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List31") void LavaTestCam31(float Xm, float Ym, float Up, float Yaw, float Pitch, float Fov);
+	UPROPERTY(Transient) TObjectPtr<class ACameraActor> LavaCam31 = nullptr;
 	// ---- the list of 2026-12-14's PR 11 (RDList28i.cpp, rd.Forests28, 977 forests): the forests
 	/** tests: "<rd.Forests28>|<rd.WildLayers28>|<table version>|<entries with a forest rule in the forests' table>|<entries 977 forests
 	 *  appended>" then ";<biome>|<mesh>|<kind>|<role: tree, under, debris, open, other>|<own density>|<density on>|<open in>|<open out>|

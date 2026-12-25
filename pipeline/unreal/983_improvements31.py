@@ -12,6 +12,8 @@ stage, by part.
     983_improvements31.py plants         PR 3 on brokenspire (plants31.py): the volcanoes' bushes that bobbed off the ground and the dead trees that swayed
         together given copies of their materials that stand still or move each its own way. After 978 burned, 977 wind, 977 blend and 981 sway,
         then 944 nanite_wild and 869; plants_off puts the materials back (before 977 wind or blend is run again).
+    983_improvements31.py lava           PR 4 on brokenspire (lava31.py): the lava's surface and its basalt bank (from the painted textures of
+        SourceArt/list31/art31/maps), the bank's rocks and smoke. After 978 volcanopacks, then 869; lava_off takes it off.
 Run on the editor with any level open (the parts open brokenspire and save it)."""
 import os, sys, json, re
 import unreal
@@ -112,5 +114,7 @@ for part in parts:
     elif part == "shell_off": shell(True)
     elif part in ("plants", "plants_off"):
         import importlib; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); m = importlib.reload(importlib.import_module("plants31")); getattr(m, "part_" + part)(gen(), REPORT); m = None
+    elif part in ("lava", "lava_off"):
+        import importlib; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); m = importlib.reload(importlib.import_module("lava31")); getattr(m, "part_" + part)(gen(), REPORT); m = None
     else: raise SystemExit(f"983: no part {part!r}")
 for l in REPORT: print("983", l)
