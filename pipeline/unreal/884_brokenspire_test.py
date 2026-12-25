@@ -1091,6 +1091,8 @@ def step_daynight():
     res["stand"] = "open ground" if st_ else "the castle"
     if st_: yw = st_["yaw"]; put(st_["at"], yaw=yw)
     G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-4, yaw=yw)); yield from wait(0.8)
+    # (the HUD as bright by day as by night was a fifth of the pictures; one sky for the three of them)
+    hud24(False); cv25("rd.Weather clear")
     h_was = g.get_town_hour()
     s0 = day_state(); t0 = now(); yield from wait(20.0); s1 = day_state(); dt = now() - t0
     gain = (s1["hour"] - s0["hour"]) % 24.0
@@ -1102,7 +1104,7 @@ def step_daynight():
         st = day_state(); lum = yield from shot_luma(f"day_{nm}")
         pics[nm] = {**st, "luma": lum, "clock": str(g.get_town_clock())}
     res["pictures"] = pics
-    g.set_town_hour(h_was); quiet(False)
+    g.set_town_hour(h_was); quiet(False); hud24(True); cv25("rd.Weather auto")
     n, d_, ni = pics["noon"], pics["dusk"], pics["night"]
     def el(p, k): return (p.get(k) or {}).get("elev", -999)
     def lx(p, k): return (p.get(k) or {}).get("lux", -1)

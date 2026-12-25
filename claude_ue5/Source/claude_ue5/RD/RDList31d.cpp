@@ -40,7 +40,7 @@ namespace
 		TEXT("rd.NightLight31: how much of the night's exposure cut (-0.6 stops) is kept in a city's streets: 1 all of it, as before; 0 none (1.52 times as bright); under 0 over the day's own exposure (-2 to 2)"));
 	TAutoConsoleVariable<float> CVarRDL31dMoon(TEXT("rd.NightMoon31"), 1.7f,
 		TEXT("rd.NightLight31: times the moon's light while she is in a city's streets (1 as before)"));
-	TAutoConsoleVariable<float> CVarRDL31dSky(TEXT("rd.NightSky31"), 2.f,
+	TAutoConsoleVariable<float> CVarRDL31dSky(TEXT("rd.NightSky31"), 3.f,
 		TEXT("rd.NightLight31: times the night's share of the sky light while she is in a city's streets (1 as before; it goes through Lumen's gather, whose noise is the sparkle)"));
 	TAutoConsoleVariable<float> CVarRDL31dReach(TEXT("rd.NightReach31"), 100.f,
 		TEXT("rd.NightLight31: how far outside a city's walls its night light has gone (m)"));
