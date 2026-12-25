@@ -2102,7 +2102,11 @@ def leg_check(before, label):
     test read her a moment before the trip; then, two seconds in, her summons at her side, her counters, things and quick bar"""
     g = G["gen"]; c = cb()
     left = sorted(str(l) for l in G["gi"].get_editor_property("carry_left_lines")); arrived = sorted(str(l) for l in g.get_carry_arrived_lines())
-    r = {"level": G["w"].get_path_name().split(".")[-1], "left": len(left), "arrived": len(arrived), "left_vs_arrived": state_diff(left, arrived)}
+    dv = state_diff(left, arrived)
+    # (past tier 5 her most hit points and mana grow with the tier where she is (910: 140 in the town, 262 in the catacombs): what she has goes with her, no more than the
+    #  new most; the step is of 2026-11-07, before it)
+    grown = [d for d in dv if d[0].split("#")[0] in ("hp", "mana") and len(d[1] or []) == 3 and len(d[2] or []) == 3 and d[1][2] != d[2][2] and abs(float(d[2][1]) - min(float(d[1][1]), float(d[2][2]))) < 3.0]
+    r = {"level": G["w"].get_path_name().split(".")[-1], "left": len(left), "arrived": len(arrived), "left_vs_arrived": [d for d in dv if d not in grown], "most_by_tier": grown}
     # (the test's own reading a moment before: the same lines (times a little shorter, hit points and mana a little more))
     # (hit points, mana and energy change on their own in that moment, as do her steps and the damage the poison does her)
     r["test_vs_left"] = [d for d in state_diff(before["lines"], left, tol=1.5) if not d[0].startswith(("hp|", "mana|", "dex|", "stat|StepsTaken", "stat|DamageTaken", "stat|HitsTaken"))]
