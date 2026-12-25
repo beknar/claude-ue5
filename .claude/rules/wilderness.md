@@ -837,3 +837,11 @@ A continent of 150 x 150 km round Brokenspire (300 x 300 km until the list of 20
 
 - **Outward normals are not a mesh's to be assumed**: 47 of 84 meshes of our own kit had closed parts inside out, unseen because each was looked at from the side that was right. `face_out.py` in every kit's `done()`; the scan (`shell31_scan.py`) from eight bearings before the import.
 - **A copy of a mesh of a million triangles is not made in passing**: its Nanite build asked for 3.2 GB and waited for ever beside brokenspire. Look at the triangle count first.
+
+## The volcanoes' plants (the list of 2026-12-24, PR 3: `983 plants`, `RD/RDList31b.cpp`, `888 plants31,trees31,plantlook31`)
+
+- **Two rules that set the same thing must know each other**: list 29 drew the bearberry without its offset, list 28's wind set it again 80 m round her (138 of 138 mats). `RDFloat30Keep` is asked by both: a plant that may never have its offset is listed there.
+- **Look at what is near the place, not only at its own table**: the floating bushes of the volcanoes' picture were a neighbouring biome's, blended in over the border.
+- **`ObjectPositionWS` can be the component's for an instance** (`MaterialTemplate.ush`'s `bEnableObjectWorldPositionFix`): the trees of one mesh on a chunk swayed together, by none of the numbers of their places. An instance's own origin is `TransformPosition` of (0, 0, 0) from Instance to World.
+- **Follow the thing in the pictures as well as its numbers**: 317 different combinations were counted by the rule while the trees drew others; the step's tracks of the branch tips against the rule's own sway found it.
+- **`PerInstanceRandom` is drawn anew each time a component is made**: a tree's own numbers come from its place.
