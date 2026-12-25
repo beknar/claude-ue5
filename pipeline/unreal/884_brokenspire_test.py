@@ -31584,7 +31584,7 @@ def walkers31_core(res, city, kinds, solid):
             yield
     res["lane_points"] = seen_; res["lane_bad"] = bad
     # ---- a minute from the square: none in a wall, in another, in a person; none held 10 s by anything but her
-    t0 = now(); walls = {}; near = {}; first = {w["id"]: w["at"] for w in W}; far = {i: 0.0 for i in first}; states = {}; meet = 1e9; crowd = [0, 0]; longest = {}; k = 0
+    t0 = now(); walls = {}; near = {}; first = {w["id"]: w["at"] for w in W}; far = {i: 0.0 for i in first}; states = {}; meet = 1e9; crowd = [0, 0]; longest = {}; k = 0; who = {}
     while now() - t0 < 60.0:
         L = walkers31(); k += 1
         for w in L:
@@ -31599,7 +31599,8 @@ def walkers31_core(res, city, kinds, solid):
             for f in folk():
                 for w in L:
                     d = dist2(f["at"], w["at"]) - w["radius"]
-                    if abs(f["at"].z - w["at"].z) < 250: near[w["id"]] = min(near.get(w["id"], 1e9), d)
+                    if abs(f["at"].z - w["at"].z) < 250:
+                        if d < near.get(w["id"], 1e9): near[w["id"]] = d; who[w["id"]] = {x_: (str(v_)[:60]) for x_, v_ in f.items()} | {"walker": w["state"], "speed": w["speed"]}
             for m in crowd24_members():
                 for w in L:
                     d = dist2(m["at"], w["at"]) - w["radius"]
@@ -31607,6 +31608,7 @@ def walkers31_core(res, city, kinds, solid):
         yield
     L = walkers31(); res["minute"] = {"moved_cm": {i: round(v) for i, v in far.items()}, "states": states, "in_walls": walls, "nearest_two_cm": round(meet), "folk_gap_cm": {i: round(v) for i, v in near.items()},
                                       "crowd_near_and_touching": crowd, "longest_waits_s": longest, "asleep": sum(w["asleep"] for w in L)}
+    res["minute"]["folk_in"] = {i: who[i] for i, v in near.items() if v < 0 and i in who}
     still = [w["id"] for w in L if far.get(w["id"], 0) < 200 and not w["asleep"]]; res["minute"]["barely_moved"] = still
     ok &= cond(res, "minute", {"no lane point in a static thing": not bad, "none in a wall": not walls, "each awake one went 2 m": not still, "none held over 10 s but by her": max(longest.values(), default=0) <= 10.0,
                                "no two in each other": meet > 0, "no townsperson in one": min(near.values(), default=99) > -15.0, "the crowd round them": crowd[1] <= 0.1 * max(crowd[0], 10)})
@@ -31687,6 +31689,8 @@ def solid31(res):
                             "no letting through in the open": r["let_through_in_the_open"] == 0, "put inside it she walks out": best > R_ + 50.0 and r["inside"]["solid_again"]})
     v = {}; res["vents"] = v
     for name, reach in (("near", 40), ("reach 3 m", 3)):
+        t0 = now()          # (the last vent's steam gone first: k31a read it as the next one's)
+        while now() - t0 < 15.0 and walker31(i)["steam"]: yield
         cv25(f"rd.WalkerSteam31M {reach}"); g.put_walker31(i, 0.5); yield; w = walker31(i); stand31(w, -(500.0 + w["height"]), pitch=8.0); g.vent_walker31(i); t0 = now(); most = 0; clip = 0; shot_ = False
         while now() - t0 < 12.0:
             x = walker31(i); clip |= x["state"] == "vent"; most = max(most, x["steam"])

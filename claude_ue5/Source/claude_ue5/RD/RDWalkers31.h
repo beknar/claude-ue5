@@ -42,6 +42,9 @@ struct FRDWalkerKind31
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Walkers31") float Speed = 100.f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Walkers31") float ClipSpeed = 100.f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Walkers31") float TurnDegS = 20.f;
+	/** the share of its walk a foot is planted (0: not told): half of it in, one foot is under the body and the other over the ground beside it, the
+	 *  pose nearest its Idle: it stops there and sets out from there, so no planted foot is dragged by the blend (884 k31a) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Walkers31") float Planted = 0.f;
 	/** solid to her and to people, and gives way to them (a clanker); not: nothing touches it (a creature) */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Walkers31") bool bSolid = false;
 	/** 0: to and fro along its lane, turning on the spot at its ends; else round and round it, this far each side of its middle (cm) */
@@ -136,6 +139,8 @@ private:
 	void Give(FRDWalker31& W, const FVector& Her, float Now);
 	void StepOne(FRDWalker31& W, float Dt, float Now);
 	void Place(FRDWalker31& W, float Now) const;
+	/** how far on the walk's next pose with one foot under its body is (cm), half a stride in Half (0: not told) */
+	float ToPass(const FRDWalker31& W, float& Half) const;
 	void Bands(FRDWalker31& W, const FVector& Cam, float Now);
 
 	uint32 Seed = 0, Key = 0, PlannedKey = 0; float KeyAt = 0.f, KeySince = 0.f, PassAt = 0.f; int32 PlanAt = -1; bool bPlanned = false;

@@ -178,7 +178,7 @@ def kind_of(name, R, plan, mesh, C, solid):
     for p, c in (("idle", "Idle"), ("turn_l", "Turn"), ("turn_r", "TurnR"), ("vent", "Vent")):
         if c in C: S(p, C[c])
     S("scale", 1.0); S("low", max(float(R.get("lowest_cm", 0.0)), 0.0)); S("height", float(R["height_cm"])); S("radius", float(R["radius_cm"]))
-    S("speed", speed); S("clip_speed", speed); S("turn_deg_s", float(R.get("turn_deg_s", 40.0))); S("solid", solid)
+    S("speed", speed); S("clip_speed", speed); S("turn_deg_s", float(R.get("turn_deg_s", 40.0))); S("solid", solid); S("planted", float(R.get("planted_share", 0.0)) if solid else 0.0)
     for p in ("loop", "hover", "hover_secs", "candelas", "light_z", "steam_scale"):
         if p in w: S(p, float(w[p]))
     if "light_color" in w: S("light_color", unreal.LinearColor(*w["light_color"], 1.0))

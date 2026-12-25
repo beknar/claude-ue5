@@ -381,6 +381,17 @@ void ARDWalkers31::Clip(FRDWalker31& W, UAnimSequenceBase* A, bool bLoops, float
 	if (URDHorseAnimInstance* An = W.Body && A ? Cast<URDHorseAnimInstance>(W.Body->GetAnimInstance()) : nullptr) An->PlayClip(A, bLoops, Rate, Blend, Start);
 }
 
+float ARDWalkers31::ToPass(const FRDWalker31& W, float& Half) const
+{
+	const FRDWalkerKind31& K = Gen->WalkerKinds31[W.Kind];
+	const URDHorseAnimInstance* An = W.Body ? Cast<URDHorseAnimInstance>(W.Body->GetAnimInstance()) : nullptr;
+	Half = 0.f;
+	if (!An || K.Planted <= 0.f || !K.Walk || An->GetClip() != K.Walk.Get()) return 0.f;
+	Half = 0.5f * K.Walk->GetPlayLength() * K.ClipSpeed * K.Scale;
+	const float X = FMath::Frac((K.Planted * 0.5f - An->GetPhase()) * 2.f + 2.f) * Half;
+	return X > Half - 1.5f ? 0.f : X;          // (a hair past it: there)
+}
+
 void ARDWalkers31::Place(FRDWalker31& W, float Now) const
 {
 	const FRDWalkerKind31& K = Gen->WalkerKinds31[W.Kind];
@@ -533,8 +544,8 @@ void ARDWalkers31::StepOne(FRDWalker31& W, float Dt, float Now)
 		if (Hold.IsEmpty() && Now >= W.Until)
 		{
 			W.State = 0; W.Since = Now; W.Why.Reset(); W.StillSince = -1.f;
-			// (from a foot on the ground: the clip from its start)
-			Clip(W, K.Walk, true, K.bSolid ? 0.15f : 1.f, 0.35f, K.Idle ? 0.f : -1.f);
+			// (from the pose with one foot under it, as it stands: its other foot goes on over the ground)
+			Clip(W, K.Walk, true, K.bSolid ? 0.15f : 1.f, 0.35f, K.Planted > 0.f ? K.Planted * 0.5f * K.Walk->GetPlayLength() : K.Idle ? 0.f : -1.f);
 			return;
 		}
 		W.Why = Hold.IsEmpty() ? (W.Why.IsEmpty() || W.Why == TEXT("resting") ? W.Why : FString()) : Hold;
@@ -549,9 +560,15 @@ void ARDWalkers31::StepOne(FRDWalker31& W, float Dt, float Now)
 	// ---- walking: eased into it and out of it (a stop in 40 cm or so), the clip at the speed's own rate
 	const float Left = W.bLoop ? 1e6f : (W.Sign > 0.f ? W.LaneLen - W.S : W.S);
 	const bool bRest = Now >= W.RestAt && K.RestEvery.X > 0.f && Left > 200.f && (K.Vent || K.Idle);
-	const bool bStop = !Hold.IsEmpty() || bRest || Left < 1.f;
-	const float Vmax = bStop ? 0.f : FMath::Min(K.Speed, FMath::Sqrt(2.f * RDW31Accel * FMath::Max(Left, 0.5f)) + 4.f);
+	// (it stops where one foot is under it (ToPass): for a rest or its lane's end always, for someone in its way if that is within 45 cm)
+	float Half = 0.f, Pass = ToPass(W, Half);
+	if (Half > 0.f && Pass > 0.f && Pass < 0.6f * FMath::Square(W.SpeedNow) / (4.f * RDW31Accel)) Pass += Half;
+	const bool bEnd = Left < 1.f || (Half > 0.f && Left - Pass < Half);
+	const bool bStop = !Hold.IsEmpty() || bRest || bEnd;
+	const bool bOn = Half > 0.f && bStop && Pass > 0.f && Pass <= Left && (Hold.IsEmpty() || Pass < 45.f);
+	const float Vmax = bOn ? FMath::Min(K.Speed, FMath::Sqrt(4.f * RDW31Accel * Pass) + 4.f) : bStop ? 0.f : FMath::Min(K.Speed, FMath::Sqrt(2.f * RDW31Accel * FMath::Max(Left, 0.5f)) + 4.f);
 	W.SpeedNow = Vmax > W.SpeedNow ? FMath::Min(Vmax, W.SpeedNow + RDW31Accel * Dt) : FMath::Max(Vmax, W.SpeedNow - RDW31Accel * 2.f * Dt);
+	if (bOn) W.SpeedNow = FMath::Min(W.SpeedNow, Pass / FMath::Max(Dt, 1.e-3f));
 	// (she is touching: not a hair nearer, whatever its speed)
 	if (Hold == TEXT("her")) if (const APawn* Her = RDW31Her(this)) if (FVector::Dist2D(Her->GetActorLocation(), W.Pos) < K.Radius * K.Scale + RDW31HerR + 12.f) W.SpeedNow = 0.f;
 	if (W.SpeedNow > 0.f)
@@ -567,7 +584,7 @@ void ARDWalkers31::StepOne(FRDWalker31& W, float Dt, float Now)
 		An->SetClipRate(W.bLoop && !K.Idle ? 1.f : W.SpeedNow / FMath::Max(K.ClipSpeed * K.Scale, 1.f));
 	W.Why.Reset(); W.StillSince = -1.f;
 	if (!bStop || W.SpeedNow > 0.f) return;
-	if (Left < 1.f && Hold.IsEmpty()) { TurnRound(); return; }
+	if (bEnd && Hold.IsEmpty()) { TurnRound(); return; }
 	if (bRest && Hold.IsEmpty())
 	{
 		if (K.Vent) { W.State = 3; W.Since = Now; ++W.Vents; Clip(W, K.Vent, false, 1.f, 0.35f, 0.f); return; }
