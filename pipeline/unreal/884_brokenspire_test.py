@@ -30687,7 +30687,16 @@ def step_nightlight31():
                     x.update({"hour": hour, "view": vi, "switch": s_, "state": night31()}); r["rows"].append(x)
         switch(1); G["gen"].stop_burst30()
         # (Ultra Performance builds the towns Immersive whatever the Structures line says: the rooms' closed mode was "not let in" under it (n31b))
-        if up is not None and up0 is not None and up != up0: G["travel_until"] = time.time() + 240; cv25(f"rd.Upscaler {up0}"); yield from rwait(6.0); refresh()
+        if up is not None and up0 is not None and up != up0:
+            G["travel_until"] = time.time() + 240; cv25(f"rd.Upscaler {up0}"); yield from rwait(6.0); refresh()
+            # (the town is built again by a save and a load: sent to the next city meanwhile she was put back in this one (n31c))
+            t1 = time.time(); calm = None
+            while time.time() - t1 < 240:
+                try: refresh(); S_ = section(); ok_ = S_ is not None and not S_.is_building() and not G["gen"].is_cover_up16()
+                except Exception: ok_ = False
+                calm = (calm or time.time()) if ok_ else None
+                if calm and time.time() - calm > 4.0: break
+                yield from rwait(0.5)
 
     try:
         for city in cities:
