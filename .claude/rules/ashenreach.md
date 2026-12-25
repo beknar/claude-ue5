@@ -48,3 +48,4 @@ The city is a wilderness town on `brokenspire` with the forge plan (`FRDWildTown
 - **A walk is planted by its numbers**: the speed of the clip and the shares of it each foot stands are measured in Blender and written beside the kit; the game plays the clip at the speed the body really moves.
 - **The engine holds a far body's pose for frames while the body goes on**: its feet slid 72 cm. The update-rate optimisation is off within 30 m of her.
 - **A rule read again each frame must not undo itself**: "too near to stop, take the next step" was asked again as it slowed, and at 8 frames a second a walker passed every place it could have stopped at. It is asked at full walk only.
+- **What moves a body and what poses it must run in that order**: the bodies ticked before the generator that steps them, so at every change of speed the clip was a frame behind and a planted foot slid 5 to 12 cm. `AddTickPrerequisiteActor`; and it stands until its walk has blended in.
