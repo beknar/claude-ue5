@@ -1744,6 +1744,10 @@ private:
 	void CathedralPorch31(const FVector& Edge, const FVector& Out, float T);
 	FVector PorchAt31 = FVector::ZeroVector, PorchOut31 = FVector::ZeroVector;
 	void TickCity31(float Dt, float Now, const FVector& Her);
+	/** the lights of the cities' dress and set pieces, as rd.DressLights31 says (PR 16): read when it changes */
+	TArray<TWeakObjectPtr<class UPointLightComponent>> CityLights31; int32 CityLightsMode31 = -1;
+	void CityLight31(class UPointLightComponent* L);
+	void TickCityLights31();
 	FVector GateIn31() const;
 public:
 	/** (for the generator's GetCity31Lines / GetCityMovers31: this section's own part) */

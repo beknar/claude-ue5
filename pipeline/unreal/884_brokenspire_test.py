@@ -30691,12 +30691,17 @@ def dark_stand31():
     return None
 
 
+CFG31 = (("now", {}), ("dress2", {"rd.DressLights31": 2}), ("dress0", {"rd.DressLights31": 0}), ("nomega", {"r.MegaLights.Allowed": 0}), ("nowalkers", {"rd.Walkers31": 0}),
+         ("noscreen", {"r.Lumen.ScreenProbeGather.ScreenTraces": 0}), ("nogi", {"r.Lumen.DiffuseIndirect.Allow": 0}), ("norefl", {"r.Lumen.Reflections.Allow": 0}), ("again", {}))
+
+
 def step_nightlight31():
     """the list of 2026-12-24, PR 5 (rd.NightLight31: rd.NightMoon31, rd.NightExposure31, rd.NightSky31; RDList31d.cpp): some
     light in the cities' streets at night, and no sparkle with it. Args (@, ";" or "/" between, "+" in a list; no comma):
     cities=brokenspire+vel+heaven (by how their names begin; all six), part=light+rooms+burst (all), hours=22+0+3 (the burst's), views=3 (the
     burst's a city), up=<n> (rd.Upscaler for the burst, 5: DLSS Ultra Performance, list 30's; else as it is set),
-    set=nightmoon31:1.4+nightsky31:1.5 (rd.<name> <value> for the step, put back after it).
+    set=nightmoon31:1.4+nightsky31:1.5 (rd.<name> <value> for the step, put back after it), keep=1 (every burst's pictures kept, not the first view's only),
+    cfg=1 (in place of the night's 0 and 1, each of CFG31's settings once from each view: which of them the sparks go with; nothing judged).
     Clear weather, the clock held (rd.TimeSpeed 0), the people, the HUD and the messages hidden. Every reading is taken 0, 1, 0, 1 in turn.
     - light: in each city a stand on open ground as far from its lamps as there is (dark_stand31), seen from 15 m by a camera of the test's
       own under the game's own exposure: she stands there, a person in the dark, with the ground before her. At 0:00 and 2:00 the ground's
@@ -30719,7 +30724,7 @@ def step_nightlight31():
     arg = {}
     for t in [x for x in (G.get("arg") or "").replace("/", ";").split(";") if x]:
         k_, _, v_ = t.partition("="); arg[k_.strip()] = [x.strip().lower() for x in v_.split("+") if x.strip()]
-    bad = [k_ for k_ in arg if k_ not in ("cities", "part", "hours", "views", "up", "set")]
+    bad = [k_ for k_ in arg if k_ not in ("cities", "part", "hours", "views", "up", "set", "keep", "cfg")]
     cities = [c for c in F30V_CITIES if "cities" not in arg or any(c.lower().startswith(w) for w in arg["cities"])]
     parts = arg.get("part", ["light", "rooms", "burst"])
     bad += [w for w in arg.get("cities", []) if not any(c.lower().startswith(w) for c in F30V_CITIES)] + [p for p in parts if p not in ("light", "rooms", "burst")]
@@ -30912,10 +30917,18 @@ def step_nightlight31():
             G["gen"].set_town_hour(hour); yield from rwait(4.0)
             for vi, v in enumerate(views):
                 put(V(v["cam"].x, v["cam"].y, 0), z=v["cam"].z - 250.0); stop21()
+                if "cfg" in arg:
+                    for nm, cv_ in CFG31:
+                        was = {k_: cvi(k_) for k_ in cv_}
+                        for k_, v_ in cv_.items(): cv25(f"{k_} {v_}")
+                        yield from rwait(4.0); x = yield from burst30(f"cfg31_{city.split()[0].lower()}_{int(hour):02d}_{vi}_{nm}", v["cam"], v["yaw"], warm=40, keep="keep" in arg)
+                        for k_, v_ in was.items(): cv25(f"{k_} {1 if v_ is None else v_}")
+                        x.update({"hour": hour, "view": vi, "cfg": nm, "was": was}); r.setdefault("cfg", []).append(x)
+                    continue
                 # (0 1 1 0: each setting's two readings with the same middle in time)
                 for k, s_ in enumerate((0, 1, 1, 0) if vi % 2 == 0 else (1, 0, 0, 1)):
                     switch(s_); yield from rwait(3.0)
-                    x = yield from burst30(f"night31_{city.split()[0].lower()}_{int(hour):02d}_{vi}_{s_}_{k}", v["cam"], v["yaw"], warm=40, keep=vi == 0)
+                    x = yield from burst30(f"night31_{city.split()[0].lower()}_{int(hour):02d}_{vi}_{s_}_{k}", v["cam"], v["yaw"], warm=40, keep=vi == 0 or "keep" in arg)
                     x.update({"hour": hour, "view": vi, "switch": s_, "state": night31()}); r["rows"].append(x)
         switch(1); G["gen"].stop_burst30()
         # (Ultra Performance builds the towns Immersive whatever the Structures line says: the rooms' closed mode was "not let in" under it (n31b))
@@ -31011,7 +31024,7 @@ def step_nightlight31():
             for nm, z in (r.get("ease") or {}).items():
                 want = 0.0 if nm == "in" else 1.0
                 if z["to"] != want or z["from"] == want or z["largest_step"] > 1.6 * z["longest_frame_s"] / 0.8 + 0.05: failed.append(f"{tag}_ease_{nm}")
-    if "burst" in parts:
+    if "burst" in parts and "cfg" not in arg:
         for city in cities:
             r = res["burst"].get(city) or {}; rows = r.get("rows", []); sm = {}; r["summary"] = sm
             if not rows or any("fail" in x for x in rows) or len(r.get("views", [])) < min(2, nviews): failed.append(f"burst_not_read:{city}")

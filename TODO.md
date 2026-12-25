@@ -68,6 +68,12 @@ Built and compiled, but no test has run it yet:
 ## The list of 2026-12-24 ([docs/improvements31.txt](docs/improvements31.txt), its plan [docs/improvements31_plan.md](docs/improvements31_plan.md))
 
 - [ ] **Three bone sculptures of the wilds are still seen through from outside** (PR 2; `shell31.json`'s `left`): too large to copy in the editor beside brokenspire. A reduced copy made in Blender would do.
+- [ ] **Walls that face away from the moon are still dark at midnight** (PR 5, `884 nightlight31`): three times the night's sky showed them better and brought Heaven's sparkle to 1.6 times at 22:00, so it stays at two.
+- [ ] **`888 nanite16` fails in the editor** (`test_w31g.json`): its picture of the autumn forest with Nanite off is never written (2.4 frames a second right after the switch), and its first biome's picture is of Brokenspire's square: the step's travel has not happened yet. Older than this list. Two bamboos' far level uses the engine's grid material, drawn only with Nanite off.
+- [ ] **One Walker's foot slid 12 cm in mid-walk** in one run (`884 clankers31`, k31h): not explained, not met again.
+- [ ] **`906`'s potion bubbles ask a mesh for what it was not saved with**: `NS_MagicPotion` logs "does not allow CPU access" for `SM_Stone_Foundation` every frame in Kethrys Spire.
+- [ ] **`PlanCity31` takes 31 to 64 ms in one frame** as a dressed city is planned: one hitch.
+- [ ] **The town map's picture of the four dressed cities was not looked at**: it is captured from above as before, with the new roofs and set pieces in it.
 
 ## The list of 2026-12-19 ([docs/improvements30.txt](docs/improvements30.txt), its plan [docs/improvements30_plan.md](docs/improvements30_plan.md))
 
