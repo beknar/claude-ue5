@@ -206,6 +206,8 @@ This file, the list, `asset_viewer31.py`, `tex31_paint.py`, `textures31.json`, a
 
 ## PR 8: Ashenreach's forges and factories
 
+**Delivered.** What was built and measured: [Ashenreach](levels/ashenreach.md#the-list-of-2026-12-24-forges-factories-and-streets-prs-8-and-9).
+
 `984 forge`, `blender_numpy/forge31.py`; the Zeppelin Station and 1900s Industrial packs copied from `I:`, then `952`. The free ground is
 measured first (the largest free rectangles of its plan, printed), and the forges sized to it.
 
@@ -219,11 +221,15 @@ measured first (the largest free rectangles of its plan, printed), and the forge
 
 ## PR 9: Ashenreach's streets
 
+**Delivered.** What was built and measured: [Ashenreach](levels/ashenreach.md#the-list-of-2026-12-24-forges-factories-and-streets-prs-8-and-9), with PR 8's.
+
 - A rail siding with a small locomotive standing on it, on a flank or a dead street the wagon, carts and crowd do not use; pipes over the
   streets, a crane with a glowing hook, iron lamps; brown haze and embers.
 - **Tests:** `884 rail31` with `wagon25`, `crowd24`, `wander25`.
 
 ## PR 10: the clankers
+
+**Delivered.** What was built and measured: [Ashenreach](levels/ashenreach.md#the-list-of-2026-12-24-the-clankers-pr-10).
 
 `blender_numpy/clanker31.py`, `984 clankers`, `RD/RDWalkers31.cpp`.
 

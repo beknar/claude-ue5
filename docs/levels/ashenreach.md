@@ -66,3 +66,22 @@ The user's list of 2026-12-09 (`docs/improvements26.txt`, its plan `docs/improve
 ## The list of 2026-12-24: the beggars nobody could see (PR 2)
 
 `rd.NightGone31` (`RD/RDList31a.cpp`, `RDList16d.cpp`): a beggar who had gone for the night was shown again by the distance rule as she came near, each of its slots still faded to nothing. She walked into someone she could not see, and could speak to them. Whoever has gone for the night (faded out and hidden) stays hidden, whatever the distance and interior rules say, and is whole again in the morning. **Measured** (`884 night31 -Light`, `test_a31a.json`, she 265 m off at dusk, then beside them at 02:00): 2 beggars drawn with every slot faded with the switch at 0, none with it at 1; of 108 people none faded but shown, and both beggars whole at 07:00.
+
+## The list of 2026-12-24: forges, factories and streets (PRs 8 and 9)
+
+`984 forge` (`blender_numpy/forge31.py`: 65 pieces, its table `SourceArt/list31/city_forge31.json`), through Vel Morrath's mechanism (`RD/RDCity31.cpp`, `rd.City31`).
+
+- **Three giant steam forges**, 26 to 28 m to their tops, on the foundry's flanks and behind it: riveted boilers on brick, pipes and gantries, gears and a flywheel turning, pistons and a hammer moving, a ladle that tips and pours a glowing stream every 25 s. The parts stand still past 90 m of her (`rd.CityMove31M`).
+- **Factories**: the workshops, the smithies, the storehouse and the barracks in soot brick and iron with rows of glowing arched windows, boiler domes, stacks, tanks and hoists; the homes in soot brick with iron ties and stove pipes.
+- **Streets**: a rail siding with a small locomotive and an ore wagon standing on it, pipes and a footbridge over the streets, a crane, two water towers, three chimneys, iron lamps, sooty setts from kerb to kerb.
+- **Air**: a brown haze inside the city (`rd.CityHaze31`, whole within 250 m of its middle, gone by 600 m) and standing plumes of smoke over the stacks (one skin each, no particles).
+- **Measured** (`884 forge31,rail31 -Light`): the giants stand 26 to 28 m high; the gears turned, the hammer and the pistons moved, the ladle tipped and its stream showed and went; 87 buildings faced, 18 set pieces laid; 6.6 m clear under the pipes over the streets; the air's red over blue rose from 0.84 to 2.65.
+- Run `984 forge` after `894`; then `951 windows`, `957 doors`, `869`.
+
+## The list of 2026-12-24: the clankers (PR 10)
+
+`984 clankers` (`blender_numpy/clanker31.py`, `rig31.py`; `RD/RDWalkers31.cpp`, `rd.Walkers31`).
+
+- **Eight steam automatons** walk the main streets: a 2.2 m porter, a 3 m walker with a glowing grate, a 4.5 m hauler, made and animated in Blender. Each has its own stretch of street, turns on the spot at its ends and stops now and then to vent steam.
+- They give way to her, to people and to the wagon, and turn back when the way stays shut; they are solid to her and to people. They are made and taken only where she cannot see it, and stand still past 90 m of her.
+- **Measured** (`884 clankers31 -Light`): (k31i) eight walk (three Porters, three Walkers, two Haulers), no point of their ways in a wall or a stall, none held over 10 s but by her; one waits for her, turns round after 14 s and stops her at its side; 90 % of the planted feet slide under 0.1 cm (Porter, Hauler) and 3.4 cm (Walker), through their starts, stops and vents; steam near her and none past its reach; far off all asleep and out of the ray tracing scene; their step 0.06 ms of the game thread. An earlier run (k31h) read one Walker's foot sliding 12 cm in mid-walk: NOT EXPLAINED, not met again. The frame's own cost was not shown apart from the editor's spread

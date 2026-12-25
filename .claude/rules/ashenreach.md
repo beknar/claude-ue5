@@ -37,3 +37,14 @@ The city is a wilderness town on `brokenspire` with the forge plan (`FRDWildTown
 - **A particle system with no collision module flies through walls**: the square's forges' sparks (`NS_sparks`) streaked over the walls and roofs round them; that was the "shimmer with particle effects". Within 6 m of a wall only the casting hall's ten indoor forges lost theirs and the square's four streaked the whole side view: every forge within `rd.ForgeSparkNear23` (25 m) of a wall (`rd.ForgeFx23`).
 - **A map of the blinking pixels shows what moves**: the lights' 7 and 19 Hz flicker was the first suspect, and turning it down changed nothing; the map showed the flame and the sparks' streaks. A measure of the wall must keep the flame out of its picture (the camera 35 degrees off the forge).
 - **A dungeon's guards are its own kinds by name** (`guards23.json`, `959 guards` asserting each is a monster with a mesh), at its first game tier; the hall's quest goal "guards" is Brokenspire's and counts Brokenspire's dead only.
+
+## The giant forges and the streets (the list of 2026-12-24, PRs 8 and 9: `984 forge`, `blender_numpy/forge31.py`, `884 forge31,rail31`)
+
+- **An effect made for a cottage's chimney is not seen over a 28 m stack**: at twice its size, live, it did not show in any picture from 40 m (f31a). A plume is a mesh with moving billows (`Forge31.Plume`, `M_T31_Smoke`), seen from anywhere and one draw a stack.
+- **A haze's colour is judged beside the reference, not by a ratio**: red over blue rose from 0.84 to 1.86 and the picture still read grey.
+
+## The clankers (the list of 2026-12-24, PR 10: `984 clankers`, `RD/RDWalkers31.cpp`, `884 clankers31`)
+
+- **A walk is planted by its numbers**: the speed of the clip and the shares of it each foot stands are measured in Blender and written beside the kit; the game plays the clip at the speed the body really moves.
+- **The engine holds a far body's pose for frames while the body goes on**: its feet slid 72 cm. The update-rate optimisation is off within 30 m of her.
+- **A rule read again each frame must not undo itself**: "too near to stop, take the next step" was asked again as it slowed, and at 8 frames a second a walker passed every place it could have stopped at. It is asked at full walk only.
