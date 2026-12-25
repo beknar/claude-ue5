@@ -92,6 +92,8 @@ This file, the list, `asset_viewer31.py`, `tex31_paint.py`, `textures31.json`, a
 
 ## PR 2: the docks' floating things, the invisible beggars, the see-through shelter
 
+**Delivered.** What was built and measured: [Graymourne](levels/graymourne.md#the-list-of-2026-12-24-nothing-hanging-over-the-docks-pr-2), [Ashenreach](levels/ashenreach.md#the-list-of-2026-12-24-the-beggars-nobody-could-see-pr-2), [the wilderness](levels/wilderness.md#the-list-of-2026-12-24-the-shelters-seen-through-pr-2).
+
 `RD/RDList31a.cpp`, `983 scan,shell`; `884 piles26` and `975 level` run again.
 
 - **Piles:** why those bodies never simulate is found first (the suspect: a mesh whose complex collision stands for its simple one); a
@@ -111,6 +113,8 @@ This file, the list, `asset_viewer31.py`, `tex31_paint.py`, `textures31.json`, a
 
 ## PR 3: the volcanoes' plants
 
+**Delivered.** What was built and measured: [the wilderness](levels/wilderness.md#the-list-of-2026-12-24-the-volcanoes-plants-pr-3).
+
 `RD/RDList31b.cpp`, `983 plants` (after `978 burned`, `977 wind`, `977 blend` and `981 sway`; before `944 nanite_wild` and `869`).
 
 - **Bobbing:** every material of the three volcanic biomes' plants has its base's movement judged by its own graph and by pictures, not by
@@ -126,6 +130,8 @@ This file, the list, `asset_viewer31.py`, `tex31_paint.py`, `textures31.json`, a
   a second number, worked out from the material's own rule for the trees round her.
 
 ## PR 4: lava
+
+**Delivered.** What was built and measured: [the wilderness](levels/wilderness.md#the-list-of-2026-12-24-lava-that-looks-like-lava-pr-4).
 
 `RD/RDList31c.cpp`, `983 lava`. All three kinds: rivers, pools and the cones' gullies.
 
