@@ -46,6 +46,9 @@ Steps (plan, comma separated):
   lore29    (the list of 2026-12-17, PR 24: 979 lore, RD/RDList29u.cpp, rd.Lore29) books, quests and references in Brokenspire: the
             temple's, the library's and the store's books over ten days, taken, bought, read (placed and marked); the board's lore
             notice taken (marked, in the quest window); the role lines' references; rd.Lore29 0 none of them
+  nightlight31   (the list of 2026-12-24, PR 5: RD/RDList31d.cpp, rd.NightLight31) the cities' night lit a little: the ground's and a
+            person's light at midnight and 2:00 with it off and on in each city, a dark and a lit room and a doorway in both Structures,
+            list 30's burst (the sparkle) at 22, 0 and 3 o'clock; nightlight31@cities=vel+heaven;part=light+rooms+burst;hours=22+0+3;views=3;up=5
 Writes SourceArt/brokenspire/test_<tag>.json and logs "BSTEST done | <tag> | ok / FAILED | ...". Args: plan tag"""
 import unreal, sys, json, math, os, time
 __keep__ = True
@@ -1075,7 +1078,21 @@ def step_daynight():
     cc = V(sum(t[0].x for t in T) / 4, sum(t[0].y for t in T) / 4, 0)
     yw = math.degrees(math.atan2(sq.y - cc.y, sq.x - cc.x))
     put(V(cc.x + (sq.x - cc.x) * 0.0, cc.y, 0), yaw=yw, z=d.get("walk") or 661.0)
+    # (on some seeds the middle of the castle is a roofed hall: its three pictures were of a dark room (h31a). Open ground the sky is seen from,
+    # with 15 m clear of it, when the town has any)
+    # (after a step in another city the town is laid again round her: its section went while the stand was chosen (h31b); chosen anew then)
+    st_ = None; res["stand_tries"] = 0
+    while res["stand_tries"] < 4:
+        res["stand_tries"] += 1
+        try: st_ = yield from dark_stand31(); break
+        except Exception as e:
+            if "null" not in str(e).lower() or res["stand_tries"] >= 4: raise
+            yield from rwait(6.0); refresh(); g = G["gen"]
+    res["stand"] = "open ground" if st_ else "the castle"
+    if st_: yw = st_["yaw"]; put(st_["at"], yaw=yw)
     G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-4, yaw=yw)); yield from wait(0.8)
+    # (the HUD as bright by day as by night was a fifth of the pictures; one sky for the three of them)
+    hud24(False); cv25("rd.Weather clear")
     h_was = g.get_town_hour()
     s0 = day_state(); t0 = now(); yield from wait(20.0); s1 = day_state(); dt = now() - t0
     gain = (s1["hour"] - s0["hour"]) % 24.0
@@ -1087,7 +1104,7 @@ def step_daynight():
         st = day_state(); lum = yield from shot_luma(f"day_{nm}")
         pics[nm] = {**st, "luma": lum, "clock": str(g.get_town_clock())}
     res["pictures"] = pics
-    g.set_town_hour(h_was); quiet(False)
+    g.set_town_hour(h_was); quiet(False); hud24(True); cv25("rd.Weather auto")
     n, d_, ni = pics["noon"], pics["dusk"], pics["night"]
     def el(p, k): return (p.get(k) or {}).get("elev", -999)
     def lx(p, k): return (p.get(k) or {}).get("lux", -1)
@@ -4524,7 +4541,7 @@ def heaven16_in():
 def step_heaven16_lamps():
     """the list of 2026-11-22: "the street lights in heaven do not provide light": every street light's lamp lit at night (one each),
     none by day; at midnight the street read from 6 m over it under a lamp and half way between two, with the lamps on and with them
-    off (rd.StreetLamps 0): the light they give is the contrast under / between (the exposure adapts every picture to its own
+    off (rd.StreetLamps 0): the light they give is each spot's gain, the one under a lamp's the greater (the exposure adapts every picture to its own
     brightness: a whole frame's level says nothing); the frame rate there over 6 s with them on and off; pictures"""
     g = G["gen"]; res = {}; quiet(True)
     S = yield from heaven16_in(); h_was = g.get_town_hour()
@@ -4568,8 +4585,10 @@ def step_heaven16_lamps():
         cvar(1); G["pawn"].set_actor_hidden_in_game(False); g.set_town_hour(h_was); quiet(False)
     n = res["midnight"].split("|") if res.get("midnight") else []
     on, off = res.get("luma_on", {}), res.get("luma_off", {})
+    # (each spot against itself without the lamps: half way between two may be the white of a crossing, under one bare asphalt (h31a))
+    res["gain"] = {k: round(on[k] / max(off[k], 1e-3), 2) for k in ("under", "between")} if on.get("under") and on.get("between") and off.get("under") and off.get("between") else None
     ok = (res["poles"] > 0 and res["noon"] and res["noon"][0].split("|")[2] == "0" and n and int(n[1]) == res["poles"] and int(n[2]) == res["poles"]
-          and on.get("contrast") and off.get("contrast") and on["contrast"] >= 1.15 and on["contrast"] >= off["contrast"] + 0.1
+          and res["gain"] and res["gain"]["under"] >= 1.5 and res["gain"]["under"] >= 1.15 * res["gain"]["between"]
           and res.get("fps_on") and res.get("fps_off") and res["fps_on"] >= 0.75 * res["fps_off"])
     step_result("heaven16_lamps", bool(ok), **res)
 
@@ -30348,6 +30367,467 @@ def step_stutter29():
     step_result("stutter29", ok and "error" not in res, failed=failed, **res)
 STEPS.update({"stutter29": step_stutter29})
 
+
+# ================================================================================================ the list of 2026-12-24 (docs/improvements31_plan.md), PR 5: the cities' night
+# ("night time in the cities is too dark. there should be some global lighting available even at midnight only if it doesn't reactivate the
+# sparkles and shimmering that were seen before": RD/RDList31d.cpp, rd.NightLight31)
+N31_KEYS = ("switch", "hour", "moon_lux", "moon_casts", "sky", "bias", "min_ev", "max_ev", "ambient", "night", "town", "open", "roofed",
+            "old_moon", "old_sky", "old_bias", "x_exposure", "x_ambient", "x_cool", "x_moon", "x_sky")
+N31_ROOM_CITIES = ("Brokenspire", "Heaven")
+N31_BURST = ("spark_all", "spark_dark", "noise_dark")
+# (the sparkle the user saw, list 30's fault: 0.0060 to 0.0077 of the dark pixel-frames in Brokenspire (884 shimmer30, s30n to s30r). A rise that stays
+# under half of its least is not it: such levels wander between runs, 1.9 and 0.97 times in Brokenspire with the same settings (n31o, n31q))
+N31_SEEN = 0.003
+# (under these a burst's number is its rounding: a pixel or two of the box sparking in one frame, a fiftieth of a grey level)
+N31_FLOOR = {"spark_all": 2e-6, "spark_dark": 5e-6, "noise_dark": 0.02}
+
+
+def night31():
+    """GetNightLight31 (RDList31d.cpp) by name"""
+    p = str(G["gen"].get_night_light31()).split("|")
+    return {k: float(v) for k, v in zip(N31_KEYS, p[1:])}
+
+
+def read31(name, boxes):
+    """a 1280 x 720 picture's boxes (shares of it), read once: {box: {"lin": its mean light (each pixel's brightness undone from sRGB), "luma":
+    its mean brightness 0-255}}, or {"error"}. The ratios of this step are the light's: a brightness of 1.35 times is about twice the light"""
+    fp = yield from shot_file16(name)
+    if not fp: return {"error": f"{name}: no picture"}
+    try: w, h, L = png_lumas29(fp)
+    except Exception as e_: return {"error": f"{name}: {str(e_)[:80]}"}
+    out = {"pic": os.path.basename(fp)}
+    for k, (x0, y0, x1, y1) in boxes.items():
+        n = 0; s = ln = 0.0
+        for y in range(max(0, int(y0 * h)), min(h, int(math.ceil(y1 * h)))):
+            for v in L[y * w + max(0, int(x0 * w)):y * w + min(w, int(math.ceil(x1 * w)))]:
+                c_ = v / 255.0; s += v; n += 1
+                ln += c_ / 12.92 if c_ <= 0.04045 else ((c_ + 0.055) / 1.055) ** 2.4
+        out[k] = {"lin": round(ln / max(n, 1), 6), "luma": round(s / max(n, 1), 2), "px": n}
+    return out
+
+
+def box31(pts, pad=0.0):
+    """the box (shares of the view) round world points as the view now shows them, or None"""
+    q = [project24(p) for p in pts]
+    if any(x is None for x in q): return None
+    b = (min(x[0] for x in q) - pad, min(x[1] for x in q) - pad, max(x[0] for x in q) + pad, max(x[1] for x in q) + pad)
+    b = tuple(round(min(max(x, 0.0), 1.0), 4) for x in b)
+    return b if b[2] - b[0] > 0.004 and b[3] - b[1] > 0.004 else None
+
+
+def border31():
+    return [(p.x, p.y) for p in shape_lines()["border"]]
+
+
+def in_border31(B, x, y):
+    c_ = False; j = len(B) - 1
+    for i in range(len(B)):
+        if (B[i][1] > y) != (B[j][1] > y) and x < (B[j][0] - B[i][0]) * (y - B[i][1]) / (B[j][1] - B[i][1]) + B[i][0]: c_ = not c_
+        j = i
+    return c_
+
+
+def border_dist31(B, x, y):
+    best = 1e18; j = len(B) - 1
+    for i in range(len(B)):
+        ax, ay = B[j]; dx, dy = B[i][0] - ax, B[i][1] - ay
+        t = min(1.0, max(0.0, ((x - ax) * dx + (y - ay) * dy) / max(dx * dx + dy * dy, 1e-6)))
+        best = min(best, math.hypot(x - ax - t * dx, y - ay - t * dy)); j = i
+    return best
+
+
+def dark_stand31():
+    """a stand on the town's open ground away from its lamps and 15 m of clear ground to see it over: {"at", "cam", "yaw", "lamp_m" (the nearest
+    outdoor light), "inside_lit" (the lights lit whose reach she stands in)} or None. An indoor light counts at twice its distance"""
+    S = section(); sq = place("square"); B = border31()
+    if S is None or sq is None or len(B) < 3: return None
+    Ls = []
+    for c in S.get_components_by_class(unreal.PointLightComponent):
+        p = c.get_world_location()
+        if abs(p.z - sq.z) > 4000.0: continue
+        Ls.append((p.x, p.y, 2.0 if S.town_building_at(p) >= 0 else 1.0, c))
+    def lamp(x, y): return min((k * math.hypot(x - lx, y - ly) for lx, ly, k, _ in Ls), default=1e6)
+    C = []
+    for ix in range(-18, 19):
+        for iy in range(-18, 19):
+            x, y = sq.x + ix * 500.0, sq.y + iy * 500.0
+            if math.hypot(x - sq.x, y - sq.y) > 9000.0 or not in_border31(B, x, y) or S.town_building_at(V(x, y, sq.z + 100.0)) >= 0: continue
+            C.append((lamp(x, y), x, y))
+        yield
+    C.sort(key=lambda c: -c[0])
+    def ground(x, y):
+        # (from 30 m up: what it meets first is the ground, or the sky is not open there)
+        h = hit_of24(V(x, y, sq.z + 3000.0), V(x, y, sq.z - 300.0))
+        return h[3].z if h and abs(h[3].z - sq.z) < 90.0 else None
+    for n, (d, x, y) in enumerate(C[:140]):
+        z = ground(x, y)
+        if n % 10 == 9: yield
+        if z is None: continue
+        for k in range(8):
+            a = math.radians(45.0 * k); cx, cy = x + math.cos(a) * 1500.0, y + math.sin(a) * 1500.0
+            if not in_border31(B, cx, cy) or lamp(cx, cy) < 500.0 or S.town_building_at(V(cx, cy, sq.z + 100.0)) >= 0: continue
+            zc = ground(cx, cy)
+            if zc is None or any(ground(x + math.cos(a) * m, y + math.sin(a) * m) is None for m in (400.0, 800.0, 1200.0)): continue
+            cam = V(cx, cy, zc + 170.0)
+            if any(hit_of24(cam, V(x, y, z + up)) for up in (60.0, 140.0)): continue
+            out = min((math.hypot(x - lx, y - ly) for lx, ly, k_, _ in Ls if k_ == 1.0), default=1e6)
+            lit = 0
+            for lx, ly, k_, c in Ls:
+                try: lit += 1 if k_ == 1.0 and c.is_visible() and math.hypot(x - lx, y - ly) < c.get_editor_property("attenuation_radius") else 0
+                except Exception: pass
+            return {"at": V(x, y, z), "cam": cam, "yaw": math.degrees(math.atan2(y - cy, x - cx)), "lamp_m": round(out / 100.0, 1), "inside_lit": lit}
+    return None
+
+
+def step_nightlight31():
+    """the list of 2026-12-24, PR 5 (rd.NightLight31: rd.NightMoon31, rd.NightExposure31, rd.NightSky31; RDList31d.cpp): some
+    light in the cities' streets at night, and no sparkle with it. Args (@, ";" or "/" between, "+" in a list; no comma):
+    cities=brokenspire+vel+heaven (by how their names begin; all six), part=light+rooms+burst (all), hours=22+0+3 (the burst's), views=3 (the
+    burst's a city), up=<n> (rd.Upscaler for the burst, 5: DLSS Ultra Performance, list 30's; else as it is set),
+    set=nightmoon31:1.4+nightsky31:1.5 (rd.<name> <value> for the step, put back after it).
+    Clear weather, the clock held (rd.TimeSpeed 0), the people, the HUD and the messages hidden. Every reading is taken 0, 1, 0, 1 in turn.
+    - light: in each city a stand on open ground as far from its lamps as there is (dark_stand31), seen from 15 m by a camera of the test's
+      own under the game's own exposure: she stands there, a person in the dark, with the ground before her. At 0:00 and 2:00 the ground's
+      and her light (the pictures' brightness undone from sRGB: ratios of light), then noon. The four live numbers of the old night (the
+      moon's lux and its shadow, the sky light, the exposure's bias, its least and most EV) read first, with the switch 0. In the first
+      city the town's weight at its middle and 5, 50 and 250 m outside its walls.
+    - rooms: in Brokenspire and Heaven (or the first of cities=), Immersive and then Closed Structures, at 0:30 in a home with nobody awake:
+      the room dark (rd.LitWhenIn 0) and lit, its open door from inside and from the street, at one exposure (r.EyeAdaptationQuality 0: the
+      engine leaves the exposure's bias out then, so this is the moon's and the lights' share) and then under the game's own; the
+      camera carried in through the door and out: the open sky's weight eased, no jump.
+    - burst: the city Immersive; list 30's burst of 60 still frames from its views (a building's door side from 25 and 45 m) at 22:00, 0:00
+      and 3:00: the sparks over every pixel and over the dark ones, the dark pixels' noise. An exposure raised raises a noise with it: the
+      noise over the dark pixels' brightness is recorded beside it.
+    failed: an error or a part not read; with 0 a number other than the old night's; a city's ground under 1.4 or over 2.6 times (her light 1.2 to 3.2),
+    or all the cities' mean out of 1.6 to 2.2; noon not over 1.8 times midnight's brightness (0-255, as daynight's); the town's weight off its
+    curve; a room brighter with it, or any lever on in it; the weight jumped; a city's sparks at an hour over 1.1 times those with 0
+    beyond the readings' own spread (half the two pairs' differences, the views' mean) and over 0.003 of the pixels (N31_SEEN). The mean is
+    judged over all six cities only; the dark pixels' noise is recorded"""
+    g = G["gen"]; res = {"failed": []}; quiet(True); T0 = time.time(); failed = res["failed"]
+    arg = {}
+    for t in [x for x in (G.get("arg") or "").replace("/", ";").split(";") if x]:
+        k_, _, v_ = t.partition("="); arg[k_.strip()] = [x.strip().lower() for x in v_.split("+") if x.strip()]
+    bad = [k_ for k_ in arg if k_ not in ("cities", "part", "hours", "views", "up", "set")]
+    cities = [c for c in F30V_CITIES if "cities" not in arg or any(c.lower().startswith(w) for w in arg["cities"])]
+    parts = arg.get("part", ["light", "rooms", "burst"])
+    bad += [w for w in arg.get("cities", []) if not any(c.lower().startswith(w) for c in F30V_CITIES)] + [p for p in parts if p not in ("light", "rooms", "burst")]
+    hours = [float(x) for x in arg.get("hours", ["22", "0", "3"])]; nviews = int(arg.get("views", ["3"])[0]); up = int(arg["up"][0]) if "up" in arg else None
+    room_cities = [c for c in N31_ROOM_CITIES if c in cities] or cities[:1]
+    if "cities" in arg: room_cities = room_cities[:1]
+    res.update({"cities": cities, "parts": parts, "light": {}, "rooms": [], "burst": {}})
+    if bad or not cities:
+        res["bad_args"] = bad; failed.append("bad_args"); quiet(False); step_result("nightlight31", False, **res); return
+    def cvi(n):
+        try: return unreal.SystemLibrary.get_console_variable_int_value(n)
+        except Exception: return None
+    h0 = g.get_town_hour(); ea0 = cvi("r.EyeAdaptationQuality"); ea0 = 2 if ea0 is None or ea0 == 0 else ea0
+    set_structures17(-1); st0 = g.get_structures17(); up0 = None
+    try: up0 = int(str(g.get_upscaler31()).split("|")[0])
+    except Exception: pass
+    noview = lambda: G["gen"].set_test_view23(V(0, 0, 0), unreal.Rotator(roll=0, pitch=0, yaw=0), False)
+    view = lambda at, yaw, pitch=0.0: G["gen"].set_test_view23(at, unreal.Rotator(roll=0, pitch=pitch, yaw=yaw), True)
+    def switch(v): cv25(f"rd.NightLight31 {v}")
+    def settle(hour):
+        """the town built, no cover over it, the hour and the weather held, the people and the HUD away"""
+        t1 = time.time(); calm = None
+        while time.time() - t1 < 240:
+            ok_ = False
+            try:
+                refresh(); S__ = section(); ok_ = S__ is not None and not S__.is_building() and not G["gen"].is_cover_up16()
+            except Exception: ok_ = False
+            if not ok_: calm = None
+            elif calm is None: calm = time.time()
+            elif time.time() - calm > 2.0: break
+            yield from rwait(0.5)
+        quiet(True); cv25("rd.TimeSpeed 0"); cv25("rd.Hide25 7"); cv25("rd.Weather clear"); cv25("DisableAllScreenMessages"); hud24(False)
+        G["gen"].set_town_hour(hour); yield from rwait(4.0)
+    def structures(v):
+        G["travel_until"] = time.time() + 240
+        yield from structures22(v); refresh()
+    held = {}
+    for kv in arg.get("set", []):
+        k_, _, v_ = kv.partition(":"); held[k_] = unreal.SystemLibrary.get_console_variable_float_value(f"rd.{k_}"); cv25(f"rd.{k_} {v_}")
+    res["set"] = {k_: [v_, unreal.SystemLibrary.get_console_variable_float_value(f"rd.{k_}")] for k_, v_ in held.items()}
+    def mean(xs): return sum(xs) / max(len(xs), 1)
+
+    # ---- the ground and a person in the dark
+    def light(city):
+        r = {"hours": {}}; res["light"][city] = r
+        yield from settle(0.0)
+        st = yield from dark_stand31()
+        if not st: r["error"] = "no open ground away from the lamps with 15 m to see it over"; return
+        r["stand"] = {"at": [round(st["at"].x), round(st["at"].y), round(st["at"].z)], "cam": [round(st["cam"].x), round(st["cam"].y), round(st["cam"].z)],
+                      "lamp_m": st["lamp_m"], "lit_lights_reaching": st["inside_lit"]}
+        put(st["at"], yaw=st["yaw"] + 180.0, z=st["at"].z); stop21(); G["pawn"].set_actor_hidden_in_game(False)
+        view(st["cam"], st["yaw"], -8.0); yield from rwait(2.0)
+        a = math.radians(st["yaw"]); fx, fy = math.cos(a), math.sin(a); L = G["pawn"].get_actor_location()
+        z = st["at"].z
+        def gp(m, s_): return V(st["cam"].x + fx * m - fy * s_, st["cam"].y + fy * m + fx * s_, z)
+        boxes = {"ground": box31([gp(450.0, -120.0), gp(450.0, 120.0), gp(900.0, -120.0), gp(900.0, 120.0)]),
+                 "person": box31([V(L.x - fy * 13.0, L.y + fx * 13.0, L.z + 45.0), V(L.x + fy * 13.0, L.y - fx * 13.0, L.z - 35.0)])}
+        r["boxes"] = boxes
+        if not all(boxes.values()): r["error"] = "the ground or she not in the view"; return
+        c_ = city.split()[0].lower()
+        for hour in (0.0, 2.0):
+            G["gen"].set_town_hour(hour); hr = {"0": [], "1": []}; r["hours"][f"{hour:g}"] = hr
+            for k, v in enumerate((0, 1, 0, 1)):
+                switch(v); yield from rwait(3.5)
+                x = yield from read31(f"night31_{c_}_{int(hour):02d}_{v}_{k}", boxes); x["state"] = night31(); hr[str(v)].append(x)
+                if v == 0 and "old_night" not in res:
+                    res["old_night"] = {k_: x["state"][k_] for k_ in ("hour", "moon_lux", "moon_casts", "sky", "bias", "min_ev", "max_ev", "ambient")}
+                    unreal.log(f"BSTEST nightlight31 the old night in {city}: {res['old_night']}")
+            if all(b in x for x in hr["0"] + hr["1"] for b in boxes):
+                hr["ratio"] = {b: round(mean([x[b]["lin"] for x in hr["1"]]) / max(mean([x[b]["lin"] for x in hr["0"]]), 1e-6), 3) for b in boxes}
+                hr["luma"] = {b: [round(mean([x[b]["luma"] for x in hr[s_]]), 1) for s_ in ("0", "1")] for b in boxes}
+        switch(1); G["gen"].set_town_hour(12.0); yield from rwait(6.0)
+        r["noon"] = yield from read31(f"night31_{c_}_noon", boxes); r["noon"]["state"] = night31()
+        G["gen"].set_town_hour(0.0); yield from rwait(3.0)
+
+    def reach(city):
+        """the town's weight at its middle and outside its walls, a camera high over the ground"""
+        B = border31(); sq = place("square"); out = []; res["reach"] = out
+        if len(B) < 3 or sq is None: return
+        far = max(B, key=lambda p: math.hypot(p[0] - sq.x, p[1] - sq.y)); n = math.hypot(far[0] - sq.x, far[1] - sq.y); ux, uy = (far[0] - sq.x) / n, (far[1] - sq.y) / n
+        r_m = 100.0
+        try: r_m = unreal.SystemLibrary.get_console_variable_float_value("rd.NightReach31")
+        except Exception: pass
+        for want in (None, 5.0, 50.0, 250.0):
+            x, y = (sq.x, sq.y) if want is None else (far[0], far[1])
+            while want is not None and (in_border31(B, x, y) or border_dist31(B, x, y) < want * 100.0): x += ux * 100.0; y += uy * 100.0
+            d = 0.0 if in_border31(B, x, y) else border_dist31(B, x, y) / 100.0
+            view(V(x, y, sq.z + 4000.0), 0.0, -30.0); yield from rwait(1.0)
+            t = min(max(d / max(r_m, 0.1), 0.0), 1.0); s_ = night31()
+            out.append({"m_outside": round(d, 1), "town": s_["town"], "expected": round(1.0 - t * t * (3.0 - 2.0 * t), 4), "open": s_["open"]})
+        noview(); yield from rwait(0.5)
+
+    # ---- a dark room, a lit room, a doorway from both sides
+    def rooms(city, mode, pick):
+        r = {"city": city, "mode": ("immersive", "closed")[mode], "views": {}}; res["rooms"].append(r)
+        yield from structures(mode); yield from settle(0.5); g_ = G["gen"]
+        kinds = {b["i"]: b["kind"] for b in blds()}; lt = {}
+        for l in g_.get_town_light_lines():
+            p = str(l).split("|"); lt[int(p[0])] = (int(p[3]), int(p[4]))
+        en = [e for e in enterable17() if kinds.get(e["i"]) == "home" and e["door_i"] >= 0]
+        e = next((x for x in en if x["i"] == pick), None) or next((x for x in en if lt.get(x["i"], (0, 1))[0] > 0 and lt[x["i"]][1] == 0), None)
+        if not e: r["error"] = "no home with lights and nobody awake"; return pick
+        r["bld"] = e["i"]; di = e["door_i"]; ox, oy = e["out"].x, e["out"].y; yin = math.degrees(math.atan2(-oy, -ox)); yout = math.degrees(math.atan2(oy, ox))
+        def by_door(cm): return V(e["door"].x + ox * cm, e["door"].y + oy * cm, 0)
+        if mode == 1:
+            put(by_door(150.0), yaw=yin); stop21(); yield from rwait(0.8); t0 = time.time()
+            while not str(G["gen"].describe_nearest(G["pawn"].get_actor_location())).startswith("enter") and time.time() - t0 < 10: yield from rwait(1.0)
+            G["gen"].interact_nearest(G["pawn"].get_actor_location()); t0 = time.time()
+            while time.time() - t0 < 40 and (bstate17()["in"] != e["i"] or G["gen"].is_cover_up16()): yield
+            yield from rwait(1.5)
+            r["entered"] = bstate17()["in"] == e["i"]
+            if not r["entered"]: r["error"] = "not let in"; return e["i"]
+        else:
+            put(by_door(-170.0), yaw=yin); stop21(); yield from rwait(1.5)
+        G["pawn"].set_actor_hidden_in_game(True)
+        zin = G["pawn"].get_actor_location().z + 70.0; r["z_in_m"] = round(zin / 100.0, 1)
+        def reads(nm, cam, yaw):
+            v = {"held": {"0": [], "1": []}, "own": {"0": [], "1": []}, "states": []}; r["views"][nm] = v
+            view(cam, yaw, -4.0)
+            for how, seq, ea in (("held", (0, 1, 0, 1), 0), ("own", (0, 1), ea0)):
+                cv25(f"r.EyeAdaptationQuality {ea}"); yield from rwait(3.0)
+                for k, s_ in enumerate(seq):
+                    switch(s_); yield from rwait(3.0 if how == "held" else 4.0)
+                    x = yield from read31(f"night31_{city.split()[0].lower()}_{r['mode']}_{nm}_{how}_{s_}_{k}", {"mid": (0.1, 0.12, 0.9, 0.9)})
+                    v[how][str(s_)].append(x["mid"] if "mid" in x else x); v["states"].append(night31())
+            cv25(f"r.EyeAdaptationQuality {ea0}")
+        cam_in = V(by_door(-200.0).x, by_door(-200.0).y, zin)
+        r["door_shut"] = yield from set_door25(di, G["pawn"].get_actor_location(), False)
+        cv25("rd.LitWhenIn 0"); yield from rwait(3.0); yield from reads("dark", cam_in, yin)
+        cv25("rd.LitWhenIn 1"); yield from rwait(3.0); yield from reads("lit", cam_in, yin)
+        cv25("rd.LitWhenIn 0")
+        r["door_open"] = yield from set_door25(di, G["pawn"].get_actor_location(), True)
+        back = 200.0
+        for cm in (320.0, 260.0):
+            q = V(by_door(-cm).x, by_door(-cm).y, zin)
+            if not hit_of24(cam_in, q): back = cm; break
+        yield from reads("door_in", V(by_door(-back).x, by_door(-back).y, zin), yout)
+        # (from the street: she out there, the building an empty shell in Closed Structures)
+        if mode == 1: G["gen"].leave_building17(); yield from rwait(1.5)
+        zs = place("square").z; put(by_door(520.0), yaw=yin, z=zs); stop21(); yield from rwait(1.5)
+        r["door_open_out"] = yield from set_door25(di, G["pawn"].get_actor_location(), True)
+        cam_out = V(by_door(420.0).x, by_door(420.0).y, zs + 170.0)
+        yield from reads("door_out", cam_out, yin)
+        if mode == 0:
+            # (carried in through the door and out again: a sample a frame, by the game's clock)
+            switch(1); view(cam_out, yin); yield from rwait(2.5); r["ease"] = {}
+            for nm, cam in (("in", V(cam_in.x, cam_in.y, zs + 170.0)), ("out", cam_out)):
+                view(cam, yin); t0 = now(); W_ = []
+                while now() - t0 < 2.5: W_.append((round(now() - t0, 3), night31()["open"])); yield
+                st_ = [(b[0] - a_[0], abs(b[1] - a_[1])) for a_, b in zip(W_, W_[1:])]
+                ez = [t for t, w in W_ if 0.01 < w < 0.99]
+                r["ease"][nm] = {"from": W_[0][1], "to": W_[-1][1], "frames": len(W_), "between_s": round(ez[-1] - ez[0], 2) if len(ez) > 1 else 0.0,
+                                 "longest_frame_s": round(max((d for d, _ in st_), default=0.0), 3), "largest_step": round(max((d for _, d in st_), default=0.0), 3)}
+        noview(); cv25("rd.LitWhenIn 1")
+        yield from set_door25(di, G["pawn"].get_actor_location(), False)
+        return e["i"]
+
+    # ---- the sparkle
+    def burst(city):
+        r = {"rows": []}; res["burst"][city] = r
+        yield from structures(0)
+        if up is not None and str(G["gen"].get_upscaler31()).split("|")[0] != str(up):
+            G["travel_until"] = time.time() + 240; cv25(f"rd.Upscaler {up}"); yield from rwait(6.0)
+        yield from settle(22.0); r["upscaler"] = str(G["gen"].get_upscaler31())
+        G["pawn"].set_actor_hidden_in_game(True); S = section(); W = {b["i"]: b for b in bld_walls26()}
+        lit = sorted((w for w in shimmer_blds29() if w["lights"] > 0 and w["state"] == 0 and not w["boarded"] and w["i"] in W), key=lambda w: -w["lights"])
+        order = [w["i"] for w in lit]; r["lit_buildings"] = len(order)
+        # (Heaven's are not list 29's: any building lived in, those with the most lights first)
+        lt = {int(str(l).split("|")[0]): int(str(l).split("|")[3]) for l in G["gen"].get_town_light_lines()}
+        order += sorted((i for i, b in W.items() if i not in order and b["state"] == 0 and not b["boarded"]), key=lambda i: -lt.get(i, 0))
+        views = []
+        for i in order:
+            if len(views) >= nviews: break
+            b = W[i]; nx, ny = b["n"]
+            for d in (2500.0, 4500.0):
+                if len(views) >= nviews: break
+                for lat in (0.0, 400.0, -400.0, 900.0, -900.0):
+                    cam = V(b["door"].x + nx * d - ny * lat, b["door"].y + ny * d + nx * lat, b["c"].z + 250.0)
+                    if S.town_building_at(cam) >= 0: continue
+                    h = hit_of24(cam, V(b["c"].x, b["c"].y, b["c"].z + 250.0))
+                    if not h or math.hypot(h[3].x - b["c"].x, h[3].y - b["c"].y) > max(b["hx"], b["hy"]) + 400.0: continue
+                    views.append({"bld": i, "style": b["style"], "d": d, "cam": cam, "yaw": math.degrees(math.atan2(b["c"].y - cam.y, b["c"].x - cam.x))}); break
+        # (Heaven's buildings are not in that list: the streets from the square, over the heads)
+        sq_ = place("square")
+        for yw in (0.0, 90.0, 180.0, 270.0):
+            if len(views) >= nviews: break
+            a_ = math.radians(yw); views.append({"bld": -1, "style": -1, "d": 0.0, "cam": V(sq_.x - 1200.0 * math.cos(a_), sq_.y - 1200.0 * math.sin(a_), sq_.z + 320.0), "yaw": yw})
+        r["views"] = [{k_: v[k_] for k_ in ("bld", "style", "d")} for v in views]
+        for hour in hours:
+            G["gen"].set_town_hour(hour); yield from rwait(4.0)
+            for vi, v in enumerate(views):
+                put(V(v["cam"].x, v["cam"].y, 0), z=v["cam"].z - 250.0); stop21()
+                # (0 1 1 0: each setting's two readings with the same middle in time)
+                for k, s_ in enumerate((0, 1, 1, 0) if vi % 2 == 0 else (1, 0, 0, 1)):
+                    switch(s_); yield from rwait(3.0)
+                    x = yield from burst30(f"night31_{city.split()[0].lower()}_{int(hour):02d}_{vi}_{s_}_{k}", v["cam"], v["yaw"], warm=40, keep=vi == 0)
+                    x.update({"hour": hour, "view": vi, "switch": s_, "state": night31()}); r["rows"].append(x)
+        switch(1); G["gen"].stop_burst30()
+        # (Ultra Performance builds the towns Immersive whatever the Structures line says: the rooms' closed mode was "not let in" under it (n31b))
+        if up is not None and up0 is not None and up != up0:
+            G["travel_until"] = time.time() + 240; cv25(f"rd.Upscaler {up0}"); yield from rwait(6.0); refresh()
+            # (the town is built again by a save and a load: sent to the next city meanwhile she was put back in this one (n31c))
+            t1 = time.time(); calm = None
+            while time.time() - t1 < 240:
+                try: refresh(); S_ = section(); ok_ = S_ is not None and not S_.is_building() and not G["gen"].is_cover_up16()
+                except Exception: ok_ = False
+                calm = (calm or time.time()) if ok_ else None
+                if calm and time.time() - calm > 4.0: break
+                yield from rwait(0.5)
+
+    try:
+        for city in cities:
+            res.setdefault("secs_at", {})[city] = round(time.time() - T0)
+            if not ("light" in parts or "burst" in parts or ("rooms" in parts and city in room_cities)): continue
+            noview()
+            if city == "Brokenspire": yield from in_brokenspire25(res)
+            elif city == "Vel Morrath": yield from to_vel_morrath()
+            else: yield from to_town(city)
+            refresh(); st_ = str(G["gen"].get_wild_town_state()).split("|")
+            if city != "Brokenspire" and (len(st_) < 2 or st_[1] != city): raise RuntimeError(f"not in {city}: {st_}")
+            if "light" in parts:
+                yield from light(city)
+                if "reach" not in res: yield from reach(city)
+                noview()
+            if "burst" in parts: yield from burst(city)
+            if "rooms" in parts and city in room_cities:
+                pick = None
+                for mode in (0, 1): pick = yield from rooms(city, mode, pick)
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-900:]
+    finally:
+        try: refresh(); G["gen"].stop_burst30(); noview()
+        except Exception: pass
+        cv25("rd.NightLight31 1"); cv25("rd.LitWhenIn 1"); cv25(f"r.EyeAdaptationQuality {ea0}"); cv25("rd.TimeSpeed 1"); cv25("rd.Hide25 0")
+        cv25("rd.Weather auto"); cv25("EnableAllScreenMessages")
+        try:
+            if bstate17()["in"] >= 0: G["gen"].leave_building17()
+        except Exception: pass
+        if up is not None and up0 is not None and up != up0: G["travel_until"] = time.time() + 240; cv25(f"rd.Upscaler {up0}"); yield from rwait(6.0)
+        for k_, v_ in held.items(): cv25(f"rd.{k_} {v_}")
+        try: yield from structures(st0)
+        except Exception as e_: res["structures_put_back"] = str(e_)[:120]
+        try: refresh(); G["gen"].set_town_hour(h0); G["pawn"].set_actor_hidden_in_game(False)
+        except Exception: pass
+        hud24(True); quiet(False)
+    res["secs"] = round(time.time() - T0, 1)
+
+    # ---- the readings
+    def old(s_): return (abs(s_["moon_lux"] - s_["old_moon"]) < 1e-3 and abs(s_["sky"] - s_["old_sky"]) < 1e-3 and abs(s_["bias"] - s_["old_bias"]) < 1e-3 and s_["ambient"] == 0.0)
+    if "error" in res: failed.append("error")
+    if "light" in parts:
+        rt = {"ground": [], "person": []}; noon_mid = {}
+        for city in cities:
+            r = res["light"].get(city) or {}; H = r.get("hours", {})
+            if "error" in r or len(H) != 2 or not all("ratio" in x for x in H.values()): failed.append(f"light_not_read:{city}"); continue
+            if not all(old(x["state"]) for h_ in H.values() for x in h_["0"]): failed.append(f"off_not_the_old_night:{city}")
+            if not all(x["state"]["town"] == 1.0 and x["state"]["open"] == 1.0 and x["state"]["night"] == 1.0 for h_ in H.values() for x in h_["1"]): failed.append(f"weights:{city}")
+            for b in rt:
+                q = mean([x["ratio"][b] for x in H.values()]); rt[b].append(q); r.setdefault("ratio", {})[b] = round(q, 3)
+                # (she is some 430 pixels, idling: how she faces the moon as each picture is taken moves her light by half, 1.4 to 2.9 in one round)
+                if not (1.4 <= q <= 2.6 if b == "ground" else 1.2 <= q <= 3.2): failed.append(f"{b}_{q:.2f}x:{city}")
+            nn = (r.get("noon") or {}).get("ground")
+            noon_mid[city] = round(nn["luma"] / max(H["0"]["luma"]["ground"][1], 1e-3), 2) if nn else None
+            if not noon_mid[city] or noon_mid[city] <= 1.8: failed.append(f"noon_over_midnight:{city}")
+        res["ratio_mean"] = {b: round(mean(x), 3) for b, x in rt.items() if x}; res["noon_over_midnight"] = noon_mid
+        for b, q in res["ratio_mean"].items():
+            if len(cities) == len(F30V_CITIES) and not 1.6 <= q <= 2.2: failed.append(f"{b}_mean_{q:.2f}x")
+        if len(res.get("reach", [])) != 4 or any(abs(x["town"] - x["expected"]) > 0.02 for x in res["reach"]): failed.append("reach")
+    if "rooms" in parts:
+        if len(res["rooms"]) != 2 * len(room_cities): failed.append("rooms_not_read")
+        for r in res["rooms"]:
+            tag = f"{r['city']}_{r['mode']}"
+            if "error" in r or len(r["views"]) != 4: failed.append(f"rooms:{tag}"); continue
+            for nm, v in r["views"].items():
+                X = [x for how in ("held", "own") for s_ in ("0", "1") for x in v[how][s_]]
+                if any("lin" not in x for x in X): failed.append(f"{tag}_{nm}_not_read"); continue
+                v["luma"] = {how: [round(mean([x["luma"] for x in v[how][s_]]), 2) for s_ in ("0", "1")] for how in ("held", "own")}
+                v["ratio"] = {how: round(mean([x["lin"] for x in v[how]["1"]]) / max(mean([x["lin"] for x in v[how]["0"]]), 1e-6), 3) for how in ("held", "own")}
+                v["spread"] = round(max(abs(v["held"][s_][0]["luma"] - v["held"][s_][1]["luma"]) for s_ in ("0", "1")), 2)
+                if nm == "door_out":
+                    if v["states"][-1]["open"] != 1.0 or v["ratio"]["own"] > 2.6: failed.append(f"{tag}_{nm}")
+                    continue
+                # (in a room: no lever on, and no brighter than before beyond the two readings' own difference and a grey level)
+                if not all(old(s_) for s_ in v["states"]): failed.append(f"{tag}_{nm}_lever_on")
+                for how in ("held", "own"):
+                    a_, b_ = v["luma"][how]
+                    if b_ > a_ * 1.05 + v["spread"] + 1.0: failed.append(f"{tag}_{nm}_brighter_{how}")
+            for nm, z in (r.get("ease") or {}).items():
+                want = 0.0 if nm == "in" else 1.0
+                if z["to"] != want or z["from"] == want or z["largest_step"] > 1.6 * z["longest_frame_s"] / 0.8 + 0.05: failed.append(f"{tag}_ease_{nm}")
+    if "burst" in parts:
+        for city in cities:
+            r = res["burst"].get(city) or {}; rows = r.get("rows", []); sm = {}; r["summary"] = sm
+            if not rows or any("fail" in x for x in rows) or len(r.get("views", [])) < min(2, nviews): failed.append(f"burst_not_read:{city}")
+            for hour in hours:
+                P = {}
+                for x in rows:
+                    if x["hour"] == hour and "fail" not in x: P.setdefault(x["view"], {}).setdefault(x["switch"], []).append(x)
+                P = {k_: p for k_, p in P.items() if len(p.get(0, [])) == 2 and len(p.get(1, [])) == 2}
+                # (a wall made lighter leaves the dark pixels, and the same sparks over fewer of them read as more (n31k: 0.90 of the picture dark, then
+                # 0.60): the dark ones' sparks are counted over the whole picture)
+                for p in P.values():
+                    for x in p[0] + p[1]: x["spark_in_dark"] = round(x["spark_dark"] * x["dark_share"], 7)
+                if not P: continue
+                s_ = {"views": len(P)}; sm[f"{hour:g}"] = s_
+                for k_ in N31_BURST + ("spark_in_dark",):
+                    m0 = mean([x[k_] for p in P.values() for x in p[0]]); m1 = mean([x[k_] for p in P.values() for x in p[1]])
+                    sp = mean([0.5 * (abs(p[0][0][k_] - p[0][1][k_]) + abs(p[1][0][k_] - p[1][1][k_])) for p in P.values()])
+                    s_[k_] = {"off": round(m0, 7), "on": round(m1, 7), "ratio": round(m1 / m0, 3) if m0 > 0 else None, "spread": round(sp, 7), "limit": round(1.1 * m0 + sp + N31_FLOOR.get(k_, N31_FLOOR["spark_dark"]), 7)}
+                    if k_ in ("spark_all", "spark_in_dark") and m1 > N31_SEEN and m1 > 1.1 * m0 + sp + N31_FLOOR["spark_dark" if k_ == "spark_in_dark" else k_]: failed.append(f"{k_}_{hour:g}h:{city}")
+                for k_ in ("luma", "luma_dark", "dark_share", "fps"):
+                    s_[k_] = [round(mean([x[k_] for p in P.values() for x in p[w]]), 4) for w in (0, 1)]
+                s_["noise_per_luma"] = [round(mean([x["noise_dark"] / max(x["luma_dark"], 0.5) for p in P.values() for x in p[w]]), 5) for w in (0, 1)]
+                # (recorded, not judged: the light takes the lighter pixels out of the dark ones, so with and without it other pixels are read (Heaven n31q:
+                # half of the picture dark, then a third; the moon alone read 2.1 times there, with fewer sparks))
+    step_result("nightlight31", not failed, **res)
+
+
+STEPS.update({"nightlight31": step_nightlight31})
 # ================================================================================================ the list of 2026-12-24, PR 2 (RD/RDList31a.cpp)
 def night31_rows():
     K = ("name", "role", "title", "worker", "homeless", "away", "fade25", "hidden", "fade", "slots", "collides", "x", "y", "z", "cm", "bld", "mesh")

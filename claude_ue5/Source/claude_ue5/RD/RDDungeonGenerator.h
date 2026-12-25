@@ -7664,6 +7664,30 @@ public:
 	int32 DuskPerfFrames29 = 0, DuskPerfTurns29 = 0, DuskPerfForced29 = 0;
 	float DuskElev29 = 0.f, DuskSquareR29 = 0.f;
 	FVector DuskSquare29 = FVector::ZeroVector;
+	// ---- the list of 2026-12-24, PR 5 (RDList31d.cpp): the cities' night lit a little (rd.NightLight31; 0 the night as before)
+	/** TickDayNight, every frame of play: the weights of the town and the open sky over the camera eased, what follows them put on */
+	void TickNight31(float Dt);
+	/** ApplyDayNight and TickNight31: the exposure's bias (the night's cut and how much of it is kept) on the level's post process volume */
+	void ApplyNightPost31();
+	/** what ApplyDayNight multiplies the moon's light and the night's share of the sky light by (exactly 1 with the switch 0) */
+	float NightMoonK31() const;
+	float NightSkyK31() const;
+	/** the town's weight at a point (1 inside its walls, 0 rd.NightReach31 m outside them), whether a point is under a building's roof, and
+	 *  the two eased weights' product (0 with the switch 0) */
+	float NightTownAt31(const FVector& At) const;
+	bool NightRoofed31(const FVector& At) const;
+	float NightWeight31() const;
+	/** tests: "night31|<rd.NightLight31>|<hour>|<moon lux>|<the moon casts shadows>|<sky light>|<exposure bias>|<min EV>|<max EV>|0|
+	 *  <night 0-1>|<town 0-1>|<open sky 0-1>|<the camera under a roof>|<moon lux as before>|<sky light as before>|<bias as before>|
+	 *  <rd.NightExposure31>|0|0|<rd.NightMoon31>|<rd.NightSky31>"; logged as RDNIGHT31 at the first full
+	 *  night in a town and when the switch has changed */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List31") FString GetNightLight31() const;
+	/** the moon's and the sky's light without the rule and the factors last put on them (ApplyDayNight) */
+	float NightMoonBase31 = 0.f, NightSkyBase31 = 0.f, NightMoonPut31 = 1.f, NightSkyPut31 = 1.f;
+	float NightTown31 = 0.f, NightOpen31 = 1.f, NightTownWant31 = 0.f, NightOpenWant31 = 1.f, NightLookT31 = 0.f;
+	double NightTickAt31 = -100.0;
+	FVector NightCam31 = FVector::ZeroVector;
+	int32 NightSaid31 = -1;
 	// ---- the list of 2026-12-17, PR 8 (RDList29g.h, RDList29g.cpp): no stutter in a walking line (rd.Smooth29, rd.Smooth29Reach)
 	/** every frame after the actors' ticks (the world's post-actor tick): the townsfolk thinking at an interval, drawn within the reach, their
 	 *  bodies drawn between their last step and their new one; the recorder */

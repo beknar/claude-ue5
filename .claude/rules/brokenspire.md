@@ -458,3 +458,13 @@ The starting town: a Save As copy of mistward_castle whose generator has `bTown`
 - **The sun at the horizon still cast**: at 18:00 its shadow maps, drawn from the side through the town and the land behind it, took 7.6 to 9.7 ms against 4 at noon, for light that met nearly nothing. It lets go of the surfaces, Lumen's bounce and the fog from 3 degrees to half a degree, then casts none; the light's own strength, which the sky reads, stays.
 - **Setting a scalability group writes every variable of its section, and a write calls the variable's callback also when the value is the same**: `r.Lumen.DiffuseIndirect.Allow` and `r.MeshCardRepresentation.SkeletalMesh` make every render state again, 130 to 225 ms of the game thread at every city's gate, for values that are equal at Epic and High. `rd.QualityQuiet31` holds those two callbacks while the group is set and calls one only if its value changed. When a set of switches costs a hitch, read the engine's callbacks before spreading it over frames.
 - **`884 vendors26`'s counts are the draw's**: the squares' stands are drawn anew each game, and some draws hold fewer trade goods or piles than its limits; the old code misses them too (`884 vendors31`).
+
+## The cities' night (the list of 2026-12-24, PR 5: `RD/RDList31d.cpp`, `884 nightlight31`)
+
+- **Try a lever alone before building on it**: the post process's ambient cubemap was the plan's first choice (no ray, so no noise) and drew nothing at any strength in 5.9; two rounds read the exposure's share as its work.
+- **Exposure brightens the noise with the scene; light does not bring the sparks back**: lit by the moon and the sky the dark walls had fewer sparks than the night before, for the same count of frames. The plain flicker grows as the brightness does: read it per grey level.
+- **The moon lights what faces it**: the ground was twice as bright and a person facing away the same as before. The sky's share is for them.
+- **A night light cannot tell a room from the street**: it is let go of as the camera comes under a roof, and the rooms' readings are compared with the switch off at a held exposure.
+- **Ultra Performance builds the towns Immersive**: a step that reads Closed Structures puts the upscaler back first.
+- **A share of the dark pixels is read over other pixels once the light changes**: the light took a third of the picture out of the dark ones, and the same sparks over fewer read as more. Count them over the whole picture.
+- **Judge a rise against the level the fault had**: Brokenspire's sparks read 1.9 times in one run and 0.97 in the next, both a tenth of what was seen before. One run's ratio of two small numbers moved the default three times.
