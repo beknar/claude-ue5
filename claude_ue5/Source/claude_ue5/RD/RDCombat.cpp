@@ -665,7 +665,7 @@ void URDCombatComponent::ApplyDamage(float Amount, AActor* From)
 	USkeletalMeshComponent* M = Body();
 	UAnimInstance* AI = M ? M->GetAnimInstance() : nullptr;
 	const FRDWeaponDef* W = Weapon();
-	if (Health <= 0.f) { Fall(); return; }
+	if (Health <= 0.f) { UE_LOG(LogTemp, Log, TEXT("RDHURT31 struck down by %s (%.1f damage)"), *GetNameSafe(From), Amount); Fall(); return; }
 	// a flinch, unless she is in the middle of a swing or flinched a moment ago
 	// (the list of 2026-12-05: no flinch over a block held as a paused clip (the Warlock's guard): played on the same slot it
 	// ended the held pose while she still guarded)
@@ -747,6 +747,8 @@ void URDCombatComponent::HurtByTrap(float Share, float SlowShare, float SlowSecs
 		Generator->PlaySoundAt(Health <= 0.f ? TEXT("Player.Death") : TEXT("Player.Hurt"), O->GetActorLocation());
 	}
 	SetMessage(FString::Printf(TEXT("%s: %.0f damage"), *Msg, Amount));
+	// (the list of 2026-12-24: she died in two cities and nothing said of what)
+	UE_LOG(LogTemp, Log, TEXT("RDHURT31 %s: %.1f damage, %.0f left"), *Msg, Amount, Health);
 	if (Health <= 0.f) Fall();
 }
 

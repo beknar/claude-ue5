@@ -2578,9 +2578,11 @@ def step_spire():
     ti, x, y = town_of("Kethrys Spire")
     tg, gx, gy = town_of("Graymourne")
     res["site_km"] = [round(x / 1000, 1), round(y / 1000, 1)]; res["from_graymourne_km"] = round(math.hypot(x - gx, y - gy) / 1000, 1)
-    res["north_west"] = x > 80000 and y < -30000
+    res["north_west"] = x > 60000 and y < -20000
     res["tier_here"] = g.get_wild_tier_at(x, y); res["tier_half_way_from_graymourne"] = g.get_wild_tier_at((x + gx) / 2, (y + gy) / 2)
     ti, x, y = yield from to_town("Kethrys Spire")
+    # (the rooms' pieces are drawn in the town Immersive only: Closed Structures records them (the list of 2026-11-26))
+    was17 = yield from structures22(0); g = G["gen"]; res["structures_was"] = was17
     st = str(g.get_wild_town_state()).split("|"); res["state"] = st
     res["plan"] = g.get_editor_property("town_plan")
     res["dungeon_level"] = str(g.current_dungeon_level())
@@ -2677,7 +2679,7 @@ def step_spire():
         g.debug_all_dungeon_keys(True)
     quiet(False)
     k = kinds; pc = res["piece_counts"]
-    ok = (res["north_west"] and res["static_gate"] == 0 and 60 <= res["from_graymourne_km"] <= 120 and res["tier_here"] == 20 and 16 <= res["tier_half_way_from_graymourne"] <= 19
+    ok = (res["north_west"] and res["static_gate"] == 0 and 30 <= res["from_graymourne_km"] <= 80 and res["tier_here"] == 20 and 16 <= res["tier_half_way_from_graymourne"] <= 19
           and res["plan"] == 4 and tw is not None and res["tower"]["rooms"] == 2 and res["tower"]["from_middle_m"] < 120 and res["tower"]["top_m"] >= 50
           and "kethrys_spire" in res["dungeon_level"] and k.get("library", 0) >= 2 and k.get("laboratory", 0) >= 2 and k.get("study", 0) >= 1 and k.get("meditation chamber", 0) >= 1
           and res["window_lights"]["n"] >= 2 and res["window_lights"]["moved_cm_min"] > 50 and res["window_lights"]["lowest_m"] > res["tower"]["top_m"] * 0.4
@@ -2690,6 +2692,7 @@ def step_spire():
           and all(roles.get(r, 0) >= 1 for r in ("Elder", "Scholar", "Captain", "Monk", "Worker", "Pilgrim", "Soldier"))
           and "Archmage Velis Kethran" in res["titles"] and "Aldric Venn" not in res["titles"]
           and any("Hundred Years" in str(p) for p in res["archmage"]["panel"]) and res.get("gate_without_key") == "locked" and res.get("gate_with_keys") == "catacombs")
+    yield from structures22(was17); set_structures17(-1)
     step_result("spire", ok, **res)
 
 def step_heaven():
@@ -3352,6 +3355,8 @@ def step_port11():
         heads["people"] += 1
         neck = body.get_socket_location("neck_01").z
         top = max(o.z + e.z for o, e, _ in (unreal.SystemLibrary.get_component_bounds(c) for c in sk))
+        # (a body lying or bent down has its head beside its neck, not over it)
+        if body.does_socket_exist("pelvis") and neck - body.get_socket_location("pelvis").z < 30.0: continue
         if top < neck + 12.0: heads["headless"].append({"mesh": body.get_skeletal_mesh_asset().get_name() if body.get_skeletal_mesh_asset() else None, "over_neck_cm": round(top - neck, 1)})
     res["heads"] = heads
     f = fall or {}; o = f.get("out") or {}

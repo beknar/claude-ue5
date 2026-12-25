@@ -332,6 +332,7 @@ void URDCombatComponent::LoseHealth(float Amount)
 	if (Health > 0.f) return;
 	const float Now = GetWorld()->GetTimeSeconds();
 	if (Now < PactUntil) { Health = FMath::Max(1.f, MaxHealth * PactShare); PactUntil = Now; ++PactSaves; SetAura(ERDSpellKind::Pact, nullptr, false); SetMessage(TEXT("Your pact holds: you rise again")); return; }
+	UE_LOG(LogTemp, Log, TEXT("RDHURT31 her life ran out (%.1f the last of it)"), Amount);
 	Fall();
 }
 
