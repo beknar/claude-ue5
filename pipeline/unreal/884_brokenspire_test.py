@@ -3346,18 +3346,10 @@ def step_port11():
         unreal.SystemLibrary.execute_console_command(G["w"], "rd.Weather auto")
         quiet(False)
     res["fall"] = fall
-    # (every townsperson's head: the top of its meshes over its body's neck bone)
-    heads = {"people": 0, "headless": []}
-    for a in GS.get_all_actors_of_class(G["w"], unreal.RDTownsfolk):
-        sk = a.get_components_by_class(unreal.SkeletalMeshComponent)
-        body = next((c for c in sk if c.does_socket_exist("neck_01")), None)
-        if not body: continue
-        heads["people"] += 1
-        neck = body.get_socket_location("neck_01").z
-        top = max(o.z + e.z for o, e, _ in (unreal.SystemLibrary.get_component_bounds(c) for c in sk))
-        # (a body lying or bent down has its head beside its neck, not over it)
-        if body.does_socket_exist("pelvis") and neck - body.get_socket_location("pelvis").z < 30.0: continue
-        if top < neck + 12.0: heads["headless"].append({"mesh": body.get_skeletal_mesh_asset().get_name() if body.get_skeletal_mesh_asset() else None, "over_neck_cm": round(top - neck, 1)})
+    # (every townsperson's head drawn, its body's or a part (GetDrawnHeads25): the top of its meshes over the neck bone, as this step read it first, is its body's fixed box
+    #  since the list of 2026-12-07 and named six with their heads on)
+    D25 = [str(l).split("|") for l in g.get_drawn_heads25()]; fo = [d for d in D25 if d[0] == "folk"]
+    heads = {"people": len(fo), "headless": [d for d in fo if d[4] == "none"]}
     res["heads"] = heads
     f = fall or {}; o = f.get("out") or {}
     ok = (res["open"] and res["ramps"] >= 5 and len(clear) >= 4 and not walled
