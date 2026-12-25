@@ -1,0 +1,759 @@
+{
+ "tag": "f31e",
+ "plan": [
+  "forge",
+  "wander25"
+ ],
+ "level": "brokenspire",
+ "steps": [
+  {
+   "step": "forge",
+   "ok": true,
+   "site_km": [
+    35.0,
+    0.0
+   ],
+   "north_middle": true,
+   "biome_6km_north": "burned plain",
+   "biome_9km_south": "plains",
+   "state": [
+    "1",
+    "Ashenreach",
+    "0",
+    "1",
+    "0",
+    "14.2",
+    "1",
+    "1",
+    "1",
+    "3500000",
+    "0",
+    "0"
+   ],
+   "plan": 2,
+   "dungeon_level": "/Game/RandomDungeon/Maps/war_engine",
+   "kinds": {
+    "temple": 1,
+    "tavern": 1,
+    "smithy": 1,
+    "store": 3,
+    "healer": 1,
+    "storehouse": 1,
+    "barracks": 1,
+    "chapel": 1,
+    "workshop": 4,
+    "home": 84,
+    "foundry": 1
+   },
+   "homes": {
+    "all": 84,
+    "burned": 9,
+    "boarded": 8
+   },
+   "foundry": {
+    "label": "The Great Foundry of Ashenreach",
+    "rooms": 7,
+    "from_middle_m": 21
+   },
+   "square_to_foundry_m": 74,
+   "spots": {
+    "circle": 1,
+    "mill": 1,
+    "tower": 20,
+    "gate": 1,
+    "well": 1,
+    "anvil": 1,
+    "forge": 4,
+    "cart": 3,
+    "board": 1,
+    "stall": 12,
+    "lamp": 6,
+    "grave": 16,
+    "graveyard": 1,
+    "stable": 1,
+    "tent": 3,
+    "barricade": 4,
+    "still": 1,
+    "altar": 1,
+    "bar": 1,
+    "smith": 1,
+    "counter": 3,
+    "basin": 1,
+    "stash": 1
+   },
+   "inside": {
+    "temple": {
+     "n": 1,
+     "with_rooms": 1,
+     "with_door": 1,
+     "containers": 0
+    },
+    "tavern": {
+     "n": 1,
+     "with_rooms": 1,
+     "with_door": 1,
+     "containers": 6
+    },
+    "smithy": {
+     "n": 1,
+     "with_rooms": 1,
+     "with_door": 1,
+     "containers": 2
+    },
+    "store": {
+     "n": 3,
+     "with_rooms": 3,
+     "with_door": 3,
+     "containers": 54
+    },
+    "healer": {
+     "n": 1,
+     "with_rooms": 1,
+     "with_door": 1,
+     "containers": 3
+    },
+    "storehouse": {
+     "n": 1,
+     "with_rooms": 1,
+     "with_door": 1,
+     "containers": 23
+    },
+    "barracks": {
+     "n": 1,
+     "with_rooms": 1,
+     "with_door": 1,
+     "containers": 13
+    },
+    "chapel": {
+     "n": 1,
+     "with_rooms": 1,
+     "with_door": 1,
+     "containers": 0
+    },
+    "workshop": {
+     "n": 4,
+     "with_rooms": 4,
+     "with_door": 4,
+     "containers": 20
+    },
+    "home": {
+     "n": 75,
+     "with_rooms": 75,
+     "with_door": 75,
+     "containers": 234
+    },
+    "foundry": {
+     "n": 1,
+     "with_rooms": 1,
+     "with_door": 1,
+     "containers": 145
+    }
+   },
+   "containers": 500,
+   "doors": 132,
+   "piece_counts": {
+    "SM_ST_BrickWall_05": 1197,
+    "SM_ST_MainHall_BrickWall_06": 603,
+    "SM_ChimneyTop": 2,
+    "SM_Kit_Forge": 14,
+    "SM_Forge": 2,
+    "sm_Anvil_01a": 14,
+    "SM_Ind_Min_Cart_Metal_Old_02": 5,
+    "SM_Ind_Min_Rail_Tracks_Wood_Modular_01_A": 23,
+    "SM_Camp_Barricade_Var3_SM_Barricade_Var3": 4,
+    "SM_PR_Chandelier_A": 5
+   },
+   "roles": {
+    "Preacher": 1,
+    "Idiot": 1,
+    "Mourner": 1,
+    "Guard": 4,
+    "Captain": 1,
+    "Militia": 4,
+    "Refugee": 4,
+    "Soldier": 7,
+    "Elder": 1,
+    "Worker": 12,
+    "Priest": 1,
+    "Innkeeper": 1,
+    "Drunk": 1,
+    "Scholar": 1,
+    "Smith": 1,
+    "Trader": 15,
+    "Healer": 1,
+    "Keeper": 1,
+    "Townsfolk": 74,
+    "Child": 11,
+    "Washerwoman": 2,
+    "WaterCarrier": 1,
+    "Butcher": 1,
+    "BakerBoy": 1,
+    "Apprentice": 3,
+    "Scribe": 1,
+    "Fishmonger": 1,
+    "Beggar": 2
+   },
+   "titles": [
+    "Bram the Weigher",
+    "Brunhild Coke",
+    "Captain Marek Dunholt",
+    "Corvin Slagg",
+    "Dace Iron",
+    "Dagny Coalbrook",
+    "Gorran Slag",
+    "Guildmaster Torvald Brask",
+    "Hester Gearwell",
+    "Hilde Ironhand",
+    "Lysa Cinder",
+    "Marta Bellows",
+    "Master Artificer Odile Fenn",
+    "Master Kiln",
+    "Mother Ashwyn",
+    "Nell Ashroot",
+    "Old Pelt",
+    "Orla Wick",
+    "Rusk Spanner",
+    "Sister Calla",
+    "Ulf Tally"
+   ],
+   "guildmaster": {
+    "found": true,
+    "said": "talk",
+    "panel": [
+     "What happened to the foundry?",
+     "What is in there now?",
+     "How do I get in?",
+     "Quest: Through the Iron Gate",
+     "Farewell"
+    ]
+   },
+   "workers": 12,
+   "worker_states": [
+    "strolling|-1|None|19.2|1|Stroll|1,0,66,-1|22.9|54.9",
+    "none|-1|None|0.0|0||2,3,57,-1|14.5|24.8",
+    "going|4|Hammer|0.0|0||5,4,64,-1|23.5|52.1",
+    "going|6|Hammer|0.0|0||7,6,63,-1|20.2|33.1",
+    "none|-1|None|0.0|0||95,96,7,6,63,-1|18.4|43.9",
+    "none|-1|None|0.0|0||95,96,7,6,63,-1|19.4|43.0"
+   ],
+   "gate_from_foundry_m": 38,
+   "fps": {
+    "square": 18.3,
+    "casting_hall": 20.5
+   },
+   "gate_travel": "catacombs"
+  },
+  {
+   "step": "wander25",
+   "ok": true,
+   "city": "Brokenspire",
+   "world_wait": {
+    "ok": true,
+    "s": 1.0,
+    "held": {},
+    "first": {
+     "gen_ticks": 541,
+     "paused": 0,
+     "menu": 0,
+     "panel": 0,
+     "opening_menu": 0,
+     "cover": 0,
+     "game_s": 41.73,
+     "real_s": 60.44
+    },
+    "last": {
+     "gen_ticks": 549,
+     "paused": 0,
+     "menu": 0,
+     "panel": 0,
+     "opening_menu": 0,
+     "cover": 0,
+     "game_s": 42.22,
+     "real_s": 60.94
+    }
+   },
+   "crowd_ready": {
+    "ok": true,
+    "s": 11.6,
+    "no_crowd_reasons": {}
+   },
+   "ready": {
+    "ok": true,
+    "s": 0.5
+   },
+   "state_noon": {
+    "on": 1,
+    "ways": 4,
+    "want": 52,
+    "live": 52,
+    "fading": 0,
+    "dormant": 0,
+    "filled": 1,
+    "ms": 0.15,
+    "appeared": 52,
+    "gone": 0,
+    "gone_seen": 0,
+    "appeared_seen": 0,
+    "night_fades": 0,
+    "hour": 12.0,
+    "scale": 1.0,
+    "add_fails": 11,
+    "events": 54,
+    "made": 1,
+    "key": 3682600539,
+    "steps": 287,
+    "passes": 53,
+    "why": "made"
+   },
+   "ways": [
+    {
+     "name": "north",
+     "main": false,
+     "base": 3,
+     "want": 3,
+     "live": 3,
+     "lanes": 5,
+     "len_m": 153,
+     "why": "-"
+    },
+    {
+     "name": "south",
+     "main": false,
+     "base": 7,
+     "want": 7,
+     "live": 7,
+     "lanes": 5,
+     "len_m": 144,
+     "why": "-"
+    },
+    {
+     "name": "east",
+     "main": true,
+     "base": 22,
+     "want": 22,
+     "live": 22,
+     "lanes": 2,
+     "len_m": 123,
+     "why": "-"
+    },
+    {
+     "name": "west",
+     "main": true,
+     "base": 20,
+     "want": 20,
+     "live": 20,
+     "lanes": 5,
+     "len_m": 216,
+     "why": "-"
+    }
+   ],
+   "by_crowd_line": {
+    "low": {
+     "wants": [
+      2,
+      5,
+      15,
+      13
+     ],
+     "expected": [
+      2,
+      5,
+      15,
+      13
+     ]
+    },
+    "high": {
+     "wants": [
+      4,
+      9,
+      29,
+      27
+     ],
+     "expected": [
+      4,
+      9,
+      29,
+      27
+     ]
+    }
+   },
+   "ready_after_line": {
+    "ok": true,
+    "s": 0.5
+   },
+   "failed": [],
+   "counts_conds": {
+    "made": true,
+    "filled": true,
+    "four_ways": true,
+    "main_two": true,
+    "main_20_30": true,
+    "main_walked": true,
+    "others_0_30": true,
+    "noon_medium_is_base": true,
+    "standing_near_want": true,
+    "scaled_low": true,
+    "scaled_high": true
+   },
+   "counts_conds_ok": true,
+   "ground": {
+    "members": 52,
+    "off": [],
+    "off_n": 0,
+    "inside": [],
+    "inside_n": 0
+   },
+   "ground_conds": {
+    "read": true,
+    "on_street": true,
+    "clear_of_things": true
+   },
+   "ground_conds_ok": true,
+   "walks": {
+    "tracked": 65,
+    "out_moving": 29,
+    "back_moving": 31,
+    "turns": [
+     {
+      "id": 46,
+      "way": "east",
+      "turned_at_m": 123,
+      "street_end_m": 123,
+      "lane": 1,
+      "lane_end_m": 123,
+      "legs": "00000000000000000000000000000000000000011122222222222222222"
+     },
+     {
+      "id": 50,
+      "way": "east",
+      "turned_at_m": 123,
+      "street_end_m": 123,
+      "lane": 0,
+      "lane_end_m": 123,
+      "legs": "01111222222222222222222222222222222222222222222222222222222"
+     },
+     {
+      "id": 57,
+      "way": "east",
+      "turned_at_m": 123,
+      "street_end_m": 123,
+      "lane": 1,
+      "lane_end_m": 123,
+      "legs": "00000000000000000000011222222222222222222222222222222222222"
+     },
+     {
+      "id": 62,
+      "way": "west",
+      "turned_at_m": 216,
+      "street_end_m": 216,
+      "lane": 3,
+      "lane_end_m": 216,
+      "legs": "00000000000000000000000000011122222222222222222222222222222"
+     },
+     {
+      "id": 69,
+      "way": "west",
+      "turned_at_m": 216,
+      "street_end_m": 216,
+      "lane": 0,
+      "lane_end_m": 216,
+      "legs": "00000000000000000001222222222222222222222222222222222222222"
+     },
+     {
+      "id": 74,
+      "way": "east",
+      "turned_at_m": 123,
+      "street_end_m": 123,
+      "lane": 0,
+      "lane_end_m": 123,
+      "legs": "00000000000000000000000011222222222222222222222222222222222"
+     },
+     {
+      "id": 79,
+      "way": "west",
+      "turned_at_m": 216,
+      "street_end_m": 216,
+      "lane": 2,
+      "lane_end_m": 216,
+      "legs": "00000000011112222222222222222222222222222222222222222222222"
+     },
+     {
+      "id": 84,
+      "way": "east",
+      "turned_at_m": 123,
+      "street_end_m": 123,
+      "lane": 0,
+      "lane_end_m": 123,
+      "legs": "00000000000000000000000122222222222222222222222222222222222"
+     }
+    ],
+    "turns_n": 28,
+    "far_off": [],
+    "far_off_n": 0
+   },
+   "walks_conds": {
+    "out": true,
+    "back": true,
+    "turned": true,
+    "turned_near_end": true,
+    "on_their_street": true
+   },
+   "walks_conds_ok": true,
+   "sight": [
+    {
+     "events": {
+      "out": 10,
+      "in": 10,
+      "turn": 6,
+      "on": 4
+     },
+     "in_seen": [],
+     "out_seen": [],
+     "diff_in_seen": [],
+     "diff_out_seen": [],
+     "on_screen_max": 22,
+     "readings": 167,
+     "walked_into_view": [],
+     "label": "square, down the east street",
+     "in_seen_n": 0,
+     "out_seen_n": 0,
+     "diff_in_seen_n": 0,
+     "diff_out_seen_n": 0,
+     "walked_into_view_n": 0
+    },
+    {
+     "events": {
+      "on": 9,
+      "out": 2,
+      "in": 2,
+      "turn": 1
+     },
+     "in_seen": [],
+     "out_seen": [],
+     "diff_in_seen": [],
+     "diff_out_seen": [],
+     "on_screen_max": 45,
+     "readings": 142,
+     "walked_into_view": [],
+     "label": "half way along it, toward the square",
+     "in_seen_n": 0,
+     "out_seen_n": 0,
+     "diff_in_seen_n": 0,
+     "diff_out_seen_n": 0,
+     "walked_into_view_n": 0
+    }
+   ],
+   "sight_conds": {
+    "watched": true,
+    "events": true,
+    "some_on_screen": true,
+    "none_in_seen": true,
+    "none_out_seen": true,
+    "own_count_none_seen": true
+   },
+   "sight_conds_ok": true,
+   "pool": {
+    "made_after_warm": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "reused_after_warm": [
+     1205,
+     599,
+     22,
+     6,
+     11
+    ],
+    "made_in_warm": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "cap": 256,
+    "wanderers_gone_in_count": 39
+   },
+   "pool_conds": {
+    "on": true,
+    "churned": true,
+    "bodies_reused": true,
+    "no_bodies_made": true,
+    "no_parts_made": true
+   },
+   "pool_conds_ok": true,
+   "ready_again": {
+    "ok": true,
+    "s": 0.6
+   },
+   "old": {
+    "crowd_count": 60,
+    "crowd_want": 60,
+    "wanderers": 52,
+    "in_crowd_lines": 0,
+    "shop_kinds": [
+     1,
+     3,
+     6
+    ]
+   },
+   "old_conds": {
+    "crowd_number": true,
+    "not_crowd_lines": true,
+    "not_shop_lines": true
+   },
+   "old_conds_ok": true,
+   "looks": {
+    "city": "Brokenspire",
+    "seen": [
+     "C24_M03",
+     "C24_M04",
+     "C24_M07",
+     "C24_M08",
+     "C24_M09",
+     "C24_M10",
+     "C24_M11",
+     "C24_M13",
+     "C24_M14",
+     "C24_M15",
+     "C24_M17",
+     "C24_M23",
+     "C24_M24",
+     "C24_M28",
+     "C24_M29",
+     "C24_M30",
+     "C24_M32",
+     "C24_M35",
+     "C24_M37",
+     "C24_M39",
+     "P21_06",
+     "P21_09",
+     "P21_10",
+     "P21_11",
+     "P21_13",
+     "P21_14",
+     "P21_16",
+     "P21_17",
+     "P21_18",
+     "P21_19"
+    ],
+    "not_the_citys": []
+   },
+   "looks_conds": {
+    "read": true,
+    "the_citys": true,
+    "heaven": true
+   },
+   "looks_conds_ok": true,
+   "night": {
+    "counts": [
+     51,
+     49,
+     47,
+     44,
+     43,
+     41,
+     39,
+     39,
+     39,
+     38,
+     37,
+     33,
+     31,
+     29,
+     26,
+     23,
+     21,
+     18,
+     15,
+     12,
+     9,
+     7,
+     5,
+     3,
+     1
+    ],
+    "largest_drop_a_reading": 1,
+    "leaves": 52,
+    "unseen_first": 30,
+    "faded_seen": 22,
+    "smallest_gap_s": 0.405,
+    "mid_fades_read": 110,
+    "fades_overlapping": 0,
+    "left_at_21": 0,
+    "came_at_night": 0
+   },
+   "night_conds": {
+    "went": true,
+    "none_left": true,
+    "one_at_a_time": true,
+    "none_came": true
+   },
+   "night_conds_ok": true,
+   "morning": {
+    "counts": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     14,
+     14,
+     14,
+     14,
+     14
+    ],
+    "want": 14,
+    "largest_rise": 1,
+    "came": 14,
+    "came_seen": 0
+   },
+   "morning_conds": {
+    "came": true,
+    "one_at_a_time": true,
+    "out_of_sight": true
+   },
+   "morning_conds_ok": true,
+   "switch": {
+    "off_members": 0,
+    "off_why": "rd.Wander25 0",
+    "back": {
+     "ok": true,
+     "s": 6.3
+    },
+    "ms_a_frame": 0.8432
+   },
+   "switch_conds": {
+    "off_none": true,
+    "back": true
+   },
+   "switch_conds_ok": true,
+   "shot": true
+  }
+ ],
+ "windows_hidden": "claude_ue5 - Unreal Editor, Message Log",
+ "square_dyn_res_found": 1,
+ "shots": [
+  "bs_f31e_ar_foundry_front.png",
+  "bs_f31e_ar_square.png",
+  "bs_f31e_ar_casting_hall.png",
+  "bs_f31e_ar_casting_side.png",
+  "bs_f31e_ar_furnace_hall.png",
+  "bs_f31e_wander25_noon.png"
+ ],
+ "error": null,
+ "saves_put_back": 1,
+ "windows_shown_again": 2
+}
