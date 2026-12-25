@@ -1,0 +1,542 @@
+{
+ "what": "983 scan's meshes seen through from outside (shell31_scan.py); fix: made two-sided by 983 shell",
+ "limit": 0.05,
+ "fix": [
+  "/Game/RandomDungeon/Wild13/Kit/SM_N13_IceArch",
+  "/Game/Scene_OldMine/Assets/Custom/Ind_Min_Cave/SM_Ind_Min_Cave",
+  "/Game/RandomDungeon/Wild13/Kit/SM_N13_Nest",
+  "/Game/Hyper/ResourcePack/Environments/Cliffs/Cliff01/SM_Cliff01",
+  "/Game/MysticDungeon/Meshes/Details/SM_RockRift_A",
+  "/Game/RandomDungeon/Wild13/Kit/SM_N13_SodHut",
+  "/Game/BefourStudios/RiversideEuropeanVillage/Meshes/HouseKit/Deco/SM_ChimneyBottom",
+  "/Game/Meshes/SM_COMP_Bridge_Stone_01",
+  "/Game/WarCamp_Collection/Props/SM_Camp_Tent_Var/Meshes/FBX/SM_Camp_02",
+  "/Game/RandomDungeon/Wild13/Kit/SM_N13_LavaTube",
+  "/Game/RandomDungeon/Wild13/Kit/SM_N13_Flume",
+  "/Game/MysticDungeon/Meshes/Rock/SM_Rock_Wall_Bend_A",
+  "/Game/WarCamp_Collection/Props/SM_Camp_Tent_Var/Meshes/FBX/SM_Camp_04_SM_Camp04",
+  "/Game/Castle_Collection/Props/SM_RollPaper/Meshes/FBX/SM_RollPaper",
+  "/Game/WarCamp_Collection/Props/SM_CoveredBoxes_Var/Meshes/FBX/SM_CoveredBoxes_Var2",
+  "/Game/WarCamp_Collection/Props/SM_CoveredBoxes_Var/Meshes/FBX/SM_CoveredBoxes_Var1",
+  "/Game/WarCamp_Collection/Props/SM_CoveredBoxes_Var/Meshes/FBX/SM_CoveredBoxes_Var3",
+  "/Game/BefourStudios/RiversideEuropeanVillage/Meshes/HouseKit/Roof/SM_RoofShort",
+  "/Game/RandomDungeon/Wild13/Kit/SM_N13_EelTrap",
+  "/Game/Medieval_Lake_Village/Meshs/SM_StorageSet",
+  "/Game/BefourStudios/RiversideEuropeanVillage/Meshes/HouseKit/Roof/SM_RoofSolo",
+  "/Game/AncientRuins/VOL1/Meshes/SM_Temple_Trim_NN_01a",
+  "/Game/BefourStudios/RiversideEuropeanVillage/Meshes/GroundKit/RiverWall/SM_RiverWallSolo",
+  "/Game/Castle/Furniture/Kit/SM_Kit_Cart",
+  "/Game/AncientRuins/VOL1/Meshes/SM_Temple_Front_NN_01a"
+ ],
+ "over": [
+  {
+   "mesh": "/Game/RandomDungeon/Wild13/Kit/SM_N13_IceArch",
+   "share": 0.11,
+   "worst_view": 0.487,
+   "tris": 158,
+   "size_cm": [
+    220,
+    750,
+    480
+   ],
+   "pieces": [
+    "n13_icearch#1"
+   ],
+   "sampled": false
+  },
+  {
+   "mesh": "/Game/Scene_OldMine/Assets/Custom/Ind_Min_Cave/SM_Ind_Min_Cave",
+   "share": 0.819,
+   "worst_view": 0.992,
+   "tris": 24879,
+   "size_cm": [
+    287,
+    618,
+    280
+   ],
+   "pieces": [
+    "cave1",
+    "r12_cave#1"
+   ],
+   "sampled": false
+  },
+  {
+   "mesh": "/Game/BoneTemple/Meshes/SM_TreeDead04",
+   "share": 0.504,
+   "worst_view": 0.623,
+   "tris": 495,
+   "size_cm": [
+    1440,
+    1536,
+    2789
+   ],
+   "pieces": [
+    "l12_deadtree#2",
+    "n13_deadtree#4"
+   ],
+   "sampled": false
+  },
+  {
+   "mesh": "/Game/RandomDungeon/Wild13/Kit/SM_N13_Nest",
+   "share": 0.071,
+   "worst_view": 0.192,
+   "tris": 3944,
+   "size_cm": [
+    233,
+    227,
+    62
+   ],
+   "pieces": [
+    "n13_nest#1"
+   ],
+   "sampled": false
+  },
+  {
+   "mesh": "/Game/BoneTemple/Meshes/SM_SkullPile01_Item01_Light",
+   "share": 0.491,
+   "worst_view": 0.595,
+   "tris": 1775670,
+   "size_cm": [
+    399,
+    384,
+    719
+   ],
+   "pieces": [
+    "s12_skullpile#1"
+   ],
+   "sampled": true
+  },
+  {
+   "mesh": "/Game/BoneTemple/Meshes/SM_TreeDead01",
+   "share": 0.491,
+   "worst_view": 0.582,
+   "tris": 611,
+   "size_cm": [
+    844,
+    903,
+    1232
+   ],
+   "pieces": [
+    "l12_deadtree#1",
+    "n13_deadtree#1"
+   ],
+   "sampled": false
+  },
+  {
+   "mesh": "/Game/Hyper/ResourcePack/Environments/Cliffs/Cliff01/SM_Cliff01",
+   "share": 0.446,
+   "worst_view": 0.996,
+   "tris": 6163,
+   "size_cm": [
+    2209,
+    721,
+    1562
+   ],
+   "pieces": [
+    "s12_overhang#1"
+   ],
+   "sampled": false
+  },
+  {
+   "mesh": "/Game/BoneTemple/Meshes/SM_Sanctuary01_Item01_Light",
+   "share": 0.396,
+   "worst_view": 0.451,
+   "tris": 298829,
+   "size_cm": [
+    1034,
+    678,
+    2201
+   ],
+   "pieces": [
+    "s12_totem#1"
+   ],
+   "sampled": true
+  },
+  {
+   "mesh": "/Game/BoneTemple/Meshes/SM_AutumnTree02",
+   "share": 0.389,
+   "worst_view": 0.527,
+   "tris": 10876,
+   "size_cm": [
+    1592,
+    1415,
+    1833
+   ],
+   "pieces": [
+    "n13_autumntree#2"
+   ],
+   "sampled": false
+  },
+  {
+   "mesh": "/Game/BoneTemple/Meshes/SM_AutumnTree01",
+   "share": 0.375,
+   "worst_view": 0.552,
+   "tris": 10974,
+   "size_cm": [
+    1593,
+    1407,
+    2168
+   ],
+   "pieces": [
+    "l12_broadleaf#2",
+    "n13_autumntree#1"
+   ],
+   "sampled": false
+  },
+  {
+   "mesh": "/Game/MysticDungeon/Meshes/Details/SM_RockRift_A",
+   "share": 0.347,
+   "worst_view": 0.68,
+   "tris": 2934,
+   "size_cm": [
+    1617,
+    1614,
+    868
+   ],
+   "pieces": [
+    "s12_rift#1"
+   ],
+   "sampled": false
+  },
+  {
+   "mesh": "/Game/SilentZonePack/Assets/SM/SM_TreeLarge_Willow_v1",
+   "share": 0.297,
+   "worst_view": 0.337,
+   "tris": 2272,
+   "size_cm": [
+    806,
+    827,
+    1187
+   ],
+   "pieces": [
+    "n13_deadwillow#1",
+    "s12_willow#1"
+   ],
+   "sampled": false
+  },
+  {
+   "mesh": "/Game/RandomDungeon/Wild13/Kit/SM_N13_SodHut",
+   "share": 0.087,
+   "worst_view": 0.476,
+   "tris": 46,
+   "size_cm": [
+    640,
+    470,
+    340
+   ],
+   "pieces": [
+    "n13_sodhut#1"
+   ],
+   "sampled": false
+  },
+  {
+   "mesh": "/Game/BefourStudios/RiversideEuropeanVillage/Meshes/HouseKit/Deco/SM_ChimneyBottom",
+   "share": 0.245,
+   "worst_view": 0.723,
+   "tris": 1034,
+   "size_cm": [
+    172,
+    76,
+    300
+   ],
+   "pieces": [
+    "t18_chimney#1"
+   ],
+   "sampled": false
+  },
+  {
+   "mesh": "/Game/Meshes/SM_COMP_Bridge_Stone_01",
+   "share": 0.233,
+   "worst_view": 0.643,
+   "tris": 872,
+   "size_cm": [
+    502,
+    911,
+    383
+   ],
+   "pieces": [
+    "s12_stonebridge#1"
+   ],
+   "sampled": false
+  },
+  {
+   "mesh": "/Game/WarCamp_Collection/Props/SM_Camp_Tent_Var/Meshes/FBX/SM_Camp_02",
+   "share": 0.22,
+   "worst_view": 0.265,
+   "tris": 3389,
+   "size_cm": [
+    313,
+    305,
+    393
+   ],
+   "pieces": [
+    "t18_wartent#2"
+   ],
+   "sampled": false
+  },
+  {
+   "mesh": "/Game/RandomDungeon/Wild13/Kit/SM_N13_LavaTube",
+   "share": 0.071,
+   "worst_view": 0.342,
+   "tris": 1442,
+   "size_cm": [
+    456,
+    1016,
+    486
+   ],
+   "pieces": [
+    "n13_lavatube#1"
+   ],
+   "sampled": false
+  },
+  {
+   "mesh": "/Game/RandomDungeon/Wild13/Kit/SM_N13_Flume",
+   "share": 0.154,
+   "worst_view": 0.5,
+   "tris": 256,
+   "size_cm": [
+    1214,
+    126,
+    453
+   ],
+   "pieces": [
+    "n13_flume#1"
+   ],
+   "sampled": false
+  },
+  {
+   "mesh": "/Game/MysticDungeon/Meshes/Rock/SM_Rock_Wall_Bend_A",
+   "share": 0.193,
+   "worst_view": 0.524,
+   "tris": 1705,
+   "size_cm": [
+    982,
+    589,
+    840
+   ],
+   "pieces": [
+    "s12_rockarch#1"
+   ],
+   "sampled": false
+  },
+  {
+   "mesh": "/Game/WarCamp_Collection/Props/SM_Camp_Tent_Var/Meshes/FBX/SM_Camp_04_SM_Camp04",
+   "share": 0.18,
+   "worst_view": 0.2,
+   "tris": 3235,
+   "size_cm": [
+    315,
+    408,
+    412
+   ],
+   "pieces": [
+    "t18_wartent#3"
+   ],
+   "sampled": false
+  },
+  {
+   "mesh": "/Game/Castle_Collection/Props/SM_RollPaper/Meshes/FBX/SM_RollPaper",
+   "share": 0.16,
+   "worst_view": 0.213,
+   "tris": 6055,
+   "size_cm": [
+    5,
+    27,
+    6
+   ],
+   "pieces": [
+    "s12_book#2"
+   ],
+   "sampled": false
+  },
+  {
+   "mesh": "/Game/WarCamp_Collection/Props/SM_CoveredBoxes_Var/Meshes/FBX/SM_CoveredBoxes_Var2",
+   "share": 0.158,
+   "worst_view": 0.203,
+   "tris": 8430,
+   "size_cm": [
+    251,
+    240,
+    92
+   ],
+   "pieces": [
+    "t18_coveredbox#2"
+   ],
+   "sampled": false
+  },
+  {
+   "mesh": "/Game/WarCamp_Collection/Props/SM_CoveredBoxes_Var/Meshes/FBX/SM_CoveredBoxes_Var1",
+   "share": 0.157,
+   "worst_view": 0.194,
+   "tris": 7623,
+   "size_cm": [
+    269,
+    202,
+    75
+   ],
+   "pieces": [
+    "t18_coveredbox#1"
+   ],
+   "sampled": false
+  },
+  {
+   "mesh": "/Game/WarCamp_Collection/Props/SM_CoveredBoxes_Var/Meshes/FBX/SM_CoveredBoxes_Var3",
+   "share": 0.157,
+   "worst_view": 0.202,
+   "tris": 10619,
+   "size_cm": [
+    242,
+    180,
+    108
+   ],
+   "pieces": [
+    "t18_coveredbox#3"
+   ],
+   "sampled": false
+  },
+  {
+   "mesh": "/Game/BoneTemple/Meshes/SM_BoneColumns_Prefab01_Light",
+   "share": 0.134,
+   "worst_view": 0.174,
+   "tris": 77508,
+   "size_cm": [
+    54,
+    50,
+    979
+   ],
+   "pieces": [
+    "s12_bonecolumn#1"
+   ],
+   "sampled": true
+  },
+  {
+   "mesh": "/Game/BefourStudios/RiversideEuropeanVillage/Meshes/HouseKit/Roof/SM_RoofShort",
+   "share": 0.105,
+   "worst_view": 0.5,
+   "tris": 6,
+   "size_cm": [
+    100,
+    110,
+    150
+   ],
+   "pieces": [
+    "t18_roof#2"
+   ],
+   "sampled": false
+  },
+  {
+   "mesh": "/Game/RandomDungeon/Wild13/Kit/SM_N13_EelTrap",
+   "share": 0.104,
+   "worst_view": 0.627,
+   "tris": 92,
+   "size_cm": [
+    160,
+    74,
+    110
+   ],
+   "pieces": [
+    "n13_eeltrap#1"
+   ],
+   "sampled": false
+  },
+  {
+   "mesh": "/Game/Medieval_Lake_Village/Meshs/SM_StorageSet",
+   "share": 0.091,
+   "worst_view": 0.119,
+   "tris": 128209,
+   "size_cm": [
+    927,
+    688,
+    611
+   ],
+   "pieces": [
+    "barn1"
+   ],
+   "sampled": true
+  },
+  {
+   "mesh": "/Game/BefourStudios/RiversideEuropeanVillage/Meshes/HouseKit/Roof/SM_RoofSolo",
+   "share": 0.079,
+   "worst_view": 0.364,
+   "tris": 10,
+   "size_cm": [
+    200,
+    110,
+    150
+   ],
+   "pieces": [
+    "t18_roof#1"
+   ],
+   "sampled": false
+  },
+  {
+   "mesh": "/Game/AncientRuins/VOL1/Meshes/SM_Temple_Trim_NN_01a",
+   "share": 0.076,
+   "worst_view": 0.365,
+   "tris": 1414,
+   "size_cm": [
+    67,
+    400,
+    64
+   ],
+   "pieces": [
+    "r12_templetrim#1"
+   ],
+   "sampled": false
+  },
+  {
+   "mesh": "/Game/BefourStudios/RiversideEuropeanVillage/Meshes/GroundKit/RiverWall/SM_RiverWallSolo",
+   "share": 0.07,
+   "worst_view": 0.144,
+   "tris": 970,
+   "size_cm": [
+    202,
+    44,
+    317
+   ],
+   "pieces": [
+    "s12_riverwall#1"
+   ],
+   "sampled": false
+  },
+  {
+   "mesh": "/Game/Castle/Furniture/Kit/SM_Kit_Cart",
+   "share": 0.058,
+   "worst_view": 0.273,
+   "tris": 732,
+   "size_cm": [
+    395,
+    144,
+    120
+   ],
+   "pieces": [
+    "n13_wagon#1"
+   ],
+   "sampled": false
+  },
+  {
+   "mesh": "/Game/AncientRuins/VOL1/Meshes/SM_Temple_Front_NN_01a",
+   "share": 0.054,
+   "worst_view": 0.136,
+   "tris": 1584,
+   "size_cm": [
+    63,
+    349,
+    546
+   ],
+   "pieces": [
+    "r12_templearch#1"
+   ],
+   "sampled": false
+  }
+ ],
+ "meshes": 404,
+ "left": {
+  "meshes": [
+   "/Game/BoneTemple/Meshes/SM_SkullPile01_Item01_Light",
+   "/Game/BoneTemple/Meshes/SM_Sanctuary01_Item01_Light",
+   "/Game/BoneTemple/Meshes/SM_BoneColumns_Prefab01_Light"
+  ],
+  "why": "sculptures of 78 thousand to 1.8 million triangles: a copy's Nanite build waited for memory in the editor for 11 minutes (2026-12-24); drawn from one side as before"
+ }
+}

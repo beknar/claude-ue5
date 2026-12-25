@@ -100,7 +100,7 @@
     {"id": "logs_c", "kind": "WallLogs", "shape": "logs", "pieces": ["LogA", "LogC"], "count": 3},
     {"id": "logs_d", "kind": "WallLogs", "shape": "heap", "pieces": ["LogA", "LogB", "LogC"], "count": 8},
     {"id": "nets_a", "kind": "DockNets", "shape": "heap", "pieces": ["FishNet", "RopeBundle"], "count": 3},
-    {"id": "nets_b", "kind": "DockNets", "shape": "heap", "pieces": ["FishNet", "BigNet", "RopeBundle2"], "count": 5},
+    {"id": "nets_b", "kind": "DockNets", "shape": "cluster", "pieces": ["BigNet", "RopeBundle2", "RopeBundle", "RopeBundle2"], "count": 4},
     {"id": "fish_a", "kind": "DockCrates", "shape": "stack", "pieces": ["FishBox", "FishBox2"], "count": 12}
   ]
 }

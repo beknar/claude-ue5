@@ -1,0 +1,24 @@
+
+the temples should have a white textures and gold trim to signify a holy and pure city in vel morrath.  take this image as inspiration for the kind of aesthetics i'm looking for: "E:\tmp\velmorrath1.png".  if new assets need to be made, make them in the invokeAI server and in blender, then test how they look in the three.js server to see if they can match close to the aesthetics guide.
+
+night time in the cities is too dark.  there should be some global lighting available even at midnight only if it doesn't reactivate the sparkles and shimmering that were seen before.
+
+in ashenreach at 2am, there are some beggars that are invisible, even in the light
+
+ashenreach needs more of an industrial look, with steampunk sensibilities, large forges, crude mechanical factories, steampunk clankers walking around.  search the asset list in I for appropriate assets.  if appropriate assets do not exist, create them in blender, animate them, and texture them with steampunk aesthetics.  there should be giant steam-powered forges as well as the current smiths.  take these images as inspiration for the kind of aesthetics i'm looking for in ashenreach: "E:\tmp\ashen1.png" "E:\tmp\ashen2.png".  if new assets need to be made, make them in the invokeAI server and in blender, then test how they look in the three.js server to see if they can match close to the aesthetics guide.
+
+on the docks in graymourne, there are some structures that float without any support, like so: "E:\tmp\Screenshot 2026-12-24 090909.png"
+
+graymourne should have the aesthetics of a port city, with many of its vendors dedicated to selling port town products that include: Pearl rings, amber and coral charms, Kelp, samphire and sea-holly as ingredients, Ship's Rope, tar and sailcloth for crafting and repairs, A fog-cough tonic, and a draught for holding your breath longer underwater, Ships' logs that mark wrecks or treasure on the map, A changing stock of salvaged or cursed finds.  the aesthetics of the city should match these pictures: "E:\tmp\gray1.png" "E:\tmp\gray2.png" "E:\tmp\gray3.png" "E:\tmp\gray4.png".  if new assets need to be made, make them in the invokeAI server and in blender, then test how they look in the three.js server to see if they can match close to the aesthetics guide.
+
+kehtrys spire should have more of the aesthetics of a magical city with arcane spires, magical laboratories, rune marked buildings and exotic ethereal creatures walking around.  try to match the aesthetics of these images: "E:\tmp\kethrys1.png" "E:\tmp\kethrys2.png" "E:\tmp\kethrys3.png"
+
+in the volcanoes biome, some of the points of interest have one side of them with textures and the others side you can see through as in this picture: "E:\tmp\Screenshot 2026-12-24 094111.png"
+
+in the volcanoes biome, there are still floating and moving bushes, and the dead trees are still moving at the same time with the same speed, and often in the same direction and motion.  fix the floating bushes and vary the movement of the dead trees to at least 30 different combinations of speed, timing, direction and when they move, as in this picture: "E:\tmp\Screenshot 2026-12-24 094218.png"
+
+in the game, the volcanoes biome lava flow looks like: "E:\tmp\Screenshot 2026-12-24 094608.png" and "E:\tmp\Screenshot 2026-12-24 094841.png".  they should look like this: "E:\tmp\lava1.png" "E:\tmp\lava2.png" "E:\tmp\lava3.png"
+
+break up these changes into appropriate pieces, formulate a plan to implement it, write that plan to an MD file in the docs directory, review the plan, then create a PR for reasonably sized portions of the plan and execute each PR in an order that would be most efficient and makes sense.  If there are opportunities to do parallel actions.  once the PR is merged, build the shipping binary.  do not stop until the last PR is finished in the plan MD file.
+
+

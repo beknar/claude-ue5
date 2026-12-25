@@ -832,3 +832,16 @@ A continent of 150 x 150 km round Brokenspire (300 x 300 km until the list of 20
 - **A pack's splash can loop**: Nature Water FX's systems play until they are told to stop. Her own splash still played 20 s after she had come into the wetlands' water and stood still, 5.1 ms of a 30 ms frame at 4K. Every effect fired once is told to end (`rd.WaterFxEnd31` for the water's, `rd.FxEnd31` for the rest). Spawned with auto destroy is not enough: a looping system never finishes.
 - **A frame rate in a biome measures what she did on the way there**: she is put down in the water, so the splash was in the wetlands' reading. Wait for what the arrival fires, or look at the effects alive before calling a biome slow.
 - **PowerShell's variables ignore case**: `perf_mistward.ps1`'s own `$placesFrom` was its parameter `$PlacesFrom`, so for every key also in list 16's first run, that run's place was used instead of the file named. The reports of lists 29 and 30 that say "over list 28's places" stood there on both sides; their comparisons hold, their named places do not. Name a script's own variables unlike its parameters.
+
+## The shelters seen through (the list of 2026-12-24, PR 2: `983 shell`)
+
+- **Outward normals are not a mesh's to be assumed**: 47 of 84 meshes of our own kit had closed parts inside out, unseen because each was looked at from the side that was right. `face_out.py` in every kit's `done()`; the scan (`shell31_scan.py`) from eight bearings before the import.
+- **A copy of a mesh of a million triangles is not made in passing**: its Nanite build asked for 3.2 GB and waited for ever beside brokenspire. Look at the triangle count first.
+
+## The volcanoes' plants (the list of 2026-12-24, PR 3: `983 plants`, `RD/RDList31b.cpp`, `888 plants31,trees31,plantlook31`)
+
+- **Two rules that set the same thing must know each other**: list 29 drew the bearberry without its offset, list 28's wind set it again 80 m round her (138 of 138 mats). `RDFloat30Keep` is asked by both: a plant that may never have its offset is listed there.
+- **Look at what is near the place, not only at its own table**: the floating bushes of the volcanoes' picture were a neighbouring biome's, blended in over the border.
+- **`ObjectPositionWS` can be the component's for an instance** (`MaterialTemplate.ush`'s `bEnableObjectWorldPositionFix`): the trees of one mesh on a chunk swayed together, by none of the numbers of their places. An instance's own origin is `TransformPosition` of (0, 0, 0) from Instance to World.
+- **Follow the thing in the pictures as well as its numbers**: 317 different combinations were counted by the rule while the trees drew others; the step's tracks of the branch tips against the rule's own sway found it.
+- **`PerInstanceRandom` is drawn anew each time a component is made**: a tree's own numbers come from its place.
