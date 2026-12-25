@@ -845,3 +845,10 @@ A continent of 150 x 150 km round Brokenspire (300 x 300 km until the list of 20
 - **`ObjectPositionWS` can be the component's for an instance** (`MaterialTemplate.ush`'s `bEnableObjectWorldPositionFix`): the trees of one mesh on a chunk swayed together, by none of the numbers of their places. An instance's own origin is `TransformPosition` of (0, 0, 0) from Instance to World.
 - **Follow the thing in the pictures as well as its numbers**: 317 different combinations were counted by the rule while the trees drew others; the step's tracks of the branch tips against the rule's own sway found it.
 - **`PerInstanceRandom` is drawn anew each time a component is made**: a tree's own numbers come from its place.
+
+## The lava's look (the list of 2026-12-24, PR 4: `983 lava`, `RD/RDList31c.cpp`, `888 lava31`)
+
+- **A circling flow draws rays**: a pool whose flow turned about its middle showed spokes from it. A pool drifts one way (a direction by its place).
+- **A light over a glowing surface draws a star on it**: the lava's lights' `SpecularScale` is 0.
+- **A flow's pointed end is a sharp turn**: the outline's sharpest turn alone failed a river on its tip (129.7 degrees); the step counts the turns over 45 degrees and allows two.
+- **A repeat is measured along the flow**, from straight above, as the strongest autocorrelation at 1.5 to 25 m; the eye finds tiles on a slope's picture that are not there.
