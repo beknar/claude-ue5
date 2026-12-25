@@ -31778,6 +31778,9 @@ def look31(step, name, pre, asks, body=None, hours=(12.0, 22.0)):
                 if gate and math.hypot(sx - gate.x, sy - gate.y) < 1100.0: n_ = max(math.hypot(sx - gate.x, sy - gate.y), 1.0); sx, sy = gate.x + (sx - gate.x) / n_ * 1100.0, gate.y + (sy - gate.y) / n_ * 1100.0
                 put(V(sx, sy, 0), z=0.0); yield from rwait(1.0); q = unreal.SystemLibrary.line_trace_single(UES.get_game_world(), V(x + f.x * 1200, y + f.y * 1200, z + 400), V(x + f.x * d, y + f.y * d, z + 400), unreal.TraceTypeQuery.ECC_VISIBILITY, False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
                 q = q.to_tuple() if q else None; d = max(1000.0, (1200.0 + float(q[3]) - 100.0) if q and q[0] else d) if st == 1200.0 else st
+                # (never from inside a building: f31b's chimney was pictured from a home)
+                own_ = section().town_building_at(V(x, y, z + 100.0))
+                while d > 520.0 and section().town_building_at(V(x + f.x * d, y + f.y * d, z + 100.0)) not in (-1, own_): d -= 80.0
                 p = yield from cam31(V(x + f.x * d, y + f.y * d, z + 330.0), V(x, y, z + (900.0 if d > 2000 else 420.0)), f"{step}_{k}_{int(h)}")
                 if p: a = png_look31(p, {"all": (0.0, 0.0, 1.0, 1.0)})["all"]; res["pics"].setdefault(k, []).append({"h": h, "pic": os.path.basename(p), "luma": a["luma"], "bright_pct": a["bright_pct"]})
             put(V(sq.x, sq.y, 0), z=0.0); yield from rwait(2.0); p = yield from cam31(V(sq.x - 900.0, sq.y, sq.z + 260.0), V(sq.x + 4000.0, sq.y + 300.0, sq.z + 900.0), f"{step}_street_{int(h)}"); res.setdefault("street", []).append(os.path.basename(p) if p else None)
