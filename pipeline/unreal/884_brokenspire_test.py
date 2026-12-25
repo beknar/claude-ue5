@@ -30487,7 +30487,8 @@ def cam31(at, to, name, wait=3.0):
 
 def step_holy31():
     """the list of 2026-12-24, PR 6: "the temples should have a white textures and gold trim": each temple, chapel and monastery of Vel Morrath
-    seen from 16 m before its door at 11:00: its front's stone bright and near white (a box on the wall beside the door: brightness 130 of 255 or
+    seen from 16 m before its door at 8:00, 11:00 and 15:00, the brightest taken (a front
+    is in its own shade part of the day: at 11:00 all six were, c31b): its front's stone bright and near white (a box on the wall beside the door: brightness 130 of 255 or
     more with the sun or sky on it, the colours' spread 45 or less), gold on it (its share of the picture's pixels of gold's hue 0.1 % or more),
     the marble, gold and dome in its pieces; a picture of each and of a home"""
     g = G["gen"]; res = {"fronts": []}; failed = []; quiet(True); h0 = g.get_town_hour()
@@ -30496,15 +30497,20 @@ def step_holy31():
         doors = {r[0]: r for r in L.get("dress", []) if r[2] == "Holy31.Portal"}; n = 0
         for bi, r in list(doors.items())[:8]:
             x, y, z, yw = (float(q) for q in r[3:7]); fw = V(math.cos(math.radians(yw)), math.sin(math.radians(yw)), 0); d = 1600.0
-            put(V(x + fw.x * d, y + fw.y * d, 0), z=0.0); G["pawn"].set_actor_hidden_in_game(True); G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=9, yaw=yw + 180.0)); yield from rwait(2.0)
-            p = yield from shot_file16(f"holy31_{r[1]}_{bi}")
-            if not p: failed.append("no picture"); continue
-            q = project25(V(x + fw.y * 260.0 , y - fw.x * 260.0, z + 260.0), (0.03, 0.06)); o = {"kind": r[1], "bld": bi, "pic": os.path.basename(p)}
-            bx = {"all": (0.0, 0.0, 1.0, 1.0)}
-            if q: bx["wall"] = (q[0], q[1], q[2], q[3])
-            m = png_look31(p, bx); o["gold_pct"] = m["all"]["gold_pct"]
-            if q: o["wall"] = m["wall"]["rgb"]; o["luma"] = m["wall"]["luma"]; o["spread"] = max(o["wall"]) - min(o["wall"])
-            res["fronts"].append(o); n += 1
+            put(V(x + fw.x * d, y + fw.y * d, 0), z=0.0); G["pawn"].set_actor_hidden_in_game(True); G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=9, yaw=yw + 180.0)); yield from rwait(1.0); o = None; by = {}
+            for hr in (8.0, 11.0, 15.0):
+                g.set_town_hour(hr); yield from rwait(2.5)
+                p = yield from shot_file16(f"holy31_{r[1]}_{bi}_{int(hr):02d}")
+                if not p: failed.append("no picture"); continue
+                q = project25(V(x + fw.y * 260.0 , y - fw.x * 260.0, z + 260.0), (0.03, 0.06)); o_ = {"kind": r[1], "bld": bi, "hour": hr, "pic": os.path.basename(p)}
+                bx = {"all": (0.0, 0.0, 1.0, 1.0)}
+                if q: bx["wall"] = (q[0], q[1], q[2], q[3])
+                m = png_look31(p, bx); o_["gold_pct"] = m["all"]["gold_pct"]
+                if q: o_["wall"] = m["wall"]["rgb"]; o_["luma"] = m["wall"]["luma"]; o_["spread"] = max(o_["wall"]) - min(o_["wall"])
+                by[int(hr)] = o_.get("luma")
+                if o is None or o_.get("luma", 0) > o.get("luma", 0): o = o_
+            if o is None: continue
+            o["luma_by_hour"] = by; res["fronts"].append(o); n += 1
         F_ = res["fronts"]; bright = [o for o in F_ if o.get("luma", 0) >= 130 and o.get("spread", 99) <= 45]; res["bright"] = f"{len(bright)} of {len(F_)}"
         if n < 2: failed.append("fewer than two temples pictured")
         if len(bright) * 2 < len(F_): failed.append("fronts not white")
