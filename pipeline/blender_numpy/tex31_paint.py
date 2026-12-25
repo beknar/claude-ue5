@@ -14,6 +14,8 @@ painted on the LAN image server (InvokeAI, FLUX) and made into maps that tile.
         "none" is kept whole (a banner, a window). Colour levelled to "luma", the normal from the picture's detail ("bump"), roughness
         ("rough" +/- by the detail), metal ("metal", or "gold": only its yellow parts), glow ("glow": its bright warm or bright blue
         parts). Prints each map's seam: the step across the wrap over the picture's own mean step (1 is no seam)
+    python tex31_paint.py smoke <textures31.json> <out_dir>
+        <out_dir>/maps/T31_smoke_D.png: billows that tile, for the plumes (made by number, not painted)
     paint: standard library only; sheet and maps: Pillow and numpy.
 out_dir: claude_ue5/SourceArt/list31/art31 (ignored: images are never committed)."""
 import json, os, sys, time, urllib.parse, urllib.request, zlib
@@ -33,6 +35,22 @@ CMD, DATA, OUT = args[:3]
 D = json.load(open(DATA, encoding="utf-8"))
 RAW = os.path.join(OUT, "raw")
 TEX = [t for t in D["textures"] if not ONLY or t["id"] in ONLY.split(",")]
+
+
+def smoke_map():
+    """billows: folded noise in five octaves, each a random lattice that wraps, smoothly read; 512 square, grey"""
+    import numpy as np
+    from PIL import Image
+    n = 512; r = np.random.default_rng(31); a = np.zeros((n, n)); w = 0.0
+    for o in range(5):
+        c = 4 << o; g = r.random((c, c)); x = np.arange(n) * c / n; i = x.astype(int); f = x - i; f = f * f * (3 - 2 * f); j = (i + 1) % c
+        top = g[np.ix_(i, i)] * (1 - f) + g[np.ix_(i, j)] * f; bot = g[np.ix_(j, i)] * (1 - f) + g[np.ix_(j, j)] * f
+        v = top * (1 - f)[:, None] + bot * f[:, None]; a += np.abs(2 * v - 1) * 0.55 ** o; w += 0.55 ** o
+    a /= w; lo, hi = np.percentile(a, (2, 98)); a = np.clip((a - lo) / (hi - lo), 0, 1); os.makedirs(os.path.join(OUT, "maps"), exist_ok=True)
+    Image.fromarray((a * 255).astype("uint8")).convert("RGB").save(os.path.join(OUT, "maps", "T31_smoke_D.png")); print("TEX31 smoke", round(float(a.mean()), 3))
+
+
+if CMD == "smoke": smoke_map(); raise SystemExit(0)
 
 
 def prompt_of(t): return f"{D['style'][t.get('style', 'tile')]}, {t['prompt']}"

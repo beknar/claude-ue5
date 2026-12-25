@@ -90,6 +90,38 @@ def masters():
     out["sky"] = unreal.load_asset(path); return out
 
 
+def smoke():
+    """MI_T31_smoke: a plume's skin (forge31.py's Plume): lit cheaply by the town's own light, thin where it turns away from the eye, its billows
+    moving up it at two speeds, whole over the stack's mouth and gone at its end"""
+    U = unreal; MP = U.MaterialProperty; path = ROOT + "/Mat/M_T31_Smoke"
+    if not eal.does_asset_exist(ROOT + "/Tex/T31_smoke_D"): tex_import(["smoke"])
+    tx = U.load_asset(ROOT + "/Tex/T31_smoke_D"); assert tx, "run tex31_paint.py smoke first"
+    if not eal.does_asset_exist(path):
+        m = AT.create_asset("M_T31_Smoke", ROOT + "/Mat", U.Material, U.MaterialFactoryNew()); m.set_editor_property("blend_mode", U.BlendMode.BLEND_TRANSLUCENT)
+        m.set_editor_property("translucency_lighting_mode", U.TranslucencyLightingMode.TLM_VOLUMETRIC_NON_DIRECTIONAL)
+        uv = node(m, U.MaterialExpressionTextureCoordinate, -1600, 0); v = node(m, U.MaterialExpressionComponentMask, -1400, 500, r=False, g=True, b=False, a=False); MEL.connect_material_expressions(uv, "", v, "")
+        def mul(a, b, x, y, kb=None):
+            e = node(m, U.MaterialExpressionMultiply, x, y); MEL.connect_material_expressions(a, "", e, "A")
+            if b is not None: MEL.connect_material_expressions(b, "", e, "B")
+            else: e.set_editor_property("const_b", kb)
+            return e
+        S = []
+        for q, (tu, tv, sp) in enumerate(((2.0, 2.2, -0.055), (3.0, 4.6, -0.10))):
+            c = node(m, U.MaterialExpressionTextureCoordinate, -1400, 200 * q, u_tiling=tu, v_tiling=tv); p = node(m, U.MaterialExpressionPanner, -1200, 200 * q, speed_x=0.012 * (1 - 2 * q), speed_y=sp); MEL.connect_material_expressions(c, "", p, "Coordinate")
+            t = node(m, U.MaterialExpressionTextureSample, -1000, 200 * q, texture=tx); MEL.connect_material_expressions(p, "", t, "UVs"); S.append(t)
+        ad = node(m, U.MaterialExpressionAdd, -750, 100); MEL.connect_material_expressions(S[0], "R", ad, "A"); MEL.connect_material_expressions(S[1], "R", ad, "B"); half = mul(ad, None, -620, 100, 0.5)
+        # (its body: over 0.25 of the billows, whole at 0.7)
+        b = node(m, U.MaterialExpressionSmoothStep, -480, 100, const_min=0.22, const_max=0.68); MEL.connect_material_expressions(half, "", b, "Value")
+        fr = node(m, U.MaterialExpressionFresnel, -900, 420, exponent=1.4, base_reflect_fraction=0.0); inv = node(m, U.MaterialExpressionOneMinus, -750, 420); MEL.connect_material_expressions(fr, "", inv, "")
+        foot = node(m, U.MaterialExpressionSmoothStep, -1100, 560, const_min=0.0, const_max=0.05); MEL.connect_material_expressions(v, "", foot, "Value")
+        up = node(m, U.MaterialExpressionSmoothStep, -1100, 680, const_min=0.35, const_max=1.0); MEL.connect_material_expressions(v, "", up, "Value"); end = node(m, U.MaterialExpressionOneMinus, -950, 680); MEL.connect_material_expressions(up, "", end, "")
+        o = mul(mul(b, inv, -350, 250), mul(foot, end, -750, 600), -220, 350); op = node(m, U.MaterialExpressionScalarParameter, -350, 480, parameter_name="Opacity", default_value=0.85); MEL.connect_material_property(mul(o, op, -90, 350), "", MP.MP_OPACITY)
+        c = node(m, U.MaterialExpressionVectorParameter, -600, -250, parameter_name="Color", default_value=U.LinearColor(0.20, 0.175, 0.15, 1)); sh = node(m, U.MaterialExpressionLinearInterpolate, -400, -80, const_a=0.45, const_b=1.15); MEL.connect_material_expressions(half, "", sh, "Alpha")
+        MEL.connect_material_property(mul(c, sh, -250, -200), "", MP.MP_BASE_COLOR); r = node(m, U.MaterialExpressionConstant, -250, 0, r=1.0); MEL.connect_material_property(r, "", MP.MP_ROUGHNESS)
+        MEL.set_material_usage(m, U.MaterialUsage.MATUSAGE_INSTANCED_STATIC_MESHES); MEL.recompile_material(m); eal.save_loaded_asset(m, False)
+    mi = instance("MI_T31_smoke", U.load_asset(path)); MEL.update_material_instance(mi); eal.save_loaded_asset(mi, False); P("smoke", mi.get_path_name())
+
+
 def no_gi(m, e, MP):
     """the glow seen, but no source of bounced light"""
     try:
@@ -136,7 +168,8 @@ def part_textures(ids=None):
 def mesh_import(src, dest, name, collide, sky=False):
     f = os.path.join(src, name + ".fbx"); assert os.path.exists(f), ("no FBX: run its Blender kit first", f)
     o = unreal.FbxImportUI(); o.import_mesh = True; o.import_materials = False; o.import_textures = False; o.import_as_skeletal = False; d = o.static_mesh_import_data
-    d.combine_meshes = True; d.auto_generate_collision = False; d.generate_lightmap_u_vs = False; d.build_nanite = not sky
+    d.combine_meshes = True; d.auto_generate_collision = False; d.generate_lightmap_u_vs = False; d.build_nanite = not sky and not name.startswith("Plume")          # (what is seen through is no Nanite mesh)
+    if name.startswith("Plume"): smoke()
     tk = unreal.AssetImportTask(); tk.filename = f; tk.destination_path = dest; tk.destination_name = "SM_" + name; tk.replace_existing = True; tk.automated = True; tk.save = False; tk.options = o
     AT.import_asset_tasks([tk]); m = unreal.load_asset(f"{dest}/SM_{name}"); assert m, ("not imported", name)
     for i, sm in enumerate(list(m.get_editor_property("static_materials"))):

@@ -743,8 +743,19 @@ def streets():
         lathe([(0, H - 0.1), (1.3, H - 0.1), (1.3, H + 0.15), (0, H + 0.15)], mat=IRON, seg=20); drum((-0.9, 0, 0.9), (0.9, 0, 0.9), 0.6, COPPER, 16, 3); box((1.6, 1.0, 0.95), at=(0, 0, -0.6), mat=BRICK); stack((0.0, 0.0), 1.4, 3.6, 0.2, seg=10, bands=0, glow=False); k.export("CraneTower", KIT)
 
 
+# ------------------------------------------------------------------------------------------------ the smoke
+def plume(name="Plume", H=26.0, r0=0.75, r1=4.2, lean=11.0, seg=18, n=26):
+    """a standing plume of smoke, leaning with the wind: one skin, its picture moving up it (984's M_T31_Smoke). UV: u round it, v 0 at the
+    stack's mouth to 1 at its end. (The packs' chimney effect at twice its size was not to be seen from 40 m: 884 forge31, f31a.)"""
+    if not k.want(name): return
+    P = [(r0 + (r1 - r0) * (i / n) ** 0.75 * (1.0 + 0.10 * math.sin(i * 1.9) + 0.06 * math.sin(i * 3.7 + 1.0)), H * i / n) for i in range(n + 1)]
+    o = k.lathe(P, mat="smoke", seg=seg); me = o.data; uv = me.uv_layers["UVMap"].data; g = max(u.uv[0] for u in uv)
+    for li, u in enumerate(uv): u.uv = (u.uv[0] / g, me.vertices[me.loops[li].vertex_index].co.z / H)
+    for v in me.vertices: t = max(0.0, v.co.z / H); v.co.x -= lean * t ** 1.7; v.co.y += 1.1 * math.sin(t * 7.0) * t
+    k.export(name, KIT)
+
+
 # ------------------------------------------------------------------------------------------------ the city's data
-SMOKE = "/Game/MERIDIAN/VOL31_14WidowSt/VFX/NS_Smoke_Chimney_01a"          # (894's ChimneySmoke)
 FURNACE = [1.0, 0.36, 0.10]; LAMP = [1.0, 0.62, 0.30]
 
 
@@ -754,6 +765,7 @@ def city():
     P.update({f"Forge31G.{n}": {"mesh": ("G_" if n == "FlatRoof" else "F_") + n, "collision": True} for n in (*W, "FlatRoof", "Parapet", "ParapetCorner")})
     P.update({f"Forge31H.{n}": {"mesh": f"H_{n}", "collision": n in W} for n in (*W, "Roof", "RoofTrim", "RoofEndL", "RoofEndR", "RoofRidge", "GableTop", "GableNeg", "GablePos")})
     for n in ["Stack", "StackTwin", "StovePipe", "BoilerDome", "PipeRun", "WallTank", "BracketLamp", "Vents", "DoorHood", "Hoist", "Ladle", *STREAMS, "GearL", "GearS", "Flywheel", "Yoke", "PistonV", "Hammer", "CraneJib"]: P[f"Forge31.{n}"] = {"mesh": n, "collision": n in ("Stack", "StackTwin", "BoilerDome")}
+    P["Forge31.Plume"] = {"mesh": "Plume", "collision": False, "cull": 60000}
     for n in ["GiantA", "GiantB", "GiantC", "GiantS", "Siding", "Loco", "OreWagon", "PipeBridge", "FootBridge", "TallLamp", "Chimney", "WaterTower", "CraneTower"]: P[f"Forge31.{n}"] = {"mesh": n, "collision": True}
     works = ["workshop", "smithy", "storehouse", "barracks"]; homes = ["home", "store", "healer", "tavern"]
 
@@ -765,7 +777,7 @@ def city():
         return {"piece": "Forge31." + piece if piece != "None" else piece, "at": ue(at), "rot": [0, 0, 0], "scale": scale, "motion": motion, "axis": list(axis), "speed": speed, "amp": amp, "candelas": cd, "color": color, "radius": radius, "fx": fx, "fx_reach": 6000}
     def moving(f): return [part(n, at, m, ax, sp, amp, sc) for n, at, m, ax, sp, amp, sc in FORGES[f]]
     def light(at, cd, radius, color=FURNACE): return part(at=at, cd=cd, radius=radius, color=color)
-    def smoke(at, scale=1.0): return part(at=at, fx=SMOKE, scale=scale)
+    def smoke(at, scale=1.0): return part("Plume", at, scale=scale)
     def one(id_, pieces, where, count, size, apart, parts): return {"id": id_, "pieces": ["Forge31." + p for p in pieces], "where": where, "count": count, "size": size, "apart": apart, "collision": True, "parts": parts}
     D = {"plan": 2, "prefix": "Forge31", "kit": "forge31", "dir": "kits/forge", "pieces": P,
          "facings": [{"kinds": works, "names": ["Forge31F", "Forge31G"]}, {"kinds": homes, "names": ["Forge31H"]}],
@@ -781,14 +793,14 @@ def city():
              dress(homes, ["PipeRun"], "walls", 0.35, fill=0.2, min_storeys=2),
              dress(homes, ["BracketLamp"], "front", 0.4, fill=0.25, z=300)],
          "sets": [
-             one("giant_forge_a", ["GiantA"], "flank", 1, [2100, 1800], 3000, moving("GiantA") + [light((6.6, 0, 3.4), 400, 1800), light((0.6, 0, 7.6), 300, 1500), smoke((-1.2, 0, 27.0), 2.0)]),
-             one("giant_forge_b", ["GiantB"], "flank", 1, [2100, 1800], 3000, moving("GiantB") + [light((7.4, 0, 6.6), 400, 1800), light((8.6, 0, 2.4), 250, 1200), smoke((-8.2, 6.6, 22.5), 2.0)]),
-             one("giant_forge_c", ["GiantC"], "behind", 1, [2100, 1800], 3000, moving("GiantC") + [light((6.8, 0.6, 3.2), 300, 1500), light((7.0, -5.6, 2.6), 350, 1600), smoke((-8.6, 3.0, 28.0), 2.0)]),
+             one("giant_forge_a", ["GiantA"], "flank", 1, [2100, 1800], 3000, moving("GiantA") + [light((6.6, 0, 3.4), 400, 1800), light((0.6, 0, 7.6), 300, 1500), smoke((-1.2, 0, 26.6), 1.3)]),
+             one("giant_forge_b", ["GiantB"], "flank", 1, [2100, 1800], 3000, moving("GiantB") + [light((7.4, 0, 6.6), 400, 1800), light((8.6, 0, 2.4), 250, 1200), smoke((-8.2, 6.6, 22.2), 1.2)]),
+             one("giant_forge_c", ["GiantC"], "behind", 1, [2100, 1800], 3000, moving("GiantC") + [light((6.8, 0.6, 3.2), 300, 1500), light((7.0, -5.6, 2.6), 350, 1600), smoke((-8.6, 3.0, 27.7), 1.2)]),
              one("giant_forge_small", ["GiantS"], "open", 0, [1500, 1200], 3000, moving("GiantS") + [light((5.4, 0, 2.6), 350, 1500)]),
              one("crane", ["CraneTower"], "square", 1, [600, 600], 3000, [part("CraneJib", (0, 0, 11.15), "rock", (0, 0, 1), 0.8, 28)]),
              one("rail_siding", ["Siding"], "main", 1, [600, 2400], 3000, [part("Loco", (0, 4.0, 0)), part("OreWagon", (0, -2.2, 0)), light((1.5, 1.6, 2.2), 160, 700)]),
              one("pipe_bridge", ["PipeBridge", "FootBridge"], "over", 3, [300, 1500], 2400, []),
-             one("chimney", ["Chimney"], "wall", 3, [600, 600], 3600, [smoke((0, 0, 23.7), 1.4)]),
+             one("chimney", ["Chimney"], "wall", 3, [600, 600], 3600, [smoke((0, 0, 23.4), 1.0)]),
              one("water_tower", ["WaterTower"], "open", 2, [600, 600], 4000, []),
              one("tall_lamp", ["TallLamp"], "main", 4, [300, 300], 1800, [light((0, 0, 4.9), 220, 1400, LAMP)])]}
     path = os.path.join(k.ART, "city_forge31.json"); J = json.dumps
@@ -802,4 +814,4 @@ def city():
 
 k.reset()
 if "--city" in sys.argv: city()
-else: works_walls(); home_walls(); home_roof(); dressing(); movers(); giants(); streets()
+else: works_walls(); home_walls(); home_roof(); dressing(); movers(); giants(); streets(); plume()

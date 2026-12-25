@@ -55,6 +55,7 @@
   "Forge31.PistonV": {"mesh": "PistonV", "collision": false},
   "Forge31.Hammer": {"mesh": "Hammer", "collision": false},
   "Forge31.CraneJib": {"mesh": "CraneJib", "collision": false},
+  "Forge31.Plume": {"mesh": "Plume", "collision": false, "cull": 60000},
   "Forge31.GiantA": {"mesh": "GiantA", "collision": true},
   "Forge31.GiantB": {"mesh": "GiantB", "collision": true},
   "Forge31.GiantC": {"mesh": "GiantC", "collision": true},
@@ -92,7 +93,7 @@
     {"piece": "Forge31.PistonV", "at": [330.0, -725.0, 1060.0], "rot": [0, 0, 0], "scale": 1, "motion": "slide", "axis": [0, 0, 1], "speed": -14, "amp": 55, "candelas": 0, "color": [1.0, 0.36, 0.1], "radius": 900, "fx": "", "fx_reach": 6000},
     {"piece": "None", "at": [660.0, 0.0, 340.0], "rot": [0, 0, 0], "scale": 1, "motion": "None", "axis": [1, 0, 0], "speed": 0, "amp": 0, "candelas": 400, "color": [1.0, 0.36, 0.1], "radius": 1800, "fx": "", "fx_reach": 6000},
     {"piece": "None", "at": [60.0, 0.0, 760.0], "rot": [0, 0, 0], "scale": 1, "motion": "None", "axis": [1, 0, 0], "speed": 0, "amp": 0, "candelas": 300, "color": [1.0, 0.36, 0.1], "radius": 1500, "fx": "", "fx_reach": 6000},
-    {"piece": "None", "at": [-120.0, 0.0, 2700.0], "rot": [0, 0, 0], "scale": 2.0, "motion": "None", "axis": [1, 0, 0], "speed": 0, "amp": 0, "candelas": 0, "color": [1.0, 0.36, 0.1], "radius": 900, "fx": "/Game/MERIDIAN/VOL31_14WidowSt/VFX/NS_Smoke_Chimney_01a", "fx_reach": 6000}]},
+    {"piece": "Forge31.Plume", "at": [-120.0, 0.0, 2660.0], "rot": [0, 0, 0], "scale": 1.3, "motion": "None", "axis": [1, 0, 0], "speed": 0, "amp": 0, "candelas": 0, "color": [1.0, 0.36, 0.1], "radius": 900, "fx": "", "fx_reach": 6000}]},
   {"id": "giant_forge_b", "pieces": ["Forge31.GiantB"], "where": "flank", "count": 1, "size": [2100, 1800], "apart": 3000, "collision": true, "parts": [
     {"piece": "Forge31.Ladle", "at": [760.0, 0.0, 460.0], "rot": [0, 0, 0], "scale": 1, "motion": "pour", "axis": [0, 1, 0], "speed": 2.4, "amp": 62, "candelas": 0, "color": [1.0, 0.36, 0.1], "radius": 900, "fx": "", "fx_reach": 6000},
     {"piece": "Forge31.StreamB", "at": [912.8, 0.0, 343.0], "rot": [0, 0, 0], "scale": 1, "motion": "stream", "axis": [0, 0, 1], "speed": 2.4, "amp": 0, "candelas": 0, "color": [1.0, 0.36, 0.1], "radius": 900, "fx": "", "fx_reach": 6000},
@@ -102,7 +103,7 @@
     {"piece": "Forge31.GearS", "at": [635.0, 620.0, 322.0], "rot": [0, 0, 0], "scale": 1, "motion": "spin", "axis": [1, 0, 0], "speed": -48, "amp": 0, "candelas": 0, "color": [1.0, 0.36, 0.1], "radius": 900, "fx": "", "fx_reach": 6000},
     {"piece": "None", "at": [740.0, 0.0, 660.0], "rot": [0, 0, 0], "scale": 1, "motion": "None", "axis": [1, 0, 0], "speed": 0, "amp": 0, "candelas": 400, "color": [1.0, 0.36, 0.1], "radius": 1800, "fx": "", "fx_reach": 6000},
     {"piece": "None", "at": [860.0, 0.0, 240.0], "rot": [0, 0, 0], "scale": 1, "motion": "None", "axis": [1, 0, 0], "speed": 0, "amp": 0, "candelas": 250, "color": [1.0, 0.36, 0.1], "radius": 1200, "fx": "", "fx_reach": 6000},
-    {"piece": "None", "at": [-820.0, -660.0, 2250.0], "rot": [0, 0, 0], "scale": 2.0, "motion": "None", "axis": [1, 0, 0], "speed": 0, "amp": 0, "candelas": 0, "color": [1.0, 0.36, 0.1], "radius": 900, "fx": "/Game/MERIDIAN/VOL31_14WidowSt/VFX/NS_Smoke_Chimney_01a", "fx_reach": 6000}]},
+    {"piece": "Forge31.Plume", "at": [-820.0, -660.0, 2220.0], "rot": [0, 0, 0], "scale": 1.2, "motion": "None", "axis": [1, 0, 0], "speed": 0, "amp": 0, "candelas": 0, "color": [1.0, 0.36, 0.1], "radius": 900, "fx": "", "fx_reach": 6000}]},
   {"id": "giant_forge_c", "pieces": ["Forge31.GiantC"], "where": "behind", "count": 1, "size": [2100, 1800], "apart": 3000, "collision": true, "parts": [
     {"piece": "Forge31.Ladle", "at": [460.0, 560.0, 490.0], "rot": [0, 0, 0], "scale": 1, "motion": "pour", "axis": [0, 1, 0], "speed": 2.4, "amp": 62, "candelas": 0, "color": [1.0, 0.36, 0.1], "radius": 900, "fx": "", "fx_reach": 6000},
     {"piece": "Forge31.StreamC", "at": [612.8, 560.0, 373.0], "rot": [0, 0, 0], "scale": 1, "motion": "stream", "axis": [0, 0, 1], "speed": 2.4, "amp": 0, "candelas": 0, "color": [1.0, 0.36, 0.1], "radius": 900, "fx": "", "fx_reach": 6000},
@@ -113,7 +114,7 @@
     {"piece": "Forge31.GearS", "at": [-130.0, -560.0, 1238.0], "rot": [0, 0, 0], "scale": 1, "motion": "spin", "axis": [1, 0, 0], "speed": -48, "amp": 0, "candelas": 0, "color": [1.0, 0.36, 0.1], "radius": 900, "fx": "", "fx_reach": 6000},
     {"piece": "None", "at": [680.0, -60.0, 320.0], "rot": [0, 0, 0], "scale": 1, "motion": "None", "axis": [1, 0, 0], "speed": 0, "amp": 0, "candelas": 300, "color": [1.0, 0.36, 0.1], "radius": 1500, "fx": "", "fx_reach": 6000},
     {"piece": "None", "at": [700.0, 560.0, 260.0], "rot": [0, 0, 0], "scale": 1, "motion": "None", "axis": [1, 0, 0], "speed": 0, "amp": 0, "candelas": 350, "color": [1.0, 0.36, 0.1], "radius": 1600, "fx": "", "fx_reach": 6000},
-    {"piece": "None", "at": [-860.0, -300.0, 2800.0], "rot": [0, 0, 0], "scale": 2.0, "motion": "None", "axis": [1, 0, 0], "speed": 0, "amp": 0, "candelas": 0, "color": [1.0, 0.36, 0.1], "radius": 900, "fx": "/Game/MERIDIAN/VOL31_14WidowSt/VFX/NS_Smoke_Chimney_01a", "fx_reach": 6000}]},
+    {"piece": "Forge31.Plume", "at": [-860.0, -300.0, 2770.0], "rot": [0, 0, 0], "scale": 1.2, "motion": "None", "axis": [1, 0, 0], "speed": 0, "amp": 0, "candelas": 0, "color": [1.0, 0.36, 0.1], "radius": 900, "fx": "", "fx_reach": 6000}]},
   {"id": "giant_forge_small", "pieces": ["Forge31.GiantS"], "where": "open", "count": 0, "size": [1500, 1200], "apart": 3000, "collision": true, "parts": [
     {"piece": "Forge31.Ladle", "at": [400.0, 0.0, 410.0], "rot": [0, 0, 0], "scale": 0.8, "motion": "pour", "axis": [0, 1, 0], "speed": 2.4, "amp": 62, "candelas": 0, "color": [1.0, 0.36, 0.1], "radius": 900, "fx": "", "fx_reach": 6000},
     {"piece": "Forge31.StreamS", "at": [522.2, 0.0, 316.4], "rot": [0, 0, 0], "scale": 1, "motion": "stream", "axis": [0, 0, 1], "speed": 2.4, "amp": 0, "candelas": 0, "color": [1.0, 0.36, 0.1], "radius": 900, "fx": "", "fx_reach": 6000},
@@ -128,7 +129,7 @@
     {"piece": "None", "at": [150.0, -160.0, 220.0], "rot": [0, 0, 0], "scale": 1, "motion": "None", "axis": [1, 0, 0], "speed": 0, "amp": 0, "candelas": 160, "color": [1.0, 0.36, 0.1], "radius": 700, "fx": "", "fx_reach": 6000}]},
   {"id": "pipe_bridge", "pieces": ["Forge31.PipeBridge", "Forge31.FootBridge"], "where": "over", "count": 3, "size": [300, 1500], "apart": 2400, "collision": true, "parts": []},
   {"id": "chimney", "pieces": ["Forge31.Chimney"], "where": "wall", "count": 3, "size": [600, 600], "apart": 3600, "collision": true, "parts": [
-    {"piece": "None", "at": [0, 0.0, 2370.0], "rot": [0, 0, 0], "scale": 1.4, "motion": "None", "axis": [1, 0, 0], "speed": 0, "amp": 0, "candelas": 0, "color": [1.0, 0.36, 0.1], "radius": 900, "fx": "/Game/MERIDIAN/VOL31_14WidowSt/VFX/NS_Smoke_Chimney_01a", "fx_reach": 6000}]},
+    {"piece": "Forge31.Plume", "at": [0, 0.0, 2340.0], "rot": [0, 0, 0], "scale": 1.0, "motion": "None", "axis": [1, 0, 0], "speed": 0, "amp": 0, "candelas": 0, "color": [1.0, 0.36, 0.1], "radius": 900, "fx": "", "fx_reach": 6000}]},
   {"id": "water_tower", "pieces": ["Forge31.WaterTower"], "where": "open", "count": 2, "size": [600, 600], "apart": 4000, "collision": true, "parts": []},
   {"id": "tall_lamp", "pieces": ["Forge31.TallLamp"], "where": "main", "count": 4, "size": [300, 300], "apart": 1800, "collision": true, "parts": [
     {"piece": "None", "at": [0, 0.0, 490.0], "rot": [0, 0, 0], "scale": 1, "motion": "None", "axis": [1, 0, 0], "speed": 0, "amp": 0, "candelas": 220, "color": [1.0, 0.62, 0.3], "radius": 1400, "fx": "", "fx_reach": 6000}]}]
