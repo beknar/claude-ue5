@@ -88,6 +88,7 @@ def import_kind(kind, R):
     run_task(f, tmp, fbx_options(False, mesh.get_editor_property("skeleton"))); mesh = None; new = {}; bad = []
     for p in eal.list_assets(tmp, recursive=True):
         x = unreal.load_asset(path_of(p)); k = clip_key(x.get_name()) if isinstance(x, unreal.AnimSequence) else None
+        if k is None and isinstance(x, unreal.AnimSequence) and len(R["clips"]) == 1: k = next(iter(R["clips"]))          # (a lone take is named by its file)
         if k in R["clips"]:
             new[k] = path_of(p); L = R["clips"][k]["length_s"]
             if abs(x.get_play_length() - L) > 1.0 / 30.0 + 0.005: bad.append(f"{k} {x.get_play_length():.3f} s for {L:.3f}")
