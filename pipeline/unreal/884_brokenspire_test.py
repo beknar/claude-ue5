@@ -9264,7 +9264,7 @@ def step_windows18():
     step_result("windows18", ok, **res)
 
 
-STEPS.update({"windows18": step_windows18, "pave31": step_pave31})
+STEPS.update({"windows18": step_windows18})
 
 
 def with_windows17(step):
@@ -30579,7 +30579,7 @@ def step_holy31():
     step_result("holy31", not failed, failed=failed, **res)
 
 
-STEPS.update({"city31": step_city31, "holy31": step_holy31})
+STEPS.update({"city31": step_city31, "holy31": step_holy31, "pave31": step_pave31})
 # ================================================================================================ the list of 2026-12-24 (docs/improvements31_plan.md), PR 5: the cities' night
 # ("night time in the cities is too dark. there should be some global lighting available even at midnight only if it doesn't reactivate the
 # sparkles and shimmering that were seen before": RD/RDList31d.cpp, rd.NightLight31)
