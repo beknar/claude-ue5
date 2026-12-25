@@ -29508,7 +29508,7 @@ def burst30(tag_, cam, yaw, pitch=-4.0, roi=(0.04, 0.08, 0.96, 0.9), frames=60, 
     q = r_.split("|")
     if q[0] != "done": return {"fail": r_}
     if keep: R.setdefault("shots", []).extend([f"bs_{TAG}_{tag_}_{x}.png" for x in ("max", "map")])
-    for x in ("first", "median") + (() if keep else ("max", "map")):
+    for x in (() if "keep=1" in str(G.get("arg")) else ("first", "median")) + (() if keep else ("max", "map")):
         try: os.remove(os.path.join(SHOTS, f"bs_{TAG}_{tag_}_{x}.png"))
         except OSError: pass
     return {k: (int(v) if k in ("frames", "w", "h") else float(v)) for k, v in zip(BURST30_KEYS, q[1:])}
@@ -30693,6 +30693,8 @@ def dark_stand31():
 
 CFG31 = (("now", {}), ("dress2", {"rd.DressLights31": 2}), ("dress0", {"rd.DressLights31": 0}), ("nomega", {"r.MegaLights.Allowed": 0}), ("nowalkers", {"rd.Walkers31": 0}),
          ("noscreen", {"r.Lumen.ScreenProbeGather.ScreenTraces": 0}), ("nogi", {"r.Lumen.DiffuseIndirect.Allow": 0}), ("norefl", {"r.Lumen.Reflections.Allow": 0}), ("again", {}))
+CFG31B = (("now", {}), ("haze0", {"rd.CityHaze31": 0}), ("nofog", {"ShowFlag.Fog": 0}), ("notrans", {"ShowFlag.Translucency": 0}), ("nofx", {"ShowFlag.Niagara": 0}), ("noatmo", {"ShowFlag.Atmosphere": 0}),
+          ("inside", {"rd.InteriorHide": 0}), ("nolit", {"ShowFlag.Lighting": 0}), ("raymax4", {"r.Lumen.ScreenProbeGather.MaxRayIntensity": 4}), ("raymax1", {"r.Lumen.ScreenProbeGather.MaxRayIntensity": 1}), ("again", {}))
 
 
 def step_nightlight31():
@@ -30701,7 +30703,7 @@ def step_nightlight31():
     cities=brokenspire+vel+heaven (by how their names begin; all six), part=light+rooms+burst (all), hours=22+0+3 (the burst's), views=3 (the
     burst's a city), up=<n> (rd.Upscaler for the burst, 5: DLSS Ultra Performance, list 30's; else as it is set),
     set=nightmoon31:1.4+nightsky31:1.5 (rd.<name> <value> for the step, put back after it), keep=1 (every burst's pictures kept, not the first view's only),
-    cfg=1 (in place of the night's 0 and 1, each of CFG31's settings once from each view: which of them the sparks go with; nothing judged).
+    cfg=1 (in place of the night's 0 and 1, each of CFG31's settings once from each view: which of them the sparks go with; nothing judged; cfg=2 what is seen through the walls' joints, CFG31B).
     Clear weather, the clock held (rd.TimeSpeed 0), the people, the HUD and the messages hidden. Every reading is taken 0, 1, 0, 1 in turn.
     - light: in each city a stand on open ground as far from its lamps as there is (dark_stand31), seen from 15 m by a camera of the test's
       own under the game's own exposure: she stands there, a person in the dark, with the ground before her. At 0:00 and 2:00 the ground's
@@ -30918,11 +30920,11 @@ def step_nightlight31():
             for vi, v in enumerate(views):
                 put(V(v["cam"].x, v["cam"].y, 0), z=v["cam"].z - 250.0); stop21()
                 if "cfg" in arg:
-                    for nm, cv_ in CFG31:
+                    for nm, cv_ in (CFG31B if arg["cfg"] == ["2"] else CFG31):
                         was = {k_: cvi(k_) for k_ in cv_}
                         for k_, v_ in cv_.items(): cv25(f"{k_} {v_}")
                         yield from rwait(4.0); x = yield from burst30(f"cfg31_{city.split()[0].lower()}_{int(hour):02d}_{vi}_{nm}", v["cam"], v["yaw"], warm=40, keep="keep" in arg)
-                        for k_, v_ in was.items(): cv25(f"{k_} {1 if v_ is None else v_}")
+                        for k_, v_ in was.items(): cv25(f"{k_} {2 if k_.startswith('ShowFlag') else 40 if k_.endswith('MaxRayIntensity') else 1 if v_ is None else v_}")
                         x.update({"hour": hour, "view": vi, "cfg": nm, "was": was}); r.setdefault("cfg", []).append(x)
                     continue
                 # (0 1 1 0: each setting's two readings with the same middle in time)
