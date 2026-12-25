@@ -1,0 +1,962 @@
+{
+ "tag": "w31b",
+ "plan": [
+  "plantlook31",
+  "shell31",
+  "lava31=river+pool"
+ ],
+ "level": "brokenspire",
+ "steps": [
+  {
+   "step": "plantlook31",
+   "ok": true,
+   "biomes": {
+    "volcanoes": {
+     "SM_Branches": {
+      "at": [
+       55393.38,
+       -56821.56
+      ],
+      "h_m": 0.95,
+      "pics": [
+       "wd_w31b_p31look_volcanoes_SM_Branches_0.png",
+       "wd_w31b_p31look_volcanoes_SM_Branches_1.png",
+       "wd_w31b_p31look_volcanoes_SM_Branches_2.png",
+       "wd_w31b_p31look_volcanoes_SM_Branches_3.png"
+      ]
+     },
+     "SM_Deadbush_1": {
+      "at": [
+       55445.13,
+       -56836.77
+      ],
+      "h_m": 0.76,
+      "pics": [
+       "wd_w31b_p31look_volcanoes_SM_Deadbush_1_0.png",
+       "wd_w31b_p31look_volcanoes_SM_Deadbush_1_1.png",
+       "wd_w31b_p31look_volcanoes_SM_Deadbush_1_2.png",
+       "wd_w31b_p31look_volcanoes_SM_Deadbush_1_3.png"
+      ]
+     },
+     "SM_Deadbush_3": {
+      "at": [
+       55438.14,
+       -56817.85
+      ],
+      "h_m": 0.52,
+      "pics": [
+       "wd_w31b_p31look_volcanoes_SM_Deadbush_3_0.png",
+       "wd_w31b_p31look_volcanoes_SM_Deadbush_3_1.png",
+       "wd_w31b_p31look_volcanoes_SM_Deadbush_3_2.png",
+       "wd_w31b_p31look_volcanoes_SM_Deadbush_3_3.png"
+      ]
+     },
+     "SM_Deathbells_1": {
+      "at": [
+       55444.57,
+       -56824.54
+      ],
+      "h_m": 0.4,
+      "pics": [
+       "wd_w31b_p31look_volcanoes_SM_Deathbells_1_0.png",
+       "wd_w31b_p31look_volcanoes_SM_Deathbells_1_1.png",
+       "wd_w31b_p31look_volcanoes_SM_Deathbells_1_2.png",
+       "wd_w31b_p31look_volcanoes_SM_Deathbells_1_3.png"
+      ]
+     },
+     "SM_Grass2": {
+      "at": [
+       55443.22,
+       -56817.38
+      ],
+      "h_m": 1.15,
+      "pics": [
+       "wd_w31b_p31look_volcanoes_SM_Grass2_0.png",
+       "wd_w31b_p31look_volcanoes_SM_Grass2_1.png",
+       "wd_w31b_p31look_volcanoes_SM_Grass2_2.png",
+       "wd_w31b_p31look_volcanoes_SM_Grass2_3.png"
+      ]
+     },
+     "SM_Grass_3": {
+      "at": [
+       55457.52,
+       -56814.18
+      ],
+      "h_m": 0.92,
+      "pics": [
+       "wd_w31b_p31look_volcanoes_SM_Grass_3_0.png",
+       "wd_w31b_p31look_volcanoes_SM_Grass_3_1.png",
+       "wd_w31b_p31look_volcanoes_SM_Grass_3_2.png",
+       "wd_w31b_p31look_volcanoes_SM_Grass_3_3.png"
+      ]
+     }
+    },
+    "volcanic tundra": {
+     "SM_Bearberry_02": {
+      "at": [
+       61337.69,
+       -5815.85
+      ],
+      "h_m": 0.41,
+      "pics": [
+       "wd_w31b_p31look_volcanic_tundra_SM_Bearberry_02_0.png",
+       "wd_w31b_p31look_volcanic_tundra_SM_Bearberry_02_1.png",
+       "wd_w31b_p31look_volcanic_tundra_SM_Bearberry_02_2.png",
+       "wd_w31b_p31look_volcanic_tundra_SM_Bearberry_02_3.png"
+      ]
+     },
+     "SM_Bush_Pine": {
+      "at": [
+       61330.2,
+       -5804.39
+      ],
+      "h_m": 0.62,
+      "pics": [
+       "wd_w31b_p31look_volcanic_tundra_SM_Bush_Pine_0.png",
+       "wd_w31b_p31look_volcanic_tundra_SM_Bush_Pine_1.png",
+       "wd_w31b_p31look_volcanic_tundra_SM_Bush_Pine_2.png",
+       "wd_w31b_p31look_volcanic_tundra_SM_Bush_Pine_3.png"
+      ]
+     },
+     "SM_DeadWeed01": {
+      "at": [
+       61338.88,
+       -5808.32
+      ],
+      "h_m": 0.49,
+      "pics": [
+       "wd_w31b_p31look_volcanic_tundra_SM_DeadWeed01_0.png",
+       "wd_w31b_p31look_volcanic_tundra_SM_DeadWeed01_1.png",
+       "wd_w31b_p31look_volcanic_tundra_SM_DeadWeed01_2.png",
+       "wd_w31b_p31look_volcanic_tundra_SM_DeadWeed01_3.png"
+      ]
+     },
+     "SM_DeadWeed02": {
+      "at": [
+       61352.59,
+       -5805.86
+      ],
+      "h_m": 0.5,
+      "pics": [
+       "wd_w31b_p31look_volcanic_tundra_SM_DeadWeed02_0.png",
+       "wd_w31b_p31look_volcanic_tundra_SM_DeadWeed02_1.png",
+       "wd_w31b_p31look_volcanic_tundra_SM_DeadWeed02_2.png",
+       "wd_w31b_p31look_volcanic_tundra_SM_DeadWeed02_3.png"
+      ]
+     },
+     "SM_Deadbush_2": {
+      "at": [
+       61327.89,
+       -5765.18
+      ],
+      "h_m": 0.91,
+      "pics": [
+       "wd_w31b_p31look_volcanic_tundra_SM_Deadbush_2_0.png",
+       "wd_w31b_p31look_volcanic_tundra_SM_Deadbush_2_1.png",
+       "wd_w31b_p31look_volcanic_tundra_SM_Deadbush_2_2.png",
+       "wd_w31b_p31look_volcanic_tundra_SM_Deadbush_2_3.png"
+      ]
+     },
+     "SM_Grass1": {
+      "at": [
+       61355.28,
+       -5810.27
+      ],
+      "h_m": 0.68,
+      "pics": [
+       "wd_w31b_p31look_volcanic_tundra_SM_Grass1_0.png",
+       "wd_w31b_p31look_volcanic_tundra_SM_Grass1_1.png",
+       "wd_w31b_p31look_volcanic_tundra_SM_Grass1_2.png",
+       "wd_w31b_p31look_volcanic_tundra_SM_Grass1_3.png"
+      ]
+     }
+    },
+    "geothermal caldera": {
+     "SM_Bearberry_02": {
+      "at": [
+       64879.46,
+       -5824.09
+      ],
+      "h_m": 0.61,
+      "pics": [
+       "wd_w31b_p31look_geothermal_caldera_SM_Bearberry_02_0.png",
+       "wd_w31b_p31look_geothermal_caldera_SM_Bearberry_02_1.png",
+       "wd_w31b_p31look_geothermal_caldera_SM_Bearberry_02_2.png",
+       "wd_w31b_p31look_geothermal_caldera_SM_Bearberry_02_3.png"
+      ]
+     },
+     "SM_Bush_Pine": {
+      "at": [
+       64896.62,
+       -5817.09
+      ],
+      "h_m": 0.83,
+      "pics": [
+       "wd_w31b_p31look_geothermal_caldera_SM_Bush_Pine_0.png",
+       "wd_w31b_p31look_geothermal_caldera_SM_Bush_Pine_1.png",
+       "wd_w31b_p31look_geothermal_caldera_SM_Bush_Pine_2.png",
+       "wd_w31b_p31look_geothermal_caldera_SM_Bush_Pine_3.png"
+      ]
+     },
+     "SM_DeadWeed01": {
+      "at": [
+       64900.76,
+       -5803.49
+      ],
+      "h_m": 0.54,
+      "pics": [
+       "wd_w31b_p31look_geothermal_caldera_SM_DeadWeed01_0.png",
+       "wd_w31b_p31look_geothermal_caldera_SM_DeadWeed01_1.png",
+       "wd_w31b_p31look_geothermal_caldera_SM_DeadWeed01_2.png",
+       "wd_w31b_p31look_geothermal_caldera_SM_DeadWeed01_3.png"
+      ]
+     },
+     "SM_DeadWeed02": {
+      "at": [
+       64898.7,
+       -5806.71
+      ],
+      "h_m": 0.49,
+      "pics": [
+       "wd_w31b_p31look_geothermal_caldera_SM_DeadWeed02_0.png",
+       "wd_w31b_p31look_geothermal_caldera_SM_DeadWeed02_1.png",
+       "wd_w31b_p31look_geothermal_caldera_SM_DeadWeed02_2.png",
+       "wd_w31b_p31look_geothermal_caldera_SM_DeadWeed02_3.png"
+      ]
+     },
+     "SM_Deadbush_2": {
+      "at": [
+       64903.5,
+       -5802.73
+      ],
+      "h_m": 0.78,
+      "pics": [
+       "wd_w31b_p31look_geothermal_caldera_SM_Deadbush_2_0.png",
+       "wd_w31b_p31look_geothermal_caldera_SM_Deadbush_2_1.png",
+       "wd_w31b_p31look_geothermal_caldera_SM_Deadbush_2_2.png",
+       "wd_w31b_p31look_geothermal_caldera_SM_Deadbush_2_3.png"
+      ]
+     },
+     "SM_Deadbush_4": {
+      "at": [
+       64905.03,
+       -5822.81
+      ],
+      "h_m": 0.61,
+      "pics": [
+       "wd_w31b_p31look_geothermal_caldera_SM_Deadbush_4_0.png",
+       "wd_w31b_p31look_geothermal_caldera_SM_Deadbush_4_1.png",
+       "wd_w31b_p31look_geothermal_caldera_SM_Deadbush_4_2.png",
+       "wd_w31b_p31look_geothermal_caldera_SM_Deadbush_4_3.png"
+      ]
+     },
+     "SM_Deathbells_2": {
+      "at": [
+       64910.07,
+       -5799.92
+      ],
+      "h_m": 0.47,
+      "pics": [
+       "wd_w31b_p31look_geothermal_caldera_SM_Deathbells_2_0.png",
+       "wd_w31b_p31look_geothermal_caldera_SM_Deathbells_2_1.png",
+       "wd_w31b_p31look_geothermal_caldera_SM_Deathbells_2_2.png",
+       "wd_w31b_p31look_geothermal_caldera_SM_Deathbells_2_3.png"
+      ]
+     },
+     "SM_Grass1": {
+      "at": [
+       64890.47,
+       -5796.08
+      ],
+      "h_m": 0.57,
+      "pics": [
+       "wd_w31b_p31look_geothermal_caldera_SM_Grass1_0.png",
+       "wd_w31b_p31look_geothermal_caldera_SM_Grass1_1.png",
+       "wd_w31b_p31look_geothermal_caldera_SM_Grass1_2.png",
+       "wd_w31b_p31look_geothermal_caldera_SM_Grass1_3.png"
+      ]
+     },
+     "SM_Grass3": {
+      "at": [
+       64894.35,
+       -5820.67
+      ],
+      "h_m": 0.49,
+      "pics": [
+       "wd_w31b_p31look_geothermal_caldera_SM_Grass3_0.png",
+       "wd_w31b_p31look_geothermal_caldera_SM_Grass3_1.png",
+       "wd_w31b_p31look_geothermal_caldera_SM_Grass3_2.png",
+       "wd_w31b_p31look_geothermal_caldera_SM_Grass3_3.png"
+      ]
+     },
+     "SM_Grass_3": {
+      "at": [
+       64884.37,
+       -5805.86
+      ],
+      "h_m": 0.93,
+      "pics": [
+       "wd_w31b_p31look_geothermal_caldera_SM_Grass_3_0.png",
+       "wd_w31b_p31look_geothermal_caldera_SM_Grass_3_1.png",
+       "wd_w31b_p31look_geothermal_caldera_SM_Grass_3_2.png",
+       "wd_w31b_p31look_geothermal_caldera_SM_Grass_3_3.png"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "step": "shell31",
+   "ok": true,
+   "failed": [],
+   "pieces": {
+    "SM_Ind_Min_Cave_S31": [
+     "cave1",
+     "r12_cave#1"
+    ],
+    "SM_StorageSet_S31": [
+     "barn1"
+    ],
+    "SM_Temple_Front_NN_01a_S31": [
+     "r12_templearch#1"
+    ],
+    "SM_Temple_Trim_NN_01a_S31": [
+     "r12_templetrim#1"
+    ],
+    "SM_Rock_Wall_Bend_A_S31": [
+     "s12_rockarch#1"
+    ],
+    "SM_Cliff01_S31": [
+     "s12_overhang#1"
+    ],
+    "SM_COMP_Bridge_Stone_01_S31": [
+     "s12_stonebridge#1"
+    ],
+    "SM_RiverWallSolo_S31": [
+     "s12_riverwall#1"
+    ],
+    "SM_RockRift_A_S31": [
+     "s12_rift#1"
+    ],
+    "SM_RollPaper_S31": [
+     "s12_book#2"
+    ],
+    "SM_N13_EelTrap_S31": [
+     "n13_eeltrap#1"
+    ],
+    "SM_N13_LavaTube_S31": [
+     "n13_lavatube#1"
+    ],
+    "SM_N13_SodHut_S31": [
+     "n13_sodhut#1"
+    ],
+    "SM_N13_IceArch_S31": [
+     "n13_icearch#1"
+    ],
+    "SM_N13_Flume_S31": [
+     "n13_flume#1"
+    ],
+    "SM_Kit_Cart_S31": [
+     "n13_wagon#1"
+    ],
+    "SM_N13_Nest_S31": [
+     "n13_nest#1"
+    ],
+    "SM_Camp_02_S31": [
+     "t18_wartent#2"
+    ],
+    "SM_Camp_04_SM_Camp04_S31": [
+     "t18_wartent#3"
+    ],
+    "SM_CoveredBoxes_Var1_S31": [
+     "t18_coveredbox#1"
+    ],
+    "SM_CoveredBoxes_Var2_S31": [
+     "t18_coveredbox#2"
+    ],
+    "SM_CoveredBoxes_Var3_S31": [
+     "t18_coveredbox#3"
+    ],
+    "SM_RoofSolo_S31": [
+     "t18_roof#1"
+    ],
+    "SM_RoofShort_S31": [
+     "t18_roof#2"
+    ],
+    "SM_ChimneyBottom_S31": [
+     "t18_chimney#1"
+    ]
+   },
+   "pics": {
+    "volcanoes": [
+     "wd_w31b_shell31_volcanoes_0.png",
+     "wd_w31b_shell31_volcanoes_1.png",
+     "wd_w31b_shell31_volcanoes_2.png",
+     "wd_w31b_shell31_volcanoes_3.png",
+     "wd_w31b_shell31_volcanoes_4.png",
+     "wd_w31b_shell31_volcanoes_5.png",
+     "wd_w31b_shell31_volcanoes_6.png",
+     "wd_w31b_shell31_volcanoes_7.png"
+    ],
+    "hills": [
+     "wd_w31b_shell31_hills_0.png",
+     "wd_w31b_shell31_hills_1.png",
+     "wd_w31b_shell31_hills_2.png",
+     "wd_w31b_shell31_hills_3.png",
+     "wd_w31b_shell31_hills_4.png",
+     "wd_w31b_shell31_hills_5.png",
+     "wd_w31b_shell31_hills_6.png",
+     "wd_w31b_shell31_hills_7.png"
+    ]
+   },
+   "old_mesh_left": [],
+   "one_sided_left": []
+  },
+  {
+   "step": "lava31",
+   "ok": false,
+   "kinds": {
+    "river": {
+     "find": [
+      "ok",
+      "river",
+      "0",
+      "26375.06",
+      "-44166.40",
+      "26364.73",
+      "-44191.35",
+      "-1.65",
+      "6.09",
+      "0.04",
+      "51.44"
+     ],
+     "info": {
+      "switch": 1,
+      "state": 1,
+      "material": "MI_L31_Lava",
+      "surfaces": 2,
+      "tris": 10864,
+      "bank_tris": 34286,
+      "rocks": 319,
+      "smokes": 3,
+      "pending": 0,
+      "refused": 0,
+      "job_ms": 6.6,
+      "job_ms_max": 51.7,
+      "flips": 0
+     },
+     "on": {
+      "outline": {
+       "tris": 3963.0,
+       "lines": 8.0,
+       "m": 225.4,
+       "sharpest_deg": 129.7,
+       "turns": 213.0,
+       "over45": 1.0,
+       "x": 26377.5,
+       "y": -44144.0,
+       "lift_min_cm": 2.0,
+       "lift_max_cm": 9.0
+      },
+      "on_it": {
+       "plants": 2240,
+       "plants_on": 0,
+       "pieces": 0,
+       "pieces_on": 0,
+       "decals": 0,
+       "decals_on": 0,
+       "names": ""
+      },
+      "day": "E:\\code\\claude-ue5\\claude_ue5\\Saved\\Screenshots\\WindowsEditor\\wd_w31b_lava31_river_day.png",
+      "day_no_smoke": "E:\\code\\claude-ue5\\claude_ue5\\Saved\\Screenshots\\WindowsEditor\\wd_w31b_lava31_river_day_nosmoke.png",
+      "gpu_ms": 33.847,
+      "fps": 26.3,
+      "repeat": {
+       "best": 0.52,
+       "at_m": 16.36,
+       "var": 1024.3
+      },
+      "glow": {
+       "in": {
+        "n": 373,
+        "luma": 84.6
+       },
+       "first_m": {
+        "n": 274,
+        "luma": 83.6
+       },
+       "1.5-4": {
+        "n": 710,
+        "luma": 30.7
+       },
+       "5-12": {
+        "n": 429,
+        "luma": 20.7
+       }
+      },
+      "night": "E:\\code\\claude-ue5\\claude_ue5\\Saved\\Screenshots\\WindowsEditor\\wd_w31b_lava31_river_night.png"
+     },
+     "off": {
+      "info": {
+       "switch": 0,
+       "state": 0,
+       "material": "MI_L31_Lava",
+       "surfaces": 0,
+       "tris": 0,
+       "bank_tris": 0,
+       "rocks": 0,
+       "smokes": 0,
+       "pending": 0,
+       "refused": 0,
+       "job_ms": 6.6,
+       "job_ms_max": 51.7,
+       "flips": 1
+      },
+      "outline": {
+       "tris": 0.0,
+       "lines": 0.0,
+       "m": 0.0,
+       "sharpest_deg": 0.0,
+       "turns": 0.0,
+       "over45": 0.0,
+       "x": 0.0,
+       "y": 0.0,
+       "lift_min_cm": 0.0,
+       "lift_max_cm": 0.0
+      },
+      "on_it": {
+       "plants": 2450,
+       "plants_on": 23,
+       "pieces": 0,
+       "pieces_on": 0,
+       "decals": 0,
+       "decals_on": 0,
+       "names": "SM_DeadWeed01 x12,SM_Grass_3 x4,SM_Grass3 x5,SM_Deathbells_2 x1,SM_Burntree5 x1"
+      },
+      "ribbons": 2.0,
+      "day": "E:\\code\\claude-ue5\\claude_ue5\\Saved\\Screenshots\\WindowsEditor\\wd_w31b_lava31_river_day_off.png",
+      "gpu_ms": 110.041,
+      "fps": 9.2,
+      "repeat": {
+       "best": 0.793,
+       "at_m": 24.56,
+       "var": 1319.2
+      },
+      "glow": {
+       "in": {
+        "n": 373,
+        "luma": 39.2
+       },
+       "first_m": {
+        "n": 274,
+        "luma": 93.0
+       },
+       "1.5-4": {
+        "n": 710,
+        "luma": 61.6
+       },
+       "5-12": {
+        "n": 429,
+        "luma": 42.5
+       }
+      }
+     },
+     "back": {
+      "switch": 1,
+      "state": 1,
+      "material": "MI_L31_Lava",
+      "surfaces": 2,
+      "tris": 10864,
+      "bank_tris": 34286,
+      "rocks": 319,
+      "smokes": 3,
+      "pending": 0,
+      "refused": 0,
+      "job_ms": 8.1,
+      "job_ms_max": 65.0,
+      "flips": 2
+     },
+     "far": {
+      "day": "E:\\code\\claude-ue5\\claude_ue5\\Saved\\Screenshots\\WindowsEditor\\wd_w31b_lava31_river_far.png",
+      "outline": {
+       "tris": 1386.0,
+       "lines": 4.0,
+       "m": 224.0,
+       "sharpest_deg": 106.3,
+       "turns": 218.0,
+       "over45": 1.0,
+       "x": 26376.9,
+       "y": -44144.9,
+       "lift_min_cm": 2.0,
+       "lift_max_cm": 11.0
+      },
+      "night": "E:\\code\\claude-ue5\\claude_ue5\\Saved\\Screenshots\\WindowsEditor\\wd_w31b_lava31_river_far_night.png"
+     },
+     "command": {
+      "said": "ok|river|26384.0|-44405.2|26402.4|-44423.5|0.35",
+      "edge_m": 6.178,
+      "over_ground_m": 0.85
+     }
+    },
+    "pool": {
+     "find": [
+      "ok",
+      "pool",
+      "2",
+      "27924.33",
+      "-41709.19",
+      "27911.86",
+      "-41704.02",
+      "-7.37",
+      "6.22",
+      "0.03",
+      "50.19"
+     ],
+     "info": {
+      "switch": 1,
+      "state": 1,
+      "material": "MI_L31_Lava",
+      "surfaces": 1,
+      "tris": 1558,
+      "bank_tris": 3357,
+      "rocks": 27,
+      "smokes": 2,
+      "pending": 0,
+      "refused": 0,
+      "job_ms": 7.5,
+      "job_ms_max": 65.0,
+      "flips": 2
+     },
+     "on": {
+      "outline": {
+       "tris": 1558.0,
+       "lines": 2.0,
+       "m": 45.8,
+       "sharpest_deg": 16.6,
+       "turns": 43.0,
+       "over45": 0.0,
+       "x": 27931.6,
+       "y": -41710.7,
+       "lift_min_cm": 2.0,
+       "lift_max_cm": 9.0
+      },
+      "on_it": {
+       "plants": 5244,
+       "plants_on": 0,
+       "pieces": 0,
+       "pieces_on": 0,
+       "decals": 0,
+       "decals_on": 0,
+       "names": ""
+      },
+      "day": "E:\\code\\claude-ue5\\claude_ue5\\Saved\\Screenshots\\WindowsEditor\\wd_w31b_lava31_pool_day.png",
+      "day_no_smoke": "E:\\code\\claude-ue5\\claude_ue5\\Saved\\Screenshots\\WindowsEditor\\wd_w31b_lava31_pool_day_nosmoke.png",
+      "gpu_ms": 74.246,
+      "fps": 32.0,
+      "repeat": {
+       "best": 0.479,
+       "at_m": 14.7,
+       "var": 731.8
+      },
+      "glow": {
+       "in": {
+        "n": 696,
+        "luma": 93.4
+       },
+       "first_m": {
+        "n": 206,
+        "luma": 86.9
+       },
+       "1.5-4": {
+        "n": 437,
+        "luma": 25.5
+       },
+       "5-12": {
+        "n": 620,
+        "luma": 34.3
+       }
+      },
+      "night": "E:\\code\\claude-ue5\\claude_ue5\\Saved\\Screenshots\\WindowsEditor\\wd_w31b_lava31_pool_night.png"
+     },
+     "off": {
+      "info": {
+       "switch": 0,
+       "state": 0,
+       "material": "MI_L31_Lava",
+       "surfaces": 0,
+       "tris": 0,
+       "bank_tris": 0,
+       "rocks": 0,
+       "smokes": 0,
+       "pending": 0,
+       "refused": 0,
+       "job_ms": 7.5,
+       "job_ms_max": 65.0,
+       "flips": 3
+      },
+      "outline": {
+       "tris": 110.0,
+       "lines": 1.0,
+       "m": 64.0,
+       "sharpest_deg": 90.0,
+       "turns": 63.0,
+       "over45": 15.0,
+       "x": 27916.0,
+       "y": -41704.0,
+       "lift_min_cm": 0.0,
+       "lift_max_cm": 0.0
+      },
+      "on_it": {
+       "plants": 5332,
+       "plants_on": 17,
+       "pieces": 0,
+       "pieces_on": 0,
+       "decals": 0,
+       "decals_on": 0,
+       "names": "SM_DeadWeed01 x4,SM_Grass_3 x2,SM_Grass3 x2,SM_Grass_2 x1,SM_flower_02 x1,SM_GrassMeadows1 x5,SM_GrassMeadows3 x2"
+      },
+      "ribbons": 0.0,
+      "day": "E:\\code\\claude-ue5\\claude_ue5\\Saved\\Screenshots\\WindowsEditor\\wd_w31b_lava31_pool_day_off.png",
+      "gpu_ms": 91.709,
+      "fps": 16.5,
+      "repeat": {
+       "best": 0.145,
+       "at_m": 7.23,
+       "var": 175.8
+      },
+      "glow": {
+       "in": {
+        "n": 696,
+        "luma": 158.1
+       },
+       "first_m": {
+        "n": 206,
+        "luma": 121.6
+       },
+       "1.5-4": {
+        "n": 437,
+        "luma": 51.4
+       },
+       "5-12": {
+        "n": 620,
+        "luma": 47.8
+       }
+      }
+     },
+     "back": {
+      "switch": 1,
+      "state": 1,
+      "material": "MI_L31_Lava",
+      "surfaces": 1,
+      "tris": 1558,
+      "bank_tris": 3357,
+      "rocks": 27,
+      "smokes": 2,
+      "pending": 0,
+      "refused": 0,
+      "job_ms": 7.2,
+      "job_ms_max": 65.0,
+      "flips": 4
+     },
+     "far": {
+      "day": "E:\\code\\claude-ue5\\claude_ue5\\Saved\\Screenshots\\WindowsEditor\\wd_w31b_lava31_pool_far.png",
+      "outline": {
+       "tris": 436.0,
+       "lines": 1.0,
+       "m": 45.7,
+       "sharpest_deg": 16.3,
+       "turns": 44.0,
+       "over45": 0.0,
+       "x": 27926.1,
+       "y": -41716.8,
+       "lift_min_cm": 4.0,
+       "lift_max_cm": 11.0
+      },
+      "night": "E:\\code\\claude-ue5\\claude_ue5\\Saved\\Screenshots\\WindowsEditor\\wd_w31b_lava31_pool_far_night.png"
+     },
+     "command": {
+      "said": "ok|pool|27911.9|-41704.0|27924.3|-41709.2|0.55",
+      "edge_m": 6.214,
+      "over_ground_m": 0.85
+     }
+    }
+   },
+   "info0": {
+    "switch": 1,
+    "state": 1,
+    "material": "MI_L31_Lava",
+    "surfaces": 0,
+    "tris": 0,
+    "bank_tris": 0,
+    "rocks": 0,
+    "smokes": 0,
+    "pending": 0,
+    "refused": 0,
+    "job_ms": 5.0,
+    "job_ms_max": 13.4,
+    "flips": 0
+   },
+   "none_named": "no|rd.GoToLava: no kind of lava named 'lake' (river, pool, gully)",
+   "conds": {
+    "no_error": true,
+    "unknown_kind_said": true,
+    "river_found": true,
+    "river_drawn": true,
+    "river_outline": false,
+    "river_on_ground": true,
+    "river_nothing_on_it": true,
+    "river_glow": true,
+    "river_repeat": true,
+    "river_off": true,
+    "river_back": true,
+    "river_far": true,
+    "river_command": true,
+    "pool_found": true,
+    "pool_drawn": true,
+    "pool_outline": true,
+    "pool_on_ground": true,
+    "pool_nothing_on_it": true,
+    "pool_glow": true,
+    "pool_off": true,
+    "pool_off_fault": true,
+    "pool_back": true,
+    "pool_far": true,
+    "pool_command": true
+   },
+   "failed": [
+    "river_outline"
+   ]
+  }
+ ],
+ "windows_hidden": "claude_ue5 - Unreal Editor, Message Log",
+ "square_dyn_res_found": 1,
+ "shots": [
+  "wd_w31b_p31look_volcanoes_SM_Branches_0.png",
+  "wd_w31b_p31look_volcanoes_SM_Branches_1.png",
+  "wd_w31b_p31look_volcanoes_SM_Branches_2.png",
+  "wd_w31b_p31look_volcanoes_SM_Branches_3.png",
+  "wd_w31b_p31look_volcanoes_SM_Deadbush_1_0.png",
+  "wd_w31b_p31look_volcanoes_SM_Deadbush_1_1.png",
+  "wd_w31b_p31look_volcanoes_SM_Deadbush_1_2.png",
+  "wd_w31b_p31look_volcanoes_SM_Deadbush_1_3.png",
+  "wd_w31b_p31look_volcanoes_SM_Deadbush_3_0.png",
+  "wd_w31b_p31look_volcanoes_SM_Deadbush_3_1.png",
+  "wd_w31b_p31look_volcanoes_SM_Deadbush_3_2.png",
+  "wd_w31b_p31look_volcanoes_SM_Deadbush_3_3.png",
+  "wd_w31b_p31look_volcanoes_SM_Deathbells_1_0.png",
+  "wd_w31b_p31look_volcanoes_SM_Deathbells_1_1.png",
+  "wd_w31b_p31look_volcanoes_SM_Deathbells_1_2.png",
+  "wd_w31b_p31look_volcanoes_SM_Deathbells_1_3.png",
+  "wd_w31b_p31look_volcanoes_SM_Grass2_0.png",
+  "wd_w31b_p31look_volcanoes_SM_Grass2_1.png",
+  "wd_w31b_p31look_volcanoes_SM_Grass2_2.png",
+  "wd_w31b_p31look_volcanoes_SM_Grass2_3.png",
+  "wd_w31b_p31look_volcanoes_SM_Grass_3_0.png",
+  "wd_w31b_p31look_volcanoes_SM_Grass_3_1.png",
+  "wd_w31b_p31look_volcanoes_SM_Grass_3_2.png",
+  "wd_w31b_p31look_volcanoes_SM_Grass_3_3.png",
+  "wd_w31b_p31look_volcanic_tundra_SM_Bearberry_02_0.png",
+  "wd_w31b_p31look_volcanic_tundra_SM_Bearberry_02_1.png",
+  "wd_w31b_p31look_volcanic_tundra_SM_Bearberry_02_2.png",
+  "wd_w31b_p31look_volcanic_tundra_SM_Bearberry_02_3.png",
+  "wd_w31b_p31look_volcanic_tundra_SM_Bush_Pine_0.png",
+  "wd_w31b_p31look_volcanic_tundra_SM_Bush_Pine_1.png",
+  "wd_w31b_p31look_volcanic_tundra_SM_Bush_Pine_2.png",
+  "wd_w31b_p31look_volcanic_tundra_SM_Bush_Pine_3.png",
+  "wd_w31b_p31look_volcanic_tundra_SM_DeadWeed01_0.png",
+  "wd_w31b_p31look_volcanic_tundra_SM_DeadWeed01_1.png",
+  "wd_w31b_p31look_volcanic_tundra_SM_DeadWeed01_2.png",
+  "wd_w31b_p31look_volcanic_tundra_SM_DeadWeed01_3.png",
+  "wd_w31b_p31look_volcanic_tundra_SM_DeadWeed02_0.png",
+  "wd_w31b_p31look_volcanic_tundra_SM_DeadWeed02_1.png",
+  "wd_w31b_p31look_volcanic_tundra_SM_DeadWeed02_2.png",
+  "wd_w31b_p31look_volcanic_tundra_SM_DeadWeed02_3.png",
+  "wd_w31b_p31look_volcanic_tundra_SM_Deadbush_2_0.png",
+  "wd_w31b_p31look_volcanic_tundra_SM_Deadbush_2_1.png",
+  "wd_w31b_p31look_volcanic_tundra_SM_Deadbush_2_2.png",
+  "wd_w31b_p31look_volcanic_tundra_SM_Deadbush_2_3.png",
+  "wd_w31b_p31look_volcanic_tundra_SM_Grass1_0.png",
+  "wd_w31b_p31look_volcanic_tundra_SM_Grass1_1.png",
+  "wd_w31b_p31look_volcanic_tundra_SM_Grass1_2.png",
+  "wd_w31b_p31look_volcanic_tundra_SM_Grass1_3.png",
+  "wd_w31b_p31look_geothermal_caldera_SM_Bearberry_02_0.png",
+  "wd_w31b_p31look_geothermal_caldera_SM_Bearberry_02_1.png",
+  "wd_w31b_p31look_geothermal_caldera_SM_Bearberry_02_2.png",
+  "wd_w31b_p31look_geothermal_caldera_SM_Bearberry_02_3.png",
+  "wd_w31b_p31look_geothermal_caldera_SM_Bush_Pine_0.png",
+  "wd_w31b_p31look_geothermal_caldera_SM_Bush_Pine_1.png",
+  "wd_w31b_p31look_geothermal_caldera_SM_Bush_Pine_2.png",
+  "wd_w31b_p31look_geothermal_caldera_SM_Bush_Pine_3.png",
+  "wd_w31b_p31look_geothermal_caldera_SM_DeadWeed01_0.png",
+  "wd_w31b_p31look_geothermal_caldera_SM_DeadWeed01_1.png",
+  "wd_w31b_p31look_geothermal_caldera_SM_DeadWeed01_2.png",
+  "wd_w31b_p31look_geothermal_caldera_SM_DeadWeed01_3.png",
+  "wd_w31b_p31look_geothermal_caldera_SM_DeadWeed02_0.png",
+  "wd_w31b_p31look_geothermal_caldera_SM_DeadWeed02_1.png",
+  "wd_w31b_p31look_geothermal_caldera_SM_DeadWeed02_2.png",
+  "wd_w31b_p31look_geothermal_caldera_SM_DeadWeed02_3.png",
+  "wd_w31b_p31look_geothermal_caldera_SM_Deadbush_2_0.png",
+  "wd_w31b_p31look_geothermal_caldera_SM_Deadbush_2_1.png",
+  "wd_w31b_p31look_geothermal_caldera_SM_Deadbush_2_2.png",
+  "wd_w31b_p31look_geothermal_caldera_SM_Deadbush_2_3.png",
+  "wd_w31b_p31look_geothermal_caldera_SM_Deadbush_4_0.png",
+  "wd_w31b_p31look_geothermal_caldera_SM_Deadbush_4_1.png",
+  "wd_w31b_p31look_geothermal_caldera_SM_Deadbush_4_2.png",
+  "wd_w31b_p31look_geothermal_caldera_SM_Deadbush_4_3.png",
+  "wd_w31b_p31look_geothermal_caldera_SM_Deathbells_2_0.png",
+  "wd_w31b_p31look_geothermal_caldera_SM_Deathbells_2_1.png",
+  "wd_w31b_p31look_geothermal_caldera_SM_Deathbells_2_2.png",
+  "wd_w31b_p31look_geothermal_caldera_SM_Deathbells_2_3.png",
+  "wd_w31b_p31look_geothermal_caldera_SM_Grass1_0.png",
+  "wd_w31b_p31look_geothermal_caldera_SM_Grass1_1.png",
+  "wd_w31b_p31look_geothermal_caldera_SM_Grass1_2.png",
+  "wd_w31b_p31look_geothermal_caldera_SM_Grass1_3.png",
+  "wd_w31b_p31look_geothermal_caldera_SM_Grass3_0.png",
+  "wd_w31b_p31look_geothermal_caldera_SM_Grass3_1.png",
+  "wd_w31b_p31look_geothermal_caldera_SM_Grass3_2.png",
+  "wd_w31b_p31look_geothermal_caldera_SM_Grass3_3.png",
+  "wd_w31b_p31look_geothermal_caldera_SM_Grass_3_0.png",
+  "wd_w31b_p31look_geothermal_caldera_SM_Grass_3_1.png",
+  "wd_w31b_p31look_geothermal_caldera_SM_Grass_3_2.png",
+  "wd_w31b_p31look_geothermal_caldera_SM_Grass_3_3.png",
+  "wd_w31b_shell31_volcanoes_0.png",
+  "wd_w31b_shell31_volcanoes_1.png",
+  "wd_w31b_shell31_volcanoes_2.png",
+  "wd_w31b_shell31_volcanoes_3.png",
+  "wd_w31b_shell31_volcanoes_4.png",
+  "wd_w31b_shell31_volcanoes_5.png",
+  "wd_w31b_shell31_volcanoes_6.png",
+  "wd_w31b_shell31_volcanoes_7.png",
+  "wd_w31b_shell31_hills_0.png",
+  "wd_w31b_shell31_hills_1.png",
+  "wd_w31b_shell31_hills_2.png",
+  "wd_w31b_shell31_hills_3.png",
+  "wd_w31b_shell31_hills_4.png",
+  "wd_w31b_shell31_hills_5.png",
+  "wd_w31b_shell31_hills_6.png",
+  "wd_w31b_shell31_hills_7.png",
+  "wd_w31b_lava31_river_day.png",
+  "wd_w31b_lava31_river_day_nosmoke.png",
+  "wd_w31b_lava31_river_above.png",
+  "wd_w31b_lava31_river_above_night.png",
+  "wd_w31b_lava31_river_night.png",
+  "wd_w31b_lava31_river_day_off.png",
+  "wd_w31b_lava31_river_above_off.png",
+  "wd_w31b_lava31_river_above_night_off.png",
+  "wd_w31b_lava31_river_far.png",
+  "wd_w31b_lava31_river_far_night.png",
+  "wd_w31b_lava31_pool_day.png",
+  "wd_w31b_lava31_pool_day_nosmoke.png",
+  "wd_w31b_lava31_pool_above.png",
+  "wd_w31b_lava31_pool_above_night.png",
+  "wd_w31b_lava31_pool_night.png",
+  "wd_w31b_lava31_pool_day_off.png",
+  "wd_w31b_lava31_pool_above_off.png",
+  "wd_w31b_lava31_pool_above_night_off.png",
+  "wd_w31b_lava31_pool_far.png",
+  "wd_w31b_lava31_pool_far_night.png"
+ ],
+ "error": null,
+ "saves_put_back": 1,
+ "windows_shown_again": 2
+}

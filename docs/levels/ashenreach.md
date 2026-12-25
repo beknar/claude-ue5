@@ -62,3 +62,7 @@ Rebuild: C++ only for the sparks and lights (`RD/RDList23e.cpp`, the hooks in `R
 ## The list of 2026-12-09: the clutter
 
 The user's list of 2026-12-09 (`docs/improvements26.txt`, its plan `docs/improvements26_plan.md`), PRs 7 to 9 in Ashenreach, the same code as every medieval city's ([Brokenspire's](brokenspire.md#the-list-of-2026-12-09-the-thatch-far-walkers-and-the-cities-clutter)). Measured: round the square's twelve stands 49 things by their trades (`884 vendors26`, round z27a); in the streets 1560 things by the buildings, among them 137 heaps of coal (`884 streets26`, y26e); 214 wear decals, every one on a surface, and chimney smoke over 41 lived-in buildings with a hearth (`884 wear26`, y26c).
+
+## The list of 2026-12-24: the beggars nobody could see (PR 2)
+
+`rd.NightGone31` (`RD/RDList31a.cpp`, `RDList16d.cpp`): a beggar who had gone for the night was shown again by the distance rule as she came near, each of its slots still faded to nothing. She walked into someone she could not see, and could speak to them. Whoever has gone for the night (faded out and hidden) stays hidden, whatever the distance and interior rules say, and is whole again in the morning. **Measured** (`884 night31 -Light`, `test_a31a.json`, she 265 m off at dusk, then beside them at 02:00): 2 beggars drawn with every slot faded with the switch at 0, none with it at 1; of 108 people none faded but shown, and both beggars whole at 07:00.

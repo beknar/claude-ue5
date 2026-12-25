@@ -55,3 +55,9 @@ The city is a wilderness town on `brokenspire` with the port plan (`FRDWildTown:
 - **A box at its own height under 1 m is stepped over**: a 45 cm sack boxed at its own 46 cm was climbed: her step and the floor's tolerance took her over it (a27b). Every box reaches at least 1 m over the ground, a lying body's too; the test fails a box under 99 cm.
 - **A hidden box is for her, not for the traces**: the boxes block the Pawn channel only. The ground probes, the decals' surface, F's reach and `884 port`'s ground traces go on Visibility and must not meet them.
 - **Boxes over a layer laid over frames wait for it**: the docks' clutter is laid in slices; the boxes are taken away when it is laid again and made once its records have stood still 1.5 s. A box that would reach a way (a pier's middle, a doorway's way out, a ramp's head, a gangplank's landing) is left out and logged: two bodies on a gangplank's landing stay passable.
+
+## Nothing hanging over the docks (the list of 2026-12-24, PR 2: `RD/RDList31a.cpp`, `884 float31`)
+
+- **A settled pile is only as good as what simulated**: a mesh with complex collision as simple never falls, and the settle wrote it down where it was dropped. Ask each body whether it simulates, carry the others by a box, and name what rests on nothing.
+- **A thing dropped from as high as it is tall spreads**: racks of 4 m dropped one over another fell 8 m and made the pile 4.6 m wide, past the width its rules allow. A tall thing stands; the rest goes at its foot.
+- **Ask the water of a pile's whole circle**, not of its middle.

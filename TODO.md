@@ -65,6 +65,10 @@ Built and compiled, but no test has run it yet:
 - **Not watched in motion** (these five): measured at 48 to 120 samples a second and judged in stills.
 - **Not watched in motion** (B29_Smash2H): measured at 120 samples a second and judged in stills. The left wrist's fastest turn is 14.8 degrees in 1/24 s; its twist stands at 75 degrees through the follow-through (the audit's bound is 80).
 
+## The list of 2026-12-24 ([docs/improvements31.txt](docs/improvements31.txt), its plan [docs/improvements31_plan.md](docs/improvements31_plan.md))
+
+- [ ] **Three bone sculptures of the wilds are still seen through from outside** (PR 2; `shell31.json`'s `left`): too large to copy in the editor beside brokenspire. A reduced copy made in Blender would do.
+
 ## The list of 2026-12-19 ([docs/improvements30.txt](docs/improvements30.txt), its plan [docs/improvements30_plan.md](docs/improvements30_plan.md))
 
 - **The clips' audit cannot tell an arm inside a robe from an arm in the body**: the Mage's and the Summoner's robes and coats are

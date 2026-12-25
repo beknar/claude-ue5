@@ -22229,3 +22229,57 @@ def step_behave29():
 
 
 STEPS["behave29"] = step_behave29
+
+# ================================================================================================ the list of 2026-12-24, PR 2 (983 shell)
+def step_shell31():
+    """the list of 2026-12-24, PR 2: "in the volcanoes biome, some of the points of interest have one side of them with textures and the others
+    side you can see through" (983 scan, shell): every wild piece on the map whose mesh shell31.json names is laid by its two-sided copy, each
+    slot of it drawn from both sides; the shelter design with the cave laid near her (LayTentTest18, at a volcano's edge and in the hills) and
+    pictured from eight sides, 14 m off, looking at its middle: the pictures are what is judged"""
+    g = G["gen"]; res = {"pieces": {}, "pics": {}}; failed = []; quiet(True); w = UES.get_game_world(); hour0 = g.get_town_hour()
+    try:
+        yield from wait_ready(90)
+        fix = json.load(open(os.path.join(unreal.Paths.project_dir(), "SourceArt", "list31", "shell31.json"), encoding="utf-8"))["fix"]
+        def two(m):
+            while isinstance(m, unreal.MaterialInstanceConstant):
+                o = m.get_editor_property("base_property_overrides")
+                if o.get_editor_property("override_two_sided"): return bool(o.get_editor_property("two_sided"))
+                m = m.get_editor_property("parent")
+            return bool(m.get_editor_property("two_sided")) if isinstance(m, unreal.Material) else False
+        names = {p.split("/")[-1] for p in fix}; old = []; one = []
+        for k, m_ in g.get_editor_property("wild_pieces").items():
+            if not m_: continue
+            n = m_.get_name()
+            if n in names: old.append(str(k))
+            if n.endswith("_S31"):
+                ms = [m_.get_material(i) for i in range(len(m_.get_editor_property("static_materials")))]
+                res["pieces"].setdefault(n, []).append(str(k))
+                if not all(two(m) for m in ms if m): one.append(str(k))
+        res["old_mesh_left"] = old[:12]; res["one_sided_left"] = one[:12]
+        designs = [str(d.get_editor_property("name")) for d in g.get_editor_property("tent_designs18")]
+        g.set_town_hour(12.0)
+        for bn in ("volcanoes", "hills"):
+            p = find_biome_point(bn, 160)
+            if not p: res["pics"][bn] = "no such ground found"; failed.append(f"no {bn}"); continue
+            x, y = p[0], p[1]
+            g = G["gen"]; g.wild_drop_all(); g.wild_put_her(x - 20.0, y); yield from wait_chunks(40, 50); yield from rwait(2.0)
+            ret = str(g.lay_tent_test18(designs.index("cave_hide"), x, y, 37.0)); yield from rwait(1.0)
+            if not ret or ret == "None": res["pics"][bn] = "not laid"; failed.append(f"{bn}: not laid"); continue
+            G["pawn"].set_actor_hidden_in_game(True); L = []
+            for k in range(8):
+                a = math.radians(k * 45.0); c = V((x + 14.0 * math.cos(a)) * 100.0, (y + 14.0 * math.sin(a)) * 100.0, 0)
+                put(c, yaw=k * 45.0 + 180.0, z=g.wild_ground_z(c)); G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-4, yaw=k * 45.0 + 180.0)); yield from rwait(1.2)
+                f = yield from shot_wait13(f"shell31_{bn}_{k}", "1280x720"); L.append(os.path.basename(f) if f else None)
+            G["pawn"].set_actor_hidden_in_game(False); g.clear_tent_test18(); res["pics"][bn] = L
+            if not all(L): failed.append(f"{bn}: a picture missing")
+        if not res["pieces"]: failed.append("no two-sided copy laid")
+        if old: failed.append("the old mesh still laid")
+        if one: failed.append("a slot still one-sided")
+    except Exception as e_:
+        import traceback; res["error"] = str(e_) + traceback.format_exc()[-600:]; failed.append("error")
+    finally:
+        g = G["gen"]; g.set_town_hour(hour0); G["pawn"].set_actor_hidden_in_game(False); quiet(False)
+    step_result("shell31", not failed, failed=failed, **res)
+
+
+STEPS["shell31"] = step_shell31
