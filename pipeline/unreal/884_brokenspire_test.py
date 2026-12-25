@@ -1078,6 +1078,11 @@ def step_daynight():
     cc = V(sum(t[0].x for t in T) / 4, sum(t[0].y for t in T) / 4, 0)
     yw = math.degrees(math.atan2(sq.y - cc.y, sq.x - cc.x))
     put(V(cc.x + (sq.x - cc.x) * 0.0, cc.y, 0), yaw=yw, z=d.get("walk") or 661.0)
+    # (on some seeds the middle of the castle is a roofed hall: its three pictures were of a dark room (h31a). Open ground the sky is seen from,
+    # with 15 m clear of it, when the town has any)
+    st_ = yield from dark_stand31()
+    res["stand"] = "open ground" if st_ else "the castle"
+    if st_: yw = st_["yaw"]; put(st_["at"], yaw=yw)
     G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-4, yaw=yw)); yield from wait(0.8)
     h_was = g.get_town_hour()
     s0 = day_state(); t0 = now(); yield from wait(20.0); s1 = day_state(); dt = now() - t0
@@ -4527,7 +4532,7 @@ def heaven16_in():
 def step_heaven16_lamps():
     """the list of 2026-11-22: "the street lights in heaven do not provide light": every street light's lamp lit at night (one each),
     none by day; at midnight the street read from 6 m over it under a lamp and half way between two, with the lamps on and with them
-    off (rd.StreetLamps 0): the light they give is the contrast under / between (the exposure adapts every picture to its own
+    off (rd.StreetLamps 0): the light they give is each spot's gain, the one under a lamp's the greater (the exposure adapts every picture to its own
     brightness: a whole frame's level says nothing); the frame rate there over 6 s with them on and off; pictures"""
     g = G["gen"]; res = {}; quiet(True)
     S = yield from heaven16_in(); h_was = g.get_town_hour()
@@ -4571,8 +4576,10 @@ def step_heaven16_lamps():
         cvar(1); G["pawn"].set_actor_hidden_in_game(False); g.set_town_hour(h_was); quiet(False)
     n = res["midnight"].split("|") if res.get("midnight") else []
     on, off = res.get("luma_on", {}), res.get("luma_off", {})
+    # (each spot against itself without the lamps: half way between two may be the white of a crossing, under one bare asphalt (h31a))
+    res["gain"] = {k: round(on[k] / max(off[k], 1e-3), 2) for k in ("under", "between")} if on.get("under") and on.get("between") and off.get("under") and off.get("between") else None
     ok = (res["poles"] > 0 and res["noon"] and res["noon"][0].split("|")[2] == "0" and n and int(n[1]) == res["poles"] and int(n[2]) == res["poles"]
-          and on.get("contrast") and off.get("contrast") and on["contrast"] >= 1.15 and on["contrast"] >= off["contrast"] + 0.1
+          and res["gain"] and res["gain"]["under"] >= 1.5 and res["gain"]["under"] >= 1.15 * res["gain"]["between"]
           and res.get("fps_on") and res.get("fps_off") and res["fps_on"] >= 0.75 * res["fps_off"])
     step_result("heaven16_lamps", bool(ok), **res)
 
@@ -30461,11 +30468,11 @@ def dark_stand31():
 
 
 def step_nightlight31():
-    """the list of 2026-12-24, PR 5 (rd.NightLight31: rd.NightExposure31, rd.NightAmbient31, rd.NightMoon31, rd.NightSky31; RDList31d.cpp): some
+    """the list of 2026-12-24, PR 5 (rd.NightLight31: rd.NightMoon31, rd.NightExposure31, rd.NightSky31; RDList31d.cpp): some
     light in the cities' streets at night, and no sparkle with it. Args (@, ";" or "/" between, "+" in a list; no comma):
     cities=brokenspire+vel+heaven (by how their names begin; all six), part=light+rooms+burst (all), hours=22+0+3 (the burst's), views=3 (the
     burst's a city), up=<n> (rd.Upscaler for the burst, 5: DLSS Ultra Performance, list 30's; else as it is set),
-    set=nightexposure31:0.65+nightambient31:0.06 (rd.<name> <value> for the step, put back after it).
+    set=nightmoon31:1.4+nightsky31:1.5 (rd.<name> <value> for the step, put back after it).
     Clear weather, the clock held (rd.TimeSpeed 0), the people, the HUD and the messages hidden. Every reading is taken 0, 1, 0, 1 in turn.
     - light: in each city a stand on open ground as far from its lamps as there is (dark_stand31), seen from 15 m by a camera of the test's
       own under the game's own exposure: she stands there, a person in the dark, with the ground before her. At 0:00 and 2:00 the ground's
@@ -30474,15 +30481,15 @@ def step_nightlight31():
       city the town's weight at its middle and 5, 50 and 250 m outside its walls.
     - rooms: in Brokenspire and Heaven (or the first of cities=), Immersive and then Closed Structures, at 0:30 in a home with nobody awake:
       the room dark (rd.LitWhenIn 0) and lit, its open door from inside and from the street, at one exposure (r.EyeAdaptationQuality 0: the
-      engine leaves the exposure's bias out then, so this is the ambient light's and the lights' share) and then under the game's own; the
+      engine leaves the exposure's bias out then, so this is the moon's and the lights' share) and then under the game's own; the
       camera carried in through the door and out: the open sky's weight eased, no jump.
     - burst: the city Immersive; list 30's burst of 60 still frames from its views (a building's door side from 25 and 45 m) at 22:00, 0:00
       and 3:00: the sparks over every pixel and over the dark ones, the dark pixels' noise. An exposure raised raises a noise with it: the
       noise over the dark pixels' brightness is recorded beside it.
     failed: an error or a part not read; with 0 a number other than the old night's; a city's ground or her light under 1.4 or over 2.6 times,
     or all the cities' mean out of 1.6 to 2.2; noon not over 1.8 times midnight's brightness (0-255, as daynight's); the town's weight off its
-    curve; a room brighter with it, or any lever on in it; the weight jumped; a city's sparks or noise at an hour over 1.1 times those with 0
-    beyond the readings' own spread (half the two pairs' differences, the views' mean)"""
+    curve; a room brighter with it, or any lever on in it; the weight jumped; a city's sparks at an hour over 1.1 times those with 0
+    beyond the readings' own spread (half the two pairs' differences, the views' mean), or its dark pixels' noise per grey level over 1.1 times"""
     g = G["gen"]; res = {"failed": []}; quiet(True); T0 = time.time(); failed = res["failed"]
     arg = {}
     for t in [x for x in (G.get("arg") or "").replace("/", ";").split(";") if x]:
@@ -30793,10 +30800,12 @@ def step_nightlight31():
                     m0 = mean([x[k_] for p in P.values() for x in p[0]]); m1 = mean([x[k_] for p in P.values() for x in p[1]])
                     sp = mean([0.5 * (abs(p[0][0][k_] - p[0][1][k_]) + abs(p[1][0][k_] - p[1][1][k_])) for p in P.values()])
                     s_[k_] = {"off": round(m0, 7), "on": round(m1, 7), "ratio": round(m1 / m0, 3) if m0 > 0 else None, "spread": round(sp, 7), "limit": round(1.1 * m0 + sp + N31_FLOOR[k_], 7)}
-                    if m1 > 1.1 * m0 + sp + N31_FLOOR[k_]: failed.append(f"{k_}_{hour:g}h:{city}")
+                    if k_ != "noise_dark" and m1 > 1.1 * m0 + sp + N31_FLOOR[k_]: failed.append(f"{k_}_{hour:g}h:{city}")
                 for k_ in ("luma", "luma_dark", "dark_share", "fps"):
                     s_[k_] = [round(mean([x[k_] for p in P.values() for x in p[w]]), 4) for w in (0, 1)]
                 s_["noise_per_luma"] = [round(mean([x["noise_dark"] / max(x["luma_dark"], 0.5) for p in P.values() for x in p[w]]), 5) for w in (0, 1)]
+                # (a picture brighter by any light flickers by more grey levels: read per grey level of its brightness, as lists 23 and 24 read theirs)
+                if s_["noise_per_luma"][1] > 1.1 * s_["noise_per_luma"][0]: failed.append(f"noise_per_luma_{hour:g}h:{city}")
     step_result("nightlight31", not failed, **res)
 
 
