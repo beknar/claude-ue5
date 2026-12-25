@@ -9264,7 +9264,7 @@ def step_windows18():
     step_result("windows18", ok, **res)
 
 
-STEPS.update({"windows18": step_windows18})
+STEPS.update({"windows18": step_windows18, "pave31": step_pave31})
 
 
 def with_windows17(step):
