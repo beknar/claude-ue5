@@ -51,3 +51,21 @@ The living square (the list of 2026-12-05, [Brokenspire's](brokenspire.md#the-li
 ## The list of 2026-12-09: the clutter
 
 The user's list of 2026-12-09 (`docs/improvements26.txt`, its plan `docs/improvements26_plan.md`), PRs 7 to 9 in Kethrys Spire, the same code as every medieval city's ([Brokenspire's](brokenspire.md#the-list-of-2026-12-09-the-thatch-far-walkers-and-the-cities-clutter)). Measured: round the square's twelve stands 52 things by their trades (`884 vendors26`, round z27a); in the streets 1556 things by the buildings, among them 100 crates of reagents with 90 jars, books and gems on them (`884 streets26`, y26e); 211 wear decals, every one on a surface, and chimney smoke over 49 lived-in buildings with a hearth (`884 wear26`, y26c).
+
+## The list of 2026-12-24: spires, buildings and sky (PR 14)
+
+`984 mage` (`blender_numpy/mage31.py`: 73 pieces, its table `SourceArt/list31/city_mage31.json`), through Vel Morrath's mechanism (`RD/RDCity31.cpp`, `rd.City31`).
+
+- **Towers** round the black tower and in the city: a gothic minster front, a cluster of spires, towers with green copper domes, two slim needles with rings turning round them, a reliquary, obelisks with floating capstones, a fountain with floating stones, an orrery.
+- **Bridges** of dark stone over three streets, 7.7 m over the ground.
+- **Buildings**: the public ones in blue-grey stone with tracery, rune bands, copper caps and sigil banners; the laboratories known by their glass; the homes timber-framed over dark stone with leaded windows in amber.
+- **The sky** over the black tower: a slow circle of light, a beam and wisps, a fifth as bright at noon as at night. The air inside the city is a thin blue (`rd.CityHaze31`), dark flagstones on the streets.
+- **Measured** (`884 mage31 -Light`): 112 buildings faced, 16 set pieces laid, 7.7 m clear under the three bridges, the sky's four parts turning; the city's own steps pass as before (`884 spire`).
+- Run `984 mage` after `906`; then `951 windows`, `957 doors`, `869`.
+
+## The list of 2026-12-24: the creatures of light (PR 15)
+
+`984 creatures` (`blender_numpy/creature31.py`; `RD/RDWalkers31.cpp`, `rd.Walkers31`).
+
+- **Eight creatures of light** go round the main streets: three drifting jellyfish, two stags, two ravens and a small dragon, half seen through, cyan to violet, with a faint light of their own. They pass through everything, are passed through, and cannot be struck or aimed at.
+- **Measured** (`884 creatures31 -Light`): no part of theirs collides and she walked through a stag without its stopping; the stags' hooves hold the ground (90 % slide under 4 cm); none came or went in her sight; far off all eight stand still and are out of the ray tracing; 0.02 ms a frame.

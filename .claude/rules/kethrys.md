@@ -23,3 +23,8 @@ The city is a wilderness town on `brokenspire` with the mage plan (`FRDWildTown:
 ## The tests
 
 - **`888` has `-Light` too** (2026-11-08b, as `884`'s): the editor on `rl_scratch`, play in a 1280 x 720 window of its own, the town opened from play. `world,towns` ran in it (`test_ks9.json`, `test_ks4.json`).
+
+## Spires, buildings and sky (the list of 2026-12-24, PR 14: `984 mage`, `blender_numpy/mage31.py`, `884 mage31`)
+
+- **A stand 12 m before a thing can be inside a house**: two pictures showed an empty sea and a snowy horizon (m31a): she had been put in a home, and the test's camera with her. A small thing's stand is short of the first thing met before it.
+- **Dark stone under a dark sky is a black shape**: the kit's stone was raised from 0.25 to 0.34 of white and the air given a thin blue haze, so the towers stand behind one another.
