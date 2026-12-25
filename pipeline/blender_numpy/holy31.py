@@ -272,15 +272,17 @@ def cathedral():
         #  a flight of five broad steps up to a terrace each side; six columns, a gable with a gold star, drapes)
         for sy in (-1, 1):
             for i in range(5): box((4.6 - i * 0.42, 5.0 - i * 0.36, 0.75), at=((4.6 - i * 0.42) / 2, sy * (2.5 + (5.0 - i * 0.36) / 2), -0.6 + i * 0.15 - 0.0), mat="marble_floor" if i == 4 else WHITE)
-            for y in (3.1, 5.0, 6.4): column(2.45, sy * y, 6.6 if y < 6 else 6.6, 0.36, 0.75)
+            # (a gap she walks through, 1.8 m, between the inner column and the outer pair)
+            for y in (3.0, 5.7, 6.55): column(2.45, sy * y, 6.6 if y < 6 else 6.6, 0.36, 0.75)
             box((0.9, 0.9, 0.3), at=(3.7, sy * 2.0, 0.0), mat=WHITE, bevel=0.03) if False else None
         box((3.3, 14.2, 0.55), at=(1.6, 0, 7.35), mat=WHITE, bevel=0.04); f = box((0.04, 14.1, 0.4), at=(3.27, 0, 7.42), mat="gold_frieze"); uv_strip(f, "gold_frieze", 7.42, 7.82); box((3.6, 14.5, 0.2), at=(1.75, 0, 7.9), mat=WHITE); box((3.66, 14.56, 0.08), at=(1.78, 0, 8.1), mat=GOLD)
         prism([(-7.1, 8.18), (7.1, 8.18), (0, 11.9)], 3.2, at=(1.6, 0, 0), mat=STONE); ring([(-7.2, 8.18), (0, 11.95), (7.2, 8.18)], 0.32, 3.7, at=(1.75, 0, 0), mat=WHITE); ring([(-7.0, 8.2), (0, 11.62), (7.0, 8.2)], 0.12, 0.16, at=(3.24, 0, 0), mat=GOLD)
         import mathutils
         lathe([(0.0, 0.1), (0.85, 0.08), (0.95, 0.0), (0.95, -0.2)], mat=GOLD, seg=32).matrix_world = mathutils.Matrix.Translation((3.25, 0, 9.6)) @ mathutils.Matrix.Rotation(math.pi / 2, 4, "Y")
         finial(12.0, 1.8, 0.2, (1.75, 0))
-        for y in (-4.05, 4.05): card(1.5, 5.2, at=(3.32, y, 7.35), mat="cloth_white", bow=0.3, seg=10, uv=(0, 0, 1.0, 3.4))
-        for y in (-5.7, 5.7): card(1.1, 3.9, at=(3.32, y, 7.35), mat="banner_crimson", bow=0.08)
+        # (their feet 3.4 m over the street: she climbs the steps under them; at 2.15 m they stopped her)
+        for y in (-4.35, 4.35): card(1.5, 3.95, at=(3.32, y, 7.35), mat="cloth_white", bow=0.3, seg=10, uv=(0, 0, 1.0, 2.6))
+        for y in (-6.12, 6.12): card(0.9, 3.2, at=(3.32, y, 7.35), mat="banner_crimson", bow=0.08)
         k.export("C_Porch", KIT, way=5.0)
     if k.want("C_Front"):
         # (the nave's front over its walls: 33 m wide, a gable 9 m high between two shoulders, its face at x 0.25 over the outer stone, gilded, a blind
