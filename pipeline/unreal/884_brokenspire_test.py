@@ -30645,11 +30645,11 @@ def dark_stand31():
 
 
 def step_nightlight31():
-    """the list of 2026-12-24, PR 5 (rd.NightLight31: rd.NightExposure31, rd.NightAmbient31, rd.NightMoon31, rd.NightSky31; RDList31d.cpp): some
+    """the list of 2026-12-24, PR 5 (rd.NightLight31: rd.NightMoon31, rd.NightExposure31, rd.NightSky31; RDList31d.cpp): some
     light in the cities' streets at night, and no sparkle with it. Args (@, ";" or "/" between, "+" in a list; no comma):
     cities=brokenspire+vel+heaven (by how their names begin; all six), part=light+rooms+burst (all), hours=22+0+3 (the burst's), views=3 (the
     burst's a city), up=<n> (rd.Upscaler for the burst, 5: DLSS Ultra Performance, list 30's; else as it is set),
-    set=nightexposure31:0.65+nightambient31:0.06 (rd.<name> <value> for the step, put back after it).
+    set=nightmoon31:1.4+nightsky31:1.5 (rd.<name> <value> for the step, put back after it).
     Clear weather, the clock held (rd.TimeSpeed 0), the people, the HUD and the messages hidden. Every reading is taken 0, 1, 0, 1 in turn.
     - light: in each city a stand on open ground as far from its lamps as there is (dark_stand31), seen from 15 m by a camera of the test's
       own under the game's own exposure: she stands there, a person in the dark, with the ground before her. At 0:00 and 2:00 the ground's
@@ -30658,7 +30658,7 @@ def step_nightlight31():
       city the town's weight at its middle and 5, 50 and 250 m outside its walls.
     - rooms: in Brokenspire and Heaven (or the first of cities=), Immersive and then Closed Structures, at 0:30 in a home with nobody awake:
       the room dark (rd.LitWhenIn 0) and lit, its open door from inside and from the street, at one exposure (r.EyeAdaptationQuality 0: the
-      engine leaves the exposure's bias out then, so this is the ambient light's and the lights' share) and then under the game's own; the
+      engine leaves the exposure's bias out then, so this is the moon's and the lights' share) and then under the game's own; the
       camera carried in through the door and out: the open sky's weight eased, no jump.
     - burst: the city Immersive; list 30's burst of 60 still frames from its views (a building's door side from 25 and 45 m) at 22:00, 0:00
       and 3:00: the sparks over every pixel and over the dark ones, the dark pixels' noise. An exposure raised raises a noise with it: the
@@ -31539,10 +31539,12 @@ def feet_watch31(i, sec):
             for k, f in enumerate(w["feet"]):
                 r = runs.get(k)
                 if f[2] < min(f_[2] for f_ in w["feet"]) + 0.7 and f[2] < lows[-1] + 1.5:
-                    if r is None: runs[k] = {"x": f[0], "y": f[1], "d": 0.0, "n": 1, "state": w["state"]}
-                    else: r["d"] = max(r["d"], math.hypot(f[0] - r["x"], f[1] - r["y"])); r["n"] += 1
+                    if r is None: runs[k] = {"p": [(f[0], f[1])], "state": w["state"]}
+                    else: r["p"].append((f[0], f[1]))
                 elif r is not None:
-                    if r["n"] >= 3: slides.append((round(r["d"], 2), r["state"], w["state"]))
+                    # (its first and last frames left out: at 8 frames a second a foot is met still coming down, or already lifting, within a centimetre of the ground)
+                    q = r["p"][1:-1]
+                    if len(q) >= 2: slides.append((round(max(math.hypot(a[0] - q[0][0], a[1] - q[0][1]) for a in q), 2), r["state"], w["state"]))
                     runs[k] = None
         yield
     slides.sort(key=lambda s: s[0]); lows.sort(); wk = [x[0] for x in slides if x[1] == x[2] == "walk"]

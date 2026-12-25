@@ -562,7 +562,9 @@ void ARDWalkers31::StepOne(FRDWalker31& W, float Dt, float Now)
 	const bool bRest = Now >= W.RestAt && K.RestEvery.X > 0.f && Left > 200.f && (K.Vent || K.Idle);
 	// (it stops where one foot is under it (ToPass): for a rest or its lane's end always, for someone in its way if that is within 45 cm)
 	float Half = 0.f, Pass = ToPass(W, Half);
-	if (Half > 0.f && Pass > 0.f && Pass < 0.6f * FMath::Square(W.SpeedNow) / (4.f * RDW31Accel)) Pass += Half;
+	// (too near to stop at from its full walk: the next one. Not once it slows for this one: at 8 frames a second each step of the slowing had
+	// read as too near, and it walked on past every one (884 k31c, k31e: a vent asked for and never taken))
+	if (Half > 0.f && Pass > 0.f && W.SpeedNow > 0.9f * K.Speed && Pass < 0.6f * FMath::Square(W.SpeedNow) / (4.f * RDW31Accel)) Pass += Half;
 	const bool bEnd = Left < 1.f || (Half > 0.f && Left - Pass < Half);
 	const bool bStop = !Hold.IsEmpty() || bRest || bEnd;
 	const bool bOn = Half > 0.f && bStop && Pass > 0.f && Pass <= Left && (Hold.IsEmpty() || Pass < 45.f);
