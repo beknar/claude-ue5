@@ -1080,7 +1080,14 @@ def step_daynight():
     put(V(cc.x + (sq.x - cc.x) * 0.0, cc.y, 0), yaw=yw, z=d.get("walk") or 661.0)
     # (on some seeds the middle of the castle is a roofed hall: its three pictures were of a dark room (h31a). Open ground the sky is seen from,
     # with 15 m clear of it, when the town has any)
-    st_ = yield from dark_stand31()
+    # (after a step in another city the town is laid again round her: its section went while the stand was chosen (h31b); chosen anew then)
+    st_ = None; res["stand_tries"] = 0
+    while res["stand_tries"] < 4:
+        res["stand_tries"] += 1
+        try: st_ = yield from dark_stand31(); break
+        except Exception as e:
+            if "null" not in str(e).lower() or res["stand_tries"] >= 4: raise
+            yield from rwait(6.0); refresh(); g = G["gen"]
     res["stand"] = "open ground" if st_ else "the castle"
     if st_: yw = st_["yaw"]; put(st_["at"], yaw=yw)
     G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-4, yaw=yw)); yield from wait(0.8)
