@@ -48,6 +48,11 @@ namespace
 	TAutoConsoleVariable<float> CVarRDL31dEase(TEXT("rd.NightEase31"), 0.8f,
 		TEXT("rd.NightLight31: the seconds its light takes to go as the camera comes under a roof, and to come back"));
 
+	TAutoConsoleVariable<float> CVarRDL31dRays(TEXT("rd.NightRays31"), 1.f,
+		TEXT("rd.NightLight31: the most one of Lumen's gather rays brings (r.Lumen.ScreenProbeGather.MaxRayIntensity) in a city's open streets at night: 1; 0 the engine's own always. A lit window hit by one ray in many blinked on the dark wall beside it (n32a, Vel Morrath: 0.0081 to 0.0090 of the dark pixels, 0.0005 with it, the picture as bright)"));
+	bool bRDL31dRays = false;          // (set by us, over RDL31dRaysWas)
+	float RDL31dRaysWas = 0.f;
+
 	/** the view moved farther than this in one frame (cm): a cut, not a walk */
 	constexpr double RDL31dCutCm = 3000.0;
 	float RDL31dSmooth(float A, float B, float X) { const float T = FMath::Clamp((X - A) / FMath::Max(B - A, 1.e-3f), 0.f, 1.f); return T * T * (3.f - 2.f * T); }
@@ -96,8 +101,22 @@ void ARDDungeonGenerator::ApplyNightPost31()
 	Pp.AutoExposureBias = DayBias + NightExposureBias * FMath::Lerp(1.f, FMath::Clamp(CVarRDL31dExposure.GetValueOnGameThread(), -2.f, 2.f), W) * Night;
 }
 
+void ARDDungeonGenerator::TickNightRays31(bool bOff)
+{
+	const float Cap = CVarRDL31dRays.GetValueOnGameThread();
+	const bool bOn = !bOff && Cap > 0.f && NightWeight31() * (1.f - DayLight) > 0.5f;
+	if (bOn == bRDL31dRays) return;
+	IConsoleVariable* V = IConsoleManager::Get().FindConsoleVariable(TEXT("r.Lumen.ScreenProbeGather.MaxRayIntensity"));
+	if (!V) return;
+	if (bOn) RDL31dRaysWas = V->GetFloat();
+	V->Set(bOn ? FMath::Min(Cap, RDL31dRaysWas) : RDL31dRaysWas, ECVF_SetByCode);
+	bRDL31dRays = bOn;
+	UE_LOG(LogRDList31d, Log, TEXT("RDNIGHT31 rays %s: %.2f"), bOn ? TEXT("capped") : TEXT("given back"), V->GetFloat());
+}
+
 void ARDDungeonGenerator::TickNight31(float Dt)
 {
+	TickNightRays31();
 	// (by day nothing weighs anything; the first frame of the evening takes its weights at once, while the night weighs next to nothing)
 	if (!DaySun || !bTown || bTower24 || DayLight >= 1.f) return;
 	const APlayerController* PC = UGameplayStatics::GetPlayerController(this, 0);

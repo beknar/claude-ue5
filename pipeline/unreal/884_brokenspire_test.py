@@ -30695,6 +30695,7 @@ CFG31 = (("now", {}), ("dress2", {"rd.DressLights31": 2}), ("dress0", {"rd.Dress
          ("noscreen", {"r.Lumen.ScreenProbeGather.ScreenTraces": 0}), ("nogi", {"r.Lumen.DiffuseIndirect.Allow": 0}), ("norefl", {"r.Lumen.Reflections.Allow": 0}), ("again", {}))
 CFG31B = (("now", {}), ("haze0", {"rd.CityHaze31": 0}), ("nofog", {"ShowFlag.Fog": 0}), ("notrans", {"ShowFlag.Translucency": 0}), ("nofx", {"ShowFlag.Niagara": 0}), ("noatmo", {"ShowFlag.Atmosphere": 0}),
           ("inside", {"rd.InteriorHide": 0}), ("nolit", {"ShowFlag.Lighting": 0}), ("raymax4", {"r.Lumen.ScreenProbeGather.MaxRayIntensity": 4}), ("raymax1", {"r.Lumen.ScreenProbeGather.MaxRayIntensity": 1}), ("again", {}))
+CFG31C = (("now", {}), ("rays0", {"rd.NightRays31": 0}), ("haze1", {"rd.CityHazeNight31": 1}), ("dress2", {"rd.DressLights31": 2}), ("haze0", {"rd.CityHaze31": 0}), ("nowalkers", {"rd.Walkers31": 0}), ("again", {}))
 
 
 def step_nightlight31():
@@ -30920,11 +30921,11 @@ def step_nightlight31():
             for vi, v in enumerate(views):
                 put(V(v["cam"].x, v["cam"].y, 0), z=v["cam"].z - 250.0); stop21()
                 if "cfg" in arg:
-                    for nm, cv_ in (CFG31B if arg["cfg"] == ["2"] else CFG31):
+                    for nm, cv_ in (CFG31B if arg["cfg"] == ["2"] else CFG31C if arg["cfg"] == ["3"] else CFG31):
                         was = {k_: cvi(k_) for k_ in cv_}
                         for k_, v_ in cv_.items(): cv25(f"{k_} {v_}")
                         yield from rwait(4.0); x = yield from burst30(f"cfg31_{city.split()[0].lower()}_{int(hour):02d}_{vi}_{nm}", v["cam"], v["yaw"], warm=40, keep="keep" in arg)
-                        for k_, v_ in was.items(): cv25(f"{k_} {2 if k_.startswith('ShowFlag') else 40 if k_.endswith('MaxRayIntensity') else 1 if v_ is None else v_}")
+                        for k_, v_ in was.items(): cv25(f"{k_} {0.15 if k_ == 'rd.CityHazeNight31' else 2 if k_.startswith('ShowFlag') else 40 if k_.endswith('MaxRayIntensity') else 1 if v_ is None else v_}")
                         x.update({"hour": hour, "view": vi, "cfg": nm, "was": was}); r.setdefault("cfg", []).append(x)
                     continue
                 # (0 1 1 0: each setting's two readings with the same middle in time)

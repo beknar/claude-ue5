@@ -1050,6 +1050,7 @@ void ARDDungeonGenerator::EndPlay(const EEndPlayReason::Type Reason)
 		if (IConsoleVariable* V = IConsoleManager::Get().FindConsoleVariable(TEXT("r.VolumetricRenderTarget.Mode"))) { V->Set(VrtModeWas, ECVF_SetByCode); VrtModeWas = -1; }
 	EndPlay25i();          // (the list of 2026-12-07: rd.Blink25's render switches put back)
 	EndPlayPcg28();        // (the list of 2026-12-14's PR 15: the PCG graphs' jobs let go)
+	TickNightRays31(true); // (the list of 2026-12-24, PR 16: Lumen's cap on a ray given back)
 	EndPlayDusk29();       // (the list of 2026-12-17, PR 9: the low sun's shadow variable and the clutter's shadow behaviour put back: RDList29h.cpp)
 	Super::EndPlay(Reason);
 }
