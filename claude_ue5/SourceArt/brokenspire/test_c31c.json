@@ -1,0 +1,282 @@
+{
+ "tag": "c31c",
+ "plan": [
+  "holy31",
+  "holy31b"
+ ],
+ "level": "brokenspire",
+ "steps": [
+  {
+   "step": "holy31",
+   "ok": true,
+   "failed": [],
+   "fronts": [
+    {
+     "kind": "temple",
+     "bld": "0",
+     "hour": 15.0,
+     "pic": "bs_c31c_holy31_temple_0_15.png",
+     "gold_pct": 1.92,
+     "wall": [
+      102,
+      112,
+      112
+     ],
+     "luma": 109.3,
+     "spread": 10,
+     "luma_by_hour": {
+      "8": 54.1,
+      "11": 54.8,
+      "15": 109.3
+     }
+    },
+    {
+     "kind": "healer",
+     "bld": "4",
+     "hour": 15.0,
+     "pic": "bs_c31c_holy31_healer_4_15.png",
+     "gold_pct": 2.7,
+     "wall": [
+      63,
+      54,
+      54
+     ],
+     "luma": 56.4,
+     "spread": 9,
+     "luma_by_hour": {
+      "8": 48.1,
+      "11": 53.5,
+      "15": 56.4
+     }
+    },
+    {
+     "kind": "chapel",
+     "bld": "9",
+     "hour": 8.0,
+     "pic": "bs_c31c_holy31_chapel_9_08.png",
+     "gold_pct": 2.28,
+     "wall": [
+      161,
+      164,
+      161
+     ],
+     "luma": 163.0,
+     "spread": 3,
+     "luma_by_hour": {
+      "8": 163.0,
+      "11": 90.0,
+      "15": 79.7
+     }
+    },
+    {
+     "kind": "monastery",
+     "bld": "10",
+     "hour": 8.0,
+     "pic": "bs_c31c_holy31_monastery_10_08.png",
+     "gold_pct": 2.1,
+     "wall": [
+      147,
+      159,
+      157
+     ],
+     "luma": 155.0,
+     "spread": 12,
+     "luma_by_hour": {
+      "8": 155.0,
+      "11": 95.2,
+      "15": 82.3
+     }
+    },
+    {
+     "kind": "chapel",
+     "bld": "11",
+     "hour": 8.0,
+     "pic": "bs_c31c_holy31_chapel_11_08.png",
+     "gold_pct": 1.66,
+     "wall": [
+      66,
+      83,
+      97
+     ],
+     "luma": 79.7,
+     "spread": 31,
+     "luma_by_hour": {
+      "8": 79.7,
+      "11": 77.4,
+      "15": 79.0
+     }
+    },
+    {
+     "kind": "chapel",
+     "bld": "12",
+     "hour": 15.0,
+     "pic": "bs_c31c_holy31_chapel_12_15.png",
+     "gold_pct": 1.78,
+     "wall": [
+      135,
+      150,
+      153
+     ],
+     "luma": 145.7,
+     "spread": 18,
+     "luma_by_hour": {
+      "8": 71.5,
+      "11": 69.5,
+      "15": 145.7
+     }
+    }
+   ],
+   "bright": "3 of 6",
+   "home": "E:\\code\\claude-ue5\\claude_ue5\\Saved\\Screenshots\\WindowsEditor\\bs_c31c_holy31_home.png"
+  },
+  {
+   "step": "holy31b",
+   "ok": false,
+   "failed": [
+    "flight not climbed",
+    "flight2 not climbed",
+    "a person not on the step"
+   ],
+   "porch": [
+    2749250.0,
+    3752818.0,
+    0.0,
+    90.0
+   ],
+   "pieces": {
+    "SM_DomeLarge": 3,
+    "SM_C_WindowOut": 128,
+    "SM_C_WallOut": 227,
+    "SM_C_Porch": 1,
+    "SM_C_Rose": 1,
+    "SM_C_Front": 1,
+    "SM_C_Spire": 2,
+    "SM_C_Drape": 2
+   },
+   "walks": {
+    "flight": {
+     "near_cm": 231,
+     "rise_cm": 53.7
+    },
+    "flight2": {
+     "near_cm": 232,
+     "rise_cm": 54.1
+    },
+    "middle": {
+     "near_cm": 48,
+     "rise_cm": -0.0
+    }
+   },
+   "people_on_porch": [
+    {
+     "who": "a templar sentry",
+     "u": 62,
+     "v": 300,
+     "step": 75.0,
+     "feet": 77.0
+    },
+    {
+     "who": "a templar sentry",
+     "u": 62,
+     "v": -300,
+     "step": 75.0,
+     "feet": 77.0
+    },
+    {
+     "who": "Archbishop Severin Aurel",
+     "u": 415,
+     "v": 504,
+     "step": 30.0,
+     "feet": 32.0
+    },
+    {
+     "who": "a templar",
+     "u": 212,
+     "v": 650,
+     "step": 45.0,
+     "feet": 47.0
+    },
+    {
+     "who": "a templar",
+     "u": 212,
+     "v": -650,
+     "step": 45.0,
+     "feet": 47.0
+    },
+    {
+     "who": "a beggar",
+     "u": 32,
+     "v": 600,
+     "step": 160.0,
+     "feet": 77.0
+    },
+    {
+     "who": "Brother Aldous",
+     "u": 27,
+     "v": 34,
+     "step": -0.0,
+     "feet": 2.0
+    },
+    {
+     "who": "a beggar",
+     "u": 32,
+     "v": 600,
+     "step": 160.0,
+     "feet": 77.0
+    },
+    {
+     "who": "a beggar",
+     "u": 32,
+     "v": -600,
+     "step": 75.0,
+     "feet": 77.0
+    },
+    {
+     "who": "a beggar",
+     "u": 332,
+     "v": 300,
+     "step": 60.0,
+     "feet": 62.0
+    }
+   ],
+   "ground": "M_T31_Ground_holy31_M_IV_Ground26",
+   "pics": [
+    "E:\\code\\claude-ue5\\claude_ue5\\Saved\\Screenshots\\WindowsEditor\\bs_c31c_holy31b_plaza.png",
+    "E:\\code\\claude-ue5\\claude_ue5\\Saved\\Screenshots\\WindowsEditor\\bs_c31c_holy31b_porch.png",
+    "E:\\code\\claude-ue5\\claude_ue5\\Saved\\Screenshots\\WindowsEditor\\bs_c31c_holy31b_above.png",
+    "E:\\code\\claude-ue5\\claude_ue5\\Saved\\Screenshots\\WindowsEditor\\bs_c31c_holy31b_paving.png"
+   ],
+   "paving_luma": 161.7
+  }
+ ],
+ "windows_hidden": "claude_ue5 - Unreal Editor, Message Log",
+ "square_dyn_res_found": 1,
+ "shots": [
+  "bs_c31c_holy31_temple_0_08.png",
+  "bs_c31c_holy31_temple_0_11.png",
+  "bs_c31c_holy31_temple_0_15.png",
+  "bs_c31c_holy31_healer_4_08.png",
+  "bs_c31c_holy31_healer_4_11.png",
+  "bs_c31c_holy31_healer_4_15.png",
+  "bs_c31c_holy31_chapel_9_08.png",
+  "bs_c31c_holy31_chapel_9_11.png",
+  "bs_c31c_holy31_chapel_9_15.png",
+  "bs_c31c_holy31_monastery_10_08.png",
+  "bs_c31c_holy31_monastery_10_11.png",
+  "bs_c31c_holy31_monastery_10_15.png",
+  "bs_c31c_holy31_chapel_11_08.png",
+  "bs_c31c_holy31_chapel_11_11.png",
+  "bs_c31c_holy31_chapel_11_15.png",
+  "bs_c31c_holy31_chapel_12_08.png",
+  "bs_c31c_holy31_chapel_12_11.png",
+  "bs_c31c_holy31_chapel_12_15.png",
+  "bs_c31c_holy31_home.png",
+  "bs_c31c_holy31b_plaza.png",
+  "bs_c31c_holy31b_porch.png",
+  "bs_c31c_holy31b_above.png",
+  "bs_c31c_holy31b_paving.png"
+ ],
+ "error": null,
+ "saves_put_back": 1,
+ "windows_shown_again": 2
+}

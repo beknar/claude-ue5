@@ -86,3 +86,19 @@ The user's list of 2026-12-17 (`docs/improvements29.txt`, its plan `docs/improve
 - **NOT SHOWN here**: preset M's gain in Vel Morrath is a fifth to a half in some rounds and nothing in another. DLSS Performance (0.0010 of the dark pixel-frames against Ultra Performance's 0.0033, s30i) and TSR at the same 33 % (0.0019) sparkle less than either preset; the game's upscaler is the player's choice and was not changed.
 - **The step went on in Brokenspire twice before** (s30n, s30o): the Brokenspire step's cleanup puts the upscaler back, which builds the town again by a save and a load, and the trip to Vel Morrath was made while that load was under way. The trip waits for the town to settle now, and the survey fails out of its city (its record's `town_state`).
 
+## The list of 2026-12-24: the city dressed, its temples in white marble and gold (PR 6)
+
+`984 holy` (`blender_numpy/holy31.py`, `kit31.py`, `textures31.json`'s pictures painted in InvokeAI and compared with the user's in the three.js page first), `RD/RDCity31.cpp`.
+
+- **One mechanism for four cities, by data** (`SourceArt/list31/city_holy31.json` into the generator's `CityFacing31`, `CityDress31`, `CitySets31`, `CityGround31`): **facings** (a building's outer pieces exchanged by name; its style and every draw stay), **dress** (domes, finials, portals, banners and drapes on measured walls and roofs, never over a door or window) and **set pieces** (bell towers, a rotunda, a street arch, banner poles), placed after the plan from a stream of their own on free ground, clear of roads, doors' ways and posts.
+- **The temples, chapels, healer's house and monastery** have walls of white marble with gilded cornices and capitals, a gilded portal and crimson domes ribbed in gold; the homes a plainer cream stone.
+- `rd.City31` is a mask of the towns (0 the cities before); a town already standing is built again by a save and a load.
+- **Measured** (`884 city31@vel`, `holy31`): no home, resident, post or container moved with the dressing on and off (101 buildings, 155 posts, 468 containers compared); 99 buildings faced, 26 set pieces and 77 pieces of dress laid, every way out still reached. Six gilded fronts read at 8:00, 11:00 and 15:00, each at its best hour: 109 to 163 of 255 on four of them, 56 and 80 on the other two; gold on 1.7 to 2.7 % of each picture. In one session the square ran at 22.8 frames a second before and 24.6 after (the editor's own window: no gain is claimed, only that none was lost).
+- Run `984 holy` after `892`; after any city's kit `951 windows` and `957 doors`, then `869`.
+
+## The list of 2026-12-24: the cathedral (PR 7)
+
+- **The cathedral** in the same marble and gold: its outer walls with gilded windows, a gabled front with a rose window, two white spires with gold stars, crimson domes, a balustraded roof (`RDHoly.cpp`, `RDCity31.cpp`'s `CathedralTop31`).
+- **Its porch**: a flight of five broad steps up to a terrace on each side, columns and a gable with a gold star over them, and a way 5 m wide through the middle at the street's height: the cathedral's floor and the catacombs' way stay where they were. Whoever is posted there stands on the steps (`PorchLift31`).
+- **The square and the processional way** are paved in pale marble (`CityGround31`), the clutter's mud drawn on it as on the old ground.
+- **Measured** (`884 holy31b -Light`): she climbs the flight on either side (75 cm up) and walks the middle way at the street's height; the sentries, the templars and the Archbishop posted on the porch stand on its steps, 2 cm over the stone; the square's paving reads 155 of 255. The catacombs' stairs and floors are as before (`884 descend`).

@@ -1,0 +1,409 @@
+{
+ "tag": "c31d",
+ "plan": [
+  "holy",
+  "descend"
+ ],
+ "level": "brokenspire",
+ "steps": [
+  {
+   "step": "holy",
+   "ok": true,
+   "site_km": [
+    27.5,
+    37.5
+   ],
+   "north_east": true,
+   "fps_brokenspire_square": 2.7,
+   "state": [
+    "3",
+    "Vel Morrath",
+    "0",
+    "1",
+    "0",
+    "16.6",
+    "1",
+    "1",
+    "1",
+    "2750000",
+    "3750000",
+    "0"
+   ],
+   "plan": 1,
+   "kinds": {
+    "temple": 1,
+    "tavern": 1,
+    "smithy": 1,
+    "store": 3,
+    "healer": 1,
+    "storehouse": 1,
+    "barracks": 1,
+    "chapel": 3,
+    "monastery": 1,
+    "home": 87,
+    "cathedral": 1
+   },
+   "homes": {
+    "all": 87,
+    "burned": 1,
+    "boarded": 11
+   },
+   "cathedral": {
+    "label": "The Cathedral of Vel Morrath",
+    "rooms": 7,
+    "from_middle_m": 15
+   },
+   "plaza_to_cathedral_m": 76,
+   "spots": {
+    "circle": 1,
+    "mill": 1,
+    "tower": 20,
+    "gate": 1,
+    "fountain": 1,
+    "shrine": 4,
+    "statue": 4,
+    "board": 1,
+    "stall": 12,
+    "lamp": 4,
+    "grave": 30,
+    "graveyard": 1,
+    "stable": 1,
+    "tent": 3,
+    "still": 1,
+    "altar": 1,
+    "bar": 1,
+    "smith": 1,
+    "counter": 3,
+    "basin": 1,
+    "stash": 1
+   },
+   "inside": {
+    "temple": {
+     "n": 1,
+     "with_rooms": 1,
+     "with_door": 1,
+     "containers": 0
+    },
+    "tavern": {
+     "n": 1,
+     "with_rooms": 1,
+     "with_door": 1,
+     "containers": 6
+    },
+    "smithy": {
+     "n": 1,
+     "with_rooms": 1,
+     "with_door": 1,
+     "containers": 3
+    },
+    "store": {
+     "n": 3,
+     "with_rooms": 3,
+     "with_door": 3,
+     "containers": 49
+    },
+    "healer": {
+     "n": 1,
+     "with_rooms": 1,
+     "with_door": 1,
+     "containers": 7
+    },
+    "storehouse": {
+     "n": 1,
+     "with_rooms": 1,
+     "with_door": 1,
+     "containers": 14
+    },
+    "barracks": {
+     "n": 1,
+     "with_rooms": 1,
+     "with_door": 1,
+     "containers": 19
+    },
+    "chapel": {
+     "n": 3,
+     "with_rooms": 3,
+     "with_door": 3,
+     "containers": 0
+    },
+    "monastery": {
+     "n": 1,
+     "with_rooms": 1,
+     "with_door": 1,
+     "containers": 15
+    },
+    "home": {
+     "n": 86,
+     "with_rooms": 86,
+     "with_door": 86,
+     "containers": 302
+    },
+    "cathedral": {
+     "n": 1,
+     "with_rooms": 1,
+     "with_door": 1,
+     "containers": 53
+    }
+   },
+   "containers": 468,
+   "doors": 134,
+   "roles": {
+    "Preacher": 3,
+    "Idiot": 1,
+    "Mourner": 1,
+    "Guard": 4,
+    "Captain": 1,
+    "Militia": 4,
+    "Pilgrim": 10,
+    "Elder": 1,
+    "Templar": 2,
+    "Beggar": 6,
+    "Priest": 1,
+    "Innkeeper": 1,
+    "Drunk": 1,
+    "Scholar": 1,
+    "Smith": 1,
+    "Trader": 15,
+    "Healer": 1,
+    "Keeper": 1,
+    "Soldier": 3,
+    "Monk": 5,
+    "Townsfolk": 81,
+    "Child": 23,
+    "Washerwoman": 2,
+    "WaterCarrier": 1,
+    "Butcher": 1,
+    "BakerBoy": 1,
+    "Apprentice": 2,
+    "Scribe": 1,
+    "Fishmonger": 1
+   },
+   "titles": [
+    "Agnes Pell",
+    "Ansel the Chandler",
+    "Archbishop Severin Aurel",
+    "Archivist Mott",
+    "Benedek Rowe",
+    "Brother Callum",
+    "Commander Ysolde Vane",
+    "Edwin Quill",
+    "Father Ignace",
+    "Garrick Tull",
+    "Hilde Marrow",
+    "Magister Hollis",
+    "Matron Gilda",
+    "Mother Ilsabet",
+    "Mother Wenna",
+    "Osric Vane",
+    "Prudence Ashby",
+    "Sister Aveline",
+    "Sister Brenna",
+    "Tobin Fask",
+    "Wardkeeper Holt"
+   ],
+   "archbishop": {
+    "found": true,
+    "said": "talk",
+    "panel": [
+     "What lies beneath the cathedral?",
+     "Why do you need me?",
+     "How do I get down?",
+     "Quest: The Stair Beneath the Altar",
+     "Farewell"
+    ]
+   },
+   "stair_from_cathedral_m": 40,
+   "fps": {
+    "plaza": 14.0,
+    "nave": 19.9
+   },
+   "stair_travel": "catacombs"
+  },
+  {
+   "step": "descend",
+   "ok": false,
+   "set_town": {
+    "found_wear": 47.29999923706055,
+    "slash": [
+     "Ember Slash",
+     true
+    ],
+    "armour": "Plate Armour",
+    "used": [
+     [
+      "Small Speed Potion",
+      true
+     ],
+     [
+      "Bread",
+      true
+     ]
+    ],
+    "killed": true
+   },
+   "down": {
+    "level": "vel_morrath",
+    "left": 56,
+    "arrived": 56,
+    "left_vs_arrived": [
+     [
+      "hp#1",
+      [
+       "hp",
+       "87.46",
+       "140.00"
+      ],
+      [
+       "hp",
+       "87.46",
+       "262.00"
+      ]
+     ]
+    ],
+    "test_vs_left": [],
+    "kinds": [
+     "effect",
+     "hp",
+     "mana",
+     "quick",
+     "slash",
+     "stat",
+     "timed"
+    ],
+    "summons": [],
+    "summons_before": [],
+    "kills": [
+     0,
+     0
+    ],
+    "inventory_same": true,
+    "quick_same": true,
+    "torch": [
+     false,
+     false
+    ],
+    "buffs": [
+     "POISON 1.6/s",
+     "WEAKENED -50%"
+    ],
+    "armour": [
+     "Plate Armour",
+     "Plate Armour"
+    ],
+    "gold": [
+     124,
+     124
+    ],
+    "stealthed": [
+     false,
+     false
+    ],
+    "ok": false
+   },
+   "catacombs": {
+    "key": "vel_morrath",
+    "title": "The Catacombs of Vel Morrath",
+    "tier_floors": true,
+    "section": [
+     0,
+     0
+    ],
+    "z": 85.8,
+    "return_line": "button|Return to Vel Morrath",
+    "return_town": "Vel Morrath",
+    "return_at": [
+     2749250,
+     3753250
+    ]
+   },
+   "enter_counter": 1,
+   "set_catacombs": {
+    "used": [
+     [
+      "Small Speed Potion",
+      true
+     ],
+     [
+      "Bread",
+      true
+     ]
+    ],
+    "killed": true
+   },
+   "up": {
+    "level": "brokenspire",
+    "left": 59,
+    "arrived": 59,
+    "left_vs_arrived": [
+     [
+      "hp#1",
+      [
+       "hp",
+       "163.61",
+       "262.00"
+      ],
+      [
+       "hp",
+       "140.00",
+       "140.00"
+      ]
+     ]
+    ],
+    "test_vs_left": [],
+    "kinds": [
+     "effect",
+     "hp",
+     "mana",
+     "quick",
+     "slash",
+     "stat",
+     "timed"
+    ],
+    "summons": [],
+    "summons_before": [],
+    "kills": [
+     0,
+     0
+    ],
+    "inventory_same": true,
+    "quick_same": true,
+    "torch": [
+     false,
+     false
+    ],
+    "buffs": [
+     "SLOWED -60%"
+    ],
+    "armour": [
+     "Plate Armour",
+     "Plate Armour"
+    ],
+    "gold": [
+     130,
+     130
+    ],
+    "stealthed": [
+     false,
+     false
+    ],
+    "ok": false
+   },
+   "back": {
+    "town": "Vel Morrath",
+    "from_return_at_m": 0.0,
+    "from_cathedral_door_m": 2.5,
+    "on_ground": true
+   }
+  }
+ ],
+ "windows_hidden": "claude_ue5 - Unreal Editor, Message Log",
+ "square_dyn_res_found": 1,
+ "shots": [
+  "bs_c31d_vm_cathedral_front.png",
+  "bs_c31d_vm_plaza.png",
+  "bs_c31d_vm_nave.png"
+ ],
+ "error": null,
+ "saves_put_back": 1,
+ "windows_shown_again": 2
+}

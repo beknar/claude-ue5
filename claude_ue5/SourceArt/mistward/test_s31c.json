@@ -1,0 +1,51 @@
+{
+ "tag": "s31c",
+ "plan": [
+  "breath31"
+ ],
+ "level": "caves",
+ "steps": [
+  {
+   "step": "breath31",
+   "ok": true,
+   "max": [
+    15.0,
+    45.0
+   ],
+   "lines": [],
+   "message": "Drank the breath draught,  you hold your breath 3 times as long for 300 s",
+   "sets_looked": 3,
+   "under": true,
+   "runs": [
+    44.97,
+    39.94,
+    5.03
+   ],
+   "draught_ended": [
+    14.71,
+    15.0
+   ],
+   "drunk_under": [
+    true,
+    10.71,
+    32.14,
+    true
+   ],
+   "failed": [],
+   "conds": {
+    "three_times": true,
+    "runs_a_second": true,
+    "ends_with_the_draught": true,
+    "drunk_under_water": true,
+    "no_error": true
+   }
+  }
+ ],
+ "windows_hidden": "Message Log",
+ "shots": [
+  "mw_s31c_breath31_under.png"
+ ],
+ "error": null,
+ "saves_put_back": 0,
+ "windows_shown_again": 1
+}

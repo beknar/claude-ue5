@@ -1,0 +1,683 @@
+{
+ "tag": "s31a",
+ "plan": [
+  "goods31",
+  "cough31"
+ ],
+ "level": "brokenspire",
+ "steps": [
+  {
+   "step": "goods31",
+   "ok": false,
+   "items_wrong": [],
+   "pictures_missing": [],
+   "stations": {
+    "Tarred Sailcloth": "",
+    "Fog-Cough Tonic": "Alchemist",
+    "Breath Draught": "Alchemist",
+    "Kelp Broth": "Oven"
+   },
+   "stands": {
+    "3": {
+     "port": {
+      "on": true,
+      "how": "add",
+      "a_day": 0,
+      "day": 1,
+      "today": {
+       "Rose Pearl Ring": 1600,
+       "Amber Charm": 1500,
+       "Coral Charm": 1500
+      },
+      "pool": [
+       "Rose Pearl Ring",
+       "Amber Charm",
+       "Coral Charm"
+      ]
+     },
+     "sold": [
+      "Rose Pearl Ring",
+      "Amber Charm",
+      "Coral Charm",
+      "Masterwork Magic Potency Ring 10",
+      "Masterwork HP Potency Ring 9",
+      "Masterwork HP Potency Ring 10",
+      "Masterwork Dexterity Ring 9",
+      "Masterwork Dexterity Ring 10",
+      "Masterwork Magic Potency Ring 9"
+     ],
+     "bought": {
+      "Rose Pearl Ring": {
+       "ok": true,
+       "price": 1600,
+       "paid": 1600,
+       "count": 1
+      },
+      "Amber Charm": {
+       "ok": true,
+       "price": 1500,
+       "paid": 1500,
+       "count": 1
+      },
+      "Coral Charm": {
+       "ok": true,
+       "price": 1500,
+       "paid": 1500,
+       "count": 1
+      }
+     },
+     "ok": true,
+     "own": 6
+    },
+    "8": {
+     "port": {
+      "on": true,
+      "how": "add",
+      "a_day": 0,
+      "day": 1,
+      "today": {
+       "Kelp": 24,
+       "Samphire": 20,
+       "Sea-Holly": 30
+      },
+      "pool": [
+       "Kelp",
+       "Samphire",
+       "Sea-Holly"
+      ]
+     },
+     "sold": [
+      "Kelp",
+      "Samphire",
+      "Sea-Holly",
+      "Hound Fang",
+      "Dim Essence",
+      "Bright Essence",
+      "Brilliant Essence",
+      "Radiant Essence",
+      "Mutant Ichor",
+      "Venom Sac",
+      "Troll Heart",
+      "Horn Shard",
+      "Faint Essence",
+      "Daemon Ash",
+      "Wheat",
+      "Wild Carrot",
+      "Sunflower Seeds",
+      "Herbs",
+      "Seraph Feather",
+      "Raw Meat",
+      "Frostleaf",
+      "Sandroot"
+     ],
+     "bought": {
+      "Kelp": {
+       "ok": true,
+       "price": 24,
+       "paid": 24,
+       "count": 1
+      },
+      "Samphire": {
+       "ok": true,
+       "price": 20,
+       "paid": 20,
+       "count": 1
+      },
+      "Sea-Holly": {
+       "ok": true,
+       "price": 30,
+       "paid": 30,
+       "count": 1
+      }
+     },
+     "ok": true,
+     "own": 19
+    },
+    "9": {
+     "port": {
+      "on": true,
+      "how": "add",
+      "a_day": 0,
+      "day": 1,
+      "today": {
+       "Ship's Rope": 20,
+       "Tar": 90,
+       "Sailcloth": 110
+      },
+      "pool": [
+       "Ship's Rope",
+       "Tar",
+       "Sailcloth"
+      ]
+     },
+     "sold": [
+      "Ship's Rope",
+      "Tar",
+      "Sailcloth",
+      "Sun Stone",
+      "Copper Ingot",
+      "Bronze Ingot",
+      "Steel Ingot",
+      "Hardwood",
+      "Timber",
+      "Wood Log",
+      "Coarse Hide",
+      "Light Leather",
+      "Cured Leather Strip",
+      "Epoxy",
+      "Glue",
+      "Wood Glue",
+      "Straw Rope",
+      "Oils",
+      "Wind Feather",
+      "Iron Ingot",
+      "Obsidian",
+      "Sulfur",
+      "Obsidian Flake",
+      "Frost Rune",
+      "Peat Turf",
+      "Hallowed Stone",
+      "Pine Resin",
+      "Feathers",
+      "Amber Shard",
+      "Bog Pearl",
+      "Whetstone",
+      "Leather Strips",
+      "Slickstone",
+      "Repair Kit",
+      "Patch Kit"
+     ],
+     "bought": {
+      "Ship's Rope": {
+       "ok": true,
+       "price": 20,
+       "paid": 20,
+       "count": 1
+      },
+      "Tar": {
+       "ok": true,
+       "price": 90,
+       "paid": 90,
+       "count": 1
+      },
+      "Sailcloth": {
+       "ok": true,
+       "price": 110,
+       "paid": 110,
+       "count": 1
+      }
+     },
+     "ok": true,
+     "own": 32
+    },
+    "4": {
+     "port": {
+      "on": true,
+      "how": "add",
+      "a_day": 0,
+      "day": 1,
+      "today": {
+       "Fog-Cough Tonic": 140,
+       "Breath Draught": 260
+      },
+      "pool": [
+       "Fog-Cough Tonic",
+       "Breath Draught"
+      ]
+     },
+     "sold": [
+      "Fog-Cough Tonic",
+      "Breath Draught",
+      "Legendary Healing Potion",
+      "Legendary Mana Potion",
+      "Legendary Speed Potion"
+     ],
+     "bought": {
+      "Fog-Cough Tonic": {
+       "ok": true,
+       "price": 140,
+       "paid": 140,
+       "count": 1
+      },
+      "Breath Draught": {
+       "ok": true,
+       "price": 260,
+       "paid": 260,
+       "count": 1
+      }
+     },
+     "ok": true,
+     "own": 3
+    },
+    "7": {
+     "port": {
+      "on": true,
+      "how": "add",
+      "a_day": 0,
+      "day": 1,
+      "today": {
+       "Ship's Log": 900
+      },
+      "pool": [
+       "Ship's Log"
+      ]
+     },
+     "sold": [
+      "Ship's Log",
+      "Spell Tome",
+      "Tome of Curse of Brittle Bones",
+      "Tome of Raise Dead"
+     ],
+     "bought": {
+      "Ship's Log": {
+       "ok": true,
+       "price": 900,
+       "paid": 900,
+       "count": 1
+      }
+     },
+     "ok": true,
+     "own": 3
+    },
+    "11": {
+     "port": {
+      "on": true,
+      "how": "add",
+      "a_day": 3,
+      "day": 1,
+      "today": {
+       "Smuggler's Black Pearl": 2100,
+       "Storm Glass": 2400,
+       "Hangman's Knot": 2000
+      },
+      "pool": [
+       "Drowned Captain's Medal",
+       "Wrecker's Lantern",
+       "Smuggler's Black Pearl",
+       "Hangman's Knot",
+       "Salvaged Sextant",
+       "Storm Glass",
+       "Barnacled Signet",
+       "Copper Sheathing"
+      ]
+     },
+     "sold": [
+      "Smuggler's Black Pearl",
+      "Storm Glass",
+      "Hangman's Knot",
+      "Void Slash",
+      "Overload Slash",
+      "Prismatic Slash",
+      "Warcry Slash",
+      "Soulfire Slash",
+      "Magma Slash"
+     ],
+     "bought": {
+      "Smuggler's Black Pearl": {
+       "ok": true,
+       "price": 2100,
+       "paid": 2100,
+       "count": 1
+      },
+      "Storm Glass": {
+       "ok": true,
+       "price": 2400,
+       "paid": 2400,
+       "count": 1
+      },
+      "Hangman's Knot": {
+       "ok": true,
+       "price": 2000,
+       "paid": 2000,
+       "count": 1
+      }
+     },
+     "ok": 3,
+     "own": 6
+    }
+   },
+   "fishmonger": [
+    "Fresh Mackerel",
+    "Smoked Herring",
+    "Salted Cod",
+    "Eel",
+    "Crab",
+    "Lobster",
+    "Oysters",
+    "Mussels"
+   ],
+   "days": [
+    [
+     1,
+     [
+      "Smuggler's Black Pearl",
+      "Storm Glass",
+      "Hangman's Knot"
+     ]
+    ],
+    [
+     1,
+     [
+      "Smuggler's Black Pearl",
+      "Storm Glass",
+      "Hangman's Knot"
+     ]
+    ],
+    [
+     2,
+     [
+      "Drowned Captain's Medal",
+      "Barnacled Signet",
+      "Copper Sheathing"
+     ]
+    ]
+   ],
+   "off": {
+    "3": [],
+    "8": [],
+    "9": [],
+    "4": [],
+    "7": [],
+    "11": []
+   },
+   "used": {
+    "ring_hp": 1.5,
+    "ring_worn": "Rose Pearl Ring",
+    "coral_hp": 1.081,
+    "amber_guard": 0.05,
+    "medal": [
+     0.22,
+     -0.18
+    ],
+    "medal_lift": true,
+    "Tar": {
+     "armour": "Plate Armour",
+     "ok": true,
+     "mended": 0.3,
+     "used": 1
+    },
+    "Sailcloth": {
+     "armour": "Plate Armour",
+     "ok": true,
+     "mended": 0.35,
+     "used": 1
+    },
+    "tonic": {
+     "drunk": true,
+     "before": true,
+     "after": {
+      "has": false,
+      "breathed": 0.0,
+      "clear": 0.0,
+      "next": 0.0,
+      "coughs": 0,
+      "heard": 0,
+      "caught": 1,
+      "ended": "tonic",
+      "fog": false,
+      "fight": false,
+      "speed": 1.0,
+      "guard": 599.6
+     }
+    },
+    "breath": [
+     15.0,
+     45.0,
+     true
+    ],
+    "made": {
+     "Tarred Sailcloth": [
+      true,
+      1
+     ],
+     "Fog-Cough Tonic": [
+      false,
+      0
+     ],
+     "Breath Draught": [
+      false,
+      0
+     ],
+     "Kelp Broth": [
+      true,
+      1
+     ]
+    }
+   },
+   "sewers": {
+    "level": "/Game/RandomDungeon/Maps/UEDPIE_0_sewers.sewers",
+    "before": {
+     "kelp": 7,
+     "log": 1,
+     "charm": "Drowned Captain's Medal",
+     "breath": 45.0,
+     "cough": true
+    },
+    "there": {
+     "kelp": 7,
+     "log": 1,
+     "charm": "Drowned Captain's Medal",
+     "breath": 45.0,
+     "cough": true
+    },
+    "clear_left": 138.1,
+    "back": {
+     "kelp": 7,
+     "log": 1,
+     "charm": "Drowned Captain's Medal",
+     "breath": 45.0,
+     "cough": true
+    }
+   },
+   "saved": true,
+   "loaded": true,
+   "save": {
+    "before": {
+     "pack": {
+      "kelp": 7,
+      "log": 1,
+      "charm": "Drowned Captain's Medal",
+      "breath": 45.0,
+      "cough": true
+     },
+     "vey": {
+      "Drowned Captain's Medal": 2200,
+      "Barnacled Signet": 1800,
+      "Copper Sheathing": 320
+     },
+     "day": 2
+    },
+    "after": {
+     "pack": {
+      "kelp": 7,
+      "log": 1,
+      "charm": "Drowned Captain's Medal",
+      "breath": 45.0,
+      "cough": true
+     },
+     "vey": {
+      "Drowned Captain's Medal": 2200,
+      "Barnacled Signet": 1800,
+      "Copper Sheathing": 320
+     },
+     "day": 2
+    }
+   },
+   "failed": [
+    "made"
+   ],
+   "conds": {
+    "items": true,
+    "pictures": true,
+    "stations": true,
+    "stands": true,
+    "pearls_fit_her": true,
+    "fishmonger_as_before": true,
+    "same_all_day": true,
+    "others_next_day": true,
+    "off_none": true,
+    "pearl_ring": true,
+    "charms": true,
+    "cursed_find": true,
+    "cursed_lifted_at_temple": true,
+    "tar_and_sailcloth_mend": true,
+    "tonic": true,
+    "breath_draught": true,
+    "made": false,
+    "carried_down": true,
+    "carried_back": true,
+    "kept_by_a_save": true,
+    "no_error": true
+   }
+  },
+  {
+   "step": "cough31",
+   "ok": true,
+   "square": {
+    "has": false,
+    "breathed": 6.9,
+    "clear": 0.0,
+    "next": 0.0,
+    "coughs": 0,
+    "heard": 0,
+    "caught": 0,
+    "ended": "test",
+    "fog": true,
+    "fight": false,
+    "speed": 1.0,
+    "guard": 0.0
+   },
+   "port_fog": 1.0,
+   "breathed_a_second": 0.98,
+   "caught": {
+    "early": false,
+    "after": {
+     "has": true,
+     "breathed": 0.0,
+     "clear": 150.0,
+     "next": 2.0,
+     "coughs": 0,
+     "heard": 0,
+     "caught": 1,
+     "ended": "",
+     "fog": true,
+     "fight": false,
+     "speed": 0.95,
+     "guard": 0.0
+    },
+    "speed": [
+     279.2,
+     265.2
+    ],
+    "badge": [
+     "FOG-COUGH -5%|150.0|0"
+    ],
+    "afflicted": true,
+    "message": "The fog has settled on your lungs: a tonic, a rest or an hour of clear air will ease the cough"
+   },
+   "cough": {
+    "coughs": 1,
+    "heard": 1,
+    "hunting": [
+     true,
+     false
+    ],
+    "away_m": [
+     10.0,
+     30.0
+    ],
+    "sound": 1,
+    "next": 23.4
+   },
+   "fight_cough": {
+    "in_fight": true,
+    "coughs": 0,
+    "after": 1
+   },
+   "fight_caught": {
+    "in_fight": true,
+    "has": false,
+    "after": true
+   },
+   "inside": {
+    "kind": "home",
+    "fog": false,
+    "clear": [
+     149.0,
+     145.1
+    ],
+    "ended": "clear air",
+    "speed": 279.2
+   },
+   "healer": {
+    "ok": true,
+    "gold": -13,
+    "has": false
+   },
+   "tonic": {
+    "drunk": true,
+    "after": {
+     "has": false,
+     "breathed": 0.0,
+     "clear": 0.0,
+     "next": 0.0,
+     "coughs": 2,
+     "heard": 1,
+     "caught": 4,
+     "ended": "tonic",
+     "fog": true,
+     "fight": false,
+     "speed": 1.0,
+     "guard": 599.5
+    },
+    "in_the_fog": {
+     "has": false,
+     "breathed": 0.0,
+     "clear": 0.0,
+     "next": 0.0,
+     "coughs": 2,
+     "heard": 1,
+     "caught": 4,
+     "ended": "tonic",
+     "fog": true,
+     "fight": false,
+     "speed": 1.0,
+     "guard": 597.4
+    }
+   },
+   "off": [
+    true,
+    false,
+    0.0
+   ],
+   "failed": [],
+   "conds": {
+    "fog_in_the_square": true,
+    "breathed": true,
+    "caught_after_the_stay": true,
+    "slower_by_5": true,
+    "badge": true,
+    "coughed": true,
+    "heard_near_only": true,
+    "sound": true,
+    "no_cough_in_a_fight": true,
+    "none_caught_in_a_fight": true,
+    "fog_keeps_it": true,
+    "clear_air_ends_it": true,
+    "healer": true,
+    "tonic_keeps_it_off": true,
+    "switch": true,
+    "no_error": true
+   }
+  }
+ ],
+ "windows_hidden": "claude_ue5 - Unreal Editor, Message Log",
+ "square_dyn_res_found": 1,
+ "shots": [
+  "bs_s31a_goods31_pearls.png",
+  "bs_s31a_cough31_badge.png"
+ ],
+ "error": null,
+ "saves_put_back": 1,
+ "windows_shown_again": 2
+}

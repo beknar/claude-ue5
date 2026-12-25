@@ -153,6 +153,8 @@ This file, the list, `asset_viewer31.py`, `tex31_paint.py`, `textures31.json`, a
 
 ## PR 5: the cities' night
 
+**Delivered.** What was built and measured: [Brokenspire's document](levels/brokenspire.md#the-list-of-2026-12-24-the-cities-night-pr-5).
+
 `RD/RDList31d.cpp`.
 
 - The four live values are logged at midnight first. Then in this order, each at midnight and 02:00 in every city: a smaller cut of the
@@ -168,6 +170,8 @@ This file, the list, `asset_viewer31.py`, `tex31_paint.py`, `textures31.json`, a
 - **Test:** `884 nightlight31` with the bursts. The bursts are run again in each city's PR after its new glows, and in the package.
 
 ## PR 6: the cities' dressing, and Vel Morrath's temples
+
+**Delivered.** What was built and measured: [Vel Morrath](levels/vel_morrath.md#the-list-of-2026-12-24-the-city-dressed-its-temples-in-white-marble-and-gold-pr-6).
 
 `RD/RDCity31.cpp`: one mechanism, by data, for the four cities, first used here.
 
@@ -193,6 +197,8 @@ This file, the list, `asset_viewer31.py`, `tex31_paint.py`, `textures31.json`, a
 
 ## PR 7: Vel Morrath's cathedral, homes and paving
 
+**Delivered.** What was built and measured: [Vel Morrath](levels/vel_morrath.md#the-list-of-2026-12-24-the-cathedral-pr-7).
+
 - **The cathedral** in the same marble and gold: buttresses, rose window, crimson domes, a white spire with a gold star. Its floor lies at the
   street's height with the catacombs' way inside, and stays so: the stair is a broad flight of low steps up to a raised porch and down
   again inside it, no higher than she steps, the full width of the front.
@@ -201,6 +207,8 @@ This file, the list, `asset_viewer31.py`, `tex31_paint.py`, `textures31.json`, a
   midnight beside the user's.
 
 ## PR 8: Ashenreach's forges and factories
+
+**Delivered.** What was built and measured: [Ashenreach](levels/ashenreach.md#the-list-of-2026-12-24-forges-factories-and-streets-prs-8-and-9).
 
 `984 forge`, `blender_numpy/forge31.py`; the Zeppelin Station and 1900s Industrial packs copied from `I:`, then `952`. The free ground is
 measured first (the largest free rectangles of its plan, printed), and the forges sized to it.
@@ -215,11 +223,15 @@ measured first (the largest free rectangles of its plan, printed), and the forge
 
 ## PR 9: Ashenreach's streets
 
+**Delivered.** What was built and measured: [Ashenreach](levels/ashenreach.md#the-list-of-2026-12-24-forges-factories-and-streets-prs-8-and-9), with PR 8's.
+
 - A rail siding with a small locomotive standing on it, on a flank or a dead street the wagon, carts and crowd do not use; pipes over the
   streets, a crane with a glowing hook, iron lamps; brown haze and embers.
 - **Tests:** `884 rail31` with `wagon25`, `crowd24`, `wander25`.
 
 ## PR 10: the clankers
+
+**Delivered.** What was built and measured: [Ashenreach](levels/ashenreach.md#the-list-of-2026-12-24-the-clankers-pr-10).
 
 `blender_numpy/clanker31.py`, `984 clankers`, `RD/RDWalkers31.cpp`.
 
@@ -232,6 +244,8 @@ measured first (the largest free rectangles of its plan, printed), and the forge
 
 ## PR 11: Graymourne's look
 
+**Delivered.** What was built and measured: [Graymourne](levels/graymourne.md#the-list-of-2026-12-24-the-ports-look-pr-11).
+
 `984 port`, `blender_numpy/port31.py`.
 
 - Facings by house: stone ground floors with timber-framed upper storeys, jettied on brackets towards the street where there is room; clay
@@ -242,6 +256,8 @@ measured first (the largest free rectangles of its plan, printed), and the forge
 - **Tests:** `884 port31` with `port`, `port11`, `docks26`, `docks27`, `ships21`, `swim12`.
 
 ## PR 12: a port's goods
+
+**Delivered.** What was built and measured: [Graymourne](levels/graymourne.md#the-list-of-2026-12-24-a-ports-goods-the-fog-cough-and-the-ships-logs-prs-12-and-13).
 
 `RD/RDList31e.cpp`, `984 goods` on **every map of the game** (after `910`, `905`, `945 items`, `954 sea` and `978 placeloot`),
 `SourceArt/list31/port_goods31.json`.
@@ -257,12 +273,16 @@ measured first (the largest free rectangles of its plan, printed), and the forge
 
 ## PR 13: the fog-cough and the ships' logs
 
+**Delivered.** What was built and measured: [Graymourne](levels/graymourne.md#the-list-of-2026-12-24-a-ports-goods-the-fog-cough-and-the-ships-logs-prs-12-and-13), with PR 12's.
+
 - **The fog-cough:** a mild ailment caught by a long stay in the port's thick fog: a badge, now and then a cough that monsters near her hear,
   her speed 5 % lower; ended by the tonic, by a rest, or by an hour of clear air. Never in a fight, never below that. `rd.FogCough31`.
 - **A ship's log** marks one wreck on the wilds' coast, on the maps, with its chest, dug as a treasure map's.
 - **Tests:** `884 cough31`, `888 log31` (the place marked, reached and dug).
 
 ## PR 14: Kethrys Spire's spires, buildings and sky
+
+**Delivered.** What was built and measured: [Kethrys Spire](levels/kethrys_spire.md#the-list-of-2026-12-24-spires-buildings-and-sky-pr-14).
 
 `984 mage`, `blender_numpy/mage31.py`; pieces under `Arcane31.`.
 
@@ -274,6 +294,8 @@ measured first (the largest free rectangles of its plan, printed), and the forge
 - **Tests:** `884 mage31` with `spire`, `kethrys21`. This square has the least to spare: what costs there goes to the streets.
 
 ## PR 15: Kethrys Spire's creatures
+
+**Delivered.** What was built and measured: [Kethrys Spire](levels/kethrys_spire.md#the-list-of-2026-12-24-the-creatures-of-light-pr-15).
 
 - On PR 10's walkers: a stag of light, a small dragon, ravens of light, and a drifting jellyfish made in Blender, in a masked glowing material
   of our own; six to ten; she passes through them; they cannot be struck.

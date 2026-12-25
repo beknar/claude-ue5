@@ -54,6 +54,7 @@ namespace
 		TEXT("The list of 2026-12-24: a clanker waits this long for her to leave its way, then turns round (s, 8)"));
 
 	/** her capsule's radius and half height; the time out of her sight before one is taken; a step into walking and out of it (cm/s2) */
+	constexpr float RDW31SetOff = 0.35f;            // (s: the walk's blend from standing)
 	constexpr float RDW31HerR = 34.f, RDW31HerHH = 88.f, RDW31Hold = 1.f, RDW31Accel = 140.f, RDW31FolkWait = 5.f;
 	constexpr int32 RDW31LogMax = 600;
 
@@ -321,6 +322,8 @@ void ARDWalkers31::Spawn(FRDWalker31& W)
 	B->RegisterComponent();
 	B->SetAnimationMode(EAnimationMode::AnimationBlueprint);
 	B->SetAnimInstanceClass(URDHorseAnimInstance::StaticClass());
+	// (its pose after its step: the generator steps it; posed before it, its clip went on a frame behind at every change of its speed, and its planted foot slid (884 k31g))
+	if (Gen.IsValid()) B->AddTickPrerequisiteActor(Gen.Get());
 	W.Body = B;
 	if (K.bSolid)
 	{
@@ -545,7 +548,7 @@ void ARDWalkers31::StepOne(FRDWalker31& W, float Dt, float Now)
 		{
 			W.State = 0; W.Since = Now; W.Why.Reset(); W.StillSince = -1.f;
 			// (from the pose with one foot under it, as it stands: its other foot goes on over the ground)
-			Clip(W, K.Walk, true, K.bSolid ? 0.15f : 1.f, 0.35f, K.Planted > 0.f ? K.Planted * 0.5f * K.Walk->GetPlayLength() : K.Idle ? 0.f : -1.f);
+			Clip(W, K.Walk, true, K.bSolid ? 0.f : 1.f, RDW31SetOff, K.Planted > 0.f ? K.Planted * 0.5f * K.Walk->GetPlayLength() : K.Idle ? 0.f : -1.f);
 			return;
 		}
 		W.Why = Hold.IsEmpty() ? (W.Why.IsEmpty() || W.Why == TEXT("resting") ? W.Why : FString()) : Hold;
@@ -555,6 +558,13 @@ void ARDWalkers31::StepOne(FRDWalker31& W, float Dt, float Now)
 		if (Hold != TEXT("her") && !W.bLeaving) W.LongestHeld = FMath::Max(W.LongestHeld, Still);
 		// (nobody makes room: the other way, if there is any of its lane behind it)
 		if (!W.bLeaving && Still > (Hold == TEXT("her") ? FMath::Max(CVarRDWalkerWait31.GetValueOnGameThread(), 1.f) : RDW31FolkWait) && (W.Sign > 0.f ? W.S : W.LaneLen - W.S) > 100.f) { W.StillSince = -1.f; TurnRound(); }
+		return;
+	}
+	// (setting off, a planted walker stands until its walk has blended in: moved during the blend, its planted foot went 6 to 8 cm along (884 k31f))
+	if (K.bSolid && Now - W.Since < RDW31SetOff)
+	{
+		W.SpeedNow = 0.f; W.Why.Reset(); W.StillSince = -1.f;
+		if (URDHorseAnimInstance* An = W.Body ? Cast<URDHorseAnimInstance>(W.Body->GetAnimInstance()) : nullptr) An->SetClipRate(0.f);
 		return;
 	}
 	// ---- walking: eased into it and out of it (a stop in 40 cm or so), the clip at the speed's own rate

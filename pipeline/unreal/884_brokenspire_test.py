@@ -1080,10 +1080,19 @@ def step_daynight():
     put(V(cc.x + (sq.x - cc.x) * 0.0, cc.y, 0), yaw=yw, z=d.get("walk") or 661.0)
     # (on some seeds the middle of the castle is a roofed hall: its three pictures were of a dark room (h31a). Open ground the sky is seen from,
     # with 15 m clear of it, when the town has any)
-    st_ = yield from dark_stand31()
+    # (after a step in another city the town is laid again round her: its section went while the stand was chosen (h31b); chosen anew then)
+    st_ = None; res["stand_tries"] = 0
+    while res["stand_tries"] < 4:
+        res["stand_tries"] += 1
+        try: st_ = yield from dark_stand31(); break
+        except Exception as e:
+            if "null" not in str(e).lower() or res["stand_tries"] >= 4: raise
+            yield from rwait(6.0); refresh(); g = G["gen"]
     res["stand"] = "open ground" if st_ else "the castle"
     if st_: yw = st_["yaw"]; put(st_["at"], yaw=yw)
     G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-4, yaw=yw)); yield from wait(0.8)
+    # (the HUD as bright by day as by night was a fifth of the pictures; one sky for the three of them)
+    hud24(False); cv25("rd.Weather clear")
     h_was = g.get_town_hour()
     s0 = day_state(); t0 = now(); yield from wait(20.0); s1 = day_state(); dt = now() - t0
     gain = (s1["hour"] - s0["hour"]) % 24.0
@@ -1095,7 +1104,7 @@ def step_daynight():
         st = day_state(); lum = yield from shot_luma(f"day_{nm}")
         pics[nm] = {**st, "luma": lum, "clock": str(g.get_town_clock())}
     res["pictures"] = pics
-    g.set_town_hour(h_was); quiet(False)
+    g.set_town_hour(h_was); quiet(False); hud24(True); cv25("rd.Weather auto")
     n, d_, ni = pics["noon"], pics["dusk"], pics["night"]
     def el(p, k): return (p.get(k) or {}).get("elev", -999)
     def lx(p, k): return (p.get(k) or {}).get("lux", -1)
@@ -30551,6 +30560,9 @@ N31_KEYS = ("switch", "hour", "moon_lux", "moon_casts", "sky", "bias", "min_ev",
             "old_moon", "old_sky", "old_bias", "x_exposure", "x_ambient", "x_cool", "x_moon", "x_sky")
 N31_ROOM_CITIES = ("Brokenspire", "Heaven")
 N31_BURST = ("spark_all", "spark_dark", "noise_dark")
+# (the sparkle the user saw, list 30's fault: 0.0060 to 0.0077 of the dark pixel-frames in Brokenspire (884 shimmer30, s30n to s30r). A rise that stays
+# under half of its least is not it: such levels wander between runs, 1.9 and 0.97 times in Brokenspire with the same settings (n31o, n31q))
+N31_SEEN = 0.003
 # (under these a burst's number is its rounding: a pixel or two of the box sparking in one frame, a fiftieth of a grey level)
 N31_FLOOR = {"spark_all": 2e-6, "spark_dark": 5e-6, "noise_dark": 0.02}
 
@@ -30674,7 +30686,8 @@ def step_nightlight31():
     failed: an error or a part not read; with 0 a number other than the old night's; a city's ground under 1.4 or over 2.6 times (her light 1.2 to 3.2),
     or all the cities' mean out of 1.6 to 2.2; noon not over 1.8 times midnight's brightness (0-255, as daynight's); the town's weight off its
     curve; a room brighter with it, or any lever on in it; the weight jumped; a city's sparks at an hour over 1.1 times those with 0
-    beyond the readings' own spread (half the two pairs' differences, the views' mean), or its dark pixels' noise per grey level over 1.1 times"""
+    beyond the readings' own spread (half the two pairs' differences, the views' mean) and over 0.003 of the pixels (N31_SEEN). The mean is
+    judged over all six cities only; the dark pixels' noise is recorded"""
     g = G["gen"]; res = {"failed": []}; quiet(True); T0 = time.time(); failed = res["failed"]
     arg = {}
     for t in [x for x in (G.get("arg") or "").replace("/", ";").split(";") if x]:
@@ -30947,7 +30960,7 @@ def step_nightlight31():
             if not noon_mid[city] or noon_mid[city] <= 1.8: failed.append(f"noon_over_midnight:{city}")
         res["ratio_mean"] = {b: round(mean(x), 3) for b, x in rt.items() if x}; res["noon_over_midnight"] = noon_mid
         for b, q in res["ratio_mean"].items():
-            if not 1.6 <= q <= 2.2: failed.append(f"{b}_mean_{q:.2f}x")
+            if len(cities) == len(F30V_CITIES) and not 1.6 <= q <= 2.2: failed.append(f"{b}_mean_{q:.2f}x")
         if len(res.get("reach", [])) != 4 or any(abs(x["town"] - x["expected"]) > 0.02 for x in res["reach"]): failed.append("reach")
     if "rooms" in parts:
         if len(res["rooms"]) != 2 * len(room_cities): failed.append("rooms_not_read")
@@ -30990,12 +31003,12 @@ def step_nightlight31():
                     m0 = mean([x[k_] for p in P.values() for x in p[0]]); m1 = mean([x[k_] for p in P.values() for x in p[1]])
                     sp = mean([0.5 * (abs(p[0][0][k_] - p[0][1][k_]) + abs(p[1][0][k_] - p[1][1][k_])) for p in P.values()])
                     s_[k_] = {"off": round(m0, 7), "on": round(m1, 7), "ratio": round(m1 / m0, 3) if m0 > 0 else None, "spread": round(sp, 7), "limit": round(1.1 * m0 + sp + N31_FLOOR.get(k_, N31_FLOOR["spark_dark"]), 7)}
-                    if k_ in ("spark_all", "spark_in_dark") and m1 > 1.1 * m0 + sp + N31_FLOOR["spark_dark" if k_ == "spark_in_dark" else k_]: failed.append(f"{k_}_{hour:g}h:{city}")
+                    if k_ in ("spark_all", "spark_in_dark") and m1 > N31_SEEN and m1 > 1.1 * m0 + sp + N31_FLOOR["spark_dark" if k_ == "spark_in_dark" else k_]: failed.append(f"{k_}_{hour:g}h:{city}")
                 for k_ in ("luma", "luma_dark", "dark_share", "fps"):
                     s_[k_] = [round(mean([x[k_] for p in P.values() for x in p[w]]), 4) for w in (0, 1)]
                 s_["noise_per_luma"] = [round(mean([x["noise_dark"] / max(x["luma_dark"], 0.5) for p in P.values() for x in p[w]]), 5) for w in (0, 1)]
-                # (a picture brighter by any light flickers by more grey levels: read per grey level of its brightness, as lists 23 and 24 read theirs)
-                if s_["noise_per_luma"][1] > 1.1 * s_["noise_per_luma"][0]: failed.append(f"noise_per_luma_{hour:g}h:{city}")
+                # (recorded, not judged: the light takes the lighter pixels out of the dark ones, so with and without it other pixels are read (Heaven n31q:
+                # half of the picture dark, then a third; the moon alone read 2.1 times there, with fewer sparks))
     step_result("nightlight31", not failed, **res)
 
 
@@ -31554,17 +31567,21 @@ def feet_watch31(i, sec):
             for k, f in enumerate(w["feet"]):
                 r = runs.get(k)
                 if f[2] < min(f_[2] for f_ in w["feet"]) + 0.7 and f[2] < lows[-1] + 1.5:
-                    if r is None: runs[k] = {"p": [(f[0], f[1])], "state": w["state"]}
-                    else: r["p"].append((f[0], f[1]))
+                    if r is None: runs[k] = {"p": [(f[0], f[1])], "state": w["state"], "yaw": [w["yaw"]]}
+                    else: r["p"].append((f[0], f[1])); r["yaw"].append(w["yaw"])
                 elif r is not None:
                     # (its first and last frames left out: at 8 frames a second a foot is met still coming down, or already lifting, within a centimetre of the ground)
                     q = r["p"][1:-1]
-                    if len(q) >= 2: slides.append((round(max(math.hypot(a[0] - q[0][0], a[1] - q[0][1]) for a in q), 2), r["state"], w["state"]))
+                    if len(q) >= 2:
+                        raw = max(math.hypot(a[0] - q[0][0], a[1] - q[0][1]) for a in q); yq = r["yaw"][1:-1]
+                        turned = max(abs((y_ - yq[0] + 180.0) % 360.0 - 180.0) for y_ in yq)
+                        # (round a bend its body turns over the planted foot, and takes it along by the turn times its distance from the middle: the slide past that is judged)
+                        slides.append((round(max(raw - math.radians(turned) * w["radius"], 0.0), 2), r["state"], w["state"], round(raw, 2), round(turned, 2)))
                     runs[k] = None
         yield
     slides.sort(key=lambda s: s[0]); lows.sort(); wk = [x[0] for x in slides if x[1] == x[2] == "walk"]
     return {"frames": n, "clips": clips, "low_min": round(lows[0], 2) if lows else None, "low_max": round(lows[-1], 2) if lows else None, "planted_runs": len(slides), "walking_runs": len(wk), "slide_walking_p90": wk[int(len(wk) * 0.9)] if wk else None,
-            "slide_median": slides[len(slides) // 2][0] if slides else None, "slide_p90": slides[int(len(slides) * 0.9)][0] if slides else None, "slide_worst": slides[-1] if slides else None,
+            "slide_median": slides[len(slides) // 2][0] if slides else None, "slide_p90": slides[int(len(slides) * 0.9)][0] if slides else None, "slide_worst": slides[-1] if slides else None, "slide_raw_worst": max((x[3:5] for x in slides), default=None),
             "path_cm": round(path), "rate_per_speed_spread": round(max(ratio) / max(min(ratio), 1e-6), 3) if ratio else None}
 
 

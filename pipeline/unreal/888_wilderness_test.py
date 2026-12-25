@@ -8526,7 +8526,7 @@ def step_nanite16():
     usage saved (and the Voxels usage for a voxelised one), the three biomes measured with both pictures"""
     g = G["gen"]; res = {"biomes": {}}; quiet(True); w = UES.get_game_world(); hour0 = g.get_town_hour()
     import io, re
-    plants = ("tree", "bush", "grass", "flower", "reed", "crop"); rn = _shared("rd_nanite")
+    plants = ("tree", "bush", "grass", "flower", "reed", "crop"); rn = _shared("rd_nanite"); sme = unreal.get_editor_subsystem(unreal.StaticMeshEditorSubsystem)
     # (a usage the editor had to set as the map loaded is one not saved: the editor sets it in memory and the loaded flag reads true,
     #  so the flags alone cannot tell; this session's log names each such material (PR #114's second review))
     unsaved = {}
@@ -8554,6 +8554,14 @@ def step_nanite16():
                 except Exception: pass
                 mats = [s.get_editor_property("material_interface") for s in m.get_editor_property("static_materials")] + [x for x in f.get_editor_property("materials") if x]
                 if ns.enabled and rn.see_through(mats): d["see_through_nanite"] += 1
+                # (what a Nanite mesh draws is its first level's sections: the burned trees and two bamboos keep a spare slot for a far
+                #  billboard, the engine's grid material in it, that no section of that level names (2026-12-25))
+                try:
+                    ov, own = list(f.get_editor_property("materials")), [s.get_editor_property("material_interface") for s in m.get_editor_property("static_materials")]
+                    used = sorted({sme.get_lod_material_slot(m, 0, j) for j in range(m.get_num_sections(0))})
+                    if ns.enabled and used: mats = [(ov[i] if i < len(ov) and ov[i] else own[i]) for i in used if 0 <= i < len(own)]
+                    else: res["slots_not_read"] = res.get("slots_not_read", 0) + 1
+                except Exception as e_: res["slots_error"] = f"{m.get_name()}: {e_}"[:200]
                 # (a base material without the usage its mesh needs is drawn in the engine's default material, the grey checker:
                 #  the autumn trees with Nanite foliage on before 869 saved the Voxels usage, 2026-11-23; read the saved flags)
                 vox = bool(rn.is_voxel(m))

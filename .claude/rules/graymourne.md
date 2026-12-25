@@ -61,3 +61,8 @@ The city is a wilderness town on `brokenspire` with the port plan (`FRDWildTown:
 - **A settled pile is only as good as what simulated**: a mesh with complex collision as simple never falls, and the settle wrote it down where it was dropped. Ask each body whether it simulates, carry the others by a box, and name what rests on nothing.
 - **A thing dropped from as high as it is tall spreads**: racks of 4 m dropped one over another fell 8 m and made the pile 4.6 m wide, past the width its rules allow. A tall thing stands; the rest goes at its foot.
 - **Ask the water of a pile's whole circle**, not of its middle.
+
+## The port's look (the list of 2026-12-24, PR 11: `984 port`, `blender_numpy/port31.py`, `884 port31look`)
+
+- **A piece's draw is kept when the piece is not laid**: the grass left off the paved quay still makes its draws, so every other tuft and flower of the town stays where it was.
+- **A paved band is laid by rows that overlap by 60 cm**: rectangles laid edge to edge each fade over their own edge and show a seam.

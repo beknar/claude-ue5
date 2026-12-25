@@ -1,0 +1,249 @@
+{
+ "tag": "f31b",
+ "plan": [
+  "forge31"
+ ],
+ "level": "brokenspire",
+ "steps": [
+  {
+   "step": "forge31",
+   "ok": true,
+   "failed": [],
+   "pics": {
+    "giant_forge_a": [
+     {
+      "h": 12.0,
+      "pic": "bs_f31b_forge31_giant_forge_a_12.png",
+      "luma": 74.2,
+      "bright_pct": 3.77
+     },
+     {
+      "h": 22.0,
+      "pic": "bs_f31b_forge31_giant_forge_a_22.png",
+      "luma": 61.8,
+      "bright_pct": 3.49
+     }
+    ],
+    "giant_forge_b": [
+     {
+      "h": 12.0,
+      "pic": "bs_f31b_forge31_giant_forge_b_12.png",
+      "luma": 103.0,
+      "bright_pct": 1.11
+     },
+     {
+      "h": 22.0,
+      "pic": "bs_f31b_forge31_giant_forge_b_22.png",
+      "luma": 52.2,
+      "bright_pct": 0.97
+     }
+    ],
+    "giant_forge_c": [
+     {
+      "h": 12.0,
+      "pic": "bs_f31b_forge31_giant_forge_c_12.png",
+      "luma": 107.8,
+      "bright_pct": 0.71
+     },
+     {
+      "h": 22.0,
+      "pic": "bs_f31b_forge31_giant_forge_c_22.png",
+      "luma": 56.0,
+      "bright_pct": 0.59
+     }
+    ],
+    "crane": [
+     {
+      "h": 12.0,
+      "pic": "bs_f31b_forge31_crane_12.png",
+      "luma": 74.2,
+      "bright_pct": 1.25
+     },
+     {
+      "h": 22.0,
+      "pic": "bs_f31b_forge31_crane_22.png",
+      "luma": 45.7,
+      "bright_pct": 1.28
+     }
+    ],
+    "rail_siding": [
+     {
+      "h": 12.0,
+      "pic": "bs_f31b_forge31_rail_siding_12.png",
+      "luma": 89.2,
+      "bright_pct": 1.36
+     },
+     {
+      "h": 22.0,
+      "pic": "bs_f31b_forge31_rail_siding_22.png",
+      "luma": 50.4,
+      "bright_pct": 1.14
+     }
+    ],
+    "pipe_bridge": [
+     {
+      "h": 12.0,
+      "pic": "bs_f31b_forge31_pipe_bridge_12.png",
+      "luma": 90.6,
+      "bright_pct": 0.54
+     },
+     {
+      "h": 22.0,
+      "pic": "bs_f31b_forge31_pipe_bridge_22.png",
+      "luma": 51.6,
+      "bright_pct": 0.5
+     }
+    ],
+    "chimney": [
+     {
+      "h": 12.0,
+      "pic": "bs_f31b_forge31_chimney_12.png",
+      "luma": 43.2,
+      "bright_pct": 0.69
+     },
+     {
+      "h": 22.0,
+      "pic": "bs_f31b_forge31_chimney_22.png",
+      "luma": 26.7,
+      "bright_pct": 0.6
+     }
+    ],
+    "water_tower": [
+     {
+      "h": 12.0,
+      "pic": "bs_f31b_forge31_water_tower_12.png",
+      "luma": 68.1,
+      "bright_pct": 0.45
+     },
+     {
+      "h": 22.0,
+      "pic": "bs_f31b_forge31_water_tower_22.png",
+      "luma": 33.7,
+      "bright_pct": 0.44
+     }
+    ],
+    "tall_lamp": [
+     {
+      "h": 12.0,
+      "pic": "bs_f31b_forge31_tall_lamp_12.png",
+      "luma": 102.9,
+      "bright_pct": 0.86
+     },
+     {
+      "h": 22.0,
+      "pic": "bs_f31b_forge31_tall_lamp_22.png",
+      "luma": 56.6,
+      "bright_pct": 0.73
+     }
+    ]
+   },
+   "sets": {
+    "giant_forge_a": 1,
+    "giant_forge_b": 1,
+    "giant_forge_c": 1,
+    "crane": 1,
+    "rail_siding": 1,
+    "pipe_bridge": 3,
+    "chimney": 3,
+    "water_tower": 2,
+    "tall_lamp": 4
+   },
+   "short": [],
+   "faced": {
+    "Forge31H": 80,
+    "Forge31G": 2,
+    "Forge31F": 5
+   },
+   "street": [
+    "bs_f31b_forge31_street_12.png",
+    "bs_f31b_forge31_street_22.png"
+   ],
+   "giants": 3,
+   "tops_m": {
+    "SM_GiantA": 27.0,
+    "SM_GiantB": 26.0,
+    "SM_GiantC": 28.0
+   },
+   "moving": {
+    "pour": [
+     {
+      "turned": 62.0,
+      "moved_cm": 0.0,
+      "shown": [
+       "1"
+      ]
+     }
+    ],
+    "stream": [
+     {
+      "turned": 0.0,
+      "moved_cm": 0.0,
+      "shown": [
+       "0",
+       "1"
+      ]
+     }
+    ],
+    "spin": [
+     {
+      "turned": 179.8,
+      "moved_cm": 0.0,
+      "shown": [
+       "1"
+      ]
+     },
+     {
+      "turned": 179.3,
+      "moved_cm": 0.0,
+      "shown": [
+       "1"
+      ]
+     }
+    ],
+    "slide": [
+     {
+      "turned": 0.0,
+      "moved_cm": 84.2,
+      "shown": [
+       "1"
+      ]
+     },
+     {
+      "turned": 0.0,
+      "moved_cm": 109.1,
+      "shown": [
+       "1"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "windows_hidden": "claude_ue5 - Unreal Editor, Message Log",
+ "square_dyn_res_found": 1,
+ "shots": [
+  "bs_f31b_forge31_giant_forge_a_12.png",
+  "bs_f31b_forge31_giant_forge_b_12.png",
+  "bs_f31b_forge31_giant_forge_c_12.png",
+  "bs_f31b_forge31_crane_12.png",
+  "bs_f31b_forge31_rail_siding_12.png",
+  "bs_f31b_forge31_pipe_bridge_12.png",
+  "bs_f31b_forge31_chimney_12.png",
+  "bs_f31b_forge31_water_tower_12.png",
+  "bs_f31b_forge31_tall_lamp_12.png",
+  "bs_f31b_forge31_street_12.png",
+  "bs_f31b_forge31_giant_forge_a_22.png",
+  "bs_f31b_forge31_giant_forge_b_22.png",
+  "bs_f31b_forge31_giant_forge_c_22.png",
+  "bs_f31b_forge31_crane_22.png",
+  "bs_f31b_forge31_rail_siding_22.png",
+  "bs_f31b_forge31_pipe_bridge_22.png",
+  "bs_f31b_forge31_chimney_22.png",
+  "bs_f31b_forge31_water_tower_22.png",
+  "bs_f31b_forge31_tall_lamp_22.png",
+  "bs_f31b_forge31_street_22.png"
+ ],
+ "error": null,
+ "saves_put_back": 1,
+ "windows_shown_again": 2
+}

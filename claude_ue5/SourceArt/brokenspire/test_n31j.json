@@ -1,0 +1,3385 @@
+{
+ "tag": "n31j",
+ "plan": [
+  "nightlight31@cities=vel+keth/part=light+burst/hours=0/views=2/up=5/set=nightmoon31:1.7+nightsky31:4",
+  "nightlight31@cities=vel+keth/part=light+burst/hours=0/views=2/up=5/set=nightmoon31:1.7+nightsky31:7"
+ ],
+ "level": "brokenspire",
+ "steps": [
+  {
+   "step": "nightlight31",
+   "ok": false,
+   "failed": [
+    "person_mean_2.54x",
+    "noise_per_luma_0h:Vel Morrath",
+    "noise_per_luma_0h:Kethrys Spire"
+   ],
+   "cities": [
+    "Vel Morrath",
+    "Kethrys Spire"
+   ],
+   "parts": [
+    "light",
+    "burst"
+   ],
+   "light": {
+    "Vel Morrath": {
+     "hours": {
+      "0": {
+       "0": [
+        {
+         "pic": "bs_n31j_night31_vel_00_0_0.png",
+         "ground": {
+          "lin": 0.022481,
+          "luma": 39.35,
+          "px": 37720
+         },
+         "person": {
+          "lin": 0.003773,
+          "luma": 8.33,
+          "px": 432
+         },
+         "state": {
+          "switch": 0.0,
+          "hour": 0.0,
+          "moon_lux": 2.3975,
+          "moon_casts": 0.0,
+          "sky": 0.2687,
+          "bias": 0.0,
+          "min_ev": 0.5,
+          "max_ev": 4.0,
+          "ambient": 0.0,
+          "night": 1.0,
+          "town": 1.0,
+          "open": 1.0,
+          "roofed": 0.0,
+          "old_moon": 2.3975,
+          "old_sky": 0.2687,
+          "old_bias": 0.0,
+          "x_exposure": 1.0,
+          "x_ambient": 0.0,
+          "x_cool": 0.0,
+          "x_moon": 1.7,
+          "x_sky": 4.0
+         }
+        },
+        {
+         "pic": "bs_n31j_night31_vel_00_0_2.png",
+         "ground": {
+          "lin": 0.023516,
+          "luma": 40.34,
+          "px": 37720
+         },
+         "person": {
+          "lin": 0.003265,
+          "luma": 7.77,
+          "px": 432
+         },
+         "state": {
+          "switch": 0.0,
+          "hour": 0.0,
+          "moon_lux": 2.3975,
+          "moon_casts": 0.0,
+          "sky": 0.2687,
+          "bias": 0.0,
+          "min_ev": 0.5,
+          "max_ev": 4.0,
+          "ambient": 0.0,
+          "night": 1.0,
+          "town": 1.0,
+          "open": 1.0,
+          "roofed": 0.0,
+          "old_moon": 2.3975,
+          "old_sky": 0.2687,
+          "old_bias": 0.0,
+          "x_exposure": 1.0,
+          "x_ambient": 0.0,
+          "x_cool": 0.0,
+          "x_moon": 1.7,
+          "x_sky": 4.0
+         }
+        }
+       ],
+       "1": [
+        {
+         "pic": "bs_n31j_night31_vel_00_1_1.png",
+         "ground": {
+          "lin": 0.049553,
+          "luma": 60.27,
+          "px": 37720
+         },
+         "person": {
+          "lin": 0.007598,
+          "luma": 16.69,
+          "px": 432
+         },
+         "state": {
+          "switch": 1.0,
+          "hour": 0.0,
+          "moon_lux": 4.0758,
+          "moon_casts": 0.0,
+          "sky": 1.0749,
+          "bias": 0.0,
+          "min_ev": 0.5,
+          "max_ev": 4.0,
+          "ambient": 0.0,
+          "night": 1.0,
+          "town": 1.0,
+          "open": 1.0,
+          "roofed": 0.0,
+          "old_moon": 2.3975,
+          "old_sky": 0.2687,
+          "old_bias": 0.0,
+          "x_exposure": 1.0,
+          "x_ambient": 0.0,
+          "x_cool": 0.0,
+          "x_moon": 1.7,
+          "x_sky": 4.0
+         }
+        },
+        {
+         "pic": "bs_n31j_night31_vel_00_1_3.png",
+         "ground": {
+          "lin": 0.049966,
+          "luma": 60.55,
+          "px": 37720
+         },
+         "person": {
+          "lin": 0.007721,
+          "luma": 15.47,
+          "px": 432
+         },
+         "state": {
+          "switch": 1.0,
+          "hour": 0.0,
+          "moon_lux": 4.0758,
+          "moon_casts": 0.0,
+          "sky": 1.0749,
+          "bias": 0.0,
+          "min_ev": 0.5,
+          "max_ev": 4.0,
+          "ambient": 0.0,
+          "night": 1.0,
+          "town": 1.0,
+          "open": 1.0,
+          "roofed": 0.0,
+          "old_moon": 2.3975,
+          "old_sky": 0.2687,
+          "old_bias": 0.0,
+          "x_exposure": 1.0,
+          "x_ambient": 0.0,
+          "x_cool": 0.0,
+          "x_moon": 1.7,
+          "x_sky": 4.0
+         }
+        }
+       ],
+       "ratio": {
+        "ground": 2.164,
+        "person": 2.177
+       },
+       "luma": {
+        "ground": [
+         39.8,
+         60.4
+        ],
+        "person": [
+         8.1,
+         16.1
+        ]
+       }
+      },
+      "2": {
+       "0": [
+        {
+         "pic": "bs_n31j_night31_vel_02_0_0.png",
+         "ground": {
+          "lin": 0.018376,
+          "luma": 34.5,
+          "px": 37720
+         },
+         "person": {
+          "lin": 0.003501,
+          "luma": 8.39,
+          "px": 432
+         },
+         "state": {
+          "switch": 0.0,
+          "hour": 2.0,
+          "moon_lux": 2.3975,
+          "moon_casts": 0.0,
+          "sky": 0.2687,
+          "bias": 0.0,
+          "min_ev": 0.5,
+          "max_ev": 4.0,
+          "ambient": 0.0,
+          "night": 1.0,
+          "town": 1.0,
+          "open": 1.0,
+          "roofed": 0.0,
+          "old_moon": 2.3975,
+          "old_sky": 0.2687,
+          "old_bias": 0.0,
+          "x_exposure": 1.0,
+          "x_ambient": 0.0,
+          "x_cool": 0.0,
+          "x_moon": 1.7,
+          "x_sky": 4.0
+         }
+        },
+        {
+         "pic": "bs_n31j_night31_vel_02_0_2.png",
+         "ground": {
+          "lin": 0.017913,
+          "luma": 34.02,
+          "px": 37720
+         },
+         "person": {
+          "lin": 0.002626,
+          "luma": 6.93,
+          "px": 432
+         },
+         "state": {
+          "switch": 0.0,
+          "hour": 2.0,
+          "moon_lux": 2.3975,
+          "moon_casts": 0.0,
+          "sky": 0.2687,
+          "bias": 0.0,
+          "min_ev": 0.5,
+          "max_ev": 4.0,
+          "ambient": 0.0,
+          "night": 1.0,
+          "town": 1.0,
+          "open": 1.0,
+          "roofed": 0.0,
+          "old_moon": 2.3975,
+          "old_sky": 0.2687,
+          "old_bias": 0.0,
+          "x_exposure": 1.0,
+          "x_ambient": 0.0,
+          "x_cool": 0.0,
+          "x_moon": 1.7,
+          "x_sky": 4.0
+         }
+        }
+       ],
+       "1": [
+        {
+         "pic": "bs_n31j_night31_vel_02_1_1.png",
+         "ground": {
+          "lin": 0.037763,
+          "luma": 51.77,
+          "px": 37720
+         },
+         "person": {
+          "lin": 0.005682,
+          "luma": 13.58,
+          "px": 432
+         },
+         "state": {
+          "switch": 1.0,
+          "hour": 2.0,
+          "moon_lux": 4.0758,
+          "moon_casts": 0.0,
+          "sky": 1.0749,
+          "bias": 0.0,
+          "min_ev": 0.5,
+          "max_ev": 4.0,
+          "ambient": 0.0,
+          "night": 1.0,
+          "town": 1.0,
+          "open": 1.0,
+          "roofed": 0.0,
+          "old_moon": 2.3975,
+          "old_sky": 0.2687,
+          "old_bias": 0.0,
+          "x_exposure": 1.0,
+          "x_ambient": 0.0,
+          "x_cool": 0.0,
+          "x_moon": 1.7,
+          "x_sky": 4.0
+         }
+        },
+        {
+         "pic": "bs_n31j_night31_vel_02_1_3.png",
+         "ground": {
+          "lin": 0.038005,
+          "luma": 51.84,
+          "px": 37720
+         },
+         "person": {
+          "lin": 0.006208,
+          "luma": 14.42,
+          "px": 432
+         },
+         "state": {
+          "switch": 1.0,
+          "hour": 2.0,
+          "moon_lux": 4.0758,
+          "moon_casts": 0.0,
+          "sky": 1.0749,
+          "bias": 0.0,
+          "min_ev": 0.5,
+          "max_ev": 4.0,
+          "ambient": 0.0,
+          "night": 1.0,
+          "town": 1.0,
+          "open": 1.0,
+          "roofed": 0.0,
+          "old_moon": 2.3975,
+          "old_sky": 0.2687,
+          "old_bias": 0.0,
+          "x_exposure": 1.0,
+          "x_ambient": 0.0,
+          "x_cool": 0.0,
+          "x_moon": 1.7,
+          "x_sky": 4.0
+         }
+        }
+       ],
+       "ratio": {
+        "ground": 2.088,
+        "person": 1.941
+       },
+       "luma": {
+        "ground": [
+         34.3,
+         51.8
+        ],
+        "person": [
+         7.7,
+         14.0
+        ]
+       }
+      }
+     },
+     "stand": {
+      "at": [
+       2757250,
+       3756800,
+       0
+      ],
+      "cam": [
+       2758750,
+       3756800,
+       170
+      ],
+      "lamp_m": 64.1,
+      "lit_lights_reaching": 0
+     },
+     "boxes": {
+      "ground": [
+       0.3722,
+       0.5423,
+       0.6278,
+       0.7011
+      ],
+      "person": [
+       0.4957,
+       0.3996,
+       0.5044,
+       0.4473
+      ]
+     },
+     "noon": {
+      "pic": "bs_n31j_night31_vel_noon.png",
+      "ground": {
+       "lin": 0.211221,
+       "luma": 123.17,
+       "px": 37720
+      },
+      "person": {
+       "lin": 0.046959,
+       "luma": 52.7,
+       "px": 432
+      },
+      "state": {
+       "switch": 1.0,
+       "hour": 12.0,
+       "moon_lux": 0.0,
+       "moon_casts": 0.0,
+       "sky": 1.5808,
+       "bias": 0.6,
+       "min_ev": 0.5,
+       "max_ev": 4.0,
+       "ambient": 0.0,
+       "night": 0.0,
+       "town": 1.0,
+       "open": 1.0,
+       "roofed": 0.0,
+       "old_moon": 0.0,
+       "old_sky": 1.5808,
+       "old_bias": 0.6,
+       "x_exposure": 1.0,
+       "x_ambient": 0.0,
+       "x_cool": 0.0,
+       "x_moon": 1.7,
+       "x_sky": 4.0
+      }
+     },
+     "ratio": {
+      "ground": 2.126,
+      "person": 2.059
+     }
+    },
+    "Kethrys Spire": {
+     "hours": {
+      "0": {
+       "0": [
+        {
+         "pic": "bs_n31j_night31_kethrys_00_0_0.png",
+         "ground": {
+          "lin": 0.018036,
+          "luma": 33.77,
+          "px": 37720
+         },
+         "person": {
+          "lin": 0.004501,
+          "luma": 11.01,
+          "px": 420
+         },
+         "state": {
+          "switch": 0.0,
+          "hour": 0.0,
+          "moon_lux": 2.3975,
+          "moon_casts": 0.0,
+          "sky": 0.2687,
+          "bias": 0.0,
+          "min_ev": 0.5,
+          "max_ev": 4.0,
+          "ambient": 0.0,
+          "night": 1.0,
+          "town": 1.0,
+          "open": 1.0,
+          "roofed": 0.0,
+          "old_moon": 2.3975,
+          "old_sky": 0.2687,
+          "old_bias": 0.0,
+          "x_exposure": 1.0,
+          "x_ambient": 0.0,
+          "x_cool": 0.0,
+          "x_moon": 1.7,
+          "x_sky": 4.0
+         }
+        },
+        {
+         "pic": "bs_n31j_night31_kethrys_00_0_2.png",
+         "ground": {
+          "lin": 0.018201,
+          "luma": 33.74,
+          "px": 37720
+         },
+         "person": {
+          "lin": 0.003151,
+          "luma": 8.57,
+          "px": 420
+         },
+         "state": {
+          "switch": 0.0,
+          "hour": 0.0,
+          "moon_lux": 2.3975,
+          "moon_casts": 0.0,
+          "sky": 0.2687,
+          "bias": 0.0,
+          "min_ev": 0.5,
+          "max_ev": 4.0,
+          "ambient": 0.0,
+          "night": 1.0,
+          "town": 1.0,
+          "open": 1.0,
+          "roofed": 0.0,
+          "old_moon": 2.3975,
+          "old_sky": 0.2687,
+          "old_bias": 0.0,
+          "x_exposure": 1.0,
+          "x_ambient": 0.0,
+          "x_cool": 0.0,
+          "x_moon": 1.7,
+          "x_sky": 4.0
+         }
+        }
+       ],
+       "1": [
+        {
+         "pic": "bs_n31j_night31_kethrys_00_1_1.png",
+         "ground": {
+          "lin": 0.035754,
+          "luma": 49.84,
+          "px": 37720
+         },
+         "person": {
+          "lin": 0.007038,
+          "luma": 15.55,
+          "px": 420
+         },
+         "state": {
+          "switch": 1.0,
+          "hour": 0.0,
+          "moon_lux": 4.0758,
+          "moon_casts": 0.0,
+          "sky": 1.0749,
+          "bias": 0.0,
+          "min_ev": 0.5,
+          "max_ev": 4.0,
+          "ambient": 0.0,
+          "night": 1.0,
+          "town": 1.0,
+          "open": 1.0,
+          "roofed": 0.0,
+          "old_moon": 2.3975,
+          "old_sky": 0.2687,
+          "old_bias": 0.0,
+          "x_exposure": 1.0,
+          "x_ambient": 0.0,
+          "x_cool": 0.0,
+          "x_moon": 1.7,
+          "x_sky": 4.0
+         }
+        },
+        {
+         "pic": "bs_n31j_night31_kethrys_00_1_3.png",
+         "ground": {
+          "lin": 0.036596,
+          "luma": 50.48,
+          "px": 37720
+         },
+         "person": {
+          "lin": 0.009166,
+          "luma": 18.13,
+          "px": 420
+         },
+         "state": {
+          "switch": 1.0,
+          "hour": 0.0,
+          "moon_lux": 4.0758,
+          "moon_casts": 0.0,
+          "sky": 1.0749,
+          "bias": 0.0,
+          "min_ev": 0.5,
+          "max_ev": 4.0,
+          "ambient": 0.0,
+          "night": 1.0,
+          "town": 1.0,
+          "open": 1.0,
+          "roofed": 0.0,
+          "old_moon": 2.3975,
+          "old_sky": 0.2687,
+          "old_bias": 0.0,
+          "x_exposure": 1.0,
+          "x_ambient": 0.0,
+          "x_cool": 0.0,
+          "x_moon": 1.7,
+          "x_sky": 4.0
+         }
+        }
+       ],
+       "ratio": {
+        "ground": 1.997,
+        "person": 2.118
+       },
+       "luma": {
+        "ground": [
+         33.8,
+         50.2
+        ],
+        "person": [
+         9.8,
+         16.8
+        ]
+       }
+      },
+      "2": {
+       "0": [
+        {
+         "pic": "bs_n31j_night31_kethrys_02_0_0.png",
+         "ground": {
+          "lin": 0.009318,
+          "luma": 21.77,
+          "px": 37720
+         },
+         "person": {
+          "lin": 0.00195,
+          "luma": 5.72,
+          "px": 420
+         },
+         "state": {
+          "switch": 0.0,
+          "hour": 2.0,
+          "moon_lux": 2.3975,
+          "moon_casts": 0.0,
+          "sky": 0.2687,
+          "bias": 0.0,
+          "min_ev": 0.5,
+          "max_ev": 4.0,
+          "ambient": 0.0,
+          "night": 1.0,
+          "town": 1.0,
+          "open": 1.0,
+          "roofed": 0.0,
+          "old_moon": 2.3975,
+          "old_sky": 0.2687,
+          "old_bias": 0.0,
+          "x_exposure": 1.0,
+          "x_ambient": 0.0,
+          "x_cool": 0.0,
+          "x_moon": 1.7,
+          "x_sky": 4.0
+         }
+        },
+        {
+         "pic": "bs_n31j_night31_kethrys_02_0_2.png",
+         "ground": {
+          "lin": 0.009415,
+          "luma": 22.21,
+          "px": 37720
+         },
+         "person": {
+          "lin": 0.001695,
+          "luma": 5.18,
+          "px": 420
+         },
+         "state": {
+          "switch": 0.0,
+          "hour": 2.0,
+          "moon_lux": 2.3975,
+          "moon_casts": 0.0,
+          "sky": 0.2687,
+          "bias": 0.0,
+          "min_ev": 0.5,
+          "max_ev": 4.0,
+          "ambient": 0.0,
+          "night": 1.0,
+          "town": 1.0,
+          "open": 1.0,
+          "roofed": 0.0,
+          "old_moon": 2.3975,
+          "old_sky": 0.2687,
+          "old_bias": 0.0,
+          "x_exposure": 1.0,
+          "x_ambient": 0.0,
+          "x_cool": 0.0,
+          "x_moon": 1.7,
+          "x_sky": 4.0
+         }
+        }
+       ],
+       "1": [
+        {
+         "pic": "bs_n31j_night31_kethrys_02_1_1.png",
+         "ground": {
+          "lin": 0.018244,
+          "luma": 33.35,
+          "px": 37720
+         },
+         "person": {
+          "lin": 0.003868,
+          "luma": 10.4,
+          "px": 420
+         },
+         "state": {
+          "switch": 1.0,
+          "hour": 2.0,
+          "moon_lux": 4.0758,
+          "moon_casts": 0.0,
+          "sky": 1.0749,
+          "bias": 0.0,
+          "min_ev": 0.5,
+          "max_ev": 4.0,
+          "ambient": 0.0,
+          "night": 1.0,
+          "town": 1.0,
+          "open": 1.0,
+          "roofed": 0.0,
+          "old_moon": 2.3975,
+          "old_sky": 0.2687,
+          "old_bias": 0.0,
+          "x_exposure": 1.0,
+          "x_ambient": 0.0,
+          "x_cool": 0.0,
+          "x_moon": 1.7,
+          "x_sky": 4.0
+         }
+        },
+        {
+         "pic": "bs_n31j_night31_kethrys_02_1_3.png",
+         "ground": {
+          "lin": 0.017807,
+          "luma": 32.87,
+          "px": 37720
+         },
+         "person": {
+          "lin": 0.01037,
+          "luma": 22.43,
+          "px": 420
+         },
+         "state": {
+          "switch": 1.0,
+          "hour": 2.0,
+          "moon_lux": 4.0758,
+          "moon_casts": 0.0,
+          "sky": 1.0749,
+          "bias": 0.0,
+          "min_ev": 0.5,
+          "max_ev": 4.0,
+          "ambient": 0.0,
+          "night": 1.0,
+          "town": 1.0,
+          "open": 1.0,
+          "roofed": 0.0,
+          "old_moon": 2.3975,
+          "old_sky": 0.2687,
+          "old_bias": 0.0,
+          "x_exposure": 1.0,
+          "x_ambient": 0.0,
+          "x_cool": 0.0,
+          "x_moon": 1.7,
+          "x_sky": 4.0
+         }
+        }
+       ],
+       "ratio": {
+        "ground": 1.924,
+        "person": 3.906
+       },
+       "luma": {
+        "ground": [
+         22.0,
+         33.1
+        ],
+        "person": [
+         5.4,
+         16.4
+        ]
+       }
+      }
+     },
+     "stand": {
+      "at": [
+       7621150,
+       -3504800,
+       0
+      ],
+      "cam": [
+       7622650,
+       -3504800,
+       170
+      ],
+      "lamp_m": 64.6,
+      "lit_lights_reaching": 0
+     },
+     "boxes": {
+      "ground": [
+       0.3721,
+       0.5419,
+       0.6279,
+       0.7002
+      ],
+      "person": [
+       0.4957,
+       0.3994,
+       0.5044,
+       0.447
+      ]
+     },
+     "noon": {
+      "pic": "bs_n31j_night31_kethrys_noon.png",
+      "ground": {
+       "lin": 0.153859,
+       "luma": 108.79,
+       "px": 37720
+      },
+      "person": {
+       "lin": 0.044915,
+       "luma": 49.15,
+       "px": 420
+      },
+      "state": {
+       "switch": 1.0,
+       "hour": 12.0,
+       "moon_lux": 0.0,
+       "moon_casts": 0.0,
+       "sky": 1.5808,
+       "bias": 0.6,
+       "min_ev": 0.5,
+       "max_ev": 4.0,
+       "ambient": 0.0,
+       "night": 0.0,
+       "town": 1.0,
+       "open": 1.0,
+       "roofed": 0.0,
+       "old_moon": 0.0,
+       "old_sky": 1.5808,
+       "old_bias": 0.6,
+       "x_exposure": 1.0,
+       "x_ambient": 0.0,
+       "x_cool": 0.0,
+       "x_moon": 1.7,
+       "x_sky": 4.0
+      }
+     },
+     "ratio": {
+      "ground": 1.961,
+      "person": 3.012
+     }
+    }
+   },
+   "rooms": [],
+   "burst": {
+    "Vel Morrath": {
+     "rows": [
+      {
+       "frames": 60,
+       "w": 1178,
+       "h": 594,
+       "fps": 20.3,
+       "luma": 21.36,
+       "luma_dark": 14.49,
+       "dark_share": 0.8474,
+       "spark_dark": 0.00689,
+       "speck_dark": 0.002905,
+       "spark_all": 0.005939,
+       "speck_all": 0.002521,
+       "noise_dark": 0.594,
+       "hour": 0.0,
+       "view": 0,
+       "switch": 0,
+       "state": {
+        "switch": 0.0,
+        "hour": 0.0,
+        "moon_lux": 2.3975,
+        "moon_casts": 0.0,
+        "sky": 0.2687,
+        "bias": 0.0,
+        "min_ev": 0.5,
+        "max_ev": 4.0,
+        "ambient": 0.0,
+        "night": 1.0,
+        "town": 1.0,
+        "open": 1.0,
+        "roofed": 0.0,
+        "old_moon": 2.3975,
+        "old_sky": 0.2687,
+        "old_bias": 0.0,
+        "x_exposure": 1.0,
+        "x_ambient": 0.0,
+        "x_cool": 0.0,
+        "x_moon": 1.7,
+        "x_sky": 4.0
+       }
+      },
+      {
+       "frames": 60,
+       "w": 1178,
+       "h": 594,
+       "fps": 18.4,
+       "luma": 40.12,
+       "luma_dark": 23.86,
+       "dark_share": 0.5879,
+       "spark_dark": 0.00355,
+       "speck_dark": 0.001167,
+       "spark_all": 0.00236,
+       "speck_all": 0.000789,
+       "noise_dark": 0.774,
+       "hour": 0.0,
+       "view": 0,
+       "switch": 1,
+       "state": {
+        "switch": 1.0,
+        "hour": 0.0,
+        "moon_lux": 4.0758,
+        "moon_casts": 0.0,
+        "sky": 1.0749,
+        "bias": 0.0,
+        "min_ev": 0.5,
+        "max_ev": 4.0,
+        "ambient": 0.0,
+        "night": 1.0,
+        "town": 1.0,
+        "open": 1.0,
+        "roofed": 0.0,
+        "old_moon": 2.3975,
+        "old_sky": 0.2687,
+        "old_bias": 0.0,
+        "x_exposure": 1.0,
+        "x_ambient": 0.0,
+        "x_cool": 0.0,
+        "x_moon": 1.7,
+        "x_sky": 4.0
+       }
+      },
+      {
+       "frames": 60,
+       "w": 1178,
+       "h": 594,
+       "fps": 19.8,
+       "luma": 40.14,
+       "luma_dark": 23.0,
+       "dark_share": 0.5815,
+       "spark_dark": 0.003805,
+       "speck_dark": 0.001306,
+       "spark_all": 0.002523,
+       "speck_all": 0.00087,
+       "noise_dark": 0.803,
+       "hour": 0.0,
+       "view": 0,
+       "switch": 1,
+       "state": {
+        "switch": 1.0,
+        "hour": 0.0,
+        "moon_lux": 4.0758,
+        "moon_casts": 0.0,
+        "sky": 1.0749,
+        "bias": 0.0,
+        "min_ev": 0.5,
+        "max_ev": 4.0,
+        "ambient": 0.0,
+        "night": 1.0,
+        "town": 1.0,
+        "open": 1.0,
+        "roofed": 0.0,
+        "old_moon": 2.3975,
+        "old_sky": 0.2687,
+        "old_bias": 0.0,
+        "x_exposure": 1.0,
+        "x_ambient": 0.0,
+        "x_cool": 0.0,
+        "x_moon": 1.7,
+        "x_sky": 4.0
+       }
+      },
+      {
+       "frames": 60,
+       "w": 1178,
+       "h": 594,
+       "fps": 19.7,
+       "luma": 21.24,
+       "luma_dark": 14.16,
+       "dark_share": 0.8446,
+       "spark_dark": 0.008156,
+       "speck_dark": 0.003308,
+       "spark_all": 0.007008,
+       "speck_all": 0.002862,
+       "noise_dark": 0.576,
+       "hour": 0.0,
+       "view": 0,
+       "switch": 0,
+       "state": {
+        "switch": 0.0,
+        "hour": 0.0,
+        "moon_lux": 2.3975,
+        "moon_casts": 0.0,
+        "sky": 0.2687,
+        "bias": 0.0,
+        "min_ev": 0.5,
+        "max_ev": 4.0,
+        "ambient": 0.0,
+        "night": 1.0,
+        "town": 1.0,
+        "open": 1.0,
+        "roofed": 0.0,
+        "old_moon": 2.3975,
+        "old_sky": 0.2687,
+        "old_bias": 0.0,
+        "x_exposure": 1.0,
+        "x_ambient": 0.0,
+        "x_cool": 0.0,
+        "x_moon": 1.7,
+        "x_sky": 4.0
+       }
+      },
+      {
+       "frames": 60,
+       "w": 1178,
+       "h": 594,
+       "fps": 19.6,
+       "luma": 47.61,
+       "luma_dark": 16.23,
+       "dark_share": 0.573,
+       "spark_dark": 0.001472,
+       "speck_dark": 0.000476,
+       "spark_all": 0.000928,
+       "speck_all": 0.000293,
+       "noise_dark": 0.774,
+       "hour": 0.0,
+       "view": 1,
+       "switch": 1,
+       "state": {
+        "switch": 1.0,
+        "hour": 0.0,
+        "moon_lux": 4.0758,
+        "moon_casts": 0.0,
+        "sky": 1.0749,
+        "bias": 0.0,
+        "min_ev": 0.5,
+        "max_ev": 4.0,
+        "ambient": 0.0,
+        "night": 1.0,
+        "town": 1.0,
+        "open": 1.0,
+        "roofed": 0.0,
+        "old_moon": 2.3975,
+        "old_sky": 0.2687,
+        "old_bias": 0.0,
+        "x_exposure": 1.0,
+        "x_ambient": 0.0,
+        "x_cool": 0.0,
+        "x_moon": 1.7,
+        "x_sky": 4.0
+       }
+      },
+      {
+       "frames": 60,
+       "w": 1178,
+       "h": 594,
+       "fps": 17.8,
+       "luma": 32.24,
+       "luma_dark": 11.57,
+       "dark_share": 0.674,
+       "spark_dark": 0.002686,
+       "speck_dark": 0.001015,
+       "spark_all": 0.001908,
+       "speck_all": 0.00072,
+       "noise_dark": 0.406,
+       "hour": 0.0,
+       "view": 1,
+       "switch": 0,
+       "state": {
+        "switch": 0.0,
+        "hour": 0.0,
+        "moon_lux": 2.3975,
+        "moon_casts": 0.0,
+        "sky": 0.2687,
+        "bias": 0.0,
+        "min_ev": 0.5,
+        "max_ev": 4.0,
+        "ambient": 0.0,
+        "night": 1.0,
+        "town": 1.0,
+        "open": 1.0,
+        "roofed": 0.0,
+        "old_moon": 2.3975,
+        "old_sky": 0.2687,
+        "old_bias": 0.0,
+        "x_exposure": 1.0,
+        "x_ambient": 0.0,
+        "x_cool": 0.0,
+        "x_moon": 1.7,
+        "x_sky": 4.0
+       }
+      },
+      {
+       "frames": 60,
+       "w": 1178,
+       "h": 594,
+       "fps": 19.6,
+       "luma": 32.19,
+       "luma_dark": 11.43,
+       "dark_share": 0.6741,
+       "spark_dark": 0.003097,
+       "speck_dark": 0.001536,
+       "spark_all": 0.002146,
+       "speck_all": 0.001059,
+       "noise_dark": 0.442,
+       "hour": 0.0,
+       "view": 1,
+       "switch": 0,
+       "state": {
+        "switch": 0.0,
+        "hour": 0.0,
+        "moon_lux": 2.3975,
+        "moon_casts": 0.0,
+        "sky": 0.2687,
+        "bias": 0.0,
+        "min_ev": 0.5,
+        "max_ev": 4.0,
+        "ambient": 0.0,
+        "night": 1.0,
+        "town": 1.0,
+        "open": 1.0,
+        "roofed": 0.0,
+        "old_moon": 2.3975,
+        "old_sky": 0.2687,
+        "old_bias": 0.0,
+        "x_exposure": 1.0,
+        "x_ambient": 0.0,
+        "x_cool": 0.0,
+        "x_moon": 1.7,
+        "x_sky": 4.0
+       }
+      },
+      {
+       "frames": 60,
+       "w": 1178,
+       "h": 594,
+       "fps": 18.5,
+       "luma": 48.52,
+       "luma_dark": 16.97,
+       "dark_share": 0.5656,
+       "spark_dark": 0.002978,
+       "speck_dark": 0.000581,
+       "spark_all": 0.001792,
+       "speck_all": 0.000352,
+       "noise_dark": 1.184,
+       "hour": 0.0,
+       "view": 1,
+       "switch": 1,
+       "state": {
+        "switch": 1.0,
+        "hour": 0.0,
+        "moon_lux": 4.0758,
+        "moon_casts": 0.0,
+        "sky": 1.0749,
+        "bias": 0.0,
+        "min_ev": 0.5,
+        "max_ev": 4.0,
+        "ambient": 0.0,
+        "night": 1.0,
+        "town": 1.0,
+        "open": 1.0,
+        "roofed": 0.0,
+        "old_moon": 2.3975,
+        "old_sky": 0.2687,
+        "old_bias": 0.0,
+        "x_exposure": 1.0,
+        "x_ambient": 0.0,
+        "x_cool": 0.0,
+        "x_moon": 1.7,
+        "x_sky": 4.0
+       }
+      }
+     ],
+     "upscaler": "5|1|1|33.3|4|DLSS Ultra Performance (draws 33 %)",
+     "lit_buildings": 88,
+     "views": [
+      {
+       "bld": 0,
+       "style": 4,
+       "d": 2500.0
+      },
+      {
+       "bld": 0,
+       "style": 4,
+       "d": 4500.0
+      }
+     ],
+     "summary": {
+      "0": {
+       "views": 2,
+       "spark_all": {
+        "off": 0.0042502,
+        "on": 0.0019008,
+        "ratio": 0.447,
+        "spread": 0.0005835,
+        "limit": 0.0052608
+       },
+       "spark_dark": {
+        "off": 0.0052073,
+        "on": 0.0029512,
+        "ratio": 0.567,
+        "spread": 0.0008595,
+        "limit": 0.0065925
+       },
+       "noise_dark": {
+        "off": 0.5045,
+        "on": 0.88375,
+        "ratio": 1.752,
+        "spread": 0.12325,
+        "limit": 0.6982
+       },
+       "luma": [
+        26.7575,
+        44.0975
+       ],
+       "luma_dark": [
+        12.9125,
+        20.015
+       ],
+       "dark_share": [
+        0.76,
+        0.577
+       ],
+       "fps": [
+        19.35,
+        19.075
+       ],
+       "noise_per_luma": [
+        0.03886,
+        0.0462
+       ]
+      }
+     }
+    },
+    "Kethrys Spire": {
+     "rows": [
+      {
+       "frames": 60,
+       "w": 1178,
+       "h": 594,
+       "fps": 14.9,
+       "luma": 40.46,
+       "luma_dark": 8.9,
+       "dark_share": 0.5397,
+       "spark_dark": 0.001511,
+       "speck_dark": 0.000575,
+       "spark_all": 0.000924,
+       "speck_all": 0.000341,
+       "noise_dark": 0.282,
+       "hour": 0.0,
+       "view": 0,
+       "switch": 0,
+       "state": {
+        "switch": 0.0,
+        "hour": 0.0,
+        "moon_lux": 2.3975,
+        "moon_casts": 0.0,
+        "sky": 0.2687,
+        "bias": 0.0,
+        "min_ev": 0.5,
+        "max_ev": 4.0,
+        "ambient": 0.0,
+        "night": 1.0,
+        "town": 1.0,
+        "open": 1.0,
+        "roofed": 0.0,
+        "old_moon": 2.3975,
+        "old_sky": 0.2687,
+        "old_bias": 0.0,
+        "x_exposure": 1.0,
+        "x_ambient": 0.0,
+        "x_cool": 0.0,
+        "x_moon": 1.7,
+        "x_sky": 4.0
+       }
+      },
+      {
+       "frames": 60,
+       "w": 1178,
+       "h": 594,
+       "fps": 14.9,
+       "luma": 45.88,
+       "luma_dark": 7.93,
+       "dark_share": 0.4744,
+       "spark_dark": 0.001412,
+       "speck_dark": 0.00053,
+       "spark_all": 0.00088,
+       "speck_all": 0.000317,
+       "noise_dark": 0.289,
+       "hour": 0.0,
+       "view": 0,
+       "switch": 1,
+       "state": {
+        "switch": 1.0,
+        "hour": 0.0,
+        "moon_lux": 4.0758,
+        "moon_casts": 0.0,
+        "sky": 1.0749,
+        "bias": 0.0,
+        "min_ev": 0.5,
+        "max_ev": 4.0,
+        "ambient": 0.0,
+        "night": 1.0,
+        "town": 1.0,
+        "open": 1.0,
+        "roofed": 0.0,
+        "old_moon": 2.3975,
+        "old_sky": 0.2687,
+        "old_bias": 0.0,
+        "x_exposure": 1.0,
+        "x_ambient": 0.0,
+        "x_cool": 0.0,
+        "x_moon": 1.7,
+        "x_sky": 4.0
+       }
+      },
+      {
+       "frames": 60,
+       "w": 1178,
+       "h": 594,
+       "fps": 14.9,
+       "luma": 45.95,
+       "luma_dark": 7.87,
+       "dark_share": 0.474,
+       "spark_dark": 0.001452,
+       "speck_dark": 0.000568,
+       "spark_all": 0.0009,
+       "speck_all": 0.000333,
+       "noise_dark": 0.297,
+       "hour": 0.0,
+       "view": 0,
+       "switch": 1,
+       "state": {
+        "switch": 1.0,
+        "hour": 0.0,
+        "moon_lux": 4.0758,
+        "moon_casts": 0.0,
+        "sky": 1.0749,
+        "bias": 0.0,
+        "min_ev": 0.5,
+        "max_ev": 4.0,
+        "ambient": 0.0,
+        "night": 1.0,
+        "town": 1.0,
+        "open": 1.0,
+        "roofed": 0.0,
+        "old_moon": 2.3975,
+        "old_sky": 0.2687,
+        "old_bias": 0.0,
+        "x_exposure": 1.0,
+        "x_ambient": 0.0,
+        "x_cool": 0.0,
+        "x_moon": 1.7,
+        "x_sky": 4.0
+       }
+      },
+      {
+       "frames": 60,
+       "w": 1178,
+       "h": 594,
+       "fps": 14.6,
+       "luma": 40.35,
+       "luma_dark": 8.89,
+       "dark_share": 0.541,
+       "spark_dark": 0.001468,
+       "speck_dark": 0.000536,
+       "spark_all": 0.000904,
+       "speck_all": 0.000325,
+       "noise_dark": 0.279,
+       "hour": 0.0,
+       "view": 0,
+       "switch": 0,
+       "state": {
+        "switch": 0.0,
+        "hour": 0.0,
+        "moon_lux": 2.3975,
+        "moon_casts": 0.0,
+        "sky": 0.2687,
+        "bias": 0.0,
+        "min_ev": 0.5,
+        "max_ev": 4.0,
+        "ambient": 0.0,
+        "night": 1.0,
+        "town": 1.0,
+        "open": 1.0,
+        "roofed": 0.0,
+        "old_moon": 2.3975,
+        "old_sky": 0.2687,
+        "old_bias": 0.0,
+        "x_exposure": 1.0,
+        "x_ambient": 0.0,
+        "x_cool": 0.0,
+        "x_moon": 1.7,
+        "x_sky": 4.0
+       }
+      },
+      {
+       "frames": 60,
+       "w": 1178,
+       "h": 594,
+       "fps": 12.7,
+       "luma": 24.65,
+       "luma_dark": 7.84,
+       "dark_share": 0.7689,
+       "spark_dark": 0.036873,
+       "speck_dark": 0.000945,
+       "spark_all": 0.028412,
+       "speck_all": 0.000768,
+       "noise_dark": 1.313,
+       "hour": 0.0,
+       "view": 1,
+       "switch": 1,
+       "state": {
+        "switch": 1.0,
+        "hour": 0.0,
+        "moon_lux": 4.0758,
+        "moon_casts": 0.0,
+        "sky": 1.0749,
+        "bias": 0.0,
+        "min_ev": 0.5,
+        "max_ev": 4.0,
+        "ambient": 0.0,
+        "night": 1.0,
+        "town": 1.0,
+        "open": 1.0,
+        "roofed": 0.0,
+        "old_moon": 2.3975,
+        "old_sky": 0.2687,
+        "old_bias": 0.0,
+        "x_exposure": 1.0,
+        "x_ambient": 0.0,
+        "x_cool": 0.0,
+        "x_moon": 1.7,
+        "x_sky": 4.0
+       }
+      },
+      {
+       "frames": 60,
+       "w": 1178,
+       "h": 594,
+       "fps": 12.9,
+       "luma": 19.22,
+       "luma_dark": 6.77,
+       "dark_share": 0.8215,
+       "spark_dark": 0.025058,
+       "speck_dark": 0.000675,
+       "spark_all": 0.020839,
+       "speck_all": 0.000608,
+       "noise_dark": 0.976,
+       "hour": 0.0,
+       "view": 1,
+       "switch": 0,
+       "state": {
+        "switch": 0.0,
+        "hour": 0.0,
+        "moon_lux": 2.3975,
+        "moon_casts": 0.0,
+        "sky": 0.2687,
+        "bias": 0.0,
+        "min_ev": 0.5,
+        "max_ev": 4.0,
+        "ambient": 0.0,
+        "night": 1.0,
+        "town": 1.0,
+        "open": 1.0,
+        "roofed": 0.0,
+        "old_moon": 2.3975,
+        "old_sky": 0.2687,
+        "old_bias": 0.0,
+        "x_exposure": 1.0,
+        "x_ambient": 0.0,
+        "x_cool": 0.0,
+        "x_moon": 1.7,
+        "x_sky": 4.0
+       }
+      },
+      {
+       "frames": 60,
+       "w": 1178,
+       "h": 594,
+       "fps": 13.0,
+       "luma": 18.6,
+       "luma_dark": 6.42,
+       "dark_share": 0.8309,
+       "spark_dark": 0.038684,
+       "speck_dark": 0.000717,
+       "spark_all": 0.032255,
+       "speck_all": 0.000649,
+       "noise_dark": 1.173,
+       "hour": 0.0,
+       "view": 1,
+       "switch": 0,
+       "state": {
+        "switch": 0.0,
+        "hour": 0.0,
+        "moon_lux": 2.3975,
+        "moon_casts": 0.0,
+        "sky": 0.2687,
+        "bias": 0.0,
+        "min_ev": 0.5,
+        "max_ev": 4.0,
+        "ambient": 0.0,
+        "night": 1.0,
+        "town": 1.0,
+        "open": 1.0,
+        "roofed": 0.0,
+        "old_moon": 2.3975,
+        "old_sky": 0.2687,
+        "old_bias": 0.0,
+        "x_exposure": 1.0,
+        "x_ambient": 0.0,
+        "x_cool": 0.0,
+        "x_moon": 1.7,
+        "x_sky": 4.0
+       }
+      },
+      {
+       "frames": 60,
+       "w": 1178,
+       "h": 594,
+       "fps": 13.0,
+       "luma": 27.3,
+       "luma_dark": 8.99,
+       "dark_share": 0.7357,
+       "spark_dark": 0.053232,
+       "speck_dark": 0.001094,
+       "spark_all": 0.039399,
+       "speck_all": 0.000848,
+       "noise_dark": 1.886,
+       "hour": 0.0,
+       "view": 1,
+       "switch": 1,
+       "state": {
+        "switch": 1.0,
+        "hour": 0.0,
+        "moon_lux": 4.0758,
+        "moon_casts": 0.0,
+        "sky": 1.0749,
+        "bias": 0.0,
+        "min_ev": 0.5,
+        "max_ev": 4.0,
+        "ambient": 0.0,
+        "night": 1.0,
+        "town": 1.0,
+        "open": 1.0,
+        "roofed": 0.0,
+        "old_moon": 2.3975,
+        "old_sky": 0.2687,
+        "old_bias": 0.0,
+        "x_exposure": 1.0,
+        "x_ambient": 0.0,
+        "x_cool": 0.0,
+        "x_moon": 1.7,
+        "x_sky": 4.0
+       }
+      }
+     ],
+     "upscaler": "5|1|1|33.3|4|DLSS Ultra Performance (draws 33 %)",
+     "lit_buildings": 111,
+     "views": [
+      {
+       "bld": 1,
+       "style": 6,
+       "d": 2500.0
+      },
+      {
+       "bld": 1,
+       "style": 6,
+       "d": 4500.0
+      }
+     ],
+     "summary": {
+      "0": {
+       "views": 2,
+       "spark_all": {
+        "off": 0.0137305,
+        "on": 0.0173978,
+        "ratio": 1.267,
+        "spread": 0.0056108,
+        "limit": 0.0207163
+       },
+       "spark_dark": {
+        "off": 0.0166803,
+        "on": 0.0232422,
+        "ratio": 1.393,
+        "spread": 0.007517,
+        "limit": 0.0258703
+       },
+       "noise_dark": {
+        "off": 0.6775,
+        "on": 0.94625,
+        "ratio": 1.397,
+        "spread": 0.19525,
+        "limit": 0.9605
+       },
+       "luma": [
+        29.6575,
+        35.945
+       ],
+       "luma_dark": [
+        7.745,
+        8.1575
+       ],
+       "dark_share": [
+        0.6833,
+        0.6132
+       ],
+       "fps": [
+        13.85,
+        13.875
+       ],
+       "noise_per_luma": [
+        0.09749,
+        0.11286
+       ]
+      }
+     }
+    }
+   },
+   "set": {
+    "nightmoon31": [
+     1.7000000476837158,
+     1.7000000476837158
+    ],
+    "nightsky31": [
+     2.0,
+     4.0
+    ]
+   },
+   "secs_at": {
+    "Vel Morrath": 0,
+    "Kethrys Spire": 249
+   },
+   "old_night": {
+    "hour": 0.0,
+    "moon_lux": 2.3975,
+    "moon_casts": 0.0,
+    "sky": 0.2687,
+    "bias": 0.0,
+    "min_ev": 0.5,
+    "max_ev": 4.0,
+    "ambient": 0.0
+   },
+   "reach": [
+    {
+     "m_outside": 0.0,
+     "town": 1.0,
+     "expected": 1.0,
+     "open": 1.0
+    },
+    {
+     "m_outside": 6.0,
+     "town": 0.9896,
+     "expected": 0.9896,
+     "open": 1.0
+    },
+    {
+     "m_outside": 51.0,
+     "town": 0.485,
+     "expected": 0.485,
+     "open": 1.0
+    },
+    {
+     "m_outside": 251.0,
+     "town": 0.0,
+     "expected": 0.0,
+     "open": 1.0
+    }
+   ],
+   "secs": 506.5,
+   "ratio_mean": {
+    "ground": 2.043,
+    "person": 2.535
+   },
+   "noon_over_midnight": {
+    "Vel Morrath": 2.04,
+    "Kethrys Spire": 2.17
+   }
+  },
+  {
+   "step": "nightlight31",
+   "ok": false,
+   "failed": [
+    "ground_2.69x:Kethrys Spire",
+    "person_4.85x:Kethrys Spire",
+    "ground_mean_2.62x",
+    "person_mean_3.63x",
+    "noise_per_luma_0h:Vel Morrath"
+   ],
+   "cities": [
+    "Vel Morrath",
+    "Kethrys Spire"
+   ],
+   "parts": [
+    "light",
+    "burst"
+   ],
+   "light": {
+    "Vel Morrath": {
+     "hours": {
+      "0": {
+       "0": [
+        {
+         "pic": "bs_n31j_night31_vel_00_0_0.png",
+         "ground": {
+          "lin": 0.022331,
+          "luma": 39.16,
+          "px": 37720
+         },
+         "person": {
+          "lin": 0.005799,
+          "luma": 11.63,
+          "px": 432
+         },
+         "state": {
+          "switch": 0.0,
+          "hour": 0.0,
+          "moon_lux": 2.3975,
+          "moon_casts": 0.0,
+          "sky": 0.2687,
+          "bias": 0.0,
+          "min_ev": 0.5,
+          "max_ev": 4.0,
+          "ambient": 0.0,
+          "night": 1.0,
+          "town": 1.0,
+          "open": 1.0,
+          "roofed": 0.0,
+          "old_moon": 2.3975,
+          "old_sky": 0.2687,
+          "old_bias": 0.0,
+          "x_exposure": 1.0,
+          "x_ambient": 0.0,
+          "x_cool": 0.0,
+          "x_moon": 1.7,
+          "x_sky": 7.0
+         }
+        },
+        {
+         "pic": "bs_n31j_night31_vel_00_0_2.png",
+         "ground": {
+          "lin": 0.022767,
+          "luma": 39.58,
+          "px": 37720
+         },
+         "person": {
+          "lin": 0.00528,
+          "luma": 11.49,
+          "px": 432
+         },
+         "state": {
+          "switch": 0.0,
+          "hour": 0.0,
+          "moon_lux": 2.3975,
+          "moon_casts": 0.0,
+          "sky": 0.2687,
+          "bias": 0.0,
+          "min_ev": 0.5,
+          "max_ev": 4.0,
+          "ambient": 0.0,
+          "night": 1.0,
+          "town": 1.0,
+          "open": 1.0,
+          "roofed": 0.0,
+          "old_moon": 2.3975,
+          "old_sky": 0.2687,
+          "old_bias": 0.0,
+          "x_exposure": 1.0,
+          "x_ambient": 0.0,
+          "x_cool": 0.0,
+          "x_moon": 1.7,
+          "x_sky": 7.0
+         }
+        }
+       ],
+       "1": [
+        {
+         "pic": "bs_n31j_night31_vel_00_1_1.png",
+         "ground": {
+          "lin": 0.056157,
+          "luma": 64.28,
+          "px": 37720
+         },
+         "person": {
+          "lin": 0.010189,
+          "luma": 20.95,
+          "px": 432
+         },
+         "state": {
+          "switch": 1.0,
+          "hour": 0.0,
+          "moon_lux": 4.0758,
+          "moon_casts": 0.0,
+          "sky": 1.8812,
+          "bias": 0.0,
+          "min_ev": 0.5,
+          "max_ev": 4.0,
+          "ambient": 0.0,
+          "night": 1.0,
+          "town": 1.0,
+          "open": 1.0,
+          "roofed": 0.0,
+          "old_moon": 2.3975,
+          "old_sky": 0.2687,
+          "old_bias": 0.0,
+          "x_exposure": 1.0,
+          "x_ambient": 0.0,
+          "x_cool": 0.0,
+          "x_moon": 1.7,
+          "x_sky": 7.0
+         }
+        },
+        {
+         "pic": "bs_n31j_night31_vel_00_1_3.png",
+         "ground": {
+          "lin": 0.057369,
+          "luma": 64.92,
+          "px": 37720
+         },
+         "person": {
+          "lin": 0.010532,
+          "luma": 20.79,
+          "px": 432
+         },
+         "state": {
+          "switch": 1.0,
+          "hour": 0.0,
+          "moon_lux": 4.0758,
+          "moon_casts": 0.0,
+          "sky": 1.8812,
+          "bias": 0.0,
+          "min_ev": 0.5,
+          "max_ev": 4.0,
+          "ambient": 0.0,
+          "night": 1.0,
+          "town": 1.0,
+          "open": 1.0,
+          "roofed": 0.0,
+          "old_moon": 2.3975,
+          "old_sky": 0.2687,
+          "old_bias": 0.0,
+          "x_exposure": 1.0,
+          "x_ambient": 0.0,
+          "x_cool": 0.0,
+          "x_moon": 1.7,
+          "x_sky": 7.0
+         }
+        }
+       ],
+       "ratio": {
+        "ground": 2.517,
+        "person": 1.87
+       },
+       "luma": {
+        "ground": [
+         39.4,
+         64.6
+        ],
+        "person": [
+         11.6,
+         20.9
+        ]
+       }
+      },
+      "2": {
+       "0": [
+        {
+         "pic": "bs_n31j_night31_vel_02_0_0.png",
+         "ground": {
+          "lin": 0.017191,
+          "luma": 33.25,
+          "px": 37720
+         },
+         "person": {
+          "lin": 0.003282,
+          "luma": 7.84,
+          "px": 432
+         },
+         "state": {
+          "switch": 0.0,
+          "hour": 2.0,
+          "moon_lux": 2.3975,
+          "moon_casts": 0.0,
+          "sky": 0.2687,
+          "bias": 0.0,
+          "min_ev": 0.5,
+          "max_ev": 4.0,
+          "ambient": 0.0,
+          "night": 1.0,
+          "town": 1.0,
+          "open": 1.0,
+          "roofed": 0.0,
+          "old_moon": 2.3975,
+          "old_sky": 0.2687,
+          "old_bias": 0.0,
+          "x_exposure": 1.0,
+          "x_ambient": 0.0,
+          "x_cool": 0.0,
+          "x_moon": 1.7,
+          "x_sky": 7.0
+         }
+        },
+        {
+         "pic": "bs_n31j_night31_vel_02_0_2.png",
+         "ground": {
+          "lin": 0.017056,
+          "luma": 33.14,
+          "px": 37720
+         },
+         "person": {
+          "lin": 0.002942,
+          "luma": 7.61,
+          "px": 432
+         },
+         "state": {
+          "switch": 0.0,
+          "hour": 2.0,
+          "moon_lux": 2.3975,
+          "moon_casts": 0.0,
+          "sky": 0.2687,
+          "bias": 0.0,
+          "min_ev": 0.5,
+          "max_ev": 4.0,
+          "ambient": 0.0,
+          "night": 1.0,
+          "town": 1.0,
+          "open": 1.0,
+          "roofed": 0.0,
+          "old_moon": 2.3975,
+          "old_sky": 0.2687,
+          "old_bias": 0.0,
+          "x_exposure": 1.0,
+          "x_ambient": 0.0,
+          "x_cool": 0.0,
+          "x_moon": 1.7,
+          "x_sky": 7.0
+         }
+        }
+       ],
+       "1": [
+        {
+         "pic": "bs_n31j_night31_vel_02_1_1.png",
+         "ground": {
+          "lin": 0.044467,
+          "luma": 56.3,
+          "px": 37720
+         },
+         "person": {
+          "lin": 0.009322,
+          "luma": 20.45,
+          "px": 432
+         },
+         "state": {
+          "switch": 1.0,
+          "hour": 2.0,
+          "moon_lux": 4.0758,
+          "moon_casts": 0.0,
+          "sky": 1.8812,
+          "bias": 0.0,
+          "min_ev": 0.5,
+          "max_ev": 4.0,
+          "ambient": 0.0,
+          "night": 1.0,
+          "town": 1.0,
+          "open": 1.0,
+          "roofed": 0.0,
+          "old_moon": 2.3975,
+          "old_sky": 0.2687,
+          "old_bias": 0.0,
+          "x_exposure": 1.0,
+          "x_ambient": 0.0,
+          "x_cool": 0.0,
+          "x_moon": 1.7,
+          "x_sky": 7.0
+         }
+        },
+        {
+         "pic": "bs_n31j_night31_vel_02_1_3.png",
+         "ground": {
+          "lin": 0.044445,
+          "luma": 56.3,
+          "px": 37720
+         },
+         "person": {
+          "lin": 0.009181,
+          "luma": 19.44,
+          "px": 432
+         },
+         "state": {
+          "switch": 1.0,
+          "hour": 2.0,
+          "moon_lux": 4.0758,
+          "moon_casts": 0.0,
+          "sky": 1.8812,
+          "bias": 0.0,
+          "min_ev": 0.5,
+          "max_ev": 4.0,
+          "ambient": 0.0,
+          "night": 1.0,
+          "town": 1.0,
+          "open": 1.0,
+          "roofed": 0.0,
+          "old_moon": 2.3975,
+          "old_sky": 0.2687,
+          "old_bias": 0.0,
+          "x_exposure": 1.0,
+          "x_ambient": 0.0,
+          "x_cool": 0.0,
+          "x_moon": 1.7,
+          "x_sky": 7.0
+         }
+        }
+       ],
+       "ratio": {
+        "ground": 2.596,
+        "person": 2.973
+       },
+       "luma": {
+        "ground": [
+         33.2,
+         56.3
+        ],
+        "person": [
+         7.7,
+         19.9
+        ]
+       }
+      }
+     },
+     "stand": {
+      "at": [
+       2757250,
+       3756800,
+       0
+      ],
+      "cam": [
+       2758750,
+       3756800,
+       170
+      ],
+      "lamp_m": 64.1,
+      "lit_lights_reaching": 0
+     },
+     "boxes": {
+      "ground": [
+       0.3722,
+       0.5423,
+       0.6278,
+       0.7011
+      ],
+      "person": [
+       0.4957,
+       0.3996,
+       0.5044,
+       0.4473
+      ]
+     },
+     "noon": {
+      "pic": "bs_n31j_night31_vel_noon.png",
+      "ground": {
+       "lin": 0.213991,
+       "luma": 124.0,
+       "px": 37720
+      },
+      "person": {
+       "lin": 0.041661,
+       "luma": 50.39,
+       "px": 432
+      },
+      "state": {
+       "switch": 1.0,
+       "hour": 12.0,
+       "moon_lux": 0.0,
+       "moon_casts": 0.0,
+       "sky": 1.5808,
+       "bias": 0.6,
+       "min_ev": 0.5,
+       "max_ev": 4.0,
+       "ambient": 0.0,
+       "night": 0.0,
+       "town": 1.0,
+       "open": 1.0,
+       "roofed": 0.0,
+       "old_moon": 0.0,
+       "old_sky": 1.5808,
+       "old_bias": 0.6,
+       "x_exposure": 1.0,
+       "x_ambient": 0.0,
+       "x_cool": 0.0,
+       "x_moon": 1.7,
+       "x_sky": 7.0
+      }
+     },
+     "ratio": {
+      "ground": 2.556,
+      "person": 2.421
+     }
+    },
+    "Kethrys Spire": {
+     "hours": {
+      "0": {
+       "0": [
+        {
+         "pic": "bs_n31j_night31_kethrys_00_0_0.png",
+         "ground": {
+          "lin": 0.016411,
+          "luma": 31.52,
+          "px": 37720
+         },
+         "person": {
+          "lin": 0.0026,
+          "luma": 7.0,
+          "px": 420
+         },
+         "state": {
+          "switch": 0.0,
+          "hour": 0.0,
+          "moon_lux": 2.3975,
+          "moon_casts": 0.0,
+          "sky": 0.2687,
+          "bias": 0.0,
+          "min_ev": 0.5,
+          "max_ev": 4.0,
+          "ambient": 0.0,
+          "night": 1.0,
+          "town": 1.0,
+          "open": 1.0,
+          "roofed": 0.0,
+          "old_moon": 2.3975,
+          "old_sky": 0.2687,
+          "old_bias": 0.0,
+          "x_exposure": 1.0,
+          "x_ambient": 0.0,
+          "x_cool": 0.0,
+          "x_moon": 1.7,
+          "x_sky": 7.0
+         }
+        },
+        {
+         "pic": "bs_n31j_night31_kethrys_00_0_2.png",
+         "ground": {
+          "lin": 0.016636,
+          "luma": 31.83,
+          "px": 37720
+         },
+         "person": {
+          "lin": 0.00305,
+          "luma": 7.48,
+          "px": 420
+         },
+         "state": {
+          "switch": 0.0,
+          "hour": 0.0,
+          "moon_lux": 2.3975,
+          "moon_casts": 0.0,
+          "sky": 0.2687,
+          "bias": 0.0,
+          "min_ev": 0.5,
+          "max_ev": 4.0,
+          "ambient": 0.0,
+          "night": 1.0,
+          "town": 1.0,
+          "open": 1.0,
+          "roofed": 0.0,
+          "old_moon": 2.3975,
+          "old_sky": 0.2687,
+          "old_bias": 0.0,
+          "x_exposure": 1.0,
+          "x_ambient": 0.0,
+          "x_cool": 0.0,
+          "x_moon": 1.7,
+          "x_sky": 7.0
+         }
+        }
+       ],
+       "1": [
+        {
+         "pic": "bs_n31j_night31_kethrys_00_1_1.png",
+         "ground": {
+          "lin": 0.041998,
+          "luma": 55.04,
+          "px": 37720
+         },
+         "person": {
+          "lin": 0.008689,
+          "luma": 19.35,
+          "px": 420
+         },
+         "state": {
+          "switch": 1.0,
+          "hour": 0.0,
+          "moon_lux": 4.0758,
+          "moon_casts": 0.0,
+          "sky": 1.8812,
+          "bias": 0.0,
+          "min_ev": 0.5,
+          "max_ev": 4.0,
+          "ambient": 0.0,
+          "night": 1.0,
+          "town": 1.0,
+          "open": 1.0,
+          "roofed": 0.0,
+          "old_moon": 2.3975,
+          "old_sky": 0.2687,
+          "old_bias": 0.0,
+          "x_exposure": 1.0,
+          "x_ambient": 0.0,
+          "x_cool": 0.0,
+          "x_moon": 1.7,
+          "x_sky": 7.0
+         }
+        },
+        {
+         "pic": "bs_n31j_night31_kethrys_00_1_3.png",
+         "ground": {
+          "lin": 0.044328,
+          "luma": 56.67,
+          "px": 37720
+         },
+         "person": {
+          "lin": 0.011877,
+          "luma": 21.3,
+          "px": 420
+         },
+         "state": {
+          "switch": 1.0,
+          "hour": 0.0,
+          "moon_lux": 4.0758,
+          "moon_casts": 0.0,
+          "sky": 1.8812,
+          "bias": 0.0,
+          "min_ev": 0.5,
+          "max_ev": 4.0,
+          "ambient": 0.0,
+          "night": 1.0,
+          "town": 1.0,
+          "open": 1.0,
+          "roofed": 0.0,
+          "old_moon": 2.3975,
+          "old_sky": 0.2687,
+          "old_bias": 0.0,
+          "x_exposure": 1.0,
+          "x_ambient": 0.0,
+          "x_cool": 0.0,
+          "x_moon": 1.7,
+          "x_sky": 7.0
+         }
+        }
+       ],
+       "ratio": {
+        "ground": 2.612,
+        "person": 3.64
+       },
+       "luma": {
+        "ground": [
+         31.7,
+         55.9
+        ],
+        "person": [
+         7.2,
+         20.3
+        ]
+       }
+      },
+      "2": {
+       "0": [
+        {
+         "pic": "bs_n31j_night31_kethrys_02_0_0.png",
+         "ground": {
+          "lin": 0.00803,
+          "luma": 19.36,
+          "px": 37720
+         },
+         "person": {
+          "lin": 0.001468,
+          "luma": 4.23,
+          "px": 420
+         },
+         "state": {
+          "switch": 0.0,
+          "hour": 2.0,
+          "moon_lux": 2.3975,
+          "moon_casts": 0.0,
+          "sky": 0.2687,
+          "bias": 0.0,
+          "min_ev": 0.5,
+          "max_ev": 4.0,
+          "ambient": 0.0,
+          "night": 1.0,
+          "town": 1.0,
+          "open": 1.0,
+          "roofed": 0.0,
+          "old_moon": 2.3975,
+          "old_sky": 0.2687,
+          "old_bias": 0.0,
+          "x_exposure": 1.0,
+          "x_ambient": 0.0,
+          "x_cool": 0.0,
+          "x_moon": 1.7,
+          "x_sky": 7.0
+         }
+        },
+        {
+         "pic": "bs_n31j_night31_kethrys_02_0_2.png",
+         "ground": {
+          "lin": 0.008329,
+          "luma": 20.09,
+          "px": 37720
+         },
+         "person": {
+          "lin": 0.001188,
+          "luma": 3.78,
+          "px": 420
+         },
+         "state": {
+          "switch": 0.0,
+          "hour": 2.0,
+          "moon_lux": 2.3975,
+          "moon_casts": 0.0,
+          "sky": 0.2687,
+          "bias": 0.0,
+          "min_ev": 0.5,
+          "max_ev": 4.0,
+          "ambient": 0.0,
+          "night": 1.0,
+          "town": 1.0,
+          "open": 1.0,
+          "roofed": 0.0,
+          "old_moon": 2.3975,
+          "old_sky": 0.2687,
+          "old_bias": 0.0,
+          "x_exposure": 1.0,
+          "x_ambient": 0.0,
+          "x_cool": 0.0,
+          "x_moon": 1.7,
+          "x_sky": 7.0
+         }
+        }
+       ],
+       "1": [
+        {
+         "pic": "bs_n31j_night31_kethrys_02_1_1.png",
+         "ground": {
+          "lin": 0.022649,
+          "luma": 38.67,
+          "px": 37720
+         },
+         "person": {
+          "lin": 0.006581,
+          "luma": 16.11,
+          "px": 420
+         },
+         "state": {
+          "switch": 1.0,
+          "hour": 2.0,
+          "moon_lux": 4.0758,
+          "moon_casts": 0.0,
+          "sky": 1.8812,
+          "bias": 0.0,
+          "min_ev": 0.5,
+          "max_ev": 4.0,
+          "ambient": 0.0,
+          "night": 1.0,
+          "town": 1.0,
+          "open": 1.0,
+          "roofed": 0.0,
+          "old_moon": 2.3975,
+          "old_sky": 0.2687,
+          "old_bias": 0.0,
+          "x_exposure": 1.0,
+          "x_ambient": 0.0,
+          "x_cool": 0.0,
+          "x_moon": 1.7,
+          "x_sky": 7.0
+         }
+        },
+        {
+         "pic": "bs_n31j_night31_kethrys_02_1_3.png",
+         "ground": {
+          "lin": 0.022678,
+          "luma": 38.66,
+          "px": 37720
+         },
+         "person": {
+          "lin": 0.009502,
+          "luma": 21.4,
+          "px": 420
+         },
+         "state": {
+          "switch": 1.0,
+          "hour": 2.0,
+          "moon_lux": 4.0758,
+          "moon_casts": 0.0,
+          "sky": 1.8812,
+          "bias": 0.0,
+          "min_ev": 0.5,
+          "max_ev": 4.0,
+          "ambient": 0.0,
+          "night": 1.0,
+          "town": 1.0,
+          "open": 1.0,
+          "roofed": 0.0,
+          "old_moon": 2.3975,
+          "old_sky": 0.2687,
+          "old_bias": 0.0,
+          "x_exposure": 1.0,
+          "x_ambient": 0.0,
+          "x_cool": 0.0,
+          "x_moon": 1.7,
+          "x_sky": 7.0
+         }
+        }
+       ],
+       "ratio": {
+        "ground": 2.771,
+        "person": 6.055
+       },
+       "luma": {
+        "ground": [
+         19.7,
+         38.7
+        ],
+        "person": [
+         4.0,
+         18.8
+        ]
+       }
+      }
+     },
+     "stand": {
+      "at": [
+       7621150,
+       -3504800,
+       0
+      ],
+      "cam": [
+       7622650,
+       -3504800,
+       170
+      ],
+      "lamp_m": 64.6,
+      "lit_lights_reaching": 0
+     },
+     "boxes": {
+      "ground": [
+       0.3721,
+       0.5419,
+       0.6279,
+       0.7002
+      ],
+      "person": [
+       0.4957,
+       0.3994,
+       0.5044,
+       0.447
+      ]
+     },
+     "noon": {
+      "pic": "bs_n31j_night31_kethrys_noon.png",
+      "ground": {
+       "lin": 0.15544,
+       "luma": 109.35,
+       "px": 37720
+      },
+      "person": {
+       "lin": 0.036577,
+       "luma": 46.94,
+       "px": 420
+      },
+      "state": {
+       "switch": 1.0,
+       "hour": 12.0,
+       "moon_lux": 0.0,
+       "moon_casts": 0.0,
+       "sky": 1.5808,
+       "bias": 0.6,
+       "min_ev": 0.5,
+       "max_ev": 4.0,
+       "ambient": 0.0,
+       "night": 0.0,
+       "town": 1.0,
+       "open": 1.0,
+       "roofed": 0.0,
+       "old_moon": 0.0,
+       "old_sky": 1.5808,
+       "old_bias": 0.6,
+       "x_exposure": 1.0,
+       "x_ambient": 0.0,
+       "x_cool": 0.0,
+       "x_moon": 1.7,
+       "x_sky": 7.0
+      }
+     },
+     "ratio": {
+      "ground": 2.692,
+      "person": 4.848
+     }
+    }
+   },
+   "rooms": [],
+   "burst": {
+    "Vel Morrath": {
+     "rows": [
+      {
+       "frames": 60,
+       "w": 1178,
+       "h": 594,
+       "fps": 18.5,
+       "luma": 21.42,
+       "luma_dark": 14.58,
+       "dark_share": 0.8472,
+       "spark_dark": 0.005898,
+       "speck_dark": 0.002849,
+       "spark_all": 0.005086,
+       "speck_all": 0.002468,
+       "noise_dark": 0.548,
+       "hour": 0.0,
+       "view": 0,
+       "switch": 0,
+       "state": {
+        "switch": 0.0,
+        "hour": 0.0,
+        "moon_lux": 2.3975,
+        "moon_casts": 0.0,
+        "sky": 0.2687,
+        "bias": 0.0,
+        "min_ev": 0.5,
+        "max_ev": 4.0,
+        "ambient": 0.0,
+        "night": 1.0,
+        "town": 1.0,
+        "open": 1.0,
+        "roofed": 0.0,
+        "old_moon": 2.3975,
+        "old_sky": 0.2687,
+        "old_bias": 0.0,
+        "x_exposure": 1.0,
+        "x_ambient": 0.0,
+        "x_cool": 0.0,
+        "x_moon": 1.7,
+        "x_sky": 7.0
+       }
+      },
+      {
+       "frames": 60,
+       "w": 1178,
+       "h": 594,
+       "fps": 19.6,
+       "luma": 47.42,
+       "luma_dark": 26.18,
+       "dark_share": 0.3927,
+       "spark_dark": 0.002991,
+       "speck_dark": 0.000919,
+       "spark_all": 0.001317,
+       "speck_all": 0.000407,
+       "noise_dark": 0.629,
+       "hour": 0.0,
+       "view": 0,
+       "switch": 1,
+       "state": {
+        "switch": 1.0,
+        "hour": 0.0,
+        "moon_lux": 4.0758,
+        "moon_casts": 0.0,
+        "sky": 1.8812,
+        "bias": 0.0,
+        "min_ev": 0.5,
+        "max_ev": 4.0,
+        "ambient": 0.0,
+        "night": 1.0,
+        "town": 1.0,
+        "open": 1.0,
+        "roofed": 0.0,
+        "old_moon": 2.3975,
+        "old_sky": 0.2687,
+        "old_bias": 0.0,
+        "x_exposure": 1.0,
+        "x_ambient": 0.0,
+        "x_cool": 0.0,
+        "x_moon": 1.7,
+        "x_sky": 7.0
+       }
+      },
+      {
+       "frames": 60,
+       "w": 1178,
+       "h": 594,
+       "fps": 19.4,
+       "luma": 47.32,
+       "luma_dark": 26.12,
+       "dark_share": 0.4204,
+       "spark_dark": 0.002953,
+       "speck_dark": 0.000819,
+       "spark_all": 0.001448,
+       "speck_all": 0.000418,
+       "noise_dark": 0.725,
+       "hour": 0.0,
+       "view": 0,
+       "switch": 1,
+       "state": {
+        "switch": 1.0,
+        "hour": 0.0,
+        "moon_lux": 4.0758,
+        "moon_casts": 0.0,
+        "sky": 1.8812,
+        "bias": 0.0,
+        "min_ev": 0.5,
+        "max_ev": 4.0,
+        "ambient": 0.0,
+        "night": 1.0,
+        "town": 1.0,
+        "open": 1.0,
+        "roofed": 0.0,
+        "old_moon": 2.3975,
+        "old_sky": 0.2687,
+        "old_bias": 0.0,
+        "x_exposure": 1.0,
+        "x_ambient": 0.0,
+        "x_cool": 0.0,
+        "x_moon": 1.7,
+        "x_sky": 7.0
+       }
+      },
+      {
+       "frames": 60,
+       "w": 1178,
+       "h": 594,
+       "fps": 20.1,
+       "luma": 21.31,
+       "luma_dark": 14.21,
+       "dark_share": 0.8443,
+       "spark_dark": 0.006466,
+       "speck_dark": 0.002859,
+       "spark_all": 0.005531,
+       "speck_all": 0.002452,
+       "noise_dark": 0.525,
+       "hour": 0.0,
+       "view": 0,
+       "switch": 0,
+       "state": {
+        "switch": 0.0,
+        "hour": 0.0,
+        "moon_lux": 2.3975,
+        "moon_casts": 0.0,
+        "sky": 0.2687,
+        "bias": 0.0,
+        "min_ev": 0.5,
+        "max_ev": 4.0,
+        "ambient": 0.0,
+        "night": 1.0,
+        "town": 1.0,
+        "open": 1.0,
+        "roofed": 0.0,
+        "old_moon": 2.3975,
+        "old_sky": 0.2687,
+        "old_bias": 0.0,
+        "x_exposure": 1.0,
+        "x_ambient": 0.0,
+        "x_cool": 0.0,
+        "x_moon": 1.7,
+        "x_sky": 7.0
+       }
+      },
+      {
+       "frames": 60,
+       "w": 1178,
+       "h": 594,
+       "fps": 19.1,
+       "luma": 49.29,
+       "luma_dark": 17.52,
+       "dark_share": 0.5577,
+       "spark_dark": 0.001781,
+       "speck_dark": 0.000414,
+       "spark_all": 0.001058,
+       "speck_all": 0.000253,
+       "noise_dark": 1.249,
+       "hour": 0.0,
+       "view": 1,
+       "switch": 1,
+       "state": {
+        "switch": 1.0,
+        "hour": 0.0,
+        "moon_lux": 4.0758,
+        "moon_casts": 0.0,
+        "sky": 1.8812,
+        "bias": 0.0,
+        "min_ev": 0.5,
+        "max_ev": 4.0,
+        "ambient": 0.0,
+        "night": 1.0,
+        "town": 1.0,
+        "open": 1.0,
+        "roofed": 0.0,
+        "old_moon": 2.3975,
+        "old_sky": 0.2687,
+        "old_bias": 0.0,
+        "x_exposure": 1.0,
+        "x_ambient": 0.0,
+        "x_cool": 0.0,
+        "x_moon": 1.7,
+        "x_sky": 7.0
+       }
+      },
+      {
+       "frames": 60,
+       "w": 1178,
+       "h": 594,
+       "fps": 16.7,
+       "luma": 32.39,
+       "luma_dark": 11.75,
+       "dark_share": 0.6737,
+       "spark_dark": 0.003638,
+       "speck_dark": 0.00168,
+       "spark_all": 0.002532,
+       "speck_all": 0.001163,
+       "noise_dark": 0.453,
+       "hour": 0.0,
+       "view": 1,
+       "switch": 0,
+       "state": {
+        "switch": 0.0,
+        "hour": 0.0,
+        "moon_lux": 2.3975,
+        "moon_casts": 0.0,
+        "sky": 0.2687,
+        "bias": 0.0,
+        "min_ev": 0.5,
+        "max_ev": 4.0,
+        "ambient": 0.0,
+        "night": 1.0,
+        "town": 1.0,
+        "open": 1.0,
+        "roofed": 0.0,
+        "old_moon": 2.3975,
+        "old_sky": 0.2687,
+        "old_bias": 0.0,
+        "x_exposure": 1.0,
+        "x_ambient": 0.0,
+        "x_cool": 0.0,
+        "x_moon": 1.7,
+        "x_sky": 7.0
+       }
+      },
+      {
+       "frames": 60,
+       "w": 1178,
+       "h": 594,
+       "fps": 18.5,
+       "luma": 32.28,
+       "luma_dark": 11.51,
+       "dark_share": 0.6736,
+       "spark_dark": 0.003131,
+       "speck_dark": 0.001262,
+       "spark_all": 0.002156,
+       "speck_all": 0.000875,
+       "noise_dark": 0.429,
+       "hour": 0.0,
+       "view": 1,
+       "switch": 0,
+       "state": {
+        "switch": 0.0,
+        "hour": 0.0,
+        "moon_lux": 2.3975,
+        "moon_casts": 0.0,
+        "sky": 0.2687,
+        "bias": 0.0,
+        "min_ev": 0.5,
+        "max_ev": 4.0,
+        "ambient": 0.0,
+        "night": 1.0,
+        "town": 1.0,
+        "open": 1.0,
+        "roofed": 0.0,
+        "old_moon": 2.3975,
+        "old_sky": 0.2687,
+        "old_bias": 0.0,
+        "x_exposure": 1.0,
+        "x_ambient": 0.0,
+        "x_cool": 0.0,
+        "x_moon": 1.7,
+        "x_sky": 7.0
+       }
+      },
+      {
+       "frames": 60,
+       "w": 1178,
+       "h": 594,
+       "fps": 18.3,
+       "luma": 51.51,
+       "luma_dark": 19.0,
+       "dark_share": 0.5363,
+       "spark_dark": 0.001839,
+       "speck_dark": 0.000415,
+       "spark_all": 0.001013,
+       "speck_all": 0.000233,
+       "noise_dark": 1.759,
+       "hour": 0.0,
+       "view": 1,
+       "switch": 1,
+       "state": {
+        "switch": 1.0,
+        "hour": 0.0,
+        "moon_lux": 4.0758,
+        "moon_casts": 0.0,
+        "sky": 1.8812,
+        "bias": 0.0,
+        "min_ev": 0.5,
+        "max_ev": 4.0,
+        "ambient": 0.0,
+        "night": 1.0,
+        "town": 1.0,
+        "open": 1.0,
+        "roofed": 0.0,
+        "old_moon": 2.3975,
+        "old_sky": 0.2687,
+        "old_bias": 0.0,
+        "x_exposure": 1.0,
+        "x_ambient": 0.0,
+        "x_cool": 0.0,
+        "x_moon": 1.7,
+        "x_sky": 7.0
+       }
+      }
+     ],
+     "upscaler": "5|1|1|33.3|4|DLSS Ultra Performance (draws 33 %)",
+     "lit_buildings": 88,
+     "views": [
+      {
+       "bld": 0,
+       "style": 4,
+       "d": 2500.0
+      },
+      {
+       "bld": 0,
+       "style": 4,
+       "d": 4500.0
+      }
+     ],
+     "summary": {
+      "0": {
+       "views": 2,
+       "spark_all": {
+        "off": 0.0038263,
+        "on": 0.001209,
+        "ratio": 0.316,
+        "spread": 0.0002493,
+        "limit": 0.0044601
+       },
+       "spark_dark": {
+        "off": 0.0047832,
+        "on": 0.002391,
+        "ratio": 0.5,
+        "spread": 0.0002928,
+        "limit": 0.0055593
+       },
+       "noise_dark": {
+        "off": 0.48875,
+        "on": 1.0905,
+        "ratio": 2.231,
+        "spread": 0.16325,
+        "limit": 0.720875
+       },
+       "luma": [
+        26.85,
+        48.885
+       ],
+       "luma_dark": [
+        13.0125,
+        22.205
+       ],
+       "dark_share": [
+        0.7597,
+        0.4768
+       ],
+       "fps": [
+        18.45,
+        19.1
+       ],
+       "noise_per_luma": [
+        0.03759,
+        0.05391
+       ]
+      }
+     }
+    },
+    "Kethrys Spire": {
+     "rows": [
+      {
+       "frames": 60,
+       "w": 1178,
+       "h": 594,
+       "fps": 12.4,
+       "luma": 40.48,
+       "luma_dark": 8.86,
+       "dark_share": 0.5392,
+       "spark_dark": 0.001642,
+       "speck_dark": 0.000613,
+       "spark_all": 0.001019,
+       "speck_all": 0.000369,
+       "noise_dark": 0.289,
+       "hour": 0.0,
+       "view": 0,
+       "switch": 0,
+       "state": {
+        "switch": 0.0,
+        "hour": 0.0,
+        "moon_lux": 2.3975,
+        "moon_casts": 0.0,
+        "sky": 0.2687,
+        "bias": 0.0,
+        "min_ev": 0.5,
+        "max_ev": 4.0,
+        "ambient": 0.0,
+        "night": 1.0,
+        "town": 1.0,
+        "open": 1.0,
+        "roofed": 0.0,
+        "old_moon": 2.3975,
+        "old_sky": 0.2687,
+        "old_bias": 0.0,
+        "x_exposure": 1.0,
+        "x_ambient": 0.0,
+        "x_cool": 0.0,
+        "x_moon": 1.7,
+        "x_sky": 7.0
+       }
+      },
+      {
+       "frames": 60,
+       "w": 1178,
+       "h": 594,
+       "fps": 12.3,
+       "luma": 47.07,
+       "luma_dark": 8.7,
+       "dark_share": 0.4683,
+       "spark_dark": 0.001442,
+       "speck_dark": 0.000571,
+       "spark_all": 0.000908,
+       "speck_all": 0.000336,
+       "noise_dark": 0.293,
+       "hour": 0.0,
+       "view": 0,
+       "switch": 1,
+       "state": {
+        "switch": 1.0,
+        "hour": 0.0,
+        "moon_lux": 4.0758,
+        "moon_casts": 0.0,
+        "sky": 1.8812,
+        "bias": 0.0,
+        "min_ev": 0.5,
+        "max_ev": 4.0,
+        "ambient": 0.0,
+        "night": 1.0,
+        "town": 1.0,
+        "open": 1.0,
+        "roofed": 0.0,
+        "old_moon": 2.3975,
+        "old_sky": 0.2687,
+        "old_bias": 0.0,
+        "x_exposure": 1.0,
+        "x_ambient": 0.0,
+        "x_cool": 0.0,
+        "x_moon": 1.7,
+        "x_sky": 7.0
+       }
+      },
+      {
+       "frames": 60,
+       "w": 1178,
+       "h": 594,
+       "fps": 12.4,
+       "luma": 46.92,
+       "luma_dark": 8.59,
+       "dark_share": 0.4686,
+       "spark_dark": 0.001669,
+       "speck_dark": 0.000645,
+       "spark_all": 0.001055,
+       "speck_all": 0.000382,
+       "noise_dark": 0.308,
+       "hour": 0.0,
+       "view": 0,
+       "switch": 1,
+       "state": {
+        "switch": 1.0,
+        "hour": 0.0,
+        "moon_lux": 4.0758,
+        "moon_casts": 0.0,
+        "sky": 1.8812,
+        "bias": 0.0,
+        "min_ev": 0.5,
+        "max_ev": 4.0,
+        "ambient": 0.0,
+        "night": 1.0,
+        "town": 1.0,
+        "open": 1.0,
+        "roofed": 0.0,
+        "old_moon": 2.3975,
+        "old_sky": 0.2687,
+        "old_bias": 0.0,
+        "x_exposure": 1.0,
+        "x_ambient": 0.0,
+        "x_cool": 0.0,
+        "x_moon": 1.7,
+        "x_sky": 7.0
+       }
+      },
+      {
+       "frames": 60,
+       "w": 1178,
+       "h": 594,
+       "fps": 14.1,
+       "luma": 40.84,
+       "luma_dark": 8.9,
+       "dark_share": 0.5363,
+       "spark_dark": 0.002019,
+       "speck_dark": 0.000821,
+       "spark_all": 0.001201,
+       "speck_all": 0.000476,
+       "noise_dark": 0.379,
+       "hour": 0.0,
+       "view": 0,
+       "switch": 0,
+       "state": {
+        "switch": 0.0,
+        "hour": 0.0,
+        "moon_lux": 2.3975,
+        "moon_casts": 0.0,
+        "sky": 0.2687,
+        "bias": 0.0,
+        "min_ev": 0.5,
+        "max_ev": 4.0,
+        "ambient": 0.0,
+        "night": 1.0,
+        "town": 1.0,
+        "open": 1.0,
+        "roofed": 0.0,
+        "old_moon": 2.3975,
+        "old_sky": 0.2687,
+        "old_bias": 0.0,
+        "x_exposure": 1.0,
+        "x_ambient": 0.0,
+        "x_cool": 0.0,
+        "x_moon": 1.7,
+        "x_sky": 7.0
+       }
+      },
+      {
+       "frames": 60,
+       "w": 1178,
+       "h": 594,
+       "fps": 13.0,
+       "luma": 30.79,
+       "luma_dark": 12.11,
+       "dark_share": 0.7152,
+       "spark_dark": 0.014119,
+       "speck_dark": 0.000408,
+       "spark_all": 0.0102,
+       "speck_all": 0.000328,
+       "noise_dark": 2.432,
+       "hour": 0.0,
+       "view": 1,
+       "switch": 1,
+       "state": {
+        "switch": 1.0,
+        "hour": 0.0,
+        "moon_lux": 4.0758,
+        "moon_casts": 0.0,
+        "sky": 1.8812,
+        "bias": 0.0,
+        "min_ev": 0.5,
+        "max_ev": 4.0,
+        "ambient": 0.0,
+        "night": 1.0,
+        "town": 1.0,
+        "open": 1.0,
+        "roofed": 0.0,
+        "old_moon": 2.3975,
+        "old_sky": 0.2687,
+        "old_bias": 0.0,
+        "x_exposure": 1.0,
+        "x_ambient": 0.0,
+        "x_cool": 0.0,
+        "x_moon": 1.7,
+        "x_sky": 7.0
+       }
+      },
+      {
+       "frames": 60,
+       "w": 1178,
+       "h": 594,
+       "fps": 12.6,
+       "luma": 19.67,
+       "luma_dark": 7.97,
+       "dark_share": 0.8314,
+       "spark_dark": 0.064428,
+       "speck_dark": 0.000796,
+       "spark_all": 0.053699,
+       "speck_all": 0.000742,
+       "noise_dark": 1.775,
+       "hour": 0.0,
+       "view": 1,
+       "switch": 0,
+       "state": {
+        "switch": 0.0,
+        "hour": 0.0,
+        "moon_lux": 2.3975,
+        "moon_casts": 0.0,
+        "sky": 0.2687,
+        "bias": 0.0,
+        "min_ev": 0.5,
+        "max_ev": 4.0,
+        "ambient": 0.0,
+        "night": 1.0,
+        "town": 1.0,
+        "open": 1.0,
+        "roofed": 0.0,
+        "old_moon": 2.3975,
+        "old_sky": 0.2687,
+        "old_bias": 0.0,
+        "x_exposure": 1.0,
+        "x_ambient": 0.0,
+        "x_cool": 0.0,
+        "x_moon": 1.7,
+        "x_sky": 7.0
+       }
+      },
+      {
+       "frames": 60,
+       "w": 1178,
+       "h": 594,
+       "fps": 12.7,
+       "luma": 20.26,
+       "luma_dark": 8.32,
+       "dark_share": 0.8244,
+       "spark_dark": 0.046832,
+       "speck_dark": 0.000848,
+       "spark_all": 0.038923,
+       "speck_all": 0.000803,
+       "noise_dark": 1.71,
+       "hour": 0.0,
+       "view": 1,
+       "switch": 0,
+       "state": {
+        "switch": 0.0,
+        "hour": 0.0,
+        "moon_lux": 2.3975,
+        "moon_casts": 0.0,
+        "sky": 0.2687,
+        "bias": 0.0,
+        "min_ev": 0.5,
+        "max_ev": 4.0,
+        "ambient": 0.0,
+        "night": 1.0,
+        "town": 1.0,
+        "open": 1.0,
+        "roofed": 0.0,
+        "old_moon": 2.3975,
+        "old_sky": 0.2687,
+        "old_bias": 0.0,
+        "x_exposure": 1.0,
+        "x_ambient": 0.0,
+        "x_cool": 0.0,
+        "x_moon": 1.7,
+        "x_sky": 7.0
+       }
+      },
+      {
+       "frames": 60,
+       "w": 1178,
+       "h": 594,
+       "fps": 12.8,
+       "luma": 28.03,
+       "luma_dark": 8.45,
+       "dark_share": 0.726,
+       "spark_dark": 0.045545,
+       "speck_dark": 0.000749,
+       "spark_all": 0.033141,
+       "speck_all": 0.000595,
+       "noise_dark": 1.394,
+       "hour": 0.0,
+       "view": 1,
+       "switch": 1,
+       "state": {
+        "switch": 1.0,
+        "hour": 0.0,
+        "moon_lux": 4.0758,
+        "moon_casts": 0.0,
+        "sky": 1.8812,
+        "bias": 0.0,
+        "min_ev": 0.5,
+        "max_ev": 4.0,
+        "ambient": 0.0,
+        "night": 1.0,
+        "town": 1.0,
+        "open": 1.0,
+        "roofed": 0.0,
+        "old_moon": 2.3975,
+        "old_sky": 0.2687,
+        "old_bias": 0.0,
+        "x_exposure": 1.0,
+        "x_ambient": 0.0,
+        "x_cool": 0.0,
+        "x_moon": 1.7,
+        "x_sky": 7.0
+       }
+      }
+     ],
+     "upscaler": "5|1|1|33.3|4|DLSS Ultra Performance (draws 33 %)",
+     "lit_buildings": 111,
+     "views": [
+      {
+       "bld": 1,
+       "style": 6,
+       "d": 2500.0
+      },
+      {
+       "bld": 1,
+       "style": 6,
+       "d": 4500.0
+      }
+     ],
+     "summary": {
+      "0": {
+       "views": 2,
+       "spark_all": {
+        "off": 0.0237105,
+        "on": 0.011326,
+        "ratio": 0.478,
+        "spread": 0.0095115,
+        "limit": 0.0355951
+       },
+       "spark_dark": {
+        "off": 0.0287302,
+        "on": 0.0156937,
+        "ratio": 0.546,
+        "spread": 0.0124065,
+        "limit": 0.0440148
+       },
+       "noise_dark": {
+        "off": 1.03825,
+        "on": 1.10675,
+        "ratio": 1.066,
+        "spread": 0.302,
+        "limit": 1.464075
+       },
+       "luma": [
+        30.3125,
+        38.2025
+       ],
+       "luma_dark": [
+        8.5125,
+        9.4625
+       ],
+       "dark_share": [
+        0.6828,
+        0.5945
+       ],
+       "fps": [
+        12.95,
+        12.625
+       ],
+       "noise_per_luma": [
+        0.12586,
+        0.10883
+       ]
+      }
+     }
+    }
+   },
+   "set": {
+    "nightmoon31": [
+     1.7000000476837158,
+     1.7000000476837158
+    ],
+    "nightsky31": [
+     2.0,
+     7.0
+    ]
+   },
+   "secs_at": {
+    "Vel Morrath": 0,
+    "Kethrys Spire": 237
+   },
+   "old_night": {
+    "hour": 0.0,
+    "moon_lux": 2.3975,
+    "moon_casts": 0.0,
+    "sky": 0.2687,
+    "bias": 0.0,
+    "min_ev": 0.5,
+    "max_ev": 4.0,
+    "ambient": 0.0
+   },
+   "reach": [
+    {
+     "m_outside": 0.0,
+     "town": 1.0,
+     "expected": 1.0,
+     "open": 1.0
+    },
+    {
+     "m_outside": 6.0,
+     "town": 0.9896,
+     "expected": 0.9896,
+     "open": 1.0
+    },
+    {
+     "m_outside": 51.0,
+     "town": 0.485,
+     "expected": 0.485,
+     "open": 1.0
+    },
+    {
+     "m_outside": 251.0,
+     "town": 0.0,
+     "expected": 0.0,
+     "open": 1.0
+    }
+   ],
+   "secs": 495.8,
+   "ratio_mean": {
+    "ground": 2.624,
+    "person": 3.635
+   },
+   "noon_over_midnight": {
+    "Vel Morrath": 1.92,
+    "Kethrys Spire": 1.96
+   }
+  }
+ ],
+ "windows_hidden": "claude_ue5 - Unreal Editor, Message Log",
+ "square_dyn_res_found": 1,
+ "shots": [
+  "bs_n31j_night31_vel_00_0_0.png",
+  "bs_n31j_night31_vel_00_1_1.png",
+  "bs_n31j_night31_vel_00_0_2.png",
+  "bs_n31j_night31_vel_00_1_3.png",
+  "bs_n31j_night31_vel_02_0_0.png",
+  "bs_n31j_night31_vel_02_1_1.png",
+  "bs_n31j_night31_vel_02_0_2.png",
+  "bs_n31j_night31_vel_02_1_3.png",
+  "bs_n31j_night31_vel_noon.png",
+  "bs_n31j_night31_vel_00_0_0_0_max.png",
+  "bs_n31j_night31_vel_00_0_0_0_map.png",
+  "bs_n31j_night31_vel_00_0_1_1_max.png",
+  "bs_n31j_night31_vel_00_0_1_1_map.png",
+  "bs_n31j_night31_vel_00_0_1_2_max.png",
+  "bs_n31j_night31_vel_00_0_1_2_map.png",
+  "bs_n31j_night31_vel_00_0_0_3_max.png",
+  "bs_n31j_night31_vel_00_0_0_3_map.png",
+  "bs_n31j_night31_kethrys_00_0_0.png",
+  "bs_n31j_night31_kethrys_00_1_1.png",
+  "bs_n31j_night31_kethrys_00_0_2.png",
+  "bs_n31j_night31_kethrys_00_1_3.png",
+  "bs_n31j_night31_kethrys_02_0_0.png",
+  "bs_n31j_night31_kethrys_02_1_1.png",
+  "bs_n31j_night31_kethrys_02_0_2.png",
+  "bs_n31j_night31_kethrys_02_1_3.png",
+  "bs_n31j_night31_kethrys_noon.png",
+  "bs_n31j_night31_kethrys_00_0_0_0_max.png",
+  "bs_n31j_night31_kethrys_00_0_0_0_map.png",
+  "bs_n31j_night31_kethrys_00_0_1_1_max.png",
+  "bs_n31j_night31_kethrys_00_0_1_1_map.png",
+  "bs_n31j_night31_kethrys_00_0_1_2_max.png",
+  "bs_n31j_night31_kethrys_00_0_1_2_map.png",
+  "bs_n31j_night31_kethrys_00_0_0_3_max.png",
+  "bs_n31j_night31_kethrys_00_0_0_3_map.png",
+  "bs_n31j_night31_vel_00_0_0.png",
+  "bs_n31j_night31_vel_00_1_1.png",
+  "bs_n31j_night31_vel_00_0_2.png",
+  "bs_n31j_night31_vel_00_1_3.png",
+  "bs_n31j_night31_vel_02_0_0.png",
+  "bs_n31j_night31_vel_02_1_1.png",
+  "bs_n31j_night31_vel_02_0_2.png",
+  "bs_n31j_night31_vel_02_1_3.png",
+  "bs_n31j_night31_vel_noon.png",
+  "bs_n31j_night31_vel_00_0_0_0_max.png",
+  "bs_n31j_night31_vel_00_0_0_0_map.png",
+  "bs_n31j_night31_vel_00_0_1_1_max.png",
+  "bs_n31j_night31_vel_00_0_1_1_map.png",
+  "bs_n31j_night31_vel_00_0_1_2_max.png",
+  "bs_n31j_night31_vel_00_0_1_2_map.png",
+  "bs_n31j_night31_vel_00_0_0_3_max.png",
+  "bs_n31j_night31_vel_00_0_0_3_map.png",
+  "bs_n31j_night31_kethrys_00_0_0.png",
+  "bs_n31j_night31_kethrys_00_1_1.png",
+  "bs_n31j_night31_kethrys_00_0_2.png",
+  "bs_n31j_night31_kethrys_00_1_3.png",
+  "bs_n31j_night31_kethrys_02_0_0.png",
+  "bs_n31j_night31_kethrys_02_1_1.png",
+  "bs_n31j_night31_kethrys_02_0_2.png",
+  "bs_n31j_night31_kethrys_02_1_3.png",
+  "bs_n31j_night31_kethrys_noon.png",
+  "bs_n31j_night31_kethrys_00_0_0_0_max.png",
+  "bs_n31j_night31_kethrys_00_0_0_0_map.png",
+  "bs_n31j_night31_kethrys_00_0_1_1_max.png",
+  "bs_n31j_night31_kethrys_00_0_1_1_map.png",
+  "bs_n31j_night31_kethrys_00_0_1_2_max.png",
+  "bs_n31j_night31_kethrys_00_0_1_2_map.png",
+  "bs_n31j_night31_kethrys_00_0_0_3_max.png",
+  "bs_n31j_night31_kethrys_00_0_0_3_map.png"
+ ],
+ "error": null,
+ "saves_put_back": 1,
+ "windows_shown_again": 2
+}

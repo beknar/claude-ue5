@@ -1,0 +1,633 @@
+{
+ "tag": "k31f",
+ "plan": [
+  "clankers31",
+  "port11"
+ ],
+ "level": "brokenspire",
+ "steps": [
+  {
+   "step": "clankers31",
+   "ok": false,
+   "city": "Ashenreach",
+   "world": {
+    "ok": true,
+    "s": 1.1,
+    "held": {},
+    "first": {
+     "gen_ticks": 237,
+     "paused": 0,
+     "menu": 0,
+     "panel": 0,
+     "opening_menu": 0,
+     "cover": 0,
+     "game_s": 17.63,
+     "real_s": 25.76
+    },
+    "last": {
+     "gen_ticks": 258,
+     "paused": 0,
+     "menu": 0,
+     "panel": 0,
+     "opening_menu": 0,
+     "cover": 0,
+     "game_s": 18.7,
+     "real_s": 26.83
+    }
+   },
+   "state": {
+    "on": 1,
+    "plan": 2,
+    "want": 8,
+    "planned": 1,
+    "live": 8,
+    "waiting": 0,
+    "made": 8,
+    "gone": 0,
+    "gone_seen": 0,
+    "through": 0,
+    "no_room": 0,
+    "ms": 0.1748,
+    "events": 8,
+    "steps": 194,
+    "ready_s": 10.2
+   },
+   "walkers": [
+    {
+     "id": 2,
+     "kind": "Hauler",
+     "way": 0,
+     "lane": 4500,
+     "radius": 162,
+     "height": 450,
+     "state": "walk",
+     "why": "-"
+    },
+    {
+     "id": 3,
+     "kind": "Porter",
+     "way": 0,
+     "lane": 4800,
+     "radius": 70,
+     "height": 218,
+     "state": "walk",
+     "why": "-"
+    },
+    {
+     "id": 4,
+     "kind": "Porter",
+     "way": 1,
+     "lane": 4200,
+     "radius": 70,
+     "height": 218,
+     "state": "walk",
+     "why": "-"
+    },
+    {
+     "id": 5,
+     "kind": "Walker",
+     "way": 1,
+     "lane": 4200,
+     "radius": 122,
+     "height": 300,
+     "state": "walk",
+     "why": "-"
+    },
+    {
+     "id": 1,
+     "kind": "Walker",
+     "way": 0,
+     "lane": 4200,
+     "radius": 122,
+     "height": 300,
+     "state": "walk",
+     "why": "-"
+    },
+    {
+     "id": 6,
+     "kind": "Hauler",
+     "way": 1,
+     "lane": 4500,
+     "radius": 162,
+     "height": 450,
+     "state": "walk",
+     "why": "-"
+    },
+    {
+     "id": 7,
+     "kind": "Walker",
+     "way": 3,
+     "lane": 4650,
+     "radius": 122,
+     "height": 300,
+     "state": "walk",
+     "why": "-"
+    },
+    {
+     "id": 8,
+     "kind": "Porter",
+     "way": 3,
+     "lane": 5700,
+     "radius": 70,
+     "height": 218,
+     "state": "walk",
+     "why": "-"
+    }
+   ],
+   "failed": [
+    "feet Porter.its planted feet do not slide (90 % under 4 cm)",
+    "feet Walker.its planted feet do not slide (90 % under 4 cm)"
+   ],
+   "there_conds": {
+    "the town's frame runs": true,
+    "all planned made": true,
+    "six to ten walk": true,
+    "every kind": true,
+    "each 15 m of street or more": true
+   },
+   "there_conds_ok": true,
+   "shot": true,
+   "lane_points": 181,
+   "lane_bad": {},
+   "minute": {
+    "moved_cm": {
+     "2": 0,
+     "3": 0,
+     "4": 3046,
+     "5": 1386,
+     "1": 2575,
+     "6": 0,
+     "7": 2743,
+     "8": 0
+    },
+    "states": {
+     "walk": 8494,
+     "turn": 678,
+     "stand": 96,
+     "vent": 332
+    },
+    "in_walls": {},
+    "nearest_two_cm": 715,
+    "folk_gap_cm": {
+     "2": 623,
+     "3": 451,
+     "4": 972,
+     "5": 628,
+     "1": 199,
+     "6": 738,
+     "7": 78,
+     "8": 238
+    },
+    "crowd_near_and_touching": [
+     0,
+     0
+    ],
+    "longest_waits_s": {
+     "turning": 0.0,
+     "venting": 0.0
+    },
+    "asleep": 5,
+    "folk_in": {},
+    "barely_moved": []
+   },
+   "minute_conds": {
+    "no lane point in a static thing": true,
+    "none in a wall": true,
+    "each awake one went 2 m": true,
+    "none held over 10 s but by her": true,
+    "no two in each other": true,
+    "no townsperson in one": true,
+    "the crowd round them": true
+   },
+   "minute_conds_ok": true,
+   "feet": {
+    "Porter": {
+     "frames": 147,
+     "clips": {
+      "AS_Porter_Vent": 29,
+      "AS_Porter_Idle": 7,
+      "AS_Porter_Walk": 111
+     },
+     "low_min": -0.24,
+     "low_max": -0.0,
+     "planted_runs": 20,
+     "walking_runs": 16,
+     "slide_walking_p90": 0.04,
+     "slide_median": 0.03,
+     "slide_p90": 6.38,
+     "slide_worst": [
+      8.04,
+      "vent",
+      "walk"
+     ],
+     "path_cm": 582,
+     "rate_per_speed_spread": 1.002,
+     "share": 0.5,
+     "shot": true
+    },
+    "Walker": {
+     "frames": 135,
+     "clips": {
+      "AS_Walker_Vent": 28,
+      "AS_Walker_Idle": 9,
+      "AS_Walker_Walk": 98
+     },
+     "low_min": -0.21,
+     "low_max": 0.0,
+     "planted_runs": 16,
+     "walking_runs": 12,
+     "slide_walking_p90": 3.94,
+     "slide_median": 0.04,
+     "slide_p90": 6.24,
+     "slide_worst": [
+      6.24,
+      "vent",
+      "walk"
+     ],
+     "path_cm": 584,
+     "rate_per_speed_spread": 1.002,
+     "share": 0.5,
+     "shot": true
+    },
+    "Hauler": {
+     "frames": 68,
+     "clips": {
+      "AS_Hauler_Walk": 30,
+      "AS_Hauler_Vent": 36,
+      "AS_Hauler_Idle": 2
+     },
+     "low_min": -0.21,
+     "low_max": -0.01,
+     "planted_runs": 6,
+     "walking_runs": 6,
+     "slide_walking_p90": 0.11,
+     "slide_median": 0.06,
+     "slide_p90": 0.11,
+     "slide_worst": [
+      0.11,
+      "walk",
+      "walk"
+     ],
+     "path_cm": 431,
+     "rate_per_speed_spread": 1.002,
+     "share": 0.3,
+     "shot": true
+    }
+   },
+   "feet Porter_conds": {
+    "walked and was read": true,
+    "its feet on the ground": true,
+    "its planted feet do not slide (90 % under 4 cm)": false
+   },
+   "feet Porter_conds_ok": false,
+   "feet Walker_conds": {
+    "walked and was read": true,
+    "its feet on the ground": true,
+    "its planted feet do not slide (90 % under 4 cm)": false
+   },
+   "feet Walker_conds_ok": false,
+   "feet Hauler_conds": {
+    "walked and was read": true,
+    "its feet on the ground": true,
+    "its planted feet do not slide (90 % under 4 cm)": true
+   },
+   "feet Hauler_conds_ok": true,
+   "her": {
+    "id": 8,
+    "kind": "Porter",
+    "waits": {
+     "why": [
+      "-",
+      "her",
+      "venting"
+     ],
+     "least_gap_cm": 42.8,
+     "turned_after_s": 14.1
+    },
+    "pushed_at_it": {
+     "least_cm": 106.1,
+     "its_side_cm": 104.0
+    },
+    "walked_off_cm": 829,
+    "let_through_in_the_open": 0,
+    "inside": {
+     "let_through": 1,
+     "got_to_cm": 1464,
+     "solid_again": true
+    }
+   },
+   "her_conds": {
+    "it waits for her": true,
+    "it turns round for her": true,
+    "she is stopped at its side": true,
+    "she walks off it": true,
+    "no letting through in the open": true,
+    "put inside it she walks out": true
+   },
+   "her_conds_ok": true,
+   "vents": {
+    "near": {
+     "vented": true,
+     "vents_steaming": 2
+    },
+    "reach 3 m": {
+     "vented": true,
+     "vents_steaming": 0
+    }
+   },
+   "vents_conds": {
+    "it vents": true,
+    "steam near her": true,
+    "none out of reach": true
+   },
+   "vents_conds_ok": true,
+   "far": {
+    "n": 8,
+    "asleep": 8,
+    "moved": 0,
+    "ray_traced": 0
+   },
+   "far_conds": {
+    "some far off": true,
+    "asleep and still": true,
+    "out of the ray tracing scene": true
+   },
+   "far_conds_ok": true,
+   "again": {
+    "left_after_off": 0,
+    "made": 8,
+    "seen_coming": [],
+    "state": {
+     "on": 1,
+     "plan": 2,
+     "want": 8,
+     "planned": 1,
+     "live": 8,
+     "waiting": 0,
+     "made": 8,
+     "gone": 0,
+     "gone_seen": 0,
+     "through": 0,
+     "no_room": 0,
+     "ms": 0.1036,
+     "events": 8,
+     "steps": 361
+    }
+   },
+   "again_conds": {
+    "none with the switch off": true,
+    "back": true,
+    "none came or went in her sight": true
+   },
+   "again_conds_ok": true,
+   "cost": [
+    {
+     "switch": 1,
+     "live": 8,
+     "game_ms": 48.184,
+     "render_ms": 76.163,
+     "gpu_ms": 73.361,
+     "frames": 66.0,
+     "walkers_ms": 0.054
+    },
+    {
+     "switch": 0,
+     "live": 0,
+     "game_ms": 45.777,
+     "render_ms": 67.659,
+     "gpu_ms": 65.248,
+     "frames": 74.0,
+     "walkers_ms": null
+    },
+    {
+     "switch": 1,
+     "live": 8,
+     "game_ms": 46.23,
+     "render_ms": 67.132,
+     "gpu_ms": 65.047,
+     "frames": 75.0,
+     "walkers_ms": 0.0554
+    },
+    {
+     "switch": 0,
+     "live": 0,
+     "game_ms": 48.314,
+     "render_ms": 58.031,
+     "gpu_ms": 55.975,
+     "frames": 87.0,
+     "walkers_ms": null
+    }
+   ],
+   "cost_conds": {
+    "read each way": true,
+    "their step under 0.5 ms": true
+   },
+   "cost_conds_ok": true
+  },
+  {
+   "step": "port11",
+   "ok": true,
+   "open": true,
+   "ramps": 8,
+   "water0": {
+    "in": false,
+    "splashes": 0,
+    "rings": 0,
+    "at": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "fx": true
+   },
+   "mouth_lines": [
+    {
+     "from": [
+      9921180,
+      -15150
+     ],
+     "hit_m": null,
+     "what": null
+    },
+    {
+     "from": [
+      9921180,
+      -10050
+     ],
+     "hit_m": null,
+     "what": null
+    },
+    {
+     "from": [
+      9921180,
+      -3450
+     ],
+     "hit_m": null,
+     "what": null
+    },
+    {
+     "from": [
+      9921180,
+      3150
+     ],
+     "hit_m": null,
+     "what": null
+    },
+    {
+     "from": [
+      9921180,
+      9750
+     ],
+     "hit_m": null,
+     "what": null
+    },
+    {
+     "from": [
+      9921180,
+      14850
+     ],
+     "hit_m": null,
+     "what": null
+    }
+   ],
+   "walled": [],
+   "sea": [
+    {
+     "m": 170,
+     "kind": 1,
+     "ground_z": -260,
+     "water_z": -110
+    },
+    {
+     "m": 230,
+     "kind": 1,
+     "ground_z": -260,
+     "water_z": -110
+    },
+    {
+     "m": 260,
+     "kind": 1,
+     "ground_z": -260,
+     "water_z": -110
+    },
+    {
+     "m": 300,
+     "kind": 1,
+     "ground_z": -286,
+     "water_z": -110
+    },
+    {
+     "m": 400,
+     "kind": 1,
+     "ground_z": -484,
+     "water_z": -110
+    },
+    {
+     "m": 600,
+     "kind": 1,
+     "ground_z": -1044,
+     "water_z": -110
+    },
+    {
+     "m": 900,
+     "kind": 1,
+     "ground_z": -1560,
+     "water_z": -111
+    },
+    {
+     "m": 1500,
+     "kind": 1,
+     "ground_z": -4274,
+     "water_z": -114
+    },
+    {
+     "m": 2300,
+     "kind": 1,
+     "ground_z": -6285,
+     "water_z": -188
+    }
+   ],
+   "coast": [
+    {
+     "off_m": -4000,
+     "max_drop_m": 0.73,
+     "shore_m": -160,
+     "h_inland": 82.8
+    },
+    {
+     "off_m": -2000,
+     "max_drop_m": 0.73,
+     "shore_m": -300,
+     "h_inland": 85.5
+    },
+    {
+     "off_m": -1000,
+     "max_drop_m": 0.68,
+     "shore_m": -300,
+     "h_inland": 86.1
+    },
+    {
+     "off_m": 1000,
+     "max_drop_m": 0.49,
+     "shore_m": 420,
+     "h_inland": 91.0
+    },
+    {
+     "off_m": 2000,
+     "max_drop_m": 0.54,
+     "shore_m": -300,
+     "h_inland": 84.5
+    },
+    {
+     "off_m": 4000,
+     "max_drop_m": 0.64,
+     "shore_m": -300,
+     "h_inland": 72.0
+    }
+   ],
+   "fall": {
+    "z0": 85,
+    "z": -165,
+    "z_min": -77,
+    "splashes": 1,
+    "in": true,
+    "splash_at": [
+     9921412.0,
+     -9550.0,
+     -110.0
+    ],
+    "face_under": -110,
+    "rings_wading": 7,
+    "in_while_wading": true,
+    "rings_live_max": 6,
+    "out": {
+     "z_at_foot": -165,
+     "in_at_foot": true,
+     "z": 85,
+     "past_top_m": 10.01,
+     "in": false,
+     "on_ground": true
+    }
+   },
+   "heads": {
+    "people": 178,
+    "headless": []
+   }
+  }
+ ],
+ "windows_hidden": "claude_ue5 - Unreal Editor, Message Log",
+ "square_dyn_res_found": 1,
+ "shots": [
+  "bs_k31f_ashenreach31_square.png",
+  "bs_k31f_porter31_noon.png",
+  "bs_k31f_walker31_noon.png",
+  "bs_k31f_hauler31_noon.png",
+  "bs_k31f_clanker31_steam.png",
+  "bs_k31f_port11_splash.png",
+  "bs_k31f_port11_wake.png",
+  "bs_k31f_port11_mouth.png"
+ ],
+ "error": null,
+ "saves_put_back": 1,
+ "windows_shown_again": 2
+}

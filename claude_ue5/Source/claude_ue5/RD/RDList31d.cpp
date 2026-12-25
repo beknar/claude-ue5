@@ -7,8 +7,9 @@
 //                         person alike. Twice it: the ground 2.4, a person 2.7 times as bright.
 //     rd.NightExposure31  how much of the night's exposure cut is kept (1: all of it, as before; 0: none, 2^0.6 = 1.52 times the light on the
 //                         screen, and the dark pixels' noise with it: 1.3 times).
-//     rd.NightSky31       times the night's share of the sky light (Lumen's gather): what faces away from the moon has no other. Seven times shows
-//                         every wall and brings half the sparks, but the dark pixels' flicker grows 1.4 times for each grey level; four 1.2.
+//     rd.NightSky31       times the night's share of the sky light (Lumen's gather): what faces away from the moon has no other. Twice it is
+//                         where no city's sparks rise past what two runs differ by; at three times Heaven's rose 1.6 times at 22:00 (n31r),
+//                         at seven every wall is plain to see and its dark pixels flicker by twice the grey levels (n31j).
 //   A post process ambient cubemap (the same light from every way) was tried first, at 0.02 to 0.2, with a cube of ours and the engine's: it
 //   drew nothing that could be measured, and is not here.
 //   Where: by the night (1 less ApplyDayNight's daylight), by the town (1 inside its walls, gone rd.NightReach31 m outside them; every town
@@ -18,7 +19,7 @@
 //   Every writer of the same settings, read for this: ApplyDayNight alone writes the level's post process volume (its bias); the flooded cave's
 //   camera, the tower level's and the reveal's own volumes write others; the storm's flash is the sky light's (ApplyDayNight's too, times this);
 //   the port's fog is the fog component's. The town's picture from above is taken at its own hour, in daylight, where the night weighs nothing.
-//   rd.NightLight31 0: every factor is 1 and no cubemap is set: the night before.
+//   rd.NightLight31 0: every factor is 1: the night before.
 #include "RD/RDDungeonGenerator.h"
 #include "RD/RDSection.h"
 #include "Camera/PlayerCameraManager.h"

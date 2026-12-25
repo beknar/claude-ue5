@@ -102,3 +102,26 @@ The user's list of 2026-12-24 (`docs/improvements31.txt`, its plan `docs/improve
 - **The tall net pile** (`nets_b`) dropped two 4 m racks from 8 m and spread to 4.6 m: it is a standing rack with ropes at its foot now, 3 m.
 - **A pile over the water**: the rule asked the water of a pile's middle alone, and a 3 m pile 2.35 m from the quay's edge hung over it. Its whole circle is asked now (`rd.PileFoot31`; 0 the middle alone); one that does not fit is laid as its kind's single piece.
 - **Measured** (`884 float31 -Light`): nothing hangs over the docks: 0 groups of pieces resting on nothing in Graymourne (11 before), 0 in Brokenspire (4), 0 in the other three medieval cities; 0 of 235 things on the docks reach over the water by more than 25 cm (`test_n31a.json`, `test_n31c.json`; the count over the water was made right only in the last run: that a pile had hung there is read from the piles' sizes, NOT SHOWN by the step). The settle (`884 piles26`, `test_p31c.json`): 27 designs, 146 pieces, all still after 19.5 s, none hung, one piece rolled out of its pile and left out. `piles31_check.py` reads the file without the editor.
+
+## The list of 2026-12-24: the port's look (PR 11)
+
+`984 port` (`blender_numpy/port31.py`: 87 pieces, its table `SourceArt/list31/city_port31.json`), through Vel Morrath's mechanism (`RD/RDCity31.cpp`, `rd.City31`).
+
+- **Houses** with stone ground floors under timber-framed storeys, clay roofs on about nine of ten faced ones and slate on the rest, dormers and chimneys.
+- **Fronts**: signs and lanterns on iron brackets, red and cream awnings, flower boxes under the windows, barrels and tubs by the doors.
+- **The harbour**: a light on its edge, a boat on a slip, two cranes, net racks, cargo, a vine pergola, quay lanterns; watchtowers with cupolas; two covered bridges over the streets.
+- **Paving**: setts on the streets from kerb to kerb and four tiles back from the harbour's edge, where the grass came up to the water (`FRDCityGround31::Quay`).
+- **The fog** is thinner under a clear sky, 0.45 of the port's own, and whole under cloud, rain or fog (`rd.PortFog31`), so the roofs are seen.
+- **Measured** (`884 port31look -Light`): 109 clay roofs and 9 of slate; 25 set pieces, two bridges with 4.2 m clear under them; the fog 0.45 of its own under a clear sky, whole under cloud. The docks' rules, their boxes, the ramps, the swimming and the town's heads are as before (`884 port,port11,docks26,docks27,float31`).
+- Run `984 port` after `896` and `920 port`; then `951 windows`, `957 doors`, `869`.
+
+## The list of 2026-12-24: a port's goods, the fog-cough and the ships' logs (PRs 12 and 13)
+
+`984 goods` on every map of the game (`goods31.py`, `SourceArt/list31/port_goods31.json`; `RD/RDList31e.cpp`, `RDList31f.cpp`).
+
+- **Mairen Pearl** sells rings of white, black and rose pearl and charms of amber and coral; **Old Morgen** kelp, samphire and sea-holly; **Finn Rigger** rope, tar and sailcloth, which mend armour; **Tamsin Gull** the fog-cough tonic and a breath draught that triples her breath under water; **Elias Driftwood** ships' logs; **Captain Vey** salvaged and cursed finds, others every day.
+- None of it is in any chest's or shelf's draw, or on another stand (`rd.PortGoods31 0`: the stands as before).
+- **The fog-cough**: four minutes outdoors in the port's thick fog bring it on: 5 % slower, and a cough now and then that monsters within 18 m come to look for. The tonic, a healer, a night's rest or 150 s of clear air end it. It never starts, and is never heard, in a fight (`rd.FogCough31`).
+- **A ship's log** marks one wreck of the wilds' coast on her maps, with a chest to dig; every log is another wreck.
+- **Measured** (`884 goods31,cough31 -Light`, `888 log31 -Light`, `868 breath31 -lv caves`): each thing at its own stand and no other, with its picture; the captain's finds the same all day and others the next; the ring, the charms, a cursed find lifted at the temple, the armour mended by tar and sailcloth, the tonic and the draught each read by what they did to her; carried down to the sewers and back and kept by a save. The cough: 279 to 265 cm a second, heard by a monster 10 m off and not by one at 30 m, silent in a fight. Two logs marked two wrecks, 1.9 and 4.3 km from the port, and a chest was dug up.
+- **The shores within 30 km of the port** hold more wrecks (8 of the world's 2518 structures, 3 before, the nearest of them 96 km away), in saves made before too: such a wreck stands where another structure did and has an id of its own, so nothing done at the old one counts for it; a quest taken at one of those five has lost its place.

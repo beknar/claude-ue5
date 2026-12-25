@@ -1,0 +1,389 @@
+{
+ "tag": "k31d",
+ "plan": [
+  "creatures31"
+ ],
+ "level": "brokenspire",
+ "steps": [
+  {
+   "step": "creatures31",
+   "ok": true,
+   "city": "Kethrys Spire",
+   "world": {
+    "ok": true,
+    "s": 1.0,
+    "held": {},
+    "first": {
+     "gen_ticks": 115,
+     "paused": 0,
+     "menu": 0,
+     "panel": 0,
+     "opening_menu": 0,
+     "cover": 1,
+     "game_s": 9.66,
+     "real_s": 11.01
+    },
+    "last": {
+     "gen_ticks": 132,
+     "paused": 0,
+     "menu": 0,
+     "panel": 0,
+     "opening_menu": 0,
+     "cover": 0,
+     "game_s": 10.45,
+     "real_s": 11.8
+    }
+   },
+   "state": {
+    "on": 1,
+    "plan": 4,
+    "want": 8,
+    "planned": 1,
+    "live": 8,
+    "waiting": 0,
+    "made": 8,
+    "gone": 0,
+    "gone_seen": 0,
+    "through": 0,
+    "no_room": 0,
+    "ms": 0.0406,
+    "events": 8,
+    "steps": 348,
+    "ready_s": 21.3
+   },
+   "walkers": [
+    {
+     "id": 3,
+     "kind": "Stag",
+     "way": 1,
+     "lane": 7836,
+     "radius": 57,
+     "height": 284,
+     "state": "walk",
+     "why": "-"
+    },
+    {
+     "id": 4,
+     "kind": "Raven",
+     "way": 1,
+     "lane": 8092,
+     "radius": 120,
+     "height": 416,
+     "state": "walk",
+     "why": "-"
+    },
+    {
+     "id": 5,
+     "kind": "Jelly",
+     "way": 1,
+     "lane": 9202,
+     "radius": 107,
+     "height": 312,
+     "state": "walk",
+     "why": "-"
+    },
+    {
+     "id": 6,
+     "kind": "Stag",
+     "way": 3,
+     "lane": 5736,
+     "radius": 57,
+     "height": 284,
+     "state": "walk",
+     "why": "-"
+    },
+    {
+     "id": 7,
+     "kind": "Raven",
+     "way": 3,
+     "lane": 6892,
+     "radius": 120,
+     "height": 416,
+     "state": "walk",
+     "why": "-"
+    },
+    {
+     "id": 8,
+     "kind": "Jelly",
+     "way": 3,
+     "lane": 7402,
+     "radius": 107,
+     "height": 312,
+     "state": "walk",
+     "why": "-"
+    },
+    {
+     "id": 2,
+     "kind": "Jelly",
+     "way": 0,
+     "lane": 13405,
+     "radius": 107,
+     "height": 312,
+     "state": "walk",
+     "why": "-"
+    },
+    {
+     "id": 1,
+     "kind": "Dragon",
+     "way": 0,
+     "lane": 12081,
+     "radius": 59,
+     "height": 278,
+     "state": "walk",
+     "why": "-"
+    }
+   ],
+   "failed": [],
+   "there_conds": {
+    "the town's frame runs": true,
+    "all planned made": true,
+    "six to ten walk": true,
+    "every kind": true,
+    "each 15 m of street or more": true
+   },
+   "there_conds_ok": true,
+   "shot": true,
+   "lane_points": 433,
+   "lane_bad": {},
+   "minute": {
+    "moved_cm": {
+     "3": 2050,
+     "4": 225,
+     "5": 0,
+     "6": 1869,
+     "7": 0,
+     "8": 0,
+     "2": 0,
+     "1": 4687
+    },
+    "states": {
+     "walk": 7282,
+     "stand": 366
+    },
+    "in_walls": {},
+    "nearest_two_cm": 2826,
+    "folk_gap_cm": {},
+    "crowd_near_and_touching": [
+     0,
+     0
+    ],
+    "longest_waits_s": {
+     "resting": 0.0
+    },
+    "asleep": 5,
+    "folk_in": {},
+    "barely_moved": []
+   },
+   "minute_conds": {
+    "no lane point in a static thing": true,
+    "none in a wall": true,
+    "each awake one went 2 m": true,
+    "none held over 10 s but by her": true,
+    "no two in each other": true,
+    "no townsperson in one": true,
+    "the crowd round them": true
+   },
+   "minute_conds_ok": true,
+   "feet": {
+    "Jelly": {
+     "frames": 0,
+     "clips": {},
+     "low_min": null,
+     "low_max": null,
+     "planted_runs": 0,
+     "walking_runs": 0,
+     "slide_walking_p90": null,
+     "slide_median": null,
+     "slide_p90": null,
+     "slide_worst": null,
+     "path_cm": 0,
+     "rate_per_speed_spread": null,
+     "shot": true
+    },
+    "Stag": {
+     "frames": 176,
+     "clips": {
+      "AS_Stag_Walk": 126,
+      "AS_Stag_Idle": 50
+     },
+     "low_min": -2.02,
+     "low_max": 0.0,
+     "planted_runs": 21,
+     "walking_runs": 19,
+     "slide_walking_p90": 2.63,
+     "slide_median": 1.07,
+     "slide_p90": 2.95,
+     "slide_worst": [
+      9.35,
+      "walk",
+      "stand"
+     ],
+     "path_cm": 559,
+     "rate_per_speed_spread": 1.002,
+     "shot": true
+    },
+    "Dragon": {
+     "frames": 0,
+     "clips": {},
+     "low_min": null,
+     "low_max": null,
+     "planted_runs": 0,
+     "walking_runs": 0,
+     "slide_walking_p90": null,
+     "slide_median": null,
+     "slide_p90": null,
+     "slide_worst": null,
+     "path_cm": 0,
+     "rate_per_speed_spread": null,
+     "shot": true
+    },
+    "Raven": {
+     "frames": 0,
+     "clips": {},
+     "low_min": null,
+     "low_max": null,
+     "planted_runs": 0,
+     "walking_runs": 0,
+     "slide_walking_p90": null,
+     "slide_median": null,
+     "slide_p90": null,
+     "slide_worst": null,
+     "path_cm": 0,
+     "rate_per_speed_spread": null,
+     "shot": true
+    }
+   },
+   "drift Jelly_conds": {
+    "it moves on": true
+   },
+   "drift Jelly_conds_ok": true,
+   "feet Stag_conds": {
+    "walked and was read": true,
+    "its feet on the ground": true,
+    "its planted feet do not slide (90 % under 4 cm)": true
+   },
+   "feet Stag_conds_ok": true,
+   "drift Dragon_conds": {
+    "it moves on": true
+   },
+   "drift Dragon_conds_ok": true,
+   "drift Raven_conds": {
+    "it moves on": true
+   },
+   "drift Raven_conds_ok": true,
+   "through": {
+    "actors": 1,
+    "colliding_parts": [],
+    "kind": "Stag",
+    "least_cm": 1,
+    "walked_cm": 886,
+    "it_waited_s": 0.0
+   },
+   "through_conds": {
+    "one actor": true,
+    "nothing of theirs collides": true,
+    "she passed through its body": true,
+    "it did not wait for her": true
+   },
+   "through_conds_ok": true,
+   "far": {
+    "n": 8,
+    "asleep": 8,
+    "moved": 0,
+    "ray_traced": 0
+   },
+   "far_conds": {
+    "some far off": true,
+    "asleep and still": true,
+    "out of the ray tracing scene": true
+   },
+   "far_conds_ok": true,
+   "again": {
+    "left_after_off": 0,
+    "made": 8,
+    "seen_coming": [],
+    "state": {
+     "on": 1,
+     "plan": 4,
+     "want": 8,
+     "planned": 1,
+     "live": 8,
+     "waiting": 0,
+     "made": 8,
+     "gone": 0,
+     "gone_seen": 0,
+     "through": 0,
+     "no_room": 0,
+     "ms": 0.0705,
+     "events": 8,
+     "steps": 183
+    }
+   },
+   "again_conds": {
+    "none with the switch off": true,
+    "back": true,
+    "none came or went in her sight": true
+   },
+   "again_conds_ok": true,
+   "cost": [
+    {
+     "switch": 1,
+     "live": 8,
+     "game_ms": 46.665,
+     "render_ms": 16.782,
+     "gpu_ms": 27.613,
+     "frames": 107.0,
+     "walkers_ms": 0.0179
+    },
+    {
+     "switch": 0,
+     "live": 0,
+     "game_ms": 46.824,
+     "render_ms": 17.742,
+     "gpu_ms": 26.897,
+     "frames": 107.0,
+     "walkers_ms": null
+    },
+    {
+     "switch": 1,
+     "live": 8,
+     "game_ms": 44.629,
+     "render_ms": 16.023,
+     "gpu_ms": 18.259,
+     "frames": 112.0,
+     "walkers_ms": 0.0184
+    },
+    {
+     "switch": 0,
+     "live": 0,
+     "game_ms": 45.389,
+     "render_ms": 16.696,
+     "gpu_ms": 18.534,
+     "frames": 110.0,
+     "walkers_ms": null
+    }
+   ],
+   "cost_conds": {
+    "read each way": true,
+    "their step under 0.5 ms": true
+   },
+   "cost_conds_ok": true
+  }
+ ],
+ "windows_hidden": "claude_ue5 - Unreal Editor, Message Log",
+ "square_dyn_res_found": 1,
+ "shots": [
+  "bs_k31d_kethrys31_square.png",
+  "bs_k31d_jelly31_noon.png",
+  "bs_k31d_stag31_noon.png",
+  "bs_k31d_dragon31_noon.png",
+  "bs_k31d_raven31_noon.png",
+  "bs_k31d_jelly31_night.png",
+  "bs_k31d_stag31_night.png",
+  "bs_k31d_dragon31_night.png",
+  "bs_k31d_raven31_night.png"
+ ],
+ "error": null,
+ "saves_put_back": 1,
+ "windows_shown_again": 2
+}

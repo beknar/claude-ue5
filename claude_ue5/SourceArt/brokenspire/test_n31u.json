@@ -1,0 +1,5912 @@
+{
+ "tag": "n31u",
+ "plan": [
+  "nightlight31@part=light+rooms"
+ ],
+ "level": "brokenspire",
+ "steps": [
+  {
+   "step": "nightlight31",
+   "ok": true,
+   "failed": [],
+   "cities": [
+    "Vel Morrath",
+    "Brokenspire",
+    "Ashenreach",
+    "Graymourne",
+    "Kethrys Spire",
+    "Heaven"
+   ],
+   "parts": [
+    "light",
+    "rooms"
+   ],
+   "light": {
+    "Vel Morrath": {
+     "hours": {
+      "0": {
+       "0": [
+        {
+         "pic": "bs_n31u_night31_vel_00_0_0.png",
+         "ground": {
+          "lin": 0.022583,
+          "luma": 39.39,
+          "px": 37720
+         },
+         "person": {
+          "lin": 0.0027,
+          "luma": 6.88,
+          "px": 432
+         },
+         "state": {
+          "switch": 0.0,
+          "hour": 0.0,
+          "moon_lux": 2.3975,
+          "moon_casts": 0.0,
+          "sky": 0.2687,
+          "bias": 0.0,
+          "min_ev": 0.5,
+          "max_ev": 4.0,
+          "ambient": 0.0,
+          "night": 1.0,
+          "town": 1.0,
+          "open": 1.0,
+          "roofed": 0.0,
+          "old_moon": 2.3975,
+          "old_sky": 0.2687,
+          "old_bias": 0.0,
+          "x_exposure": 1.0,
+          "x_ambient": 0.0,
+          "x_cool": 0.0,
+          "x_moon": 1.7,
+          "x_sky": 2.0
+         }
+        },
+        {
+         "pic": "bs_n31u_night31_vel_00_0_2.png",
+         "ground": {
+          "lin": 0.023149,
+          "luma": 39.94,
+          "px": 37720
+         },
+         "person": {
+          "lin": 0.005228,
+          "luma": 10.77,
+          "px": 432
+         },
+         "state": {
+          "switch": 0.0,
+          "hour": 0.0,
+          "moon_lux": 2.3975,
+          "moon_casts": 0.0,
+          "sky": 0.2687,
+          "bias": 0.0,
+          "min_ev": 0.5,
+          "max_ev": 4.0,
+          "ambient": 0.0,
+          "night": 1.0,
+          "town": 1.0,
+          "open": 1.0,
+          "roofed": 0.0,
+          "old_moon": 2.3975,
+          "old_sky": 0.2687,
+          "old_bias": 0.0,
+          "x_exposure": 1.0,
+          "x_ambient": 0.0,
+          "x_cool": 0.0,
+          "x_moon": 1.7,
+          "x_sky": 2.0
+         }
+        }
+       ],
+       "1": [
+        {
+         "pic": "bs_n31u_night31_vel_00_1_1.png",
+         "ground": {
+          "lin": 0.045014,
+          "luma": 57.35,
+          "px": 37720
+         },
+         "person": {
+          "lin": 0.006759,
+          "luma": 12.6,
+          "px": 432
+         },
+         "state": {
+          "switch": 1.0,
+          "hour": 0.0,
+          "moon_lux": 4.0758,
+          "moon_casts": 0.0,
+          "sky": 0.5375,
+          "bias": 0.0,
+          "min_ev": 0.5,
+          "max_ev": 4.0,
+          "ambient": 0.0,
+          "night": 1.0,
+          "town": 1.0,
+          "open": 1.0,
+          "roofed": 0.0,
+          "old_moon": 2.3975,
+          "old_sky": 0.2687,
+          "old_bias": 0.0,
+          "x_exposure": 1.0,
+          "x_ambient": 0.0,
+          "x_cool": 0.0,
+          "x_moon": 1.7,
+          "x_sky": 2.0
+         }
+        },
+        {
+         "pic": "bs_n31u_night31_vel_00_1_3.png",
+         "ground": {
+          "lin": 0.045761,
+          "luma": 57.84,
+          "px": 37720
+         },
+         "person": {
+          "lin": 0.006682,
+          "luma": 14.3,
+          "px": 432
+         },
+         "state": {
+          "switch": 1.0,
+          "hour": 0.0,
+          "moon_lux": 4.0758,
+          "moon_casts": 0.0,
+          "sky": 0.5375,
+          "bias": 0.0,
+          "min_ev": 0.5,
+          "max_ev": 4.0,
+          "ambient": 0.0,
+          "night": 1.0,
+          "town": 1.0,
+          "open": 1.0,
+          "roofed": 0.0,
+          "old_moon": 2.3975,
+          "old_sky": 0.2687,
+          "old_bias": 0.0,
+          "x_exposure": 1.0,
+          "x_ambient": 0.0,
+          "x_cool": 0.0,
+          "x_moon": 1.7,
+          "x_sky": 2.0
+         }
+        }
+       ],
+       "ratio": {
+        "ground": 1.985,
+        "person": 1.695
+       },
+       "luma": {
+        "ground": [
+         39.7,
+         57.6
+        ],
+        "person": [
+         8.8,
+         13.4
+        ]
+       }
+      },
+      "2": {
+       "0": [
+        {
+         "pic": "bs_n31u_night31_vel_02_0_0.png",
+         "ground": {
+          "lin": 0.018074,
+          "luma": 34.15,
+          "px": 37720
+         },
+         "person": {
+          "lin": 0.002777,
+          "luma": 7.07,
+          "px": 432
+         },
+         "state": {
+          "switch": 0.0,
+          "hour": 2.0,
+          "moon_lux": 2.3975,
+          "moon_casts": 0.0,
+          "sky": 0.2687,
+          "bias": 0.0,
+          "min_ev": 0.5,
+          "max_ev": 4.0,
+          "ambient": 0.0,
+          "night": 1.0,
+          "town": 1.0,
+          "open": 1.0,
+          "roofed": 0.0,
+          "old_moon": 2.3975,
+          "old_sky": 0.2687,
+          "old_bias": 0.0,
+          "x_exposure": 1.0,
+          "x_ambient": 0.0,
+          "x_cool": 0.0,
+          "x_moon": 1.7,
+          "x_sky": 2.0
+         }
+        },
+        {
+         "pic": "bs_n31u_night31_vel_02_0_2.png",
+         "ground": {
+          "lin": 0.017557,
+          "luma": 33.64,
+          "px": 37720
+         },
+         "person": {
+          "lin": 0.002981,
+          "luma": 7.76,
+          "px": 432
+         },
+         "state": {
+          "switch": 0.0,
+          "hour": 2.0,
+          "moon_lux": 2.3975,
+          "moon_casts": 0.0,
+          "sky": 0.2687,
+          "bias": 0.0,
+          "min_ev": 0.5,
+          "max_ev": 4.0,
+          "ambient": 0.0,
+          "night": 1.0,
+          "town": 1.0,
+          "open": 1.0,
+          "roofed": 0.0,
+          "old_moon": 2.3975,
+          "old_sky": 0.2687,
+          "old_bias": 0.0,
+          "x_exposure": 1.0,
+          "x_ambient": 0.0,
+          "x_cool": 0.0,
+          "x_moon": 1.7,
+          "x_sky": 2.0
+         }
+        }
+       ],
+       "1": [
+        {
+         "pic": "bs_n31u_night31_vel_02_1_1.png",
+         "ground": {
+          "lin": 0.034517,
+          "luma": 49.34,
+          "px": 37720
+         },
+         "person": {
+          "lin": 0.006046,
+          "luma": 12.41,
+          "px": 432
+         },
+         "state": {
+          "switch": 1.0,
+          "hour": 2.0,
+          "moon_lux": 4.0758,
+          "moon_casts": 0.0,
+          "sky": 0.5375,
+          "bias": 0.0,
+          "min_ev": 0.5,
+          "max_ev": 4.0,
+          "ambient": 0.0,
+          "night": 1.0,
+          "town": 1.0,
+          "open": 1.0,
+          "roofed": 0.0,
+          "old_moon": 2.3975,
+          "old_sky": 0.2687,
+          "old_bias": 0.0,
+          "x_exposure": 1.0,
+          "x_ambient": 0.0,
+          "x_cool": 0.0,
+          "x_moon": 1.7,
+          "x_sky": 2.0
+         }
+        },
+        {
+         "pic": "bs_n31u_night31_vel_02_1_3.png",
+         "ground": {
+          "lin": 0.03472,
+          "luma": 49.51,
+          "px": 37720
+         },
+         "person": {
+          "lin": 0.004047,
+          "luma": 9.61,
+          "px": 432
+         },
+         "state": {
+          "switch": 1.0,
+          "hour": 2.0,
+          "moon_lux": 4.0758,
+          "moon_casts": 0.0,
+          "sky": 0.5375,
+          "bias": 0.0,
+          "min_ev": 0.5,
+          "max_ev": 4.0,
+          "ambient": 0.0,
+          "night": 1.0,
+          "town": 1.0,
+          "open": 1.0,
+          "roofed": 0.0,
+          "old_moon": 2.3975,
+          "old_sky": 0.2687,
+          "old_bias": 0.0,
+          "x_exposure": 1.0,
+          "x_ambient": 0.0,
+          "x_cool": 0.0,
+          "x_moon": 1.7,
+          "x_sky": 2.0
+         }
+        }
+       ],
+       "ratio": {
+        "ground": 1.943,
+        "person": 1.753
+       },
+       "luma": {
+        "ground": [
+         33.9,
+         49.4
+        ],
+        "person": [
+         7.4,
+         11.0
+        ]
+       }
+      }
+     },
+     "stand": {
+      "at": [
+       2757250,
+       3756800,
+       0
+      ],
+      "cam": [
+       2758750,
+       3756800,
+       170
+      ],
+      "lamp_m": 64.1,
+      "lit_lights_reaching": 0
+     },
+     "boxes": {
+      "ground": [
+       0.3722,
+       0.5423,
+       0.6278,
+       0.7011
+      ],
+      "person": [
+       0.4957,
+       0.3996,
+       0.5044,
+       0.4473
+      ]
+     },
+     "noon": {
+      "pic": "bs_n31u_night31_vel_noon.png",
+      "ground": {
+       "lin": 0.220402,
+       "luma": 125.82,
+       "px": 37720
+      },
+      "person": {
+       "lin": 0.061748,
+       "luma": 59.47,
+       "px": 432
+      },
+      "state": {
+       "switch": 1.0,
+       "hour": 12.0,
+       "moon_lux": 0.0,
+       "moon_casts": 0.0,
+       "sky": 1.5808,
+       "bias": 0.6,
+       "min_ev": 0.5,
+       "max_ev": 4.0,
+       "ambient": 0.0,
+       "night": 0.0,
+       "town": 1.0,
+       "open": 1.0,
+       "roofed": 0.0,
+       "old_moon": 0.0,
+       "old_sky": 1.5808,
+       "old_bias": 0.6,
+       "x_exposure": 1.0,
+       "x_ambient": 0.0,
+       "x_cool": 0.0,
+       "x_moon": 1.7,
+       "x_sky": 2.0
+      }
+     },
+     "ratio": {
+      "ground": 1.964,
+      "person": 1.724
+     }
+    },
+    "Brokenspire": {
+     "hours": {
+      "0": {
+       "0": [
+        {
+         "pic": "bs_n31u_night31_brokenspire_00_0_0.png",
+         "ground": {
+          "lin": 0.019688,
+          "luma": 36.8,
+          "px": 38704
+         },
+         "person": {
+          "lin": 0.00223,
+          "luma": 5.9,
+          "px": 420
+         },
+         "state": {
+          "switch": 0.0,
+          "hour": 0.0,
+          "moon_lux": 2.3975,
+          "moon_casts": 0.0,
+          "sky": 0.2687,
+          "bias": 0.0,
+          "min_ev": 0.5,
+          "max_ev": 4.0,
+          "ambient": 0.0,
+          "night": 1.0,
+          "town": 1.0,
+          "open": 1.0,
+          "roofed": 0.0,
+          "old_moon": 2.3975,
+          "old_sky": 0.2687,
+          "old_bias": 0.0,
+          "x_exposure": 1.0,
+          "x_ambient": 0.0,
+          "x_cool": 0.0,
+          "x_moon": 1.7,
+          "x_sky": 2.0
+         }
+        },
+        {
+         "pic": "bs_n31u_night31_brokenspire_00_0_2.png",
+         "ground": {
+          "lin": 0.019628,
+          "luma": 36.78,
+          "px": 38704
+         },
+         "person": {
+          "lin": 0.00333,
+          "luma": 7.96,
+          "px": 420
+         },
+         "state": {
+          "switch": 0.0,
+          "hour": 0.0,
+          "moon_lux": 2.3975,
+          "moon_casts": 0.0,
+          "sky": 0.2687,
+          "bias": 0.0,
+          "min_ev": 0.5,
+          "max_ev": 4.0,
+          "ambient": 0.0,
+          "night": 1.0,
+          "town": 1.0,
+          "open": 1.0,
+          "roofed": 0.0,
+          "old_moon": 2.3975,
+          "old_sky": 0.2687,
+          "old_bias": 0.0,
+          "x_exposure": 1.0,
+          "x_ambient": 0.0,
+          "x_cool": 0.0,
+          "x_moon": 1.7,
+          "x_sky": 2.0
+         }
+        }
+       ],
+       "1": [
+        {
+         "pic": "bs_n31u_night31_brokenspire_00_1_1.png",
+         "ground": {
+          "lin": 0.041157,
+          "luma": 55.18,
+          "px": 38704
+         },
+         "person": {
+          "lin": 0.0083,
+          "luma": 15.64,
+          "px": 420
+         },
+         "state": {
+          "switch": 1.0,
+          "hour": 0.0,
+          "moon_lux": 4.0758,
+          "moon_casts": 0.0,
+          "sky": 0.5375,
+          "bias": 0.0,
+          "min_ev": 0.5,
+          "max_ev": 4.0,
+          "ambient": 0.0,
+          "night": 1.0,
+          "town": 1.0,
+          "open": 1.0,
+          "roofed": 0.0,
+          "old_moon": 2.3975,
+          "old_sky": 0.2687,
+          "old_bias": 0.0,
+          "x_exposure": 1.0,
+          "x_ambient": 0.0,
+          "x_cool": 0.0,
+          "x_moon": 1.7,
+          "x_sky": 2.0
+         }
+        },
+        {
+         "pic": "bs_n31u_night31_brokenspire_00_1_3.png",
+         "ground": {
+          "lin": 0.041447,
+          "luma": 55.39,
+          "px": 38704
+         },
+         "person": {
+          "lin": 0.005543,
+          "luma": 12.29,
+          "px": 420
+         },
+         "state": {
+          "switch": 1.0,
+          "hour": 0.0,
+          "moon_lux": 4.0758,
+          "moon_casts": 0.0,
+          "sky": 0.5375,
+          "bias": 0.0,
+          "min_ev": 0.5,
+          "max_ev": 4.0,
+          "ambient": 0.0,
+          "night": 1.0,
+          "town": 1.0,
+          "open": 1.0,
+          "roofed": 0.0,
+          "old_moon": 2.3975,
+          "old_sky": 0.2687,
+          "old_bias": 0.0,
+          "x_exposure": 1.0,
+          "x_ambient": 0.0,
+          "x_cool": 0.0,
+          "x_moon": 1.7,
+          "x_sky": 2.0
+         }
+        }
+       ],
+       "ratio": {
+        "ground": 2.101,
+        "person": 2.49
+       },
+       "luma": {
+        "ground": [
+         36.8,
+         55.3
+        ],
+        "person": [
+         6.9,
+         14.0
+        ]
+       }
+      },
+      "2": {
+       "0": [
+        {
+         "pic": "bs_n31u_night31_brokenspire_02_0_0.png",
+         "ground": {
+          "lin": 0.015757,
+          "luma": 32.03,
+          "px": 38704
+         },
+         "person": {
+          "lin": 0.002035,
+          "luma": 5.63,
+          "px": 420
+         },
+         "state": {
+          "switch": 0.0,
+          "hour": 2.0,
+          "moon_lux": 2.3975,
+          "moon_casts": 0.0,
+          "sky": 0.2687,
+          "bias": 0.0,
+          "min_ev": 0.5,
+          "max_ev": 4.0,
+          "ambient": 0.0,
+          "night": 1.0,
+          "town": 1.0,
+          "open": 1.0,
+          "roofed": 0.0,
+          "old_moon": 2.3975,
+          "old_sky": 0.2687,
+          "old_bias": 0.0,
+          "x_exposure": 1.0,
+          "x_ambient": 0.0,
+          "x_cool": 0.0,
+          "x_moon": 1.7,
+          "x_sky": 2.0
+         }
+        },
+        {
+         "pic": "bs_n31u_night31_brokenspire_02_0_2.png",
+         "ground": {
+          "lin": 0.015209,
+          "luma": 31.39,
+          "px": 38704
+         },
+         "person": {
+          "lin": 0.003286,
+          "luma": 8.04,
+          "px": 420
+         },
+         "state": {
+          "switch": 0.0,
+          "hour": 2.0,
+          "moon_lux": 2.3975,
+          "moon_casts": 0.0,
+          "sky": 0.2687,
+          "bias": 0.0,
+          "min_ev": 0.5,
+          "max_ev": 4.0,
+          "ambient": 0.0,
+          "night": 1.0,
+          "town": 1.0,
+          "open": 1.0,
+          "roofed": 0.0,
+          "old_moon": 2.3975,
+          "old_sky": 0.2687,
+          "old_bias": 0.0,
+          "x_exposure": 1.0,
+          "x_ambient": 0.0,
+          "x_cool": 0.0,
+          "x_moon": 1.7,
+          "x_sky": 2.0
+         }
+        }
+       ],
+       "1": [
+        {
+         "pic": "bs_n31u_night31_brokenspire_02_1_1.png",
+         "ground": {
+          "lin": 0.032295,
+          "luma": 48.21,
+          "px": 38704
+         },
+         "person": {
+          "lin": 0.007084,
+          "luma": 14.32,
+          "px": 420
+         },
+         "state": {
+          "switch": 1.0,
+          "hour": 2.0,
+          "moon_lux": 4.0758,
+          "moon_casts": 0.0,
+          "sky": 0.5375,
+          "bias": 0.0,
+          "min_ev": 0.5,
+          "max_ev": 4.0,
+          "ambient": 0.0,
+          "night": 1.0,
+          "town": 1.0,
+          "open": 1.0,
+          "roofed": 0.0,
+          "old_moon": 2.3975,
+          "old_sky": 0.2687,
+          "old_bias": 0.0,
+          "x_exposure": 1.0,
+          "x_ambient": 0.0,
+          "x_cool": 0.0,
+          "x_moon": 1.7,
+          "x_sky": 2.0
+         }
+        },
+        {
+         "pic": "bs_n31u_night31_brokenspire_02_1_3.png",
+         "ground": {
+          "lin": 0.031942,
+          "luma": 47.93,
+          "px": 38704
+         },
+         "person": {
+          "lin": 0.00428,
+          "luma": 10.29,
+          "px": 420
+         },
+         "state": {
+          "switch": 1.0,
+          "hour": 2.0,
+          "moon_lux": 4.0758,
+          "moon_casts": 0.0,
+          "sky": 0.5375,
+          "bias": 0.0,
+          "min_ev": 0.5,
+          "max_ev": 4.0,
+          "ambient": 0.0,
+          "night": 1.0,
+          "town": 1.0,
+          "open": 1.0,
+          "roofed": 0.0,
+          "old_moon": 2.3975,
+          "old_sky": 0.2687,
+          "old_bias": 0.0,
+          "x_exposure": 1.0,
+          "x_ambient": 0.0,
+          "x_cool": 0.0,
+          "x_moon": 1.7,
+          "x_sky": 2.0
+         }
+        }
+       ],
+       "ratio": {
+        "ground": 2.074,
+        "person": 2.136
+       },
+       "luma": {
+        "ground": [
+         31.7,
+         48.1
+        ],
+        "person": [
+         6.8,
+         12.3
+        ]
+       }
+      }
+     },
+     "stand": {
+      "at": [
+       2150,
+       1600,
+       0
+      ],
+      "cam": [
+       3650,
+       1600,
+       175
+      ],
+      "lamp_m": 65.6,
+      "lit_lights_reaching": 0
+     },
+     "boxes": {
+      "ground": [
+       0.3723,
+       0.5465,
+       0.6277,
+       0.7091
+      ],
+      "person": [
+       0.4957,
+       0.4023,
+       0.5044,
+       0.4499
+      ]
+     },
+     "noon": {
+      "pic": "bs_n31u_night31_brokenspire_noon.png",
+      "ground": {
+       "lin": 0.202527,
+       "luma": 120.98,
+       "px": 38704
+      },
+      "person": {
+       "lin": 0.05357,
+       "luma": 52.22,
+       "px": 420
+      },
+      "state": {
+       "switch": 1.0,
+       "hour": 12.0,
+       "moon_lux": 0.0,
+       "moon_casts": 0.0,
+       "sky": 1.5808,
+       "bias": 0.6,
+       "min_ev": 0.5,
+       "max_ev": 4.0,
+       "ambient": 0.0,
+       "night": 0.0,
+       "town": 1.0,
+       "open": 1.0,
+       "roofed": 0.0,
+       "old_moon": 0.0,
+       "old_sky": 1.5808,
+       "old_bias": 0.6,
+       "x_exposure": 1.0,
+       "x_ambient": 0.0,
+       "x_cool": 0.0,
+       "x_moon": 1.7,
+       "x_sky": 2.0
+      }
+     },
+     "ratio": {
+      "ground": 2.087,
+      "person": 2.313
+     }
+    },
+    "Ashenreach": {
+     "hours": {
+      "0": {
+       "0": [
+        {
+         "pic": "bs_n31u_night31_ashenreach_00_0_0.png",
+         "ground": {
+          "lin": 0.015451,
+          "luma": 30.49,
+          "px": 37720
+         },
+         "person": {
+          "lin": 0.003812,
+          "luma": 9.85,
+          "px": 420
+         },
+         "state": {
+          "switch": 0.0,
+          "hour": 0.0,
+          "moon_lux": 2.3975,
+          "moon_casts": 0.0,
+          "sky": 0.2687,
+          "bias": 0.0,
+          "min_ev": 0.5,
+          "max_ev": 4.0,
+          "ambient": 0.0,
+          "night": 1.0,
+          "town": 1.0,
+          "open": 1.0,
+          "roofed": 0.0,
+          "old_moon": 2.3975,
+          "old_sky": 0.2687,
+          "old_bias": 0.0,
+          "x_exposure": 1.0,
+          "x_ambient": 0.0,
+          "x_cool": 0.0,
+          "x_moon": 1.7,
+          "x_sky": 2.0
+         }
+        },
+        {
+         "pic": "bs_n31u_night31_ashenreach_00_0_2.png",
+         "ground": {
+          "lin": 0.014135,
+          "luma": 27.95,
+          "px": 37720
+         },
+         "person": {
+          "lin": 0.002608,
+          "luma": 7.48,
+          "px": 420
+         },
+         "state": {
+          "switch": 0.0,
+          "hour": 0.0,
+          "moon_lux": 2.3975,
+          "moon_casts": 0.0,
+          "sky": 0.2687,
+          "bias": 0.0,
+          "min_ev": 0.5,
+          "max_ev": 4.0,
+          "ambient": 0.0,
+          "night": 1.0,
+          "town": 1.0,
+          "open": 1.0,
+          "roofed": 0.0,
+          "old_moon": 2.3975,
+          "old_sky": 0.2687,
+          "old_bias": 0.0,
+          "x_exposure": 1.0,
+          "x_ambient": 0.0,
+          "x_cool": 0.0,
+          "x_moon": 1.7,
+          "x_sky": 2.0
+         }
+        }
+       ],
+       "1": [
+        {
+         "pic": "bs_n31u_night31_ashenreach_00_1_1.png",
+         "ground": {
+          "lin": 0.029268,
+          "luma": 43.75,
+          "px": 37720
+         },
+         "person": {
+          "lin": 0.009077,
+          "luma": 17.1,
+          "px": 420
+         },
+         "state": {
+          "switch": 1.0,
+          "hour": 0.0,
+          "moon_lux": 4.0758,
+          "moon_casts": 0.0,
+          "sky": 0.5375,
+          "bias": 0.0,
+          "min_ev": 0.5,
+          "max_ev": 4.0,
+          "ambient": 0.0,
+          "night": 1.0,
+          "town": 1.0,
+          "open": 1.0,
+          "roofed": 0.0,
+          "old_moon": 2.3975,
+          "old_sky": 0.2687,
+          "old_bias": 0.0,
+          "x_exposure": 1.0,
+          "x_ambient": 0.0,
+          "x_cool": 0.0,
+          "x_moon": 1.7,
+          "x_sky": 2.0
+         }
+        },
+        {
+         "pic": "bs_n31u_night31_ashenreach_00_1_3.png",
+         "ground": {
+          "lin": 0.028889,
+          "luma": 42.68,
+          "px": 37720
+         },
+         "person": {
+          "lin": 0.006068,
+          "luma": 13.77,
+          "px": 420
+         },
+         "state": {
+          "switch": 1.0,
+          "hour": 0.0,
+          "moon_lux": 4.0758,
+          "moon_casts": 0.0,
+          "sky": 0.5375,
+          "bias": 0.0,
+          "min_ev": 0.5,
+          "max_ev": 4.0,
+          "ambient": 0.0,
+          "night": 1.0,
+          "town": 1.0,
+          "open": 1.0,
+          "roofed": 0.0,
+          "old_moon": 2.3975,
+          "old_sky": 0.2687,
+          "old_bias": 0.0,
+          "x_exposure": 1.0,
+          "x_ambient": 0.0,
+          "x_cool": 0.0,
+          "x_moon": 1.7,
+          "x_sky": 2.0
+         }
+        }
+       ],
+       "ratio": {
+        "ground": 1.966,
+        "person": 2.359
+       },
+       "luma": {
+        "ground": [
+         29.2,
+         43.2
+        ],
+        "person": [
+         8.7,
+         15.4
+        ]
+       }
+      },
+      "2": {
+       "0": [
+        {
+         "pic": "bs_n31u_night31_ashenreach_02_0_0.png",
+         "ground": {
+          "lin": 0.007496,
+          "luma": 18.36,
+          "px": 37720
+         },
+         "person": {
+          "lin": 0.002548,
+          "luma": 7.66,
+          "px": 420
+         },
+         "state": {
+          "switch": 0.0,
+          "hour": 2.0,
+          "moon_lux": 2.3975,
+          "moon_casts": 0.0,
+          "sky": 0.2687,
+          "bias": 0.0,
+          "min_ev": 0.5,
+          "max_ev": 4.0,
+          "ambient": 0.0,
+          "night": 1.0,
+          "town": 1.0,
+          "open": 1.0,
+          "roofed": 0.0,
+          "old_moon": 2.3975,
+          "old_sky": 0.2687,
+          "old_bias": 0.0,
+          "x_exposure": 1.0,
+          "x_ambient": 0.0,
+          "x_cool": 0.0,
+          "x_moon": 1.7,
+          "x_sky": 2.0
+         }
+        },
+        {
+         "pic": "bs_n31u_night31_ashenreach_02_0_2.png",
+         "ground": {
+          "lin": 0.007315,
+          "luma": 17.86,
+          "px": 37720
+         },
+         "person": {
+          "lin": 0.001902,
+          "luma": 5.91,
+          "px": 420
+         },
+         "state": {
+          "switch": 0.0,
+          "hour": 2.0,
+          "moon_lux": 2.3975,
+          "moon_casts": 0.0,
+          "sky": 0.2687,
+          "bias": 0.0,
+          "min_ev": 0.5,
+          "max_ev": 4.0,
+          "ambient": 0.0,
+          "night": 1.0,
+          "town": 1.0,
+          "open": 1.0,
+          "roofed": 0.0,
+          "old_moon": 2.3975,
+          "old_sky": 0.2687,
+          "old_bias": 0.0,
+          "x_exposure": 1.0,
+          "x_ambient": 0.0,
+          "x_cool": 0.0,
+          "x_moon": 1.7,
+          "x_sky": 2.0
+         }
+        }
+       ],
+       "1": [
+        {
+         "pic": "bs_n31u_night31_ashenreach_02_1_1.png",
+         "ground": {
+          "lin": 0.014263,
+          "luma": 27.82,
+          "px": 37720
+         },
+         "person": {
+          "lin": 0.003339,
+          "luma": 9.42,
+          "px": 420
+         },
+         "state": {
+          "switch": 1.0,
+          "hour": 2.0,
+          "moon_lux": 4.0758,
+          "moon_casts": 0.0,
+          "sky": 0.5375,
+          "bias": 0.0,
+          "min_ev": 0.5,
+          "max_ev": 4.0,
+          "ambient": 0.0,
+          "night": 1.0,
+          "town": 1.0,
+          "open": 1.0,
+          "roofed": 0.0,
+          "old_moon": 2.3975,
+          "old_sky": 0.2687,
+          "old_bias": 0.0,
+          "x_exposure": 1.0,
+          "x_ambient": 0.0,
+          "x_cool": 0.0,
+          "x_moon": 1.7,
+          "x_sky": 2.0
+         }
+        },
+        {
+         "pic": "bs_n31u_night31_ashenreach_02_1_3.png",
+         "ground": {
+          "lin": 0.013849,
+          "luma": 25.39,
+          "px": 37720
+         },
+         "person": {
+          "lin": 0.003627,
+          "luma": 9.99,
+          "px": 420
+         },
+         "state": {
+          "switch": 1.0,
+          "hour": 2.0,
+          "moon_lux": 4.0758,
+          "moon_casts": 0.0,
+          "sky": 0.5375,
+          "bias": 0.0,
+          "min_ev": 0.5,
+          "max_ev": 4.0,
+          "ambient": 0.0,
+          "night": 1.0,
+          "town": 1.0,
+          "open": 1.0,
+          "roofed": 0.0,
+          "old_moon": 2.3975,
+          "old_sky": 0.2687,
+          "old_bias": 0.0,
+          "x_exposure": 1.0,
+          "x_ambient": 0.0,
+          "x_cool": 0.0,
+          "x_moon": 1.7,
+          "x_sky": 2.0
+         }
+        }
+       ],
+       "ratio": {
+        "ground": 1.898,
+        "person": 1.565
+       },
+       "luma": {
+        "ground": [
+         18.1,
+         26.6
+        ],
+        "person": [
+         6.8,
+         9.7
+        ]
+       }
+      }
+     },
+     "stand": {
+      "at": [
+       3492650,
+       -6000,
+       0
+      ],
+      "cam": [
+       3494150,
+       -6000,
+       170
+      ],
+      "lamp_m": 74.0,
+      "lit_lights_reaching": 0
+     },
+     "boxes": {
+      "ground": [
+       0.3721,
+       0.5419,
+       0.6279,
+       0.7002
+      ],
+      "person": [
+       0.4957,
+       0.3994,
+       0.5044,
+       0.447
+      ]
+     },
+     "noon": {
+      "pic": "bs_n31u_night31_ashenreach_noon.png",
+      "ground": {
+       "lin": 0.127203,
+       "luma": 98.75,
+       "px": 37720
+      },
+      "person": {
+       "lin": 0.054121,
+       "luma": 62.29,
+       "px": 420
+      },
+      "state": {
+       "switch": 1.0,
+       "hour": 12.0,
+       "moon_lux": 0.0,
+       "moon_casts": 0.0,
+       "sky": 1.5808,
+       "bias": 0.6,
+       "min_ev": 0.5,
+       "max_ev": 4.0,
+       "ambient": 0.0,
+       "night": 0.0,
+       "town": 1.0,
+       "open": 1.0,
+       "roofed": 0.0,
+       "old_moon": 0.0,
+       "old_sky": 1.5808,
+       "old_bias": 0.6,
+       "x_exposure": 1.0,
+       "x_ambient": 0.0,
+       "x_cool": 0.0,
+       "x_moon": 1.7,
+       "x_sky": 2.0
+      }
+     },
+     "ratio": {
+      "ground": 1.932,
+      "person": 1.962
+     }
+    },
+    "Graymourne": {
+     "hours": {
+      "0": {
+       "0": [
+        {
+         "pic": "bs_n31u_night31_graymourne_00_0_0.png",
+         "ground": {
+          "lin": 0.019752,
+          "luma": 37.44,
+          "px": 36408
+         },
+         "person": {
+          "lin": 0.002263,
+          "luma": 5.78,
+          "px": 432
+         },
+         "state": {
+          "switch": 0.0,
+          "hour": 0.0,
+          "moon_lux": 2.3975,
+          "moon_casts": 0.0,
+          "sky": 0.2687,
+          "bias": 0.0,
+          "min_ev": 0.5,
+          "max_ev": 4.0,
+          "ambient": 0.0,
+          "night": 1.0,
+          "town": 1.0,
+          "open": 1.0,
+          "roofed": 0.0,
+          "old_moon": 2.3975,
+          "old_sky": 0.2687,
+          "old_bias": 0.0,
+          "x_exposure": 1.0,
+          "x_ambient": 0.0,
+          "x_cool": 0.0,
+          "x_moon": 1.7,
+          "x_sky": 2.0
+         }
+        },
+        {
+         "pic": "bs_n31u_night31_graymourne_00_0_2.png",
+         "ground": {
+          "lin": 0.02045,
+          "luma": 38.21,
+          "px": 36408
+         },
+         "person": {
+          "lin": 0.003004,
+          "luma": 7.23,
+          "px": 432
+         },
+         "state": {
+          "switch": 0.0,
+          "hour": 0.0,
+          "moon_lux": 2.3975,
+          "moon_casts": 0.0,
+          "sky": 0.2687,
+          "bias": 0.0,
+          "min_ev": 0.5,
+          "max_ev": 4.0,
+          "ambient": 0.0,
+          "night": 1.0,
+          "town": 1.0,
+          "open": 1.0,
+          "roofed": 0.0,
+          "old_moon": 2.3975,
+          "old_sky": 0.2687,
+          "old_bias": 0.0,
+          "x_exposure": 1.0,
+          "x_ambient": 0.0,
+          "x_cool": 0.0,
+          "x_moon": 1.7,
+          "x_sky": 2.0
+         }
+        }
+       ],
+       "1": [
+        {
+         "pic": "bs_n31u_night31_graymourne_00_1_1.png",
+         "ground": {
+          "lin": 0.039288,
+          "luma": 54.56,
+          "px": 36408
+         },
+         "person": {
+          "lin": 0.004284,
+          "luma": 10.05,
+          "px": 432
+         },
+         "state": {
+          "switch": 1.0,
+          "hour": 0.0,
+          "moon_lux": 4.0758,
+          "moon_casts": 0.0,
+          "sky": 0.5375,
+          "bias": 0.0,
+          "min_ev": 0.5,
+          "max_ev": 4.0,
+          "ambient": 0.0,
+          "night": 1.0,
+          "town": 1.0,
+          "open": 1.0,
+          "roofed": 0.0,
+          "old_moon": 2.3975,
+          "old_sky": 0.2687,
+          "old_bias": 0.0,
+          "x_exposure": 1.0,
+          "x_ambient": 0.0,
+          "x_cool": 0.0,
+          "x_moon": 1.7,
+          "x_sky": 2.0
+         }
+        },
+        {
+         "pic": "bs_n31u_night31_graymourne_00_1_3.png",
+         "ground": {
+          "lin": 0.040453,
+          "luma": 55.45,
+          "px": 36408
+         },
+         "person": {
+          "lin": 0.009403,
+          "luma": 15.61,
+          "px": 432
+         },
+         "state": {
+          "switch": 1.0,
+          "hour": 0.0,
+          "moon_lux": 4.0758,
+          "moon_casts": 0.0,
+          "sky": 0.5375,
+          "bias": 0.0,
+          "min_ev": 0.5,
+          "max_ev": 4.0,
+          "ambient": 0.0,
+          "night": 1.0,
+          "town": 1.0,
+          "open": 1.0,
+          "roofed": 0.0,
+          "old_moon": 2.3975,
+          "old_sky": 0.2687,
+          "old_bias": 0.0,
+          "x_exposure": 1.0,
+          "x_ambient": 0.0,
+          "x_cool": 0.0,
+          "x_moon": 1.7,
+          "x_sky": 2.0
+         }
+        }
+       ],
+       "ratio": {
+        "ground": 1.984,
+        "person": 2.599
+       },
+       "luma": {
+        "ground": [
+         37.8,
+         55.0
+        ],
+        "person": [
+         6.5,
+         12.8
+        ]
+       }
+      },
+      "2": {
+       "0": [
+        {
+         "pic": "bs_n31u_night31_graymourne_02_0_0.png",
+         "ground": {
+          "lin": 0.016212,
+          "luma": 33.29,
+          "px": 36408
+         },
+         "person": {
+          "lin": 0.002562,
+          "luma": 7.07,
+          "px": 432
+         },
+         "state": {
+          "switch": 0.0,
+          "hour": 2.0,
+          "moon_lux": 2.3975,
+          "moon_casts": 0.0,
+          "sky": 0.2687,
+          "bias": 0.0,
+          "min_ev": 0.5,
+          "max_ev": 4.0,
+          "ambient": 0.0,
+          "night": 1.0,
+          "town": 1.0,
+          "open": 1.0,
+          "roofed": 0.0,
+          "old_moon": 2.3975,
+          "old_sky": 0.2687,
+          "old_bias": 0.0,
+          "x_exposure": 1.0,
+          "x_ambient": 0.0,
+          "x_cool": 0.0,
+          "x_moon": 1.7,
+          "x_sky": 2.0
+         }
+        },
+        {
+         "pic": "bs_n31u_night31_graymourne_02_0_2.png",
+         "ground": {
+          "lin": 0.016039,
+          "luma": 33.05,
+          "px": 36408
+         },
+         "person": {
+          "lin": 0.002531,
+          "luma": 6.72,
+          "px": 432
+         },
+         "state": {
+          "switch": 0.0,
+          "hour": 2.0,
+          "moon_lux": 2.3975,
+          "moon_casts": 0.0,
+          "sky": 0.2687,
+          "bias": 0.0,
+          "min_ev": 0.5,
+          "max_ev": 4.0,
+          "ambient": 0.0,
+          "night": 1.0,
+          "town": 1.0,
+          "open": 1.0,
+          "roofed": 0.0,
+          "old_moon": 2.3975,
+          "old_sky": 0.2687,
+          "old_bias": 0.0,
+          "x_exposure": 1.0,
+          "x_ambient": 0.0,
+          "x_cool": 0.0,
+          "x_moon": 1.7,
+          "x_sky": 2.0
+         }
+        }
+       ],
+       "1": [
+        {
+         "pic": "bs_n31u_night31_graymourne_02_1_1.png",
+         "ground": {
+          "lin": 0.030624,
+          "luma": 47.66,
+          "px": 36408
+         },
+         "person": {
+          "lin": 0.005975,
+          "luma": 12.61,
+          "px": 432
+         },
+         "state": {
+          "switch": 1.0,
+          "hour": 2.0,
+          "moon_lux": 4.0758,
+          "moon_casts": 0.0,
+          "sky": 0.5375,
+          "bias": 0.0,
+          "min_ev": 0.5,
+          "max_ev": 4.0,
+          "ambient": 0.0,
+          "night": 1.0,
+          "town": 1.0,
+          "open": 1.0,
+          "roofed": 0.0,
+          "old_moon": 2.3975,
+          "old_sky": 0.2687,
+          "old_bias": 0.0,
+          "x_exposure": 1.0,
+          "x_ambient": 0.0,
+          "x_cool": 0.0,
+          "x_moon": 1.7,
+          "x_sky": 2.0
+         }
+        },
+        {
+         "pic": "bs_n31u_night31_graymourne_02_1_3.png",
+         "ground": {
+          "lin": 0.03025,
+          "luma": 47.37,
+          "px": 36408
+         },
+         "person": {
+          "lin": 0.00546,
+          "luma": 10.86,
+          "px": 432
+         },
+         "state": {
+          "switch": 1.0,
+          "hour": 2.0,
+          "moon_lux": 4.0758,
+          "moon_casts": 0.0,
+          "sky": 0.5375,
+          "bias": 0.0,
+          "min_ev": 0.5,
+          "max_ev": 4.0,
+          "ambient": 0.0,
+          "night": 1.0,
+          "town": 1.0,
+          "open": 1.0,
+          "roofed": 0.0,
+          "old_moon": 2.3975,
+          "old_sky": 0.2687,
+          "old_bias": 0.0,
+          "x_exposure": 1.0,
+          "x_ambient": 0.0,
+          "x_cool": 0.0,
+          "x_moon": 1.7,
+          "x_sky": 2.0
+         }
+        }
+       ],
+       "ratio": {
+        "ground": 1.888,
+        "person": 2.245
+       },
+       "luma": {
+        "ground": [
+         33.2,
+         47.5
+        ],
+        "person": [
+         6.9,
+         11.7
+        ]
+       }
+      }
+     },
+     "stand": {
+      "at": [
+       9906900,
+       -7150,
+       6
+      ],
+      "cam": [
+       9908400,
+       -7150,
+       170
+      ],
+      "lamp_m": 65.2,
+      "lit_lights_reaching": 0
+     },
+     "boxes": {
+      "ground": [
+       0.3719,
+       0.5363,
+       0.6281,
+       0.6897
+      ],
+      "person": [
+       0.4957,
+       0.3958,
+       0.5044,
+       0.4435
+      ]
+     },
+     "noon": {
+      "pic": "bs_n31u_night31_graymourne_noon.png",
+      "ground": {
+       "lin": 0.211743,
+       "luma": 124.9,
+       "px": 36408
+      },
+      "person": {
+       "lin": 0.037243,
+       "luma": 45.47,
+       "px": 432
+      },
+      "state": {
+       "switch": 1.0,
+       "hour": 12.0,
+       "moon_lux": 0.0,
+       "moon_casts": 0.0,
+       "sky": 1.5808,
+       "bias": 0.6,
+       "min_ev": 0.5,
+       "max_ev": 4.0,
+       "ambient": 0.0,
+       "night": 0.0,
+       "town": 1.0,
+       "open": 1.0,
+       "roofed": 0.0,
+       "old_moon": 0.0,
+       "old_sky": 1.5808,
+       "old_bias": 0.6,
+       "x_exposure": 1.0,
+       "x_ambient": 0.0,
+       "x_cool": 0.0,
+       "x_moon": 1.7,
+       "x_sky": 2.0
+      }
+     },
+     "ratio": {
+      "ground": 1.936,
+      "person": 2.422
+     }
+    },
+    "Kethrys Spire": {
+     "hours": {
+      "0": {
+       "0": [
+        {
+         "pic": "bs_n31u_night31_kethrys_00_0_0.png",
+         "ground": {
+          "lin": 0.019251,
+          "luma": 35.83,
+          "px": 38048
+         },
+         "person": {
+          "lin": 0.002899,
+          "luma": 7.35,
+          "px": 432
+         },
+         "state": {
+          "switch": 0.0,
+          "hour": 0.0,
+          "moon_lux": 2.3975,
+          "moon_casts": 0.0,
+          "sky": 0.2687,
+          "bias": 0.0,
+          "min_ev": 0.5,
+          "max_ev": 4.0,
+          "ambient": 0.0,
+          "night": 1.0,
+          "town": 1.0,
+          "open": 1.0,
+          "roofed": 0.0,
+          "old_moon": 2.3975,
+          "old_sky": 0.2687,
+          "old_bias": 0.0,
+          "x_exposure": 1.0,
+          "x_ambient": 0.0,
+          "x_cool": 0.0,
+          "x_moon": 1.7,
+          "x_sky": 2.0
+         }
+        },
+        {
+         "pic": "bs_n31u_night31_kethrys_00_0_2.png",
+         "ground": {
+          "lin": 0.019521,
+          "luma": 36.15,
+          "px": 38048
+         },
+         "person": {
+          "lin": 0.003383,
+          "luma": 8.39,
+          "px": 432
+         },
+         "state": {
+          "switch": 0.0,
+          "hour": 0.0,
+          "moon_lux": 2.3975,
+          "moon_casts": 0.0,
+          "sky": 0.2687,
+          "bias": 0.0,
+          "min_ev": 0.5,
+          "max_ev": 4.0,
+          "ambient": 0.0,
+          "night": 1.0,
+          "town": 1.0,
+          "open": 1.0,
+          "roofed": 0.0,
+          "old_moon": 2.3975,
+          "old_sky": 0.2687,
+          "old_bias": 0.0,
+          "x_exposure": 1.0,
+          "x_ambient": 0.0,
+          "x_cool": 0.0,
+          "x_moon": 1.7,
+          "x_sky": 2.0
+         }
+        }
+       ],
+       "1": [
+        {
+         "pic": "bs_n31u_night31_kethrys_00_1_1.png",
+         "ground": {
+          "lin": 0.039259,
+          "luma": 53.05,
+          "px": 38048
+         },
+         "person": {
+          "lin": 0.005289,
+          "luma": 12.63,
+          "px": 432
+         },
+         "state": {
+          "switch": 1.0,
+          "hour": 0.0,
+          "moon_lux": 4.0758,
+          "moon_casts": 0.0,
+          "sky": 0.5375,
+          "bias": 0.0,
+          "min_ev": 0.5,
+          "max_ev": 4.0,
+          "ambient": 0.0,
+          "night": 1.0,
+          "town": 1.0,
+          "open": 1.0,
+          "roofed": 0.0,
+          "old_moon": 2.3975,
+          "old_sky": 0.2687,
+          "old_bias": 0.0,
+          "x_exposure": 1.0,
+          "x_ambient": 0.0,
+          "x_cool": 0.0,
+          "x_moon": 1.7,
+          "x_sky": 2.0
+         }
+        },
+        {
+         "pic": "bs_n31u_night31_kethrys_00_1_3.png",
+         "ground": {
+          "lin": 0.039577,
+          "luma": 53.28,
+          "px": 38048
+         },
+         "person": {
+          "lin": 0.009114,
+          "luma": 16.75,
+          "px": 432
+         },
+         "state": {
+          "switch": 1.0,
+          "hour": 0.0,
+          "moon_lux": 4.0758,
+          "moon_casts": 0.0,
+          "sky": 0.5375,
+          "bias": 0.0,
+          "min_ev": 0.5,
+          "max_ev": 4.0,
+          "ambient": 0.0,
+          "night": 1.0,
+          "town": 1.0,
+          "open": 1.0,
+          "roofed": 0.0,
+          "old_moon": 2.3975,
+          "old_sky": 0.2687,
+          "old_bias": 0.0,
+          "x_exposure": 1.0,
+          "x_ambient": 0.0,
+          "x_cool": 0.0,
+          "x_moon": 1.7,
+          "x_sky": 2.0
+         }
+        }
+       ],
+       "ratio": {
+        "ground": 2.033,
+        "person": 2.293
+       },
+       "luma": {
+        "ground": [
+         36.0,
+         53.2
+        ],
+        "person": [
+         7.9,
+         14.7
+        ]
+       }
+      },
+      "2": {
+       "0": [
+        {
+         "pic": "bs_n31u_night31_kethrys_02_0_0.png",
+         "ground": {
+          "lin": 0.014815,
+          "luma": 30.44,
+          "px": 38048
+         },
+         "person": {
+          "lin": 0.002849,
+          "luma": 7.43,
+          "px": 432
+         },
+         "state": {
+          "switch": 0.0,
+          "hour": 2.0,
+          "moon_lux": 2.3975,
+          "moon_casts": 0.0,
+          "sky": 0.2687,
+          "bias": 0.0,
+          "min_ev": 0.5,
+          "max_ev": 4.0,
+          "ambient": 0.0,
+          "night": 1.0,
+          "town": 1.0,
+          "open": 1.0,
+          "roofed": 0.0,
+          "old_moon": 2.3975,
+          "old_sky": 0.2687,
+          "old_bias": 0.0,
+          "x_exposure": 1.0,
+          "x_ambient": 0.0,
+          "x_cool": 0.0,
+          "x_moon": 1.7,
+          "x_sky": 2.0
+         }
+        },
+        {
+         "pic": "bs_n31u_night31_kethrys_02_0_2.png",
+         "ground": {
+          "lin": 0.014436,
+          "luma": 29.96,
+          "px": 38048
+         },
+         "person": {
+          "lin": 0.003025,
+          "luma": 7.99,
+          "px": 432
+         },
+         "state": {
+          "switch": 0.0,
+          "hour": 2.0,
+          "moon_lux": 2.3975,
+          "moon_casts": 0.0,
+          "sky": 0.2687,
+          "bias": 0.0,
+          "min_ev": 0.5,
+          "max_ev": 4.0,
+          "ambient": 0.0,
+          "night": 1.0,
+          "town": 1.0,
+          "open": 1.0,
+          "roofed": 0.0,
+          "old_moon": 2.3975,
+          "old_sky": 0.2687,
+          "old_bias": 0.0,
+          "x_exposure": 1.0,
+          "x_ambient": 0.0,
+          "x_cool": 0.0,
+          "x_moon": 1.7,
+          "x_sky": 2.0
+         }
+        }
+       ],
+       "1": [
+        {
+         "pic": "bs_n31u_night31_kethrys_02_1_1.png",
+         "ground": {
+          "lin": 0.029749,
+          "luma": 45.26,
+          "px": 38048
+         },
+         "person": {
+          "lin": 0.007199,
+          "luma": 14.61,
+          "px": 432
+         },
+         "state": {
+          "switch": 1.0,
+          "hour": 2.0,
+          "moon_lux": 4.0758,
+          "moon_casts": 0.0,
+          "sky": 0.5375,
+          "bias": 0.0,
+          "min_ev": 0.5,
+          "max_ev": 4.0,
+          "ambient": 0.0,
+          "night": 1.0,
+          "town": 1.0,
+          "open": 1.0,
+          "roofed": 0.0,
+          "old_moon": 2.3975,
+          "old_sky": 0.2687,
+          "old_bias": 0.0,
+          "x_exposure": 1.0,
+          "x_ambient": 0.0,
+          "x_cool": 0.0,
+          "x_moon": 1.7,
+          "x_sky": 2.0
+         }
+        },
+        {
+         "pic": "bs_n31u_night31_kethrys_02_1_3.png",
+         "ground": {
+          "lin": 0.029358,
+          "luma": 44.92,
+          "px": 38048
+         },
+         "person": {
+          "lin": 0.005648,
+          "luma": 12.77,
+          "px": 432
+         },
+         "state": {
+          "switch": 1.0,
+          "hour": 2.0,
+          "moon_lux": 4.0758,
+          "moon_casts": 0.0,
+          "sky": 0.5375,
+          "bias": 0.0,
+          "min_ev": 0.5,
+          "max_ev": 4.0,
+          "ambient": 0.0,
+          "night": 1.0,
+          "town": 1.0,
+          "open": 1.0,
+          "roofed": 0.0,
+          "old_moon": 2.3975,
+          "old_sky": 0.2687,
+          "old_bias": 0.0,
+          "x_exposure": 1.0,
+          "x_ambient": 0.0,
+          "x_cool": 0.0,
+          "x_moon": 1.7,
+          "x_sky": 2.0
+         }
+        }
+       ],
+       "ratio": {
+        "ground": 2.021,
+        "person": 2.187
+       },
+       "luma": {
+        "ground": [
+         30.2,
+         45.1
+        ],
+        "person": [
+         7.7,
+         13.7
+        ]
+       }
+      }
+     },
+     "stand": {
+      "at": [
+       7621650,
+       -3505300,
+       0
+      ],
+      "cam": [
+       7623150,
+       -3505300,
+       171
+      ],
+      "lamp_m": 67.5,
+      "lit_lights_reaching": 0
+     },
+     "boxes": {
+      "ground": [
+       0.3722,
+       0.5426,
+       0.6278,
+       0.7016
+      ],
+      "person": [
+       0.4957,
+       0.3998,
+       0.5044,
+       0.4474
+      ]
+     },
+     "noon": {
+      "pic": "bs_n31u_night31_kethrys_noon.png",
+      "ground": {
+       "lin": 0.209636,
+       "luma": 120.49,
+       "px": 38048
+      },
+      "person": {
+       "lin": 0.04727,
+       "luma": 55.07,
+       "px": 432
+      },
+      "state": {
+       "switch": 1.0,
+       "hour": 12.0,
+       "moon_lux": 0.0,
+       "moon_casts": 0.0,
+       "sky": 1.5808,
+       "bias": 0.6,
+       "min_ev": 0.5,
+       "max_ev": 4.0,
+       "ambient": 0.0,
+       "night": 0.0,
+       "town": 1.0,
+       "open": 1.0,
+       "roofed": 0.0,
+       "old_moon": 0.0,
+       "old_sky": 1.5808,
+       "old_bias": 0.6,
+       "x_exposure": 1.0,
+       "x_ambient": 0.0,
+       "x_cool": 0.0,
+       "x_moon": 1.7,
+       "x_sky": 2.0
+      }
+     },
+     "ratio": {
+      "ground": 2.027,
+      "person": 2.24
+     }
+    },
+    "Heaven": {
+     "hours": {
+      "0": {
+       "0": [
+        {
+         "pic": "bs_n31u_night31_heaven_00_0_0.png",
+         "ground": {
+          "lin": 0.042747,
+          "luma": 53.34,
+          "px": 37720
+         },
+         "person": {
+          "lin": 0.011274,
+          "luma": 21.56,
+          "px": 432
+         },
+         "state": {
+          "switch": 0.0,
+          "hour": 0.0,
+          "moon_lux": 2.3975,
+          "moon_casts": 0.0,
+          "sky": 0.2687,
+          "bias": 0.0,
+          "min_ev": 0.5,
+          "max_ev": 4.0,
+          "ambient": 0.0,
+          "night": 1.0,
+          "town": 1.0,
+          "open": 1.0,
+          "roofed": 0.0,
+          "old_moon": 2.3975,
+          "old_sky": 0.2687,
+          "old_bias": 0.0,
+          "x_exposure": 1.0,
+          "x_ambient": 0.0,
+          "x_cool": 0.0,
+          "x_moon": 1.7,
+          "x_sky": 2.0
+         }
+        },
+        {
+         "pic": "bs_n31u_night31_heaven_00_0_2.png",
+         "ground": {
+          "lin": 0.04217,
+          "luma": 52.94,
+          "px": 37720
+         },
+         "person": {
+          "lin": 0.010386,
+          "luma": 20.14,
+          "px": 432
+         },
+         "state": {
+          "switch": 0.0,
+          "hour": 0.0,
+          "moon_lux": 2.3975,
+          "moon_casts": 0.0,
+          "sky": 0.2687,
+          "bias": 0.0,
+          "min_ev": 0.5,
+          "max_ev": 4.0,
+          "ambient": 0.0,
+          "night": 1.0,
+          "town": 1.0,
+          "open": 1.0,
+          "roofed": 0.0,
+          "old_moon": 2.3975,
+          "old_sky": 0.2687,
+          "old_bias": 0.0,
+          "x_exposure": 1.0,
+          "x_ambient": 0.0,
+          "x_cool": 0.0,
+          "x_moon": 1.7,
+          "x_sky": 2.0
+         }
+        }
+       ],
+       "1": [
+        {
+         "pic": "bs_n31u_night31_heaven_00_1_1.png",
+         "ground": {
+          "lin": 0.080898,
+          "luma": 74.09,
+          "px": 37720
+         },
+         "person": {
+          "lin": 0.021947,
+          "luma": 32.61,
+          "px": 432
+         },
+         "state": {
+          "switch": 1.0,
+          "hour": 0.0,
+          "moon_lux": 4.0758,
+          "moon_casts": 0.0,
+          "sky": 0.5375,
+          "bias": 0.0,
+          "min_ev": 0.5,
+          "max_ev": 4.0,
+          "ambient": 0.0,
+          "night": 1.0,
+          "town": 1.0,
+          "open": 1.0,
+          "roofed": 0.0,
+          "old_moon": 2.3975,
+          "old_sky": 0.2687,
+          "old_bias": 0.0,
+          "x_exposure": 1.0,
+          "x_ambient": 0.0,
+          "x_cool": 0.0,
+          "x_moon": 1.7,
+          "x_sky": 2.0
+         }
+        },
+        {
+         "pic": "bs_n31u_night31_heaven_00_1_3.png",
+         "ground": {
+          "lin": 0.07951,
+          "luma": 73.43,
+          "px": 37720
+         },
+         "person": {
+          "lin": 0.024069,
+          "luma": 34.17,
+          "px": 432
+         },
+         "state": {
+          "switch": 1.0,
+          "hour": 0.0,
+          "moon_lux": 4.0758,
+          "moon_casts": 0.0,
+          "sky": 0.5375,
+          "bias": 0.0,
+          "min_ev": 0.5,
+          "max_ev": 4.0,
+          "ambient": 0.0,
+          "night": 1.0,
+          "town": 1.0,
+          "open": 1.0,
+          "roofed": 0.0,
+          "old_moon": 2.3975,
+          "old_sky": 0.2687,
+          "old_bias": 0.0,
+          "x_exposure": 1.0,
+          "x_ambient": 0.0,
+          "x_cool": 0.0,
+          "x_moon": 1.7,
+          "x_sky": 2.0
+         }
+        }
+       ],
+       "ratio": {
+        "ground": 1.889,
+        "person": 2.124
+       },
+       "luma": {
+        "ground": [
+         53.1,
+         73.8
+        ],
+        "person": [
+         20.9,
+         33.4
+        ]
+       }
+      },
+      "2": {
+       "0": [
+        {
+         "pic": "bs_n31u_night31_heaven_02_0_0.png",
+         "ground": {
+          "lin": 0.031246,
+          "luma": 45.31,
+          "px": 37720
+         },
+         "person": {
+          "lin": 0.005336,
+          "luma": 12.29,
+          "px": 432
+         },
+         "state": {
+          "switch": 0.0,
+          "hour": 2.0,
+          "moon_lux": 2.3975,
+          "moon_casts": 0.0,
+          "sky": 0.2687,
+          "bias": 0.0,
+          "min_ev": 0.5,
+          "max_ev": 4.0,
+          "ambient": 0.0,
+          "night": 1.0,
+          "town": 1.0,
+          "open": 1.0,
+          "roofed": 0.0,
+          "old_moon": 2.3975,
+          "old_sky": 0.2687,
+          "old_bias": 0.0,
+          "x_exposure": 1.0,
+          "x_ambient": 0.0,
+          "x_cool": 0.0,
+          "x_moon": 1.7,
+          "x_sky": 2.0
+         }
+        },
+        {
+         "pic": "bs_n31u_night31_heaven_02_0_2.png",
+         "ground": {
+          "lin": 0.03168,
+          "luma": 45.55,
+          "px": 37720
+         },
+         "person": {
+          "lin": 0.005066,
+          "luma": 11.6,
+          "px": 432
+         },
+         "state": {
+          "switch": 0.0,
+          "hour": 2.0,
+          "moon_lux": 2.3975,
+          "moon_casts": 0.0,
+          "sky": 0.2687,
+          "bias": 0.0,
+          "min_ev": 0.5,
+          "max_ev": 4.0,
+          "ambient": 0.0,
+          "night": 1.0,
+          "town": 1.0,
+          "open": 1.0,
+          "roofed": 0.0,
+          "old_moon": 2.3975,
+          "old_sky": 0.2687,
+          "old_bias": 0.0,
+          "x_exposure": 1.0,
+          "x_ambient": 0.0,
+          "x_cool": 0.0,
+          "x_moon": 1.7,
+          "x_sky": 2.0
+         }
+        }
+       ],
+       "1": [
+        {
+         "pic": "bs_n31u_night31_heaven_02_1_1.png",
+         "ground": {
+          "lin": 0.060252,
+          "luma": 64.15,
+          "px": 37720
+         },
+         "person": {
+          "lin": 0.014016,
+          "luma": 22.43,
+          "px": 432
+         },
+         "state": {
+          "switch": 1.0,
+          "hour": 2.0,
+          "moon_lux": 4.0758,
+          "moon_casts": 0.0,
+          "sky": 0.5375,
+          "bias": 0.0,
+          "min_ev": 0.5,
+          "max_ev": 4.0,
+          "ambient": 0.0,
+          "night": 1.0,
+          "town": 1.0,
+          "open": 1.0,
+          "roofed": 0.0,
+          "old_moon": 2.3975,
+          "old_sky": 0.2687,
+          "old_bias": 0.0,
+          "x_exposure": 1.0,
+          "x_ambient": 0.0,
+          "x_cool": 0.0,
+          "x_moon": 1.7,
+          "x_sky": 2.0
+         }
+        },
+        {
+         "pic": "bs_n31u_night31_heaven_02_1_3.png",
+         "ground": {
+          "lin": 0.060755,
+          "luma": 64.51,
+          "px": 37720
+         },
+         "person": {
+          "lin": 0.013072,
+          "luma": 21.34,
+          "px": 432
+         },
+         "state": {
+          "switch": 1.0,
+          "hour": 2.0,
+          "moon_lux": 4.0758,
+          "moon_casts": 0.0,
+          "sky": 0.5375,
+          "bias": 0.0,
+          "min_ev": 0.5,
+          "max_ev": 4.0,
+          "ambient": 0.0,
+          "night": 1.0,
+          "town": 1.0,
+          "open": 1.0,
+          "roofed": 0.0,
+          "old_moon": 2.3975,
+          "old_sky": 0.2687,
+          "old_bias": 0.0,
+          "x_exposure": 1.0,
+          "x_ambient": 0.0,
+          "x_cool": 0.0,
+          "x_moon": 1.7,
+          "x_sky": 2.0
+         }
+        }
+       ],
+       "ratio": {
+        "ground": 1.923,
+        "person": 2.604
+       },
+       "luma": {
+        "ground": [
+         45.4,
+         64.3
+        ],
+        "person": [
+         11.9,
+         21.9
+        ]
+       }
+      }
+     },
+     "stand": {
+      "at": [
+       5706277,
+       -5553212,
+       0
+      ],
+      "cam": [
+       5706277,
+       -5551712,
+       170
+      ],
+      "lamp_m": 25.6,
+      "lit_lights_reaching": 0
+     },
+     "boxes": {
+      "ground": [
+       0.3721,
+       0.5419,
+       0.6279,
+       0.7002
+      ],
+      "person": [
+       0.4957,
+       0.3901,
+       0.5044,
+       0.4379
+      ]
+     },
+     "noon": {
+      "pic": "bs_n31u_night31_heaven_noon.png",
+      "ground": {
+       "lin": 0.329923,
+       "luma": 144.25,
+       "px": 37720
+      },
+      "person": {
+       "lin": 0.003477,
+       "luma": 9.48,
+       "px": 432
+      },
+      "state": {
+       "switch": 1.0,
+       "hour": 12.0,
+       "moon_lux": 0.0,
+       "moon_casts": 0.0,
+       "sky": 1.5808,
+       "bias": 0.6,
+       "min_ev": 0.5,
+       "max_ev": 4.0,
+       "ambient": 0.0,
+       "night": 0.0,
+       "town": 1.0,
+       "open": 1.0,
+       "roofed": 0.0,
+       "old_moon": 0.0,
+       "old_sky": 1.5808,
+       "old_bias": 0.6,
+       "x_exposure": 1.0,
+       "x_ambient": 0.0,
+       "x_cool": 0.0,
+       "x_moon": 1.7,
+       "x_sky": 2.0
+      }
+     },
+     "ratio": {
+      "ground": 1.906,
+      "person": 2.364
+     }
+    }
+   },
+   "rooms": [
+    {
+     "city": "Brokenspire",
+     "mode": "immersive",
+     "views": {
+      "dark": {
+       "held": {
+        "0": [
+         {
+          "lin": 0.03409,
+          "luma": 37.95,
+          "px": 575488
+         },
+         {
+          "lin": 0.033294,
+          "luma": 37.37,
+          "px": 575488
+         }
+        ],
+        "1": [
+         {
+          "lin": 0.032667,
+          "luma": 37.1,
+          "px": 575488
+         },
+         {
+          "lin": 0.032918,
+          "luma": 36.95,
+          "px": 575488
+         }
+        ]
+       },
+       "own": {
+        "0": [
+         {
+          "lin": 0.023768,
+          "luma": 29.74,
+          "px": 575488
+         }
+        ],
+        "1": [
+         {
+          "lin": 0.022796,
+          "luma": 28.73,
+          "px": 575488
+         }
+        ]
+       },
+       "states": [
+        {
+         "switch": 0.0,
+         "hour": 0.5,
+         "moon_lux": 2.3975,
+         "moon_casts": 0.0,
+         "sky": 0.2687,
+         "bias": 0.0,
+         "min_ev": 0.5,
+         "max_ev": 4.0,
+         "ambient": 0.0,
+         "night": 1.0,
+         "town": 1.0,
+         "open": 0.0,
+         "roofed": 1.0,
+         "old_moon": 2.3975,
+         "old_sky": 0.2687,
+         "old_bias": 0.0,
+         "x_exposure": 1.0,
+         "x_ambient": 0.0,
+         "x_cool": 0.0,
+         "x_moon": 1.7,
+         "x_sky": 2.0
+        },
+        {
+         "switch": 1.0,
+         "hour": 0.5,
+         "moon_lux": 2.3975,
+         "moon_casts": 0.0,
+         "sky": 0.2687,
+         "bias": 0.0,
+         "min_ev": 0.5,
+         "max_ev": 4.0,
+         "ambient": 0.0,
+         "night": 1.0,
+         "town": 1.0,
+         "open": 0.0,
+         "roofed": 1.0,
+         "old_moon": 2.3975,
+         "old_sky": 0.2687,
+         "old_bias": 0.0,
+         "x_exposure": 1.0,
+         "x_ambient": 0.0,
+         "x_cool": 0.0,
+         "x_moon": 1.7,
+         "x_sky": 2.0
+        },
+        {
+         "switch": 0.0,
+         "hour": 0.5,
+         "moon_lux": 2.3975,
+         "moon_casts": 0.0,
+         "sky": 0.2687,
+         "bias": 0.0,
+         "min_ev": 0.5,
+         "max_ev": 4.0,
+         "ambient": 0.0,
+         "night": 1.0,
+         "town": 1.0,
+         "open": 0.0,
+         "roofed": 1.0,
+         "old_moon": 2.3975,
+         "old_sky": 0.2687,
+         "old_bias": 0.0,
+         "x_exposure": 1.0,
+         "x_ambient": 0.0,
+         "x_cool": 0.0,
+         "x_moon": 1.7,
+         "x_sky": 2.0
+        },
+        {
+         "switch": 1.0,
+         "hour": 0.5,
+         "moon_lux": 2.3975,
+         "moon_casts": 0.0,
+         "sky": 0.2687,
+         "bias": 0.0,
+         "min_ev": 0.5,
+         "max_ev": 4.0,
+         "ambient": 0.0,
+         "night": 1.0,
+         "town": 1.0,
+         "open": 0.0,
+         "roofed": 1.0,
+         "old_moon": 2.3975,
+         "old_sky": 0.2687,
+         "old_bias": 0.0,
+         "x_exposure": 1.0,
+         "x_ambient": 0.0,
+         "x_cool": 0.0,
+         "x_moon": 1.7,
+         "x_sky": 2.0
+        },
+        {
+         "switch": 0.0,
+         "hour": 0.5,
+         "moon_lux": 2.3975,
+         "moon_casts": 0.0,
+         "sky": 0.2687,
+         "bias": 0.0,
+         "min_ev": 0.5,
+         "max_ev": 4.0,
+         "ambient": 0.0,
+         "night": 1.0,
+         "town": 1.0,
+         "open": 0.0,
+         "roofed": 1.0,
+         "old_moon": 2.3975,
+         "old_sky": 0.2687,
+         "old_bias": 0.0,
+         "x_exposure": 1.0,
+         "x_ambient": 0.0,
+         "x_cool": 0.0,
+         "x_moon": 1.7,
+         "x_sky": 2.0
+        },
+        {
+         "switch": 1.0,
+         "hour": 0.5,
+         "moon_lux": 2.3975,
+         "moon_casts": 0.0,
+         "sky": 0.2687,
+         "bias": 0.0,
+         "min_ev": 0.5,
+         "max_ev": 4.0,
+         "ambient": 0.0,
+         "night": 1.0,
+         "town": 1.0,
+         "open": 0.0,
+         "roofed": 1.0,
+         "old_moon": 2.3975,
+         "old_sky": 0.2687,
+         "old_bias": 0.0,
+         "x_exposure": 1.0,
+         "x_ambient": 0.0,
+         "x_cool": 0.0,
+         "x_moon": 1.7,
+         "x_sky": 2.0
+        }
+       ],
+       "luma": {
+        "held": [
+         37.66,
+         37.03
+        ],
+        "own": [
+         29.74,
+         28.73
+        ]
+       },
+       "ratio": {
+        "held": 0.973,
+        "own": 0.959
+       },
+       "spread": 0.58
+      },
+      "lit": {
+       "held": {
+        "0": [
+         {
+          "lin": 0.034723,
+          "luma": 38.13,
+          "px": 575488
+         },
+         {
+          "lin": 0.033515,
+          "luma": 37.56,
+          "px": 575488
+         }
+        ],
+        "1": [
+         {
+          "lin": 0.032759,
+          "luma": 37.02,
+          "px": 575488
+         },
+         {
+          "lin": 0.032746,
+          "luma": 37.06,
+          "px": 575488
+         }
+        ]
+       },
+       "own": {
+        "0": [
+         {
+          "lin": 0.024209,
+          "luma": 29.84,
+          "px": 575488
+         }
+        ],
+        "1": [
+         {
+          "lin": 0.023445,
+          "luma": 29.39,
+          "px": 575488
+         }
+        ]
+       },
+       "states": [
+        {
+         "switch": 0.0,
+         "hour": 0.5,
+         "moon_lux": 2.3975,
+         "moon_casts": 0.0,
+         "sky": 0.2687,
+         "bias": 0.0,
+         "min_ev": 0.5,
+         "max_ev": 4.0,
+         "ambient": 0.0,
+         "night": 1.0,
+         "town": 1.0,
+         "open": 0.0,
+         "roofed": 1.0,
+         "old_moon": 2.3975,
+         "old_sky": 0.2687,
+         "old_bias": 0.0,
+         "x_exposure": 1.0,
+         "x_ambient": 0.0,
+         "x_cool": 0.0,
+         "x_moon": 1.7,
+         "x_sky": 2.0
+        },
+        {
+         "switch": 1.0,
+         "hour": 0.5,
+         "moon_lux": 2.3975,
+         "moon_casts": 0.0,
+         "sky": 0.2687,
+         "bias": 0.0,
+         "min_ev": 0.5,
+         "max_ev": 4.0,
+         "ambient": 0.0,
+         "night": 1.0,
+         "town": 1.0,
+         "open": 0.0,
+         "roofed": 1.0,
+         "old_moon": 2.3975,
+         "old_sky": 0.2687,
+         "old_bias": 0.0,
+         "x_exposure": 1.0,
+         "x_ambient": 0.0,
+         "x_cool": 0.0,
+         "x_moon": 1.7,
+         "x_sky": 2.0
+        },
+        {
+         "switch": 0.0,
+         "hour": 0.5,
+         "moon_lux": 2.3975,
+         "moon_casts": 0.0,
+         "sky": 0.2687,
+         "bias": 0.0,
+         "min_ev": 0.5,
+         "max_ev": 4.0,
+         "ambient": 0.0,
+         "night": 1.0,
+         "town": 1.0,
+         "open": 0.0,
+         "roofed": 1.0,
+         "old_moon": 2.3975,
+         "old_sky": 0.2687,
+         "old_bias": 0.0,
+         "x_exposure": 1.0,
+         "x_ambient": 0.0,
+         "x_cool": 0.0,
+         "x_moon": 1.7,
+         "x_sky": 2.0
+        },
+        {
+         "switch": 1.0,
+         "hour": 0.5,
+         "moon_lux": 2.3975,
+         "moon_casts": 0.0,
+         "sky": 0.2687,
+         "bias": 0.0,
+         "min_ev": 0.5,
+         "max_ev": 4.0,
+         "ambient": 0.0,
+         "night": 1.0,
+         "town": 1.0,
+         "open": 0.0,
+         "roofed": 1.0,
+         "old_moon": 2.3975,
+         "old_sky": 0.2687,
+         "old_bias": 0.0,
+         "x_exposure": 1.0,
+         "x_ambient": 0.0,
+         "x_cool": 0.0,
+         "x_moon": 1.7,
+         "x_sky": 2.0
+        },
+        {
+         "switch": 0.0,
+         "hour": 0.5,
+         "moon_lux": 2.3975,
+         "moon_casts": 0.0,
+         "sky": 0.2687,
+         "bias": 0.0,
+         "min_ev": 0.5,
+         "max_ev": 4.0,
+         "ambient": 0.0,
+         "night": 1.0,
+         "town": 1.0,
+         "open": 0.0,
+         "roofed": 1.0,
+         "old_moon": 2.3975,
+         "old_sky": 0.2687,
+         "old_bias": 0.0,
+         "x_exposure": 1.0,
+         "x_ambient": 0.0,
+         "x_cool": 0.0,
+         "x_moon": 1.7,
+         "x_sky": 2.0
+        },
+        {
+         "switch": 1.0,
+         "hour": 0.5,
+         "moon_lux": 2.3975,
+         "moon_casts": 0.0,
+         "sky": 0.2687,
+         "bias": 0.0,
+         "min_ev": 0.5,
+         "max_ev": 4.0,
+         "ambient": 0.0,
+         "night": 1.0,
+         "town": 1.0,
+         "open": 0.0,
+         "roofed": 1.0,
+         "old_moon": 2.3975,
+         "old_sky": 0.2687,
+         "old_bias": 0.0,
+         "x_exposure": 1.0,
+         "x_ambient": 0.0,
+         "x_cool": 0.0,
+         "x_moon": 1.7,
+         "x_sky": 2.0
+        }
+       ],
+       "luma": {
+        "held": [
+         37.84,
+         37.04
+        ],
+        "own": [
+         29.84,
+         29.39
+        ]
+       },
+       "ratio": {
+        "held": 0.96,
+        "own": 0.968
+       },
+       "spread": 0.57
+      },
+      "door_in": {
+       "held": {
+        "0": [
+         {
+          "lin": 0.134955,
+          "luma": 81.08,
+          "px": 575488
+         },
+         {
+          "lin": 0.133133,
+          "luma": 80.58,
+          "px": 575488
+         }
+        ],
+        "1": [
+         {
+          "lin": 0.13338,
+          "luma": 80.68,
+          "px": 575488
+         },
+         {
+          "lin": 0.137036,
+          "luma": 81.63,
+          "px": 575488
+         }
+        ]
+       },
+       "own": {
+        "0": [
+         {
+          "lin": 0.102179,
+          "luma": 68.34,
+          "px": 575488
+         }
+        ],
+        "1": [
+         {
+          "lin": 0.095075,
+          "luma": 66.11,
+          "px": 575488
+         }
+        ]
+       },
+       "states": [
+        {
+         "switch": 0.0,
+         "hour": 0.5,
+         "moon_lux": 2.3975,
+         "moon_casts": 0.0,
+         "sky": 0.2687,
+         "bias": 0.0,
+         "min_ev": 0.5,
+         "max_ev": 4.0,
+         "ambient": 0.0,
+         "night": 1.0,
+         "town": 1.0,
+         "open": 0.0,
+         "roofed": 1.0,
+         "old_moon": 2.3975,
+         "old_sky": 0.2687,
+         "old_bias": 0.0,
+         "x_exposure": 1.0,
+         "x_ambient": 0.0,
+         "x_cool": 0.0,
+         "x_moon": 1.7,
+         "x_sky": 2.0
+        },
+        {
+         "switch": 1.0,
+         "hour": 0.5,
+         "moon_lux": 2.3975,
+         "moon_casts": 0.0,
+         "sky": 0.2687,
+         "bias": 0.0,
+         "min_ev": 0.5,
+         "max_ev": 4.0,
+         "ambient": 0.0,
+         "night": 1.0,
+         "town": 1.0,
+         "open": 0.0,
+         "roofed": 1.0,
+         "old_moon": 2.3975,
+         "old_sky": 0.2687,
+         "old_bias": 0.0,
+         "x_exposure": 1.0,
+         "x_ambient": 0.0,
+         "x_cool": 0.0,
+         "x_moon": 1.7,
+         "x_sky": 2.0
+        },
+        {
+         "switch": 0.0,
+         "hour": 0.5,
+         "moon_lux": 2.3975,
+         "moon_casts": 0.0,
+         "sky": 0.2687,
+         "bias": 0.0,
+         "min_ev": 0.5,
+         "max_ev": 4.0,
+         "ambient": 0.0,
+         "night": 1.0,
+         "town": 1.0,
+         "open": 0.0,
+         "roofed": 1.0,
+         "old_moon": 2.3975,
+         "old_sky": 0.2687,
+         "old_bias": 0.0,
+         "x_exposure": 1.0,
+         "x_ambient": 0.0,
+         "x_cool": 0.0,
+         "x_moon": 1.7,
+         "x_sky": 2.0
+        },
+        {
+         "switch": 1.0,
+         "hour": 0.5,
+         "moon_lux": 2.3975,
+         "moon_casts": 0.0,
+         "sky": 0.2687,
+         "bias": 0.0,
+         "min_ev": 0.5,
+         "max_ev": 4.0,
+         "ambient": 0.0,
+         "night": 1.0,
+         "town": 1.0,
+         "open": 0.0,
+         "roofed": 1.0,
+         "old_moon": 2.3975,
+         "old_sky": 0.2687,
+         "old_bias": 0.0,
+         "x_exposure": 1.0,
+         "x_ambient": 0.0,
+         "x_cool": 0.0,
+         "x_moon": 1.7,
+         "x_sky": 2.0
+        },
+        {
+         "switch": 0.0,
+         "hour": 0.5,
+         "moon_lux": 2.3975,
+         "moon_casts": 0.0,
+         "sky": 0.2687,
+         "bias": 0.0,
+         "min_ev": 0.5,
+         "max_ev": 4.0,
+         "ambient": 0.0,
+         "night": 1.0,
+         "town": 1.0,
+         "open": 0.0,
+         "roofed": 1.0,
+         "old_moon": 2.3975,
+         "old_sky": 0.2687,
+         "old_bias": 0.0,
+         "x_exposure": 1.0,
+         "x_ambient": 0.0,
+         "x_cool": 0.0,
+         "x_moon": 1.7,
+         "x_sky": 2.0
+        },
+        {
+         "switch": 1.0,
+         "hour": 0.5,
+         "moon_lux": 2.3975,
+         "moon_casts": 0.0,
+         "sky": 0.2687,
+         "bias": 0.0,
+         "min_ev": 0.5,
+         "max_ev": 4.0,
+         "ambient": 0.0,
+         "night": 1.0,
+         "town": 1.0,
+         "open": 0.0,
+         "roofed": 1.0,
+         "old_moon": 2.3975,
+         "old_sky": 0.2687,
+         "old_bias": 0.0,
+         "x_exposure": 1.0,
+         "x_ambient": 0.0,
+         "x_cool": 0.0,
+         "x_moon": 1.7,
+         "x_sky": 2.0
+        }
+       ],
+       "luma": {
+        "held": [
+         80.83,
+         81.16
+        ],
+        "own": [
+         68.34,
+         66.11
+        ]
+       },
+       "ratio": {
+        "held": 1.009,
+        "own": 0.93
+       },
+       "spread": 0.95
+      },
+      "door_out": {
+       "held": {
+        "0": [
+         {
+          "lin": 0.003536,
+          "luma": 6.66,
+          "px": 575488
+         },
+         {
+          "lin": 0.003533,
+          "luma": 6.71,
+          "px": 575488
+         }
+        ],
+        "1": [
+         {
+          "lin": 0.007223,
+          "luma": 10.5,
+          "px": 575488
+         },
+         {
+          "lin": 0.007056,
+          "luma": 10.42,
+          "px": 575488
+         }
+        ]
+       },
+       "own": {
+        "0": [
+         {
+          "lin": 0.002191,
+          "luma": 4.89,
+          "px": 575488
+         }
+        ],
+        "1": [
+         {
+          "lin": 0.004415,
+          "luma": 7.65,
+          "px": 575488
+         }
+        ]
+       },
+       "states": [
+        {
+         "switch": 0.0,
+         "hour": 0.5,
+         "moon_lux": 2.3975,
+         "moon_casts": 0.0,
+         "sky": 0.2687,
+         "bias": 0.0,
+         "min_ev": 0.5,
+         "max_ev": 4.0,
+         "ambient": 0.0,
+         "night": 1.0,
+         "town": 1.0,
+         "open": 1.0,
+         "roofed": 0.0,
+         "old_moon": 2.3975,
+         "old_sky": 0.2687,
+         "old_bias": 0.0,
+         "x_exposure": 1.0,
+         "x_ambient": 0.0,
+         "x_cool": 0.0,
+         "x_moon": 1.7,
+         "x_sky": 2.0
+        },
+        {
+         "switch": 1.0,
+         "hour": 0.5,
+         "moon_lux": 4.0758,
+         "moon_casts": 0.0,
+         "sky": 0.5375,
+         "bias": 0.0,
+         "min_ev": 0.5,
+         "max_ev": 4.0,
+         "ambient": 0.0,
+         "night": 1.0,
+         "town": 1.0,
+         "open": 1.0,
+         "roofed": 0.0,
+         "old_moon": 2.3975,
+         "old_sky": 0.2687,
+         "old_bias": 0.0,
+         "x_exposure": 1.0,
+         "x_ambient": 0.0,
+         "x_cool": 0.0,
+         "x_moon": 1.7,
+         "x_sky": 2.0
+        },
+        {
+         "switch": 0.0,
+         "hour": 0.5,
+         "moon_lux": 2.3975,
+         "moon_casts": 0.0,
+         "sky": 0.2687,
+         "bias": 0.0,
+         "min_ev": 0.5,
+         "max_ev": 4.0,
+         "ambient": 0.0,
+         "night": 1.0,
+         "town": 1.0,
+         "open": 1.0,
+         "roofed": 0.0,
+         "old_moon": 2.3975,
+         "old_sky": 0.2687,
+         "old_bias": 0.0,
+         "x_exposure": 1.0,
+         "x_ambient": 0.0,
+         "x_cool": 0.0,
+         "x_moon": 1.7,
+         "x_sky": 2.0
+        },
+        {
+         "switch": 1.0,
+         "hour": 0.5,
+         "moon_lux": 4.0758,
+         "moon_casts": 0.0,
+         "sky": 0.5375,
+         "bias": 0.0,
+         "min_ev": 0.5,
+         "max_ev": 4.0,
+         "ambient": 0.0,
+         "night": 1.0,
+         "town": 1.0,
+         "open": 1.0,
+         "roofed": 0.0,
+         "old_moon": 2.3975,
+         "old_sky": 0.2687,
+         "old_bias": 0.0,
+         "x_exposure": 1.0,
+         "x_ambient": 0.0,
+         "x_cool": 0.0,
+         "x_moon": 1.7,
+         "x_sky": 2.0
+        },
+        {
+         "switch": 0.0,
+         "hour": 0.5,
+         "moon_lux": 2.3975,
+         "moon_casts": 0.0,
+         "sky": 0.2687,
+         "bias": 0.0,
+         "min_ev": 0.5,
+         "max_ev": 4.0,
+         "ambient": 0.0,
+         "night": 1.0,
+         "town": 1.0,
+         "open": 1.0,
+         "roofed": 0.0,
+         "old_moon": 2.3975,
+         "old_sky": 0.2687,
+         "old_bias": 0.0,
+         "x_exposure": 1.0,
+         "x_ambient": 0.0,
+         "x_cool": 0.0,
+         "x_moon": 1.7,
+         "x_sky": 2.0
+        },
+        {
+         "switch": 1.0,
+         "hour": 0.5,
+         "moon_lux": 4.0758,
+         "moon_casts": 0.0,
+         "sky": 0.5375,
+         "bias": 0.0,
+         "min_ev": 0.5,
+         "max_ev": 4.0,
+         "ambient": 0.0,
+         "night": 1.0,
+         "town": 1.0,
+         "open": 1.0,
+         "roofed": 0.0,
+         "old_moon": 2.3975,
+         "old_sky": 0.2687,
+         "old_bias": 0.0,
+         "x_exposure": 1.0,
+         "x_ambient": 0.0,
+         "x_cool": 0.0,
+         "x_moon": 1.7,
+         "x_sky": 2.0
+        }
+       ],
+       "luma": {
+        "held": [
+         6.69,
+         10.46
+        ],
+        "own": [
+         4.89,
+         7.65
+        ]
+       },
+       "ratio": {
+        "held": 2.02,
+        "own": 2.015
+       },
+       "spread": 0.08
+      }
+     },
+     "bld": 11,
+     "z_in_m": 1.5,
+     "door_shut": true,
+     "door_open": true,
+     "door_open_out": true,
+     "ease": {
+      "in": {
+       "from": 1.0,
+       "to": 0.0,
+       "frames": 82,
+       "between_s": 0.74,
+       "longest_frame_s": 0.048,
+       "largest_step": 0.043
+      },
+      "out": {
+       "from": 0.0,
+       "to": 1.0,
+       "frames": 82,
+       "between_s": 0.74,
+       "longest_frame_s": 0.049,
+       "largest_step": 0.044
+      }
+     }
+    },
+    {
+     "city": "Brokenspire",
+     "mode": "closed",
+     "views": {
+      "dark": {
+       "held": {
+        "0": [
+         {
+          "lin": 0.023009,
+          "luma": 27.79,
+          "px": 575488
+         },
+         {
+          "lin": 0.023022,
+          "luma": 27.91,
+          "px": 575488
+         }
+        ],
+        "1": [
+         {
+          "lin": 0.024224,
+          "luma": 28.56,
+          "px": 575488
+         },
+         {
+          "lin": 0.024173,
+          "luma": 28.61,
+          "px": 575488
+         }
+        ]
+       },
+       "own": {
+        "0": [
+         {
+          "lin": 0.015846,
+          "luma": 21.34,
+          "px": 575488
+         }
+        ],
+        "1": [
+         {
+          "lin": 0.017448,
+          "luma": 22.6,
+          "px": 575488
+         }
+        ]
+       },
+       "states": [
+        {
+         "switch": 0.0,
+         "hour": 0.5,
+         "moon_lux": 2.3975,
+         "moon_casts": 0.0,
+         "sky": 0.2687,
+         "bias": 0.0,
+         "min_ev": 0.5,
+         "max_ev": 4.0,
+         "ambient": 0.0,
+         "night": 1.0,
+         "town": 1.0,
+         "open": 0.0,
+         "roofed": 1.0,
+         "old_moon": 2.3975,
+         "old_sky": 0.2687,
+         "old_bias": 0.0,
+         "x_exposure": 1.0,
+         "x_ambient": 0.0,
+         "x_cool": 0.0,
+         "x_moon": 1.7,
+         "x_sky": 2.0
+        },
+        {
+         "switch": 1.0,
+         "hour": 0.5,
+         "moon_lux": 2.3975,
+         "moon_casts": 0.0,
+         "sky": 0.2687,
+         "bias": 0.0,
+         "min_ev": 0.5,
+         "max_ev": 4.0,
+         "ambient": 0.0,
+         "night": 1.0,
+         "town": 1.0,
+         "open": 0.0,
+         "roofed": 1.0,
+         "old_moon": 2.3975,
+         "old_sky": 0.2687,
+         "old_bias": 0.0,
+         "x_exposure": 1.0,
+         "x_ambient": 0.0,
+         "x_cool": 0.0,
+         "x_moon": 1.7,
+         "x_sky": 2.0
+        },
+        {
+         "switch": 0.0,
+         "hour": 0.5,
+         "moon_lux": 2.3975,
+         "moon_casts": 0.0,
+         "sky": 0.2687,
+         "bias": 0.0,
+         "min_ev": 0.5,
+         "max_ev": 4.0,
+         "ambient": 0.0,
+         "night": 1.0,
+         "town": 1.0,
+         "open": 0.0,
+         "roofed": 1.0,
+         "old_moon": 2.3975,
+         "old_sky": 0.2687,
+         "old_bias": 0.0,
+         "x_exposure": 1.0,
+         "x_ambient": 0.0,
+         "x_cool": 0.0,
+         "x_moon": 1.7,
+         "x_sky": 2.0
+        },
+        {
+         "switch": 1.0,
+         "hour": 0.5,
+         "moon_lux": 2.3975,
+         "moon_casts": 0.0,
+         "sky": 0.2687,
+         "bias": 0.0,
+         "min_ev": 0.5,
+         "max_ev": 4.0,
+         "ambient": 0.0,
+         "night": 1.0,
+         "town": 1.0,
+         "open": 0.0,
+         "roofed": 1.0,
+         "old_moon": 2.3975,
+         "old_sky": 0.2687,
+         "old_bias": 0.0,
+         "x_exposure": 1.0,
+         "x_ambient": 0.0,
+         "x_cool": 0.0,
+         "x_moon": 1.7,
+         "x_sky": 2.0
+        },
+        {
+         "switch": 0.0,
+         "hour": 0.5,
+         "moon_lux": 2.3975,
+         "moon_casts": 0.0,
+         "sky": 0.2687,
+         "bias": 0.0,
+         "min_ev": 0.5,
+         "max_ev": 4.0,
+         "ambient": 0.0,
+         "night": 1.0,
+         "town": 1.0,
+         "open": 0.0,
+         "roofed": 1.0,
+         "old_moon": 2.3975,
+         "old_sky": 0.2687,
+         "old_bias": 0.0,
+         "x_exposure": 1.0,
+         "x_ambient": 0.0,
+         "x_cool": 0.0,
+         "x_moon": 1.7,
+         "x_sky": 2.0
+        },
+        {
+         "switch": 1.0,
+         "hour": 0.5,
+         "moon_lux": 2.3975,
+         "moon_casts": 0.0,
+         "sky": 0.2687,
+         "bias": 0.0,
+         "min_ev": 0.5,
+         "max_ev": 4.0,
+         "ambient": 0.0,
+         "night": 1.0,
+         "town": 1.0,
+         "open": 0.0,
+         "roofed": 1.0,
+         "old_moon": 2.3975,
+         "old_sky": 0.2687,
+         "old_bias": 0.0,
+         "x_exposure": 1.0,
+         "x_ambient": 0.0,
+         "x_cool": 0.0,
+         "x_moon": 1.7,
+         "x_sky": 2.0
+        }
+       ],
+       "luma": {
+        "held": [
+         27.85,
+         28.59
+        ],
+        "own": [
+         21.34,
+         22.6
+        ]
+       },
+       "ratio": {
+        "held": 1.051,
+        "own": 1.101
+       },
+       "spread": 0.12
+      },
+      "lit": {
+       "held": {
+        "0": [
+         {
+          "lin": 0.03446,
+          "luma": 38.85,
+          "px": 575488
+         },
+         {
+          "lin": 0.034208,
+          "luma": 38.18,
+          "px": 575488
+         }
+        ],
+        "1": [
+         {
+          "lin": 0.033115,
+          "luma": 37.66,
+          "px": 575488
+         },
+         {
+          "lin": 0.034915,
+          "luma": 38.94,
+          "px": 575488
+         }
+        ]
+       },
+       "own": {
+        "0": [
+         {
+          "lin": 0.025343,
+          "luma": 31.08,
+          "px": 575488
+         }
+        ],
+        "1": [
+         {
+          "lin": 0.023933,
+          "luma": 30.05,
+          "px": 575488
+         }
+        ]
+       },
+       "states": [
+        {
+         "switch": 0.0,
+         "hour": 0.5,
+         "moon_lux": 2.3975,
+         "moon_casts": 0.0,
+         "sky": 0.2687,
+         "bias": 0.0,
+         "min_ev": 0.5,
+         "max_ev": 4.0,
+         "ambient": 0.0,
+         "night": 1.0,
+         "town": 1.0,
+         "open": 0.0,
+         "roofed": 1.0,
+         "old_moon": 2.3975,
+         "old_sky": 0.2687,
+         "old_bias": 0.0,
+         "x_exposure": 1.0,
+         "x_ambient": 0.0,
+         "x_cool": 0.0,
+         "x_moon": 1.7,
+         "x_sky": 2.0
+        },
+        {
+         "switch": 1.0,
+         "hour": 0.5,
+         "moon_lux": 2.3975,
+         "moon_casts": 0.0,
+         "sky": 0.2687,
+         "bias": 0.0,
+         "min_ev": 0.5,
+         "max_ev": 4.0,
+         "ambient": 0.0,
+         "night": 1.0,
+         "town": 1.0,
+         "open": 0.0,
+         "roofed": 1.0,
+         "old_moon": 2.3975,
+         "old_sky": 0.2687,
+         "old_bias": 0.0,
+         "x_exposure": 1.0,
+         "x_ambient": 0.0,
+         "x_cool": 0.0,
+         "x_moon": 1.7,
+         "x_sky": 2.0
+        },
+        {
+         "switch": 0.0,
+         "hour": 0.5,
+         "moon_lux": 2.3975,
+         "moon_casts": 0.0,
+         "sky": 0.2687,
+         "bias": 0.0,
+         "min_ev": 0.5,
+         "max_ev": 4.0,
+         "ambient": 0.0,
+         "night": 1.0,
+         "town": 1.0,
+         "open": 0.0,
+         "roofed": 1.0,
+         "old_moon": 2.3975,
+         "old_sky": 0.2687,
+         "old_bias": 0.0,
+         "x_exposure": 1.0,
+         "x_ambient": 0.0,
+         "x_cool": 0.0,
+         "x_moon": 1.7,
+         "x_sky": 2.0
+        },
+        {
+         "switch": 1.0,
+         "hour": 0.5,
+         "moon_lux": 2.3975,
+         "moon_casts": 0.0,
+         "sky": 0.2687,
+         "bias": 0.0,
+         "min_ev": 0.5,
+         "max_ev": 4.0,
+         "ambient": 0.0,
+         "night": 1.0,
+         "town": 1.0,
+         "open": 0.0,
+         "roofed": 1.0,
+         "old_moon": 2.3975,
+         "old_sky": 0.2687,
+         "old_bias": 0.0,
+         "x_exposure": 1.0,
+         "x_ambient": 0.0,
+         "x_cool": 0.0,
+         "x_moon": 1.7,
+         "x_sky": 2.0
+        },
+        {
+         "switch": 0.0,
+         "hour": 0.5,
+         "moon_lux": 2.3975,
+         "moon_casts": 0.0,
+         "sky": 0.2687,
+         "bias": 0.0,
+         "min_ev": 0.5,
+         "max_ev": 4.0,
+         "ambient": 0.0,
+         "night": 1.0,
+         "town": 1.0,
+         "open": 0.0,
+         "roofed": 1.0,
+         "old_moon": 2.3975,
+         "old_sky": 0.2687,
+         "old_bias": 0.0,
+         "x_exposure": 1.0,
+         "x_ambient": 0.0,
+         "x_cool": 0.0,
+         "x_moon": 1.7,
+         "x_sky": 2.0
+        },
+        {
+         "switch": 1.0,
+         "hour": 0.5,
+         "moon_lux": 2.3975,
+         "moon_casts": 0.0,
+         "sky": 0.2687,
+         "bias": 0.0,
+         "min_ev": 0.5,
+         "max_ev": 4.0,
+         "ambient": 0.0,
+         "night": 1.0,
+         "town": 1.0,
+         "open": 0.0,
+         "roofed": 1.0,
+         "old_moon": 2.3975,
+         "old_sky": 0.2687,
+         "old_bias": 0.0,
+         "x_exposure": 1.0,
+         "x_ambient": 0.0,
+         "x_cool": 0.0,
+         "x_moon": 1.7,
+         "x_sky": 2.0
+        }
+       ],
+       "luma": {
+        "held": [
+         38.52,
+         38.3
+        ],
+        "own": [
+         31.08,
+         30.05
+        ]
+       },
+       "ratio": {
+        "held": 0.991,
+        "own": 0.944
+       },
+       "spread": 1.28
+      },
+      "door_in": {
+       "held": {
+        "0": [
+         {
+          "lin": 0.02875,
+          "luma": 41.92,
+          "px": 575488
+         },
+         {
+          "lin": 0.028955,
+          "luma": 42.06,
+          "px": 575488
+         }
+        ],
+        "1": [
+         {
+          "lin": 0.028836,
+          "luma": 41.96,
+          "px": 575488
+         },
+         {
+          "lin": 0.029172,
+          "luma": 42.28,
+          "px": 575488
+         }
+        ]
+       },
+       "own": {
+        "0": [
+         {
+          "lin": 0.018597,
+          "luma": 32.45,
+          "px": 575488
+         }
+        ],
+        "1": [
+         {
+          "lin": 0.018602,
+          "luma": 32.47,
+          "px": 575488
+         }
+        ]
+       },
+       "states": [
+        {
+         "switch": 0.0,
+         "hour": 0.5,
+         "moon_lux": 2.3975,
+         "moon_casts": 0.0,
+         "sky": 0.2687,
+         "bias": 0.0,
+         "min_ev": 0.5,
+         "max_ev": 4.0,
+         "ambient": 0.0,
+         "night": 1.0,
+         "town": 1.0,
+         "open": 0.0,
+         "roofed": 1.0,
+         "old_moon": 2.3975,
+         "old_sky": 0.2687,
+         "old_bias": 0.0,
+         "x_exposure": 1.0,
+         "x_ambient": 0.0,
+         "x_cool": 0.0,
+         "x_moon": 1.7,
+         "x_sky": 2.0
+        },
+        {
+         "switch": 1.0,
+         "hour": 0.5,
+         "moon_lux": 2.3975,
+         "moon_casts": 0.0,
+         "sky": 0.2687,
+         "bias": 0.0,
+         "min_ev": 0.5,
+         "max_ev": 4.0,
+         "ambient": 0.0,
+         "night": 1.0,
+         "town": 1.0,
+         "open": 0.0,
+         "roofed": 1.0,
+         "old_moon": 2.3975,
+         "old_sky": 0.2687,
+         "old_bias": 0.0,
+         "x_exposure": 1.0,
+         "x_ambient": 0.0,
+         "x_cool": 0.0,
+         "x_moon": 1.7,
+         "x_sky": 2.0
+        },
+        {
+         "switch": 0.0,
+         "hour": 0.5,
+         "moon_lux": 2.3975,
+         "moon_casts": 0.0,
+         "sky": 0.2687,
+         "bias": 0.0,
+         "min_ev": 0.5,
+         "max_ev": 4.0,
+         "ambient": 0.0,
+         "night": 1.0,
+         "town": 1.0,
+         "open": 0.0,
+         "roofed": 1.0,
+         "old_moon": 2.3975,
+         "old_sky": 0.2687,
+         "old_bias": 0.0,
+         "x_exposure": 1.0,
+         "x_ambient": 0.0,
+         "x_cool": 0.0,
+         "x_moon": 1.7,
+         "x_sky": 2.0
+        },
+        {
+         "switch": 1.0,
+         "hour": 0.5,
+         "moon_lux": 2.3975,
+         "moon_casts": 0.0,
+         "sky": 0.2687,
+         "bias": 0.0,
+         "min_ev": 0.5,
+         "max_ev": 4.0,
+         "ambient": 0.0,
+         "night": 1.0,
+         "town": 1.0,
+         "open": 0.0,
+         "roofed": 1.0,
+         "old_moon": 2.3975,
+         "old_sky": 0.2687,
+         "old_bias": 0.0,
+         "x_exposure": 1.0,
+         "x_ambient": 0.0,
+         "x_cool": 0.0,
+         "x_moon": 1.7,
+         "x_sky": 2.0
+        },
+        {
+         "switch": 0.0,
+         "hour": 0.5,
+         "moon_lux": 2.3975,
+         "moon_casts": 0.0,
+         "sky": 0.2687,
+         "bias": 0.0,
+         "min_ev": 0.5,
+         "max_ev": 4.0,
+         "ambient": 0.0,
+         "night": 1.0,
+         "town": 1.0,
+         "open": 0.0,
+         "roofed": 1.0,
+         "old_moon": 2.3975,
+         "old_sky": 0.2687,
+         "old_bias": 0.0,
+         "x_exposure": 1.0,
+         "x_ambient": 0.0,
+         "x_cool": 0.0,
+         "x_moon": 1.7,
+         "x_sky": 2.0
+        },
+        {
+         "switch": 1.0,
+         "hour": 0.5,
+         "moon_lux": 2.3975,
+         "moon_casts": 0.0,
+         "sky": 0.2687,
+         "bias": 0.0,
+         "min_ev": 0.5,
+         "max_ev": 4.0,
+         "ambient": 0.0,
+         "night": 1.0,
+         "town": 1.0,
+         "open": 0.0,
+         "roofed": 1.0,
+         "old_moon": 2.3975,
+         "old_sky": 0.2687,
+         "old_bias": 0.0,
+         "x_exposure": 1.0,
+         "x_ambient": 0.0,
+         "x_cool": 0.0,
+         "x_moon": 1.7,
+         "x_sky": 2.0
+        }
+       ],
+       "luma": {
+        "held": [
+         41.99,
+         42.12
+        ],
+        "own": [
+         32.45,
+         32.47
+        ]
+       },
+       "ratio": {
+        "held": 1.005,
+        "own": 1.0
+       },
+       "spread": 0.32
+      },
+      "door_out": {
+       "held": {
+        "0": [
+         {
+          "lin": 0.005405,
+          "luma": 9.04,
+          "px": 575488
+         },
+         {
+          "lin": 0.005359,
+          "luma": 8.98,
+          "px": 575488
+         }
+        ],
+        "1": [
+         {
+          "lin": 0.010907,
+          "luma": 13.66,
+          "px": 575488
+         },
+         {
+          "lin": 0.010845,
+          "luma": 13.67,
+          "px": 575488
+         }
+        ]
+       },
+       "own": {
+        "0": [
+         {
+          "lin": 0.003411,
+          "luma": 6.81,
+          "px": 575488
+         }
+        ],
+        "1": [
+         {
+          "lin": 0.006914,
+          "luma": 10.44,
+          "px": 575488
+         }
+        ]
+       },
+       "states": [
+        {
+         "switch": 0.0,
+         "hour": 0.5,
+         "moon_lux": 2.3975,
+         "moon_casts": 0.0,
+         "sky": 0.2687,
+         "bias": 0.0,
+         "min_ev": 0.5,
+         "max_ev": 4.0,
+         "ambient": 0.0,
+         "night": 1.0,
+         "town": 1.0,
+         "open": 1.0,
+         "roofed": 0.0,
+         "old_moon": 2.3975,
+         "old_sky": 0.2687,
+         "old_bias": 0.0,
+         "x_exposure": 1.0,
+         "x_ambient": 0.0,
+         "x_cool": 0.0,
+         "x_moon": 1.7,
+         "x_sky": 2.0
+        },
+        {
+         "switch": 1.0,
+         "hour": 0.5,
+         "moon_lux": 4.0758,
+         "moon_casts": 0.0,
+         "sky": 0.5375,
+         "bias": 0.0,
+         "min_ev": 0.5,
+         "max_ev": 4.0,
+         "ambient": 0.0,
+         "night": 1.0,
+         "town": 1.0,
+         "open": 1.0,
+         "roofed": 0.0,
+         "old_moon": 2.3975,
+         "old_sky": 0.2687,
+         "old_bias": 0.0,
+         "x_exposure": 1.0,
+         "x_ambient": 0.0,
+         "x_cool": 0.0,
+         "x_moon": 1.7,
+         "x_sky": 2.0
+        },
+        {
+         "switch": 0.0,
+         "hour": 0.5,
+         "moon_lux": 2.3975,
+         "moon_casts": 0.0,
+         "sky": 0.2687,
+         "bias": 0.0,
+         "min_ev": 0.5,
+         "max_ev": 4.0,
+         "ambient": 0.0,
+         "night": 1.0,
+         "town": 1.0,
+         "open": 1.0,
+         "roofed": 0.0,
+         "old_moon": 2.3975,
+         "old_sky": 0.2687,
+         "old_bias": 0.0,
+         "x_exposure": 1.0,
+         "x_ambient": 0.0,
+         "x_cool": 0.0,
+         "x_moon": 1.7,
+         "x_sky": 2.0
+        },
+        {
+         "switch": 1.0,
+         "hour": 0.5,
+         "moon_lux": 4.0758,
+         "moon_casts": 0.0,
+         "sky": 0.5375,
+         "bias": 0.0,
+         "min_ev": 0.5,
+         "max_ev": 4.0,
+         "ambient": 0.0,
+         "night": 1.0,
+         "town": 1.0,
+         "open": 1.0,
+         "roofed": 0.0,
+         "old_moon": 2.3975,
+         "old_sky": 0.2687,
+         "old_bias": 0.0,
+         "x_exposure": 1.0,
+         "x_ambient": 0.0,
+         "x_cool": 0.0,
+         "x_moon": 1.7,
+         "x_sky": 2.0
+        },
+        {
+         "switch": 0.0,
+         "hour": 0.5,
+         "moon_lux": 2.3975,
+         "moon_casts": 0.0,
+         "sky": 0.2687,
+         "bias": 0.0,
+         "min_ev": 0.5,
+         "max_ev": 4.0,
+         "ambient": 0.0,
+         "night": 1.0,
+         "town": 1.0,
+         "open": 1.0,
+         "roofed": 0.0,
+         "old_moon": 2.3975,
+         "old_sky": 0.2687,
+         "old_bias": 0.0,
+         "x_exposure": 1.0,
+         "x_ambient": 0.0,
+         "x_cool": 0.0,
+         "x_moon": 1.7,
+         "x_sky": 2.0
+        },
+        {
+         "switch": 1.0,
+         "hour": 0.5,
+         "moon_lux": 4.0758,
+         "moon_casts": 0.0,
+         "sky": 0.5375,
+         "bias": 0.0,
+         "min_ev": 0.5,
+         "max_ev": 4.0,
+         "ambient": 0.0,
+         "night": 1.0,
+         "town": 1.0,
+         "open": 1.0,
+         "roofed": 0.0,
+         "old_moon": 2.3975,
+         "old_sky": 0.2687,
+         "old_bias": 0.0,
+         "x_exposure": 1.0,
+         "x_ambient": 0.0,
+         "x_cool": 0.0,
+         "x_moon": 1.7,
+         "x_sky": 2.0
+        }
+       ],
+       "luma": {
+        "held": [
+         9.01,
+         13.66
+        ],
+        "own": [
+         6.81,
+         10.44
+        ]
+       },
+       "ratio": {
+        "held": 2.021,
+        "own": 2.027
+       },
+       "spread": 0.06
+      }
+     },
+     "bld": 11,
+     "entered": true,
+     "z_in_m": 20001.6,
+     "door_shut": true,
+     "door_open": true,
+     "door_open_out": true
+    },
+    {
+     "city": "Heaven",
+     "mode": "immersive",
+     "views": {
+      "dark": {
+       "held": {
+        "0": [
+         {
+          "lin": 0.045677,
+          "luma": 45.59,
+          "px": 575488
+         },
+         {
+          "lin": 0.045806,
+          "luma": 45.68,
+          "px": 575488
+         }
+        ],
+        "1": [
+         {
+          "lin": 0.045772,
+          "luma": 45.66,
+          "px": 575488
+         },
+         {
+          "lin": 0.045799,
+          "luma": 45.72,
+          "px": 575488
+         }
+        ]
+       },
+       "own": {
+        "0": [
+         {
+          "lin": 0.031131,
+          "luma": 36.21,
+          "px": 575488
+         }
+        ],
+        "1": [
+         {
+          "lin": 0.031223,
+          "luma": 36.29,
+          "px": 575488
+         }
+        ]
+       },
+       "states": [
+        {
+         "switch": 0.0,
+         "hour": 0.5,
+         "moon_lux": 2.3975,
+         "moon_casts": 0.0,
+         "sky": 0.2687,
+         "bias": 0.0,
+         "min_ev": 0.5,
+         "max_ev": 4.0,
+         "ambient": 0.0,
+         "night": 1.0,
+         "town": 1.0,
+         "open": 0.0,
+         "roofed": 1.0,
+         "old_moon": 2.3975,
+         "old_sky": 0.2687,
+         "old_bias": 0.0,
+         "x_exposure": 1.0,
+         "x_ambient": 0.0,
+         "x_cool": 0.0,
+         "x_moon": 1.7,
+         "x_sky": 2.0
+        },
+        {
+         "switch": 1.0,
+         "hour": 0.5,
+         "moon_lux": 2.3975,
+         "moon_casts": 0.0,
+         "sky": 0.2687,
+         "bias": 0.0,
+         "min_ev": 0.5,
+         "max_ev": 4.0,
+         "ambient": 0.0,
+         "night": 1.0,
+         "town": 1.0,
+         "open": 0.0,
+         "roofed": 1.0,
+         "old_moon": 2.3975,
+         "old_sky": 0.2687,
+         "old_bias": 0.0,
+         "x_exposure": 1.0,
+         "x_ambient": 0.0,
+         "x_cool": 0.0,
+         "x_moon": 1.7,
+         "x_sky": 2.0
+        },
+        {
+         "switch": 0.0,
+         "hour": 0.5,
+         "moon_lux": 2.3975,
+         "moon_casts": 0.0,
+         "sky": 0.2687,
+         "bias": 0.0,
+         "min_ev": 0.5,
+         "max_ev": 4.0,
+         "ambient": 0.0,
+         "night": 1.0,
+         "town": 1.0,
+         "open": 0.0,
+         "roofed": 1.0,
+         "old_moon": 2.3975,
+         "old_sky": 0.2687,
+         "old_bias": 0.0,
+         "x_exposure": 1.0,
+         "x_ambient": 0.0,
+         "x_cool": 0.0,
+         "x_moon": 1.7,
+         "x_sky": 2.0
+        },
+        {
+         "switch": 1.0,
+         "hour": 0.5,
+         "moon_lux": 2.3975,
+         "moon_casts": 0.0,
+         "sky": 0.2687,
+         "bias": 0.0,
+         "min_ev": 0.5,
+         "max_ev": 4.0,
+         "ambient": 0.0,
+         "night": 1.0,
+         "town": 1.0,
+         "open": 0.0,
+         "roofed": 1.0,
+         "old_moon": 2.3975,
+         "old_sky": 0.2687,
+         "old_bias": 0.0,
+         "x_exposure": 1.0,
+         "x_ambient": 0.0,
+         "x_cool": 0.0,
+         "x_moon": 1.7,
+         "x_sky": 2.0
+        },
+        {
+         "switch": 0.0,
+         "hour": 0.5,
+         "moon_lux": 2.3975,
+         "moon_casts": 0.0,
+         "sky": 0.2687,
+         "bias": 0.0,
+         "min_ev": 0.5,
+         "max_ev": 4.0,
+         "ambient": 0.0,
+         "night": 1.0,
+         "town": 1.0,
+         "open": 0.0,
+         "roofed": 1.0,
+         "old_moon": 2.3975,
+         "old_sky": 0.2687,
+         "old_bias": 0.0,
+         "x_exposure": 1.0,
+         "x_ambient": 0.0,
+         "x_cool": 0.0,
+         "x_moon": 1.7,
+         "x_sky": 2.0
+        },
+        {
+         "switch": 1.0,
+         "hour": 0.5,
+         "moon_lux": 2.3975,
+         "moon_casts": 0.0,
+         "sky": 0.2687,
+         "bias": 0.0,
+         "min_ev": 0.5,
+         "max_ev": 4.0,
+         "ambient": 0.0,
+         "night": 1.0,
+         "town": 1.0,
+         "open": 0.0,
+         "roofed": 1.0,
+         "old_moon": 2.3975,
+         "old_sky": 0.2687,
+         "old_bias": 0.0,
+         "x_exposure": 1.0,
+         "x_ambient": 0.0,
+         "x_cool": 0.0,
+         "x_moon": 1.7,
+         "x_sky": 2.0
+        }
+       ],
+       "luma": {
+        "held": [
+         45.64,
+         45.69
+        ],
+        "own": [
+         36.21,
+         36.29
+        ]
+       },
+       "ratio": {
+        "held": 1.001,
+        "own": 1.003
+       },
+       "spread": 0.09
+      },
+      "lit": {
+       "held": {
+        "0": [
+         {
+          "lin": 0.195283,
+          "luma": 101.74,
+          "px": 575488
+         },
+         {
+          "lin": 0.195197,
+          "luma": 101.7,
+          "px": 575488
+         }
+        ],
+        "1": [
+         {
+          "lin": 0.195271,
+          "luma": 101.71,
+          "px": 575488
+         },
+         {
+          "lin": 0.194869,
+          "luma": 101.67,
+          "px": 575488
+         }
+        ]
+       },
+       "own": {
+        "0": [
+         {
+          "lin": 0.149898,
+          "luma": 87.42,
+          "px": 575488
+         }
+        ],
+        "1": [
+         {
+          "lin": 0.150367,
+          "luma": 87.59,
+          "px": 575488
+         }
+        ]
+       },
+       "states": [
+        {
+         "switch": 0.0,
+         "hour": 0.5,
+         "moon_lux": 2.3975,
+         "moon_casts": 0.0,
+         "sky": 0.2687,
+         "bias": 0.0,
+         "min_ev": 0.5,
+         "max_ev": 4.0,
+         "ambient": 0.0,
+         "night": 1.0,
+         "town": 1.0,
+         "open": 0.0,
+         "roofed": 1.0,
+         "old_moon": 2.3975,
+         "old_sky": 0.2687,
+         "old_bias": 0.0,
+         "x_exposure": 1.0,
+         "x_ambient": 0.0,
+         "x_cool": 0.0,
+         "x_moon": 1.7,
+         "x_sky": 2.0
+        },
+        {
+         "switch": 1.0,
+         "hour": 0.5,
+         "moon_lux": 2.3975,
+         "moon_casts": 0.0,
+         "sky": 0.2687,
+         "bias": 0.0,
+         "min_ev": 0.5,
+         "max_ev": 4.0,
+         "ambient": 0.0,
+         "night": 1.0,
+         "town": 1.0,
+         "open": 0.0,
+         "roofed": 1.0,
+         "old_moon": 2.3975,
+         "old_sky": 0.2687,
+         "old_bias": 0.0,
+         "x_exposure": 1.0,
+         "x_ambient": 0.0,
+         "x_cool": 0.0,
+         "x_moon": 1.7,
+         "x_sky": 2.0
+        },
+        {
+         "switch": 0.0,
+         "hour": 0.5,
+         "moon_lux": 2.3975,
+         "moon_casts": 0.0,
+         "sky": 0.2687,
+         "bias": 0.0,
+         "min_ev": 0.5,
+         "max_ev": 4.0,
+         "ambient": 0.0,
+         "night": 1.0,
+         "town": 1.0,
+         "open": 0.0,
+         "roofed": 1.0,
+         "old_moon": 2.3975,
+         "old_sky": 0.2687,
+         "old_bias": 0.0,
+         "x_exposure": 1.0,
+         "x_ambient": 0.0,
+         "x_cool": 0.0,
+         "x_moon": 1.7,
+         "x_sky": 2.0
+        },
+        {
+         "switch": 1.0,
+         "hour": 0.5,
+         "moon_lux": 2.3975,
+         "moon_casts": 0.0,
+         "sky": 0.2687,
+         "bias": 0.0,
+         "min_ev": 0.5,
+         "max_ev": 4.0,
+         "ambient": 0.0,
+         "night": 1.0,
+         "town": 1.0,
+         "open": 0.0,
+         "roofed": 1.0,
+         "old_moon": 2.3975,
+         "old_sky": 0.2687,
+         "old_bias": 0.0,
+         "x_exposure": 1.0,
+         "x_ambient": 0.0,
+         "x_cool": 0.0,
+         "x_moon": 1.7,
+         "x_sky": 2.0
+        },
+        {
+         "switch": 0.0,
+         "hour": 0.5,
+         "moon_lux": 2.3975,
+         "moon_casts": 0.0,
+         "sky": 0.2687,
+         "bias": 0.0,
+         "min_ev": 0.5,
+         "max_ev": 4.0,
+         "ambient": 0.0,
+         "night": 1.0,
+         "town": 1.0,
+         "open": 0.0,
+         "roofed": 1.0,
+         "old_moon": 2.3975,
+         "old_sky": 0.2687,
+         "old_bias": 0.0,
+         "x_exposure": 1.0,
+         "x_ambient": 0.0,
+         "x_cool": 0.0,
+         "x_moon": 1.7,
+         "x_sky": 2.0
+        },
+        {
+         "switch": 1.0,
+         "hour": 0.5,
+         "moon_lux": 2.3975,
+         "moon_casts": 0.0,
+         "sky": 0.2687,
+         "bias": 0.0,
+         "min_ev": 0.5,
+         "max_ev": 4.0,
+         "ambient": 0.0,
+         "night": 1.0,
+         "town": 1.0,
+         "open": 0.0,
+         "roofed": 1.0,
+         "old_moon": 2.3975,
+         "old_sky": 0.2687,
+         "old_bias": 0.0,
+         "x_exposure": 1.0,
+         "x_ambient": 0.0,
+         "x_cool": 0.0,
+         "x_moon": 1.7,
+         "x_sky": 2.0
+        }
+       ],
+       "luma": {
+        "held": [
+         101.72,
+         101.69
+        ],
+        "own": [
+         87.42,
+         87.59
+        ]
+       },
+       "ratio": {
+        "held": 0.999,
+        "own": 1.003
+       },
+       "spread": 0.04
+      },
+      "door_in": {
+       "held": {
+        "0": [
+         {
+          "lin": 0.60633,
+          "luma": 186.83,
+          "px": 575488
+         },
+         {
+          "lin": 0.606924,
+          "luma": 186.86,
+          "px": 575488
+         }
+        ],
+        "1": [
+         {
+          "lin": 0.606761,
+          "luma": 186.84,
+          "px": 575488
+         },
+         {
+          "lin": 0.606174,
+          "luma": 186.72,
+          "px": 575488
+         }
+        ]
+       },
+       "own": {
+        "0": [
+         {
+          "lin": 0.284114,
+          "luma": 125.58,
+          "px": 575488
+         }
+        ],
+        "1": [
+         {
+          "lin": 0.284424,
+          "luma": 125.66,
+          "px": 575488
+         }
+        ]
+       },
+       "states": [
+        {
+         "switch": 0.0,
+         "hour": 0.5,
+         "moon_lux": 2.3975,
+         "moon_casts": 0.0,
+         "sky": 0.2687,
+         "bias": 0.0,
+         "min_ev": 0.5,
+         "max_ev": 4.0,
+         "ambient": 0.0,
+         "night": 1.0,
+         "town": 1.0,
+         "open": 0.0,
+         "roofed": 1.0,
+         "old_moon": 2.3975,
+         "old_sky": 0.2687,
+         "old_bias": 0.0,
+         "x_exposure": 1.0,
+         "x_ambient": 0.0,
+         "x_cool": 0.0,
+         "x_moon": 1.7,
+         "x_sky": 2.0
+        },
+        {
+         "switch": 1.0,
+         "hour": 0.5,
+         "moon_lux": 2.3975,
+         "moon_casts": 0.0,
+         "sky": 0.2687,
+         "bias": 0.0,
+         "min_ev": 0.5,
+         "max_ev": 4.0,
+         "ambient": 0.0,
+         "night": 1.0,
+         "town": 1.0,
+         "open": 0.0,
+         "roofed": 1.0,
+         "old_moon": 2.3975,
+         "old_sky": 0.2687,
+         "old_bias": 0.0,
+         "x_exposure": 1.0,
+         "x_ambient": 0.0,
+         "x_cool": 0.0,
+         "x_moon": 1.7,
+         "x_sky": 2.0
+        },
+        {
+         "switch": 0.0,
+         "hour": 0.5,
+         "moon_lux": 2.3975,
+         "moon_casts": 0.0,
+         "sky": 0.2687,
+         "bias": 0.0,
+         "min_ev": 0.5,
+         "max_ev": 4.0,
+         "ambient": 0.0,
+         "night": 1.0,
+         "town": 1.0,
+         "open": 0.0,
+         "roofed": 1.0,
+         "old_moon": 2.3975,
+         "old_sky": 0.2687,
+         "old_bias": 0.0,
+         "x_exposure": 1.0,
+         "x_ambient": 0.0,
+         "x_cool": 0.0,
+         "x_moon": 1.7,
+         "x_sky": 2.0
+        },
+        {
+         "switch": 1.0,
+         "hour": 0.5,
+         "moon_lux": 2.3975,
+         "moon_casts": 0.0,
+         "sky": 0.2687,
+         "bias": 0.0,
+         "min_ev": 0.5,
+         "max_ev": 4.0,
+         "ambient": 0.0,
+         "night": 1.0,
+         "town": 1.0,
+         "open": 0.0,
+         "roofed": 1.0,
+         "old_moon": 2.3975,
+         "old_sky": 0.2687,
+         "old_bias": 0.0,
+         "x_exposure": 1.0,
+         "x_ambient": 0.0,
+         "x_cool": 0.0,
+         "x_moon": 1.7,
+         "x_sky": 2.0
+        },
+        {
+         "switch": 0.0,
+         "hour": 0.5,
+         "moon_lux": 2.3975,
+         "moon_casts": 0.0,
+         "sky": 0.2687,
+         "bias": 0.0,
+         "min_ev": 0.5,
+         "max_ev": 4.0,
+         "ambient": 0.0,
+         "night": 1.0,
+         "town": 1.0,
+         "open": 0.0,
+         "roofed": 1.0,
+         "old_moon": 2.3975,
+         "old_sky": 0.2687,
+         "old_bias": 0.0,
+         "x_exposure": 1.0,
+         "x_ambient": 0.0,
+         "x_cool": 0.0,
+         "x_moon": 1.7,
+         "x_sky": 2.0
+        },
+        {
+         "switch": 1.0,
+         "hour": 0.5,
+         "moon_lux": 2.3975,
+         "moon_casts": 0.0,
+         "sky": 0.2687,
+         "bias": 0.0,
+         "min_ev": 0.5,
+         "max_ev": 4.0,
+         "ambient": 0.0,
+         "night": 1.0,
+         "town": 1.0,
+         "open": 0.0,
+         "roofed": 1.0,
+         "old_moon": 2.3975,
+         "old_sky": 0.2687,
+         "old_bias": 0.0,
+         "x_exposure": 1.0,
+         "x_ambient": 0.0,
+         "x_cool": 0.0,
+         "x_moon": 1.7,
+         "x_sky": 2.0
+        }
+       ],
+       "luma": {
+        "held": [
+         186.85,
+         186.78
+        ],
+        "own": [
+         125.58,
+         125.66
+        ]
+       },
+       "ratio": {
+        "held": 1.0,
+        "own": 1.001
+       },
+       "spread": 0.12
+      },
+      "door_out": {
+       "held": {
+        "0": [
+         {
+          "lin": 0.14821,
+          "luma": 84.71,
+          "px": 575488
+         },
+         {
+          "lin": 0.147428,
+          "luma": 84.44,
+          "px": 575488
+         }
+        ],
+        "1": [
+         {
+          "lin": 0.171934,
+          "luma": 94.28,
+          "px": 575488
+         },
+         {
+          "lin": 0.171219,
+          "luma": 94.09,
+          "px": 575488
+         }
+        ]
+       },
+       "own": {
+        "0": [
+         {
+          "lin": 0.112516,
+          "luma": 71.9,
+          "px": 575488
+         }
+        ],
+        "1": [
+         {
+          "lin": 0.129718,
+          "luma": 80.28,
+          "px": 575488
+         }
+        ]
+       },
+       "states": [
+        {
+         "switch": 0.0,
+         "hour": 0.5,
+         "moon_lux": 2.3975,
+         "moon_casts": 0.0,
+         "sky": 0.2687,
+         "bias": 0.0,
+         "min_ev": 0.5,
+         "max_ev": 4.0,
+         "ambient": 0.0,
+         "night": 1.0,
+         "town": 1.0,
+         "open": 1.0,
+         "roofed": 0.0,
+         "old_moon": 2.3975,
+         "old_sky": 0.2687,
+         "old_bias": 0.0,
+         "x_exposure": 1.0,
+         "x_ambient": 0.0,
+         "x_cool": 0.0,
+         "x_moon": 1.7,
+         "x_sky": 2.0
+        },
+        {
+         "switch": 1.0,
+         "hour": 0.5,
+         "moon_lux": 4.0758,
+         "moon_casts": 0.0,
+         "sky": 0.5375,
+         "bias": 0.0,
+         "min_ev": 0.5,
+         "max_ev": 4.0,
+         "ambient": 0.0,
+         "night": 1.0,
+         "town": 1.0,
+         "open": 1.0,
+         "roofed": 0.0,
+         "old_moon": 2.3975,
+         "old_sky": 0.2687,
+         "old_bias": 0.0,
+         "x_exposure": 1.0,
+         "x_ambient": 0.0,
+         "x_cool": 0.0,
+         "x_moon": 1.7,
+         "x_sky": 2.0
+        },
+        {
+         "switch": 0.0,
+         "hour": 0.5,
+         "moon_lux": 2.3975,
+         "moon_casts": 0.0,
+         "sky": 0.2687,
+         "bias": 0.0,
+         "min_ev": 0.5,
+         "max_ev": 4.0,
+         "ambient": 0.0,
+         "night": 1.0,
+         "town": 1.0,
+         "open": 1.0,
+         "roofed": 0.0,
+         "old_moon": 2.3975,
+         "old_sky": 0.2687,
+         "old_bias": 0.0,
+         "x_exposure": 1.0,
+         "x_ambient": 0.0,
+         "x_cool": 0.0,
+         "x_moon": 1.7,
+         "x_sky": 2.0
+        },
+        {
+         "switch": 1.0,
+         "hour": 0.5,
+         "moon_lux": 4.0758,
+         "moon_casts": 0.0,
+         "sky": 0.5375,
+         "bias": 0.0,
+         "min_ev": 0.5,
+         "max_ev": 4.0,
+         "ambient": 0.0,
+         "night": 1.0,
+         "town": 1.0,
+         "open": 1.0,
+         "roofed": 0.0,
+         "old_moon": 2.3975,
+         "old_sky": 0.2687,
+         "old_bias": 0.0,
+         "x_exposure": 1.0,
+         "x_ambient": 0.0,
+         "x_cool": 0.0,
+         "x_moon": 1.7,
+         "x_sky": 2.0
+        },
+        {
+         "switch": 0.0,
+         "hour": 0.5,
+         "moon_lux": 2.3975,
+         "moon_casts": 0.0,
+         "sky": 0.2687,
+         "bias": 0.0,
+         "min_ev": 0.5,
+         "max_ev": 4.0,
+         "ambient": 0.0,
+         "night": 1.0,
+         "town": 1.0,
+         "open": 1.0,
+         "roofed": 0.0,
+         "old_moon": 2.3975,
+         "old_sky": 0.2687,
+         "old_bias": 0.0,
+         "x_exposure": 1.0,
+         "x_ambient": 0.0,
+         "x_cool": 0.0,
+         "x_moon": 1.7,
+         "x_sky": 2.0
+        },
+        {
+         "switch": 1.0,
+         "hour": 0.5,
+         "moon_lux": 4.0758,
+         "moon_casts": 0.0,
+         "sky": 0.5375,
+         "bias": 0.0,
+         "min_ev": 0.5,
+         "max_ev": 4.0,
+         "ambient": 0.0,
+         "night": 1.0,
+         "town": 1.0,
+         "open": 1.0,
+         "roofed": 0.0,
+         "old_moon": 2.3975,
+         "old_sky": 0.2687,
+         "old_bias": 0.0,
+         "x_exposure": 1.0,
+         "x_ambient": 0.0,
+         "x_cool": 0.0,
+         "x_moon": 1.7,
+         "x_sky": 2.0
+        }
+       ],
+       "luma": {
+        "held": [
+         84.57,
+         94.19
+        ],
+        "own": [
+         71.9,
+         80.28
+        ]
+       },
+       "ratio": {
+        "held": 1.161,
+        "own": 1.153
+       },
+       "spread": 0.27
+      }
+     },
+     "bld": 46,
+     "z_in_m": 1.6,
+     "door_shut": true,
+     "door_open": true,
+     "door_open_out": true,
+     "ease": {
+      "in": {
+       "from": 1.0,
+       "to": 0.0,
+       "frames": 72,
+       "between_s": 0.65,
+       "longest_frame_s": 0.107,
+       "largest_step": 0.105
+      },
+      "out": {
+       "from": 0.0,
+       "to": 1.0,
+       "frames": 92,
+       "between_s": 0.76,
+       "longest_frame_s": 0.042,
+       "largest_step": 0.041
+      }
+     }
+    },
+    {
+     "city": "Heaven",
+     "mode": "closed",
+     "views": {
+      "dark": {
+       "held": {
+        "0": [
+         {
+          "lin": 0.045723,
+          "luma": 45.62,
+          "px": 575488
+         },
+         {
+          "lin": 0.045714,
+          "luma": 45.71,
+          "px": 575488
+         }
+        ],
+        "1": [
+         {
+          "lin": 0.045814,
+          "luma": 45.73,
+          "px": 575488
+         },
+         {
+          "lin": 0.045773,
+          "luma": 45.66,
+          "px": 575488
+         }
+        ]
+       },
+       "own": {
+        "0": [
+         {
+          "lin": 0.031091,
+          "luma": 36.17,
+          "px": 575488
+         }
+        ],
+        "1": [
+         {
+          "lin": 0.031116,
+          "luma": 36.18,
+          "px": 575488
+         }
+        ]
+       },
+       "states": [
+        {
+         "switch": 0.0,
+         "hour": 0.5,
+         "moon_lux": 2.3975,
+         "moon_casts": 0.0,
+         "sky": 0.2687,
+         "bias": 0.0,
+         "min_ev": 0.5,
+         "max_ev": 4.0,
+         "ambient": 0.0,
+         "night": 1.0,
+         "town": 1.0,
+         "open": 0.0,
+         "roofed": 1.0,
+         "old_moon": 2.3975,
+         "old_sky": 0.2687,
+         "old_bias": 0.0,
+         "x_exposure": 1.0,
+         "x_ambient": 0.0,
+         "x_cool": 0.0,
+         "x_moon": 1.7,
+         "x_sky": 2.0
+        },
+        {
+         "switch": 1.0,
+         "hour": 0.5,
+         "moon_lux": 2.3975,
+         "moon_casts": 0.0,
+         "sky": 0.2687,
+         "bias": 0.0,
+         "min_ev": 0.5,
+         "max_ev": 4.0,
+         "ambient": 0.0,
+         "night": 1.0,
+         "town": 1.0,
+         "open": 0.0,
+         "roofed": 1.0,
+         "old_moon": 2.3975,
+         "old_sky": 0.2687,
+         "old_bias": 0.0,
+         "x_exposure": 1.0,
+         "x_ambient": 0.0,
+         "x_cool": 0.0,
+         "x_moon": 1.7,
+         "x_sky": 2.0
+        },
+        {
+         "switch": 0.0,
+         "hour": 0.5,
+         "moon_lux": 2.3975,
+         "moon_casts": 0.0,
+         "sky": 0.2687,
+         "bias": 0.0,
+         "min_ev": 0.5,
+         "max_ev": 4.0,
+         "ambient": 0.0,
+         "night": 1.0,
+         "town": 1.0,
+         "open": 0.0,
+         "roofed": 1.0,
+         "old_moon": 2.3975,
+         "old_sky": 0.2687,
+         "old_bias": 0.0,
+         "x_exposure": 1.0,
+         "x_ambient": 0.0,
+         "x_cool": 0.0,
+         "x_moon": 1.7,
+         "x_sky": 2.0
+        },
+        {
+         "switch": 1.0,
+         "hour": 0.5,
+         "moon_lux": 2.3975,
+         "moon_casts": 0.0,
+         "sky": 0.2687,
+         "bias": 0.0,
+         "min_ev": 0.5,
+         "max_ev": 4.0,
+         "ambient": 0.0,
+         "night": 1.0,
+         "town": 1.0,
+         "open": 0.0,
+         "roofed": 1.0,
+         "old_moon": 2.3975,
+         "old_sky": 0.2687,
+         "old_bias": 0.0,
+         "x_exposure": 1.0,
+         "x_ambient": 0.0,
+         "x_cool": 0.0,
+         "x_moon": 1.7,
+         "x_sky": 2.0
+        },
+        {
+         "switch": 0.0,
+         "hour": 0.5,
+         "moon_lux": 2.3975,
+         "moon_casts": 0.0,
+         "sky": 0.2687,
+         "bias": 0.0,
+         "min_ev": 0.5,
+         "max_ev": 4.0,
+         "ambient": 0.0,
+         "night": 1.0,
+         "town": 1.0,
+         "open": 0.0,
+         "roofed": 1.0,
+         "old_moon": 2.3975,
+         "old_sky": 0.2687,
+         "old_bias": 0.0,
+         "x_exposure": 1.0,
+         "x_ambient": 0.0,
+         "x_cool": 0.0,
+         "x_moon": 1.7,
+         "x_sky": 2.0
+        },
+        {
+         "switch": 1.0,
+         "hour": 0.5,
+         "moon_lux": 2.3975,
+         "moon_casts": 0.0,
+         "sky": 0.2687,
+         "bias": 0.0,
+         "min_ev": 0.5,
+         "max_ev": 4.0,
+         "ambient": 0.0,
+         "night": 1.0,
+         "town": 1.0,
+         "open": 0.0,
+         "roofed": 1.0,
+         "old_moon": 2.3975,
+         "old_sky": 0.2687,
+         "old_bias": 0.0,
+         "x_exposure": 1.0,
+         "x_ambient": 0.0,
+         "x_cool": 0.0,
+         "x_moon": 1.7,
+         "x_sky": 2.0
+        }
+       ],
+       "luma": {
+        "held": [
+         45.66,
+         45.69
+        ],
+        "own": [
+         36.17,
+         36.18
+        ]
+       },
+       "ratio": {
+        "held": 1.002,
+        "own": 1.001
+       },
+       "spread": 0.09
+      },
+      "lit": {
+       "held": {
+        "0": [
+         {
+          "lin": 0.19629,
+          "luma": 102.03,
+          "px": 575488
+         },
+         {
+          "lin": 0.195915,
+          "luma": 101.91,
+          "px": 575488
+         }
+        ],
+        "1": [
+         {
+          "lin": 0.195791,
+          "luma": 101.88,
+          "px": 575488
+         },
+         {
+          "lin": 0.195743,
+          "luma": 101.85,
+          "px": 575488
+         }
+        ]
+       },
+       "own": {
+        "0": [
+         {
+          "lin": 0.150823,
+          "luma": 87.72,
+          "px": 575488
+         }
+        ],
+        "1": [
+         {
+          "lin": 0.150804,
+          "luma": 87.69,
+          "px": 575488
+         }
+        ]
+       },
+       "states": [
+        {
+         "switch": 0.0,
+         "hour": 0.5,
+         "moon_lux": 2.3975,
+         "moon_casts": 0.0,
+         "sky": 0.2687,
+         "bias": 0.0,
+         "min_ev": 0.5,
+         "max_ev": 4.0,
+         "ambient": 0.0,
+         "night": 1.0,
+         "town": 1.0,
+         "open": 0.0,
+         "roofed": 1.0,
+         "old_moon": 2.3975,
+         "old_sky": 0.2687,
+         "old_bias": 0.0,
+         "x_exposure": 1.0,
+         "x_ambient": 0.0,
+         "x_cool": 0.0,
+         "x_moon": 1.7,
+         "x_sky": 2.0
+        },
+        {
+         "switch": 1.0,
+         "hour": 0.5,
+         "moon_lux": 2.3975,
+         "moon_casts": 0.0,
+         "sky": 0.2687,
+         "bias": 0.0,
+         "min_ev": 0.5,
+         "max_ev": 4.0,
+         "ambient": 0.0,
+         "night": 1.0,
+         "town": 1.0,
+         "open": 0.0,
+         "roofed": 1.0,
+         "old_moon": 2.3975,
+         "old_sky": 0.2687,
+         "old_bias": 0.0,
+         "x_exposure": 1.0,
+         "x_ambient": 0.0,
+         "x_cool": 0.0,
+         "x_moon": 1.7,
+         "x_sky": 2.0
+        },
+        {
+         "switch": 0.0,
+         "hour": 0.5,
+         "moon_lux": 2.3975,
+         "moon_casts": 0.0,
+         "sky": 0.2687,
+         "bias": 0.0,
+         "min_ev": 0.5,
+         "max_ev": 4.0,
+         "ambient": 0.0,
+         "night": 1.0,
+         "town": 1.0,
+         "open": 0.0,
+         "roofed": 1.0,
+         "old_moon": 2.3975,
+         "old_sky": 0.2687,
+         "old_bias": 0.0,
+         "x_exposure": 1.0,
+         "x_ambient": 0.0,
+         "x_cool": 0.0,
+         "x_moon": 1.7,
+         "x_sky": 2.0
+        },
+        {
+         "switch": 1.0,
+         "hour": 0.5,
+         "moon_lux": 2.3975,
+         "moon_casts": 0.0,
+         "sky": 0.2687,
+         "bias": 0.0,
+         "min_ev": 0.5,
+         "max_ev": 4.0,
+         "ambient": 0.0,
+         "night": 1.0,
+         "town": 1.0,
+         "open": 0.0,
+         "roofed": 1.0,
+         "old_moon": 2.3975,
+         "old_sky": 0.2687,
+         "old_bias": 0.0,
+         "x_exposure": 1.0,
+         "x_ambient": 0.0,
+         "x_cool": 0.0,
+         "x_moon": 1.7,
+         "x_sky": 2.0
+        },
+        {
+         "switch": 0.0,
+         "hour": 0.5,
+         "moon_lux": 2.3975,
+         "moon_casts": 0.0,
+         "sky": 0.2687,
+         "bias": 0.0,
+         "min_ev": 0.5,
+         "max_ev": 4.0,
+         "ambient": 0.0,
+         "night": 1.0,
+         "town": 1.0,
+         "open": 0.0,
+         "roofed": 1.0,
+         "old_moon": 2.3975,
+         "old_sky": 0.2687,
+         "old_bias": 0.0,
+         "x_exposure": 1.0,
+         "x_ambient": 0.0,
+         "x_cool": 0.0,
+         "x_moon": 1.7,
+         "x_sky": 2.0
+        },
+        {
+         "switch": 1.0,
+         "hour": 0.5,
+         "moon_lux": 2.3975,
+         "moon_casts": 0.0,
+         "sky": 0.2687,
+         "bias": 0.0,
+         "min_ev": 0.5,
+         "max_ev": 4.0,
+         "ambient": 0.0,
+         "night": 1.0,
+         "town": 1.0,
+         "open": 0.0,
+         "roofed": 1.0,
+         "old_moon": 2.3975,
+         "old_sky": 0.2687,
+         "old_bias": 0.0,
+         "x_exposure": 1.0,
+         "x_ambient": 0.0,
+         "x_cool": 0.0,
+         "x_moon": 1.7,
+         "x_sky": 2.0
+        }
+       ],
+       "luma": {
+        "held": [
+         101.97,
+         101.86
+        ],
+        "own": [
+         87.72,
+         87.69
+        ]
+       },
+       "ratio": {
+        "held": 0.998,
+        "own": 1.0
+       },
+       "spread": 0.12
+      },
+      "door_in": {
+       "held": {
+        "0": [
+         {
+          "lin": 0.071611,
+          "luma": 67.43,
+          "px": 575488
+         },
+         {
+          "lin": 0.071935,
+          "luma": 67.61,
+          "px": 575488
+         }
+        ],
+        "1": [
+         {
+          "lin": 0.071824,
+          "luma": 67.56,
+          "px": 575488
+         },
+         {
+          "lin": 0.071933,
+          "luma": 67.62,
+          "px": 575488
+         }
+        ]
+       },
+       "own": {
+        "0": [
+         {
+          "lin": 0.046944,
+          "luma": 54.51,
+          "px": 575488
+         }
+        ],
+        "1": [
+         {
+          "lin": 0.04699,
+          "luma": 54.56,
+          "px": 575488
+         }
+        ]
+       },
+       "states": [
+        {
+         "switch": 0.0,
+         "hour": 0.5,
+         "moon_lux": 2.3975,
+         "moon_casts": 0.0,
+         "sky": 0.2687,
+         "bias": 0.0,
+         "min_ev": 0.5,
+         "max_ev": 4.0,
+         "ambient": 0.0,
+         "night": 1.0,
+         "town": 1.0,
+         "open": 0.0,
+         "roofed": 1.0,
+         "old_moon": 2.3975,
+         "old_sky": 0.2687,
+         "old_bias": 0.0,
+         "x_exposure": 1.0,
+         "x_ambient": 0.0,
+         "x_cool": 0.0,
+         "x_moon": 1.7,
+         "x_sky": 2.0
+        },
+        {
+         "switch": 1.0,
+         "hour": 0.5,
+         "moon_lux": 2.3975,
+         "moon_casts": 0.0,
+         "sky": 0.2687,
+         "bias": 0.0,
+         "min_ev": 0.5,
+         "max_ev": 4.0,
+         "ambient": 0.0,
+         "night": 1.0,
+         "town": 1.0,
+         "open": 0.0,
+         "roofed": 1.0,
+         "old_moon": 2.3975,
+         "old_sky": 0.2687,
+         "old_bias": 0.0,
+         "x_exposure": 1.0,
+         "x_ambient": 0.0,
+         "x_cool": 0.0,
+         "x_moon": 1.7,
+         "x_sky": 2.0
+        },
+        {
+         "switch": 0.0,
+         "hour": 0.5,
+         "moon_lux": 2.3975,
+         "moon_casts": 0.0,
+         "sky": 0.2687,
+         "bias": 0.0,
+         "min_ev": 0.5,
+         "max_ev": 4.0,
+         "ambient": 0.0,
+         "night": 1.0,
+         "town": 1.0,
+         "open": 0.0,
+         "roofed": 1.0,
+         "old_moon": 2.3975,
+         "old_sky": 0.2687,
+         "old_bias": 0.0,
+         "x_exposure": 1.0,
+         "x_ambient": 0.0,
+         "x_cool": 0.0,
+         "x_moon": 1.7,
+         "x_sky": 2.0
+        },
+        {
+         "switch": 1.0,
+         "hour": 0.5,
+         "moon_lux": 2.3975,
+         "moon_casts": 0.0,
+         "sky": 0.2687,
+         "bias": 0.0,
+         "min_ev": 0.5,
+         "max_ev": 4.0,
+         "ambient": 0.0,
+         "night": 1.0,
+         "town": 1.0,
+         "open": 0.0,
+         "roofed": 1.0,
+         "old_moon": 2.3975,
+         "old_sky": 0.2687,
+         "old_bias": 0.0,
+         "x_exposure": 1.0,
+         "x_ambient": 0.0,
+         "x_cool": 0.0,
+         "x_moon": 1.7,
+         "x_sky": 2.0
+        },
+        {
+         "switch": 0.0,
+         "hour": 0.5,
+         "moon_lux": 2.3975,
+         "moon_casts": 0.0,
+         "sky": 0.2687,
+         "bias": 0.0,
+         "min_ev": 0.5,
+         "max_ev": 4.0,
+         "ambient": 0.0,
+         "night": 1.0,
+         "town": 1.0,
+         "open": 0.0,
+         "roofed": 1.0,
+         "old_moon": 2.3975,
+         "old_sky": 0.2687,
+         "old_bias": 0.0,
+         "x_exposure": 1.0,
+         "x_ambient": 0.0,
+         "x_cool": 0.0,
+         "x_moon": 1.7,
+         "x_sky": 2.0
+        },
+        {
+         "switch": 1.0,
+         "hour": 0.5,
+         "moon_lux": 2.3975,
+         "moon_casts": 0.0,
+         "sky": 0.2687,
+         "bias": 0.0,
+         "min_ev": 0.5,
+         "max_ev": 4.0,
+         "ambient": 0.0,
+         "night": 1.0,
+         "town": 1.0,
+         "open": 0.0,
+         "roofed": 1.0,
+         "old_moon": 2.3975,
+         "old_sky": 0.2687,
+         "old_bias": 0.0,
+         "x_exposure": 1.0,
+         "x_ambient": 0.0,
+         "x_cool": 0.0,
+         "x_moon": 1.7,
+         "x_sky": 2.0
+        }
+       ],
+       "luma": {
+        "held": [
+         67.52,
+         67.59
+        ],
+        "own": [
+         54.51,
+         54.56
+        ]
+       },
+       "ratio": {
+        "held": 1.001,
+        "own": 1.001
+       },
+       "spread": 0.18
+      },
+      "door_out": {
+       "held": {
+        "0": [
+         {
+          "lin": 0.053683,
+          "luma": 53.56,
+          "px": 575488
+         },
+         {
+          "lin": 0.054007,
+          "luma": 53.81,
+          "px": 575488
+         }
+        ],
+        "1": [
+         {
+          "lin": 0.083153,
+          "luma": 67.68,
+          "px": 575488
+         },
+         {
+          "lin": 0.083125,
+          "luma": 67.71,
+          "px": 575488
+         }
+        ]
+       },
+       "own": {
+        "0": [
+         {
+          "lin": 0.034712,
+          "luma": 42.7,
+          "px": 575488
+         }
+        ],
+        "1": [
+         {
+          "lin": 0.055227,
+          "luma": 55.05,
+          "px": 575488
+         }
+        ]
+       },
+       "states": [
+        {
+         "switch": 0.0,
+         "hour": 0.5,
+         "moon_lux": 2.3975,
+         "moon_casts": 0.0,
+         "sky": 0.2687,
+         "bias": 0.0,
+         "min_ev": 0.5,
+         "max_ev": 4.0,
+         "ambient": 0.0,
+         "night": 1.0,
+         "town": 1.0,
+         "open": 1.0,
+         "roofed": 0.0,
+         "old_moon": 2.3975,
+         "old_sky": 0.2687,
+         "old_bias": 0.0,
+         "x_exposure": 1.0,
+         "x_ambient": 0.0,
+         "x_cool": 0.0,
+         "x_moon": 1.7,
+         "x_sky": 2.0
+        },
+        {
+         "switch": 1.0,
+         "hour": 0.5,
+         "moon_lux": 4.0758,
+         "moon_casts": 0.0,
+         "sky": 0.5375,
+         "bias": 0.0,
+         "min_ev": 0.5,
+         "max_ev": 4.0,
+         "ambient": 0.0,
+         "night": 1.0,
+         "town": 1.0,
+         "open": 1.0,
+         "roofed": 0.0,
+         "old_moon": 2.3975,
+         "old_sky": 0.2687,
+         "old_bias": 0.0,
+         "x_exposure": 1.0,
+         "x_ambient": 0.0,
+         "x_cool": 0.0,
+         "x_moon": 1.7,
+         "x_sky": 2.0
+        },
+        {
+         "switch": 0.0,
+         "hour": 0.5,
+         "moon_lux": 2.3975,
+         "moon_casts": 0.0,
+         "sky": 0.2687,
+         "bias": 0.0,
+         "min_ev": 0.5,
+         "max_ev": 4.0,
+         "ambient": 0.0,
+         "night": 1.0,
+         "town": 1.0,
+         "open": 1.0,
+         "roofed": 0.0,
+         "old_moon": 2.3975,
+         "old_sky": 0.2687,
+         "old_bias": 0.0,
+         "x_exposure": 1.0,
+         "x_ambient": 0.0,
+         "x_cool": 0.0,
+         "x_moon": 1.7,
+         "x_sky": 2.0
+        },
+        {
+         "switch": 1.0,
+         "hour": 0.5,
+         "moon_lux": 4.0758,
+         "moon_casts": 0.0,
+         "sky": 0.5375,
+         "bias": 0.0,
+         "min_ev": 0.5,
+         "max_ev": 4.0,
+         "ambient": 0.0,
+         "night": 1.0,
+         "town": 1.0,
+         "open": 1.0,
+         "roofed": 0.0,
+         "old_moon": 2.3975,
+         "old_sky": 0.2687,
+         "old_bias": 0.0,
+         "x_exposure": 1.0,
+         "x_ambient": 0.0,
+         "x_cool": 0.0,
+         "x_moon": 1.7,
+         "x_sky": 2.0
+        },
+        {
+         "switch": 0.0,
+         "hour": 0.5,
+         "moon_lux": 2.3975,
+         "moon_casts": 0.0,
+         "sky": 0.2687,
+         "bias": 0.0,
+         "min_ev": 0.5,
+         "max_ev": 4.0,
+         "ambient": 0.0,
+         "night": 1.0,
+         "town": 1.0,
+         "open": 1.0,
+         "roofed": 0.0,
+         "old_moon": 2.3975,
+         "old_sky": 0.2687,
+         "old_bias": 0.0,
+         "x_exposure": 1.0,
+         "x_ambient": 0.0,
+         "x_cool": 0.0,
+         "x_moon": 1.7,
+         "x_sky": 2.0
+        },
+        {
+         "switch": 1.0,
+         "hour": 0.5,
+         "moon_lux": 4.0758,
+         "moon_casts": 0.0,
+         "sky": 0.5375,
+         "bias": 0.0,
+         "min_ev": 0.5,
+         "max_ev": 4.0,
+         "ambient": 0.0,
+         "night": 1.0,
+         "town": 1.0,
+         "open": 1.0,
+         "roofed": 0.0,
+         "old_moon": 2.3975,
+         "old_sky": 0.2687,
+         "old_bias": 0.0,
+         "x_exposure": 1.0,
+         "x_ambient": 0.0,
+         "x_cool": 0.0,
+         "x_moon": 1.7,
+         "x_sky": 2.0
+        }
+       ],
+       "luma": {
+        "held": [
+         53.69,
+         67.69
+        ],
+        "own": [
+         42.7,
+         55.05
+        ]
+       },
+       "ratio": {
+        "held": 1.544,
+        "own": 1.591
+       },
+       "spread": 0.25
+      }
+     },
+     "bld": 46,
+     "entered": true,
+     "z_in_m": 20001.6,
+     "door_shut": true,
+     "door_open": true,
+     "door_open_out": true
+    }
+   ],
+   "burst": {},
+   "set": {},
+   "secs_at": {
+    "Vel Morrath": 0,
+    "Brokenspire": 98,
+    "Ashenreach": 555,
+    "Graymourne": 634,
+    "Kethrys Spire": 715,
+    "Heaven": 789
+   },
+   "old_night": {
+    "hour": 0.0,
+    "moon_lux": 2.3975,
+    "moon_casts": 0.0,
+    "sky": 0.2687,
+    "bias": 0.0,
+    "min_ev": 0.5,
+    "max_ev": 4.0,
+    "ambient": 0.0
+   },
+   "reach": [
+    {
+     "m_outside": 0.0,
+     "town": 1.0,
+     "expected": 1.0,
+     "open": 1.0
+    },
+    {
+     "m_outside": 6.0,
+     "town": 0.9896,
+     "expected": 0.9896,
+     "open": 1.0
+    },
+    {
+     "m_outside": 51.0,
+     "town": 0.485,
+     "expected": 0.485,
+     "open": 1.0
+    },
+    {
+     "m_outside": 251.0,
+     "town": 0.0,
+     "expected": 0.0,
+     "open": 1.0
+    }
+   ],
+   "secs": 1272.5,
+   "ratio_mean": {
+    "ground": 1.975,
+    "person": 2.171
+   },
+   "noon_over_midnight": {
+    "Vel Morrath": 2.18,
+    "Brokenspire": 2.19,
+    "Ashenreach": 2.29,
+    "Graymourne": 2.27,
+    "Kethrys Spire": 2.26,
+    "Heaven": 1.95
+   }
+  }
+ ],
+ "windows_hidden": "claude_ue5 - Unreal Editor, Message Log",
+ "square_dyn_res_found": 1,
+ "shots": [
+  "bs_n31u_night31_vel_00_0_0.png",
+  "bs_n31u_night31_vel_00_1_1.png",
+  "bs_n31u_night31_vel_00_0_2.png",
+  "bs_n31u_night31_vel_00_1_3.png",
+  "bs_n31u_night31_vel_02_0_0.png",
+  "bs_n31u_night31_vel_02_1_1.png",
+  "bs_n31u_night31_vel_02_0_2.png",
+  "bs_n31u_night31_vel_02_1_3.png",
+  "bs_n31u_night31_vel_noon.png",
+  "bs_n31u_night31_brokenspire_00_0_0.png",
+  "bs_n31u_night31_brokenspire_00_1_1.png",
+  "bs_n31u_night31_brokenspire_00_0_2.png",
+  "bs_n31u_night31_brokenspire_00_1_3.png",
+  "bs_n31u_night31_brokenspire_02_0_0.png",
+  "bs_n31u_night31_brokenspire_02_1_1.png",
+  "bs_n31u_night31_brokenspire_02_0_2.png",
+  "bs_n31u_night31_brokenspire_02_1_3.png",
+  "bs_n31u_night31_brokenspire_noon.png",
+  "bs_n31u_night31_brokenspire_immersive_dark_held_0_0.png",
+  "bs_n31u_night31_brokenspire_immersive_dark_held_1_1.png",
+  "bs_n31u_night31_brokenspire_immersive_dark_held_0_2.png",
+  "bs_n31u_night31_brokenspire_immersive_dark_held_1_3.png",
+  "bs_n31u_night31_brokenspire_immersive_dark_own_0_0.png",
+  "bs_n31u_night31_brokenspire_immersive_dark_own_1_1.png",
+  "bs_n31u_night31_brokenspire_immersive_lit_held_0_0.png",
+  "bs_n31u_night31_brokenspire_immersive_lit_held_1_1.png",
+  "bs_n31u_night31_brokenspire_immersive_lit_held_0_2.png",
+  "bs_n31u_night31_brokenspire_immersive_lit_held_1_3.png",
+  "bs_n31u_night31_brokenspire_immersive_lit_own_0_0.png",
+  "bs_n31u_night31_brokenspire_immersive_lit_own_1_1.png",
+  "bs_n31u_night31_brokenspire_immersive_door_in_held_0_0.png",
+  "bs_n31u_night31_brokenspire_immersive_door_in_held_1_1.png",
+  "bs_n31u_night31_brokenspire_immersive_door_in_held_0_2.png",
+  "bs_n31u_night31_brokenspire_immersive_door_in_held_1_3.png",
+  "bs_n31u_night31_brokenspire_immersive_door_in_own_0_0.png",
+  "bs_n31u_night31_brokenspire_immersive_door_in_own_1_1.png",
+  "bs_n31u_night31_brokenspire_immersive_door_out_held_0_0.png",
+  "bs_n31u_night31_brokenspire_immersive_door_out_held_1_1.png",
+  "bs_n31u_night31_brokenspire_immersive_door_out_held_0_2.png",
+  "bs_n31u_night31_brokenspire_immersive_door_out_held_1_3.png",
+  "bs_n31u_night31_brokenspire_immersive_door_out_own_0_0.png",
+  "bs_n31u_night31_brokenspire_immersive_door_out_own_1_1.png",
+  "bs_n31u_night31_brokenspire_closed_dark_held_0_0.png",
+  "bs_n31u_night31_brokenspire_closed_dark_held_1_1.png",
+  "bs_n31u_night31_brokenspire_closed_dark_held_0_2.png",
+  "bs_n31u_night31_brokenspire_closed_dark_held_1_3.png",
+  "bs_n31u_night31_brokenspire_closed_dark_own_0_0.png",
+  "bs_n31u_night31_brokenspire_closed_dark_own_1_1.png",
+  "bs_n31u_night31_brokenspire_closed_lit_held_0_0.png",
+  "bs_n31u_night31_brokenspire_closed_lit_held_1_1.png",
+  "bs_n31u_night31_brokenspire_closed_lit_held_0_2.png",
+  "bs_n31u_night31_brokenspire_closed_lit_held_1_3.png",
+  "bs_n31u_night31_brokenspire_closed_lit_own_0_0.png",
+  "bs_n31u_night31_brokenspire_closed_lit_own_1_1.png",
+  "bs_n31u_night31_brokenspire_closed_door_in_held_0_0.png",
+  "bs_n31u_night31_brokenspire_closed_door_in_held_1_1.png",
+  "bs_n31u_night31_brokenspire_closed_door_in_held_0_2.png",
+  "bs_n31u_night31_brokenspire_closed_door_in_held_1_3.png",
+  "bs_n31u_night31_brokenspire_closed_door_in_own_0_0.png",
+  "bs_n31u_night31_brokenspire_closed_door_in_own_1_1.png",
+  "bs_n31u_night31_brokenspire_closed_door_out_held_0_0.png",
+  "bs_n31u_night31_brokenspire_closed_door_out_held_1_1.png",
+  "bs_n31u_night31_brokenspire_closed_door_out_held_0_2.png",
+  "bs_n31u_night31_brokenspire_closed_door_out_held_1_3.png",
+  "bs_n31u_night31_brokenspire_closed_door_out_own_0_0.png",
+  "bs_n31u_night31_brokenspire_closed_door_out_own_1_1.png",
+  "bs_n31u_night31_ashenreach_00_0_0.png",
+  "bs_n31u_night31_ashenreach_00_1_1.png",
+  "bs_n31u_night31_ashenreach_00_0_2.png",
+  "bs_n31u_night31_ashenreach_00_1_3.png",
+  "bs_n31u_night31_ashenreach_02_0_0.png",
+  "bs_n31u_night31_ashenreach_02_1_1.png",
+  "bs_n31u_night31_ashenreach_02_0_2.png",
+  "bs_n31u_night31_ashenreach_02_1_3.png",
+  "bs_n31u_night31_ashenreach_noon.png",
+  "bs_n31u_night31_graymourne_00_0_0.png",
+  "bs_n31u_night31_graymourne_00_1_1.png",
+  "bs_n31u_night31_graymourne_00_0_2.png",
+  "bs_n31u_night31_graymourne_00_1_3.png",
+  "bs_n31u_night31_graymourne_02_0_0.png",
+  "bs_n31u_night31_graymourne_02_1_1.png",
+  "bs_n31u_night31_graymourne_02_0_2.png",
+  "bs_n31u_night31_graymourne_02_1_3.png",
+  "bs_n31u_night31_graymourne_noon.png",
+  "bs_n31u_night31_kethrys_00_0_0.png",
+  "bs_n31u_night31_kethrys_00_1_1.png",
+  "bs_n31u_night31_kethrys_00_0_2.png",
+  "bs_n31u_night31_kethrys_00_1_3.png",
+  "bs_n31u_night31_kethrys_02_0_0.png",
+  "bs_n31u_night31_kethrys_02_1_1.png",
+  "bs_n31u_night31_kethrys_02_0_2.png",
+  "bs_n31u_night31_kethrys_02_1_3.png",
+  "bs_n31u_night31_kethrys_noon.png",
+  "bs_n31u_night31_heaven_00_0_0.png",
+  "bs_n31u_night31_heaven_00_1_1.png",
+  "bs_n31u_night31_heaven_00_0_2.png",
+  "bs_n31u_night31_heaven_00_1_3.png",
+  "bs_n31u_night31_heaven_02_0_0.png",
+  "bs_n31u_night31_heaven_02_1_1.png",
+  "bs_n31u_night31_heaven_02_0_2.png",
+  "bs_n31u_night31_heaven_02_1_3.png",
+  "bs_n31u_night31_heaven_noon.png",
+  "bs_n31u_night31_heaven_immersive_dark_held_0_0.png",
+  "bs_n31u_night31_heaven_immersive_dark_held_1_1.png",
+  "bs_n31u_night31_heaven_immersive_dark_held_0_2.png",
+  "bs_n31u_night31_heaven_immersive_dark_held_1_3.png",
+  "bs_n31u_night31_heaven_immersive_dark_own_0_0.png",
+  "bs_n31u_night31_heaven_immersive_dark_own_1_1.png",
+  "bs_n31u_night31_heaven_immersive_lit_held_0_0.png",
+  "bs_n31u_night31_heaven_immersive_lit_held_1_1.png",
+  "bs_n31u_night31_heaven_immersive_lit_held_0_2.png",
+  "bs_n31u_night31_heaven_immersive_lit_held_1_3.png",
+  "bs_n31u_night31_heaven_immersive_lit_own_0_0.png",
+  "bs_n31u_night31_heaven_immersive_lit_own_1_1.png",
+  "bs_n31u_night31_heaven_immersive_door_in_held_0_0.png",
+  "bs_n31u_night31_heaven_immersive_door_in_held_1_1.png",
+  "bs_n31u_night31_heaven_immersive_door_in_held_0_2.png",
+  "bs_n31u_night31_heaven_immersive_door_in_held_1_3.png",
+  "bs_n31u_night31_heaven_immersive_door_in_own_0_0.png",
+  "bs_n31u_night31_heaven_immersive_door_in_own_1_1.png",
+  "bs_n31u_night31_heaven_immersive_door_out_held_0_0.png",
+  "bs_n31u_night31_heaven_immersive_door_out_held_1_1.png",
+  "bs_n31u_night31_heaven_immersive_door_out_held_0_2.png",
+  "bs_n31u_night31_heaven_immersive_door_out_held_1_3.png",
+  "bs_n31u_night31_heaven_immersive_door_out_own_0_0.png",
+  "bs_n31u_night31_heaven_immersive_door_out_own_1_1.png",
+  "bs_n31u_night31_heaven_closed_dark_held_0_0.png",
+  "bs_n31u_night31_heaven_closed_dark_held_1_1.png",
+  "bs_n31u_night31_heaven_closed_dark_held_0_2.png",
+  "bs_n31u_night31_heaven_closed_dark_held_1_3.png",
+  "bs_n31u_night31_heaven_closed_dark_own_0_0.png",
+  "bs_n31u_night31_heaven_closed_dark_own_1_1.png",
+  "bs_n31u_night31_heaven_closed_lit_held_0_0.png",
+  "bs_n31u_night31_heaven_closed_lit_held_1_1.png",
+  "bs_n31u_night31_heaven_closed_lit_held_0_2.png",
+  "bs_n31u_night31_heaven_closed_lit_held_1_3.png",
+  "bs_n31u_night31_heaven_closed_lit_own_0_0.png",
+  "bs_n31u_night31_heaven_closed_lit_own_1_1.png",
+  "bs_n31u_night31_heaven_closed_door_in_held_0_0.png",
+  "bs_n31u_night31_heaven_closed_door_in_held_1_1.png",
+  "bs_n31u_night31_heaven_closed_door_in_held_0_2.png",
+  "bs_n31u_night31_heaven_closed_door_in_held_1_3.png",
+  "bs_n31u_night31_heaven_closed_door_in_own_0_0.png",
+  "bs_n31u_night31_heaven_closed_door_in_own_1_1.png",
+  "bs_n31u_night31_heaven_closed_door_out_held_0_0.png",
+  "bs_n31u_night31_heaven_closed_door_out_held_1_1.png",
+  "bs_n31u_night31_heaven_closed_door_out_held_0_2.png",
+  "bs_n31u_night31_heaven_closed_door_out_held_1_3.png",
+  "bs_n31u_night31_heaven_closed_door_out_own_0_0.png",
+  "bs_n31u_night31_heaven_closed_door_out_own_1_1.png"
+ ],
+ "error": null,
+ "saves_put_back": 1,
+ "windows_shown_again": 2
+}

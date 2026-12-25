@@ -1,0 +1,523 @@
+{
+ "tag": "c31g",
+ "plan": [
+  "crowd24c"
+ ],
+ "level": "brokenspire",
+ "steps": [
+  {
+   "step": "crowd24 Graymourne",
+   "ok": true,
+   "city_asked": "Graymourne",
+   "containers": {
+    "off": 647,
+    "on": 647,
+    "same": true
+   },
+   "counts_low_med_high": [
+    40,
+    60,
+    80
+   ],
+   "square": [
+    9901400,
+    -150
+   ],
+   "points": {
+    "stall": 6,
+    "well": 2,
+    "mouth": 14,
+    "free": 148
+   },
+   "parallel_anim_update": 1,
+   "world_wait": {
+    "ok": true,
+    "s": 2.2,
+    "held": {
+     "not ticking": 1
+    },
+    "first": {
+     "gen_ticks": 186,
+     "paused": 0,
+     "menu": 0,
+     "panel": 0,
+     "opening_menu": 0,
+     "cover": 0,
+     "game_s": 14.17,
+     "real_s": 18.04
+    },
+    "last": {
+     "gen_ticks": 200,
+     "paused": 0,
+     "menu": 0,
+     "panel": 0,
+     "opening_menu": 0,
+     "cover": 0,
+     "game_s": 15.36,
+     "real_s": 19.41
+    }
+   },
+   "noon_wait": {
+    "first": {
+     "ok": true,
+     "s": 15.1,
+     "no_crowd_reasons": {}
+    },
+    "after_rebuild": {
+     "ok": true,
+     "s": 9.1,
+     "no_crowd_reasons": {}
+    }
+   },
+   "noon_settled_s": 9.1,
+   "noon": {
+    "on": 1,
+    "city": "Graymourne",
+    "looks": 100,
+    "want": 60,
+    "count": 60,
+    "fade_in": 0,
+    "fade_out": 0,
+    "b0": 35,
+    "b1": 57,
+    "b2": 6,
+    "b3": 53,
+    "b4": 0,
+    "shadows": 10,
+    "instances": 0,
+    "capsules": 7,
+    "pass_ms": 0.356,
+    "lines": 84,
+    "refused": 49,
+    "hour": 12.0,
+    "setting": 1,
+    "faded_slots": 667,
+    "band_ms": 0.701,
+    "dormant": 0,
+    "faded_now": 0,
+    "faded_steady": 0,
+    "why": "made",
+    "steps": 137,
+    "passes": 46,
+    "add_fails": 0,
+    "filled": 1
+   },
+   "faded_slots_now": 0,
+   "faded_slots_steady": 0,
+   "noon_count": 60,
+   "off_ground": [],
+   "off_ground_n": 0,
+   "looks_seen": 35,
+   "near_wait": {
+    "s": 3.6,
+    "steps": 23
+   },
+   "bands_state": {
+    "b0": 4,
+    "b1": 46,
+    "b2": 44,
+    "b3": 64,
+    "b4": 0,
+    "shadows": 4,
+    "instances": 6,
+    "capsules": 1,
+    "band_ms": 1.589,
+    "pass_ms": 0.068
+   },
+   "bands": {
+    "near": 4,
+    "middle": 24,
+    "far": 24,
+    "very_far": 8
+   },
+   "near_flag_ticking": 4,
+   "near_ticking_full": 4,
+   "near_detail": [
+    {
+     "id": 317,
+     "state": 4,
+     "ticking": true,
+     "interval": 0.0,
+     "unpaused": true,
+     "clip_adv": 16,
+     "clip_steps": 16,
+     "ext_rate": 1,
+     "screen": true,
+     "hidden": false,
+     "fade": 1.0,
+     "own_drawn_s": 0.32,
+     "vis_tick": 4,
+     "dist": 928
+    },
+    {
+     "id": 347,
+     "state": 4,
+     "ticking": true,
+     "interval": 0.0,
+     "unpaused": true,
+     "clip_adv": 16,
+     "clip_steps": 16,
+     "ext_rate": 1,
+     "screen": true,
+     "hidden": false,
+     "fade": 1.0,
+     "own_drawn_s": 0.32,
+     "vis_tick": 4,
+     "dist": 906
+    },
+    {
+     "id": 357,
+     "state": 4,
+     "ticking": true,
+     "interval": 0.0,
+     "unpaused": true,
+     "clip_adv": 16,
+     "clip_steps": 16,
+     "ext_rate": 1,
+     "screen": true,
+     "hidden": false,
+     "fade": 1.0,
+     "own_drawn_s": 0.32,
+     "vis_tick": 4,
+     "dist": 987
+    },
+    {
+     "id": 364,
+     "state": 0,
+     "ticking": true,
+     "interval": 0.0,
+     "unpaused": true,
+     "clip_adv": 16,
+     "clip_steps": 16,
+     "ext_rate": 1,
+     "screen": true,
+     "hidden": false,
+     "fade": 1.0,
+     "own_drawn_s": 0.32,
+     "vis_tick": 4,
+     "dist": 593
+    }
+   ],
+   "near_rate1": 4,
+   "near_throttled_control": {
+    "forced_rate": 4,
+    "waited_s": 2.1,
+    "steps": 24,
+    "near": 5,
+    "middle": 23,
+    "read": 28,
+    "full": 0,
+    "ext_rates": [
+     4,
+     5
+    ],
+    "detail": [
+     {
+      "id": 304,
+      "band": 1,
+      "clip_adv": 4,
+      "clip_steps": 16,
+      "ext_rate": 4,
+      "dist": 2409
+     },
+     {
+      "id": 317,
+      "band": 0,
+      "clip_adv": 5,
+      "clip_steps": 16,
+      "ext_rate": 4,
+      "dist": 928
+     },
+     {
+      "id": 324,
+      "band": 1,
+      "clip_adv": 4,
+      "clip_steps": 16,
+      "ext_rate": 4,
+      "dist": 2686
+     },
+     {
+      "id": 325,
+      "band": 1,
+      "clip_adv": 4,
+      "clip_steps": 16,
+      "ext_rate": 4,
+      "dist": 2540
+     },
+     {
+      "id": 327,
+      "band": 1,
+      "clip_adv": 4,
+      "clip_steps": 16,
+      "ext_rate": 4,
+      "dist": 2292
+     },
+     {
+      "id": 328,
+      "band": 1,
+      "clip_adv": 4,
+      "clip_steps": 16,
+      "ext_rate": 4,
+      "dist": 2545
+     },
+     {
+      "id": 329,
+      "band": 1,
+      "clip_adv": 4,
+      "clip_steps": 16,
+      "ext_rate": 4,
+      "dist": 2544
+     },
+     {
+      "id": 330,
+      "band": 1,
+      "clip_adv": 4,
+      "clip_steps": 16,
+      "ext_rate": 4,
+      "dist": 2541
+     }
+    ]
+   },
+   "measure_tells": true,
+   "middle_slower": 24,
+   "middle_tick_off_now": 1,
+   "far_frozen": 11,
+   "far_walkers": 13,
+   "far_standing": 11,
+   "far_walkers_frozen": 0,
+   "far_standing_frozen": 11,
+   "very_far_inst_or_hidden": 8,
+   "very_far_walkers_skinned": 2,
+   "very_far_skinned": [
+    {
+     "id": 365,
+     "fade": 1.0,
+     "fade_dir": 0,
+     "poses": true,
+     "rule26": 1,
+     "anim26": true,
+     "state": 0,
+     "dist": 4629
+    },
+    {
+     "id": 376,
+     "fade": 1.0,
+     "fade_dir": 0,
+     "poses": true,
+     "rule26": 1,
+     "anim26": true,
+     "state": 0,
+     "dist": 4522
+    }
+   ],
+   "very_far_instanced": 6,
+   "very_far_blocked_hidden": 0,
+   "shadow_casters": 4,
+   "shadow_off_near_band": 0,
+   "forced_lod_by_band": {
+    "0": [
+     0
+    ],
+    "1": [
+     0
+    ],
+    "2": [
+     1
+    ],
+    "3": [
+     1
+    ]
+   },
+   "far_view": {
+    "stand": [
+     9899450,
+     -2250
+    ],
+    "dormant": 0,
+    "very_far": 11,
+    "instanced": 8,
+    "instanced_skin_hidden": 8,
+    "hidden_not_instanced": 0,
+    "skinned_shown": 3,
+    "state_instances": 8,
+    "ism_instances": 8,
+    "isms_drawn": 8,
+    "walkers_skinned": 3
+   },
+   "far_ok": true,
+   "bands_ok": true,
+   "capsules_near6": {
+    "members_within_6m": 4,
+    "with_capsule": 4,
+    "capsules_on": 4
+   },
+   "shot_noon": true,
+   "cost_editor": {
+    "order": [
+     "off",
+     "medium",
+     "off",
+     "medium",
+     "off",
+     "medium",
+     "off"
+    ],
+    "readings": [
+     {
+      "what": "off",
+      "count": 0,
+      "ms": [
+       30.23,
+       59.73,
+       12.07,
+       57.25,
+       63.05
+      ]
+     },
+     {
+      "what": "medium",
+      "count": 42,
+      "ms": [
+       35.34,
+       89.3,
+       13.98,
+       93.71,
+       93.63
+      ]
+     },
+     {
+      "what": "off",
+      "count": 0,
+      "ms": [
+       26.84,
+       53.55,
+       11.04,
+       51.75,
+       54.71
+      ]
+     },
+     {
+      "what": "medium",
+      "count": 38,
+      "ms": [
+       35.02,
+       74.07,
+       13.01,
+       71.47,
+       73.59
+      ]
+     },
+     {
+      "what": "off",
+      "count": 0,
+      "ms": [
+       28.05,
+       52.2,
+       11.0,
+       49.93,
+       52.33
+      ]
+     },
+     {
+      "what": "medium",
+      "count": 36,
+      "ms": [
+       36.52,
+       61.63,
+       13.07,
+       55.67,
+       62.07
+      ]
+     },
+     {
+      "what": "off",
+      "count": 0,
+      "ms": [
+       25.98,
+       57.27,
+       10.93,
+       54.72,
+       57.93
+      ]
+     }
+    ],
+    "median_ms": {
+     "off": {
+      "game": 27.45,
+      "render": 55.41,
+      "rhi": 11.02,
+      "gpu": 53.23,
+      "frame": 56.32
+     },
+     "medium": {
+      "game": 35.34,
+      "render": 74.07,
+      "rhi": 13.07,
+      "gpu": 71.47,
+      "frame": 73.59
+     }
+    },
+    "medium_minus_off_ms": {
+     "game": 7.89,
+     "render": 18.66,
+     "rhi": 2.05,
+     "gpu": 18.24,
+     "frame": 17.27
+    },
+    "gpu_read": true,
+    "note": "recorded only in the editor; the 3 ms GPU bar is judged in the package (perf_mistward.ps1, -RDCrowd=0..2) in PR 12"
+   },
+   "city": "Graymourne",
+   "looks": 100,
+   "looks_seen_names": [
+    "C24_M02",
+    "C24_M08",
+    "C24_M10",
+    "C24_M15",
+    "C24_M16",
+    "C24_M18",
+    "C24_M19",
+    "C24_M22",
+    "C24_M27",
+    "C24_M28",
+    "C24_M29",
+    "C24_M30",
+    "C24_M31",
+    "C24_M32",
+    "C24_M33",
+    "C24_M34",
+    "C24_M35",
+    "C24_M36",
+    "P21_01",
+    "P21_05",
+    "P21_06",
+    "P21_07",
+    "P21_10",
+    "P21_25",
+    "P21_27",
+    "P21_28",
+    "P21_29",
+    "P21_30",
+    "P21_31",
+    "P21_32",
+    "P21_34",
+    "P21_38",
+    "P21_39",
+    "P21_44",
+    "P21_47",
+    "P21_49",
+    "P21_50",
+    "P21_54",
+    "P21_58"
+   ]
+  }
+ ],
+ "windows_hidden": "claude_ue5 - Unreal Editor, Message Log",
+ "square_dyn_res_found": 1,
+ "shots": [
+  "bs_c31g_crowd24_noon.png"
+ ],
+ "error": null,
+ "saves_put_back": 1,
+ "windows_shown_again": 2
+}
