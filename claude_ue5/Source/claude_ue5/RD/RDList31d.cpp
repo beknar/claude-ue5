@@ -7,7 +7,8 @@
 //                         person alike. Twice it: the ground 2.4, a person 2.7 times as bright.
 //     rd.NightExposure31  how much of the night's exposure cut is kept (1: all of it, as before; 0: none, 2^0.6 = 1.52 times the light on the
 //                         screen, and the dark pixels' noise with it: 1.3 times).
-//     rd.NightSky31       times the night's share of the sky light (Lumen's gather: the noise the user saw).
+//     rd.NightSky31       times the night's share of the sky light (Lumen's gather): what faces away from the moon has no other. Seven times shows
+//                         every wall and brings half the sparks, but the dark pixels' flicker grows 1.4 times for each grey level; four 1.2.
 //   A post process ambient cubemap (the same light from every way) was tried first, at 0.02 to 0.2, with a cube of ours and the engine's: it
 //   drew nothing that could be measured, and is not here.
 //   Where: by the night (1 less ApplyDayNight's daylight), by the town (1 inside its walls, gone rd.NightReach31 m outside them; every town
@@ -39,7 +40,7 @@ namespace
 		TEXT("rd.NightLight31: how much of the night's exposure cut (-0.6 stops) is kept in a city's streets: 1 all of it, as before; 0 none (1.52 times as bright); under 0 over the day's own exposure (-2 to 2)"));
 	TAutoConsoleVariable<float> CVarRDL31dMoon(TEXT("rd.NightMoon31"), 1.7f,
 		TEXT("rd.NightLight31: times the moon's light while she is in a city's streets (1 as before)"));
-	TAutoConsoleVariable<float> CVarRDL31dSky(TEXT("rd.NightSky31"), 2.f,
+	TAutoConsoleVariable<float> CVarRDL31dSky(TEXT("rd.NightSky31"), 3.f,
 		TEXT("rd.NightLight31: times the night's share of the sky light while she is in a city's streets (1 as before; it goes through Lumen's gather, whose noise is the sparkle)"));
 	TAutoConsoleVariable<float> CVarRDL31dReach(TEXT("rd.NightReach31"), 100.f,
 		TEXT("rd.NightLight31: how far outside a city's walls its night light has gone (m)"));
