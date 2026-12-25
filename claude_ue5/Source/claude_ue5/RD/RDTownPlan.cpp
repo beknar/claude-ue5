@@ -2915,21 +2915,30 @@ void ARDSection::TownGrass(FRandomStream& R)
 			for (int32 D = 0; D < 4 && !bByRoad; ++D) { const FIntPoint Q = T + RDTDir4[D]; bByRoad = In(Q) && Road[Idx(Q)]; }
 			const FVector C = TileWorld(T);
 			const int32 Nc = bByRoad ? R.RandRange(1, 2) : R.RandRange(2, 4);
+			const bool bPaved = CityQuay31(T);          // (a paved quay grows nothing; the draws still made, so the rest of the town's stay as they are)
 			for (int32 K = 0; K < Nc; ++K)
 			{
 				const float Sp = bByRoad ? 80.f : 135.f;
-				AddPiece(Grass[R.RandRange(0, 3)], FTransform(FRotator(0, R.FRandRange(0.f, 360.f), 0), C + FVector(R.FRandRange(-Sp, Sp), R.FRandRange(-Sp, Sp), 0.f), FVector(R.FRandRange(0.7f, 1.25f))), true);
+				const FTransform Gt(FRotator(0, R.FRandRange(0.f, 360.f), 0), C + FVector(R.FRandRange(-Sp, Sp), R.FRandRange(-Sp, Sp), 0.f), FVector(R.FRandRange(0.7f, 1.25f)));
+				const TCHAR* Gm = Grass[R.RandRange(0, 3)];
+				if (bPaved) continue;
+				AddPiece(Gm, Gt, true);
 				++TownGrassClumps;
 			}
 			const float U = R.FRand();
 			if (U < 0.16f && !bByRoad)
 			{
 				const FVector P = C + FVector(R.FRandRange(-100.f, 100.f), R.FRandRange(-100.f, 100.f), 0.f);
-				AddPiece(Bush[R.RandRange(0, 3)], FTransform(FRotator(0, R.FRandRange(0.f, 360.f), 0), P, FVector(R.FRandRange(0.6f, 1.1f))), true);
-				++TownSmallBushes;
+				const FTransform Bt(FRotator(0, R.FRandRange(0.f, 360.f), 0), P, FVector(R.FRandRange(0.6f, 1.1f)));
+				const TCHAR* Bm = Bush[R.RandRange(0, 3)];
+				if (!bPaved) { AddPiece(Bm, Bt, true); ++TownSmallBushes; }
 			}
 			else if (U < 0.24f)
-				AddPiece(Flower[R.RandRange(0, 1)], FTransform(FRotator(0, R.FRandRange(0.f, 360.f), 0), C + FVector(R.FRandRange(-120.f, 120.f), R.FRandRange(-120.f, 120.f), 0.f), FVector(R.FRandRange(0.7f, 1.1f))), true);
+			{
+				const FTransform Ft(FRotator(0, R.FRandRange(0.f, 360.f), 0), C + FVector(R.FRandRange(-120.f, 120.f), R.FRandRange(-120.f, 120.f), 0.f), FVector(R.FRandRange(0.7f, 1.1f)));
+				const TCHAR* Fm = Flower[R.RandRange(0, 1)];
+				if (!bPaved) AddPiece(Fm, Ft, true);
+			}
 		}
 	(void)M;
 	UE_LOG(LogRDTown, Log, TEXT("RDTOWN grass: %d clumps, %d small bushes"), TownGrassClumps, TownSmallBushes);
@@ -3050,6 +3059,14 @@ void ARDSection::TownGround()
 		else Cob.Add(Bx);
 	}
 	Cob.Add(FBox2D(FVector2D(TownSquare.Min.X * M, TownSquare.Min.Y * M), FVector2D(TownSquare.Max.X * M, TownSquare.Max.Y * M)));
+	// (the quays paved (the list of 2026-12-24, PR 11): the town's ground round its harbour, a row of tiles a rectangle, each 60 cm over the next's so no seam shows)
+	for (int32 X = 0; Gr31 && Gr31->Quay > 0 && X < N; ++X)
+		for (int32 Y = 0; Y < N; ++Y)
+		{
+			if (!CityQuay31(FIntPoint(X, Y))) continue;
+			const int32 Y0 = Y; while (Y + 1 < N && CityQuay31(FIntPoint(X, Y + 1))) ++Y;
+			Cob.Add(FBox2D(FVector2D(X * M - 60.f, Y0 * M - 60.f), FVector2D((X + 1) * M + 60.f, (Y + 1) * M + 60.f)));
+		}
 	// (the doors' aprons: the tile out of each door and the one past it)
 	TArray<FVector2D> Aprons;
 	for (const FTownBld& B : TownBlds)

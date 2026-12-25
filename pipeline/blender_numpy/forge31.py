@@ -779,7 +779,7 @@ def city():
     def light(at, cd, radius, color=FURNACE): return part(at=at, cd=cd, radius=radius, color=color)
     def smoke(at, scale=1.0): return part("Plume", at, scale=scale)
     def one(id_, pieces, where, count, size, apart, parts): return {"id": id_, "pieces": ["Forge31." + p for p in pieces], "where": where, "count": count, "size": size, "apart": apart, "collision": True, "parts": parts}
-    D = {"plan": 2, "prefix": "Forge31", "kit": "forge31", "dir": "kits/forge", "pieces": P,
+    D = {"plan": 2, "prefix": "Forge31", "kit": "forge31", "dir": "kits/forge", "ground": {"texture": "cobble_soot", "tile": 200, "wide": True}, "pieces": P,
          "facings": [{"kinds": works, "names": ["Forge31F", "Forge31G"]}, {"kinds": homes, "names": ["Forge31H"]}],
          "dress": [
              dress(works, ["BoilerDome"], "eave", 0.5, z=20, fit_width=1000, fit_share=0.58, collision=True, boarded=True),
@@ -807,7 +807,7 @@ def city():
 
     def rows(L, ind):          # (one entry a line: read and changed by hand)
         pad = "\n" + " " * ind; return "[" + ",".join(pad + ("{" + ", ".join(J(a) + ": " + (rows(b, ind + 2) if a == "parts" else J(b)) for a, b in x.items()) + "}") for x in L) + "]"
-    text = "{\n " + ",\n ".join([J(a) + ": " + J(D[a]) for a in ("plan", "prefix", "kit", "dir")]) + ",\n \"pieces\": {\n  " + ",\n  ".join(J(a) + ": " + J(b) for a, b in P.items()) + "},\n " + ",\n ".join(J(a) + ": " + rows(D[a], 2) for a in ("facings", "dress", "sets")) + "\n}\n"; json.loads(text)
+    text = "{\n " + ",\n ".join([J(a) + ": " + J(D[a]) for a in ("plan", "prefix", "kit", "dir", "ground")]) + ",\n \"pieces\": {\n  " + ",\n  ".join(J(a) + ": " + J(b) for a, b in P.items()) + "},\n " + ",\n ".join(J(a) + ": " + rows(D[a], 2) for a in ("facings", "dress", "sets")) + "\n}\n"; json.loads(text)
     with open(path, "w", encoding="utf-8", newline="\n") as f: f.write(text)
     print("KIT31 city", path, len(P), "pieces,", sum(s["count"] * sum(1 for p in s["parts"] if p["candelas"] > 0) for s in D["sets"]), "lights")
 

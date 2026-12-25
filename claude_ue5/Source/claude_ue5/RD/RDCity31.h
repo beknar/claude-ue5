@@ -110,6 +110,8 @@ struct FRDCityGround31
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "City31") TObjectPtr<class UMaterialInterface> Material = nullptr;
 	/** the straight streets paved their whole width (before: a strip down their middle, the rest trodden earth) */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "City31") bool bWide = false;
+	/** the town's ground paved this many tiles back from its harbour's edge, where no road is (0: none) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "City31") int32 Quay = 0;
 };
 
 /** a city's building kinds given other walls: "<Facing>.<part>" in place of the style's own piece, wherever that piece exists */

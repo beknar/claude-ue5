@@ -4,6 +4,7 @@
  "prefix": "Port31",
  "kit": "port31",
  "dir": "kits/port",
+ "ground": {"texture": "cobble_port", "tile": 120, "wide": true, "quay": 4},
  "pieces": {
   "Port31A.Wall": {"mesh": "A_Wall", "collision": true},
   "Port31A.WallWindow": {"mesh": "A_WallWindow", "collision": true},

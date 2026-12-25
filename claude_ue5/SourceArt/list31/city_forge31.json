@@ -3,6 +3,7 @@
  "prefix": "Forge31",
  "kit": "forge31",
  "dir": "kits/forge",
+ "ground": {"texture": "cobble_soot", "tile": 200, "wide": true},
  "pieces": {
   "Forge31F.Wall": {"mesh": "F_Wall", "collision": true},
   "Forge31F.WallWindow": {"mesh": "F_WallWindow", "collision": true},

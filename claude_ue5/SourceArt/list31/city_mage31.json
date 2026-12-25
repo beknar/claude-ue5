@@ -4,6 +4,7 @@
  "prefix": "Arcane31",
  "kit": "mage31",
  "dir": "kits/mage",
+ "ground": {"texture": "flag_arcane", "tile": 300, "wide": true},
  "pieces": {
   "Arcane31A.Wall": {"mesh": "A_Wall", "collision": true},
   "Arcane31A.WallWindow": {"mesh": "A_WallWindow", "collision": true},

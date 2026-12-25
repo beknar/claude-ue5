@@ -244,7 +244,7 @@ def ground(J):
             l = node(m, U.MaterialExpressionLinearInterpolate, -150, {"D": 1600, "N": 1850, "ORM": 2100}[k]); a = MEL.connect_material_expressions(was, out, l, "A"); b = MEL.connect_material_expressions(T[k], pin, l, "B"); c = MEL.connect_material_expressions(vc, "G", l, "Alpha")
             assert a and b and c and MEL.connect_material_property(l, "", prop), ("not joined", prop)
         MEL.recompile_material(m); eal.save_loaded_asset(m, False); P(name, "made from", src.get_name(), MEL.get_statistics(m).num_pixel_shader_instructions, "instructions")
-    o = unreal.RDCityGround31(); o.plan = J["plan"]; o.material = unreal.load_asset(path); o.wide = bool(d.get("wide", False)); return [o]
+    o = unreal.RDCityGround31(); o.plan = J["plan"]; o.material = unreal.load_asset(path); o.wide = bool(d.get("wide", False)); o.quay = int(d.get("quay", 0)); return [o]
 
 
 def generator():

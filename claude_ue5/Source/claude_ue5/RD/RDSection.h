@@ -1724,6 +1724,8 @@ private:
 	float CitySkyGlow31 = -1.f;
 	TArray<FCitySetLaid31> CitySets31Laid; TArray<FCityLaid31> CityLaid31; TArray<FCityMover31> CityMovers31; TArray<FString> CityWhy31;
 	void PlanCity31();
+	/** a tile of the town's ground its city paves back from the harbour's edge (FRDCityGround31::Quay) */
+	bool CityQuay31(const FIntPoint& T) const;
 public:
 	/** the top of the stack the city's dress put on a building (its "Chimney", "Stack" or "StovePipe"), for the smoke of list 26 */
 	bool StackOf31(int32 BI, FVector& Top) const;
