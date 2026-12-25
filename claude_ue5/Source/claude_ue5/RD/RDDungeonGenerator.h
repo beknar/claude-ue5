@@ -3166,6 +3166,8 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List31") TArray<FRDCitySky31> CitySky31;
 	/** the paving of the town she is in (null: the town ground's own) */
 	const FRDCityGround31* CityGroundOf31() const;
+	/** the ground's material once the clutter paints its mud: the city's own paving, else list 26's */
+	UMaterialInterface* TownGroundMud31() const;
 	/** its tests: town|plan|mask|sets|dress|movers|lights, short|why, set|..., dress|..., bld|..., post|..., cont|... */
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List31") TArray<FString> GetCity31Lines() const;
 	/** set|motion|x|y|z|roll|pitch|yaw|shown (an effect: set|fx|x|y|z|running|0|0|system) */
