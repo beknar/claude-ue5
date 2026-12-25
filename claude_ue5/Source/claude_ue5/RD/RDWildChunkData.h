@@ -228,6 +228,9 @@ struct FRDWChunkData
 	/** (the list of 2026-12-17's PR 13b, RDList29x.cpp) rd.Lava29 as the job was asked (StampWildJob28, whatever the layers' switch): 0 (a job
 	 *  nobody stamped too: the probe's) the volcanoes as list 28 left them; 1 the burned land's entries laid and the green ones thinned */
 	int32 Lava29 = 0;
+	/** (the list of 2026-12-24's PR 3, RDList31b.cpp) rd.Clump31 as the job was asked (StampWildJob28, whatever the layers' switch): 0 (a job
+	 *  nobody stamped too: the probe's) the low plants laid as before; 1 the marked ones held to the drawn ground by their outline */
+	int32 Clump31 = 0;
 	/** (PR 12, RDList28j.cpp) rd.Savannah28 as the job was asked (StampWildJob28; 0 with rd.WildLayers28 0): 0 (a job nobody stamped too)
 	 *  no savannah-only entry laid and the table Layer28's; 1 the savannahs' entries laid and Rules28 rd.Savannah28's table */
 	int32 Savannah28 = 0;
@@ -293,6 +296,13 @@ inline bool RDWildLava29Thinned(const FRDWildFoliage& F, int32 Lava29, int32 Wx,
 {
 	return F.Lava29 == 2 && Lava29 != 0 && F.Lava29Keep < 1.f && FRDWildWorld::Rand01(Wx, Wy, Hs + 0x2914u) >= F.Lava29Keep;
 }
+
+/** (the list of 2026-12-24's PR 3, RDList31b.cpp) rd.Clump31 (1 by default) */
+int32 RDWildClump31Switch();
+/** (its PR 3) a marked plant (FRDWildFoliage::bClump31) at Loc (cm from the chunk's corner), turned Rq, held to the ground the chunk draws (Z: Nb x Nb
+ *  heights, one vertex of border round the chunk, StM metres apart): turned onto it when it lies along it, sunk until no edge hangs. False: it
+ *  would be buried by more than half its height, not to be laid. No draw is taken; an unmarked plant is left as it is (true) */
+bool RDWildClump31(const FRDWildFoliage& F, float Sc, const TArray<float>& Z, int32 Nb, double StM, FQuat& Rq, FVector& Loc);
 
 /** (PR 9, RDList28g.cpp) the farms' rules as a job reads them, made on the game thread from the generator's WildFarmCrops28,
  *  WildFarmParams28 and WildFarmEdge28 (977 farms) and never changed after */

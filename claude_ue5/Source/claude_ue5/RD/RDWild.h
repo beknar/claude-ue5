@@ -231,6 +231,10 @@ struct FRDWildFoliage
 	 *  once as it is asked (FRDWChunkData::Lava29) */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) int32 Lava29 = 0;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) float Lava29Keep = 1.f;
+	/** the list of 2026-12-24, PR 3 (RDList31b.cpp, 983 plants): a low plant of the volcanic biomes held to the drawn ground by its outline
+	 *  with rd.Clump31 on, and that outline: the low vertices of its mesh farthest out (cm in the mesh's frame at scale 1), read by the stage */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) bool bClump31 = false;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) TArray<FVector> Foot31;
 	/** the list of 2026-11-27 (RDList18.cpp): its mesh's box across and up (cm at scale 1), read on the game thread when the world is asked
 	 *  for (the chunks are made on workers, which read no mesh) */
 	float Radius18 = 0.f, Height18 = 0.f;

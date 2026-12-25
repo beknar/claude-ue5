@@ -1,0 +1,1983 @@
+{
+ "_doc": "983 plants (the list of 2026-12-24, PR 3; plants31.py): entries, each changed entry's materials before it ('<biome>|<index>|<mesh>'), for plants_off; graphs, what each plant's material does to its foot; feet, each mesh's outline; trees, the dead trees' copies",
+ "bob_bases": [
+  "MM_BK_Grass"
+ ],
+ "bob_meshes": {
+  "SM_Barley": "MM_BK_Grass: shifts",
+  "SM_Bearberry_01": "MM_Foliage: held",
+  "SM_Bearberry_02": "MM_Foliage: held",
+  "SM_Bearberry_03": "MM_Foliage: held",
+  "SM_Branch_big1": "M_Foliage_01: bobs",
+  "SM_Branch_big2": "M_Foliage_01: bobs",
+  "SM_Branch_medium1": "M_Foliage_01: bobs",
+  "SM_Branch_medium2": "M_Foliage_01: bobs",
+  "SM_Branches": "M_Foliage_01: bobs",
+  "SM_Bush01": "SpeedTreeMaster: shifts",
+  "SM_Bush02": "SpeedTreeMaster: shifts",
+  "SM_Bush1": "MM_BK_VegetationLeaves: bobs",
+  "SM_Bush2": "MM_BK_VegetationLeaves: bobs",
+  "SM_Bush_Pine": "M_Foliage_01: bobs",
+  "SM_Cabbage_1": "MM_BK_Grass: shifts",
+  "SM_Cabbage_2": "MM_BK_Grass: shifts",
+  "SM_Cabbage_3": "MM_BK_Grass: shifts",
+  "SM_CommonYellow": "M28B_MM_BK_Grass_3d85: bobs",
+  "SM_Cutted_Trunk_Base": "M_Foliage_01: bobs",
+  "SM_Daisy": "M28B_MM_BK_Grass_3d85: bobs",
+  "SM_Dead_Leaves_1": "M28B_M_Foliage_01_7908: bobs",
+  "SM_Deadbush_1": "MM_BK_Grass: bobs",
+  "SM_Deadbush_2": "MM_BK_Grass: bobs",
+  "SM_Deadbush_3": "MM_BK_Grass: bobs",
+  "SM_Deadbush_4": "MM_BK_Grass: bobs",
+  "SM_Deathbells_1": "MM_BK_Grass: bobs",
+  "SM_Deathbells_2": "MM_BK_Grass: bobs",
+  "SM_FALLEN_Tree_1": "M_Foliage_01: bobs",
+  "SM_FieldGrass_01a": "M28B_MM_DEKO_Foliage_Master_V1_9458: bobs",
+  "SM_FlowerMeadow1": "M28B_MM_BK_Grass_3d85: shifts",
+  "SM_FlowerMeadow3": "M28B_MM_BK_Grass_3d85: shifts",
+  "SM_Gorse1": "MM_BK_Grass: shifts",
+  "SM_Grass1": "MM_BK_Grass: shifts",
+  "SM_Grass2": "MM_BK_Grass: shifts",
+  "SM_Grass3": "MM_BK_Grass: shifts",
+  "SM_GrassMeadows2": "M28B_MM_BK_Grass_3d85: shifts",
+  "SM_Grass_Dry_Tall_01b": "M28B_MM_DEKO_Foliage_Master_V1_df7d: bobs",
+  "SM_HeatherBush_01": "M_Vegetation_01: bobs",
+  "SM_HeatherFlower_01": "M28B_M_HeatherFlower_Master_79bc: bobs",
+  "SM_Ivy_02a": "M28B_MM_Foliage_Master_V3_2908: bobs",
+  "SM_Jenny_1": "M28B_MM_BK_Grass_fae2: shifts",
+  "SM_Jenny_2": "M28B_MM_BK_Grass_fae2: shifts",
+  "SM_Lotus_1": "M28B_MM_BK_Grass_fae2: shifts",
+  "SM_Lotus_3": "M28B_MM_BK_Grass_fae2: shifts",
+  "SM_Lupin1": "M28B_MM_BK_Grass_3d85: shifts",
+  "SM_Lupin2": "M28B_MM_BK_Grass_3d85: shifts",
+  "SM_Money_1": "M28B_MM_BK_Grass_fae2: shifts",
+  "SM_Money_2": "M28B_MM_BK_Grass_fae2: shifts",
+  "SM_Patchy_Grass_01": "M28B_MM_Foliage_GroundCover_3b89: bobs",
+  "SM_Patchy_Grass_02": "M28B_MM_Foliage_GroundCover_3b89: bobs",
+  "SM_Pine_Fallen": "M_Foliage_01: bobs",
+  "SM_Pine_Fallen_1": "M_Foliage_01: bobs",
+  "SM_Plant_Beach_Grass_01a": "M28B_MM_DEKO_Foliage_Master_V1_df7d: bobs",
+  "SM_Plant_Beach_Grass_01b": "M28B_MM_DEKO_Foliage_Master_V1_df7d: bobs",
+  "SM_Tree_Bush": "M_tree_wind: bobs",
+  "SM_Water_Lielies_1": "M28B_M_Foliage_01_7908: bobs",
+  "SM_Water_Lielies_2": "M28B_M_Foliage_01_7908: bobs",
+  "SM_Weed_2": "M28B_M_Foliage_01_7908: bobs",
+  "SM_bush": "M_master_vegetation: bobs",
+  "SM_flower_01": "M28B_M_master_grass_fc85: bobs",
+  "SM_flower_02": "M28B_M_master_grass_fc85: bobs",
+  "SM_flower_03": "M28B_M_master_grass_fc85: bobs",
+  "SM_flower_04": "M28B_M_master_grass_fc85: bobs",
+  "SM_grass_clumpBig": "M28B_MM_vegeTest_0076: bobs",
+  "SM_ivy_group_02": "M_Foliage: bobs",
+  "SM_ivy_group_03": "M_Foliage: bobs",
+  "SM_ivy_group_05": "M_Foliage: bobs",
+  "SM_ivy_group_08": "M_Foliage: bobs",
+  "SM_pine_Fallen_Snow": "M_Foliage_01: bobs",
+  "SM_plant_01": "M_Foliage: bobs",
+  "SM_plant_02": "M_Foliage: bobs",
+  "SM_plant_03": "M_Foliage: bobs",
+  "SM_plant_04": "M_Foliage: bobs",
+  "SM_plant_05": "M_Foliage: bobs",
+  "SM_plant_06": "M_Foliage: bobs",
+  "SM_plant_07": "M_Foliage: bobs",
+  "SM_plant_08": "M_Foliage: bobs",
+  "SM_plant_09": "M_Foliage: bobs",
+  "SM_plant_10": "M_Foliage: bobs",
+  "SM_wood_cutted_half_1": "M_Foliage_01: bobs",
+  "SM_wood_cutted_medium_1": "M_Foliage_01: bobs",
+  "SM_wood_cutted_small_1": "M_Foliage_01: bobs",
+  "SM_wood_pile_1": "M_Foliage_01: bobs"
+ },
+ "entries": {
+  "geothermal caldera|0|/Game/VolcanoLand/Meshes/Rocks/SM_LavaRock07": [],
+  "geothermal caldera|1|/Game/SnowTown/Meshes/SM_DeadWeed01": [
+   "/Game/RandomDungeon/Wild/Blend28/MI28B_M_Shrubs02_h195_8f77.MI28B_M_Shrubs02_h195_8f77"
+  ],
+  "geothermal caldera|2|/Game/Hive_Sherwood/Meshes/SM_Grass_3": [
+   "/Game/RandomDungeon/Wild/Blend28/MI28B_MI_Clasters_Grass_varient_W28g_c744_h25_db41.MI28B_MI_Clasters_Grass_varient_W28g_c744_h25_db41"
+  ],
+  "geothermal caldera|3|/Game/PureNature_Volcano/Models/Trees/Burntree/SM_Burntree5": [],
+  "geothermal caldera|4|/Game/PureNature_Volcano/Models/Plants/SM_Deadbush_4": [],
+  "geothermal caldera|5|/Game/PureNature_Volcano/Models/Plants/SM_Grass3": [],
+  "geothermal caldera|6|/Game/PureNature_Volcano/Models/Plants/SM_Deathbells_2": [],
+  "volcanic tundra|0|/Game/VolcanoLand/Meshes/Rocks/SM_LavaRock05": [],
+  "volcanic tundra|1|/Game/VolcanoLand/Meshes/Pebbles/SM_Pebble03": [
+   "/Game/RandomDungeon/Wild/Blend28/MI28B_MI_Pebbles_h5_cad3.MI28B_MI_Pebbles_h5_cad3"
+  ],
+  "volcanic tundra|2|/Game/SnowTown/Meshes/SM_DeadWeed02": [
+   "/Game/RandomDungeon/Wild/Blend28/MI28B_M_Shrubs02_h185_8f77.MI28B_M_Shrubs02_h185_8f77"
+  ],
+  "volcanic tundra|3|/Game/FrozenNorseEnvironment/Meshes/SM_Snow_Pile_02": [],
+  "volcanic tundra|4|/Game/Wildlands/MESH/SM_Bush_Pine": [],
+  "volcanic tundra|5|/Game/Meshes/SM_Bearberry_02": [],
+  "volcanic tundra|6|/Game/PureNature_Volcano/Models/Trees/Burntree/SM_Burntree2": [],
+  "volcanic tundra|7|/Game/PureNature_Volcano/Models/Plants/SM_Deadbush_2": [],
+  "volcanic tundra|8|/Game/PureNature_Volcano/Models/Plants/SM_Grass1": [],
+  "volcanoes|0|/Game/VolcanoLand/Meshes/Rocks/SM_LavaRock01": [],
+  "volcanoes|10|/Game/PureNature_Volcano/Models/Plants/SM_Grass2": [],
+  "volcanoes|11|/Game/PureNature_Volcano/Models/Plants/SM_Deathbells_1": [],
+  "volcanoes|12|/Game/PureNature_Volcano/Models/Plants/SM_Branches": [],
+  "volcanoes|1|/Game/VolcanoLand/Meshes/Rocks/SM_LavaRock03": [],
+  "volcanoes|2|/Game/VolcanoLand/Meshes/RockFormations/SM_RockFormation01": [],
+  "volcanoes|3|/Game/VolcanoLand/Meshes/Trees/SM_Tree02": [],
+  "volcanoes|4|/Game/VolcanoLand/Meshes/Pebbles/SM_Pebble01": [
+   "/Game/RandomDungeon/Wild/Blend28/MI28B_MI_Pebbles_h5_cad3.MI28B_MI_Pebbles_h5_cad3"
+  ],
+  "volcanoes|5|/Game/PureNature_Volcano/Models/Trees/Burntree/SM_Burntree1": [],
+  "volcanoes|6|/Game/PureNature_Volcano/Models/Trees/Burntree/SM_Burntree4": [],
+  "volcanoes|7|/Game/PureNature_Volcano/Models/Trees/Burntree/SM_Burntree7": [],
+  "volcanoes|8|/Game/PureNature_Volcano/Models/Plants/SM_Deadbush_1": [],
+  "volcanoes|9|/Game/PureNature_Volcano/Models/Plants/SM_Deadbush_3": []
+ },
+ "feet": {
+  "SM_Bearberry_02": {
+   "band_cm": 8.5,
+   "color": "0|1|1|1|1",
+   "h_cm": 56.7,
+   "mat_cm": 4.1,
+   "points": [
+    [
+     -51.3,
+     60.5,
+     4.1
+    ],
+    [
+     -89.5,
+     9.9,
+     4.1
+    ],
+    [
+     -63.9,
+     -57.2,
+     4.1
+    ],
+    [
+     -9.3,
+     -66.6,
+     4.1
+    ],
+    [
+     -3.8,
+     -44.5,
+     4.1
+    ],
+    [
+     46.6,
+     -68.9,
+     4.1
+    ],
+    [
+     58.3,
+     5.9,
+     4.1
+    ],
+    [
+     65.1,
+     51.3,
+     4.1
+    ],
+    [
+     82.8,
+     69.4,
+     4.1
+    ],
+    [
+     0.6,
+     65.2,
+     4.1
+    ],
+    [
+     -42.2,
+     92.2,
+     4.1
+    ],
+    [
+     -58.1,
+     63.1,
+     4.1
+    ],
+    [
+     -96.9,
+     38.7,
+     4.1
+    ],
+    [
+     -38.8,
+     -5.1,
+     4.1
+    ],
+    [
+     -11.6,
+     -27.1,
+     4.1
+    ],
+    [
+     15.8,
+     -19.1,
+     4.1
+    ],
+    [
+     32.4,
+     23.7,
+     4.1
+    ],
+    [
+     -4.8,
+     41.7,
+     4.1
+    ],
+    [
+     -34.1,
+     41.3,
+     4.1
+    ]
+   ]
+  },
+  "SM_Branches": {
+   "band_cm": 2.0,
+   "color": "0|1|1|1|1",
+   "h_cm": 13.0,
+   "mat_cm": 3.4,
+   "points": [
+    [
+     -39.3,
+     5.6,
+     3.4
+    ],
+    [
+     14.4,
+     -45.5,
+     3.4
+    ],
+    [
+     71.4,
+     32.1,
+     3.4
+    ],
+    [
+     13.2,
+     3.7,
+     3.4
+    ],
+    [
+     -39.3,
+     5.6,
+     3.4
+    ]
+   ]
+  },
+  "SM_Burntree1": {
+   "band_cm": 17.0,
+   "color": "1|0.000|0.945|1.000|0.996",
+   "h_cm": 545.0,
+   "mat_cm": 0.0,
+   "points": [
+    [
+     3.3,
+     74.3,
+     -112.2
+    ],
+    [
+     -135.5,
+     4.3,
+     -99.3
+    ],
+    [
+     3.3,
+     74.3,
+     -112.2
+    ],
+    [
+     -8.2,
+     66.1,
+     -99.5
+    ]
+   ]
+  },
+  "SM_Burntree2": {
+   "band_cm": 31.2,
+   "color": "1|0.000|0.945|1.000|0.989",
+   "h_cm": 749.0,
+   "mat_cm": 0.0,
+   "points": [
+    [
+     -86.1,
+     2.5,
+     -172.2
+    ],
+    [
+     -100.0,
+     -101.0,
+     -153.3
+    ],
+    [
+     -56.3,
+     -124.8,
+     -170.7
+    ],
+    [
+     80.7,
+     -153.9,
+     -154.1
+    ],
+    [
+     140.0,
+     -79.0,
+     -145.6
+    ],
+    [
+     -87.0,
+     2.6,
+     -171.8
+    ],
+    [
+     -100.0,
+     -101.0,
+     -153.4
+    ],
+    [
+     79.9,
+     -153.4,
+     -154.1
+    ],
+    [
+     -77.1,
+     -3.3,
+     -151.3
+    ]
+   ]
+  },
+  "SM_Burntree4": {
+   "band_cm": 26.2,
+   "color": "1|0.000|0.947|1.000|0.963",
+   "h_cm": 733.2,
+   "mat_cm": 0.0,
+   "points": [
+    [
+     -30.7,
+     136.6,
+     -148.8
+    ],
+    [
+     -69.5,
+     13.8,
+     -130.7
+    ],
+    [
+     -110.5,
+     -36.8,
+     -127.8
+    ],
+    [
+     112.9,
+     -103.1,
+     -147.9
+    ],
+    [
+     95.2,
+     37.0,
+     -142.8
+    ],
+    [
+     -30.7,
+     136.6,
+     -148.8
+    ],
+    [
+     -173.4,
+     39.6,
+     -123.0
+    ],
+    [
+     -69.4,
+     13.8,
+     -130.7
+    ],
+    [
+     102.4,
+     -98.4,
+     -133.7
+    ],
+    [
+     90.6,
+     37.3,
+     -123.1
+    ]
+   ]
+  },
+  "SM_Burntree5": {
+   "band_cm": 35.1,
+   "color": "1|0.000|0.947|1.000|0.936",
+   "h_cm": 982.3,
+   "mat_cm": 0.0,
+   "points": [
+    [
+     113.5,
+     98.6,
+     -165.4
+    ],
+    [
+     17.2,
+     -153.3,
+     -142.4
+    ],
+    [
+     58.6,
+     -82.3,
+     -154.8
+    ],
+    [
+     113.5,
+     98.6,
+     -165.4
+    ],
+    [
+     7.8,
+     80.4,
+     -146.6
+    ],
+    [
+     -141.8,
+     63.9,
+     -135.2
+    ],
+    [
+     50.2,
+     -72.6,
+     -141.3
+    ],
+    [
+     7.1,
+     67.7,
+     -132.7
+    ],
+    [
+     -141.7,
+     63.8,
+     -135.4
+    ]
+   ]
+  },
+  "SM_Burntree7": {
+   "band_cm": 31.4,
+   "color": "1|0.000|0.945|1.000|0.956",
+   "h_cm": 1130.7,
+   "mat_cm": 0.0,
+   "points": [
+    [
+     164.1,
+     -45.3,
+     -206.1
+    ],
+    [
+     -138.7,
+     -185.1,
+     -199.8
+    ],
+    [
+     35.9,
+     -182.1,
+     -181.6
+    ],
+    [
+     164.1,
+     -45.3,
+     -206.1
+    ],
+    [
+     176.3,
+     -18.1,
+     -181.3
+    ],
+    [
+     116.6,
+     133.5,
+     -189.8
+    ],
+    [
+     176.0,
+     -18.2,
+     -181.4
+    ]
+   ]
+  },
+  "SM_Bush_Pine": {
+   "band_cm": 23.3,
+   "color": "0|1|1|1|1",
+   "h_cm": 155.1,
+   "mat_cm": 0.0,
+   "points": [
+    [
+     -4.4,
+     -2.2,
+     -1.5
+    ],
+    [
+     -25.5,
+     -7.7,
+     15.1
+    ],
+    [
+     -17.1,
+     -8.4,
+     7.6
+    ],
+    [
+     -6.4,
+     -18.5,
+     21.2
+    ],
+    [
+     -1.2,
+     -18.4,
+     21.5
+    ],
+    [
+     -3.5,
+     -6.3,
+     19.9
+    ],
+    [
+     3.5,
+     -3.4,
+     15.2
+    ],
+    [
+     13.2,
+     8.5,
+     21.7
+    ],
+    [
+     7.5,
+     11.2,
+     21.3
+    ],
+    [
+     -2.8,
+     14.3,
+     18.6
+    ],
+    [
+     -7.0,
+     0.6,
+     18.4
+    ],
+    [
+     -17.8,
+     7.5,
+     21.7
+    ],
+    [
+     -15.8,
+     3.1,
+     18.8
+    ],
+    [
+     -15.0,
+     -6.8,
+     4.6
+    ],
+    [
+     -8.4,
+     -9.9,
+     12.6
+    ],
+    [
+     -4.7,
+     -3.3,
+     16.1
+    ],
+    [
+     3.9,
+     2.8,
+     15.7
+    ],
+    [
+     -2.9,
+     5.4,
+     21.2
+    ],
+    [
+     -10.2,
+     4.2,
+     21.6
+    ]
+   ]
+  },
+  "SM_DeadWeed01": {
+   "band_cm": 29.4,
+   "color": "1|0.091|0.655|0.000|1.000",
+   "h_cm": 195.8,
+   "mat_cm": 0.0,
+   "points": [
+    [
+     3.0,
+     8.8,
+     -3.0
+    ],
+    [
+     -22.4,
+     10.2,
+     17.3
+    ],
+    [
+     -12.3,
+     11.8,
+     10.1
+    ],
+    [
+     -11.8,
+     12.2,
+     11.1
+    ],
+    [
+     8.5,
+     -2.5,
+     23.2
+    ],
+    [
+     9.8,
+     11.4,
+     18.7
+    ],
+    [
+     -3.3,
+     29.2,
+     26.1
+    ],
+    [
+     -33.5,
+     37.5,
+     12.4
+    ],
+    [
+     0.5,
+     8.7,
+     -2.6
+    ],
+    [
+     -21.6,
+     26.2,
+     16.6
+    ]
+   ]
+  },
+  "SM_DeadWeed02": {
+   "band_cm": 28.8,
+   "color": "1|0.310|0.432|0.000|1.000",
+   "h_cm": 192.0,
+   "mat_cm": 0.0,
+   "points": [
+    [
+     -180.7,
+     -50.1,
+     -5.9
+    ],
+    [
+     -199.6,
+     -83.8,
+     5.3
+    ],
+    [
+     -98.7,
+     -116.6,
+     12.5
+    ],
+    [
+     -91.0,
+     -134.0,
+     22.7
+    ],
+    [
+     21.1,
+     -77.9,
+     13.9
+    ],
+    [
+     65.3,
+     -37.7,
+     8.5
+    ],
+    [
+     113.0,
+     34.5,
+     15.4
+    ],
+    [
+     118.6,
+     68.2,
+     5.7
+    ],
+    [
+     -26.2,
+     55.1,
+     13.7
+    ],
+    [
+     -47.3,
+     54.7,
+     8.4
+    ],
+    [
+     -106.2,
+     42.0,
+     20.4
+    ],
+    [
+     -139.6,
+     -30.3,
+     13.9
+    ],
+    [
+     -142.4,
+     -41.6,
+     5.2
+    ],
+    [
+     1.8,
+     -64.5,
+     21.8
+    ],
+    [
+     40.4,
+     -29.2,
+     21.6
+    ],
+    [
+     -33.7,
+     33.8,
+     15.7
+    ],
+    [
+     -98.9,
+     38.0,
+     9.2
+    ]
+   ]
+  },
+  "SM_Deadbush_1": {
+   "band_cm": 9.9,
+   "color": "0|1|1|1|1",
+   "h_cm": 66.1,
+   "mat_cm": 0.0,
+   "points": [
+    [
+     1.7,
+     -0.8,
+     -4.2
+    ],
+    [
+     8.1,
+     -3.8,
+     2.1
+    ],
+    [
+     3.3,
+     -1.0,
+     -2.0
+    ],
+    [
+     1.7,
+     -0.8,
+     -4.2
+    ],
+    [
+     -2.3,
+     -0.4,
+     -1.3
+    ]
+   ]
+  },
+  "SM_Deadbush_2": {
+   "band_cm": 10.6,
+   "color": "0|1|1|1|1",
+   "h_cm": 70.8,
+   "mat_cm": 0.0,
+   "points": [
+    [
+     -0.2,
+     1.8,
+     -4.4
+    ],
+    [
+     -3.6,
+     -0.3,
+     -1.2
+    ],
+    [
+     -1.0,
+     -9.1,
+     4.9
+    ],
+    [
+     9.0,
+     -5.5,
+     5.7
+    ],
+    [
+     29.7,
+     14.3,
+     4.8
+    ],
+    [
+     12.6,
+     7.8,
+     1.4
+    ],
+    [
+     0.8,
+     -0.6,
+     -2.0
+    ]
+   ]
+  },
+  "SM_Deadbush_3": {
+   "band_cm": 12.5,
+   "color": "0|1|1|1|1",
+   "h_cm": 83.6,
+   "mat_cm": 0.0,
+   "points": [
+    [
+     3.2,
+     -2.5,
+     -5.7
+    ],
+    [
+     -1.9,
+     -2.3,
+     -5.5
+    ],
+    [
+     3.2,
+     -2.5,
+     -5.7
+    ],
+    [
+     11.5,
+     0.7,
+     6.4
+    ],
+    [
+     3.6,
+     2.8,
+     -4.4
+    ],
+    [
+     -0.6,
+     -0.4,
+     -5.6
+    ]
+   ]
+  },
+  "SM_Deadbush_4": {
+   "band_cm": 17.5,
+   "color": "0|1|1|1|1",
+   "h_cm": 116.5,
+   "mat_cm": 0.0,
+   "points": [
+    [
+     1.9,
+     1.7,
+     -8.5
+    ],
+    [
+     -45.3,
+     -37.8,
+     3.8
+    ],
+    [
+     -42.0,
+     -51.8,
+     -5.8
+    ],
+    [
+     -10.4,
+     -11.0,
+     1.7
+    ],
+    [
+     5.3,
+     3.6,
+     -3.4
+    ],
+    [
+     0.9,
+     8.8,
+     -1.9
+    ],
+    [
+     9.8,
+     23.0,
+     8.3
+    ],
+    [
+     -10.5,
+     60.3,
+     8.8
+    ],
+    [
+     -22.5,
+     -13.9,
+     8.2
+    ],
+    [
+     -4.6,
+     7.8,
+     -1.2
+    ]
+   ]
+  },
+  "SM_Deathbells_1": {
+   "band_cm": 6.6,
+   "color": "0|1|1|1|1",
+   "h_cm": 43.9,
+   "mat_cm": 0.0,
+   "points": [
+    [
+     -10.1,
+     6.9,
+     -2.6
+    ],
+    [
+     1.2,
+     -0.8,
+     -2.2
+    ],
+    [
+     5.2,
+     -1.6,
+     -2.6
+    ],
+    [
+     2.8,
+     4.4,
+     -0.5
+    ],
+    [
+     1.2,
+     4.8,
+     -0.2
+    ],
+    [
+     -10.1,
+     6.9,
+     -2.6
+    ]
+   ]
+  },
+  "SM_Deathbells_2": {
+   "band_cm": 6.9,
+   "color": "0|1|1|1|1",
+   "h_cm": 45.8,
+   "mat_cm": 0.0,
+   "points": [
+    [
+     11.0,
+     -7.6,
+     -2.6
+    ],
+    [
+     -1.2,
+     -0.5,
+     -1.5
+    ],
+    [
+     -5.6,
+     -9.1,
+     -0.7
+    ],
+    [
+     0.2,
+     -9.4,
+     4.2
+    ],
+    [
+     11.0,
+     -7.6,
+     -2.6
+    ],
+    [
+     9.1,
+     9.2,
+     -0.4
+    ],
+    [
+     2.1,
+     9.3,
+     3.8
+    ],
+    [
+     1.7,
+     0.8,
+     -2.4
+    ],
+    [
+     -7.2,
+     7.5,
+     -2.2
+    ],
+    [
+     3.5,
+     5.6,
+     -2.2
+    ]
+   ]
+  },
+  "SM_Grass1": {
+   "band_cm": 5.1,
+   "color": "1|0.000|0.000|0.000|1.000",
+   "h_cm": 34.0,
+   "mat_cm": 4.9,
+   "points": [
+    [
+     50.5,
+     -49.9,
+     4.9
+    ],
+    [
+     -66.7,
+     -9.6,
+     4.9
+    ],
+    [
+     -56.8,
+     -42.8,
+     4.9
+    ],
+    [
+     -0.9,
+     -70.1,
+     4.9
+    ],
+    [
+     19.3,
+     -64.3,
+     4.9
+    ],
+    [
+     50.5,
+     -49.9,
+     4.9
+    ],
+    [
+     71.4,
+     6.6,
+     4.9
+    ],
+    [
+     43.8,
+     47.3,
+     4.9
+    ],
+    [
+     -9.7,
+     66.4,
+     4.9
+    ],
+    [
+     -53.4,
+     45.5,
+     4.9
+    ],
+    [
+     -64.1,
+     25.4,
+     4.9
+    ],
+    [
+     -16.4,
+     -65.1,
+     4.9
+    ]
+   ]
+  },
+  "SM_Grass2": {
+   "band_cm": 6.2,
+   "color": "1|0.000|0.000|0.000|1.000",
+   "h_cm": 41.3,
+   "mat_cm": 8.2,
+   "points": [
+    [
+     -14.8,
+     97.8,
+     8.2
+    ],
+    [
+     -125.4,
+     -17.3,
+     8.2
+    ],
+    [
+     -58.4,
+     -43.1,
+     8.2
+    ],
+    [
+     -48.1,
+     -48.6,
+     8.2
+    ],
+    [
+     -19.6,
+     -46.2,
+     8.2
+    ],
+    [
+     81.2,
+     -79.8,
+     8.2
+    ],
+    [
+     73.6,
+     -12.4,
+     8.2
+    ],
+    [
+     25.4,
+     62.4,
+     8.2
+    ],
+    [
+     -14.8,
+     97.8,
+     8.2
+    ],
+    [
+     -56.2,
+     95.2,
+     8.2
+    ],
+    [
+     -105.2,
+     11.6,
+     8.2
+    ],
+    [
+     -43.0,
+     -40.5,
+     8.2
+    ]
+   ]
+  },
+  "SM_Grass3": {
+   "band_cm": 16.8,
+   "color": "1|0.000|0.000|0.000|1.000",
+   "h_cm": 112.3,
+   "mat_cm": 17.7,
+   "points": [
+    [
+     93.0,
+     128.4,
+     17.7
+    ],
+    [
+     -154.0,
+     -4.8,
+     17.7
+    ],
+    [
+     -92.9,
+     -112.5,
+     17.7
+    ],
+    [
+     -46.1,
+     -144.2,
+     17.7
+    ],
+    [
+     7.1,
+     -149.6,
+     17.7
+    ],
+    [
+     78.6,
+     -112.3,
+     17.7
+    ],
+    [
+     126.4,
+     -76.7,
+     17.7
+    ],
+    [
+     120.5,
+     76.3,
+     17.7
+    ],
+    [
+     93.0,
+     128.4,
+     17.7
+    ],
+    [
+     25.3,
+     88.7,
+     17.7
+    ],
+    [
+     -37.6,
+     153.1,
+     17.7
+    ],
+    [
+     -73.0,
+     60.0,
+     17.7
+    ],
+    [
+     -134.2,
+     71.7,
+     17.7
+    ],
+    [
+     -48.6,
+     -2.0,
+     17.7
+    ],
+    [
+     -28.6,
+     -41.9,
+     17.7
+    ],
+    [
+     46.3,
+     -48.4,
+     17.7
+    ],
+    [
+     60.4,
+     6.4,
+     17.7
+    ],
+    [
+     -40.1,
+     20.2,
+     17.7
+    ]
+   ]
+  },
+  "SM_Grass_3": {
+   "band_cm": 4.1,
+   "color": "0|1|1|1|1",
+   "h_cm": 27.0,
+   "mat_cm": 3.5,
+   "points": [
+    [
+     19.5,
+     -38.3,
+     3.5
+    ],
+    [
+     -64.4,
+     -1.3,
+     3.5
+    ],
+    [
+     -46.2,
+     -37.1,
+     3.5
+    ],
+    [
+     -12.5,
+     -37.8,
+     3.5
+    ],
+    [
+     19.5,
+     -38.3,
+     3.5
+    ],
+    [
+     42.1,
+     -18.8,
+     3.5
+    ],
+    [
+     61.4,
+     3.0,
+     3.5
+    ],
+    [
+     46.9,
+     33.5,
+     3.5
+    ],
+    [
+     31.1,
+     65.3,
+     3.5
+    ],
+    [
+     9.4,
+     73.4,
+     3.5
+    ],
+    [
+     -40.7,
+     80.2,
+     3.5
+    ],
+    [
+     -52.6,
+     51.4,
+     3.5
+    ],
+    [
+     -79.8,
+     26.9,
+     3.5
+    ],
+    [
+     -28.4,
+     -14.2,
+     3.5
+    ],
+    [
+     18.8,
+     -15.8,
+     3.5
+    ],
+    [
+     7.1,
+     49.3,
+     3.5
+    ],
+    [
+     -22.1,
+     36.3,
+     3.5
+    ]
+   ]
+  },
+  "SM_Pebble01": {
+   "band_cm": 2.0,
+   "color": "0|1|1|1|1",
+   "h_cm": 7.8,
+   "mat_cm": 0.0,
+   "points": [
+    [
+     1.3,
+     1.5,
+     -3.4
+    ],
+    [
+     -3.3,
+     -2.1,
+     -1.6
+    ],
+    [
+     -2.4,
+     -3.9,
+     -1.5
+    ],
+    [
+     -1.7,
+     -4.4,
+     -1.5
+    ],
+    [
+     0.4,
+     -4.4,
+     -1.4
+    ],
+    [
+     2.2,
+     -3.1,
+     -1.5
+    ],
+    [
+     2.3,
+     -0.6,
+     -1.4
+    ],
+    [
+     3.6,
+     1.6,
+     -1.5
+    ],
+    [
+     2.3,
+     3.6,
+     -1.8
+    ],
+    [
+     1.1,
+     4.2,
+     -1.7
+    ],
+    [
+     -0.0,
+     4.2,
+     -1.5
+    ],
+    [
+     -1.6,
+     1.5,
+     -1.5
+    ],
+    [
+     -2.4,
+     -0.0,
+     -1.5
+    ],
+    [
+     -1.7,
+     -0.9,
+     -2.6
+    ],
+    [
+     -0.0,
+     -2.4,
+     -3.2
+    ],
+    [
+     1.6,
+     -1.2,
+     -1.9
+    ],
+    [
+     1.8,
+     0.8,
+     -3.0
+    ],
+    [
+     0.9,
+     2.0,
+     -3.2
+    ],
+    [
+     -0.6,
+     1.0,
+     -2.0
+    ]
+   ]
+  },
+  "SM_Pebble03": {
+   "band_cm": 2.0,
+   "color": "0|1|1|1|1",
+   "h_cm": 5.8,
+   "mat_cm": 0.0,
+   "points": [
+    [
+     0.6,
+     -0.1,
+     -3.2
+    ],
+    [
+     -2.1,
+     -0.2,
+     -1.2
+    ],
+    [
+     -1.8,
+     -3.7,
+     -1.2
+    ],
+    [
+     -1.6,
+     -3.7,
+     -1.3
+    ],
+    [
+     0.5,
+     -3.8,
+     -1.2
+    ],
+    [
+     1.7,
+     -2.1,
+     -1.2
+    ],
+    [
+     2.6,
+     -0.8,
+     -1.4
+    ],
+    [
+     2.7,
+     1.1,
+     -1.3
+    ],
+    [
+     2.7,
+     2.3,
+     -1.3
+    ],
+    [
+     0.6,
+     3.9,
+     -1.2
+    ],
+    [
+     0.3,
+     3.9,
+     -1.3
+    ],
+    [
+     -1.2,
+     2.3,
+     -1.3
+    ],
+    [
+     -2.1,
+     0.7,
+     -1.2
+    ],
+    [
+     -0.9,
+     -0.6,
+     -1.9
+    ],
+    [
+     -0.5,
+     -2.0,
+     -1.9
+    ],
+    [
+     1.3,
+     -0.9,
+     -2.8
+    ],
+    [
+     1.6,
+     0.1,
+     -2.9
+    ],
+    [
+     0.4,
+     2.0,
+     -2.6
+    ],
+    [
+     -0.6,
+     0.9,
+     -2.1
+    ]
+   ]
+  },
+  "SM_Tree02": {
+   "band_cm": 41.9,
+   "color": "0|1|1|1|1",
+   "h_cm": 1508.8,
+   "mat_cm": 0.0,
+   "points": [
+    [
+     35.0,
+     -27.7,
+     -0.1
+    ],
+    [
+     -44.0,
+     -29.7,
+     24.7
+    ],
+    [
+     -38.0,
+     -33.1,
+     41.2
+    ],
+    [
+     -2.6,
+     -44.5,
+     24.7
+    ],
+    [
+     29.7,
+     -55.0,
+     24.8
+    ],
+    [
+     30.3,
+     -53.1,
+     8.2
+    ],
+    [
+     32.7,
+     -20.4,
+     32.9
+    ],
+    [
+     50.9,
+     20.1,
+     32.7
+    ],
+    [
+     46.2,
+     34.4,
+     40.8
+    ],
+    [
+     30.9,
+     44.0,
+     8.2
+    ],
+    [
+     2.4,
+     40.0,
+     -0.0
+    ],
+    [
+     -39.9,
+     28.6,
+     32.6
+    ],
+    [
+     -42.8,
+     16.5,
+     40.9
+    ],
+    [
+     -36.4,
+     -8.4,
+     0.0
+    ],
+    [
+     -9.7,
+     -33.5,
+     8.2
+    ],
+    [
+     34.0,
+     -28.6,
+     16.3
+    ],
+    [
+     36.1,
+     -5.7,
+     41.0
+    ],
+    [
+     3.9,
+     38.6,
+     16.3
+    ],
+    [
+     -19.2,
+     30.8,
+     40.8
+    ]
+   ]
+  }
+ },
+ "graphs": {
+  "SM_Bearberry_02|/Game/Materials/MI_Bearberry_Atlas": {
+   "base": "MM_Foliage",
+   "foot_color": "0|1|1|1|1",
+   "kind": "bush",
+   "notes": [],
+   "terms": [
+    "hold+tex+time+vc:G+vc:R"
+   ],
+   "verdict": "held"
+  },
+  "SM_Bearberry_02|/Game/Materials/MI_Ivy_Atlas_Bearbery": {
+   "base": "MM_Foliage",
+   "foot_color": "0|1|1|1|1",
+   "kind": "bush",
+   "notes": [],
+   "terms": [
+    "hold+tex+time+vc:G+vc:R"
+   ],
+   "verdict": "held"
+  },
+  "SM_Branches|/Game/PureNature_Volcano/Materials/Plants/MI_Branches": {
+   "base": "MM_BK_Grass",
+   "foot_color": "0|1|1|1|1",
+   "kind": "log",
+   "notes": [],
+   "terms": [
+    "rvt",
+    "rvt+vc:R",
+    "time+vc:R"
+   ],
+   "verdict": "bobs"
+  },
+  "SM_Burntree1|/Engine/EngineMaterials/WorldGridMaterial": {
+   "base": "WorldGridMaterial",
+   "foot_color": "1|0.000|0.945|1.000|0.996",
+   "kind": "tree",
+   "notes": [],
+   "terms": [],
+   "verdict": "still"
+  },
+  "SM_Burntree1|/Game/PureNature_Volcano/Materials/Trees/MI_Burntree_Trunk": {
+   "base": "MM_BK_VegetationTrunk",
+   "foot_color": "1|0.000|0.945|1.000|0.996",
+   "kind": "tree",
+   "notes": [],
+   "terms": [
+    "time+vc~B+wp"
+   ],
+   "verdict": "held"
+  },
+  "SM_Burntree2|/Game/PureNature_Volcano/Materials/Trees/MI_Burntree_Trunk": {
+   "base": "MM_BK_VegetationTrunk",
+   "foot_color": "1|0.000|0.945|1.000|0.989",
+   "kind": "tree",
+   "notes": [],
+   "terms": [
+    "time+vc~B+wp"
+   ],
+   "verdict": "held"
+  },
+  "SM_Burntree4|/Engine/EngineMaterials/WorldGridMaterial": {
+   "base": "WorldGridMaterial",
+   "foot_color": "1|0.000|0.947|1.000|0.963",
+   "kind": "tree",
+   "notes": [],
+   "terms": [],
+   "verdict": "still"
+  },
+  "SM_Burntree4|/Game/PureNature_Volcano/Materials/Trees/MI_Burntree_Trunk": {
+   "base": "MM_BK_VegetationTrunk",
+   "foot_color": "1|0.000|0.947|1.000|0.963",
+   "kind": "tree",
+   "notes": [],
+   "terms": [
+    "time+vc~B+wp"
+   ],
+   "verdict": "held"
+  },
+  "SM_Burntree5|/Engine/EngineMaterials/WorldGridMaterial": {
+   "base": "WorldGridMaterial",
+   "foot_color": "1|0.000|0.947|1.000|0.936",
+   "kind": "tree",
+   "notes": [],
+   "terms": [],
+   "verdict": "still"
+  },
+  "SM_Burntree5|/Game/PureNature_Volcano/Materials/Trees/MI_Burntree_Trunk": {
+   "base": "MM_BK_VegetationTrunk",
+   "foot_color": "1|0.000|0.947|1.000|0.936",
+   "kind": "tree",
+   "notes": [],
+   "terms": [
+    "time+vc~B+wp"
+   ],
+   "verdict": "held"
+  },
+  "SM_Burntree7|/Engine/EngineMaterials/WorldGridMaterial": {
+   "base": "WorldGridMaterial",
+   "foot_color": "1|0.000|0.945|1.000|0.956",
+   "kind": "tree",
+   "notes": [],
+   "terms": [],
+   "verdict": "still"
+  },
+  "SM_Burntree7|/Game/PureNature_Volcano/Materials/Trees/MI_Burntree_Trunk": {
+   "base": "MM_BK_VegetationTrunk",
+   "foot_color": "1|0.000|0.945|1.000|0.956",
+   "kind": "tree",
+   "notes": [],
+   "terms": [
+    "time+vc~B+wp"
+   ],
+   "verdict": "held"
+  },
+  "SM_Bush_Pine|/Game/Wildlands/MATERIALS/MI_BARK": {
+   "base": "M_Foliage_01",
+   "foot_color": "0|1|1|1|1",
+   "kind": "bush",
+   "notes": [],
+   "terms": [
+    "tex+time+vc:B+wp",
+    "tex+time+vc:B",
+    "time+vc:R+wp"
+   ],
+   "verdict": "bobs"
+  },
+  "SM_Bush_Pine|/Game/Wildlands/MATERIALS/MI_bush": {
+   "base": "M_Foliage_01",
+   "foot_color": "0|1|1|1|1",
+   "kind": "bush",
+   "notes": [],
+   "terms": [
+    "tex+time+vc:B+wp",
+    "tex+time+vc:B",
+    "time+vc:R+wp"
+   ],
+   "verdict": "bobs"
+  },
+  "SM_DeadWeed01|/Game/RandomDungeon/Wild/Blend28/MI28B_M_Shrubs02_h195_8f77": {
+   "base": "M28B_M_Shrubs02_8f77",
+   "foot_color": "1|0.091|0.655|0.000|1.000",
+   "kind": "grass",
+   "notes": [],
+   "terms": [],
+   "verdict": "still"
+  },
+  "SM_DeadWeed02|/Game/RandomDungeon/Wild/Blend28/MI28B_M_Shrubs02_h185_8f77": {
+   "base": "M28B_M_Shrubs02_8f77",
+   "foot_color": "1|0.310|0.432|0.000|1.000",
+   "kind": "grass",
+   "notes": [],
+   "terms": [],
+   "verdict": "still"
+  },
+  "SM_Deadbush_1|/Game/PureNature_Volcano/Materials/Plants/MI_Deadbush": {
+   "base": "MM_BK_Grass",
+   "foot_color": "0|1|1|1|1",
+   "kind": "bush",
+   "notes": [],
+   "terms": [
+    "rvt",
+    "rvt+vc:R",
+    "time+vc:R"
+   ],
+   "verdict": "bobs"
+  },
+  "SM_Deadbush_2|/Game/PureNature_Volcano/Materials/Plants/MI_Deadbush": {
+   "base": "MM_BK_Grass",
+   "foot_color": "0|1|1|1|1",
+   "kind": "bush",
+   "notes": [],
+   "terms": [
+    "rvt",
+    "rvt+vc:R",
+    "time+vc:R"
+   ],
+   "verdict": "bobs"
+  },
+  "SM_Deadbush_3|/Game/PureNature_Volcano/Materials/Plants/MI_Deadbush": {
+   "base": "MM_BK_Grass",
+   "foot_color": "0|1|1|1|1",
+   "kind": "bush",
+   "notes": [],
+   "terms": [
+    "rvt",
+    "rvt+vc:R",
+    "time+vc:R"
+   ],
+   "verdict": "bobs"
+  },
+  "SM_Deadbush_4|/Game/PureNature_Volcano/Materials/Plants/MI_Deadbush": {
+   "base": "MM_BK_Grass",
+   "foot_color": "0|1|1|1|1",
+   "kind": "bush",
+   "notes": [],
+   "terms": [
+    "rvt",
+    "rvt+vc:R",
+    "time+vc:R"
+   ],
+   "verdict": "bobs"
+  },
+  "SM_Deathbells_1|/Game/PureNature_Volcano/Materials/Plants/MI_Deathbells": {
+   "base": "MM_BK_Grass",
+   "foot_color": "0|1|1|1|1",
+   "kind": "flower",
+   "notes": [],
+   "terms": [
+    "rvt",
+    "rvt+vc:R",
+    "time+vc:R"
+   ],
+   "verdict": "bobs"
+  },
+  "SM_Deathbells_2|/Game/PureNature_Volcano/Materials/Plants/MI_Deathbells": {
+   "base": "MM_BK_Grass",
+   "foot_color": "0|1|1|1|1",
+   "kind": "flower",
+   "notes": [],
+   "terms": [
+    "rvt",
+    "rvt+vc:R",
+    "time+vc:R"
+   ],
+   "verdict": "bobs"
+  },
+  "SM_Grass1|/Game/PureNature_Volcano/Materials/Plants/MI_Grass": {
+   "base": "MM_BK_Grass",
+   "foot_color": "1|0.000|0.000|0.000|1.000",
+   "kind": "grass",
+   "notes": [],
+   "terms": [
+    "rvt",
+    "rvt+vc:R",
+    "time+vc:R"
+   ],
+   "verdict": "shifts"
+  },
+  "SM_Grass2|/Game/PureNature_Volcano/Materials/Plants/MI_Grass": {
+   "base": "MM_BK_Grass",
+   "foot_color": "1|0.000|0.000|0.000|1.000",
+   "kind": "grass",
+   "notes": [],
+   "terms": [
+    "rvt",
+    "rvt+vc:R",
+    "time+vc:R"
+   ],
+   "verdict": "shifts"
+  },
+  "SM_Grass3|/Game/PureNature_Volcano/Materials/Plants/MI_Grass": {
+   "base": "MM_BK_Grass",
+   "foot_color": "1|0.000|0.000|0.000|1.000",
+   "kind": "grass",
+   "notes": [],
+   "terms": [
+    "rvt",
+    "rvt+vc:R",
+    "time+vc:R"
+   ],
+   "verdict": "shifts"
+  },
+  "SM_Grass_3|/Game/RandomDungeon/Wild/Blend28/MI28B_MI_Clasters_Grass_varient_W28g_c744_h25_db41": {
+   "base": "M28B_M28W_M_Clasters_f2dc_8fc7",
+   "foot_color": "0|1|1|1|1",
+   "kind": "grass",
+   "notes": [],
+   "terms": [
+    "hold+time+wp"
+   ],
+   "verdict": "held"
+  },
+  "SM_Pebble01|/Game/RandomDungeon/Wild/Blend28/MI28B_MI_Pebbles_h5_cad3": {
+   "base": "M28B_M_AssetMaster_98fd",
+   "foot_color": "0|1|1|1|1",
+   "kind": "grass",
+   "notes": [],
+   "terms": [],
+   "verdict": "still"
+  },
+  "SM_Pebble03|/Game/RandomDungeon/Wild/Blend28/MI28B_MI_Pebbles_h5_cad3": {
+   "base": "M28B_M_AssetMaster_98fd",
+   "foot_color": "0|1|1|1|1",
+   "kind": "grass",
+   "notes": [],
+   "terms": [],
+   "verdict": "still"
+  },
+  "SM_Tree02|/Game/VolcanoLand/Materials/Trees/MI_Trees": {
+   "base": "M_AssetMaster",
+   "foot_color": "0|1|1|1|1",
+   "kind": "tree",
+   "notes": [],
+   "terms": [],
+   "verdict": "still"
+  }
+ },
+ "trees": {
+  "SM_Burntree1": [
+   "/Game/RandomDungeon/List31/Trees/MI_Burntree_Trunk_T31_7e31.MI_Burntree_Trunk_T31_7e31",
+   ""
+  ],
+  "SM_Burntree2": [
+   "/Game/RandomDungeon/List31/Trees/MI_Burntree_Trunk_T31_7e31.MI_Burntree_Trunk_T31_7e31"
+  ],
+  "SM_Burntree4": [
+   "/Game/RandomDungeon/List31/Trees/MI_Burntree_Trunk_T31_7e31.MI_Burntree_Trunk_T31_7e31",
+   ""
+  ],
+  "SM_Burntree5": [
+   "/Game/RandomDungeon/List31/Trees/MI_Burntree_Trunk_T31_7e31.MI_Burntree_Trunk_T31_7e31",
+   ""
+  ],
+  "SM_Burntree7": [
+   "/Game/RandomDungeon/List31/Trees/MI_Burntree_Trunk_T31_7e31.MI_Burntree_Trunk_T31_7e31",
+   ""
+  ],
+  "SM_Tree02": "still"
+ }
+}

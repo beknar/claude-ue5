@@ -113,6 +113,8 @@ This file, the list, `asset_viewer31.py`, `tex31_paint.py`, `textures31.json`, a
 
 ## PR 3: the volcanoes' plants
 
+**Delivered.** What was built and measured: [the wilderness](levels/wilderness.md#the-list-of-2026-12-24-the-volcanoes-plants-pr-3).
+
 `RD/RDList31b.cpp`, `983 plants` (after `978 burned`, `977 wind`, `977 blend` and `981 sway`; before `944 nanite_wild` and `869`).
 
 - **Bobbing:** every material of the three volcanic biomes' plants has its base's movement judged by its own graph and by pictures, not by

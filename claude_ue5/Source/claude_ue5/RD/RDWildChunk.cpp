@@ -535,6 +535,8 @@ void RDWildComputeChunk(const FRDWildWorld& W, FRDWChunkData& D)
 						Rq = FQuat::FindBetweenNormals(FVector::UpVector, Nt) * FQuat(FVector::UpVector, FMath::DegreesToRadians(Yd));
 						Loc = FVector(Lx * 100.0, Ly * 100.0, Zc) - Nt * (double)(L28->DebrisSink * Sc);
 					}
+					// (the list of 2026-12-24's PR 3 (RDList31b.cpp): a volcanic biome's low plant held to the drawn ground, or not laid)
+					if (D.Clump31 != 0 && !RDWildClump31(F, Sc, Z, Nb, St, Rq, Loc)) continue;
 					const FTransform Xf(Rq, Loc, FVector(Sc));
 					// (the list of 2026-12-14: a far form's share on its own component, culled farther; the colour's shift beside each)
 					FRDWChunkData::FInst& To = bFar28 && FRDWildWorld::Rand01(Wx, Wy, Hs + 8u) < R28->FarShare ? Far28 : Ins;
