@@ -9,7 +9,7 @@
 //   The breath draught is a potion with a buff "breath" (her breath under water 1 + its amount times as long: URDCombatComponent::
 //   GetBreathMax16), the tonic one with a buff "lungs" (it ends the fog-cough, and none takes hold while it lasts).
 //   The fog-cough: four minutes outdoors in the port's thick fog, a cough now and then that monsters near her come to look for, her speed 5 %
-//   lower on foot; gone by the tonic, a healer, a rest at a camp or an inn, or an hour of clear air (2.5 minutes of play: a building's inside is
+//   lower on foot; gone by the tonic, a healer, the Dispel spell, a rest at a camp or an inn, or an hour of clear air (2.5 minutes of play: a building's inside is
 //   clear air). It never begins in a fight and is never heard in one; nothing else of hers is touched.
 // rd.PortGoods31 0: every stand as before (what she carries stays hers). rd.FogCough31 0: no cough (one she has is gone).
 #include "RD/RDDungeonGenerator.h"

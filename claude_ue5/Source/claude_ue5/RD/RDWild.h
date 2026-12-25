@@ -715,6 +715,9 @@ public:
 	float SiteFill = 0.5f;
 	/** the list of 2026-12-24: the structures this near the port (m) that stand by the sea are mostly shipwrecks (0: as they are drawn) */
 	double WreckCoastM31 = 30000.0;
+	/** added to such a wreck's id (above the cell's 24 bits, which SiteById masks out): in a save made before it, what was looted, killed or
+	 *  promised at the structure that stood there is not the wreck's */
+	static constexpr int32 WreckIdBit31 = 1 << 24;
 	FIntPoint SiteCellOf(double X, double Y) const { return FIntPoint(FMath::FloorToInt((X - Xs) / SiteCellM), FMath::FloorToInt((Y - Yw) / SiteCellM)); }
 	void SitesIn(FIntPoint Cell, TArray<FRDWildPlace>& Out) const;
 	/** each cell's structures, worked out once (a water kind's search is 800 samples, and a chunk asks the 3 x 3 cells round it):

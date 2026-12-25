@@ -7754,8 +7754,7 @@ public:
 	// ---- the list of 2026-12-24, PR 5 (RDList31d.cpp): the cities' night lit a little (rd.NightLight31; 0 the night as before)
 	/** TickDayNight, every frame of play: the weights of the town and the open sky over the camera eased, what follows them put on */
 	void TickNight31(float Dt);
-	/** ApplyDayNight and TickNight31: the exposure's bias (the night's cut and how much of it is kept) and the ambient light on the level's
-	 *  post process volume */
+	/** ApplyDayNight and TickNight31: the exposure's bias (the night's cut and how much of it is kept) on the level's post process volume */
 	void ApplyNightPost31();
 	/** what ApplyDayNight multiplies the moon's light and the night's share of the sky light by (exactly 1 with the switch 0) */
 	float NightMoonK31() const;
@@ -7765,8 +7764,8 @@ public:
 	float NightTownAt31(const FVector& At) const;
 	bool NightRoofed31(const FVector& At) const;
 	float NightWeight31() const;
-	/** tests: "night31|<rd.NightLight31>|<hour>|<moon lux>|<the moon casts shadows>|<sky light>|<exposure bias>|<min EV>|<max EV>|<ambient
-	 *  intensity>|<night 0-1>|<town 0-1>|<open sky 0-1>|<the camera under a roof>|<moon lux as before>|<sky light as before>|<bias as before>|
+	/** tests: "night31|<rd.NightLight31>|<hour>|<moon lux>|<the moon casts shadows>|<sky light>|<exposure bias>|<min EV>|<max EV>|0|
+	 *  <night 0-1>|<town 0-1>|<open sky 0-1>|<the camera under a roof>|<moon lux as before>|<sky light as before>|<bias as before>|
 	 *  <rd.NightExposure31>|0|0|<rd.NightMoon31>|<rd.NightSky31>"; logged as RDNIGHT31 at the first full
 	 *  night in a town and when the switch has changed */
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List31") FString GetNightLight31() const;

@@ -238,6 +238,8 @@ void ARDSection::PlanCity31()
 		return Out;
 	};
 	const int32 Ways0 = Reached();
+	// (no open tile by the square to walk from: what would cut a way cannot be told, and nothing is laid)
+	if (Ways0 < 0) { UE_LOG(LogRDCity31, Warning, TEXT("RDCITY31 plan %d: no open ground by the square, no set pieces"), Generator->TownPlan); return; }
 	TArray<int32> Sum; Sum.Init(0, (Side + 1) * (Side + 1));
 	auto Resum = [&]() { for (int32 X = 0; X < Side; ++X) for (int32 Y = 0; Y < Side; ++Y) Sum[(X + 1) * (Side + 1) + Y + 1] = Sum[X * (Side + 1) + Y + 1] + Sum[(X + 1) * (Side + 1) + Y] - Sum[X * (Side + 1) + Y] + Bad[Idx(FIntPoint(X, Y))]; };
 	auto Clear = [&](const FIntRect& R) { return R.Min.X >= 0 && R.Min.Y >= 0 && R.Max.X <= Side && R.Max.Y <= Side && Sum[R.Max.X * (Side + 1) + R.Max.Y] - Sum[R.Min.X * (Side + 1) + R.Max.Y] - Sum[R.Max.X * (Side + 1) + R.Min.Y] + Sum[R.Min.X * (Side + 1) + R.Min.Y] == 0; };
@@ -269,15 +271,16 @@ void ARDSection::PlanCity31()
 				}
 			}
 			Cs.Sort([](const FC& A, const FC& B) { return A.Sc < B.Sc; });
+			int32 Asked = 0;
 			for (const FC& C : Cs)
 			{
-				if (Made >= D.Count) break;
+				if (Made >= D.Count || Asked > 60) break;
 				const float St = C.W / FMath::Max(100.f, (float)D.Size.Y);
 				if (St < 0.7f || St > 1.45f) { ++Cut; continue; }
 				bool bNear = false; for (const FVector& O : Own) bNear |= FVector::Dist2D(O, C.At) < D.Apart;
 				if (bNear) continue;
 				FCitySetLaid31 L; L.Spec = Si; L.Piece = D.Pieces[Made % D.Pieces.Num()]; L.At = C.At; L.Yaw = C.Yaw; L.Scale = FVector(1.f, St, 1.f); L.Tiles = FIntRect(C.A, C.A + FIntPoint(1, 1)); L.Tiles2 = FIntRect(C.B, C.B + FIntPoint(1, 1));
-				Blocked[Idx(C.A)] = Blocked[Idx(C.B)] = 1;
+				Blocked[Idx(C.A)] = Blocked[Idx(C.B)] = 1; ++Asked;
 				if (Reached() < Ways0) { Blocked[Idx(C.A)] = Blocked[Idx(C.B)] = 0; ++Cut; continue; }
 				Bad[Idx(C.A)] = Bad[Idx(C.B)] = 1; CitySets31Laid.Add(L); Own.Add(C.At); ++Made;
 			}
@@ -560,6 +563,8 @@ void ARDSection::CathedralPorch31(const FVector& Edge, const FVector& Out, float
 	// (its back on the outer stone's face, 25 cm out of the wall's line; a way 5 m wide through its middle at the street's height)
 	PorchAt31 = PorchOut31 = FVector::ZeroVector;
 	const FVector At = Edge + Out * (T + 25.f);
+	// (AddPiece takes a piece the table lacks in silence: nobody is lifted onto steps that are not there)
+	if (!Generator->Piece(TEXT("Holy31.C_Porch"))) return;
 	if (!AddPiece(TEXT("Holy31.C_Porch"), FTransform(FRotator(0, Out.Rotation().Yaw, 0), At))) return;
 	PorchAt31 = At; PorchOut31 = Out;
 }
