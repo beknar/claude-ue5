@@ -31754,7 +31754,7 @@ def look31(step, name, pre, asks, body=None, hours=(12.0, 22.0)):
             if k.startswith(pre): res["faced"][k] = res["faced"].get(k, 0) + 1
         for k, n in asks.items():
             if len(sets.get(k, [])) < n: failed.append(f"{k}: {len(sets.get(k, []))} of {n}")
-        G["pawn"].set_actor_hidden_in_game(True); sq = place("square")
+        G["pawn"].set_actor_hidden_in_game(True); sq = place("square"); gate = place("mistgate")
         for h in hours:
             G["gen"].set_town_hour(h); yield from rwait(2.0)
             for k, v in sets.items():
@@ -31763,7 +31763,10 @@ def look31(step, name, pre, asks, body=None, hours=(12.0, 22.0)):
                 st = 1200.0; w0 = unreal.SystemLibrary.line_trace_single(UES.get_game_world(), V(x + f.x * 500, y + f.y * 500, z + 200), V(x + f.x * 1320, y + f.y * 1320, z + 200), unreal.TraceTypeQuery.ECC_VISIBILITY, False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True) if asks.get(k) is None else None
                 w0 = w0.to_tuple() if w0 else None
                 if w0 and w0[0]: st = max(560.0, 500.0 + float(w0[3]) - 120.0)
-                put(V(x + f.x * st, y + f.y * st, 0), z=0.0); yield from rwait(1.0); q = unreal.SystemLibrary.line_trace_single(UES.get_game_world(), V(x + f.x * 1200, y + f.y * 1200, z + 400), V(x + f.x * d, y + f.y * d, z + 400), unreal.TraceTypeQuery.ECC_VISIBILITY, False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
+                # (and never by the dungeon's gate: walking in she was in the sewers and the city gone (g31b))
+                sx, sy = x + f.x * st, y + f.y * st
+                if gate and math.hypot(sx - gate.x, sy - gate.y) < 1100.0: n_ = max(math.hypot(sx - gate.x, sy - gate.y), 1.0); sx, sy = gate.x + (sx - gate.x) / n_ * 1100.0, gate.y + (sy - gate.y) / n_ * 1100.0
+                put(V(sx, sy, 0), z=0.0); yield from rwait(1.0); q = unreal.SystemLibrary.line_trace_single(UES.get_game_world(), V(x + f.x * 1200, y + f.y * 1200, z + 400), V(x + f.x * d, y + f.y * d, z + 400), unreal.TraceTypeQuery.ECC_VISIBILITY, False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
                 q = q.to_tuple() if q else None; d = max(1000.0, (1200.0 + float(q[3]) - 100.0) if q and q[0] else d) if st == 1200.0 else st
                 p = yield from cam31(V(x + f.x * d, y + f.y * d, z + 330.0), V(x, y, z + (900.0 if d > 2000 else 420.0)), f"{step}_{k}_{int(h)}")
                 if p: a = png_look31(p, {"all": (0.0, 0.0, 1.0, 1.0)})["all"]; res["pics"].setdefault(k, []).append({"h": h, "pic": os.path.basename(p), "luma": a["luma"], "bright_pct": a["bright_pct"]})
@@ -31773,7 +31776,8 @@ def look31(step, name, pre, asks, body=None, hours=(12.0, 22.0)):
     except Exception as e_:
         import traceback; res["error"] = str(e_) + traceback.format_exc()[-900:]; failed.append("error")
     finally:
-        G["gen"].set_town_hour(h0); quiet(False); G["pawn"].set_actor_hidden_in_game(False)
+        try: G["gen"].set_town_hour(h0); quiet(False); G["pawn"].set_actor_hidden_in_game(False)
+        except Exception as e_: failed.append("the world gone: " + str(e_)[:80])
     step_result(step, not failed, failed=failed, **res)
 
 
