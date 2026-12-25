@@ -3,7 +3,7 @@ the game, from SourceArt/list31/port_goods31.json (C++ RD/RDList31e.cpp, RDList3
 
     import importlib, goods31; importlib.reload(goods31)
     REPORT += goods31.part_goods()                  # 984 goods: the items, their recipes, the stands, the prices, the cough's sound
-    REPORT += goods31.part_goods_icons(folder)      # 984 goods_icons <dir>: the pictures cut from art31_goods.json
+    REPORT += goods31.part_goods_icons(folder)      # 984 goods icons=<dir>: the pictures cut from art31_goods.json
 
 part_goods puts on each map of "maps": the items (each a copy of its like, weight 0: no chest, shelf or draw holds one; PortItems31 keeps them out
 of the stores and the other stands), their recipes (alchemist's table, oven, anvil), the charms' good and cost (Charms16), the stands' lines
@@ -165,8 +165,8 @@ def part_goods():
 
 
 def part_goods_icons(folder):
-    """984 goods_icons <dir>: the pictures rdm4_ui_cut.py --export wrote there, on every map; those not in the folder NOT DONE"""
-    assert os.path.isdir(folder), ("984 goods_icons: no folder", folder)
+    """984 goods icons=<dir>: the pictures rdm4_ui_cut.py --export wrote there, on every map; those not in the folder NOT DONE"""
+    assert os.path.isdir(folder), ("984 goods icons=: no folder", folder)
     J = goods(); keys = {x["name"]: x["icon"] for x in J["items"]}; out = []; tex = {}
     tools = unreal.AssetToolsHelpers.get_asset_tools()
     for n in sorted(set(keys.values())):

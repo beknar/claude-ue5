@@ -5,6 +5,8 @@
   <city> [only=a+b]  holy | forge | port | mage: the kit's meshes (blender_numpy/<kit>31.py's FBX in SourceArt/list31/kits/<name>, ignored) under
                    /Game/RandomDungeon/List31/<Kit>, and city_<name>31.json's pieces, facings, dress and sets onto brokenspire's generator (CityFacing31,
                    CityDress31, CitySets31), the city's old ones first taken away; the other cities' entries stay. SourceArt/list31/README.md is the format.
+  goods [icons=<dir>]  a port's goods on every map (goods31.py); with icons= their pictures instead
+  clankers | creatures  the walkers (walkers31.py)
   <city>_off       that city's entries taken off the generator (its pieces too)
 Then 869 (the materials' usage) and, for a kit with windows, 951 windows. Run after 882 to 966 (the stages that write brokenspire's pieces)."""
 import gc, json, os, sys
@@ -293,7 +295,7 @@ while i < len(parts):
     if q == "textures": ids = [x for x in parts[i:] if x in TEX]; i += len(ids); part_textures(ids or None)
     elif q in ("holy", "forge", "port", "mage"): city(q, set(opts["only"].split("+")) if opts.get("only") else None)
     elif q.endswith("_off") and q[:-4] in ("holy", "forge", "port", "mage"): city_off(q[:-4])
-    elif q == "goods": import goods31; goods31.part_goods()
+    elif q == "goods": import goods31; (goods31.part_goods_icons(opts["icons"]) if opts.get("icons") else goods31.part_goods())
     elif q in ("clankers", "creatures"): import walkers31; getattr(walkers31, "part_" + q)()
     else: raise SystemExit(("no such part", q))
 del TEX
