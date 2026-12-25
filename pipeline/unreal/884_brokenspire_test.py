@@ -30980,13 +30980,17 @@ def step_nightlight31():
                 for x in rows:
                     if x["hour"] == hour and "fail" not in x: P.setdefault(x["view"], {}).setdefault(x["switch"], []).append(x)
                 P = {k_: p for k_, p in P.items() if len(p.get(0, [])) == 2 and len(p.get(1, [])) == 2}
+                # (a wall made lighter leaves the dark pixels, and the same sparks over fewer of them read as more (n31k: 0.90 of the picture dark, then
+                # 0.60): the dark ones' sparks are counted over the whole picture)
+                for p in P.values():
+                    for x in p[0] + p[1]: x["spark_in_dark"] = round(x["spark_dark"] * x["dark_share"], 7)
                 if not P: continue
                 s_ = {"views": len(P)}; sm[f"{hour:g}"] = s_
-                for k_ in N31_BURST:
+                for k_ in N31_BURST + ("spark_in_dark",):
                     m0 = mean([x[k_] for p in P.values() for x in p[0]]); m1 = mean([x[k_] for p in P.values() for x in p[1]])
                     sp = mean([0.5 * (abs(p[0][0][k_] - p[0][1][k_]) + abs(p[1][0][k_] - p[1][1][k_])) for p in P.values()])
-                    s_[k_] = {"off": round(m0, 7), "on": round(m1, 7), "ratio": round(m1 / m0, 3) if m0 > 0 else None, "spread": round(sp, 7), "limit": round(1.1 * m0 + sp + N31_FLOOR[k_], 7)}
-                    if k_ != "noise_dark" and m1 > 1.1 * m0 + sp + N31_FLOOR[k_]: failed.append(f"{k_}_{hour:g}h:{city}")
+                    s_[k_] = {"off": round(m0, 7), "on": round(m1, 7), "ratio": round(m1 / m0, 3) if m0 > 0 else None, "spread": round(sp, 7), "limit": round(1.1 * m0 + sp + N31_FLOOR.get(k_, N31_FLOOR["spark_dark"]), 7)}
+                    if k_ in ("spark_all", "spark_in_dark") and m1 > 1.1 * m0 + sp + N31_FLOOR["spark_dark" if k_ == "spark_in_dark" else k_]: failed.append(f"{k_}_{hour:g}h:{city}")
                 for k_ in ("luma", "luma_dark", "dark_share", "fps"):
                     s_[k_] = [round(mean([x[k_] for p in P.values() for x in p[w]]), 4) for w in (0, 1)]
                 s_["noise_per_luma"] = [round(mean([x["noise_dark"] / max(x["luma_dark"], 0.5) for p in P.values() for x in p[w]]), 5) for w in (0, 1)]
