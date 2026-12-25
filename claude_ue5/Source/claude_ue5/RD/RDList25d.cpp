@@ -235,6 +235,15 @@ bool ARDTownsfolk::Steer25(const FVector& L, const FVector& D, FVector& Step, fl
 			if (F.Line.Num() > 0) { FVector Dd = F.Line[0] - F.Pos; Dd.Z = 0.f; V = FVector2D(Dd.GetSafeNormal()) * F.Speed; }
 			Add(F.Pos + FVector(0.f, 0.f, 90.f), V, 30.f, false);
 		}
+	// (the clankers (the list of 2026-12-24): a person walked into one from its side (884 k31a))
+	if (const ARDWalkers31* Wk = Gen->Walkers31.Get())
+		for (const FRDWalker31& W : Wk->Walkers)
+			if (W.Cap && !W.bHidden)
+			{
+				const float Rr = W.Cap->GetScaledCapsuleRadius();
+				const FVector2D V = FVector2D(FRotator(0.f, W.Yaw, 0.f).Vector()) * (W.State == 0 ? W.SpeedNow : 0.f);
+				if (FVector2D(W.Pos.X, W.Pos.Y).Equals(P0, RDL25dReach + Rr)) Add(FVector(W.Pos.X, W.Pos.Y, L.Z), V, Rr, true);
+			}
 	if (APawn* Her = UGameplayStatics::GetPlayerPawn(this, 0)) { const FVector Hv = Her->GetVelocity(); Add(Her->GetActorLocation(), FVector2D(Hv.X, Hv.Y), 42.f, true); }
 	if (Nb.Num() == 0) { Avoid25V = FVector(Pref, 0.f); Stand25T = -1.f; return false; }
 	// ---- the candidates scored as Detour's sampling scores them: away from the wanted velocity, away from the one it has, and the time to the

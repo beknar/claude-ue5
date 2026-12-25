@@ -257,9 +257,668 @@
      22.7
     ]
    ]
+  },
+  "Holy31T.WallWindow": {
+   "mesh": "/Game/RandomDungeon/List31/Holy31/SM_T_WallWindow.SM_T_WallWindow",
+   "x_in": -20.0,
+   "x_out": 45.1,
+   "holes": [
+    [
+     -44.0,
+     46.0,
+     88.0,
+     254.0,
+     -20.0,
+     45.1
+    ]
+   ]
+  },
+  "Holy31T.WallWindow2": {
+   "mesh": "/Game/RandomDungeon/List31/Holy31/SM_T_WallWindow2.SM_T_WallWindow2",
+   "x_in": -20.0,
+   "x_out": 46.8,
+   "holes": [
+    [
+     -60.0,
+     62.0,
+     58.0,
+     264.0,
+     -20.0,
+     45.1
+    ]
+   ]
+  },
+  "Holy31H.WallWindow": {
+   "mesh": "/Game/RandomDungeon/List31/Holy31/SM_H_WallWindow.SM_H_WallWindow",
+   "x_in": -20.0,
+   "x_out": 38.0,
+   "holes": [
+    [
+     -40.0,
+     42.0,
+     98.0,
+     234.0,
+     -20.0,
+     38.0
+    ]
+   ]
+  },
+  "Holy31H.WallWindow2": {
+   "mesh": "/Game/RandomDungeon/List31/Holy31/SM_H_WallWindow2.SM_H_WallWindow2",
+   "x_in": -20.0,
+   "x_out": 38.0,
+   "holes": [
+    [
+     -44.0,
+     46.0,
+     88.0,
+     248.0,
+     -20.0,
+     38.0
+    ]
+   ]
+  },
+  "Forge31F.WallWindow": {
+   "mesh": "/Game/RandomDungeon/List31/Forge31/SM_F_WallWindow.SM_F_WallWindow",
+   "x_in": -20.0,
+   "x_out": 41.0,
+   "holes": [
+    [
+     -52.0,
+     54.0,
+     96.0,
+     234.0,
+     -20.0,
+     41.0
+    ]
+   ]
+  },
+  "Forge31F.WallWindow2": {
+   "mesh": "/Game/RandomDungeon/List31/Forge31/SM_F_WallWindow2.SM_F_WallWindow2",
+   "x_in": -20.0,
+   "x_out": 41.0,
+   "holes": [
+    [
+     -64.0,
+     68.0,
+     58.0,
+     250.0,
+     -20.0,
+     41.0
+    ]
+   ]
+  },
+  "Forge31G.WallWindow": {
+   "mesh": "/Game/RandomDungeon/List31/Forge31/SM_F_WallWindow.SM_F_WallWindow",
+   "x_in": -20.0,
+   "x_out": 41.0,
+   "holes": [
+    [
+     -52.0,
+     54.0,
+     96.0,
+     234.0,
+     -20.0,
+     41.0
+    ]
+   ]
+  },
+  "Forge31G.WallWindow2": {
+   "mesh": "/Game/RandomDungeon/List31/Forge31/SM_F_WallWindow2.SM_F_WallWindow2",
+   "x_in": -20.0,
+   "x_out": 41.0,
+   "holes": [
+    [
+     -64.0,
+     68.0,
+     58.0,
+     250.0,
+     -20.0,
+     41.0
+    ]
+   ]
+  },
+  "Forge31H.WallWindow": {
+   "mesh": "/Game/RandomDungeon/List31/Forge31/SM_H_WallWindow.SM_H_WallWindow",
+   "x_in": -20.0,
+   "x_out": 38.0,
+   "holes": [
+    [
+     -40.0,
+     42.0,
+     98.0,
+     234.0,
+     -20.0,
+     38.0
+    ]
+   ]
+  },
+  "Forge31H.WallWindow2": {
+   "mesh": "/Game/RandomDungeon/List31/Forge31/SM_H_WallWindow2.SM_H_WallWindow2",
+   "x_in": -20.0,
+   "x_out": 38.0,
+   "holes": [
+    [
+     -46.0,
+     48.0,
+     88.0,
+     248.0,
+     -20.0,
+     38.0
+    ]
+   ]
+  },
+  "Port31A.WallWindow": {
+   "mesh": "/Game/RandomDungeon/List31/Port31/SM_A_WallWindow.SM_A_WallWindow",
+   "x_in": -20.0,
+   "x_out": 35.0,
+   "holes": [
+    [
+     -38.0,
+     40.0,
+     108.0,
+     204.0,
+     -20.0,
+     35.0
+    ]
+   ]
+  },
+  "Port31A.WallWindow2": {
+   "mesh": "/Game/RandomDungeon/List31/Port31/SM_A_WallWindow2.SM_A_WallWindow2",
+   "x_in": -20.0,
+   "x_out": 35.0,
+   "holes": [
+    [
+     6.0,
+     60.0,
+     104.0,
+     208.0,
+     -20.0,
+     35.0
+    ],
+    [
+     -58.0,
+     -6.0,
+     104.0,
+     208.0,
+     -20.0,
+     35.0
+    ]
+   ]
+  },
+  "Port31A.WallWindowUp": {
+   "mesh": "/Game/RandomDungeon/List31/Port31/SM_A_WallWindowUp.SM_A_WallWindowUp",
+   "x_in": -20.0,
+   "x_out": 61.0,
+   "holes": [
+    [
+     4.0,
+     48.0,
+     101.0,
+     219.0,
+     -20.0,
+     61.0
+    ],
+    [
+     -46.0,
+     -4.0,
+     101.0,
+     219.0,
+     -20.0,
+     61.0
+    ]
+   ]
+  },
+  "Port31A.WallWindow2Up": {
+   "mesh": "/Game/RandomDungeon/List31/Port31/SM_A_WallWindow2Up.SM_A_WallWindow2Up",
+   "x_in": -20.0,
+   "x_out": 84.0,
+   "holes": [
+    [
+     36.0,
+     94.0,
+     95.0,
+     175.0,
+     -20.0,
+     80.5
+    ],
+    [
+     -28.0,
+     26.0,
+     95.0,
+     175.0,
+     -20.0,
+     80.5
+    ],
+    [
+     -92.0,
+     -36.0,
+     95.0,
+     175.0,
+     -20.0,
+     81.1
+    ],
+    [
+     36.0,
+     94.0,
+     185.0,
+     223.0,
+     -20.0,
+     52.0
+    ],
+    [
+     -92.0,
+     -36.0,
+     185.0,
+     223.0,
+     -20.0,
+     52.0
+    ],
+    [
+     -28.0,
+     26.0,
+     185.0,
+     223.0,
+     -20.0,
+     52.0
+    ]
+   ]
+  },
+  "Port31B.WallWindow": {
+   "mesh": "/Game/RandomDungeon/List31/Port31/SM_B_WallWindow.SM_B_WallWindow",
+   "x_in": -20.0,
+   "x_out": 34.1,
+   "holes": [
+    [
+     -42.0,
+     44.0,
+     98.0,
+     208.0,
+     -20.0,
+     34.1
+    ]
+   ]
+  },
+  "Port31B.WallWindow2": {
+   "mesh": "/Game/RandomDungeon/List31/Port31/SM_B_WallWindow2.SM_B_WallWindow2",
+   "x_in": -20.0,
+   "x_out": 34.1,
+   "holes": [
+    [
+     6.0,
+     70.0,
+     94.0,
+     218.0,
+     -20.0,
+     34.1
+    ],
+    [
+     -66.0,
+     -6.0,
+     94.0,
+     218.0,
+     -20.0,
+     34.1
+    ]
+   ]
+  },
+  "Port31B.WallWindowUp": {
+   "mesh": "/Game/RandomDungeon/List31/Port31/SM_B_WallWindowUp.SM_B_WallWindowUp",
+   "x_in": -20.0,
+   "x_out": 82.5,
+   "holes": [
+    [
+     4.0,
+     48.0,
+     101.0,
+     219.0,
+     -20.0,
+     79.8
+    ],
+    [
+     -46.0,
+     -4.0,
+     101.0,
+     219.0,
+     -20.0,
+     80.5
+    ]
+   ]
+  },
+  "Port31B.WallWindow2Up": {
+   "mesh": "/Game/RandomDungeon/List31/Port31/SM_B_WallWindow2Up.SM_B_WallWindow2Up",
+   "x_in": -20.0,
+   "x_out": 61.0,
+   "holes": [
+    [
+     36.0,
+     94.0,
+     95.0,
+     175.0,
+     -20.0,
+     61.0
+    ],
+    [
+     -92.0,
+     -36.0,
+     95.0,
+     175.0,
+     -20.0,
+     61.0
+    ],
+    [
+     -28.0,
+     26.0,
+     95.0,
+     175.0,
+     -20.0,
+     61.0
+    ],
+    [
+     36.0,
+     94.0,
+     185.0,
+     223.0,
+     -20.0,
+     52.0
+    ],
+    [
+     -92.0,
+     -36.0,
+     185.0,
+     223.0,
+     -20.0,
+     52.0
+    ],
+    [
+     -28.0,
+     26.0,
+     185.0,
+     225.0,
+     -20.0,
+     52.0
+    ]
+   ]
+  },
+  "Port31C.WallWindow": {
+   "mesh": "/Game/RandomDungeon/List31/Port31/SM_C_WallWindow.SM_C_WallWindow",
+   "x_in": -20.0,
+   "x_out": 34.1,
+   "holes": [
+    [
+     -36.0,
+     40.0,
+     114.0,
+     208.0,
+     -20.0,
+     34.1
+    ]
+   ]
+  },
+  "Port31C.WallWindow2": {
+   "mesh": "/Game/RandomDungeon/List31/Port31/SM_C_WallWindow2.SM_C_WallWindow2",
+   "x_in": -20.0,
+   "x_out": 34.1,
+   "holes": [
+    [
+     6.0,
+     64.0,
+     104.0,
+     214.0,
+     -20.0,
+     34.1
+    ],
+    [
+     -62.0,
+     -6.0,
+     104.0,
+     214.0,
+     -20.0,
+     34.1
+    ]
+   ]
+  },
+  "Port31C.WallWindowUp": {
+   "mesh": "/Game/RandomDungeon/List31/Port31/SM_C_WallWindowUp.SM_C_WallWindowUp",
+   "x_in": -20.0,
+   "x_out": 61.0,
+   "holes": [
+    [
+     4.0,
+     48.0,
+     101.0,
+     219.0,
+     -20.0,
+     61.0
+    ],
+    [
+     -46.0,
+     -4.0,
+     101.0,
+     219.0,
+     -20.0,
+     61.0
+    ]
+   ]
+  },
+  "Port31C.WallWindow2Up": {
+   "mesh": "/Game/RandomDungeon/List31/Port31/SM_C_WallWindow2Up.SM_C_WallWindow2Up",
+   "x_in": -20.0,
+   "x_out": 61.0,
+   "holes": [
+    [
+     36.0,
+     94.0,
+     95.0,
+     175.0,
+     -20.0,
+     61.0
+    ],
+    [
+     -92.0,
+     -36.0,
+     95.0,
+     175.0,
+     -20.0,
+     61.0
+    ],
+    [
+     -28.0,
+     26.0,
+     95.0,
+     175.0,
+     -20.0,
+     61.0
+    ],
+    [
+     36.0,
+     94.0,
+     185.0,
+     223.0,
+     -20.0,
+     52.0
+    ],
+    [
+     -92.0,
+     -36.0,
+     185.0,
+     223.0,
+     -20.0,
+     52.0
+    ],
+    [
+     -28.0,
+     26.0,
+     185.0,
+     223.0,
+     -20.0,
+     52.0
+    ]
+   ]
+  },
+  "Arcane31A.WallWindow": {
+   "mesh": "/Game/RandomDungeon/List31/Mage31/SM_A_WallWindow.SM_A_WallWindow",
+   "x_in": -20.0,
+   "x_out": 40.1,
+   "holes": [
+    [
+     -42.7,
+     45.3,
+     44.0,
+     228.0,
+     -20.0,
+     40.1
+    ]
+   ]
+  },
+  "Arcane31A.WallWindow2": {
+   "mesh": "/Game/RandomDungeon/List31/Mage31/SM_A_WallWindow2.SM_A_WallWindow2",
+   "x_in": -20.0,
+   "x_out": 40.1,
+   "holes": [
+    [
+     -58.7,
+     61.3,
+     36.0,
+     232.0,
+     -20.0,
+     40.1
+    ]
+   ]
+  },
+  "Arcane31H.WallWindow": {
+   "mesh": "/Game/RandomDungeon/List31/Mage31/SM_H_WallWindow.SM_H_WallWindow",
+   "x_in": -20.0,
+   "x_out": 40.1,
+   "holes": [
+    [
+     -36.0,
+     40.0,
+     84.0,
+     216.0,
+     -20.0,
+     40.1
+    ]
+   ]
+  },
+  "Arcane31H.WallWindow2": {
+   "mesh": "/Game/RandomDungeon/List31/Mage31/SM_H_WallWindow2.SM_H_WallWindow2",
+   "x_in": -20.0,
+   "x_out": 40.1,
+   "holes": [
+    [
+     -46.0,
+     50.0,
+     66.0,
+     224.0,
+     -20.0,
+     40.1
+    ]
+   ]
+  },
+  "Arcane31H.WallWindowUp": {
+   "mesh": "/Game/RandomDungeon/List31/Mage31/SM_H_WallWindowUp.SM_H_WallWindowUp",
+   "x_in": -20.0,
+   "x_out": 53.0,
+   "holes": [
+    [
+     -42.0,
+     44.0,
+     111.0,
+     227.0,
+     -20.0,
+     53.0
+    ]
+   ]
+  },
+  "Arcane31H.WallWindow2Up": {
+   "mesh": "/Game/RandomDungeon/List31/Mage31/SM_H_WallWindow2Up.SM_H_WallWindow2Up",
+   "x_in": -20.0,
+   "x_out": 53.0,
+   "holes": [
+    [
+     -86.0,
+     90.0,
+     109.0,
+     223.0,
+     -20.0,
+     53.0
+    ]
+   ]
+  },
+  "Arcane31L.WallWindow": {
+   "mesh": "/Game/RandomDungeon/List31/Mage31/SM_A_WallWindow.SM_A_WallWindow",
+   "x_in": -20.0,
+   "x_out": 40.1,
+   "holes": [
+    [
+     -42.7,
+     45.3,
+     44.0,
+     228.0,
+     -20.0,
+     40.1
+    ]
+   ]
+  },
+  "Arcane31L.WallWindow2": {
+   "mesh": "/Game/RandomDungeon/List31/Mage31/SM_A_WallWindow2.SM_A_WallWindow2",
+   "x_in": -20.0,
+   "x_out": 40.1,
+   "holes": [
+    [
+     -58.7,
+     61.3,
+     36.0,
+     232.0,
+     -20.0,
+     40.1
+    ]
+   ]
   }
  },
  "houses": {
+  "/Game/Castle/Interactive/Meshes/SM_house_02_open.SM_house_02_open": [],
+  "/Game/Castle/Interactive/Meshes/SM_house_01_open.SM_house_01_open": [],
+  "/Game/Castle/Interactive/Meshes/SM_house_04_open.SM_house_04_open": [
+   {
+    "side": "+x",
+    "face_a": 607.8,
+    "face_b": 620.7,
+    "u0": -540.2,
+    "u1": -420.2,
+    "z0": 666.0,
+    "z1": 804.0
+   },
+   {
+    "side": "+x",
+    "face_a": 607.8,
+    "face_b": 620.7,
+    "u0": 421.8,
+    "u1": 539.8,
+    "z0": 666.0,
+    "z1": 804.0
+   },
+   {
+    "side": "-x",
+    "face_a": -623.9,
+    "face_b": -611.0,
+    "u0": -540.2,
+    "u1": -420.2,
+    "z0": 666.0,
+    "z1": 804.0
+   },
+   {
+    "side": "-x",
+    "face_a": -623.9,
+    "face_b": -611.0,
+    "u0": 421.8,
+    "u1": 539.8,
+    "z0": 666.0,
+    "z1": 804.0
+   }
+  ],
+  "/Game/Castle/Interactive/Meshes/SM_house_05_open.SM_house_05_open": [],
   "/Game/Castle/Interactive/Meshes/SM_house_03_open.SM_house_03_open": [
    {
     "side": "+y",
@@ -314,47 +973,6 @@
     "u1": 80.1,
     "z0": 484.4,
     "z1": 654.4
-   }
-  ],
-  "/Game/Castle/Interactive/Meshes/SM_house_02_open.SM_house_02_open": [],
-  "/Game/Castle/Interactive/Meshes/SM_house_01_open.SM_house_01_open": [],
-  "/Game/Castle/Interactive/Meshes/SM_house_05_open.SM_house_05_open": [],
-  "/Game/Castle/Interactive/Meshes/SM_house_04_open.SM_house_04_open": [
-   {
-    "side": "+x",
-    "face_a": 607.8,
-    "face_b": 620.7,
-    "u0": -540.2,
-    "u1": -420.2,
-    "z0": 666.0,
-    "z1": 804.0
-   },
-   {
-    "side": "+x",
-    "face_a": 607.8,
-    "face_b": 620.7,
-    "u0": 421.8,
-    "u1": 539.8,
-    "z0": 666.0,
-    "z1": 804.0
-   },
-   {
-    "side": "-x",
-    "face_a": -623.9,
-    "face_b": -611.0,
-    "u0": -540.2,
-    "u1": -420.2,
-    "z0": 666.0,
-    "z1": 804.0
-   },
-   {
-    "side": "-x",
-    "face_a": -623.9,
-    "face_b": -611.0,
-    "u0": 421.8,
-    "u1": 539.8,
-    "z0": 666.0,
-    "z1": 804.0
    }
   ]
  }

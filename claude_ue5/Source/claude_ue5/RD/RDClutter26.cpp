@@ -1101,7 +1101,7 @@ int32 ARDClutter26::AddGroundPaint(const FVector& Center, float Radius, float St
 		if (const ARDDungeonGenerator* Gn = Gen.Get(); Gn && Gn->TownGroundMat26 && !GroundMatWas.IsValid())
 		{
 			GroundMatWas = G->GetMaterial(0);
-			G->SetMaterial(0, Gn->TownGroundMat26);
+			G->SetMaterial(0, Gn->TownGroundMud31());
 		}
 	}
 	return Nn;

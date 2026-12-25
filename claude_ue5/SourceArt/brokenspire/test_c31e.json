@@ -1,0 +1,300 @@
+{
+ "tag": "c31e",
+ "plan": [
+  "holy31b",
+  "descend"
+ ],
+ "level": "brokenspire",
+ "steps": [
+  {
+   "step": "holy31b",
+   "ok": true,
+   "failed": [],
+   "porch": [
+    2749250.0,
+    3752818.0,
+    0.0,
+    90.0
+   ],
+   "pieces": {
+    "SM_DomeLarge": 3,
+    "SM_C_WindowOut": 128,
+    "SM_C_WallOut": 227,
+    "SM_C_Porch": 1,
+    "SM_C_Rose": 1,
+    "SM_C_Front": 1,
+    "SM_C_Spire": 2,
+    "SM_C_Drape": 2
+   },
+   "walks": {
+    "flight": {
+     "near_cm": 56,
+     "rise_cm": 75.0
+    },
+    "flight2": {
+     "near_cm": 52,
+     "rise_cm": 75.0
+    },
+    "middle": {
+     "near_cm": 46,
+     "rise_cm": -0.0
+    }
+   },
+   "people_on_porch": [
+    {
+     "who": "a templar sentry",
+     "u": 62,
+     "v": 300,
+     "step": 75.0,
+     "feet": 77.0
+    },
+    {
+     "who": "a templar sentry",
+     "u": 62,
+     "v": -300,
+     "step": 75.0,
+     "feet": 77.0
+    },
+    {
+     "who": "Archbishop Severin Aurel",
+     "u": 416,
+     "v": 336,
+     "step": 30.0,
+     "feet": 32.0
+    },
+    {
+     "who": "a templar",
+     "u": 212,
+     "v": 650,
+     "step": 45.0,
+     "feet": 47.0
+    },
+    {
+     "who": "a templar",
+     "u": 212,
+     "v": -650,
+     "step": 45.0,
+     "feet": 47.0
+    },
+    {
+     "who": "a beggar",
+     "u": 32,
+     "v": 600,
+     "step": 75.0,
+     "feet": 77.0
+    },
+    {
+     "who": "a beggar",
+     "u": 32,
+     "v": -600,
+     "step": 75.0,
+     "feet": 77.0
+    },
+    {
+     "who": "a beggar",
+     "u": 332,
+     "v": 300,
+     "step": 60.0,
+     "feet": 62.0
+    }
+   ],
+   "ground": "M_T31_Ground_holy31_M_IV_Ground26",
+   "pics": [
+    "E:\\code\\claude-ue5\\claude_ue5\\Saved\\Screenshots\\WindowsEditor\\bs_c31e_holy31b_plaza.png",
+    "E:\\code\\claude-ue5\\claude_ue5\\Saved\\Screenshots\\WindowsEditor\\bs_c31e_holy31b_porch.png",
+    "E:\\code\\claude-ue5\\claude_ue5\\Saved\\Screenshots\\WindowsEditor\\bs_c31e_holy31b_above.png",
+    "E:\\code\\claude-ue5\\claude_ue5\\Saved\\Screenshots\\WindowsEditor\\bs_c31e_holy31b_paving.png"
+   ],
+   "paving_luma": 155.3
+  },
+  {
+   "step": "descend",
+   "ok": true,
+   "set_town": {
+    "found_wear": 47.29999923706055,
+    "slash": [
+     "Ember Slash",
+     true
+    ],
+    "armour": "Plate Armour",
+    "used": [
+     [
+      "Small Speed Potion",
+      true
+     ],
+     [
+      "Bread",
+      true
+     ]
+    ],
+    "killed": true
+   },
+   "down": {
+    "level": "vel_morrath",
+    "left": 56,
+    "arrived": 56,
+    "left_vs_arrived": [],
+    "most_by_tier": [
+     [
+      "hp#1",
+      [
+       "hp",
+       "87.44",
+       "140.00"
+      ],
+      [
+       "hp",
+       "87.44",
+       "262.00"
+      ]
+     ]
+    ],
+    "test_vs_left": [],
+    "kinds": [
+     "effect",
+     "hp",
+     "mana",
+     "quick",
+     "slash",
+     "stat",
+     "timed"
+    ],
+    "summons": [],
+    "summons_before": [],
+    "kills": [
+     0,
+     0
+    ],
+    "inventory_same": true,
+    "quick_same": true,
+    "torch": [
+     false,
+     false
+    ],
+    "buffs": [
+     "POISON 1.6/s",
+     "WEAKENED -50%"
+    ],
+    "armour": [
+     "Plate Armour",
+     "Plate Armour"
+    ],
+    "gold": [
+     124,
+     124
+    ],
+    "stealthed": [
+     false,
+     false
+    ],
+    "ok": true
+   },
+   "catacombs": {
+    "key": "vel_morrath",
+    "title": "The Catacombs of Vel Morrath",
+    "tier_floors": true,
+    "section": [
+     0,
+     0
+    ],
+    "z": 85.8,
+    "return_line": "button|Return to Vel Morrath",
+    "return_town": "Vel Morrath",
+    "return_at": [
+     2749250,
+     3753250
+    ]
+   },
+   "enter_counter": 1,
+   "set_catacombs": {
+    "used": [
+     [
+      "Small Speed Potion",
+      true
+     ],
+     [
+      "Bread",
+      true
+     ]
+    ],
+    "killed": true
+   },
+   "up": {
+    "level": "brokenspire",
+    "left": 59,
+    "arrived": 59,
+    "left_vs_arrived": [],
+    "most_by_tier": [
+     [
+      "hp#1",
+      [
+       "hp",
+       "163.72",
+       "262.00"
+      ],
+      [
+       "hp",
+       "140.00",
+       "140.00"
+      ]
+     ]
+    ],
+    "test_vs_left": [],
+    "kinds": [
+     "effect",
+     "hp",
+     "mana",
+     "quick",
+     "slash",
+     "stat",
+     "timed"
+    ],
+    "summons": [],
+    "summons_before": [],
+    "kills": [
+     0,
+     0
+    ],
+    "inventory_same": true,
+    "quick_same": true,
+    "torch": [
+     false,
+     false
+    ],
+    "buffs": [
+     "SLOWED -60%"
+    ],
+    "armour": [
+     "Plate Armour",
+     "Plate Armour"
+    ],
+    "gold": [
+     140,
+     140
+    ],
+    "stealthed": [
+     false,
+     false
+    ],
+    "ok": true
+   },
+   "back": {
+    "town": "Vel Morrath",
+    "from_return_at_m": 0.0,
+    "from_cathedral_door_m": 2.5,
+    "on_ground": true
+   }
+  }
+ ],
+ "windows_hidden": "claude_ue5 - Unreal Editor, Message Log",
+ "square_dyn_res_found": 1,
+ "shots": [
+  "bs_c31e_holy31b_plaza.png",
+  "bs_c31e_holy31b_porch.png",
+  "bs_c31e_holy31b_above.png",
+  "bs_c31e_holy31b_paving.png"
+ ],
+ "error": null,
+ "saves_put_back": 1,
+ "windows_shown_again": 2
+}

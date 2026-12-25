@@ -407,6 +407,36 @@ int32 URDWildProbeCommandlet::Main(const FString& Params)
 		UE_LOG(LogRDWildProbe, Display, TEXT("RDWILDPROBE marsh29: %.1f s"), FPlatformTime::Seconds() - T1);
 		bOk &= FFileHelper::SaveStringToFile(Txt, *(Out / TEXT("marsh29.txt")));
 	}
+	// (the list of 2026-12-24, -Wrecks31: the shipwrecks of the world, each with its way from the port, as they are and as they were drawn before, wrecks31.txt)
+	if (FParse::Param(*Params, TEXT("Wrecks31")))
+	{
+		FString Txt;
+		for (int32 Old = 0; Old < 2; ++Old)
+		{
+			FRDWildWorld Wr;
+			Wr.bPortSea = W.bPortSea; Wr.ChannelRules = W.ChannelRules; Wr.bTerraces15 = W.bTerraces15; Wr.bMarsh29 = W.bMarsh29;
+			Wr.PoiKinds = Gen->WildPoiKinds; Wr.PoiFill = Gen->WildPoiFill; Wr.SiteKinds = Gen->WildSiteKinds; Wr.SiteFill = Gen->WildSiteFill;
+			Wr.SceneryKinds = Gen->WildSceneryKinds; Wr.SceneryFill = Gen->WildSceneryFill;
+			RDWildLandmarks28Set(Wr, Gen->WildLandmarkBiomes, Gen->RegionLandmarkLines15);
+			if (Old) Wr.WreckCoastM31 = 0.0;
+			Wr.Init(Seed, Table);
+			const FRDWildTown* Port = Wr.Towns.FindByPredicate([](const FRDWildTown& T) { return T.Plan == 3; });
+			TArray<double> Km; int32 All = 0; const double T31 = FPlatformTime::Seconds();
+			const int32 Nx = FMath::CeilToInt((Wr.Xn - Wr.Xs) / FRDWildWorld::SiteCellM), Ny = FMath::CeilToInt((Wr.Ye - Wr.Yw) / FRDWildWorld::SiteCellM);
+			TArray<TArray<FRDWildPlace>> Rows; Rows.SetNum(Nx);
+			ParallelFor(Nx, [&](int32 I) { for (int32 J = 0; J < Ny; ++J) Wr.SitesIn(FIntPoint(I, J), Rows[I]); });
+			for (const TArray<FRDWildPlace>& Rw : Rows)
+				for (const FRDWildPlace& P : Rw)
+				{
+					++All;
+					Txt += FString::Printf(TEXT("%s|%d|%s|%.0f|%.0f\n"), Old ? TEXT("before") : TEXT("site"), P.Id, *Wr.SiteKinds[P.Site].Name.ToString(), P.At.X, P.At.Y);
+					if (Port && Wr.SiteKinds[P.Site].Name == TEXT("shipwreck")) Km.Add(FVector2D::Distance(P.At, Port->Site) / 1000.0);
+				}
+			Km.Sort(); FString Ks; for (const double D : Km) Ks += FString::Printf(TEXT(" %.1f"), D);
+			UE_LOG(LogRDWildProbe, Display, TEXT("RDWILDPROBE wrecks31 %s: %d of %d structures, km from the port:%s (%.1f s)"), Old ? TEXT("before") : TEXT("now"), Km.Num(), All, *Ks, FPlatformTime::Seconds() - T31);
+		}
+		bOk &= FFileHelper::SaveStringToFile(Txt, *(Out / TEXT("wrecks31.txt")));
+	}
 	// (the list of 2026-12-14's PR 6, -Ground28Find=<layer>,<x>,<y>[;<layer>,<x>,<y>...]: 888 ground28's finder at each point (a layer's
 	// edge, a point well on it), why the points off it were refused, the jungles' share round it, into ground28find.txt)
 	{

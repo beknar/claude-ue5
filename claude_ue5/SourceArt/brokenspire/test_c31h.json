@@ -1,0 +1,448 @@
+{
+ "tag": "c31h",
+ "plan": [
+  "work24c",
+  "shove27c"
+ ],
+ "level": "brokenspire",
+ "steps": [
+  {
+   "step": "work24 Graymourne",
+   "ok": true,
+   "city_asked": "Graymourne",
+   "city": "Graymourne",
+   "workers_made": 12,
+   "containers": {
+    "off": 647,
+    "on": 647,
+    "same": true,
+    "workers_off": 0
+   },
+   "places": 23,
+   "place_kinds": [
+    "Beg@steps",
+    "Chop@block",
+    "Chop@fish table",
+    "DrawWater@well",
+    "Scrub@trough",
+    "Talk@bakery",
+    "Talk@block",
+    "Talk@bread table",
+    "Talk@delivery",
+    "Talk@desk",
+    "Talk@fish table",
+    "Talk@smithy",
+    "Talk@stand",
+    "Write@desk"
+   ],
+   "places_bad": [],
+   "pieces_laid": [
+    "Town.Work24.BegSeat",
+    "Town.Work24.Block",
+    "Town.Work24.BreadTable",
+    "Town.Work24.Desk",
+    "Town.Work24.FishCrate",
+    "Town.Work24.FishTable",
+    "Town.Work24.Ink",
+    "Town.Work24.Loaves",
+    "Town.Work24.Meat",
+    "Town.Work24.Parchment",
+    "Town.Work24.Stool",
+    "Town.Work24.Trough",
+    "Town.Work24.WellBucket"
+   ],
+   "pieces_missing": [],
+   "pieces_wanted_missing": [],
+   "workers": [
+    {
+     "i": 0,
+     "role": "Washerwoman",
+     "title": "a washerwoman",
+     "def": "GM_Sailor2",
+     "home": 116,
+     "homeless": false
+    },
+    {
+     "i": 1,
+     "role": "Washerwoman",
+     "title": "a washerwoman",
+     "def": "GM_Citizen1",
+     "home": 116,
+     "homeless": false
+    },
+    {
+     "i": 2,
+     "role": "WaterCarrier",
+     "title": "a water carrier",
+     "def": "GM_Citizen3",
+     "home": 116,
+     "homeless": false
+    },
+    {
+     "i": 3,
+     "role": "Butcher",
+     "title": "the butcher",
+     "def": "GM_Citizen2",
+     "home": 116,
+     "homeless": false
+    },
+    {
+     "i": 4,
+     "role": "BakerBoy",
+     "title": "the baker's boy",
+     "def": "GM_Citizen1",
+     "home": 115,
+     "homeless": false
+    },
+    {
+     "i": 5,
+     "role": "Apprentice",
+     "title": "a smith's apprentice",
+     "def": "GM_Citizen2",
+     "home": 93,
+     "homeless": false
+    },
+    {
+     "i": 6,
+     "role": "Apprentice",
+     "title": "a smith's apprentice",
+     "def": "GM_Citizen3",
+     "home": 93,
+     "homeless": false
+    },
+    {
+     "i": 7,
+     "role": "Scribe",
+     "title": "the scribe",
+     "def": "GM_Citizen2",
+     "home": 116,
+     "homeless": false
+    },
+    {
+     "i": 8,
+     "role": "Fishmonger",
+     "title": "the fishmonger",
+     "def": "GM_Citizen3",
+     "home": 116,
+     "homeless": false
+    },
+    {
+     "i": 9,
+     "role": "Fishmonger",
+     "title": "the fishmonger",
+     "def": "GM_Citizen1",
+     "home": 116,
+     "homeless": false
+    },
+    {
+     "i": 10,
+     "role": "Beggar",
+     "title": "a beggar",
+     "def": "Refugee1",
+     "home": -1,
+     "homeless": true
+    },
+    {
+     "i": 11,
+     "role": "Beggar",
+     "title": "a beggar",
+     "def": "Refugee3",
+     "home": -1,
+     "homeless": true
+    }
+   ],
+   "fishmongers": 2,
+   "medieval_roles_in_heaven": [],
+   "workers_seen": {
+    "0": {
+     "role": "Washerwoman",
+     "worked_ok": [
+      "DrawWater@well",
+      "Scrub@trough"
+     ],
+     "worked_bad": {},
+     "moved_cm": 14949
+    },
+    "1": {
+     "role": "Washerwoman",
+     "worked_ok": [
+      "DrawWater@well",
+      "Scrub@trough"
+     ],
+     "worked_bad": {},
+     "moved_cm": 30047
+    },
+    "2": {
+     "role": "WaterCarrier",
+     "worked_ok": [
+      "DrawWater@well",
+      "Talk@delivery"
+     ],
+     "worked_bad": {},
+     "moved_cm": 35713
+    },
+    "3": {
+     "role": "Butcher",
+     "worked_ok": [
+      "Chop@block",
+      "Talk@block"
+     ],
+     "worked_bad": {},
+     "moved_cm": 8662
+    },
+    "4": {
+     "role": "BakerBoy",
+     "worked_ok": [
+      "Talk@bakery",
+      "Talk@bread table"
+     ],
+     "worked_bad": {},
+     "moved_cm": 57981
+    },
+    "5": {
+     "role": "Apprentice",
+     "worked_ok": [
+      "Talk@smithy",
+      "Talk@stand"
+     ],
+     "worked_bad": {},
+     "moved_cm": 68769
+    },
+    "6": {
+     "role": "Apprentice",
+     "worked_ok": [
+      "Talk@smithy",
+      "Talk@stand"
+     ],
+     "worked_bad": {},
+     "moved_cm": 63346
+    },
+    "7": {
+     "role": "Scribe",
+     "worked_ok": [
+      "Talk@desk",
+      "Write@desk"
+     ],
+     "worked_bad": {},
+     "moved_cm": 9724
+    },
+    "8": {
+     "role": "Fishmonger",
+     "worked_ok": [
+      "Chop@fish table",
+      "Talk@fish table"
+     ],
+     "worked_bad": {},
+     "moved_cm": 8589
+    },
+    "9": {
+     "role": "Fishmonger",
+     "worked_ok": [
+      "Chop@fish table",
+      "Talk@fish table"
+     ],
+     "worked_bad": {},
+     "moved_cm": 7176
+    },
+    "10": {
+     "role": "Beggar",
+     "worked_ok": [
+      "Beg@steps"
+     ],
+     "worked_bad": {},
+     "moved_cm": 3708
+    },
+    "11": {
+     "role": "Beggar",
+     "worked_ok": [
+      "Beg@steps"
+     ],
+     "worked_bad": {},
+     "moved_cm": 3229
+    }
+   },
+   "workers_never_at_work": [],
+   "roles": [
+    "Apprentice",
+    "BakerBoy",
+    "Beggar",
+    "Butcher",
+    "Fishmonger",
+    "Scribe",
+    "Washerwoman",
+    "WaterCarrier"
+   ],
+   "roles_missing": [],
+   "carry": {
+    "4": {
+     "role": "BakerBoy",
+     "carried_ways": 23,
+     "places_worked": [
+      "Talk@bakery",
+      "Talk@bread table"
+     ],
+     "moved_cm": 57981,
+     "sample": [
+      {
+       "to": "Talk@bread table",
+       "clip": "AS_Town_CarryBoard",
+       "prop": "SM_FoodKitBread_01a",
+       "at": [
+        9899444,
+        2250
+       ]
+      },
+      {
+       "to": "Talk@bread table",
+       "clip": "AS_Town_CarryBoard",
+       "prop": "SM_FoodKitBread_01a",
+       "at": [
+        9899591,
+        2250
+       ]
+      },
+      {
+       "to": "Talk@bread table",
+       "clip": "AS_Town_CarryBoard",
+       "prop": "SM_FoodKitBread_01a",
+       "at": [
+        9899716,
+        2250
+       ]
+      }
+     ]
+    }
+   },
+   "apprentices": {
+    "5": {
+     "runs_seen": 40,
+     "smithy": true,
+     "stand": true,
+     "sample": [
+      {
+       "to": "Talk@stand",
+       "clip": "Anim_Run_Without_Weapon_Folk",
+       "prop": "SM_ToolHammer_01a",
+       "at": [
+        9908750,
+        -3750
+       ]
+      },
+      {
+       "to": "Talk@stand",
+       "clip": "Anim_Run_Without_Weapon_Folk",
+       "prop": "SM_ToolHammer_01a",
+       "at": [
+        9908750,
+        -3750
+       ]
+      }
+     ]
+    },
+    "6": {
+     "runs_seen": 40,
+     "smithy": true,
+     "stand": true,
+     "sample": [
+      {
+       "to": "Talk@stand",
+       "clip": "Anim_Run_Without_Weapon_Folk",
+       "prop": "SM_ToolHammer_01a",
+       "at": [
+        9908750,
+        -3450
+       ]
+      },
+      {
+       "to": "Talk@stand",
+       "clip": "Anim_Run_Without_Weapon_Folk",
+       "prop": "SM_ToolHammer_01a",
+       "at": [
+        9908750,
+        -3296
+       ]
+      }
+     ]
+    }
+   },
+   "shot": true,
+   "failed": []
+  },
+  {
+   "step": "shove27c",
+   "ok": true,
+   "far": {
+    "on": 1,
+    "up": 0,
+    "in": -1,
+    "comps": 1526,
+    "inst": 1988,
+    "data": 905,
+    "floors": 127,
+    "blds": 127,
+    "ups": 0,
+    "downs": 0,
+    "colliders": 0,
+    "door_copy": 0
+   },
+   "rounds": {
+    "old": {
+     "touch_s": 0.39,
+     "through_s": null,
+     "through_after_touch_s": null,
+     "min_cm": 70,
+     "off_line_cm": 0,
+     "moved_cm": 0,
+     "start_off_line_cm": 0,
+     "person": 61,
+     "bld": 102,
+     "label": "home",
+     "person_up": true,
+     "mid_z_km": 20.0,
+     "shoves": 0,
+     "passes": 0,
+     "last": [],
+     "she_up_after": true,
+     "in_after": 102,
+     "person_up_after": true
+    },
+    "new": {
+     "touch_s": 0.4,
+     "through_s": 1.33,
+     "through_after_touch_s": 0.93,
+     "min_cm": 70,
+     "off_line_cm": 84,
+     "moved_cm": 84,
+     "start_off_line_cm": 0,
+     "person": 61,
+     "bld": 102,
+     "label": "home",
+     "person_up": true,
+     "mid_z_km": 20.0,
+     "shoves": 1,
+     "passes": 0,
+     "last": [
+      {
+       "who": 2,
+       "secs": 0.35,
+       "tried": 3
+      }
+     ],
+     "she_up_after": false,
+     "in_after": -1,
+     "person_up_after": true
+    }
+   },
+   "failed": []
+  }
+ ],
+ "windows_hidden": "claude_ue5 - Unreal Editor, Message Log",
+ "square_dyn_res_found": 1,
+ "shots": [
+  "bs_c31h_work24_Graymourne.png",
+  "bs_c31h_shove27c_door.png"
+ ],
+ "error": null,
+ "saves_put_back": 1,
+ "windows_shown_again": 2
+}

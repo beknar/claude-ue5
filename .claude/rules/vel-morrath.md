@@ -61,3 +61,15 @@ The city is a wilderness town on `brokenspire` with the holy plan (`FRDWildTown:
 - **A picture of a gap is taken from under the gap's side**: from the door's side, from above and from 25 m at the stack's height, the roof
   hid it or it read as a chimney (five rounds); from the ground on the eave's side, looking up past the eave, it floated as in the user's.
 
+## The city dressed (the list of 2026-12-24, PRs 6 and 7: `984 holy`, `RD/RDCity31.cpp`, `884 city31,holy31,holy31b`)
+
+- **A facing is a name, never a style**: the building's style number feeds draws all over the plan; a new number moved residents. Only the pieces' names are exchanged, through one function.
+- **What a later layer puts on the ground covers what the city laid**: the clutter's mud exchanged the paving for its own ground material (c31b). The city's paving is made from that ground, so both keep their channel.
+- **A white wall in its own shade is not white in a picture**: at 11:00 every temple's front lay in shade and read 45 to 94 of 255. The step reads each at three hours and takes the brightest.
+- **A walk at a flight's middle meets its columns**: read the kit's numbers before choosing the line.
+
+## The dressed cities' code (the list of 2026-12-24: `RD/RDCity31.cpp`; its review)
+
+- **A place that changes its kind changes its id**: the wrecks put on the port's shores kept the id of the structure they replaced; in an older save such a wreck would have stood looted, or its quest half done. `WreckIdBit31` gives them ids of their own.
+- **A guard that cannot be asked is not passed**: "would this cut a way" compares with a count made first; with no open tile by the square that count is -1 and everything passed. It lays nothing then.
+- **`AddPiece` takes a piece the table lacks in silence**: ask `Piece()` first when something else (a lift, a light, a count) follows from the piece.
