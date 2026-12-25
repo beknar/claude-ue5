@@ -1,0 +1,135 @@
+{
+ "tag": "s31y",
+ "plan": [
+  "log31"
+ ],
+ "level": "brokenspire",
+ "steps": [
+  {
+   "step": "log31",
+   "ok": true,
+   "read1": [
+    true,
+    false,
+    1
+   ],
+   "found_s": [
+    0.4,
+    0.5
+   ],
+   "message1": "The log of the Patient Heron: its wreck is marked on your map, a chest buried beside it",
+   "read2": [
+    true,
+    0
+   ],
+   "logs": {
+    "search": [
+     0,
+     -1,
+     49
+    ],
+    "logs": [
+     {
+      "id": 151351344,
+      "x": 98732.8,
+      "y": 1863.3,
+      "sx": 98725.8,
+      "sy": 1843.9,
+      "marked": true,
+      "dug": false,
+      "ship": "the Patient Heron"
+     },
+     {
+      "id": 151351340,
+      "x": 98774.8,
+      "y": -4311.5,
+      "sx": 98775.2,
+      "sy": -4293.5,
+      "marked": true,
+      "dug": false,
+      "ship": "the Harrow's Pride"
+     }
+    ]
+   },
+   "km_from_graymourne": [
+    1.89,
+    4.32
+   ],
+   "sites": [
+    "151351344",
+    "151351340"
+   ],
+   "spots": [
+    {
+     "from_hull_m": 20.6,
+     "water": 0.0,
+     "road": 0.0,
+     "h": 86.5,
+     "tier": 15.0
+    },
+    {
+     "from_hull_m": 18.0,
+     "water": 0.0,
+     "road": 0.0,
+     "h": 80.5,
+     "tier": 15.0
+    }
+   ],
+   "saved": true,
+   "loaded": true,
+   "after_load": [
+    {
+     "id": 151351344,
+     "x": 98732.8,
+     "y": 1863.3,
+     "sx": 98725.8,
+     "sy": 1843.9,
+     "marked": true,
+     "dug": false,
+     "ship": "the Patient Heron"
+    },
+    {
+     "id": 151351340,
+     "x": 98774.8,
+     "y": -4311.5,
+     "sx": 98775.2,
+     "sy": -4293.5,
+     "marked": true,
+     "dug": false,
+     "ship": "the Harrow's Pride"
+    }
+   ],
+   "dig": {
+    "from_spot_m": 1.2,
+    "prompt": "dig up the buried chest",
+    "f": "treasure",
+    "gold": 354,
+    "dug": true,
+    "map_gone": true,
+    "log": true
+   },
+   "forgotten": 2,
+   "failed": [],
+   "conds": {
+    "one_at_a_time": true,
+    "both_told": true,
+    "each_its_own": true,
+    "nearest_first": true,
+    "shipwrecks": true,
+    "treasure_maps": true,
+    "dry_spots": true,
+    "kept_by_a_save": true,
+    "dug_up": true,
+    "no_error": true
+   }
+  }
+ ],
+ "windows_hidden": "claude_ue5 - Unreal Editor, Message Log",
+ "square_dyn_res_found": 1,
+ "shots": [
+  "wd_s31y_log31_wreck.png"
+ ],
+ "error": null,
+ "saves_put_back": 1,
+ "windows_shown_again": 2
+}

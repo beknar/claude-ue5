@@ -1,0 +1,275 @@
+{
+ "tag": "g31e",
+ "plan": [
+  "port31look"
+ ],
+ "level": "brokenspire",
+ "steps": [
+  {
+   "step": "port31look",
+   "ok": true,
+   "failed": [],
+   "pics": {
+    "harbour_light": [
+     {
+      "h": 12.0,
+      "pic": "bs_g31e_port31look_harbour_light_12.png",
+      "luma": 98.3,
+      "bright_pct": 0.81
+     },
+     {
+      "h": 22.0,
+      "pic": "bs_g31e_port31look_harbour_light_22.png",
+      "luma": 52.2,
+      "bright_pct": 0.75
+     }
+    ],
+    "boat_slip": [
+     {
+      "h": 12.0,
+      "pic": "bs_g31e_port31look_boat_slip_12.png",
+      "luma": 98.0,
+      "bright_pct": 0.47
+     },
+     {
+      "h": 22.0,
+      "pic": "bs_g31e_port31look_boat_slip_22.png",
+      "luma": 50.6,
+      "bright_pct": 0.38
+     }
+    ],
+    "crane": [
+     {
+      "h": 12.0,
+      "pic": "bs_g31e_port31look_crane_12.png",
+      "luma": 93.1,
+      "bright_pct": 0.43
+     },
+     {
+      "h": 22.0,
+      "pic": "bs_g31e_port31look_crane_22.png",
+      "luma": 45.9,
+      "bright_pct": 0.41
+     }
+    ],
+    "pergola": [
+     {
+      "h": 12.0,
+      "pic": "bs_g31e_port31look_pergola_12.png",
+      "luma": 80.9,
+      "bright_pct": 0.48
+     },
+     {
+      "h": 22.0,
+      "pic": "bs_g31e_port31look_pergola_22.png",
+      "luma": 45.3,
+      "bright_pct": 0.46
+     }
+    ],
+    "net_racks": [
+     {
+      "h": 12.0,
+      "pic": "bs_g31e_port31look_net_racks_12.png",
+      "luma": 86.0,
+      "bright_pct": 0.5
+     },
+     {
+      "h": 22.0,
+      "pic": "bs_g31e_port31look_net_racks_22.png",
+      "luma": 44.3,
+      "bright_pct": 0.48
+     }
+    ],
+    "cargo": [
+     {
+      "h": 12.0,
+      "pic": "bs_g31e_port31look_cargo_12.png",
+      "luma": 79.1,
+      "bright_pct": 0.88
+     },
+     {
+      "h": 22.0,
+      "pic": "bs_g31e_port31look_cargo_22.png",
+      "luma": 39.5,
+      "bright_pct": 0.48
+     }
+    ],
+    "lantern_quay": [
+     {
+      "h": 12.0,
+      "pic": "bs_g31e_port31look_lantern_quay_12.png",
+      "luma": 89.3,
+      "bright_pct": 0.73
+     },
+     {
+      "h": 22.0,
+      "pic": "bs_g31e_port31look_lantern_quay_22.png",
+      "luma": 52.8,
+      "bright_pct": 0.53
+     }
+    ],
+    "watchtower": [
+     {
+      "h": 12.0,
+      "pic": "bs_g31e_port31look_watchtower_12.png",
+      "luma": 93.7,
+      "bright_pct": 0.78
+     },
+     {
+      "h": 22.0,
+      "pic": "bs_g31e_port31look_watchtower_22.png",
+      "luma": 47.3,
+      "bright_pct": 0.78
+     }
+    ],
+    "watchtower_near": [
+     {
+      "h": 12.0,
+      "pic": "bs_g31e_port31look_watchtower_near_12.png",
+      "luma": 97.4,
+      "bright_pct": 9.25
+     },
+     {
+      "h": 22.0,
+      "pic": "bs_g31e_port31look_watchtower_near_22.png",
+      "luma": 88.5,
+      "bright_pct": 8.94
+     }
+    ],
+    "street_bridge": [
+     {
+      "h": 12.0,
+      "pic": "bs_g31e_port31look_street_bridge_12.png",
+      "luma": 106.9,
+      "bright_pct": 0.75
+     },
+     {
+      "h": 22.0,
+      "pic": "bs_g31e_port31look_street_bridge_22.png",
+      "luma": 63.1,
+      "bright_pct": 0.62
+     }
+    ],
+    "pergola_open": [
+     {
+      "h": 12.0,
+      "pic": "bs_g31e_port31look_pergola_open_12.png",
+      "luma": 68.4,
+      "bright_pct": 0.46
+     },
+     {
+      "h": 22.0,
+      "pic": "bs_g31e_port31look_pergola_open_22.png",
+      "luma": 48.6,
+      "bright_pct": 0.46
+     }
+    ],
+    "lantern_main": [
+     {
+      "h": 12.0,
+      "pic": "bs_g31e_port31look_lantern_main_12.png",
+      "luma": 93.1,
+      "bright_pct": 0.62
+     },
+     {
+      "h": 22.0,
+      "pic": "bs_g31e_port31look_lantern_main_22.png",
+      "luma": 54.5,
+      "bright_pct": 0.62
+     }
+    ]
+   },
+   "sets": {
+    "harbour_light": 1,
+    "boat_slip": 1,
+    "crane": 2,
+    "pergola": 1,
+    "net_racks": 3,
+    "cargo": 4,
+    "lantern_quay": 4,
+    "watchtower": 2,
+    "watchtower_near": 1,
+    "street_bridge": 2,
+    "pergola_open": 1,
+    "lantern_main": 3
+   },
+   "short": [],
+   "faced": {
+    "Port31C": 9,
+    "Port31B": 61,
+    "Port31A": 48
+   },
+   "street": [
+    "bs_g31e_port31look_street_12.png",
+    "bs_g31e_port31look_street_22.png"
+   ],
+   "roofs": {
+    "clay": 109,
+    "slate": 9
+   },
+   "dress": {
+    "Port31.DormerClayN": 36,
+    "Port31.LanternBig": 5,
+    "Port31.SignMug": 1,
+    "Port31.AwningRed": 15,
+    "Port31.BarrelsA": 24,
+    "Port31.BarrelsB": 10,
+    "Port31.Chimney": 62,
+    "Port31.DormerSlateN": 3,
+    "Port31.SignRope": 3,
+    "Port31.Tub": 64,
+    "Port31.Nets": 1,
+    "Port31.HoistBeam": 10,
+    "Port31.SignFish": 5,
+    "Port31.AwningCream": 4,
+    "Port31.DormerClayP": 46,
+    "Port31.DormerSlateP": 2,
+    "Port31.SignAnchor": 4,
+    "Port31.FlowerBox": 208,
+    "Port31.Lantern": 18,
+    "Port31.SignPearl": 5
+   },
+   "under_bridges_cm": [
+    422,
+    422
+   ],
+   "fog": {
+    "clear": 0.45,
+    "overcast": 1.0
+   }
+  }
+ ],
+ "windows_hidden": "claude_ue5 - Unreal Editor, Message Log",
+ "square_dyn_res_found": 1,
+ "shots": [
+  "bs_g31e_port31look_harbour_light_12.png",
+  "bs_g31e_port31look_boat_slip_12.png",
+  "bs_g31e_port31look_crane_12.png",
+  "bs_g31e_port31look_pergola_12.png",
+  "bs_g31e_port31look_net_racks_12.png",
+  "bs_g31e_port31look_cargo_12.png",
+  "bs_g31e_port31look_lantern_quay_12.png",
+  "bs_g31e_port31look_watchtower_12.png",
+  "bs_g31e_port31look_watchtower_near_12.png",
+  "bs_g31e_port31look_street_bridge_12.png",
+  "bs_g31e_port31look_pergola_open_12.png",
+  "bs_g31e_port31look_lantern_main_12.png",
+  "bs_g31e_port31look_street_12.png",
+  "bs_g31e_port31look_harbour_light_22.png",
+  "bs_g31e_port31look_boat_slip_22.png",
+  "bs_g31e_port31look_crane_22.png",
+  "bs_g31e_port31look_pergola_22.png",
+  "bs_g31e_port31look_net_racks_22.png",
+  "bs_g31e_port31look_cargo_22.png",
+  "bs_g31e_port31look_lantern_quay_22.png",
+  "bs_g31e_port31look_watchtower_22.png",
+  "bs_g31e_port31look_watchtower_near_22.png",
+  "bs_g31e_port31look_street_bridge_22.png",
+  "bs_g31e_port31look_pergola_open_22.png",
+  "bs_g31e_port31look_lantern_main_22.png",
+  "bs_g31e_port31look_street_22.png"
+ ],
+ "error": null,
+ "saves_put_back": 1,
+ "windows_shown_again": 2
+}

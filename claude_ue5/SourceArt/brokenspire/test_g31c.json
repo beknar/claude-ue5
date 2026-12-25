@@ -1,0 +1,502 @@
+{
+ "tag": "g31c",
+ "plan": [
+  "port",
+  "port11"
+ ],
+ "level": "brokenspire",
+ "steps": [
+  {
+   "step": "port",
+   "ok": true,
+   "site_km": [
+    99.0,
+    0.0
+   ],
+   "sea_north_m": 200,
+   "state": [
+    "2",
+    "Graymourne",
+    "0",
+    "1",
+    "0",
+    "13.3",
+    "1",
+    "1",
+    "1",
+    "9905000",
+    "0",
+    "0"
+   ],
+   "plan": 3,
+   "dungeon_level": "/Game/RandomDungeon/Maps/sewers",
+   "kinds": {
+    "temple": 1,
+    "tavern": 1,
+    "smithy": 1,
+    "store": 3,
+    "healer": 1,
+    "storehouse": 1,
+    "barracks": 1,
+    "chapel": 1,
+    "warehouse": 4,
+    "home": 106,
+    "sluice house": 1
+   },
+   "homes": {
+    "all": 106,
+    "burned": 2,
+    "boarded": 22
+   },
+   "sluice_house": {
+    "label": "The Sluice House",
+    "rooms": 1,
+    "from_middle_m": 14
+   },
+   "spots": {
+    "circle": 1,
+    "mill": 1,
+    "tower": 18,
+    "gate": 1,
+    "well": 1,
+    "board": 1,
+    "stall": 12,
+    "lamp": 4,
+    "grave": 16,
+    "graveyard": 1,
+    "stable": 1,
+    "tent": 3,
+    "pier": 5,
+    "ship": 5,
+    "boat": 5,
+    "wreck": 2,
+    "body": 14,
+    "gibbet": 3,
+    "dock props": 4,
+    "still": 1,
+    "altar": 1,
+    "bar": 1,
+    "smith": 1,
+    "counter": 3,
+    "basin": 1,
+    "stash": 1
+   },
+   "inside": {
+    "temple": {
+     "n": 1,
+     "with_rooms": 1,
+     "with_door": 1,
+     "containers": 0
+    },
+    "tavern": {
+     "n": 1,
+     "with_rooms": 1,
+     "with_door": 1,
+     "containers": 4
+    },
+    "smithy": {
+     "n": 1,
+     "with_rooms": 1,
+     "with_door": 1,
+     "containers": 0
+    },
+    "store": {
+     "n": 3,
+     "with_rooms": 3,
+     "with_door": 3,
+     "containers": 60
+    },
+    "healer": {
+     "n": 1,
+     "with_rooms": 1,
+     "with_door": 1,
+     "containers": 7
+    },
+    "storehouse": {
+     "n": 1,
+     "with_rooms": 1,
+     "with_door": 1,
+     "containers": 13
+    },
+    "barracks": {
+     "n": 1,
+     "with_rooms": 1,
+     "with_door": 1,
+     "containers": 14
+    },
+    "chapel": {
+     "n": 1,
+     "with_rooms": 1,
+     "with_door": 1,
+     "containers": 0
+    },
+    "warehouse": {
+     "n": 4,
+     "with_rooms": 4,
+     "with_door": 4,
+     "containers": 141
+    },
+    "home": {
+     "n": 104,
+     "with_rooms": 104,
+     "with_door": 104,
+     "containers": 408
+    },
+    "sluice house": {
+     "n": 1,
+     "with_rooms": 1,
+     "with_door": 1,
+     "containers": 0
+    }
+   },
+   "containers": 647,
+   "doors": 138,
+   "piece_counts": {
+    "SM_Gangway_01": 80,
+    "SM_Pier_Pilings_01a": 80,
+    "SM_Mooring_post_NN_01h": 10,
+    "SM_VikingBoat_01a": 0,
+    "SM_SmallBoat": 5,
+    "SM_BrokenShip": 2,
+    "SM_Dead_Pirate_01c": 6,
+    "SM_Dead_Pirate_01d": 8,
+    "SM_Gibbet_A": 3,
+    "SM_FishRack_SM_FishRack_Wood": 4,
+    "SM_FishRack_SM_FishRack_Fish": 4,
+    "SM_BigFishNet": 4,
+    "SM_Crab_Cages_01a": 4,
+    "SM_Sewer_Tube_Gate_01a": 1
+   },
+   "harbour_water": [
+    "HarbourWater"
+   ],
+   "roles": {
+    "Preacher": 1,
+    "Idiot": 1,
+    "Mourner": 4,
+    "Guard": 4,
+    "Captain": 1,
+    "Militia": 4,
+    "Refugee": 4,
+    "Sailor": 10,
+    "Fisher": 4,
+    "Elder": 1,
+    "Priest": 1,
+    "Innkeeper": 1,
+    "Drunk": 1,
+    "Scholar": 1,
+    "Smith": 1,
+    "Trader": 15,
+    "Healer": 1,
+    "Keeper": 1,
+    "Soldier": 3,
+    "Dockhand": 8,
+    "Townsfolk": 84,
+    "Child": 15,
+    "Washerwoman": 2,
+    "WaterCarrier": 1,
+    "Butcher": 1,
+    "BakerBoy": 1,
+    "Apprentice": 2,
+    "Scribe": 1,
+    "Fishmonger": 2,
+    "Beggar": 2
+   },
+   "titles": [
+    "Bram Salter",
+    "Captain Vey",
+    "Coroner Thaddeus Pell",
+    "Corwin Keel",
+    "Elias Driftwood",
+    "Finn Rigger",
+    "Haldor Brine",
+    "Harbourmaster Edda Strand",
+    "Lottie Wick",
+    "Mags Fennick",
+    "Mairen Pearl",
+    "Mother Wren of the Tides",
+    "Old Gull",
+    "Old Morgen",
+    "Osric Tarr",
+    "Rosamund Brine",
+    "Sister Morwenna",
+    "Tamsin Gull",
+    "Watch-Captain Bram Hollow",
+    "Wren Inkfish",
+    "Ysolde Tar"
+   ],
+   "harbourmaster": {
+    "found": true,
+    "said": "talk",
+    "panel": [
+     "Where do the bodies come from?",
+     "What is under the town?",
+     "How do I get down?",
+     "Quest: Down the Old Grate",
+     "Farewell"
+    ]
+   },
+   "port_fog": 1.0,
+   "port_fog_wait_s": 8.1,
+   "fog": [
+    {
+     "start_m": 5.0,
+     "density": 0.18
+    }
+   ],
+   "pier_walk": {
+    "z_on_deck": 91,
+    "z_min_pushed": -167,
+    "on_ground": true
+   },
+   "pier_push": [
+    {
+     "side": 1.0,
+     "off_middle_m": 5.75,
+     "z": -167
+    },
+    {
+     "side": -1.0,
+     "off_middle_m": 7.44,
+     "z": -165
+    }
+   ],
+   "on_pier": {},
+   "harbour_edges": {},
+   "deck_edges": {},
+   "gate_from_sluice_m": 14,
+   "gate_travel": "catacombs",
+   "open": true
+  },
+  {
+   "step": "port11",
+   "ok": false,
+   "open": true,
+   "ramps": 8,
+   "water0": {
+    "in": false,
+    "splashes": 2,
+    "rings": 6,
+    "at": [
+     9923569.0,
+     -14021.0,
+     -110.0
+    ],
+    "fx": true
+   },
+   "mouth_lines": [
+    {
+     "from": [
+      9921180,
+      -15150
+     ],
+     "hit_m": null,
+     "what": null
+    },
+    {
+     "from": [
+      9921180,
+      -10050
+     ],
+     "hit_m": null,
+     "what": null
+    },
+    {
+     "from": [
+      9921180,
+      -3450
+     ],
+     "hit_m": null,
+     "what": null
+    },
+    {
+     "from": [
+      9921180,
+      3150
+     ],
+     "hit_m": null,
+     "what": null
+    },
+    {
+     "from": [
+      9921180,
+      9750
+     ],
+     "hit_m": null,
+     "what": null
+    },
+    {
+     "from": [
+      9921180,
+      14850
+     ],
+     "hit_m": null,
+     "what": null
+    }
+   ],
+   "walled": [],
+   "sea": [
+    {
+     "m": 170,
+     "kind": 1,
+     "ground_z": -260,
+     "water_z": -110
+    },
+    {
+     "m": 230,
+     "kind": 1,
+     "ground_z": -260,
+     "water_z": -110
+    },
+    {
+     "m": 260,
+     "kind": 1,
+     "ground_z": -260,
+     "water_z": -110
+    },
+    {
+     "m": 300,
+     "kind": 1,
+     "ground_z": -286,
+     "water_z": -110
+    },
+    {
+     "m": 400,
+     "kind": 1,
+     "ground_z": -484,
+     "water_z": -110
+    },
+    {
+     "m": 600,
+     "kind": 1,
+     "ground_z": -1044,
+     "water_z": -110
+    },
+    {
+     "m": 900,
+     "kind": 1,
+     "ground_z": -1560,
+     "water_z": -111
+    },
+    {
+     "m": 1500,
+     "kind": 1,
+     "ground_z": -4274,
+     "water_z": -114
+    },
+    {
+     "m": 2300,
+     "kind": 1,
+     "ground_z": -6285,
+     "water_z": -188
+    }
+   ],
+   "coast": [
+    {
+     "off_m": -4000,
+     "max_drop_m": 0.73,
+     "shore_m": -160,
+     "h_inland": 82.8
+    },
+    {
+     "off_m": -2000,
+     "max_drop_m": 0.73,
+     "shore_m": -300,
+     "h_inland": 85.5
+    },
+    {
+     "off_m": -1000,
+     "max_drop_m": 0.68,
+     "shore_m": -300,
+     "h_inland": 86.1
+    },
+    {
+     "off_m": 1000,
+     "max_drop_m": 0.49,
+     "shore_m": 420,
+     "h_inland": 91.0
+    },
+    {
+     "off_m": 2000,
+     "max_drop_m": 0.54,
+     "shore_m": -300,
+     "h_inland": 84.5
+    },
+    {
+     "off_m": 4000,
+     "max_drop_m": 0.64,
+     "shore_m": -300,
+     "h_inland": 72.0
+    }
+   ],
+   "fall": {
+    "z0": 85,
+    "z": 85,
+    "z_min": -51,
+    "splashes": 1,
+    "in": false,
+    "splash_at": [
+     9921400.0,
+     -9550.0,
+     -110.0
+    ],
+    "face_under": -1000000000,
+    "rings_wading": 0,
+    "in_while_wading": false,
+    "rings_live_max": 4,
+    "out": {
+     "z_at_foot": -165,
+     "in_at_foot": true,
+     "z": 85,
+     "past_top_m": 10.47,
+     "in": false,
+     "on_ground": true
+    }
+   },
+   "heads": {
+    "people": 178,
+    "headless": [
+     {
+      "mesh": "SK_UE5_NPC_Beggar_03_Full_01",
+      "over_neck_cm": 0.4
+     },
+     {
+      "mesh": "SKM_NPC_Character_01_Full_01",
+      "over_neck_cm": -3.0
+     },
+     {
+      "mesh": "SKM_NPC_Character_02_Full_01",
+      "over_neck_cm": 5.9
+     },
+     {
+      "mesh": "SK_UE5_NPC_Beggar_03_Full_01",
+      "over_neck_cm": 0.4
+     },
+     {
+      "mesh": "SKM_NPC_Character_01_Full_01",
+      "over_neck_cm": -3.0
+     },
+     {
+      "mesh": "SK_UE5_NPC_Beggar_03_Full_02",
+      "over_neck_cm": -7.9
+     }
+    ]
+   }
+  }
+ ],
+ "windows_hidden": "claude_ue5 - Unreal Editor, Message Log",
+ "square_dyn_res_found": 1,
+ "shots": [
+  "bs_g31c_gm_harbour.png",
+  "bs_g31c_gm_quay.png",
+  "bs_g31c_gm_mouth.png",
+  "bs_g31c_gm_dead.png",
+  "bs_g31c_gm_sewer_gate.png",
+  "bs_g31c_port11_splash.png",
+  "bs_g31c_port11_wake.png",
+  "bs_g31c_port11_mouth.png"
+ ],
+ "error": null,
+ "saves_put_back": 1,
+ "windows_shown_again": 2
+}
