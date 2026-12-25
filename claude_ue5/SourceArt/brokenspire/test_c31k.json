@@ -1,0 +1,371 @@
+{
+ "tag": "c31k",
+ "plan": [
+  "windows18"
+ ],
+ "level": "brokenspire",
+ "steps": [
+  {
+   "step": "windows18",
+   "ok": false,
+   "cities": {
+    "Brokenspire": {
+     "built_wait_s": 0.0,
+     "state": {
+      "boarded": 1224,
+      "glass": 0,
+      "unmeasured": 0,
+      "outside": 19449,
+      "inside": 0,
+      "inside_left": 0,
+      "on": 1
+     },
+     "windows": 1224,
+     "glass": 0,
+     "panes17": 0,
+     "rays_out": 39525,
+     "bare_out": 0,
+     "board_out": 39525,
+     "glass_boarded": 0,
+     "unmeasured": 0,
+     "met_out": [],
+     "inside": [
+      {
+       "bld": 0,
+       "in": 0,
+       "boards_in": 684,
+       "left_out": 0,
+       "rays": 1900,
+       "bare": 0,
+       "board": 1900,
+       "other": 0,
+       "met": [],
+       "pic_in": "bs_c31k_windows18_Brokenspire_in.png"
+      },
+      {
+       "bld": 1,
+       "in": 1,
+       "boards_in": 559,
+       "left_out": 0,
+       "rays": 1075,
+       "bare": 0,
+       "board": 1055,
+       "other": 20,
+       "met": [
+        "Actor.InstancedStaticMeshComponent_0:SM_Kit_Fireplace15@14"
+       ]
+      },
+      {
+       "bld": 2,
+       "in": 2,
+       "boards_in": 339,
+       "left_out": 0,
+       "rays": 775,
+       "bare": 0,
+       "board": 775,
+       "other": 0,
+       "met": []
+      }
+     ],
+     "pic_out": "bs_c31k_windows18_Brokenspire_out.png"
+    },
+    "Vel Morrath": {
+     "built_wait_s": 0.0,
+     "state": {
+      "boarded": 1570,
+      "glass": 0,
+      "unmeasured": 0,
+      "outside": 25382,
+      "inside": 0,
+      "inside_left": 0,
+      "on": 1
+     },
+     "windows": 1570,
+     "glass": 0,
+     "panes17": 0,
+     "rays_out": 39250,
+     "bare_out": 0,
+     "board_out": 39250,
+     "glass_boarded": 0,
+     "unmeasured": 0,
+     "met_out": [],
+     "inside": [
+      {
+       "bld": 0,
+       "in": 0,
+       "boards_in": 651,
+       "left_out": 0,
+       "rays": 775,
+       "bare": 0,
+       "board": 775,
+       "other": 0,
+       "met": [],
+       "pic_in": "bs_c31k_windows18_Vel_Morrath_in.png"
+      },
+      {
+       "bld": 1,
+       "in": 1,
+       "boards_in": 368,
+       "left_out": 0,
+       "rays": 600,
+       "bare": 0,
+       "board": 600,
+       "other": 0,
+       "met": []
+      },
+      {
+       "bld": 2,
+       "in": 2,
+       "boards_in": 254,
+       "left_out": 0,
+       "rays": 400,
+       "bare": 0,
+       "board": 400,
+       "other": 0,
+       "met": []
+      }
+     ],
+     "pic_out": "bs_c31k_windows18_Vel_Morrath_out.png"
+    },
+    "Ashenreach": {
+     "built_wait_s": 0.0,
+     "state": {
+      "boarded": 1629,
+      "glass": 0,
+      "unmeasured": 0,
+      "outside": 25797,
+      "inside": 0,
+      "inside_left": 0,
+      "on": 1
+     },
+     "windows": 1629,
+     "glass": 0,
+     "panes17": 0,
+     "rays_out": 42575,
+     "bare_out": 0,
+     "board_out": 42575,
+     "glass_boarded": 0,
+     "unmeasured": 0,
+     "met_out": [],
+     "inside": [
+      {
+       "bld": 0,
+       "in": 0,
+       "boards_in": 846,
+       "left_out": 0,
+       "rays": 2350,
+       "bare": 0,
+       "board": 2350,
+       "other": 0,
+       "met": []
+      },
+      {
+       "bld": 1,
+       "in": 1,
+       "boards_in": 401,
+       "left_out": 0,
+       "rays": 625,
+       "bare": 0,
+       "board": 619,
+       "other": 6,
+       "met": [
+        "Actor.InstancedStaticMeshComponent_1:SM_Kit_ShelfRack@22",
+        "Actor.InstancedStaticMeshComponent_1:SM_Kit_ShelfRack@23"
+       ]
+      },
+      {
+       "bld": 2,
+       "in": 2,
+       "boards_in": 324,
+       "left_out": 0,
+       "rays": 500,
+       "bare": 0,
+       "board": 495,
+       "other": 5,
+       "met": [
+        "Actor.InstancedStaticMeshComponent_4:SM_Kit_ToolBoard@24"
+       ]
+      }
+     ],
+     "pic_out": "bs_c31k_windows18_Ashenreach_out.png"
+    },
+    "Graymourne": {
+     "built_wait_s": 0.0,
+     "state": {
+      "boarded": 1482,
+      "glass": 0,
+      "unmeasured": 0,
+      "outside": 38520,
+      "inside": 0,
+      "inside_left": 0,
+      "on": 1
+     },
+     "windows": 1482,
+     "glass": 0,
+     "panes17": 0,
+     "rays_out": 94300,
+     "bare_out": 0,
+     "board_out": 94300,
+     "glass_boarded": 0,
+     "unmeasured": 0,
+     "met_out": [],
+     "inside": [
+      {
+       "bld": 0,
+       "in": 0,
+       "boards_in": 1728,
+       "left_out": 0,
+       "rays": 5200,
+       "bare": 0,
+       "board": 5200,
+       "other": 0,
+       "met": []
+      },
+      {
+       "bld": 1,
+       "in": 1,
+       "boards_in": 651,
+       "left_out": 0,
+       "rays": 1525,
+       "bare": 0,
+       "board": 1525,
+       "other": 0,
+       "met": []
+      },
+      {
+       "bld": 2,
+       "in": 2,
+       "boards_in": 438,
+       "left_out": 0,
+       "rays": 1050,
+       "bare": 0,
+       "board": 1050,
+       "other": 0,
+       "met": []
+      }
+     ],
+     "pic_out": "bs_c31k_windows18_Graymourne_out.png"
+    },
+    "Kethrys Spire": {
+     "built_wait_s": 0.0,
+     "state": {
+      "boarded": 1735,
+      "glass": 0,
+      "unmeasured": 0,
+      "outside": 26354,
+      "inside": 0,
+      "inside_left": 0,
+      "on": 1
+     },
+     "windows": 1735,
+     "glass": 0,
+     "panes17": 0,
+     "rays_out": 43375,
+     "bare_out": 2,
+     "board_out": 43373,
+     "glass_boarded": 0,
+     "unmeasured": 0,
+     "met_out": [],
+     "inside": [
+      {
+       "bld": 0,
+       "in": 0,
+       "boards_in": 920,
+       "left_out": 0,
+       "rays": 1150,
+       "bare": 0,
+       "board": 1150,
+       "other": 0,
+       "met": []
+      },
+      {
+       "bld": 1,
+       "in": 1,
+       "boards_in": 598,
+       "left_out": 2,
+       "rays": 775,
+       "bare": 0,
+       "board": 744,
+       "other": 31,
+       "met": [
+        "RDSection.StaticMeshComponent_1187:SM_Kit_BedSingle@9",
+        "RDSection.StaticMeshComponent_1186:SM_Kit_BedSingle@10",
+        "RDSection.StaticMeshComponent_1186:SM_Kit_BedSingle@4",
+        "RDSection.StaticMeshComponent_170:SM_barrel_01_body@4",
+        "RDSection.StaticMeshComponent_170:SM_barrel_01_body@21",
+        "RDSection.StaticMeshComponent_170:SM_barrel_01_body@10",
+        "RDSection.StaticMeshComponent_1299:SM_Kit_BedSingle@9",
+        "RDSection.StaticMeshComponent_1300:SM_Kit_BedSingle@10"
+       ]
+      },
+      {
+       "bld": 2,
+       "in": 2,
+       "boards_in": 354,
+       "left_out": 0,
+       "rays": 625,
+       "bare": 0,
+       "board": 625,
+       "other": 0,
+       "met": []
+      }
+     ],
+     "pic_out": "bs_c31k_windows18_Kethrys_Spire_out.png"
+    },
+    "Heaven": {
+     "built_wait_s": 0.0,
+     "state": {
+      "boarded": 0,
+      "glass": 1521,
+      "unmeasured": 0,
+      "outside": 0,
+      "inside": 0,
+      "inside_left": 0,
+      "on": 1
+     },
+     "windows": 1521,
+     "glass": 1521,
+     "panes17": 0,
+     "rays_out": 0,
+     "bare_out": 0,
+     "board_out": 0,
+     "glass_boarded": 0,
+     "unmeasured": 0,
+     "met_out": [],
+     "inside": [],
+     "pic_glass": "bs_c31k_windows18_Heaven_glass.png"
+    }
+   },
+   "fps_boards": {
+    "on": {
+     "fps": 24.4,
+     "p95_ms": 50.1
+    },
+    "off": {
+     "fps": 25.2,
+     "p95_ms": 50.6
+    },
+    "on2": {
+     "fps": 26.2,
+     "p95_ms": 48.2
+    }
+   },
+   "immersive_board_components": 0
+  }
+ ],
+ "windows_hidden": "claude_ue5 - Unreal Editor, Message Log",
+ "square_dyn_res_found": 1,
+ "shots": [
+  "bs_c31k_windows18_Brokenspire_in.png",
+  "bs_c31k_windows18_Brokenspire_out.png",
+  "bs_c31k_windows18_Vel_Morrath_in.png",
+  "bs_c31k_windows18_Vel_Morrath_out.png",
+  "bs_c31k_windows18_Ashenreach_out.png",
+  "bs_c31k_windows18_Graymourne_out.png",
+  "bs_c31k_windows18_Kethrys_Spire_out.png",
+  "bs_c31k_windows18_Heaven_glass.png"
+ ],
+ "error": null,
+ "saves_put_back": 1,
+ "windows_shown_again": 2
+}

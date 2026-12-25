@@ -1,0 +1,105 @@
+{
+ "tag": "c31l",
+ "plan": [
+  "windows18@Kethrys"
+ ],
+ "level": "brokenspire",
+ "steps": [
+  {
+   "step": "windows18",
+   "ok": true,
+   "cities": {
+    "Kethrys Spire": {
+     "built_wait_s": 0.0,
+     "state": {
+      "boarded": 1764,
+      "glass": 0,
+      "unmeasured": 0,
+      "outside": 26745,
+      "inside": 0,
+      "inside_left": 0,
+      "on": 1
+     },
+     "windows": 1764,
+     "glass": 0,
+     "panes17": 0,
+     "rays_out": 44100,
+     "bare_out": 0,
+     "board_out": 44100,
+     "glass_boarded": 0,
+     "unmeasured": 0,
+     "met_out": [],
+     "inside": [
+      {
+       "bld": 0,
+       "in": 0,
+       "boards_in": 860,
+       "left_out": 0,
+       "rays": 1075,
+       "bare": 0,
+       "board": 1074,
+       "other": 1,
+       "met": [
+        "RDSection.StaticMeshComponent_1149:SM_Kit_BedSingle@9"
+       ]
+      },
+      {
+       "bld": 1,
+       "in": 1,
+       "boards_in": 481,
+       "left_out": 0,
+       "rays": 625,
+       "bare": 0,
+       "board": 604,
+       "other": 21,
+       "met": [
+        "RDSection.StaticMeshComponent_1280:SM_Kit_BedSingle@10",
+        "RDSection.StaticMeshComponent_1280:SM_Kit_BedSingle@4",
+        "RDSection.StaticMeshComponent_1283:SM_Kit_BedSingle@10",
+        "RDSection.StaticMeshComponent_1283:SM_Kit_BedSingle@4",
+        "RDSection.StaticMeshComponent_1282:SM_Kit_BedSingle@10",
+        "RDSection.StaticMeshComponent_1282:SM_Kit_BedSingle@4",
+        "Actor.InstancedStaticMeshComponent_0:SM_Kit_Fireplace15@15"
+       ]
+      },
+      {
+       "bld": 2,
+       "in": 2,
+       "boards_in": 329,
+       "left_out": 0,
+       "rays": 575,
+       "bare": 0,
+       "board": 575,
+       "other": 0,
+       "met": []
+      }
+     ],
+     "pic_out": "bs_c31l_windows18_Kethrys_Spire_out.png"
+    }
+   },
+   "fps_boards": {
+    "on": {
+     "fps": 18.3,
+     "p95_ms": 70.7
+    },
+    "off": {
+     "fps": 16.9,
+     "p95_ms": 70.3
+    },
+    "on2": {
+     "fps": 20.2,
+     "p95_ms": 65.2
+    }
+   },
+   "immersive_board_components": 0
+  }
+ ],
+ "windows_hidden": "claude_ue5 - Unreal Editor, Message Log",
+ "square_dyn_res_found": 1,
+ "shots": [
+  "bs_c31l_windows18_Kethrys_Spire_out.png"
+ ],
+ "error": null,
+ "saves_put_back": 1,
+ "windows_shown_again": 2
+}

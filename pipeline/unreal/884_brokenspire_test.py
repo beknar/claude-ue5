@@ -9159,7 +9159,7 @@ def step_windows18():
     cv0 = unreal.SystemLibrary.get_console_variable_int_value("rd.Structures17")
     unreal.SystemLibrary.execute_console_command(G["w"], "rd.Boards18Trace 1")
     try:
-        for city in ("Brokenspire", "Vel Morrath", "Ashenreach", "Graymourne", "Kethrys Spire", "Heaven"):
+        for city in [c for c in ("Brokenspire", "Vel Morrath", "Ashenreach", "Graymourne", "Kethrys Spire", "Heaven") if not G.get("arg") or c.startswith(tuple(G["arg"].split("+")))]:
             r = {}
             if city != "Brokenspire" or not section(): yield from to_town(city)
             refresh(); g = G["gen"]
@@ -9188,6 +9188,7 @@ def step_windows18():
                 if w["holes"] == 0: unmeas += 1; continue
                 if t:
                     rays += t["rays"]; bare += t["none"]; board += t["board"]
+                    if t["none"]: r.setdefault("bare_at", []).append((w["idx"], w["bld"], w["piece"], t["none"]))
                     for m in t["met"]:
                         if len(met_out) < 12 and m not in met_out: met_out.append(m)
             r.update({"rays_out": rays, "bare_out": bare, "board_out": board, "glass_boarded": glass_boarded, "unmeasured": unmeas, "met_out": met_out})
@@ -9251,7 +9252,7 @@ def step_windows18():
         yield from rwait(2.5); refresh()
         quiet(False)
     cs = res["cities"]
-    ok = "error" not in res and len(cs) == 6 and res.get("immersive_board_components", 1) == 0
+    ok = "error" not in res and len(cs) == (len(G["arg"].split("+")) if G.get("arg") else 6) and res.get("immersive_board_components", 1) == 0
     for city, r in cs.items():
         medieval_ok = r.get("rays_out", 0) > 0 and r.get("board_out") == r.get("rays_out") and r.get("unmeasured", 1) == 0 and r.get("panes17", 1) == 0
         ins = r.get("inside", [])
