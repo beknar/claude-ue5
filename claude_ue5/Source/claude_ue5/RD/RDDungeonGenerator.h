@@ -7767,16 +7767,14 @@ public:
 	float NightWeight31() const;
 	/** tests: "night31|<rd.NightLight31>|<hour>|<moon lux>|<the moon casts shadows>|<sky light>|<exposure bias>|<min EV>|<max EV>|<ambient
 	 *  intensity>|<night 0-1>|<town 0-1>|<open sky 0-1>|<the camera under a roof>|<moon lux as before>|<sky light as before>|<bias as before>|
-	 *  <rd.NightExposure31>|<rd.NightAmbient31>|<rd.NightAmbientCool31>|<rd.NightMoon31>|<rd.NightSky31>"; logged as RDNIGHT31 at the first full
+	 *  <rd.NightExposure31>|0|0|<rd.NightMoon31>|<rd.NightSky31>"; logged as RDNIGHT31 at the first full
 	 *  night in a town and when the switch has changed */
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List31") FString GetNightLight31() const;
-	UPROPERTY(Transient) TObjectPtr<class UTextureCube> NightCube31;
 	/** the moon's and the sky's light without the rule and the factors last put on them (ApplyDayNight) */
 	float NightMoonBase31 = 0.f, NightSkyBase31 = 0.f, NightMoonPut31 = 1.f, NightSkyPut31 = 1.f;
 	float NightTown31 = 0.f, NightOpen31 = 1.f, NightTownWant31 = 0.f, NightOpenWant31 = 1.f, NightLookT31 = 0.f;
 	double NightTickAt31 = -100.0;
 	FVector NightCam31 = FVector::ZeroVector;
-	int32 NightCubeIs31 = 0; bool bNightAmbient31 = false;
 	int32 NightSaid31 = -1;
 	// ---- the list of 2026-12-17, PR 8 (RDList29g.h, RDList29g.cpp): no stutter in a walking line (rd.Smooth29, rd.Smooth29Reach)
 	/** every frame after the actors' ticks (the world's post-actor tick): the townsfolk thinking at an interval, drawn within the reach, their
