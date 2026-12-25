@@ -5,6 +5,7 @@
   <city> [only=a+b]  holy | forge | port | mage: the kit's meshes (blender_numpy/<kit>31.py's FBX in SourceArt/list31/kits/<name>, ignored) under
                    /Game/RandomDungeon/List31/<Kit>, and city_<name>31.json's pieces, facings, dress and sets onto brokenspire's generator (CityFacing31,
                    CityDress31, CitySets31), the city's old ones first taken away; the other cities' entries stay. SourceArt/list31/README.md is the format.
+  paving           the four cities' ground materials alone, in place (rest(): the paving's own occlusion and specular); then the package's cook
   goods [icons=<dir>]  a port's goods on every map (goods31.py); with icons= their pictures instead
   clankers | creatures  the walkers (walkers31.py)
   <city>_off       that city's entries taken off the generator (its pieces too)
@@ -249,8 +250,34 @@ def ground(J):
             l = node(m, U.MaterialExpressionLinearInterpolate, -150, {"D": 1600, "N": 1850, "ORM": 2100}[k]); a = MEL.connect_material_expressions(was, out, l, "A"); b = MEL.connect_material_expressions(T[k], pin, l, "B"); c = MEL.connect_material_expressions(vc, "G", l, "Alpha")
             assert a and b and c and MEL.connect_material_property(l, "", prop), ("not joined", prop)
         MEL.recompile_material(m); eal.save_loaded_asset(m, False); P(name, "made from", src.get_name(), MEL.get_statistics(m).num_pixel_shader_instructions, "instructions")
+    rest(path, t)
     if d.get("soil"): soil(path, d["soil"])
     o = unreal.RDCityGround31(); o.plan = J["plan"]; o.material = unreal.load_asset(path); o.grass = float(d.get("grass", 1.0)); o.wide = bool(d.get("wide", False)); o.quay = int(d.get("quay", 0)); return [o]
+
+
+def rest(path, t):
+    """what else of the cobbles the paving lets through (their gaps' occlusion, their specular: by day the sun hides it, under the night sky every square was
+    cobbles again, the package's pictures of 2026-12-25): the paving's own occlusion and a stone's specular where the paving is, once in the graph"""
+    U = unreal; MP = U.MaterialProperty; m = U.load_asset(path); done = []
+    for prop, pin in ((MP.MP_AMBIENT_OCCLUSION, "R"), (MP.MP_SPECULAR, None)):
+        was = MEL.get_material_property_input_node(m, prop)
+        if was is None or str(was.get_editor_property("desc")).startswith("Paving31"): continue
+        out = MEL.get_material_property_input_node_output_name(m, prop); y = 2500 if pin else 2700
+        l = node(m, U.MaterialExpressionLinearInterpolate, -150, y, desc="Paving31 " + ("occlusion" if pin else "specular")); vc = node(m, U.MaterialExpressionVertexColor, -900, y + 100)
+        if pin:
+            q = node(m, U.MaterialExpressionTextureSampleParameter2D, -1000, y, parameter_name="PavingORM", texture=U.load_asset(f"{ROOT}/Tex/T31_{t}_ORM"), sampler_type=U.MaterialSamplerType.SAMPLERTYPE_MASKS, sampler_source=U.SamplerSourceMode.SSM_WRAP_WORLD_GROUP_SETTINGS)
+            wp = node(m, U.MaterialExpressionWorldPosition, -1500, y); xy = node(m, U.MaterialExpressionComponentMask, -1350, y, r=True, g=True, b=False); ts = node(m, U.MaterialExpressionScalarParameter, -1350, y + 100, parameter_name="PavingTile", default_value=tile_of(m)); uv = node(m, U.MaterialExpressionDivide, -1200, y)
+            ok = [MEL.connect_material_expressions(wp, "", xy, ""), MEL.connect_material_expressions(xy, "", uv, "A"), MEL.connect_material_expressions(ts, "", uv, "B"), MEL.connect_material_expressions(uv, "", q, "UVs"), MEL.connect_material_expressions(q, pin, l, "B")]
+        else: ok = [MEL.connect_material_expressions(node(m, U.MaterialExpressionConstant, -350, y, r=0.4), "", l, "B")]
+        ok += [MEL.connect_material_expressions(was, out, l, "A"), MEL.connect_material_expressions(vc, "G", l, "Alpha"), MEL.connect_material_property(l, "", prop)]
+        assert all(ok), ("not joined", prop, ok); done.append(str(prop))
+    if done: MEL.recompile_material(m); eal.save_loaded_asset(m, False)
+    left = [str(p).split(".")[-1] for p in (MP.MP_METALLIC, MP.MP_EMISSIVE_COLOR, MP.MP_WORLD_POSITION_OFFSET, MP.MP_PIXEL_DEPTH_OFFSET, MP.MP_DISPLACEMENT, MP.MP_OPACITY_MASK) if hasattr(MP, "MP_DISPLACEMENT") and MEL.get_material_property_input_node(m, p) is not None]
+    P(m.get_name(), "the paving's own", done or "already", "; other inputs of the ground's", left)
+
+
+def tile_of(m):
+    return float(MEL.get_material_default_scalar_parameter_value(m, "PavingTile"))
 
 
 def soil(path, d):
@@ -323,6 +350,9 @@ while i < len(parts):
     if q == "textures": ids = [x for x in parts[i:] if x in TEX]; i += len(ids); part_textures(ids or None)
     elif q in ("holy", "forge", "port", "mage"): city(q, set(opts["only"].split("+")) if opts.get("only") else None)
     elif q.endswith("_off") and q[:-4] in ("holy", "forge", "port", "mage"): city_off(q[:-4])
+    elif q == "paving":
+        for c in ("holy", "forge", "port", "mage"):
+            J = json.load(open(os.path.join(ART, f"city_{c}31.json"), encoding="utf-8")); o = ground(J) if J.get("ground") else None; P(c, "paving", o and o[0].material.get_name())
     elif q == "goods": m = module("goods31"); print("\n".join(str(x) for x in (m.part_goods_icons(opts["icons"]) if opts.get("icons") else m.part_goods()) or [])); m = None
     elif q in ("clankers", "creatures"): m = module("walkers31"); getattr(m, "part_" + q)(); m = None
     else: raise SystemExit(("no such part", q))

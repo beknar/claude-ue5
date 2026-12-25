@@ -30460,6 +30460,32 @@ def step_city31():
     step_result("city31", not failed, failed=failed, **res)
 
 
+def step_pave31():
+    """the cities' own paving at midnight (the package's pictures of 2026-12-25: every paved square was cobbles again off the lamps, the old ground's occlusion
+    let through by the paving): the four cities' ground materials take their occlusion and specular from the paving (984's rest), and a picture of each square's ground
+    at 0:00 and 12:00 from one place, looked at"""
+    res = {"cities": {}}; failed = []; quiet(True); h0 = G["gen"].get_town_hour(); MP = unreal.MaterialProperty; mel = unreal.MaterialEditingLibrary
+    try:
+        for key in (G.get("arg") or "vel+ashen+gray+kethrys").split("+"):
+            name = CITY31[key][0]; yield from city31_in(name); g = G["gen"]; r = res["cities"][name] = {}
+            mat = next((o.material for o in g.get_editor_property("city_ground31") if o.plan == int(g.get_editor_property("town_plan"))), None); r["material"] = mat and mat.get_name()
+            for p in (MP.MP_AMBIENT_OCCLUSION, MP.MP_SPECULAR):
+                n = mel.get_material_property_input_node(mat, p) if mat else None; d = str(n.get_editor_property("desc")) if n else "none"; r[str(p).split(".")[-1].split(":")[0]] = d
+                if n and not d.startswith("Paving31"): failed.append(f"{name}: the cobbles' {p}")
+            if not mat: failed.append(name + ": no paving"); continue
+            gut = [str(l).split("|") for l in g.get_gutter25()]; gut = [l for l in gut if l[0] == "mat"]; r["gutter_hidden"] = bool(gut) and gut[0][-1] == "1"
+            if gut and not r["gutter_hidden"]: failed.append(name + ": the cobbles' gutter shown on the paving")
+            sq = place("square"); at = V(sq.x + 600.0, sq.y + 600.0, sq.z + 420.0)
+            for h in (0.0, 12.0):
+                g.set_town_hour(h); yield from rwait(3.0); G["pawn"].set_actor_hidden_in_game(True)
+                r[f"pic_{h:g}h"] = yield from cam31(at, V(sq.x + 1500.0, sq.y + 1100.0, sq.z), f"pave31_{key}_{h:g}h")
+    except Exception as e_:
+        import traceback; res["error"] = str(e_) + traceback.format_exc()[-700:]; failed.append("error")
+    finally:
+        G["gen"].set_town_hour(h0); quiet(False); G["pawn"].set_actor_hidden_in_game(False)
+    step_result("pave31", not failed, failed=failed, **res)
+
+
 def floor_z31(x, y, z):
     """the walked ground's height at a point (the generator's own), or None"""
     try: return section().get_actor_location().z + section().get_town_lift_at(V(x, y, 0))
