@@ -137,7 +137,7 @@ FString ARDDungeonGenerator::RecipeRefusal(const FRDRecipe& Rc) const
 	// (the caves' draughts and linings heal nothing: a buff's vehicle, not a healing potion; the rule is for those (PR #117's review))
 	if (PotionBrewers.Num() > 0 && Ix >= 0 && (Items[Ix].Kind == ERDItemKind::Healing || Items[Ix].Kind == ERDItemKind::Mana) && !PotionBrewers.Contains(CurrentHero)
 		&& !(Items[Ix].Kind == ERDItemKind::Healing && Items[Ix].Amount <= 0.f && (CaveItems16.Contains(Items[Ix].Name)
-			|| Items[Ix].Buff == TEXT("lungs") || Items[Ix].Buff == TEXT("breath")))          // (the list of 2026-12-24: the port's tonic and draught too)
+			|| Items[Ix].BuffKind == TEXT("lungs") || Items[Ix].BuffKind == TEXT("breath")))          // (the list of 2026-12-24: the port's tonic and draught too)
 		&& !IsPotionDef29(Items[Ix].Name))          // (the list of 2026-12-17, PR 22: a ward heals nothing: any hero brews it)
 	{
 		// (who brews, by their heroes' titles, from the list itself (PR #38's review); one helper with the forge's (PR #40's))
