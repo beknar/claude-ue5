@@ -169,6 +169,8 @@ This file, the list, `asset_viewer31.py`, `tex31_paint.py`, `textures31.json`, a
 
 ## PR 6: the cities' dressing, and Vel Morrath's temples
 
+**Delivered.** What was built and measured: [Vel Morrath](levels/vel_morrath.md#the-list-of-2026-12-24-the-city-dressed-its-temples-in-white-marble-and-gold-pr-6).
+
 `RD/RDCity31.cpp`: one mechanism, by data, for the four cities, first used here.
 
 - **Set pieces** (`CitySets31` on the generator): a piece, its town, how many, where (beside the square, a main street, the wall, behind the
@@ -192,6 +194,8 @@ This file, the list, `asset_viewer31.py`, `tex31_paint.py`, `textures31.json`, a
   and a short cook, so that a missing material flag shows now.
 
 ## PR 7: Vel Morrath's cathedral, homes and paving
+
+**Delivered.** What was built and measured: [Vel Morrath](levels/vel_morrath.md#the-list-of-2026-12-24-the-cathedral-pr-7).
 
 - **The cathedral** in the same marble and gold: buttresses, rose window, crimson domes, a white spire with a gold star. Its floor lies at the
   street's height with the catacombs' way inside, and stays so: the stair is a broad flight of low steps up to a raised porch and down

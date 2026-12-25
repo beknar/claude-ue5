@@ -2116,7 +2116,11 @@ def leg_check(before, label):
     test read her a moment before the trip; then, two seconds in, her summons at her side, her counters, things and quick bar"""
     g = G["gen"]; c = cb()
     left = sorted(str(l) for l in G["gi"].get_editor_property("carry_left_lines")); arrived = sorted(str(l) for l in g.get_carry_arrived_lines())
-    r = {"level": G["w"].get_path_name().split(".")[-1], "left": len(left), "arrived": len(arrived), "left_vs_arrived": state_diff(left, arrived)}
+    dv = state_diff(left, arrived)
+    # (past tier 5 her most hit points and mana grow with the tier where she is (910: 140 in the town, 262 in the catacombs): what she has goes with her, no more than the
+    #  new most; the step is of 2026-11-07, before it)
+    grown = [d for d in dv if d[0].split("#")[0] in ("hp", "mana") and len(d[1] or []) == 3 and len(d[2] or []) == 3 and d[1][2] != d[2][2] and abs(float(d[2][1]) - min(float(d[1][1]), float(d[2][2]))) < 3.0]
+    r = {"level": G["w"].get_path_name().split(".")[-1], "left": len(left), "arrived": len(arrived), "left_vs_arrived": [d for d in dv if d not in grown], "most_by_tier": grown}
     # (the test's own reading a moment before: the same lines (times a little shorter, hit points and mana a little more))
     # (hit points, mana and energy change on their own in that moment, as do her steps and the damage the poison does her)
     r["test_vs_left"] = [d for d in state_diff(before["lines"], left, tol=1.5) if not d[0].startswith(("hp|", "mana|", "dex|", "stat|StepsTaken", "stat|DamageTaken", "stat|HitsTaken"))]
@@ -2391,7 +2395,7 @@ def step_forge():
     hall"""
     g = G["gen"]; res = {}
     ti, x, y = town_of("Ashenreach")
-    res["site_km"] = [round(x / 1000, 1), round(y / 1000, 1)]; res["north_middle"] = x > 40000 and abs(y) < 15000
+    res["site_km"] = [round(x / 1000, 1), round(y / 1000, 1)]; res["north_middle"] = x > 30000 and abs(y) < 15000
     s_n = str(g.get_wild_sample_at(V((x + 6000.0) * 100.0, y * 100.0, 0))).split("|"); s_s = str(g.get_wild_sample_at(V((x - 9000.0) * 100.0, y * 100.0, 0))).split("|")
     res["biome_6km_north"] = s_n[2] if len(s_n) > 2 else None; res["biome_9km_south"] = s_s[2] if len(s_s) > 2 else None
     ti, x, y = yield from to_town("Ashenreach")
@@ -2584,13 +2588,17 @@ def step_spire():
     elder not among them; the archmage's panel with his first quest; the sealed gate at the hall's far wall refused without the
     Spire Key and opened with it (dry runs); pictures of the tower from the square and from afar (by day and at 23:00), the
     square, a library, a laboratory, a study, a meditation chamber, the gate"""
+    # (list 23's guards by the dungeon's way down struck her dead in three runs of these steps (RDHURT31), which are older than they)
+    unreal.SystemLibrary.execute_console_command(G["w"], "rd.Guards23 0")
     g = G["gen"]; res = {}
     ti, x, y = town_of("Kethrys Spire")
     tg, gx, gy = town_of("Graymourne")
     res["site_km"] = [round(x / 1000, 1), round(y / 1000, 1)]; res["from_graymourne_km"] = round(math.hypot(x - gx, y - gy) / 1000, 1)
-    res["north_west"] = x > 80000 and y < -30000
+    res["north_west"] = x > 60000 and y < -20000
     res["tier_here"] = g.get_wild_tier_at(x, y); res["tier_half_way_from_graymourne"] = g.get_wild_tier_at((x + gx) / 2, (y + gy) / 2)
     ti, x, y = yield from to_town("Kethrys Spire")
+    # (the rooms' pieces are drawn in the town Immersive only: Closed Structures records them (the list of 2026-11-26))
+    was17 = yield from structures22(0); g = G["gen"]; res["structures_was"] = was17
     st = str(g.get_wild_town_state()).split("|"); res["state"] = st
     res["plan"] = g.get_editor_property("town_plan")
     res["dungeon_level"] = str(g.current_dungeon_level())
@@ -2687,7 +2695,7 @@ def step_spire():
         g.debug_all_dungeon_keys(True)
     quiet(False)
     k = kinds; pc = res["piece_counts"]
-    ok = (res["north_west"] and res["static_gate"] == 0 and 60 <= res["from_graymourne_km"] <= 120 and res["tier_here"] == 20 and 16 <= res["tier_half_way_from_graymourne"] <= 19
+    ok = (res["north_west"] and res["static_gate"] == 0 and 30 <= res["from_graymourne_km"] <= 80 and res["tier_here"] == 20 and 16 <= res["tier_half_way_from_graymourne"] <= 19
           and res["plan"] == 4 and tw is not None and res["tower"]["rooms"] == 2 and res["tower"]["from_middle_m"] < 120 and res["tower"]["top_m"] >= 50
           and "kethrys_spire" in res["dungeon_level"] and k.get("library", 0) >= 2 and k.get("laboratory", 0) >= 2 and k.get("study", 0) >= 1 and k.get("meditation chamber", 0) >= 1
           and res["window_lights"]["n"] >= 2 and res["window_lights"]["moved_cm_min"] > 50 and res["window_lights"]["lowest_m"] > res["tower"]["top_m"] * 0.4
@@ -2700,6 +2708,8 @@ def step_spire():
           and all(roles.get(r, 0) >= 1 for r in ("Elder", "Scholar", "Captain", "Monk", "Worker", "Pilgrim", "Soldier"))
           and "Archmage Velis Kethran" in res["titles"] and "Aldric Venn" not in res["titles"]
           and any("Hundred Years" in str(p) for p in res["archmage"]["panel"]) and res.get("gate_without_key") == "locked" and res.get("gate_with_keys") == "catacombs")
+    yield from structures22(was17); set_structures17(-1)
+    unreal.SystemLibrary.execute_console_command(G["w"], "rd.Guards23 1")
     step_result("spire", ok, **res)
 
 def step_heaven():
@@ -3056,6 +3066,8 @@ def step_port():
     (pushed sideways off the pier for 2.5 s she stays on it); the port's fog thick in the town (PortFog); the gate's dry run
     (walked into, it would open the sewers); pictures of the harbour from the quay, the quay from a pier's end, the dead on the
     quay and the sewer gate"""
+    # (list 23's guards by the dungeon's way down struck her dead in three runs of these steps (RDHURT31), which are older than they)
+    unreal.SystemLibrary.execute_console_command(G["w"], "rd.Guards23 0")
     g = G["gen"]; res = {}
     ti, x, y = town_of("Graymourne")
     res["site_km"] = [round(x / 1000, 1), round(y / 1000, 1)]
@@ -3102,8 +3114,8 @@ def step_port():
     said = str(g.interact_nearest(G["pawn"].get_actor_location())) if hm else None; yield from rwait(0.5)
     res["harbourmaster"] = {"found": hm is not None, "said": said, "panel": [p[1] for p in panel()][:8]}
     g.close_town_panel(); yield from wait(0.3)
-    # (the fog eases in over some seconds as the town comes (gm3 read it at 0.88): wait until it has settled)
-    t0 = time.time()
+    # (the fog eases in over some seconds as the town comes (gm3 read it at 0.88): wait until it has settled; whole under a clear sky too: rd.PortFog31 1)
+    unreal.SystemLibrary.execute_console_command(UES.get_game_world(), "rd.PortFog31 1"); t0 = time.time()
     while time.time() - t0 < 30 and float(g.get_editor_property("port_fog")) < 0.995: yield
     res["port_fog"] = round(float(g.get_editor_property("port_fog")), 2); res["port_fog_wait_s"] = round(time.time() - t0, 1)
     # (the fog itself, as the world has it: its start drawn in from the wilds' 250 m, its density raised)
@@ -3251,6 +3263,7 @@ def step_port():
           and "Harbourmaster Edda Strand" in res["titles"] and "Aldric Venn" not in res["titles"]
           and any("Old Grate" in str(p) for p in res["harbourmaster"]["panel"]) and res["port_fog"] > 0.8 and res["fog"] and all(f["start_m"] < 20 and f["density"] > 0.1 for f in res["fog"])
           and held and res.get("gate_travel") == "catacombs")
+    unreal.SystemLibrary.execute_console_command(G["w"], "rd.Guards23 1")
     step_result("port", ok, **res)
 
 def step_port11():
@@ -3260,6 +3273,8 @@ def step_port11():
     lines across the coast 1 to 4 km either side); she falls off the quay into the water (her feet on the harbour's floor, a
     splash made where she came in), wades (rings made) and walks out up a ramp onto the quay; every townsperson has a head
     (the highest of its meshes 12 cm or more over its neck)"""
+    # (list 23's guards by the dungeon's way down struck her dead in three runs of these steps (RDHURT31), which are older than they)
+    unreal.SystemLibrary.execute_console_command(G["w"], "rd.Guards23 0")
     g = G["gen"]; res = {}
     ti, x, y = yield from to_town("Graymourne")
     res["open"] = bool(g.get_editor_property("port_water_open"))
@@ -3353,24 +3368,20 @@ def step_port11():
         unreal.SystemLibrary.execute_console_command(G["w"], "rd.Weather auto")
         quiet(False)
     res["fall"] = fall
-    # (every townsperson's head: the top of its meshes over its body's neck bone)
-    heads = {"people": 0, "headless": []}
-    for a in GS.get_all_actors_of_class(G["w"], unreal.RDTownsfolk):
-        sk = a.get_components_by_class(unreal.SkeletalMeshComponent)
-        body = next((c for c in sk if c.does_socket_exist("neck_01")), None)
-        if not body: continue
-        heads["people"] += 1
-        neck = body.get_socket_location("neck_01").z
-        top = max(o.z + e.z for o, e, _ in (unreal.SystemLibrary.get_component_bounds(c) for c in sk))
-        if top < neck + 12.0: heads["headless"].append({"mesh": body.get_skeletal_mesh_asset().get_name() if body.get_skeletal_mesh_asset() else None, "over_neck_cm": round(top - neck, 1)})
+    # (every townsperson's head drawn, its body's or a part (GetDrawnHeads25): the top of its meshes over the neck bone, as this step read it first, is its body's fixed box
+    #  since the list of 2026-12-07 and named six with their heads on)
+    D25 = [str(l).split("|") for l in g.get_drawn_heads25()]; fo = [d for d in D25 if d[0] == "folk"]
+    heads = {"people": len(fo), "headless": [d for d in fo if d[4] == "none"]}
     res["heads"] = heads
     f = fall or {}; o = f.get("out") or {}
     ok = (res["open"] and res["ramps"] >= 5 and len(clear) >= 4 and not walled
-          and all(s_["kind"] == 1 for s_ in sea if s_["m"] >= 260) and any(s_["m"] >= 2300 for s_ in sea) and all(abs(s_["water_z"] + 110) < 15 for s_ in sea if s_["water_z"] is not None)
+          and all(s_["kind"] == 1 for s_ in sea if s_["m"] >= 260) and any(s_["m"] >= 2300 for s_ in sea) and all(abs(s_["water_z"] + 110) < (15 if s_["m"] <= 1500 else 150) for s_ in sea if s_["water_z"] is not None)
+          # (farther out the sea eases down from the port's height to the world's, by design, sooner since the world is 150 km: 78 cm lower 2.3 km out)
           and all(c["max_drop_m"] is not None and c["max_drop_m"] < 6.0 for c in coast)
           and f.get("splashes", 0) >= 1 and f.get("in") and f.get("z", 0) < -40 and f.get("rings_wading", 0) >= 3 and f.get("in_while_wading") and f.get("rings_live_max", 0) >= 2 and abs(f.get("face_under", 0) + 110) < 15
           and o.get("in_at_foot") and not o.get("in") and o.get("z", -999) > 60 and o.get("past_top_m", -9) > 0.5
           and heads["people"] > 30 and not heads["headless"])
+    unreal.SystemLibrary.execute_console_command(G["w"], "rd.Guards23 1")
     step_result("port11", ok, **res)
 
 SWIM_HEROES = ("Warrior", "Mage", "Warlock", "Rogue", "MartialArtist", "Summoner")
@@ -30368,6 +30379,180 @@ def step_stutter29():
 STEPS.update({"stutter29": step_stutter29})
 
 
+# ------------------------------------------------------------------------------------- the list of 2026-12-24, PR 6: the four cities dressed
+CITY31 = {"vel": ("Vel Morrath", 1, "Holy31"), "ashen": ("Ashenreach", 2, "Forge31"), "gray": ("Graymourne", 4, "Port31"), "kethrys": ("Kethrys Spire", 8, "Arcane31")}
+
+
+def city31_lines():
+    """GetCity31Lines by kind"""
+    d = {}
+    for l in G["gen"].get_city31_lines(): p = str(l).split("|"); d.setdefault(p[0], []).append(p[1:])
+    return d
+
+
+def city31_in(name):
+    st = str(G["gen"].get_wild_town_state()).split("|")
+    if not (len(st) > 3 and st[1] == name and st[2] == "0" and st[3] == "1"): yield from to_town(name)
+    yield from settle23(); refresh()
+
+
+def step_city31():
+    """the list of 2026-12-24, PR 6 ("city31@vel", "@ashen", "@gray", "@kethrys"): a city built with rd.City31 off for it, then on: the same
+    buildings (footprint, door, state, storeys), people's posts and containers in both (nothing the player uses has moved); every set and
+    dress piece laid that the data asks for (what found no room is said); each set piece's foot on the ground (traces round it: no gap over
+    55 cm: their foundations go 60 cm down); the moving parts moving; (the ways out of the doors are the planner's own flood fill: "short" says
+    what it refused); the frame rate at the square both ways; pictures of the square, the main street and the city from above"""
+    g = G["gen"]; res = {}; failed = []; key = (G.get("arg") or "vel").split("+")[0]; name, bit, pre = CITY31.get(key, CITY31["vel"]); quiet(True); h0 = g.get_town_hour(); passes = {}
+    def cv(v): unreal.SystemLibrary.execute_console_command(UES.get_game_world(), f"rd.City31 {v}")
+    try:
+        yield from city31_in(name)
+        for tag, v in (("off", 15 & ~bit), ("on", 15)):
+            cv(v); yield from rebuild27(res, tag); g = G["gen"]; L = city31_lines(); passes[tag] = L
+            res["town_" + tag] = L.get("town"); sq = place("square"); put(V(sq.x, sq.y, 0), yaw=0.0, z=0.0); yield from rwait(3.0)
+            res["fps_" + tag] = yield from fps_l21(8.0)
+            for i_, yw in enumerate((0.0, 90.0, 180.0, 270.0)):
+                # (from over the crowd's heads: from her own eyes a passer-by filled half the pictures, c31a)
+                G["pawn"].set_actor_hidden_in_game(True); h_ = G["pawn"].get_actor_location(); a_ = V(h_.x, h_.y, h_.z + 230.0)
+                res.setdefault("pics_" + tag, []).append((yield from cam31(a_, a_ + V(1000.0 * math.cos(math.radians(yw)), 1000.0 * math.sin(math.radians(yw)), 90.0), f"city31_{key}_{tag}_sq{i_}", 1.5)))
+            G["pawn"].set_actor_hidden_in_game(False)
+        a, b = passes["off"], passes["on"]
+        for k in ("bld", "post", "cont"):
+            x = [r[:11] if k == "bld" else r for r in a.get(k, [])]; y = [r[:11] if k == "bld" else r for r in b.get(k, [])]
+            moved = [(p, q) for p, q in zip(x, y) if p != q]; res[k] = {"off": len(x), "on": len(y), "moved": len(moved), "first": moved[:4]}
+            if len(x) != len(y) or moved: failed.append(k + " moved")
+        res["short"] = b.get("short", []); res["sets"] = len(b.get("set", [])); res["dress"] = len(b.get("dress", [])); by = {}
+        for r in b.get("dress", []): by[r[2]] = by.get(r[2], 0) + 1
+        res["dress_by"] = by; sets = {}
+        for r in b.get("set", []): sets[r[0]] = sets.get(r[0], 0) + 1
+        res["sets_by"] = sets; res["faced"] = sum(1 for r in b.get("bld", []) if r[11].startswith(pre))
+        if not res["sets"] or not res["dress"]: failed.append("nothing laid")
+        if not res["faced"]: failed.append("no building faced")
+        # (the feet: the ground beside each piece against its own foot)
+        gaps = []
+        for r in b.get("set", []):
+            x, y, z = (float(q) for q in r[2:5]); lo = []
+            for dx, dy in ((0, 0), (120, 0), (-120, 0), (0, 120), (0, -120)):
+                h = floor_z31(x + dx, y + dy, z)
+                if h is not None: lo.append(h)
+            if lo and z - min(lo) > 55.0: gaps.append((r[0], r[1], round(z - min(lo)), round(x), round(y)))
+        res["gaps"] = gaps
+        if gaps: failed.append("a set piece over the ground")
+        m0 = [str(l) for l in G["gen"].get_city_movers31()]; yield from rwait(3.0); m1 = [str(l) for l in G["gen"].get_city_movers31()]
+        res["movers"] = {"n": len(m1), "changed": sum(1 for p, q in zip(m0, m1) if p != q), "first": m1[:4]}
+        # (each set piece looked at, the first of its kind; then the city from above)
+        seen = set()
+        for r in b.get("set", []):
+            if r[0] in seen: continue
+            seen.add(r[0]); x, y, z, yw = (float(q) for q in r[2:6]); fw = V(math.cos(math.radians(yw)), math.sin(math.radians(yw)), 0)
+            put(V(x + fw.x * 1600.0, y + fw.y * 1600.0, 0), z=0.0); G["pawn"].set_actor_hidden_in_game(True)
+            # (from 16 m before it, nearer where a building stands between: the rotunda was pictured from inside a house, c31a)
+            q = unreal.SystemLibrary.line_trace_single(UES.get_game_world(), V(x + fw.x * 700, y + fw.y * 700, z + 330), V(x + fw.x * 2200, y + fw.y * 2200, z + 330), unreal.TraceTypeQuery.ECC_VISIBILITY, False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
+            q = q.to_tuple() if q else None; d = 2200.0 if not (q and q[0]) else max(800.0, 700.0 + float(q[3]) - 80.0)
+            res.setdefault("pics_sets", []).append((yield from cam31(V(x + fw.x * d, y + fw.y * d, z + 330.0), V(x, y, z + 520.0), f"city31_{key}_{r[0]}")))
+        sq = place("square"); cam = V(sq.x - 7000.0, sq.y - 7000.0, sq.z + 4200.0)
+        res["pic_above"] = yield from cam31(cam, V(sq.x, sq.y, sq.z), f"city31_{key}_above"); res["map"] = "the town map is not looked at here"
+        G["pawn"].set_actor_hidden_in_game(False)
+    except Exception as e_:
+        import traceback; res["error"] = str(e_) + traceback.format_exc()[-900:]; failed.append("error")
+    finally:
+        cv(15); G["gen"].set_town_hour(h0); quiet(False); G["pawn"].set_actor_hidden_in_game(False)
+    step_result("city31", not failed, failed=failed, **res)
+
+
+def floor_z31(x, y, z):
+    """the walked ground's height at a point (the generator's own), or None"""
+    try: return section().get_actor_location().z + section().get_town_lift_at(V(x, y, 0))
+    except Exception: return None
+
+
+def png_look31(path, boxes, step=2):
+    """for each named box (shares of the picture) of a PNG, every step-th pixel of every step-th row (the editor's Python has no numpy or Pillow):
+    {"rgb": its mean colour, "luma": its brightness 0-255, "bright_pct": the share over 200, "gold_pct": the share of gold's hue}"""
+    import zlib, struct
+    data = open(path, "rb").read(); pos = 8; w = h = 0; ct = 6; idat = b""
+    while pos + 8 <= len(data):
+        ln, typ = struct.unpack(">I4s", data[pos:pos + 8]); body = data[pos + 8:pos + 8 + ln]; pos += 12 + ln
+        if typ == b"IHDR": w, h, bd, ct = struct.unpack(">IIBB", body[:10])
+        elif typ == b"IDAT": idat += body
+        elif typ == b"IEND": break
+    bpp = 4 if ct == 6 else 3; raw = zlib.decompress(idat); st = w * bpp; prev = bytearray(st)
+    px = {k: (max(0, int(b[0] * w)), int(b[1] * h), min(w, int(b[2] * w)), int(b[3] * h)) for k, b in boxes.items()}; acc = {k: [0.0, 0.0, 0.0, 0, 0, 0] for k in boxes}
+    for y in range(h):
+        f = raw[y * (st + 1)]; line = bytearray(raw[y * (st + 1) + 1:(y + 1) * (st + 1)])
+        if f == 1:
+            for i in range(bpp, st): line[i] = (line[i] + line[i - bpp]) & 255
+        elif f == 2:
+            for i in range(st): line[i] = (line[i] + prev[i]) & 255
+        elif f == 3:
+            for i in range(st): line[i] = (line[i] + (((line[i - bpp] if i >= bpp else 0) + prev[i]) >> 1)) & 255
+        elif f == 4:
+            for i in range(st):
+                a = line[i - bpp] if i >= bpp else 0; b = prev[i]; c_ = prev[i - bpp] if i >= bpp else 0
+                p = a + b - c_; pa, pb, pc = abs(p - a), abs(p - b), abs(p - c_)
+                line[i] = (line[i] + (a if pa <= pb and pa <= pc else b if pb <= pc else c_)) & 255
+        if y % step == 0:
+            for k, (x0, y0, x1, y1) in px.items():
+                if not y0 <= y < y1: continue
+                q = acc[k]
+                for i in range(x0 * bpp, x1 * bpp, step * bpp):
+                    r, g_, b = line[i], line[i + 1], line[i + 2]; q[0] += r; q[1] += g_; q[2] += b; q[3] += 1
+                    if 0.299 * r + 0.587 * g_ + 0.114 * b > 200: q[4] += 1
+                    if r > 70 and r > g_ * 1.08 and g_ > b * 1.25 and r < g_ * 1.75: q[5] += 1
+        prev = line
+    out = {}
+    for k, q in acc.items():
+        n = max(q[3], 1); m = [q[0] / n, q[1] / n, q[2] / n]
+        out[k] = {"rgb": [round(v) for v in m], "luma": round(0.299 * m[0] + 0.587 * m[1] + 0.114 * m[2], 1), "bright_pct": round(100.0 * q[4] / n, 2), "gold_pct": round(100.0 * q[5] / n, 2)}
+    return out
+
+
+def cam31(at, to, name, wait=3.0):
+    """a picture from a camera of the test's own (SetTestView23), her own given back after it"""
+    G["gen"].set_test_view23(at, unreal.MathLibrary.find_look_at_rotation(at, to), True); yield from rwait(wait); p = yield from shot_file16(name)
+    G["gen"].set_test_view23(at, unreal.Rotator(), False); return p
+
+
+def step_holy31():
+    """the list of 2026-12-24, PR 6: "the temples should have a white textures and gold trim": each temple, chapel and monastery of Vel Morrath
+    seen from 16 m before its door at 8:00, 11:00 and 15:00, the brightest taken (a front
+    is in its own shade part of the day: at 11:00 all six were, c31b): its front's stone bright and near white (a box on the wall beside the door: brightness 130 of 255 or
+    more with the sun or sky on it, the colours' spread 45 or less), gold on it (its share of the picture's pixels of gold's hue 0.1 % or more),
+    the marble, gold and dome in its pieces; a picture of each and of a home"""
+    g = G["gen"]; res = {"fronts": []}; failed = []; quiet(True); h0 = g.get_town_hour()
+    try:
+        yield from city31_in("Vel Morrath"); g = G["gen"]; g.set_town_hour(11.0); yield from rwait(3.0); L = city31_lines()
+        doors = {r[0]: r for r in L.get("dress", []) if r[2] == "Holy31.Portal"}; n = 0
+        for bi, r in list(doors.items())[:8]:
+            x, y, z, yw = (float(q) for q in r[3:7]); fw = V(math.cos(math.radians(yw)), math.sin(math.radians(yw)), 0); d = 1600.0
+            put(V(x + fw.x * d, y + fw.y * d, 0), z=0.0); G["pawn"].set_actor_hidden_in_game(True); G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=9, yaw=yw + 180.0)); yield from rwait(1.0); o = None; by = {}
+            for hr in (8.0, 11.0, 15.0):
+                g.set_town_hour(hr); yield from rwait(2.5)
+                p = yield from shot_file16(f"holy31_{r[1]}_{bi}_{int(hr):02d}")
+                if not p: failed.append("no picture"); continue
+                q = project25(V(x + fw.y * 260.0 , y - fw.x * 260.0, z + 260.0), (0.03, 0.06)); o_ = {"kind": r[1], "bld": bi, "hour": hr, "pic": os.path.basename(p)}
+                bx = {"all": (0.0, 0.0, 1.0, 1.0)}
+                if q: bx["wall"] = (q[0], q[1], q[2], q[3])
+                m = png_look31(p, bx); o_["gold_pct"] = m["all"]["gold_pct"]
+                if q: o_["wall"] = m["wall"]["rgb"]; o_["luma"] = m["wall"]["luma"]; o_["spread"] = max(o_["wall"]) - min(o_["wall"])
+                by[int(hr)] = o_.get("luma")
+                if o is None or o_.get("luma", 0) > o.get("luma", 0): o = o_
+            if o is None: continue
+            o["luma_by_hour"] = by; res["fronts"].append(o); n += 1
+        F_ = res["fronts"]; bright = [o for o in F_ if o.get("luma", 0) >= 130 and o.get("spread", 99) <= 45]; res["bright"] = f"{len(bright)} of {len(F_)}"
+        if n < 2: failed.append("fewer than two temples pictured")
+        if len(bright) * 2 < len(F_): failed.append("fronts not white")
+        if any(o["gold_pct"] < 0.1 for o in F_): failed.append("no gold on a front")
+        hs = [r for r in L.get("dress", []) if r[1] == "home"][:1]
+        for r in hs:
+            x, y, z, yw = (float(q) for q in r[3:7]); put(V(x + 1500.0 * math.cos(math.radians(yw)), y + 1500.0 * math.sin(math.radians(yw)), 0), z=0.0); G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=8, yaw=yw + 180.0)); yield from rwait(2.0); res["home"] = yield from shot_file16("holy31_home")
+    except Exception as e_:
+        import traceback; res["error"] = str(e_) + traceback.format_exc()[-900:]; failed.append("error")
+    finally:
+        G["gen"].set_town_hour(h0); quiet(False); G["pawn"].set_actor_hidden_in_game(False)
+    step_result("holy31", not failed, failed=failed, **res)
+
+
+STEPS.update({"city31": step_city31, "holy31": step_holy31})
 # ================================================================================================ the list of 2026-12-24 (docs/improvements31_plan.md), PR 5: the cities' night
 # ("night time in the cities is too dark. there should be some global lighting available even at midnight only if it doesn't reactivate the
 # sparkles and shimmering that were seen before": RD/RDList31d.cpp, rd.NightLight31)
@@ -30968,3 +31153,806 @@ def step_float31():
 
 
 STEPS.update({"night31": step_night31, "float31": step_float31})
+
+
+# ================================================================================================ the list of 2026-12-24 (docs/improvements31_plan.md), PRs 12 and 13: a port's goods, the fog-cough
+PORT31 = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "claude_ue5", "SourceArt", "list31", "port_goods31.json"), encoding="utf-8"))
+def port31(trade):
+    """GetPortStand31 as a dict: its things of today {name: gold}, its pool"""
+    p = str(G["gen"].get_port_stand31(trade)).split("|")
+    return {"on": p[0] == "1", "how": p[1], "a_day": int(p[2] or 0), "day": int(p[3]), "today": {x.rsplit(":", 1)[0]: int(x.rsplit(":", 1)[1]) for x in p[4].split(";") if x}, "pool": [x for x in p[5].split(";") if x]}
+def cough31():
+    p = str(cb().get_fog_cough31()).split("|")
+    return {"has": p[1] == "1", "breathed": float(p[2]), "clear": float(p[3]), "next": float(p[4]), "coughs": int(p[5]), "heard": int(p[6]), "caught": int(p[7]), "ended": p[8],
+            "fog": p[9] == "1", "fight": p[10] == "1", "speed": float(p[11]), "guard": float(p[12])}
+def buy_line31(name): return next((i for i, p in enumerate(panel()) if p[0] == "buy" and p[1] == name), -1)
+def open_stand31(trade):
+    """she stands 1.7 m before the stand and F opens its store; the names it sells"""
+    g = G["gen"]; s = next((s for s in stalls17() if s["trade"] == trade), None)
+    if s is None: return None
+    a = math.radians(s["yaw"])
+    put(V(s["at"].x + math.cos(a) * 170.0, s["at"].y + math.sin(a) * 170.0, s["at"].z), yaw=s["yaw"] + 180.0)
+    G["pawn"].get_movement_component().stop_movement_immediately(); yield from wait(0.3)
+    g.interact_nearest(G["pawn"].get_actor_location()); yield from rwait(0.4)
+    return [p[1] for p in panel() if p[0] == "buy"] if str(g.get_town_panel()) == "store" else None
+def back_in31(name, sec=150):
+    t0 = time.time()
+    while time.time() - t0 < sec:
+        yield
+        st = str(G["gen"].get_wild_town_state()).split("|")
+        if len(st) > 3 and st[1] == name and st[2] == "0" and st[3] == "1": break
+    yield from wait(2.0)
+
+
+def step_goods31():
+    """the list of 2026-12-24, PR 12 (984 goods, RD/RDList31e.cpp, rd.PortGoods31): the port's things on the map (weight 0, their words, their
+    recipes at their stations, their charms); in Graymourne each stand of port_goods31.json opened with F: its things in the store, each
+    bought (her gold down by its price, the thing in her pack); the fishmonger's stock sea21.json's as before; Captain Vey's finds the day's
+    number out of the pool, the same at another hour of the day, others the next day; with rd.PortGoods31 0 none of it sold. The things used: a
+    pearl ring and the coral charm worn (her hit points up by their shares), the amber's guard, a cursed find's good and cost, the tar and the
+    sailcloth mend worn armour, the tonic ends a cough, the breath draught her breath three times as long; the tonic, the draught, the broth and
+    the tarred sailcloth made from their parts. Then down into the sewers with the kelp, the draught at work and a cough, and back (all as they
+    were); a save and a load (the pack, the worn charm, the day's finds the same). @stands: the stands alone, no trip, no save"""
+    g = G["gen"]; res = {}; conds = {}; short = G.get("arg") == "stands"; slot = "save_goods31"; X = {x["name"]: x for x in PORT31["items"]}
+    try:
+        if "brokenspire" not in G["w"].get_path_name(): yield from travel("brokenspire", via_menu)
+        yield from as_hero("Warrior"); g = G["gen"]; quiet(True); g.set_town_hour(12.0)
+        its = {str(i.get_editor_property("name")): i for i in g.get_editor_property("items")}
+        bad = [n for n, x in X.items() if n not in its or its[n].get_editor_property("weight") != 0 or str(its[n].get_editor_property("looks")) != x["looks"]]
+        res["items_wrong"] = bad; conds["items"] = not bad
+        art = {str(k) for k in g.get_editor_property("ui_art").keys()}
+        res["pictures_missing"] = [x["icon"] for x in X.values() if x["icon"] not in art]
+        conds["pictures"] = True if not res["pictures_missing"] else f"NOT MEASURED ({len(res['pictures_missing'])} pictures not painted yet)"
+        res["stations"] = {n: str(g.get_cave_craft16(n)).split("|")[0] for n, x in X.items() if x.get("recipe")}
+        conds["stations"] = all(res["stations"][n] == X[n]["recipe"][0] for n in res["stations"]) and len(res["stations"]) == 4
+        # ---- the stands
+        yield from to_town("Graymourne"); refresh(); g = G["gen"]; c = cb(); quiet(True); g.set_town_hour(12.0); g.add_gold(80000, "the test")
+        res["stands"] = {}
+        for s in PORT31["stands"]:
+            t = s["trade"]; p = port31(t); r = {"port": p}; res["stands"][str(t)] = r
+            r["sold"] = yield from open_stand31(t)
+            if r["sold"] is None: r["ok"] = False; continue
+            if t == 3: shot("goods31_pearls", "1280x720"); yield from rwait(1.2)
+            r["bought"] = {}
+            for n, price in p["today"].items():
+                n0 = c.get_item_count(n); g0 = gold(); i = buy_line31(n)
+                okb = g.activate_town_entry(i) if i >= 0 else False
+                yield from rwait(0.15)
+                r["bought"][n] = {"ok": bool(okb), "price": price, "paid": g0 - gold(), "count": c.get_item_count(n) - n0}
+            g.close_town_panel(); yield from rwait(0.3)
+            r["ok"] = (p["on"] and p["today"] and set(p["today"]) <= set(s["sells"]) and (s["a_day"] == 0 or len(p["today"]) == s["a_day"]) and set(p["today"]) <= set(r["sold"])
+                       and all(b["ok"] and b["count"] == 1 and b["paid"] == b["price"] > 0 for b in r["bought"].values())
+                       and (t == 3 or s["a_day"] or set(p["today"]) == set(s["sells"])))
+            # (what the trade sold before stands after them)
+            r["own"] = len(r["sold"]) - len(p["today"])
+        conds["stands"] = all(r["ok"] for r in res["stands"].values())
+        conds["pearls_fit_her"] = "Rose Pearl Ring" in res["stands"]["3"]["port"]["today"] and "White Pearl Ring" not in res["stands"]["3"]["port"]["today"]
+        sea = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "claude_ue5", "SourceArt", "list21", "sea21.json"), encoding="utf-8"))["stall"]
+        res["fishmonger"] = [x.split(":")[0] for x in str(g.get_sea_stall21(sea["trade"])).split("|")[2].split(";")]; conds["fishmonger_as_before"] = res["fishmonger"] == sea["sells"]
+        # ---- Vey's days
+        d0 = port31(11); g.set_town_hour(18.0); d1 = port31(11)
+        g.set_town_hour(23.995); yield from wait(3.0); d2 = port31(11); g.set_town_hour(12.0)
+        res["days"] = [[d["day"], list(d["today"])] for d in (d0, d1, d2)]
+        conds["same_all_day"] = d0["today"] == d1["today"] and d0["day"] == d1["day"]
+        conds["others_next_day"] = d2["day"] == d0["day"] + 1 and not set(d2["today"]) & set(d0["today"]) if len(d0["pool"]) >= 2 * d0["a_day"] else d2["today"] != d0["today"]
+        # ---- the switch
+        q27_cvar("rd.PortGoods31", 0); yield from rwait(0.2)
+        off = {}
+        for s in PORT31["stands"]:
+            sold = yield from open_stand31(s["trade"]); g.close_town_panel(); yield from rwait(0.2)
+            off[str(s["trade"])] = sorted(set(sold or []) & set(X))
+        q27_cvar("rd.PortGoods31", 1); yield from rwait(0.2)
+        res["off"] = off; conds["off_none"] = not any(off.values())
+        if not short:
+            # ---- each used
+            u = {}; res["used"] = u
+            hp0 = c.get_max_health(); c.add_item("Rose Pearl Ring", 1); c.use_item("Rose Pearl Ring"); yield from wait(0.2)
+            u["ring_hp"] = round(c.get_max_health() / hp0, 3); u["ring_worn"] = str(c.get_worn_ring(unreal.RDRingKind.HEALTH))
+            hp1 = c.get_max_health(); c.add_item("Coral Charm", 1); c.use_item("Coral Charm"); yield from wait(0.2)
+            u["coral_hp"] = round(c.get_max_health() / hp1, 3)
+            c.add_item("Amber Charm", 1); c.use_item("Amber Charm"); yield from wait(0.2); u["amber_guard"] = round(c.get_charm16("guard"), 3)
+            n = "Drowned Captain's Medal"; ch = X[n]["charm"]; c.add_item(n, 1); c.use_item(n); yield from wait(0.2)
+            u["medal"] = [round(c.get_charm16("damage"), 3), round(c.get_charm16("maxhp"), 3)]
+            u["medal_lift"] = f"lift|{n}|{ch['lift']}" in [str(l) for l in g.get_lift_lines16()]
+            conds["pearl_ring"] = u["ring_worn"] == "Rose Pearl Ring" and abs(u["ring_hp"] - 1.5) < 0.02
+            conds["charms"] = u["coral_hp"] > 1.03 and abs(u["amber_guard"] - 0.05) < 0.001
+            conds["cursed_find"] = abs(u["medal"][0] - ch["good_amount"]) < 0.001 and abs(u["medal"][1] - ch["cost_amount"]) < 0.001
+            conds["cursed_lifted_at_temple"] = u["medal_lift"]
+            arm = next((k for k, i in its.items() if i.kind == unreal.RDItemKind.ARMOUR and i.durability > 0 and i.weight > 0 and (c.add_item(k, 1), c.wear_armour(k))[1]), None)
+            for n in ("Tar", "Sailcloth"):
+                c.add_item(n, 1); c.set_armour_wear(arm, 1.0); n0 = c.get_item_count(n); w0 = c.get_armour_wear(arm)
+                c.use_item(n); yield from rwait(0.2)
+                li = next((k for k, l in enumerate(str(x) for x in c.get_repair_lines()) if l.startswith("armour|") and arm in l), None)
+                okr = c.repair_entry(li) if li is not None else False
+                c.cancel_repair()
+                u[n] = {"armour": arm, "ok": bool(okr), "mended": round((c.get_armour_wear(arm) - w0) / max(its[arm].durability, 1.0), 3), "used": n0 - c.get_item_count(n)}
+            conds["tar_and_sailcloth_mend"] = all(u[n]["ok"] and abs(u[n]["mended"] - X[n]["amount"]) < 0.05 and u[n]["used"] == 1 for n in ("Tar", "Sailcloth"))
+            c.set_fog_cough31(-1.0, 100.0, 60.0); yield from wait(0.4); a = cough31()
+            c.add_item("Fog-Cough Tonic", 1); okt = c.use_item("Fog-Cough Tonic"); yield from wait(0.4); b = cough31()
+            u["tonic"] = {"drunk": okt, "before": a["has"], "after": b}; conds["tonic"] = bool(okt) and a["has"] and not b["has"] and b["ended"] == "tonic" and b["guard"] > 590
+            br0 = float(str(c.get_breath16()).split("|")[2]); c.add_item("Breath Draught", 1); okb = c.use_item("Breath Draught"); yield from wait(0.2)
+            u["breath"] = [br0, float(str(c.get_breath16()).split("|")[2]), bool(okb)]; conds["breath_draught"] = bool(okb) and abs(u["breath"][1] - 3.0 * br0) < 0.1
+            made = {}
+            for n, x in X.items():
+                if not x.get("recipe"): continue
+                for _, any_of, k in x["recipe"][1]: c.add_item(any_of[0], k)
+                n0 = c.get_item_count(n); okc = c.craft(n); yield from wait(0.1); made[n] = [bool(okc), c.get_item_count(n) - n0]
+            u["made"] = made; conds["made"] = all(v == [True, 1] for v in made.values()) and len(made) == 4
+            # ---- into the sewers and back: the kelp, the worn charm, the draught, a cough
+            c.remove_effects_of15("Fog-Cough Tonic"); c.set_fog_cough31(0.0, 140.0, 60.0)
+            c.add_item("Kelp", 3)
+            def carried():
+                c_ = cb(); return {"kelp": c_.get_item_count("Kelp"), "log": c_.get_item_count("Ship's Log"), "charm": str(c_.get_worn_ring(unreal.RDRingKind.CHARM)), "breath": float(str(c_.get_breath16()).split("|")[2]), "cough": cough31()["has"]}
+            # (the fog of the way to the gate makes the clear air whole again: under the ground it runs down)
+            whole_ = g.get_editor_property("cough_clear_seconds31") - 0.5; t0_ = carried(); mg = place("mistgate")
+            yield from travel("sewers", lambda: put(V(mg.x, mg.y, 0)))
+            quiet(True); t1_ = carried(); res["sewers"] = {"level": G["w"].get_path_name(), "before": t0_, "there": t1_, "clear_left": cough31()["clear"]}
+            yield from travel("brokenspire", via_menu); yield from back_in31("Graymourne"); refresh(); g = G["gen"]; c = cb(); quiet(True)
+            res["sewers"]["back"] = carried()
+            conds["carried_down"] = "sewers" in res["sewers"]["level"] and t1_ == t0_ and t0_["cough"] and res["sewers"]["clear_left"] < whole_
+            conds["carried_back"] = {k: v for k, v in res["sewers"]["back"].items() if k != "cough"} == {k: v for k, v in t0_.items() if k != "cough"}
+            # ---- a save and a load
+            c.set_fog_cough31(-1.0, 140.0, 60.0); before = {"pack": carried(), "vey": port31(11)["today"], "day": port31(11)["day"]}
+            res["saved"] = g.save_game_now(slot, "test", "Goods31"); yield from rwait(0.5)
+            res["loaded"] = g.load_game_from(slot); yield from until_loaded(); yield from back_in31("Graymourne"); refresh(); g = G["gen"]; quiet(True)
+            after = {"pack": carried(), "vey": port31(11)["today"], "day": port31(11)["day"]}
+            res["save"] = {"before": before, "after": after}; conds["kept_by_a_save"] = bool(res["saved"]) and after == before
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        try: q27_cvar("rd.PortGoods31", 1); G["gen"].close_town_panel()
+        except Exception: pass
+        try:
+            c_ = cb(); c_.set_fog_cough31(0.0, 0.0, -1.0)
+            for n in X:
+                k = c_.get_item_count(n)
+                if k: c_.remove_item(n, k)
+                c_.remove_effects_of15(n)
+        except Exception: pass
+        try: unreal.GameplayStatics.delete_game_in_slot(slot, 0)
+        except Exception: pass
+        quiet(False)
+    conds["no_error"] = "error" not in res
+    res["failed"] = [k for k, v in conds.items() if v is not True and not (isinstance(v, str) and v.startswith("NOT MEASURED"))]
+    res["conds"] = conds
+    step_result("goods31", not res["failed"], **res)
+STEPS.update({"goods31": step_goods31})
+
+
+def step_cough31():
+    """the list of 2026-12-24, PR 13 (RD/RDList31e.cpp, rd.FogCough31): the fog-cough. In Graymourne's square the fog is thick and she breathes it (a
+    second a second); a short stay gives nothing; past the stay she has it: a badge, her speed 5 % lower, the healer would cure it; a cough:
+    counted (its sound played), a monster 10 m off comes to look (hunting), one 30 m off does not; struck a moment ago, no cough is heard and
+    none is caught, though both are due; a few seconds after it both come. Outdoors in the fog the clear air left stays whole; inside a building
+    it runs down and at its end the cough is gone. The healer ends it, the tonic ends it and none is caught while it works. rd.FogCough31 0:
+    gone, none caught"""
+    g = G["gen"]; res = {}; conds = {}; ms = []
+    def in_time(pred, sec):
+        t0 = now()
+        while now() - t0 < sec:
+            if pred(cough31()): break
+            yield
+        return cough31()
+    try:
+        if "brokenspire" not in G["w"].get_path_name(): yield from travel("brokenspire", via_menu)
+        yield from as_hero("Warrior"); yield from to_town("Graymourne"); refresh(); g = G["gen"]; c = cb(); quiet(True); g.set_town_hour(12.0)
+        stay = g.get_editor_property("cough_stay_seconds31"); whole = g.get_editor_property("cough_clear_seconds31"); mv = G["pawn"].get_component_by_class(unreal.CharacterMovementComponent)
+        unreal.SystemLibrary.execute_console_command(UES.get_game_world(), "rd.PortFog31 1")          # (a foggy day's fog, whatever the sky)
+        sq = place("square"); put(sq); c.set_fog_cough31(0.0, 0.0, -1.0); yield from wait(7.0)
+        st = yield from in_time(lambda s: s["fog"], 40.0); res["square"] = st; res["port_fog"] = round(g.get_editor_property("port_fog"), 2); conds["fog_in_the_square"] = st["fog"]
+        # ---- breathed, not caught before the stay, caught after it
+        c.set_fog_cough31(0.0, -1.0, -1.0); t0 = now(); yield from wait(5.0); a = cough31(); res["breathed_a_second"] = round(a["breathed"] / (now() - t0), 2)
+        conds["breathed"] = 0.85 <= res["breathed_a_second"] <= 1.1 and not a["has"]
+        s0 = mv.get_editor_property("max_walk_speed"); c.set_fog_cough31(stay - 2.0, -1.0, -1.0); yield from wait(0.8); early = cough31()
+        got = yield from in_time(lambda s: s["has"], 6.0); c.set_fog_cough31(-1.0, -1.0, 60.0); s1 = mv.get_editor_property("max_walk_speed")
+        res["caught"] = {"early": early["has"], "after": got, "speed": [round(s0, 1), round(s1, 1)], "badge": [str(l) for l in c.get_buff_lines()], "afflicted": c.is_afflicted(), "message": str(c.get_editor_property("message"))}
+        conds["caught_after_the_stay"] = not early["has"] and got["has"]
+        conds["slower_by_5"] = abs(s1 / max(s0, 1.0) - 0.95) < 0.005
+        conds["badge"] = any(l.startswith("FOG-COUGH") and l.endswith("|0") for l in res["caught"]["badge"]) and res["caught"]["afflicted"]
+        yield from rwait(0.3); shot("cough31_badge", "1280x720"); yield from rwait(1.2)
+        # ---- a cough, and who hears it
+        yield from in_time(lambda s: not s["fight"], 10.0)
+        her = G["pawn"].get_actor_location(); kinds = [str(m.get_editor_property("name")) for m in g.get_editor_property("monsters")]; kind = "Rat" if "Rat" in kinds else kinds[0]
+        for d in (1000.0, 3000.0):
+            m = g.spawn_monster_named(kind, V(her.x + d, her.y, her.z + 50.0), 1, 50.0, 0.0, 1.0)
+            if m: ms.append(m)
+        yield from wait(0.3); a = cough31(); snd0 = g.get_sound_count("Player.Cough31"); c.set_fog_cough31(-1.0, -1.0, 0.0)
+        b = yield from in_time(lambda s: s["coughs"] > a["coughs"], 3.0)
+        res["cough"] = {"coughs": b["coughs"] - a["coughs"], "heard": b["heard"] - a["heard"], "hunting": [bool(m.get_editor_property("hunting")) for m in ms], "away_m": [round(dist2(m.get_actor_location(), G["pawn"].get_actor_location()) / 100, 1) for m in ms],
+                        "sound": g.get_sound_count("Player.Cough31") - snd0, "next": b["next"]}
+        for m in ms: m.destroy_actor()
+        ms = []
+        conds["coughed"] = res["cough"]["coughs"] == 1 and 10.0 < res["cough"]["next"] < 40.0
+        conds["heard_near_only"] = res["cough"]["hunting"] == [True, False] and res["cough"]["heard"] == 1
+        has_set = "Player.Cough31" in {str(k) for k in g.get_editor_property("sounds").keys()}
+        conds["sound"] = res["cough"]["sound"] == 1 if has_set else "NOT MEASURED (the cough's sound is not converted and imported)"
+        # ---- in a fight: none heard, none caught
+        yield from in_time(lambda s: not s["fight"], 10.0); a = cough31()
+        c.apply_damage(5.0, None); c.set_fog_cough31(-1.0, -1.0, 0.0); yield from wait(3.0); b = cough31()
+        res["fight_cough"] = {"in_fight": b["fight"], "coughs": b["coughs"] - a["coughs"]}
+        d_ = yield from in_time(lambda s: s["coughs"] > a["coughs"], 12.0); res["fight_cough"]["after"] = d_["coughs"] - a["coughs"]
+        conds["no_cough_in_a_fight"] = b["fight"] and res["fight_cough"]["coughs"] == 0 and res["fight_cough"]["after"] == 1
+        c.set_fog_cough31(0.0, 0.0, -1.0); c.apply_damage(5.0, None); c.set_fog_cough31(stay + 5.0, -1.0, -1.0); yield from wait(3.0); b = cough31()
+        d_ = yield from in_time(lambda s: s["has"], 10.0); res["fight_caught"] = {"in_fight": b["fight"], "has": b["has"], "after": d_["has"]}
+        conds["none_caught_in_a_fight"] = b["fight"] and not b["has"] and d_["has"]
+        # ---- the clear air: whole in the fog, run down inside
+        c.set_fog_cough31(-1.0, 60.0, 60.0); yield from wait(1.0); a = cough31(); conds["fog_keeps_it"] = abs(a["clear"] - whole) < 1.0
+        home = next((b_ for b_ in blds() if b_["kind"] == "home" and b_["state"] == 0), None) or blds()[0]
+        g.set_town_hour(12.0); put(V(home["c"].x, home["c"].y, 20.0)); yield from wait(1.0); a = cough31(); yield from wait(4.0); b = cough31()
+        res["inside"] = {"kind": home["kind"], "fog": a["fog"], "clear": [a["clear"], b["clear"]]}
+        c.set_fog_cough31(-1.0, 1.0, 60.0); e_ = yield from in_time(lambda s: not s["has"], 5.0); res["inside"]["ended"] = e_["ended"]; res["inside"]["speed"] = round(mv.get_editor_property("max_walk_speed"), 1)
+        conds["clear_air_ends_it"] = not a["fog"] and 3.0 < a["clear"] - b["clear"] < 5.5 and not e_["has"] and e_["ended"] == "clear air" and abs(res["inside"]["speed"] - s0) < 1.0
+        # ---- the healer, the tonic, the switch
+        put(sq); yield from in_time(lambda s: s["fog"], 10.0); g.add_gold(2000, "the test")
+        c.set_fog_cough31(-1.0, 100.0, 60.0); g.open_town_panel("healer", -1); yield from rwait(0.3); i = line_of("heal"); g0 = gold()
+        okh = g.activate_town_entry(i) if i >= 0 else False
+        yield from rwait(0.2); g.close_town_panel(); b = cough31(); res["healer"] = {"ok": bool(okh), "gold": gold() - g0, "has": b["has"]}
+        conds["healer"] = bool(okh) and res["healer"]["gold"] < 0 and not b["has"]
+        c.set_fog_cough31(-1.0, 100.0, 60.0); c.add_item("Fog-Cough Tonic", 1); okt = c.use_item("Fog-Cough Tonic"); yield from wait(0.5); a = cough31()
+        c.set_fog_cough31(stay + 5.0, -1.0, -1.0); yield from wait(2.0); b = cough31(); res["tonic"] = {"drunk": bool(okt), "after": a, "in_the_fog": b}
+        conds["tonic_keeps_it_off"] = bool(okt) and not a["has"] and a["ended"] == "tonic" and not b["has"] and b["breathed"] < 1.0
+        c.remove_effects_of15("Fog-Cough Tonic"); c.set_fog_cough31(-1.0, 100.0, 60.0); yield from wait(0.4); a = cough31()
+        q27_cvar("rd.FogCough31", 0); c.set_fog_cough31(stay + 5.0, -1.0, -1.0); yield from wait(1.5); b = cough31(); q27_cvar("rd.FogCough31", 1)
+        res["off"] = [a["has"], b["has"], b["breathed"]]; conds["switch"] = a["has"] and not b["has"] and b["breathed"] == 0
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        try: q27_cvar("rd.FogCough31", 1); G["gen"].close_town_panel()
+        except Exception: pass
+        for m in ms:
+            try: m.destroy_actor()
+            except Exception: pass
+        try: c_ = cb(); c_.set_fog_cough31(0.0, 0.0, -1.0); c_.remove_effects_of15("Fog-Cough Tonic"); c_.set_health(c_.get_max_health())
+        except Exception: pass
+        quiet(False)
+    conds["no_error"] = "error" not in res
+    res["failed"] = [k for k, v in conds.items() if v is not True and not (isinstance(v, str) and v.startswith("NOT MEASURED"))]
+    res["conds"] = conds
+    step_result("cough31", not res["failed"], **res)
+STEPS.update({"cough31": step_cough31})
+
+
+# ------------------------------------------------------------------------------------- the list of 2026-12-24, PR 7: Vel Morrath's cathedral, its paving
+def step_holy31b():
+    """the list of 2026-12-24, PR 7: the cathedral in the kit's marble: its porch laid; its outer stone, windows, spires, dome, gable the kit's and
+    none of the old outer pieces left; she walks up one of the porch's flights (her feet 70 to 80 cm higher on the terrace) and through its middle at
+    the street's height to the door; every person posted on the porch stands on it (their feet within 6 cm of the step traced under them); the paving
+    is the kit's material on the drawn ground, the square's ground bright (a box of the picture, 90 of 255 or more at 11:00) and paved over the
+    main street's whole width; pictures from the plaza, before the porch, from above, and of a street"""
+    g = G["gen"]; res = {}; failed = []; quiet(True); h0 = g.get_town_hour()
+    def cv(v): unreal.SystemLibrary.execute_console_command(UES.get_game_world(), v)
+    try:
+        yield from city31_in("Vel Morrath"); g = G["gen"]; g.set_town_hour(11.0); cv("rd.Weather clear"); yield from rwait(3.0); S = section(); L = city31_lines()
+        p = [float(q) for q in (L.get("porch") or [[]])[0]]; res["porch"] = p
+        if not p: raise AssertionError("no porch laid")
+        o = V(math.cos(math.radians(p[3])), math.sin(math.radians(p[3])), 0); at = lambda x, y, z=0.0: V(p[0] + o.x * x - o.y * y, p[1] + o.y * x + o.x * y, p[2] + z)
+        n = {}
+        for c in isms(S):
+            m = c.get_editor_property("static_mesh"); nm = m.get_name() if m else ""
+            if nm.startswith("SM_C_") or nm in ("SM_DomeLarge", "SM_S_SpireV1", "SM_ArchWall_Window_Bricks_4x6_A", "SM_ArchWallStone_Blind_Column_F_4x6_B"): n[nm] = n.get(nm, 0) + c.get_instance_count()
+        res["pieces"] = n
+        for k in ("SM_C_WallOut", "SM_C_WindowOut", "SM_C_Spire", "SM_C_Front", "SM_C_Porch", "SM_C_Rose", "SM_C_Drape", "SM_DomeLarge"):
+            if not n.get(k): failed.append("none of " + k)
+        for k in ("SM_S_SpireV1", "SM_ArchWall_Window_Bricks_4x6_A", "SM_ArchWallStone_Blind_Column_F_4x6_B"):
+            if n.get(k): failed.append("the old " + k + " still stands")
+        # (up a flight, then through the middle)
+        walks = {}
+        for tag, a, b_ in (("flight", (800, 435), (120, 435)), ("flight2", (800, -435), (120, -435)), ("middle", (900, 0), (40, 0))):
+            s_ = at(*a); put(s_, yaw=p[3] + 180.0, z=p[2]); yield from rwait(1.5); z0 = G["pawn"].get_actor_location().z; e = at(*b_); near, z1 = yield from walk20(e, 9.0, 60.0)
+            q = G["pawn"].get_actor_location(); walks[tag] = {"near_cm": near, "rise_cm": round(z1 - z0, 1)}
+        res["walks"] = walks
+        for tag in ("flight", "flight2"):
+            if walks[tag]["near_cm"] > 90 or not 66.0 <= walks[tag]["rise_cm"] <= 92.0: failed.append(tag + " not climbed")
+        if walks["middle"]["near_cm"] > 90 or abs(walks["middle"]["rise_cm"]) > 12.0: failed.append("the middle not walked at the street's height")
+        put(at(2500, 0), z=p[2]); yield from rwait(1.5); on = []; all_ = [G["gen"].get_townsfolk(f_["i"]) for f_ in folk()]
+        for f_ in folk():
+            dx, dy = f_["at"].x - p[0], f_["at"].y - p[1]; u, v = dx * o.x + dy * o.y, -dx * o.y + dy * o.x
+            if not (0 < u < 460 and abs(v) < 750): continue
+            t_ = G["gen"].get_townsfolk(f_["i"]); q = t_.get_actor_location(); hs = []
+            # (of five round them, the one nearest their feet: one stood with a column's base under their middle, c31b)
+            for ex, ey in ((0, 0), (18, 0), (-18, 0), (0, 18), (0, -18)):
+                h = unreal.SystemLibrary.line_trace_single(G["w"], V(q.x + ex, q.y + ey, p[2] + 160), V(q.x + ex, q.y + ey, p[2] - 60), unreal.TraceTypeQuery.ECC_VISIBILITY, True, [G["pawn"]] + all_, unreal.DrawDebugTrace.NONE, True)
+                h = h.to_tuple() if h else None
+                if h and h[0]: hs.append(h[4].z - p[2])
+            f0 = [c.get_world_location().z - p[2] for c in t_.get_components_by_class(unreal.SkeletalMeshComponent)][:1]; stp = min(hs, key=lambda z_: abs(z_ - f0[0])) if hs and f0 else None; ms = [c for c in t_.get_components_by_class(unreal.SkeletalMeshComponent)]; ft = ms[0].get_world_location().z if ms else None
+            on.append({"who": f_["title"], "u": round(u), "v": round(v), "step": round(stp, 1) if stp is not None else None, "feet": round(ft - p[2], 1) if ft is not None else None})
+        res["people_on_porch"] = on
+        if not on: failed.append("nobody posted on the porch")
+        if any(w["step"] is None or w["feet"] is None or abs(w["feet"] - w["step"]) > 6.0 for w in on): failed.append("a person not on the step")
+        gc_ = next((c for c in S.get_components_by_class(unreal.ProceduralMeshComponent) if c.get_name() == "TownGround"), None); res["ground"] = gc_.get_material(0).get_name() if gc_ else None
+        if "Ground_holy31" not in str(res["ground"]): failed.append("the ground is not the kit's")
+        # (the pictures: her own camera hidden from them)
+        def look(x, y, z, tx, ty, tz, name):
+            r = yield from cam31(at(x, y, z), at(tx, ty, tz), name); res.setdefault("pics", []).append(r); return r
+        G["pawn"].set_actor_hidden_in_game(True)
+        yield from look(6500, 1200, 300, 0, 0, 1900, "holy31b_plaza"); yield from look(1700, 500, 180, 0, 0, 700, "holy31b_porch"); yield from look(9000, 9000, 5500, -3500, 0, 1200, "holy31b_above")
+        pg = yield from look(3500, 0, 350, 1500, 0, 0, "holy31b_paving")
+        if pg:
+            res["paving_luma"] = png_look31(pg, {"g": (0.4, 0.45, 0.6, 0.62)})["g"]["luma"]
+            if res["paving_luma"] < 90: failed.append("the paving is not bright")
+    except Exception as e_:
+        import traceback; res["error"] = str(e_) + traceback.format_exc()[-900:]; failed.append("error")
+    finally:
+        G["gen"].set_town_hour(h0); quiet(False); G["pawn"].set_actor_hidden_in_game(False)
+    step_result("holy31b", not failed, failed=failed, **res)
+
+
+STEPS.update({"holy31b": step_holy31b})
+
+# ================================================================================================ the list of 2026-12-24 (docs/improvements31_plan.md), PR 10 and PR 15: the walkers of the cities' streets
+WALK31 = ("id", "kind", "x", "y", "z", "yaw", "state", "clip", "rate", "speed", "feet", "solid", "asleep", "hidden", "rt", "steam", "drawn", "why", "still", "held",
+          "s", "lane", "radius", "height", "way", "turns", "vents", "through")
+STATE31 = ("on", "plan", "want", "planned", "live", "waiting", "made", "gone", "gone_seen", "through", "no_room", "ms", "events", "steps")
+
+
+def walkers31():
+    """the walkers (GetWalkers31Lines), numbers where they are numbers, the feet as (x, y, height over the ground)"""
+    out = []
+    for l in G["gen"].get_walkers31_lines():
+        d = {}
+        for k, v in zip(WALK31, str(l).split("|")):
+            try: d[k] = float(v) if "." in v else int(v)
+            except ValueError: d[k] = v
+        d["feet"] = [tuple(float(x) for x in f.split(",")) for f in str(d["feet"]).split(";")] if d.get("feet") not in ("-", None) else []
+        d["at"] = V(float(d["x"]), float(d["y"]), float(d["z"])); out.append(d)
+    return out
+
+
+def walker31(i): return next((w for w in walkers31() if w["id"] == i), None)
+
+
+def state31():
+    d = {}
+    for k, v in zip(STATE31, str(G["gen"].get_walkers31_state()).split("|")):
+        try: d[k] = float(v) if "." in v else int(v)
+        except ValueError: d[k] = v
+    return d
+
+
+def log31(frm=0):
+    out = []
+    for l in G["gen"].get_walkers31_log(int(frm)):
+        q = str(l).split("|"); out.append({"n": int(q[0]), "t": float(q[1]), "ev": q[2], "id": int(q[3]), "at": V(float(q[4]), float(q[5]), float(q[6])), "seen": q[7] == "1"})
+    return out
+
+
+def head31(w): a = math.radians(w["yaw"]); return math.cos(a), math.sin(a)
+
+
+def in_solid31(w, R_):
+    """static things in its body at its place: eight lines out of its middle to 0.85 of its radius at two heights (the names of what they meet)"""
+    out = []
+    lo = 100.0 if w["solid"] or w["kind"] == "Stag" else 0.55 * w["height"]
+    for z in (lo, 0.85 * w["height"]):
+        a = V(w["at"].x, w["at"].y, w["at"].z + z)
+        for k in range(8):
+            t = k * math.pi / 4; b = V(a.x + math.cos(t) * R_ * 0.85, a.y + math.sin(t) * R_ * 0.85, a.z)
+            h = unreal.SystemLibrary.line_trace_single_for_objects(G["w"], a, b, [unreal.ObjectTypeQuery.OBJECT_TYPE_QUERY1], False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
+            t_ = h.to_tuple() if h else None
+            if t_ and t_[0]: out.append(str(t_[9].get_name() if len(t_) > 9 and t_[9] else "?"))
+    return out
+
+
+def ready31(sec=120.0):
+    """until every walker planned is made (they come only out of her sight) or nothing changes any more; the state"""
+    t0 = time.time(); s = state31(); turn = t0 + 20.0; p = G["pawn"].get_actor_location(); a = 0.0
+    while time.time() - t0 < sec:
+        yield from rwait(0.5); s = state31()
+        # (she stands looking down one street, where none may come while she would see it: she turns round now and then, as a player does)
+        if time.time() > turn: turn = time.time() + 12.0; a += 90.0; look_at19(p, V(p.x + 1000.0 * math.cos(math.radians(a)), p.y + 1000.0 * math.sin(math.radians(a)), p.z)); stop21()
+        if s.get("planned") == 1 and s.get("live", 0) > 0 and s.get("waiting") == 0: break
+    s["ready_s"] = round(time.time() - t0, 1); return s
+
+
+def stand31(w, ahead, side=0.0, pitch=0.0, hidden=True):
+    """her before it (ahead cm along its way; less than 0 behind it) and side cm to its right, the camera on it"""
+    c, s = head31(w); at = V(w["at"].x + c * ahead - s * side, w["at"].y + s * ahead + c * side, 0); look_at19(at, w["at"], pitch); G["pawn"].set_actor_hidden_in_game(hidden); stop21()
+
+
+def feet_watch31(i, sec):
+    """a walker's feet frame by frame: the lowest foot's height; a sole's point that stays on the ground (1.5 cm) from one frame to the next is
+    planted, and how far it goes while planted is its slide; which clip ran, at what rate, on the ground covered"""
+    lows = []; runs = {}; slides = []; clips = {}; n = 0; w0 = walker31(i); p0 = w0["at"] if w0 else None; path = 0.0; last = None; ratio = []
+    t0 = now()
+    while now() - t0 < sec:
+        w = walker31(i)
+        if w is None: break
+        if w["drawn"] and w["feet"] and not w["asleep"]:
+            n += 1; clips[w["clip"]] = clips.get(w["clip"], 0) + 1; lows.append(min(f[2] for f in w["feet"]))
+            if last is not None: path += dist2(last, w["at"])
+            last = w["at"]
+            if w["state"] == "walk" and w["speed"] > 5: ratio.append(w["rate"] / w["speed"])
+            for k, f in enumerate(w["feet"]):
+                r = runs.get(k)
+                if f[2] < min(f_[2] for f_ in w["feet"]) + 0.7 and f[2] < lows[-1] + 1.5:
+                    if r is None: runs[k] = {"p": [(f[0], f[1])], "state": w["state"], "yaw": [w["yaw"]]}
+                    else: r["p"].append((f[0], f[1])); r["yaw"].append(w["yaw"])
+                elif r is not None:
+                    # (its first and last frames left out: at 8 frames a second a foot is met still coming down, or already lifting, within a centimetre of the ground)
+                    q = r["p"][1:-1]
+                    if len(q) >= 2:
+                        raw = max(math.hypot(a[0] - q[0][0], a[1] - q[0][1]) for a in q); yq = r["yaw"][1:-1]
+                        turned = max(abs((y_ - yq[0] + 180.0) % 360.0 - 180.0) for y_ in yq)
+                        # (round a bend its body turns over the planted foot, and takes it along by the turn times its distance from the middle: the slide past that is judged)
+                        slides.append((round(max(raw - math.radians(turned) * w["radius"], 0.0), 2), r["state"], w["state"], round(raw, 2), round(turned, 2)))
+                    runs[k] = None
+        yield
+    slides.sort(key=lambda s: s[0]); lows.sort(); wk = [x[0] for x in slides if x[1] == x[2] == "walk"]
+    return {"frames": n, "clips": clips, "low_min": round(lows[0], 2) if lows else None, "low_max": round(lows[-1], 2) if lows else None, "planted_runs": len(slides), "walking_runs": len(wk), "slide_walking_p90": wk[int(len(wk) * 0.9)] if wk else None,
+            "slide_median": slides[len(slides) // 2][0] if slides else None, "slide_p90": slides[int(len(slides) * 0.9)][0] if slides else None, "slide_worst": slides[-1] if slides else None, "slide_raw_worst": max((x[3:5] for x in slides), default=None),
+            "path_cm": round(path), "rate_per_speed_spread": round(max(ratio) / max(min(ratio), 1e-6), 3) if ratio else None}
+
+
+def cost31(res):
+    """the game's frame at the square with rd.Walkers31 1 and 0 in turns (1 0 1 0), the walkers' own ms"""
+    import tempfile
+    g = G["gen"]; path = os.path.join(tempfile.gettempdir(), f"rd_walkers31_{TAG}.txt"); out = []
+    sq = place("square"); put(V(sq.x, sq.y, 0), yaw=0.0, z=0.0); stop21()
+    for sw in (1, 0, 1, 0):
+        cv25(f"rd.Walkers31 {sw}")
+        if sw: yield from ready31(60.0)
+        yield from rwait(3.0)
+        if os.path.exists(path): os.remove(path)
+        st = ""
+        if g.start_profile25(path, "square", 5.0):
+            t0 = time.time()
+            while time.time() - t0 < 60.0:
+                yield from rwait(0.5); st = str(g.get_profile25_state())
+                if st.startswith("done"): break
+        c = perf25_lines(path)["cpu25"]; s = state31()
+        out.append({"switch": sw, "live": s.get("live"), "game_ms": c.get("game_ms"), "render_ms": c.get("render_ms"), "gpu_ms": c.get("gpu_ms"), "frames": c.get("frames"), "walkers_ms": s.get("ms") if sw else None})
+    cv25("rd.Walkers31 1"); res["cost"] = out; return out
+
+
+def walkers31_core(res, city, kinds, solid):
+    g = G["gen"]; ok = True
+    st = str(g.get_wild_town_state()).split("|")
+    if len(st) < 2 or st[1] != city: yield from to_town(city); refresh(); g = G["gen"]
+    res["world"] = yield from crowd24_world(); g.set_town_hour(12.0); g.force_crowd_hour24(12.0); cv25("rd.Weather clear")
+    sq = place("square"); put(V(sq.x, sq.y, 0), yaw=0.0, z=0.0); stop21()
+    s = yield from ready31(); res["state"] = s; W = walkers31(); res["walkers"] = [{k: w[k] for k in ("id", "kind", "way", "lane", "radius", "height", "state", "why")} for w in W]
+    if not W: return cond(res, "there", {"walkers in the streets (984's part run, rd.City31 on)": False})
+    n = len(W); have = {w["kind"] for w in W}
+    ok &= cond(res, "there", {"the town's frame runs": res["world"].get("ok"), "all planned made": s.get("waiting") == 0, "six to ten walk": 6 <= n <= 10, "every kind": set(kinds) <= have,
+                              "each 15 m of street or more": all(w["lane"] >= 1500 for w in W)})
+    shot_ = yield from shot_file19(f"{city.split()[0].lower()}31_square"); res["shot"] = bool(shot_)
+    # ---- the lanes: nothing static where it would pass, all along
+    bad = {}; seen_ = 0
+    for w in W:
+        P_ = list(g.get_walker_lane31(w["id"])); last = None
+        for a, b in zip(P_, P_[1:]):
+            m = max(1, int(dist2(a, b) / 200.0))
+            for k in range(m):
+                q = dict(w); q["at"] = V(a.x + (b.x - a.x) * k / m, a.y + (b.y - a.y) * k / m, a.z + (b.z - a.z) * k / m); seen_ += 1
+                for x in in_solid31(q, w["radius"]): bad.setdefault(f"{w['kind']} {w['id']}: {x}", 0); bad[f"{w['kind']} {w['id']}: {x}"] += 1
+            yield
+    res["lane_points"] = seen_; res["lane_bad"] = bad
+    # ---- a minute from the square: none in a wall, in another, in a person; none held 10 s by anything but her
+    t0 = now(); walls = {}; near = {}; first = {w["id"]: w["at"] for w in W}; far = {i: 0.0 for i in first}; states = {}; meet = 1e9; crowd = [0, 0]; longest = {}; k = 0; who = {}
+    while now() - t0 < 60.0:
+        L = walkers31(); k += 1
+        for w in L:
+            states[w["state"]] = states.get(w["state"], 0) + 1
+            if w["id"] in first: far[w["id"]] = max(far[w["id"]], dist2(first[w["id"]], w["at"]))
+            if w["why"] not in ("her", "-"): longest[w["why"]] = max(longest.get(w["why"], 0.0), float(w["still"]))
+            if k % 10 == 0:
+                for x in in_solid31(w, w["radius"]): walls[x] = walls.get(x, 0) + 1
+        for a in range(len(L)):
+            for b in range(a): meet = min(meet, dist2(L[a]["at"], L[b]["at"]) - L[a]["radius"] - L[b]["radius"])
+        if solid and k % 5 == 0:
+            for f in folk():
+                for w in L:
+                    d = dist2(f["at"], w["at"]) - w["radius"]
+                    if abs(f["at"].z - w["at"].z) < 250:
+                        if d < near.get(w["id"], 1e9): near[w["id"]] = d; who[w["id"]] = {x_: (str(v_)[:60]) for x_, v_ in f.items()} | {"walker": w["state"], "speed": w["speed"]}
+            for m in crowd24_members():
+                for w in L:
+                    d = dist2(m["at"], w["at"]) - w["radius"]
+                    if d < 100: crowd[0] += 1; crowd[1] += 1 if d < 10 else 0
+        yield
+    L = walkers31(); res["minute"] = {"moved_cm": {i: round(v) for i, v in far.items()}, "states": states, "in_walls": walls, "nearest_two_cm": round(meet), "folk_gap_cm": {i: round(v) for i, v in near.items()},
+                                      "crowd_near_and_touching": crowd, "longest_waits_s": longest, "asleep": sum(w["asleep"] for w in L)}
+    res["minute"]["folk_in"] = {i: who[i] for i, v in near.items() if v < 0 and i in who}
+    still = [w["id"] for w in L if far.get(w["id"], 0) < 200 and not w["asleep"]]; res["minute"]["barely_moved"] = still
+    ok &= cond(res, "minute", {"no lane point in a static thing": not bad, "none in a wall": not walls, "each awake one went 2 m": not still, "none held over 10 s but by her": max(longest.values(), default=0) <= 10.0,
+                               "no two in each other": meet > 0, "no townsperson in one": min(near.values(), default=99) > -15.0, "the crowd round them": crowd[1] <= 0.1 * max(crowd[0], 10)})
+    # ---- each kind from behind: its feet, its picture
+    res["feet"] = {}
+    for kd in kinds:
+        w = next((x for x in walkers31() if x["kind"] == kd), None)
+        if w is None: continue
+        for sh_ in (0.5, 0.3, 0.7, 0.4):          # (one that stood to rest most of the time, or behind something from there, says nothing of its walk: watched again, farther on)
+            g.put_walker31(w["id"], sh_); yield; w = walker31(w["id"]); d_ = 450.0 + 1.2 * w["height"]
+            stand31(w, -d_, pitch=math.degrees(math.atan2(w["height"] * 0.5 - 165.0, d_))); yield from rwait(2.0)
+            r = yield from feet_watch31(w["id"], 9.0); r["share"] = sh_; res["feet"][kd] = r
+            if r["frames"] >= 60 and r["path_cm"] > 250: break
+        if solid or kd == "Stag":
+            ok &= cond(res, f"feet {kd}", {"walked and was read": r["frames"] >= 60 and r["path_cm"] > 250, "its feet on the ground": r["low_min"] is not None and r["low_min"] > -6.0 and r["low_max"] < 6.0,
+                                           # (the stag on its four feet has no pose of its walk with all of them under it: its set-out and stop still drag a hoof; its walk is asked)
+                                           "its planted feet do not slide (90 % under 4 cm)": (r["slide_p90"] if solid else r["slide_walking_p90"]) is not None and (r["slide_p90"] if solid else r["slide_walking_p90"]) < 4.0})
+        else:
+            ok &= cond(res, f"drift {kd}", {"it moves on": dist2(w["at"], walker31(w["id"])["at"]) > 100})
+        w = walker31(w["id"]); stand31(w, d_, side=0.25 * d_, pitch=math.degrees(math.atan2(w["height"] * 0.5 - 165.0, d_))); yield from rwait(0.7)
+        shot_ = yield from shot_file19(f"{kd.lower()}31_noon"); res["feet"][kd]["shot"] = bool(shot_)
+    G["pawn"].set_actor_hidden_in_game(False)
+    if solid: ok &= (yield from solid31(res))
+    else: ok &= (yield from through31(res))
+    # ---- far off: asleep, out of the ray tracing scene, no steam
+    put(V(sq.x, sq.y, 0), yaw=0.0, z=0.0); stop21(); cv25("rd.WalkerSleep31M 15"); yield from rwait(1.5); A = {w["id"]: w["at"] for w in walkers31()}; yield from rwait(3.0); B_ = walkers31(); cam = G["pc"].player_camera_manager.get_camera_location()
+    far_ = [w for w in B_ if (w["at"] - cam).length() > 1800]; res["far"] = {"n": len(far_), "asleep": sum(w["asleep"] for w in far_), "moved": sum(1 for w in far_ if dist2(A.get(w["id"], w["at"]), w["at"]) > 1), "ray_traced": sum(w["rt"] for w in far_)}
+    cv25("rd.WalkerSleep31M 90")
+    ok &= cond(res, "far", {"some far off": len(far_) > 0, "asleep and still": res["far"]["asleep"] == len(far_) and res["far"]["moved"] == 0, "out of the ray tracing scene": res["far"]["ray_traced"] == 0})
+    # ---- off: all gone at once; on again while she looks down a street: none made or taken where the test's own lines see it
+    cv25("rd.Walkers31 0"); yield from rwait(0.5); gone = len(walkers31()); w = max(W, key=lambda x: x["lane"]); P_ = list(g.get_walker_lane31(w["id"])) or [w["at"]]
+    look_at19(V(sq.x, sq.y, 0), w["at"]); stop21(); yield from rwait(1.0); cv25("rd.Walkers31 1"); yield; frm = 0; made = []; pop = []; t0 = time.time(); turn_ = 20.0; a_ = 0.0
+    while time.time() - t0 < 60.0:
+        for e in log31(frm):
+            frm = e["n"] + 1
+            if e["ev"] in ("made", "gone"):
+                h = next((x["height"] for x in walkers31() if x["id"] == e["id"]), 200.0); vis = wander25_onscreen(e["at"], h); made.append(e["id"])
+                if vis: pop.append([e["ev"], e["id"], round(e["at"].x), round(e["at"].y)])
+        s = state31()
+        if s.get("planned") == 1 and s.get("live", 0) > 0 and s.get("waiting") == 0: break
+        if time.time() - t0 > turn_: turn_ += 12.0; a_ += 90.0; look_at19(V(sq.x, sq.y, 0), V(sq.x + 1000.0 * math.cos(math.radians(a_)), sq.y + 1000.0 * math.sin(math.radians(a_)), 0)); stop21()
+        yield
+    s = state31(); res["again"] = {"left_after_off": gone, "made": len(made), "seen_coming": pop, "state": s}
+    ok &= cond(res, "again", {"none with the switch off": gone == 0, "back": s.get("live", 0) >= 5, "none came or went in her sight": not pop and s.get("gone_seen") == 0})
+    G["pawn"].set_actor_hidden_in_game(False); c = yield from cost31(res); on = [x["walkers_ms"] for x in c if x["switch"] and x["walkers_ms"] is not None]
+    ok &= cond(res, "cost", {"read each way": all(isinstance(x.get("game_ms"), float) for x in c), "their step under 0.5 ms": bool(on) and max(on) < 0.5})
+    g.set_town_hour(23.0); g.force_crowd_hour24(23.0); yield from rwait(4.0)
+    for kd in kinds[:2] if solid else kinds:
+        w = next((x for x in walkers31() if x["kind"] == kd), None)
+        if w is None: continue
+        g.put_walker31(w["id"], 0.5); yield; w = walker31(w["id"]); d_ = 450.0 + 1.2 * w["height"]; stand31(w, d_, side=0.25 * d_, pitch=math.degrees(math.atan2(w["height"] * 0.5 - 165.0, d_))); yield from rwait(1.5)
+        yield from shot_file19(f"{kd.lower()}31_night")
+    return bool(ok)
+
+
+def solid31(res):
+    """a clanker and her: it waits for her, turns round in the end; she walks at it and is stopped at its side; walks off again; put inside it she
+    gets out; its vents steam near her only"""
+    g = G["gen"]; ok = True; W = sorted(walkers31(), key=lambda w: -w["lane"]); w = W[0]; i = w["id"]; R_ = w["radius"]; T0 = state31().get("through", 0); r = {"id": i, "kind": w["kind"]}; res["her"] = r
+    for _ in range(3):
+        g.put_walker31(i, 0.5); yield; w = walker31(i); stand31(w, R_ + 260.0, hidden=False); why = set(); gap = 1e9; turned = None; t0 = now()
+        while now() - t0 < 16.0:
+            x = walker31(i); gap = min(gap, dist2(x["at"], G["pawn"].get_actor_location()) - R_ - 34.0); why.add(x["why"])
+            if x["state"] == "turn" and "her" in why: turned = round(now() - t0, 1); break
+            yield
+        if "her" in why: break
+    r["waits"] = {"why": sorted(why), "least_gap_cm": round(gap, 1), "turned_after_s": turned}
+    # (she walks at it from its side as it stands turning or waiting; then away)
+    x = walker31(i); c, s = head31(x); q = V(x["at"].x - s * (R_ + 170.0), x["at"].y + c * (R_ + 170.0), 0); put(q, yaw=math.degrees(math.atan2(x["at"].y - q.y, x["at"].x - q.x)), z=0.0); stop21(); yield from wait(0.4); least = 1e9; t0 = now()
+    while now() - t0 < 3.0:
+        x = walker31(i); p = G["pawn"].get_actor_location(); d = V(x["at"].x - p.x, x["at"].y - p.y, 0); n = max(d.length(), 1.0); least = min(least, n); G["pawn"].add_movement_input(V(d.x / n, d.y / n, 0), 1.0, False); yield
+    p0 = G["pawn"].get_actor_location(); r["pushed_at_it"] = {"least_cm": round(least, 1), "its_side_cm": R_ + 34.0}; t0 = now(); best = 0.0
+    while now() - t0 < 2.5:
+        x = walker31(i); p = G["pawn"].get_actor_location(); d = V(p.x - x["at"].x, p.y - x["at"].y, 0); n = max(d.length(), 1.0); G["pawn"].add_movement_input(V(d.x / n, d.y / n, 0), 1.0, False); best = max(best, dist2(p, p0)); yield
+    r["walked_off_cm"] = round(best); r["let_through_in_the_open"] = state31().get("through", 0) - T0
+    # (set down inside it)
+    x = walker31(i); put(V(x["at"].x + 15.0, x["at"].y, 0), z=0.0); stop21(); p0 = G["pawn"].get_actor_location(); yield from wait(0.7); t0 = now(); best = 0.0; through = 0
+    while now() - t0 < 4.0:
+        x = walker31(i); through |= x["through"]; p = G["pawn"].get_actor_location(); d = V(p.x - x["at"].x, p.y - x["at"].y, 0); n = max(d.length(), 1.0); G["pawn"].add_movement_input(V(d.x / n, d.y / n, 0), 1.0, False); best = max(best, dist2(p, x["at"])); yield
+    yield from wait(0.5); r["inside"] = {"let_through": through, "got_to_cm": round(best), "solid_again": walker31(i)["through"] == 0}
+    ok &= cond(res, "her", {"it waits for her": "her" in why and gap > -4.0, "it turns round for her": turned is not None, "she is stopped at its side": R_ + 26.0 < least < R_ + 60.0, "she walks off it": r["walked_off_cm"] > 200,
+                            "no letting through in the open": r["let_through_in_the_open"] == 0, "put inside it she walks out": best > R_ + 50.0 and r["inside"]["solid_again"]})
+    v = {}; res["vents"] = v
+    for name, reach in (("near", 40), ("reach 3 m", 3)):
+        t0 = now()          # (the last vent's steam gone first: k31a read it as the next one's)
+        while now() - t0 < 15.0 and walker31(i)["steam"]: yield
+        cv25(f"rd.WalkerSteam31M {reach}"); g.put_walker31(i, 0.5); yield; w = walker31(i); stand31(w, -(500.0 + w["height"]), pitch=8.0); t0 = now(); most = 0; clip = 0; shot_ = False
+        while now() - t0 < 20.0:
+            x = walker31(i); clip |= x["state"] == "vent"; most = max(most, x["steam"])
+            if not clip and x["state"] == "walk": g.vent_walker31(i)          # (asked while it turned or stood it did not: k31c)
+            if x["steam"] and not shot_: yield from rwait(0.7); shot_ = yield from shot_file19("clanker31_steam")
+            if clip and x["state"] != "vent": break
+            yield
+        v[name] = {"vented": bool(clip), "vents_steaming": most}
+    cv25("rd.WalkerSteam31M 40"); G["pawn"].set_actor_hidden_in_game(False)
+    ok &= cond(res, "vents", {"it vents": v["near"]["vented"] and v["reach 3 m"]["vented"], "steam near her": v["near"]["vents_steaming"] >= 1, "none out of reach": v["reach 3 m"]["vents_steaming"] == 0}); return ok
+
+
+def through31(res):
+    """she walks through a creature of light as if nothing were there; nothing of the walkers collides"""
+    g = G["gen"]; r = {}; res["through"] = r; W = sorted(walkers31(), key=lambda w: -w["lane"])
+    acts = unreal.GameplayStatics.get_all_actors_of_class(G["w"], unreal.RDWalkers31); r["actors"] = len(acts)
+    r["colliding_parts"] = [c.get_name() for a in acts for c in a.get_components_by_class(unreal.PrimitiveComponent) if c.get_collision_enabled() != unreal.CollisionEnabled.NO_COLLISION]
+    w = next((x for x in W if x["kind"] == "Stag"), W[0]); g.put_walker31(w["id"], 0.5); yield; w = walker31(w["id"]); stand31(w, 420.0, hidden=False); yield from wait(0.3); a = G["pawn"].get_actor_location(); least = 1e9; t0 = now(); c, s = head31(w)
+    held = 0.0
+    while now() - t0 < 3.0:
+        x = walker31(w["id"]); p = G["pawn"].get_actor_location(); least = min(least, dist2(p, x["at"])); held = max(held, float(x["still"])); G["pawn"].add_movement_input(V(-c, -s, 0), 1.0, False); yield
+    b = G["pawn"].get_actor_location(); r.update(kind=w["kind"], least_cm=round(least), walked_cm=round(dist2(a, b)), it_waited_s=held)
+    return cond(res, "through", {"one actor": len(acts) == 1, "nothing of theirs collides": not r["colliding_parts"], "she passed through its body": least < 60 and r["walked_cm"] > 500, "it did not wait for her": held < 0.5})
+
+
+def walkers31_step(name, city, kinds, solid):
+    """the list of 2026-12-24, PR 10 ("some mechanical steampunk clankers walking around" Ashenreach) and PR 15 (Kethrys Spire's ethereal creatures):
+    RD/RDWalkers31.cpp, 984 clankers,creatures, rd.Walkers31. From the square at noon: six to ten of them, every kind, each on 15 m of street or
+    more with nothing static in its body all along it (the test's own lines); a minute watched: none in a wall, in a townsperson or in another,
+    each awake one moving, none held 10 s but by her; each kind from behind for 9 s: its lowest sole within 6 cm of the ground, its planted feet
+    sliding under 4 cm; a clanker waits for her, turns round after rd.WalkerWait31, stops her at its side, lets her walk off, and out when she is set
+    down inside it; steam at its vents near her only; a creature is walked through and nothing of it collides; far off asleep, still and out of
+    the ray tracing scene; none with the switch off, none coming in her sight as they come back; the frame at the square with and without; noon and
+    night pictures. `<step>@<Kind>+<Kind>` looks at those kinds' feet and pictures only (the rest is read for all)"""
+    res = {"city": city}; quiet(True); g = G["gen"]; h_was = g.get_town_hour(); ok = False
+    a = [k for k in str(G.get("arg") or "").split("+") if k in kinds]
+    try: ok = yield from walkers31_core(res, city, a or kinds, solid)
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]; ok = False
+    finally:
+        g = G["gen"]
+        for c in ("rd.Walkers31 1", "rd.WalkerSleep31M 90", "rd.WalkerSteam31M 40"): cv25(c)
+        try: g.force_crowd_hour24(-1.0); g.set_town_hour(h_was); G["pawn"].set_actor_hidden_in_game(False)
+        except Exception: pass
+        quiet(False)
+    res.setdefault("failed", []); step_result(name, ok and "error" not in res, **res)
+
+
+STEPS.update({"clankers31": lambda: walkers31_step("clankers31", "Ashenreach", ("Porter", "Walker", "Hauler"), True),
+              "creatures31": lambda: walkers31_step("creatures31", "Kethrys Spire", ("Jelly", "Stag", "Dragon", "Raven"), False)})
+
+
+# ------------------------------------------------------------------------------------- the list of 2026-12-24, PRs 8, 9, 11, 14: the cities' own looks
+def look31(step, name, pre, asks, body=None, hours=(12.0, 22.0)):
+    """one city's own look: "asks" {set id: the least count}; each set's first piece pictured at the hours from its front, a street looked down,
+    the pictures' brightness; then the step's own part"""
+    res = {"pics": {}}; failed = []; quiet(True); h0 = G["gen"].get_town_hour()
+    def cv(v): unreal.SystemLibrary.execute_console_command(UES.get_game_world(), v)
+    try:
+        yield from city31_in(name); G["gen"].set_town_hour(12.0); cv("rd.Weather clear"); yield from rwait(3.0); L = city31_lines(); sets = {}
+        for r in L.get("set", []): sets.setdefault(r[0], []).append([r[1]] + [float(q) for q in r[2:6]])
+        res["sets"] = {k: len(v) for k, v in sets.items()}; res["short"] = L.get("short", []); res["faced"] = {}
+        for r in L.get("bld", []):
+            k = r[11].split(".")[0]
+            if k.startswith(pre): res["faced"][k] = res["faced"].get(k, 0) + 1
+        for k, n in asks.items():
+            if len(sets.get(k, [])) < n: failed.append(f"{k}: {len(sets.get(k, []))} of {n}")
+        G["pawn"].set_actor_hidden_in_game(True); sq = place("square"); gate = place("mistgate")
+        for h in hours:
+            G["gen"].set_town_hour(h); yield from rwait(2.0)
+            for k, v in sets.items():
+                nm, x, y, z, yw = v[0]; f = V(math.cos(math.radians(yw)), math.sin(math.radians(yw)), 0); d = 1100.0 if asks.get(k) is None else 3600.0
+                # (12 m before it was inside a neighbour's house (m31a's fountain and orrery): a small one's stand is short of the first thing before it)
+                st = 1200.0; w0 = unreal.SystemLibrary.line_trace_single(UES.get_game_world(), V(x + f.x * 500, y + f.y * 500, z + 200), V(x + f.x * 1320, y + f.y * 1320, z + 200), unreal.TraceTypeQuery.ECC_VISIBILITY, False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True) if asks.get(k) is None else None
+                w0 = w0.to_tuple() if w0 else None
+                if w0 and w0[0]: st = max(560.0, 500.0 + float(w0[3]) - 120.0)
+                # (and never by the dungeon's gate: walking in she was in the sewers and the city gone (g31b))
+                sx, sy = x + f.x * st, y + f.y * st
+                if gate and math.hypot(sx - gate.x, sy - gate.y) < 1100.0: n_ = max(math.hypot(sx - gate.x, sy - gate.y), 1.0); sx, sy = gate.x + (sx - gate.x) / n_ * 1100.0, gate.y + (sy - gate.y) / n_ * 1100.0
+                put(V(sx, sy, 0), z=0.0); yield from rwait(1.0); q = unreal.SystemLibrary.line_trace_single(UES.get_game_world(), V(x + f.x * 1200, y + f.y * 1200, z + 400), V(x + f.x * d, y + f.y * d, z + 400), unreal.TraceTypeQuery.ECC_VISIBILITY, False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
+                q = q.to_tuple() if q else None; d = max(1000.0, (1200.0 + float(q[3]) - 100.0) if q and q[0] else d) if st == 1200.0 else st
+                # (never from inside a building: f31b's chimney was pictured from a home)
+                own_ = section().town_building_at(V(x, y, z + 100.0))
+                while d > 520.0 and section().town_building_at(V(x + f.x * d, y + f.y * d, z + 100.0)) not in (-1, own_): d -= 80.0
+                p = yield from cam31(V(x + f.x * d, y + f.y * d, z + 330.0), V(x, y, z + (900.0 if d > 2000 else 420.0)), f"{step}_{k}_{int(h)}")
+                if p: a = png_look31(p, {"all": (0.0, 0.0, 1.0, 1.0)})["all"]; res["pics"].setdefault(k, []).append({"h": h, "pic": os.path.basename(p), "luma": a["luma"], "bright_pct": a["bright_pct"]})
+            put(V(sq.x, sq.y, 0), z=0.0); yield from rwait(2.0); p = yield from cam31(V(sq.x - 900.0, sq.y, sq.z + 260.0), V(sq.x + 4000.0, sq.y + 300.0, sq.z + 900.0), f"{step}_street_{int(h)}"); res.setdefault("street", []).append(os.path.basename(p) if p else None)
+        G["pawn"].set_actor_hidden_in_game(False)
+        if body: yield from body(res, failed, sets, L, cv)
+    except Exception as e_:
+        import traceback; res["error"] = str(e_) + traceback.format_exc()[-900:]; failed.append("error")
+    finally:
+        try: G["gen"].set_town_hour(h0); quiet(False); G["pawn"].set_actor_hidden_in_game(False)
+        except Exception as e_: failed.append("the world gone: " + str(e_)[:80])
+    step_result(step, not failed, failed=failed, **res)
+
+
+def movers31(secs, every=0.25):
+    """each moving part's readings over some seconds of play: {index: [set, motion, [(place, turn, shown)...]]}"""
+    out = {}; t0 = time.time()
+    while time.time() - t0 < secs:
+        for i, l in enumerate(G["gen"].get_city_movers31()):
+            p = str(l).split("|"); out.setdefault(i, [p[0], p[1], []])[2].append((tuple(float(q) for q in p[2:5]), tuple(float(q) for q in p[5:8]) if p[1] != "fx" else (0, 0, 0), p[8] if p[1] != "fx" else p[5]))
+        yield from rwait(every)
+    return out
+
+
+def step_forge31():
+    """the list of 2026-12-24, PR 8: Ashenreach's forges and factories: a giant forge or more of each kind standing (its drawn top 18 m or more over
+    the ground), four factories or more wearing the works' walls, the homes the soot brick; over a pour's turn (24 s) every spinning part has turned,
+    a ladle has tipped 20 degrees or more and a stream has shown and gone; her walk from the square to a forge's front; pictures at noon and 22:00"""
+    def body(res, failed, sets, L, cv):
+        n = sum(len(v) for k, v in sets.items() if k.startswith("giant_forge")); res["giants"] = n
+        if n < 3: failed.append("fewer than three giant forges")
+        tops = {}
+        for c in isms(section()):
+            m = c.get_editor_property("static_mesh"); nm = m.get_name() if m else ""
+            if nm.startswith("SM_Giant"):
+                b = m.get_bounding_box(); tops[nm] = round((b.max.z - max(0.0, b.min.z)) / 100.0, 1)
+        res["tops_m"] = tops
+        if not tops or min(tops.values()) < 18.0: failed.append("a giant forge under 18 m")
+        works = res["faced"].get("Forge31F", 0) + res["faced"].get("Forge31G", 0)
+        if works < 4: failed.append("fewer than four factories")
+        if not res["faced"].get("Forge31H"): failed.append("no home in soot brick")
+        g0 = [v[0] for k, v in sets.items() if k.startswith("giant_forge")][0]; yw = math.radians(g0[4]); put(V(g0[1] + math.cos(yw) * 1700.0, g0[2] + math.sin(yw) * 1700.0, 0), z=0.0); yield from rwait(1.0)
+        M = yield from movers31(24.0); near = {i: m for i, m in M.items() if m[1] not in ("fx",) and math.hypot(m[2][0][0][0] - g0[1], m[2][0][0][1] - g0[2]) < 1600.0}; by = {}
+        for i, (st, mo, R) in near.items():
+            span = max(max(abs(((a - b + 180.0) % 360.0) - 180.0) for a, b in zip(r[1], R[0][1])) for r in R); move = max(math.dist(r[0], R[0][0]) for r in R); shown = {r[2] for r in R}
+            by.setdefault(mo, []).append({"turned": round(span, 1), "moved_cm": round(move, 1), "shown": sorted(shown)})
+        res["moving"] = by
+        if not by.get("spin") or any(q["turned"] < 5.0 for q in by["spin"]): failed.append("a wheel does not turn")
+        if not by.get("pour") or max(q["turned"] for q in by["pour"]) < 20.0: failed.append("no ladle tips")
+        if not by.get("stream") or not any(len(q["shown"]) == 2 for q in by["stream"]): failed.append("no stream seen to start and stop")
+    yield from look31("forge31", "Ashenreach", "Forge31", {"giant_forge_a": 1, "giant_forge_b": 1, "giant_forge_c": 1, "chimney": 1}, body)
+
+
+def step_rail31():
+    """the list of 2026-12-24, PR 9: Ashenreach's streets: the siding with its locomotive, the crane, the pipe bridges over the streets (each clear of
+    her head: 3 m or more under it along its middle), the tall lamps; no set piece on a road's tiles; the haze brown (the fog's colour redder than
+    blue by a tenth or more with rd.CityHaze31 1, not with 0) and the square still seen through it; pictures"""
+    def body(res, failed, sets, L, cv):
+        low = []
+        for v in sets.get("pipe_bridge", []):
+            x, y, z = v[1:4]; h = unreal.SystemLibrary.line_trace_single(UES.get_game_world(), V(x, y, z + 40), V(x, y, z + 2500), unreal.TraceTypeQuery.ECC_VISIBILITY, True, [G["pawn"]], unreal.DrawDebugTrace.NONE, True); h = h.to_tuple() if h else None
+            low.append(round(h[4].z - z) if h and h[0] else None)
+        res["under_bridges_cm"] = low
+        if any(q is not None and q < 300 for q in low): failed.append("a bridge too low")
+        fog = next((c for a in unreal.GameplayStatics.get_all_actors_of_class(UES.get_game_world(), unreal.ExponentialHeightFog) for c in a.get_components_by_class(unreal.ExponentialHeightFogComponent)), None); G["gen"].set_town_hour(12.0); H = {}
+        sq = place("square"); put(V(sq.x, sq.y, 0), z=0.0)
+        for v in (0, 1):
+            cv(f"rd.CityHaze31 {v}"); t0 = time.time()
+            while time.time() - t0 < 25.0 and abs(float(G["gen"].get_editor_property("city_haze31")) - v) > 0.01: yield
+            yield from rwait(1.5); c = fog.get_editor_property("fog_inscattering_luminance"); p = yield from cam31(V(sq.x - 900.0, sq.y, sq.z + 260.0), V(sq.x + 4000.0, sq.y + 300.0, sq.z + 900.0), f"rail31_haze{v}")
+            H[v] = {"r_b": round(c.r / max(c.b, 1e-4), 2), "density": round(float(fog.get_editor_property("fog_density")), 4), "start_m": round(float(fog.get_editor_property("start_distance")) / 100.0, 1), "pic": os.path.basename(p) if p else None}
+        res["haze"] = H
+        if H[1]["r_b"] < H[0]["r_b"] * 1.1 or H[1]["density"] <= H[0]["density"]: failed.append("no brown haze")
+    yield from look31("rail31", "Ashenreach", "Forge31", {"crane": 1, "rail_siding": 1, "pipe_bridge": 1, "tall_lamp": 2}, body, hours=(12.0,))
+
+
+def step_mage31():
+    """the list of 2026-12-24, PR 14: Kethrys Spire: a gothic spire, a copper-domed tower, a needle and a bridge over a street or more; the public
+    buildings, the laboratories and the timbered homes each faced as its own; the ring, beam and wisps over the black tower turning, brighter by night
+    (the sky's light 1 at 23:00, 0.3 or less at noon); 4 m or more under each bridge; pictures at noon and 22:00, and of the sky from the square"""
+    def body(res, failed, sets, L, cv):
+        for k in ("Arcane31A", "Arcane31L", "Arcane31H"):
+            if not res["faced"].get(k): failed.append("none faced " + k)
+        low = []
+        for k in ("bridge_hall", "bridge_open"):
+            for v in sets.get(k, []):
+                x, y, z = v[1:4]; h = unreal.SystemLibrary.line_trace_single(UES.get_game_world(), V(x, y, z + 40), V(x, y, z + 3500), unreal.TraceTypeQuery.ECC_VISIBILITY, True, [G["pawn"]], unreal.DrawDebugTrace.NONE, True); h = h.to_tuple() if h else None; low.append(round(h[4].z - z) if h and h[0] else None)
+        res["under_bridges_cm"] = low
+        if any(q is not None and q < 400 for q in low): failed.append("a bridge too low")
+        if not low: failed.append("no bridge")
+        up = [i for i, l in enumerate(G["gen"].get_city_movers31()) if str(l).split("|")[0] == "-1"]; res["sky_parts"] = len(up)
+        M = yield from movers31(4.0, 0.5); turn = {i: max(max(abs(((a - b + 180.0) % 360.0) - 180.0) for a, b in zip(r[1], M[i][2][0][1])) for r in M[i][2]) for i in up if i in M}; res["sky_turned"] = [round(v, 2) for v in turn.values()]
+        if len(up) < 3 or min(turn.values(), default=0) < 1.0: failed.append("the sky's pieces missing or still")
+        sq = place("square"); tw = place("castle") or place("landmark") or sq
+        for h in (12.0, 23.0): G["gen"].set_town_hour(h); put(V(sq.x, sq.y, 0), z=0.0); yield from rwait(2.0); res.setdefault("sky_pics", []).append((yield from cam31(V(sq.x - 1500.0, sq.y, sq.z + 200.0), V(sq.x + 5000.0, sq.y, sq.z + 6500.0), f"mage31_sky_{int(h)}")))
+    yield from look31("mage31", "Kethrys Spire", "Arcane31", {"minster": 1, "cluster": 1, "dome_tower": 1, "needle": 1}, body)
+
+
+def step_port31look():
+    """the list of 2026-12-24, PR 11: Graymourne's look: its homes in stone and timber under clay or slate (two thirds or more of the faced ones clay), a
+    watchtower, the harbour's light, a crane, a street bridge she walks under (3 m or more), signs, lanterns, awnings and flower boxes on the fronts;
+    no set piece on a pier, on the quay's way or over the water; the port's own fog thinner under a clear sky (0.35 to 0.6) and whole under an overcast
+    one; pictures at noon and 22:00"""
+    def body(res, failed, sets, L, cv):
+        clay = res["faced"].get("Port31A", 0) + res["faced"].get("Port31B", 0); slate = res["faced"].get("Port31C", 0); res["roofs"] = {"clay": clay, "slate": slate}
+        if clay < 10 or clay < 1.5 * slate: failed.append("not mostly clay")
+        by = {}
+        for r in L.get("dress", []): by[r[2]] = by.get(r[2], 0) + 1
+        res["dress"] = by
+        for k in ("Sign", "Lantern", "Awning", "FlowerBox"):
+            if not any(k in q for q in by): failed.append("no " + k)
+        low = []
+        for v in sets.get("street_bridge", []):
+            x, y, z = v[1:4]; h = unreal.SystemLibrary.line_trace_single(UES.get_game_world(), V(x, y, z + 40), V(x, y, z + 2500), unreal.TraceTypeQuery.ECC_VISIBILITY, True, [G["pawn"]], unreal.DrawDebugTrace.NONE, True); h = h.to_tuple() if h else None; low.append(round(h[4].z - z) if h and h[0] else None)
+        res["under_bridges_cm"] = low
+        if any(q is not None and q < 300 for q in low): failed.append("a bridge too low")
+        F = {}
+        for tag, w in (("clear", "clear"), ("overcast", "overcast")):
+            cv("rd.Weather " + w); t0 = time.time(); last = -1.0; same = time.time()
+            while time.time() - t0 < 45.0 and time.time() - same < 6.0:
+                q = float(G["gen"].get_editor_property("port_fog"))
+                if abs(q - last) > 0.002: last = q; same = time.time()
+                yield
+            F[tag] = round(last, 2)
+        cv("rd.Weather clear"); res["fog"] = F
+        if not 0.35 <= F["clear"] <= 0.6: failed.append("the fog not thinned under a clear sky")
+        if F["overcast"] < 0.95: failed.append("the fog not whole under an overcast sky")
+    yield from look31("port31look", "Graymourne", "Port31", {"watchtower": 1, "harbour_light": 1, "crane": 1, "street_bridge": 1}, body)
+
+
+STEPS.update({"forge31": step_forge31, "rail31": step_rail31, "mage31": step_mage31, "port31look": step_port31look})

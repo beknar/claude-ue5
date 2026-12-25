@@ -232,7 +232,8 @@ void ARDTownsfolk::TickStep25(float Dt)
 	if (Section && (Section->TownLiftW.Num() > 0 || Section->BldFar30) && !bInBed)          // (in bed it lies on the bed's top)
 	{
 		const FVector P = GetActorLocation();
-		const float Lz = Section->TownLiftW.Num() > 0 ? Section->TownLiftAt(FVector2D(P)) : 0.f;
+		// (the list of 2026-12-24, PR 7: and on the flights of the cathedral's porch)
+		const float Lz = (Section->TownLiftW.Num() > 0 ? Section->TownLiftAt(FVector2D(P)) : 0.f) + Section->PorchLift31(FVector2D(P));
 		const double Cur = Section->IsUp30(P) ? ARDSection::Far30Up : 0.0;
 		const double Want = Section->BldFar30 ? Section->Far30PersonUp(P) : 0.0;
 		// (spawned on the flat floor's height, the lift not in it: the PR review's find, taken off it a townsperson posted on a
@@ -477,7 +478,8 @@ bool URDCombatComponent::IsAfflicted() const
 {
 	const UWorld* W = GetWorld();
 	const float Now = W ? W->GetTimeSeconds() : 0.f;
-	return (PoisonDps > 0.f && Now < PoisonUntil) || (WeakShare > 0.f && Now < WeakUntil) || (SlowMeShare > 0.f && Now < SlowMeUntil);
+	return (PoisonDps > 0.f && Now < PoisonUntil) || (WeakShare > 0.f && Now < WeakUntil) || (SlowMeShare > 0.f && Now < SlowMeUntil)
+		|| HasFogCough31();          // (the list of 2026-12-24, PR 13: the healer cures it)
 }
 
 float URDCombatComponent::GetBlessLeft() const
@@ -570,6 +572,7 @@ int32 ARDDungeonGenerator::PriceOf(FName Item) const
 {
 	const int32 Ix = FindItem(Item);
 	if (Ix < 0) return 0;
+	if (const int32 Pp = PortPrice31(Item); Pp > 0) return Pp;          // (the list of 2026-12-24, PR 12: a port's goods by their own table)
 	const FRDItemDef& It = Items[Ix];
 	const int32 T = RDLowTier(It);
 	float Base = 10.f;

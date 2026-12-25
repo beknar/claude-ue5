@@ -1715,6 +1715,43 @@ private:
 	bool bStalls18Picked = false;
 	TMap<FIntPoint, int32> Stalls18;
 	void PostStallKeepers17();
+	/** the list of 2026-12-24, PR 6 (RDCity31.cpp): the cities' set pieces planned (after every spot) and laid (after the town wall), a
+	 *  building's dress (after its shell), what of them moves */
+	struct FCitySetLaid31 { int32 Spec = -1; FName Piece; FVector At = FVector::ZeroVector; float Yaw = 0.f; FVector Scale = FVector::OneVector; FIntRect Tiles, Tiles2; };
+	struct FCityLaid31 { int32 Bld = -1; FName Piece; FVector At = FVector::ZeroVector; float Yaw = 0.f, Scale = 1.f; FName How; };
+	struct FCityMover31 { TWeakObjectPtr<USceneComponent> Pivot; TWeakObjectPtr<class UNiagaraComponent> Fx; FTransform Base; int32 Set = -1; FName Motion; FVector Axis = FVector::ForwardVector;
+		float Speed = 0.f, Amp = 0.f, Phase = 0.f; bool bSky = false; TArray<TWeakObjectPtr<class UMaterialInstanceDynamic>> Mids; };
+	float CitySkyGlow31 = -1.f;
+	TArray<FCitySetLaid31> CitySets31Laid; TArray<FCityLaid31> CityLaid31; TArray<FCityMover31> CityMovers31; TArray<FString> CityWhy31;
+	void PlanCity31();
+	/** a tile of the town's ground its city paves back from the harbour's edge (FRDCityGround31::Quay) */
+	bool CityQuay31(const FIntPoint& T) const;
+public:
+	/** the top of the stack the city's dress put on a building (its "Chimney", "Stack" or "StovePipe"), for the smoke of list 26 */
+	bool StackOf31(int32 BI, FVector& Top) const;
+	/** how far a facing's roof stands off the packs' 45 degree roof at the ridge (cm): a flat roof's the half span down */
+	float RoofOff31(int32 BI, float HalfSpan) const;
+private:
+	void LayCity31();
+	void CityDress31(int32 BI);
+	void CityRoof31(int32 BI, float Top);
+	/** a wall piece as an upper storey wears it: "<piece>Up" where the city's facing has one (the ground storey 0: itself) */
+	FName CityUp31(FName Piece, int32 Storey) const;
+	/** (PR 7) Vel Morrath's cathedral in the kit's marble: its piece's name (the old one where the kit has none), its roofs, spires, porch and
+	 *  drapes; the porch's flights, on which the people posted there stand */
+	FName HolyPc31(const TCHAR* Part, const TCHAR* Was) const;
+	bool CathedralTop31(int32 BI, float T);
+	void CathedralPorch31(const FVector& Edge, const FVector& Out, float T);
+	FVector PorchAt31 = FVector::ZeroVector, PorchOut31 = FVector::ZeroVector;
+	void TickCity31(float Dt, float Now, const FVector& Her);
+	FVector GateIn31() const;
+public:
+	/** (for the generator's GetCity31Lines / GetCityMovers31: this section's own part) */
+	TArray<FString> City31Lines() const;
+	/** how high the cathedral's porch stands over the ground at a point (cm; 0 off its flights) */
+	float PorchLift31(const FVector2D& P) const;
+	TArray<FString> CityMoverLines31() const;
+private:
 	/** the square's middle and axes, kept by the plan for PlanStalls17 */
 	FVector Stall17Mid = FVector::ZeroVector, Stall17Ua = FVector::ForwardVector, Stall17Va = FVector::RightVector;
 	USceneComponent* AddPivot(USceneComponent* Parent, const FTransform& Rel);

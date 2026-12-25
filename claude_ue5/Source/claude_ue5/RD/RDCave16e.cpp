@@ -125,7 +125,7 @@ FRDArmourPerk16 URDCombatComponent::ArmourPerk16() const
 
 float URDCombatComponent::GetBreathMax16() const
 {
-	return Generator ? Generator->Breath16 * FMath::Max(ArmourPerk16().Breath, 0.1f) : 15.f;
+	return Generator ? Generator->Breath16 * FMath::Max(ArmourPerk16().Breath, 0.1f) * (1.f + GetEffectMax16(ERDItemKind::Breath31)) : 15.f;          // (the list of 2026-12-24: the breath draught)
 }
 
 void URDCombatComponent::TickBreath16(float Dt)

@@ -1,0 +1,356 @@
+{
+ "tag": "c31b",
+ "plan": [
+  "holy31",
+  "holy31b",
+  "city31@vel"
+ ],
+ "level": "brokenspire",
+ "steps": [
+  {
+   "step": "holy31",
+   "ok": false,
+   "failed": [
+    "fronts not white"
+   ],
+   "fronts": [
+    {
+     "kind": "temple",
+     "bld": "0",
+     "pic": "bs_c31b_holy31_temple_0.png",
+     "gold_pct": 1.61,
+     "wall": [
+      38,
+      48,
+      55
+     ],
+     "luma": 45.8,
+     "spread": 17
+    },
+    {
+     "kind": "healer",
+     "bld": "4",
+     "pic": "bs_c31b_holy31_healer_4.png",
+     "gold_pct": 2.48,
+     "wall": [
+      49,
+      48,
+      55
+     ],
+     "luma": 49.3,
+     "spread": 7
+    },
+    {
+     "kind": "chapel",
+     "bld": "9",
+     "pic": "bs_c31b_holy31_chapel_9.png",
+     "gold_pct": 2.05,
+     "wall": [
+      77,
+      84,
+      92
+     ],
+     "luma": 82.6,
+     "spread": 15
+    },
+    {
+     "kind": "monastery",
+     "bld": "10",
+     "pic": "bs_c31b_holy31_monastery_10.png",
+     "gold_pct": 1.69,
+     "wall": [
+      78,
+      98,
+      112
+     ],
+     "luma": 93.7,
+     "spread": 34
+    },
+    {
+     "kind": "chapel",
+     "bld": "11",
+     "pic": "bs_c31b_holy31_chapel_11.png",
+     "gold_pct": 1.53,
+     "wall": [
+      53,
+      75,
+      97
+     ],
+     "luma": 71.1,
+     "spread": 44
+    },
+    {
+     "kind": "chapel",
+     "bld": "12",
+     "pic": "bs_c31b_holy31_chapel_12.png",
+     "gold_pct": 2.71,
+     "wall": [
+      49,
+      65,
+      80
+     ],
+     "luma": 61.6,
+     "spread": 31
+    }
+   ],
+   "bright": "0 of 6",
+   "home": "E:\\code\\claude-ue5\\claude_ue5\\Saved\\Screenshots\\WindowsEditor\\bs_c31b_holy31_home.png"
+  },
+  {
+   "step": "holy31b",
+   "ok": false,
+   "failed": [
+    "flight not climbed",
+    "flight2 not climbed",
+    "a person not on the step",
+    "the ground is not the kit's",
+    "the paving is not bright"
+   ],
+   "porch": [
+    2749250.0,
+    3752818.0,
+    0.0,
+    90.0
+   ],
+   "pieces": {
+    "SM_DomeLarge": 3,
+    "SM_C_WindowOut": 128,
+    "SM_C_WallOut": 227,
+    "SM_C_Porch": 1,
+    "SM_C_Rose": 1,
+    "SM_C_Front": 1,
+    "SM_C_Spire": 2,
+    "SM_C_Drape": 2
+   },
+   "walks": {
+    "flight": {
+     "near_cm": 154,
+     "rise_cm": 82.8
+    },
+    "flight2": {
+     "near_cm": 156,
+     "rise_cm": 86.8
+    },
+    "middle": {
+     "near_cm": 51,
+     "rise_cm": -0.0
+    }
+   },
+   "people_on_porch": [
+    {
+     "who": "a templar sentry",
+     "u": 62,
+     "v": 300,
+     "step": 75.0,
+     "feet": 77.0
+    },
+    {
+     "who": "a templar sentry",
+     "u": 62,
+     "v": -300,
+     "step": 75.0,
+     "feet": 77.0
+    },
+    {
+     "who": "Archbishop Severin Aurel",
+     "u": 412,
+     "v": 420,
+     "step": 30.0,
+     "feet": 32.0
+    },
+    {
+     "who": "a templar",
+     "u": 212,
+     "v": 650,
+     "step": 45.0,
+     "feet": 47.0
+    },
+    {
+     "who": "a templar",
+     "u": 212,
+     "v": -650,
+     "step": 45.0,
+     "feet": 47.0
+    },
+    {
+     "who": "a beggar",
+     "u": 32,
+     "v": 600,
+     "step": 75.0,
+     "feet": 77.0
+    },
+    {
+     "who": "a beggar",
+     "u": 239,
+     "v": 463,
+     "step": 101.1,
+     "feet": 77.0
+    },
+    {
+     "who": "a beggar",
+     "u": 32,
+     "v": -600,
+     "step": 75.0,
+     "feet": 77.0
+    },
+    {
+     "who": "a beggar",
+     "u": 332,
+     "v": 300,
+     "step": 60.0,
+     "feet": 62.0
+    }
+   ],
+   "ground": "M_IV_Ground26",
+   "pics": [
+    "E:\\code\\claude-ue5\\claude_ue5\\Saved\\Screenshots\\WindowsEditor\\bs_c31b_holy31b_plaza.png",
+    "E:\\code\\claude-ue5\\claude_ue5\\Saved\\Screenshots\\WindowsEditor\\bs_c31b_holy31b_porch.png",
+    "E:\\code\\claude-ue5\\claude_ue5\\Saved\\Screenshots\\WindowsEditor\\bs_c31b_holy31b_above.png",
+    "E:\\code\\claude-ue5\\claude_ue5\\Saved\\Screenshots\\WindowsEditor\\bs_c31b_holy31b_paving.png"
+   ],
+   "paving_luma": 83.0
+  },
+  {
+   "step": "city31",
+   "ok": true,
+   "failed": [],
+   "rebuilt_off": true,
+   "rebuild_tries_off": [
+    {
+     "dead": false,
+     "taken": true
+    }
+   ],
+   "settled_off": true,
+   "town_off": [
+    [
+     "1",
+     "14",
+     "0",
+     "0",
+     "0",
+     "432"
+    ]
+   ],
+   "fps_off": 22.8,
+   "pics_off": [
+    "E:\\code\\claude-ue5\\claude_ue5\\Saved\\Screenshots\\WindowsEditor\\bs_c31b_city31_vel_off_sq0.png",
+    "E:\\code\\claude-ue5\\claude_ue5\\Saved\\Screenshots\\WindowsEditor\\bs_c31b_city31_vel_off_sq1.png",
+    "E:\\code\\claude-ue5\\claude_ue5\\Saved\\Screenshots\\WindowsEditor\\bs_c31b_city31_vel_off_sq2.png",
+    "E:\\code\\claude-ue5\\claude_ue5\\Saved\\Screenshots\\WindowsEditor\\bs_c31b_city31_vel_off_sq3.png"
+   ],
+   "rebuilt_on": true,
+   "rebuild_tries_on": [
+    {
+     "dead": false,
+     "taken": true
+    }
+   ],
+   "settled_on": true,
+   "town_on": [
+    [
+     "1",
+     "15",
+     "26",
+     "77",
+     "0",
+     "434"
+    ]
+   ],
+   "fps_on": 24.6,
+   "pics_on": [
+    "E:\\code\\claude-ue5\\claude_ue5\\Saved\\Screenshots\\WindowsEditor\\bs_c31b_city31_vel_on_sq0.png",
+    "E:\\code\\claude-ue5\\claude_ue5\\Saved\\Screenshots\\WindowsEditor\\bs_c31b_city31_vel_on_sq1.png",
+    "E:\\code\\claude-ue5\\claude_ue5\\Saved\\Screenshots\\WindowsEditor\\bs_c31b_city31_vel_on_sq2.png",
+    "E:\\code\\claude-ue5\\claude_ue5\\Saved\\Screenshots\\WindowsEditor\\bs_c31b_city31_vel_on_sq3.png"
+   ],
+   "bld": {
+    "off": 101,
+    "on": 101,
+    "moved": 0,
+    "first": []
+   },
+   "post": {
+    "off": 155,
+    "on": 155,
+    "moved": 0,
+    "first": []
+   },
+   "cont": {
+    "off": 468,
+    "on": 468,
+    "moved": 0,
+    "first": []
+   },
+   "short": [],
+   "sets": 26,
+   "dress": 77,
+   "dress_by": {
+    "Holy31.DomeLarge": 2,
+    "Holy31.Portal": 6,
+    "Holy31.Banner": 34,
+    "Holy31.Drape": 1,
+    "Holy31.DomeSmall": 28,
+    "Holy31.Awning": 6
+   },
+   "sets_by": {
+    "street_arch": 2,
+    "bell_tower": 2,
+    "bell_tower_far": 2,
+    "rotunda": 2,
+    "banner_square": 6,
+    "banner_main": 12
+   },
+   "faced": 99,
+   "gaps": [],
+   "movers": {
+    "n": 0,
+    "changed": 0,
+    "first": []
+   },
+   "pics_sets": [
+    "E:\\code\\claude-ue5\\claude_ue5\\Saved\\Screenshots\\WindowsEditor\\bs_c31b_city31_vel_street_arch.png",
+    "E:\\code\\claude-ue5\\claude_ue5\\Saved\\Screenshots\\WindowsEditor\\bs_c31b_city31_vel_bell_tower.png",
+    "E:\\code\\claude-ue5\\claude_ue5\\Saved\\Screenshots\\WindowsEditor\\bs_c31b_city31_vel_bell_tower_far.png",
+    "E:\\code\\claude-ue5\\claude_ue5\\Saved\\Screenshots\\WindowsEditor\\bs_c31b_city31_vel_rotunda.png",
+    "E:\\code\\claude-ue5\\claude_ue5\\Saved\\Screenshots\\WindowsEditor\\bs_c31b_city31_vel_banner_square.png",
+    "E:\\code\\claude-ue5\\claude_ue5\\Saved\\Screenshots\\WindowsEditor\\bs_c31b_city31_vel_banner_main.png"
+   ],
+   "pic_above": "E:\\code\\claude-ue5\\claude_ue5\\Saved\\Screenshots\\WindowsEditor\\bs_c31b_city31_vel_above.png",
+   "map": "the town map is not looked at here"
+  }
+ ],
+ "windows_hidden": "claude_ue5 - Unreal Editor, Message Log",
+ "square_dyn_res_found": 1,
+ "shots": [
+  "bs_c31b_holy31_temple_0.png",
+  "bs_c31b_holy31_healer_4.png",
+  "bs_c31b_holy31_chapel_9.png",
+  "bs_c31b_holy31_monastery_10.png",
+  "bs_c31b_holy31_chapel_11.png",
+  "bs_c31b_holy31_chapel_12.png",
+  "bs_c31b_holy31_home.png",
+  "bs_c31b_holy31b_plaza.png",
+  "bs_c31b_holy31b_porch.png",
+  "bs_c31b_holy31b_above.png",
+  "bs_c31b_holy31b_paving.png",
+  "bs_c31b_city31_vel_off_sq0.png",
+  "bs_c31b_city31_vel_off_sq1.png",
+  "bs_c31b_city31_vel_off_sq2.png",
+  "bs_c31b_city31_vel_off_sq3.png",
+  "bs_c31b_city31_vel_on_sq0.png",
+  "bs_c31b_city31_vel_on_sq1.png",
+  "bs_c31b_city31_vel_on_sq2.png",
+  "bs_c31b_city31_vel_on_sq3.png",
+  "bs_c31b_city31_vel_street_arch.png",
+  "bs_c31b_city31_vel_bell_tower.png",
+  "bs_c31b_city31_vel_bell_tower_far.png",
+  "bs_c31b_city31_vel_rotunda.png",
+  "bs_c31b_city31_vel_banner_square.png",
+  "bs_c31b_city31_vel_banner_main.png",
+  "bs_c31b_city31_vel_above.png"
+ ],
+ "error": null,
+ "saves_put_back": 1,
+ "windows_shown_again": 2
+}

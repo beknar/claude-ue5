@@ -180,7 +180,7 @@ namespace
 			if (G && G->TownGroundMat26 && !C.GroundMatWas.IsValid())
 			{
 				C.GroundMatWas = Gm->GetMaterial(0);
-				Gm->SetMaterial(0, G->TownGroundMat26);
+				Gm->SetMaterial(0, G->TownGroundMud31());
 			}
 			Gm->MarkRenderStateDirty();
 		}
@@ -760,9 +760,12 @@ namespace
 				{
 					RoofZ = (float)Th.ImpactPoint.Z; bTraced = true;
 				}
+				else RoofZ += S->RoofOff31(B, HalfSpan);          // (the list of 2026-12-24: a facing's roof has no collision: its own height)
+				FVector Own31; const bool bOwn31 = S->StackOf31(B, Own31);          // (and a building whose dress has a stack smokes from it, no second one laid)
 				float Top = RoofZ + 80.f;
 				const FVector4f Data(0.3f, 0.85f, 0.6f, 0.f);
-				if (const FRDPiece* Ps = G->Piece(Seg))
+				if (bOwn31) Top = (float)Own31.Z;
+				else if (const FRDPiece* Ps = G->Piece(Seg))
 				{
 					const FVector Base(Cx, Cy, RoofZ - 60.f);
 					FRDClutterLaid26 Rec; Rec.Kind = TEXT("WearChimney"); Rec.Piece = Seg; Rec.At = Base; Rec.Top = (float)Ps->Size.Z; Rec.R = 0.f; Rec.bSolid = false; Rec.Backend = 2; Rec.Data = Data;
@@ -784,14 +787,15 @@ namespace
 				}
 				else Refuse(TEXT("chimney: no Town.Clutter26.WrChimney (975 kit): the smoke alone"));
 				// (more by day, less at night: one effect for each, the generator's ChimneySmoke26 by day where 975 fx has not made the two)
-				const bool bDayFx = Fx(TEXT("smoke"), TEXT("ChimneySmokeDay26"), TEXT("ChimneySmoke26"), FVector(Cx, Cy, Top), B);
-				Fx(TEXT("smoke_night"), TEXT("ChimneySmokeNight26"), NAME_None, FVector(Cx, Cy, Top), B);
+				const FVector Sa31 = bOwn31 ? Own31 : FVector(Cx, Cy, Top);
+				const bool bDayFx = Fx(TEXT("smoke"), TEXT("ChimneySmokeDay26"), TEXT("ChimneySmoke26"), Sa31, B);
+				Fx(TEXT("smoke_night"), TEXT("ChimneySmokeNight26"), NAME_None, Sa31, B);
 				Hr.bSmoked = bDayFx;
 				if (!bDayFx) Hr.Why = TEXT("no smoke effect");
 				St.Hearths.Add(Hr);
 				if (bDayFx)
 				{
-					FRDCl26wSmoke Sm; Sm.Bld = B; Sm.Kind = Bd.Kind; Sm.State = Bd.State; Sm.Hearth = Hearth; Sm.At = FVector(Cx, Cy, Top); Sm.bTraced = bTraced;
+					FRDCl26wSmoke Sm; Sm.Bld = B; Sm.Kind = Bd.Kind; Sm.State = Bd.State; Sm.Hearth = Hearth; Sm.At = Sa31; Sm.bTraced = bTraced;
 					St.Smokes.Add(Sm);
 				}
 			}

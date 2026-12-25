@@ -74,6 +74,7 @@ void URDCombatComponent::GatherState(FRDCarry& C) const
 	Put(TEXT("Roll"), RollReadyAt, 0.f);                 // (her roll's and dash's cooldown)
 	if (bSlashShieldUp) C.Timed.Add(TEXT("CrystalUp"), 1.f);
 	if (bHeldOn) Put(TEXT("Held"), HeldUntil, 0.f);
+	if (HasFogCough31()) Put(TEXT("FogCough31"), Now + CoughClear31, CoughNext31);          // (the list of 2026-12-24, PR 13: the clear air left to go, the next cough)
 	// ---- potions and food working on her
 	for (const FEffect& E : Effects)
 	{
@@ -164,6 +165,7 @@ void URDCombatComponent::RestoreState(const FRDCarry& C)
 	Get(TEXT("Roll"), RollReadyAt, Dummy);
 	bSlashShieldUp = C.Timed.Contains(TEXT("CrystalUp"));
 	if (Get(TEXT("Held"), HeldUntil, Dummy)) bHeldOn = true;
+	{ float Clear31 = Now; CoughClear31 = Get(TEXT("FogCough31"), Clear31, CoughNext31) ? Clear31 - Now : 0.f; }          // (the list of 2026-12-24, PR 13)
 	// ---- potions and food working on her
 	Effects.Reset();
 	for (int32 I = 0; I < C.EffectItems.Num() && I < C.EffectKinds.Num() && I < C.EffectAmounts.Num() && I < C.EffectLeft.Num(); ++I)

@@ -85,6 +85,8 @@ static ERDItemKind RDBuffKind14(FName B, bool& bOk)
 	if (B == TEXT("darksight")) return ERDItemKind::Darksight;          // (the list of 2026-11-22's caves)
 	if (B == TEXT("poisonres")) return ERDItemKind::PoisonGuard;
 	if (B == TEXT("oil")) return ERDItemKind::LampOil;
+	if (B == TEXT("breath")) return ERDItemKind::Breath31;          // (the list of 2026-12-24, PRs 12 and 13)
+	if (B == TEXT("lungs")) return ERDItemKind::Lungs31;
 	bOk = false; return ERDItemKind::Food;
 }
 
@@ -100,6 +102,8 @@ FString URDCombatComponent::BuffWords15(FName Kind, float Amount, float MaxHealt
 	if (Kind == TEXT("darksight")) return FString::Printf(TEXT("you see %.0f m without a torch"), Amount);
 	if (Kind == TEXT("poisonres")) return FString::Printf(TEXT("poison hurts you %.0f%% less"), P);
 	if (Kind == TEXT("oil")) return FString::Printf(TEXT("your torch and ankh burn %.0f times as long"), 1.f + Amount);
+	if (Kind == TEXT("breath")) return FString::Printf(TEXT("you hold your breath %.0f times as long"), 1.f + Amount);
+	if (Kind == TEXT("lungs")) return TEXT("no fog-cough takes hold of you");
 	return FString::Printf(TEXT("%.1f HP a second"), Amount * MaxHealth);
 }
 
@@ -117,6 +121,8 @@ FString URDCombatComponent::EffectWords15(const FEffect& E, float MaxHealth, boo
 	case ERDItemKind::Darksight: return bChip ? FString::Printf(TEXT("DARKSIGHT %.0fm  %.0fs"), E.Amount, L) : FString::Printf(TEXT("Darksight: you see %.0f m without a torch: %.0f s left"), E.Amount, L);
 	case ERDItemKind::PoisonGuard: return bChip ? FString::Printf(TEXT("ANTIVENOM %.0f%%  %.0fs"), P, L) : FString::Printf(TEXT("Poison hurts you %.0f%% less: %.0f s left"), P, L);
 	case ERDItemKind::LampOil: return bChip ? FString::Printf(TEXT("OIL x%.0f  %.0fs"), 1.f + E.Amount, L) : FString::Printf(TEXT("Oiled: your torch and ankh burn %.0f times as long: %.0f s left"), 1.f + E.Amount, L);
+	case ERDItemKind::Breath31: return bChip ? FString::Printf(TEXT("BREATH x%.0f  %.0fs"), 1.f + E.Amount, L) : FString::Printf(TEXT("You hold your breath %.0f times as long: %.0f s left"), 1.f + E.Amount, L);          // (the list of 2026-12-24)
+	case ERDItemKind::Lungs31: return bChip ? FString::Printf(TEXT("CLEAR LUNGS  %.0fs"), L) : FString::Printf(TEXT("No fog-cough takes hold of you: %.0f s left"), L);
 	case ERDItemKind::Resist29: return ARDDungeonGenerator::PotionEffectWords29(E.Item, E.Left, bChip);          // (the list of 2026-12-17, PR 22)
 	default: return bChip ? FString::Printf(TEXT("REGEN +%.1f/s  %.0fs"), E.Amount * MaxHealth, L) : FString::Printf(TEXT("Regenerating %.1f HP/s: %.0f s left"), E.Amount * MaxHealth, L);
 	}
@@ -132,6 +138,7 @@ FName URDCombatComponent::EffectIcon15(const FEffect& E) const
 	case ERDItemKind::Weapon: return TEXT("elixir_might");
 	case ERDItemKind::Resist29: return Generator ? Generator->PotionIcon29(E.Item) : FName(TEXT("chip_regen"));          // (the list of 2026-12-17, PR 22: its first type's bottle)
 	case ERDItemKind::Warmth: case ERDItemKind::Cooling: case ERDItemKind::Darksight: case ERDItemKind::PoisonGuard: case ERDItemKind::LampOil:
+	case ERDItemKind::Breath31: case ERDItemKind::Lungs31:
 		if (Generator) { const int32 Ix = Generator->FindItem(E.Item); if (Ix >= 0 && !Generator->Items[Ix].Icon.IsNone()) return Generator->Items[Ix].Icon; }
 		return TEXT("chip_regen");
 	default: return TEXT("chip_regen");
@@ -143,6 +150,7 @@ bool URDCombatComponent::AddBuff14(const FRDItemDef& It)
 	if (It.BuffKind.IsNone() || It.BuffAmount <= 0.f || It.BuffSeconds <= 0.f) return false;
 	bool bOk = false; const ERDItemKind K = RDBuffKind14(It.BuffKind, bOk);
 	if (!bOk) return false;
+	OnPortBuff31(K, It.BuffAmount);          // (the list of 2026-12-24: the tonic, the breath draught)
 	// (the same item's buff again renews it, it does not stack; a food's own regeneration is not its buff)
 	if (!(K == ERDItemKind::Food && It.Kind == ERDItemKind::Food)) Effects.RemoveAll([&It, K](const FEffect& E) { return E.Kind == K && E.Item == It.Name; });
 	Effects.Add({ K, It.BuffAmount, It.BuffSeconds, It.Name });

@@ -22870,3 +22870,82 @@ def step_lava31():
 
 L31_ONLY = next((s.split("=", 1)[1] for s in PLAN if s.startswith("lava31=")), None)
 STEPS["lava31"] = step_lava31
+
+
+# ================================================================================================ the list of 2026-12-24 (docs/improvements31_plan.md), PR 13: the ships' logs
+def step_log31():
+    """the list of 2026-12-24, PR 13 (RD/RDList31f.cpp, 984 goods): two ship's logs read one after the other: the first used up, the second refused
+    while the first's wreck is looked for; each marks a shipwreck of the wilds (FindWildSite's own answer at its place), the two not the same,
+    the first the nearer to Graymourne, on her map (marked), among her treasure maps; each chest's spot dry and off the roads, 15 to 65 m from
+    the hull; a save and a load keep both; she goes to the first's spot: F names the buried chest and digs it up (gold, dug, off her treasure
+    maps). A picture of the wreck from its chest. The logs read are forgotten at the end"""
+    g = G["gen"]; res = {}; conds = {}; slot = "save_log31"; quiet(True); item = "Ship's Log"
+    def logs():
+        out = {"search": None, "logs": []}
+        for l in G["gen"].get_ship_logs31():
+            p = str(l).split("|")
+            if p[0] == "search": out["search"] = [int(x) for x in p[1:4]]
+            else: out["logs"].append({"id": int(p[1]), "x": float(p[2]), "y": float(p[3]), "sx": float(p[4]), "sy": float(p[5]), "marked": p[6] == "1", "dug": p[7] == "1", "ship": p[8]})
+        return out
+    def told(n, sec=90.0):
+        t0 = time.time()
+        while time.time() - t0 < sec:
+            s = logs()
+            if len(s["logs"]) >= n and s["search"][0] == 0: break
+            yield from rwait(0.2)
+        return round(time.time() - t0, 1)
+    try:
+        T = towns(); b = T["Brokenspire"]; gm = T["Graymourne"]
+        g.forget_ship_logs31(); g.wild_put_her(b["x"] + 20.0, b["y"]); yield from wait_ready(90); yield from wait_chunks(30, 50); yield from rwait(2.0)
+        c = cb(); n0 = c.get_item_count(item); c.add_item(item, 2)
+        res["read1"] = [bool(c.use_item(item)), bool(c.use_item(item)), c.get_item_count(item) - n0]
+        conds["one_at_a_time"] = res["read1"] == [True, False, 1]
+        res["found_s"] = [(yield from told(1))]; res["message1"] = str(c.get_editor_property("message"))
+        res["read2"] = [bool(c.use_item(item)), c.get_item_count(item) - n0]; res["found_s"].append((yield from told(2))); s = logs(); L = s["logs"]; res["logs"] = s
+        conds["both_told"] = res["read2"] == [True, 0] and len(L) == 2
+        if len(L) == 2:
+            conds["each_its_own"] = L[0]["id"] != L[1]["id"] and all(l["marked"] and not l["dug"] for l in L)
+            res["km_from_graymourne"] = [round(math.hypot(l["x"] - gm["x"], l["y"] - gm["y"]) / 1000.0, 2) for l in L]
+            conds["nearest_first"] = res["km_from_graymourne"][0] <= res["km_from_graymourne"][1] <= g.get_editor_property("ship_log_km31") + 2.0
+            res["sites"] = [str(g.find_wild_site("shipwreck", "None", l["x"], l["y"], 2.0)).split("|")[0] for l in L]
+            conds["shipwrecks"] = res["sites"] == [str(l["id"]) for l in L]
+            tm = [int(i) for i in G["gi"].get_editor_property("treasure_maps15")] if G.get("gi") else [int(i) for i in GS.get_game_instance(G["w"]).get_editor_property("treasure_maps15")]
+            conds["treasure_maps"] = all(l["id"] in tm for l in L)
+            res["spots"] = []
+            for l in L:
+                q = sample(l["sx"], l["sy"]); res["spots"].append({"from_hull_m": round(math.hypot(l["sx"] - l["x"], l["sy"] - l["y"]), 1), "water": q["water"], "road": q["road"], "h": round(q["h"], 1), "tier": q["tier"]})
+            conds["dry_spots"] = all(q["water"] == 0 and q["road"] < 0.06 and 15.0 <= q["from_hull_m"] <= 65.0 for q in res["spots"])
+            # ---- a save and a load
+            res["saved"] = g.save_game_now(slot, "test", "Log31"); yield from rwait(0.5)
+            res["loaded"] = g.load_game_from(slot); yield from until_loaded13(); yield from wait_ready(90); g = G["gen"]; quiet(True); yield from rwait(2.0)
+            after = logs(); conds["kept_by_a_save"] = bool(res["saved"]) and after["logs"] == L; res["after_load"] = after["logs"]
+            # ---- the first dug up
+            l = L[0]; gi = GS.get_game_instance(G["w"])
+            g.wild_put_her(l["sx"] + 1.2, l["sy"]); yield from wait_ready(90); yield from wait_chunks(40, 50); ground_put(l["sx"] + 1.2, l["sy"]); yield from rwait(4.0)
+            hp = G["pawn"].get_actor_location(); d = {"from_spot_m": round(math.hypot(hp.x / 100.0 - l["sx"], hp.y / 100.0 - l["sy"]), 2), "prompt": str(g.describe_nearest(hp, 300.0))}
+            G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-5, yaw=math.degrees(math.atan2(l["y"] - l["sy"], l["x"] - l["sx"]))))
+            G["pawn"].set_actor_hidden_in_game(True); yield from rwait(2.0); shot("log31_wreck", "1280x720"); yield from rwait(1.2); G["pawn"].set_actor_hidden_in_game(False)
+            g0 = g.get_gold(); hp = G["pawn"].get_actor_location(); d["f"] = str(g.interact_nearest(hp, 300.0)); yield from rwait(0.6)
+            d["gold"] = g.get_gold() - g0; d["dug"] = l["id"] in [int(i) for i in gi.get_editor_property("treasures_dug15")]; d["map_gone"] = l["id"] not in [int(i) for i in gi.get_editor_property("treasure_maps15")]
+            d["log"] = next((x["dug"] for x in logs()["logs"] if x["id"] == l["id"]), None)
+            res["dig"] = d; conds["dug_up"] = "chest" in d["prompt"] and d["gold"] > 0 and d["dug"] and d["map_gone"] and d["log"] is True
+        else:
+            for k in ("each_its_own", "nearest_first", "shipwrecks", "treasure_maps", "dry_spots", "kept_by_a_save", "dug_up"): conds[k] = False
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        try:
+            G["pawn"].set_actor_hidden_in_game(False); res["forgotten"] = G["gen"].forget_ship_logs31(); c_ = cb(); k = c_.get_item_count(item)
+            if k: c_.remove_item(item, k)
+        except Exception: pass
+        try: GS.delete_game_in_slot(slot, 0)
+        except Exception: pass
+        quiet(False)
+    conds["no_error"] = "error" not in res
+    res["failed"] = [k for k, v in conds.items() if v is not True]
+    res["conds"] = conds
+    step_result("log31", not res["failed"], **res)
+
+
+STEPS["log31"] = step_log31

@@ -14080,6 +14080,66 @@ def step_fxend31():
 STEPS.update({"fxend31": step_fxend31})
 
 
+# ================================================================================================ the list of 2026-12-24 (docs/improvements31_plan.md), PR 12: the breath draught
+def step_breath31():
+    """the list of 2026-12-24, PR 12 (984 goods, RD/RDList31e.cpp), on the caves (-lv caves): the breath draught. Her breath's measure 15 s, three
+    times it once she has drunk; in a flooded side tunnel it runs a second a second from the whole 45; the draught's end takes it down to her
+    own 15 at most; drunk under water, the breath she has left is three times what it was. Its line among what is on her"""
+    c = yield from restart("Warrior"); g = G["gen"]; res = {}; conds = {}; quiet(True); item = "Breath Draught"
+    def full(): return float(str(cb().get_breath16()).split("|")[2])
+    try:
+        have = {str(i.name) for i in g.get_editor_property("items")}
+        if item not in have: raise RuntimeError("no Breath Draught on this map: run 984 goods")
+        c.remove_effects_of15(item); yield from wait(0.3); b0 = full(); c.add_item(item, 3); okd = c.use_item(item); yield from wait(0.3); b1 = full()
+        res["max"] = [b0, b1]; res["lines"] = [str(l) for l in c.get_buff_lines()]; res["message"] = str(c.get_editor_property("message"))
+        conds["three_times"] = bool(okd) and b0 > 0 and abs(b1 - 3.0 * b0) < 0.05
+        # ---- a flooded side tunnel (cave16armour's search)
+        fl = None; looked = 0
+        for sc in sorted([I2(x, y) for x in range(-2, 3) for y in range(-2, 3)], key=lambda q: max(abs(q.x), abs(q.y))):
+            if g.get_section(sc) is None: g.generate_section_now(sc); yield from wait(0.5)
+            looked += 1; F = [l for l in (str(l).split("|") for l in g.get_cave_rubble16(sc)) if l[0] == "flood"]
+            if F: fl = F[0]; break
+        res["sets_looked"] = looked
+        if fl is None:
+            for k in ("runs_a_second", "ends_with_the_draught", "drunk_under_water"): conds[k] = f"NOT MEASURED (no flooded side tunnel in {looked} sets)"
+        else:
+            a0 = V(float(fl[1]), float(fl[2]), float(fl[3])); a1 = V(float(fl[4]), float(fl[5]), float(fl[6])); mid = V((a0.x + a1.x) / 2, (a0.y + a1.y) / 2, (a0.z + a1.z) / 2)
+            d_ = V(a0.x - a1.x, a0.y - a1.y, 0.0); n_ = max(d_.length(), 1.0); dry = V(a0.x + d_.x / n_ * 400.0, a0.y + d_.y / n_ * 400.0, a0.z)
+            def stand(p):
+                kill_all_near(p, 3000.0); fz = floor_z(p.x, p.y, top=p.z + 300.0, bottom=p.z - 300.0)
+                put(V(p.x, p.y, (fz if fz is not None else p.z) + 95.0), yaw=0.0)
+            stand(dry); yield from rwait(4.0); c.set_health(c.get_max_health())
+            stand(mid); t0 = time.time()
+            while not c.is_under_water16() and time.time() - t0 < 2.0: yield
+            res["under"] = c.is_under_water16(); shot("breath31_under", "1280x720")
+            t0 = now(); x0 = c.get_breath_left16(); yield from wait(5.0); x1 = c.get_breath_left16(); el = now() - t0
+            res["runs"] = [round(x0, 2), round(x1, 2), round(el, 2)]; conds["runs_a_second"] = res["under"] and x0 > 2.5 * b0 and abs((x0 - x1) / el - 1.0) < 0.1
+            # (the draught's end: no more than her own breath)
+            c.remove_effects_of15(item); yield from wait(0.3); x2 = c.get_breath_left16(); res["draught_ended"] = [round(x2, 2), full()]
+            conds["ends_with_the_draught"] = full() == b0 and b0 - 1.0 <= x2 <= b0
+            # (drunk under water with some of her own breath gone)
+            yield from wait(4.0); y0 = c.get_breath_left16(); oku = c.use_item(item); y1 = c.get_breath_left16(); res["drunk_under"] = [bool(oku), round(y0, 2), round(y1, 2), c.is_under_water16()]
+            conds["drunk_under_water"] = bool(oku) and res["drunk_under"][3] and y0 < b0 - 2.0 and abs(y1 - 3.0 * y0) < 0.3
+            stand(dry); yield from rwait(1.0)
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-700:]
+    finally:
+        try:
+            c_ = cb(); c_.remove_effects_of15(item); k = c_.get_item_count(item)
+            if k: c_.remove_item(item, k)
+        except Exception: pass
+        try: quiet(False)
+        except Exception: pass
+    conds["no_error"] = "error" not in res
+    res["failed"] = [k for k, v in conds.items() if v is not True and not (isinstance(v, str) and v.startswith("NOT MEASURED"))]
+    res["conds"] = conds
+    step_result("breath31", not res["failed"], **res)
+
+
+STEPS.update({"breath31": step_breath31})
+
+
 def run():
     G["saves"] = saves_snapshot()
     # (the editor's windows over the game's view (a floating Message Log covered it) hidden while input is sent to it; shown

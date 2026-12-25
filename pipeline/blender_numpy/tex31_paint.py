@@ -14,6 +14,8 @@ painted on the LAN image server (InvokeAI, FLUX) and made into maps that tile.
         "none" is kept whole (a banner, a window). Colour levelled to "luma", the normal from the picture's detail ("bump"), roughness
         ("rough" +/- by the detail), metal ("metal", or "gold": only its yellow parts), glow ("glow": its bright warm or bright blue
         parts). Prints each map's seam: the step across the wrap over the picture's own mean step (1 is no seam)
+    python tex31_paint.py smoke <textures31.json> <out_dir>
+        <out_dir>/maps/T31_smoke_D.png: billows that tile, for the plumes (made by number, not painted)
     paint: standard library only; sheet and maps: Pillow and numpy.
 out_dir: claude_ue5/SourceArt/list31/art31 (ignored: images are never committed)."""
 import json, os, sys, time, urllib.parse, urllib.request, zlib
@@ -33,6 +35,22 @@ CMD, DATA, OUT = args[:3]
 D = json.load(open(DATA, encoding="utf-8"))
 RAW = os.path.join(OUT, "raw")
 TEX = [t for t in D["textures"] if not ONLY or t["id"] in ONLY.split(",")]
+
+
+def smoke_map():
+    """billows: folded noise in five octaves, each a random lattice that wraps, smoothly read; 512 square, grey"""
+    import numpy as np
+    from PIL import Image
+    n = 512; r = np.random.default_rng(31); a = np.zeros((n, n)); w = 0.0
+    for o in range(5):
+        c = 4 << o; g = r.random((c, c)); x = np.arange(n) * c / n; i = x.astype(int); f = x - i; f = f * f * (3 - 2 * f); j = (i + 1) % c
+        top = g[np.ix_(i, i)] * (1 - f) + g[np.ix_(i, j)] * f; bot = g[np.ix_(j, i)] * (1 - f) + g[np.ix_(j, j)] * f
+        v = top * (1 - f)[:, None] + bot * f[:, None]; a += np.abs(2 * v - 1) * 0.55 ** o; w += 0.55 ** o
+    a /= w; lo, hi = np.percentile(a, (2, 98)); a = np.clip((a - lo) / (hi - lo), 0, 1); os.makedirs(os.path.join(OUT, "maps"), exist_ok=True)
+    Image.fromarray((a * 255).astype("uint8")).convert("RGB").save(os.path.join(OUT, "maps", "T31_smoke_D.png")); print("TEX31 smoke", round(float(a.mean()), 3))
+
+
+if CMD == "smoke": smoke_map(); raise SystemExit(0)
 
 
 def prompt_of(t): return f"{D['style'][t.get('style', 'tile')]}, {t['prompt']}"
@@ -140,6 +158,8 @@ def maps():
         g = a @ np.array([0.299, 0.587, 0.114], np.float32)
         if mode == "tile":                                      # (large blotches of light taken out: they read as a repeat across a wall)
             f = t.get("flatten", 0.7); low = blur(g, max(8, w // 8)); a = a * (1 - f + f * float(g.mean()) / np.maximum(low, 0.02))[..., None]; g = a @ np.array([0.299, 0.587, 0.114], np.float32)
+        if t.get("tint"):          # (its own shades of a colour given: "tint" [r, g, b] sRGB, "tint_share")
+            c_ = np.array(t["tint"], np.float32); sh = t.get("tint_share", 1.0); a = a * (1 - sh) + sh * g[..., None] * c_ / max(1e-3, float(c_ @ np.array([0.299, 0.587, 0.114], np.float32))); g = a @ np.array([0.299, 0.587, 0.114], np.float32)
         if t.get("luma"): a = a * (t["luma"] / max(1e-3, float(g.mean()))); g = np.clip(g * (t["luma"] / max(1e-3, float(g.mean()))), 0, 1)
         d = blur(g, 1) - blur(g, 24); d = d / max(1e-3, float(np.abs(d).mean()) * 4)
         s = t.get("bump", 1.0) * w / 1024 * 1.6; nx = -(np.roll(d, -1, 1) - np.roll(d, 1, 1)) * s; ny = (np.roll(d, -1, 0) - np.roll(d, 1, 0)) * s

@@ -1351,12 +1351,16 @@ void ARDSection::PlanTown(FRandomStream& R)
 			St.At = TileWorld(B.DoorTile) + Out * 360.f + Across * FMath::Min(Half - 150.f, 520.f); St.Yaw = Out.Rotation().Yaw;
 			TownSpots.Add(St);
 		}
-	PlanStalls17();          // (the list of 2026-11-26: the square's twelve stands, after every other spot (PR #139's review: the holy city's door statues, the rune, the barricades came after them))
+	PlanStalls17();          // (then the cities' set pieces of the list of 2026-12-24, PlanCity31 below) (the list of 2026-11-26: the square's twelve stands, after every other spot (PR #139's review: the holy city's door statues, the rune, the barricades came after them))
+	PlanCity31();
 	UE_LOG(LogRDTown, Log, TEXT("RDTOWN plan seed %d gate side %d: %d buildings (%d rooms), %d spots, %d posts"), R.GetInitialSeed(), F.G, TownBlds.Num(), Rooms.Num(), TownSpots.Num(), TownPosts.Num());
 }
 
 // ------------------------------------------------------------------------------------------------ the building's frame
-FName ARDSection::TownPiece(const FTownBld& B, const TCHAR* Part) const
+// (the list of 2026-12-24, PR 6: the style's own name, then the city's other walls by the building's hash (RDCity31.cpp): the style, which the
+// roofs, the ceilings and the light read, stays as it was)
+extern FName RDCityFace31(const ARDDungeonGenerator* G, uint8 Kind, uint8 State, uint32 Seed, const TCHAR* Part, FName Was);
+static FName RDTStylePiece31(const ARDSection::FTownBld& B, const TCHAR* Part)
 {
 	// (the holy city's white stone: "Holy.<part>", 892's pieces (882 rewrites the "Town." ones))
 	if (B.Style == 4) return FName(*FString::Printf(TEXT("Holy.%s"), Part));
@@ -1368,6 +1372,11 @@ FName ARDSection::TownPiece(const FTownBld& B, const TCHAR* Part) const
 	if (B.Style >= 8 && B.Style <= 15) return FName(*FString::Printf(TEXT("Modern%d.%s"), B.Style - 6, Part));
 	static const TCHAR* Styles[] = { TEXT("Timber"), TEXT("Stone"), TEXT("Thatch"), TEXT("Burnt") };
 	return FName(*FString::Printf(TEXT("Town.%s_%s"), Styles[FMath::Min<int32>(B.Style, 3)], Part));
+}
+
+FName ARDSection::TownPiece(const FTownBld& B, const TCHAR* Part) const
+{
+	return RDCityFace31(Generator, B.Kind, B.State, B.Seed, Part, RDTStylePiece31(B, Part));
 }
 
 float ARDSection::TownBldYaw(const FTownBld& B) const
@@ -1553,20 +1562,22 @@ void ARDSection::TownShellBuilding(int32 BI)
 				// whose glass slot is clear (954 glass); never the skyscrapers' (they lead to the tower level) nor the research facility's)
 				if (BldUp21 && B.Style >= 7 && B.Kind != TK_SkyTower && B.Kind != TK_Research && Nm != TownPiece(B, TEXT("Wall")) && Nm != TownPiece(B, TEXT("Doorway")))
 					if (const FName See(*(PcName(Nm).ToString() + TEXT(".See21"))); Generator->Piece(See)) { Nm = See; ++See21; }
-				AddPiece(Nm, WallT(P, Sd.Out, Z));
-				NoteWall26(BI, Si, K, St, Nm);          // (the list of 2026-12-09, PR 3: the torches and lights kept out of it, RDList26c.cpp)
+				// (the list of 2026-12-24, PR 8: a facing whose upper storeys are walls of their own: "<facing>.WallUp"...: RDCity31.cpp)
+				const FName Laid31 = CityUp31(Nm, St);
+				AddPiece(Laid31, WallT(P, Sd.Out, Z));
+				NoteWall26(BI, Si, K, St, Laid31);          // (the list of 2026-12-09, PR 3: the torches and lights kept out of it, RDList26c.cpp)
 				if (Generator->TownPlan == 5) Lining23Segs.Add(FIntVector(Si, K, St), Nm);          // PR 7 (RDList23i.cpp): the lining's pieces
 				// (the list of 2026-11-22's seventh phase: a window, its middle and its way out, for the interiors' sight lines)
 				// (PR #175's review: under Ultra Performance a boarded home's windows are bare and seen through)
 				if (!bDoor && (!bBoarded || BldUp21) && Nm != TownPiece(B, TEXT("Wall")))
 				{
 					FTownWin16 Wn; Wn.Bld = BI; Wn.At = WallT(P, Sd.Out, Z + 150.f).GetLocation(); Wn.Out = FRotator(0, Yaw0, 0).RotateVector(FVector(Sd.Out.X, Sd.Out.Y, 0));
-					Wn.Piece = Nm; Wn.Xf = WallT(P, Sd.Out, Z);
+					Wn.Piece = Laid31; Wn.Xf = WallT(P, Sd.Out, Z);
 					TownWindows16.Add(Wn);
 				}
 				// (a window's sill stands out of the wall where its collision does not reach: a hidden box over the piece's
 				// whole bounds (the user's of 2026-11-02: she walked through the ledges))
-				if (Nm != TownPiece(B, TEXT("Wall")) && !bDoor) AddMeshBoundsCollider(Nm, WallT(P, Sd.Out, Z));
+				if (Nm != TownPiece(B, TEXT("Wall")) && !bDoor) AddMeshBoundsCollider(Laid31, WallT(P, Sd.Out, Z));
 				// (a boarded house: planks across its lower windows (and the door, AddTownDoor))
 				// (the planks stand out of the wall past the window's box: a hidden box over their own bounds too (the user's
 				// of 2026-11-07: she walked through the boards under the windows))
@@ -1582,7 +1593,7 @@ void ARDSection::TownShellBuilding(int32 BI)
 	for (int32 Cx = -1; Cx <= 1; Cx += 2)
 		for (int32 Cy = -1; Cy <= 1; Cy += 2)
 			for (int32 St = 0; St < B.Storeys; ++St)
-				AddPiece(TownPiece(B, TEXT("Pillar")), FTransform(FRotator(0, Yaw0, 0), TownBldPoint(B, Cx * Hx, Cy * Hy, 2.f + St * WH)));
+				AddPiece(CityUp31(TownPiece(B, TEXT("Pillar")), St), FTransform(FRotator(0, Yaw0, 0), TownBldPoint(B, Cx * Hx, Cy * Hy, 2.f + St * WH)));
 	// (the list of 2026-11-22's twentieth phase: Heaven's floors between the storeys, its stair and lift core)
 	if (B.Style >= 7) { Shell17Kind = 2; HeavenStoreys20(BI); Shell17Kind = 1; }
 	if (B.Style >= 7) HvSurfaces23(BI);          // PR 7 (RDList23i.cpp): the walls lined, the ceilings tiled
@@ -1590,8 +1601,12 @@ void ARDSection::TownShellBuilding(int32 BI)
 	// ---- the roof: a gable along the building's longer side (none for a burned house: charred beams and a few rafters)
 	const float Top = 2.f + B.Storeys * WH;
 	// (Heaven: a flat roof with a parapet, a tower's floors over its lobby (RDHeaven.cpp), instead of the gable)
-	const bool bFlatRoof = B.Style >= 7;
-	if (bFlatRoof) ModernRoof(BI, Top);
+	// (the list of 2026-12-24, PR 6: a facing with a roof of its own ("<facing>.FlatRoof"): laid tile by tile at the walls' top, its parapet
+	// round it, its corners; the gable left out (RDCity31.cpp))
+	const bool bCityTop31 = B.Style < 7 && !bBurnt && Generator->Piece(TownPiece(B, TEXT("FlatRoof"))) != nullptr;
+	const bool bModernTop = B.Style >= 7, bFlatRoof = bModernTop || bCityTop31;
+	if (bModernTop) ModernRoof(BI, Top);
+	else if (bCityTop31) CityRoof31(BI, Top);
 	const bool bRidgeY = Ny >= Nx;
 	const FVector2D A = bRidgeY ? FVector2D(0, 1) : FVector2D(1, 0), C = bRidgeY ? FVector2D(1, 0) : FVector2D(0, 1);
 	const int32 NAlong = bRidgeY ? Ny : Nx, Span = bRidgeY ? Nx : Ny;
@@ -1608,6 +1623,8 @@ void ARDSection::TownShellBuilding(int32 BI)
 			const FVector2D P = A * ((Al + 0.5f) * M - HAlong) + C * ((Ac + 0.5f) * M - HAcross);
 			const FTransform T = WallT(P, Out, Top + Level * M);
 			// (an odd span's middle row is the ridge: the roof pieces of both sides meet over it)
+			// (the list of 2026-12-24, PR 8: a facing's own ridge tile, both slopes in one, and the triangle under it at the gable)
+			if (Span % 2 == 1 && Ac == Span / 2 && Generator->Piece(TownPiece(B, TEXT("RoofRidge")))) { AddPiece(TownPiece(B, TEXT("RoofRidge")), WallT(P, C, Top + Level * M)); continue; }
 			if (Span % 2 == 1 && Ac == Span / 2) { AddPiece(TownPiece(B, TEXT("Roof")), WallT(P, C * -1.f, Top + Level * M)); AddPiece(TownPiece(B, TEXT("Roof")), WallT(P, C, Top + Level * M)); continue; }
 			AddPiece(TownPiece(B, TEXT("Roof")), T);
 			if (Level == 0) AddPiece(TownPiece(B, TEXT("RoofTrim")), T);
@@ -1628,14 +1645,23 @@ void ARDSection::TownShellBuilding(int32 BI)
 				const float Half = (Span * 0.5f - Lv) * M;
 				AddPiece(TownPiece(B, TEXT("GableNeg")), WallT(P0 + Yp * (-Half + M * 0.5f), Out, Top + Lv * M));
 				AddPiece(TownPiece(B, TEXT("GablePos")), WallT(P0 + Yp * (Half - M * 0.5f), Out, Top + Lv * M));
-				for (float Yv = -Half + M; Yv < Half - M + 1.f; Yv += M) AddPiece(TownPiece(B, TEXT("Wall")), WallT(P0 + Yp * (Yv + 0.f), Out, Top + Lv * M));
+				// (a facing's own gable (the list of 2026-12-24): the bays between its triangles meet them; the packs' stand half a bay out)
+				const float In31 = Generator->Piece(TownPiece(B, TEXT("GableNeg"))) && TownPiece(B, TEXT("GableNeg")) != RDTStylePiece31(B, TEXT("GableNeg")) ? M * 1.5f : M;
+				for (float Yv = -Half + In31; Yv < Half - In31 + 1.f; Yv += M) AddPiece(CityUp31(TownPiece(B, TEXT("Wall")), B.Storeys), WallT(P0 + Yp * (Yv + 0.f), Out, Top + Lv * M));
 			}
+			// (an even span's ridge: a facing's cap tiles over it, their end at the gable)
+			if (Span % 2 == 0 && Generator->Piece(TownPiece(B, TEXT("RidgeCap"))))
+			{
+				if (End == 0) for (int32 Al = 0; Al < NAlong; ++Al) AddPiece(TownPiece(B, TEXT("RidgeCap")), WallT(A * ((Al + 0.5f) * M - HAlong), C, Top + HAcross));
+				if (Generator->Piece(TownPiece(B, TEXT("RidgeCapEnd")))) AddPiece(TownPiece(B, TEXT("RidgeCapEnd")), WallT(P0, Out, Top + HAcross));
+			}
+			if (Span % 2 == 1 && Generator->Piece(TownPiece(B, TEXT("GableTop")))) AddPiece(TownPiece(B, TEXT("GableTop")), WallT(P0, Out, Top + (Span / 2) * M));
 		}
 	Shell17Kind = 2;          // (its torch's sconce is its inside too (its flame and light stay the town's, shown while she is in it); its sign is the town's)
 	// (a torch inside beside the door of every building someone can be in: the store and the storehouse had none of the
 	// dungeon furnishing's, and their keepers stood in the dark; the town's lights burn while someone awake is inside)
 	// (Heaven's buildings: a white ceiling light, not a burning sconce)
-	if (!bBurnt && !bBoarded && bFlatRoof)
+	if (!bBurnt && !bBoarded && bModernTop)
 		AddLight(TownBldPoint(B, Hx - 160.f, (DoorK + 0.5f) * M - Hy, 270.f), FLinearColor(0.95f, 0.97f, 1.f), 120.f, 1000.f, false, 0.f);
 	else if (!bBurnt && !bBoarded)
 		AddTorch(TownBldPoint(B, Hx - 24.f, (DoorK + 0.5f) * M - Hy - 115.f, 235.f), Yaw0 + 180.f, 110.f);
@@ -1663,6 +1689,7 @@ void ARDSection::TownShellBuilding(int32 BI)
 	}
 	// (the list of 2026-11-22's phase 22: Heaven's neon over a shop's door)
 	if (Generator->TownPlan == 5 && bFlatRoof && !bBurnt && !bBoarded) HeavenFront22(BI, Hx, Hy, DoorK, Yaw0);
+	CityDress31(BI);          // (the list of 2026-12-24: domes, banners, lanterns, chimneys by the city's table)
 }
 
 // ------------------------------------------------------------------------------------------------ doors
@@ -2022,6 +2049,7 @@ void ARDSection::TownOutdoors(FRandomStream& R0, int32 Step)
 	const float M = Generator->TileSize;
 	const FVector2D L(GetActorLocation().X, GetActorLocation().Y);
 	auto Free = [&](const FIntPoint& T) { return In(T) && Type[Idx(T)] == 2 && !Blocked[Idx(T)]; };
+	if (Step == 1) LayCity31();          // (the list of 2026-12-24: the city's set pieces, on the tiles its plan kept)
 	switch (Step)
 	{
 	case 0:
@@ -2887,21 +2915,31 @@ void ARDSection::TownGrass(FRandomStream& R)
 			for (int32 D = 0; D < 4 && !bByRoad; ++D) { const FIntPoint Q = T + RDTDir4[D]; bByRoad = In(Q) && Road[Idx(Q)]; }
 			const FVector C = TileWorld(T);
 			const int32 Nc = bByRoad ? R.RandRange(1, 2) : R.RandRange(2, 4);
+			const FRDCityGround31* Gg = Generator->CityGroundOf31(); const float Keep = Gg ? Gg->Grass : 1.f;
+			const bool bPaved = CityQuay31(T);          // (a paved quay grows nothing; the draws still made, so the rest of the town's stay as they are)
 			for (int32 K = 0; K < Nc; ++K)
 			{
 				const float Sp = bByRoad ? 80.f : 135.f;
-				AddPiece(Grass[R.RandRange(0, 3)], FTransform(FRotator(0, R.FRandRange(0.f, 360.f), 0), C + FVector(R.FRandRange(-Sp, Sp), R.FRandRange(-Sp, Sp), 0.f), FVector(R.FRandRange(0.7f, 1.25f))), true);
+				const FTransform Gt(FRotator(0, R.FRandRange(0.f, 360.f), 0), C + FVector(R.FRandRange(-Sp, Sp), R.FRandRange(-Sp, Sp), 0.f), FVector(R.FRandRange(0.7f, 1.25f)));
+				const TCHAR* Gm = Grass[R.RandRange(0, 3)];
+				if (bPaved || (Keep < 1.f && (HashCombineFast(GetTypeHash(T), K * 2654435761u) % 1000u) >= uint32(Keep * 1000.f))) continue;
+				AddPiece(Gm, Gt, true);
 				++TownGrassClumps;
 			}
 			const float U = R.FRand();
 			if (U < 0.16f && !bByRoad)
 			{
 				const FVector P = C + FVector(R.FRandRange(-100.f, 100.f), R.FRandRange(-100.f, 100.f), 0.f);
-				AddPiece(Bush[R.RandRange(0, 3)], FTransform(FRotator(0, R.FRandRange(0.f, 360.f), 0), P, FVector(R.FRandRange(0.6f, 1.1f))), true);
-				++TownSmallBushes;
+				const FTransform Bt(FRotator(0, R.FRandRange(0.f, 360.f), 0), P, FVector(R.FRandRange(0.6f, 1.1f)));
+				const TCHAR* Bm = Bush[R.RandRange(0, 3)];
+				if (!bPaved) { AddPiece(Bm, Bt, true); ++TownSmallBushes; }
 			}
 			else if (U < 0.24f)
-				AddPiece(Flower[R.RandRange(0, 1)], FTransform(FRotator(0, R.FRandRange(0.f, 360.f), 0), C + FVector(R.FRandRange(-120.f, 120.f), R.FRandRange(-120.f, 120.f), 0.f), FVector(R.FRandRange(0.7f, 1.1f))), true);
+			{
+				const FTransform Ft(FRotator(0, R.FRandRange(0.f, 360.f), 0), C + FVector(R.FRandRange(-120.f, 120.f), R.FRandRange(-120.f, 120.f), 0.f), FVector(R.FRandRange(0.7f, 1.1f)));
+				const TCHAR* Fm = Flower[R.RandRange(0, 1)];
+				if (!bPaved) AddPiece(Fm, Ft, true);
+			}
 		}
 	(void)M;
 	UE_LOG(LogRDTown, Log, TEXT("RDTOWN grass: %d clumps, %d small bushes"), TownGrassClumps, TownSmallBushes);
@@ -2962,6 +3000,9 @@ void ARDSection::TownGround()
 	// middles, every road's edge ragged by noise, soil patches in the earth, a little lusher grass along the earth's edges, and
 	// the roads' surfaces raised and sunk a few cm (seen only: everyone walks on the flat floor), their normals from the heights
 	UMaterialInterface* Mat = Generator->TownGroundMaterial;
+	// (the list of 2026-12-24, PR 7: a city's own paving where the cobbles are)
+	const FRDCityGround31* Gr31 = Generator->CityGroundOf31();
+	if (Gr31 && Gr31->Material) Mat = Gr31->Material;
 	const float M = Generator->TileSize;
 	const float TownCobbleHalfWidth = Generator->TownCobbleHalfWidth;
 	const int32 Sub = 3;                          // vertices a tile
@@ -3009,7 +3050,7 @@ void ARDSection::TownGround()
 	{
 		const FBox2D Bx(FVector2D(Rr.Min.X * M, Rr.Min.Y * M), FVector2D(Rr.Max.X * M, Rr.Max.Y * M));
 		const FVector2D Sz = Bx.GetSize();
-		if (FMath::Min(Sz.X, Sz.Y) <= 3.f * M + 1.f)
+		if (FMath::Min(Sz.X, Sz.Y) <= 3.f * M + 1.f && !(Gr31 && Gr31->bWide))
 		{
 			const FVector2D Ct = Bx.GetCenter();
 			const FVector2D Hf = Sz.X >= Sz.Y ? FVector2D(Sz.X * 0.5f, TownCobbleHalfWidth) : FVector2D(TownCobbleHalfWidth, Sz.Y * 0.5f);
@@ -3019,6 +3060,14 @@ void ARDSection::TownGround()
 		else Cob.Add(Bx);
 	}
 	Cob.Add(FBox2D(FVector2D(TownSquare.Min.X * M, TownSquare.Min.Y * M), FVector2D(TownSquare.Max.X * M, TownSquare.Max.Y * M)));
+	// (the quays paved (the list of 2026-12-24, PR 11): the town's ground round its harbour, a row of tiles a rectangle, each 60 cm over the next's so no seam shows)
+	for (int32 X = 0; Gr31 && Gr31->Quay > 0 && X < N; ++X)
+		for (int32 Y = 0; Y < N; ++Y)
+		{
+			if (!CityQuay31(FIntPoint(X, Y))) continue;
+			const int32 Y0 = Y; while (Y + 1 < N && CityQuay31(FIntPoint(X, Y + 1))) ++Y;
+			Cob.Add(FBox2D(FVector2D(X * M - 60.f, Y0 * M - 60.f), FVector2D((X + 1) * M + 60.f, (Y + 1) * M + 60.f)));
+		}
 	// (the doors' aprons: the tile out of each door and the one past it)
 	TArray<FVector2D> Aprons;
 	for (const FTownBld& B : TownBlds)

@@ -77,7 +77,9 @@ void ARDSection::CathedralShell(int32 BI)
 	FTownBld& B = TownBlds[BI];
 	FRandomStream R((int32)(B.Seed ^ 0x2468ACEu));
 	const float M = Generator->TileSize;
-	const FName Wall(TEXT("Cathedral.Wall")), WallOut(TEXT("Cathedral.WallOut")), WinOut(TEXT("Cathedral.WindowOut")), Floor(TEXT("Cathedral.Floor")), Ceil(TEXT("Cathedral.Ceil"));
+	const FName Wall(TEXT("Cathedral.Wall")), WallOut(HolyPc31(TEXT("C_WallOut"), TEXT("Cathedral.WallOut"))), WinOut(HolyPc31(TEXT("C_WindowOut"), TEXT("Cathedral.WindowOut"))), Floor(TEXT("Cathedral.Floor")), Ceil(TEXT("Cathedral.Ceil"));
+	// (the list of 2026-12-24, PR 7: in the kit's marble, its windows from the ground up: RDCity31.cpp)
+	const bool bKit31 = WallOut != FName(TEXT("Cathedral.WallOut"));
 	const FRDPiece* Wp = Generator->Piece(Wall);
 	const FRDPiece* Op = Generator->Piece(WallOut);
 	const FRDPiece* Dp = Generator->Piece(TEXT("Doorway"));
@@ -126,7 +128,7 @@ void ARDSection::CathedralShell(int32 BI)
 						// (the outer stone: tall blind windows every other bay above the ground storey, plain stone below and at the top)
 						for (float Z = Z0; Z < H - 5.f; Z += OZ)
 						{
-							const bool bWin = bWindowCol && Z >= 290.f && Z + OZ <= H - 150.f && Generator->Piece(WinOut);
+							const bool bWin = bWindowCol && (bKit31 ? Z + OZ <= H + 10.f : Z >= 290.f && Z + OZ <= H - 150.f) && Generator->Piece(WinOut);
 							AddPiece(bWin ? WinOut : WallOut, FTransform(FRotator(0, Yaw + 180.f, 0), AtOut + FVector(0, 0, Z), FVector(1.f, 1.f, FMath::Min(1.f, (H + 2.f - Z) / (OZ + 2.f)))));
 						}
 					};
@@ -139,7 +141,9 @@ void ARDSection::CathedralShell(int32 BI)
 							// (the great door: the doorway turned out, the outer stone over it, the rose window high over it)
 							AddPieceAt(TEXT("Doorway"), Edge + OutW * T, Yaw + 180.f);
 							OuterFace(Dp ? Dp->Size.Z - 2.f : 300.f);
-							AddPieceAt(TEXT("Cathedral.Rose"), AtOut + OutW * 20.f + FVector(0, 0, H * 0.62f), Yaw + 180.f, 1.f, true);
+							if (bKit31) CathedralPorch31(Edge, OutW, T);
+							// (the kit's: its middle its origin, in the front's gable; 25 cm out, on the stone's face)
+							AddPieceAt(HolyPc31(TEXT("C_Rose"), TEXT("Cathedral.Rose")), AtOut + OutW * (bKit31 ? 26.f : 20.f) + FVector(0, 0, bKit31 ? H + 430.f : H * 0.62f), Yaw + 180.f, 1.f, true);
 						}
 						else if (Hn < H) OuterFace(Hn);
 						continue;
@@ -157,7 +161,7 @@ void ARDSection::CathedralShell(int32 BI)
 		for (int32 K = K0; K <= K1 && K < B.Rooms.Num(); ++K) { const FRoom& Rm = Rooms[B.Rooms[K]]; U.Min = U.Min.ComponentMin(Rm.Min); U.Max = U.Max.ComponentMax(Rm.Max); }
 		return U;
 	};
-	if (B.Rooms.Num() >= 7)
+	if (B.Rooms.Num() >= 7 && !(bKit31 && CathedralTop31(BI, T)))
 	{
 		HolyGable(Bounds(0, 2), HeightOf(0), TEXT("Holy"));
 		HolyGable(Bounds(3, 3), HeightOf(3), TEXT("Holy"));

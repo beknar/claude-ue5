@@ -333,7 +333,7 @@ bool ARDSection::CrowdTilePath24(const FVector& A, const FVector& B, TArray<FVec
 
 float ARDSection::CrowdGroundZ24(const FVector2D& P) const
 {
-	return GetActorLocation().Z + TownLiftAt(P);
+	return GetActorLocation().Z + TownLiftAt(P) + PorchLift31(P);
 }
 
 bool ARDSection::CrowdSightBlocked24(const FVector& Cam, const FVector& P) const

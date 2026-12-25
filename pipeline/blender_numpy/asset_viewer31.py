@@ -12,7 +12,7 @@ picture they are made after.
 
 assets.json: {"assets": [{"id", "title", "ref": <picture or null>, "light": "noon|dusk|night|forge|arcane|fog", "ground": "#rrggbb",
 "parts": [{"glb": <path>, "at": [x, y, z] (metres, Blender's axes: +X, +Y, up +Z), "yaw": degrees, "scale": 1}], "clip": <name or null>,
-"views": [{"name", "az": degrees, "el": degrees, "dist": metres, "look": [x, y, z], "fov": 45}]}]}. Paths are relative to assets.json.
+"views": [{"name", "az": degrees, "el": degrees, "dist": metres, "look": [x, y, z], "fov": 45, "t": seconds into the clip}]}]}. Paths are relative to assets.json.
 Page: ?id=<asset>; drag to turn, the wheel to zoom."""
 import json, os, shutil, subprocess, sys
 
@@ -38,7 +38,6 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 const api = window.__heroview = { ready: false, error: null };
 const $ = id => document.getElementById(id);
 const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
@@ -46,7 +45,16 @@ renderer.setSize(innerWidth, innerHeight); renderer.shadowMap.enabled = true; re
 renderer.toneMapping = THREE.ACESFilmicToneMapping; document.body.appendChild(renderer.domElement);
 const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(45, innerWidth / innerHeight, 0.05, 2000);
 const controls = new OrbitControls(camera, renderer.domElement);
-scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+const pmrem = new THREE.PMREMGenerator(renderer);
+// (what metal reflects: the light's own sky over its ground, paler at the horizon, with its sun)
+function surroundings(L) {
+  const w = new THREE.Scene(), g = new THREE.SphereGeometry(50, 32, 24), p = g.attributes.position, c = new Float32Array(p.count * 3);
+  const sky = new THREE.Color(L.sky), gr = new THREE.Color(L.hemi[1]), hz = sky.clone().lerp(new THREE.Color(0xffffff), 0.45), q = new THREE.Color();
+  for (let i = 0; i < p.count; i++) { const h = p.getY(i) / 50; if (h >= 0) q.copy(hz).lerp(sky, Math.min(1, h * 1.6)); else q.copy(hz).lerp(gr, Math.min(1, -h * 6)); q.toArray(c, i * 3); }
+  g.setAttribute('color', new THREE.BufferAttribute(c, 3)); w.add(new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide })));
+  const a = L.sun[2] * Math.PI / 180, e = L.sun[3] * Math.PI / 180, s = new THREE.Mesh(new THREE.SphereGeometry(4), new THREE.MeshBasicMaterial({ color: new THREE.Color(L.sun[0]).multiplyScalar(L.sun[1] * 6) }));
+  s.position.set(Math.cos(a) * Math.cos(e) * 40, Math.sin(e) * 40, Math.sin(a) * Math.cos(e) * 40); w.add(s); return pmrem.fromScene(w, 0.02).texture;
+}
 const hemi = new THREE.HemisphereLight(0xffffff, 0x444444, 1), sun = new THREE.DirectionalLight(0xffffff, 1);
 sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.05; scene.add(hemi, sun, sun.target);
 const ground = new THREE.Mesh(new THREE.PlaneGeometry(600, 600), new THREE.MeshStandardMaterial({ color: 0x77736b, roughness: 0.95 }));
@@ -69,7 +77,7 @@ function setLight(n) {
   const L = LIGHTS[n] || LIGHTS.noon; scene.background = new THREE.Color(L.sky); scene.fog = new THREE.Fog(L.sky, L.fog[0], L.fog[1]);
   sun.color.set(L.sun[0]); sun.intensity = L.sun[1]; const a = L.sun[2] * Math.PI / 180, e = L.sun[3] * Math.PI / 180;
   sunOff.set(Math.cos(a) * Math.cos(e), Math.sin(e), Math.sin(a) * Math.cos(e)); hemi.color.set(L.hemi[0]); hemi.groundColor.set(L.hemi[1]); hemi.intensity = L.hemi[2];
-  scene.traverse(o => { if (o.material && o.material.envMapIntensity !== undefined) o.material.envMapIntensity = L.env; });
+  if (scene.environment) scene.environment.dispose(); scene.environment = surroundings(L); scene.environmentIntensity = Math.min(1, L.env * 1.6);
   renderer.toneMappingExposure = L.ex; bloom.strength = L.bloom; aimSun();
 }
 function aimSun() {
@@ -147,7 +155,7 @@ def shots(folder, out, only, url, size):
     W, H = (int(v) for v in size.split("x")); jobs = []
     for a in D["assets"]:
         if only and a["id"] not in only: continue
-        for i, v in enumerate(a["views"]): jobs.append(dict(id=a["id"], view=i, out=os.path.abspath(os.path.join(out, f"{a['id']}_{v['name']}.png"))))
+        for i, v in enumerate(a["views"]): jobs.append(dict(id=a["id"], view=i, t=v.get("t", 0), out=os.path.abspath(os.path.join(out, f"{a['id']}_{v['name']}.png"))))
     jf = os.path.join(out, "_jobs.json"); json.dump(dict(url=url, size=[W, H], jobs=jobs), open(jf, "w", encoding="utf-8"))
     chrome = os.environ.get("CHROME", r"C:\Program Files\Google\Chrome\Application\chrome.exe")
     r = subprocess.run(["node", os.path.join(os.path.dirname(os.path.abspath(__file__)), "hero_viewer_shoot30.mjs"), jf, chrome], capture_output=True, text=True, timeout=600)

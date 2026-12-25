@@ -267,6 +267,7 @@ FString ARDDungeonGenerator::RestAtCamp15(int32 Id)
 	if (!PlayerCombat) return FString();
 	PlayerCombat->SetHealth(PlayerCombat->GetMaxHealth());
 	PlayerCombat->SetMana(PlayerCombat->GetMaxMana());
+	PlayerCombat->EndCough31(TEXT("cure"));          // (the list of 2026-12-24, PR 13: a rest ends the fog-cough)
 	const int32 Day0 = TownDay;
 	if (TownHour >= 7.f) ++TownDay;
 	SetTownHour(7.f);

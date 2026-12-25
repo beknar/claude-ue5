@@ -41,6 +41,8 @@ static TAutoConsoleVariable<float> CVarRDStreets26SliceMs(TEXT("rd.Streets26Slic
 	     "go it took 203 to 304 ms a city, a hitch); 0 lays it all in one go."),
 	ECVF_Default);
 
+extern FName RDCityFace31(const ARDDungeonGenerator* G, uint8 Kind, uint8 State, uint32 Seed, const TCHAR* Part, FName Was);          // RDCity31.cpp
+
 namespace
 {
 	const FIntPoint RDCl26sDir4[4] = { FIntPoint(-1, 0), FIntPoint(1, 0), FIntPoint(0, -1), FIntPoint(0, 1) };          // (FTownBld::DoorSide's order)
@@ -167,7 +169,7 @@ namespace
 	}
 
 	/** a building's wall pieces (ARDSection::TownPiece's names: the house kit's style, or the holy, forge and mage cities' own) */
-	FName RDCl26sPiece(const ARDSection::FTownBld& B, const TCHAR* Part)
+	FName RDCl26sPiece0(const ARDSection::FTownBld& B, const TCHAR* Part)
 	{
 		if (B.Style == 4) return FName(*FString::Printf(TEXT("Holy.%s"), Part));
 		if (B.Style == 5) return FName(*FString::Printf(TEXT("Forge.%s"), Part));
@@ -175,6 +177,9 @@ namespace
 		static const TCHAR* Styles[] = { TEXT("Timber"), TEXT("Stone"), TEXT("Thatch"), TEXT("Burnt") };
 		return FName(*FString::Printf(TEXT("Town.%s_%s"), Styles[FMath::Min<int32>(B.Style, 3)], Part));
 	}
+	/** (the list of 2026-12-24, PR 6: with the city's other walls, as ARDSection::TownPiece) */
+	FName RDCl26sPiece(const ARDDungeonGenerator* G, const ARDSection::FTownBld& B, const TCHAR* Part) { return RDCityFace31(G, B.Kind, B.State, B.Seed, Part, RDCl26sPiece0(B, Part)); }
+
 
 	/** a building's outer face out of its wall's line (cm): the farthest its wall, window and doorway pieces' boxes reach out (their +X, the
 	 *  wall's way out); -1 when none of them is in the table (a shell of its own: traced) */
@@ -185,11 +190,11 @@ namespace
 		static const TCHAR* const Parts[] = { TEXT("Wall"), TEXT("WallWindow"), TEXT("WallWindow2"), TEXT("Doorway") };
 		for (const TCHAR* Part : Parts)
 		{
-			const FBox Bx = RDCl26sBox(G, RDCl26sPiece(B, Part));
+			const FBox Bx = RDCl26sBox(G, RDCl26sPiece(G, B, Part));
 			if (Bx.IsValid) Face = FMath::Max(Face, (float)Bx.Max.X);
 		}
 		// (the corner posts: kept clear of by their reach and 15 cm)
-		const FBox Pb = RDCl26sBox(G, RDCl26sPiece(B, TEXT("Pillar")));
+		const FBox Pb = RDCl26sBox(G, RDCl26sPiece(G, B, TEXT("Pillar")));
 		if (Pb.IsValid) OutEnd = FMath::Max(OutEnd, (float)FMath::Max(FMath::Max(FMath::Abs(Pb.Min.X), FMath::Abs(Pb.Max.X)), FMath::Max(FMath::Abs(Pb.Min.Y), FMath::Abs(Pb.Max.Y))) + 15.f);
 		return Face;
 	}
