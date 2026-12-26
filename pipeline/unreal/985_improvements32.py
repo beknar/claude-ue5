@@ -1,0 +1,111 @@
+"""985 improvements32: the user's list of 2026-12-25 (docs/improvements32.txt; the plan docs/improvements32_plan.md).
+  biomes   on brokenspire (PR 2): the dinosaur steppes' and the wasteland's rows of SourceArt/wilderness/biomes.json appended last to WildBiomes (made
+           by 887's own biome_rows; the other biomes' rows, with what later stages put on them, are left as they are), and the two names added to
+           every table keyed by biome as its json names them: the POIs', ruins', lairs' covers', structures', scenery's, tents', wild foes' rows by
+           name, the regions' landmarks, collectibles, herbs, hot regions, far storms, potions' terrain, the swarms (SWARMS below; no animals: the
+           steppes' are PR 7's). Run it again after 887 data, 912, 924, 926, 936, 938 data, 943 data, 951 tents, 979 potions or 980 monsters (those
+           read the same json, so only 887 data and 890 fauna leave something for it to do)
+  caves    on the cave level (PR 2): the caves' regions (treasure16.json) name the two; run it after 945 items or 945 level
+Then 869. Nothing is deleted: a row already there is replaced in place."""
+import gc, importlib.util, json, os, sys
+import unreal
+
+HERE = os.path.dirname(os.path.abspath(__file__)); SA = os.path.normpath(os.path.join(HERE, "..", "..", "claude_ue5", "SourceArt")); WA = os.path.join(SA, "wilderness")
+MAPS = "/Game/RandomDungeon/Maps/"
+NEW = ("dinosaur steppes", "wasteland")
+SWARMS = {"Butterflies": [], "Dragonflies": ["dinosaur steppes"], "Fireflies": ["dinosaur steppes"], "Flies": ["dinosaur steppes", "wasteland"]}
+REPORT = []
+
+
+def P(*a): REPORT.append(" ".join(str(x) for x in a))
+
+
+def js(*p): return json.load(open(os.path.join(SA, *p), encoding="utf-8"))
+
+
+def level(name):
+    les = unreal.get_editor_subsystem(unreal.LevelEditorSubsystem); ues = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem)
+    assert not les.is_in_play_in_editor(), "play runs"
+    if ues.get_editor_world().get_path_name().split(".")[0] != MAPS + name: assert les.load_level(MAPS + name), name
+    w = ues.get_editor_world(); g = unreal.GameplayStatics.get_actor_of_class(w, unreal.RDDungeonGenerator); assert g, name
+    return les, g
+
+
+def named(x, key="name", out=None):
+    """every dict of a json that has a name and biomes, by its name"""
+    out = {} if out is None else out
+    if isinstance(x, dict):
+        if key in x and isinstance(x.get("biomes"), list): out[str(x[key])] = x["biomes"]
+        for v in x.values(): named(v, key, out)
+    elif isinstance(x, list):
+        for v in x: named(v, key, out)
+    return out
+
+
+def merge(have, want):
+    """the names of NEW that the json has and the level's row has not, after the row's own (which other stages may have changed)"""
+    have = [str(b) for b in have]; return have + [b for b in want if b in NEW and b not in have]
+
+
+def rows(g, prop, table, what):
+    a = list(g.get_editor_property(prop)); n = 0; seen = set()
+    for i, r in enumerate(a):
+        nm = str(r.get_editor_property("name")); have = [str(b) for b in r.get_editor_property("biomes")]
+        if nm in table:
+            seen.add(nm); m = merge(have, table[nm])
+            if m != have: r.set_editor_property("biomes", m); a[i] = r; n += 1
+    g.set_editor_property(prop, a)
+    lost = [k for k, v in table.items() if k not in seen and any(b in NEW for b in v)]
+    P(f"{what}: {n} rows given" + (f" (not on the level: {lost})" if lost else ""))
+
+
+def biomes():
+    les, g = level("brokenspire")
+    keep = sys.argv; sys.argv = ["887", "none"]          # (887's functions alone: no part of it runs)
+    sp = importlib.util.spec_from_file_location("w887", os.path.join(HERE, "887_wilderness.py")); W = importlib.util.module_from_spec(sp); sp.loader.exec_module(W); sys.argv = keep
+    J = js("wilderness", "biomes.json"); new, missing = W.biome_rows(J, NEW); assert len(new) == 2 and not missing, missing
+    bs = list(g.get_editor_property("wild_biomes")); names = [str(b.get_editor_property("name")) for b in bs]
+    for b in new:
+        n = str(b.get_editor_property("name"))
+        if n in names: bs[names.index(n)] = b
+        else: bs.append(b); names.append(n)
+    assert names[-2:] == list(NEW), names[-4:]
+    g.set_editor_property("wild_biomes", bs); P(f"{len(bs)} biomes")
+    rows(g, "wild_poi_kinds", named(js("wilderness", "poi.json")), "POIs")
+    rows(g, "wild_ruin_kinds", named(js("wilderness", "ruins12.json")), "ruins")
+    rows(g, "wild_lair_covers", named(js("wilderness", "lairs12.json")), "lairs")
+    rows(g, "wild_site_kinds", named(js("wilderness", "sites12.json")), "structures")
+    S = js("wilderness", "scenery13.json"); rows(g, "wild_scenery_kinds", named(S), "scenery"); rows(g, "wild_far_sights", named(S["farsights"]), "far storms")
+    rows(g, "tent_designs18", named(js("wilderness", "tents18.json")), "tents")
+    rows(g, "wild_foes29", named(js("list29", "wildfoes29.json")), "wild foes")
+    rows(g, "wild_decals28", named(js("wilderness", "layers28.json")), "decals")
+    rows(g, "wild_swarms", SWARMS, "swarms")
+    C = js("wilderness", "climate15.json"); g.set_editor_property("wild_heat_biomes15", merge(g.get_editor_property("wild_heat_biomes15"), C["heat"]["biomes"]))
+    # (the string tables: "<name>|<biome>;<biome>...|...")
+    for prop, table, what in (("climate_herbs15", {h["item"]: h["biomes"] for h in C["herbs"]}, "herbs"), ("region_landmark_lines15", named(js("wilderness", "landmarks15.json"), "kind"), "landmarks"),
+                              ("collectible_kinds15", named(js("wilderness", "rewards15.json")), "collectibles")):
+        a = [str(x) for x in g.get_editor_property(prop)]; n = 0
+        for i, l in enumerate(a):
+            f = l.split("|")
+            if f[0] in table:
+                m = ";".join(merge(f[1].split(";"), table[f[0]]))
+                if m != f[1]: f[1] = m; a[i] = "|".join(f); n += 1
+        g.set_editor_property(prop, a); P(f"{what}: {n}")
+    tr = g.get_editor_property("potions29_terrain"); T = js("list29", "potions29.json")["terrain"]; n = 0
+    for b in NEW:
+        ty = [t for t, l in T.items() if b in l]
+        if ty: tr[b] = ",".join(ty); n += 1
+    g.set_editor_property("potions29_terrain", tr); P(f"potions' terrain: {n}, as {dict(list(tr.items())[:1])}")
+    g.modify(); assert les.save_current_level()
+
+
+def caves():
+    les, g = level("caves"); rows(g, "cave_regions16", named(js("caves", "treasure16.json")), "cave regions"); g.modify(); assert les.save_current_level()
+
+
+PARTS = [p for p in (sys.argv[1].split(",") if len(sys.argv) > 1 else []) if p]
+FUN = {"biomes": biomes, "caves": caves}
+assert PARTS and all(p.split("=")[0] in FUN for p in PARTS), ("985 <part>:", list(FUN))
+for p in PARTS: FUN[p.split("=")[0]]()
+print("985 " + " | ".join(REPORT))
+gc.collect()

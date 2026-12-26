@@ -428,9 +428,8 @@ def mesh_height(m):
     return max(1.0, bb.max.z - bb.min.z)
 
 
-def data():
-    w, g = gen()
-    J = json.load(open(JSON, encoding="utf-8"))
+def biome_rows(J, only=None):
+    """biomes.json's rows as RDWildBiome structs (only: these names alone, for a stage that appends its biomes: 985 biomes), and what is missing"""
     out = []; missing = []
     # (the list of 2026-11-04: more of each kind, sizes that vary more, bushes and ferns added by groups of biomes)
     L7 = J.get("list7", {}); DENS = L7.get("density", {}); SCALE = L7.get("scale", {})
@@ -438,6 +437,7 @@ def data():
     for names, entry in L7.get("extra", []):
         for n in names: EXTRA.setdefault(n, []).append(entry)
     for b in J["biomes"]:
+        if only is not None and b["name"] not in only: continue
         b = dict(b); b["foliage"] = list(b.get("foliage", [])) + EXTRA.get(b["name"], [])
         B = unreal.RDWildBiome()
         B.set_editor_property("name", b["name"]); B.set_editor_property("shape", SHAPES[b["shape"]])
@@ -493,6 +493,13 @@ def data():
             fol.append(F)
         B.set_editor_property("foliage", fol)
         out.append(B)
+    return out, missing
+
+
+def data():
+    w, g = gen()
+    J = json.load(open(JSON, encoding="utf-8"))
+    out, missing = biome_rows(J)
     g.set_editor_property("wild_biomes", out)
     # (the list of 2026-12-14's PR 2: the scatter's local rules of layers28.json on each biome's own entries; 977 layers puts them
     # again after 920 meadows and 926 scenery, whose entries come later)
