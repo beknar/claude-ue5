@@ -135,7 +135,7 @@ a few that run, thicker by night). They fight the survivors too. **Test:** `888 
 - **Hers to find:** the rusty melee weapons, for the heroes who use their kinds. No firearm for her: it is not asked for.
 - **Test:** `888 survivors32`.
 
-## PR 12: junk vehicles (`junkcars32.py`, C++ `RDList32d.cpp`, `985 junkcars`; `rd.JunkCars32`)
+## PR 12: junk vehicles (`junkcars32.py`, C++ `RDList32d.cpp`, `985 junkcars`; `rd.JunkCars32`) - done
 
 - **Four made in Blender** as rigs: a spiked buggy, an armoured pickup with a gun on its bed, a war rig (a lorry with plates, 11 m), a sidecar motorcycle; wheels
   that turn and steer, springs, a driver and gunner seated, flames at the exhaust, a wreck of each.

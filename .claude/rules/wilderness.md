@@ -869,3 +869,8 @@ A continent of 150 x 150 km round Brokenspire (300 x 300 km until the list of 20
 ## The Mesozoic plants (the list of 2026-12-25, PR 3: `985 plants`, `blender_numpy/plants32.py`, `888 plants32`)
 
 - **`985 plants` runs before `985 biomes` on a level that has neither**: the biome's rows name its meshes. After it `944 nanite_wild`, `927 collide fix`, `869`.
+
+## Vehicles that fight (the list of 2026-12-25, PR 12: `RD/RDList32d.cpp`, `888 junkcars32`)
+
+- **A vehicle's numbers come from its model**: its turning circle from the wheelbase and the widest steering, its muzzle, its seats and its hit boxes, all measured by the kit's script and read from its json.
+- **`unreal.Box` takes the corners alone**: `is_valid` is no argument of its constructor in 5.9; build one with `import_text`.
