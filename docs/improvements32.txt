@@ -1,0 +1,15 @@
+(the user's list of 2026-12-25, list 32, as it was typed)
+
+create a new biome, the dinosaur steppes, full of flora and fauna from the prehistoric past, including giant dinosaurs and plants from the mesozoic era.  create new models in blender, rig them, texture them, and animate them.  these should replace some existing biomes in the continent so that their number is on par with the others.
+
+create a new biome, the post-apocalyptic biome, which is generally a desert region, with mutant monsters, survivors armed with rusting firearms and rusting weaponry, zombies, abandoned cars, junk vehicles that are crossing the desert that can be fought and destroyed.  create new models in blender, rig them, texture them, and animate them for this purpose.  this biome should replace some biomes so that their number is on par with the others.  use the invokeAI image server for the assets if necessary.
+
+there should be a new town type: a steampunk town with giant forges, clankers walking around, as big as the toher small villages and looking much like ashenreach.
+
+there should be another new town type: a holy/pure religious town, with buildings that have white marble and gold trimmed buildings and temples.
+
+there should be another new town, an arcane village, with ethereal creatures, runic buildings, arcane structures and spires.
+
+if anything can't be found in the current asset directories, create them in the invokeAI server and in blender.
+
+break up these changes into appropriate pieces, formulate a plan to implement it, write that plan to an MD file in the docs directory, review the plan, then create a PR for reasonably sized portions of the plan and execute each PR in an order that would be most efficient and makes sense.  If there are opportunities to do parallel actions.  once the PR is merged, build the shipping binary.  do not stop until the last PR is finished in the plan MD file.
