@@ -8724,3 +8724,16 @@ The Shipping packages before ([TODO's performance work](#the-todos-performance-w
 
 No place is slower by its two games' mean; the list's budget was 5 % a city. Two readings of one build differ by up to 10 % (Ashenreach's square at noon: 36.3 and 32.9), so the small gains are not claimed;
 Graymourne's 8 to 9 % stands over both of its earlier readings at every place. It comes with the new looks: with them switched off in the first cook of `builds\list31` (`perf_L31_new_off_a`) Graymourne reads like the old build (35.7, 39.3 and 42.2). Which part of them brings it (the thinner fog, the new fronts) was not measured.
+
+**Six wild places** (the lava, the volcanoes' plants and the rest of the wilds; asked because the package's repeated walk ran at 60 to 88 frames a second against 118 to 142 in list 30's, by another way and weather):
+
+| Place at noon | Before (two games) | After | Change | GPU ms, before | after |
+|---|---|---|---|---|---|
+| grasslands | 44.9 / 45.0 | 44.0 / 45.2 | -1 % | 21.22 / 21.18 | 21.62 / 21.07 |
+| marshes | 39.6 / 41.4 | 41.7 / 40.9 | +2 % | 24.19 / 23.19 | 23.05 / 23.54 |
+| volcanoes | 56.8 / 56.3 | 56.0 / 55.4 | -2 % | 16.46 / 16.59 | 16.71 / 16.93 |
+| boreal pine forest | 44.3 / 45.1 | 45.4 / 44.4 | +0 % | 21.42 / 21.15 | 20.96 / 21.30 |
+| burned plain | 41.5 / 44.0 | 44.1 / 43.0 | +2 % | 22.94 / 21.65 | 21.67 / 22.19 |
+| geothermal caldera | 40.8 / 42.4 | 42.3 / 41.4 | +1 % | 23.39 / 22.58 | 22.66 / 23.13 |
+
+All within 2 %. The volcanoes' two readings after are both under the two before, by 0.3 to 1.4 frames a second.
