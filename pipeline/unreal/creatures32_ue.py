@@ -45,6 +45,8 @@ def run(P, level, js, again=""):
     again = again == "again"; J = F.jread(js); out = []
     for e in J["kinds"]:          # (the imports first, the level let go: they are big)
         if e.get("record"): body(e, again)
+    fly = J.get("flyer")
+    if fly: dino(dict(fly, clips={}, radius=100.0), F.jread(fly["record"])["animals"][fly["model"]], again)
     F.obj_gc(); les, g = level("brokenspire"); snd = F.sounds(g, "foes32_sounds.json", "audio_foes32", {e["sound"] for e in J["kinds"]}); P(f"{len(snd)} sound sets"); have = {str(k).split(".")[1] for k in g.get_editor_property("sounds").keys() if str(k).startswith("Monster.")}; defs = []
     for e in J["kinds"]:
         if e.get("record"): mesh, seqs, R, mats = body(e, False); share = 1.0
@@ -56,6 +58,10 @@ def run(P, level, js, again=""):
             if not e.get("record"): d.set_editor_property("mesh_z", -float(e["half_height"]) - R["low"])
             if l and l != e["looks"][0]: d.set_editor_property("materials", [mats[l]] * len(mesh.get_editor_property("materials")))
             defs.append(d); out.append({"name": x["name"], "height_cm": round(R["height"], 1), "walk_cm_s": round(d.get_editor_property("walk_speed"), 1), "run_cm_s": round(d.get_editor_property("run_speed"), 1), "hits_s": [round(h, 3) for h in d.get_editor_property("hit_times")], "bones_shared": round(share, 3)})
+    if fly:          # (the steppes' flying reptiles: no monster, a body that circles: RDList32g.cpp)
+        mesh, seqs, _, _ = dino(dict(fly, clips={}, radius=100.0), F.jread(fly["record"])["animals"][fly["model"]], False)
+        for n, x in (("flyer_mesh32", mesh), ("flyer_glide32", seqs["Glide"]), ("flyer_flap32", seqs["Flap"])): g.set_editor_property(n, x)
+        g.set_editor_property("flyer_yaw32", float(fly.get("yaw", 0.0))); P("the flyer: " + fly["model"])
     P(f"{js}: monsters (replaced, new) {F.upsert(g, 'monsters', defs, 'name')}"); names = {str(d.get_editor_property("name")) for d in g.get_editor_property("monsters")}
     items = {str(i.get_editor_property("name")) for i in g.get_editor_property("items")}; hs = []; gone = set()
     for h in J["herds"]:

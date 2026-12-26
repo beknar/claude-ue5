@@ -5601,6 +5601,17 @@ public:
 	float Haze32 = 0.f, WasteLook32 = 0.f, NextWeed32 = 0.f;
 	bool bInWaste32 = false;
 	void TickWaste32(float Dt, const FVector& Her);
+	/** the steppes' flying reptiles, two or three circling over the highest ground near her by day (RDList32g.cpp; rd.Flyers32); their glide, and two beats of their wings now and then */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List32") TObjectPtr<class USkeletalMesh> FlyerMesh32;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List32") TObjectPtr<class UAnimSequenceBase> FlyerGlide32;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List32") TObjectPtr<class UAnimSequenceBase> FlyerFlap32;
+	struct FFlyer32 { TWeakObjectPtr<class USkeletalMeshComponent> Comp; FVector C = FVector::ZeroVector; float R = 6000.f, A = 0.f, Speed = 1100.f, Beat = 0.f; bool bFlap = false; };
+	TArray<FFlyer32> Flyers32; FIntPoint FlyerCell32 = FIntPoint(MAX_int32, 0); float FlyerLook32 = 0.f;
+	/** the flyer's turn in its component, so its beak goes first (the kits' meshes face -Y: 90) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List32") float FlyerYaw32 = 0.f;
+	void TickFlyers32(float Dt, const FVector& Her);
+	/** tests: "x y z over the ground cm flapping;..." of each */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List32") FString GetFlyers32Line() const;
 	static class UDecalComponent* MakeSceneryDecal32(AActor* Of, USceneComponent* On, class UMaterialInterface* Mat, const FVector& At, float Yaw, float LengthCm, float WidthCm);
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List32") FString GetWaste32Line() const;
 	void DropHerds32();

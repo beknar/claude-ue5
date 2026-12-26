@@ -6,11 +6,15 @@
 //     strength is eased (HeatHazeMaterial32; none on the generator, none drawn).
 //   - A decal laid by the scenery's layout (decal=<name>: footprints, tyre marks): MakeSceneryDecal32, called by RDWildRuin12.cpp.
 //   - rd.Waste32 0: neither tumbleweeds nor haze.
+//   - The steppes' flying reptiles: two or three circling over the highest ground of the 500 m cell nearest her, by day (rd.Flyers32).
 #include "RD/RDDungeonGenerator.h"
 #include "RD/RDWild.h"
 #include "Components/DecalComponent.h"
 #include "Components/PostProcessComponent.h"
+#include "Animation/AnimSequenceBase.h"
+#include "Components/SkeletalMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
+#include "Engine/SkeletalMesh.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
 #include "GameFramework/Pawn.h"
@@ -24,7 +28,9 @@ namespace
 {
 	TAutoConsoleVariable<int32> CVarRDWaste32(TEXT("rd.Waste32"), 1, TEXT("The wasteland's tumbleweeds and heat haze (1), or neither (0)"));
 	TAutoConsoleVariable<float> CVarRDHeatHaze32(TEXT("rd.HeatHaze32"), 1.f, TEXT("How strong the wasteland's heat haze is at its height (1; 0 none)"));
+	TAutoConsoleVariable<int32> CVarRDFlyers32(TEXT("rd.Flyers32"), 1, TEXT("The dinosaur steppes' flying reptiles over the high ground by day (1), or none (0)"));
 	constexpr int32 RDL32gMaxWeeds = 7;
+	constexpr double RDL32gFlyCell = 500.0;          // (metres: a group a cell, over the cell's highest ground)
 }
 
 UDecalComponent* ARDDungeonGenerator::MakeSceneryDecal32(AActor* Of, USceneComponent* On, UMaterialInterface* Mat, const FVector& At, float Yaw, float LengthCm, float WidthCm)
@@ -110,6 +116,70 @@ void ARDDungeonGenerator::TickWaste32(float Dt, const FVector& Her)
 		C->SetWorldTransform(FTransform(W.Spin, W.At + FVector(0, 0, R * 0.94f + W.Lift), FVector(W.Scale)));
 		W.Gone += V * Dt;
 	}
+}
+
+void ARDDungeonGenerator::TickFlyers32(float Dt, const FVector& Her)
+{
+	const bool bOn = CVarRDFlyers32.GetValueOnGameThread() != 0 && bWild && Wild.IsValid() && IsWildReady() && FlyerMesh32 && FlyerGlide32 && DayLight > 0.3f;
+	if ((FlyerLook32 -= Dt) <= 0.f)
+	{
+		FlyerLook32 = 1.f;
+		// (the nearest of the cells round her whose highest ground lies in the steppes, within 350 m)
+		const FVector2D H2(Her.X / 100.0, Her.Y / 100.0); FIntPoint Best(MAX_int32, 0); FVector2D BestAt = FVector2D::ZeroVector; double BestD = 350.0;
+		const FIntPoint C0(FMath::FloorToInt(H2.X / RDL32gFlyCell), FMath::FloorToInt(H2.Y / RDL32gFlyCell));
+		if (bOn && WildTownIdx < 0)
+			for (int32 Cx = C0.X - 1; Cx <= C0.X + 1; ++Cx)
+				for (int32 Cy = C0.Y - 1; Cy <= C0.Y + 1; ++Cy)
+				{
+					double Top = -1e9; FVector2D At = FVector2D::ZeroVector;
+					for (int32 K = 0; K < 9; ++K)
+					{
+						const FVector2D Q((Cx + 0.2 + 0.3 * (K % 3)) * RDL32gFlyCell, (Cy + 0.2 + 0.3 * (K / 3)) * RDL32gFlyCell); const double Hq = Wild->Height(Q.X, Q.Y);
+						if (Hq > Top) { Top = Hq; At = Q; }
+					}
+					const double Dq = FVector2D::Distance(At, H2);
+					if (Dq < BestD && Wild->BiomeName(Wild->BiomeAt(At.X, At.Y)) == TEXT("dinosaur steppes")) { BestD = Dq; Best = FIntPoint(Cx, Cy); BestAt = At; }
+				}
+		if (Best != FlyerCell32)
+		{
+			for (FFlyer32& F : Flyers32) if (F.Comp.IsValid()) F.Comp->DestroyComponent();
+			Flyers32.Reset(); FlyerCell32 = Best;
+			if (Best.X != MAX_int32)
+			{
+				FRandomStream Rf((int32)FRDWildWorld::Hash(Best.X, Best.Y, Wild->Seed ^ 0x32F1u));
+				for (int32 I = 0, N = Rf.RandRange(2, 3); I < N; ++I)
+				{
+					FFlyer32 F; F.R = Rf.FRandRange(4500.f, 9000.f); F.A = Rf.FRandRange(0.f, 2.f * PI); F.Speed = Rf.FRandRange(950.f, 1300.f); F.Beat = Rf.FRandRange(2.f, 9.f);
+					const FVector G(BestAt.X * 100.0 + Rf.FRandRange(-2000.f, 2000.f), BestAt.Y * 100.0 + Rf.FRandRange(-2000.f, 2000.f), 0.0);
+					F.C = FVector(G.X, G.Y, Wild->ToZ(Wild->Height(BestAt.X, BestAt.Y)) + Rf.FRandRange(3200.f, 5200.f));
+					USkeletalMeshComponent* K = NewObject<USkeletalMeshComponent>(this);
+					K->SetSkeletalMesh(FlyerMesh32); K->SetMobility(EComponentMobility::Movable); K->SetCollisionEnabled(ECollisionEnabled::NoCollision); K->SetupAttachment(GetRootComponent()); K->bVisibleInRayTracing = false;
+					K->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::OnlyTickPoseWhenRendered; K->ComponentTags.Add(TEXT("RDFlyer32")); K->RegisterComponent(); K->PlayAnimation(FlyerGlide32, true);
+					F.Comp = K; Flyers32.Add(F);
+				}
+			}
+		}
+	}
+	for (FFlyer32& F : Flyers32)
+	{
+		USkeletalMeshComponent* K = F.Comp.Get(); if (!K) continue;
+		F.A = FMath::Fmod(F.A + F.Speed * Dt / F.R, 2.f * PI);
+		const FVector P = F.C + FVector(FMath::Cos(F.A) * F.R, FMath::Sin(F.A) * F.R, FMath::Sin(F.A * 2.f + F.R) * 350.f);
+		// (the mesh faces +X in its component, as the monsters' do after their turn: 985 dinofoes; it leans into its turn)
+		K->SetWorldLocationAndRotation(P, FRotator(0.f, FMath::RadiansToDegrees(F.A) + 90.f, 0.f).Quaternion() * FRotator(0.f, 0.f, 16.f).Quaternion() * FRotator(0.f, FlyerYaw32, 0.f).Quaternion());
+		if ((F.Beat -= Dt) <= 0.f && FlyerFlap32)
+		{
+			F.bFlap = !F.bFlap; F.Beat = F.bFlap ? FMath::Max(0.4f, FlyerFlap32->GetPlayLength() * 2.f) : 5.f + 6.f * FMath::Frac(F.A * 3.7f);
+			K->PlayAnimation(F.bFlap ? FlyerFlap32 : FlyerGlide32, true);
+		}
+	}
+}
+
+FString ARDDungeonGenerator::GetFlyers32Line() const
+{
+	FString S;
+	for (const FFlyer32& F : Flyers32) if (F.Comp.IsValid()) { const FVector P = F.Comp->GetComponentLocation(); S += FString::Printf(TEXT("%s%.0f %.0f %.0f %.0f %d"), S.IsEmpty() ? TEXT("") : TEXT(";"), P.X, P.Y, P.Z, P.Z - WildGroundZ(P), F.bFlap ? 1 : 0); }
+	return S;
 }
 
 FString ARDDungeonGenerator::GetWaste32Line() const

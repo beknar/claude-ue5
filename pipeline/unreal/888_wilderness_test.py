@@ -23602,6 +23602,17 @@ def step_herds32():
         for l in drink[:40]:
             dx, dy = (float(v) for v in l[-1].split(":")); wet.append(not sample(dx, dy)["water"] and any(sample(dx + 5 * math.cos(k * math.pi / 8), dy + 5 * math.sin(k * math.pi / 8))["water"] for k in range(16)))
         res["groups_14km"] = n; res["drinking"] = len(drink); res["at_the_water"] = sum(wet); res["asked"] = len(wet)
+        # ---- the flying reptiles: over the high ground by day, none by night
+        F_ = lambda: [[float(v) for v in f.split()] for f in str(g.get_flyers32_line()).split(";") if f]; fl = None
+        for dx in range(0, 8):
+            ground_put(x + 260 * (dx % 4), y + 260 * (dx // 4)); yield from rwait(2.5)
+            if F_(): fl = [x + 260 * (dx % 4), y + 260 * (dx // 4)]; break
+        up = []; way = []; t0 = now(); b0 = F_()
+        while now() - t0 < 12.0: q = F_(); up += [f[3] for f in q]; yield from rwait(0.5)
+        b1 = F_(); q = b1[0] if b1 else None
+        if q: h_ = G["pawn"].get_actor_location(); G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=math.degrees(math.atan2(q[2] - h_.z, math.hypot(q[0] - h_.x, q[1] - h_.y))), yaw=math.degrees(math.atan2(q[1] - h_.y, q[0] - h_.x))))
+        res["flyers"] = {"at": fl, "n": len(b0), "over_ground_m": [round(min(up or [0]) / 100), round(max(up or [0]) / 100)], "flown_cm": round(math.hypot(b1[0][0] - b0[0][0], b1[0][1] - b0[0][1])) if b0 and b1 else 0, "picture": bool((yield from shot_wait13("flyers32", sec=8.0)))}
+        g.set_town_hour(0.5); yield from rwait(3.0); res["flyers"]["at_night"] = len(F_()); g.set_town_hour(11.0); ground_put(x, y); yield from rwait(1.0)
         # ---- she by a herd, then a blow
         g.clear_test_herds32(); g.lay_test_herd32("Dino_Duckbills", x + 30, y, 5, tier); yield from rwait(2.0); H = mons("Dino_Parasaurolophus"); res["herd"] = {"bodies": len(H)}; quiet(False)
         q = H[0].get_actor_location(); ground_put(q.x / 100 - 12, q.y / 100); c = cb(); c.set_health(c.get_max_health()); h0 = c.get_health(); yield from rwait(6.0); res["herd"].update(minded=sum(1 for m in H if m.is_aggro()), hurt=round(h0 - c.get_health(), 1)); a0 = [m.get_actor_location() for m in H]
@@ -23628,6 +23639,7 @@ def step_herds32():
     finally: rest32(hour0, start)
     h, k_ = res.get("herd", {}), res.get("hunt", {}); n = res.get("groups_14km", {})
     conds = {"no_error": "error" not in res, "every_group": len([k for k in n if k.startswith("Dino_")]) >= 11, "some_drink": res.get("drinking", 0) >= 3 and res.get("at_the_water") == res.get("asked"), "a_herd_minds_its_own": h.get("bodies", 0) >= 4 and h.get("minded") == 0 and h.get("hurt", 1) <= 0,
+             "flyers": res.get("flyers", {}).get("n", 0) >= 2 and res["flyers"]["over_ground_m"][0] >= 8 and res["flyers"]["flown_cm"] > 300 and res["flyers"].get("at_night") == 0,
              "it_answers_a_blow": h.get("after_blow", 0) >= 1 or h.get("fastest_cms", 0) > 200, "hunters_hunt": k_.get("prey_lost", 0) > 0}
     res["conds"] = conds; res["failed"] = [k for k, v in conds.items() if v is not True]; step_result("herds32", not res["failed"], **res)
 
