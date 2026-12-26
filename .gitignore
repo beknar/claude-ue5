@@ -186,5 +186,7 @@ claude_ue5/SourceArt/list31/audio_cough31/
 claude_ue5/SourceArt/list30/w5_30/
 claude_ue5/SourceArt/list30/rogue30/
 # the list of 2026-12-25, PRs 13 to 16: the villages' made kits and painted pictures (pipeline/blender_numpy/village32.py; their measures, villages32.json, are committed)
+
+# the list of 2026-12-25: its kits' FBX and its painted pictures (pipeline/blender_numpy/plants32.py, plants32_tex.py and the others of list 32)
 claude_ue5/SourceArt/list32/kits/
 claude_ue5/SourceArt/list32/tex/

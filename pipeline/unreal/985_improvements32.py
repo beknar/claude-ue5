@@ -8,6 +8,7 @@
   caves    on the cave level (PR 2): the caves' regions (treasure16.json) name the two; run it after 945 items or 945 level
   villages[=all|=<part>+<part>]  the forge, holy and arcane villages (PR 13, villages32.py): their kits' meshes (those missing, all, or those named), their pieces,
            houses, gates and words on brokenspire; run it again after 916, then 951 windows
+  plants   (PR 3) the steppes' Mesozoic plants, plants32_ue.py; then 944 nanite_wild, 927 collide fix
 Then 869. Nothing is deleted: a row already there is replaced in place."""
 import gc, importlib.util, json, os, sys
 import unreal
@@ -110,7 +111,12 @@ def villages(only=""):
 
 
 PARTS = [p for p in (sys.argv[1].split(",") if len(sys.argv) > 1 else []) if p]
-FUN = {"biomes": biomes, "caves": caves, "villages": villages}
+def plants(only=""):
+    import importlib
+    sys.path.insert(0, HERE); import plants32_ue; importlib.reload(plants32_ue); plants32_ue.run(P, level, biomes, only)
+
+
+FUN = {"biomes": biomes, "caves": caves, "villages": villages, "plants": plants}
 assert PARTS and all(p.split("=")[0] in FUN for p in PARTS), ("985 <part>:", list(FUN))
 for p in PARTS: FUN[p.split("=")[0]](*p.split("=")[1:])
 print("985 " + " | ".join(REPORT))
