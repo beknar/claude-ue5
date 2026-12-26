@@ -344,6 +344,8 @@ public:
 	void Alarm32(AActor* From);
 	/** its foe among the other sides (null: none nearer than BestD); for a peaceful kind only the one that struck it */
 	AActor* SideFoe32(float BestD) const;
+	/** its fight is with another monster of the wilds, or it runs: no fight of hers (fast travel, the encounters, the cough) */
+	bool IsBusyElsewhere32() const;
 	/** running from the one that struck its herd (true: the frame is taken) */
 	bool TickFlee32(float Dt);
 	/** a clip while it stands; its pose slowed with its distance */

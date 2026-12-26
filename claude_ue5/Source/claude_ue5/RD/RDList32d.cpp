@@ -96,7 +96,8 @@ void ARDJunkCar32::Tick(float Dt)
 	const float Step = FMath::Min(Dt, 0.3f); const int32 N = FMath::Clamp(FMath::CeilToInt(Step / 0.034f), 1, 9);
 	Think(Step);
 	for (int32 I = 0; I < N; ++I) Move(Step / N);
-	Ground(Step); Ram(Step); Gun(Step); Looks(Step);
+	Ground(Step); Ram(Step); if (Stun > 0.f) Burst = 0; else Gun(Step);
+	Looks(Step);
 }
 
 bool ARDJunkCar32::Sees(const AActor* A) const
@@ -211,7 +212,8 @@ void ARDJunkCar32::Move(float Dt)
 	FHitResult Hit; FCollisionQueryParams Q(SCENE_QUERY_STAT(RDCarMove), false, this);
 	FCollisionObjectQueryParams O; O.AddObjectTypesToQuery(ECC_WorldStatic); O.AddObjectTypesToQuery(ECC_WorldDynamic);
 	const FVector A(L.X, L.Y, L.Z + 25.f), B = A + D * (K.HalfLength + St);
-	if (GetWorld()->SweepSingleByObjectType(Hit, A, B, D.Rotation().Quaternion(), O, FCollisionShape::MakeBox(FVector(10.f, K.HalfWidth * 0.85f, 45.f)), Q) && Hit.ImpactNormal.Z < 0.65f)
+	if (GetWorld()->SweepSingleByObjectType(Hit, A, B, D.Rotation().Quaternion(), O, FCollisionShape::MakeBox(FVector(10.f, K.HalfWidth * 0.85f, 45.f)), Q) && Hit.ImpactNormal.Z < 0.65f
+		&& !(Hit.bStartPenetrating && FVector::DotProduct(D, Hit.ImpactNormal) > 0.1f))          // (already in something: the way out of it is open)
 	{
 		if (FMath::Abs(Speed) > 250.f) { ++Crashes; Section->Generator->PlaySoundAt(TEXT("Car.Crash"), Hit.ImpactPoint, FMath::Clamp(FMath::Abs(Speed) / K.TopSpeed, 0.3f, 1.f)); HitMachine32(Hit.ImpactPoint); }
 		// (off it: back the other way from where it stands; one that hit something behind it goes on)
@@ -259,7 +261,7 @@ void ARDJunkCar32::Ram(float Dt)
 	};
 	if (Pc && Pc->GetOwner() && !Pc->IsDead())
 		if (ACharacter* Her = Cast<ACharacter>(Pc->GetOwner()); Her && FVector::Dist2D(Her->GetActorLocation(), GetActorLocation()) < K.HalfLength + 200.f && Push(Her))
-			if (FMath::Abs(Speed) > 350.f && RamWait <= 0.f && FVector::DotProduct((Her->GetActorLocation() - GetActorLocation()).GetSafeNormal2D(), Fw) > 0.2f)
+			if (FMath::Abs(Speed) > 350.f && RamWait <= 0.f && Stun <= 0.f && FVector::DotProduct((Her->GetActorLocation() - GetActorLocation()).GetSafeNormal2D(), Fw) > 0.2f)
 			{
 				RamWait = 1.4f; ++Rams; bAggro = true;
 				Pc->ApplyDamage(Damage * K.RamShare * FMath::Clamp(FMath::Abs(Speed) / K.TopSpeed, 0.3f, 1.f) * BlowMul(), this);
@@ -267,12 +269,12 @@ void ARDJunkCar32::Ram(float Dt)
 				if (Pc->bLastBlowLanded29 && !Pc->IsDead()) G->Knock29(this, Pc);
 				State = 2; StateT = 0.f; Past = FVector2D(GetActorLocation() + Fw * FMath::Max(K.TurnRadius * 3.f, 2600.f));
 			}
-	if (RamWait <= 0.f && Speed > 350.f)
+	if (RamWait <= 0.f && Speed > 350.f && Stun <= 0.f)
 		for (ARDMonster* M : G->GetMonsters())
 		{
 			if (!M || M == this || M->IsDead() || FVector::DistSquared2D(M->GetActorLocation(), GetActorLocation()) > FMath::Square(K.HalfLength + 250.f)) continue;
 			if (!(M->IsAlly() || FightsSide32(M) || M->FightsSide32(this)) || M->bMachine32 || !Push(M)) continue;
-			RamWait = 0.7f; ++Rams; TGuardValue<bool> Ng(G->bNotHerKill14, true); M->ApplyDamageAt(Damage * K.RamShare * BlowMul(), this, nullptr); G->PlaySoundAt(TEXT("Car.Ram"), M->GetActorLocation()); break;
+			RamWait = 0.7f; ++Rams; TGuardValue<bool> Ng(G->bNotHerKill14, true); M->ApplyDamageAt(Damage * K.RamShare * BlowMul(), this, nullptr); M->Alarm32(this); G->PlaySoundAt(TEXT("Car.Ram"), M->GetActorLocation()); break;
 		}
 }
 
@@ -404,7 +406,7 @@ void ARDJunkCar32::Boom()
 		const FName Dn = K.CrewDefs[SR.RandRange(0, K.CrewDefs.Num() - 1)]; const FRDMonsterDef* Md = G->Monsters.FindByPredicate([&](const FRDMonsterDef& X) { return X.Name == Dn; });
 		if (!Md) continue;
 		FVector P = GetActorLocation() + FRotator(0, Yaw + (I & 1 ? 90.f : -90.f), 0).Vector() * (K.HalfWidth + 120.f + 40.f * I); P.Z = G->WildGroundZ(P);
-		if (ARDMonster* M = G->SpawnWildMonsterAt(*Md, P, Yaw, (int32)GetUniqueID() + I * 31, Tier, 1.f, FString())) M->bAggro = true;
+		if (ARDMonster* M = G->SpawnWildMonsterAt(*Md, P, Yaw, (int32)GetUniqueID() + I * 31, Tier, 1.f, FString())) { M->bAggro = true; G->WildRoamers.Add(M); }
 	}
 	UE_LOG(LogRDList32d, Log, TEXT("RDCAR32 %s blew up at (%.0f, %.0f) after %.0f m, %d rams, %d shots, %d crashes"), *MonsterName.ToString(), C.X, C.Y, Driven, Rams, Shots, Crashes);
 }

@@ -131,12 +131,14 @@ void ARDDungeonGenerator::TickFlyers32(float Dt, const FVector& Her)
 			for (int32 Cx = C0.X - 1; Cx <= C0.X + 1; ++Cx)
 				for (int32 Cy = C0.Y - 1; Cy <= C0.Y + 1; ++Cy)
 				{
-					double Top = -1e9; FVector2D At = FVector2D::ZeroVector;
-					for (int32 K = 0; K < 9; ++K)
+					// (its highest ground asked once: 81 heights a second in every land before)
+					FVector2D At = FVector2D::ZeroVector; if (FlyTops32.Num() > 2000) FlyTops32.Reset(); const FVector2D* Known = FlyTops32.Find(FIntPoint(Cx, Cy)); if (Known) At = *Known;
+					double Top = -1e9; for (int32 K = 0; K < 9 && !Known; ++K)
 					{
 						const FVector2D Q((Cx + 0.2 + 0.3 * (K % 3)) * RDL32gFlyCell, (Cy + 0.2 + 0.3 * (K / 3)) * RDL32gFlyCell); const double Hq = Wild->Height(Q.X, Q.Y);
 						if (Hq > Top) { Top = Hq; At = Q; }
 					}
+					if (!Known) FlyTops32.Add(FIntPoint(Cx, Cy), At);
 					const double Dq = FVector2D::Distance(At, H2);
 					if (Dq < BestD && Wild->BiomeName(Wild->BiomeAt(At.X, At.Y)) == TEXT("dinosaur steppes")) { BestD = Dq; Best = FIntPoint(Cx, Cy); BestAt = At; }
 				}

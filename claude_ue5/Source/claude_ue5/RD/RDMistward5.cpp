@@ -223,6 +223,12 @@ void ARDDungeonGenerator::TickMonsterShots(float Dt)
 					}
 			// (the list of 2026-11-16's eighth phase: a person of the wilds (no character: its capsule's axis); its capsule stopped
 			// the wall's trace, so the shot's end is on it)
+			// (the list of 2026-12-25, PR 6: the monsters of a side the shooter fights)
+			if (Ended.IsEmpty())
+			{
+				FRDHitTypeScope29 Ts(HitType29, S.Type29); FVector SideAt = B;
+				if (ShotHitsSide32(S.From.Get(), A, B, Pad, S.Damage, SideAt)) { ShotStats.FindOrAdd(TEXT("on_side"))++; Ended = TEXT("monster"); EndAt = SideAt; }
+			}
 			float PeT = 2.f; FVector PeAt = B;
 			if (Ended.IsEmpty() && bWildFolkHurt14)
 				if (ARDTownsfolk* T = WildFolkOnSegment14(A, B, Pad, PeT, PeAt))

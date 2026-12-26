@@ -16,7 +16,7 @@
 
 namespace
 {
-	TAutoConsoleVariable<int32> CVarRDGuns32(TEXT("rd.Guns32"), 1, TEXT("The survivors' guns: shots from the barrel's end, reloads and cover (1), or as every other kind's shot (0)"));
+	TAutoConsoleVariable<int32> CVarRDGuns32(TEXT("rd.Guns32"), 1, TEXT("The survivors' guns: shots from the barrel's end, reloads and cover (1), or as every other kind's shot (0): asked as one is laid"));
 	enum : int32 { RDL32fOpen = 0, RDL32fTo = 1, RDL32fBehind = 2, RDL32fPeek = 3 };
 	/** what stands still in the world between two points (pawns and moving things aside) */
 	bool RDL32fBlocked(const UWorld* W, const FVector& A, const FVector& B, const AActor* Self, const AActor* Other)

@@ -324,7 +324,7 @@ bool ARDDungeonGenerator::IsWildCombat() const
 	if (!Her) return false;
 	const float D2 = FMath::Square(CombatMusicDistance);
 	for (const ARDMonster* M : GetMonsters())
-		if (M && !M->IsDead() && !M->IsAlly() && M->IsAggro() && FVector::DistSquared(M->GetActorLocation(), Her->GetActorLocation()) < D2) return true;
+		if (M && !M->IsDead() && !M->IsAlly() && M->IsAggro() && !M->IsBusyElsewhere32() && FVector::DistSquared(M->GetActorLocation(), Her->GetActorLocation()) < D2) return true;
 	return false;
 }
 

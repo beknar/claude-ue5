@@ -5581,6 +5581,10 @@ public:
 	mutable TMap<FIntVector, FHerd32> HerdCache32;
 	TMap<int32, FLaidHerd32> Herds32;
 	TSet<int64> HerdDown32;
+	/** the flyers' highest points by cell (RDList32g.cpp) */
+	TMap<FIntPoint, FVector2D> FlyTops32;
+	/** a shot of From's on its way A to B against the monsters of a side it fights (true: one was struck, EndAt) */
+	bool ShotHitsSide32(class ARDMonster* From, const FVector& A, const FVector& B, float Pad, float Damage, FVector& EndAt);
 	float HerdLook32 = 0.f; int32 HerdTests32 = 0;
 	bool HerdOf32(FIntPoint Cell, FHerd32& Out) const;
 	FVector2D HerdPoint32(const FHerd32& H, double T) const;
