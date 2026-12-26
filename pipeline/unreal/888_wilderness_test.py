@@ -23840,10 +23840,16 @@ def step_village32():
                 dd = sorted((d for d in ds), key=lambda d: math.hypot(d["x"] - h["x"], d["y"] - h["y"]))[:1]
                 if not dd: ins.append("no door"); continue
                 d = dd[0]; w_ = (d["x"] - h["x"], d["y"] - h["y"]); n_ = math.hypot(*w_) or 1.0; o = V(d["x"] + w_[0] / n_ * 150, d["y"] + w_[1] / n_ * 150, 0); put(o, yaw=math.degrees(math.atan2(-w_[1], -w_[0])), z=max(h["z"], g.wild_ground_z(o)) + 110.0); yield from rwait(0.8)
-                if d["alpha"] < 0.5: yield from press("F")
-                yield from rwait(1.6)
-                yield from walk_to(V(h["x"], h["y"], 0), sec=5.0, near=70.0); q = G["pawn"].get_actor_location(); ins.append([bool(in_house(h, q)), round(q.z - 96 - h["z"])]); 
-                if h is hs[0]: yield from shot_wait13(f"v32_{kind}_inside", sec=10.0)
+                # (a resident opens and shuts it too: what F offers is read before it is pressed, up to three times)
+                says = []
+                for _ in range(3):
+                    q = G["pawn"].get_actor_location(); w9 = str(g.describe_nearest(q)); says.append(w9[:60])
+                    if "open the door" in w9: yield from press("F")
+                    yield from rwait(1.6); yield from walk_to(V(h["x"], h["y"], 0), sec=5.0, near=70.0); yield from rwait(1.5); q = G["pawn"].get_actor_location()
+                    if in_house(h, q): break
+                    put(o, yaw=math.degrees(math.atan2(-w_[1], -w_[0])), z=max(h["z"], g.wild_ground_z(o)) + 110.0); yield from rwait(1.0)
+                far = 2000000.0 if q.z > 1000000.0 else 0.0; ins.append([bool(in_house(h, q)), round(q.z - far - 96 - h["z"]), says])
+                if h is hs[0]: yield from village32_cam([q.x, q.y, q.z], math.degrees(math.atan2(-w_[1], -w_[0])), 1.5, 0.7, -8.0, f"v32_{kind}_inside")
             e["inside"] = ins; pl = palisade22_lines(v["x"], v["y"]); e["palisade"] = pl["pal"]; e["gates"] = [x_["design"] for x_ in pl["gates"]]; e["residents"] = [[t["title"], round(t["at"][2] - 92 - g.wild_ground_z(V(*t["at"])))] for t in L["resident"]]
             # ---- the priest
             if kind == "holy":
@@ -23855,7 +23861,7 @@ def step_village32():
             # ---- by night
             lit = lambda: sum(1 for ch in GS.get_all_actors_of_class(G["w"], unreal.RDWildChunk) for l_ in ch.get_components_by_tag(unreal.PointLightComponent, "RDVillage32Light") if l_.is_visible()); e["lit_day"] = lit(); g.set_town_hour(23.0); yield from rwait(3.0); e["lit_night"] = lit(); put(at + V(300, 700, 0), yaw=20.0, z=at.z + 110.0); yield from rwait(1.0); yield from village32_cam([at.x, at.y, at.z], 200.0, 14.0, 3.2, -2.0, f"v32_{kind}_night"); yield from village32_cam([at.x, at.y, at.z], 35.0, 85.0, 38.0, -22.0, f"v32_{kind}_night_over"); c.set_health(c.get_max_health())
             cd = {"houses": v["houses"] >= 8, "landmarks": len(e["landmarks"]) == 4, "middle": e["middle"], "lamps": e["lamps"] >= 6, "on_ground": e["off_ground_cm"] is not None and -120 < e["off_ground_cm"][0] and e["off_ground_cm"][1] < 60, "apart": e["nearest_two_m"] >= 7.0, "moves": e["movers"][0] == 0 or e["movers"][1] >= e["movers"][0] * 0.5, "reached": all(w[1] < w[0] - 300 for w in walked.values()), "rooms": e["rooms"] >= v["houses"] - 1, "inside": len(ins) == 3 and all(isinstance(i, list) and i[0] and abs(i[1]) < 25 for i in ins),
-                  "palisade": bool(e["palisade"]), "residents": len(e["residents"]) == 3 and all(abs(x_[1]) < 25 for x_ in e["residents"]), "lit_by_night": e["lit_day"] == 0 and e["lit_night"] >= 6}
+                  "palisade": bool(e["palisade"]), "residents": len(e["residents"]) == 3 and all(abs(x_[1]) < 25 for x_ in e["residents"]), "lit_by_night": e["lit_night"] - e["lit_day"] >= 10}
             if kind == "holy": h_ = e["priest"]; cd["heals"] = bool(h_.get("after")) and h_["after"][0] == h_["before"][1] and abs((h_["before"][2] - h_["after"][1]) - (h_["before"][3] + 1) // 2) <= 1 and "priest" in h_["says"]; cd["no_gold_no_heal"] = bool(h_.get("poor")) and h_["poor"][0] < h_["before"][1] * 0.6
             e["conds"] = cd; bad[kind] = [k for k, ok in cd.items() if ok is not True]
         # ---- the switch

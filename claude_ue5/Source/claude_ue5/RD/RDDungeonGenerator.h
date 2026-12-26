@@ -2521,6 +2521,10 @@ public:
 	TArray<FVillage32> Villages32;
 	struct FMover32 { TWeakObjectPtr<UStaticMeshComponent> Comp; FTransform Of; FRDVillageMove32 M; float Phase = 0.f; };
 	TArray<FMover32> Movers32;
+	/** the lamps of a village of a kind, lit from dusk to dawn (its houses' rooms: HouseLights15, out at the household's bed) */
+	TArray<TWeakObjectPtr<class UPointLightComponent>> Lamps32;
+	float LampLook32 = 0.f;
+	bool IsLampHour32() const { return TownHour >= 18.5f || TownHour < 6.5f; }
 	void TickVillages32(float Dt);
 	/** the walkers of the kind of village nearest to her (RDWalkers31.cpp's, on its square's ring and its paths) */
 	UPROPERTY(Transient) TObjectPtr<ARDWalkers31> VillageWalkers32;

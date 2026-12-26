@@ -88,7 +88,8 @@ UStaticMeshComponent* ARDDungeonGenerator::LayPiece32(ARDWildChunk* C, const FRD
 		L->ComponentTags.Add(TEXT("RDVillage32Light"));
 		L->RegisterComponent();
 		L->SetWorldLocation(T.TransformPosition(Lt.At));
-		if (Lt.bNight) { L->SetVisibility(IsHouseLightHour15()); HouseLights15.Add(L); }
+		if (Lt.bLamp) { L->SetVisibility(IsLampHour32()); L->ComponentTags.Add(TEXT("RDVillage32Lamp")); Lamps32.Add(L); }
+		else if (Lt.bNight) { L->SetVisibility(IsHouseLightHour15()); HouseLights15.Add(L); }
 	}
 	// (its doors: each leaf on its hinge, as the houses' are (RDWild10.cpp); the two of a pair each opens by itself)
 	for (const FRDWildHouseDoor& D : Pc.Doors)
@@ -330,7 +331,18 @@ FString ARDDungeonGenerator::HealByPriest32()
 // ================================================================================================ every frame
 void ARDDungeonGenerator::TickVillages32(float Dt)
 {
-	if (Villages32.Num() == 0 && Movers32.Num() == 0 && !VillageWalkers32) return;
+	if (Villages32.Num() == 0 && Movers32.Num() == 0 && Lamps32.Num() == 0 && !VillageWalkers32) return;
+	// (its lamps: from dusk to dawn, looked at every second)
+	if ((LampLook32 -= Dt) <= 0.f)
+	{
+		LampLook32 = 1.f; const bool bLit = IsLampHour32();
+		for (int32 I = Lamps32.Num() - 1; I >= 0; --I)
+		{
+			UPointLightComponent* L = Lamps32[I].Get();
+			if (!L) { Lamps32.RemoveAtSwap(I); continue; }
+			if (L->IsVisible() != bLit) L->SetVisibility(bLit);
+		}
+	}
 	const APlayerCameraManager* Cm = UGameplayStatics::GetPlayerCameraManager(this, 0);
 	const float Now = GetWorld()->GetTimeSeconds();
 	if (Cm)

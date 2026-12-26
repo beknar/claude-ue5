@@ -41,7 +41,7 @@ def water():
 
 def imported(names, only):
     """the kit's meshes: each its own collision by its triangles; imported again when named in only, or not there"""
-    wa = water(); out = {}; n = 0; EMI = {}
+    wa = water(); out = {}; n = 0; EMI = {}; LIT = {}
     for nm in names:
         p = f"{DT}/{nm}"; m = unreal.load_asset(p) if eal.does_asset_exist(p) else None
         if m is None or only and (only == "all" or any(k in nm for k in only.split("+"))):
@@ -52,7 +52,8 @@ def imported(names, only):
             AT.import_asset_tasks([tk]); m = unreal.load_asset(p); assert m, ("not imported", nm); n += 1
         for i, sm in enumerate(list(m.get_editor_property("static_materials"))):
             s = str(sm.get_editor_property("material_slot_name")).split(".")[0]
-            mi = wa if s == "T32_water" else EMI.setdefault(s, unreal.load_asset(f"{MAT31}/MI_{s}")); assert mi, (nm, "no material for the slot", s)
+            mi = wa if s == "T32_water" else EMI.setdefault((s, "_Forge_" in nm), unreal.load_asset(f"{MAT31}/MI_{s}")); assert mi, (nm, "no material for the slot", s)
+            if "_Forge_" in nm: mi = LIT.setdefault(s, None) or LIT.update({s: lighter(s, mi)}) or LIT[s]
             if m.get_material(i) != mi: m.set_material(i, mi)
         b = m.get_editor_property("body_setup"); b.set_editor_property("collision_trace_flag", unreal.CollisionTraceFlag.CTF_USE_COMPLEX_AS_SIMPLE)
         eal.save_loaded_asset(m, True); out[nm] = m
@@ -78,6 +79,20 @@ def doors(kind, ds, M):
     return out
 
 
+# what is lit from dusk to dawn (the rest: a house's room until its household's bed; a hearth, a crystal and a landmark's inside always)
+LAMPS = ("lamp", "top", "outside", "door", "lantern", "belfry", "ring", "tower", "dome")
+# Ashenreach's soot under a green land's sun read as black shapes (888 village32's pictures): the village's own instances, lighter
+LIGHTER = {"T31_brick_soot": 2.6, "T31_roof_iron": 2.4, "T31_iron_rivet": 2.0, "T31_cobble_soot": 2.0, "T31_copper_rivet": 1.6}
+
+
+def lighter(s, mi):
+    k = LIGHTER.get(s)
+    if not k: return mi
+    p = f"{DT}/MI_V32_{s}"; c = unreal.load_asset(p) if eal.does_asset_exist(p) else AT.create_asset(f"MI_V32_{s}", DT, unreal.MaterialInstanceConstant, unreal.MaterialInstanceConstantFactoryNew())
+    if c.get_editor_property("parent") != mi: MEL.set_material_instance_parent(c, mi)
+    t = MEL.get_material_instance_vector_parameter_value(mi, "Tint"); MEL.set_material_instance_vector_parameter_value(c, "Tint", unreal.LinearColor(t.r * k, t.g * k, t.b * k, 1.0)); MEL.update_material_instance(c); eal.save_loaded_asset(c, False); return c
+
+
 def run(P, level, only=""):
     J = {k: v for k, v in json.load(open(os.path.join(ART, "villages32.json"), encoding="utf-8")).items() if k.startswith("SM_V32_")}
     W = json.load(open(os.path.join(ART, "villages32_words.json"), encoding="utf-8")); M, n = imported(list(J), only); P(f"{len(M)} meshes, {n} imported")
@@ -97,7 +112,7 @@ def run(P, level, only=""):
         o.moves = [move(kind, name, q, M) for q in r.get("moving", [])]; o.smoke = [V(a) for a in r.get("smoke", [])]; L = []
         for q in r.get("lights", []):
             l = unreal.RDVillageLight32(); l.at = V(q["at"]); l.candelas = float(q["candelas"]); l.color = unreal.LinearColor(*[float(x) for x in q["color"]], 1.0); l.radius = float(q["radius"])
-            l.night = "House" in name or q.get("what") in ("lamp", "top"); L.append(l)
+            w = q.get("what"); l.lamp = w in LAMPS; l.night = "House" in name and not l.lamp; L.append(l)
         o.lights = L; rm = (r.get("rooms") or [None])[0]
         if rm: o.set_editor_property("min", unreal.Vector2D(*rm["min"])); o.set_editor_property("max", unreal.Vector2D(*rm["max"]))
         if name.startswith("House"):
