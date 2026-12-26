@@ -23184,7 +23184,7 @@ def step_bodies32():
             # (her walk: at a ball that stands still, so the beast's own turn is no part of it)
             b = aim(); stand(b[0] / 100 - 5, b[1] / 100, 0.0); yield from rwait(0.4); out.clear(); yield from walk_at(aim, 4.0)
             l = b32_line(m); d = {"radius": round(b[3], 1), "over_ground_cm": round(b[2] - g.wild_ground_z(V(b[0], b[1], 0))), "nearest": round(out[0], 1), "balls": l["balls"], "pushed": l["pushed"], "let_by": l["let_by"]}
-            b = aim(); stand((b[0] - b[3]) / 100 - 1.1, b[1] / 100, 0.0); yield from rwait(0.5); hp = m.get_health(); b = aim(); d["sword_from"] = round(math.hypot(b[0] - her().x, b[1] - her().y), 1)
+            m.set_actor_tick_enabled(False); b = aim(); stand((b[0] - b[3]) / 100 - 0.75, b[1] / 100, 0.0); yield from rwait(0.5); hp = m.get_health(); b = aim(); d["sword_from"] = round(math.hypot(b[0] - her().x, b[1] - her().y), 1)
             d["capsule_gap"] = round(b32_dist(her(), m.get_actor_location()) - m.capsule_component.get_scaled_capsule_radius(), 1)
             for _ in range(3): c.start_attack_with(0); yield from rwait(1.3)
             d["taken"] = round(hp - m.get_health(), 1); w0[sw] = d; drop(); yield from rwait(0.3)
@@ -23296,6 +23296,10 @@ def step_plants32():
             for (m, _, _), v in L.items():
                 if m.startswith("SM_P32_"): n[m[7:]] = n.get(m[7:], 0) + 1; seen[m[7:]] = seen.get(m[7:], 0) + 1
             d["within_400_m"] = n; near = [(m[7:], v) for (m, _, _), v in L.items() if m.startswith("SM_P32_") and math.hypot(v["x"] / 100.0 - pt[0], v["y"] / 100.0 - pt[1]) < 110.0]
+            o_ = {}
+            for (m, _, _), v in L.items():
+                if not m.startswith("SM_P32_") and math.hypot(v["x"] / 100.0 - pt[0], v["y"] / 100.0 - pt[1]) < 60.0: o_[m] = o_.get(m, 0) + 1
+            d["others_within_60_m"] = o_
             d["low_per_ha_60m"] = round(sum(1 for m, v in near if m in P32_LOW and math.hypot(v["x"] / 100.0 - pt[0], v["y"] / 100.0 - pt[1]) < 60.0) / (math.pi * 0.36), 1)
             if wh == "wet":
                 tr = [(v["x"] / 100.0, v["y"] / 100.0) for m, v in near if m in P32_TREES]; rnd = random.Random(32); ran = []
