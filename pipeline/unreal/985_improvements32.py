@@ -47,10 +47,10 @@ def merge(have, want):
     have = [str(b) for b in have]; return have + [b for b in want if b in NEW and b not in have]
 
 
-def rows(g, prop, table, what):
+def rows(g, prop, table, what, key="name"):
     a = list(g.get_editor_property(prop)); n = 0; seen = set()
     for i, r in enumerate(a):
-        nm = str(r.get_editor_property("name")); have = [str(b) for b in r.get_editor_property("biomes")]
+        nm = str(r.get_editor_property(key)); have = [str(b) for b in r.get_editor_property("biomes")]
         if nm in table:
             seen.add(nm); m = merge(have, table[nm])
             if m != have: r.set_editor_property("biomes", m); a[i] = r; n += 1
@@ -77,7 +77,7 @@ def biomes():
     rows(g, "wild_site_kinds", named(js("wilderness", "sites12.json")), "structures")
     S = js("wilderness", "scenery13.json"); rows(g, "wild_scenery_kinds", named(S), "scenery"); rows(g, "wild_far_sights", named(S["farsights"]), "far storms")
     rows(g, "tent_designs18", named(js("wilderness", "tents18.json")), "tents")
-    rows(g, "wild_foes29", named(js("list29", "wildfoes29.json")), "wild foes")
+    rows(g, "wild_foes29", named(js("list29", "wildfoes29.json")), "wild foes", "def")
     rows(g, "wild_decals28", named(js("wilderness", "layers28.json")), "decals")
     rows(g, "wild_swarms", SWARMS, "swarms")
     C = js("wilderness", "climate15.json"); g.set_editor_property("wild_heat_biomes15", merge(g.get_editor_property("wild_heat_biomes15"), C["heat"]["biomes"]))
