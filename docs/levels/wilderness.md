@@ -1744,3 +1744,11 @@ Its fifth PR (C++ `RD/RDList30c.cpp`), behind `rd.Houses30` (0: the houses as la
 - **Herds**: one struck wakes the others; each runs or fights.
 - **Far poses** (`rd.FarPose32`): past 35, 90 and 200 m the pose is made 20, 8 and 3 times a second, only while drawn.
 - **Measured** (`888 bodies32 -Light`, `test_p32d.json`), on the elephant and the troll: with a body she is kept 46 cm off its nearest ball where before she walked into it, and a dagger reaches it from 86 cm off its bone (220 cm short of its capsule). The Ankylosaurus struck her behind it with its tail 1.3 s after she came, turning 2.4 degrees. A run went 520 cm/s with 87 % of its clip a running one. Two sides fought four fights and paid no gold, none with the switch at 0. A herd struck at one ran from 2 to 14 m to 32 to 46 m. The pose's step went 0, 1 and 2 at 15, 60 and 120 m.
+
+## The dinosaur steppes' plants (the list of 2026-12-25, PR 3)
+
+`985 plants` (`pipeline/unreal/plants32_ue.py`), the kit by `blender_numpy/plants32.py`, its pictures by `plants32_tex.py`; `SourceArt/list32/plants32.json`.
+
+- **Eighteen Mesozoic plants** made in Blender: cycads, tree ferns, monkey puzzles young and old, ginkgos, a small conifer (Cheirolepis), giant and small horsetails, Williamsonia, a seed fern, four sizes of fern, club moss, a fallen trunk and a petrified stump. Grass is left out: there was little of it then.
+- **Laid by the wilds' own rules** (density by noise, slope, hollows, water; the trees apart from each other), swaying in the wilds' wind, their colour eased into the ground.
+- **Measured** (`888 plants32 -Light`, `test_p32d.json`): all eighteen are in the table and seventeen were seen round two spots 400 m across; no grass grows there; a trunk stops her; no plant's foot stands in the air; near water the low plants are 1.9 times as thick as away from it. The giant horsetail was not met: at 6 a hectare within 7 m of a shore it was too rare, and its density is raised with the list's last fixes.
