@@ -181,6 +181,8 @@ struct FRDVillageLight32
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Village32") FLinearColor Color = FLinearColor(1.f, 0.74f, 0.46f);
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Village32") float Radius = 900.f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Village32") bool bNight = true;
+	/** a lamp: lit from dusk to dawn (bNight: a room's, out at the household's bed) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Village32") bool bLamp = false;
 };
 /** a piece of a forge, holy or arcane village, "<Kind>.<Name>" (985 villages, SourceArt/list32/villages32.json) */
 USTRUCT(BlueprintType)
