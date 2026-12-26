@@ -1,6 +1,6 @@
 # The list of 2026-12-25: plan (`docs/improvements32.txt`)
 
-Two new biomes and three new kinds of village, in fifteen PRs:
+Two new biomes and three new kinds of village, in eighteen PRs:
 
 - **The dinosaur steppes:** Mesozoic plants and animals, giants among them, every model made, rigged, textured and animated in Blender.
 - **The wasteland** (post-apocalyptic, a desert): mutants, zombies, survivors with rusty firearms and weapons, abandoned cars, and junk
@@ -49,19 +49,25 @@ This file is the resume point: each PR's section says its state.
 The one change of the world and the save, so nothing later moves a place.
 
 - **Two templates appended** to `biomes.json` after the jungles: `dinosaur steppes` (shape `steppe`, long swells, shallow streams, warm haze) and
-  `wasteland` (shape `dunes` at a low height with flats between: sand 0.6 to 0.8, tan and rust ground, dry river beds).
-- **Their cells:** the wasteland from the dry temperate plains (T 0.50 to 0.72, M up to about 0.34) and the steppes from the hot plains (T over 0.72,
-  M 0.38 to 0.55), never in Brokenspire's 3 x 3, thresholds set by the probe so each has **8 to 12 cells** and plains keep 8 or more. No biome that
-  had cells before loses its last; towns' cells unchanged.
-- **Village kinds:** `FRDWildPlace::Style32` (0 plain, 1 forge, 2 holy, 3 arcane) by a hash of the village's id with a salt of its own, 12 % each and 35 %
-  within 25 km of the city it takes after; the nearest four villages to Brokenspire hold one of each kind. Kind stays "village"; no village moves.
-- **Every table keyed by biome** gets a row for both (at first shared with savannahs and mesas, their own in PRs 6, 7 and 14): climate, poi, events,
-  meadows' leaves, landmarks, rewards, ruins, lairs, sites, scenery, tents, layers, wind, cave regions, potions' terrain, wild foes, fauna and swarms;
-  `RDSky.cpp`'s dust land for the wasteland; `RDList28c`'s animal trails for the steppes; `RDWildProbe`; the tests' lists.
-- **The save:** version 11 to 14 for the four combinations; an older save loads at Brokenspire, as lists 14, 28 and 29 did, said on the screen.
+  `wasteland` (sand 0.6 to 0.8, low dunes and hard flats, tan and rust ground, dry river beds).
+- **Their cells are taken after the fallback loop** (which gives every missing biome a cell), so the climate chain and the fallback run as before:
+  the wasteland from dry cells (plains, dry hills, savannahs, cold steppes), the steppes from hot open ones (plains, hills, grasslands, savannahs), grown from
+  the best cell outward so that each is one or two connected regions of **8 to 12 cells**. Never a town's cell or the second cell of a town's own region,
+  Brokenspire's 3 x 3, a coast, or a cell whose biome would keep fewer than 4 (or its last one).
+- **Village kinds:** `FRDWildPlace::Style32` (0 plain, 1 forge, 2 holy, 3 arcane) by a hash of the village's id with a salt of its own, 12 % each, more within
+  25 km of the city it takes after; the nearest three villages to Brokenspire that can hold one are one of each kind, chosen once as the world is made.
+  Known before `VillageSlots`: a styled village keeps **one or two landmark pads** (about 26 x 26 m) of its slots for its forges, temple or spire and still
+  8 houses or more. Kind stays "village". No village moves by its style.
+- **What moves:** changed cells change the blended height, and with it rivers, lakes, roads' beds and villages near them. The probe lists what moved by
+  its distance from the changed cells, and Brokenspire's surroundings (10 km) unchanged.
+- **Every rule by a biome's name** gets the two: `MakeLakes`, the places' weights, the sky's dust land, the animal trails, the probe; and every table: climate,
+  poi, events, meadows' leaves, landmarks, rewards, ruins, lairs, sites, scenery, tents, layers, wind, cave regions, potions' terrain, wild foes, fauna
+  and swarms (at first shared with savannahs and mesas, their own in PR 17).
+- **Switch:** `rd.Biomes32`, read as the world is made and kept with it (as `WildMarsh29Made29`): 0 the world before, its version too. **The save:** version 11
+  to 14 for the four combinations of the older switches with it on; an older save loads at Brokenspire, said on the screen.
 - **Console:** `rd.GoToBiome dinosaur`, `rd.GoToBiome wasteland`; new `rd.GoToVillage [forge|holy|arcane]`.
-- **Tests:** `RDWildProbe -Biomes32` (cells of every biome before and after); `888 world32` (both biomes entered, their ground's hue and height read,
-  the version, an old save); `888 gotobiome,travel,save14` again.
+- **Tests:** `RDWildProbe -Biomes32` and `-NoWorld32` (cells of every biome, places and roads moved); `888 world32` (both entered; their ground's hue and
+  grain read in the rendered picture, not from the data; the version; an old save); `888 gotobiome,travel,save14` again.
 
 ## PR 3: Mesozoic plants (`plants32.py`, `985 plants`)
 
@@ -83,82 +89,107 @@ mesh: planted feet's slide, the stride's speed, the lowest point, no limb throug
 **Tyrannosaurus** (12 m), **Allosaurus** (8.5 m), **Velociraptor** (feathered, 2 m), **Dilophosaurus** (6 m), **Spinosaurus** (14 m, by water), **Pteranodon** (6 m across,
 Glide and Flap), **Compsognathus** (1 m, in swarms). Clips: Idle, Walk, Run, Attack1 to 3 (bite, tail, claw), Roar, Hit, Death.
 
-## PR 6: life on the steppes (C++ `RDList32b.cpp`, `985 steppes`)
+## PR 6: what a monster can do (C++ `RDList32b.cpp`, `RDMonster.cpp`; no stage)
 
-- **Kinds** on brokenspire's monster table (wild band only), typed, with resistances, health and blows by tier; loot (hide, horn, claw, tooth, meat, egg).
-- **Herds** of 3 to 12 plant eaters that graze, walk together and keep their young within; peaceful until one is struck, then the horned and armoured
-  defend and the others run. Kept dead, as the giants are.
-- **Big bodies:** a long body is hit and blocks along its length (spheres on its spine's bones, `BodyBones32`), so she cannot walk through a tail or a neck.
-- **Hunters:** raptors in packs (list 29's pack), the tyrannosaur alone, its steps shaking her view, its roar heard far; hunters take the herds' weak ones.
-- **Places:** nests with eggs, tar pits (they slow and burn no one), a boneyard, a watering place, footprints. Pteranodons over the cliffs.
-- **Tests:** `888 dinos32` (each kind laid, its size, feet and blow measured), `herds32` (peaceful, defending, fleeing, kept dead), `bodies32` (pushed at a tail and
-  a neck, struck there), `steppes32` (places, frame rate).
+What the dinosaurs, zombies and vehicles need and `ARDMonster` lacks. The other kinds are unchanged: each is a field that is off by default.
 
-## PR 7: the wasteland's look (`985 waste`, `wasteart32.py`)
+- **Run:** a Run clip and a run speed of the kind's own (chase was capped at 290 cm/s times its scale), the walk below it.
+- **A blow's arc:** each attack its own arc and side (a tail strikes behind and beside); before, a blow landed only in front.
+- **Big bodies** (`rd.BodyBones32`): spheres on the spine's bones, found by her weapon, her spells and shots (`RDCombat.cpp`, `RDSecondary.cpp`), so a tail or a
+  neck can be struck; she is pushed softly out of them, never shoved through a rock or trapped.
+- **Sides:** kinds that fight each other (hunters and herds, zombies and survivors), within a cap on such fights.
+- **Alarm by herd:** one struck wakes its herd; a leash of the kind's own (60 m before).
+- **Far mode:** past a distance a body's pose ticks slower and at last stands, as the towns' crowds.
+- **Test:** `888 bodies32`: her real walk pushed at a tail and a neck, her real weapon striking them; a tail blow landing behind; a pin against a rock.
+
+## PR 7: herds and hunters (C++ `RDList32c.cpp`, `985 dinofoes`; `rd.Herds32`)
+
+- **Kinds** on brokenspire's monster table, written by `985` with their own sizes (980's clamps are for men), typed, with resistances, health and blows by tier;
+  loot (hide, horn, claw, tooth, meat, egg) on every map of the game.
+- **Herds** of 3 to 12 plant eaters that graze and walk together, their young within; peaceful until one is struck, then the horned and armoured defend and the
+  others run. Their own cap on bodies near her (24) and by the frame's time. Kept dead, as the giants are.
+- **Hunters:** raptors in packs, the tyrannosaur alone, its steps shaking her view, its roar heard far; they take the herds' weak ones. Pteranodons over the cliffs.
+- **Tests:** `888 dinos32` (each kind laid: its size, feet and blow measured), `herds32` (peaceful, defending, fleeing, kept dead; the frame's time by herd).
+
+## PR 8: the steppes' places (`985 steppes`)
+
+Nests with eggs and a parent near, tar pits that hold and slow, a boneyard of giant skeletons, watering places where the herds drink, footprints, fern hollows, petrified logs.
+**Test:** `888 steppes32`; the biome's look beside pictures of the savannahs.
+
+## PR 9: the wasteland's look (`985 waste`, `wasteart32.py`)
 
 Packs copied from the library as `980 packs` does. Cracked earth and dust decals (InvokeAI), dead trees, tumbleweed that rolls, dry scrub, broken roads with
 faded lines, leaning poles, **abandoned cars** in ones and queues, junk heaps, tyres, signs, ruined houses with an inside, a petrol station, a bunker's
 door, a crashed aircraft, a survivors' fort of scrap. Cars and wrecks can be searched. Dust storms and heat haze. **Test:** `888 waste32`.
 
-## PR 8: the wasteland's foes (`mutants32.py`, `rustarms32.py`, `985 wastefoes`)
+## PR 10: mutants and zombies (`mutants32.py`, `985 wastefoes`; `rd.WasteFoes32`)
 
-- **New in Blender:** three mutants (a hulking brute, a many-armed crawler, a spitting bloater) and a wasteland dog, with all their clips; **rusty arms**: a pipe
-  rifle, a sawn-off shotgun, a bolt pistol, a scoped rifle, and a rebar club, a saw-blade axe, a machete, a pipe wrench, a stop-sign shield.
-- **From packs:** zombies (shambling, a few that run, thicker by night) and survivors (bodies of `NPC_Distopia`, `Prisoners`) in the new arms. Zombies and
-  mutants also fight survivors.
-- **Firearms:** shot from the barrel's end, each gun its own sound, spread and reload; they keep their distance and take cover behind wrecks, no blinking.
-- **Hers to find:** the rusty melee weapons as items for the heroes who can use their kinds. No firearm for her: it is not asked for.
-- **Test:** `888 wastefoes32`.
+**New in Blender:** three mutants (a hulking brute, a many-armed crawler, a spitting bloater) and a wasteland dog, with all their clips. **From packs:** zombies (shambling,
+a few that run, thicker by night). They fight the survivors too. **Test:** `888 wastefoes32`.
 
-## PR 9: junk vehicles (`junkcars32.py`, C++ `RDList32c.cpp`, `985 junkcars`)
+## PR 11: survivors in arms (`rustarms32.py`, `985 survivors`)
+
+- **Rusty arms in Blender:** a pipe rifle, a sawn-off shotgun, a bolt pistol, a scoped rifle, and a rebar club, a saw-blade axe, a machete, a pipe wrench, a stop-sign shield.
+- **Survivors** (bodies of `NPC_Distopia`, `Prisoners`): some hostile in bands, some who trade by a fire. Shot from the barrel's end, each gun its own sound, spread and
+  reload; they keep their distance and take cover behind wrecks; no blinking.
+- **Hers to find:** the rusty melee weapons, for the heroes who use their kinds. No firearm for her: it is not asked for.
+- **Test:** `888 survivors32`.
+
+## PR 12: junk vehicles (`junkcars32.py`, C++ `RDList32d.cpp`, `985 junkcars`; `rd.JunkCars32`)
 
 - **Four made in Blender** as rigs: a spiked buggy, an armoured pickup with a gun on its bed, a war rig (a lorry with plates, 11 m), a sidecar motorcycle; wheels
   that turn and steer, springs, a driver and gunner seated, flames at the exhaust, a wreck of each.
-- **`ARDMonster` as a machine** (`bMachine32`): no blood or flinch, sparks and smoke as it is hurt; it cannot turn on the spot (a turning circle), tilts to the
-  ground, has a box for a body, crosses the desert on a long line in ones and convoys, and comes for her when it sees her: it rams, its gunner shoots, it
-  drives past and turns. Weak to lightning and blunt, resists pierce.
+- **`ARDMonster` as a machine:** no blood or flinch, sparks and smoke as it is hurt; it cannot turn on the spot (a turning circle), tilts to the ground, has boxes for a
+  body, crosses the desert on a long line in ones and convoys, and comes for her when it sees her: it rams, its gunner shoots, it drives past and turns. Weak to
+  lightning and blunt, resists pierce.
 - **Destroyed:** it burns, blows up (hurting what is near), and leaves a wreck to loot; its crew may climb out and fight. Kept dead.
-- **Test:** `888 junkcars32`: driven distance, wheel turn against way, the turning circle, a ram, a shot, its end, the wreck's loot.
+- **Test:** `888 junkcars32`: driven distance, wheels' turn against the way, the turning circle, a slope, a rock and a village wall in its way, a ram, a shot, its end, the loot.
 
-## PR 10: the steampunk village (`village32.py forge`, C++ `RDList32d.cpp`, `985 villages`)
+## PR 13: the village kinds' hooks and walkers in the wilds (C++ `RDList32e.cpp`, `RDList32f.cpp`, `985 villages`; `rd.Village32`, `rd.Walkers32`)
 
-First the kinds' hooks for all three: the houses' meshes, the square's middle, yard things, lamps' colour, palisade, militia, folk, names, map symbol, by
-`Style32`. Five open houses in brick, black iron and copper, registered as `916`'s are; **two giant forges** in the village (list 31's `GiantS` and its like, on
-pads kept free), stacks with smoke, a water tower, pipes over the lanes, tall lamps, an iron wall. **Clankers** walk its square and ways.
-**Tests:** `888 village32=forge`; the older village steps with it (`houses10,villages15,villagework22,palisade22,closed17w`).
+- **By `Style32`:** the houses' meshes, the landmark pads, the square's middle, yard things, lamps' colour, palisade, militia, folk, names, map symbol. The landmarks, pipes and
+  lamps are laid over frames, not in the one call that lays the houses. `rd.Village32 0` hides the looks; the pads stay (they are the world's).
+- **Walkers:** `ARDWalkers31`'s kinds on a village's own loop, clear of houses, folk, work places and the wall, asleep past 90 m. The city code leans on the square and the town's
+  streets, so this is a port.
+- **Test:** `888 village32=0` (a plain village unchanged), `walkers32`; the worst frame on arriving.
 
-## PR 11: the holy village (`village32.py holy`)
+## PR 14: the steampunk village (`village32.py forge`)
+
+Five open houses in brick, black iron and copper, registered as `916`'s are; **two giant forges** in the village (list 31's `GiantS` and its like, on
+the landmark pads), stacks with smoke, a water tower, pipes over the lanes, tall lamps, an iron wall. **Clankers** walk its square and ways.
+**Tests:** `888 village32=forge`; its pictures beside Ashenreach's; the older village steps with it (`houses10,villages15,villagework22,palisade22,closed17w`).
+
+## PR 15: the holy village (`village32.py holy`)
 
 Five open houses of white marble with gold trim, a **temple** with an inside (dome, altar, pews, a priest who heals as the towns' temples do), a bell tower, a rotunda,
-banners, a pale paved square, a white wall, pilgrims and guards in white. **Test:** `888 village32=holy`.
+banners, a pale paved square, a white wall, pilgrims and guards in white. **Test:** `888 village32=holy`. The towns' services refuse outside a town, so
+the priest needs a service of the wilds' own; the test measures her health before and after, not the panel.
 
-## PR 12: the arcane village (`village32.py arcane`)
+## PR 16: the arcane village (`village32.py arcane`)
 
 Five open houses of dark stone with glowing runes, **spires**, a rune circle, floating crystals, an orrery, an obelisk, violet and cyan lamps, a warded wall, mages for folk.
 **Creatures of light** walk and drift there. **Test:** `888 village32=arcane`.
 
-## PR 13: walkers in the wilds (C++ `RDList32e.cpp`)
-
-`ARDWalkers31`'s kinds on a village's own loop (the square's edge and between the rings of houses), clear of houses, folk, work places and the wall, asleep past 90 m. Written
-beside PR 10, tested with 10 and 12. **Test:** `888 walkers32`.
-
-## PR 14: the regions' own things (`985 regions`)
+## PR 17: the regions' own things (`985 regions`)
 
 What PR 2 shared is made the biomes' own: herbs, potions' terrain, contracts' beasts, landmarks, camps, ruins and caves' finds of the steppes and the wasteland, music and
 ambient sounds from the library, road travellers and encounters (a hunter with a cart of bones; a scavengers' convoy), the maps' symbols for the village kinds, the game
 guide. **Test:** `888 regions32`.
 
-## PR 15: the package
+## PR 18: the package
 
 `869`, the full cook, `package_mistward.ps1 -Test` into `builds\list32` with the runs `steppes`, `wasteland`, `village_forge`, `village_holy`, `village_arcane`; the frame rates of the new biomes
-and villages, and of the old places against `builds\list31`; `docs/improvements32_report.md`.
+and villages at 4K, and of the old places against `builds\list31`; `docs/improvements32_report.md`. The Shipping build is made once, here, after the last merge.
 
 ## The order
 
 1. PR 1, then PR 2 alone (the world and the save).
-2. **Side by side in worktrees:** the plants (3), the dinosaurs (4, 5), the wasteland's models (7, 8, 9), the villages' kits (10, 11, 12): Blender only.
-3. C++ beside them: RDList32b (6), 32c (9), 32d and 32e (10, 13), each its own file, their declarations in the headers kept to a block each.
-4. Tested and merged 3, 4, 5, 6, 7, 8, 9, 10 with 13, 11, 12, 14, 15. A stage that rewrites `wild_biomes` or the monsters runs once a round for all of them.
+2. **Side by side in worktrees:** the plants (3), the dinosaurs (4, 5), the wasteland's models (9 to 12), the villages' kits (14 to 16): Blender only.
+3. C++ beside them, one writer at a time in `RDMonster.cpp/.h` and `RDDungeonGenerator.h`: 6, then 7, 12; 13 in its own files.
+4. Merged in the order 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18; one that is ready early goes first where nothing before it is needed.
+5. **A Development package after 8 and after 14** for the frame rate at 4K: the tests' window is 1280 x 720 and says nothing about it.
+6. **The stages again after `887 data`** (it writes the biomes anew): `920 meadows`, `926 scenery`, `978 burned`, `977 layers,farms,farmyard,meadows,forests,savannah,jungle`, `985 plants`, `977 wind,blend`,
+   `981 sway`, `983 plants`, `944 nanite_wild`, `927 collide fix`, `869`. After `951 giants` or `980 monsters` (they write the giants and the wild foes anew): `985 dinofoes,wastefoes`.
 
 ## Rules the work keeps to
 
@@ -167,3 +198,9 @@ and villages, and of the old places against `builds\list31`; `docs/improvements3
 - A village measured 26 to 30 frames a second before: each kind's village is at 0.9 of a plain one's or better, measured at the same place with `rd.Village32` 0 and 1.
 - Clips are judged by measures and by strips of pictures; none is watched in motion, and the report says so.
 - Images must hold no maker's mark and no real brand (cars, signs): every one is looked at.
+
+## The review of this plan (2026-12-25)
+
+Read by an agent against the code; taken: the landmarks' ground moved into PR 2, the cells taken after the fallback, more sources than the plains, what moves in the world said and
+measured, a PR for what `ARDMonster` lacks, 985's own sizes for big beasts, the priest's own service, the rerun order, the caps and slices, 4K measured on the way, PRs 6 and 8 split,
+the villages' hooks before their kits, tests that read the picture and use her real walk and weapon, a switch for each.
