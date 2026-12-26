@@ -81,11 +81,11 @@ bool ARDDungeonGenerator::FitWildHouse(ARDWildChunk* C, UStaticMeshComponent* Sm
 		// (the house on the room's highest ground: the floor over every bit of it, no grass or earth through the boards)
 		// (10 cm over it (the list of 2026-11-20): on a village's terrace the ground under a room is level, and a floor 2 cm over it showed
 		// the ground's grass through its boards; the plinth closes the gap, a step any foot takes)
-		FVector Loc = Mid0; Loc.Z = Gmax + 10.f;
+		FVector Loc = Mid0; Loc.Z = Gmax + (H->FloorZ > 0.f ? 1.f : 10.f);          // (the list of 2026-12-25: a house with a floor of its own, over its ground)
 		Sm->SetWorldLocation(Loc);
 		T = Sm->GetComponentTransform();
 	}
-	const float Base = T.GetLocation().Z;
+	const float Base = T.GetLocation().Z + H->FloorZ * Sc;
 	const FVector O = FVector(T.GetLocation().X, T.GetLocation().Y, Base);
 	ARDWildChunk::FHouse Rec; Rec.C = O; Rec.H = RoomH; Rec.Yaw = Yaw; Rec.FloorZ = Base + 1.f; Rec.Of = Sm->GetStaticMesh()->GetName();
 	Rec.RoomC15 = RDW10At(O, Yaw, RoomC.X, RoomC.Y, 1.f);
@@ -158,7 +158,7 @@ bool ARDDungeonGenerator::FitWildHouse(ARDWildChunk* C, UStaticMeshComponent* Sm
 		// (a step or two before a door where the ground outside lies lower than the sill)
 		const FVector Fr = T.TransformPosition(D.Pivot + Lead + Outw * (60.f / Sc));
 		const float Drop = Base - WildGroundZ(Fr);
-		if (Drop > 30.f)
+		if (Drop > (H->FloorZ > 0.f ? H->FloorZ * Sc + 20.f : 30.f))          // (the list of 2026-12-25: past its own step)
 		{
 			// (the list of 2026-11-20 (item 29, "stairs that do not reach all the way to the ground"): at most six steps of the drop at one
 			// point 60 cm out, the flight ended in the air wherever the ground fell further or the drop was over 1.7 m. Now 26 cm a step
@@ -190,7 +190,7 @@ bool ARDDungeonGenerator::FitWildHouse(ARDWildChunk* C, UStaticMeshComponent* Sm
 			FVector((Be.X - 20.f) / 100.f, (Be.Y - 20.f) / 100.f, (Base - Z0) / 100.f)), true, WildPlinthMaterial);
 	}
 	// ---- its floor: the dungeon's wooden floor tiles over the room, stretched to fit it
-	if (const FRDPiece* Fp = Piece(TEXT("Floor_Wood")))
+	if (const FRDPiece* Fp = H->FloorZ > 0.f ? nullptr : Piece(TEXT("Floor_Wood")))
 	{
 		UInstancedStaticMeshComponent* Fl = NewObject<UInstancedStaticMeshComponent>(C);
 		Fl->SetStaticMesh(Fp->Mesh);
@@ -608,6 +608,7 @@ void ARDTownsfolk::SetLantern(bool bOn)
 void ARDDungeonGenerator::TickWild10(float Dt, const FVector& Her)
 {
 	TickWildDoors(Dt);
+	TickVillages32(Dt);          // (the list of 2026-12-25, PR 13: the forge, holy and arcane villages, RDList32e.cpp)
 	TickPalisade22(Dt);          // (the list of 2026-12-03: the villages' militia's arms for the hour, RDList22f.cpp)
 	TickWildBld17(Dt, Her);          // (the list of 2026-11-26's eighth phase)
 	TickWildPick14();          // (the list of 2026-11-16's ninth phase: a lock being picked)

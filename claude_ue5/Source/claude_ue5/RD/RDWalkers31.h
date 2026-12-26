@@ -113,6 +113,12 @@ public:
 	TArray<FString> Lines() const;
 	FString StateLine() const;
 
+	/** the list of 2026-12-25, PR 13: the walkers of a village of the wilds (its kind's city's plan; its lanes given, no town's section) */
+	void InitVillage32(ARDDungeonGenerator* InGen, int32 InVillage, int32 InPlan, const TArray<TArray<FVector>>& InLanes, uint32 InSeed);
+	int32 Village32 = -1, Plan32 = 0; TArray<TArray<FVector>> Lanes32;
+	bool Ready32() const { return Gen.IsValid() && (Village32 >= 0 || Section.IsValid()); }
+	float GroundAt(const FVector2D& P) const;
+
 	TWeakObjectPtr<ARDDungeonGenerator> Gen;
 	TWeakObjectPtr<ARDSection> Section;
 	UPROPERTY() TArray<FRDWalker31> Walkers;
