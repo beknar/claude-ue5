@@ -63,9 +63,8 @@ def run(P, level, js, again=""):
         for n, x in (("flyer_mesh32", mesh), ("flyer_glide32", seqs["Glide"]), ("flyer_flap32", seqs["Flap"])): g.set_editor_property(n, x)
         g.set_editor_property("flyer_yaw32", float(fly.get("yaw", 0.0))); P("the flyer: " + fly["model"])
     P(f"{js}: monsters (replaced, new) {F.upsert(g, 'monsters', defs, 'name')}"); names = {str(d.get_editor_property("name")) for d in g.get_editor_property("monsters")}
-    items = {str(i.get_editor_property("name")) for i in g.get_editor_property("items")}; hs = []; gone = set()
+    items = {str(i.get_editor_property("name")) for i in g.get_editor_property("items")}; hs = []
     for h in J["herds"]:
-        assert set(h["defs"]) <= names, (h["id"], set(h["defs"]) - names); gone |= {l for l in h.get("loot", []) if l.split("|")[0] not in items}; hs.append(F.herd({**h, "loot": [l for l in h.get("loot", []) if l.split("|")[0] in items]}))
-    if gone: P(f"loot not on the level: {sorted(gone)}")
+        assert set(h["defs"]) <= names, (h["id"], set(h["defs"]) - names); hs.append(F.herd({**h, "loot": F.loot(h.get("loot", []), items, h["id"], P)}))
     P(f"groups (replaced, new) {F.upsert(g, 'herd_kinds32', hs, 'id')}"); g.modify(); assert les.save_current_level()
     json.dump({"_doc": f"985's measures of the kinds of {js}, as the game has them", "kinds": out}, open(os.path.join(F.ART, js[:-5].replace("_game", "") + "_measured.json"), "w", encoding="utf-8", newline="\n"), indent=1)

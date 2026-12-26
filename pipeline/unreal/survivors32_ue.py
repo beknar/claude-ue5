@@ -65,6 +65,6 @@ def run(P, level, again=""):
             out.append({"name": x["name"], "height_cm": round(R["height"], 1), "walk_cm_s": round(d.get_editor_property("walk_speed"), 1), "run_cm_s": round(d.get_editor_property("run_speed"), 1), "bones_shared": round(share, 3), "clips_s": {k: round(a.get_play_length(), 2) for k, a in seqs.items()}, "hold": hold})
     P(f"survivors (replaced, new) {F.upsert(g, 'monsters', defs, 'name')}"); items = {str(i.get_editor_property("name")) for i in g.get_editor_property("items")}; hs = []
     for h in J["herds"]:
-        ds = [n for k in h["defs"] for n in by[k]]; sh = [w / len(by[k]) for k, w in zip(h["defs"], h["shares"]) for _ in by[k]]; hs.append(F.herd({**h, "defs": ds, "shares": sh, "loot": [l for l in h.get("loot", []) if l.split("|")[0] in items]}))
+        ds = [n for k in h["defs"] for n in by[k]]; sh = [w / len(by[k]) for k, w in zip(h["defs"], h["shares"]) for _ in by[k]]; hs.append(F.herd({**h, "defs": ds, "shares": sh, "loot": F.loot(h.get("loot", []), items, h["id"], P)}))
     P(f"bands (replaced, new) {F.upsert(g, 'herd_kinds32', hs, 'id')}"); g.modify(); assert les.save_current_level()
     json.dump({"_doc": "985 survivors' measures, as the game has them", "kinds": out}, open(os.path.join(F.ART, "raiders_measured.json"), "w", encoding="utf-8", newline="\n"), indent=1)

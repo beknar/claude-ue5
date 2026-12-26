@@ -99,7 +99,9 @@ def run(P, folder=""):
         if not EAL.does_asset_exist(MAPS + m): P(f"no map {m}"); continue
         gc.collect(); unreal.SystemLibrary.execute_console_command(None, "obj gc"); assert les.load_level(MAPS + m), m
         g = unreal.GameplayStatics.get_actor_of_class(ues.get_editor_world(), unreal.RDDungeonGenerator); txt, lacks = onto(g, J, template, frames, tex)
-        if m == "brokenspire": assert not lacks, lacks
+        if m == "brokenspire":
+            assert not lacks, lacks
+            import foes32_ue; foes32_ue.put_loot(g, P)
         by = {str(i.get_editor_property("name")) for i in g.get_editor_property("items")}; assert {x["name"] for x in J["items"]} <= by, m
         g.modify(); assert les.save_current_level(), m; g = None; P(f"things {m}: {txt}" + (f"; NOT there: {', '.join(lacks)}" if lacks else ""))
     left = sorted(names - set(tex)); P("pictures: " + (f"NOT DONE for {', '.join(left)}" if left else f"all {len(names)}"))

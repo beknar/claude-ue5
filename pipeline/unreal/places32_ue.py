@@ -115,6 +115,7 @@ def run(P, level, which, again=""):
         for a in ("name", "title", "text", "biomes"): S(a, K[a])
         S("weight", float(K.get("weight", 1))); S("parts", parts); S("loot", K.get("loot", "")); S("guards", int(K.get("guards", 0))); S("place", K.get("place", "")); S("need_water", K.get("need_water", "")); S("uses", K.get("uses", [])); S("hazards", K.get("hazards", []))
         S("ambush_r", float(K.get("ambush_r", 0))); S("folk", K.get("folk", [])); S("keepers", K.get("keepers", "")); S("herd", K.get("herd", "")); out.append(k)
+    assert not miss and not dropped, ("a place without its parts: pieces with no FBX", miss, "parts with nothing of that name (924 sites, 926 scenery, 978 ash first)", sorted(set(dropped)))
     mine = {k["name"] for k in kinds}; have = [k for k in g.get_editor_property("wild_scenery_kinds") if str(k.get_editor_property("name")) not in mine]
     g.set_editor_property("wild_scenery_kinds", have + out); g.modify(); assert les.save_current_level()
-    P(f"{which}: {len(meshes)} pieces, {len(out)} kinds of places after {len(have)}, {len(dec)} decals"); P("NOT there: " + ", ".join(miss) if miss else "every piece of the kit"); P("parts left out: " + "; ".join(sorted(set(dropped))) if dropped else "every part laid")
+    P(f"{which}: {len(meshes)} pieces, {len(out)} kinds of places after {len(have)}, {len(dec)} decals"); P("every part laid")

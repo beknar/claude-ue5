@@ -11,7 +11,7 @@ import gc, json, os
 import unreal
 
 HERE = os.path.dirname(os.path.abspath(__file__)); SA = os.path.normpath(os.path.join(HERE, "..", "..", "claude_ue5", "SourceArt")); ART = os.path.join(SA, "list32")
-ROOT = "/Game/RandomDungeon/List32"; SCRATCH = "/Game/RandomDungeon/Maps/rl_scratch"
+ROOT = "/Game/RandomDungeon/List32"; SCRATCH = "/Game/RandomLevel/Test/rl_scratch"
 eal = unreal.EditorAssetLibrary; AT = unreal.AssetToolsHelpers.get_asset_tools(); MEL = unreal.MaterialEditingLibrary; MP = unreal.MaterialProperty
 
 
@@ -83,7 +83,7 @@ def obj_gc(): gc.collect(); unreal.SystemLibrary.execute_console_command(None, "
 
 def scratch():
     w = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world()
-    if not w.get_path_name().startswith(SCRATCH + "."): w = None; unreal.EditorLoadingAndSavingUtils.load_map(SCRATCH)
+    if not w.get_path_name().startswith(SCRATCH + "."): w = None; gc.collect(); assert unreal.EditorLoadingAndSavingUtils.load_map(SCRATCH), ("not loaded", SCRATCH)
     obj_gc()
 
 
@@ -240,6 +240,28 @@ def upsert(g, prop, new, key):
         if k in at: a[at[k]] = r; n += 1
         else: at[k] = len(a); a.append(r)
     g.set_editor_property(prop, a); return n, len(new) - n
+
+
+def loot(lines, items, who, P):
+    """a group's loot the level can give: its things by name, and the "@" words that the game draws itself ("@rusty"); what is not on the level yet is said"""
+    ok = [l for l in lines if l.startswith("@") or l.split("|")[0] in items]
+    if len(ok) < len(lines): P(f"{who}: loot not on the level yet, run 985 things after: {[l for l in lines if l not in ok]}")
+    return ok
+
+
+def put_loot(g, P):
+    """every group's loot as its json has it, on the level that has all the things (985 things ends with it: the weapons' meshes come from 985 survivors, whose bands carry
+    things made by 985 things)"""
+    items = {str(i.get_editor_property("name")) for i in g.get_editor_property("items")}; want = {}
+    for js in ("dinos_game.json", "waste_game.json", "raiders_game.json", "junkcars32_game.json"):
+        J = jread(js)
+        for h in J["herds"]: want[h["id"]] = list(h.get("loot", J.get("loot", [])))
+    for k, l in want.items(): assert all(x.startswith("@") or x.split("|")[0] in items for x in l), (k, "loot that is no thing of the level", l)
+    a = list(g.get_editor_property("herd_kinds32")); n = 0
+    for i, h in enumerate(a):
+        k = str(h.get_editor_property("id"))
+        if k in want: h.set_editor_property("loot", want.pop(k)); a[i] = h; n += 1
+    g.set_editor_property("herd_kinds32", a); P(f"the loot of {n} groups" + (f"; not on the level: {sorted(want)}" if want else ""))
 
 
 def herd(e):

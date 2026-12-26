@@ -29,7 +29,7 @@ def run(P, level, again=""):
             mis[slot] = F.material(slot, ROOT, TEX, slot, cut="cloth" in slot, again=again)
         return mis[slot]
     def fx(k):
-        n, s = J["fx"][k]; return (g.get_editor_property("house_fire29_system") if n == "HouseFire29System" else F.need(n)), float(s)
+        n, s = J["fx"][k]; s0 = g.get_editor_property("house_fire29_system") if n == "HouseFire29System" else F.need(n); assert s0, (k, "no effect: 978 ash first"); return s0, float(s)
     A = {}
     for e in J["kinds"]:
         n = e["model"]; v = M[n]; dst = f"{ROOT}/{n}"; mesh, seqs = F.skinned(os.path.join(KIT, v["fbx"]), dst, "Junk" + n, v["clips_s"], again); F.dress(mesh, mi)
@@ -51,8 +51,9 @@ def run(P, level, again=""):
     # (the packs' people face +Y in their own frame: a quarter turn makes them face the vehicle's front; the pelvis over the cushion's middle)
     seat = unreal.Transform(location=unreal.Vector(-pv.y, pv.x, -pv.z + float(J["crew"]["over_cushion_cm"])), rotation=unreal.Rotator(roll=0, pitch=0, yaw=-90), scale=unreal.Vector(1, 1, 1))
     P(f"crew {len(bodies)} bodies, the clip's pelvis {pv.x:.1f} {pv.y:.1f} {pv.z:.1f}")
-    items = {str(i.get_editor_property("name")) for i in g.get_editor_property("items")}; loot = [l for l in J["loot"] if l.split("|")[0] in items]; assert loot, "none of the loot is on the level"
-    if len(loot) < len(J["loot"]): P(f"loot not on the level: {[l for l in J['loot'] if l not in loot]}")
+    items = {str(i.get_editor_property("name")) for i in g.get_editor_property("items")}; loot = F.loot(J["loot"], items, "the vehicles", P)
+    # (who climbs out of a wreck: the survivors' own kinds, every body of them)
+    out = [str(m.get_editor_property("name")) for m in g.get_editor_property("monsters")]; out = [n for n in out if any(n.startswith(w + "_") for w in J["crew"]["climbs_out"])]; assert out, "no survivors on the level: 985 survivors first"
     defs = []; cars = []
     for e in J["kinds"]:
         n = e["model"]; v = M[n]; dst, sq = A[n]; seqs = {k: unreal.load_asset(p.split(".")[0]) for k, p in sq.items()}; c = e["car"]
@@ -71,7 +72,7 @@ def run(P, level, again=""):
             for m in bodies[i::2]:
                 x = unreal.RDCarMan32(); x.set_editor_property("mesh", m); x.set_editor_property("clip", clip); x.set_editor_property("seat", seat); mm.append(x)
             q.set_editor_property("bodies", mm); ss.append(q)
-        S("seats", ss); S("gun", True); S("gun_at", F.V([a - b for a, b in zip(gun["pitch_at_cm"], body)])); S("muzzle", F.V(gun["muzzle_in_gun_pitch_cm"]))
+        S("crew_defs", [unreal.Name(x) for x in out]); S("crew_share", float(J["crew"]["climb_share"])); S("seats", ss); S("gun", True); S("gun_at", F.V([a - b for a, b in zip(gun["pitch_at_cm"], body)])); S("muzzle", F.V(gun["muzzle_in_gun_pitch_cm"]))
         arc = gun["arc_deg"]; S("gun_yaw_min", float(arc["yaw"][0])); S("gun_yaw_max", float(arc["yaw"][1])); S("gun_pitch_min", float(arc["pitch"][0])); S("gun_pitch_max", float(arc["pitch"][1]))
         S("exhausts", [F.V(x["at_cm"]) for x in v["exhausts"].values()]); S("engine_at", F.V(c["engine"]))
         for f in J["fx"]: s, sc = fx(f); S(f + "_fx", s); S(f + "_scale", sc)

@@ -5,7 +5,7 @@ under /Game/RandomDungeon/List32/Plants in two materials of their own:
   M_P32_Leaf   the same cut by its mask, both sides, lit through (two-sided foliage, the ORM's alpha its translucency)
 Both sway by the mesh's own vertex colours (R how far a point moves, G its branch's phase) on MPC_RD_Wind's Strength x Sway28 along Dir28, as far as
 4.5 % of the point's height over its plant's foot: a root never moves. Trunks have a capsule of their measured radius, the log and the stump their own
-triangles. Then the steppes' row of biomes.json, whose foliage they are, written to brokenspire (985 biomes does), layers28.json's rules (977 layers),
+triangles. Then the two rows of biomes.json, the steppes' foliage among them, written to brokenspire (985 biomes=foliage: run 977 wind,blend after it, their marks go), layers28.json's rules (977 layers),
 and their materials put among the swaying ones (WildWindMats28). After it: 944 nanite_wild, 927 collide fix, 869.
   985 plants            what is not there yet
   985 plants=all        every mesh and picture imported again; plants=<name>+<name> those meshes"""
@@ -115,7 +115,7 @@ def run(P, level, biomes, only=""):
         if r.get("trunk_radius_cm", 0) >= 12 and r["height_cm"] > 250: capsule(m, r["trunk_radius_cm"] * 1.05, min(r["height_cm"] * 0.7, 900.0))
         elif nm in ("AraucariaLog", "PetrifiedStump"): m.get_editor_property("body_setup").set_editor_property("collision_trace_flag", unreal.CollisionTraceFlag.CTF_USE_COMPLEX_AS_SIMPLE)
         eal.save_loaded_asset(m, True)
-    P(f"{len(J)} plants, {n} imported, {len(MI)} materials"); biomes()
+    P(f"{len(J)} plants, {n} imported, {len(MI)} materials"); biomes("foliage")
     import importlib, sys as _s
     _s.path.insert(0, HERE); import wild_layers28; importlib.reload(wild_layers28)
     les, g = level("brokenspire"); d = wild_layers28.load(); rep = []; wild_layers28.apply(g, d["rules"], rep, strict=True, gated=d.get("gated28"), optional=d.get("_optional", [])); P(*rep[:3])
