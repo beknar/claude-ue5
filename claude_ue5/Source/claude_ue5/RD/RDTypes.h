@@ -1141,6 +1141,37 @@ struct FRDGiantKind18
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) bool bPassive = false;
 };
 
+/** the list of 2026-12-25, PR 7 (RDList32c.cpp; 985 dinofoes, wastefoes, survivors): a kind of group in the wilds: a herd, a pack, a horde, a band */
+USTRUCT(BlueprintType)
+struct FRDHerdKind32
+{
+	GENERATED_BODY()
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) FName Id;
+	/** its monsters' kinds (Monsters defs' names) and how many of each against the others; its first is always of the first */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) TArray<FName> Defs;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) TArray<float> Shares;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) TArray<FString> Biomes;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) int32 MinN = 3;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) int32 MaxN = 6;
+	/** how often against the others of its biomes, by night (-1: the same) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float Weight = 1.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float NightWeight = -1.f;
+	/** peaceful until struck; hunts the peaceful ones; its steps shake her view */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) bool bPassive = false;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) bool bHunter = false;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) bool bShakes = false;
+	/** the share of its members that are young, and their size */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float Young = 0.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float YoungScale = 0.45f;
+	/** metres between its members, its round's radius (0: it stays where it is) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float SpreadM = 6.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float RoundM = 90.f;
+	/** a giant's strength: how far between its tier's strongest and the next tier's weakest (GiantStrength18; -1: its kind's own) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float Strength = -1.f;
+	/** what she takes from one she killed, "item|chance" */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) TArray<FString> Loot;
+};
+
 /** the list of 2026-12-17, PR 21a (RDList29r.cpp; 980 monsters from SourceArt/list29/wildfoes29.json): one of the wilds' own kinds, a
  *  Monsters def (Tier 0, Weight 0, band 99) drawn by where and when the wilds lay a monster */
 USTRUCT(BlueprintType)
