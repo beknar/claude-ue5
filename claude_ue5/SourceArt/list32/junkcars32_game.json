@@ -10,7 +10,7 @@
     {"name": "Junk_Sidecar32", "title": "Sidecar Raider", "model": "Sidecar", "clips": {"idle": "Idle", "walk": "Drive", "hit": "Hit", "death": "Death"}, "hp": 1.4, "dmg": 0.9, "radius": 75, "half_height": 80, "sound": "Junkcar", "blow": "Blunt", "resists": [["Pierce", 0.2, "Fixed", "little to hit but frame"], ["Lightning", -0.35, "Fixed", "its wiring burns"], ["Blunt", -0.25, "Fixed", "a light frame bends"]],
      "car": {"top": 1700, "cruise": 900, "accel": 700, "sight": 7000, "keep_off": 1400, "ram": 1.0, "round": false, "burst": 3, "gap": 0.14, "spread": 0.035, "engine": [12, -42, 55], "boom_cm": 450}}
   ],
-  "shot": {"range": 3600, "min": 250, "share": 0.28, "cooldown": 2.6, "speed": 6500, "scale": 1.0, "theme": "Bullet", "type": "Pierce", "fx": "/Game/SciFi_Impacts/FX/NS_Tracer_Orange", "muzzle": "/Game/MuzzleFlash3D/FX/Modern/NS_MuzzleFlash_4X", "hit": "/Game/Bullet_ImpactFX/FX/NS_Impact_Metal"},
+  "shot": {"range": 3600, "min": 250, "share": 0.28, "cooldown": 2.6, "speed": 6500, "scale": 1.0, "theme": "a heavy machine gun's round", "type": "Pierce", "fx": "/Game/SciFi_Impacts/FX/NS_Tracer_Orange", "muzzle": "/Game/MuzzleFlash3D/FX/Modern/NS_MuzzleFlash_4X", "hit": "/Game/Bullet_ImpactFX/FX/NS_Impact_Metal"},
   "fx": {
     "exhaust": ["/Game/ClassicVehicleSet_V2/Lib_MGN/VFX/Niagara/NS_Car_Exhaust_Smoke", 1.0], "dust": ["/Game/UltimateHorsePack/VFX/NiagaraSystems/FXS_HorseDecelerate_Dirt", 2.5], "smoke": ["/Game/Desert_Outpost/VFX/NS_Smoke01", 0.6],
     "spark": ["/Game/Dragon_graveyard/Fx/Sparks/NS_sparks", 1.0], "fire": ["HouseFire29System", 1.0], "boom": ["/Game/Feather/Demo/StarterContent/Particles/P_Explosion", 2.2]

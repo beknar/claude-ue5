@@ -122,7 +122,7 @@ Packs copied from the library as `980 packs` does. Cracked earth and dust decals
 faded lines, leaning poles, **abandoned cars** in ones and queues, junk heaps, tyres, signs, ruined houses with an inside, a petrol station, a bunker's
 door, a crashed aircraft, a survivors' fort of scrap. Cars and wrecks can be searched. Dust storms and heat haze. **Test:** `888 waste32`.
 
-## PR 10: mutants and zombies (`mutants32.py`, `985 wastefoes`; `rd.WasteFoes32`)
+## PR 10: mutants and zombies (`mutants32.py`, `985 wastefoes`; `rd.WasteFoes32`) - done
 
 **New in Blender:** three mutants (a hulking brute, a many-armed crawler, a spitting bloater) and a wasteland dog, with all their clips. **From packs:** zombies (shambling,
 a few that run, thicker by night). They fight the survivors too. **Test:** `888 wastefoes32`.
