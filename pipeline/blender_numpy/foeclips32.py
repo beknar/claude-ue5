@@ -74,7 +74,7 @@ def pose(d, q, lift=None, dz=0.0):
         k = L.key; m = float(np.ravel(q.get(k + ".m", 1 if L.free else 0))[0]); up = (lift or {}).get(k, 0.0); par = r.parent[L.up]; p.rot(par) if par not in p.R else None; R = p.R[par]; ro = g(k + ".r"); T1 = T2 = None
         if m < 1:                        # (planted: the sole's pivot, the heel about it)
             Rw = R31.rz(rad(ro[2])) @ R31.ry(rad(float(np.ravel(q.get(k + ".h", 0))[0]) + ro[1])) @ R31.rx(rad(ro[0])); T1 = L.pivot + V(g(k + ".w")) + Rw @ (h[L.end] - L.pivot)
-        if m > 0: T2 = p.at(par, h[L.up]) + R @ (V(q.get(k + ".b", L.home or L.rel)) * L.len)
+        if m > 0: b = V(q.get(k + ".b", L.home or L.rel)); b = b * min(1.0, 0.985 / max(b.length, 1e-6)); T2 = p.at(par, h[L.up]) + R @ (b * L.len)          # (never farther than the limb is long)
         T = T1 if T2 is None else T2 if T1 is None else T1.lerp(T2, m); err[k] = solve(p, L, T + V((0, 0, up)), R @ (L.pole + V(g(k + ".p"))).normalized()); Rl = p.R[L.lo] @ turn(ro); p.world(L.end, Rl if T1 is None else Rw if T2 is None else Rw.to_quaternion().slerp(Rl.to_quaternion(), m).to_matrix())
     f = float(np.ravel(q.get("fing", 0))[0])
     for n in r.order:
@@ -86,15 +86,20 @@ def pose(d, q, lift=None, dz=0.0):
 
 def grounded(d, q, tol=0.0, ends=0.0):
     """the pose with nothing under the ground: the body raised (or, falling, let down) by its lowest point, each hand and foot by its own"""
-    fall = float(np.ravel(q.get("fall", 0))[0]); dz = 0.0; lift = {}
-    for it in range(7):
-        p = pose(d, q, lift, dz); z = float(skin(d, p, d.midv)[:, 2].min()); e = -tol - z; done = True
+    fall = float(np.ravel(q.get("fall", 0))[0]); dz = 0.0; lift = {}; whole = {L.key for L in d.limbs if fall > 0.4 and getattr(d, "rigid_fall", False) and float(np.ravel(q.get(L.key + ".m", 1 if L.free else 0))[0]) > 0.5}; ids = np.concatenate([d.midv] + [d.endv[k] for k in whole])          # (a limb that has let go falls with the body)
+    for it in range(14):
+        p = pose(d, q, lift, dz); z = float(skin(d, p, ids)[:, 2].min()); e = -tol - z; done = True
         if e > 1e-3 or fall > 0: dz += max(e, 0) if e > 0 else e * fall; done = abs(e) < 2e-3 or (e < 0 and fall < 1)
         for L in d.limbs:
+            if L.key in whole: continue
             zz = float(skin(d, p, d.endv[L.key])[:, 2].min()); up = lift.get(L.key, 0.0); e = -ends - zz
             if e > 1e-3: lift[L.key] = up + e; done = False
             elif up > 0 and e < -2e-3: lift[L.key] = max(0, up + e); done = False
         if done and it: break
+    for _ in range(6):          # (whatever is under still, the body goes up by it)
+        e = max([-tol - float(skin(d, p, ids)[:, 2].min())] + [-ends - float(skin(d, p, d.endv[L.key])[:, 2].min()) for L in d.limbs if L.key not in whole])
+        if e < 3e-3: break
+        dz += e; p = pose(d, q, lift, dz)
     return p
 
 
@@ -119,6 +124,11 @@ def table(d, keys):
 
     def at(t): q = dict(d.base); q.update({n: tuple(pchip(T, Y, t)) for n, (T, Y) in tr.items()}); return q
     return at
+
+
+def swing(d, f):
+    """a loop of f(angle) over the stance, moved so that it starts at the stance itself (every one-off clip begins and ends there)"""
+    z = {k: arr(v) for k, v in f(0.0).items()}; return lambda u: over(d.base, {k: tuple(arr(v) - z[k]) for k, v in f(2 * PI * u).items()})
 
 
 def over(base, add):
@@ -153,10 +163,21 @@ def soft_follow(d, qs, loop):
         for i, q in enumerate(qs): x = X[i % n]; cur = arr(q.get(name, (0, 0, 0))); q[name] = tuple(cur + (x if name in ("belly", "throat") else np.array([0, x[2], x[1]])))
 
 
+def cleared(d, q, dip=0.022):
+    """a loop's pose, a sole that swings held out of the ground (a planted one stays on its line, its toes at most `dip` under it as it rolls off)"""
+    p = pose(d, q); lift = {}
+    for L in d.limbs:
+        z = float(arr(q.get(L.key + ".w", (0, 0, 0)))[2])
+        if L.free or z <= 0.002: continue
+        e = -dip * (1 - ease(z / 0.05)) - float(skin(d, p, d.endv[L.key])[:, 2].min())
+        if e > 0: lift[L.key] = e
+    return pose(d, q, lift) if lift else p
+
+
 def make(d, name, secs, fn, loop, tol=0.0, ends=0.0, stay=False):
     """a clip's poses: [Pose]"""
     d.stay = stay; n = max(2, round(secs * FPS)); f = fn if callable(fn) else table(d, fn); qs = [f(i / n if loop else i / FPS) for i in range(n + 1)]; soft_follow(d, qs, loop)
-    if loop: return [pose(d, q) for q in qs[:-1]] + [pose(d, qs[0])]
+    if loop: ps = [cleared(d, q) for q in qs[:-1]]; return ps + [cleared(d, qs[0])]
     return [grounded(d, q, tol, ends) for q in qs]
 
 
@@ -195,7 +216,7 @@ def strike(d, poses, rule, ids, t0=0.0, t1=9.0):
     """when and where the blow lands: `rule` ground (the striking part meets the ground), cross (it crosses the middle), reach (it is farthest out)"""
     P = [skin(d, p, ids) for p in poses]; r = range(int(t0 * FPS), min(len(P), int(t1 * FPS) + 1))
     if rule == "ground": i = next((i for i in r if P[i][:, 2].min() < 0.05), None)
-    elif rule == "cross": c = [abs(P[i][:, 1].mean()) for i in r]; i = r[int(np.argmin(c))]
+    elif rule == "cross": c = [abs(P[i][:, 1].mean()) + (9 if P[i][:, 0].mean() < 0.3 else 0) for i in r]; i = r[int(np.argmin(c))]
     else: i = r[int(np.argmax([P[i][:, 0].max() for i in r]))]
     if i is None: return {"hit_s": None}
     a, b = P[max(0, i - 1)].mean(0), P[i].mean(0); return {"hit_s": round(i / FPS, 3), "reach_cm": round(float(P[i][:, 0].max()) * 100, 1), "height_cm": round(float(P[i][:, 2].mean()) * 100, 1), "side_cm": round(float(P[i][:, 1].mean()) * 100, 1), "speed_cm_s": round(float(np.linalg.norm(b - a)) * FPS * 100)}

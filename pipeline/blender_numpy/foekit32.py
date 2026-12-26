@@ -373,23 +373,39 @@ def follow(part, src, Ws):
 # ================================================================================================ painting
 class Tiles:
     """the painted tiles (tex31_paint.py's maps), read by three ways at once"""
-    def __init__(s, folder): s.dir = folder; s.c = {}; s.stand_in = False
+    CUT = {"wood_worn": ("wood_worn_1.png", (0.02, 0.98, 0.64, 0.98)), "rust_plate": ("rust_plate_1.png", (0.56, 0.98, 0.28, 0.75)), "steel_worn": ("steel_worn_0.png", (0.15, 0.85, 0.12, 0.85)), "paint_chip": ("paint_chip_0.png", (0.12, 0.88, 0.10, 0.88)), "tape_cloth": ("tape_cloth_0.png", (0.05, 0.95, 0.115, 0.235)), "leather_worn": ("leather_worn_0.png", (0.02, 0.98, 0.02, 0.98)), "skin_burn": ("skin_burn_1.png", (0.05, 0.75, 0.05, 0.95))}
+    EVEN = {"skin_burn": 1.0, "leather_worn": 0.9, "skin_sick": 0.7, "skin_crack": 0.8, "fur_mangy": 0.8, "steel_worn": 0.5, "wood_worn": 0.6, "rust_plate": 0.8, "rag_cloth": 0.6, "concrete": 0.6, "tape_cloth": 0.6}
+
+    def __init__(s, folder): s.dir = folder; s.c = {}; s.m = {}; s.stand_in = False; s.texel = 0.0
 
     def get(s, n):
-        if n not in s.c and not os.path.exists(os.path.join(s.dir, f"T31_{n}_D.png")) and s.stand_in:
+        if n not in s.c and not os.path.exists(s.dir) and s.stand_in:
             g = np.random.default_rng(len(n)).random((64, 64)); g = np.kron(g, np.ones((8, 8))) * 0.3 + 0.3; s.c[n] = (np.dstack([g] * 4).astype(F32), float(g.mean()), float(g.std())); log("NO TILE", n)
         if n not in s.c:
-            im = bpy.data.images.load(os.path.join(s.dir, f"T31_{n}_D.png")); im.colorspace_settings.name = "Non-Color"; w, h = im.size; a = np.empty(w * h * 4, F32); im.pixels.foreach_get(a); a = a.reshape(h, w, 4)[..., :3].copy(); bpy.data.images.remove(im)
+            cut = s.CUT.get(n); im = bpy.data.images.load(os.path.join(s.dir, "..", "raw", cut[0]) if cut else os.path.join(s.dir, f"T31_{n}_D.png")); im.colorspace_settings.name = "Non-Color"; w, h = im.size; a = np.empty(w * h * 4, F32); im.pixels.foreach_get(a); a = a.reshape(h, w, 4)[..., :3].copy(); bpy.data.images.remove(im)
+            if cut: x0, x1, y0, y1 = cut[1]; a = a[int((1 - y1) * h):int((1 - y0) * h), int(x0 * w):int(x1 * w)]; a = np.concatenate([a, a[:, ::-1]], 1); a = np.concatenate([a, a[::-1]], 0); h, w = a.shape[:2]          # (its middle alone, mirrored so that it meets itself)
+            # (the picture's own broad lights and darks taken out: they would show as a pattern)
+            k = s.EVEN.get(n, 0.0)
+            if k:
+                q = 12; L = np.array([[a[i * h // q:(i + 1) * h // q, j * w // q:(j + 1) * w // q].mean((0, 1)) for j in range(q)] for i in range(q)], F32); L = (np.roll(L, 1, 0) + np.roll(L, -1, 0) + np.roll(L, 1, 1) + np.roll(L, -1, 1) + 2 * L) / 6; yy = (np.arange(h) + 0.5) * q / h - 0.5; xx = (np.arange(w) + 0.5) * q / w - 0.5; i, j = np.floor(yy).astype(int), np.floor(xx).astype(int); f, e = (yy - i)[:, None, None].astype(F32), (xx - j)[None, :, None].astype(F32); at = lambda u, v: L[np.ix_(u % q, v % q)]; B = (at(i, j) * (1 - e) + at(i, j + 1) * e) * (1 - f) + (at(i + 1, j) * (1 - e) + at(i + 1, j + 1) * e) * f; a = np.clip(a * (1 - k + k * L.mean((0, 1)) / np.maximum(B, 0.01)), 0, 1).astype(F32)
             g = a @ np.array([0.299, 0.587, 0.114], F32); s.c[n] = (np.dstack([a, g]), float(g.mean()), float(g.std()))
         return s.c[n]
 
-    def flat(s, n, uv):
-        a, m, sd = s.get(n); h, w = a.shape[:2]; x = (uv[:, 0] % 1.0) * w - 0.5; y = (uv[:, 1] % 1.0) * h - 0.5; i, j = np.floor(x).astype(int), np.floor(y).astype(int); f, g = (x - i)[:, None].astype(F32), (y - j)[:, None].astype(F32); i0, i1, j0, j1 = i % w, (i + 1) % w, j % h, (j + 1) % h
+    def level(s, n, size):
+        """the tile halved until its own grain is no finer than the map's texels (finer, it would be speckles)"""
+        a = s.get(n)[0]; k = max(0, int(round(math.log2(max(1e-6, s.texel * a.shape[1] / size))))) if s.texel else 0; k = min(k, int(math.log2(min(a.shape[:2]))) - 3)
+        if (n, k) not in s.m:
+            for _ in range(k): h, w = a.shape[0] // 2 * 2, a.shape[1] // 2 * 2; a = (a[:h:2, :w:2] + a[1:h:2, :w:2] + a[:h:2, 1:w:2] + a[1:h:2, 1:w:2]) / 4
+            s.m[(n, k)] = a
+        return s.m[(n, k)]
+
+    def flat(s, n, uv, size=1.0):
+        a = s.level(n, size); h, w = a.shape[:2]; x = (uv[:, 0] % 1.0) * w - 0.5; y = (uv[:, 1] % 1.0) * h - 0.5; i, j = np.floor(x).astype(int), np.floor(y).astype(int); f, g = (x - i)[:, None].astype(F32), (y - j)[:, None].astype(F32); i0, i1, j0, j1 = i % w, (i + 1) % w, j % h, (j + 1) % h
         return (a[j0, i0] * (1 - f) + a[j0, i1] * f) * (1 - g) + (a[j1, i0] * (1 - f) + a[j1, i1] * f) * g
 
     def tri(s, n, P, N, size=0.5, sharp=4.0):
         """(colour, light about 0: its grey less its mean over its spread) at `size` metres a tile; the picture's up is up"""
-        w = np.abs(N) ** sharp; w /= w.sum(1, keepdims=True) + 1e-9; p = P / size; a = s.flat(n, p[:, [1, 2]]) * w[:, :1] + s.flat(n, p[:, [0, 2]] + 0.37) * w[:, 1:2] + s.flat(n, p[:, [0, 1]] + 0.71) * w[:, 2:]; _, m, sd = s.get(n); return a[:, :3], (a[:, 3] - m) / sd
+        w = np.abs(N) ** sharp; w /= w.sum(1, keepdims=True) + 1e-9; p = P / size; a = s.flat(n, p[:, [1, 2]], size) * w[:, :1] + s.flat(n, p[:, [0, 2]] + 0.37, size) * w[:, 1:2] + s.flat(n, p[:, [0, 1]] + 0.71, size) * w[:, 2:]; _, m, sd = s.get(n); return a[:, :3], (a[:, 3] - m) / sd
 
 
 class Lines:
@@ -491,7 +507,7 @@ def save_png(path, A):
 
 def bake(ob, face_part, parts, painters, S, base, tiles, ao_size=1024, seed=0):
     """T_<base>_D / _N / _ORM / _E .png: returns {what: path} and the map's covered share"""
-    R, share = raster(ob, S); log(f"map {S}: covered {share:.2f}, {len(R['x'])} texels"); fp = np.array(face_part)[R["face"]]; ao = bake_ao(ob, ao_size); log("light baked"); n = len(R["x"]); out = {k: np.zeros((n, c), F32) for k, c in (("D", 3), ("N", 3), ("ORM", 3), ("E", 3))}
+    R, share = raster(ob, S); tiles.texel = math.sqrt(sum(p.area for p in ob.data.polygons) / max(1, len(R["x"]))); log(f"a texel {tiles.texel * 1000:.2f} mm;",f"map {S}: covered {share:.2f}, {len(R['x'])} texels"); fp = np.array(face_part)[R["face"]]; ao = bake_ao(ob, ao_size); log("light baked"); n = len(R["x"]); out = {k: np.zeros((n, c), F32) for k, c in (("D", 3), ("N", 3), ("ORM", 3), ("E", 3))}
     yy = np.clip((R["y"] + 0.5) * ao_size / S - 0.5, 0, ao_size - 1); xx = np.clip((R["x"] + 0.5) * ao_size / S - 0.5, 0, ao_size - 1); j, i = yy.astype(int), xx.astype(int); j1, i1 = np.minimum(j + 1, ao_size - 1), np.minimum(i + 1, ao_size - 1); fy, fx = yy - j, xx - i; AO = (ao[j, i] * (1 - fx) + ao[j, i1] * fx) * (1 - fy) + (ao[j1, i] * (1 - fx) + ao[j1, i1] * fx) * fy
     jobs = []
     for k, pt in enumerate(parts):
@@ -506,7 +522,7 @@ def bake(ob, face_part, parts, painters, S, base, tiles, ao_size=1024, seed=0):
             near = fld.nearest(P, "mat", pt.only); bd = {m: d for m, d in near.items()}
             c.mats = {m: sstep(-1, 1, (np.min([x for q, x in bd.items() if q != m] + [np.full(len(P), 0.3, F32)], 0) - d) / 0.012) for m, d in bd.items()}; c.bone = fld.nearest(P, "bone", pt.only)
         else: c.mats = {}; c.bone = {}
-        c.P, c.N = P, N; pn = painters[pt.paint]; e = 0.0007; h0 = pn[0](c); a = unit(np.where(np.abs(N[:, 2:3]) < 0.9, np.cross(N, np.array([0, 0, 1], F32)), np.cross(N, np.array([1, 0, 0], F32)))); b = np.cross(N, a); g = []
+        c.P, c.N = P, N; pn = painters[pt.paint]; e = max(0.0005, tiles.texel * 0.6); h0 = pn[0](c); a = unit(np.where(np.abs(N[:, 2:3]) < 0.9, np.cross(N, np.array([0, 0, 1], F32)), np.cross(N, np.array([1, 0, 0], F32)))); b = np.cross(N, a); g = []
         for d in (a, b): c.P = P + d * e; g.append((pn[0](c) - h0) / e)
         c.P = P; c.h = h0; s = np.hypot(*g); k = np.minimum(1, 1.6 / np.maximum(s, 1e-6)); Nd = unit(N - a * (g[0] * k)[:, None] - b * (g[1] * k)[:, None]); c.Nd = Nd
         col, ro, me_, em, cav = pn[1](c)
@@ -528,12 +544,17 @@ def _edges(c, reach=0.05):
     L = c.info.get("edges"); return np.full(len(c.P), 1.0, F32) if L is None else np.minimum(L.near(c.P, reach)[0] * 0.01, 1.0)          # (metres: the lines' radius is 1 cm)
 
 
+def rusty(c, size):
+    """rust as it lies: the picture's grain, its orange and its black by noise (a picture's own patches show as a pattern)"""
+    col, t = c.tiles.tri("rust_plate", c.P, c.N, size); g = tone(col, (0.225, 0.130, 0.092)); f = fbm(c.P, 0.075, 71, 4); g = mix(g, tone(col, (0.375, 0.165, 0.062)), 0.85 * sstep(0.02, 0.30, f + 0.08 * t)); g = mix(g, tone(col, (0.50, 0.265, 0.115)), 0.6 * sstep(0.25, 0.45, f + 0.06 * t)); return mix(g, tone(col, (0.105, 0.070, 0.058)), 0.75 * sstep(0.10, 0.38, fbm(c.P, 0.05, 72, 4) - 0.05 * t)), t
+
+
 def rust_h(c):
     _, t = c.tiles.tri("rust_plate", c.P, c.N, c.info.get("size", 0.45)); return 0.0009 * t * c.info.get("bump", 1) + 0.0035 * noise(c.P, 0.09, 5) * c.info.get("dent", 1)
 
 
 def rust_look(c):
-    col, t = c.tiles.tri("rust_plate", c.P, c.N, c.info.get("size", 0.45)); e = _edges(c); w = sstep(0.0, 0.012, e + 0.006 * noise(c.P, 0.02, 9)); f = fbm(c.P, 0.12, 3); paint = c.info.get("paint"); ro = 0.82 - 0.05 * t; me = np.full(len(t), 0.35, F32); col = col * c.info.get("tint", (1, 1, 1))
+    col, t = rusty(c, c.info.get("size", 0.45)); e = _edges(c); w = sstep(0.0, 0.012, e + 0.006 * noise(c.P, 0.02, 9)); f = fbm(c.P, 0.12, 3); paint = c.info.get("paint"); ro = 0.82 - 0.05 * t; me = np.full(len(t), 0.35, F32); col = col * c.info.get("tint", (1, 1, 1))
     if paint is not None:
         pc, pt = c.tiles.tri("paint_chip", c.P, c.N, c.info.get("size", 0.45) * 1.2); keep = sstep(-0.12, 0.12, f + c.info.get("paint_share", 0.1) + 0.10 * pt) * sstep(0.003, 0.02, e + 0.008 * noise(c.P, 0.03, 4)); keep = keep * sstep(-1.8, -0.8, pt); col = mix(col, tone(pc, paint), keep); ro = ro * (1 - keep) + 0.62 * keep; me = me * (1 - keep)
     bare = (1 - w) * sstep(-0.2, 0.3, noise(c.P, 0.05, 11)); col = mix(col, np.array([0.40, 0.38, 0.36]) * (1 + 0.1 * t[:, None]), bare * 0.75); ro = ro - 0.33 * bare; me = np.maximum(me, bare * 0.9)
@@ -604,7 +625,7 @@ def steel_h(c): _, t = c.tiles.tri("steel_worn", c.P, c.N, 0.3); return 0.0003 *
 
 def steel_look(c):
     """dark steel, bare at its edges, rust in patches (`rust` 0..1)"""
-    col, t = c.tiles.tri("steel_worn", c.P, c.N, 0.3); rc, rt = c.tiles.tri("rust_plate", c.P, c.N, 0.35); e = _edges(c, 0.03); f = fbm(c.P, 0.07, 6); col = tone(col, c.info.get("dye", (0.20, 0.20, 0.205))); R = sstep(0.12, -0.12, f + 0.1 * t + 0.22 - 0.6 * c.info.get("rust", 0.5)); R = np.maximum(R, 0.8 * sstep(0.7, 0.4, c.ao) * sstep(-0.3, 0.2, f)); col = mix(col, rc * 1.05, R); ro = 0.42 - 0.04 * t; ro = ro * (1 - R) + 0.85 * R; me = 0.92 * (1 - R) + 0.25 * R
+    col, t = c.tiles.tri("steel_worn", c.P, c.N, 0.3); rc, rt = rusty(c, 0.35); e = _edges(c, 0.03); f = fbm(c.P, 0.07, 6); col = tone(col, c.info.get("dye", (0.20, 0.20, 0.205))); R = sstep(0.12, -0.12, f + 0.1 * t + 0.22 - 0.6 * c.info.get("rust", 0.5)); R = np.maximum(R, 0.8 * sstep(0.7, 0.4, c.ao) * sstep(-0.3, 0.2, f)); col = mix(col, rc * 1.05, R); ro = 0.42 - 0.04 * t; ro = ro * (1 - R) + 0.85 * R; me = 0.92 * (1 - R) + 0.25 * R
     w = sstep(0.0045, 0.0005, e + 0.003 * noise(c.P, 0.012, 9)) * sstep(-0.5, 0.1, noise(c.P, 0.04, 2)); col = mix(col, (0.52, 0.50, 0.47), w * 0.85); ro = ro * (1 - w) + 0.32 * w; me = np.maximum(me, w); return np.clip(col * (0.5 + 0.5 * c.ao)[:, None], 0, 1), np.clip(ro, 0.15, 1), me, None, 1.0
 
 
@@ -613,7 +634,7 @@ def wood_h(c): _, t = _wood(c); return 0.0006 * t
 
 def _wood(c):
     """the grain along info['grain'] (a way)"""
-    g = V(c.info.get("grain", (1, 0, 0))).normalized(); M = np.array(V(g).rotation_difference(V((0, 0, 1))).to_matrix(), F32); return c.tiles.tri("wood_worn", c.P @ M.T, c.N @ M.T, c.info.get("size", 0.3))
+    g = V(c.info.get("grain", (1, 0, 0))).normalized(); M = np.array(V(g).rotation_difference(V((1, 0, 0))).to_matrix(), F32); return c.tiles.tri("wood_worn", c.P @ M.T, c.N @ M.T, c.info.get("size", 0.3))
 
 
 def wood_look(c):

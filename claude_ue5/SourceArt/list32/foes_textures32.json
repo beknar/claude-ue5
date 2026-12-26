@@ -46,7 +46,7 @@
    "prompt": "healed burn scar tissue on skin, glossy stretched uneven ridges, dull red and brown leathery"
   },
   {
-   "id": "fur_mangy",
+   "id": "fur_mangy", "pick": 1,
    "set": "foes",
    "tile_m": 1,
    "luma": 0.34,
@@ -56,7 +56,7 @@
    "prompt": "very short coarse dirty dog fur, tan and grey brown, all the hairs lying the same way from top to bottom, patchy and dusty"
   },
   {
-   "id": "rust_plate",
+   "id": "rust_plate", "pick": 1,
    "set": "foes",
    "tile_m": 1,
    "luma": 0.24,
@@ -86,7 +86,7 @@
    "prompt": "sheet of metal with old faded cream coloured paint, chipped and scratched, rust showing through the chips"
   },
   {
-   "id": "concrete",
+   "id": "concrete", "pick": 1,
    "set": "foes",
    "tile_m": 1,
    "luma": 0.42,
@@ -106,7 +106,7 @@
    "prompt": "dirty coarse woven burlap cloth, worn thin, stains and loose threads, grey brown"
   },
   {
-   "id": "wood_worn",
+   "id": "wood_worn", "pick": 1,
    "set": "foes",
    "tile_m": 1,
    "luma": 0.22,
