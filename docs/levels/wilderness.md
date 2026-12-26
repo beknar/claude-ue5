@@ -1761,3 +1761,12 @@ Its fifth PR (C++ `RD/RDList30c.cpp`), behind `rd.Houses30` (0: the houses as la
 - **They fight**: ram her at speed (she is thrown), drive past and come again; a gunner's vehicle circles her and shoots within its gun's arc.
 - **They are fought as any monster**: sparks for blood, smoke as they are hurt; destroyed they roll on, burn, blow up and leave a solid wreck; some of the crew may climb out.
 - **Measured** (`888 junkcars32 -Light`, `test_h32d.json`): driven 144 to 152 m, each turned no tighter than its own circle allows, its wheels turned with its way, its wheels 1 to 5 cm off the ground, its crew in their seats. Round a wall 40 m off, one of two vehicles touched it once. Against her standing still for 16 s the war rig cost her 109 hit points, the buggy 84, the sidecar 15, the pickup 12. A wreck went off 2.0 s after its end, left three pieces and its hull, and some of the crew of five vehicles climbed out. In 16 x 16 km there are 31 convoys, none with `rd.JunkCars32 0`, and every other group in its place.
+
+## Mutants and zombies (the list of 2026-12-25, PR 10)
+
+`985 wastefoes` (`creatures32_ue.py`, `SourceArt/list32/waste_game.json`), the mutants by `blender_numpy/mutants32.py` (`mutants32.json`).
+
+- **Four mutants made in Blender**: the Brute in its scrap plates, the Bloater whose sacs glow and whose spit reaches far, the Crawler, and the wasteland dog; **the dead**, five kinds from the project's packs (a gaunt man, one in a gas mask, a swollen one, a shackled and a hooded one), staggering on a drunk's walk and lurching at her.
+- **Groups**: lone brutes, bloaters, packs of dogs, and hordes of zombies, more of them by night. Mutants and zombies fight each other.
+- **Measured** (`888 wastefoes32 -Light`, `test_f32g.json`): each of the nine stands on the ground at its size (the brute 3.13 m, the bloater 2.11 m, the crawler 1.11 m), hurts her, dies and lies down; a horde of ten walked its round; dogs and zombies set side by side fought with nobody at her (66 and 100 hit points lost). In 16 x 16 km: 19 hordes, 32 lone brutes, 30 groups of bloaters, 36 of crawlers, 40 packs of dogs; none with `rd.Herds32 0`.
+- **The two crouching dead look more like goblins than people**: they are the fewer in a horde.

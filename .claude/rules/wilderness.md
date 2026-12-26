@@ -874,3 +874,7 @@ A continent of 150 x 150 km round Brokenspire (300 x 300 km until the list of 20
 
 - **A vehicle's numbers come from its model**: its turning circle from the wheelbase and the widest steering, its muzzle, its seats and its hit boxes, all measured by the kit's script and read from its json.
 - **`unreal.Box` takes the corners alone**: `is_valid` is no argument of its constructor in 5.9; build one with `import_text`.
+
+## The wasteland's creatures (the list of 2026-12-25, PR 10: `985 wastefoes`, `888 wastefoes32`)
+
+- **A look's name ends in its letter**: the second coat of a kind is a kind of its own (`<name>_B`); a table by a kind's name (`979 types`) must find it under the first's.
