@@ -5407,7 +5407,7 @@ public:
 	/** a blow or death that is no doing of hers (lightning): it wakes no monster and pays her nothing */
 	bool bNotHerKill14 = false;
 	/** the list of 2026-12-25, PR 6 (RDList32b.cpp): the fights between two sides now (counted at most twice a second) */
-	int32 CountSideFights32() const;
+	UFUNCTION(BlueprintCallable, Category = "RD") int32 CountSideFights32() const;
 	mutable int32 SideFights32 = 0;
 	mutable float SideFightsAt32 = -100.f;
 	FName LastThunderSet14;

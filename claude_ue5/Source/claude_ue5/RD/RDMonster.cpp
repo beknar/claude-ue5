@@ -1031,6 +1031,8 @@ bool ARDMonster::TickCombat(float Dt)
 		// (the list of 2026-11-14's third phase: "a soft floor of needles that muffles footsteps, good for stealth": out in the wilds,
 		// her steps on a quiet floor are heard from less far)
 		// (a hunting monster never comes here: bHunt sets bAggro above)
+		// (the list of 2026-12-25, PR 11: one with a gun looks as far as it shoots: a marksman 28 m off, its range 45 m, never saw her)
+		if (bOpenGround && Aggro > 0.f && HasGun32()) Aggro = FMath::Max(Aggro, RangedRange * 0.9f);
 		if (bOpenGround) Aggro *= G->WildQuietScale;
 		// (the list of 2026-11-22's caves: the spelunker's armour's quiet steps: she is noticed from a share of the distance)
 		if (G->GetPlayerCombat() && P == G->GetPlayerCombat()->GetOwner()) Aggro *= G->GetPlayerCombat()->GetNoticeMul16();
@@ -1053,6 +1055,7 @@ bool ARDMonster::TickCombat(float Dt)
 	CurrentFoe = P;
 	float Lose = bOpenGround && G->LoseDistance > 1.f ? FMath::Max(G->LoseDistance, G->WildAggroDistance * 1.8f) : G->LoseDistance;
 	if (bFinalBoss && G->bFinalBandFighting) Lose = FMath::Max(Lose, 4500.f);
+	if (bOpenGround && G->AggroDistance > 0.f && HasGun32()) Lose = FMath::Max(Lose, RangedRange * 1.2f);
 	if (FoeMo && !FoeMo->IsAlly() && !bAlly && G->AggroDistance > 0.f) Lose = FMath::Max(Lose, SideSight32 * 1.5f);
 	if (PreyT && G->AggroDistance > 0.f) { Lose = FMath::Max(Lose, G->WildFolkPreyCm14 * 1.6f); if (Dist < 1500.f) PreyT->ScareWild14(this); }
 	if (!bHunt && (Dist > Lose || Dz > (bOpenGround ? 900.f : 400.f) || (bOpenGround && !bAlly && FVector::Dist2D(L, HomeAt) > WildLeash)))

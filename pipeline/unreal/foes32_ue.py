@@ -167,8 +167,10 @@ def _track(a, n, bones=None):
 
 
 def clip_speed(a):
-    """a walk's ground speed (cm/s): its feet while they are planted"""
+    """a walk's ground speed (cm/s): its feet while they are planted, less the root's own way (the mannequin's walks carry it: their planted feet stand still)"""
     L, bs, t = _track(a, 60, lambda b: any(k in b.lower() for k in ("foot", "toe", "ball")) and "ik_" not in b.lower()); sp = []
+    _, rb, rt = _track(a, 60, lambda b: b.lower() == "root")
+    if rb: t = [[v - unreal.Vector(rt[i][0].x, rt[i][0].y, 0) for v in p] for i, p in enumerate(t)]
     for j in range(len(bs)):
         z = min(p[j].z for p in t)
         sp += [((t[i + 1][j].x - t[i][j].x) ** 2 + (t[i + 1][j].y - t[i][j].y) ** 2) ** 0.5 / (L / 60) for i in range(60) if t[i][j].z < z + 4 and t[i + 1][j].z < z + 4]

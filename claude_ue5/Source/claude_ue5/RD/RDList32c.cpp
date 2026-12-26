@@ -218,6 +218,15 @@ void ARDDungeonGenerator::TickHerds32(float Dt, const FVector& Her)
 				// (not under her eyes nearer than 45 m; on dry ground)
 				if (FVector2D::Distance(Q, H2) < 45.0) continue;
 				FRDWSample S; Wild->Sample(Q.X, Q.Y, S, false); if (S.WaterKind != 0 || S.Lava > 0.05f) { L->Gone.Add(K); continue; }
+				// (PR 12: a driven one only where its own length is clear, else a moment later farther along: one laid against a rock stood there: 888 junkcars32, h32b)
+				if (Kd.DriveCms > 0.f)
+				{
+					const FVector2D Wy = (HerdPoint32(L->H, Now - Lag + 1.0) - Q).GetSafeNormal();
+					auto At = [&](double F) { FVector V((Q.X + Wy.X * F) * 100.0, (Q.Y + Wy.Y * F) * 100.0, 0.0); V.Z = WildGroundZ(V) + 150.0; return V; };
+					const FVector Af = At(5.5), Ab = At(-5.5);          // (laid along the ground under it, its foot 60 cm over it)
+					FCollisionObjectQueryParams Oq; Oq.AddObjectTypesToQuery(ECC_WorldStatic); Oq.AddObjectTypesToQuery(ECC_WorldDynamic);
+					if (GetWorld()->OverlapAnyTestByObjectType((Af + Ab) * 0.5, (Af - Ab).Rotation().Quaternion(), Oq, FCollisionShape::MakeBox(FVector(560.f, 190.f, 90.f)))) continue;
+				}
 				M = LayHerdOne32(L->H, K, Q); if (!M) { L->Gone.Add(K); continue; }
 				L->Ms[K] = M; bLaid = true; ++Bodies;
 			}
