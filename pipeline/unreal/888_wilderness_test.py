@@ -23016,6 +23016,13 @@ def step_world32():
             if r_[0] != "ok": continue
             yield from wait_chunks(30, 50); yield from wait_cover16(40)
             g.set_weather(1, True); g.set_town_hour(12.0); yield from rwait(4.0)
+            # (the picture on open ground: rd.GoToBiome may put her on a tower's stone foot, which read as the wasteland's ground, w32a)
+            p0 = G["pawn"].get_actor_location()
+            for n_ in range(1, 25):
+                a_, r0 = n_ * 2.4, 60.0 + 12.0 * n_; ox, oy = p0.x / 100.0 + r0 * math.cos(a_), p0.y / 100.0 + r0 * math.sin(a_); q = [sample(ox + 25 * i, oy + 25 * j) for i in (-1, 0, 1) for j in (-1, 0, 1)]
+                if any(s["biome"] != b or s["water"] or s["rock"] > 0.3 or s["road"] > 0.02 for s in q): continue
+                ground_put(ox, oy); yield from wait_chunks(20, 50); yield from rwait(1.0)
+                if w32_ground(ox, oy)["pieces"] == 0: d["open_ground_after"] = n_; break
             at = G["pawn"].get_actor_location(); x, y = at.x / 100.0, at.y / 100.0; sm = sample(x, y); d["here"] = sm["biome"]; d["km"] = float(r_[4]); d["ground"] = w32_ground(x, y)
             best = 0.0
             for k in range(8):
@@ -23038,6 +23045,8 @@ def step_world32():
         res["villages"]["nearest_km"] = near; conds["one_of_each_near"] = all(k is not None and k < 15.0 for k in near.values())
         conds["houses_and_landmarks"] = all(int(v[6]) >= 8 and int(v[7]) >= 1 for v in Vs if v[2] != "plain") and all(int(v[7]) == 0 for v in Vs if v[2] == "plain")
         
+        # (the pads bare: with the villages' own buildings on them the trace down met a temple's roof, w32a)
+        q27_cvar("rd.Village32", 0)
         for k in ("forge", "holy", "arcane"):
             unreal.SystemLibrary.execute_console_command(G["w"], "rd.GoToVillage " + k); yield from rwait(1.0); yield from wait_chunks(40, 50); yield from wait_cover16(40); yield from rwait(2.0)
             at = G["pawn"].get_actor_location(); x, y = at.x / 100.0, at.y / 100.0; v = min(Vs, key=lambda q: math.hypot(float(q[4]) - x, float(q[5]) - y)); d = {"kind": v[2], "name": v[3], "from_middle_m": round(math.hypot(float(v[4]) - x, float(v[5]) - y), 1)}
@@ -23054,7 +23063,7 @@ def step_world32():
                         elif ht and ht[0]: zs.append(ht[4].z); d["house_on_landmark"] += isinstance(ht[10], unreal.StaticMeshComponent) and not isinstance(ht[10], unreal.InstancedStaticMeshComponent)
                 d["landmark_level_cm"].append([len(zs), round(max(zs) - min(zs), 1) if zs else None])
             res["villages"][k] = d
-        vl = [res["villages"][k] for k in ("forge", "holy", "arcane")]
+        q27_cvar("rd.Village32", 1); vl = [res["villages"][k] for k in ("forge", "holy", "arcane")]
         conds["goto_village"] = [d["kind"] for d in vl] == ["forge", "holy", "arcane"] and all(d["from_middle_m"] < 40.0 for d in vl)
         conds["landmark_pads_level"] = all(d["landmark_level_cm"] and all(q[0] >= 6 and q[1] is not None and q[1] < 60.0 for q in d["landmark_level_cm"]) for d in vl)
         # ---- the save's version; a save of the world before it
@@ -23074,7 +23083,7 @@ def step_world32():
         import traceback
         res["error"] = str(e_) + traceback.format_exc()[-800:]
     finally:
-        try: G["gen"].set_save_world_version28(0); G["pawn"].set_actor_hidden_in_game(False); unreal.SystemLibrary.execute_console_command(G["w"], "rd.Weather auto")
+        try: q27_cvar("rd.Village32", 1); G["gen"].set_save_world_version28(0); G["pawn"].set_actor_hidden_in_game(False); unreal.SystemLibrary.execute_console_command(G["w"], "rd.Weather auto")
         except Exception: pass
         res["saves_restored"] = saves_restore(snap); quiet(False)
     conds["no_error"] = "error" not in res
@@ -23494,9 +23503,12 @@ def foes32(res, ids, biome, tag, sizes):
     for k in ids:
         if k not in D: out[k] = {"missing": True}; continue
         d = D[k]; far = max(6.0, sizes.get(k, (0, 200))[1] / 55.0); quiet(True); ground_put(hx, hy); m = g.spawn_wild_foe29(k, hx + far, hy, tier); assert m, (k, "not spawned"); yield from rwait(0.9); face(m.get_actor_location())
+        # (turned three quarters to the camera, she out of the picture; its size its mesh's own box at its scale: a frill, a crest or a back's plates have no bone at their top, w32a)
+        m.set_actor_rotation(unreal.Rotator(roll=0, pitch=0, yaw=math.degrees(math.atan2(her().y - m.get_actor_location().y, her().x - m.get_actor_location().x)) + 50.0), True); G["pawn"].set_actor_hidden_in_game(True); yield from rwait(0.3)
+        bx = m.mesh.get_skinned_asset().get_bounds().box_extent; tall_ = 2.0 * bx.z * abs(m.mesh.get_world_scale().z)
         q = m.get_actor_location(); b = m.mesh.get_bone_names() if hasattr(m.mesh, "get_bone_names") else [m.mesh.get_bone_name(i) for i in range(m.mesh.get_num_bones())]; z = [m.mesh.get_socket_location(n).z for n in b if str(n).lower() not in ("root", "ik_foot_root", "ik_hand_root", "ik_hand_gun")]
-        e = {"height_cm": round(max(z) - g.wild_ground_z(q)), "low_bone_cm": round(min(z) - g.wild_ground_z(q), 1), "health": round(m.get_max_health()), "picture": bool((yield from shot_wait13(tag + "_" + k.replace("32", "").lower(), sec=8.0)))}
-        quiet(False); hits = 0; loss = 0.0; far0 = b32_dist(her(), m.get_actor_location()); least = far0; c.set_health(c.get_max_health()); last = c.get_health(); t0 = now(); br = set(); moved = 0.0; prev = m.get_actor_location()
+        e = {"height_cm": round(max(z) - g.wild_ground_z(q)), "mesh_cm": round(tall_), "low_bone_cm": round(min(z) - g.wild_ground_z(q), 1), "health": round(m.get_max_health()), "picture": bool((yield from shot_wait13(tag + "_" + k.replace("32", "").lower(), sec=8.0)))}
+        G["pawn"].set_actor_hidden_in_game(False); quiet(False); hits = 0; loss = 0.0; far0 = b32_dist(her(), m.get_actor_location()); least = far0; c.set_health(c.get_max_health()); last = c.get_health(); t0 = now(); br = set(); moved = 0.0; prev = m.get_actor_location()
         while now() - t0 < 12.0 and hits < 3:
             h_ = c.get_health()
             if h_ < last - 0.01: hits += 1; loss += last - h_
@@ -23559,7 +23571,7 @@ def rest32(hour0, start, extra=()):
         for m in extra:
             try: m.destroy_actor()
             except Exception: pass
-    for f_ in (rid, lambda: q27_cvar("rd.Herds32", 1), lambda: q27_cvar("rd.Waste32", 1), lambda: q27_cvar("rd.Weather", "auto"), lambda: g.set_town_hour(hour0), lambda: cb().set_health(cb().get_max_health()), lambda: g.wild_put_her(start.x / 100, start.y / 100)):
+    for f_ in (rid, lambda: G["pawn"].set_actor_hidden_in_game(False), lambda: q27_cvar("rd.Herds32", 1), lambda: q27_cvar("rd.Waste32", 1), lambda: q27_cvar("rd.Weather", "auto"), lambda: g.set_town_hour(hour0), lambda: cb().set_health(cb().get_max_health()), lambda: g.wild_put_her(start.x / 100, start.y / 100)):
         try: f_()
         except Exception: pass
     quiet(False)
@@ -23583,7 +23595,7 @@ def step_dinos32():
         res["error"] = str(e_) + traceback.format_exc()[-900:]
     finally: rest32(hour0, start)
     K = res.get("kinds", {}); T = res.get("height_blender_cm", {}); W = {k: e for k, e in K.items() if not e.get("missing")}
-    conds = {"no_error": "error" not in res, "all_there": len(W) == len(ids), "their_size": bool(W) and all(0.66 * T[k] <= e["height_cm"] <= 1.34 * T[k] for k, e in W.items()), "on_the_ground": bool(W) and all(-15 <= e["low_bone_cm"] <= 45 for e in W.values()),
+    conds = {"no_error": "error" not in res, "all_there": len(W) == len(ids), "their_size": bool(W) and all(0.75 * T[k] <= e["mesh_cm"] <= 1.34 * T[k] for k, e in W.items()), "on_the_ground": bool(W) and all(-15 <= e["low_bone_cm"] <= 45 for e in W.values()),
              "each_hurts_her": bool(W) and all(e["hits"] >= 1 for e in W.values()), "each_dies": bool(W) and all(e["dies"] for e in W.values()), "each_lies_down": bool(W) and all(e["lies_cm"] < 0.8 * e["height_cm"] for e in W.values()), "second_looks": res.get("second_looks") == len(ids)}
     res["conds"] = conds; res["failed"] = [k for k, v in conds.items() if v is not True]; step_result("dinos32", not res["failed"], **res)
 
