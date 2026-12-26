@@ -373,6 +373,7 @@ private:
 	UPROPERTY(Transient) FRDGun32 Gun32;
 	UPROPERTY(Transient) TObjectPtr<UStaticMeshComponent> GunMesh32;
 	int32 GunLeft32 = 0, GunShots32 = 0, GunPellets32 = 0, Reloads32 = 0, CoverState32 = 0;
+	bool bReloadClip32 = false;
 	float ReloadLeft32 = 0.f, CoverWait32 = 0.f, CoverTime32 = 0.f, CoverGo32 = 0.f;
 	FVector CoverAt32 = FVector::ZeroVector, PeekAt32 = FVector::ZeroVector, ShotFrom32 = FVector::ZeroVector, ShotWay32 = FVector::ZeroVector;
 	UPROPERTY(Transient) TObjectPtr<UAnimationAsset> RunAnim32;

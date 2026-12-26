@@ -1,0 +1,34 @@
+{
+  "comment": "the list of 2026-12-25, PR 11: the survivors' voices, their guns and reloads, converted by blender_numpy/rdc_sound_prep.py SourceArt/list32/raiders32_sounds.json SourceArt/list32/audio_raiders32 and read by 985 survivors. Chosen by name; nobody here heard them",
+  "root": "I:/game assets",
+  "packs": {
+    "hum": "complete rpg creator bundle",
+    "zom": "humble bundle - 2d game creation mega bundle/gdm-zombie-sound-pack-pro-version",
+    "storm": "gamedevmarket assets/Sci Fi Sound Effects Bundle/Stormwave Audio Sci-Fi Sound Effects Bundle"
+  },
+  "sets": {
+    "Monster.RaiderMan.Idle": {"from": [["hum", "Soldier_Boris_(Attention_Cough|Hmmm|Sigh)_\\d+\\.wav$"]], "max": 6, "max_len": 2.0, "level": -24, "volume": 0.6, "falloff": 1500.0, "pitch": 1.0, "pitch_var": 0.04, "inner": 300},
+    "Monster.RaiderMan.Roar": {"from": [["hum", "Soldier_Boris_(Battle_Cry)_\\d+\\.wav$"]], "max": 5, "max_len": 3.0, "level": -17, "volume": 0.95, "falloff": 3600.0, "pitch": 1.0, "pitch_var": 0.04, "inner": 300},
+    "Monster.RaiderMan.Attack": {"from": [["hum", "Soldier_Boris_(Attacking)_\\d+\\.wav$"]], "max": 6, "max_len": 1.5, "level": -19, "volume": 0.85, "falloff": 3000, "pitch": 1.0, "pitch_var": 0.04, "inner": 300},
+    "Monster.RaiderMan.Hurt": {"from": [["hum", "Soldier_Boris_(Pain|Sharp_Pain)_\\d+\\.wav$"]], "max": 7, "max_len": 1.4, "level": -19, "volume": 0.9, "falloff": 3000, "pitch": 1.0, "pitch_var": 0.04, "inner": 300},
+    "Monster.RaiderMan.Death": {"from": [["hum", "Soldier_Boris_(Death)_\\d+\\.wav$"]], "max": 5, "max_len": 3.0, "level": -18, "volume": 0.95, "falloff": 3000, "pitch": 1.0, "pitch_var": 0.04, "inner": 300},
+    "Monster.RaiderMan.Step": {"from": [["zom", "WAV/.*Footsteps_Zombie_Gravel_\\d+\\.wav$"]], "max": 6, "max_len": 0.8, "level": -24, "volume": 0.55, "pitch": 1.12, "pitch_var": 0.06, "inner": 200, "falloff": 1800},
+    "Monster.RaiderMan2.Idle": {"from": [["hum", "Soldier_Daniel_(Attention_Cough|Hmmm|Sigh)_\\d+\\.wav$"]], "max": 6, "max_len": 2.0, "level": -24, "volume": 0.6, "falloff": 1500.0, "pitch": 1.0, "pitch_var": 0.04, "inner": 300},
+    "Monster.RaiderMan2.Roar": {"from": [["hum", "Soldier_Daniel_(Battle_Cry)_\\d+\\.wav$"]], "max": 5, "max_len": 3.0, "level": -17, "volume": 0.95, "falloff": 3600.0, "pitch": 1.0, "pitch_var": 0.04, "inner": 300},
+    "Monster.RaiderMan2.Attack": {"from": [["hum", "Soldier_Daniel_(Attacking)_\\d+\\.wav$"]], "max": 6, "max_len": 1.5, "level": -19, "volume": 0.85, "falloff": 3000, "pitch": 1.0, "pitch_var": 0.04, "inner": 300},
+    "Monster.RaiderMan2.Hurt": {"from": [["hum", "Soldier_Daniel_(Pain|Sharp_Pain)_\\d+\\.wav$"]], "max": 7, "max_len": 1.4, "level": -19, "volume": 0.9, "falloff": 3000, "pitch": 1.0, "pitch_var": 0.04, "inner": 300},
+    "Monster.RaiderMan2.Death": {"from": [["hum", "Soldier_Daniel_(Death)_\\d+\\.wav$"]], "max": 5, "max_len": 3.0, "level": -18, "volume": 0.95, "falloff": 3000, "pitch": 1.0, "pitch_var": 0.04, "inner": 300},
+    "Monster.RaiderMan2.Step": {"from": [["zom", "WAV/.*Footsteps_Zombie_Gravel_\\d+\\.wav$"]], "max": 6, "max_len": 0.8, "level": -24, "volume": 0.55, "pitch": 1.12, "pitch_var": 0.06, "inner": 200, "falloff": 1800},
+    "Monster.RaiderWoman.Idle": {"from": [["hum", "Soldier_Kate_(Attention_Cough|Hmmm|Sigh)_\\d+\\.wav$"]], "max": 6, "max_len": 2.0, "level": -24, "volume": 0.6, "falloff": 1500.0, "pitch": 1.0, "pitch_var": 0.04, "inner": 300},
+    "Monster.RaiderWoman.Roar": {"from": [["hum", "Soldier_Kate_(Battle_Cry)_\\d+\\.wav$"]], "max": 5, "max_len": 3.0, "level": -17, "volume": 0.95, "falloff": 3600.0, "pitch": 1.0, "pitch_var": 0.04, "inner": 300},
+    "Monster.RaiderWoman.Attack": {"from": [["hum", "Soldier_Kate_(Attacking)_\\d+\\.wav$"]], "max": 6, "max_len": 1.5, "level": -19, "volume": 0.85, "falloff": 3000, "pitch": 1.0, "pitch_var": 0.04, "inner": 300},
+    "Monster.RaiderWoman.Hurt": {"from": [["hum", "Soldier_Kate_(Pain|Sharp_Pain)_\\d+\\.wav$"]], "max": 7, "max_len": 1.4, "level": -19, "volume": 0.9, "falloff": 3000, "pitch": 1.0, "pitch_var": 0.04, "inner": 300},
+    "Monster.RaiderWoman.Death": {"from": [["hum", "Soldier_Kate_(Death)_\\d+\\.wav$"]], "max": 5, "max_len": 3.0, "level": -18, "volume": 0.95, "falloff": 3000, "pitch": 1.0, "pitch_var": 0.04, "inner": 300},
+    "Monster.RaiderWoman.Step": {"from": [["zom", "WAV/.*Footsteps_Zombie_Gravel_\\d+\\.wav$"]], "max": 6, "max_len": 0.8, "level": -24, "volume": 0.55, "pitch": 1.12, "pitch_var": 0.06, "inner": 200, "falloff": 1800},
+    "Gun.PipeRifle": {"from": [["storm", "Weapons/.*/Sci-Fi Ballistic Weapon Shot[ _]*\\d*\\.wav$"]], "max": 5, "max_len": 2.2, "level": -15, "volume": 1.0, "pitch": 0.95, "pitch_var": 0.04, "inner": 700, "falloff": 9000},
+    "Gun.SawnOff": {"from": [["storm", "Weapons/.*/Sci-Fi Heavy Ballistic Weapon Shot[ _]*\\d*\\.wav$"]], "max": 5, "max_len": 2.2, "level": -15, "volume": 1.0, "pitch": 0.9, "pitch_var": 0.04, "inner": 700, "falloff": 8000},
+    "Gun.BoltPistol": {"from": [["storm", "Weapons/.*/Sci-Fi Bolt Thrower Shot[ _]*\\d*\\.wav$"]], "max": 5, "max_len": 2.2, "level": -15, "volume": 0.9, "pitch": 1.0, "pitch_var": 0.04, "inner": 700, "falloff": 5000},
+    "Gun.ScopedRifle": {"from": [["storm", "Weapons/.*/Sci-Fi Heavy Ballistic Cannon Shot[ _]*\\d*\\.wav$"]], "max": 5, "max_len": 2.2, "level": -15, "volume": 1.0, "pitch": 1.1, "pitch_var": 0.04, "inner": 700, "falloff": 14000},
+    "Gun.Reload": {"from": [["storm", "Weapons/.*/Sci-Fi Weapon (Reload|Magazine Insert)[ _]*\\d*\\.wav$"]], "max": 5, "max_len": 2.5, "level": -22, "volume": 0.7, "pitch": 0.95, "pitch_var": 0.04, "inner": 250, "falloff": 2200}
+  }
+}

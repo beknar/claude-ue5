@@ -108,8 +108,21 @@ bool ARDMonster::TickGunner32(AActor* P, const FVector& D, float Dist, float Dz,
 	{
 		if (ReloadLeft32 >= Gun32.Reload && AttackTime < 0.f) { if (!Gun32.ReloadSound.IsNone()) G->PlaySoundAt(Gun32.ReloadSound, L); ++Reloads32; }
 		ReloadLeft32 -= Dt;
-		if (ReloadLeft32 <= 0.f) { ReloadLeft32 = 0.f; GunLeft32 = Gun32.Magazine; }
+		if (ReloadLeft32 <= 0.f)
+		{
+			ReloadLeft32 = 0.f; GunLeft32 = Gun32.Magazine;
+			if (bReloadClip32 && !bWalkingAnim && IdleAnim) Clip32(IdleAnim, true);
+			bReloadClip32 = false;
+		}
 	}
+	// (standing, it reloads with its hands; on the way anywhere it walks as it walks)
+	auto Stand = [&]()
+	{
+		Face(D, Dt);
+		if (bWalkingAnim) bReloadClip32 = false;
+		SetWalkingAnim(false);
+		if (ReloadLeft32 > 0.4f && Gun32.ReloadClip && !bReloadClip32 && AttackTime < 0.f) { Clip32(Gun32.ReloadClip, false); bReloadClip32 = true; }
+	};
 	if (Gap <= Reach * 0.7f) { CoverState32 = RDL32fOpen; return false; }          // (at arm's length: its blows)
 	const float Pace = WalkSpeed * SpeedMul(), Fast = FMath::Max(Pace, RunSpeed32 * SpeedMul());
 	auto WalkBy = [&](const FVector& Dir, float Speed)
@@ -144,7 +157,7 @@ bool ARDMonster::TickGunner32(AActor* P, const FVector& D, float Dist, float Dz,
 		if (CoverState32 == RDL32fBehind)
 		{
 			CombatBranch = TEXT("cover32"); CoverTime32 += Dt;
-			Face(D, Dt); SetWalkingAnim(false);
+			Stand();
 			if (ReloadLeft32 <= 0.f && RangedWaitLeft <= 0.4f) { CoverState32 = RDL32fPeek; CoverGo32 = 4.f; }
 			return true;
 		}
@@ -159,7 +172,7 @@ bool ARDMonster::TickGunner32(AActor* P, const FVector& D, float Dist, float Dz,
 	if (TryShoot(P, D, Dist, Dz, Gap, Dt)) { CombatBranch = TEXT("shoot"); return true; }
 	const float Keep = FMath::Min(Gun32.Keep, RangedRange * 0.85f);
 	if (Dist < Keep * 0.8f) { CombatBranch = TEXT("back32"); WalkBy(-Fw, Dist < Keep * 0.45f ? Fast : Pace); return true; }
-	if (Dist <= RangedRange * 0.95f && (RangedWaitLeft > 0.f || ReloadLeft32 > 0.f)) { CombatBranch = TEXT("keep32"); Face(D, Dt); SetWalkingAnim(false); return true; }
+	if (Dist <= RangedRange * 0.95f && (RangedWaitLeft > 0.f || ReloadLeft32 > 0.f)) { CombatBranch = TEXT("keep32"); Stand(); return true; }
 	return false;          // (too far, or no sight of its foe: it comes on)
 }
 
