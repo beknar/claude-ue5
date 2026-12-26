@@ -4,6 +4,7 @@ lairs"): drawn by this script (our own designs: ivory figures with a dark outlin
 wmap_<kind>.png, and the map's fog (wmap_fog.png, a tiling cloud) and her cursor ring (wmap_select.png).
     python wild_symbols.py <out_dir>      (Pillow, numpy)
 887_wilderness.py symbols <out_dir> imports them into brokenspire's UIArt."""
+import math
 import sys, os, math
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
@@ -190,6 +191,36 @@ def waystone():
     return finish(f)
 
 
+def village_of(mark):
+    """(the list of 2026-12-25: the forge, holy and arcane villages): the village's two houses with its own building behind them"""
+    out = Image.new("RGBA", (256, 256), (0, 0, 0, 0)); f = canvas(); mark(ImageDraw.Draw(f)); out.alpha_composite(finish(f))
+    for x, y, s in ((0.24, 0.70, 0.86), (0.76, 0.70, 0.86)): f = canvas(); house_at(ImageDraw.Draw(f), x, y, s); out.alpha_composite(finish(f))
+    return out
+
+
+def villageforge():
+    def mark(d):                                                       # a furnace, its two chimneys, a wheel of teeth over it
+        rect(d, 0.34, 0.44, 0.66, 0.86); rect(d, 0.36, 0.10, 0.45, 0.46); rect(d, 0.56, 0.20, 0.64, 0.46); rect(d, 0.34, 0.08, 0.47, 0.13); rect(d, 0.54, 0.18, 0.66, 0.23)
+        for k in range(8): a = math.pi * k / 4; x, y = 0.5 + 0.12 * math.cos(a), 0.62 + 0.12 * math.sin(a); ell(d, x - 0.032, y - 0.032, x + 0.032, y + 0.032, INK)
+        ell(d, 0.39, 0.51, 0.61, 0.73, INK); ell(d, 0.445, 0.565, 0.555, 0.675)
+    return village_of(mark)
+
+
+def villageholy():
+    def mark(d):                                                       # a temple's dome, its pillars and the ring over it
+        d.pieslice([0.33 * S, 0.24 * S, 0.67 * S, 0.62 * S], 180, 360, fill=IVORY); rect(d, 0.31, 0.43, 0.69, 0.49)
+        for x in (0.33, 0.42, 0.51, 0.60): rect(d, x, 0.49, x + 0.05, 0.86)
+        d.ellipse([0.43 * S, 0.05 * S, 0.57 * S, 0.19 * S], outline=IVORY, width=int(0.03 * S)); rect(d, 0.485, 0.18, 0.515, 0.26)
+    return village_of(mark)
+
+
+def villagearcane():
+    def mark(d):                                                       # a spire and the star over it
+        poly(d, [(0.41, 0.86), (0.46, 0.30), (0.50, 0.22), (0.54, 0.30), (0.59, 0.86)]); poly(d, [(0.36, 0.60), (0.42, 0.52), (0.42, 0.66)]); poly(d, [(0.64, 0.60), (0.58, 0.52), (0.58, 0.66)])
+        poly(d, [(0.50, 0.01), (0.53, 0.09), (0.61, 0.12), (0.53, 0.15), (0.50, 0.23), (0.47, 0.15), (0.39, 0.12), (0.47, 0.09)])
+    return village_of(mark)
+
+
 def select():
     f = canvas(); d = ImageDraw.Draw(f)
     d.ellipse([0.08 * S, 0.08 * S, 0.92 * S, 0.92 * S], outline=(250, 214, 120, 255), width=int(0.06 * S))
@@ -211,11 +242,11 @@ if __name__ == "__main__":
     out = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else "wild_symbols")
     os.makedirs(out, exist_ok=True)
     for name, fn in (("town", town), ("city", city), ("village", village), ("house", house), ("camp", camp), ("spawn", spawn), ("ruins", ruins),
-                     ("ritual", ritual), ("cave", cave), ("lair", lair), ("farmstead", farmstead), ("horse", horse), ("lookout", lookout), ("waystone", waystone), ("select", select), ("fog", fog)):
+                     ("ritual", ritual), ("cave", cave), ("lair", lair), ("farmstead", farmstead), ("horse", horse), ("lookout", lookout), ("waystone", waystone), ("villageforge", villageforge), ("villageholy", villageholy), ("villagearcane", villagearcane), ("select", select), ("fog", fog)):
         fn().save(os.path.join(out, f"wmap_{name}.png"))
     # a contact sheet to look at
-    names = ["town", "city", "village", "house", "camp", "spawn", "ruins", "ritual", "cave", "lair", "farmstead", "horse", "lookout", "waystone"]
-    sheet = Image.new("RGBA", (256 * 5, 256 * 3), (120, 126, 110, 255))          # (5 x 3: fourteen symbols)
-    for i, n in enumerate(names): sheet.alpha_composite(Image.open(os.path.join(out, f"wmap_{n}.png")), ((i % 5) * 256, (i // 5) * 256))
+    names = ["town", "city", "village", "house", "camp", "spawn", "ruins", "ritual", "cave", "lair", "farmstead", "horse", "lookout", "waystone", "villageforge", "villageholy", "villagearcane"]
+    sheet = Image.new("RGBA", (256 * 6, 256 * 3), (120, 126, 110, 255))          # (6 x 3: seventeen symbols)
+    for i, n in enumerate(names): sheet.alpha_composite(Image.open(os.path.join(out, f"wmap_{n}.png")), ((i % 6) * 256, (i // 6) * 256))
     sheet.save(os.path.join(out, "_sheet.png"))
     print("WILDSYM", out, len(names) + 2)
