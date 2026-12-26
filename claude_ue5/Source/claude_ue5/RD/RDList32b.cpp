@@ -239,7 +239,8 @@ AActor* ARDMonster::SideFoe32(float BestD) const
 			if (!M || M->IsDead() || M->IsBuried29() || !FightsSide32(M)) continue;
 			// (the one it is after already is kept while no other is much nearer)
 			// (and the weak before the strong: one that is hurt, one that runs (the young, the light), counts as nearer)
-			const float D = FVector::Dist2D(M->GetActorLocation(), L) * (M == Was ? 0.7f : 1.f) * (M->bFlees32 ? 0.75f : 1.f) * FMath::Lerp(0.6f, 1.f, FMath::Clamp(M->Health / FMath::Max(M->MaxHealth, 1.f), 0.f, 1.f));
+			const float Far = FVector::Dist2D(M->GetActorLocation(), L); if (Far >= SideSight32 * (M == Was ? 1.4f : 1.f)) continue;
+			const float D = Far * (M == Was ? 0.7f : 1.f) * (M->bFlees32 ? 0.75f : 1.f) * FMath::Lerp(0.6f, 1.f, FMath::Clamp(M->Health / FMath::Max(M->MaxHealth, 1.f), 0.f, 1.f));
 			if (D < Bd) { Bd = D; Best = M; }
 		}
 		if (Best && Best != Was && G->CountSideFights32() >= CVarRDSideFights32.GetValueOnGameThread()) Best = nullptr;
