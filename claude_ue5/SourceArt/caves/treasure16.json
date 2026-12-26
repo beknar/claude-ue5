@@ -34,8 +34,8 @@
    {"name": "cold", "biomes": ["arctic regions", "glacial", "tundras", "cold steppes", "taigas", "boreal pine forest", "volcanic tundra"], "items": ["Geode Shard (Blue)", "Frost Quartz"]},
    {"name": "mountains", "biomes": ["mountains", "mountains and peaks", "hills", "highland moorland"], "items": ["Geode Shard (White)", "Frost Quartz"]},
    {"name": "volcanic", "biomes": ["volcanoes", "burned plain", "geothermal caldera"], "items": ["Geode Shard (Red)", "Sun-glass"]},
-   {"name": "desert", "biomes": ["canyons", "canyon networks", "mesas", "savannahs"], "items": ["Geode Shard (Yellow)", "Sun-glass"]},
-   {"name": "forest", "biomes": ["pine forests", "temperate autumn forests", "temperate aspen", "marshes", "wetlands", "jungles"], "items": ["Geode Shard (Green)"]},
+   {"name": "desert", "biomes": ["canyons", "canyon networks", "mesas", "savannahs", "wasteland"], "items": ["Geode Shard (Yellow)", "Sun-glass"]},
+   {"name": "forest", "biomes": ["pine forests", "temperate autumn forests", "temperate aspen", "marshes", "wetlands", "jungles", "dinosaur steppes"], "items": ["Geode Shard (Green)"]},
    {"name": "open", "biomes": ["grasslands", "meadows", "farms", "plains", "coastal regions", "rocky coastal"], "items": ["Geode Shard (Violet)"]}
   ],
   "nodes": [

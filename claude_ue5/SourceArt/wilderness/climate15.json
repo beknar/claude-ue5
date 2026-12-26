@@ -8,10 +8,10 @@
     ["Orc Raider’s Armour", 0.3, 0.0], ["Gnur’s Armour", 0.3, 0.0], ["Dardan’s Armour", 0.3, 0.0], ["Costalmed’s Armour", 0.35, -0.1],
     ["Desert Hero’s Armour", 0.0, 0.5], ["Tiefling’s Armour", 0.0, 0.2], ["Orme’s Armour", 0.0, 0.2]
   ],
-  "heat": {"biomes": ["canyons", "canyon networks", "mesas", "savannahs", "burned plain", "jungles"], "from": 10, "to": 17, "seconds": 90},
+  "heat": {"biomes": ["canyons", "canyon networks", "mesas", "savannahs", "burned plain", "jungles", "dinosaur steppes", "wasteland"], "from": 10, "to": 17, "seconds": 90},
   "herbs": [
     {"item": "Frostleaf", "biomes": ["arctic regions", "glacial", "mountains and peaks", "tundras", "cold steppes", "taigas"]},
-    {"item": "Sandroot", "biomes": ["canyons", "canyon networks", "mesas", "savannahs", "burned plain"]}
+    {"item": "Sandroot", "biomes": ["canyons", "canyon networks", "mesas", "savannahs", "burned plain", "wasteland"]}
   ],
   "items": [
     {"name": "Frostleaf", "like": "Herbs", "icon": "frostleaf", "looks": "A pale mountain herb rimed with frost. Cooked with meat at an oven, it keeps the cold off."},

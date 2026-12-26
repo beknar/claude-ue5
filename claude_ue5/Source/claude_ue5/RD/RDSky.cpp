@@ -250,7 +250,7 @@ void ARDDungeonGenerator::TickSky7(float Dt, APlayerController* PC)
 		// (the list of 2026-11-14: the regions of whiteouts and of dust storms)
 		const FString Bn = Wild->BiomeName(S.Biome);
 		bWhiteLand = Bn == TEXT("cold steppes") || Bn == TEXT("tundras") || Bn == TEXT("arctic regions") || Bn == TEXT("glacial") || Bn == TEXT("mountains and peaks");
-		bDustLand = Bn == TEXT("savannahs") || Bn == TEXT("cold steppes") || Bn == TEXT("burned plain") || Bn == TEXT("canyons") || Bn == TEXT("canyon networks") || Bn == TEXT("mesas");
+		bDustLand = Bn == TEXT("savannahs") || Bn == TEXT("cold steppes") || Bn == TEXT("burned plain") || Bn == TEXT("canyons") || Bn == TEXT("canyon networks") || Bn == TEXT("mesas") || Bn == TEXT("wasteland");
 		// (the fourth phase: "rolling mist that wipes out landmarks and gets people lost": the moors' fog comes three times as often)
 		// (the tenth phase: "sound and fog": a list, the marshes' and the coasts' too (WildFogBiomes; the moors' alone when it is empty))
 		bMoorLand = WildFogBiomes.Num() > 0 ? WildFogBiomes.Contains(Bn) : Bn == TEXT("highland moorland");
