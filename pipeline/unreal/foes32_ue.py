@@ -157,6 +157,45 @@ def static(f, folder, name, again=False, solid=True):
     eal.save_loaded_asset(m, False); return m
 
 
+# ------------------------------------------------------------------------------------------------ a pack's body and clips, measured (as 980 measures them)
+APE = unreal.AnimPoseExtensions; WORLD = unreal.AnimPoseSpaces.WORLD
+
+
+def _track(a, n, bones=None):
+    o = unreal.AnimPoseEvaluationOptions(); L = a.get_play_length(); ps = [APE.get_anim_pose_at_time(a, L * i / n, o) for i in range(n + 1)]; nm = [str(b) for b in APE.get_bone_names(ps[0])]
+    bones = [b for b in nm if bones is None or bones(b)]; return L, bones, [[APE.get_bone_pose(p, b, WORLD).translation for b in bones] for p in ps]
+
+
+def clip_speed(a):
+    """a walk's ground speed (cm/s): its feet while they are planted"""
+    L, bs, t = _track(a, 60, lambda b: any(k in b.lower() for k in ("foot", "toe", "ball")) and "ik_" not in b.lower()); sp = []
+    for j in range(len(bs)):
+        z = min(p[j].z for p in t)
+        sp += [((t[i + 1][j].x - t[i][j].x) ** 2 + (t[i + 1][j].y - t[i][j].y) ** 2) ** 0.5 / (L / 60) for i in range(60) if t[i][j].z < z + 4 and t[i + 1][j].z < z + 4]
+    sp = sorted(s for s in sp if s > 5); return sp[len(sp) // 2] if sp else None
+
+
+def blow_time(a):
+    """when its fastest bone is fastest"""
+    n = 30; L, bs, t = _track(a, n); sp = [max((t[k + 1][j] - t[k][j]).length() for j in range(len(bs))) for k in range(n)]; sm = [sum(sp[max(0, k - 1):k + 2]) / len(sp[max(0, k - 1):k + 2]) for k in range(n)]
+    return min(max(L * (max(range(n), key=lambda i: sm[i]) + 0.5) / n, 0.15), L - 0.1)
+
+
+def pack_body(e):
+    """(mesh, {clip name: sequence}, measures, share of the clips' bones found on the body) of a kind made from a pack: e["mesh"], e["pack_clips"] {name: path}"""
+    m = need(e["mesh"]); s = m.get_editor_property("skeleton"); o = unreal.AnimPoseEvaluationOptions(); q = {k: need(p) for k, p in e["pack_clips"].items()}; share = 1.0
+    mine = {str(b) for b in APE.get_bone_names(APE.get_reference_pose(s))}
+    for a in q.values():
+        k = a.get_editor_property("skeleton")
+        if k == s: continue
+        th = {str(b) for b in APE.get_bone_names(APE.get_anim_pose_at_time(a, 0.0, o))}; share = min(share, len(th & mine) / max(1, len(th)))
+        assert share >= 0.8, (e["name"], "its skeleton has", round(share, 2), "of the bones of", a.get_name())
+        if not any(x == k for x in s.get_editor_property("compatible_skeletons")): s.add_compatible_skeleton(k); eal.save_loaded_asset(s, False)
+    c = e["clips"]; b = m.get_bounds(); sc = float(e.get("scale", 1.0)); R = {"walk": clip_speed(q[c["walk"]]) or 90.0, "hits": {a: blow_time(q[a]) for a in c["attacks"]}, "low": (b.origin.z - b.box_extent.z) * sc, "height": b.box_extent.z * 2 * sc}
+    if c.get("run"): R["run"] = clip_speed(q[c["run"]]) or R["walk"] * 2.2
+    return m, q, R, share
+
+
 # ------------------------------------------------------------------------------------------------ the tables
 def dmg(n): return getattr(unreal.RDDamageType, n.upper()) if n else unreal.RDDamageType.NONE
 
@@ -209,12 +248,13 @@ def herd(e):
     S("loot", list(e.get("loot", []))); return h
 
 
-def sounds(g, js, folder):
-    """the sets of SourceArt/list32/<js> (converted into <folder>) put on the generator: {key: set}"""
+def sounds(g, js, folder, only=None):
+    """the sets of SourceArt/list32/<js> (converted into <folder>) put on the generator: {key: set}; only: the monsters' sound sets wanted"""
     J = jread(js); aud = os.path.join(ART, folder); idx = os.path.join(aud, "index.json"); assert os.path.exists(idx), ("convert them first: rdc_sound_prep.py", js, folder)
     I = json.load(open(idx, encoding="utf-8")); dest = f"{ROOT}/Audio"; made = {}
     if not eal.does_directory_exist(dest): eal.make_directory(dest)
     for key, q in J["sets"].items():
+        if only is not None and key.split(".")[1] not in only: continue
         ws = []
         for f in I.get(key, {}).get("files", []):
             _task(os.path.join(aud, f), dest, "SW_" + f[:-4], None); w = load(f"{dest}/SW_{f[:-4]}"); assert w, ("not imported", f); w.set_editor_property("looping", bool(q.get("loop", False))); eal.save_loaded_asset(w, False); ws.append(w)
