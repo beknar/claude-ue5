@@ -1,0 +1,789 @@
+{
+ "_": {
+  "units": "cm",
+  "frame": "the pivot in the middle of the right hand's grip; +X the way of the barrel, the haft or the shield's face; +Z up, or the way the edge faces; in Unreal (x, -y, z)",
+  "slot": "M_Rust_Arms",
+  "maps": [
+   "tex/foes/T_Rust_Arms_D.png",
+   "tex/foes/T_Rust_Arms_N.png",
+   "tex/foes/T_Rust_Arms_ORM.png"
+  ],
+  "normal": "OpenGL's green: flip it in Unreal",
+  "limits": {
+   "triangles": 6000
+  },
+  "atlas_covered": 0.485
+ },
+ "PipeRifle": {
+  "fbx": "kits/foes/SM_Rust_PipeRifle.fbx",
+  "kind": "gun, two hands",
+  "barrel_axis": [
+   1,
+   0,
+   0
+  ],
+  "up": [
+   0,
+   0,
+   1
+  ],
+  "grip": {
+   "middle_cm": [
+    0,
+    0,
+    0
+   ],
+   "axis": [
+    0.287,
+    0.0,
+    0.958
+   ],
+   "radius_cm": 1.75,
+   "length_cm": 10.5
+  },
+  "muzzle_cm": [
+   63.5,
+   0,
+   9.4
+  ],
+  "left_hand_cm": [
+   38.0,
+   0,
+   3.9
+  ],
+  "triangles": 3216,
+  "size_cm": [
+   93.6,
+   8.9,
+   23.0
+  ],
+  "box_cm": [
+   [
+    -30.1,
+    -6.5,
+    -9.6
+   ],
+   [
+    63.5,
+    2.3,
+    13.4
+   ]
+  ],
+  "read_back": {
+   "triangles": 3216,
+   "slots": [
+    "M_Rust_Arms"
+   ],
+   "box_cm": [
+    [
+     -30.1,
+     -6.5,
+     -9.6
+    ],
+    [
+     63.5,
+     2.3,
+     13.4
+    ]
+   ]
+  }
+ },
+ "SawnOff": {
+  "fbx": "kits/foes/SM_Rust_SawnOff.fbx",
+  "kind": "gun, one or two hands",
+  "barrel_axis": [
+   1,
+   0,
+   0
+  ],
+  "up": [
+   0,
+   0,
+   1
+  ],
+  "grip": {
+   "middle_cm": [
+    0,
+    0,
+    0
+   ],
+   "axis": [
+    0.527,
+    0.0,
+    0.85
+   ],
+   "radius_cm": 1.85,
+   "length_cm": 11.0
+  },
+  "muzzle_cm": [
+   35.5,
+   0,
+   7.8
+  ],
+  "left_hand_cm": [
+   20.5,
+   0,
+   5.6
+  ],
+  "triangles": 2522,
+  "size_cm": [
+   40.2,
+   6.2,
+   17.6
+  ],
+  "box_cm": [
+   [
+    -4.7,
+    -3.1,
+    -5.8
+   ],
+   [
+    35.5,
+    3.1,
+    11.8
+   ]
+  ],
+  "read_back": {
+   "triangles": 2522,
+   "slots": [
+    "M_Rust_Arms"
+   ],
+   "box_cm": [
+    [
+     -4.7,
+     -3.1,
+     -5.8
+    ],
+    [
+     35.5,
+     3.1,
+     11.8
+    ]
+   ]
+  }
+ },
+ "BoltPistol": {
+  "fbx": "kits/foes/SM_Rust_BoltPistol.fbx",
+  "kind": "gun, one hand",
+  "barrel_axis": [
+   1,
+   0,
+   0
+  ],
+  "up": [
+   0,
+   0,
+   1
+  ],
+  "grip": {
+   "middle_cm": [
+    0,
+    0,
+    0
+   ],
+   "axis": [
+    0.233,
+    0.0,
+    0.972
+   ],
+   "radius_cm": 1.85,
+   "length_cm": 11.2
+  },
+  "muzzle_cm": [
+   26.0,
+   0,
+   9.0
+  ],
+  "left_hand_cm": [
+   1.0,
+   2.5,
+   -1.0
+  ],
+  "left_hand_note": "over the right hand when two are used",
+  "triangles": 3118,
+  "size_cm": [
+   31.1,
+   6.6,
+   20.4
+  ],
+  "box_cm": [
+   [
+    -4.6,
+    -3.3,
+    -6.9
+   ],
+   [
+    26.6,
+    3.3,
+    13.5
+   ]
+  ],
+  "read_back": {
+   "triangles": 3118,
+   "slots": [
+    "M_Rust_Arms"
+   ],
+   "box_cm": [
+    [
+     -4.6,
+     -3.3,
+     -6.9
+    ],
+    [
+     26.6,
+     3.3,
+     13.5
+    ]
+   ]
+  }
+ },
+ "ScopedRifle": {
+  "fbx": "kits/foes/SM_Rust_ScopedRifle.fbx",
+  "kind": "gun, two hands",
+  "barrel_axis": [
+   1,
+   0,
+   0
+  ],
+  "up": [
+   0,
+   0,
+   1
+  ],
+  "grip": {
+   "middle_cm": [
+    0,
+    0,
+    0
+   ],
+   "axis": [
+    0.545,
+    0.0,
+    0.838
+   ],
+   "radius_cm": 2.25,
+   "length_cm": 9.8
+  },
+  "muzzle_cm": [
+   87.4,
+   0,
+   9.0
+  ],
+  "left_hand_cm": [
+   36.5,
+   0,
+   6.2
+  ],
+  "scope_eye_cm": [
+   0.2,
+   0,
+   14.0
+  ],
+  "triangles": 3880,
+  "size_cm": [
+   120.7,
+   8.9,
+   29.4
+  ],
+  "box_cm": [
+   [
+    -33.3,
+    -6.2,
+    -12.9
+   ],
+   [
+    87.4,
+    2.7,
+    16.5
+   ]
+  ],
+  "read_back": {
+   "triangles": 3880,
+   "slots": [
+    "M_Rust_Arms"
+   ],
+   "box_cm": [
+    [
+     -33.3,
+     -6.2,
+     -12.9
+    ],
+    [
+     87.4,
+     2.7,
+     16.5
+    ]
+   ]
+  }
+ },
+ "RebarClub": {
+  "fbx": "kits/foes/SM_Rust_RebarClub.fbx",
+  "kind": "blunt, one or two hands",
+  "haft_axis": [
+   1,
+   0,
+   0
+  ],
+  "up": [
+   0,
+   0,
+   1
+  ],
+  "grip": {
+   "middle_cm": [
+    0,
+    0,
+    0
+   ],
+   "axis": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "radius_cm": 2.15,
+   "length_cm": 20.0
+  },
+  "left_hand_cm": [
+   18.0,
+   0,
+   0
+  ],
+  "triangles": 3396,
+  "size_cm": [
+   91.6,
+   23.5,
+   21.5
+  ],
+  "box_cm": [
+   [
+    -15.8,
+    -12.2,
+    -10.4
+   ],
+   [
+    75.7,
+    11.3,
+    11.2
+   ]
+  ],
+  "head_box_cm": [
+   [
+    50.3,
+    -12.2,
+    -10.4
+   ],
+   [
+    75.7,
+    11.3,
+    11.2
+   ]
+  ],
+  "read_back": {
+   "triangles": 3396,
+   "slots": [
+    "M_Rust_Arms"
+   ],
+   "box_cm": [
+    [
+     -15.8,
+     -12.2,
+     -10.4
+    ],
+    [
+     75.7,
+     11.3,
+     11.2
+    ]
+   ]
+  }
+ },
+ "SawAxe": {
+  "fbx": "kits/foes/SM_Rust_SawAxe.fbx",
+  "kind": "edge, one or two hands",
+  "haft_axis": [
+   1,
+   0,
+   0
+  ],
+  "edge_faces": [
+   0,
+   0,
+   1
+  ],
+  "grip": {
+   "middle_cm": [
+    0,
+    0,
+    0
+   ],
+   "axis": [
+    1.0,
+    0.0,
+    0.012
+   ],
+   "radius_cm": 1.95,
+   "length_cm": 21.0
+  },
+  "left_hand_cm": [
+   18.0,
+   0,
+   0
+  ],
+  "triangles": 2788,
+  "size_cm": [
+   77.7,
+   6.4,
+   22.4
+  ],
+  "box_cm": [
+   [
+    -13.8,
+    -3.0,
+    -3.1
+   ],
+   [
+    63.9,
+    3.4,
+    19.4
+   ]
+  ],
+  "head_box_cm": [
+   [
+    31.1,
+    -3.0,
+    -2.7
+   ],
+   [
+    63.9,
+    3.4,
+    19.4
+   ]
+  ],
+  "read_back": {
+   "triangles": 2788,
+   "slots": [
+    "M_Rust_Arms"
+   ],
+   "box_cm": [
+    [
+     -13.8,
+     -3.0,
+     -3.1
+    ],
+    [
+     63.9,
+     3.4,
+     19.4
+    ]
+   ]
+  }
+ },
+ "Machete": {
+  "fbx": "kits/foes/SM_Rust_Machete.fbx",
+  "kind": "edge, one hand",
+  "blade_axis": [
+   1,
+   0,
+   0
+  ],
+  "edge_faces": [
+   0,
+   0,
+   1
+  ],
+  "grip": {
+   "middle_cm": [
+    0,
+    0,
+    0
+   ],
+   "axis": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "radius_cm": 1.7,
+   "length_cm": 12.5
+  },
+  "triangles": 1244,
+  "size_cm": [
+   62.7,
+   3.9,
+   13.1
+  ],
+  "box_cm": [
+   [
+    -12.2,
+    -1.9,
+    -7.7
+   ],
+   [
+    50.5,
+    1.9,
+    5.4
+   ]
+  ],
+  "head_box_cm": [
+   [
+    7.5,
+    -0.2,
+    -2.1
+   ],
+   [
+    50.5,
+    0.2,
+    5.4
+   ]
+  ],
+  "read_back": {
+   "triangles": 1244,
+   "slots": [
+    "M_Rust_Arms"
+   ],
+   "box_cm": [
+    [
+     -12.2,
+     -1.9,
+     -7.7
+    ],
+    [
+     50.5,
+     1.9,
+     5.4
+    ]
+   ]
+  }
+ },
+ "PipeWrench": {
+  "fbx": "kits/foes/SM_Rust_PipeWrench.fbx",
+  "kind": "blunt, one or two hands",
+  "haft_axis": [
+   1,
+   0,
+   0
+  ],
+  "up": [
+   0,
+   0,
+   1
+  ],
+  "grip": {
+   "middle_cm": [
+    0,
+    0,
+    0
+   ],
+   "axis": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "radius_cm": 1.9,
+   "length_cm": 16.5
+  },
+  "left_hand_cm": [
+   16.0,
+   0,
+   0
+  ],
+  "triangles": 1476,
+  "size_cm": [
+   71.4,
+   4.8,
+   9.5
+  ],
+  "box_cm": [
+   [
+    -13.4,
+    -2.4,
+    -4.3
+   ],
+   [
+    58.0,
+    2.4,
+    5.2
+   ]
+  ],
+  "head_box_cm": [
+   [
+    33.0,
+    -2.4,
+    -4.3
+   ],
+   [
+    58.0,
+    2.4,
+    5.2
+   ]
+  ],
+  "read_back": {
+   "triangles": 1476,
+   "slots": [
+    "M_Rust_Arms"
+   ],
+   "box_cm": [
+    [
+     -13.4,
+     -2.4,
+     -4.3
+    ],
+    [
+     58.0,
+     2.4,
+     5.2
+    ]
+   ]
+  }
+ },
+ "SpikedBat": {
+  "fbx": "kits/foes/SM_Rust_SpikedBat.fbx",
+  "kind": "blunt, one or two hands",
+  "haft_axis": [
+   1,
+   0,
+   0
+  ],
+  "up": [
+   0,
+   0,
+   1
+  ],
+  "grip": {
+   "middle_cm": [
+    0,
+    0,
+    0
+   ],
+   "axis": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "radius_cm": 1.82,
+   "length_cm": 20.0
+  },
+  "left_hand_cm": [
+   16.0,
+   0,
+   0
+  ],
+  "triangles": 3594,
+  "size_cm": [
+   83.6,
+   13.9,
+   13.0
+  ],
+  "box_cm": [
+   [
+    -14.0,
+    -7.1,
+    -6.5
+   ],
+   [
+    69.6,
+    6.8,
+    6.5
+   ]
+  ],
+  "head_box_cm": [
+   [
+    36.0,
+    -7.1,
+    -6.5
+   ],
+   [
+    69.6,
+    6.8,
+    6.5
+   ]
+  ],
+  "read_back": {
+   "triangles": 3594,
+   "slots": [
+    "M_Rust_Arms"
+   ],
+   "box_cm": [
+    [
+     -14.0,
+     -7.1,
+     -6.5
+    ],
+    [
+     69.6,
+     6.8,
+     6.5
+    ]
+   ]
+  }
+ },
+ "RoadShield": {
+  "fbx": "kits/foes/SM_Rust_RoadShield.fbx",
+  "kind": "shield, left or right hand",
+  "face_axis": [
+   1,
+   0,
+   0
+  ],
+  "up": [
+   0,
+   0,
+   1
+  ],
+  "grip": {
+   "middle_cm": [
+    0,
+    0,
+    0
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "radius_cm": 1.65,
+   "length_cm": 13.0
+  },
+  "arm_strap_cm": [
+   -3.8,
+   24.0,
+   0
+  ],
+  "face_from_grip_cm": 10.3,
+  "triangles": 2452,
+  "size_cm": [
+   16.6,
+   71.4,
+   72.2
+  ],
+  "box_cm": [
+   [
+    -5.2,
+    -35.6,
+    -36.4
+   ],
+   [
+    11.3,
+    35.9,
+    35.7
+   ]
+  ],
+  "read_back": {
+   "triangles": 2452,
+   "slots": [
+    "M_Rust_Arms"
+   ],
+   "box_cm": [
+    [
+     -5.2,
+     -35.6,
+     -36.4
+    ],
+    [
+     11.3,
+     35.9,
+     35.7
+    ]
+   ]
+  }
+ }
+}

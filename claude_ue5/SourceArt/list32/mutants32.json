@@ -1,0 +1,689 @@
+{
+ "_": {
+  "units": "cm, degrees, seconds at 30 frames a second",
+  "frame": "the front +X, the left +Y, up +Z, standing on z 0; in Unreal (x, -y, z)",
+  "normal": "T_*_N.png is OpenGL's (green up): flip the green channel in Unreal",
+  "orm": "red occlusion, green roughness, blue metal; T_*_E.png the glow, black where none",
+  "limits": {
+   "slide_cm": 1.5,
+   "seam_cm": 0.05,
+   "drawn_cm": 0.05,
+   "joint_cm": 0.05,
+   "limb_short_cm": 0.6,
+   "speed_spread_cm_s": 3.0,
+   "lowest_loop_cm": -3.0,
+   "lowest_oneoff_cm": -3.0,
+   "lowest_blow_cm": -8.0,
+   "reach_least_cm": {
+    "Brute": 170,
+    "Crawler": 125,
+    "Bloater": 95,
+    "Dog": 100
+   },
+   "death_height_most_cm": {
+    "Brute": 180,
+    "Crawler": 110,
+    "Bloater": 125,
+    "Dog": 50
+   }
+  }
+ },
+ "Bloater": {
+  "fbx": "kits/foes/SK_Mutant_Bloater.fbx",
+  "slot": "M_Mutant_Bloater",
+  "maps": [
+   "tex/foes/T_Mutant_Bloater_D.png",
+   "tex/foes/T_Mutant_Bloater_E.png",
+   "tex/foes/T_Mutant_Bloater_N.png",
+   "tex/foes/T_Mutant_Bloater_ORM.png"
+  ],
+  "size_cm": [
+   125.1,
+   179.4,
+   211.0
+  ],
+  "box_cm": [
+   [
+    -45.1,
+    -90.3,
+    -0.3
+   ],
+   [
+    80.0,
+    89.0,
+    210.7
+   ]
+  ],
+  "triangles": 17841,
+  "bones": 24,
+  "drawn_cm": 0.0,
+  "joint_cm": 0.0,
+  "read_back": {
+   "bones": 24,
+   "root": [
+    "root"
+   ],
+   "triangles": 17841,
+   "takes": [
+    "Armature|Armature|Attack1",
+    "Armature|Armature|Attack2",
+    "Armature|Armature|Death",
+    "Armature|Armature|Hit",
+    "Armature|Armature|Idle",
+    "Armature|Armature|Roar",
+    "Armature|Armature|Run",
+    "Armature|Armature|Walk"
+   ],
+   "colours": [],
+   "box": [
+    [
+     -45.1,
+     -90.3,
+     -0.3
+    ],
+    [
+     80.0,
+     89.0,
+     210.7
+    ]
+   ]
+  },
+  "clips": {
+   "Idle": {
+    "frames": 96,
+    "seconds": 3.2,
+    "loop": true,
+    "lowest_cm": -0.33,
+    "fastest_point_cm_s": 26,
+    "seam_cm": 0.0
+   },
+   "Walk": {
+    "frames": 35,
+    "seconds": 1.1667,
+    "loop": true,
+    "lowest_cm": -1.88,
+    "fastest_point_cm_s": 295,
+    "seam_cm": 0.0,
+    "ground_speed_cm_s": 72.8,
+    "speed_spread_cm_s": 0.11,
+    "slide_cm": 0.24,
+    "limb_short_cm": 0.0
+   },
+   "Run": {
+    "frames": 21,
+    "seconds": 0.7,
+    "loop": true,
+    "lowest_cm": -2.54,
+    "fastest_point_cm_s": 497,
+    "seam_cm": 0.0,
+    "ground_speed_cm_s": 222.4,
+    "speed_spread_cm_s": 0.41,
+    "slide_cm": 0.29,
+    "limb_short_cm": 0.0
+   },
+   "Attack1": {
+    "frames": 42,
+    "seconds": 1.4,
+    "loop": false,
+    "lowest_cm": -0.07,
+    "fastest_point_cm_s": 2921,
+    "starts_off_idle_cm": 0.44,
+    "ends_off_idle_cm": 0.44,
+    "hit_s": 0.6,
+    "reach_cm": 129.1,
+    "height_cm": 87.8,
+    "side_cm": -13.1,
+    "speed_cm_s": 1820
+   },
+   "Attack2": {
+    "frames": 57,
+    "seconds": 1.9,
+    "loop": false,
+    "lowest_cm": -0.01,
+    "fastest_point_cm_s": 1151,
+    "starts_off_idle_cm": 0.44,
+    "ends_off_idle_cm": 0.44,
+    "release_s": 1.067,
+    "mouth_cm": [
+     72.3,
+     0.0,
+     163.9
+    ],
+    "mouth_way": [
+     0.944,
+     0.0,
+     -0.33
+    ]
+   },
+   "Roar": {
+    "frames": 66,
+    "seconds": 2.2,
+    "loop": false,
+    "lowest_cm": -0.01,
+    "fastest_point_cm_s": 263,
+    "starts_off_idle_cm": 0.44,
+    "ends_off_idle_cm": 0.44
+   },
+   "Hit": {
+    "frames": 17,
+    "seconds": 0.5667,
+    "loop": false,
+    "lowest_cm": -0.01,
+    "fastest_point_cm_s": 1077,
+    "starts_off_idle_cm": 0.44,
+    "ends_off_idle_cm": 0.44
+   },
+   "Death": {
+    "frames": 84,
+    "seconds": 2.8,
+    "loop": false,
+    "lowest_cm": -0.1,
+    "fastest_point_cm_s": 912,
+    "starts_off_idle_cm": 0.44,
+    "ends_off_idle_cm": 232.68,
+    "lies_in_cm": [
+     [
+      -172.4,
+      -151.5,
+      -0.1
+     ],
+     [
+      47.1,
+      144.4,
+      118.1
+     ]
+    ],
+    "last_move_cm_s": 0.8
+   }
+  }
+ },
+ "Brute": {
+  "fbx": "kits/foes/SK_Mutant_Brute.fbx",
+  "slot": "M_Mutant_Brute",
+  "maps": [
+   "tex/foes/T_Mutant_Brute_D.png",
+   "tex/foes/T_Mutant_Brute_E.png",
+   "tex/foes/T_Mutant_Brute_N.png",
+   "tex/foes/T_Mutant_Brute_ORM.png"
+  ],
+  "size_cm": [
+   168.8,
+   322.6,
+   312.9
+  ],
+  "box_cm": [
+   [
+    -65.9,
+    -194.7,
+    -0.9
+   ],
+   [
+    102.9,
+    127.9,
+    312.0
+   ]
+  ],
+  "triangles": 22462,
+  "bones": 21,
+  "drawn_cm": 0.0,
+  "joint_cm": 0.0001,
+  "read_back": {
+   "bones": 21,
+   "root": [
+    "root"
+   ],
+   "triangles": 22462,
+   "takes": [
+    "Armature|Armature|Attack1",
+    "Armature|Armature|Attack2",
+    "Armature|Armature|Death",
+    "Armature|Armature|Hit",
+    "Armature|Armature|Idle",
+    "Armature|Armature|Roar",
+    "Armature|Armature|Run",
+    "Armature|Armature|Walk"
+   ],
+   "colours": [],
+   "box": [
+    [
+     -65.9,
+     -194.7,
+     -0.9
+    ],
+    [
+     102.9,
+     127.9,
+     312.0
+    ]
+   ]
+  },
+  "clips": {
+   "Idle": {
+    "frames": 120,
+    "seconds": 4.0,
+    "loop": true,
+    "lowest_cm": -1.11,
+    "fastest_point_cm_s": 35,
+    "seam_cm": 0.0
+   },
+   "Walk": {
+    "frames": 42,
+    "seconds": 1.4,
+    "loop": true,
+    "lowest_cm": -2.41,
+    "fastest_point_cm_s": 441,
+    "seam_cm": 0.0,
+    "ground_speed_cm_s": 110.4,
+    "speed_spread_cm_s": 0.01,
+    "slide_cm": 0.16,
+    "limb_short_cm": 0.0
+   },
+   "Run": {
+    "frames": 25,
+    "seconds": 0.8333,
+    "loop": true,
+    "lowest_cm": -2.78,
+    "fastest_point_cm_s": 727,
+    "seam_cm": 0.0,
+    "ground_speed_cm_s": 311.1,
+    "speed_spread_cm_s": 0.28,
+    "slide_cm": 0.2,
+    "limb_short_cm": 0.32
+   },
+   "Attack1": {
+    "frames": 54,
+    "seconds": 1.8,
+    "loop": false,
+    "lowest_cm": -2.08,
+    "fastest_point_cm_s": 6088,
+    "starts_off_idle_cm": 0.0,
+    "ends_off_idle_cm": 0.0,
+    "hit_s": 0.833,
+    "reach_cm": 229.1,
+    "height_cm": 45.5,
+    "side_cm": 64.7,
+    "speed_cm_s": 1842
+   },
+   "Attack2": {
+    "frames": 48,
+    "seconds": 1.6,
+    "loop": false,
+    "lowest_cm": -2.07,
+    "fastest_point_cm_s": 6155,
+    "starts_off_idle_cm": 0.0,
+    "ends_off_idle_cm": 0.0,
+    "hit_s": 0.733,
+    "reach_cm": 278.2,
+    "height_cm": 103.1,
+    "side_cm": 31.7,
+    "speed_cm_s": 2121
+   },
+   "Roar": {
+    "frames": 75,
+    "seconds": 2.5,
+    "loop": false,
+    "lowest_cm": -0.03,
+    "fastest_point_cm_s": 713,
+    "starts_off_idle_cm": 1.22,
+    "ends_off_idle_cm": 1.22
+   },
+   "Hit": {
+    "frames": 18,
+    "seconds": 0.6,
+    "loop": false,
+    "lowest_cm": -0.02,
+    "fastest_point_cm_s": 2615,
+    "starts_off_idle_cm": 1.22,
+    "ends_off_idle_cm": 1.22
+   },
+   "Death": {
+    "frames": 90,
+    "seconds": 3.0,
+    "loop": false,
+    "lowest_cm": -0.22,
+    "fastest_point_cm_s": 1280,
+    "starts_off_idle_cm": 1.22,
+    "ends_off_idle_cm": 320.84,
+    "lies_in_cm": [
+     [
+      -68.0,
+      -248.4,
+      -0.0
+     ],
+     [
+      329.9,
+      170.5,
+      170.0
+     ]
+    ],
+    "last_move_cm_s": 3.3
+   }
+  }
+ },
+ "Dog": {
+  "fbx": "kits/foes/SK_Mutant_Dog.fbx",
+  "slot": "M_Mutant_Dog",
+  "maps": [
+   "tex/foes/T_Mutant_Dog_D.png",
+   "tex/foes/T_Mutant_Dog_E.png",
+   "tex/foes/T_Mutant_Dog_N.png",
+   "tex/foes/T_Mutant_Dog_ORM.png"
+  ],
+  "size_cm": [
+   197.7,
+   37.5,
+   111.4
+  ],
+  "box_cm": [
+   [
+    -92.7,
+    -18.8,
+    -0.3
+   ],
+   [
+    105.0,
+    18.7,
+    111.1
+   ]
+  ],
+  "triangles": 15114,
+  "bones": 26,
+  "drawn_cm": 0.0,
+  "joint_cm": 0.0,
+  "read_back": {
+   "bones": 26,
+   "root": [
+    "root"
+   ],
+   "triangles": 15114,
+   "takes": [
+    "Armature|Armature|Attack1",
+    "Armature|Armature|Attack2",
+    "Armature|Armature|Death",
+    "Armature|Armature|Hit",
+    "Armature|Armature|Idle",
+    "Armature|Armature|Roar",
+    "Armature|Armature|Run",
+    "Armature|Armature|Walk"
+   ],
+   "colours": [],
+   "box": [
+    [
+     -92.7,
+     -18.8,
+     -0.3
+    ],
+    [
+     105.0,
+     18.7,
+     111.1
+    ]
+   ]
+  },
+  "clips": {
+   "Idle": {
+    "frames": 90,
+    "seconds": 3.0,
+    "loop": true,
+    "lowest_cm": -0.33,
+    "fastest_point_cm_s": 49,
+    "seam_cm": 0.0
+   },
+   "Walk": {
+    "frames": 24,
+    "seconds": 0.8,
+    "loop": true,
+    "lowest_cm": -2.87,
+    "fastest_point_cm_s": 352,
+    "seam_cm": 0.0,
+    "ground_speed_cm_s": 95.7,
+    "speed_spread_cm_s": 0.11,
+    "slide_cm": 0.17,
+    "limb_short_cm": 0.0
+   },
+   "Run": {
+    "frames": 13,
+    "seconds": 0.4333,
+    "loop": true,
+    "lowest_cm": -2.73,
+    "fastest_point_cm_s": 657,
+    "seam_cm": 0.0,
+    "ground_speed_cm_s": 563.8,
+    "speed_spread_cm_s": 2.93,
+    "slide_cm": 0.15,
+    "limb_short_cm": 0.33
+   },
+   "Attack1": {
+    "frames": 30,
+    "seconds": 1.0,
+    "loop": false,
+    "lowest_cm": -0.07,
+    "fastest_point_cm_s": 699,
+    "starts_off_idle_cm": 0.33,
+    "ends_off_idle_cm": 0.33,
+    "hit_s": 0.567,
+    "reach_cm": 132.3,
+    "height_cm": 97.2,
+    "side_cm": 1.0,
+    "speed_cm_s": 120
+   },
+   "Attack2": {
+    "frames": 36,
+    "seconds": 1.2,
+    "loop": false,
+    "lowest_cm": -0.09,
+    "fastest_point_cm_s": 1379,
+    "starts_off_idle_cm": 0.33,
+    "ends_off_idle_cm": 0.33,
+    "hit_s": 0.7,
+    "reach_cm": 129.1,
+    "height_cm": 100.2,
+    "side_cm": -1.0,
+    "speed_cm_s": 328
+   },
+   "Roar": {
+    "frames": 72,
+    "seconds": 2.4,
+    "loop": false,
+    "lowest_cm": -0.09,
+    "fastest_point_cm_s": 434,
+    "starts_off_idle_cm": 0.33,
+    "ends_off_idle_cm": 0.33
+   },
+   "Hit": {
+    "frames": 14,
+    "seconds": 0.4667,
+    "loop": false,
+    "lowest_cm": -0.0,
+    "fastest_point_cm_s": 1272,
+    "starts_off_idle_cm": 0.33,
+    "ends_off_idle_cm": 0.33
+   },
+   "Death": {
+    "frames": 66,
+    "seconds": 2.2,
+    "loop": false,
+    "lowest_cm": -0.1,
+    "fastest_point_cm_s": 712,
+    "starts_off_idle_cm": 0.33,
+    "ends_off_idle_cm": 105.26,
+    "lies_in_cm": [
+     [
+      -95.0,
+      -67.3,
+      -0.0
+     ],
+     [
+      101.8,
+      53.6,
+      43.2
+     ]
+    ],
+    "last_move_cm_s": 2.5
+   }
+  }
+ },
+ "Crawler": {
+  "fbx": "kits/foes/SK_Mutant_Crawler.fbx",
+  "slot": "M_Mutant_Crawler",
+  "maps": [
+   "tex/foes/T_Mutant_Crawler_D.png",
+   "tex/foes/T_Mutant_Crawler_E.png",
+   "tex/foes/T_Mutant_Crawler_N.png",
+   "tex/foes/T_Mutant_Crawler_ORM.png"
+  ],
+  "size_cm": [
+   229.6,
+   228.1,
+   110.8
+  ],
+  "box_cm": [
+   [
+    -113.5,
+    -114.3,
+    -2.4
+   ],
+   [
+    116.1,
+    113.8,
+    108.4
+   ]
+  ],
+  "triangles": 20819,
+  "bones": 26,
+  "drawn_cm": 0.0,
+  "joint_cm": 0.0,
+  "read_back": {
+   "bones": 26,
+   "root": [
+    "root"
+   ],
+   "triangles": 20819,
+   "takes": [
+    "Armature|Armature|Attack1",
+    "Armature|Armature|Attack2",
+    "Armature|Armature|Death",
+    "Armature|Armature|Hit",
+    "Armature|Armature|Idle",
+    "Armature|Armature|Roar",
+    "Armature|Armature|Run",
+    "Armature|Armature|Walk"
+   ],
+   "colours": [],
+   "box": [
+    [
+     -113.5,
+     -114.3,
+     -2.4
+    ],
+    [
+     116.1,
+     113.8,
+     108.4
+    ]
+   ]
+  },
+  "clips": {
+   "Idle": {
+    "frames": 84,
+    "seconds": 2.8,
+    "loop": true,
+    "lowest_cm": -2.41,
+    "fastest_point_cm_s": 106,
+    "seam_cm": 0.0
+   },
+   "Walk": {
+    "frames": 19,
+    "seconds": 0.6333,
+    "loop": true,
+    "lowest_cm": -2.41,
+    "fastest_point_cm_s": 418,
+    "seam_cm": 0.0,
+    "ground_speed_cm_s": 110.1,
+    "speed_spread_cm_s": 0.07,
+    "slide_cm": 0.02,
+    "limb_short_cm": 0.0
+   },
+   "Run": {
+    "frames": 9,
+    "seconds": 0.3,
+    "loop": true,
+    "lowest_cm": -2.41,
+    "fastest_point_cm_s": 1159,
+    "seam_cm": 0.0,
+    "ground_speed_cm_s": 390.4,
+    "speed_spread_cm_s": 0.24,
+    "slide_cm": 0.03,
+    "limb_short_cm": 0.0
+   },
+   "Attack1": {
+    "frames": 36,
+    "seconds": 1.2,
+    "loop": false,
+    "lowest_cm": -0.1,
+    "fastest_point_cm_s": 3754,
+    "starts_off_idle_cm": 2.75,
+    "ends_off_idle_cm": 2.75,
+    "hit_s": 0.6,
+    "reach_cm": 230.9,
+    "height_cm": 42.6,
+    "side_cm": -0.6,
+    "speed_cm_s": 1996
+   },
+   "Attack2": {
+    "frames": 33,
+    "seconds": 1.1,
+    "loop": false,
+    "lowest_cm": -0.0,
+    "fastest_point_cm_s": 1553,
+    "starts_off_idle_cm": 2.75,
+    "ends_off_idle_cm": 2.75,
+    "hit_s": 0.7,
+    "reach_cm": 162.6,
+    "height_cm": 114.1,
+    "side_cm": 8.0,
+    "speed_cm_s": 312
+   },
+   "Roar": {
+    "frames": 60,
+    "seconds": 2.0,
+    "loop": false,
+    "lowest_cm": -0.0,
+    "fastest_point_cm_s": 1616,
+    "starts_off_idle_cm": 2.75,
+    "ends_off_idle_cm": 2.75
+   },
+   "Hit": {
+    "frames": 15,
+    "seconds": 0.5,
+    "loop": false,
+    "lowest_cm": -0.0,
+    "fastest_point_cm_s": 1505,
+    "starts_off_idle_cm": 2.75,
+    "ends_off_idle_cm": 2.75
+   },
+   "Death": {
+    "frames": 72,
+    "seconds": 2.4,
+    "loop": false,
+    "lowest_cm": -0.18,
+    "fastest_point_cm_s": 2226,
+    "starts_off_idle_cm": 2.75,
+    "ends_off_idle_cm": 327.76,
+    "lies_in_cm": [
+     [
+      -140.3,
+      -120.4,
+      0.0
+     ],
+     [
+      120.9,
+      205.1,
+      98.8
+     ]
+    ],
+    "last_move_cm_s": 0.0
+   }
+  }
+ }
+}
