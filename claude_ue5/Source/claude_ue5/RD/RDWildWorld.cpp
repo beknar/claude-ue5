@@ -309,6 +309,10 @@ void FRDWildWorld::AssignBiomes()
 		}
 		if (Best >= 0) { CellBiome[Best] = *Bi; Have.Add(*Bi); }
 	}
+	// (the list of 2026-12-25, PR 2: the dinosaur steppes and the wasteland take theirs last, so the climate's choice and the fallback run as
+	// before (RDList32a.cpp))
+	CellBiomeOld32 = CellBiome;
+	if (bBiomes32) TakeCells32();
 }
 
 int32 FRDWildWorld::Blend(double X, double Y, int32* Idx, float* W, FVector2D* Site) const
@@ -1237,7 +1241,7 @@ void FRDWildWorld::MakeRivers()
 	TArray<FVector2D> Sources;
 	for (int32 K = 0; K < CellBiome.Num(); ++K)
 	{
-		const FString& N = Biomes[CellBiome[K]].Name;
+		const FString& N = Biomes[CellBiomeOld32[K]].Name;
 		const bool bHigh = N.Contains(TEXT("mountain")) || N == TEXT("glacial") || N == TEXT("hills") || N == TEXT("highland moorland") || N.Contains(TEXT("pine")) || N == TEXT("taigas") || N.Contains(TEXT("forest"));
 		if (!bHigh) continue;
 		const FVector2D S = CellSite[K];
@@ -1332,10 +1336,10 @@ void FRDWildWorld::MakeLakes()
 	// lakes in wet, low regions (rivers' hollows add theirs): their level below every point of their rim
 	for (int32 K = 0; K < CellBiome.Num(); ++K)
 	{
-		const FString& N = Biomes[CellBiome[K]].Name;
+		const FString& N = Biomes[CellBiomeOld32[K]].Name;
 		const bool bLow = N == TEXT("plains") || N == TEXT("grasslands") || N == TEXT("meadows") || N.Contains(TEXT("forest")) || N == TEXT("tundras") || N == TEXT("taigas") || N == TEXT("highland moorland") || N == TEXT("wetlands") || N == TEXT("temperate aspen") || N == TEXT("glacial")
 			|| N == TEXT("jungles");          // (the list of 2026-12-14, PR 4: the cells it took were meadows and grasslands, low: their lakes kept)
-		if (!bLow) continue;
+		if (!bLow || Biomes[CellBiome[K]].Name == TEXT("wasteland")) continue;          // (the list of 2026-12-25: no lake in the wasteland)
 		const FVector2D S = CellSite[K];
 		float T, M; Climate(S.X, S.Y, T, M);
 		if (M < 0.5f || Rand01(K, 21, Seed + 97u) > 0.42f) continue;
@@ -1602,6 +1606,7 @@ void FRDWildWorld::Init(uint32 InSeed, const TArray<FRDWildBiome>& InBiomes)
 	BaseH = Towns[0].H;
 	// (the quests' places before the minor roads: the villages keep 600 m from them, and every place is made once for its way)
 	MakeQuestPlaces();
+	PinVillages32();          // (the list of 2026-12-25: the kinds of the villages nearest Brokenspire, before any place is kept)
 	MakeMinorRoads();
 	MakeCrossroads();
 	MakeSigns();
@@ -1909,6 +1914,13 @@ void FRDWildWorld::PlacesInCell(FIntPoint Cell, TArray<FRDWildPlace>& Out) const
 		if (bOk)
 		{
 			V.H = Sv.H; V.Biome = Sv.Biome; V.Tier = TierAt(Va.X, Va.Y);
+			// (the list of 2026-12-25: its kind, if its ground holds a landmark's pad beside eight houses; the village stands where it stood)
+			if (bBiomes32 && bTerraces15)
+				if (const int32 St = VillageStyle32(Cell, V))
+				{
+					FRDWildPlace Vs = V; Vs.Style32 = St; TArray<FRDWPad> Ps;
+					if (VillageSlots(Vs, &Ps) >= VillageHousesMin && Ps.ContainsByPredicate([](const FRDWPad& Pd) { return Pd.Kind == 2; })) { V.Style32 = St; Pads = MoveTemp(Ps); }
+				}
 			Out.Add(V); Village = Va;
 			if (bTerraces15) StoreTerraces(Cell, &V, &Pads);          // (the list of 2026-11-20: its pads as placed, in the same pass)
 		}
@@ -1930,12 +1942,13 @@ void FRDWildWorld::PlacesInCell(FIntPoint Cell, TArray<FRDWildPlace>& Out) const
 	const FString Bn = Biomes[S.Biome].Name;
 	// the kinds a region holds, weighted
 	float Wt[8] = { 0.f, 1.f, 1.2f, 1.f, 1.f, 0.7f, 0.6f, 0.8f };          // (no village: the villages have their own draw above)
-	const bool bOpen = Bn == TEXT("plains") || Bn == TEXT("grasslands") || Bn == TEXT("meadows") || Bn == TEXT("farms") || Bn == TEXT("coastal regions") || Bn == TEXT("savannahs");
+	const bool bOpen = Bn == TEXT("plains") || Bn == TEXT("grasslands") || Bn == TEXT("meadows") || Bn == TEXT("farms") || Bn == TEXT("coastal regions") || Bn == TEXT("savannahs") || Bn == TEXT("dinosaur steppes");
 	const bool bHigh = Bn.Contains(TEXT("mountain")) || Bn == TEXT("hills") || Bn == TEXT("mesas") || Bn.Contains(TEXT("canyon")) || Bn == TEXT("rocky coastal") || Bn == TEXT("glacial");
 	// (the list of 2026-12-14, PR 4: the jungles wild ground, their lost ruins more often)
 	const bool bWild = Bn.Contains(TEXT("forest")) || Bn == TEXT("taigas") || Bn == TEXT("marshes") || Bn == TEXT("wetlands") || Bn.Contains(TEXT("volcan")) || Bn == TEXT("geothermal caldera") || Bn == TEXT("jungles");
 	if (bOpen) { Wt[2] = 2.f; Wt[6] = 0.1f; }
 	if (Bn == TEXT("jungles")) { Wt[4] = 1.8f; Wt[2] = 0.5f; }
+	if (Bn == TEXT("wasteland")) { Wt[4] = 2.2f; Wt[1] = 1.6f; Wt[2] = 1.4f; }          // (the list of 2026-12-25: ruins, camps and lone houses)
 	if (bHigh) { Wt[6] = 2.5f; Wt[7] = 1.4f; Wt[2] = 0.4f; Wt[4] = 1.4f; }
 	if (bWild) { Wt[7] = 2.f; Wt[3] = 1.6f; Wt[1] = 1.4f; }
 	if (Bn == TEXT("highland moorland") || Bn == TEXT("tundras") || Bn == TEXT("cold steppes")) Wt[5] = 2.2f;

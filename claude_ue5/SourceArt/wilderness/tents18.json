@@ -123,7 +123,9 @@
     "geothermal caldera",
     "taigas",
     "rocky coastal",
-    "jungles"
+    "jungles",
+    "dinosaur steppes",
+    "wasteland"
    ],
    "weight": 1.0,
    "pile": [
@@ -171,7 +173,9 @@
     "burned plain",
     "taigas",
     "rocky coastal",
-    "jungles"
+    "jungles",
+    "dinosaur steppes",
+    "wasteland"
    ],
    "weight": 1.0,
    "pile": [
@@ -233,7 +237,9 @@
     "cold steppes",
     "volcanic tundra",
     "geothermal caldera",
-    "volcanoes"
+    "volcanoes",
+    "dinosaur steppes",
+    "wasteland"
    ],
    "weight": 1.0,
    "pile": [
@@ -310,7 +316,9 @@
     "geothermal caldera",
     "taigas",
     "rocky coastal",
-    "jungles"
+    "jungles",
+    "dinosaur steppes",
+    "wasteland"
    ],
    "weight": 1.0,
    "pile": [
@@ -396,7 +404,8 @@
     "mesas",
     "canyon networks",
     "grasslands",
-    "mountains"
+    "mountains",
+    "wasteland"
    ],
    "weight": 1.0,
    "pile": [
@@ -497,7 +506,9 @@
     "geothermal caldera",
     "taigas",
     "rocky coastal",
-    "jungles"
+    "jungles",
+    "dinosaur steppes",
+    "wasteland"
    ],
    "weight": 1.0,
    "pile": [
@@ -574,7 +585,9 @@
     "geothermal caldera",
     "taigas",
     "rocky coastal",
-    "jungles"
+    "jungles",
+    "dinosaur steppes",
+    "wasteland"
    ],
    "weight": 1.0,
    "pile": [
@@ -605,7 +618,9 @@
     "hills",
     "cold steppes",
     "coastal regions",
-    "burned plain"
+    "burned plain",
+    "dinosaur steppes",
+    "wasteland"
    ],
    "weight": 1.0,
    "pile": [
@@ -737,7 +752,8 @@
     "volcanoes",
     "geothermal caldera",
     "glacial",
-    "arctic regions"
+    "arctic regions",
+    "wasteland"
    ],
    "weight": 1.0,
    "pile": [
@@ -763,7 +779,9 @@
     "savannahs",
     "grasslands",
     "plains",
-    "tundras"
+    "tundras",
+    "dinosaur steppes",
+    "wasteland"
    ],
    "weight": 1.0,
    "pile": [
@@ -794,7 +812,8 @@
     "volcanoes",
     "geothermal caldera",
     "glacial",
-    "arctic regions"
+    "arctic regions",
+    "wasteland"
    ],
    "weight": 1.0,
    "pile": [

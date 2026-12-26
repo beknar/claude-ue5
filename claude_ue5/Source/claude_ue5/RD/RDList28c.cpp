@@ -596,7 +596,7 @@ namespace
 		TArray<bool> IsAnimal, IsForest, IsEither;
 		IsAnimal.Init(false, W.Biomes.Num()); IsForest.Init(false, W.Biomes.Num()); IsEither.Init(false, W.Biomes.Num());
 		bool bAnyA = false, bAnyF = false;
-		for (const TCHAR* Nm : { TEXT("grasslands"), TEXT("plains"), TEXT("meadows"), TEXT("savannahs"), TEXT("jungles") })
+		for (const TCHAR* Nm : { TEXT("grasslands"), TEXT("plains"), TEXT("meadows"), TEXT("savannahs"), TEXT("jungles"), TEXT("dinosaur steppes") })
 			if (const int32* B = W.BiomeIndex.Find(Nm)) { IsAnimal[*B] = true; IsEither[*B] = true; bAnyA = true; }
 		for (const TCHAR* Nm : { TEXT("pine forests"), TEXT("boreal pine forest"), TEXT("taigas"), TEXT("temperate autumn forests"), TEXT("temperate aspen") })
 			if (const int32* B = W.BiomeIndex.Find(Nm)) { IsForest[*B] = true; IsEither[*B] = true; bAnyF = true; }

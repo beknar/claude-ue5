@@ -83,6 +83,10 @@ Steps:
           bobbing bases drawing no offset, the plants' feet in pictures 0.5 s apart, nothing else moved; plants31=<biome>+<biome> for some
   trees31 (its PR 3, rd.DeadTrees31) 12 or more dead trees' branches followed over 41 pictures 1 s apart with the switch on and off: every pair of
           tracks compared (none in step on, in step off), each track against the rule at its place, the combinations round her counted
+  world32 (2026-12-25, PR 2: 985 biomes, RD/RDList32a.cpp, rd.Biomes32) the dinosaur steppes and the wasteland in the world: their cells
+          counted, connected, none beside Brokenspire, no biome lost; she put in each, the ground drawn and its colour read in the picture;
+          the three village kinds near Brokenspire, their landmarks' pads level and off the houses'; rd.GoToVillage; the save's version, a
+          save of the world before it loading in Brokenspire
 Writes SourceArt/wilderness/test_<tag>.json and logs "WILDTEST done | <tag> | ok / FAILED | ...". Args: plan tag"""
 import unreal, sys, json, math, os, time
 __keep__ = True
@@ -16955,7 +16959,7 @@ def step_marsh29():
                 sd["swimming"] = len(sw_) > 1 and sw_[1] == "1"
         m, b = res["model"].get("made", {}), res["model"].get("before", {})
         s1, s0 = res["sides"].get(1, {}), res["sides"].get(0, {})
-        conds = {"version_8": res["model"].get("world", [0, 0])[1] == 8 and res["model"].get("world", [0, 0])[0] == 1,
+        conds = {"version_8": res["model"].get("world", [0, 0])[1] in (8, 11) and res["model"].get("world", [0, 0])[0] == 1,
                  "level_decals": len(res["level_marsh_decals"]) >= 1,
                  "marsh_here": m.get("marsh", 0) >= 200,
                  "water_share": m.get("water", 0) >= water_min and m.get("water", 0) >= water_over_before * b.get("water", 0),
@@ -22957,3 +22961,125 @@ def step_log31():
 
 
 STEPS["log31"] = step_log31
+
+
+# ================================================================================================ the list of 2026-12-25, PR 2
+NEW32 = ("dinosaur steppes", "wasteland")
+
+
+def w32_ground(x, y):
+    """the ground drawn round a point: traced down at 32 points within 40 m, each hit on the ground against the model's height"""
+    gr = {"ground": 0, "pieces": 0, "holes": [], "off": []}
+    for k in range(32):
+        a = (k + 0.5 * (k // 16)) * math.pi / 8.0; d = 6.0 + 11.0 * (k % 4); qx, qy = x + d * math.cos(a), y + d * math.sin(a); q = sample(qx, qy)
+        if q["water"]: continue
+        hit = unreal.SystemLibrary.line_trace_single(G["w"], V(qx * 100.0, qy * 100.0, q["z"] + 300.0), V(qx * 100.0, qy * 100.0, q["z"] - 1000.0),
+                                                     unreal.TraceTypeQuery.ECC_VISIBILITY, False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
+        ht = hit.to_tuple() if hit else None
+        if not ht or not ht[0]: gr["holes"].append([round(qx), round(qy)]); continue
+        if isinstance(ht[10], unreal.StaticMeshComponent): gr["pieces"] += 1; continue
+        gr["ground"] += 1; dz = (ht[4].z - q["z"]) / 100.0
+        if abs(dz) > 1.0: gr["off"].append([round(qx), round(qy), round(dz, 2)])
+    return gr
+
+
+def step_world32():
+    g = G["gen"]; res = {"biomes": {}, "villages": {}}; conds = {}; quiet(True); snap = saves_snapshot()
+    try:
+        yield from wait_ready(90)
+        W = [str(x).split("|") for x in g.get_world32()]; sw = next(l for l in W if l[0] == "switch"); res["switch"] = sw[1:]
+        conds["version_11"] = sw[1:] == ["1", "1", "11"]
+        all_ = [str(x).split("|") for x in g.get_biome_cells28()]
+        cells = {l[0]: int(l[1]) for l in all_ if l[0] not in ("home", "jungle", "weights")}; home = next(l for l in all_ if l[0] == "home"); hi, hj = int(home[1]), int(home[2])
+        res["cells"] = cells; conds["no_biome_lost"] = min(cells.values()) >= 1; conds["biomes_32"] = len(cells) == 32
+        took = {}
+        for l in W:
+            if l[0] == "cell": took.setdefault(l[1], []).append([int(l[2]), int(l[3]), l[4], float(l[7]), float(l[8])])
+        res["took"] = took
+        conds["on_par"] = all(8 <= cells.get(b, 0) <= 13 for b in NEW32)
+        conds["not_next_door"] = all(max(abs(c[0] - hi), abs(c[1] - hj)) > 1 for b in NEW32 for c in took.get(b, []))
+        def regions(cs):
+            left = {(c[0], c[1]) for c in cs}; out = []
+            while left:
+                st = [left.pop()]; n = 1
+                while st:
+                    i, j = st.pop()
+                    for q in ((i + 1, j), (i - 1, j), (i, j + 1), (i, j - 1)):
+                        if q in left: left.discard(q); st.append(q); n += 1
+                out.append(n)
+            return sorted(out, reverse=True)
+        res["regions"] = {b: regions(took.get(b, [])) for b in NEW32}
+        conds["connected"] = all(r and min(r) >= 3 for r in res["regions"].values())
+        # ---- she in each: the ground drawn, its colour in the picture at noon under a clear sky
+        for b in NEW32:
+            r_ = gb_run(b); d = {"goto": "|".join(r_)}; res["biomes"][b] = d
+            if r_[0] != "ok": continue
+            yield from wait_chunks(30, 50); yield from wait_cover16(40)
+            g.set_weather(1, True); g.set_town_hour(12.0); yield from rwait(4.0)
+            at = G["pawn"].get_actor_location(); x, y = at.x / 100.0, at.y / 100.0; sm = sample(x, y); d["here"] = sm["biome"]; d["km"] = float(r_[4]); d["ground"] = w32_ground(x, y)
+            best = 0.0
+            for k in range(8):
+                hs = [sample(x + 2.0 * i * math.cos(k * math.pi / 4), y + 2.0 * i * math.sin(k * math.pi / 4))["h"] for i in range(41)]; best = max(best, max(abs(hs[i + 1] - hs[i]) for i in range(40)))
+            d["largest_step_2m"] = round(best, 2)
+            G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-14, yaw=G["pc"].get_control_rotation().yaw)); G["pawn"].set_actor_hidden_in_game(True); yield from rwait(3.0)
+            pth = yield from shot_wait13("world32_" + b.split()[0], sec=40.0); G["pawn"].set_actor_hidden_in_game(False)
+            d["shot"] = bool(pth); d["ground_rgb"] = [round(c_, 1) for c_ in kit().rgb_mean(pth, (0.3, 0.55, 0.7, 0.8))] if pth else None
+        B = res["biomes"]
+        conds["she_in_each"] = all(B[b].get("here") == b for b in NEW32)
+        conds["ground_drawn"] = all(B[b].get("ground", {}).get("ground", 0) >= 16 and not B[b]["ground"]["holes"] and not B[b]["ground"]["off"] and B[b]["largest_step_2m"] < 3.0 for b in NEW32)
+        c = [B[b].get("ground_rgb") for b in NEW32]
+        # (the wasteland's ground tan: red over green over blue; the steppes' greener than it)
+        conds["colours"] = all(c) and c[1][0] > c[1][1] > c[1][2] and c[0][1] / max(1.0, c[0][0]) > c[1][1] / max(1.0, c[1][0]) + 0.04
+        # ---- the villages' kinds
+        T = towns(); b0 = T["Brokenspire"]; Vs = [str(v).split("|") for v in g.get_villages32(b0["x"], b0["y"], 30000.0)]
+        n = {}
+        for v in Vs: n[v[2]] = n.get(v[2], 0) + 1
+        res["villages"]["in_30_km"] = n; near = {k: min((round(math.hypot(float(v[4]) - b0["x"], float(v[5]) - b0["y"]) / 1000.0, 1) for v in Vs if v[2] == k), default=None) for k in ("forge", "holy", "arcane")}
+        res["villages"]["nearest_km"] = near; conds["one_of_each_near"] = all(k is not None and k < 15.0 for k in near.values())
+        conds["houses_and_landmarks"] = all(int(v[6]) >= 8 and int(v[7]) >= 1 for v in Vs if v[2] != "plain") and all(int(v[7]) == 0 for v in Vs if v[2] == "plain")
+        
+        for k in ("forge", "holy", "arcane"):
+            unreal.SystemLibrary.execute_console_command(G["w"], "rd.GoToVillage " + k); yield from rwait(1.0); yield from wait_chunks(40, 50); yield from wait_cover16(40); yield from rwait(2.0)
+            at = G["pawn"].get_actor_location(); x, y = at.x / 100.0, at.y / 100.0; v = min(Vs, key=lambda q: math.hypot(float(q[4]) - x, float(q[5]) - y)); d = {"kind": v[2], "name": v[3], "from_middle_m": round(math.hypot(float(v[4]) - x, float(v[5]) - y), 1)}
+            L = [str(l).split("|") for l in g.get_village_terraces15(unreal.Vector2D(float(v[4]), float(v[5])))]; L = [l for l in L if l[0] == "pad"]
+            d["pads"] = [int(l[1]) for l in L]; d["landmark_level_cm"] = []; d["house_on_landmark"] = 0
+            for l in L:
+                if l[1] != "2": continue
+                cx, cy, yw, hx, hy = [float(z) for z in l[2:7]]; ca, sa = math.cos(math.radians(yw)), math.sin(math.radians(yw)); zs = []
+                for i in (-0.9, 0.0, 0.9):
+                    for j in (-0.9, 0.0, 0.9):
+                        px, py = cx + ca * hx * i - sa * hy * j, cy + sa * hx * i + ca * hy * j; h = unreal.SystemLibrary.line_trace_single(G["w"], V(px * 100, py * 100, float(l[7]) + 400.0), V(px * 100, py * 100, float(l[7]) - 400.0), unreal.TraceTypeQuery.ECC_VISIBILITY, False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
+                        ht = h.to_tuple() if h else None
+                        if ht and ht[0] and isinstance(ht[10], unreal.InstancedStaticMeshComponent): d["on_it"] = d.get("on_it", []) + [str(ht[10].static_mesh.get_name())]          # (a plant or a rock: no part of the pad)
+                        elif ht and ht[0]: zs.append(ht[4].z); d["house_on_landmark"] += isinstance(ht[10], unreal.StaticMeshComponent) and not isinstance(ht[10], unreal.InstancedStaticMeshComponent)
+                d["landmark_level_cm"].append([len(zs), round(max(zs) - min(zs), 1) if zs else None])
+            res["villages"][k] = d
+        vl = [res["villages"][k] for k in ("forge", "holy", "arcane")]
+        conds["goto_village"] = [d["kind"] for d in vl] == ["forge", "holy", "arcane"] and all(d["from_middle_m"] < 40.0 for d in vl)
+        conds["landmark_pads_level"] = all(d["landmark_level_cm"] and all(q[0] >= 6 and q[1] is not None and q[1] < 60.0 for q in d["landmark_level_cm"]) for d in vl)
+        # ---- the save's version; a save of the world before it
+        at = G["pawn"].get_actor_location(); res["saved"] = g.save_game_now("save_world32", "test", "World 32"); res["slot"] = g.get_slot_world_version28("save_world32")
+        g.set_save_world_version28(8)
+        try: res["saved8"] = g.save_game_now("save_world32_old", "test", "World 32 old")
+        finally: g.set_save_world_version28(0)
+        gold = g.get_gold(); things = sorted(str(q) for q in cb().get_all_inventory_lines())
+        res["load"] = g.load_game_from("save_world32"); yield from until_loaded13(); yield from wait_ready(90); yield from wait_chunks(30, 50); yield from rwait(2.0); g = G["gen"]
+        q = G["pawn"].get_actor_location(); res["back_off_m"] = round(math.hypot(q.x - at.x, q.y - at.y) / 100.0, 1)
+        res["load8"] = g.load_game_from("save_world32_old"); yield from until_loaded13(); yield from wait_ready(90); yield from wait_chunks(30, 50); yield from rwait(3.0); g = G["gen"]
+        q = G["pawn"].get_actor_location(); ts_ = town_state(); res["old_at"] = [ts_.get("name"), ts_.get("in_walls"), round(math.hypot(q.x / 100.0 - b0["x"], q.y / 100.0 - b0["y"]), 1)]
+        res["old_carries"] = [g.get_gold() == gold, sorted(str(z) for z in cb().get_all_inventory_lines()) == things]
+        conds["save_11"] = bool(res["saved"]) and res["slot"] == 11 and bool(res["load"]) and res["back_off_m"] < 30.0
+        conds["save_8_in_brokenspire"] = bool(res["saved8"]) and bool(res["load8"]) and res["old_at"][0] == "Brokenspire" and res["old_at"][1] == 1 and res["old_carries"] == [True, True]
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        try: G["gen"].set_save_world_version28(0); G["pawn"].set_actor_hidden_in_game(False); unreal.SystemLibrary.execute_console_command(G["w"], "rd.Weather auto")
+        except Exception: pass
+        res["saves_restored"] = saves_restore(snap); quiet(False)
+    conds["no_error"] = "error" not in res
+    res["conds"] = conds; res["failed"] = [k for k, v in conds.items() if v is not True]
+    step_result("world32", not res["failed"], **res)
+
+
+STEPS["world32"] = step_world32

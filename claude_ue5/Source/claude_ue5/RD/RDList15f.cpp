@@ -81,8 +81,32 @@ int32 FRDWildWorld::VillageSlots(const FRDWildPlace& V, TArray<FRDWPad>* Out) co
 	if (!Buildable(Sq)) { if (FRDWNoTerrace::On()) FPlatformAtomics::InterlockedIncrement(&GRDW15Refused[1]); return 0; }
 	TArray<FRDWPad> Kept; Kept.Add(Sq);
 	int32 Can = 0;
+	// (the list of 2026-12-25 (RDList32a.cpp): a forge, holy or arcane village first keeps one or two pads of 26 x 26 m of its outer ring for
+	// its landmarks (giant forges, the temple, spires), off any road; its houses take the slots left)
+	TSet<int32> Taken32;
+	if (V.Style32 > 0)
+	{
+		const int32 K0 = (int32)(Hash(V.Id, 3201, Seed) % 8u);
+		for (int32 Q = 0; Q < 8 && Taken32.Num() < 2; ++Q)
+		{
+			const int32 I = 7 + (K0 + Q * 3) % 8;
+			FRDWPad L = Slots[I]; L.Half = FVector2D(13.f, 13.f); L.Kind = 2;
+			bool bClear = true;
+			for (const FRDWPad& K : Kept) if (RDW15PadGap(L, K) < 1.f) { bClear = false; break; }
+			const FVector2D Ax(FMath::Cos(FMath::DegreesToRadians(L.Yaw)), FMath::Sin(FMath::DegreesToRadians(L.Yaw))), Ay(-Ax.Y, Ax.X);
+			for (int32 Ix = -1; Ix <= 1 && bClear; ++Ix)
+				for (int32 Iy = -1; Iy <= 1 && bClear; ++Iy)
+				{
+					const FVector2D P = L.C + Ax * (15.f * Ix) + Ay * (15.f * Iy);
+					FRDWSample Sr; Sample(P.X, P.Y, Sr, false); if (Sr.Road > 0.02f) bClear = false;
+				}
+			if (bClear && Buildable(L)) { Kept.Add(L); Taken32.Add(I); }
+		}
+	}
+	int32 Si32 = -1;
 	for (FRDWPad& S : Slots)
 	{
+		if (Taken32.Contains(++Si32)) continue;
 		bool bClear = true;
 		for (const FRDWPad& K : Kept) if (RDW15PadGap(S, K) < 1.f) { bClear = false; break; }
 		if (bClear && Buildable(S)) { if (Can < N) Kept.Add(S); ++Can; }
@@ -97,7 +121,7 @@ FVector2D FRDWildWorld::PadRef(const FRDWPad& Pd)
 	// (a house's pad at the land's height at its front door (its +X edge's middle, toward the square): the door opens on the land,
 	// the cut or fill behind it where its walls stand. Held at its middle's, a pad 5 m under the land before its door and 18 m under
 	// the square left that door out of reach on foot (Mistwell). The square at its middle's)
-	if (Pd.Kind != 1) return Pd.C;
+	if (Pd.Kind == 0) return Pd.C;          // (a landmark's pad (2) as a house's: its front the edge toward the square)
 	return Pd.C + FVector2D(FMath::Cos(FMath::DegreesToRadians(Pd.Yaw)), FMath::Sin(FMath::DegreesToRadians(Pd.Yaw))) * Pd.Half.X;
 }
 
