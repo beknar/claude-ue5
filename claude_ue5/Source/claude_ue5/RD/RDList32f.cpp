@@ -1,0 +1,171 @@
+// The list of 2026-12-25 (docs/improvements32.txt, docs/improvements32_plan.md), PR 11: survivors in arms. A kind with a firearm in its hand (FRDMonsterDef::Gun32
+// beside its WeaponMesh; 985 survivors writes them):
+//   - its shot leaves the barrel's end (ShotMuzzle), each gun with its own spread, pellets, sound, magazine and reload; its damage is the shot's, shared by the pellets;
+//   - it keeps its distance (Keep) by walking, never by a blink; when its magazine is empty, or it is struck, it goes behind a thing that stands near (traced: what hides
+//     its chest from its foe's eyes there, with a step to a side from which it sees the foe again), reloads there, steps out and shoots;
+//   - rd.Guns32 0: every gunner shoots from where every other kind's shot leaves, with no reload and no cover.
+#include "RDMonster.h"
+#include "RDDungeonGenerator.h"
+#include "RDSection.h"
+#include "Components/CapsuleComponent.h"
+#include "Components/SkeletalMeshComponent.h"
+#include "Components/StaticMeshComponent.h"
+#include "Engine/World.h"
+#include "GameFramework/CharacterMovementComponent.h"
+#include "HAL/IConsoleManager.h"
+
+namespace
+{
+	TAutoConsoleVariable<int32> CVarRDGuns32(TEXT("rd.Guns32"), 1, TEXT("The survivors' guns: shots from the barrel's end, reloads and cover (1), or as every other kind's shot (0)"));
+	enum : int32 { RDL32fOpen = 0, RDL32fTo = 1, RDL32fBehind = 2, RDL32fPeek = 3 };
+	/** what stands still in the world between two points (pawns and moving things aside) */
+	bool RDL32fBlocked(const UWorld* W, const FVector& A, const FVector& B, const AActor* Self, const AActor* Other)
+	{
+		FCollisionQueryParams Q(SCENE_QUERY_STAT(RDCover32), false, Self);
+		if (Other) Q.AddIgnoredActor(Other);
+		FCollisionObjectQueryParams O; O.AddObjectTypesToQuery(ECC_WorldStatic); O.AddObjectTypesToQuery(ECC_WorldDynamic);
+		return W->LineTraceTestByObjectType(A, B, O, Q);
+	}
+}
+
+void ARDMonster::SetupGun32(const FRDMonsterDef& Def, UStaticMeshComponent* Weapon)
+{
+	Gun32 = Def.Gun32; GunMesh32 = nullptr;
+	if (Gun32.Muzzle.IsZero() || !Weapon || CVarRDGuns32.GetValueOnGameThread() == 0) return;
+	GunMesh32 = Weapon; GunLeft32 = FMath::Max(Gun32.Magazine, 0);
+}
+
+bool ARDMonster::GunMuzzle32(FVector& At, FVector& Way) const
+{
+	if (!HasGun32()) return false;
+	const FTransform T = GunMesh32->GetComponentTransform();
+	At = T.TransformPosition(Gun32.Muzzle); Way = T.GetUnitAxis(EAxis::X);
+	return true;
+}
+
+void ARDMonster::FireGun32(ARDDungeonGenerator* G, const FVector& From, const FVector& Aim)
+{
+	const int32 N = FMath::Clamp(Gun32.Pellets, 1, 12);
+	const FVector Way = (Aim - From).GetSafeNormal();
+	const float Far = FMath::Max((float)FVector::Dist(From, Aim), 100.f), Part = GetShotDamage() / N;
+	const FRotationMatrix M(Way.Rotation());
+	// (the spread a hash of its shots: never a draw of the play's streams)
+	for (int32 I = 0; I < N; ++I)
+	{
+		const uint32 H = HashCombine(GetUniqueID(), (uint32)(++GunPellets32) * 2654435761u);
+		const float A = 2.f * PI * (float)(H % 4096u) / 4096.f, S = FMath::Tan(FMath::DegreesToRadians(Gun32.Spread)) * FMath::Sqrt((float)((H >> 12) % 4096u) / 4096.f) * Far;
+		const FVector At = Aim + M.GetUnitAxis(EAxis::Y) * (FMath::Cos(A) * S) + M.GetUnitAxis(EAxis::Z) * (FMath::Sin(A) * S);
+		G->FireMonsterShot(this, From, At, RangedSpeed, Part, RangedRange * 1.3f, RangedFx, RangedHitFx, RangedFxScale, RangedTheme);
+	}
+	ShotFrom32 = From; ShotWay32 = Way; ++GunShots32;
+	if (!Gun32.ShotSound.IsNone()) G->PlaySoundAt(Gun32.ShotSound, From);
+	if (Gun32.Magazine > 0 && --GunLeft32 <= 0) { ReloadLeft32 = FMath::Max(Gun32.Reload, 0.1f); CoverWait32 = 0.f; }
+}
+
+bool ARDMonster::FindCover32(const FVector& Foe, FVector& Behind, FVector& Peek) const
+{
+	const UWorld* W = GetWorld();
+	const FVector L = GetActorLocation(), Eye = Foe + FVector(0, 0, 40.f);
+	const float Hh = GetCapsuleComponent()->GetScaledCapsuleHalfHeight();
+	float Best = 1e9f;
+	for (int32 Ring = 0; Ring < 2; ++Ring)
+		for (int32 I = 0; I < 10; ++I)
+		{
+			const float A = 2.f * PI * (I + 0.5f * Ring) / 10.f, R = Ring == 0 ? 450.f : 900.f;
+			FVector C = L + FVector(FMath::Cos(A) * R, FMath::Sin(A) * R, 0.f);
+			const float ToFoe = FVector::Dist2D(C, Foe);
+			if (ToFoe < Gun32.Keep * 0.6f || ToFoe > RangedRange) continue;
+			// (the ground there, no more than a step a metre up or down; nothing in the way there at its waist)
+			FHitResult H; FCollisionQueryParams Q(SCENE_QUERY_STAT(RDCoverGround32), false, this);
+			if (!W->LineTraceSingleByObjectType(H, C + FVector(0, 0, 300.f), C - FVector(0, 0, 500.f), FCollisionObjectQueryParams(ECC_WorldStatic), Q)) continue;
+			C.Z = H.ImpactPoint.Z + Hh;
+			if (FMath::Abs(C.Z - L.Z) > R * 0.5f || H.ImpactNormal.Z < 0.75f) continue;
+			// (hidden at its chest, by a thing close before it: a hill far off is no cover)
+			const FVector Chest = C + FVector(0, 0, Hh * 0.35f), To = (Eye - Chest).GetSafeNormal();
+			if (!RDL32fBlocked(W, Chest, Chest + To * 320.f, this, nullptr) || RDL32fBlocked(W, L, C, this, nullptr)) continue;
+			// (and a step to a side from which it sees its foe)
+			const FVector Side = FVector::CrossProduct(FVector::UpVector, To).GetSafeNormal2D();
+			for (const float S : { 170.f, -170.f, 280.f, -280.f })
+			{
+				const FVector Pk = C + Side * S, Pc = Pk + FVector(0, 0, Hh * 0.35f);
+				if (RDL32fBlocked(W, Chest, Pc, this, nullptr) || RDL32fBlocked(W, Pc, Eye, this, CurrentFoe.Get())) continue;
+				const float Cost = R + FMath::Abs(S);
+				if (Cost < Best) { Best = Cost; Behind = C; Peek = Pk; }
+				break;
+			}
+		}
+	return Best < 1e8f;
+}
+
+bool ARDMonster::TickGunner32(AActor* P, const FVector& D, float Dist, float Dz, float Gap, float Dt)
+{
+	ARDDungeonGenerator* G = Section ? Section->Generator.Get() : nullptr;
+	if (!G || !G->bMonsterRanged) return false;
+	const FVector L = GetActorLocation(), Fw = D.GetSafeNormal2D();
+	CoverWait32 = FMath::Max(0.f, CoverWait32 - Dt);
+	// (reloading: its sound and clip once, wherever it stands)
+	if (ReloadLeft32 > 0.f)
+	{
+		if (ReloadLeft32 >= Gun32.Reload && AttackTime < 0.f) { if (!Gun32.ReloadSound.IsNone()) G->PlaySoundAt(Gun32.ReloadSound, L); ++Reloads32; }
+		ReloadLeft32 -= Dt;
+		if (ReloadLeft32 <= 0.f) { ReloadLeft32 = 0.f; GunLeft32 = Gun32.Magazine; }
+	}
+	if (Gap <= Reach * 0.7f) { CoverState32 = RDL32fOpen; return false; }          // (at arm's length: its blows)
+	const float Pace = WalkSpeed * SpeedMul(), Fast = FMath::Max(Pace, RunSpeed32 * SpeedMul());
+	auto WalkBy = [&](const FVector& Dir, float Speed)
+	{
+		GetCharacterMovement()->MaxWalkSpeed = Speed;
+		AddMovementInput(G->LavaSteer29(this, L, Dir.GetSafeNormal2D()), 1.f);
+		const float Vs = GetVelocity().Size2D();
+		SetWalkingAnim(Vs > 25.f);
+		if (bWalkingAnim) GaitRate32(Vs, 2.2f);
+		StuckTime = FVector::Dist2D(L, LastPos) < 30.f * Dt ? StuckTime + Dt : FMath::Max(0.f, StuckTime - Dt);
+		LastPos = L;
+	};
+	auto Go = [&](const FVector& To, float Speed) { WalkBy(To - L, Speed); };
+	// (to cover, when it must reload or has just been struck)
+	const bool bStruck = GetWorld()->GetTimeSeconds() - LastHurtTime < 1.f;
+	if (CoverState32 == RDL32fOpen && Gun32.bCover && CoverWait32 <= 0.f && (ReloadLeft32 > 0.8f || bStruck))
+	{
+		CoverWait32 = 4.f;
+		if (FindCover32(P->GetActorLocation(), CoverAt32, PeekAt32)) { CoverState32 = RDL32fTo; CoverGo32 = 6.f; }
+	}
+	if (CoverState32 != RDL32fOpen)
+	{
+		CoverGo32 -= Dt;
+		const bool bAt = FVector::Dist2D(L, CoverState32 == RDL32fPeek ? PeekAt32 : CoverAt32) < 60.f;
+		if (CoverGo32 <= 0.f || StuckTime > 0.8f) { CoverState32 = RDL32fOpen; StuckTime = 0.f; }
+		else if (CoverState32 == RDL32fTo)
+		{
+			CombatBranch = TEXT("to_cover32");
+			if (!bAt) { Go(CoverAt32, Fast); return true; }
+			CoverState32 = RDL32fBehind; CoverGo32 = 8.f;
+		}
+		if (CoverState32 == RDL32fBehind)
+		{
+			CombatBranch = TEXT("cover32"); CoverTime32 += Dt;
+			Face(D, Dt); SetWalkingAnim(false);
+			if (ReloadLeft32 <= 0.f && RangedWaitLeft <= 0.4f) { CoverState32 = RDL32fPeek; CoverGo32 = 4.f; }
+			return true;
+		}
+		if (CoverState32 == RDL32fPeek)
+		{
+			if (TryShoot(P, D, Dist, Dz, Gap, Dt)) { CombatBranch = TEXT("shoot"); if (AttackTime >= 0.f) { CoverState32 = RDL32fOpen; CoverWait32 = 1.5f; } return true; }
+			CombatBranch = TEXT("peek32");
+			if (!bAt) { Go(PeekAt32, Pace); return true; }
+			CoverState32 = RDL32fOpen;
+		}
+	}
+	if (TryShoot(P, D, Dist, Dz, Gap, Dt)) { CombatBranch = TEXT("shoot"); return true; }
+	const float Keep = FMath::Min(Gun32.Keep, RangedRange * 0.85f);
+	if (Dist < Keep * 0.8f) { CombatBranch = TEXT("back32"); WalkBy(-Fw, Dist < Keep * 0.45f ? Fast : Pace); return true; }
+	if (Dist <= RangedRange * 0.95f && (RangedWaitLeft > 0.f || ReloadLeft32 > 0.f)) { CombatBranch = TEXT("keep32"); Face(D, Dt); SetWalkingAnim(false); return true; }
+	return false;          // (too far, or no sight of its foe: it comes on)
+}
+
+FString ARDMonster::GetGunLine32() const
+{
+	FVector A = FVector::ZeroVector, W = FVector::ZeroVector; GunMuzzle32(A, W);
+	auto S = [](const FVector& V, int32 Dg) { return FString::Printf(TEXT("%.*f %.*f %.*f"), Dg, V.X, Dg, V.Y, Dg, V.Z); };
+	return FString::Printf(TEXT("%d|%d|%d|%d|%.2f|%d|%.1f|%s|%s|%s|%s|%s"), GunShots32, GunPellets32, GunLeft32, Reloads32, ReloadLeft32, CoverState32, CoverTime32, *S(A, 1), *S(W, 3), *S(ShotFrom32, 1), *S(ShotWay32, 3), *S(CoverAt32, 1));
+}

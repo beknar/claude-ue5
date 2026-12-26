@@ -358,7 +358,23 @@ public:
 	/** PR 12: a machine (ARDJunkCar32): sparks for blood, no wound, no flinch, no corpse */
 	bool bMachine32 = false;
 	virtual void HitMachine32(const FVector& At) {}
+	/** PR 11 (RDList32f.cpp): tests: "shots|pellets|left|reloads|reloading s|state|in cover s|muzzle x y z|barrel x y z|last shot from x y z|its way x y z|cover x y z" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List32") FString GetGunLine32() const;
+	bool HasGun32() const { return !Gun32.Muzzle.IsZero() && GunMesh32 != nullptr; }
 private:
+	void SetupGun32(const FRDMonsterDef& Def, UStaticMeshComponent* Weapon);
+	/** the barrel's end and the way it points, in the world */
+	bool GunMuzzle32(FVector& At, FVector& Way) const;
+	/** the gun fired: its pellets, its sound, a shot fewer; the last one: it reloads */
+	void FireGun32(ARDDungeonGenerator* G, const FVector& From, const FVector& Aim);
+	/** it keeps its distance, goes behind what stands near to reload, steps out to shoot */
+	bool TickGunner32(AActor* P, const FVector& D, float Dist, float Dz, float Gap, float Dt);
+	bool FindCover32(const FVector& Foe, FVector& Behind, FVector& Peek) const;
+	UPROPERTY(Transient) FRDGun32 Gun32;
+	UPROPERTY(Transient) TObjectPtr<UStaticMeshComponent> GunMesh32;
+	int32 GunLeft32 = 0, GunShots32 = 0, GunPellets32 = 0, Reloads32 = 0, CoverState32 = 0;
+	float ReloadLeft32 = 0.f, CoverWait32 = 0.f, CoverTime32 = 0.f, CoverGo32 = 0.f;
+	FVector CoverAt32 = FVector::ZeroVector, PeekAt32 = FVector::ZeroVector, ShotFrom32 = FVector::ZeroVector, ShotWay32 = FVector::ZeroVector;
 	UPROPERTY(Transient) TObjectPtr<UAnimationAsset> RunAnim32;
 	UPROPERTY(Transient) TArray<TObjectPtr<UAnimationAsset>> Rests32;
 	UPROPERTY(Transient) TObjectPtr<UAnimationAsset> RoarClip32;

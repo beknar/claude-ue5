@@ -65,6 +65,9 @@ float ARDMonster::GetShotDamage() const
 
 FVector ARDMonster::ShotMuzzle() const
 {
+	// (the list of 2026-12-25, PR 11: a gun's shot leaves its barrel's end)
+	FVector GunAt, GunWay;
+	if (GunMuzzle32(GunAt, GunWay)) return GunAt;
 	const UCapsuleComponent* Cap = GetCapsuleComponent();
 	return GetActorLocation() + GetActorForwardVector() * (Cap->GetScaledCapsuleRadius() + 20.f) + FVector(0, 0, Cap->GetScaledCapsuleHalfHeight() * 0.45f);
 }
@@ -72,7 +75,7 @@ FVector ARDMonster::ShotMuzzle() const
 bool ARDMonster::TryShoot(AActor* P, const FVector& D, float Dist, float Dz, float Gap, float Dt)
 {
 	if (IsSilenced()) { ++SilencedRefusals; return false; }          // (the list of 2026-11-11: Curse of Silence)
-	if (!P || RangedWaitLeft > 0.f || AttackCooldown > 0.f || !RangedClip) return false;
+	if (!P || RangedWaitLeft > 0.f || AttackCooldown > 0.f || !RangedClip || ReloadLeft32 > 0.f) return false;
 	// (out of its blows' reach, in its range, not far above or below)
 	if (Gap <= Reach * 1.5f || Dist < RangedMin || Dist > RangedRange || Dz > 250.f) return false;
 	// (a sight line from its hand to its foe's chest: walls, doors and furniture stop it; pawns do not)
@@ -87,7 +90,7 @@ bool ARDMonster::TryShoot(AActor* P, const FVector& D, float Dist, float Dz, flo
 	AttackLen = RDClipLength(RangedClip); AttackHit = AttackLen * RangedRelease; AttackTime = 0.f; bHitDone = false; bRangedSwing = true; bBeamSwing = false;
 	bHealSwing = false; HealTarget = nullptr;          // (a heal cut short by a flinch must not make this shot a heal (PR #132's review))
 	ShotAim = To;
-	if (ARDDungeonGenerator* G = Section ? Section->Generator.Get() : nullptr) G->PlaySoundAt(SndAttack, GetActorLocation());
+	if (ARDDungeonGenerator* G = Section ? Section->Generator.Get() : nullptr; G && !HasGun32()) G->PlaySoundAt(SndAttack, GetActorLocation());
 	VoiceTimer = FMath::Max(VoiceTimer, 2.f);
 	return true;
 }
@@ -108,7 +111,8 @@ void ARDMonster::ReleaseShot(AActor* P)
 		Aim += FVector::CrossProduct((Aim - From).GetSafeNormal(), FVector::UpVector) * 220.f;
 	}
 	if (RangedMuzzleFx) RDMSpawnFx(this, RangedMuzzleFx, From, (Aim - From).Rotation(), RangedFxScale, nullptr, true, true);
-	G->FireMonsterShot(this, From, Aim, RangedSpeed, GetShotDamage(), RangedRange * 1.3f, RangedFx, RangedHitFx, RangedFxScale, RangedTheme);
+	if (HasGun32()) FireGun32(G, From, Aim);
+	else G->FireMonsterShot(this, From, Aim, RangedSpeed, GetShotDamage(), RangedRange * 1.3f, RangedFx, RangedHitFx, RangedFxScale, RangedTheme);
 	// (the final boss: its shot is a lance that flies, laid along the way (RangedMeshRot), its middle on the shot's point)
 	if (RangedMesh && G->MonsterShots.Num() > 0)
 	{
