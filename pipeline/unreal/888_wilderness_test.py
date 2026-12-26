@@ -23549,3 +23549,145 @@ def step_wastefoes32():
 
 
 STEPS["wastefoes32"] = step_wastefoes32
+
+
+V32 = {1: ("forge", ["ForgeGiant", "ForgeSmall", "Chimney", "WaterTower"], "Fountain"), 2: ("holy", ["Temple", "BellTower", "Rotunda", "Arch"], "Fountain"), 3: ("arcane", ["Hall", "SpireMinor", "SpireGreat", "DomeTower"], "RuneCircle")}
+
+
+def village32_go(kind):
+    """her in the nearest village of a kind, its chunks and people made; its lines by sort"""
+    g = G["gen"]; g.wild_put_her(0.0, 0.0); yield from rwait(1.0); r = str(g.console_go_to_village32(kind)).split("|")
+    if r[0] != "ok": return None, r
+    yield from wait_chunks(30, 60); yield from rwait(6.0); return village32_lines(), r
+
+
+def village32_lines():
+    out = {"village": None, "piece": [], "resident": [], "mover": []}
+    for l in G["gen"].get_village32_lines(0.3):
+        f = str(l).split("|")
+        if f[0] == "village" and out["village"] is None: out["village"] = {"id": int(f[1]), "kind": f[2], "name": f[3], "x": float(f[4]), "y": float(f[5]), "pieces": int(f[6]), "refused": int(f[7]), "houses": int(f[8]), "residents": int(f[9]), "lanes": int(f[10])}
+        elif f[0] == "piece": out["piece"].append({"what": f[2], "x": float(f[3]), "y": float(f[4]), "z": float(f[5]), "yaw": float(f[6]), "over": float(f[7]), "solid": f[8] == "1"})
+        elif f[0] == "resident": out["resident"].append({"title": f[1], "at": [float(v) for v in f[2:5]]})
+        elif f[0] == "mover": out["mover"].append([f[1]] + [float(v) for v in f[2:8]])
+    return out
+
+
+def village32_cam(at, yaw, away_m, up_m, pitch, name):
+    """the scene from a place of the test's own, not from behind her"""
+    q = V(at[0] - math.cos(math.radians(yaw)) * away_m * 100.0, at[1] - math.sin(math.radians(yaw)) * away_m * 100.0, at[2] + up_m * 100.0); a = G["w"] and unreal.GameplayStatics.begin_deferred_actor_spawn_from_class(G["w"], unreal.CameraActor, unreal.Transform(location=q, rotation=unreal.Rotator(roll=0, pitch=pitch, yaw=yaw)))
+    unreal.GameplayStatics.finish_spawning_actor(a, unreal.Transform(location=q, rotation=unreal.Rotator(roll=0, pitch=pitch, yaw=yaw))); a.camera_component.set_editor_property("constrain_aspect_ratio", False); G["pc"].set_view_target_with_blend(a); yield from rwait(1.5); r = yield from shot_wait13(name, res="1920x1080", sec=15.0); G["pc"].set_view_target_with_blend(G["pawn"]); a.destroy_actor(); return bool(r)
+
+
+def step_village32():
+    """the list of 2026-12-25, PRs 13 to 16 (985 villages; RD/RDList32e.cpp): at the nearest village of each kind (village32=<forge|holy|arcane|0> one of them, 0 the old village):
+    - its houses on its pads (8 or more), its four landmarks, its square's middle piece, its lamps, laid on the ground (a house's or landmark's foot within 60 cm of it);
+    - no two houses' or landmarks' middles nearer than 7 m; she walks into three houses by their own doors, F opening them, and from the square to each landmark;
+    - its palisade and gate are its own kind's; its moving parts move; its people at the landmark stand on the ground, their titles its own;
+    - its lamps out by day, lit by night; the forge's smoke over it; pictures by day and night, from the square and from over its wall;
+    - the holy one's priest: she hurt, F by him heals her whole for half a healer's price; with too little gold, nothing;
+    - rd.Village32 0: the village as before, none of its pieces"""
+    res = {}; g = G["gen"]; hour0 = g.get_town_hour(); c = cb(); arg = next((s.split("=", 1)[1] for s in PLAN if s.startswith("village32=")), ""); kinds = [arg] if arg in ("forge", "holy", "arcane") else ["forge", "holy", "arcane"]; bad = {}
+    try:
+        yield from wait_ready(90); quiet(True); g.set_weather(1, True)
+        for kind in kinds if arg != "0" else []:
+            g.set_town_hour(11.0); L, r = yield from village32_go(kind); st = next(k for k, v in V32.items() if v[0] == kind); e = {"go": r[:6]}; res[kind] = e
+            if not L or not L["village"]: e["laid"] = False; bad[kind] = ["not laid"]; continue
+            v = L["village"]; e.update(laid=True, village=v); P = L["piece"]; what = [x["what"] for x in P]; big = [x for x in P if x["what"].startswith("House") or x["what"] in V32[st][1]]; e["landmarks"] = [x for x in V32[st][1] if x in what]; e["middle"] = V32[st][2] in what; e["lamps"] = what.count("LampPost"); e["paths"] = what.count("Path")
+            e["off_ground_cm"] = [round(min(x["over"] for x in big)), round(max(x["over"] for x in big))] if big else None; e["nearest_two_m"] = round(min((math.hypot(a["x"] - b["x"], a["y"] - b["y"]) / 100.0 for i, a in enumerate(big) for b in big[:i]), default=99.0), 1)
+            # ---- pictures: over its wall, from the square, each landmark
+            at = V(v["x"] * 100, v["y"] * 100, 0); at.z = g.wild_ground_z(at); yield from village32_cam([at.x, at.y, at.z], 35.0, 85.0, 38.0, -22.0, f"v32_{kind}_over"); put(at + V(300, 700, 0), yaw=20.0, z=at.z + 110.0); yield from rwait(1.0); yield from village32_cam([at.x, at.y, at.z], 200.0, 14.0, 3.2, -2.0, f"v32_{kind}_square")
+            m0 = {i: m for i, m in enumerate(L["mover"])}; yield from rwait(1.3); m1 = village32_lines()["mover"]; e["movers"] = [len(m0), sum(1 for i, m in m0.items() if i < len(m1) and max(abs(a - b) for a, b in zip(m[1:], m1[i][1:])) > 0.5)]
+            # ---- to the landmarks on foot, from the square
+            walked = {}
+            for n_ in e["landmarks"]:
+                x = next(q for q in P if q["what"] == n_); f = (math.cos(math.radians(x["yaw"])), math.sin(math.radians(x["yaw"]))); goal = V(x["x"] + f[0] * 1300, x["y"] + f[1] * 1300, 0); goal.z = g.wild_ground_z(goal); put(goal, yaw=x["yaw"] + 180.0, z=goal.z + 110.0); yield from rwait(0.8); d0 = math.hypot(G["pawn"].get_actor_location().x - x["x"], G["pawn"].get_actor_location().y - x["y"]); ok = yield from walk_to(V(x["x"], x["y"], 0), sec=6.0, near=100.0); q = G["pawn"].get_actor_location(); walked[n_] = [round(d0), round(math.hypot(q.x - x["x"], q.y - x["y"])), round(q.z - g.wild_ground_z(q))]
+                if n_ in (V32[st][1][0], V32[st][1][2]): yield from village32_cam([x["x"], x["y"], x["z"]], x["yaw"] + 205.0, 32.0, 7.0, 4.0, f"v32_{kind}_{n_.lower()}")
+            e["walked_cm"] = walked
+            # ---- into three houses
+            hs, ds = wild_houses(); hs = [h for h in hs if math.hypot(h["x"] / 100.0 - v["x"], h["y"] / 100.0 - v["y"]) < 90.0]; e["rooms"] = len(hs); ins = []
+            for h in hs[:3]:
+                dd = sorted((d for d in ds), key=lambda d: math.hypot(d["x"] - h["x"], d["y"] - h["y"]))[:1]
+                if not dd: ins.append("no door"); continue
+                d = dd[0]; w_ = (d["x"] - h["x"], d["y"] - h["y"]); n_ = math.hypot(*w_) or 1.0; o = V(d["x"] + w_[0] / n_ * 150, d["y"] + w_[1] / n_ * 150, 0); put(o, yaw=math.degrees(math.atan2(-w_[1], -w_[0])), z=max(h["z"], g.wild_ground_z(o)) + 110.0); yield from rwait(0.8)
+                if d["alpha"] < 0.5: yield from press("F")
+                yield from rwait(1.6)
+                yield from walk_to(V(h["x"], h["y"], 0), sec=5.0, near=70.0); q = G["pawn"].get_actor_location(); ins.append([bool(in_house(h, q)), round(q.z - 96 - h["z"])]); 
+                if h is hs[0]: yield from shot_wait13(f"v32_{kind}_inside", sec=10.0)
+            e["inside"] = ins; pl = palisade22_lines(v["x"], v["y"]); e["palisade"] = pl["pal"]; e["gates"] = [x_["design"] for x_ in pl["gates"]]; e["residents"] = [[t["title"], round(t["at"][2] - 92 - g.wild_ground_z(V(*t["at"])))] for t in L["resident"]]
+            # ---- the priest
+            if kind == "holy":
+                pr = next((t for t in L["resident"] if "priest" in t["title"]), None); h_ = {}
+                if pr:
+                    a = V(*pr["at"]); put(a + V(120, 0, 0), yaw=180.0, z=a.z + 30.0); yield from rwait(0.8); g.add_gold(5000, "test"); full = c.get_max_health(); c.set_health(full * 0.3); price = g.town_heal_cost(); go0 = g.get_gold(); h_["before"] = [round(c.get_health()), round(full), go0, price]; h_["says"] = str(g.reward_describe15(G["pawn"].get_actor_location()))
+                    yield from village32_cam([a.x, a.y, a.z], 215.0, 5.0, 1.0, -6.0, "v32_priest"); yield from press("F"); yield from rwait(0.8); h_["after"] = [round(c.get_health()), g.get_gold()]; g.add_gold(-g.get_gold(), "test"); c.set_health(full * 0.3); yield from press("F"); yield from rwait(0.8); h_["poor"] = [round(c.get_health()), g.get_gold()]; g.add_gold(go0, "test")
+                e["priest"] = h_
+            # ---- by night
+            lit = lambda: sum(1 for ch in GS.get_all_actors_of_class(G["w"], unreal.RDWildChunk) for l_ in ch.get_components_by_tag(unreal.PointLightComponent, "RDVillage32Light") if l_.is_visible()); e["lit_day"] = lit(); g.set_town_hour(23.0); yield from rwait(3.0); e["lit_night"] = lit(); put(at + V(300, 700, 0), yaw=20.0, z=at.z + 110.0); yield from rwait(1.0); yield from village32_cam([at.x, at.y, at.z], 200.0, 14.0, 3.2, -2.0, f"v32_{kind}_night"); yield from village32_cam([at.x, at.y, at.z], 35.0, 85.0, 38.0, -22.0, f"v32_{kind}_night_over"); c.set_health(c.get_max_health())
+            cd = {"houses": v["houses"] >= 8, "landmarks": len(e["landmarks"]) == 4, "middle": e["middle"], "lamps": e["lamps"] >= 6, "on_ground": e["off_ground_cm"] is not None and -120 < e["off_ground_cm"][0] and e["off_ground_cm"][1] < 60, "apart": e["nearest_two_m"] >= 7.0, "moves": e["movers"][0] == 0 or e["movers"][1] >= e["movers"][0] * 0.5, "reached": all(w[1] < w[0] - 300 for w in walked.values()), "rooms": e["rooms"] >= v["houses"] - 1, "inside": len(ins) == 3 and all(isinstance(i, list) and i[0] and abs(i[1]) < 25 for i in ins),
+                  "palisade": bool(e["palisade"]), "residents": len(e["residents"]) == 3 and all(abs(x_[1]) < 25 for x_ in e["residents"]), "lit_by_night": e["lit_day"] == 0 and e["lit_night"] >= 6}
+            if kind == "holy": h_ = e["priest"]; cd["heals"] = bool(h_.get("after")) and h_["after"][0] == h_["before"][1] and abs((h_["before"][2] - h_["after"][1]) - (h_["before"][3] + 1) // 2) <= 1 and "priest" in h_["says"]; cd["no_gold_no_heal"] = bool(h_.get("poor")) and h_["poor"][0] < h_["before"][1] * 0.6
+            e["conds"] = cd; bad[kind] = [k for k, ok in cd.items() if ok is not True]
+        # ---- the switch
+        q27_cvar("rd.Village32", 0); g.set_town_hour(11.0); g.wild_drop_all(); L, r = yield from village32_go(kinds[-1]); res["off"] = {"laid": bool(L and L["village"]), "go": r[:3]}; bad["off"] = ["still laid"] if res["off"]["laid"] or r[0] != "ok" else []
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-1200:]
+    finally:
+        for f_ in (lambda: q27_cvar("rd.Village32", 1), lambda: q27_cvar("rd.Weather", "auto"), lambda: g.set_town_hour(hour0), lambda: c.set_health(c.get_max_health()), lambda: g.wild_drop_all(), lambda: g.wild_put_her(0.0, 0.0), lambda: G["pc"].set_view_target_with_blend(G["pawn"])):
+            try: f_()
+            except Exception: pass
+        quiet(False)
+    res["failed"] = {k: v for k, v in bad.items() if v}; step_result("village32", "error" not in res and bool(bad) and not res["failed"], **res)
+
+
+def step_walkers32():
+    """the list of 2026-12-25, PRs 13, 14 and 16 (RD/RDWalkers31.cpp on the villages' lanes): in the nearest forge village clankers, in the nearest arcane one creatures of light: 60 s watched: they are there, walk (2 m or more in all), their feet
+    within 12 cm of the ground as they stand, none nearer than its radius to her or in a house; standing in one's way she is not walked through; none in the holy village; none with rd.Walkers32 0; at most one village's at a time"""
+    res = {}; g = G["gen"]; bad = {}
+    def rows():
+        o = []
+        for l in g.get_village_walkers32_lines():
+            f = str(l).split("|"); feet = [] if f[10] == "-" else [[float(x) for x in q.split(",")] for q in f[10].split(";")]
+            o.append({"id": int(f[0]), "kind": f[1], "at": [float(f[2]), float(f[3]), float(f[4])], "state": f[6], "feet": feet, "why": f[17], "still": float(f[18]), "radius": float(f[22]), "height": float(f[23])})
+        return o
+    try:
+        yield from wait_ready(90); quiet(True); g.set_town_hour(12.0)
+        for kind in ("forge", "arcane", "holy"):
+            L, r = yield from village32_go(kind)
+            if not L or not L["village"]: bad[kind] = ["not laid"]; continue
+            v = L["village"]; at = V(v["x"] * 100, v["y"] * 100, 0); at.z = g.wild_ground_z(at); put(at + V(0, 1500, 0), yaw=-90.0, z=at.z + 130.0); yield from rwait(4.0); R0 = rows(); e = {"kinds": sorted({x["kind"] for x in R0}), "n": len(R0)}; res[kind] = e
+            if kind == "holy": bad[kind] = ["walkers in the holy village"] if R0 else []; continue
+            H = [x for x in L["piece"] if x["what"].startswith("House")]; go = {x["id"]: [0.0, x["at"]] for x in R0}; foot = []; near = 1e9; house = 1e9; t0 = time.time(); pic = False
+            while time.time() - t0 < 60.0:
+                q = G["pawn"].get_actor_location()
+                for x in rows():
+                    if x["id"] not in go: go[x["id"]] = [0.0, x["at"]]
+                    b_ = go[x["id"]]; b_[0] += math.hypot(x["at"][0] - b_[1][0], x["at"][1] - b_[1][1]); b_[1] = x["at"]; near = min(near, math.hypot(q.x - x["at"][0], q.y - x["at"][1]) - x["radius"]); house = min([house] + [math.hypot(h["x"] - x["at"][0], h["y"] - x["at"][1]) for h in H])
+                    if x["feet"]: foot.append(min(f_[2] for f_ in x["feet"]))
+                if not pic and time.time() - t0 > 10.0 and R0: pic = True; w_ = rows()[0]["at"]; yield from village32_cam([w_[0], w_[1], w_[2] + 120.0], 160.0, 7.0, 0.8, -3.0, f"w32_{kind}")
+                yield from rwait(0.1)
+            e["walked_m"] = sorted(round(b_[0] / 100.0, 1) for b_ in go.values()); e["feet_cm"] = [round(sorted(foot)[int(len(foot) * q_)], 1) for q_ in (0.02, 0.5, 0.98)] if foot else None; e["nearest_her_cm"] = round(near); e["nearest_house_cm"] = round(house)
+            # ---- in the way of one that walks
+            hold = None
+            for _ in range(40):
+                w_ = next((x for x in rows() if x["state"] == "walk"), None)
+                if w_: a0 = w_["at"]; yield from rwait(0.5); w2 = next((x for x in rows() if x["id"] == w_["id"]), None)
+                if w_ and w2 and math.hypot(w2["at"][0] - a0[0], w2["at"][1] - a0[1]) > 10.0:
+                    d_ = (w2["at"][0] - a0[0], w2["at"][1] - a0[1]); n_ = math.hypot(*d_); p_ = V(w2["at"][0] + d_[0] / n_ * (w2["radius"] + 220), w2["at"][1] + d_[1] / n_ * (w2["radius"] + 220), 0); p_.z = g.wild_ground_z(p_); put(p_, z=p_.z + 110.0); gap = 1e9; t1 = time.time()
+                    while time.time() - t1 < 8.0: x = next((x for x in rows() if x["id"] == w_["id"]), None); q = G["pawn"].get_actor_location(); gap = min(gap, math.hypot(q.x - x["at"][0], q.y - x["at"][1]) - x["radius"]) if x else gap; yield from rwait(0.1)
+                    hold = {"gap_cm": round(gap), "why": x["why"] if x else None}; break
+                yield from rwait(0.5)
+            e["in_its_way"] = hold; q27_cvar("rd.Walkers32", 0); yield from rwait(1.5); e["off"] = len(rows()); q27_cvar("rd.Walkers32", 1)
+            cd = {"there": e["n"] >= 2, "walk": bool(e["walked_m"]) and e["walked_m"][-1] >= 2.0 and sum(1 for w_ in e["walked_m"] if w_ >= 2.0) >= 0.5 * len(e["walked_m"]), "feet": e["feet_cm"] is None or (-12 < e["feet_cm"][0] and e["feet_cm"][1] < 12), "not_through_her": e["nearest_her_cm"] > 0 and bool(hold) and hold["gap_cm"] > 0, "not_in_a_house": e["nearest_house_cm"] > 450, "off": e["off"] == 0}; e["conds"] = cd; bad[kind] = [k for k, ok in cd.items() if ok is not True]
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-1200:]
+    finally:
+        for f_ in (lambda: q27_cvar("rd.Walkers32", 1), lambda: g.wild_put_her(0.0, 0.0)):
+            try: f_()
+            except Exception: pass
+        quiet(False)
+    res["failed"] = {k: v for k, v in bad.items() if v}; step_result("walkers32", "error" not in res and len(bad) == 3 and not res["failed"], **res)
+
+
+STEPS["village32"] = step_village32; STEPS["walkers32"] = step_walkers32

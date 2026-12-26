@@ -281,6 +281,52 @@ void ARDDungeonGenerator::LayVillageResidents32(ARDWildChunk* C, const FRDWildPl
 	}
 }
 
+// ================================================================================================ the priest
+bool ARDDungeonGenerator::IsVillagePriest32(const ARDTownsfolk* T) const
+{
+	return T && T->TownRole == ERDTownRole::Priest && Villages32.ContainsByPredicate([T](const FVillage32& V) { return V.Style == 2 && V.Residents.Contains(T); });
+}
+
+ARDTownsfolk* ARDDungeonGenerator::VillagePriest32(const FVector& From, float* Best) const
+{
+	ARDTownsfolk* Got = nullptr; float Bd = FMath::Min(Best ? *Best : 200.f, 200.f);
+	for (const FVillage32& V : Villages32)
+	{
+		if (V.Style != 2) continue;
+		for (const TWeakObjectPtr<ARDTownsfolk>& W : V.Residents)
+		{
+			ARDTownsfolk* T = W.Get();
+			if (!T || T->TownRole != ERDTownRole::Priest || T->IsHidden() || T->IsWildDead14()) continue;
+			const FVector A = T->GetActorLocation(); const float D = FVector::Dist2D(A, From);
+			if (D < Bd && FMath::Abs(A.Z - From.Z) < 250.f) { Bd = D; Got = T; }
+		}
+	}
+	if (Got && Best) *Best = Bd;
+	return Got;
+}
+
+FString ARDDungeonGenerator::HealByPriest32()
+{
+	// (whole again, cured, for half of what a town's healer asks; nothing to mend, a word of his)
+	const APawn* Her = UGameplayStatics::GetPlayerPawn(this, 0);
+	ARDTownsfolk* T = Her ? VillagePriest32(Her->GetActorLocation()) : nullptr;
+	if (!T || !PlayerCombat || PlayerCombat->IsDead()) return FString();
+	const int32 Cost = (TownHealCost() + 1) / 2;
+	if (Cost <= 0)
+	{
+		const FString L = T->OwnLines.Num() ? T->OwnLines[FMath::RandHelper(T->OwnLines.Num())] : FString(TEXT("Go in the light."));
+		PlayerCombat->ShowMessage(FString::Printf(TEXT("The priest: \"%s\""), *L));
+		return TEXT("talk");
+	}
+	if (GetGold() < Cost) { PlayerCombat->ShowMessage(FString::Printf(TEXT("The priest asks an offering of %d gold; you have %d"), Cost, GetGold())); return TEXT("short"); }
+	AddGold(-Cost, TEXT("an offering"));
+	PlayerCombat->SetHealth(PlayerCombat->GetMaxHealth()); PlayerCombat->SetMana(PlayerCombat->GetMaxMana());
+	PlayerCombat->ClearAfflictions(); PlayerCombat->EndCough31(TEXT("cure"));
+	PlayerCombat->ShowMessage(FString::Printf(TEXT("The priest lays a hand on your brow: you are whole again (%d gold)"), Cost));
+	UE_LOG(LogRDList32e, Log, TEXT("RDPRIEST32 healed for %d"), Cost);
+	return TEXT("heal");
+}
+
 // ================================================================================================ every frame
 void ARDDungeonGenerator::TickVillages32(float Dt)
 {

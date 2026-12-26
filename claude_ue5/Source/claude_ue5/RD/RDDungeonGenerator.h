@@ -2525,6 +2525,10 @@ public:
 	/** the walkers of the kind of village nearest to her (RDWalkers31.cpp's, on its square's ring and its paths) */
 	UPROPERTY(Transient) TObjectPtr<ARDWalkers31> VillageWalkers32;
 	void TickVillageWalkers32(float Dt);
+	/** (PR 15) a holy village's priest: nearest within 2 m of From, nearer than Best (F: healed for an offering, half a town healer's price) */
+	class ARDTownsfolk* VillagePriest32(const FVector& From, float* Best = nullptr) const;
+	bool IsVillagePriest32(const class ARDTownsfolk* T) const;
+	FString HealByPriest32();
 	float VillageClock32 = 0.f;
 	/** tests: "village|id|kind|name|x m|y m|pieces|refused|houses|residents|lanes", "piece|<id>|<name>|x|y|z|yaw|over the ground cm|collides",
 	 *  "mover|<name>|x|y|z|roll|pitch|yaw", "resident|<title>|x|y|z" of the villages within Km */
@@ -3982,7 +3986,7 @@ public:
 	bool TreasureSpotOf15(int32 RuinId, const FVector2D& RuinAt, FVector2D& Spot, FString& Landmark) const;
 	void TickRewards15(float Dt, const FVector& Her);
 	bool RewardFirst15(const FVector& From, int32& Kind, int32& Id) const;
-	FString RewardDescribe15(const FVector& From) const;
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List15") FString RewardDescribe15(const FVector& From) const;
 	FString RewardInteract15(const FVector& From);
 	void DrawTreasureMap15(int32 Id, const FVector2D& Spot, const FString& Landmark);
 	class UTextureRenderTarget2D* TreasurePictureToShow15(FString& Caption) const;
@@ -4424,7 +4428,7 @@ public:
 	bool TownBuy(FName Item);
 	bool TownSell(const FString& Ref);
 	bool TownHeal();
-	int32 TownHealCost() const;
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|Brokenspire") int32 TownHealCost() const;
 	bool TownRepair(const FString& Ref);
 	int32 RepairCost(const FString& Ref) const;
 	bool TownBless();
