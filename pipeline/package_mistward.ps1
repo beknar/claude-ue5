@@ -152,7 +152,8 @@ public static class RDWin {
 #  to settle, the frames counted over 15 s of real time: "biome|<the biome where she stands>|<frames a second>|<seconds>")
 @{ name = "lava"; args = @("-RDStartHero=Warrior", "-RDTownGo=biome:volcanoes", "-RDMarkFile=$mark"); secs = 210; castle = $true; want = "biome|volcanoes|*" },
 # (the list of 2026-12-24: on the bank of the nearest lava, facing it, by rd.GoToLava's way (RD/RDList31c.cpp))
-@{ name = "lavabank"; args = @("-RDStartHero=Warrior", "-RDTownGo=biome:lava", "-RDMarkFile=$mark"); secs = 210; castle = $true; want = "biome|volcan*|*" },
+    # (lava lies in the volcanoes, the volcanic tundra, the geothermal calderas and the burned plains: whichever is nearest)
+@{ name = "lavabank"; args = @("-RDStartHero=Warrior", "-RDTownGo=biome:lava", "-RDMarkFile=$mark"); secs = 210; castle = $true; want = "biome|[vgb][oeu][lor][ctn]*|*" },
 @{ name = "marsh"; args = @("-RDStartHero=Warrior", "-RDTownGo=biome:marshes", "-RDMarkFile=$mark"); secs = 210; castle = $true; want = "biome|marshes|*" },
 @{ name = "peaks"; args = @("-RDStartHero=Warrior", "-RDTownGo=biome:peaks", "-RDMarkFile=$mark"); secs = 210; castle = $true; want = "biome|mountains and peaks|*" },
 # (the list of 2026-12-14's PR 15 (RD/RDList28m.cpp): PCG at run time's gate, in a Development package only (its verdict is in the log): a
