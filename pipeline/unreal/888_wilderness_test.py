@@ -23467,7 +23467,7 @@ def step_junkcars32():
         if w:
             b = unreal.SystemLibrary.get_component_bounds(w); o = b[0]; d["wreck_low_cm"] = round(o.z - b[1].z - g.wild_ground_z(o), 1); stand(o.x / 100 - 7, o.y / 100 - 4); face(o); yield from rwait(0.6); d["picture"] = bool((yield from shot_wait13("junk_wreck", sec=10.0)))
         # (who climbed out of wrecks: this one's crew and four more vehicles')
-        crew = lambda: [m_ for m_ in unreal.GameplayStatics.get_all_actors_of_class(G["w"], unreal.RDMonster) if str(m_.get_editor_property("monster_name")).startswith("Raider_") and not m_.is_dead() and b32_dist(m_.get_actor_location(), q) < 6000]
+        crew = lambda: [m_ for m_ in unreal.GameplayStatics.get_all_actors_of_class(G["w"], unreal.RDMonster) if str(m_.get_editor_property("monster_name")).startswith("Raider_") and m_.get_editor_property("herd_id32") < 0 and not m_.is_dead() and b32_dist(m_.get_actor_location(), q) < 6000]          # (the wilds' own bands have a herd's number)
         d["crew_out"] = len(crew())
         for m_ in crew(): m_.destroy_actor()
         things = sorted(str(x) for x in c.get_all_inventory_lines()); pr = []
@@ -23554,7 +23554,7 @@ def step_wastefoes32():
         yield from wait_ready(90)
         if str(g.get_editor_property("current_hero")) != "Warrior": g.switch_hero("Warrior"); yield from rwait(1.0); refresh(); g = G["gen"]
         quiet(True); g.set_town_hour(12.0); g.set_weather(1, True); hx, hy, tier = yield from foes32(res, ids, "wasteland", "foe", H)
-        res["horde"] = {"laid": g.lay_test_herd32("Waste_Horde", hx + 70, hy, 8, tier)}; yield from laid32(lambda: sum(1 for m in unreal.GameplayStatics.get_all_actors_of_class(G["w"], unreal.RDMonster) if str(m.get_editor_property("monster_name")).startswith(("Waste_Zombie", "Waste_Dead"))) >= 8); L = [m for m in unreal.GameplayStatics.get_all_actors_of_class(G["w"], unreal.RDMonster) if str(m.get_editor_property("monster_name")).startswith(("Waste_Zombie", "Waste_Dead"))]
+        res["horde"] = {"laid": g.lay_test_herd32("Waste_Horde", hx + 70, hy, 8, tier)}; yield from laid32(lambda: sum(1 for m in unreal.GameplayStatics.get_all_actors_of_class(G["w"], unreal.RDMonster) if str(m.get_editor_property("monster_name")).startswith(("Waste_Zombie", "Waste_Dead")) and m.get_editor_property("herd_id32") >= 0x3000000) >= 8); L = [m for m in unreal.GameplayStatics.get_all_actors_of_class(G["w"], unreal.RDMonster) if str(m.get_editor_property("monster_name")).startswith(("Waste_Zombie", "Waste_Dead")) and m.get_editor_property("herd_id32") >= 0x3000000]
         a = [m.get_actor_location() for m in L]; t0 = now(); mv = 0          # (a group walks 35 s of every 80 and stands the rest: watched through a whole round)
         while now() - t0 < 85.0 and mv < 3: yield from rwait(1.0); mv = sum(1 for m, q in zip(L, a) if b32_dist(q, m.get_actor_location()) > 60)
         res["horde"].update(bodies=len(L), moved=mv, after_s=round(now() - t0, 1)); g.clear_test_herds32()
@@ -23716,7 +23716,7 @@ def step_look32():
         import traceback
         res["error"] = str(e_) + traceback.format_exc()[-900:]
     finally: rest32(hour0, start)
-    step_result("look32", "error" not in res and all(v is True for v in res.values()), **res)
+    step_result("look32", bool(kinds) and "error" not in res and all(v is True for v in res.values()), **res)
 
 
 STEPS["look32"] = step_look32
@@ -24014,9 +24014,9 @@ def step_survivors32():
             yield
         cv["reloads"] = g32_line(m)["reloads"]; res["cover"] = cv; rid(); quiet(True); yield from rwait(0.3); ground_put(hx, hy); m = put("Raider_Rifle32_1", hx + 4.5, hy, tier); quiet(False); d0 = b32_dist(her(), m.get_actor_location()); t0 = now(); d1 = d0
         while now() - t0 < 6.0: c.set_health(c.get_max_health()); d1 = max(d1, b32_dist(her(), m.get_actor_location())); face(m.get_actor_location()); yield
-        res["backs_away_cm"] = [round(d0), round(d1)]; rid(); quiet(True); yield from rwait(0.3); ground_put(hx - 70, hy); quiet(False); A = [put("Raider_Rifle32_1", hx + 8, hy + 2 * i, tier) for i in range(2)]; B = [put("Waste_Dog32", hx + 22, hy + 2 * i, tier) for i in range(2)]; f0 = [m.get_health() for m in A + B]; t0 = now()
+        res["backs_away_cm"] = [round(d0), round(d1)]; rid(); quiet(True); yield from rwait(0.3); ground_put(hx - 70, hy); quiet(False); A = [put("Raider_Rifle32_1", hx + 8, hy + 2 * i, tier) for i in range(2)]; B = [put("Waste_Dog32", hx + 22, hy + 2 * i, tier) for i in range(2)]; f0 = [m.get_health() for m in A + B]; t0 = now(); os0 = {str(k_): int(v_) for k_, v_ in g.get_editor_property("shot_stats").items()}.get("on_side", 0)
         while now() - t0 < 15.0: yield
-        f1 = [m.get_health() if unreal.SystemLibrary.is_valid(m) else 0.0 for m in A + B]; res["shots_on_a_side"] = {str(k_): int(v_) for k_, v_ in g.get_editor_property("shot_stats").items()}.get("on_side", 0); res["sides"] = {"survivors_lost": round(sum(f0[:2]) - sum(f1[:2]), 1), "hounds_lost": round(sum(f0[2:]) - sum(f1[2:]), 1)}; rid(); n = {}
+        f1 = [m.get_health() if unreal.SystemLibrary.is_valid(m) else 0.0 for m in A + B]; res["shots_on_a_side"] = {str(k_): int(v_) for k_, v_ in g.get_editor_property("shot_stats").items()}.get("on_side", 0) - os0; res["sides"] = {"survivors_lost": round(sum(f0[:2]) - sum(f1[:2]), 1), "hounds_lost": round(sum(f0[2:]) - sum(f1[2:]), 1)}; rid(); n = {}
         for sw in (1, 0): q27_cvar("rd.Herds32", sw); n[str(sw)] = sorted({str(l).split("|")[1] for l in g.get_herds32(hx, hy, 8000.0) if "Raider_" in str(l).split("|")[1]})
         res["bands_8km"] = n
     except Exception as e_:

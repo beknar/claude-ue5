@@ -312,6 +312,13 @@ float ARDDungeonGenerator::WildPartsGroundZ(const FVector& L) const
 	{
 		const FVector2D D = P - W.At;
 		float T;
+		if (W.Type == TEXT("plane"))
+		{
+			// (the list of 2026-12-25: a road or a pool laid along the slope (RDLaySlope32): what is laid on it stands on its own plane)
+			const FVector2D Q = D.GetRotated(-W.Yaw);
+			if (FMath::Abs(Q.X) < W.R && FMath::Abs(Q.Y) < W.R2) Lift = FMath::Max(Lift, (W.H + W.Crater * (float)D.X + W.By * (float)D.Y) * 100.f - (float)WildGroundZ(L));
+			continue;
+		}
 		if (W.Type == TEXT("ridge"))
 		{
 			const FVector2D Ax(FMath::Cos(FMath::DegreesToRadians(W.Yaw)), FMath::Sin(FMath::DegreesToRadians(W.Yaw)));
@@ -776,8 +783,9 @@ void ARDDungeonGenerator::LayWildParts(ARDWildChunk* C, const FRDWildPlace& P, c
 				// (the list of 2026-12-25: lay=<radius m>: a flat piece (a road, a pool) laid along the ground's own slope)
 				if (const float Lay = RDR12Num(M, TEXT("lay"), 0.f, R); Lay > 0.f)
 				{
-					extern void RDLaySlope32(ARDDungeonGenerator*, UStaticMeshComponent*, const FVector2D&, float, float, float);
-					RDLaySlope32(this, Pc, Wxy * 100.0, Wyaw, Lay * 100.f, SinkCm);
+					extern FVector RDLaySlope32(ARDDungeonGenerator*, UStaticMeshComponent*, const FVector2D&, float, float, float);
+					const FVector Pl = RDLaySlope32(this, Pc, Wxy * 100.0, Wyaw, Lay * 100.f, SinkCm); const FVector Hb = Mesh->GetBoundingBox().GetExtent() * Pc->GetComponentScale() * 0.01;
+					if (!Pl.IsZero()) { FWildLand Ld; Ld.At = Wxy; Ld.Type = TEXT("plane"); Ld.R = Hb.X; Ld.R2 = Hb.Y; Ld.H = Pl.Z * 0.01; Ld.Yaw = Wyaw; Ld.Crater = Pl.X; Ld.By = Pl.Y; WildPartsLand.Add(Ld); }
 					++Rec.Pieces; Rec.Comps.Add(Pc); Rec.Lifts.Add(-1.f); SeeOnly(Pc);
 					continue;
 				}

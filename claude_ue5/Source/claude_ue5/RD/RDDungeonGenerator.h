@@ -5533,7 +5533,7 @@ public:
 	class UProceduralMeshComponent* LayWildLandform(ARDWildChunk* C, const FVector2D& O, const FString& Type, float Rm, float R2m, float Hm, float Yaw, float Crater, FLinearColor Tint = FLinearColor::Transparent, const TArray<FVector2D>* Poly = nullptr, const TArray<FLinearColor>* Bands = nullptr, float Lava = 0.f);
 	/** the rises a kind's parts have laid so far (LayWildParts clears them as it begins; LayWildScenery after its uses and hazards), and
 	 *  the ground with them: what is laid after a mound stands on it */
-	struct FWildLand { FVector2D At = FVector2D::ZeroVector; FString Type; float R = 1.f, R2 = 1.f, H = 0.f, Yaw = 0.f, Crater = 0.f; };
+	struct FWildLand { FVector2D At = FVector2D::ZeroVector; FString Type; float R = 1.f, R2 = 1.f, H = 0.f, Yaw = 0.f, Crater = 0.f, By = 0.f; };          // ("plane": a piece laid along the slope (lay=): its half sides, its middle's height, its rise a metre along X (Crater) and Y)
 	TArray<FWildLand> WildPartsLand;
 	float WildPartsGroundZ(const FVector& L) const;
 	// ---- the list of 2026-11-27's seventh phase (RDList18f.cpp, 951 giants): giant beasts (rd.Giants18)

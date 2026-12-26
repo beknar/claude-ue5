@@ -196,9 +196,9 @@ FString ARDDungeonGenerator::GetWaste32Line() const
 // (a road's 12 m of asphalt or a tar pit set level on its lowest corner's ground lies under the sand on the uphill side: laid on the plane
 // that fits the ground within R of its middle, raised by the most the ground stands over that plane (30 cm at most), less its sink; by its own origin, which its kit puts
 // on the ground's line, so two pieces made about one origin (the pit and its tar) stay together)
-void RDLaySlope32(ARDDungeonGenerator* G, UStaticMeshComponent* Pc, const FVector2D& At, float Yaw, float R, float SinkCm)
+FVector RDLaySlope32(ARDDungeonGenerator* G, UStaticMeshComponent* Pc, const FVector2D& At, float Yaw, float R, float SinkCm)
 {
-	if (!G || !Pc || !Pc->GetStaticMesh() || R <= 1.f) return;
+	if (!G || !Pc || !Pc->GetStaticMesh() || R <= 1.f) return FVector::ZeroVector;
 	const int32 N = 16; double H0 = 0.0, Sx = 0.0, Sy = 0.0, Sxx = 0.0; TArray<FVector> Ps;
 	for (int32 I = 0; I <= N; ++I)
 	{
@@ -209,5 +209,6 @@ void RDLaySlope32(ARDDungeonGenerator* G, UStaticMeshComponent* Pc, const FVecto
 	H0 /= Ps.Num(); const double Bx = Sx / Sxx, By = Sy / Sxx; double Over = 0.0;
 	for (const FVector& P : Ps) Over = FMath::Max(Over, P.Z - (H0 + Bx * P.X + By * P.Y));
 	const FQuat Q = FQuat::FindBetweenNormals(FVector::UpVector, FVector(-Bx, -By, 1.0).GetSafeNormal()) * FRotator(0.f, Yaw, 0.f).Quaternion();
-	Pc->SetWorldLocationAndRotation(FVector(At.X, At.Y, H0 + FMath::Min(Over, 30.0) - SinkCm), Q);
+	const double Z = H0 + FMath::Min(Over, 30.0) - SinkCm; Pc->SetWorldLocationAndRotation(FVector(At.X, At.Y, Z), Q);
+	return FVector(Bx, By, Z);          // (its rise a cm along X and Y, its middle's height: what is laid on it stands on that)
 }

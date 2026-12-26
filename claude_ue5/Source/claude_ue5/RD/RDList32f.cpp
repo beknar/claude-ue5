@@ -73,18 +73,20 @@ bool ARDMonster::FindCover32(const FVector& Foe, FVector& Behind, FVector& Peek,
 	auto Stand = [&](FVector& C) -> bool
 	{
 		// (the ground there, no more than a step a metre up or down; nothing in its body's way there)
+		Asked += 3;
 		FHitResult H; if (!W->LineTraceSingleByObjectType(H, C + FVector(0, 0, 60.f), C - FVector(0, 0, 500.f), FCollisionObjectQueryParams(ECC_WorldStatic), Q) || H.bStartPenetrating) return false;
 		C.Z = H.ImpactPoint.Z + Hh; return FMath::Abs(C.Z - L.Z) < FVector::Dist2D(C, L) * 0.5f + 30.f && H.ImpactNormal.Z > 0.75f && !W->OverlapAnyTestByObjectType(C + FVector(0, 0, 15.f), FQuat::Identity, O, FCollisionShape::MakeSphere(Rr), Q);
 	};
-	float Best = 1e9f;
-	for (int32 I = 0; I < 24; ++I)
+	// (a band struck in a ruin all look at once: none asks more than 500 questions, each beginning another way)
+	float Best = 1e9f; int32 Asked = 0; const int32 I0 = (int32)(GetUniqueID() % 24u);
+	for (int32 I = 0; I < 24 && Asked < 500; ++I)
 	{
-		const float A = 2.f * PI * I / 24.f; const FVector To0 = L - FVector(0, 0, Hh * 0.3f); FHitResult Th;
+		const float A = 2.f * PI * ((I + I0) % 24) / 24.f; ++Asked; const FVector To0 = L - FVector(0, 0, Hh * 0.3f); FHitResult Th;
 		if (!W->LineTraceSingleByObjectType(Th, To0, To0 + FVector(FMath::Cos(A), FMath::Sin(A), 0.f) * 1200.f, O, Q) || Th.bStartPenetrating || Th.ImpactNormal.Z > 0.6f) continue;
 		for (const float Dq : { 90.f, 180.f, 290.f, 420.f })
 		{
 			FVector Cc = Th.ImpactPoint + Off * Dq; Cc.Z = L.Z; const float ToFoe = FVector::Dist2D(Cc, Foe);
-			if (ToFoe < Gun32.Keep * 0.5f || ToFoe > RangedRange || !Stand(Cc)) continue;
+			if (ToFoe < Gun32.Keep * 0.5f || ToFoe > RangedRange || FVector::Dist2D(Cc, L) >= Best || !Stand(Cc)) continue;
 			// (hidden at its chest, by a thing close before it: a hill far off is no cover)
 			const FVector Chest = Cc + FVector(0, 0, Hh * 0.35f), To = (Eye - Chest).GetSafeNormal();
 			if (!RDL32fBlocked(W, Chest, Chest + To * 320.f, this, nullptr)) continue;
