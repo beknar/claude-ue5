@@ -373,7 +373,9 @@ private:
 	void FireGun32(ARDDungeonGenerator* G, const FVector& From, const FVector& Aim);
 	/** it keeps its distance, goes behind what stands near to reload, steps out to shoot */
 	bool TickGunner32(AActor* P, const FVector& D, float Dist, float Dz, float Gap, float Dt);
-	bool FindCover32(const FVector& Foe, FVector& Behind, FVector& Peek) const;
+	bool FindCover32(const FVector& Foe, FVector& Behind, FVector& Peek, bool& bRound) const;
+	/** its cover reached round the thing, by the side it looks out from */
+	bool bCoverRound32 = false;
 	UPROPERTY(Transient) FRDGun32 Gun32;
 	UPROPERTY(Transient) TObjectPtr<UStaticMeshComponent> GunMesh32;
 	int32 GunLeft32 = 0, GunShots32 = 0, GunPellets32 = 0, Reloads32 = 0, CoverState32 = 0;

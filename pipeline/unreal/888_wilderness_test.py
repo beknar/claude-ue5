@@ -23466,6 +23466,10 @@ def step_junkcars32():
         w = m.get_wreck32(); q = m.get_actor_location(); d = {"boom_s": boom, "wreck": w.static_mesh.get_name() if w else None, "pieces": sum(1 for x in m.get_components_by_class(unreal.StaticMeshComponent) if x != w and x.is_visible()), "frame_hidden": not m.mesh.is_visible()}
         if w:
             b = unreal.SystemLibrary.get_component_bounds(w); o = b[0]; d["wreck_low_cm"] = round(o.z - b[1].z - g.wild_ground_z(o), 1); stand(o.x / 100 - 7, o.y / 100 - 4); face(o); yield from rwait(0.6); d["picture"] = bool((yield from shot_wait13("junk_wreck", sec=10.0)))
+        # (who climbed out of wrecks: this one's crew and four more vehicles')
+        crew = lambda: [m_ for m_ in unreal.GameplayStatics.get_all_actors_of_class(G["w"], unreal.RDMonster) if str(m_.get_editor_property("monster_name")).startswith("Raider_") and not m_.is_dead() and b32_dist(m_.get_actor_location(), q) < 6000]
+        d["crew_out"] = len(crew())
+        for m_ in crew(): m_.destroy_actor()
         things = sorted(str(x) for x in c.get_all_inventory_lines()); pr = []
         for a_ in range(0, 360, 45):
             for d_ in (1.2, 2.4, 3.4):
@@ -23475,6 +23479,10 @@ def step_junkcars32():
             else: continue
             break
         yield from press("F"); yield from rwait(0.8); d["prompts"] = pr[:6]; d["salvage"] = [x for x in sorted(str(x) for x in c.get_all_inventory_lines()) if x not in things][:8]; res["end"] = d; drop(); yield from rwait(0.3)
+        o_ = her(); cr_ = []
+        for i in range(4): m_ = g.spawn_wild_foe29("Junk_Buggy32", o_.x / 100 + 18, o_.y / 100 + 14 * (i - 1.5), tier); cr_.append(m_); m_.apply_damage(1e7, G["pawn"])
+        yield from rwait(4.0); q = her(); d["crew_out_of_4_more"] = len(crew()); d["crew_kinds"] = sorted({str(m_.get_editor_property("monster_name")) for m_ in crew()})
+        for m_ in crew() + cr_: m_.destroy_actor()
         # ---- how many cross the wasteland, and none with the switch off
         n = {}
         for sw in (1, 0):
@@ -23493,7 +23501,7 @@ def step_junkcars32():
              "no_tighter_than_its_circle": bool(wy) and all(w["tightest_m"] is None or w["tightest_m"] > 0.8 * w["turning_circle_m"] for w in wy), "on_the_ground": bool(wy) and all(w["off_ground_cm"] < 35 and w["pitch_off_deg"] < 9 for w in wy), "crew_in_it": bool(wy) and all(w["crew"] == 2 for w in wy),
              "round_the_wall": len(wl) == 2 and all(isinstance(w, dict) and w["past_s"] is not None and w["least_cm"] >= 0.75 * w["half_width_cm"] for w in wl), "fights": len(fg) == 4 and all(f["shots"] > 0 and f["her_loss"] > 0 for f in fg.values()), "rams": fg.get("Junk_Buggy32", {}).get("rams", 0) >= 1,
              "sword_reaches": res.get("sword", {}).get("taken", 0) > 0, "weak_and_strong": rs.get("LIGHTNING", 0) < 0 and rs.get("PIERCE", 0) > 0, "blows_up": en.get("boom_s") is not None and bool(en.get("wreck")) and en.get("pieces", 0) >= 1 and abs(en.get("wreck_low_cm", 99)) < 45,
-             "salvage": bool(en.get("salvage")), "some_cross": n.get("1", {}).get("convoys", 0) >= 1 and n.get("0", {}).get("convoys", 1) == 0}
+             "salvage": bool(en.get("salvage")), "crew_climbs_out": en.get("crew_out", 0) + en.get("crew_out_of_4_more", 0) >= 1, "some_cross": n.get("1", {}).get("convoys", 0) >= 1 and n.get("0", {}).get("convoys", 1) == 0}
     res["conds"] = conds; res["failed"] = [k for k, v in conds.items() if v is not True]
     step_result("junkcars32", not res["failed"], **res)
 
@@ -23974,7 +23982,7 @@ def step_survivors32():
         while now() - t0 < 6.0: c.set_health(c.get_max_health()); d1 = max(d1, b32_dist(her(), m.get_actor_location())); face(m.get_actor_location()); yield
         res["backs_away_cm"] = [round(d0), round(d1)]; rid(); quiet(True); yield from rwait(0.3); ground_put(hx - 70, hy); quiet(False); A = [put("Raider_Rifle32_1", hx + 8, hy + 2 * i, tier) for i in range(2)]; B = [put("Waste_Dog32", hx + 22, hy + 2 * i, tier) for i in range(2)]; f0 = [m.get_health() for m in A + B]; t0 = now()
         while now() - t0 < 15.0: yield
-        f1 = [m.get_health() if unreal.SystemLibrary.is_valid(m) else 0.0 for m in A + B]; res["sides"] = {"survivors_lost": round(sum(f0[:2]) - sum(f1[:2]), 1), "hounds_lost": round(sum(f0[2:]) - sum(f1[2:]), 1)}; rid(); n = {}
+        f1 = [m.get_health() if unreal.SystemLibrary.is_valid(m) else 0.0 for m in A + B]; res["shots_on_a_side"] = [str(s) for s in g.get_shot_lines() if "on_side" in str(s)]; res["sides"] = {"survivors_lost": round(sum(f0[:2]) - sum(f1[:2]), 1), "hounds_lost": round(sum(f0[2:]) - sum(f1[2:]), 1)}; rid(); n = {}
         for sw in (1, 0): q27_cvar("rd.Herds32", sw); n[str(sw)] = sorted({str(l).split("|")[1] for l in g.get_herds32(hx, hy, 8000.0) if "Raider_" in str(l).split("|")[1]})
         res["bands_8km"] = n
     except Exception as e_:
@@ -23989,7 +23997,7 @@ def step_survivors32():
     conds = {"no_error": "error" not in res, "all_bodies": res.get("bodies", 0) == 14, "melee_hurts": len(K) == 3 and all(e.get("hits", 0) >= 1 and e.get("dies") for e in K), "arm_in_hand": len(W) == 4 and all(e["arm"] and e["grip_off_cm"] < 6 for e in W), "feet_on_ground": len(W) == 4 and all(-6 < e["feet_cm"] < 14 for e in W),
              "all_shoot": len(W) == 4 and all(e["shots"] >= 3 and e["loss"] > 0 for e in W), "from_the_barrel": len(W) == 4 and all(e["from_barrel_cm"] is not None and e["from_barrel_cm"] < 12 for e in W), "barrel_at_her": len(W) == 4 and all(e["barrel_deg"] is not None and e["barrel_deg"] < 25 for e in W), "pellets": bool(W) and all(e["pellets"] == e["shots"] * e["pellets_each"] for e in W),
              "reloads": bool(W) and all(e["reloads"] >= 1 for e in W if e["shots"] >= e["magazine"]) and any(e["reloads"] for e in W), "no_blink": bool(W) and all(e["farthest_step_cm"] < 300 for e in W), "takes_cover": cv.get("behind") is not None and cv.get("hidden", 0) > 3 * cv.get("seen", 1), "shoots_again": cv.get("again") is not None, "backs_away": ba[1] > ba[0] + 150,
-             "sides_fight": sd.get("hounds_lost", 0) > 0, "bands": len(n.get("1", [])) == 2 and not n.get("0", [1])}
+             "sides_fight": sd.get("hounds_lost", 0) > 0, "shots_hurt_the_side": bool(res.get("shots_on_a_side")), "bands": len(n.get("1", [])) == 2 and not n.get("0", [1])}
     res["conds"] = conds; res["failed"] = [k for k, v in conds.items() if v is not True]; step_result("survivors32", not res["failed"], **res)
 
 
