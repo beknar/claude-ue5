@@ -23982,7 +23982,7 @@ def step_survivors32():
         while now() - t0 < 6.0: c.set_health(c.get_max_health()); d1 = max(d1, b32_dist(her(), m.get_actor_location())); face(m.get_actor_location()); yield
         res["backs_away_cm"] = [round(d0), round(d1)]; rid(); quiet(True); yield from rwait(0.3); ground_put(hx - 70, hy); quiet(False); A = [put("Raider_Rifle32_1", hx + 8, hy + 2 * i, tier) for i in range(2)]; B = [put("Waste_Dog32", hx + 22, hy + 2 * i, tier) for i in range(2)]; f0 = [m.get_health() for m in A + B]; t0 = now()
         while now() - t0 < 15.0: yield
-        f1 = [m.get_health() if unreal.SystemLibrary.is_valid(m) else 0.0 for m in A + B]; res["shots_on_a_side"] = [str(s) for s in g.get_shot_lines() if "on_side" in str(s)]; res["sides"] = {"survivors_lost": round(sum(f0[:2]) - sum(f1[:2]), 1), "hounds_lost": round(sum(f0[2:]) - sum(f1[2:]), 1)}; rid(); n = {}
+        f1 = [m.get_health() if unreal.SystemLibrary.is_valid(m) else 0.0 for m in A + B]; res["shots_on_a_side"] = {str(k_): int(v_) for k_, v_ in g.get_editor_property("shot_stats").items()}.get("on_side", 0); res["sides"] = {"survivors_lost": round(sum(f0[:2]) - sum(f1[:2]), 1), "hounds_lost": round(sum(f0[2:]) - sum(f1[2:]), 1)}; rid(); n = {}
         for sw in (1, 0): q27_cvar("rd.Herds32", sw); n[str(sw)] = sorted({str(l).split("|")[1] for l in g.get_herds32(hx, hy, 8000.0) if "Raider_" in str(l).split("|")[1]})
         res["bands_8km"] = n
     except Exception as e_:
