@@ -44,7 +44,7 @@ This file is the resume point: each PR's section says its state.
 
 ## PR 1: this plan
 
-## PR 2: the world (C++ `RDList32a.cpp`, `985 biomes`, `887 data,level`)
+## PR 2: the world (C++ `RDList32a.cpp`, `985 biomes`, `887 data,level`) - done
 
 The one change of the world and the save, so nothing later moves a place.
 
