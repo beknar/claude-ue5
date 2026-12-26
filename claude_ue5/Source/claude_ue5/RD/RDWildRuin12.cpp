@@ -13,6 +13,7 @@
 #include "RD/RDCombat.h"
 #include "RD/RDMonster.h"
 #include "RD/RDSection.h"
+#include "Components/DecalComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/HierarchicalInstancedStaticMeshComponent.h"
 #include "NiagaraComponent.h"
@@ -567,7 +568,10 @@ void ARDDungeonGenerator::LayWildParts(ARDWildChunk* C, const FRDWildPlace& P, c
 		const FString FxName = M.FindRef(TEXT("fx"));
 		UNiagaraSystem* FxSys = nullptr;
 		if (!FxName.IsEmpty()) { if (const TObjectPtr<UNiagaraSystem>* Fs = WildSceneryFx.Find(FName(*(TEXT("f13_") + FxName)))) FxSys = Fs->Get(); }
-		if (Ms.Num() == 0 && BoxPiece.IsEmpty() && !FxSys) { UE_LOG(LogRDRuin12, Verbose, TEXT("RDRUIN %s: no pieces %s"), *K.Name.ToString(), *Pre); continue; }
+		// (the list of 2026-12-25, PR 8: a decal laid at the layout's points: decal=<WildSceneryMats' "m13_<name>">, len= and wide= in metres)
+		UMaterialInterface* Dec32 = nullptr;
+		if (const FString Dn = M.FindRef(TEXT("decal")); !Dn.IsEmpty()) if (const TObjectPtr<UMaterialInterface>* Mi = WildSceneryMats.Find(FName(*(TEXT("m13_") + Dn)))) Dec32 = Mi->Get();
+		if (Ms.Num() == 0 && BoxPiece.IsEmpty() && !FxSys && !Dec32) { UE_LOG(LogRDRuin12, Verbose, TEXT("RDRUIN %s: no pieces %s"), *K.Name.ToString(), *Pre); continue; }
 		const bool bInst = RDR12Num(M, TEXT("inst"), 0.f, R) > 0.5f, bFar = RDR12Num(M, TEXT("far"), 0.f, R) > 0.5f;
 		// (inst=1: one component a mesh within this part, with this part's collision, culling and see-through (PR #65's review: a map
 		// kept over the parts gave a later part the first one's))
@@ -690,6 +694,12 @@ void ARDDungeonGenerator::LayWildParts(ARDWildChunk* C, const FRDWildPlace& P, c
 			if (bWild12)
 			{
 				if (UStaticMeshComponent* Pc = LayWildPiece(C, Pre, Wxy, Wyaw, Sm, Sink, bCol, false, R)) { ++Rec.Pieces; Rec.Comps.Add(Pc); Rec.Lifts.Add(-1.f); SeeOnly(Pc); }
+				continue;
+			}
+			if (Dec32)
+			{
+				const FVector Wp(Wxy.X * 100.0, Wxy.Y * 100.0, WildPartsGroundZ(FVector(Wxy.X * 100.0, Wxy.Y * 100.0, 0.0)));
+				if (UDecalComponent* Dc = MakeSceneryDecal32(C, C->Ground, Dec32, Wp, Wyaw, RDR12Num(M, TEXT("len"), 1.f, R) * 100.f * Sm, RDR12Num(M, TEXT("wide"), 1.f, R) * 100.f * Sm)) { ++Rec.Pieces; Rec.Decals32.Add(Dc); }
 				continue;
 			}
 			if (FxSys)

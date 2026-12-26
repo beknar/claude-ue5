@@ -238,7 +238,7 @@ void ARDDungeonGenerator::TickWildScenery13(float Dt, const FVector& Her)
 	TickWildAurora13(Dt, Her);
 	TickWildLandmark13(Dt, Her);
 	// (the list of 2026-11-20's tenth phase: the lookouts, the regions' landmarks, the houses' lights by night: RDList15i.cpp)
-	TickLookouts15(Dt, Her); ApplyPaintings16(); TickCaveLinks16(Dt, Her); TickRegionLandmarks15(Dt, Her); TickHouseLights15(Dt, Her); TickRoamers15(Dt, Her); TickGiants18(Dt, Her); TickHerds32(Dt, Her); TickShipLogs31(Dt, Her); TickRewards15(Dt, Her); TickContracts15(Dt, Her); TickLore29(Dt, Her); TickReclaim15(Dt, Her); TickStories15(Dt, Her); TickWaystones15(Dt, Her); TickCrossPosts15(Dt, Her);          // (the eleventh and twelfth phases: RDList15j.cpp, RDList15k.cpp)
+	TickLookouts15(Dt, Her); ApplyPaintings16(); TickCaveLinks16(Dt, Her); TickRegionLandmarks15(Dt, Her); TickHouseLights15(Dt, Her); TickRoamers15(Dt, Her); TickGiants18(Dt, Her); TickHerds32(Dt, Her); TickWaste32(Dt, Her); TickShipLogs31(Dt, Her); TickRewards15(Dt, Her); TickContracts15(Dt, Her); TickLore29(Dt, Her); TickReclaim15(Dt, Her); TickStories15(Dt, Her); TickWaystones15(Dt, Her); TickCrossPosts15(Dt, Her);          // (the eleventh and twelfth phases: RDList15j.cpp, RDList15k.cpp)
 	// (the ninth phase: the tide's skins at its level)
 	if (WildTideSkins.Num() > 0)
 	{
@@ -378,9 +378,9 @@ void ARDDungeonGenerator::TickWildScenery13(float Dt, const FVector& Her)
 				if (Hz.In < 4.f)
 				{
 					PlayerCombat->SlowBy(0.55f, 1.f);
-					if (Hz.Sprung == 0) { ++Hz.Sprung; ++WildHazardsSprung; PlayerCombat->ShowMessage(TEXT("The ground gives under you: bog. Get out before it takes you")); }
+					if (Hz.Sprung == 0) { ++Hz.Sprung; ++WildHazardsSprung; PlayerCombat->ShowMessage(RDS13Msg(Hz.Msg, TEXT("The ground gives under you: bog. Get out before it takes you"))); }
 				}
-				else { ++Hz.Sprung; PlayerCombat->HurtByTrap(0.03f * Hz.P, 0.6f, 2.f, TEXT("The bog drags at your legs")); }
+				else { ++Hz.Sprung; PlayerCombat->HurtByTrap(0.03f * Hz.P, 0.6f, 2.f, RDS13Msg(Hz.Msg, TEXT("The bog drags at your legs"), 1)); }
 			}
 			// (the seventh phase: "geysers that erupt on a schedule, which can serve as a natural clock or a puzzle": every "every=" seconds
 			// (its own offset in the cycle from its id), 6 s of eruption: a column of steam as it starts (where she can see it, within 120 m), and
@@ -978,6 +978,8 @@ FString ARDDungeonGenerator::WildSceneryInteract(const FVector& From)
 	const FRDWildSceneryKind& K = WildSceneryKinds[U.Kind];
 	const TMap<FString, FString> M = RDS13Parse(K.Uses[U.Use]);
 	const FString Do = M.FindRef(TEXT("do"));
+	// (the list of 2026-12-25, PR 11: survivors who trade by their fire: the wilds' trader's store)
+	if (Do == TEXT("store")) return OpenTownPanel(TEXT("store")) ? FString(TEXT("store")) : FString();
 	const float Now = GetWorld()->GetTimeSeconds();
 	FString Said = M.FindRef(TEXT("text"));
 	FRandomStream R((int32)HashCombine((uint32)U.Id, (uint32)FMath::RoundToInt(Now * 10.f)));
