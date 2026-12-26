@@ -41,7 +41,11 @@ for a_ in ATLAS.values():
 FLATC = {}
 
 
+ALIAS = {"engine_alloy": "steel_raw", "burnt_rubber": "rubber"}      # (tiles of the vehicles' kit that no atlas here holds)
+
+
 def part_material(mid):
+    mid = ALIAS.get(mid, mid)
     m = bpy.data.materials.get("P32_" + mid) or bpy.data.materials.new("P32_" + mid); return m
 
 
@@ -411,7 +415,7 @@ def check(ob):
     F = list(bm.faces); co = [v.co[:] for v in bm.verts]; bm.verts.index_update(); T = BVHTree.FromPolygons(co, [[v.index for v in f.verts] for f in F]); over = 0.0; where = []; thin = 0
     for i, f in enumerate(F):
         a = f.calc_area(); thin += a < 1e-9
-        if a < 4e-5: continue
+        if a < 4e-5 or (f.normal.z < -0.98 and max(v.co.z for v in f.verts) < 0.08): continue      # (nobody sees what lies on the ground)
         c = comp[f.verts[0]]; P = [v.co for v in f.verts]; S = [(P[0] + P[1] + P[2]) / 3, P[0] * .7 + P[1] * .15 + P[2] * .15, P[0] * .15 + P[1] * .7 + P[2] * .15, P[0] * .15 + P[1] * .15 + P[2] * .7]; hit = 0
         for s in S: hit += any(j != i and comp[F[j].verts[0]] != c and n_.dot(f.normal) > 0.9995 for _, n_, j, _ in T.find_nearest_range(s, 0.0012))
         if hit: over += a * hit / 4 * 1e4; where.append((round(a * hit / 4 * 1e4, 1), tuple(round(x, 2) for x in S[0])))

@@ -1,0 +1,387 @@
+{
+ "pieces": {
+  "SM_W32_CarHeap": {
+   "fbx": "SM_W32_CarHeap.fbx",
+   "what": "three cars crushed on each other",
+   "triangles": 16126,
+   "slots": [
+    "W32_Cars"
+   ],
+   "maps": {
+    "W32_Cars": [
+     "T_W32_Cars_D.png",
+     "T_W32_Cars_N.png",
+     "T_W32_Cars_ORM.png"
+    ]
+   },
+   "box_cm": {
+    "min": [
+     -267.8,
+     -132.2,
+     -0.0
+    ],
+    "max": [
+     259.6,
+     122.6,
+     242.1
+    ]
+   },
+   "size_cm": [
+    527.4,
+    254.8,
+    242.1
+   ],
+   "foot_radius_cm": 270.0,
+   "faults": {
+    "islands": 30,
+    "open_edges": 0,
+    "inside_out": 0,
+    "thin_triangles": 0,
+    "one_plane_cm2": 42.5
+   },
+   "search_cm": [
+    -297.0,
+    -0.0,
+    0.0
+   ],
+   "search_way": [
+    1,
+    0,
+    0
+   ],
+   "out_cm": [
+    -427.0,
+    -0.0,
+    0.0
+   ],
+   "read_back": {
+    "triangles": 16125,
+    "same_box": true,
+    "slots": [
+     "W32_Cars"
+    ],
+    "colours": 1
+   }
+  },
+  "SM_W32_Car_Burnt": {
+   "fbx": "SM_W32_Car_Burnt.fbx",
+   "what": "a burnt-out saloon car on its bare rims, its roof sunk, its seats' springs",
+   "triangles": 9622,
+   "slots": [
+    "W32_Cars"
+   ],
+   "maps": {
+    "W32_Cars": [
+     "T_W32_Cars_D.png",
+     "T_W32_Cars_N.png",
+     "T_W32_Cars_ORM.png"
+    ]
+   },
+   "box_cm": {
+    "min": [
+     -244.0,
+     -91.9,
+     -0.7
+    ],
+    "max": [
+     242.8,
+     92.0,
+     129.2
+    ]
+   },
+   "size_cm": [
+    486.8,
+    183.8,
+    129.9
+   ],
+   "foot_radius_cm": 248.1,
+   "faults": {
+    "islands": 90,
+    "open_edges": 84,
+    "inside_out": 0,
+    "thin_triangles": 0,
+    "one_plane_cm2": 30.9
+   },
+   "search_cm": [
+    -297.0,
+    -0.0,
+    0.0
+   ],
+   "search_way": [
+    1,
+    0,
+    0
+   ],
+   "out_cm": [
+    -427.0,
+    -0.0,
+    0.0
+   ],
+   "read_back": {
+    "triangles": 9622,
+    "same_box": true,
+    "slots": [
+     "W32_Cars"
+    ],
+    "colours": 1
+   }
+  },
+  "SM_W32_Car_Bus": {
+   "fbx": "SM_W32_Car_Bus.fbx",
+   "what": "an abandoned bus, 10 m, its door open (0.88 x 2 m), its seats inside, most windows broken",
+   "triangles": 18278,
+   "slots": [
+    "W32_Cars"
+   ],
+   "maps": {
+    "W32_Cars": [
+     "T_W32_Cars_D.png",
+     "T_W32_Cars_N.png",
+     "T_W32_Cars_ORM.png"
+    ]
+   },
+   "box_cm": {
+    "min": [
+     -510.5,
+     -146.0,
+     0.3
+    ],
+    "max": [
+     513.0,
+     152.3,
+     287.9
+    ]
+   },
+   "size_cm": [
+    1023.5,
+    298.4,
+    287.6
+   ],
+   "foot_radius_cm": 454.4,
+   "faults": {
+    "islands": 215,
+    "open_edges": 714,
+    "inside_out": 0,
+    "thin_triangles": 0,
+    "one_plane_cm2": 39.2
+   },
+   "search_cm": [
+    430.0,
+    185.0,
+    0
+   ],
+   "search_way": [
+    0,
+    -1,
+    0
+   ],
+   "out_cm": [
+    430.0,
+    315.0,
+    0.0
+   ],
+   "door_cm": [
+    430.0,
+    120.0,
+    56.0
+   ],
+   "read_back": {
+    "triangles": 18278,
+    "same_box": true,
+    "slots": [
+     "W32_Cars"
+    ],
+    "colours": 1
+   }
+  },
+  "SM_W32_Car_Pickup": {
+   "fbx": "SM_W32_Car_Pickup.fbx",
+   "what": "an abandoned pickup, its door hanging, its tailgate down, a drum and a tyre in its bed",
+   "triangles": 14194,
+   "slots": [
+    "W32_Cars"
+   ],
+   "maps": {
+    "W32_Cars": [
+     "T_W32_Cars_D.png",
+     "T_W32_Cars_N.png",
+     "T_W32_Cars_ORM.png"
+    ]
+   },
+   "box_cm": {
+    "min": [
+     -285.9,
+     -97.3,
+     0.3
+    ],
+    "max": [
+     258.7,
+     180.2,
+     154.5
+    ]
+   },
+   "size_cm": [
+    544.6,
+    277.5,
+    154.2
+   ],
+   "foot_radius_cm": 275.7,
+   "faults": {
+    "islands": 174,
+    "open_edges": 860,
+    "inside_out": 0,
+    "thin_triangles": 0,
+    "one_plane_cm2": 32.5
+   },
+   "search_cm": [
+    -312.0,
+    -0.0,
+    0.0
+   ],
+   "search_way": [
+    1,
+    0,
+    0
+   ],
+   "out_cm": [
+    -442.0,
+    -0.0,
+    0.0
+   ],
+   "read_back": {
+    "triangles": 14194,
+    "same_box": true,
+    "slots": [
+     "W32_Cars"
+    ],
+    "colours": 1
+   }
+  },
+  "SM_W32_Car_Sedan": {
+   "fbx": "SM_W32_Car_Sedan.fbx",
+   "what": "an abandoned saloon car, a door off beside it, bonnet up, boot open",
+   "triangles": 12947,
+   "slots": [
+    "W32_Cars"
+   ],
+   "maps": {
+    "W32_Cars": [
+     "T_W32_Cars_D.png",
+     "T_W32_Cars_N.png",
+     "T_W32_Cars_ORM.png"
+    ]
+   },
+   "box_cm": {
+    "min": [
+     -242.6,
+     -98.8,
+     -9.0
+    ],
+    "max": [
+     243.9,
+     213.9,
+     165.8
+    ]
+   },
+   "size_cm": [
+    486.5,
+    312.7,
+    174.9
+   ],
+   "foot_radius_cm": 244.8,
+   "faults": {
+    "islands": 176,
+    "open_edges": 529,
+    "inside_out": 0,
+    "thin_triangles": 0,
+    "one_plane_cm2": 47.9
+   },
+   "search_cm": [
+    -297.0,
+    -0.0,
+    0.0
+   ],
+   "search_way": [
+    1,
+    0,
+    0
+   ],
+   "out_cm": [
+    -427.0,
+    -0.0,
+    0.0
+   ],
+   "read_back": {
+    "triangles": 12947,
+    "same_box": true,
+    "slots": [
+     "W32_Cars"
+    ],
+    "colours": 1
+   }
+  },
+  "SM_W32_Car_Van": {
+   "fbx": "SM_W32_Car_Van.fbx",
+   "what": "an abandoned delivery van, its side door slid back, one rear door gone",
+   "triangles": 15026,
+   "slots": [
+    "W32_Cars"
+   ],
+   "maps": {
+    "W32_Cars": [
+     "T_W32_Cars_D.png",
+     "T_W32_Cars_N.png",
+     "T_W32_Cars_ORM.png"
+    ]
+   },
+   "box_cm": {
+    "min": [
+     -325.4,
+     -109.4,
+     0.8
+    ],
+    "max": [
+     270.3,
+     111.8,
+     211.4
+    ]
+   },
+   "size_cm": [
+    595.7,
+    221.2,
+    210.7
+   ],
+   "foot_radius_cm": 277.2,
+   "faults": {
+    "islands": 200,
+    "open_edges": 702,
+    "inside_out": 0,
+    "thin_triangles": 2,
+    "one_plane_cm2": 90.2
+   },
+   "search_cm": [
+    -322.0,
+    -0.0,
+    0.0
+   ],
+   "search_way": [
+    1,
+    0,
+    0
+   ],
+   "out_cm": [
+    -452.0,
+    -0.0,
+    0.0
+   ],
+   "read_back": {
+    "triangles": 15026,
+    "same_box": true,
+    "slots": [
+     "W32_Cars"
+    ],
+    "colours": 1
+   }
+  }
+ }
+}
