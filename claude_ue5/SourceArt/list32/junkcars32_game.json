@@ -15,8 +15,8 @@
     "exhaust": ["/Game/ClassicVehicleSet_V2/Lib_MGN/VFX/Niagara/NS_Car_Exhaust_Smoke", 1.0], "dust": ["/Game/UltimateHorsePack/VFX/NiagaraSystems/FXS_HorseDecelerate_Dirt", 2.5], "smoke": ["/Game/Desert_Outpost/VFX/NS_Smoke01", 0.6],
     "spark": ["/Game/Dragon_graveyard/Fx/Sparks/NS_sparks", 1.0], "fire": ["HouseFire29System", 1.0], "boom": ["/Game/Feather/Demo/StarterContent/Particles/P_Explosion", 2.2]
   },
-  "crew": {"clip": "/Game/RandomDungeon/Anims/Town/Work/AS_Town_Drive", "over_cushion_cm": 10, "bodies": ["/Game/NPC_Distopia/Mesh/Mesh_UE5/Full/SK_UE5_NPC_Distopia_Full_0[1-9]", "/Game/Dystopia_Pack/Dystopian_general/Mesh/Mesh_UE5/Full/.*_0[1-3]"]},
-  "loot": ["Clockwork Gear|0.6", "Iron Ore|0.5", "Coal|0.4", "Leather Strips|0.35"],
+  "crew": {"clip": "/Game/RandomDungeon/Anims/Town/Work/AS_Town_Drive", "over_cushion_cm": 10, "climbs_out": ["Raider_Pistol32", "Raider_Machete32", "Raider_Axe32"], "climb_share": 0.4, "bodies": ["/Game/NPC_Distopia/Mesh/Mesh_UE5/Full/SK_UE5_NPC_Distopia_Full_0[1-9]", "/Game/Dystopia_Pack/Dystopian_general/Mesh/Mesh_UE5/Full/.*_0[1-3]"]},
+  "loot": ["Scrap Metal|0.8", "Engine Part|0.5", "Old Battery|0.35", "Leather Strips|0.35", "Canteen of Water|0.2"],
   "herds": [
     {"id": "Junk_Raiders", "defs": ["Junk_Buggy32", "Junk_Sidecar32", "Junk_Pickup32"], "shares": [1, 1, 0.8], "biomes": ["wasteland"], "n": [1, 2], "weight": 0.8, "spread_m": 11, "round_m": 260, "turn_m": 22, "drive_cms": 850},
     {"id": "Junk_Convoy", "defs": ["Junk_WarRig32", "Junk_Pickup32", "Junk_Buggy32", "Junk_Sidecar32"], "shares": [0, 1, 1, 0.7], "biomes": ["wasteland"], "n": [3, 5], "weight": 0.45, "spread_m": 16, "round_m": 320, "turn_m": 30, "drive_cms": 750}

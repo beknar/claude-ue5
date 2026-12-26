@@ -1,0 +1,185 @@
+{
+ "tag": "r32b",
+ "plan": [
+  "world28",
+  "marsh29"
+ ],
+ "level": "brokenspire",
+ "steps": [
+  {
+   "step": "world28",
+   "ok": true,
+   "version": 11,
+   "jungle_cells": {
+    "cells": 2,
+    "share": 0.0063,
+    "km": 25.7
+   },
+   "home_cell": [
+    5,
+    10
+   ],
+   "jungles_next_door": [],
+   "biome_count": 32,
+   "goto": "ok|jungles|-14407|18117|23.10|1",
+   "cover_waited": 32.13,
+   "at_m": [
+    -14407,
+    18117
+   ],
+   "km": 23.1,
+   "biome_here": "jungles",
+   "water_here": 0.0,
+   "ground": {
+    "ground": 32,
+    "pieces": 0,
+    "holes": [],
+    "off": []
+   },
+   "largest_step_2m": 0.28,
+   "seams": [],
+   "weights": "weights|wet 1|2.00|3.00|2.50|1.50|2.40|0.96|0.00|1.95|0.00|0.00",
+   "shot": true,
+   "saved7": true,
+   "slot7": 11,
+   "saved6": true,
+   "slot6": 6,
+   "load7": true,
+   "back7_off_m": 0.0,
+   "back7_biome": "jungles",
+   "load6": true,
+   "old_from_brokenspire_m": 54.4,
+   "old_town": {
+    "name": "Brokenspire",
+    "in_walls": 1.0
+   },
+   "old_found": [
+    1073741824
+   ],
+   "old_stale": {
+    "cave_mouths_attuned16": 0,
+    "towers_found22": 0,
+    "tower_keys16": 0
+   },
+   "old_gold_same": true,
+   "old_things_same": true,
+   "old_things": [
+    1,
+    1
+   ],
+   "told": [
+    "138|The wilds have changed since this game was saved: you wake in Brokenspire"
+   ],
+   "failed": [],
+   "saves_restored": 3
+  },
+  {
+   "step": "marsh29",
+   "ok": false,
+   "sides": {
+    "1": {
+     "was": true,
+     "flip_wait_s": 0.0,
+     "pool_sample": {
+      "water": 5.0,
+      "water_m": 516.8,
+      "h": 516.48,
+      "mud": 0.6
+     },
+     "floor_under_face_cm": 30.5,
+     "rim_ground28": "1|0.0000|0.7733|0.0000|4.29|0.0000|0.0000|0.0000|0|-1|0",
+     "rim_wet": 0.7733,
+     "marsh_decals": 4,
+     "decals": 11,
+     "shot": "E:\\code\\claude-ue5\\claude_ue5\\Saved\\Screenshots\\WindowsEditor\\wd_r32b_marsh29_1.png",
+     "wade_depth_cm": 27.2,
+     "swim": "swim|0|None|116.4|0|353|0|0|3|65.5",
+     "swimming": false
+    },
+    "0": {
+     "was": true,
+     "flip_wait_s": 0.0,
+     "pool_sample": {
+      "water": 0.0,
+      "water_m": 0.0,
+      "h": 516.9,
+      "mud": 0.18
+     },
+     "floor_under_face_cm": -10.9,
+     "rim_ground28": "1|0.0000|0.0000|0.0000|10.00|0.0000|0.0000|0.0000|0|-1|0",
+     "rim_wet": 0.0,
+     "marsh_decals": 0,
+     "decals": 2,
+     "shot": "E:\\code\\claude-ue5\\claude_ue5\\Saved\\Screenshots\\WindowsEditor\\wd_r32b_marsh29_0.png"
+    }
+   },
+   "level_marsh_decals": [
+    "marsh_wet29"
+   ],
+   "goto": "ok|marshes|23128|7993|24.45|1",
+   "marsh_at_m": [
+    23128,
+    7993
+   ],
+   "model": {
+    "world": [
+     1,
+     11
+    ],
+    "made": {
+     "samples": 11289.0,
+     "marsh": 11289.0,
+     "water": 0.2384,
+     "pools": 0.2384,
+     "wet": 0.0132,
+     "wet_mean": 0.1364,
+     "deepest_m": 0.23,
+     "walked_less_drawn_m": 0.0
+    },
+    "before": {
+     "samples": 11289.0,
+     "marsh": 11289.0,
+     "water": 0.0,
+     "pools": 0.0,
+     "wet": 0.0,
+     "wet_mean": 0.0,
+     "deepest_m": 0.0,
+     "walked_less_drawn_m": 0.0
+    }
+   },
+   "init_note": "SetMarsh29World makes the chunks (and the far land) again each way; what Init made from the world (rivers, lakes, ponds, roads, the places' sites, the trails' cells) keeps the setting the world was made with",
+   "pool": {
+    "at_m": [
+     23428.6,
+     8049.9
+    ],
+    "depth_m": 0.32,
+    "face_z": 42928.0,
+    "stand_m": [
+     23410.0,
+     8046.4
+    ]
+   },
+   "rim_m": [
+    23411.9,
+    8046.8
+   ],
+   "world_as_made": true,
+   "failed": [
+    "wet_share",
+    "pool_depth"
+   ],
+   "flip_back_s": 0.0
+  }
+ ],
+ "windows_hidden": "claude_ue5 - Unreal Editor, Message Log",
+ "square_dyn_res_found": 1,
+ "shots": [
+  "wd_r32b_world28_jungle.png",
+  "wd_r32b_marsh29_1.png",
+  "wd_r32b_marsh29_0.png"
+ ],
+ "error": null,
+ "saves_put_back": 1,
+ "windows_shown_again": 2
+}

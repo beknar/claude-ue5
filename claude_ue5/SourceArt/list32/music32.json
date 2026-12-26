@@ -1,0 +1,89 @@
+{
+ "_note": "The list of 2026-12-25, PR 17: the two lands' own music (Music.Wild.<the biome's words without spaces>; without one the wilds' own set plays). Converted by rdc_sound_prep.py SourceArt/list32/music32.json SourceArt/list32/audio_music32 (ignored), imported by 985 regions. Chosen by name: nobody here hears them.",
+ "root": "I:/game assets",
+ "packs": {
+  "rpg": "humble bundle - 2d game creation mega bundle/gdm-rpg-music-kit/RPG Music Kit V2.0/Music Files"
+ },
+ "sets": {
+  "Music.Wild.dinosaursteppes": {
+   "from": [
+    [
+     "rpg",
+     "Adventure/World Instruments \\- LOOP \\- Tribal Village Theme \\- Ambient Version \\- Live\\.wav$"
+    ],
+    [
+     "rpg",
+     "Adventure/World Instruments \\- LOOP \\- Tribal Village Theme \\- Drums Only Version \\- Live\\.wav$"
+    ],
+    [
+     "rpg",
+     "Adventure/World Instruments \\- LOOP \\- Tribal Village Theme \\- Main Version \\- Live\\.wav$"
+    ]
+   ],
+   "loop": true,
+   "stereo": true,
+   "level": -22,
+   "volume": 0.75,
+   "flat": true
+  },
+  "Music.WildNight.dinosaursteppes": {
+   "from": [
+    [
+     "rpg",
+     "Adventure/World Instruments \\- LOOP \\- Tribal Village Theme \\- Stem Ambient Flutes \\- Live\\.wav$"
+    ],
+    [
+     "rpg",
+     "Adventure/World Instruments \\- LOOP \\- Tribal Village Theme \\- Stem Bass Drums \\- Live\\.wav$"
+    ]
+   ],
+   "loop": true,
+   "stereo": true,
+   "level": -24,
+   "volume": 0.7,
+   "flat": true
+  },
+  "Music.Wild.wasteland": {
+   "from": [
+    [
+     "rpg",
+     "Mysterious/Electronic \\- Wasteland \\- Live\\.wav$"
+    ],
+    [
+     "rpg",
+     "Somber/Electronic \\- LOOP \\- Rusted Bits \\- Main Version\\.wav$"
+    ],
+    [
+     "rpg",
+     "Comedy/Western \\- LOOP \\- Dusty Trail \\- Stem Main Parts \\- Live\\.wav$"
+    ],
+    [
+     "rpg",
+     "Atmosphere/Somber \\- LOOP \\- Barren Wilds \\- Main Version \\- Live\\.wav$"
+    ]
+   ],
+   "loop": true,
+   "stereo": true,
+   "level": -22,
+   "volume": 0.75,
+   "flat": true
+  },
+  "Music.WildNight.wasteland": {
+   "from": [
+    [
+     "rpg",
+     "Somber/Electronic \\- LOOP \\- Rusted Bits \\- Stem No Drums\\.wav$"
+    ],
+    [
+     "rpg",
+     "Mysterious/Electronic \\- Wasteland \\- Live\\.wav$"
+    ]
+   ],
+   "loop": true,
+   "stereo": true,
+   "level": -24,
+   "volume": 0.7,
+   "flat": true
+  }
+ }
+}

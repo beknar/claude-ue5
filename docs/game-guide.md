@@ -39,12 +39,13 @@ A new game starts in **Brokenspire**, the starting town, in a continent of wilds
 | Kratos Aurorim Research | Heaven, the modern city | 26-30 | Divine | Summon Tier 10, Death's Kiss, Heaven's Gale |
 
 - **Opening a tier.** In a dungeon, tier 2 opens once the start set is cleared; each later tier once 50 % of the tier before is cleared (`TierOpenShare`): its rooms explored, its chests looted, its monsters killed. A tier's boss stands in an explored room of the tier before.
-- **The wilds** rise in tier along the roads from Brokenspire (tier 1) to Heaven (25 at its gate, 30 some 40 km beyond it). Their 30 lands each have their own plants, ground, weather, monsters and finds: the jungles (hot, wet country, never beside Brokenspire) came with the list of 2026-12-14; the marshes' pools, the peaks' wildlife and the volcanoes' lava and ash with the list of 2026-12-17 ([the wilds' lands](#the-wilds-lands)).
+- **The wilds** rise in tier along the roads from Brokenspire (tier 1) to Heaven (25 at its gate, 30 some 40 km beyond it). Their 32 lands each have their own plants, ground, weather, monsters and finds: the [dinosaur steppes and the wasteland](#the-dinosaur-steppes-and-the-wasteland) came with the list of 2026-12-25; the jungles (hot, wet country, never beside Brokenspire) came with the list of 2026-12-14; the marshes' pools, the peaks' wildlife and the volcanoes' lava and ash with the list of 2026-12-17 ([the wilds' lands](#the-wilds-lands)).
 - **The cities' looks** (the list of 2026-12-24):
   - **Vel Morrath:** temples, chapels and the cathedral in white marble with gold trim, a square of pale marble.
   - **Ashenreach:** three steam forges 26 to 28 m high, factories with glowing windows, a rail siding, brown haze, and eight steam automatons walking the main streets. They give way to her and stop her as a wall does.
   - **Graymourne:** stone and timber houses under clay roofs, cranes, net racks, covered bridges. The fog thins under a clear sky.
   - **Kethrys Spire:** gothic towers and copper domes, bridges of dark stone, a circle of light over the black tower, and eight creatures of light in the streets. Nothing strikes them and they stop nobody.
+- **Three kinds of village after the cities** (the list of 2026-12-25), among the plain ones: a [forge, a holy and an arcane village](#the-forge-holy-and-arcane-villages).
 - **At night** the open streets of every city are about twice as bright as they were; rooms, dungeons and the wilds are as before.
 - **The caves** under every landmark tower take the region's tier. Monsters there are the region's kinds.
 - **Gold and prices** go by the game's tier, the deepest opened in any dungeon: x 1 at tier 1, 8 at tier 5, about 17 % a tier after (17.5 at tier 10, 185 at 25, 405 at 30). A kill or container pays by the tier where she earned it.
@@ -368,6 +369,7 @@ The console key (`) opens and shuts it; no gamepad button opens it. Enter runs a
 | `rd.MapTeleport [off]` | with the map revealed, a click on the big map teleports her; in the wilds every mark the map draws is a target, revealed or not (a tower at its foot by its cave's mouth, lookouts, caves, waystones, quests' places, roamers, giants), named on the key's line, and she is put down clear of the thing |
 | `rd.RunSpeed <1, 2, 3, 5, 10, 15, 20, 30, 40>` | her running speed on every map (the cities, the castle, the dungeons, the wilds) |
 | `rd.GoToBiome <name or a part of it>` | puts her on the nearest dry ground of that biome (the wilds only); with no name or one it does not know, lists the biomes. `help rd.GoToBiome` in the console lists every biome the world has land of, wrapped to the console's width |
+| `rd.GoToVillage <forge, holy or arcane>` | puts her at the nearest village of that kind (the wilds only) |
 | `rd.GoToLava [river, pool or gully]` | puts her at the edge of the nearest lava (the wilds only) |
 | `rd.SquareCount` | counts everyone in the town square of the city she is in, by kind |
 | `rd.SquareNPCs <0-130>`, `rd.SquareNPCs reset` | sets the number of people in this city's square by day (kept with the save), or gives the Crowd line back |
@@ -1666,6 +1668,8 @@ The essences and parts are **harvests**: F at a monster's body takes its family'
 | Feast Pie (recipe) | 3 | 2 wheat, 1 meat, 1 pumpkin, 1 mushrooms | 5 % a second for 20 s; her blows 15 % stronger for 120 s |
 | Frostleaf Stew | - | 1 meat, 2 frostleaf | 3 % a second for 15 s; the cold builds 60 % slower for 300 s |
 | Sandroot Cooler | - | 2 sandroot, 1 berries | 2 % a second for 10 s; the heat builds 60 % slower for 300 s |
+| Fern-Smoked Steak | - | 1 dinosaur meat or raw meat, 2 fern hearts | 6 % a second for 15 s; the heat builds 60 % slower for 300 s |
+| Baked Giant Egg | - | 1 dinosaur egg, 1 herbs or fern heart | 9 % a second for 20 s |
 
 The ingredients come from the towns' and farms' gardens and fields, the wilds' resource piles, and the farm animals (Raw Meat, Feathers, Eggs).
 
@@ -1833,7 +1837,7 @@ Source: `contracts15.json`, `RDList15l.cpp`.
 
 ### The wilds' lands
 
-The continent has 30 lands (`SourceArt/wilderness/biomes.json`). The lists of 2026-12-14 and 2026-12-17 changed what she meets in them:
+The continent has 32 lands (`SourceArt/wilderness/biomes.json`). The lists of 2026-12-14 and 2026-12-17 changed what she meets in them:
 
 - **The jungles** (a 30th land, the list of 2026-12-14): hot, wet country, never beside Brokenspire. A canopy, understorey, ferns, vines, rocks and logs; swarms; mist low near her and shafts of light under the canopy by day.
 - **The other lands dressed by rule:**
@@ -1866,6 +1870,60 @@ Since the list of 2026-12-17, half of a wild draw (a place's guards, a roaming m
 - At most 4 giants stand at a time.
 - **How they fight:** a pack circles her on fixed bearings while one attacks; the insect men rise out of the ground and the Nun drops from above as she nears; casters keep off and blink back to their distance; chargers knock her down; the dragon circles high and dives.
 - Every kind deals and resists its own types ([the monsters' resistances](#damage-types-and-resistances)).
+
+### The dinosaur steppes and the wasteland
+
+Two lands of the list of 2026-12-25 (`SourceArt/list32/`). Each took the place of some of the others and is as common as they are. Both are hot by day. `rd.GoToBiome dinosaur steppes` or `rd.GoToBiome wasteland` puts her there.
+
+**The dinosaur steppes:** cycads, tree ferns, monkey puzzles, ginkgos and giant horsetails over ferns, by rivers and ponds. No grass.
+
+| Animal | Goes about | When she comes |
+|---|---|---|
+| Brachiosaurus (21 m) | 2 to 4 | peaceful until one is struck, then the herd fights |
+| Triceratops | 3 to 8 | the same |
+| Stegosaurus | 2 to 5 | the same; strikes behind it with its tail |
+| Ankylosaurus | 1 to 3 | the same; its tail's club strikes hard |
+| Parasaurolophus | 5 to 10 | runs |
+| Gallimimus | 7 to 12 | runs |
+| Tyrannosaurus (12 m) | alone | hunts; its steps shake her view |
+| Spinosaurus | alone | hunts |
+| Allosaurus | 1 or 2 | hunts |
+| Dilophosaurus | 2 or 3 | hunts |
+| Velociraptor | 4 to 7 | hunts as a pack |
+| Compsognathus | 8 to 14 | a swarm of small biters |
+| Pteranodon (6 m across) | in the air by day | fights nobody |
+
+- Hunters take the herds' weak ones as well as her. The herds go down to water when some lies near.
+- All of them take 20 % more from cold. A Triceratops is hardest to pierce, an Ankylosaurus hardest to cut or pierce; blunt weapons suit it best.
+- **Places:** giants' nests (take an egg and its keepers come), hunters' nests, tar pits that hold her, boneyards, fern hollows to rest in, petrified trees, trackways, a bone hunters' camp that trades Thick Hide for a Fern-Smoked Steak, a fallen giant.
+- **What they carry:** Thick Hide (does for Coarse Hide), Dinosaur Meat (does for Raw Meat), Dinosaur Horn, Raptor Claw and Tyrant Tooth to sell. Eggs come from the nests, Fern Hearts from the hollows.
+
+**The wasteland:** a red desert of dead trees, dry mud, old road and wrecks. Tumbleweeds roll down the wind and the far view shimmers in the hot hours.
+
+| Foe | Goes about | How it fights |
+|---|---|---|
+| Scrapfist Brute | 1 or 2 | heavy blunt blows |
+| Bloater | 2 to 4 | spits from up to 15 m (Necrotic) |
+| Many-legged Crawler | 2 to 4 | bites |
+| Wasteland Hound | 4 to 7 | runs her down as a pack |
+| The dead, in hordes | 6 to 11, more of them by night | claws; weak to Radiant and Fire |
+| Raiders | 4 to 7, or 2 or 3 lookouts | pipe rifle (26 m), marksman's rifle (45 m), sawn-off shotgun (13 m), pistol (19 m), saw-axe, rubble club, machete |
+| Junk vehicles | 1 or 2, or a convoy of 3 to 5 | each carries a gun and rams at speed; the buggy and the war rig come straight on, the armed pickup and the sidecar keep off and shoot; the war rig takes three times the buggy's blows |
+
+- Mutants, the dead and raiders fight each other. She earns nothing for a kill between them.
+- **Gunmen** shoot from their barrels, have a magazine and reload it, mostly behind cover. No firearm is hers to take.
+- **A vehicle** is fought as any monster. Lightning hurts all four 35 % more and blunt weapons 20 to 25 %; piercing hurts them least. It smokes as it is hurt, then burns, blows up and leaves a solid wreck; some of its crew may climb out. A solid thing between her and it stops a charge.
+- **Places:** abandoned cars and a bus to search, a broken road, a dead power line, junk heaps, a petrol station, ruined houses, a bunker, a crashed cargo plane, billboards, a raiders' fort, and a scavengers' camp that buys, sells and gives rest.
+- **Finds:** Scrap Metal (does for an Iron Ingot), Old Battery and Engine Part to sell, Spent Cartridges, Tin of Beans, and a Canteen of Water: the heat builds 50 % slower for 4 minutes.
+- **Rusty weapons**, 10 % stronger than their like and worn out in 60 % of its blows: Rusty Machete (as the Orc Cleaver), Saw-Blade Axe (Toothed Bone Sword), Rebar Club (Spiked Mace), Pipe Wrench (Scrap Club), Spiked Bat (Bone Club). They are found on raiders and in the wasteland's places, and nowhere else.
+
+### The forge, holy and arcane villages
+
+As big as the other villages: 8 houses or more to walk into, a wall and gates of their own, lamps from dusk to dawn, a symbol of their own on the maps.
+
+- **The forge village**, after Ashenreach: brick, brass and iron, a giant forge, a chimney, a water tower, steam and smoke. Small clankers walk its paths and wait for her to pass.
+- **The holy village**, after Vel Morrath: white marble and gold, a temple, a bell tower, a rotunda and an arch. Its priest makes her whole with F for half a town healer's price.
+- **The arcane village**, after Kethrys Spire: spires, a domed tower, houses banded with runes, stones that float and turn. Creatures of light walk it.
 
 ### The structures' challenges
 

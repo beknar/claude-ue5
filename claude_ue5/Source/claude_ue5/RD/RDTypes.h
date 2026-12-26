@@ -1316,6 +1316,8 @@ struct FRDHerdKind32
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) bool bPassive = false;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) bool bHunter = false;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) bool bShakes = false;
+	/** the share of its groups with water within 150 m of their round that go down to it to drink, three minutes in eight (PR 8) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float DrinkShare = 0.f;
 	/** the share of its members that are young, and their size */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) float Young = 0.f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) float YoungScale = 0.45f;
@@ -1418,6 +1420,8 @@ struct FRDWildSceneryKind : public FRDWildSiteKind
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) FString Herd;
 	/** its guards lie hidden until she comes within AmbushR metres, then hunt her (0: they keep watch as a ruin's) */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) float AmbushR = 0.f;
+	/** the list of 2026-12-25: its guards are of these kinds alone, each any of them: "<a monster's name begins>+..." (empty: the land's) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) FString Keepers;
 	/** its people (the second phase: nomads, survivors, herders): "<townsfolk def's name begins>|<title>|<line>/<line>/...|x|y" */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) TArray<FString> Folk;
 };

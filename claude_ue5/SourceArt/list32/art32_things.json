@@ -1,0 +1,224 @@
+{
+ "_note": "the pictures of the steppes' and the wasteland's things and of the rusty weapons (the list of 2026-12-25; things32.json's 'icon' names), as art31_goods.json's: rdm4_ui_gen.py paints two seeds of each on the InvokeAI server, rdm4_ui_cut.py --export cuts the ones chosen in 'picks', and 985 things_icons=<dir> imports them.",
+ "invoke": {
+  "host": "http://192.168.1.35:9090",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "t5_encoder": "t5_bnb_int8_quantized_encoder",
+  "clip_embed": "clip-vit-large-patch14",
+  "vae": "FLUX.1-schnell_ae",
+  "steps": 30,
+  "guidance": 3.5,
+  "board": "claude-ue5 level4 UI",
+  "seeds": 2
+ },
+ "style": "hand-painted dark fantasy video game art, painterly brush texture, rich but muted colours, crisp clean silhouette with a thin dark outline",
+ "styles": {
+  "icon": "a single object floating in the air in the middle of the picture, seen whole, with a wide empty white margin all around it"
+ },
+ "backdrop": "alone on a plain pure white background, soft even light from the front",
+ "elements": [
+  {
+   "name": "l32_thick_hide",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "prompt": "a game item illustration of a rolled thick slab of scaly brown reptile hide tied with a cord, slight three-quarter view"
+  },
+  {
+   "name": "l32_dinosaur_meat",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "prompt": "a game item illustration of a huge raw red joint of meat on a thick white bone, slight three-quarter view"
+  },
+  {
+   "name": "l32_dinosaur_horn",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "prompt": "a game item illustration of a long curved dark brown ceratopsian horn, scarred and chipped, slight three-quarter view"
+  },
+  {
+   "name": "l32_raptor_claw",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "prompt": "a game item illustration of a curved black sickle shaped claw of a raptor, slight three-quarter view"
+  },
+  {
+   "name": "l32_tyrant_tooth",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "prompt": "a game item illustration of a large serrated ivory brown tooth of a tyrannosaur with its long root, slight three-quarter view"
+  },
+  {
+   "name": "l32_dinosaur_egg",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "prompt": "a game item illustration of a big oval speckled green and brown dinosaur egg lying in a few dry fern leaves, slight three-quarter view"
+  },
+  {
+   "name": "l32_fern_heart",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "prompt": "a game item illustration of a tightly curled young fern fiddlehead, bright green, freshly cut, slight three-quarter view"
+  },
+  {
+   "name": "l32_fern_steak",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "prompt": "a game item illustration of a thick grilled steak lying on green fern leaves, slight three-quarter view"
+  },
+  {
+   "name": "l32_baked_egg",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "prompt": "a game item illustration of a large cracked open baked egg in its speckled shell with steam and green herbs, slight three-quarter view"
+  },
+  {
+   "name": "l32_scrap_metal",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "prompt": "a game item illustration of a small heap of bent rusty steel plates, bolts and a cog, slight three-quarter view"
+  },
+  {
+   "name": "l32_old_battery",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "prompt": "a game item illustration of an old corroded black car battery with two metal terminals, slight three-quarter view"
+  },
+  {
+   "name": "l32_engine_part",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "prompt": "a game item illustration of an oily steel piston with its connecting rod, slight three-quarter view"
+  },
+  {
+   "name": "l32_spent_cartridges",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "prompt": "a game item illustration of a small pile of empty brass bullet casings, slight three-quarter view"
+  },
+  {
+   "name": "l32_tin_of_beans",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "prompt": "a game item illustration of a dented bare steel tin can with its lid closed, slight three-quarter view"
+  },
+  {
+   "name": "l32_canteen",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "prompt": "a game item illustration of a round olive green army water canteen with a strap, slight three-quarter view"
+  },
+  {
+   "name": "l32_rusty_machete",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "prompt": "a game item illustration of a long rusty machete with a taped handle, lying diagonally, slight three-quarter view"
+  },
+  {
+   "name": "l32_saw_axe",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "prompt": "a game item illustration of a crude axe made of half a rusty circular saw blade bolted to a steel pipe, lying diagonally, slight three-quarter view"
+  },
+  {
+   "name": "l32_rebar_club",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "prompt": "a game item illustration of a crude club of a broken concrete lump on rusty steel rods, lying diagonally, slight three-quarter view"
+  },
+  {
+   "name": "l32_pipe_wrench",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "prompt": "a game item illustration of one single plumber's pipe wrench with a toothed hook jaw and one long straight red handle, rusty, the whole tool seen from the side, lying diagonally"
+  },
+  {
+   "name": "l32_spiked_bat",
+   "kind": "icon",
+   "size": [
+    1024,
+    1024
+   ],
+   "prompt": "a game item illustration of a worn wooden baseball bat with rusty nails driven through its end, lying diagonally, slight three-quarter view"
+  }
+ ],
+ "picks": {
+  "_note": "chosen on the contact sheets (2026-12-26): one thing, whole, no plate, no maker's mark",
+  "l32_baked_egg": 929418754,
+  "l32_dinosaur_egg": 1954732232,
+  "l32_dinosaur_horn": 638518521,
+  "l32_dinosaur_meat": 13363428,
+  "l32_engine_part": 1725313842,
+  "l32_fern_heart": 2056525562,
+  "l32_fern_steak": 1860741576,
+  "l32_old_battery": 1717145476,
+  "l32_raptor_claw": 892991048,
+  "l32_scrap_metal": 647084732,
+  "l32_spent_cartridges": 575174284,
+  "l32_thick_hide": 1849311065,
+  "l32_tin_of_beans": 759726579,
+  "l32_tyrant_tooth": 1426009628,
+  "l32_canteen": 2037991919,
+  "l32_rusty_machete": 2097670466,
+  "l32_saw_axe": 1809028665,
+  "l32_rebar_club": 1613767723,
+  "l32_spiked_bat": 847550855,
+  "l32_pipe_wrench": 381502263
+ }
+}

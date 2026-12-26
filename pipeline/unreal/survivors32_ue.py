@@ -22,21 +22,41 @@ def grip(clip, arm, gun):
     return g, {"left_palm_off_cm": round(miss, 1) if miss is not None else None, "left_palm_from_grip_cm": [round((palm("l") - c).dot(a), 1) for a in (x, y, z)], "way": [round(v, 2) for v in (x.x, x.y, x.z)]}
 
 
+def own_clips(J, dst):
+    """the clips that the mannequin's own graph lays over another pose or lets walk away, as clips of ours that stand by themselves: {name: path}. (Its shots and its
+    flinch are additive: played alone the barrel stood 60 degrees off her; its blow carries the root 1.5 m on)"""
+    out = {}
+    for k, src in J["own_clips"].items():
+        p = f"{dst}/AS_Raider_{k}"; a = F.load(p)
+        if not a: assert F.eal.duplicate_asset(src, p), ("not copied", src); a = F.need(p)
+        a.set_editor_property("additive_anim_type", unreal.AdditiveAnimationType.AAT_NONE); a.set_editor_property("enable_root_motion", False); a.set_editor_property("force_root_lock", True); F.eal.save_loaded_asset(a, False); out[k] = p
+    return out
+
+
+def barrel_off(clip, gr, share):
+    """how far (degrees) the arm points from the body's front with this clip's pose at a share of its length"""
+    p = APE.get_anim_pose_at_time(clip, clip.get_play_length() * share, unreal.AnimPoseEvaluationOptions()); w = ML.compose_transforms(gr, APE.get_bone_pose(p, "hand_r", WORLD))
+    return ML.deg_acos(max(-1.0, min(1.0, ML.transform_direction(w, unreal.Vector(1, 0, 0)).dot(unreal.Vector(0, 1, 0)))))
+
+
 def run(P, level, again=""):
     again = again == "again"; J = F.jread("raiders_game.json"); A = F.jread("rustarms32.json"); dst = f"{F.ROOT}/Foes/RustArms"; tex = os.path.join(F.ART, "tex", "foes"); out = []
     mi = F.material("RustArms", dst, tex, "T_Rust_Arms", again=again); arms = {}
     for n, v in A.items():
         if n == "_": continue
         m = F.static(os.path.join(F.ART, v["fbx"]), dst, os.path.basename(v["fbx"])[:-4], again, solid=False); F.dress(m, lambda slot: mi); arms[n] = m
+    own = own_clips(J, f"{F.ROOT}/Foes/RaiderClips")
     les, g = level("brokenspire"); snd = F.sounds(g, "raiders32_sounds.json", "audio_raiders32"); P(f"{len(arms)} rusty arms, {len(snd)} sound sets"); defs = []; by = {}
     for e in J["kinds"]:
         S = J["clip_sets"][e["set"]]; arm = A[e["arm"]]
         for i, b in enumerate(e["bodies"]):
-            x = dict(e, name=f"{e['name']}_{i + 1}", mesh=J["bodies"][b]["mesh"], sound=J["bodies"][b]["voice"], pack_clips=S["pack_clips"], clips=S["clips"])
+            x = dict(e, name=f"{e['name']}_{i + 1}", mesh=J["bodies"][b]["mesh"], sound=J["bodies"][b]["voice"], pack_clips={k: own.get(v[1:], v) if v.startswith("@") else v for k, v in S["pack_clips"].items()}, clips=S["clips"], walk_speed=S["speeds"][0], run_speed=S["speeds"][1])
             mesh, seqs, R, share = F.pack_body(x); q = x.get("shot"); x["half_height"] = round(min(R["height"], 190) / 2, 1)
             d = F.monster(x, mesh, seqs, R); d.set_editor_property("mesh_yaw", -90.0); d.set_editor_property("mesh_z", -x["half_height"] - R["low"]); gr, hold = grip(seqs[S["hold"]], arm, bool(q))
             d.set_editor_property("weapon_mesh", arms[e["arm"]]); d.set_editor_property("weapon_bone", "hand_r"); d.set_editor_property("weapon_grip", gr)
             if q:
+                hold["barrel_off_deg"] = {k: [round(barrel_off(seqs[k], gr, s), 1) for s in (0.0, 0.25, 0.6)] for k in ("idle", "fire", "walk", "run")}
+                assert max(hold["barrel_off_deg"]["fire"]) < 25, (x["name"], "its gun as it fires", hold["barrel_off_deg"])
                 G = unreal.RDGun32(); m = arm["muzzle_cm"]; s = G.set_editor_property; s("muzzle", unreal.Vector(m[0], -m[1], m[2]))          # (Blender's y is Unreal's -y)
                 for k in ("spread", "reload", "keep"): s(k, float(q[k]))
                 for k in ("pellets", "magazine"): s(k, int(q.get(k, 1)))
@@ -45,6 +65,6 @@ def run(P, level, again=""):
             out.append({"name": x["name"], "height_cm": round(R["height"], 1), "walk_cm_s": round(d.get_editor_property("walk_speed"), 1), "run_cm_s": round(d.get_editor_property("run_speed"), 1), "bones_shared": round(share, 3), "clips_s": {k: round(a.get_play_length(), 2) for k, a in seqs.items()}, "hold": hold})
     P(f"survivors (replaced, new) {F.upsert(g, 'monsters', defs, 'name')}"); items = {str(i.get_editor_property("name")) for i in g.get_editor_property("items")}; hs = []
     for h in J["herds"]:
-        ds = [n for k in h["defs"] for n in by[k]]; sh = [w / len(by[k]) for k, w in zip(h["defs"], h["shares"]) for _ in by[k]]; hs.append(F.herd({**h, "defs": ds, "shares": sh, "loot": [l for l in h.get("loot", []) if l.split("|")[0] in items]}))
+        ds = [n for k in h["defs"] for n in by[k]]; sh = [w / len(by[k]) for k, w in zip(h["defs"], h["shares"]) for _ in by[k]]; hs.append(F.herd({**h, "defs": ds, "shares": sh, "loot": F.loot(h.get("loot", []), items, h["id"], P)}))
     P(f"bands (replaced, new) {F.upsert(g, 'herd_kinds32', hs, 'id')}"); g.modify(); assert les.save_current_level()
     json.dump({"_doc": "985 survivors' measures, as the game has them", "kinds": out}, open(os.path.join(F.ART, "raiders_measured.json"), "w", encoding="utf-8", newline="\n"), indent=1)

@@ -881,9 +881,20 @@ A continent of 150 x 150 km round Brokenspire (300 x 300 km until the list of 20
 
 ## Gunmen (the list of 2026-12-25, PR 11: `RD/RDList32f.cpp`, `888 survivors32`)
 
-- **Cover is asked, not placed**: ten points round it on two rings are traced to its foe's eyes; one that hides its chest and has a step to a side that sees her is cover. A hill far off is not.
+- **Cover is asked, not placed**: 24 ways round it are traced to what stands within 12 m, and the ground behind each thing asked; a place that hides its chest and has a step to a side that sees her is cover. Twenty points at fixed distances missed a wall 5 m off; a hill far off is no cover. At most 500 questions a look.
 
 ## Villages of a kind (the list of 2026-12-25, PRs 13 to 16: `985 villages`, `RD/RDList32e.cpp`, `888 village32,walkers32`)
 
 - **Run `985 villages` after `916`** (which writes the houses' tables), then `951 windows`, `887 symbols` (`blender_numpy/wild_symbols.py` first), `869`.
 - **The cities' walkers walk lanes, not a town's tiles, in a village**: `ARDWalkers31::InitVillage32` takes the lanes; one village's at a time.
+
+## The two lands' places (the list of 2026-12-25, PRs 8, 9, 17: `985 steppes,waste,things,regions`, `888 steppes32,waste32,regions32`)
+
+- **Run `985 steppes,waste` again after `926 scenery`** (it writes the scenery's kinds and pieces anew), `985 regions` after `920 events` and `939`, `985 things` after `985 survivors`.
+- **A place's box takes its lines apart at ";", a use's things at ","**: a loot line written with commas is one unknown item.
+- **A kind appended for one biome alone moves no other biome's place**: each place's kind is drawn among its own biome's.
+
+## Herds, packs and hordes (the list of 2026-12-25, PRs 7 to 12: `RD/RDList32c.cpp`, `HerdKinds32`)
+
+- **A group is a function of the world's seed and the clock**: where it stands is asked, never stored, so it can be drawn on nothing, tested offline and left behind. Its bodies are laid one at a time, never on the frame she arrives.
+- **`985 dinofoes`, `wastefoes`, `survivors` and `junkcars` after `951 giants` or `980 monsters`**: those write the monsters' tables anew. The kinds have tier 0 and the wild band 99, so no dungeon and no other draw takes them.

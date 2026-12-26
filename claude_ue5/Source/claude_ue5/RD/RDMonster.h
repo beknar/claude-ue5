@@ -318,10 +318,12 @@ public:
 	bool BodyOnSegment32(const FVector& A, const FVector& B, float Pad, float& T, FVector& At) const;
 	/** she is eased out of its body; never through a wall: pinned, she is let through for a moment */
 	void PushHer32(float Dt);
-	float PinnedT32 = 0.f, LetUntil32 = -100.f;
+	float PinnedT32 = 0.f, LetUntil32 = -100.f, PushedCm32 = 0.f; int32 LetBy32 = 0;
 	/** its blow's way: whether the attack swinging reaches a foe at D; an attack whose way D is in (-1: none) */
 	bool BlowReaches32(const FVector& D) const;
 	int32 PickArc32(const FVector& D);
+	/** the way to face so that the nearest of its blows' ways points along D (a tail's: its back to its foe) */
+	FVector ArcWay32(const FVector& D) const;
 	int32 SwingK32 = -1;
 	/** one clip: crossfaded for a kind with a run, else played as before; the playing clip's rate; the clip now */
 	void Clip32(UAnimationAsset* A, bool bLoop, float Blend = 0.15f, float Start = 0.f, float Rate = 1.f);
@@ -342,6 +344,8 @@ public:
 	void Alarm32(AActor* From);
 	/** its foe among the other sides (null: none nearer than BestD); for a peaceful kind only the one that struck it */
 	AActor* SideFoe32(float BestD) const;
+	/** its fight is with another monster of the wilds, or it runs: no fight of hers (fast travel, the encounters, the cough) */
+	bool IsBusyElsewhere32() const;
 	/** running from the one that struck its herd (true: the frame is taken) */
 	bool TickFlee32(float Dt);
 	/** a clip while it stands; its pose slowed with its distance */
@@ -369,7 +373,9 @@ private:
 	void FireGun32(ARDDungeonGenerator* G, const FVector& From, const FVector& Aim);
 	/** it keeps its distance, goes behind what stands near to reload, steps out to shoot */
 	bool TickGunner32(AActor* P, const FVector& D, float Dist, float Dz, float Gap, float Dt);
-	bool FindCover32(const FVector& Foe, FVector& Behind, FVector& Peek) const;
+	bool FindCover32(const FVector& Foe, FVector& Behind, FVector& Peek, bool& bRound) const;
+	/** its cover reached round the thing, by the side it looks out from */
+	bool bCoverRound32 = false;
 	UPROPERTY(Transient) FRDGun32 Gun32;
 	UPROPERTY(Transient) TObjectPtr<UStaticMeshComponent> GunMesh32;
 	int32 GunLeft32 = 0, GunShots32 = 0, GunPellets32 = 0, Reloads32 = 0, CoverState32 = 0;
@@ -427,8 +433,8 @@ public:
 	/** the way round a lair's cover, outside its walls, from From's side to To's (none when they are on the same side) */
 	void CoverRound(const FVector& From, const FVector& To, TArray<FVector>& Out) const;
 	/** the list of 2026-11-10: an ambush's: it hunts her until HuntUntil (game seconds), from any distance under 150 m */
-	UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "RandomDungeon") bool bHunting = false;
-	UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "RandomDungeon") float HuntUntil = 0.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon") bool bHunting = false;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon") float HuntUntil = 0.f;
 	/** the list of 2026-11-14 (a scenery's ambush: "tall grass that hides predators"): it notices her no farther than this (cm) until
 	 *  its ambush is sprung (-1: its noticing as every monster's) */
 	UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "RandomDungeon") float NoticeCap = -1.f;

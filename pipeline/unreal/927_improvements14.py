@@ -261,7 +261,7 @@ def generator():
 
 def wild_meshes():
     """(name in the table, mesh) for every mesh the wilds lay: the places' table, the landmark, the kit's pieces"""
-    les.load_level("/Game/RandomDungeon/Maps/brokenspire")
+    les.load_level("/Game/RandomDungeon/Maps/brokenspire", unsaved_changes_policy=unreal.LevelEditorUnsavedChangesPolicy.DISCARD)          # (rl_scratch, the pieces measured on it)
     g = generator()
     out = {}
     for k, m in g.get_editor_property("wild_pieces").items():
@@ -331,7 +331,7 @@ def fix_on_brokenspire(bad):
     """the failing meshes given their shapes again: a kit piece in place, a pack's mesh a solid copy of our own, every table that
     lays it (the places' table, the landmark) pointed at the copy; the map saved. A function, so the generator is let go before
     another map loads (a generator left in a variable made the next load fatal)"""
-    les.load_level("/Game/RandomDungeon/Maps/brokenspire")
+    les.load_level("/Game/RandomDungeon/Maps/brokenspire", unsaved_changes_policy=unreal.LevelEditorUnsavedChangesPolicy.DISCARD)          # (rl_scratch, the pieces measured on it)
     g = generator(); wp = g.get_editor_property("wild_pieces"); fixed = []
     for name, m in bad:
         path = m.get_path_name().split(".")[0]

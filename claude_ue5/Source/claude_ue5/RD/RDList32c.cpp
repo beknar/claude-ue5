@@ -16,7 +16,11 @@
 #include "RD/RDSection.h"
 #include "RD/RDWild.h"
 #include "Components/CapsuleComponent.h"
+#include "Camera/CameraActor.h"
+#include "Camera/CameraComponent.h"
 #include "Components/SkeletalMeshComponent.h"
+#include "Components/StaticMeshComponent.h"
+#include "Engine/StaticMesh.h"
 #include "Engine/World.h"
 #include "HAL/IConsoleManager.h"
 
@@ -30,6 +34,9 @@ namespace
 	constexpr double RDL32cCell = 420.0;
 	constexpr int64 RDL32cKeys = 16LL << 40;
 	int64 RDL32cKey(int32 Id, int32 N) { return RDL32cKeys + (int64)(uint32)Id * 32 + (N & 31); }
+	int32 RDL32cId(FIntPoint Cell) { return ((Cell.X & 0xFFF) << 12) | (Cell.Y & 0xFFF); }
+	// (what a cell's draw hangs on: the hour, and the vehicles' switch, which read from a cell already asked did nothing: 888 junkcars32, h32c)
+	FIntVector RDL32cCacheKey(FIntPoint Cell, float Hour) { return FIntVector(Cell.X, Cell.Y, (Hour >= 20.f || Hour < 5.f ? 1 : 0) + (CVarRDJunkCars32.GetValueOnGameThread() != 0 ? 2 : 0)); }
 	// (PR 12: a driven group's loop: two straights 2 A long, a half circle of radius B at each end; S metres along it)
 	FVector2D RDL32cLoop(double S, double A, double B, double Turn)
 	{
@@ -45,7 +52,8 @@ namespace
 bool ARDDungeonGenerator::HerdOf32(FIntPoint Cell, FHerd32& Out) const
 {
 	const bool bNight = TownHour >= 20.f || TownHour < 5.f;
-	const FIntVector Ck(Cell.X, Cell.Y, bNight ? 1 : 0);
+	const bool bCars = CVarRDJunkCars32.GetValueOnGameThread() != 0;
+	const FIntVector Ck = RDL32cCacheKey(Cell, TownHour);
 	if (const FHerd32* Got = HerdCache32.Find(Ck)) { Out = *Got; return Got->Kind >= 0; }
 	FHerd32 H; const FRDWildWorld& W = *Wild;
 	auto U = [&](int32 K) { return FRDWildWorld::Rand01(Cell.X, Cell.Y, W.Seed + 3270u + K); };
@@ -55,17 +63,20 @@ bool ARDDungeonGenerator::HerdOf32(FIntPoint Cell, FHerd32& Out) const
 		FRDWSample S; W.Sample(C.X, C.Y, S, false);
 		const FString Bn = W.BiomeName(S.Biome); float Sum = 0.f; TArray<TPair<int32, float>, TInlineAllocator<16>> Ks;
 		for (int32 I = 0; I < HerdKinds32.Num(); ++I)
-			if (HerdKinds32[I].Biomes.Contains(Bn) && (HerdKinds32[I].DriveCms <= 0.f || CVarRDJunkCars32.GetValueOnGameThread() != 0)) { const float Wg = bNight && HerdKinds32[I].NightWeight >= 0.f ? HerdKinds32[I].NightWeight : HerdKinds32[I].Weight; if (Wg > 0.f) { Ks.Add({ I, Wg }); Sum += Wg; } }
+			if (HerdKinds32[I].Biomes.Contains(Bn)) { const float Wg = bNight && HerdKinds32[I].NightWeight >= 0.f ? HerdKinds32[I].NightWeight : HerdKinds32[I].Weight; if (Wg > 0.f) { Ks.Add({ I, Wg }); Sum += Wg; } }
 		double Dt = 1e12; if (Ks.Num() > 0) W.NearestTown(C.X, C.Y, Dt);
 		bool bOk = Ks.Num() > 0 && Sum > 0.f && U(2) < HerdChance32 && Dt > 1200.0 && S.WaterKind == 0 && S.Road < 0.1f && S.Field < 0.2f && S.Lava < 0.05f && S.FarmKind != 4;
 		if (bOk)
 		{
 			float X = U(3) * Sum; for (const auto& K : Ks) { H.Kind = K.Key; if ((X -= K.Value) <= 0.f) break; }
+			// (the vehicles off: their cells stay empty, every other group where it was)
+			const bool bOff = !bCars && HerdKinds32[H.Kind].DriveCms > 0.f;
 			const FRDHerdKind32& Kd = HerdKinds32[H.Kind];
 			// (its round on dry land no steeper than a beast walks, else a smaller one, else none)
 			bOk = false;
 			for (const float Share : { 1.f, 0.5f, 0.2f })
 			{
+				if (bOff) break;
 				const float R = FMath::Max(Kd.RoundM * Share, 6.f); float Last = 0.f; bool bDry = true;
 				if (Kd.DriveCms > 0.f)
 				{
@@ -96,10 +107,20 @@ bool ARDDungeonGenerator::HerdOf32(FIntPoint Cell, FHerd32& Out) const
 			}
 			if (bOk)
 			{
-				H.C = C; H.Id = ((Cell.X & 0xFFF) << 12) | (Cell.Y & 0xFFF); if (bNight && HerdKinds32.ContainsByPredicate([&](const FRDHerdKind32& X) { return X.NightWeight >= 0.f && X.Biomes.Contains(Bn); })) H.Id |= 0x1000000; H.Phase = U(4) * 2.f * PI; H.Tier = FMath::Clamp(W.TierAt(C.X, C.Y), 1, GameTierMax);
+				H.C = C; H.Id = RDL32cId(Cell); if (bNight && HerdKinds32.ContainsByPredicate([&](const FRDHerdKind32& X) { return X.NightWeight >= 0.f && X.Biomes.Contains(Bn); })) H.Id |= 0x1000000; H.Phase = U(4) * 2.f * PI; H.Tier = FMath::Clamp(W.TierAt(C.X, C.Y), 1, GameTierMax);
 				H.N = Kd.MinN + FMath::Min((int32)(U(5) * (Kd.MaxN - Kd.MinN + 1)), FMath::Max(Kd.MaxN - Kd.MinN, 0)); H.N = FMath::Clamp(H.N, 1, 30); H.Sign = U(6) < 0.5f ? -1.f : 1.f;
 			}
 			else H.Kind = -1;
+			// (its watering place: the nearest water's edge within 150 m of its round's middle, a function of the world alone)
+			if (H.Kind >= 0 && U(7) < HerdKinds32[H.Kind].DrinkShare)
+				for (float Dq = 25.f; Dq <= 150.f && !H.bDrinks; Dq += 25.f)
+					for (int32 K = 0; K < 16 && !H.bDrinks; ++K)
+					{
+						const FVector2D Dir(FMath::Cos(K * PI / 8.0), FMath::Sin(K * PI / 8.0)); FRDWSample Q; W.Sample(C.X + Dir.X * Dq, C.Y + Dir.Y * Dq, Q, false);
+						if (Q.WaterKind == 0) continue;
+						// (back from the water to the last dry ground, and 3 m on)
+						for (float Bk = Dq; Bk > 0.f; Bk -= 2.f) { FRDWSample Q2; W.Sample(C.X + Dir.X * Bk, C.Y + Dir.Y * Bk, Q2, false); if (Q2.WaterKind == 0) { H.Drink = C + Dir * FMath::Max(Bk - 3.0, 0.0); H.bDrinks = true; break; } }
+					}
 		}
 	}
 	HerdCache32.Add(Ck, H); Out = H; return H.Kind >= 0;
@@ -108,6 +129,16 @@ bool ARDDungeonGenerator::HerdOf32(FIntPoint Cell, FHerd32& Out) const
 FVector2D ARDDungeonGenerator::HerdPoint32(const FHerd32& H, double T) const
 {
 	if (const FRDHerdKind32& Kd = HerdKinds32[H.Kind]; Kd.DriveCms > 0.f) return H.C + RDL32cLoop(H.Sign * T * Kd.DriveCms * 0.01, H.R, Kd.TurnM, H.Phase);
+	// (a drinking group: five minutes of its round, then down to the water at a walk, and there)
+	if (H.bDrinks)
+	{
+		const double Cw = 480.0, Kw = FMath::FloorToDouble((T + H.Id % 480) / Cw), Fw = (T + H.Id % 480) - Kw * Cw;
+		if (Fw > 300.0)
+		{
+			FHerd32 Dry = H; Dry.bDrinks = false; const FVector2D A0 = HerdPoint32(Dry, Kw * Cw + 300.0 - H.Id % 480);
+			const double L = FVector2D::Distance(A0, H.Drink); return L < 1.0 ? H.Drink : FMath::Lerp(A0, H.Drink, FMath::Min((Fw - 300.0) * 0.9 / L, 1.0));
+		}
+	}
 	// (along its round at 70 cm/s for 35 s, then 45 s where it stands, by the clock: the same for whoever comes to it)
 	const double Cy = 80.0, K = FMath::FloorToDouble(T / Cy), F = FMath::Min(T - K * Cy, 35.0);
 	const double A = H.Phase + H.Sign * (K * 35.0 + F) * 0.7 / FMath::Max((double)H.R, 1.0);
@@ -156,11 +187,19 @@ void ARDDungeonGenerator::TickHerds32(float Dt, const FVector& Her)
 	if (HerdCache32.Num() > 4000) HerdCache32.Reset();
 	int32 Bodies = 0; for (auto& Kv : Herds32) for (const TWeakObjectPtr<ARDMonster>& M : Kv.Value.Ms) if (M.IsValid() && !M->IsDead()) ++Bodies;
 	// ---- the groups near her, the nearest first
-	struct FNear { double D; FHerd32 H; FVector2D P; }; TArray<FNear> Ns;
+	struct FNear { double D; FHerd32 H; FVector2D P; }; TArray<FNear> Ns; bool bAsked = false;
 	for (int32 I = -1; I <= 1; ++I) for (int32 J = -1; J <= 1; ++J)
 	{
-		FHerd32 H; if (!HerdOf32(C0 + FIntPoint(I, J), H)) continue;
-		const FLaidHerd32* L = Herds32.Find(H.Id); if (!L) L = Herds32.Find(H.Id ^ 0x1000000); if (L) H = L->H;          // (one laid by day stays what it is after dusk, and at dawn, until she leaves it)
+		// (one laid by day stays what it is after dusk, and at dawn, until she leaves it: looked for first, for the cell's draw at the other hour may be none)
+		const FIntPoint Cl = C0 + FIntPoint(I, J); const int32 Id = RDL32cId(Cl); FHerd32 H;
+		const FLaidHerd32* L = Herds32.Find(Id); if (!L) L = Herds32.Find(Id | 0x1000000);
+		if (L) { H = L->H; if (CVarRDJunkCars32.GetValueOnGameThread() == 0 && HerdKinds32[H.Kind].DriveCms > 0.f) continue; }
+		else
+		{
+			// (one cell drawn a tick: each asks the world some hundred points)
+			const bool bKnown = HerdCache32.Contains(RDL32cCacheKey(Cl, TownHour)); if (!bKnown && bAsked) continue; bAsked |= !bKnown;
+			if (!HerdOf32(Cl, H)) continue;
+		}
 		const FVector2D P = HerdPoint32(H, Now); Ns.Add({ FVector2D::Distance(P, H2), H, P });
 	}
 	for (auto& Kv : Herds32) if (Kv.Key >= 0x3000000) { const FVector2D P = HerdPoint32(Kv.Value.H, Now); Ns.Add({ FVector2D::Distance(P, H2), Kv.Value.H, P }); }          // (a test's)
@@ -194,6 +233,15 @@ void ARDDungeonGenerator::TickHerds32(float Dt, const FVector& Her)
 				// (not under her eyes nearer than 45 m; on dry ground)
 				if (FVector2D::Distance(Q, H2) < 45.0) continue;
 				FRDWSample S; Wild->Sample(Q.X, Q.Y, S, false); if (S.WaterKind != 0 || S.Lava > 0.05f) { L->Gone.Add(K); continue; }
+				// (PR 12: a driven one only where its own length is clear, else a moment later farther along: one laid against a rock stood there: 888 junkcars32, h32b)
+				if (Kd.DriveCms > 0.f)
+				{
+					const FVector2D Wy = (HerdPoint32(L->H, Now - Lag + 1.0) - Q).GetSafeNormal();
+					auto At = [&](double F) { FVector V((Q.X + Wy.X * F) * 100.0, (Q.Y + Wy.Y * F) * 100.0, 0.0); V.Z = WildGroundZ(V) + 150.0; return V; };
+					const FVector Af = At(5.5), Ab = At(-5.5);          // (laid along the ground under it, its foot 60 cm over it)
+					FCollisionObjectQueryParams Oq; Oq.AddObjectTypesToQuery(ECC_WorldStatic); Oq.AddObjectTypesToQuery(ECC_WorldDynamic);
+					if (GetWorld()->OverlapAnyTestByObjectType((Af + Ab) * 0.5, (Af - Ab).Rotation().Quaternion(), Oq, FCollisionShape::MakeBox(FVector(560.f, 190.f, 90.f)))) continue;
+				}
 				M = LayHerdOne32(L->H, K, Q); if (!M) { L->Gone.Add(K); continue; }
 				L->Ms[K] = M; bLaid = true; ++Bodies;
 			}
@@ -221,6 +269,7 @@ void ARDDungeonGenerator::TickHerds32(float Dt, const FVector& Her)
 bool ARDDungeonGenerator::OnHerdKilled32(ARDMonster* M, bool bHers)
 {
 	if (!M || M->HerdId32 < 0) return false;
+	WildRoamers.AddUnique(M);          // (its body gone once she is 250 m off: nothing else ever took one away)
 	FLaidHerd32* L = Herds32.Find(M->HerdId32); if (!L) return false;
 	const int32 N = L->Ms.IndexOfByPredicate([&](const TWeakObjectPtr<ARDMonster>& O) { return O.Get() == M; }); if (N < 0) return false;
 	L->Down[N] = true; const int64 Key = RDL32cKey(L->H.Id, N);
@@ -231,6 +280,9 @@ bool ARDDungeonGenerator::OnHerdKilled32(ARDMonster* M, bool bHers)
 	for (int32 I = 0; I < Lt.Num(); ++I)
 	{
 		FString It, Ch; if (!Lt[I].Split(TEXT("|"), &It, &Ch)) { It = Lt[I]; Ch = TEXT("1"); }
+		// (PR 11: a rusty weapon of its killer's land's quality: what the raider held was past use, this one is not)
+		if (It == TEXT("@rusty") && RustyWeapons32.Num() > 0)
+			It = SmithBandAt16(RustyWeapons32[FMath::Clamp((int32)(FRDWildWorld::Rand01(L->H.Id, N * 16 + I, 3272u) * RustyWeapons32.Num()), 0, RustyWeapons32.Num() - 1)].ToString(), FMath::Max(M->Tier, 1)).ToString();
 		if (FindItem(FName(*It)) >= 0 && FRDWildWorld::Rand01(L->H.Id, N * 16 + I, 3271u) < FCString::Atof(*Ch)) Got.Add(FName(*It));
 	}
 	if (Got.Num() > 0) DropHarvest(M->GetActorLocation(), Got, FMath::Max(M->Tier, 1));
@@ -250,13 +302,13 @@ ARDMonster* ARDDungeonGenerator::HerdShaker32(const FVector& Her, float& BestD) 
 // ================================================================================================ the tests
 TArray<FString> ARDDungeonGenerator::GetHerds32(float Xm, float Ym, float HalfM) const
 {
-	TArray<FString> Out; if (!IsWildReady()) return Out;
+	TArray<FString> Out; if (!IsWildReady() || CVarRDHerds32.GetValueOnGameThread() == 0) return Out;
 	const FIntPoint A(FMath::FloorToInt((Xm - HalfM) / RDL32cCell), FMath::FloorToInt((Ym - HalfM) / RDL32cCell)), B(FMath::FloorToInt((Xm + HalfM) / RDL32cCell), FMath::FloorToInt((Ym + HalfM) / RDL32cCell));
 	auto Say = [&](const FHerd32& H)
 	{
 		const FLaidHerd32* L = Herds32.Find(H.Id); const FVector2D P = HerdPoint32(H, GetWorld()->GetTimeSeconds());
 		FString Ms; if (L) for (const TWeakObjectPtr<ARDMonster>& M : L->Ms) if (M.IsValid()) Ms += FString::Printf(TEXT("%s%s:%.0f:%.0f:%.0f:%d:%d"), Ms.IsEmpty() ? TEXT("") : TEXT(";"), *M->MonsterName.ToString(), M->GetActorLocation().X, M->GetActorLocation().Y, M->GetVelocity().Size2D(), M->IsDead() ? 1 : 0, M->IsAggro() ? 1 : 0);
-		Out.Add(FString::Printf(TEXT("%d|%s|%d|%d|%.1f|%.1f|%.0f|%.1f|%.1f|%s"), H.Id, *HerdKinds32[H.Kind].Id.ToString(), H.Tier, H.N, H.C.X, H.C.Y, H.R, P.X, P.Y, Ms.IsEmpty() ? TEXT("-") : *Ms));
+		Out.Add(FString::Printf(TEXT("%d|%s|%d|%d|%.1f|%.1f|%.0f|%.1f|%.1f|%s|%s"), H.Id, *HerdKinds32[H.Kind].Id.ToString(), H.Tier, H.N, H.C.X, H.C.Y, H.R, P.X, P.Y, Ms.IsEmpty() ? TEXT("-") : *Ms, H.bDrinks ? *FString::Printf(TEXT("%.1f:%.1f"), H.Drink.X, H.Drink.Y) : TEXT("-")));
 	};
 	for (int32 I = A.X; I <= B.X; ++I) for (int32 J = A.Y; J <= B.Y; ++J) { FHerd32 H; if (HerdOf32(FIntPoint(I, J), H)) Say(H); }
 	for (const auto& Kv : Herds32) if (Kv.Key >= 0x3000000) Say(Kv.Value.H);
@@ -271,6 +323,25 @@ int32 ARDDungeonGenerator::LayTestHerd32(FName Kind, float Xm, float Ym, int32 N
 	H.Id = 0x3000000 + HerdTests32++;
 	FLaidHerd32 L; L.H = H; L.Ms.SetNum(H.N); L.Down.Init(false, H.N); Herds32.Add(H.Id, L);
 	return H.Id;
+}
+
+AActor* ARDDungeonGenerator::LayTestWall32(const FVector& At, float Yaw, const FVector& Size)
+{
+	// (tests: a solid block of Size metres; Python cannot spawn into play)
+	FActorSpawnParameters Sp; Sp.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn; Sp.ObjectFlags |= RF_Transient;
+	AActor* A = GetWorld() ? GetWorld()->SpawnActor<AActor>(AActor::StaticClass(), FTransform::Identity, Sp) : nullptr; if (!A) return nullptr;
+	UStaticMeshComponent* C = NewObject<UStaticMeshComponent>(A);
+	C->SetMobility(EComponentMobility::Movable); C->SetStaticMesh(LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube"))); C->SetCollisionProfileName(TEXT("BlockAll"));
+	A->SetRootComponent(C); C->SetWorldTransform(FTransform(FRotator(0.f, Yaw, 0.f), At, Size)); C->RegisterComponent();
+	return A;
+}
+
+ACameraActor* ARDDungeonGenerator::LayTestCamera32(const FVector& At, const FRotator& Rot)
+{
+	FActorSpawnParameters Sp; Sp.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn; Sp.ObjectFlags |= RF_Transient;
+	ACameraActor* A = GetWorld() ? GetWorld()->SpawnActor<ACameraActor>(ACameraActor::StaticClass(), FTransform(Rot, At), Sp) : nullptr;
+	if (A && A->GetCameraComponent()) A->GetCameraComponent()->bConstrainAspectRatio = false;
+	return A;
 }
 
 void ARDDungeonGenerator::ClearTestHerds32()

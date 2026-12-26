@@ -165,9 +165,9 @@ void ARDMonster::PushHer32(float Dt)
 		Her->AddActorWorldOffset(Up, true, &H);
 	}
 	// (held there by something solid: she passes through it for a moment)
-	const float Got = FVector::Dist2D(Her->GetActorLocation(), Was);
+	const float Got = FVector::Dist2D(Her->GetActorLocation(), Was); PushedCm32 += Got;
 	PinnedT32 = Got < Mv.Size2D() * 0.3f ? PinnedT32 + Dt : FMath::Max(0.f, PinnedT32 - Dt);
-	if (PinnedT32 > 0.35f) { PinnedT32 = 0.f; LetUntil32 = Now + 1.5f; }
+	if (PinnedT32 > 0.35f) { PinnedT32 = 0.f; LetUntil32 = Now + 1.5f; ++LetBy32; }
 }
 
 // ------------------------------------------------------------------------------------------------ its blows
@@ -186,6 +186,18 @@ int32 ARDMonster::PickArc32(const FVector& D)
 	for (int32 I = 0; I < Arcs32.Num() && I < AttackAnims.Num(); ++I)
 		if (FMath::Abs(FMath::FindDeltaAngleDegrees(GetActorRotation().Yaw + Arcs32[I].X, Yaw)) <= Arcs32[I].Y * 0.5f) In.Add(I);
 	return In.Num() == 0 ? -1 : In[In.Num() == 1 || AttackCooldown > 0.f ? 0 : R.RandRange(0, In.Num() - 1)];
+}
+
+FVector ARDMonster::ArcWay32(const FVector& D) const
+{
+	// (turned head on, a kind that strikes only behind it or beside it never struck: 888 dinos32, w32b's Stegosaurus and Ankylosaurus)
+	float Best = 1e9f, Way = 0.f; const float Yaw = D.Rotation().Yaw;
+	for (int32 I = 0; I < Arcs32.Num() && I < AttackAnims.Num(); ++I)
+	{
+		const float Off = FMath::Abs(FMath::FindDeltaAngleDegrees(GetActorRotation().Yaw + Arcs32[I].X, Yaw));
+		if (Off < Best) { Best = Off; Way = Arcs32[I].X; }
+	}
+	return Arcs32.Num() == 0 ? D : D.RotateAngleAxis(-Way, FVector::UpVector);
 }
 
 // ------------------------------------------------------------------------------------------------ sides and herds
@@ -207,15 +219,16 @@ bool ARDMonster::FightsSide32(const ARDMonster* Other) const
 AActor* ARDMonster::SideFoe32(float BestD) const
 {
 	const ARDDungeonGenerator* G = Section ? Section->Generator.Get() : nullptr;
-	if (!G || CVarRDSideFights32.GetValueOnGameThread() <= 0) return nullptr;
+	const bool bSides = CVarRDSideFights32.GetValueOnGameThread() > 0;
+	if (!G) return nullptr;
 	const FVector L = GetActorLocation(); const float Now = GetWorld()->GetTimeSeconds();
 	// (the one that struck it or its herd, for 20 s, while it is not too far)
 	if (AActor* S = Striker32.Get(); S && Now - StruckAt32 < 20.f && FVector::Dist2D(S->GetActorLocation(), L) < FMath::Max(SideSight32 * 1.5f, 3000.f))
 	{
 		const ARDMonster* Sm = Cast<ARDMonster>(S);
-		if (Sm ? !Sm->IsDead() : bPassive18) return S;
+		if (Sm ? bSides && !Sm->IsDead() : bPassive18) return S;          // (she struck a grazer: it fights back whatever the switch says)
 	}
-	if (bPassive18 || Foes32.Num() == 0) return nullptr;
+	if (!bSides || bPassive18 || Foes32.Num() == 0) return nullptr;
 	// (else the nearest of a side it fights, looked for twice a second)
 	if (Now >= SideNext32)
 	{
@@ -225,7 +238,9 @@ AActor* ARDMonster::SideFoe32(float BestD) const
 		{
 			if (!M || M->IsDead() || M->IsBuried29() || !FightsSide32(M)) continue;
 			// (the one it is after already is kept while no other is much nearer)
-			const float D = FVector::Dist2D(M->GetActorLocation(), L) * (M == Was ? 0.7f : 1.f);
+			// (and the weak before the strong: one that is hurt, one that runs (the young, the light), counts as nearer)
+			const float Far = FVector::Dist2D(M->GetActorLocation(), L); if (Far >= SideSight32 * (M == Was ? 1.4f : 1.f)) continue;
+			const float D = Far * (M == Was ? 0.7f : 1.f) * (M->bFlees32 ? 0.75f : 1.f) * FMath::Lerp(0.6f, 1.f, FMath::Clamp(M->Health / FMath::Max(M->MaxHealth, 1.f), 0.f, 1.f));
 			if (D < Bd) { Bd = D; Best = M; }
 		}
 		if (Best && Best != Was && G->CountSideFights32() >= CVarRDSideFights32.GetValueOnGameThread()) Best = nullptr;
@@ -249,9 +264,42 @@ void ARDMonster::Alarm32(AActor* From)
 	const bool bSpread = HerdId32 >= 0 && !(Striker32.Get() == From && Now - StruckAt32 < 1.f);
 	Wake(this);
 	const ARDDungeonGenerator* G = Section ? Section->Generator.Get() : nullptr;
-	if (bSpread && G)
-		for (ARDMonster* M : G->GetMonsters())
-			if (M && M != this && M->HerdId32 == HerdId32 && FVector::Dist2D(M->GetActorLocation(), GetActorLocation()) < 8000.f) Wake(M);
+	if (!bSpread || !G) return;
+	// (struck by another monster: those that run all run, of those that fight only as many as the sides' fights leave room for)
+	const ARDMonster* Fm = Cast<ARDMonster>(From); int32 Room = Fm && !Fm->IsAlly() ? CVarRDSideFights32.GetValueOnGameThread() - G->CountSideFights32() - 1 : MAX_int32;
+	for (ARDMonster* M : G->GetMonsters())
+		if (M && M != this && M->HerdId32 == HerdId32 && FVector::Dist2D(M->GetActorLocation(), GetActorLocation()) < 8000.f)
+			if (M->bFlees32 || M->GetCurrentFoe() || --Room >= 0) Wake(M);
+}
+
+bool ARDMonster::IsBusyElsewhere32() const
+{
+	const ARDMonster* F = Cast<ARDMonster>(CurrentFoe.Get());
+	return (F && !F->IsAlly()) || (GetWorld() && GetWorld()->GetTimeSeconds() < FleeUntil32);
+}
+
+bool ARDDungeonGenerator::ShotHitsSide32(ARDMonster* From, const FVector& A, const FVector& B, float Pad, float Damage, FVector& EndAt)
+{
+	// (a raider's rounds went through the zombies they were aimed at, and hurt none: the review of 2026-12-26)
+	if (!IsValid(From) || From->Side32 == NAME_None || CVarRDSideFights32.GetValueOnGameThread() <= 0) return false;
+	ARDMonster* Best = nullptr; float Bt = 2.f; FVector At = B;
+	for (ARDMonster* M : GetMonsters())
+	{
+		if (!IsValid(M) || M == From || M->IsDead() || M->bCaged || M->IsBuried29() || !(From->FightsSide32(M) || M->FightsSide32(From))) continue;
+		float T = 2.f; FVector P = B;
+		if (M->HasBody32()) { if (!M->BodyOnSegment32(A, B, Pad, T, P)) continue; }
+		else
+		{
+			const UCapsuleComponent* Cap = M->GetCapsuleComponent(); const float Cr = Cap->GetScaledCapsuleRadius(), H = FMath::Max(Cap->GetScaledCapsuleHalfHeight() - Cr, 0.f); const FVector C = M->GetActorLocation(); FVector Q;
+			FMath::SegmentDistToSegmentSafe(A, B, C - FVector(0, 0, H), C + FVector(0, 0, H), P, Q);
+			if (FVector::Dist(P, Q) > Cr + Pad) continue;
+			T = FVector::Dist(A, P) / FMath::Max(FVector::Dist(A, B), 1.0);
+		}
+		if (T < Bt) { Bt = T; Best = M; At = P; }
+	}
+	if (!Best) return false;
+	{ TGuardValue<bool> Ng(bNotHerKill14, true); ++From->SideBlows32; Best->ApplyDamageAt(Damage * From->SideBlow32, From, &At); }
+	Best->Alarm32(From); EndAt = At; return true;
 }
 
 bool ARDMonster::TickFlee32(float Dt)
@@ -315,8 +363,8 @@ void ARDMonster::TickFar32(float Dt)
 FString ARDMonster::GetLine32() const
 {
 	const UAnimationAsset* C = ClipNow32();
-	return FString::Printf(TEXT("%s|%d|%s|%d|%.0f|%s|%d|%d|%s|%d|%d|%.2f|%d|%d"), *Side32.ToString(), HerdId32, *CombatBranch.ToString(), (int32)bRunning32, GetVelocity().Size2D(), C ? *C->GetName() : TEXT("-"),
-		FarMode32, HasBody32() ? Body32.Num() : 0, Striker32.IsValid() ? *Striker32->GetName() : TEXT("-"), (int32)bAggro, (int32)IsPeaceful18(), PinnedT32, SideBlows32, Flees32);
+	return FString::Printf(TEXT("%s|%d|%s|%d|%.0f|%s|%d|%d|%s|%d|%d|%.2f|%d|%d|%.0f|%d"), *Side32.ToString(), HerdId32, *CombatBranch.ToString(), (int32)bRunning32, GetVelocity().Size2D(), C ? *C->GetName() : TEXT("-"),
+		FarMode32, HasBody32() ? Body32.Num() : 0, Striker32.IsValid() ? *Striker32->GetName() : TEXT("-"), (int32)bAggro, (int32)IsPeaceful18(), PinnedT32, SideBlows32, Flees32, PushedCm32, LetBy32);
 }
 
 TArray<FString> ARDMonster::GetBalls32() const

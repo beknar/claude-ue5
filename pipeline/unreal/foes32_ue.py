@@ -11,7 +11,7 @@ import gc, json, os
 import unreal
 
 HERE = os.path.dirname(os.path.abspath(__file__)); SA = os.path.normpath(os.path.join(HERE, "..", "..", "claude_ue5", "SourceArt")); ART = os.path.join(SA, "list32")
-ROOT = "/Game/RandomDungeon/List32"; SCRATCH = "/Game/RandomDungeon/Maps/rl_scratch"
+ROOT = "/Game/RandomDungeon/List32"; SCRATCH = "/Game/RandomLevel/Test/rl_scratch"
 eal = unreal.EditorAssetLibrary; AT = unreal.AssetToolsHelpers.get_asset_tools(); MEL = unreal.MaterialEditingLibrary; MP = unreal.MaterialProperty
 
 
@@ -83,7 +83,7 @@ def obj_gc(): gc.collect(); unreal.SystemLibrary.execute_console_command(None, "
 
 def scratch():
     w = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world()
-    if not w.get_path_name().startswith(SCRATCH + "."): w = None; unreal.EditorLoadingAndSavingUtils.load_map(SCRATCH)
+    if not w.get_path_name().startswith(SCRATCH + "."): w = None; gc.collect(); assert unreal.EditorLoadingAndSavingUtils.load_map(SCRATCH), ("not loaded", SCRATCH)
     obj_gc()
 
 
@@ -167,8 +167,10 @@ def _track(a, n, bones=None):
 
 
 def clip_speed(a):
-    """a walk's ground speed (cm/s): its feet while they are planted"""
+    """a walk's ground speed (cm/s): its feet while they are planted, less the root's own way (the mannequin's walks carry it: their planted feet stand still)"""
     L, bs, t = _track(a, 60, lambda b: any(k in b.lower() for k in ("foot", "toe", "ball")) and "ik_" not in b.lower()); sp = []
+    _, rb, rt = _track(a, 60, lambda b: b.lower() == "root")
+    if rb: t = [[v - unreal.Vector(rt[i][0].x, rt[i][0].y, 0) for v in p] for i, p in enumerate(t)]
     for j in range(len(bs)):
         z = min(p[j].z for p in t)
         sp += [((t[i + 1][j].x - t[i][j].x) ** 2 + (t[i + 1][j].y - t[i][j].y) ** 2) ** 0.5 / (L / 60) for i in range(60) if t[i][j].z < z + 4 and t[i + 1][j].z < z + 4]
@@ -240,10 +242,32 @@ def upsert(g, prop, new, key):
     g.set_editor_property(prop, a); return n, len(new) - n
 
 
+def loot(lines, items, who, P):
+    """a group's loot the level can give: its things by name, and the "@" words that the game draws itself ("@rusty"); what is not on the level yet is said"""
+    ok = [l for l in lines if l.startswith("@") or l.split("|")[0] in items]
+    if len(ok) < len(lines): P(f"{who}: loot not on the level yet, run 985 things after: {[l for l in lines if l not in ok]}")
+    return ok
+
+
+def put_loot(g, P):
+    """every group's loot as its json has it, on the level that has all the things (985 things ends with it: the weapons' meshes come from 985 survivors, whose bands carry
+    things made by 985 things)"""
+    items = {str(i.get_editor_property("name")) for i in g.get_editor_property("items")}; want = {}
+    for js in ("dinos_game.json", "waste_game.json", "raiders_game.json", "junkcars32_game.json"):
+        J = jread(js)
+        for h in J["herds"]: want[h["id"]] = list(h.get("loot", J.get("loot", [])))
+    for k, l in want.items(): assert all(x.startswith("@") or x.split("|")[0] in items for x in l), (k, "loot that is no thing of the level", l)
+    a = list(g.get_editor_property("herd_kinds32")); n = 0
+    for i, h in enumerate(a):
+        k = str(h.get_editor_property("id"))
+        if k in want: h.set_editor_property("loot", want.pop(k)); a[i] = h; n += 1
+    g.set_editor_property("herd_kinds32", a); P(f"the loot of {n} groups" + (f"; not on the level: {sorted(want)}" if want else ""))
+
+
 def herd(e):
     h = unreal.RDHerdKind32(); S = h.set_editor_property
     S("id", e["id"]); S("defs", [unreal.Name(x) for x in e["defs"]]); S("shares", [float(x) for x in e.get("shares", [1.0] * len(e["defs"]))]); S("biomes", list(e["biomes"])); S("min_n", int(e["n"][0])); S("max_n", int(e["n"][1]))
-    for k, d in (("weight", 1.0), ("night_weight", -1.0), ("young", 0.0), ("young_scale", 0.45), ("spread_m", 6.0), ("round_m", 90.0), ("strength", -1.0), ("drive_cms", 0.0), ("turn_m", 18.0)): S(k, float(e.get(k, d)))
+    for k, d in (("weight", 1.0), ("night_weight", -1.0), ("young", 0.0), ("young_scale", 0.45), ("spread_m", 6.0), ("round_m", 90.0), ("strength", -1.0), ("drive_cms", 0.0), ("turn_m", 18.0), ("drink_share", 0.0)): S(k, float(e.get(k, d)))
     for k in ("passive", "hunter", "shakes"): S(k, bool(e.get(k, False)))
     S("loot", list(e.get("loot", []))); return h
 

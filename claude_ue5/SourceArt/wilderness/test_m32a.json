@@ -1,0 +1,139 @@
+{
+ "tag": "m32a",
+ "plan": [
+  "marsh29"
+ ],
+ "level": "brokenspire",
+ "steps": [
+  {
+   "step": "marsh29",
+   "ok": true,
+   "sides": {
+    "1": {
+     "was": true,
+     "flip_wait_s": 0.0,
+     "pool_sample": {
+      "water": 5.0,
+      "water_m": 570.75,
+      "h": 570.41,
+      "mud": 0.6
+     },
+     "floor_under_face_cm": 34.5,
+     "rim_ground28": "1|0.0000|0.9491|0.0000|2.61|0.0000|0.0000|0.0000|0|-1|0",
+     "rim_wet": 0.9491,
+     "marsh_decals": 1,
+     "decals": 9,
+     "shot": "E:\\code\\claude-ue5\\claude_ue5\\Saved\\Screenshots\\WindowsEditor\\wd_m32a_marsh29_1.png",
+     "wade_depth_cm": 32.0,
+     "swim": "swim|0|None|112.9|0|353|0|0|3|62.1",
+     "swimming": false
+    },
+    "0": {
+     "was": true,
+     "flip_wait_s": 0.0,
+     "pool_sample": {
+      "water": 0.0,
+      "water_m": 0.0,
+      "h": 570.85,
+      "mud": 0.19
+     },
+     "floor_under_face_cm": -9.0,
+     "rim_ground28": "1|0.0000|0.0000|0.0000|10.00|0.0000|0.0000|0.0000|0|-1|0",
+     "rim_wet": 0.0,
+     "marsh_decals": 0,
+     "decals": 1,
+     "shot": "E:\\code\\claude-ue5\\claude_ue5\\Saved\\Screenshots\\WindowsEditor\\wd_m32a_marsh29_0.png"
+    }
+   },
+   "level_marsh_decals": [
+    "marsh_wet29"
+   ],
+   "goto": "ok|marshes|22489|9814|24.55|1",
+   "marsh_at_m": [
+    22315,
+    8835
+   ],
+   "model": {
+    "world": [
+     1,
+     11
+    ],
+    "made": {
+     "samples": 11289.0,
+     "marsh": 11289.0,
+     "water": 0.365,
+     "pools": 0.365,
+     "wet": 0.5271,
+     "wet_mean": 0.2672,
+     "deepest_m": 0.49,
+     "walked_less_drawn_m": 0.0
+    },
+    "before": {
+     "samples": 11289.0,
+     "marsh": 11289.0,
+     "water": 0.0,
+     "pools": 0.0,
+     "wet": 0.0,
+     "wet_mean": 0.0,
+     "deepest_m": 0.0,
+     "walked_less_drawn_m": 0.102
+    }
+   },
+   "model_there": {
+    "world": [
+     1,
+     11
+    ],
+    "made": {
+     "samples": 11289.0,
+     "marsh": 11289.0,
+     "water": 0.365,
+     "pools": 0.365,
+     "wet": 0.5271,
+     "wet_mean": 0.2672,
+     "deepest_m": 0.49,
+     "walked_less_drawn_m": 0.0
+    },
+    "before": {
+     "samples": 11289.0,
+     "marsh": 11289.0,
+     "water": 0.0,
+     "pools": 0.0,
+     "wet": 0.0,
+     "wet_mean": 0.0,
+     "deepest_m": 0.0,
+     "walked_less_drawn_m": 0.102
+    }
+   },
+   "init_note": "SetMarsh29World makes the chunks (and the far land) again each way; what Init made from the world (rivers, lakes, ponds, roads, the places' sites, the trails' cells) keeps the setting the world was made with",
+   "pool": {
+    "at_m": [
+     22303.3,
+     8837.9
+    ],
+    "depth_m": 0.34,
+    "face_z": 48325.0,
+    "stand_m": [
+     22332.5,
+     8830.7
+    ]
+   },
+   "rim_m": [
+    22330.5,
+    8831.2
+   ],
+   "world_as_made": true,
+   "failed": [],
+   "flip_back_s": 0.0
+  }
+ ],
+ "windows_hidden": "claude_ue5 - Unreal Editor, Message Log",
+ "square_dyn_res_found": 1,
+ "shots": [
+  "wd_m32a_marsh29_1.png",
+  "wd_m32a_marsh29_0.png"
+ ],
+ "error": null,
+ "saves_put_back": 0,
+ "windows_shown_again": 2
+}

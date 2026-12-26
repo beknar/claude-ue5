@@ -2414,6 +2414,8 @@ FName ARDDungeonGenerator::MusicSceneFor() const
 	const bool bNight = DayLight < 0.3f;
 	const bool bWilds = bWild && P && IsWildReady() && !IsInTownWalls(P->GetActorLocation());
 	FName K(bWilds ? (bNight ? TEXT("Music.WildNight") : TEXT("Music.Wild")) : (bNight ? TEXT("Music.TownNight") : TEXT("Music.Town")));
+	// (the list of 2026-12-25, PR 17: a land with music of its own: "Music.Wild.<its name without spaces>")
+	if (bWilds && !MusicLand32.IsEmpty()) { const FName Kb(*(K.ToString() + TEXT(".") + MusicLand32)); if (Sounds.Contains(Kb)) return Kb; }
 	if (!Sounds.Contains(K)) K = FName(bWilds ? TEXT("Music.Wild") : TEXT("Music.Town"));
 	return Sounds.Contains(K) ? K : Explore;
 }
@@ -2447,8 +2449,24 @@ void ARDDungeonGenerator::StartMusicLayer(int32 Layer, float FadeSeconds, bool b
 	A->FadeIn(FadeSeconds, Set->Volume * MusicVolume, Start);
 }
 
+void ARDDungeonGenerator::TickMusicLand32()
+{
+	// (the land her music is of: asked once a second, another land's once she has been in it 12 s (walking along a border would
+	// have begun a track anew every few seconds); at once as she comes out of a town)
+	const float Now = GetWorld()->GetTimeSeconds(); if (Now < MusicLandAt32) return; MusicLandAt32 = Now + 1.f;
+	const APawn* P = UGameplayStatics::GetPlayerPawn(this, 0);
+	if (!bWild || !P || !IsWildReady() || IsInTownWalls(P->GetActorLocation())) { MusicLand32.Reset(); MusicLandSince32 = -1.f; return; }
+	FRDWSample Sm; Wild->Sample(P->GetActorLocation().X / 100.0, P->GetActorLocation().Y / 100.0, Sm, false);
+	if (!Wild->Biomes.IsValidIndex(Sm.Biome)) return;
+	const FString L = Wild->Biomes[Sm.Biome].Name.Replace(TEXT(" "), TEXT(""));
+	if (L == MusicLand32) { MusicLandSince32 = -1.f; return; }
+	if (MusicLandSince32 < 0.f) MusicLandSince32 = Now;
+	if (MusicLand32.IsEmpty() || Now - MusicLandSince32 >= 12.f) { MusicLand32 = L; MusicLandSince32 = -1.f; }
+}
+
 void ARDDungeonGenerator::TickMusic(float Dt)
 {
+	TickMusicLand32();
 	if (bTower24) return;          // (the skyscrapers' level: no dungeon music in the offices (PR #131's review))
 	if (!bMusicOn)
 	{

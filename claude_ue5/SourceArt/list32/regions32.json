@@ -1,0 +1,137 @@
+{
+ "_note": "The list of 2026-12-25, PR 17 (985 regions, pipeline/unreal/regions32_ue.py; run it after 920 events and 939, which write their tables anew): the director's encounters of the two lands, and their contracts' beasts ('biomes': posted by a board whose beast's lair lies there, in place of the board's own draw; every other board as it was).",
+ "events": [
+  {
+   "name": "roam32_bonehunter",
+   "title": "a bone hunter",
+   "biomes": [
+    "dinosaur steppes"
+   ],
+   "weight": 0.5,
+   "folk": "Townsman1",
+   "text": "I follow the big hunters and take what they leave. Have a horn, I have a sledge of them back there.|Keep downwind. They all have better noses than you.",
+   "gift": "Dinosaur Horn|1|1|0.7;Jerky|1|2|1"
+  },
+  {
+   "name": "roam32_eggthief",
+   "title": "an egg thief",
+   "biomes": [
+    "dinosaur steppes"
+   ],
+   "weight": 0.35,
+   "folk": "Refugee2",
+   "text": "Did you see her? The mother? No? Then take this one, quick, it slows me down.",
+   "gift": "Dinosaur Egg|1|1|1"
+  },
+  {
+   "name": "roam32_fern",
+   "title": "a herb woman",
+   "biomes": [
+    "dinosaur steppes"
+   ],
+   "weight": 0.35,
+   "folk": "Townswoman1",
+   "text": "The curled ones, never the open ones. Here, I have more than my basket will hold.",
+   "gift": "Fern Heart|1|3|1;Herbs|1|2|0.5"
+  },
+  {
+   "name": "roam32_scavenger",
+   "title": "a scavenger",
+   "biomes": [
+    "wasteland"
+   ],
+   "weight": 0.5,
+   "folk": "WasteFolk32_1",
+   "text": "You walk like someone with water. No? Then take some of mine, I am nearly home.|If you hear an engine, lie down.",
+   "gift": "Canteen of Water|1|1|1;Scrap Metal|1|2|0.6"
+  },
+  {
+   "name": "roam32_convoy",
+   "title": "the last of a convoy",
+   "biomes": [
+    "wasteland"
+   ],
+   "weight": 0.4,
+   "folk": "WasteFolk32_2",
+   "text": "Six cars, we were. The rigs came out of the dust with the sun behind them.|I pulled this out of the wreck. You will get more for it than I would.",
+   "gift": "Engine Part|1|1|0.7;Old Battery|1|1|0.6;Scrap Metal|1|3|1"
+  },
+  {
+   "name": "roam32_oldman",
+   "title": "an old scavenger",
+   "biomes": [
+    "wasteland"
+   ],
+   "weight": 0.3,
+   "folk": "WasteFolk32_3",
+   "text": "Tins keep. Everything else out here goes bad, people first.",
+   "gift": "Tin of Beans|1|2|1"
+  }
+ ],
+ "beasts": [
+  {
+   "name": "Old Threescars",
+   "kind": "Dino_Allosaurus32",
+   "biomes": [
+    "dinosaur steppes"
+   ],
+   "hp": 2.2,
+   "tier_up": 2,
+   "weakness": "its belly is soft and hangs low between its strides",
+   "offer": "A hunter with three old scars has learned that carts carry food.",
+   "signs": [
+    "Three-toed prints as long as your arm, close together: it was not in a hurry.",
+    "A cart on its side, the hides gone and the salt meat left. It wanted the oxen.",
+    "Claw marks on a stone, high up, and blood low down. Something here caught it from beneath."
+   ]
+  },
+  {
+   "name": "The Fen Widow",
+   "kind": "Dino_Dilophosaurus32",
+   "biomes": [
+    "dinosaur steppes"
+   ],
+   "hp": 2.6,
+   "tier_up": 2,
+   "weakness": "its neck is thin behind the crest",
+   "offer": "A crested one takes people at the ford, always at dusk, always the last in line.",
+   "signs": [
+    "A row of footprints down to the water, and one fewer coming back.",
+    "Bright scales rubbed off on bark at the height of a rider's face.",
+    "A dead rival, its neck opened by a single stroke behind the crest."
+   ]
+  },
+  {
+   "name": "Mother Rust",
+   "kind": "Waste_Brute32",
+   "biomes": [
+    "wasteland"
+   ],
+   "hp": 2.2,
+   "tier_up": 2,
+   "weakness": "its plates crack when they are struck hard",
+   "offer": "A thing in scrap iron walks the old road and turns cars over to see what is inside.",
+   "signs": [
+    "A car on its roof, its doors torn off and set neatly side by side.",
+    "A bent iron plate in the sand, cracked across like a biscuit.",
+    "Drag marks and flakes of rust, and between them the prints of bare feet as wide as shields."
+   ]
+  },
+  {
+   "name": "The Glowing Man",
+   "kind": "Waste_Bloater32",
+   "biomes": [
+    "wasteland"
+   ],
+   "hp": 2.4,
+   "tier_up": 2,
+   "weakness": "the sacs on its back burst when they are pierced",
+   "offer": "There is a green light on the flats at night. Nobody who went to look has said what it is.",
+   "signs": [
+    "Sand fused into green glass, still faintly warm.",
+    "A dead hound with nothing wrong with it but its colour.",
+    "A burst skin, thin as paper. Whatever pricked it did not live to boast."
+   ]
+  }
+ ]
+}

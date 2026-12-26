@@ -1757,7 +1757,7 @@ Its fifth PR (C++ `RD/RDList30c.cpp`), behind `rd.Houses30` (0: the houses as la
 
 `985 junkcars` (`junkcars32_ue.py`), the models by `blender_numpy/junkcars32.py` (`junkcars32.json`), C++ `RD/RDList32d.cpp`; `rd.JunkCars32`.
 
-- **Four**: a buggy, a pickup with a gunner, an armoured lorry and a war rig. They cross the wasteland on long lines, turn in the circle their wheels allow and steer round what stands in the way.
+- **Four**: a buggy, a pickup with a gunner, a sidecar and a war rig. They cross the wasteland on long lines, turn in the circle their wheels allow and steer round what stands in the way.
 - **They fight**: ram her at speed (she is thrown), drive past and come again; a gunner's vehicle circles her and shoots within its gun's arc.
 - **They are fought as any monster**: sparks for blood, smoke as they are hurt; destroyed they roll on, burn, blow up and leave a solid wreck; some of the crew may climb out.
 - **Measured** (`888 junkcars32 -Light`, `test_h32d.json`): driven 144 to 152 m, each turned no tighter than its own circle allows, its wheels turned with its way, its wheels 1 to 5 cm off the ground, its crew in their seats. Round a wall 40 m off, one of two vehicles touched it once. Against her standing still for 16 s the war rig cost her 109 hit points, the buggy 84, the sidecar 15, the pickup 12. A wreck went off 2.0 s after its end, left three pieces and its hull, and some of the crew of five vehicles climbed out. In 16 x 16 km there are 31 convoys, none with `rd.JunkCars32 0`, and every other group in its place.
@@ -1789,3 +1789,25 @@ Its fifth PR (C++ `RD/RDList30c.cpp`), behind `rd.Houses30` (0: the houses as la
 - **The arcane village**, after Kethrys Spire: a hall, spires, a domed tower, rune stones that turn, houses banded with runes; creatures of light walk it.
 - **As big as the others**: 8 houses or more on the village's own pads, each with its room and household, a palisade and gate of its kind, lamps at night, a symbol of its own on the maps.
 - **Measured** (`888 village32 -Light`, `test_v32g.json`; `888 walkers32 -Light`, `test_v32e.json`): a forge village of 9 houses, a holy one of 12 and an arcane one of 13, each with its own landmarks, wall and gates. Nothing stands more than 1 cm off the ground, no two pieces are nearer than 8 m, and she is stopped 0.8 to 1.6 m from each landmark's side. Three houses of each were entered by their doors, a room and a floor in every one. Lit lamps and windows: 39, 61 and 86 at night. The priest healed her from 42 to 140 hit points for 13 gold. Five clankers and five creatures of light were seen in two minutes, each stopping or passing clear of her. With `rd.Village32 0` a plain village stands there.
+
+## The steppes' and the wasteland's places and things (the list of 2026-12-25, PRs 8, 9 and 17)
+
+`985 things=<icons dir>` (every map of the game), `985 steppes`, `985 waste` (`places32_ue.py`, `SourceArt/list32/places32.json`), `985 regions` (`regions32.json`, `music32.json`); the kits by `blender_numpy/steppesart32.py` and `wasteart32.py`; C++ `RD/RDList32g.cpp`; `rd.Waste32`, `rd.HeatHaze32`. They are the wilds' scenery (the list of 2026-11-14's keys).
+
+- **The steppes**: giants' nests (an egg taken brings its keepers), hunters' nests, tar pits that hold her and then hurt, boneyards, fern hollows, petrified trees, trackways pressed into the mud, a bone hunters' camp under a roof of ribs, a fallen giant.
+- **The wasteland**: abandoned cars and a bus to search, broken road, a dead power line, junk heaps, a petrol station, two ruined houses, a bunker, a crashed cargo plane, billboards, cracked flats, a raiders' fort (its guards are raiders) and a scavengers' camp that trades.
+- **Tumbleweeds** roll down the wind near her, more in a dust storm; the far view shimmers in the hot hours under a clear sky.
+- **Twenty new things**: hides, horns, claws, teeth, eggs and fern hearts with two meals; scrap, batteries, engine parts, tins and water; the five rusty weapons.
+- **Their own** music by day and night, six travellers and four beasts for the boards whose lair lies there.
+- **Measured** (`888 steppes32,waste32 -Light`, `test_s32d.json`; `888 regions32 -Light`, `test_s32c.json`; `888 look32 -Light`, `test_l32b.json`): in 260 x 260 km the nine kinds of the steppes' places lie 29 to 62 times each and the fourteen of the wasteland's 16 to 61 times. Tar slowed her from a walk of 3.5 m a second to 1.6 at its edge and held her fast in its middle, and took 9 % of her hit points. An egg taken brought two keepers. The tumbleweeds rolled 133 m on the ground; the haze was full at noon and none at midnight. The camp's store had 28 lines, five raiders held the fort, and all five rusty weapons lay on the map. Both lands played their own music by day and by night and the savannahs theirs.
+- **Not seen in play**: the four beasts of the two lands on a board. No city's contracts reach a lair there in the tested world.
+
+## The dinosaurs, their herds and hunters (the list of 2026-12-25, PRs 4, 5 and 7)
+
+`985 dinofoes` (`creatures32_ue.py`, `SourceArt/list32/dinos_game.json`), the models by `blender_numpy/dino32.py` (`dinos32.json`), C++ `RD/RDList32c.cpp`, `RDList32g.cpp`; `rd.Herds32`, `rd.HerdBodies32` (24), `rd.Flyers32`.
+
+- **Thirteen animals** at their real sizes, each in two coats: Brachiosaurus (21 m), Triceratops, Stegosaurus, Ankylosaurus, Parasaurolophus, Gallimimus; Tyrannosaurus (12.1 m), Allosaurus, Spinosaurus, Dilophosaurus, Velociraptor (the real one, 2 m long), Compsognathus; the Pteranodon (6 m across), which circles over the high ground by day and fights nobody.
+- **Herds** walk a round together, graze, and go down to water when some lies near. Peaceful until one is struck: the horned and armoured defend, the others run.
+- **Hunters** alone or in packs, their rounds past the herds; they take the weak. The great ones' steps shake her view.
+- **Kept dead** when she kills them; what they carry (thick hide, meat, horn, claw, tooth) goes to the forge and the oven.
+- **Measured** (`888 dinos32 -Light`, `test_d32e.json`; `888 herds32 -Light`, `test_h32e.json`): twelve kinds stand at their Blender sizes on the ground, each walks at her, strikes her, dies and lies down. In 28 x 28 km there are 564 groups of all twelve kinds of group; the six of them that drink stood within 5 m of water. A herd of duckbills let her stand at 12 m for 6 s without a blow; struck, all four turned or ran, at up to 5.9 m a second. Five raptors laid by another herd took 66 hit points from it in 25 s with her 60 m off. Three pteranodons flew 18 to 64 m over the ground by day, none at midnight. A herd of Brachiosaurs near her cost 1 to 3 ms a frame in the editor.

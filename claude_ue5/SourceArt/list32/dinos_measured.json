@@ -1,0 +1,279 @@
+{
+ "_doc": "985's measures of the kinds of dinos_game.json, as the game has them",
+ "kinds": [
+  {
+   "name": "Dino_Brachiosaurus32",
+   "height_cm": 1169.5,
+   "walk_cm_s": 135.9,
+   "run_cm_s": 0.0,
+   "hits_s": [
+    1.467,
+    1.067
+   ],
+   "bones_shared": 1.0
+  },
+  {
+   "name": "Dino_Brachiosaurus32_B",
+   "height_cm": 1169.5,
+   "walk_cm_s": 135.9,
+   "run_cm_s": 0.0,
+   "hits_s": [
+    1.467,
+    1.067
+   ],
+   "bones_shared": 1.0
+  },
+  {
+   "name": "Dino_Triceratops32",
+   "height_cm": 313.5,
+   "walk_cm_s": 151.3,
+   "run_cm_s": 420.7,
+   "hits_s": [
+    0.6,
+    0.533
+   ],
+   "bones_shared": 1.0
+  },
+  {
+   "name": "Dino_Triceratops32_B",
+   "height_cm": 313.5,
+   "walk_cm_s": 151.3,
+   "run_cm_s": 420.7,
+   "hits_s": [
+    0.6,
+    0.533
+   ],
+   "bones_shared": 1.0
+  },
+  {
+   "name": "Dino_Stegosaurus32",
+   "height_cm": 301.3,
+   "walk_cm_s": 124.1,
+   "run_cm_s": 290.4,
+   "hits_s": [
+    0.7,
+    0.733
+   ],
+   "bones_shared": 1.0
+  },
+  {
+   "name": "Dino_Stegosaurus32_B",
+   "height_cm": 301.3,
+   "walk_cm_s": 124.1,
+   "run_cm_s": 290.4,
+   "hits_s": [
+    0.7,
+    0.733
+   ],
+   "bones_shared": 1.0
+  },
+  {
+   "name": "Dino_Ankylosaurus32",
+   "height_cm": 151.3,
+   "walk_cm_s": 118.1,
+   "run_cm_s": 280.0,
+   "hits_s": [
+    0.667,
+    0.767
+   ],
+   "bones_shared": 1.0
+  },
+  {
+   "name": "Dino_Ankylosaurus32_B",
+   "height_cm": 151.3,
+   "walk_cm_s": 118.1,
+   "run_cm_s": 280.0,
+   "hits_s": [
+    0.667,
+    0.767
+   ],
+   "bones_shared": 1.0
+  },
+  {
+   "name": "Dino_Parasaurolophus32",
+   "height_cm": 398.3,
+   "walk_cm_s": 180.7,
+   "run_cm_s": 592.0,
+   "hits_s": [
+    0.7,
+    0.867
+   ],
+   "bones_shared": 1.0
+  },
+  {
+   "name": "Dino_Parasaurolophus32_B",
+   "height_cm": 398.3,
+   "walk_cm_s": 180.7,
+   "run_cm_s": 592.0,
+   "hits_s": [
+    0.7,
+    0.867
+   ],
+   "bones_shared": 1.0
+  },
+  {
+   "name": "Dino_Gallimimus32",
+   "height_cm": 195.8,
+   "walk_cm_s": 165.8,
+   "run_cm_s": 645.6,
+   "hits_s": [
+    0.333,
+    0.467
+   ],
+   "bones_shared": 1.0
+  },
+  {
+   "name": "Dino_Gallimimus32_B",
+   "height_cm": 195.8,
+   "walk_cm_s": 165.8,
+   "run_cm_s": 645.6,
+   "hits_s": [
+    0.333,
+    0.467
+   ],
+   "bones_shared": 1.0
+  },
+  {
+   "name": "Dino_Tyrannosaurus32",
+   "height_cm": 455.5,
+   "walk_cm_s": 252.3,
+   "run_cm_s": 692.7,
+   "hits_s": [
+    0.5,
+    0.7,
+    0.733
+   ],
+   "bones_shared": 1.0
+  },
+  {
+   "name": "Dino_Tyrannosaurus32_B",
+   "height_cm": 455.5,
+   "walk_cm_s": 252.3,
+   "run_cm_s": 692.7,
+   "hits_s": [
+    0.5,
+    0.7,
+    0.733
+   ],
+   "bones_shared": 1.0
+  },
+  {
+   "name": "Dino_Allosaurus32",
+   "height_cm": 333.2,
+   "walk_cm_s": 219.1,
+   "run_cm_s": 651.3,
+   "hits_s": [
+    0.433,
+    0.667,
+    0.433
+   ],
+   "bones_shared": 1.0
+  },
+  {
+   "name": "Dino_Allosaurus32_B",
+   "height_cm": 333.2,
+   "walk_cm_s": 219.1,
+   "run_cm_s": 651.3,
+   "hits_s": [
+    0.433,
+    0.667,
+    0.433
+   ],
+   "bones_shared": 1.0
+  },
+  {
+   "name": "Dino_Spinosaurus32",
+   "height_cm": 502.0,
+   "walk_cm_s": 224.7,
+   "run_cm_s": 588.4,
+   "hits_s": [
+    0.5,
+    0.5,
+    0.767
+   ],
+   "bones_shared": 1.0
+  },
+  {
+   "name": "Dino_Spinosaurus32_B",
+   "height_cm": 502.0,
+   "walk_cm_s": 224.7,
+   "run_cm_s": 588.4,
+   "hits_s": [
+    0.5,
+    0.5,
+    0.767
+   ],
+   "bones_shared": 1.0
+  },
+  {
+   "name": "Dino_Dilophosaurus32",
+   "height_cm": 246.9,
+   "walk_cm_s": 189.3,
+   "run_cm_s": 598.2,
+   "hits_s": [
+    0.367,
+    0.4,
+    0.633
+   ],
+   "bones_shared": 1.0
+  },
+  {
+   "name": "Dino_Dilophosaurus32_B",
+   "height_cm": 246.9,
+   "walk_cm_s": 189.3,
+   "run_cm_s": 598.2,
+   "hits_s": [
+    0.367,
+    0.4,
+    0.633
+   ],
+   "bones_shared": 1.0
+  },
+  {
+   "name": "Dino_Velociraptor32",
+   "height_cm": 78.3,
+   "walk_cm_s": 115.2,
+   "run_cm_s": 422.2,
+   "hits_s": [
+    0.333,
+    0.433,
+    0.367
+   ],
+   "bones_shared": 1.0
+  },
+  {
+   "name": "Dino_Velociraptor32_B",
+   "height_cm": 78.3,
+   "walk_cm_s": 115.2,
+   "run_cm_s": 422.2,
+   "hits_s": [
+    0.333,
+    0.433,
+    0.367
+   ],
+   "bones_shared": 1.0
+  },
+  {
+   "name": "Dino_Compsognathus32",
+   "height_cm": 36.4,
+   "walk_cm_s": 79.4,
+   "run_cm_s": 313.1,
+   "hits_s": [
+    0.3,
+    0.4
+   ],
+   "bones_shared": 1.0
+  },
+  {
+   "name": "Dino_Compsognathus32_B",
+   "height_cm": 36.4,
+   "walk_cm_s": 79.4,
+   "run_cm_s": 313.1,
+   "hits_s": [
+    0.3,
+    0.4
+   ],
+   "bones_shared": 1.0
+  }
+ ]
+}

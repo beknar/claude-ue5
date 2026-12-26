@@ -5,7 +5,8 @@
 //   rd.GoToBiome glacial       the nearest glacial land
 //   rd.GoToBiome temperate a   "temperate autumn forests" (the words joined, spaces and case left out)
 // The search: rings round her every 2 km out to the continent's far corner, a point every 2 km round each; a ring's hits are
-// walked back toward her in 100 m steps to the biome's edge, then 150 m into it, and tried nearest first (a dry point she can
+// walked back toward her in 100 m steps to the biome's edge, then 150 m into it (and on, up to 1.2 km, to where the land is its own by
+// RDGBOwn: at its edge the neighbour's trees and ground still show: the steppes read as the pine forest beside them), and tried nearest first (a dry point she can
 // stand on within 200 m, of the biome where she would stand, 1.5 km clear of every town) until one is taken.
 #include "RD/RDDungeonGenerator.h"
 #include "RD/RDWild.h"
@@ -29,6 +30,8 @@ namespace
 
 	constexpr double RDGBRingM = 2000.0;          // (the rings' spacing and the points' spacing round each)
 	constexpr double RDGBInsideM = 150.0;         // (how far into the biome past its edge toward her)
+	constexpr double RDGBFurtherM = 1200.0;       // (and no farther than this for the land to be its own)
+	constexpr float RDGBOwn = 0.93f;              // (its own: the biome's weight there)
 	constexpr double RDGBTownClearM = 1500.0;     // (clear of every town's ground and its walls)
 	constexpr int32 RDGBMaxTries = 64;
 }
@@ -114,7 +117,12 @@ FString ARDDungeonGenerator::ConsoleGoToBiome(const FString& Name)
 				// (back toward her to the biome's edge, then a little into it)
 				double D = R;
 				while (D > 100.0 && IsB(From + U * (D - 100.0))) D -= 100.0;
-				const double In = FMath::Min(D + RDGBInsideM, R);
+				double In = FMath::Min(D + RDGBInsideM, R);
+				for (double Q = In; Q <= D + RDGBFurtherM; Q += 100.0)
+				{
+					const FVector2D Pq = From + U * Q; if (!IsB(Pq)) break;
+					FRDWSample Sq; Wild->Sample(Pq.X, Pq.Y, Sq, false); In = Q; if (Sq.W1 >= RDGBOwn) break;
+				}
 				Cands.Add({ From + U * In, In });
 				if (In < R) Cands.Add({ P, R });          // (the ring's own point, should the edge be wet or steep)
 			}

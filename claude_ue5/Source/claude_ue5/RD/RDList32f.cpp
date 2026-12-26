@@ -16,7 +16,7 @@
 
 namespace
 {
-	TAutoConsoleVariable<int32> CVarRDGuns32(TEXT("rd.Guns32"), 1, TEXT("The survivors' guns: shots from the barrel's end, reloads and cover (1), or as every other kind's shot (0)"));
+	TAutoConsoleVariable<int32> CVarRDGuns32(TEXT("rd.Guns32"), 1, TEXT("The survivors' guns: shots from the barrel's end, reloads and cover (1), or as every other kind's shot (0): asked as one is laid"));
 	enum : int32 { RDL32fOpen = 0, RDL32fTo = 1, RDL32fBehind = 2, RDL32fPeek = 3 };
 	/** what stands still in the world between two points (pawns and moving things aside) */
 	bool RDL32fBlocked(const UWorld* W, const FVector& A, const FVector& B, const AActor* Self, const AActor* Other)
@@ -62,38 +62,50 @@ void ARDMonster::FireGun32(ARDDungeonGenerator* G, const FVector& From, const FV
 	if (Gun32.Magazine > 0 && --GunLeft32 <= 0) { ReloadLeft32 = FMath::Max(Gun32.Reload, 0.1f); CoverWait32 = 0.f; }
 }
 
-bool ARDMonster::FindCover32(const FVector& Foe, FVector& Behind, FVector& Peek) const
+bool ARDMonster::FindCover32(const FVector& Foe, FVector& Behind, FVector& Peek, bool& bRound) const
 {
+	// (behind the things that stand round it: 20 points at fixed distances missed a wall 5 m off: 888 survivors32, f32e)
 	const UWorld* W = GetWorld();
-	const FVector L = GetActorLocation(), Eye = Foe + FVector(0, 0, 40.f);
-	const float Hh = GetCapsuleComponent()->GetScaledCapsuleHalfHeight();
-	float Best = 1e9f;
-	for (int32 Ring = 0; Ring < 2; ++Ring)
-		for (int32 I = 0; I < 10; ++I)
+	const FVector L = GetActorLocation(), Eye = Foe + FVector(0, 0, 40.f), Off = ((L - Foe) * FVector(1, 1, 0)).GetSafeNormal();
+	const float Hh = GetCapsuleComponent()->GetScaledCapsuleHalfHeight(), Rr = GetCapsuleComponent()->GetScaledCapsuleRadius() + 5.f;
+	FCollisionQueryParams Q(SCENE_QUERY_STAT(RDCoverGround32), false, this); Q.AddIgnoredActor(CurrentFoe.Get());
+	FCollisionObjectQueryParams O; O.AddObjectTypesToQuery(ECC_WorldStatic); O.AddObjectTypesToQuery(ECC_WorldDynamic);
+	// (a band struck in a ruin all look at once: none asks more than 500 questions, each beginning another way)
+	int32 Asked = 0;
+	auto Stand = [&](FVector& C) -> bool
+	{
+		// (the ground there, no more than a step a metre up or down; nothing in its body's way there)
+		Asked += 3;
+		FHitResult H; if (!W->LineTraceSingleByObjectType(H, C + FVector(0, 0, 60.f), C - FVector(0, 0, 500.f), FCollisionObjectQueryParams(ECC_WorldStatic), Q) || H.bStartPenetrating) return false;
+		C.Z = H.ImpactPoint.Z + Hh; return FMath::Abs(C.Z - L.Z) < FVector::Dist2D(C, L) * 0.5f + 30.f && H.ImpactNormal.Z > 0.75f && !W->OverlapAnyTestByObjectType(C + FVector(0, 0, 15.f), FQuat::Identity, O, FCollisionShape::MakeSphere(Rr), Q);
+	};
+	float Best = 1e9f; const int32 I0 = (int32)(GetUniqueID() % 24u);
+	for (int32 I = 0; I < 24 && Asked < 500; ++I)
+	{
+		const float A = 2.f * PI * ((I + I0) % 24) / 24.f; ++Asked; const FVector To0 = L - FVector(0, 0, Hh * 0.3f); FHitResult Th;
+		if (!W->LineTraceSingleByObjectType(Th, To0, To0 + FVector(FMath::Cos(A), FMath::Sin(A), 0.f) * 1200.f, O, Q) || Th.bStartPenetrating || Th.ImpactNormal.Z > 0.6f) continue;
+		for (const float Dq : { 90.f, 180.f, 290.f, 420.f })
 		{
-			const float A = 2.f * PI * (I + 0.5f * Ring) / 10.f, R = Ring == 0 ? 450.f : 900.f;
-			FVector C = L + FVector(FMath::Cos(A) * R, FMath::Sin(A) * R, 0.f);
-			const float ToFoe = FVector::Dist2D(C, Foe);
-			if (ToFoe < Gun32.Keep * 0.6f || ToFoe > RangedRange) continue;
-			// (the ground there, no more than a step a metre up or down; nothing in the way there at its waist)
-			FHitResult H; FCollisionQueryParams Q(SCENE_QUERY_STAT(RDCoverGround32), false, this);
-			if (!W->LineTraceSingleByObjectType(H, C + FVector(0, 0, 300.f), C - FVector(0, 0, 500.f), FCollisionObjectQueryParams(ECC_WorldStatic), Q)) continue;
-			C.Z = H.ImpactPoint.Z + Hh;
-			if (FMath::Abs(C.Z - L.Z) > R * 0.5f || H.ImpactNormal.Z < 0.75f) continue;
+			FVector Cc = Th.ImpactPoint + Off * Dq; Cc.Z = L.Z; const float ToFoe = FVector::Dist2D(Cc, Foe);
+			if (ToFoe < Gun32.Keep * 0.5f || ToFoe > RangedRange || FVector::Dist2D(Cc, L) >= Best || !Stand(Cc)) continue;
 			// (hidden at its chest, by a thing close before it: a hill far off is no cover)
-			const FVector Chest = C + FVector(0, 0, Hh * 0.35f), To = (Eye - Chest).GetSafeNormal();
-			if (!RDL32fBlocked(W, Chest, Chest + To * 320.f, this, nullptr) || RDL32fBlocked(W, L, C, this, nullptr)) continue;
-			// (and a step to a side from which it sees its foe)
-			const FVector Side = FVector::CrossProduct(FVector::UpVector, To).GetSafeNormal2D();
-			for (const float S : { 170.f, -170.f, 280.f, -280.f })
+			const FVector Chest = Cc + FVector(0, 0, Hh * 0.35f), To = (Eye - Chest).GetSafeNormal();
+			if (!RDL32fBlocked(W, Chest, Chest + To * 320.f, this, nullptr)) continue;
+			const bool bStraight = !RDL32fBlocked(W, L, Cc, this, nullptr);
+			// (and a step to a side from which it sees its foe; the thing between them, it goes round by that side)
+			const FVector Side = FVector::CrossProduct(FVector::UpVector, To).GetSafeNormal2D(); bool bGot = false;
+			for (const float S : { 170.f, -170.f, 280.f, -280.f, 400.f, -400.f })
 			{
-				const FVector Pk = C + Side * S, Pc = Pk + FVector(0, 0, Hh * 0.35f);
-				if (RDL32fBlocked(W, Chest, Pc, this, nullptr) || RDL32fBlocked(W, Pc, Eye, this, CurrentFoe.Get())) continue;
-				const float Cost = R + FMath::Abs(S);
-				if (Cost < Best) { Best = Cost; Behind = C; Peek = Pk; }
+				FVector Pk = Cc + Side * S; Pk.Z = L.Z; if (!Stand(Pk)) continue;
+				const FVector Pc = Pk + FVector(0, 0, Hh * 0.35f);
+				if (RDL32fBlocked(W, Chest, Pc, this, nullptr) || RDL32fBlocked(W, Pc, Eye, this, CurrentFoe.Get()) || (!bStraight && RDL32fBlocked(W, L, Pk, this, nullptr))) continue;
+				const float Cost = (bStraight ? FVector::Dist2D(L, Cc) : FVector::Dist2D(L, Pk) + FMath::Abs(S)) + FMath::Abs(S) * 0.5f; bGot = true;
+				if (Cost < Best) { Best = Cost; Behind = Cc; Peek = Pk; bRound = !bStraight; }
 				break;
 			}
+			if (bGot) break;
 		}
+	}
 	return Best < 1e8f;
 }
 
@@ -141,17 +153,18 @@ bool ARDMonster::TickGunner32(AActor* P, const FVector& D, float Dist, float Dz,
 	if (CoverState32 == RDL32fOpen && Gun32.bCover && CoverWait32 <= 0.f && (ReloadLeft32 > 0.8f || bStruck))
 	{
 		CoverWait32 = 4.f;
-		if (FindCover32(P->GetActorLocation(), CoverAt32, PeekAt32)) { CoverState32 = RDL32fTo; CoverGo32 = 6.f; }
+		if (FindCover32(P->GetActorLocation(), CoverAt32, PeekAt32, bCoverRound32)) { CoverState32 = RDL32fTo; CoverGo32 = 6.f; }
 	}
 	if (CoverState32 != RDL32fOpen)
 	{
 		CoverGo32 -= Dt;
-		const bool bAt = FVector::Dist2D(L, CoverState32 == RDL32fPeek ? PeekAt32 : CoverAt32) < 60.f;
+		const bool bAt = FVector::Dist2D(L, CoverState32 == RDL32fPeek || (CoverState32 == RDL32fTo && bCoverRound32) ? PeekAt32 : CoverAt32) < 60.f;
 		if (CoverGo32 <= 0.f || StuckTime > 0.8f) { CoverState32 = RDL32fOpen; StuckTime = 0.f; }
 		else if (CoverState32 == RDL32fTo)
 		{
 			CombatBranch = TEXT("to_cover32");
-			if (!bAt) { Go(CoverAt32, Fast); return true; }
+			if (!bAt) { Go(bCoverRound32 ? PeekAt32 : CoverAt32, Fast); return true; }
+			if (bCoverRound32) { bCoverRound32 = false; Go(CoverAt32, Fast); return true; }
 			CoverState32 = RDL32fBehind; CoverGo32 = 8.f;
 		}
 		if (CoverState32 == RDL32fBehind)

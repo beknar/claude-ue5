@@ -23,6 +23,9 @@
   "cold steppes|6|/Game/SilentZonePack/Assets/SM/SM_DryGrassLarge_v1": [
    "/Game/RandomDungeon/Wild/Wind28/MI_DryGrass_v1_W28g_dd8d.MI_DryGrass_v1_W28g_dd8d"
   ],
+  "dinosaur steppes|13|/Game/RandomDungeon/List32/Plants/SM_P32_FernMid": [],
+  "dinosaur steppes|14|/Game/RandomDungeon/List32/Plants/SM_P32_FernLow": [],
+  "dinosaur steppes|15|/Game/RandomDungeon/List32/Plants/SM_P32_ClubMoss": [],
   "farms|29|/Game/Hive_Sherwood/Meshes/SM_Grass_2": [],
   "farms|36|/Game/Wildlands/MESH/SM_Weed_1": [],
   "farms|37|/Game/Wildlands/MESH/SM_Weed_2": [],
@@ -44,6 +47,8 @@
   "geothermal caldera|2|/Game/Hive_Sherwood/Meshes/SM_Grass_3": [
    "/Game/RandomDungeon/Wild/Wind28/MI_Clasters_Grass_varient_W28g_c744.MI_Clasters_Grass_varient_W28g_c744"
   ],
+  "geothermal caldera|5|/Game/PureNature_Volcano/Models/Plants/SM_Grass3": [],
+  "geothermal caldera|6|/Game/PureNature_Volcano/Models/Plants/SM_Deathbells_2": [],
   "grasslands|0|/Game/Hive_Sherwood/Meshes/SM_Grass_2": [],
   "grasslands|10|/Game/PureNature_Meadows/Models/Plants/Meshes/SM_GrassMeadows2": [],
   "grasslands|11|/Game/PureNature_Meadows/Models/Plants/Meshes/SM_CommonYellow": [],
@@ -189,7 +194,12 @@
   "tundras|1|/Game/SnowTown/Meshes/SM_DeadWeed01": [],
   "volcanic tundra|1|/Game/VolcanoLand/Meshes/Pebbles/SM_Pebble03": [],
   "volcanic tundra|2|/Game/SnowTown/Meshes/SM_DeadWeed02": [],
+  "volcanic tundra|8|/Game/PureNature_Volcano/Models/Plants/SM_Grass1": [],
+  "volcanoes|10|/Game/PureNature_Volcano/Models/Plants/SM_Grass2": [],
+  "volcanoes|11|/Game/PureNature_Volcano/Models/Plants/SM_Deathbells_1": [],
   "volcanoes|4|/Game/VolcanoLand/Meshes/Pebbles/SM_Pebble01": [],
+  "wasteland|0|/Game/SilentZonePack/Assets/SM/SM_DryGrassSmall_v1": [],
+  "wasteland|1|/Game/SnowTown/Meshes/SM_DeadWeed01": [],
   "wetlands|0|/Game/BefourStudios/RiversideEuropeanVillage/Meshes/Foliage/SM_ReedB": [],
   "wetlands|1|/Game/BoneTemple/Meshes/SM_GrassSky06_Cattail02": [],
   "wetlands|2|/Game/Wildlands/MESH/SM_Water_Lielies_2": [],

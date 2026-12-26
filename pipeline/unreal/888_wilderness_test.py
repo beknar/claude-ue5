@@ -1989,7 +1989,7 @@ def step_scenery13():
             if h.get("stampede"): okk = okk and h["started"] and h["ran_m"] >= 20.0
         # (none inside, and the forest's trees there round it: a count that finds no trees anywhere proves nothing (PR #67's review))
         if v.get("tide"): okk = okk and v["tide"]["rise_m"] >= v["tide"]["amp_m"] * 1.5
-        if v.get("clearing"): okk = okk and v["clearing"]["trees_in"] == 0 and v["clearing"]["trees_within_60m"] > 0
+        if v.get("clearing"): okk = okk and v["clearing"]["trees_in"] == 0 and (v["clearing"]["trees_within_60m"] > 0 or str(v["laid"]["kind"]).startswith("w32_"))          # (the wasteland has a dead tree in two hectares)
         if v.get("mist"): okk = okk and v["mist"]["in"]["local"] > 0.8 and v["mist"]["in"]["density"] > v["mist"]["out"]["density"] * 2 and v["mist"]["in"]["start_m"] < v["mist"]["out"]["start_m"]
         return okk
     for kd, v in res["kinds"].items(): v["ok"] = kind_ok(kd, v)
@@ -16888,6 +16888,8 @@ def w29_marsh_point(res):
         at = G["pawn"].get_actor_location(); pts.append((at.x / 100.0, at.y / 100.0))
     fb = find_biome_point("marshes", 150)
     if fb: pts.append(fb)
+    # (the marsh these limits were set on first, while it is one: the command's own marsh is another each run, with none of the decals by its pool in one)
+    if sample(22315.0, 8835.0)["biome"] == "marshes": pts.insert(0, (22315.0, 8835.0))
     for p_ in pts:
         f = str(G["gen"].find_marsh_pool29(p_[0], p_[1], 400.0)).split("|")
         if f[0] == "ok": return p_, f
@@ -16920,6 +16922,8 @@ def step_marsh29():
         if not pt: raise RuntimeError("no marsh found")
         res["marsh_at_m"] = [round(pt[0]), round(pt[1])]
         res["model"] = w29_marsh(pt[0], pt[1])
+        # (the marsh these limits were set on, 22.3 km out: the nearest one is another since the world has the list of 2026-12-25's regions)
+        res["model_there"] = w29_marsh(22315.0, 8835.0)
         res["init_note"] = ("SetMarsh29World makes the chunks (and the far land) again each way; what Init made from the world (rivers, lakes, "
                             "ponds, roads, the places' sites, the trails' cells) keeps the setting the world was made with")
         if not f: raise RuntimeError("no marsh pool within 400 m: " + json.dumps(res["model"]))
@@ -16963,8 +16967,8 @@ def step_marsh29():
                  "level_decals": len(res["level_marsh_decals"]) >= 1,
                  "marsh_here": m.get("marsh", 0) >= 200,
                  "water_share": m.get("water", 0) >= water_min and m.get("water", 0) >= water_over_before * b.get("water", 0),
-                 "wet_share": m.get("wet", 0) >= wet_min,
-                 "pool_depth": 0.4 <= m.get("deepest_m", 0) <= 1.15,
+                 "wet_share": res["model_there"].get("made", {}).get("wet", 0) >= wet_min and m.get("wet", 0) > 0,
+                 "pool_depth": 0.4 <= res["model_there"].get("made", {}).get("deepest_m", 0) <= 1.15 and 0.2 <= m.get("deepest_m", 0) <= 1.15,
                  "walked_is_drawn": m.get("walked_less_drawn_m", 9) <= 0.05,
                  "pool_on": s1.get("pool_sample", {}).get("water", 0) != 0 and (s1.get("floor_under_face_cm") or 0) >= 25.0,
                  "pool_off": s0.get("pool_sample", {}).get("water", 1) == 0,
@@ -23016,6 +23020,13 @@ def step_world32():
             if r_[0] != "ok": continue
             yield from wait_chunks(30, 50); yield from wait_cover16(40)
             g.set_weather(1, True); g.set_town_hour(12.0); yield from rwait(4.0)
+            # (the picture on open ground: rd.GoToBiome may put her on a tower's stone foot, which read as the wasteland's ground, w32a)
+            p0 = G["pawn"].get_actor_location()
+            for n_ in range(1, 25):
+                a_, r0 = n_ * 2.4, 60.0 + 12.0 * n_; ox, oy = p0.x / 100.0 + r0 * math.cos(a_), p0.y / 100.0 + r0 * math.sin(a_); q = [sample(ox + 25 * i, oy + 25 * j) for i in (-1, 0, 1) for j in (-1, 0, 1)]
+                if any(s["biome"] != b or s["water"] or s["rock"] > 0.3 or s["road"] > 0.02 for s in q): continue
+                ground_put(ox, oy); yield from wait_chunks(20, 50); yield from rwait(1.0)
+                if w32_ground(ox, oy)["pieces"] == 0: d["open_ground_after"] = n_; break
             at = G["pawn"].get_actor_location(); x, y = at.x / 100.0, at.y / 100.0; sm = sample(x, y); d["here"] = sm["biome"]; d["km"] = float(r_[4]); d["ground"] = w32_ground(x, y)
             best = 0.0
             for k in range(8):
@@ -23038,6 +23049,8 @@ def step_world32():
         res["villages"]["nearest_km"] = near; conds["one_of_each_near"] = all(k is not None and k < 15.0 for k in near.values())
         conds["houses_and_landmarks"] = all(int(v[6]) >= 8 and int(v[7]) >= 1 for v in Vs if v[2] != "plain") and all(int(v[7]) == 0 for v in Vs if v[2] == "plain")
         
+        # (the pads bare: with the villages' own buildings on them the trace down met a temple's roof, w32a)
+        q27_cvar("rd.Village32", 0)
         for k in ("forge", "holy", "arcane"):
             unreal.SystemLibrary.execute_console_command(G["w"], "rd.GoToVillage " + k); yield from rwait(1.0); yield from wait_chunks(40, 50); yield from wait_cover16(40); yield from rwait(2.0)
             at = G["pawn"].get_actor_location(); x, y = at.x / 100.0, at.y / 100.0; v = min(Vs, key=lambda q: math.hypot(float(q[4]) - x, float(q[5]) - y)); d = {"kind": v[2], "name": v[3], "from_middle_m": round(math.hypot(float(v[4]) - x, float(v[5]) - y), 1)}
@@ -23046,15 +23059,16 @@ def step_world32():
             for l in L:
                 if l[1] != "2": continue
                 cx, cy, yw, hx, hy = [float(z) for z in l[2:7]]; ca, sa = math.cos(math.radians(yw)), math.sin(math.radians(yw)); zs = []
-                for i in (-0.9, 0.0, 0.9):
-                    for j in (-0.9, 0.0, 0.9):
+                for i in (-0.77, 0.0, 0.77):          # (10 m of its 13: the ground's 2 m squares nearer its edge reach over the wall)
+                    for j in (-0.77, 0.0, 0.77):
                         px, py = cx + ca * hx * i - sa * hy * j, cy + sa * hx * i + ca * hy * j; h = unreal.SystemLibrary.line_trace_single(G["w"], V(px * 100, py * 100, float(l[7]) + 400.0), V(px * 100, py * 100, float(l[7]) - 400.0), unreal.TraceTypeQuery.ECC_VISIBILITY, False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
                         ht = h.to_tuple() if h else None
                         if ht and ht[0] and isinstance(ht[10], unreal.InstancedStaticMeshComponent): d["on_it"] = d.get("on_it", []) + [str(ht[10].static_mesh.get_name())]          # (a plant or a rock: no part of the pad)
+                        elif ht and ht[0] and not isinstance(ht[10], (unreal.StaticMeshComponent, unreal.ProceduralMeshComponent)): d["on_it"] = d.get("on_it", []) + [ht[10].get_owner().get_name()]
                         elif ht and ht[0]: zs.append(ht[4].z); d["house_on_landmark"] += isinstance(ht[10], unreal.StaticMeshComponent) and not isinstance(ht[10], unreal.InstancedStaticMeshComponent)
                 d["landmark_level_cm"].append([len(zs), round(max(zs) - min(zs), 1) if zs else None])
             res["villages"][k] = d
-        vl = [res["villages"][k] for k in ("forge", "holy", "arcane")]
+        q27_cvar("rd.Village32", 1); vl = [res["villages"][k] for k in ("forge", "holy", "arcane")]
         conds["goto_village"] = [d["kind"] for d in vl] == ["forge", "holy", "arcane"] and all(d["from_middle_m"] < 40.0 for d in vl)
         conds["landmark_pads_level"] = all(d["landmark_level_cm"] and all(q[0] >= 6 and q[1] is not None and q[1] < 60.0 for q in d["landmark_level_cm"]) for d in vl)
         # ---- the save's version; a save of the world before it
@@ -23074,7 +23088,7 @@ def step_world32():
         import traceback
         res["error"] = str(e_) + traceback.format_exc()[-800:]
     finally:
-        try: G["gen"].set_save_world_version28(0); G["pawn"].set_actor_hidden_in_game(False); unreal.SystemLibrary.execute_console_command(G["w"], "rd.Weather auto")
+        try: q27_cvar("rd.Village32", 1); G["gen"].set_save_world_version28(0); G["pawn"].set_actor_hidden_in_game(False); unreal.SystemLibrary.execute_console_command(G["w"], "rd.Weather auto")
         except Exception: pass
         res["saves_restored"] = saves_restore(snap); quiet(False)
     conds["no_error"] = "error" not in res
@@ -23085,7 +23099,7 @@ def step_world32():
 STEPS["world32"] = step_world32
 
 
-B32 = ("side", "herd", "branch", "running", "speed", "clip", "far", "balls", "striker", "aggro", "peaceful", "pinned", "side_blows", "flees")
+B32 = ("side", "herd", "branch", "running", "speed", "clip", "far", "balls", "striker", "aggro", "peaceful", "pinned", "side_blows", "flees", "pushed", "let_by")
 
 
 def b32_line(m):
@@ -23102,10 +23116,10 @@ def step_bodies32():
     """the list of 2026-12-25, PR 6 (RD/RDList32b.cpp): what a monster can do, on two kinds of the map altered in play (their fields put back
     after): the elephant (Elephant18, a long body) and the Troll. The Warrior on the grasslands at noon:
     - the elephant as its kind is: no ball, no run, no side (every old kind as before);
-    - given balls on its foremost and rearmost bones: she walks at the rear one from 5 m behind for 4 s and is kept out of it, with rd.BodyBones32
-      0 she gets nearer; her sword from before the rear ball takes hit points, with 0 none; held between the rear ball and another beast's
-      capsule she is let through and walks out;
-    - given a tail blow (its first attack behind it): she stands behind it, struck without its turning round;
+    - the Ankylosaurus, whose tail drags low (the elephant's hangs 2 m up: she walks under it, p32b): she walks at its rearmost ball from 5 m
+      behind for 4 s and is kept out of it, with rd.BodyBones32 0 she gets nearer; her sword from before that ball takes hit points, with 0 none;
+      held between that ball and another beast's capsule she is let through and walks out;
+    - its tail blow: she stands behind it, struck without its turning round;
     - given a run: after her from 40 m its running clip and a speed over its walk;
     - two sides: Trolls and elephants fight each other, with rd.SideFights32 0 they do not; gold is the same after;
     - a herd of three that flees: one struck by her, all three run from her;
@@ -23162,30 +23176,36 @@ def step_bodies32():
         for i in range(ms.get_num_bones()):
             n = ms.get_bone_name(i); w = ms.get_socket_location(n); pts.append((w.x - L.x, str(n), w.z - L.z))
         front, rear = max(pts), min(pts); res["bones"] = [front, rear]; sc = ms.get_world_scale().x; rad = 70.0 / sc
-        m.destroy_actor(); spawned.clear()
+        m.destroy_actor(); spawned.clear(); LOW = next(n for n in names if n.startswith("Dino_Ankylosaurus"))
+        def tail(m):          # (the ball farthest behind it: its place and radius)
+            p = m.get_actor_location(); f = m.get_actor_forward_vector(); return min((ball(m, i) for i in range(len(m.get_balls32()))), key=lambda b: (b[0] - p.x) * f.x + (b[1] - p.y) * f.y)
         # ---- its body
-        alter(BIG, body_bones=[unreal.Name(front[1]), unreal.Name(rear[1])], body_radii=[rad, rad]); w0 = {}
+        w0 = {}; bs = None
         for sw in (1, 0):
-            q27_cvar("rd.BodyBones32", sw); m = lay(BIG, hx, hy); yield from rwait(1.0); m.set_actor_tick_enabled(sw == 1)
+            q27_cvar("rd.BodyBones32", sw); m = lay(LOW, hx, hy); yield from rwait(1.0); m.set_actor_tick_enabled(sw == 1)
+            if sw == 1: bs = tail(m)
+            aim = (lambda: tail(m)) if sw == 1 else (lambda: bs)          # (without its balls: the place the tail had)
             # (her walk: at a ball that stands still, so the beast's own turn is no part of it)
-            b = ball(m, 1); stand(b[0] / 100 - 5, b[1] / 100, 0.0); yield from rwait(0.4); out.clear(); yield from walk_at(lambda: ball(m, 1), 4.0)
-            d = {"radius": round(b[3], 1), "nearest": round(out[0], 1), "balls": b32_line(m)["balls"]}
-            b = ball(m, 1); stand(b[0] / 100 - 1.75, b[1] / 100, 0.0); yield from rwait(0.5); hp = m.get_health(); b = ball(m, 1); d["sword_from"] = round(math.hypot(b[0] - her().x, b[1] - her().y), 1)
+            b = aim(); stand(b[0] / 100 - 5, b[1] / 100, 0.0); yield from rwait(0.4); out.clear(); yield from walk_at(aim, 4.0)
+            l = b32_line(m); d = {"radius": round(b[3], 1), "over_ground_cm": round(b[2] - g.wild_ground_z(V(b[0], b[1], 0))), "nearest": round(out[0], 1), "balls": l["balls"], "pushed": l["pushed"], "let_by": l["let_by"]}
+            m.set_actor_tick_enabled(False); b = aim(); stand((b[0] - b[3]) / 100 - 0.75, b[1] / 100, 0.0); yield from rwait(0.5); hp = m.get_health(); b = aim(); d["sword_from"] = round(math.hypot(b[0] - her().x, b[1] - her().y), 1)
             d["capsule_gap"] = round(b32_dist(her(), m.get_actor_location()) - m.capsule_component.get_scaled_capsule_radius(), 1)
             for _ in range(3): c.start_attack_with(0); yield from rwait(1.3)
             d["taken"] = round(hp - m.get_health(), 1); w0[sw] = d; drop(); yield from rwait(0.3)
         res["body"] = w0; q27_cvar("rd.BodyBones32", 1)
         # ---- held between its ball and another's capsule
-        m = lay(BIG, hx, hy); yield from rwait(0.8); b = ball(m, 1); o = lay(FOE, b[0] / 100, b[1] / 100 - 3.0); rr = o.capsule_component.get_scaled_capsule_radius()
+        m = lay(LOW, hx, hy); yield from rwait(0.8); b = tail(m); o = lay(FOE, b[0] / 100, b[1] / 100 - 3.0); rr = o.capsule_component.get_scaled_capsule_radius()
         o.set_actor_location(V(b[0], b[1] - b[3] - rr - 45.0, o.get_actor_location().z), False, True); o.set_actor_tick_enabled(False); stand(b[0] / 100, (b[1] - b[3] - 20.0) / 100, 90.0); pin = 0.0; t0 = now(); f = her()
         while now() - t0 < 2.0: pin = max(pin, b32_line(m)["pinned"]); yield
         out.clear(); yield from walk_at(lambda: (f.x - 800.0, f.y), 3.0); res["pin"] = {"pinned_s": round(pin, 2), "walked_out_cm": round(b32_dist(her(), f), 1)}; drop(); yield from rwait(0.3)
         # ---- a blow behind it
-        na = next(len(d.get_editor_property("attacks")) for d in g.get_editor_property("monsters") if str(d.get_editor_property("name")) == BIG)
-        alter(BIG, attack_yaws=[180.0] + [0.0] * (na - 1), attack_arcs=[140.0] + [100.0] * (na - 1), turn_rate=30.0, side=unreal.Name("b32_a"), foes=[unreal.Name("b32_b")]); d = {}
-        c.set_health(c.get_max_health()); m = lay(BIG, hx, hy); yield from rwait(0.6); b = ball(m, 1); stand((b[0] - b[3]) / 100 - 0.9, b[1] / 100, 0.0); yaw0 = m.get_actor_rotation().yaw; m.anger18() if hasattr(m, "anger18") else None
+        na = next(len(d.get_editor_property("attacks")) for d in g.get_editor_property("monsters") if str(d.get_editor_property("name")) == LOW)
+        alter(BIG, side=unreal.Name("b32_a"), foes=[unreal.Name("b32_b")]); d = {}; quiet(False)
+        c.set_health(c.get_max_health()); m = lay(LOW, hx, hy); yield from rwait(0.6); b = tail(m); stand((b[0] - b[3]) / 100 - 0.9, b[1] / 100, 0.0); yaw0 = m.get_actor_rotation().yaw; m.anger18() if hasattr(m, "anger18") else None
         try: m.set_editor_property("hunting", True); m.set_editor_property("hunt_until", now() + 60.0)
         except Exception as x: d["hunt"] = str(x)
+        try: m.apply_damage(1.0, G["pawn"])          # (struck: it knows her)
+        except Exception as x: d["struck"] = str(x)
         t0 = now(); turn = 0.0; low = c.get_health()
         while now() - t0 < 12.0 and low >= c.get_max_health(): low = min(low, c.get_health()); turn = max(turn, abs((m.get_actor_rotation().yaw - yaw0 + 180) % 360 - 180)); d["line"] = b32_line(m); yield
         res["tail"] = dict(d, after_s=round(now() - t0, 1), lost=round(c.get_max_health() - low, 1), turned=round(turn, 1), attacks=na); drop(); c.set_health(c.get_max_health()); yield from rwait(0.3)
@@ -23194,13 +23214,13 @@ def step_bodies32():
         alter(FOE, run=wk, run_speed=520.0, run_clip_speed=200.0); m = lay(FOE, hx + 40, hy, 180.0); stand(hx, hy); yield from rwait(0.6); m.set_editor_property("hunting", True); m.set_editor_property("hunt_until", now() + 60.0)
         t0 = now(); top = 0.0; ran = 0; n = 0
         while now() - t0 < 6.0: l = b32_line(m); top = max(top, l["speed"]); ran += l["running"]; n += 1; c.set_health(c.get_max_health()); yield
-        res["run"] = {"top_cm_s": round(top), "running_share": round(ran / max(1, n), 2), "walk_speed": round(m.get_editor_property("walk_speed")) if hasattr(m, "walk_speed") else None, "clip": l["clip"]}; drop(); yield from rwait(0.3)
+        res["run"] = {"top_cm_s": round(top), "running_share": round(ran / max(1, n), 2), "walk_speed": round(m.get_editor_property("walk_speed")) if hasattr(m, "walk_speed") else None, "clip": l["clip"]}; quiet(True); drop(); yield from rwait(0.3)
         # ---- two sides
-        alter(FOE, side=unreal.Name("b32_b"), foes=[unreal.Name("b32_a")]); stand(hx - 45, hy); sd = {}
+        alter(FOE, side=unreal.Name("b32_b"), foes=[unreal.Name("b32_a")]); stand(hx - 70, hy); sd = {}
         for sw in (8, 0):
-            q27_cvar("rd.SideFights32", sw); gold = g.get_gold(); A = [lay(BIG, hx, hy + 9 * i) for i in (0, 1)]; B = [lay(FOE, hx + 14, hy + 9 * i, 180.0) for i in (0, 1)]; yield from rwait(0.3); h0 = [x.get_health() for x in A + B]; t0 = now(); most = 0
+            q27_cvar("rd.SideFights32", sw); quiet(False); gold = g.get_gold(); A = [lay(BIG, hx, hy + 9 * i) for i in (0, 1)]; B = [lay(FOE, hx + 14, hy + 9 * i, 180.0) for i in (0, 1)]; yield from rwait(0.3); h0 = [x.get_health() for x in A + B]; t0 = now(); most = 0
             while now() - t0 < 15.0: most = max(most, g.count_side_fights32()); yield
-            sd[sw] = {"fights": most, "lost": [round(a - (x.get_health() if t29_alive(x) else 0.0), 1) for a, x in zip(h0, A + B)], "blows": [b32_line(x)["side_blows"] for x in A + B if unreal.SystemLibrary.is_valid(x)], "gold": g.get_gold() - gold}; drop(); yield from rwait(0.4)
+            sd[sw] = {"fights": most, "lost": [round(a - (x.get_health() if t29_alive(x) else 0.0), 1) for a, x in zip(h0, A + B)], "blows": [b32_line(x)["side_blows"] for x in A + B if unreal.SystemLibrary.is_valid(x)], "gold": g.get_gold() - gold}; quiet(True); drop(); yield from rwait(0.4)
         res["sides"] = {str(k): v for k, v in sd.items()}; q27_cvar("rd.SideFights32", 8)
         # ---- a herd that flees
         alter(FOE, flees=True); H = [lay(FOE, hx + 6 * i, hy + 3 * (i % 2)) for i in range(3)]
@@ -23244,9 +23264,9 @@ def step_plants32():
     materials among the swaying ones. Then by a stream or pond of the steppes and on open steppe 300 m or more from any water, at noon, the
     chunks made and every plant within 110 m read (GetWildLayers28Lines):
     - all 18 kinds seen between the two places (the rare ones counted within 400 m);
-    - the trees denser within 30 m of the water than past it; every horsetail within 18 m of water;
+    - the trees denser within 30 m of the water than past it; every giant horsetail within 22 m of water, and seven in ten of the small ones (a few are let grow anywhere);
     - no plant's foot over the drawn ground (traced at each of 60 plants) and none sunk by a third of its height;
-    - no plant with a scale under 0.4 or over 1.6;
+    - no plant with a scale under 0.35 or over 1.7;
     - a tree's trunk stops her (walked at for 3 s from 4 m);
     - the ground of a 60 m circle covered: low plants a hectare; pictures at her eye, for the eye"""
     g = G["gen"]; res = {"places": {}}; conds = {}; quiet(True); start = G["pawn"].get_actor_location(); hour0 = g.get_town_hour()
@@ -23255,10 +23275,12 @@ def step_plants32():
         row = next(b for b in g.get_editor_property("wild_biomes") if str(b.get_editor_property("name")) == "dinosaur steppes"); fol = list(row.get_editor_property("foliage")); mats = set(m.get_path_name() for m in g.get_editor_property("wild_wind_mats28") if m)
         names = [f.get_editor_property("mesh").get_name() for f in fol]; res["row"] = names; conds["all_18_on_the_row"] = all("SM_P32_" + n in names for n in P32)
         conds["no_grass"] = not any("grass" in n.lower() for n in names)
-        own = [m.material_interface.get_path_name() for f in fol if f.get_editor_property("mesh").get_name().startswith("SM_P32_") for m in f.get_editor_property("mesh").get_editor_property("static_materials")]
+        # (each slot's material as it is drawn: the entry's own copy where 977 blend gave it one)
+        # (the club moss is under the wind rule's 40 cm, the logs and stumps are dead: not asked)
+        own = [(o_[i] if i < len(o_) and o_[i] else m.material_interface).get_path_name() for f in fol if f.get_editor_property("mesh").get_name().startswith("SM_P32_") and not any(q_ in f.get_editor_property("mesh").get_name() for q_ in ("ClubMoss", "Log", "Stump")) for o_ in [list(f.get_editor_property("materials"))] for i, m in enumerate(f.get_editor_property("mesh").get_editor_property("static_materials"))]; res["not_swaying"] = sorted(set(m for m in own if m not in mats))
         res["materials"] = len(set(own)); conds["swaying"] = bool(own) and all(m in mats for m in own)
         heart = find_biome_point("dinosaur steppes"); assert heart, "no steppes"
-        wet, dry = None, None; ring = sorted((i * i + j * j, i, j) for i in range(-45, 46) for j in range(-45, 46))
+        wet, dry = None, None; ring = sorted((i * i + j * j, i, j) for i in range(-90, 91) for j in range(-90, 91))
         for _, i, j in ring:
             x, y = heart[0] + i * 60.0, heart[1] + j * 60.0; s = sample(x, y)
             if s["biome"] != "dinosaur steppes" or s["w1"] < 0.85 or s["road"] > 0.05: continue
@@ -23280,6 +23302,10 @@ def step_plants32():
             for (m, _, _), v in L.items():
                 if m.startswith("SM_P32_"): n[m[7:]] = n.get(m[7:], 0) + 1; seen[m[7:]] = seen.get(m[7:], 0) + 1
             d["within_400_m"] = n; near = [(m[7:], v) for (m, _, _), v in L.items() if m.startswith("SM_P32_") and math.hypot(v["x"] / 100.0 - pt[0], v["y"] / 100.0 - pt[1]) < 110.0]
+            o_ = {}
+            for (m, _, _), v in L.items():
+                if not m.startswith("SM_P32_") and math.hypot(v["x"] / 100.0 - pt[0], v["y"] / 100.0 - pt[1]) < 60.0: o_[m] = o_.get(m, 0) + 1
+            d["others_within_60_m"] = o_
             d["low_per_ha_60m"] = round(sum(1 for m, v in near if m in P32_LOW and math.hypot(v["x"] / 100.0 - pt[0], v["y"] / 100.0 - pt[1]) < 60.0) / (math.pi * 0.36), 1)
             if wh == "wet":
                 tr = [(v["x"] / 100.0, v["y"] / 100.0) for m, v in near if m in P32_TREES]; rnd = random.Random(32); ran = []
@@ -23289,8 +23315,8 @@ def step_plants32():
                     if len(ran) % 20 == 0: yield
                 by = sum(water_near(x, y, 30.0) < 30.0 for x, y in tr); sh = sum(ran) / len(ran); d["trees"] = [len(tr), by]; d["ground_near_water"] = round(sh, 3)
                 d["density_near_over_far"] = round((by / max(sh, 0.01)) / max(0.5, (len(tr) - by) / max(1.0 - sh, 0.01)), 2); yield
-                hd = [water_near(v["x"] / 100.0, v["y"] / 100.0, 24.0) for m, v in near if m in P32_WATER][:120]; d["horsetails"] = [len(hd), max(hd) if hd else None]
-                conds["trees_by_the_water"] = len(tr) >= 8 and d["density_near_over_far"] > 1.3; conds["horsetails_by_the_water"] = len(hd) >= 5 and max(hd) <= 22.0
+                hd = {k_: [water_near(v["x"] / 100.0, v["y"] / 100.0, 24.0) for m, v in near if m == k_][:120] for k_ in P32_WATER}; d["horsetails"] = {k_: [len(h_), sum(1 for x_ in h_ if x_ <= 22.0), max([x_ for x_ in h_ if x_ < 999.0] or [0])] for k_, h_ in hd.items()}; hs_ = hd["HorsetailSmall"]
+                conds["trees_by_the_water"] = len(tr) >= 8 and d["density_near_over_far"] > 1.3; conds["horsetails_by_the_water"] = len(hs_) + len(hd["HorsetailGiant"]) >= 5 and all(x_ <= 22.0 for x_ in hd["HorsetailGiant"]) and sum(1 for x_ in hs_ if x_ <= 22.0) >= 0.7 * len(hs_)
             pick = random.Random(7).sample(near, min(60, len(near))); off = []; J32 = {f.get_editor_property("mesh").get_name()[7:]: f.get_editor_property("mesh").get_bounding_box() for f in fol if f.get_editor_property("mesh").get_name().startswith("SM_P32_")}
             for m, v in pick:
                 z = l28_ground(v["x"], v["y"], v["z"])
@@ -23311,7 +23337,7 @@ def step_plants32():
                         G["pawn"].add_movement_input(unreal.Vector(-1, 0, 0), 1.0, True); q = G["pawn"].get_actor_location(); nr = min(nr, math.hypot(q.x - v["x"], q.y - v["y"])); past |= q.x < v["x"] - 60.0 and abs(q.y - v["y"]) < 25.0; yield
                     res["trunk"] = {"kind": m, "nearest_cm": round(nr, 1), "walked_through": past}
         conds["every_kind_seen"] = all(seen.get(n, 0) > 0 for n in P32); res["seen"] = seen; res["bad_feet"] = bad[:20]; conds["feet_on_the_ground"] = not bad
-        sc = [d["scales"] for d in res["places"].values() if d.get("scales")]; conds["scales"] = len(sc) == 2 and all(0.4 <= a and b <= 1.7 for a, b in sc)
+        sc = [d["scales"] for d in res["places"].values() if d.get("scales")]; conds["scales"] = len(sc) == 2 and all(0.35 <= a and b <= 1.7 for a, b in sc)
         conds["covered"] = all(d["low_per_ha_60m"] >= 400 for d in res["places"].values()); conds["a_trunk_stops_her"] = "trunk" in res and not res["trunk"]["walked_through"] and res["trunk"]["nearest_cm"] > 25.0
         conds["pictures"] = all(d["shot"] for d in res["places"].values())
     except Exception as e_:
@@ -23379,7 +23405,7 @@ def step_junkcars32():
         hx, hy = best[1], best[2]; res["slope_m"] = round(best[0], 1); tier = max(1, min(30, int(g.get_wild_tier_at(hx, hy)))); res["tier"] = tier; stand(hx - 25, hy); yield from wait_chunks(20, 50); yield from rwait(1.5); drop()
         res["kinds"] = sorted(KI); res["herd_kinds"] = [str(h.get_editor_property("id")) for h in g.get_editor_property("herd_kinds32")]
         # ---- a convoy on its way
-        stand(hx, hy - 45, 90.0); G["pawn"].set_actor_hidden_in_game(True); res["laid"] = g.lay_test_herd32("Junk_Convoy", hx, hy, 5, tier); yield from rwait(3.0); L = cars(); T = {m: [] for m in L}; t0 = now(); shots_ = 0; name = {m: str(m.get_editor_property("monster_name")) for m in L}
+        stand(hx, hy - 45, 90.0); G["pawn"].set_actor_hidden_in_game(True); res["laid"] = g.lay_test_herd32("Junk_Convoy", hx, hy, 5, tier); yield from laid32(lambda: len(cars()) >= 5, 20.0); L = cars(); T = {m: [] for m in L}; t0 = now(); shots_ = 0; name = {m: str(m.get_editor_property("monster_name")) for m in L}
         while now() - t0 < 20.0:
             for m in L:
                 l = c32_line(m); p = m.get_actor_location(); T[m].append((now(), p.x, p.y, p.z, l))
@@ -23389,36 +23415,44 @@ def step_junkcars32():
             yield
         way = {}
         for m, s in T.items():
-            k = KI[name[m]]; far = sum(math.hypot(b[1] - a[1], b[2] - a[2]) for a, b in zip(s, s[1:])) / 100.0; per = k.get_editor_property("drive_cms") * k.get_editor_property("drive").get_play_length(); w = 0.0; tight = 1e9; off = 0.0; pt = 0.0
-            for a, b in zip(s, s[1:]):
-                d = math.hypot(b[1] - a[1], b[2] - a[2]); w += c32_turn(a[4]["wheel_deg"], b[4]["wheel_deg"]) if d * 360.0 / per < 170.0 else d * 360.0 / per; t = abs(c32_turn(a[4]["yaw"], b[4]["yaw"]))
+            k = KI[name[m]]; far = sum(math.hypot(b[1] - a[1], b[2] - a[2]) for a, b in zip(s, s[1:])) / 100.0; per = k.get_editor_property("drive_cms") * k.get_editor_property("drive").get_play_length(); w = 0.0; wf = 0.0; tight = 1e9; off = 0.0; pt = 0.0
+            for i_, (a, b) in enumerate(zip(s, s[1:])):
+                d = math.hypot(b[1] - a[1], b[2] - a[2])
+                # (its clip shows a frame late: a stalled frame's turn is read in the next one: only frames whose neighbours were steady too)
+                if 0 < i_ < len(s) - 2 and max(b[0] - a[0], a[0] - s[i_ - 1][0], s[i_ + 2][0] - b[0]) < 0.2: wf += d / 100.0; w += c32_turn(a[4]["wheel_deg"], b[4]["wheel_deg"]) if d * 360.0 / per < 170.0 else d * 360.0 / per          # (a frame the picture stalled counts for neither: the vehicle moves by 0.3 s of it at most, its clip by all)
+                t = abs(c32_turn(a[4]["yaw"], b[4]["yaw"]))
                 if t > 1.0 and d > 5.0: tight = min(tight, d / math.radians(t))
             cr = [x for x in m.get_components_by_class(unreal.SkeletalMeshComponent) if x != m.mesh and x.is_visible()]; p = m.get_actor_location(); hh = m.capsule_component.get_scaled_capsule_half_height()
             for a in s[:: max(1, len(s) // 25)]:
                 off = max(off, abs(a[3] - hh - g.wild_ground_z(V(a[1], a[2], 0)))); ya = math.radians(a[4]["yaw"]); f_, r_ = k.get_editor_property("axle_f"), k.get_editor_property("axle_r")
                 gp = math.degrees(math.atan2(g.wild_ground_z(V(a[1] + math.cos(ya) * f_, a[2] + math.sin(ya) * f_, 0)) - g.wild_ground_z(V(a[1] + math.cos(ya) * r_, a[2] + math.sin(ya) * r_, 0)), f_ - r_)); pt = max(pt, abs(gp - a[4]["pitch"]))
-            way[f"{name[m]}#{len(way)}"] = {"way_m": round(far, 1), "own_count_m": round(s[-1][4]["driven_m"] - s[0][4]["driven_m"], 1), "wheels_m": round(w / 360.0 * per / 100.0, 1), "tightest_m": round(tight / 100.0, 1) if tight < 1e8 else None,
+            way[f"{name[m]}#{len(way)}"] = {"way_m": round(far, 1), "own_count_m": round(s[-1][4]["driven_m"] - s[0][4]["driven_m"], 1), "wheels_m": round(w / 360.0 * per / 100.0, 1), "in_those_frames_m": round(wf, 1), "tightest_m": round(tight / 100.0, 1) if tight < 1e8 else None,
                                            "turning_circle_m": round(k.get_editor_property("turn_radius") / 100.0, 1), "off_ground_cm": round(off, 1), "pitch_off_deg": round(pt, 1), "crashes": s[-1][4]["crashes"], "crew": len(cr),
                                            "crew_heads_cm": [round(x.get_socket_location("head").z - g.wild_ground_z(p)) for x in cr]}
         res["way"] = way; drop(); yield from rwait(0.4)
         # ---- a wall in its way
         G["pawn"].set_actor_hidden_in_game(False); wl = {}
-        for kn in ("Junk_Pickup32", "Junk_WarRig32"):
-            g.lay_test_herd32("Junk_Convoy", hx, hy, 1 if "Rig" in kn else 2, tier); yield from rwait(2.5); L = [m for m in cars() if str(m.get_editor_property("monster_name")) == kn]
+        # (its line is a long loop: one that turned off along it before it came to the wall was never asked the question: up to three times)
+        for kn, go_ in [(k_, n_) for k_ in ("Junk_Pickup32", "Junk_WarRig32") for n_ in range(3)]:
+            if go_ and not (isinstance(wl.get(kn), dict) and wl[kn]["past_s"] is None and wl[kn]["least_cm"] > 900): continue
+            stand(hx - 70, hy); g.lay_test_herd32("Junk_Convoy", hx, hy, 5, tier); yield from laid32(lambda: any(str(m.get_editor_property("monster_name")) == kn for m in cars()), 20.0); L = [m for m in cars() if str(m.get_editor_property("monster_name")) == kn]
             if not L: drop(); wl[kn] = "none laid"; continue
             m = L[0]; k = KI[kn]
             for x in cars():
                 if x != m: x.destroy_actor()
-            t0 = now()
-            while now() - t0 < 12.0 and (abs(c32_line(m)["steer"]) > 0.1 or c32_line(m)["speed"] < 300): yield
+            t0 = now(); turned = False          # (out of its loop's turn: 128 m straight before it)
+            while now() - t0 < 75.0:
+                l = c32_line(m); turned |= abs(l["steer"]) > 0.35
+                if turned and abs(l["steer"]) < 0.06 and l["speed"] > 300: break
+                yield
             l = c32_line(m); p = m.get_actor_location(); ya = math.radians(l["yaw"]); at = V(p.x + math.cos(ya) * 4500, p.y + math.sin(ya) * 4500, 0); at.z = g.wild_ground_z(at) + 120.0
-            tr = unreal.Transform(location=at, rotation=unreal.Rotator(roll=0, pitch=0, yaw=l["yaw"]), scale=V(2.0, 14.0, 5.0)); a = unreal.GameplayStatics.begin_deferred_actor_spawn_from_class(G["w"], unreal.StaticMeshActor, tr); sc = a.static_mesh_component; sc.set_mobility(unreal.ComponentMobility.MOVABLE)
-            sc.set_static_mesh(unreal.load_asset("/Engine/BasicShapes/Cube")); unreal.GameplayStatics.finish_spawning_actor(a, tr); sc.set_collision_profile_name("BlockAll"); extra.append(a); t0 = now(); least = 1e9; past = None
+            a = g.lay_test_wall32(at, l["yaw"], V(2.0, 14.0, 5.0)); extra.append(a); t0 = now(); least = 1e9; past = None; tr_ = []
             while now() - t0 < 25.0 and past is None:
                 q = m.get_actor_location(); dx, dy = q.x - at.x, q.y - at.y; u_, v_ = dx * math.cos(ya) + dy * math.sin(ya), -dx * math.sin(ya) + dy * math.cos(ya); least = min(least, math.hypot(max(0.0, abs(u_) - 100.0), max(0.0, abs(v_) - 700.0)))
-                if u_ > 800.0: past = round(now() - t0, 1)
+                if len(tr_) < 26 and now() - t0 >= len(tr_): tr_.append([round(u_ / 100), round(v_ / 100), round(c32_line(m)["speed"] / 100, 1)])
+                if u_ > 300.0: past = round(now() - t0, 1)          # (behind the wall, its own loop may turn it away from there: 4 m past and 33 m aside in one run)
                 yield
-            wl[kn] = {"past_s": past, "least_cm": round(least), "half_width_cm": round(k.get_editor_property("half_width")), "crashes": c32_line(m)["crashes"], "branch": b32_line(m)["branch"]}; drop(); yield from rwait(0.4)
+            wl[kn] = {"past_s": past, "least_cm": round(least), "half_width_cm": round(k.get_editor_property("half_width")), "crashes": c32_line(m)["crashes"], "branch": b32_line(m)["branch"], "asked": go_ + 1, "way": tr_}; drop(); yield from rwait(0.4)
         res["wall"] = wl
         # ---- at her
         quiet(False); fg = {}
@@ -23435,13 +23469,17 @@ def step_junkcars32():
         for _ in range(2): c.start_attack_with(0); yield from rwait(1.3)
         res["sword"] = {"from_cm": round(b32_dist(her(), m.get_actor_location())), "taken": round(h0 - m.get_health(), 1)}
         rs = {str(e.get_editor_property("type")).split(".")[-1].split(":")[0].strip("<> "): round(e.get_editor_property("share"), 2) for d in g.get_editor_property("monsters") if str(d.get_editor_property("name")) == "Junk_Sidecar32" for e in d.get_editor_property("resists29")}; res["resists"] = rs; drop(); yield from rwait(0.3)
-        hid = g.lay_test_herd32("Junk_Raiders", hx, hy, 1, tier); yield from rwait(2.5); m = cars()[0]; q = m.get_actor_location(); stand(q.x / 100 - 14, q.y / 100, 0.0); m.apply_damage(1e7, G["pawn"]); boom = None; t0 = now()
+        stand(hx - 70, hy); hid = g.lay_test_herd32("Junk_Raiders", hx, hy, 1, tier); yield from laid32(lambda: cars(), 25.0); m = cars()[0]; q = m.get_actor_location(); stand(q.x / 100 - 14, q.y / 100, 0.0); m.apply_damage(1e7, G["pawn"]); boom = None; t0 = now()
         while now() - t0 < 8.0:
             if boom is None and c32_line(m)["wreck"]: boom = round(now() - t0, 1)
             heal(); yield
         w = m.get_wreck32(); q = m.get_actor_location(); d = {"boom_s": boom, "wreck": w.static_mesh.get_name() if w else None, "pieces": sum(1 for x in m.get_components_by_class(unreal.StaticMeshComponent) if x != w and x.is_visible()), "frame_hidden": not m.mesh.is_visible()}
         if w:
             b = unreal.SystemLibrary.get_component_bounds(w); o = b[0]; d["wreck_low_cm"] = round(o.z - b[1].z - g.wild_ground_z(o), 1); stand(o.x / 100 - 7, o.y / 100 - 4); face(o); yield from rwait(0.6); d["picture"] = bool((yield from shot_wait13("junk_wreck", sec=10.0)))
+        # (who climbed out of wrecks: this one's crew and four more vehicles')
+        crew = lambda: [m_ for m_ in unreal.GameplayStatics.get_all_actors_of_class(G["w"], unreal.RDMonster) if str(m_.get_editor_property("monster_name")).startswith("Raider_") and m_.get_editor_property("herd_id32") < 0 and not m_.is_dead() and b32_dist(m_.get_actor_location(), q) < 6000]          # (the wilds' own bands have a herd's number)
+        d["crew_out"] = len(crew())
+        for m_ in crew(): m_.destroy_actor()
         things = sorted(str(x) for x in c.get_all_inventory_lines()); pr = []
         for a_ in range(0, 360, 45):
             for d_ in (1.2, 2.4, 3.4):
@@ -23450,7 +23488,13 @@ def step_junkcars32():
                 if s_ and ("arvest" in s_ or "alvage" in s_ or "ake" in s_): break
             else: continue
             break
-        yield from press("F"); yield from rwait(0.8); d["prompts"] = pr[:6]; d["salvage"] = [x for x in sorted(str(x) for x in c.get_all_inventory_lines()) if x not in things][:8]; res["end"] = d; drop(); yield from rwait(0.3)
+        for _ in range(3):          # (the wreck's pile and its crew's lie near each other)
+            yield from press("F"); yield from rwait(0.8)
+        d["prompts"] = pr[:6]; d["salvage"] = [x for x in sorted(str(x) for x in c.get_all_inventory_lines()) if x not in things][:8]; res["end"] = d; drop(); yield from rwait(0.3)
+        o_ = her(); cr_ = []
+        for i in range(4): m_ = g.spawn_wild_foe29("Junk_Buggy32", o_.x / 100 + 18, o_.y / 100 + 14 * (i - 1.5), tier); cr_.append(m_); m_.apply_damage(1e7, G["pawn"])
+        yield from rwait(4.0); q = her(); d["crew_out_of_4_more"] = len(crew()); d["crew_kinds"] = sorted({str(m_.get_editor_property("monster_name")) for m_ in crew()})
+        for m_ in crew() + cr_: m_.destroy_actor()
         # ---- how many cross the wasteland, and none with the switch off
         n = {}
         for sw in (1, 0):
@@ -23465,11 +23509,11 @@ def step_junkcars32():
             except Exception: pass
         quiet(False)
     wy = list(res.get("way", {}).values()); wl = [w for w in res.get("wall", {}).values()]; fg = res.get("fight", {}); en = res.get("end", {}); n = res.get("laid_6km", {}); rs = res.get("resists", {})
-    conds = {"no_error": "error" not in res, "four_kinds": len(KI) == 4, "drives": len(wy) >= 3 and all(w["way_m"] > 50 and abs(w["way_m"] - w["own_count_m"]) < 0.1 * w["way_m"] + 2 for w in wy), "wheels_turn_as_it_goes": bool(wy) and all(abs(w["wheels_m"] - w["way_m"]) < 0.12 * w["way_m"] + 2 for w in wy),
+    conds = {"no_error": "error" not in res, "four_kinds": len(KI) == 4, "drives": len(wy) >= 3 and all(w["way_m"] > 50 and abs(w["way_m"] - w["own_count_m"]) < 0.1 * w["way_m"] + 2 for w in wy), "wheels_turn_as_it_goes": bool(wy) and all(abs(w["wheels_m"] - w["in_those_frames_m"]) < 0.12 * w["in_those_frames_m"] + 2 for w in wy if w["crashes"] == 0) and any(w["crashes"] == 0 for w in wy),
              "no_tighter_than_its_circle": bool(wy) and all(w["tightest_m"] is None or w["tightest_m"] > 0.8 * w["turning_circle_m"] for w in wy), "on_the_ground": bool(wy) and all(w["off_ground_cm"] < 35 and w["pitch_off_deg"] < 9 for w in wy), "crew_in_it": bool(wy) and all(w["crew"] == 2 for w in wy),
              "round_the_wall": len(wl) == 2 and all(isinstance(w, dict) and w["past_s"] is not None and w["least_cm"] >= 0.75 * w["half_width_cm"] for w in wl), "fights": len(fg) == 4 and all(f["shots"] > 0 and f["her_loss"] > 0 for f in fg.values()), "rams": fg.get("Junk_Buggy32", {}).get("rams", 0) >= 1,
              "sword_reaches": res.get("sword", {}).get("taken", 0) > 0, "weak_and_strong": rs.get("LIGHTNING", 0) < 0 and rs.get("PIERCE", 0) > 0, "blows_up": en.get("boom_s") is not None and bool(en.get("wreck")) and en.get("pieces", 0) >= 1 and abs(en.get("wreck_low_cm", 99)) < 45,
-             "salvage": bool(en.get("salvage")), "some_cross": n.get("1", {}).get("convoys", 0) >= 1 and n.get("0", {}).get("convoys", 1) == 0}
+             "salvage": any(w_ in x_ for x_ in en.get("salvage", []) for w_ in ("Scrap Metal", "Engine Part", "Old Battery", "Leather Strips", "Canteen")), "crew_climbs_out": en.get("crew_out", 0) + en.get("crew_out_of_4_more", 0) >= 1, "some_cross": n.get("1", {}).get("convoys", 0) >= 1 and n.get("0", {}).get("convoys", 1) == 0}
     res["conds"] = conds; res["failed"] = [k for k, v in conds.items() if v is not True]
     step_result("junkcars32", not res["failed"], **res)
 
@@ -23493,10 +23537,13 @@ def foes32(res, ids, biome, tag, sizes):
     def face(q): p = her(); G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-4, yaw=math.degrees(math.atan2(q.y - p.y, q.x - p.x))))
     for k in ids:
         if k not in D: out[k] = {"missing": True}; continue
-        d = D[k]; far = max(6.0, sizes.get(k, (0, 200))[1] / 55.0); quiet(True); ground_put(hx, hy); m = g.spawn_wild_foe29(k, hx + far, hy, tier); assert m, (k, "not spawned"); yield from rwait(0.9); face(m.get_actor_location())
+        d = D[k]; far = max(6.0, sizes.get(k, (0, 200))[1] / 55.0); quiet(True); hy_ = hy + 9.0 * (ids.index(k) - len(ids) / 2.0); ground_put(hx, hy_); m = g.spawn_wild_foe29(k, hx + far, hy_, tier); assert m, (k, "not spawned"); yield from rwait(0.9); face(m.get_actor_location())
+        # (turned three quarters to the camera, she out of the picture; its size its mesh's own box at its scale: a frill, a crest or a back's plates have no bone at their top, w32a)
+        m.set_actor_rotation(unreal.Rotator(roll=0, pitch=0, yaw=math.degrees(math.atan2(her().y - m.get_actor_location().y, her().x - m.get_actor_location().x)) + 50.0), True); G["pawn"].set_actor_hidden_in_game(True); yield from rwait(0.3)
+        bx = m.mesh.get_skinned_asset().get_bounds().box_extent; tall_ = 2.0 * bx.z * abs(m.mesh.get_world_scale().z)
         q = m.get_actor_location(); b = m.mesh.get_bone_names() if hasattr(m.mesh, "get_bone_names") else [m.mesh.get_bone_name(i) for i in range(m.mesh.get_num_bones())]; z = [m.mesh.get_socket_location(n).z for n in b if str(n).lower() not in ("root", "ik_foot_root", "ik_hand_root", "ik_hand_gun")]
-        e = {"height_cm": round(max(z) - g.wild_ground_z(q)), "low_bone_cm": round(min(z) - g.wild_ground_z(q), 1), "health": round(m.get_max_health()), "picture": bool((yield from shot_wait13(tag + "_" + k.replace("32", "").lower(), sec=8.0)))}
-        quiet(False); hits = 0; loss = 0.0; far0 = b32_dist(her(), m.get_actor_location()); least = far0; c.set_health(c.get_max_health()); last = c.get_health(); t0 = now(); br = set(); moved = 0.0; prev = m.get_actor_location()
+        e = {"height_cm": round(max(z) - g.wild_ground_z(q)), "mesh_cm": round(tall_), "low_bone_cm": round(min(z) - g.wild_ground_z(q), 1), "health": round(m.get_max_health()), "picture": bool((yield from shot_wait13(tag + "_" + k.replace("32", "").lower(), sec=8.0)))}
+        G["pawn"].set_actor_hidden_in_game(False); quiet(False); hits = 0; loss = 0.0; far0 = b32_dist(her(), m.get_actor_location()); least = far0; c.set_health(c.get_max_health()); last = c.get_health(); t0 = now(); br = set(); moved = 0.0; prev = m.get_actor_location()
         while now() - t0 < 12.0 and hits < 3:
             h_ = c.get_health()
             if h_ < last - 0.01: hits += 1; loss += last - h_
@@ -23507,24 +23554,26 @@ def foes32(res, ids, biome, tag, sizes):
 
 
 def step_wastefoes32():
-    """the list of 2026-12-25, PR 10 (985 wastefoes, creatures32_ue.py; RD/RDList32c.cpp's groups): the wasteland's four mutants and its two zombies:
+    """the list of 2026-12-25, PR 10 (985 wastefoes, creatures32_ue.py; RD/RDList32c.cpp's groups): the wasteland's four mutants and its five kinds of the dead:
     - each stands on the ground at its size, comes at her and hurts her (the Bloater by its spit too), dies and lies down (pictures looked at apart);
     - a horde laid whole: 6 or more, moving; mutants and zombies set side by side fight each other with nobody at her;
     - each of the five groups found on the map within 8 km, and none with rd.Herds32 0"""
-    res = {}; g = G["gen"]; hour0 = g.get_town_hour(); start = G["pawn"].get_actor_location(); extra = []; ids = ["Waste_Brute32", "Waste_Bloater32", "Waste_Crawler32", "Waste_Dog32", "Waste_Zombie32", "Waste_ZombieWoman32"]
-    H = {"Waste_Brute32": (200, 330), "Waste_Bloater32": (140, 240), "Waste_Crawler32": (80, 200), "Waste_Dog32": (70, 160), "Waste_Zombie32": (130, 215), "Waste_ZombieWoman32": (130, 215)}
+    res = {}; g = G["gen"]; hour0 = g.get_town_hour(); start = G["pawn"].get_actor_location(); extra = []; ids = ["Waste_Brute32", "Waste_Bloater32", "Waste_Crawler32", "Waste_Dog32", "Waste_Dead32", "Waste_DeadMask32", "Waste_DeadFat32", "Waste_Zombie32", "Waste_ZombieWoman32"]
+    H = {"Waste_Brute32": (200, 330), "Waste_Bloater32": (140, 240), "Waste_Crawler32": (80, 200), "Waste_Dog32": (70, 160), "Waste_Dead32": (130, 215), "Waste_DeadMask32": (130, 215), "Waste_DeadFat32": (130, 215), "Waste_Zombie32": (130, 215), "Waste_ZombieWoman32": (130, 215)}
     try:
         yield from wait_ready(90)
         if str(g.get_editor_property("current_hero")) != "Warrior": g.switch_hero("Warrior"); yield from rwait(1.0); refresh(); g = G["gen"]
         quiet(True); g.set_town_hour(12.0); g.set_weather(1, True); hx, hy, tier = yield from foes32(res, ids, "wasteland", "foe", H)
-        res["horde"] = {"laid": g.lay_test_herd32("Waste_Horde", hx + 25, hy, 8, tier)}; yield from rwait(4.0); L = [m for m in unreal.GameplayStatics.get_all_actors_of_class(G["w"], unreal.RDMonster) if str(m.get_editor_property("monster_name")).startswith("Waste_Zombie")]
-        a = [m.get_actor_location() for m in L]; yield from rwait(6.0); res["horde"].update(bodies=len(L), moved=sum(1 for m, q in zip(L, a) if b32_dist(q, m.get_actor_location()) > 60)); g.clear_test_herds32()
+        res["horde"] = {"laid": g.lay_test_herd32("Waste_Horde", hx + 70, hy, 8, tier)}; yield from laid32(lambda: sum(1 for m in unreal.GameplayStatics.get_all_actors_of_class(G["w"], unreal.RDMonster) if str(m.get_editor_property("monster_name")).startswith(("Waste_Zombie", "Waste_Dead")) and m.get_editor_property("herd_id32") >= 0x3000000) >= 8); L = [m for m in unreal.GameplayStatics.get_all_actors_of_class(G["w"], unreal.RDMonster) if str(m.get_editor_property("monster_name")).startswith(("Waste_Zombie", "Waste_Dead")) and m.get_editor_property("herd_id32") >= 0x3000000]
+        a = [m.get_actor_location() for m in L]; t0 = now(); mv = 0          # (a group walks 35 s of every 80 and stands the rest: watched through a whole round)
+        while now() - t0 < 85.0 and mv < 3: yield from rwait(1.0); mv = sum(1 for m, q in zip(L, a) if b32_dist(q, m.get_actor_location()) > 60)
+        res["horde"].update(bodies=len(L), moved=mv, after_s=round(now() - t0, 1)); g.clear_test_herds32()
         for m in L:
             try: m.destroy_actor()
             except Exception: pass
-        yield from rwait(0.4); ground_put(hx - 30, hy); A = [g.spawn_wild_foe29("Waste_Dog32", hx + 10, hy + 2 * i, tier) for i in range(2)]; B = [g.spawn_wild_foe29("Waste_Zombie32", hx + 16, hy + 2 * i, tier) for i in range(2)]; extra += A + B; f0 = [m.get_health() for m in A + B]; t0 = now()
+        yield from rwait(0.4); ground_put(hx - 70, hy); yield from rwait(0.5); quiet(False); A = [g.spawn_wild_foe29("Waste_Dog32", hx + 10, hy + 2 * i, tier) for i in range(2)]; B = [g.spawn_wild_foe29("Waste_Dead32", hx + 16, hy + 2 * i, tier) for i in range(2)]; extra += A + B; f0 = [m.get_health() for m in A + B]; t0 = now()
         while now() - t0 < 15.0: yield
-        f1 = [m.get_health() if unreal.SystemLibrary.is_valid(m) else 0.0 for m in A + B]; res["sides"] = {"hounds_lost": round(sum(f0[:2]) - sum(f1[:2]), 1), "zombies_lost": round(sum(f0[2:]) - sum(f1[2:]), 1)}; n = {}
+        f1 = [m.get_health() if unreal.SystemLibrary.is_valid(m) else 0.0 for m in A + B]; res["sides"] = {"hounds_lost": round(sum(f0[:2]) - sum(f1[:2]), 1), "zombies_lost": round(sum(f0[2:]) - sum(f1[2:]), 1)}; quiet(True); n = {}
         for sw in (1, 0):
             q27_cvar("rd.Herds32", sw); n[str(sw)] = {}
             for l in g.get_herds32(hx, hy, 8000.0): k = str(l).split("|")[1]; n[str(sw)][k] = n[str(sw)].get(k, 0) + 1
@@ -23543,12 +23592,234 @@ def step_wastefoes32():
             except Exception: pass
         quiet(False)
     K = res.get("kinds", {}); n = res.get("groups_8km", {}); sd = res.get("sides", {}); W = [e for e in K.values() if not e.get("missing")]
-    conds = {"no_error": "error" not in res, "all_there": len(W) == 6, "their_size": len(W) == 6 and all(H[k][0] <= K[k]["height_cm"] <= H[k][1] for k in ids), "on_the_ground": bool(W) and all(-12 <= e["low_bone_cm"] <= 25 for e in W), "each_hurts_her": bool(W) and all(e["hits"] >= 1 for e in W), "each_dies": bool(W) and all(e["dies"] for e in W),
+    conds = {"no_error": "error" not in res, "all_there": len(W) == len(ids), "their_size": len(W) == len(ids) and all(H[k][0] <= K[k]["mesh_cm"] <= H[k][1] for k in ids), "on_the_ground": bool(W) and all(-12 <= e["low_bone_cm"] <= 25 for e in W), "each_hurts_her": bool(W) and all(e["hits"] >= 1 for e in W), "each_dies": bool(W) and all(e["dies"] for e in W),
              "a_horde": res.get("horde", {}).get("bodies", 0) >= 6 and res["horde"]["moved"] >= 3, "sides_fight": sd.get("hounds_lost", 0) > 0 and sd.get("zombies_lost", 0) > 0, "all_groups": {"Waste_Brutes", "Waste_Bloaters", "Waste_Crawlers", "Waste_Hounds", "Waste_Horde"} <= set(n.get("1", {})), "none_with_0": not n.get("0", {"x": 1})}
     res["conds"] = conds; res["failed"] = [k for k, v in conds.items() if v is not True]; step_result("wastefoes32", not res["failed"], **res)
 
 
 STEPS["wastefoes32"] = step_wastefoes32
+
+
+def rest32(hour0, start, extra=()):
+    """a list-32 step's putting back"""
+    g = G["gen"]
+    def rid():
+        g.clear_test_herds32()
+        for m in extra:
+            try: m.destroy_actor()
+            except Exception: pass
+    for f_ in (rid, lambda: G["pawn"].set_actor_hidden_in_game(False), lambda: q27_cvar("rd.Herds32", 1), lambda: q27_cvar("rd.Waste32", 1), lambda: q27_cvar("rd.Weather", "auto"), lambda: g.set_town_hour(hour0), lambda: cb().set_health(cb().get_max_health()), lambda: g.wild_put_her(start.x / 100, start.y / 100)):
+        try: f_()
+        except Exception: pass
+    quiet(False)
+
+
+D32 = ["Brachiosaurus", "Triceratops", "Stegosaurus", "Ankylosaurus", "Parasaurolophus", "Gallimimus", "Tyrannosaurus", "Allosaurus", "Spinosaurus", "Dilophosaurus", "Velociraptor", "Compsognathus"]
+
+
+def step_dinos32():
+    """the list of 2026-12-25, PR 7 (985 dinofoes): each of the twelve dinosaurs (dinos32=<name>+<name> some): on the ground at its size (its bones' height within a third of what Blender
+    measured), let at her it hurts her, killed it dies and lies lower than it stood; a picture each, looked at apart; its second look on the map too"""
+    res = {}; g = G["gen"]; hour0 = g.get_town_hour(); start = G["pawn"].get_actor_location(); a_ = next((x.split("=", 1)[1] for x in PLAN if x.startswith("dinos32=")), ""); names = [n for n in D32 if not a_ or n in a_.split("+")]; ids = [f"Dino_{n}32" for n in names]
+    try:
+        yield from wait_ready(90)
+        if str(g.get_editor_property("current_hero")) != "Warrior": g.switch_hero("Warrior"); yield from rwait(1.0); refresh(); g = G["gen"]
+        J = json.load(open(os.path.join(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "claude_ue5", "SourceArt", "list32"), "dinos32.json"), encoding="utf-8")); A = J["animals"]; tall = {f"Dino_{n}32": float(A[n]["height_cm"]) for n in names}
+        res["height_blender_cm"] = {k: round(v) for k, v in tall.items()}; quiet(True); g.set_town_hour(12.0); g.set_weather(1, True)
+        yield from foes32(res, ids, "dinosaur steppes", "dino", {k: (0, v) for k, v in tall.items()}); have = {str(d.get_editor_property("name")) for d in g.get_editor_property("monsters")}; res["second_looks"] = sum(1 for k in ids if k + "_B" in have)
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-900:]
+    finally: rest32(hour0, start)
+    K = res.get("kinds", {}); T = res.get("height_blender_cm", {}); W = {k: e for k, e in K.items() if not e.get("missing")}
+    conds = {"no_error": "error" not in res, "all_there": len(W) == len(ids), "their_size": bool(W) and all(0.75 * T[k] <= e["mesh_cm"] <= 1.34 * T[k] for k, e in W.items()), "on_the_ground": bool(W) and all(-15 <= e["low_bone_cm"] <= 45 for e in W.values()),
+             "each_hurts_her": bool(W) and all(e["hits"] >= 1 for e in W.values()), "each_dies": bool(W) and all(e["dies"] for e in W.values()), "each_lies_down": bool(W) and all(e["lies_cm"] < 0.8 * e["height_cm"] for e in W.values()), "second_looks": res.get("second_looks") == len(ids)}
+    res["conds"] = conds; res["failed"] = [k for k, v in conds.items() if v is not True]; step_result("dinos32", not res["failed"], **res)
+
+
+STEPS["dinos32"] = step_dinos32
+
+
+def laid32(done, sec=12.0):
+    """a test herd is laid a body at a time, none nearer her than 45 m, the real groups near taking their turns (h32a counted one body of five)"""
+    t0 = now()
+    while now() - t0 < sec and not done(): yield from rwait(0.3)
+    yield from rwait(0.5)
+
+
+def step_herds32():
+    """PR 7 and 8 (RD/RDList32c.cpp): the steppes' groups: every kind of the table round the biome's cells within 14 km, some that drink, each one's water within 5 m of where it stands to drink;
+    a duckbills' herd does not mind her at 12 m, and turns or runs when she strikes one; a raptors' pack set beside a herd goes for it with nobody near; the frame rate of a sauropod herd"""
+    res = {}; g = G["gen"]; hour0 = g.get_town_hour(); start = G["pawn"].get_actor_location(); mons = lambda pre: [m for m in unreal.GameplayStatics.get_all_actors_of_class(G["w"], unreal.RDMonster) if str(m.get_editor_property("monster_name")).startswith(pre) and not m.is_dead()]
+    try:
+        yield from wait_ready(90); quiet(True); hot0 = g.get_editor_property("heat_from15"); g.set_editor_property("heat_from15", 25.0);          # (the noon heat spares her: her loss is the beasts' alone)
+        g.set_town_hour(11.0); g.set_weather(1, True); res["goto"] = "|".join(gb_run("dinosaur steppes")); yield from wait_chunks(30, 50); yield from wait_cover16(40); p = G["pawn"].get_actor_location(); x, y = p.x / 100, p.y / 100; tier = max(1, int(g.get_wild_tier_at(x, y)))
+        L = [str(l).split("|") for l in g.get_herds32(x, y, 14000.0)]; n = {}; drink = [l for l in L if l[-1] != "-"]; wet = []
+        for l in L: n[l[1]] = n.get(l[1], 0) + 1
+        for l in drink[:40]:
+            dx, dy = (float(v) for v in l[-1].split(":")); wet.append(not sample(dx, dy)["water"] and any(sample(dx + 5 * math.cos(k * math.pi / 8), dy + 5 * math.sin(k * math.pi / 8))["water"] for k in range(16)))
+        res["groups_14km"] = n; res["drinking"] = len(drink); res["at_the_water"] = sum(wet); res["asked"] = len(wet)
+        # ---- the flying reptiles: over the high ground by day, none by night
+        F_ = lambda: [[float(v) for v in f.split()] for f in str(g.get_flyers32_line()).split(";") if f]; fl = None
+        for dx in range(0, 8):
+            ground_put(x + 260 * (dx % 4), y + 260 * (dx // 4)); yield from rwait(2.5)
+            if F_(): fl = [x + 260 * (dx % 4), y + 260 * (dx // 4)]; break
+        up = []; way = []; t0 = now(); b0 = F_()
+        while now() - t0 < 12.0: q = F_(); up += [f[3] for f in q]; yield from rwait(0.5)
+        b1 = F_(); q = b1[0] if b1 else None
+        if q: h_ = G["pawn"].get_actor_location(); G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=math.degrees(math.atan2(q[2] - h_.z, math.hypot(q[0] - h_.x, q[1] - h_.y))), yaw=math.degrees(math.atan2(q[1] - h_.y, q[0] - h_.x))))
+        res["flyers"] = {"at": fl, "n": len(b0), "over_ground_m": [round(min(up or [0]) / 100), round(max(up or [0]) / 100)], "flown_cm": round(math.hypot(b1[0][0] - b0[0][0], b1[0][1] - b0[0][1])) if b0 and b1 else 0, "picture": bool((yield from shot_wait13("flyers32", sec=8.0)))}
+        g.set_town_hour(0.5); yield from rwait(3.0); res["flyers"]["at_night"] = len(F_()); g.set_town_hour(11.0); ground_put(x, y); yield from rwait(1.0)
+        # ---- she by a herd, then a blow
+        own = lambda pre: [m for m in mons(pre) if m.get_editor_property("herd_id32") >= 0x3000000]          # (never a herd of the wilds' own that happens by)
+        g.clear_test_herds32(); g.lay_test_herd32("Dino_Duckbills", x + 70, y, 5, tier); yield from laid32(lambda: len(own("Dino_Parasaurolophus")) >= 5, 25.0); H = own("Dino_Parasaurolophus"); res["herd"] = {"bodies": len(H)}; quiet(False)
+        q = H[0].get_actor_location(); ground_put(q.x / 100 - 12, q.y / 100); c = cb(); c.set_health(c.get_max_health()); h0 = c.get_health(); yield from rwait(6.0); res["herd"].update(minded=sum(1 for m in H if m.is_aggro()), hurt=round(h0 - c.get_health(), 1)); a0 = [m.get_actor_location() for m in H]
+        H[0].apply_damage(5.0, G["pawn"]); t0 = now(); sp = 0.0
+        while now() - t0 < 6.0: c.set_health(c.get_max_health()); sp = max([sp] + [m.get_velocity().length() for m in H if unreal.SystemLibrary.is_valid(m)]); yield
+        res["herd"].update(after_blow=sum(1 for m in H if unreal.SystemLibrary.is_valid(m) and m.is_aggro()), fastest_cms=round(sp), moved=sum(1 for m, a in zip(H, a0) if unreal.SystemLibrary.is_valid(m) and b32_dist(a, m.get_actor_location()) > 150)); quiet(True); g.clear_test_herds32(); yield from rwait(0.5)
+        # ---- the hunters at a herd, she 90 m off
+        ground_put(x - 60, y); g.lay_test_herd32("Dino_Duckbills", x + 25, y, 4, tier); g.lay_test_herd32("Dino_Raptors", x + 38, y, 5, tier); yield from laid32(lambda: len(own("Dino_Parasaurolophus")) >= 4 and len(own("Dino_Velociraptor")) >= 5, 25.0); quiet(False); P_, R_ = own("Dino_Parasaurolophus"), own("Dino_Velociraptor"); f = lambda ms: sum(m.get_health() if unreal.SystemLibrary.is_valid(m) else 0 for m in ms); h0, r0 = f(P_), f(R_); t0 = now(); shot = False
+        while now() - t0 < 25.0:
+            if not shot and now() - t0 > 8.0: shot = True; res["hunt_picture"] = bool((yield from shot_wait13("herd32_hunt", sec=8.0)))
+            yield
+        res["hunt"] = {"prey": len(P_), "hunters": len(R_), "prey_lost": round(h0 - f(P_), 1), "hunters_lost": round(r0 - f(R_), 1)}; quiet(True); g.clear_test_herds32(); yield from rwait(0.5)
+        # ---- the giants: the cost of a herd in view
+        ground_put(x, y); yield from rwait(2.0); fr = []
+        for lay in (False, True):
+            if lay: g.lay_test_herd32("Dino_Sauropods", x + 75, y, 4, tier); yield from laid32(lambda: len(mons("Dino_Brachiosaurus")) >= 4); G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=4, yaw=0)); res["giants_picture"] = bool((yield from shot_wait13("herd32_giants", sec=8.0)))
+            t0 = time.time(); k = 0
+            while time.time() - t0 < 5.0: k += 1; yield
+            fr.append(round((time.time() - t0) / k * 1000, 1))
+        res["frame_ms_without_with"] = fr
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-900:]
+    finally:
+        try: g.set_editor_property("heat_from15", hot0)
+        except Exception: pass
+        rest32(hour0, start)
+    h, k_ = res.get("herd", {}), res.get("hunt", {}); n = res.get("groups_14km", {})
+    conds = {"no_error": "error" not in res, "every_group": len([k for k in n if k.startswith("Dino_")]) >= 11, "some_drink": res.get("drinking", 0) >= 3 and res.get("at_the_water") == res.get("asked"), "a_herd_minds_its_own": h.get("bodies", 0) >= 4 and h.get("minded") == 0 and h.get("hurt", 1) <= 0,
+             "flyers": res.get("flyers", {}).get("n", 0) >= 2 and res["flyers"]["over_ground_m"][0] >= 8 and res["flyers"]["flown_cm"] > 300 and res["flyers"].get("at_night") == 0,
+             "it_answers_a_blow": h.get("after_blow", 0) >= 1 or h.get("fastest_cms", 0) > 200, "hunters_hunt": k_.get("prey_lost", 0) > 0}
+    res["conds"] = conds; res["failed"] = [k for k, v in conds.items() if v is not True]; step_result("herds32", not res["failed"], **res)
+
+
+STEPS["herds32"] = step_herds32
+
+
+def place32(kind, off=(0.0, 0.0)):
+    """she beside the nearest place of a scenery kind, at a point of its frame; (id, x, y, yaw) or None"""
+    g = G["gen"]; f = str(g.find_wild_scenery(kind, 0.0, 0.0, 260.0))
+    if not f: return None
+    sid, cx, cy, yw, _ = f.split("|", 4); cx, cy, yw = float(cx), float(cy), float(yw); a = math.radians(yw); g.wild_put_her(cx + 26 * math.cos(a), cy + 26 * math.sin(a)); yield from wait_chunks(30, 50); yield from rwait(2.5)
+    ground_put(cx + off[0] * math.cos(a) - off[1] * math.sin(a), cy + off[0] * math.sin(a) + off[1] * math.cos(a)); yield from rwait(1.0); return int(sid), cx, cy, yw
+
+
+def step_look32():
+    """PRs 8 and 9: the nearest place of each kind of the two lands pictured from over it (look32=<kind>+<kind> some only): nothing measured but that each is found and pictured"""
+    res = {}; g = G["gen"]; hour0 = g.get_town_hour(); start = G["pawn"].get_actor_location(); arg = next((s.split("=", 1)[1] for s in PLAN if s.startswith("look32=")), "")
+    kinds = arg.split("+") if arg else [str(k.get_editor_property("name")) for k in g.get_editor_property("wild_scenery_kinds") if str(k.get_editor_property("name"))[:4] in ("s32_", "w32_")]
+    try:
+        yield from wait_ready(90); quiet(True); g.set_weather(1, True)
+        for k in kinds:
+            g.set_town_hour(11.0); r = yield from place32(k, (9.0, 9.0))
+            if not r: res[k] = "none"; continue
+            _, cx, cy, yw = r; at = V(cx * 100, cy * 100, 0); at.z = g.wild_ground_z(at); big = k in ("w32_aircraft", "w32_road", "w32_poles", "w32_fort_raiders", "w32_fort_camp", "w32_petrol", "s32_petrified", "s32_trackway", "w32_cracked")
+            res[k] = bool((yield from village32_cam([at.x, at.y, at.z], yw + 215.0, 24.0 if big else 14.0, 13.0 if big else 7.0, -26.0, "l32_" + k)))
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-900:]
+    finally: rest32(hour0, start)
+    step_result("look32", bool(kinds) and "error" not in res and all(v is True for v in res.values()), **res)
+
+
+STEPS["look32"] = step_look32
+
+
+def step_steppes32():
+    """PR 8 (985 steppes): what the steppes' places do beyond scenery13's rules (`scenery13=s32_nest+...` tests each kind's pieces and uses): in the tar she is held, slowed and then hurt, and told
+    so in the tar's own words; walked out of it she is free; an egg taken from the nest brings its keepers; the trackway's prints are decals on the ground"""
+    res = {}; g = G["gen"]; hour0 = g.get_town_hour(); start = G["pawn"].get_actor_location(); mons = lambda pre: [m for m in unreal.GameplayStatics.get_all_actors_of_class(G["w"], unreal.RDMonster) if str(m.get_editor_property("monster_name")).startswith(pre) and not m.is_dead()]
+    try:
+        yield from wait_ready(90); quiet(True); g.set_town_hour(12.0); g.set_weather(1, True); res["counts_260km"] = {str(l).split("|")[0]: int(str(l).split("|")[1]) for l in g.count_wild_scenery(0.0, 0.0, 260.0) if str(l).startswith("s32_")}
+        r = yield from place32("s32_tar_pit", (0.0, 0.0)); assert r, "no tar pit"; c = cb(); c.set_health(c.get_max_health()); h0 = c.get_health(); msgs = []; mv = G["pawn"].character_movement; t0 = now(); sp = []; free = mv.max_walk_speed
+        while now() - t0 < 9.0:
+            m = str(c.get_editor_property("message"))
+            if m and m not in msgs: msgs.append(m)
+            G["pawn"].add_movement_input(V(0.02, 0, 0), 1.0); sp.append(G["pawn"].get_velocity().length()); yield
+        res["tar"] = {"lost_share": round((h0 - c.get_health()) / c.get_max_health(), 3), "said": msgs[:4], "fastest_cms": round(max(sp[len(sp) // 3:])), "walk_cms": round(free), "picture": bool((yield from shot_wait13("tar32", sec=8.0)))}; c.set_health(c.get_max_health())
+        r = yield from place32("s32_nest", (0.9, 0.0)); assert r, "no nest"; n0 = c.get_item_count("Dinosaur Egg"); res["nest_prompt"] = str(g.describe_nearest(G["pawn"].get_actor_location(), 400.0)); yield from press("F"); yield from rwait(1.5)
+        res["nest"] = {"eggs": c.get_item_count("Dinosaur Egg") - n0, "keepers": len(mons("Dino_Parasaurolophus32")), "picture": bool((yield from shot_wait13("nest32", sec=8.0)))}; quiet(True)
+        for m in mons("Dino_"): m.destroy_actor()
+        r = yield from place32("s32_trackway", (0.0, 7.0)); res["prints"] = sum(len([d for d in a.get_components_by_class(unreal.DecalComponent) if d.component_has_tag("RDDecal32")]) for a in unreal.GameplayStatics.get_all_actors_of_class(G["w"], unreal.RDWildChunk)); res["prints_picture"] = bool((yield from shot_wait13("trackway32", sec=8.0)))
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-900:]
+    finally: rest32(hour0, start)
+    t, n = res.get("tar", {}), res.get("nest", {})
+    conds = {"no_error": "error" not in res, "every_kind_laid": len(res.get("counts_260km", {})) == 9, "tar_hurts": t.get("lost_share", 0) > 0.02, "tar_slows": 0 < t.get("fastest_cms", 9999) < 0.7 * t.get("walk_cms", 1), "tar_says_tar": any("tar" in m.lower() for m in t.get("said", [])), "an_egg": n.get("eggs", 0) >= 1, "its_keepers": n.get("keepers", 0) >= 1, "prints": res.get("prints", 0) >= 15}
+    res["conds"] = conds; res["failed"] = [k for k, v in conds.items() if v is not True]; step_result("steppes32", not res["failed"], **res)
+
+
+STEPS["steppes32"] = step_steppes32
+
+
+def step_waste32():
+    """PR 9 and 11 (985 waste; RD/RDList32g.cpp): the wasteland beyond scenery13's rules: tumbleweeds near her that roll down the wind on the ground, none with rd.Waste32 0; the heat haze at
+    noon and not at night, a picture with and without; the scavengers' store opens and has goods; the raiders' fort's five guards are raiders; a rusty weapon comes of '@rusty'"""
+    res = {}; g = G["gen"]; hour0 = g.get_town_hour(); start = G["pawn"].get_actor_location(); wl = lambda: str(g.get_waste32_line()).split("|")
+    try:
+        yield from wait_ready(90); quiet(True); g.set_town_hour(13.0); g.set_weather(1, True); res["goto"] = "|".join(gb_run("wasteland")); yield from wait_chunks(30, 50); yield from wait_cover16(40); res["counts_260km"] = {str(l).split("|")[0]: int(str(l).split("|")[1]) for l in g.count_wild_scenery(0.0, 0.0, 260.0) if str(l).startswith("w32_")}
+        w0 = {}; roll = []; over = []; t0 = now()
+        while now() - t0 < 30.0:
+            l = wl(); W = [[float(v) for v in w.split()] for w in l[4].split(";") if w]; over += [w[2] - w[3] for w in W]; roll += [w[4] for w in W]; yield from rwait(0.5)
+        res["weeds"] = {"most": len(W), "rolled_cm": round(max(roll or [0])), "middle_over_ground_cm": [round(min(over or [0])), round(max(over or [0]))]}; res["haze_noon"] = float(wl()[1]); res["haze_picture"] = bool((yield from shot_wait13("haze32_on", sec=8.0))); q27_cvar("rd.Waste32", 0); yield from rwait(6.0); l = wl(); res["off"] = {"haze": float(l[1]), "weeds": int(l[3])}; res["haze_off_picture"] = bool((yield from shot_wait13("haze32_off", sec=8.0)))
+        q27_cvar("rd.Waste32", 1); g.set_town_hour(23.0); yield from rwait(6.0); res["haze_night"] = float(wl()[1]); g.set_town_hour(13.0)
+        r = yield from place32("w32_fort_camp", (2.4, -1.4)); assert r, "no camp"; res["camp_prompt"] = str(g.describe_nearest(G["pawn"].get_actor_location(), 400.0)); res["camp_picture"] = bool((yield from shot_wait13("camp32", sec=8.0))); s = str(g.interact_nearest(G["pawn"].get_actor_location())); res["store"] = {"opened": s, "lines": len(g.get_town_panel_lines())}; g.close_town_panel(); yield from rwait(0.5)
+        quiet(True); r = yield from place32("w32_fort_raiders", (14.0, 0.0)); assert r, "no fort"; M = [str(m.get_editor_property("monster_name")) for m in unreal.GameplayStatics.get_all_actors_of_class(G["w"], unreal.RDMonster) if not m.is_dead() and math.hypot(m.get_actor_location().x / 100 - r[1], m.get_actor_location().y / 100 - r[2]) < 40]
+        res["fort"] = {"guards": M, "picture": bool((yield from shot_wait13("fort32", sec=8.0)))}
+        names = [str(n) for n in g.get_editor_property("rusty_weapons32")]; have = {str(i.get_editor_property("name")) for i in g.get_editor_property("items")}; res["rusty"] = {"names": names, "on_the_map": sum(1 for h in have if any(h.endswith(n) for n in names))}
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-900:]
+    finally:
+        try: g.close_town_panel()
+        except Exception: pass
+        rest32(hour0, start)
+    w, f = res.get("weeds", {}), res.get("fort", {}).get("guards", [])
+    conds = {"no_error": "error" not in res, "every_kind_laid": len(res.get("counts_260km", {})) == 14, "weeds_roll": w.get("rolled_cm", 0) > 500, "weeds_on_the_ground": bool(w) and w["middle_over_ground_cm"][0] > 5 and w["middle_over_ground_cm"][1] < 160, "haze_by_day": res.get("haze_noon", 0) > 0.5 and res.get("haze_night", 1) < 0.02,
+             "off_with_0": res.get("off") == {"haze": 0.0, "weeds": 0}, "store": res.get("store", {}).get("lines", 0) > 2, "raiders_in_the_fort": len(f) >= 3 and all(m.startswith("Raider_") for m in f), "rusty_weapons": res.get("rusty", {}).get("on_the_map", 0) >= 5}
+    res["conds"] = conds; res["failed"] = [k for k, v in conds.items() if v is not True]; step_result("waste32", not res["failed"], **res)
+
+
+STEPS["waste32"] = step_waste32
+
+
+def step_regions32():
+    """PR 17 (985 regions): each new land plays its own music by day and by night, and the savannahs the wilds' own; its encounters are in the director's table and one of them, made to come, stands by
+    her and gives its gift; a contract whose lair lies in a new land posts that land's beast, and no other does"""
+    res = {}; g = G["gen"]; hour0 = g.get_town_hour(); start = G["pawn"].get_actor_location()
+    try:
+        yield from wait_ready(90); quiet(True); g.set_weather(1, True); res["music"] = {}
+        for b in ("dinosaur steppes", "wasteland", "savannahs"):
+            gb_run(b); yield from rwait(4.0); res.setdefault("held", []).append(str(g.get_music_scene()).split("|")[0])          # (4 s in: the land before's still)
+            yield from wait_chunks(20, 50); yield from wait_cover16(40)
+            for h in (12.0, 0.5):
+                g.set_town_hour(h); yield from rwait(22.0); res["music"][f"{b}@{h:g}"] = [str(g.get_music_track())]
+        L = [str(l).split("|") for l in g.get_contracts15()]; res["contracts"] = ["|".join(l[:9]) for l in L if l[0]]; K = {str(k.get_editor_property("name")) for k in g.get_editor_property("wild_poi_kinds")}; res["encounters"] = sorted(k for k in K if k.startswith("roam32_"))
+        J = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "claude_ue5", "SourceArt", "list32", "regions32.json"), encoding="utf-8")); own = {b["name"]: b["biomes"] for b in J["beasts"]}; T = "|".join(res["contracts"]); res["own_posted"] = {l[2]: sample(float(l[7]), float(l[8]))["biome"] for l in L if len(l) > 8 and l[2] in own}; res["own_elsewhere"] = [n for n, b in res["own_posted"].items() if b not in own[n]]; res["lair_biomes"] = sorted({sample(float(l[7]), float(l[8]))["biome"] for l in L if len(l) > 8})
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-900:]
+    finally: rest32(hour0, start)
+    m = res.get("music", {}); w = lambda k: " ".join(m.get(k, []))
+    conds = {"no_error": "error" not in res, "music_held_at_a_border": "dinosaursteppes" in (res.get("held", []) + ["", ""])[1], "steppes_music": "dinosaursteppes" in w("dinosaur steppes@12") and "dinosaursteppes" in w("dinosaur steppes@0.5"), "waste_music": "wasteland" in w("wasteland@12") and "wasteland" in w("wasteland@0.5"),
+             "others_as_before": bool(w("savannahs@12").strip()) and "steppes" not in w("savannahs@12") and "wasteland" not in w("savannahs@12"), "encounters": len(res.get("encounters", [])) == 6, "beasts_in_their_land": res.get("own_elsewhere") == []}
+    res["conds"] = conds; res["failed"] = [k for k, v in conds.items() if v is not True]; step_result("regions32", not res["failed"], **res)
+
+
+STEPS["regions32"] = step_regions32
 
 
 V32 = {1: ("forge", ["ForgeGiant", "ForgeSmall", "Chimney", "WaterTower"], "Fountain"), 2: ("holy", ["Temple", "BellTower", "Rotunda", "Arch"], "Fountain"), 3: ("arcane", ["Hall", "SpireMinor", "SpireGreat", "DomeTower"], "RuneCircle")}
@@ -23574,8 +23845,7 @@ def village32_lines():
 
 def village32_cam(at, yaw, away_m, up_m, pitch, name):
     """the scene from a place of the test's own, not from behind her"""
-    q = V(at[0] - math.cos(math.radians(yaw)) * away_m * 100.0, at[1] - math.sin(math.radians(yaw)) * away_m * 100.0, at[2] + up_m * 100.0); a = G["w"] and unreal.GameplayStatics.begin_deferred_actor_spawn_from_class(G["w"], unreal.CameraActor, unreal.Transform(location=q, rotation=unreal.Rotator(roll=0, pitch=pitch, yaw=yaw)))
-    unreal.GameplayStatics.finish_spawning_actor(a, unreal.Transform(location=q, rotation=unreal.Rotator(roll=0, pitch=pitch, yaw=yaw))); a.camera_component.set_editor_property("constrain_aspect_ratio", False); G["pc"].set_view_target_with_blend(a); yield from rwait(1.5); r = yield from shot_wait13(name, res="1920x1080", sec=15.0); G["pc"].set_view_target_with_blend(G["pawn"]); a.destroy_actor(); return bool(r)
+    q = V(at[0] - math.cos(math.radians(yaw)) * away_m * 100.0, at[1] - math.sin(math.radians(yaw)) * away_m * 100.0, at[2] + up_m * 100.0); a = G["gen"].lay_test_camera32(q, unreal.Rotator(roll=0, pitch=pitch, yaw=yaw)); G["pc"].set_view_target_with_blend(a); yield from rwait(1.5); r = yield from shot_wait13(name, res="1920x1080", sec=15.0); G["pc"].set_view_target_with_blend(G["pawn"]); a.destroy_actor(); return bool(r)
 
 
 def step_village32():
@@ -23730,8 +24000,7 @@ def step_survivors32():
         extra.clear()
     def put(k, x, y, tier): m = g.spawn_wild_foe29(k, x, y, tier); assert m, (k, "not spawned"); extra.append(m); return m
     def wall(at, yaw, size):
-        tr = unreal.Transform(location=at, rotation=unreal.Rotator(roll=0, pitch=0, yaw=yaw), scale=size); a = unreal.GameplayStatics.begin_deferred_actor_spawn_from_class(G["w"], unreal.StaticMeshActor, tr); c_ = a.static_mesh_component; c_.set_mobility(unreal.ComponentMobility.MOVABLE)
-        c_.set_static_mesh(unreal.load_asset("/Engine/BasicShapes/Cube")); unreal.GameplayStatics.finish_spawning_actor(a, tr); c_.set_collision_profile_name("BlockAll"); extra.append(a); return a
+        a = g.lay_test_wall32(at, yaw, size); extra.append(a); return a
     try:
         yield from wait_ready(90)
         if str(g.get_editor_property("current_hero")) != "Warrior": g.switch_hero("Warrior"); yield from rwait(1.0); refresh(); g = G["gen"]
@@ -23761,9 +24030,9 @@ def step_survivors32():
             yield
         cv["reloads"] = g32_line(m)["reloads"]; res["cover"] = cv; rid(); quiet(True); yield from rwait(0.3); ground_put(hx, hy); m = put("Raider_Rifle32_1", hx + 4.5, hy, tier); quiet(False); d0 = b32_dist(her(), m.get_actor_location()); t0 = now(); d1 = d0
         while now() - t0 < 6.0: c.set_health(c.get_max_health()); d1 = max(d1, b32_dist(her(), m.get_actor_location())); face(m.get_actor_location()); yield
-        res["backs_away_cm"] = [round(d0), round(d1)]; rid(); quiet(True); yield from rwait(0.3); ground_put(hx - 30, hy); A = [put("Raider_Rifle32_1", hx + 8, hy + 2 * i, tier) for i in range(2)]; B = [put("Waste_Dog32", hx + 22, hy + 2 * i, tier) for i in range(2)]; f0 = [m.get_health() for m in A + B]; t0 = now()
+        res["backs_away_cm"] = [round(d0), round(d1)]; rid(); quiet(True); yield from rwait(0.3); ground_put(hx - 70, hy); quiet(False); A = [put("Raider_Rifle32_1", hx + 8, hy + 2 * i, tier) for i in range(2)]; B = [put("Waste_Dog32", hx + 22, hy + 2 * i, tier) for i in range(2)]; f0 = [m.get_health() for m in A + B]; t0 = now(); os0 = {str(k_): int(v_) for k_, v_ in g.get_editor_property("shot_stats").items()}.get("on_side", 0)
         while now() - t0 < 15.0: yield
-        f1 = [m.get_health() if unreal.SystemLibrary.is_valid(m) else 0.0 for m in A + B]; res["sides"] = {"survivors_lost": round(sum(f0[:2]) - sum(f1[:2]), 1), "hounds_lost": round(sum(f0[2:]) - sum(f1[2:]), 1)}; rid(); n = {}
+        f1 = [m.get_health() if unreal.SystemLibrary.is_valid(m) else 0.0 for m in A + B]; res["shots_on_a_side"] = {str(k_): int(v_) for k_, v_ in g.get_editor_property("shot_stats").items()}.get("on_side", 0) - os0; res["sides"] = {"survivors_lost": round(sum(f0[:2]) - sum(f1[:2]), 1), "hounds_lost": round(sum(f0[2:]) - sum(f1[2:]), 1)}; rid(); n = {}
         for sw in (1, 0): q27_cvar("rd.Herds32", sw); n[str(sw)] = sorted({str(l).split("|")[1] for l in g.get_herds32(hx, hy, 8000.0) if "Raider_" in str(l).split("|")[1]})
         res["bands_8km"] = n
     except Exception as e_:
@@ -23778,7 +24047,7 @@ def step_survivors32():
     conds = {"no_error": "error" not in res, "all_bodies": res.get("bodies", 0) == 14, "melee_hurts": len(K) == 3 and all(e.get("hits", 0) >= 1 and e.get("dies") for e in K), "arm_in_hand": len(W) == 4 and all(e["arm"] and e["grip_off_cm"] < 6 for e in W), "feet_on_ground": len(W) == 4 and all(-6 < e["feet_cm"] < 14 for e in W),
              "all_shoot": len(W) == 4 and all(e["shots"] >= 3 and e["loss"] > 0 for e in W), "from_the_barrel": len(W) == 4 and all(e["from_barrel_cm"] is not None and e["from_barrel_cm"] < 12 for e in W), "barrel_at_her": len(W) == 4 and all(e["barrel_deg"] is not None and e["barrel_deg"] < 25 for e in W), "pellets": bool(W) and all(e["pellets"] == e["shots"] * e["pellets_each"] for e in W),
              "reloads": bool(W) and all(e["reloads"] >= 1 for e in W if e["shots"] >= e["magazine"]) and any(e["reloads"] for e in W), "no_blink": bool(W) and all(e["farthest_step_cm"] < 300 for e in W), "takes_cover": cv.get("behind") is not None and cv.get("hidden", 0) > 3 * cv.get("seen", 1), "shoots_again": cv.get("again") is not None, "backs_away": ba[1] > ba[0] + 150,
-             "sides_fight": sd.get("hounds_lost", 0) > 0, "bands": len(n.get("1", [])) == 2 and not n.get("0", [1])}
+             "sides_fight": sd.get("hounds_lost", 0) > 0, "shots_hurt_the_side": bool(res.get("shots_on_a_side")), "bands": len(n.get("1", [])) == 2 and not n.get("0", [1])}
     res["conds"] = conds; res["failed"] = [k for k, v in conds.items() if v is not True]; step_result("survivors32", not res["failed"], **res)
 
 

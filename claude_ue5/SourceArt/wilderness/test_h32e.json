@@ -1,0 +1,321 @@
+{
+ "tag": "h32e",
+ "plan": [
+  "herds32",
+  "wastefoes32"
+ ],
+ "level": "brokenspire",
+ "steps": [
+  {
+   "step": "herds32",
+   "ok": true,
+   "goto": "ok|dinosaur steppes|-6614|10015|11.95|1",
+   "groups_14km": {
+    "Dino_Allosaurs": 27,
+    "Dino_Duckbills": 72,
+    "Dino_Plated": 45,
+    "Dino_Threehorns": 77,
+    "Dino_Sauropods": 41,
+    "Dino_Runners": 53,
+    "Dino_Raptors": 70,
+    "Dino_Armoured": 43,
+    "Dino_Crested": 33,
+    "Dino_Swarm": 46,
+    "Dino_Tyrant": 35,
+    "Dino_Sailback": 22
+   },
+   "drinking": 6,
+   "at_the_water": 6,
+   "asked": 6,
+   "flyers": {
+    "at": [
+     -6614.03125,
+     10014.638671875
+    ],
+    "n": 3,
+    "over_ground_m": [
+     23,
+     64
+    ],
+    "flown_cm": 10516,
+    "picture": true,
+    "at_night": 0
+   },
+   "herd": {
+    "bodies": 4,
+    "minded": 0,
+    "hurt": 0.0,
+    "after_blow": 4,
+    "fastest_cms": 592,
+    "moved": 4
+   },
+   "hunt_picture": true,
+   "hunt": {
+    "prey": 4,
+    "hunters": 5,
+    "prey_lost": 66.0,
+    "hunters_lost": 0.0
+   },
+   "giants_picture": true,
+   "frame_ms_without_with": [
+    23.9,
+    26.8
+   ],
+   "conds": {
+    "no_error": true,
+    "every_group": true,
+    "some_drink": true,
+    "a_herd_minds_its_own": true,
+    "flyers": true,
+    "it_answers_a_blow": true,
+    "hunters_hunt": true
+   },
+   "failed": []
+  },
+  {
+   "step": "wastefoes32",
+   "ok": true,
+   "goto": "ok|wasteland|859|-11301|11.35|1",
+   "slope_m": 0.4,
+   "tier": 1,
+   "at": [
+    919,
+    -11481
+   ],
+   "kinds": {
+    "Waste_Brute32": {
+     "height_cm": 244,
+     "mesh_cm": 313,
+     "low_bone_cm": 18.3,
+     "health": 130,
+     "picture": true,
+     "hits": 2,
+     "loss": 32.0,
+     "least_cm": 224,
+     "moved_cm": 376,
+     "branches": [
+      "chase",
+      "reach",
+      "stun",
+      "swing",
+      "unseen"
+     ],
+     "dies": true,
+     "lies_cm": 124
+    },
+    "Waste_Bloater32": {
+     "height_cm": 193,
+     "mesh_cm": 211,
+     "low_bone_cm": 14.0,
+     "health": 75,
+     "picture": true,
+     "hits": 3,
+     "loss": 29.0,
+     "least_cm": 157,
+     "moved_cm": 443,
+     "branches": [
+      "chase",
+      "reach",
+      "shoot",
+      "stun",
+      "swing",
+      "unseen"
+     ],
+     "dies": true,
+     "lies_cm": 62
+    },
+    "Waste_Crawler32": {
+     "height_cm": 105,
+     "mesh_cm": 111,
+     "low_bone_cm": 13.4,
+     "health": 58,
+     "picture": true,
+     "hits": 3,
+     "loss": 36.0,
+     "least_cm": 183,
+     "moved_cm": 417,
+     "branches": [
+      "chase",
+      "reach",
+      "stun",
+      "swing",
+      "unseen"
+     ],
+     "dies": true,
+     "lies_cm": 94
+    },
+    "Waste_Dog32": {
+     "height_cm": 95,
+     "mesh_cm": 111,
+     "low_bone_cm": 19.7,
+     "health": 33,
+     "picture": true,
+     "hits": 3,
+     "loss": 27.0,
+     "least_cm": 116,
+     "moved_cm": 484,
+     "branches": [
+      "chase",
+      "reach",
+      "stun",
+      "swing",
+      "unseen"
+     ],
+     "dies": true,
+     "lies_cm": 38
+    },
+    "Waste_Dead32": {
+     "height_cm": 154,
+     "mesh_cm": 183,
+     "low_bone_cm": 2.0,
+     "health": 50,
+     "picture": true,
+     "hits": 3,
+     "loss": 27.0,
+     "least_cm": 134,
+     "moved_cm": 466,
+     "branches": [
+      "chase",
+      "reach",
+      "swing",
+      "unseen"
+     ],
+     "dies": true,
+     "lies_cm": 21
+    },
+    "Waste_DeadMask32": {
+     "height_cm": 157,
+     "mesh_cm": 186,
+     "low_bone_cm": 5.8,
+     "health": 43,
+     "picture": true,
+     "hits": 3,
+     "loss": 30.0,
+     "least_cm": 131,
+     "moved_cm": 469,
+     "branches": [
+      "chase",
+      "reach",
+      "swing",
+      "unseen"
+     ],
+     "dies": true,
+     "lies_cm": 31
+    },
+    "Waste_DeadFat32": {
+     "height_cm": 161,
+     "mesh_cm": 184,
+     "low_bone_cm": 5.4,
+     "health": 90,
+     "picture": true,
+     "hits": 3,
+     "loss": 36.0,
+     "least_cm": 147,
+     "moved_cm": 453,
+     "branches": [
+      "chase",
+      "reach",
+      "swing",
+      "unseen"
+     ],
+     "dies": true,
+     "lies_cm": 25
+    },
+    "Waste_Zombie32": {
+     "height_cm": 89,
+     "mesh_cm": 181,
+     "low_bone_cm": 1.7,
+     "health": 45,
+     "picture": true,
+     "hits": 3,
+     "loss": 27.0,
+     "least_cm": 130,
+     "moved_cm": 495,
+     "branches": [
+      "chase",
+      "reach",
+      "swing",
+      "unseen"
+     ],
+     "dies": true,
+     "lies_cm": 99
+    },
+    "Waste_ZombieWoman32": {
+     "height_cm": 89,
+     "mesh_cm": 181,
+     "low_bone_cm": 2.1,
+     "health": 38,
+     "picture": true,
+     "hits": 3,
+     "loss": 24.0,
+     "least_cm": 90,
+     "moved_cm": 510,
+     "branches": [
+      "chase",
+      "reach",
+      "swing",
+      "unseen"
+     ],
+     "dies": true,
+     "lies_cm": 89
+    }
+   },
+   "horde": {
+    "laid": 50331652,
+    "bodies": 8,
+    "moved": 4,
+    "after_s": 15.2
+   },
+   "sides": {
+    "hounds_lost": 66.0,
+    "zombies_lost": 54.0
+   },
+   "groups_8km": {
+    "1": {
+     "Waste_Horde": 19,
+     "Raider_Lookouts": 24,
+     "Waste_Crawlers": 36,
+     "Raider_Band": 56,
+     "Waste_Hounds": 40,
+     "Waste_Bloaters": 30,
+     "Waste_Brutes": 32,
+     "Junk_Raiders": 24,
+     "Junk_Convoy": 21
+    },
+    "0": {}
+   },
+   "conds": {
+    "no_error": true,
+    "all_there": true,
+    "their_size": true,
+    "on_the_ground": true,
+    "each_hurts_her": true,
+    "each_dies": true,
+    "a_horde": true,
+    "sides_fight": true,
+    "all_groups": true,
+    "none_with_0": true
+   },
+   "failed": []
+  }
+ ],
+ "windows_hidden": "claude_ue5 - Unreal Editor, Message Log",
+ "square_dyn_res_found": 1,
+ "shots": [
+  "wd_h32e_flyers32.png",
+  "wd_h32e_herd32_hunt.png",
+  "wd_h32e_herd32_giants.png",
+  "wd_h32e_foe_waste_brute.png",
+  "wd_h32e_foe_waste_bloater.png",
+  "wd_h32e_foe_waste_crawler.png",
+  "wd_h32e_foe_waste_dog.png",
+  "wd_h32e_foe_waste_dead.png",
+  "wd_h32e_foe_waste_deadmask.png",
+  "wd_h32e_foe_waste_deadfat.png",
+  "wd_h32e_foe_waste_zombie.png",
+  "wd_h32e_foe_waste_zombiewoman.png"
+ ],
+ "error": null,
+ "saves_put_back": 1,
+ "windows_shown_again": 2
+}

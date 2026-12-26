@@ -131,7 +131,7 @@ bool URDCombatComponent::InFight31() const
 	if (T - LastHurtTime < 6.f || T - LastHitTime < 6.f) return true;
 	const FVector At = GetOwner()->GetActorLocation();
 	for (const ARDMonster* M : Generator->GetMonsters())
-		if (IsValid(M) && !M->IsDead() && !M->IsAlly() && M->IsAggro() && FVector::DistSquared(M->GetActorLocation(), At) < FMath::Square(4000.f)) return true;
+		if (IsValid(M) && !M->IsDead() && !M->IsAlly() && M->IsAggro() && !M->IsBusyElsewhere32() && FVector::DistSquared(M->GetActorLocation(), At) < FMath::Square(4000.f)) return true;
 	return false;
 }
 

@@ -1,0 +1,836 @@
+{
+ "pieces": {
+  "SM_S32_BoneHeap": {
+   "fbx": "SM_S32_BoneHeap.fbx",
+   "what": "a heap of giants' bones on a low mound of earth",
+   "triangles": 8380,
+   "slots": [
+    "S32_Bone"
+   ],
+   "maps": {
+    "S32_Bone": [
+     "T_S32_Bone_D.png",
+     "T_S32_Bone_N.png",
+     "T_S32_Bone_ORM.png"
+    ]
+   },
+   "box_cm": {
+    "min": [
+     -160.1,
+     -140.8,
+     -5.0
+    ],
+    "max": [
+     148.4,
+     177.4,
+     142.4
+    ]
+   },
+   "size_cm": [
+    308.5,
+    318.2,
+    147.4
+   ],
+   "foot_radius_cm": 179.5,
+   "faults": {
+    "islands": 25,
+    "open_edges": 0,
+    "inside_out": 0,
+    "thin_triangles": 1,
+    "one_plane_cm2": 0.0
+   },
+   "read_back": {
+    "triangles": 8377,
+    "same_box": true,
+    "slots": [
+     "S32_Bone"
+    ],
+    "colours": 1
+   }
+  },
+  "SM_S32_EggShell": {
+   "fbx": "SM_S32_EggShell.fbx",
+   "what": "a hatched egg's two broken halves and chips",
+   "triangles": 1856,
+   "slots": [
+    "S32_Nest"
+   ],
+   "maps": {
+    "S32_Nest": [
+     "T_S32_Nest_D.png",
+     "T_S32_Nest_N.png",
+     "T_S32_Nest_ORM.png"
+    ]
+   },
+   "box_cm": {
+    "min": [
+     -33.4,
+     -26.3,
+     -0.4
+    ],
+    "max": [
+     27.1,
+     25.1,
+     28.5
+    ]
+   },
+   "size_cm": [
+    60.5,
+    51.4,
+    28.9
+   ],
+   "foot_radius_cm": 33.9,
+   "faults": {
+    "islands": 9,
+    "open_edges": 0,
+    "inside_out": 0,
+    "thin_triangles": 0,
+    "one_plane_cm2": 0.0
+   },
+   "read_back": {
+    "triangles": 1856,
+    "same_box": true,
+    "slots": [
+     "S32_Nest"
+    ],
+    "colours": 1
+   }
+  },
+  "SM_S32_Egg_A": {
+   "fbx": "SM_S32_Egg_A.fbx",
+   "what": "a buff egg speckled with brown, 38 cm, lying",
+   "triangles": 780,
+   "slots": [
+    "S32_Nest"
+   ],
+   "maps": {
+    "S32_Nest": [
+     "T_S32_Nest_D.png",
+     "T_S32_Nest_N.png",
+     "T_S32_Nest_ORM.png"
+    ]
+   },
+   "box_cm": {
+    "min": [
+     -18.0,
+     -14.4,
+     -1.2
+    ],
+    "max": [
+     18.0,
+     14.4,
+     26.5
+    ]
+   },
+   "size_cm": [
+    36.1,
+    28.9,
+    27.7
+   ],
+   "foot_radius_cm": 19.2,
+   "faults": {
+    "islands": 1,
+    "open_edges": 0,
+    "inside_out": 0,
+    "thin_triangles": 0,
+    "one_plane_cm2": 0.0
+   },
+   "read_back": {
+    "triangles": 780,
+    "same_box": true,
+    "slots": [
+     "S32_Nest"
+    ],
+    "colours": 1
+   }
+  },
+  "SM_S32_Egg_B": {
+   "fbx": "SM_S32_Egg_B.fbx",
+   "what": "a grey-green egg with dark blotches, 31 cm, standing aslant",
+   "triangles": 780,
+   "slots": [
+    "S32_Nest"
+   ],
+   "maps": {
+    "S32_Nest": [
+     "T_S32_Nest_D.png",
+     "T_S32_Nest_N.png",
+     "T_S32_Nest_ORM.png"
+    ]
+   },
+   "box_cm": {
+    "min": [
+     -13.1,
+     -12.6,
+     -1.2
+    ],
+    "max": [
+     13.1,
+     12.6,
+     28.6
+    ]
+   },
+   "size_cm": [
+    26.2,
+    25.3,
+    29.8
+   ],
+   "foot_radius_cm": 13.3,
+   "faults": {
+    "islands": 1,
+    "open_edges": 0,
+    "inside_out": 0,
+    "thin_triangles": 0,
+    "one_plane_cm2": 0.0
+   },
+   "read_back": {
+    "triangles": 780,
+    "same_box": true,
+    "slots": [
+     "S32_Nest"
+    ],
+    "colours": 1
+   }
+  },
+  "SM_S32_LimbBone_A": {
+   "fbx": "SM_S32_LimbBone_A.fbx",
+   "what": "a giant's thigh bone, 2.3 m, lying half sunk",
+   "triangles": 1932,
+   "slots": [
+    "S32_Bone"
+   ],
+   "maps": {
+    "S32_Bone": [
+     "T_S32_Bone_D.png",
+     "T_S32_Bone_N.png",
+     "T_S32_Bone_ORM.png"
+    ]
+   },
+   "box_cm": {
+    "min": [
+     -124.1,
+     -31.7,
+     -12.3
+    ],
+    "max": [
+     123.5,
+     23.9,
+     35.2
+    ]
+   },
+   "size_cm": [
+    247.6,
+    55.6,
+    47.4
+   ],
+   "foot_radius_cm": 124.1,
+   "faults": {
+    "islands": 1,
+    "open_edges": 0,
+    "inside_out": 0,
+    "thin_triangles": 0,
+    "one_plane_cm2": 0.0
+   },
+   "read_back": {
+    "triangles": 1932,
+    "same_box": true,
+    "slots": [
+     "S32_Bone"
+    ],
+    "colours": 1
+   }
+  },
+  "SM_S32_LimbBone_B": {
+   "fbx": "SM_S32_LimbBone_B.fbx",
+   "what": "a shin bone standing out of the earth, snapped and hollow, a rib beside it",
+   "triangles": 2042,
+   "slots": [
+    "S32_Bone"
+   ],
+   "maps": {
+    "S32_Bone": [
+     "T_S32_Bone_D.png",
+     "T_S32_Bone_N.png",
+     "T_S32_Bone_ORM.png"
+    ]
+   },
+   "box_cm": {
+    "min": [
+     -97.9,
+     -21.3,
+     -13.5
+    ],
+    "max": [
+     67.2,
+     65.5,
+     113.0
+    ]
+   },
+   "size_cm": [
+    165.2,
+    86.8,
+    126.5
+   ],
+   "foot_radius_cm": 98.0,
+   "faults": {
+    "islands": 2,
+    "open_edges": 0,
+    "inside_out": 0,
+    "thin_triangles": 0,
+    "one_plane_cm2": 0.0
+   },
+   "read_back": {
+    "triangles": 2040,
+    "same_box": true,
+    "slots": [
+     "S32_Bone"
+    ],
+    "colours": 1
+   }
+  },
+  "SM_S32_Nest": {
+   "fbx": "SM_S32_Nest.fbx",
+   "what": "a nest 3 m across: an earth rim woven with twigs, fern fronds, a hollow for the eggs",
+   "triangles": 10880,
+   "slots": [
+    "S32_Nest"
+   ],
+   "maps": {
+    "S32_Nest": [
+     "T_S32_Nest_D.png",
+     "T_S32_Nest_N.png",
+     "T_S32_Nest_ORM.png"
+    ]
+   },
+   "box_cm": {
+    "min": [
+     -159.2,
+     -148.0,
+     -5.0
+    ],
+    "max": [
+     160.2,
+     160.9,
+     58.1
+    ]
+   },
+   "size_cm": [
+    319.4,
+    309.0,
+    63.1
+   ],
+   "foot_radius_cm": 177.5,
+   "faults": {
+    "islands": 236,
+    "open_edges": 0,
+    "inside_out": 0,
+    "thin_triangles": 0,
+    "one_plane_cm2": 0.0
+   },
+   "hollow_cm": [
+    0,
+    0,
+    11.0
+   ],
+   "hollow_radius_cm": 62,
+   "rim_height_cm": 44,
+   "read_back": {
+    "triangles": 10880,
+    "same_box": true,
+    "slots": [
+     "S32_Nest"
+    ],
+    "colours": 1
+   }
+  },
+  "SM_S32_PetrifiedLog_A": {
+   "fbx": "SM_S32_PetrifiedLog_A.fbx",
+   "what": "a petrified trunk, 6 m, broken into drums of agate",
+   "triangles": 1246,
+   "slots": [
+    "S32_Petrified"
+   ],
+   "maps": {
+    "S32_Petrified": [
+     "T_S32_Petrified_D.png",
+     "T_S32_Petrified_N.png",
+     "T_S32_Petrified_ORM.png"
+    ]
+   },
+   "box_cm": {
+    "min": [
+     -301.6,
+     -91.3,
+     -20.2
+    ],
+    "max": [
+     302.5,
+     83.4,
+     86.1
+    ]
+   },
+   "size_cm": [
+    604.1,
+    174.6,
+    106.2
+   ],
+   "foot_radius_cm": 303.7,
+   "faults": {
+    "islands": 18,
+    "open_edges": 0,
+    "inside_out": 0,
+    "thin_triangles": 0,
+    "one_plane_cm2": 0.0
+   },
+   "read_back": {
+    "triangles": 1246,
+    "same_box": true,
+    "slots": [
+     "S32_Petrified"
+    ],
+    "colours": 1
+   }
+  },
+  "SM_S32_PetrifiedLog_B": {
+   "fbx": "SM_S32_PetrifiedLog_B.fbx",
+   "what": "a petrified trunk, 3 m, broken: agate-coloured rings in its cut ends, a drum split along its grain",
+   "triangles": 938,
+   "slots": [
+    "S32_Petrified"
+   ],
+   "maps": {
+    "S32_Petrified": [
+     "T_S32_Petrified_D.png",
+     "T_S32_Petrified_N.png",
+     "T_S32_Petrified_ORM.png"
+    ]
+   },
+   "box_cm": {
+    "min": [
+     -152.8,
+     -101.2,
+     -17.8
+    ],
+    "max": [
+     171.4,
+     165.2,
+     101.1
+    ]
+   },
+   "size_cm": [
+    324.2,
+    266.4,
+    118.9
+   ],
+   "foot_radius_cm": 179.1,
+   "faults": {
+    "islands": 21,
+    "open_edges": 0,
+    "inside_out": 0,
+    "thin_triangles": 0,
+    "one_plane_cm2": 0.0
+   },
+   "read_back": {
+    "triangles": 938,
+    "same_box": true,
+    "slots": [
+     "S32_Petrified"
+    ],
+    "colours": 1
+   }
+  },
+  "SM_S32_PetrifiedStand": {
+   "fbx": "SM_S32_PetrifiedStand.fbx",
+   "what": "three petrified stumps where they grew, broken off at 2 m, 1.1 m and 0.6 m",
+   "triangles": 1324,
+   "slots": [
+    "S32_Petrified"
+   ],
+   "maps": {
+    "S32_Petrified": [
+     "T_S32_Petrified_D.png",
+     "T_S32_Petrified_N.png",
+     "T_S32_Petrified_ORM.png"
+    ]
+   },
+   "box_cm": {
+    "min": [
+     -132.7,
+     -136.9,
+     -14.8
+    ],
+    "max": [
+     155.4,
+     163.7,
+     206.5
+    ]
+   },
+   "size_cm": [
+    288.1,
+    300.6,
+    221.4
+   ],
+   "foot_radius_cm": 177.4,
+   "faults": {
+    "islands": 23,
+    "open_edges": 0,
+    "inside_out": 0,
+    "thin_triangles": 0,
+    "one_plane_cm2": 0.0
+   },
+   "read_back": {
+    "triangles": 1324,
+    "same_box": true,
+    "slots": [
+     "S32_Petrified"
+    ],
+    "colours": 1
+   }
+  },
+  "SM_S32_RibCage": {
+   "fbx": "SM_S32_RibCage.fbx",
+   "what": "a giant's ribs standing over its back's line, 6 m long; she walks through it along X",
+   "triangles": 8472,
+   "slots": [
+    "S32_Bone"
+   ],
+   "maps": {
+    "S32_Bone": [
+     "T_S32_Bone_D.png",
+     "T_S32_Bone_N.png",
+     "T_S32_Bone_ORM.png"
+    ]
+   },
+   "box_cm": {
+    "min": [
+     -328.0,
+     -163.5,
+     -15.6
+    ],
+    "max": [
+     320.3,
+     163.4,
+     370.3
+    ]
+   },
+   "size_cm": [
+    648.3,
+    326.9,
+    386.0
+   ],
+   "foot_radius_cm": 320.0,
+   "faults": {
+    "islands": 35,
+    "open_edges": 0,
+    "inside_out": 0,
+    "thin_triangles": 0,
+    "one_plane_cm2": 0.0
+   },
+   "read_back": {
+    "triangles": 8436,
+    "same_box": true,
+    "slots": [
+     "S32_Bone"
+    ],
+    "colours": 1
+   },
+   "clear_cm": {
+    "height_over_a_lane_220_wide": 233.6,
+    "width_up_to_220_high": 250.5
+   }
+  },
+  "SM_S32_Skull_Horned": {
+   "fbx": "SM_S32_Skull_Horned.fbx",
+   "what": "a three-horned plant eater's skull, 2 m, its frill whole, one horn's tip broken off",
+   "triangles": 4156,
+   "slots": [
+    "S32_Bone"
+   ],
+   "maps": {
+    "S32_Bone": [
+     "T_S32_Bone_D.png",
+     "T_S32_Bone_N.png",
+     "T_S32_Bone_ORM.png"
+    ]
+   },
+   "box_cm": {
+    "min": [
+     -67.5,
+     -105.5,
+     -25.6
+    ],
+    "max": [
+     112.2,
+     80.5,
+     175.8
+    ]
+   },
+   "size_cm": [
+    179.8,
+    186.0,
+    201.5
+   ],
+   "foot_radius_cm": 103.8,
+   "faults": {
+    "islands": 8,
+    "open_edges": 0,
+    "inside_out": 0,
+    "thin_triangles": 0,
+    "one_plane_cm2": 0.0
+   },
+   "read_back": {
+    "triangles": 4136,
+    "same_box": true,
+    "slots": [
+     "S32_Bone"
+    ],
+    "colours": 1
+   }
+  },
+  "SM_S32_Skull_Tyrant": {
+   "fbx": "SM_S32_Skull_Tyrant.fbx",
+   "what": "a great meat eater's skull, 1.5 m, its jaw open and half sunk",
+   "triangles": 5484,
+   "slots": [
+    "S32_Bone"
+   ],
+   "maps": {
+    "S32_Bone": [
+     "T_S32_Bone_D.png",
+     "T_S32_Bone_N.png",
+     "T_S32_Bone_ORM.png"
+    ]
+   },
+   "box_cm": {
+    "min": [
+     -102.5,
+     -36.5,
+     -14.6
+    ],
+    "max": [
+     65.3,
+     45.3,
+     87.9
+    ]
+   },
+   "size_cm": [
+    167.8,
+    81.8,
+    102.5
+   ],
+   "foot_radius_cm": 103.0,
+   "faults": {
+    "islands": 40,
+    "open_edges": 0,
+    "inside_out": 0,
+    "thin_triangles": 0,
+    "one_plane_cm2": 0.0
+   },
+   "read_back": {
+    "triangles": 5478,
+    "same_box": true,
+    "slots": [
+     "S32_Bone"
+    ],
+    "colours": 1
+   }
+  },
+  "SM_S32_Spine": {
+   "fbx": "SM_S32_Spine.fbx",
+   "what": "a giant's backbone lying in a curve, 8 m, from its hips to its tail, one bone rolled out of line",
+   "triangles": 4620,
+   "slots": [
+    "S32_Bone"
+   ],
+   "maps": {
+    "S32_Bone": [
+     "T_S32_Bone_D.png",
+     "T_S32_Bone_N.png",
+     "T_S32_Bone_ORM.png"
+    ]
+   },
+   "box_cm": {
+    "min": [
+     -395.1,
+     -85.1,
+     -22.0
+    ],
+    "max": [
+     372.7,
+     132.7,
+     115.3
+    ]
+   },
+   "size_cm": [
+    767.9,
+    217.7,
+    137.4
+   ],
+   "foot_radius_cm": 400.0,
+   "faults": {
+    "islands": 18,
+    "open_edges": 0,
+    "inside_out": 0,
+    "thin_triangles": 0,
+    "one_plane_cm2": 0.0
+   },
+   "read_back": {
+    "triangles": 4584,
+    "same_box": true,
+    "slots": [
+     "S32_Bone"
+    ],
+    "colours": 1
+   }
+  },
+  "SM_S32_TarBubble": {
+   "fbx": "SM_S32_TarBubble.fbx",
+   "what": "a bubble of tar half out of it, 25 cm across",
+   "triangles": 308,
+   "slots": [
+    "S32_Tar"
+   ],
+   "maps": {
+    "S32_Tar": [
+     "T_S32_Tar_D.png",
+     "T_S32_Tar_N.png",
+     "T_S32_Tar_ORM.png"
+    ]
+   },
+   "box_cm": {
+    "min": [
+     -14.0,
+     -13.9,
+     -2.0
+    ],
+    "max": [
+     14.0,
+     13.9,
+     12.4
+    ]
+   },
+   "size_cm": [
+    28.0,
+    27.7,
+    14.4
+   ],
+   "foot_radius_cm": 14.0,
+   "faults": {
+    "islands": 1,
+    "open_edges": 0,
+    "inside_out": 0,
+    "thin_triangles": 0,
+    "one_plane_cm2": 0.0
+   },
+   "read_back": {
+    "triangles": 308,
+    "same_box": true,
+    "slots": [
+     "S32_Tar"
+    ],
+    "colours": 1
+   }
+  },
+  "SM_S32_TarPit": {
+   "fbx": "SM_S32_TarPit.fbx",
+   "what": "a tar pit's shore, 9 m across: a low cracked crust that lies on the ground, open in its middle for SM_S32_TarSurface",
+   "triangles": 5196,
+   "slots": [
+    "S32_Tar"
+   ],
+   "maps": {
+    "S32_Tar": [
+     "T_S32_Tar_D.png",
+     "T_S32_Tar_N.png",
+     "T_S32_Tar_ORM.png"
+    ]
+   },
+   "box_cm": {
+    "min": [
+     -453.4,
+     -446.7,
+     -14.0
+    ],
+    "max": [
+     477.7,
+     446.6,
+     44.3
+    ]
+   },
+   "size_cm": [
+    931.1,
+    893.3,
+    58.3
+   ],
+   "foot_radius_cm": 475.0,
+   "faults": {
+    "islands": 68,
+    "open_edges": 0,
+    "inside_out": 0,
+    "thin_triangles": 0,
+    "one_plane_cm2": 0.0
+   },
+   "tar_line_cm": 4.5,
+   "tar_radius_cm": [
+    306,
+    411
+   ],
+   "read_back": {
+    "triangles": 5196,
+    "same_box": true,
+    "slots": [
+     "S32_Tar"
+    ],
+    "colours": 1
+   }
+  },
+  "SM_S32_TarSurface": {
+   "fbx": "SM_S32_TarSurface.fbx",
+   "what": "the pit's tar: a flat glossy sheet of small triangles with slow bulges (a material can lift it), laid at the same place as SM_S32_TarPit",
+   "triangles": 4608,
+   "slots": [
+    "S32_TarSurface"
+   ],
+   "maps": {
+    "S32_TarSurface": [
+     "T_S32_TarSurface_D.png",
+     "T_S32_TarSurface_N.png",
+     "T_S32_TarSurface_ORM.png"
+    ]
+   },
+   "box_cm": {
+    "min": [
+     -369.4,
+     -349.7,
+     -6.0
+    ],
+    "max": [
+     414.2,
+     371.1,
+     8.4
+    ]
+   },
+   "size_cm": [
+    783.5,
+    720.8,
+    14.4
+   ],
+   "foot_radius_cm": 390.0,
+   "faults": {
+    "islands": 1,
+    "open_edges": 0,
+    "inside_out": 0,
+    "thin_triangles": 0,
+    "one_plane_cm2": 0.0
+   },
+   "read_back": {
+    "triangles": 4608,
+    "same_box": true,
+    "slots": [
+     "S32_TarSurface"
+    ],
+    "colours": 1
+   }
+  }
+ }
+}

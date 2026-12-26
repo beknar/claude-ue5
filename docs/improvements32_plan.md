@@ -77,14 +77,14 @@ InvokeAI with cut masks. Nanite, wind by `977 wind`'s way, the scatter's local a
 at the streams. **No grass**: ferns and club moss cover the ground, as before the grasses came. **Test:** `888 plants32`: counts by kind, none floating,
 none of the savannahs' grass, pictures; the frame rate against the savannahs' at one hour.
 
-## PR 4: the plant eaters (`dino32.py`, `985 dinos`)
+## PR 4: the plant eaters (`dino32.py`, `985 dinos`) - done
 
 A shared builder on `farm_animals.py`'s metaball skin and rig and `animals25.py`'s painted, baked textures (scales, folds, stripes; 2048 for the giants).
 **Brachiosaurus** (22 m long, 12 m high), **Triceratops** (8 m), **Stegosaurus** (7 m, its plates), **Ankylosaurus** (6 m, its club), **Parasaurolophus** (9 m),
 **Gallimimus** (4 m). Clips each: Idle, Graze, Walk, Run (not the sauropod), Attack (two where it has two weapons), Hit, Death, Call. Measured on the skinned
 mesh: planted feet's slide, the stride's speed, the lowest point, no limb through the body, the loop's seam. Two colourings each.
 
-## PR 5: the hunters and flyers (the same scripts)
+## PR 5: the hunters and flyers (the same scripts) - done
 
 **Tyrannosaurus** (12 m), **Allosaurus** (8.5 m), **Velociraptor** (feathered, 2 m), **Dilophosaurus** (6 m), **Spinosaurus** (14 m, by water), **Pteranodon** (6 m across,
 Glide and Flap), **Compsognathus** (1 m, in swarms). Clips: Idle, Walk, Run, Attack1 to 3 (bite, tail, claw), Roar, Hit, Death.
@@ -102,7 +102,7 @@ What the dinosaurs, zombies and vehicles need and `ARDMonster` lacks. The other 
 - **Far mode:** past a distance a body's pose ticks slower and at last stands, as the towns' crowds.
 - **Test:** `888 bodies32`: her real walk pushed at a tail and a neck, her real weapon striking them; a tail blow landing behind; a pin against a rock.
 
-## PR 7: herds and hunters (C++ `RDList32c.cpp`, `985 dinofoes`; `rd.Herds32`)
+## PR 7: herds and hunters (C++ `RDList32c.cpp`, `985 dinofoes`; `rd.Herds32`) - done
 
 - **Kinds** on brokenspire's monster table, written by `985` with their own sizes (980's clamps are for men), typed, with resistances, health and blows by tier;
   loot (hide, horn, claw, tooth, meat, egg) on every map of the game.
@@ -111,12 +111,12 @@ What the dinosaurs, zombies and vehicles need and `ARDMonster` lacks. The other 
 - **Hunters:** raptors in packs, the tyrannosaur alone, its steps shaking her view, its roar heard far; they take the herds' weak ones. Pteranodons over the cliffs.
 - **Tests:** `888 dinos32` (each kind laid: its size, feet and blow measured), `herds32` (peaceful, defending, fleeing, kept dead; the frame's time by herd).
 
-## PR 8: the steppes' places (`985 steppes`)
+## PR 8: the steppes' places (`985 steppes`) - done
 
 Nests with eggs and a parent near, tar pits that hold and slow, a boneyard of giant skeletons, watering places where the herds drink, footprints, fern hollows, petrified logs.
 **Test:** `888 steppes32`; the biome's look beside pictures of the savannahs.
 
-## PR 9: the wasteland's look (`985 waste`, `wasteart32.py`)
+## PR 9: the wasteland's look (`985 waste`, `wasteart32.py`) - done
 
 Packs copied from the library as `980 packs` does. Cracked earth and dust decals (InvokeAI), dead trees, tumbleweed that rolls, dry scrub, broken roads with
 faded lines, leaning poles, **abandoned cars** in ones and queues, junk heaps, tyres, signs, ruined houses with an inside, a petrol station, a bunker's
@@ -170,7 +170,7 @@ the priest needs a service of the wilds' own; the test measures her health befor
 Five open houses of dark stone with glowing runes, **spires**, a rune circle, floating crystals, an orrery, an obelisk, violet and cyan lamps, a warded wall, mages for folk.
 **Creatures of light** walk and drift there. **Test:** `888 village32=arcane`.
 
-## PR 17: the regions' own things (`985 regions`)
+## PR 17: the regions' own things (`985 regions`) - done
 
 What PR 2 shared is made the biomes' own: herbs, potions' terrain, contracts' beasts, landmarks, camps, ruins and caves' finds of the steppes and the wasteland, music and
 ambient sounds from the library, road travellers and encounters (a hunter with a cart of bones; a scavengers' convoy), the maps' symbols for the village kinds, the game

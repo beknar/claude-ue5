@@ -5,14 +5,20 @@
            name, the regions' landmarks, collectibles, herbs, hot regions, far storms, potions' terrain, the swarms (SWARMS below; no animals: the
            steppes' are PR 7's). Run it again after 887 data, 912, 924, 926, 936, 938 data, 943 data, 951 tents, 979 potions or 980 monsters (those
            read the same json, so only 887 data and 890 fauna leave something for it to do)
+           biomes=foliage: the two's plants from the json too (985 plants does it); then 977 layers,wind,blend and 944 nanite_wild
+  ground   on brokenspire: the two biomes' ground alone from biomes.json (colours, layers, ponds, relief), their plants and later stages' marks left
   caves    on the cave level (PR 2): the caves' regions (treasure16.json) name the two; run it after 945 items or 945 level
   villages[=all|=<part>+<part>]  the forge, holy and arcane villages (PR 13, villages32.py): their kits' meshes (those missing, all, or those named), their pieces,
            houses, gates and words on brokenspire; run it again after 916, then 951 windows
+  plants   (PR 3) the steppes' Mesozoic plants, plants32_ue.py; then 944 nanite_wild, 927 collide fix
   wastefoes[=again]  (PR 10) the wasteland's mutants, zombies and wild dogs, creatures32_ue.py: their voices, bodies, table rows and groups; then as junkcars
   survivors[=again]  (PR 11) the wasteland's survivors in arms, survivors32_ue.py; then as junkcars
   dinofoes[=again]   (PR 7) the steppes' dinosaurs, the same way
-  junkcars[=again]   (PR 12) the wasteland's junk vehicles, junkcars32_ue.py on foes32_ue.py; then 979 types,resist, 910, 935, 945 level
-  plants   (PR 3) the steppes' Mesozoic plants, plants32_ue.py; then 944 nanite_wild, 927 collide fix
+  junkcars[=again]   (PR 12) the wasteland's junk vehicles, junkcars32_ue.py on foes32_ue.py (their crews are the survivors' kinds); then 979 types,resist, 910, 935, 945 level
+  things[=<icons dir>]  the two lands' things and the rusty weapons on every map of the game, things32_ue.py; it ends by giving every group its loot
+  steppes[=again], waste[=again]  (PR 8, 9) the two lands' places, places32_ue.py; again after 926 scenery
+  regions[=nosound]  (PR 17) their music, travellers and beasts for the boards, regions32_ue.py; again after 920 events and 939
+  The order from nothing: plants, biomes, ground, caves, villages, survivors, junkcars, dinofoes, wastefoes, things, steppes, waste, regions
 Then 869. Nothing is deleted: a row already there is replaced in place."""
 import gc, importlib.util, json, os, sys
 import unreal
@@ -66,7 +72,7 @@ def rows(g, prop, table, what, key="name"):
     P(f"{what}: {n} rows given" + (f" (not on the level: {lost})" if lost else ""))
 
 
-def biomes():
+def biomes(foliage=""):
     les, g = level("brokenspire")
     keep = sys.argv; sys.argv = ["887", "none"]          # (887's functions alone: no part of it runs)
     sp = importlib.util.spec_from_file_location("w887", os.path.join(HERE, "887_wilderness.py")); W = importlib.util.module_from_spec(sp); sp.loader.exec_module(W); sys.argv = keep
@@ -74,7 +80,10 @@ def biomes():
     bs = list(g.get_editor_property("wild_biomes")); names = [str(b.get_editor_property("name")) for b in bs]
     for b in new:
         n = str(b.get_editor_property("name"))
-        if n in names: bs[names.index(n)] = b
+        if n in names:
+            # (its plants as the level has them, with the scatter's rules, the swaying copies and the grass's colour that 977 put on them)
+            if foliage != "foliage": b.set_editor_property("foliage", bs[names.index(n)].get_editor_property("foliage"))
+            bs[names.index(n)] = b
         else: bs.append(b); names.append(n)
     assert names[-2:] == list(NEW), names[-4:]
     g.set_editor_property("wild_biomes", bs); P(f"{len(bs)} biomes")
@@ -106,6 +115,19 @@ def biomes():
     g.modify(); assert les.save_current_level()
 
 
+def ground():
+    """the new biomes' ground alone (its colours, its layers, its ponds) from biomes.json onto the level's rows: their plants and the marks later stages put on them stay"""
+    les, g = level("brokenspire")
+    keep = sys.argv; sys.argv = ["887", "none"]
+    sp = importlib.util.spec_from_file_location("w887", os.path.join(HERE, "887_wilderness.py")); W = importlib.util.module_from_spec(sp); sp.loader.exec_module(W); sys.argv = keep
+    new, _ = W.biome_rows(js("wilderness", "biomes.json"), NEW); bs = list(g.get_editor_property("wild_biomes")); n = 0
+    for b in new:
+        i = next(k for k, r in enumerate(bs) if str(r.get_editor_property("name")) == str(b.get_editor_property("name"))); r = bs[i]
+        for p in ("color_a", "color_b", "rock", "layers", "ponds", "base", "amp", "swale", "swale_m", "relief_flat", "local_flat", "drain_m", "drain_len_m", "drain_w"): r.set_editor_property(p, b.get_editor_property(p))
+        bs[i] = r; n += 1
+    g.set_editor_property("wild_biomes", bs); g.modify(); assert les.save_current_level(); P(f"the ground of {n} biomes")
+
+
 def caves():
     les, g = level("caves"); rows(g, "cave_regions16", named(js("caves", "treasure16.json")), "cave regions"); g.modify(); assert les.save_current_level()
 
@@ -115,6 +137,11 @@ def villages(only=""):
 
 
 PARTS = [p for p in (sys.argv[1].split(",") if len(sys.argv) > 1 else []) if p]
+def plants(only=""):
+    import importlib
+    sys.path.insert(0, HERE); import plants32_ue; importlib.reload(plants32_ue); plants32_ue.run(P, level, biomes, only)
+
+
 def module(name):
     import importlib
     if HERE not in sys.path: sys.path.insert(0, HERE)
@@ -122,12 +149,15 @@ def module(name):
     return x
 
 
-def plants(only=""):
-    import importlib
-    sys.path.insert(0, HERE); import plants32_ue; importlib.reload(plants32_ue); plants32_ue.run(P, level, biomes, only)
-
-
-FUN = {"biomes": biomes, "caves": caves, "wastefoes": lambda again="": module("creatures32_ue").run(P, level, "waste_game.json", again), "survivors": lambda again="": module("survivors32_ue").run(P, level, again), "dinofoes": lambda again="": module("creatures32_ue").run(P, level, "dinos_game.json", again), "junkcars": lambda again="": module("junkcars32_ue").run(P, level, again), "plants": plants, "villages": villages}
+FUN = {"biomes": biomes, "ground": ground, "caves": caves, "plants": plants, "villages": villages,
+       "things": lambda folder="": module("things32_ue").run(P, folder),
+       "wastefoes": lambda again="": module("creatures32_ue").run(P, level, "waste_game.json", again),
+       "dinofoes": lambda again="": module("creatures32_ue").run(P, level, "dinos_game.json", again),
+       "survivors": lambda again="": module("survivors32_ue").run(P, level, again),
+       "junkcars": lambda again="": module("junkcars32_ue").run(P, level, again),
+       "regions": lambda nosound="": module("regions32_ue").run(P, level, nosound),
+       "steppes": lambda again="": module("places32_ue").run(P, level, "steppes", again),
+       "waste": lambda again="": module("places32_ue").run(P, level, "waste", again)}
 assert PARTS and all(p.split("=")[0] in FUN for p in PARTS), ("985 <part>:", list(FUN))
 for p in PARTS: FUN[p.split("=")[0]](*p.split("=")[1:])
 print("985 " + " | ".join(REPORT))

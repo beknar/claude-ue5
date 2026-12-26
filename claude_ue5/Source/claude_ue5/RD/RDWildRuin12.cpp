@@ -13,6 +13,7 @@
 #include "RD/RDCombat.h"
 #include "RD/RDMonster.h"
 #include "RD/RDSection.h"
+#include "Components/DecalComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/HierarchicalInstancedStaticMeshComponent.h"
 #include "NiagaraComponent.h"
@@ -311,6 +312,13 @@ float ARDDungeonGenerator::WildPartsGroundZ(const FVector& L) const
 	{
 		const FVector2D D = P - W.At;
 		float T;
+		if (W.Type == TEXT("plane"))
+		{
+			// (the list of 2026-12-25: a road or a pool laid along the slope (RDLaySlope32): what is laid on it stands on its own plane)
+			const FVector2D Q = D.GetRotated(-W.Yaw);
+			if (FMath::Abs(Q.X) < W.R && FMath::Abs(Q.Y) < W.R2) Lift = FMath::Max(Lift, (W.H + W.Crater * (float)D.X + W.By * (float)D.Y) * 100.f - (float)WildGroundZ(L));
+			continue;
+		}
 		if (W.Type == TEXT("ridge"))
 		{
 			const FVector2D Ax(FMath::Cos(FMath::DegreesToRadians(W.Yaw)), FMath::Sin(FMath::DegreesToRadians(W.Yaw)));
@@ -567,7 +575,10 @@ void ARDDungeonGenerator::LayWildParts(ARDWildChunk* C, const FRDWildPlace& P, c
 		const FString FxName = M.FindRef(TEXT("fx"));
 		UNiagaraSystem* FxSys = nullptr;
 		if (!FxName.IsEmpty()) { if (const TObjectPtr<UNiagaraSystem>* Fs = WildSceneryFx.Find(FName(*(TEXT("f13_") + FxName)))) FxSys = Fs->Get(); }
-		if (Ms.Num() == 0 && BoxPiece.IsEmpty() && !FxSys) { UE_LOG(LogRDRuin12, Verbose, TEXT("RDRUIN %s: no pieces %s"), *K.Name.ToString(), *Pre); continue; }
+		// (the list of 2026-12-25, PR 8: a decal laid at the layout's points: decal=<WildSceneryMats' "m13_<name>">, len= and wide= in metres)
+		UMaterialInterface* Dec32 = nullptr;
+		if (const FString Dn = M.FindRef(TEXT("decal")); !Dn.IsEmpty()) if (const TObjectPtr<UMaterialInterface>* Mi = WildSceneryMats.Find(FName(*(TEXT("m13_") + Dn)))) Dec32 = Mi->Get();
+		if (Ms.Num() == 0 && BoxPiece.IsEmpty() && !FxSys && !Dec32) { UE_LOG(LogRDRuin12, Verbose, TEXT("RDRUIN %s: no pieces %s"), *K.Name.ToString(), *Pre); continue; }
 		const bool bInst = RDR12Num(M, TEXT("inst"), 0.f, R) > 0.5f, bFar = RDR12Num(M, TEXT("far"), 0.f, R) > 0.5f;
 		// (inst=1: one component a mesh within this part, with this part's collision, culling and see-through (PR #65's review: a map
 		// kept over the parts gave a later part the first one's))
@@ -692,6 +703,12 @@ void ARDDungeonGenerator::LayWildParts(ARDWildChunk* C, const FRDWildPlace& P, c
 				if (UStaticMeshComponent* Pc = LayWildPiece(C, Pre, Wxy, Wyaw, Sm, Sink, bCol, false, R)) { ++Rec.Pieces; Rec.Comps.Add(Pc); Rec.Lifts.Add(-1.f); SeeOnly(Pc); }
 				continue;
 			}
+			if (Dec32)
+			{
+				const FVector Wp(Wxy.X * 100.0, Wxy.Y * 100.0, WildPartsGroundZ(FVector(Wxy.X * 100.0, Wxy.Y * 100.0, 0.0)));
+				if (UDecalComponent* Dc = MakeSceneryDecal32(C, C->Ground, Dec32, Wp, Wyaw, RDR12Num(M, TEXT("len"), 1.f, R) * 100.f * Sm, RDR12Num(M, TEXT("wide"), 1.f, R) * 100.f * Sm)) { ++Rec.Pieces; Rec.Decals32.Add(Dc); }
+				continue;
+			}
 			if (FxSys)
 			{
 				// (an effect on the ground there, lifted z metres, scaled by s; shown at its hours (TickWildScenery13))
@@ -763,6 +780,15 @@ void ARDDungeonGenerator::LayWildParts(ARDWildChunk* C, const FRDWildPlace& P, c
 			{
 				if (bFar) { Pc->SetCachedMaxDrawDistance(0.f); Pc->bNeverDistanceCull = true; }
 				Dress(Pc);
+				// (the list of 2026-12-25: lay=<radius m>: a flat piece (a road, a pool) laid along the ground's own slope)
+				if (const float Lay = RDR12Num(M, TEXT("lay"), 0.f, R); Lay > 0.f)
+				{
+					extern FVector RDLaySlope32(ARDDungeonGenerator*, UStaticMeshComponent*, const FVector2D&, float, float, float);
+					const FVector Pl = RDLaySlope32(this, Pc, Wxy * 100.0, Wyaw, Lay * 100.f, SinkCm); const FVector Hb = Mesh->GetBoundingBox().GetExtent() * Pc->GetComponentScale() * 0.01;
+					if (!Pl.IsZero()) { FWildLand Ld; Ld.At = Wxy; Ld.Type = TEXT("plane"); Ld.R = Hb.X; Ld.R2 = Hb.Y; Ld.H = Pl.Z * 0.01; Ld.Yaw = Wyaw; Ld.Crater = Pl.X; Ld.By = Pl.Y; WildPartsLand.Add(Ld); }
+					++Rec.Pieces; Rec.Comps.Add(Pc); Rec.Lifts.Add(-1.f); SeeOnly(Pc);
+					continue;
+				}
 				// (its lift: its part's, and the rise it stands on (the floating test reads its bottom against the land))
 				const FVector Wc(Wxy.X * 100.0, Wxy.Y * 100.0, 0.0);
 				++Rec.Pieces; Rec.Comps.Add(Pc); Rec.Lifts.Add(A.Z * 100.f + (WildPartsLand.Num() > 0 ? WildPartsGroundZ(Wc) - WildGroundZ(Wc) : 0.f)); SeeOnly(Pc);

@@ -2359,6 +2359,9 @@ public:
 	/** music's scene (RDDungeonGenerator.cpp): the set the wandering music plays now, when it changes next */
 	FName MusicSceneKey;
 	float MusicRotateAt = -1.f, MusicPendingAt = -1.f;
+	/** the list of 2026-12-25, PR 17: the land her music is of */
+	FString MusicLand32; float MusicLandAt32 = -1.f, MusicLandSince32 = -1.f;
+	void TickMusicLand32();
 	int32 MusicRotations = 0;
 	FName MusicSceneFor() const;
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|Sound") FString GetMusicScene() const { return FString::Printf(TEXT("%s|%d|%.0f"), *MusicSceneKey.ToString(), MusicRotations, MusicRotateAt); }
@@ -4130,7 +4133,7 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List15") int32 ContractsPerBoard15 = 2;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List15") float ContractWeakShare15 = 0.75f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List15") float ContractGold15 = 80.f;
-	struct FContractKind15 { FString Name, Weak, Offer; FName Kind; float Hp = 2.f; int32 TierUp = 2, Monster = -1; TArray<FString> Signs;
+	struct FContractKind15 { FString Name, Weak, Offer; FName Kind; float Hp = 2.f; int32 TierUp = 2, Monster = -1; TArray<FString> Signs, Biomes;
 		ERDDamageType WeakType29 = ERDDamageType::None; };          // (the list of 2026-12-17, PR 15 (RDList29n.cpp): its weakness's type)
 	struct FContract15 { int32 Id = -1, Town = -1, Line = -1, Tier = 1; FVector2D Lair = FVector2D::ZeroVector; FVector2D Sign[3]; };
 	mutable TArray<FContractKind15> ContractKinds15;
@@ -5411,7 +5414,7 @@ public:
 	/** a blow or death that is no doing of hers (lightning): it wakes no monster and pays her nothing */
 	bool bNotHerKill14 = false;
 	/** the list of 2026-12-25, PR 6 (RDList32b.cpp): the fights between two sides now (counted at most twice a second) */
-	int32 CountSideFights32() const;
+	UFUNCTION(BlueprintCallable, Category = "RD") int32 CountSideFights32() const;
 	mutable int32 SideFights32 = 0;
 	mutable float SideFightsAt32 = -100.f;
 	FName LastThunderSet14;
@@ -5504,7 +5507,9 @@ public:
 	/** the ruins laid (tests, the message as she comes): id, kind, its centre, how many pieces and containers */
 	struct FRuinLaid { int32 Id = 0; int32 Kind = -1; FVector2D At = FVector2D::ZeroVector; int32 Pieces = 0; int32 Boxes = 0; int32 Guards = 0; FString Name; float Yaw = 0.f; TArray<TWeakObjectPtr<UPrimitiveComponent>> Comps; TArray<float> Lifts; FVector2D Exit = FVector2D::ZeroVector; float OutR = 0.f;
 		/** the list of 2026-11-14: its effects (fx= parts) and the hours each shows at ("" always, day, night, dusk) */
-		TArray<TWeakObjectPtr<class UNiagaraComponent>> Fx; TArray<FString> FxHours; };
+		TArray<TWeakObjectPtr<class UNiagaraComponent>> Fx; TArray<FString> FxHours;
+		/** the list of 2026-12-25: its decals (decal= parts) */
+		TArray<TWeakObjectPtr<class UDecalComponent>> Decals32; };
 	/** a kind of a table (the ruins' kinds, the lairs' covers) for a place: by its biome and the kinds' weights, from a hash of its
 	 *  id and Salt; the water kinds only when bWet */
 	int32 PickWildKind(const TArray<FRDWildRuinKind>& T, const FRDWildPlace& P, uint32 Salt, bool bWet) const;
@@ -5531,7 +5536,7 @@ public:
 	class UProceduralMeshComponent* LayWildLandform(ARDWildChunk* C, const FVector2D& O, const FString& Type, float Rm, float R2m, float Hm, float Yaw, float Crater, FLinearColor Tint = FLinearColor::Transparent, const TArray<FVector2D>* Poly = nullptr, const TArray<FLinearColor>* Bands = nullptr, float Lava = 0.f);
 	/** the rises a kind's parts have laid so far (LayWildParts clears them as it begins; LayWildScenery after its uses and hazards), and
 	 *  the ground with them: what is laid after a mound stands on it */
-	struct FWildLand { FVector2D At = FVector2D::ZeroVector; FString Type; float R = 1.f, R2 = 1.f, H = 0.f, Yaw = 0.f, Crater = 0.f; };
+	struct FWildLand { FVector2D At = FVector2D::ZeroVector; FString Type; float R = 1.f, R2 = 1.f, H = 0.f, Yaw = 0.f, Crater = 0.f, By = 0.f; };          // ("plane": a piece laid along the slope (lay=): its half sides, its middle's height, its rise a metre along X (Crater) and Y)
 	TArray<FWildLand> WildPartsLand;
 	float WildPartsGroundZ(const FVector& L) const;
 	// ---- the list of 2026-11-27's seventh phase (RDList18f.cpp, 951 giants): giant beasts (rd.Giants18)
@@ -5578,16 +5583,48 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List32") float HerdChance32 = 0.5f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List32") float HerdReachM32 = 300.f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List32") float HerdDropM32 = 400.f;
-	struct FHerd32 { int32 Id = -1, Kind = -1, N = 0, Tier = 1; FVector2D C = FVector2D::ZeroVector; float R = 60.f, Phase = 0.f, Sign = 1.f; };
+	struct FHerd32 { int32 Id = -1, Kind = -1, N = 0, Tier = 1; FVector2D C = FVector2D::ZeroVector; float R = 60.f, Phase = 0.f, Sign = 1.f; bool bDrinks = false; FVector2D Drink = FVector2D::ZeroVector; };
 	struct FLaidHerd32 { FHerd32 H; TArray<TWeakObjectPtr<class ARDMonster>> Ms; TArray<bool> Down; TSet<int32> Gone; int32 Alive = 0; };
 	mutable TMap<FIntVector, FHerd32> HerdCache32;
 	TMap<int32, FLaidHerd32> Herds32;
 	TSet<int64> HerdDown32;
+	/** the flyers' highest points by cell (RDList32g.cpp) */
+	TMap<FIntPoint, FVector2D> FlyTops32;
+	/** a shot of From's on its way A to B against the monsters of a side it fights (true: one was struck, EndAt) */
+	bool ShotHitsSide32(class ARDMonster* From, const FVector& A, const FVector& B, float Pad, float Damage, FVector& EndAt);
 	float HerdLook32 = 0.f; int32 HerdTests32 = 0;
 	bool HerdOf32(FIntPoint Cell, FHerd32& Out) const;
 	FVector2D HerdPoint32(const FHerd32& H, double T) const;
 	class ARDMonster* LayHerdOne32(const FHerd32& H, int32 N, const FVector2D& AtM);
 	void TickHerds32(float Dt, const FVector& Her);
+	// ---- PR 8 and 9 (RDList32g.cpp): the wasteland's tumbleweeds and heat haze (rd.Waste32), the scenery's decals
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List32") TObjectPtr<class UStaticMesh> TumbleweedMesh32;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List32") TObjectPtr<class UMaterialInterface> HeatHazeMaterial32;
+	UPROPERTY(Transient) TObjectPtr<class UPostProcessComponent> HazePost32;
+	UPROPERTY(Transient) TObjectPtr<class UMaterialInstanceDynamic> HazeMid32;
+	struct FWeed32 { TWeakObjectPtr<class UStaticMeshComponent> Comp; FVector At = FVector::ZeroVector; FQuat Spin = FQuat::Identity; float Scale = 1.f, Speed = 300.f, Phase = 0.f, Drift = 0.f, Up = 0.f, Lift = 0.f, Gone = 0.f; };
+	TArray<FWeed32> Weeds32;
+	/** 985 things: the steppes' and the wasteland's things and the rusty weapons (in no draw, store or stand), and the rusty weapons' plain
+	 *  names ("@rusty" in a wild list: one of them of the land's quality) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List32") TArray<FName> Things32;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List32") TArray<FName> RustyWeapons32;
+	FRandomStream WeedRand32 = FRandomStream(320925);
+	float Haze32 = 0.f, WasteLook32 = 0.f, NextWeed32 = 0.f;
+	bool bInWaste32 = false;
+	void TickWaste32(float Dt, const FVector& Her);
+	/** the steppes' flying reptiles, two or three circling over the highest ground near her by day (RDList32g.cpp; rd.Flyers32); their glide, and two beats of their wings now and then */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List32") TObjectPtr<class USkeletalMesh> FlyerMesh32;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List32") TObjectPtr<class UAnimSequenceBase> FlyerGlide32;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List32") TObjectPtr<class UAnimSequenceBase> FlyerFlap32;
+	struct FFlyer32 { TWeakObjectPtr<class USkeletalMeshComponent> Comp; FVector C = FVector::ZeroVector; float R = 6000.f, A = 0.f, Speed = 1100.f, Beat = 0.f; bool bFlap = false; };
+	TArray<FFlyer32> Flyers32; FIntPoint FlyerCell32 = FIntPoint(MAX_int32, 0); float FlyerLook32 = 0.f;
+	/** the flyer's turn in its component, so its beak goes first (the kits' meshes face -Y: 90) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List32") float FlyerYaw32 = 0.f;
+	void TickFlyers32(float Dt, const FVector& Her);
+	/** tests: "x y z over the ground cm flapping;..." of each */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List32") FString GetFlyers32Line() const;
+	static class UDecalComponent* MakeSceneryDecal32(AActor* Of, USceneComponent* On, class UMaterialInterface* Mat, const FVector& At, float Yaw, float LengthCm, float WidthCm);
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List32") FString GetWaste32Line() const;
 	void DropHerds32();
 	bool OnHerdKilled32(class ARDMonster* M, bool bHers);
 	class ARDMonster* HerdShaker32(const FVector& Her, float& BestD) const;
@@ -5596,6 +5633,10 @@ public:
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List32") TArray<FString> GetHerds32(float Xm, float Ym, float HalfM) const;
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List32") int32 LayTestHerd32(FName Kind, float Xm, float Ym, int32 N, int32 Tier);
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List32") void ClearTestHerds32();
+	/** tests: a solid block of Size metres stood at At */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List32") AActor* LayTestWall32(const FVector& At, float Yaw, const FVector& Size);
+	/** tests: a camera of the test's own */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List32") class ACameraActor* LayTestCamera32(const FVector& At, const FRotator& Rot);
 	/** giants killed by no doing of hers this session: not laid again until the game is loaded */
 	TSet<int32> GiantsDown18;
 	bool bGiantShakeOn18 = false;

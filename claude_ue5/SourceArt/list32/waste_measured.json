@@ -1,0 +1,104 @@
+{
+ "_doc": "985's measures of the kinds of waste_game.json, as the game has them",
+ "kinds": [
+  {
+   "name": "Waste_Brute32",
+   "height_cm": 312.0,
+   "walk_cm_s": 110.4,
+   "run_cm_s": 311.1,
+   "hits_s": [
+    0.833,
+    0.733
+   ],
+   "bones_shared": 1.0
+  },
+  {
+   "name": "Waste_Bloater32",
+   "height_cm": 210.7,
+   "walk_cm_s": 72.8,
+   "run_cm_s": 222.4,
+   "hits_s": [
+    0.6
+   ],
+   "bones_shared": 1.0
+  },
+  {
+   "name": "Waste_Crawler32",
+   "height_cm": 108.4,
+   "walk_cm_s": 110.1,
+   "run_cm_s": 390.4,
+   "hits_s": [
+    0.6,
+    0.7
+   ],
+   "bones_shared": 1.0
+  },
+  {
+   "name": "Waste_Dog32",
+   "height_cm": 111.1,
+   "walk_cm_s": 95.7,
+   "run_cm_s": 563.8,
+   "hits_s": [
+    0.567,
+    0.7
+   ],
+   "bones_shared": 1.0
+  },
+  {
+   "name": "Waste_Dead32",
+   "height_cm": 182.5,
+   "walk_cm_s": 85.0,
+   "run_cm_s": 230.0,
+   "hits_s": [
+    0.486,
+    0.403,
+    0.458
+   ],
+   "bones_shared": 0.909
+  },
+  {
+   "name": "Waste_DeadMask32",
+   "height_cm": 185.6,
+   "walk_cm_s": 90.0,
+   "run_cm_s": 255.0,
+   "hits_s": [
+    0.403,
+    0.458,
+    0.486
+   ],
+   "bones_shared": 0.909
+  },
+  {
+   "name": "Waste_DeadFat32",
+   "height_cm": 184.0,
+   "walk_cm_s": 75.0,
+   "run_cm_s": 190.0,
+   "hits_s": [
+    0.458,
+    0.486,
+    0.403
+   ],
+   "bones_shared": 0.909
+  },
+  {
+   "name": "Waste_Zombie32",
+   "height_cm": 180.5,
+   "walk_cm_s": 114.9,
+   "run_cm_s": 745.1,
+   "hits_s": [
+    0.519
+   ],
+   "bones_shared": 1.0
+  },
+  {
+   "name": "Waste_ZombieWoman32",
+   "height_cm": 180.9,
+   "walk_cm_s": 114.9,
+   "run_cm_s": 745.1,
+   "hits_s": [
+    0.519
+   ],
+   "bones_shared": 1.0
+  }
+ ]
+}
