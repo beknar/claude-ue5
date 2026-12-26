@@ -30,6 +30,33 @@ namespace
 	bool C31Landmark(uint8 K) { return K == TK_Castle || K == TK_Cathedral || K == TK_Foundry || K == TK_Spire || K == TK_Research; }
 }
 
+// (PR 16: the first suspect of the cities' new looks' sparkle at night: MegaLights draws a few of a pixel's lights each frame by chance. These lights cast no
+// shadow, so the renderer's own lighting draws each of them whole, every frame. Measured (n31z, n32b), it was not what sparkled: the haze behind the walls
+// (rd.CityHazeNight31) and Lumen's rare bright rays (rd.NightRays31) were. Kept, its own gain not shown)
+static TAutoConsoleVariable<int32> CVarDressLights31(TEXT("rd.DressLights31"), 1,
+	TEXT("The list of 2026-12-24: the lights of the dressed cities' lanterns, lamps, furnaces and set pieces: drawn whole by the renderer's own lighting (1), through MegaLights as every light (2), none (0)"));
+
+void ARDSection::CityLight31(UPointLightComponent* L)
+{
+	if (!L) return;
+	CityLights31.Add(L); L->bAllowMegaLights = CVarDressLights31.GetValueOnGameThread() == 2 ? 1 : 0; L->MarkRenderStateDirty();
+}
+
+void ARDSection::TickCityLights31()
+{
+	const int32 Mode = FMath::Clamp(CVarDressLights31.GetValueOnGameThread(), 0, 2);
+	if (Mode == CityLightsMode31) return;
+	const bool bWasNone = CityLightsMode31 == 0; CityLightsMode31 = Mode;
+	for (const TWeakObjectPtr<UPointLightComponent>& W : CityLights31)
+		if (UPointLightComponent* L = W.Get())
+		{
+			L->bAllowMegaLights = Mode == 2 ? 1 : 0;
+			// (hidden by the game's own flag: what is seen by distance and by day is the town's rule (RDList16d.cpp), on the visibility)
+			if (Mode == 0 || bWasNone) L->SetHiddenInGame(Mode == 0);
+			L->MarkRenderStateDirty();
+		}
+}
+
 bool RDCity31On(int32 Plan) { return Plan >= 1 && Plan <= 4 && (CVarCity31.GetValueOnGameThread() & (1 << (Plan - 1))) != 0; }
 
 FName RDCityFace31(const ARDDungeonGenerator* G, uint8 Kind, uint8 State, uint32 Seed, const TCHAR* Part, FName Was)
@@ -90,7 +117,7 @@ void ARDSection::CityDress31(int32 BI)
 			FCityLaid31 L; L.Bld = BI; L.Piece = Nm; L.At = At; L.Yaw = Yaw0 + Yaw; L.Scale = Scale; L.How = D.At; CityLaid31.Add(L);
 			if (D.Candelas > 0.f)
 				if (UPointLightComponent* Li = AddLight(T.TransformPosition(D.LightAt), D.Color, D.Candelas, D.Radius, false, 0.12f))
-				{ Li->SetAttenuationRadius(D.Radius); Li->MaxDrawDistance = 6000.f; Li->MaxDistanceFadeRange = 1200.f; }
+				{ Li->SetAttenuationRadius(D.Radius); Li->MaxDrawDistance = 6000.f; Li->MaxDistanceFadeRange = 1200.f; CityLight31(Li); }
 		};
 		struct FSide { FVector2D Out; float Yaw, Half, Off; };
 		const FSide Sides[4] = { { FVector2D(1, 0), 0.f, Hy, Hx }, { FVector2D(-1, 0), 180.f, Hy, Hx }, { FVector2D(0, 1), 90.f, Hx, Hy }, { FVector2D(0, -1), -90.f, Hx, Hy } };
@@ -190,7 +217,7 @@ void ARDSection::CityRoof31(int32 BI, float Top)
 // ================================================================================================ the set pieces: planned
 void ARDSection::PlanCity31()
 {
-	CitySets31Laid.Reset(); CityLaid31.Reset(); CityMovers31.Reset(); CityWhy31.Reset(); CitySkyGlow31 = -1.f;
+	CitySets31Laid.Reset(); CityLaid31.Reset(); CityMovers31.Reset(); CityWhy31.Reset(); CitySkyGlow31 = -1.f; CityLights31.Reset(); CityLightsMode31 = -1;
 	if (!Generator || Generator->CitySets31.Num() == 0 || !RDCity31On(Generator->TownPlan)) return;
 	const double T0 = FPlatformTime::Seconds();
 	const float M = Generator->TileSize;
@@ -375,7 +402,7 @@ void ARDSection::LayCity31()
 			}
 			else if (!P.Piece.IsNone()) AddPiece(P.Piece, At, !D.bCollision);
 			if (P.Candelas > 0.f)
-				if (UPointLightComponent* Lt = AddLight(At.GetLocation() + FVector(0, 0, Lz), P.Color, P.Candelas, P.Radius, false, 0.1f)) { Lt->MaxDrawDistance = 9000.f; Lt->MaxDistanceFadeRange = 1500.f; }
+				if (UPointLightComponent* Lt = AddLight(At.GetLocation() + FVector(0, 0, Lz), P.Color, P.Candelas, P.Radius, false, 0.1f)) { Lt->MaxDrawDistance = 9000.f; Lt->MaxDistanceFadeRange = 1500.f; CityLight31(Lt); }
 			if (P.Fx && bPlay && bBuildInteractive)
 			{
 				UNiagaraComponent* Nc = NewObject<UNiagaraComponent>(this, NAME_None, RF_Transient);

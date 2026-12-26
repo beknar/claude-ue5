@@ -65,4 +65,8 @@ The city is a wilderness town on `brokenspire` with the port plan (`FRDWildTown:
 ## The port's look (the list of 2026-12-24, PR 11: `984 port`, `blender_numpy/port31.py`, `884 port31look`)
 
 - **A piece's draw is kept when the piece is not laid**: the grass left off the paved quay still makes its draws, so every other tuft and flower of the town stays where it was.
+- **A material's inputs are all looked at when one is blended**: the paving was blended over the cobbles' colour, normal and roughness; their occlusion came
+  through. The sun hides an occlusion, the sky's light is all of it: every paved square was cobbles again at midnight, and only the package's midnight
+  pictures showed it. List the inputs a copied material still takes from its source, and picture a ground at noon and at midnight.
+- **A thing made for one ground is looked at on the new one**: list 24's gutter, a channel among cobbles, was a row of bare grey slabs on the paving.
 - **A paved band is laid by rows that overlap by 60 cm**: rectangles laid edge to edge each fade over their own edge and show a seam.

@@ -109,6 +109,9 @@ void ARDDungeonGenerator::BoardsFor18(const FTransform& Frame, const FBox& Hole,
 	FRandomStream R((int32)Seed);
 	const int32 N = FMath::Max(1, FMath::CeilToInt(Ht / (W * 0.9f)));
 	const float Step = Ht / N;
+	// (1.5 degrees, less over a wide, low opening: two rows tilted apart may not open past what they overlap by, 0.35 of a step (Kethrys
+	// Spire's arched windows, 884 windows18: 2 rays of 43375 went through at the ends of theirs))
+	const float Tilt = FMath::Min(1.5f, FMath::RadiansToDegrees(FMath::Atan2(Step * 0.3f, FMath::Max(Wd + 2.f * Jit, 1.f))));
 	const FMatrix Fm = Frame.ToMatrixWithScale(), Am = BoardAdjust18.ToMatrixWithScale();
 	auto Add = [&](float X, float Y, float Z, float Roll, float Len, float Wid)
 	{
@@ -118,7 +121,7 @@ void ARDDungeonGenerator::BoardsFor18(const FTransform& Frame, const FBox& Hole,
 	for (int32 K = 0; K < N; ++K)
 		// (overlapping by a third: a row tilted 1.5 degrees over a metre and more of opening lifts its ends 2 to 3 cm, and at 12 % (w18a) 1 % of
 		// the rays through the openings passed between two rows)
-		Add(Xf + Sg * (K % 2) * 0.4f, (Y0 + Y1) * 0.5f + R.FRandRange(-Jit, Jit), Z0 + Step * (K + 0.5f), R.FRandRange(-1.5f, 1.5f), Wd + 2.f * Jit, Step * 1.35f);
+		Add(Xf + Sg * (K % 2) * 0.4f, (Y0 + Y1) * 0.5f + R.FRandRange(-Jit, Jit), Z0 + Step * (K + 0.5f), R.FRandRange(-1.f, 1.f) * Tilt, Wd + 2.f * Jit, Step * 1.35f);
 	// (the brace across, over the rows on this face)
 	const float Ang = FMath::RadiansToDegrees(FMath::Atan2(Ht, Wd)) * (R.FRand() < 0.5f ? 1.f : -1.f);
 	Add(Xf + Sg * (T + 0.4f), (Y0 + Y1) * 0.5f, (Z0 + Z1) * 0.5f, Ang, FMath::Sqrt(Wd * Wd + Ht * Ht) * 0.92f, W);

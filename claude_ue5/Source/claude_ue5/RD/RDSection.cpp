@@ -2938,6 +2938,7 @@ void ARDSection::Tick(float Dt)
 	const float Now = W->GetTimeSeconds();
 	const AActor* Pawn = Generator ? Generator->GetTrackedActor() : UGameplayStatics::GetPlayerPawn(this, 0);
 	const FVector PL = Pawn ? Pawn->GetActorLocation() : FVector(1e9);
+	if (CityLights31.Num() > 0) TickCityLights31();
 	if (CityMovers31.Num() > 0) TickCity31(Dt, Now, PL);          // (the list of 2026-12-24: the cities' gears, ladles, floating stones)
 	if (TownDummies.Num() > 0) TickTownDummies(Now);          // (the list of 2026-11-07: a struck dummy rocks)
 	if (HeavenCars.Num() > 0) TickHeavenCars(Dt, PL);          // (Heaven's traffic)

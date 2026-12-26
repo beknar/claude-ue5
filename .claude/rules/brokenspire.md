@@ -461,6 +461,11 @@ The starting town: a Save As copy of mistward_castle whose generator has `bTown`
 
 ## The cities' night (the list of 2026-12-24, PR 5: `RD/RDList31d.cpp`, `884 nightlight31`)
 
+- **Compare a sparkle with the whole change away, not only its last switch** (PR 16): the night's light on against off read well while the cities' new looks, there
+  both times, blinked 5 to 10 times as much as the cities before them.
+- **A gap between two wall pieces shows what is behind the building**: harmless before a black sky, a row of blinking dots before a lit haze. `ShowFlag.*` one at a
+  time from one place names the source in ten minutes (`cfg=2`).
+
 - **Try a lever alone before building on it**: the post process's ambient cubemap was the plan's first choice (no ray, so no noise) and drew nothing at any strength in 5.9; two rounds read the exposure's share as its work.
 - **Exposure brightens the noise with the scene; light does not bring the sparks back**: lit by the moon and the sky the dark walls had fewer sparks than the night before, for the same count of frames. The plain flicker grows as the brightness does: read it per grey level.
 - **The moon lights what faces it**: the ground was twice as bright and a person facing away the same as before. The sky's share is for them.

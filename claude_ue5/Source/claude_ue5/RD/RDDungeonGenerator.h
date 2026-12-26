@@ -7754,6 +7754,8 @@ public:
 	// ---- the list of 2026-12-24, PR 5 (RDList31d.cpp): the cities' night lit a little (rd.NightLight31; 0 the night as before)
 	/** TickDayNight, every frame of play: the weights of the town and the open sky over the camera eased, what follows them put on */
 	void TickNight31(float Dt);
+	/** rd.NightRays31: Lumen's rare bright rays capped in a city's open streets at night (RDList31d.cpp); bOff gives the engine's own back */
+	void TickNightRays31(bool bOff = false);
 	/** ApplyDayNight and TickNight31: the exposure's bias (the night's cut and how much of it is kept) on the level's post process volume */
 	void ApplyNightPost31();
 	/** what ApplyDayNight multiplies the moon's light and the night's share of the sky light by (exactly 1 with the switch 0) */

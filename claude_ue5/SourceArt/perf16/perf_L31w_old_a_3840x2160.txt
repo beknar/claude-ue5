@@ -1,0 +1,435 @@
+perf|info|3840x2160|NVIDIA GeForce RTX 3060|2026-12-25 20:32|-1|33|brokenspire|res0 view3 aa3 shadow2 gi2 refl2 pp3 tex3 fx3 foliage3 shading3 upscaler 5,1,1,33.3,4,DLSS Ultra Performance (draws 33 %)
+perf25|run|build=Shipping|crowd=1|hide=none|profilegpu=0|trace=0|cores=12|quality27=1
+place|biome|grasslands|12|447325|-38616|9792|157.5
+perf|biome|grasslands|12|44.9|24.0|24.6|4.44|4.46|6.52|21.22|675|4473|-386|grasslands|0
+q27|biome|grasslands|12|1|0|none|2|2|2
+dusk29|biome|grasslands|12|0|0|0|62.0|1|675|112|0|0/0
+cpu25|biome|grasslands|12|frames|675.000
+cpu25|biome|grasslands|12|seconds|15.015
+cpu25|biome|grasslands|12|game_ms|4.435
+cpu25|biome|grasslands|12|render_ms|4.461
+cpu25|biome|grasslands|12|rhi_ms|6.518
+cpu25|biome|grasslands|12|gpu_ms|21.223
+cpu25|biome|grasslands|12|game_crit_ms|4.844
+cpu25|biome|grasslands|12|render_crit_ms|20.197
+cpu25|biome|grasslands|12|thread_game|19.252
+cpu25|biome|grasslands|12|thread_render|18.524
+cpu25|biome|grasslands|12|thread_rhi|64.624
+cpu25|biome|grasslands|12|workers_n|15.000
+cpu25|biome|grasslands|12|workers_busy|11.447
+cpu25|biome|grasslands|12|workers_max|27.889
+cpu25|biome|grasslands|12|workers_cores|1.717
+cpu25|biome|grasslands|12|other_cores|0.017
+cpu25|biome|grasslands|12|process_cores|4.096
+cpu25|biome|grasslands|12|game_share|4.700
+cpu25|biome|grasslands|12|cores|12.000
+cpu25|biome|grasslands|12|thread:RHISubmissionThread|32.052
+cpu25|biome|grasslands|12|thread:Foreground Worker #1|27.889
+cpu25|biome|grasslands|12|thread:Foreground Worker #0|26.745
+cpu25|biome|grasslands|12|thread:RHIThread|24.767
+cpu25|biome|grasslands|12|thread:GameThread|19.252
+cpu25|biome|grasslands|12|thread:RenderThread 0|18.524
+cpu25|biome|grasslands|12|thread:Background Worker #4|16.026
+cpu25|biome|grasslands|12|thread:Background Worker #0|15.193
+cpu25|biome|grasslands|12|thread:Background Worker #3|14.465
+cpu25|biome|grasslands|12|thread:Background Worker #7|14.049
+cpu25|biome|grasslands|12|thread:Background Worker #6|13.737
+cpu25|biome|grasslands|12|thread:Background Worker #1|13.112
+cpu25|biome|grasslands|12|core_load|65,54,41,38,50,48,73,67,35,34,59,56
+cpu25|biome|grasslands|12|core_mean|51.778
+cpu25|biome|grasslands|12|core_min|34.027
+cpu25|biome|grasslands|12|core_max|73.361
+cpu25|biome|grasslands|12|core_sd|12.501
+cpu25|biome|grasslands|12|sys:gen.tick|0.289
+cpu25|biome|grasslands|12|sys:gen.tick:calls|1.000
+cpu25|biome|grasslands|12|sys:town.tick|0.106
+cpu25|biome|grasslands|12|sys:town.tick:calls|1.000
+cpu25|biome|grasslands|12|sys:crowd.step|0.000
+cpu25|biome|grasslands|12|sys:crowd.step:calls|0.000
+cpu25|biome|grasslands|12|sys:crowd.pass|0.000
+cpu25|biome|grasslands|12|sys:crowd.pass:calls|0.000
+cpu25|biome|grasslands|12|sys:crowd.band|0.000
+cpu25|biome|grasslands|12|sys:crowd.band:calls|0.000
+cpu25|biome|grasslands|12|sys:square.gen|0.000
+cpu25|biome|grasslands|12|sys:square.gen:calls|1.000
+cpu25|biome|grasslands|12|sys:square.actor|0.000
+cpu25|biome|grasslands|12|sys:square.actor:calls|0.000
+cpu25|biome|grasslands|12|sys:square.life|0.000
+cpu25|biome|grasslands|12|sys:square.life:calls|1.000
+cpu25|biome|grasslands|12|sys:townsfolk|0.000
+cpu25|biome|grasslands|12|sys:townsfolk:calls|0.000
+cpu25|biome|grasslands|12|sys:traffic|0.000
+cpu25|biome|grasslands|12|sys:traffic:calls|0.000
+cpu25|biome|grasslands|12|sys:heaven.cars|0.000
+cpu25|biome|grasslands|12|sys:heaven.cars:calls|0.000
+cpu25|biome|grasslands|12|sys:wander|0.000
+cpu25|biome|grasslands|12|sys:wander:calls|0.000
+gpu25|biome|grasslands|12|frame|21.223
+gpu25|biome|grasslands|12|drawcalls|754.757
+gpu25|biome|grasslands|12|primitives|661985.244
+gpu25|biome|grasslands|12|skel_total|273.000
+gpu25|biome|grasslands|12|skel_drawn|1.000
+gpu25|biome|grasslands|12|skel_ticking|74.000
+gpu25|biome|grasslands|12|captures|0
+gpu25|biome|grasslands|12|passes|unavailable in a Shipping build (WITH_PROFILEGPU 0: a Development package has them)
+place|biome|marshes|12|2457799|1299690|-35|0.0
+perf|biome|marshes|12|39.6|26.8|27.8|3.53|4.39|5.60|24.19|595|24578|12997|marshes|0
+q27|biome|marshes|12|1|0|none|2|2|2
+dusk29|biome|marshes|12|0|0|0|62.0|1|595|118|0|0/0
+cpu25|biome|marshes|12|frames|595.000
+cpu25|biome|marshes|12|seconds|15.020
+cpu25|biome|marshes|12|game_ms|3.535
+cpu25|biome|marshes|12|render_ms|4.390
+cpu25|biome|marshes|12|rhi_ms|5.597
+cpu25|biome|marshes|12|gpu_ms|24.190
+cpu25|biome|marshes|12|game_crit_ms|4.093
+cpu25|biome|marshes|12|render_crit_ms|23.325
+cpu25|biome|marshes|12|thread_game|13.732
+cpu25|biome|marshes|12|thread_render|15.500
+cpu25|biome|marshes|12|thread_rhi|46.812
+cpu25|biome|marshes|12|workers_n|17.000
+cpu25|biome|marshes|12|workers_busy|9.161
+cpu25|biome|marshes|12|workers_max|25.383
+cpu25|biome|marshes|12|workers_cores|1.557
+cpu25|biome|marshes|12|other_cores|0.019
+cpu25|biome|marshes|12|process_cores|2.665
+cpu25|biome|marshes|12|game_share|5.152
+cpu25|biome|marshes|12|cores|12.000
+cpu25|biome|marshes|12|thread:Foreground Worker #0|25.383
+cpu25|biome|marshes|12|thread:Foreground Worker #1|23.510
+cpu25|biome|marshes|12|thread:RHISubmissionThread|21.014
+cpu25|biome|marshes|12|thread:RHIThread|19.765
+cpu25|biome|marshes|12|thread:RenderThread 0|15.500
+cpu25|biome|marshes|12|thread:Background Worker #0|14.148
+cpu25|biome|marshes|12|thread:GameThread|13.732
+cpu25|biome|marshes|12|thread:Background Worker #4|13.628
+cpu25|biome|marshes|12|thread:Background Worker #3|13.211
+cpu25|biome|marshes|12|thread:Background Worker #1|12.587
+cpu25|biome|marshes|12|thread:Background Worker #2|12.587
+cpu25|biome|marshes|12|thread:Background Worker #6|12.275
+cpu25|biome|marshes|12|core_load|56,46,32,28,35,32,57,57,26,26,49,43
+cpu25|biome|marshes|12|core_mean|40.574
+cpu25|biome|marshes|12|core_min|25.598
+cpu25|biome|marshes|12|core_max|57.024
+cpu25|biome|marshes|12|core_sd|11.685
+cpu25|biome|marshes|12|sys:gen.tick|0.257
+cpu25|biome|marshes|12|sys:gen.tick:calls|1.000
+cpu25|biome|marshes|12|sys:town.tick|0.105
+cpu25|biome|marshes|12|sys:town.tick:calls|1.000
+cpu25|biome|marshes|12|sys:crowd.step|0.000
+cpu25|biome|marshes|12|sys:crowd.step:calls|0.000
+cpu25|biome|marshes|12|sys:crowd.pass|0.000
+cpu25|biome|marshes|12|sys:crowd.pass:calls|0.000
+cpu25|biome|marshes|12|sys:crowd.band|0.000
+cpu25|biome|marshes|12|sys:crowd.band:calls|0.000
+cpu25|biome|marshes|12|sys:square.gen|0.000
+cpu25|biome|marshes|12|sys:square.gen:calls|1.000
+cpu25|biome|marshes|12|sys:square.actor|0.000
+cpu25|biome|marshes|12|sys:square.actor:calls|0.000
+cpu25|biome|marshes|12|sys:square.life|0.000
+cpu25|biome|marshes|12|sys:square.life:calls|1.000
+cpu25|biome|marshes|12|sys:townsfolk|0.000
+cpu25|biome|marshes|12|sys:townsfolk:calls|0.000
+cpu25|biome|marshes|12|sys:traffic|0.000
+cpu25|biome|marshes|12|sys:traffic:calls|0.000
+cpu25|biome|marshes|12|sys:heaven.cars|0.000
+cpu25|biome|marshes|12|sys:heaven.cars:calls|0.000
+cpu25|biome|marshes|12|sys:wander|0.000
+cpu25|biome|marshes|12|sys:wander:calls|0.000
+gpu25|biome|marshes|12|frame|24.190
+gpu25|biome|marshes|12|drawcalls|807.066
+gpu25|biome|marshes|12|primitives|1248220.706
+gpu25|biome|marshes|12|skel_total|102.000
+gpu25|biome|marshes|12|skel_drawn|1.000
+gpu25|biome|marshes|12|skel_ticking|39.000
+gpu25|biome|marshes|12|captures|0
+gpu25|biome|marshes|12|passes|unavailable in a Shipping build (WITH_PROFILEGPU 0: a Development package has them)
+place|biome|volcanoes|12|6163992|-5545911|73238|157.5
+perf|biome|volcanoes|12|56.8|19.1|20.2|3.49|3.97|5.40|16.46|852|61640|-55459|volcanoes|0
+q27|biome|volcanoes|12|1|1|biome volcanoes|2|2|2
+dusk29|biome|volcanoes|12|0|0|0|62.0|1|852|116|0|0/0
+cpu25|biome|volcanoes|12|frames|852.000
+cpu25|biome|volcanoes|12|seconds|15.011
+cpu25|biome|volcanoes|12|game_ms|3.492
+cpu25|biome|volcanoes|12|render_ms|3.970
+cpu25|biome|volcanoes|12|rhi_ms|5.400
+cpu25|biome|volcanoes|12|gpu_ms|16.460
+cpu25|biome|volcanoes|12|game_crit_ms|3.779
+cpu25|biome|volcanoes|12|render_crit_ms|15.888
+cpu25|biome|volcanoes|12|thread_game|20.923
+cpu25|biome|volcanoes|12|thread_render|18.737
+cpu25|biome|volcanoes|12|thread_rhi|67.452
+cpu25|biome|volcanoes|12|workers_n|17.000
+cpu25|biome|volcanoes|12|workers_busy|9.821
+cpu25|biome|volcanoes|12|workers_max|27.168
+cpu25|biome|volcanoes|12|workers_cores|1.670
+cpu25|biome|volcanoes|12|other_cores|0.016
+cpu25|biome|volcanoes|12|process_cores|2.780
+cpu25|biome|volcanoes|12|game_share|7.525
+cpu25|biome|volcanoes|12|cores|12.000
+cpu25|biome|volcanoes|12|thread:RHISubmissionThread|32.789
+cpu25|biome|volcanoes|12|thread:Foreground Worker #0|27.168
+cpu25|biome|volcanoes|12|thread:RHIThread|26.127
+cpu25|biome|volcanoes|12|thread:Foreground Worker #1|25.919
+cpu25|biome|volcanoes|12|thread:GameThread|20.923
+cpu25|biome|volcanoes|12|thread:RenderThread 0|18.737
+cpu25|biome|volcanoes|12|thread:Background Worker #4|14.781
+cpu25|biome|volcanoes|12|thread:Background Worker #6|14.053
+cpu25|biome|volcanoes|12|thread:Background Worker #7|14.053
+cpu25|biome|volcanoes|12|thread:Background Worker #2|13.636
+cpu25|biome|volcanoes|12|thread:Background Worker #3|13.428
+cpu25|biome|volcanoes|12|thread:Background Worker #0|13.220
+cpu25|biome|volcanoes|12|core_load|58,43,36,31,30,29,40,39,27,28,49,40
+cpu25|biome|volcanoes|12|core_mean|37.461
+cpu25|biome|volcanoes|12|core_min|27.159
+cpu25|biome|volcanoes|12|core_max|57.648
+cpu25|biome|volcanoes|12|core_sd|8.957
+cpu25|biome|volcanoes|12|sys:gen.tick|0.255
+cpu25|biome|volcanoes|12|sys:gen.tick:calls|1.000
+cpu25|biome|volcanoes|12|sys:town.tick|0.093
+cpu25|biome|volcanoes|12|sys:town.tick:calls|1.000
+cpu25|biome|volcanoes|12|sys:crowd.step|0.000
+cpu25|biome|volcanoes|12|sys:crowd.step:calls|0.000
+cpu25|biome|volcanoes|12|sys:crowd.pass|0.000
+cpu25|biome|volcanoes|12|sys:crowd.pass:calls|0.000
+cpu25|biome|volcanoes|12|sys:crowd.band|0.000
+cpu25|biome|volcanoes|12|sys:crowd.band:calls|0.000
+cpu25|biome|volcanoes|12|sys:square.gen|0.000
+cpu25|biome|volcanoes|12|sys:square.gen:calls|1.000
+cpu25|biome|volcanoes|12|sys:square.actor|0.000
+cpu25|biome|volcanoes|12|sys:square.actor:calls|0.000
+cpu25|biome|volcanoes|12|sys:square.life|0.000
+cpu25|biome|volcanoes|12|sys:square.life:calls|1.000
+cpu25|biome|volcanoes|12|sys:townsfolk|0.000
+cpu25|biome|volcanoes|12|sys:townsfolk:calls|0.000
+cpu25|biome|volcanoes|12|sys:traffic|0.000
+cpu25|biome|volcanoes|12|sys:traffic:calls|0.000
+cpu25|biome|volcanoes|12|sys:heaven.cars|0.000
+cpu25|biome|volcanoes|12|sys:heaven.cars:calls|0.000
+cpu25|biome|volcanoes|12|sys:wander|0.000
+cpu25|biome|volcanoes|12|sys:wander:calls|0.000
+gpu25|biome|volcanoes|12|frame|16.460
+gpu25|biome|volcanoes|12|drawcalls|498.215
+gpu25|biome|volcanoes|12|primitives|701328.407
+gpu25|biome|volcanoes|12|skel_total|358.000
+gpu25|biome|volcanoes|12|skel_drawn|2.600
+gpu25|biome|volcanoes|12|skel_ticking|245.467
+gpu25|biome|volcanoes|12|captures|0
+gpu25|biome|volcanoes|12|passes|unavailable in a Shipping build (WITH_PROFILEGPU 0: a Development package has them)
+place|biome|boreal pine forest|12|5258451|-2348467|17899|-157.5
+perf|biome|boreal pine forest|12|44.3|24.8|26.2|7.20|5.27|6.88|21.42|666|52585|-23485|boreal pine forest|0
+q27|biome|boreal pine forest|12|1|0|none|2|2|2
+dusk29|biome|boreal pine forest|12|0|0|0|62.0|1|666|116|0|0/0
+cpu25|biome|boreal pine forest|12|frames|666.000
+cpu25|biome|boreal pine forest|12|seconds|15.020
+cpu25|biome|boreal pine forest|12|game_ms|7.198
+cpu25|biome|boreal pine forest|12|render_ms|5.272
+cpu25|biome|boreal pine forest|12|rhi_ms|6.878
+cpu25|biome|boreal pine forest|12|gpu_ms|21.421
+cpu25|biome|boreal pine forest|12|game_crit_ms|10.777
+cpu25|biome|boreal pine forest|12|render_crit_ms|20.660
+cpu25|biome|boreal pine forest|12|thread_game|30.479
+cpu25|biome|boreal pine forest|12|thread_render|19.661
+cpu25|biome|boreal pine forest|12|thread_rhi|73.545
+cpu25|biome|boreal pine forest|12|workers_n|17.000
+cpu25|biome|boreal pine forest|12|workers_busy|18.565
+cpu25|biome|boreal pine forest|12|workers_max|41.298
+cpu25|biome|boreal pine forest|12|workers_cores|3.156
+cpu25|biome|boreal pine forest|12|other_cores|0.021
+cpu25|biome|boreal pine forest|12|process_cores|4.419
+cpu25|biome|boreal pine forest|12|game_share|6.897
+cpu25|biome|boreal pine forest|12|cores|12.000
+cpu25|biome|boreal pine forest|12|thread:Foreground Worker #0|41.298
+cpu25|biome|boreal pine forest|12|thread:Foreground Worker #1|39.737
+cpu25|biome|boreal pine forest|12|thread:RHISubmissionThread|37.761
+cpu25|biome|boreal pine forest|12|thread:GameThread|30.479
+cpu25|biome|boreal pine forest|12|thread:Background Worker #4|27.983
+cpu25|biome|boreal pine forest|12|thread:Background Worker #6|27.567
+cpu25|biome|boreal pine forest|12|thread:RHIThread|27.046
+cpu25|biome|boreal pine forest|12|thread:Background Worker #1|26.838
+cpu25|biome|boreal pine forest|12|thread:Background Worker #3|26.838
+cpu25|biome|boreal pine forest|12|thread:Background Worker #2|26.630
+cpu25|biome|boreal pine forest|12|thread:Background Worker #7|26.526
+cpu25|biome|boreal pine forest|12|thread:Background Worker #5|26.214
+cpu25|biome|boreal pine forest|12|core_load|77,63,60,58,47,51,55,56,43,44,68,58
+cpu25|biome|boreal pine forest|12|core_mean|56.670
+cpu25|biome|boreal pine forest|12|core_min|42.620
+cpu25|biome|boreal pine forest|12|core_max|76.507
+cpu25|biome|boreal pine forest|12|core_sd|9.410
+cpu25|biome|boreal pine forest|12|sys:gen.tick|0.312
+cpu25|biome|boreal pine forest|12|sys:gen.tick:calls|1.000
+cpu25|biome|boreal pine forest|12|sys:town.tick|0.119
+cpu25|biome|boreal pine forest|12|sys:town.tick:calls|1.000
+cpu25|biome|boreal pine forest|12|sys:crowd.step|0.000
+cpu25|biome|boreal pine forest|12|sys:crowd.step:calls|0.000
+cpu25|biome|boreal pine forest|12|sys:crowd.pass|0.000
+cpu25|biome|boreal pine forest|12|sys:crowd.pass:calls|0.000
+cpu25|biome|boreal pine forest|12|sys:crowd.band|0.000
+cpu25|biome|boreal pine forest|12|sys:crowd.band:calls|0.000
+cpu25|biome|boreal pine forest|12|sys:square.gen|0.000
+cpu25|biome|boreal pine forest|12|sys:square.gen:calls|1.000
+cpu25|biome|boreal pine forest|12|sys:square.actor|0.000
+cpu25|biome|boreal pine forest|12|sys:square.actor:calls|0.000
+cpu25|biome|boreal pine forest|12|sys:square.life|0.000
+cpu25|biome|boreal pine forest|12|sys:square.life:calls|1.000
+cpu25|biome|boreal pine forest|12|sys:townsfolk|0.008
+cpu25|biome|boreal pine forest|12|sys:townsfolk:calls|2.000
+cpu25|biome|boreal pine forest|12|sys:traffic|0.000
+cpu25|biome|boreal pine forest|12|sys:traffic:calls|0.000
+cpu25|biome|boreal pine forest|12|sys:heaven.cars|0.000
+cpu25|biome|boreal pine forest|12|sys:heaven.cars:calls|0.000
+cpu25|biome|boreal pine forest|12|sys:wander|0.000
+cpu25|biome|boreal pine forest|12|sys:wander:calls|0.000
+gpu25|biome|boreal pine forest|12|frame|21.421
+gpu25|biome|boreal pine forest|12|drawcalls|757.872
+gpu25|biome|boreal pine forest|12|primitives|553580.342
+gpu25|biome|boreal pine forest|12|skel_total|286.000
+gpu25|biome|boreal pine forest|12|skel_drawn|1.000
+gpu25|biome|boreal pine forest|12|skel_ticking|137.533
+gpu25|biome|boreal pine forest|12|captures|0
+gpu25|biome|boreal pine forest|12|passes|unavailable in a Shipping build (WITH_PROFILEGPU 0: a Development package has them)
+place|biome|burned plain|12|3750000|0|2025|90.0
+perf|biome|burned plain|12|41.5|25.9|27.8|5.20|4.33|5.38|22.94|623|37500|0|burned plain|0
+q27|biome|burned plain|12|1|0|none|2|2|2
+dusk29|biome|burned plain|12|0|0|0|62.0|1|623|113|0|0/0
+cpu25|biome|burned plain|12|frames|623.000
+cpu25|biome|burned plain|12|seconds|15.022
+cpu25|biome|burned plain|12|game_ms|5.196
+cpu25|biome|burned plain|12|render_ms|4.331
+cpu25|biome|burned plain|12|rhi_ms|5.376
+cpu25|biome|burned plain|12|gpu_ms|22.935
+cpu25|biome|burned plain|12|game_crit_ms|7.002
+cpu25|biome|burned plain|12|render_crit_ms|22.740
+cpu25|biome|burned plain|12|thread_game|19.139
+cpu25|biome|burned plain|12|thread_render|15.395
+cpu25|biome|burned plain|12|thread_rhi|55.753
+cpu25|biome|burned plain|12|workers_n|17.000
+cpu25|biome|burned plain|12|workers_busy|10.916
+cpu25|biome|burned plain|12|workers_max|28.397
+cpu25|biome|burned plain|12|workers_cores|1.856
+cpu25|biome|burned plain|12|other_cores|0.010
+cpu25|biome|burned plain|12|process_cores|2.796
+cpu25|biome|burned plain|12|game_share|6.845
+cpu25|biome|burned plain|12|cores|12.000
+cpu25|biome|burned plain|12|thread:Foreground Worker #1|28.397
+cpu25|biome|burned plain|12|thread:RHISubmissionThread|27.044
+cpu25|biome|burned plain|12|thread:Foreground Worker #0|25.796
+cpu25|biome|burned plain|12|thread:RHIThread|20.699
+cpu25|biome|burned plain|12|thread:GameThread|19.139
+cpu25|biome|burned plain|12|thread:Background Worker #2|17.163
+cpu25|biome|burned plain|12|thread:Background Worker #3|17.163
+cpu25|biome|burned plain|12|thread:Background Worker #6|15.603
+cpu25|biome|burned plain|12|thread:Background Worker #4|15.499
+cpu25|biome|burned plain|12|thread:RenderThread 0|15.395
+cpu25|biome|burned plain|12|thread:Background Worker #5|14.978
+cpu25|biome|burned plain|12|thread:Background Worker #7|14.874
+cpu25|biome|burned plain|12|core_load|60,52,63,57,34,36,39,42,32,30,57,45
+cpu25|biome|burned plain|12|core_mean|45.669
+cpu25|biome|burned plain|12|core_min|29.938
+cpu25|biome|burned plain|12|core_max|62.994
+cpu25|biome|burned plain|12|core_sd|11.316
+cpu25|biome|burned plain|12|sys:gen.tick|0.289
+cpu25|biome|burned plain|12|sys:gen.tick:calls|1.000
+cpu25|biome|burned plain|12|sys:town.tick|0.112
+cpu25|biome|burned plain|12|sys:town.tick:calls|1.000
+cpu25|biome|burned plain|12|sys:crowd.step|0.000
+cpu25|biome|burned plain|12|sys:crowd.step:calls|0.000
+cpu25|biome|burned plain|12|sys:crowd.pass|0.000
+cpu25|biome|burned plain|12|sys:crowd.pass:calls|0.000
+cpu25|biome|burned plain|12|sys:crowd.band|0.000
+cpu25|biome|burned plain|12|sys:crowd.band:calls|0.000
+cpu25|biome|burned plain|12|sys:square.gen|0.000
+cpu25|biome|burned plain|12|sys:square.gen:calls|1.000
+cpu25|biome|burned plain|12|sys:square.actor|0.000
+cpu25|biome|burned plain|12|sys:square.actor:calls|0.000
+cpu25|biome|burned plain|12|sys:square.life|0.000
+cpu25|biome|burned plain|12|sys:square.life:calls|1.000
+cpu25|biome|burned plain|12|sys:townsfolk|0.000
+cpu25|biome|burned plain|12|sys:townsfolk:calls|0.000
+cpu25|biome|burned plain|12|sys:traffic|0.000
+cpu25|biome|burned plain|12|sys:traffic:calls|0.000
+cpu25|biome|burned plain|12|sys:heaven.cars|0.000
+cpu25|biome|burned plain|12|sys:heaven.cars:calls|0.000
+cpu25|biome|burned plain|12|sys:wander|0.000
+cpu25|biome|burned plain|12|sys:wander:calls|0.000
+gpu25|biome|burned plain|12|frame|22.935
+gpu25|biome|burned plain|12|drawcalls|670.687
+gpu25|biome|burned plain|12|primitives|1639090.406
+gpu25|biome|burned plain|12|skel_total|194.000
+gpu25|biome|burned plain|12|skel_drawn|3.000
+gpu25|biome|burned plain|12|skel_ticking|71.000
+gpu25|biome|burned plain|12|captures|0
+gpu25|biome|burned plain|12|passes|unavailable in a Shipping build (WITH_PROFILEGPU 0: a Development package has them)
+place|biome|geothermal caldera|12|2784298|-4382545|32336|45.0
+perf|biome|geothermal caldera|12|40.8|26.6|27.4|4.59|4.55|6.42|23.39|613|27843|-43825|geothermal caldera|0
+q27|biome|geothermal caldera|12|1|0|none|2|2|2
+dusk29|biome|geothermal caldera|12|0|0|0|62.0|1|613|112|0|0/0
+cpu25|biome|geothermal caldera|12|frames|613.000
+cpu25|biome|geothermal caldera|12|seconds|15.010
+cpu25|biome|geothermal caldera|12|game_ms|4.591
+cpu25|biome|geothermal caldera|12|render_ms|4.548
+cpu25|biome|geothermal caldera|12|rhi_ms|6.421
+cpu25|biome|geothermal caldera|12|gpu_ms|23.386
+cpu25|biome|geothermal caldera|12|game_crit_ms|4.971
+cpu25|biome|geothermal caldera|12|render_crit_ms|22.479
+cpu25|biome|geothermal caldera|12|thread_game|18.113
+cpu25|biome|geothermal caldera|12|thread_render|15.511
+cpu25|biome|geothermal caldera|12|thread_rhi|53.818
+cpu25|biome|geothermal caldera|12|workers_n|17.000
+cpu25|biome|geothermal caldera|12|workers_busy|8.799
+cpu25|biome|geothermal caldera|12|workers_max|25.087
+cpu25|biome|geothermal caldera|12|workers_cores|1.496
+cpu25|biome|geothermal caldera|12|other_cores|0.015
+cpu25|biome|geothermal caldera|12|process_cores|2.398
+cpu25|biome|geothermal caldera|12|game_share|7.552
+cpu25|biome|geothermal caldera|12|cores|12.000
+cpu25|biome|geothermal caldera|12|thread:RHISubmissionThread|25.816
+cpu25|biome|geothermal caldera|12|thread:Foreground Worker #1|25.087
+cpu25|biome|geothermal caldera|12|thread:Foreground Worker #0|21.965
+cpu25|biome|geothermal caldera|12|thread:RHIThread|21.548
+cpu25|biome|geothermal caldera|12|thread:GameThread|18.113
+cpu25|biome|geothermal caldera|12|thread:RenderThread 0|15.511
+cpu25|biome|geothermal caldera|12|thread:Background Worker #5|13.220
+cpu25|biome|geothermal caldera|12|thread:Background Worker #4|12.700
+cpu25|biome|geothermal caldera|12|thread:Background Worker #1|12.388
+cpu25|biome|geothermal caldera|12|thread:Background Worker #6|12.179
+cpu25|biome|geothermal caldera|12|thread:Background Worker #3|11.867
+cpu25|biome|geothermal caldera|12|thread:Background Worker #0|11.867
+cpu25|biome|geothermal caldera|12|core_load|59,59,34,32,33,34,36,39,31,31,54,46
+cpu25|biome|geothermal caldera|12|core_mean|40.652
+cpu25|biome|geothermal caldera|12|core_min|30.905
+cpu25|biome|geothermal caldera|12|core_max|59.105
+cpu25|biome|geothermal caldera|12|core_sd|10.348
+cpu25|biome|geothermal caldera|12|sys:gen.tick|0.322
+cpu25|biome|geothermal caldera|12|sys:gen.tick:calls|1.000
+cpu25|biome|geothermal caldera|12|sys:town.tick|0.107
+cpu25|biome|geothermal caldera|12|sys:town.tick:calls|1.000
+cpu25|biome|geothermal caldera|12|sys:crowd.step|0.000
+cpu25|biome|geothermal caldera|12|sys:crowd.step:calls|0.000
+cpu25|biome|geothermal caldera|12|sys:crowd.pass|0.000
+cpu25|biome|geothermal caldera|12|sys:crowd.pass:calls|0.000
+cpu25|biome|geothermal caldera|12|sys:crowd.band|0.000
+cpu25|biome|geothermal caldera|12|sys:crowd.band:calls|0.000
+cpu25|biome|geothermal caldera|12|sys:square.gen|0.000
+cpu25|biome|geothermal caldera|12|sys:square.gen:calls|1.000
+cpu25|biome|geothermal caldera|12|sys:square.actor|0.000
+cpu25|biome|geothermal caldera|12|sys:square.actor:calls|0.000
+cpu25|biome|geothermal caldera|12|sys:square.life|0.000
+cpu25|biome|geothermal caldera|12|sys:square.life:calls|1.000
+cpu25|biome|geothermal caldera|12|sys:townsfolk|0.000
+cpu25|biome|geothermal caldera|12|sys:townsfolk:calls|0.000
+cpu25|biome|geothermal caldera|12|sys:traffic|0.000
+cpu25|biome|geothermal caldera|12|sys:traffic:calls|0.000
+cpu25|biome|geothermal caldera|12|sys:heaven.cars|0.000
+cpu25|biome|geothermal caldera|12|sys:heaven.cars:calls|0.000
+cpu25|biome|geothermal caldera|12|sys:wander|0.000
+cpu25|biome|geothermal caldera|12|sys:wander:calls|0.000
+gpu25|biome|geothermal caldera|12|frame|23.386
+gpu25|biome|geothermal caldera|12|drawcalls|799.546
+gpu25|biome|geothermal caldera|12|primitives|5296548.351
+gpu25|biome|geothermal caldera|12|skel_total|271.000
+gpu25|biome|geothermal caldera|12|skel_drawn|21.000
+gpu25|biome|geothermal caldera|12|skel_ticking|77.600
+gpu25|biome|geothermal caldera|12|captures|0
+gpu25|biome|geothermal caldera|12|passes|unavailable in a Shipping build (WITH_PROFILEGPU 0: a Development package has them)
+perf|done

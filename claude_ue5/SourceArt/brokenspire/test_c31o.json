@@ -1,0 +1,63 @@
+{
+ "tag": "c31o",
+ "plan": [
+  "pave31"
+ ],
+ "level": "brokenspire",
+ "steps": [
+  {
+   "step": "pave31",
+   "ok": true,
+   "failed": [],
+   "cities": {
+    "Vel Morrath": {
+     "material": "M_T31_Ground_holy31_M_IV_Ground26",
+     "MP_AMBIENT_OCCLUSION": "Paving31 occlusion",
+     "MP_SPECULAR": "none",
+     "gutter_hidden": true,
+     "pic_0h": "E:\\code\\claude-ue5\\claude_ue5\\Saved\\Screenshots\\WindowsEditor\\bs_c31o_pave31_vel_0h.png",
+     "pic_12h": "E:\\code\\claude-ue5\\claude_ue5\\Saved\\Screenshots\\WindowsEditor\\bs_c31o_pave31_vel_12h.png"
+    },
+    "Ashenreach": {
+     "material": "M_T31_Ground_forge31_M_IV_Ground26",
+     "MP_AMBIENT_OCCLUSION": "Paving31 occlusion",
+     "MP_SPECULAR": "none",
+     "gutter_hidden": true,
+     "pic_0h": "E:\\code\\claude-ue5\\claude_ue5\\Saved\\Screenshots\\WindowsEditor\\bs_c31o_pave31_ashen_0h.png",
+     "pic_12h": "E:\\code\\claude-ue5\\claude_ue5\\Saved\\Screenshots\\WindowsEditor\\bs_c31o_pave31_ashen_12h.png"
+    },
+    "Graymourne": {
+     "material": "M_T31_Ground_port31_M_IV_Ground26",
+     "MP_AMBIENT_OCCLUSION": "Paving31 occlusion",
+     "MP_SPECULAR": "none",
+     "gutter_hidden": true,
+     "pic_0h": "E:\\code\\claude-ue5\\claude_ue5\\Saved\\Screenshots\\WindowsEditor\\bs_c31o_pave31_gray_0h.png",
+     "pic_12h": "E:\\code\\claude-ue5\\claude_ue5\\Saved\\Screenshots\\WindowsEditor\\bs_c31o_pave31_gray_12h.png"
+    },
+    "Kethrys Spire": {
+     "material": "M_T31_Ground_mage31_M_IV_Ground26",
+     "MP_AMBIENT_OCCLUSION": "Paving31 occlusion",
+     "MP_SPECULAR": "none",
+     "gutter_hidden": true,
+     "pic_0h": "E:\\code\\claude-ue5\\claude_ue5\\Saved\\Screenshots\\WindowsEditor\\bs_c31o_pave31_kethrys_0h.png",
+     "pic_12h": "E:\\code\\claude-ue5\\claude_ue5\\Saved\\Screenshots\\WindowsEditor\\bs_c31o_pave31_kethrys_12h.png"
+    }
+   }
+  }
+ ],
+ "windows_hidden": "claude_ue5 - Unreal Editor, Message Log",
+ "square_dyn_res_found": 1,
+ "shots": [
+  "bs_c31o_pave31_vel_0h.png",
+  "bs_c31o_pave31_vel_12h.png",
+  "bs_c31o_pave31_ashen_0h.png",
+  "bs_c31o_pave31_ashen_12h.png",
+  "bs_c31o_pave31_gray_0h.png",
+  "bs_c31o_pave31_gray_12h.png",
+  "bs_c31o_pave31_kethrys_0h.png",
+  "bs_c31o_pave31_kethrys_12h.png"
+ ],
+ "error": null,
+ "saves_put_back": 1,
+ "windows_shown_again": 2
+}

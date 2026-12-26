@@ -1,0 +1,135 @@
+{
+ "tag": "w31g",
+ "plan": [
+  "nanite16"
+ ],
+ "level": "brokenspire",
+ "steps": [
+  {
+   "step": "nanite16",
+   "ok": false,
+   "biomes": {
+    "temperate autumn forests": {
+     "fps_on_each": [
+      12.8,
+      11.9,
+      22.2
+     ],
+     "fps_on": 12.8,
+     "fps_off": 2.4,
+     "pic_on": "wd_w31g_nanite16_temperate_autumn_forests_on.png",
+     "pic_off": null
+    },
+    "pine forests": {
+     "fps_on_each": [
+      40.9,
+      42.6,
+      43.2
+     ],
+     "fps_on": 42.6,
+     "fps_off": 41.6,
+     "pic_on": "wd_w31g_nanite16_pine_forests_on.png",
+     "pic_off": "wd_w31g_nanite16_pine_forests_off.png",
+     "luma_diff": 5.95
+    },
+    "grasslands": {
+     "fps_on_each": [
+      39.8,
+      40.5,
+      39.8
+     ],
+     "fps_on": 39.8,
+     "fps_off": 35.5,
+     "pic_on": "wd_w31g_nanite16_grasslands_on.png",
+     "pic_off": "wd_w31g_nanite16_grasslands_off.png",
+     "luma_diff": 0.63
+    }
+   },
+   "kinds": {
+    "grass": {
+     "meshes": 55,
+     "nanite": 55,
+     "voxel": 55,
+     "see_through_nanite": 0,
+     "usage_missing": 0
+    },
+    "flower": {
+     "meshes": 15,
+     "nanite": 15,
+     "voxel": 15,
+     "see_through_nanite": 0,
+     "usage_missing": 0
+    },
+    "bush": {
+     "meshes": 44,
+     "nanite": 44,
+     "voxel": 44,
+     "see_through_nanite": 0,
+     "usage_missing": 0
+    },
+    "tree": {
+     "meshes": 57,
+     "nanite": 57,
+     "voxel": 57,
+     "see_through_nanite": 0,
+     "usage_missing": 0
+    },
+    "rock": {
+     "meshes": 39,
+     "nanite": 39,
+     "voxel": 0,
+     "see_through_nanite": 0,
+     "usage_missing": 0
+    },
+    "log": {
+     "meshes": 21,
+     "nanite": 21,
+     "voxel": 0,
+     "see_through_nanite": 0,
+     "usage_missing": 0
+    },
+    "litter": {
+     "meshes": 11,
+     "nanite": 11,
+     "voxel": 0,
+     "see_through_nanite": 0,
+     "usage_missing": 0
+    },
+    "crop": {
+     "meshes": 29,
+     "nanite": 29,
+     "voxel": 29,
+     "see_through_nanite": 0,
+     "usage_missing": 0
+    },
+    "reed": {
+     "meshes": 6,
+     "nanite": 6,
+     "voxel": 6,
+     "see_through_nanite": 0,
+     "usage_missing": 0
+    },
+    "ice": {
+     "meshes": 3,
+     "nanite": 3,
+     "voxel": 0,
+     "see_through_nanite": 0,
+     "usage_missing": 0
+    }
+   }
+  }
+ ],
+ "windows_hidden": "claude_ue5 - Unreal Editor, Message Log",
+ "square_dyn_res_found": 1,
+ "shots": [
+  "wd_w31g_nanite16_temperate_autumn_forests_on.png",
+  "wd_w31g_nanite16_temperate_autumn_forests_off.png",
+  "wd_w31g_nanite16_pine_forests_on.png",
+  "wd_w31g_nanite16_pine_forests_off.png",
+  "wd_w31g_nanite16_grasslands_on.png",
+  "wd_w31g_nanite16_grasslands_off.png"
+ ],
+ "error": null,
+ "saves_put_back": 1,
+ "windows_shown_again": 2
+}

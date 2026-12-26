@@ -957,6 +957,9 @@ void ARDSquareLife24::LayClutter()
 		C->SetWorldTransform(FTransform::Identity);
 		C->AddInstances(Kv.Value, false, true, false);
 		if (Nm.Contains(TEXT(".Gutter"))) RDGutterLook25(C);          // (the list of 2026-12-07: "two reflective grey lines": its look and height, RDList25i.cpp)
+		// (the list of 2026-12-24: a channel among cobbles is a bare grey slab on a city's own smooth paving (the package's pictures of 2026-12-25): not shown there)
+		const FRDCityGround31* Gd31 = G->CityGroundOf31();
+		if (Gd31 && Gd31->Material && Nm.Contains(TEXT(".Gutter"))) C->SetHiddenInGame(true);
 		Hisms.Add(Kv.Key, C);
 	}
 	UE_LOG(LogRDList24j, Log, TEXT("RDCLUTTER24 %s: %d pieces of %d drawn (share %.2f%s), %d components, %d lines, %d footprints"), *G->TownName, Laid.Num(), Want.Num(), Share,

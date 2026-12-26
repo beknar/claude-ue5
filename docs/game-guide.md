@@ -9,7 +9,7 @@ This guide is for the player. It covers:
 - **Spells and magic:** every spell and who learns it.
 - **Controls:** keyboard and mouse, and the gamepad.
 
-It describes the game as its code stands after the user's list of 2026-12-17 (`docs/improvements29.txt`), all of it merged (main at `b7b5394`). It was written for the list of 2026-11-22 (`docs/improvements16.txt`, main at `a7ca551`); on 2026-12-19 the changes a player meets from the lists of 2026-12-03 to 2026-12-17 (`improvements22.txt` to `improvements29.txt`) were added: damage types and resistances, the blunt weapons, Gale and Mind Spike, the resistance potions, runes and glyphs, the wilds' new lands, monsters, challenges and loot, the quick bar's keys, the two-handed guard, the dungeons and saves that keep what she did.
+It describes the game as its code stands after the user's list of 2026-12-17 (`docs/improvements29.txt`), all of it merged (main at `b7b5394`). It was written for the list of 2026-11-22 (`docs/improvements16.txt`, main at `a7ca551`); on 2026-12-19 the changes a player meets from the lists of 2026-12-03 to 2026-12-17 (`improvements22.txt` to `improvements29.txt`) were added: damage types and resistances, the blunt weapons, Gale and Mind Spike, the resistance potions, runes and glyphs, the wilds' new lands, monsters, challenges and loot, the quick bar's keys, the two-handed guard, the dungeons and saves that keep what she did. On 2026-12-25 the list of 2026-12-24 (`improvements31.txt`) was added: the cities' looks, their night light, the lava, Graymourne's goods, the fog-cough and the ships' logs.
 
 **Where the numbers come from.** The guide's first numbers were read on 2026-11-25; the additions of 2026-12-19 come from the level documents' records of those lists and `docs/damage_types.md` (written from the data by `damage29_doc.py`), each naming its data file:
 - **The tables the game plays.** These are the heroes, spells, secondary abilities, slashes, items and recipes on `mistward_castle`'s dungeon generator, read from the open map in the editor. The numbered stages in `pipeline/unreal/` write the same tables onto every map of the game: `910`, `911`, `918`, `925`, `928`, `934`, `943`, `945`.
@@ -40,6 +40,12 @@ A new game starts in **Brokenspire**, the starting town, in a continent of wilds
 
 - **Opening a tier.** In a dungeon, tier 2 opens once the start set is cleared; each later tier once 50 % of the tier before is cleared (`TierOpenShare`): its rooms explored, its chests looted, its monsters killed. A tier's boss stands in an explored room of the tier before.
 - **The wilds** rise in tier along the roads from Brokenspire (tier 1) to Heaven (25 at its gate, 30 some 40 km beyond it). Their 30 lands each have their own plants, ground, weather, monsters and finds: the jungles (hot, wet country, never beside Brokenspire) came with the list of 2026-12-14; the marshes' pools, the peaks' wildlife and the volcanoes' lava and ash with the list of 2026-12-17 ([the wilds' lands](#the-wilds-lands)).
+- **The cities' looks** (the list of 2026-12-24):
+  - **Vel Morrath:** temples, chapels and the cathedral in white marble with gold trim, a square of pale marble.
+  - **Ashenreach:** three steam forges 26 to 28 m high, factories with glowing windows, a rail siding, brown haze, and eight steam automatons walking the main streets. They give way to her and stop her as a wall does.
+  - **Graymourne:** stone and timber houses under clay roofs, cranes, net racks, covered bridges. The fog thins under a clear sky.
+  - **Kethrys Spire:** gothic towers and copper domes, bridges of dark stone, a circle of light over the black tower, and eight creatures of light in the streets. Nothing strikes them and they stop nobody.
+- **At night** the open streets of every city are about twice as bright as they were; rooms, dungeons and the wilds are as before.
 - **The caves** under every landmark tower take the region's tier. Monsters there are the region's kinds.
 - **Gold and prices** go by the game's tier, the deepest opened in any dungeon: x 1 at tier 1, 8 at tier 5, about 17 % a tier after (17.5 at tier 10, 185 at 25, 405 at 30). A kill or container pays by the tier where she earned it.
 
@@ -362,6 +368,7 @@ The console key (`) opens and shuts it; no gamepad button opens it. Enter runs a
 | `rd.MapTeleport [off]` | with the map revealed, a click on the big map teleports her; in the wilds every mark the map draws is a target, revealed or not (a tower at its foot by its cave's mouth, lookouts, caves, waystones, quests' places, roamers, giants), named on the key's line, and she is put down clear of the thing |
 | `rd.RunSpeed <1, 2, 3, 5, 10, 15, 20, 30, 40>` | her running speed on every map (the cities, the castle, the dungeons, the wilds) |
 | `rd.GoToBiome <name or a part of it>` | puts her on the nearest dry ground of that biome (the wilds only); with no name or one it does not know, lists the biomes. `help rd.GoToBiome` in the console lists every biome the world has land of, wrapped to the console's width |
+| `rd.GoToLava [river, pool or gully]` | puts her at the edge of the nearest lava (the wilds only) |
 | `rd.SquareCount` | counts everyone in the town square of the city she is in, by kind |
 | `rd.SquareNPCs <0-130>`, `rd.SquareNPCs reset` | sets the number of people in this city's square by day (kept with the save), or gives the Crowd line back |
 | `rd.SquareCap <n>` | the most people in any town square (130; 0: no cap) |
@@ -1838,7 +1845,7 @@ The continent has 30 lands (`SourceArt/wilderness/biomes.json`). The lists of 20
 - **The ground:** leaf litter under the trees; wet soil and moss in the jungles and by fresh water; tilled soil on the fields. Decals show wheel tracks on the dirt roads, worn ground at gates and animal tracks by water.
 - **The marshes** (the list of 2026-12-17): pools of still water 10 cm under the land round them, up to 1.1 m deep, waded. The wilds' water splashes where she, a monster or her horse comes into it and leaves a wake; rivers run in streams and falls; the hot springs steam; the rain rings the water; the cities have fountains.
 - **The peaks:** plumes of snow blown off the ridges, flocks over the crags, a lone soaring eagle, goats on the ledges, a pair of wolves, the gusts heard.
-- **The volcanoes:** lava rivers and pools that burn ([harm no armour stops](#when-she-is-struck)), ash falling and embers by the lava, burned trees and grass, the places' wood charred and some of their houses burning. Monsters keep off the lava. The frame rate there rose from 22.6 to 51.3 in the packaged game.
+- **The volcanoes:** lava rivers and pools that burn ([harm no armour stops](#when-she-is-struck)), ash falling and embers by the lava, burned trees and grass, the places' wood charred and some of their houses burning. Monsters keep off the lava. The frame rate there rose from 22.6 to 51.3 in the packaged game. Since the list of 2026-12-24 the lava has a glowing core under a dark, moving crust, rocky banks and smoke, and the volcanoes' low plants stay on the ground.
 - **Logs and big branches** are solid.
 - **The save:** a save of the world as it was before the marshes' pools (or older) loads at Brokenspire with its wild state dropped.
 
@@ -1875,6 +1882,42 @@ Each of the 34 kinds of wild structure has one challenge round its chest (the li
 ### The places' own loot
 
 Each structure's and ruin's chest rolls on its place's own list (the list of 2026-12-17, `SourceArt/list29/place_loot29.json`). The 26 new things: Iron Ore, Copper Ore, Coal, Sea Salt, Ship's Rope, Captain's Compass, Holy Water, Hex Doll, Mandrake Root, Smuggled Silk, Contraband Spirits, Silver Coins, Funerary Urn, Burial Torc, Fur Pelt, Fey Dust, Skyshard Crystal, Void Shard, Watchman's Horn, Old Banner, Clockwork Gear, Roc Feather, Mammoth Ivory, Ash-glass Bead, Carved Relief, Sunken Amphora. They sell as trade goods (coal and salt 4 gold, the Burial Torc 60). Ship's Rope does for Straw Rope and the Fur Pelt for Coarse Hide in every recipe.
+
+### Graymourne's goods, the fog-cough and the ships' logs
+
+The list of 2026-12-24 (`SourceArt/list31/port_goods31.json`, `RD/RDList31e.cpp`, `RDList31f.cpp`). These are sold on Graymourne's square and nowhere else, and are in no chest. Their prices do not rise with the game's tier.
+
+| Keeper | Good | Gold | What it does |
+|---|---|---|---|
+| Mairen Pearl | White Pearl Ring | 1600 | a ring of magic, +50 % |
+| Mairen Pearl | Black Pearl Ring | 1600 | a ring of dexterity, +50 % |
+| Mairen Pearl | Rose Pearl Ring | 1600 | a ring of health, +50 % |
+| Mairen Pearl | Amber Charm | 1500 | charm: blows on her 5 % softer |
+| Mairen Pearl | Coral Charm | 1500 | charm: 8 % more hit points |
+| Old Morgen | Kelp | 24 | component |
+| Old Morgen | Samphire | 20 | component |
+| Old Morgen | Sea-Holly | 30 | component |
+| Finn Rigger | Ship's Rope | 20 | component (does for Straw Rope) |
+| Finn Rigger | Tar | 90 | mends 30 % |
+| Finn Rigger | Sailcloth | 110 | mends 35 % |
+| Tamsin Gull | Fog-Cough Tonic | 140 | ends the fog-cough and keeps it off for 10 minutes |
+| Tamsin Gull | Breath Draught | 260 | her breath under water three times as long, 5 minutes |
+| Elias Driftwood | Ship's Log | 900 | marks a wreck of the coast with a chest to dig |
+| Captain Vey | Drowned Captain's Medal | 2200 | cursed charm: +22 % damage, -18 % hit points |
+| Captain Vey | Wrecker's Lantern | 1800 | cursed charm: light with both hands free; monsters notice her from 25 % farther |
+| Captain Vey | Smuggler's Black Pearl | 2100 | cursed charm: +60 % gold; she bleeds 0.2 % a second |
+| Captain Vey | Hangman's Knot | 2000 | cursed charm: +8 % speed, -12 % hit points |
+| Captain Vey | Salvaged Sextant | 2000 | charm: +4 % speed |
+| Captain Vey | Storm Glass | 2400 | charm: blows on her 7 % softer |
+| Captain Vey | Barnacled Signet | 1800 | a ring of health, +55 % |
+| Captain Vey | Copper Sheathing | 320 | mends 60 % of a heavy armour |
+
+Captain Vey has three of his finds a day, others the next. A cursed charm is lifted at a temple (300 to 350 gold, more with the tier).
+
+**Made from them:** the Fog-Cough Tonic (2 Sea-Holly, 1 Kelp) and the Breath Draught (2 Samphire, 2 Kelp) at the alchemist's table; Kelp Broth (Kelp, Samphire) in an oven: 3 % of her hit points a second for 15 s, and warmth for 5 minutes; Tarred Sailcloth (Sailcloth, Tar, a rope) at the anvil: mends 65 %.
+
+- **The fog-cough** comes after four minutes outdoors in Graymourne's thick fog. She is 5 % slower and coughs every 18 to 32 s; monsters within 18 m come to look. The tonic, a healer, a night's rest or 150 s of clear air end it. It never starts in a fight.
+- **A ship's log** is read from the inventory: it marks one wreck on her maps, a different one each time. The chest is buried beside it.
 
 ### Resistance potions, wards and glyphs
 
@@ -2009,4 +2052,4 @@ The pictures are the game's own:
 
 They are kept as jpg in `docs/images/guide/`.
 
-No pictures were taken for the additions of 2026-12-19. The HTML page (`docs/game-guide.html`) is made from this file by `python pipeline/blender_numpy/guide_html.py`: run it after editing the guide.
+No pictures were taken for the additions of 2026-12-19 and 2026-12-25 (the cities' are in [the list's report](improvements31_report.md)). The HTML page (`docs/game-guide.html`) is made from this file by `python pipeline/blender_numpy/guide_html.py`: run it after editing the guide.

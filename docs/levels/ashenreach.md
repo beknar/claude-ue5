@@ -74,7 +74,7 @@ The user's list of 2026-12-09 (`docs/improvements26.txt`, its plan `docs/improve
 - **Three giant steam forges**, 26 to 28 m to their tops, on the foundry's flanks and behind it: riveted boilers on brick, pipes and gantries, gears and a flywheel turning, pistons and a hammer moving, a ladle that tips and pours a glowing stream every 25 s. The parts stand still past 90 m of her (`rd.CityMove31M`).
 - **Factories**: the workshops, the smithies, the storehouse and the barracks in soot brick and iron with rows of glowing arched windows, boiler domes, stacks, tanks and hoists; the homes in soot brick with iron ties and stove pipes.
 - **Streets**: a rail siding with a small locomotive and an ore wagon standing on it, pipes and a footbridge over the streets, a crane, two water towers, three chimneys, iron lamps, sooty setts from kerb to kerb.
-- **Air**: a brown haze inside the city (`rd.CityHaze31`, whole within 250 m of its middle, gone by 600 m) and standing plumes of smoke over the stacks (one skin each, no particles).
+- **Air**: a brown haze inside the city (`rd.CityHaze31`, whole within 250 m of its middle, gone by 600 m; a seventh of it at midnight, `rd.CityHazeNight31`: lit behind a dark building it blinked through the joints of the walls) and standing plumes of smoke over the stacks (one skin each, no particles).
 - **Measured** (`884 forge31,rail31 -Light`): the giants stand 26 to 28 m high; the gears turned, the hammer and the pistons moved, the ladle tipped and its stream showed and went; 87 buildings faced, 18 set pieces laid; 6.6 m clear under the pipes over the streets; the air's red over blue rose from 0.84 to 2.65.
 - Run `984 forge` after `894`; then `951 windows`, `957 doors`, `869`.
 
