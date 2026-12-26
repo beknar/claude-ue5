@@ -23478,7 +23478,9 @@ def step_junkcars32():
                 if s_ and ("arvest" in s_ or "alvage" in s_ or "ake" in s_): break
             else: continue
             break
-        yield from press("F"); yield from rwait(0.8); d["prompts"] = pr[:6]; d["salvage"] = [x for x in sorted(str(x) for x in c.get_all_inventory_lines()) if x not in things][:8]; res["end"] = d; drop(); yield from rwait(0.3)
+        for _ in range(3):          # (the wreck's pile and its crew's lie near each other)
+            yield from press("F"); yield from rwait(0.8)
+        d["prompts"] = pr[:6]; d["salvage"] = [x for x in sorted(str(x) for x in c.get_all_inventory_lines()) if x not in things][:8]; res["end"] = d; drop(); yield from rwait(0.3)
         o_ = her(); cr_ = []
         for i in range(4): m_ = g.spawn_wild_foe29("Junk_Buggy32", o_.x / 100 + 18, o_.y / 100 + 14 * (i - 1.5), tier); cr_.append(m_); m_.apply_damage(1e7, G["pawn"])
         yield from rwait(4.0); q = her(); d["crew_out_of_4_more"] = len(crew()); d["crew_kinds"] = sorted({str(m_.get_editor_property("monster_name")) for m_ in crew()})
@@ -23501,7 +23503,7 @@ def step_junkcars32():
              "no_tighter_than_its_circle": bool(wy) and all(w["tightest_m"] is None or w["tightest_m"] > 0.8 * w["turning_circle_m"] for w in wy), "on_the_ground": bool(wy) and all(w["off_ground_cm"] < 35 and w["pitch_off_deg"] < 9 for w in wy), "crew_in_it": bool(wy) and all(w["crew"] == 2 for w in wy),
              "round_the_wall": len(wl) == 2 and all(isinstance(w, dict) and w["past_s"] is not None and w["least_cm"] >= 0.75 * w["half_width_cm"] for w in wl), "fights": len(fg) == 4 and all(f["shots"] > 0 and f["her_loss"] > 0 for f in fg.values()), "rams": fg.get("Junk_Buggy32", {}).get("rams", 0) >= 1,
              "sword_reaches": res.get("sword", {}).get("taken", 0) > 0, "weak_and_strong": rs.get("LIGHTNING", 0) < 0 and rs.get("PIERCE", 0) > 0, "blows_up": en.get("boom_s") is not None and bool(en.get("wreck")) and en.get("pieces", 0) >= 1 and abs(en.get("wreck_low_cm", 99)) < 45,
-             "salvage": bool(en.get("salvage")), "crew_climbs_out": en.get("crew_out", 0) + en.get("crew_out_of_4_more", 0) >= 1, "some_cross": n.get("1", {}).get("convoys", 0) >= 1 and n.get("0", {}).get("convoys", 1) == 0}
+             "salvage": any(w_ in x_ for x_ in en.get("salvage", []) for w_ in ("Scrap Metal", "Engine Part", "Old Battery", "Leather Strips", "Canteen")), "crew_climbs_out": en.get("crew_out", 0) + en.get("crew_out_of_4_more", 0) >= 1, "some_cross": n.get("1", {}).get("convoys", 0) >= 1 and n.get("0", {}).get("convoys", 1) == 0}
     res["conds"] = conds; res["failed"] = [k for k, v in conds.items() if v is not True]
     step_result("junkcars32", not res["failed"], **res)
 

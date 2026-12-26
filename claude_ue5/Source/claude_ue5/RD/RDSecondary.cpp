@@ -699,8 +699,8 @@ void ARDDungeonGenerator::SecondaryOnKill(ARDMonster* Monster)
 {
 	if (!Monster || !PlayerCombat || Monster->IsAlly()) return;
 	const float Now = GetWorld()->GetTimeSeconds();
-	// (the wilds' monsters drop Seraph Feathers (a hash of the monster: no stream of the play's))
-	if (Monster->bOpenGround && !SeraphFeatherItem.IsNone() && FindItem(SeraphFeatherItem) >= 0)
+	// (the wilds' monsters drop Seraph Feathers (a hash of the monster: no stream of the play's); a machine none (list 32))
+	if (Monster->bOpenGround && !Monster->bMachine32 && !SeraphFeatherItem.IsNone() && FindItem(SeraphFeatherItem) >= 0)
 	{
 		const uint32 H = HashCombine(GetTypeHash(Monster->WildKey), GetTypeHash(Monster->GetUniqueID()) ^ 0x5E4Au);
 		if ((H % 1000u) / 1000.f < SeraphFeatherChance) DropHarvest(Monster->GetActorLocation() + FVector(60.f, 0.f, 0.f), { SeraphFeatherItem }, FMath::Clamp(Monster->Tier, 1, 5));
