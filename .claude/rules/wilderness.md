@@ -893,3 +893,8 @@ A continent of 150 x 150 km round Brokenspire (300 x 300 km until the list of 20
 - **Run `985 steppes,waste` again after `926 scenery`** (it writes the scenery's kinds and pieces anew), `985 regions` after `920 events` and `939`, `985 things` after `985 survivors`.
 - **A place's box takes its lines apart at ";", a use's things at ","**: a loot line written with commas is one unknown item.
 - **A kind appended for one biome alone moves no other biome's place**: each place's kind is drawn among its own biome's.
+
+## Herds, packs and hordes (the list of 2026-12-25, PRs 7 to 12: `RD/RDList32c.cpp`, `HerdKinds32`)
+
+- **A group is a function of the world's seed and the clock**: where it stands is asked, never stored, so it can be drawn on nothing, tested offline and left behind. Its bodies are laid one at a time, never on the frame she arrives.
+- **`985 dinofoes`, `wastefoes`, `survivors` and `junkcars` after `951 giants` or `980 monsters`**: those write the monsters' tables anew. The kinds have tier 0 and the wild band 99, so no dungeon and no other draw takes them.
