@@ -23416,9 +23416,10 @@ def step_junkcars32():
         way = {}
         for m, s in T.items():
             k = KI[name[m]]; far = sum(math.hypot(b[1] - a[1], b[2] - a[2]) for a, b in zip(s, s[1:])) / 100.0; per = k.get_editor_property("drive_cms") * k.get_editor_property("drive").get_play_length(); w = 0.0; wf = 0.0; tight = 1e9; off = 0.0; pt = 0.0
-            for a, b in zip(s, s[1:]):
+            for i_, (a, b) in enumerate(zip(s, s[1:])):
                 d = math.hypot(b[1] - a[1], b[2] - a[2])
-                if b[0] - a[0] < 0.25: wf += d / 100.0; w += c32_turn(a[4]["wheel_deg"], b[4]["wheel_deg"]) if d * 360.0 / per < 170.0 else d * 360.0 / per          # (a frame the picture stalled counts for neither: the vehicle moves by 0.3 s of it at most, its clip by all)
+                # (its clip shows a frame late: a stalled frame's turn is read in the next one: only frames whose neighbours were steady too)
+                if 0 < i_ < len(s) - 2 and max(b[0] - a[0], a[0] - s[i_ - 1][0], s[i_ + 2][0] - b[0]) < 0.2: wf += d / 100.0; w += c32_turn(a[4]["wheel_deg"], b[4]["wheel_deg"]) if d * 360.0 / per < 170.0 else d * 360.0 / per          # (a frame the picture stalled counts for neither: the vehicle moves by 0.3 s of it at most, its clip by all)
                 t = abs(c32_turn(a[4]["yaw"], b[4]["yaw"]))
                 if t > 1.0 and d > 5.0: tight = min(tight, d / math.radians(t))
             cr = [x for x in m.get_components_by_class(unreal.SkeletalMeshComponent) if x != m.mesh and x.is_visible()]; p = m.get_actor_location(); hh = m.capsule_component.get_scaled_capsule_half_height()
@@ -23449,7 +23450,7 @@ def step_junkcars32():
             while now() - t0 < 25.0 and past is None:
                 q = m.get_actor_location(); dx, dy = q.x - at.x, q.y - at.y; u_, v_ = dx * math.cos(ya) + dy * math.sin(ya), -dx * math.sin(ya) + dy * math.cos(ya); least = min(least, math.hypot(max(0.0, abs(u_) - 100.0), max(0.0, abs(v_) - 700.0)))
                 if len(tr_) < 26 and now() - t0 >= len(tr_): tr_.append([round(u_ / 100), round(v_ / 100), round(c32_line(m)["speed"] / 100, 1)])
-                if u_ > 800.0: past = round(now() - t0, 1)
+                if u_ > 300.0: past = round(now() - t0, 1)          # (behind the wall, its own loop may turn it away from there: 4 m past and 33 m aside in one run)
                 yield
             wl[kn] = {"past_s": past, "least_cm": round(least), "half_width_cm": round(k.get_editor_property("half_width")), "crashes": c32_line(m)["crashes"], "branch": b32_line(m)["branch"], "asked": go_ + 1, "way": tr_}; drop(); yield from rwait(0.4)
         res["wall"] = wl
