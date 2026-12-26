@@ -23862,15 +23862,19 @@ def step_village32():
             for h in hs[:3]:
                 dd = sorted((d for d in ds), key=lambda d: math.hypot(d["x"] - h["x"], d["y"] - h["y"]))[:1]
                 if not dd: ins.append("no door"); continue
-                d = dd[0]; w_ = (d["x"] - h["x"], d["y"] - h["y"]); n_ = math.hypot(*w_) or 1.0; o = V(d["x"] + w_[0] / n_ * 150, d["y"] + w_[1] / n_ * 150, 0); put(o, yaw=math.degrees(math.atan2(-w_[1], -w_[0])), z=max(h["z"], g.wild_ground_z(o)) + 110.0); yield from rwait(0.8)
+                d = dd[0]; w_ = (d["x"] - h["x"], d["y"] - h["y"]); n_ = math.hypot(*w_) or 1.0; u_ = (w_[0] / n_, w_[1] / n_); yw = math.degrees(math.atan2(-u_[1], -u_[0]))
+                # (3.5 m out, past the steps, up to the door, F, 1.5 m in, then the room's middle: as the other houses are walked into; what is in her way named)
+                def ahead(to):
+                    q0 = G["pawn"].get_actor_location(); hit = unreal.SystemLibrary.capsule_trace_single_by_profile(G["w"], q0, V(to.x, to.y, q0.z), 30.0, 60.0, "Pawn", False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
+                    t = hit.to_tuple() if hit else None; return "" if not t or not t[0] else "%s/%s at %.0f cm" % (t[9].get_name() if t[9] else "?", (t[10].static_mesh.get_name() if isinstance(t[10], unreal.StaticMeshComponent) and t[10].static_mesh else t[10].get_name()) if t[10] else "?", t[3])
                 # (a resident opens and shuts it too: what F offers is read before it is pressed, up to three times)
                 says = []
                 for _ in range(3):
+                    o = V(d["x"] + u_[0] * 350, d["y"] + u_[1] * 350, 0); put(o, yaw=yw, z=g.wild_ground_z(o) + 110.0); yield from rwait(0.8); r0 = yield from walk_to(V(d["x"] + u_[0] * 110, d["y"] + u_[1] * 110, 0), 6.0, 40.0); yield from rwait(0.3)
                     q = G["pawn"].get_actor_location(); w9 = str(g.describe_nearest(q)); says.append(w9[:60])
                     if "open the door" in w9: yield from press("F")
-                    yield from rwait(1.6); yield from walk_to(V(h["x"], h["y"], 0), sec=5.0, near=70.0); yield from rwait(1.5); q = G["pawn"].get_actor_location()
+                    yield from rwait(1.6); r1 = yield from walk_to(V(d["x"] - u_[0] * 150, d["y"] - u_[1] * 150, 0), 6.0); a_ = "" if r1 else ahead(V(d["x"] - u_[0] * 150, d["y"] - u_[1] * 150, 0)); r2 = yield from walk_to(V(h["x"], h["y"], 0), 5.0, 90.0); yield from rwait(1.0); q = G["pawn"].get_actor_location(); says.append([r0, r1, r2, a_, h["of"], round(n_)])
                     if in_house(h, q): break
-                    put(o, yaw=math.degrees(math.atan2(-w_[1], -w_[0])), z=max(h["z"], g.wild_ground_z(o)) + 110.0); yield from rwait(1.0)
                 far = 2000000.0 if q.z > 1000000.0 else 0.0; ins.append([bool(in_house(h, q)), round(q.z - far - 96 - h["z"]), says])
                 if h is hs[0]: yield from village32_cam([q.x, q.y, q.z], math.degrees(math.atan2(-w_[1], -w_[0])), 1.5, 0.7, -8.0, f"v32_{kind}_inside")
             e["inside"] = ins; pl = palisade22_lines(v["x"], v["y"]); e["palisade"] = pl["pal"]; e["gates"] = [x_["design"] for x_ in pl["gates"]]; e["residents"] = [[t["title"], round(t["at"][2] - 92 - g.wild_ground_z(V(*t["at"])))] for t in L["resident"]]
