@@ -23448,7 +23448,7 @@ def step_junkcars32():
                 if len(tr_) < 26 and now() - t0 >= len(tr_): tr_.append([round(u_ / 100), round(v_ / 100), round(c32_line(m)["speed"] / 100, 1)])
                 if u_ > 800.0: past = round(now() - t0, 1)
                 yield
-            wl[kn] = {"past_s": past, "least_cm": round(least), "half_width_cm": round(k.get_editor_property("half_width")), "crashes": c32_line(m)["crashes"], "branch": b32_line(m)["branch"], "asked": go_ + 1, "way": tr_}; drop(); extra.remove(a); a.destroy_actor(); yield from rwait(0.4)
+            wl[kn] = {"past_s": past, "least_cm": round(least), "half_width_cm": round(k.get_editor_property("half_width")), "crashes": c32_line(m)["crashes"], "branch": b32_line(m)["branch"], "asked": go_ + 1, "way": tr_}; drop(); yield from rwait(0.4)
         res["wall"] = wl
         # ---- at her
         quiet(False); fg = {}
