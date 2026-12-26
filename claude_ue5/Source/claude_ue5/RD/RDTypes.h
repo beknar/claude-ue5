@@ -348,6 +348,33 @@ struct FRDMonsterDef
 	// the list of 2026-12-17, PR 15 (RDList29n.cpp): its resistances and weaknesses by type (979 resist, SourceArt/list29/monster_resist29.json):
 	// its magic by tier, a second magic at tiers 25-30 by its look, its body's by its nature
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) TArray<FRDResist29> Resists29;
+	// ---- the list of 2026-12-25, PR 6 (RDList32b.cpp): what a big beast, a horde or a vehicle needs; every field off by default
+	/** it runs: its own clip and speed after a foe or away from one (RunSpeed cm/s, 0: the chase's capped walk), the clip's ground speed at rate 1;
+	 *  a kind with a run crossfades its clips */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) TObjectPtr<UAnimationAsset> Run = nullptr;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float RunSpeed = 0.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float RunClipSpeed = 400.f;
+	/** how fast it turns (degrees a second; 0: as every kind) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float TurnRate = 0.f;
+	/** for each attack, the way its blow goes from its front (degrees, + to its right; 180: behind) and how wide (none: in front, as every kind) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) TArray<float> AttackYaws;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) TArray<float> AttackArcs;
+	/** its body: balls on these bones (cm at Scale 1): her blows, bolts and spells reach them, its own blows reach from them, she is pushed out of them */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) TArray<FName> BodyBones;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) TArray<float> BodyRadii;
+	/** its side, the sides it fights, how far it sees one (cm), its blow at one of them against its blow at her */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) FName Side = NAME_None;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) TArray<FName> Foes;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float SideSight = 3500.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float SideBlow = 1.f;
+	/** struck, or its herd struck, it runs from the one who did it rather than fight */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) bool bFlees = false;
+	/** how far from its home it goes after a foe (cm; 0: 60 m, as every kind) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float Leash = 0.f;
+	/** clips it plays while it stands (it grazes, it looks about) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) TArray<TObjectPtr<UAnimationAsset>> Rests;
+	/** the clip it plays as it notices a foe (a roar; none: at it at once) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) TObjectPtr<UAnimationAsset> RoarClip = nullptr;
 };
 
 /** Sounds for one occasion ("Player.Hurt", "Env.DoorOpen", "Monster.Troll.Roar"...): one of them is played each time,

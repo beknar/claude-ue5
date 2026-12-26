@@ -63,6 +63,7 @@ void ARDMonster::Setup(ARDSection* InSection, const FRDMonsterDef& Def, int32 In
 	if (Def.Material) for (int32 Sl = 0; Sl < M->GetNumMaterials(); ++Sl) M->SetMaterial(Sl, Def.Material);
 	// (the list of 2026-11-22's phase 25: a kind's colour or design, slot by slot)
 	for (int32 Sl = 0; Sl < Def.Materials.Num() && Sl < M->GetNumMaterials(); ++Sl) if (Def.Materials[Sl]) M->SetMaterial(Sl, Def.Materials[Sl]);
+	Setup32(Def);          // (the list of 2026-12-25, PR 6: before its first clip)
 	IdleAnim = Def.Idle; WalkAnim = Def.Walk;
 	WalkSpeed = Def.WalkSpeed; ClipSpeed = FMath::Max(Def.WalkClipSpeed, 10.f);
 	GetCharacterMovement()->MaxWalkSpeed = WalkSpeed;
@@ -136,11 +137,13 @@ void ARDMonster::Setup(ARDSection* InSection, const FRDMonsterDef& Def, int32 In
 
 void ARDMonster::SetWalkingAnim(bool bWalk)
 {
-	if (bWalk == bWalkingAnim) return;
-	bWalkingAnim = bWalk;
-	UAnimationAsset* A = bWalk ? WalkAnim.Get() : IdleAnim.Get();
+	const bool bRun = bWalk && WantsRun32();          // (the list of 2026-12-25, PR 6: a kind with a run)
+	if (bWalk == bWalkingAnim && bRun == bRunning32) return;
+	const bool bGait = bWalk && bWalkingAnim;          // (a gait into another: at the same point of the stride)
+	bWalkingAnim = bWalk; bRunning32 = bRun;
+	UAnimationAsset* A = bRun ? RunAnim32.Get() : bWalk ? WalkAnim.Get() : IdleAnim.Get();
 	if (!A) A = IdleAnim ? IdleAnim.Get() : WalkAnim.Get();
-	if (A) GetMesh()->PlayAnimation(A, true);
+	if (A) Clip32(A, true, 0.25f, bGait ? -1.f : 0.f);
 }
 
 FIntPoint ARDMonster::WalkableTileAt(const FVector& L) const
@@ -270,7 +273,7 @@ bool ARDMonster::WaitForDoor(const FVector& L, const FVector& Dir2)
 void ARDMonster::Face(const FVector& Dir, float Dt)
 {
 	if (Dir.IsNearlyZero(1.f)) return;
-	SetActorRotation(FMath::RInterpConstantTo(GetActorRotation(), FRotator(0.f, Dir.Rotation().Yaw, 0.f), Dt, 420.f));
+	SetActorRotation(FMath::RInterpConstantTo(GetActorRotation(), FRotator(0.f, Dir.Rotation().Yaw, 0.f), Dt, TurnRate32 > 0.f ? TurnRate32 : 420.f));
 }
 
 bool ARDMonster::ApplyDamage(float Amount, AActor* From)
@@ -313,7 +316,7 @@ bool ARDMonster::ApplyDamageEx(float Amount, AActor* From, const FVector* At, bo
 	LastHurtTime = GetWorld()->GetTimeSeconds();
 	// (the list of 2026-11-16's tenth phase: lightning wakes no one (bNotHerKill14))
 	// (the list of 2026-11-22's caves: nor the lightless bow's arrow while she is hidden (bQuietHit16))
-	if (!(Section && Section->Generator && (Section->Generator->bNotHerKill14 || Section->Generator->bQuietHit16))) { bAggro = true; WaitTime = 0.f; }
+	if (!(Section && Section->Generator && (Section->Generator->bNotHerKill14 || Section->Generator->bQuietHit16))) { bAggro = true; WaitTime = 0.f; Alarm32(From); }
 	if (!bWound)
 	{
 		// (a burn, a cloud: no wound, no flinch; it dies all the same)
@@ -333,7 +336,7 @@ bool ARDMonster::ApplyDamageEx(float Amount, AActor* From, const FVector* At, bo
 	// (drawn toward its trunk on the attacker's side, at a height of its own: a blow that only met a hand or a horn would hardly show)
 	const FVector ToFrom = ((FromLoc - Center) * FVector(1, 1, 0)).GetSafeNormal(1e-4f, GetActorForwardVector());
 	const FVector Trunk = Center + ToFrom * GetCapsuleComponent()->GetScaledCapsuleRadius() * 0.9f + FVector(0, 0, SR.FRandRange(-0.3f, 0.5f) * GetCapsuleComponent()->GetScaledCapsuleHalfHeight());
-	Strike = FMath::Lerp(Strike, Trunk, 0.6f);
+	if (!(At && HasBody32())) Strike = FMath::Lerp(Strike, Trunk, 0.6f);          // (the list of 2026-12-25, PR 6: a tail or a neck struck: the wound there)
 	const float Share = Amount / FMath::Max(MaxHealth, 1.f);
 	const FVector WoundAt = AddWound(Strike + SR.VRand() * FVector(6.f, 6.f, 10.f), FromLoc, Share);
 	if (G)
@@ -360,7 +363,7 @@ bool ARDMonster::ApplyDamageEx(float Amount, AActor* From, const FVector* At, bo
 	// a flinch: the blow it was winding up is lost
 	AttackTime = -1.f; AttackCooldown = FMath::Max(AttackCooldown, 0.45f);
 	Stun = 0.3f;
-	if (GetHitAnim) { GetMesh()->PlayAnimation(GetHitAnim, false); Stun = FMath::Clamp(RDClipLength(GetHitAnim) * 0.6f, 0.25f, 0.55f); }
+	if (GetHitAnim) { Clip32(GetHitAnim, false, 0.08f); Stun = FMath::Clamp(RDClipLength(GetHitAnim) * 0.6f, 0.25f, 0.55f); }
 	return false;
 }
 
@@ -373,9 +376,10 @@ void ARDMonster::Die()
 	GetCharacterMovement()->StopMovementImmediately();
 	GetCharacterMovement()->DisableMovement();
 	GetCapsuleComponent()->SetCollisionEnabled(ECollisionEnabled::NoCollision);       // (the body is no obstacle)
-	GetMesh()->SetPlayRate(1.f);
+	ClipRate32(1.f);
 	EndFistFx();
-	if (DeathAnim) GetMesh()->PlayAnimation(DeathAnim, false);
+	if (DeathAnim) Clip32(DeathAnim, false);
+	if (bNew32) { GetMesh()->SetComponentTickInterval(0.f); FarMode32 = 0; }          // (the list of 2026-12-25, PR 6: its fall at every frame)
 	ARDDungeonGenerator* G = Section ? Section->Generator.Get() : nullptr;
 	// (level 5: the dead stay; one of her allies falls and is gone, its death long counted)
 	bCorpse = G && G->bKeepCorpses && !bAlly;
@@ -499,7 +503,7 @@ void ARDMonster::LayDead()
 	GetCharacterMovement()->StopMovementImmediately();
 	GetCharacterMovement()->DisableMovement();
 	GetCapsuleComponent()->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-	if (DeathAnim) { GetMesh()->PlayAnimation(DeathAnim, false); GetMesh()->SetPosition(RDClipLength(DeathAnim)); }
+	if (DeathAnim) { if (bBlend32) Clip32(DeathAnim, false, 0.f, RDClipLength(DeathAnim)); else { GetMesh()->PlayAnimation(DeathAnim, false); GetMesh()->SetPosition(RDClipLength(DeathAnim)); } }
 	// (it is frozen a moment later, once its pose at the clip's end has been taken)
 	bFrozen = false; DeadTime = 0.f; FreezeAt = 0.25f;
 }
@@ -565,7 +569,7 @@ void ARDMonster::BecomeAlly(float Seconds, float InHealth, float InDamage)
 	{
 		// (a corpse rises: its death clip played backward)
 		const float L = RDClipLength(DeathAnim);
-		M->PlayAnimation(DeathAnim, false); M->SetPosition(L); M->SetPlayRate(-1.4f);
+		if (bBlend32) Clip32(DeathAnim, false, 0.f, L, -1.4f); else { M->PlayAnimation(DeathAnim, false); M->SetPosition(L); M->SetPlayRate(-1.4f); }
 		Stun = L / 1.4f;
 	}
 	else { bWalkingAnim = true; SetWalkingAnim(false); }
@@ -624,7 +628,7 @@ void ARDMonster::StunFor(float Seconds)
 	if (bDead || Seconds <= 0.f) return;
 	// (held where it stands: its swing broken off, its flinch played)
 	AttackTime = -1.f; Stun = FMath::Max(Stun, Seconds); bStunHeld = true;
-	if (GetHitAnim) GetMesh()->PlayAnimation(GetHitAnim, false);
+	if (GetHitAnim) Clip32(GetHitAnim, false, 0.08f);
 	GetCharacterMovement()->StopMovementImmediately();
 }
 
@@ -696,6 +700,13 @@ AActor* ARDMonster::PickFoe(URDCombatComponent* Pc, bool& bFoePlayer) const
 		}
 		return Best;
 	}
+	// (the list of 2026-12-25, PR 6: a peaceful kind of a side, struck: the one that struck it, no one else)
+	if (bPassive18 && Side32 != NAME_None)
+	{
+		AActor* Sf = SideFoe32(MAX_flt);
+		bFoePlayer = Pc && Sf && Sf == Pc->GetOwner();
+		return bFoePlayer && (Pc->IsDead() || Pc->IsHidden()) ? nullptr : Sf;
+	}
 	// (a monster: her, unless she is veiled; or one of her allies nearer)
 	// (the list of 2026-11-12's seventh phase: the Rogue's decoys first (her double, the coin): a monster within one's draw goes for
 	// it; and one in her smoke has lost her)
@@ -738,6 +749,8 @@ AActor* ARDMonster::PickFoe(URDCombatComponent* Pc, bool& bFoePlayer) const
 			if ((Best && D >= BestD * 0.85f) || !G->IsWildPrey14(T, L)) continue;
 			Best = T; BestD = D; bFoePlayer = false;
 		}
+	// (the list of 2026-12-25, PR 6: one of a side it fights, nearer)
+	if (Side32 != NAME_None) if (AActor* Sf = SideFoe32(Best ? BestD * 0.85f : MAX_flt)) { Best = Sf; bFoePlayer = false; }
 	return Best;
 }
 
@@ -825,7 +838,7 @@ bool ARDMonster::FollowPlayer(float Dt, URDCombatComponent* Pc)
 	AddMovementInput(AllySteer(Dir2), 1.f);
 	const float Speed = GetVelocity().Size2D();
 	SetWalkingAnim(Speed > 25.f);
-	if (bWalkingAnim) GetMesh()->SetPlayRate(FMath::Clamp(Speed / ClipSpeed, 0.4f, 2.2f));
+	if (bWalkingAnim) GaitRate32(Speed, 2.2f);
 	return true;
 }
 
@@ -868,7 +881,7 @@ bool ARDMonster::TickCombat(float Dt)
 	{
 		CombatBranch = TEXT("stun");
 		Stun -= Dt;
-		if (Stun <= 0.f) { bStunHeld = false; bWalkingAnim = true; GetMesh()->SetPlayRate(1.f); SetWalkingAnim(false); }
+		if (Stun <= 0.f) { bStunHeld = false; bWalkingAnim = true; ClipRate32(1.f); SetWalkingAnim(false); }
 		return true;
 	}
 	URDCombatComponent* Pc = G->GetPlayerCombat();
@@ -880,6 +893,7 @@ bool ARDMonster::TickCombat(float Dt)
 	// (the list of 2026-11-11: Curse of Dread: it runs from her; after the stun and the cell (PR #48's review: a held or caged
 	// one ran on), and after the shot's and beam's waits have counted down)
 	if (TickFear(Dt)) { CombatBranch = TEXT("fear"); return true; }
+	if (bFlees32 && TickFlee32(Dt)) { CombatBranch = TEXT("flee"); return true; }          // (the list of 2026-12-25, PR 6)
 	// the one it fights (level 5: her or her allies; her ally fights the monsters)
 	bool bFoePlayer = false;
 	AActor* P = AttackTime >= 0.f && CurrentFoe.IsValid() ? CurrentFoe.Get() : PickFoe(Pc, bFoePlayer);
@@ -902,12 +916,15 @@ bool ARDMonster::TickCombat(float Dt)
 	const float Dist = D.Size();
 	const ARDMonster* FoeMo = Cast<ARDMonster>(P);
 	const float FoeRad = FoeMo ? FoeMo->GetCapsuleComponent()->GetScaledCapsuleRadius() : 36.f;
-	const float Gap = Dist - GetCapsuleComponent()->GetScaledCapsuleRadius() - FoeRad;       // (between the two capsules)
+	float Gap = Dist - GetCapsuleComponent()->GetScaledCapsuleRadius() - FoeRad;       // (between the two capsules)
+	// (the list of 2026-12-25, PR 6: from its body, nearer than its capsule; of two big beasts, from either's)
+	if (HasBody32()) { FVector Db; float G2 = Gap + FoeRad; if (BodyNear32(Pl, 260.f, Db, G2)) Gap = G2 - FoeRad; }
+	if (FoeMo && FoeMo->HasBody32()) Gap = FMath::Min(Gap, FoeMo->Gap2D32(L) - GetCapsuleComponent()->GetScaledCapsuleRadius());
 	if (AttackTime >= 0.f)
 	{
 		CombatBranch = TEXT("swing");
 		AttackTime += Dt;
-		Face(D, Dt);
+		if (Arcs32.Num() == 0) Face(D, Dt);          // (the list of 2026-12-25, PR 6: a blow with a way of its own is not turned)
 		if (bHealSwing) if (ARDMonster* Ht = HealTarget.Get(); Ht && Ht != this) { FVector Dh = Ht->GetActorLocation() - L; Dh.Z = 0.f; Face(Dh, Dt); }          // (facing its patient)
 		if (!bHitDone && AttackTime >= AttackHit && bHealSwing)
 		{
@@ -936,13 +953,20 @@ bool ARDMonster::TickCombat(float Dt)
 			const float Blind = GetBlindShare();
 			const bool bMissBlind = Blind > 0.f && (float)(HashCombine(GetUniqueID(), (uint32)(++Swings * 2654435761u)) % 10000u) / 10000.f < Blind;
 			if (bMissBlind) ++BlindMisses;
-			if (!bMissBlind && Gap <= Reach + 30.f && Dz < 260.f && FVector::DotProduct(D.GetSafeNormal(), GetActorForwardVector()) > 0.3f)
+			if (!bMissBlind && Gap <= Reach + 30.f && Dz < 260.f && BlowReaches32(D))
 			{
 				float Dmg = Damage * BlowMul();          // (a curse, the Weaken slash)
 				// (the sixth phase: the Summoner's soul harvest on her summons' blows a while)
 				if (bAlly && GetWorld()->GetTimeSeconds() < AllyBoostUntil) Dmg *= AllyBoost;
 				// (mistward6: a blow that passes a hidden Rogue by carries no poison, weakness or slowness either)
 				if (bFoePlayer) { const bool bHerHidden = Pc->IsStealthed(); Pc->ApplyDamage(Dmg, this); if (Pc->bLastBlowLanded29) ++B29.HerLanded; if (Ability != ERDMonsterAbility::None && !IsSilenced() && !bHerHidden && !Pc->bLastBlowAbsorbed) Pc->ApplyMonsterAbility(Ability, AbilityPower, Dmg); }
+				else if (ARDMonster* Fs = Cast<ARDMonster>(P); Fs && !bAlly && !Fs->IsAlly())
+				{
+					// (the list of 2026-12-25, PR 6: two sides: a death that is no doing of hers pays her nothing)
+					TGuardValue<bool> Ng(G->bNotHerKill14, true);
+					++SideBlows32; Fs->ApplyDamageAt(Dmg * SideBlow32, this, nullptr);
+					Fs->Alarm32(this);
+				}
 				else if (ARDMonster* Fm = Cast<ARDMonster>(P)) { Fm->ApplyDamageAt(Dmg, this, nullptr); G->AddHitText(Fm->GetActorLocation() + FVector(0, 0, Fm->GetCapsuleComponent()->GetScaledCapsuleHalfHeight()), Dmg, false); }
 				else if (ARDTownsfolk* Ft = Cast<ARDTownsfolk>(P))
 				{
@@ -1003,6 +1027,7 @@ bool ARDMonster::TickCombat(float Dt)
 		// (the list of 2026-11-22's caves: the spelunker's armour's quiet steps: she is noticed from a share of the distance)
 		if (G->GetPlayerCombat() && P == G->GetPlayerCombat()->GetOwner()) Aggro *= G->GetPlayerCombat()->GetNoticeMul16();
 		if (PreyT && G->AggroDistance > 0.f) Aggro = G->WildFolkPreyCm14;
+		if (FoeMo && !FoeMo->IsAlly() && G->AggroDistance > 0.f) Aggro = SideSight32;          // (the list of 2026-12-25, PR 6: one of another side)
 		if (NoticeCap >= 0.f) Aggro = FMath::Min(Aggro, NoticeCap);          // (lying low in an ambush, the list of 2026-11-14)
 		if (Dist > Aggro || Dz > (bOpenGround ? 700.f : 300.f) || ChaseTimer > 0.f) return false;
 		// (open ground: one past its leash walks home first and notices her again within 0.8 of it: it took her and dropped
@@ -1020,6 +1045,7 @@ bool ARDMonster::TickCombat(float Dt)
 	CurrentFoe = P;
 	float Lose = bOpenGround && G->LoseDistance > 1.f ? FMath::Max(G->LoseDistance, G->WildAggroDistance * 1.8f) : G->LoseDistance;
 	if (bFinalBoss && G->bFinalBandFighting) Lose = FMath::Max(Lose, 4500.f);
+	if (FoeMo && !FoeMo->IsAlly() && !bAlly && G->AggroDistance > 0.f) Lose = FMath::Max(Lose, SideSight32 * 1.5f);
 	if (PreyT && G->AggroDistance > 0.f) { Lose = FMath::Max(Lose, G->WildFolkPreyCm14 * 1.6f); if (Dist < 1500.f) PreyT->ScareWild14(this); }
 	if (!bHunt && (Dist > Lose || Dz > (bOpenGround ? 900.f : 400.f) || (bOpenGround && !bAlly && FVector::Dist2D(L, HomeAt) > WildLeash)))
 	{
@@ -1033,11 +1059,14 @@ bool ARDMonster::TickCombat(float Dt)
 	if (Gap <= Reach * 0.7f)
 	{
 		CombatBranch = TEXT("reach");
-		Face(D, Dt);
-		if (AttackCooldown <= 0.f && AttackAnims.Num() > 0 && FVector::DotProduct(D.GetSafeNormal(), GetActorForwardVector()) > 0.6f)
+		// (the list of 2026-12-25, PR 6: a kind whose blows have ways of their own: it turns only while none of them goes where its foe is)
+		const int32 Ka = Arcs32.Num() > 0 ? PickArc32(D) : -1;
+		if (Ka < 0) Face(D, Dt);
+		if (AttackCooldown <= 0.f && AttackAnims.Num() > 0 && (Arcs32.Num() > 0 ? Ka >= 0 : FVector::DotProduct(D.GetSafeNormal(), GetActorForwardVector()) > 0.6f))
 		{
-			const int32 K = R.RandRange(0, AttackAnims.Num() - 1);
-			GetMesh()->PlayAnimation(AttackAnims[K], false);
+			const int32 K = Arcs32.Num() > 0 ? Ka : R.RandRange(0, AttackAnims.Num() - 1);
+			SwingK32 = K;
+			Clip32(AttackAnims[K], false);
 			AttackLen = RDClipLength(AttackAnims[K]); AttackHit = FMath::Clamp(HitTimes[K], 0.05f, AttackLen); AttackTime = 0.f; bHitDone = false;
 			bRangedSwing = false;         // (a shot cut short by a flinch or a stun must not make this blow a shot)
 			bHealSwing = false;
@@ -1115,7 +1144,7 @@ bool ARDMonster::TickCombat(float Dt)
 			return bAlly ? FollowPlayer(Dt, Pc) : false;
 		}
 	}
-	GetCharacterMovement()->MaxWalkSpeed = FMath::Min(WalkSpeed * G->ChaseSpeedScale, G->MaxChaseSpeed * MaxChaseScale) * SpeedMul();
+	GetCharacterMovement()->MaxWalkSpeed = ChaseSpeed32(FMath::Min(WalkSpeed * G->ChaseSpeedScale, G->MaxChaseSpeed * MaxChaseScale)) * SpeedMul();
 	const FVector Dir2 = FVector(Path[0].X - L.X, Path[0].Y - L.Y, 0);
 	if (!bOpenGround && WaitForDoor(L, Dir2)) { CombatBranch = TEXT("door"); return true; }
 	if (Dir2.Size() < 70.f && Path.Num() > 1) { Path.RemoveAt(0); return true; }
@@ -1132,7 +1161,7 @@ bool ARDMonster::TickCombat(float Dt)
 	}
 	const float Speed = GetVelocity().Size2D();
 	SetWalkingAnim(Speed > 25.f);
-	if (bWalkingAnim) GetMesh()->SetPlayRate(FMath::Clamp(Speed / ClipSpeed, 0.4f, 2.2f));
+	if (bWalkingAnim) GaitRate32(Speed, 2.2f);
 	StuckTime = FVector::Dist2D(L, LastPos) < 30.f * Dt ? StuckTime + Dt : FMath::Max(0.f, StuckTime - Dt);
 	LastPos = L;
 	if (StuckTime > 3.f) { StuckTime = 0.f; Path.Reset(); }
@@ -1178,6 +1207,7 @@ void ARDMonster::Tick(float Dt)
 	}
 	TickSounds(Dt);
 	TickHover(Dt);             // (the final boss: it floats)
+	if (bNew32) { TickFar32(Dt); PushHer32(Dt); }          // (the list of 2026-12-25, PR 6)
 	if (B29.Kind != 0) TickBehaveBody29(Dt);          // (the list of 2026-12-17, PR 21b: its kind looked up, its body's lift (RDList29y.cpp))
 	bCircling = false;
 	const bool bFought = bCombat && TickCombat(Dt);
@@ -1188,6 +1218,7 @@ void ARDMonster::Tick(float Dt)
 	{
 		WaitTime -= Dt;
 		SetWalkingAnim(false);
+		if (Rests32.Num() > 0) TickRest32(Dt);          // (the list of 2026-12-25, PR 6: it grazes, it looks about)
 		if (WaitTime <= 0.f && Path.Num() == 0) PickTrip();
 		return;
 	}
@@ -1231,7 +1262,7 @@ void ARDMonster::Tick(float Dt)
 	}
 	const float Speed = GetVelocity().Size2D();
 	SetWalkingAnim(Speed > 25.f);
-	if (bWalkingAnim) GetMesh()->SetPlayRate(FMath::Clamp(Speed / ClipSpeed, 0.4f, 1.6f));
+	if (bWalkingAnim) GaitRate32(Speed, 1.6f);
 	// stuck (furniture corner, another monster): pick another trip
 	StuckTime = FVector::Dist2D(L, LastPos) < 30.f * Dt ? StuckTime + Dt : FMath::Max(0.f, StuckTime - Dt);
 	LastPos = L;
@@ -1346,6 +1377,8 @@ void ARDMonster::Roar()
 	RoarTime = Now;
 	G->PlaySoundAt(SndRoar, GetActorLocation());
 	VoiceTimer = FMath::Max(VoiceTimer, 3.5f);
+	// (the list of 2026-12-25, PR 6: it stands and roars)
+	if (RoarClip32 && AttackTime < 0.f && !bDead) { Clip32(RoarClip32, false, 0.2f); Stun = FMath::Max(Stun, RDClipLength(RoarClip32) * 0.9f); }
 }
 
 void ARDMonster::TickSounds(float Dt)

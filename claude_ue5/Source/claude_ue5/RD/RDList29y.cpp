@@ -228,7 +228,7 @@ bool ARDMonster::StartBlow29()
 	if (AttackAnims.Num() == 0 || AttackTime >= 0.f) return false;
 	ARDDungeonGenerator* G = Section ? Section->Generator.Get() : nullptr;
 	const int32 K = R.RandRange(0, AttackAnims.Num() - 1);
-	GetMesh()->PlayAnimation(AttackAnims[K], false);
+	SwingK32 = K; Clip32(AttackAnims[K], false);
 	AttackLen = RDClipLength(AttackAnims[K]);
 	AttackHit = FMath::Clamp(HitTimes.IsValidIndex(K) ? HitTimes[K] : 0.3f, 0.05f, FMath::Max(AttackLen, 0.05f));
 	AttackTime = 0.f; bHitDone = false;
@@ -241,9 +241,7 @@ bool ARDMonster::StartBlow29()
 
 void ARDMonster::EndFly29()
 {
-	USkeletalMeshComponent* Sk = GetMesh();
-	UAnimSingleNodeInstance* Si = Sk ? Sk->GetSingleNodeInstance() : nullptr;
-	if (B29.Fly.IsValid() && Si && Si->GetAnimationAsset() == B29.Fly.Get() && AttackTime < 0.f && !bDead) { bWalkingAnim = true; SetWalkingAnim(false); }
+	if (B29.Fly.IsValid() && ClipNow32() == B29.Fly.Get() && AttackTime < 0.f && !bDead) { bWalkingAnim = true; SetWalkingAnim(false); }
 }
 
 void ARDMonster::TickBehaveBody29(float Dt)
@@ -298,11 +296,9 @@ void ARDMonster::TickBehaveBody29(float Dt)
 		// (up at its height in 1.4 s; down faster, in its dive and its death)
 		const float Rate = H / (B29.LiftWant < B29.Lift ? 0.9f : 1.4f);
 		SetLift29(FMath::FInterpConstantTo(B29.Lift, FMath::Max(0.f, B29.LiftWant), Dt, FMath::Max(Rate, 100.f)));
-		USkeletalMeshComponent* Sk = GetMesh();
-		UAnimSingleNodeInstance* Si = Sk ? Sk->GetSingleNodeInstance() : nullptr;
-		if (B29.Fly.IsValid() && Si && !bDead && AttackTime < 0.f)
+		if (B29.Fly.IsValid() && !bDead && AttackTime < 0.f)
 		{
-			if (B29.Lift > 150.f) { if (Si->GetAnimationAsset() != B29.Fly.Get()) Sk->PlayAnimation(B29.Fly.Get(), true); }
+			if (B29.Lift > 150.f) { if (ClipNow32() != B29.Fly.Get()) Clip32(B29.Fly.Get(), true); }
 			else EndFly29();
 		}
 		// (round m29i: the dragon laid 25 m off her and sent hunting never swooped (roles "None", its lift 0 for 18 s) where rounds i29i and j29i's
@@ -401,7 +397,7 @@ bool ARDMonster::TickBehave29(AActor* P, bool bFoePlayer, const FVector& D, floa
 		AddMovementInput(Mv, 1.f);
 		const float Vs = GetVelocity().Size2D();
 		SetWalkingAnim(Vs > 25.f);
-		if (bWalkingAnim) GetMesh()->SetPlayRate(FMath::Clamp(Vs / ClipSpeed, 0.4f, 2.2f));
+		if (bWalkingAnim) GaitRate32(Vs, 2.2f);
 		StuckTime = FVector::Dist2D(Lc, LastPos) < 30.f * Dt ? StuckTime + Dt : FMath::Max(0.f, StuckTime - Dt);
 		LastPos = Lc;
 	};
