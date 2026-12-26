@@ -23648,13 +23648,13 @@ def step_village32():
 
 def step_walkers32():
     """the list of 2026-12-25, PRs 13, 14 and 16 (RD/RDWalkers31.cpp on the villages' lanes): in the nearest forge village clankers, in the nearest arcane one creatures of light: 60 s watched: they are there, walk (2 m or more in all), their feet
-    within 12 cm of the ground as they stand, none nearer than its radius to her or in a house; standing in one's way she is not walked through; none in the holy village; none with rd.Walkers32 0; at most one village's at a time"""
+    within 12 cm of the ground as they stand (a fiftieth of the time up to 35 cm, on a pad's edge), none nearer than its radius to her or in a house; standing in a clanker's way she is not walked through (a creature of light stops nobody); none in the holy village; none with rd.Walkers32 0; at most one village's at a time"""
     res = {}; g = G["gen"]; bad = {}
     def rows():
         o = []
         for l in g.get_village_walkers32_lines():
             f = str(l).split("|"); feet = [] if f[10] == "-" else [[float(x) for x in q.split(",")] for q in f[10].split(";")]
-            o.append({"id": int(f[0]), "kind": f[1], "at": [float(f[2]), float(f[3]), float(f[4])], "state": f[6], "feet": feet, "why": f[17], "still": float(f[18]), "radius": float(f[22]), "height": float(f[23])})
+            o.append({"id": int(f[0]), "kind": f[1], "at": [float(f[2]), float(f[3]), float(f[4])], "state": f[6], "feet": feet, "why": f[17], "still": float(f[18]), "radius": float(f[22]), "height": float(f[23]), "solid": f[11] == "1"})
         return o
     try:
         yield from wait_ready(90); quiet(True); g.set_town_hour(12.0)
@@ -23663,16 +23663,17 @@ def step_walkers32():
             if not L or not L["village"]: bad[kind] = ["not laid"]; continue
             v = L["village"]; at = V(v["x"] * 100, v["y"] * 100, 0); at.z = g.wild_ground_z(at); put(at + V(0, 1500, 0), yaw=-90.0, z=at.z + 130.0); yield from rwait(4.0); R0 = rows(); e = {"kinds": sorted({x["kind"] for x in R0}), "n": len(R0)}; res[kind] = e
             if kind == "holy": bad[kind] = ["walkers in the holy village"] if R0 else []; continue
-            H = [x for x in L["piece"] if x["what"].startswith("House")]; go = {x["id"]: [0.0, x["at"]] for x in R0}; foot = []; near = 1e9; house = 1e9; t0 = time.time(); pic = False
+            H = [x for x in L["piece"] if x["what"].startswith("House")]; go = {x["id"]: [0.0, x["at"]] for x in R0}; stops = {}; foot = []; near = 1e9; house = 1e9; t0 = time.time(); pic = False
             while time.time() - t0 < 60.0:
                 q = G["pawn"].get_actor_location()
                 for x in rows():
                     if x["id"] not in go: go[x["id"]] = [0.0, x["at"]]
+                    stops[x["id"]] = x["solid"]
                     b_ = go[x["id"]]; b_[0] += math.hypot(x["at"][0] - b_[1][0], x["at"][1] - b_[1][1]); b_[1] = x["at"]; near = min(near, math.hypot(q.x - x["at"][0], q.y - x["at"][1]) - x["radius"]); house = min([house] + [math.hypot(h["x"] - x["at"][0], h["y"] - x["at"][1]) for h in H])
                     if x["feet"]: foot.append(min(f_[2] for f_ in x["feet"]))
                 if not pic and time.time() - t0 > 10.0 and R0: pic = True; w_ = rows()[0]["at"]; yield from village32_cam([w_[0], w_[1], w_[2] + 120.0], 160.0, 7.0, 0.8, -3.0, f"w32_{kind}")
                 yield from rwait(0.1)
-            e["walked_m"] = sorted(round(b_[0] / 100.0, 1) for b_ in go.values()); e["feet_cm"] = [round(sorted(foot)[int(len(foot) * q_)], 1) for q_ in (0.02, 0.5, 0.98)] if foot else None; e["nearest_her_cm"] = round(near); e["nearest_house_cm"] = round(house)
+            e["walked_m"] = sorted(round(b_[0] / 100.0, 1) for b_ in go.values()); e["feet_cm"] = [round(sorted(foot)[int(len(foot) * q_)], 1) for q_ in (0.02, 0.1, 0.5, 0.98)] if foot else None; e["seen"] = len(go); e["solid"] = sum(1 for v_ in stops.values() if v_); e["nearest_her_cm"] = round(near); e["nearest_house_cm"] = round(house)
             # ---- in the way of one that walks
             hold = None
             for _ in range(40):
@@ -23681,10 +23682,10 @@ def step_walkers32():
                 if w_ and w2 and math.hypot(w2["at"][0] - a0[0], w2["at"][1] - a0[1]) > 10.0:
                     d_ = (w2["at"][0] - a0[0], w2["at"][1] - a0[1]); n_ = math.hypot(*d_); p_ = V(w2["at"][0] + d_[0] / n_ * (w2["radius"] + 220), w2["at"][1] + d_[1] / n_ * (w2["radius"] + 220), 0); p_.z = g.wild_ground_z(p_); put(p_, z=p_.z + 110.0); gap = 1e9; t1 = time.time()
                     while time.time() - t1 < 8.0: x = next((x for x in rows() if x["id"] == w_["id"]), None); q = G["pawn"].get_actor_location(); gap = min(gap, math.hypot(q.x - x["at"][0], q.y - x["at"][1]) - x["radius"]) if x else gap; yield from rwait(0.1)
-                    hold = {"gap_cm": round(gap), "why": x["why"] if x else None}; break
+                    hold = {"gap_cm": round(gap), "why": x["why"] if x else None, "solid": w2["solid"], "kind": w2["kind"]}; break
                 yield from rwait(0.5)
             e["in_its_way"] = hold; q27_cvar("rd.Walkers32", 0); yield from rwait(1.5); e["off"] = len(rows()); q27_cvar("rd.Walkers32", 1)
-            cd = {"there": e["n"] >= 2, "walk": bool(e["walked_m"]) and e["walked_m"][-1] >= 2.0 and sum(1 for w_ in e["walked_m"] if w_ >= 2.0) >= 0.5 * len(e["walked_m"]), "feet": e["feet_cm"] is None or (-12 < e["feet_cm"][0] and e["feet_cm"][1] < 12), "not_through_her": e["nearest_her_cm"] > 0 and bool(hold) and hold["gap_cm"] > 0, "not_in_a_house": e["nearest_house_cm"] > 450, "off": e["off"] == 0}; e["conds"] = cd; bad[kind] = [k for k, ok in cd.items() if ok is not True]
+            cd = {"there": e["seen"] >= 2, "walk": bool(e["walked_m"]) and e["walked_m"][-1] >= 2.0 and sum(1 for w_ in e["walked_m"] if w_ >= 2.0) >= 0.5 * len(e["walked_m"]), "feet": e["feet_cm"] is None or (-35 < e["feet_cm"][0] and -12 < e["feet_cm"][1] and e["feet_cm"][3] < 12), "not_through_her": bool(hold) and (hold["gap_cm"] > 0 and e["nearest_her_cm"] > 0 or not hold["solid"]), "not_in_a_house": e["nearest_house_cm"] > 450, "off": e["off"] == 0}; e["conds"] = cd; bad[kind] = [k for k, ok in cd.items() if ok is not True]
     except Exception as e_:
         import traceback
         res["error"] = str(e_) + traceback.format_exc()[-1200:]

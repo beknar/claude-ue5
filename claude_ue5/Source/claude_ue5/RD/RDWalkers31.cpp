@@ -124,7 +124,7 @@ bool ARDWalkers31::Free(const FVector& P, float R, float Low, float High) const
 	{
 		// (the list of 2026-12-25, PR 13: level enough under it, nothing standing where its body goes)
 		const float Z = GroundAt(FVector2D(P));
-		for (int32 K = 0; K < 8; ++K) if (FMath::Abs(GroundAt(FVector2D(P) + FVector2D(FMath::Cos(K * UE_PI / 4.f), FMath::Sin(K * UE_PI / 4.f)) * R) - Z) > 12.f + R * 0.3f) return false;
+		for (int32 K = 0; K < 8; ++K) if (FMath::Abs(GroundAt(FVector2D(P) + FVector2D(FMath::Cos(K * UE_PI / 4.f), FMath::Sin(K * UE_PI / 4.f)) * R) - Z) > 10.f + R * 0.15f) return false;
 		const float Lo = FMath::Max(Low, 60.f + R * 0.3f);
 		FCollisionObjectQueryParams Op; Op.AddObjectTypesToQuery(ECC_WorldStatic); Op.AddObjectTypesToQuery(ECC_WorldDynamic);
 		return !Wd->OverlapAnyTestByObjectType(FVector(P.X, P.Y, Z + (Lo + High) * 0.5f), FQuat::Identity, Op, FCollisionShape::MakeBox(FVector(R * 0.9f, R * 0.9f, FMath::Max((High - Lo) * 0.5f, 10.f))), FCollisionQueryParams(SCENE_QUERY_STAT(RDWalkers32Free), false, this));
