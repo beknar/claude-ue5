@@ -23642,7 +23642,8 @@ def step_herds32():
     a duckbills' herd does not mind her at 12 m, and turns or runs when she strikes one; a raptors' pack set beside a herd goes for it with nobody near; the frame rate of a sauropod herd"""
     res = {}; g = G["gen"]; hour0 = g.get_town_hour(); start = G["pawn"].get_actor_location(); mons = lambda pre: [m for m in unreal.GameplayStatics.get_all_actors_of_class(G["w"], unreal.RDMonster) if str(m.get_editor_property("monster_name")).startswith(pre) and not m.is_dead()]
     try:
-        yield from wait_ready(90); quiet(True); g.set_town_hour(11.0); g.set_weather(1, True); res["goto"] = "|".join(gb_run("dinosaur steppes")); yield from wait_chunks(30, 50); yield from wait_cover16(40); p = G["pawn"].get_actor_location(); x, y = p.x / 100, p.y / 100; tier = max(1, int(g.get_wild_tier_at(x, y)))
+        yield from wait_ready(90); quiet(True); hot0 = g.get_editor_property("heat_from15"); g.set_editor_property("heat_from15", 25.0);          # (the noon heat spares her: her loss is the beasts' alone)
+        g.set_town_hour(11.0); g.set_weather(1, True); res["goto"] = "|".join(gb_run("dinosaur steppes")); yield from wait_chunks(30, 50); yield from wait_cover16(40); p = G["pawn"].get_actor_location(); x, y = p.x / 100, p.y / 100; tier = max(1, int(g.get_wild_tier_at(x, y)))
         L = [str(l).split("|") for l in g.get_herds32(x, y, 14000.0)]; n = {}; drink = [l for l in L if l[-1] != "-"]; wet = []
         for l in L: n[l[1]] = n.get(l[1], 0) + 1
         for l in drink[:40]:
@@ -23660,13 +23661,14 @@ def step_herds32():
         res["flyers"] = {"at": fl, "n": len(b0), "over_ground_m": [round(min(up or [0]) / 100), round(max(up or [0]) / 100)], "flown_cm": round(math.hypot(b1[0][0] - b0[0][0], b1[0][1] - b0[0][1])) if b0 and b1 else 0, "picture": bool((yield from shot_wait13("flyers32", sec=8.0)))}
         g.set_town_hour(0.5); yield from rwait(3.0); res["flyers"]["at_night"] = len(F_()); g.set_town_hour(11.0); ground_put(x, y); yield from rwait(1.0)
         # ---- she by a herd, then a blow
-        g.clear_test_herds32(); g.lay_test_herd32("Dino_Duckbills", x + 70, y, 5, tier); yield from laid32(lambda: len(mons("Dino_Parasaurolophus")) >= 5); H = [m for m in mons("Dino_Parasaurolophus") if b32_dist(m.get_actor_location(), V((x + 70) * 100, y * 100, 0)) < 6000]; res["herd"] = {"bodies": len(H)}; quiet(False)
+        own = lambda pre: [m for m in mons(pre) if m.get_editor_property("herd_id32") >= 0x3000000]          # (never a herd of the wilds' own that happens by)
+        g.clear_test_herds32(); g.lay_test_herd32("Dino_Duckbills", x + 70, y, 5, tier); yield from laid32(lambda: len(own("Dino_Parasaurolophus")) >= 5, 25.0); H = own("Dino_Parasaurolophus"); res["herd"] = {"bodies": len(H)}; quiet(False)
         q = H[0].get_actor_location(); ground_put(q.x / 100 - 12, q.y / 100); c = cb(); c.set_health(c.get_max_health()); h0 = c.get_health(); yield from rwait(6.0); res["herd"].update(minded=sum(1 for m in H if m.is_aggro()), hurt=round(h0 - c.get_health(), 1)); a0 = [m.get_actor_location() for m in H]
         H[0].apply_damage(5.0, G["pawn"]); t0 = now(); sp = 0.0
         while now() - t0 < 6.0: c.set_health(c.get_max_health()); sp = max([sp] + [m.get_velocity().length() for m in H if unreal.SystemLibrary.is_valid(m)]); yield
         res["herd"].update(after_blow=sum(1 for m in H if unreal.SystemLibrary.is_valid(m) and m.is_aggro()), fastest_cms=round(sp), moved=sum(1 for m, a in zip(H, a0) if unreal.SystemLibrary.is_valid(m) and b32_dist(a, m.get_actor_location()) > 150)); quiet(True); g.clear_test_herds32(); yield from rwait(0.5)
         # ---- the hunters at a herd, she 90 m off
-        ground_put(x - 60, y); g.lay_test_herd32("Dino_Duckbills", x + 25, y, 4, tier); g.lay_test_herd32("Dino_Raptors", x + 38, y, 5, tier); yield from laid32(lambda: len(mons("Dino_Parasaurolophus")) >= 4 and len(mons("Dino_Velociraptor")) >= 5); quiet(False); P_, R_ = mons("Dino_Parasaurolophus"), mons("Dino_Velociraptor"); f = lambda ms: sum(m.get_health() if unreal.SystemLibrary.is_valid(m) else 0 for m in ms); h0, r0 = f(P_), f(R_); t0 = now(); shot = False
+        ground_put(x - 60, y); g.lay_test_herd32("Dino_Duckbills", x + 25, y, 4, tier); g.lay_test_herd32("Dino_Raptors", x + 38, y, 5, tier); yield from laid32(lambda: len(own("Dino_Parasaurolophus")) >= 4 and len(own("Dino_Velociraptor")) >= 5, 25.0); quiet(False); P_, R_ = own("Dino_Parasaurolophus"), own("Dino_Velociraptor"); f = lambda ms: sum(m.get_health() if unreal.SystemLibrary.is_valid(m) else 0 for m in ms); h0, r0 = f(P_), f(R_); t0 = now(); shot = False
         while now() - t0 < 25.0:
             if not shot and now() - t0 > 8.0: shot = True; res["hunt_picture"] = bool((yield from shot_wait13("herd32_hunt", sec=8.0)))
             yield
@@ -23682,7 +23684,10 @@ def step_herds32():
     except Exception as e_:
         import traceback
         res["error"] = str(e_) + traceback.format_exc()[-900:]
-    finally: rest32(hour0, start)
+    finally:
+        try: g.set_editor_property("heat_from15", hot0)
+        except Exception: pass
+        rest32(hour0, start)
     h, k_ = res.get("herd", {}), res.get("hunt", {}); n = res.get("groups_14km", {})
     conds = {"no_error": "error" not in res, "every_group": len([k for k in n if k.startswith("Dino_")]) >= 11, "some_drink": res.get("drinking", 0) >= 3 and res.get("at_the_water") == res.get("asked"), "a_herd_minds_its_own": h.get("bodies", 0) >= 4 and h.get("minded") == 0 and h.get("hurt", 1) <= 0,
              "flyers": res.get("flyers", {}).get("n", 0) >= 2 and res["flyers"]["over_ground_m"][0] >= 8 and res["flyers"]["flown_cm"] > 300 and res["flyers"].get("at_night") == 0,
