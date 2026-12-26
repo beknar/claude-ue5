@@ -852,3 +852,29 @@ A continent of 150 x 150 km round Brokenspire (300 x 300 km until the list of 20
 - **A light over a glowing surface draws a star on it**: the lava's lights' `SpecularScale` is 0.
 - **A flow's pointed end is a sharp turn**: the outline's sharpest turn alone failed a river on its tip (129.7 degrees); the step counts the turns over 45 degrees and allows two.
 - **A repeat is measured along the flow**, from straight above, as the strongest autocorrelation at 1.5 to 25 m; the eye finds tiles on a slope's picture that are not there.
+
+## Two lands and three kinds of village (the list of 2026-12-25, PR 2: `985 biomes`, `RD/RDList32a.cpp`, `888 world32`)
+
+- **A biome added by a rule after the others changes only what asks for cells after it**: the rivers' sources and lakes drew from the cells and changed number across the continent; they ask `CellBiomeOld32` (the cells as they were).
+- **A biome's name is a rule**: names containing mountain, volcan, canyon, forest, pine or caldera are caught by rules that look for the word.
+- **A table's rows are given, not the table**: `985 biomes` adds the two names to the rows the json gives them and leaves the rest of the level's table; an earlier stage run again afterwards writes the names itself, and `985 biomes` says "0 rows given".
+- **`985 biomes` needs the plants' first run**: the steppes' foliage names meshes that `985 plants` makes; run alone on a level without them it fails.
+- **What a village is, is decided before its houses**: a kind that asks for a landmark must be known when the house slots are cut, or the landmark stands on a house.
+
+## What a monster can do (the list of 2026-12-25, PR 6: `RD/RDList32b.cpp`, `888 bodies32`)
+
+- **A long beast is not its capsule**: aimed at its middle, a blow at its head missed and its tail passed through her. Distances are asked of balls on its bones; the capsule stays its only collision.
+- **A rule for a few kinds is a field, off by default**: 80 kinds share the monster's code; the test asks an old kind the same questions as before.
+
+## The Mesozoic plants (the list of 2026-12-25, PR 3: `985 plants`, `blender_numpy/plants32.py`, `888 plants32`)
+
+- **`985 plants` runs before `985 biomes` on a level that has neither**: the biome's rows name its meshes. After it `944 nanite_wild`, `927 collide fix`, `869`.
+
+## Vehicles that fight (the list of 2026-12-25, PR 12: `RD/RDList32d.cpp`, `888 junkcars32`)
+
+- **A vehicle's numbers come from its model**: its turning circle from the wheelbase and the widest steering, its muzzle, its seats and its hit boxes, all measured by the kit's script and read from its json.
+- **`unreal.Box` takes the corners alone**: `is_valid` is no argument of its constructor in 5.9; build one with `import_text`.
+
+## The wasteland's creatures (the list of 2026-12-25, PR 10: `985 wastefoes`, `888 wastefoes32`)
+
+- **A look's name ends in its letter**: the second coat of a kind is a kind of its own (`<name>_B`); a table by a kind's name (`979 types`) must find it under the first's.

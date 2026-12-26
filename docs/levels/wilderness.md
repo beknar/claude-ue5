@@ -1719,3 +1719,54 @@ Its fifth PR (C++ `RD/RDList30c.cpp`), behind `rd.Houses30` (0: the houses as la
 - **Nothing grows on it**: one shared test of the lava's share and the bank's distance is asked by the scatter, its neighbourhood rules, PCG and the decals alike (the plant groups need grassland, which no lava lies in).
 - **`rd.GoToLava [river|pool|gully]`** puts her 6 m from the edge of the nearest one, facing it.
 - **Measured** (`888 lava31 -Light`): plants standing on the lava: gully 0 (160 before), river 0 (23), pool 0 (17). The outline's turns over 45 degrees: gully 2 of 271, at its pointed end (116 of 400 before), river 1 of 213, at its pointed end, pool none (15 before). The strongest repeat along the flow at 1.5 to 25 m: gully 0.25, river 0.43 (0.80 before), pool 0.36. The GPU's time at the same spot in the editor: pool 11.3 ms against 11.5, gully 9.5 against 9.0, river 28 against 105, one reading each. With the switch at 0 the look before came back (`test_w31e.json`, `test_w31cr.json`). The step first refused the gully for one turn of 66 degrees; the rule was then set to two such turns at an end, as for the river, and the gully judged again from the record
+
+## The list of 2026-12-25: two new lands and three kinds of village (PR 2: the world)
+
+`RD/RDList32a.cpp`, `985 biomes,caves` (`pipeline/unreal/985_improvements32.py`; after `887 data,level`), `rd.Biomes32` (0 the world before). The one change of the world in that list: nothing later moves a place.
+
+- **The dinosaur steppes** (long swells, shallow streams, fern-green ground under a warm haze) and **the wasteland** (hard red flats, low dunes, dry river beds, dust storms) are appended last to `SourceArt/wilderness/biomes.json`. They take their cells once every other rule has run, from open regions that had many: the wasteland the dry ones, the steppes the warm ones, each as two connected regions of 6 and 5 cells, the first the nearer to Brokenspire. Never a town's cell or its region's second one, Brokenspire's 3 x 3, a coast, or a cell whose biome would keep fewer than four.
+- **As many as the others:** 11 cells each of the 316 land cells (3.5 %); the mean is 10.5 a biome (`-run=RDWildProbe -Biomes32`, `-NoWorld32` the world before).
+- **Villages of three kinds** (`FRDWildPlace::Style32`): a forge village after Ashenreach, a holy one after Vel Morrath, an arcane one after Kethrys Spire, drawn by the village's own cell, more often near the city it takes after; the three nearest Brokenspire that can hold a kind are one of each. A village keeps one or two pads of 26 x 26 m for its landmarks. No village moves by its kind; what stands on them is PRs 13 to 16.
+- **Rivers and lakes** ask the cells as they were, so each river keeps its number and its draws.
+- **Every table by a biome's name** (climate, places, ruins, lairs, structures, scenery, tents, swarms, far storms, cave regions, potions' terrain, roamers) knows the two.
+- **The save** has a world version of its own (11 to 14 with the older switches); a save of another version loads at Brokenspire and says so.
+- **Console:** `rd.GoToBiome dinosaur`, `rd.GoToBiome wasteland`, `rd.GoToVillage [forge|holy|arcane]`.
+- **Measured** (`888 world32 -Light`, `test_w32d.json`, with the list's later parts in the game): from where she stood the steppes are 12 km off and the wasteland 22 km; 32 of 32 traces met the ground in each, without a hole, the largest step over 2 m 0.56 and 0.41 m. In 30 km of Brokenspire stand 85 forge, 80 holy, 60 arcane and 337 plain villages, the nearest of each kind 3.0 to 4.6 km off, no house on a landmark's pad. A save of the new world loads where she stood; one of version 8 loads at Brokenspire with what she carried.
+
+## What a monster can do (the list of 2026-12-25, PR 6)
+
+`RD/RDList32b.cpp`; every rule is a field of its kind (`FRDMonsterDef`), off by default: the kinds without them are as they were.
+
+- **A run** with a clip and a speed of its own, the clips crossfaded.
+- **A blow with a way of its own**: a tail strikes behind and beside; the beast turns only when none of its blows goes where its foe is.
+- **A body**: balls on its bones (`rd.BodyBones32`). Blows, bolts and spells take the nearest of them, its own blows reach from them, and she is eased out of them.
+- **Sides**: a kind fights the kinds of the sides it names, within `rd.SideFights32` fights at a time; a death between them pays her nothing.
+- **Herds**: one struck wakes the others; each runs or fights.
+- **Far poses** (`rd.FarPose32`): past 35, 90 and 200 m the pose is made 20, 8 and 3 times a second, only while drawn.
+- **Measured** (`888 bodies32 -Light`, `test_p32d.json`), on the elephant and the troll: with a body she is kept 46 cm off its nearest ball where before she walked into it, and a dagger reaches it from 86 cm off its bone (220 cm short of its capsule). The Ankylosaurus struck her behind it with its tail 1.3 s after she came, turning 2.4 degrees. A run went 520 cm/s with 87 % of its clip a running one. Two sides fought four fights and paid no gold, none with the switch at 0. A herd struck at one ran from 2 to 14 m to 32 to 46 m. The pose's step went 0, 1 and 2 at 15, 60 and 120 m.
+
+## The dinosaur steppes' plants (the list of 2026-12-25, PR 3)
+
+`985 plants` (`pipeline/unreal/plants32_ue.py`), the kit by `blender_numpy/plants32.py`, its pictures by `plants32_tex.py`; `SourceArt/list32/plants32.json`.
+
+- **Eighteen Mesozoic plants** made in Blender: cycads, tree ferns, monkey puzzles young and old, ginkgos, a small conifer (Cheirolepis), giant and small horsetails, Williamsonia, a seed fern, four sizes of fern, club moss, a fallen trunk and a petrified stump. Grass is left out: there was little of it then.
+- **Laid by the wilds' own rules** (density by noise, slope, hollows, water; the trees apart from each other), swaying in the wilds' wind, their colour eased into the ground.
+- **Measured** (`888 plants32 -Light`, `test_p32d.json`): all eighteen are in the table and seventeen were seen round two spots 400 m across; no grass grows there; a trunk stops her; no plant's foot stands in the air; near water the low plants are 1.9 times as thick as away from it. The giant horsetail was not met: at 6 a hectare within 7 m of a shore it was too rare, and its density is raised with the list's last fixes.
+
+## The junk vehicles (the list of 2026-12-25, PR 12)
+
+`985 junkcars` (`junkcars32_ue.py`), the models by `blender_numpy/junkcars32.py` (`junkcars32.json`), C++ `RD/RDList32d.cpp`; `rd.JunkCars32`.
+
+- **Four**: a buggy, a pickup with a gunner, an armoured lorry and a war rig. They cross the wasteland on long lines, turn in the circle their wheels allow and steer round what stands in the way.
+- **They fight**: ram her at speed (she is thrown), drive past and come again; a gunner's vehicle circles her and shoots within its gun's arc.
+- **They are fought as any monster**: sparks for blood, smoke as they are hurt; destroyed they roll on, burn, blow up and leave a solid wreck; some of the crew may climb out.
+- **Measured** (`888 junkcars32 -Light`, `test_h32d.json`): driven 144 to 152 m, each turned no tighter than its own circle allows, its wheels turned with its way, its wheels 1 to 5 cm off the ground, its crew in their seats. Round a wall 40 m off, one of two vehicles touched it once. Against her standing still for 16 s the war rig cost her 109 hit points, the buggy 84, the sidecar 15, the pickup 12. A wreck went off 2.0 s after its end, left three pieces and its hull, and some of the crew of five vehicles climbed out. In 16 x 16 km there are 31 convoys, none with `rd.JunkCars32 0`, and every other group in its place.
+
+## Mutants and zombies (the list of 2026-12-25, PR 10)
+
+`985 wastefoes` (`creatures32_ue.py`, `SourceArt/list32/waste_game.json`), the mutants by `blender_numpy/mutants32.py` (`mutants32.json`).
+
+- **Four mutants made in Blender**: the Brute in its scrap plates, the Bloater whose sacs glow and whose spit reaches far, the Crawler, and the wasteland dog; **the dead**, five kinds from the project's packs (a gaunt man, one in a gas mask, a swollen one, a shackled and a hooded one), staggering on a drunk's walk and lurching at her.
+- **Groups**: lone brutes, bloaters, packs of dogs, and hordes of zombies, more of them by night. Mutants and zombies fight each other.
+- **Measured** (`888 wastefoes32 -Light`, `test_f32g.json`): each of the nine stands on the ground at its size (the brute 3.13 m, the bloater 2.11 m, the crawler 1.11 m), hurts her, dies and lies down; a horde of ten walked its round; dogs and zombies set side by side fought with nobody at her (66 and 100 hit points lost). In 16 x 16 km: 19 hordes, 32 lone brutes, 30 groups of bloaters, 36 of crawlers, 40 packs of dogs; none with `rd.Herds32 0`.
+- **The two crouching dead look more like goblins than people**: they are the fewer in a horde.
