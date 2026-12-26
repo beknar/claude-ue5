@@ -169,7 +169,7 @@
                ["/Game/RandomDungeon/List32/Plants/SM_P32_PetrifiedStump", "rock", 0.5, 1.24, "ac"],
                ["/Game/Hivemind/Medieval_Docks/Static_Meshes/Rock_Kit/Small/SM_Small_Rock_B", "rock", 2, 1.1, "ac"]]},
   {"name": "wasteland", "_doc": "the list of 2026-12-25, PR 2: the post-apocalyptic desert, its cells taken last from the driest plains, hills, savannahs, cold steppes, grasslands and moors (RDList32a.cpp). Low dunes over hard flats, tan and rust, dry beds. Its wrecks, roads and ruins are PR 9's",
-   "swale": 4, "swale_m": 620, "relief_flat": 0.7, "local_flat": 0.45, "drain": 2.2, "drain_len": 1300, "drain_w": 0.07, "shape": "dunes", "base": 130, "amp": 9, "a": [206, 140, 84], "b": [178, 112, 66], "rock": [146,104,74], "layers": [0.05, 0, 0.5, 0],
+   "swale": 4, "swale_m": 620, "relief_flat": 0.7, "local_flat": 0.45, "drain": 2.2, "drain_len": 1300, "drain_w": 0.07, "shape": "dunes", "base": 130, "amp": 9, "a": [160, 92, 48], "b": [136, 74, 38], "rock": [132,84,56], "layers": [0.05, 0, 0.5, 0],
    "foliage": [["/Game/SilentZonePack/Assets/SM/SM_DryGrassSmall_v1", "grass", 45, 0.45, "ank"], ["/Game/SnowTown/Meshes/SM_DeadWeed01", "grass", 40, 0.4, "ank"], ["/Game/BoneTemple/Meshes/SM_TreeDead06", "tree", 0.35, 6, "c"], ["/Game/Wildlands/MESH/SM_DEAD_Tree_1", "tree", 0.25, 7, "c"],
                ["/Game/BoneTemple/Meshes/SM_TreeDead_Branch01", "log", 0.8, 0.6, "a"], ["/Game/Hivemind/Medieval_Docks/Static_Meshes/Rock_Kit/Small/SM_Small_Rock_B", "rock", 5, 1.2, "ac"]]}
  ],
