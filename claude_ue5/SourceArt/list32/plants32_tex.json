@@ -1,0 +1,87 @@
+{
+ "invoke": {"host": "http://192.168.1.35:9090", "model": "FLUX.1 Krea dev (quantized)", "t5_encoder": "t5_bnb_int8_quantized_encoder",
+  "clip_embed": "clip-vit-large-patch14", "vae": "FLUX.1-schnell_ae", "steps": 28, "guidance": 3.5, "board": "claude-ue5 list32 plants", "seeds": 2},
+ "style": {
+  "leaf": "Botanical flatbed scan of a single freshly cut specimen pressed flat on pure white paper, whole specimen visible with white margin on every side, straight from above, soft even shadowless light, sharp focus, natural colours",
+  "tile": "Flat orthographic surface texture photographed straight on, filling the whole picture edge to edge, even soft light, fine detail, sharp focus everywhere"},
+ "textures": [
+  {"id": "cycad_frond", "set": "leaf_a", "style": "leaf", "size": [512, 1536], "prompt": "one long straight cycad leaf standing upright, stem at the bottom, hundreds of narrow stiff pointed leaflets in two dense rows along the whole length, glossy deep green"},
+  {"id": "cycad_frond_old", "set": "leaf_a", "style": "leaf", "size": [512, 1536], "prompt": "one long dry dead cycad leaf standing upright, stem at the bottom, narrow curled leaflets in two rows, straw yellow and brown"},
+  {"id": "treefern_frond", "set": "leaf_a", "style": "leaf", "size": [768, 1536], "prompt": "one large tree fern frond standing upright, stem at the bottom, long feathery side branches each finely divided into tiny leaflets, broad in the middle and tapering to a pointed tip, fresh green"},
+  {"id": "treefern_dead", "set": "leaf_a", "style": "leaf", "size": [768, 1536], "prompt": "one large dead dry tree fern frond standing upright, stem at the bottom, drooping withered feathery side branches, rusty brown"},
+  {"id": "groundfern_frond", "set": "leaf_a", "style": "leaf", "size": [512, 1536], "prompt": "one narrow sword fern frond standing upright, stem at the bottom, simple finger shaped leaflets in two rows getting smaller to the tip, bright green"},
+  {"id": "groundfern_broad", "set": "leaf_a", "style": "leaf", "size": [768, 1024], "prompt": "one broad triangular bracken fern frond standing upright, stem at the bottom, three times divided leaflets, mid green"},
+  {"id": "araucaria_spray", "set": "leaf_b", "style": "leaf", "size": [512, 1536], "prompt": "one straight monkey puzzle tree branch tip standing upright, like a thick green rope wholly covered all round by stiff overlapping sharp triangular scale leaves, dark green"},
+  {"id": "ginkgo_twig", "set": "leaf_b", "style": "leaf", "size": [1024, 1024], "prompt": "one thin ginkgo twig standing upright with fifteen fan shaped notched leaves on long stalks spreading to both sides and overlapping, fresh green"},
+  {"id": "conifer_spray", "set": "leaf_c", "seeds": 4, "style": "leaf", "size": [768, 1024], "prompt": "one flat fan shaped spray of Thuja arborvitae foliage standing upright, flattened lacy branchlets wholly covered by tiny overlapping scale leaves, smooth cord like shoots, deep green"},
+  {"id": "bennettite_frond", "set": "leaf_c", "style": "leaf", "size": [512, 1536], "prompt": "one narrow stiff sago palm leaf standing upright, stem at the bottom, forty pairs of short straight parallel strap shaped leaflets with blunt ends, closely set in two rows like the teeth of a comb, olive green"},
+  {"id": "bennettite_petal", "set": "leaf_b", "style": "leaf", "size": [512, 1024], "prompt": "one single long pointed flower bract like a magnolia petal standing upright, thick and leathery, creamy white turning to rose pink at the base, fine lengthwise veins"},
+  {"id": "seedfern_frond", "set": "leaf_b", "style": "leaf", "size": [512, 1536], "prompt": "one narrow fern like leaf standing upright, stem at the bottom, broad rounded lobed leaflets with veins, set alternately in two rows, thick and leathery, grey green"},
+  {"id": "clubmoss_shoot", "set": "leaf_b", "style": "leaf", "size": [768, 1024], "prompt": "one clubmoss plant standing upright, five bushy shoots like green bottle brushes wholly covered by tiny needle leaves, two slender pale yellow spore cones on top, vivid green"},
+
+  {"id": "cycad_armour", "crop": [0.2, 0, 0.85, 1], "flatten": 0.85, "tile_m": 0.5, "set": "bark", "luma": 0.32, "rough": 0.9, "bump": 2.0, "prompt": "cycad trunk armour of close packed diamond shaped old leaf bases in regular spiral rows, dark brown and grey, weathered"},
+  {"id": "fern_trunk", "pick": 1, "crop": [0.25, 0.42, 0.72, 1.0], "flatten": 0.9, "out": [512, 512], "tile_m": 0.6, "set": "bark", "luma": 0.25, "rough": 0.95, "bump": 1.8, "prompt": "tree fern trunk, thick matted mass of thin dark brown wiry hanging roots running down, fibrous"},
+  {"id": "araucaria_bark", "pick": 1, "flatten": 0.85, "tile_m": 1.2, "set": "bark", "luma": 0.42, "rough": 0.9, "bump": 1.8, "prompt": "old monkey puzzle tree bark, thick grey brown bark cracked into irregular polygonal plates with horizontal wrinkles, some lichen"},
+  {"id": "ginkgo_bark", "crop": [0, 0, 0.8, 1], "flatten": 0.85, "tile_m": 0.9, "set": "bark", "luma": 0.42, "rough": 0.92, "bump": 1.7, "prompt": "old ginkgo tree bark, grey brown, long vertical corky ridges and deep furrows"},
+  {"id": "conifer_bark", "crop": [0, 0, 0.62, 1], "flatten": 0.9, "tint": [0.47, 0.36, 0.28], "tint_share": 0.85, "tile_m": 0.8, "set": "bark", "luma": 0.36, "rough": 0.92, "bump": 1.6, "prompt": "cypress conifer bark, reddish brown, long thin vertical fibrous peeling strips"},
+  {"id": "log_wood", "tile_m": 1.0, "set": "bark", "luma": 0.42, "rough": 0.93, "bump": 1.6, "prompt": "weathered dead fallen tree trunk wood without bark, silver grey and brown, long cracks along the grain, patches of green moss"},
+  {"id": "log_rot", "crop": [0.52, 0.08, 0.92, 0.42], "flatten": 0.9, "out": [512, 512], "tile_m": 0.8, "set": "bark", "luma": 0.18, "rough": 0.97, "bump": 1.8, "prompt": "dark rotten crumbling wood inside a hollow log, brown cubical cracks and fibres"},
+  {"id": "petrified_bark", "crop": [0.08, 0, 0.55, 1], "flatten": 0.6, "tint": [0.48, 0.39, 0.33], "tint_share": 0.7, "tile_m": 0.9, "set": "bark", "luma": 0.40, "rough": 0.7, "bump": 1.6, "prompt": "petrified wood side surface turned to stone, rust red, ochre and grey, vertical grain with cracks and glassy quartz"},
+  {"id": "petrified_cut", "pick": 1, "crop": [0.07, 0.07, 0.95, 0.95], "tint": [0.50, 0.40, 0.34], "tint_share": 0.55, "set": "bark", "tiles": "none", "size": [1024, 1024], "luma": 0.45, "rough": 0.45, "bump": 0.7, "prompt": "cross section of a petrified tree trunk filling the whole picture, stone growth rings in deep red, orange, yellow, purple and white agate, radial cracks, centre of the rings in the middle of the picture"},
+  {"id": "cone_scale", "pick": 1, "crop": [0.2, 0.1, 0.8, 0.9], "out": [512, 512], "tile_m": 0.25, "set": "bark", "luma": 0.40, "rough": 0.8, "bump": 1.8, "prompt": "surface of a large cycad seed cone, close packed regular rows of plump diamond shaped scales, golden brown and olive"},
+  {"id": "horsetail_stem", "pick": 1, "crop": [0.32, 0, 0.8, 1], "flatten": 0.95, "out": [512, 512], "tile_m": 0.3, "set": "bark", "luma": 0.42, "rough": 0.6, "bump": 1.2, "prompt": "surface of a green plant stem, many fine straight parallel vertical ribs and grooves running from the bottom to the top, pale and dark green"}
+ ],
+ "atlas": {
+  "cycad": [
+   {"name": "frond1", "src": "cycad_frond_0", "h": 1980, "crop": [0, 0, 1, 0.93], "trim": 0.135, "luma": 0.27, "thin": 0.35, "rough": 0.42},
+   {"name": "frond2", "src": "cycad_frond_1", "h": 1980, "trim": 0.155, "luma": 0.27, "thin": 0.35, "rough": 0.42},
+   {"name": "stem", "draw": "stem", "h": 1980, "w": 64, "colour": [0.33, 0.36, 0.14], "rough": 0.6},
+   {"name": "stem_dead", "draw": "stem", "h": 1980, "w": 64, "seed": 3, "colour": [0.36, 0.25, 0.13], "rough": 0.8},
+   {"name": "dead", "src": "cycad_frond_1", "h": 1500, "mirror": true, "tint": [0.62, 0.42, 0.2], "tint_share": 0.95, "trim": 0.155, "luma": 0.42, "thin": 0.25, "rough": 0.8},
+   {"name": "frond3", "src": "cycad_frond_0", "h": 1500, "mirror": true, "crop": [0, 0.03, 1, 0.93], "tint": [0.35, 0.42, 0.13], "tint_share": 0.5, "trim": 0.135, "luma": 0.31, "thin": 0.35, "rough": 0.45}],
+  "fern": [
+   {"name": "pinna1", "src": "groundfern_frond_0", "h": 1000, "crop": [0.07, 0.05, 0.93, 0.70], "wide": 0.7, "luma": 0.36},
+   {"name": "pinna2", "src": "groundfern_frond_1", "h": 1000, "crop": [0.1, 0.2, 0.9, 0.71], "wide": 0.62, "luma": 0.34},
+   {"name": "narrow1", "src": "groundfern_frond_0", "h": 1000, "crop": [0.07, 0.05, 0.93, 0.80], "trim": 0.12, "luma": 0.38},
+   {"name": "narrow2", "src": "groundfern_frond_1", "h": 1000, "crop": [0.1, 0.2, 0.9, 0.80], "trim": 0.12, "luma": 0.35},
+   {"name": "stem", "draw": "stem", "h": 1000, "w": 48, "colour": [0.34, 0.33, 0.13], "to": [0.38, 0.45, 0.15], "rough": 0.6},
+   {"name": "stem_dead", "draw": "stem", "h": 1000, "w": 48, "seed": 3, "colour": [0.26, 0.15, 0.09], "rough": 0.85},
+   {"name": "stem_hair", "draw": "stem", "h": 1000, "w": 48, "seed": 5, "colour": [0.24, 0.14, 0.06], "to": [0.36, 0.33, 0.12], "rough": 0.9},
+   {"name": "dead", "src": "groundfern_frond_0", "h": 1000, "crop": [0.07, 0.05, 0.93, 0.70], "mirror": true, "wide": 0.6, "tint": [0.48, 0.28, 0.15], "tint_share": 0.95, "luma": 0.25, "thin": 0.25, "rough": 0.85},
+   {"name": "broad1", "src": "groundfern_broad_0", "h": 1000, "crop": [0.1, 0.1, 0.9, 0.90], "trim": 0.18, "luma": 0.33},
+   {"name": "broad2", "src": "treefern_frond_1", "h": 1000, "crop": [0.03, 0.04, 0.97, 0.85], "trim": 0.12, "luma": 0.34},
+   {"name": "dead_small", "src": "treefern_dead_0", "h": 700, "crop": [0.1, 0.16, 0.9, 0.9], "trim": 0.17, "luma": 0.26, "thin": 0.25, "rough": 0.85}],
+  "araucaria": [
+   {"name": "rope1", "src": "araucaria_spray_0", "h": 1980, "crop": [0.1, 0.03, 0.9, 0.97], "trim": 0.06, "tint": [0.36, 0.46, 0.22], "tint_share": 0.4, "luma": 0.40, "thin": 0.15, "rough": 0.5},
+   {"name": "rope2", "src": "araucaria_spray_1", "h": 1980, "crop": [0.03, 0.03, 0.97, 0.97], "trim": 0.14, "tint": [0.36, 0.46, 0.22], "tint_share": 0.4, "luma": 0.38, "thin": 0.15, "rough": 0.5}],
+  "ginkgo": [
+   {"name": "twig1", "src": "ginkgo_twig_0", "h": 1150, "crop": [0.12, 0.08, 0.9, 0.93], "trim": 0.22, "luma": 0.40, "thin": 0.8, "rough": 0.5},
+   {"name": "twig2", "src": "ginkgo_twig_1", "h": 1150, "crop": [0.26, 0.1, 0.76, 0.9], "trim": 0.14, "luma": 0.42, "thin": 0.8, "rough": 0.5},
+   {"name": "twig3", "src": "ginkgo_twig_0", "h": 860, "mirror": true, "crop": [0.12, 0.08, 0.9, 0.93], "trim": 0.22, "tint": [0.55, 0.62, 0.16], "tint_share": 0.5, "luma": 0.46, "thin": 0.8, "rough": 0.5}],
+  "conifer": [
+   {"name": "spray1", "src": "conifer_spray_0", "h": 1000, "luma": 0.33, "thin": 0.3, "rough": 0.55},
+   {"name": "spray2", "src": "conifer_spray_1", "h": 1000, "luma": 0.33, "thin": 0.3, "rough": 0.55},
+   {"name": "spray3", "src": "conifer_spray_2", "h": 1000, "luma": 0.35, "thin": 0.3, "rough": 0.55},
+   {"name": "spray4", "src": "conifer_spray_3", "h": 1000, "luma": 0.31, "thin": 0.3, "rough": 0.55}],
+  "horsetail": [
+   {"name": "whorl1", "draw": "whorl", "h": 1000, "w": 1900, "count": 25, "thick": 25, "seed": 2, "colour": [0.34, 0.48, 0.16], "thin": 0.4, "rough": 0.55},
+   {"name": "whorl2", "draw": "whorl", "h": 900, "w": 1700, "count": 21, "thick": 25, "seed": 7, "colour": [0.38, 0.50, 0.18], "thin": 0.4, "rough": 0.55},
+   {"name": "sheath", "draw": "sheath", "h": 110, "w": 300, "count": 14, "seed": 4, "colour": [0.55, 0.60, 0.30], "thin": 0.0, "rough": 0.7}],
+  "bennettite": [
+   {"name": "frond1", "src": "bennettite_frond_0", "h": 1980, "trim": 0.1, "luma": 0.34, "thin": 0.35, "rough": 0.5},
+   {"name": "frond2", "src": "bennettite_frond_1", "h": 1980, "trim": 0.1, "luma": 0.32, "thin": 0.35, "rough": 0.5},
+   {"name": "stem", "draw": "stem", "h": 1980, "w": 64, "colour": [0.38, 0.33, 0.16], "rough": 0.7},
+   {"name": "petal1", "src": "bennettite_petal_0", "h": 1000, "crop": [0.15, 0.05, 0.85, 0.9], "cut": 0.12, "solid": true, "trim": 0.06, "luma": 0.72, "contrast": 1.35, "thin": 0.6, "rough": 0.55},
+   {"name": "petal2", "src": "bennettite_petal_1", "h": 960, "crop": [0.15, 0.03, 0.85, 0.72], "cut": 0.12, "solid": true, "luma": 0.70, "contrast": 1.35, "thin": 0.6, "rough": 0.55}],
+  "seedfern": [
+   {"name": "frond1", "src": "seedfern_frond_0", "h": 1980, "trim": 0.33, "tint": [0.42, 0.50, 0.26], "tint_share": 0.6, "luma": 0.42, "thin": 0.55, "rough": 0.55},
+   {"name": "frond2", "src": "seedfern_frond_1", "h": 1980, "trim": 0.27, "tint": [0.42, 0.50, 0.26], "tint_share": 0.6, "luma": 0.40, "thin": 0.55, "rough": 0.55},
+   {"name": "stem", "draw": "stem", "h": 1980, "w": 64, "seed": 8, "colour": [0.33, 0.24, 0.15], "to": [0.42, 0.40, 0.18], "rough": 0.8},
+   {"name": "stem_green", "draw": "stem", "h": 1980, "w": 64, "seed": 9, "colour": [0.42, 0.44, 0.18], "rough": 0.6}],
+  "clubmoss": [
+   {"name": "shoot1", "src": "clubmoss_shoot_0", "h": 1000, "trim": 0.14, "tint": [0.36, 0.50, 0.17], "tint_share": 0.55, "luma": 0.38, "thin": 0.5, "rough": 0.65},
+   {"name": "shoot2", "src": "clubmoss_shoot_1", "h": 1000, "crop": [0.2, 0.12, 0.8, 0.85], "trim": 0.14, "tint": [0.32, 0.48, 0.18], "tint_share": 0.55, "luma": 0.36, "thin": 0.5, "rough": 0.65},
+   {"name": "shoot3", "src": "clubmoss_shoot_0", "h": 1000, "mirror": true, "trim": 0.14, "tint": [0.36, 0.55, 0.16], "tint_share": 0.75, "luma": 0.40, "thin": 0.5, "rough": 0.65},
+   {"name": "stem", "draw": "stem", "h": 1000, "w": 48, "seed": 11, "colour": [0.34, 0.36, 0.14], "rough": 0.8}]
+ }
+}
