@@ -62,7 +62,7 @@ def material(mid):
     d = img("D", True); base = d.outputs["Color"] if d else (*FLAT.get(mid, (.3, .3, .3)), 1)
     at = nt.nodes.new("ShaderNodeVertexColor"); at.layer_name = "Col"; sp = nt.nodes.new("ShaderNodeSeparateColor"); L(at.outputs["Color"], sp.inputs["Color"])
     if mid not in SOFT and mid not in (RUBBER, LENS) and not mid.startswith("burnt"): base = mix("MIX", mul(sp.outputs["Green"], 0.75), base, (*RUST_RGB, 1))
-    base = mix("MIX", mul(sp.outputs["Red"], 0.62), base, (*DUST_RGB, 1)); base = mix("MULTIPLY", 1.0, base, mix("MIX", sp.outputs["Blue"], (0.22, 0.22, 0.24, 1), (1, 1, 1, 1))); L(base, b.inputs["Base Color"])
+    base = mix("MIX", mul(sp.outputs["Red"], 0.38), base, (*DUST_RGB, 1)); base = mix("MULTIPLY", 1.0, base, mix("MIX", sp.outputs["Blue"], (0.22, 0.22, 0.24, 1), (1, 1, 1, 1))); L(base, b.inputs["Base Color"])
     n = img("N", False)
     if n: nm = nt.nodes.new("ShaderNodeNormalMap"); L(n.outputs["Color"], nm.inputs["Color"]); L(nm.outputs["Normal"], b.inputs["Normal"])
     o = img("ORM", False)
@@ -218,7 +218,7 @@ def patch(pts, t, mat, n=None, bolt=0.0, weld=True, inset=0.045, **k):
     q = V(n).normalized() if n is not None else q.normalized()
     if weld: o.append(bead([p - q * t * 0.3 for p in P], max(0.005, t * 0.7), True))
     if bolt:
-        R = split(P, bolt * (2.3 - 1.3 * DET[0])); o.append(bolts([(p + (c - p).normalized() * inset + q * t * 0.5, q) for p in R], 0.011 + 0.006 * (1 - DET[0])))
+        R = split(P, bolt * (2.3 - 1.3 * DET[0]) * (1.6 if DET[0] < 0.5 else 1.0)); o.append(bolts([(p + (c - p).normalized() * inset + q * t * 0.5, q) for p in R], 0.011 + 0.006 * (1 - DET[0])))
     return o
 
 
@@ -229,7 +229,7 @@ def bend(points, n=4):
     return out + [P[-2]]
 
 
-def sides(r, seg): k = 0 if DET[0] > 0.8 else 1; return min(seg, 4 - k if r < 0.006 else 5 - k if r < 0.012 else 6 - k if r < 0.019 else 7 - k if r < 0.026 else 9 - 2 * k)
+def sides(r, seg): k = -1 if DET[0] > 1.2 else 0 if DET[0] > 0.8 else 1; return min(seg, 4 - k if r < 0.006 else 5 - k if r < 0.012 else 6 - k if r < 0.019 else 7 - k if r < 0.026 else 9 - 2 * k)
 def tube(points, r=0.022, mat=IRON, seg=8): return K.tube(points, r, mat, sides(r, seg))
 def pipe(points, r, mat=IRON, seg=8, n=3): return K.tube(bend(points, n if DET[0] > 0.8 else 2), r, mat, sides(r, seg))
 def bar(a, b, w, h, mat=IRON, bevel=0.004):
@@ -246,7 +246,7 @@ def drum(a, b, r, mat=IRON, seg=16, lip=0.0):
 
 
 def spike(at, way, r, L, mat=STEEL, seg=7):
-    w = V(way).normalized(); a = V(at); return [stick(a - w * 0.015, a + w * L, [(r, 0), (r * 0.96, 0.03), (r * 0.5, "0.62"), (0, "1.0")], mat, seg if DET[0] > 0.8 else 5), stick(a - w * 0.01, a + w * 0.03, [(r * 1.35, 0), (r * 1.25, 0.016), (r * 0.9, 0.024)][0 if DET[0] > 0.8 else 1:], RUST, seg if DET[0] > 0.8 else 5)]
+    w = V(way).normalized(); a = V(at); return [stick(a - w * 0.015, a + w * L, [(r, 0), (r * 0.96, 0.03), (r * 0.5, "0.62"), (0, "1.0")], mat, seg if DET[0] > 0.8 else 5)] + ([] if DET[0] < 0.5 else [stick(a - w * 0.01, a + w * 0.03, [(r * 1.35, 0), (r * 1.25, 0.016), (r * 0.9, 0.024)][0 if DET[0] > 0.8 else 1:], RUST, seg if DET[0] > 0.8 else 5)])
 
 
 def coil(a, b, r, wire, turns, mat=IRON, seg=5, per=9):
@@ -258,7 +258,7 @@ def coil(a, b, r, wire, turns, mat=IRON, seg=5, per=9):
 def tyre(R, w, rim, lugs=20, lug=0.022, cover=0.55, skew=0.5, seg=36):
     """a tyre about +Y at the origin: its carcass and its lugs, whose corners stand at R"""
     c = R - lug; h = w / 2; prof = [(rim, -h * 0.80), (rim + 0.012, -h * 0.94), (rim + (c - rim) * 0.35, -h * 1.0), (rim + (c - rim) * 0.72, -h * 0.98), (c - lug * 0.7, -h * 0.86), (c, -h * 0.60)]
-    if DET[0] < 0.9: prof = prof[:1] + prof[2:]; seg = min(seg, 30 if DET[0] > 0.6 else 20); lugs = lugs if DET[0] > 0.6 else int(lugs * 0.72)
+    if DET[0] < 0.9: prof = prof[:1] + prof[2:]; seg = min(seg, 30 if DET[0] > 0.6 else 20); lugs = lugs if DET[0] > 0.6 else int(lugs * 0.66)
     prof = prof + [(r, -z) for r, z in reversed(prof)] + ([(rim - 0.004, h * 0.5), (rim - 0.004, -h * 0.5)] if DET[0] > 0.6 else []) + [(rim, -h * 0.80)]; T = toward((0, 1, 0)); o = [place(_lathe(prof, (0, 0, 0), RUBBER, seg), T)]
     bm = bmesh.new(); uvl = bm.loops.layers.uv.new("UVMap"); tl = K.tile_m(RUBBER); da = 2 * PI / lugs; half = da * cover / 2
     for s in (1, -1):
@@ -271,11 +271,16 @@ def tyre(R, w, rim, lugs=20, lug=0.022, cover=0.55, skew=0.5, seg=36):
             fs += [[low[0][0], low[0][1], top[0][1], top[0][0]], [top[e_][0], top[e_][1], low[e_][1], low[e_][0]]][:2 if DET[0] > 0.6 else 1]
             for f in fs:
                 fc = bm.faces.new(f)
-                for lp in fc.loops: v = lp.vert.co; lp[uvl].uv = (math.atan2(v.y, v.x) % (2 * PI) * R / tl, (v.z + math.hypot(v.x, v.y)) / tl)
+                for lp in fc.loops: v = lp.vert.co; lp[uvl].uv = ((a0 + (math.atan2(v.y, v.x) - a0 + PI) % (2 * PI) - PI) * R / tl, (abs(v.z) - math.hypot(v.x, v.y)) / tl)
     o.append(place(K.link(bm, "lugs", RUBBER, False), T)); return o
 
 
-def rimmed(R, w, rim, out, mat=STEEL, style="holes", nuts=5, hub=0.05, disc=0.3, seg=26):
+def rimmed(*a, **k):
+    """rounder than the rest of a coarse vehicle: its circles are what the eye follows"""
+    keep = DET[0]; DET[0] = max(keep, 0.45); o = _rimmed(*a, **k); DET[0] = keep; return o
+
+
+def _rimmed(R, w, rim, out, mat=STEEL, style="holes", nuts=5, hub=0.05, disc=0.3, seg=26):
     """a wheel's metal about +Y: its barrel, its dish (out: +1 or -1, the side it shows), hub and nuts, the brake's drum behind"""
     h = w / 2 * 0.86; T = toward((0, out, 0)); f = h * disc; o = []; r = rim
     o.append(K.lathe([(r * 0.90, -h), (r * 1.06, -h), (r * 1.06, -h * 0.9), (r * 0.985, -h * 0.82), (r * 0.985, h * 0.82), (r * 1.06, h * 0.9), (r * 1.06, h), (r * 0.90, h), (r * 0.88, h * 0.8), (r * 0.88, -h * 0.8), (r * 0.90, -h)], (0, 0, 0), mat, seg))
@@ -294,7 +299,7 @@ def rimmed(R, w, rim, out, mat=STEEL, style="holes", nuts=5, hub=0.05, disc=0.3,
     if style == "wire":
         for k in range(28):
             a = 2 * PI * k / 28; s = 1 if k % 2 else -1; b = a + (0.32 if k % 4 < 2 else -0.32); o.append(tube([(hub * 1.0 * math.cos(a), hub * 1.0 * math.sin(a), s * h * 0.75), (r * 0.93 * math.cos(b), r * 0.93 * math.sin(b), s * 0.012)], 0.0028, STEEL, 4))
-        o.pop(1); o.append(K.lathe([(0, -h * 1.05), (hub, -h * 1.05), (hub, -h * 0.72), (hub * 0.6, -h * 0.6), (hub * 0.6, h * 0.6), (hub, h * 0.72), (hub, h * 1.05), (0, h * 1.05)], (0, 0, 0), IRON, 14))
+        bpy.data.objects.remove(o.pop(1), do_unlink=True); o.append(K.lathe([(0, -h * 1.05), (hub, -h * 1.05), (hub, -h * 0.72), (hub * 0.6, -h * 0.6), (hub * 0.6, h * 0.6), (hub, h * 0.72), (hub, h * 1.05), (0, h * 1.05)], (0, 0, 0), IRON, 14))
     else:
         o.append(K.lathe([(hub * 1.5, f - 0.01), (hub * 1.5, f + 0.022), (hub * 1.05, f + 0.03), (hub, f + 0.075), (hub * 0.7, f + 0.088), (0, f + 0.09)], (0, 0, 0), IRON, 14))
         o.append(bolts([(V((hub * 2.05 * math.cos(2 * PI * k / nuts), hub * 2.05 * math.sin(2 * PI * k / nuts), dish(hub * 2) + 0.004)), (0, 0, 1)) for k in range(nuts)], 0.013))
@@ -372,7 +377,7 @@ def gun(L=1.35, s=1.0, twin=False):
     b = 0.16 if twin else 0.09
     o += [K.box((0.20, 0.13, 0.20), (-0.08, b + 0.06, z - 0.20), OLI, bevel=0.012), K.box((0.21, 0.14, 0.015), (-0.08, b + 0.06, z - 0.01), OLI, bevel=0.004)]
     for k in range(7): q = k / 6; a = V((-0.08, b + 0.06 - (b + 0.02) * q, z + 0.005 + 0.055 * math.sin(PI * min(1, q * 1.2)))); o.append(stick(a - V((0.045, 0, 0)), a + V((0.06, 0, 0)), [(0.0, 0), (0.010, 0), (0.010, 0.062), (0.0065, 0.078), (0.004, 0.10), (0, 0.105)], STEEL, 6))
-    for m in (1, -1): o += [drum((-0.42, m * 0.09, z - 0.075), (-0.42, m * 0.09, z + 0.075), 0.017, VINYL, 8), bar((-0.42, m * 0.09, z), (-0.34, m * 0.03, z), 0.018, 0.03)]
+    for m in (1, -1): o += [drum((-0.42, m * 0.09, z - 0.075), (-0.42, m * 0.09, z + 0.075), 0.017, RUBBER, 8), bar((-0.42, m * 0.09, z), (-0.34, m * 0.03, z), 0.018, 0.03)]
     o += [tube([(-0.42, 0.09, z + 0.08), (-0.42, -0.09, z + 0.08)], 0.008), tube([(-0.42, 0.09, z - 0.08), (-0.42, -0.09, z - 0.08)], 0.008), drum((0, -0.13, 0), (0, 0.13, 0), 0.022, STEEL, 10)]
     ring = [V((0.02, 0.055 * math.cos(2 * PI * k / 16), z + 0.18 + 0.055 * math.sin(2 * PI * k / 16))) for k in range(17)]; o += [tube(ring, 0.004, IRON, 5), tube([(0.02, -0.055, z + 0.18), (0.02, 0.055, z + 0.18)], 0.0025, IRON, 4), tube([(0.02, 0, z + 0.05), (0.02, 0, z + 0.235)], 0.0035, IRON, 4)]
     S = Matrix.Scale(s, 4); return [place(p, S) for p in o], V((L, 0, z)) * s
@@ -381,10 +386,10 @@ def gun(L=1.35, s=1.0, twin=False):
 def seat(at, w=0.46, back=0.62, lean=0.26, mat=VINYL, yaw=0.0, legs=0.0, head=True):
     """a bucket seat; at: the middle of its cushion's top at the hips; the back leans back; legs: how far its frame goes down"""
     o = []
-    def cushion(size, M, n=3):
-        bm = bmesh.new(); bmesh.ops.create_cube(bm, size=1.0); n = n if DET[0] > 0.6 else 1; bmesh.ops.subdivide_edges(bm, edges=bm.edges, cuts=n, use_grid_fill=True)
+    def cushion(size, M, n=5):
+        bm = bmesh.new(); bmesh.ops.create_cube(bm, size=1.0); n = n if DET[0] > 0.8 else 3 if DET[0] > 0.6 else 2; lay = 0 if size[0] > size[2] else 2; bmesh.ops.subdivide_edges(bm, edges=bm.edges, cuts=n, use_grid_fill=True)
         for v in bm.verts:
-            c = v.co * 2; k = [max(abs(c[(i + 1) % 3]), abs(c[(i + 2) % 3])) for i in range(3)]; q = V([c[i] * (1 - 0.13 * k[i] ** 4) for i in range(3)]); v.co = V((q.x * size[0] / 2, q.y * size[1] / 2, q.z * size[2] / 2 * (1 - 0.10 * (abs(c.y) < 0.2) - 0.06 * abs(noise.noise(c * 1.7)))))
+            c = v.co * 2; k = [max(abs(c[(i + 1) % 3]), abs(c[(i + 2) % 3])) for i in range(3)]; q = V([c[i] * (1 - 0.20 * k[i] ** 3) for i in range(3)]); g = 0.86 if n > 3 and round((c[lay] + 1) * 3) % 2 and abs(c[lay]) < 0.9 else 1.0; q[2 - lay] *= g; v.co = V((q.x * size[0] / 2, q.y * size[1] / 2, q.z * size[2] / 2 * (1 - 0.10 * (abs(c.y) < 0.2) - 0.06 * abs(noise.noise(c * 1.7)))))
         return K.uv_box(K.link(bm, "cushion", mat, True, M), mat)
     B = Matrix.Translation((-0.13, 0, 0.02)) @ Matrix.Rotation(-lean, 4, "Y")
     o += [cushion((0.50, w, 0.13), Matrix.Translation((0.10, 0, -0.065)) @ Matrix.Rotation(-0.10, 4, "Y")), cushion((0.12, w, back), B @ Matrix.Translation((-0.06, 0, back / 2)))]
@@ -414,7 +419,7 @@ def links(points, size=0.05, r=0.0075, mat=IRON):
     """a chain along a line, each link turned a quarter from the one before"""
     P = [V(p) for p in points]; S = [0.0]
     for a, b in zip(P, P[1:]): S.append(S[-1] + (b - a).length)
-    size = size if DET[0] > 0.6 else size * 1.3; r = r if DET[0] > 0.6 else r * 1.2; n = max(1, int(S[-1] / (size * 0.72))); at = lambda s: next((a.lerp(b, (s - s0) / max(1e-6, s1 - s0)) for a, b, s0, s1 in zip(P, P[1:], S, S[1:]) if s <= s1 + 1e-6), P[-1]); bm = bmesh.new(); uvl = bm.loops.layers.uv.new("UVMap")
+    size = size if DET[0] > 0.6 else size * 1.6; r = r if DET[0] > 0.6 else r * 1.4; n = max(1, int(S[-1] / (size * 0.72))); at = lambda s: next((a.lerp(b, (s - s0) / max(1e-6, s1 - s0)) for a, b, s0, s1 in zip(P, P[1:], S, S[1:]) if s <= s1 + 1e-6), P[-1]); bm = bmesh.new(); uvl = bm.loops.layers.uv.new("UVMap")
     for k in range(n):
         a, b = at(S[-1] * k / n), at(S[-1] * (k + 1) / n); M = Matrix.Translation((a + b) / 2) @ toward((b - a) if (b - a).length > 1e-5 else (1, 0, 0)) @ Matrix.Rotation(PI / 2 * (k % 2) + 0.3, 4, "Z"); w, h = size * 0.32, size * 0.5 - r; ring = []
         J = 8 if DET[0] > 0.8 else 6; I = 4 if DET[0] > 0.8 else 3
@@ -462,8 +467,8 @@ def roll(a, b, r, mat=CANVAS, straps=2):
 
 def lamp(at, way, r, cage=True, mat=STEEL):
     """a round headlamp facing `way`: its bowl, its rim, its glass, a cage of bars"""
-    w = V(way).normalized(); a = V(at); M = Matrix.Translation(a) @ toward(w)
-    o = [stick(a - w * r * 0.9, a + w * r * 0.25, [(0, 0), (r * 0.45, 0.02 * r), (r * 0.85, r * 0.45), (r, r * 0.8), (r * 1.08, r * 0.82), (r * 1.08, r * 1.0), (r * 0.95, r * 1.06), (r * 0.92, r * 0.9)], mat, 18), stick(a - w * r * 0.06, a + w, [(r * 0.94, 0), (r * 0.7, r * 0.12), (r * 0.35, r * 0.19), (0, r * 0.21), (0, -0.01), (r * 0.94, 0)], LENS, 18)]
+    w = V(way).normalized(); a = V(at); M = Matrix.Translation(a) @ toward(w); keep = DET[0]; DET[0] = max(keep, 0.7)
+    o = [stick(a - w * r * 0.9, a + w * r * 0.25, [(0, 0), (r * 0.45, 0.02 * r), (r * 0.85, r * 0.45), (r, r * 0.8), (r * 1.08, r * 0.82), (r * 1.08, r * 1.0), (r * 0.95, r * 1.06), (r * 0.92, r * 0.9)], mat, 18), stick(a - w * r * 0.06, a + w, [(r * 0.94, 0), (r * 0.7, r * 0.12), (r * 0.35, r * 0.19), (0, r * 0.21), (0, -0.01), (r * 0.94, 0)], LENS, 18)]; DET[0] = keep
     if cage:
         for k in (-0.5, 0, 0.5): h = math.sqrt(1 - k * k) * r * 1.05; o += [place(tube([(k * r, -h, r * 0.18), (k * r, 0, r * 0.38), (k * r, h, r * 0.18)], 0.005, IRON, 5), M)]
         o.append(place(tube([(-r * 1.05, 0, r * 0.18), (0, 0, r * 0.40), (r * 1.05, 0, r * 0.18)], 0.005, IRON, 5), M))
@@ -473,7 +478,7 @@ def lamp(at, way, r, cage=True, mat=STEEL):
 def steering(at, way, r=0.18):
     """a steering wheel at `at`, its column going down along -way"""
     w = V(way).normalized(); M = Matrix.Translation(at) @ toward(w); ring = [V((r * math.cos(2 * PI * k / 20), r * math.sin(2 * PI * k / 20), 0)) for k in range(21)]
-    return [place(p, M) for p in [tube(ring, 0.014, VINYL, 7), drum((0, 0, -0.05), (0, 0, 0.015), 0.035, IRON, 10)] + [bar((0, 0, -0.01), (r * math.cos(a), r * math.sin(a), 0), 0.022, 0.006, STEEL, 0) for a in (0.2, PI - 0.2, -PI / 2)]]
+    return [place(p, M) for p in [tube(ring, 0.014, RUBBER, 7), drum((0, 0, -0.05), (0, 0, 0.015), 0.035, IRON, 10)] + [bar((0, 0, -0.01), (r * math.cos(a), r * math.sin(a), 0), 0.022, 0.006, STEEL, 0) for a in (0.2, PI - 0.2, -PI / 2)]]
 
 
 def stackpipe(points, r, tip, mat=RUST, cut_=0.5):

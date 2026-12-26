@@ -1,0 +1,2298 @@
+{
+ "Buggy": {
+  "fbx": "SK_Junk_Buggy.fbx",
+  "triangles": 50276,
+  "slots": [
+   "J32_rubber",
+   "J32_paint_yellow",
+   "J32_iron_dark",
+   "J32_steel_raw",
+   "J32_rust_plate",
+   "J32_engine_alloy",
+   "J32_paint_red",
+   "J32_chequer",
+   "J32_lens",
+   "J32_vinyl",
+   "J32_canvas",
+   "J32_paint_blue",
+   "J32_hazard",
+   "J32_corrugated",
+   "J32_paint_olive",
+   "J32_cloth_red"
+  ],
+  "bones": [
+   "root",
+   "body",
+   "axle_f",
+   "steer_l",
+   "wheel_fl",
+   "steer_r",
+   "wheel_fr",
+   "axle_r",
+   "wheel_rl",
+   "wheel_rr",
+   "seat_driver",
+   "seat_gunner",
+   "door",
+   "exhaust_l",
+   "exhaust_r",
+   "gun_yaw",
+   "gun_pitch",
+   "flag_a1",
+   "flag_a2",
+   "flag_a3",
+   "flag_b1",
+   "flag_b2",
+   "flag_b3"
+  ],
+  "size_cm": [
+   401.8,
+   208.4,
+   243.0
+  ],
+  "box_cm": {
+   "min": [
+    -221.3,
+    -104.2,
+    0.0
+   ],
+   "max": [
+    180.5,
+    104.2,
+    243.0
+   ]
+  },
+  "size_without_flags_cm": [
+   379.4,
+   208.4,
+   243.0
+  ],
+  "wheelbase_cm": 230.0,
+  "track_cm": {
+   "axle_f": 150.0,
+   "axle_r": 158.0
+  },
+  "wheels": [
+   {
+    "bone": "wheel_fl",
+    "at_cm": [
+     115.0,
+     -75.0,
+     36.0
+    ],
+    "radius_cm": 36.0,
+    "width_cm": 20.0,
+    "steer": "steer_l",
+    "turns_a_loop": 7,
+    "deg_per_cm": 1.5915
+   },
+   {
+    "bone": "wheel_fr",
+    "at_cm": [
+     115.0,
+     75.0,
+     36.0
+    ],
+    "radius_cm": 36.0,
+    "width_cm": 20.0,
+    "steer": "steer_r",
+    "turns_a_loop": 7,
+    "deg_per_cm": 1.5915
+   },
+   {
+    "bone": "wheel_rl",
+    "at_cm": [
+     -115.0,
+     -79.0,
+     42.0
+    ],
+    "radius_cm": 42.0,
+    "width_cm": 33.0,
+    "steer": null,
+    "turns_a_loop": 6,
+    "deg_per_cm": 1.3642
+   },
+   {
+    "bone": "wheel_rr",
+    "at_cm": [
+     -115.0,
+     79.0,
+     42.0
+    ],
+    "radius_cm": 42.0,
+    "width_cm": 33.0,
+    "steer": null,
+    "turns_a_loop": 6,
+    "deg_per_cm": 1.3642
+   }
+  ],
+  "drive": {
+   "length_s": 1.2,
+   "path_cm": 1583.4,
+   "speed_cm_s": 1319.5
+  },
+  "clips_s": {
+   "Idle": 2.0,
+   "Drive": 1.2,
+   "Hit": 0.7,
+   "Death": 2.0
+  },
+  "steer": {
+   "widest_deg": 26,
+   "turning_radius_cm": 472,
+   "axis": [
+    0.0,
+    -0.0,
+    1.0
+   ],
+   "how": "measured: the widest angle at which no front wheel meets the vehicle with its body 5 cm down; radius = wheelbase / tan(angle), to the middle of the fixed axles"
+  },
+  "seats": {
+   "seat_driver": {
+    "bone": "seat_driver",
+    "on": "body",
+    "at_cm": [
+     -18.0,
+     -28.0,
+     50.0
+    ],
+    "faces": [
+     1,
+     0,
+     0
+    ],
+    "what": "the middle of the cushion's top under the hips; he faces +X"
+   },
+   "seat_gunner": {
+    "bone": "seat_gunner",
+    "on": "body",
+    "at_cm": [
+     -18.0,
+     28.0,
+     50.0
+    ],
+    "faces": [
+     1,
+     0,
+     0
+    ],
+    "what": "the middle of the cushion's top under the hips; he faces +X"
+   }
+  },
+  "men": {
+   "driver": {
+    "clear_cm": {
+     "trunk": 1.5,
+     "chest": 1.8,
+     "neck": 9.6,
+     "head": 11.8,
+     "arm": 3.0,
+     "fore": -1.0,
+     "thigh": -4.9,
+     "shin": -2.6
+    },
+    "head_top_cm": 138.3
+   },
+   "gunner": {
+    "clear_cm": {
+     "trunk": 1.8,
+     "chest": 2.6,
+     "neck": 10.5,
+     "head": 12.8,
+     "arm": 2.7,
+     "fore": -3.6,
+     "thigh": 3.8,
+     "shin": 1.6
+    },
+    "head_top_cm": 138.5
+   }
+  },
+  "gun": {
+   "yaw_at_cm": [
+    52.0,
+    28.0,
+    97.0
+   ],
+   "pitch_at_cm": [
+    52.0,
+    28.0,
+    105.0
+   ],
+   "muzzle_in_gun_pitch_cm": [
+    104.9,
+    -0.0,
+    4.3
+   ],
+   "arc_deg": {
+    "yaw": [
+     -50,
+     40
+    ],
+    "pitch": [
+     -12,
+     35
+    ]
+   }
+  },
+  "exhausts": {
+   "exhaust_l": {
+    "bone": "exhaust_l",
+    "at_cm": [
+     -172.2,
+     -46.2,
+     142.0
+    ],
+    "in_bone_cm": [
+     -48.2,
+     3.8,
+     72.0
+    ]
+   },
+   "exhaust_r": {
+    "bone": "exhaust_r",
+    "at_cm": [
+     -172.2,
+     46.2,
+     142.0
+    ],
+    "in_bone_cm": [
+     -48.2,
+     -3.8,
+     72.0
+    ]
+   }
+  },
+  "collision": [
+   {
+    "bone": "body",
+    "centre_cm": [
+     5.0,
+     0,
+     62.0
+    ],
+    "half_cm": [
+     162.0,
+     60.0,
+     29.0
+    ],
+    "in_bone_cm": [
+     5.0,
+     -0.0,
+     0.0
+    ]
+   },
+   {
+    "bone": "body",
+    "centre_cm": [
+     -20.0,
+     0,
+     124.0
+    ],
+    "half_cm": [
+     50.0,
+     52.0,
+     42.0
+    ],
+    "in_bone_cm": [
+     -20.0,
+     -0.0,
+     62.0
+    ]
+   },
+   {
+    "bone": "body",
+    "centre_cm": [
+     -122.0,
+     0,
+     95.0
+    ],
+    "half_cm": [
+     62.0,
+     56.0,
+     40.0
+    ],
+    "in_bone_cm": [
+     -122.0,
+     -0.0,
+     33.0
+    ]
+   },
+   {
+    "bone": "axle_f",
+    "centre_cm": [
+     115.0,
+     0,
+     38.0
+    ],
+    "half_cm": [
+     36.0,
+     88.0,
+     36.0
+    ],
+    "in_bone_cm": [
+     0.0,
+     -0.0,
+     2.0
+    ]
+   },
+   {
+    "bone": "axle_r",
+    "centre_cm": [
+     -115.0,
+     0,
+     43.0
+    ],
+    "half_cm": [
+     42.0,
+     97.0,
+     42.0
+    ],
+    "in_bone_cm": [
+     0.0,
+     -0.0,
+     1.0
+    ]
+   }
+  ],
+  "collision_holds_share": 0.874,
+  "lost_wheel": "wheel_fr",
+  "measured": {
+   "Idle": {
+    "lowest_cm": 0.0,
+    "lowest_bone": "wheel_fl",
+    "highest_cm": 243.4,
+    "joint_open_cm": 0.3185,
+    "wheels_low_cm": {
+     "wheel_fl": [
+      0.0,
+      0.0
+     ],
+     "wheel_fr": [
+      0.0,
+      0.0
+     ],
+     "wheel_rl": [
+      0.02,
+      0.02
+     ],
+     "wheel_rr": [
+      0.02,
+      0.02
+     ]
+    },
+    "ends_meet_cm": 0.0
+   },
+   "Drive": {
+    "lowest_cm": -0.05,
+    "lowest_bone": "wheel_fl",
+    "highest_cm": 245.5,
+    "joint_open_cm": 1.9811,
+    "wheels_low_cm": {
+     "wheel_fl": [
+      -0.05,
+      1.78
+     ],
+     "wheel_fr": [
+      -0.04,
+      1.4
+     ],
+     "wheel_rl": [
+      -0.04,
+      1.83
+     ],
+     "wheel_rr": [
+      -0.03,
+      1.73
+     ]
+    },
+    "ends_meet_cm": 0.0001,
+    "wheel_way_off_path_cm": 0.0
+   },
+   "Hit": {
+    "lowest_cm": -0.1,
+    "lowest_bone": "wheel_fr",
+    "highest_cm": 251.3,
+    "joint_open_cm": 2.9999,
+    "wheels_low_cm": {
+     "wheel_fl": [
+      0.0,
+      2.95
+     ],
+     "wheel_fr": [
+      -0.1,
+      0.0
+     ],
+     "wheel_rl": [
+      0.02,
+      2.96
+     ],
+     "wheel_rr": [
+      -0.09,
+      0.04
+     ]
+    },
+    "ends_meet_cm": 0.0
+   },
+   "Death": {
+    "lowest_cm": -0.41,
+    "lowest_bone": "wheel_fl",
+    "highest_cm": 248.2,
+    "joint_open_cm": 109.7873,
+    "wheels_low_cm": {
+     "wheel_fl": [
+      -0.41,
+      0.02
+     ],
+     "wheel_fr": [
+      0.0,
+      34.87
+     ],
+     "wheel_rl": [
+      0.0,
+      0.06
+     ],
+     "wheel_rr": [
+      0.0,
+      0.06
+     ]
+    },
+    "end": {
+     "body_low_cm": 0.6,
+     "body_roll_deg": 6.7,
+     "body_pitch_deg": 4.0,
+     "wheel_low_cm": 0.2,
+     "wheel_high_cm": 39.4,
+     "wheel_at_cm": [
+      173.8,
+      167.5,
+      11.1
+     ],
+     "door_low_cm": 0.2,
+     "door_high_cm": 17.4,
+     "door_at_cm": [
+      -25.5,
+      -185.1,
+      9.5
+     ],
+     "still_moving_cm": 0.06
+    }
+   },
+   "skin_off_blender_cm": 0.0
+  },
+  "wreck": {
+   "fbx": "SM_Junk_Buggy_Wreck.fbx",
+   "size_cm": [
+    379.5,
+    212.1,
+    232.2
+   ],
+   "lowest_cm": 0.05,
+   "triangles": 42124,
+   "slots": [
+    "J32_burnt_rubber",
+    "J32_burnt_panel",
+    "J32_burnt_iron"
+   ],
+   "pushed_up_cm": 8.4
+  },
+  "debris": {
+   "Wheel": {
+    "fbx": "SM_Junk_Buggy_Wheel.fbx",
+    "size_cm": [
+     72.0,
+     72.0,
+     39.2
+    ],
+    "lowest_cm": 0.0,
+    "triangles": 2920,
+    "slots": [
+     "J32_rubber",
+     "J32_iron_dark",
+     "J32_steel_raw",
+     "J32_rust_plate"
+    ]
+   },
+   "Door": {
+    "fbx": "SM_Junk_Buggy_Door.fbx",
+    "size_cm": [
+     110.4,
+     55.0,
+     17.2
+    ],
+    "lowest_cm": 0.0,
+    "triangles": 608,
+    "slots": [
+     "J32_iron_dark",
+     "J32_steel_raw",
+     "J32_rust_plate",
+     "J32_paint_blue"
+    ]
+   },
+   "Plate": {
+    "fbx": "SM_Junk_Buggy_Plate.fbx",
+    "size_cm": [
+     87.8,
+     68.1,
+     4.4
+    ],
+    "lowest_cm": 0.0,
+    "triangles": 908,
+    "slots": [
+     "J32_iron_dark",
+     "J32_rust_plate",
+     "J32_steel_raw"
+    ]
+   }
+  },
+  "read_back": {
+   "bones": 23,
+   "root": [
+    "root"
+   ],
+   "triangles": 50276,
+   "takes": [
+    "Armature|Armature|Death",
+    "Armature|Armature|Drive",
+    "Armature|Armature|Hit",
+    "Armature|Armature|Idle"
+   ],
+   "colours": [
+    "Col"
+   ],
+   "box": [
+    [
+     -221.3,
+     -104.2,
+     -0.0
+    ],
+    [
+     180.5,
+     104.2,
+     243.0
+    ]
+   ]
+  }
+ },
+ "Pickup": {
+  "fbx": "SK_Junk_Pickup.fbx",
+  "triangles": 50371,
+  "slots": [
+   "J32_rubber",
+   "J32_steel_raw",
+   "J32_iron_dark",
+   "J32_rust_plate",
+   "J32_paint_olive",
+   "J32_paint_yellow",
+   "J32_engine_alloy",
+   "J32_paint_red",
+   "J32_lens",
+   "J32_paint_blue",
+   "J32_hazard",
+   "J32_chequer",
+   "J32_vinyl",
+   "J32_canvas",
+   "J32_corrugated",
+   "J32_flag_skull",
+   "J32_cloth_red"
+  ],
+  "bones": [
+   "root",
+   "body",
+   "axle_f",
+   "steer_l",
+   "wheel_fl",
+   "steer_r",
+   "wheel_fr",
+   "axle_r",
+   "wheel_rl",
+   "wheel_rr",
+   "seat_driver",
+   "door",
+   "exhaust_l",
+   "exhaust_r",
+   "gun_yaw",
+   "gun_pitch",
+   "seat_gunner",
+   "flag_a1",
+   "flag_a2",
+   "flag_a3",
+   "flag_b1",
+   "flag_b2",
+   "flag_b3"
+  ],
+  "size_cm": [
+   622.1,
+   225.7,
+   274.9
+  ],
+  "box_cm": {
+   "min": [
+    -338.1,
+    -112.8,
+    0.1
+   ],
+   "max": [
+    284.0,
+    112.8,
+    275.0
+   ]
+  },
+  "size_without_flags_cm": [
+   569.8,
+   225.7,
+   274.9
+  ],
+  "wheelbase_cm": 320.0,
+  "track_cm": {
+   "axle_f": 160.0,
+   "axle_r": 160.0
+  },
+  "wheels": [
+   {
+    "bone": "wheel_fl",
+    "at_cm": [
+     162.0,
+     -80.0,
+     40.0
+    ],
+    "radius_cm": 40.0,
+    "width_cm": 25.0,
+    "steer": "steer_l",
+    "turns_a_loop": 8,
+    "deg_per_cm": 1.4324
+   },
+   {
+    "bone": "wheel_fr",
+    "at_cm": [
+     162.0,
+     80.0,
+     40.0
+    ],
+    "radius_cm": 40.0,
+    "width_cm": 25.0,
+    "steer": "steer_r",
+    "turns_a_loop": 8,
+    "deg_per_cm": 1.4324
+   },
+   {
+    "bone": "wheel_rl",
+    "at_cm": [
+     -158.0,
+     -80.0,
+     45.7
+    ],
+    "radius_cm": 45.7,
+    "width_cm": 29.0,
+    "steer": null,
+    "turns_a_loop": 7,
+    "deg_per_cm": 1.2537
+   },
+   {
+    "bone": "wheel_rr",
+    "at_cm": [
+     -158.0,
+     80.0,
+     45.7
+    ],
+    "radius_cm": 45.7,
+    "width_cm": 29.0,
+    "steer": null,
+    "turns_a_loop": 7,
+    "deg_per_cm": 1.2537
+   }
+  ],
+  "drive": {
+   "length_s": 1.5,
+   "path_cm": 2010.6,
+   "speed_cm_s": 1340.4
+  },
+  "clips_s": {
+   "Idle": 2.0,
+   "Drive": 1.5,
+   "Hit": 0.7,
+   "Death": 2.0
+  },
+  "steer": {
+   "widest_deg": 38,
+   "turning_radius_cm": 410,
+   "axis": [
+    0.0,
+    -0.0,
+    1.0
+   ],
+   "how": "measured: the widest angle at which no front wheel meets the vehicle with its body 5 cm down; radius = wheelbase / tan(angle), to the middle of the fixed axles"
+  },
+  "seats": {
+   "seat_driver": {
+    "bone": "seat_driver",
+    "on": "body",
+    "at_cm": [
+     -8.0,
+     -40.0,
+     84.0
+    ],
+    "faces": [
+     1,
+     0,
+     0
+    ],
+    "what": "the middle of the cushion's top under the hips; he faces +X"
+   },
+   "seat_gunner": {
+    "bone": "seat_gunner",
+    "on": "gun_yaw",
+    "at_cm": [
+     -198.0,
+     -0.0,
+     146.0
+    ],
+    "faces": [
+     1,
+     0,
+     0
+    ],
+    "what": "the middle of the cushion's top under the hips; he faces +X"
+   }
+  },
+  "men": {
+   "driver": {
+    "clear_cm": {
+     "trunk": 0.9,
+     "chest": 0.9,
+     "neck": 8.4,
+     "head": 9.3,
+     "arm": 10.5,
+     "fore": 8.2,
+     "thigh": -6.3,
+     "shin": -4.0
+    },
+    "head_top_cm": 172.5
+   },
+   "gunner": {
+    "clear_cm": {
+     "trunk": 1.4,
+     "chest": 3.6,
+     "neck": 12.4,
+     "head": 6.6,
+     "arm": 8.4,
+     "fore": -3.9,
+     "thigh": 3.7,
+     "shin": -0.8
+    },
+    "head_top_cm": 235.3
+   }
+  },
+  "gun": {
+   "yaw_at_cm": [
+    -158.0,
+    -0.0,
+    150.0
+   ],
+   "pitch_at_cm": [
+    -136.0,
+    -0.0,
+    206.0
+   ],
+   "muzzle_in_gun_pitch_cm": [
+    162.4,
+    -0.0,
+    5.6
+   ],
+   "arc_deg": {
+    "yaw": [
+     -180,
+     180
+    ],
+    "pitch": [
+     -8,
+     45
+    ]
+   }
+  },
+  "exhausts": {
+   "exhaust_l": {
+    "bone": "exhaust_l",
+    "at_cm": [
+     -72.8,
+     -105.0,
+     172.0
+    ],
+    "in_bone_cm": [
+     -12.8,
+     -43.0,
+     120.0
+    ]
+   },
+   "exhaust_r": {
+    "bone": "exhaust_r",
+    "at_cm": [
+     -72.8,
+     105.0,
+     172.0
+    ],
+    "in_bone_cm": [
+     -12.8,
+     43.0,
+     120.0
+    ]
+   }
+  },
+  "collision": [
+   {
+    "bone": "body",
+    "centre_cm": [
+     172.0,
+     0,
+     82.0
+    ],
+    "half_cm": [
+     102.0,
+     98.0,
+     42.0
+    ],
+    "in_bone_cm": [
+     172.0,
+     -0.0,
+     2.0
+    ]
+   },
+   {
+    "bone": "body",
+    "centre_cm": [
+     15.0,
+     0,
+     118.0
+    ],
+    "half_cm": [
+     80.0,
+     97.0,
+     70.0
+    ],
+    "in_bone_cm": [
+     15.0,
+     -0.0,
+     38.0
+    ]
+   },
+   {
+    "bone": "body",
+    "centre_cm": [
+     -170.0,
+     0,
+     106.0
+    ],
+    "half_cm": [
+     110.0,
+     104.0,
+     52.0
+    ],
+    "in_bone_cm": [
+     -170.0,
+     -0.0,
+     26.0
+    ]
+   },
+   {
+    "bone": "gun_yaw",
+    "centre_cm": [
+     -162.0,
+     0,
+     194.0
+    ],
+    "half_cm": [
+     52.0,
+     48.0,
+     48.0
+    ],
+    "in_bone_cm": [
+     -4.0,
+     -0.0,
+     44.0
+    ]
+   }
+  ],
+  "collision_holds_share": 0.778,
+  "lost_wheel": "wheel_fr",
+  "measured": {
+   "Idle": {
+    "lowest_cm": 0.1,
+    "lowest_bone": "wheel_fl",
+    "highest_cm": 275.7,
+    "joint_open_cm": 0.2867,
+    "wheels_low_cm": {
+     "wheel_fl": [
+      0.1,
+      0.1
+     ],
+     "wheel_fr": [
+      0.15,
+      0.15
+     ],
+     "wheel_rl": [
+      0.14,
+      0.14
+     ],
+     "wheel_rr": [
+      0.14,
+      0.14
+     ]
+    },
+    "ends_meet_cm": 0.0
+   },
+   "Drive": {
+    "lowest_cm": -0.0,
+    "lowest_bone": "wheel_fr",
+    "highest_cm": 280.6,
+    "joint_open_cm": 1.9826,
+    "wheels_low_cm": {
+     "wheel_fl": [
+      0.0,
+      1.83
+     ],
+     "wheel_fr": [
+      -0.0,
+      1.48
+     ],
+     "wheel_rl": [
+      0.0,
+      1.79
+     ],
+     "wheel_rr": [
+      0.0,
+      1.75
+     ]
+    },
+    "ends_meet_cm": 0.0001,
+    "wheel_way_off_path_cm": 0.628
+   },
+   "Hit": {
+    "lowest_cm": -0.02,
+    "lowest_bone": "wheel_rr",
+    "highest_cm": 278.1,
+    "joint_open_cm": 2.9999,
+    "wheels_low_cm": {
+     "wheel_fl": [
+      0.1,
+      3.04
+     ],
+     "wheel_fr": [
+      0.03,
+      0.16
+     ],
+     "wheel_rl": [
+      0.14,
+      3.03
+     ],
+     "wheel_rr": [
+      -0.02,
+      0.14
+     ]
+    },
+    "ends_meet_cm": 0.0
+   },
+   "Death": {
+    "lowest_cm": -0.7,
+    "lowest_bone": "wheel_fl",
+    "highest_cm": 290.3,
+    "joint_open_cm": 126.2017,
+    "wheels_low_cm": {
+     "wheel_fl": [
+      -0.7,
+      0.1
+     ],
+     "wheel_fr": [
+      0.15,
+      34.87
+     ],
+     "wheel_rl": [
+      0.0,
+      0.14
+     ],
+     "wheel_rr": [
+      0.0,
+      0.14
+     ]
+    },
+    "end": {
+     "body_low_cm": 0.6,
+     "body_roll_deg": 7.2,
+     "body_pitch_deg": 3.2,
+     "wheel_low_cm": 0.2,
+     "wheel_high_cm": 25.2,
+     "wheel_at_cm": [
+      236.6,
+      181.7,
+      13.5
+     ],
+     "door_low_cm": 0.2,
+     "door_high_cm": 32.0,
+     "door_at_cm": [
+      -13.5,
+      -203.0,
+      15.1
+     ],
+     "still_moving_cm": 0.06
+    }
+   },
+   "skin_off_blender_cm": 0.0001
+  },
+  "wreck": {
+   "fbx": "SM_Junk_Pickup_Wreck.fbx",
+   "size_cm": [
+    572.6,
+    255.7,
+    278.8
+   ],
+   "lowest_cm": 0.0,
+   "triangles": 42445,
+   "slots": [
+    "J32_burnt_rubber",
+    "J32_burnt_panel",
+    "J32_burnt_iron"
+   ],
+   "pushed_up_cm": 4.4
+  },
+  "debris": {
+   "Wheel": {
+    "fbx": "SM_Junk_Pickup_Wheel.fbx",
+    "size_cm": [
+     79.7,
+     79.7,
+     25.0
+    ],
+    "lowest_cm": 0.0,
+    "triangles": 2020,
+    "slots": [
+     "J32_rubber",
+     "J32_iron_dark",
+     "J32_rust_plate"
+    ]
+   },
+   "Door": {
+    "fbx": "SM_Junk_Pickup_Door.fbx",
+    "size_cm": [
+     113.0,
+     115.4,
+     31.8
+    ],
+    "lowest_cm": 0.0,
+    "triangles": 836,
+    "slots": [
+     "J32_steel_raw",
+     "J32_iron_dark",
+     "J32_rust_plate",
+     "J32_paint_olive",
+     "J32_paint_yellow",
+     "J32_lens"
+    ]
+   },
+   "Plate": {
+    "fbx": "SM_Junk_Pickup_Plate.fbx",
+    "size_cm": [
+     90.8,
+     76.8,
+     3.5
+    ],
+    "lowest_cm": 0.0,
+    "triangles": 495,
+    "slots": [
+     "J32_iron_dark",
+     "J32_paint_red",
+     "J32_steel_raw"
+    ]
+   }
+  },
+  "read_back": {
+   "bones": 23,
+   "root": [
+    "root"
+   ],
+   "triangles": 50371,
+   "takes": [
+    "Armature|Armature|Death",
+    "Armature|Armature|Drive",
+    "Armature|Armature|Hit",
+    "Armature|Armature|Idle"
+   ],
+   "colours": [
+    "Col"
+   ],
+   "box": [
+    [
+     -338.1,
+     -112.8,
+     0.1
+    ],
+    [
+     284.0,
+     112.8,
+     275.0
+    ]
+   ]
+  }
+ },
+ "Sidecar": {
+  "fbx": "SK_Junk_Sidecar.fbx",
+  "triangles": 39209,
+  "slots": [
+   "J32_rubber",
+   "J32_steel_raw",
+   "J32_iron_dark",
+   "J32_rust_plate",
+   "J32_paint_yellow",
+   "J32_engine_alloy",
+   "J32_vinyl",
+   "J32_lens",
+   "J32_paint_red",
+   "J32_hazard",
+   "J32_paint_olive",
+   "J32_paint_blue",
+   "J32_canvas",
+   "J32_corrugated",
+   "J32_chequer",
+   "J32_cloth_red"
+  ],
+  "bones": [
+   "root",
+   "body",
+   "steer_l",
+   "axle_f",
+   "wheel_fl",
+   "axle_r",
+   "wheel_rl",
+   "axle_s",
+   "wheel_side",
+   "exhaust_l",
+   "exhaust_r",
+   "door",
+   "seat_driver",
+   "seat_gunner",
+   "gun_yaw",
+   "gun_pitch",
+   "flag_a1",
+   "flag_a2",
+   "flag_a3",
+   "flag_b1",
+   "flag_b2",
+   "flag_b3"
+  ],
+  "size_cm": [
+   289.4,
+   189.7,
+   213.0
+  ],
+  "box_cm": {
+   "min": [
+    -149.6,
+    -84.2,
+    0.0
+   ],
+   "max": [
+    139.8,
+    105.5,
+    213.0
+   ]
+  },
+  "size_without_flags_cm": [
+   253.2,
+   189.7,
+   213.0
+  ],
+  "wheelbase_cm": 167.0,
+  "track_cm": {},
+  "wheels": [
+   {
+    "bone": "wheel_fl",
+    "at_cm": [
+     95.0,
+     -42.0,
+     33.0
+    ],
+    "radius_cm": 33.0,
+    "width_cm": 11.5,
+    "steer": "steer_l",
+    "turns_a_loop": 5,
+    "deg_per_cm": 1.7362
+   },
+   {
+    "bone": "wheel_rl",
+    "at_cm": [
+     -72.0,
+     -42.0,
+     33.0
+    ],
+    "radius_cm": 33.0,
+    "width_cm": 13.5,
+    "steer": null,
+    "turns_a_loop": 5,
+    "deg_per_cm": 1.7362
+   },
+   {
+    "bone": "wheel_side",
+    "at_cm": [
+     -40.0,
+     93.0,
+     27.5
+    ],
+    "radius_cm": 27.5,
+    "width_cm": 13.5,
+    "steer": null,
+    "turns_a_loop": 6,
+    "deg_per_cm": 2.0835
+   }
+  ],
+  "drive": {
+   "length_s": 0.9,
+   "path_cm": 1036.7,
+   "speed_cm_s": 1151.9
+  },
+  "clips_s": {
+   "Idle": 2.0,
+   "Drive": 0.9,
+   "Hit": 0.7,
+   "Death": 2.0
+  },
+  "steer": {
+   "widest_deg": 44,
+   "turning_radius_cm": 173,
+   "axis": [
+    -0.469,
+    -0.0,
+    0.883
+   ],
+   "how": "measured: the widest angle at which no front wheel meets the vehicle with its body 5 cm down; radius = wheelbase / tan(angle), to the middle of the fixed axles"
+  },
+  "seats": {
+   "seat_driver": {
+    "bone": "seat_driver",
+    "on": "body",
+    "at_cm": [
+     -26.0,
+     -42.0,
+     83.0
+    ],
+    "faces": [
+     1,
+     0,
+     0
+    ],
+    "what": "the middle of the cushion's top under the hips; he faces +X"
+   },
+   "seat_gunner": {
+    "bone": "seat_gunner",
+    "on": "body",
+    "at_cm": [
+     -40.0,
+     42.0,
+     50.0
+    ],
+    "faces": [
+     1,
+     0,
+     0
+    ],
+    "what": "the middle of the cushion's top under the hips; he faces +X"
+   }
+  },
+  "men": {
+   "driver": {
+    "clear_cm": {
+     "trunk": 5.1,
+     "chest": 29.9,
+     "neck": 44.5,
+     "head": 51.4,
+     "arm": 24.8,
+     "fore": -0.3,
+     "thigh": 2.4,
+     "shin": 3.6
+    },
+    "head_top_cm": 171.3
+   },
+   "gunner": {
+    "clear_cm": {
+     "trunk": 2.9,
+     "chest": 7.1,
+     "neck": 17.5,
+     "head": 25.0,
+     "arm": 11.5,
+     "fore": -3.9,
+     "thigh": 3.4,
+     "shin": 4.0
+    },
+    "head_top_cm": 139.4
+   }
+  },
+  "gun": {
+   "yaw_at_cm": [
+    46.0,
+    42.0,
+    86.5
+   ],
+   "pitch_at_cm": [
+    46.0,
+    42.0,
+    104.5
+   ],
+   "muzzle_in_gun_pitch_cm": [
+    93.8,
+    -0.0,
+    4.6
+   ],
+   "arc_deg": {
+    "yaw": [
+     -25,
+     110
+    ],
+    "pitch": [
+     -6,
+     40
+    ]
+   }
+  },
+  "exhausts": {
+   "exhaust_l": {
+    "bone": "exhaust_l",
+    "at_cm": [
+     -64.0,
+     -64.2,
+     26.5
+    ],
+    "in_bone_cm": [
+     -54.0,
+     -3.2,
+     1.5
+    ]
+   },
+   "exhaust_r": {
+    "bone": "exhaust_r",
+    "at_cm": [
+     -78.0,
+     -65.0,
+     44.6
+    ],
+    "in_bone_cm": [
+     -38.0,
+     -1.5,
+     -2.9
+    ]
+   }
+  },
+  "collision": [
+   {
+    "bone": "body",
+    "centre_cm": [
+     6.0,
+     -42.0,
+     60.0
+    ],
+    "half_cm": [
+     98.0,
+     26.0,
+     50.0
+    ],
+    "in_bone_cm": [
+     6.0,
+     -42.0,
+     10.0
+    ]
+   },
+   {
+    "bone": "body",
+    "centre_cm": [
+     6.0,
+     42.0,
+     60.0
+    ],
+    "half_cm": [
+     100.0,
+     33.0,
+     36.0
+    ],
+    "in_bone_cm": [
+     6.0,
+     42.0,
+     10.0
+    ]
+   },
+   {
+    "bone": "body",
+    "centre_cm": [
+     -40.0,
+     93.0,
+     36.0
+    ],
+    "half_cm": [
+     38.0,
+     14.0,
+     34.0
+    ],
+    "in_bone_cm": [
+     -40.0,
+     93.0,
+     -14.0
+    ]
+   },
+   {
+    "bone": "gun_yaw",
+    "centre_cm": [
+     62.0,
+     42.0,
+     109.0
+    ],
+    "half_cm": [
+     40.0,
+     31.0,
+     24.0
+    ],
+    "in_bone_cm": [
+     16.0,
+     -0.0,
+     22.5
+    ]
+   }
+  ],
+  "collision_holds_share": 0.892,
+  "lost_wheel": "wheel_side",
+  "measured": {
+   "Idle": {
+    "lowest_cm": 0.0,
+    "lowest_bone": "wheel_fl",
+    "highest_cm": 213.4,
+    "joint_open_cm": 0.2867,
+    "wheels_low_cm": {
+     "wheel_fl": [
+      0.0,
+      0.0
+     ],
+     "wheel_rl": [
+      0.0,
+      0.0
+     ],
+     "wheel_side": [
+      0.0,
+      0.0
+     ]
+    },
+    "ends_meet_cm": 0.0
+   },
+   "Drive": {
+    "lowest_cm": -0.0,
+    "lowest_bone": "wheel_fl",
+    "highest_cm": 215.3,
+    "joint_open_cm": 1.5265,
+    "wheels_low_cm": {
+     "wheel_fl": [
+      -0.0,
+      1.35
+     ],
+     "wheel_rl": [
+      0.0,
+      1.12
+     ],
+     "wheel_side": [
+      0.0,
+      1.33
+     ]
+    },
+    "ends_meet_cm": 0.0001,
+    "wheel_way_off_path_cm": 0.0
+   },
+   "Hit": {
+    "lowest_cm": 0.0,
+    "lowest_bone": "wheel_fl",
+    "highest_cm": 215.4,
+    "joint_open_cm": 2.3999,
+    "wheels_low_cm": {
+     "wheel_fl": [
+      0.0,
+      2.44
+     ],
+     "wheel_rl": [
+      0.0,
+      2.44
+     ],
+     "wheel_side": [
+      0.0,
+      2.44
+     ]
+    },
+    "ends_meet_cm": 0.0
+   },
+   "Death": {
+    "lowest_cm": 0.0,
+    "lowest_bone": "wheel_side",
+    "highest_cm": 218.3,
+    "joint_open_cm": 69.6244,
+    "wheels_low_cm": {
+     "wheel_fl": [
+      0.37,
+      0.45
+     ],
+     "wheel_rl": [
+      0.39,
+      0.46
+     ],
+     "wheel_side": [
+      0.0,
+      34.87
+     ]
+    },
+    "end": {
+     "body_low_cm": 0.6,
+     "body_roll_deg": 9.1,
+     "body_pitch_deg": -1.2,
+     "wheel_low_cm": 0.2,
+     "wheel_high_cm": 17.7,
+     "wheel_at_cm": [
+      0.3,
+      150.1,
+      7.6
+     ],
+     "door_low_cm": 0.2,
+     "door_high_cm": 14.1,
+     "door_at_cm": [
+      60.2,
+      121.5,
+      4.1
+     ],
+     "still_moving_cm": 0.05
+    }
+   },
+   "skin_off_blender_cm": 0.0
+  },
+  "wreck": {
+   "fbx": "SM_Junk_Sidecar_Wreck.fbx",
+   "size_cm": [
+    250.5,
+    181.0,
+    199.0
+   ],
+   "lowest_cm": 0.0,
+   "triangles": 31747,
+   "slots": [
+    "J32_burnt_rubber",
+    "J32_burnt_panel",
+    "J32_burnt_iron"
+   ],
+   "pushed_up_cm": 0.9
+  },
+  "debris": {
+   "Wheel": {
+    "fbx": "SM_Junk_Sidecar_Wheel.fbx",
+    "size_cm": [
+     55.0,
+     55.0,
+     17.5
+    ],
+    "lowest_cm": 0.0,
+    "triangles": 2973,
+    "slots": [
+     "J32_rubber",
+     "J32_iron_dark",
+     "J32_paint_yellow"
+    ]
+   },
+   "Door": {
+    "fbx": "SM_Junk_Sidecar_Door.fbx",
+    "size_cm": [
+     47.0,
+     62.0,
+     14.0
+    ],
+    "lowest_cm": 0.0,
+    "triangles": 1049,
+    "slots": [
+     "J32_steel_raw",
+     "J32_iron_dark",
+     "J32_rust_plate",
+     "J32_paint_olive"
+    ]
+   },
+   "Plate": {
+    "fbx": "SM_Junk_Sidecar_Plate.fbx",
+    "size_cm": [
+     60.2,
+     45.9,
+     4.3
+    ],
+    "lowest_cm": 0.0,
+    "triangles": 800,
+    "slots": [
+     "J32_iron_dark",
+     "J32_paint_olive",
+     "J32_steel_raw"
+    ]
+   }
+  },
+  "read_back": {
+   "bones": 22,
+   "root": [
+    "root"
+   ],
+   "triangles": 39209,
+   "takes": [
+    "Armature|Armature|Death",
+    "Armature|Armature|Drive",
+    "Armature|Armature|Hit",
+    "Armature|Armature|Idle"
+   ],
+   "colours": [
+    "Col"
+   ],
+   "box": [
+    [
+     -149.6,
+     -105.5,
+     0.0
+    ],
+    [
+     139.8,
+     84.2,
+     213.0
+    ]
+   ]
+  }
+ },
+ "WarRig": {
+  "fbx": "SK_Junk_WarRig.fbx",
+  "triangles": 59651,
+  "slots": [
+   "J32_rubber",
+   "J32_rust_plate",
+   "J32_iron_dark",
+   "J32_steel_raw",
+   "J32_paint_yellow",
+   "J32_paint_red",
+   "J32_engine_alloy",
+   "J32_paint_olive",
+   "J32_lens",
+   "J32_chequer",
+   "J32_paint_blue",
+   "J32_hazard",
+   "J32_canvas",
+   "J32_vinyl",
+   "J32_corrugated",
+   "J32_flag_skull",
+   "J32_cloth_red"
+  ],
+  "bones": [
+   "root",
+   "body",
+   "axle_f",
+   "steer_l",
+   "wheel_fl",
+   "steer_r",
+   "wheel_fr",
+   "axle_m",
+   "wheel_ml",
+   "wheel_mr",
+   "axle_r",
+   "wheel_rl",
+   "wheel_rr",
+   "seat_driver",
+   "door",
+   "exhaust_l",
+   "exhaust_r",
+   "gun_yaw",
+   "gun_pitch",
+   "seat_gunner",
+   "chain_1",
+   "chain_2",
+   "flag_a1",
+   "flag_a2",
+   "flag_a3",
+   "flag_b1",
+   "flag_b2",
+   "flag_b3",
+   "flag_c1",
+   "flag_c2",
+   "flag_c3"
+  ],
+  "size_cm": [
+   1210.4,
+   324.0,
+   448.0
+  ],
+  "box_cm": {
+   "min": [
+    -653.5,
+    -162.0,
+    0.0
+   ],
+   "max": [
+    556.9,
+    162.0,
+    448.0
+   ]
+  },
+  "size_without_flags_cm": [
+   1119.8,
+   324.0,
+   448.0
+  ],
+  "wheelbase_cm": 689.5,
+  "track_cm": {
+   "axle_f": 216.0,
+   "axle_m": 204.0,
+   "axle_r": 204.0
+  },
+  "wheels": [
+   {
+    "bone": "wheel_fl",
+    "at_cm": [
+     362.0,
+     -108.0,
+     50.0
+    ],
+    "radius_cm": 50.0,
+    "width_cm": 32.0,
+    "steer": "steer_l",
+    "turns_a_loop": 6,
+    "deg_per_cm": 1.1459
+   },
+   {
+    "bone": "wheel_fr",
+    "at_cm": [
+     362.0,
+     108.0,
+     50.0
+    ],
+    "radius_cm": 50.0,
+    "width_cm": 32.0,
+    "steer": "steer_r",
+    "turns_a_loop": 6,
+    "deg_per_cm": 1.1459
+   },
+   {
+    "bone": "wheel_ml",
+    "at_cm": [
+     -255.0,
+     -102.0,
+     60.0
+    ],
+    "radius_cm": 60.0,
+    "width_cm": 29.0,
+    "steer": null,
+    "turns_a_loop": 5,
+    "deg_per_cm": 0.9549
+   },
+   {
+    "bone": "wheel_mr",
+    "at_cm": [
+     -255.0,
+     102.0,
+     60.0
+    ],
+    "radius_cm": 60.0,
+    "width_cm": 29.0,
+    "steer": null,
+    "turns_a_loop": 5,
+    "deg_per_cm": 0.9549
+   },
+   {
+    "bone": "wheel_rl",
+    "at_cm": [
+     -400.0,
+     -102.0,
+     60.0
+    ],
+    "radius_cm": 60.0,
+    "width_cm": 29.0,
+    "steer": null,
+    "turns_a_loop": 5,
+    "deg_per_cm": 0.9549
+   },
+   {
+    "bone": "wheel_rr",
+    "at_cm": [
+     -400.0,
+     102.0,
+     60.0
+    ],
+    "radius_cm": 60.0,
+    "width_cm": 29.0,
+    "steer": null,
+    "turns_a_loop": 5,
+    "deg_per_cm": 0.9549
+   }
+  ],
+  "drive": {
+   "length_s": 1.6,
+   "path_cm": 1885.0,
+   "speed_cm_s": 1178.1
+  },
+  "clips_s": {
+   "Idle": 2.0,
+   "Drive": 1.6,
+   "Hit": 0.8,
+   "Death": 2.0
+  },
+  "steer": {
+   "widest_deg": 34,
+   "turning_radius_cm": 1022,
+   "axis": [
+    0.0,
+    -0.0,
+    1.0
+   ],
+   "how": "measured: the widest angle at which no front wheel meets the vehicle with its body 5 cm down; radius = wheelbase / tan(angle), to the middle of the fixed axles"
+  },
+  "seats": {
+   "seat_driver": {
+    "bone": "seat_driver",
+    "on": "body",
+    "at_cm": [
+     148.0,
+     -52.0,
+     162.0
+    ],
+    "faces": [
+     1,
+     0,
+     0
+    ],
+    "what": "the middle of the cushion's top under the hips; he faces +X"
+   },
+   "seat_gunner": {
+    "bone": "seat_gunner",
+    "on": "gun_yaw",
+    "at_cm": [
+     -380.0,
+     -0.0,
+     332.0
+    ],
+    "faces": [
+     1,
+     0,
+     0
+    ],
+    "what": "the middle of the cushion's top under the hips; he faces +X"
+   }
+  },
+  "men": {
+   "driver": {
+    "clear_cm": {
+     "trunk": 0.7,
+     "chest": 0.7,
+     "neck": 8.4,
+     "head": 9.5,
+     "arm": 10.2,
+     "fore": 2.3,
+     "thigh": -7.3,
+     "shin": 1.1
+    },
+    "head_top_cm": 250.9
+   },
+   "gunner": {
+    "clear_cm": {
+     "trunk": 1.1,
+     "chest": 3.7,
+     "neck": 12.5,
+     "head": 8.6,
+     "arm": 9.1,
+     "fore": -3.9,
+     "thigh": 3.8,
+     "shin": 3.7
+    },
+    "head_top_cm": 421.5
+   }
+  },
+  "gun": {
+   "yaw_at_cm": [
+    -342.0,
+    -0.0,
+    312.0
+   ],
+   "pitch_at_cm": [
+    -316.0,
+    -0.0,
+    382.0
+   ],
+   "muzzle_in_gun_pitch_cm": [
+    179.2,
+    -0.0,
+    5.6
+   ],
+   "arc_deg": {
+    "yaw": [
+     -180,
+     180
+    ],
+    "pitch": [
+     -6,
+     45
+    ]
+   }
+  },
+  "exhausts": {
+   "exhaust_l": {
+    "bone": "exhaust_l",
+    "at_cm": [
+     49.0,
+     -98.0,
+     380.0
+    ],
+    "in_bone_cm": [
+     -21.0,
+     -2.0,
+     270.0
+    ]
+   },
+   "exhaust_r": {
+    "bone": "exhaust_r",
+    "at_cm": [
+     49.0,
+     98.0,
+     380.0
+    ],
+    "in_bone_cm": [
+     -21.0,
+     2.0,
+     270.0
+    ]
+   }
+  },
+  "collision": [
+   {
+    "bone": "body",
+    "centre_cm": [
+     402.0,
+     0,
+     118.0
+    ],
+    "half_cm": [
+     148.0,
+     134.0,
+     96.0
+    ],
+    "in_bone_cm": [
+     402.0,
+     -0.0,
+     -12.0
+    ]
+   },
+   {
+    "bone": "body",
+    "centre_cm": [
+     172.0,
+     0,
+     192.0
+    ],
+    "half_cm": [
+     92.0,
+     124.0,
+     132.0
+    ],
+    "in_bone_cm": [
+     172.0,
+     -0.0,
+     62.0
+    ]
+   },
+   {
+    "bone": "body",
+    "centre_cm": [
+     -92.0,
+     0,
+     176.0
+    ],
+    "half_cm": [
+     172.0,
+     140.0,
+     124.0
+    ],
+    "in_bone_cm": [
+     -92.0,
+     -0.0,
+     46.0
+    ]
+   },
+   {
+    "bone": "body",
+    "centre_cm": [
+     -395.0,
+     0,
+     168.0
+    ],
+    "half_cm": [
+     152.0,
+     142.0,
+     94.0
+    ],
+    "in_bone_cm": [
+     -395.0,
+     -0.0,
+     38.0
+    ]
+   },
+   {
+    "bone": "body",
+    "centre_cm": [
+     -342.0,
+     0,
+     338.0
+    ],
+    "half_cm": [
+     98.0,
+     98.0,
+     80.0
+    ],
+    "in_bone_cm": [
+     -342.0,
+     -0.0,
+     208.0
+    ]
+   }
+  ],
+  "collision_holds_share": 0.811,
+  "lost_wheel": "wheel_fl",
+  "measured": {
+   "Idle": {
+    "lowest_cm": 0.0,
+    "lowest_bone": "wheel_ml",
+    "highest_cm": 448.9,
+    "joint_open_cm": 0.2548,
+    "wheels_low_cm": {
+     "wheel_fl": [
+      0.15,
+      0.15
+     ],
+     "wheel_fr": [
+      0.15,
+      0.15
+     ],
+     "wheel_ml": [
+      0.0,
+      0.0
+     ],
+     "wheel_mr": [
+      0.0,
+      0.0
+     ],
+     "wheel_rl": [
+      0.0,
+      0.0
+     ],
+     "wheel_rr": [
+      0.0,
+      0.0
+     ]
+    },
+    "ends_meet_cm": 0.0
+   },
+   "Drive": {
+    "lowest_cm": -0.14,
+    "lowest_bone": "wheel_rr",
+    "highest_cm": 459.1,
+    "joint_open_cm": 2.3213,
+    "wheels_low_cm": {
+     "wheel_fl": [
+      0.0,
+      2.17
+     ],
+     "wheel_fr": [
+      0.0,
+      1.82
+     ],
+     "wheel_ml": [
+      -0.07,
+      2.11
+     ],
+     "wheel_mr": [
+      -0.13,
+      2.12
+     ],
+     "wheel_rl": [
+      -0.12,
+      1.85
+     ],
+     "wheel_rr": [
+      -0.14,
+      2.11
+     ]
+    },
+    "ends_meet_cm": 0.0002,
+    "wheel_way_off_path_cm": 0.0
+   },
+   "Hit": {
+    "lowest_cm": -0.17,
+    "lowest_bone": "wheel_mr",
+    "highest_cm": 453.0,
+    "joint_open_cm": 2.0999,
+    "wheels_low_cm": {
+     "wheel_fl": [
+      0.15,
+      2.19
+     ],
+     "wheel_fr": [
+      0.05,
+      0.15
+     ],
+     "wheel_ml": [
+      0.0,
+      1.97
+     ],
+     "wheel_mr": [
+      -0.17,
+      0.0
+     ],
+     "wheel_rl": [
+      0.0,
+      1.97
+     ],
+     "wheel_rr": [
+      -0.17,
+      0.0
+     ]
+    },
+    "ends_meet_cm": 0.0
+   },
+   "Death": {
+    "lowest_cm": -0.84,
+    "lowest_bone": "wheel_fr",
+    "highest_cm": 448.0,
+    "joint_open_cm": 180.362,
+    "wheels_low_cm": {
+     "wheel_fl": [
+      0.15,
+      34.87
+     ],
+     "wheel_fr": [
+      -0.84,
+      0.17
+     ],
+     "wheel_ml": [
+      0.0,
+      0.19
+     ],
+     "wheel_mr": [
+      0.0,
+      0.19
+     ],
+     "wheel_rl": [
+      0.0,
+      0.19
+     ],
+     "wheel_rr": [
+      0.0,
+      0.19
+     ]
+    },
+    "end": {
+     "body_low_cm": 0.6,
+     "body_roll_deg": -1.1,
+     "body_pitch_deg": 0.3,
+     "wheel_low_cm": 0.2,
+     "wheel_high_cm": 52.7,
+     "wheel_at_cm": [
+      456.4,
+      -253.5,
+      17.7
+     ],
+     "door_low_cm": 0.2,
+     "door_high_cm": 17.6,
+     "door_at_cm": [
+      95.0,
+      -268.3,
+      11.4
+     ],
+     "still_moving_cm": 0.06
+    }
+   },
+   "skin_off_blender_cm": 0.0001
+  },
+  "wreck": {
+   "fbx": "SM_Junk_WarRig_Wreck.fbx",
+   "size_cm": [
+    1128.2,
+    360.0,
+    434.7
+   ],
+   "lowest_cm": 0.08,
+   "triangles": 53168,
+   "slots": [
+    "J32_burnt_rubber",
+    "J32_burnt_panel",
+    "J32_burnt_iron"
+   ],
+   "pushed_up_cm": 3.1
+  },
+  "debris": {
+   "Wheel": {
+    "fbx": "SM_Junk_WarRig_Wheel.fbx",
+    "size_cm": [
+     99.7,
+     99.7,
+     52.5
+    ],
+    "lowest_cm": 0.0,
+    "triangles": 1505,
+    "slots": [
+     "J32_rubber",
+     "J32_rust_plate",
+     "J32_iron_dark",
+     "J32_steel_raw"
+    ]
+   },
+   "Door": {
+    "fbx": "SM_Junk_WarRig_Door.fbx",
+    "size_cm": [
+     109.5,
+     165.8,
+     17.4
+    ],
+    "lowest_cm": 0.0,
+    "triangles": 592,
+    "slots": [
+     "J32_rust_plate",
+     "J32_iron_dark",
+     "J32_steel_raw",
+     "J32_paint_red"
+    ]
+   },
+   "Plate": {
+    "fbx": "SM_Junk_WarRig_Plate.fbx",
+    "size_cm": [
+     140.1,
+     105.8,
+     4.9
+    ],
+    "lowest_cm": 0.0,
+    "triangles": 478,
+    "slots": [
+     "J32_iron_dark",
+     "J32_rust_plate",
+     "J32_steel_raw"
+    ]
+   }
+  },
+  "read_back": {
+   "bones": 31,
+   "root": [
+    "root"
+   ],
+   "triangles": 59651,
+   "takes": [
+    "Armature|Armature|Death",
+    "Armature|Armature|Drive",
+    "Armature|Armature|Hit",
+    "Armature|Armature|Idle"
+   ],
+   "colours": [
+    "Col"
+   ],
+   "box": [
+    [
+     -653.5,
+     -162.0,
+     0.0
+    ],
+    [
+     556.9,
+     162.0,
+     448.0
+    ]
+   ]
+  }
+ }
+}

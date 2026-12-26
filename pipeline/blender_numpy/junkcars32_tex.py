@@ -67,13 +67,30 @@ def lozenges(t, out):
     write(out, t["id"], a, h * 1.0 + 0.06 * fbm(n, 90, 3, rng), np.clip(0.80 - 0.35 * top, 0, 1), 0.3 + 0.55 * top, t.get("bump", 1.0))
 
 
+def grime(t, out):
+    """black iron under oil and dust, rust coming through at its worn places"""
+    n = 1024; rng = np.random.default_rng(19); rust = load(os.path.join(out, "maps", "J32_rust_plate_D.png")); a0, b0, c0, g = fbm(n, 4, 5, rng, 0.6), fbm(n, 11, 5, rng, 0.62), fbm(n, 45, 4, rng, 0.6), fbm(n, 150, 2, rng); q = a0 * 0.4 + b0 * 0.4 + c0 * 0.2; r_ = step(q, np.quantile(q, 0.84), np.quantile(q, 0.93)); rub = step(b0 * 0.5 + c0 * 0.5, 0.60, 0.80) * (1 - r_)
+    a = np.array([0.115, 0.112, 0.110])[None, None] * (0.65 + 0.7 * a0[..., None]) + np.array([0.05, 0.036, 0.022]) * b0[..., None]; a = a * (1 - 0.35 * rub[..., None]) + np.array([0.30, 0.29, 0.28]) * 0.35 * rub[..., None]; a = a * (1 - 0.8 * r_[..., None]) + rust * 0.8 * r_[..., None]; a = a * (t["luma"] / float((a @ L).mean()))
+    write(out, t["id"], a.astype(np.float32), 0.35 * c0 + 0.12 * g + 0.35 * r_ * c0, np.clip(0.52 + 0.25 * b0 + 0.25 * r_ - 0.12 * rub, 0, 1), np.clip(0.55 - 0.35 * r_ + 0.2 * rub, 0, 1), t.get("bump", 1.0) * 0.8)
+
+
+def char(t, out):
+    """sheet metal the fire has been through: soot, pale ash where it burnt longest, heat rust round it, blistered scale"""
+    n = 1024; rng = np.random.default_rng(41); rust = load(os.path.join(out, "maps", "J32_rust_plate_D.png")); a0, b0, c0, g = fbm(n, 3, 6, rng, 0.6), fbm(n, 8, 5, rng, 0.62), fbm(n, 36, 4, rng, 0.6), fbm(n, 140, 2, rng); q = a0 * 0.55 + b0 * 0.33 + c0 * 0.12
+    ash = step(q, np.quantile(q, 0.70), np.quantile(q, 0.86)); heat = step(q, np.quantile(q, 0.36), np.quantile(q, 0.62)) * (1 - ash); soot = np.array([0.075, 0.070, 0.066])[None, None] * (0.6 + 0.8 * c0[..., None]); a = soot * (1 - heat[..., None] * 0.85) + (rust * np.array([1.25, 0.95, 0.80])) * heat[..., None] * 0.85
+    a = a * (1 - 0.75 * ash[..., None]) + np.array([0.46, 0.43, 0.40]) * (0.65 + 0.5 * c0[..., None]) * 0.75 * ash[..., None]; e = np.quantile(c0 * 0.6 + b0 * 0.4, 0.90); bl = step(c0 * 0.6 + b0 * 0.4, e - 0.02, e + 0.02); a = a * (1 - 0.45 * bl[..., None]); a = a * (t["luma"] / float((a @ L).mean()))
+    write(out, t["id"], a.astype(np.float32), 0.5 * c0 + 0.5 * bl + 0.15 * g, np.clip(0.88 + 0.1 * c0, 0, 1), 0.12 + 0 * g, t.get("bump", 1.0) * 0.6)
+
+
 def maps(data, out, only):
-    D = json.load(open(data, encoding="utf-8")); T = [t for t in D["textures"] if not only or t["id"] in only]; os.makedirs(os.path.join(out, "maps"), exist_ok=True); pic = [t["id"] for t in T if "chips" not in t and "lozenges" not in t and os.path.exists(os.path.join(out, "raw", f"{t['id']}_{t.get('pick', 0)}.png"))]
+    D = json.load(open(data, encoding="utf-8")); T = [t for t in D["textures"] if not only or t["id"] in only]; os.makedirs(os.path.join(out, "maps"), exist_ok=True); pic = [t["id"] for t in T if "chips" not in t and "lozenges" not in t and "grime" not in t and "char" not in t and os.path.exists(os.path.join(out, "raw", f"{t['id']}_{t.get('pick', 0)}.png"))]
     if pic: subprocess.run([sys.executable, os.path.join(HERE, "tex31_paint.py"), "maps", data, out, "--only", ",".join(pic)], check=True)
     for i in pic:
         for s in ("D", "N", "ORM"): os.replace(os.path.join(out, "maps", f"T31_{i}_{s}.png"), os.path.join(out, "maps", f"J32_{i}_{s}.png"))
     for t in T:
         if "lozenges" in t: lozenges(t, out)
+        if "grime" in t: grime(t, out)
+        if "char" in t: char(t, out)
         if "chips" in t:
             paint(t, out)
             if t["id"] == "paint_yellow": paint(dict(t, luma=0.21), out, True)
