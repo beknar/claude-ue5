@@ -234,7 +234,14 @@ class Maker:
                         ang[b] = a0
                         if q0 is None: del P.Q[b]
                         else: P.Q[b] = q0
-        P.off[0, 2] -= r.skin(P)[0, :, 2].min(); return P
+        P.off[0, 2] -= r.skin(P)[0, :, 2].min()
+        from dino32_wings import lay                                        # one joint at a time leaves the tail in the air: it is laid down bone by bone
+        tl = self.nm["tail"]; keep = {b: P.Q.get(b, R3[None]).copy() for b in tl}; low = lambda: [float(z) for z in (lambda s: (s.min(), np.mean([s[r.dom == r.ix[b]].min() for b in tl if (r.dom == r.ix[b]).any()])))(r.skin(P)[0, :, 2])]; tries = [(low()[1], keep)]
+        for most in (15.0, 12.0, 9.0, 6.5, 4.5, 3.0, 2.0):                    # gently enough that no part of it digs itself in
+            for skip in range(3):
+                P.Q.update({b: q.copy() for b, q in keep.items()}); lay(r, P, [tl[skip:]], most); a, b_ = low()
+                if a >= -0.012 * self.h: tries.append((b_ - a, {b: P.Q[b].copy() for b in tl}))
+        P.Q.update(min(tries, key=lambda t: t[0])[1]); P.off[0, 2] -= low()[0]; return P
 
     def death(self):
         a = self.a.get("death", {}); N = a.get("N", 78); F = N + 1; side = a.get("side", 1); roll = a.get("roll", 84) * side; h = self.h; f0, f1 = int(N * a.get("t0", 0.24)), int(N * a.get("t1", 0.74)); x = np.arange(F, dtype=float); u = x / N

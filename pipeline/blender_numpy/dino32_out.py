@@ -93,12 +93,17 @@ def measure(mk, name, P, thr):
     m["refused"] = bad; return m, S
 
 
+def along(rig):
+    """the length down the middle of the body, tail tip to snout, whatever way the neck and tail are held"""
+    A = rig.A; sp = next(p for p in A.field.prims if p.name == A.spine); a, b = (np.array(x) for x in A.seg("head")); return float(np.linalg.norm(np.diff(sp.C.astype(float), axis=0), axis=1).sum() + np.linalg.norm(b - a))
+
+
 def spheres(rig, G):
     """balls down the middle, head to tail, for hits: each with its bone, its middle from the bone's beginning at rest (X forward, Y left, Z up: Unreal's Y is minus this), its radius"""
     A = rig.A; dom = rig.dom; hd = rig.V[(dom == rig.ix["head"]) & (rig.vtag == "skin")]; hb, ht = np.array(A.seg("head")[0]), np.array(A.seg("head")[1]); L = np.linalg.norm(ht - hb); u = (ht - hb) / L; t = (hd - hb) @ u; hd = hd[(t > -0.1 * L) & (t < 1.05 * L)]; hr = float(np.percentile(np.abs(hd[:, 1]), 92)); out = []; n = 2 if L > 3.0 * hr else 1
     for i in range(n): c = hb + u * L * (0.5 if n == 1 else (0.25, 0.72)[i]); out.append(("head", c, max(hr, 0.26 * L) * (1.0 if i == 0 else 0.72)))
     sp = next(p for p in A.field.prims if p.name == A.spine); C = sp.C.astype(float); R = np.maximum(sp.R[:, 0], 0.5 * (sp.R[:, 1] + sp.R[:, 2]) * 0.96).astype(float); mid = C + sp.U.astype(float) * ((sp.R[:, 1] - sp.R[:, 2]) * 0.5)[:, None]; s = np.arange(len(C)) * sp.ds; big = R.max(); names = [b for b in A.names["tail"][::-1] + ["pelvis"] + A.names["spine"] + A.names["neck"]]; H = {b: np.array(A.seg(b)[0]) for b in names}
-    for gap in np.arange(1.0, 3.2, 0.1):
+    for gap in np.arange(1.0, 6.0, 0.1):
         ls = []; x = R[0] * 0.6
         while x < s[-1]:
             i = int(np.argmin(abs(s - x)))
@@ -180,7 +185,7 @@ def run(dino, k, KINDS, opt, log, OUT, CACHE, REN, SRC):
     for n in bad: bpy.data.actions.remove(acts.pop(n)); log(f"  REFUSED {A.name} {n}: {met[n]['refused']}")
     if only: return
     fp = os.path.join(OUT, f"SK_Dino_{A.name}.fbx"); ob.data.materials.clear(); ob.data.materials.append(bpy.data.materials.new("M_Dino_" + A.name)); export(arm, ob, acts, sc, fp); V = G["V"]; T = G["T"]; lo, hi = V.min(0), V.max(0)
-    rec = dict(fbx=os.path.basename(fp), textures={c: {q: os.path.basename(f) for q, f in v.items()} for c, v in files.items()}, length_cm=round(float(hi[0] - lo[0]), 1), width_cm=round(float(hi[1] - lo[1]), 1), height_cm=round(float(hi[2] - lo[2]), 1), hip_cm=round(rig.h, 1), triangles=len(T), vertices=len(V), bones=len(rig.names), bone_names=rig.names, uv=G["uv_info"], bake=G.get("bake"), clips=met, body_spheres=spheres(rig, G))
+    rec = dict(fbx=os.path.basename(fp), textures={c: {q: os.path.basename(f) for q, f in v.items()} for c, v in files.items()}, length_cm=round(float(hi[0] - lo[0]), 1), length_along_body_cm=round(along(rig), 1), width_cm=round(float(hi[1] - lo[1]), 1), height_cm=round(float(hi[2] - lo[2]), 1), hip_cm=round(rig.h, 1), triangles=len(T), vertices=len(V), bones=len(rig.names), bone_names=rig.names, uv=G["uv_info"], bake=G.get("bake"), clips=met, body_spheres=spheres(rig, G))
     # ---- the FBX read back
     bpy.ops.wm.read_factory_settings(use_empty=True); bpy.ops.import_scene.fbx(filepath=fp); s2 = bpy.context.scene; a2 = next(o for o in s2.objects if o.type == 'ARMATURE'); m2 = [o for o in s2.objects if o.type == 'MESH']; a2.data.pose_position = 'REST'; bpy.context.view_layer.update(); q = np.concatenate([np.array([o.matrix_world @ Vector(c) for c in o.bound_box]) for o in m2]); size = (q.max(0) - q.min(0)) * 100
     rec["read_back"] = dict(triangles=sum(len(p.vertices) - 2 for o in m2 for p in o.data.polygons), bones=len(a2.data.bones), root=next(b.name for b in a2.data.bones if b.parent is None), size_cm=[round(float(x), 1) for x in size], takes={a.name.split("|")[-1]: [round(float(x), 1) for x in a.frame_range] for a in bpy.data.actions})

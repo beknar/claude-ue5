@@ -81,7 +81,7 @@ def line_stage(ks, coat, name):
         A = KINDS[k](); d = pickle.load(open(os.path.join(CACHE, A.name + ".pkl"), "rb")); V = d["G"]["V"]; me = bpy.data.meshes.new(A.name)
         with bpy.data.libraries.load(os.path.join(CACHE, A.name + ".blend")) as (src, dst): dst.objects = [o for o in src.objects if o.startswith("SK_Dino")]
         ob = dst.objects[0]; ob.parent = None; ob.modifiers.clear(); sc.collection.objects.link(ob); ob.data.materials.clear(); ob.data.materials.append(S.material(f"{A.name}_{coat}", d["files"][coat])); rows.append((V[:, 0].max() - V[:, 0].min(), V[:, 0].min(), V[:, 0].max(), V[:, 2].max(), V[:, 1].max(), ob))
-    man = FA.stick_figure(sc); man = man or bpy.data.objects.get("Person") or next(o for o in sc.objects if o.type == 'MESH' and o not in [r[5] for r in rows]); rows.sort(key=lambda r: r[0]); x = 90.0; a = math.radians(-28); hi = 200.0; man.location = (0, 0, 0); man.rotation_euler = (0, 0, -math.pi / 2)
+    man, _ = FA.stick_figure(sc); rows.sort(key=lambda r: r[0]); x = 90.0; a = math.radians(-28); hi = 200.0; man.location = (0, 0, 0); man.rotation_euler = (0, 0, -math.pi / 2)
     for L, lo, up, h, w, ob in rows: ln = L * math.cos(a); ob.rotation_euler = (0, 0, a); ob.location = (x - lo * math.cos(a) + w * 0.5, 0, 0); x += ln + w * 0.6 + 50; hi = max(hi, h)
     cam = lights(sc, x); wd = max(x * 1.10, 0); shoot(sc, cam, os.path.join(REN, f"line_{name}_{coat}.png"), (x / 2, 0, hi * 0.42), 0, 7, wd, 2600, int(2600 * min(0.62, max(0.26, hi * 1.45 / wd)))); log("line-up")
 

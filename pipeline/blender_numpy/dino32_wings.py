@@ -126,8 +126,8 @@ def death(WG):
     w = np.clip((x - f0) / (f1 - f0), 0, 1) ** 1.7; out.off = A0.off * (1 - w)[:, None] + E.off[0] * w[:, None]; S = rig.skin(out)[:, :, 2].min(1); on = np.clip((x - 8) / 5, 0, 1); out.off[:, 2] -= np.where(S < 0, S, S * on); out.loop = False; out.end = E; return out
 
 
-def lay(rig, P, chains):
-    """each bone turned, from the body out, until its far end rests on the ground (or comes up out of it)"""
+def lay(rig, P, chains, most=45.0):
+    """each bone turned, from the body out, until its far end rests on the ground (or comes up out of it), by `most` degrees at most on its way down"""
     for ch in chains:
         for b in ch:
             i = rig.ix[b]; kids = [j for j in range(len(rig.names)) if j == i]; v = np.nonzero(rig.W[:, kids].sum(1) > 0.4)[0]
@@ -135,7 +135,7 @@ def lay(rig, P, chains):
             G, p = rig.fk(P); g = G[i][0]; h = p[i][0]; q = rig.V[v] - rig.H[i]; e = rig.T[i] - rig.H[i]; t = q @ e / (e @ e); q = q[t >= min(0.4, np.percentile(t, 60))]; d = nrm(app(g, e)); ax = np.cross(d, [0, 0, 1.0]); ln = np.linalg.norm(ax)
             if ln < 0.05: continue
             ax /= ln; K = np.array([[0, -ax[2], ax[1]], [ax[2], 0, -ax[0]], [-ax[1], ax[0], 0]]); rot = lambda a: R3 + math.sin(a) * K + (1 - math.cos(a)) * K @ K; low = lambda a: float((app(rot(a) @ g, q) + h)[:, 2].min()); m0 = low(0); s = 1 if low(0.02) < m0 else -1; best = 0.0
-            for a in np.radians(np.arange(0.5, 45, 0.5)):
+            for a in np.radians(np.arange(0.5, most if m0 > 0 else 45.0, 0.5)):
                 if m0 > 0:
                     if low(s * a) <= 0: best = s * a; break
                     best = s * a
