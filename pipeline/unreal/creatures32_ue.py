@@ -27,7 +27,7 @@ def body(e, again):
 def dino(e, v, again):
     """the same for dino32.py's record (dinos32.json): lengths from its measures, each blow's way from where its weapon lands, its body's balls from body_spheres"""
     k = e["model"]; dst = f"{F.ROOT}/Dinos/{k}"; C = v["clips"]; sc = float(e.get("scale", 1.0)); T = {n: (b - a) / 30.0 for n, (a, b) in v["read_back"]["takes"].items()}
-    mesh, seqs = F.skinned(os.path.join(F.ART, "kits", "dinos", v["fbx"]), dst, k, T, again); mats = {}; src = os.path.join(F.ART, "tex", "dinos")
+    mesh, seqs = F.skinned(os.path.join(F.ART, "kits", "dinos", v["fbx"]), dst, k, T, again); mats = {}; src = os.path.join(F.ART, "kits", "dinos")
     for l in e["looks"]: px = v["textures"][l]["D"][:-len("_D.png")]; mats[l] = F.material(px[2:], dst, src, px, again=again, **e.get("mat", {}))
     F.dress(mesh, lambda slot: mats[e["looks"][0]]); at = [a for a in e["clips"].get("attacks", []) if a in C]; e["clips"]["attacks"] = at; side = [-C[a].get("reach_side_deg", 0.0) for a in at]
     if any(abs(s) > 30 for s in side): e["attack_yaws"] = side; e["attack_arcs"] = [150.0 if abs(s) > 30 else 110.0 for s in side]
