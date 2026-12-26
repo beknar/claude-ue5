@@ -5540,7 +5540,7 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List32") float HerdChance32 = 0.5f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List32") float HerdReachM32 = 300.f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List32") float HerdDropM32 = 400.f;
-	struct FHerd32 { int32 Id = -1, Kind = -1, N = 0, Tier = 1; FVector2D C = FVector2D::ZeroVector; float R = 60.f, Phase = 0.f, Sign = 1.f; };
+	struct FHerd32 { int32 Id = -1, Kind = -1, N = 0, Tier = 1; FVector2D C = FVector2D::ZeroVector; float R = 60.f, Phase = 0.f, Sign = 1.f; bool bDrinks = false; FVector2D Drink = FVector2D::ZeroVector; };
 	struct FLaidHerd32 { FHerd32 H; TArray<TWeakObjectPtr<class ARDMonster>> Ms; TArray<bool> Down; TSet<int32> Gone; int32 Alive = 0; };
 	mutable TMap<FIntVector, FHerd32> HerdCache32;
 	TMap<int32, FLaidHerd32> Herds32;

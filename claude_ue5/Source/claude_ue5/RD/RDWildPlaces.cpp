@@ -372,12 +372,19 @@ void ARDDungeonGenerator::SpawnWildMonsters(ARDWildChunk* C, const FRDWildPlace&
 			else if (!bWildWolvesWarned) { bWildWolvesWarned = true; UE_LOG(LogRDWildPlace, Warning, TEXT("RDWILD %s: no ripper dog, wolf, hound or dog among the monsters: its pack is %s"), *P.Name, *Monsters[Kind].Name.ToString()); }
 		}
 	}
-	const FRDMonsterDef& Def = Monsters[Kind];
+	// (the list of 2026-12-25, PR 8 and 9: a scenery place with keepers of its own (a raiders' fort): any of them each)
+	TArray<int32> Own32;
+	if (P.Scenery >= 0 && WildSceneryKinds.IsValidIndex(P.Scenery) && !WildSceneryKinds[P.Scenery].Keepers.IsEmpty())
+	{
+		TArray<FString> Who32; WildSceneryKinds[P.Scenery].Keepers.ParseIntoArray(Who32, TEXT("+"), true);
+		for (int32 Ki = 0; Ki < Monsters.Num(); ++Ki) if (Monsters[Ki].Mesh && Who32.ContainsByPredicate([&](const FString& Wn) { return Monsters[Ki].Name.ToString().StartsWith(Wn); })) Own32.Add(Ki);
+	}
 	// (a hidden lair's: inside its cover's circle, wandering there, out by its opening (the list of 2026-11-12's fourth phase))
 	const FRuinLaid* Cover = bLair ? WildLairsLaid.FindByPredicate([&](const FRuinLaid& X) { return X.Id == P.Id; }) : nullptr;
 	const float HideCm = Cover && WildLairCovers.IsValidIndex(Cover->Kind) ? WildLairCovers[Cover->Kind].HideR * 100.f : 0.f;
 	for (int32 I = 0; I < N; ++I)
 	{
+		const FRDMonsterDef& Def = Monsters[Own32.Num() > 0 ? Own32[FRDWildWorld::Hash(P.Id, 3280 + I, Wild->Seed) % (uint32)Own32.Num()] : Kind];
 		// (the draws in their old order, A, D, Yaw: every place's monsters stand where they did)
 		const float A = R.FRandRange(0.f, 2.f * PI);
 		float D = R.FRandRange(300.f, 900.f);

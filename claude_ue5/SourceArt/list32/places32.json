@@ -1,0 +1,560 @@
+{
+ "_note": "The list of 2026-12-25, PRs 8, 9 and 11: the places of the dinosaur steppes and the wasteland, laid as the wilds' scenery (926's keys: docs/levels/wilderness.md; pipeline/unreal/places32_ue.py, 985 steppes and 985 waste, puts them after 926's own on brokenspire: run it again after 926 scenery). Pieces p32_<Name>: the kits of steppesart32.py and wasteart32.py (their jsons); plant32_<Name>: 985 plants' meshes; decal=<name>: this file's 'decals'. 'keepers' the kinds a place's guards are of (monsters' names begin); the wasteland's traders are 'folk' (copies of Heaven's keepers in their dyed clothes).",
+ "plants": {
+  "TreeFern": [
+   "/Game/RandomDungeon/List32/Plants/SM_P32_TreeFern"
+  ],
+  "FernLarge": [
+   "/Game/RandomDungeon/List32/Plants/SM_P32_FernLarge"
+  ],
+  "FernMid": [
+   "/Game/RandomDungeon/List32/Plants/SM_P32_FernMid"
+  ],
+  "FernLow": [
+   "/Game/RandomDungeon/List32/Plants/SM_P32_FernLow"
+  ],
+  "ClubMoss": [
+   "/Game/RandomDungeon/List32/Plants/SM_P32_ClubMoss"
+  ],
+  "AraucariaLog": [
+   "/Game/RandomDungeon/List32/Plants/SM_P32_AraucariaLog"
+  ]
+ },
+ "decals": {
+  "print_three": "T_S32_Footprint_Three",
+  "print_round": "T_S32_Footprint_Round",
+  "cracked": ""
+ },
+ "folk": [
+  {
+   "name": "WasteFolk32_1",
+   "like": "Stall20_4",
+   "title": "Scavenger"
+  },
+  {
+   "name": "WasteFolk32_2",
+   "like": "Stall20_10",
+   "title": "Mechanic"
+  },
+  {
+   "name": "WasteFolk32_3",
+   "like": "Stall20_9",
+   "title": "Old scavenger"
+  }
+ ],
+ "kinds": [
+  {
+   "name": "s32_nest",
+   "title": "Giants' nests",
+   "text": "three nests of twigs and fern on trampled ground; whoever laid these eggs is not far",
+   "biomes": [
+    "dinosaur steppes"
+   ],
+   "weight": 1.3,
+   "uses": [
+    "do=loot;x=0;y=0;r=2.2;verb=take an egg from;what=nest;things=Dinosaur Egg|1|2|1;spawn=Dino_Parasaurolophus32:2:Nest Guardian;text=The egg is warm. Something behind you calls out, long and low.",
+    "do=lore;x=6.5;y=3;r=2;verb=look at;what=hatched eggs;text=The shells are broken from the inside. Small three-toed prints go off in every direction."
+   ],
+   "parts": [
+    "L=clear;r=9",
+    "L=at;p=p32_Nest#;x=0;y=0;s=1;yaw=rand;sink=2",
+    "L=at;p=p32_Egg_A#;x=0.22;y=0.1;z=0.12;s=1;yaw=rand;sink=0",
+    "L=at;p=p32_Egg_B#;x=-0.2;y=0.18;z=0.12;s=1;yaw=rand;sink=0",
+    "L=at;p=p32_Egg_A#;x=0.02;y=-0.26;z=0.12;s=1;yaw=rand;sink=0",
+    "L=at;p=p32_Nest#;x=6.5;y=3;s=0.95;yaw=rand;sink=2",
+    "L=at;p=p32_EggShell#;x=6.4;y=3.1;z=0.12;s=1;yaw=rand;sink=0",
+    "L=at;p=p32_Egg_B#;x=6.75;y=2.8;z=0.12;s=1;yaw=rand;sink=0",
+    "L=at;p=p32_Nest#;x=-4.5;y=6;s=1;yaw=rand;sink=2",
+    "L=at;p=p32_EggShell#;x=-4.4;y=6.2;z=0.12;s=1.1;yaw=rand;sink=0",
+    "L=scatter;p=plant32_FernLow#;n=14;r=11;r0=5;s=0.8-1.2;yaw=rand;col=0",
+    "L=scatter;decal=print_three;n=9;r=9;r0=2;len=0.9;wide=0.9;yaw=rand"
+   ]
+  },
+  {
+   "name": "s32_raptor_nest",
+   "title": "Hunters' nest",
+   "text": "one deep nest among gnawed bones, and a smell of old meat",
+   "biomes": [
+    "dinosaur steppes"
+   ],
+   "weight": 0.7,
+   "uses": [
+    "do=loot;x=0;y=0;r=2.2;verb=take an egg from;what=hunters' nest;things=Dinosaur Egg|1|2|1,Raptor Claw|1|1|0.5;spawn=Dino_Velociraptor32:3:Brood Mother;text=A dry click, close by. Then another, from the other side."
+   ],
+   "parts": [
+    "L=clear;r=8",
+    "L=at;p=p32_Nest#;x=0;y=0;s=1.15;yaw=rand;sink=2",
+    "L=at;p=p32_Egg_B#;x=0.2;y=0.12;z=0.14;s=0.8;yaw=rand;sink=0",
+    "L=at;p=p32_Egg_B#;x=-0.2;y=0.1;z=0.14;s=0.8;yaw=rand;sink=0",
+    "L=at;p=p32_Egg_B#;x=0;y=-0.25;z=0.14;s=0.8;yaw=rand;sink=0",
+    "L=scatter;p=p32_LimbBone#;n=4;r=6;r0=2.8;s=0.5-0.7;yaw=rand;tilt=6;sink=4",
+    "L=at;p=p32_BoneHeap#;x=-5;y=-2;s=0.8;yaw=rand;sink=4",
+    "L=scatter;decal=print_three;n=8;r=7;r0=1.8;len=0.5;wide=0.5;yaw=rand"
+   ]
+  },
+  {
+   "name": "s32_tar_pit",
+   "title": "Tar pit",
+   "text": "a black pool that never dries, with old bones standing in it",
+   "biomes": [
+    "dinosaur steppes"
+   ],
+   "weight": 1.2,
+   "hazards": [
+    "kind=bog;x=0;y=0;r=3.9;msg=The tar takes hold of your boots. Get out before it takes the rest of you|The tar drags you down"
+   ],
+   "uses": [
+    "do=loot;x=5.2;y=0;r=2.2;verb=scrape;what=tar;things=Tar|1|2|1;reuse=600;text=It comes up in strings and will not come off your hands.",
+    "do=lore;x=-5.2;y=0;r=2.2;verb=look at;what=bones in the tar;text=The great ones came to drink, and the hunters came after them. None of them left."
+   ],
+   "parts": [
+    "L=clear;r=7",
+    "L=at;p=p32_TarPit#;x=0;y=0;s=1;yaw=fixed;sink=0;col=0",
+    "L=at;p=p32_TarSurface#;x=0;y=0;s=1;yaw=fixed;sink=0;col=0",
+    "L=scatter;p=p32_TarBubble#;n=6;r=3;s=0.6-1.3;z=0.03;yaw=rand;sink=0;col=0",
+    "L=at;p=p32_RibCage#;x=1.2;y=0.6;s=0.5;yaw=rand;tilt=14;sink=30",
+    "L=at;p=p32_Skull_Horned#;x=-1.6;y=-1.2;s=0.8;yaw=rand;tilt=18;sink=45",
+    "L=scatter;p=p32_LimbBone#;n=3;r=6.5;r0=5;s=0.7-1;yaw=rand;sink=5"
+   ]
+  },
+  {
+   "name": "s32_boneyard",
+   "title": "Boneyard",
+   "text": "giants came here to die, or were brought; something still comes to gnaw",
+   "biomes": [
+    "dinosaur steppes"
+   ],
+   "weight": 1.1,
+   "uses": [
+    "do=loot;x=6;y=-4;r=2.6;verb=search;what=tyrant's skull;things=Tyrant Tooth|1|1|0.35,Dinosaur Horn|1|1|0.4,Raptor Claw|1|2|0.7;spawn=Dino_Dilophosaurus32:2:Bone Picker;text=You work something loose from the jaw. The noise carries."
+   ],
+   "loot": "Dinosaur Horn|1|1|0.5,Raptor Claw|1|3|0.7,Coarse Hide|1|2|0.6",
+   "parts": [
+    "L=clear;r=13",
+    "L=at;p=p32_RibCage#;x=0;y=0;s=1;yaw=rand;sink=6",
+    "L=at;p=p32_Spine#;x=-7;y=4;s=1;yaw=rand;sink=6",
+    "L=at;p=p32_Skull_Tyrant#;x=6;y=-4;s=1;yaw=rand;sink=5",
+    "L=at;p=p32_Skull_Horned#;x=4;y=7;s=1;yaw=rand;sink=5",
+    "L=scatter;p=p32_LimbBone#;n=6;r=12;r0=4;s=0.8-1.1;yaw=rand;tilt=5;sink=5",
+    "L=scatter;p=p32_BoneHeap#;n=2;r=11;r0=7;s=0.9-1.2;yaw=rand;sink=5"
+   ]
+  },
+  {
+   "name": "s32_fern_hollow",
+   "title": "Fern hollow",
+   "text": "tree ferns close over a damp hollow; it is cooler in here than anywhere for miles",
+   "biomes": [
+    "dinosaur steppes"
+   ],
+   "weight": 1.0,
+   "place": "low",
+   "uses": [
+    "do=forage;x=0;y=0;r=3.5;verb=gather from;what=young ferns;things=Fern Heart|2|4|1,Herbs|1|2|0.5;reuse=900;text=You cut the curled hearts and leave the old fronds.",
+    "do=heal;x=2;y=-1;r=2.6;verb=rest on;what=mossy log;reuse=900;text=You sit in the shade until your head clears."
+   ],
+   "parts": [
+    "L=clear;r=8",
+    "L=ring;p=plant32_TreeFern#;n=7;r=8;a=0-60;s=0.85-1.15;yaw=rand;jit=1.2;col=1",
+    "L=ring;p=plant32_FernLarge#;n=12;r=6;s=0.8-1.2;yaw=rand;jit=1;col=0",
+    "L=scatter;p=plant32_FernMid#;n=18;r=9;r0=3;s=0.8-1.2;yaw=rand;col=0",
+    "L=scatter;p=plant32_ClubMoss#;n=16;r=5;s=0.8-1.2;yaw=rand;col=0",
+    "L=at;p=plant32_AraucariaLog#;x=2;y=-1;s=1;yaw=rand;sink=6;col=1",
+    "L=at;fx=butterflies;z=1;s=1;hours=day"
+   ]
+  },
+  {
+   "name": "s32_petrified",
+   "title": "Petrified grove",
+   "text": "trees that turned to stone where they fell; their rings shine like agate",
+   "biomes": [
+    "dinosaur steppes"
+   ],
+   "weight": 0.9,
+   "uses": [
+    "do=lore;x=-5;y=3;r=2.6;verb=look at;what=stone tree;text=Red, cream and smoke-blue rings, one for each summer. You stop counting at three hundred."
+   ],
+   "parts": [
+    "L=clear;r=9",
+    "L=at;p=p32_PetrifiedStand#;x=0;y=0;s=1;yaw=rand;sink=5",
+    "L=at;p=p32_PetrifiedLog_A#;x=5;y=-4;s=1;yaw=rand;sink=6",
+    "L=at;p=p32_PetrifiedLog_B#;x=-5;y=3;s=1;yaw=rand;sink=6",
+    "L=at;p=p32_PetrifiedLog_B#;x=-2;y=-7;s=0.8;yaw=rand;sink=6",
+    "L=scatter;p=plant32_FernLow#;n=8;r=10;r0=4;s=0.7-1.1;yaw=rand;col=0"
+   ]
+  },
+  {
+   "name": "s32_trackway",
+   "title": "Trackway",
+   "text": "a line of footprints as long as a street, pressed deep into dried mud",
+   "biomes": [
+    "dinosaur steppes"
+   ],
+   "weight": 1.0,
+   "uses": [
+    "do=lore;x=0;y=0;r=4;verb=read;what=footprints;text=A great plant eater, walking. Beside it something on two feet, three-toed, with a longer stride at every step. It had started to run."
+   ],
+   "parts": [
+    "L=clear;r=6",
+    "L=at;decal=print_round;x=-14;y=-0.75;len=1.3;wide=1.3;yaw=fixed;yawjit=6",
+    "L=at;decal=print_round;x=-10;y=0.75;len=1.3;wide=1.3;yaw=fixed;yawjit=6",
+    "L=at;decal=print_round;x=-6;y=-0.75;len=1.3;wide=1.3;yaw=fixed;yawjit=6",
+    "L=at;decal=print_round;x=-2;y=0.75;len=1.3;wide=1.3;yaw=fixed;yawjit=6",
+    "L=at;decal=print_round;x=2;y=-0.75;len=1.3;wide=1.3;yaw=fixed;yawjit=6",
+    "L=at;decal=print_round;x=6;y=0.75;len=1.3;wide=1.3;yaw=fixed;yawjit=6",
+    "L=at;decal=print_round;x=10;y=-0.75;len=1.3;wide=1.3;yaw=fixed;yawjit=6",
+    "L=at;decal=print_round;x=14;y=0.75;len=1.3;wide=1.3;yaw=fixed;yawjit=6",
+    "L=at;decal=print_three;x=-12.0;y=2.90;len=1;wide=1;yaw=fixed;yawadd=-8;yawjit=5",
+    "L=at;decal=print_three;x=-9.4;y=3.15;len=1;wide=1;yaw=fixed;yawadd=-8;yawjit=5",
+    "L=at;decal=print_three;x=-6.8;y=2.20;len=1;wide=1;yaw=fixed;yawadd=-8;yawjit=5",
+    "L=at;decal=print_three;x=-4.2;y=2.45;len=1;wide=1;yaw=fixed;yawadd=-8;yawjit=5",
+    "L=at;decal=print_three;x=-1.6;y=1.50;len=1;wide=1;yaw=fixed;yawadd=-8;yawjit=5",
+    "L=at;decal=print_three;x=1.0;y=1.75;len=1;wide=1;yaw=fixed;yawadd=-8;yawjit=5",
+    "L=at;decal=print_three;x=3.6;y=0.80;len=1;wide=1;yaw=fixed;yawadd=-8;yawjit=5",
+    "L=at;decal=print_three;x=6.2;y=1.05;len=1;wide=1;yaw=fixed;yawadd=-8;yawjit=5",
+    "L=at;decal=print_three;x=8.8;y=0.10;len=1;wide=1;yaw=fixed;yawadd=-8;yawjit=5",
+    "L=at;decal=print_three;x=11.4;y=0.35;len=1;wide=1;yaw=fixed;yawadd=-8;yawjit=5"
+   ]
+  },
+  {
+   "name": "s32_hunters_camp",
+   "title": "Bone hunters' camp",
+   "text": "people who live on the giants' leavings, under a roof of ribs and hide",
+   "biomes": [
+    "dinosaur steppes"
+   ],
+   "weight": 0.8,
+   "folk": [
+    "Townsman|Bone hunter|We never kill the big ones. We wait. Something always does it for us./If the ground shakes twice, it is walking. If it shakes and then stops, it has smelled you./The horned ones will not run from you. Go round.|2.2|-1.5",
+    "Townswoman|Hide cutter|One hide roofs a house. The trick is getting it home before the small ones find it.|-2.4|-1.2"
+   ],
+   "uses": [
+    "do=trade;x=2.2;y=0.4;r=2.4;verb=trade with;what=bone hunters;give=Thick Hide|2;get=Fern-Smoked Steak|2;reuse=120",
+    "do=heal;x=-0.4;y=-2.6;r=2;verb=share;what=hunters' fire;reuse=600;text=They hand you a bone cup of something hot and do not ask where you came from."
+   ],
+   "parts": [
+    "L=clear;r=10",
+    "L=at;p=p32_RibCage#;x=0;y=4.5;s=0.75;yaw=fixed;yawadd=90;sink=6",
+    "L=at;p=campfire;x=0;y=-1;s=1;yaw=rand;col=0",
+    "L=at;fx=smoke;x=0;y=-1;z=0.5;s=0.6",
+    "L=at;p=p32_Skull_Tyrant#;x=-6;y=1;s=0.8;yaw=fixed;yawadd=-20;sink=4",
+    "L=at;p=p32_BoneHeap#;x=6;y=3;s=0.9;yaw=rand;sink=4",
+    "L=at;p=s12_fishrack#;x=5;y=-3;h=1.8;yaw=rand;col=1"
+   ]
+  },
+  {
+   "name": "s32_dead_giant",
+   "title": "Fallen giant",
+   "text": "a giant's bones picked clean, and a broken spear among the ribs",
+   "biomes": [
+    "dinosaur steppes"
+   ],
+   "weight": 0.8,
+   "loot": "Dinosaur Horn|1|2|0.8,Thick Hide|1|2|0.7,Raptor Claw|1|2|0.5,Small Healing Potion|1|2|0.5",
+   "parts": [
+    "L=clear;r=9",
+    "L=at;p=p32_RibCage#;x=0;y=0;s=1.05;yaw=fixed;sink=8",
+    "L=at;p=p32_Spine#;x=7.5;y=0.5;s=0.9;yaw=fixed;sink=8",
+    "L=at;p=p32_Skull_Horned#;x=-5.5;y=0.6;s=1;yaw=fixed;yawadd=180;sink=6",
+    "L=at;box=Chest;x=0.4;y=0.6;yaw=rand"
+   ]
+  },
+  {
+   "name": "w32_cars",
+   "title": "Abandoned cars",
+   "text": "cars left where they stopped, doors open, sand to the sills",
+   "biomes": [
+    "wasteland"
+   ],
+   "weight": 1.6,
+   "uses": [
+    "do=loot;x=-3.2;y=0.2;r=2.4;verb=search;what=car's boot;things=Scrap Metal|1|3|0.8,Old Battery|1|1|0.25,Engine Part|1|1|0.2,Tin of Beans|1|2|0.4,Canteen of Water|1|1|0.3",
+    "do=loot;x=6.2;y=5.4;r=2.4;verb=search;what=van;things=Scrap Metal|1|3|0.8,Old Battery|1|1|0.25,Engine Part|1|1|0.2,Tin of Beans|1|2|0.4,Canteen of Water|1|1|0.3,@rusty|1|1|0.2"
+   ],
+   "parts": [
+    "L=clear;r=9",
+    "L=at;p=p32_Car_Sedan#;x=0;y=0;s=1;yaw=fixed;yawjit=15;sink=5",
+    "L=at;p=p32_Car_Van#;x=6.5;y=3;s=1;yaw=fixed;yawadd=25;yawjit=15;sink=6",
+    "L=at;p=p32_Car_Burnt#;x=-6.5;y=-3;s=1;yaw=fixed;yawadd=-40;yawjit=20;sink=8",
+    "L=scatter;p=p32_TyreStack#;n=2;r=8;r0=4;s=0.9-1;yaw=rand;sink=2"
+   ]
+  },
+  {
+   "name": "w32_road",
+   "title": "Broken road",
+   "text": "forty paces of asphalt from nowhere to nowhere, its lines still showing",
+   "biomes": [
+    "wasteland"
+   ],
+   "weight": 1.6,
+   "uses": [
+    "do=loot;x=-7.4;y=1.8;r=2.4;verb=search;what=pickup;things=Scrap Metal|1|3|0.8,Old Battery|1|1|0.25,Engine Part|1|1|0.2,Tin of Beans|1|2|0.4,Canteen of Water|1|1|0.3"
+   ],
+   "parts": [
+    "L=clear;r=8",
+    "L=at;p=p32_Road_Broken#;x=-18;y=0;s=1;yaw=fixed;yawadd=180;sink=2",
+    "L=at;p=p32_Road_Straight#;x=-6;y=0;s=1;yaw=fixed;sink=2",
+    "L=at;p=p32_Road_Straight#;x=6;y=0;s=1;yaw=fixed;sink=2",
+    "L=at;p=p32_Road_Broken#;x=18;y=0;s=1;yaw=fixed;sink=2",
+    "L=line;p=p32_GuardRail#;n=4;r=13;y=5;a=0;yaw=fixed;yawadd=90;keep=0.75;sink=6",
+    "L=at;p=p32_LampPost#;x=8;y=-5.4;s=1;yaw=fixed;yawadd=90;tilt=5;sink=10",
+    "L=at;p=p32_Car_Pickup#;x=-4;y=1.8;z=0.1;s=1;yaw=fixed;yawjit=12;sink=3",
+    "L=at;p=p32_Sign_A#;x=13;y=5.4;s=1;yaw=fixed;yawadd=180;tilt=6;sink=8"
+   ]
+  },
+  {
+   "name": "w32_poles",
+   "title": "Dead line",
+   "text": "power poles march off over the sand; the wires lie where they fell",
+   "biomes": [
+    "wasteland"
+   ],
+   "weight": 1.3,
+   "uses": [
+    "do=lore;x=9;y=3;r=4;verb=look at;what=fallen pole;text=The wire is cold. Somebody has cut away as much of it as they could carry."
+   ],
+   "parts": [
+    "L=line;p=p32_Pole_A#;n=4;r=54;a=0;yaw=fixed;tilt=7;keep=0.85;sink=20",
+    "L=at;p=p32_Pole_Down#;x=9;y=3;s=1;yaw=rand;sink=6"
+   ]
+  },
+  {
+   "name": "w32_junk",
+   "title": "Junk heap",
+   "text": "everything anyone threw away, in one place",
+   "biomes": [
+    "wasteland"
+   ],
+   "weight": 1.3,
+   "uses": [
+    "do=loot;x=1.8;y=-1.8;r=2.4;verb=search;what=junk;things=Scrap Metal|1|3|0.8,Old Battery|1|1|0.25,Engine Part|1|1|0.2,Tin of Beans|1|2|0.4,Canteen of Water|1|1|0.3,Spent Cartridges|1|3|0.5,@rusty|1|1|0.15;reuse=1800"
+   ],
+   "loot": "@rusty|1|1|0.4,Scrap Metal|1|3|0.8,Old Battery|1|1|0.25,Engine Part|1|1|0.2,Tin of Beans|1|2|0.4,Canteen of Water|1|1|0.3",
+   "parts": [
+    "L=clear;r=8",
+    "L=at;p=p32_JunkHeap_A#;x=0;y=0;s=1.1;yaw=rand;sink=4",
+    "L=at;p=p32_JunkHeap_B#;x=4.6;y=2;s=1;yaw=rand;sink=4",
+    "L=at;p=p32_CarHeap#;x=-6;y=2;s=1;yaw=rand;sink=5",
+    "L=scatter;p=p32_Barrel#;n=5;r=8;r0=4;s=0.95-1.05;yaw=rand;tilt=5;sink=3",
+    "L=scatter;p=p32_TyreStack#;n=3;r=8;r0=4;s=1;yaw=rand;sink=2"
+   ]
+  },
+  {
+   "name": "w32_petrol",
+   "title": "Petrol station",
+   "text": "a leaning roof over dry pumps, a kiosk with its shelves turned over",
+   "biomes": [
+    "wasteland"
+   ],
+   "weight": 1.0,
+   "guards": 3,
+   "loot": "Tin of Beans|1|3|0.9,Canteen of Water|1|2|0.8,Scrap Metal|1|2|0.6,@rusty|1|1|0.3",
+   "parts": [
+    "L=clear;r=13",
+    "L=at;p=p32_PetrolStation#;x=0;y=0;s=1;yaw=fixed;sink=2",
+    "L=at;p=p32_Pump_A#;x=-1.6;y=0;s=1;yaw=fixed;sink=1",
+    "L=at;p=p32_Pump_B#;x=1.6;y=0;s=1;yaw=fixed;tilt=4;sink=1",
+    "L=at;p=p32_Kiosk#;x=0;y=10;s=1;yaw=fixed;yawadd=-90;sink=1",
+    "L=at;p=p32_KioskInside#;x=0;y=10;s=1;yaw=fixed;yawadd=-90;sink=1",
+    "L=at;p=p32_Sign_D#;x=9;y=-5;s=1;yaw=fixed;tilt=4;sink=8",
+    "L=at;p=p32_Car_Sedan#;x=-1;y=-3.2;s=1;yaw=fixed;yawjit=10;sink=4",
+    "L=at;box=Crate;x=1.6;y=11.4;yaw=fixed"
+   ],
+   "keepers": "Waste_Zombie32+Waste_ZombieWoman32"
+  },
+  {
+   "name": "w32_house_a",
+   "title": "Ruined house",
+   "text": "half a roof, a kitchen nobody finished tidying",
+   "biomes": [
+    "wasteland"
+   ],
+   "weight": 1.0,
+   "guards": 2,
+   "loot": "Tin of Beans|1|2|0.7,Scrap Metal|1|3|0.7,Small Healing Potion|1|2|0.5,@rusty|1|1|0.3",
+   "parts": [
+    "L=clear;r=9",
+    "L=at;p=p32_House_Ruin_A#;x=0;y=0;s=1;yaw=fixed;sink=1",
+    "L=at;p=p32_DeadTree_A#;x=7;y=5;s=1;yaw=rand;sink=10",
+    "L=at;p=p32_Barrel#;x=6;y=-3;s=1;yaw=rand;sink=2",
+    "L=at;box=Chest;x=-2.2;y=1.8;yaw=fixed"
+   ],
+   "keepers": "Waste_Zombie32+Waste_ZombieWoman32"
+  },
+  {
+   "name": "w32_house_b",
+   "title": "Ruined house",
+   "text": "four walls and a doorway, a child's height marked on the frame",
+   "biomes": [
+    "wasteland"
+   ],
+   "weight": 1.0,
+   "guards": 2,
+   "loot": "Tin of Beans|1|2|0.7,Canteen of Water|1|1|0.5,Old Battery|1|1|0.4,@rusty|1|1|0.3",
+   "parts": [
+    "L=clear;r=9",
+    "L=at;p=p32_House_Ruin_B#;x=0;y=0;s=1;yaw=fixed;sink=1",
+    "L=at;p=p32_Car_Burnt#;x=8;y=3;s=1;yaw=rand;sink=6",
+    "L=at;p=p32_DeadTree_B#;x=-7;y=-5;s=1;yaw=rand;sink=10",
+    "L=at;box=Crate;x=-2;y=-1.8;yaw=fixed"
+   ],
+   "keepers": "Waste_Crawler32+Waste_Dog32"
+  },
+  {
+   "name": "w32_bunker",
+   "title": "Bunker",
+   "text": "a round steel door in a bank of earth, open a hand's width",
+   "biomes": [
+    "wasteland"
+   ],
+   "weight": 0.7,
+   "uses": [
+    "do=lore;x=3.5;y=0;r=3;verb=listen at;what=bunker door;spawn=Waste_Zombie32:3:Bunker Keeper;text=You knock. For a while there is nothing. Then, from a long way down, something knocks back."
+   ],
+   "loot": "Canteen of Water|1|3|0.9,Tin of Beans|2|4|0.9,Spent Cartridges|1|4|0.8,@rusty|1|1|0.6",
+   "parts": [
+    "L=clear;r=9",
+    "L=at;p=p32_BunkerDoor#;x=0;y=0;s=1;yaw=fixed;sink=4",
+    "L=scatter;p=p32_Barrel#;n=3;r=6;r0=4;s=1;yaw=rand;sink=3",
+    "L=at;p=p32_Sign_B#;x=6;y=4;s=1;yaw=rand;tilt=8;sink=8",
+    "L=at;box=Chest;x=4;y=-3;yaw=rand"
+   ]
+  },
+  {
+   "name": "w32_aircraft",
+   "title": "Crashed aircraft",
+   "text": "a cargo plane broken across the sand, its hold still open",
+   "biomes": [
+    "wasteland"
+   ],
+   "weight": 0.6,
+   "guards": 3,
+   "loot": "Engine Part|1|2|0.8,Old Battery|1|2|0.7,Canteen of Water|1|3|0.8,Spent Cartridges|1|4|0.7,@rusty|1|1|0.5",
+   "uses": [
+    "do=lore;x=12;y=4.5;r=3;verb=look at;what=cockpit;text=Two seats. One of the belts was cut."
+   ],
+   "parts": [
+    "L=clear;r=16",
+    "L=at;p=p32_Aircraft_Body#;x=0;y=0;s=1;yaw=fixed;sink=8",
+    "L=at;p=p32_Aircraft_Nose#;x=12;y=2;s=1;yaw=fixed;yawadd=18;sink=12",
+    "L=at;p=p32_Aircraft_Wing#;x=1;y=-10;s=1;yaw=fixed;yawadd=-12;sink=8",
+    "L=at;p=p32_Aircraft_Tail#;x=-13;y=-1;s=1;yaw=fixed;yawadd=-10;sink=10",
+    "L=scatter;p=p32_Barrel#;n=4;r=12;r0=7;s=1;yaw=rand;tilt=8;sink=5",
+    "L=at;box=Crate;x=-3;y=0;z=0.1;yaw=fixed"
+   ],
+   "keepers": "Raider_"
+  },
+  {
+   "name": "w32_fort_raiders",
+   "title": "Raiders' fort",
+   "text": "car doors and roofing iron stood on end round a fire; the lookout has seen you",
+   "biomes": [
+    "wasteland"
+   ],
+   "weight": 0.8,
+   "guards": 5,
+   "uses": [
+    "do=loot;x=3.4;y=-6.2;r=2.4;verb=search;what=raiders' stores;things=@rusty|1|1|0.6,Tin of Beans|1|3|0.8,Scrap Metal|1|3|0.8,Canteen of Water|1|2|0.7"
+   ],
+   "loot": "@rusty|1|1|0.7,Engine Part|1|2|0.6,Old Battery|1|2|0.6,Spent Cartridges|2|5|0.9",
+   "parts": [
+    "L=clear;r=13",
+    "L=arc;p=p32_Fort_Wall#;n=14;r=11;a=180;span=300;yaw=out;sink=4",
+    "L=at;p=p32_Fort_Gate#;x=11;y=0;s=1;yaw=fixed;sink=4",
+    "L=at;p=p32_Fort_Tower#;x=-6.5;y=6;s=1;yaw=fixed;yawadd=45;sink=4",
+    "L=at;p=p32_Fort_Brazier#;x=0;y=0;s=1;yaw=rand;sink=1",
+    "L=at;fx=fire;x=0;y=0;z=0.9;s=0.5",
+    "L=at;p=p32_Fort_Bed#;x=-6;y=-4;s=1;yaw=fixed;yawadd=35;sink=0",
+    "L=at;p=p32_Fort_Bed#;x=-3;y=-7;s=1;yaw=fixed;yawadd=65;sink=0",
+    "L=at;box=Chest;x=-7.5;y=0;yaw=fixed"
+   ],
+   "keepers": "Raider_Rifle32+Raider_Axe32+Raider_Shotgun32"
+  },
+  {
+   "name": "w32_fort_camp",
+   "title": "Scavengers' camp",
+   "text": "a scrap wall round a cooking fire; these ones wave before they aim",
+   "biomes": [
+    "wasteland"
+   ],
+   "weight": 0.9,
+   "folk": [
+    "WasteFolk32_1|Scavenger|Easy. We shoot at the ones who shoot first./Water is worth more than anything you are carrying./The dead ones hear an engine from a mile off. So walk.|2.4|1.6",
+    "WasteFolk32_2|Mechanic|Everything out here ran once. Bring me a battery and I will be glad of it./Those war rigs are all engine and no brakes. Hit the wheels.|-2.2|1.8",
+    "WasteFolk32_3|Old scavenger|There was a city on that horizon when I was small. Now there is only the horizon.|-1.2|-2.6"
+   ],
+   "uses": [
+    "do=store;x=2.4;y=0;r=2.6;verb=trade with;what=scavengers",
+    "do=heal;x=-0.6;y=-1.6;r=1.8;verb=rest at;what=scavengers' fire;reuse=600;text=Somebody hands you a tin and a spoon. You sleep an hour with your back to a car door."
+   ],
+   "parts": [
+    "L=clear;r=13",
+    "L=arc;p=p32_Fort_Wall#;n=14;r=11;a=180;span=300;yaw=out;sink=4",
+    "L=at;p=p32_Fort_Gate#;x=11;y=0;s=1;yaw=fixed;sink=4",
+    "L=at;p=p32_Fort_Tower#;x=-6.5;y=6;s=1;yaw=fixed;yawadd=45;sink=4",
+    "L=at;p=p32_Fort_Brazier#;x=0;y=0;s=1;yaw=rand;sink=1",
+    "L=at;fx=fire;x=0;y=0;z=0.9;s=0.5",
+    "L=at;p=p32_Fort_Bed#;x=-6;y=-4;s=1;yaw=fixed;yawadd=35;sink=0",
+    "L=at;p=p32_Fort_Bed#;x=-3;y=-7;s=1;yaw=fixed;yawadd=65;sink=0",
+    "L=at;p=p32_JunkHeap_B#;x=5;y=-5.5;s=0.8;yaw=rand;sink=4",
+    "L=at;p=p32_Barrel#;x=4;y=4;s=1;yaw=rand;sink=2"
+   ]
+  },
+  {
+   "name": "w32_billboard",
+   "title": "Billboard",
+   "text": "a sun-peeled board selling something to nobody",
+   "biomes": [
+    "wasteland"
+   ],
+   "weight": 1.0,
+   "uses": [
+    "do=lore;x=2;y=0;r=4;verb=look at;what=billboard;text=A family at a table, all of them smiling, the paper peeled off where their eyes were."
+   ],
+   "parts": [
+    "L=at;p=p32_Billboard#;x=0;y=0;s=1;yaw=fixed;tilt=2;sink=15",
+    "L=scatter;p=p32_JunkHeap_B#;n=1;r=6;r0=4;s=0.7;yaw=rand;sink=5",
+    "L=at;p=p32_DeadTree_A#;x=-7;y=3;s=0.9;yaw=rand;sink=10"
+   ]
+  },
+  {
+   "name": "w32_bus",
+   "title": "The last bus",
+   "text": "a bus on its rims, curtains in the windows; someone lived in it for a while",
+   "biomes": [
+    "wasteland"
+   ],
+   "weight": 0.9,
+   "uses": [
+    "do=loot;x=0;y=-3;r=2.4;verb=search;what=bus;things=Scrap Metal|1|3|0.8,Old Battery|1|1|0.25,Engine Part|1|1|0.2,Tin of Beans|1|2|0.4,Canteen of Water|1|1|0.3,Small Healing Potion|1|1|0.4,@rusty|1|1|0.2"
+   ],
+   "guards": 2,
+   "parts": [
+    "L=clear;r=9",
+    "L=at;p=p32_Car_Bus#;x=0;y=0;s=1;yaw=fixed;yawjit=10;sink=8",
+    "L=at;p=p32_Fort_Brazier#;x=2;y=-5;s=0.9;yaw=rand;sink=1",
+    "L=at;p=p32_Fort_Bed#;x=-3;y=-4.6;s=1;yaw=fixed;yawadd=90;sink=0",
+    "L=at;p=p32_Barrel#;x=5;y=-3.4;s=1;yaw=rand;sink=2"
+   ],
+   "keepers": "Waste_Zombie32+Waste_ZombieWoman32"
+  },
+  {
+   "name": "w32_cracked",
+   "title": "Cracked flat",
+   "text": "mud that dried and split years ago; dead trees stand where the shore was",
+   "biomes": [
+    "wasteland"
+   ],
+   "weight": 1.4,
+   "place": "low",
+   "uses": [
+    "do=lore;x=5;y=2;r=3;verb=read;what=sign;text=NO SWIMMING, it says, over a mile of dust."
+   ],
+   "parts": [
+    "L=patch;r=16;hb=0.2;tint=0.56,0.45,0.32",
+    "L=scatter;decal=cracked;n=7;r=12;len=6;wide=6;yaw=rand",
+    "L=scatter;p=p32_DeadTree#;n=5;r=17;r0=9;s=0.8-1.1;yaw=rand;tilt=4;sink=12",
+    "L=at;p=p32_Sign_C#;x=5;y=2;s=1;yaw=rand;tilt=10;sink=8"
+   ]
+  }
+ ]
+}

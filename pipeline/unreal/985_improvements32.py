@@ -115,7 +115,7 @@ def module(name):
     return x
 
 
-FUN = {"things": lambda folder="": module("things32_ue").run(P, folder), "biomes": biomes, "caves": caves, "wastefoes": lambda again="": module("creatures32_ue").run(P, level, "waste_game.json", again), "survivors": lambda again="": module("survivors32_ue").run(P, level, again), "dinofoes": lambda again="": module("creatures32_ue").run(P, level, "dinos_game.json", again), "junkcars": lambda again="": module("junkcars32_ue").run(P, level, again)}
+FUN = {"steppes": lambda again="": module("places32_ue").run(P, level, "steppes", again), "waste": lambda again="": module("places32_ue").run(P, level, "waste", again), "things": lambda folder="": module("things32_ue").run(P, folder), "biomes": biomes, "caves": caves, "wastefoes": lambda again="": module("creatures32_ue").run(P, level, "waste_game.json", again), "survivors": lambda again="": module("survivors32_ue").run(P, level, again), "dinofoes": lambda again="": module("creatures32_ue").run(P, level, "dinos_game.json", again), "junkcars": lambda again="": module("junkcars32_ue").run(P, level, again)}
 assert PARTS and all(p.split("=")[0] in FUN for p in PARTS), ("985 <part>:", list(FUN))
 for p in PARTS: FUN[p.split("=")[0]](*p.split("=")[1:])
 print("985 " + " | ".join(REPORT))
