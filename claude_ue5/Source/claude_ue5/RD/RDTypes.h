@@ -1141,6 +1141,125 @@ struct FRDGiantKind18
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) bool bPassive = false;
 };
 
+/** the list of 2026-12-25, PR 12 (RDList32d.cpp; 985 junkcars): one who may sit in a junk vehicle's seat: the body, its seated clip, where it is on the seat's bone */
+USTRUCT(BlueprintType)
+struct FRDCarMan32
+{
+	GENERATED_BODY()
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) TObjectPtr<USkeletalMesh> Mesh = nullptr;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) TObjectPtr<UAnimationAsset> Clip = nullptr;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) FTransform Seat;
+};
+
+USTRUCT(BlueprintType)
+struct FRDCarSeat32
+{
+	GENERATED_BODY()
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) FName Bone;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) TArray<FRDCarMan32> Bodies;
+};
+
+/** a kind of junk vehicle, by its Monsters def (cm, seconds, degrees; its front +X, its origin on the ground), as junkcars32.py measured it */
+USTRUCT(BlueprintType)
+struct FRDCarKind32
+{
+	GENERATED_BODY()
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) FName Def;
+	/** its driving clip (its wheels' whole turns) and the ground that clip covers in a second */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) TObjectPtr<UAnimSequenceBase> Drive = nullptr;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float DriveCms = 1300.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float TurnRadius = 600.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float SteerDeg = 26.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float TopSpeed = 1500.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float CruiseSpeed = 800.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float Accel = 500.f;
+	/** its axles ahead of its origin, half its track, half its length and width */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float AxleF = 115.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float AxleR = -115.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float HalfTrack = 75.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float HalfLength = 200.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float HalfWidth = 100.f;
+	/** its solid boxes in its own frame */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) TArray<FBox> Boxes;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) TArray<FRDCarSeat32> Seats;
+	/** how far it sees her; over 0: it circles her at this distance rather than ram her; a ram's hurt at its top speed against its blow */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float SightCm = 6000.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float KeepOff = 0.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float RamShare = 1.5f;
+	/** its gun: its pivot on the body bone, its muzzle on the gun_pitch bone, its arc (bGunRound: all round), its shots a burst */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) bool bGun = true;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) bool bGunRound = false;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) FVector GunAt = FVector::ZeroVector;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) FVector Muzzle = FVector(100, 0, 0);
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float GunYawMin = -50.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float GunYawMax = 50.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float GunPitchMin = -12.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float GunPitchMax = 35.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) int32 Burst = 4;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float BurstGap = 0.14f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float Spread = 0.02f;
+	/** its effects: exhausts and engine in its own frame */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) TArray<FVector> Exhausts;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) FRotator ExhaustTurn = FRotator(0, 180, 0);
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) FVector EngineAt = FVector(100, 0, 100);
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) TObjectPtr<UFXSystemAsset> ExhaustFx = nullptr;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float ExhaustScale = 1.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) TObjectPtr<UFXSystemAsset> DustFx = nullptr;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float DustScale = 1.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) TObjectPtr<UFXSystemAsset> SmokeFx = nullptr;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float SmokeScale = 1.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) TObjectPtr<UFXSystemAsset> SparkFx = nullptr;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float SparkScale = 1.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) TObjectPtr<UFXSystemAsset> FireFx = nullptr;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float FireScale = 1.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) TObjectPtr<UFXSystemAsset> BoomFx = nullptr;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float BoomScale = 1.f;
+	/** destroyed: it blows up this long after, hurting within BoomCm by BoomShare of its blow, and burns on; its wreck, the pieces round it */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float BoomAfter = 2.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float BoomCm = 550.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float BoomShare = 2.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float BurnSeconds = 60.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) TObjectPtr<UStaticMesh> Wreck = nullptr;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) TArray<TObjectPtr<UStaticMesh>> Debris;
+	/** the kinds that climb out of it, a seat's chance */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) TArray<FName> CrewDefs;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float CrewShare = 0.5f;
+};
+
+/** the list of 2026-12-25, PR 7 (RDList32c.cpp; 985 dinofoes, wastefoes, survivors): a kind of group in the wilds: a herd, a pack, a horde, a band */
+USTRUCT(BlueprintType)
+struct FRDHerdKind32
+{
+	GENERATED_BODY()
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) FName Id;
+	/** its monsters' kinds (Monsters defs' names) and how many of each against the others; its first is always of the first */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) TArray<FName> Defs;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) TArray<float> Shares;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) TArray<FString> Biomes;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) int32 MinN = 3;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) int32 MaxN = 6;
+	/** how often against the others of its biomes, by night (-1: the same) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float Weight = 1.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float NightWeight = -1.f;
+	/** peaceful until struck; hunts the peaceful ones; its steps shake her view */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) bool bPassive = false;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) bool bHunter = false;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) bool bShakes = false;
+	/** the share of its members that are young, and their size */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float Young = 0.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float YoungScale = 0.45f;
+	/** metres between its members, its round's radius (0: it stays where it is) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float SpreadM = 6.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float RoundM = 90.f;
+	/** a giant's strength: how far between its tier's strongest and the next tier's weakest (GiantStrength18; -1: its kind's own) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float Strength = -1.f;
+	/** what she takes from one she killed, "item|chance" */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) TArray<FString> Loot;
+	/** PR 12: over 0 it drives (cm/s) a long loop, two straights RoundM each way of its middle and a turn TurnM wide at each end, one behind another */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float DriveCms = 0.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float TurnM = 18.f;
+};
+
 /** the list of 2026-12-17, PR 21a (RDList29r.cpp; 980 monsters from SourceArt/list29/wildfoes29.json): one of the wilds' own kinds, a
  *  Monsters def (Tier 0, Weight 0, band 99) drawn by where and when the wilds lay a monster */
 USTRUCT(BlueprintType)

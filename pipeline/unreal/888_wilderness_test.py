@@ -23327,3 +23327,151 @@ def step_bodies32():
 
 
 STEPS["bodies32"] = step_bodies32
+
+
+C32 = ("speed", "steer", "yaw", "state", "driven_m", "crashes", "rams", "shots", "gun_yaw", "gun_pitch", "pitch", "roll", "wheel_deg", "dead_s", "wreck")
+
+
+def c32_line(m): return dict(zip(C32, [float(v) for v in str(m.get_car_line32()).split("|")]))
+
+
+def c32_turn(a, b): return (b - a + 180.0) % 360.0 - 180.0
+
+
+def step_junkcars32():
+    """the list of 2026-12-25, PR 12 (RD/RDJunkCar32, RDList32d.cpp; 985 junkcars): the junk vehicles of the wasteland, the Warrior there at noon:
+    - a convoy laid (each of the four kinds at least once over two), unseen by them: over 20 s each one drives (its own count of metres against
+      its places' way), its wheels turn as its clip covers the ground, it turns no tighter than its turning circle, it stands on the ground under
+      it with the ground's pitch; its crew sit in it; pictures;
+    - a wall 14 m wide laid 45 m before one: it gets past it, its middle never nearer the wall than half its width;
+    - each kind seen by her alone from 45 m: it comes for her or round her, shoots, and she is hurt; the buggy rams;
+    - standing by one her sword takes hit points; lightning hurts it more than a blade, a point less;
+    - one she destroys burns, blows up and leaves its wreck, pieces and salvage (F);
+    - rd.JunkCars32 0: no convoy's place on the map near"""
+    res = {}; g = G["gen"]; hour0 = g.get_town_hour(); start = G["pawn"].get_actor_location(); extra = []
+    CAR = unreal.RDJunkCar32
+    def her(): return G["pawn"].get_actor_location()
+    def cars(): return [m for m in unreal.GameplayStatics.get_all_actors_of_class(G["w"], CAR)]
+    def stand(x, y, yaw=None):
+        ground_put(x, y); G["pawn"].get_movement_component().stop_movement_immediately()
+        if yaw is not None: G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-6, yaw=yaw)); G["pawn"].set_actor_rotation(unreal.Rotator(roll=0, pitch=0, yaw=yaw), False)
+    def face(p): q = her(); G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-6, yaw=math.degrees(math.atan2(p.y - q.y, p.x - q.x))))
+    def drop():
+        g.clear_test_herds32()
+        for m in cars() + extra:
+            try: m.destroy_actor()
+            except Exception: pass
+        extra.clear()
+    def heal(): cb().set_health(cb().get_max_health())
+    KI = {str(k.get_editor_property("def")): k for k in g.get_editor_property("car_kinds32")}
+    try:
+        yield from wait_ready(90)
+        if str(g.get_editor_property("current_hero")) != "Warrior": g.switch_hero("Warrior"); yield from rwait(1.0); refresh(); g = G["gen"]
+        quiet(True); g.set_town_hour(12.0); g.set_weather(1, True); c = cb(); r = gb_run("wasteland"); res["goto"] = "|".join(r); yield from wait_chunks(30, 50); yield from wait_cover16(40); yield from rwait(1.0)
+        p0 = her(); best = None
+        for i in range(-3, 4):
+            for j in range(-3, 4):
+                x, y = p0.x / 100 + 70 * i, p0.y / 100 + 70 * j; q = [sample(x + 45 * a, y + 45 * b) for a in (-1, 0, 1) for b in (-1, 0, 1)]
+                if any(s["water"] or s["biome"] != "wasteland" for s in q): continue
+                s = max(k["h"] for k in q) - min(k["h"] for k in q)
+                if best is None or s < best[0]: best = (s, x, y)
+        assert best, "no open ground in the wasteland near her"
+        hx, hy = best[1], best[2]; res["slope_m"] = round(best[0], 1); tier = max(1, min(30, int(g.get_wild_tier_at(hx, hy)))); res["tier"] = tier; stand(hx - 25, hy); yield from wait_chunks(20, 50); yield from rwait(1.5); drop()
+        res["kinds"] = sorted(KI); res["herd_kinds"] = [str(h.get_editor_property("id")) for h in g.get_editor_property("herd_kinds32")]
+        # ---- a convoy on its way
+        stand(hx, hy - 45, 90.0); G["pawn"].set_actor_hidden_in_game(True); res["laid"] = g.lay_test_herd32("Junk_Convoy", hx, hy, 5, tier); yield from rwait(3.0); L = cars(); T = {m: [] for m in L}; t0 = now(); shots_ = 0; name = {m: str(m.get_editor_property("monster_name")) for m in L}
+        while now() - t0 < 20.0:
+            for m in L:
+                l = c32_line(m); p = m.get_actor_location(); T[m].append((now(), p.x, p.y, p.z, l))
+            if shots_ < 3 and now() - t0 > 4.0 + 5.0 * shots_:
+                near = min(L, key=lambda m: b32_dist(her(), m.get_actor_location())); q = near.get_actor_location(); cr, sr = math.cos(math.radians(c32_line(near)["yaw"])), math.sin(math.radians(c32_line(near)["yaw"]))
+                G["pawn"].set_actor_location(V(q.x + cr * 900 + sr * 700, q.y + sr * 900 - cr * 700, g.wild_ground_z(q) + 160.0), False, True); face(q); yield from rwait(0.25); q = near.get_actor_location(); face(q); yield from shot_wait13(f"junk_way{shots_}", sec=8.0); shots_ += 1
+            yield
+        way = {}
+        for m, s in T.items():
+            k = KI[name[m]]; far = sum(math.hypot(b[1] - a[1], b[2] - a[2]) for a, b in zip(s, s[1:])) / 100.0; per = k.get_editor_property("drive_cms") * k.get_editor_property("drive").get_play_length(); w = 0.0; tight = 1e9; off = 0.0; pt = 0.0
+            for a, b in zip(s, s[1:]):
+                d = math.hypot(b[1] - a[1], b[2] - a[2]); w += c32_turn(a[4]["wheel_deg"], b[4]["wheel_deg"]) if d * 360.0 / per < 170.0 else d * 360.0 / per; t = abs(c32_turn(a[4]["yaw"], b[4]["yaw"]))
+                if t > 1.0 and d > 5.0: tight = min(tight, d / math.radians(t))
+            cr = [x for x in m.get_components_by_class(unreal.SkeletalMeshComponent) if x != m.mesh and x.is_visible()]; p = m.get_actor_location(); hh = m.capsule_component.get_scaled_capsule_half_height()
+            for a in s[:: max(1, len(s) // 25)]:
+                off = max(off, abs(a[3] - hh - g.wild_ground_z(V(a[1], a[2], 0)))); ya = math.radians(a[4]["yaw"]); f_, r_ = k.get_editor_property("axle_f"), k.get_editor_property("axle_r")
+                gp = math.degrees(math.atan2(g.wild_ground_z(V(a[1] + math.cos(ya) * f_, a[2] + math.sin(ya) * f_, 0)) - g.wild_ground_z(V(a[1] + math.cos(ya) * r_, a[2] + math.sin(ya) * r_, 0)), f_ - r_)); pt = max(pt, abs(gp - a[4]["pitch"]))
+            way[f"{name[m]}#{len(way)}"] = {"way_m": round(far, 1), "own_count_m": round(s[-1][4]["driven_m"] - s[0][4]["driven_m"], 1), "wheels_m": round(w / 360.0 * per / 100.0, 1), "tightest_m": round(tight / 100.0, 1) if tight < 1e8 else None,
+                                           "turning_circle_m": round(k.get_editor_property("turn_radius") / 100.0, 1), "off_ground_cm": round(off, 1), "pitch_off_deg": round(pt, 1), "crashes": s[-1][4]["crashes"], "crew": len(cr),
+                                           "crew_heads_cm": [round(x.get_socket_location("head").z - g.wild_ground_z(p)) for x in cr]}
+        res["way"] = way; drop(); yield from rwait(0.4)
+        # ---- a wall in its way
+        G["pawn"].set_actor_hidden_in_game(False); wl = {}
+        for kn in ("Junk_Pickup32", "Junk_WarRig32"):
+            g.lay_test_herd32("Junk_Convoy", hx, hy, 1 if "Rig" in kn else 2, tier); yield from rwait(2.5); L = [m for m in cars() if str(m.get_editor_property("monster_name")) == kn]
+            if not L: drop(); wl[kn] = "none laid"; continue
+            m = L[0]; k = KI[kn]
+            for x in cars():
+                if x != m: x.destroy_actor()
+            t0 = now()
+            while now() - t0 < 12.0 and (abs(c32_line(m)["steer"]) > 0.1 or c32_line(m)["speed"] < 300): yield
+            l = c32_line(m); p = m.get_actor_location(); ya = math.radians(l["yaw"]); at = V(p.x + math.cos(ya) * 4500, p.y + math.sin(ya) * 4500, 0); at.z = g.wild_ground_z(at) + 120.0
+            tr = unreal.Transform(location=at, rotation=unreal.Rotator(roll=0, pitch=0, yaw=l["yaw"]), scale=V(2.0, 14.0, 5.0)); a = unreal.GameplayStatics.begin_deferred_actor_spawn_from_class(G["w"], unreal.StaticMeshActor, tr); sc = a.static_mesh_component; sc.set_mobility(unreal.ComponentMobility.MOVABLE)
+            sc.set_static_mesh(unreal.load_asset("/Engine/BasicShapes/Cube")); unreal.GameplayStatics.finish_spawning_actor(a, tr); sc.set_collision_profile_name("BlockAll"); extra.append(a); t0 = now(); least = 1e9; past = None
+            while now() - t0 < 25.0 and past is None:
+                q = m.get_actor_location(); dx, dy = q.x - at.x, q.y - at.y; u_, v_ = dx * math.cos(ya) + dy * math.sin(ya), -dx * math.sin(ya) + dy * math.cos(ya); least = min(least, math.hypot(max(0.0, abs(u_) - 100.0), max(0.0, abs(v_) - 700.0)))
+                if u_ > 800.0: past = round(now() - t0, 1)
+                yield
+            wl[kn] = {"past_s": past, "least_cm": round(least), "half_width_cm": round(k.get_editor_property("half_width")), "crashes": c32_line(m)["crashes"], "branch": b32_line(m)["branch"]}; drop(); yield from rwait(0.4)
+        res["wall"] = wl
+        # ---- at her
+        quiet(False); fg = {}
+        for kn in ("Junk_Buggy32", "Junk_Pickup32", "Junk_WarRig32", "Junk_Sidecar32"):
+            stand(hx - 22, hy, 0.0); heal(); yield from rwait(0.3); m = g.spawn_wild_foe29(kn, hx + 23, hy, tier); assert m and isinstance(m, CAR), (kn, m); hp = 0.0; t0 = now(); sh = False; least = 1e9; last = c.get_health(); br = set()
+            while now() - t0 < 16.0:
+                h_ = c.get_health(); hp += max(0.0, last - h_); heal(); last = c.get_health(); face(m.get_actor_location()); least = min(least, b32_dist(her(), m.get_actor_location())); br.add(b32_line(m)["branch"])
+                if not sh and now() - t0 > 3.0: sh = True; yield from shot_wait13("junk_" + kn[5:-2].lower(), sec=8.0); last = c.get_health()
+                yield
+            l = c32_line(m); fg[kn] = {"her_loss": round(hp, 1), "her_most": round(c.get_max_health(), 1), "rams": l["rams"], "shots": l["shots"], "crashes": l["crashes"], "least_m": round(least / 100, 1), "driven_m": l["driven_m"], "branches": sorted(br)}; drop(); heal(); yield from rwait(0.3)
+        res["fight"] = fg; quiet(True)
+        # ---- struck, and destroyed
+        stand(hx - 4, hy, 0.0); m = g.spawn_wild_foe29("Junk_Sidecar32", hx, hy, tier); yield from rwait(0.6); m.set_actor_tick_enabled(False); q = m.get_actor_location(); stand(q.x / 100 - 2.1, q.y / 100, 0.0); yield from rwait(0.4); h0 = m.get_health()
+        for _ in range(2): c.start_attack_with(0); yield from rwait(1.3)
+        res["sword"] = {"from_cm": round(b32_dist(her(), m.get_actor_location())), "taken": round(h0 - m.get_health(), 1)}
+        rs = {str(e.get_editor_property("type")).split(".")[-1].split(":")[0].strip("<> "): round(e.get_editor_property("share"), 2) for d in g.get_editor_property("monsters") if str(d.get_editor_property("name")) == "Junk_Sidecar32" for e in d.get_editor_property("resists29")}; res["resists"] = rs; drop(); yield from rwait(0.3)
+        hid = g.lay_test_herd32("Junk_Raiders", hx, hy, 1, tier); yield from rwait(2.5); m = cars()[0]; q = m.get_actor_location(); stand(q.x / 100 - 14, q.y / 100, 0.0); m.apply_damage(1e7, G["pawn"]); boom = None; t0 = now()
+        while now() - t0 < 8.0:
+            if boom is None and c32_line(m)["wreck"]: boom = round(now() - t0, 1)
+            heal(); yield
+        w = m.get_wreck32(); q = m.get_actor_location(); d = {"boom_s": boom, "wreck": w.static_mesh.get_name() if w else None, "pieces": sum(1 for x in m.get_components_by_class(unreal.StaticMeshComponent) if x != w and x.is_visible()), "frame_hidden": not m.mesh.is_visible()}
+        if w:
+            b = unreal.SystemLibrary.get_component_bounds(w); o = b[0]; d["wreck_low_cm"] = round(o.z - b[1].z - g.wild_ground_z(o), 1); stand(o.x / 100 - 7, o.y / 100 - 4); face(o); yield from rwait(0.6); d["picture"] = bool((yield from shot_wait13("junk_wreck", sec=10.0)))
+        things = sorted(str(x) for x in c.get_all_inventory_lines()); pr = []
+        for a_ in range(0, 360, 45):
+            for d_ in (1.2, 2.4, 3.4):
+                G["pawn"].set_actor_location(V(q.x + math.cos(math.radians(a_)) * d_ * 100, q.y + math.sin(math.radians(a_)) * d_ * 100, g.wild_ground_z(q) + 110.0), False, True); yield from rwait(0.12); s_ = str(g.describe_nearest(her()))
+                if s_ and s_ != "None" and s_ not in pr: pr.append(s_)
+                if s_ and ("arvest" in s_ or "alvage" in s_ or "ake" in s_): break
+            else: continue
+            break
+        yield from press("F"); yield from rwait(0.8); d["prompts"] = pr[:6]; d["salvage"] = [x for x in sorted(str(x) for x in c.get_all_inventory_lines()) if x not in things][:8]; res["end"] = d; drop(); yield from rwait(0.3)
+        # ---- how many cross the wasteland, and none with the switch off
+        n = {}
+        for sw in (1, 0):
+            q27_cvar("rd.JunkCars32", sw); a = [str(l).split("|") for l in g.get_herds32(hx, hy, 6000.0)]; n[sw] = {"groups": len(a), "convoys": sum(1 for l in a if l[1].startswith("Junk_"))}
+        res["laid_6km"] = {str(k): v for k, v in n.items()}
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-900:]
+    finally:
+        for f_ in (drop, lambda: q27_cvar("rd.JunkCars32", 1), lambda: q27_cvar("rd.Weather", "auto"), lambda: G["pawn"].set_actor_hidden_in_game(False), lambda: g.set_town_hour(hour0), heal, lambda: g.wild_put_her(start.x / 100, start.y / 100)):
+            try: f_()
+            except Exception: pass
+        quiet(False)
+    wy = list(res.get("way", {}).values()); wl = [w for w in res.get("wall", {}).values()]; fg = res.get("fight", {}); en = res.get("end", {}); n = res.get("laid_6km", {}); rs = res.get("resists", {})
+    conds = {"no_error": "error" not in res, "four_kinds": len(KI) == 4, "drives": len(wy) >= 3 and all(w["way_m"] > 50 and abs(w["way_m"] - w["own_count_m"]) < 0.1 * w["way_m"] + 2 for w in wy), "wheels_turn_as_it_goes": bool(wy) and all(abs(w["wheels_m"] - w["way_m"]) < 0.12 * w["way_m"] + 2 for w in wy),
+             "no_tighter_than_its_circle": bool(wy) and all(w["tightest_m"] is None or w["tightest_m"] > 0.8 * w["turning_circle_m"] for w in wy), "on_the_ground": bool(wy) and all(w["off_ground_cm"] < 35 and w["pitch_off_deg"] < 9 for w in wy), "crew_in_it": bool(wy) and all(w["crew"] == 2 for w in wy),
+             "round_the_wall": len(wl) == 2 and all(isinstance(w, dict) and w["past_s"] is not None and w["least_cm"] >= 0.75 * w["half_width_cm"] for w in wl), "fights": len(fg) == 4 and all(f["shots"] > 0 and f["her_loss"] > 0 for f in fg.values()), "rams": fg.get("Junk_Buggy32", {}).get("rams", 0) >= 1,
+             "sword_reaches": res.get("sword", {}).get("taken", 0) > 0, "weak_and_strong": rs.get("LIGHTNING", 0) < 0 and rs.get("PIERCE", 0) > 0, "blows_up": en.get("boom_s") is not None and bool(en.get("wreck")) and en.get("pieces", 0) >= 1 and abs(en.get("wreck_low_cm", 99)) < 45,
+             "salvage": bool(en.get("salvage")), "some_cross": n.get("1", {}).get("convoys", 0) >= 1 and n.get("0", {}).get("convoys", 1) == 0}
+    res["conds"] = conds; res["failed"] = [k for k, v in conds.items() if v is not True]
+    step_result("junkcars32", not res["failed"], **res)
+
+
+STEPS["junkcars32"] = step_junkcars32

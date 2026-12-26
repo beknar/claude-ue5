@@ -1752,3 +1752,12 @@ Its fifth PR (C++ `RD/RDList30c.cpp`), behind `rd.Houses30` (0: the houses as la
 - **Eighteen Mesozoic plants** made in Blender: cycads, tree ferns, monkey puzzles young and old, ginkgos, a small conifer (Cheirolepis), giant and small horsetails, Williamsonia, a seed fern, four sizes of fern, club moss, a fallen trunk and a petrified stump. Grass is left out: there was little of it then.
 - **Laid by the wilds' own rules** (density by noise, slope, hollows, water; the trees apart from each other), swaying in the wilds' wind, their colour eased into the ground.
 - **Measured** (`888 plants32 -Light`, `test_p32d.json`): all eighteen are in the table and seventeen were seen round two spots 400 m across; no grass grows there; a trunk stops her; no plant's foot stands in the air; near water the low plants are 1.9 times as thick as away from it. The giant horsetail was not met: at 6 a hectare within 7 m of a shore it was too rare, and its density is raised with the list's last fixes.
+
+## The junk vehicles (the list of 2026-12-25, PR 12)
+
+`985 junkcars` (`junkcars32_ue.py`), the models by `blender_numpy/junkcars32.py` (`junkcars32.json`), C++ `RD/RDList32d.cpp`; `rd.JunkCars32`.
+
+- **Four**: a buggy, a pickup with a gunner, an armoured lorry and a war rig. They cross the wasteland on long lines, turn in the circle their wheels allow and steer round what stands in the way.
+- **They fight**: ram her at speed (she is thrown), drive past and come again; a gunner's vehicle circles her and shoots within its gun's arc.
+- **They are fought as any monster**: sparks for blood, smoke as they are hurt; destroyed they roll on, burn, blow up and leave a solid wreck; some of the crew may climb out.
+- **Measured** (`888 junkcars32 -Light`, `test_h32d.json`): driven 144 to 152 m, each turned no tighter than its own circle allows, its wheels turned with its way, its wheels 1 to 5 cm off the ground, its crew in their seats. Round a wall 40 m off, one of two vehicles touched it once. Against her standing still for 16 s the war rig cost her 109 hit points, the buggy 84, the sidecar 15, the pickup 12. A wreck went off 2.0 s after its end, left three pieces and its hull, and some of the crew of five vehicles climbed out. In 16 x 16 km there are 31 convoys, none with `rd.JunkCars32 0`, and every other group in its place.

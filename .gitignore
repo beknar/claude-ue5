@@ -185,6 +185,10 @@ claude_ue5/SourceArt/list31/audio_cough31/
 # Rogue's and the Martial Artist's carried clips solved again (anim30_fix.py's GLB pass, then tripo_build.py): FBX, GLB, textures, build.json
 claude_ue5/SourceArt/list30/w5_30/
 claude_ue5/SourceArt/list30/rogue30/
+# the list of 2026-12-25 (pipeline/blender_numpy/junkcars32.py, junkcars32_tex.py): the kits' FBX and the painted textures; their json is committed
+claude_ue5/SourceArt/list32/kits/
+claude_ue5/SourceArt/list32/tex/
+claude_ue5/SourceArt/list32/audio_*/
 
 # the list of 2026-12-25: its kits' FBX and its painted pictures (pipeline/blender_numpy/plants32.py, plants32_tex.py and the others of list 32)
 claude_ue5/SourceArt/list32/kits/

@@ -3,6 +3,7 @@
 #include "Animation/AnimSequenceBase.h"
 #include "Animation/AnimationPoseData.h"
 #include "AnimationRuntime.h"
+#include "Misc/ScopeExit.h"
 
 namespace
 {
@@ -72,7 +73,7 @@ void FRDHorseAnimProxy::PreUpdate(UAnimInstance* InAnimInstance, float DeltaSeco
 {
 	FAnimInstanceProxy::PreUpdate(InAnimInstance, DeltaSeconds);
 	const URDHorseAnimInstance* I = CastChecked<URDHorseAnimInstance>(InAnimInstance);
-	Cur = I->Cur; Prev = I->Prev;
+	Cur = I->Cur; Prev = I->Prev; Turns32 = I->Turns32;
 	// (eased in: smooth at both ends of the blend)
 	const float A = I->Prev.Clip && I->BlendLen > 0.f ? FMath::Clamp(I->BlendT / I->BlendLen, 0.f, 1.f) : 1.f;
 	CurWeight = FMath::SmoothStep(0.f, 1.f, A);
@@ -80,6 +81,20 @@ void FRDHorseAnimProxy::PreUpdate(UAnimInstance* InAnimInstance, float DeltaSeco
 
 bool FRDHorseAnimProxy::Evaluate(FPoseContext& Output)
 {
+	// (the list of 2026-12-25, PR 12: the turned bones, over whatever the clips give)
+	ON_SCOPE_EXIT
+	{
+		if (Turns32.Num() > 0)
+		{
+			const FBoneContainer& Bc = Output.Pose.GetBoneContainer(); const FReferenceSkeleton& Rs = Bc.GetReferenceSkeleton();
+			for (const TPair<FName, FQuat>& T : Turns32)
+			{
+				const int32 Bi = Rs.FindBoneIndex(T.Key); if (Bi == INDEX_NONE) continue;
+				const FCompactPoseBoneIndex Ci = Bc.GetCompactPoseIndexFromSkeletonPoseIndex(Bc.GetSkeletonPoseIndexFromMeshPoseIndex(FMeshPoseBoneIndex(Bi)));
+				if (Ci.IsValid() && Output.Pose.IsValidIndex(Ci)) { FTransform& B = Output.Pose[Ci]; B.SetRotation((T.Value * B.GetRotation()).GetNormalized()); }
+			}
+		}
+	};
 	auto Pose = [](const FRDHorseClipPlay& P, FPoseContext& Into)
 	{
 		FAnimationPoseData Data(Into);
