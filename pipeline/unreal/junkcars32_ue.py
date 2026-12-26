@@ -16,6 +16,11 @@ def pelvis(clip):
     return unreal.AnimPoseExtensions.get_bone_pose(p, "pelvis", unreal.AnimPoseSpaces.WORLD).translation
 
 
+def box(b):
+    """an FBox marked valid (its constructor takes the corners alone)"""
+    x = unreal.Box(); assert x.import_text("(Min=(X=%f,Y=%f,Z=%f),Max=(X=%f,Y=%f,Z=%f),IsValid=True)" % (*b[0], *b[1])), b; return x
+
+
 def run(P, level, again=""):
     again = again == "again"; M = F.jread("junkcars32.json"); J = F.jread("junkcars32_game.json"); mis = {}
     def mi(slot):
@@ -60,7 +65,7 @@ def run(P, level, again=""):
         for a, q in (("top_speed", "top"), ("cruise_speed", "cruise"), ("accel", "accel"), ("sight_cm", "sight"), ("keep_off", "keep_off"), ("ram_share", "ram"), ("burst_gap", "gap"), ("spread", "spread"), ("boom_cm", "boom_cm")): S(a, float(c[q]))
         S("burst", int(c["burst"])); S("gun_round", bool(c["round"])); S("axle_f", max(ax)); S("axle_r", sum(fixed) / len(fixed)); S("half_track", (sum(tr) / len(tr) if tr else 84.0) / 2.0)
         S("half_length", (max(b[1][0] for b in bs) - min(b[0][0] for b in bs)) / 2.0); S("half_width", (max(b[1][1] for b in bs) - min(b[0][1] for b in bs)) / 2.0)
-        S("boxes", [unreal.Box(min=F.V(b[0]), max=F.V(b[1]), is_valid=True) for b in bs]); ss = []
+        S("boxes", [box(b) for b in bs]); ss = []
         for i, (sn, s) in enumerate(sorted(v["seats"].items())):
             q = unreal.RDCarSeat32(); q.set_editor_property("bone", s["bone"]); mm = []
             for m in bodies[i::2]:
