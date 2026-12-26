@@ -370,8 +370,9 @@ def lay(ob, rng):
     for f, _ in reg: slots += [f] if f not in slots else []
     to = [slots.index(f) for f, _ in reg]
     for f in bm.faces: f.material_index = to[f.material_index]
-    bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.loops) > 3]); bm.to_mesh(me); bm.free(); me.materials.clear()
+    bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.loops) > 3]); idx = [f.material_index for f in bm.faces]; bm.to_mesh(me); bm.free(); me.materials.clear()
     for s in slots: me.materials.append(slot(s))
+    me.polygons.foreach_set("material_index", idx)                             # (clearing the slots clears them too)
     return ob
 
 

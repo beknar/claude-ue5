@@ -1,5 +1,169 @@
 {
  "pieces": {
+  "SM_W32_Barrel": {
+   "fbx": "SM_W32_Barrel.fbx",
+   "what": "a rusty barrel with a hazard band",
+   "triangles": 940,
+   "slots": [
+    "W32_Cars",
+    "W32_Scrap"
+   ],
+   "maps": {
+    "W32_Cars": [
+     "T_W32_Cars_D.png",
+     "T_W32_Cars_N.png",
+     "T_W32_Cars_ORM.png"
+    ],
+    "W32_Scrap": [
+     "T_W32_Scrap_D.png",
+     "T_W32_Scrap_N.png",
+     "T_W32_Scrap_ORM.png"
+    ]
+   },
+   "box_cm": {
+    "min": [
+     -29.5,
+     -29.7,
+     0.0
+    ],
+    "max": [
+     29.4,
+     29.7,
+     88.4
+    ]
+   },
+   "size_cm": [
+    58.9,
+    59.5,
+    88.4
+   ],
+   "foot_radius_cm": 29.8,
+   "faults": {
+    "islands": 3,
+    "open_edges": 0,
+    "inside_out": 0,
+    "thin_triangles": 0,
+    "one_plane_cm2": 0.0
+   },
+   "read_back": {
+    "triangles": 940,
+    "same_box": true,
+    "slots": [
+     "W32_Cars",
+     "W32_Scrap"
+    ],
+    "colours": 1
+   }
+  },
+  "SM_W32_Barrel_B": {
+   "fbx": "SM_W32_Barrel_B.fbx",
+   "what": "a rusty barrel without its lid",
+   "triangles": 958,
+   "slots": [
+    "W32_Cars"
+   ],
+   "maps": {
+    "W32_Cars": [
+     "T_W32_Cars_D.png",
+     "T_W32_Cars_N.png",
+     "T_W32_Cars_ORM.png"
+    ]
+   },
+   "box_cm": {
+    "min": [
+     -29.1,
+     -29.7,
+     0.0
+    ],
+    "max": [
+     29.0,
+     29.7,
+     88.0
+    ]
+   },
+   "size_cm": [
+    58.1,
+    59.5,
+    88.0
+   ],
+   "foot_radius_cm": 29.8,
+   "faults": {
+    "islands": 1,
+    "open_edges": 0,
+    "inside_out": 0,
+    "thin_triangles": 0,
+    "one_plane_cm2": 0.0
+   },
+   "read_back": {
+    "triangles": 958,
+    "same_box": true,
+    "slots": [
+     "W32_Cars"
+    ],
+    "colours": 1
+   }
+  },
+  "SM_W32_Billboard": {
+   "fbx": "SM_W32_Billboard.fbx",
+   "what": "a 6 x 3 m billboard, its paper peeling, one sheet coming away",
+   "triangles": 5052,
+   "slots": [
+    "W32_Signs",
+    "W32_Wood"
+   ],
+   "maps": {
+    "W32_Signs": [
+     "T_W32_Signs_D.png",
+     "T_W32_Signs_N.png",
+     "T_W32_Signs_ORM.png"
+    ],
+    "W32_Wood": [
+     "T_W32_Wood_D.png",
+     "T_W32_Wood_N.png",
+     "T_W32_Wood_ORM.png"
+    ]
+   },
+   "box_cm": {
+    "min": [
+     -179.7,
+     -307.5,
+     -20.0
+    ],
+    "max": [
+     72.0,
+     307.5,
+     552.0
+    ]
+   },
+   "size_cm": [
+    251.7,
+    615.0,
+    572.0
+   ],
+   "foot_radius_cm": 319.9,
+   "faults": {
+    "islands": 42,
+    "open_edges": 0,
+    "inside_out": 0,
+    "thin_triangles": 0,
+    "one_plane_cm2": 0.0
+   },
+   "picture": "x+",
+   "lit_from_cm": [
+    250.0,
+    0,
+    0
+   ],
+   "read_back": {
+    "triangles": 5052,
+    "same_box": true,
+    "slots": [
+     "W32_Signs",
+     "W32_Wood"
+    ],
+    "colours": 1
+   }
+  },
   "SM_W32_CarHeap": {
    "fbx": "SM_W32_CarHeap.fbx",
    "what": "three cars crushed on each other",
@@ -376,6 +540,886 @@
    ],
    "read_back": {
     "triangles": 15026,
+    "same_box": true,
+    "slots": [
+     "W32_Cars"
+    ],
+    "colours": 1
+   }
+  },
+  "SM_W32_DeadTree_A": {
+   "fbx": "SM_W32_DeadTree_A.fbx",
+   "what": "a dead tree, 6 to 7 m",
+   "triangles": 4566,
+   "slots": [
+    "W32_Wood"
+   ],
+   "maps": {
+    "W32_Wood": [
+     "T_W32_Wood_D.png",
+     "T_W32_Wood_N.png",
+     "T_W32_Wood_ORM.png"
+    ]
+   },
+   "box_cm": {
+    "min": [
+     -79.3,
+     -190.1,
+     -39.6
+    ],
+    "max": [
+     237.6,
+     180.6,
+     638.1
+    ]
+   },
+   "size_cm": [
+    316.9,
+    370.7,
+    677.7
+   ],
+   "foot_radius_cm": 60.0,
+   "faults": {
+    "islands": 67,
+    "open_edges": 0,
+    "inside_out": 0,
+    "thin_triangles": 0,
+    "one_plane_cm2": 0.0
+   },
+   "read_back": {
+    "triangles": 4566,
+    "same_box": true,
+    "slots": [
+     "W32_Wood"
+    ],
+    "colours": 1
+   }
+  },
+  "SM_W32_DeadTree_B": {
+   "fbx": "SM_W32_DeadTree_B.fbx",
+   "what": "a dead tree, leaning, 5 m",
+   "triangles": 4004,
+   "slots": [
+    "W32_Wood"
+   ],
+   "maps": {
+    "W32_Wood": [
+     "T_W32_Wood_D.png",
+     "T_W32_Wood_N.png",
+     "T_W32_Wood_ORM.png"
+    ]
+   },
+   "box_cm": {
+    "min": [
+     -188.9,
+     -141.2,
+     -36.3
+    ],
+    "max": [
+     109.6,
+     133.8,
+     484.8
+    ]
+   },
+   "size_cm": [
+    298.5,
+    275.0,
+    521.0
+   ],
+   "foot_radius_cm": 70.0,
+   "faults": {
+    "islands": 57,
+    "open_edges": 0,
+    "inside_out": 0,
+    "thin_triangles": 0,
+    "one_plane_cm2": 41.0
+   },
+   "read_back": {
+    "triangles": 4004,
+    "same_box": true,
+    "slots": [
+     "W32_Wood"
+    ],
+    "colours": 1
+   }
+  },
+  "SM_W32_GuardRail": {
+   "fbx": "SM_W32_GuardRail.fbx",
+   "what": "4 m of crash barrier, bent by a hit",
+   "triangles": 1228,
+   "slots": [
+    "W32_Road"
+   ],
+   "maps": {
+    "W32_Road": [
+     "T_W32_Road_D.png",
+     "T_W32_Road_N.png",
+     "T_W32_Road_ORM.png"
+    ]
+   },
+   "box_cm": {
+    "min": [
+     -25.4,
+     -200.0,
+     -22.8
+    ],
+    "max": [
+     18.4,
+     200.0,
+     75.7
+    ]
+   },
+   "size_cm": [
+    43.9,
+    400.0,
+    98.5
+   ],
+   "foot_radius_cm": 190.6,
+   "faults": {
+    "islands": 17,
+    "open_edges": 24,
+    "inside_out": 0,
+    "thin_triangles": 0,
+    "one_plane_cm2": 0.0
+   },
+   "runs": "y",
+   "length_cm": 400,
+   "read_back": {
+    "triangles": 1228,
+    "same_box": true,
+    "slots": [
+     "W32_Road"
+    ],
+    "colours": 1
+   }
+  },
+  "SM_W32_JunkHeap_A": {
+   "fbx": "SM_W32_JunkHeap_A.fbx",
+   "what": "a heap of junk, 3 m: a fridge, a washer, drums, tyres, a car's door",
+   "triangles": 6598,
+   "slots": [
+    "W32_Cars",
+    "W32_Scrap"
+   ],
+   "maps": {
+    "W32_Cars": [
+     "T_W32_Cars_D.png",
+     "T_W32_Cars_N.png",
+     "T_W32_Cars_ORM.png"
+    ],
+    "W32_Scrap": [
+     "T_W32_Scrap_D.png",
+     "T_W32_Scrap_N.png",
+     "T_W32_Scrap_ORM.png"
+    ]
+   },
+   "box_cm": {
+    "min": [
+     -164.1,
+     -150.4,
+     -6.0
+    ],
+    "max": [
+     147.5,
+     157.1,
+     204.3
+    ]
+   },
+   "size_cm": [
+    311.6,
+    307.5,
+    210.3
+   ],
+   "foot_radius_cm": 161.6,
+   "faults": {
+    "islands": 41,
+    "open_edges": 0,
+    "inside_out": 0,
+    "thin_triangles": 0,
+    "one_plane_cm2": 0.0
+   },
+   "search_cm": [
+    205.0,
+    0,
+    0
+   ],
+   "search_way": [
+    -1,
+    0,
+    0
+   ],
+   "read_back": {
+    "triangles": 6598,
+    "same_box": true,
+    "slots": [
+     "W32_Cars",
+     "W32_Scrap"
+    ],
+    "colours": 1
+   }
+  },
+  "SM_W32_JunkHeap_B": {
+   "fbx": "SM_W32_JunkHeap_B.fbx",
+   "what": "a heap of junk, 3 m: sheets, tyres, drums",
+   "triangles": 8408,
+   "slots": [
+    "W32_Cars",
+    "W32_Scrap"
+   ],
+   "maps": {
+    "W32_Cars": [
+     "T_W32_Cars_D.png",
+     "T_W32_Cars_N.png",
+     "T_W32_Cars_ORM.png"
+    ],
+    "W32_Scrap": [
+     "T_W32_Scrap_D.png",
+     "T_W32_Scrap_N.png",
+     "T_W32_Scrap_ORM.png"
+    ]
+   },
+   "box_cm": {
+    "min": [
+     -154.3,
+     -160.7,
+     -6.0
+    ],
+    "max": [
+     159.1,
+     160.9,
+     170.6
+    ]
+   },
+   "size_cm": [
+    313.4,
+    321.6,
+    176.6
+   ],
+   "foot_radius_cm": 168.4,
+   "faults": {
+    "islands": 42,
+    "open_edges": 0,
+    "inside_out": 0,
+    "thin_triangles": 0,
+    "one_plane_cm2": 0.0
+   },
+   "search_cm": [
+    215.0,
+    0,
+    0
+   ],
+   "search_way": [
+    -1,
+    0,
+    0
+   ],
+   "read_back": {
+    "triangles": 8408,
+    "same_box": true,
+    "slots": [
+     "W32_Cars",
+     "W32_Scrap"
+    ],
+    "colours": 1
+   }
+  },
+  "SM_W32_LampPost": {
+   "fbx": "SM_W32_LampPost.fbx",
+   "what": "a street lamp bent over",
+   "triangles": 1284,
+   "slots": [
+    "W32_Wood"
+   ],
+   "maps": {
+    "W32_Wood": [
+     "T_W32_Wood_D.png",
+     "T_W32_Wood_N.png",
+     "T_W32_Wood_ORM.png"
+    ]
+   },
+   "box_cm": {
+    "min": [
+     -17.0,
+     -52.1,
+     0.0
+    ],
+    "max": [
+     262.7,
+     16.6,
+     508.1
+    ]
+   },
+   "size_cm": [
+    279.7,
+    68.7,
+    508.1
+   ],
+   "foot_radius_cm": 35.0,
+   "faults": {
+    "islands": 10,
+    "open_edges": 24,
+    "inside_out": 0,
+    "thin_triangles": 0,
+    "one_plane_cm2": 0.0
+   },
+   "lamp_cm": [
+    250.0,
+    -39.0,
+    435.0
+   ],
+   "read_back": {
+    "triangles": 1284,
+    "same_box": true,
+    "slots": [
+     "W32_Wood"
+    ],
+    "colours": 1
+   }
+  },
+  "SM_W32_Pole_A": {
+   "fbx": "SM_W32_Pole_A.fbx",
+   "what": "an 8 m power pole with its arms, insulators and transformer",
+   "triangles": 2694,
+   "slots": [
+    "W32_Wood"
+   ],
+   "maps": {
+    "W32_Wood": [
+     "T_W32_Wood_D.png",
+     "T_W32_Wood_N.png",
+     "T_W32_Wood_ORM.png"
+    ]
+   },
+   "box_cm": {
+    "min": [
+     -60.5,
+     -125.0,
+     -31.0
+    ],
+    "max": [
+     23.0,
+     129.0,
+     795.9
+    ]
+   },
+   "size_cm": [
+    83.5,
+    254.0,
+    826.8
+   ],
+   "foot_radius_cm": 16.8,
+   "faults": {
+    "islands": 30,
+    "open_edges": 0,
+    "inside_out": 0,
+    "thin_triangles": 0,
+    "one_plane_cm2": 0.0
+   },
+   "wires_cm": [
+    [
+     14.0,
+     112.0,
+     755.0
+    ],
+    [
+     14.0,
+     62.0,
+     755.0
+    ],
+    [
+     14.0,
+     -62.0,
+     755.0
+    ],
+    [
+     14.0,
+     -112.0,
+     755.0
+    ],
+    [
+     14.0,
+     -62.0,
+     693.0
+    ]
+   ],
+   "read_back": {
+    "triangles": 2694,
+    "same_box": true,
+    "slots": [
+     "W32_Wood"
+    ],
+    "colours": 1
+   }
+  },
+  "SM_W32_Pole_Down": {
+   "fbx": "SM_W32_Pole_Down.fbx",
+   "what": "a power pole snapped at its stump, its wires on the ground",
+   "triangles": 3980,
+   "slots": [
+    "W32_Wood"
+   ],
+   "maps": {
+    "W32_Wood": [
+     "T_W32_Wood_D.png",
+     "T_W32_Wood_N.png",
+     "T_W32_Wood_ORM.png"
+    ]
+   },
+   "box_cm": {
+    "min": [
+     -376.8,
+     -394.1,
+     -50.6
+    ],
+    "max": [
+     632.7,
+     489.9,
+     162.9
+    ]
+   },
+   "size_cm": [
+    1009.4,
+    884.0,
+    213.5
+   ],
+   "foot_radius_cm": 420.0,
+   "faults": {
+    "islands": 27,
+    "open_edges": 0,
+    "inside_out": 0,
+    "thin_triangles": 0,
+    "one_plane_cm2": 0.0
+   },
+   "lies": "along x, its head at +x",
+   "read_back": {
+    "triangles": 3980,
+    "same_box": true,
+    "slots": [
+     "W32_Wood"
+    ],
+    "colours": 1
+   }
+  },
+  "SM_W32_Road_Broken": {
+   "fbx": "SM_W32_Road_Broken.fbx",
+   "what": "the road's end, crumbling toward +x",
+   "triangles": 6352,
+   "slots": [
+    "W32_Road"
+   ],
+   "maps": {
+    "W32_Road": [
+     "T_W32_Road_D.png",
+     "T_W32_Road_N.png",
+     "T_W32_Road_ORM.png"
+    ]
+   },
+   "box_cm": {
+    "min": [
+     -600.0,
+     -400.0,
+     -13.1
+    ],
+    "max": [
+     600.0,
+     400.0,
+     25.0
+    ]
+   },
+   "size_cm": [
+    1200.0,
+    800.0,
+    38.1
+   ],
+   "foot_radius_cm": 721.1,
+   "faults": {
+    "islands": 41,
+    "open_edges": 0,
+    "inside_out": 0,
+    "thin_triangles": 0,
+    "one_plane_cm2": 0.0
+   },
+   "runs": "x",
+   "width_cm": 800,
+   "length_cm": 1200,
+   "top_cm": 12,
+   "crumbles": "toward +x; its -x end meets the next road",
+   "read_back": {
+    "triangles": 6352,
+    "same_box": true,
+    "slots": [
+     "W32_Road"
+    ],
+    "colours": 1
+   }
+  },
+  "SM_W32_Road_Straight": {
+   "fbx": "SM_W32_Road_Straight.fbx",
+   "what": "12 m of broken road along x, 8 m across, faded lines, four holes to the dirt",
+   "triangles": 5502,
+   "slots": [
+    "W32_Road"
+   ],
+   "maps": {
+    "W32_Road": [
+     "T_W32_Road_D.png",
+     "T_W32_Road_N.png",
+     "T_W32_Road_ORM.png"
+    ]
+   },
+   "box_cm": {
+    "min": [
+     -600.0,
+     -400.0,
+     -10.0
+    ],
+    "max": [
+     600.0,
+     400.0,
+     21.1
+    ]
+   },
+   "size_cm": [
+    1200.0,
+    800.0,
+    31.1
+   ],
+   "foot_radius_cm": 721.1,
+   "faults": {
+    "islands": 8,
+    "open_edges": 0,
+    "inside_out": 0,
+    "thin_triangles": 0,
+    "one_plane_cm2": 0.0
+   },
+   "runs": "x",
+   "width_cm": 800,
+   "length_cm": 1200,
+   "top_cm": 12,
+   "read_back": {
+    "triangles": 5502,
+    "same_box": true,
+    "slots": [
+     "W32_Road"
+    ],
+    "colours": 1
+   }
+  },
+  "SM_W32_Sign_A": {
+   "fbx": "SM_W32_Sign_A.fbx",
+   "what": "a rusted way sign: three invented places and their miles",
+   "triangles": 1126,
+   "slots": [
+    "W32_Signs",
+    "W32_Wood"
+   ],
+   "maps": {
+    "W32_Signs": [
+     "T_W32_Signs_D.png",
+     "T_W32_Signs_N.png",
+     "T_W32_Signs_ORM.png"
+    ],
+    "W32_Wood": [
+     "T_W32_Wood_D.png",
+     "T_W32_Wood_N.png",
+     "T_W32_Wood_ORM.png"
+    ]
+   },
+   "box_cm": {
+    "min": [
+     -8.0,
+     -120.0,
+     -25.1
+    ],
+    "max": [
+     16.8,
+     120.0,
+     265.0
+    ]
+   },
+   "size_cm": [
+    24.8,
+    240.0,
+    290.1
+   ],
+   "foot_radius_cm": 79.5,
+   "faults": {
+    "islands": 5,
+    "open_edges": 0,
+    "inside_out": 0,
+    "thin_triangles": 0,
+    "one_plane_cm2": 0.0
+   },
+   "read_back": {
+    "triangles": 1126,
+    "same_box": true,
+    "slots": [
+     "W32_Signs",
+     "W32_Wood"
+    ],
+    "colours": 1
+   }
+  },
+  "SM_W32_Sign_B": {
+   "fbx": "SM_W32_Sign_B.fbx",
+   "what": "a rusted bend sign, one post",
+   "triangles": 292,
+   "slots": [
+    "W32_Signs",
+    "W32_Wood"
+   ],
+   "maps": {
+    "W32_Signs": [
+     "T_W32_Signs_D.png",
+     "T_W32_Signs_N.png",
+     "T_W32_Signs_ORM.png"
+    ],
+    "W32_Wood": [
+     "T_W32_Wood_D.png",
+     "T_W32_Wood_N.png",
+     "T_W32_Wood_ORM.png"
+    ]
+   },
+   "box_cm": {
+    "min": [
+     -24.9,
+     -39.8,
+     -25.2
+    ],
+    "max": [
+     6.8,
+     48.1,
+     241.6
+    ]
+   },
+   "size_cm": [
+    31.7,
+    87.9,
+    266.7
+   ],
+   "foot_radius_cm": 7.3,
+   "faults": {
+    "islands": 3,
+    "open_edges": 0,
+    "inside_out": 0,
+    "thin_triangles": 0,
+    "one_plane_cm2": 3.3
+   },
+   "read_back": {
+    "triangles": 292,
+    "same_box": true,
+    "slots": [
+     "W32_Signs",
+     "W32_Wood"
+    ],
+    "colours": 1
+   }
+  },
+  "SM_W32_Sign_C": {
+   "fbx": "SM_W32_Sign_C.fbx",
+   "what": "a bent stop sign, one post",
+   "triangles": 252,
+   "slots": [
+    "W32_Signs",
+    "W32_Wood"
+   ],
+   "maps": {
+    "W32_Signs": [
+     "T_W32_Signs_D.png",
+     "T_W32_Signs_N.png",
+     "T_W32_Signs_ORM.png"
+    ],
+    "W32_Wood": [
+     "T_W32_Wood_D.png",
+     "T_W32_Wood_N.png",
+     "T_W32_Wood_ORM.png"
+    ]
+   },
+   "box_cm": {
+    "min": [
+     -10.2,
+     -48.9,
+     -25.1
+    ],
+    "max": [
+     0.8,
+     38.7,
+     243.9
+    ]
+   },
+   "size_cm": [
+    11.0,
+    87.6,
+    269.0
+   ],
+   "foot_radius_cm": 8.1,
+   "faults": {
+    "islands": 3,
+    "open_edges": 0,
+    "inside_out": 0,
+    "thin_triangles": 0,
+    "one_plane_cm2": 41.3
+   },
+   "read_back": {
+    "triangles": 252,
+    "same_box": true,
+    "slots": [
+     "W32_Signs",
+     "W32_Wood"
+    ],
+    "colours": 1
+   }
+  },
+  "SM_W32_Sign_D": {
+   "fbx": "SM_W32_Sign_D.fbx",
+   "what": "a petrol station's price board, 5 m",
+   "triangles": 4422,
+   "slots": [
+    "W32_Signs",
+    "W32_Wood"
+   ],
+   "maps": {
+    "W32_Signs": [
+     "T_W32_Signs_D.png",
+     "T_W32_Signs_N.png",
+     "T_W32_Signs_ORM.png"
+    ],
+    "W32_Wood": [
+     "T_W32_Wood_D.png",
+     "T_W32_Wood_N.png",
+     "T_W32_Wood_ORM.png"
+    ]
+   },
+   "box_cm": {
+    "min": [
+     -35.0,
+     -101.0,
+     -25.0
+    ],
+    "max": [
+     35.0,
+     101.0,
+     509.0
+    ]
+   },
+   "size_cm": [
+    70.0,
+    202.0,
+    534.0
+   ],
+   "foot_radius_cm": 90.8,
+   "faults": {
+    "islands": 12,
+    "open_edges": 0,
+    "inside_out": 0,
+    "thin_triangles": 0,
+    "one_plane_cm2": 16.6
+   },
+   "read_back": {
+    "triangles": 4422,
+    "same_box": true,
+    "slots": [
+     "W32_Signs",
+     "W32_Wood"
+    ],
+    "colours": 1
+   }
+  },
+  "SM_W32_Tumbleweed": {
+   "fbx": "SM_W32_Tumbleweed.fbx",
+   "what": "a tumbleweed, 70 cm, twigs",
+   "triangles": 3114,
+   "slots": [
+    "W32_Wood"
+   ],
+   "maps": {
+    "W32_Wood": [
+     "T_W32_Wood_D.png",
+     "T_W32_Wood_N.png",
+     "T_W32_Wood_ORM.png"
+    ]
+   },
+   "box_cm": {
+    "min": [
+     -39.5,
+     -40.1,
+     0.0
+    ],
+    "max": [
+     38.1,
+     39.4,
+     70.4
+    ]
+   },
+   "size_cm": [
+    77.6,
+    79.4,
+    70.4
+   ],
+   "foot_radius_cm": 39.8,
+   "faults": {
+    "islands": 138,
+    "open_edges": 0,
+    "inside_out": 0,
+    "thin_triangles": 0,
+    "one_plane_cm2": 0.0
+   },
+   "middle_cm": [
+    0,
+    0,
+    34.1
+   ],
+   "rolls_r_cm": 35,
+   "read_back": {
+    "triangles": 3114,
+    "same_box": true,
+    "slots": [
+     "W32_Wood"
+    ],
+    "colours": 1
+   }
+  },
+  "SM_W32_TyreStack": {
+   "fbx": "SM_W32_TyreStack.fbx",
+   "what": "five tyres on each other, one leaning, one flat",
+   "triangles": 3484,
+   "slots": [
+    "W32_Cars"
+   ],
+   "maps": {
+    "W32_Cars": [
+     "T_W32_Cars_D.png",
+     "T_W32_Cars_N.png",
+     "T_W32_Cars_ORM.png"
+    ]
+   },
+   "box_cm": {
+    "min": [
+     -46.4,
+     -39.2,
+     -0.9
+    ],
+    "max": [
+     63.0,
+     106.4,
+     99.4
+    ]
+   },
+   "size_cm": [
+    109.5,
+    145.6,
+    100.3
+   ],
+   "foot_radius_cm": 108.0,
+   "faults": {
+    "islands": 7,
+    "open_edges": 0,
+    "inside_out": 0,
+    "thin_triangles": 0,
+    "one_plane_cm2": 0.0
+   },
+   "read_back": {
+    "triangles": 3484,
     "same_box": true,
     "slots": [
      "W32_Cars"
