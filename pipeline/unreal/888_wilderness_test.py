@@ -23549,3 +23549,86 @@ def step_wastefoes32():
 
 
 STEPS["wastefoes32"] = step_wastefoes32
+
+
+G32 = ("shots", "pellets", "left", "reloads", "reloading_s", "state", "cover_s", "muzzle", "barrel", "from", "way", "cover")
+
+
+def g32_line(m):
+    o = dict(zip(G32, str(m.get_gun_line32()).split("|")))
+    for k, v in o.items(): o[k] = [float(x) for x in v.split()] if " " in v else float(v)
+    return o
+
+
+def step_survivors32():
+    """the list of 2026-12-25, PR 11 (985 survivors; RD/RDList32f.cpp): the wasteland's survivors in arms, the Warrior there at noon:
+    - each kind (its first body) stood 9 m before her: its size, its feet on the ground, the arm in its right hand (the grip's middle from the palm), a picture;
+    - each gunner at the distance it keeps, 25 s: it shoots; every shot leaves within 12 cm of the barrel's end as it stood that moment; the barrel within 25 degrees of
+      the shot's way; its pellets a shot; it hurts her; it empties its magazine and reloads; it never moves more than 3 m between two frames (no blink);
+    - a wall 5 m from a rifleman with an empty magazine: it goes behind it, hidden from her there, reloads, comes out and shoots again;
+    - she comes to 3 m of it: it backs away;
+    - the axe, the club and the machete strike her; survivors and hounds fight each other; the bands are on the map, none with rd.Herds32 0"""
+    res = {}; g = G["gen"]; hour0 = g.get_town_hour(); start = G["pawn"].get_actor_location(); extra = []; GUN = ["Raider_Rifle32", "Raider_Sniper32", "Raider_Shotgun32", "Raider_Pistol32"]; MEL = ["Raider_Axe32", "Raider_Club32", "Raider_Machete32"]
+    her = lambda: G["pawn"].get_actor_location()
+    def face(q): p = her(); G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-4, yaw=math.degrees(math.atan2(q.y - p.y, q.x - p.x))))
+    def rid():
+        g.clear_test_herds32()
+        for m in extra:
+            try: m.destroy_actor()
+            except Exception: pass
+        extra.clear()
+    def put(k, x, y, tier): m = g.spawn_wild_foe29(k, x, y, tier); assert m, (k, "not spawned"); extra.append(m); return m
+    def wall(at, yaw, size):
+        tr = unreal.Transform(location=at, rotation=unreal.Rotator(roll=0, pitch=0, yaw=yaw), scale=size); a = unreal.GameplayStatics.begin_deferred_actor_spawn_from_class(G["w"], unreal.StaticMeshActor, tr); c_ = a.static_mesh_component; c_.set_mobility(unreal.ComponentMobility.MOVABLE)
+        c_.set_static_mesh(unreal.load_asset("/Engine/BasicShapes/Cube")); unreal.GameplayStatics.finish_spawning_actor(a, tr); c_.set_collision_profile_name("BlockAll"); extra.append(a); return a
+    try:
+        yield from wait_ready(90)
+        if str(g.get_editor_property("current_hero")) != "Warrior": g.switch_hero("Warrior"); yield from rwait(1.0); refresh(); g = G["gen"]
+        c = cb(); quiet(True); g.set_town_hour(12.0); g.set_weather(1, True); hx, hy, tier = yield from foes32(res, [k + "_1" for k in MEL], "wasteland", "raider", {k + "_1": (150, 215) for k in MEL})
+        D = {str(d.get_editor_property("name")): d for d in g.get_editor_property("monsters")}; res["bodies"] = sum(1 for k in D if k.startswith("Raider_")); shots = {}
+        for k in GUN:
+            kk = k + "_1"; d = D[kk]; gu = d.get_editor_property("gun32"); far = gu.get_editor_property("keep") / 100.0; quiet(True); ground_put(hx, hy); m = put(kk, hx + 8, hy, tier); yield from rwait(0.8); face(m.get_actor_location()); me = m.mesh
+            w = [x for x in m.get_components_by_class(unreal.StaticMeshComponent) if x.static_mesh == d.get_editor_property("weapon_mesh")]; fg = [me.get_socket_location(b) for b in ("middle_01_r", "middle_02_r", "middle_03_r", "ring_01_r", "ring_02_r", "ring_03_r", "index_01_r", "index_02_r", "index_03_r")]
+            pm = V(sum(v.x for v in fg) / 9, sum(v.y for v in fg) / 9, sum(v.z for v in fg) / 9); e = {"arm": bool(w), "grip_off_cm": round((w[0].get_world_location() - pm).length(), 1) if w else None, "feet_cm": round(min(me.get_socket_location(b).z for b in ("ball_l", "ball_r")) - g.wild_ground_z(m.get_actor_location()), 1)}
+            ground_put(hx + 5.2, hy - 1.5); face(m.get_actor_location()); yield from rwait(0.4); e["picture"] = bool((yield from shot_wait13("raider_" + k[7:-2].lower(), sec=8.0))); rid(); ground_put(hx - far * 0.4, hy); m = put(kk, hx + far * 0.6, hy, tier); quiet(False); t0 = now(); n = 0; off = []; ang = []; loss = 0.0; hop = 0.0; pr = m.get_actor_location(); last = c.get_health(); br = {}; l0 = g32_line(m); mz = [l0["muzzle"]]
+            while now() - t0 < 25.0:
+                h_ = c.get_health(); loss += max(0.0, last - h_); c.set_health(c.get_max_health()); last = c.get_health(); l = g32_line(m); q = m.get_actor_location(); hop = max(hop, (q - pr).length()); pr = q; b_ = b32_line(m)["branch"]; br[b_] = br.get(b_, 0) + 1; face(q); mz = (mz + [l["muzzle"]])[-4:]
+                if l["shots"] > n: n = l["shots"]; off.append(min(math.dist(l["from"], z_) for z_ in mz)); ang.append(math.degrees(math.acos(max(-1.0, min(1.0, sum(a * b for a, b in zip(l["barrel"], l["way"])))))))
+                yield
+            l = g32_line(m); e.update(shots=l["shots"], pellets=l["pellets"], reloads=l["reloads"], magazine=gu.get_editor_property("magazine"), pellets_each=gu.get_editor_property("pellets"), from_barrel_cm=round(max(off), 1) if off else None, barrel_deg=round(sorted(ang)[len(ang) // 2], 1) if ang else None, loss=round(loss, 1), farthest_step_cm=round(hop), branches=br); shots[k] = e; rid(); quiet(True); yield from rwait(0.3)
+        res["guns"] = shots
+        # ---- cover
+        ground_put(hx, hy); m = put("Raider_Rifle32_1", hx + 15, hy, tier); yield from rwait(0.6); q = m.get_actor_location(); wall(V(q.x + 350, q.y + 350, q.z + 40), 0.0, V(0.6, 3.0, 2.6)); face(q); quiet(False); t0 = now(); cv = {"to": None, "behind": None, "hidden": 0, "seen": 0, "again": None}; n0 = None; pic = False
+        while now() - t0 < 45.0 and cv["again"] is None:
+            c.set_health(c.get_max_health()); l = g32_line(m); q = m.get_actor_location(); b_ = b32_line(m)["branch"]; face(q)
+            if b_ == "to_cover32" and cv["to"] is None: cv["to"] = round(now() - t0, 1)
+            if b_ == "cover32":
+                if cv["behind"] is None: cv["behind"] = round(now() - t0, 1); n0 = l["shots"]
+                r_ = unreal.SystemLibrary.line_trace_single_for_objects(G["w"], her() + V(0, 0, 40), q + V(0, 0, 30), [unreal.ObjectTypeQuery.OBJECT_TYPE_QUERY1, unreal.ObjectTypeQuery.OBJECT_TYPE_QUERY2], False, [G["pawn"], m], unreal.DrawDebugTrace.NONE, True); cv["hidden" if r_ else "seen"] += 1
+                if not pic: pic = True; yield from shot_wait13("raider_cover", sec=8.0)
+            if n0 is not None and l["shots"] > n0: cv["again"] = round(now() - t0, 1)
+            yield
+        cv["reloads"] = g32_line(m)["reloads"]; res["cover"] = cv; rid(); quiet(True); yield from rwait(0.3); ground_put(hx, hy); m = put("Raider_Rifle32_1", hx + 4.5, hy, tier); quiet(False); d0 = b32_dist(her(), m.get_actor_location()); t0 = now(); d1 = d0
+        while now() - t0 < 6.0: c.set_health(c.get_max_health()); d1 = max(d1, b32_dist(her(), m.get_actor_location())); face(m.get_actor_location()); yield
+        res["backs_away_cm"] = [round(d0), round(d1)]; rid(); quiet(True); yield from rwait(0.3); ground_put(hx - 30, hy); A = [put("Raider_Rifle32_1", hx + 8, hy + 2 * i, tier) for i in range(2)]; B = [put("Waste_Dog32", hx + 22, hy + 2 * i, tier) for i in range(2)]; f0 = [m.get_health() for m in A + B]; t0 = now()
+        while now() - t0 < 15.0: yield
+        f1 = [m.get_health() if unreal.SystemLibrary.is_valid(m) else 0.0 for m in A + B]; res["sides"] = {"survivors_lost": round(sum(f0[:2]) - sum(f1[:2]), 1), "hounds_lost": round(sum(f0[2:]) - sum(f1[2:]), 1)}; rid(); n = {}
+        for sw in (1, 0): q27_cvar("rd.Herds32", sw); n[str(sw)] = sorted({str(l).split("|")[1] for l in g.get_herds32(hx, hy, 8000.0) if "Raider_" in str(l).split("|")[1]})
+        res["bands_8km"] = n
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-900:]
+    finally:
+        for f_ in (rid, lambda: q27_cvar("rd.Herds32", 1), lambda: q27_cvar("rd.Weather", "auto"), lambda: g.set_town_hour(hour0), lambda: cb().set_health(cb().get_max_health()), lambda: g.wild_put_her(start.x / 100, start.y / 100)):
+            try: f_()
+            except Exception: pass
+        quiet(False)
+    K = list(res.get("kinds", {}).values()); W = list(res.get("guns", {}).values()); cv = res.get("cover", {}); sd = res.get("sides", {}); ba = res.get("backs_away_cm", [0, 0]); n = res.get("bands_8km", {})
+    conds = {"no_error": "error" not in res, "all_bodies": res.get("bodies", 0) == 14, "melee_hurts": len(K) == 3 and all(e.get("hits", 0) >= 1 and e.get("dies") for e in K), "arm_in_hand": len(W) == 4 and all(e["arm"] and e["grip_off_cm"] < 6 for e in W), "feet_on_ground": len(W) == 4 and all(-6 < e["feet_cm"] < 14 for e in W),
+             "all_shoot": len(W) == 4 and all(e["shots"] >= 3 and e["loss"] > 0 for e in W), "from_the_barrel": len(W) == 4 and all(e["from_barrel_cm"] is not None and e["from_barrel_cm"] < 12 for e in W), "barrel_at_her": len(W) == 4 and all(e["barrel_deg"] is not None and e["barrel_deg"] < 25 for e in W), "pellets": bool(W) and all(e["pellets"] == e["shots"] * e["pellets_each"] for e in W),
+             "reloads": bool(W) and all(e["reloads"] >= 1 for e in W if e["shots"] >= e["magazine"]) and any(e["reloads"] for e in W), "no_blink": bool(W) and all(e["farthest_step_cm"] < 300 for e in W), "takes_cover": cv.get("behind") is not None and cv.get("hidden", 0) > 3 * cv.get("seen", 1), "shoots_again": cv.get("again") is not None, "backs_away": ba[1] > ba[0] + 150,
+             "sides_fight": sd.get("hounds_lost", 0) > 0, "bands": len(n.get("1", [])) == 2 and not n.get("0", [1])}
+    res["conds"] = conds; res["failed"] = [k for k, v in conds.items() if v is not True]; step_result("survivors32", not res["failed"], **res)
+
+
+STEPS["survivors32"] = step_survivors32

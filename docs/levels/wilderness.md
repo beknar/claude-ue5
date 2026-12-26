@@ -1770,3 +1770,12 @@ Its fifth PR (C++ `RD/RDList30c.cpp`), behind `rd.Houses30` (0: the houses as la
 - **Groups**: lone brutes, bloaters, packs of dogs, and hordes of zombies, more of them by night. Mutants and zombies fight each other.
 - **Measured** (`888 wastefoes32 -Light`, `test_f32g.json`): each of the nine stands on the ground at its size (the brute 3.13 m, the bloater 2.11 m, the crawler 1.11 m), hurts her, dies and lies down; a horde of ten walked its round; dogs and zombies set side by side fought with nobody at her (66 and 100 hit points lost). In 16 x 16 km: 19 hordes, 32 lone brutes, 30 groups of bloaters, 36 of crawlers, 40 packs of dogs; none with `rd.Herds32 0`.
 - **The two crouching dead look more like goblins than people**: they are the fewer in a horde.
+
+## Survivors in arms (the list of 2026-12-25, PR 11)
+
+`985 survivors` (`survivors32_ue.py`, `raiders_game.json`), the rusted arms by `blender_numpy/rustarms32.py` (`rustarms32.json`), C++ `RD/RDList32f.cpp`; `rd.Guns32`.
+
+- **Raiders** in bands, with rusted rifles, shotguns, pistols and home-made blades and clubs.
+- **A gun is a gun**: its shot leaves the barrel, each has its own spread, magazine and reload. A raider keeps its distance on foot; its magazine empty, or struck, it goes behind something that hides it from her, reloads there, steps out and shoots.
+- **Her own rusty weapons**: a machete, a saw-blade axe, a rebar club, a pipe wrench and a spiked bat, found in the wasteland. No firearm for her.
+- **Measured** (`888 survivors32 -Light`, `test_f32h.json`): fourteen bodies, their arms within 1 cm of the hand's hold; every shot began at the barrel's end, the barrel 2.5 to 8 degrees off her; magazines of 6, 4, 2 and 8 with their reloads; the shotgun six pellets a shot. One wounded behind a rock was hidden from her at 48 of 48 looks, reloaded and shot again 1.5 s after. A gunner backed from 4.5 to 12 m off. Raiders and dogs fought each other (54 and 66 hit points).
