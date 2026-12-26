@@ -235,6 +235,30 @@ bool ARDDungeonGenerator::LayVillage32(ARDWildChunk* C, const FRDWildPlace& P, c
 		for (float A = 12.f; A <= 168.f; A += 9.f) { const FVector2D Q = P.At + RDL32eDir(WagonYaw + K * 180.f + A) * 7.3f; Lane.Add(FVector(Q.X * 100.0, Q.Y * 100.0, Z(Q))); }
 		V.Lanes.Add(Lane);
 	}
+	// ---- and straight ways out between the houses, the longest first, 35 degrees apart, to seven lanes in all (a walker a lane: two to four
+	// had been a thin village; what stands in a way is the walkers' own question as they make it: ARDWalkers31::MakeLane)
+	if (St != 2)
+	{
+		auto Shut = [&](const FVector2D& Q)
+		{
+			if (OnHouse(Q, 1.8f) || FVector2D::Distance(Q, T.Mid) > T.R - 1.0) return true;
+			for (const FRDWPad& Pd : T.Pads) if (Pd.Kind == 2 && FVector2D::Distance(Q, Pd.C) < 12.0) return true;
+			return false;
+		};
+		TArray<FVector2D> Out;          // (its bearing, its length)
+		for (float A = 0.f; A < 360.f; A += 7.5f) { float L = 11.5f; while (L < 44.f && !Shut(P.At + RDL32eDir(A) * L)) L += 1.5f; if (L - 11.5f >= 18.f) Out.Add(FVector2D(A, L)); }
+		Out.StableSort([](const FVector2D& A, const FVector2D& B) { return A.Y > B.Y; });
+		TArray<float> Used;
+		for (const FRDWPad& Pd : T.Pads) if (Pd.Kind == 2) Used.Add(RDL32eYaw(Pd.C - P.At));
+		for (const FVector2D& O : Out)
+		{
+			if (V.Lanes.Num() >= 7) break;
+			if (Used.ContainsByPredicate([&O](float Y) { return FMath::Abs(FMath::FindDeltaAngleDegrees(Y, (float)O.X)) < 35.f; })) continue;
+			Used.Add((float)O.X); TArray<FVector> Lane;
+			for (float X = 11.5f; X <= O.Y; X += 1.5f) { const FVector2D Q = P.At + RDL32eDir((float)O.X) * X; Lane.Add(FVector(Q.X * 100.0, Q.Y * 100.0, Z(Q))); }
+			V.Lanes.Add(Lane);
+		}
+	}
 	LayTerraceWalls15(C, T);
 	LayPalisade22(C, P, T);
 	UE_LOG(LogRDList32e, Log, TEXT("RDVILLAGE32 %s (%s): %d houses, %d landmark pads, %d pieces, %d strips of path left out, %d lanes"), *P.Name, RDL32eKind[St], HouseK, Lm, V.Pieces.Num(), V.Refused, V.Lanes.Num());
