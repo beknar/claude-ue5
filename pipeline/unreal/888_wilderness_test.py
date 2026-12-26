@@ -23276,7 +23276,8 @@ def step_plants32():
         names = [f.get_editor_property("mesh").get_name() for f in fol]; res["row"] = names; conds["all_18_on_the_row"] = all("SM_P32_" + n in names for n in P32)
         conds["no_grass"] = not any("grass" in n.lower() for n in names)
         # (each slot's material as it is drawn: the entry's own copy where 977 blend gave it one)
-        own = [(o_[i] if i < len(o_) and o_[i] else m.material_interface).get_path_name() for f in fol if f.get_editor_property("mesh").get_name().startswith("SM_P32_") for o_ in [list(f.get_editor_property("materials"))] for i, m in enumerate(f.get_editor_property("mesh").get_editor_property("static_materials"))]; res["not_swaying"] = sorted(set(m for m in own if m not in mats))
+        # (the club moss is under the wind rule's 40 cm, the logs and stumps are dead: not asked)
+        own = [(o_[i] if i < len(o_) and o_[i] else m.material_interface).get_path_name() for f in fol if f.get_editor_property("mesh").get_name().startswith("SM_P32_") and not any(q_ in f.get_editor_property("mesh").get_name() for q_ in ("ClubMoss", "Log", "Stump")) for o_ in [list(f.get_editor_property("materials"))] for i, m in enumerate(f.get_editor_property("mesh").get_editor_property("static_materials"))]; res["not_swaying"] = sorted(set(m for m in own if m not in mats))
         res["materials"] = len(set(own)); conds["swaying"] = bool(own) and all(m in mats for m in own)
         heart = find_biome_point("dinosaur steppes"); assert heart, "no steppes"
         wet, dry = None, None; ring = sorted((i * i + j * j, i, j) for i in range(-90, 91) for j in range(-90, 91))
