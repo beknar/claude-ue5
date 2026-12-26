@@ -5500,7 +5500,9 @@ public:
 	/** the ruins laid (tests, the message as she comes): id, kind, its centre, how many pieces and containers */
 	struct FRuinLaid { int32 Id = 0; int32 Kind = -1; FVector2D At = FVector2D::ZeroVector; int32 Pieces = 0; int32 Boxes = 0; int32 Guards = 0; FString Name; float Yaw = 0.f; TArray<TWeakObjectPtr<UPrimitiveComponent>> Comps; TArray<float> Lifts; FVector2D Exit = FVector2D::ZeroVector; float OutR = 0.f;
 		/** the list of 2026-11-14: its effects (fx= parts) and the hours each shows at ("" always, day, night, dusk) */
-		TArray<TWeakObjectPtr<class UNiagaraComponent>> Fx; TArray<FString> FxHours; };
+		TArray<TWeakObjectPtr<class UNiagaraComponent>> Fx; TArray<FString> FxHours;
+		/** the list of 2026-12-25: its decals (decal= parts) */
+		TArray<TWeakObjectPtr<class UDecalComponent>> Decals32; };
 	/** a kind of a table (the ruins' kinds, the lairs' covers) for a place: by its biome and the kinds' weights, from a hash of its
 	 *  id and Salt; the water kinds only when bWet */
 	int32 PickWildKind(const TArray<FRDWildRuinKind>& T, const FRDWildPlace& P, uint32 Salt, bool bWet) const;
@@ -5574,7 +5576,7 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List32") float HerdChance32 = 0.5f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List32") float HerdReachM32 = 300.f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List32") float HerdDropM32 = 400.f;
-	struct FHerd32 { int32 Id = -1, Kind = -1, N = 0, Tier = 1; FVector2D C = FVector2D::ZeroVector; float R = 60.f, Phase = 0.f, Sign = 1.f; };
+	struct FHerd32 { int32 Id = -1, Kind = -1, N = 0, Tier = 1; FVector2D C = FVector2D::ZeroVector; float R = 60.f, Phase = 0.f, Sign = 1.f; bool bDrinks = false; FVector2D Drink = FVector2D::ZeroVector; };
 	struct FLaidHerd32 { FHerd32 H; TArray<TWeakObjectPtr<class ARDMonster>> Ms; TArray<bool> Down; TSet<int32> Gone; int32 Alive = 0; };
 	mutable TMap<FIntVector, FHerd32> HerdCache32;
 	TMap<int32, FLaidHerd32> Herds32;
@@ -5584,6 +5586,23 @@ public:
 	FVector2D HerdPoint32(const FHerd32& H, double T) const;
 	class ARDMonster* LayHerdOne32(const FHerd32& H, int32 N, const FVector2D& AtM);
 	void TickHerds32(float Dt, const FVector& Her);
+	// ---- PR 8 and 9 (RDList32g.cpp): the wasteland's tumbleweeds and heat haze (rd.Waste32), the scenery's decals
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List32") TObjectPtr<class UStaticMesh> TumbleweedMesh32;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List32") TObjectPtr<class UMaterialInterface> HeatHazeMaterial32;
+	UPROPERTY(Transient) TObjectPtr<class UPostProcessComponent> HazePost32;
+	UPROPERTY(Transient) TObjectPtr<class UMaterialInstanceDynamic> HazeMid32;
+	struct FWeed32 { TWeakObjectPtr<class UStaticMeshComponent> Comp; FVector At = FVector::ZeroVector; FQuat Spin = FQuat::Identity; float Scale = 1.f, Speed = 300.f, Phase = 0.f, Drift = 0.f, Up = 0.f, Lift = 0.f, Gone = 0.f; };
+	TArray<FWeed32> Weeds32;
+	/** 985 things: the steppes' and the wasteland's things and the rusty weapons (in no draw, store or stand), and the rusty weapons' plain
+	 *  names ("@rusty" in a wild list: one of them of the land's quality) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List32") TArray<FName> Things32;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List32") TArray<FName> RustyWeapons32;
+	FRandomStream WeedRand32 = FRandomStream(320925);
+	float Haze32 = 0.f, WasteLook32 = 0.f, NextWeed32 = 0.f;
+	bool bInWaste32 = false;
+	void TickWaste32(float Dt, const FVector& Her);
+	static class UDecalComponent* MakeSceneryDecal32(AActor* Of, USceneComponent* On, class UMaterialInterface* Mat, const FVector& At, float Yaw, float LengthCm, float WidthCm);
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List32") FString GetWaste32Line() const;
 	void DropHerds32();
 	bool OnHerdKilled32(class ARDMonster* M, bool bHers);
 	class ARDMonster* HerdShaker32(const FVector& Her, float& BestD) const;

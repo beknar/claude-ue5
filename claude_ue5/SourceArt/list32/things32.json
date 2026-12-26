@@ -1,0 +1,239 @@
+{
+ "_note": "The list of 2026-12-25, PRs 7, 9 and 11: the things of the dinosaur steppes and the wasteland, and the rusty weapons she can take up, on every map of the game (985 things, pipeline/unreal/things32_ue.py). A thing is a copy of its like with weight 0: never in a chest of a town, a dungeon or a cave (Things32, CaveItemAllowed16); 'joins' puts it beside an older thing in every recipe that asks for that. A weapon is a copy of its like for each quality the map has, with the rusty mesh held where the like's grip is (rustarms32.json's frame: the hand at the origin, +X to the head, +Z the edge), a little stronger and wearing out sooner; '@rusty' in a wild list is one of them of the land's tier.",
+ "maps": [
+  "brokenspire",
+  "mistward_castle",
+  "vel_morrath",
+  "war_engine",
+  "sewers",
+  "kethrys_spire",
+  "heaven_fortress",
+  "caves",
+  "martial_arts",
+  "heaven_tower"
+ ],
+ "items": [
+  {
+   "name": "Thick Hide",
+   "like": "Coarse Hide",
+   "kind": "COMPONENT",
+   "value": 14,
+   "icon": "l32_thick_hide",
+   "looks": "A slab of scaled hide as thick as a hand, from one of the giants of the steppes. It works as leather does.",
+   "joins": "Coarse Hide"
+  },
+  {
+   "name": "Dinosaur Meat",
+   "like": "Raw Meat",
+   "kind": "COMPONENT",
+   "value": 9,
+   "icon": "l32_dinosaur_meat",
+   "looks": "A dark red cut as long as an arm. One beast feeds a village. An oven roasts it as any meat.",
+   "joins": "Raw Meat"
+  },
+  {
+   "name": "Dinosaur Horn",
+   "like": "Coarse Hide",
+   "kind": "COMPONENT",
+   "value": 35,
+   "icon": "l32_dinosaur_horn",
+   "looks": "A brow horn, heavy and scarred from old fights. Carvers pay well for one."
+  },
+  {
+   "name": "Raptor Claw",
+   "like": "Coarse Hide",
+   "kind": "COMPONENT",
+   "value": 18,
+   "icon": "l32_raptor_claw",
+   "looks": "The sickle claw of a hunting beast, still sharp enough to cut cloth."
+  },
+  {
+   "name": "Tyrant Tooth",
+   "like": "Coarse Hide",
+   "kind": "COMPONENT",
+   "value": 130,
+   "icon": "l32_tyrant_tooth",
+   "looks": "A tooth as long as a dagger, its edges notched like a saw. Few people ever hold one, and fewer took it themselves."
+  },
+  {
+   "name": "Dinosaur Egg",
+   "like": "Eggs",
+   "kind": "FOOD",
+   "amount": 0.05,
+   "seconds": 12,
+   "value": 20,
+   "icon": "l32_dinosaur_egg",
+   "looks": "A speckled egg as big as a helmet, warm from the nest. Someone may be looking for it."
+  },
+  {
+   "name": "Fern Heart",
+   "like": "Herbs",
+   "kind": "HERBS",
+   "value": 5,
+   "icon": "l32_fern_heart",
+   "looks": "The curled young heart of a tree fern, full of cool sap. Smoked with meat at an oven, it keeps the heat off."
+  },
+  {
+   "name": "Fern-Smoked Steak",
+   "like": "Travel Cake",
+   "kind": "FOOD",
+   "amount": 0.06,
+   "seconds": 15,
+   "buff": [
+    "cool",
+    0.6,
+    300
+   ],
+   "value": 16,
+   "icon": "l32_fern_steak",
+   "looks": "A thick steak smoked over fern hearts: the heat comes on far more slowly for five minutes.",
+   "parts": [
+    [
+     "meat",
+     [
+      "Dinosaur Meat",
+      "Raw Meat"
+     ],
+     1
+    ],
+    [
+     "fern hearts",
+     [
+      "Fern Heart"
+     ],
+     2
+    ]
+   ]
+  },
+  {
+   "name": "Baked Giant Egg",
+   "like": "Travel Cake",
+   "kind": "FOOD",
+   "amount": 0.09,
+   "seconds": 20,
+   "value": 26,
+   "icon": "l32_baked_egg",
+   "looks": "A giant egg baked in its shell with herbs: a meal for a day.",
+   "parts": [
+    [
+     "egg",
+     [
+      "Dinosaur Egg"
+     ],
+     1
+    ],
+    [
+     "herbs",
+     [
+      "Herbs",
+      "Fern Heart"
+     ],
+     1
+    ]
+   ]
+  },
+  {
+   "name": "Scrap Metal",
+   "like": "Iron Ingot",
+   "kind": "COMPONENT",
+   "value": 5,
+   "icon": "l32_scrap_metal",
+   "looks": "Bent plates and bolts prised off a wreck. A smith can still use it.",
+   "joins": "Iron Ingot"
+  },
+  {
+   "name": "Old Battery",
+   "like": "Iron Ingot",
+   "kind": "COMPONENT",
+   "value": 28,
+   "icon": "l32_old_battery",
+   "looks": "A heavy sealed block from a car that will never run again. The scholars of Ashenreach pay for them."
+  },
+  {
+   "name": "Engine Part",
+   "like": "Iron Ingot",
+   "kind": "COMPONENT",
+   "value": 40,
+   "icon": "l32_engine_part",
+   "looks": "A piston and its rod, black with oil and hardly worn. Worth more than the rest of the car."
+  },
+  {
+   "name": "Spent Cartridges",
+   "like": "Iron Ingot",
+   "kind": "COMPONENT",
+   "value": 3,
+   "icon": "l32_spent_cartridges",
+   "looks": "A handful of empty brass casings, picked up from the sand."
+  },
+  {
+   "name": "Tin of Beans",
+   "like": "Bread",
+   "kind": "FOOD",
+   "value": 6,
+   "icon": "l32_tin_of_beans",
+   "looks": "A dented tin with no label left. Beans, by the sound of it."
+  },
+  {
+   "name": "Canteen of Water",
+   "like": "Travel Cake",
+   "kind": "FOOD",
+   "amount": 0.02,
+   "seconds": 10,
+   "buff": [
+    "cool",
+    0.5,
+    240
+   ],
+   "value": 10,
+   "icon": "l32_canteen",
+   "looks": "Clean water in an army canteen: the heat comes on far more slowly for four minutes."
+  }
+ ],
+ "weapons": [
+  {
+   "name": "Rusty Machete",
+   "like": "Orc Cleaver",
+   "mesh": "Machete",
+   "icon": "l32_rusty_machete",
+   "looks": "A long machete eaten by rust. It still cuts, though not for long.",
+   "damage": 1.1,
+   "durability": 0.6
+  },
+  {
+   "name": "Saw-Blade Axe",
+   "like": "Toothed Bone Sword",
+   "mesh": "SawAxe",
+   "icon": "l32_saw_axe",
+   "looks": "Half a circular saw blade bolted to a pipe. It tears more than it cuts.",
+   "damage": 1.1,
+   "durability": 0.6
+  },
+  {
+   "name": "Rebar Club",
+   "like": "Spiked Mace",
+   "mesh": "RebarClub",
+   "icon": "l32_rebar_club",
+   "looks": "A lump of concrete on a bundle of rusted steel rods, broken out of some wall.",
+   "damage": 1.1,
+   "durability": 0.6
+  },
+  {
+   "name": "Pipe Wrench",
+   "like": "Scrap Club",
+   "mesh": "PipeWrench",
+   "icon": "l32_pipe_wrench",
+   "looks": "A plumber's wrench as long as an arm. The wasteland found another use for it.",
+   "damage": 1.1,
+   "durability": 0.6
+  },
+  {
+   "name": "Spiked Bat",
+   "like": "Bone Club",
+   "mesh": "SpikedBat",
+   "icon": "l32_spiked_bat",
+   "looks": "A wooden bat driven through with rusty nails.",
+   "damage": 1.1,
+   "durability": 0.6
+  }
+ ]
+}

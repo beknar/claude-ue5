@@ -243,7 +243,7 @@ def upsert(g, prop, new, key):
 def herd(e):
     h = unreal.RDHerdKind32(); S = h.set_editor_property
     S("id", e["id"]); S("defs", [unreal.Name(x) for x in e["defs"]]); S("shares", [float(x) for x in e.get("shares", [1.0] * len(e["defs"]))]); S("biomes", list(e["biomes"])); S("min_n", int(e["n"][0])); S("max_n", int(e["n"][1]))
-    for k, d in (("weight", 1.0), ("night_weight", -1.0), ("young", 0.0), ("young_scale", 0.45), ("spread_m", 6.0), ("round_m", 90.0), ("strength", -1.0), ("drive_cms", 0.0), ("turn_m", 18.0)): S(k, float(e.get(k, d)))
+    for k, d in (("weight", 1.0), ("night_weight", -1.0), ("young", 0.0), ("young_scale", 0.45), ("spread_m", 6.0), ("round_m", 90.0), ("strength", -1.0), ("drive_cms", 0.0), ("turn_m", 18.0), ("drink_share", 0.0)): S(k, float(e.get(k, d)))
     for k in ("passive", "hunter", "shakes"): S(k, bool(e.get(k, False)))
     S("loot", list(e.get("loot", []))); return h
 

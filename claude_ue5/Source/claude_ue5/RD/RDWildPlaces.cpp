@@ -11,6 +11,8 @@
 #include "Components/StaticMeshComponent.h"
 #include "ProceduralMeshComponent.h"
 #include "Engine/StaticMesh.h"
+#include "GameFramework/Pawn.h"
+#include "Kismet/GameplayStatics.h"
 #include "NiagaraComponent.h"
 #include "NiagaraFunctionLibrary.h"
 #include "NiagaraSystem.h"
@@ -67,6 +69,13 @@ TArray<FName> ARDDungeonGenerator::RollWildThings(const TArray<FString>& Things,
 	for (const FString& T : Things)
 	{
 		TArray<FString> F; T.ParseIntoArray(F, TEXT("|"), false);
+		// (the list of 2026-12-25, PR 11: "@rusty": a rusty weapon of the quality of the land she is in)
+		if (F.Num() > 0 && F[0] == TEXT("@rusty") && RustyWeapons32.Num() > 0)
+		{
+			const APawn* Her = UGameplayStatics::GetPlayerPawn(this, 0);
+			const int32 Tier = Her && IsWildReady() ? Wild->TierAt(Her->GetActorLocation().X / 100.0, Her->GetActorLocation().Y / 100.0) : GetGameTier();
+			F[0] = SmithBandAt16(RustyWeapons32[R.RandRange(0, RustyWeapons32.Num() - 1)].ToString(), Tier).ToString();
+		}
 		if (F.Num() < 1 || FindItem(FName(*F[0])) < 0) continue;
 		const int32 Lo = F.Num() > 1 ? FCString::Atoi(*F[1]) : 1, Hi = F.Num() > 2 ? FCString::Atoi(*F[2]) : Lo;
 		if (R.FRand() > (F.Num() > 3 ? FCString::Atof(*F[3]) : 1.f)) continue;
@@ -364,12 +373,19 @@ void ARDDungeonGenerator::SpawnWildMonsters(ARDWildChunk* C, const FRDWildPlace&
 			else if (!bWildWolvesWarned) { bWildWolvesWarned = true; UE_LOG(LogRDWildPlace, Warning, TEXT("RDWILD %s: no ripper dog, wolf, hound or dog among the monsters: its pack is %s"), *P.Name, *Monsters[Kind].Name.ToString()); }
 		}
 	}
-	const FRDMonsterDef& Def = Monsters[Kind];
+	// (the list of 2026-12-25, PR 8 and 9: a scenery place with keepers of its own (a raiders' fort): any of them each)
+	TArray<int32> Own32;
+	if (P.Scenery >= 0 && WildSceneryKinds.IsValidIndex(P.Scenery) && !WildSceneryKinds[P.Scenery].Keepers.IsEmpty())
+	{
+		TArray<FString> Who32; WildSceneryKinds[P.Scenery].Keepers.ParseIntoArray(Who32, TEXT("+"), true);
+		for (int32 Ki = 0; Ki < Monsters.Num(); ++Ki) if (Monsters[Ki].Mesh && Who32.ContainsByPredicate([&](const FString& Wn) { return Monsters[Ki].Name.ToString().StartsWith(Wn); })) Own32.Add(Ki);
+	}
 	// (a hidden lair's: inside its cover's circle, wandering there, out by its opening (the list of 2026-11-12's fourth phase))
 	const FRuinLaid* Cover = bLair ? WildLairsLaid.FindByPredicate([&](const FRuinLaid& X) { return X.Id == P.Id; }) : nullptr;
 	const float HideCm = Cover && WildLairCovers.IsValidIndex(Cover->Kind) ? WildLairCovers[Cover->Kind].HideR * 100.f : 0.f;
 	for (int32 I = 0; I < N; ++I)
 	{
+		const FRDMonsterDef& Def = Monsters[Own32.Num() > 0 ? Own32[FRDWildWorld::Hash(P.Id, 3280 + I, Wild->Seed) % (uint32)Own32.Num()] : Kind];
 		// (the draws in their old order, A, D, Yaw: every place's monsters stand where they did)
 		const float A = R.FRandRange(0.f, 2.f * PI);
 		float D = R.FRandRange(300.f, 900.f);

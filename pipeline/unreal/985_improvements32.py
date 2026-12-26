@@ -10,6 +10,7 @@
            houses, gates and words on brokenspire; run it again after 916, then 951 windows
   plants   (PR 3) the steppes' Mesozoic plants, plants32_ue.py; then 944 nanite_wild, 927 collide fix
   wastefoes[=again]  (PR 10) the wasteland's mutants, zombies and wild dogs, creatures32_ue.py: their voices, bodies, table rows and groups; then as junkcars
+  survivors[=again]  (PR 11) the wasteland's survivors in arms, survivors32_ue.py; then as junkcars
   dinofoes[=again]   (PR 7) the steppes' dinosaurs, the same way
   junkcars[=again]   (PR 12) the wasteland's junk vehicles, junkcars32_ue.py on foes32_ue.py; then 979 types,resist, 910, 935, 945 level
 Then 869. Nothing is deleted: a row already there is replaced in place."""
@@ -126,7 +127,14 @@ def module(name):
     return x
 
 
-FUN = {"biomes": biomes, "caves": caves, "villages": villages, "plants": plants, "wastefoes": lambda again="": module("creatures32_ue").run(P, level, "waste_game.json", again), "dinofoes": lambda again="": module("creatures32_ue").run(P, level, "dinos_game.json", again), "junkcars": lambda again="": module("junkcars32_ue").run(P, level, again)}
+FUN = {"biomes": biomes, "caves": caves, "plants": plants, "villages": villages,
+       "things": lambda folder="": module("things32_ue").run(P, folder),
+       "wastefoes": lambda again="": module("creatures32_ue").run(P, level, "waste_game.json", again),
+       "dinofoes": lambda again="": module("creatures32_ue").run(P, level, "dinos_game.json", again),
+       "survivors": lambda again="": module("survivors32_ue").run(P, level, again),
+       "junkcars": lambda again="": module("junkcars32_ue").run(P, level, again),
+       "steppes": lambda again="": module("places32_ue").run(P, level, "steppes", again),
+       "waste": lambda again="": module("places32_ue").run(P, level, "waste", again)}
 assert PARTS and all(p.split("=")[0] in FUN for p in PARTS), ("985 <part>:", list(FUN))
 for p in PARTS: FUN[p.split("=")[0]](*p.split("=")[1:])
 print("985 " + " | ".join(REPORT))

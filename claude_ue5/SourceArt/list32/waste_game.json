@@ -10,10 +10,10 @@
     {"name": "Waste_ZombieWoman32", "title": "Hooded Dead", "mesh": "/Game/GhoulWoman/BaseMesh/SK_GhoulWoman", "pack_clips": {"idle": "/Game/GhoulWoman/Animations/AS_idle", "walk": "/Game/GhoulWoman/Animations/AS_walk", "run": "/Game/GhoulWoman/Animations/AS_run", "attack": "/Game/GhoulWoman/Animations/AS_attack", "hit": "/Game/GhoulWoman/Animations/AS_get_hit", "death": "/Game/GhoulWoman/Animations/AS_death"}, "clips": {"idle": "idle", "walk": "walk", "run": "run", "attacks": ["attack"], "hit": "hit", "death": "death"}, "hp": 0.75, "dmg": 0.75, "radius": 38, "half_height": 92, "reach": 95, "interval": 1.9, "sound": "ZombieWoman", "step": 70, "leash_m": 80, "side": "zombies", "foes": ["raiders", "mutants"], "blow": "Slash", "resists": [["Necrotic", 0.3, "Fixed", "already dead"], ["Radiant", -0.3, "Fixed", "undead"], ["Fire", -0.2, "Fixed", "dry flesh"]]}
   ],
   "herds": [
-    {"id": "Waste_Brutes", "defs": ["Waste_Brute32"], "biomes": ["wasteland"], "n": [1, 2], "weight": 0.7, "spread_m": 8, "round_m": 60, "loot": ["Coarse Hide|0.6", "Iron Ore|0.4"]},
-    {"id": "Waste_Bloaters", "defs": ["Waste_Bloater32", "Waste_Crawler32"], "shares": [1, 0.5], "biomes": ["wasteland"], "n": [2, 4], "weight": 0.8, "spread_m": 6, "round_m": 40, "loot": ["Toadstool|0.4", "Coarse Hide|0.3"]},
+    {"id": "Waste_Brutes", "defs": ["Waste_Brute32"], "biomes": ["wasteland"], "n": [1, 2], "weight": 0.7, "spread_m": 8, "round_m": 60, "loot": ["Coarse Hide|0.6", "Scrap Metal|0.4"]},
+    {"id": "Waste_Bloaters", "defs": ["Waste_Bloater32", "Waste_Crawler32"], "shares": [1, 0.5], "biomes": ["wasteland"], "n": [2, 4], "weight": 0.8, "spread_m": 6, "round_m": 40, "loot": ["Sulfur|0.4", "Coarse Hide|0.3"]},
     {"id": "Waste_Crawlers", "defs": ["Waste_Crawler32"], "biomes": ["wasteland"], "n": [2, 4], "weight": 0.8, "spread_m": 7, "round_m": 80, "loot": ["Coarse Hide|0.5"]},
     {"id": "Waste_Hounds", "defs": ["Waste_Dog32"], "biomes": ["wasteland"], "n": [4, 7], "weight": 1.1, "hunter": true, "spread_m": 4, "round_m": 120, "loot": ["Raw Meat|0.5", "Coarse Hide|0.4"]},
-    {"id": "Waste_Horde", "defs": ["Waste_Zombie32", "Waste_ZombieWoman32"], "shares": [1, 1], "biomes": ["wasteland"], "n": [6, 11], "weight": 0.8, "night_weight": 2.0, "spread_m": 7, "round_m": 60, "loot": ["Straw Rope|0.3"]}
+    {"id": "Waste_Horde", "defs": ["Waste_Zombie32", "Waste_ZombieWoman32"], "shares": [1, 1], "biomes": ["wasteland"], "n": [6, 11], "weight": 0.8, "night_weight": 2.0, "spread_m": 7, "round_m": 60, "loot": ["Scrap Metal|0.3", "Tin of Beans|0.1"]}
   ]
 }

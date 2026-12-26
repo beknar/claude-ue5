@@ -100,6 +100,16 @@ bool ARDDungeonGenerator::HerdOf32(FIntPoint Cell, FHerd32& Out) const
 				H.N = Kd.MinN + FMath::Min((int32)(U(5) * (Kd.MaxN - Kd.MinN + 1)), FMath::Max(Kd.MaxN - Kd.MinN, 0)); H.N = FMath::Clamp(H.N, 1, 30); H.Sign = U(6) < 0.5f ? -1.f : 1.f;
 			}
 			else H.Kind = -1;
+			// (its watering place: the nearest water's edge within 150 m of its round's middle, a function of the world alone)
+			if (H.Kind >= 0 && U(7) < HerdKinds32[H.Kind].DrinkShare)
+				for (float Dq = 25.f; Dq <= 150.f && !H.bDrinks; Dq += 25.f)
+					for (int32 K = 0; K < 16 && !H.bDrinks; ++K)
+					{
+						const FVector2D Dir(FMath::Cos(K * PI / 8.0), FMath::Sin(K * PI / 8.0)); FRDWSample Q; W.Sample(C.X + Dir.X * Dq, C.Y + Dir.Y * Dq, Q, false);
+						if (Q.WaterKind == 0) continue;
+						// (back from the water to the last dry ground, and 3 m on)
+						for (float Bk = Dq; Bk > 0.f; Bk -= 2.f) { FRDWSample Q2; W.Sample(C.X + Dir.X * Bk, C.Y + Dir.Y * Bk, Q2, false); if (Q2.WaterKind == 0) { H.Drink = C + Dir * FMath::Max(Bk - 3.0, 0.0); H.bDrinks = true; break; } }
+					}
 		}
 	}
 	HerdCache32.Add(Ck, H); Out = H; return H.Kind >= 0;
@@ -108,6 +118,16 @@ bool ARDDungeonGenerator::HerdOf32(FIntPoint Cell, FHerd32& Out) const
 FVector2D ARDDungeonGenerator::HerdPoint32(const FHerd32& H, double T) const
 {
 	if (const FRDHerdKind32& Kd = HerdKinds32[H.Kind]; Kd.DriveCms > 0.f) return H.C + RDL32cLoop(H.Sign * T * Kd.DriveCms * 0.01, H.R, Kd.TurnM, H.Phase);
+	// (a drinking group: five minutes of its round, then down to the water at a walk, and there)
+	if (H.bDrinks)
+	{
+		const double Cw = 480.0, Kw = FMath::FloorToDouble((T + H.Id % 480) / Cw), Fw = (T + H.Id % 480) - Kw * Cw;
+		if (Fw > 300.0)
+		{
+			FHerd32 Dry = H; Dry.bDrinks = false; const FVector2D A0 = HerdPoint32(Dry, Kw * Cw + 300.0 - H.Id % 480);
+			const double L = FVector2D::Distance(A0, H.Drink); return L < 1.0 ? H.Drink : FMath::Lerp(A0, H.Drink, FMath::Min((Fw - 300.0) * 0.9 / L, 1.0));
+		}
+	}
 	// (along its round at 70 cm/s for 35 s, then 45 s where it stands, by the clock: the same for whoever comes to it)
 	const double Cy = 80.0, K = FMath::FloorToDouble(T / Cy), F = FMath::Min(T - K * Cy, 35.0);
 	const double A = H.Phase + H.Sign * (K * 35.0 + F) * 0.7 / FMath::Max((double)H.R, 1.0);
@@ -231,6 +251,9 @@ bool ARDDungeonGenerator::OnHerdKilled32(ARDMonster* M, bool bHers)
 	for (int32 I = 0; I < Lt.Num(); ++I)
 	{
 		FString It, Ch; if (!Lt[I].Split(TEXT("|"), &It, &Ch)) { It = Lt[I]; Ch = TEXT("1"); }
+		// (PR 11: a rusty weapon of its killer's land's quality: what the raider held was past use, this one is not)
+		if (It == TEXT("@rusty") && RustyWeapons32.Num() > 0)
+			It = SmithBandAt16(RustyWeapons32[FMath::Clamp((int32)(FRDWildWorld::Rand01(L->H.Id, N * 16 + I, 3272u) * RustyWeapons32.Num()), 0, RustyWeapons32.Num() - 1)].ToString(), FMath::Max(M->Tier, 1)).ToString();
 		if (FindItem(FName(*It)) >= 0 && FRDWildWorld::Rand01(L->H.Id, N * 16 + I, 3271u) < FCString::Atof(*Ch)) Got.Add(FName(*It));
 	}
 	if (Got.Num() > 0) DropHarvest(M->GetActorLocation(), Got, FMath::Max(M->Tier, 1));
@@ -256,7 +279,7 @@ TArray<FString> ARDDungeonGenerator::GetHerds32(float Xm, float Ym, float HalfM)
 	{
 		const FLaidHerd32* L = Herds32.Find(H.Id); const FVector2D P = HerdPoint32(H, GetWorld()->GetTimeSeconds());
 		FString Ms; if (L) for (const TWeakObjectPtr<ARDMonster>& M : L->Ms) if (M.IsValid()) Ms += FString::Printf(TEXT("%s%s:%.0f:%.0f:%.0f:%d:%d"), Ms.IsEmpty() ? TEXT("") : TEXT(";"), *M->MonsterName.ToString(), M->GetActorLocation().X, M->GetActorLocation().Y, M->GetVelocity().Size2D(), M->IsDead() ? 1 : 0, M->IsAggro() ? 1 : 0);
-		Out.Add(FString::Printf(TEXT("%d|%s|%d|%d|%.1f|%.1f|%.0f|%.1f|%.1f|%s"), H.Id, *HerdKinds32[H.Kind].Id.ToString(), H.Tier, H.N, H.C.X, H.C.Y, H.R, P.X, P.Y, Ms.IsEmpty() ? TEXT("-") : *Ms));
+		Out.Add(FString::Printf(TEXT("%d|%s|%d|%d|%.1f|%.1f|%.0f|%.1f|%.1f|%s|%s"), H.Id, *HerdKinds32[H.Kind].Id.ToString(), H.Tier, H.N, H.C.X, H.C.Y, H.R, P.X, P.Y, Ms.IsEmpty() ? TEXT("-") : *Ms, H.bDrinks ? *FString::Printf(TEXT("%.1f:%.1f"), H.Drink.X, H.Drink.Y) : TEXT("-")));
 	};
 	for (int32 I = A.X; I <= B.X; ++I) for (int32 J = A.Y; J <= B.Y; ++J) { FHerd32 H; if (HerdOf32(FIntPoint(I, J), H)) Say(H); }
 	for (const auto& Kv : Herds32) if (Kv.Key >= 0x3000000) Say(Kv.Value.H);
