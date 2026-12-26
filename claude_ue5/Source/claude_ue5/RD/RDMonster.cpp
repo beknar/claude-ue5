@@ -323,6 +323,13 @@ bool ARDMonster::ApplyDamageEx(float Amount, AActor* From, const FVector* At, bo
 		if (Health <= 0.f) { if (Section && Section->Generator) Section->Generator->PlaySoundAt(SndDeath, GetActorLocation()); Die(); return true; }
 		return false;
 	}
+	// (the list of 2026-12-25, PR 12: a machine: sparks where it was struck)
+	if (bMachine32)
+	{
+		HitMachine32(At ? *At : FVector::ZeroVector);
+		if (Health <= 0.f) { Die(); return true; }
+		return false;
+	}
 	// the wound: where the weapon is nearest to it, on the attacker's side
 	ARDDungeonGenerator* G = Section ? Section->Generator.Get() : nullptr;
 	const FVector Center = GetActorLocation();
@@ -382,7 +389,7 @@ void ARDMonster::Die()
 	if (bNew32) { GetMesh()->SetComponentTickInterval(0.f); FarMode32 = 0; }          // (the list of 2026-12-25, PR 6: its fall at every frame)
 	ARDDungeonGenerator* G = Section ? Section->Generator.Get() : nullptr;
 	// (level 5: the dead stay; one of her allies falls and is gone, its death long counted)
-	bCorpse = G && G->bKeepCorpses && !bAlly;
+	bCorpse = G && G->bKeepCorpses && !bAlly && !bMachine32;
 	if (G && !bAlly) G->OnMonsterKilled(this);
 }
 

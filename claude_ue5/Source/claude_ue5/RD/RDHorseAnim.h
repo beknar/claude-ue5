@@ -29,6 +29,7 @@ struct FRDHorseAnimProxy : public FAnimInstanceProxy
 	virtual bool Evaluate(FPoseContext& Output) override;
 	FRDHorseClipPlay Cur, Prev;
 	float CurWeight = 1.f;
+	TArray<TPair<FName, FQuat>> Turns32;
 };
 
 UCLASS(Transient, NotBlueprintable)
@@ -49,6 +50,9 @@ public:
 	bool IsClipDone() const;
 	/** loops a second of the clip now at its rate (its rate scale in) */
 	float GetLoopsASecond() const;
+	/** the list of 2026-12-25, PR 12: bones turned besides the clip, about their own pivots in their parents' frames (a junk vehicle's steered wheels, its
+	 *  gun, its body's lean); none for a horse */
+	TArray<TPair<FName, FQuat>> Turns32;
 protected:
 	virtual FAnimInstanceProxy* CreateAnimInstanceProxy() override { return new FRDHorseAnimProxy(this); }
 	virtual void DestroyAnimInstanceProxy(FAnimInstanceProxy* InProxy) override { delete static_cast<FRDHorseAnimProxy*>(InProxy); }

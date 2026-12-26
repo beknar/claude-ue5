@@ -355,6 +355,9 @@ public:
 	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List32") int32 Flees32 = 0;
 	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List32") int32 FarMode32 = 0;
 	bool bNew32 = false;
+	/** PR 12: a machine (ARDJunkCar32): sparks for blood, no wound, no flinch, no corpse */
+	bool bMachine32 = false;
+	virtual void HitMachine32(const FVector& At) {}
 private:
 	UPROPERTY(Transient) TObjectPtr<UAnimationAsset> RunAnim32;
 	UPROPERTY(Transient) TArray<TObjectPtr<UAnimationAsset>> Rests32;
@@ -366,6 +369,7 @@ private:
 	mutable TWeakObjectPtr<ARDMonster> SideCache32;
 	mutable float SideNext32 = -100.f;
 	friend class ARDDungeonGenerator;
+	friend class ARDJunkCar32;
 	float C11Until[(int32)ERDCurseEffect::Count] = {};
 	float C11Amount[(int32)ERDCurseEffect::Count] = {};
 	FName RuinElement = NAME_None;

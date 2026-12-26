@@ -5532,6 +5532,8 @@ public:
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List18") class ARDMonster* AimTarget18(float Reach) const;
 	// ---- the list of 2026-12-25, PR 7 (RDList32c.cpp): the wilds' herds, hunters, hordes and bands (rd.Herds32)
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List32") TArray<FRDHerdKind32> HerdKinds32;
+	/** PR 12 (RDList32d.cpp): the junk vehicles' kinds (rd.JunkCars32) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List32") TArray<FRDCarKind32> CarKinds32;
 	/** the share of the 420 m cells of their biomes with one; laid within, taken away past (m) */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List32") float HerdChance32 = 0.5f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List32") float HerdReachM32 = 300.f;

@@ -26,9 +26,20 @@ namespace
 {
 	TAutoConsoleVariable<int32> CVarRDHerds32(TEXT("rd.Herds32"), 1, TEXT("The wilds' herds, hunters, hordes and bands (1), or none (0)"));
 	TAutoConsoleVariable<int32> CVarRDHerdBodies32(TEXT("rd.HerdBodies32"), 24, TEXT("The most of their bodies in the wilds at a time"));
+	TAutoConsoleVariable<int32> CVarRDJunkCars32(TEXT("rd.JunkCars32"), 1, TEXT("The junk vehicles crossing the wasteland (1), or none (0)"));
 	constexpr double RDL32cCell = 420.0;
 	constexpr int64 RDL32cKeys = 16LL << 40;
 	int64 RDL32cKey(int32 Id, int32 N) { return RDL32cKeys + (int64)(uint32)Id * 32 + (N & 31); }
+	// (PR 12: a driven group's loop: two straights 2 A long, a half circle of radius B at each end; S metres along it)
+	FVector2D RDL32cLoop(double S, double A, double B, double Turn)
+	{
+		const double Hc = PI * B, P = 4.0 * A + 2.0 * Hc; S = FMath::Fmod(S, P); if (S < 0.0) S += P; FVector2D Q;
+		if (S < 2.0 * A) Q = FVector2D(-A + S, -B);
+		else if ((S -= 2.0 * A) < Hc) Q = FVector2D(A + B * FMath::Sin(S / B), -B * FMath::Cos(S / B));
+		else if ((S -= Hc) < 2.0 * A) Q = FVector2D(A - S, B);
+		else { S -= 2.0 * A; Q = FVector2D(-A - B * FMath::Sin(S / B), B * FMath::Cos(S / B)); }
+		return Q.GetRotated(FMath::RadiansToDegrees(Turn));
+	}
 }
 
 bool ARDDungeonGenerator::HerdOf32(FIntPoint Cell, FHerd32& Out) const
@@ -44,7 +55,7 @@ bool ARDDungeonGenerator::HerdOf32(FIntPoint Cell, FHerd32& Out) const
 		FRDWSample S; W.Sample(C.X, C.Y, S, false);
 		const FString Bn = W.BiomeName(S.Biome); float Sum = 0.f; TArray<TPair<int32, float>, TInlineAllocator<16>> Ks;
 		for (int32 I = 0; I < HerdKinds32.Num(); ++I)
-			if (HerdKinds32[I].Biomes.Contains(Bn)) { const float Wg = bNight && HerdKinds32[I].NightWeight >= 0.f ? HerdKinds32[I].NightWeight : HerdKinds32[I].Weight; if (Wg > 0.f) { Ks.Add({ I, Wg }); Sum += Wg; } }
+			if (HerdKinds32[I].Biomes.Contains(Bn) && (HerdKinds32[I].DriveCms <= 0.f || CVarRDJunkCars32.GetValueOnGameThread() != 0)) { const float Wg = bNight && HerdKinds32[I].NightWeight >= 0.f ? HerdKinds32[I].NightWeight : HerdKinds32[I].Weight; if (Wg > 0.f) { Ks.Add({ I, Wg }); Sum += Wg; } }
 		double Dt = 1e12; if (Ks.Num() > 0) W.NearestTown(C.X, C.Y, Dt);
 		bool bOk = Ks.Num() > 0 && Sum > 0.f && U(2) < HerdChance32 && Dt > 1200.0 && S.WaterKind == 0 && S.Road < 0.1f && S.Field < 0.2f && S.Lava < 0.05f && S.FarmKind != 4;
 		if (bOk)
@@ -56,6 +67,18 @@ bool ARDDungeonGenerator::HerdOf32(FIntPoint Cell, FHerd32& Out) const
 			for (const float Share : { 1.f, 0.5f, 0.2f })
 			{
 				const float R = FMath::Max(Kd.RoundM * Share, 6.f); float Last = 0.f; bool bDry = true;
+				if (Kd.DriveCms > 0.f)
+				{
+					// (a driven one's loop, every 12 m of it: dry, no steeper than a vehicle climbs)
+					const double Pr = 4.0 * R + 2.0 * PI * Kd.TurnM; const int32 Nq = FMath::CeilToInt(Pr / 12.0); H.Phase = U(4) * 2.f * PI;
+					for (int32 K = 0; K <= Nq && bDry; ++K)
+					{
+						const FVector2D P = C + RDL32cLoop(K * Pr / Nq, R, Kd.TurnM, H.Phase); FRDWSample Q; W.Sample(P.X, P.Y, Q, false);
+						bDry = Q.WaterKind == 0 && Q.Lava < 0.05f && (K == 0 || FMath::Abs(Q.H - Last) < 12.f * 0.32f); Last = Q.H;
+					}
+					if (bDry) { H.R = R; bOk = true; break; }
+					continue;
+				}
 				for (int32 K = 0; K <= 12 && bDry; ++K)
 				{
 					FRDWSample Q; W.Sample(C.X + R * FMath::Cos(K * PI / 6.0), C.Y + R * FMath::Sin(K * PI / 6.0), Q, false);
@@ -66,7 +89,7 @@ bool ARDDungeonGenerator::HerdOf32(FIntPoint Cell, FHerd32& Out) const
 			// (off the places' own ground)
 			if (bOk)
 			{
-				TArray<FRDWildPlace> Ps; const double Rr = H.R + 60.0; const FIntPoint A(FMath::FloorToInt((C.X - Rr - W.Xs) / W.PlaceCellM), FMath::FloorToInt((C.Y - Rr - W.Yw) / W.PlaceCellM)),
+				TArray<FRDWildPlace> Ps; const double Rr = H.R + (Kd.DriveCms > 0.f ? Kd.TurnM : 0.0) + 60.0; const FIntPoint A(FMath::FloorToInt((C.X - Rr - W.Xs) / W.PlaceCellM), FMath::FloorToInt((C.Y - Rr - W.Yw) / W.PlaceCellM)),
 					B(FMath::FloorToInt((C.X + Rr - W.Xs) / W.PlaceCellM), FMath::FloorToInt((C.Y + Rr - W.Yw) / W.PlaceCellM));
 				for (int32 I = A.X; I <= B.X; ++I) for (int32 J = A.Y; J <= B.Y; ++J) W.PlacesIn(FIntPoint(I, J), Ps);
 				for (const FRDWildPlace& P : Ps) if (FVector2D::Distance(P.At, C) < Rr + (P.Kind == TEXT("village") ? 110.0 : 30.0)) bOk = false;
@@ -84,6 +107,7 @@ bool ARDDungeonGenerator::HerdOf32(FIntPoint Cell, FHerd32& Out) const
 
 FVector2D ARDDungeonGenerator::HerdPoint32(const FHerd32& H, double T) const
 {
+	if (const FRDHerdKind32& Kd = HerdKinds32[H.Kind]; Kd.DriveCms > 0.f) return H.C + RDL32cLoop(H.Sign * T * Kd.DriveCms * 0.01, H.R, Kd.TurnM, H.Phase);
 	// (along its round at 70 cm/s for 35 s, then 45 s where it stands, by the clock: the same for whoever comes to it)
 	const double Cy = 80.0, K = FMath::FloorToDouble(T / Cy), F = FMath::Min(T - K * Cy, 35.0);
 	const double A = H.Phase + H.Sign * (K * 35.0 + F) * 0.7 / FMath::Max((double)H.R, 1.0);
@@ -160,7 +184,9 @@ void ARDDungeonGenerator::TickHerds32(float Dt, const FVector& Her)
 		for (int32 K = 0; K < L->H.N; ++K)
 		{
 			// (its own place in it: a sunflower's, so none stands in another)
-			const double Rr = K == 0 ? 0.0 : Sp * FMath::Sqrt((double)K), Aa = K * 2.39996 + N.H.Phase; const FVector2D Q = P + FVector2D(FMath::Cos(Aa), FMath::Sin(Aa)) * Rr;
+			const double Rr = K == 0 ? 0.0 : Sp * FMath::Sqrt((double)K), Aa = K * 2.39996 + N.H.Phase; FVector2D Q = P + FVector2D(FMath::Cos(Aa), FMath::Sin(Aa)) * Rr;
+			// (PR 12: a driven one behind the one before it on their loop; its lead for its steering added below)
+			const double Lag = Kd.DriveCms > 0.f ? K * Sp * 100.0 / Kd.DriveCms : 0.0; if (Kd.DriveCms > 0.f) Q = HerdPoint32(L->H, Now - Lag);
 			ARDMonster* M = L->Ms[K].Get();
 			if (!M)
 			{
@@ -174,6 +200,7 @@ void ARDDungeonGenerator::TickHerds32(float Dt, const FVector& Her)
 			if (M->IsDead()) continue;
 			++Alive;
 			if (M->IsAggro()) continue;
+			if (Kd.DriveCms > 0.f) { const FVector2D Qa = HerdPoint32(L->H, Now - Lag + 1.3); M->HomeAt = FVector(Qa.X * 100.0, Qa.Y * 100.0, M->GetActorLocation().Z); continue; }
 			// (toward its place once it is far from it: it stands and grazes between)
 			const double D = FVector2D::Distance(FVector2D(M->GetActorLocation()) / 100.0, Q);
 			M->HomeAt = FVector(Q.X * 100.0, Q.Y * 100.0, WildGroundZ(FVector(Q.X * 100.0, Q.Y * 100.0, 0.0)) + 100.f);
