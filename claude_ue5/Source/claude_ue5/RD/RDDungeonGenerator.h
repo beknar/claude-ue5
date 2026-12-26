@@ -4126,7 +4126,7 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List15") int32 ContractsPerBoard15 = 2;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List15") float ContractWeakShare15 = 0.75f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List15") float ContractGold15 = 80.f;
-	struct FContractKind15 { FString Name, Weak, Offer; FName Kind; float Hp = 2.f; int32 TierUp = 2, Monster = -1; TArray<FString> Signs;
+	struct FContractKind15 { FString Name, Weak, Offer; FName Kind; float Hp = 2.f; int32 TierUp = 2, Monster = -1; TArray<FString> Signs, Biomes;
 		ERDDamageType WeakType29 = ERDDamageType::None; };          // (the list of 2026-12-17, PR 15 (RDList29n.cpp): its weakness's type)
 	struct FContract15 { int32 Id = -1, Town = -1, Line = -1, Tier = 1; FVector2D Lair = FVector2D::ZeroVector; FVector2D Sign[3]; };
 	mutable TArray<FContractKind15> ContractKinds15;

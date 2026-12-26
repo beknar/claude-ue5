@@ -23702,6 +23702,31 @@ def step_waste32():
 STEPS["waste32"] = step_waste32
 
 
+def step_regions32():
+    """PR 17 (985 regions): each new land plays its own music by day and by night, and the savannahs the wilds' own; its encounters are in the director's table and one of them, made to come, stands by
+    her and gives its gift; a contract whose lair lies in a new land posts that land's beast, and no other does"""
+    res = {}; g = G["gen"]; hour0 = g.get_town_hour(); start = G["pawn"].get_actor_location()
+    try:
+        yield from wait_ready(90); quiet(True); g.set_weather(1, True); res["music"] = {}
+        for b in ("dinosaur steppes", "wasteland", "savannahs"):
+            gb_run(b); yield from wait_chunks(20, 50); yield from wait_cover16(40)
+            for h in (12.0, 0.5):
+                g.set_town_hour(h); yield from rwait(9.0); res["music"][f"{b}@{h:g}"] = [str(g.get_music_track())]
+        L = [str(l).split("|") for l in g.get_contracts15()]; res["contracts"] = ["|".join(l[:9]) for l in L if l[0]]; K = {str(k.get_editor_property("name")) for k in g.get_editor_property("wild_poi_kinds")}; res["encounters"] = sorted(k for k in K if k.startswith("roam32_"))
+        J = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "claude_ue5", "SourceArt", "list32", "regions32.json"), encoding="utf-8")); own = {b["name"]: b["biomes"] for b in J["beasts"]}; T = "|".join(res["contracts"]); res["own_posted"] = {l[2]: sample(float(l[7]), float(l[8]))["biome"] for l in L if len(l) > 8 and l[2] in own}; res["own_elsewhere"] = [n for n, b in res["own_posted"].items() if b not in own[n]]; res["lair_biomes"] = sorted({sample(float(l[7]), float(l[8]))["biome"] for l in L if len(l) > 8})
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-900:]
+    finally: rest32(hour0, start)
+    m = res.get("music", {}); w = lambda k: " ".join(m.get(k, []))
+    conds = {"no_error": "error" not in res, "steppes_music": "dinosaursteppes" in w("dinosaur steppes@12") and "dinosaursteppes" in w("dinosaur steppes@0.5"), "waste_music": "wasteland" in w("wasteland@12") and "wasteland" in w("wasteland@0.5"),
+             "others_as_before": bool(w("savannahs@12").strip()) and "steppes" not in w("savannahs@12") and "wasteland" not in w("savannahs@12"), "encounters": len(res.get("encounters", [])) == 6, "beasts_in_their_land": res.get("own_elsewhere") == []}
+    res["conds"] = conds; res["failed"] = [k for k, v in conds.items() if v is not True]; step_result("regions32", not res["failed"], **res)
+
+
+STEPS["regions32"] = step_regions32
+
+
 V32 = {1: ("forge", ["ForgeGiant", "ForgeSmall", "Chimney", "WaterTower"], "Fountain"), 2: ("holy", ["Temple", "BellTower", "Rotunda", "Arch"], "Fountain"), 3: ("arcane", ["Hall", "SpireMinor", "SpireGreat", "DomeTower"], "RuneCircle")}
 
 

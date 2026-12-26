@@ -37,6 +37,8 @@ void ARDDungeonGenerator::ParseContracts15() const
 		K.WeakType29 = ContractWeakType29(K.Name, K.Weak);          // (the list of 2026-12-17, PR 15 (RDList29n.cpp): its weakness's type)
 		K.Monster = Monsters.IndexOfByPredicate([&](const FRDMonsterDef& D) { return D.Name == K.Kind; });
 		if (K.Monster < 0 || K.Signs.Num() != 3) { UE_LOG(LogRDList15l, Warning, TEXT("RDCONTRACT15 %s: no kind %s or not three signs"), *K.Name, *F[1]); continue; }
+		// (the list of 2026-12-25, PR 17: a land's own beast: posted where its lair lies in one of its biomes; kept after the others, so their draw is as it was)
+		if (F.Num() > 7) F[7].ParseIntoArray(K.Biomes, TEXT("~"), true);
 		ContractKinds15.Add(K);
 	}
 }
@@ -56,7 +58,9 @@ bool ARDDungeonGenerator::ContractOf15(int32 Id, FContract15& Out) const
 	if (!Wild || !IsWildReady()) return false;          // (not cached: asked again once the world is made (PR #105's review))
 	FContract15 C; C.Id = Id; C.Town = Id / 16;
 	ParseContracts15();
-	const int32 Slot = Id % 16, N = ContractKinds15.Num();
+	ContractKinds15.StableSort([](const FContractKind15& A, const FContractKind15& B) { return A.Biomes.Num() == 0 && B.Biomes.Num() > 0; });
+	int32 N = 0; for (const FContractKind15& K : ContractKinds15) N += K.Biomes.Num() == 0 ? 1 : 0;
+	const int32 Slot = Id % 16;
 	if (Wild->Towns.IsValidIndex(C.Town) && N > 0 && Slot < FMath::Min(ContractsPerBoard15, N))          // (never more slots than beasts: one would come twice)
 	{
 		const FRDWildTown& T = Wild->Towns[C.Town];
@@ -96,7 +100,11 @@ bool ARDDungeonGenerator::ContractOf15(int32 Id, FContract15& Out) const
 			}
 			if (!bAll) continue;
 			C.Lair = Lair; C.Line = Line;
-			C.Tier = FMath::Clamp(Wild->TierAt(Lair.X, Lair.Y) + ContractKinds15[Line].TierUp, 1, GameTierMax);
+			// (PR 17: the land's own, each slot another)
+			FRDWSample Sl; Wild->Sample(Lair.X, Lair.Y, Sl, false); TArray<int32> Own;
+			if (Wild->Biomes.IsValidIndex(Sl.Biome)) for (int32 K = N; K < ContractKinds15.Num(); ++K) if (ContractKinds15[K].Biomes.Contains(Wild->Biomes[Sl.Biome].Name)) Own.Add(K);
+			if (Own.Num() > Slot) C.Line = Own[(int32)((FRDWildWorld::Hash(C.Town, 1899, Wild->Seed) + Slot) % (uint32)Own.Num())];
+			C.Tier = FMath::Clamp(Wild->TierAt(Lair.X, Lair.Y) + ContractKinds15[C.Line].TierUp, 1, GameTierMax);
 		}
 	}
 	ContractCache15.Add(Id, C);

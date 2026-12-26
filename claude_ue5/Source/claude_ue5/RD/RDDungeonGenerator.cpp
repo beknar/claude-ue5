@@ -2414,6 +2414,12 @@ FName ARDDungeonGenerator::MusicSceneFor() const
 	const bool bNight = DayLight < 0.3f;
 	const bool bWilds = bWild && P && IsWildReady() && !IsInTownWalls(P->GetActorLocation());
 	FName K(bWilds ? (bNight ? TEXT("Music.WildNight") : TEXT("Music.Wild")) : (bNight ? TEXT("Music.TownNight") : TEXT("Music.Town")));
+	// (the list of 2026-12-25, PR 17: a land with music of its own: "Music.Wild.<its name without spaces>")
+	if (bWilds)
+	{
+		FRDWSample Sm; Wild->Sample(P->GetActorLocation().X / 100.0, P->GetActorLocation().Y / 100.0, Sm, false);
+		if (Wild->Biomes.IsValidIndex(Sm.Biome)) { const FName Kb(*(K.ToString() + TEXT(".") + Wild->Biomes[Sm.Biome].Name.Replace(TEXT(" "), TEXT("")))); if (Sounds.Contains(Kb)) return Kb; }
+	}
 	if (!Sounds.Contains(K)) K = FName(bWilds ? TEXT("Music.Wild") : TEXT("Music.Town"));
 	return Sounds.Contains(K) ? K : Explore;
 }

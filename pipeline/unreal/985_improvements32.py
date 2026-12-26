@@ -133,6 +133,7 @@ FUN = {"biomes": biomes, "caves": caves, "plants": plants, "villages": villages,
        "dinofoes": lambda again="": module("creatures32_ue").run(P, level, "dinos_game.json", again),
        "survivors": lambda again="": module("survivors32_ue").run(P, level, again),
        "junkcars": lambda again="": module("junkcars32_ue").run(P, level, again),
+       "regions": lambda nosound="": module("regions32_ue").run(P, level, nosound),
        "steppes": lambda again="": module("places32_ue").run(P, level, "steppes", again),
        "waste": lambda again="": module("places32_ue").run(P, level, "waste", again)}
 assert PARTS and all(p.split("=")[0] in FUN for p in PARTS), ("985 <part>:", list(FUN))
