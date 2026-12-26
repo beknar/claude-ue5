@@ -219,7 +219,7 @@ def monster(e, mesh, seqs, R):
     if e.get("body"): S("body_bones", [unreal.Name(b) for b, _ in e["body"]]); S("body_radii", [float(r) for _, r in e["body"]])
     if e.get("side"): S("side", e["side"]); S("foes", [unreal.Name(x) for x in e.get("foes", [])]); S("side_sight", float(e.get("side_sight_m", 35)) * 100.0); S("side_blow", float(e.get("side_blow", 1.0)))
     S("blow_type", dmg(e["blow"])); S("shot_type", dmg(e.get("shot", {}).get("type"))); rs = []
-    for t, share, rule in e.get("resists", []):
+    for t, share, rule, *_ in e.get("resists", []):
         r = unreal.RDResist29(); r.set_editor_property("type", dmg(t)); r.set_editor_property("share", float(share)); r.set_editor_property("rule", getattr(unreal.RDResistRule29, {"Fixed": "FIXED", "Tier": "TIER", "HighTier": "HIGH_TIER"}[rule])); rs.append(r)
     S("resists29", rs); q = e.get("shot"); S("shoots", bool(q))
     if q:
