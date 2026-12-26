@@ -124,6 +124,10 @@ def main():
         for pack, rel, path, start in cand:
             x = decode(path, ch)[int(SR * start):]
             if "cut" in s: x = x[int(SR * s["cut"][0]):int(SR * (s["cut"][0] + s["cut"][1]))]
+            # ("weave": seconds; a loop cut out of a longer recording: its end faded into the part before its start, so it closes)
+            if loop and s.get("weave"):
+                n = int(SR * s["weave"]); assert len(x) > 3 * n, (key, "too short to weave"); t = np.linspace(0.0, np.pi / 2, n)[:, None]
+                x = np.concatenate([x[-n:] * np.cos(t) + x[:n] * np.sin(t), x[n:-n]])
             if not loop and s.get("trim", True): x = trim(x)
             if "max_len" in s and len(x) > SR * s["max_len"]: x = fade(x[:int(SR * s["max_len"])], 0.0, min(0.12, s["max_len"] * 0.3))
             if len(x) < SR * 0.03: continue

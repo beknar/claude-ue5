@@ -9,6 +9,7 @@
   villages[=all|=<part>+<part>]  the forge, holy and arcane villages (PR 13, villages32.py): their kits' meshes (those missing, all, or those named), their pieces,
            houses, gates and words on brokenspire; run it again after 916, then 951 windows
   plants   (PR 3) the steppes' Mesozoic plants, plants32_ue.py; then 944 nanite_wild, 927 collide fix
+  junkcars[=again]   (PR 12) the wasteland's junk vehicles, junkcars32_ue.py on foes32_ue.py; then 979 types,resist, 910, 935, 945 level
 Then 869. Nothing is deleted: a row already there is replaced in place."""
 import gc, importlib.util, json, os, sys
 import unreal
@@ -116,7 +117,14 @@ def plants(only=""):
     sys.path.insert(0, HERE); import plants32_ue; importlib.reload(plants32_ue); plants32_ue.run(P, level, biomes, only)
 
 
-FUN = {"biomes": biomes, "caves": caves, "villages": villages, "plants": plants}
+def module(name):
+    import importlib
+    if HERE not in sys.path: sys.path.insert(0, HERE)
+    for m in ("foes32_ue", name): x = importlib.reload(importlib.import_module(m))
+    return x
+
+
+FUN = {"biomes": biomes, "caves": caves, "villages": villages, "plants": plants, "junkcars": lambda again="": module("junkcars32_ue").run(P, level, again)}
 assert PARTS and all(p.split("=")[0] in FUN for p in PARTS), ("985 <part>:", list(FUN))
 for p in PARTS: FUN[p.split("=")[0]](*p.split("=")[1:])
 print("985 " + " | ".join(REPORT))

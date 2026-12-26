@@ -11,6 +11,7 @@
 #include "RD/RDWild.h"
 #include "RD/RDGameInstance.h"
 #include "RD/RDCombat.h"
+#include "RD/RDJunkCar32.h"
 #include "RD/RDMonster.h"
 #include "RD/RDSection.h"
 #include "RD/RDTown.h"
@@ -102,7 +103,9 @@ ARDMonster* ARDDungeonGenerator::SpawnWildMonsterAt(const FRDMonsterDef& Def, co
 	}
 	const FVector L(Gr.X, Gr.Y, Gr.Z + Def.CapsuleHalfHeight + 10.f);
 	FActorSpawnParameters Sp; Sp.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AdjustIfPossibleButAlwaysSpawn;
-	ARDMonster* M = GetWorld()->SpawnActor<ARDMonster>(ARDMonster::StaticClass(), FTransform(FRotator(0, Yaw, 0), L), Sp);
+	// (the list of 2026-12-25, PR 12: a kind that drives)
+	const bool bCar = CarKinds32.ContainsByPredicate([&](const FRDCarKind32& K) { return K.Def == Def.Name; });
+	ARDMonster* M = GetWorld()->SpawnActor<ARDMonster>(bCar ? ARDJunkCar32::StaticClass() : ARDMonster::StaticClass(), FTransform(FRotator(0, Yaw, 0), L), Sp);
 	if (!M) return nullptr;
 	M->SpawnIndex = -1; M->bOpenGround = true; M->HomeAt = L; M->WildKey = -1;
 	M->Setup(Ws, Def, Seed);

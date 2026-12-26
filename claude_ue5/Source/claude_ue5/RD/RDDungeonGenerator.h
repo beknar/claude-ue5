@@ -5562,6 +5562,32 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List18") void ClearTestGiants18();
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List18") void ForgetGiant18(int32 Id);
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List18") class ARDMonster* AimTarget18(float Reach) const;
+	// ---- the list of 2026-12-25, PR 7 (RDList32c.cpp): the wilds' herds, hunters, hordes and bands (rd.Herds32)
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List32") TArray<FRDHerdKind32> HerdKinds32;
+	/** PR 12 (RDList32d.cpp): the junk vehicles' kinds (rd.JunkCars32) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List32") TArray<FRDCarKind32> CarKinds32;
+	/** the share of the 420 m cells of their biomes with one; laid within, taken away past (m) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List32") float HerdChance32 = 0.5f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List32") float HerdReachM32 = 300.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List32") float HerdDropM32 = 400.f;
+	struct FHerd32 { int32 Id = -1, Kind = -1, N = 0, Tier = 1; FVector2D C = FVector2D::ZeroVector; float R = 60.f, Phase = 0.f, Sign = 1.f; };
+	struct FLaidHerd32 { FHerd32 H; TArray<TWeakObjectPtr<class ARDMonster>> Ms; TArray<bool> Down; TSet<int32> Gone; int32 Alive = 0; };
+	mutable TMap<FIntVector, FHerd32> HerdCache32;
+	TMap<int32, FLaidHerd32> Herds32;
+	TSet<int64> HerdDown32;
+	float HerdLook32 = 0.f; int32 HerdTests32 = 0;
+	bool HerdOf32(FIntPoint Cell, FHerd32& Out) const;
+	FVector2D HerdPoint32(const FHerd32& H, double T) const;
+	class ARDMonster* LayHerdOne32(const FHerd32& H, int32 N, const FVector2D& AtM);
+	void TickHerds32(float Dt, const FVector& Her);
+	void DropHerds32();
+	bool OnHerdKilled32(class ARDMonster* M, bool bHers);
+	class ARDMonster* HerdShaker32(const FVector& Her, float& BestD) const;
+	/** tests: "id|kind|tier|members|x m|y m|round m|now x m|now y m|<def>:<x>:<y>:<speed>:<dead>:<fighting>;..." of the groups in a square; one laid
+	 *  at a point (its id; its members come as the game lays them); those taken away */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List32") TArray<FString> GetHerds32(float Xm, float Ym, float HalfM) const;
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List32") int32 LayTestHerd32(FName Kind, float Xm, float Ym, int32 N, int32 Tier);
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List32") void ClearTestHerds32();
 	/** giants killed by no doing of hers this session: not laid again until the game is loaded */
 	TSet<int32> GiantsDown18;
 	bool bGiantShakeOn18 = false;
