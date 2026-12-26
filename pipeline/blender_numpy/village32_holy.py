@@ -3,6 +3,7 @@ ribs, low gables, a temple with a gold dome. Front +X, metres; see village32_kit
 import math, random
 from mathutils import Matrix, Vector
 import village32_kit as v
+import village32_paving
 from village32_kit import H, House, area2, beam, borrow, finish, gable, glass, hip, k, on, opening, plate, put, shell, slab, wall
 from holy31 import column, finial, star
 from kit31 import arch, box, card, lathe, prism, ring, tube, uv_strip
@@ -389,9 +390,13 @@ def wagon():
 def uv_f(s): f = box((2.5, 0.03, 0.34), at=(0, s * 0.665, 1.02), mat="gold_frieze"); uv_strip(f, "gold_frieze", 1.02, 1.36, "x")
 
 
-PIECES = {"Door": doors, "TempleDoorL": temple_doors, "House1": house1, "House2": house2, "House3": house3, "House4": house4, "House5": house5, "Temple": temple, "BellTower": towers, "Rotunda": towers, "Fountain": fountain, "LampPost": lamp, "BannerPost": banner, "Wall": walls, "Arch": lane_arch, "Bench": bench, "YardClutter": clutter, "Well": well, "Wagon": wagon}
+def square(): village32_paving.square(KIND)
+def path(): village32_paving.path(KIND)
+
+
+PIECES = {"Door": doors, "TempleDoorL": temple_doors, "House1": house1, "House2": house2, "House3": house3, "House4": house4, "House5": house5, "Temple": temple, "BellTower": towers, "Rotunda": towers, "Fountain": fountain, "LampPost": lamp, "BannerPost": banner, "Wall": walls, "Arch": lane_arch, "Bench": bench, "YardClutter": clutter, "Well": well, "Wagon": wagon, "Square": square, "Path": path}
 ALWAYS = ["Door", "TempleDoorL"]; GROUND = "cobble_port"
-SCENE = [("House1", -17, -14, 0), ("House2", -17, -1, 0), ("House3", -17, 13, 0), ("House4", 0, -25, 90), ("House5", 12, -25, 90), ("House2", 25, -25, 90), ("House1", 2, 27, -90), ("House4", 15, 27, -90),
+SCENE = [("Square", 2, 0, 0), ("Path", 12.6, 2, 0), ("Path", 16.6, 2, 0), ("Path", 20.6, 2, 0), ("House1", -17, -14, 0), ("House2", -17, -1, 0), ("House3", -17, 13, 0), ("House4", 0, -25, 90), ("House5", 12, -25, 90), ("House2", 25, -25, 90), ("House1", 2, 27, -90), ("House4", 15, 27, -90),
          ("Temple", 36, 2, 180), ("BellTower", 34, 20, 180), ("Rotunda", 33, -14, 180), ("Fountain", 2, 0, 0), ("Well", 12, 11, 30), ("Wagon", 14, -10, 200), ("YardClutter", 21, -13, 160), ("Bench", -3.5, 5.5, -60), ("Bench", -3.5, -5.5, 60), ("BannerPost", 20, 7.5, 180), ("BannerPost", 20, -4, 180), ("Arch", 13, 18.5, 90)] + [("LampPost", x, y, a) for x, y, a in ((-7, 4, 90), (7, -11, 0), (8, 13, 0), (17, -7, 90))] + [("Wall", -30, -18 + 4 * i, 180) for i in range(3)] + [("Gate", -30, 1.0, 180)] + [("Wall", -30, 8.0 + 4 * i, 180) for i in range(3)]
 PEOPLE = [(-6, -3, 20), (7, 4, 200), (22, 1, 180), (-22, 1, 0), (9, -16, 90)]
 EYES = [((-10.5, 8.2, 2.0), (20, 3, 5.5), 24), ((-46, -44, 30), (10, 0, 3), 32), ((-9, 13, 2.0), (34, 2, 6.5), 26)]

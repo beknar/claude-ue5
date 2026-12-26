@@ -3,6 +3,7 @@ runes of cyan and violet light in a slot of their own, crystals, stones that han
 import math, random
 from mathutils import Matrix, Vector
 import village32_kit as v
+import village32_paving
 from village32_kit import House, M, beam, borrow, finish, gable, glass, hip, k, on, opening, plate, put, shell, slab, wall
 from mage31 import (BA, BC, BR, CP, CU, CY, FLAT, GA, GC, IR, PN, RN, SL, ST, VI, bars, cone, crockets, crystal, disc_ring, finial, gablet, glyph, lancet, moved, mould, ngon, nring, oct_storey, pennant, pinnacle, polar, ribs, rune_circle, runes_up, star_finial, strip, strip_ring)
 from kit31 import arch, box, card, lathe, prism, ring, tube
@@ -363,9 +364,13 @@ def wagon():
     tube([(2.9, -0.42, 0.65), (2.9, 0.42, 0.65)], 0.035, CP, 6); hs.cbox("wagon", (0, 0, 0.95), (2.7, 1.8, 1.9)); finish(KIND, "Wagon", hs, 6000)
 
 
-PIECES = {"Door": doors, "HallDoorL": hall_doors, "House1": house1, "House2": house2, "House3": house3, "House4": house4, "House5": house5, "SpireGreat": spires, "SpireMinor": spires, "DomeTower": dome_tower, "Hall": hall, "RuneCircle": circle, "LampPost": lamp_, "BannerPost": banner, "Wall": walls, "Arch": lane_arch, "Bench": bench, "YardClutter": clutter, "Well": well, "Wagon": wagon}
+def square(): village32_paving.square(KIND)
+def path(): village32_paving.path(KIND)
+
+
+PIECES = {"Door": doors, "HallDoorL": hall_doors, "House1": house1, "House2": house2, "House3": house3, "House4": house4, "House5": house5, "SpireGreat": spires, "SpireMinor": spires, "DomeTower": dome_tower, "Hall": hall, "RuneCircle": circle, "LampPost": lamp_, "BannerPost": banner, "Wall": walls, "Arch": lane_arch, "Bench": bench, "YardClutter": clutter, "Well": well, "Wagon": wagon, "Square": square, "Path": path}
 ALWAYS = ["Door", "HallDoorL"]; GROUND = "flag_arcane"
-SCENE = [("House1", -17, -14, 0), ("House2", -17, -1, 0), ("House3", -17, 13, 0), ("House4", 0, -25, 90), ("House5", 12, -25, 90), ("House2", 25, -25, 90), ("House5", 2, 27, -90), ("House3", 15, 27, -90),
+SCENE = [("Square", 2, 0, 0), ("Path", 12.55, -2.30, -12.3), ("Path", 16.46, -3.15, -12.3), ("Path", 20.37, -4.00, -12.3), ("House1", -17, -14, 0), ("House2", -17, -1, 0), ("House3", -17, 13, 0), ("House4", 0, -25, 90), ("House5", 12, -25, 90), ("House2", 25, -25, 90), ("House5", 2, 27, -90), ("House3", 15, 27, -90),
          ("Hall", 34, -7, 180), ("SpireGreat", 42, 14, 180), ("SpireMinor", 28, 34, 200), ("DomeTower", -30, 30, -45), ("RuneCircle", 2, 0, 0), ("Well", 12, 11, 30), ("Wagon", 14, -11, 200), ("YardClutter", 19, -15, 160), ("Bench", -4.5, 5.5, -60), ("Bench", -4.5, -5.5, 60), ("BannerPost", 22, 0.5, 180), ("BannerPost", 22, -14.5, 180), ("Arch", 24, 11, 0)] + [("LampPost", x, y, a) for x, y, a in ((-8, 4, 90), (7, -11, 0), (8, 13, 0), (18, -3, 90))] + [("Wall", -30, -18 + 4 * i, 180) for i in range(3)] + [("Gate", -30, 1.0, 180)] + [("Wall", -30, 8.0 + 4 * i, 180) for i in range(3)]
 PEOPLE = [(-6, -3, 20), (8, 4, 200), (22, -7, 180), (-22, 1, 0), (9, -16, 90)]
 EYES = [((-10.5, 8.2, 2.0), (32, 1, 11), 20), ((-46, -44, 30), (10, 0, 5), 30), ((-9, -9, 2.0), (34, 10, 12), 20)]

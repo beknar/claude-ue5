@@ -3,6 +3,7 @@ pipes, gauges, gear trims, windows lit by furnaces. Front +X, metres; see villag
 import math, random
 from mathutils import Matrix, Vector
 import village32_kit as v
+import village32_paving
 from village32_kit import F, House, beam, borrow, finish, gable, glass, hip, k, on, opening, plate, put, shell, slab, vault, wall
 from forge31 import AMBER, BRASS, BRICK, COPPER, GLOW, IRON, MOLTEN, ROOF, WIN, bars, cap, chain, drum, gauge, handwheel, hoop, lantern, lathe, pipe, railing, rivet_line, rivets, rod, stack, turned, window
 from kit31 import box, prism, ring, tube
@@ -431,10 +432,14 @@ def wagon():
     bars([((2.95, -0.42, 0.63), (2.95, 0.42, 0.63), 0.06, 0.06)], PLANK); bars([((2.2, -0.41, 0.0), (2.2, -0.41, 0.70), 0.05, 0.05), ((2.2, 0.41, 0.0), (2.2, 0.41, 0.70), 0.05, 0.05)]); hs.cbox("wagon", (0, 0, 0.95), (2.8, 1.8, 1.9)); finish(KIND, "Wagon", hs, 6000)
 
 
-PIECES = {"Door": iron_door, "House1": house1, "House2": house2, "House3": house3, "House4": house4, "House5": house5, "ForgeGiant": giant, "ForgeSmall": small_forge, "GearL": moving, "WaterTower": tower_and_chimney, "Fountain": fountain, "LampPost": lamp, "Sign": sign, "Wall": walls, "PipeBridge": pipe_bridge, "Bench": bench, "YardClutter": clutter, "Well": well, "Wagon": wagon}
+def square(): village32_paving.square(KIND)
+def path(): village32_paving.path(KIND)
+
+
+PIECES = {"Door": iron_door, "House1": house1, "House2": house2, "House3": house3, "House4": house4, "House5": house5, "ForgeGiant": giant, "ForgeSmall": small_forge, "GearL": moving, "WaterTower": tower_and_chimney, "Fountain": fountain, "LampPost": lamp, "Sign": sign, "Wall": walls, "PipeBridge": pipe_bridge, "Bench": bench, "YardClutter": clutter, "Well": well, "Wagon": wagon, "Square": square, "Path": path}
 GROUND = "cobble_soot"
 # the pictures' village: [piece, x, y, turn (degrees)]
-SCENE = [("House1", -17, -14, 0), ("House3", -17, -1, 0), ("House2", -17, 13, 0), ("House4", 0, -25, 90), ("House5", 12, -25, 90), ("House3", 25, -25, 90), ("House1", 2, 27, -90), ("House5", 15, 27, -90),
+SCENE = [("Square", 2, 0, 0), ("Path", 12.48, 2.61, 14), ("Path", 16.36, 3.58, 14), ("Path", 20.24, 4.55, 14), ("House1", -17, -14, 0), ("House3", -17, -1, 0), ("House2", -17, 13, 0), ("House4", 0, -25, 90), ("House5", 12, -25, 90), ("House3", 25, -25, 90), ("House1", 2, 27, -90), ("House5", 15, 27, -90),
          ("ForgeGiant", 35, 6, 180), ("ForgeSmall", 38, -16, 180), ("WaterTower", -26, 24, 0), ("Chimney", 46, 21, 0), ("Fountain", 2, 0, 0), ("Well", 12, 10, 30), ("Wagon", 14, -9, 200), ("YardClutter", 21, -12, 160), ("Bench", -3.5, 5.5, -60), ("Bench", -3.5, -5.5, 60), ("Sign", -7, -8, 20), ("PipeBridge", 13, 18.5, 90)] + [("LampPost", x, y, a) for x, y, a in ((-7, 3, 90), (7, -11, 0), (8, 13, 0), (21, -4, 90))] + [("Wall", -30, -18 + 4 * i, 180) for i in range(3)] + [("Gate", -30, 1.0, 180)] + [("Wall", -30, 8.0 + 4 * i, 180) for i in range(3)]
 PEOPLE = [(-6, -3, 20), (7, 4, 200), (22, 3, 180), (-22, 1, 0), (9, -16, 90)]
 EYES = [((-12.5, 9.0, 2.0), (30, -2, 5.5), 22), ((-46, -44, 30), (10, 0, 3), 32), ((-9, 13, 2.0), (34, 2, 6.5), 26)]

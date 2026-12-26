@@ -3,10 +3,11 @@ landmarks, the square's middle piece and the lanes' small things of each. Meshes
 measures to SourceArt/list32/villages32.json (cm, Unreal's frame).
 
     blender -b -P pipeline/blender_numpy/village32.py -- <forge|holy|arcane|all> [--only House1,Well] [--maps <dir of T31_*_D.png ...>]
-                                                         [--pics <dir>] [--quick] [--scene day,dusk]
+                                                         [--pics <dir>] [--quick] [--scene day,dusk] [--paving]
 
 --pics: pictures of each piece (three-quarter, front; an open building's inside at eye height, both ways) and, with --scene, a small village of the
-kind. --quick: fewer samples. The FRONT of every piece is +X (Blender's and Unreal's); the pivot is the middle at the ground.
+kind. --paving: only the square and the paths, laid (with --only Square,Path and the middle
+piece: Fountain or RuneCircle). --quick: fewer samples. The FRONT of every piece is +X (Blender's and Unreal's); the pivot is the middle at the ground.
 The painted maps (list 31's art31/maps) are ignored by git: --maps names the folder that has them; without them the meshes are the same, the pictures grey."""
 import importlib, math, os, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -82,6 +83,21 @@ def pictures(kind, mod, names):
     bpy.data.objects.remove(g, do_unlink=True)
 
 
+def paving(kind, mod):
+    """the square with its middle piece on it and paths laid from it, end to end: from a standing eye, from above, at a seam and at the edge"""
+    K = mod.KIND; made = [ground("harbour_stone")]; mid = "RuneCircle" if K == "Arcane" else "Fountain"
+    def place(nm, M): o = bpy.data.objects.get(f"SM_V32_{K}_{nm}"); c = link(bpy.data.objects.new("S32", o.data)); c.matrix_world = M; made.append(c)
+    place("Square", Matrix()); place(mid, Matrix())
+    for m in v.REC[f"SM_V32_{K}_{mid}"].get("moving", []): place(m["piece"][len(f"SM_V32_{K}_"):], Matrix.Translation((m["at"][0] / 100, -m["at"][1] / 100, m["at"][2] / 100)))
+    for i in range(4): place("Path", Matrix.Translation((10.8 + 4 * i, 0, 0)))
+    made += [man((12.6, 0.7, 0.05)), man((-1.5, 6.5, 0.06))]
+    for w in ("day", "dusk"):
+        light(w)
+        for nm, eye, at, lens in (("eye", (16.5, -3.0, 1.70), (0, 0, 0.9), 24), ("above", (3.01, 0, 36), (3, 0, 0), 38), ("edge", (12.6, 5.6, 1.6), (9.6, 4.0, 0), 24), ("seam", (14.8, -2.4, 1.6), (14.8, 0, 0), 24)):
+            if w == "day" or nm == "eye": shot(os.path.join(PICS, f"{K}_paving_{nm}_{w}.jpg"), eye, at, lens, (1280, 720))
+    light("day"); [bpy.data.objects.remove(o, do_unlink=True) for o in made]
+
+
 def village(kind, mod):
     """the kind's houses, landmarks and small things set round a square, by day and by dusk"""
     K = mod.KIND; made = [ground(mod.GROUND)]; X = []; doors = {}
@@ -120,6 +136,7 @@ if __name__ == "__main__":
             if (not ONLY or nm in ONLY or nm in mod.ALWAYS or SCENE) and fn not in fns: fns.append(fn)
         for fn in fns: before = set(bpy.data.objects.keys()); fn(); done += [n for n in bpy.data.objects.keys() if n not in before and n.startswith("SM_V32_") and (not ONLY or n.split("_")[-1] in ONLY)]
         print(f"V32 {kind}: {len(done)} pieces, {time.time() - t0:.0f} s", flush=True)
-        if PICS: pictures(kind, mod, done)
+        if PICS and "--paving" not in ARGS: pictures(kind, mod, done)
+        if PICS and "--paving" in ARGS: paving(kind, mod)
         if PICS and SCENE: village(kind, mod)
     print(f"V32 done {time.time() - t0:.0f} s", flush=True)
