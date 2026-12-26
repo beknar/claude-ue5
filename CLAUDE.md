@@ -38,6 +38,7 @@ Guidance for Claude Code in this repository. See README.md for what the project 
   - PR 3 `985 plants`: the steppes' eighteen Mesozoic plants (Blender first: `plants32_tex.py`, `plants32.py`; run it before `985 biomes` the first time, then `944 nanite_wild`, `927 collide fix`, `869`); its test `888 plants32 -Light`.
   - PR 12 `985 junkcars[=again]`: the wasteland's four junk vehicles (Blender first: `junkcars32_tex.py`, `junkcars32.py`; `rdc_sound_prep.py SourceArt/list32/cars32_sounds.json SourceArt/list32/audio_cars32`), `rd.JunkCars32`; C++ `RD/RDList32d.cpp`; its test `888 junkcars32 -Light`.
   - PR 10 `985 wastefoes[=again]`: the wasteland's mutants (Blender first: `mutants32.py`) and zombies and their groups (`rdc_sound_prep.py SourceArt/list32/foes32_sounds.json SourceArt/list32/audio_foes32` first); then `979 types,resist`, `869`; its test `888 wastefoes32 -Light`.
+  - PR 11 `985 survivors[=again]`: the raiders, their rusted arms (Blender first: `rustarms32.py`; `rdc_sound_prep.py SourceArt/list32/raiders32_sounds.json SourceArt/list32/audio_raiders32`), cover and reloads, `rd.Guns32`; C++ `RD/RDList32f.cpp`; its test `888 survivors32 -Light`.
 - **One-off probes:** keep them out of `pipeline/` (use a scratch directory) unless they become a pipeline stage.
 - **Idempotent:** scripts delete what they previously generated (by tag, label or asset path) and rebuild it. Spawned actors are tagged:
   - `castle_gen`: `340` (doors, floors, containers)

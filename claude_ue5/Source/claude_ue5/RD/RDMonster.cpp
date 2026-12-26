@@ -128,6 +128,7 @@ void ARDMonster::Setup(ARDSection* InSection, const FRDMonsterDef& Def, int32 In
 		C->SetupAttachment(M, Def.WeaponBone);
 		C->RegisterComponent();
 		C->SetRelativeTransform(Def.WeaponGrip);
+		SetupGun32(Def, C);          // (the list of 2026-12-25, PR 11: a firearm)
 	}
 #if WITH_EDITOR
 	SetActorLabel(FString::Printf(TEXT("RD_Monster_%s"), *Def.Name.ToString()));
@@ -1063,6 +1064,8 @@ bool ARDMonster::TickCombat(float Dt)
 	// (the list of 2026-12-17, PR 21b: out in the wilds a pack's ring round her, a caster's distance, a charge, a swoop (RDList29y.cpp;
 	// none with rd.WildBehave29 0))
 	if (B29.Kind != 0 && bOpenGround && !bAlly && TickBehave29(P, bFoePlayer, D, Dist, Dz, Gap, Dt)) return true;
+	// (the list of 2026-12-25, PR 11: a gunner keeps its distance and goes behind what stands near to reload (RDList32f.cpp))
+	if (HasGun32() && Gun32.Keep > 0.f && !bAlly && CellExit.IsZero() && TickGunner32(P, D, Dist, Dz, Gap, Dt)) return true;
 	if (Gap <= Reach * 0.7f)
 	{
 		CombatBranch = TEXT("reach");
