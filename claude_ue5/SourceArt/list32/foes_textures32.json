@@ -1,0 +1,139 @@
+{
+ "_note": "the tiles of the wasteland's foes and rusty arms (mutants32.py, rustarms32.py), painted by tex31_paint.py: paint, sheet, then 'pick' by eye, then maps",
+ "invoke": {
+  "host": "http://192.168.1.35:9090",
+  "model": "FLUX.1 Krea dev (quantized)",
+  "t5_encoder": "t5_bnb_int8_quantized_encoder",
+  "clip_embed": "clip-vit-large-patch14",
+  "vae": "FLUX.1-schnell_ae",
+  "steps": 28,
+  "guidance": 3.5,
+  "board": "claude-ue5 list32 foes",
+  "seeds": 2
+ },
+ "style": {
+  "tile": "Flat orthographic surface texture photographed straight on, filling the whole picture edge to edge, even soft light with no shadows, fine detail, sharp focus everywhere"
+ },
+ "textures": [
+  {
+   "id": "skin_sick",
+   "set": "foes",
+   "tile_m": 1,
+   "luma": 0.42,
+   "flatten": 0.85,
+   "rough": 0.8,
+   "bump": 1.0,
+   "prompt": "mottled sickly human skin close up, pale greyish ochre with faint purple and red blotches, fine pores and wrinkles, a few small sores"
+  },
+  {
+   "id": "skin_crack",
+   "set": "foes",
+   "tile_m": 1,
+   "luma": 0.36,
+   "flatten": 0.85,
+   "rough": 0.8,
+   "bump": 1.0,
+   "prompt": "thick grey elephant hide, dry cracked skin with a dense network of deep irregular folds and cracks, dusty"
+  },
+  {
+   "id": "skin_burn",
+   "set": "foes",
+   "tile_m": 1,
+   "luma": 0.3,
+   "flatten": 0.85,
+   "rough": 0.8,
+   "bump": 1.0,
+   "prompt": "healed burn scar tissue on skin, glossy stretched uneven ridges, dull red and brown leathery"
+  },
+  {
+   "id": "fur_mangy",
+   "set": "foes",
+   "tile_m": 1,
+   "luma": 0.34,
+   "flatten": 0.85,
+   "rough": 0.8,
+   "bump": 1.0,
+   "prompt": "very short coarse dirty dog fur, tan and grey brown, all the hairs lying the same way from top to bottom, patchy and dusty"
+  },
+  {
+   "id": "rust_plate",
+   "set": "foes",
+   "tile_m": 1,
+   "luma": 0.24,
+   "flatten": 0.85,
+   "rough": 0.8,
+   "bump": 1.0,
+   "prompt": "heavily rusted sheet of steel, flaking orange and dark brown rust with a few patches of bare dark metal, pitted"
+  },
+  {
+   "id": "steel_worn",
+   "set": "foes",
+   "tile_m": 1,
+   "luma": 0.2,
+   "flatten": 0.85,
+   "rough": 0.8,
+   "bump": 1.0,
+   "prompt": "old dark gun steel, blued metal worn to bare grey at places, fine scratches, specks of brown rust"
+  },
+  {
+   "id": "paint_chip",
+   "set": "foes",
+   "tile_m": 1,
+   "luma": 0.5,
+   "flatten": 0.85,
+   "rough": 0.8,
+   "bump": 1.0,
+   "prompt": "sheet of metal with old faded cream coloured paint, chipped and scratched, rust showing through the chips"
+  },
+  {
+   "id": "concrete",
+   "set": "foes",
+   "tile_m": 1,
+   "luma": 0.42,
+   "flatten": 0.85,
+   "rough": 0.8,
+   "bump": 1.0,
+   "prompt": "broken grey concrete surface with exposed gravel stones and small holes, rough and dusty"
+  },
+  {
+   "id": "rag_cloth",
+   "set": "foes",
+   "tile_m": 1,
+   "luma": 0.3,
+   "flatten": 0.85,
+   "rough": 0.8,
+   "bump": 1.0,
+   "prompt": "dirty coarse woven burlap cloth, worn thin, stains and loose threads, grey brown"
+  },
+  {
+   "id": "wood_worn",
+   "set": "foes",
+   "tile_m": 1,
+   "luma": 0.22,
+   "flatten": 0.85,
+   "rough": 0.8,
+   "bump": 1.0,
+   "prompt": "old weathered dark walnut wood, straight grain running from top to bottom, scratches and dents, oily"
+  },
+  {
+   "id": "leather_worn",
+   "set": "foes",
+   "tile_m": 1,
+   "luma": 0.2,
+   "flatten": 0.85,
+   "rough": 0.8,
+   "bump": 1.0,
+   "prompt": "worn cracked dark brown leather, creased and scuffed"
+  },
+  {
+   "id": "tape_cloth",
+   "set": "foes",
+   "tile_m": 1,
+   "luma": 0.36,
+   "flatten": 0.85,
+   "rough": 0.8,
+   "bump": 1.0,
+   "prompt": "old dirty grey cloth tape wound in parallel slightly overlapping horizontal turns, frayed edges, stained"
+  }
+ ]
+}
