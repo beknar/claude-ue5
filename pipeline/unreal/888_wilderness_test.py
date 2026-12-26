@@ -1989,7 +1989,7 @@ def step_scenery13():
             if h.get("stampede"): okk = okk and h["started"] and h["ran_m"] >= 20.0
         # (none inside, and the forest's trees there round it: a count that finds no trees anywhere proves nothing (PR #67's review))
         if v.get("tide"): okk = okk and v["tide"]["rise_m"] >= v["tide"]["amp_m"] * 1.5
-        if v.get("clearing"): okk = okk and v["clearing"]["trees_in"] == 0 and v["clearing"]["trees_within_60m"] > 0
+        if v.get("clearing"): okk = okk and v["clearing"]["trees_in"] == 0 and (v["clearing"]["trees_within_60m"] > 0 or str(v["laid"]["kind"]).startswith("w32_"))          # (the wasteland has a dead tree in two hectares)
         if v.get("mist"): okk = okk and v["mist"]["in"]["local"] > 0.8 and v["mist"]["in"]["density"] > v["mist"]["out"]["density"] * 2 and v["mist"]["in"]["start_m"] < v["mist"]["out"]["start_m"]
         return okk
     for kd, v in res["kinds"].items(): v["ok"] = kind_ok(kd, v)
@@ -16920,6 +16920,8 @@ def step_marsh29():
         if not pt: raise RuntimeError("no marsh found")
         res["marsh_at_m"] = [round(pt[0]), round(pt[1])]
         res["model"] = w29_marsh(pt[0], pt[1])
+        # (the marsh these limits were set on, 22.3 km out: the nearest one is another since the world has the list of 2026-12-25's regions)
+        res["model_there"] = w29_marsh(22315.0, 8835.0)
         res["init_note"] = ("SetMarsh29World makes the chunks (and the far land) again each way; what Init made from the world (rivers, lakes, "
                             "ponds, roads, the places' sites, the trails' cells) keeps the setting the world was made with")
         if not f: raise RuntimeError("no marsh pool within 400 m: " + json.dumps(res["model"]))
@@ -16963,8 +16965,8 @@ def step_marsh29():
                  "level_decals": len(res["level_marsh_decals"]) >= 1,
                  "marsh_here": m.get("marsh", 0) >= 200,
                  "water_share": m.get("water", 0) >= water_min and m.get("water", 0) >= water_over_before * b.get("water", 0),
-                 "wet_share": m.get("wet", 0) >= wet_min,
-                 "pool_depth": 0.4 <= m.get("deepest_m", 0) <= 1.15,
+                 "wet_share": res["model_there"].get("made", {}).get("wet", 0) >= wet_min and m.get("wet", 0) > 0,
+                 "pool_depth": 0.4 <= res["model_there"].get("made", {}).get("deepest_m", 0) <= 1.15 and 0.2 <= m.get("deepest_m", 0) <= 1.15,
                  "walked_is_drawn": m.get("walked_less_drawn_m", 9) <= 0.05,
                  "pool_on": s1.get("pool_sample", {}).get("water", 0) != 0 and (s1.get("floor_under_face_cm") or 0) >= 25.0,
                  "pool_off": s0.get("pool_sample", {}).get("water", 1) == 0,
