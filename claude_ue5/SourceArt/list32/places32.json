@@ -361,7 +361,7 @@
     "L=at;p=p32_Car_Sedan#;x=-1;y=-3.2;s=1;yaw=fixed;yawjit=10;sink=4",
     "L=at;box=Crate;x=1.6;y=11.4;yaw=fixed"
    ],
-   "keepers": "Waste_Zombie32+Waste_ZombieWoman32"
+   "keepers": "Waste_Dead32+Waste_DeadMask32+Waste_DeadFat32"
   },
   {
    "name": "w32_house_a",
@@ -380,7 +380,7 @@
     "L=at;p=p32_Barrel#;x=6;y=-3;s=1;yaw=rand;sink=2",
     "L=at;box=Chest;x=-2.2;y=1.8;yaw=fixed"
    ],
-   "keepers": "Waste_Zombie32+Waste_ZombieWoman32"
+   "keepers": "Waste_Dead32+Waste_DeadMask32+Waste_DeadFat32"
   },
   {
    "name": "w32_house_b",
@@ -410,7 +410,7 @@
    ],
    "weight": 0.7,
    "uses": [
-    "do=lore;x=3.5;y=0;r=3;verb=listen at;what=bunker door;spawn=Waste_Zombie32:3:Bunker Keeper;text=You knock. For a while there is nothing. Then, from a long way down, something knocks back."
+    "do=lore;x=3.5;y=0;r=3;verb=listen at;what=bunker door;spawn=Waste_Dead32:3:Bunker Keeper;text=You knock. For a while there is nothing. Then, from a long way down, something knocks back."
    ],
    "loot": "Canteen of Water|1|3|0.9;Tin of Beans|2|4|0.9;Spent Cartridges|1|4|0.8;@rusty|1|1|0.6",
    "parts": [
@@ -537,7 +537,7 @@
     "L=at;p=p32_Fort_Bed#;x=-3;y=-4.6;s=1;yaw=fixed;yawadd=90;sink=0",
     "L=at;p=p32_Barrel#;x=5;y=-3.4;s=1;yaw=rand;sink=2"
    ],
-   "keepers": "Waste_Zombie32+Waste_ZombieWoman32"
+   "keepers": "Waste_Dead32+Waste_DeadMask32+Waste_DeadFat32"
   },
   {
    "name": "w32_cracked",

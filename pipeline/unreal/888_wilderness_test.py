@@ -23542,24 +23542,24 @@ def foes32(res, ids, biome, tag, sizes):
 
 
 def step_wastefoes32():
-    """the list of 2026-12-25, PR 10 (985 wastefoes, creatures32_ue.py; RD/RDList32c.cpp's groups): the wasteland's four mutants and its two zombies:
+    """the list of 2026-12-25, PR 10 (985 wastefoes, creatures32_ue.py; RD/RDList32c.cpp's groups): the wasteland's four mutants and its five kinds of the dead:
     - each stands on the ground at its size, comes at her and hurts her (the Bloater by its spit too), dies and lies down (pictures looked at apart);
     - a horde laid whole: 6 or more, moving; mutants and zombies set side by side fight each other with nobody at her;
     - each of the five groups found on the map within 8 km, and none with rd.Herds32 0"""
-    res = {}; g = G["gen"]; hour0 = g.get_town_hour(); start = G["pawn"].get_actor_location(); extra = []; ids = ["Waste_Brute32", "Waste_Bloater32", "Waste_Crawler32", "Waste_Dog32", "Waste_Zombie32", "Waste_ZombieWoman32"]
-    H = {"Waste_Brute32": (200, 330), "Waste_Bloater32": (140, 240), "Waste_Crawler32": (80, 200), "Waste_Dog32": (70, 160), "Waste_Zombie32": (130, 215), "Waste_ZombieWoman32": (130, 215)}
+    res = {}; g = G["gen"]; hour0 = g.get_town_hour(); start = G["pawn"].get_actor_location(); extra = []; ids = ["Waste_Brute32", "Waste_Bloater32", "Waste_Crawler32", "Waste_Dog32", "Waste_Dead32", "Waste_DeadMask32", "Waste_DeadFat32", "Waste_Zombie32", "Waste_ZombieWoman32"]
+    H = {"Waste_Brute32": (200, 330), "Waste_Bloater32": (140, 240), "Waste_Crawler32": (80, 200), "Waste_Dog32": (70, 160), "Waste_Dead32": (130, 215), "Waste_DeadMask32": (130, 215), "Waste_DeadFat32": (130, 215), "Waste_Zombie32": (130, 215), "Waste_ZombieWoman32": (130, 215)}
     try:
         yield from wait_ready(90)
         if str(g.get_editor_property("current_hero")) != "Warrior": g.switch_hero("Warrior"); yield from rwait(1.0); refresh(); g = G["gen"]
         quiet(True); g.set_town_hour(12.0); g.set_weather(1, True); hx, hy, tier = yield from foes32(res, ids, "wasteland", "foe", H)
-        res["horde"] = {"laid": g.lay_test_herd32("Waste_Horde", hx + 70, hy, 8, tier)}; yield from laid32(lambda: sum(1 for m in unreal.GameplayStatics.get_all_actors_of_class(G["w"], unreal.RDMonster) if str(m.get_editor_property("monster_name")).startswith("Waste_Zombie")) >= 8); L = [m for m in unreal.GameplayStatics.get_all_actors_of_class(G["w"], unreal.RDMonster) if str(m.get_editor_property("monster_name")).startswith("Waste_Zombie")]
+        res["horde"] = {"laid": g.lay_test_herd32("Waste_Horde", hx + 70, hy, 8, tier)}; yield from laid32(lambda: sum(1 for m in unreal.GameplayStatics.get_all_actors_of_class(G["w"], unreal.RDMonster) if str(m.get_editor_property("monster_name")).startswith(("Waste_Zombie", "Waste_Dead"))) >= 8); L = [m for m in unreal.GameplayStatics.get_all_actors_of_class(G["w"], unreal.RDMonster) if str(m.get_editor_property("monster_name")).startswith(("Waste_Zombie", "Waste_Dead"))]
         a = [m.get_actor_location() for m in L]; t0 = now(); mv = 0          # (a group walks 35 s of every 80 and stands the rest: watched through a whole round)
         while now() - t0 < 85.0 and mv < 3: yield from rwait(1.0); mv = sum(1 for m, q in zip(L, a) if b32_dist(q, m.get_actor_location()) > 60)
         res["horde"].update(bodies=len(L), moved=mv, after_s=round(now() - t0, 1)); g.clear_test_herds32()
         for m in L:
             try: m.destroy_actor()
             except Exception: pass
-        yield from rwait(0.4); ground_put(hx - 70, hy); yield from rwait(0.5); quiet(False); A = [g.spawn_wild_foe29("Waste_Dog32", hx + 10, hy + 2 * i, tier) for i in range(2)]; B = [g.spawn_wild_foe29("Waste_Zombie32", hx + 16, hy + 2 * i, tier) for i in range(2)]; extra += A + B; f0 = [m.get_health() for m in A + B]; t0 = now()
+        yield from rwait(0.4); ground_put(hx - 70, hy); yield from rwait(0.5); quiet(False); A = [g.spawn_wild_foe29("Waste_Dog32", hx + 10, hy + 2 * i, tier) for i in range(2)]; B = [g.spawn_wild_foe29("Waste_Dead32", hx + 16, hy + 2 * i, tier) for i in range(2)]; extra += A + B; f0 = [m.get_health() for m in A + B]; t0 = now()
         while now() - t0 < 15.0: yield
         f1 = [m.get_health() if unreal.SystemLibrary.is_valid(m) else 0.0 for m in A + B]; res["sides"] = {"hounds_lost": round(sum(f0[:2]) - sum(f1[:2]), 1), "zombies_lost": round(sum(f0[2:]) - sum(f1[2:]), 1)}; quiet(True); n = {}
         for sw in (1, 0):
@@ -23580,7 +23580,7 @@ def step_wastefoes32():
             except Exception: pass
         quiet(False)
     K = res.get("kinds", {}); n = res.get("groups_8km", {}); sd = res.get("sides", {}); W = [e for e in K.values() if not e.get("missing")]
-    conds = {"no_error": "error" not in res, "all_there": len(W) == 6, "their_size": len(W) == 6 and all(H[k][0] <= K[k]["mesh_cm"] <= H[k][1] for k in ids), "on_the_ground": bool(W) and all(-12 <= e["low_bone_cm"] <= 25 for e in W), "each_hurts_her": bool(W) and all(e["hits"] >= 1 for e in W), "each_dies": bool(W) and all(e["dies"] for e in W),
+    conds = {"no_error": "error" not in res, "all_there": len(W) == len(ids), "their_size": len(W) == len(ids) and all(H[k][0] <= K[k]["mesh_cm"] <= H[k][1] for k in ids), "on_the_ground": bool(W) and all(-12 <= e["low_bone_cm"] <= 25 for e in W), "each_hurts_her": bool(W) and all(e["hits"] >= 1 for e in W), "each_dies": bool(W) and all(e["dies"] for e in W),
              "a_horde": res.get("horde", {}).get("bodies", 0) >= 6 and res["horde"]["moved"] >= 3, "sides_fight": sd.get("hounds_lost", 0) > 0 and sd.get("zombies_lost", 0) > 0, "all_groups": {"Waste_Brutes", "Waste_Bloaters", "Waste_Crawlers", "Waste_Hounds", "Waste_Horde"} <= set(n.get("1", {})), "none_with_0": not n.get("0", {"x": 1})}
     res["conds"] = conds; res["failed"] = [k for k, v in conds.items() if v is not True]; step_result("wastefoes32", not res["failed"], **res)
 
