@@ -86,7 +86,7 @@ def pose(d, q, lift=None, dz=0.0):
 
 def grounded(d, q, tol=0.0, ends=0.0):
     """the pose with nothing under the ground: the body raised (or, falling, let down) by its lowest point, each hand and foot by its own"""
-    fall = float(np.ravel(q.get("fall", 0))[0]); dz = 0.0; lift = {}; whole = {L.key for L in d.limbs if fall > 0.4 and getattr(d, "rigid_fall", False) and float(np.ravel(q.get(L.key + ".m", 1 if L.free else 0))[0]) > 0.5}; ids = np.concatenate([d.midv] + [d.endv[k] for k in whole])          # (a limb that has let go falls with the body)
+    fall = float(np.ravel(q.get("fall", 0))[0]); dz = 0.0; lift = {}; whole = {L.key for L in d.limbs if fall > 0.4 and getattr(d, "rigid_fall", False) and float(np.ravel(q.get(L.key + ".m", 1 if L.free else 0))[0]) > 0.97}; ids = np.concatenate([d.midv] + [d.endv[k] for k in whole])          # (a limb that has let go falls with the body)
     for it in range(14):
         p = pose(d, q, lift, dz); z = float(skin(d, p, ids)[:, 2].min()); e = -tol - z; done = True
         if e > 1e-3 or fall > 0: dz += max(e, 0) if e > 0 else e * fall; done = abs(e) < 2e-3 or (e < 0 and fall < 1)
