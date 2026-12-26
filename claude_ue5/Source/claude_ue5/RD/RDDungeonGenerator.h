@@ -2359,6 +2359,9 @@ public:
 	/** music's scene (RDDungeonGenerator.cpp): the set the wandering music plays now, when it changes next */
 	FName MusicSceneKey;
 	float MusicRotateAt = -1.f, MusicPendingAt = -1.f;
+	/** the list of 2026-12-25, PR 17: the land her music is of */
+	FString MusicLand32; float MusicLandAt32 = -1.f, MusicLandSince32 = -1.f;
+	void TickMusicLand32();
 	int32 MusicRotations = 0;
 	FName MusicSceneFor() const;
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|Sound") FString GetMusicScene() const { return FString::Printf(TEXT("%s|%d|%.0f"), *MusicSceneKey.ToString(), MusicRotations, MusicRotateAt); }
