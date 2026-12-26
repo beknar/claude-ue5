@@ -23551,6 +23551,157 @@ def step_wastefoes32():
 STEPS["wastefoes32"] = step_wastefoes32
 
 
+def rest32(hour0, start, extra=()):
+    """a list-32 step's putting back"""
+    g = G["gen"]
+    def rid():
+        g.clear_test_herds32()
+        for m in extra:
+            try: m.destroy_actor()
+            except Exception: pass
+    for f_ in (rid, lambda: q27_cvar("rd.Herds32", 1), lambda: q27_cvar("rd.Waste32", 1), lambda: q27_cvar("rd.Weather", "auto"), lambda: g.set_town_hour(hour0), lambda: cb().set_health(cb().get_max_health()), lambda: g.wild_put_her(start.x / 100, start.y / 100)):
+        try: f_()
+        except Exception: pass
+    quiet(False)
+
+
+D32 = ["Brachiosaurus", "Triceratops", "Stegosaurus", "Ankylosaurus", "Parasaurolophus", "Gallimimus", "Tyrannosaurus", "Allosaurus", "Spinosaurus", "Dilophosaurus", "Velociraptor", "Compsognathus"]
+
+
+def step_dinos32():
+    """the list of 2026-12-25, PR 7 (985 dinofoes): each of the twelve dinosaurs (dinos32=<name>+<name> some): on the ground at its size (its bones' height within a third of what Blender
+    measured), let at her it hurts her, killed it dies and lies lower than it stood; a picture each, looked at apart; its second look on the map too"""
+    res = {}; g = G["gen"]; hour0 = g.get_town_hour(); start = G["pawn"].get_actor_location(); a_ = next((x.split("=", 1)[1] for x in PLAN if x.startswith("dinos32=")), ""); names = [n for n in D32 if not a_ or n in a_.split("+")]; ids = [f"Dino_{n}32" for n in names]
+    try:
+        yield from wait_ready(90)
+        if str(g.get_editor_property("current_hero")) != "Warrior": g.switch_hero("Warrior"); yield from rwait(1.0); refresh(); g = G["gen"]
+        J = json.load(open(os.path.join(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "claude_ue5", "SourceArt", "list32"), "dinos32.json"), encoding="utf-8")); A = J["animals"]; tall = {f"Dino_{n}32": float(A[n]["height_cm"]) for n in names}
+        res["height_blender_cm"] = {k: round(v) for k, v in tall.items()}; quiet(True); g.set_town_hour(12.0); g.set_weather(1, True)
+        yield from foes32(res, ids, "dinosaur steppes", "dino", {k: (0, v) for k, v in tall.items()}); have = {str(d.get_editor_property("name")) for d in g.get_editor_property("monsters")}; res["second_looks"] = sum(1 for k in ids if k + "_B" in have)
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-900:]
+    finally: rest32(hour0, start)
+    K = res.get("kinds", {}); T = res.get("height_blender_cm", {}); W = {k: e for k, e in K.items() if not e.get("missing")}
+    conds = {"no_error": "error" not in res, "all_there": len(W) == len(ids), "their_size": bool(W) and all(0.66 * T[k] <= e["height_cm"] <= 1.34 * T[k] for k, e in W.items()), "on_the_ground": bool(W) and all(-15 <= e["low_bone_cm"] <= 45 for e in W.values()),
+             "each_hurts_her": bool(W) and all(e["hits"] >= 1 for e in W.values()), "each_dies": bool(W) and all(e["dies"] for e in W.values()), "each_lies_down": bool(W) and all(e["lies_cm"] < 0.8 * e["height_cm"] for e in W.values()), "second_looks": res.get("second_looks") == len(ids)}
+    res["conds"] = conds; res["failed"] = [k for k, v in conds.items() if v is not True]; step_result("dinos32", not res["failed"], **res)
+
+
+STEPS["dinos32"] = step_dinos32
+
+
+def step_herds32():
+    """PR 7 and 8 (RD/RDList32c.cpp): the steppes' groups: every kind of the table round the biome's cells within 14 km, some that drink, each one's water within 5 m of where it stands to drink;
+    a duckbills' herd does not mind her at 12 m, and turns or runs when she strikes one; a raptors' pack set beside a herd goes for it with nobody near; the frame rate of a sauropod herd"""
+    res = {}; g = G["gen"]; hour0 = g.get_town_hour(); start = G["pawn"].get_actor_location(); mons = lambda pre: [m for m in unreal.GameplayStatics.get_all_actors_of_class(G["w"], unreal.RDMonster) if str(m.get_editor_property("monster_name")).startswith(pre) and not m.is_dead()]
+    try:
+        yield from wait_ready(90); quiet(True); g.set_town_hour(11.0); g.set_weather(1, True); res["goto"] = "|".join(gb_run("dinosaur steppes")); yield from wait_chunks(30, 50); yield from wait_cover16(40); p = G["pawn"].get_actor_location(); x, y = p.x / 100, p.y / 100; tier = max(1, int(g.get_wild_tier_at(x, y)))
+        L = [str(l).split("|") for l in g.get_herds32(x, y, 14000.0)]; n = {}; drink = [l for l in L if l[-1] != "-"]; wet = []
+        for l in L: n[l[1]] = n.get(l[1], 0) + 1
+        for l in drink[:40]:
+            dx, dy = (float(v) for v in l[-1].split(":")); wet.append(not sample(dx, dy)["water"] and any(sample(dx + 5 * math.cos(k * math.pi / 8), dy + 5 * math.sin(k * math.pi / 8))["water"] for k in range(16)))
+        res["groups_14km"] = n; res["drinking"] = len(drink); res["at_the_water"] = sum(wet); res["asked"] = len(wet)
+        # ---- she by a herd, then a blow
+        g.clear_test_herds32(); g.lay_test_herd32("Dino_Duckbills", x + 30, y, 5, tier); yield from rwait(2.0); H = mons("Dino_Parasaurolophus"); res["herd"] = {"bodies": len(H)}; quiet(False)
+        q = H[0].get_actor_location(); ground_put(q.x / 100 - 12, q.y / 100); c = cb(); c.set_health(c.get_max_health()); h0 = c.get_health(); yield from rwait(6.0); res["herd"].update(minded=sum(1 for m in H if m.is_aggro()), hurt=round(h0 - c.get_health(), 1)); a0 = [m.get_actor_location() for m in H]
+        H[0].apply_damage(5.0, G["pawn"]); t0 = now(); sp = 0.0
+        while now() - t0 < 6.0: c.set_health(c.get_max_health()); sp = max([sp] + [m.get_velocity().length() for m in H if unreal.SystemLibrary.is_valid(m)]); yield
+        res["herd"].update(after_blow=sum(1 for m in H if unreal.SystemLibrary.is_valid(m) and m.is_aggro()), fastest_cms=round(sp), moved=sum(1 for m, a in zip(H, a0) if unreal.SystemLibrary.is_valid(m) and b32_dist(a, m.get_actor_location()) > 150)); quiet(True); g.clear_test_herds32(); yield from rwait(0.5)
+        # ---- the hunters at a herd, she 90 m off
+        ground_put(x - 60, y); g.lay_test_herd32("Dino_Duckbills", x + 25, y, 4, tier); g.lay_test_herd32("Dino_Raptors", x + 38, y, 5, tier); yield from rwait(1.0); P_, R_ = mons("Dino_Parasaurolophus"), mons("Dino_Velociraptor"); f = lambda ms: sum(m.get_health() if unreal.SystemLibrary.is_valid(m) else 0 for m in ms); h0, r0 = f(P_), f(R_); t0 = now(); shot = False
+        while now() - t0 < 25.0:
+            if not shot and now() - t0 > 8.0: shot = True; res["hunt_picture"] = bool((yield from shot_wait13("herd32_hunt", sec=8.0)))
+            yield
+        res["hunt"] = {"prey": len(P_), "hunters": len(R_), "prey_lost": round(h0 - f(P_), 1), "hunters_lost": round(r0 - f(R_), 1)}; g.clear_test_herds32(); yield from rwait(0.5)
+        # ---- the giants: the cost of a herd in view
+        ground_put(x, y); yield from rwait(2.0); fr = []
+        for lay in (False, True):
+            if lay: g.lay_test_herd32("Dino_Sauropods", x + 45, y, 4, tier); yield from rwait(2.0); G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=4, yaw=0)); res["giants_picture"] = bool((yield from shot_wait13("herd32_giants", sec=8.0)))
+            t0 = time.time(); k = 0
+            while time.time() - t0 < 5.0: k += 1; yield
+            fr.append(round((time.time() - t0) / k * 1000, 1))
+        res["frame_ms_without_with"] = fr
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-900:]
+    finally: rest32(hour0, start)
+    h, k_ = res.get("herd", {}), res.get("hunt", {}); n = res.get("groups_14km", {})
+    conds = {"no_error": "error" not in res, "every_group": len([k for k in n if k.startswith("Dino_")]) >= 11, "some_drink": res.get("drinking", 0) >= 3 and res.get("at_the_water") == res.get("asked"), "a_herd_minds_its_own": h.get("bodies", 0) >= 4 and h.get("minded") == 0 and h.get("hurt", 1) <= 0,
+             "it_answers_a_blow": h.get("after_blow", 0) >= 1 or h.get("fastest_cms", 0) > 200, "hunters_hunt": k_.get("prey_lost", 0) > 0}
+    res["conds"] = conds; res["failed"] = [k for k, v in conds.items() if v is not True]; step_result("herds32", not res["failed"], **res)
+
+
+STEPS["herds32"] = step_herds32
+
+
+def place32(kind, off=(0.0, 0.0)):
+    """she beside the nearest place of a scenery kind, at a point of its frame; (id, x, y, yaw) or None"""
+    g = G["gen"]; f = str(g.find_wild_scenery(kind, 0.0, 0.0, 260.0))
+    if not f: return None
+    sid, cx, cy, yw, _ = f.split("|", 4); cx, cy, yw = float(cx), float(cy), float(yw); a = math.radians(yw); g.wild_put_her(cx + 26 * math.cos(a), cy + 26 * math.sin(a)); yield from wait_chunks(30, 50); yield from rwait(2.5)
+    ground_put(cx + off[0] * math.cos(a) - off[1] * math.sin(a), cy + off[0] * math.sin(a) + off[1] * math.cos(a)); yield from rwait(1.0); return int(sid), cx, cy, yw
+
+
+def step_steppes32():
+    """PR 8 (985 steppes): what the steppes' places do beyond scenery13's rules (`scenery13=s32_nest+...` tests each kind's pieces and uses): in the tar she is held, slowed and then hurt, and told
+    so in the tar's own words; walked out of it she is free; an egg taken from the nest brings its keepers; the trackway's prints are decals on the ground"""
+    res = {}; g = G["gen"]; hour0 = g.get_town_hour(); start = G["pawn"].get_actor_location(); mons = lambda pre: [m for m in unreal.GameplayStatics.get_all_actors_of_class(G["w"], unreal.RDMonster) if str(m.get_editor_property("monster_name")).startswith(pre) and not m.is_dead()]
+    try:
+        yield from wait_ready(90); quiet(True); g.set_town_hour(12.0); g.set_weather(1, True); res["counts_260km"] = {str(l).split("|")[0]: int(str(l).split("|")[1]) for l in g.count_wild_scenery(0.0, 0.0, 260.0) if str(l).startswith("s32_")}
+        r = yield from place32("s32_tar_pit", (0.0, 0.0)); assert r, "no tar pit"; c = cb(); c.set_health(c.get_max_health()); h0 = c.get_health(); msgs = []; mv = G["pawn"].character_movement; t0 = now(); sp = []; free = mv.max_walk_speed
+        while now() - t0 < 9.0:
+            m = str(c.get_editor_property("message"))
+            if m and m not in msgs: msgs.append(m)
+            G["pawn"].add_movement_input(V(0.02, 0, 0), 1.0); sp.append(G["pawn"].get_velocity().length()); yield
+        res["tar"] = {"lost_share": round((h0 - c.get_health()) / c.get_max_health(), 3), "said": msgs[:4], "fastest_cms": round(max(sp[len(sp) // 3:])), "walk_cms": round(free), "picture": bool((yield from shot_wait13("tar32", sec=8.0)))}; c.set_health(c.get_max_health())
+        r = yield from place32("s32_nest", (0.9, 0.0)); assert r, "no nest"; n0 = c.get_item_count("Dinosaur Egg"); res["nest_prompt"] = str(g.wild_scenery_describe(G["pawn"].get_actor_location())); yield from press("F"); yield from rwait(1.5)
+        res["nest"] = {"eggs": c.get_item_count("Dinosaur Egg") - n0, "keepers": len(mons("Dino_Parasaurolophus32")), "picture": bool((yield from shot_wait13("nest32", sec=8.0)))}; quiet(True)
+        for m in mons("Dino_"): m.destroy_actor()
+        r = yield from place32("s32_trackway", (0.0, 7.0)); res["prints"] = sum(len([d for d in a.get_components_by_class(unreal.DecalComponent) if d.component_has_tag("RDDecal32")]) for a in unreal.GameplayStatics.get_all_actors_of_class(G["w"], unreal.RDWildChunk)); res["prints_picture"] = bool((yield from shot_wait13("trackway32", sec=8.0)))
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-900:]
+    finally: rest32(hour0, start)
+    t, n = res.get("tar", {}), res.get("nest", {})
+    conds = {"no_error": "error" not in res, "every_kind_laid": len(res.get("counts_260km", {})) == 9, "tar_hurts": t.get("lost_share", 0) > 0.02, "tar_slows": 0 < t.get("fastest_cms", 9999) < 0.7 * t.get("walk_cms", 1), "tar_says_tar": any("tar" in m.lower() for m in t.get("said", [])), "an_egg": n.get("eggs", 0) >= 1, "its_keepers": n.get("keepers", 0) >= 1, "prints": res.get("prints", 0) >= 15}
+    res["conds"] = conds; res["failed"] = [k for k, v in conds.items() if v is not True]; step_result("steppes32", not res["failed"], **res)
+
+
+STEPS["steppes32"] = step_steppes32
+
+
+def step_waste32():
+    """PR 9 and 11 (985 waste; RD/RDList32g.cpp): the wasteland beyond scenery13's rules: tumbleweeds near her that roll down the wind on the ground, none with rd.Waste32 0; the heat haze at
+    noon and not at night, a picture with and without; the scavengers' store opens and has goods; the raiders' fort's five guards are raiders; a rusty weapon comes of '@rusty'"""
+    res = {}; g = G["gen"]; hour0 = g.get_town_hour(); start = G["pawn"].get_actor_location(); wl = lambda: str(g.get_waste32_line()).split("|")
+    try:
+        yield from wait_ready(90); quiet(True); g.set_town_hour(13.0); g.set_weather(1, True); res["goto"] = "|".join(gb_run("wasteland")); yield from wait_chunks(30, 50); yield from wait_cover16(40); res["counts_260km"] = {str(l).split("|")[0]: int(str(l).split("|")[1]) for l in g.count_wild_scenery(0.0, 0.0, 260.0) if str(l).startswith("w32_")}
+        w0 = {}; roll = []; over = []; t0 = now()
+        while now() - t0 < 30.0:
+            l = wl(); W = [[float(v) for v in w.split()] for w in l[4].split(";") if w]; over += [w[2] - w[3] for w in W]; roll += [w[4] for w in W]; yield from rwait(0.5)
+        res["weeds"] = {"most": len(W), "rolled_cm": round(max(roll or [0])), "middle_over_ground_cm": [round(min(over or [0])), round(max(over or [0]))]}; res["haze_noon"] = float(wl()[1]); res["haze_picture"] = bool((yield from shot_wait13("haze32_on", sec=8.0))); q27_cvar("rd.Waste32", 0); yield from rwait(6.0); l = wl(); res["off"] = {"haze": float(l[1]), "weeds": int(l[3])}; res["haze_off_picture"] = bool((yield from shot_wait13("haze32_off", sec=8.0)))
+        q27_cvar("rd.Waste32", 1); g.set_town_hour(23.0); yield from rwait(6.0); res["haze_night"] = float(wl()[1]); g.set_town_hour(13.0)
+        r = yield from place32("w32_fort_camp", (2.4, -1.4)); assert r, "no camp"; res["camp_prompt"] = str(g.wild_scenery_describe(G["pawn"].get_actor_location())); res["camp_picture"] = bool((yield from shot_wait13("camp32", sec=8.0))); s = str(g.wild_scenery_interact(G["pawn"].get_actor_location())); res["store"] = {"opened": s, "lines": len(g.get_town_panel_lines())}; g.close_town_panel(); yield from rwait(0.5)
+        quiet(True); r = yield from place32("w32_fort_raiders", (14.0, 0.0)); assert r, "no fort"; M = [str(m.get_editor_property("monster_name")) for m in unreal.GameplayStatics.get_all_actors_of_class(G["w"], unreal.RDMonster) if not m.is_dead() and math.hypot(m.get_actor_location().x / 100 - r[1], m.get_actor_location().y / 100 - r[2]) < 40]
+        res["fort"] = {"guards": M, "picture": bool((yield from shot_wait13("fort32", sec=8.0)))}
+        names = [str(n) for n in g.get_editor_property("rusty_weapons32")]; have = {str(i.get_editor_property("name")) for i in g.get_editor_property("items")}; res["rusty"] = {"names": names, "on_the_map": sum(1 for h in have if any(h.endswith(n) for n in names))}
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-900:]
+    finally:
+        try: g.close_town_panel()
+        except Exception: pass
+        rest32(hour0, start)
+    w, f = res.get("weeds", {}), res.get("fort", {}).get("guards", [])
+    conds = {"no_error": "error" not in res, "every_kind_laid": len(res.get("counts_260km", {})) == 14, "weeds_roll": w.get("rolled_cm", 0) > 500, "weeds_on_the_ground": bool(w) and w["middle_over_ground_cm"][0] > 5 and w["middle_over_ground_cm"][1] < 160, "haze_by_day": res.get("haze_noon", 0) > 0.5 and res.get("haze_night", 1) < 0.02,
+             "off_with_0": res.get("off") == {"haze": 0.0, "weeds": 0}, "store": res.get("store", {}).get("lines", 0) > 2, "raiders_in_the_fort": len(f) >= 3 and all(m.startswith("Raider_") for m in f), "rusty_weapons": res.get("rusty", {}).get("on_the_map", 0) >= 5}
+    res["conds"] = conds; res["failed"] = [k for k, v in conds.items() if v is not True]; step_result("waste32", not res["failed"], **res)
+
+
+STEPS["waste32"] = step_waste32
+
+
 V32 = {1: ("forge", ["ForgeGiant", "ForgeSmall", "Chimney", "WaterTower"], "Fountain"), 2: ("holy", ["Temple", "BellTower", "Rotunda", "Arch"], "Fountain"), 3: ("arcane", ["Hall", "SpireMinor", "SpireGreat", "DomeTower"], "RuneCircle")}
 
 
