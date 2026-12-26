@@ -860,3 +860,8 @@ A continent of 150 x 150 km round Brokenspire (300 x 300 km until the list of 20
 - **A table's rows are given, not the table**: `985 biomes` adds the two names to the rows the json gives them and leaves the rest of the level's table; an earlier stage run again afterwards writes the names itself, and `985 biomes` says "0 rows given".
 - **`985 biomes` needs the plants' first run**: the steppes' foliage names meshes that `985 plants` makes; run alone on a level without them it fails.
 - **What a village is, is decided before its houses**: a kind that asks for a landmark must be known when the house slots are cut, or the landmark stands on a house.
+
+## What a monster can do (the list of 2026-12-25, PR 6: `RD/RDList32b.cpp`, `888 bodies32`)
+
+- **A long beast is not its capsule**: aimed at its middle, a blow at its head missed and its tail passed through her. Distances are asked of balls on its bones; the capsule stays its only collision.
+- **A rule for a few kinds is a field, off by default**: 80 kinds share the monster's code; the test asks an old kind the same questions as before.

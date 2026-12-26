@@ -1732,3 +1732,15 @@ Its fifth PR (C++ `RD/RDList30c.cpp`), behind `rd.Houses30` (0: the houses as la
 - **The save** has a world version of its own (11 to 14 with the older switches); a save of another version loads at Brokenspire and says so.
 - **Console:** `rd.GoToBiome dinosaur`, `rd.GoToBiome wasteland`, `rd.GoToVillage [forge|holy|arcane]`.
 - **Measured** (`888 world32 -Light`, `test_w32d.json`, with the list's later parts in the game): from where she stood the steppes are 12 km off and the wasteland 22 km; 32 of 32 traces met the ground in each, without a hole, the largest step over 2 m 0.56 and 0.41 m. In 30 km of Brokenspire stand 85 forge, 80 holy, 60 arcane and 337 plain villages, the nearest of each kind 3.0 to 4.6 km off, no house on a landmark's pad. A save of the new world loads where she stood; one of version 8 loads at Brokenspire with what she carried.
+
+## What a monster can do (the list of 2026-12-25, PR 6)
+
+`RD/RDList32b.cpp`; every rule is a field of its kind (`FRDMonsterDef`), off by default: the kinds without them are as they were.
+
+- **A run** with a clip and a speed of its own, the clips crossfaded.
+- **A blow with a way of its own**: a tail strikes behind and beside; the beast turns only when none of its blows goes where its foe is.
+- **A body**: balls on its bones (`rd.BodyBones32`). Blows, bolts and spells take the nearest of them, its own blows reach from them, and she is eased out of them.
+- **Sides**: a kind fights the kinds of the sides it names, within `rd.SideFights32` fights at a time; a death between them pays her nothing.
+- **Herds**: one struck wakes the others; each runs or fights.
+- **Far poses** (`rd.FarPose32`): past 35, 90 and 200 m the pose is made 20, 8 and 3 times a second, only while drawn.
+- **Measured** (`888 bodies32 -Light`, `test_p32d.json`), on the elephant and the troll: with a body she is kept 46 cm off its nearest ball where before she walked into it, and a dagger reaches it from 86 cm off its bone (220 cm short of its capsule). The Ankylosaurus struck her behind it with its tail 1.3 s after she came, turning 2.4 degrees. A run went 520 cm/s with 87 % of its clip a running one. Two sides fought four fights and paid no gold, none with the switch at 0. A herd struck at one ran from 2 to 14 m to 32 to 46 m. The pose's step went 0, 1 and 2 at 15, 60 and 120 m.

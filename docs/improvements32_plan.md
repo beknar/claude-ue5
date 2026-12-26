@@ -89,7 +89,7 @@ mesh: planted feet's slide, the stride's speed, the lowest point, no limb throug
 **Tyrannosaurus** (12 m), **Allosaurus** (8.5 m), **Velociraptor** (feathered, 2 m), **Dilophosaurus** (6 m), **Spinosaurus** (14 m, by water), **Pteranodon** (6 m across,
 Glide and Flap), **Compsognathus** (1 m, in swarms). Clips: Idle, Walk, Run, Attack1 to 3 (bite, tail, claw), Roar, Hit, Death.
 
-## PR 6: what a monster can do (C++ `RDList32b.cpp`, `RDMonster.cpp`; no stage)
+## PR 6: what a monster can do (C++ `RDList32b.cpp`, `RDMonster.cpp`; no stage) - done
 
 What the dinosaurs, zombies and vehicles need and `ARDMonster` lacks. The other kinds are unchanged: each is a field that is off by default.
 
