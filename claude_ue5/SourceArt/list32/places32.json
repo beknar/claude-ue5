@@ -128,7 +128,7 @@
    "uses": [
     "do=loot;x=6;y=-4;r=2.6;verb=search;what=tyrant's skull;things=Tyrant Tooth|1|1|0.35,Dinosaur Horn|1|1|0.4,Raptor Claw|1|2|0.7;spawn=Dino_Dilophosaurus32:2:Bone Picker;text=You work something loose from the jaw. The noise carries."
    ],
-   "loot": "Dinosaur Horn|1|1|0.5,Raptor Claw|1|3|0.7,Coarse Hide|1|2|0.6",
+   "loot": "Dinosaur Horn|1|1|0.5;Raptor Claw|1|3|0.7;Coarse Hide|1|2|0.6",
    "parts": [
     "L=clear;r=13",
     "L=at;p=p32_RibCage#;x=0;y=0;s=1;yaw=rand;sink=6",
@@ -136,7 +136,8 @@
     "L=at;p=p32_Skull_Tyrant#;x=6;y=-4;s=1;yaw=rand;sink=5",
     "L=at;p=p32_Skull_Horned#;x=4;y=7;s=1;yaw=rand;sink=5",
     "L=scatter;p=p32_LimbBone#;n=6;r=12;r0=4;s=0.8-1.1;yaw=rand;tilt=5;sink=5",
-    "L=scatter;p=p32_BoneHeap#;n=2;r=11;r0=7;s=0.9-1.2;yaw=rand;sink=5"
+    "L=scatter;p=p32_BoneHeap#;n=2;r=11;r0=7;s=0.9-1.2;yaw=rand;sink=5",
+    "L=at;box=Chest;x=-1.5;y=0.6;yaw=rand"
    ]
   },
   {
@@ -249,7 +250,7 @@
     "dinosaur steppes"
    ],
    "weight": 0.8,
-   "loot": "Dinosaur Horn|1|2|0.8,Thick Hide|1|2|0.7,Raptor Claw|1|2|0.5,Small Healing Potion|1|2|0.5",
+   "loot": "Dinosaur Horn|1|2|0.8;Thick Hide|1|2|0.7;Raptor Claw|1|2|0.5;Small Healing Potion|1|2|0.5",
    "parts": [
     "L=clear;r=9",
     "L=at;p=p32_RibCage#;x=0;y=0;s=1.05;yaw=fixed;sink=8",
@@ -328,14 +329,15 @@
    "uses": [
     "do=loot;x=1.8;y=-1.8;r=2.4;verb=search;what=junk;things=Scrap Metal|1|3|0.8,Old Battery|1|1|0.25,Engine Part|1|1|0.2,Tin of Beans|1|2|0.4,Canteen of Water|1|1|0.3,Spent Cartridges|1|3|0.5,@rusty|1|1|0.15;reuse=1800"
    ],
-   "loot": "@rusty|1|1|0.4,Scrap Metal|1|3|0.8,Old Battery|1|1|0.25,Engine Part|1|1|0.2,Tin of Beans|1|2|0.4,Canteen of Water|1|1|0.3",
+   "loot": "@rusty|1|1|0.4;Scrap Metal|1|3|0.8;Old Battery|1|1|0.25;Engine Part|1|1|0.2;Tin of Beans|1|2|0.4;Canteen of Water|1|1|0.3",
    "parts": [
     "L=clear;r=8",
     "L=at;p=p32_JunkHeap_A#;x=0;y=0;s=1.1;yaw=rand;sink=4",
     "L=at;p=p32_JunkHeap_B#;x=4.6;y=2;s=1;yaw=rand;sink=4",
     "L=at;p=p32_CarHeap#;x=-6;y=2;s=1;yaw=rand;sink=5",
     "L=scatter;p=p32_Barrel#;n=5;r=8;r0=4;s=0.95-1.05;yaw=rand;tilt=5;sink=3",
-    "L=scatter;p=p32_TyreStack#;n=3;r=8;r0=4;s=1;yaw=rand;sink=2"
+    "L=scatter;p=p32_TyreStack#;n=3;r=8;r0=4;s=1;yaw=rand;sink=2",
+    "L=at;box=Crate;x=-2.6;y=-2.4;yaw=rand"
    ]
   },
   {
@@ -347,7 +349,7 @@
    ],
    "weight": 1.0,
    "guards": 3,
-   "loot": "Tin of Beans|1|3|0.9,Canteen of Water|1|2|0.8,Scrap Metal|1|2|0.6,@rusty|1|1|0.3",
+   "loot": "Tin of Beans|1|3|0.9;Canteen of Water|1|2|0.8;Scrap Metal|1|2|0.6;@rusty|1|1|0.3",
    "parts": [
     "L=clear;r=13",
     "L=at;p=p32_PetrolStation#;x=0;y=0;s=1;yaw=fixed;sink=2",
@@ -370,7 +372,7 @@
    ],
    "weight": 1.0,
    "guards": 2,
-   "loot": "Tin of Beans|1|2|0.7,Scrap Metal|1|3|0.7,Small Healing Potion|1|2|0.5,@rusty|1|1|0.3",
+   "loot": "Tin of Beans|1|2|0.7;Scrap Metal|1|3|0.7;Small Healing Potion|1|2|0.5;@rusty|1|1|0.3",
    "parts": [
     "L=clear;r=9",
     "L=at;p=p32_House_Ruin_A#;x=0;y=0;s=1;yaw=fixed;sink=1",
@@ -389,7 +391,7 @@
    ],
    "weight": 1.0,
    "guards": 2,
-   "loot": "Tin of Beans|1|2|0.7,Canteen of Water|1|1|0.5,Old Battery|1|1|0.4,@rusty|1|1|0.3",
+   "loot": "Tin of Beans|1|2|0.7;Canteen of Water|1|1|0.5;Old Battery|1|1|0.4;@rusty|1|1|0.3",
    "parts": [
     "L=clear;r=9",
     "L=at;p=p32_House_Ruin_B#;x=0;y=0;s=1;yaw=fixed;sink=1",
@@ -410,7 +412,7 @@
    "uses": [
     "do=lore;x=3.5;y=0;r=3;verb=listen at;what=bunker door;spawn=Waste_Zombie32:3:Bunker Keeper;text=You knock. For a while there is nothing. Then, from a long way down, something knocks back."
    ],
-   "loot": "Canteen of Water|1|3|0.9,Tin of Beans|2|4|0.9,Spent Cartridges|1|4|0.8,@rusty|1|1|0.6",
+   "loot": "Canteen of Water|1|3|0.9;Tin of Beans|2|4|0.9;Spent Cartridges|1|4|0.8;@rusty|1|1|0.6",
    "parts": [
     "L=clear;r=9",
     "L=at;p=p32_BunkerDoor#;x=0;y=0;s=1;yaw=fixed;sink=4",
@@ -428,7 +430,7 @@
    ],
    "weight": 0.6,
    "guards": 3,
-   "loot": "Engine Part|1|2|0.8,Old Battery|1|2|0.7,Canteen of Water|1|3|0.8,Spent Cartridges|1|4|0.7,@rusty|1|1|0.5",
+   "loot": "Engine Part|1|2|0.8;Old Battery|1|2|0.7;Canteen of Water|1|3|0.8;Spent Cartridges|1|4|0.7;@rusty|1|1|0.5",
    "uses": [
     "do=lore;x=12;y=4.5;r=3;verb=look at;what=cockpit;text=Two seats. One of the belts was cut."
    ],
@@ -455,7 +457,7 @@
    "uses": [
     "do=loot;x=3.4;y=-6.2;r=2.4;verb=search;what=raiders' stores;things=@rusty|1|1|0.6,Tin of Beans|1|3|0.8,Scrap Metal|1|3|0.8,Canteen of Water|1|2|0.7"
    ],
-   "loot": "@rusty|1|1|0.7,Engine Part|1|2|0.6,Old Battery|1|2|0.6,Spent Cartridges|2|5|0.9",
+   "loot": "@rusty|1|1|0.7;Engine Part|1|2|0.6;Old Battery|1|2|0.6;Spent Cartridges|2|5|0.9",
    "parts": [
     "L=clear;r=13",
     "L=arc;p=p32_Fort_Wall#;n=14;r=11;a=180;span=300;yaw=out;sink=4",

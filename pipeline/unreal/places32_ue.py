@@ -110,7 +110,7 @@ def run(P, level, which, again=""):
             q = kv(l); ok = ("p" not in q or any(t.startswith(q["p"]) for t in table)) and ("fx" not in q or "f13_" + q["fx"] in fx) and ("decal" not in q or q["decal"] in dec)
             if ok: parts.append(l)
             else: dropped.append(f"{K['name']}: {q.get('p') or q.get('fx') or q.get('decal')}")
-        for t in [t for u in K.get("uses", []) for t in kv(u).get("things", "").split(",") if t] + [t for t in K.get("loot", "").split(",") if t]:
+        for t in [t for u in K.get("uses", []) for t in kv(u).get("things", "").split(",") if t] + [t for t in K.get("loot", "").split(";") if t]:
             t = t.split("|")[0]; assert t.startswith("@") or t in items, (K["name"], "no item", t, "(985 things first)")
         for w in [w for w in K.get("keepers", "").split("+") if w] + [kv(u)["spawn"].split(":")[0] for u in K.get("uses", []) if "spawn" in kv(u)]: assert any(m.startswith(w) for m in mon), (K["name"], "no monster", w)
         for f in K.get("folk", []): assert any(n.startswith(f.split("|")[0]) for n in folk), (K["name"], "no townsfolk", f[:20])
