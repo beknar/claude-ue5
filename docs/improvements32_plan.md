@@ -127,7 +127,7 @@ door, a crashed aircraft, a survivors' fort of scrap. Cars and wrecks can be sea
 **New in Blender:** three mutants (a hulking brute, a many-armed crawler, a spitting bloater) and a wasteland dog, with all their clips. **From packs:** zombies (shambling,
 a few that run, thicker by night). They fight the survivors too. **Test:** `888 wastefoes32`.
 
-## PR 11: survivors in arms (`rustarms32.py`, `985 survivors`)
+## PR 11: survivors in arms (`rustarms32.py`, `985 survivors`) - done
 
 - **Rusty arms in Blender:** a pipe rifle, a sawn-off shotgun, a bolt pistol, a scoped rifle, and a rebar club, a saw-blade axe, a machete, a pipe wrench, a stop-sign shield.
 - **Survivors** (bodies of `NPC_Distopia`, `Prisoners`): some hostile in bands, some who trade by a fire. Shot from the barrel's end, each gun its own sound, spread and

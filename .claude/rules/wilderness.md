@@ -878,3 +878,7 @@ A continent of 150 x 150 km round Brokenspire (300 x 300 km until the list of 20
 ## The wasteland's creatures (the list of 2026-12-25, PR 10: `985 wastefoes`, `888 wastefoes32`)
 
 - **A look's name ends in its letter**: the second coat of a kind is a kind of its own (`<name>_B`); a table by a kind's name (`979 types`) must find it under the first's.
+
+## Gunmen (the list of 2026-12-25, PR 11: `RD/RDList32f.cpp`, `888 survivors32`)
+
+- **Cover is asked, not placed**: 24 ways round it are traced to what stands within 12 m, and the ground behind each thing asked; a place that hides its chest and has a step to a side that sees her is cover. Twenty points at fixed distances missed a wall 5 m off; a hill far off is no cover. At most 500 questions a look.
