@@ -23382,3 +23382,77 @@ def step_junkcars32():
 
 
 STEPS["junkcars32"] = step_junkcars32
+
+
+def foes32(res, ids, biome, tag, sizes):
+    """the shared part of wastefoes32 and dinos32: she in the biome at noon on open ground; each kind of `ids` stood alone 9 m before her with its tick on (its size, its
+    feet against the ground under it, a picture), then, unless peaceful, let at her for 12 s (its blows land, or its shot). sizes: {name: (least, most) height cm}"""
+    g = G["gen"]; c = cb(); r = gb_run(biome); res["goto"] = "|".join(r); yield from wait_chunks(30, 50); yield from wait_cover16(40); yield from rwait(1.0)
+    her = lambda: G["pawn"].get_actor_location(); p0 = her(); best = None
+    for i in range(-3, 4):
+        for j in range(-3, 4):
+            x, y = p0.x / 100 + 60 * i, p0.y / 100 + 60 * j; q = [sample(x + 20 * a, y + 20 * b) for a in (-1, 0, 1) for b in (-1, 0, 1)]
+            if any(s["water"] or s["biome"] != biome for s in q): continue
+            s = max(k["h"] for k in q) - min(k["h"] for k in q)
+            if best is None or s < best[0]: best = (s, x, y)
+    assert best, "no open ground in " + biome; hx, hy = best[1], best[2]; tier = max(1, min(30, int(g.get_wild_tier_at(hx, hy)))); res.update(slope_m=round(best[0], 1), tier=tier, at=[round(hx), round(hy)])
+    ground_put(hx, hy); yield from wait_chunks(20, 50); yield from rwait(1.0); g.clear_test_herds32(); D = {str(d.get_editor_property("name")): d for d in g.get_editor_property("monsters")}; out = {}
+    def face(q): p = her(); G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-4, yaw=math.degrees(math.atan2(q.y - p.y, q.x - p.x))))
+    for k in ids:
+        if k not in D: out[k] = {"missing": True}; continue
+        d = D[k]; far = max(6.0, sizes.get(k, (0, 200))[1] / 55.0); quiet(True); ground_put(hx, hy); m = g.spawn_wild_foe29(k, hx + far, hy, tier); assert m, (k, "not spawned"); yield from rwait(0.9); face(m.get_actor_location())
+        q = m.get_actor_location(); b = m.mesh.get_bone_names() if hasattr(m.mesh, "get_bone_names") else [m.mesh.get_bone_name(i) for i in range(m.mesh.get_num_bones())]; z = [m.mesh.get_socket_location(n).z for n in b if str(n).lower() not in ("root", "ik_foot_root", "ik_hand_root", "ik_hand_gun")]
+        e = {"height_cm": round(max(z) - g.wild_ground_z(q)), "low_bone_cm": round(min(z) - g.wild_ground_z(q), 1), "health": round(m.get_max_health()), "picture": bool((yield from shot_wait13(tag + "_" + k.replace("32", "").lower(), sec=8.0)))}
+        quiet(False); hits = 0; loss = 0.0; far0 = b32_dist(her(), m.get_actor_location()); least = far0; c.set_health(c.get_max_health()); last = c.get_health(); t0 = now(); br = set(); moved = 0.0; prev = m.get_actor_location()
+        while now() - t0 < 12.0 and hits < 3:
+            h_ = c.get_health()
+            if h_ < last - 0.01: hits += 1; loss += last - h_
+            c.set_health(c.get_max_health()); last = c.get_health(); l = m.get_actor_location(); moved += b32_dist(prev, l); prev = l; least = min(least, b32_dist(her(), l)); br.add(b32_line(m)["branch"]); face(l); yield
+        e.update(hits=hits, loss=round(loss, 1), least_cm=round(least), moved_cm=round(moved), branches=sorted(br)); quiet(True); h0 = m.get_health(); m.apply_damage(1e7, G["pawn"]); yield from rwait(3.2)
+        e["dies"] = bool(m.is_dead()) if hasattr(m, "is_dead") else m.get_health() <= 0; z = [m.mesh.get_socket_location(n).z for n in b]; e["lies_cm"] = round(max(z) - g.wild_ground_z(m.get_actor_location())); m.destroy_actor(); out[k] = e; yield from rwait(0.2)
+    res["kinds"] = out; return hx, hy, tier
+
+
+def step_wastefoes32():
+    """the list of 2026-12-25, PR 10 (985 wastefoes, creatures32_ue.py; RD/RDList32c.cpp's groups): the wasteland's four mutants and its two zombies:
+    - each stands on the ground at its size, comes at her and hurts her (the Bloater by its spit too), dies and lies down (pictures looked at apart);
+    - a horde laid whole: 6 or more, moving; mutants and zombies set side by side fight each other with nobody at her;
+    - each of the five groups found on the map within 8 km, and none with rd.Herds32 0"""
+    res = {}; g = G["gen"]; hour0 = g.get_town_hour(); start = G["pawn"].get_actor_location(); extra = []; ids = ["Waste_Brute32", "Waste_Bloater32", "Waste_Crawler32", "Waste_Dog32", "Waste_Zombie32", "Waste_ZombieWoman32"]
+    H = {"Waste_Brute32": (200, 330), "Waste_Bloater32": (140, 240), "Waste_Crawler32": (80, 200), "Waste_Dog32": (70, 160), "Waste_Zombie32": (130, 215), "Waste_ZombieWoman32": (130, 215)}
+    try:
+        yield from wait_ready(90)
+        if str(g.get_editor_property("current_hero")) != "Warrior": g.switch_hero("Warrior"); yield from rwait(1.0); refresh(); g = G["gen"]
+        quiet(True); g.set_town_hour(12.0); g.set_weather(1, True); hx, hy, tier = yield from foes32(res, ids, "wasteland", "foe", H)
+        res["horde"] = {"laid": g.lay_test_herd32("Waste_Horde", hx + 25, hy, 8, tier)}; yield from rwait(4.0); L = [m for m in unreal.GameplayStatics.get_all_actors_of_class(G["w"], unreal.RDMonster) if str(m.get_editor_property("monster_name")).startswith("Waste_Zombie")]
+        a = [m.get_actor_location() for m in L]; yield from rwait(6.0); res["horde"].update(bodies=len(L), moved=sum(1 for m, q in zip(L, a) if b32_dist(q, m.get_actor_location()) > 60)); g.clear_test_herds32()
+        for m in L:
+            try: m.destroy_actor()
+            except Exception: pass
+        yield from rwait(0.4); ground_put(hx - 30, hy); A = [g.spawn_wild_foe29("Waste_Dog32", hx + 10, hy + 2 * i, tier) for i in range(2)]; B = [g.spawn_wild_foe29("Waste_Zombie32", hx + 16, hy + 2 * i, tier) for i in range(2)]; extra += A + B; f0 = [m.get_health() for m in A + B]; t0 = now()
+        while now() - t0 < 15.0: yield
+        f1 = [m.get_health() if unreal.SystemLibrary.is_valid(m) else 0.0 for m in A + B]; res["sides"] = {"hounds_lost": round(sum(f0[:2]) - sum(f1[:2]), 1), "zombies_lost": round(sum(f0[2:]) - sum(f1[2:]), 1)}; n = {}
+        for sw in (1, 0):
+            q27_cvar("rd.Herds32", sw); n[str(sw)] = {}
+            for l in g.get_herds32(hx, hy, 8000.0): k = str(l).split("|")[1]; n[str(sw)][k] = n[str(sw)].get(k, 0) + 1
+        res["groups_8km"] = n
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-900:]
+    finally:
+        def rid():
+            g.clear_test_herds32()
+            for m in extra:
+                try: m.destroy_actor()
+                except Exception: pass
+        for f_ in (rid, lambda: q27_cvar("rd.Herds32", 1), lambda: q27_cvar("rd.Weather", "auto"), lambda: g.set_town_hour(hour0), lambda: cb().set_health(cb().get_max_health()), lambda: g.wild_put_her(start.x / 100, start.y / 100)):
+            try: f_()
+            except Exception: pass
+        quiet(False)
+    K = res.get("kinds", {}); n = res.get("groups_8km", {}); sd = res.get("sides", {}); W = [e for e in K.values() if not e.get("missing")]
+    conds = {"no_error": "error" not in res, "all_there": len(W) == 6, "their_size": len(W) == 6 and all(H[k][0] <= K[k]["height_cm"] <= H[k][1] for k in ids), "on_the_ground": bool(W) and all(-12 <= e["low_bone_cm"] <= 25 for e in W), "each_hurts_her": bool(W) and all(e["hits"] >= 1 for e in W), "each_dies": bool(W) and all(e["dies"] for e in W),
+             "a_horde": res.get("horde", {}).get("bodies", 0) >= 6 and res["horde"]["moved"] >= 3, "sides_fight": sd.get("hounds_lost", 0) > 0 and sd.get("zombies_lost", 0) > 0, "all_groups": {"Waste_Brutes", "Waste_Bloaters", "Waste_Crawlers", "Waste_Hounds", "Waste_Horde"} <= set(n.get("1", {})), "none_with_0": not n.get("0", {"x": 1})}
+    res["conds"] = conds; res["failed"] = [k for k, v in conds.items() if v is not True]; step_result("wastefoes32", not res["failed"], **res)
+
+
+STEPS["wastefoes32"] = step_wastefoes32
