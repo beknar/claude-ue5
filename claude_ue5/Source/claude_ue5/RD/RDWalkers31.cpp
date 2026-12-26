@@ -86,8 +86,24 @@ float ARDWalkers31::Rand01(FRDWalker31& W, uint32 Salt) const
 }
 
 /** what the lanes were made for: the street's ground (its things, posts, places of work) and the wagon's way */
+void ARDWalkers31::InitVillage32(ARDDungeonGenerator* InGen, int32 InVillage, int32 InPlan, const TArray<TArray<FVector>>& InLanes, uint32 InSeed)
+{
+	Gen = InGen; Village32 = InVillage; Plan32 = InPlan; Lanes32 = InLanes; Seed = InSeed; Key = 1u; KeySince = GetWorld() ? GetWorld()->GetTimeSeconds() : 0.f;
+}
+
+float ARDWalkers31::GroundAt(const FVector2D& P) const
+{
+	if (Village32 < 0) return Section->CrowdGroundZ24(P);
+	// (a village's paving over the ground: the highest walked thing under its feet within a step of the ground)
+	const float G = Gen->WildGroundZ(FVector(P.X, P.Y, 0.0));
+	FHitResult H; FCollisionObjectQueryParams Op; Op.AddObjectTypesToQuery(ECC_WorldStatic);
+	FCollisionQueryParams Qp(SCENE_QUERY_STAT(RDWalkers32Ground), false, this);
+	return GetWorld()->LineTraceSingleByObjectType(H, FVector(P.X, P.Y, G + 45.f), FVector(P.X, P.Y, G - 20.f), Op, Qp) ? (float)FMath::Max(H.ImpactPoint.Z, (double)G) : G;
+}
+
 uint32 ARDWalkers31::GroundKey() const
 {
+	if (Village32 >= 0) return 1u;
 	const ARDSection* Sec = Section.Get(); const ARDDungeonGenerator* G = Gen.Get();
 	if (!Sec || !G) return 0;
 	const ARDCrowd24* C = G->Crowd24;
@@ -104,6 +120,15 @@ void ARDWalkers31::Note(const TCHAR* Ev, const FRDWalker31& W, bool bSeen)
 bool ARDWalkers31::Free(const FVector& P, float R, float Low, float High) const
 {
 	const ARDSection* Sec = Section.Get(); const ARDDungeonGenerator* G = Gen.Get(); const UWorld* Wd = GetWorld();
+	if (Village32 >= 0 && G && Wd)
+	{
+		// (the list of 2026-12-25, PR 13: level enough under it, nothing standing where its body goes)
+		const float Z = GroundAt(FVector2D(P));
+		for (int32 K = 0; K < 8; ++K) if (FMath::Abs(GroundAt(FVector2D(P) + FVector2D(FMath::Cos(K * UE_PI / 4.f), FMath::Sin(K * UE_PI / 4.f)) * R) - Z) > 12.f + R * 0.3f) return false;
+		const float Lo = FMath::Max(Low, 60.f + R * 0.3f);
+		FCollisionObjectQueryParams Op; Op.AddObjectTypesToQuery(ECC_WorldStatic); Op.AddObjectTypesToQuery(ECC_WorldDynamic);
+		return !Wd->OverlapAnyTestByObjectType(FVector(P.X, P.Y, Z + (Lo + High) * 0.5f), FQuat::Identity, Op, FCollisionShape::MakeBox(FVector(R * 0.9f, R * 0.9f, FMath::Max((High - Lo) * 0.5f, 10.f))), FCollisionQueryParams(SCENE_QUERY_STAT(RDWalkers32Free), false, this));
+	}
 	if (!Sec || !G || !Wd || RDW31OnTile(Sec, P)) return false;
 	// (the street's own rule under its middle and round it: tiles, footprints, spots, posts, doorways; the outer ring 15 cm in, that rule's own
 	// radius being 30)
@@ -136,7 +161,7 @@ bool ARDWalkers31::Free(const FVector& P, float R, float Low, float High) const
 bool ARDWalkers31::MakeLane(FRDWalker31& W) const
 {
 	const ARDDungeonGenerator* G = Gen.Get(); const ARDSection* Sec = Section.Get();
-	if (!G || !Sec || !G->WalkerKinds31.IsValidIndex(W.Kind) || W.Lane.Num() < 2) return false;
+	if (!G || !Ready32() || !G->WalkerKinds31.IsValidIndex(W.Kind) || W.Lane.Num() < 2) return false;
 	const FRDWalkerKind31& K = G->WalkerKinds31[W.Kind];
 	const float Sc = K.Scale, Side = K.Loop * Sc, R = K.Radius * Sc + Side, Lo = K.Low * Sc - K.Hover, Hi = K.Height * Sc + K.Hover;
 	// ---- a point each 1.5 m of the street's middle, moved aside where it is not free
@@ -213,7 +238,7 @@ bool ARDWalkers31::MakeLane(FRDWalker31& W) const
 		for (int32 J = 1; J < 8; ++J) { const FVector O = -Off(0); const float A = J * UE_PI / 8.f; Lp.Add(Line[0] + O * FMath::Cos(A) + FVector(O.Y, -O.X, 0.f) * FMath::Sin(A)); }
 		W.Lane = Lp; W.bLoop = true;
 	}
-	for (FVector& P : W.Lane) P.Z = Sec->CrowdGroundZ24(FVector2D(P));
+	for (FVector& P : W.Lane) P.Z = GroundAt(FVector2D(P));
 	W.LaneLen = RDW31Len(W.Lane, W.bLoop);
 	return true;
 }
@@ -223,6 +248,15 @@ void ARDWalkers31::Plan()
 {
 	const ARDDungeonGenerator* G = Gen.Get(); const ARDSection* Sec = Section.Get();
 	Waiting.Reset(); PlanAt = 0; NoRoom = 0;
+	if (Village32 >= 0 && G)
+	{
+		// (a village's: a walker a lane, the kinds of its city by its seed, none over a man's width and a half to a side)
+		TArray<int32> Ks; for (int32 K = 0; K < G->WalkerKinds31.Num(); ++K) if (const FRDWalkerKind31& Kd = G->WalkerKinds31[K]; Kd.Plan == Plan32 && Kd.Mesh && Kd.Walk && (Kd.Radius + Kd.Loop) * Kd.Scale <= 260.f) Ks.Add(K);
+		FRandomStream Rs((int32)Seed); for (int32 J = Ks.Num() - 1; J > 0; --J) Ks.Swap(J, Rs.RandRange(0, J));
+		for (int32 I = 0; I < Lanes32.Num() && Ks.Num() > 0; ++I) { FRDWalker31 W; W.Id = I + 1; W.Kind = Ks[I % Ks.Num()]; W.Way = I; W.Lane = Lanes32[I]; Waiting.Add(W); }
+		UE_LOG(LogRDWalkers31, Log, TEXT("RDWALKERS32 village %d: %d planned of %d kinds"), Village32, Waiting.Num(), Ks.Num());
+		return;
+	}
 	if (!G || !Sec) return;
 	TArray<FRDWanderWay25> Ways; Sec->WanderWays25(false, Ways);
 	TArray<float> Len; TArray<TArray<int32>> On; On.SetNum(Ways.Num());
@@ -399,7 +433,7 @@ void ARDWalkers31::Place(FRDWalker31& W, float Now) const
 {
 	const FRDWalkerKind31& K = Gen->WalkerKinds31[W.Kind];
 	const float Up = K.Hover > 0.f ? K.Hover * FMath::Sin((Now / FMath::Max(K.HoverSecs, 0.5f) + W.Phase) * 2.f * UE_PI) : 0.f;
-	W.Pos.Z = Section->CrowdGroundZ24(FVector2D(W.Pos));
+	W.Pos.Z = GroundAt(FVector2D(W.Pos));
 	W.Body->SetWorldLocationAndRotation(W.Pos + FVector(0.f, 0.f, Up), FRotator(0.f, W.Yaw, 0.f));
 	if (W.Cap) W.Cap->SetWorldLocation(W.Pos + FVector(0.f, 0.f, K.Height * K.Scale * 0.5f));
 	if (W.Light) W.Light->SetWorldLocation(W.Pos + FVector(0.f, 0.f, K.LightZ * K.Scale + Up));
@@ -425,9 +459,10 @@ FString ARDWalkers31::Ahead(const FRDWalker31& W, const FVector& Dir, const FVec
 		const float D0 = FVector::Dist2D(H, W.Pos), D1 = FVector::Dist2D(H, Next);
 		if (FMath::Abs(H.Z - W.Pos.Z) < 400.f && D1 < R + RDW31HerR + 3.f && D1 < D0) return TEXT("her");
 	}
-	for (const ARDTownsfolk* T : G->TownPeople)
+	if (Village32 >= 0) for (const TWeakObjectPtr<ARDTownsfolk>& Tw : G->WildVillageFolk15) if (const ARDTownsfolk* T = Tw.Get(); T && !T->IsHidden() && !T->IsWildDead14() && InWay(T->GetActorLocation(), 34.f, 70.f)) return TEXT("a villager");
+	if (Village32 < 0) for (const ARDTownsfolk* T : G->TownPeople)
 		if (IsValid(T) && !T->IsHidden() && InWay(T->GetActorLocation(), 34.f, 70.f)) return TEXT("a townsperson");
-	if (const ARDCrowd24* C = G->Crowd24)
+	if (const ARDCrowd24* C = Village32 >= 0 ? nullptr : G->Crowd24.Get())
 		for (const FRDShopCart24& Ct : C->Carts24)
 		{
 			if (Ct.bDone) continue;
@@ -650,7 +685,7 @@ void ARDWalkers31::Step(float Dt)
 {
 	const uint64 T0 = FPlatformTime::Cycles64();
 	ARDDungeonGenerator* G = Gen.Get(); const ARDSection* Sec = Section.Get(); const UWorld* Wd = GetWorld();
-	if (!G || !Sec || !Wd || Dt <= 0.f) return;
+	if (!G || !Ready32() || !Wd || Dt <= 0.f) return;
 	Dt = FMath::Min(Dt, 0.25f); ++Steps;
 	const float Now = Wd->GetTimeSeconds();
 	const APlayerController* PC = UGameplayStatics::GetPlayerController(this, 0);
@@ -774,7 +809,7 @@ TArray<FString> ARDWalkers31::Lines() const
 	static const TCHAR* Names[4] = { TEXT("walk"), TEXT("turn"), TEXT("stand"), TEXT("vent") };
 	TArray<FString> Out;
 	const ARDDungeonGenerator* G = Gen.Get(); const ARDSection* Sec = Section.Get();
-	if (!G || !Sec) return Out;
+	if (!G || !Ready32()) return Out;
 	const float Now = GetWorld()->GetTimeSeconds();
 	for (const FRDWalker31& W : Walkers)
 	{
@@ -789,7 +824,7 @@ TArray<FString> ARDWalkers31::Lines() const
 			if (Bi == INDEX_NONE || !K.Mesh) continue;
 			const FTransform Rest = FAnimationRuntime::GetComponentSpaceTransformRefPose(K.Mesh->GetRefSkeleton(), Bi);
 			const FVector P = W.Body->GetBoneTransform(Bi).TransformPosition(Rest.InverseTransformPosition(K.FootSoles[F]));
-			Feet += FString::Printf(TEXT("%s%.2f,%.2f,%.2f"), Feet.IsEmpty() ? TEXT("") : TEXT(";"), P.X, P.Y, P.Z - Sec->CrowdGroundZ24(FVector2D(P)));
+			Feet += FString::Printf(TEXT("%s%.2f,%.2f,%.2f"), Feet.IsEmpty() ? TEXT("") : TEXT(";"), P.X, P.Y, P.Z - GroundAt(FVector2D(P)));
 		}
 		int32 Blowing = 0; for (const UNiagaraComponent* N : W.Steam) if (N && N->IsActive()) ++Blowing;
 		Out.Add(FString::Printf(TEXT("%d|%s|%.2f|%.2f|%.2f|%.2f|%s|%s|%.3f|%.2f|%s|%d|%d|%d|%d|%d|%d|%s|%.2f|%.2f|%.0f|%.0f|%.0f|%.0f|%d|%d|%d|%d"), W.Id, *K.Name.ToString(), W.Pos.X, W.Pos.Y, W.Pos.Z, W.Yaw, Names[FMath::Min<int32>(W.State, 3)],
@@ -802,7 +837,7 @@ TArray<FString> ARDWalkers31::Lines() const
 bool ARDWalkers31::Put(int32 Id, float Share)
 {
 	FRDWalker31* W = Walkers.FindByPredicate([Id](const FRDWalker31& O) { return O.Id == Id; });
-	if (!W || !W->Body || !Section.IsValid() || !Gen.IsValid()) return false;
+	if (!W || !W->Body || !Ready32()) return false;
 	FVector D; W->S = FMath::Clamp(Share, 0.f, 1.f) * W->LaneLen; W->Pos = At(*W, W->S, &D); W->Yaw = RDW31Yaw(D * W->Sign);
 	W->State = 2; W->Until = 0.f; W->SpeedNow = 0.f; W->StillSince = -1.f; W->Why.Reset();
 	if (const FRDWalkerKind31& K = Gen->WalkerKinds31[W->Kind]; K.Idle) Clip(*W, K.Idle, true, 1.f, 0.f, 0.f);

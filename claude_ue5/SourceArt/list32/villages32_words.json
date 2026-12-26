@@ -1,0 +1,15 @@
+{
+ "_doc": "The words of the people before a forge, holy or arcane village's landmark (985 villages, RDList32e.cpp): the keeper's (the forgemaster, the priest, the arcanist) and the hands'. {village} is the village's name.",
+ "Forge": {
+  "keeper": ["Mind your sleeves. The hammer does not look before it falls.", "Ashenreach taught us the trade. {village} taught us to do it with less coal.", "A clanker that limps is a clanker someone was lazy about. Not here.", "We cast the guild's gears in winter and our own ploughs in spring.", "When the big wheel stops, the whole of {village} wakes up. It is the quiet that frightens us.", "That iron came a hundred kilometres by cart. We waste none of it."],
+  "hand": ["Hot work. Good work.", "The clankers carry the ore. I carry the blame.", "Third shift this week. The furnace never sleeps, so why should I?", "You can tell the weather by the smoke. Low smoke, rain by night.", "I lost an eyebrow to that ladle. Only the one."]
+ },
+ "Holy": {
+  "keeper": ["Peace on your road, traveller. The doors of {village} are never barred by day.", "The marble was given a block at a time, by people who had little else to give.", "Vel Morrath keeps the great altar. We keep a small lamp, and it has not gone out.", "Sit a while. The bell will tell you when it is time to go.", "There are names cut in the temple floor. Walk gently over them.", "The gold is for the light, not for us. Look at it at dusk and you will see."],
+  "hand": ["We sweep the steps at dawn, before the birds.", "I came to {village} for one night. That was nine years ago.", "The bell weighs more than my father's house did.", "Bread for whoever asks. That is the rule.", "Some pilgrims walk from the coast. Their boots tell you the whole story."]
+ },
+ "Arcane": {
+  "keeper": ["Do not stand in the circle when the stones slow down. It is not dangerous. It is only very loud.", "The spire of {village} listens. Kethrys Spire speaks. Both are needed.", "Every rune on these walls was cut twice, and the second time by somebody who disagreed.", "The lights that walk here are not ghosts. Ghosts keep better hours.", "The orrery is wrong by four minutes a century. We are proud of that.", "Ask me anything. I will answer something near it."],
+  "hand": ["I copy the wards. My hand knows them better than I do.", "One of the creatures followed me home. It left before breakfast.", "Do you hear the stones hum? No? Then you are still new here.", "Ink, candle, ink, candle. That is a scribe's day.", "I dropped a lens from the top of the spire once. It is still falling, they tell me."]
+ }
+}

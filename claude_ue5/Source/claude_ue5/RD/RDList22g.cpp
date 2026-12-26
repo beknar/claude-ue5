@@ -637,7 +637,7 @@ void ARDDungeonGenerator::LayVillageWork22(ARDWildChunk* C, const FRDWildPlace& 
 	// ---- the well (the square's, at its middle): four places at it, round it, facing it (two held every grown-up's turn at the well: in
 	// the first run 15 of 31 never reached a kind of their round, the well, the oven and the pen each two places or fewer)
 	float WellR = 150.f;
-	if (const UStaticMeshComponent* Wl = RDL22gFindPiece(C, Mc, TEXT("Well"), 400.f))
+	if (const UStaticMeshComponent* Wl = RDL22gFindPiece(C, Mc, TEXT("Well"), VillageOn32(P.Style32) ? 1200.f : 400.f))
 	{
 		WellR = FMath::Max(Wl->Bounds.BoxExtent.X, Wl->Bounds.BoxExtent.Y);
 		const FVector2D Wc = FVector2D(Wl->Bounds.Origin) / 100.f;

@@ -2498,6 +2498,38 @@ public:
 	/** the villagers' lines, "<role>|<line>" (villager, villagewoman, child, any; {village} its name), from SourceArt/wilderness/village15.json */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List15") TArray<FString> WildVillageLines15;
 	TArray<TWeakObjectPtr<class ARDTownsfolk>> WildVillageFolk15;
+	// ---- the list of 2026-12-25, PR 13 (RDList32e.cpp): the forge, holy and arcane villages
+	/** their pieces (985 villages), their gates (a frame and two leaves each: Id "Forge", "Holy", "Arcane"), their people's words
+	 *  ("<Kind>:<role>|<line>") */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List32") TArray<FRDVillagePiece32> VillagePieces32;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List32") TArray<FRDGateDesign18> VillageGates32;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List32") TArray<FString> VillageLines32;
+	/** the smoke over their chimneys (none: the travellers' camps' column) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List32") TObjectPtr<UNiagaraSystem> VillageSmoke32 = nullptr;
+	/** a village of a kind laid with its own pieces (false: the kind's pieces are not on the generator, or rd.Village32 0: the old village) */
+	bool LayVillage32(ARDWildChunk* C, const FRDWildPlace& P, const struct FRDWTerraces& T);
+	const FRDVillagePiece32* VillagePiece32(int32 Style, const TCHAR* Name) const;
+	/** a kind of village's name ("Forge", "Holy", "Arcane"; "" none), whether it is laid with its own pieces */
+	static const TCHAR* VillageKind32(int32 Style);
+	bool VillageOn32(int32 Style) const;
+	/** a piece laid: At in metres, its foot on the ground there (Lift over it, cm); its moving parts, its lights, its doors, its smoke */
+	UStaticMeshComponent* LayPiece32(ARDWildChunk* C, const FRDVillagePiece32& Pc, const FVector2D& At, float Yaw, float Lift = 0.f, bool bFar = false, float Pitch = 0.f);
+	/** the people at its landmarks, laid with its households */
+	void LayVillageResidents32(ARDWildChunk* C, const FRDWildPlace& P);
+	struct FVillage32 { int32 Id = -1; int32 Style = 0; FString Name; FVector2D MidM = FVector2D::ZeroVector; TWeakObjectPtr<ARDWildChunk> Chunk; TArray<TWeakObjectPtr<UStaticMeshComponent>> Pieces;
+		TArray<FString> What; TArray<TArray<FVector>> Lanes; TArray<TWeakObjectPtr<ARDTownsfolk>> Residents; int32 Refused = 0; bool bResidents = false; };
+	TArray<FVillage32> Villages32;
+	struct FMover32 { TWeakObjectPtr<UStaticMeshComponent> Comp; FTransform Of; FRDVillageMove32 M; float Phase = 0.f; };
+	TArray<FMover32> Movers32;
+	void TickVillages32(float Dt);
+	/** the walkers of the kind of village nearest to her (RDWalkers31.cpp's, on its square's ring and its paths) */
+	UPROPERTY(Transient) TObjectPtr<ARDWalkers31> VillageWalkers32;
+	void TickVillageWalkers32(float Dt);
+	float VillageClock32 = 0.f;
+	/** tests: "village|id|kind|name|x m|y m|pieces|refused|houses|residents|lanes", "piece|<id>|<name>|x|y|z|yaw|over the ground cm|collides",
+	 *  "mover|<name>|x|y|z|roll|pitch|yaw", "resident|<title>|x|y|z" of the villages within Km */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List32") TArray<FString> GetVillage32Lines(float Km = 1.f) const;
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List32") TArray<FString> GetVillageWalkers32Lines() const;
 	float VillageFolkCheckAt15 = 0.f;
 	/** the households waiting to be laid, one a frame after the village's pieces (PR #100's review: a village's 30 to 75 people in one
 	 *  frame were a hitch, and the square's props, laid after them, came down on them) */

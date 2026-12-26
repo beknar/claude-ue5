@@ -154,7 +154,7 @@ namespace
 		{
 			const USceneComponent* Pv = Bp.Get();
 			if (!Pv || Pv == Src.Pivot.Get()) continue;
-			if (ARDWildChunk::FDoor* D = C->Doors.FindByPredicate([Pv](const ARDWildChunk::FDoor& Dd) { return Dd.Pivot.Get() == Pv; })) { D->OpenYaw = Src.OpenYaw; D->Target = Src.Target; }
+			if (ARDWildChunk::FDoor* D = C->Doors.FindByPredicate([Pv](const ARDWildChunk::FDoor& Dd) { return Dd.Pivot.Get() == Pv; })) { D->OpenYaw = D->OutYaw == Src.OutYaw ? Src.OpenYaw : -Src.OpenYaw; D->Target = Src.Target; }          // (a leaf hinged on the other side: the other way)
 		}
 	}
 
@@ -267,14 +267,19 @@ void ARDDungeonGenerator::LayPalisade22(ARDWildChunk* C, const FRDWildPlace& P, 
 	Palisades22.RemoveAll([&](const FPalisade22& X) { return X.Village == P.Id || !X.Chunk.IsValid(); });
 	if (!TerraceCube15) TerraceCube15 = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube"));
 	TArray<UStaticMesh*> Ms; WildPiecesOf(TEXT("s12_palisade#"), Ms);
+	// (the list of 2026-12-25, PR 13: a forge, holy or arcane village's own wall and gate)
+	const FRDVillagePiece32* Wall32 = VillagePiece32(P.Style32, TEXT("Wall"));
+	const FRDGateDesign18* Gate32 = Wall32 ? VillageGates32.FindByPredicate([&](const FRDGateDesign18& D) { return D.Id == FName(VillageKind32(P.Style32)); }) : nullptr;
+	if (!Gate32) Wall32 = nullptr;
+	if (Wall32) { Ms.Reset(); Ms.Add(Wall32->Mesh); }
 	if (Ms.Num() == 0 || !TerraceCube15) { UE_LOG(LogRDList22f, Warning, TEXT("RDPALISADE22 %s: no palisade piece (s12_palisade#) or no cube"), *P.Name); return; }
 	UStaticMesh* LogM = Ms[(int32)(FRDWildWorld::Hash(P.Id, 2208, Wild->Seed) % (uint32)Ms.Num())];
 	// ---- the log: turned so its long side runs along the ring, scaled to the wall's height
 	const FBox Lb = LogM->GetBoundingBox();
 	const FVector Ls = Lb.GetSize();
 	const bool bAlongY = Ls.Y > Ls.X;
-	const float S0 = RDL22fWallH / FMath::Max((float)Ls.Z, 1.f);
-	const float LogLen = (bAlongY ? Ls.Y : Ls.X) * S0;
+	const float S0 = Wall32 ? 1.f : RDL22fWallH / FMath::Max((float)Ls.Z, 1.f);
+	const float LogLen = Wall32 ? 400.f : (bAlongY ? Ls.Y : Ls.X) * S0;          // (its panels 4 m, a post on their joint)
 	// ---- the ring: past the terraces and their ramps (T.R: the farthest pad's corner and the longest ramp, 24 m), and past where the village's
 	// ways begin (VillageWayInsetM: inside the ring, so each crosses it)
 	const FVector2D MidM = T.Mid;
@@ -283,13 +288,13 @@ void ARDDungeonGenerator::LayPalisade22(ARDWildChunk* C, const FRDWildPlace& P, 
 	const double Circ = 2.0 * PI * Rc;
 	const FVector2D MidC = MidM * 100.0;
 	// ---- the gate's design: the towns' palisade gate (its frame and leaf pieces on the generator, 951 gates); the leaf's half width from its pieces
-	const FRDGateDesign18* Gd = GateDesigns18.FindByPredicate([](const FRDGateDesign18& D) { return D.Id == FName(TEXT("g12")); });
+	const FRDGateDesign18* Gd = Gate32 ? Gate32 : GateDesigns18.FindByPredicate([](const FRDGateDesign18& D) { return D.Id == FName(TEXT("g12")); });
 	FBox LeafBox(ForceInit);
 	if (Gd)
 		for (int32 K = 0; K < Gd->Leaf.Num(); ++K)
 			if (const FRDPiece* Lp = Piece(Gd->Leaf[K]); Lp && Lp->Mesh)
 				LeafBox += Lp->Mesh->GetBoundingBox().TransformBy(Lp->Adjust * (Gd->LeafXf.IsValidIndex(K) ? Gd->LeafXf[K] : FTransform::Identity));
-	const float Hl = LeafBox.IsValid ? FMath::Max(FMath::Abs((float)LeafBox.Min.Y), FMath::Abs((float)LeafBox.Max.Y)) : 206.f;
+	const float Hl = Gate32 ? 300.f : LeafBox.IsValid ? FMath::Max(FMath::Abs((float)LeafBox.Min.Y), FMath::Abs((float)LeafBox.Max.Y)) : 206.f;
 	// (the logs end 5 cm past the leaf's edge, between the frame's posts (g12's at 202 to 233 cm): a 25 cm slit stood between the leaf's box and
 	// the logs' at Hl + 25 in the first reckoning)
 	const float Wg = Hl + 5.f;
@@ -348,7 +353,7 @@ void ARDDungeonGenerator::LayPalisade22(ARDWildChunk* C, const FRDWildPlace& P, 
 	TArray<FDz> Dz;
 	for (const FRDGateDesign18& Dg : GateDesigns18)
 	{
-		if (Dg.bModern || Dg.Leaf.Num() == 0 || !(Dg.Id == FName(TEXT("g12")) || Dg.Id == FName(TEXT("g04")))) continue;
+		if (Gate32 || Dg.bModern || Dg.Leaf.Num() == 0 || !(Dg.Id == FName(TEXT("g12")) || Dg.Id == FName(TEXT("g04")))) continue;
 		FDz Z; Z.D = &Dg;
 		for (int32 K = 0; K < Dg.Leaf.Num(); ++K)
 			if (const FRDPiece* Lp = Piece(Dg.Leaf[K]); Lp && Lp->Mesh)
@@ -361,11 +366,11 @@ void ARDDungeonGenerator::LayPalisade22(ARDWildChunk* C, const FRDWildPlace& P, 
 		Dz.Add(Z);
 	}
 	// (bays of g12: one beside the next so their posts (202 to 233 cm from a bay's middle) meet)
-	const double Pitch = 2.0 * Hl + 50.0;
+	const double Pitch = 2.0 * Hl + (Gate32 ? 210.0 : 50.0);          // (a village kind's own: its towers 210 cm)
 	// (the logs stop past where an open leaf lies: swung 90 degrees inward on its hinge at its edge, its depth (its box across the ring as it
 	// stands shut) reaches that far past the hinge's line, over the end log (the seventh run: a leaf over log 215). g12's posts (202 to 233
 	// cm) cover what that leaves between the leaf's edge and the first log)
-	const float LeafD = LeafBox.IsValid ? FMath::Max(FMath::Abs((float)LeafBox.Min.X), FMath::Abs((float)LeafBox.Max.X)) : 10.f;
+	const float LeafD = Gate32 ? 10.f : LeafBox.IsValid ? FMath::Max(FMath::Abs((float)LeafBox.Min.X), FMath::Abs((float)LeafBox.Max.X)) : 10.f;
 	const float WgL = FMath::Max(Wg, Hl + LeafD + 10.f);
 	struct FPlan { double Reach = 0.0; bool bLeaf = false; int32 Bays = 1; const FDz* Z = nullptr; };
 	auto PlanOf = [&](const FOp& O) -> FPlan
@@ -501,7 +506,7 @@ void ARDDungeonGenerator::LayPalisade22(ARDWildChunk* C, const FRDWildPlace& P, 
 				++Rec.Pieces;
 			}
 			if (S1 + L >= Len - 1.0) break;
-			S = S1 + L * (1.0 - RDL22fOverlap);
+			S = S1 + L * (1.0 - (Wall32 ? 0.01 : RDL22fOverlap));
 		}
 		if (WetFrom >= 0.0) Rec.Gaps.Add(FString::Printf(TEXT("gap|%.2f|%.2f|water"), FMath::RadiansToDegrees(WetFrom), FMath::RadiansToDegrees(A1)));
 	};
@@ -519,6 +524,13 @@ void ARDDungeonGenerator::LayPalisade22(ARDWildChunk* C, const FRDWildPlace& P, 
 	TArray<int32> Pool;
 	for (int32 I = 0; I < Townsfolk.Num(); ++I) if (Townsfolk[I].Mesh && Townsfolk[I].Town == TEXT("Wild.Militia22")) Pool.Add(I);
 	if (Pool.Num() == 0) for (int32 I = 0; I < Townsfolk.Num(); ++I) if (Townsfolk[I].Mesh && Townsfolk[I].Role == ERDTownRole::Militia) Pool.Add(I);
+	if (Wall32)
+	{
+		// (a village kind's guards are its city's)
+		static const TCHAR* const Of32[4] = { TEXT(""), TEXT("Ashenreach"), TEXT("Vel Morrath"), TEXT("Kethrys Spire") };
+		TArray<int32> Own; for (int32 I = 0; I < Townsfolk.Num(); ++I) if (Townsfolk[I].Mesh && Townsfolk[I].Role == ERDTownRole::Militia && Townsfolk[I].Town == FName(Of32[P.Style32])) Own.Add(I);
+		if (Own.Num() > 0) Pool = Own;
+	}
 	for (int32 K = 0; K < Gates.Num(); ++K)
 	{
 		const double A = Gates[K].A;
@@ -569,6 +581,32 @@ void ARDDungeonGenerator::LayPalisade22(ARDWildChunk* C, const FRDWildPlace& P, 
 				Root->SetupAttachment(C->Ground.Get());
 				Root->RegisterComponent();
 				Root->SetWorldTransform(BayT);
+				// (the list of 2026-12-25, PR 13: a village kind's gate: two leaves, each on its own hinge (its mesh's origin), moved together as bays are)
+				if (Gate32)
+				{
+					const FVector Bc2 = BayT.GetLocation();
+					for (int32 L = 0; L < Dd->Leaf.Num(); ++L)
+					{
+						const FRDPiece* Lp = Piece(Dd->Leaf[L]);
+						if (!Lp || !Lp->Mesh || !Dd->LeafXf.IsValidIndex(L)) continue;
+						USceneComponent* Pl = NewObject<USceneComponent>(C);
+						Pl->SetupAttachment(Root); Pl->SetRelativeLocation(Dd->LeafXf[L].GetLocation()); Pl->RegisterComponent();
+						if (UStaticMeshComponent* Lm = RDL22fMesh(C, Pl, Lp->Mesh, FTransform::Identity, false, false, false, Lp->Material, TEXT("RDPalisadeGate22"))) Lm->ComponentTags.Add(TEXT("RDPalisadeLeafMesh22"));
+						const FBox Mb = Lp->Mesh->GetBoundingBox(); const FVector Mc = Mb.GetCenter(), Ms2 = Mb.GetSize();
+						RDL22fMesh(C, Pl, TerraceCube15, FTransform(FQuat::Identity, FVector(Mc.X, Mc.Y, Mb.Max.Z * 0.5f), FVector(FMath::Max((float)Ms2.X, 25.f), (float)Ms2.Y, (float)Mb.Max.Z) / 100.f),
+							false, true, true, nullptr, TEXT("RDPalisadeLeaf22"));
+						ARDWildChunk::FDoor Dr;
+						Dr.Pivot = Pl;
+						Dr.At = FVector(Bc2.X, Bc2.Y, WildGroundZ(FVector(Bc2.X, Bc2.Y, 0.0)) + 100.f);
+						Dr.Span = DHl; Dr.Out = FVector(Dir.X, Dir.Y, 0.f);
+						// (one along +Y from its hinge opens outward at one quarter turn, one along -Y at the other)
+						Dr.OutYaw = Mc.Y > 0.f ? -90.f : 90.f; Dr.OpenYaw = -Dr.OutYaw; Dr.Kind = TEXT("gate");
+						Dr.Alpha = Dr.Target = bShut ? 0.f : 1.f;
+						Pl->SetRelativeRotation(FRotator(0.f, Dr.OpenYaw * Dr.Alpha, 0.f));
+						C->Doors.Add(Dr); Rg.Bays.Add(Pl);
+					}
+					continue;
+				}
 				USceneComponent* Pv = NewObject<USceneComponent>(C);
 				Pv->SetupAttachment(Root);
 				Pv->SetRelativeLocation(FVector(0.f, -DHl, 0.f));
