@@ -403,7 +403,7 @@ void URDCombatComponent::SpellBurst(FBolt& B, const FVector& At, ARDMonster* Dir
 		{
 			if (!Mo || Mo->IsDead() || Mo == Direct) continue;
 			const FVector P = Mo->GetActorLocation();
-			if (FVector::Dist2D(P, C) - Mo->GetCapsuleComponent()->GetScaledCapsuleRadius() > R) continue;
+			if (Mo->Gap2D32(C) > R) continue;
 			if (FMath::Abs(P.Z - C.Z) > Mo->GetCapsuleComponent()->GetScaledCapsuleHalfHeight() + 120.f) continue;
 			Do(Mo);
 		}
@@ -478,7 +478,7 @@ void URDCombatComponent::ReleaseSpell(int32 Wi)
 		{
 			if (!Mo || Mo->IsDead()) continue;
 			const FVector P = Mo->GetActorLocation();
-			if (FVector::Dist2D(P, C) - Mo->GetCapsuleComponent()->GetScaledCapsuleRadius() > R || FMath::Abs(P.Z - C.Z) > 320.f) continue;
+			if (Mo->Gap2D32(C) > R || FMath::Abs(P.Z - C.Z) > 320.f) continue;
 			Do(Mo);
 		}
 	};
@@ -811,7 +811,7 @@ void URDCombatComponent::TickSpells(float Dt, float Now)
 			for (ARDMonster* Mo : Generator->GetMonsters())
 			{
 				if (!Mo || Mo->IsDead()) continue;
-				if (FVector::Dist2D(Mo->GetActorLocation(), Ar.At) - Mo->GetCapsuleComponent()->GetScaledCapsuleRadius() > Ar.Radius) continue;
+				if (Mo->Gap2D32(Ar.At) > Ar.Radius) continue;
 				if (FMath::Abs(Mo->GetActorLocation().Z - Ar.At.Z) > 350.f) continue;
 				SpellHurt(Mo, Ar.Dps * 0.5f, Mo->GetActorLocation(), false);
 				if (Ar.Slow > 0.f) Mo->SlowFor(Ar.Slow, 1.f);

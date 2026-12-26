@@ -337,7 +337,7 @@ void URDCombatComponent::ReleaseCurse11(const FRDSpellDef& S, int32 SpellIndex)
 		{
 			if (!Mo || Mo->IsDead() || Mo->IsAlly()) continue;
 			const FVector P = Mo->GetActorLocation();
-			if (FVector::Dist2D(P, At) - Mo->GetCapsuleComponent()->GetScaledCapsuleRadius() > S.Radius || FMath::Abs(P.Z - At.Z) > 320.f) continue;
+			if (Mo->Gap2D32(At) > S.Radius || FMath::Abs(P.Z - At.Z) > 320.f) continue;
 			In.Add(Mo);
 		}
 		// (Kinship binds the four nearest its point)
