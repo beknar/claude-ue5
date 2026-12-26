@@ -186,6 +186,7 @@ claude_ue5/SourceArt/list31/audio_cough31/
 claude_ue5/SourceArt/list30/w5_30/
 claude_ue5/SourceArt/list30/rogue30/
 # the list of 2026-12-25: its kits' FBX and GLB, painted pictures and converted sounds (pipeline/blender_numpy/*32.py, rdc_sound_prep.py); their json is committed
+
 claude_ue5/SourceArt/list32/kits/
 claude_ue5/SourceArt/list32/tex/
 claude_ue5/SourceArt/list32/audio_*/

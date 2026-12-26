@@ -145,7 +145,7 @@ a few that run, thicker by night). They fight the survivors too. **Test:** `888 
 - **Destroyed:** it burns, blows up (hurting what is near), and leaves a wreck to loot; its crew may climb out and fight. Kept dead.
 - **Test:** `888 junkcars32`: driven distance, wheels' turn against the way, the turning circle, a slope, a rock and a village wall in its way, a ram, a shot, its end, the loot.
 
-## PR 13: the village kinds' hooks and walkers in the wilds (C++ `RDList32e.cpp`, `RDList32f.cpp`, `985 villages`; `rd.Village32`, `rd.Walkers32`)
+## PR 13: the village kinds' hooks and walkers in the wilds (C++ `RDList32e.cpp`, `RDList32f.cpp`, `985 villages`; `rd.Village32`, `rd.Walkers32`) - done
 
 - **By `Style32`:** the houses' meshes, the landmark pads, the square's middle, yard things, lamps' colour, palisade, militia, folk, names, map symbol. The landmarks, pipes and
   lamps are laid over frames, not in the one call that lays the houses. `rd.Village32 0` hides the looks; the pads stay (they are the world's).
@@ -153,19 +153,19 @@ a few that run, thicker by night). They fight the survivors too. **Test:** `888 
   streets, so this is a port.
 - **Test:** `888 village32=0` (a plain village unchanged), `walkers32`; the worst frame on arriving.
 
-## PR 14: the steampunk village (`village32.py forge`)
+## PR 14: the steampunk village (`village32.py forge`) - done
 
 Five open houses in brick, black iron and copper, registered as `916`'s are; **two giant forges** in the village (list 31's `GiantS` and its like, on
 the landmark pads), stacks with smoke, a water tower, pipes over the lanes, tall lamps, an iron wall. **Clankers** walk its square and ways.
 **Tests:** `888 village32=forge`; its pictures beside Ashenreach's; the older village steps with it (`houses10,villages15,villagework22,palisade22,closed17w`).
 
-## PR 15: the holy village (`village32.py holy`)
+## PR 15: the holy village (`village32.py holy`) - done
 
 Five open houses of white marble with gold trim, a **temple** with an inside (dome, altar, pews, a priest who heals as the towns' temples do), a bell tower, a rotunda,
 banners, a pale paved square, a white wall, pilgrims and guards in white. **Test:** `888 village32=holy`. The towns' services refuse outside a town, so
 the priest needs a service of the wilds' own; the test measures her health before and after, not the panel.
 
-## PR 16: the arcane village (`village32.py arcane`)
+## PR 16: the arcane village (`village32.py arcane`) - done
 
 Five open houses of dark stone with glowing runes, **spires**, a rune circle, floating crystals, an orrery, an obelisk, violet and cyan lamps, a warded wall, mages for folk.
 **Creatures of light** walk and drift there. **Test:** `888 village32=arcane`.

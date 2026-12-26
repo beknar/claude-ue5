@@ -209,7 +209,8 @@ void ARDDungeonGenerator::SpawnWildPlaces(ARDWildChunk* C, const TArray<FRDWildP
 			// (the list of 2026-11-20's seventh phase: its houses on their pads (the world's own layout, its terraces cut under them), the
 			// well, hay and cart on its square, its retaining walls)
 			const TSharedPtr<const FRDWTerraces> T = Wild->TerracesAt(P.At.X, P.At.Y);
-			if (T.IsValid() && T->VillageId == P.Id)
+			if (T.IsValid() && T->VillageId == P.Id && P.Style32 > 0 && LayVillage32(C, P, *T)) {}          // (the list of 2026-12-25, PR 13: a forge, holy or arcane village with its own pieces, RDList32e.cpp)
+			else if (T.IsValid() && T->VillageId == P.Id)
 			{
 				int32 HouseK = 0;
 				for (const FRDWPad& Pd : T->Pads)

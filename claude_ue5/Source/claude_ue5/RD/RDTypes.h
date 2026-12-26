@@ -154,10 +154,58 @@ struct FRDWildHouseDoor
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon") FVector Pivot = FVector::ZeroVector;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon") float Width = 148.f;
 };
+/** the list of 2026-12-25 (RDList32e.cpp): a part of a village's piece that moves, where it is on it (cm): it turns about its own axis (Spin,
+ *  turns a minute), rises and sinks by Bob (cm) once in BobSecs (Hammer: up slowly, down at once), or goes round the piece's middle (Orbit) */
+USTRUCT(BlueprintType)
+struct FRDVillageMove32
+{
+	GENERATED_BODY()
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Village32") TObjectPtr<UStaticMesh> Mesh = nullptr;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Village32") FVector At = FVector::ZeroVector;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Village32") FRotator Tilt = FRotator::ZeroRotator;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Village32") float Scale = 1.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Village32") FVector Axis = FVector::UpVector;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Village32") float Spin = 0.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Village32") float Orbit = 0.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Village32") float Bob = 0.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Village32") float BobSecs = 6.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Village32") bool bHammer = false;
+};
+/** a light of a village's piece (candelas; bNight: from dusk to bed time only) */
+USTRUCT(BlueprintType)
+struct FRDVillageLight32
+{
+	GENERATED_BODY()
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Village32") FVector At = FVector::ZeroVector;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Village32") float Candelas = 40.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Village32") FLinearColor Color = FLinearColor(1.f, 0.74f, 0.46f);
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Village32") float Radius = 900.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Village32") bool bNight = true;
+	/** a lamp: lit from dusk to dawn (bNight: a room's, out at the household's bed) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Village32") bool bLamp = false;
+};
+/** a piece of a forge, holy or arcane village, "<Kind>.<Name>" (985 villages, SourceArt/list32/villages32.json) */
+USTRUCT(BlueprintType)
+struct FRDVillagePiece32
+{
+	GENERATED_BODY()
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Village32") FName Id;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Village32") TObjectPtr<UStaticMesh> Mesh = nullptr;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Village32") TArray<FRDVillageMove32> Moves;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Village32") TArray<FRDVillageLight32> Lights;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Village32") TArray<FVector> Smoke;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Village32") TArray<FRDWildHouseDoor> Doors;
+	/** its room (an open one: a temple, a forge, a hall), its floor over its ground */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Village32") FVector2D InMin = FVector2D::ZeroVector;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Village32") FVector2D InMax = FVector2D::ZeroVector;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Village32") float FloorZ = 0.f;
+};
 USTRUCT(BlueprintType)
 struct FRDWildHouse
 {
 	GENERATED_BODY()
+	/** the list of 2026-12-25 (RDList32e.cpp): its own floor's height over its mesh's ground (cm; 0: the wooden tiles laid at its ground) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon") float FloorZ = 0.f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon") TObjectPtr<UStaticMesh> Mesh = nullptr;
 	/** its room inside the walls (mesh units) */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon") FVector2D InMin = FVector2D(-600.f, -500.f);

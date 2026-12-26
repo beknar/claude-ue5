@@ -6,6 +6,8 @@
            steppes' are PR 7's). Run it again after 887 data, 912, 924, 926, 936, 938 data, 943 data, 951 tents, 979 potions or 980 monsters (those
            read the same json, so only 887 data and 890 fauna leave something for it to do)
   caves    on the cave level (PR 2): the caves' regions (treasure16.json) name the two; run it after 945 items or 945 level
+  villages[=all|=<part>+<part>]  the forge, holy and arcane villages (PR 13, villages32.py): their kits' meshes (those missing, all, or those named), their pieces,
+           houses, gates and words on brokenspire; run it again after 916, then 951 windows
   wastefoes[=again]  (PR 10) the wasteland's mutants, zombies and wild dogs, creatures32_ue.py: their voices, bodies, table rows and groups; then as junkcars
   survivors[=again]  (PR 11) the wasteland's survivors in arms, survivors32_ue.py; then as junkcars
   dinofoes[=again]   (PR 7) the steppes' dinosaurs, the same way
@@ -108,6 +110,10 @@ def caves():
     les, g = level("caves"); rows(g, "cave_regions16", named(js("caves", "treasure16.json")), "cave regions"); g.modify(); assert les.save_current_level()
 
 
+def villages(only=""):
+    sys.path.insert(0, HERE); sys.modules.pop("villages32", None); import villages32; villages32.run(P, level, only); sys.path.remove(HERE)
+
+
 PARTS = [p for p in (sys.argv[1].split(",") if len(sys.argv) > 1 else []) if p]
 def module(name):
     import importlib
@@ -121,7 +127,7 @@ def plants(only=""):
     sys.path.insert(0, HERE); import plants32_ue; importlib.reload(plants32_ue); plants32_ue.run(P, level, biomes, only)
 
 
-FUN = {"biomes": biomes, "caves": caves, "wastefoes": lambda again="": module("creatures32_ue").run(P, level, "waste_game.json", again), "survivors": lambda again="": module("survivors32_ue").run(P, level, again), "dinofoes": lambda again="": module("creatures32_ue").run(P, level, "dinos_game.json", again), "junkcars": lambda again="": module("junkcars32_ue").run(P, level, again), "plants": plants}
+FUN = {"biomes": biomes, "caves": caves, "wastefoes": lambda again="": module("creatures32_ue").run(P, level, "waste_game.json", again), "survivors": lambda again="": module("survivors32_ue").run(P, level, again), "dinofoes": lambda again="": module("creatures32_ue").run(P, level, "dinos_game.json", again), "junkcars": lambda again="": module("junkcars32_ue").run(P, level, again), "plants": plants, "villages": villages}
 assert PARTS and all(p.split("=")[0] in FUN for p in PARTS), ("985 <part>:", list(FUN))
 for p in PARTS: FUN[p.split("=")[0]](*p.split("=")[1:])
 print("985 " + " | ".join(REPORT))

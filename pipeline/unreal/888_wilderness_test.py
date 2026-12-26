@@ -23085,99 +23085,6 @@ def step_world32():
 STEPS["world32"] = step_world32
 
 
-P32 = ("AraucariaOld", "AraucariaYoung", "Ginkgo", "Cheirolepis", "TreeFernTall", "TreeFern", "CycadTree", "HorsetailGiant", "Williamsonia", "SeedFern", "CycadRosette", "HorsetailSmall",
-       "FernLarge", "FernMid", "FernLow", "ClubMoss", "AraucariaLog", "PetrifiedStump")
-P32_TREES = P32[:7]; P32_LOW = ("FernMid", "FernLow", "ClubMoss"); P32_WATER = ("HorsetailGiant", "HorsetailSmall")
-
-
-def step_plants32():
-    """the list of 2026-12-25, PR 3 (985 plants): the steppes' Mesozoic plants. The table: the 18 plants on the steppes' row and no grass; their
-    materials among the swaying ones. Then by a stream or pond of the steppes and on open steppe 300 m or more from any water, at noon, the
-    chunks made and every plant within 110 m read (GetWildLayers28Lines):
-    - all 18 kinds seen between the two places (the rare ones counted within 400 m);
-    - the trees denser within 30 m of the water than past it; every horsetail within 18 m of water;
-    - no plant's foot over the drawn ground (traced at each of 60 plants) and none sunk by a third of its height;
-    - no plant with a scale under 0.4 or over 1.6;
-    - a tree's trunk stops her (walked at for 3 s from 4 m);
-    - the ground of a 60 m circle covered: low plants a hectare; pictures at her eye, for the eye"""
-    g = G["gen"]; res = {"places": {}}; conds = {}; quiet(True); start = G["pawn"].get_actor_location(); hour0 = g.get_town_hour()
-    try:
-        yield from wait_ready(90); g.set_weather(1, True); g.set_town_hour(12.0)
-        row = next(b for b in g.get_editor_property("wild_biomes") if str(b.get_editor_property("name")) == "dinosaur steppes"); fol = list(row.get_editor_property("foliage")); mats = set(m.get_path_name() for m in g.get_editor_property("wild_wind_mats28") if m)
-        names = [f.get_editor_property("mesh").get_name() for f in fol]; res["row"] = names; conds["all_18_on_the_row"] = all("SM_P32_" + n in names for n in P32)
-        conds["no_grass"] = not any("grass" in n.lower() for n in names)
-        own = [m.material_interface.get_path_name() for f in fol if f.get_editor_property("mesh").get_name().startswith("SM_P32_") for m in f.get_editor_property("mesh").get_editor_property("static_materials")]
-        res["materials"] = len(set(own)); conds["swaying"] = bool(own) and all(m in mats for m in own)
-        heart = find_biome_point("dinosaur steppes"); assert heart, "no steppes"
-        wet, dry = None, None; ring = sorted((i * i + j * j, i, j) for i in range(-45, 46) for j in range(-45, 46))
-        for _, i, j in ring:
-            x, y = heart[0] + i * 60.0, heart[1] + j * 60.0; s = sample(x, y)
-            if s["biome"] != "dinosaur steppes" or s["w1"] < 0.85 or s["road"] > 0.05: continue
-            if s["water"]:
-                if not wet:
-                    k = next(((x + 12.0 * n * math.cos(a), y + 12.0 * n * math.sin(a)) for n in range(1, 8) for a in (0, 1.57, 3.14, 4.71) if not sample(x + 12.0 * n * math.cos(a), y + 12.0 * n * math.sin(a))["water"]), None)
-                    if k: wet = k
-            elif not dry and all(not sample(x + r * math.cos(a), y + r * math.sin(a))["water"] for r in (25, 60, 110, 160, 220, 300) for a in [n * math.pi / 6 for n in range(12)]): dry = (x, y)
-            if wet and dry: break
-        res["wet"], res["dry"] = wet, dry; assert wet and dry, "no stream or no open steppe found"
-        def water_near(x, y, far):          # metres to the nearest water by a fan of samples, or 999
-            if sample(x, y)["water"]: return 0.0
-            for r in [2.0 * n for n in range(1, int(far / 2) + 1)]:
-                if any(sample(x + r * math.cos(a), y + r * math.sin(a))["water"] for a in [n * math.pi / 8 for n in range(16)]): return r
-            return 999.0
-        seen = {}; bad = []
-        for wh, pt in (("wet", wet), ("dry", dry)):
-            yield from l28_put(pt); yield from wait_cover16(40); L = l28_lines("", pt, 400.0); d = {}; res["places"][wh] = d; n = {}
-            for (m, _, _), v in L.items():
-                if m.startswith("SM_P32_"): n[m[7:]] = n.get(m[7:], 0) + 1; seen[m[7:]] = seen.get(m[7:], 0) + 1
-            d["within_400_m"] = n; near = [(m[7:], v) for (m, _, _), v in L.items() if m.startswith("SM_P32_") and math.hypot(v["x"] / 100.0 - pt[0], v["y"] / 100.0 - pt[1]) < 110.0]
-            d["low_per_ha_60m"] = round(sum(1 for m, v in near if m in P32_LOW and math.hypot(v["x"] / 100.0 - pt[0], v["y"] / 100.0 - pt[1]) < 60.0) / (math.pi * 0.36), 1)
-            if wh == "wet":
-                tr = [(v["x"] / 100.0, v["y"] / 100.0) for m, v in near if m in P32_TREES]; rnd = random.Random(32); ran = []
-                while len(ran) < 200:
-                    a, r = rnd.random() * 6.2832, 110.0 * math.sqrt(rnd.random()); q = (pt[0] + r * math.cos(a), pt[1] + r * math.sin(a))
-                    if not sample(*q)["water"]: ran.append(water_near(q[0], q[1], 30.0) < 30.0)
-                    if len(ran) % 20 == 0: yield
-                by = sum(water_near(x, y, 30.0) < 30.0 for x, y in tr); sh = sum(ran) / len(ran); d["trees"] = [len(tr), by]; d["ground_near_water"] = round(sh, 3)
-                d["density_near_over_far"] = round((by / max(sh, 0.01)) / max(0.5, (len(tr) - by) / max(1.0 - sh, 0.01)), 2); yield
-                hd = [water_near(v["x"] / 100.0, v["y"] / 100.0, 24.0) for m, v in near if m in P32_WATER][:120]; d["horsetails"] = [len(hd), max(hd) if hd else None]
-                conds["trees_by_the_water"] = len(tr) >= 8 and d["density_near_over_far"] > 1.3; conds["horsetails_by_the_water"] = len(hd) >= 5 and max(hd) <= 22.0
-            pick = random.Random(7).sample(near, min(60, len(near))); off = []; J32 = {f.get_editor_property("mesh").get_name()[7:]: f.get_editor_property("mesh").get_bounding_box() for f in fol if f.get_editor_property("mesh").get_name().startswith("SM_P32_")}
-            for m, v in pick:
-                z = l28_ground(v["x"], v["y"], v["z"])
-                if z is None: continue
-                foot = v["z"] + J32[m].min.z * v["s"]; off.append(round(foot - z, 1))
-                if foot > z + 1.0 or v["z"] + J32[m].max.z * v["s"] * 0.67 < z: bad.append([wh, m, round(foot - z, 1), v["x"], v["y"]])
-            d["feet_cm"] = [len(off), min(off) if off else None, max(off) if off else None]; d["scales"] = [round(min(v["s"] for m, v in near), 2), round(max(v["s"] for m, v in near), 2)] if near else None
-            G["pawn"].set_actor_hidden_in_game(True)
-            best = max(range(12), key=lambda k: sum(1 for m, v in near if m in P32_TREES and 12.0 < math.hypot(v["x"] / 100.0 - pt[0], v["y"] / 100.0 - pt[1]) < 90.0 and abs((math.degrees(math.atan2(v["y"] / 100.0 - pt[1], v["x"] / 100.0 - pt[0])) - k * 30.0 + 180.0) % 360.0 - 180.0) < 35.0))
-            G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-6, yaw=best * 30.0)); yield from rwait(4.0); d["shot"] = bool((yield from shot_wait13("plants32_" + wh, "1920x1080", 60.0)))
-            G["pawn"].set_actor_hidden_in_game(False)
-            if wh == "wet" or "trunk" not in res:          # ---- a trunk stops her
-                t = next(((m, v) for m, v in near if m in ("AraucariaOld", "AraucariaYoung", "Ginkgo", "Cheirolepis") and v["s"] > 0.7 and math.hypot(v["x"] / 100.0 - pt[0], v["y"] / 100.0 - pt[1]) < 100.0
-                          and not any(o is not v and math.hypot(o["x"] - v["x"] - 260.0, o["y"] - v["y"]) < 200.0 and k in P32_TREES for k, o in near)), None)
-                if t:
-                    m, v = t; ground_put(v["x"] / 100.0 + 4.5, v["y"] / 100.0); G["pawn"].get_movement_component().stop_movement_immediately(); yield from rwait(0.5); nr = 999.0; t0 = time.time(); past = False
-                    while time.time() - t0 < 3.0:
-                        G["pawn"].add_movement_input(unreal.Vector(-1, 0, 0), 1.0, True); q = G["pawn"].get_actor_location(); nr = min(nr, math.hypot(q.x - v["x"], q.y - v["y"])); past |= q.x < v["x"] - 60.0 and abs(q.y - v["y"]) < 25.0; yield
-                    res["trunk"] = {"kind": m, "nearest_cm": round(nr, 1), "walked_through": past}
-        conds["every_kind_seen"] = all(seen.get(n, 0) > 0 for n in P32); res["seen"] = seen; res["bad_feet"] = bad[:20]; conds["feet_on_the_ground"] = not bad
-        sc = [d["scales"] for d in res["places"].values() if d.get("scales")]; conds["scales"] = len(sc) == 2 and all(0.4 <= a and b <= 1.7 for a, b in sc)
-        conds["covered"] = all(d["low_per_ha_60m"] >= 400 for d in res["places"].values()); conds["a_trunk_stops_her"] = "trunk" in res and not res["trunk"]["walked_through"] and res["trunk"]["nearest_cm"] > 25.0
-        conds["pictures"] = all(d["shot"] for d in res["places"].values())
-    except Exception as e_:
-        import traceback
-        res["error"] = str(e_) + traceback.format_exc()[-800:]
-    finally:
-        try: G["pawn"].set_actor_hidden_in_game(False); g.set_town_hour(hour0); unreal.SystemLibrary.execute_console_command(G["w"], "rd.Weather auto"); ground_put(start.x / 100.0, start.y / 100.0)
-        except Exception: pass
-        quiet(False)
-    conds["no_error"] = "error" not in res
-    res["conds"] = conds; res["failed"] = [k for k, v in conds.items() if v is not True]
-    step_result("plants32", not res["failed"], **res)
-
-
-STEPS["plants32"] = step_plants32
 B32 = ("side", "herd", "branch", "running", "speed", "clip", "far", "balls", "striker", "aggro", "peaceful", "pinned", "side_blows", "flees")
 
 
@@ -23327,6 +23234,99 @@ def step_bodies32():
 
 
 STEPS["bodies32"] = step_bodies32
+P32 = ("AraucariaOld", "AraucariaYoung", "Ginkgo", "Cheirolepis", "TreeFernTall", "TreeFern", "CycadTree", "HorsetailGiant", "Williamsonia", "SeedFern", "CycadRosette", "HorsetailSmall",
+       "FernLarge", "FernMid", "FernLow", "ClubMoss", "AraucariaLog", "PetrifiedStump")
+P32_TREES = P32[:7]; P32_LOW = ("FernMid", "FernLow", "ClubMoss"); P32_WATER = ("HorsetailGiant", "HorsetailSmall")
+
+
+def step_plants32():
+    """the list of 2026-12-25, PR 3 (985 plants): the steppes' Mesozoic plants. The table: the 18 plants on the steppes' row and no grass; their
+    materials among the swaying ones. Then by a stream or pond of the steppes and on open steppe 300 m or more from any water, at noon, the
+    chunks made and every plant within 110 m read (GetWildLayers28Lines):
+    - all 18 kinds seen between the two places (the rare ones counted within 400 m);
+    - the trees denser within 30 m of the water than past it; every horsetail within 18 m of water;
+    - no plant's foot over the drawn ground (traced at each of 60 plants) and none sunk by a third of its height;
+    - no plant with a scale under 0.4 or over 1.6;
+    - a tree's trunk stops her (walked at for 3 s from 4 m);
+    - the ground of a 60 m circle covered: low plants a hectare; pictures at her eye, for the eye"""
+    g = G["gen"]; res = {"places": {}}; conds = {}; quiet(True); start = G["pawn"].get_actor_location(); hour0 = g.get_town_hour()
+    try:
+        yield from wait_ready(90); g.set_weather(1, True); g.set_town_hour(12.0)
+        row = next(b for b in g.get_editor_property("wild_biomes") if str(b.get_editor_property("name")) == "dinosaur steppes"); fol = list(row.get_editor_property("foliage")); mats = set(m.get_path_name() for m in g.get_editor_property("wild_wind_mats28") if m)
+        names = [f.get_editor_property("mesh").get_name() for f in fol]; res["row"] = names; conds["all_18_on_the_row"] = all("SM_P32_" + n in names for n in P32)
+        conds["no_grass"] = not any("grass" in n.lower() for n in names)
+        own = [m.material_interface.get_path_name() for f in fol if f.get_editor_property("mesh").get_name().startswith("SM_P32_") for m in f.get_editor_property("mesh").get_editor_property("static_materials")]
+        res["materials"] = len(set(own)); conds["swaying"] = bool(own) and all(m in mats for m in own)
+        heart = find_biome_point("dinosaur steppes"); assert heart, "no steppes"
+        wet, dry = None, None; ring = sorted((i * i + j * j, i, j) for i in range(-45, 46) for j in range(-45, 46))
+        for _, i, j in ring:
+            x, y = heart[0] + i * 60.0, heart[1] + j * 60.0; s = sample(x, y)
+            if s["biome"] != "dinosaur steppes" or s["w1"] < 0.85 or s["road"] > 0.05: continue
+            if s["water"]:
+                if not wet:
+                    k = next(((x + 12.0 * n * math.cos(a), y + 12.0 * n * math.sin(a)) for n in range(1, 8) for a in (0, 1.57, 3.14, 4.71) if not sample(x + 12.0 * n * math.cos(a), y + 12.0 * n * math.sin(a))["water"]), None)
+                    if k: wet = k
+            elif not dry and all(not sample(x + r * math.cos(a), y + r * math.sin(a))["water"] for r in (25, 60, 110, 160, 220, 300) for a in [n * math.pi / 6 for n in range(12)]): dry = (x, y)
+            if wet and dry: break
+        res["wet"], res["dry"] = wet, dry; assert wet and dry, "no stream or no open steppe found"
+        def water_near(x, y, far):          # metres to the nearest water by a fan of samples, or 999
+            if sample(x, y)["water"]: return 0.0
+            for r in [2.0 * n for n in range(1, int(far / 2) + 1)]:
+                if any(sample(x + r * math.cos(a), y + r * math.sin(a))["water"] for a in [n * math.pi / 8 for n in range(16)]): return r
+            return 999.0
+        seen = {}; bad = []
+        for wh, pt in (("wet", wet), ("dry", dry)):
+            yield from l28_put(pt); yield from wait_cover16(40); L = l28_lines("", pt, 400.0); d = {}; res["places"][wh] = d; n = {}
+            for (m, _, _), v in L.items():
+                if m.startswith("SM_P32_"): n[m[7:]] = n.get(m[7:], 0) + 1; seen[m[7:]] = seen.get(m[7:], 0) + 1
+            d["within_400_m"] = n; near = [(m[7:], v) for (m, _, _), v in L.items() if m.startswith("SM_P32_") and math.hypot(v["x"] / 100.0 - pt[0], v["y"] / 100.0 - pt[1]) < 110.0]
+            d["low_per_ha_60m"] = round(sum(1 for m, v in near if m in P32_LOW and math.hypot(v["x"] / 100.0 - pt[0], v["y"] / 100.0 - pt[1]) < 60.0) / (math.pi * 0.36), 1)
+            if wh == "wet":
+                tr = [(v["x"] / 100.0, v["y"] / 100.0) for m, v in near if m in P32_TREES]; rnd = random.Random(32); ran = []
+                while len(ran) < 200:
+                    a, r = rnd.random() * 6.2832, 110.0 * math.sqrt(rnd.random()); q = (pt[0] + r * math.cos(a), pt[1] + r * math.sin(a))
+                    if not sample(*q)["water"]: ran.append(water_near(q[0], q[1], 30.0) < 30.0)
+                    if len(ran) % 20 == 0: yield
+                by = sum(water_near(x, y, 30.0) < 30.0 for x, y in tr); sh = sum(ran) / len(ran); d["trees"] = [len(tr), by]; d["ground_near_water"] = round(sh, 3)
+                d["density_near_over_far"] = round((by / max(sh, 0.01)) / max(0.5, (len(tr) - by) / max(1.0 - sh, 0.01)), 2); yield
+                hd = [water_near(v["x"] / 100.0, v["y"] / 100.0, 24.0) for m, v in near if m in P32_WATER][:120]; d["horsetails"] = [len(hd), max(hd) if hd else None]
+                conds["trees_by_the_water"] = len(tr) >= 8 and d["density_near_over_far"] > 1.3; conds["horsetails_by_the_water"] = len(hd) >= 5 and max(hd) <= 22.0
+            pick = random.Random(7).sample(near, min(60, len(near))); off = []; J32 = {f.get_editor_property("mesh").get_name()[7:]: f.get_editor_property("mesh").get_bounding_box() for f in fol if f.get_editor_property("mesh").get_name().startswith("SM_P32_")}
+            for m, v in pick:
+                z = l28_ground(v["x"], v["y"], v["z"])
+                if z is None: continue
+                foot = v["z"] + J32[m].min.z * v["s"]; off.append(round(foot - z, 1))
+                if foot > z + 1.0 or v["z"] + J32[m].max.z * v["s"] * 0.67 < z: bad.append([wh, m, round(foot - z, 1), v["x"], v["y"]])
+            d["feet_cm"] = [len(off), min(off) if off else None, max(off) if off else None]; d["scales"] = [round(min(v["s"] for m, v in near), 2), round(max(v["s"] for m, v in near), 2)] if near else None
+            G["pawn"].set_actor_hidden_in_game(True)
+            best = max(range(12), key=lambda k: sum(1 for m, v in near if m in P32_TREES and 12.0 < math.hypot(v["x"] / 100.0 - pt[0], v["y"] / 100.0 - pt[1]) < 90.0 and abs((math.degrees(math.atan2(v["y"] / 100.0 - pt[1], v["x"] / 100.0 - pt[0])) - k * 30.0 + 180.0) % 360.0 - 180.0) < 35.0))
+            G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-6, yaw=best * 30.0)); yield from rwait(4.0); d["shot"] = bool((yield from shot_wait13("plants32_" + wh, "1920x1080", 60.0)))
+            G["pawn"].set_actor_hidden_in_game(False)
+            if wh == "wet" or "trunk" not in res:          # ---- a trunk stops her
+                t = next(((m, v) for m, v in near if m in ("AraucariaOld", "AraucariaYoung", "Ginkgo", "Cheirolepis") and v["s"] > 0.7 and math.hypot(v["x"] / 100.0 - pt[0], v["y"] / 100.0 - pt[1]) < 100.0
+                          and not any(o is not v and math.hypot(o["x"] - v["x"] - 260.0, o["y"] - v["y"]) < 200.0 and k in P32_TREES for k, o in near)), None)
+                if t:
+                    m, v = t; ground_put(v["x"] / 100.0 + 4.5, v["y"] / 100.0); G["pawn"].get_movement_component().stop_movement_immediately(); yield from rwait(0.5); nr = 999.0; t0 = time.time(); past = False
+                    while time.time() - t0 < 3.0:
+                        G["pawn"].add_movement_input(unreal.Vector(-1, 0, 0), 1.0, True); q = G["pawn"].get_actor_location(); nr = min(nr, math.hypot(q.x - v["x"], q.y - v["y"])); past |= q.x < v["x"] - 60.0 and abs(q.y - v["y"]) < 25.0; yield
+                    res["trunk"] = {"kind": m, "nearest_cm": round(nr, 1), "walked_through": past}
+        conds["every_kind_seen"] = all(seen.get(n, 0) > 0 for n in P32); res["seen"] = seen; res["bad_feet"] = bad[:20]; conds["feet_on_the_ground"] = not bad
+        sc = [d["scales"] for d in res["places"].values() if d.get("scales")]; conds["scales"] = len(sc) == 2 and all(0.4 <= a and b <= 1.7 for a, b in sc)
+        conds["covered"] = all(d["low_per_ha_60m"] >= 400 for d in res["places"].values()); conds["a_trunk_stops_her"] = "trunk" in res and not res["trunk"]["walked_through"] and res["trunk"]["nearest_cm"] > 25.0
+        conds["pictures"] = all(d["shot"] for d in res["places"].values())
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        try: G["pawn"].set_actor_hidden_in_game(False); g.set_town_hour(hour0); unreal.SystemLibrary.execute_console_command(G["w"], "rd.Weather auto"); ground_put(start.x / 100.0, start.y / 100.0)
+        except Exception: pass
+        quiet(False)
+    conds["no_error"] = "error" not in res
+    res["conds"] = conds; res["failed"] = [k for k, v in conds.items() if v is not True]
+    step_result("plants32", not res["failed"], **res)
+
+
+STEPS["plants32"] = step_plants32
 
 
 C32 = ("speed", "steer", "yaw", "state", "driven_m", "crashes", "rams", "shots", "gun_yaw", "gun_pitch", "pitch", "roll", "wheel_deg", "dead_s", "wreck")
@@ -23551,6 +23551,157 @@ def step_wastefoes32():
 STEPS["wastefoes32"] = step_wastefoes32
 
 
+V32 = {1: ("forge", ["ForgeGiant", "ForgeSmall", "Chimney", "WaterTower"], "Fountain"), 2: ("holy", ["Temple", "BellTower", "Rotunda", "Arch"], "Fountain"), 3: ("arcane", ["Hall", "SpireMinor", "SpireGreat", "DomeTower"], "RuneCircle")}
+
+
+def village32_go(kind):
+    """her in the nearest village of a kind, its chunks and people made; its lines by sort"""
+    g = G["gen"]; g.wild_put_her(0.0, 0.0); yield from rwait(1.0); r = str(g.console_go_to_village32(kind)).split("|")
+    if r[0] != "ok": return None, r
+    yield from wait_chunks(30, 60); yield from rwait(6.0); return village32_lines(), r
+
+
+def village32_lines():
+    out = {"village": None, "piece": [], "resident": [], "mover": []}
+    for l in G["gen"].get_village32_lines(0.3):
+        f = str(l).split("|")
+        if f[0] == "village" and out["village"] is None: out["village"] = {"id": int(f[1]), "kind": f[2], "name": f[3], "x": float(f[4]), "y": float(f[5]), "pieces": int(f[6]), "refused": int(f[7]), "houses": int(f[8]), "residents": int(f[9]), "lanes": int(f[10])}
+        elif f[0] == "piece": out["piece"].append({"what": f[2], "x": float(f[3]), "y": float(f[4]), "z": float(f[5]), "yaw": float(f[6]), "over": float(f[7]), "solid": f[8] == "1"})
+        elif f[0] == "resident": out["resident"].append({"title": f[1], "at": [float(v) for v in f[2:5]]})
+        elif f[0] == "mover": out["mover"].append([f[1]] + [float(v) for v in f[2:8]])
+    return out
+
+
+def village32_cam(at, yaw, away_m, up_m, pitch, name):
+    """the scene from a place of the test's own, not from behind her"""
+    q = V(at[0] - math.cos(math.radians(yaw)) * away_m * 100.0, at[1] - math.sin(math.radians(yaw)) * away_m * 100.0, at[2] + up_m * 100.0); a = G["w"] and unreal.GameplayStatics.begin_deferred_actor_spawn_from_class(G["w"], unreal.CameraActor, unreal.Transform(location=q, rotation=unreal.Rotator(roll=0, pitch=pitch, yaw=yaw)))
+    unreal.GameplayStatics.finish_spawning_actor(a, unreal.Transform(location=q, rotation=unreal.Rotator(roll=0, pitch=pitch, yaw=yaw))); a.camera_component.set_editor_property("constrain_aspect_ratio", False); G["pc"].set_view_target_with_blend(a); yield from rwait(1.5); r = yield from shot_wait13(name, res="1920x1080", sec=15.0); G["pc"].set_view_target_with_blend(G["pawn"]); a.destroy_actor(); return bool(r)
+
+
+def step_village32():
+    """the list of 2026-12-25, PRs 13 to 16 (985 villages; RD/RDList32e.cpp): at the nearest village of each kind (village32=<forge|holy|arcane|0> one of them, 0 the old village):
+    - its houses on its pads (8 or more), its four landmarks, its square's middle piece, its lamps, laid on the ground (a house's or landmark's foot within 60 cm of it);
+    - no two houses' or landmarks' middles nearer than 7 m; she walks into three houses by their own doors, F opening them, and from the square to each landmark;
+    - its palisade and gate are its own kind's; its moving parts move; its people at the landmark stand on the ground, their titles its own;
+    - its lamps out by day, lit by night; the forge's smoke over it; pictures by day and night, from the square and from over its wall;
+    - the holy one's priest: she hurt, F by him heals her whole for half a healer's price; with too little gold, nothing;
+    - rd.Village32 0: the village as before, none of its pieces"""
+    res = {}; g = G["gen"]; hour0 = g.get_town_hour(); c = cb(); arg = next((s.split("=", 1)[1] for s in PLAN if s.startswith("village32=")), ""); kinds = [arg] if arg in ("forge", "holy", "arcane") else ["forge", "holy", "arcane"]; bad = {}
+    try:
+        yield from wait_ready(90); quiet(True); g.set_weather(1, True)
+        for kind in kinds if arg != "0" else []:
+            g.set_town_hour(11.0); L, r = yield from village32_go(kind); st = next(k for k, v in V32.items() if v[0] == kind); e = {"go": r[:6]}; res[kind] = e
+            if not L or not L["village"]: e["laid"] = False; bad[kind] = ["not laid"]; continue
+            v = L["village"]; e.update(laid=True, village=v); P = L["piece"]; what = [x["what"] for x in P]; big = [x for x in P if x["what"].startswith("House") or x["what"] in V32[st][1]]; e["landmarks"] = [x for x in V32[st][1] if x in what]; e["middle"] = V32[st][2] in what; e["lamps"] = what.count("LampPost"); e["paths"] = what.count("Path")
+            e["off_ground_cm"] = [round(min(x["over"] for x in big)), round(max(x["over"] for x in big))] if big else None; e["nearest_two_m"] = round(min((math.hypot(a["x"] - b["x"], a["y"] - b["y"]) / 100.0 for i, a in enumerate(big) for b in big[:i]), default=99.0), 1)
+            # ---- pictures: over its wall, from the square, each landmark
+            at = V(v["x"] * 100, v["y"] * 100, 0); at.z = g.wild_ground_z(at); yield from village32_cam([at.x, at.y, at.z], 35.0, 85.0, 38.0, -22.0, f"v32_{kind}_over"); put(at + V(300, 700, 0), yaw=20.0, z=at.z + 110.0); yield from rwait(1.0); yield from village32_cam([at.x, at.y, at.z], 200.0, 14.0, 3.2, -2.0, f"v32_{kind}_square")
+            m0 = {i: m for i, m in enumerate(L["mover"])}; yield from rwait(1.3); m1 = village32_lines()["mover"]; e["movers"] = [len(m0), sum(1 for i, m in m0.items() if i < len(m1) and max(abs(a - b) for a, b in zip(m[1:], m1[i][1:])) > 0.5)]
+            # ---- to the landmarks on foot, from the square
+            walked = {}
+            for n_ in e["landmarks"]:
+                x = next(q for q in P if q["what"] == n_); f = (math.cos(math.radians(x["yaw"])), math.sin(math.radians(x["yaw"]))); goal = V(x["x"] + f[0] * 1300, x["y"] + f[1] * 1300, 0); goal.z = g.wild_ground_z(goal); put(goal, yaw=x["yaw"] + 180.0, z=goal.z + 110.0); yield from rwait(0.8); d0 = math.hypot(G["pawn"].get_actor_location().x - x["x"], G["pawn"].get_actor_location().y - x["y"]); ok = yield from walk_to(V(x["x"], x["y"], 0), sec=6.0, near=100.0); q = G["pawn"].get_actor_location(); walked[n_] = [round(d0), round(math.hypot(q.x - x["x"], q.y - x["y"])), round(q.z - g.wild_ground_z(q))]
+                if n_ in (V32[st][1][0], V32[st][1][2]): yield from village32_cam([x["x"], x["y"], x["z"]], x["yaw"] + 205.0, 32.0, 7.0, 4.0, f"v32_{kind}_{n_.lower()}")
+            e["walked_cm"] = walked
+            # ---- into three houses
+            hs, ds = wild_houses(); hs = [h for h in hs if math.hypot(h["x"] / 100.0 - v["x"], h["y"] / 100.0 - v["y"]) < 90.0]; e["rooms"] = len(hs); ins = []
+            for h in hs[:3]:
+                dd = sorted((d for d in ds), key=lambda d: math.hypot(d["x"] - h["x"], d["y"] - h["y"]))[:1]
+                if not dd: ins.append("no door"); continue
+                d = dd[0]; w_ = (d["x"] - h["x"], d["y"] - h["y"]); n_ = math.hypot(*w_) or 1.0; u_ = (w_[0] / n_, w_[1] / n_); yw = math.degrees(math.atan2(-u_[1], -u_[0]))
+                # (3.5 m out, past the steps, up to the door, F, 1.5 m in, then the room's middle: as the other houses are walked into; what is in her way named)
+                def ahead(to):
+                    q0 = G["pawn"].get_actor_location(); hit = unreal.SystemLibrary.capsule_trace_single_by_profile(G["w"], q0, V(to.x, to.y, q0.z), 30.0, 60.0, "Pawn", False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
+                    t = hit.to_tuple() if hit else None; return "" if not t or not t[0] else "%s/%s at %.0f cm" % (t[9].get_name() if t[9] else "?", (t[10].static_mesh.get_name() if isinstance(t[10], unreal.StaticMeshComponent) and t[10].static_mesh else t[10].get_name()) if t[10] else "?", t[3])
+                # (a resident opens and shuts it too: what F offers is read before it is pressed, up to three times)
+                says = []
+                for _ in range(3):
+                    o = V(d["x"] + u_[0] * 350, d["y"] + u_[1] * 350, 0); put(o, yaw=yw, z=g.wild_ground_z(o) + 110.0); yield from rwait(0.8); r0 = yield from walk_to(V(d["x"] + u_[0] * 110, d["y"] + u_[1] * 110, 0), 6.0, 40.0); yield from rwait(0.3)
+                    q = G["pawn"].get_actor_location(); w9 = str(g.describe_nearest(q)); says.append(w9[:60])
+                    if "open the door" in w9: yield from press("F")
+                    yield from rwait(1.6); r1 = yield from walk_to(V(d["x"] - u_[0] * 150, d["y"] - u_[1] * 150, 0), 6.0); a_ = "" if r1 else ahead(V(d["x"] - u_[0] * 150, d["y"] - u_[1] * 150, 0)); r2 = yield from walk_to(V(h["x"], h["y"], 0), 5.0, 90.0); yield from rwait(1.0); q = G["pawn"].get_actor_location(); says.append([r0, r1, r2, a_, h["of"], round(n_)])
+                    if in_house(h, q): break
+                far = 2000000.0 if q.z > 1000000.0 else 0.0; ins.append([bool(in_house(h, q)), round(q.z - far - 96 - h["z"]), says])
+                if h is hs[0]: yield from village32_cam([q.x, q.y, q.z], math.degrees(math.atan2(-w_[1], -w_[0])), 1.5, 0.7, -8.0, f"v32_{kind}_inside")
+            e["inside"] = ins; pl = palisade22_lines(v["x"], v["y"]); e["palisade"] = pl["pal"]; e["gates"] = [x_["design"] for x_ in pl["gates"]]; e["residents"] = [[t["title"], round(t["at"][2] - 92 - g.wild_ground_z(V(*t["at"])))] for t in L["resident"]]
+            # ---- the priest
+            if kind == "holy":
+                pr = next((t for t in L["resident"] if "priest" in t["title"]), None); h_ = {}
+                if pr:
+                    a = V(*pr["at"]); put(a + V(120, 0, 0), yaw=180.0, z=a.z + 30.0); yield from rwait(0.8); g.add_gold(5000, "test"); full = c.get_max_health(); c.set_health(full * 0.3); price = g.town_heal_cost(); go0 = g.get_gold(); h_["before"] = [round(c.get_health()), round(full), go0, price]; h_["says"] = str(g.reward_describe15(G["pawn"].get_actor_location()))
+                    yield from village32_cam([a.x, a.y, a.z], 215.0, 5.0, 1.0, -6.0, "v32_priest"); yield from press("F"); yield from rwait(0.8); h_["after"] = [round(c.get_health()), g.get_gold()]; g.add_gold(-g.get_gold(), "test"); c.set_health(full * 0.3); yield from press("F"); yield from rwait(0.8); h_["poor"] = [round(c.get_health()), g.get_gold()]; g.add_gold(go0, "test")
+                e["priest"] = h_
+            # ---- by night
+            lit = lambda: sum(1 for ch in GS.get_all_actors_of_class(G["w"], unreal.RDWildChunk) for l_ in ch.get_components_by_tag(unreal.PointLightComponent, "RDVillage32Light") if l_.is_visible()); e["lit_day"] = lit(); g.set_town_hour(23.0); yield from rwait(3.0); e["lit_night"] = lit(); put(at + V(300, 700, 0), yaw=20.0, z=at.z + 110.0); yield from rwait(1.0); yield from village32_cam([at.x, at.y, at.z], 200.0, 14.0, 3.2, -2.0, f"v32_{kind}_night"); yield from village32_cam([at.x, at.y, at.z], 35.0, 85.0, 38.0, -22.0, f"v32_{kind}_night_over"); c.set_health(c.get_max_health())
+            cd = {"houses": v["houses"] >= 8, "landmarks": len(e["landmarks"]) == 4, "middle": e["middle"], "lamps": e["lamps"] >= 6, "on_ground": e["off_ground_cm"] is not None and -120 < e["off_ground_cm"][0] and e["off_ground_cm"][1] < 60, "apart": e["nearest_two_m"] >= 7.0, "moves": e["movers"][0] == 0 or e["movers"][1] >= e["movers"][0] * 0.5, "reached": all(w[1] < w[0] - 300 for w in walked.values()), "rooms": e["rooms"] >= v["houses"] - 1, "inside": len(ins) == 3 and all(isinstance(i, list) and i[0] and abs(i[1]) < 25 for i in ins),
+                  "palisade": bool(e["palisade"]), "residents": len(e["residents"]) == 3 and all(abs(x_[1]) < 25 for x_ in e["residents"]), "lit_by_night": e["lit_night"] - e["lit_day"] >= 10}
+            if kind == "holy": h_ = e["priest"]; cd["heals"] = bool(h_.get("after")) and h_["after"][0] == h_["before"][1] and abs((h_["before"][2] - h_["after"][1]) - (h_["before"][3] + 1) // 2) <= 1 and "priest" in h_["says"]; cd["no_gold_no_heal"] = bool(h_.get("poor")) and h_["poor"][0] < h_["before"][1] * 0.6
+            e["conds"] = cd; bad[kind] = [k for k, ok in cd.items() if ok is not True]
+        # ---- the switch
+        q27_cvar("rd.Village32", 0); g.set_town_hour(11.0); g.wild_drop_all(); L, r = yield from village32_go(kinds[-1]); res["off"] = {"laid": bool(L and L["village"]), "go": r[:3]}; bad["off"] = ["still laid"] if res["off"]["laid"] or r[0] != "ok" else []
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-1200:]
+    finally:
+        for f_ in (lambda: q27_cvar("rd.Village32", 1), lambda: q27_cvar("rd.Weather", "auto"), lambda: g.set_town_hour(hour0), lambda: c.set_health(c.get_max_health()), lambda: g.wild_drop_all(), lambda: g.wild_put_her(0.0, 0.0), lambda: G["pc"].set_view_target_with_blend(G["pawn"])):
+            try: f_()
+            except Exception: pass
+        quiet(False)
+    res["failed"] = {k: v for k, v in bad.items() if v}; step_result("village32", "error" not in res and bool(bad) and not res["failed"], **res)
+
+
+def step_walkers32():
+    """the list of 2026-12-25, PRs 13, 14 and 16 (RD/RDWalkers31.cpp on the villages' lanes): in the nearest forge village clankers, in the nearest arcane one creatures of light: 60 s watched: they are there, walk (2 m or more in all), their feet
+    within 12 cm of the ground as they stand (a fiftieth of the time up to 35 cm, on a pad's edge), none nearer than its radius to her or in a house; standing in a clanker's way she is not walked through (a creature of light stops nobody); none in the holy village; none with rd.Walkers32 0; at most one village's at a time"""
+    res = {}; g = G["gen"]; bad = {}
+    def rows():
+        o = []
+        for l in g.get_village_walkers32_lines():
+            f = str(l).split("|"); feet = [] if f[10] == "-" else [[float(x) for x in q.split(",")] for q in f[10].split(";")]
+            o.append({"id": int(f[0]), "kind": f[1], "at": [float(f[2]), float(f[3]), float(f[4])], "state": f[6], "feet": feet, "why": f[17], "still": float(f[18]), "radius": float(f[22]), "height": float(f[23]), "solid": f[11] == "1"})
+        return o
+    try:
+        yield from wait_ready(90); quiet(True); g.set_town_hour(12.0)
+        for kind in ("forge", "arcane", "holy"):
+            L, r = yield from village32_go(kind)
+            if not L or not L["village"]: bad[kind] = ["not laid"]; continue
+            v = L["village"]; at = V(v["x"] * 100, v["y"] * 100, 0); at.z = g.wild_ground_z(at); put(at + V(0, 1500, 0), yaw=-90.0, z=at.z + 130.0); yield from rwait(4.0); R0 = rows(); e = {"kinds": sorted({x["kind"] for x in R0}), "n": len(R0)}; res[kind] = e
+            if kind == "holy": bad[kind] = ["walkers in the holy village"] if R0 else []; continue
+            H = [x for x in L["piece"] if x["what"].startswith("House")]; go = {x["id"]: [0.0, x["at"]] for x in R0}; stops = {}; foot = []; near = 1e9; house = 1e9; t0 = time.time(); pic = False
+            while time.time() - t0 < 60.0:
+                q = G["pawn"].get_actor_location()
+                for x in rows():
+                    if x["id"] not in go: go[x["id"]] = [0.0, x["at"]]
+                    stops[x["id"]] = x["solid"]
+                    b_ = go[x["id"]]; b_[0] += math.hypot(x["at"][0] - b_[1][0], x["at"][1] - b_[1][1]); b_[1] = x["at"]; near = min(near, math.hypot(q.x - x["at"][0], q.y - x["at"][1]) - x["radius"]); house = min([house] + [math.hypot(h["x"] - x["at"][0], h["y"] - x["at"][1]) for h in H])
+                    if x["feet"]: foot.append(min(f_[2] for f_ in x["feet"]))
+                if not pic and time.time() - t0 > 10.0 and R0: pic = True; w_ = rows()[0]["at"]; yield from village32_cam([w_[0], w_[1], w_[2] + 120.0], 160.0, 7.0, 0.8, -3.0, f"w32_{kind}")
+                yield from rwait(0.1)
+            e["walked_m"] = sorted(round(b_[0] / 100.0, 1) for b_ in go.values()); e["feet_cm"] = [round(sorted(foot)[int(len(foot) * q_)], 1) for q_ in (0.02, 0.1, 0.5, 0.98)] if foot else None; e["seen"] = len(go); e["solid"] = sum(1 for v_ in stops.values() if v_); e["nearest_her_cm"] = round(near); e["nearest_house_cm"] = round(house)
+            # ---- in the way of one that walks
+            hold = None
+            for _ in range(40):
+                w_ = next((x for x in rows() if x["state"] == "walk"), None)
+                if w_: a0 = w_["at"]; yield from rwait(0.5); w2 = next((x for x in rows() if x["id"] == w_["id"]), None)
+                if w_ and w2 and math.hypot(w2["at"][0] - a0[0], w2["at"][1] - a0[1]) > 10.0:
+                    d_ = (w2["at"][0] - a0[0], w2["at"][1] - a0[1]); n_ = math.hypot(*d_); p_ = V(w2["at"][0] + d_[0] / n_ * (w2["radius"] + 220), w2["at"][1] + d_[1] / n_ * (w2["radius"] + 220), 0); p_.z = g.wild_ground_z(p_); put(p_, z=p_.z + 110.0); gap = 1e9; t1 = time.time()
+                    while time.time() - t1 < 8.0: x = next((x for x in rows() if x["id"] == w_["id"]), None); q = G["pawn"].get_actor_location(); gap = min(gap, math.hypot(q.x - x["at"][0], q.y - x["at"][1]) - x["radius"]) if x else gap; yield from rwait(0.1)
+                    hold = {"gap_cm": round(gap), "why": x["why"] if x else None, "solid": w2["solid"], "kind": w2["kind"]}; break
+                yield from rwait(0.5)
+            e["in_its_way"] = hold; q27_cvar("rd.Walkers32", 0); yield from rwait(1.5); e["off"] = len(rows()); q27_cvar("rd.Walkers32", 1)
+            cd = {"there": e["seen"] >= 2, "walk": bool(e["walked_m"]) and e["walked_m"][-1] >= 2.0 and sum(1 for w_ in e["walked_m"] if w_ >= 2.0) >= 0.5 * len(e["walked_m"]), "feet": e["feet_cm"] is None or (-35 < e["feet_cm"][0] and -12 < e["feet_cm"][1] and e["feet_cm"][3] < 12), "not_through_her": bool(hold) and (hold["gap_cm"] > 0 and e["nearest_her_cm"] > 0 or not hold["solid"]), "not_in_a_house": e["nearest_house_cm"] > 450, "off": e["off"] == 0}; e["conds"] = cd; bad[kind] = [k for k, ok in cd.items() if ok is not True]
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-1200:]
+    finally:
+        for f_ in (lambda: q27_cvar("rd.Walkers32", 1), lambda: g.wild_put_her(0.0, 0.0)):
+            try: f_()
+            except Exception: pass
+        quiet(False)
+    res["failed"] = {k: v for k, v in bad.items() if v}; step_result("walkers32", "error" not in res and len(bad) == 3 and not res["failed"], **res)
+
+
+STEPS["village32"] = step_village32; STEPS["walkers32"] = step_walkers32
 G32 = ("shots", "pellets", "left", "reloads", "reloading_s", "state", "cover_s", "muzzle", "barrel", "from", "way", "cover")
 
 
