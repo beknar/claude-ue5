@@ -184,7 +184,7 @@ bool ARDDungeonGenerator::LayVillage32(ARDWildChunk* C, const FRDWildPlace& P, c
 	Bare(P.At, 1150.f, 1150.f, 0.f);
 	const float Pav = VillagePiece32(St, TEXT("Square")) ? 6.f : 0.f;
 	Lay(TEXT("Square"), P.At, (float)((H0 >> 5) % 8u) * 45.f);
-	Lay(St == 3 ? TEXT("RuneCircle") : TEXT("Fountain"), P.At, Hz, Pav);
+	Lay(St == 3 ? TEXT("RuneCircle") : TEXT("Fountain"), P.At, Hz);          // (its foot is made for the ground, its floor for the paving's top)
 	const float WagonYaw = RDL32eYaw(FVector2D(8.2, -7.0));
 	Lay(TEXT("Wagon"), P.At + FVector2D(8.2, -7.0), WagonYaw + 90.f, Pav);          // (where the villagers' rounds look for the square's cart (RDList22g.cpp))
 	Lay(TEXT("Well"), P.At + RDL32eDir(WagonYaw + 180.f) * 10.6f, WagonYaw, Pav);
@@ -216,7 +216,7 @@ bool ARDDungeonGenerator::LayVillage32(ARDWildChunk* C, const FRDWildPlace& P, c
 		else { if (bMain) { On(TEXT("Hall"), 0.f, -5.f); On(TEXT("SpireMinor"), -2.f, 8.5f); } else { On(TEXT("SpireGreat"), -3.f, -3.f); On(TEXT("DomeTower"), 5.f, 8.f); } }
 		++Lm;
 		// (a strip of paving each 4 m from the square to its front, laid along the ground; none where a house or its front stands)
-		const FVector2D A = P.At + (Pd.C - P.At).GetSafeNormal() * 11.f, B = Pd.C + F * 12.f; const float Len = (float)FVector2D::Distance(A, B);
+		const FVector2D A = P.At + (Pd.C - P.At).GetSafeNormal() * 10.8f, B = Pd.C + F * 12.f; const float Len = (float)FVector2D::Distance(A, B);
 		const FVector2D Dr = (B - A).GetSafeNormal(); TArray<FVector> Lane; bool bWhole = true;
 		for (float X = 0.f; X < Len; X += 4.f)
 		{
