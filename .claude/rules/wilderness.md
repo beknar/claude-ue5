@@ -882,3 +882,8 @@ A continent of 150 x 150 km round Brokenspire (300 x 300 km until the list of 20
 ## Gunmen (the list of 2026-12-25, PR 11: `RD/RDList32f.cpp`, `888 survivors32`)
 
 - **Cover is asked, not placed**: 24 ways round it are traced to what stands within 12 m, and the ground behind each thing asked; a place that hides its chest and has a step to a side that sees her is cover. Twenty points at fixed distances missed a wall 5 m off; a hill far off is no cover. At most 500 questions a look.
+
+## Villages of a kind (the list of 2026-12-25, PRs 13 to 16: `985 villages`, `RD/RDList32e.cpp`, `888 village32,walkers32`)
+
+- **Run `985 villages` after `916`** (which writes the houses' tables), then `951 windows`, `887 symbols` (`blender_numpy/wild_symbols.py` first), `869`.
+- **The cities' walkers walk lanes, not a town's tiles, in a village**: `ARDWalkers31::InitVillage32` takes the lanes; one village's at a time.

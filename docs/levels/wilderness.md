@@ -1779,3 +1779,13 @@ Its fifth PR (C++ `RD/RDList30c.cpp`), behind `rd.Houses30` (0: the houses as la
 - **A gun is a gun**: its shot leaves the barrel, each has its own spread, magazine and reload. A raider keeps its distance on foot; its magazine empty, or struck, it goes behind something that hides it from her, reloads there, steps out and shoots.
 - **Her own rusty weapons**: a machete, a saw-blade axe, a rebar club, a pipe wrench and a spiked bat, found in the wasteland. No firearm for her.
 - **Measured** (`888 survivors32 -Light`, `test_f32h.json`): fourteen bodies, their arms within 1 cm of the hand's hold; every shot began at the barrel's end, the barrel 2.5 to 8 degrees off her; magazines of 6, 4, 2 and 8 with their reloads; the shotgun six pellets a shot. One wounded behind a rock was hidden from her at 48 of 48 looks, reloaded and shot again 1.5 s after. A gunner backed from 4.5 to 12 m off. Raiders and dogs fought each other (54 and 66 hit points).
+
+## The forge, holy and arcane villages (the list of 2026-12-25, PRs 13 to 16)
+
+`985 villages` (`villages32.py`, `SourceArt/list32/villages32.json`, `villages32_words.json`), the kits by `blender_numpy/village32.py`, C++ `RD/RDList32e.cpp`; `rd.Village32`, `rd.Walkers32`; `rd.GoToVillage forge`.
+
+- **The forge village**, after Ashenreach: a giant forge and a smaller one, chimneys, a water tower, steam and smoke, brass and iron over brick; small clankers walk its square and paths.
+- **The holy village**, after Vel Morrath: a temple, a bell tower, a rotunda and an arch in white marble trimmed with gold; its priest heals her for an offering at half a healer's price.
+- **The arcane village**, after Kethrys Spire: a hall, spires, a domed tower, rune stones that turn, houses banded with runes; creatures of light walk it.
+- **As big as the others**: 8 houses or more on the village's own pads, each with its room and household, a palisade and gate of its kind, lamps at night, a symbol of its own on the maps.
+- **Measured** (`888 village32 -Light`, `test_v32g.json`; `888 walkers32 -Light`, `test_v32e.json`): a forge village of 9 houses, a holy one of 12 and an arcane one of 13, each with its own landmarks, wall and gates. Nothing stands more than 1 cm off the ground, no two pieces are nearer than 8 m, and she is stopped 0.8 to 1.6 m from each landmark's side. Three houses of each were entered by their doors, a room and a floor in every one. Lit lamps and windows: 39, 61 and 86 at night. The priest healed her from 42 to 140 hit points for 13 gold. Five clankers and five creatures of light were seen in two minutes, each stopping or passing clear of her. With `rd.Village32 0` a plain village stands there.
