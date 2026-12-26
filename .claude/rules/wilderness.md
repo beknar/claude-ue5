@@ -887,3 +887,9 @@ A continent of 150 x 150 km round Brokenspire (300 x 300 km until the list of 20
 
 - **Run `985 villages` after `916`** (which writes the houses' tables), then `951 windows`, `887 symbols` (`blender_numpy/wild_symbols.py` first), `869`.
 - **The cities' walkers walk lanes, not a town's tiles, in a village**: `ARDWalkers31::InitVillage32` takes the lanes; one village's at a time.
+
+## The two lands' places (the list of 2026-12-25, PRs 8, 9, 17: `985 steppes,waste,things,regions`, `888 steppes32,waste32,regions32`)
+
+- **Run `985 steppes,waste` again after `926 scenery`** (it writes the scenery's kinds and pieces anew), `985 regions` after `920 events` and `939`, `985 things` after `985 survivors`.
+- **A place's box takes its lines apart at ";", a use's things at ","**: a loot line written with commas is one unknown item.
+- **A kind appended for one biome alone moves no other biome's place**: each place's kind is drawn among its own biome's.
