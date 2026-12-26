@@ -23699,6 +23699,27 @@ def place32(kind, off=(0.0, 0.0)):
     ground_put(cx + off[0] * math.cos(a) - off[1] * math.sin(a), cy + off[0] * math.sin(a) + off[1] * math.cos(a)); yield from rwait(1.0); return int(sid), cx, cy, yw
 
 
+def step_look32():
+    """PRs 8 and 9: the nearest place of each kind of the two lands pictured from over it (look32=<kind>+<kind> some only): nothing measured but that each is found and pictured"""
+    res = {}; g = G["gen"]; hour0 = g.get_town_hour(); start = G["pawn"].get_actor_location(); arg = next((s.split("=", 1)[1] for s in PLAN if s.startswith("look32=")), "")
+    kinds = arg.split("+") if arg else [str(k.get_editor_property("name")) for k in g.get_editor_property("wild_scenery_kinds") if str(k.get_editor_property("name"))[:4] in ("s32_", "w32_")]
+    try:
+        yield from wait_ready(90); quiet(True); g.set_weather(1, True)
+        for k in kinds:
+            g.set_town_hour(11.0); r = yield from place32(k, (9.0, 9.0))
+            if not r: res[k] = "none"; continue
+            _, cx, cy, yw = r; at = V(cx * 100, cy * 100, 0); at.z = g.wild_ground_z(at); big = k in ("w32_aircraft", "w32_road", "w32_poles", "w32_fort_raiders", "w32_fort_camp", "w32_petrol", "s32_petrified", "s32_trackway", "w32_cracked")
+            res[k] = bool((yield from village32_cam([at.x, at.y, at.z], yw + 215.0, 24.0 if big else 14.0, 13.0 if big else 7.0, -26.0, "l32_" + k)))
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-900:]
+    finally: rest32(hour0, start)
+    step_result("look32", "error" not in res and all(v is True for v in res.values()), **res)
+
+
+STEPS["look32"] = step_look32
+
+
 def step_steppes32():
     """PR 8 (985 steppes): what the steppes' places do beyond scenery13's rules (`scenery13=s32_nest+...` tests each kind's pieces and uses): in the tar she is held, slowed and then hurt, and told
     so in the tar's own words; walked out of it she is free; an egg taken from the nest brings its keepers; the trackway's prints are decals on the ground"""
