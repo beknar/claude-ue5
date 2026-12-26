@@ -55,6 +55,10 @@ class Plant:
 
     def face(s, idx, uv, mat, dens=1.0): s.f.append(tuple(idx)); s.uv.append(uv); s.m.append(s.slot(mat)); s.dens.append(dens)
 
+    def grow(s, k):
+        """the whole plant larger, its root as deep as it was"""
+        f = lambda q: np.array([q[0] * k, q[1] * k, q[2] * k if q[2] > 0 else q[2]]); s.v = [f(q) for q in s.v]; s.trunk = [(i, f(c)) for i, c in s.trunk]
+
     # ---------------------------------------------------------------------------------------------- wood
     def tube(s, P, R, mat, sides=8, sway=0.0, phase=0.5, shape=None, el=None, cap=None, trunk=False, flip=False, turn=0.0):
         """a tapering tube along P (m). shape(i, angle, p) -> (radius factor, shift along the tube). el: an atlas swatch instead of a tiling bark"""
@@ -234,7 +238,7 @@ def wood(p, N, par, mat, r_root, r_tip, e=2.4, sides=(10, 7, 5, 3), sway=None, p
     for i in range(n - 1, -1, -1): r[i] = (sum(r[c] ** e for c in ch[i]) or 1.0) ** (1 / e)
     a = math.log(r_root / r_tip) / math.log(r[0]); r = r_tip * r ** a
     main = [max(c, key=lambda k: r[k]) if c else -1 for c in ch]
-    for _ in range(2):
+    for _ in range(4):
         M = N.copy()
         for i in range(fixed, n):
             if main[i] >= 0: M[i] = N[i] * 0.5 + 0.25 * (N[par[i]] + N[main[i]])
@@ -286,7 +290,7 @@ def CycadTree():
             t = (i + 0.5) / m; q = i * GOLD + g.uniform(-0.25, 0.25); p.frond("cycad", g.choice(["frond1", "frond2", "frond3"]), A[-1] + V(math.cos(q), math.sin(q), 0) * 0.05 * (0.4 + t), q, lerp(0.95 if a in (0, 1, 3) else 1.3, 0.05, t ** 0.75) + g.uniform(-0.12, 0.12), g.uniform(0.9, 1.25) * lerp(0.85, 1.08, t), lerp(0.5, 1.15, t) * g.uniform(0.8, 1.25), 6, g.uniform(0.25, 0.55), g.uniform(-0.3, 0.3), 0.25, ph + g.uniform(-0.05, 0.05), 0.12, 0.011, wander=0.3)
         for i in range(3): q = g.uniform(0, 6.28); p.frond("cycad", "dead", A[-1] + V(math.cos(q), math.sin(q), 0) * 0.09 - V(0, 0, 0.05), q, -0.5, g.uniform(0.6, 0.85), 0.8, 4, 0.1, g.uniform(-0.4, 0.4), 0.22, ph, 0.12, 0.009, "stem_dead")
         if a in (0, 1, 3): cone(p, A[-1] + V(0, 0, 0.02), d * 0.2 + UP, (0.62, 0.44, 0, 0.5)[a], (0.125, 0.095, 0, 0.105)[a], sway=0.28, phase=ph)
-    return p, dict(k=0.5)
+    p.grow(1.12); return p, dict(k=0.5)
 
 
 def fiddle(p, at, az, h, r, phase, sway0):
@@ -372,7 +376,7 @@ def twigs(p, fam, els, N, par, r, ch, sway, phase, limit, size, per, spread, up,
 def grown(p, att, root, step_, di, dk, mat, r_root, r_tip, H, flare, e=2.4, pull=(0, 0, 0), thin=2, min_r=0.0, top_sway=0.3, sides=(12, 7, 5, 3)):
     N, par = colonise(att, root, step_, di, dk, pull=pull, rng=p.rng); n = len(N); way = np.zeros(n); limb = np.zeros(n); k = len(root)
     for i in range(1, n): way[i] = way[par[i]] + (np.linalg.norm(N[i] - N[par[i]]) if i >= k else 0); limb[i] = limb[par[i]] if way[i] > step_ * 3.5 else p.rng.random()
-    sway = np.array([0.0 if q[2] <= 0 else top_sway * (q[2] / H) ** 1.7 for q in N]) + 0.45 * (way / max(way.max(), 1e-6)) ** 1.3; phase = limb; r, ch = wood(p, N, par, mat, r_root, r_tip, e, sides, sway, phase, min_r, thin, flare, k - 1); return N, par, r, ch, sway, phase
+    sway = np.array([0.0 if q[2] <= 0 else top_sway * (q[2] / H) ** 1.7 for q in N]) + 0.45 * (way / max(way.max(), 1e-6)) ** 1.3; phase = limb; r, ch = wood(p, N, par, mat, r_root, r_tip, e, sides, sway, phase, min_r, thin, flare, k - 3); return N, par, r, ch, sway, phase
 
 
 def Ginkgo():
@@ -391,7 +395,7 @@ def Cheirolepis():
         for _ in range(int(95 * s_[0] * s_[1] * s_[2] / 2.4)): d = U(np.array([g.gauss(0, 1) for _ in range(3)])); att.append(np.array(c) + d * np.array(s_) * g.random() ** 0.36)
     zs = [-0.2, 0, 0.25, 0.6, 1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0, 4.5, 5.0, 5.5, 6.0, 6.5, 7.0, 7.5, 8.0]; root = [(0.012 * max(q, 0) ** 1.9 + 0.10 * math.sin(max(q, 0) * 0.9), 0.09 * math.sin(max(q, 0) * 0.75), q) for q in zs]
     r = grown(p, att, root, 0.30, 2.2, 0.5, "conifer_bark", 0.24, 0.008, 11.8, flare_of(g, 0.4, 0.65, 7, 0.07), 2.3, (0, 0, 0.05), min_r=0.0085)
-    p.notes["twigs"] = twigs(p, "conifer", ["spray1", "spray2", "spray3", "spray4"], *r[:4], r[4], r[5], 0.03, (0.45, 0.78), 2, 0.7, 0.18, 0.45, 2, (-0.35, 0.1), V(0.5, 0, 6.0), 3000); return p, dict(k=0.4, bend=0.35)
+    p.notes["twigs"] = twigs(p, "conifer", ["spray1", "spray2", "spray3", "spray4"], *r[:4], r[4], r[5], 0.032, (0.36, 0.62), 4, 0.75, 0.2, 0.4, 2, (-0.35, 0.1), V(0.5, 0, 6.0), 4200); return p, dict(k=0.4, bend=0.35)
 
 
 def horsetail(name, seed, stems, spread, hgt, r0, node, wl, fans, bare):
@@ -440,9 +444,9 @@ def Williamsonia():
     for k, (o, d, s0, ph) in enumerate(tips):
         m = g.randint(13, 16); fl = k % 3 != 2
         for i in range(m): t = (i + 0.5) / m; q = i * GOLD + g.uniform(-0.25, 0.25); p.frond("bennettite", g.choice(["frond1", "frond2"]), o + V(math.cos(q), math.sin(q), 0) * 0.03, q, lerp(1.05 if fl else 1.4, 0.0, t ** 0.8) + g.uniform(-0.12, 0.12), g.uniform(0.48, 0.74), lerp(0.3, 0.95, t) * g.uniform(0.7, 1.3), 4, g.uniform(0.1, 0.4), g.uniform(-0.3, 0.3), s0, ph + g.uniform(-0.05, 0.05), 0.1, 0.007, wander=0.3)
-        if fl: flower(p, o + d * 0.07, d + UP * 0.5, g.uniform(0.135, 0.17), s0 + 0.05, ph, g.choice([1.0, 0.85, 0.45]))
-    for q, z in ((1.4, 0.62), (3.5, 0.7)): flower(p, V(0.045, -0.02, z) + polar(q, 0.3) * 0.13, polar(q, 0.5), 0.13, 0.06, 0.5, 0.95)
-    return p, dict(k=0.5)
+        if fl: flower(p, o + d * 0.10, d + UP * 0.5, g.uniform(0.165, 0.205), s0 + 0.05, ph, g.choice([1.0, 0.85, 0.45]))
+    for q, z in ((1.4, 0.62), (3.5, 0.7)): flower(p, V(0.045, -0.02, z) + polar(q, 0.3) * 0.13, polar(q, 0.5), 0.15, 0.06, 0.5, 0.95)
+    p.grow(1.18); return p, dict(k=0.5)
 
 
 def SeedFern():
@@ -465,7 +469,7 @@ def groundfern(name, seed, n, L, els, el0, droop, seg, wide, curls, fold=(0.05, 
     return p, dict(k=0.5)
 
 
-def FernLarge(): return groundfern("FernLarge", 107, 23, (0.85, 1.15), ["narrow1", "narrow2"], (1.35, 0.6), 0.95, 6, 1.0, 3)
+def FernLarge(): return groundfern("FernLarge", 107, 18, (0.85, 1.15), ["narrow1", "narrow2"], (1.35, 0.6), 0.95, 6, 1.0, 3)
 def FernMid(): return groundfern("FernMid", 109, 18, (0.52, 0.78), ["broad1", "broad2"], (1.3, 0.45), 0.9, 5, 0.9, 2, (-0.15, 0.2))
 def FernLow(): return groundfern("FernLow", 113, 21, (0.34, 0.52), ["narrow2", "narrow1"], (1.05, 0.15), 0.8, 4, 1.15, 2, (0.0, 0.25), 1)
 
@@ -574,7 +578,7 @@ def far(ob, name):
             fill = acc / np.maximum(wt, 1e-6); m = (ww < 0.5) & (wt > 0); q = np.where(m, fill, q); ww = np.where(m, 1.0, ww); acc, wt = q * ww, ww.copy()
         A[k][..., :3] = np.where(ww > 0.5, q, [0.5, 0.5, 1.0] if k == "N" else 0.3)
     def save(n, a): im = bpy.data.images.new(n, F, F, alpha=True, float_buffer=False); im.colorspace_settings.name = "Non-Color"; im.alpha_mode = "CHANNEL_PACKED"; im.pixels.foreach_set(np.clip(a, 0, 1).astype(np.float32).ravel()); im.filepath_raw = os.path.join(TEX, n + ".png"); im.file_format = "PNG"; im.save(); bpy.data.images.remove(im)
-    lin = A["D"][..., :3]; lin = lin * np.where(lin[..., 1:2] > lin[..., 0:1] * 1.02, 0.66, 1.25)      # (a card has no leaf over another to shade it: its leaves are darkened as the tree's own shade does)
+    lin = A["D"][..., :3]; lin = lin * np.where(lin[..., 1:2] > lin[..., 0:1] * 1.02, 0.85, 1.3)      # (a card has no leaf over another to shade it: its leaves are darkened as the tree's own shade does)
     srgb = np.where(lin <= 0.0031308, lin * 12.92, 1.055 * np.maximum(lin, 1e-6) ** (1 / 2.4) - 0.055); save(f"P32_Far_{name}_D", np.dstack([srgb, al])); save(f"P32_Far_{name}_N", np.dstack([A["N"][..., :3], np.ones((F, F))])); save(f"P32_Far_{name}_ORM", np.dstack([A["A"][..., 0], np.full((F, F), 0.75), np.zeros((F, F)), 0.35 * (al > 0.4)]))
     sc.camera, sc.render.film_transparent, sc.view_settings.view_transform, sc.cycles.samples, sc.cycles.use_denoising, sc.render.resolution_x, sc.render.resolution_y, sc.world = old; bpy.data.objects.remove(cam, do_unlink=True)
     for o in hidden: o.hide_render = False
@@ -589,17 +593,17 @@ def far(ob, name):
                 if prev:
                     for a, b_, c, e in zip(prev, prev[1:], row[1:], row): f = [a, b_, c, e] if face > 0 else [e, c, b_, a]; p.face([i for i, _ in f], [q_ for _, q_ in f], mat, 0.5)
                 prev = row
-    az, x, y = views[4]; m = al[y:y + w, x:x + w] > 0.3; G = 12; big = v[:, 2] > 0.25 * H; zc = {}                                    # (from above: a dome over the crown, its height the leaves' own at each place)
-    leafz = v[big]; top = float(np.percentile(leafz[:, 2], 70)); idx = {}
-    def hz(X, Y): q = np.hypot(leafz[:, 0] - X, leafz[:, 1] - Y) < rad * 0.24; return float(np.percentile(leafz[q, 2], 72)) if q.sum() > 8 else top * 0.8
-    for a in range(G):
-        for b in range(G):
-            if not m[int(a * w / G):int((a + 1) * w / G) + 1, int(b * w / G):int((b + 1) * w / G) + 1].any() or math.hypot(a + 0.5 - G / 2, b + 0.5 - G / 2) > G * 0.38: continue
-            q = []
-            for i, k in ((b, a), (b + 1, a), (b + 1, a + 1), (b, a + 1)):
-                if (i, k) not in idx: X, Y = (i / G * 2 - 1) * rad, (k / G * 2 - 1) * rad; Z = hz(X, Y); idx[i, k] = p.vert(V(X, Y, Z) / 100, sw(math.hypot(X, Y), Z), 0.5, U(V(X, Y, rad * 1.2)))
-                q.append(idx[i, k])
-            p.face(q, [((x + i * w / G) / F, (y + k * w / G) / F) for i, k in ((b, a), (b + 1, a), (b + 1, a + 1), (b, a + 1))], mat, 0.5)
+    az, x, y = views[4]; m = al[y:y + w, x:x + w] > 0.3; q0 = np.hypot(v[:, 0], v[:, 1]); wide = v[q0 > 0.45 * rad]; lo, hi = np.percentile(wide[:, 2], (12, 88)); far_z = [lerp(lo, hi, k) for k in (0.2, 0.75)]; G = 8
+    for z in far_z:                                               # (from above: the picture from above laid flat at two heights, each as wide as the tree is there, seen on edge from the side)
+        near = q0[np.abs(v[:, 2] - z) < 0.06 * H]; k_ = min(1.0, float(np.percentile(near, 99)) / rad) if len(near) > 20 else 0.5; idx = {}; dz = p.rng.uniform(-0.04, 0.04) * rad
+        for a in range(G):
+            for b in range(G):
+                if not m[int(a * w / G):int((a + 1) * w / G) + 1, int(b * w / G):int((b + 1) * w / G) + 1].any(): continue
+                q = []
+                for i, k in ((b, a), (b + 1, a), (b + 1, a + 1), (b, a + 1)):
+                    if (i, k) not in idx: X, Y = (i / G * 2 - 1) * rad * k_, (k / G * 2 - 1) * rad * k_; Z = z + 0.05 * rad * math.sin(X / rad * 5 + z) + dz * math.cos(Y / rad * 4); idx[i, k] = p.vert(V(X, Y, Z) / 100, sw(math.hypot(X, Y), Z), 0.5, UP)
+                    q.append(idx[i, k])
+                p.face(q, [((x + i * w / G) / F, (y + k * w / G) / F) for i, k in ((b, a), (b + 1, a), (b + 1, a + 1), (b, a + 1))], mat, 0.5)
     ATLAS_FAR.add(mat); o = p.build(k=0.0); ca = o.data.color_attributes["Col"].data; c = np.empty(len(ca) * 4, np.float32); ca.foreach_get("color", c); c = c.reshape(-1, 4); c[:, 2] = 1.0; ca.foreach_set("color", c.ravel()); return o
 
 
