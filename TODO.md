@@ -72,6 +72,7 @@ Built and compiled, but no test has run it yet:
 - [ ] **`888 nanite16` fails in the editor** (`test_w31g.json`): its picture of the autumn forest with Nanite off is never written (2.4 frames a second right after the switch), and its first biome's picture is of Brokenspire's square: the step's travel has not happened yet. Older than this list. Two bamboos' far level uses the engine's grid material, drawn only with Nanite off.
 - [ ] **One Walker's foot slid 12 cm in mid-walk** in one run (`884 clankers31`, k31h): not explained, not met again.
 - [ ] **`906`'s potion bubbles ask a mesh for what it was not saved with**: `NS_MagicPotion` logs "does not allow CPU access" for `SM_Stone_Foundation` every frame in Kethrys Spire.
+- [ ] **The cap on Lumen's rays at night is shown to help in one session of two** (PR 16, `rd.NightRays31`): Vel Morrath's square sparked 0.0081 to 0.0090 of its dark pixels without it in `test_n32a.json` and 0.0010 to 0.0012 in `test_n32b.json`. What made the first session worse is not known.
 - [ ] **`PlanCity31` takes 31 to 64 ms in one frame** as a dressed city is planned: one hitch.
 - [ ] **The town map's picture of the four dressed cities was not looked at**: it is captured from above as before, with the new roofs and set pieces in it.
 

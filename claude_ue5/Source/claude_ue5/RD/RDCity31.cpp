@@ -30,9 +30,9 @@ namespace
 	bool C31Landmark(uint8 K) { return K == TK_Castle || K == TK_Cathedral || K == TK_Foundry || K == TK_Spire || K == TK_Research; }
 }
 
-// (PR 16, the sparkle measured with the cities' look and without it (n31x, n31y): 0.006 to 0.008 of a dark wall's pixels in Ashenreach against 0.0003 to 0.0015.
-// MegaLights draws a few of a pixel's lights each frame by chance; every lantern more round a dark wall is more chance. These lights cast no shadow, so the
-// renderer's own lighting draws each of them whole, every frame)
+// (PR 16: the first suspect of the cities' new looks' sparkle at night: MegaLights draws a few of a pixel's lights each frame by chance. These lights cast no
+// shadow, so the renderer's own lighting draws each of them whole, every frame. Measured (n31z, n32b), it was not what sparkled: the haze behind the walls
+// (rd.CityHazeNight31) and Lumen's rare bright rays (rd.NightRays31) were. Kept, its own gain not shown)
 static TAutoConsoleVariable<int32> CVarDressLights31(TEXT("rd.DressLights31"), 1,
 	TEXT("The list of 2026-12-24: the lights of the dressed cities' lanterns, lamps, furnaces and set pieces: drawn whole by the renderer's own lighting (1), through MegaLights as every light (2), none (0)"));
 

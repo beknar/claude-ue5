@@ -8701,3 +8701,26 @@ The wetlands' gain is the splash she makes as she is put down in the water: grou
 **What is left at 18:00:** the clouds, about 3 ms of the frame (without them 29.9 against 26.5 in Brokenspire, 28.7 against 25.5 in Kethrys Spire, one game each).
 
 **A correction to the sections above:** until this day `perf_mistward.ps1`'s `-PlacesFrom` was overwritten by the first run's places for every place that run had (PowerShell's variables ignore case, and the script's own `$placesFrom` was the parameter). The runs of the lists of 2026-12-17 and 2026-12-19 that say they stood at list 28's places stood at that first run's instead, both sides of each comparison alike.
+
+## List 31: the four cities' new looks (4K, DLSS Ultra Performance; 2026-12-25)
+
+The Shipping packages before ([TODO's performance work](#the-todos-performance-work-4k-dlss-ultra-performance-2026-12-23), `builds\perf31`) and after ([improvements31.txt](improvements31.txt), `builds\list31`),
+3840 x 2160 on the RTX 3060, two games each (`perf_mistward.ps1 -Upscaler 5 -SquareDynRes 0`, the same places; `SourceArt/perf16/perf_L31_old_a`, `old_b`, `new_c`, `new_d`):
+
+| Place | Before (two games) | After | Change | GPU ms, before | after |
+|---|---|---|---|---|---|
+| Vel Morrath, square, 12:00 | 34.4 / 34.8 | 35.0 / 34.7 | +1 % | 27.6 / 27.2 | 27.1 / 27.2 |
+| Vel Morrath, square, 0:00 | 37.3 / 39.5 | 37.7 / 40.7 | +2 % | 25.5 / 24.0 | 25.1 / 23.1 |
+| Vel Morrath, street, 12:00 | 36.2 / 36.7 | 37.4 / 39.7 | +6 % | 25.9 / 25.7 | 25.1 / 23.6 |
+| Ashenreach, square, 12:00 | 33.9 / 34.0 | 36.3 / 32.9 | +2 % | 27.1 / 27.5 | 25.5 / 26.3 |
+| Ashenreach, square, 0:00 | 41.8 / 43.0 | 44.0 / 44.1 | +4 % | 22.6 / 21.9 | 21.2 / 21.3 |
+| Ashenreach, street, 12:00 | 42.2 / 42.0 | 44.3 / 44.2 | +5 % | 22.6 / 22.7 | 21.5 / 21.6 |
+| Graymourne, square, 12:00 | 36.2 / 36.3 | 40.0 / 38.6 | +8 % | 26.3 / 26.2 | 23.6 / 24.6 |
+| Graymourne, square, 0:00 | 39.1 / 39.4 | 42.8 / 43.1 | +9 % | 23.8 / 23.8 | 21.9 / 22.0 |
+| Graymourne, street, 12:00 | 41.4 / 41.9 | 44.7 / 45.1 | +8 % | 22.9 / 22.6 | 21.2 / 21.0 |
+| Kethrys Spire, square, 12:00 | 32.4 / 30.4 | 33.0 / 31.0 | +2 % | 28.4 / 29.7 | 27.5 / 30.1 |
+| Kethrys Spire, square, 0:00 | 39.4 / 42.3 | 41.9 / 41.3 | +2 % | 24.0 / 22.3 | 22.6 / 23.0 |
+| Kethrys Spire, street, 12:00 | 39.3 / 41.2 | 40.5 / 43.1 | +4 % | 24.2 / 23.1 | 23.3 / 22.1 |
+
+No place is slower by its two games' mean; the list's budget was 5 % a city. Two readings of one build differ by up to 10 % (Ashenreach's square at noon: 36.3 and 32.9), so the small gains are not claimed;
+Graymourne's 8 to 9 % stands over both of its earlier readings at every place. It comes with the new looks: with them switched off in the first cook of `builds\list31` (`perf_L31_new_off_a`) Graymourne reads like the old build (35.7, 39.3 and 42.2). Which part of them brings it (the thinner fog, the new fronts) was not measured.

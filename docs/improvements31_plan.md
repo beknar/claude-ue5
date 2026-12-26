@@ -308,6 +308,8 @@ sparkle judged again with every new glow; the frame rates of the squares and str
 from the package (a material missing a usage flag is grey only there); `docs/improvements31_report.md`, the guide, `CLAUDE.md`, the levels'
 documents, the rules files, `TODO.md`.
 
+**Delivered.** What was measured, what it found (the old cobbles through the paving at midnight, the new looks' own sparkle) and what is left: [the report](improvements31_report.md).
+
 ## Order
 
 1. PR 1.
