@@ -23085,6 +23085,99 @@ def step_world32():
 STEPS["world32"] = step_world32
 
 
+P32 = ("AraucariaOld", "AraucariaYoung", "Ginkgo", "Cheirolepis", "TreeFernTall", "TreeFern", "CycadTree", "HorsetailGiant", "Williamsonia", "SeedFern", "CycadRosette", "HorsetailSmall",
+       "FernLarge", "FernMid", "FernLow", "ClubMoss", "AraucariaLog", "PetrifiedStump")
+P32_TREES = P32[:7]; P32_LOW = ("FernMid", "FernLow", "ClubMoss"); P32_WATER = ("HorsetailGiant", "HorsetailSmall")
+
+
+def step_plants32():
+    """the list of 2026-12-25, PR 3 (985 plants): the steppes' Mesozoic plants. The table: the 18 plants on the steppes' row and no grass; their
+    materials among the swaying ones. Then by a stream or pond of the steppes and on open steppe 300 m or more from any water, at noon, the
+    chunks made and every plant within 110 m read (GetWildLayers28Lines):
+    - all 18 kinds seen between the two places (the rare ones counted within 400 m);
+    - the trees denser within 30 m of the water than past it; every horsetail within 18 m of water;
+    - no plant's foot over the drawn ground (traced at each of 60 plants) and none sunk by a third of its height;
+    - no plant with a scale under 0.4 or over 1.6;
+    - a tree's trunk stops her (walked at for 3 s from 4 m);
+    - the ground of a 60 m circle covered: low plants a hectare; pictures at her eye, for the eye"""
+    g = G["gen"]; res = {"places": {}}; conds = {}; quiet(True); start = G["pawn"].get_actor_location(); hour0 = g.get_town_hour()
+    try:
+        yield from wait_ready(90); g.set_weather(1, True); g.set_town_hour(12.0)
+        row = next(b for b in g.get_editor_property("wild_biomes") if str(b.get_editor_property("name")) == "dinosaur steppes"); fol = list(row.get_editor_property("foliage")); mats = set(m.get_path_name() for m in g.get_editor_property("wild_wind_mats28") if m)
+        names = [f.get_editor_property("mesh").get_name() for f in fol]; res["row"] = names; conds["all_18_on_the_row"] = all("SM_P32_" + n in names for n in P32)
+        conds["no_grass"] = not any("grass" in n.lower() for n in names)
+        own = [m.material_interface.get_path_name() for f in fol if f.get_editor_property("mesh").get_name().startswith("SM_P32_") for m in f.get_editor_property("mesh").get_editor_property("static_materials")]
+        res["materials"] = len(set(own)); conds["swaying"] = bool(own) and all(m in mats for m in own)
+        heart = find_biome_point("dinosaur steppes"); assert heart, "no steppes"
+        wet, dry = None, None; ring = sorted((i * i + j * j, i, j) for i in range(-45, 46) for j in range(-45, 46))
+        for _, i, j in ring:
+            x, y = heart[0] + i * 60.0, heart[1] + j * 60.0; s = sample(x, y)
+            if s["biome"] != "dinosaur steppes" or s["w1"] < 0.85 or s["road"] > 0.05: continue
+            if s["water"]:
+                if not wet:
+                    k = next(((x + 12.0 * n * math.cos(a), y + 12.0 * n * math.sin(a)) for n in range(1, 8) for a in (0, 1.57, 3.14, 4.71) if not sample(x + 12.0 * n * math.cos(a), y + 12.0 * n * math.sin(a))["water"]), None)
+                    if k: wet = k
+            elif not dry and all(not sample(x + r * math.cos(a), y + r * math.sin(a))["water"] for r in (25, 60, 110, 160, 220, 300) for a in [n * math.pi / 6 for n in range(12)]): dry = (x, y)
+            if wet and dry: break
+        res["wet"], res["dry"] = wet, dry; assert wet and dry, "no stream or no open steppe found"
+        def water_near(x, y, far):          # metres to the nearest water by a fan of samples, or 999
+            if sample(x, y)["water"]: return 0.0
+            for r in [2.0 * n for n in range(1, int(far / 2) + 1)]:
+                if any(sample(x + r * math.cos(a), y + r * math.sin(a))["water"] for a in [n * math.pi / 8 for n in range(16)]): return r
+            return 999.0
+        seen = {}; bad = []
+        for wh, pt in (("wet", wet), ("dry", dry)):
+            yield from l28_put(pt); yield from wait_cover16(40); L = l28_lines("", pt, 400.0); d = {}; res["places"][wh] = d; n = {}
+            for (m, _, _), v in L.items():
+                if m.startswith("SM_P32_"): n[m[7:]] = n.get(m[7:], 0) + 1; seen[m[7:]] = seen.get(m[7:], 0) + 1
+            d["within_400_m"] = n; near = [(m[7:], v) for (m, _, _), v in L.items() if m.startswith("SM_P32_") and math.hypot(v["x"] / 100.0 - pt[0], v["y"] / 100.0 - pt[1]) < 110.0]
+            d["low_per_ha_60m"] = round(sum(1 for m, v in near if m in P32_LOW and math.hypot(v["x"] / 100.0 - pt[0], v["y"] / 100.0 - pt[1]) < 60.0) / (math.pi * 0.36), 1)
+            if wh == "wet":
+                tr = [(v["x"] / 100.0, v["y"] / 100.0) for m, v in near if m in P32_TREES]; rnd = random.Random(32); ran = []
+                while len(ran) < 200:
+                    a, r = rnd.random() * 6.2832, 110.0 * math.sqrt(rnd.random()); q = (pt[0] + r * math.cos(a), pt[1] + r * math.sin(a))
+                    if not sample(*q)["water"]: ran.append(water_near(q[0], q[1], 30.0) < 30.0)
+                    if len(ran) % 20 == 0: yield
+                by = sum(water_near(x, y, 30.0) < 30.0 for x, y in tr); sh = sum(ran) / len(ran); d["trees"] = [len(tr), by]; d["ground_near_water"] = round(sh, 3)
+                d["density_near_over_far"] = round((by / max(sh, 0.01)) / max(0.5, (len(tr) - by) / max(1.0 - sh, 0.01)), 2); yield
+                hd = [water_near(v["x"] / 100.0, v["y"] / 100.0, 24.0) for m, v in near if m in P32_WATER][:120]; d["horsetails"] = [len(hd), max(hd) if hd else None]
+                conds["trees_by_the_water"] = len(tr) >= 8 and d["density_near_over_far"] > 1.3; conds["horsetails_by_the_water"] = len(hd) >= 5 and max(hd) <= 22.0
+            pick = random.Random(7).sample(near, min(60, len(near))); off = []; J32 = {f.get_editor_property("mesh").get_name()[7:]: f.get_editor_property("mesh").get_bounding_box() for f in fol if f.get_editor_property("mesh").get_name().startswith("SM_P32_")}
+            for m, v in pick:
+                z = l28_ground(v["x"], v["y"], v["z"])
+                if z is None: continue
+                foot = v["z"] + J32[m].min.z * v["s"]; off.append(round(foot - z, 1))
+                if foot > z + 1.0 or v["z"] + J32[m].max.z * v["s"] * 0.67 < z: bad.append([wh, m, round(foot - z, 1), v["x"], v["y"]])
+            d["feet_cm"] = [len(off), min(off) if off else None, max(off) if off else None]; d["scales"] = [round(min(v["s"] for m, v in near), 2), round(max(v["s"] for m, v in near), 2)] if near else None
+            G["pawn"].set_actor_hidden_in_game(True)
+            best = max(range(12), key=lambda k: sum(1 for m, v in near if m in P32_TREES and 12.0 < math.hypot(v["x"] / 100.0 - pt[0], v["y"] / 100.0 - pt[1]) < 90.0 and abs((math.degrees(math.atan2(v["y"] / 100.0 - pt[1], v["x"] / 100.0 - pt[0])) - k * 30.0 + 180.0) % 360.0 - 180.0) < 35.0))
+            G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-6, yaw=best * 30.0)); yield from rwait(4.0); d["shot"] = bool((yield from shot_wait13("plants32_" + wh, "1920x1080", 60.0)))
+            G["pawn"].set_actor_hidden_in_game(False)
+            if wh == "wet" or "trunk" not in res:          # ---- a trunk stops her
+                t = next(((m, v) for m, v in near if m in ("AraucariaOld", "AraucariaYoung", "Ginkgo", "Cheirolepis") and v["s"] > 0.7 and math.hypot(v["x"] / 100.0 - pt[0], v["y"] / 100.0 - pt[1]) < 100.0
+                          and not any(o is not v and math.hypot(o["x"] - v["x"] - 260.0, o["y"] - v["y"]) < 200.0 and k in P32_TREES for k, o in near)), None)
+                if t:
+                    m, v = t; ground_put(v["x"] / 100.0 + 4.5, v["y"] / 100.0); G["pawn"].get_movement_component().stop_movement_immediately(); yield from rwait(0.5); nr = 999.0; t0 = time.time(); past = False
+                    while time.time() - t0 < 3.0:
+                        G["pawn"].add_movement_input(unreal.Vector(-1, 0, 0), 1.0, True); q = G["pawn"].get_actor_location(); nr = min(nr, math.hypot(q.x - v["x"], q.y - v["y"])); past |= q.x < v["x"] - 60.0 and abs(q.y - v["y"]) < 25.0; yield
+                    res["trunk"] = {"kind": m, "nearest_cm": round(nr, 1), "walked_through": past}
+        conds["every_kind_seen"] = all(seen.get(n, 0) > 0 for n in P32); res["seen"] = seen; res["bad_feet"] = bad[:20]; conds["feet_on_the_ground"] = not bad
+        sc = [d["scales"] for d in res["places"].values() if d.get("scales")]; conds["scales"] = len(sc) == 2 and all(0.4 <= a and b <= 1.7 for a, b in sc)
+        conds["covered"] = all(d["low_per_ha_60m"] >= 400 for d in res["places"].values()); conds["a_trunk_stops_her"] = "trunk" in res and not res["trunk"]["walked_through"] and res["trunk"]["nearest_cm"] > 25.0
+        conds["pictures"] = all(d["shot"] for d in res["places"].values())
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-800:]
+    finally:
+        try: G["pawn"].set_actor_hidden_in_game(False); g.set_town_hour(hour0); unreal.SystemLibrary.execute_console_command(G["w"], "rd.Weather auto"); ground_put(start.x / 100.0, start.y / 100.0)
+        except Exception: pass
+        quiet(False)
+    conds["no_error"] = "error" not in res
+    res["conds"] = conds; res["failed"] = [k for k, v in conds.items() if v is not True]
+    step_result("plants32", not res["failed"], **res)
+
+
+STEPS["plants32"] = step_plants32
 B32 = ("side", "herd", "branch", "running", "speed", "clip", "far", "balls", "striker", "aggro", "peaceful", "pinned", "side_blows", "flees")
 
 

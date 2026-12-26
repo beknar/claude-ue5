@@ -44,7 +44,7 @@ This file is the resume point: each PR's section says its state.
 
 ## PR 1: this plan
 
-## PR 2: the world (C++ `RDList32a.cpp`, `985 biomes`, `887 data,level`)
+## PR 2: the world (C++ `RDList32a.cpp`, `985 biomes`, `887 data,level`) - done
 
 The one change of the world and the save, so nothing later moves a place.
 
@@ -69,7 +69,7 @@ The one change of the world and the save, so nothing later moves a place.
 - **Tests:** `RDWildProbe -Biomes32` and `-NoWorld32` (cells of every biome, places and roads moved); `888 world32` (both entered; their ground's hue and
   grain read in the rendered picture, not from the data; the version; an old save); `888 gotobiome,travel,save14` again.
 
-## PR 3: Mesozoic plants (`plants32.py`, `985 plants`)
+## PR 3: Mesozoic plants (`plants32.py`, `985 plants`) - done
 
 Made in Blender: two cycads, two tree ferns, a monkey-puzzle araucaria (18 to 25 m), a ginkgo, a bald conifer (Cheirolepidiaceae), giant horsetails in
 clumps, a bennettite with its flower, seed ferns, ground ferns and club moss, fallen araucaria logs; each with a far form. Leaf and bark pictures from
@@ -89,7 +89,7 @@ mesh: planted feet's slide, the stride's speed, the lowest point, no limb throug
 **Tyrannosaurus** (12 m), **Allosaurus** (8.5 m), **Velociraptor** (feathered, 2 m), **Dilophosaurus** (6 m), **Spinosaurus** (14 m, by water), **Pteranodon** (6 m across,
 Glide and Flap), **Compsognathus** (1 m, in swarms). Clips: Idle, Walk, Run, Attack1 to 3 (bite, tail, claw), Roar, Hit, Death.
 
-## PR 6: what a monster can do (C++ `RDList32b.cpp`, `RDMonster.cpp`; no stage)
+## PR 6: what a monster can do (C++ `RDList32b.cpp`, `RDMonster.cpp`; no stage) - done
 
 What the dinosaurs, zombies and vehicles need and `ARDMonster` lacks. The other kinds are unchanged: each is a field that is off by default.
 

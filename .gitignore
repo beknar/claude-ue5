@@ -189,3 +189,7 @@ claude_ue5/SourceArt/list30/rogue30/
 claude_ue5/SourceArt/list32/kits/
 claude_ue5/SourceArt/list32/tex/
 claude_ue5/SourceArt/list32/audio_*/
+
+# the list of 2026-12-25: its kits' FBX and its painted pictures (pipeline/blender_numpy/plants32.py, plants32_tex.py and the others of list 32)
+claude_ue5/SourceArt/list32/kits/
+claude_ue5/SourceArt/list32/tex/

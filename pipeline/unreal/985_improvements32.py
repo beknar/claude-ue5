@@ -7,6 +7,7 @@
            read the same json, so only 887 data and 890 fauna leave something for it to do)
   caves    on the cave level (PR 2): the caves' regions (treasure16.json) name the two; run it after 945 items or 945 level
   junkcars[=again]   (PR 12) the wasteland's junk vehicles, junkcars32_ue.py on foes32_ue.py; then 979 types,resist, 910, 935, 945 level
+  plants   (PR 3) the steppes' Mesozoic plants, plants32_ue.py; then 944 nanite_wild, 927 collide fix
 Then 869. Nothing is deleted: a row already there is replaced in place."""
 import gc, importlib.util, json, os, sys
 import unreal
@@ -112,7 +113,12 @@ def module(name):
     return x
 
 
-FUN = {"biomes": biomes, "caves": caves, "junkcars": lambda again="": module("junkcars32_ue").run(P, level, again)}
+def plants(only=""):
+    import importlib
+    sys.path.insert(0, HERE); import plants32_ue; importlib.reload(plants32_ue); plants32_ue.run(P, level, biomes, only)
+
+
+FUN = {"biomes": biomes, "caves": caves, "junkcars": lambda again="": module("junkcars32_ue").run(P, level, again), "plants": plants}
 assert PARTS and all(p.split("=")[0] in FUN for p in PARTS), ("985 <part>:", list(FUN))
 for p in PARTS: FUN[p.split("=")[0]](*p.split("=")[1:])
 print("985 " + " | ".join(REPORT))
