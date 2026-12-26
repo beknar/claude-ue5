@@ -54,7 +54,7 @@ def run(P, level, js, again=""):
         assert e["sound"] in have, (e["name"], "no voice", e["sound"]); q = e.get("shot")
         if q and not q.get("theme"): q["theme"] = "Bullet"
         for l in (e.get("looks") or [None]):
-            x = dict(e, name=e["name"] + (f"_{l}" if l else "")); d = F.monster(x, mesh, seqs, R); d.set_editor_property("mesh_yaw", float(e.get("mesh_yaw", 0.0 if e.get("record") else -90.0)))
+            x = dict(e, name=e["name"] + (f"_{l}" if l and l != e["looks"][0] else "")); d = F.monster(x, mesh, seqs, R); d.set_editor_property("mesh_yaw", float(e.get("mesh_yaw", 0.0 if e.get("record") else -90.0)))
             if not e.get("record"): d.set_editor_property("mesh_z", -float(e["half_height"]) - R["low"])
             if l and l != e["looks"][0]: d.set_editor_property("materials", [mats[l]] * len(mesh.get_editor_property("materials")))
             defs.append(d); out.append({"name": x["name"], "height_cm": round(R["height"], 1), "walk_cm_s": round(d.get_editor_property("walk_speed"), 1), "run_cm_s": round(d.get_editor_property("run_speed"), 1), "hits_s": [round(h, 3) for h in d.get_editor_property("hit_times")], "bones_shared": round(share, 3)})
