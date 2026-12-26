@@ -39,8 +39,8 @@
   "Fire": ["volcanoes", "burned plain", "geothermal caldera", "volcanic tundra"],
   "Cold": ["arctic regions", "tundras", "glacial", "cold steppes", "volcanic tundra", "taigas"],
   "Lightning": ["mountains and peaks", "highland moorland"],
-  "Wind": ["mountains and peaks", "highland moorland"],
-  "Necrotic": ["marshes", "wetlands"],
+  "Wind": ["mountains and peaks", "highland moorland", "dinosaur steppes"],
+  "Necrotic": ["marshes", "wetlands", "wasteland"],
   "Radiant": ["canyons", "mesas", "canyon networks"],
   "Shadow": ["jungles", "pine forests", "temperate autumn forests", "boreal pine forest", "temperate aspen"]
  },

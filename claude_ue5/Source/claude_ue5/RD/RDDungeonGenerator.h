@@ -614,6 +614,12 @@ public:
 	 *  (WildPutDownNear; RDGoToBiome.cpp). "ok|<biome>|<x m>|<y m>|<km from her>|<tries>" or "no|<what to say>" (an unknown name
 	 *  lists the biomes' names) */
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|Wild") FString ConsoleGoToBiome(const FString& Name);
+	/** the list of 2026-12-25, PR 2 (RDList32a.cpp): rd.GoToVillage [forge|holy|arcane]: to the square of the nearest village of a kind (none: of any) */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|Wild") FString ConsoleGoToVillage32(const FString& Kind);
+	/** tests: "switch|<rd.Biomes32>|<made with>|<version>", "cell|<biome>|<i>|<j>|<the biome it was>|<x m>|<y m>|<T>|<M>", "pin|<kind>|<i>|<j>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|Wild") TArray<FString> GetWorld32() const;
+	/** tests: the villages within Rm of (Xm, Ym): "village|<id>|<kind>|<name>|<x>|<y>|<houses' pads>|<landmarks' pads>|<tier>|<biome>" */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|Wild") TArray<FString> GetVillages32(double Xm, double Ym, double Rm) const;
 	/** the biomes' names, as rd.GoToBiome takes them, joined by ", " */
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|Wild") FString GetBiomeNames() const;
 	/** rd.GoToBiome's last result (as ConsoleGoToBiome returns it), for the tests that run the console's command */
@@ -7675,7 +7681,7 @@ private:
 	TArray<FRDRain29> WaterRainLive29;
 	float WaterRainCarry29 = 0.f, WaterRainT29 = -1.f;
 	uint32 WaterRainSeq29 = 0;
-	int32 Marsh29Pending29 = -1, WildMarsh29Made29 = -1, WildLava29Made29 = -1;
+	int32 Marsh29Pending29 = -1, WildMarsh29Made29 = -1, WildLava29Made29 = -1, WildBiomes32Made = -1;
 	// ---- the list of 2026-12-17, PR 7 (RDList29f.cpp): no shimmer on dark walls lit from inside: list 27's far shadows (rd.ThatchFar27 1) for
 	// every building lit inside (rd.Shimmer29: 0 list 27's rule, 1 every style but Heaven's and the cities' halls, 2 Heaven's too)
 public:

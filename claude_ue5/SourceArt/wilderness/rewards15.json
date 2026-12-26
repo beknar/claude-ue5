@@ -5,8 +5,8 @@
     {"name": "Bog Pearl", "biomes": ["marshes", "wetlands", "coastal regions", "rocky coastal"], "color": [0.85, 0.95, 1.0]},
     {"name": "Obsidian Flake", "biomes": ["volcanoes", "volcanic tundra", "geothermal caldera", "burned plain"], "color": [0.6, 0.25, 0.9]},
     {"name": "Frost Rune", "biomes": ["mountains", "mountains and peaks", "glacial", "arctic regions", "tundras"], "color": [0.4, 0.8, 1.0]},
-    {"name": "Wind Feather", "biomes": ["grasslands", "meadows", "plains", "savannahs", "cold steppes", "farms", "highland moorland", "hills"], "color": [0.95, 0.95, 0.7]},
-    {"name": "Sun Stone", "biomes": ["canyons", "canyon networks", "mesas"], "color": [1.0, 0.4, 0.2]}
+    {"name": "Wind Feather", "biomes": ["grasslands", "meadows", "plains", "savannahs", "cold steppes", "farms", "highland moorland", "hills", "dinosaur steppes"], "color": [0.95, 0.95, 0.7]},
+    {"name": "Sun Stone", "biomes": ["canyons", "canyon networks", "mesas", "wasteland"], "color": [1.0, 0.4, 0.2]}
   ],
   "collectible_chance": 0.3,
   "trade_n": 5,
