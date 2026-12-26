@@ -23545,7 +23545,9 @@ def step_wastefoes32():
         if str(g.get_editor_property("current_hero")) != "Warrior": g.switch_hero("Warrior"); yield from rwait(1.0); refresh(); g = G["gen"]
         quiet(True); g.set_town_hour(12.0); g.set_weather(1, True); hx, hy, tier = yield from foes32(res, ids, "wasteland", "foe", H)
         res["horde"] = {"laid": g.lay_test_herd32("Waste_Horde", hx + 70, hy, 8, tier)}; yield from laid32(lambda: sum(1 for m in unreal.GameplayStatics.get_all_actors_of_class(G["w"], unreal.RDMonster) if str(m.get_editor_property("monster_name")).startswith("Waste_Zombie")) >= 8); L = [m for m in unreal.GameplayStatics.get_all_actors_of_class(G["w"], unreal.RDMonster) if str(m.get_editor_property("monster_name")).startswith("Waste_Zombie")]
-        a = [m.get_actor_location() for m in L]; yield from rwait(6.0); res["horde"].update(bodies=len(L), moved=sum(1 for m, q in zip(L, a) if b32_dist(q, m.get_actor_location()) > 60)); g.clear_test_herds32()
+        a = [m.get_actor_location() for m in L]; t0 = now(); mv = 0          # (a group walks 35 s of every 80 and stands the rest: watched through a whole round)
+        while now() - t0 < 85.0 and mv < 3: yield from rwait(1.0); mv = sum(1 for m, q in zip(L, a) if b32_dist(q, m.get_actor_location()) > 60)
+        res["horde"].update(bodies=len(L), moved=mv, after_s=round(now() - t0, 1)); g.clear_test_herds32()
         for m in L:
             try: m.destroy_actor()
             except Exception: pass
