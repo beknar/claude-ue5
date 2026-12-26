@@ -58,10 +58,10 @@ def sheet(files, cols, out):
 
 
 def looks(A, G, ob, files, sc, coats="AB"):
-    V = G["V"]; lo, hi = V.min(0), V.max(0); c = (lo + hi) / 2; L = max(hi[0] - lo[0], (hi[2] - lo[2]) * 1.3); cam = lights(sc, L); hd = np.array(A.seg("head")[0]); hl = np.linalg.norm(np.array(A.seg("head")[1]) - hd); hc = hd + [hl * 0.45, 0, 0]
+    V = G["V"]; lo, hi = V.min(0), V.max(0); c = (lo + hi) / 2; H = (hi[2] - lo[2]) * 1.62; W_ = hi[1] - lo[1]; L = max(hi[0] - lo[0], H); cam = lights(sc, L); hd = np.array(A.seg("head")[0]); hl = np.linalg.norm(np.array(A.seg("head")[1]) - hd); hc = hd + [hl * 0.45, 0, 0]
     for k in coats:
         ob.data.materials.clear(); ob.data.materials.append(S.material(f"{A.name}_{k}", files[k])); fs = []
-        for i, (ang, el, tgt, wd) in enumerate([(12, 4, c, L * 1.12), (48, 12, c, L * 0.98), (92, 6, c, L * 0.62), (-140, 22, c, L * 1.0), (25, 6, hc, hl * 2.6), (68, 10, hc, hl * 2.4)]): fs.append(shoot(sc, cam, os.path.join(REN, f"_{A.name}{k}{i}.png"), tgt, ang, el, wd))
+        for i, (ang, el, tgt, wd) in enumerate([(12, 4, c, L * 1.12), (48, 12, c, L * 0.98), (92, 6, c, max(H, W_) * 1.36), (-140, 22, c, L * 1.0), (0, 89, c, L * 1.12), (135, 14, c, L * 1.0), (25, 6, hc, hl * 2.6), (68, 10, hc, hl * 2.4)]): fs.append(shoot(sc, cam, os.path.join(REN, f"_{A.name}{k}{i}.png"), tgt, ang, el, wd))
         sheet(fs, 2, os.path.join(REN, f"look_{A.name}_{k}.png"))
     log("looked")
 
@@ -73,7 +73,21 @@ def skin_stage(k):
     G["bake"] = info; pickle.dump(dict(G=G, files=files), open(os.path.join(CACHE, A.name + ".pkl"), "wb")); bpy.ops.wm.save_as_mainfile(filepath=os.path.join(CACHE, A.name + ".blend"), compress=True); log("kept"); looks(A, G, ob, files, sc)
 
 
+def line_stage(ks, coat, name):
+    """the kept animals side by side beside a figure of 180 cm, nearest and smallest first"""
+    import farm_animals as FA
+    sc = scene(); rows = []
+    for k in ks:
+        A = KINDS[k](); d = pickle.load(open(os.path.join(CACHE, A.name + ".pkl"), "rb")); V = d["G"]["V"]; me = bpy.data.meshes.new(A.name)
+        with bpy.data.libraries.load(os.path.join(CACHE, A.name + ".blend")) as (src, dst): dst.objects = [o for o in src.objects if o.startswith("SK_Dino")]
+        ob = dst.objects[0]; ob.parent = None; ob.modifiers.clear(); sc.collection.objects.link(ob); ob.data.materials.clear(); ob.data.materials.append(S.material(f"{A.name}_{coat}", d["files"][coat])); rows.append((V[:, 0].max() - V[:, 0].min(), V[:, 0].min(), V[:, 0].max(), V[:, 2].max(), V[:, 1].max(), ob))
+    man = FA.stick_figure(sc); man = man or bpy.data.objects.get("Person") or next(o for o in sc.objects if o.type == 'MESH' and o not in [r[5] for r in rows]); rows.sort(key=lambda r: r[0]); x = 90.0; a = math.radians(-28); hi = 200.0; man.location = (0, 0, 0); man.rotation_euler = (0, 0, -math.pi / 2)
+    for L, lo, up, h, w, ob in rows: ln = L * math.cos(a); ob.rotation_euler = (0, 0, a); ob.location = (x - lo * math.cos(a) + w * 0.5, 0, 0); x += ln + w * 0.6 + 50; hi = max(hi, h)
+    cam = lights(sc, x); wd = max(x * 1.10, 0); shoot(sc, cam, os.path.join(REN, f"line_{name}_{coat}.png"), (x / 2, 0, hi * 0.42), 0, 7, wd, 2600, int(2600 * min(0.62, max(0.26, hi * 1.45 / wd)))); log("line-up")
+
+
 if __name__ == "__main__":
+    if opt.get("stage") == "line": line_stage(opt["only"].split(","), opt.get("coat", "A"), opt.get("name", "all")); sys.exit(0)
     for k in opt["only"].split(","):
         if opt.get("stage", "all") in ("skin", "all"): skin_stage(k)
         if opt.get("stage", "all") in ("move", "all"): import dino32_out as O; O.run(sys.modules[__name__], k, KINDS, opt, log, OUT, CACHE, REN, SRC)

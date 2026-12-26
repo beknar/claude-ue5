@@ -85,7 +85,7 @@ def allosaurus():
     trunk(A, st, [0, 48, 94, 142], [142, 184, 222, 254], [-30, -92, -160, -232, -310, -390, -497]); ribs(A, [46 + 15 * i for i in range(6)], -10, (52, 76, 100, 122), 1.6, 5.4)
     up = [(-10, 4, 18, 21, 21), (12, 5, 22, 23, 25), (30, 4, 19, 23, 22), (48, 1, 14, 20, 17), (66, -3, 11.5, 17, 14), (82, -6, 9.6, 14.5, 11), (93, -8, 6, 10, 7.5)]; jw = [(2, -19, 19, 9, 11), (24, -23, 16.5, 7, 11), (48, -23, 11, 6.5, 10), (72, -21, 8.6, 6, 9), (88, -20, 5, 4.5, 6)]
     hf, jf = head(A, st, (252, 0, 306), 8, up, jw, (8, -13), 13, (30, 12, 4.6, 14.5), (85, 0, 2.8), (13, 12, 8.6), k=5, brow=[(24, 22, 42, 17, 2.8, 4)], jk=16)
-    f.ell("hornb", hf.p(30, 14, 21), (10, 4, 7), "head", 5, True, frame=hf.M); f.ell("hornt", hf.p(32, 14, 24.5), (8, 2.6, 6.5), "head", 4, True, "crest", rot=(24, 0, -8), frame=hf.M); f.crease("ridge", hf.pts([(40, 11, 20), (60, 9, 15), (82, 6.5, 8)]), -2.4, 2.6, True); f.crease("fen", hf.pts([(42, 15, 3), (56, 13, 0), (68, 11.6, -4)]), 2.8, 5.5, True)
+    f.loft("horn", hf.rows([(14, 13.2, 18, 2.6, 2, 5), (24, 13.6, 20, 2.6, 5, 6), (34, 13.2, 21, 2.4, 9.5, 8), (42, 12.2, 19, 2.2, 5.5, 7), (52, 10.8, 16.5, 2, 2, 4)]), "head", 4, True, "crest", up=hf.v(0, 0.12, 1)); f.crease("ridge", hf.pts([(40, 11, 20), (60, 9, 15), (82, 6.5, 8)]), -2.4, 2.6, True); f.crease("fen", hf.pts([(42, 15, 3), (56, 13, 0), (68, 11.6, -4)]), 2.8, 5.5, True)
     f.ell("throat", (248, 0, 274), (28, 14, 15), ["neck_02", "neck_03", "head"], 12)
     P = [(0, 26, 230), (62, 37, 158), (-20, 36, 76), (10, 36, 14), (52, 36, 2)]; leg(A, P, (38, 37, 23, 21, 12.5, 11, 9.8, 10.5), 12); foot(A, P, 41, 7.4, 13); f.loft("hip", [(14.7, 16.6, 228.0, 14.4, 26.1, 26.1), (-42.0, 18.0, 228.0, 17.6, 29.0, 29.0), (-92.4, 11.9, 228.0, 11.2, 20.9, 20.9), (-151.2, 4.0, 228.0, 4.3, 9.3, 9.3)], ["tail_03", "tail_02", "tail_01", "pelvis"], 15, True)
     arm(A, [(154, 27, 202), (138, 37, 170), (166, 38, 150), (182, 37, 143)], (13, 10.5, 7.4, 4.8), 6, 3, 10, 2.9, "spine_02")
@@ -183,7 +183,7 @@ def pteranodon():
     toes(A, "foot*", (-10, 13, 3), [(2, 8.5, 1.3), (5, 11.5, 1.3), (5, 14.5, 1.3), (2, 17.5, 1.3)], 1.7, (3, 0.7, 0.35), k=1.0, pads=2)
     # ---- the arms: shoulder, elbow, wrist, then the long finger's joints out to the tip
     W = [(18, 11, 92), (-2, 40, 97), (30, 76, 101), (38, 96, 101), (24, 160, 100), (-8, 224, 98), (-44, 282, 96), (-66, 303, 95)]; A.wing = W
-    A.bone("upperarm*", "spine_02", W[0], W[1]); A.bone("forearm*", "upperarm*", W[1], W[2]); A.bone("hand*", "forearm*", W[2], W[3]); A.bone("wing_01*", "hand*", W[3], W[4]); A.bone("wing_02*", "wing_01*", W[4], W[5]); A.bone("wing_03*", "wing_02*", W[5], W[7])
+    A.bone("upperarm*", "spine_02", W[0], W[1]); A.bone("forearm*", "upperarm*", W[1], W[2]); A.bone("hand*", "forearm*", W[2], W[3]); A.bone("sheet_01*", "upperarm*", W[1], (-34, 50, 88)); A.bone("sheet_02*", "forearm*", W[2], (-42, 104, 93)); A.bone("wing_01*", "hand*", W[3], W[4]); A.bone("wing_02*", "wing_01*", W[4], W[5]); A.bone("wing_03*", "wing_02*", W[5], W[7]); A.bone("sheet_03*", "wing_01*", W[4], (-52, 184, 95.5)); A.bone("sheet_04*", "wing_02*", W[5], (-62, 244, 96))
     f.limb("arm", [W[0] + (6.4,), (8, 26, 95, 5.4), W[1] + (3.8,), (10, 55, 99, 4), W[2] + (2.7,)], ["upperarm*", "forearm*"], 2.4); f.limb("finger", [W[2] + (2.7,), W[3] + (2.6,), W[4] + (1.7,), W[5] + (1.2,), W[6] + (0.8,), W[7] + (0.45,)], ["hand*", "wing_01*", "wing_02*", "wing_03*"], 1.2); f.ell("chest", (16, 5, 85), (17, 8.5, 13), "spine_02", 7, True); f.ell("shoulderm", (13, 13, 93), (10, 7, 7), "spine_02", 4, True)
     for i in range(3): b = V3(38.5, 93 + 2.2 * i, 100.5); e = b + V3(7.5, -1.0 + i, -2.5); f.limb(f"fing{i}", [tuple(b) + (1.0,), tuple(e) + (0.7,)], "hand*", 0.6); claw(A, "hand*", e, (0.8, 0, -0.6), 4.2, 0.75, 0.5, n=6)
     membrane(A); common(A, [("R", ("thigh", "shin", "meta", "foot"), axis_of(P))], [-20, 10, 34], lambda c: (c[:, 0] > 47) | (c[:, 2] > 126), 12, 1.2); ch = A.chart
@@ -197,19 +197,19 @@ def membrane(A):
     """the wing's hide: rows from the leading edge back to the trailing edge, from the shoulder out to the tip, two faces a few millimetres apart"""
     W = np.array(A.wing, float); lead = [W[0] + V3(0, 0, -2), (W[0] + W[1]) / 2 + V3(4, 0, 0), W[1] + V3(6, 4, 0), (W[1] + W[2]) / 2 + V3(4, 0, 0), W[2], W[3], (W[3] + W[4]) / 2, W[4], (W[4] + W[5]) / 2, W[5], W[6], W[7]]; bones = [{"spine_02": 0.6, "upperarm*": 0.4}, {"upperarm*": 1.0}, {"upperarm*": 0.5, "forearm*": 0.5}, {"forearm*": 1.0}, {"forearm*": 0.5, "hand*": 0.5}, {"hand*": 0.5, "wing_01*": 0.5}, {"wing_01*": 1.0}, {"wing_01*": 0.5, "wing_02*": 0.5}, {"wing_02*": 1.0}, {"wing_02*": 0.5, "wing_03*": 0.5}, {"wing_03*": 1.0}, {"wing_03*": 1.0}]
     # the trailing edge: from the ankle's side, scalloped in, to the finger's tip; the inner edge runs down the flank and the thigh to the shin
-    tr = [V3(-16, 12.5, 34), V3(-24, 26, 62), V3(-34, 50, 82), V3(-40, 78, 90), V3(-42, 104, 93), V3(-43, 128, 94), V3(-46, 154, 95), V3(-52, 184, 95.5), V3(-58, 214, 96), V3(-62, 244, 96), V3(-66, 286, 95.6), V3(-67.5, 303, 95)]
-    trb = [{"shin*": 1.0}, {"thigh*": 0.5, "shin*": 0.2, "upperarm*": 0.3}, {"thigh*": 0.3, "upperarm*": 0.35, "forearm*": 0.35}, {"forearm*": 0.7, "thigh*": 0.3}, {"forearm*": 0.35, "hand*": 0.3, "wing_01*": 0.35}, {"wing_01*": 0.85, "forearm*": 0.15}, {"wing_01*": 1.0}, {"wing_01*": 0.6, "wing_02*": 0.4}, {"wing_02*": 1.0}, {"wing_02*": 0.55, "wing_03*": 0.45}, {"wing_03*": 1.0}, {"wing_03*": 1.0}]
-    inn = [V3(18, 9, 88), V3(-4, 10.5, 82), V3(-16, 9.5, 72), V3(-6, 12, 56), V3(-10, 13, 44), V3(-16, 12.5, 34)]; innb = [{"spine_02": 1.0}, {"spine_01": 0.6, "pelvis": 0.4}, {"pelvis": 0.6, "thigh*": 0.4}, {"thigh*": 0.8, "shin*": 0.2}, {"shin*": 1.0}, {"shin*": 1.0}]
+    tr = [V3(-13, 12.6, 40), V3(-24, 27, 68), V3(-34, 50, 88), V3(-40, 78, 91), V3(-42, 104, 93), V3(-43, 128, 94), V3(-46, 154, 95), V3(-52, 184, 95.5), V3(-58, 214, 96), V3(-62, 244, 96), V3(-66, 286, 95.6), V3(-67.5, 303, 95)]
+    trb = [{"shin*": 1.0}, {"thigh*": 0.35, "shin*": 0.25, "sheet_01*": 0.4}, {"sheet_01*": 1.0}, {"sheet_01*": 0.5, "sheet_02*": 0.5}, {"sheet_02*": 1.0}, {"sheet_02*": 0.45, "sheet_03*": 0.55}, {"sheet_03*": 1.0}, {"sheet_03*": 1.0}, {"sheet_03*": 0.5, "sheet_04*": 0.5}, {"sheet_04*": 1.0}, {"wing_03*": 1.0}, {"wing_03*": 1.0}]
+    inn = [V3(18, 9, 88), V3(-4, 10.5, 82), V3(-15, 9.5, 73), V3(-6, 11.5, 60), V3(-3, 12.2, 50), V3(-13, 12.6, 40)]; innb = [{"spine_02": 1.0}, {"spine_01": 0.6, "pelvis": 0.4}, {"pelvis": 0.6, "thigh*": 0.4}, {"thigh*": 0.9, "shin*": 0.1}, {"thigh*": 0.3, "shin*": 0.7}, {"shin*": 1.0}]
     n, m = len(lead), 9; P = np.zeros((n, m, 3)); Wt = [[None] * m for _ in range(n)]; mixw = lambda a, b, t: {k: (1 - t) * a.get(k, 0) + t * b.get(k, 0) for k in set(a) | set(b)}
     for i in range(n):
         for j in range(m):
             t = j / (m - 1); P[i, j] = lead[i] * (1 - t) + tr[i] * t + V3(0, 0, 2.6 * math.sin(math.pi * t) * (1 if i < 9 else 0.4)); tw = t * t * (3 - 2 * t); Wt[i][j] = mixw(bones[i], trb[i], tw)
     for j in range(m):
         t = j / (m - 1) * (len(inn) - 1); a = min(int(t), len(inn) - 2); q = t - a; P[0, j] = inn[a] * (1 - q) + inn[a + 1] * q; Wt[0][j] = mixw(innb[a], innb[a + 1], q)
-    sub_ = 2; ii = np.linspace(0, n - 1, (n - 1) * sub_ + 1); Q, QW, par = [], [], []
+    sub_ = 3; from dino32_sdf import pchip; Pi = lambda x, j: np.array([pchip(np.arange(n), P[:, j, k], np.array([x]))[0] for k in range(3)]); ii = np.linspace(0, n - 1, (n - 1) * sub_ + 1); Q, QW, par = [], [], []
     for x in ii:
         a = min(int(x), n - 2); q = x - a
-        for j in range(m): Q.append(P[a, j] * (1 - q) + P[a + 1, j] * q); QW.append(mixw(Wt[a][j], Wt[a + 1][j], q)); par.append((x / (n - 1), j / (m - 1)))
+        for j in range(m): Q.append(Pi(x, j)); QW.append(mixw(Wt[a][j], Wt[a + 1][j], q)); par.append((x / (n - 1), j / (m - 1)))
     Q = np.array(Q); nr = len(ii); L = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(Q.reshape(nr, m, 3)[:, 0], axis=0), axis=1))]); uv = []
     for i in range(nr):
         for j in range(m): uv.append((L[i], np.linalg.norm(Q[i * m + j] - Q[i * m])))

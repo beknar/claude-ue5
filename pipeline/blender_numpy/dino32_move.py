@@ -177,12 +177,14 @@ class Maker:
             else: hi = m
         return hi, at(hi)
 
-    def graze(self):
+    def graze(self, more=0.0, tries=4):
         """head down (or, the sauropod's, up among the leaves), cropping: it nods, tears and chews, moves along to the next mouthful"""
-        a = self.a["graze"]; N = a.get("N", 150); F = N + 1; way = a["way"]; k, z = self.low_mouth(a.get("z", 0.02) * self.h, way) if a.get("solve", True) else (1.0, 0.0); W = lambda *s: self.waves(F, s); u = np.arange(F) / N; t = {q: np.full(F, k * w) for q, w in way.items()}; t["loop"] = True; t["tl"] = 4.0; A_ = a.get("amp", 1.0)
+        a = self.a["graze"]; N = a.get("N", 150); F = N + 1; way = a["way"]; k, z = self.low_mouth(a.get("z", 0.02) * self.h + more, way) if a.get("solve", True) else (1.0, 0.0); W = lambda *s: self.waves(F, s); u = np.arange(F) / N; t = {q: np.full(F, k * w) for q, w in way.items()}; t["loop"] = True; t["tl"] = 4.0; A_ = a.get("amp", 1.0)
         nod = sum(np.exp(-0.5 * (((u * 5 + 0.5) % 5 - 0.5 - c) / 0.11) ** 2) * m for c, m in ((0.35, 1), (1.3, 0.8), (2.2, 1), (3.4, 0.7), (4.2, 0.9))); up = np.clip(nod, 0, 1); add = lambda q, v: t.__setitem__(q, np.asarray(t.get(q, 0.0)) + v)
         add("np", -5.0 * A_ * up); add("hp", -4.0 * A_ * up); add("hr", A_ * 7 * W((2, 0.6, 0.1), (5, 0.4, 0.3)) * (0.3 + up)); add("nw", a.get("sweep", 9.0) * W((1, 1, 0.0))); add("hw", a.get("sweep", 9.0) * 0.5 * W((1, 1, 0.9))); add("jaw", 3 + 7 * np.maximum(0, W((13, 1, 0.0))) * (0.45 + 0.55 * W((2, 0.8, 0.2)))); add("tw", a.get("tw", 16) * W((1, 1, 0.3), (3, 0.3, 0.1))); add("tp", 2 * W((2, 1, 0.1))); add("sp", -0.6 * W((3, 1, 0.05))); add("pz", 0.004 * W((3, 1, 0))); add("py", 0.012 * W((1, 1, 0.2)))
-        P = self.body(F, t); self.done(P, self.feet0(F)); P.loop = True; P.still = True; P.info = dict(mouth_cm=round(z, 1)); return P
+        P = self.body(F, t); self.done(P, self.feet0(F)); P.loop = True; P.still = True; P.info = dict(mouth_cm=round(z, 1)); lo = float(self.rig.skin(P)[:, :, 2].min())
+        # (a nod goes deeper than the pose it nods from: the pose is raised by what went into the ground)
+        return self.graze(more - lo + 0.1, tries - 1) if lo < -0.4 and tries and a.get("solve", True) else P
 
     # ================================================================ once
     def act(self, N, keys, steps=(), hit=None, weapon=None, arms=None, tl=1.6, lift=0.12, free=None):
@@ -197,22 +199,24 @@ class Maker:
     def settle(self, P, roll, side, legs, neck=(0, 0), limit=40.0, tuckz=0.0):
         """the last pose of the death: the body laid over by `roll` on its side, each chain's bones let down in turn until each rests on the ground.
         P: one frame, its bones already limp; the bones' turns are written into it"""
-        r = self.rig; P.Q["pelvis"] = turn(0, 0, roll) @ P.Q.get("pelvis", R3[None]); own = {i: np.nonzero(r.W[:, i] > 0.45)[0] for i in range(len(r.names))}; trunk = ["pelvis"] + self.nm["spine"]; tv = np.concatenate([own[r.ix[b]] for b in trunk]); P.off[0, 2] = 0
+        r = self.rig; P.Q["pelvis"] = turn(0, 0, roll) @ P.Q.get("pelvis", R3[None]); own = {i: np.nonzero(r.W[:, i] + (r.W[:, r.ix["jaw"]] if r.names[i] == "head" else 0) > 0.45)[0] for i in range(len(r.names))}; trunk = ["pelvis"] + self.nm["spine"]; tv = np.concatenate([own[r.ix[b]] for b in trunk]); P.off[0, 2] = 0
         z = r.skin(P, tv)[0, :, 2].min(); P.off[0, 2] -= z
         chains = [self.nm["tail"], self.nm["neck"] + ["head"]] + legs
-        for ch in chains:
+        for ch in chains + legs + chains[1:2]:
             for b in ch:
                 i = r.ix[b]; v = own[i]
                 if len(v) < 8: v = np.argsort(-r.W[:, i])[:30]
+                # (what lies by the joint itself is not moved by turning there: only the bone's far part is asked)
+                e_ = r.T[i] - r.H[i]; tt = (r.V[v] - r.H[i]) @ e_ / (e_ @ e_); v = v[tt >= min(0.45, np.percentile(tt, 60))]
                 G, p = r.fk(P); g = G[i][0]; h = p[i][0]; q = r.V[v] - r.H[i]; d = nrm(app(g, r.T[i] - r.H[i])); ax = np.cross(d, [0, 0, 1.0]); ln = np.linalg.norm(ax)
                 if ln < 0.05: continue
                 ax = ax / ln; K = np.array([[0, -ax[2], ax[1]], [ax[2], 0, -ax[0]], [-ax[1], ax[0], 0]]); rot = lambda a: R3 + math.sin(a) * K + (1 - math.cos(a)) * K @ K; low = lambda a: float((app(rot(a) @ g, q) + h)[:, 2].min()); m0 = low(0); s = 1 if low(0.02) < m0 else -1; best = 0.0; lm = limit * (1.6 if b[:-2] in ("shin", "meta", "foot", "forearm", "wrist", "hand") else 1.0)
-                if m0 > 0:
+                if m0 > 0.002 * self.h:
                     for a in np.radians(np.arange(1, lm)):
                         if low(s * a) <= 0: best = s * a; break
                         best = s * a
                 else:
-                    for a in np.radians(np.arange(1, 60)):
+                    for a in np.radians(np.arange(0.5, {"tail": 24, "neck": 40}.get(b[:4], 75), 0.5)):
                         best = -s * a
                         if low(-s * a) >= 0: break
                 g2 = rot(best) @ g; pg = G[r.par[i]][0]; P.Q[b] = (pg.T @ g2)[None]
@@ -222,7 +226,7 @@ class Maker:
         a = self.a.get("death", {}); N = a.get("N", 78); F = N + 1; side = a.get("side", 1); roll = a.get("roll", 84) * side; h = self.h; f0, f1 = int(N * a.get("t0", 0.24)), int(N * a.get("t1", 0.74)); x = np.arange(F, dtype=float); u = x / N
         E = self.body(1, {k: v for k, v in a.get("limp", {}).items()}); lg = []
         for id_, l in self.rig.legs.items():
-            nm = l["bones"]; front = id_.startswith("front"); under = (id_[-1] == "l") == (side < 0); q = a.get("legs", {}).get(("front" if front else "rear") + ("_under" if under else "_over"), (18, -10, 12, 20) if under else (-14, 14, -6, 24)); y = 1 if id_[-1] == "l" else -1; E.Q[nm[0]] = turn(q[0], 0, y * a.get("splay", -4)); E.Q[nm[1]] = turn(q[1]); E.Q[nm[2]] = turn(q[2]); E.Q[nm[3]] = turn(q[3]); lg.append(nm)
+            nm = l["bones"]; front = id_.startswith("front"); under = (id_[-1] == "l") == (side < 0); q = a.get("legs", {}).get(("front" if front else "rear") + ("_under" if under else "_over"), (18, -10, 12, 20) if under else (-14, 14, -6, 24)); y = 1 if id_[-1] == "l" else -1; E.Q[nm[0]] = turn(q[0], 0, y * (q[4] if len(q) > 4 else a.get("splay", -4))); E.Q[nm[1]] = turn(q[1]); E.Q[nm[2]] = turn(q[2]); E.Q[nm[3]] = turn(q[3]); lg.append(nm)
         if not any("upperarm_l" in l for l in lg) and "upperarm_l" in self.rig.ix: lg += [[b + "_" + s for b in ("upperarm", "forearm", "hand")] for s in "lr"]
         lg += a.get("chains", []); self.settle(E, roll, side, lg, limit=a.get("limit", 40)); q0 = {"jaw": [(0, 0), (f0, 24), (f1, 16), (N, 9)], "np": [(0, 0), (f0 * 0.6, -16), (f0 * 1.5, 8), (N, 0)], "hp": [(0, 0), (f0 * 0.6, -14), (f0 * 1.5, 14), (N, 0)], "pz": [(0, 0), (f0 * 0.5, -0.02), (f0, -0.10), (f1, -0.42), (N, -0.42)], "pr": [(0, 0), (f0 * 0.7, -4 * side), (f1, 26 * side), (N, 26 * side)], "py": [(0, 0), (f0 * 0.7, 0.03 * side), (f1, -0.12 * side), (N, -0.12 * side)], "tw": [(0, 0), (f0, 16 * side), (f1, -10 * side), (N, 0)], "sp": [(0, 0), (f0, 4), (N, 0)]}
         q0.update(a.get("keys", {})); t = {k: key(F, [(p, v) for p, v in r]) for k, r in q0.items()}; P = self.body(F, t); self.done(P, self.feet0(F)); w = np.clip((x - f0) / (f1 - f0), 0, 1); w = w * w * (1.0 + 0.6 * (1 - w)) / 1.0; w = np.clip(w, 0, 1); w = np.where(w > 0.999, 1, w); fall = w; out = Pose(F); sh = {}

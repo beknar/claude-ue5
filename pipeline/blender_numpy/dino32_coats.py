@@ -80,10 +80,13 @@ def coat(back, flank, belly, limb=None, pattern=None, sizes=(1, 1, 1), beak=("#4
             elif tg == "tooth": a, r, hh = mixc(c.fill(tooth[0]), tooth[1], ss(0.22, 0.6, al + 0.10 * mid)), np.full(n, 0.30, F), np.zeros(n, F); a = mixc(a, "#4A2A20", ss(0.30, 0.16, al) * 0.6)
             elif tg == "tongue": a, r, hh = c.fill(tongue) * (1 + 0.2 * mid + 0.15 * fine)[:, None], np.full(n, 0.32, F), 0.0006 * size * fine
             elif tg == "gum": a, r, hh = c.fill(flesh) * (1 + 0.2 * mid)[:, None], np.full(n, 0.34, F), np.zeros(n, F)
-            elif tg in ("claw", "nail"): a, r, hh = horn_look(c, m, claw[0], claw[1], al if tg == "claw" else 0.25 + 0.3 * al, 12); a = mixc(a, dust, 0.30 * ss(0.12, 0.0, c.P[:, 2] / A.leg_len))
+            elif tg in ("claw", "nail"):
+                a, r, hh = horn_look(c, m, claw[0], claw[1], al if tg == "claw" else 0.15 + 0.3 * al, 12)
+                if tg == "nail": a = a * 0.66; r = r + 0.16
+                a = mixc(a, dust, 0.30 * ss(0.12, 0.0, c.P[:, 2] / A.leg_len))
             elif tg in ("horn", "spike"): a, r, hh = horn_look(c, m, horn[0], horn[1], al, 9, 0.6)
             elif tg == "ossicle": a, r, hh = horn_look(c, m, horn[0], horn[0], al, 10); a = mixc(a, col, 0.35)
-            elif tg == "scute" and scute: a, r, hh = horn_look(c, m, scute[0], scute[1], al, 15); pt = c.noise(0.008 * size, 3, 31); hh = hh + 0.0010 * size * pt; a *= (1 + 0.22 * pt)[:, None]
+            elif tg == "scute" and scute: a, r, hh = horn_look(c, m, scute[0], scute[1], al, 15); pt = c.noise(0.008 * size, 3, 31); hh = hh + 0.0014 * size * pt; a *= (1 + 0.34 * pt + 0.10 * big)[:, None]; r = np.clip(r + 0.18, 0, 0.92)
             elif tg == "plate" and plate: a, r, hh = plate(c, dict(big=big, mid=mid, fine=fine, size=size))
             elif tg.startswith("feather") and feather: a, r, hh = feather(c, tg, dict(big=big, mid=mid, fine=fine, size=size, v=v, col=col))
             elif tg.startswith("membrane") and sheet: a, r, hh = sheet(c, tg, dict(big=big, mid=mid, fine=fine, size=size))
@@ -232,10 +235,10 @@ def ptera(fur, furd, belly, face, crest, beak, wing, wingu, edge, **kw):
 
 
 H1, H2 = ("#8A7A60", "#2E2822"), ("#B0A488", "#4A4034")
-stego_a = stego("#3E4030", "#7E7850", "#BFB58A", "#2F2E22", ("#7A5B3A", "#B4552A", "#2C1D16"), horn=H2, claw=H1, beak=("#4E4636", "#2A251E"), iris="#C89030")
+stego_a = stego("#3E4030", "#7E7850", "#BFB58A", "#2F2E22", ("#6E5236", "#A2512C", "#2C1D16"), horn=H2, claw=H1, beak=("#4E4636", "#2A251E"), iris="#C89030")
 stego_b = stego("#4A3324", "#A07A4C", "#D2BC8E", "#5A3A26", ("#8C7A5A", "#3F7F84", "#1E2E34"), horn=H2, claw=H1, beak=("#5A4A38", "#2E261E"), iris="#D8B040")
-anky_a = anky("#3C3022", "#7A6242", "#B09A70", ("#8A7752", "#CDBB90"), ("#6E5C40", "#B7A276"), horn=("#8E7C58", "#D2C196"), claw=H1, iris="#B06A20")
-anky_b = anky("#2E3630", "#5C6852", "#A3A382", ("#6A4A34", "#B07C50"), ("#57483A", "#A08662"), horn=("#7A5A42", "#C49A6C"), claw=H1, iris="#D0A838")
+anky_a = anky("#3C3022", "#7A6242", "#B09A70", ("#5E4E36", "#A08A62"), ("#6A583C", "#A8946A"), sizes=(1, 3.0, 1), horn=("#7A6848", "#B8A67C"), claw=H1, iris="#B06A20")
+anky_b = anky("#2E3630", "#5C6852", "#A3A382", ("#54402F", "#94694A"), ("#57483A", "#8E7656"), sizes=(1, 3.0, 1), horn=("#6A5240", "#A8845E"), claw=H1, iris="#D0A838")
 para_a = para("#5A3422", "#A06A3C", "#DCC79A", "#E3CFA0", ("#C2622A", "#3A2018", "#E0B050"), claw=H1, beak=("#5E5342", "#2C261F"), iris="#C88A28")
 para_b = para("#26383C", "#5E7C78", "#C2C8AE", "#A9C0B0", ("#2F6F86", "#D9B24A", "#B23A2A"), claw=H1, beak=("#5A5648", "#2B2924"), iris="#E0A030")
 galli_a = galli("#4A3A2A", "#A88A60", "#E6D9BC", "#C99E7C", "#6E7F88", "#2E241A", claw=H1, beak=("#6A5E4C", "#332C24"), iris="#C0661C")

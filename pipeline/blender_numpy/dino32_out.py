@@ -9,7 +9,7 @@ import dino32_move as M
 import dino32_acts as X
 
 # what a clip must hold to be written (h: the hip's height)
-LIMITS = dict(loop_seam_cm="0.05 + 0.0005 h", planted_slide_cm="0.5 + 0.006 h", lowest_cm="-(0.6 + 0.008 h)", death_lowest_cm="-3.0", death_rest_cm="1.0 above or below the ground at most", death_height_share="0.75 of the standing back's height at most", legs_straight="0.992 of the leg's length at most", through="2.0 % of the limbs' triangles through the body, the neck or the other leg at most, at any of 24 moments, over what the rest pose has", blender_cm="0.05 between numpy's skinning and Blender's own")
+LIMITS = dict(loop_seam_cm="0.05 + 0.0005 h", planted_slide_cm="0.5 + 0.006 h", lowest_cm="-(0.6 + 0.008 h)", death_lowest_cm="-3.0", death_rest_cm="1.0 above or below the ground at most", death_trunk="0.12 h over the ground at most", death_height_share="0.75 of the standing back's height at most", legs_straight="0.992 of the leg's length at most", through="2.0 % of the limbs' triangles through the body, the neck or the other leg at most, at any of 24 moments, over what the rest pose has", blender_cm="0.05 between numpy's skinning and Blender's own")
 
 
 def lim(h): return dict(seam=0.05 + 0.0005 * h, slide=0.5 + 0.006 * h, low=-(0.6 + 0.008 * h), death=-3.0)
@@ -43,7 +43,9 @@ def measure(mk, name, P, thr):
     if getattr(P, "loop", False):
         m["loop_seam_cm"] = round(float(np.linalg.norm(S[0] - S[-1], axis=1).max()), 4)
         if m["loop_seam_cm"] > L["seam"]: bad.append(f"loop seam {m['loop_seam_cm']}")
-    if not getattr(P, "end", None) and mn.min() < L["low"]: bad.append(f"lowest {mn.min():.2f}")
+    m.update(getattr(P, "extra", {}))
+    if getattr(P, "air", False): m["in_the_air"] = True
+    elif not getattr(P, "end", None) and mn.min() < L["low"]: bad.append(f"lowest {mn.min():.2f}")
     if P.over.max() > 0:
         m["legs_straight"] = round(float(P.over.max()), 3)
         if P.over.max() > 0.992 and name != "Death": bad.append(f"legs straight {P.over.max():.3f}")
@@ -73,12 +75,14 @@ def measure(mk, name, P, thr):
     at = np.unique(np.linspace(0, F - 1, 24).round().astype(int)); th = [thr.at(S[i].astype(float)) for i in at]; m["limbs_through_percent"] = round(max(0.0, max(th) - thr.rest), 2)
     if name != "Death" and m["limbs_through_percent"] > 2.0: bad.append(f"through {m['limbs_through_percent']} % at frame {int(at[int(np.argmax(th))])}")
     if getattr(P, "hit", None) is not None:
-        w = weapon_of(rig, P.weapon); r = np.linalg.norm(S[:, w, :2], axis=2); f = int(P.hit); i = int(r[f].argmax()); q = S[f, w[i]]; ff = np.unravel_index(int(r[:].argmax()), r.shape); qq = S[ff[0], w[ff[1]]]; fr = S[f, w, 0].max(); vs = np.linalg.norm(np.diff(S[:, w], axis=0), axis=2).max() * 30
+        w = weapon_of(rig, P.weapon); r = np.linalg.norm(S[:, w, :2], axis=2); f = int(P.hit); i = int(r[f].argmax()); q = S[f, w[i]]; f0 = max(0, f - 6); ff = np.unravel_index(int(r[f0:f + 9].argmax()), r[f0:f + 9].shape); ff = (ff[0] + f0, ff[1]); qq = S[ff[0], w[ff[1]]]; fr = S[f, w, 0].max(); vs = np.linalg.norm(np.diff(S[:, w], axis=0), axis=2).max() * 30
         m["hit_s"] = round(f / 30, 3); m["reach_cm"] = round(float(r[f, i]), 1); m["reach_height_cm"] = round(float(q[2]), 1); m["reach_side_deg"] = round(math.degrees(math.atan2(q[1], q[0])), 0); m["forward_cm"] = round(float(fr), 1); m["farthest_cm"] = round(float(r[ff]), 1); m["farthest_s"] = round(ff[0] / 30, 3); m["farthest_height_cm"] = round(float(qq[2]), 1); m["fastest_cm_s"] = round(float(vs), 0)
     if name == "Death":
         e = S[-1]; lo, hi = e.min(0), e.max(0); m["end_box_cm"] = [[round(float(x), 1) for x in lo], [round(float(x), 1) for x in hi]]; back = float(rig.V[rig.dom == rig.ix["pelvis"], 2].max()); tv = np.isin(rig.dom, [rig.ix[b] for b in ["pelvis"] + rig.A.names["spine"]]); m["lying_height_share"] = round(float(e[tv, 2].max()) / back, 2); m["trunk_lowest_cm"] = round(float(e[tv, 2].min()), 2)
         if mn.min() < L["death"]: bad.append(f"lowest {mn.min():.2f}")
         if abs(mn[-1]) > 1.0: bad.append(f"rests at {mn[-1]:.2f}")
+        m["held_by"] = rig.names[int(rig.dom[int(e[:, 2].argmin())])]
+        if m["trunk_lowest_cm"] > 0.12 * h: bad.append(f"the trunk hangs {m['trunk_lowest_cm']} over the ground, held by {m['held_by']}")
         if m["lying_height_share"] > 0.75: bad.append(f"not lying: {m['lying_height_share']}")
         z = [float(e[rig.dom == rig.ix[b], 2].min()) for b in ["head"] + rig.A.names["tail"] if (rig.dom == rig.ix[b]).any()]; m["parts_lowest_cm"] = dict(head=round(z[0], 1), tail=[round(x, 1) for x in z[1:]])
     m["refused"] = bad; return m, S
@@ -142,7 +146,7 @@ def pictures(rig, G, files, arm, ob, acts, met, sc, REN, dino, log):
         play(arm, act); N = int(act.frame_range[1]); hit = met[n].get("hit_s"); fr = np.linspace(0, N, cols + 1)[:-1] if met[n].get("loop_seam_cm") is not None else np.linspace(0, N, cols)
         if hit: h = hit * 30; fr = np.array([0, h * 0.45, h * 0.75, h, h + 3, h + (N - h) * 0.35, h + (N - h) * 0.7, N])
         for i, f in enumerate(fr):
-            sc.frame_set(int(round(f))); side = "tail" in str(met[n].get("weapon", "")); ang, el = (12, 5) if n in ("Walk", "Run", "Graze") else ((35, 32) if side else (38, 14)); w = L * (1.12 if not side else 1.35); fs.append(dino.shoot(sc, cam, os.path.join(REN, f"_{A.name}_{n}{i}.png"), c, ang, el, w, 380, 250))
+            sc.frame_set(int(round(f))); side = "tail" in str(met[n].get("weapon", "")); ang, el = (12, 5) if n in ("Walk", "Run", "Graze") else (50, 24) if met[n].get("in_the_air") else ((35, 32) if side else (38, 14)); w = L * (1.12 if not side else 1.35) * (0.62 if A.name == "Pteranodon" and not met[n].get("in_the_air") else 1); fs.append(dino.shoot(sc, cam, os.path.join(REN, f"_{A.name}_{n}{i}.png"), c, ang, el, w, 380, 250))
     dino.sheet(fs, cols, os.path.join(REN, f"clips_{A.name}.png")); play(arm, None)
 
 

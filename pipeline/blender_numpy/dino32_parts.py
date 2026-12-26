@@ -53,7 +53,7 @@ def nails(A, bone, places, size, tag="nail"):
     """blunt hoof nails, domes capping the toes' ends: (place, way) each"""
     for p, w in places:
         p = np.asarray(p, float); w = unit(V3(*w)); s = size; p = p - w * s * 0.35
-        A.tube(tag, [p - w * s * 0.35, p, p + w * s * 0.3, p + w * s * 0.5, p + w * s * 0.6], np.array([0.56, 0.64, 0.56, 0.34, 0.0]) * s, np.array([0.5, 0.56, 0.46, 0.26, 0.0]) * s, bone, up=(-0.35 * w[0], -0.35 * w[1], 1), n=10, side=True)
+        A.tube(tag, [p - w * s * 0.45, p - w * s * 0.05 + V3(0, 0, 0.02 * s), p + w * s * 0.26, p + w * s * 0.44 - V3(0, 0, 0.05 * s), p + w * s * 0.52 - V3(0, 0, 0.12 * s)], np.array([0.50, 0.60, 0.56, 0.40, 0.0]) * s, np.array([0.40, 0.46, 0.36, 0.20, 0.0]) * s, bone, up=(0.45 * w[0], 0.45 * w[1], 1), n=10, side=True, sharp=0.85)
 
 
 def teeth(A, bone, curve, n, size, way, lean=(0, 0, 0), tag="tooth", jitter=0.25, seed=3, r=0.24, back=0.35, side=True, k=5):
@@ -72,7 +72,9 @@ def horn(A, bone, pts, r0, tag="horn", n=12, side=False, taper=0.75, flat=1.0, d
     """a horn along a curve, thick at its root"""
     from dino32_sdf import catmull
     u = np.linspace(0, 1, m); P = catmull(np.asarray(pts, float), u) if len(pts) > 2 else np.asarray(pts[0], float) + (np.asarray(pts[1], float) - np.asarray(pts[0], float)) * u[:, None]
-    rr = r0 * (1 - u) ** taper; rr[-1] = 0; d = unit(P[-1] - P[0]); up = V3(1, 0, 0) if abs(d[0]) < 0.8 else V3(0, 0, 1); A.tube(tag, P, rr * flat, rr, w or bone, up=up, n=n, side=side, dens=dens)
+    rr = r0 * (1 - u) ** taper; rr[-1] = 0; d = unit(P[1] - P[0]); P = np.concatenate([[P[0] - d * r0 * 0.75], P]); rr = np.concatenate([[r0 * 0.96], rr])
+    if tag == "ossicle": P = np.concatenate([[P[0] - d * r0 * 0.3], P]); rr = np.concatenate([[0.0], rr])      # (its root shows behind the frill: closed)
+    d = unit(P[-1] - P[0]); up = V3(1, 0, 0) if abs(d[0]) < 0.8 else V3(0, 0, 1); A.tube(tag, P, rr * flat, rr, w or bone, up=up, n=n, side=side, dens=dens)
 
 
 def trunk(A, st, spine_x, neck_x, tail_x, k=6, n=2.0, samples=170, drop=0.0, name="spine"):
@@ -100,15 +102,18 @@ def surface(A, x, ang, reach=400.0):
     i = int(np.argmax(v > 0)); t = r[i - 1] + (r[i] - r[i - 1]) * (-v[i - 1]) / max(v[i] - v[i - 1], 1e-6); p = c + d * t; return p, A.field.grad(p[None].astype(np.float32), 1.0)[0].astype(float)
 
 
-def scute(A, bone, p, nrm, along, size, height, tag="scute", side=True, w=None, wide=0.8, n=8):
+def scute(A, bone, p, nrm, along, size, height, tag="scute", side=True, w=None, wide=0.8, n=10):
     """an oval bony plate set in the skin with a keel along `along`"""
     p, nrm = np.asarray(p, float), unit(nrm); al = unit(np.asarray(along, float) - nrm * (np.asarray(along, float) @ nrm)); pts = [p - nrm * size * 0.25, p + nrm * height * 0.18, p + nrm * height * 0.62 - al * size * 0.05, p + nrm * height - al * size * 0.16]
-    rl = np.array([1.0, 0.95, 0.6, 0.0]) * size; A.tube(tag, pts, rl * wide * np.array([1, 0.95, 0.62, 0]), rl, w or bone, up=al, n=n, side=side)
+    pts = [p - nrm * size * 0.22, p + nrm * height * 0.10, p + nrm * height * 0.34 - al * size * 0.02, p + nrm * height * 0.72 - al * size * 0.07, p + nrm * height - al * size * 0.18]
+    rl = np.array([1.0, 0.98, 0.86, 0.52, 0.0]) * size; A.tube(tag, pts, rl * wide * np.array([1, 0.98, 0.80, 0.42, 0]), rl, w or bone, up=al, n=n, side=side)
 
 
-def plate(A, w, base, way, along, height, length, thick, tag="plate", side=False, n=10, prof=None):
+def plate(A, w, base, way, along, height, length, thick, tag="plate", side=False, n=12, prof=None):
     """a flat upright plate: a kite on edge"""
-    way = unit(way); al = unit(np.asarray(along, float) - way * (np.asarray(along, float) @ way)); th = np.cross(way, al); prof = prof or [(-0.12, 0.50, 1.6), (0.06, 0.62, 1.5), (0.22, 0.86, 1.1), (0.40, 1.0, 0.9), (0.58, 0.86, 0.7), (0.78, 0.50, 0.5), (0.92, 0.22, 0.4), (1.0, 0.0, 0.0)]
+    way = unit(way); al = unit(np.asarray(along, float) - way * (np.asarray(along, float) @ way)); th = np.cross(way, al); prof = prof or [(-0.12, 0.50, 1.6), (0.06, 0.62, 1.5), (0.22, 0.86, 1.1), (0.40, 1.0, 0.9), (0.58, 0.86, 0.7), (0.78, 0.54, 0.5), (0.92, 0.26, 0.4), (1.0, 0.0, 0.0)]
+    from dino32_sdf import pchip
+    q = np.array(prof); u = np.concatenate([np.linspace(-0.12, 0.9, 12), [0.95, 0.985, 1.0]]); prof = np.stack([u, pchip(q[:, 0], q[:, 1], u), pchip(q[:, 0], q[:, 2], u)], 1); prof[-1, 1:] = 0
     pts = [np.asarray(base, float) + way * height * t - al * length * 0.10 * max(t, 0) ** 1.5 for t, _, _ in prof]
     A.tube(tag, pts, np.array([q[1] for q in prof]) * length * 0.5, np.array([q[2] for q in prof]) * thick * 0.5, w, up=th, n=n, side=side, sharp=1.0)
 
