@@ -398,6 +398,9 @@ struct FRDWildPlace
 	UPROPERTY(BlueprintReadOnly) int32 Site = -1;
 	/** the list of 2026-11-14: a piece of a biome's scenery (its index into SceneryKinds; -1: none) */
 	UPROPERTY(BlueprintReadOnly) int32 Scenery = -1;
+	/** the list of 2026-12-25 (RDList32a.cpp): a village's kind: 0 as every village before, 1 a steampunk forge village (after Ashenreach), 2 a
+	 *  holy one (after Vel Morrath), 3 an arcane one (after Kethrys Spire); known before its houses' slots, which leave its landmarks' pads free */
+	UPROPERTY(BlueprintReadOnly) int32 Style32 = 0;
 };
 
 /** the list of 2026-12-14's PR 7 (RDList28e.cpp, rd.WildDecals28; SourceArt/wilderness/layers28.json's "decals", written by 977 decals): a
@@ -555,6 +558,9 @@ struct FRDWTrailSet28;          // (the list of 2026-12-14, PR 5: RDList28c.cpp)
 struct FRDWTrailCache28;
 /** the list of 2026-12-17, PR 13a (RDList29l.cpp): rd.Lava29 (1: the lava rivers and pools, their light and harm; 0: the volcanoes as before) */
 int32 RDLava29Switch();
+/** the list of 2026-12-25, PR 2 (RDList32a.cpp): rd.Biomes32 (1: the dinosaur steppes, the wasteland and the village kinds are in the world; 0:
+ *  the world before), read as the wilds' world is made and as a save's world is compared */
+int32 RDBiomes32Switch();
 
 /** the world's model (see the file's head) */
 class CLAUDE_UE5_API FRDWildWorld
@@ -575,6 +581,13 @@ public:
 	TArray<FRDWildBiome> Biomes;     // the table (names, shapes, colours; meshes are read on the game thread only)
 	TMap<FString, int32> BiomeIndex;
 	int32 FarmsBiome = -1;           // the farms' (its fields' crops), -1 none
+	// ---- the list of 2026-12-25, PR 2 (RDList32a.cpp): the two biomes' cells and the villages' kinds
+	bool bBiomes32 = false;          // (set before Init from rd.Biomes32, as bLava29 is; false: neither biome has a cell, every village is as before)
+	TArray<int32> CellBiomeOld32;    // the cells before the two took theirs (the rivers' sources and the lakes are asked of these, so each keeps its number)
+	TMap<FIntPoint, int32> StylePins32;          // (place cell -> kind: the three villages nearest Brokenspire that can hold a kind, one each)
+	void TakeCells32();
+	void PinVillages32();
+	int32 VillageStyle32(FIntPoint Cell, const FRDWildPlace& V) const;
 	int32 JunglesBiome28 = -1;       // (the list of 2026-12-14's PR 6) the jungles' (FRDWSample::Jungle28), -1 none
 	TArray<float> CropCum;           // the farms' crops' weights as running sums (Init)
 	/** the most crops the ground's rows can tell apart: the chunk packs a field's crop in UV0's v as (crop + 0.5) / MaxCrops and

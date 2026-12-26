@@ -58,6 +58,7 @@ int32 URDWildProbeCommandlet::Main(const FString& Params)
 	TArray<FRDWildBiome> Table = Gen->WildBiomes;
 	if (FParse::Param(*Params, TEXT("NoWorld28")))
 	{
+		Table.RemoveAll([](const FRDWildBiome& B) { return B.Name == TEXT("dinosaur steppes") || B.Name == TEXT("wasteland"); });          // (the list of 2026-12-25's, after them)
 		const int32 Jb = Table.IndexOfByPredicate([](const FRDWildBiome& B) { return B.Name == TEXT("jungles"); });
 		if (Jb >= 0 && Jb != Table.Num() - 1) UE_LOG(LogRDWildProbe, Warning, TEXT("RDWILDPROBE the jungles are not the table's last (%d of %d): the world before is not the old one"), Jb, Table.Num());
 		if (Jb >= 0) Table.RemoveAt(Jb);
@@ -73,6 +74,9 @@ int32 URDWildProbeCommandlet::Main(const FString& Params)
 	}
 	// (the list of 2026-12-17, PR 11 (RDList29j.cpp): the marshes' pools, as rd.Marsh29's default; -NoWorld29: the world before it (WorldVersion 7))
 	W.bMarsh29 = !FParse::Param(*Params, TEXT("NoWorld29"));
+	// (the list of 2026-12-25, PR 2: the two biomes and the village kinds, as rd.Biomes32's default; -NoWorld32: the world before them (8))
+	W.bBiomes32 = !FParse::Param(*Params, TEXT("NoWorld32")) && !FParse::Param(*Params, TEXT("NoWorld28")) && !FParse::Param(*Params, TEXT("NoWorld29"));
+	W.bLava29 = !FParse::Param(*Params, TEXT("NoWorld28")) && !FParse::Param(*Params, TEXT("NoWorld29"));          // (the lava rivers and pools, as the game's world has them; the probe had left them out)
 	RDWildLandmarks28Set(W, Gen->WildLandmarkBiomes, Gen->RegionLandmarkLines15);          // (the list of 2026-12-14, PR 10: the landmarks' sites the world's own)
 	W.Init(Seed, Table);
 	UE_LOG(LogRDWildProbe, Display, TEXT("RDWILDPROBE the world made: seed %u, %d biomes, %d towns, %d roads, %d channels, %d crossroads, %.2f s"), Seed, W.Biomes.Num(), W.Towns.Num(), W.Roads.Num(), W.Channels.Num(), W.Crossroads.Num(), W.InitSeconds);
@@ -150,7 +154,8 @@ int32 URDWildProbeCommandlet::Main(const FString& Params)
 				for (const FRDWildPlace& P : Ps)
 				{
 					++Count.FindOrAdd(P.Kind);
-					Txt += FString::Printf(TEXT("place|%s|%s|%.1f|%.1f|%d|%s\n"), *P.Kind, *P.Name, P.At.X, P.At.Y, P.Tier, *W.BiomeName(P.Biome));
+					Txt += FString::Printf(TEXT("place|%s|%s|%.1f|%.1f|%d|%s|%d\n"), *P.Kind, *P.Name, P.At.X, P.At.Y, P.Tier, *W.BiomeName(P.Biome), P.Style32);
+					if (P.Style32 > 0) ++Count.FindOrAdd(FString::Printf(TEXT("village kind %d"), P.Style32));
 				}
 			}
 		FString Head = FString::Printf(TEXT("seed|%u\ncells|%d|%d\n"), Seed, Cx, Cy);
@@ -166,6 +171,21 @@ int32 URDWildProbeCommandlet::Main(const FString& Params)
 	// slopes (Height, 4 m apart, central differences) over -SlopeSquares= (12) squares of 1 km round its cells' sites (the region's
 	// middles, the cells drawn by a hash; none within 3 km of a town): a histogram by 5 degrees where the biome's weight is 0.9 or more
 	// ("pure") and 0.5 or more ("dom"); with the drainage lines' depth (DrainDepth28) over the same squares. Into biomes28.txt)
+	if (FParse::Param(*Params, TEXT("Biomes32")))
+	{
+		// (the list of 2026-12-25, PR 2: every cell before and after the two took theirs, and the roads' points, to diff with -NoWorld32)
+		FString Txt32;
+		for (int32 K = 0; K < W.CellBiome.Num(); ++K)
+		{
+			const FVector2D& S = W.CellSite[K]; float T, M; W.Climate(S.X, S.Y, T, M);
+			if (W.Continent(S.X, S.Y) >= 0.f) Txt32 += FString::Printf(TEXT("cell|%d|%d|%s|%s|%.0f|%.0f|%.2f|%.2f\n"), K / W.CellsY, K % W.CellsY, *W.BiomeName(W.CellBiome[K]), *W.BiomeName(W.CellBiomeOld32[K]), S.X, S.Y, T, M);
+		}
+		for (const TPair<FIntPoint, int32>& P : W.StylePins32) Txt32 += FString::Printf(TEXT("pin|%d|%d|%d\n"), P.Value, P.Key.X, P.Key.Y);
+		for (int32 Ri = 0; Ri < W.Roads.Num(); ++Ri) if (!W.Roads[Ri].bMinor) for (int32 Q = 0; Q < W.Roads[Ri].P.Num(); Q += 4) Txt32 += FString::Printf(TEXT("road|%d|%.0f|%.0f\n"), Ri, W.Roads[Ri].P[Q].X, W.Roads[Ri].P[Q].Y);
+		for (int32 Ri = 0; Ri < W.Rivers.Num(); ++Ri) for (int32 Q = 0; Q < W.Rivers[Ri].P.Num(); Q += 8) Txt32 += FString::Printf(TEXT("river|%d|%.0f|%.0f\n"), Ri, W.Rivers[Ri].P[Q].X, W.Rivers[Ri].P[Q].Y);
+		for (const FRDWildWorld::FLake& L : W.Lakes) Txt32 += FString::Printf(TEXT("lake|%.0f|%.0f|%.0f\n"), L.C.X, L.C.Y, L.R);
+		bOk &= FFileHelper::SaveStringToFile(Txt32, *(Out / TEXT("world32.txt")));
+	}
 	if (FParse::Param(*Params, TEXT("Biomes28")))
 	{
 		FString Txt, SlopeList = TEXT("meadows,savannahs,jungles,grasslands");
