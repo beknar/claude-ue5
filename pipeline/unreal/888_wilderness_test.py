@@ -23082,3 +23082,154 @@ def step_world32():
 
 
 STEPS["world32"] = step_world32
+
+
+B32 = ("side", "herd", "branch", "running", "speed", "clip", "far", "balls", "striker", "aggro", "peaceful", "pinned", "side_blows", "flees")
+
+
+def b32_line(m):
+    f = str(m.get_line32()).split("|"); o = dict(zip(B32, f))
+    for k in B32:
+        if k not in ("side", "branch", "clip", "striker"): o[k] = float(o[k])
+    return o
+
+
+def b32_dist(a, b): return math.hypot(a.x - b.x, a.y - b.y)
+
+
+def step_bodies32():
+    """the list of 2026-12-25, PR 6 (RD/RDList32b.cpp): what a monster can do, on two kinds of the map altered in play (their fields put back
+    after): the elephant (Elephant18, a long body) and the Troll. The Warrior on the grasslands at noon:
+    - the elephant as its kind is: no ball, no run, no side (every old kind as before);
+    - given balls on its foremost and rearmost bones: she walks at the rear one from 5 m behind for 4 s and is kept out of it, with rd.BodyBones32
+      0 she gets nearer; her sword from before the rear ball takes hit points, with 0 none; held between the rear ball and another beast's
+      capsule she is let through and walks out;
+    - given a tail blow (its first attack behind it): she stands behind it, struck without its turning round;
+    - given a run: after her from 40 m its running clip and a speed over its walk;
+    - two sides: Trolls and elephants fight each other, with rd.SideFights32 0 they do not; gold is the same after;
+    - a herd of three that flees: one struck by her, all three run from her;
+    - its pose slowed 60 m and 120 m from the camera"""
+    res = {}; spawned = []; g = G["gen"]; hour0 = g.get_town_hour(); start = G["pawn"].get_actor_location(); keep = {}
+    def her(): return G["pawn"].get_actor_location()
+    def stand(x, y, yaw=None):
+        ground_put(x, y); G["pawn"].get_movement_component().stop_movement_immediately()
+        if yaw is not None: G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-8, yaw=yaw)); G["pawn"].set_actor_rotation(unreal.Rotator(roll=0, pitch=0, yaw=yaw), False)
+    def drop():
+        for m in spawned:
+            try:
+                if unreal.SystemLibrary.is_valid(m): m.destroy_actor()
+            except Exception: pass
+        spawned.clear()
+    def alter(name, **kw):
+        a = list(g.get_editor_property("monsters")); i = next(k for k, d in enumerate(a) if str(d.get_editor_property("name")) == name)
+        if name not in keep: keep[name] = {}
+        for k, v in kw.items():
+            if k not in keep[name]:
+                w = a[i].get_editor_property(k); keep[name][k] = list(w) if isinstance(w, unreal.Array) else w
+            a[i].set_editor_property(k, v)
+        g.set_editor_property("monsters", a)
+    def back():
+        for n, d in list(keep.items()): alter(n, **d)
+        keep.clear()
+    def lay(name, x, y, yaw=0.0):
+        m = g.spawn_wild_foe29(name, x, y, tier); assert t29_alive(m), ("not laid", name); m.set_actor_rotation(unreal.Rotator(roll=0, pitch=0, yaw=yaw), False); spawned.append(m); return m
+    def ball(m, i): return [float(v) for v in str(m.get_balls32()[i]).split("|")]
+    def walk_at(aim, sec):
+        """she walks toward aim() for sec s of play; the least her middle came to it in plan (cm)"""
+        t0 = now(); least = 1e9
+        while now() - t0 < sec:
+            p, q = her(), aim(); d = V(q[0] - p.x, q[1] - p.y, 0); G["pawn"].add_movement_input(d.normal(), 1.0, True); least = min(least, math.hypot(d.x, d.y)); cb().set_health(cb().get_max_health()); yield
+        out.append(least)
+    out = []
+    try:
+        yield from wait_ready(90)
+        if str(g.get_editor_property("current_hero")) != "Warrior": g.switch_hero("Warrior"); yield from rwait(1.0); refresh(); g = G["gen"]
+        quiet(True); g.set_town_hour(12.0); g.set_weather(1, True); g.reset_wild_foes29(); c = cb()
+        r = gb_run("grasslands"); res["goto"] = "|".join(r); yield from wait_chunks(30, 50); yield from wait_cover16(40); yield from rwait(1.0)
+        # (an open level spot: of nine round her the flattest over 25 m)
+        p0 = her(); best = None
+        for dx in (-60, 0, 60):
+            for dy in (-60, 0, 60):
+                x, y = p0.x / 100 + dx, p0.y / 100 + dy; h = [sample(x + 12 * i, y + 12 * j)["h"] for i in (-1, 0, 1) for j in (-1, 0, 1)]; s = max(h) - min(h)
+                if best is None or s < best[0]: best = (s, x, y)
+        hx, hy = best[1], best[2]; res["slope_m"] = round(best[0], 1); tier = max(1, min(30, int(g.get_wild_tier_at(hx, hy)))); BIG, FOE = "Elephant18", "Troll"
+        names = [str(d.get_editor_property("name")) for d in g.get_editor_property("monsters")]; FOE = FOE if FOE in names else next(n for n in names if "roll" in n); res["kinds"] = [BIG, FOE]
+        stand(hx - 30, hy); yield from rwait(1.5)
+        # ---- as it was
+        m = lay(BIG, hx, hy); yield from rwait(1.0); l = b32_line(m); res["plain"] = l
+        ms = m.mesh; L = m.get_actor_location(); pts = []
+        for i in range(ms.get_num_bones()):
+            n = ms.get_bone_name(i); w = ms.get_socket_location(n); pts.append((w.x - L.x, str(n), w.z - L.z))
+        front, rear = max(pts), min(pts); res["bones"] = [front, rear]; sc = ms.get_world_scale().x; rad = 70.0 / sc
+        m.destroy_actor(); spawned.clear()
+        # ---- its body
+        alter(BIG, body_bones=[unreal.Name(front[1]), unreal.Name(rear[1])], body_radii=[rad, rad]); w0 = {}
+        for sw in (1, 0):
+            q27_cvar("rd.BodyBones32", sw); m = lay(BIG, hx, hy); yield from rwait(1.0); m.set_actor_tick_enabled(sw == 1)
+            # (her walk: at a ball that stands still, so the beast's own turn is no part of it)
+            b = ball(m, 1); stand(b[0] / 100 - 5, b[1] / 100, 0.0); yield from rwait(0.4); out.clear(); yield from walk_at(lambda: ball(m, 1), 4.0)
+            d = {"radius": round(b[3], 1), "nearest": round(out[0], 1), "balls": b32_line(m)["balls"]}
+            b = ball(m, 1); stand(b[0] / 100 - 1.75, b[1] / 100, 0.0); yield from rwait(0.5); hp = m.get_health(); b = ball(m, 1); d["sword_from"] = round(math.hypot(b[0] - her().x, b[1] - her().y), 1)
+            d["capsule_gap"] = round(b32_dist(her(), m.get_actor_location()) - m.capsule_component.get_scaled_capsule_radius(), 1)
+            for _ in range(3): c.start_attack_with(0); yield from rwait(1.3)
+            d["taken"] = round(hp - m.get_health(), 1); w0[sw] = d; drop(); yield from rwait(0.3)
+        res["body"] = w0; q27_cvar("rd.BodyBones32", 1)
+        # ---- held between its ball and another's capsule
+        m = lay(BIG, hx, hy); yield from rwait(0.8); b = ball(m, 1); o = lay(FOE, b[0] / 100, b[1] / 100 - 3.0); rr = o.capsule_component.get_scaled_capsule_radius()
+        o.set_actor_location(V(b[0], b[1] - b[3] - rr - 45.0, o.get_actor_location().z), False, True); o.set_actor_tick_enabled(False); stand(b[0] / 100, (b[1] - b[3] - 20.0) / 100, 90.0); pin = 0.0; t0 = now(); f = her()
+        while now() - t0 < 2.0: pin = max(pin, b32_line(m)["pinned"]); yield
+        out.clear(); yield from walk_at(lambda: (f.x - 800.0, f.y), 3.0); res["pin"] = {"pinned_s": round(pin, 2), "walked_out_cm": round(b32_dist(her(), f), 1)}; drop(); yield from rwait(0.3)
+        # ---- a blow behind it
+        na = next(len(d.get_editor_property("attacks")) for d in g.get_editor_property("monsters") if str(d.get_editor_property("name")) == BIG)
+        alter(BIG, attack_yaws=[180.0] + [0.0] * (na - 1), attack_arcs=[140.0] + [100.0] * (na - 1), turn_rate=30.0, side=unreal.Name("b32_a"), foes=[unreal.Name("b32_b")]); d = {}
+        c.set_health(c.get_max_health()); m = lay(BIG, hx, hy); yield from rwait(0.6); b = ball(m, 1); stand((b[0] - b[3]) / 100 - 0.9, b[1] / 100, 0.0); yaw0 = m.get_actor_rotation().yaw; m.anger18() if hasattr(m, "anger18") else None
+        try: m.set_editor_property("hunting", True); m.set_editor_property("hunt_until", now() + 60.0)
+        except Exception as x: d["hunt"] = str(x)
+        t0 = now(); turn = 0.0; low = c.get_health()
+        while now() - t0 < 12.0 and low >= c.get_max_health(): low = min(low, c.get_health()); turn = max(turn, abs((m.get_actor_rotation().yaw - yaw0 + 180) % 360 - 180)); d["line"] = b32_line(m); yield
+        res["tail"] = dict(d, after_s=round(now() - t0, 1), lost=round(c.get_max_health() - low, 1), turned=round(turn, 1), attacks=na); drop(); c.set_health(c.get_max_health()); yield from rwait(0.3)
+        # ---- a run
+        df = next(x for x in g.get_editor_property("monsters") if str(x.get_editor_property("name")) == FOE); wk = df.get_editor_property("walk"); idle = df.get_editor_property("idle")
+        alter(FOE, run=wk, run_speed=520.0, run_clip_speed=200.0); m = lay(FOE, hx + 40, hy, 180.0); stand(hx, hy); yield from rwait(0.6); m.set_editor_property("hunting", True); m.set_editor_property("hunt_until", now() + 60.0)
+        t0 = now(); top = 0.0; ran = 0; n = 0
+        while now() - t0 < 6.0: l = b32_line(m); top = max(top, l["speed"]); ran += l["running"]; n += 1; c.set_health(c.get_max_health()); yield
+        res["run"] = {"top_cm_s": round(top), "running_share": round(ran / max(1, n), 2), "walk_speed": round(m.get_editor_property("walk_speed")) if hasattr(m, "walk_speed") else None, "clip": l["clip"]}; drop(); yield from rwait(0.3)
+        # ---- two sides
+        alter(FOE, side=unreal.Name("b32_b"), foes=[unreal.Name("b32_a")]); stand(hx - 45, hy); sd = {}
+        for sw in (8, 0):
+            q27_cvar("rd.SideFights32", sw); gold = g.get_gold(); A = [lay(BIG, hx, hy + 9 * i) for i in (0, 1)]; B = [lay(FOE, hx + 14, hy + 9 * i, 180.0) for i in (0, 1)]; yield from rwait(0.3); h0 = [x.get_health() for x in A + B]; t0 = now(); most = 0
+            while now() - t0 < 15.0: most = max(most, g.count_side_fights32()); yield
+            sd[sw] = {"fights": most, "lost": [round(a - (x.get_health() if t29_alive(x) else 0.0), 1) for a, x in zip(h0, A + B)], "blows": [b32_line(x)["side_blows"] for x in A + B if unreal.SystemLibrary.is_valid(x)], "gold": g.get_gold() - gold}; drop(); yield from rwait(0.4)
+        res["sides"] = {str(k): v for k, v in sd.items()}; q27_cvar("rd.SideFights32", 8)
+        # ---- a herd that flees
+        alter(FOE, flees=True); H = [lay(FOE, hx + 6 * i, hy + 3 * (i % 2)) for i in range(3)]
+        for x in H: x.set_editor_property("herd_id32", 77)
+        yield from rwait(0.4); q = H[0].get_actor_location(); stand(q.x / 100 - 1.9, q.y / 100, 0.0); yield from rwait(0.4); d0 = [b32_dist(her(), x.get_actor_location()) for x in H]; h0 = H[0].get_health()
+        for _ in range(2): c.start_attack_with(0); yield from rwait(1.0)
+        struck = h0 - H[0].get_health(); yield from rwait(5.0)
+        res["herd"] = {"struck": round(struck, 1), "before_m": [round(x / 100, 1) for x in d0], "after_m": [round(b32_dist(her(), x.get_actor_location()) / 100, 1) if t29_alive(x) else None for x in H], "flees": [b32_line(x)["flees"] for x in H if t29_alive(x)]}; drop()
+        # ---- far off
+        m = lay(BIG, hx, hy); fr = {}
+        for dm in (15, 60, 120): stand(hx - dm, hy, 0.0); yield from rwait(2.0); fr[dm] = b32_line(m)["far"]
+        res["far"] = {str(k): v for k, v in fr.items()}; drop()
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-900:]
+    finally:
+        for f_ in (drop, back, lambda: q27_cvar("rd.BodyBones32", 1), lambda: q27_cvar("rd.SideFights32", 8), lambda: q27_cvar("rd.Weather", "auto"), lambda: g.set_town_hour(hour0), lambda: cb().set_health(cb().get_max_health()), lambda: g.wild_put_her(start.x / 100, start.y / 100)):
+            try: f_()
+            except Exception: pass
+        quiet(False)
+    bd = res.get("body", {}); on, off = bd.get(1, {}), bd.get(0, {}); si = res.get("sides", {}); hd = res.get("herd", {}); fr = res.get("far", {})
+    conds = {"no_error": "error" not in res, "plain_as_before": res.get("plain", {}).get("balls") == 0 and res.get("plain", {}).get("side") == "None" and res.get("plain", {}).get("running") == 0,
+             "kept_out": bool(on) and on["nearest"] >= on["radius"] * 0.8 and off["nearest"] < on["nearest"] - 25, "sword_reaches": bool(on) and on["taken"] > 0 and off["taken"] == 0,
+             "let_through": res.get("pin", {}).get("pinned_s", 0) > 0.1 and res["pin"]["walked_out_cm"] > 200, "tail_blow": res.get("tail", {}).get("lost", 0) > 0 and res["tail"]["turned"] < 60,
+             "runs": res.get("run", {}).get("top_cm_s", 0) > 350 and res["run"]["running_share"] > 0.4,
+             "sides_fight": bool(si) and si["8"]["fights"] >= 1 and max(si["8"]["lost"]) > 0 and si["8"]["gold"] == 0, "sides_off": bool(si) and si["0"]["fights"] == 0 and max(si["0"]["lost"]) <= 0,
+             "herd_flees": hd.get("struck", 0) > 0 and len(hd.get("flees", [])) >= 2 and min(hd["flees"]) >= 1 and all(b is None or b > a + 6 for a, b in zip(hd["before_m"], hd["after_m"])),
+             "far_poses": fr.get("15") == 0 and fr.get("60") == 1 and fr.get("120") == 2}
+    res["body"] = {str(k): v for k, v in bd.items()}; res["conds"] = conds; res["failed"] = [k for k, v in conds.items() if v is not True]
+    step_result("bodies32", not res["failed"], **res)
+
+
+STEPS["bodies32"] = step_bodies32
