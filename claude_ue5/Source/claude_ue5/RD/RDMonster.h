@@ -303,7 +303,69 @@ public:
 	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List29") int32 LavaTurns29 = 0;
 	/** the ticks it was steered out of the lava it stood in (tests) */
 	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List29") int32 LavaOuts29 = 0;
+	// ---- the list of 2026-12-25, PR 6 (RDList32b.cpp): a run, blows to any side, a body of balls on its bones, sides, herds, far poses
+	void Setup32(const FRDMonsterDef& Def);
+	struct FBall32 { FName Bone; float R = 0.f; };
+	/** its body's balls (none: its capsule alone, as every kind before; or rd.BodyBones32 0) */
+	TArray<FBall32> Body32;
+	bool HasBody32() const;
+	/** the ball nearest to From in plan among those within Zr of its height: nearer than Dist, D (from From toward it, in plan) and Dist (to its
+	 *  skin) become its own and At its point nearest to From */
+	bool BodyNear32(const FVector& From, float Zr, FVector& D, float& Dist, FVector* At = nullptr) const;
+	/** the gap in plan from a point to its capsule or, nearer, to its body */
+	float Gap2D32(const FVector& At) const;
+	/** a segment (a bolt's step) against its balls: the share of the way at the first it meets, and where */
+	bool BodyOnSegment32(const FVector& A, const FVector& B, float Pad, float& T, FVector& At) const;
+	/** she is eased out of its body; never through a wall: pinned, she is let through for a moment */
+	void PushHer32(float Dt);
+	float PinnedT32 = 0.f, LetUntil32 = -100.f;
+	/** its blow's way: whether the attack swinging reaches a foe at D; an attack whose way D is in (-1: none) */
+	bool BlowReaches32(const FVector& D) const;
+	int32 PickArc32(const FVector& D);
+	int32 SwingK32 = -1;
+	/** one clip: crossfaded for a kind with a run, else played as before; the playing clip's rate; the clip now */
+	void Clip32(UAnimationAsset* A, bool bLoop, float Blend = 0.15f, float Start = 0.f, float Rate = 1.f);
+	void ClipRate32(float Rate);
+	UAnimationAsset* ClipNow32() const;
+	/** its gait's rate at a speed */
+	void GaitRate32(float Speed, float MaxRate);
+	bool WantsRun32() const;
+	/** its speed after a foe */
+	float ChaseSpeed32(float Before) const { return RunSpeed32 > 0.f ? RunSpeed32 * SpeedScale : Before; }
+	/** its side, whose herd it is of (-1 none), who struck it or its herd last, and when */
+	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List32") FName Side32 = NAME_None;
+	UPROPERTY(BlueprintReadWrite, Category = "RandomDungeon|List32") int32 HerdId32 = -1;
+	TWeakObjectPtr<AActor> Striker32;
+	float StruckAt32 = -100.f, FleeUntil32 = -100.f;
+	bool FightsSide32(const ARDMonster* Other) const;
+	/** it or one of its herd was struck by From: the herd wakes (each runs or fights by its kind) */
+	void Alarm32(AActor* From);
+	/** its foe among the other sides (null: none nearer than BestD); for a peaceful kind only the one that struck it */
+	AActor* SideFoe32(float BestD) const;
+	/** running from the one that struck its herd (true: the frame is taken) */
+	bool TickFlee32(float Dt);
+	/** a clip while it stands; its pose slowed with its distance */
+	void TickRest32(float Dt);
+	void TickFar32(float Dt);
+	/** tests: "side|herd|branch|running|speed|clip|far mode|balls|striker|aggro|peaceful|pinned|side blows|flees" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List32") FString GetLine32() const;
+	/** tests: "x|y|z|r" of each ball as it is now */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List32") TArray<FString> GetBalls32() const;
+	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List32") int32 SideBlows32 = 0;
+	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List32") int32 Flees32 = 0;
+	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List32") int32 FarMode32 = 0;
+	bool bNew32 = false;
 private:
+	UPROPERTY(Transient) TObjectPtr<UAnimationAsset> RunAnim32;
+	UPROPERTY(Transient) TArray<TObjectPtr<UAnimationAsset>> Rests32;
+	UPROPERTY(Transient) TObjectPtr<UAnimationAsset> RoarClip32;
+	float RunSpeed32 = 0.f, RunClip32 = 400.f, TurnRate32 = 0.f, SideSight32 = 3500.f, SideBlow32 = 1.f, RestLeft32 = 0.f, FarNext32 = 0.f, RoarLeft32 = 0.f;
+	bool bRunning32 = false, bFlees32 = false, bBlend32 = false;
+	TArray<FName> Foes32;
+	TArray<FVector2f> Arcs32;
+	mutable TWeakObjectPtr<ARDMonster> SideCache32;
+	mutable float SideNext32 = -100.f;
+	friend class ARDDungeonGenerator;
 	float C11Until[(int32)ERDCurseEffect::Count] = {};
 	float C11Amount[(int32)ERDCurseEffect::Count] = {};
 	FName RuinElement = NAME_None;

@@ -100,7 +100,7 @@ bool ARDMonster::TrySkyBeam(AActor* P, const FVector& D, float Dist, float Dz, f
 	if (Gap <= Reach * 1.5f || Dist < BeamMin || Dist > BeamMax || Dz > 300.f) return false;
 	Face(D, Dt);
 	if (FVector::DotProduct(D.GetSafeNormal(), GetActorForwardVector()) < 0.8f) { SetWalkingAnim(false); return true; }
-	GetMesh()->PlayAnimation(BeamClip, false);
+	Clip32(BeamClip, false);
 	AttackLen = RDClipLength(BeamClip); AttackHit = AttackLen * BeamRelease; AttackTime = 0.f; bHitDone = false;
 	bBeamSwing = true; bRangedSwing = false; bHealSwing = false; HealTarget = nullptr;
 	++AttacksMade;

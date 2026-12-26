@@ -83,7 +83,7 @@ bool ARDMonster::TryShoot(AActor* P, const FVector& D, float Dist, float Dz, flo
 	if (GetWorld()->LineTraceTestByObjectType(From, To, O, Q)) return false;
 	Face(D, Dt);
 	if (FVector::DotProduct(D.GetSafeNormal(), GetActorForwardVector()) < 0.9f) { SetWalkingAnim(false); return true; }      // (turning to aim)
-	GetMesh()->PlayAnimation(RangedClip, false);
+	Clip32(RangedClip, false);
 	AttackLen = RDClipLength(RangedClip); AttackHit = AttackLen * RangedRelease; AttackTime = 0.f; bHitDone = false; bRangedSwing = true; bBeamSwing = false;
 	bHealSwing = false; HealTarget = nullptr;          // (a heal cut short by a flinch must not make this shot a heal (PR #132's review))
 	ShotAim = To;

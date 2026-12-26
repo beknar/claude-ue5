@@ -250,8 +250,9 @@ ARDMonster* URDCombatComponent::SecTargetAhead(float Reach, float CosMin) const
 	for (ARDMonster* Mo : Generator->GetMonsters())
 	{
 		if (!IsValid(Mo) || Mo->IsDead() || Mo->IsAlly() || Mo->IsPeaceful18() || Mo->IsBuried29()) continue;          // (PR #305's review)
-		const FVector D = (Mo->GetActorLocation() - L) * FVector(1, 1, 0);
-		const float Dist = D.Size() - Mo->ReachRadius18();
+		FVector D = (Mo->GetActorLocation() - L) * FVector(1, 1, 0);
+		float Dist = D.Size() - Mo->ReachRadius18();
+		Mo->BodyNear32(L, 200.f, D, Dist);          // (the list of 2026-12-25, PR 6)
 		if (Dist > BestD || Mo->SpanZ18(L.Z) > 400.f) continue;
 		if (Dist > 40.f && FVector::DotProduct(D.GetSafeNormal(), Fw.GetSafeNormal()) < CosMin) continue;
 		// (seen from her chest: not through a wall)
@@ -272,8 +273,9 @@ TArray<ARDMonster*> URDCombatComponent::SecTargetsAround(float Reach, float CosM
 	for (ARDMonster* Mo : Generator->GetMonsters())
 	{
 		if (!IsValid(Mo) || Mo->IsDead() || Mo->IsAlly()) continue;
-		const FVector D = (Mo->GetActorLocation() - L) * FVector(1, 1, 0);
-		const float Dist = D.Size() - Mo->ReachRadius18();
+		FVector D = (Mo->GetActorLocation() - L) * FVector(1, 1, 0);
+		float Dist = D.Size() - Mo->ReachRadius18();
+		Mo->BodyNear32(L, 200.f, D, Dist);          // (the list of 2026-12-25, PR 6)
 		if (Dist > Reach || Mo->SpanZ18(L.Z) > 300.f) continue;
 		if (CosMin > -1.f && Dist > 40.f && FVector::DotProduct(D.GetSafeNormal(), Fw.GetSafeNormal()) < CosMin) continue;
 		// (PR #35's review: not through a wall)

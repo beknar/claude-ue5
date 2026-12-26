@@ -460,15 +460,16 @@ bool URDCombatComponent::StartAttackWith(int32 Index)
 	else if (AActor* O = GetOwner())
 	{
 		const FVector L = O->GetActorLocation(), Fw = O->GetActorForwardVector();
-		const ARDMonster* Best = nullptr; float BestD = W->Reach + 160.f;
+		const ARDMonster* Best = nullptr; float BestD = W->Reach + 160.f; FVector BestTo = FVector::ZeroVector;
 		for (const ARDMonster* Mo : Generator->GetMonsters())
 		{
 			if (!Mo || Mo->IsDead() || Mo->IsBuried29()) continue;          // (PR #305's review: a hidden ambusher is no one to turn to)
-			const FVector D = (Mo->GetActorLocation() - L) * FVector(1, 1, 0);
-			const float Dist = D.Size() - Mo->ReachRadius18();
-			if (Dist < BestD && !Mo->IsPeaceful18() && Mo->SpanZ18(L.Z) < 260.f && FVector::DotProduct(D.GetSafeNormal(), Fw) > -0.2f) { BestD = Dist; Best = Mo; }
+			FVector D = (Mo->GetActorLocation() - L) * FVector(1, 1, 0);
+			float Dist = D.Size() - Mo->ReachRadius18();
+			Mo->BodyNear32(L, 200.f, D, Dist);          // (the list of 2026-12-25, PR 6: a tail or a neck nearer than its middle)
+			if (Dist < BestD && !Mo->IsPeaceful18() && Mo->SpanZ18(L.Z) < 260.f && FVector::DotProduct(D.GetSafeNormal(), Fw) > -0.2f) { BestD = Dist; Best = Mo; BestTo = D; }
 		}
-		if (Best) O->SetActorRotation(FRotator(0.f, ((Best->GetActorLocation() - L) * FVector(1, 1, 0)).Rotation().Yaw, 0.f));
+		if (Best) O->SetActorRotation(FRotator(0.f, BestTo.Rotation().Yaw, 0.f));
 	}
 	AI->PlaySlotAnimationAsDynamicMontage(Clip, RDCombatSlot, 0.1f, 0.18f, Rate, 1, -1.f, T0);
 	// (the list of 2026-11-11: a trail slash on the weapon in her hand, for the swing)
@@ -507,9 +508,10 @@ void URDCombatComponent::Strike()
 	for (ARDMonster* Mo : Generator->GetMonsters())
 	{
 		if (!Mo || Mo->IsDead() || Mo->IsBuried29()) continue;          // (PR #305's review: a hidden ambusher is not struck)
-		const FVector D = (Mo->GetActorLocation() - L) * FVector(1, 1, 0);
+		FVector D = (Mo->GetActorLocation() - L) * FVector(1, 1, 0);
 		const float Rad = Mo->ReachRadius18();
-		const float Dist = D.Size() - Rad;
+		float Dist = D.Size() - Rad;
+		FVector BodyAt; const bool bBody = Mo->BodyNear32(L, 200.f, D, Dist, &BodyAt);          // (the list of 2026-12-25, PR 6)
 		if (Dist > W->Reach || Mo->SpanZ18(L.Z) > 260.f) continue;
 		// (a big monster right against her is in the arc whatever the angle to its middle)
 		if (Dist > 40.f && FVector::DotProduct(D.GetSafeNormal(), Fw) < MinCos) continue;
@@ -520,14 +522,14 @@ void URDCombatComponent::Strike()
 		bool bKilled;
 		{
 			FRDHitTypeScope29 Ts(Generator->HitType29, WeaponType29());          // (the list of 2026-12-17, PR 14: the weapon's type)
-			bKilled = Mo->ApplyDamage(Dmg, O);
+			bKilled = Mo->ApplyDamageAt(Dmg, O, bBody ? &BodyAt : nullptr);
 		}
 		Generator->HitElement = WasElement;
-		Generator->AddHitText(Mo->GetActorLocation() + FVector(0, 0, Mo->GetCapsuleComponent()->GetScaledCapsuleHalfHeight()), Dmg, false);
+		Generator->AddHitText(bBody ? BodyAt + FVector(0, 0, 60.f) : Mo->GetActorLocation() + FVector(0, 0, Mo->GetCapsuleComponent()->GetScaledCapsuleHalfHeight()), Dmg, false);
 		DamageDealt += Dmg; ++HitsLanded; bAny = true;
 		if (bKilled) ++Kills;
 		// (its bonus and its effect on every monster the blow lands on; the hit's mark where it met it)
-		if (Sl) SlashHit(*Sl, Mo, Dmg, Mo->GetActorLocation() - D.GetSafeNormal() * Rad * 0.8f, true);
+		if (Sl) SlashHit(*Sl, Mo, Dmg, bBody ? BodyAt : Mo->GetActorLocation() - D.GetSafeNormal() * Rad * 0.8f, true);
 		if (bAmbushArmed) AmbushDamage += Dmg;
 	}
 	if (bAny && bAmbushArmed) ++Ambushes;
@@ -2584,8 +2586,9 @@ ARDMonster* URDCombatComponent::PickTarget(float Reach, bool bNeedSight) const
 	for (ARDMonster* Mo : Generator->GetMonsters())
 	{
 		if (!Mo || Mo->IsDead() || Mo->IsPeaceful18() || Mo->IsBuried29()) continue;          // (PR #152's review: her spells and bows turned to a grazing elephant; PR 21b: an ambusher hidden)
-		const FVector D = (Mo->GetActorLocation() - L) * FVector(1, 1, 0);
-		const float Dist = D.Size() - Mo->ReachRadius18();
+		FVector D = (Mo->GetActorLocation() - L) * FVector(1, 1, 0);
+		float Dist = D.Size() - Mo->ReachRadius18();
+		Mo->BodyNear32(L, 300.f, D, Dist);          // (the list of 2026-12-25, PR 6)
 		const float Dot = FVector::DotProduct(D.GetSafeNormal(), Fw);
 		if (Dist > Reach || Mo->SpanZ18(L.Z) > 300.f || Dot < -0.5f) continue;
 		// (the nearest, but one in front of her before one to the side)
@@ -2835,7 +2838,7 @@ void URDCombatComponent::Burst(FBolt& B, const FVector& At, ARDMonster* Direct)
 	{
 		if (!Mo || Mo == Direct || Mo->IsDead()) continue;
 		const FVector C = Mo->GetActorLocation();
-		const float Gap = FVector::Dist(C * FVector(1, 1, 0), At * FVector(1, 1, 0)) - Mo->GetCapsuleComponent()->GetScaledCapsuleRadius();
+		const float Gap = Mo->Gap2D32(At);
 		if (Gap > W.BoltSplash || FMath::Abs(C.Z - At.Z) > Mo->GetCapsuleComponent()->GetScaledCapsuleHalfHeight() + 80.f) continue;
 		Hurt(Mo, Dmg * 0.5f, C + ((At - C) * FVector(1, 1, 0)).GetSafeNormal() * Mo->GetCapsuleComponent()->GetScaledCapsuleRadius() * 0.8f);
 	}
@@ -2926,6 +2929,8 @@ void URDCombatComponent::TickBolts(float Dt)
 			const FVector C = Mo->GetActorLocation(), A0 = C - FVector(0, 0, Hh - R), A1 = C + FVector(0, 0, Hh - R);
 			FVector P, Qp;
 			FMath::SegmentDistToSegmentSafe(B.At, Next, A0, A1, P, Qp);
+			// (the list of 2026-12-25, PR 6: its body's balls first, its capsule else)
+			if (float Tb; Mo->HasBody32() && Mo->BodyOnSegment32(B.At, Next, 14.f, Tb, Qp)) { if (Tb < HitT) { HitT = Tb; HitMo = Mo; HitAt = Qp; } continue; }
 			if (FVector::Dist(P, Qp) > R + 14.f) continue;
 			const float T = (Next - B.At).IsNearlyZero() ? 0.f : FVector::DotProduct(P - B.At, Next - B.At) / (Next - B.At).SizeSquared();
 			if (T < HitT) { HitT = T; HitMo = Mo; HitAt = Qp + (P - Qp).GetSafeNormal() * R * 0.85f; }

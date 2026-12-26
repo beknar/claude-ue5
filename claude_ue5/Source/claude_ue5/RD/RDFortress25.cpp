@@ -70,7 +70,7 @@ bool ARDMonster::TryHeal(float Dt)
 		if (!D.IsNearlyZero() && FVector::DotProduct(D.GetSafeNormal(), GetActorForwardVector()) < 0.85f) { SetWalkingAnim(false); return true; }          // (turning to it)
 	}
 	GetCharacterMovement()->StopMovementImmediately();
-	GetMesh()->PlayAnimation(HealClip, false);
+	Clip32(HealClip, false);
 	AttackLen = RDClipLength(HealClip); AttackHit = AttackLen * HealRelease; AttackTime = 0.f; bHitDone = false;
 	bHealSwing = true; bRangedSwing = false; bBeamSwing = false;
 	HealTarget = Best;
