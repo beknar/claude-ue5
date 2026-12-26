@@ -70,6 +70,8 @@ bool ARDMonster::FindCover32(const FVector& Foe, FVector& Behind, FVector& Peek,
 	const float Hh = GetCapsuleComponent()->GetScaledCapsuleHalfHeight(), Rr = GetCapsuleComponent()->GetScaledCapsuleRadius() + 5.f;
 	FCollisionQueryParams Q(SCENE_QUERY_STAT(RDCoverGround32), false, this); Q.AddIgnoredActor(CurrentFoe.Get());
 	FCollisionObjectQueryParams O; O.AddObjectTypesToQuery(ECC_WorldStatic); O.AddObjectTypesToQuery(ECC_WorldDynamic);
+	// (a band struck in a ruin all look at once: none asks more than 500 questions, each beginning another way)
+	int32 Asked = 0;
 	auto Stand = [&](FVector& C) -> bool
 	{
 		// (the ground there, no more than a step a metre up or down; nothing in its body's way there)
@@ -77,8 +79,7 @@ bool ARDMonster::FindCover32(const FVector& Foe, FVector& Behind, FVector& Peek,
 		FHitResult H; if (!W->LineTraceSingleByObjectType(H, C + FVector(0, 0, 60.f), C - FVector(0, 0, 500.f), FCollisionObjectQueryParams(ECC_WorldStatic), Q) || H.bStartPenetrating) return false;
 		C.Z = H.ImpactPoint.Z + Hh; return FMath::Abs(C.Z - L.Z) < FVector::Dist2D(C, L) * 0.5f + 30.f && H.ImpactNormal.Z > 0.75f && !W->OverlapAnyTestByObjectType(C + FVector(0, 0, 15.f), FQuat::Identity, O, FCollisionShape::MakeSphere(Rr), Q);
 	};
-	// (a band struck in a ruin all look at once: none asks more than 500 questions, each beginning another way)
-	float Best = 1e9f; int32 Asked = 0; const int32 I0 = (int32)(GetUniqueID() % 24u);
+	float Best = 1e9f; const int32 I0 = (int32)(GetUniqueID() % 24u);
 	for (int32 I = 0; I < 24 && Asked < 500; ++I)
 	{
 		const float A = 2.f * PI * ((I + I0) % 24) / 24.f; ++Asked; const FVector To0 = L - FVector(0, 0, Hh * 0.3f); FHitResult Th;
