@@ -1,0 +1,88 @@
+{
+ "tag": "s32e",
+ "plan": [
+  "regions32"
+ ],
+ "level": "brokenspire",
+ "steps": [
+  {
+   "step": "regions32",
+   "ok": true,
+   "music": {
+    "dinosaur steppes@12": [
+     "SW_Music_Wild_dinosaursteppes_01"
+    ],
+    "dinosaur steppes@0.5": [
+     "SW_Music_WildNight_dinosaursteppes_02"
+    ],
+    "wasteland@12": [
+     "SW_Music_Wild_wasteland_02"
+    ],
+    "wasteland@0.5": [
+     "SW_Music_WildNight_wasteland_01"
+    ],
+    "savannahs@12": [
+     "SW_Music_Wild_01"
+    ],
+    "savannahs@0.5": [
+     "SW_Music_WildNight_02"
+    ]
+   },
+   "held": [
+    "Music.Wild",
+    "Music.WildNight.dinosaursteppes",
+    "Music.WildNight.wasteland"
+   ],
+   "contracts": [
+    "0|Brokenspire|Silkwidow|Spider|3|open|0|4497.5|2816.7",
+    "1|Brokenspire|Redclaw|Fantasy_Animal_raptor_mount|4|open|0|3027.7|632.0",
+    "16|Ashenreach|Old Quillmaw|Pangolin|11|open|0|36147.7|4521.5",
+    "17|Ashenreach|The Bog Troll of the Mere|Troll|11|open|0|36159.8|5021.4",
+    "32|Graymourne|The Gloamhound|Devourer|17|open|0|94850.8|3115.8",
+    "33|Graymourne|Old Quillmaw|Pangolin|17|open|0|98196.5|-3151.1",
+    "48|Vel Morrath|Old Quillmaw|Pangolin|7|open|0|32640.5|37382.7",
+    "49|Vel Morrath|The Bog Troll of the Mere|Troll|7|open|0|24431.0|37379.5",
+    "64|Kethrys Spire|The Carrion King|Bug|22|open|0|71029.0|-32743.4",
+    "65|Kethrys Spire|The Gloamhound|Devourer|22|open|0|73505.3|-31725.9",
+    "80|Heaven|The Carrion King|Bug|26|open|0|61176.7|-55317.1",
+    "81|Heaven|The Gloamhound|Devourer|28|open|0|53469.4|-54088.2"
+   ],
+   "encounters": [
+    "roam32_bonehunter",
+    "roam32_convoy",
+    "roam32_eggthief",
+    "roam32_fern",
+    "roam32_oldman",
+    "roam32_scavenger"
+   ],
+   "own_posted": {},
+   "own_elsewhere": [],
+   "lair_biomes": [
+    "coastal regions",
+    "grasslands",
+    "highland moorland",
+    "hills",
+    "meadows",
+    "mountains",
+    "rocky coastal",
+    "temperate aspen",
+    "volcanoes"
+   ],
+   "conds": {
+    "no_error": true,
+    "music_held_at_a_border": true,
+    "steppes_music": true,
+    "waste_music": true,
+    "others_as_before": true,
+    "encounters": true,
+    "beasts_in_their_land": true
+   },
+   "failed": []
+  }
+ ],
+ "windows_hidden": "claude_ue5 - Unreal Editor, Message Log",
+ "square_dyn_res_found": 1,
+ "error": null,
+ "saves_put_back": 1,
+ "windows_shown_again": 2
+}

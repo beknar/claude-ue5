@@ -1,0 +1,489 @@
+{
+ "tag": "j32e",
+ "plan": [
+  "junkcars32",
+  "survivors32"
+ ],
+ "level": "brokenspire",
+ "steps": [
+  {
+   "step": "junkcars32",
+   "ok": false,
+   "goto": "ok|wasteland|1006|-11298|11.35|1",
+   "slope_m": 1.7,
+   "tier": 1,
+   "kinds": [
+    "Junk_Buggy32",
+    "Junk_Pickup32",
+    "Junk_Sidecar32",
+    "Junk_WarRig32"
+   ],
+   "herd_kinds": [
+    "Waste_Brutes",
+    "Waste_Bloaters",
+    "Waste_Crawlers",
+    "Waste_Hounds",
+    "Waste_Horde",
+    "Junk_Raiders",
+    "Junk_Convoy",
+    "Raider_Band",
+    "Raider_Lookouts",
+    "Dino_Sauropods",
+    "Dino_Threehorns",
+    "Dino_Plated",
+    "Dino_Armoured",
+    "Dino_Duckbills",
+    "Dino_Runners",
+    "Dino_Tyrant",
+    "Dino_Allosaurs",
+    "Dino_Sailback",
+    "Dino_Crested",
+    "Dino_Raptors",
+    "Dino_Swarm"
+   ],
+   "laid": 50331648,
+   "way": {
+    "Junk_Pickup32#0": {
+     "way_m": 141.5,
+     "own_count_m": 141.6,
+     "wheels_m": 118.2,
+     "in_those_frames_m": 115.0,
+     "tightest_m": 5.7,
+     "turning_circle_m": 4.1,
+     "off_ground_cm": 1.7,
+     "pitch_off_deg": 0.1,
+     "crashes": 0.0,
+     "crew": 2,
+     "crew_heads_cm": [
+      159,
+      220
+     ]
+    },
+    "Junk_Sidecar32#1": {
+     "way_m": 143.2,
+     "own_count_m": 143.5,
+     "wheels_m": 117.5,
+     "in_those_frames_m": 115.8,
+     "tightest_m": 3.7,
+     "turning_circle_m": 1.7,
+     "off_ground_cm": 0.7,
+     "pitch_off_deg": 0.3,
+     "crashes": 0.0,
+     "crew": 2,
+     "crew_heads_cm": [
+      159,
+      128
+     ]
+    },
+    "Junk_Sidecar32#2": {
+     "way_m": 147.2,
+     "own_count_m": 147.6,
+     "wheels_m": 121.5,
+     "in_those_frames_m": 121.1,
+     "tightest_m": 2.0,
+     "turning_circle_m": 1.7,
+     "off_ground_cm": 1.0,
+     "pitch_off_deg": 0.3,
+     "crashes": 0.0,
+     "crew": 2,
+     "crew_heads_cm": [
+      163,
+      135
+     ]
+    },
+    "Junk_WarRig32#3": {
+     "way_m": 141.2,
+     "own_count_m": 141.2,
+     "wheels_m": 128.2,
+     "in_those_frames_m": 113.3,
+     "tightest_m": 9.8,
+     "turning_circle_m": 10.2,
+     "off_ground_cm": 4.7,
+     "pitch_off_deg": 0.1,
+     "crashes": 0.0,
+     "crew": 2,
+     "crew_heads_cm": [
+      235,
+      380
+     ]
+    },
+    "Junk_Buggy32#4": {
+     "way_m": 139.7,
+     "own_count_m": 139.7,
+     "wheels_m": 123.0,
+     "in_those_frames_m": 111.1,
+     "tightest_m": 4.7,
+     "turning_circle_m": 4.7,
+     "off_ground_cm": 1.4,
+     "pitch_off_deg": 0.2,
+     "crashes": 0.0,
+     "crew": 2,
+     "crew_heads_cm": [
+      135,
+      136
+     ]
+    }
+   },
+   "wall": {
+    "Junk_Pickup32": {
+     "past_s": null,
+     "least_cm": 1270,
+     "half_width_cm": 104,
+     "crashes": 0.0,
+     "branch": "way"
+    },
+    "Junk_WarRig32": {
+     "past_s": null,
+     "least_cm": 2314,
+     "half_width_cm": 142,
+     "crashes": 0.0,
+     "branch": "way"
+    }
+   },
+   "fight": {
+    "Junk_Buggy32": {
+     "her_loss": 38.7,
+     "her_most": 140.0,
+     "rams": 2.0,
+     "shots": 8.0,
+     "crashes": 1.0,
+     "least_m": 0.2,
+     "driven_m": 160.7,
+     "branches": [
+      "None",
+      "back",
+      "past",
+      "ram"
+     ]
+    },
+    "Junk_Pickup32": {
+     "her_loss": 36.8,
+     "her_most": 140.0,
+     "rams": 0.0,
+     "shots": 23.0,
+     "crashes": 0.0,
+     "least_m": 12.7,
+     "driven_m": 132.4,
+     "branches": [
+      "None",
+      "round"
+     ]
+    },
+    "Junk_WarRig32": {
+     "her_loss": 196.4,
+     "her_most": 140.0,
+     "rams": 4.0,
+     "shots": 14.0,
+     "crashes": 0.0,
+     "least_m": 0.2,
+     "driven_m": 137.2,
+     "branches": [
+      "None",
+      "past",
+      "ram"
+     ]
+    },
+    "Junk_Sidecar32": {
+     "her_loss": 29.9,
+     "her_most": 140.0,
+     "rams": 0.0,
+     "shots": 6.0,
+     "crashes": 0.0,
+     "least_m": 5.1,
+     "driven_m": 160.7,
+     "branches": [
+      "None",
+      "round"
+     ]
+    }
+   },
+   "sword": {
+    "from_cm": 210,
+    "taken": 22.9
+   },
+   "resists": {
+    "PIERCE": 0.2,
+    "LIGHTNING": -0.35,
+    "BLUNT": -0.25
+   },
+   "end": {
+    "boom_s": 2.0,
+    "wreck": "SM_Junk_Buggy_Wreck",
+    "pieces": 3,
+    "frame_hidden": true,
+    "wreck_low_cm": -6.0,
+    "picture": true,
+    "crew_out": 1,
+    "prompts": [
+     "harvest the parts (3)"
+    ],
+    "salvage": [
+     "component|Faint Essence|1",
+     "component|Oils|1",
+     "component|Scrap Metal|1",
+     "item|Canteen of Water|1",
+     "repair|Leather Strips|1"
+    ],
+    "crew_out_of_4_more": 4,
+    "crew_kinds": [
+     "Raider_Pistol32_2"
+    ]
+   },
+   "laid_6km": {
+    "1": {
+     "groups": 196,
+     "convoys": 32
+    },
+    "0": {
+     "groups": 164,
+     "convoys": 0
+    }
+   },
+   "conds": {
+    "no_error": true,
+    "four_kinds": true,
+    "drives": true,
+    "wheels_turn_as_it_goes": true,
+    "no_tighter_than_its_circle": true,
+    "on_the_ground": true,
+    "crew_in_it": true,
+    "round_the_wall": false,
+    "fights": true,
+    "rams": true,
+    "sword_reaches": true,
+    "weak_and_strong": true,
+    "blows_up": true,
+    "salvage": true,
+    "crew_climbs_out": true,
+    "some_cross": true
+   },
+   "failed": [
+    "round_the_wall"
+   ]
+  },
+  {
+   "step": "survivors32",
+   "ok": true,
+   "goto": "ok|wasteland|1006|-11298|11.35|1",
+   "slope_m": 0.6,
+   "tier": 1,
+   "at": [
+    946,
+    -11478
+   ],
+   "kinds": {
+    "Raider_Axe32_1": {
+     "height_cm": 162,
+     "mesh_cm": 186,
+     "low_bone_cm": 2.3,
+     "health": 55,
+     "picture": true,
+     "hits": 3,
+     "loss": 28.2,
+     "least_cm": 114,
+     "moved_cm": 486,
+     "branches": [
+      "chase",
+      "reach",
+      "swing",
+      "unseen"
+     ],
+     "dies": true,
+     "lies_cm": 107
+    },
+    "Raider_Club32_1": {
+     "height_cm": 162,
+     "mesh_cm": 192,
+     "low_bone_cm": 2.4,
+     "health": 68,
+     "picture": true,
+     "hits": 3,
+     "loss": 30.2,
+     "least_cm": 120,
+     "moved_cm": 480,
+     "branches": [
+      "chase",
+      "reach",
+      "swing",
+      "unseen"
+     ],
+     "dies": true,
+     "lies_cm": 107
+    },
+    "Raider_Machete32_1": {
+     "height_cm": 163,
+     "mesh_cm": 185,
+     "low_bone_cm": 2.6,
+     "health": 43,
+     "picture": true,
+     "hits": 3,
+     "loss": 26.2,
+     "least_cm": 77,
+     "moved_cm": 523,
+     "branches": [
+      "chase",
+      "reach",
+      "swing",
+      "unseen"
+     ],
+     "dies": true,
+     "lies_cm": 107
+    }
+   },
+   "bodies": 14,
+   "guns": {
+    "Raider_Rifle32": {
+     "arm": true,
+     "grip_off_cm": 0.9,
+     "feet_cm": 3.0,
+     "picture": true,
+     "shots": 10.0,
+     "pellets": 10.0,
+     "reloads": 1.0,
+     "magazine": 6,
+     "pellets_each": 1,
+     "from_barrel_cm": 0.0,
+     "barrel_deg": 4.4,
+     "loss": 48.9,
+     "farthest_step_cm": 6,
+     "branches": {
+      "None": 1,
+      "keep32": 477,
+      "shoot": 10,
+      "swing": 127
+     }
+    },
+    "Raider_Sniper32": {
+     "arm": true,
+     "grip_off_cm": 0.9,
+     "feet_cm": 3.0,
+     "picture": true,
+     "shots": 5.0,
+     "pellets": 5.0,
+     "reloads": 1.0,
+     "magazine": 4,
+     "pellets_each": 1,
+     "from_barrel_cm": 0.0,
+     "barrel_deg": 4.5,
+     "loss": 59.2,
+     "farthest_step_cm": 7,
+     "branches": {
+      "None": 5,
+      "keep32": 699,
+      "shoot": 5,
+      "swing": 82
+     }
+    },
+    "Raider_Shotgun32": {
+     "arm": true,
+     "grip_off_cm": 1.0,
+     "feet_cm": 3.7,
+     "picture": true,
+     "shots": 7.0,
+     "pellets": 42.0,
+     "reloads": 3.0,
+     "magazine": 2,
+     "pellets_each": 6,
+     "from_barrel_cm": 0.0,
+     "barrel_deg": 10.0,
+     "loss": 85.4,
+     "farthest_step_cm": 10,
+     "branches": {
+      "None": 1,
+      "keep32": 275,
+      "shoot": 7,
+      "swing": 70
+     }
+    },
+    "Raider_Pistol32": {
+     "arm": true,
+     "grip_off_cm": 1.0,
+     "feet_cm": 3.7,
+     "picture": true,
+     "shots": 12.0,
+     "pellets": 12.0,
+     "reloads": 1.0,
+     "magazine": 8,
+     "pellets_each": 1,
+     "from_barrel_cm": 0.0,
+     "barrel_deg": 9.4,
+     "loss": 51.6,
+     "farthest_step_cm": 11,
+     "branches": {
+      "None": 1,
+      "keep32": 327,
+      "shoot": 12,
+      "swing": 170
+     }
+    }
+   },
+   "cover": {
+    "to": 12.5,
+    "behind": 14.3,
+    "hidden": 12,
+    "seen": 0,
+    "again": 16.0,
+    "reloads": 1.0
+   },
+   "backs_away_cm": [
+    450,
+    1136
+   ],
+   "shots_on_a_side": 4,
+   "sides": {
+    "survivors_lost": 54.0,
+    "hounds_lost": 66.0
+   },
+   "bands_8km": {
+    "1": [
+     "Raider_Band",
+     "Raider_Lookouts"
+    ],
+    "0": []
+   },
+   "conds": {
+    "no_error": true,
+    "all_bodies": true,
+    "melee_hurts": true,
+    "arm_in_hand": true,
+    "feet_on_ground": true,
+    "all_shoot": true,
+    "from_the_barrel": true,
+    "barrel_at_her": true,
+    "pellets": true,
+    "reloads": true,
+    "no_blink": true,
+    "takes_cover": true,
+    "shoots_again": true,
+    "backs_away": true,
+    "sides_fight": true,
+    "shots_hurt_the_side": true,
+    "bands": true
+   },
+   "failed": []
+  }
+ ],
+ "windows_hidden": "claude_ue5 - Unreal Editor, Message Log",
+ "square_dyn_res_found": 1,
+ "shots": [
+  "wd_j32e_junk_way0.png",
+  "wd_j32e_junk_way1.png",
+  "wd_j32e_junk_way2.png",
+  "wd_j32e_junk_buggy.png",
+  "wd_j32e_junk_pickup.png",
+  "wd_j32e_junk_warrig.png",
+  "wd_j32e_junk_sidecar.png",
+  "wd_j32e_junk_wreck.png",
+  "wd_j32e_raider_raider_axe_1.png",
+  "wd_j32e_raider_raider_club_1.png",
+  "wd_j32e_raider_raider_machete_1.png",
+  "wd_j32e_raider_rifle.png",
+  "wd_j32e_raider_sniper.png",
+  "wd_j32e_raider_shotgun.png",
+  "wd_j32e_raider_pistol.png",
+  "wd_j32e_raider_cover.png"
+ ],
+ "error": null,
+ "saves_put_back": 1,
+ "windows_shown_again": 2
+}

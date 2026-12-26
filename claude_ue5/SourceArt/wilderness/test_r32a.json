@@ -1,0 +1,214 @@
+{
+ "tag": "r32a",
+ "plan": [
+  "gotobiome",
+  "travel",
+  "save14"
+ ],
+ "level": "brokenspire",
+ "steps": [
+  {
+   "step": "gotobiome",
+   "ok": true,
+   "biomes": {
+    "glacial": {
+     "from_m": [
+      13075,
+      -34737
+     ],
+     "answer": "ok|glacial|51960|-30650|39.10|1",
+     "call_s": 1.48,
+     "cover_waited": 0.07,
+     "at_m": [
+      51960,
+      -30650
+     ],
+     "off_answer_m": 0.5,
+     "moved_km": 39.1,
+     "km": 39.1,
+     "biome_here": "glacial",
+     "water": 0.0,
+     "rise_3m": 2.33,
+     "clear_of_towns": true,
+     "z_over_ground_m": 0.94,
+     "nearer": [],
+     "shot": true,
+     "again": "ok|glacial|51960|-30650|0.00|1",
+     "again_km": 0.0
+    },
+    "volcanoes": {
+     "from_m": [
+      51960,
+      -30650
+     ],
+     "answer": "ok|volcanoes|62208|-53508|25.05|1",
+     "call_s": 1.36,
+     "cover_waited": 10.02,
+     "at_m": [
+      62208,
+      -53508
+     ],
+     "off_answer_m": 0.4,
+     "moved_km": 25.05,
+     "km": 25.05,
+     "biome_here": "volcanoes",
+     "water": 0.0,
+     "rise_3m": 1.63,
+     "clear_of_towns": true,
+     "z_over_ground_m": 0.89,
+     "nearer": [],
+     "shot": true,
+     "again": "ok|volcanoes|62208|-53508|0.00|1",
+     "again_km": 0.0
+    },
+    "plains": {
+     "from_m": [
+      62208,
+      -53508
+     ],
+     "answer": "ok|plains|28917|-25431|43.55|1",
+     "call_s": 1.85,
+     "cover_waited": 9.46,
+     "at_m": [
+      28917,
+      -25431
+     ],
+     "off_answer_m": 0.2,
+     "moved_km": 43.55,
+     "km": 43.55,
+     "biome_here": "plains",
+     "water": 0.0,
+     "rise_3m": 0.52,
+     "clear_of_towns": true,
+     "z_over_ground_m": 0.85,
+     "nearer": [],
+     "shot": true,
+     "again": "ok|plains|28917|-25431|0.00|1",
+     "again_km": 0.0
+    },
+    "coastal regions": {
+     "from_m": [
+      28917,
+      -25431
+     ],
+     "answer": "ok|coastal regions|22358|-55473|30.75|1",
+     "call_s": 1.58,
+     "cover_waited": 3.22,
+     "at_m": [
+      22358,
+      -55473
+     ],
+     "off_answer_m": 0.5,
+     "moved_km": 30.75,
+     "km": 30.75,
+     "biome_here": "coastal regions",
+     "water": 0.0,
+     "rise_3m": 0.17,
+     "clear_of_towns": true,
+     "z_over_ground_m": 0.85,
+     "nearer": [],
+     "shot": true,
+     "again": "ok|coastal regions|22358|-55473|0.00|1",
+     "again_km": 0.0
+    }
+   },
+   "names": 32,
+   "empty": "no|rd.GoToBiome <name>: grasslands, meadows, farms, savannahs, hills, mountains, tundras, plains, pine forests, temperate autumn forests, marshes, wetlands, mountains and peaks, volcanoes, coastal regions, arctic regions, canyons, mesas, canyon networks, cold steppes, highland moorland, boreal pine ",
+   "unknown": "no|rd.GoToBiome: no biome named nosuchland. The biomes: grasslands, meadows, farms, savannahs, hills, mountains, tundras, plains, pine forests, temperate autumn forests, marshes, wetlands, mountains and peaks, volcanoes, coastal regions, arctic regions, canyons, mesas, canyon networks, cold steppes,",
+   "part_autumn": "ok|temperate autumn forests|13075|-34737|37.10|1",
+   "part_temperate": "no|rd.GoToBiome: temperate could be temperate autumn forests, temperate aspen",
+   "failed": []
+  },
+  {
+   "step": "travel",
+   "ok": true,
+   "hover": 164384.0,
+   "hover_name": "Marshford",
+   "after": {
+    "cx": -18557.0,
+    "cy": -6192.0,
+    "mpp": 20.0,
+    "level": 5.0,
+    "tiles": 97.0,
+    "asked": 0.0,
+    "tile_ms": 394.5,
+    "hover": 164384.0,
+    "hover_name": "Marshford",
+    "made": 97.0,
+    "refusal": "",
+    "last_travel": "Marshford"
+   },
+   "from_place_m": 28.3,
+   "town_travel": true,
+   "town_after": {
+    "idx": 0.0,
+    "name": "Brokenspire",
+    "loading": 0.0,
+    "section": 1.0,
+    "dist_m": 208.0,
+    "build_s": 2.0,
+    "loaded": 2.0,
+    "dropped": 2.0,
+    "in_walls": 1.0,
+    "ox": 0.0,
+    "oy": 0.0,
+    "home": 1.0
+   },
+   "combat": true,
+   "refused": true,
+   "refusal": "You cannot travel while enemies are near"
+  },
+  {
+   "step": "save14",
+   "ok": true,
+   "load": true,
+   "at_m": [
+    -10.3,
+    60.0
+   ],
+   "from_brokenspire_m": 60.9,
+   "town": {
+    "name": "Brokenspire",
+    "in_walls": 1.0,
+    "dist_m": 61.0
+   },
+   "found": [
+    1073741824
+   ],
+   "killed": 0,
+   "wild_counters": [],
+   "quests_back": 2,
+   "wild_quests_still_held": [],
+   "told": [
+    "135|The wilds have changed since this game was saved: you wake in Brokenspire, and the captain's 2 quest(s) wait to be taken again"
+   ],
+   "give_back": {
+    "captain_panel": true,
+    "accept_wolves": true,
+    "accept_patrol": true,
+    "taken": {
+     "captain_wolves": "taken",
+     "captain_patrol": "taken"
+    },
+    "given_back": 2,
+    "after": {
+     "captain_wolves": "offered",
+     "captain_patrol": "offered"
+    },
+    "offered_again": true
+   }
+  }
+ ],
+ "windows_hidden": "claude_ue5 - Unreal Editor, Message Log",
+ "square_dyn_res_found": 1,
+ "shots": [
+  "wd_r32a_gotobiome_glacial.png",
+  "wd_r32a_gotobiome_volcanoes.png",
+  "wd_r32a_gotobiome_plains.png",
+  "wd_r32a_gotobiome_coastal_regions.png",
+  "wd_r32a_save14_square.png"
+ ],
+ "error": null,
+ "saves_put_back": 1,
+ "windows_shown_again": 2
+}

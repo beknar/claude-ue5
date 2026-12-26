@@ -1,6 +1,7 @@
 {
  "_doc": "983 plants (the list of 2026-12-24, PR 3; plants31.py): entries, each changed entry's materials before it ('<biome>|<index>|<mesh>'), for plants_off; graphs, what each plant's material does to its foot; feet, each mesh's outline; trees, the dead trees' copies",
  "bob_bases": [
+  "M28B_MM_BK_Grass_fcfa",
   "MM_BK_Grass"
  ],
  "bob_meshes": {
@@ -29,16 +30,16 @@
   "SM_Deadbush_2": "MM_BK_Grass: bobs",
   "SM_Deadbush_3": "MM_BK_Grass: bobs",
   "SM_Deadbush_4": "MM_BK_Grass: bobs",
-  "SM_Deathbells_1": "MM_BK_Grass: bobs",
-  "SM_Deathbells_2": "MM_BK_Grass: bobs",
+  "SM_Deathbells_1": "M28B_MM_BK_Grass_fcfa: bobs",
+  "SM_Deathbells_2": "M28B_MM_BK_Grass_fcfa: bobs",
   "SM_FALLEN_Tree_1": "M_Foliage_01: bobs",
   "SM_FieldGrass_01a": "M28B_MM_DEKO_Foliage_Master_V1_9458: bobs",
   "SM_FlowerMeadow1": "M28B_MM_BK_Grass_3d85: shifts",
   "SM_FlowerMeadow3": "M28B_MM_BK_Grass_3d85: shifts",
   "SM_Gorse1": "MM_BK_Grass: shifts",
-  "SM_Grass1": "MM_BK_Grass: shifts",
-  "SM_Grass2": "MM_BK_Grass: shifts",
-  "SM_Grass3": "MM_BK_Grass: shifts",
+  "SM_Grass1": "M28B_MM_BK_Grass_fcfa: shifts",
+  "SM_Grass2": "M28B_MM_BK_Grass_fcfa: shifts",
+  "SM_Grass3": "M28B_MM_BK_Grass_fcfa: shifts",
   "SM_GrassMeadows2": "M28B_MM_BK_Grass_3d85: shifts",
   "SM_Grass_Dry_Tall_01b": "M28B_MM_DEKO_Foliage_Master_V1_df7d: bobs",
   "SM_HeatherBush_01": "M_Vegetation_01: bobs",
@@ -98,8 +99,12 @@
   ],
   "geothermal caldera|3|/Game/PureNature_Volcano/Models/Trees/Burntree/SM_Burntree5": [],
   "geothermal caldera|4|/Game/PureNature_Volcano/Models/Plants/SM_Deadbush_4": [],
-  "geothermal caldera|5|/Game/PureNature_Volcano/Models/Plants/SM_Grass3": [],
-  "geothermal caldera|6|/Game/PureNature_Volcano/Models/Plants/SM_Deathbells_2": [],
+  "geothermal caldera|5|/Game/PureNature_Volcano/Models/Plants/SM_Grass3": [
+   "/Game/RandomDungeon/Wild/Blend28/MI28B_MI_Grass_h100_7889.MI28B_MI_Grass_h100_7889"
+  ],
+  "geothermal caldera|6|/Game/PureNature_Volcano/Models/Plants/SM_Deathbells_2": [
+   "/Game/RandomDungeon/Wild/Blend28/MI28B_MI_Deathbells_h45_7047.MI28B_MI_Deathbells_h45_7047"
+  ],
   "volcanic tundra|0|/Game/VolcanoLand/Meshes/Rocks/SM_LavaRock05": [],
   "volcanic tundra|1|/Game/VolcanoLand/Meshes/Pebbles/SM_Pebble03": [
    "/Game/RandomDungeon/Wild/Blend28/MI28B_MI_Pebbles_h5_cad3.MI28B_MI_Pebbles_h5_cad3"
@@ -112,10 +117,16 @@
   "volcanic tundra|5|/Game/Meshes/SM_Bearberry_02": [],
   "volcanic tundra|6|/Game/PureNature_Volcano/Models/Trees/Burntree/SM_Burntree2": [],
   "volcanic tundra|7|/Game/PureNature_Volcano/Models/Plants/SM_Deadbush_2": [],
-  "volcanic tundra|8|/Game/PureNature_Volcano/Models/Plants/SM_Grass1": [],
+  "volcanic tundra|8|/Game/PureNature_Volcano/Models/Plants/SM_Grass1": [
+   "/Game/RandomDungeon/Wild/Blend28/MI28B_MI_Grass_h25_7889.MI28B_MI_Grass_h25_7889"
+  ],
   "volcanoes|0|/Game/VolcanoLand/Meshes/Rocks/SM_LavaRock01": [],
-  "volcanoes|10|/Game/PureNature_Volcano/Models/Plants/SM_Grass2": [],
-  "volcanoes|11|/Game/PureNature_Volcano/Models/Plants/SM_Deathbells_1": [],
+  "volcanoes|10|/Game/PureNature_Volcano/Models/Plants/SM_Grass2": [
+   "/Game/RandomDungeon/Wild/Blend28/MI28B_MI_Grass_h30_7889.MI28B_MI_Grass_h30_7889"
+  ],
+  "volcanoes|11|/Game/PureNature_Volcano/Models/Plants/SM_Deathbells_1": [
+   "/Game/RandomDungeon/Wild/Blend28/MI28B_MI_Deathbells_h40_7047.MI28B_MI_Deathbells_h40_7047"
+  ],
   "volcanoes|12|/Game/PureNature_Volcano/Models/Plants/SM_Branches": [],
   "volcanoes|1|/Game/VolcanoLand/Meshes/Rocks/SM_LavaRock03": [],
   "volcanoes|2|/Game/VolcanoLand/Meshes/RockFormations/SM_RockFormation01": [],
@@ -1863,8 +1874,8 @@
    ],
    "verdict": "bobs"
   },
-  "SM_Deathbells_1|/Game/PureNature_Volcano/Materials/Plants/MI_Deathbells": {
-   "base": "MM_BK_Grass",
+  "SM_Deathbells_1|/Game/RandomDungeon/Wild/Blend28/MI28B_MI_Deathbells_h40_7047": {
+   "base": "M28B_MM_BK_Grass_fcfa",
    "foot_color": "0|1|1|1|1",
    "kind": "flower",
    "notes": [],
@@ -1875,8 +1886,8 @@
    ],
    "verdict": "bobs"
   },
-  "SM_Deathbells_2|/Game/PureNature_Volcano/Materials/Plants/MI_Deathbells": {
-   "base": "MM_BK_Grass",
+  "SM_Deathbells_2|/Game/RandomDungeon/Wild/Blend28/MI28B_MI_Deathbells_h45_7047": {
+   "base": "M28B_MM_BK_Grass_fcfa",
    "foot_color": "0|1|1|1|1",
    "kind": "flower",
    "notes": [],
@@ -1887,8 +1898,8 @@
    ],
    "verdict": "bobs"
   },
-  "SM_Grass1|/Game/PureNature_Volcano/Materials/Plants/MI_Grass": {
-   "base": "MM_BK_Grass",
+  "SM_Grass1|/Game/RandomDungeon/Wild/Blend28/MI28B_MI_Grass_h25_7889": {
+   "base": "M28B_MM_BK_Grass_fcfa",
    "foot_color": "1|0.000|0.000|0.000|1.000",
    "kind": "grass",
    "notes": [],
@@ -1899,8 +1910,8 @@
    ],
    "verdict": "shifts"
   },
-  "SM_Grass2|/Game/PureNature_Volcano/Materials/Plants/MI_Grass": {
-   "base": "MM_BK_Grass",
+  "SM_Grass2|/Game/RandomDungeon/Wild/Blend28/MI28B_MI_Grass_h30_7889": {
+   "base": "M28B_MM_BK_Grass_fcfa",
    "foot_color": "1|0.000|0.000|0.000|1.000",
    "kind": "grass",
    "notes": [],
@@ -1911,8 +1922,8 @@
    ],
    "verdict": "shifts"
   },
-  "SM_Grass3|/Game/PureNature_Volcano/Materials/Plants/MI_Grass": {
-   "base": "MM_BK_Grass",
+  "SM_Grass3|/Game/RandomDungeon/Wild/Blend28/MI28B_MI_Grass_h100_7889": {
+   "base": "M28B_MM_BK_Grass_fcfa",
    "foot_color": "1|0.000|0.000|0.000|1.000",
    "kind": "grass",
    "notes": [],

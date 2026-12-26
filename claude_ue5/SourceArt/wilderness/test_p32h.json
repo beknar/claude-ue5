@@ -1,0 +1,200 @@
+{
+ "tag": "p32h",
+ "plan": [
+  "plants32"
+ ],
+ "level": "brokenspire",
+ "steps": [
+  {
+   "step": "plants32",
+   "ok": true,
+   "places": {
+    "wet": {
+     "within_400_m": {
+      "AraucariaOld": 13,
+      "Ginkgo": 10,
+      "Cheirolepis": 13,
+      "TreeFernTall": 21,
+      "TreeFern": 56,
+      "CycadTree": 96,
+      "Williamsonia": 83,
+      "SeedFern": 307,
+      "CycadRosette": 223,
+      "HorsetailSmall": 206,
+      "FernLarge": 2581,
+      "AraucariaLog": 21,
+      "PetrifiedStump": 24,
+      "FernMid": 17048,
+      "FernLow": 30647,
+      "ClubMoss": 4893,
+      "AraucariaYoung": 12,
+      "HorsetailGiant": 8
+     },
+     "others_within_60_m": {
+      "SM_Small_Rock_B": 2,
+      "SM_EuropeanBeech_L_01": 1,
+      "SM_Bush02": 2,
+      "SM_bush": 3,
+      "SM_Bush_02": 2,
+      "SM_Grass_2": 142,
+      "SM_Pine_Medium_1_": 2
+     },
+     "low_per_ha_60m": 1958.5,
+     "trees": [
+      27,
+      13
+     ],
+     "ground_near_water": 0.325,
+     "density_near_over_far": 1.93,
+     "horsetails": {
+      "HorsetailGiant": [
+       8,
+       8,
+       10.0
+      ],
+      "HorsetailSmall": [
+       46,
+       38,
+       16.0
+      ]
+     },
+     "feet_cm": [
+      60,
+      -49.5,
+      -10.0
+     ],
+     "scales": [
+      0.35,
+      1.43
+     ],
+     "shot": true
+    },
+    "dry": {
+     "within_400_m": {
+      "AraucariaYoung": 12,
+      "Ginkgo": 13,
+      "Cheirolepis": 14,
+      "TreeFernTall": 19,
+      "TreeFern": 43,
+      "CycadTree": 95,
+      "Williamsonia": 100,
+      "SeedFern": 312,
+      "CycadRosette": 235,
+      "HorsetailSmall": 194,
+      "FernLarge": 2627,
+      "AraucariaLog": 19,
+      "PetrifiedStump": 24,
+      "AraucariaOld": 20,
+      "FernMid": 18257,
+      "FernLow": 30399,
+      "ClubMoss": 4838
+     },
+     "others_within_60_m": {
+      "SM_Small_Rock_B": 5,
+      "SM_EuropeanBeech_L_01": 6,
+      "SM_Pine_Medium_1_": 2,
+      "SM_Bush01": 2,
+      "SM_Grass_2": 206,
+      "SM_GorseBushLarge_01": 2,
+      "SM_Large_Rock_C": 1,
+      "SM_Bush02": 1,
+      "SM_bush": 2,
+      "SM_Bush_02": 1
+     },
+     "low_per_ha_60m": 2416.5,
+     "feet_cm": [
+      60,
+      -37.3,
+      -10.4
+     ],
+     "scales": [
+      0.36,
+      1.37
+     ],
+     "shot": true
+    }
+   },
+   "row": [
+    "SM_P32_AraucariaOld",
+    "SM_P32_AraucariaYoung",
+    "SM_P32_Ginkgo",
+    "SM_P32_Cheirolepis",
+    "SM_P32_TreeFernTall",
+    "SM_P32_TreeFern",
+    "SM_P32_CycadTree",
+    "SM_P32_HorsetailGiant",
+    "SM_P32_Williamsonia",
+    "SM_P32_SeedFern",
+    "SM_P32_CycadRosette",
+    "SM_P32_HorsetailSmall",
+    "SM_P32_FernLarge",
+    "SM_P32_FernMid",
+    "SM_P32_FernLow",
+    "SM_P32_ClubMoss",
+    "SM_P32_AraucariaLog",
+    "SM_P32_PetrifiedStump",
+    "SM_Small_Rock_B"
+   ],
+   "not_swaying": [],
+   "materials": 21,
+   "wet": [
+    -8939.083871086244,
+    12020.622272152388
+   ],
+   "dry": [
+    -9479.02653561155,
+    11684.622203665693
+   ],
+   "trunk": {
+    "kind": "AraucariaYoung",
+    "nearest_cm": 83.9,
+    "walked_through": false
+   },
+   "seen": {
+    "AraucariaOld": 33,
+    "Ginkgo": 23,
+    "Cheirolepis": 27,
+    "TreeFernTall": 40,
+    "TreeFern": 99,
+    "CycadTree": 191,
+    "Williamsonia": 183,
+    "SeedFern": 619,
+    "CycadRosette": 458,
+    "HorsetailSmall": 400,
+    "FernLarge": 5208,
+    "AraucariaLog": 40,
+    "PetrifiedStump": 48,
+    "FernMid": 35305,
+    "FernLow": 61046,
+    "ClubMoss": 9731,
+    "AraucariaYoung": 24,
+    "HorsetailGiant": 8
+   },
+   "bad_feet": [],
+   "conds": {
+    "all_18_on_the_row": true,
+    "no_grass": true,
+    "swaying": true,
+    "trees_by_the_water": true,
+    "horsetails_by_the_water": true,
+    "every_kind_seen": true,
+    "feet_on_the_ground": true,
+    "scales": true,
+    "covered": true,
+    "a_trunk_stops_her": true,
+    "pictures": true,
+    "no_error": true
+   },
+   "failed": []
+  }
+ ],
+ "windows_hidden": "claude_ue5 - Unreal Editor, Message Log",
+ "square_dyn_res_found": 1,
+ "shots": [
+  "wd_p32h_plants32_wet.png",
+  "wd_p32h_plants32_dry.png"
+ ],
+ "error": null,
+ "saves_put_back": 1,
+ "windows_shown_again": 2
+}

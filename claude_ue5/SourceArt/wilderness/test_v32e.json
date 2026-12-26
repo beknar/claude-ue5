@@ -1,0 +1,725 @@
+{
+ "tag": "v32e",
+ "plan": [
+  "village32",
+  "walkers32"
+ ],
+ "level": "brokenspire",
+ "steps": [
+  {
+   "step": "village32",
+   "ok": false,
+   "forge": {
+    "go": [
+     "ok",
+     "forge",
+     "Redmere",
+     "2506",
+     "1897",
+     "3.14"
+    ],
+    "laid": true,
+    "village": {
+     "id": 344672,
+     "kind": "Forge",
+     "name": "Redmere",
+     "x": 2506.2,
+     "y": 1896.6,
+     "pieces": 48,
+     "refused": 5,
+     "houses": 9,
+     "residents": 3,
+     "lanes": 7
+    },
+    "landmarks": [
+     "ForgeGiant",
+     "ForgeSmall",
+     "Chimney",
+     "WaterTower"
+    ],
+    "middle": true,
+    "lamps": 9,
+    "paths": 15,
+    "off_ground_cm": [
+     0,
+     1
+    ],
+    "nearest_two_m": 12.6,
+    "movers": [
+     5,
+     5
+    ],
+    "walked_cm": {
+     "ForgeGiant": [
+      1300,
+      96,
+      97
+     ],
+     "ForgeSmall": [
+      1300,
+      94,
+      97
+     ],
+     "Chimney": [
+      1255,
+      303,
+      85
+     ],
+     "WaterTower": [
+      1300,
+      239,
+      83
+     ]
+    },
+    "rooms": 9,
+    "inside": [
+     [
+      true,
+      -11,
+      [
+       "open the door",
+       [
+        true,
+        true,
+        true,
+        "",
+        "SM_V32_Forge_House4",
+        313
+       ]
+      ]
+     ],
+     [
+      true,
+      -11,
+      [
+       "open the door",
+       [
+        true,
+        true,
+        true,
+        "",
+        "SM_V32_Forge_House1",
+        295
+       ]
+      ]
+     ],
+     [
+      true,
+      -12,
+      [
+       "open the door",
+       [
+        true,
+        true,
+        true,
+        "",
+        "SM_V32_Forge_House3",
+        330
+       ]
+      ]
+     ]
+    ],
+    "palisade": {
+     "id": 344672,
+     "name": "Redmere",
+     "x": 2506.2,
+     "y": 1896.6,
+     "r": 106.4,
+     "terr_r": 103.4,
+     "pieces": 166,
+     "gates": 2,
+     "mesh": "SM_V32_Forge_Wall",
+     "len": 400.0,
+     "h": 400.0,
+     "militia": 4,
+     "open": 0
+    },
+    "gates": [
+     "Forge",
+     "Forge"
+    ],
+    "residents": [
+     [
+      "the forgemaster of Redmere",
+      0
+     ],
+     [
+      "a forge hand of Redmere",
+      0
+     ],
+     [
+      "a gearwright of Redmere",
+      0
+     ]
+    ],
+    "lit_day": 4,
+    "lit_night": 39,
+    "conds": {
+     "houses": true,
+     "landmarks": true,
+     "middle": true,
+     "lamps": true,
+     "on_ground": true,
+     "apart": true,
+     "moves": true,
+     "reached": true,
+     "rooms": true,
+     "inside": true,
+     "palisade": true,
+     "residents": true,
+     "lit_by_night": true
+    }
+   },
+   "holy": {
+    "go": [
+     "ok",
+     "holy",
+     "Windholt",
+     "3016",
+     "335",
+     "3.04"
+    ],
+    "laid": true,
+    "village": {
+     "id": 344656,
+     "kind": "Holy",
+     "name": "Windholt",
+     "x": 3016.4,
+     "y": 335.3,
+     "pieces": 59,
+     "refused": 0,
+     "houses": 12,
+     "residents": 3,
+     "lanes": 4
+    },
+    "landmarks": [
+     "Temple",
+     "BellTower",
+     "Rotunda",
+     "Arch"
+    ],
+    "middle": true,
+    "lamps": 10,
+    "paths": 20,
+    "off_ground_cm": [
+     0,
+     1
+    ],
+    "nearest_two_m": 8.0,
+    "movers": [
+     1,
+     1
+    ],
+    "walked_cm": {
+     "Temple": [
+      1300,
+      701,
+      115
+     ],
+     "BellTower": [
+      1300,
+      279,
+      104
+     ],
+     "Rotunda": [
+      1300,
+      101,
+      117
+     ],
+     "Arch": [
+      1300,
+      99,
+      91
+     ]
+    },
+    "rooms": 12,
+    "inside": [
+     [
+      true,
+      -11,
+      [
+       "open the door",
+       [
+        true,
+        true,
+        true,
+        "",
+        "SM_V32_Holy_House4",
+        326
+       ]
+      ]
+     ],
+     [
+      false,
+      -36,
+      [
+       "open the door",
+       [
+        true,
+        true,
+        false,
+        "",
+        "SM_V32_Holy_House1",
+        2490
+       ],
+       "close the door",
+       [
+        true,
+        true,
+        false,
+        "",
+        "SM_V32_Holy_House1",
+        2490
+       ],
+       "close the door",
+       [
+        true,
+        true,
+        false,
+        "",
+        "SM_V32_Holy_House1",
+        2490
+       ]
+      ]
+     ],
+     [
+      false,
+      -9,
+      [
+       "open the door",
+       [
+        true,
+        true,
+        false,
+        "",
+        "SM_V32_Holy_House3",
+        2244
+       ],
+       "close the door",
+       [
+        true,
+        true,
+        false,
+        "",
+        "SM_V32_Holy_House3",
+        2244
+       ],
+       "close the door",
+       [
+        true,
+        true,
+        false,
+        "",
+        "SM_V32_Holy_House3",
+        2244
+       ]
+      ]
+     ]
+    ],
+    "palisade": {
+     "id": 344656,
+     "name": "Windholt",
+     "x": 3016.4,
+     "y": 335.3,
+     "r": 106.4,
+     "terr_r": 103.4,
+     "pieces": 166,
+     "gates": 3,
+     "mesh": "SM_V32_Holy_Wall",
+     "len": 400.0,
+     "h": 400.0,
+     "militia": 6,
+     "open": 0
+    },
+    "gates": [
+     "Holy",
+     "Holy",
+     "Holy"
+    ],
+    "residents": [
+     [
+      "the priest of Windholt",
+      0
+     ],
+     [
+      "one of the order of Windholt",
+      0
+     ],
+     [
+      "one of the order of Windholt",
+      0
+     ]
+    ],
+    "priest": {
+     "before": [
+      42,
+      140,
+      5005,
+      25
+     ],
+     "says": "be healed by the priest (an offering of 13 gold)",
+     "after": [
+      140,
+      4992
+     ],
+     "poor": [
+      42,
+      0
+     ]
+    },
+    "lit_day": 10,
+    "lit_night": 61,
+    "conds": {
+     "houses": true,
+     "landmarks": true,
+     "middle": true,
+     "lamps": true,
+     "on_ground": true,
+     "apart": true,
+     "moves": true,
+     "reached": true,
+     "rooms": true,
+     "inside": false,
+     "palisade": true,
+     "residents": true,
+     "lit_by_night": true,
+     "heals": true,
+     "no_gold_no_heal": true
+    }
+   },
+   "arcane": {
+    "go": [
+     "ok",
+     "arcane",
+     "Ironholt",
+     "-2611",
+     "-1903",
+     "3.23"
+    ],
+    "laid": true,
+    "village": {
+     "id": 295488,
+     "kind": "Arcane",
+     "name": "Ironholt",
+     "x": -2611.4,
+     "y": -1902.7,
+     "pieces": 56,
+     "refused": 5,
+     "houses": 13,
+     "residents": 3,
+     "lanes": 7
+    },
+    "landmarks": [
+     "Hall",
+     "SpireMinor",
+     "SpireGreat",
+     "DomeTower"
+    ],
+    "middle": true,
+    "lamps": 11,
+    "paths": 15,
+    "off_ground_cm": [
+     0,
+     1
+    ],
+    "nearest_two_m": 13.6,
+    "movers": [
+     10,
+     10
+    ],
+    "walked_cm": {
+     "Hall": [
+      1300,
+      499,
+      115
+     ],
+     "SpireMinor": [
+      1300,
+      281,
+      162
+     ],
+     "SpireGreat": [
+      1300,
+      341,
+      109
+     ],
+     "DomeTower": [
+      1300,
+      365,
+      85
+     ]
+    },
+    "rooms": 13,
+    "inside": [
+     [
+      true,
+      -11,
+      [
+       "open the door",
+       [
+        true,
+        true,
+        true,
+        "",
+        "SM_V32_Arcane_House1",
+        271
+       ]
+      ]
+     ],
+     [
+      false,
+      245,
+      [
+       "",
+       [
+        false,
+        false,
+        false,
+        "RDWildChunk_230/SM_V32_Arcane_House1 at 41 cm",
+        "SM_V32_Arcane_House3",
+        2866
+       ],
+       "",
+       [
+        false,
+        false,
+        false,
+        "RDWildChunk_230/SM_V32_Arcane_House1 at 0 cm",
+        "SM_V32_Arcane_House3",
+        2866
+       ],
+       "",
+       [
+        false,
+        false,
+        false,
+        "RDWildChunk_230/SM_V32_Arcane_House1 at 40 cm",
+        "SM_V32_Arcane_House3",
+        2866
+       ]
+      ]
+     ],
+     [
+      false,
+      216,
+      [
+       "",
+       [
+        false,
+        false,
+        false,
+        "RDWildChunk_230/SM_V32_Arcane_House2 at 0 cm",
+        "SM_V32_Arcane_House5",
+        3005
+       ],
+       "",
+       [
+        false,
+        false,
+        false,
+        "RDWildChunk_230/SM_V32_Arcane_House2 at 0 cm",
+        "SM_V32_Arcane_House5",
+        3005
+       ],
+       "",
+       [
+        false,
+        false,
+        false,
+        "RDWildChunk_230/SM_V32_Arcane_House2 at 0 cm",
+        "SM_V32_Arcane_House5",
+        3005
+       ]
+      ]
+     ]
+    ],
+    "palisade": {
+     "id": 295488,
+     "name": "Ironholt",
+     "x": -2611.4,
+     "y": -1902.7,
+     "r": 106.4,
+     "terr_r": 103.4,
+     "pieces": 166,
+     "gates": 3,
+     "mesh": "SM_V32_Arcane_Wall",
+     "len": 400.0,
+     "h": 400.0,
+     "militia": 6,
+     "open": 0
+    },
+    "gates": [
+     "Arcane",
+     "Arcane",
+     "Arcane"
+    ],
+    "residents": [
+     [
+      "the arcanist of Ironholt",
+      0
+     ],
+     [
+      "a scribe of Ironholt",
+      0
+     ],
+     [
+      "a scribe of Ironholt",
+      0
+     ]
+    ],
+    "lit_day": 13,
+    "lit_night": 86,
+    "conds": {
+     "houses": true,
+     "landmarks": true,
+     "middle": true,
+     "lamps": true,
+     "on_ground": true,
+     "apart": true,
+     "moves": true,
+     "reached": true,
+     "rooms": true,
+     "inside": false,
+     "palisade": true,
+     "residents": true,
+     "lit_by_night": true
+    }
+   },
+   "off": {
+    "laid": false,
+    "go": [
+     "ok",
+     "arcane",
+     "Ironholt"
+    ]
+   },
+   "failed": {
+    "holy": [
+     "inside"
+    ],
+    "arcane": [
+     "inside"
+    ]
+   }
+  },
+  {
+   "step": "walkers32",
+   "ok": true,
+   "forge": {
+    "kinds": [
+     "Porter",
+     "Walker"
+    ],
+    "n": 3,
+    "walked_m": [
+     8.6,
+     27.0,
+     32.3,
+     35.6,
+     46.9
+    ],
+    "feet_cm": [
+     -9.6,
+     -6.5,
+     -0.2,
+     1.6
+    ],
+    "seen": 5,
+    "solid": 5,
+    "nearest_her_cm": 861,
+    "nearest_house_cm": 1051,
+    "in_its_way": {
+     "gap_cm": 104,
+     "why": "her",
+     "solid": true,
+     "kind": "Walker"
+    },
+    "off": 0,
+    "conds": {
+     "there": true,
+     "walk": true,
+     "feet": true,
+     "not_through_her": true,
+     "not_in_a_house": true,
+     "off": true
+    }
+   },
+   "arcane": {
+    "kinds": [
+     "Dragon",
+     "Raven",
+     "Stag"
+    ],
+    "n": 4,
+    "walked_m": [
+     31.5,
+     38.3,
+     68.3,
+     135.7,
+     135.7
+    ],
+    "feet_cm": [
+     -10.0,
+     -8.0,
+     -3.0,
+     0.0
+    ],
+    "seen": 5,
+    "solid": 0,
+    "nearest_her_cm": 561,
+    "nearest_house_cm": 866,
+    "in_its_way": {
+     "gap_cm": 120,
+     "why": "-",
+     "solid": false,
+     "kind": "Raven"
+    },
+    "off": 0,
+    "conds": {
+     "there": true,
+     "walk": true,
+     "feet": true,
+     "not_through_her": true,
+     "not_in_a_house": true,
+     "off": true
+    }
+   },
+   "holy": {
+    "kinds": [],
+    "n": 0
+   },
+   "failed": {}
+  }
+ ],
+ "windows_hidden": "claude_ue5 - Unreal Editor, Message Log",
+ "square_dyn_res_found": 1,
+ "shots": [
+  "wd_v32e_v32_forge_over.png",
+  "wd_v32e_v32_forge_square.png",
+  "wd_v32e_v32_forge_forgegiant.png",
+  "wd_v32e_v32_forge_chimney.png",
+  "wd_v32e_v32_forge_inside.png",
+  "wd_v32e_v32_forge_night.png",
+  "wd_v32e_v32_forge_night_over.png",
+  "wd_v32e_v32_holy_over.png",
+  "wd_v32e_v32_holy_square.png",
+  "wd_v32e_v32_holy_temple.png",
+  "wd_v32e_v32_holy_rotunda.png",
+  "wd_v32e_v32_holy_inside.png",
+  "wd_v32e_v32_priest.png",
+  "wd_v32e_v32_holy_night.png",
+  "wd_v32e_v32_holy_night_over.png",
+  "wd_v32e_v32_arcane_over.png",
+  "wd_v32e_v32_arcane_square.png",
+  "wd_v32e_v32_arcane_hall.png",
+  "wd_v32e_v32_arcane_spiregreat.png",
+  "wd_v32e_v32_arcane_inside.png",
+  "wd_v32e_v32_arcane_night.png",
+  "wd_v32e_v32_arcane_night_over.png",
+  "wd_v32e_w32_forge.png",
+  "wd_v32e_w32_arcane.png"
+ ],
+ "error": null,
+ "saves_put_back": 1,
+ "windows_shown_again": 2
+}

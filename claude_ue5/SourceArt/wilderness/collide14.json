@@ -220,7 +220,7 @@
    "trace": "CTF_USE_DEFAULT",
    "name": "altar1"
   },
-  "/Game/Scene_OldMine/Assets/Custom/Ind_Min_Cave/SM_Ind_Min_Cave.SM_Ind_Min_Cave": {
+  "/Game/RandomDungeon/List31/Shell/SM_Ind_Min_Cave_S31.SM_Ind_Min_Cave_S31": {
    "rays": 4,
    "misses": 0,
    "inside_m": 0.0,
@@ -250,7 +250,7 @@
    "trace": "CTF_USE_COMPLEX_AS_SIMPLE",
    "name": "rock3"
   },
-  "/Game/Medieval_Lake_Village/Meshs/SM_StorageSet.SM_StorageSet": {
+  "/Game/RandomDungeon/List31/Shell/SM_StorageSet_S31.SM_StorageSet_S31": {
    "rays": 48,
    "misses": 0,
    "inside_m": 0.0,
@@ -350,7 +350,7 @@
    "trace": "CTF_USE_COMPLEX_AS_SIMPLE",
    "name": "r12_colbroken#1"
   },
-  "/Game/AncientRuins/VOL1/Meshes/SM_Temple_Front_NN_01a.SM_Temple_Front_NN_01a": {
+  "/Game/RandomDungeon/List31/Shell/SM_Temple_Front_NN_01a_S31.SM_Temple_Front_NN_01a_S31": {
    "rays": 6,
    "misses": 0,
    "inside_m": 0.0,
@@ -380,7 +380,7 @@
    "trace": "CTF_USE_COMPLEX_AS_SIMPLE",
    "name": "r12_templearch#3"
   },
-  "/Game/AncientRuins/VOL1/Meshes/SM_Temple_Trim_NN_01a.SM_Temple_Trim_NN_01a": {
+  "/Game/RandomDungeon/List31/Shell/SM_Temple_Trim_NN_01a_S31.SM_Temple_Trim_NN_01a_S31": {
    "rays": 35,
    "misses": 0,
    "inside_m": 0.0,
@@ -980,7 +980,7 @@
    "trace": "CTF_USE_COMPLEX_AS_SIMPLE",
    "name": "s12_cage#1"
   },
-  "/Game/MysticDungeon/Meshes/Rock/SM_Rock_Wall_Bend_A.SM_Rock_Wall_Bend_A": {
+  "/Game/RandomDungeon/List31/Shell/SM_Rock_Wall_Bend_A_S31.SM_Rock_Wall_Bend_A_S31": {
    "rays": 39,
    "misses": 0,
    "inside_m": 0.0,
@@ -1050,11 +1050,11 @@
    "trace": "CTF_USE_COMPLEX_AS_SIMPLE",
    "name": "s12_spirerock#2"
   },
-  "/Game/Hyper/ResourcePack/Environments/Cliffs/Cliff01/SM_Cliff01.SM_Cliff01": {
+  "/Game/RandomDungeon/List31/Shell/SM_Cliff01_S31.SM_Cliff01_S31": {
    "rays": 27,
    "misses": 0,
    "inside_m": 0.0,
-   "h_m": 15.7,
+   "h_m": 15.6,
    "convex": 1,
    "simple": 0,
    "trace": "CTF_USE_COMPLEX_AS_SIMPLE",
@@ -1350,7 +1350,7 @@
    "trace": "CTF_USE_COMPLEX_AS_SIMPLE",
    "name": "s12_planks#2"
   },
-  "/Game/Meshes/SM_COMP_Bridge_Stone_01.SM_COMP_Bridge_Stone_01": {
+  "/Game/RandomDungeon/List31/Shell/SM_COMP_Bridge_Stone_01_S31.SM_COMP_Bridge_Stone_01_S31": {
    "rays": 14,
    "misses": 0,
    "inside_m": 0.0,
@@ -1430,8 +1430,8 @@
    "trace": "CTF_USE_COMPLEX_AS_SIMPLE",
    "name": "s12_stonehouse#1"
   },
-  "/Game/BefourStudios/RiversideEuropeanVillage/Meshes/GroundKit/RiverWall/SM_RiverWallSolo.SM_RiverWallSolo": {
-   "rays": 45,
+  "/Game/RandomDungeon/List31/Shell/SM_RiverWallSolo_S31.SM_RiverWallSolo_S31": {
+   "rays": 44,
    "misses": 0,
    "inside_m": 0.0,
    "h_m": 3.2,
@@ -1480,11 +1480,11 @@
    "trace": "CTF_USE_DEFAULT",
    "name": "s12_portalbase#1"
   },
-  "/Game/MysticDungeon/Meshes/Details/SM_RockRift_A.SM_RockRift_A": {
+  "/Game/RandomDungeon/List31/Shell/SM_RockRift_A_S31.SM_RockRift_A_S31": {
    "rays": 0,
    "misses": 0,
    "inside_m": 0.0,
-   "h_m": 8.9,
+   "h_m": 8.7,
    "convex": 16,
    "simple": 0,
    "trace": "CTF_USE_COMPLEX_AS_SIMPLE",
@@ -1570,7 +1570,7 @@
    "trace": "CTF_USE_COMPLEX_AS_SIMPLE",
    "name": "n13_duckblind#1"
   },
-  "/Game/RandomDungeon/Wild13/Kit/SM_N13_EelTrap.SM_N13_EelTrap": {
+  "/Game/RandomDungeon/List31/Shell/SM_N13_EelTrap_S31.SM_N13_EelTrap_S31": {
    "rays": 30,
    "misses": 0,
    "inside_m": 0.0,
@@ -1591,7 +1591,7 @@
    "name": "n13_lighthouse#1"
   },
   "/Game/RandomDungeon/Wild13/Kit/SM_N13_StiltHut.SM_N13_StiltHut": {
-   "rays": 1,
+   "rays": 32,
    "misses": 0,
    "inside_m": 0.0,
    "h_m": 5.0,
@@ -1611,7 +1611,7 @@
    "name": "n13_antlerpile#1"
   },
   "/Game/RandomDungeon/Wild13/Kit/SM_N13_Sledge.SM_N13_Sledge": {
-   "rays": 6,
+   "rays": 22,
    "misses": 0,
    "inside_m": 0.0,
    "h_m": 0.8,
@@ -1631,7 +1631,7 @@
    "name": "n13_igloo#1"
   },
   "/Game/RandomDungeon/Wild13/Kit/SM_N13_ExpeditionHut.SM_N13_ExpeditionHut": {
-   "rays": 18,
+   "rays": 48,
    "misses": 0,
    "inside_m": 0.0,
    "h_m": 3.4,
@@ -1641,7 +1641,7 @@
    "name": "n13_expeditionhut#1"
   },
   "/Game/RandomDungeon/Wild13/Kit/SM_N13_MammothTusks.SM_N13_MammothTusks": {
-   "rays": 7,
+   "rays": 21,
    "misses": 0,
    "inside_m": 0.0,
    "h_m": 1.9,
@@ -1651,7 +1651,7 @@
    "name": "n13_mammothtusks#1"
   },
   "/Game/RandomDungeon/Wild13/Kit/SM_N13_Inuksuk.SM_N13_Inuksuk": {
-   "rays": 10,
+   "rays": 42,
    "misses": 0,
    "inside_m": 0.0,
    "h_m": 2.2,
@@ -1660,8 +1660,8 @@
    "trace": "CTF_USE_COMPLEX_AS_SIMPLE",
    "name": "n13_inuksuk#1"
   },
-  "/Game/RandomDungeon/Wild13/Kit/SM_N13_LavaTube.SM_N13_LavaTube": {
-   "rays": 25,
+  "/Game/RandomDungeon/List31/Shell/SM_N13_LavaTube_S31.SM_N13_LavaTube_S31": {
+   "rays": 36,
    "misses": 0,
    "inside_m": 0.0,
    "h_m": 4.9,
@@ -1671,7 +1671,7 @@
    "name": "n13_lavatube#1"
   },
   "/Game/RandomDungeon/Wild13/Kit/SM_N13_ChurchSpire.SM_N13_ChurchSpire": {
-   "rays": 32,
+   "rays": 48,
    "misses": 0,
    "inside_m": 0.0,
    "h_m": 11.0,
@@ -1690,8 +1690,8 @@
    "trace": "CTF_USE_COMPLEX_AS_SIMPLE",
    "name": "n13_geysercone#1"
   },
-  "/Game/RandomDungeon/Wild13/Kit/SM_N13_SodHut.SM_N13_SodHut": {
-   "rays": 48,
+  "/Game/RandomDungeon/List31/Shell/SM_N13_SodHut_S31.SM_N13_SodHut_S31": {
+   "rays": 43,
    "misses": 0,
    "inside_m": 0.0,
    "h_m": 3.4,
@@ -1701,7 +1701,7 @@
    "name": "n13_sodhut#1"
   },
   "/Game/RandomDungeon/Wild13/Kit/SM_N13_Bomb_B.SM_N13_Bomb_B": {
-   "rays": 0,
+   "rays": 48,
    "misses": 0,
    "inside_m": 0.0,
    "h_m": 1.1,
@@ -1711,7 +1711,7 @@
    "name": "n13_bomb#2"
   },
   "/Game/RandomDungeon/Wild13/Kit/SM_N13_Bomb_A.SM_N13_Bomb_A": {
-   "rays": 0,
+   "rays": 48,
    "misses": 0,
    "inside_m": 0.0,
    "h_m": 1.1,
@@ -1761,7 +1761,7 @@
    "name": "n13_basalt#1"
   },
   "/Game/RandomDungeon/Wild13/Kit/SM_N13_Pueblo.SM_N13_Pueblo": {
-   "rays": 24,
+   "rays": 32,
    "misses": 0,
    "inside_m": 0.0,
    "h_m": 7.5,
@@ -1771,7 +1771,7 @@
    "name": "n13_pueblo#1"
   },
   "/Game/RandomDungeon/Wild13/Kit/SM_N13_SandRock_A.SM_N13_SandRock_A": {
-   "rays": 0,
+   "rays": 48,
    "misses": 0,
    "inside_m": 0.0,
    "h_m": 0.7,
@@ -1801,7 +1801,7 @@
    "name": "n13_sundagger#1"
   },
   "/Game/RandomDungeon/Wild13/Kit/SM_N13_CliffDwelling.SM_N13_CliffDwelling": {
-   "rays": 31,
+   "rays": 35,
    "misses": 0,
    "inside_m": 0.0,
    "h_m": 8.3,
@@ -1831,7 +1831,7 @@
    "name": "n13_hoodoo#1"
   },
   "/Game/RandomDungeon/Wild13/Kit/SM_N13_NaturalArch.SM_N13_NaturalArch": {
-   "rays": 15,
+   "rays": 20,
    "misses": 0,
    "inside_m": 0.0,
    "h_m": 10.6,
@@ -1860,8 +1860,8 @@
    "trace": "CTF_USE_COMPLEX_AS_SIMPLE",
    "name": "n13_frozentent#1"
   },
-  "/Game/RandomDungeon/Wild13/Kit/SM_N13_IceArch.SM_N13_IceArch": {
-   "rays": 22,
+  "/Game/RandomDungeon/List31/Shell/SM_N13_IceArch_S31.SM_N13_IceArch_S31": {
+   "rays": 35,
    "misses": 0,
    "inside_m": 0.0,
    "h_m": 4.8,
@@ -1871,7 +1871,7 @@
    "name": "n13_icearch#1"
   },
   "/Game/RandomDungeon/Wild13/Kit/SM_N13_Serac_B.SM_N13_Serac_B": {
-   "rays": 8,
+   "rays": 48,
    "misses": 0,
    "inside_m": 0.0,
    "h_m": 8.1,
@@ -1881,7 +1881,7 @@
    "name": "n13_serac#2"
   },
   "/Game/RandomDungeon/Wild13/Kit/SM_N13_Serac_A.SM_N13_Serac_A": {
-   "rays": 16,
+   "rays": 48,
    "misses": 0,
    "inside_m": 0.0,
    "h_m": 9.4,
@@ -1911,7 +1911,7 @@
    "name": "n13_cliffface#1"
   },
   "/Game/RandomDungeon/Wild13/Kit/SM_N13_TurfStack_B.SM_N13_TurfStack_B": {
-   "rays": 27,
+   "rays": 48,
    "misses": 0,
    "inside_m": 0.0,
    "h_m": 1.0,
@@ -1921,7 +1921,7 @@
    "name": "n13_turfstack#2"
   },
   "/Game/RandomDungeon/Wild13/Kit/SM_N13_TurfStack_A.SM_N13_TurfStack_A": {
-   "rays": 26,
+   "rays": 48,
    "misses": 0,
    "inside_m": 0.0,
    "h_m": 1.0,
@@ -2021,7 +2021,7 @@
    "name": "n13_funguslog#1"
   },
   "/Game/RandomDungeon/Wild13/Kit/SM_N13_CharcoalMound.SM_N13_CharcoalMound": {
-   "rays": 8,
+   "rays": 48,
    "misses": 0,
    "inside_m": 0.0,
    "h_m": 1.7,
@@ -2031,7 +2031,7 @@
    "name": "n13_charcoalmound#1"
   },
   "/Game/RandomDungeon/Wild13/Kit/SM_N13_StiltCache.SM_N13_StiltCache": {
-   "rays": 1,
+   "rays": 17,
    "misses": 0,
    "inside_m": 0.0,
    "h_m": 4.8,
@@ -2051,7 +2051,7 @@
    "name": "n13_furstretcher#1"
   },
   "/Game/RandomDungeon/Wild13/Kit/SM_N13_BeaverDam.SM_N13_BeaverDam": {
-   "rays": 18,
+   "rays": 33,
    "misses": 0,
    "inside_m": 0.0,
    "h_m": 1.6,
@@ -2061,7 +2061,7 @@
    "name": "n13_beaverdam#1"
   },
   "/Game/RandomDungeon/Wild13/Kit/SM_N13_BeaverLodge.SM_N13_BeaverLodge": {
-   "rays": 12,
+   "rays": 48,
    "misses": 0,
    "inside_m": 0.0,
    "h_m": 1.8,
@@ -2091,7 +2091,7 @@
    "name": "n13_lavvu#1"
   },
   "/Game/RandomDungeon/Wild13/Kit/SM_N13_SeidStone.SM_N13_SeidStone": {
-   "rays": 7,
+   "rays": 39,
    "misses": 0,
    "inside_m": 0.0,
    "h_m": 2.7,
@@ -2100,7 +2100,7 @@
    "trace": "CTF_USE_COMPLEX_AS_SIMPLE",
    "name": "n13_seidstone#1"
   },
-  "/Game/RandomDungeon/Wild13/Kit/SM_N13_Flume.SM_N13_Flume": {
+  "/Game/RandomDungeon/List31/Shell/SM_N13_Flume_S31.SM_N13_Flume_S31": {
    "rays": 4,
    "misses": 0,
    "inside_m": 0.0,
@@ -2111,7 +2111,7 @@
    "name": "n13_flume#1"
   },
   "/Game/RandomDungeon/Wild13/Kit/SM_N13_Granary.SM_N13_Granary": {
-   "rays": 22,
+   "rays": 38,
    "misses": 0,
    "inside_m": 0.0,
    "h_m": 4.0,
@@ -2141,7 +2141,7 @@
    "name": "n13_fusedglass#1"
   },
   "/Game/RandomDungeon/Wild13/Kit/SM_N13_Petroglyph_B.SM_N13_Petroglyph_B": {
-   "rays": 10,
+   "rays": 48,
    "misses": 0,
    "inside_m": 0.0,
    "h_m": 2.0,
@@ -2151,7 +2151,7 @@
    "name": "n13_petroglyph#2"
   },
   "/Game/RandomDungeon/Wild13/Kit/SM_N13_Petroglyph_A.SM_N13_Petroglyph_A": {
-   "rays": 10,
+   "rays": 48,
    "misses": 0,
    "inside_m": 0.0,
    "h_m": 2.0,
@@ -2171,7 +2171,7 @@
    "name": "n13_prayercairn#1"
   },
   "/Game/RandomDungeon/Wild13/Kit/SM_N13_Balbal_B.SM_N13_Balbal_B": {
-   "rays": 10,
+   "rays": 48,
    "misses": 0,
    "inside_m": 0.0,
    "h_m": 2.2,
@@ -2181,7 +2181,7 @@
    "name": "n13_balbal#2"
   },
   "/Game/RandomDungeon/Wild13/Kit/SM_N13_Balbal_A.SM_N13_Balbal_A": {
-   "rays": 10,
+   "rays": 48,
    "misses": 0,
    "inside_m": 0.0,
    "h_m": 2.1,
@@ -2260,7 +2260,7 @@
    "trace": "CTF_USE_DEFAULT",
    "name": "n13_rustspear#1"
   },
-  "/Game/Castle/Furniture/Kit/SM_Kit_Cart.SM_Kit_Cart": {
+  "/Game/RandomDungeon/List31/Shell/SM_Kit_Cart_S31.SM_Kit_Cart_S31": {
    "rays": 25,
    "misses": 0,
    "inside_m": 0.0,
@@ -2321,7 +2321,7 @@
    "name": "n13_erratic#1"
   },
   "/Game/RandomDungeon/Wild13/Kit/SM_N13_Drystone_B.SM_N13_Drystone_B": {
-   "rays": 24,
+   "rays": 43,
    "misses": 0,
    "inside_m": 0.0,
    "h_m": 1.3,
@@ -2331,7 +2331,7 @@
    "name": "n13_drystone#2"
   },
   "/Game/RandomDungeon/Wild13/Kit/SM_N13_Drystone_A.SM_N13_Drystone_A": {
-   "rays": 18,
+   "rays": 40,
    "misses": 0,
    "inside_m": 0.0,
    "h_m": 1.3,
@@ -2340,8 +2340,8 @@
    "trace": "CTF_USE_COMPLEX_AS_SIMPLE",
    "name": "n13_drystone#1"
   },
-  "/Game/RandomDungeon/Wild13/Kit/SM_N13_Nest.SM_N13_Nest": {
-   "rays": 47,
+  "/Game/RandomDungeon/List31/Shell/SM_N13_Nest_S31.SM_N13_Nest_S31": {
+   "rays": 37,
    "misses": 0,
    "inside_m": 0.0,
    "h_m": 0.6,
@@ -2430,7 +2430,7 @@
    "trace": "CTF_USE_COMPLEX_AS_SIMPLE",
    "name": "t18_wartent#1"
   },
-  "/Game/WarCamp_Collection/Props/SM_Camp_Tent_Var/Meshes/FBX/SM_Camp_02.SM_Camp_02": {
+  "/Game/RandomDungeon/List31/Shell/SM_Camp_02_S31.SM_Camp_02_S31": {
    "rays": 48,
    "misses": 0,
    "inside_m": 0.0,
@@ -2440,7 +2440,7 @@
    "trace": "CTF_USE_COMPLEX_AS_SIMPLE",
    "name": "t18_wartent#2"
   },
-  "/Game/WarCamp_Collection/Props/SM_Camp_Tent_Var/Meshes/FBX/SM_Camp_04_SM_Camp04.SM_Camp_04_SM_Camp04": {
+  "/Game/RandomDungeon/List31/Shell/SM_Camp_04_SM_Camp04_S31.SM_Camp_04_SM_Camp04_S31": {
    "rays": 34,
    "misses": 0,
    "inside_m": 0.0,
@@ -2450,7 +2450,7 @@
    "trace": "CTF_USE_COMPLEX_AS_SIMPLE",
    "name": "t18_wartent#3"
   },
-  "/Game/WarCamp_Collection/Props/SM_CoveredBoxes_Var/Meshes/FBX/SM_CoveredBoxes_Var1.SM_CoveredBoxes_Var1": {
+  "/Game/RandomDungeon/List31/Shell/SM_CoveredBoxes_Var1_S31.SM_CoveredBoxes_Var1_S31": {
    "rays": 48,
    "misses": 0,
    "inside_m": 0.0,
@@ -2460,7 +2460,7 @@
    "trace": "CTF_USE_COMPLEX_AS_SIMPLE",
    "name": "t18_coveredbox#1"
   },
-  "/Game/WarCamp_Collection/Props/SM_CoveredBoxes_Var/Meshes/FBX/SM_CoveredBoxes_Var2.SM_CoveredBoxes_Var2": {
+  "/Game/RandomDungeon/List31/Shell/SM_CoveredBoxes_Var2_S31.SM_CoveredBoxes_Var2_S31": {
    "rays": 48,
    "misses": 0,
    "inside_m": 0.0,
@@ -2470,7 +2470,7 @@
    "trace": "CTF_USE_COMPLEX_AS_SIMPLE",
    "name": "t18_coveredbox#2"
   },
-  "/Game/WarCamp_Collection/Props/SM_CoveredBoxes_Var/Meshes/FBX/SM_CoveredBoxes_Var3.SM_CoveredBoxes_Var3": {
+  "/Game/RandomDungeon/List31/Shell/SM_CoveredBoxes_Var3_S31.SM_CoveredBoxes_Var3_S31": {
    "rays": 46,
    "misses": 0,
    "inside_m": 0.0,
@@ -2560,25 +2560,505 @@
    "trace": "CTF_USE_DEFAULT",
    "name": "t18_lowwall#3"
   },
-  "/Game/BefourStudios/RiversideEuropeanVillage/Meshes/HouseKit/Deco/SM_ChimneyBottom.SM_ChimneyBottom": {
+  "/Game/RandomDungeon/List31/Shell/SM_ChimneyBottom_S31.SM_ChimneyBottom_S31": {
    "rays": 28,
    "misses": 0,
-   "inside_m": 0.12,
-   "h_m": 3.1,
+   "inside_m": 0.08,
+   "h_m": 3.0,
    "convex": 0,
    "simple": 2,
    "trace": "CTF_USE_DEFAULT",
    "name": "t18_chimney#1"
   },
-  "/Game/RandomDungeon/Wild13/Kit/SM_N13_LandmarkTower.SM_N13_LandmarkTower": {
+  "/Game/RandomDungeon/List32/Places/SM_S32_BoneHeap.SM_S32_BoneHeap": {
+   "rays": 31,
+   "misses": 0,
+   "inside_m": 0.0,
+   "h_m": 1.5,
+   "convex": 0,
+   "simple": 0,
+   "trace": "CTF_USE_COMPLEX_AS_SIMPLE",
+   "name": "p32_BoneHeap#1"
+  },
+  "/Game/RandomDungeon/List32/Places/SM_S32_LimbBone_B.SM_S32_LimbBone_B": {
+   "rays": 9,
+   "misses": 0,
+   "inside_m": 0.0,
+   "h_m": 1.3,
+   "convex": 0,
+   "simple": 0,
+   "trace": "CTF_USE_COMPLEX_AS_SIMPLE",
+   "name": "p32_LimbBone_B#1"
+  },
+  "/Game/RandomDungeon/List32/Places/SM_S32_Nest.SM_S32_Nest": {
+   "rays": 43,
+   "misses": 0,
+   "inside_m": 0.0,
+   "h_m": 0.6,
+   "convex": 0,
+   "simple": 0,
+   "trace": "CTF_USE_COMPLEX_AS_SIMPLE",
+   "name": "p32_Nest#1"
+  },
+  "/Game/RandomDungeon/List32/Places/SM_S32_PetrifiedLog_A.SM_S32_PetrifiedLog_A": {
    "rays": 48,
    "misses": 0,
    "inside_m": 0.0,
+   "h_m": 1.1,
+   "convex": 0,
+   "simple": 0,
+   "trace": "CTF_USE_COMPLEX_AS_SIMPLE",
+   "name": "p32_PetrifiedLog_A#1"
+  },
+  "/Game/RandomDungeon/List32/Places/SM_S32_PetrifiedLog_B.SM_S32_PetrifiedLog_B": {
+   "rays": 48,
+   "misses": 0,
+   "inside_m": 0.0,
+   "h_m": 1.2,
+   "convex": 0,
+   "simple": 0,
+   "trace": "CTF_USE_COMPLEX_AS_SIMPLE",
+   "name": "p32_PetrifiedLog_B#1"
+  },
+  "/Game/RandomDungeon/List32/Places/SM_S32_PetrifiedStand.SM_S32_PetrifiedStand": {
+   "rays": 21,
+   "misses": 0,
+   "inside_m": 0.0,
+   "h_m": 2.2,
+   "convex": 0,
+   "simple": 0,
+   "trace": "CTF_USE_COMPLEX_AS_SIMPLE",
+   "name": "p32_PetrifiedStand#1"
+  },
+  "/Game/RandomDungeon/List32/Places/SM_S32_RibCage.SM_S32_RibCage": {
+   "rays": 18,
+   "misses": 0,
+   "inside_m": 0.0,
+   "h_m": 3.9,
+   "convex": 0,
+   "simple": 0,
+   "trace": "CTF_USE_COMPLEX_AS_SIMPLE",
+   "name": "p32_RibCage#1"
+  },
+  "/Game/RandomDungeon/List32/Places/SM_S32_Skull_Horned.SM_S32_Skull_Horned": {
+   "rays": 28,
+   "misses": 0,
+   "inside_m": 0.0,
+   "h_m": 2.0,
+   "convex": 0,
+   "simple": 0,
+   "trace": "CTF_USE_COMPLEX_AS_SIMPLE",
+   "name": "p32_Skull_Horned#1"
+  },
+  "/Game/RandomDungeon/List32/Places/SM_S32_Skull_Tyrant.SM_S32_Skull_Tyrant": {
+   "rays": 29,
+   "misses": 0,
+   "inside_m": 0.0,
+   "h_m": 1.0,
+   "convex": 0,
+   "simple": 0,
+   "trace": "CTF_USE_COMPLEX_AS_SIMPLE",
+   "name": "p32_Skull_Tyrant#1"
+  },
+  "/Game/RandomDungeon/List32/Places/SM_S32_Spine.SM_S32_Spine": {
+   "rays": 20,
+   "misses": 0,
+   "inside_m": 0.0,
+   "h_m": 1.4,
+   "convex": 0,
+   "simple": 0,
+   "trace": "CTF_USE_COMPLEX_AS_SIMPLE",
+   "name": "p32_Spine#1"
+  },
+  "/Game/RandomDungeon/List32/Places/SM_S32_TarPit.SM_S32_TarPit": {
+   "rays": 31,
+   "misses": 31,
+   "inside_m": 0.0,
+   "h_m": 0.6,
+   "convex": 0,
+   "simple": 0,
+   "trace": "CTF_USE_DEFAULT",
+   "name": "p32_TarPit#1"
+  },
+  "/Game/RandomDungeon/List32/Places/SM_W32_Aircraft_Body.SM_W32_Aircraft_Body": {
+   "rays": 42,
+   "misses": 0,
+   "inside_m": 0.0,
+   "h_m": 3.7,
+   "convex": 0,
+   "simple": 0,
+   "trace": "CTF_USE_COMPLEX_AS_SIMPLE",
+   "name": "p32_Aircraft_Body#1"
+  },
+  "/Game/RandomDungeon/List32/Places/SM_W32_Aircraft_Nose.SM_W32_Aircraft_Nose": {
+   "rays": 38,
+   "misses": 0,
+   "inside_m": 0.0,
+   "h_m": 4.0,
+   "convex": 0,
+   "simple": 0,
+   "trace": "CTF_USE_COMPLEX_AS_SIMPLE",
+   "name": "p32_Aircraft_Nose#1"
+  },
+  "/Game/RandomDungeon/List32/Places/SM_W32_Aircraft_Tail.SM_W32_Aircraft_Tail": {
+   "rays": 22,
+   "misses": 0,
+   "inside_m": 0.0,
+   "h_m": 5.7,
+   "convex": 0,
+   "simple": 0,
+   "trace": "CTF_USE_COMPLEX_AS_SIMPLE",
+   "name": "p32_Aircraft_Tail#1"
+  },
+  "/Game/RandomDungeon/List32/Places/SM_W32_Aircraft_Wing.SM_W32_Aircraft_Wing": {
+   "rays": 10,
+   "misses": 0,
+   "inside_m": 0.0,
+   "h_m": 2.2,
+   "convex": 0,
+   "simple": 0,
+   "trace": "CTF_USE_COMPLEX_AS_SIMPLE",
+   "name": "p32_Aircraft_Wing#1"
+  },
+  "/Game/RandomDungeon/List32/Places/SM_W32_Billboard.SM_W32_Billboard": {
+   "rays": 18,
+   "misses": 0,
+   "inside_m": 0.0,
+   "h_m": 5.7,
+   "convex": 0,
+   "simple": 0,
+   "trace": "CTF_USE_COMPLEX_AS_SIMPLE",
+   "name": "p32_Billboard#1"
+  },
+  "/Game/RandomDungeon/List32/Places/SM_W32_BunkerDoor.SM_W32_BunkerDoor": {
+   "rays": 46,
+   "misses": 0,
+   "inside_m": 0.0,
+   "h_m": 4.4,
+   "convex": 0,
+   "simple": 0,
+   "trace": "CTF_USE_COMPLEX_AS_SIMPLE",
+   "name": "p32_BunkerDoor#1"
+  },
+  "/Game/RandomDungeon/List32/Places/SM_W32_CarHeap.SM_W32_CarHeap": {
+   "rays": 41,
+   "misses": 0,
+   "inside_m": 0.0,
+   "h_m": 2.4,
+   "convex": 0,
+   "simple": 0,
+   "trace": "CTF_USE_COMPLEX_AS_SIMPLE",
+   "name": "p32_CarHeap#1"
+  },
+  "/Game/RandomDungeon/List32/Places/SM_W32_Car_Burnt.SM_W32_Car_Burnt": {
+   "rays": 36,
+   "misses": 0,
+   "inside_m": 0.0,
+   "h_m": 1.3,
+   "convex": 0,
+   "simple": 0,
+   "trace": "CTF_USE_COMPLEX_AS_SIMPLE",
+   "name": "p32_Car_Burnt#1"
+  },
+  "/Game/RandomDungeon/List32/Places/SM_W32_Car_Bus.SM_W32_Car_Bus": {
+   "rays": 36,
+   "misses": 0,
+   "inside_m": 0.0,
+   "h_m": 2.9,
+   "convex": 0,
+   "simple": 0,
+   "trace": "CTF_USE_COMPLEX_AS_SIMPLE",
+   "name": "p32_Car_Bus#1"
+  },
+  "/Game/RandomDungeon/List32/Places/SM_W32_Car_Pickup.SM_W32_Car_Pickup": {
+   "rays": 39,
+   "misses": 0,
+   "inside_m": 0.0,
+   "h_m": 1.5,
+   "convex": 0,
+   "simple": 0,
+   "trace": "CTF_USE_COMPLEX_AS_SIMPLE",
+   "name": "p32_Car_Pickup#1"
+  },
+  "/Game/RandomDungeon/List32/Places/SM_W32_Car_Sedan.SM_W32_Car_Sedan": {
+   "rays": 25,
+   "misses": 0,
+   "inside_m": 0.0,
+   "h_m": 1.7,
+   "convex": 0,
+   "simple": 0,
+   "trace": "CTF_USE_COMPLEX_AS_SIMPLE",
+   "name": "p32_Car_Sedan#1"
+  },
+  "/Game/RandomDungeon/List32/Places/SM_W32_Car_Van.SM_W32_Car_Van": {
+   "rays": 39,
+   "misses": 0,
+   "inside_m": 0.0,
+   "h_m": 2.1,
+   "convex": 0,
+   "simple": 0,
+   "trace": "CTF_USE_COMPLEX_AS_SIMPLE",
+   "name": "p32_Car_Van#1"
+  },
+  "/Game/RandomDungeon/List32/Places/SM_W32_Fort_Bed.SM_W32_Fort_Bed": {
+   "rays": 18,
+   "misses": 0,
+   "inside_m": 0.0,
+   "h_m": 1.1,
+   "convex": 0,
+   "simple": 0,
+   "trace": "CTF_USE_COMPLEX_AS_SIMPLE",
+   "name": "p32_Fort_Bed#1"
+  },
+  "/Game/RandomDungeon/List32/Places/SM_W32_Fort_Gate.SM_W32_Fort_Gate": {
+   "rays": 16,
+   "misses": 0,
+   "inside_m": 0.0,
+   "h_m": 4.4,
+   "convex": 0,
+   "simple": 0,
+   "trace": "CTF_USE_COMPLEX_AS_SIMPLE",
+   "name": "p32_Fort_Gate#1"
+  },
+  "/Game/RandomDungeon/List32/Places/SM_W32_Fort_Tower.SM_W32_Fort_Tower": {
+   "rays": 12,
+   "misses": 0,
+   "inside_m": 0.0,
+   "h_m": 7.4,
+   "convex": 0,
+   "simple": 0,
+   "trace": "CTF_USE_COMPLEX_AS_SIMPLE",
+   "name": "p32_Fort_Tower#1"
+  },
+  "/Game/RandomDungeon/List32/Places/SM_W32_Fort_Wall.SM_W32_Fort_Wall": {
+   "rays": 23,
+   "misses": 0,
+   "inside_m": 0.0,
+   "h_m": 3.7,
+   "convex": 0,
+   "simple": 0,
+   "trace": "CTF_USE_COMPLEX_AS_SIMPLE",
+   "name": "p32_Fort_Wall#1"
+  },
+  "/Game/RandomDungeon/List32/Places/SM_W32_GuardRail.SM_W32_GuardRail": {
+   "rays": 21,
+   "misses": 0,
+   "inside_m": 0.0,
+   "h_m": 1.0,
+   "convex": 0,
+   "simple": 0,
+   "trace": "CTF_USE_COMPLEX_AS_SIMPLE",
+   "name": "p32_GuardRail#1"
+  },
+  "/Game/RandomDungeon/List32/Places/SM_W32_House_Ruin_A.SM_W32_House_Ruin_A": {
+   "rays": 38,
+   "misses": 0,
+   "inside_m": 0.0,
+   "h_m": 4.6,
+   "convex": 0,
+   "simple": 0,
+   "trace": "CTF_USE_COMPLEX_AS_SIMPLE",
+   "name": "p32_House_Ruin_A#1"
+  },
+  "/Game/RandomDungeon/List32/Places/SM_W32_House_Ruin_B.SM_W32_House_Ruin_B": {
+   "rays": 39,
+   "misses": 0,
+   "inside_m": 0.0,
+   "h_m": 3.7,
+   "convex": 0,
+   "simple": 0,
+   "trace": "CTF_USE_COMPLEX_AS_SIMPLE",
+   "name": "p32_House_Ruin_B#1"
+  },
+  "/Game/RandomDungeon/List32/Places/SM_W32_JunkHeap_A.SM_W32_JunkHeap_A": {
+   "rays": 37,
+   "misses": 0,
+   "inside_m": 0.0,
+   "h_m": 2.1,
+   "convex": 0,
+   "simple": 0,
+   "trace": "CTF_USE_COMPLEX_AS_SIMPLE",
+   "name": "p32_JunkHeap_A#1"
+  },
+  "/Game/RandomDungeon/List32/Places/SM_W32_JunkHeap_B.SM_W32_JunkHeap_B": {
+   "rays": 44,
+   "misses": 0,
+   "inside_m": 0.0,
+   "h_m": 1.8,
+   "convex": 0,
+   "simple": 0,
+   "trace": "CTF_USE_COMPLEX_AS_SIMPLE",
+   "name": "p32_JunkHeap_B#1"
+  },
+  "/Game/RandomDungeon/List32/Places/SM_W32_Kiosk.SM_W32_Kiosk": {
+   "rays": 38,
+   "misses": 0,
+   "inside_m": 0.0,
+   "h_m": 4.5,
+   "convex": 0,
+   "simple": 0,
+   "trace": "CTF_USE_COMPLEX_AS_SIMPLE",
+   "name": "p32_Kiosk#1"
+  },
+  "/Game/RandomDungeon/List32/Places/SM_W32_KioskInside.SM_W32_KioskInside": {
+   "rays": 25,
+   "misses": 0,
+   "inside_m": 0.0,
+   "h_m": 1.9,
+   "convex": 0,
+   "simple": 0,
+   "trace": "CTF_USE_COMPLEX_AS_SIMPLE",
+   "name": "p32_KioskInside#1"
+  },
+  "/Game/RandomDungeon/List32/Places/SM_W32_LampPost.SM_W32_LampPost": {
+   "rays": 0,
+   "misses": 0,
+   "inside_m": 0.0,
+   "h_m": 5.1,
+   "convex": 0,
+   "simple": 0,
+   "trace": "CTF_USE_COMPLEX_AS_SIMPLE",
+   "name": "p32_LampPost#1"
+  },
+  "/Game/RandomDungeon/List32/Places/SM_W32_PetrolStation.SM_W32_PetrolStation": {
+   "rays": 3,
+   "misses": 0,
+   "inside_m": 0.0,
+   "h_m": 5.0,
+   "convex": 0,
+   "simple": 0,
+   "trace": "CTF_USE_COMPLEX_AS_SIMPLE",
+   "name": "p32_PetrolStation#1"
+  },
+  "/Game/RandomDungeon/List32/Places/SM_W32_Pole_A.SM_W32_Pole_A": {
+   "rays": 25,
+   "misses": 0,
+   "inside_m": 0.0,
+   "h_m": 8.3,
+   "convex": 0,
+   "simple": 0,
+   "trace": "CTF_USE_COMPLEX_AS_SIMPLE",
+   "name": "p32_Pole_A#1"
+  },
+  "/Game/RandomDungeon/List32/Places/SM_W32_Pole_Down.SM_W32_Pole_Down": {
+   "rays": 6,
+   "misses": 6,
+   "inside_m": 0.0,
+   "h_m": 2.1,
+   "convex": 0,
+   "simple": 0,
+   "trace": "CTF_USE_DEFAULT",
+   "name": "p32_Pole_Down#1"
+  },
+  "/Game/RandomDungeon/List32/Places/SM_W32_Pump_A.SM_W32_Pump_A": {
+   "rays": 18,
+   "misses": 0,
+   "inside_m": 0.0,
+   "h_m": 1.9,
+   "convex": 0,
+   "simple": 0,
+   "trace": "CTF_USE_COMPLEX_AS_SIMPLE",
+   "name": "p32_Pump_A#1"
+  },
+  "/Game/RandomDungeon/List32/Places/SM_W32_Pump_B.SM_W32_Pump_B": {
+   "rays": 28,
+   "misses": 0,
+   "inside_m": 0.0,
+   "h_m": 2.0,
+   "convex": 0,
+   "simple": 0,
+   "trace": "CTF_USE_COMPLEX_AS_SIMPLE",
+   "name": "p32_Pump_B#1"
+  },
+  "/Game/RandomDungeon/List32/Places/SM_W32_Sign_A.SM_W32_Sign_A": {
+   "rays": 7,
+   "misses": 0,
+   "inside_m": 0.0,
+   "h_m": 2.9,
+   "convex": 0,
+   "simple": 0,
+   "trace": "CTF_USE_COMPLEX_AS_SIMPLE",
+   "name": "p32_Sign_A#1"
+  },
+  "/Game/RandomDungeon/List32/Places/SM_W32_Sign_B.SM_W32_Sign_B": {
+   "rays": 29,
+   "misses": 0,
+   "inside_m": 0.0,
+   "h_m": 2.7,
+   "convex": 0,
+   "simple": 0,
+   "trace": "CTF_USE_COMPLEX_AS_SIMPLE",
+   "name": "p32_Sign_B#1"
+  },
+  "/Game/RandomDungeon/List32/Places/SM_W32_Sign_C.SM_W32_Sign_C": {
+   "rays": 37,
+   "misses": 0,
+   "inside_m": 0.0,
+   "h_m": 2.7,
+   "convex": 0,
+   "simple": 0,
+   "trace": "CTF_USE_COMPLEX_AS_SIMPLE",
+   "name": "p32_Sign_C#1"
+  },
+  "/Game/RandomDungeon/List32/Places/SM_W32_Sign_D.SM_W32_Sign_D": {
+   "rays": 34,
+   "misses": 0,
+   "inside_m": 0.0,
+   "h_m": 5.3,
+   "convex": 0,
+   "simple": 0,
+   "trace": "CTF_USE_COMPLEX_AS_SIMPLE",
+   "name": "p32_Sign_D#1"
+  },
+  "/Game/RandomDungeon/Wild13/Kit/SM_N13_LandmarkTower.SM_N13_LandmarkTower": {
+   "rays": 48,
+   "misses": 0,
+   "inside_m": 0.34,
    "h_m": 182.0,
    "convex": 8,
    "simple": 0,
    "trace": "CTF_USE_DEFAULT",
    "name": "landmark"
+  },
+  "/Game/RandomDungeon/Wild13/Kit/SM_N13_EelTrap.SM_N13_EelTrap": {
+   "rays": 30,
+   "misses": 0,
+   "inside_m": 0.0,
+   "h_m": 1.1,
+   "convex": 1,
+   "simple": 0,
+   "trace": "CTF_USE_COMPLEX_AS_SIMPLE",
+   "name": "kit:SM_N13_EelTrap"
+  },
+  "/Game/RandomDungeon/Wild13/Kit/SM_N13_Flume.SM_N13_Flume": {
+   "rays": 4,
+   "misses": 0,
+   "inside_m": 0.0,
+   "h_m": 4.5,
+   "convex": 1,
+   "simple": 0,
+   "trace": "CTF_USE_COMPLEX_AS_SIMPLE",
+   "name": "kit:SM_N13_Flume"
+  },
+  "/Game/RandomDungeon/Wild13/Kit/SM_N13_IceArch.SM_N13_IceArch": {
+   "rays": 35,
+   "misses": 0,
+   "inside_m": 0.0,
+   "h_m": 4.8,
+   "convex": 1,
+   "simple": 0,
+   "trace": "CTF_USE_COMPLEX_AS_SIMPLE",
+   "name": "kit:SM_N13_IceArch"
+  },
+  "/Game/RandomDungeon/Wild13/Kit/SM_N13_LavaTube.SM_N13_LavaTube": {
+   "rays": 36,
+   "misses": 0,
+   "inside_m": 0.0,
+   "h_m": 4.9,
+   "convex": 1,
+   "simple": 0,
+   "trace": "CTF_USE_COMPLEX_AS_SIMPLE",
+   "name": "kit:SM_N13_LavaTube"
   },
   "/Game/RandomDungeon/Wild13/Kit/SM_N13_Lighthouse.SM_N13_Lighthouse": {
    "rays": 48,
@@ -2590,6 +3070,26 @@
    "trace": "CTF_USE_COMPLEX_AS_SIMPLE",
    "name": "kit:SM_N13_Lighthouse"
   },
+  "/Game/RandomDungeon/Wild13/Kit/SM_N13_Nest.SM_N13_Nest": {
+   "rays": 37,
+   "misses": 0,
+   "inside_m": 0.0,
+   "h_m": 0.6,
+   "convex": 1,
+   "simple": 0,
+   "trace": "CTF_USE_COMPLEX_AS_SIMPLE",
+   "name": "kit:SM_N13_Nest"
+  },
+  "/Game/RandomDungeon/Wild13/Kit/SM_N13_SodHut.SM_N13_SodHut": {
+   "rays": 43,
+   "misses": 0,
+   "inside_m": 0.0,
+   "h_m": 3.4,
+   "convex": 1,
+   "simple": 0,
+   "trace": "CTF_USE_COMPLEX_AS_SIMPLE",
+   "name": "kit:SM_N13_SodHut"
+  },
   "/Game/RandomDungeon/Wild13/Kit/SM_N13_StormCell.SM_N13_StormCell": {
    "rays": 48,
    "misses": 0,
@@ -2599,10 +3099,38 @@
    "simple": 0,
    "trace": "CTF_USE_DEFAULT",
    "name": "kit:SM_N13_StormCell"
+  },
+  "/Game/RandomDungeon/Wild/Solid/SM_S32_TarPit_Solid14.SM_S32_TarPit_Solid14": {
+   "rays": 32,
+   "misses": 0,
+   "inside_m": 0.09,
+   "h_m": 0.6,
+   "convex": 8,
+   "simple": 0,
+   "trace": "CTF_USE_DEFAULT",
+   "name": "p32_TarPit#1",
+   "after_fix": true
+  },
+  "/Game/RandomDungeon/Wild/Solid/SM_W32_Pole_Down_Solid14.SM_W32_Pole_Down_Solid14": {
+   "rays": 6,
+   "misses": 1,
+   "inside_m": 0.19,
+   "h_m": 2.2,
+   "convex": 8,
+   "simple": 0,
+   "trace": "CTF_USE_DEFAULT",
+   "name": "p32_Pole_Down#1",
+   "after_fix": true
   }
  },
- "failed": [],
- "fixed": [],
+ "failed": [
+  "p32_TarPit#1",
+  "p32_Pole_Down#1"
+ ],
+ "fixed": [
+  "p32_TarPit#1",
+  "p32_Pole_Down#1"
+ ],
  "still_failing": [],
  "not_measured": [
   "tent4",
@@ -2614,14 +3142,11 @@
   "l12_fallen#2",
   "s12_spirerock#2",
   "s12_rift#1",
-  "n13_stilthut#1",
-  "n13_bomb#2",
-  "n13_bomb#1",
-  "n13_sandrock#1",
   "n13_iceblock#1",
   "n13_beechstump#1",
-  "n13_stiltcache#1",
   "n13_lonebeech#1",
-  "t18_awning#1"
+  "t18_awning#1",
+  "p32_LampPost#1",
+  "p32_PetrolStation#1"
  ]
 }

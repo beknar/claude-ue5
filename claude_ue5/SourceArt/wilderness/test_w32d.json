@@ -1,0 +1,412 @@
+{
+ "tag": "w32d",
+ "plan": [
+  "world32"
+ ],
+ "level": "brokenspire",
+ "steps": [
+  {
+   "step": "world32",
+   "ok": true,
+   "biomes": {
+    "dinosaur steppes": {
+     "goto": "ok|dinosaur steppes|-6473|10024|11.95|1",
+     "open_ground_after": 1,
+     "here": "dinosaur steppes",
+     "km": 11.95,
+     "ground": {
+      "ground": 32,
+      "pieces": 0,
+      "holes": [],
+      "off": []
+     },
+     "largest_step_2m": 0.56,
+     "shot": true,
+     "ground_rgb": [
+      142.6,
+      161.1,
+      119.2
+     ]
+    },
+    "wasteland": {
+     "goto": "ok|wasteland|-3566|-11778|22.05|1",
+     "open_ground_after": 1,
+     "here": "wasteland",
+     "km": 22.05,
+     "ground": {
+      "ground": 32,
+      "pieces": 0,
+      "holes": [],
+      "off": []
+     },
+     "largest_step_2m": 0.41,
+     "shot": true,
+     "ground_rgb": [
+      164.3,
+      161.6,
+      134.8
+     ]
+    }
+   },
+   "villages": {
+    "in_30_km": {
+     "forge": 85,
+     "arcane": 60,
+     "plain": 337,
+     "holy": 80
+    },
+    "nearest_km": {
+     "forge": 4.6,
+     "holy": 3.0,
+     "arcane": 3.1
+    },
+    "forge": {
+     "kind": "forge",
+     "name": "Mistwick",
+     "from_middle_m": 10.0,
+     "pads": [
+      0,
+      2,
+      2,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+     ],
+     "landmark_level_cm": [
+      [
+       9,
+       0.0
+      ],
+      [
+       9,
+       0.0
+      ]
+     ],
+     "house_on_landmark": 0
+    },
+    "holy": {
+     "kind": "holy",
+     "name": "Windwick",
+     "from_middle_m": 10.0,
+     "pads": [
+      0,
+      2,
+      2,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+     ],
+     "landmark_level_cm": [
+      [
+       9,
+       0.0
+      ],
+      [
+       9,
+       0.0
+      ]
+     ],
+     "house_on_landmark": 0
+    },
+    "arcane": {
+     "kind": "arcane",
+     "name": "Oakholt",
+     "from_middle_m": 10.1,
+     "pads": [
+      0,
+      2,
+      2,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+     ],
+     "landmark_level_cm": [
+      [
+       9,
+       0.0
+      ],
+      [
+       9,
+       0.0
+      ]
+     ],
+     "house_on_landmark": 0
+    }
+   },
+   "switch": [
+    "1",
+    "1",
+    "11"
+   ],
+   "cells": {
+    "grasslands": 7,
+    "meadows": 9,
+    "farms": 1,
+    "savannahs": 9,
+    "hills": 43,
+    "mountains": 24,
+    "tundras": 12,
+    "plains": 19,
+    "pine forests": 14,
+    "temperate autumn forests": 4,
+    "marshes": 1,
+    "wetlands": 1,
+    "mountains and peaks": 10,
+    "volcanoes": 1,
+    "coastal regions": 8,
+    "arctic regions": 1,
+    "canyons": 1,
+    "mesas": 1,
+    "canyon networks": 2,
+    "cold steppes": 4,
+    "highland moorland": 20,
+    "boreal pine forest": 6,
+    "temperate aspen": 14,
+    "volcanic tundra": 7,
+    "burned plain": 2,
+    "geothermal caldera": 5,
+    "glacial": 20,
+    "taigas": 4,
+    "rocky coastal": 42,
+    "jungles": 2,
+    "dinosaur steppes": 11,
+    "wasteland": 11
+   },
+   "took": {
+    "dinosaur steppes": [
+     [
+      3,
+      3,
+      "savannahs",
+      0.86,
+      0.43
+     ],
+     [
+      3,
+      4,
+      "plains",
+      0.84,
+      0.53
+     ],
+     [
+      3,
+      12,
+      "plains",
+      0.92,
+      0.45
+     ],
+     [
+      4,
+      3,
+      "savannahs",
+      0.8,
+      0.53
+     ],
+     [
+      4,
+      4,
+      "savannahs",
+      0.8,
+      0.44
+     ],
+     [
+      4,
+      5,
+      "savannahs",
+      0.81,
+      0.51
+     ],
+     [
+      4,
+      12,
+      "hills",
+      0.83,
+      0.58
+     ],
+     [
+      4,
+      13,
+      "plains",
+      0.85,
+      0.55
+     ],
+     [
+      4,
+      14,
+      "hills",
+      0.82,
+      0.56
+     ],
+     [
+      5,
+      13,
+      "hills",
+      0.78,
+      0.57
+     ],
+     [
+      5,
+      14,
+      "plains",
+      0.77,
+      0.53
+     ]
+    ],
+    "wasteland": [
+     [
+      5,
+      8,
+      "plains",
+      0.71,
+      0.34
+     ],
+     [
+      6,
+      7,
+      "plains",
+      0.66,
+      0.34
+     ],
+     [
+      6,
+      8,
+      "plains",
+      0.68,
+      0.24
+     ],
+     [
+      7,
+      8,
+      "plains",
+      0.61,
+      0.28
+     ],
+     [
+      7,
+      9,
+      "plains",
+      0.63,
+      0.23
+     ],
+     [
+      8,
+      8,
+      "plains",
+      0.57,
+      0.26
+     ],
+     [
+      11,
+      15,
+      "cold steppes",
+      0.47,
+      0.3
+     ],
+     [
+      11,
+      16,
+      "hills",
+      0.47,
+      0.31
+     ],
+     [
+      12,
+      15,
+      "cold steppes",
+      0.38,
+      0.24
+     ],
+     [
+      12,
+      16,
+      "cold steppes",
+      0.4,
+      0.22
+     ],
+     [
+      12,
+      17,
+      "cold steppes",
+      0.4,
+      0.22
+     ]
+    ]
+   },
+   "regions": {
+    "dinosaur steppes": [
+     6,
+     5
+    ],
+    "wasteland": [
+     6,
+     5
+    ]
+   },
+   "saved": true,
+   "slot": 11,
+   "saved8": true,
+   "load": true,
+   "back_off_m": 0.0,
+   "load8": true,
+   "old_at": [
+    "Brokenspire",
+    1.0,
+    70.3
+   ],
+   "old_carries": [
+    true,
+    true
+   ],
+   "saves_restored": 3,
+   "conds": {
+    "version_11": true,
+    "no_biome_lost": true,
+    "biomes_32": true,
+    "on_par": true,
+    "not_next_door": true,
+    "connected": true,
+    "she_in_each": true,
+    "ground_drawn": true,
+    "colours": true,
+    "one_of_each_near": true,
+    "houses_and_landmarks": true,
+    "goto_village": true,
+    "landmark_pads_level": true,
+    "save_11": true,
+    "save_8_in_brokenspire": true,
+    "no_error": true
+   },
+   "failed": []
+  }
+ ],
+ "windows_hidden": "claude_ue5 - Unreal Editor, Message Log",
+ "square_dyn_res_found": 1,
+ "shots": [
+  "wd_w32d_world32_dinosaur.png",
+  "wd_w32d_world32_wasteland.png"
+ ],
+ "error": null,
+ "saves_put_back": 0,
+ "windows_shown_again": 2
+}

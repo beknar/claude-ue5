@@ -1,0 +1,144 @@
+{
+ "tag": "s32d",
+ "plan": [
+  "steppes32",
+  "waste32"
+ ],
+ "level": "brokenspire",
+ "steps": [
+  {
+   "step": "steppes32",
+   "ok": true,
+   "counts_260km": {
+    "s32_nest": 60,
+    "s32_raptor_nest": 29,
+    "s32_tar_pit": 62,
+    "s32_boneyard": 54,
+    "s32_fern_hollow": 36,
+    "s32_petrified": 44,
+    "s32_trackway": 57,
+    "s32_hunters_camp": 43,
+    "s32_dead_giant": 44
+   },
+   "tar": {
+    "lost_share": 0.09,
+    "said": [
+     "The tar takes hold of your boots. Get out before it takes the rest of you",
+     "Tar pit: a black pool that never dries, with old bones standing in it",
+     "The tar drags you down: 4 damage"
+    ],
+    "fastest_cms": 3,
+    "walk_cms": 159,
+    "picture": true
+   },
+   "nest_prompt": "take an egg from the nest",
+   "nest": {
+    "eggs": 2,
+    "keepers": 2,
+    "picture": true
+   },
+   "prints": 18,
+   "prints_picture": true,
+   "conds": {
+    "no_error": true,
+    "every_kind_laid": true,
+    "tar_hurts": true,
+    "tar_slows": true,
+    "tar_says_tar": true,
+    "an_egg": true,
+    "its_keepers": true,
+    "prints": true
+   },
+   "failed": []
+  },
+  {
+   "step": "waste32",
+   "ok": true,
+   "goto": "ok|wasteland|992|-11210|11.25|1",
+   "counts_260km": {
+    "w32_cars": 61,
+    "w32_road": 48,
+    "w32_poles": 38,
+    "w32_junk": 35,
+    "w32_petrol": 33,
+    "w32_house_a": 21,
+    "w32_house_b": 27,
+    "w32_bunker": 31,
+    "w32_aircraft": 16,
+    "w32_fort_raiders": 25,
+    "w32_fort_camp": 25,
+    "w32_billboard": 36,
+    "w32_bus": 26,
+    "w32_cracked": 37
+   },
+   "weeds": {
+    "most": 4,
+    "rolled_cm": 13251,
+    "middle_over_ground_cm": [
+     26,
+     81
+    ]
+   },
+   "haze_noon": 1.0,
+   "haze_picture": true,
+   "off": {
+    "haze": 0.0,
+    "weeds": 0
+   },
+   "haze_off_picture": true,
+   "haze_night": 0.0,
+   "camp_prompt": "trade with the scavengers",
+   "camp_picture": true,
+   "store": {
+    "opened": "store",
+    "lines": 28
+   },
+   "fort": {
+    "guards": [
+     "Raider_Shotgun32_2",
+     "Raider_Shotgun32_2",
+     "Raider_Rifle32_1",
+     "Raider_Rifle32_1",
+     "Raider_Rifle32_3"
+    ],
+    "picture": true
+   },
+   "rusty": {
+    "names": [
+     "Rusty Machete",
+     "Saw-Blade Axe",
+     "Rebar Club",
+     "Pipe Wrench",
+     "Spiked Bat"
+    ],
+    "on_the_map": 30
+   },
+   "conds": {
+    "no_error": true,
+    "every_kind_laid": true,
+    "weeds_roll": true,
+    "weeds_on_the_ground": true,
+    "haze_by_day": true,
+    "off_with_0": true,
+    "store": true,
+    "raiders_in_the_fort": true,
+    "rusty_weapons": true
+   },
+   "failed": []
+  }
+ ],
+ "windows_hidden": "claude_ue5 - Unreal Editor, Message Log",
+ "square_dyn_res_found": 1,
+ "shots": [
+  "wd_s32d_tar32.png",
+  "wd_s32d_nest32.png",
+  "wd_s32d_trackway32.png",
+  "wd_s32d_haze32_on.png",
+  "wd_s32d_haze32_off.png",
+  "wd_s32d_camp32.png",
+  "wd_s32d_fort32.png"
+ ],
+ "error": null,
+ "saves_put_back": 1,
+ "windows_shown_again": 2
+}
