@@ -310,7 +310,14 @@ def own32():
     return out
 
 
-OWN32 = own32()
+class Own32(dict):
+    """a kind's looks (Raider_Axe32_1, Dino_Allosaurus32_B) are found under the kind's own name"""
+    def base(self, n): return n if dict.__contains__(self, n) else n.rsplit("_", 1)[0]
+    def __contains__(self, n): return dict.__contains__(self, self.base(n))
+    def __getitem__(self, n): return dict.__getitem__(self, self.base(n))
+
+
+OWN32 = Own32(own32())
 
 
 def monster_types(d):
