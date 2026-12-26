@@ -23260,7 +23260,7 @@ def step_plants32():
     materials among the swaying ones. Then by a stream or pond of the steppes and on open steppe 300 m or more from any water, at noon, the
     chunks made and every plant within 110 m read (GetWildLayers28Lines):
     - all 18 kinds seen between the two places (the rare ones counted within 400 m);
-    - the trees denser within 30 m of the water than past it; every horsetail within 18 m of water;
+    - the trees denser within 30 m of the water than past it; every giant horsetail within 22 m of water, and seven in ten of the small ones (a few are let grow anywhere);
     - no plant's foot over the drawn ground (traced at each of 60 plants) and none sunk by a third of its height;
     - no plant with a scale under 0.35 or over 1.7;
     - a tree's trunk stops her (walked at for 3 s from 4 m);
@@ -23271,7 +23271,8 @@ def step_plants32():
         row = next(b for b in g.get_editor_property("wild_biomes") if str(b.get_editor_property("name")) == "dinosaur steppes"); fol = list(row.get_editor_property("foliage")); mats = set(m.get_path_name() for m in g.get_editor_property("wild_wind_mats28") if m)
         names = [f.get_editor_property("mesh").get_name() for f in fol]; res["row"] = names; conds["all_18_on_the_row"] = all("SM_P32_" + n in names for n in P32)
         conds["no_grass"] = not any("grass" in n.lower() for n in names)
-        own = [m.material_interface.get_path_name() for f in fol if f.get_editor_property("mesh").get_name().startswith("SM_P32_") for m in f.get_editor_property("mesh").get_editor_property("static_materials")]
+        # (each slot's material as it is drawn: the entry's own copy where 977 blend gave it one)
+        own = [(o_[i] if i < len(o_) and o_[i] else m.material_interface).get_path_name() for f in fol if f.get_editor_property("mesh").get_name().startswith("SM_P32_") for o_ in [list(f.get_editor_property("materials"))] for i, m in enumerate(f.get_editor_property("mesh").get_editor_property("static_materials"))]; res["not_swaying"] = sorted(set(m for m in own if m not in mats))
         res["materials"] = len(set(own)); conds["swaying"] = bool(own) and all(m in mats for m in own)
         heart = find_biome_point("dinosaur steppes"); assert heart, "no steppes"
         wet, dry = None, None; ring = sorted((i * i + j * j, i, j) for i in range(-90, 91) for j in range(-90, 91))
@@ -23309,8 +23310,8 @@ def step_plants32():
                     if len(ran) % 20 == 0: yield
                 by = sum(water_near(x, y, 30.0) < 30.0 for x, y in tr); sh = sum(ran) / len(ran); d["trees"] = [len(tr), by]; d["ground_near_water"] = round(sh, 3)
                 d["density_near_over_far"] = round((by / max(sh, 0.01)) / max(0.5, (len(tr) - by) / max(1.0 - sh, 0.01)), 2); yield
-                hd = [water_near(v["x"] / 100.0, v["y"] / 100.0, 24.0) for m, v in near if m in P32_WATER][:120]; d["horsetails"] = [len(hd), max(hd) if hd else None]
-                conds["trees_by_the_water"] = len(tr) >= 8 and d["density_near_over_far"] > 1.3; conds["horsetails_by_the_water"] = len(hd) >= 5 and max(hd) <= 22.0
+                hd = {k_: [water_near(v["x"] / 100.0, v["y"] / 100.0, 24.0) for m, v in near if m == k_][:120] for k_ in P32_WATER}; d["horsetails"] = {k_: [len(h_), sum(1 for x_ in h_ if x_ <= 22.0), max([x_ for x_ in h_ if x_ < 999.0] or [0])] for k_, h_ in hd.items()}; hs_ = hd["HorsetailSmall"]
+                conds["trees_by_the_water"] = len(tr) >= 8 and d["density_near_over_far"] > 1.3; conds["horsetails_by_the_water"] = len(hs_) + len(hd["HorsetailGiant"]) >= 5 and all(x_ <= 22.0 for x_ in hd["HorsetailGiant"]) and sum(1 for x_ in hs_ if x_ <= 22.0) >= 0.7 * len(hs_)
             pick = random.Random(7).sample(near, min(60, len(near))); off = []; J32 = {f.get_editor_property("mesh").get_name()[7:]: f.get_editor_property("mesh").get_bounding_box() for f in fol if f.get_editor_property("mesh").get_name().startswith("SM_P32_")}
             for m, v in pick:
                 z = l28_ground(v["x"], v["y"], v["z"])
@@ -23425,7 +23426,9 @@ def step_junkcars32():
         res["way"] = way; drop(); yield from rwait(0.4)
         # ---- a wall in its way
         G["pawn"].set_actor_hidden_in_game(False); wl = {}
-        for kn in ("Junk_Pickup32", "Junk_WarRig32"):
+        # (its line is a long loop: one that turned off along it before it came to the wall was never asked the question: up to three times)
+        for kn, go_ in [(k_, n_) for k_ in ("Junk_Pickup32", "Junk_WarRig32") for n_ in range(3)]:
+            if go_ and not (isinstance(wl.get(kn), dict) and wl[kn]["past_s"] is None and wl[kn]["least_cm"] > 900): continue
             stand(hx - 70, hy); g.lay_test_herd32("Junk_Convoy", hx, hy, 5, tier); yield from laid32(lambda: any(str(m.get_editor_property("monster_name")) == kn for m in cars()), 20.0); L = [m for m in cars() if str(m.get_editor_property("monster_name")) == kn]
             if not L: drop(); wl[kn] = "none laid"; continue
             m = L[0]; k = KI[kn]
@@ -23437,12 +23440,13 @@ def step_junkcars32():
                 if turned and abs(l["steer"]) < 0.06 and l["speed"] > 300: break
                 yield
             l = c32_line(m); p = m.get_actor_location(); ya = math.radians(l["yaw"]); at = V(p.x + math.cos(ya) * 4500, p.y + math.sin(ya) * 4500, 0); at.z = g.wild_ground_z(at) + 120.0
-            a = g.lay_test_wall32(at, l["yaw"], V(2.0, 14.0, 5.0)); extra.append(a); t0 = now(); least = 1e9; past = None
+            a = g.lay_test_wall32(at, l["yaw"], V(2.0, 14.0, 5.0)); extra.append(a); t0 = now(); least = 1e9; past = None; tr_ = []
             while now() - t0 < 25.0 and past is None:
                 q = m.get_actor_location(); dx, dy = q.x - at.x, q.y - at.y; u_, v_ = dx * math.cos(ya) + dy * math.sin(ya), -dx * math.sin(ya) + dy * math.cos(ya); least = min(least, math.hypot(max(0.0, abs(u_) - 100.0), max(0.0, abs(v_) - 700.0)))
+                if len(tr_) < 26 and now() - t0 >= len(tr_): tr_.append([round(u_ / 100), round(v_ / 100), round(c32_line(m)["speed"] / 100, 1)])
                 if u_ > 800.0: past = round(now() - t0, 1)
                 yield
-            wl[kn] = {"past_s": past, "least_cm": round(least), "half_width_cm": round(k.get_editor_property("half_width")), "crashes": c32_line(m)["crashes"], "branch": b32_line(m)["branch"]}; drop(); yield from rwait(0.4)
+            wl[kn] = {"past_s": past, "least_cm": round(least), "half_width_cm": round(k.get_editor_property("half_width")), "crashes": c32_line(m)["crashes"], "branch": b32_line(m)["branch"], "asked": go_ + 1, "way": tr_}; drop(); extra.remove(a); a.destroy_actor(); yield from rwait(0.4)
         res["wall"] = wl
         # ---- at her
         quiet(False); fg = {}
