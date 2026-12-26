@@ -350,6 +350,7 @@ def lay(ob, rng):
                 a, b = lp[uvl].uv, lp.link_loop_next[uvl].uv; c, d = (o.link_loop_next[uvl].uv, o[uvl].uv) if o.vert is not lp.vert else (o[uvl].uv, o.link_loop_next[uvl].uv)
                 if (a - c).length < 1e-4 and (b - d).length < 1e-4: seen.add(o.face); st.append(o.face)
         isl.append(g)
+    isl.sort(key=lambda g: (g[0].material_index, *(round(min(v.co[k] for f in g for v in f.verts), 4) for k in (0, 1, 2)), len(g)))      # (a boolean gives its faces in any order: the draws below go by place)
     for g in isl:
         r = reg[g[0].material_index][1]
         if r.get("once"): continue

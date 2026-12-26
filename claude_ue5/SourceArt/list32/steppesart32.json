@@ -3,7 +3,7 @@
   "SM_S32_BoneHeap": {
    "fbx": "SM_S32_BoneHeap.fbx",
    "what": "a heap of giants' bones on a low mound of earth",
-   "triangles": 8418,
+   "triangles": 8380,
    "slots": [
     "S32_Bone"
    ],
@@ -36,11 +36,11 @@
     "islands": 25,
     "open_edges": 0,
     "inside_out": 0,
-    "thin_triangles": 0,
+    "thin_triangles": 1,
     "one_plane_cm2": 0.0
    },
    "read_back": {
-    "triangles": 8415,
+    "triangles": 8377,
     "same_box": true,
     "slots": [
      "S32_Bone"
@@ -195,7 +195,7 @@
   "SM_S32_LimbBone_A": {
    "fbx": "SM_S32_LimbBone_A.fbx",
    "what": "a giant's thigh bone, 2.3 m, lying half sunk",
-   "triangles": 1962,
+   "triangles": 1932,
    "slots": [
     "S32_Bone"
    ],
@@ -232,7 +232,7 @@
     "one_plane_cm2": 0.0
    },
    "read_back": {
-    "triangles": 1962,
+    "triangles": 1932,
     "same_box": true,
     "slots": [
      "S32_Bone"
@@ -243,7 +243,7 @@
   "SM_S32_LimbBone_B": {
    "fbx": "SM_S32_LimbBone_B.fbx",
    "what": "a shin bone standing out of the earth, snapped and hollow, a rib beside it",
-   "triangles": 2016,
+   "triangles": 2042,
    "slots": [
     "S32_Bone"
    ],
@@ -280,7 +280,7 @@
     "one_plane_cm2": 0.0
    },
    "read_back": {
-    "triangles": 2014,
+    "triangles": 2040,
     "same_box": true,
     "slots": [
      "S32_Bone"
@@ -291,7 +291,7 @@
   "SM_S32_Nest": {
    "fbx": "SM_S32_Nest.fbx",
    "what": "a nest 3 m across: an earth rim woven with twigs, fern fronds, a hollow for the eggs",
-   "triangles": 10866,
+   "triangles": 10880,
    "slots": [
     "S32_Nest"
    ],
@@ -335,7 +335,7 @@
    "hollow_radius_cm": 62,
    "rim_height_cm": 44,
    "read_back": {
-    "triangles": 10866,
+    "triangles": 10880,
     "same_box": true,
     "slots": [
      "S32_Nest"
@@ -542,7 +542,7 @@
   "SM_S32_Skull_Horned": {
    "fbx": "SM_S32_Skull_Horned.fbx",
    "what": "a three-horned plant eater's skull, 2 m, its frill whole, one horn's tip broken off",
-   "triangles": 4122,
+   "triangles": 4156,
    "slots": [
     "S32_Bone"
    ],
@@ -579,7 +579,7 @@
     "one_plane_cm2": 0.0
    },
    "read_back": {
-    "triangles": 4102,
+    "triangles": 4136,
     "same_box": true,
     "slots": [
      "S32_Bone"
@@ -590,7 +590,7 @@
   "SM_S32_Skull_Tyrant": {
    "fbx": "SM_S32_Skull_Tyrant.fbx",
    "what": "a great meat eater's skull, 1.5 m, its jaw open and half sunk",
-   "triangles": 5476,
+   "triangles": 5484,
    "slots": [
     "S32_Bone"
    ],
@@ -627,7 +627,7 @@
     "one_plane_cm2": 0.0
    },
    "read_back": {
-    "triangles": 5470,
+    "triangles": 5478,
     "same_box": true,
     "slots": [
      "S32_Bone"
@@ -734,7 +734,7 @@
   "SM_S32_TarPit": {
    "fbx": "SM_S32_TarPit.fbx",
    "what": "a tar pit's shore, 9 m across: a low cracked crust that lies on the ground, open in its middle for SM_S32_TarSurface",
-   "triangles": 5198,
+   "triangles": 5196,
    "slots": [
     "S32_Tar"
    ],
@@ -776,7 +776,7 @@
     411
    ],
    "read_back": {
-    "triangles": 5198,
+    "triangles": 5196,
     "same_box": true,
     "slots": [
      "S32_Tar"

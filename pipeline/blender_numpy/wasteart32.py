@@ -567,5 +567,500 @@ def junk():
     W_ = ["W32_Wood"]; do("Tumbleweed", tumbleweed, "a tumbleweed, 70 cm, twigs", W_, reach=.3, extra_views=((30, 10, (0, 0, .35), 1.4, 45),)); do("DeadTree_A", lambda: dead_tree(4, 6.6, (.75, .21, 6, 2.3)), "a dead tree, 6 to 7 m", W_, fig=(1.2, 1.2, 0), foot=.6, extra_views=((60, 12, (0, 0, .9), 3.5, 45),)); do("DeadTree_B", lambda: dead_tree(11, 5.2, (-1.3, .25, 5, 2.0)), "a dead tree, leaning, 5 m", W_, fig=(1.2, 1.2, 0), foot=.7, extra_views=((60, 12, (0, 0, .9), 3.5, 45),))
 
 
+# ================================================================================================ houses, the kiosk, the petrol station
+PLAST, CLAP, SHING, LINO, WALLP, BOARDS, BRICK, TIMB, CEM, PDOOR = "plaster", "clapboard", "shingles", "lino", "wallpaper", "boards", "brick", "timber", "cement", "paint_door"
+SOLE = -.18
+
+
+def ragged(lo, hi, z0, z1, seed, step=.28):
+    """a broken wall's top from lo (z0) to hi (z1): courses fallen out in steps"""
+    rng = random.Random(seed); n = max(2, int(abs(hi - lo) / step)); o = []
+    for k in range(n + 1): u = k / n; o.append((lo + (hi - lo) * u, z0 + (z1 - z0) * u + (rng.uniform(-.13, .13) if 0 < k < n else 0)))
+    return o
+
+
+def wall(ax, at, lo, hi, top, out, inn, inward, t=.25, wins=(), doors=(), edge=BRICK, step=.42):
+    """a wall across ax ("x": it stands at x = at and runs along y), its top a height or a line of (along, z) from lo to hi; wins: (a0, a1, z0, z1)
+    or a polygon; doors: (a0, a1, z); inward: +1 or -1, the side the room is on"""
+    T = [(lo, top), (hi, top)] if not isinstance(top, (list, tuple)) else list(top); P_ = [(lo, SOLE)]
+    for a0, a1, z in sorted(doors): P_ += [(a0, SOLE), (a0, z), (a1, z), (a1, SOLE)]
+    P_ += [(hi, SOLE)] + T[::-1]; H = [[(w[0], w[2]), (w[1], w[2]), (w[1], w[3]), (w[0], w[3])] if not isinstance(w[0], tuple) else list(w) for w in wins]; o = (front if ax == "x" else side)(P_, at, t, out, holes=H, dent=.006, step=step); A = V((1, 0, 0)) if ax == "x" else V((0, 1, 0))
+    retile(o, inn, lambda c, n: n.dot(A) * inward > .7); retile(o, edge, lambda c, n: abs(n.dot(A)) < .5); me = o.data; k = [m.name for m in me.materials].index("P32_" + edge); tl = K.tile_m(edge); uv = me.uv_layers.active.data; B = V((A.y, A.x, 0))
+    for p in me.polygons:                                                       # (its broken edges and the sides of its holes: courses across the wall)
+        if p.material_index == k:
+            for li in p.loop_indices: c = me.vertices[me.loops[li].vertex_index].co; uv[li].uv = (c.dot(A) / tl, (c.z if abs(p.normal.z) < .75 else c.dot(B)) / tl)
+    return o
+
+
+def frame(ax, at, w, t=.25, r=.055, mat=TIMB, bars=1, glass=2, seed=1, sill=True, proud=.03):
+    """a window's frame in its hole, its bars, what is left of its glass"""
+    a0, a1, z0, z1 = w; to = (lambda a, z, d=0: (at + d, a, z)) if ax == "x" else (lambda a, z, d=0: (a, at + d, z)); d = t + 2 * proud; o = []; rng = random.Random(seed)
+    def b(p, q, w_, h_): return beam(to(*p), to(*q), w_, h_, mat)
+    o += [b((a0 - .04, z0 + r / 2 - .01), (a1 + .04, z0 + r / 2 - .01), d + (.06 if sill else 0), r), b((a0, z1 - r / 2 + .01), (a1, z1 - r / 2 + .01), d, r)]
+    for a in (a0 + r / 2 - .01, a1 - r / 2 + .01): o.append(K.box((d - .01, r, z1 - z0 - 2 * r + .02) if ax == "x" else (r, d - .01, z1 - z0 - 2 * r + .02), to(a, z0 + r - .01), mat))
+    n = bars + 1
+    for k in range(1, n):
+        a = a0 + (a1 - a0) * k / n; h = (z1 - z0 - 2 * r) * (1 if rng.random() < .65 else .45); o.append(K.box((.035, .035, h) if ax == "x" else (.035, .035, h), to(a, z0 + r), mat))
+    if glass:
+        for k in range(n): x0, x1 = a0 + (a1 - a0) * k / n + .03, a0 + (a1 - a0) * (k + 1) / n - .03; o += shards([to(x0, z0 + r), to(x1, z0 + r), to(x1, z1 - r), to(x0, z1 - r)], .006, rng, min(glass, rng.randint(0, 3)), .34)
+    return o
+
+
+def casing(ax, at, a0, a1, z, t=.25, mat=TIMB, w=.09):
+    """a doorway's boards on both faces of the wall, outside the clear way"""
+    o = []
+    for m in (1, -1):
+        d = at + m * (t / 2 + .012); to = (lambda a, z_: (d, a, z_)) if ax == "x" else (lambda a, z_: (a, d, z_)); sz = (.024, w) if ax == "x" else (w, .024)
+        o += [K.box((*sz, z - .005), to(a, 0), mat) for a in (a0 - w / 2 - .004, a1 + w / 2 + .004)] + [beam(to(a0 - w, z + w / 2 - .005), to(a1 + w, z + w / 2 - .005), .024, w, mat)]
+    return o
+
+
+def rubble(places, seed, mats=(BRICK, PLAST, BOARDS), r=(.05, .16)):
+    rng = random.Random(seed); o = []
+    for x, y, sx, sy, n in places:
+        for k in range(n):
+            px, py = x + rng.gauss(0, .5) * sx, y + rng.gauss(0, .5) * sy; m = rng.choice(mats); q = rng.uniform(*r)
+            o.append(grain(K.box((q * 7, .13, .03), (px, py, .03), m, rot=(rng.uniform(-.1, .1), rng.uniform(-.10, .10), rng.uniform(0, 3)))) if m == BOARDS else chunk(q, m, (px, py, .02 + q * .35), rng.randint(0, 9999)))
+    return o
+
+
+def slope(X, zE, pitch, m, outline, mat, t=.05, holes=(), under=BOARDS, over=.35):
+    """half a pitched roof (m: +1 the front): outline in (y, s), s up the slope from the eave"""
+    c, sn = math.cos(pitch), math.sin(pitch); f = lambda y, s_: (m * (X / 2 + over - s_ * c), y, zE + (s_ - over / c) * sn + .10); o = pane([f(*p) for p in outline], t, mat, holes=[[f(*p) for p in h] for h in holes], dent=.012, step=.5); U = V((m * sn, 0, c)); retile(o, under, lambda c_, n: n.dot(U) < -.6); retile(o, TIMB, lambda c_, n: abs(n.dot(U)) < .5); return o
+
+
+def bed_iron(M): return put([bar(a, b, .035, .035, "bolt_rust") for a, b in (((-1, -.45, .32), (1, -.45, .32)), ((-1, .45, .32), (1, .45, .32)), ((-1, -.45, .32), (-1, .45, .32)), ((1, -.45, .32), (1, .45, .32)))], M)
+
+
+def house_a(X=7.0, Y=8.0, H=2.62):
+    """clapboard, a pitched roof, its right half gone to the rafters"""
+    t = .25; pitch = math.atan2(1.55, X / 2); xf, yr = X / 2 - t / 2, Y / 2 - t / 2; dr = (-.63, .63, 2.32); w1, w2 = (-3.05, -1.55, .95, 2.05), (1.55, 3.05, .95, 2.05); K.box((X - .02, Y - .02, .20), (0, 0, SOLE), LINO)
+    wall("x", xf, -Y / 2, Y / 2, [(-4, H), (2.0, H)] + ragged(2.0, 4.0, H, H - .35, 1)[1:], CLAP, WALLP, -1, wins=(w1, w2), doors=(dr,), edge=TIMB); frame("x", xf, w1, glass=2, seed=2); frame("x", xf, w2, glass=1, seed=3); casing("x", xf, *dr)
+    w3, w4 = (-2.9, -1.7, 1.10, 2.0), (1.2, 2.7, .95, 2.05); wall("x", -xf, -Y / 2, Y / 2, [(-4, H), (1.1, H)] + ragged(1.1, 4.0, H, 1.35, 5)[1:], CLAP, WALLP, 1, wins=(w3, [(1.25, .95), (2.7, .95), (2.7, 1.45), (2.1, 1.62), (1.25, 1.75)]), edge=TIMB); frame("x", -xf, w3, glass=2, seed=5)
+    # ---- the gable ends: the left whole, the right burst
+    g = lambda x: H + .02 + (X / 2 - abs(x)) * math.tan(pitch) * .985; x1 = X / 2 - t; w5 = (-.75, .75, .95, 2.05); wall("y", -yr, -x1, x1, [(-x1, g(x1)), (0, g(0)), (x1, g(x1))], CLAP, WALLP, 1, wins=(w5,), edge=TIMB); frame("y", -yr, w5, glass=2, seed=7); wall("y", yr, -x1, x1, [(-x1, 1.32), (-2.6, 1.05), (-2.2, 1.45), (-1.7, 1.38), (-1.45, 2.35), (-.9, 2.75), (-.55, 3.3), (.1, 3.55), (.4, 3.35), (.95, 3.12), (1.5, 3.02), (2.2, 2.85), (2.6, 2.5), (x1, 2.30)], CLAP, WALLP, -1, edge=TIMB)
+    # ---- a wall inside, with its way through; the studs of a bare stretch
+    wall("y", .95, -x1, .95, [(-x1, 2.55), (-1.6, 2.58), (-.4, 2.45), (.1, 2.05), (.6, 2.10), (.95, 1.75)], WALLP, WALLP, 1, t=.14, doors=((-1.65, -.35, 2.15),), edge=TIMB); casing("y", .95, -1.65, -.35, 2.15, .14); [K.box((.07, .11, 2.5 - .3 * k), (1.35 + .45 * k, .95, 0), TIMB) for k in range(2)]
+    # ---- the roof
+    c = math.cos(pitch); S = (X / 2 + .35) / c; top = S - .02; edge_ = ragged(0, top, .55, 1.15, 11, .45); e1 = [(z, a) for a, z in edge_]; edge2 = ragged(0, top, -.35, .75, 12, .45); e2 = [(z, a) for a, z in edge2]
+    slope(X, H, pitch, 1, [(-4.35, 0)] + e1 + [(-4.35, top)], SHING, holes=[[(-1.6, 1.3), (-1.1, 1.15), (-.75, 1.6), (-.95, 2.15), (-1.45, 2.05)]]); slope(X, H, pitch, -1, [(-4.35, 0)] + e2 + [(-4.35, top)], SHING, holes=[[(-3.2, 1.9), (-2.5, 1.7), (-2.2, 2.3), (-2.7, 2.7), (-3.1, 2.5)]])
+    beam((0, -4.3, g(0) + .02), (0, 2.9, g(0) - .02), .06, .20, TIMB); rng = random.Random(9)
+    for k in range(13):
+        y = -4.0 + .66 * k
+        for m in (1, -1):
+            f = 1.0 if y < 1.0 else rng.choice((1.0, .55, .35, 0 if m < 0 else 1.0))
+            if y > 3.4 and m < 0 or f == 0: continue
+            a = V((m * (X / 2 + .25), y, g(X / 2 + .25) - .05)); b = V((m * .04, y, g(0) - .03)); (a, b) = (a, a.lerp(b, f)) if y < 2.9 or m > 0 else (a, a.lerp(b, .3)); beam(a, b, .045, .13, TIMB)
+    for k in range(4): y = -3.4 + 1.32 * k; beam((-xf, y, H - .078), (xf, y, H - .078), .045, .12, TIMB)
+    # ---- down inside, by the walls
+    beam((-2.9, 3.70, .06), (.2, 3.55, .10), .045, .13, TIMB); beam((-3.0, 3.45, .05), (-1.2, 3.72, .16), .13, .045, TIMB); pt = slope(X, H, pitch, 1, [(-.5, 0), (.4, -.05), (.6, .7), (.25, 1.0), (-.6, .8)], SHING); place(pt, T4((-2.55, 3.20, .10)) @ Rz(1.2) @ Ry(rad(8)) @ Ry(pitch) @ T4((-(X / 2), 0, -H - .1))); rubble([(-2.9, 3.3, .5, .6, 9), (3.0, 3.4, .35, .5, 5), (-3.1, -.2, .2, 1.2, 4)], 3)
+    K.box((.62, 1.70, .86), (-2.93, -2.75, .02), PDOOR); K.box((.66, 1.74, .04), (-2.93, -2.75, .88), CEM, bevel=.01); K.box((.40, .02, .60), (-2.60, -3.10, .12), PDOOR, rot=(0, 0, .5)); K.box((.62, .62, .88), (-2.93, -1.50, .02), IRON, bevel=.02); [drum((-2.93 + a * .15, -1.50 + b * .15, .895), (-2.93 + a * .15, -1.50 + b * .15, .915), .09, RUST, 10) for a in (1, -1) for b in (1, -1)]
+    d = K.box((.04, .84, 2.0), (0, 0, 0), PDOOR, bevel=.004); place(d, T4((3.02, -1.12, .04)) @ Rz(rad(7)) @ Ry(rad(-7)))         # (the door off its hinges, against the wall)
+    return None
+
+
+def house_b(X=7.0, Y=8.0):
+    """plastered brick under one slope of iron, a corner of it fallen down"""
+    def wall(*a, **k): return globals()["wall"](*a, step=.75, **k)
+    t = .25; xf, yr = X / 2 - t / 2, Y / 2 - t / 2; hx = lambda x: 2.75 + (x + X / 2) / X * .55; HF, HB = hx(X / 2), hx(-X / 2); dr = (.67, 1.93, 2.32); w1 = (-2.6, -1.0, .90, 2.10); K.box((X - .02, Y - .02, .20), (0, 0, SOLE), CEM); x1 = X / 2 - t
+    wall("x", xf, -Y / 2, Y / 2, [(-4, HF), (2.5, HF)] + ragged(2.5, 4.0, HF, 1.75, 21)[1:], PLAST, PLAST, -1, wins=(w1,), doors=(dr,)); frame("x", xf, w1, bars=2, glass=2, seed=12); beam((xf, .45, 2.37), (xf, 2.15, 2.37), t + .05, .15, TIMB)
+    wall("x", -xf, -Y / 2, Y / 2, [(-4, .75)] + ragged(-3.95, -1.4, .75, HB - .05, 22) + [(4, HB)], PLAST, PLAST, 1, wins=((1.3, 2.4, 1.15, 2.05),)); frame("x", -xf, (1.3, 2.4, 1.15, 2.05), bars=1, glass=1, seed=13)
+    w3 = (-.2, 1.1, .95, 2.05); wall("y", -yr, -x1, x1, [(-x1, .70)] + ragged(-x1 + .05, -.5, .70, 1.9, 23)[:-1] + ragged(-.5, 1.2, 2.45, hx(1.2), 24) + [(x1, hx(x1))], PLAST, PLAST, 1, wins=(w3,)); frame("y", -yr, w3, bars=1, glass=2, seed=14)
+    w4 = (-1.6, -.2, .95, 2.05); wall("y", yr, -x1, x1, [(-x1, hx(-x1)), (1.4, hx(1.4))] + ragged(1.4, x1, hx(1.4), 1.80, 25)[1:], PLAST, PLAST, -1, wins=(w4,)); frame("y", yr, w4, bars=1, glass=1, seed=15)
+    # ---- brick showing where the plaster has come off: a skin of it, let into the wall
+    for ax, at, P_ in (("x", X / 2 + .004, [(2.15, .0), (3.6, -.05), (3.75, 1.2), (3.2, 1.75), (2.75, 1.25), (2.5, .7)]), ("x", X / 2 + .004, [(-3.6, 2.2), (-3.0, 2.05), (-2.85, 2.55), (-3.3, 3.0), (-3.75, 2.8)]), ("y", Y / 2 + .004, [(-3.0, .0), (-1.9, .0), (-2.1, .6), (-2.6, .95), (-3.1, .7)]), ("y", -Y / 2 - .004, [(1.6, .05), (2.9, .0), (3.1, .9), (2.4, 1.5), (1.9, .9)])): (front if ax == "x" else side)(P_, at, .012, BRICK, dent=.002, step=.5)
+    # ---- the iron over it, on its purlins; two sheets slid down into the fallen corner
+    for k, x in enumerate((3.1, 1.6, .1, -1.4, -2.9)): y0 = (-3.9, -3.9, -2.2, -1.2, -.7)[k]; y1 = (2.6, 3.95, 4.15, 4.15, 4.15)[k]; beam((x, y0, hx(x) + .05), (x, y1, hx(x) + .05), .07, .12, TIMB)
+    a = math.atan2(.55, X); L_ = 7.55; rng = random.Random(5)
+    for k in range(9):
+        y = -3.72 + .93 * k; lo_, hi_ = 0.0, L_
+        if y < -1.8: lo_ = (4.6, 3.9, 3.0)[k]                                  # (its back part gone)
+        if k == 8: hi_ = 5.4
+        if k == 5: continue                                                   # (a whole sheet gone: the sky)
+        q = corr(.96, hi_ - lo_, waves=6, nv=3, rag=.25 if k < 3 or k == 8 else .06, seed=k + 3); place(q, T4((-3.75 + lo_ * math.cos(a), y, hx(-3.75 + lo_ * math.cos(a)) + .135 + .038 * (k % 2))) @ Rz(rng.uniform(-.008, .008)) @ Ry(PI / 2 - a) @ Rz(PI)) if hi_ - lo_ > .3 else None
+    for M in (T4((-3.05, -3.35, .06)) @ Rz(rad(70)) @ Ry(rad(30)), T4((-3.3, -2.3, .05)) @ Rz(rad(8)) @ Ry(rad(14))): place(corr(.92, 1.9, waves=7, nv=3, bend_=.08, rag=.2, seed=31), M)
+    beam((-3.1, -3.6, .06), (-.8, -3.62, .30), .07, .12, TIMB); rubble([(-3.0, -3.0, .55, .7, 14), (3.1, 3.5, .25, .3, 5), (-4.0, -3.6, .5, .8, 9)], 6, (BRICK, BRICK, PLAST))
+    # ---- a hearth, a table, shelves: by the walls
+    K.box((.55, 1.5, 1.15), (-2.95, 3.0, .02), BRICK); K.box((.62, 1.7, .10), (-2.95, 3.0, 1.17), TIMB, bevel=.01); K.box((.30, 1.0, 1.9), (-3.08, 3.0, 1.27), BRICK); K.box((.02, .70, .62), (-2.672, 3.0, .10), "coal"); tb = [K.box((.75, 1.35, .045), (0, 0, .74), TIMB, bevel=.006)] + [K.box((.06, .06, .74), (a_ * .31, b_ * .60, 0), TIMB) for a_, b_ in ((1, 1), (1, -1), (-1, 1))]; put(tb, T4((2.85, -2.9, .03)) @ Ry(rad(-3)) @ Rx(rad(5)))
+    [grain(K.box((1.5, .22, .03), (-.4, 3.63, z), TIMB, rot=(0, r_, 0))) for z, r_ in ((1.15, 0), (1.55, .14))]
+    return None
+
+
+def kiosk(X=5.0, Y=6.0, H=3.0):
+    t = .25; xf, yr = X / 2 - t / 2, Y / 2 - t / 2; x1 = X / 2 - t; dr = (1.02, 2.28, 2.32); w1 = (-2.45, .55, .85, 2.20); K.box((X - .02, Y - .02, .20), (0, 0, SOLE), LINO)
+    wall("x", xf, -3, 3, H, PLAST, PLAST, -1, wins=(w1,), doors=(dr,), edge=CEM); frame("x", xf, w1, bars=2, glass=3, seed=33, mat=PDOOR); casing("x", xf, *dr, mat=PDOOR); w2 = (-1.3, .9, 1.0, 2.1); wall("y", -yr, -x1, x1, H, PLAST, PLAST, 1, wins=(w2,), edge=CEM); frame("y", -yr, w2, bars=1, glass=2, seed=35, mat=PDOOR)
+    w3 = (.2, 1.6, 1.0, 2.1); wall("y", yr, -x1, x1, [(-x1, 2.35)] + ragged(-x1 + .05, -.7, 2.30, 2.72, 41) + [(-.6, H), (x1, H)], PLAST, PLAST, -1, wins=(w3,), edge=CEM); frame("y", yr, w3, bars=1, glass=1, seed=36, mat=PDOOR); wall("x", -xf, -3, 3, [(-3, H), (.9, H)] + ragged(.9, 3, H - .15, 2.30, 42), PLAST, PLAST, 1, edge=CEM)
+    # ---- a band of paint round the front and its foot, its roof with the back corner fallen in
+    beam((X / 2 + .012, -3.0, .30), (X / 2 + .012, .90, .30), .024, .55, PDOOR); beam((X / 2 + .012, 2.40, .30), (X / 2 + .012, 3.0, .30), .024, .55, PDOOR)
+    o = flat([(-2.72, -3.22), (2.95, -3.22), (2.95, 3.22), (-.35, 3.22), (-.55, 2.7), (-.2, 2.2), (-.65, 1.7), (-1.05, 1.75), (-1.3, 1.1), (-1.9, 1.25), (-2.2, .7), (-2.72, .85)], H + .09, .16, CEM, dent=.006, step=.5); retile(o, PLAST, lambda c, n: n.z < -.7)
+    for P_ in ([(2.86, -3.13), (2.86, 3.13)], [(2.80, -3.13), (-2.66, -3.13)], [(2.80, 3.13), (-.25, 3.13)]): beam((*P_[0], H + .27), (*P_[1], H + .27), .16, .22, CEM)
+    for k, x in enumerate((-2.2, -1.4, -.6)): beam((x, .3 + .2 * k, H - .06), (x, 2.8 if k else 1.7, H - .06 - (0 if k else .25)), .08, .12, TIMB)
+    sl = flat([(-.7, -.6), (.55, -.75), (.75, .3), (.1, .7), (-.65, .55)], 0, .14, CEM, dent=.006, step=.5); place(sl, T4((-1.72, 2.05, .62)) @ Rx(rad(52)) @ Rz(.15)); rubble([(-1.75, 2.25, .7, .55, 14), (-2.95, 2.4, .3, .8, 6)], 8, (CEM, PLAST, BRICK))
+    # ---- on its roof and walls: a cooler's box, a vent, a downpipe, a meter
+    K.box((.85, 1.0, .62), (.9, -1.6, H + .22), "galv" if 0 else PWHI, bevel=.02); [bar((1.333, -2.0 + .1 * k, H + .30), (1.333, -2.0 + .1 * k, H + .74), .02, .03, IRON) for k in range(9)]; K.box((.95, 1.1, .06), (.9, -1.6, H + .165), RUST); lathe([(0, 0), (.09, 0), (.09, .5), (.17, .54), (.17, .60), (0, .68)], (-.9, -2.2, H + .16), RUST, 12); pipe([(-1.9, 3.30, H + .12), (-1.9, 3.12, H - .25), (-1.9, 3.06, H - .5), (-1.9, 3.06, .25), (-1.9, 3.16, .10)][:0] + [(1.9, 3.27, H + .02), (1.9, 3.08, H - .35), (1.9, 3.07, .30), (1.9, 3.22, .12)], .045, PDOOR, 8); K.box((.42, .14, .55), (-.6, 3.06, 1.15), STEEL, bevel=.01); pipe([(-.6, 3.05, 1.70), (-.6, 3.05, 2.5)], .02, IRON, 6)
+    # ---- its name over the front
+    f = front([(-2.0, 0), (2.0, 0), (2.0, 1.0), (-2.0, 1.0)], 0, .02, "kiosk_sign", dent=.003, step=.5); picture(f, (0, 1, 0), (0, 0, 1), (-2, 0), (2, 1)); fr = [K.box((.05, 4.06, 1.06), (-.045, 0, -.03), PDOOR)] + [bar((-.10, y, .15), (-.55, y, -.02), .05, .05, TIMB) for y in (-1.7, 1.7)]; put([f] + fr, T4((3.04, -.2, H + .22)) @ Rx(rad(-2.2)))
+    return None
+
+
+def shelf(M, n=4, w=1.6, stock=1.0, seed=1):
+    rng = random.Random(seed); o = [K.box((.42, .03, 1.75), (0, m * w / 2, 0), RUST) for m in (1, -1)] + [K.box((.012, w - .03, 1.7), (-.19, 0, .03), PCRE)]
+    for k in range(n):
+        z = .10 + .44 * k; o.append(K.box((.40, w - .03, .025), (.01, 0, z), PCRE)); y = -w / 2 + .12
+        while y < w / 2 - .14:
+            if rng.random() < .55 * stock:
+                m = rng.choice([PRED, PBLU, PYEL, RUST, STEEL, POLI]); x = rng.uniform(-.05, .10)
+                o.append(lathe([(0, 0), (.040, 0), (.040, .115), (0, .115)], (x, y, z + .026), m, 8) if rng.random() < .7 else K.box((.10, .12, .19), (x, y, z + .026), m, rot=(0, 0, rng.uniform(-.4, .4))))
+            y += rng.uniform(.11, .26)
+    return put(o, M)
+
+
+def kiosk_inside():
+    # ---- the counter by the window, its till; shelves along the left and back walls, one fallen; a cooler
+    put([K.box((.55, 2.3, .92), (0, 0, .02), PCRE), K.box((.66, 2.42, .05), (0, 0, .94), VINYL, bevel=.01), K.box((.03, 2.1, .10), (-.29, 0, .75), PBLU), K.box((.38, .40, .16), (.02, -.55, .99), IRON, bevel=.03), K.box((.22, .36, .20), (-.04, -.55, 1.14), IRON, rot=(0, -.5, 0), bevel=.02), K.box((.34, .32, .07), (.35, -.55, .99), STEEL, rot=(0, .1, .1))], T4((1.15, -1.45, 0)) @ Rz(0))
+    shelf(T4((-1.0, -2.50, .02)) @ Rz(PI / 2), 4, 2.2, 1.0, 3); shelf(T4((-2.0, -.90, .02)), 4, 1.6, .7, 5); shelf(T4((-.15, 2.42, .22)) @ Rz(rad(-88)) @ Ry(rad(-9)) @ T4((0, 0, -.2)), 4, 1.2, .3, 8)
+    put([K.box((.62, .72, 1.85), (0, 0, 0), PWHI, bevel=.02), K.box((.03, .60, 1.50), (.312, 0, .22), IRON), K.box((.05, .05, 1.6), (.33, .31, .18), PWHI), K.box((.05, .05, 1.6), (.33, -.31, .18), PWHI), K.box((.05, .72, .26), (.32, 0, 1.58), PRED)] + shards([(.345, -.28, .25), (.345, .28, .25), (.345, .28, 1.55), (.345, -.28, 1.55)], .006, random.Random(4), 3), T4((-2.0, .42, .02)))
+    rng = random.Random(6)
+    for k in range(16): x, y = rng.uniform(-1.4, 1.9), rng.uniform(-1.9, 1.9); q = lathe([(0, 0), (.040, 0), (.040, .115), (0, .115)], (0, 0, 0), rng.choice([PRED, PBLU, PYEL, STEEL, RUST]), 8); place(q, T4((x, y, .062)) @ Rz(rng.uniform(0, 6)) @ Ry(PI / 2))
+    return dict(origin="the kiosk's own: laid at the same place", counter_cm=ue((.35, -1.45, 0)), clerk_way=[1, 0, 0])
+
+
+def petrol_station():
+    # ---- four posts on two islands, the canopy over them: its frame, its belly of sheets, its fascia; one corner torn down
+    H = 4.3; tilt = lambda x, y: -1.05 * smooth01((x - .8) / 3.4) * smooth01((y - 2.2) / 4.0) - .06 * math.sin(y * .6)
+    for m in (1, -1): K.box((1.25, 9.2, .20), (m * 2.1, 0, -.05), CONC, bevel=.03)
+    for x in (2.1, -2.1):
+        for y in (3.3, -3.3): h = H + tilt(x, y); K.box((.42, .42, .70), (x, y, .15), CONC, bevel=.03); K.box((.20, .20, h - .30), (x, y, .30), PCRE if (x, y) != (2.1, 3.3) else RUST); K.box((.34, .34, .03), (x, y, .855), IRON); [K.box((.09, .012, .5), (x + m * .14, y, h - .52), IRON) for m in (1, -1)]
+    def rail(a, b, w, h, mat, n=8, dz=0): P_ = [V(a).lerp(V(b), k / n) for k in range(n + 1)]; P_ = [V((p.x, p.y, H + dz + tilt(p.x, p.y))) for p in P_]; return [bar(p, q, w, h, mat) for p, q in zip(P_, P_[1:])]
+    [rail((x, -5.9, 0), (x, 5.9, 0), .14, .22, RUST, dz=.12) for x in (2.1, -2.1)]; [rail((-3.9, y, 0), (3.9, y, 0), .08, .14, RUST, 6, dz=.31) for y in (-5.4, -3.6, -1.8, 0, 1.8, 3.6, 5.4)]
+    rng = random.Random(3)
+    for k in range(12):                                                        # (the belly's sheets, some gone, one hanging)
+        y = -5.42 + .985 * k
+        if k in (4, 9): continue
+        hang_ = k == 7; G = [[V((-3.85 + 7.7 * i / 10, y + .97 * j / 2 - .48, H - .015 + tilt(-3.85 + 7.7 * i / 10, y) - (.9 * smooth01((i - 5) / 5) if hang_ else 0) - .008 * (k % 2))) for j in range(3)] for i in range(11)]; shell(G, .010, PCRE, .006)
+    G = lambda j0, j1: [[V((-3.95 + 7.9 * i / 12, y, H + .40 + .016 * (jn % 2) + tilt(-3.95 + 7.9 * i / 12, y))) for jn, y in enumerate(np.linspace(j0, j1, 25))] for i in range(13)]; shell(G(-5.95, 1.2), .008, CORR); shell(G(2.1, 5.7), .008, CORR)
+    def fascia(a, b, n, gone=()):
+        a, b = V(a), V(b); d = (b - a) / n; out_ = d.cross(V((0, 0, 1))).normalized()
+        for k in range(n):
+            if k in gone: continue
+            p, q = a + d * k, a + d * (k + 1); q = p.lerp(q, .992); z0, z1 = H + tilt(p.x, p.y), H + tilt(q.x, q.y); sag_ = rng.uniform(-.03, .03)
+            for lo_, hi_, m, e in ((-.16, .30, PRED, 0), (.30, .62, PCRE, .0)): quad((p.x, p.y, z0 + lo_ + sag_), (q.x, q.y, z1 + lo_ - sag_), (q.x, q.y, z1 + hi_ - .004 - sag_), (p.x, p.y, z0 + hi_ - .004 + sag_), .035, m, .0, .012, .5)
+    fascia((4, -6, 0), (4, 6, 0), 6, (5,)); fascia((-4, 6, 0), (-4, -6, 0), 6, (2,)); fascia((-4, -6, 0), (4, -6, 0), 4); fascia((4, 6, 0), (-4, 6, 0), 4, (0,)); quad((4.1, 4.3, .02), (4.9, 5.9, .02), (4.75, 6.05, .72), (3.95, 4.5, .74), .035, PRED, .0, .02, .4)
+    for m in (1, -1): [K.box((.22, 1.25, .07), (m * 2.1 + .0, y, H - .10 + tilt(m * 2.1, y)), IRON) for y in (-1.6, 1.4)]
+    pipe([(3.9, 5.2, H - .8 + 0), (3.95, 5.3, H - 1.6), (3.8, 5.25, H - 2.2)], .012, RUBBER, 5)
+    return dict(pumps_cm=[ue((m * 2.1, y, .15)) for m in (1, -1) for y in (1.3, -1.3)], clear_under_cm=300)
+
+
+def pump_a():
+    """an old round-shouldered pump"""
+    sh = [(-.36, .10), (.36, .10), (.36, 1.38), (.33, 1.50), (.25, 1.58), (.12, 1.62), (-.12, 1.62), (-.25, 1.58), (-.33, 1.50), (-.36, 1.38)]; K.prism(sh, .44, (0, 0, 0), PRED); K.box((.50, .78, .11), (0, 0, 0), IRON, bevel=.015); K.prism([(-.27, 1.12), (.27, 1.12), (.27, 1.38), (.18, 1.48), (-.18, 1.48), (-.27, 1.38)], .02, (.224, 0, 0), PCRE)
+    [bar((.240, -.20 + .1 * k, 1.20), (.240, -.17 + .1 * k, 1.20), .012, .10, IRON) for k in range(5)]; K.prism([(-.27, .22), (.27, .22), (.27, 1.02), (-.27, 1.02)], .02, (.224, 0, 0), PRED); [bar((.238, -.22, z), (.238, .22, z), .012, .018, IRON) for z in (.30, .36, .42)]; lathe([(0, -.03), (.10, -.03), (.10, .035), (.13, .06), (.17, .14), (.17, .22), (.12, .29), (.05, .32), (0, .32)], (0, 0, 1.60), PWHI, 16); drum((.21, 0, .72), (.25, 0, .72), .035, STEEL, 10)
+    K.box((.10, .07, .22), (0, .385, .95), IRON, bevel=.01); pipe([(-.05, .37, 1.35), (-.03, .52, 1.32), (.02, .60, .95), (.10, .58, .40), (.20, .55, .10), (.45, .60, .025), (.62, .35, .025), (.55, .05, .025), (.72, -.18, .030)], .020, RUBBER, 7); pipe([(.72, -.18, .035), (.80, -.27, .045), (.93, -.33, .035)], .018, STEEL, 7); K.box((.16, .05, .06), (.76, -.23, .012), RUST, rot=(0, 0, -.8), bevel=.01); return None
+
+
+def pump_b():
+    """a square one, its face torn off, its door hanging"""
+    b = K.box((.52, .86, 1.72), (0, 0, .10), PCRE); K.cut(b, block(.12, .6, -.34, .34, 1.14, 1.62), block(-.05, .6, -.36, .36, .22, .94)); retile(b, IRON, lambda c, n: c.x < .255 and c.x > -.2 and abs(c.y) < .37 and .2 < c.z < 1.64 and not abs(c.y) > .42); K.box((.58, .92, .11), (0, 0, 0), CONC if 0 else IRON, bevel=.012); K.box((.54, .88, .20), (0, 0, 1.82), PBLU, bevel=.012)
+    front([(-.31, 1.18), (.31, 1.18), (.31, 1.58), (-.31, 1.58)], .15, .02, IRON, dent=.003, holes=[[(-.24, 1.40), (.02, 1.40), (.02, 1.52), (-.24, 1.52)]]); [K.box((.02, .05, .08), (.165, -.20 + .085 * k, 1.42), PWHI) for k in range(3)]; pipe([(.1, .1, .3), (.12, .12, .6), (.05, -.1, .8), (.1, -.2, .9)], .025, STEEL, 6); drum((.02, -.12, .28), (.02, .16, .28), .11, RUST, 12); drum((0, .22, .5), (.14, .22, .5), .05, STEEL, 8)
+    d = quad((0, 0, 0), (0, .70, 0), (0, .70, .70), (0, 0, .70), .02, PBLU, .01, .01, .3); place(d, T4((.275, -.36, .22)) @ Rz(rad(-62)) @ Rx(rad(-4))); K.box((.10, .08, .24), (0, -.47, 1.0), IRON, bevel=.01); pipe([(-.06, -.44, 1.60), (-.04, -.62, 1.55), (0, -.68, 1.1), (.02, -.64, .5), (.1, -.62, .32)], .020, RUBBER, 7); return None
+
+
+def walk(slots, make, door, rect, **k):
+    """how much of a building's floor a body gets to, measured on the piece as it stands"""
+    P.start(slots, .8); make(); return P.reach(P.joined("walk"), door, rect, **k)
+
+
+def bunker():
+    # ---- the concrete head, its round way; the bank it is sunk in, held back by two wings
+    h = K.box((1.6, 5.0, 3.1), (-.8, 0, -.2), CONC); dent(h, .0, 1); K.cut(h, rodc((-3, 0, 1.28), (1, 0, 1.28), 1.16, 36)); K.box((1.9, 5.3, .26), (-.72, 0, 2.90), CONC, bevel=.04)
+    for m in (1, -1): w = K.prism([(0, -.2), (2.1, -.2), (2.1, .55), (1.7, .75), (0, 2.75)], .30, (0, 0, 0), CONC, axis="X"); place(w, T4((0.0, m * 2.35, 0)) @ Rz(-PI / 2) @ Matrix.Diagonal((1, 1, 1, 1)) if m else 1)
+    top = lambda x, y: 3.02 * smooth01(1 - max(0, math.hypot(max(0, abs(y) - 2.2) / 3.6, max(0, -x - 2.3) / 3.2, max(0, x + .1) / 2.5))) * (1 + .05 * noise.noise(V((x, y, 2)))) + .16 * noise.noise(V((x * .9, y * .9, 5))) + .05 * noise.noise(V((x * 3, y * 3, 1)))
+    G = [[V((-5.6 + 8.0 * i / 26, -6 + 12 * j / 34, max(-.12, top(-5.6 + 8.0 * i / 26, -6 + 12 * j / 34) - .10))) for j in range(35)] for i in range(27)]; bm = bmesh.new(); A = [[bm.verts.new(p) for p in r] for r in G]; B = [[bm.verts.new((p.x, p.y, -.5)) for p in r] for r in G]
+    for i in range(26):
+        for j in range(34): bm.faces.new([A[i][j], A[i + 1][j], A[i + 1][j + 1], A[i][j + 1]]); bm.faces.new([B[i][j + 1], B[i + 1][j + 1], B[i + 1][j], B[i][j]])
+    for i in range(26): bm.faces.new([A[i][0], B[i][0], B[i + 1][0], A[i + 1][0]]); bm.faces.new([A[i][34], A[i + 1][34], B[i + 1][34], B[i][34]])
+    for j in range(34): bm.faces.new([A[0][j], A[0][j + 1], B[0][j + 1], B[0][j]]); bm.faces.new([A[26][j], B[26][j], B[26][j + 1], A[26][j + 1]])
+    e = K.uv_box(K.link(bm, "bank", DIRT, True), DIRT); K.cut(e, block(-1.45, 9, -2.32, 2.32, -.6, 2.95), rodc((-2.4, 0, 1.28), (0, 0, 1.28), 1.21, 24)); K.box((3.0, 4.3, .16), (.75 + .0, 0, -.14), CONC)
+    # ---- the way in: a steel throat, black behind it
+    th = lathe([(1.165, -.02), (1.165, .10), (1.10, .10), (1.10, -1.9), (0, -1.9), (0, -2.0), (1.155, -2.0), (1.155, -.02), (1.165, -.02)], (0, 0, 0), IRON, 36); retile(th, "coal", lambda c, n: c.z < -1.0); place(th, T4((0, 0, 1.28)) @ Ry(PI / 2)); K.box((1.3, 1.35, .10), (-.72, 0, .13), CHEQ)
+    # ---- the door, ajar on its hinges
+    d = [lathe([(0, 0), (1.02, 0), (1.14, .04), (1.14, .20), (1.08, .26), (.95, .26), (.92, .22), (0, .22)], (0, 0, 0), RUST, 36), lathe([(0, .22), (.26, .22), (.26, .32), (.20, .36), (0, .36)], (0, 0, 0), STEEL, 18)] + [bar((.24 * math.cos(a), .24 * math.sin(a), .25), (.94 * math.cos(a), .94 * math.sin(a), .25), .12, .09, IRON) for a in [PI / 4 + PI / 2 * k for k in range(4)]]; ring_ = [K.tube([(.34 * math.cos(a), .34 * math.sin(a), .46) for a in [2 * PI * k / 20 for k in range(21)]], .022, STEEL, 6)] + [bar((0, 0, .44), (.34 * math.cos(a), .34 * math.sin(a), .46), .03, .03, STEEL) for a in (.3, .3 + 2.094, .3 + 4.189)]; d += ring_ + flatten(P.bolts([((1.03 * math.cos(a), 1.03 * math.sin(a), .262), (0, 0, 1)) for a in [2 * PI * (k + .5) / 16 for k in range(16)]], .035, STEEL))
+    d += [bar((0, y, .30), (1.36, y, .13), .16, .08, IRON) for y in (.42, -.42)]; put(d, T4((.16, 1.36, 1.28)) @ Rz(rad(58)) @ T4((0, -1.36, 0)) @ Ry(PI / 2) @ Rz(PI / 2)); [drum((.16, 1.36, 1.28 + z - .14), (.16, 1.36, 1.28 + z + .14), .07, STEEL, 12) for z in (.42, -.42)]; [K.box((.20, .22, .24), (.05, 1.42, 1.28 + z - .12), IRON) for z in (.42, -.42)]
+    K.box((.03, .9, .30), (.0, -1.85, 2.2), HAZ); K.box((.10, .16, .24), (.05, -1.65, 1.35), PYEL, bevel=.01); pipe([(.03, -1.65, 1.58), (.03, -1.65, 2.05)], .018, IRON, 6); rubble([(1.2, -1.7, .7, .3, 7), (1.6, 1.8, .6, .2, 4)], 2, (CONC,), (.06, .15)); lathe([(0, 0), (.10, 0), (.10, .5), (.16, .52), (.20, .62), (.14, .70), (0, .72)], (-1.1, 1.5, 3.14), RUST, 12)
+    return dict(way_cm=ue((.9, 0, 0)), way_in=[-1, 0, 0], opening_r_cm=110)
+
+
+def buildings():
+    H_ = ["W32_House", "W32_Cars"]; HA = ["W32_House", "W32_Scrap", "W32_Cars"]; K_ = ["W32_House", "W32_Signs", "W32_Cars"]; ask = lambda n: K.want("SM_W32_" + n) or K.want(n)
+    for n, make, sl, y, what in (("House_Ruin_A", house_a, H_, 0.0, "a ruined clapboard house, 8 x 7 m, half its roof gone to the rafters"), ("House_Ruin_B", house_b, HA, 1.30, "a ruined house of plastered brick, 8 x 7 m, under iron sheets, a corner fallen")):
+        if ask(n): r = walk(sl, make, (4.6, y), (-3.2, -3.7, 3.2, 3.7)); print("WALK32", n, r); do(n, make, what, sl, .8, reach=1.4, foot=5.3, fig=(4.5, y + .9, 0), door_cm=ue((3.5, y, 0)), doorway_cm=[120, 230], walk=r, extra_views=((8, 10, (0, y, 1.3), 10, 45), (0, 62, (0, 0, .6), 11, 45), (0, 6, (-2.6, 0, 1.2), 5.0, 20, False), (120, 8, (1.5, -2.5, 1.2), 4.6, 20, False)))
+    if ask("Kiosk") or ask("KioskInside"):
+        r = walk(K_, lambda: (kiosk(), kiosk_inside()), (3.4, 1.65), (-2.2, -2.7, 2.2, 2.7), wide=.9); print("WALK32 Kiosk", r); do("Kiosk", kiosk, "a petrol station's kiosk, 6 x 5 m, its back corner fallen in", K_, .8, reach=1.4, foot=3.9, fig=(3.2, 2.6, 0), door_cm=ue((2.5, 1.65, 0)), doorway_cm=[120, 230], walk_with_inside=r, extra_views=((10, 8, (0, 0, 1.6), 9, 45), (0, 60, (0, 0, .6), 9, 45), (205, 16, (0, 0, 1.6), 9, 45)))
+        do("KioskInside", kiosk_inside, "the kiosk's counter, shelves and cooler", ["W32_Cars"], .8, reach=.8, fig=(1.9, .9, 0), extra_views=((35, 30, (0, -.6, .8), 6, 45),))
+    do("PetrolStation", petrol_station, "a petrol station's canopy, 12 x 8 m on four posts, a corner torn down", ["W32_Cars", "W32_Road", "W32_Scrap"], .8, reach=1.4, fig=(3.4, -.5, 0), foot=7.2, extra_views=((20, 4, (0, 0, 2.3), 14, 45), (-60, 10, (2.0, 3.2, 2.6), 9, 45))); do("Pump_A", pump_a, "an old round-shouldered petrol pump, its hose down", ["W32_Cars"], .8, foot=.45); do("Pump_B", pump_b, "a square petrol pump, its door open", ["W32_Cars"], .8, foot=.5)
+    do("BunkerDoor", bunker, "a bunker's concrete head in a bank of earth, its round steel door ajar", ["W32_Road", "W32_Cars", "W32_Scrap"], .8, reach=1.6, dust=.7, fig=(1.6, -.8, 0), extra_views=((8, 8, (0, 0, 1.4), 7.5, 45), (-40, 12, (0, 0, 1.4), 6, 45)))
+
+
+# ================================================================================================ the aircraft
+HULL, HGREY, PIN, HBAND, EMBL, PFLOOR, TORN = "hull", "hull_grey", "plane_in", "hull_band", "emblem", "plane_floor", "torn"
+FR, FC = 1.72, 1.06                                                             # (the fuselage's radius, its middle over the ground: its belly is dug in)
+
+
+def skin(X, n, at, gone, tile, t=.035, inner=PIN, seed=1, rag=.09, girth=FR):
+    """a tube of sheet over X and n steps round (0: the top, a quarter: +y): at(x, a) its point, gone(x, a) where it is torn away, tile(x, a) its
+    outside's; its torn edge is ragged and bent, its rim bare metal"""
+    rng = random.Random(seed); m = len(X); AN = [2 * PI * k / n for k in range(n)]; there = [[not gone((X[i] + X[i + 1]) / 2, AN[j] + PI / n) for j in range(n)] for i in range(m - 1)]; pts = {}
+    def edge(i, j):
+        k = [there[a][b % n] for a in (i - 1, i) if 0 <= a < m - 1 for b in (j - 1, j)]; return (not all(k) or i in (0, m - 1)) and any(k)
+    for i in range(m):
+        for j in range(n):
+            x, a = X[i], AN[j]; b = 0.0
+            if edge(i, j): x += rng.uniform(-rag, rag) * 1.6; a += rng.uniform(-rag, rag) / girth; b = rng.uniform(-.06, .09)
+            p = V(at(x, a)); c = V(at(x, a + PI)); r = (p - c).normalized() if (p - c).length > 1e-3 else V((1, 0, 0)); pts[i, j] = (p + r * b, p + r * (b - t))
+    bm = bmesh.new(); uvl = bm.loops.layers.uv.new("UVMap"); vs = {}; names = []; idx = []
+    def vert(i, j, k): j %= n; return vs.setdefault((i, j, k), None) or vs.__setitem__((i, j, k), bm.verts.new(pts[i, j][k])) or vs[i, j, k]
+    def face(q, mat, uv):
+        if len(set(q)) < 4: return
+        f = bm.faces.new([vert(*v) for v in q]); names.append(mat) if mat not in names else None; idx.append(names.index(mat)); tl = K.tile_m(mat)
+        for lp, (u, v) in zip(f.loops, uv): lp[uvl].uv = (u / tl, v / tl)
+    g = lambda j: AN[1] * j * girth
+    for i in range(m - 1):
+        for j in range(n):
+            if not there[i][j]: continue
+            u, v, u1, v1 = g(j), X[i], g(j + 1), X[i + 1]; face([(i, j, 0), (i + 1, j, 0), (i + 1, j + 1, 0), (i, j + 1, 0)], tile((X[i] + X[i + 1]) / 2, AN[j] + PI / n), [(u, v), (u, v1), (u1, v1), (u1, v)]); face([(i, j + 1, 1), (i + 1, j + 1, 1), (i + 1, j, 1), (i, j, 1)], inner, [(u1, v), (u1, v1), (u, v1), (u, v)])
+            for (a, b), nb in (((i, j), (i, j + 1)), i - 1 >= 0 and there[i - 1][j]), (((i + 1, j + 1), (i + 1, j)), i + 1 < m - 1 and there[i + 1][j]), (((i + 1, j), (i, j)), there[i][(j - 1) % n]), (((i, j + 1), (i + 1, j + 1)), there[i][(j + 1) % n]):
+                if not nb: face([(*a, 0), (*b, 0), (*b, 1), (*a, 1)], TORN, [(0, 0), (.4, 0), (.4, t), (0, t)])
+    ob = K.link(bm, "skin", HULL, True); ob.data.materials.clear(); [ob.data.materials.append(part_material(q)) for q in names]; ob.data.polygons.foreach_set("material_index", idx); return ob
+
+
+def hoop(x, at, a0, a1, n=20, w=.07, d=.075, mat=PIN):
+    """a rib inside the skin from the angle a0 to a1"""
+    G = []
+    for k in range(n + 1): a = a0 + (a1 - a0) * k / n; p, c = V(at(x, a)), V(at(x, a + PI)); r = (c - p).normalized(); G.append([p + r * .03 + V((-w / 2, 0, 0)), p + r * (.03 + d) + V((-w / 2, 0, 0)), p + r * (.03 + d) + V((w / 2, 0, 0)), p + r * .03 + V((w / 2, 0, 0))])
+    bm = bmesh.new(); Q = [[bm.verts.new(p) for p in g] for g in G]
+    for a, b in zip(Q, Q[1:]): [bm.faces.new([a[k], a[(k + 1) % 4], b[(k + 1) % 4], b[k]]) for k in range(4)]
+    bm.faces.new(Q[0][::-1]); bm.faces.new(Q[-1]); return K.uv_box(K.link(bm, "rib", mat, True), mat)
+
+
+def livery(x, a):
+    z = math.cos(a); return HBAND if .02 < z < .30 else HGREY if z >= .30 else HULL
+def round_(x, a, sagat=None): return (x, FR * math.sin(a), FC + FR * math.cos(a))
+
+
+def port(at, x, a, r=.17):
+    """a round window: its rim, its dusty pane"""
+    p, c = V(at(x, a)), V(at(x, a + PI)); w = (p - c).normalized(); q = [lathe([(r, -.03), (r + .045, -.03), (r + .045, .022), (r + .01, .030), (r - .012, .012), (r - .012, -.03), (r, -.03)], (0, 0, 0), TORN, 16), lathe([(0, -.045), (r + .02, -.045), (r + .02, .004), (0, .004)], (0, 0, 0), GLASS, 16)]; return put(q, T4(p) @ toward(w))
+
+
+def plane_body():
+    L = 14.0; dip = lambda x, a: .16 * math.exp(-((x + 1.5) / 1.4) ** 2) * max(0, math.cos(a)) ** 2 + .05 * noise.noise(V((x * .7, math.sin(a) * 1.4, math.cos(a) * 1.4)))
+    at = lambda x, a: (x, (FR - dip(x, a)) * math.sin(a), FC + (FR - dip(x, a)) * math.cos(a)); X = [-7 + L * k / 38 for k in range(39)]
+    e1 = lambda a: 6.35 + .55 * noise.noise(V((math.cos(a) * 1.6, math.sin(a) * 1.6, 3))) + .35 * math.sin(a * 5) * .5; e0 = lambda a: -6.35 + .60 * noise.noise(V((math.cos(a) * 1.7, math.sin(a) * 1.7, 8))) + .16 * math.sin(a * 6 + 1)
+    def gone(x, a):
+        z, y = math.cos(a), math.sin(a)
+        if x > e1(a) or x < e0(a): return True
+        if -4.6 < x < -2.35 and y > 0 and -.50 < z < .60: return True          # (the loading door, on the left)
+        d = math.hypot((x - 2.6) / 1.35, ((a if a < PI else a - 2 * PI) + .75) / .62) + .28 * noise.noise(V((x * 1.6, a * 2.2, 4))); return d < 1 or math.hypot((x + .4) / .55, (a - 1.05) / .30) + .3 * noise.noise(V((x * 2, a * 3, 9))) < 1
+    skin(X, 40, at, gone, livery, seed=4)
+    # ---- its ribs and stringers, bare where the skin is gone
+    fl = math.acos((.05 - FC) / FR)
+    for k in range(17):
+        x = -6.4 + .80 * k
+        if -4.5 < x < -2.4: hoop(x, at, -fl, .92, 16); hoop(x, at, 2.10, fl, 3)
+        elif abs(x - 2.4) < 1.3 and k % 2: hoop(x, at, -.30, fl, 16)
+        else: hoop(x, at, -fl, fl, 22)
+    for a in (-1.45, -.95, -.45, .45, .98, 1.75, -1.85):
+        P_ = [V(at(-6.6 + 1.1 * k, a)) for k in range(13)]; c = V((0, 0, FC)); P_ = [p + (V((p.x, 0, FC)) - p).normalized() * .055 for p in P_ if not (1.6 < a < 1.9 or .9 < a < 1.1) or p.x > -2.2]; [bar(p, q, .035, .035, PIN) for p, q in zip(P_[::2], P_[2::2])]
+    for x in (-6.0 + .0, -5.2, -1.6, .8 + .8, 3.8, 4.6, 5.4): [port(at, x, m * 1.18) for m in (1, -1) if not (m == 1 and -4.7 < x < -2.2) and not (m == -1 and 1.0 < x < 4.2)]
+    # ---- the loading door's frame, its leaf on the ground
+    for x in (-4.72, -2.24): hoop(x, at, .85, 2.15, 9, .10, .11, TORN)
+    # ---- the floor, level with the ground at the ends
+    f = flat([(-6.7, -1.27), (-6.1, -1.27), (6.0, -1.27), (6.5, -1.27), (6.3, -.6), (6.75, -.1), (6.4, .5), (6.6, 1.27), (5.8, 1.27), (-6.0, 1.27), (-6.6, 1.27), (-6.35, .55), (-6.75, .1), (-6.4, -.6)], .075, .09, PFLOOR, dent=.004, step=.8); [bar((-5.8, y, .125), (5.7, y, .125), .05, .02, TORN) for y in (-.62, .62)]
+    # ---- what it carried: by the walls, a way 1.3 m wide between
+    rng = random.Random(7)
+    def crate(x, y, w, d, h, z=.12, r=0): return put([K.box((w, d, h), (0, 0, 0), TIMB if 0 else HGREY, bevel=.01)] + [K.box((w + .02, .05, h + .012), (0, m * d * .32, .004), TORN) for m in (1, -1)], T4((x, y, z)) @ Rz(r))
+    crate(4.9, -.92, .90, .52, .55, r=.05); crate(3.9, -.94, .70, .50, .46, r=-.08); crate(4.75, -.95, .55, .45, .38, .675, .2); crate(-.9, -.93, 1.0, .52, .62, r=.03); crate(-5.4, -.97, .6, .46, .5, r=.08); put(drum_(HBAND, None, 2, 5, seg=14), T4((-2.0, -.92, .12))); put(drum_(HBAND, None, 2, 6, seg=14), T4((1.2, .60 + .32, .12)))
+    for x in (4.0, 4.6, 5.2): put([K.box((.44, .36, .04), (0, 0, .42), HBAND), K.box((.44, .03, .55), (0, .20, .50), HBAND, rot=(.12, 0, 0)), bar((-.2, -.15, .42), (-.2, -.15, 0), .025, .025, TORN), bar((.2, -.15, .42), (.2, -.15, 0), .025, .025, TORN)], T4((x, 1.05, .12)))
+    for k in range(4): a = rng.uniform(-.5, .5); x = 1.7 + .5 * k; p = V(at(x, a - .3)); pipe([p - V((0, 0, .1)), p + V((.05, .1 - .1 * k, -.35)), p + V((.12, .05, -.55 - .06 * k))], .012, RUBBER, 5)
+    ld = [[V((x, 1.95 + 1.55 * j / 5 , .16 + .30 * math.sin(PI * j / 5) - .08 * j / 5)) for j in range(6)] for x in np.linspace(-4.5, -2.5, 6)]; o = shell(ld, .04, HGREY, .015); return None
+
+
+def plane_nose():
+    L = 5.6; r = lambda x: FR * (1 if x < -.2 else math.sqrt(max(0, 1 - ((x + .2) / 3.0) ** 2.3))); cz = lambda x: FC - .42 * smooth01((x + .2) / 3.0); crush = lambda x, a: .22 * math.exp(-((x - 2.2) / .5) ** 2) * (.5 + .5 * math.sin(a * 3 + 1)) + .06 * noise.noise(V((x, math.sin(a) * 1.5, math.cos(a) * 1.5)))
+    def at(x, a): x = min(x, 2.79); q = max(.02, r(x) * (1 - .55 * crush(x, a))); top = .16 * smooth01((x - .2) / .5) * max(0, math.cos(a)) ** 2 * (x < 2); return (x, q * math.sin(a), cz(x) + (q - top) * math.cos(a))
+    X = [-2.8 + .235 * k for k in range(13)] + [.22 + .19 * k for k in range(13)] + [2.62, 2.72, 2.78]; e0 = lambda a: -2.25 + .55 * noise.noise(V((math.cos(a) * 1.7, math.sin(a) * 1.7, 5))) + .18 * math.sin(a * 6)
+    W_ = [(.62, 1.30, .04, .52), (.62, 1.30, .60, 1.04), (.10, .52, .72, 1.10)]
+    def gone(x, a): b = abs(a if a < PI else a - 2 * PI); return x < e0(a) or any(x0 < x < x1 and a0 < b < a1 for x0, x1, a0, a1 in W_)
+    skin(X, 36, at, gone, lambda x, a: HBAND if x > 1.95 else livery(x, a), seed=6, rag=.05); fl = math.acos((.05 - FC) / FR)
+    for x in (-1.75, -.95, -.15): hoop(x, at, -fl, fl, 20)
+    for x0, x1, a0, a1 in W_:
+        for m in (1, -1): q = lambda x, a: V(at(x, m * a)); [tube([q(x0, a) for a in np.linspace(a0, a1, 4)], .028, TORN, 5), tube([q(x1, a) for a in np.linspace(a0, a1, 4)], .028, TORN, 5), tube([q(x0, a0), q((x0 + x1) / 2, a0), q(x1, a0)], .032, TORN, 5), tube([q(x0, a1), q((x0 + x1) / 2, a1), q(x1, a1)], .032, TORN, 5)]; shards([q(x0, a0), q(x0, a1), q(x1, a1), q(x1, a0)], .008, random.Random(int(x0 * 10) + m), 3 if m > 0 else 2, .40)
+    place(lathe([(0, .0), (.40, .0), (.40, .03), (.33, .10), (.18, .17), (0, .19)], (0, 0, 0), HBAND, 20), T4((2.70, 0, cz(2.75))) @ Ry(PI / 2))
+    # ---- the flight deck: a floor, two seats, the panel, the bulkhead with its way through
+    flat([(-2.2, -1.25), (.9, -1.20), (.9, 1.20), (-2.2, 1.25), (-1.95, .5), (-2.35, 0), (-2.0, -.6)], .075, .09, PFLOOR, dent=.004, step=.8)
+    B = [(math.sin(a) * (FR - .06), FC + math.cos(a) * (FR - .06)) for a in np.linspace(-fl + .02, fl - .02, 25)]; bk = front([(.45, .12), (.45, 2.05), (-.45, 2.05), (-.45, .12)][::-1][:0] + B[::-1] + [(-.45, .10), (-.45, 2.12), (.45, 2.12), (.45, .10)][::1 if B[-1][0] < 0 else 1][:0], -1.05, .04, PIN, holes=[[(-.45, .16), (.45, .16), (.45, 2.12), (-.45, 2.12)]], dent=.005, step=.6)
+    for m in (1, -1): put([K.box((.46, .48, .12), (0, 0, .36), HBAND, bevel=.03), K.box((.12, .48, .66), (-.24, 0, .44), HBAND, rot=(0, -.16, 0), bevel=.03), K.box((.30, .30, .36), (0, 0, 0), TORN)], T4((-.05, m * .56, .12))); [tube([(.55, m * .56, .60), (.42, m * .56, .84)], .02, TORN, 5), tube([(.42, m * .56 + .15 * math.cos(b), .86 + .11 * math.sin(b)) for b in np.linspace(-3.6, .46, 9)], .014, TORN, 5)]
+    K.box((.22, 2.0, .42), (.78, 0, .62), PIN, rot=(0, -.3, 0), bevel=.02); [place(lathe([(0, 0), (.055, 0), (.06, .012), (.045, .016), (0, .010)], (0, 0, 0), TORN, 10), T4((.655 + .0, y, z)) @ toward((-1, 0, .3))) for y in (-.72, -.56, -.40, .40, .56, .72) for z in (.80, .94)]; K.box((.30, .30, .40), (.45, 0, .12), PIN, bevel=.02)
+    e = front([(-.55, 0), (.55, 0), (.55, 1.1), (-.55, 1.1)], 0, .012, EMBL, dent=0, step=.25); picture(e, (0, 1, 0), (0, 0, 1), (-.55, 0), (.55, 1.1)); M = T4((0, 0, 0))                    # (its badge, wrapped on its left side)
+    for v in e.data.vertices: a = 1.48 - (v.co.z - .55) / FR; p = V(at(-.70 - v.co.y, a)); c = V((p.x, 0, FC)); v.co = p + (p - c).normalized() * (.014 + v.co.x)
+    e2 = tube([(-.4, .5, FC + FR - .1), (-.55, .5, FC + FR + .5)], .018, TORN, 5)
+    [chunk(rng_ * .9, DIRT if 0 else TORN, (2.5 + .5 * math.cos(k), 1.5 * math.sin(k * 1.7), .03), k) for k, rng_ in enumerate((.10, .16, .12, .09))]; return dict(open_end="-x: the body's")
+
+
+def airfoil(c, t, n=9):
+    """a wing's section: (along, up) round, from its trailing edge over the top to its nose and back under; its nose at +c/2"""
+    f = lambda u: 5 * t * (.2969 * math.sqrt(u) - .126 * u - .3516 * u * u + .2843 * u ** 3 - .1036 * u ** 4); U = [(1 - math.cos(PI * k / n)) / 2 for k in range(n + 1)]; return [(c / 2 - u * c, f(u) * c + .03 * c * 4 * u * (1 - u)) for u in U[::-1]] + [(c / 2 - u * c, -f(u) * c * .75 + .03 * c * 4 * u * (1 - u)) for u in U[1:-1]]
+
+
+def plane_wing():
+    S_ = 9.4; chord = lambda s_: 3.1 - 1.55 * s_; tk = lambda s_: .165 - .05 * s_; back = lambda s_: -.45 * s_; n = 14; rng = random.Random(3); O = []; loops = []
+    for k in range(n + 1): s_ = k / n; y = .55 + (S_ - .55) * s_; b = .35 * s_ ** 2; loops.append([(x + back(s_) + (rng.uniform(-.05, .05) if k == 0 else 0), y + (rng.uniform(-.22, .10) if k == 0 else 0), z + b) for x, z in airfoil(chord(s_), tk(s_))])
+    tip = [(x * .55 + back(1.0), S_ + .22, z * .4 + .36) for x, z in airfoil(chord(1), tk(1))]; w = loft(loops + [tip], HULL, "wing"); dent(w, .018, .9, 3, [((.4, 6.5, .4), .9, (-.10, 0, -.10))]); retile(w, HBAND, lambda c, q: c.y > 8.2); retile(w, TORN, lambda c, q: c.y < .62 and q.y < -.6); O.append(w); [retile(w, HGREY, lambda c, q: q.z > .1 and c.y <= 8.2)]
+    # ---- the root torn open: spars and a rib stand out of it
+    for x, h in ((.75, .40), (-.45, .36)): O += [K.box((.05, 1.7 + x * .3, h), (x, .25, -.17), PIN), K.box((.16, 1.6, .025), (x, .28, -.17 + h), TORN)]
+    r0 = airfoil(chord(0) * .93, tk(0) * .9); O.append(K.prism([(-x, z) for x, z in r0][::-1], .03, (0, 0, 0), PIN, axis="X")); place(O[-1], T4((0, .22, 0)) @ Rz(-PI / 2))
+    for k in range(4): O.append(pipe([(.3 - .2 * k, .6, .05), (.32 - .22 * k, .1, .02), (.4 - .25 * k, -.35 - .1 * k, -.15)], .018, RUBBER, 5))
+    # ---- its flap hanging, its aileron
+    O.append(put([shell([[V((-.62 * i / 4, y, .05 - .06 * i / 4)) for i in range(5)] for y in np.linspace(1.0, 4.4, 7)], .05, HULL, .01)], T4((-1.36, 0, .02)) @ Rz(rad(4)) @ Ry(rad(-34)))[0]); O.append(bar((-1.55, 5.1, .10), (-1.30, 8.0, .30), .03, .02, TORN))
+    # ---- the engine: a nacelle, a radial's cylinders, a bent propeller
+    e = [lathe([(.50, 0), (.60, .03), (.66, .14), (.66, .75), (.58, 1.25), (.40, 1.9), (.18, 2.45), (0, 2.6), ], (0, 0, 0), HGREY, 24), lathe([(.50, 0), (.50, .55), (0, .55)], (0, 0, 0), IRON, 24)]; [flip_(q) for q in e[1:]]; e += [lathe([(0, -.10), (.17, -.10), (.22, .10), (.22, .5), (0, .5)], (0, 0, 0), RUST, 14)] + [place(lathe([(.075, .20), (.075, .24), (.095, .245), (.095, .27), (.075, .275), (.075, .31), (.095, .315), (.095, .34), (.075, .345), (.075, .40), (.05, .47), (0, .47), (0, .20)][:-1] + [(0, .20)], (0, 0, 0), RUST, 8), T4((0, 0, .22)) @ Rz(2 * PI * k / 9) @ Ry(PI / 2)) for k in range(9)] + [lathe([(0, -.52), (.06, -.50), (.15, -.38), (.19, -.22), (.19, -.08), (0, -.08)], (0, 0, 0), HBAND, 16)]
+    for k, curl in enumerate((.9, -.15, .55)):
+        G = [];
+        for i in range(9): u = i / 8; r_ = .12 + 1.32 * u; wd = .085 + .06 * math.sin(PI * min(1, u * 1.1)); wd *= 1 - .6 * max(0, u - .85) / .15; tw = 1.0 - .75 * u; z = -.22 + curl * u ** 2.2; r2 = r_ - .25 * abs(curl) * u ** 3; G.append([V((r2, d * wd * math.cos(tw), z + d * wd * math.sin(tw))) for d in (-1, 0, 1)])
+        e.append(put([shell(G, .028, TORN)], Rz(rad(20 + 120 * k)))[0])
+    put(e, T4((2.05, 3.55, -.10)) @ Ry(-PI / 2)); O += e
+    put(O, T4((0, -4.5, 0))); put(O, Rx(rad(2.0)) @ Ry(rad(-3))); lo = sorted(float(world(q)[:, 2].min()) for q in flatten(O))[0]; put(O, T4((0, 0, -lo - .32))); return dict(root="-y, torn", tip="+y")
+
+
+def flip_(o): o.data.flip_normals(); return o
+
+
+def plane_tail():
+    x0 = 2.6; r = lambda x: .34 + (FR - .34) * smooth01((x + 3.6) / 6.0) ** .9; cz = lambda x: FC + .62 * smooth01((1.6 - x) / 5.0); dm = lambda x, a: .06 * noise.noise(V((x * .8, math.sin(a) * 1.5, math.cos(a) * 1.5 + 4)))
+    at = lambda x, a: (x, (r(x) - dm(x, a)) * math.sin(a), cz(x) + (r(x) - dm(x, a)) * math.cos(a)); X = [-3.6 + 6.3 * k / 20 for k in range(21)]; e1 = lambda a: 2.10 + .55 * noise.noise(V((math.cos(a) * 1.7, math.sin(a) * 1.7, 15))) + .16 * math.sin(a * 5)
+    skin(X, 32, at, lambda x, a: x > e1(a) or math.hypot((x - .2) / .6, (a - 5.1) / .33) < 1, livery, seed=9, rag=.07); fl = math.acos((.05 - FC) / FR); [hoop(x, at, -fl if x > 0 else -PI + .02, fl if x > 0 else PI - .02, 18) for x in (1.75, .95, .15, -.7, -1.6)]
+    lathe_ = lathe([(0, 0), (.22, .02), (.33, .12), (.34, .22), (0, .22)], (0, 0, 0), HBAND, 16); place(lathe_, T4((-3.78, 0, cz(-3.6))) @ Ry(PI / 2)); flat([(2.4, -1.2), (2.0, -.4), (2.45, .2), (2.1, 1.2), (.2, 1.02), (.2, -1.02)], .075, .09, PFLOOR, dent=.004, step=.8); front([(math.sin(a) * (r(.1) - .07), cz(.1) + math.cos(a) * (r(.1) - .07)) for a in np.linspace(0, 2 * PI, 24, endpoint=False)], .1, .04, PIN, dent=.008, step=.6)
+    # ---- the fin with its rudder and badge, one tailplane whole, one broken short
+    def plane(P0, P1, c0, c1, t0, t1, mat, n=6, sw=0.0, up=False, rag=0.0, seed=1):
+        rg = random.Random(seed); A, B = V(P0), V(P1); L_ = []
+        for k in range(n + 1):
+            u = k / n; p = A.lerp(B, u); c = c0 + (c1 - c0) * u; t = t0 + (t1 - t0) * u; j = rag if k == n else 0; L_.append([p + (V((x, rg.uniform(-j, j) * 0 + z * .8, rg.uniform(-j, j))) if up else V((x, rg.uniform(-j, j), z * .8))) for x, z in airfoil(c, t)])
+        return dent(loft(L_, mat, "plane"), .012, .8, seed)
+    f = plane((-2.35, 0, 1.95), (-3.25, 0, 5.05), 2.5, 1.25, .11, .10, HGREY, 8, up=True); retile(f, HBAND, lambda c, q: c.z > 4.30); [bar((-3.05 - .05, m * .0, 2.3), (-3.62, 0, 4.9), .01, .20, TORN) for m in (0,)]; tailp = [plane((-2.55, .25, 2.0), (-2.95, 3.35, 2.10), 1.9, 1.05, .11, .10, HULL, 7, seed=2), plane((-2.55, -.25, 2.0), (-2.75, -1.55, 1.93), 1.9, 1.5, .11, .10, HULL, 4, rag=.14, seed=3)]; retile(tailp[0], HBAND, lambda c, q: c.y > 2.75); retile(tailp[1], TORN, lambda c, q: q.y < -.6)
+    for m in (1, -1):
+        e = side([(-.42, 0), (.42, 0), (.42, .84), (-.42, .84)], 0, .010, EMBL, dent=0, step=.4); picture(e, (-m, 0, 0), (0, 0, 1), (-.42, 0), (.42, .84)); place(e, T4((-2.72, m * .142, 3.1)) @ Rx(rad(m * 1.2)))
+    put([o for o in bpy.context.scene.objects if o.type == "MESH"], T4((0, 0, -.10)) @ Rx(rad(5)) @ T4((0, 0, 0))); return dict(open_end="+x: the body's")
+
+
+def clear_height(ob, x0, x1, half):
+    """the least height over the floor along a lane"""
+    T, _ = P.tree([ob]); h = 9
+    for x in np.arange(x0, x1, .1):
+        for y in np.linspace(-half, half, 9):
+            a = T.ray_cast(V((x, y, .5)), V((0, 0, -1)))[0]; b = T.ray_cast(V((x, y, .5)), V((0, 0, 1)))[0]
+            if a and b: h = min(h, b.z - a.z)
+    return round(h * 100, 1)
+
+
+def aircraft():
+    S_ = ["W32_Plane", "W32_Cars"]; ask = lambda n: K.want("SM_W32_" + n) or K.want(n)
+    do("Aircraft_Nose", plane_nose, "a crashed cargo aircraft's nose: its flight deck, windows broken", S_, .8, reach=1.4, fig=(1.0, 2.6, 0), foot=2.8, extra_views=((-10, 8, (0, 0, 1.3), 7.5, 45), (180, 6, (-.8, 0, 1.2), 5.5, 45, False), (62, 10, (.2, 1, 1.4), 5, 45)))
+    if ask("Aircraft_Body"):
+        P.start(S_, .8); plane_body(); t = P.joined("walk"); r = P.reach(t, (8.3, 0), (-6.0, -1.0, 6.0, 1.0), wide=1.2, z=(.30, 2.2)); h = [clear_height(t, -5.8, 5.6, w_) for w_ in (.05, .45, .6)]; print("WALK32 Aircraft_Body", r, "clear height over a lane 0.1, 0.9, 1.2 m wide", h)
+        do("Aircraft_Body", plane_body, "a crashed cargo aircraft's fuselage, 14 m, open at both ends and at its loading door", S_, .8, reach=1.6, fig=(7.6, .4, 0), foot=7.1, walk=r, clear_height_cm={"lane_10": h[0], "lane_90": h[1], "lane_120": h[2]}, loading_door_cm=ue((-3.45, 1.9, 0)), extra_views=((8, 6, (4.5, 0, 1.3), 6.5, 40), (0, 4, (1.5, 0, 1.5), 4.6, 20, False), (100, 14, (-3.4, 0, 1.2), 8, 45), (-60, 24, (2.4, 0, 1.6), 8, 45)))
+    do("Aircraft_Wing", plane_wing, "a wing torn off, its engine and bent propeller", S_, .8, reach=1.2, fig=(2.6, -3.2, 0), foot=5.0, extra_views=((20, 14, (1.2, -1, .7), 6, 45), (-80, 14, (0, -4, .6), 5, 45))); do("Aircraft_Tail", plane_tail, "a cargo aircraft's tail: the fin, a tailplane whole, one broken", S_, .8, reach=1.4, fig=(2.9, 2.2, 0), foot=3.6, extra_views=((150, 10, (-1.6, 0, 2.2), 9, 45),))
+
+
+# ================================================================================================ the scrap fort
+def car_door(mat, seed=1): return put(door([(-.52, -.42), (.52, -.42), (.52, .16), (.20, .50), (-.52, .50)], .5, 0, mat, 1, win=[(-.42, .20), (.40, .20), (.13, .43), (-.42, .43)]), T4((0, 0, 0)))
+def facing(o, M): return put(o, M @ Rz(-PI / 2))                                 # (a door made along x turned to face +X)
+def wire(P_, r=.010): return pipe(P_, r, IRON, 5)
+def barbed(a, b, n=14, r=.14, seed=1):
+    rng = random.Random(seed); a, b = V(a), V(b); m = n * 6; return pipe([a.lerp(b, k / m) + V((r * math.sin(2 * PI * k / 6) * rng.uniform(.85, 1.1), 0, r * math.cos(2 * PI * k / 6) * rng.uniform(.85, 1.1) + r)) for k in range(m + 1)], .007, IRON, 3)
+
+
+def clad(y0, y1, top, seed, spec, x=0.0, small=1.0):
+    """a stretch of scrap wall in the plane x: sheets of iron side by side behind, then what is nailed over them: spec (kind, y, z, turn)"""
+    rng = random.Random(seed); y = y0; k = 0
+    while y < y1 - .05:
+        w = min(rng.uniform(.62, .92), y1 - y) if y1 - y > .5 else y1 - y; h = top + rng.uniform(-.22, .10); q = corr(w + (.06 if y + w < y1 - .1 else 0), h + .15, waves=max(2, int(w / .11)), nv=3, rag=.03, seed=seed + k); place(q, T4((x - .052 + .038 * (k % 2), y + w / 2 + (.03 if y + w < y1 - .1 else 0), -.15)) @ Rx(rng.uniform(-.012, .012))); y += w; k += 1
+    for kind, y, z, a in spec:
+        M = T4((x + .06, y, z)) @ Rx(rad(a))
+        if kind.startswith("door"): facing(car_door({"r": PRED, "b": PBLU, "y": PYEL, "c": PCRE, "o": POLI}[kind[4]]), M @ Matrix.Scale(small, 4))
+        elif kind.startswith("hood"): put([quad((0, -.62, -.45), (0, .62, -.45), (0, .52, .45), (0, -.52, .45), .022, {"r": PRED, "b": PBLU, "y": PYEL, "c": PCRE, "o": POLI}[kind[4]], .06, .02, .3)], T4((.03, 0, 0)) @ M)
+        elif kind == "plate": put([quad((0, -.45, -.35), (0, .45, -.35), (0, .45, .35), (0, -.45, .35), .016, RUST, .02, .012, .4)] + flatten(P.bolts([((.02, m * .40, n * .30), (1, 0, 0)) for m in (1, -1) for n in (1, -1)], .02, STEEL)), M)
+        elif kind == "haz": put([K.box((.02, 1.1, .22), (0, 0, -.11), HAZ)], T4((.02, 0, 0)) @ M)
+        elif kind == "plank": put([grain(K.box((.035, 1.9, .17), (0, 0, -.085), PLANK))], T4((.05, 0, 0)) @ M)
+        elif kind == "tyre": put([tyre_(.33, .20, 15)], T4((.07, 0, 0)) @ M @ Ry(PI / 2))
+        elif kind == "hub": put([lathe([(0, 0), (.20, 0), (.215, .02), (.16, .05), (.06, .045), (.04, .07), (0, .07)], (0, 0, 0), STEEL, 14)], M @ Ry(PI / 2))
+
+
+def studs(ys, h, x=-.14, mat=PLANK, brace=True):
+    for y in ys: K.box((.12, .12, h + .2), (x, y, -.2), mat)
+    for z in (.55, h - .45): grain(K.box((.07, ys[-1] - ys[0] + .3, .12), (x + .055 - .1 + .0 - .055, (ys[0] + ys[-1]) / 2, z), mat))
+    if brace: [bar((x - .06, y, h * .72), (x - 1.15, y, -.10), .09, .09, mat) for y in ys[::2]]
+
+
+def fort_wall():
+    clad(-2, 2, 3.05, 4, [("doorb", -1.35, .98, 4), ("doorr", .15, 1.92, -5), ("hoody", 1.25, 1.05, 3), ("plate", -1.25, 2.20, -4), ("haz", .10, .98, 2), ("plate", 1.35, 2.30, 6), ("plank", -.15, 2.72, 2)]); studs([-1.85, -.6, .6, 1.85], 3.05)
+    for k in range(6): put([tyre_(.33 + .02 * (k % 2), .21, 15)], T4((.20 + .02 * (k % 3), -1.66 + .665 * k, .20)) @ Rx(rad(4 * (-1) ** k)) @ Ry(rad(84)) if k not in (2,) else T4((.42, -1.66 + .665 * k, .11)))
+    for y, h, a in ((-1.6, .5, .25), (-.9, .42, -.2), (-.2, .55, .1), (.6, .45, .35), (1.3, .52, -.15), (1.75, .40, .2)): spike((-.02, y, 2.95), (.25, a, 1), .028, h, RUST, 6)
+    barbed((-.10, -1.95, 2.98), (-.10, 1.95, 3.02), 11, .13, 3); return dict(length_cm=400, runs="y", outside="+x")
+
+
+def fort_gate():
+    for m in (1, -1):
+        y0, y1 = (1.36, 2.0) if m > 0 else (-2.0, -1.36); clad(y0, y1, 3.2, 11 + m, [("doorr" if m > 0 else "doory", m * 1.69, 1.25, 90 * m)], small=.68); K.box((.22, .22, 3.9), (-.10, m * 1.42 + m * 0, -.25), PLANK); K.box((.14, .14, 3.4), (-.12, m * 1.92, -.2), PLANK); [grain(K.box((.07, .58, .12), (-.23, m * 1.68, z), PLANK)) for z in (.6, 2.6)]; bar((-.18, m * 1.92, 2.3), (-1.3, m * 1.92, -.1), .09, .09, PLANK); put([tyre_(.34, .21, 15)], T4((.26, m * 1.72, .11))); put([tyre_(.33, .21, 15)], T4((.28, m * 1.70, .315)))
+        spike((-.10, m * 1.42, 3.6), (0, m * .15, 1), .04, .6, RUST, 6); K.box((.03, .5, .20), (.115, m * 1.68, 2.70), HAZ)
+    [grain(K.box((.16, 3.3, .18), (-.10, 0, z), PLANK)) for z in (2.98, 3.42)]; S_ = [K.box((.02, .52, .30), (.03 + .012 * (k % 2), -1.05 + .42 * k, 3.05 + .02 * (k % 2)), (RUST, PBLU, HAZ, PYEL, RUST, PRED)[k], rot=(rad(4 * (-1) ** k), 0, 0)) for k in range(6)]; put([lathe([(0, 0), (.24, 0), (.255, .02), (.19, .06), (.07, .055), (.045, .09), (0, .09)], (0, 0, 0), STEEL, 16)], T4((.075, 0, 3.22)) @ Ry(PI / 2)); barbed((-.10, -1.3, 3.50), (-.10, 1.3, 3.50), 8, .12, 5)
+    # ---- its leaf, swung back out of the way
+    lf = [K.box((.07, .07, 2.6), (0, y, .16), IRON) for y in (.04, 2.46)] + [K.box((.07, 2.42, .07), (0, 1.25, z), IRON) for z in (.16, 1.45, 2.69)] + [bar((0, .08, .25), (0, 2.42, 1.42), .05, .05, IRON)] + [corr(.86, 2.5, waves=7, nv=3, rag=.05, seed=50 + k) for k in range(3)]; [place(q, T4((.055 + .038 * (k % 2), .44 + .80 * k, .18))) for k, q in enumerate(lf[-3:])]; lf += facing(car_door(PCRE), T4((.155, 1.2, .95)) @ Rx(rad(-6))); lf.append(place(tyre_(.32, .2, 15), T4((-.12, 1.9, .34)) @ Ry(PI / 2))); put(lf, T4((-.26, 1.42, 0)) @ Rz(rad(86)) @ Ry(rad(1.5)))
+    return dict(length_cm=400, runs="y", outside="+x", opening_cm=[260, 290])
+
+
+def fort_tower():
+    a = 1.36; F = 3.85
+    for x, y in ((a, a), (a, -a), (-a, a), (-a, -a)): sweep([(x, y, -.3), (x * .99, y, 2.5), (x * .985, y * .99, 5.75)], [.105, .095, .080], PLANK, 9, 2, rough=.05, seed=x * 2 + y)
+    for z in (1.35, F - .30):
+        for s_ in (1, -1): beam_ = [grain(K.box((2.9, .09, .15), (0, s_ * (a + .11), z), PLANK)), grain(K.box((.09, 2.9, .15), (s_ * (a + .11), 0, z + .16), PLANK))]
+    for s_ in (1, -1): bar((-a, s_ * (a + .13), .25), (a, s_ * (a + .13), F - .35), .035, .11, PLANK); bar((-(a + .13), s_ * a, .3), (-(a + .13), -s_ * a, F - .3), .035, .11, PLANK) if s_ > 0 else None
+    [grain(K.box((.09, 2.95, .14), (x, 0, F - .19), PLANK)) for x in (-.8, 0, .8)]; rng = random.Random(4)
+    for k in range(13): x = -1.44 + .24 * k; grain(K.box((.225, 3.0 + rng.uniform(-.10, .10), .05), (x, rng.uniform(-.04, .04), F - .05 + .004 * (k % 2)), PLANK)) if not (k == 12) else None
+    # ---- a breast wall of scrap, open where the ladder comes up
+    for M, sp in ((T4((0, a + .02, F)) @ Rz(PI / 2), [("doorb", .3, .52, 3), ("plate", -.75, .55, 5)]), (T4((-a - .02, 0, F)) @ Rz(PI), [("hoodr", -.4, .52, -3), ("haz", .75, .7, 4)]), (T4((0, -a - .02, F)) @ Rz(-PI / 2), [("doory", -.3, .52, -3), ("hub", .8, .6, 0)])):
+        have = set(bpy.data.objects); clad(-1.42, 1.42, .98, int(M.translation.x * 7 + 40), sp); put([o for o in bpy.data.objects if o not in have], M @ T4((0, 0, .0)))
+    have = set(bpy.data.objects); clad(-1.42, -.42, .98, 71, [("doorc", -.92, .52, 2)]); clad(.42, 1.42, .98, 75, [("plate", .92, .5, -4)]); put([o for o in bpy.data.objects if o not in have], T4((a + .02, 0, F)))
+    for s_ in (1, -1): grain(K.box((2.9, .06, .10), (0, s_ * (a - .02), F + 1.0), PLANK)); grain(K.box((3.1, .09, .11), (0, s_ * (a + .03), 5.70), PLANK))
+    # ---- its roof, the ladder, a lamp, a flag
+    for k in range(4): q = corr(.95, 3.7, waves=7, nv=2, rag=.10, seed=60 + k); place(q, T4((-1.85, -1.29 + .86 * k, 5.80 + .036 * (k % 2))) @ Ry(rad(86)))
+    lx = a + .62; [bar((lx, y, -.1), (a + .10, y, F + .95), .06, .06, PLANK) for y in (.26, -.26)]; [bar((lx - (lx - a - .10) * (z + .1) / (F + 1.05), -.30, z), (lx - (lx - a - .10) * (z + .1) / (F + 1.05), .30, z), .045, .045, RUST) for z in np.arange(.28, F + .7, .33)]
+    tube([(-a, -a, 5.6), (-a, -a, 7.1)], .025, IRON, 6); P.tarp(lambda u, v: (-a - .02 - .85 * v, -a + .06 * math.sin(v * 7) * v, 7.05 - .55 * u - .10 * v), 5, 7, CLOTH, .008, .35, .02); put([tyre_(.33, .2, 15)], T4((-a - .15, .9, 2.3)) @ Ry(PI / 2)); wire([(-a - .10, .9, F - .1), (-a - .13, .9, 2.60)])
+    return dict(ladder_cm=ue((lx + .45, 0, 0)), platform_top_cm=round(F * 100), ladder_top_cm=ue((a - .3, 0, F)), outside="any")
+
+
+def fort_brazier():
+    R_ = .29; H_ = .56; z0 = .34; b = lathe([(0, 0), (R_ - .01, 0), (R_, .02), (R_, H_), (R_ - .02, H_), (R_ - .02, .03), (0, .03)], (0, 0, z0), RUST, 22)
+    K.cut(b, *[rodc((.20 * math.cos(a), .20 * math.sin(a), z0 + z), (.5 * math.cos(a), .5 * math.sin(a), z0 + z), .036, 8) for k, z in ((0, .14), (1, .28)) for a in [2 * PI * (j + .5 * k) / 7 for j in range(7)]]); [tube([(.24 * math.cos(a), .24 * math.sin(a), z0 + .08), (.33 * math.cos(a), .33 * math.sin(a), 0)], .018, IRON, 6) for a in (.4, 2.5, 4.6)]
+    rng = random.Random(4); lathe([(0, z0 + .40), (.15, z0 + .385), (.268, z0 + .34), (.268, z0 + .30), (0, z0 + .30)], (0, 0, 0), COAL, 16)
+    for k in range(20): a, r = rng.uniform(0, 6.28), .22 * math.sqrt(rng.random()); chunk(rng.uniform(.035, .065), COAL, (r * math.cos(a), r * math.sin(a), z0 + .42), k)
+    for k in range(4): a = k * 1.6; place(grain(K.box((.46, .055, .05), (0, 0, 0), COAL if k % 2 else PLANK, foot=False)), T4((.05 * math.cos(a), .05 * math.sin(a), z0 + .53)) @ Rz(a) @ Ry(rad(-24)))
+    [bar((-.34, y, z0 + H_ + .012), (.34, y, z0 + H_ + .012), .016, .016, IRON) for y in (-.12, 0, .12)][:0]; lathe([(R_, 0), (R_ + .014, .004), (R_ + .014, .024), (R_, .028), (R_, 0)], (0, 0, z0 + H_ - .03), IRON, 22); return dict(fire_cm=ue((0, 0, z0 + .50)))
+
+
+def fort_bed():
+    for y in (-.36, 0, .36): grain(K.box((1.95, .10, .09), (0, y, 0), PLANK))
+    for k in range(9): grain(K.box((.17, .95, .028), (-.90 + .225 * k, .0, .09), PLANK))
+    [K.box((.07, .07, .62), (-1.0, y, 0), PLANK) for y in (.42, -.42)]; facing(car_door(PBLU), T4((-1.02, 0, .60)) @ Rz(0) @ Rx(rad(3)))
+    m = K.box((1.86, .86, .15), (.02, 0, .12), "canvas", bevel=.04); bpy.context.view_layer.update(); f = lambda u, v: (-.98 + 1.92 * u, -.43 + .86 * v, .275 + .018 * math.sin(u * 14) * math.sin(v * 6 + 1) - .03 * (abs(2 * v - 1) ** 6 + abs(2 * u - 1) ** 10)); P.tarp(f, 14, 8, "canvas", .02, 0, .010)
+    def bl(u, v): x = -.20 + 1.13 * u; w = -.62 + 1.24 * v; y = max(-.475, min(.475, w)); z = .325 - max(0, abs(w) - .475) * 1.55 + .022 * noise.noise(V((x * 5, w * 6, 2))) + .05 * math.exp(-((x + .15) / .07) ** 2); return (x, y + math.copysign(.02, w) * (abs(w) > .475), max(.08, z))
+    P.tarp(bl, 14, 16, CLOTH, .016, .0, .008); pl = lathe([(0, 0), (.13, .005), (.20, .04), (.215, .075), (.19, .115), (.10, .14), (0, .145)], (0, 0, 0), "canvas", 16); place(pl, T4((-.74, .02, .28)) @ Matrix.Diagonal((.85, 1.45, .95, 1))); put(flatten(can(T4((0, 0, 0)), PRED)), T4((.75, .74, 0)) @ Rz(.4) @ Matrix.Scale(.8, 4)); return dict(head="-x", sleeps_top_cm=30)
+
+
+def fort():
+    S_ = ["W32_Scrap", "W32_Cars"]
+    do("Fort_Wall", fort_wall, "4 m of a scrap fort's wall: iron sheets, car doors, tyres; its props behind", S_, .8, reach=1.0, extra_views=((0, 6, (0, 0, 1.6), 5.5, 45),)); do("Fort_Gate", fort_gate, "a scrap fort's gate, an opening of 2.6 m, its leaf swung back", S_, .8, reach=1.0, fig=(.5, .3, 0), extra_views=((0, 6, (0, 0, 1.8), 5.8, 45),)); do("Fort_Tower", fort_tower, "a scrap fort's watchtower, 3 x 3 m, its floor at 3.85 m, a ladder", S_, .8, reach=1.0, fig=(2.5, .9, 0), extra_views=((15, 20, (0, 0, 4.6), 6.5, 45),))
+    do("Fort_Brazier", fort_brazier, "a fire in a cut barrel", S_, .8, extra_views=((30, 40, (0, 0, .7), 1.8, 45),)); do("Fort_Bed", fort_bed, "a bed of pallets, a car's door at its head", S_, .8, extra_views=((30, 40, (0, 0, .3), 3.0, 45),))
+
+
 if __name__ == "__main__":
-    for make in (cars, road_things, junk): make()
+    for make in (cars, road_things, junk, buildings, aircraft, fort): make()
