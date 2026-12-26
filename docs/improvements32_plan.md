@@ -44,7 +44,7 @@ This file is the resume point: each PR's section says its state.
 
 ## PR 1: this plan
 
-## PR 2: the world (C++ `RDList32a.cpp`, `985 biomes`, `887 data,level`)
+## PR 2: the world (C++ `RDList32a.cpp`, `985 biomes`, `887 data,level`) - done
 
 The one change of the world and the save, so nothing later moves a place.
 
@@ -69,7 +69,7 @@ The one change of the world and the save, so nothing later moves a place.
 - **Tests:** `RDWildProbe -Biomes32` and `-NoWorld32` (cells of every biome, places and roads moved); `888 world32` (both entered; their ground's hue and
   grain read in the rendered picture, not from the data; the version; an old save); `888 gotobiome,travel,save14` again.
 
-## PR 3: Mesozoic plants (`plants32.py`, `985 plants`)
+## PR 3: Mesozoic plants (`plants32.py`, `985 plants`) - done
 
 Made in Blender: two cycads, two tree ferns, a monkey-puzzle araucaria (18 to 25 m), a ginkgo, a bald conifer (Cheirolepidiaceae), giant horsetails in
 clumps, a bennettite with its flower, seed ferns, ground ferns and club moss, fallen araucaria logs; each with a far form. Leaf and bark pictures from
@@ -89,7 +89,7 @@ mesh: planted feet's slide, the stride's speed, the lowest point, no limb throug
 **Tyrannosaurus** (12 m), **Allosaurus** (8.5 m), **Velociraptor** (feathered, 2 m), **Dilophosaurus** (6 m), **Spinosaurus** (14 m, by water), **Pteranodon** (6 m across,
 Glide and Flap), **Compsognathus** (1 m, in swarms). Clips: Idle, Walk, Run, Attack1 to 3 (bite, tail, claw), Roar, Hit, Death.
 
-## PR 6: what a monster can do (C++ `RDList32b.cpp`, `RDMonster.cpp`; no stage)
+## PR 6: what a monster can do (C++ `RDList32b.cpp`, `RDMonster.cpp`; no stage) - done
 
 What the dinosaurs, zombies and vehicles need and `ARDMonster` lacks. The other kinds are unchanged: each is a field that is off by default.
 
@@ -122,7 +122,7 @@ Packs copied from the library as `980 packs` does. Cracked earth and dust decals
 faded lines, leaning poles, **abandoned cars** in ones and queues, junk heaps, tyres, signs, ruined houses with an inside, a petrol station, a bunker's
 door, a crashed aircraft, a survivors' fort of scrap. Cars and wrecks can be searched. Dust storms and heat haze. **Test:** `888 waste32`.
 
-## PR 10: mutants and zombies (`mutants32.py`, `985 wastefoes`; `rd.WasteFoes32`)
+## PR 10: mutants and zombies (`mutants32.py`, `985 wastefoes`; `rd.WasteFoes32`) - done
 
 **New in Blender:** three mutants (a hulking brute, a many-armed crawler, a spitting bloater) and a wasteland dog, with all their clips. **From packs:** zombies (shambling,
 a few that run, thicker by night). They fight the survivors too. **Test:** `888 wastefoes32`.
@@ -135,7 +135,7 @@ a few that run, thicker by night). They fight the survivors too. **Test:** `888 
 - **Hers to find:** the rusty melee weapons, for the heroes who use their kinds. No firearm for her: it is not asked for.
 - **Test:** `888 survivors32`.
 
-## PR 12: junk vehicles (`junkcars32.py`, C++ `RDList32d.cpp`, `985 junkcars`; `rd.JunkCars32`)
+## PR 12: junk vehicles (`junkcars32.py`, C++ `RDList32d.cpp`, `985 junkcars`; `rd.JunkCars32`) - done
 
 - **Four made in Blender** as rigs: a spiked buggy, an armoured pickup with a gun on its bed, a war rig (a lorry with plates, 11 m), a sidecar motorcycle; wheels
   that turn and steer, springs, a driver and gunner seated, flames at the exhaust, a wreck of each.
