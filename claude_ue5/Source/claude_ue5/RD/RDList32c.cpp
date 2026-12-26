@@ -16,7 +16,11 @@
 #include "RD/RDSection.h"
 #include "RD/RDWild.h"
 #include "Components/CapsuleComponent.h"
+#include "Camera/CameraActor.h"
+#include "Camera/CameraComponent.h"
 #include "Components/SkeletalMeshComponent.h"
+#include "Components/StaticMeshComponent.h"
+#include "Engine/StaticMesh.h"
 #include "Engine/World.h"
 #include "HAL/IConsoleManager.h"
 
@@ -273,7 +277,7 @@ ARDMonster* ARDDungeonGenerator::HerdShaker32(const FVector& Her, float& BestD) 
 // ================================================================================================ the tests
 TArray<FString> ARDDungeonGenerator::GetHerds32(float Xm, float Ym, float HalfM) const
 {
-	TArray<FString> Out; if (!IsWildReady()) return Out;
+	TArray<FString> Out; if (!IsWildReady() || CVarRDHerds32.GetValueOnGameThread() == 0) return Out;
 	const FIntPoint A(FMath::FloorToInt((Xm - HalfM) / RDL32cCell), FMath::FloorToInt((Ym - HalfM) / RDL32cCell)), B(FMath::FloorToInt((Xm + HalfM) / RDL32cCell), FMath::FloorToInt((Ym + HalfM) / RDL32cCell));
 	auto Say = [&](const FHerd32& H)
 	{
@@ -294,6 +298,25 @@ int32 ARDDungeonGenerator::LayTestHerd32(FName Kind, float Xm, float Ym, int32 N
 	H.Id = 0x3000000 + HerdTests32++;
 	FLaidHerd32 L; L.H = H; L.Ms.SetNum(H.N); L.Down.Init(false, H.N); Herds32.Add(H.Id, L);
 	return H.Id;
+}
+
+AActor* ARDDungeonGenerator::LayTestWall32(const FVector& At, float Yaw, const FVector& Size)
+{
+	// (tests: a solid block of Size metres; Python cannot spawn into play)
+	FActorSpawnParameters Sp; Sp.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn; Sp.ObjectFlags |= RF_Transient;
+	AActor* A = GetWorld() ? GetWorld()->SpawnActor<AActor>(AActor::StaticClass(), FTransform::Identity, Sp) : nullptr; if (!A) return nullptr;
+	UStaticMeshComponent* C = NewObject<UStaticMeshComponent>(A);
+	C->SetMobility(EComponentMobility::Movable); C->SetStaticMesh(LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube"))); C->SetCollisionProfileName(TEXT("BlockAll"));
+	A->SetRootComponent(C); C->SetWorldTransform(FTransform(FRotator(0.f, Yaw, 0.f), At, Size)); C->RegisterComponent();
+	return A;
+}
+
+ACameraActor* ARDDungeonGenerator::LayTestCamera32(const FVector& At, const FRotator& Rot)
+{
+	FActorSpawnParameters Sp; Sp.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn; Sp.ObjectFlags |= RF_Transient;
+	ACameraActor* A = GetWorld() ? GetWorld()->SpawnActor<ACameraActor>(ACameraActor::StaticClass(), FTransform(Rot, At), Sp) : nullptr;
+	if (A && A->GetCameraComponent()) A->GetCameraComponent()->bConstrainAspectRatio = false;
+	return A;
 }
 
 void ARDDungeonGenerator::ClearTestHerds32()

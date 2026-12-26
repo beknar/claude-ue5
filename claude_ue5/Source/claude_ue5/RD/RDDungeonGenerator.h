@@ -5622,6 +5622,10 @@ public:
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List32") TArray<FString> GetHerds32(float Xm, float Ym, float HalfM) const;
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List32") int32 LayTestHerd32(FName Kind, float Xm, float Ym, int32 N, int32 Tier);
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List32") void ClearTestHerds32();
+	/** tests: a solid block of Size metres stood at At */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List32") AActor* LayTestWall32(const FVector& At, float Yaw, const FVector& Size);
+	/** tests: a camera of the test's own */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List32") class ACameraActor* LayTestCamera32(const FVector& At, const FRotator& Rot);
 	/** giants killed by no doing of hers this session: not laid again until the game is loaded */
 	TSet<int32> GiantsDown18;
 	bool bGiantShakeOn18 = false;

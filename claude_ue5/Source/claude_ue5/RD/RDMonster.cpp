@@ -1071,7 +1071,7 @@ bool ARDMonster::TickCombat(float Dt)
 		CombatBranch = TEXT("reach");
 		// (the list of 2026-12-25, PR 6: a kind whose blows have ways of their own: it turns only while none of them goes where its foe is)
 		const int32 Ka = Arcs32.Num() > 0 ? PickArc32(D) : -1;
-		if (Ka < 0) Face(D, Dt);
+		if (Ka < 0) Face(ArcWay32(D), Dt);
 		if (AttackCooldown <= 0.f && AttackAnims.Num() > 0 && (Arcs32.Num() > 0 ? Ka >= 0 : FVector::DotProduct(D.GetSafeNormal(), GetActorForwardVector()) > 0.6f))
 		{
 			const int32 K = Arcs32.Num() > 0 ? Ka : R.RandRange(0, AttackAnims.Num() - 1);

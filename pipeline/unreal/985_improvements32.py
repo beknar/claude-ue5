@@ -5,6 +5,7 @@
            name, the regions' landmarks, collectibles, herbs, hot regions, far storms, potions' terrain, the swarms (SWARMS below; no animals: the
            steppes' are PR 7's). Run it again after 887 data, 912, 924, 926, 936, 938 data, 943 data, 951 tents, 979 potions or 980 monsters (those
            read the same json, so only 887 data and 890 fauna leave something for it to do)
+  ground   on brokenspire: the two biomes' ground alone from biomes.json (colours, layers, ponds, relief), their plants and later stages' marks left
   caves    on the cave level (PR 2): the caves' regions (treasure16.json) name the two; run it after 945 items or 945 level
   villages[=all|=<part>+<part>]  the forge, holy and arcane villages (PR 13, villages32.py): their kits' meshes (those missing, all, or those named), their pieces,
            houses, gates and words on brokenspire; run it again after 916, then 951 windows
@@ -106,6 +107,19 @@ def biomes():
     g.modify(); assert les.save_current_level()
 
 
+def ground():
+    """the new biomes' ground alone (its colours, its layers, its ponds) from biomes.json onto the level's rows: their plants and the marks later stages put on them stay"""
+    les, g = level("brokenspire")
+    keep = sys.argv; sys.argv = ["887", "none"]
+    sp = importlib.util.spec_from_file_location("w887", os.path.join(HERE, "887_wilderness.py")); W = importlib.util.module_from_spec(sp); sp.loader.exec_module(W); sys.argv = keep
+    new, _ = W.biome_rows(js("wilderness", "biomes.json"), NEW); bs = list(g.get_editor_property("wild_biomes")); n = 0
+    for b in new:
+        i = next(k for k, r in enumerate(bs) if str(r.get_editor_property("name")) == str(b.get_editor_property("name"))); r = bs[i]
+        for p in ("color_a", "color_b", "rock", "layers", "ponds", "base", "amp", "swale", "swale_m", "relief_flat", "local_flat", "drain_m", "drain_len_m", "drain_w"): r.set_editor_property(p, b.get_editor_property(p))
+        bs[i] = r; n += 1
+    g.set_editor_property("wild_biomes", bs); g.modify(); assert les.save_current_level(); P(f"the ground of {n} biomes")
+
+
 def caves():
     les, g = level("caves"); rows(g, "cave_regions16", named(js("caves", "treasure16.json")), "cave regions"); g.modify(); assert les.save_current_level()
 
@@ -127,7 +141,7 @@ def module(name):
     return x
 
 
-FUN = {"biomes": biomes, "caves": caves, "plants": plants, "villages": villages,
+FUN = {"biomes": biomes, "ground": ground, "caves": caves, "plants": plants, "villages": villages,
        "things": lambda folder="": module("things32_ue").run(P, folder),
        "wastefoes": lambda again="": module("creatures32_ue").run(P, level, "waste_game.json", again),
        "dinofoes": lambda again="": module("creatures32_ue").run(P, level, "dinos_game.json", again),

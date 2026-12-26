@@ -318,10 +318,12 @@ public:
 	bool BodyOnSegment32(const FVector& A, const FVector& B, float Pad, float& T, FVector& At) const;
 	/** she is eased out of its body; never through a wall: pinned, she is let through for a moment */
 	void PushHer32(float Dt);
-	float PinnedT32 = 0.f, LetUntil32 = -100.f;
+	float PinnedT32 = 0.f, LetUntil32 = -100.f, PushedCm32 = 0.f; int32 LetBy32 = 0;
 	/** its blow's way: whether the attack swinging reaches a foe at D; an attack whose way D is in (-1: none) */
 	bool BlowReaches32(const FVector& D) const;
 	int32 PickArc32(const FVector& D);
+	/** the way to face so that the nearest of its blows' ways points along D (a tail's: its back to its foe) */
+	FVector ArcWay32(const FVector& D) const;
 	int32 SwingK32 = -1;
 	/** one clip: crossfaded for a kind with a run, else played as before; the playing clip's rate; the clip now */
 	void Clip32(UAnimationAsset* A, bool bLoop, float Blend = 0.15f, float Start = 0.f, float Rate = 1.f);
@@ -427,8 +429,8 @@ public:
 	/** the way round a lair's cover, outside its walls, from From's side to To's (none when they are on the same side) */
 	void CoverRound(const FVector& From, const FVector& To, TArray<FVector>& Out) const;
 	/** the list of 2026-11-10: an ambush's: it hunts her until HuntUntil (game seconds), from any distance under 150 m */
-	UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "RandomDungeon") bool bHunting = false;
-	UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "RandomDungeon") float HuntUntil = 0.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon") bool bHunting = false;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon") float HuntUntil = 0.f;
 	/** the list of 2026-11-14 (a scenery's ambush: "tall grass that hides predators"): it notices her no farther than this (cm) until
 	 *  its ambush is sprung (-1: its noticing as every monster's) */
 	UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "RandomDungeon") float NoticeCap = -1.f;
