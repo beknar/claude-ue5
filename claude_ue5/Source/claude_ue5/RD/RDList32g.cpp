@@ -191,3 +191,23 @@ FString ARDDungeonGenerator::GetWaste32Line() const
 	for (const FWeed32& W : Weeds32) S += FString::Printf(TEXT("%s%.0f %.0f %.0f %.0f %.0f %.0f"), S.IsEmpty() ? TEXT("") : TEXT(";"), W.At.X, W.At.Y, W.Comp.IsValid() ? W.Comp->GetComponentLocation().Z : 0.0, WildGroundZ(W.At), W.Gone, W.Lift);
 	return FString::Printf(TEXT("%d|%.3f|%d|%d|%s"), bInWaste32 ? 1 : 0, Haze32, HazePost32 && HazePost32->bEnabled ? 1 : 0, Weeds32.Num(), *S);
 }
+
+// ================================================================================================ a flat piece along the slope
+// (a road's 12 m of asphalt or a tar pit set level on its lowest corner's ground lies under the sand on the uphill side: laid on the plane
+// that fits the ground within R of its middle, raised by the most the ground stands over that plane (30 cm at most), less its sink; by its own origin, which its kit puts
+// on the ground's line, so two pieces made about one origin (the pit and its tar) stay together)
+void RDLaySlope32(ARDDungeonGenerator* G, UStaticMeshComponent* Pc, const FVector2D& At, float Yaw, float R, float SinkCm)
+{
+	if (!G || !Pc || !Pc->GetStaticMesh() || R <= 1.f) return;
+	const int32 N = 16; double H0 = 0.0, Sx = 0.0, Sy = 0.0, Sxx = 0.0; TArray<FVector> Ps;
+	for (int32 I = 0; I <= N; ++I)
+	{
+		const double A = I * 2.0 * PI / (N / 2), D = I == N ? 0.0 : I < N / 2 ? R : R * 0.55;
+		const FVector P(FMath::Cos(A) * D, FMath::Sin(A) * D, 0.0); const double H = G->WildPartsGroundZ(FVector(At.X + P.X, At.Y + P.Y, 0.0));
+		Ps.Add(FVector(P.X, P.Y, H)); H0 += H; Sx += P.X * H; Sy += P.Y * H; Sxx += P.X * P.X;
+	}
+	H0 /= Ps.Num(); const double Bx = Sx / Sxx, By = Sy / Sxx; double Over = 0.0;
+	for (const FVector& P : Ps) Over = FMath::Max(Over, P.Z - (H0 + Bx * P.X + By * P.Y));
+	const FQuat Q = FQuat::FindBetweenNormals(FVector::UpVector, FVector(-Bx, -By, 1.0).GetSafeNormal()) * FRotator(0.f, Yaw, 0.f).Quaternion();
+	Pc->SetWorldLocationAndRotation(FVector(At.X, At.Y, H0 + FMath::Min(Over, 30.0) - SinkCm), Q);
+}

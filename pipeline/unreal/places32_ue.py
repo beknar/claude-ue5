@@ -25,7 +25,8 @@ def decal(name, tex, src, again):
     MEL.delete_all_material_expressions(m); m.set_editor_property("blend_mode", unreal.BlendMode.BLEND_TRANSLUCENT); E = lambda c, x, y: MEL.create_material_expression(m, c, x, y); MP = unreal.MaterialProperty
     d = E(unreal.MaterialExpressionTextureSample, -700, 0); d.texture = F.texture(os.path.join(src, tex + "_D.png"), DIR + "/Tex", "D", again); n = E(unreal.MaterialExpressionTextureSample, -700, 300)
     n.texture = F.texture(os.path.join(src, tex + "_N.png"), DIR + "/Tex", "N", again); n.sampler_type = unreal.MaterialSamplerType.SAMPLERTYPE_NORMAL; r = E(unreal.MaterialExpressionConstant, -300, 600); r.r = 0.9
-    MEL.connect_material_property(d, "RGB", MP.MP_BASE_COLOR); MEL.connect_material_property(d, "A", MP.MP_OPACITY); MEL.connect_material_property(n, "RGB", MP.MP_NORMAL); MEL.connect_material_property(r, "", MP.MP_ROUGHNESS)
+    k = E(unreal.MaterialExpressionMultiply, -300, 0); k.set_editor_property("const_b", 0.42 if name.startswith("print") else 1.0); MEL.connect_material_expressions(d, "RGB", k, "A")          # (a print is darker than the ground round it: at the picture's own colour it was not seen)
+    MEL.connect_material_property(k, "", MP.MP_BASE_COLOR); MEL.connect_material_property(d, "A", MP.MP_OPACITY); MEL.connect_material_property(n, "RGB", MP.MP_NORMAL); MEL.connect_material_property(r, "", MP.MP_ROUGHNESS)
     MEL.recompile_material(m); eal.save_loaded_asset(m, False); return m
 
 

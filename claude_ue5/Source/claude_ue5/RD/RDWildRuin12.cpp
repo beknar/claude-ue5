@@ -773,6 +773,14 @@ void ARDDungeonGenerator::LayWildParts(ARDWildChunk* C, const FRDWildPlace& P, c
 			{
 				if (bFar) { Pc->SetCachedMaxDrawDistance(0.f); Pc->bNeverDistanceCull = true; }
 				Dress(Pc);
+				// (the list of 2026-12-25: lay=<radius m>: a flat piece (a road, a pool) laid along the ground's own slope)
+				if (const float Lay = RDR12Num(M, TEXT("lay"), 0.f, R); Lay > 0.f)
+				{
+					extern void RDLaySlope32(ARDDungeonGenerator*, UStaticMeshComponent*, const FVector2D&, float, float, float);
+					RDLaySlope32(this, Pc, Wxy * 100.0, Wyaw, Lay * 100.f, SinkCm);
+					++Rec.Pieces; Rec.Comps.Add(Pc); Rec.Lifts.Add(-1.f); SeeOnly(Pc);
+					continue;
+				}
 				// (its lift: its part's, and the rise it stands on (the floating test reads its bottom against the land))
 				const FVector Wc(Wxy.X * 100.0, Wxy.Y * 100.0, 0.0);
 				++Rec.Pieces; Rec.Comps.Add(Pc); Rec.Lifts.Add(A.Z * 100.f + (WildPartsLand.Num() > 0 ? WildPartsGroundZ(Wc) - WildGroundZ(Wc) : 0.f)); SeeOnly(Pc);
