@@ -39,6 +39,7 @@ Guidance for Claude Code in this repository. See README.md for what the project 
   - PR 12 `985 junkcars[=again]`: the wasteland's four junk vehicles (Blender first: `junkcars32_tex.py`, `junkcars32.py`; `rdc_sound_prep.py SourceArt/list32/cars32_sounds.json SourceArt/list32/audio_cars32`), `rd.JunkCars32`; C++ `RD/RDList32d.cpp`; its test `888 junkcars32 -Light`.
   - PR 10 `985 wastefoes[=again]`: the wasteland's mutants (Blender first: `mutants32.py`) and zombies and their groups (`rdc_sound_prep.py SourceArt/list32/foes32_sounds.json SourceArt/list32/audio_foes32` first); then `979 types,resist`, `869`; its test `888 wastefoes32 -Light`.
   - PR 11 `985 survivors[=again]`: the raiders, their rusted arms (Blender first: `rustarms32.py`; `rdc_sound_prep.py SourceArt/list32/raiders32_sounds.json SourceArt/list32/audio_raiders32`), cover and reloads, `rd.Guns32`; C++ `RD/RDList32f.cpp`; its test `888 survivors32 -Light`.
+  - PRs 13 to 16 `985 villages`: the forge, holy and arcane villages (Blender first: `village32.py`; run it after `916`, then `951 windows`, `887 symbols`, `869`), `rd.Village32`, `rd.Walkers32`; C++ `RD/RDList32e.cpp`, `RDWalkers31.cpp`; its tests `888 village32,walkers32 -Light` (`village32=forge|holy|arcane|0`).
 - **One-off probes:** keep them out of `pipeline/` (use a scratch directory) unless they become a pipeline stage.
 - **Idempotent:** scripts delete what they previously generated (by tag, label or asset path) and rebuild it. Spawned actors are tagged:
   - `castle_gen`: `340` (doors, floors, containers)
