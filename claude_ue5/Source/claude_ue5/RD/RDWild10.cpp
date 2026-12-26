@@ -128,7 +128,10 @@ bool ARDDungeonGenerator::FitWildHouse(ARDWildChunk* C, UStaticMeshComponent* Sm
 		// hold): its outward way is its wall's, its leaf's way from its mesh's middle)
 		if (!bInside) continue;
 		const float Xw = FMath::Max(FMath::Abs(H->InMin.X), FMath::Abs(H->InMax.X)), Yw = FMath::Max(FMath::Abs(H->InMin.Y), FMath::Abs(H->InMax.Y));
-		const bool bXWall = FMath::Abs(D.Pivot.X) >= 0.8f * Xw;
+		// (the list of 2026-12-25: the villages' own houses run deeper behind than before: a door measured against the farther wall was no door at
+		// all, its leaf shut for good, in four designs of 15; against its own side's wall)
+		const float Xo = H->FloorZ > 0.f ? FMath::Abs(D.Pivot.X >= 0.f ? H->InMax.X : H->InMin.X) : Xw;
+		const bool bXWall = FMath::Abs(D.Pivot.X) >= 0.8f * Xo;
 		if (!bXWall && FMath::Abs(D.Pivot.Y) < 0.8f * Yw) continue;
 		FVector Lead(0.f, D.Width * 0.5f, 0.f);          // (from the hinge to the doorway's middle, the house's frame)
 		FVector Ld(0.f, D.Width >= 0.f ? 1.f : -1.f, 0.f);
