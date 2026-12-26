@@ -1,0 +1,24 @@
+{
+  "comment": "the list of 2026-12-25, PR 12: the junk vehicles in the game (985 junkcars; docs/improvements32_plan.md): each one's row of the monsters' table (hp and dmg against its tier's; blow, shot and resists read by 979 too), how it drives and fights (what junkcars32.json does not measure), its crew, and the convoys the wasteland lays (RD/RDList32c.cpp, RDList32d.cpp). Lengths in cm, times in seconds",
+  "kinds": [
+    {"name": "Junk_Buggy32", "title": "Junk Buggy", "model": "Buggy", "clips": {"idle": "Idle", "walk": "Drive", "hit": "Hit", "death": "Death"}, "hp": 2.0, "dmg": 1.0, "radius": 95, "half_height": 100, "sound": "Junkcar", "blow": "Blunt", "resists": [["Pierce", 0.4, "Fixed", "a point goes through a panel and little else"], ["Lightning", -0.35, "Fixed", "its wiring burns"], ["Blunt", -0.2, "Fixed", "axles and joints break under a blow"]],
+     "car": {"top": 1600, "cruise": 850, "accel": 620, "sight": 7000, "keep_off": 0, "ram": 1.4, "round": false, "burst": 4, "gap": 0.13, "spread": 0.03, "engine": [-130, 0, 110], "boom_cm": 520}},
+    {"name": "Junk_Pickup32", "title": "Armed Pickup", "model": "Pickup", "clips": {"idle": "Idle", "walk": "Drive", "hit": "Hit", "death": "Death"}, "hp": 2.8, "dmg": 1.05, "radius": 105, "half_height": 115, "sound": "Junkcar", "blow": "Blunt", "resists": [["Pierce", 0.45, "Fixed", "plates welded over its doors"], ["Lightning", -0.35, "Fixed", "its wiring burns"], ["Blunt", -0.2, "Fixed", "axles and joints break under a blow"]],
+     "car": {"top": 1450, "cruise": 800, "accel": 480, "sight": 7000, "keep_off": 1900, "ram": 1.6, "round": true, "burst": 6, "gap": 0.12, "spread": 0.03, "engine": [190, 0, 105], "boom_cm": 600}},
+    {"name": "Junk_WarRig32", "title": "War Rig", "model": "WarRig", "clips": {"idle": "Idle", "walk": "Drive", "hit": "Hit", "death": "Death"}, "hp": 6.0, "dmg": 1.3, "radius": 150, "half_height": 170, "sound": "Junkcar", "blow": "Blunt", "resists": [["Pierce", 0.55, "Fixed", "a plough before it and plate along its sides"], ["Slash", 0.25, "Fixed", "plate turns an edge"], ["Lightning", -0.35, "Fixed", "its wiring burns"], ["Blunt", -0.2, "Fixed", "axles and joints break under a blow"]],
+     "car": {"top": 1150, "cruise": 750, "accel": 260, "sight": 8000, "keep_off": 0, "ram": 2.4, "round": true, "burst": 8, "gap": 0.11, "spread": 0.035, "engine": [390, 0, 210], "boom_cm": 900}},
+    {"name": "Junk_Sidecar32", "title": "Sidecar Raider", "model": "Sidecar", "clips": {"idle": "Idle", "walk": "Drive", "hit": "Hit", "death": "Death"}, "hp": 1.4, "dmg": 0.9, "radius": 75, "half_height": 80, "sound": "Junkcar", "blow": "Blunt", "resists": [["Pierce", 0.2, "Fixed", "little to hit but frame"], ["Lightning", -0.35, "Fixed", "its wiring burns"], ["Blunt", -0.25, "Fixed", "a light frame bends"]],
+     "car": {"top": 1700, "cruise": 900, "accel": 700, "sight": 7000, "keep_off": 1400, "ram": 1.0, "round": false, "burst": 3, "gap": 0.14, "spread": 0.035, "engine": [12, -42, 55], "boom_cm": 450}}
+  ],
+  "shot": {"range": 3600, "min": 250, "share": 0.28, "cooldown": 2.6, "speed": 6500, "scale": 1.0, "theme": "Bullet", "type": "Pierce", "fx": "/Game/SciFi_Impacts/FX/NS_Tracer_Orange", "muzzle": "/Game/MuzzleFlash3D/FX/Modern/NS_MuzzleFlash_4X", "hit": "/Game/Bullet_ImpactFX/FX/NS_Impact_Metal"},
+  "fx": {
+    "exhaust": ["/Game/ClassicVehicleSet_V2/Lib_MGN/VFX/Niagara/NS_Car_Exhaust_Smoke", 1.0], "dust": ["/Game/UltimateHorsePack/VFX/NiagaraSystems/FXS_HorseDecelerate_Dirt", 2.5], "smoke": ["/Game/Desert_Outpost/VFX/NS_Smoke01", 0.6],
+    "spark": ["/Game/Dragon_graveyard/Fx/Sparks/NS_sparks", 1.0], "fire": ["HouseFire29System", 1.0], "boom": ["/Game/Feather/Demo/StarterContent/Particles/P_Explosion", 2.2]
+  },
+  "crew": {"clip": "/Game/RandomDungeon/Anims/Town/Work/AS_Town_Drive", "over_cushion_cm": 10, "bodies": ["/Game/NPC_Distopia/Mesh/Mesh_UE5/Full/SK_UE5_NPC_Distopia_Full_0[1-9]", "/Game/Dystopia_Pack/Dystopian_general/Mesh/Mesh_UE5/Full/.*_0[1-3]"]},
+  "loot": ["Clockwork Gear|0.6", "Iron Ore|0.5", "Coal|0.4", "Leather Strips|0.35"],
+  "herds": [
+    {"id": "Junk_Raiders", "defs": ["Junk_Buggy32", "Junk_Sidecar32", "Junk_Pickup32"], "shares": [1, 1, 0.8], "biomes": ["wasteland"], "n": [1, 2], "weight": 0.8, "spread_m": 11, "round_m": 260, "turn_m": 22, "drive_cms": 850},
+    {"id": "Junk_Convoy", "defs": ["Junk_WarRig32", "Junk_Pickup32", "Junk_Buggy32", "Junk_Sidecar32"], "shares": [0, 1, 1, 0.7], "biomes": ["wasteland"], "n": [3, 5], "weight": 0.45, "spread_m": 16, "round_m": 320, "turn_m": 30, "drive_cms": 750}
+  ]
+}

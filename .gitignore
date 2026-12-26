@@ -188,3 +188,4 @@ claude_ue5/SourceArt/list30/rogue30/
 # the list of 2026-12-25 (pipeline/blender_numpy/junkcars32.py, junkcars32_tex.py): the kits' FBX and the painted textures; their json is committed
 claude_ue5/SourceArt/list32/kits/
 claude_ue5/SourceArt/list32/tex/
+claude_ue5/SourceArt/list32/audio_*/

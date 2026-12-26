@@ -300,9 +300,23 @@ def weapon_hurts(w, spells):
     return True
 
 
+def own32():
+    """the kinds of the list of 2026-12-25 (SourceArt/list32/*_game.json): their types and resistances are their own rows' (985 wrote them), by name"""
+    out = {}; d = os.path.join(SA, "list32")
+    for f in sorted(os.listdir(d)) if os.path.isdir(d) else []:
+        if f.endswith("_game.json"):
+            j = json.load(open(os.path.join(d, f), encoding="utf-8"))
+            for k in j.get("kinds", []): out[k["name"]] = (k["blow"], (k.get("shot") or (j.get("shot") if k.get("car") else None) or {}).get("type"), k.get("resists", []))
+    return out
+
+
+OWN32 = own32()
+
+
 def monster_types(d):
     """(blow, shot, beam, why) of a monster def"""
     n = str(d.get_editor_property("name"))
+    if n in OWN32: return OWN32[n][0], OWN32[n][1], None, "985"
     if n in MON:
         m = MON[n]; return m["blow"], m["shot"], m.get("beam"), "table"
     ws = words(n); blow = "Blunt"
@@ -649,6 +663,7 @@ def nature_of(n):
 def monster_resists(d):
     """(nature, body, [(type, share, rule, why)]) of a monster def, by the plan's rules"""
     n = str(d.get_editor_property("name")); ws = words(n)
+    if n in OWN32: return None, None, [(r[0], float(r[1]), r[2], r[3]) for r in OWN32[n][2]]
     ents = []; tiered = set()
     def add(t, s, rule, why):
         if rule != "Fixed":

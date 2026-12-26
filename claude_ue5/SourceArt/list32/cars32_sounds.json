@@ -1,0 +1,23 @@
+{
+  "comment": "the list of 2026-12-25, PR 12: the junk vehicles' sounds, converted by blender_numpy/rdc_sound_prep.py SourceArt/list32/cars32_sounds.json SourceArt/list32/audio_cars32 and read by 985 junkcars. Car.Engine an old V8 driven slowly (a steady stretch of the recording, its end woven into its start), pitched in play by the speed. Chosen by name and measured levels; nobody here heard them",
+  "root": "I:/game assets",
+  "packs": {
+    "mustang": "gdc 2026 soniss audio/SoundBits - Cars - Mad Mustang Mercury",
+    "honda": "gdc 2026 soniss audio/SoundBits - Motorcycles - Honda",
+    "kawa": "gdc 2026 soniss audio/SoundBits - Motorcycles - Kawasaki",
+    "moan": "gdc 2026 soniss audio/The Noisery - Moaning Metal",
+    "impacts": "gamedevmarket assets/Sci Fi Sound Effects Bundle/Stormwave Audio Sci-Fi Sound Effects Bundle/Impacts",
+    "guild": "complete rpg creator bundle/combat sounds bundle collection/The_Sound_Guild_Combat_Sounds_Bundle/WAV - 44100 Hz - 16 Bit",
+    "guns": "gamedevmarket assets/Sci Fi Sound Effects Bundle/Stormwave Audio Sci-Fi Sound Effects Bundle/Weapons/Ballistic Weapons",
+    "booms": "gamedevmarket assets/Sci Fi Sound Effects Bundle/Stormwave Audio Sci-Fi Sound Effects Bundle/Weapons/Explosions"
+  },
+  "sets": {
+    "Car.Engine": {"from": [["mustang", "VEHCar_.*\\.wav$"]], "cut": [5.5, 9.0], "loop": true, "weave": 1.2, "level": -20, "volume": 0.9, "pitch_var": 0.0, "inner": 500, "falloff": 6500},
+    "Car.Horn": {"from": [["honda", "VEHHorn_.*\\.wav$"], ["kawa", "VEHHorn_.*\\.wav$"]], "max_len": 2.0, "level": -16, "volume": 0.9, "pitch": 0.72, "pitch_var": 0.1, "inner": 700, "falloff": 7000},
+    "Car.Crash": {"from": [["moan", "DSGNImpt_.*\\.wav$"], ["impacts", "Gritty Sci-Fi Impact.*\\.wav$"]], "max": 6, "max_len": 2.5, "level": -16, "volume": 1.0, "pitch_var": 0.1, "inner": 500, "falloff": 5000},
+    "Car.Ram": {"from": [["impacts", "Gritty Sci-Fi Impact.*\\.wav$"], ["guild", "Fantasy_Combat_Sounds_0[12]/Metal_Hit(_\\d+)?\\.wav$"]], "max": 6, "max_len": 1.5, "level": -14, "volume": 1.0, "pitch": 0.8, "pitch_var": 0.08, "inner": 500, "falloff": 4500},
+    "Car.Hit": {"from": [["guild", "Fantasy_Combat_Sounds_0[12]/Metal_Hit.*\\.wav$"], ["guild", "Sword_Combat_Sounds/Block_Metal_Armour.*\\.wav$"]], "max": 6, "max_len": 0.9, "level": -20, "volume": 0.75, "pitch": 1.15, "pitch_var": 0.12, "inner": 300, "falloff": 3000},
+    "Car.Gun": {"from": [["guns", "Sci-Fi (Small )?Ballistic Weapon Shot \\d+\\.wav$"]], "max": 6, "max_len": 0.7, "level": -16, "volume": 0.8, "pitch": 0.9, "pitch_var": 0.06, "inner": 600, "falloff": 8000},
+    "Car.Boom": {"from": [["booms", "Heavy Gritty Sci-Fi Explosion \\d+\\.wav$"], ["booms", "Sci-Fi Fiery Explosion \\d+\\.wav$"]], "max": 5, "max_len": 4.0, "level": -13, "volume": 1.0, "pitch_var": 0.08, "inner": 1200, "falloff": 12000}
+  }
+}
