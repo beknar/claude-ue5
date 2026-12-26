@@ -49,7 +49,7 @@ def onto(g, J, template, frames, tex):
     # ---- the rusty weapons
     made = []; fits_n = 0
     for w in J["weapons"]:
-        m = unreal.load_asset(w["mesh"]) if EAL.does_asset_exist(w["mesh"]) else None; assert m, ("run 985 survivors first: no", w["mesh"])
+        mp = f"/Game/RandomDungeon/List32/Foes/RustArms/SM_Rust_{w['mesh']}"; m = unreal.load_asset(mp) if EAL.does_asset_exist(mp) else None; assert m, ("run 985 survivors first: no", mp)
         key = "".join(c for c in w["like"].replace("'", " ").title() if c.isalnum()); assert key in frames, ("no frame of", w["like"], key); f0 = frames[key]
         F = frame(f0["origin"], f0["x"], f0["y"]); Fn = frame((0, 0, 0), (1, 0, 0), (0, 0, 1)); like0 = f"{w['like']}"
         for b in BANDS:
