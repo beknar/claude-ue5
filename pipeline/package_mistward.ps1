@@ -156,6 +156,12 @@ public static class RDWin {
 @{ name = "lavabank"; args = @("-RDStartHero=Warrior", "-RDTownGo=biome:lava", "-RDMarkFile=$mark"); secs = 210; castle = $true; want = "biome|[vgb][oeu][lor][ctn]*|*" },
 @{ name = "marsh"; args = @("-RDStartHero=Warrior", "-RDTownGo=biome:marshes", "-RDMarkFile=$mark"); secs = 210; castle = $true; want = "biome|marshes|*" },
 @{ name = "peaks"; args = @("-RDStartHero=Warrior", "-RDTownGo=biome:peaks", "-RDMarkFile=$mark"); secs = 210; castle = $true; want = "biome|mountains and peaks|*" },
+# (the list of 2026-12-25: its two lands, and a village of each of its kinds)
+@{ name = "steppes"; args = @("-RDStartHero=Warrior", "-RDTownGo=biome:dinosaur_steppes", "-RDMarkFile=$mark"); secs = 210; castle = $true; want = "biome|dinosaur steppes|*" },
+@{ name = "wasteland"; args = @("-RDStartHero=Warrior", "-RDTownGo=biome:wasteland", "-RDMarkFile=$mark"); secs = 210; castle = $true; want = "biome|wasteland|*" },
+@{ name = "village_forge"; args = @("-RDStartHero=Warrior", "-RDTownGo=biome:village_forge", "-RDMarkFile=$mark"); secs = 210; castle = $true; want = "biome|village Forge *|*" },
+@{ name = "village_holy"; args = @("-RDStartHero=Warrior", "-RDTownGo=biome:village_holy", "-RDMarkFile=$mark"); secs = 210; castle = $true; want = "biome|village Holy *|*" },
+@{ name = "village_arcane"; args = @("-RDStartHero=Warrior", "-RDTownGo=biome:village_arcane", "-RDMarkFile=$mark"); secs = 210; castle = $true; want = "biome|village Arcane *|*" },
 # (the list of 2026-12-14's PR 15 (RD/RDList28m.cpp): PCG at run time's gate, in a Development package only (its verdict is in the log): a
 #  grasslands and a pine forest point with rd.WildPcg28 0 then 1, the plants of 977 pcg's kinds counted, a set line walked at 30 m/s for
 #  50 s each time; "pcg28|fast|..." or "pcg28|notfast|..." (no mark when the rules' counts differ by more than 10 % or the graphs laid

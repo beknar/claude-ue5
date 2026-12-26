@@ -25,8 +25,10 @@ bool ARDDungeonGenerator::TickGoBiome29(APawn* P, float Now, FString& Why)
 	{
 	case 0:
 	{
+		GI->Go15Name.ReplaceInline(TEXT("_"), TEXT(" "));          // (a command line's argument holds no space)
 		// (the list of 2026-12-24: "biome:lava", "biome:lava river": on a lava's bank by rd.GoToLava's way, facing it)
-		const FString R = GI->Go15Name.StartsWith(TEXT("lava")) ? ConsoleGoToLava31(GI->Go15Name.Mid(4).TrimStartAndEnd()) : ConsoleGoToBiome(GI->Go15Name);
+		// (the list of 2026-12-25: "biome:village forge" (holy, arcane): to the square of the nearest village of that kind)
+		const FString R = GI->Go15Name.StartsWith(TEXT("village")) ? ConsoleGoToVillage32(GI->Go15Name.Mid(7).TrimStartAndEnd()) : GI->Go15Name.StartsWith(TEXT("lava")) ? ConsoleGoToLava31(GI->Go15Name.Mid(4).TrimStartAndEnd()) : ConsoleGoToBiome(GI->Go15Name);
 		UE_LOG(LogRDPackage29, Log, TEXT("RDGO29 biome %s: %s"), *GI->Go15Name, *R);
 		if (!R.StartsWith(TEXT("ok|")))
 		{
@@ -46,8 +48,15 @@ bool ARDDungeonGenerator::TickGoBiome29(APawn* P, float Now, FString& Why)
 		if (Dt < RDPk29CountS) return true;
 		const FVector L = P->GetActorLocation();
 		const FString Here = Wild->BiomeName(Wild->BiomeAt(L.X / 100.0, L.Y / 100.0));
+		// (in a village: its kind and how many of its pieces are laid in place of the biome's name)
+		FString Where = Here;
+		if (GI->Go15Name.StartsWith(TEXT("village")))
+		{
+			Where = TEXT("no village"); double Best = 25000.0;
+			for (const FVillage32& V : Villages32) if (const double D = FVector2D::Distance(V.MidM * 100.0, FVector2D(L)); D < Best) { Best = D; Where = FString::Printf(TEXT("village %s %d"), VillageKind32(V.Style), V.Pieces.Num()); }
+		}
 		const double Fps = GI->Go15Frames29 / FMath::Max(Dt, 0.001);
-		WriteTestMark(TEXT("biome"), FString::Printf(TEXT("%s|%.1f|%.0f"), *Here, Fps, Dt));
+		WriteTestMark(TEXT("biome"), FString::Printf(TEXT("%s|%.1f|%.0f"), *Where, Fps, Dt));
 		UE_LOG(LogRDPackage29, Log, TEXT("RDGO29 biome %s: at %s, %.1f frames a second over %.0f s"), *GI->Go15Name, *Here, Fps, Dt);
 		GI->Go15.Reset();
 		return true;

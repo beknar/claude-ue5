@@ -71,15 +71,15 @@ bool ARDMonster::FindCover32(const FVector& Foe, FVector& Behind, FVector& Peek)
 	for (int32 Ring = 0; Ring < 2; ++Ring)
 		for (int32 I = 0; I < 10; ++I)
 		{
-			const float A = 2.f * PI * (I + 0.5f * Ring) / 10.f, R = Ring == 0 ? 450.f : 900.f;
-			FVector C = L + FVector(FMath::Cos(A) * R, FMath::Sin(A) * R, 0.f);
+			const float A = 2.f * PI * (I + 0.5f * Ring) / 10.f, Rc = Ring == 0 ? 450.f : 900.f;
+			FVector C = L + FVector(FMath::Cos(A) * Rc, FMath::Sin(A) * Rc, 0.f);
 			const float ToFoe = FVector::Dist2D(C, Foe);
 			if (ToFoe < Gun32.Keep * 0.6f || ToFoe > RangedRange) continue;
 			// (the ground there, no more than a step a metre up or down; nothing in the way there at its waist)
 			FHitResult H; FCollisionQueryParams Q(SCENE_QUERY_STAT(RDCoverGround32), false, this);
 			if (!W->LineTraceSingleByObjectType(H, C + FVector(0, 0, 300.f), C - FVector(0, 0, 500.f), FCollisionObjectQueryParams(ECC_WorldStatic), Q)) continue;
 			C.Z = H.ImpactPoint.Z + Hh;
-			if (FMath::Abs(C.Z - L.Z) > R * 0.5f || H.ImpactNormal.Z < 0.75f) continue;
+			if (FMath::Abs(C.Z - L.Z) > Rc * 0.5f || H.ImpactNormal.Z < 0.75f) continue;
 			// (hidden at its chest, by a thing close before it: a hill far off is no cover)
 			const FVector Chest = C + FVector(0, 0, Hh * 0.35f), To = (Eye - Chest).GetSafeNormal();
 			if (!RDL32fBlocked(W, Chest, Chest + To * 320.f, this, nullptr) || RDL32fBlocked(W, L, C, this, nullptr)) continue;
@@ -89,7 +89,7 @@ bool ARDMonster::FindCover32(const FVector& Foe, FVector& Behind, FVector& Peek)
 			{
 				const FVector Pk = C + Side * S, Pc = Pk + FVector(0, 0, Hh * 0.35f);
 				if (RDL32fBlocked(W, Chest, Pc, this, nullptr) || RDL32fBlocked(W, Pc, Eye, this, CurrentFoe.Get())) continue;
-				const float Cost = R + FMath::Abs(S);
+				const float Cost = Rc + FMath::Abs(S);
 				if (Cost < Best) { Best = Cost; Behind = C; Peek = Pk; }
 				break;
 			}
