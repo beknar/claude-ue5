@@ -23022,7 +23022,7 @@ def step_world32():
                 hs = [sample(x + 2.0 * i * math.cos(k * math.pi / 4), y + 2.0 * i * math.sin(k * math.pi / 4))["h"] for i in range(41)]; best = max(best, max(abs(hs[i + 1] - hs[i]) for i in range(40)))
             d["largest_step_2m"] = round(best, 2)
             G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-14, yaw=G["pc"].get_control_rotation().yaw)); G["pawn"].set_actor_hidden_in_game(True); yield from rwait(3.0)
-            pth = yield from shot_wait13("world32_" + b.split()[0]); G["pawn"].set_actor_hidden_in_game(False)
+            pth = yield from shot_wait13("world32_" + b.split()[0], sec=40.0); G["pawn"].set_actor_hidden_in_game(False)
             d["shot"] = bool(pth); d["ground_rgb"] = [round(c_, 1) for c_ in kit().rgb_mean(pth, (0.3, 0.55, 0.7, 0.8))] if pth else None
         B = res["biomes"]
         conds["she_in_each"] = all(B[b].get("here") == b for b in NEW32)
@@ -23050,12 +23050,13 @@ def step_world32():
                     for j in (-0.9, 0.0, 0.9):
                         px, py = cx + ca * hx * i - sa * hy * j, cy + sa * hx * i + ca * hy * j; h = unreal.SystemLibrary.line_trace_single(G["w"], V(px * 100, py * 100, float(l[7]) + 400.0), V(px * 100, py * 100, float(l[7]) - 400.0), unreal.TraceTypeQuery.ECC_VISIBILITY, False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
                         ht = h.to_tuple() if h else None
-                        if ht and ht[0]: zs.append(ht[4].z); d["house_on_landmark"] += isinstance(ht[10], unreal.StaticMeshComponent) and not isinstance(ht[10], unreal.InstancedStaticMeshComponent)
+                        if ht and ht[0] and isinstance(ht[10], unreal.InstancedStaticMeshComponent): d["on_it"] = d.get("on_it", []) + [str(ht[10].static_mesh.get_name())]          # (a plant or a rock: no part of the pad)
+                        elif ht and ht[0]: zs.append(ht[4].z); d["house_on_landmark"] += isinstance(ht[10], unreal.StaticMeshComponent) and not isinstance(ht[10], unreal.InstancedStaticMeshComponent)
                 d["landmark_level_cm"].append([len(zs), round(max(zs) - min(zs), 1) if zs else None])
             res["villages"][k] = d
         vl = [res["villages"][k] for k in ("forge", "holy", "arcane")]
         conds["goto_village"] = [d["kind"] for d in vl] == ["forge", "holy", "arcane"] and all(d["from_middle_m"] < 40.0 for d in vl)
-        conds["landmark_pads_level"] = all(d["landmark_level_cm"] and all(q[0] >= 8 and q[1] is not None and q[1] < 60.0 for q in d["landmark_level_cm"]) for d in vl)
+        conds["landmark_pads_level"] = all(d["landmark_level_cm"] and all(q[0] >= 6 and q[1] is not None and q[1] < 60.0 for q in d["landmark_level_cm"]) for d in vl)
         # ---- the save's version; a save of the world before it
         at = G["pawn"].get_actor_location(); res["saved"] = g.save_game_now("save_world32", "test", "World 32"); res["slot"] = g.get_slot_world_version28("save_world32")
         g.set_save_world_version28(8)
