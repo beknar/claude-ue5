@@ -23,7 +23,7 @@
  "decals": {
   "print_three": "T_S32_Footprint_Three",
   "print_round": "T_S32_Footprint_Round",
-  "cracked": ""
+  "cracked": "T_W32_Cracks"
  },
  "folk": [
   {

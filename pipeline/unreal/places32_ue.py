@@ -19,7 +19,7 @@ def plain(name, domain=None):
 
 
 def decal(name, tex, src, again):
-    """a decal of a picture with alpha (its earth's colour, normal), or without a picture: cracked mud drawn by the engine's noise is not made: list 26's cracks"""
+    """a decal of a picture with alpha (its earth's colour, normal): the prints and cracks32_tex.py's dried mud"""
     m, new = plain("M_D32_" + name, unreal.MaterialDomain.MD_DEFERRED_DECAL)
     if not new and not again: return m
     MEL.delete_all_material_expressions(m); m.set_editor_property("blend_mode", unreal.BlendMode.BLEND_TRANSLUCENT); E = lambda c, x, y: MEL.create_material_expression(m, c, x, y); MP = unreal.MaterialProperty
@@ -70,10 +70,7 @@ def kit(js, again):
 def run(P, level, which, again=""):
     J = F.jread("places32.json"); biome = {"steppes": "dinosaur steppes", "waste": "wasteland"}[which]; kinds = [k for k in J["kinds"] if biome in k["biomes"]]
     meshes, miss, _ = kit("steppesart32.json" if which == "steppes" else "wasteart32.json", bool(again)); src = os.path.join(F.ART, "tex", "places")
-    dec = {n: decal(n, t, src, bool(again)) for n, t in J["decals"].items() if t and which == "steppes"}
-    if which == "waste":
-        l = [p for p in eal.list_assets("/Game/RandomDungeon", recursive=True) if "/M_D26_" in p and "crack" in p.lower()] if J["decals"].get("cracked") == "" else []
-        if l: dec["cracked"] = unreal.load_asset(sorted(l)[0].split(".")[0])
+    dec = {n: decal(n, t, src, bool(again)) for n, t in J["decals"].items() if t.startswith("T_W32" if which == "waste" else "T_S32")}
     hz = haze(bool(again)) if which == "waste" else None
     les, g = level("brokenspire"); wp = g.get_editor_property("wild_pieces")
     # ---- the pieces: a name's letters (_A, _B) numbers of one group and the group by itself
