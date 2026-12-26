@@ -11,6 +11,8 @@
 #include "Components/StaticMeshComponent.h"
 #include "ProceduralMeshComponent.h"
 #include "Engine/StaticMesh.h"
+#include "GameFramework/Pawn.h"
+#include "Kismet/GameplayStatics.h"
 #include "NiagaraComponent.h"
 #include "NiagaraFunctionLibrary.h"
 #include "NiagaraSystem.h"
@@ -67,6 +69,13 @@ TArray<FName> ARDDungeonGenerator::RollWildThings(const TArray<FString>& Things,
 	for (const FString& T : Things)
 	{
 		TArray<FString> F; T.ParseIntoArray(F, TEXT("|"), false);
+		// (the list of 2026-12-25, PR 11: "@rusty": a rusty weapon of the quality of the land she is in)
+		if (F.Num() > 0 && F[0] == TEXT("@rusty") && RustyWeapons32.Num() > 0)
+		{
+			const APawn* Her = UGameplayStatics::GetPlayerPawn(this, 0);
+			const int32 Tier = Her && IsWildReady() ? Wild->TierAt(Her->GetActorLocation().X / 100.0, Her->GetActorLocation().Y / 100.0) : GetGameTier();
+			F[0] = SmithBandAt16(RustyWeapons32[R.RandRange(0, RustyWeapons32.Num() - 1)].ToString(), Tier).ToString();
+		}
 		if (F.Num() < 1 || FindItem(FName(*F[0])) < 0) continue;
 		const int32 Lo = F.Num() > 1 ? FCString::Atoi(*F[1]) : 1, Hi = F.Num() > 2 ? FCString::Atoi(*F[2]) : Lo;
 		if (R.FRand() > (F.Num() > 3 ? FCString::Atof(*F[3]) : 1.f)) continue;

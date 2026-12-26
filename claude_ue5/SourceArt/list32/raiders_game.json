@@ -31,7 +31,7 @@
     {"name": "Raider_Machete32", "title": "Machete Scav", "set": "melee", "arm": "Machete", "bodies": ["D9", "W5"], "hp": 0.85, "dmg": 0.95, "radius": 36, "reach": 95, "interval": 1.9, "step": 75, "turn": 300, "leash_m": 90, "side": "raiders", "foes": ["mutants", "zombies"], "side_sight_m": 40, "blow": "Slash", "resists": []}
   ],
   "herds": [
-    {"id": "Raider_Band", "defs": ["Raider_Rifle32", "Raider_Shotgun32", "Raider_Pistol32", "Raider_Axe32", "Raider_Club32", "Raider_Machete32"], "shares": [1.2, 0.8, 1, 1, 0.6, 1], "biomes": ["wasteland"], "n": [4, 7], "weight": 1.2, "spread_m": 6, "round_m": 90, "loot": ["Straw Rope|0.4", "Leather Strips|0.4", "Iron Ore|0.3"]},
-    {"id": "Raider_Lookouts", "defs": ["Raider_Sniper32", "Raider_Rifle32"], "shares": [1, 1], "biomes": ["wasteland"], "n": [2, 3], "weight": 0.6, "spread_m": 5, "round_m": 25, "loot": ["Straw Rope|0.4", "Leather Strips|0.4", "Iron Ore|0.3"]}
+    {"id": "Raider_Band", "defs": ["Raider_Rifle32", "Raider_Shotgun32", "Raider_Pistol32", "Raider_Axe32", "Raider_Club32", "Raider_Machete32"], "shares": [1.2, 0.8, 1, 1, 0.6, 1], "biomes": ["wasteland"], "n": [4, 7], "weight": 1.2, "spread_m": 6, "round_m": 90, "loot": ["Scrap Metal|0.5", "Spent Cartridges|0.5", "Tin of Beans|0.25", "Canteen of Water|0.2", "@rusty|0.12"]},
+    {"id": "Raider_Lookouts", "defs": ["Raider_Sniper32", "Raider_Rifle32"], "shares": [1, 1], "biomes": ["wasteland"], "n": [2, 3], "weight": 0.6, "spread_m": 5, "round_m": 25, "loot": ["Scrap Metal|0.5", "Spent Cartridges|0.5", "Tin of Beans|0.25", "Canteen of Water|0.2", "@rusty|0.12"]}
   ]
 }

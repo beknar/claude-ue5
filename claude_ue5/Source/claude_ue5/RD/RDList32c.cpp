@@ -231,6 +231,9 @@ bool ARDDungeonGenerator::OnHerdKilled32(ARDMonster* M, bool bHers)
 	for (int32 I = 0; I < Lt.Num(); ++I)
 	{
 		FString It, Ch; if (!Lt[I].Split(TEXT("|"), &It, &Ch)) { It = Lt[I]; Ch = TEXT("1"); }
+		// (PR 11: a rusty weapon of its killer's land's quality: what the raider held was past use, this one is not)
+		if (It == TEXT("@rusty") && RustyWeapons32.Num() > 0)
+			It = SmithBandAt16(RustyWeapons32[FMath::Clamp((int32)(FRDWildWorld::Rand01(L->H.Id, N * 16 + I, 3272u) * RustyWeapons32.Num()), 0, RustyWeapons32.Num() - 1)].ToString(), FMath::Max(M->Tier, 1)).ToString();
 		if (FindItem(FName(*It)) >= 0 && FRDWildWorld::Rand01(L->H.Id, N * 16 + I, 3271u) < FCString::Atof(*Ch)) Got.Add(FName(*It));
 	}
 	if (Got.Num() > 0) DropHarvest(M->GetActorLocation(), Got, FMath::Max(M->Tier, 1));

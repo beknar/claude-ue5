@@ -5557,6 +5557,10 @@ public:
 	UPROPERTY(Transient) TObjectPtr<class UMaterialInstanceDynamic> HazeMid32;
 	struct FWeed32 { TWeakObjectPtr<class UStaticMeshComponent> Comp; FVector At = FVector::ZeroVector; FQuat Spin = FQuat::Identity; float Scale = 1.f, Speed = 300.f, Phase = 0.f, Drift = 0.f, Up = 0.f, Lift = 0.f, Gone = 0.f; };
 	TArray<FWeed32> Weeds32;
+	/** 985 things: the steppes' and the wasteland's things and the rusty weapons (in no draw, store or stand), and the rusty weapons' plain
+	 *  names ("@rusty" in a wild list: one of them of the land's quality) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List32") TArray<FName> Things32;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List32") TArray<FName> RustyWeapons32;
 	FRandomStream WeedRand32 = FRandomStream(320925);
 	float Haze32 = 0.f, WasteLook32 = 0.f, NextWeed32 = 0.f;
 	bool bInWaste32 = false;
