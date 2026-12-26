@@ -49,7 +49,8 @@ namespace
 bool ARDDungeonGenerator::HerdOf32(FIntPoint Cell, FHerd32& Out) const
 {
 	const bool bNight = TownHour >= 20.f || TownHour < 5.f;
-	const FIntVector Ck(Cell.X, Cell.Y, bNight ? 1 : 0);
+	const bool bCars = CVarRDJunkCars32.GetValueOnGameThread() != 0;
+	const FIntVector Ck(Cell.X, Cell.Y, (bNight ? 1 : 0) + (bCars ? 2 : 0));          // (the switch read from a cell already asked did nothing: 888 junkcars32, h32c)
 	if (const FHerd32* Got = HerdCache32.Find(Ck)) { Out = *Got; return Got->Kind >= 0; }
 	FHerd32 H; const FRDWildWorld& W = *Wild;
 	auto U = [&](int32 K) { return FRDWildWorld::Rand01(Cell.X, Cell.Y, W.Seed + 3270u + K); };
@@ -59,17 +60,20 @@ bool ARDDungeonGenerator::HerdOf32(FIntPoint Cell, FHerd32& Out) const
 		FRDWSample S; W.Sample(C.X, C.Y, S, false);
 		const FString Bn = W.BiomeName(S.Biome); float Sum = 0.f; TArray<TPair<int32, float>, TInlineAllocator<16>> Ks;
 		for (int32 I = 0; I < HerdKinds32.Num(); ++I)
-			if (HerdKinds32[I].Biomes.Contains(Bn) && (HerdKinds32[I].DriveCms <= 0.f || CVarRDJunkCars32.GetValueOnGameThread() != 0)) { const float Wg = bNight && HerdKinds32[I].NightWeight >= 0.f ? HerdKinds32[I].NightWeight : HerdKinds32[I].Weight; if (Wg > 0.f) { Ks.Add({ I, Wg }); Sum += Wg; } }
+			if (HerdKinds32[I].Biomes.Contains(Bn)) { const float Wg = bNight && HerdKinds32[I].NightWeight >= 0.f ? HerdKinds32[I].NightWeight : HerdKinds32[I].Weight; if (Wg > 0.f) { Ks.Add({ I, Wg }); Sum += Wg; } }
 		double Dt = 1e12; if (Ks.Num() > 0) W.NearestTown(C.X, C.Y, Dt);
 		bool bOk = Ks.Num() > 0 && Sum > 0.f && U(2) < HerdChance32 && Dt > 1200.0 && S.WaterKind == 0 && S.Road < 0.1f && S.Field < 0.2f && S.Lava < 0.05f && S.FarmKind != 4;
 		if (bOk)
 		{
 			float X = U(3) * Sum; for (const auto& K : Ks) { H.Kind = K.Key; if ((X -= K.Value) <= 0.f) break; }
+			// (the vehicles off: their cells stay empty, every other group where it was)
+			const bool bOff = !bCars && HerdKinds32[H.Kind].DriveCms > 0.f;
 			const FRDHerdKind32& Kd = HerdKinds32[H.Kind];
 			// (its round on dry land no steeper than a beast walks, else a smaller one, else none)
 			bOk = false;
 			for (const float Share : { 1.f, 0.5f, 0.2f })
 			{
+				if (bOff) break;
 				const float R = FMath::Max(Kd.RoundM * Share, 6.f); float Last = 0.f; bool bDry = true;
 				if (Kd.DriveCms > 0.f)
 				{

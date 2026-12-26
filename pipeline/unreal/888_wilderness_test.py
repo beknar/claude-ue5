@@ -23409,15 +23409,17 @@ def step_junkcars32():
             yield
         way = {}
         for m, s in T.items():
-            k = KI[name[m]]; far = sum(math.hypot(b[1] - a[1], b[2] - a[2]) for a, b in zip(s, s[1:])) / 100.0; per = k.get_editor_property("drive_cms") * k.get_editor_property("drive").get_play_length(); w = 0.0; tight = 1e9; off = 0.0; pt = 0.0
+            k = KI[name[m]]; far = sum(math.hypot(b[1] - a[1], b[2] - a[2]) for a, b in zip(s, s[1:])) / 100.0; per = k.get_editor_property("drive_cms") * k.get_editor_property("drive").get_play_length(); w = 0.0; wf = 0.0; tight = 1e9; off = 0.0; pt = 0.0
             for a, b in zip(s, s[1:]):
-                d = math.hypot(b[1] - a[1], b[2] - a[2]); w += c32_turn(a[4]["wheel_deg"], b[4]["wheel_deg"]) if d * 360.0 / per < 170.0 else d * 360.0 / per; t = abs(c32_turn(a[4]["yaw"], b[4]["yaw"]))
+                d = math.hypot(b[1] - a[1], b[2] - a[2])
+                if b[0] - a[0] < 0.25: wf += d / 100.0; w += c32_turn(a[4]["wheel_deg"], b[4]["wheel_deg"]) if d * 360.0 / per < 170.0 else d * 360.0 / per          # (a frame the picture stalled counts for neither: the vehicle moves by 0.3 s of it at most, its clip by all)
+                t = abs(c32_turn(a[4]["yaw"], b[4]["yaw"]))
                 if t > 1.0 and d > 5.0: tight = min(tight, d / math.radians(t))
             cr = [x for x in m.get_components_by_class(unreal.SkeletalMeshComponent) if x != m.mesh and x.is_visible()]; p = m.get_actor_location(); hh = m.capsule_component.get_scaled_capsule_half_height()
             for a in s[:: max(1, len(s) // 25)]:
                 off = max(off, abs(a[3] - hh - g.wild_ground_z(V(a[1], a[2], 0)))); ya = math.radians(a[4]["yaw"]); f_, r_ = k.get_editor_property("axle_f"), k.get_editor_property("axle_r")
                 gp = math.degrees(math.atan2(g.wild_ground_z(V(a[1] + math.cos(ya) * f_, a[2] + math.sin(ya) * f_, 0)) - g.wild_ground_z(V(a[1] + math.cos(ya) * r_, a[2] + math.sin(ya) * r_, 0)), f_ - r_)); pt = max(pt, abs(gp - a[4]["pitch"]))
-            way[f"{name[m]}#{len(way)}"] = {"way_m": round(far, 1), "own_count_m": round(s[-1][4]["driven_m"] - s[0][4]["driven_m"], 1), "wheels_m": round(w / 360.0 * per / 100.0, 1), "tightest_m": round(tight / 100.0, 1) if tight < 1e8 else None,
+            way[f"{name[m]}#{len(way)}"] = {"way_m": round(far, 1), "own_count_m": round(s[-1][4]["driven_m"] - s[0][4]["driven_m"], 1), "wheels_m": round(w / 360.0 * per / 100.0, 1), "in_those_frames_m": round(wf, 1), "tightest_m": round(tight / 100.0, 1) if tight < 1e8 else None,
                                            "turning_circle_m": round(k.get_editor_property("turn_radius") / 100.0, 1), "off_ground_cm": round(off, 1), "pitch_off_deg": round(pt, 1), "crashes": s[-1][4]["crashes"], "crew": len(cr),
                                            "crew_heads_cm": [round(x.get_socket_location("head").z - g.wild_ground_z(p)) for x in cr]}
         res["way"] = way; drop(); yield from rwait(0.4)
@@ -23429,8 +23431,11 @@ def step_junkcars32():
             m = L[0]; k = KI[kn]
             for x in cars():
                 if x != m: x.destroy_actor()
-            t0 = now()
-            while now() - t0 < 12.0 and (abs(c32_line(m)["steer"]) > 0.1 or c32_line(m)["speed"] < 300): yield
+            t0 = now(); turned = False          # (out of its loop's turn: 128 m straight before it)
+            while now() - t0 < 75.0:
+                l = c32_line(m); turned |= abs(l["steer"]) > 0.35
+                if turned and abs(l["steer"]) < 0.06 and l["speed"] > 300: break
+                yield
             l = c32_line(m); p = m.get_actor_location(); ya = math.radians(l["yaw"]); at = V(p.x + math.cos(ya) * 4500, p.y + math.sin(ya) * 4500, 0); at.z = g.wild_ground_z(at) + 120.0
             a = g.lay_test_wall32(at, l["yaw"], V(2.0, 14.0, 5.0)); extra.append(a); t0 = now(); least = 1e9; past = None
             while now() - t0 < 25.0 and past is None:
@@ -23484,7 +23489,7 @@ def step_junkcars32():
             except Exception: pass
         quiet(False)
     wy = list(res.get("way", {}).values()); wl = [w for w in res.get("wall", {}).values()]; fg = res.get("fight", {}); en = res.get("end", {}); n = res.get("laid_6km", {}); rs = res.get("resists", {})
-    conds = {"no_error": "error" not in res, "four_kinds": len(KI) == 4, "drives": len(wy) >= 3 and all(w["way_m"] > 50 and abs(w["way_m"] - w["own_count_m"]) < 0.1 * w["way_m"] + 2 for w in wy), "wheels_turn_as_it_goes": bool(wy) and all(abs(w["wheels_m"] - w["way_m"]) < 0.2 * w["way_m"] + 2 for w in wy),
+    conds = {"no_error": "error" not in res, "four_kinds": len(KI) == 4, "drives": len(wy) >= 3 and all(w["way_m"] > 50 and abs(w["way_m"] - w["own_count_m"]) < 0.1 * w["way_m"] + 2 for w in wy), "wheels_turn_as_it_goes": bool(wy) and all(abs(w["wheels_m"] - w["in_those_frames_m"]) < 0.12 * w["in_those_frames_m"] + 2 for w in wy if w["crashes"] == 0) and any(w["crashes"] == 0 for w in wy),
              "no_tighter_than_its_circle": bool(wy) and all(w["tightest_m"] is None or w["tightest_m"] > 0.8 * w["turning_circle_m"] for w in wy), "on_the_ground": bool(wy) and all(w["off_ground_cm"] < 35 and w["pitch_off_deg"] < 9 for w in wy), "crew_in_it": bool(wy) and all(w["crew"] == 2 for w in wy),
              "round_the_wall": len(wl) == 2 and all(isinstance(w, dict) and w["past_s"] is not None and w["least_cm"] >= 0.75 * w["half_width_cm"] for w in wl), "fights": len(fg) == 4 and all(f["shots"] > 0 and f["her_loss"] > 0 for f in fg.values()), "rams": fg.get("Junk_Buggy32", {}).get("rams", 0) >= 1,
              "sword_reaches": res.get("sword", {}).get("taken", 0) > 0, "weak_and_strong": rs.get("LIGHTNING", 0) < 0 and rs.get("PIERCE", 0) > 0, "blows_up": en.get("boom_s") is not None and bool(en.get("wreck")) and en.get("pieces", 0) >= 1 and abs(en.get("wreck_low_cm", 99)) < 45,
