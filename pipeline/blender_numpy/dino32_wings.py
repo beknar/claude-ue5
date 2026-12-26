@@ -35,12 +35,12 @@ class Wings:
             s = p[r.ix["upperarm_" + sd]].copy(); s = s * [1, 1 if sd == "l" else -1, 1]; k = kn[sd]; mt = nrm(np.array([0.16, 0.10, 1.0])) * self.L3; wr = k + mt; v = wr - s; D = np.linalg.norm(v, axis=1); lim = (self.L1 + self.L2) * 0.985; over = np.maximum(D / (self.L1 + self.L2), 0); P.over = np.maximum(P.over, over); D2 = np.minimum(D, lim); u = v / D[:, None]
             pole = np.array([-0.80, 0.55, 0.12]); pole = nrm(pole - u * (u @ pole)[:, None]); x = (self.L1 ** 2 + D2 ** 2 - self.L2 ** 2) / (2 * D2); y = np.sqrt(np.maximum(self.L1 ** 2 - x ** 2, 0)); el = s + u * x[:, None] + pole * y[:, None]; out = np.array([0.15, 1.0, 0.15])
             d2 = nrm(wr - el); f1 = nrm(np.array([-0.60, 0.13, 0.79]) * (1 - o) + np.array([-0.30, 0.55, 0.78]) * o); f2 = nrm(np.array([-0.78, 0.02, 0.62]) * (1 - o) + np.array([-0.55, 0.50, 0.66]) * o); f3 = nrm(np.array([-0.93, -0.07, 0.36]) * (1 - o) + np.array([-0.86, 0.30, 0.42]) * o); nn = np.array([0.0, 1.0, 0.0]) + 0 * f1; lie = lambda d, n, a: nrm(d * math.cos(math.radians(a)) + np.cross(n, d) * math.sin(math.radians(a)))
-            hip = np.array([-20.0, 11.0, 62.0]); sides[sd] = {"upperarm": (nrm(el - s), out), "sheet_01": (nrm(hip - el), out), "forearm": (d2, out), "sheet_02": (nrm(-d2 + np.array([-0.25, 0, 0])), out), "hand": (-nrm(mt), out), "wing_01": (f1, nn), "sheet_03": (lie(f1, nn, 13), nn), "wing_02": (f2, nn), "sheet_04": (lie(f2, nn, 10), nn), "wing_03": (f3, nn)}
+            hip = np.array([-20.0, 11.0, 62.0]); sides[sd] = {"upperarm": (nrm(el - s), out), "sheet_01": (nrm(hip - el), out), "forearm": (d2, out), "sheet_02": (nrm(k + f1 * 74.0 - (el + wr) / 2), out), "hand": (-nrm(mt), out), "wing_01": (f1, nn), "sheet_03": (lie(f1, nn, 7), nn), "wing_02": (f2, nn), "sheet_04": (lie(f2, nn, 6), nn), "wing_03": (f3, nn)}
         P.elbow = sides; return self.aim(P, sides)
 
     def stand(self, F):
         """the knuckles' places at rest, as for the left side"""
-        return {sd: np.tile(np.array([0.50 * self.h, 0.33 * self.h, 2.3]), (F, 1)) for sd in "lr"}
+        return {sd: np.tile(np.array([0.43 * self.h, 0.31 * self.h, 6.9]), (F, 1)) for sd in "lr"}
 
     def spread(self, P, roll=0.0, bend=0.0, tip=0.0, sweep=0.0, fold=0.0, twist=0.0, trail=0.0):
         """the wings out, turned from their rest in the chest's axes: roll up +, bend the forearm's more, tip the fingers', sweep back the arm, fold the fingers
@@ -58,7 +58,7 @@ class Wings:
         return self.aim(P, {sd: {"thigh": (z((-0.80, 0.30, -0.42)), (0, 1, 0)), "shin": (z((-0.96, 0.05, -0.16)), (0, 1, 0)), "meta": (z((-0.99, 0.02, 0.02)), (0, 1, 0)), "foot": (z((-0.97, 0.02, -0.22)), (0, 1, 0))} for sd in "lr"})
 
 
-GROUND = dict(pp=-13, np=-2, hp=9)
+GROUND = dict(pp=-10, np=-3, hp=7)
 AIR = dict(pp=0, sp=2, np=40, nc=-10, hp=-52)
 
 
@@ -118,6 +118,7 @@ def death(WG):
     WG.aim(E, {"l": lg(1.0), "r": lg(0.6)}); rig = WG.rig; S = rig.skin(E)[0]; body = np.isin(rig.dom, [rig.ix[b] for b in ["pelvis"] + mk.nm["spine"]]); E.off[0, 2] -= S[body, 2].min()
     # the neck and the head let down until they lie, the fingers' ends too
     lay(rig, E, [mk.nm["neck"] + ["head"], mk.nm["tail"], ["upperarm_l", "forearm_l", "hand_l", "wing_01_l", "wing_02_l", "wing_03_l"], ["upperarm_r", "forearm_r", "hand_r", "wing_01_r", "wing_02_r", "wing_03_r"], ["thigh_l", "shin_l", "meta_l", "foot_l"], ["thigh_r", "shin_r", "meta_r", "foot_r"]])
+    for _ in range(3): lay(rig, E, [[f"sheet_0{k}_{sd}"] for sd in "lr" for k in (1, 2, 3, 4)])
     x = np.arange(F, dtype=float); out = Pose(F); f0, f1 = 13, 38
     for b in rig.names:
         if b == "root": continue
@@ -152,4 +153,4 @@ def clips(mk):
     out["Hit"] = G(18, dict(px=[(4, -0.10), (18, 0)], pz=[(4, -0.07), (18, 0)], pp=[(4, -6), (9, 2), (18, 0)], np=[(3, -16), (8, 8), (18, 0)], hp=[(3, 12), (8, -8), (18, 0)], hr=[(4, 12), (10, -6), (18, 0)], jaw=[(4, 20), (18, 0)], nw=[(4, 12), (18, 0)])); out["Death"] = death(WG); return out
 
 
-def anim(A): return dict(gape=7, walk=dict(fr=0.12, duty=0.64, lift=0.12, tw=6, nod=3, narrow=0.95, sway=0.02, pyw=3, bob=0.012, lean=GROUND["pp"], np=GROUND["np"], hp=GROUND["hp"], droop=40, reach=0.9, stride=1.1), clips=clips)
+def anim(A): return dict(gape=7, walk=dict(fr=0.12, duty=0.64, lift=0.12, tw=6, nod=3, narrow=0.95, sway=0.02, pyw=3, bob=0.012, lean=GROUND["pp"], np=GROUND["np"], hp=GROUND["hp"], droop=40, reach=0.9, stride=0.95), clips=clips)

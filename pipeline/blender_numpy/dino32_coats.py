@@ -38,7 +38,7 @@ def eye_look(c, m, iris, edge, slit):
 
 
 def coat(back, flank, belly, limb=None, pattern=None, sizes=(1, 1, 1), beak=("#4A4238", "#2A2622"), horn=("#6E6250", "#2B2621"), claw=("#4A4035", "#1E1A17"), iris="#B9772A", eye_edge="#1A120C", slit=False, tooth=("#8A7448", "#D8CDAE"),
-         zones=None, dust="#8C7A5E", mottle=0.16, warp=0.35, line=(0.15, -0.55), rough=0.74, feature=0.0, fold=1.0, feather=None, scute=None, plate=None, flesh="#7E3B36", grain=1.0, belly_scale=1.0, tongue="#8E4640", sheet=None):
+         zones=None, dust="#8C7A5E", mottle=0.16, warp=0.35, line=(0.15, -0.55), rough=0.74, feature=0.0, fold=1.0, feather=None, scute=None, plate=None, flesh="#5C322E", grain=1.0, belly_scale=1.0, tongue="#80443E", sheet=None):
     def fn(c):
         size = c.size = float(np.ptp(c.P[:, 0])); n = c.n; A = c.A; big = c.noise(0.11 * size, 4, 1); mid = c.noise(0.035 * size, 4, 2); fine = c.noise(max(0.006 * size, 4 * c.px), 4, 3); lb = c.share(*LIMB); hd = np.clip(c.share("head", "jaw"), 0, 1)
         out = (c.N[:, 1] * np.sign(c.P[:, 1])); v = c.vb + warp * 0.6 * big + 0.12 * mid; w = np.where(lb > 0.5, np.clip(0.35 + 0.0 * v, -1, 1), v)
@@ -183,7 +183,7 @@ def hunter(back, flank, belly, bar, face, brow, step=0.05, amount=0.75, spot=Non
         b = b * ss(-0.65, 0.05, q["v"]) * (1 - 0.9 * q["hd"]); col = mixc(col, bar, amount * b * (1 - 0.35 * q["lb"])); lg = bands(c, c.P[:, 2] + 0.3 * c.P[:, 0], step * 0.62 * q["size"], 1.1, 95, 0.35, 0.3) * q["lb"] * ss(-0.5, 0.4, q["out"]); col = mixc(col, bar, 0.45 * amount * lg); up = ss(-0.2, 0.5, c.N @ c.A.hf.v(0, 0, 1).astype(F)); return mixc(col, face, q["hd"] * (0.25 + 0.55 * up) * (0.8 + 0.4 * q["mid"]))
     def zn(c, col, rg, h, q):
         hz = c.A.hf; e = [np.asarray(e_[0], F) for e_ in c.A.eyes][:1]
-        if e: y = c.P.copy(); y[:, 1] = np.abs(y[:, 1]); r = c.A.eyes[0][2]; d = y - e[0]; f = np.hypot(d @ hz.v(1, 0, 0).astype(F) / 5.2, (d @ hz.v(0, 0, 1).astype(F) - 2.0 * r) / 2.0) / r; m = ss(1.15, 0.6, f + 0.25 * q["mid"]) * ss(0.4, 0.8, q["hd"]) * (c.tag == "skin"); col = mixc(col, brow, 0.7 * m)
+        if e: y = c.P.copy(); y[:, 1] = np.abs(y[:, 1]); r = c.A.eyes[0][2]; d = y - e[0]; f = np.hypot(d @ hz.v(1, 0, 0).astype(F) / 4.4, (d @ hz.v(0, 0, 1).astype(F) - 1.7 * r) / 1.25) / r; m = ss(1.15, 0.5, f + 0.45 * q["mid"] + 0.25 * q["fine"]) * ss(0.4, 0.8, q["hd"]) * (c.tag == "skin") * ss(0.35, 0.80, y[:, 1] / max(e[0][1], 1e-3)); col = mixc(col, brow, 0.62 * m)
         if crest is not None and "crest" in c.zone: m = ss(0.3, 0.7, c.z("crest")); col, h = crest(c, col, h, m, q); rg = rg - 0.08 * m
         if "sail" in c.zone and c.A.sail: col, h, rg = c.A.sail(c, col, h, rg, q)
         return col, rg, h
@@ -209,14 +209,14 @@ def spino(back, flank, belly, bar, face, brow, sail, crest, **kw):
 def raptor(back, flank, belly, bar, quill, face, crestc, tipc, gloss=0.8, **kw):
     """a hawk's plumage: the skin itself painted as small overlapping feathers; the great vanes barred, their shafts pale"""
     def plume(c, q):
-        a = math.radians(-24); X = c.P[:, 0] * math.cos(a) + c.P[:, 2] * math.sin(a); Z = -c.P[:, 0] * math.sin(a) + c.P[:, 2] * math.cos(a); w = 0.0085 * q["size"]; Q = np.stack([X / (w * 2.3), c.P[:, 1] / w, Z / w], 1).astype(F); Q += (0.25 * np.stack([D.threaded(lambda s: D.vnoise(Q[s] * 0.6, 120 + i), c.n) for i in range(3)], 1)).astype(F); f1, f2, k = D.threaded(lambda s: D.worley(Q[s], 124), c.n); w2 = 0.0016 * q["size"]; Q2 = np.stack([X / (w2 * 9), c.P[:, 1] / w2, Z / w2], 1).astype(F); st = D.threaded(lambda s: D.fbm(Q2[s], 2, 126), c.n); return f1, np.clip((f2 - f1) * 1.6, 0, 1), k, st
+        a = math.radians(-24); X = c.P[:, 0] * math.cos(a) + c.P[:, 2] * math.sin(a); Z = -c.P[:, 0] * math.sin(a) + c.P[:, 2] * math.cos(a); w = 0.0052 * q["size"]; Q = np.stack([X / (w * 4.6), c.P[:, 1] / w, Z / w], 1).astype(F); Q += (0.25 * np.stack([D.threaded(lambda s: D.vnoise(Q[s] * 0.6, 120 + i), c.n) for i in range(3)], 1)).astype(F); f1, f2, k = D.threaded(lambda s: D.worley(Q[s], 124), c.n); w2 = 0.0016 * q["size"]; Q2 = np.stack([X / (w2 * 9), c.P[:, 1] / w2, Z / w2], 1).astype(F); st = D.threaded(lambda s: D.fbm(Q2[s], 2, 126), c.n); return f1, np.clip((f2 - f1) * 1.6, 0, 1), k, st
     def pat(c, col, q): col = mixc(col, face, 0.75 * q["hd"] * ss(0.3, -0.2, (c.P @ c.A.hf.v(-1, 0, 0).astype(F)) - float(np.dot(c.A.hf.p(6), c.A.hf.v(-1, 0, 0))) )); return col
     def zn(c, col, rg, h, q):
-        nose = (c.P - c.A.hf.p(8.5).astype(F)) @ c.A.hf.v(1, 0, 0).astype(F); hd = q["hd"]; bare = np.clip(hd * ss(-3.0, 1.5, nose) + ss(0.35, 0.8, c.share("meta", "foot", "hand")) + 0.7 * ss(0.5, 0.95, c.share("shin")) * ss(0.36 * c.A.leg_len, 0.22 * c.A.leg_len, c.P[:, 2]), 0, 1) if True else 0; m = (1 - bare) * (1 - mouth(c)); f1, dm, k, st = plume(c, q); a = col * (1 + 0.34 * (k - 0.5) + 0.20 * st)[:, None]; b = ss(0.45, 0.6, k + 0.2 * q["mid"]) * ss(-0.5, 0.1, q["v"]); a = mixc(a, bar, 0.55 * b); a = mixc(a, bar, 0.45 * ss(0.35, 0.05, dm)); a = mixc(a, back, 0.5 * hd); tl = c.share("tail") * bands(c, c.s, 0.045 * q["size"], 0.5, 128, 0.1, 0.25); a = mixc(a, bar, 0.7 * tl); return mixc(col, a, m), rg * (1 - m) + gloss * m, h * (1 - m) + m * 0.0022 * q["size"] * (0.8 * dm + 0.35 * st)
+        nose = (c.P - c.A.hf.p(8.5).astype(F)) @ c.A.hf.v(1, 0, 0).astype(F); hd = q["hd"]; bare = np.clip(hd * ss(-3.0, 1.5, nose) + ss(0.35, 0.8, c.share("meta", "foot", "hand")) + 0.7 * ss(0.5, 0.95, c.share("shin")) * ss(0.36 * c.A.leg_len, 0.22 * c.A.leg_len, c.P[:, 2]), 0, 1) if True else 0; m = (1 - bare) * (1 - mouth(c)); f1, dm, k, st = plume(c, q); a = col * (1 + 0.34 * (k - 0.5) + 0.20 * st)[:, None]; b = ss(0.45, 0.6, k + 0.2 * q["mid"]) * ss(-0.5, 0.1, q["v"]); a = mixc(a, bar, 0.42 * b); a = mixc(a, bar, 0.24 * ss(0.35, 0.05, dm)); a = mixc(a, back, 0.5 * hd); tl = c.share("tail") * bands(c, c.s, 0.045 * q["size"], 0.5, 128, 0.1, 0.25); a = mixc(a, bar, 0.7 * tl); return mixc(col, a, m), rg * (1 - m) + gloss * m, h * (1 - m) + m * 0.0014 * q["size"] * (0.6 * dm + 0.6 * st)
     def vane(c, tg, q):
         al = c.par[:, 0]; ac = np.abs(np.cos(2 * math.pi * c.par[:, 1])); pid = (c.pid * 0.618) % 1.0; brb = np.sin((al * 70 + 9 * ac + 3 * pid)) * 0.5 + 0.5; base = {"featherW": quill, "featherT": quill, "featherC": flank, "featherB": back, "featherH": crestc}[tg]; a = c.fill(base) * (1 + 0.30 * (pid - 0.5))[:, None]
         if tg in ("featherW", "featherT"): a = mixc(a, bar, 0.78 * ss(0.1, 0.35, np.sin(al * 22 + 2 * pid) + 0.4 * q["mid"])); a = mixc(a, tipc, ss(0.82, 0.93, al))
-        elif tg == "featherB": a = mixc(a, bar, 0.6 * ss(0.5, 0.9, al) + 0.35 * (pid > 0.6)); a = mixc(a, flank, 0.6 * ss(0.35, -0.45, q["v"]))
+        elif tg == "featherB": a = mixc(c.fill(back), flank, 0.10 + 0.30 * pid) * (0.92 + 0.25 * (pid - 0.5))[:, None]; a = mixc(a, bar, 0.45 * ss(0.55, 0.92, al))
         elif tg == "featherC": a = mixc(a, tipc, 0.6 * ss(0.75, 0.95, al))
         else: a = mixc(a, bar, ss(0.6, 0.95, al))
         sh = ss(0.12, 0.03, ac) * ss(0.98, 0.7, al); a = mixc(a, "#C9B99A", 0.4 * sh); a *= (0.88 + 0.16 * brb)[:, None]; return a, np.full(c.n, gloss - 0.08, F), (0.0010 * q["size"] * (0.35 * brb + 0.9 * sh)).astype(F)
@@ -257,5 +257,5 @@ raptor_a = raptor("#4A3322", "#8E6840", "#E2D2AE", "#251810", "#7A5A3A", "#5E463
 raptor_b = raptor("#181A20", "#343A48", "#8E8A88", "#0C0D11", "#232A3C", "#3A3230", "#A62E22", "#D8D4CC", gloss=0.5, claw=("#3A332C", "#15120F"), iris="#F0D840", beak=H1)
 compy_a = hunter("#2E4A22", "#7A8E40", "#E2DDA4", "#1C2E14", "#3E5A26", "#D8A030", 0.05, 0.7, claw=H1, iris="#E07A20", sizes=(1.5, 1.5, 1.5), fold=0.6)
 compy_b = hunter("#5A3A26", "#B08454", "#EAD8B0", "#33201A", "#7A4E30", "#3E8A8E", 0.036, 0.8, claw=H1, iris="#E8C030", sizes=(1.5, 1.5, 1.5), fold=0.6)
-ptera_a = ptera("#D8D2C4", "#9A8F80", "#F0ECE0", "#C9B08A", ("#C8542A", "#7A2018", "#2A1A16"), ("#C89A5A", "#4A3626"), "#4A443E", "#A89680", "#26211E", claw=H1, iris="#D8A030")
+ptera_a = ptera("#CDBB9C", "#8A7050", "#EADFC6", "#A98455", ("#C8542A", "#7A2018", "#2A1A16"), ("#C89A5A", "#4A3626"), "#5A4433", "#B0906C", "#2A1F18", claw=H1, iris="#D8A030")
 ptera_b = ptera("#7A5C42", "#453226", "#CDB894", "#5E4636", ("#D8A83A", "#2E5E78", "#1C2A34"), ("#8A7A62", "#33291F"), "#8E6A48", "#C2A47C", "#3A2A1E", claw=H1, iris="#E8D050")

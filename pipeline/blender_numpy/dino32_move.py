@@ -132,15 +132,15 @@ class Maker:
     def gait(self, run=False):
         """the walk or the run: one stride. The speed from the animal's size (Alexander's relation), the stride fitted to the legs"""
         a = self.a["run" if run else "walk"]; h = self.h; g = 981.0; v = math.sqrt(a["fr"] * g * h); S = a.get("stride", 2.3 * (a["fr"]) ** 0.3) * h; N = max(int(round(S / v * 30 / 2)) * 2, 8); d = a["duty"]; F = N + 1; u0 = np.arange(F) / N; biped = a.get("biped", len(self.rig.legs) == 2); ids = [i for i in self.rig.legs if not (biped and i.startswith("front"))]
-        ph = {"leg_l": 0.0, "leg_r": 0.5, "rear_l": 0.0, "rear_r": 0.5}; fl = a.get("front", 0.25); ph["front_l"], ph["front_r"] = fl, (fl + 0.5) % 1; ph.update(a.get("phase", {})); roll = a.get("roll", 1.0); drop = 0.0
+        ph = {"leg_l": 0.0, "leg_r": 0.5, "rear_l": 0.0, "rear_r": 0.5}; fl = a.get("front", 0.25); ph["front_l"], ph["front_r"] = fl, (fl + 0.5) % 1; ph.update(a.get("phase", {})); roll = a.get("roll", 1.0); drop = 0.0; fk_ = 1.0
         while S * d > a.get("reach", 1.02) * h: S *= 0.98; N = max(int(round(S / v * 30 / 2)) * 2, 8); F = N + 1; u0 = np.arange(F) / N
-        for tries in range(30):
+        for tries in range(60):
             feet = self.feet0(F)
             for id_ in ids:
                 l = self.rig.legs[id_]; b = l["rest"][3]; u = (u0 + (1 - ph[id_])) % 1.0; stn = u < d; s = u / d; w = np.clip((u - d) / (1 - d), 0, 1); rl = roll * (a.get("froll", 0.6) if id_.startswith("front") else 1.0); half = 0.5 * S * d; m = -S * (1 - d); h00, h10, h01, h11 = 2 * w ** 3 - 3 * w ** 2 + 1, w ** 3 - 2 * w ** 2 + w, -2 * w ** 3 + 3 * w ** 2, w ** 3 - w ** 2; xs = np.where(stn, half - S * d * s, h00 * -half + h10 * m + h01 * half + h11 * m)
-                pit = a.get("droop", 52) * rl * np.where(stn, 0, np.sin(np.pi * np.clip(w / 0.62, 0, 1)) ** 2) - 14 * rl * np.where(stn, 0, np.sin(np.pi * np.clip((w - 0.55) / 0.45, 0, 1)) ** 2); zz = a["lift"] * h * np.where(stn, 0, (np.sin(np.pi * w) ** 1.5) * (1 + 0.3 * np.cos(np.pi * w))) + l["toe"] * 0.92 * np.sin(np.radians(np.maximum(pit, 0)))
+                pit = fk_ * a.get("droop", 52) * rl * np.where(stn, 0, np.sin(np.pi * np.clip(w / 0.62, 0, 1)) ** 2) - 14 * rl * np.where(stn, 0, np.sin(np.pi * np.clip((w - 0.55) / 0.45, 0, 1)) ** 2); zz = (0.35 + 0.65 * fk_) * a["lift"] * h * np.where(stn, 0, (np.sin(np.pi * w) ** 1.5) * (1 + 0.3 * np.cos(np.pi * w))) + l["toe"] * 0.92 * np.sin(np.radians(np.maximum(pit, 0)))
                 c = a.get("center", 0.0) + (a.get("fcenter", 0.0) if id_.startswith("front") else 0.0); ym = a.get("narrow", 0.75); yy = b[1] * (ym + (1 - ym) * 0.5 * np.where(stn, 0, np.sin(np.pi * w))); feet[id_]["ball"] = np.stack([b[0] + c * h + xs, yy, b[2] + zz], 1); feet[id_]["foot"] = turn(pit, 0, 0)
-                ks = [(0, -9), (d * 0.5, 3), (d * 0.92, 27), (d, 34), (d + (1 - d) * 0.35, a.get("fold", 62)), (d + (1 - d) * 0.8, 4), (1, -9)]; feet[id_]["meta"] = rl * pchip([q[0] for q in ks], [q[1] for q in ks], u)
+                ks = [(0, -9), (d * 0.5, 3), (d * 0.92, 27), (d, 34), (d + (1 - d) * 0.35, fk_ * a.get("fold", 62)), (d + (1 - d) * 0.8, 4), (1, -9)]; feet[id_]["meta"] = rl * pchip([q[0] for q in ks], [q[1] for q in ks], u)
             c1 = lambda x: np.cos(2 * np.pi * x); s1 = lambda x: np.sin(2 * np.pi * x); mid = u0 - d / 2; B = a.get("bob", 0.022) * (-1 if run and biped else 1); t = dict(loop=True, tl=a.get("tl", N * 0.055)); t["pz"] = B * np.cos(4 * np.pi * mid) - drop; t["py"] = a.get("sway", 0.035) * c1(mid); t["pr"] = a.get("prl", 2.6) * c1(mid + 0.02); t["pw"] = -a.get("pyw", 5.0) * c1(u0); t["pp"] = a.get("lean", 0.0) + a.get("ppt", 1.2) * np.cos(4 * np.pi * (mid - 0.1))
             if biped: t["sw"] = -1.5 * t["pw"]; t["sr"] = -0.7 * t["pr"]
             else: t["sw"] = -t["pw"] - a.get("pyw", 5.0) * c1(u0 - fl) * 0.8; t["sr"] = -t["pr"] + a.get("prl", 2.6) * c1(mid - fl); t["sp"] = a.get("spt", 0.8) * np.cos(4 * np.pi * (mid - 0.2))
@@ -149,10 +149,22 @@ class Maker:
             P = self.body(F, t)
             if biped and len(self.rig.legs) == 4: self.tuck(P, a)
             mx = self.rig.plant(P, {i: feet[i] for i in ids}); lo = float(mx.max())
-            if lo <= a.get("tight", 0.975): break
-            drop += 0.012
+            if lo > a.get("tight", 0.975): drop += 0.012; continue
+            # (a foot folded far back lifts its ankle, and the knee is pushed up past the back: folded less until the thigh stays under the level)
+            if max(self.knee(P, i) for i in ids) > -0.15:
+                if fk_ > 0.45: fk_ -= 0.05; continue
+                if lo < a.get("tight", 0.975) - 0.02: drop -= 0.012; continue      # (and it runs taller than it stands)
+            break
         else: pass
-        P.info = dict(stride=S, speed=S / (N / 30.0), N=N, duty=d, drop=round(drop, 3), straight=round(lo, 3)); P.feet = {i: ((u0 + (1 - ph[i])) % 1.0) < d - 1e-6 for i in ids}; P.loop = True; return P
+        P.info = dict(stride=S, speed=S / (N / 30.0), N=N, duty=d, drop=round(drop, 3), straight=round(lo, 3), fold=round(fk_, 2)); P.feet = {i: ((u0 + (1 - ph[i])) % 1.0) < d - 1e-6 for i in ids}; P.loop = True; return P
+
+    def knee_up(self, P, leg):
+        """the same in the clip's own body: along the up of what the thigh or upper arm hangs from (a body may rear)"""
+        r = self.rig; b = r.legs[leg]["bones"]; G, q = r.fk(P); i, j = r.ix[b[0]], r.ix[b[1]]; return float(((q[j] - q[i]) * G[r.par[i]][:, :, 2]).sum(1).max() / np.linalg.norm(r.H[j] - r.H[i]))
+
+    def knee(self, P, leg):
+        """how high the leg's knee or elbow comes over its hip or shoulder in the clip, in shares of the bone between them"""
+        r = self.rig; b = r.legs[leg]["bones"]; G, q = r.fk(P); i, j = r.ix[b[0]], r.ix[b[1]]; return float((q[j][:, 2] - q[i][:, 2]).max() / np.linalg.norm(r.H[j] - r.H[i]))
 
     def tuck(self, P, a):
         """a plant eater's fore limbs held up while it goes on its hind legs"""
@@ -196,31 +208,33 @@ class Maker:
         if free: free(self, P, feet, x)
         self.done(P, feet); P.loop = False; P.hit = hit; P.weapon = weapon; return P
 
-    def settle(self, P, roll, side, legs, neck=(0, 0), limit=40.0, tuckz=0.0):
-        """the last pose of the death: the body laid over by `roll` on its side, each chain's bones let down in turn until each rests on the ground.
-        P: one frame, its bones already limp; the bones' turns are written into it"""
-        r = self.rig; P.Q["pelvis"] = turn(0, 0, roll) @ P.Q.get("pelvis", R3[None]); own = {i: np.nonzero(r.W[:, i] + (r.W[:, r.ix["jaw"]] if r.names[i] == "head" else 0) > 0.45)[0] for i in range(len(r.names))}; trunk = ["pelvis"] + self.nm["spine"]; tv = np.concatenate([own[r.ix[b]] for b in trunk]); P.off[0, 2] = 0
-        z = r.skin(P, tv)[0, :, 2].min(); P.off[0, 2] -= z
-        chains = [self.nm["tail"], self.nm["neck"] + ["head"]] + legs
-        for ch in chains + legs + chains[1:2]:
-            for b in ch:
-                i = r.ix[b]; v = own[i]
-                if len(v) < 8: v = np.argsort(-r.W[:, i])[:30]
-                # (what lies by the joint itself is not moved by turning there: only the bone's far part is asked)
-                e_ = r.T[i] - r.H[i]; tt = (r.V[v] - r.H[i]) @ e_ / (e_ @ e_); v = v[tt >= min(0.45, np.percentile(tt, 60))]
-                G, p = r.fk(P); g = G[i][0]; h = p[i][0]; q = r.V[v] - r.H[i]; d = nrm(app(g, r.T[i] - r.H[i])); ax = np.cross(d, [0, 0, 1.0]); ln = np.linalg.norm(ax)
-                if ln < 0.05: continue
-                ax = ax / ln; K = np.array([[0, -ax[2], ax[1]], [ax[2], 0, -ax[0]], [-ax[1], ax[0], 0]]); rot = lambda a: R3 + math.sin(a) * K + (1 - math.cos(a)) * K @ K; low = lambda a: float((app(rot(a) @ g, q) + h)[:, 2].min()); m0 = low(0); s = 1 if low(0.02) < m0 else -1; best = 0.0; lm = limit * (1.6 if b[:-2] in ("shin", "meta", "foot", "forearm", "wrist", "hand") else 1.0)
-                if m0 > 0.002 * self.h:
-                    for a in np.radians(np.arange(1, lm)):
-                        if low(s * a) <= 0: best = s * a; break
-                        best = s * a
-                else:
-                    for a in np.radians(np.arange(0.5, {"tail": 24, "neck": 40}.get(b[:4], 75), 0.5)):
-                        best = -s * a
-                        if low(-s * a) >= 0: break
-                g2 = rot(best) @ g; pg = G[r.par[i]][0]; P.Q[b] = (pg.T @ g2)[None]
-        z = r.skin(P)[0, :, 2].min(); P.off[0, 2] -= z; return P
+    def settle(self, P, roll, side, legs, limit=40.0, free=None, fix=()):
+        """the last pose of the death: the body laid over by `roll` on its side, and every other bone (or those of `free`) let down onto the ground:
+        the pose of least height, with nothing under the trunk's own lowest point and each joint near where it was, found by turning one joint at a time.
+        P: one frame, its bones already limp; the bones' turns are written into it. limit: degrees a joint may turn from there"""
+        r = self.rig; P.Q["pelvis"] = turn(0, 0, roll) @ P.Q.get("pelvis", R3[None]); trunk = ["pelvis"] + self.nm["spine"]; P.off[0, 2] = 0
+        P.off[0, 2] -= r.skin(P, np.nonzero(np.isin(r.dom, [r.ix[b] for b in trunk]))[0])[0, :, 2].min(); rng = np.random.default_rng(3); D = rng.normal(size=(60, 3)); pick, grp, names = [], [], [b for b in r.names if b != "root" and b not in trunk and (free is None or b in free)]
+        for b in r.names:                                                   # each bone's outermost vertices and some of the rest
+            v = np.nonzero(r.dom == r.ix[b])[0]
+            if b in trunk or len(v) == 0: continue
+            q = r.V[v]; v = np.unique(np.concatenate([v[(q @ D.T).argmax(0)], v[rng.integers(0, len(v), 40)]])); pick.append(v); grp.append(np.full(len(v), len(pick) - 1))
+        pick, grp = np.concatenate(pick), np.concatenate(grp); ng = grp.max() + 1; cnt = np.bincount(grp, minlength=ng); st = np.concatenate([[0], np.cumsum(cnt)[:-1]]); Q0 = {b: P.Q.get(b, R3[None])[0].copy() for b in names}; ang = {b: 0.0 for b in names}; soft = lambda b: 0.35 if b.startswith(("foot", "hand", "toe", "wing")) else 1.0
+
+        def cost():
+            z = r.skin(P, pick)[0, :, 2] / self.h; return 9.0 * float(np.maximum(-np.minimum.reduceat(z, st), 0).sum()) + 0.8 * float((np.bincount(grp, np.maximum(z, 0), ng) / cnt).sum()) + 0.030 * sum(soft(b) * (a / 20) ** 2 for b, a in ang.items())
+        best = cost()
+        for d in (14, 14, 7, 7, 3.5, 3.5, 1.7, 0.8, 0.8):
+            for b in names:
+                for e in ((d, 0, 0), (0, d, 0), (0, 0, d)):
+                    for sg in (1, -1):
+                        q0, a0 = P.Q.get(b), ang[b]; q = turn(*[sg * x for x in e])[0] @ (q0[0] if q0 is not None else R3); a = math.degrees(math.acos(np.clip((np.trace(Q0[b].T @ q) - 1) / 2, -1, 1)))
+                        if a > limit * (1.3 if soft(b) < 1 else 1.0): continue
+                        P.Q[b] = q[None]; ang[b] = a; c = cost()
+                        if c < best - 1e-7: best = c; break
+                        ang[b] = a0
+                        if q0 is None: del P.Q[b]
+                        else: P.Q[b] = q0
+        P.off[0, 2] -= r.skin(P)[0, :, 2].min(); return P
 
     def death(self):
         a = self.a.get("death", {}); N = a.get("N", 78); F = N + 1; side = a.get("side", 1); roll = a.get("roll", 84) * side; h = self.h; f0, f1 = int(N * a.get("t0", 0.24)), int(N * a.get("t1", 0.74)); x = np.arange(F, dtype=float); u = x / N

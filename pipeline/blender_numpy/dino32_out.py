@@ -9,7 +9,7 @@ import dino32_move as M
 import dino32_acts as X
 
 # what a clip must hold to be written (h: the hip's height)
-LIMITS = dict(loop_seam_cm="0.05 + 0.0005 h", planted_slide_cm="0.5 + 0.006 h", lowest_cm="-(0.6 + 0.008 h)", death_lowest_cm="-3.0", death_rest_cm="1.0 above or below the ground at most", death_trunk="0.12 h over the ground at most", death_height_share="0.75 of the standing back's height at most", legs_straight="0.992 of the leg's length at most", through="2.0 % of the limbs' triangles through the body, the neck or the other leg at most, at any of 24 moments, over what the rest pose has", blender_cm="0.05 between numpy's skinning and Blender's own")
+LIMITS = dict(loop_seam_cm="0.05 + 0.0005 h", planted_slide_cm="0.5 + 0.006 h", lowest_cm="-(0.6 + 0.008 h)", death_lowest_cm="-3.0", death_rest_cm="1.0 above or below the ground at most", death_trunk="0.12 h over the ground at most", death_height_share="0.75 of the standing back's height at most (0.85 for the one that sinks onto its belly: Ankylosaurus)", knee_share="in a gait each knee and elbow at least 0.1 of its thigh or upper arm under its hip or shoulder", knee_up_share="in every clip on the ground no more than 0.45 over it (a kick, a stomp, a leap), in the body's own frame", legs_straight="0.992 of the leg's length at most", through="2.0 % of the limbs' triangles through the body, the neck or the other leg at most, at any of 24 moments, over what the rest pose has", blender_cm="0.05 between numpy's skinning and Blender's own")
 
 
 def lim(h): return dict(seam=0.05 + 0.0005 * h, slide=0.5 + 0.006 * h, low=-(0.6 + 0.008 * h), death=-3.0)
@@ -49,6 +49,9 @@ def measure(mk, name, P, thr):
     if P.over.max() > 0:
         m["legs_straight"] = round(float(P.over.max()), 3)
         if P.over.max() > 0.992 and name != "Death": bad.append(f"legs straight {P.over.max():.3f}")
+    if not getattr(P, "air", False) and name != "Death":
+        m["knee_up_share"] = round(max(mk.knee_up(P, i) for i in rig.legs), 2)
+        if m["knee_up_share"] > 0.45: bad.append(f"a knee at {m['knee_up_share']} of the thigh over its hip, in the body")
     sl = 0.0; v = P.info["speed"] / 30.0 if hasattr(P, "info") and "speed" in P.info else 0.0
     for id_, l in rig.legs.items():
         if hasattr(P, "feet"): on = P.feet.get(id_)
@@ -71,6 +74,8 @@ def measure(mk, name, P, thr):
         sp = []
         for id_, on in P.feet.items():
             q = S[:, rig.legs[id_]["sole"], 0].astype(float).mean(1); d = np.diff(q); k = on[1:] & on[:-1]; sp += list(-d[k] * 30)
+        m["knee_share"] = round(max(mk.knee(P, i) for i in P.feet), 2)
+        if m["knee_share"] > -0.1: bad.append(f"a knee at {m['knee_share']} of the thigh over its hip")
         m["ground_speed_cm_s"] = round(float(np.median(sp)), 1); m["stride_cm"] = round(P.info["stride"], 1); m["duty"] = P.info["duty"]
     at = np.unique(np.linspace(0, F - 1, 24).round().astype(int)); th = [thr.at(S[i].astype(float)) for i in at]; m["limbs_through_percent"] = round(max(0.0, max(th) - thr.rest), 2)
     if name != "Death" and m["limbs_through_percent"] > 2.0: bad.append(f"through {m['limbs_through_percent']} % at frame {int(at[int(np.argmax(th))])}")
@@ -83,7 +88,7 @@ def measure(mk, name, P, thr):
         if abs(mn[-1]) > 1.0: bad.append(f"rests at {mn[-1]:.2f}")
         m["held_by"] = rig.names[int(rig.dom[int(e[:, 2].argmin())])]
         if m["trunk_lowest_cm"] > 0.12 * h: bad.append(f"the trunk hangs {m['trunk_lowest_cm']} over the ground, held by {m['held_by']}")
-        if m["lying_height_share"] > 0.75: bad.append(f"not lying: {m['lying_height_share']}")
+        if m["lying_height_share"] > (0.85 if rig.A.name == "Ankylosaurus" else 0.75): bad.append(f"not lying: {m['lying_height_share']}")
         z = [float(e[rig.dom == rig.ix[b], 2].min()) for b in ["head"] + rig.A.names["tail"] if (rig.dom == rig.ix[b]).any()]; m["parts_lowest_cm"] = dict(head=round(z[0], 1), tail=[round(x, 1) for x in z[1:]])
     m["refused"] = bad; return m, S
 
@@ -142,11 +147,16 @@ def export(arm, ob, acts, sc, fp):
 
 def pictures(rig, G, files, arm, ob, acts, met, sc, REN, dino, log):
     A = rig.A; V = G["V"]; lo, hi = V.min(0), V.max(0); L = max(hi[0] - lo[0], (hi[2] - lo[2]) * 1.5); c = (lo + hi) / 2; cam = dino.lights(sc, L); ob.data.materials.clear(); ob.data.materials.append(dino.S.material(f"{A.name}_A", files["A"])); fs = []; cols = 8
+    c0 = c
     for n, act in acts.items():
+        c = c0; e = met[n].get("end_box_cm"); far = 1.0
+        if e and not met[n].get("in_the_air"): c = (np.minimum(lo, e[0]) + np.maximum(hi, e[1])) / 2; far = 1.28
         play(arm, act); N = int(act.frame_range[1]); hit = met[n].get("hit_s"); fr = np.linspace(0, N, cols + 1)[:-1] if met[n].get("loop_seam_cm") is not None else np.linspace(0, N, cols)
         if hit: h = hit * 30; fr = np.array([0, h * 0.45, h * 0.75, h, h + 3, h + (N - h) * 0.35, h + (N - h) * 0.7, N])
+        if A.name == "Pteranodon" and not met[n].get("in_the_air"):      # (its wings shut: framed on what stands there)
+            sc.frame_set(0); em = ob.evaluated_get(bpy.context.evaluated_depsgraph_get()); q = np.zeros(len(em.data.vertices) * 3); em.data.vertices.foreach_get("co", q); q = q.reshape(-1, 3); q = q * (100 if np.ptp(q[:, 2]) < 20 else 1); q0, q1 = q.min(0), q.max(0); c = (np.minimum(q0, e[0]) + np.maximum(q1, e[1])) / 2 if e else (q0 + q1) / 2; far = 1.0
         for i, f in enumerate(fr):
-            sc.frame_set(int(round(f))); side = "tail" in str(met[n].get("weapon", "")); ang, el = (12, 5) if n in ("Walk", "Run", "Graze") else (50, 24) if met[n].get("in_the_air") else ((35, 32) if side else (38, 14)); w = L * (1.12 if not side else 1.35) * (0.62 if A.name == "Pteranodon" and not met[n].get("in_the_air") else 1); fs.append(dino.shoot(sc, cam, os.path.join(REN, f"_{A.name}_{n}{i}.png"), c, ang, el, w, 380, 250))
+            sc.frame_set(int(round(f))); side = "tail" in str(met[n].get("weapon", "")); ang, el = (12, 5) if n in ("Walk", "Run", "Graze") else (50, 24) if met[n].get("in_the_air") else ((35, 32) if side else (38, 14)); w = L * (1.12 if not side else 1.35) * (1.15 if A.name == "Pteranodon" and not met[n].get("in_the_air") else 1) * far; fs.append(dino.shoot(sc, cam, os.path.join(REN, f"_{A.name}_{n}{i}.png"), c, ang, el, w, 380, 250))
     dino.sheet(fs, cols, os.path.join(REN, f"clips_{A.name}.png")); play(arm, None)
 
 

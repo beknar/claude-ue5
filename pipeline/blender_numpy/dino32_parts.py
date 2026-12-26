@@ -32,7 +32,9 @@ def claw(A, bone, base, way, length, r, curve=0.35, tag="claw", flat=0.75, side=
     """a curved, pointed claw from base along way, bending down"""
     way = unit(way); dn = V3(0, 0, -1) if down is None else unit(down); pts = []
     for t in (-0.18, 0.0, 0.3, 0.6, 0.85, 1.0): pts.append(np.asarray(base, float) + way * length * t + dn * length * curve * max(t, 0) ** 2)
-    rr = np.array([0.8, 1.0, 0.86, 0.58, 0.27, 0.0]) * r; A.tube(tag, pts, rr * flat, rr, bone, up=-dn if abs(way @ dn) < 0.9 else V3(1, 0, 0), n=n, side=side)
+    rr = np.array([0.8, 1.0, 0.86, 0.58, 0.27, 0.0]) * r; 
+    if getattr(A, "small", False): pts, rr, n = [pts[i] for i in (0, 1, 3, 5)], rr[[0, 1, 3, 5]], min(n, 6)      # (a small animal's: fewer triangles)
+    A.tube(tag, pts, rr * flat, rr, bone, up=-dn if abs(way @ dn) < 0.9 else V3(1, 0, 0), n=n, side=side)
 
 
 def toes(A, bone, ball, tips, r, claws, tag="claw", k=None, pads=3, zone="foot"):
@@ -65,7 +67,9 @@ def teeth(A, bone, curve, n, size, way, lean=(0, 0, 0), tag="tooth", jitter=0.25
         s = size if np.isscalar(size) else float(np.interp(u[i], [q[0] for q in size], [q[1] for q in size])); s *= 1 + jitter * (rng.random() * 2 - 1)
         w = unit(way + np.asarray(lean)); T = unit(P[min(i + 1, n - 1)] - P[max(i - 1, 0)]); base = P[i] - w * s * 0.35
         pts = [base, P[i], P[i] + w * s * 0.45 - T * s * 0.03, P[i] + w * s * 0.8 - T * s * 0.5 * back * 0.64, P[i] + w * s - T * s * back * 0.62]
-        rr = np.array([0.9, 1.0, 0.82, 0.42, 0.0]) * r * s; A.tube(tag, pts, rr * 0.72, rr, bone, up=T, n=k, side=side, dens=1.6)
+        rr = np.array([0.9, 1.0, 0.82, 0.42, 0.0]) * r * s; 
+        if getattr(A, "small", False): pts, rr, k = [pts[i] for i in (0, 2, 4)], rr[[0, 1, 4]], 4
+        A.tube(tag, pts, rr * 0.72, rr, bone, up=T, n=k, side=side, dens=1.6)
 
 
 def horn(A, bone, pts, r0, tag="horn", n=12, side=False, taper=0.75, flat=1.0, dens=None, w=None, m=12):
