@@ -186,7 +186,7 @@
     1024,
     1024
    ],
-   "prompt": "a game item illustration of a long heavy rusty red pipe wrench, lying diagonally, slight three-quarter view"
+   "prompt": "a game item illustration of one single plumber's pipe wrench with a toothed hook jaw and one long straight red handle, rusty, the whole tool seen from the side, lying diagonally"
   },
   {
    "name": "l32_spiked_bat",
@@ -198,5 +198,27 @@
    "prompt": "a game item illustration of a worn wooden baseball bat with rusty nails driven through its end, lying diagonally, slight three-quarter view"
   }
  ],
- "picks": {}
+ "picks": {
+  "_note": "chosen on the contact sheets (2026-12-26): one thing, whole, no plate, no maker's mark",
+  "l32_baked_egg": 929418754,
+  "l32_dinosaur_egg": 1954732232,
+  "l32_dinosaur_horn": 638518521,
+  "l32_dinosaur_meat": 13363428,
+  "l32_engine_part": 1725313842,
+  "l32_fern_heart": 2056525562,
+  "l32_fern_steak": 1860741576,
+  "l32_old_battery": 1717145476,
+  "l32_raptor_claw": 892991048,
+  "l32_scrap_metal": 647084732,
+  "l32_spent_cartridges": 575174,
+  "l32_thick_hide": 1849311065,
+  "l32_tin_of_beans": 759726579,
+  "l32_tyrant_tooth": 1426009628,
+  "l32_canteen": 2037991919,
+  "l32_rusty_machete": 2097670466,
+  "l32_saw_axe": 1809028665,
+  "l32_rebar_club": 1613767723,
+  "l32_spiked_bat": 847550855,
+  "l32_pipe_wrench": 381502263
+ }
 }
