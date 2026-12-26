@@ -865,3 +865,7 @@ A continent of 150 x 150 km round Brokenspire (300 x 300 km until the list of 20
 
 - **A long beast is not its capsule**: aimed at its middle, a blow at its head missed and its tail passed through her. Distances are asked of balls on its bones; the capsule stays its only collision.
 - **A rule for a few kinds is a field, off by default**: 80 kinds share the monster's code; the test asks an old kind the same questions as before.
+
+## The Mesozoic plants (the list of 2026-12-25, PR 3: `985 plants`, `blender_numpy/plants32.py`, `888 plants32`)
+
+- **`985 plants` runs before `985 biomes` on a level that has neither**: the biome's rows name its meshes. After it `944 nanite_wild`, `927 collide fix`, `869`.

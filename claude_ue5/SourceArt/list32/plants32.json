@@ -1,0 +1,554 @@
+{
+ "CycadRosette": {
+  "height_cm": 136.0,
+  "spread_cm": [
+   281.0,
+   300.4
+  ],
+  "triangles": 4780,
+  "vertices": 3636,
+  "slots": [
+   "P32_cycad_armour",
+   "P32_cycad"
+  ],
+  "lowest_cm": -20.8,
+  "ground_sway0_share": 1.0,
+  "sway_max": 1.0,
+  "ao": [
+   0.31,
+   0.59,
+   1.0
+  ],
+  "loose_vertices": 0,
+  "trunk_radius_cm": 28.4,
+  "trunk_radius_max_cm": 31.3
+ },
+ "CycadTree": {
+  "height_cm": 395.8,
+  "spread_cm": [
+   405.9,
+   398.1
+  ],
+  "triangles": 7650,
+  "vertices": 5636,
+  "slots": [
+   "P32_cycad_armour",
+   "P32_cycad",
+   "P32_cone_scale"
+  ],
+  "lowest_cm": -20.0,
+  "ground_sway0_share": 1.0,
+  "sway_max": 1.0,
+  "ao": [
+   0.41,
+   0.71,
+   1.0
+  ],
+  "loose_vertices": 0,
+  "trunk_radius_cm": 24.0,
+  "trunk_radius_max_cm": 28.9,
+  "trunk_radius_1m3_cm": 17.9
+ },
+ "TreeFern": {
+  "height_cm": 390.2,
+  "spread_cm": [
+   425.8,
+   398.5
+  ],
+  "triangles": 7720,
+  "vertices": 7410,
+  "slots": [
+   "P32_fern_trunk",
+   "P32_fern"
+  ],
+  "lowest_cm": -22.1,
+  "ground_sway0_share": 1.0,
+  "sway_max": 1.0,
+  "ao": [
+   0.55,
+   0.88,
+   1.0
+  ],
+  "loose_vertices": 0,
+  "trunk_radius_cm": 20.5,
+  "trunk_radius_max_cm": 24.7,
+  "trunk_radius_1m3_cm": 14.1
+ },
+ "TreeFernTall": {
+  "height_cm": 815.7,
+  "spread_cm": [
+   565.8,
+   583.7
+  ],
+  "triangles": 18702,
+  "vertices": 17663,
+  "slots": [
+   "P32_fern_trunk",
+   "P32_fern"
+  ],
+  "lowest_cm": -23.0,
+  "ground_sway0_share": 1.0,
+  "sway_max": 1.0,
+  "ao": [
+   0.49,
+   0.81,
+   1.0
+  ],
+  "loose_vertices": 0,
+  "trunk_radius_cm": 32.5,
+  "trunk_radius_max_cm": 39.6,
+  "trunk_radius_1m3_cm": 22.6,
+  "far": {
+   "height_cm": 819.9,
+   "spread_cm": [
+    607.4,
+    616.3
+   ],
+   "triangles": 1184,
+   "vertices": 790,
+   "slots": [
+    "P32_Far_TreeFernTall"
+   ],
+   "lowest_cm": -20.0,
+   "ground_sway0_share": 1.0,
+   "sway_max": 0.707,
+   "ao": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "loose_vertices": 0
+  }
+ },
+ "AraucariaYoung": {
+  "height_cm": 1795.2,
+  "spread_cm": [
+   792.8,
+   799.5
+  ],
+  "triangles": 25368,
+  "vertices": 29109,
+  "slots": [
+   "P32_araucaria_bark",
+   "P32_araucaria"
+  ],
+  "lowest_cm": -20.0,
+  "ground_sway0_share": 1.0,
+  "sway_max": 1.0,
+  "ao": [
+   0.52,
+   0.7,
+   0.94
+  ],
+  "loose_vertices": 0,
+  "trunk_radius_cm": 32.8,
+  "trunk_radius_max_cm": 41.4,
+  "trunk_radius_1m3_cm": 25.0,
+  "far": {
+   "height_cm": 1799.8,
+   "spread_cm": [
+    792.6,
+    800.6
+   ],
+   "triangles": 1216,
+   "vertices": 810,
+   "slots": [
+    "P32_Far_AraucariaYoung"
+   ],
+   "lowest_cm": -20.0,
+   "ground_sway0_share": 1.0,
+   "sway_max": 0.4,
+   "ao": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "loose_vertices": 0
+  }
+ },
+ "AraucariaOld": {
+  "height_cm": 2577.9,
+  "spread_cm": [
+   1570.1,
+   1533.7
+  ],
+  "triangles": 35269,
+  "vertices": 46167,
+  "slots": [
+   "P32_araucaria_bark",
+   "P32_araucaria"
+  ],
+  "lowest_cm": -20.0,
+  "ground_sway0_share": 1.0,
+  "sway_max": 1.0,
+  "ao": [
+   0.49,
+   0.68,
+   0.98
+  ],
+  "loose_vertices": 0,
+  "trunk_radius_cm": 67.9,
+  "trunk_radius_max_cm": 91.4,
+  "trunk_radius_1m3_cm": 52.2,
+  "far": {
+   "height_cm": 2579.9,
+   "spread_cm": [
+    1652.5,
+    1603.1
+   ],
+   "triangles": 1208,
+   "vertices": 806,
+   "slots": [
+    "P32_Far_AraucariaOld"
+   ],
+   "lowest_cm": -20.0,
+   "ground_sway0_share": 1.0,
+   "sway_max": 0.598,
+   "ao": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "loose_vertices": 0
+  }
+ },
+ "Ginkgo": {
+  "height_cm": 1350.0,
+  "spread_cm": [
+   879.8,
+   872.8
+  ],
+  "triangles": 25521,
+  "vertices": 25119,
+  "slots": [
+   "P32_ginkgo_bark",
+   "P32_ginkgo"
+  ],
+  "lowest_cm": -20.0,
+  "ground_sway0_share": 1.0,
+  "sway_max": 1.0,
+  "ao": [
+   0.55,
+   0.74,
+   0.96
+  ],
+  "loose_vertices": 0,
+  "trunk_radius_cm": 39.2,
+  "trunk_radius_max_cm": 48.2,
+  "trunk_radius_1m3_cm": 30.5,
+  "twigs": 2371,
+  "far": {
+   "height_cm": 1353.4,
+   "spread_cm": [
+    892.5,
+    870.9
+   ],
+   "triangles": 1220,
+   "vertices": 812,
+   "slots": [
+    "P32_Far_Ginkgo"
+   ],
+   "lowest_cm": -20.0,
+   "ground_sway0_share": 1.0,
+   "sway_max": 0.499,
+   "ao": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "loose_vertices": 0
+  }
+ },
+ "Cheirolepis": {
+  "height_cm": 1186.3,
+  "spread_cm": [
+   771.7,
+   732.0
+  ],
+  "triangles": 15895,
+  "vertices": 16086,
+  "slots": [
+   "P32_conifer_bark",
+   "P32_conifer"
+  ],
+  "lowest_cm": -20.0,
+  "ground_sway0_share": 1.0,
+  "sway_max": 0.997,
+  "ao": [
+   0.56,
+   0.73,
+   0.95
+  ],
+  "loose_vertices": 0,
+  "trunk_radius_cm": 30.7,
+  "trunk_radius_max_cm": 39.4,
+  "trunk_radius_1m3_cm": 24.1,
+  "twigs": 1576,
+  "far": {
+   "height_cm": 1190.6,
+   "spread_cm": [
+    820.2,
+    814.4
+   ],
+   "triangles": 1208,
+   "vertices": 806,
+   "slots": [
+    "P32_Far_Cheirolepis"
+   ],
+   "lowest_cm": -20.0,
+   "ground_sway0_share": 1.0,
+   "sway_max": 0.562,
+   "ao": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "loose_vertices": 0
+  }
+ },
+ "HorsetailGiant": {
+  "height_cm": 410.4,
+  "spread_cm": [
+   217.7,
+   208.4
+  ],
+  "triangles": 6143,
+  "vertices": 5439,
+  "slots": [
+   "P32_horsetail_stem",
+   "P32_horsetail",
+   "P32_cone_scale"
+  ],
+  "lowest_cm": -20.0,
+  "ground_sway0_share": 1.0,
+  "sway_max": 1.0,
+  "ao": [
+   0.63,
+   0.84,
+   1.0
+  ],
+  "loose_vertices": 0,
+  "trunk_radius_cm": 3.8,
+  "trunk_radius_max_cm": 3.8,
+  "trunk_radius_1m3_cm": 3.2
+ },
+ "HorsetailSmall": {
+  "height_cm": 91.8,
+  "spread_cm": [
+   82.6,
+   76.7
+  ],
+  "triangles": 4279,
+  "vertices": 3660,
+  "slots": [
+   "P32_horsetail_stem",
+   "P32_horsetail",
+   "P32_cone_scale"
+  ],
+  "lowest_cm": -20.0,
+  "ground_sway0_share": 1.0,
+  "sway_max": 0.995,
+  "ao": [
+   0.69,
+   0.89,
+   1.0
+  ],
+  "loose_vertices": 0,
+  "trunk_radius_cm": 1.0,
+  "trunk_radius_max_cm": 1.0
+ },
+ "Williamsonia": {
+  "height_cm": 248.6,
+  "spread_cm": [
+   238.5,
+   242.0
+  ],
+  "triangles": 7054,
+  "vertices": 5565,
+  "slots": [
+   "P32_cycad_armour",
+   "P32_bennettite",
+   "P32_cone_scale"
+  ],
+  "lowest_cm": -20.0,
+  "ground_sway0_share": 1.0,
+  "sway_max": 1.0,
+  "ao": [
+   0.41,
+   0.67,
+   0.99
+  ],
+  "loose_vertices": 0,
+  "trunk_radius_cm": 15.4,
+  "trunk_radius_max_cm": 16.9
+ },
+ "SeedFern": {
+  "height_cm": 181.2,
+  "spread_cm": [
+   224.6,
+   245.3
+  ],
+  "triangles": 6496,
+  "vertices": 5554,
+  "slots": [
+   "P32_seedfern"
+  ],
+  "lowest_cm": -20.4,
+  "ground_sway0_share": 1.0,
+  "sway_max": 1.0,
+  "ao": [
+   0.46,
+   0.73,
+   1.0
+  ],
+  "loose_vertices": 0,
+  "trunk_radius_cm": 3.3,
+  "trunk_radius_max_cm": 3.3,
+  "trunk_radius_1m3_cm": 0.9
+ },
+ "FernLarge": {
+  "height_cm": 78.4,
+  "spread_cm": [
+   174.8,
+   189.3
+  ],
+  "triangles": 1490,
+  "vertices": 1018,
+  "slots": [
+   "P32_fern"
+  ],
+  "lowest_cm": -30.7,
+  "ground_sway0_share": 1.0,
+  "sway_max": 1.0,
+  "ao": [
+   0.45,
+   0.89,
+   1.0
+  ],
+  "loose_vertices": 0,
+  "trunk_radius_cm": 8.6,
+  "trunk_radius_max_cm": 8.6
+ },
+ "FernMid": {
+  "height_cm": 48.7,
+  "spread_cm": [
+   129.4,
+   129.9
+  ],
+  "triangles": 1150,
+  "vertices": 825,
+  "slots": [
+   "P32_fern"
+  ],
+  "lowest_cm": -23.4,
+  "ground_sway0_share": 1.0,
+  "sway_max": 1.0,
+  "ao": [
+   0.49,
+   0.86,
+   1.0
+  ],
+  "loose_vertices": 0,
+  "trunk_radius_cm": 5.8,
+  "trunk_radius_max_cm": 5.8
+ },
+ "FernLow": {
+  "height_cm": 26.8,
+  "spread_cm": [
+   84.5,
+   88.3
+  ],
+  "triangles": 1146,
+  "vertices": 825,
+  "slots": [
+   "P32_fern"
+  ],
+  "lowest_cm": -20.0,
+  "ground_sway0_share": 1.0,
+  "sway_max": 1.0,
+  "ao": [
+   0.57,
+   0.92,
+   1.0
+  ],
+  "loose_vertices": 0,
+  "trunk_radius_cm": 3.9,
+  "trunk_radius_max_cm": 3.9
+ },
+ "ClubMoss": {
+  "height_cm": 20.7,
+  "spread_cm": [
+   163.1,
+   125.8
+  ],
+  "triangles": 856,
+  "vertices": 1704,
+  "slots": [
+   "P32_clubmoss"
+  ],
+  "lowest_cm": -20.0,
+  "ground_sway0_share": 1.0,
+  "sway_max": 0.648,
+  "ao": [
+   0.45,
+   0.79,
+   1.0
+  ],
+  "loose_vertices": 0,
+  "trunk_radius_cm": 3.0,
+  "trunk_radius_max_cm": 3.0
+ },
+ "AraucariaLog": {
+  "height_cm": 121.7,
+  "spread_cm": [
+   861.3,
+   254.7
+  ],
+  "triangles": 3564,
+  "vertices": 1992,
+  "slots": [
+   "P32_log_wood",
+   "P32_log_rot",
+   "P32_clubmoss"
+  ],
+  "lowest_cm": -25.8,
+  "ground_sway0_share": 1.0,
+  "sway_max": 0.27,
+  "ao": [
+   0.5,
+   0.73,
+   1.0
+  ],
+  "loose_vertices": 0,
+  "radius_m": [
+   0.52,
+   0.4
+  ],
+  "length_m": 7.6
+ },
+ "PetrifiedStump": {
+  "height_cm": 124.1,
+  "spread_cm": [
+   269.3,
+   253.2
+  ],
+  "triangles": 1230,
+  "vertices": 815,
+  "slots": [
+   "P32_petrified_bark",
+   "P32_petrified_cut"
+  ],
+  "lowest_cm": -20.0,
+  "ground_sway0_share": 1.0,
+  "sway_max": 0.0,
+  "ao": [
+   0.62,
+   0.78,
+   0.98
+  ],
+  "loose_vertices": 0,
+  "trunk_radius_cm": 77.0,
+  "trunk_radius_max_cm": 91.9,
+  "trunk_radius_1m3_cm": 53.3
+ }
+}

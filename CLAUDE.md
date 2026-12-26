@@ -35,6 +35,7 @@ Guidance for Claude Code in this repository. See README.md for what the project 
 - **The list of 2026-12-25** (`docs/improvements32.txt`, its plan `docs/improvements32_plan.md`, a PR a piece: C++ `RD/RDList32*.cpp`, its stage `985_improvements32.py <part>`, its Blender scripts `blender_numpy/*32.py`, its data `SourceArt/list32/`; the kits' FBX, pictures and sounds are ignored):
   - PR 2 `985 biomes,caves` (after `887 data,level`): the dinosaur steppes and the wasteland as two more biomes and the villages' three kinds in the world, `rd.Biomes32`, `rd.GoToVillage`; C++ `RD/RDList32a.cpp`; its tests `888 world32,gotobiome,travel,save14 -Light`, `-run=RDWildProbe -Biomes32`.
   - PR 6 (no stage): what a monster can do (runs, blows with a way, bodies, sides, herds, far poses), `rd.BodyBones32`, `rd.SideFights32`, `rd.FarPose32`; C++ `RD/RDList32b.cpp`; its test `888 bodies32 -Light`.
+  - PR 3 `985 plants`: the steppes' eighteen Mesozoic plants (Blender first: `plants32_tex.py`, `plants32.py`; run it before `985 biomes` the first time, then `944 nanite_wild`, `927 collide fix`, `869`); its test `888 plants32 -Light`.
 - **One-off probes:** keep them out of `pipeline/` (use a scratch directory) unless they become a pipeline stage.
 - **Idempotent:** scripts delete what they previously generated (by tag, label or asset path) and rebuild it. Spawned actors are tagged:
   - `castle_gen`: `340` (doors, floors, containers)
