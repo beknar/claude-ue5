@@ -16888,6 +16888,8 @@ def w29_marsh_point(res):
         at = G["pawn"].get_actor_location(); pts.append((at.x / 100.0, at.y / 100.0))
     fb = find_biome_point("marshes", 150)
     if fb: pts.append(fb)
+    # (the marsh these limits were set on first, while it is one: the command's own marsh is another each run, with none of the decals by its pool in one)
+    if sample(22315.0, 8835.0)["biome"] == "marshes": pts.insert(0, (22315.0, 8835.0))
     for p_ in pts:
         f = str(G["gen"].find_marsh_pool29(p_[0], p_[1], 400.0)).split("|")
         if f[0] == "ok": return p_, f
