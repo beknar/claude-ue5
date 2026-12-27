@@ -94,6 +94,7 @@ void ARDDungeonGenerator::LayWildScenery(ARDWildChunk* C, const FRDWildPlace& P)
 		LayWildParts(C, P, K, P.At, P.At, P.Yaw, R, RDS13BoxKeys, Rec);
 		RDHouses30Keep(TArray<FVector>());
 	}
+	if (K.Kit33.Num() > 0) LayFort33(C, P, K, Rec);          // (the list of 2026-12-26: a big fort's or camp's buildings, before those who live in them, RDList33e.cpp)
 	Rec.Guards = K.Guards;
 	if (K.Guards > 0) SpawnWildMonsters(C, P);
 	const FRotator Frame(0.f, P.Yaw, 0.f);
@@ -178,7 +179,7 @@ void ARDDungeonGenerator::LayWildScenery(ARDWildChunk* C, const FRDWildPlace& P)
 		const FVector2D Xy = P.At + FVector2D(Frame.RotateVector(FVector(F.Num() > 3 ? FCString::Atof(*F[3]) : 0.0, F.Num() > 4 ? FCString::Atof(*F[4]) : 0.0, 0.0)));
 		const FVector Q(Xy.X * 100.0, Xy.Y * 100.0, WildPartsGroundZ(FVector(Xy.X * 100.0, Xy.Y * 100.0, 0.0)) + 92.f);
 		FActorSpawnParameters Sp; Sp.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
-		const float Yw = P.Yaw + 180.f;
+		const float Yw = P.Yaw + (F.Num() > 5 ? FCString::Atof(*F[5]) : 180.f);          // (the list of 2026-12-26: the way it faces, its work, if its line says so)
 		if (ARDTownsfolk* T = GetWorld()->SpawnActor<ARDTownsfolk>(ARDTownsfolk::StaticClass(), FTransform(FRotator(0, Yw, 0), Q), Sp))
 		{
 			T->Init(this, nullptr, Def, Q, Yw, 0.f, FRDWildWorld::Hash(P.Id, 0x1319 + I, Wild->Seed));
@@ -186,6 +187,8 @@ void ARDDungeonGenerator::LayWildScenery(ARDWildChunk* C, const FRDWildPlace& P)
 			F[2].ParseIntoArray(T->OwnLines, TEXT("/"), true);
 			WildSiteFolk.Add(T);
 			KeepWildFolk14(T, WildFolkKey14(2, P.Id, I));          // (the list of 2026-11-16's eighth phase)
+			if (F.Num() > 6 && !F[6].IsEmpty()) T->SetStandWork(FName(*F[6]), F.Num() > 7 ? FName(*F[7]) : NAME_None);
+			if (K.Homes33 > 0 && F[0].StartsWith(TEXT("Waste33Guard"))) MakeCampGuard33(T, P, I);
 			C->Props.Add(T);
 		}
 	}

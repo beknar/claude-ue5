@@ -2447,13 +2447,13 @@ void FRDWildWorld::SceneryInCell(FIntPoint Cell, TArray<FRDWildPlace>& Out) cons
 		for (const FRDWildPlace& Q : QuestPlaces) if (FVector2D::Distance(Q.At, At) < 150.0) return false;
 		return true;
 	};
-	auto ClearOfPlaces = [&](const FVector2D& At) -> bool
+	auto ClearOfPlaces = [&](const FVector2D& At, double More = 0.0) -> bool          // (More: a big place's further reach, asked of the lava and the villages, whose wall stands 100 m out; the list of 2026-12-26)
 	{
-		if (LavaNear29(At.X, At.Y, 20.0)) return false;          // (the list of 2026-12-17, PR 13a (PR #290's review): its parts off the lava rivers and pools)
+		if (LavaNear29(At.X, At.Y, 20.0 + More)) return false;          // (the list of 2026-12-17, PR 13a (PR #290's review): its parts off the lava rivers and pools)
 		const FIntPoint Pc = PlaceCellOf(At.X, At.Y);
 		TArray<FRDWildPlace> Ps;
 		for (int32 I = -1; I <= 1; ++I) for (int32 J = -1; J <= 1; ++J) PlacesIn(Pc + FIntPoint(I, J), Ps);
-		for (const FRDWildPlace& P : Ps) if (FVector2D::Distance(P.At, At) < 120.0) return false;
+		for (const FRDWildPlace& P : Ps) if (FVector2D::Distance(P.At, At) < 120.0 + (P.Kind == TEXT("village") ? More : 0.0)) return false;
 		const FIntPoint Sc = SiteCellOf(At.X, At.Y);
 		TArray<FRDWildPlace> Ss;
 		for (int32 I = -1; I <= 1; ++I) for (int32 J = -1; J <= 1; ++J) SitesIn(Sc + FIntPoint(I, J), Ss);
@@ -2464,9 +2464,9 @@ void FRDWildWorld::SceneryInCell(FIntPoint Cell, TArray<FRDWildPlace>& Out) cons
 		const FIntPoint Qc = PoiCellOf(At.X, At.Y);
 		TArray<FRDWildPlace> Qs;
 		for (int32 I = -1; I <= 1; ++I) for (int32 J = -1; J <= 1; ++J) PoisIn(Qc + FIntPoint(I, J), Qs);
-		for (const FRDWildPlace& P : Qs) if (FVector2D::Distance(P.At, At) < 40.0) return false;
+		for (const FRDWildPlace& P : Qs) if (FVector2D::Distance(P.At, At) < 40.0 + More * 0.25) return false;
 		TArray<FRDWildPlace> Fs; FarmsteadsIn(At.X - 120.0, At.Y - 120.0, At.X + 120.0, At.Y + 120.0, Fs);
-		for (const FRDWildPlace& P : Fs) if (FVector2D::Distance(P.At, At) < 70.0) return false;
+		for (const FRDWildPlace& P : Fs) if (FVector2D::Distance(P.At, At) < 70.0 + More) return false;
 		return true;
 	};
 	auto Spot = [&](int32 Ki, FVector2D& At, FRDWSample& S, float& Yaw) -> bool
@@ -2647,6 +2647,14 @@ void FRDWildWorld::SceneryInCell(FIntPoint Cell, TArray<FRDWildPlace>& Out) cons
 	{
 		Ki = Pick(true, 1303u);
 		if (Ki < 0 || !Spot(Ki, At, S, Yaw) || !ClearOfPlaces(At)) return;
+	}
+	// (the list of 2026-12-26, PR 6: a small fort's or camp's cell takes the big one where it has room for it (RDList33e.cpp); the cell's kind is its own as before)
+	if (bForts33)
+	{
+		const FString Small = SceneryKinds[Ki].Name.ToString();
+		const int32 Bg = SceneryKinds.IndexOfByPredicate([&](const FRDWildSceneryKind& K) { return !K.Big33.IsEmpty() && K.Big33 == Small; });
+		FVector2D Ab; FRDWSample Sb;
+		if (Bg >= 0 && BigSpot33(SceneryKinds[Bg], Cell, Bc, ClearOfPlaces, Ab, Sb)) { Ki = Bg; At = Ab; S = Sb; }
 	}
 	FRDWildPlace P;
 	P.Id = SceneryIdBase + ((Cell.X & 0x3FF) << 10) + (Cell.Y & 0x3FF);

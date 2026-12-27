@@ -211,6 +211,9 @@ struct FRDWildHouse
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon") FVector2D InMin = FVector2D(-600.f, -500.f);
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon") FVector2D InMax = FVector2D(600.f, 500.f);
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon") TArray<FRDWildHouseDoor> Doors;
+	/** the list of 2026-12-26 (RDList33e.cpp): its furniture where the house's own shape wants it: "<piece>|x|y|yaw[|<container's kind>]" (cm, its mesh's frame; the scrap kit's
+	 *  piece "W33.<piece>" where there is one); empty: laid by its room as before */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon") TArray<FString> Furn33;
 };
 
 /** the list of 2026-11-11's fourth phase ("all the farms use the exact same design. have at least 50 different designs for farms,
@@ -1428,6 +1431,17 @@ struct FRDWildSceneryKind : public FRDWildSiteKind
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) FString MapMark33;
 	/** how far its walls and pieces stand from its middle (m): she is put down outside it */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) float Reach33 = 0.f;
+	/** the list of 2026-12-26, PR 6 (986 forts, RDList33e.cpp): a big place: the small row whose cells take it where they have room (Big33; it has no weight of its
+	 *  own), the way from its middle to its gate (m), the most its ground may rise over it (m) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) FString Big33;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float BigR33 = 0.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float BigRise33 = 1.6f;
+	/** its pieces (KitPieces33): "<piece>|x|y|yaw|z|far"; its guards' posts: "<kind>|x|y|z|yaw|hold|name|health"; its places of work: "<work>|x|y|yaw" (metres, degrees, its
+	 *  frame); how many of its homes have a household */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) TArray<FString> Kit33;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) TArray<FString> Posts33;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) TArray<FString> Spots33;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) int32 Homes33 = 0;
 };
 
 /** the list of 2026-11-14: something seen far off over a land (a storm cell over the plains, a grass fire's smoke over the savannah):

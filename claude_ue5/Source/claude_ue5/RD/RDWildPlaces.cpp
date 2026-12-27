@@ -383,13 +383,15 @@ void ARDDungeonGenerator::SpawnWildMonsters(ARDWildChunk* C, const FRDWildPlace&
 	// (a hidden lair's: inside its cover's circle, wandering there, out by its opening (the list of 2026-11-12's fourth phase))
 	const FRuinLaid* Cover = bLair ? WildLairsLaid.FindByPredicate([&](const FRuinLaid& X) { return X.Id == P.Id; }) : nullptr;
 	const float HideCm = Cover && WildLairCovers.IsValidIndex(Cover->Kind) ? WildLairCovers[Cover->Kind].HideR * 100.f : 0.f;
-	for (int32 I = 0; I < N; ++I)
+	const bool bFort33 = WildSceneryKinds.IsValidIndex(P.Scenery) && WildSceneryKinds[P.Scenery].Posts33.Num() > 0;          // (the list of 2026-12-26: its raiders at their posts, RDList33e.cpp; 16 keys a place)
+	for (int32 I = 0; I < (bFort33 ? FMath::Min(N, 16) : N); ++I)
 	{
-		const FRDMonsterDef& Def = Monsters[Own32.Num() > 0 ? Own32[FRDWildWorld::Hash(P.Id, 3280 + I, Wild->Seed) % (uint32)Own32.Num()] : Kind];
+		FFortPost33 Post33; const bool bPost33 = bFort33 && FortPost33(P, I % WildSceneryKinds[P.Scenery].Posts33.Num(), Post33);
+		const FRDMonsterDef& Def = Monsters[bPost33 ? Post33.Def : Own32.Num() > 0 ? Own32[FRDWildWorld::Hash(P.Id, 3280 + I, Wild->Seed) % (uint32)Own32.Num()] : Kind];
 		// (the draws in their old order, A, D, Yaw: every place's monsters stand where they did)
 		const float A = R.FRandRange(0.f, 2.f * PI);
 		float D = R.FRandRange(300.f, 900.f);
-		const float Yaw = R.FRandRange(0.f, 360.f);
+		float Yaw = R.FRandRange(0.f, 360.f);
 		if (HideCm > 0.f) D = D / 900.f * HideCm * 0.6f;
 		// (one killed stays dead: its draws are made first, so the others keep their places)
 		const int64 Key = (int64)P.Id * 16 + I;
@@ -418,6 +420,7 @@ void ARDDungeonGenerator::SpawnWildMonsters(ARDWildChunk* C, const FRDWildPlace&
 				At = FVector(Cover->At.X * 100.0 + FMath::Cos(A2) * D2, Cover->At.Y * 100.0 + FMath::Sin(A2) * D2, 0.0);
 				At.Z = WildGroundZ(At) + Def.CapsuleHalfHeight + 10.f;
 			}
+		if (bPost33) { At = Post33.At + FVector(0, 0, Def.CapsuleHalfHeight + 4.f); Yaw = Post33.Yaw; }
 		// (the list of 2026-12-17, PR 13a (PR #290's review): never in a lava river or pool: moved to the nearest dry ground, or not laid)
 		if (LavaAtCm29(At, 100.f))
 		{
@@ -438,6 +441,13 @@ void ARDDungeonGenerator::SpawnWildMonsters(ARDWildChunk* C, const FRDWildPlace&
 		}
 		M->Setup(Ws, Def, (int32)FRDWildWorld::Hash(P.Id, 100 + I, Wild->Seed));
 		M->Empower(P.Tier, bLair ? 1.35f : 1.f, bLair ? 1.2f : 1.f, 1.f, bLair ? FString::Printf(TEXT("%s"), *P.Name) : P.Quest == TEXT("wolves") ? FString(TEXT("Mill Road Wolf")) : FString());
+		if (bPost33)
+		{
+			// (its chief by name, the harder to kill; each keeps to the yard or to its post)
+			if (!Post33.Named.IsEmpty()) M->Empower(P.Tier, Post33.Health, 1.25f, 1.08f, Post33.Named);
+			const FFort33* Ft = Forts33.FindByPredicate([&](const FFort33& X) { return X.Id == P.Id; });
+			M->TakePost33(P.At, Ft ? Ft->Out : At, Ft ? Ft->R : 27.f, Post33.bHold && I < WildSceneryKinds[P.Scenery].Posts33.Num());
+		}
 		Ws->SpawnedMonsters.Add(M);
 		C->Props.Add(M);
 		++WildMonstersSpawned;

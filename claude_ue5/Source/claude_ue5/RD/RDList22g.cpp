@@ -46,6 +46,8 @@ enum : uint8 { RDL22gWell, RDL22gChop, RDL22gAnvil, RDL22gOven, RDL22gField, RDL
 static const TCHAR* const GRDL22gKindName[RDL22gKinds] = { TEXT("well"), TEXT("chop"), TEXT("anvil"), TEXT("oven"), TEXT("field"), TEXT("pen"), TEXT("bench"),
 	TEXT("cart"), TEXT("chat"), TEXT("fish"), TEXT("play") };
 static FString RDL22gKind(uint8 K) { return K < RDL22gKinds ? FString(GRDL22gKindName[K]) : K == RDL22gWander ? FString(TEXT("stroll")) : FString(TEXT("-")); }
+/** the list of 2026-12-26 (RDList33e.cpp): a kind of place by its name, -1 none */
+int32 RDVillageJob33(const FString& N) { for (int32 K = 0; K < RDL22gKinds; ++K) if (N == GRDL22gKindName[K]) return K; return -1; }
 /** work, not talk, play or a seat (a grown-up's three kinds a day are of these) */
 static bool RDL22gIsWork(uint8 K) { return K < RDL22gKinds && K != RDL22gChat && K != RDL22gPlay && K != RDL22gBench; }
 
@@ -897,7 +899,9 @@ void ARDDungeonGenerator::SetVillageRole22(ARDTownsfolk* T, const FRDWildPlace& 
 	W.bOn = true; W.State = 0; W.NextAt = (GetWorld() ? GetWorld()->GetTimeSeconds() : 0.f) + W.Rs.FRandRange(0.5f, 6.f);
 	// (its calling in its title: "talk to the smith of Hawkby")
 	const bool bThe = VRole == RDL22gSmith || VRole == RDL22gElder;
-	T->SetTitle(FString::Printf(TEXT("%s %s of %s"), bThe ? TEXT("the") : TEXT("a"), GRDL22gRoleName[VRole], *P.Name));
+	// (the list of 2026-12-26: the wasteland's own callings)
+	static const TCHAR* const Waste33[RDL22gRoles] = { TEXT("gardener"), TEXT("scavenger"), TEXT("scrapper"), TEXT("mechanic"), TEXT("cook"), TEXT("water carrier"), TEXT("elder"), TEXT("fisher"), TEXT("child") };
+	T->SetTitle(FString::Printf(TEXT("%s %s of %s"), bThe ? TEXT("the") : TEXT("a"), IsWasteFolk33(P) ? Waste33[VRole] : GRDL22gRoleName[VRole], *P.Name));
 }
 
 // ================================================================================================ their day

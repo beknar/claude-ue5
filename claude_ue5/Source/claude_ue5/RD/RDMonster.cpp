@@ -210,6 +210,7 @@ void ARDMonster::PickTrip()
 {
 	Path.Reset();
 	if (!Section) return;
+	if (bHold33) { Goal = GetActorLocation(); WaitTime = 5.f; return; }          // (the list of 2026-12-26: at its post)
 	// (the wilderness: a point round its home, straight there)
 	if (bOpenGround)
 	{
