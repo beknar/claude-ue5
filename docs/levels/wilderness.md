@@ -1730,7 +1730,7 @@ Its fifth PR (C++ `RD/RDList30c.cpp`), behind `rd.Houses30` (0: the houses as la
 - **Rivers and lakes** ask the cells as they were, so each river keeps its number and its draws.
 - **Every table by a biome's name** (climate, places, ruins, lairs, structures, scenery, tents, swarms, far storms, cave regions, potions' terrain, roamers) knows the two.
 - **The save** has a world version of its own (11 to 14 with the older switches); a save of another version loads at Brokenspire and says so.
-- **Console:** `rd.GoToBiome dinosaur`, `rd.GoToBiome wasteland`, `rd.GoToVillage [forge|holy|arcane]`.
+- **Console:** `rd.GoToBiome dinosaur`, `rd.GoToBiome wasteland`, `rd.GoToVillage [forge|holy|arcane|wasteland]`.
 - **Measured** (`888 world32 -Light`, `test_w32d.json`, with the list's later parts in the game): from where she stood the steppes are 12 km off and the wasteland 22 km; 32 of 32 traces met the ground in each, without a hole, the largest step over 2 m 0.56 and 0.41 m. In 30 km of Brokenspire stand 85 forge, 80 holy, 60 arcane and 337 plain villages, the nearest of each kind 3.0 to 4.6 km off, no house on a landmark's pad. A save of the new world loads where she stood; one of version 8 loads at Brokenspire with what she carried.
 
 ## What a monster can do (the list of 2026-12-25, PR 6)
@@ -1795,7 +1795,7 @@ Its fifth PR (C++ `RD/RDList30c.cpp`), behind `rd.Houses30` (0: the houses as la
 `985 things=<icons dir>` (every map of the game), `985 steppes`, `985 waste` (`places32_ue.py`, `SourceArt/list32/places32.json`), `985 regions` (`regions32.json`, `music32.json`); the kits by `blender_numpy/steppesart32.py` and `wasteart32.py`; C++ `RD/RDList32g.cpp`; `rd.Waste32`, `rd.HeatHaze32`. They are the wilds' scenery (the list of 2026-11-14's keys).
 
 - **The steppes**: giants' nests (an egg taken brings its keepers), hunters' nests, tar pits that hold her and then hurt, boneyards, fern hollows, petrified trees, trackways pressed into the mud, a bone hunters' camp under a roof of ribs, a fallen giant.
-- **The wasteland**: abandoned cars and a bus to search, broken road, a dead power line, junk heaps, a petrol station, two ruined houses, a bunker, a crashed cargo plane, billboards, cracked flats, a raiders' fort (its guards are raiders) and a scavengers' camp that trades.
+- **The wasteland**: abandoned cars and a bus to search, broken road, a dead power line, junk heaps, a petrol station, two ruined houses, a bunker, a crashed cargo plane, billboards, cracked flats, a raiders' fort (its guards are raiders) and a scavengers' camp that trades (both five times as large since list 33: below).
 - **Tumbleweeds** roll down the wind near her, more in a dust storm; the far view shimmers in the hot hours under a clear sky.
 - **Twenty new things**: hides, horns, claws, teeth, eggs and fern hearts with two meals; scrap, batteries, engine parts, tins and water; the five rusty weapons.
 - **Their own** music by day and night, six travellers and four beasts for the boards whose lair lies there.
@@ -1811,3 +1811,28 @@ Its fifth PR (C++ `RD/RDList30c.cpp`), behind `rd.Houses30` (0: the houses as la
 - **Hunters** alone or in packs, their rounds past the herds; they take the weak. The great ones' steps shake her view.
 - **Kept dead** when she kills them; what they carry (thick hide, meat, horn, claw, tooth) goes to the forge and the oven.
 - **Measured** (`888 dinos32 -Light`, `test_d32e.json`; `888 herds32 -Light`, `test_h32e.json`): twelve kinds stand at their Blender sizes on the ground, each walks at her, strikes her, dies and lies down. In 28 x 28 km there are 564 groups of all twelve kinds of group; the six of them that drink stood within 5 m of water. A herd of duckbills let her stand at 12 m for 6 s without a blow; struck, all four turned or ran, at up to 5.9 m a second. Five raptors laid by another herd took 66 hit points from it in 25 s with her 60 m off. Three pteranodons flew 18 to 64 m over the ground by day, none at midnight. A herd of Brachiosaurs near her cost 1 to 3 ms a frame in the editor.
+
+## The two lands' places on the maps (the list of 2026-12-26, PR 3)
+
+- The 23 kinds of place of the dinosaur steppes and the wasteland (`SourceArt/list33/places33.json`, `986 places`; the symbols by `wild_symbols.py`, `887 symbols`) each have a symbol on the wilds' map and minimap once she has found one.
+- `rd.Pois` lists them, and `rd.GoToPoi <name>` takes her to the nearest of a kind from anywhere on the continent: `raiders' fort`, `scavengers' camp`, `petrol station`, `giants' nest`, `bunker`... She is put down before its front, clear of it.
+- `rd.Places33 0`: none of it. C++ `RD/RDList33b.cpp`; its test `888 places33 -Light`.
+
+## The big forts and camps (the list of 2026-12-26, PR 6)
+
+- A raiders' fort is a ring of scrap wall 25 m from its middle with a walk on it, a roofed gatehouse with two leaves, three watchtowers climbed by their stairs, the chief's hall, a bunkhouse, a cookhouse, a workshop, a fuel store, a generator, a cage, a fire and a flag: 57 pieces on 5.3 times the ground of list 32's. Fifteen raiders hold it: riflemen on the towers and the walk, who stay there, others in the yard, and a chief with a name.
+- A scavengers' camp has the same ring with a gate that is never shut, six homes and a healer's tent to walk into, a market stand, a mechanic's shed, a kitchen, two gardens, a hand pump, a water still, a radio mast and a fire under strings of lights. Its households work by day and sleep in their beds by night; two guards stand at its gate; it buys, sells and gives rest.
+- The kit is made in Blender (`blender_numpy/forts33.py`) and laid out by `forts33_layout.py` into `forts33_places.json`, which refuses pieces that overlap or stand in a way; `986 folk,forts`.
+- A cell of the wilds that drew list 32's small one takes the big one where the land has room for it: level enough, off roads, water and lava, clear of every other place. Elsewhere the small one stays. No cell's kind changes, so an old save keeps its world.
+- `rd.Forts33 0` (read as the wilds' world is made): the small ones. C++ `RD/RDList33e.cpp`; its tests `888 forts33,fortkeep33 -Light` (killed raiders stay dead over a load, the chief's chest open); offline `RDWildProbe -Forts33` counts how many cells take the big one and what refused the rest.
+
+## The wasteland's villages (the list of 2026-12-26, PR 7)
+
+- The wasteland's plain villages (its forge, holy and arcane ones stay) are a kind of their own: homes made of containers, stacked cars, a bus, half an aeroplane and a patched ruin, round a square with a water tower under a turning wind pump, a radio mast, a scrap stall, solar panels, fires in barrels and strings of lamps, inside a scrap wall with its own gates. Their people wear the wasteland's clothes and go by its trades; the mechanic keeps the radio mast.
+- `rd.GoToVillage wasteland`, and a symbol of its own on the map. `986 villages` (after `986 folk` and `985 villages`).
+- `rd.Village33 0`: the plain villages of before. C++ `RD/RDList33f.cpp`; its test `888 village33 -Light`.
+
+## The forge windows (the list of 2026-12-26, PR 5)
+
+- Every forge building's windows, in Ashenreach and in the forge villages, had the same flames and the same smoke. Each building now has a number that picks its fire (its picture, its height, its warmth, its speed, its flicker) and its smoke. The sheets are drawn by `blender_numpy/tex33_windows.py`; `986 windows`.
+- `rd.ForgeWindows33 0`: the windows of before. C++ `RD/RDList33d.cpp`; its tests `884 windows33 -Light`, `888 windows33 -Light`.

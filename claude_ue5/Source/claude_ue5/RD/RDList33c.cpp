@@ -15,6 +15,7 @@
 #include "AudioDevice.h"
 #include "AudioDeviceManager.h"
 #include "ISubmixBufferListener.h"
+#include "Misc/App.h"
 #include "Sound/SoundSubmix.h"
 #include "Async/ParallelFor.h"
 #include "CommonRenderResources.h"
@@ -88,8 +89,11 @@ namespace
 		{
 			Width = W; Height = H; bHardware = bHw;
 			IMFAttributes* At = nullptr;
-			if (!Ok(MFCreateAttributes(&At, 2), TEXT("attributes"))) return false;
+			if (!Ok(MFCreateAttributes(&At, 3), TEXT("attributes"))) return false;
 			At->SetUINT32(MF_READWRITE_ENABLE_HARDWARE_TRANSFORMS, bHw ? 1 : 0);
+			// (the writer makes a stream far ahead of the other wait for it: over a level's long load the silence written before the next frame waited for that frame,
+			// which the same thread was to bring: the recording hung there. No waiting, and the frames still to be encoded are kept few by Queue)
+			At->SetUINT32(MF_SINK_WRITER_DISABLE_THROTTLING, 1);
 			const bool bMade = Ok(MFCreateSinkWriterFromURL(*Path, nullptr, At, &Writer), TEXT("the file"));
 			RDL33cDrop(At);
 			if (!bMade) return false;
@@ -127,6 +131,7 @@ namespace
 		bool Picture(const uint8* Bgra, int32 Pitch, double At, double Len)
 		{
 			const int32 W = Width, H = Height;
+			Queue();
 			return Sample(VideoAt, W * H * 3 / 2, At, Len, [=](uint8* To)
 			{
 				uint8* Uv = To + W * H;
@@ -164,6 +169,16 @@ namespace
 		IMFSinkWriter* Writer = nullptr;
 		DWORD VideoAt = 0, SoundAt = 0;
 		int32 Width = 0, Height = 0;
+		/** no more than 24 frames waiting for the encoder (1 s at the most: then the game's surfaces run short and frames are left out, counted) */
+		void Queue()
+		{
+			for (int32 I = 0; I < 500; ++I)
+			{
+				MF_SINK_WRITER_STATISTICS St; FMemory::Memzero(St); St.cb = sizeof(St);
+				if (FAILED(Writer->GetStatistics(VideoAt, &St)) || St.qwNumSamplesReceived < St.qwNumSamplesEncoded + 24) return;
+				FPlatformProcess::Sleep(0.002f);
+			}
+		}
 		bool Ok(HRESULT Hr, const TCHAR* What)
 		{
 			if (SUCCEEDED(Hr)) return true;
@@ -593,7 +608,7 @@ namespace
 			if (Stage == -1)
 			{
 				Stage = 9; FString A, B;
-				if (FParse::Value(FCommandLine::Get(), TEXT("RDRecordTest="), Want) && Want.Split(TEXT("x"), &A, &B)) { From = FCString::Atod(*A); For = FCString::Atod(*B); T0 = Now; Stage = 0; }
+				if (FParse::Value(FCommandLine::Get(), TEXT("RDRecordTest="), Want) && Want.Split(TEXT("x"), &A, &B)) { From = FCString::Atod(*A); For = FCString::Atod(*B); T0 = Now; Stage = 0; FApp::SetUnfocusedVolumeMultiplier(1.f); }          // (the engine mutes a game without the focus, and the package's run is drawn offscreen)
 			}
 			if (Stage == 9) return;
 			if (Stage == 0 && Now - T0 >= From) { Start(); T0 = Now; Stage = 1; }

@@ -1,0 +1,14 @@
+waste33|fort|1|1|place w33_fort 57|45.8|15|Warrior|73 s|cvars30|rd.Forts33|1|1|1
+waste33|fort|0|1|place none|37.4|15|Warrior|73 s|cvars30|rd.Forts33|0|0|1
+waste33|camp|1|1|place w33_camp 64|46.2|15|Warrior|76 s|cvars30|rd.Forts33|1|1|1
+waste33|camp|0|1|place none|48.2|15|Warrior|76 s|cvars30|rd.Forts33|0|0|1
+waste33|village|1|1|village Waste 25|41.8|15|Warrior|73 s|cvars30|rd.Village33|1|1|1
+waste33|fort|1|2|place w33_fort 57|45.7|15|Warrior|76 s|cvars30|rd.Forts33|1|1|1
+waste33|fort|0|2|place none|35.3|15|Warrior|73 s|cvars30|rd.Forts33|0|0|1
+waste33|camp|1|2|place w33_camp 64|46.3|15|Warrior|73 s|cvars30|rd.Forts33|1|1|1
+waste33|camp|0|2|place none|48.3|15|Warrior|74 s|cvars30|rd.Forts33|0|0|1
+waste33|village|1|2|village Waste 25|43.9|15|Warrior|73 s|cvars30|rd.Village33|1|1|1
+waste33|record|1|1|wasteland|40.7|15|Warrior|75 s|cvars30|rd.Places33|1|1|1
+waste33|record|0|1|wasteland|43.3|15|Warrior|73 s|cvars30|rd.Places33|1|1|1
+waste33|record|1|2|wasteland|40.7|15|Warrior|73 s|cvars30|rd.Places33|1|1|1
+waste33|record|0|2|wasteland|43.2|15|Warrior|73 s|cvars30|rd.Places33|1|1|1

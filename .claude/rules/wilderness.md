@@ -898,3 +898,13 @@ A continent of 150 x 150 km round Brokenspire (300 x 300 km until the list of 20
 
 - **A group is a function of the world's seed and the clock**: where it stands is asked, never stored, so it can be drawn on nothing, tested offline and left behind. Its bodies are laid one at a time, never on the frame she arrives.
 - **`985 dinofoes`, `wastefoes`, `survivors` and `junkcars` after `951 giants` or `980 monsters`**: those write the monsters' tables anew. The kinds have tier 0 and the wild band 99, so no dungeon and no other draw takes them.
+
+## The two lands' places, forts and villages (the list of 2026-12-26: `986`, `RD/RDList33b.cpp` to `RDList33f.cpp`, `888 places33,windows33,forts33,village33`)
+
+- **The wilds' pieces are WorldDynamic objects** (their components are movable): a trace that asked for WorldStatic alone went through the fort's walk and towers to the ground, and its riflemen stood in the yard. Ask for both kinds, and test a post by its height.
+- **A switch is asked wherever a found thing is listed**: with `rd.Places33 0` the marks were not made, but a place found before stayed in the list of known places and was drawn from there.
+- **Numbers from a hash of the place collide**: two houses of one village had 0.900 and 0.883 and the same fire. Things that must differ from their neighbours are numbered in order, a golden step apart.
+- **Count how many of a kind took the new form**: the big fort passed its own checks while 5 of 25 cells had taken it. `RDWildProbe -Forts33` counts them offline with the reason for each refusal.
+- **Several shares multiplied together go lower than any of them**: a forge's window drawn from its own brightness, its own dimming and its own contrast came out nearly black where all three fell low together, and the seven pictured burned at 0.56 of the old. Look at the lowest of many, not at one that came out well (0.89 now).
+- **The same moving thing is pictured twice at once**: the window looked at again after seven others, 40 s later, was not like itself (its smoke drifts 4 cm a second).
+- **A far thing's stand-in is not for close by**: the camps' column of smoke, made to be seen from kilometres, was a pale cylinder over a chimney. Look at each effect from where she stands.

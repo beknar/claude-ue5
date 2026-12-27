@@ -24169,6 +24169,62 @@ def step_forts33():
 
 k33uses = lambda K: K.get_editor_property("uses")
 STEPS["forts33"] = step_forts33
+
+
+def step_fortkeep33():
+    """the list of 2026-12-26, PRs 6 and 7: what a big fort keeps, and what a wasteland village stands on:
+    - three of the nearest big fort's raiders killed, its chief among them; the chief's chest in its hall opened with F, with things in it;
+    - saved and loaded: those three still dead and the others alive, the chest still open, and nothing kept that belongs to another place;
+    - every house and landmark of the nearest wasteland village: its lowest corner against the ground under it (a gap a piece stands over)"""
+    g = G["gen"]; res = {}; w = []; quiet(True); hour0 = g.get_town_hour(); sf = os.path.join(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_saved_dir()), "SaveGames", "save_fortkeep33.sav")
+    def raiders(i): return {int(m.get_wild_key()): m for m in unreal.GameplayStatics.get_all_actors_of_class(G["w"], unreal.RDMonster) if not m.is_dead() and int(m.get_wild_key()) // 16 == i}
+    def kept(): return {int(x) for x in G["gi"].get_editor_property("wild_killed")}
+    try:
+        yield from wait_ready(90); g.set_weather(1, True); g.set_town_hour(11.0); g.wild_put_her(0.0, 0.0); yield from rwait(0.5)
+        B = next(n for n in (str(l).split("|") for l in g.get_places_near33("Raiders' fort", 260.0, 40)) if n[1] == "w33_fort"); i, x, y = int(B[0]), float(B[3]), float(B[4]); g.wild_put_her(x + 60.0, y); yield from wait_chunks(30, 60); yield from rwait(4.0)
+        me = next(l for l in (str(q).split("|") for q in g.get_forts33()) if l[0] == B[0]); yw = math.radians(float(me[4])); P = lambda u, v: (x + math.cos(yw) * u - math.sin(yw) * v, y + math.sin(yw) * u + math.cos(yw) * v); ground_put(*P(0.0, 0.0)); yield from rwait(1.0)
+        M = raiders(i); named = [k for k, m in M.items() if str(m.get_editor_property("title")) == "Marrow Vance"]; res["raiders"] = len(M); res["chief"] = len(named); k0 = kept()
+        dead = set(named + [k for k in sorted(M) if k not in named][:3 - len(named)])
+        # ---- the chief's chest, by F, from the hall's own floor (he and his held off her)
+        hx, hy = P(-13.6, 0.0); near = lambda: [b for b in box_lines()[0] if b["kind"] == "chest" and math.hypot(b["x"] / 100 - hx, b["y"] / 100 - hy) < 8.0]; ch = sorted(near(), key=lambda b: b["key"]); res["hall_chests"] = len(ch)
+        if ch:
+            b = next((q for q in ch if not q["looted"]), ch[0]); d = V(hx * 100 - b["x"], hy * 100 - b["y"], 0); n = math.hypot(d.x, d.y) or 1.0; t0 = g.get_editor_property("wild_box_things"); put(V(b["x"] + d.x / n * 115, b["y"] + d.y / n * 115, 0), yaw=math.degrees(math.atan2(-d.y, -d.x)), z=b["z"] + 20.0); yield from rwait(1.0)
+            res["prompt"] = str(g.describe_nearest(G["pawn"].get_actor_location())); res["f"] = str(g.interact_nearest(G["pawn"].get_actor_location())); yield from rwait(1.6); b1 = next(q for q in near() if q["key"] == b["key"]); res["chest"] = {"looted": b1["looted"], "open": round(b1["alpha"], 2), "things": g.get_editor_property("wild_box_things") - t0}; res["found"] = last_found()[:6]
+            if not b1["looted"] or res["chest"]["things"] < 1: w.append("the chief's chest gave nothing")
+        else: w.append("no chest in the hall")
+        for k in dead: M[k].apply_damage(1e7, G["pawn"])
+        yield from rwait(1.5); k1 = kept(); res["killed"] = len(dead); res["kept_new"] = len(k1 - k0); allowed = dead | ({b["key"]} if ch else set()); res["kept_of_others"] = sorted(k1 - k0 - allowed)
+        if len(dead) != 3 or len(named) != 1 or not dead <= k1: w.append("a kill not kept")
+        if res["kept_of_others"]: w.append("something of another place kept")
+        # ---- saved, loaded, back to it
+        res["saved"] = g.save_game_now("save_fortkeep33", "test", "fortkeep33"); res["load"] = g.load_game_from("save_fortkeep33"); yield from until_loaded13(); yield from wait_ready(90); g = G["gen"]; quiet(True); g.wild_put_her(x + 60.0, y); yield from wait_chunks(30, 60); yield from rwait(4.0)
+        A = raiders(i); res["alive_after"] = len(A); res["risen"] = sorted(dead & set(A)); res["missing"] = sorted(set(M) - dead - set(A))
+        if res["risen"] or res["missing"] or len(A) != len(M) - 3: w.append("not the same raiders after the load")
+        if ch:
+            b2 = next((q for q in near() if q["key"] == b["key"]), None); res["chest_after"] = b2 and {"looted": b2["looted"], "open": round(b2["alpha"], 2)}
+            if not b2 or not b2["looted"]: w.append("the chest full again")
+        # ---- the village's feet
+        L, r = yield from village32_go("wasteland"); feet = []
+        for p in L["piece"] if L else []:
+            if not (p["what"].startswith("House") or p["what"] in ("WaterTower", "RadioMast", "ScrapStall", "SolarPanels", "HandPump")): continue
+            bx = unreal.load_asset(f"/Game/RandomDungeon/List33/Kit/SM_W33_{p['what']}").get_bounding_box(); a = math.radians(p["yaw"]); gz = []
+            for u in (bx.min.x * 0.8, bx.max.x * 0.8):
+                for v in (bx.min.y * 0.8, bx.max.y * 0.8): gz.append(g.wild_ground_z(V(p["x"] + math.cos(a) * u - math.sin(a) * v, p["y"] + math.sin(a) * u + math.cos(a) * v, 0)))
+            feet.append([p["what"], round(p["over"]), round(p["z"] + bx.min.z - min(gz)), round(max(gz) - min(gz))])
+        res["feet"] = sorted(feet, key=lambda f: -f[2]); res["village"] = L and L["village"]["name"]
+        if not feet or max(f[2] for f in feet) > 12: w.append("a village's piece over a gap")
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-1200:]
+    finally:
+        if os.path.isfile(sf): os.remove(sf)
+        for f_ in (lambda: G["gen"].set_town_hour(hour0), lambda: q27_cvar("rd.Weather", "auto"), lambda: G["gen"].wild_put_her(0.0, 0.0), lambda: quiet(False)):
+            try: f_()
+            except Exception: pass
+    res["failed"] = w; step_result("fortkeep33", "error" not in res and not w, **res)
+
+
+STEPS["fortkeep33"] = step_fortkeep33
 G32 = ("shots", "pellets", "left", "reloads", "reloading_s", "state", "cover_s", "muzzle", "barrel", "from", "way", "cover")
 
 

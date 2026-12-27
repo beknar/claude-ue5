@@ -77,6 +77,7 @@ The user's list of 2026-12-09 (`docs/improvements26.txt`, its plan `docs/improve
 - **Air**: a brown haze inside the city (`rd.CityHaze31`, whole within 250 m of its middle, gone by 600 m; a seventh of it at midnight, `rd.CityHazeNight31`: lit behind a dark building it blinked through the joints of the walls) and standing plumes of smoke over the stacks (one skin each, no particles).
 - **Measured** (`884 forge31,rail31 -Light`): the giants stand 26 to 28 m high; the gears turned, the hammer and the pistons moved, the ladle tipped and its stream showed and went; 87 buildings faced, 18 set pieces laid; 6.6 m clear under the pipes over the streets; the air's red over blue rose from 0.84 to 2.65.
 - Run `984 forge` after `894`; then `951 windows`, `957 doors`, `869`.
+- **Its lit windows** (the list of 2026-12-26, PR 5; `986 windows`, `RD/RDList33d.cpp`, `rd.ForgeWindows33`): each building's fire and smoke is its own, where every window had shown the same picture. `884 windows33 -Light`: 2486 window pieces of 95 buildings, no two of seven pictured alike (a correlation of 0.32 at most; the old ones 1.0), 0.89 of the old brightness.
 
 ## The list of 2026-12-24: the clankers (PR 10)
 

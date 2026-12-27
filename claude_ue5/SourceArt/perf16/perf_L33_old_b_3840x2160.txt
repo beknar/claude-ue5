@@ -1,0 +1,39 @@
+perf|info|3840x2160|NVIDIA GeForce RTX 3060|2026-12-27 06:18|-1|33|brokenspire|res0 view3 aa3 shadow2 gi2 refl2 pp3 tex3 fx3 foliage3 shading3 upscaler 5,1,1,33.3,4,DLSS Ultra Performance (draws 33 %)
+perf25|run|build=Shipping|crowd=1|hide=none|profilegpu=0|trace=0|cores=12|quality27=1
+place|square|Ashenreach|12|3501572|-5990|85|-90.0
+perf|square|Ashenreach|12|37.3|29.5|31.8|14.53|6.89|11.39|25.61|560|35016|-60|burned plain|0
+q27|square|Ashenreach|12|1|1|city Ashenreach|2|2|2
+dusk29|square|Ashenreach|12|0|0|0|62.0|1|560|112|0|0/119
+place|square|Graymourne|12|9901518|-67|85|90.0
+perf|square|Graymourne|12|41.2|27.1|28.8|8.62|5.42|8.40|23.16|619|99015|-1|coastal regions|0
+q27|square|Graymourne|12|1|1|city Graymourne|2|2|2
+dusk29|square|Graymourne|12|0|0|0|62.0|1|619|112|0|0/127
+place|square|Vel Morrath|12|2749250|3756516|85|180.0
+perf|square|Vel Morrath|12|35.9|31.0|35.1|10.14|6.08|8.85|26.49|539|27493|37565|mountains|0
+q27|square|Vel Morrath|12|1|1|city Vel Morrath|2|2|2
+dusk29|square|Vel Morrath|12|0|0|0|62.0|1|539|114|0|0/105
+place|square|Kethrys Spire|12|7630029|-3504547|85|-90.0
+perf|square|Kethrys Spire|12|35.5|31.4|37.8|14.66|7.51|11.41|26.75|533|76300|-35045|glacial|0
+q27|square|Kethrys Spire|12|1|1|city Kethrys Spire|2|2|2
+dusk29|square|Kethrys Spire|12|0|0|0|62.0|1|533|115|0|0/113
+place|biome|grasslands|12|447325|-38616|9792|157.5
+perf|biome|grasslands|12|45.3|23.1|24.1|3.84|3.96|5.93|21.16|679|4473|-386|grasslands|0
+q27|biome|grasslands|12|1|0|none|2|2|2
+dusk29|biome|grasslands|12|0|0|0|62.0|1|679|114|0|0/0
+place|biome|marshes|12|2457799|1299690|-35|0.0
+perf|biome|marshes|12|43.8|23.9|24.7|3.16|4.04|4.80|21.97|658|24578|12997|marshes|0
+q27|biome|marshes|12|1|0|none|2|2|2
+dusk29|biome|marshes|12|0|0|0|62.0|1|658|118|0|0/0
+place|biome|dinosaur steppes|12|-1069418|1309651|4345|180.0
+perf|biome|dinosaur steppes|12|44.4|23.5|24.3|4.85|3.77|5.59|21.69|667|-10694|13097|dinosaur steppes|0
+q27|biome|dinosaur steppes|12|1|0|none|2|2|2
+dusk29|biome|dinosaur steppes|12|0|0|0|62.0|1|667|112|0|0/0
+place|biome|wasteland|12|80333|-1331448|3946|135.0
+perf|biome|wasteland|12|45.9|22.7|23.5|5.36|3.91|5.90|20.94|689|803|-13314|wasteland|0
+q27|biome|wasteland|12|1|0|none|2|2|2
+dusk29|biome|wasteland|12|0|0|0|62.0|1|689|114|0|0/0
+place|run|wasteland|12|80333|-1331448|3946|135.0
+perf|run|wasteland|12|44.8|23.8|24.6|5.33|3.94|5.62|21.48|1344|729|-13240|wasteland|105
+q27|run|wasteland|12|1|0|none|2|2|2
+dusk29|run|wasteland|12|0|0|0|62.0|1|1344|229|0|0/0
+perf|done
