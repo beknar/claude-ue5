@@ -8737,3 +8737,40 @@ Graymourne's 8 to 9 % stands over both of its earlier readings at every place. I
 | geothermal caldera | 40.8 / 42.4 | 42.3 / 41.4 | +1 % | 23.39 / 22.58 | 22.66 / 23.13 |
 
 All within 2 %. The volcanoes' two readings after are both under the two before, by 0.3 to 1.4 frames a second.
+
+## List 32: the two new lands and the villages (4K, DLSS Ultra Performance; 2026-12-26)
+
+The Shipping packages before (`builds\list31`) and after ([improvements32.txt](improvements32.txt), `builds\list32`), 3840 x 2160 on the RTX 3060, two games each, turn about
+(`perf_mistward.ps1 -Upscaler 5 -SquareDynRes 0`, the same places in the same world; `SourceArt/perf16/perf_L32_old_a`, `old_b`, `new_a`, `new_b`):
+
+| Place | Before (two games) | After | Change | GPU ms, before | after |
+|---|---|---|---|---|---|
+| Ashenreach, square, 12:00 | 34.3 / 35.3 | 34.5 / 34.6 | -1 % | 27.0 / 25.9 | 26.8 / 27.4 |
+| Graymourne, square, 12:00 | 39.5 / 37.1 | 39.5 / 39.5 | +3 % | 24.1 / 25.3 | 24.1 / 24.1 |
+| Vel Morrath, square, 12:00 | 34.4 / 34.2 | 34.3 / 35.2 | +1 % | 27.6 / 27.7 | 27.7 / 26.9 |
+| Kethrys Spire, square, 12:00 | 33.7 / 32.8 | 33.3 / 31.8 | -2 % | 27.7 / 28.6 | 28.1 / 29.5 |
+| grasslands, biome, 12:00 | 45.2 / 45.1 | 44.2 / 45.9 | -0 % | 21.1 / 21.2 | 21.6 / 20.8 |
+| marshes, biome, 12:00 | 41.8 / 42.1 | 41.4 / 42.8 | +0 % | 23.0 / 22.8 | 23.1 / 22.4 |
+| volcanoes, biome, 12:00 | 55.0 / 54.1 | 54.6 / 55.1 | +1 % | 17.1 / 17.3 | 17.2 / 17.1 |
+| boreal pine forest, biome, 12:00 | 44.7 / 43.8 | 44.2 / 44.5 | +0 % | 21.4 / 21.7 | 21.6 / 21.5 |
+| burned plain, biome, 12:00 | 42.9 / 43.4 | 43.3 / 43.0 | +0 % | 22.3 / 22.0 | 22.1 / 22.2 |
+| geothermal caldera, biome, 12:00 | 41.4 / 41.5 | 40.8 / 41.6 | -1 % | 23.1 / 23.1 | 23.5 / 23.1 |
+| dinosaur steppes, biome, 12:00 | - | 43.4 / 44.1 | new | - | 22.1 / 21.8 |
+| dinosaur steppes, run, 12:00 | - | 43.1 / 43.1 | new | - | 22.2 / 22.2 |
+| wasteland, biome, 12:00 | - | 42.4 / 45.4 | new | - | 21.9 / 21.1 |
+| wasteland, run, 12:00 | - | 44.0 / 44.7 | new | - | 21.6 / 21.4 |
+
+No old place moved by more than 3 % by its two games' mean, and one build's two readings differ by up to 7 % (the wasteland: 42.4 and 45.4), so no change is claimed. Every old place still lies in the biome it lay in before.
+The dinosaur steppes and the wasteland run at 42 to 45 frames a second, as the grasslands and marshes do; there is no Development package's profile of them.
+
+Each new kind of village against the same village in plain buildings (`rd.Village32` 1 and 0), in one fixed world, at the same 4K settings; each game counted 15 seconds
+(`SourceArt/perf16/villages32_3840x2160.txt`):
+
+| Village | Its own buildings, frames a second (games) | Plain buildings, the same place | Share |
+|---|---|---|---|
+| forge | 41.2 / 41.2 | 40.3 / 40.9 | 1.01 |
+| holy | 40.2 / 38.8 / 40.7 / 40.4 | 43.2 / 42.8 / 39.9 / 42.4 | 0.95 |
+| arcane | 38.0 / 38.6 / 39.3 / 38.0 | 41.7 / 40.8 / 41.3 / 41.3 | 0.93 |
+
+All three are over the plan's limit of 0.9 by their means. The arcane village costs about 7 % and the holy one about 5 %; the holy one's plain buildings read 39.9 to 43.2, so its share is the less certain.
+"no village" in the record's lines with the switch at 0 means that none of the new buildings were laid: the place is chosen from the world, whatever the switch.

@@ -1,0 +1,20 @@
+village32|forge|1|1|village Forge 48|41.2|15|Warrior|82 s|cvars30|rd.Village32|1|1|1
+village32|forge|0|1|no village|40.3|15|Warrior|79 s|cvars30|rd.Village32|0|0|1
+village32|holy|1|1|village Holy 59|40.2|15|Warrior|76 s|cvars30|rd.Village32|1|1|1
+village32|holy|0|1|no village|43.2|15|Warrior|82 s|cvars30|rd.Village32|0|0|1
+village32|arcane|1|1|village Arcane 56|38.0|15|Warrior|76 s|cvars30|rd.Village32|1|1|1
+village32|arcane|0|1|no village|41.7|15|Warrior|76 s|cvars30|rd.Village32|0|0|1
+village32|forge|1|2|village Forge 48|41.2|15|Warrior|76 s|cvars30|rd.Village32|1|1|1
+village32|forge|0|2|no village|40.9|15|Warrior|79 s|cvars30|rd.Village32|0|0|1
+village32|holy|1|2|village Holy 59|38.8|15|Warrior|82 s|cvars30|rd.Village32|1|1|1
+village32|holy|0|2|no village|42.8|15|Warrior|82 s|cvars30|rd.Village32|0|0|1
+village32|arcane|1|2|village Arcane 56|38.6|15|Warrior|79 s|cvars30|rd.Village32|1|1|1
+village32|arcane|0|2|no village|40.8|15|Warrior|76 s|cvars30|rd.Village32|0|0|1
+village32|holy|1|1|village Holy 59|40.7|15|Warrior|79 s|cvars30|rd.Village32|1|1|1
+village32|holy|0|1|no village|39.9|15|Warrior|79 s|cvars30|rd.Village32|0|0|1
+village32|arcane|1|1|village Arcane 56|39.3|15|Warrior|76 s|cvars30|rd.Village32|1|1|1
+village32|arcane|0|1|no village|41.3|15|Warrior|79 s|cvars30|rd.Village32|0|0|1
+village32|holy|1|2|village Holy 59|40.4|15|Warrior|79 s|cvars30|rd.Village32|1|1|1
+village32|holy|0|2|no village|42.4|15|Warrior|79 s|cvars30|rd.Village32|0|0|1
+village32|arcane|1|2|village Arcane 56|38.0|15|Warrior|79 s|cvars30|rd.Village32|1|1|1
+village32|arcane|0|2|no village|41.3|15|Warrior|76 s|cvars30|rd.Village32|0|0|1
