@@ -1,0 +1,10 @@
+{"_note": "the forge windows' furnaces (docs/improvements33_plan.md, PR 5): six sheets of fire glow behind smoke, painted by blender_numpy/tex31_paint.py paint|sheet, made into two packed maps by blender_numpy/tex33_windows.py; pick: the one of its pictures kept; file: another sheet's picture in its place (both of 3 were flames on black)",
+ "invoke": {"host": "http://192.168.1.35:9090", "model": "FLUX.1 Krea dev (quantized)", "t5_encoder": "t5_bnb_int8_quantized_encoder", "clip_embed": "clip-vit-large-patch14", "vae": "FLUX.1-schnell_ae", "steps": 28, "guidance": 3.5, "board": "claude-ue5 list31", "seeds": 2},
+ "style": {"sheet": "macro photograph, seamless abstract backdrop, only glow and smoke, soft focus, no objects, the glow and the smoke fill the whole frame evenly from edge to edge, deep blacks"},
+ "textures": [
+  {"id": "furnace_1", "set": "furnace", "style": "sheet", "size": [1024, 1024], "prompt": "thick rolling dark smoke lit from behind by a bright orange furnace, large round billows"},
+  {"id": "furnace_2", "pick": 1, "set": "furnace", "style": "sheet", "size": [1024, 1024], "prompt": "thin wisps of black smoke drifting sideways in front of an even bright orange glow, long horizontal streaks"},
+  {"id": "furnace_3", "file": "furnace_1_1", "set": "furnace", "style": "sheet", "size": [1024, 1024], "prompt": "tall tongues of orange flame rising through dark haze, vertical streaks of fire"},
+  {"id": "furnace_4", "set": "furnace", "style": "sheet", "size": [1024, 1024], "prompt": "steam and soot in patches before a red hot glow, many small ragged clouds with bright orange gaps between them"},
+  {"id": "furnace_5", "set": "furnace", "style": "sheet", "size": [1024, 1024], "prompt": "a haze of orange light with curling spirals of dark smoke, swirling eddies"},
+  {"id": "furnace_6", "set": "furnace", "style": "sheet", "size": [1024, 1024], "prompt": "slanting columns of dark smoke crossing a molten orange glow, diagonal bands of light and shadow"}]}

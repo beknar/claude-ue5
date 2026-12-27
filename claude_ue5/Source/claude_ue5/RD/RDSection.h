@@ -388,6 +388,9 @@ public:
 		uint8 Home23 = 0;
 	};
 	TArray<FTownBld> TownBlds;
+	/** the list of 2026-12-26 (RDList33d.cpp): the number of the building (or landmark) a forge's window stands at, and every window of the town given its own */
+	float WindowBuilding33(const FVector& At, int32* Which = nullptr) const;
+	int32 DressWindows33();
 	/** a point in a building's frame, for the generator (the list of 2026-11-22's phase 24) */
 	FVector TownBldPoint24(const FTownBld& B, float X, float Y, float Z) const { return TownBldPoint(B, X, Y, Z); }
 	/** what stands outside: its kind (RDTownSpots), where, its yaw (and the building it belongs to, -1) */

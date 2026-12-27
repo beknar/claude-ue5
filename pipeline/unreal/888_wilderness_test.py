@@ -24030,6 +24030,36 @@ def step_places33():
 
 
 STEPS["places33"] = step_places33
+
+
+def step_windows33():
+    """the list of 2026-12-26, PR 5 (986 windows; RD/RDList33d.cpp): the forge village's houses and landmarks each with a furnace of its own behind their windows: every piece in the
+    new material with a number, no two of one mesh within 0.02 of each other; at 21:00 pictures of three houses of one mesh, and the first with the old picture, to be looked at"""
+    res = {}; g = G["gen"]; hour0 = g.get_town_hour(); failed = []
+    try:
+        yield from wait_ready(90); quiet(True); g.set_weather(1, True); L, r = yield from village32_go("forge"); assert L and L["village"], r[:3]
+        g.set_town_hour(21.0); yield from rwait(4.0); W = [str(l).split("|") for l in g.get_windows33()]; W = [w for w in W if w[8] == "village"]; res["pieces"] = len(W); by = {}
+        for w in W: by.setdefault(w[7], []).append(w)
+        res["meshes"] = {k: [float(w[1]) for w in v] for k, v in by.items()}; res["not_dressed"] = sum(1 for w in W if w[9] != "1" or float(w[1]) < 0)
+        close = [k for k, v in res["meshes"].items() if any(abs(a - b) < 0.02 for i, a in enumerate(v) for b in v[:i])]; res["close"] = close
+        if len(W) < 8 or res["not_dressed"]: failed.append("a piece without its number")
+        if close: failed.append("two of one mesh nearly the same")
+        h = max((v for k, v in by.items() if "House" in k), key=len, default=[])[:3]; res["pics"] = []
+        for i, w in enumerate(h + h[:1]):
+            if i == len(h): q27_cvar("rd.ForgeWindows33", 0); yield from rwait(1.5)
+            x, y, z, yw = float(w[3]), float(w[4]), float(w[5]), float(w[6]); f = (math.cos(math.radians(yw)), math.sin(math.radians(yw))); a = V(x + f[0] * 1500, y + f[1] * 1500, 0); put(a, yaw=yw + 180.0, z=g.wild_ground_z(a) + 110.0); yield from rwait(1.0)
+            n = f"windows33_{i}" + ("_old" if i == len(h) else ""); yield from village32_cam([x, y, z], yw + 180.0 + 14.0, 11.0, 2.6, 2.0, n); res["pics"].append(n)
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-900:]; failed.append("error")
+    finally:
+        for f_ in (lambda: q27_cvar("rd.ForgeWindows33", 1), lambda: q27_cvar("rd.Weather", "auto"), lambda: g.set_town_hour(hour0), lambda: g.wild_put_her(0.0, 0.0), lambda: quiet(False)):
+            try: f_()
+            except Exception: pass
+    step_result("windows33", not failed, failed=failed, **res)
+
+
+STEPS["windows33"] = step_windows33
 G32 = ("shots", "pellets", "left", "reloads", "reloading_s", "state", "cover_s", "muzzle", "barrel", "from", "way", "cover")
 
 
