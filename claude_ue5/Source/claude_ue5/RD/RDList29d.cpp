@@ -210,6 +210,18 @@ void ARDDungeonGenerator::StandFor29(const FMapMark29& M, const FVector2D& HerM,
 		MinR = R + 3.0; MaxR = R + 15.0; Pref = C + Dir * (MinR + 3.0);
 		return;
 	}
+	// (the list of 2026-12-26: a marked place of the two new lands: outside its ring, on its front's side (a fort's gate), RDList33b.cpp)
+	if (M.Kind == TEXT("scenery"))
+	{
+		FRDWildPlace Sp;
+		if (Wild->FindPlace(M.Id, Sp))
+			if (const float R33 = PlaceReach33(Sp); R33 > 0.f)
+			{
+				const double A = FMath::DegreesToRadians((double)Sp.Yaw);
+				MinR = R33 + 4.0; MaxR = R33 + 18.0; Pref = C + FVector2D(FMath::Cos(A), FMath::Sin(A)) * (R33 + 8.0);
+				return;
+			}
+	}
 	// (the others: clear of the thing (a giant's body, a lookout's tower, a place's middle and its props), toward where she was)
 	struct FR { const TCHAR* Kind; double Min, Max, Pref; };
 	static const FR Rs[] = { { TEXT("lookout"), 6.0, 22.0, 12.0 }, { TEXT("waystone"), 3.0, 14.0, 6.0 }, { TEXT("roamer"), 5.0, 20.0, 10.0 },
@@ -331,7 +343,9 @@ bool ARDDungeonGenerator::TeleportToPlace29(const FRDWildPlace& P)
 {
 	FMapMark29 M; M.Kind = P.Kind; M.Name = P.Name; M.At = P.At; M.Id = P.Id; M.Town = P.Town;
 	FVector2D To; int32 Puts = 0;
-	return TeleportToMark29(M, To, Puts);
+	const bool bOk = TeleportToMark29(M, To, Puts);
+	if (bOk && P.Scenery >= 0) FacePlace33(P);
+	return bOk;
 }
 
 int32 ARDDungeonGenerator::ClickMapMark29(FVector2D Screen)

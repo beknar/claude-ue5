@@ -11,6 +11,7 @@
 //   - Its walkers are the cities' (RDWalkers31.cpp) on lanes of the village: round its square and along its paths. One village's at a time.
 //   - rd.Village32 0: every village as before (its pads stay; the landmarks' are left bare). Read as a village is laid.
 #include "RD/RDDungeonGenerator.h"
+#include "RD/RDCombat.h"
 #include "RD/RDWild.h"
 #include "RD/RDTown.h"
 #include "RD/RDWalkers31.h"
@@ -22,6 +23,7 @@
 #include "Engine/World.h"
 #include "HAL/IConsoleManager.h"
 #include "Kismet/GameplayStatics.h"
+#include "ProceduralMeshComponent.h"
 #include "NiagaraFunctionLibrary.h"
 #include "NiagaraSystem.h"
 

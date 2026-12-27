@@ -23889,9 +23889,9 @@ def step_village32():
                     o = V(d["x"] + u_[0] * 350, d["y"] + u_[1] * 350, 0); put(o, yaw=yw, z=g.wild_ground_z(o) + 110.0); yield from rwait(0.8); r0 = yield from walk_to(V(d["x"] + u_[0] * 110, d["y"] + u_[1] * 110, 0), 6.0, 40.0); yield from rwait(0.3)
                     q = G["pawn"].get_actor_location(); w9 = str(g.describe_nearest(q)); says.append(w9[:60])
                     if "open the door" in w9: yield from press("F")
-                    yield from rwait(1.6); r1 = yield from walk_to(V(d["x"] - u_[0] * 150, d["y"] - u_[1] * 150, 0), 6.0); a_ = "" if r1 else ahead(V(d["x"] - u_[0] * 150, d["y"] - u_[1] * 150, 0)); r2 = yield from walk_to(V(h["x"], h["y"], 0), 5.0, 90.0); yield from rwait(1.0); q = G["pawn"].get_actor_location(); says.append([r0, r1, r2, a_, h["of"], round(n_)])
+                    yield from rwait(1.6); r1 = yield from walk_to(V(d["x"] - u_[0] * 150, d["y"] - u_[1] * 150, 0), 6.0); a_ = "" if r1 else ahead(V(d["x"] - u_[0] * 150, d["y"] - u_[1] * 150, 0)); q8 = G["pawn"].get_actor_location(); r2 = yield from walk_to(V(h["x"], h["y"], 0), 5.0, 90.0); yield from rwait(1.0); q = G["pawn"].get_actor_location(); says.append([r0, r1, r2, a_, h["of"], round(n_)])
                     if in_house(h, q): break
-                far = 2000000.0 if q.z > 1000000.0 else 0.0; ins.append([bool(in_house(h, q)), round(q.z - far - 96 - h["z"]), says])
+                far = 2000000.0 if q8.z > 1000000.0 else 0.0; ins.append([bool(in_house(h, q)), round(q8.z - far - 96 - h["z"]), says])          # (her feet just inside its door: at the room's middle she can be up on its table)
                 if h is hs[0]: yield from village32_cam([q.x, q.y, q.z], math.degrees(math.atan2(-w_[1], -w_[0])), 1.5, 0.7, -8.0, f"v32_{kind}_inside")
             e["inside"] = ins; pl = palisade22_lines(v["x"], v["y"]); e["palisade"] = pl["pal"]; e["gates"] = [x_["design"] for x_ in pl["gates"]]; e["residents"] = [[t["title"], round(t["at"][2] - 92 - g.wild_ground_z(V(*t["at"])))] for t in L["resident"]]
             # ---- the priest
@@ -23972,6 +23972,64 @@ def step_walkers32():
 
 
 STEPS["village32"] = step_village32; STEPS["walkers32"] = step_walkers32
+
+
+def step_places33():
+    """the list of 2026-12-26, PR 3 (986 places; RD/RDList33b.cpp): the dinosaur steppes' and the wasteland's places on the maps and to be gone to by name:
+    - rd.GoToPoi "<title>" from Brokenspire's square for each marked kind: she lands on dry ground beside the nearest of it (its reach + 20 m), upright on the ground, no fall; the search's time;
+    - at each: a mark of its symbol in the big map's view (GetMapMarks29) named by its title, none with rd.Places33 0; found once she has stood by it, and still found after a save and a load;
+    - part of a name and a wrong one: "raiders" goes to a fort, "nosuchplace" nowhere. Pictures of a fort's and a nest's map, with the marks and without"""
+    g = G["gen"]; res = {"kinds": {}}; quiet(True); hour0 = g.get_town_hour(); start = G["pawn"].get_actor_location(); snap = saves_snapshot(); bad = {}; mtp29_ex("rd.LoadingCover 0"); mtp29_ex("rd.RevealMap off"); last = None; arg = next((s.split("=", 1)[1] for s in PLAN if s.startswith("places33=")), "")
+    try:
+        yield from wait_ready(90); g.set_town_hour(12.0); g.set_weather(1, True); K = [str(l).split("|") for l in g.get_place_kinds33()]; K = [k for k in K if not arg or k[0] in arg.split("+")]; res["n_kinds"] = len(K); titles = {}
+        for k in K: titles.setdefault(k[1], []).append(k)
+        for title, ks in titles.items():
+            g.wild_put_her(0.0, 0.0); yield from rwait(0.4); e = {"kinds": [k[0] for k in ks]}; res["kinds"][title] = e; w = []
+            t0 = time.time(); N = [str(l).split("|") for l in g.get_places_near33(title, 260.0, 1)]; e["search_ms"] = round((time.time() - t0) * 1000)
+            if not N: bad[title] = ["none within 260 km"]; continue
+            p = N[0]; x, y, reach = float(p[3]), float(p[4]), max(float(k[3]) for k in ks); mtp29_ex(f'rd.GoToPoi "{title}"'); yield from wait_chunks(30, 50); yield from rwait(1.5); L = mtp29_landing(x, y); tp = str(g.get_last_map_tp29()); e.update(km=round(math.hypot(x, y) / 1000.0, 1), landing=L, bad=mtp29_bad(L, reach + 20.0, tp)); w += e["bad"]
+            if L["off_m"] < min(float(k[3]) for k in ks) - 1.0: w.append(f"in the place's own pieces ({L['off_m']} m of {reach})")          # (a kind of two sizes: the lesser's)
+            if cb().is_dead(): w.append("dead"); break
+            yield from mtp29_view(x, y, 6.0); M = [m for m in mtp29_marks() if m["name"] == title and math.hypot(m["x"] - x, m["y"] - y) < 60.0]; e["mark"] = len(M); art = {str(q) for q in g.get_editor_property("ui_art").keys()}; e["art"] = "wmap_" + ks[0][2] in art
+            pic = ks[0][2] in ("fort", "nest", "petrol", "scrapcamp")
+            if pic: e["map"] = bool((yield from shot_wait13(f"places33_{ks[0][2]}_map")))
+            mtp29_ex("rd.Places33 0"); yield from rwait(0.6); e["mark_off"] = len([m for m in mtp29_marks() if m["name"] == title and math.hypot(m["x"] - x, m["y"] - y) < 60.0])
+            if pic: yield from shot_wait13(f"places33_{ks[0][2]}_map_off")
+            mtp29_ex("rd.Places33 1"); g.set_map_open(False); yield from rwait(0.4)
+            if pic: yield from shot_wait13(f"places33_{ks[0][2]}_mini")
+            if not M: w.append("no mark on the map")
+            if not e["art"]: w.append("no picture of its symbol")
+            if e["mark_off"]: w.append("a mark with the switch at 0")
+            if e["search_ms"] > 1500: w.append(f"the search {e['search_ms']} ms")
+            f = [str(l).split("|") for l in g.get_places_near33(title, 1.0, 5)]; e["found"] = any(q[0] == p[0] and q[7] == "1" for q in f)
+            if not e["found"]: w.append("not found by standing there")
+            else: last = (title, p[0], x, y)
+            if w: bad[title] = w
+        # ---- part of a name, and no such place
+        if not arg:
+            g.wild_put_her(0.0, 0.0); yield from rwait(0.4); mtp29_ex("rd.GoToPoi raiders"); yield from wait_chunks(30, 50); yield from rwait(1.0); n = [str(l).split("|") for l in g.get_places_near33("raiders", 1.0, 1)]; res["part"] = n[0][2] if n else None
+            a = G["pawn"].get_actor_location(); mtp29_ex("rd.GoToPoi nosuchplace"); yield from rwait(1.0); res["wrong_moved_m"] = round(dist2(G["pawn"].get_actor_location(), a) / 100.0, 1)
+            if not res["part"]: bad["part"] = ["raiders: nowhere"]
+            if res["wrong_moved_m"] > 2: bad["wrong"] = ["moved"]
+        # ---- kept by a save
+        if last:
+            g.wild_put_her(last[2] + 40.0, last[3]); yield from wait_chunks(20, 40); ground_put(last[2] + 40.0, last[3]); yield from rwait(1.5); res["save"] = g.save_game_now("save_places33", "test", "Places 33"); yield from rwait(1.5)
+            if res["save"]:
+                g.load_game_from("save_places33"); yield from until_loaded13(); g = G["gen"]; yield from wait_ready(90); yield from wait_chunks(30, 50); yield from rwait(3.0); f = [str(l).split("|") for l in g.get_places_near33(last[0], 1.0, 5)]; res["kept"] = any(q[0] == last[1] and q[7] == "1" for q in f)
+            if not res.get("kept"): bad["save"] = ["not found after the load"]
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-1200:]
+    finally:
+        g = G["gen"]
+        for f_ in (lambda: mtp29_ex("rd.Places33 1"), lambda: g.set_map_open(False), lambda: q27_cvar("rd.Weather", "auto"), lambda: g.set_town_hour(hour0), lambda: g.wild_put_her(start.x / 100, start.y / 100), lambda: saves_restore(snap), lambda: mtp29_ex("rd.LoadingCover 1")):
+            try: f_()
+            except Exception: pass
+        quiet(False)
+    res["failed"] = bad; step_result("places33", "error" not in res and bool(res["kinds"]) and not bad, **res)
+
+
+STEPS["places33"] = step_places33
 G32 = ("shots", "pellets", "left", "reloads", "reloading_s", "state", "cover_s", "muzzle", "barrel", "from", "way", "cover")
 
 

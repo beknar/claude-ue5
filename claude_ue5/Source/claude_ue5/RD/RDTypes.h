@@ -1424,6 +1424,10 @@ struct FRDWildSceneryKind : public FRDWildSiteKind
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) FString Keepers;
 	/** its people (the second phase: nomads, survivors, herders): "<townsfolk def's name begins>|<title>|<line>/<line>/...|x|y" */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) TArray<FString> Folk;
+	/** the list of 2026-12-26 (986 places, SourceArt/list33/places33.json): its mark on the wilds' maps ("fort": wmap_fort); empty: on no map */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) FString MapMark33;
+	/** how far its walls and pieces stand from its middle (m): she is put down outside it */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float Reach33 = 0.f;
 };
 
 /** the list of 2026-11-14: something seen far off over a land (a storm cell over the plains, a grass fire's smoke over the savannah):

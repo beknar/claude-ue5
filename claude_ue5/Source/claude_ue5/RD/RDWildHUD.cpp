@@ -16,7 +16,6 @@
 
 namespace
 {
-	FName RDWSymbolOf(const FString& Kind) { return FName(*(TEXT("wmap_") + Kind)); }
 	// (the list of 2026-12-25: a forge, holy or arcane village's own symbol; the plain village's where it is not on the generator)
 	FName RDWVillageSymbol32(int32 Style) { return Style == 1 ? FName(TEXT("wmap_villageforge")) : Style == 2 ? FName(TEXT("wmap_villageholy")) : FName(TEXT("wmap_villagearcane")); }
 }
@@ -162,7 +161,7 @@ void ARDHUD::DrawWildMap(float Sc, const FVector& L, float Yaw)
 		const bool bFound = Gen->WildFound.Contains(P.Id), bTown = P.Town >= 0;
 		const float Ic = (bTown ? 19.f : 13.f) * Sc;
 		if (P.Id == Pick) UI.Fit(TEXT("wmap_select"), S - FVector2D(Ic * 1.9f), S + FVector2D(Ic * 1.9f), FLinearColor(1.f, 1.f, 1.f, 0.95f));
-		if (!(P.Style32 > 0 && UI.Fit(RDWVillageSymbol32(P.Style32), S - FVector2D(Ic), S + FVector2D(Ic), FLinearColor(1.f, 1.f, 1.f, bFound ? 1.f : 0.55f))) && !UI.Fit(RDWSymbolOf(P.Kind), S - FVector2D(Ic), S + FVector2D(Ic), FLinearColor(1.f, 1.f, 1.f, bFound ? 1.f : 0.55f))) SoftDot(S, 6.f * Sc, FLinearColor(0.95f, 0.9f, 0.78f, 1.f));
+		if (!(P.Style32 > 0 && UI.Fit(RDWVillageSymbol32(P.Style32), S - FVector2D(Ic), S + FVector2D(Ic), FLinearColor(1.f, 1.f, 1.f, bFound ? 1.f : 0.55f))) && !UI.Fit(Gen->SymbolOf33(P), S - FVector2D(Ic), S + FVector2D(Ic), FLinearColor(1.f, 1.f, 1.f, bFound ? 1.f : 0.55f))) SoftDot(S, 6.f * Sc, FLinearColor(0.95f, 0.9f, 0.78f, 1.f));
 		// (a taken quest's place is named at every zoom: it is where she is sent)
 		// (the list of 2026-11-11: rd.Pois' small points of interest are named only close in (a 3 km view of them was all names))
 		const bool bSmall = P.Id >= FRDWildWorld::PoiIdBase && P.Id < FRDWildWorld::FarmIdBase;
@@ -366,7 +365,7 @@ void ARDHUD::DrawWildMinimap(float Sc, const FVector& L, float Yaw)
 		if (FVector2D::Distance(S, C) > R * 0.86f) continue;
 		const float Ic = 11.f * Sc;
 		// (a small point of interest (rd.Pois) has no symbol: a dot)
-		if (!(P.Style32 > 0 && UI.Fit(RDWVillageSymbol32(P.Style32), S - FVector2D(Ic), S + FVector2D(Ic), FLinearColor(1.f, 1.f, 1.f, Gen->WildFound.Contains(P.Id) ? 1.f : 0.6f))) && !UI.Fit(RDWSymbolOf(P.Kind), S - FVector2D(Ic), S + FVector2D(Ic), FLinearColor(1.f, 1.f, 1.f, Gen->WildFound.Contains(P.Id) ? 1.f : 0.6f)))
+		if (!(P.Style32 > 0 && UI.Fit(RDWVillageSymbol32(P.Style32), S - FVector2D(Ic), S + FVector2D(Ic), FLinearColor(1.f, 1.f, 1.f, Gen->WildFound.Contains(P.Id) ? 1.f : 0.6f))) && !UI.Fit(Gen->SymbolOf33(P), S - FVector2D(Ic), S + FVector2D(Ic), FLinearColor(1.f, 1.f, 1.f, Gen->WildFound.Contains(P.Id) ? 1.f : 0.6f)))
 			SoftDot(S, 4.5f * Sc, FLinearColor(0.95f, 0.9f, 0.78f, 0.9f));
 	}
 	// (the list of 2026-12-03, item 9: the landmark towers she has reached)

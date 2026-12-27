@@ -398,6 +398,8 @@ int32 ARDDungeonGenerator::ConsoleShowPlaces(bool bShow)
 	}
 	// (the list of 2026-12-17, PR 5: the landmark towers and their caves, the lookouts, waystones and regions' landmarks (RDList29d.cpp))
 	if (MapAnyTp29() && Her) AddConsolePlaces29(Hm, Add);
+	// (the list of 2026-12-26: the two new lands' places (RDList33b.cpp))
+	if (Her) { Tmp.Reset(); SearchPlace33(FString(), Hm, ConsolePoiKm * 1000.0, Tmp, 0); for (const FRDWildPlace& P : Tmp) Add(P); }
 	ConsolePlaces.StableSort([&Hm](const FRDWildPlace& A, const FRDWildPlace& B) { return FVector2D::DistSquared(A.At, Hm) < FVector2D::DistSquared(B.At, Hm); });
 	bWildShowAllPlaces = true;
 	UE_LOG(LogRDList11, Log, TEXT("RDPOIS %d places listed"), ConsolePlaces.Num());
@@ -429,7 +431,12 @@ bool ARDDungeonGenerator::ConsoleGoToPlace(const FString& What)
 	if (W.IsNumeric()) K = FCString::Atoi(*W) - 1;
 	else
 	{
+		// (the list of 2026-12-26: a kind of the two new lands' places named whole, the nearest of it from where she stands now (the listing's
+		// order is from where it was made): RDList33b.cpp)
+		if (const int32 G33 = GoToPlace33(W, true); G33 >= 0) return G33 == 1;
 		if (bAny29) for (int32 I = 0; I < ConsolePlaces.Num() && K < 0; ++I) if (ConsolePlaces[I].Name.Equals(W, ESearchCase::IgnoreCase)) K = I;
+		// (the list of 2026-12-26: then a kind of the two new lands' places by a part of its name, the nearest on the continent)
+		if (K < 0) if (const int32 G33 = GoToPlace33(W, false); G33 >= 0) return G33 == 1;
 		for (int32 I = 0; I < ConsolePlaces.Num() && K < 0; ++I) if (ConsolePlaces[I].Name.Contains(W, ESearchCase::IgnoreCase)) K = I;
 	}
 	if (!ConsolePlaces.IsValidIndex(K)) return false;
