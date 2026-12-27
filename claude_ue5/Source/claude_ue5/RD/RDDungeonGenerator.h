@@ -582,6 +582,12 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List11") void SetKeepItemsOnDeath(bool bKeep);
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List11") void SetDifficulty(int32 InDifficulty);
 	static FString DifficultyName(int32 D);
+	/** (the list of 2026-12-26, PR 2: RDList33a.cpp) what a difficulty does, in a line of words for the Gameplay page */
+	static FString DifficultyWords33(int32 D);
+	/** a menu line's slider track on the screen as last drawn, "x0|y0|x1|y1"; empty: none */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List33") FString GetMenuTrack33(int32 Line) const;
+	/** how near the next tier is to opening, 0 to 1 by the rule that opens it (1 only once it is open), its heading and what is still to do; under 0: no bar */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List33") float GetTierBar33(FString& Head, FString& Left) const;
 	/** the difficulty's factor on a monster's hit points and blows, and on how many come */
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List11") float DifficultyMul() const;
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List11") float DifficultyCountMul() const;

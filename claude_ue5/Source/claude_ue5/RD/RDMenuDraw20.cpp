@@ -175,6 +175,28 @@ void RDMenuDraw20(AHUD* Hud, UCanvas* Canvas, FRDUIDraw& UI, ARDDungeonGenerator
 			UI.TextSize(Pc, Tw, Th, Small, Sc * 1.15f, ERDType::Label);
 			UI.Text(Pc, bOn ? Gold : Dim, R1.X - 14.f * Sc - Tw, R0.Y + 13.f * Sc, Small, Sc * 1.15f, ERDType::Label);
 		}
+		else if (P[0] == TEXT("slider") && P.Num() >= 5)
+		{
+			// (the list of 2026-12-26, PR 2: a slider of a few stops: its label, the track with a tick at each stop, the knob on the one chosen,
+			// that one's name; the track's box from its first stop to its last)
+			const int32 Stops = FMath::Max(FCString::Atoi(*P[4]), 2), At = FMath::Clamp(FCString::Atoi(*P[3]), 0, Stops - 1);
+			const float V = (float)At / (Stops - 1);
+			UI.Text(P[1], bOn ? FLinearColor::White : FLinearColor(0.86f, 0.84f, 0.78f), R0.X + 14.f * Sc, R0.Y + 12.f * Sc, Small, Sc * 1.2f);
+			const FVector2D T0(R0.X + 240.f * Sc, (R0.Y + R1.Y) * 0.5f - 4.f * Sc), T1(R1.X - 150.f * Sc, (R0.Y + R1.Y) * 0.5f + 4.f * Sc);
+			Gen->MenuTrackBoxes.Add(FBox2D(T0, T1));
+			Box(T0, T1, FLinearColor(0.08f, 0.08f, 0.10f, 0.95f));
+			Box(T0, FVector2D(FMath::Lerp(T0.X, T1.X, V), T1.Y), FLinearColor(0.85f, 0.62f, 0.25f));
+			Frame(T0, T1, FLinearColor(0.75f, 0.65f, 0.45f, 0.9f), 1.f * Sc);
+			for (int32 K = 0; K < Stops; ++K)
+			{
+				const float X = FMath::Lerp(T0.X, T1.X, (float)K / (Stops - 1));
+				Box(FVector2D(X - 1.5f * Sc, T0.Y - 5.f * Sc), FVector2D(X + 1.5f * Sc, T1.Y + 5.f * Sc), FLinearColor(0.75f, 0.65f, 0.45f, 0.9f));
+			}
+			const float Kx = FMath::Lerp(T0.X, T1.X, V);
+			Box(FVector2D(Kx - 7.f * Sc, T0.Y - 9.f * Sc), FVector2D(Kx + 7.f * Sc, T1.Y + 9.f * Sc), bOn ? Gold : FLinearColor(0.85f, 0.82f, 0.75f));
+			UI.TextSize(P[2], Tw, Th, Small, Sc * 1.15f, ERDType::Label);
+			UI.Text(P[2], bOn ? Gold : Dim, R1.X - 14.f * Sc - Tw, R0.Y + 13.f * Sc, Small, Sc * 1.15f, ERDType::Label);
+		}
 		else if (P[0] == TEXT("text") && P.Num() >= 2)
 		{
 			// (the list of 2026-11-04: "there is no way to name your own save": the name typed, a caret after it)

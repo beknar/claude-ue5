@@ -907,6 +907,8 @@ TArray<FName> ARDDungeonGenerator::MenuItems() const
 	if (MenuPage == 0 && bMenuOnly20) return { TEXT("load"), TEXT("gameplay"), TEXT("options"), TEXT("back") };
 	if (MenuPage == 0) return { TEXT("resume"), TEXT("options"), TEXT("gameplay"), TEXT("hero"), TEXT("quit") };
 	// (the list of 2026-12-05, PR 6: the squares' Crowd here, the Options page being full at 1080 lines in a town)
+	// (the list of 2026-12-26, PR 2: that PR's change had taken this line out, and the Gameplay page showed the Options page's lines)
+	if (MenuPage == 5) return { TEXT("difficulty"), TEXT("diffnote"), TEXT("deathdrop"), TEXT("crowd"), TEXT("back") };
 	// (the list of 2026-11-04: the saves on disk by their names, newest first (the autosave among them); the Save page's name)
 	if (MenuPage == 2)
 	{
@@ -944,6 +946,9 @@ TArray<FName> ARDDungeonGenerator::MenuItems() const
 	return { Vol[0], Vol[1], Vol[2], Vol[3], TEXT("controls"), TEXT("structures"), TEXT("structnote"), TEXT("res"), TEXT("mode"), TEXT("upscaler"), TEXT("apply"), TEXT("back") };
 }
 
+/** a line of words about the choice above it: never chosen */
+static bool RDMenuIsNote33(const FName& Id) { return Id.ToString().EndsWith(TEXT("note")); }
+
 static int32 RDMenuVolumeOf(const FName& Id)
 {
 	const FString S = Id.ToString();
@@ -963,7 +968,10 @@ TArray<FString> ARDDungeonGenerator::GetMenuLines() const
 		else if (Id == TEXT("options")) Out.Add(TEXT("button|Options"));
 		else if (Id == TEXT("gameplay")) Out.Add(TEXT("button|Gameplay"));
 		else if (Id == TEXT("deathdrop")) Out.Add(FString::Printf(TEXT("choice|When you die|%s"), bKeepItemsOnDeath ? TEXT("keep your items") : TEXT("drop your items where you fall")));
-		else if (Id == TEXT("difficulty")) Out.Add(FString::Printf(TEXT("choice|Difficulty|%s"), *DifficultyName(Difficulty)));
+		// (the list of 2026-12-26, PR 2: a slider of four stops: its value's name, the stop, how many)
+		else if (Id == TEXT("difficulty")) Out.Add(FString::Printf(TEXT("slider|Difficulty|%s|%d|%d"), *DifficultyName(Difficulty), Difficulty, NumDifficulties));
+		else if (Id == TEXT("diffnote")) Out.Add(FString::Printf(TEXT("note|%s"), *DifficultyWords33(Difficulty)));
+		else if (Id == TEXT("crowd")) Out.Add(FString::Printf(TEXT("choice|Crowd|%s"), *CrowdName24(CrowdChoice24())));
 		else if (Id == TEXT("save")) Out.Add(TEXT("button|Save the game"));
 		else if (Id == TEXT("load")) Out.Add(TEXT("button|Load a game"));
 		else if (Id == TEXT("loadauto") || Id == TEXT("loadsave") || Id.ToString().StartsWith(TEXT("load:")))
@@ -1085,7 +1093,7 @@ void ARDDungeonGenerator::MoveMenuCursor(int32 Step)
 	const int32 N = FMath::Max(It.Num(), 1);
 	MenuCursor = ((MenuCursor + Step) % N + N) % N;
 	// (the list of 2026-11-26: a line of words is passed over (PR #142's review))
-	if (It.IsValidIndex(MenuCursor) && It[MenuCursor] == TEXT("structnote")) MenuCursor = ((MenuCursor + (Step >= 0 ? 1 : -1)) % N + N) % N;
+	if (It.IsValidIndex(MenuCursor) && RDMenuIsNote33(It[MenuCursor])) MenuCursor = ((MenuCursor + (Step >= 0 ? 1 : -1)) % N + N) % N;
 }
 
 void ARDDungeonGenerator::MoveMenuGrid(int32 Dx, int32 Dy)
@@ -1118,7 +1126,8 @@ void ARDDungeonGenerator::StepMenuValue(int32 Step)
 	// (without DLSS a choice kept from another card goes back to TSR (PR #164's review: the page could not clear it))
 	else if (Id == TEXT("upscaler")) SetUpscaler31(DlssSupported31() ? ((Upscaler31() + Step) % 6 + 6) % 6 : 0);
 	else if (Id == TEXT("deathdrop")) SetKeepItemsOnDeath(!bKeepItemsOnDeath);
-	else if (Id == TEXT("difficulty")) SetDifficulty(((Difficulty + Step) % NumDifficulties + NumDifficulties) % NumDifficulties);
+	else if (Id == TEXT("difficulty")) SetDifficulty(FMath::Clamp(Difficulty + Step, 0, NumDifficulties - 1));          // (a slider stops at its ends)
+	else if (Id == TEXT("crowd")) SetCrowdChoice24(((CrowdChoice24() + Step) % 3 + 3) % 3, true);
 	else if (Id == TEXT("saveover"))
 	{
 		// (the list of 2026-11-10: left and right went through the saves on disk one at a time; the list of 2026-11-12: "pick from
@@ -1205,8 +1214,10 @@ bool ARDDungeonGenerator::ActivateMenuLine(int32 Line)
 	if (Id == TEXT("loadauto") || Id == TEXT("loadsave")) { LastMenuAction = Id.ToString(); return LoadGameFrom(Id == TEXT("loadauto") ? TEXT("autosave") : TEXT("save")); }
 	if (Id.ToString().StartsWith(TEXT("load:"))) { LastMenuAction = Id.ToString(); return LoadGameFrom(Id.ToString().RightChop(5)); }
 	if (Id == TEXT("apply")) { LastMenuAction = TEXT("apply"); return ApplyDisplaySettings(); }
-	if (Id == TEXT("structnote")) return false;
-	if (Id == TEXT("controls") || Id == TEXT("questwin") || Id == TEXT("structures") || Id == TEXT("upscaler") || Id == TEXT("res") || Id == TEXT("mode") || Id == TEXT("deathdrop") || Id == TEXT("difficulty") || Id == TEXT("crowd")) { LastMenuAction = Id.ToString(); MenuCursor = L; StepMenuValue(1); return true; }
+	if (RDMenuIsNote33(Id)) return false;
+	// (Enter on the difficulty's slider goes to the next stop, round from the last to the first)
+	if (Id == TEXT("difficulty")) { LastMenuAction = Id.ToString(); MenuCursor = L; SetDifficulty((Difficulty + 1) % NumDifficulties); return true; }
+	if (Id == TEXT("controls") || Id == TEXT("questwin") || Id == TEXT("structures") || Id == TEXT("upscaler") || Id == TEXT("res") || Id == TEXT("mode") || Id == TEXT("deathdrop") || Id == TEXT("crowd")) { LastMenuAction = Id.ToString(); MenuCursor = L; StepMenuValue(1); return true; }
 	if (Id == TEXT("town"))
 	{
 		LastMenuAction = TEXT("town");
@@ -1355,7 +1366,7 @@ void ARDDungeonGenerator::TickMenu(APlayerController* PC)
 	for (int32 I = 0; I < MenuRowBoxes.Num() && I < It.Num(); ++I)
 	{
 		const bool bIn = MenuRowBoxes[I].IsInside(M);
-		if (bIn && It[I] != TEXT("structnote") && (Dx != 0.f || Dy != 0.f || PC->WasInputKeyJustPressed(EKeys::LeftMouseButton))) MenuCursor = I;
+		if (bIn && !RDMenuIsNote33(It[I]) && (Dx != 0.f || Dy != 0.f || PC->WasInputKeyJustPressed(EKeys::LeftMouseButton))) MenuCursor = I;
 		const int32 V = RDMenuVolumeOf(It[I]);
 		if (V >= 0 && MenuTrackBoxes.IsValidIndex(I))
 		{
@@ -1364,6 +1375,17 @@ void ARDDungeonGenerator::TickMenu(APlayerController* PC)
 			if (PC->WasInputKeyJustPressed(EKeys::LeftMouseButton) && bOnTrack) { bMenuDragging = true; MenuCursor = I; }
 			if (bMenuDragging && MenuCursor == I && PC->IsInputKeyDown(EKeys::LeftMouseButton) && T.GetSize().X > 1.f)
 				SetUserVolume(V, (M.X - T.Min.X) / T.GetSize().X);
+		}
+		else if (It[I] == TEXT("difficulty") && MenuTrackBoxes.IsValidIndex(I))
+		{
+			// (the list of 2026-12-26, PR 2: the difficulty's slider: a click on its track, or a drag along it, takes the nearest stop)
+			const FBox2D& T = MenuTrackBoxes[I];
+			if (PC->WasInputKeyJustPressed(EKeys::LeftMouseButton) && T.ExpandBy(12.f).IsInside(M)) { bMenuDragging = true; MenuCursor = I; }
+			if (bMenuDragging && MenuCursor == I && PC->IsInputKeyDown(EKeys::LeftMouseButton) && T.GetSize().X > 1.f)
+			{
+				const int32 Stop = FMath::Clamp(FMath::RoundToInt((M.X - T.Min.X) / T.GetSize().X * (NumDifficulties - 1)), 0, NumDifficulties - 1);
+				if (Stop != Difficulty) SetDifficulty(Stop);
+			}
 		}
 		else if (bIn && PC->WasInputKeyJustPressed(EKeys::LeftMouseButton)) { ActivateMenuLine(I); return; }
 	}
