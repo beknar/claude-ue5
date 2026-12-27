@@ -2543,6 +2543,10 @@ public:
 	bool IsWasteFolk33(const FRDWildPlace& P) const;
 	void WasteBodies33(TArray<int32>& Men, TArray<int32>& Women, TArray<int32>& Kids) const;
 	void MakeCampGuard33(class ARDTownsfolk* T, const FRDWildPlace& P, int32 I);
+	/** PR 7: a wasteland village on a plain one's pads, those on its square, a piece by the name the kinds' code asks by */
+	bool LayVillage33(ARDWildChunk* C, const FRDWildPlace& P, const FRDWTerraces& T);
+	void LayVillageResidents33(ARDWildChunk* C, const FRDWildPlace& P);
+	const FRDVillagePiece32* VillagePiece33(const TCHAR* Name) const;
 	/** a test's: the big places laid, "id|kind|x|y|yaw|radius|pieces standing|pieces missing|homes|gate x|gate y" */
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List33") TArray<FString> GetForts33() const;
 	bool FitWildHouse(ARDWildChunk* C, UStaticMeshComponent* Sm, uint32 Salt);

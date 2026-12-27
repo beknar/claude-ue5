@@ -527,7 +527,7 @@ void ARDDungeonGenerator::LayPalisade22(ARDWildChunk* C, const FRDWildPlace& P, 
 	if (Wall32)
 	{
 		// (a village kind's guards are its city's)
-		static const TCHAR* const Of32[4] = { TEXT(""), TEXT("Ashenreach"), TEXT("Vel Morrath"), TEXT("Kethrys Spire") };
+		static const TCHAR* const Of32[5] = { TEXT(""), TEXT("Ashenreach"), TEXT("Vel Morrath"), TEXT("Kethrys Spire"), TEXT("Wild.Waste33") };
 		TArray<int32> Own; for (int32 I = 0; I < Townsfolk.Num(); ++I) if (Townsfolk[I].Mesh && Townsfolk[I].Role == ERDTownRole::Militia && Townsfolk[I].Town == FName(Of32[P.Style32])) Own.Add(I);
 		if (Own.Num() > 0) Pool = Own;
 	}
@@ -591,8 +591,8 @@ void ARDDungeonGenerator::LayPalisade22(ARDWildChunk* C, const FRDWildPlace& P, 
 						if (!Lp || !Lp->Mesh || !Dd->LeafXf.IsValidIndex(L)) continue;
 						USceneComponent* Pl = NewObject<USceneComponent>(C);
 						Pl->SetupAttachment(Root); Pl->SetRelativeLocation(Dd->LeafXf[L].GetLocation()); Pl->RegisterComponent();
-						if (UStaticMeshComponent* Lm = RDL22fMesh(C, Pl, Lp->Mesh, FTransform::Identity, false, false, false, Lp->Material, TEXT("RDPalisadeGate22"))) Lm->ComponentTags.Add(TEXT("RDPalisadeLeafMesh22"));
-						const FBox Mb = Lp->Mesh->GetBoundingBox(); const FVector Mc = Mb.GetCenter(), Ms2 = Mb.GetSize();
+						if (UStaticMeshComponent* Lm = RDL22fMesh(C, Pl, Lp->Mesh, Lp->Adjust, false, false, false, Lp->Material, TEXT("RDPalisadeGate22"))) Lm->ComponentTags.Add(TEXT("RDPalisadeLeafMesh22"));
+						const FBox Mb = Lp->Mesh->GetBoundingBox().TransformBy(Lp->Adjust); const FVector Mc = Mb.GetCenter(), Ms2 = Mb.GetSize();
 						RDL22fMesh(C, Pl, TerraceCube15, FTransform(FQuat::Identity, FVector(Mc.X, Mc.Y, Mb.Max.Z * 0.5f), FVector(FMath::Max((float)Ms2.X, 25.f), (float)Ms2.Y, (float)Mb.Max.Z) / 100.f),
 							false, true, true, nullptr, TEXT("RDPalisadeLeaf22"));
 						ARDWildChunk::FDoor Dr;

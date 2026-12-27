@@ -97,15 +97,15 @@ void ARDDungeonGenerator::StartWild()
 	const bool bLavaW29 = RDLava29Switch() != 0;          // (the list of 2026-12-17, PR 13a: the lava rivers and pools, read as the world is made)
 	W->bMarsh29 = RDWildMarsh29Switch() != 0;          // (the list of 2026-12-17, PR 11: the marshes' pools, the world's version 8, RDList29j.cpp)
 	WildMarsh29Made29 = W->bMarsh29 ? 1 : 0;          // (its review: the save's world version as the world was made, WildWorldVersion29)
-	extern int32 RDForts33Switch(); const bool bFortsW33 = RDForts33Switch() != 0;          // (the list of 2026-12-26, PR 6: RDList33e.cpp)
+	extern int32 RDForts33Switch(); const bool bFortsW33 = RDForts33Switch() != 0; extern int32 RDVillage33Switch(); const bool bVillW33 = RDVillage33Switch() != 0;          // (the list of 2026-12-26, PR 6: RDList33e.cpp)
 	const bool bBiomesW32 = RDBiomes32Switch() != 0;          // (the list of 2026-12-25, PR 2: the two biomes and the village kinds, RDList32a.cpp)
 	WildBiomes32Made = bBiomesW32 ? 1 : 0;
 	WildLava29Made29 = bLavaW29 ? 1 : 0;          // (the save's world version as the world was made: lava as the pools, WildWorldVersion29)
-	WildStream->Init = Async(EAsyncExecution::Thread, [W, Biomes, Seed, Pois, Fill, bPortSea, bTerr15, bLavaW29, bBiomesW32, bFortsW33, Sites, SFill, Scen, NFill, Chans, LmBiomes, LmLines]()
+	WildStream->Init = Async(EAsyncExecution::Thread, [W, Biomes, Seed, Pois, Fill, bPortSea, bTerr15, bLavaW29, bBiomesW32, bFortsW33, bVillW33, Sites, SFill, Scen, NFill, Chans, LmBiomes, LmLines]()
 	{
 		RDWildLandmarks28Set(*W, LmBiomes, LmLines);
 		W->PoiKinds = Pois; W->PoiFill = Fill; W->SiteKinds = Sites; W->SiteFill = SFill; W->SceneryKinds = Scen; W->SceneryFill = NFill; W->ChannelRules = Chans;
-		W->bPortSea = bPortSea; W->bTerraces15 = bTerr15; W->bLava29 = bLavaW29; W->bBiomes32 = bBiomesW32; W->bForts33 = bFortsW33; W->Init(Seed, Biomes);
+		W->bPortSea = bPortSea; W->bTerraces15 = bTerr15; W->bLava29 = bLavaW29; W->bBiomes32 = bBiomesW32; W->bForts33 = bFortsW33; W->bVillages33 = bVillW33; W->Init(Seed, Biomes);
 	});
 	UE_LOG(LogRDWild, Log, TEXT("RDWILD the world asked for (seed %u, %d biomes)"), Seed, Biomes.Num());
 }

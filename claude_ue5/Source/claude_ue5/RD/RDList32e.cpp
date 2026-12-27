@@ -33,17 +33,18 @@ namespace
 {
 	TAutoConsoleVariable<int32> CVarRDVillage32(TEXT("rd.Village32"), 1, TEXT("The wilds' forge, holy and arcane villages in their own buildings (1), or as every village (0); read as a village is laid"));
 	TAutoConsoleVariable<int32> CVarRDWalkers32(TEXT("rd.Walkers32"), 1, TEXT("Clankers in the forge villages and creatures of light in the arcane ones (1), or none (0)"));
-	const TCHAR* const RDL32eKind[4] = { TEXT(""), TEXT("Forge"), TEXT("Holy"), TEXT("Arcane") };
-	const TCHAR* const RDL32eCity[4] = { TEXT(""), TEXT("Ashenreach"), TEXT("Vel Morrath"), TEXT("Kethrys Spire") };
+	const TCHAR* const RDL32eKind[5] = { TEXT(""), TEXT("Forge"), TEXT("Holy"), TEXT("Arcane"), TEXT("Waste") };
+	const TCHAR* const RDL32eCity[5] = { TEXT(""), TEXT("Ashenreach"), TEXT("Vel Morrath"), TEXT("Kethrys Spire"), TEXT("Wild.Waste33") };
 	FVector2D RDL32eDir(float Deg) { return FVector2D(FMath::Cos(FMath::DegreesToRadians(Deg)), FMath::Sin(FMath::DegreesToRadians(Deg))); }
 	float RDL32eYaw(const FVector2D& D) { return (float)FMath::RadiansToDegrees(FMath::Atan2(D.Y, D.X)); }
 }
 
-const TCHAR* ARDDungeonGenerator::VillageKind32(int32 Style) { return RDL32eKind[FMath::Clamp(Style, 0, 3)]; }
+const TCHAR* ARDDungeonGenerator::VillageKind32(int32 Style) { return RDL32eKind[FMath::Clamp(Style, 0, 4)]; }
 
 const FRDVillagePiece32* ARDDungeonGenerator::VillagePiece32(int32 Style, const TCHAR* Name) const
 {
 	if (Style <= 0 || CVarRDVillage32.GetValueOnGameThread() == 0) return nullptr;
+	if (Style == 4) return VillagePiece33(Name);          // (the list of 2026-12-26: the wasteland's, RDList33f.cpp)
 	const FName Id(*FString::Printf(TEXT("%s.%s"), VillageKind32(Style), Name));
 	const FRDVillagePiece32* P = VillagePieces32.FindByPredicate([Id](const FRDVillagePiece32& X) { return X.Id == Id; });
 	return P && P->Mesh ? P : nullptr;
@@ -135,6 +136,7 @@ UStaticMeshComponent* ARDDungeonGenerator::LayPiece32(ARDWildChunk* C, const FRD
 bool ARDDungeonGenerator::LayVillage32(ARDWildChunk* C, const FRDWildPlace& P, const FRDWTerraces& T)
 {
 	if (!C || !C->Ground || !Wild.IsValid() || !VillageOn32(P.Style32)) return false;
+	if (P.Style32 == 4) return LayVillage33(C, P, T);          // (the list of 2026-12-26: on a plain village's pads, RDList33f.cpp)
 	const int32 St = P.Style32;
 	Villages32.RemoveAll([&](const FVillage32& V) { return V.Id == P.Id || !V.Chunk.IsValid(); });
 	FVillage32 V; V.Id = P.Id; V.Style = St; V.Name = P.Name; V.MidM = P.At; V.Chunk = C;
@@ -271,6 +273,7 @@ bool ARDDungeonGenerator::LayVillage32(ARDWildChunk* C, const FRDWildPlace& P, c
 
 void ARDDungeonGenerator::LayVillageResidents32(ARDWildChunk* C, const FRDWildPlace& P)
 {
+	if (P.Style32 == 4) { LayVillageResidents33(C, P); return; }
 	FVillage32* V = Villages32.FindByPredicate([&](const FVillage32& X) { return X.Id == P.Id; });
 	const TSharedPtr<const FRDWTerraces> T = Wild.IsValid() ? Wild->TerracesAt(P.At.X, P.At.Y) : nullptr;
 	if (!V || !T.IsValid() || !C || !GetWorld()) return;
@@ -406,7 +409,7 @@ void ARDDungeonGenerator::TickVillageWalkers32(float Dt)
 	if (Her && CVarRDWalkers32.GetValueOnGameThread() != 0)
 		for (const FVillage32& V : Villages32)
 		{
-			if (!V.Chunk.IsValid() || V.Style == 2 || V.Lanes.Num() == 0) continue;
+			if (!V.Chunk.IsValid() || V.Style == 2 || V.Style == 4 || V.Lanes.Num() == 0) continue;
 			// (the one it is of already is kept to 280 m)
 			const double D = FVector2D::Distance(FVector2D(Her->GetActorLocation()) / 100.0, V.MidM) - (VillageWalkers32 && VillageWalkers32->Village32 == V.Id ? 30.0 : 0.0);
 			if (D < Bd) { Bd = D; Best = &V; }

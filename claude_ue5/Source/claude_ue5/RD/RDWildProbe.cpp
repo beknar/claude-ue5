@@ -76,7 +76,7 @@ int32 URDWildProbeCommandlet::Main(const FString& Params)
 	W.bMarsh29 = !FParse::Param(*Params, TEXT("NoWorld29"));
 	// (the list of 2026-12-25, PR 2: the two biomes and the village kinds, as rd.Biomes32's default; -NoWorld32: the world before them (8))
 	W.bBiomes32 = !FParse::Param(*Params, TEXT("NoWorld32")) && !FParse::Param(*Params, TEXT("NoWorld28")) && !FParse::Param(*Params, TEXT("NoWorld29"));
-	W.bForts33 = !FParse::Param(*Params, TEXT("NoWorld33"));          // (the list of 2026-12-26)
+	W.bForts33 = W.bVillages33 = !FParse::Param(*Params, TEXT("NoWorld33"));          // (the list of 2026-12-26)
 	W.bLava29 = !FParse::Param(*Params, TEXT("NoWorld28")) && !FParse::Param(*Params, TEXT("NoWorld29"));          // (the lava rivers and pools, as the game's world has them; the probe had left them out)
 	RDWildLandmarks28Set(W, Gen->WildLandmarkBiomes, Gen->RegionLandmarkLines15);          // (the list of 2026-12-14, PR 10: the landmarks' sites the world's own)
 	W.Init(Seed, Table);
