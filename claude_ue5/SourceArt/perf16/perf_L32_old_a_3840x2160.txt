@@ -1,0 +1,43 @@
+perf|info|3840x2160|NVIDIA GeForce RTX 3060|2026-12-26 16:32|-1|33|brokenspire|res0 view3 aa3 shadow2 gi2 refl2 pp3 tex3 fx3 foliage3 shading3 upscaler 5,1,1,33.3,4,DLSS Ultra Performance (draws 33 %)
+perf25|run|build=Shipping|crowd=1|hide=none|profilegpu=0|trace=0|cores=12|quality27=1
+place|square|Ashenreach|12|3501572|-5990|85|-90.0
+perf|square|Ashenreach|12|34.3|32.6|57.9|16.64|9.47|13.14|27.00|515|35016|-60|burned plain|0
+q27|square|Ashenreach|12|1|1|city Ashenreach|2|2|2
+dusk29|square|Ashenreach|12|0|0|0|62.0|1|515|116|0|0/119
+place|square|Graymourne|12|9901426|-63|85|90.0
+perf|square|Graymourne|12|39.5|28.1|29.8|9.07|6.57|9.11|24.06|593|99014|-1|coastal regions|0
+q27|square|Graymourne|12|1|1|city Graymourne|2|2|2
+dusk29|square|Graymourne|12|0|0|0|62.0|1|593|114|0|0/130
+place|square|Vel Morrath|12|2749250|3756516|85|180.0
+perf|square|Vel Morrath|12|34.4|31.8|33.7|11.34|7.19|10.36|27.58|516|27493|37565|mountains|0
+q27|square|Vel Morrath|12|1|1|city Vel Morrath|2|2|2
+dusk29|square|Vel Morrath|12|0|0|0|62.0|1|516|114|0|0/102
+place|square|Kethrys Spire|12|7630133|-3504569|85|-90.0
+perf|square|Kethrys Spire|12|33.7|33.4|41.1|15.95|9.18|12.04|27.70|506|76301|-35046|glacial|0
+q27|square|Kethrys Spire|12|1|1|city Kethrys Spire|2|2|2
+dusk29|square|Kethrys Spire|12|0|0|0|62.0|1|506|114|0|0/114
+place|biome|grasslands|12|447325|-38616|9792|157.5
+perf|biome|grasslands|12|45.2|23.9|25.7|4.48|4.57|6.00|21.12|678|4473|-386|grasslands|0
+q27|biome|grasslands|12|1|0|none|2|2|2
+dusk29|biome|grasslands|12|0|0|0|62.0|1|678|114|0|0/0
+place|biome|marshes|12|2457799|1299690|-35|0.0
+perf|biome|marshes|12|41.8|25.6|26.6|3.49|4.59|5.23|22.98|628|24578|12997|marshes|0
+q27|biome|marshes|12|1|0|none|2|2|2
+dusk29|biome|marshes|12|0|0|0|62.0|1|628|115|0|0/0
+place|biome|volcanoes|12|6163992|-5545911|73238|157.5
+perf|biome|volcanoes|12|55.0|19.7|21.3|3.83|4.07|5.37|17.08|825|61640|-55459|volcanoes|0
+q27|biome|volcanoes|12|1|1|biome volcanoes|2|2|2
+dusk29|biome|volcanoes|12|0|0|0|62.0|1|825|118|0|0/0
+place|biome|boreal pine forest|12|5258451|-2348467|17899|-157.5
+perf|biome|boreal pine forest|12|44.7|23.8|24.6|6.93|5.23|6.44|21.38|670|52585|-23485|boreal pine forest|0
+q27|biome|boreal pine forest|12|1|0|none|2|2|2
+dusk29|biome|boreal pine forest|12|0|0|0|62.0|1|670|112|0|0/0
+place|biome|burned plain|12|3750000|0|2025|90.0
+perf|biome|burned plain|12|42.9|25.1|26.2|4.86|4.31|5.68|22.26|644|37500|0|burned plain|0
+q27|biome|burned plain|12|1|0|none|2|2|2
+dusk29|biome|burned plain|12|0|0|0|62.0|1|644|116|0|0/0
+place|biome|geothermal caldera|12|2784298|-4382545|32336|45.0
+perf|biome|geothermal caldera|12|41.4|25.9|26.8|4.40|4.45|5.84|23.12|622|27843|-43825|geothermal caldera|0
+q27|biome|geothermal caldera|12|1|0|none|2|2|2
+dusk29|biome|geothermal caldera|12|0|0|0|62.0|1|622|112|0|0/0
+perf|done

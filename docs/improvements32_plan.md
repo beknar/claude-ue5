@@ -176,7 +176,7 @@ What PR 2 shared is made the biomes' own: herbs, potions' terrain, contracts' be
 ambient sounds from the library, road travellers and encounters (a hunter with a cart of bones; a scavengers' convoy), the maps' symbols for the village kinds, the game
 guide. **Test:** `888 regions32`.
 
-## PR 18: the package
+## PR 18: the package - done
 
 `869`, the full cook, `package_mistward.ps1 -Test` into `builds\list32` with the runs `steppes`, `wasteland`, `village_forge`, `village_holy`, `village_arcane`; the frame rates of the new biomes
 and villages at 4K, and of the old places against `builds\list31`; `docs/improvements32_report.md`. The Shipping build is made once, here, after the last merge.
