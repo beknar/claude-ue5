@@ -73,6 +73,7 @@ void ARDHUD::DrawAllyMarks16(TFunctionRef<FVector2D(const FVector&)> ToScreen, T
 void URDGameInstance::Init()
 {
 	Super::Init();
+	BeginRecorder33();          // (the list of 2026-12-26: RDList33c.cpp)
 	if (!IsRunningDedicatedServer()) FCoreUObjectDelegates::PreLoadMap.AddUObject(this, &URDGameInstance::BeginLoadingScreen16);
 	// (the list of 2026-11-26: how the loading screen moved while the map loaded, for the package's run)
 	// (once for the process: a play in the editor makes a game instance a session (PR #138's review))

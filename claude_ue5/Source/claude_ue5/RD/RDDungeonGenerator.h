@@ -584,6 +584,14 @@ public:
 	static FString DifficultyName(int32 D);
 	/** (the list of 2026-12-26, PR 2: RDList33a.cpp) what a difficulty does, in a line of words for the Gameplay page */
 	static FString DifficultyWords33(int32 D);
+	/** PR 4 (RDList33c.cpp): the game records itself (F9, rd.Record); "state|file|frames|left out|s|sound s|silence s|w|h|the card's|peak|
+	 *  error|button|its box on the viewport x0|y0|x1|y1" */
+	static bool IsRecording33();
+	static bool RecordButton33();
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List33") static void ToggleRecording33();
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List33") static void ShowRecordButton33(bool bShow);
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List33") static void SetRecordFolder33(const FString& Folder);
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List33") FString GetRecorder33() const;
 	/** PR 3 (RDList33b.cpp): the two lands' places on the maps and the console (rd.Places33) */
 	static bool Places33();
 	const FRDWildSceneryKind* MarkedKind33(const FRDWildPlace& P) const;

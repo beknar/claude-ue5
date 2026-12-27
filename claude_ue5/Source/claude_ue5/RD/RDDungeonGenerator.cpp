@@ -908,7 +908,7 @@ TArray<FName> ARDDungeonGenerator::MenuItems() const
 	if (MenuPage == 0) return { TEXT("resume"), TEXT("options"), TEXT("gameplay"), TEXT("hero"), TEXT("quit") };
 	// (the list of 2026-12-05, PR 6: the squares' Crowd here, the Options page being full at 1080 lines in a town)
 	// (the list of 2026-12-26, PR 2: that PR's change had taken this line out, and the Gameplay page showed the Options page's lines)
-	if (MenuPage == 5) return { TEXT("difficulty"), TEXT("diffnote"), TEXT("deathdrop"), TEXT("crowd"), TEXT("back") };
+	if (MenuPage == 5) return { TEXT("difficulty"), TEXT("diffnote"), TEXT("deathdrop"), TEXT("crowd"), TEXT("record"), TEXT("recbutton"), TEXT("back") };
 	// (the list of 2026-11-04: the saves on disk by their names, newest first (the autosave among them); the Save page's name)
 	if (MenuPage == 2)
 	{
@@ -972,6 +972,9 @@ TArray<FString> ARDDungeonGenerator::GetMenuLines() const
 		else if (Id == TEXT("difficulty")) Out.Add(FString::Printf(TEXT("slider|Difficulty|%s|%d|%d"), *DifficultyName(Difficulty), Difficulty, NumDifficulties));
 		else if (Id == TEXT("diffnote")) Out.Add(FString::Printf(TEXT("note|%s"), *DifficultyWords33(Difficulty)));
 		else if (Id == TEXT("crowd")) Out.Add(FString::Printf(TEXT("choice|Crowd|%s"), *CrowdName24(CrowdChoice24())));
+		// (the list of 2026-12-26, PR 4: the recorder (RDList33c.cpp); the Options page has no room left for two lines)
+		else if (Id == TEXT("record")) Out.Add(FString::Printf(TEXT("choice|Record the game|%s"), IsRecording33() ? TEXT("On  (F9 stops it)") : TEXT("Off  (F9 starts it)")));
+		else if (Id == TEXT("recbutton")) Out.Add(FString::Printf(TEXT("choice|Record button|%s"), RecordButton33() ? TEXT("shown") : TEXT("hidden")));
 		else if (Id == TEXT("save")) Out.Add(TEXT("button|Save the game"));
 		else if (Id == TEXT("load")) Out.Add(TEXT("button|Load a game"));
 		else if (Id == TEXT("loadauto") || Id == TEXT("loadsave") || Id.ToString().StartsWith(TEXT("load:")))
@@ -1128,6 +1131,8 @@ void ARDDungeonGenerator::StepMenuValue(int32 Step)
 	else if (Id == TEXT("deathdrop")) SetKeepItemsOnDeath(!bKeepItemsOnDeath);
 	else if (Id == TEXT("difficulty")) SetDifficulty(FMath::Clamp(Difficulty + Step, 0, NumDifficulties - 1));          // (a slider stops at its ends)
 	else if (Id == TEXT("crowd")) SetCrowdChoice24(((CrowdChoice24() + Step) % 3 + 3) % 3, true);
+	else if (Id == TEXT("record")) ToggleRecording33();
+	else if (Id == TEXT("recbutton")) ShowRecordButton33(!RecordButton33());
 	else if (Id == TEXT("saveover"))
 	{
 		// (the list of 2026-11-10: left and right went through the saves on disk one at a time; the list of 2026-11-12: "pick from
@@ -1217,7 +1222,7 @@ bool ARDDungeonGenerator::ActivateMenuLine(int32 Line)
 	if (RDMenuIsNote33(Id)) return false;
 	// (Enter on the difficulty's slider goes to the next stop, round from the last to the first)
 	if (Id == TEXT("difficulty")) { LastMenuAction = Id.ToString(); MenuCursor = L; SetDifficulty((Difficulty + 1) % NumDifficulties); return true; }
-	if (Id == TEXT("controls") || Id == TEXT("questwin") || Id == TEXT("structures") || Id == TEXT("upscaler") || Id == TEXT("res") || Id == TEXT("mode") || Id == TEXT("deathdrop") || Id == TEXT("crowd")) { LastMenuAction = Id.ToString(); MenuCursor = L; StepMenuValue(1); return true; }
+	if (Id == TEXT("controls") || Id == TEXT("questwin") || Id == TEXT("structures") || Id == TEXT("upscaler") || Id == TEXT("res") || Id == TEXT("mode") || Id == TEXT("deathdrop") || Id == TEXT("crowd") || Id == TEXT("record") || Id == TEXT("recbutton")) { LastMenuAction = Id.ToString(); MenuCursor = L; StepMenuValue(1); return true; }
 	if (Id == TEXT("town"))
 	{
 		LastMenuAction = TEXT("town");

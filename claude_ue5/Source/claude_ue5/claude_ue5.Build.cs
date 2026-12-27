@@ -19,6 +19,12 @@ public class claude_ue5 : ModuleRules
 		PublicDependencyModuleNames.AddRange(new string[] { "PCG", "Json", "PhysicsCore" });
 		// (the user's of 2026-12-13: the drawn view's size read in a post-process callback (RD/RDSquareDynRes.cpp))
 		PrivateDependencyModuleNames.Add("Renderer");
+		// (the list of 2026-12-26: the recorder (RD/RDList33c.cpp): Windows' Media Foundation, loaded only when it is first called)
+		if (Target.Platform == UnrealTargetPlatform.Win64)
+		{
+			PublicSystemLibraries.AddRange(new string[] { "mfplat.lib", "mfreadwrite.lib", "mfuuid.lib", "mf.lib" });
+			PublicDelayLoadDLLs.AddRange(new string[] { "mfplat.dll", "mfreadwrite.dll" });
+		}
 		// (tests in the editor: play in a window of its own (RD/RDEditorPlay.cpp); never in a game)
 		if (Target.bBuildEditor) PrivateDependencyModuleNames.AddRange(new string[] { "UnrealEd", "MeshDescription", "SkeletalMeshDescription", "AnimationCore" });
 	}
