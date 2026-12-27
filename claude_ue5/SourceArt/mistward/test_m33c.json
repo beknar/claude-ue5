@@ -1,0 +1,399 @@
+{
+ "tag": "m33c",
+ "plan": [
+  "menu33",
+  "tierbar33",
+  "list11"
+ ],
+ "level": "mistward_castle",
+ "steps": [
+  {
+   "step": "menu33",
+   "ok": true,
+   "options": [
+    "volume|Overall volume|1.00",
+    "volume|Action sounds|1.00",
+    "volume|Environment sounds|1.00",
+    "volume|Music|1.00",
+    "choice|Controls hint|On",
+    "choice|Quest window|On",
+    "choice|Structures|Closed Structures",
+    "note|Each building a closed shell; its door opens a level of its own. Windows show pictures.",
+    "choice|Resolution|the screen's own (windowed fullscreen)",
+    "choice|Display mode|Windowed fullscreen",
+    "choice|Upscaler|DLSS Performance (draws 50 %)",
+    "button|Apply display settings",
+    "button|Back"
+   ],
+   "options_page": 1,
+   "gameplay": [
+    "slider|Difficulty|Fair|1|4",
+    "note|Monsters as they were made: the game's own balance.",
+    "choice|When you die|drop your items where you fall",
+    "choice|Crowd|Medium",
+    "choice|Record the game|Off  (F9 starts it)",
+    "choice|Record button|shown",
+    "button|Back"
+   ],
+   "gameplay_page": 5,
+   "shared": [
+    "button|Back"
+   ],
+   "keys": {
+    "up": [
+     2,
+     3,
+     3
+    ],
+    "down": [
+     2,
+     1,
+     0,
+     0
+    ]
+   },
+   "words": {
+    "2": "note|Monsters have 1.5 times the health and damage.",
+    "3": "note|2.5 times the health and damage, a quarter more monsters, one in five an elite.",
+    "1": "note|Monsters as they were made: the game's own balance.",
+    "0": "note|Monsters have 0.6 times the health and damage."
+   },
+   "enter_round": [
+    1,
+    2,
+    3,
+    0
+   ],
+   "track": "1376.3|535.3|1876.9|548.6",
+   "why": [
+    [
+     1877,
+     "",
+     [
+      1877,
+      542
+     ],
+     "",
+     [
+      1877,
+      542
+     ],
+     0,
+     true
+    ],
+    [
+     1376,
+     "",
+     [
+      1376,
+      542
+     ],
+     "",
+     [
+      1376,
+      542
+     ],
+     0,
+     true
+    ],
+    [
+     1710,
+     "",
+     [
+      1710,
+      542
+     ],
+     "",
+     [
+      1710,
+      542
+     ],
+     0,
+     true
+    ],
+    [
+     1543,
+     "",
+     [
+      1543,
+      542
+     ],
+     "",
+     [
+      1543,
+      542
+     ],
+     0,
+     true
+    ]
+   ],
+   "clicks": [
+    3,
+    0,
+    2,
+    1
+   ],
+   "drag": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "crowd": [
+    "choice|Crowd|High",
+    "choice|Crowd|Low",
+    "choice|Crowd|Medium"
+   ],
+   "ini": [
+    "Difficulty=3"
+   ],
+   "closed": true,
+   "hp": {
+    "1": [
+     40.0,
+     false
+    ],
+    "3": [
+     100.0,
+     false
+    ]
+   },
+   "failed": []
+  },
+  {
+   "step": "tierbar33",
+   "ok": true,
+   "fresh": {
+    "v": 0.0145,
+    "box": [
+     2435.0,
+     952.0,
+     2989.0,
+     970.0
+    ],
+    "fill": 2443.0,
+    "head": "Tier 2 opens: 1%",
+    "left": "22 rooms, 36 chests, 7 monsters to go"
+   },
+   "fresh_want": 0.014492753623188406,
+   "rows": [
+    "TIER 1  ·  SETS CLEARED 0 / 1",
+    "Set 1  ·  Tier 1: rooms 1/46  ·  chests 0/71  ·  monsters 0/14",
+    "tier 2 opens at 50% of tier 1",
+    "Total Tier 1: rooms 1/46  ·  chests 0/71  ·  monsters 0/14"
+   ],
+   "monsters": 19,
+   "kills": [
+    [
+     0.0621,
+     0.062111801242236024,
+     "22 rooms, 36 chests, 6 monsters to go"
+    ],
+    [
+     0.1097,
+     0.10973084886128363,
+     "22 rooms, 36 chests, 5 monsters to go"
+    ],
+    [
+     0.1573,
+     0.15734989648033126,
+     "22 rooms, 36 chests, 4 monsters to go"
+    ]
+   ],
+   "after_clear": [
+    [
+     0.0,
+     null,
+     "167 rooms, 345 chests, 50 monsters to go",
+     "Tier 3 opens: 0%",
+     true
+    ],
+    [
+     0.0,
+     null,
+     "167 rooms, 345 chests, 50 monsters to go",
+     "Tier 3 opens: 0%",
+     true
+    ]
+   ],
+   "full_early": false,
+   "tier3": {
+    "v": 0.0,
+    "box": [
+     2414.0,
+     952.0,
+     3010.0,
+     970.0
+    ],
+    "fill": 2414.0,
+    "head": "Tier 3 opens: 0%",
+    "left": "167 rooms, 345 chests, 50 monsters to go"
+   },
+   "tier3_want": 0.0,
+   "off": null,
+   "failed": []
+  },
+  {
+   "step": "list11",
+   "ok": true,
+   "fists": {
+    "name": "Fists",
+    "label": "Basic Attacks",
+    "shown": "Basic Attacks"
+   },
+   "chi_alone": [
+    {
+     "name": "Straight Punch",
+     "mana_cost": 7.0,
+     "started": true,
+     "bolts": 1,
+     "mana_before": 50.61,
+     "mana_after": 50.61,
+     "free_counted": 1
+    },
+    {
+     "name": "Side Kick",
+     "mana_cost": 17.0,
+     "started": true,
+     "bolts": 1,
+     "mana_before": 50.64,
+     "mana_after": 50.64,
+     "free_counted": 1
+    }
+   ],
+   "chi_target": {
+    "started": true,
+    "spent": 7.0,
+    "cost": 7.0,
+    "free_counted": 0
+   },
+   "chi_meets": {
+    "paid": {
+     "started": true,
+     "free": 1,
+     "paid": 1,
+     "harmless": 0,
+     "lost": 23.0,
+     "mana_before": 100.0,
+     "mana_after": 95.2
+    },
+    "harmless": {
+     "started": true,
+     "free": 1,
+     "paid": 0,
+     "harmless": 1,
+     "lost": 0.0,
+     "mana_before": 0.6,
+     "mana_after": 3.5
+    }
+   },
+   "hud_line": "Fists",
+   "fits_with_shield": 0,
+   "sword": "Viking Shortsword",
+   "with_shield": [
+    "SM_Shield_3"
+   ],
+   "worn_after": "None",
+   "after_off": [],
+   "menu_main": [
+    "button|Resume",
+    "button|Save the game",
+    "button|Load a game",
+    "button|Options",
+    "button|Gameplay",
+    "button|Return to Brokenspire",
+    "button|Choose another hero (a new game)",
+    "button|Quit"
+   ],
+   "gameplay_page": 5,
+   "gameplay_lines": [
+    "slider|Difficulty|Fair|1|4",
+    "note|Monsters as they were made: the game's own balance.",
+    "choice|When you die|drop your items where you fall",
+    "choice|Crowd|Medium",
+    "choice|Record the game|Off  (F9 starts it)",
+    "choice|Record button|shown",
+    "button|Back"
+   ],
+   "deathdrop_after_enter": "choice|When you die|keep your items",
+   "difficulty_round": [
+    "slider|Difficulty|Difficult",
+    "slider|Difficulty|Hell",
+    "slider|Difficulty|Easy",
+    "slider|Difficulty|Fair"
+   ],
+   "back_cursor_line": "button|Gameplay",
+   "death_keep_True": {
+    "dead": true,
+    "ingots": 3,
+    "potions": 1,
+    "new_piles": 0
+   },
+   "death_keep_False": {
+    "dead": true,
+    "ingots": 0,
+    "potions": 0,
+    "new_piles": 1
+   },
+   "difficulty": {
+    "0": {
+     "min_health": 24.0,
+     "min_damage": 5.0,
+     "elites": 0,
+     "count_mul": 1.0
+    },
+    "1": {
+     "min_health": 40.0,
+     "min_damage": 9.0,
+     "elites": 0,
+     "count_mul": 1.0
+    },
+    "2": {
+     "min_health": 60.0,
+     "min_damage": 14.0,
+     "elites": 0,
+     "count_mul": 1.0
+    },
+    "3": {
+     "min_health": 100.0,
+     "min_damage": 23.0,
+     "elites": 6,
+     "count_mul": 1.25
+    }
+   },
+   "difficulty_ratios": {
+    "0": [
+     0.6,
+     0.556
+    ],
+    "1": [
+     1.0,
+     1.0
+    ],
+    "2": [
+     1.5,
+     1.556
+    ],
+    "3": [
+     2.5,
+     2.556
+    ]
+   },
+   "gameplay_ok": true
+  }
+ ],
+ "windows_hidden": "Message Log",
+ "shots": [
+  "mw_m33c_menu33_options.png",
+  "mw_m33c_menu33_gameplay.png",
+  "mw_m33c_tierbar33_fresh.png",
+  "mw_m33c_tierbar33_some.png",
+  "mw_m33c_tierbar33_tier3.png",
+  "mw_m33c_l11_basic_attacks.png",
+  "mw_m33c_l11_shield_off.png",
+  "mw_m33c_l11_gameplay_page.png"
+ ],
+ "error": null,
+ "saves_put_back": 0,
+ "windows_shown_again": 1
+}

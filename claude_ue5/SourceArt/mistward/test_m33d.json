@@ -1,0 +1,108 @@
+{
+ "tag": "m33d",
+ "plan": [
+  "heromenu20"
+ ],
+ "level": "mistward_castle_select",
+ "steps": [
+  {
+   "step": "heromenu20",
+   "ok": true,
+   "host": true,
+   "menu_button": true,
+   "open": {
+    "why": "",
+    "open": true,
+    "lines": [
+     "button|Load a game",
+     "button|Gameplay",
+     "button|Options",
+     "button|Back"
+    ]
+   },
+   "options_by_keys": true,
+   "options": {
+    "page": 1,
+    "lines": [
+     "volume|Overall volume|1.00",
+     "volume|Action sounds|1.00",
+     "volume|Environment sounds|1.00",
+     "volume|Music|1.00",
+     "choice|Controls hint|On",
+     "choice|Quest window|On",
+     "choice|Structures|Closed Structures",
+     "note|Each building a closed shell; its door opens a level of its own. Windows show pictures.",
+     "choice|Resolution|the screen's own (windowed fullscreen)",
+     "choice|Display mode|Windowed fullscreen",
+     "choice|Upscaler|DLSS Performance (draws 50 %)",
+     "button|Apply display settings",
+     "button|Back"
+    ]
+   },
+   "volume": {
+    "before": 1.0,
+    "after": 0.9
+   },
+   "controls": {
+    "before": true,
+    "after": false
+   },
+   "structures": {
+    "before": 1,
+    "after": 0
+   },
+   "esc_page": {
+    "open": true,
+    "page": 0,
+    "armed": false
+   },
+   "gameplay": {
+    "lines": [
+     "slider|Difficulty|Fair|1|4",
+     "note|Monsters as they were made: the game's own balance.",
+     "choice|When you die|drop your items where you fall",
+     "choice|Crowd|Medium",
+     "choice|Record the game|Off  (F9 starts it)",
+     "choice|Record button|shown",
+     "button|Back"
+    ],
+    "difficulty": [
+     1,
+     2
+    ]
+   },
+   "load": {
+    "page": 2,
+    "lines": [
+     "button|Autosave: Brokenspire, 2026-12-26 14:33 (Warrior, Tier 1)|Autosave|Brokenspire|2026-12-26 14:33|Warrior|1",
+     "button|Mistward Castle day 1: Mistward Castle, 2026-11-10 03:27 (Warrior, Tier 1)|Mistward Castle day 1|Mistward Castle|2026-11-10 03:27|Warrior|1",
+     "button|Test Save 7: the wilds: farms, 3 km from Brokenspire, 2026-11-07 09:39 (Summoner, Tier 1)|Test Save 7|the wilds: farms, 3 km from Brokenspire|2026-11-07 09:39|Summoner|1",
+     "button|Saved game: the wilds: farms, 3 km from Brokenspire, 2026-11-07 09:39 (Summoner, Tier 1)|Saved game|the wilds: farms, 3 km from Brokenspire|2026-11-07 09:39|Summoner|1",
+     "button|Back"
+    ],
+    "n": 5,
+    "action": "load autosave"
+   },
+   "esc_closed": {
+    "open": false,
+    "armed": false,
+    "quits": 0
+   },
+   "esc_after": {
+    "armed": true
+   },
+   "m_opens": true,
+   "m_closed": true
+  }
+ ],
+ "windows_hidden": "Message Log",
+ "shots": [
+  "mw_m33d_heromenu20_main.png",
+  "mw_m33d_heromenu20_options.png",
+  "mw_m33d_heromenu20_gameplay.png",
+  "mw_m33d_heromenu20_load.png"
+ ],
+ "error": null,
+ "saves_put_back": 0,
+ "windows_shown_again": 1
+}

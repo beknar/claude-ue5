@@ -1,0 +1,295 @@
+{
+ "tag": "m33b",
+ "plan": [
+  "menu33",
+  "record33"
+ ],
+ "level": "mistward_castle",
+ "steps": [
+  {
+   "step": "menu33",
+   "ok": false,
+   "options": [
+    "volume|Overall volume|1.00",
+    "volume|Action sounds|1.00",
+    "volume|Environment sounds|1.00",
+    "volume|Music|1.00",
+    "choice|Controls hint|On",
+    "choice|Quest window|On",
+    "choice|Structures|Closed Structures",
+    "note|Each building a closed shell; its door opens a level of its own. Windows show pictures.",
+    "choice|Resolution|the screen's own (windowed fullscreen)",
+    "choice|Display mode|Windowed fullscreen",
+    "choice|Upscaler|DLSS Performance (draws 50 %)",
+    "button|Apply display settings",
+    "button|Back"
+   ],
+   "options_page": 1,
+   "gameplay": [
+    "slider|Difficulty|Fair|1|4",
+    "note|Monsters as they were made: the game's own balance.",
+    "choice|When you die|drop your items where you fall",
+    "choice|Crowd|Medium",
+    "choice|Record the game|Off  (F9 starts it)",
+    "choice|Record button|shown",
+    "button|Back"
+   ],
+   "gameplay_page": 5,
+   "shared": [
+    "button|Back"
+   ],
+   "keys": {
+    "up": [
+     2,
+     3,
+     3
+    ],
+    "down": [
+     2,
+     1,
+     0,
+     0
+    ]
+   },
+   "words": {
+    "2": "note|Monsters have 1.5 times the health and damage.",
+    "3": "note|2.5 times the health and damage, a quarter more monsters, one in five an elite.",
+    "1": "note|Monsters as they were made: the game's own balance.",
+    "0": "note|Monsters have 0.6 times the health and damage."
+   },
+   "enter_round": [
+    1,
+    2,
+    3,
+    0
+   ],
+   "track": "1376.3|535.3|1876.9|548.6",
+   "why": [
+    [
+     1877,
+     "",
+     [
+      2545,
+      782
+     ],
+     "",
+     [
+      2545,
+      782
+     ],
+     0,
+     true
+    ],
+    [
+     1376,
+     "",
+     [
+      2545,
+      782
+     ],
+     "",
+     [
+      2545,
+      782
+     ],
+     0,
+     true
+    ],
+    [
+     1710,
+     "",
+     [
+      2545,
+      782
+     ],
+     "",
+     [
+      2545,
+      782
+     ],
+     0,
+     true
+    ],
+    [
+     1543,
+     "",
+     [
+      2545,
+      782
+     ],
+     "",
+     [
+      2545,
+      782
+     ],
+     0,
+     true
+    ]
+   ],
+   "clicks": [
+    3,
+    3,
+    3,
+    3
+   ],
+   "drag": [
+    3,
+    3,
+    3,
+    3
+   ],
+   "crowd": [
+    "choice|Crowd|High",
+    "choice|Crowd|Low",
+    "choice|Crowd|Medium"
+   ],
+   "ini": [
+    "Difficulty=3"
+   ],
+   "closed": true,
+   "hp": {
+    "1": [
+     40.0,
+     false
+    ],
+    "3": [
+     160.0,
+     true
+    ]
+   },
+   "failed": [
+    "clicks",
+    "drag"
+   ]
+  },
+  {
+   "step": "record33",
+   "ok": true,
+   "before": {
+    "state": "off",
+    "file": "",
+    "frames": 0.0,
+    "dropped": 0.0,
+    "s": 0.0,
+    "sound_s": 0.0,
+    "silence_s": 0.0,
+    "w": 0.0,
+    "h": 0.0,
+    "hw": 0.0,
+    "peak": 0.0,
+    "error": "",
+    "button": 1.0,
+    "x0": 2392.0,
+    "y0": 23.0,
+    "x1": 2557.0,
+    "y1": 66.0
+   },
+   "viewport": [
+    3104.0,
+    1790.0
+   ],
+   "fps_off": 37.4,
+   "key": "",
+   "starts": true,
+   "plate_while": 0.0,
+   "fps_on": 34.6,
+   "sound": "CompileFailed_Cue",
+   "stops": true,
+   "after": {
+    "state": "off",
+    "file": "E:\\code\\claude-ue5\\claude_ue5\\Saved\\Screenshots\\WindowsEditor\\rec33\\2026-12-26_23-57-17.mp4",
+    "frames": 295.0,
+    "dropped": 3.0,
+    "s": 8.532,
+    "sound_s": 8.535,
+    "silence_s": 0.0,
+    "w": 2498.0,
+    "h": 1440.0,
+    "hw": 1.0,
+    "peak": 0.1359,
+    "error": "",
+    "button": 1.0,
+    "x0": 1394.0,
+    "y0": 23.0,
+    "x1": 2557.0,
+    "y1": 66.0
+   },
+   "between_keys_s": 8.85,
+   "said": [
+    true
+   ],
+   "file": {
+    "bytes": 14378053,
+    "streams": [
+     "Stream #0:0[0x1](und): Video: h264 (High) (avc1 / 0x31637661), yuv420p(tv, bt709, progressive), 2498x1440 [SAR 1:1 DAR 1249:720], 13281 kb/s, 34.57 fp",
+     "Stream #0:1[0x2](und): Audio: aac (LC) (mp4a / 0x6134706D), 48000 Hz, stereo, fltp, 192 kb/s (default)"
+    ],
+    "duration": 8.55,
+    "frames": 295,
+    "luma": [
+     79,
+     87,
+     209
+    ],
+    "longest_gap_s": 0.12,
+    "backwards": 0,
+    "sound_s": 8.55,
+    "rms": [
+     500,
+     1999
+    ]
+   },
+   "flash_at": 6.8447,
+   "sound_at": 6.84,
+   "apart_ms": -5,
+   "hidden": [
+    0.0,
+    0.0
+   ],
+   "lines": [
+    "slider|Difficulty|Fair|1|4",
+    "note|Monsters as they were made: the game's own balance.",
+    "choice|When you die|drop your items where you fall",
+    "choice|Crowd|Medium",
+    "choice|Record the game|On  (F9 stops it)",
+    "choice|Record button|hidden",
+    "button|Back"
+   ],
+   "console": [
+    true,
+    true,
+    true,
+    2.759,
+    ""
+   ],
+   "conds": {
+    "no_error": true,
+    "plate_before": true,
+    "starts": true,
+    "no_plate_while": true,
+    "stops": true,
+    "h264_aac": true,
+    "shape": true,
+    "length": true,
+    "sound_as_long": true,
+    "every_frame": true,
+    "not_silent": true,
+    "not_black": true,
+    "in_step": true,
+    "hidden": true,
+    "page": true,
+    "console": true
+   },
+   "failed": []
+  }
+ ],
+ "windows_hidden": "Message Log",
+ "shots": [
+  "mw_m33b_menu33_options.png",
+  "mw_m33b_menu33_gameplay.png",
+  "mw_m33b_record33_plate.png"
+ ],
+ "error": null,
+ "saves_put_back": 0,
+ "windows_shown_again": 1
+}

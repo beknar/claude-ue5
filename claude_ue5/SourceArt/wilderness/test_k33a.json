@@ -1,0 +1,163 @@
+{
+ "tag": "k33a",
+ "plan": [
+  "fortkeep33"
+ ],
+ "level": "brokenspire",
+ "steps": [
+  {
+   "step": "fortkeep33",
+   "ok": true,
+   "raiders": 15,
+   "chief": 1,
+   "hall_chests": 2,
+   "prompt": "open the chest",
+   "f": "container",
+   "chest": {
+    "looted": true,
+    "open": 1.0,
+    "things": 3
+   },
+   "found": [
+    "Bread",
+    "Small Healing Potion",
+    "Bog Lily"
+   ],
+   "killed": 3,
+   "kept_new": 4,
+   "kept_of_others": [],
+   "saved": true,
+   "load": true,
+   "alive_after": 12,
+   "risen": [],
+   "missing": [],
+   "chest_after": {
+    "looted": true,
+    "open": 1.0
+   },
+   "feet": [
+    [
+     "SolarPanels",
+     0,
+     -10,
+     0
+    ],
+    [
+     "HandPump",
+     0,
+     -12,
+     0
+    ],
+    [
+     "ScrapStall",
+     0,
+     -12,
+     0
+    ],
+    [
+     "RadioMast",
+     48,
+     -22,
+     17
+    ],
+    [
+     "House_Container",
+     1,
+     -69,
+     0
+    ],
+    [
+     "House_Cars",
+     1,
+     -69,
+     0
+    ],
+    [
+     "House_Ruin",
+     1,
+     -69,
+     0
+    ],
+    [
+     "House_Bus",
+     1,
+     -69,
+     0
+    ],
+    [
+     "House_Container",
+     1,
+     -69,
+     0
+    ],
+    [
+     "House_Cars",
+     1,
+     -69,
+     0
+    ],
+    [
+     "House_Ruin",
+     1,
+     -69,
+     0
+    ],
+    [
+     "House_Bus",
+     1,
+     -69,
+     0
+    ],
+    [
+     "House_Container",
+     1,
+     -69,
+     0
+    ],
+    [
+     "House_Cars",
+     1,
+     -69,
+     0
+    ],
+    [
+     "House_Ruin",
+     1,
+     -69,
+     0
+    ],
+    [
+     "House_Bus",
+     1,
+     -69,
+     0
+    ],
+    [
+     "House_Container",
+     1,
+     -69,
+     0
+    ],
+    [
+     "WaterTower",
+     0,
+     -70,
+     0
+    ],
+    [
+     "House_Plane",
+     1,
+     -82,
+     0
+    ]
+   ],
+   "village": "Thornby",
+   "failed": []
+  }
+ ],
+ "windows_hidden": "claude_ue5 - Unreal Editor, Message Log",
+ "square_dyn_res_found": 1,
+ "error": null,
+ "saves_put_back": 1,
+ "windows_shown_again": 2
+}

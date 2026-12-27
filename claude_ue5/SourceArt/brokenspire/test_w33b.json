@@ -1,0 +1,126 @@
+{
+ "tag": "w33b",
+ "plan": [
+  "windows33"
+ ],
+ "level": "brokenspire",
+ "steps": [
+  {
+   "step": "windows33",
+   "ok": true,
+   "failed": [],
+   "pieces": 2486,
+   "buildings": 95,
+   "not_dressed": 0,
+   "two_numbers": 0,
+   "next_door_least": 0.382,
+   "pictured": [
+    2,
+    5,
+    8,
+    10,
+    11,
+    12,
+    13
+   ],
+   "alike": {
+    "own": [
+     -0.089,
+     0.11,
+     0.126,
+     0.19,
+     -0.056,
+     0.03,
+     -0.315,
+     -0.17,
+     0.066,
+     -0.165,
+     -0.019,
+     -0.207,
+     -0.13,
+     -0.257,
+     0.296,
+     0.322,
+     -0.045,
+     -0.009,
+     -0.003,
+     -0.043,
+     -0.132
+    ],
+    "own_most": 0.322,
+    "old_least": 0.999,
+    "same_window_again": 0.836
+   },
+   "colour": {
+    "own": [
+     [
+      137,
+      76,
+      24
+     ],
+     [
+      91,
+      40,
+      14
+     ],
+     [
+      117,
+      63,
+      19
+     ],
+     [
+      175,
+      106,
+      39
+     ],
+     [
+      153,
+      80,
+      23
+     ],
+     [
+      157,
+      92,
+      33
+     ],
+     [
+      185,
+      103,
+      33
+     ]
+    ],
+    "own_mean": [
+     145,
+     80,
+     27
+    ],
+    "old_mean": [
+     155,
+     95,
+     29
+    ],
+    "ratio": 0.89
+   },
+   "street": "bs_w33b_windows33_street.png"
+  }
+ ],
+ "windows_hidden": "claude_ue5 - Unreal Editor, Message Log",
+ "square_dyn_res_found": 1,
+ "shots": [
+  "bs_w33b_windows33_2.png",
+  "bs_w33b_windows33_2_again.png",
+  "bs_w33b_windows33_5.png",
+  "bs_w33b_windows33_8.png",
+  "bs_w33b_windows33_10.png",
+  "bs_w33b_windows33_11.png",
+  "bs_w33b_windows33_12.png",
+  "bs_w33b_windows33_13.png",
+  "bs_w33b_windows33_2_old.png",
+  "bs_w33b_windows33_5_old.png",
+  "bs_w33b_windows33_8_old.png",
+  "bs_w33b_windows33_street.png"
+ ],
+ "error": null,
+ "saves_put_back": 1,
+ "windows_shown_again": 2
+}
