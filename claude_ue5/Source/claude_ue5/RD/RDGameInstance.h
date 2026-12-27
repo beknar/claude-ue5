@@ -162,6 +162,9 @@ public:
 	static constexpr int32 PerfSeed16 = 16016;
 	/** the list of 2026-11-22 (RDList16b.cpp): the engine's loading screen while a map loads (a packaged game's: the movie player) */
 	virtual void Init() override;
+	/** the list of 2026-12-26 (RDList33c.cpp): the recorder, which goes on over a level's change; its file closed as the game ends */
+	virtual void Shutdown() override;
+	void BeginRecorder33();
 	void BeginLoadingScreen16(const FString& Map);
 
 	/** a new game for this hero: nothing carried, an empty purse and storage, no quests, a new town */

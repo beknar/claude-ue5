@@ -1424,7 +1424,7 @@ def step_heromenu20():
           and abs(res["volume"]["before"] - res["volume"]["after"] - 0.1) < 0.011 and res["controls"]["after"] != res["controls"]["before"]
           and res["structures"]["after"] != res["structures"]["before"]
           and res["esc_page"]["open"] and res["esc_page"]["page"] == 0 and not res["esc_page"]["armed"]
-          and [l.split("|")[0] for l in res["gameplay"]["lines"]] == ["slider", "note", "choice", "choice", "button"] and res["gameplay"]["difficulty"][0] != res["gameplay"]["difficulty"][1]
+          and [l.split("|")[0] for l in res["gameplay"]["lines"]] == ["slider", "note", "choice", "choice", "choice", "choice", "button"] and res["gameplay"]["difficulty"][0] != res["gameplay"]["difficulty"][1]
           and ld.get("page") == 2 and (ld.get("n", 0) <= 1 or str(ld.get("action", "")) not in ("", "load"))          # (PR #168's review: opening the page says "load")
           and not res["esc_closed"]["open"] and not res["esc_closed"]["armed"] and res["esc_closed"]["quits"] == 0 and res["esc_after"]["armed"]
           and res["m_opens"] and res["m_closed"])
@@ -14214,7 +14214,7 @@ def step_menu33():
         g.set_difficulty(diff0); g.set_crowd_setting24(crowd0, True); g.set_keep_items_on_death(keep0); g.set_menu_open(False); quiet(False)
     w = res.get("words", {}); hp = res.get("hp", {})
     conds = {"pages": res.get("options_page") == 1 and res.get("gameplay_page") == 5, "only_back_shared": res.get("shared") == ["button|Back"],
-             "gameplay_lines": [l.split("|")[0] for l in res.get("gameplay", [])] == ["slider", "note", "choice", "choice", "button"],
+             "gameplay_lines": [l.split("|")[0] for l in res.get("gameplay", [])] == ["slider", "note", "choice", "choice", "choice", "choice", "button"],
              "keys": res.get("keys") == {"up": [2, 3, 3], "down": [2, 1, 0, 0]}, "words": len(set(w.values())) == 4, "enter_round": res.get("enter_round") == [1, 2, 3, 0],
              "clicks": res.get("clicks") == [3, 0, 2, 1], "drag": res.get("drag") == [0, 1, 2, 3], "crowd": len(set(res.get("crowd", []))) == 3,
              "kept": any(l.split("=")[-1].strip() == "3" for l in res.get("ini", [])), "closed": bool(res.get("closed")),
@@ -14281,6 +14281,72 @@ def step_tierbar33():
     step_result("tierbar33", not res["failed"], **res)
 
 STEPS.update({"menu33": step_menu33, "tierbar33": step_tierbar33})
+
+
+def step_record33():
+    """the list of 2026-12-26, PR 4 (RD/RDList33c.cpp): the game records itself. F9 as the keyboard sends it starts and stops it; the plate on the screen shows before, not while it records, and again after;
+    rd.RecordButton 0 takes it away and F9 still records; the Gameplay page's two lines say so. In the file (read with ffmpeg): H.264 of the viewport's shape and AAC at 48 kHz stereo, as long
+    as the time between the keys (within 0.4 s; the words stand 1.2 s first), the sound as long as the picture (0.15 s), frames left out under a tenth, not silent; a white flash and a sound made in the same
+    tick lie within 150 ms of each other; the picture is not black, and a frame of it is kept to look at. The frame's cost with and without it. rd.Record start / stop do the same"""
+    import subprocess, re
+    yield from restart("Warrior"); g = G["gen"]; res = {}; quiet(True); KEYS = ("state", "file", "frames", "dropped", "s", "sound_s", "silence_s", "w", "h", "hw", "peak", "error", "button", "x0", "y0", "x1", "y1")
+    lms = unreal.find_object(None, "/Script/UnrealEd.Default__LevelEditorMiscSettings"); bg0 = lms.get_editor_property("bAllowBackgroundAudio"); lms.set_editor_property("bAllowBackgroundAudio", True); unreal.RDDungeonGenerator.set_unfocused_volume(1.0)
+    out = os.path.join(SHOTS, "rec33").replace("\\", "/"); os.makedirs(out, exist_ok=True); pc = G["pc"]
+    def st(): d = dict(zip(KEYS, str(g.get_recorder33()).split("|"))); return {k: (v if k in ("state", "file", "error") else float(v)) for k, v in d.items()}
+    def until(s, sec):
+        t = time.time()
+        while time.time() - t < sec and st()["state"] != s: yield
+        return st()["state"] == s
+    def fps(sec):
+        t = time.time(); n = 0
+        while time.time() - t < sec: n += 1; yield
+        return round(n / (time.time() - t), 1)
+    PY = r"C:\Users\kestanol\Documents\code\amv-maker\venv\Scripts\python.exe"; hide = dict(capture_output=True, creationflags=0x08000000)
+    ff = subprocess.run([PY, "-c", "import imageio_ffmpeg as f; print(f.get_ffmpeg_exe())"], text=True, **hide).stdout.strip()
+    def look(f):
+        """the file's streams, and where its luma and its sound jump"""
+        i = subprocess.run([ff, "-hide_banner", "-i", f, "-map", "0:v", "-f", "null", "-"], text=True, errors="replace", **hide).stderr; e = {"bytes": os.path.getsize(f), "streams": [l.strip()[:150] for l in i.splitlines() if "Stream #0" in l and ("h264" in l or "aac" in l)][:2]}
+        m = re.search(r"Duration: (\d+):(\d+):([\d.]+)", i); e["duration"] = int(m[1]) * 3600 + int(m[2]) * 60 + float(m[3]) if m else 0.0
+        y = subprocess.run([ff, "-v", "error", "-i", f, "-map", "0:v", "-vf", "scale=32:18,format=gray,showinfo", "-f", "rawvideo", "-fps_mode", "passthrough", "-"], **hide); b = y.stdout; n = len(b) // 576
+        t2 = subprocess.run([ff, "-hide_banner", "-i", f, "-map", "0:v", "-vf", "showinfo", "-fps_mode", "passthrough", "-f", "null", "-"], text=True, errors="replace", **hide).stderr; ts = [float(x) for x in re.findall(r"pts_time:([\d.]+)", t2)]
+        lu = [sum(b[k * 576:k * 576 + 576]) / 576.0 for k in range(n)]; e.update(frames=n, luma=[round(min(lu)), round(sum(lu) / n), round(max(lu))] if n else None)
+        gap = [b_ - a_ for a_, b_ in zip(ts, ts[1:])]; e["longest_gap_s"] = round(max(gap), 3) if gap else None; e["backwards"] = sum(1 for q in gap if q <= 0)
+        a = subprocess.run([ff, "-v", "error", "-i", f, "-map", "0:a", "-ac", "1", "-ar", "8000", "-f", "s16le", "-"], **hide).stdout; import array; S = array.array("h"); S.frombytes(a[:len(a) // 2 * 2]); e["sound_s"] = round(len(S) / 8000.0, 2); rms = [math.sqrt(sum(v * v for v in S[k:k + 80]) / 80.0) for k in range(0, len(S) - 80, 80)]; e["rms"] = [round(sum(rms) / max(len(rms), 1)), round(max(rms or [0]))]
+        return e, list(zip(ts, lu)), rms
+    try:
+        g.set_record_folder33(out); g.show_record_button33(True); yield from rwait(0.6); s0 = st(); res["before"] = s0; before_ = set(os.listdir(SHOTS)); unreal.SystemLibrary.execute_console_command(G["w"], "shot showui"); yield from rwait(2.5); res["plate_picture"] = sorted(f for f in os.listdir(SHOTS) if f.lower().endswith(".png") and f not in before_)[-1:];  g.set_menu_open(False); vw = unreal.WidgetLayoutLibrary.get_viewport_size(G["w"]); res["viewport"] = [vw.x, vw.y]; res["fps_off"] = yield from fps(4.0)
+        # ---- F9 as the keyboard sends it
+        res["key"] = yield from slate_hold("F9", 0.08); res["starts"] = yield from until("recording", 6.0); t0 = time.time(); yield from rwait(0.5); res["plate_while"] = st()["x1"]; res["fps_on"] = yield from fps(4.0)
+        # ---- the flash and the sound in one tick
+        snd = unreal.load_asset("/Engine/EditorSounds/Notifications/CompileFailed_Cue") or unreal.load_asset("/Engine/EngineSounds/WhiteNoise"); res["sound"] = snd.get_name() if snd else None; yield from rwait(1.0)
+        cm = pc.player_camera_manager; vol0 = [g.get_user_volume(k) for k in range(4)]; g.set_user_volume(0, 0.0); yield from rwait(1.2); cm.set_manual_camera_fade(0.96, unreal.LinearColor(1, 1, 1, 1), False); unreal.GameplayStatics.play_sound2d(G["w"], snd, 1.0); yield from rwait(0.5); cm.stop_camera_fade(); yield from rwait(0.7); g.set_user_volume(0, vol0[0]); yield from rwait(0.5)
+        yield from slate_hold("F9", 0.08); t1 = time.time(); res["stops"] = yield from until("off", 20.0); s1 = st(); res["after"] = s1; res["between_keys_s"] = round(t1 - t0, 2); yield from rwait(0.5); res["said"] = [st()["x1"] > 0]
+        e, V_, A_ = look(s1["file"]); res["file"] = e
+        # (the flash: the first frame far over the ones before it; the sound: the first 10 ms far over the ones before, looked for round the flash)
+        hi = [i for i in range(5, len(V_)) if V_[i][1] > sum(x[1] for x in V_[i - 5:i]) / 5.0 + 40]; tv = V_[hi[0]][0] if hi else None; res["flash_at"] = tv
+        if tv is not None:
+            k0, k1 = int((tv - 0.6) * 100), int((tv + 0.6) * 100); base = sorted(A_[max(k0 - 60, 0):k0])[-1] if k0 > 60 else 0; at = next((k for k in range(max(k0, 0), min(k1, len(A_))) if A_[k] > max(2.5 * base, 300)), None); res["sound_at"] = at / 100.0 if at is not None else None; res["apart_ms"] = round((at / 100.0 - tv) * 1000) if at is not None else None
+        subprocess.run([ff, "-v", "error", "-y", "-ss", "2.0", "-i", s1["file"], "-frames:v", "1", os.path.join(SHOTS, f"mw_{TAG}_record33_frame.png")], **hide)
+        # ---- the button hidden: F9 all the same; the page's lines; the console's
+        cvar24("rd.RecordButton", 0); yield from rwait(1.0); t = time.time()
+        while time.time() - t < 8.0 and st()["x1"] > 0: yield
+        res["hidden"] = [st()["button"], st()["x1"]]; cvar24("rd.Record", "start"); ok1 = yield from until("recording", 6.0); yield from rwait(1.0); yield from slate_hold("Escape", 0.08); yield from rwait(0.3); g.activate_menu_line([str(l) for l in g.get_menu_lines()].index("button|Gameplay")); yield from rwait(0.3); res["lines"] = [str(l) for l in g.get_menu_lines()]; g.set_menu_open(False)
+        yield from rwait(0.8); cvar24("rd.Record", "stop"); ok2 = yield from until("off", 20.0); res["console"] = [ok1, ok2, st()["file"] != s1["file"], st()["s"], st()["error"]]
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-1200:]
+    finally:
+        for f_ in (lambda: cvar24("rd.Record", "stop"), lambda: cvar24("rd.RecordButton", 1), lambda: g.set_user_volume(0, vol0[0]), lambda: g.set_record_folder33(""), lambda: pc.player_camera_manager.stop_camera_fade(), lambda: g.set_menu_open(False), lambda: lms.set_editor_property("bAllowBackgroundAudio", bg0), lambda: quiet(False)):
+            try: f_()
+            except Exception: pass
+    a, f = res.get("after", {}), res.get("file", {}); vw = res.get("viewport", [1, 1])
+    conds = {"no_error": "error" not in res, "plate_before": res.get("before", {}).get("x1", 0) > 0, "starts": res.get("starts") is True, "no_plate_while": res.get("plate_while") == 0, "stops": res.get("stops") is True and a.get("error") == "", "h264_aac": len(f.get("streams", [])) == 2 and "48000" in f["streams"][1] and "stereo" in f["streams"][1],
+             "shape": a.get("h", 0) > 0 and abs(a["w"] / a["h"] - vw[0] / vw[1]) < 0.01, "length": abs(a.get("s", 0) - res.get("between_keys_s", 99)) < 0.4 and abs(f.get("duration", 0) - a.get("s", 0)) < 0.3, "sound_as_long": abs(a.get("s", 9) - a.get("sound_s", 0)) < 0.15, "every_frame": f.get("frames") == a.get("frames") and a.get("dropped", 99) <= 0.1 * a.get("frames", 0) and f.get("backwards") == 0,
+             "not_silent": a.get("peak", 0) > 0.01 and f.get("rms", [0, 0])[1] > 100, "not_black": bool(f.get("luma")) and f["luma"][1] > 8, "in_step": res.get("apart_ms") is not None and abs(res["apart_ms"]) <= 150, "hidden": res.get("hidden") == [0.0, 0.0], "page": any(l.startswith("choice|Record the game|On") for l in res.get("lines", [])) and "choice|Record button|hidden" in res.get("lines", []), "console": res.get("console", [0])[:3] == [True, True, True]}
+    res["conds"] = conds; res["failed"] = [k for k, v in conds.items() if v is not True]; step_result("record33", not res["failed"], **res)
+
+
+STEPS["record33"] = step_record33
 
 
 def run():

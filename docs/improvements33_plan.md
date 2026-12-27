@@ -64,14 +64,14 @@ raiders' forts and scavengers' camps, wasteland villages, the package. This file
 ## PR 4: the recorder (C++ `RDList33c.cpp`; no stage)
 
 - **Whose:** the game instance's, not a level's generator's, which goes with its level.
-- **Start and stop:** F9 (the engine's own F9 screenshot binding taken off it), a click on the button while the pointer shows, "Record" in the Escape menu's Options, or `rd.Record [start|stop]`.
-- **The button:** a small plate at the screen's top right corner clear of the minimap: a red dot, "F9". Shown or hidden by "Record button" on the Options page and
+- **Start and stop:** F9 (the engine's own F9 screenshot binding taken off it), a click on the button while the pointer shows, "Record" on the Escape menu's Gameplay page (Options is full), or `rd.Record [start|stop]`.
+- **The button:** a small plate at the screen's top right corner clear of the minimap: a red dot, "F9". Shown or hidden by "Record button" on the Gameplay page and
   `rd.RecordButton 0|1`, kept in `GameUserSettings.ini`. While it records the plate is not drawn, so it is not in the video; the message "Recording. F9 stops" is
   shown for 2 s before the first frame is taken, and the file's name once it stops.
 - **Picture:** the finished frame with the HUD (Slate's `OnBackBufferReadyToPresent`), drawn to an 8-bit target of our own (the screen's own format may be 10-bit) at at most 1440 lines (`rd.RecordLines33`), read back over three
   buffers without waiting, at most 60 a second, each with its own time; encoded on a worker thread (H.264, 24 Mbit/s at 1440 lines). A frame the encoder has no room for is dropped and counted.
 - **Sound:** the main submix's own buffers (an `ISubmixBufferListener`), as AAC, timed by their samples against the same clock.
-- **File:** `<Videos>\claude_ue5\<date>_<time>.mp4`. It is closed properly on stop, on a level change's return to the menu, and on quitting; a level's change keeps recording.
+- **File:** `<Videos>\claude_ue5\<date>_<time>.mp4`. It is closed properly on stop and on quitting; a level's change, the return to the menu among them, keeps recording.
   Under 2 GB of free disk it stops and says so. A machine without the encoder gets a message, not a crash.
 - **Tests:** `868 record33`: 10 s recorded, the file read back with ffprobe / imageio (length within 0.3 s, frames against the count written, picture not black and alike to the game's own
   screenshot, sound not silent, sound and picture ends within 0.1 s); the button's pixels with the setting on and off; stopped by the menu; a second one straight after. In the package:
