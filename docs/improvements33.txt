@@ -1,0 +1,18 @@
+
+Every forge city, including ashenreach have windows that have the exact same lighting and smoke pattern.  vary this pattern for every building, but they should still have the same kind of aesthetic.
+
+add a wasteland village type that should be marked on the map and a way to teleport to them via the console.
+
+the raiders fort and the scavengers camp need a way to teleport to them on the console.  they also need to be marked on the map and rd.GoToPoi should be able to go to them.  add the same for the petrol stations, dinosaur nests and other places in the two new biomes.
+
+both raiders forts and scavengers camps need to be 5x as large with accompanying buildings and inhabitants.
+
+put a bar that shows how close you are to opening the next section of the dungeon under the Tier indicator on the HUD
+
+the options and gameplay menus appear to be exactly the same.  look up what's supposed to be on the gameplay menu, which includes a difficulty slider.
+
+there should be a way to start recording a game session, and a configuration to make it disappear or re-appear on the screen.
+
+break up these changes into appropriate pieces, formulate a plan to implement it, write that plan to an MD file in the docs directory, review the plan, then create a PR for reasonably sized portions of the plan and execute each PR in an order that would be most efficient and makes sense.  If there are opportunities to do parallel actions.  once the PR is merged, build the shipping binary.  do not stop until the last PR is finished in the plan MD file.
+
+
