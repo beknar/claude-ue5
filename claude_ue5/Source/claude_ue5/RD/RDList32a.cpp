@@ -31,13 +31,13 @@ namespace
 	constexpr float RDL32StyleChance = 0.12f;      // (of a village, for each kind)
 	constexpr float RDL32NearChance = 0.35f;       // (for the kind of a city within RDL32NearM)
 	constexpr double RDL32NearM = 25000.0;
-	const TCHAR* RDL32StyleNames[4] = { TEXT("plain"), TEXT("forge"), TEXT("holy"), TEXT("arcane") };
+	const TCHAR* RDL32StyleNames[5] = { TEXT("plain"), TEXT("forge"), TEXT("holy"), TEXT("arcane"), TEXT("wasteland") };          // (the last by its land alone: the list of 2026-12-26)
 	constexpr int32 RDL32StylePlan[4] = { -1, 2, 1, 4 };          // (the city's plan each takes after: Ashenreach, Vel Morrath, Kethrys Spire)
 	int32 RDL32StyleOf(const FString& S)
 	{
 		const FString K = S.TrimStartAndEnd().ToLower();
-		for (int32 I = 1; I < 4; ++I) if (!K.IsEmpty() && (FString(RDL32StyleNames[I]).StartsWith(K) || K.StartsWith(RDL32StyleNames[I]))) return I;
-		return K.StartsWith(TEXT("steam")) ? 1 : K.StartsWith(TEXT("rel")) || K.StartsWith(TEXT("temple")) ? 2 : K.StartsWith(TEXT("mag")) ? 3 : 0;
+		for (int32 I = 1; I < 5; ++I) if (!K.IsEmpty() && (FString(RDL32StyleNames[I]).StartsWith(K) || K.StartsWith(RDL32StyleNames[I]))) return I;
+		return K.StartsWith(TEXT("steam")) ? 1 : K.StartsWith(TEXT("rel")) || K.StartsWith(TEXT("temple")) ? 2 : K.StartsWith(TEXT("mag")) ? 3 : K.StartsWith(TEXT("scrap")) || K.StartsWith(TEXT("scav")) ? 4 : 0;
 	}
 }
 
@@ -174,7 +174,7 @@ FString ARDDungeonGenerator::ConsoleGoToVillage32(const FString& Kind)
 {
 	if (!bWild || !Wild || !IsWildReady()) return TEXT("no|rd.GoToVillage: the villages are the wilds' (rd.GoTo brokenspire first)");
 	const int32 St = RDL32StyleOf(Kind);
-	if (St == 0 && !Kind.TrimStartAndEnd().IsEmpty()) return TEXT("no|rd.GoToVillage [forge|holy|arcane]");
+	if (St == 0 && !Kind.TrimStartAndEnd().IsEmpty()) return TEXT("no|rd.GoToVillage [forge|holy|arcane|wasteland]");
 	APawn* Her = UGameplayStatics::GetPlayerPawn(this, 0);
 	if (!Her) return TEXT("no|rd.GoToVillage: no hero to move");
 	const FVector2D From(Her->GetActorLocation().X / 100.0, Her->GetActorLocation().Y / 100.0);
@@ -201,7 +201,7 @@ FString ARDDungeonGenerator::ConsoleGoToVillage32(const FString& Kind)
 		FVector2D At = P.At + FVector2D(FMath::Cos(A), FMath::Sin(A)) * 10.0;
 		if (!WildPutDownNear(At)) continue;
 		ShowCover16(TEXT("teleport"));
-		return FString::Printf(TEXT("ok|%s|%s|%.0f|%.0f|%.2f|%d"), RDL32StyleNames[FMath::Clamp(P.Style32, 0, 3)], *P.Name, P.At.X, P.At.Y, Vs[Q].Key / 1000.0, P.Id);
+		return FString::Printf(TEXT("ok|%s|%s|%.0f|%.0f|%.2f|%d"), RDL32StyleNames[FMath::Clamp(P.Style32, 0, 4)], *P.Name, P.At.X, P.At.Y, Vs[Q].Key / 1000.0, P.Id);
 	}
 	return TEXT("no|rd.GoToVillage: none of that kind to stand in found");
 }
@@ -236,7 +236,7 @@ TArray<FString> ARDDungeonGenerator::GetVillages32(double Xm, double Ym, double 
 				if (P.Kind != TEXT("village") || FVector2D::Distance(P.At, FVector2D(Xm, Ym)) > Rm) continue;
 				int32 Nh = 0, Nl = 0;
 				if (const TSharedPtr<const FRDWTerraces> T = Wild->TerracesAt(P.At.X, P.At.Y)) for (const FRDWPad& Pd : T->Pads) { Nh += Pd.Kind == 1; Nl += Pd.Kind == 2; }
-				Out.Add(FString::Printf(TEXT("village|%d|%s|%s|%.0f|%.0f|%d|%d|%d|%s"), P.Id, RDL32StyleNames[FMath::Clamp(P.Style32, 0, 3)], *P.Name, P.At.X, P.At.Y, Nh, Nl, P.Tier, *Wild->BiomeName(P.Biome)));
+				Out.Add(FString::Printf(TEXT("village|%d|%s|%s|%.0f|%.0f|%d|%d|%d|%s"), P.Id, RDL32StyleNames[FMath::Clamp(P.Style32, 0, 4)], *P.Name, P.At.X, P.At.Y, Nh, Nl, P.Tier, *Wild->BiomeName(P.Biome)));
 			}
 		}
 	return Out;
@@ -245,7 +245,7 @@ TArray<FString> ARDDungeonGenerator::GetVillages32(double Xm, double Ym, double 
 namespace
 {
 	FAutoConsoleCommandWithWorldArgsAndOutputDevice GRDGoToVillage32Cmd(TEXT("rd.GoToVillage"),
-		TEXT("For testing: to the nearest village of the wilds: rd.GoToVillage [forge|holy|arcane] (steampunk after Ashenreach, holy after Vel Morrath, arcane after Kethrys Spire; none: any)"),
+		TEXT("For testing: to the nearest village of the wilds: rd.GoToVillage [forge|holy|arcane|wasteland] (steampunk after Ashenreach, holy after Vel Morrath, arcane after Kethrys Spire, the wasteland's built of scrap; none: any)"),
 		FConsoleCommandWithWorldArgsAndOutputDeviceDelegate::CreateLambda([](const TArray<FString>& Args, UWorld* World, FOutputDevice& Ar)
 		{
 			ARDDungeonGenerator* G = nullptr;

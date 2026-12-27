@@ -17,7 +17,7 @@
 namespace
 {
 	// (the list of 2026-12-25: a forge, holy or arcane village's own symbol; the plain village's where it is not on the generator)
-	FName RDWVillageSymbol32(int32 Style) { return Style == 1 ? FName(TEXT("wmap_villageforge")) : Style == 2 ? FName(TEXT("wmap_villageholy")) : FName(TEXT("wmap_villagearcane")); }
+	FName RDWVillageSymbol32(int32 Style) { return Style == 1 ? FName(TEXT("wmap_villageforge")) : Style == 2 ? FName(TEXT("wmap_villageholy")) : Style == 4 ? FName(TEXT("wmap_villagewaste")) : FName(TEXT("wmap_villagearcane")); }
 }
 
 void ARDHUD::DrawWildMap(float Sc, const FVector& L, float Yaw)

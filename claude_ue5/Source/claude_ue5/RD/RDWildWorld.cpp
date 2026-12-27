@@ -1921,6 +1921,8 @@ void FRDWildWorld::PlacesInCell(FIntPoint Cell, TArray<FRDWildPlace>& Out) const
 					FRDWildPlace Vs = V; Vs.Style32 = St; TArray<FRDWPad> Ps;
 					if (VillageSlots(Vs, &Ps) >= VillageHousesMin && Ps.ContainsByPredicate([](const FRDWPad& Pd) { return Pd.Kind == 2; })) { V.Style32 = St; Pads = MoveTemp(Ps); }
 				}
+			// (the list of 2026-12-26, PR 7: a plain village on the wasteland is of that land's kind, on the pads it has: RDList33f.cpp)
+			if (bVillages33 && bTerraces15 && V.Style32 == 0 && BiomeName(V.Biome) == TEXT("wasteland")) V.Style32 = 4;
 			Out.Add(V); Village = Va;
 			if (bTerraces15) StoreTerraces(Cell, &V, &Pads);          // (the list of 2026-11-20: its pads as placed, in the same pass)
 		}

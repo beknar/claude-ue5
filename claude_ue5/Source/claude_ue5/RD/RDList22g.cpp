@@ -639,7 +639,7 @@ void ARDDungeonGenerator::LayVillageWork22(ARDWildChunk* C, const FRDWildPlace& 
 	// ---- the well (the square's, at its middle): four places at it, round it, facing it (two held every grown-up's turn at the well: in
 	// the first run 15 of 31 never reached a kind of their round, the well, the oven and the pen each two places or fewer)
 	float WellR = 150.f;
-	if (const UStaticMeshComponent* Wl = RDL22gFindPiece(C, Mc, TEXT("Well"), VillageOn32(P.Style32) ? 1200.f : 400.f))
+	if (const UStaticMeshComponent* Wl = RDL22gFindPiece(C, Mc, P.Style32 == 4 && VillageOn32(4) ? TEXT("HandPump") : TEXT("Well"), VillageOn32(P.Style32) ? 1200.f : 400.f))
 	{
 		WellR = FMath::Max(Wl->Bounds.BoxExtent.X, Wl->Bounds.BoxExtent.Y);
 		const FVector2D Wc = FVector2D(Wl->Bounds.Origin) / 100.f;
@@ -649,7 +649,7 @@ void ARDDungeonGenerator::LayVillageWork22(ARDWildChunk* C, const FRDWildPlace& 
 			if (Got < 4 && AddSpot(RDL22gWell, Wc + Dir(A0 + Da) * ((WellR + 45.f) / 100.f), A0 + Da + 180.f)) ++Got;
 	}
 	// ---- the square's cart: a place at its side toward the middle, up to three more round it
-	if (const UStaticMeshComponent* Ct = RDL22gFindPiece(C, Mc + FVector2D(6.f, -5.f), TEXT("Wagon"), 400.f))
+	if (const UStaticMeshComponent* Ct = RDL22gFindPiece(C, Mc + FVector2D(6.f, -5.f), P.Style32 == 4 && VillageOn32(4) ? TEXT("ScrapStall") : TEXT("Wagon"), 400.f))
 	{
 		const FVector2D Cc = FVector2D(Ct->Bounds.Origin) / 100.f;
 		const FVector E = Ct->Bounds.BoxExtent;
