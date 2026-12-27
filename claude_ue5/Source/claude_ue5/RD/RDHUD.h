@@ -114,6 +114,8 @@ public:
 	/** the list of 2026-12-09, PR 2 (RDList26b.cpp): the tier panel's rows as drawn last frame (empty: not drawn) */
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List26") TArray<FString> GetTierRows26() const { return TierRows26; }
 	TArray<FString> TierRows26;
+	/** (list 33) the tier bar as last drawn: "share|x0|y0|x1|y1|fill's x|heading|to go", empty when there is none */
+	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List33") FString TierBar33;
 	/** the sets outlined on the maps last frame, one line a set: "<mini|painted|tactical>|<sx>|<sy>|<tier>|<number>|<hers 0/1>|<pieces of its
 	 *  outline drawn>|<label drawn 0/1>|<r>|<g>|<b>|<a>" (the colour its own edges were drawn in), and "<map>|fill|<her set's fill pieces drawn>" */
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List26") TArray<FString> GetSetBorders26() const { return SetBorders26; }
@@ -224,6 +226,10 @@ private:
 	void SealMark(const FVector2D& P, float R);
 	/** level 5: the tier she is in, its sets cleared, what is left to do in this set (under the minimap) */
 	void DrawTiers(float Sc, const FVector2D& At);
+	/** (the list of 2026-12-26, PR 2: RDList33a.cpp) the next tier's bar under the tier panel; where it ends, down the screen */
+	float DrawTierBar33(float Sc, float Cx, float Y, float Wmin);
+	/** where the tier panel and its bar end (px, as last drawn): her purse and quests stand under it (RDTownHUD.cpp) */
+	float TierPanelY33 = 0.f;
 	/** the list of 2026-12-09, PR 2 (RDList26b.cpp): the tier panel's rows (the old rows with rd.SetRows26 0) */
 	void TierRows26Build(TArray<TPair<FString, FLinearColor>>& Ls, const FIntPoint& S);
 	/** every set with a room she has found outlined (her tier's sets in a faint white, another tier's in its ink, hers brighter on a faint fill),

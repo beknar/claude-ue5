@@ -743,7 +743,7 @@ void ARDHUD::DrawHUD()
 	if (!Gen) return;
 	// (play began without a hero: the menu is being opened, the dungeon is not shown)
 	if (Gen->bOpeningMenu) { Box(FVector2D(0, 0), FVector2D(Canvas->ClipX, Canvas->ClipY), FLinearColor::Black); return; }
-	ArtDrawn.Reset(); StarsDrawn.Reset(); AnvilsDrawn.Reset(); MiniTierLabels.Reset(); MarksDrawn.Reset(); MapMarks23.Reset(); TierRows26.Reset(); SetBorders26.Reset(); FpsBox = FBox2D(FVector2D::ZeroVector, FVector2D::ZeroVector);
+	ArtDrawn.Reset(); StarsDrawn.Reset(); AnvilsDrawn.Reset(); MiniTierLabels.Reset(); MarksDrawn.Reset(); MapMarks23.Reset(); TierRows26.Reset(); TierBar33.Reset(); SetBorders26.Reset(); FpsBox = FBox2D(FVector2D::ZeroVector, FVector2D::ZeroVector);
 	UI.Hud = this; UI.Art = &Gen->UIArt; UI.Drawn = &ArtDrawn; UI.Fonts = &Gen->UIFonts; UI.FontCache = &FontCache;
 	APawn* P = GetOwningPawn();
 	if (!P) return;
@@ -1485,6 +1485,7 @@ void ARDHUD::DrawTiers(float Sc, const FVector2D& At)
 		Y += Th + 4.f * Sc;
 		TierRows26.Add(Lp.Key);
 	}
+	TierPanelY33 = DrawTierBar33(Sc, Cx, Y + 4.f * Sc, Wmax);          // (the list of 2026-12-26: RDList33a.cpp)
 }
 
 void ARDHUD::DrawPaintedMap(float Sc, const FVector& L, float Yaw)

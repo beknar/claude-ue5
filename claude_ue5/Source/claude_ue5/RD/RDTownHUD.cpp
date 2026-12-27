@@ -974,7 +974,7 @@ void ARDHUD::DrawTownTracker(float Sc)
 	float Wmax = 0.f, Tw, Th = 0.f;
 	for (const auto& Lp : Ls) { UI.TextSize(Lp.Key, Tw, Th, Small, Sc, TypeOf(Lp.Key)); Wmax = FMath::Max(Wmax, Tw); }
 	// (in a dungeon the minimap's tier lines stand under it: the window below them; never down into the status panel)
-	const float X1 = Canvas->ClipX - 24.f * Sc, Y0 = Canvas->ClipY * (Gen->bTown ? 0.47f : 0.56f);
+	const float X1 = Canvas->ClipX - 24.f * Sc, Y0 = FMath::Max(Canvas->ClipY * (Gen->bTown ? 0.47f : 0.56f), !Gen->bTown && Gen->MaxTier > 0 ? TierPanelY33 + 14.f * Sc : 0.f);          // (the list of 2026-12-26: and under the tier's bar)
 	const int32 Room = FMath::Max(2, FMath::FloorToInt32((Canvas->ClipY * 0.74f - Y0) / FMath::Max(Th + 4.f * Sc, 1.f)));
 	if (Ls.Num() > Room) Ls.SetNum(Room);
 	Box(FVector2D(X1 - Wmax - 20.f * Sc, Y0 - 6.f * Sc), FVector2D(X1 + 6.f * Sc, Y0 + (Th + 4.f * Sc) * Ls.Num() + 6.f * Sc), FLinearColor(0.02f, 0.02f, 0.03f, Gen->IsQuestWindowShown() ? 0.62f : 0.5f));

@@ -1394,7 +1394,7 @@ def step_heromenu20():
         h.activate_menu_line(lines().index("button|Gameplay")); yield from rwait(0.3)
         res["gameplay"] = {"lines": lines()}
         shot("heromenu20_gameplay", "1920x1080"); yield from rwait(1.0)
-        to("choice|Difficulty"); h.step_menu_value(1); res["gameplay"]["difficulty"] = [kept["difficulty"], h.difficulty]
+        to("slider|Difficulty"); h.step_menu_value(1 if kept["difficulty"] < 3 else -1); res["gameplay"]["difficulty"] = [kept["difficulty"], h.difficulty]          # (a slider since the list of 2026-12-26)
         yield from esc()
         # ---- Load a game: the cards, one chosen in a dry run
         h.activate_menu_line(lines().index("button|Load a game")); yield from rwait(0.5)
@@ -1424,7 +1424,7 @@ def step_heromenu20():
           and abs(res["volume"]["before"] - res["volume"]["after"] - 0.1) < 0.011 and res["controls"]["after"] != res["controls"]["before"]
           and res["structures"]["after"] != res["structures"]["before"]
           and res["esc_page"]["open"] and res["esc_page"]["page"] == 0 and not res["esc_page"]["armed"]
-          and [l.split("|")[1] for l in res["gameplay"]["lines"]][:2] == ["When you die", "Difficulty"] and res["gameplay"]["difficulty"][0] != res["gameplay"]["difficulty"][1]
+          and [l.split("|")[0] for l in res["gameplay"]["lines"]] == ["slider", "note", "choice", "choice", "button"] and res["gameplay"]["difficulty"][0] != res["gameplay"]["difficulty"][1]
           and ld.get("page") == 2 and (ld.get("n", 0) <= 1 or str(ld.get("action", "")) not in ("", "load"))          # (PR #168's review: opening the page says "load")
           and not res["esc_closed"]["open"] and not res["esc_closed"]["armed"] and res["esc_closed"]["quits"] == 0 and res["esc_after"]["armed"]
           and res["m_opens"] and res["m_closed"])
@@ -5485,13 +5485,14 @@ def step_list11():
         shot("l11_gameplay_page", "1280x720"); yield from rwait(0.8)
         # (Right on each choice: the death row to keep, the difficulty round its four)
         g.set_keep_items_on_death(False); g.set_difficulty(1)
-        g.activate_menu_line(0); yield from rwait(0.2)
-        res["deathdrop_after_enter"] = [str(x) for x in g.get_menu_lines()][0]
+        # (the lines since the list of 2026-12-26: the difficulty's slider, its words, the death row, the crowd, Back)
+        g.activate_menu_line(2); yield from rwait(0.2)
+        res["deathdrop_after_enter"] = [str(x) for x in g.get_menu_lines()][2]
         seen = []
         for _ in range(4):
-            g.activate_menu_line(1); yield from rwait(0.1); seen.append([str(x) for x in g.get_menu_lines()][1])
+            g.activate_menu_line(0); yield from rwait(0.1); seen.append("|".join([str(x) for x in g.get_menu_lines()][0].split("|")[:3]))
         res["difficulty_round"] = seen
-        g.activate_menu_line(2); yield from rwait(0.2); res["back_cursor_line"] = main[g.get_menu_cursor()] if 0 <= g.get_menu_cursor() < len(main) else None
+        g.activate_menu_line(4); yield from rwait(0.2); res["back_cursor_line"] = main[g.get_menu_cursor()] if 0 <= g.get_menu_cursor() < len(main) else None
         g.set_menu_open(False); yield from rwait(0.3)
         # (her things at death: kept, then dropped)
         for keep in (True, False):
@@ -5532,9 +5533,9 @@ def step_list11():
           and res["chi_meets"]["harmless"]["free"] == 1 and res["chi_meets"]["harmless"]["harmless"] == 1 and res["chi_meets"]["harmless"]["lost"] == 0
           and res["fits_with_shield"] == 0 and res["sword"] and len(res["with_shield"]) >= 1 and res["worn_after"] in ("None", "") and not res["after_off"])
     rr = res.get("difficulty_ratios", {})
-    gp_ok = (res.get("gameplay_page") == 5 and res.get("gameplay_lines", [])[:2] == ["choice|When you die|drop your items where you fall", "choice|Difficulty|Fair"]
+    gp_ok = (res.get("gameplay_page") == 5 and [l.split("|")[1] for l in res.get("gameplay_lines", []) if not l.startswith("note")][:3] == ["Difficulty", "When you die", "Crowd"] and res["gameplay_lines"][-1] == "button|Back"
              and res.get("deathdrop_after_enter") == "choice|When you die|keep your items"
-             and res.get("difficulty_round") == ["choice|Difficulty|Difficult", "choice|Difficulty|Hell", "choice|Difficulty|Easy", "choice|Difficulty|Fair"]
+             and res.get("difficulty_round") == ["slider|Difficulty|Difficult", "slider|Difficulty|Hell", "slider|Difficulty|Easy", "slider|Difficulty|Fair"]
              and res.get("back_cursor_line") == "button|Gameplay"
              and res.get("death_keep_True", {}).get("ingots") == 3 and res["death_keep_True"]["new_piles"] == 0
              and res.get("death_keep_False", {}).get("ingots") == 0 and res["death_keep_False"]["new_piles"] == 1
@@ -14138,6 +14139,148 @@ def step_breath31():
 
 
 STEPS.update({"breath31": step_breath31})
+
+# ================================================================================================ the list of 2026-12-26 (docs/improvements33.txt), PR 2: the Gameplay page and the tier bar
+def step_menu33():
+    """the Escape menu's Options and Gameplay pages, opened with the keys as they come: no line of one is on the other but Back; Gameplay
+    holds the difficulty's slider and its words, what happens to her things at death, the squares' crowd. The slider: D and A step it and stop
+    at its ends, Enter goes round, a click at each of its four stops takes that stop and a drag from the first to the last leaves it on the
+    last; its words change with it; a monster made at Hell has 2.5 times the hit points of one made at Fair; the choice is read back from the
+    user's settings file. The crowd's line steps its three. Pictures of both pages. What was found is put back."""
+    yield from restart("Warrior"); g = G["gen"]; res = {}; quiet(True)
+    diff0, crowd0, keep0 = g.difficulty, g.get_crowd_setting24(), g.get_editor_property("keep_items_on_death")
+    def lines(): return [str(l) for l in g.get_menu_lines()]
+    def page(name):
+        if not g.is_menu_open(): yield from slate_hold("Escape", 0.08); yield from rwait(0.3)
+        L = lines(); at = L.index("button|" + name)
+        for _ in range(12):
+            if g.get_menu_cursor() == at: break
+            yield from slate_hold("S", 0.06)
+        yield from slate_hold("Enter", 0.08); yield from rwait(0.3)
+        return lines()
+    try:
+        g.set_difficulty(1); g.set_keep_items_on_death(False)
+        op = yield from page("Options"); res["options"] = op; res["options_page"] = g.get_menu_page()
+        shot("menu33_options"); yield from rwait(0.9)
+        yield from slate_hold("Escape", 0.08); yield from rwait(0.3)
+        gp = yield from page("Gameplay"); res["gameplay"] = gp; res["gameplay_page"] = g.get_menu_page()
+        shot("menu33_gameplay"); yield from rwait(0.9)
+        nm = lambda L: {"|".join(l.split("|")[:2]) if not l.startswith("note|") else l for l in L}
+        res["shared"] = sorted(nm(op) & nm(gp))
+        # (the keys: from Fair up to Hell and no further, down to Easy and no further; the words with each)
+        seen = {}
+        up = []
+        for _ in range(3): yield from slate_hold("D", 0.06); up.append(g.difficulty); seen[g.difficulty] = lines()[1]
+        down = []
+        for _ in range(4): yield from slate_hold("A", 0.06); down.append(g.difficulty); seen[g.difficulty] = lines()[1]
+        res["keys"] = {"up": up, "down": down}; res["words"] = seen
+        rnd = []
+        for _ in range(4): yield from slate_hold("Enter", 0.06); yield from rwait(0.1); rnd.append(g.difficulty)
+        res["enter_round"] = rnd
+        # (the mouse on the track)
+        tr = str(g.get_menu_track33(0)); res["track"] = tr
+        # (the real pointer lying over the play window: Slate sends its place again every frame, over the simulated one)
+        unreal.SystemLibrary.execute_console_command(None, "Slate.EnableSyntheticCursorMoves 0")
+        if tr:
+            x0, y0, x1, y1 = (float(v) for v in tr.split("|")); ym = (y0 + y1) / 2
+            got = []; res["why"] = []; mp = lambda: [round(v) if isinstance(v, float) else v for v in (G["pc"].get_mouse_position() or [])]
+            for k in (3, 0, 2, 1):
+                p = unreal.Vector2D(x0 + (x1 - x0) * k / 3.0, ym); w1 = str(g.slate_mouse_move(p)); yield from rwait(0.12); m1 = mp()
+                w2 = yield from slate_click(p); got.append(g.difficulty); res["why"].append([round(p.x), w1, m1, w2, mp(), g.get_menu_cursor(), G["pc"].get_editor_property("show_mouse_cursor")])
+            res["clicks"] = got
+            p = unreal.Vector2D(x0, ym); g.slate_mouse_move(p); yield from rwait(0.12)
+            g.slate_mouse_button(p, key("LeftMouseButton"), True); yield from rwait(0.12); drag = [g.difficulty]
+            for f in (0.35, 0.7, 1.0):
+                p = unreal.Vector2D(x0 + (x1 - x0) * f, ym); g.slate_mouse_move(p); yield from rwait(0.15); drag.append(g.difficulty)
+            g.slate_mouse_button(p, key("LeftMouseButton"), False); yield from rwait(0.15); res["drag"] = drag
+        # (the crowd's line)
+        ci = next(i for i, l in enumerate(lines()) if l.startswith("choice|Crowd")); cr = []
+        for _ in range(3): g.activate_menu_line(ci); yield from rwait(0.1); cr.append(lines()[ci])
+        res["crowd"] = cr
+        # (kept: the user's settings)
+        g.set_difficulty(3); yield from rwait(0.2)
+        ini = os.path.join(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_saved_dir()), "Config", "WindowsEditor", "GameUserSettings.ini")
+        txt = open(ini, encoding="utf-8", errors="ignore").read() if os.path.exists(ini) else ""
+        res["ini"] = [l for l in txt.splitlines() if l.lower().startswith("difficulty")]
+        for _ in range(2): yield from slate_hold("Escape", 0.08); yield from rwait(0.25)
+        res["closed"] = not g.is_menu_open()
+        # (a monster of each)
+        kind = str(g.get_editor_property("monsters")[0].name); at = ahead(600); hp = {}
+        for d in (1, 3):
+            g.set_difficulty(d); m = g.spawn_monster_named(kind, at, 1, 1.0, 1.0, 1.0); hp[d] = [m.get_max_health(), bool(m.get_editor_property("hell_elite"))]; drop([m])
+        res["hp"] = hp
+    finally:
+        unreal.SystemLibrary.execute_console_command(None, "Slate.EnableSyntheticCursorMoves 1")
+        g.set_difficulty(diff0); g.set_crowd_setting24(crowd0, True); g.set_keep_items_on_death(keep0); g.set_menu_open(False); quiet(False)
+    w = res.get("words", {}); hp = res.get("hp", {})
+    conds = {"pages": res.get("options_page") == 1 and res.get("gameplay_page") == 5, "only_back_shared": res.get("shared") == ["button|Back"],
+             "gameplay_lines": [l.split("|")[0] for l in res.get("gameplay", [])] == ["slider", "note", "choice", "choice", "button"],
+             "keys": res.get("keys") == {"up": [2, 3, 3], "down": [2, 1, 0, 0]}, "words": len(set(w.values())) == 4, "enter_round": res.get("enter_round") == [1, 2, 3, 0],
+             "clicks": res.get("clicks") == [3, 0, 2, 1], "drag": res.get("drag") == [0, 1, 2, 3], "crowd": len(set(res.get("crowd", []))) == 3,
+             "kept": any(l.split("=")[-1].strip() == "3" for l in res.get("ini", [])), "closed": bool(res.get("closed")),
+             "hell_hp": bool(hp) and abs(hp[3][0] / hp[1][0] - 2.5) < 0.1 or (bool(hp) and hp[3][1] and hp[3][0] / hp[1][0] > 2.5)}
+    res["failed"] = [k for k, v in conds.items() if not v]
+    step_result("menu33", not res["failed"], **res)
+
+def step_tierbar33():
+    """the bar under the tier panel (ARDHUD.TierBar33: its share, its track and fill on the screen, its words). The castle fresh: a bar for
+    tier 2, its share the mean of the three counts against what each needs (worked out here from GetTierTally). The start set's monsters killed
+    but two, its chests and rooms done as DebugClearSection does: the share goes up; it never goes down over the step until the tier opens; the
+    tier opens in the frame the bar's tier becomes 3, and the bar is never full before it. The fill's width is the share of the track's in the
+    drawn numbers, inside the screen. rd.TierBar33 0: none. In a town: none (checked by 884's minimap pictures, not here)."""
+    import math
+    yield from restart("Warrior"); g = G["gen"]; res = {}; quiet(True); hud = G["pc"].get_hud()
+    def bar():
+        s = str(hud.get_editor_property("tier_bar33"))
+        if not s: return None
+        p = s.split("|"); return {"v": float(p[0]), "box": [float(x) for x in p[1:5]], "fill": float(p[5]), "head": p[6], "left": p[7]}
+    def want(t):
+        r = g.get_tier_tally(t)
+        if r is None: return None
+        r = [x for x in (r if isinstance(r, (tuple, list)) else [r]) if not isinstance(x, bool)]
+        d, a = r[0], r[1]; sh = g.get_editor_property("tier_open_share"); v = []
+        for q in ("x", "y", "z"):
+            need = math.ceil(getattr(a, q) * sh - 1e-3); v.append(1.0 if need <= 0 else min(getattr(d, q), need) / need)
+        return sum(v) / 3.0
+    try:
+        t0 = time.time()
+        while time.time() - t0 < 30 and (not bar() or "counting" in bar()["head"]): yield
+        yield from rwait(0.5)
+        b0 = bar(); res["fresh"] = b0; res["fresh_want"] = want(1); res["rows"] = [str(x) for x in hud.get_tier_rows26()]
+        shot("tierbar33_fresh"); yield from rwait(0.9)
+        steps = []; full_early = False
+        n = len([m for m in g.get_section(I2(0, 0)).get_editor_property("spawned_monsters") if m and not m.is_dead()]) if g.get_section(I2(0, 0)) else 0
+        res["monsters"] = n
+        for m in [m for m in g.get_section(I2(0, 0)).get_editor_property("spawned_monsters") if m and not m.is_dead()][:3]:
+            m.apply_damage(1e6, G["pawn"]); yield from wait(0.4); b = bar(); steps.append([b["v"], want(1), b["left"]] if b else None)
+        res["kills"] = list(steps)
+        shot("tierbar33_some"); yield from rwait(0.9)
+        for left in (2, 0):
+            opened = g.is_tier_open(2); g.debug_clear_section(I2(0, 0), left, g.get_start_room_center())
+            t1 = time.time()
+            while time.time() - t1 < 1.2:
+                b = bar()
+                if b and b["head"].startswith("Tier 2") and b["v"] >= 1.0 and not g.is_tier_open(2): full_early = True
+                yield
+            b = bar(); steps.append([b["v"], None, b["left"], b["head"], g.is_tier_open(2)] if b else None)
+        res["after_clear"] = steps[-2:]; res["full_early"] = full_early
+        t1 = time.time()
+        while time.time() - t1 < 40 and bar() and "counting" in bar()["head"]: yield
+        yield from rwait(0.4); b2 = bar(); res["tier3"] = b2; res["tier3_want"] = want(2) if g.is_tier_open(2) else None
+        shot("tierbar33_tier3"); yield from rwait(0.9)
+        cvar24("rd.TierBar33", 0); yield from rwait(0.4); res["off"] = bar(); cvar24("rd.TierBar33", 1); yield from rwait(0.3)
+    finally:
+        cvar24("rd.TierBar33", 1); quiet(False)
+    b0, b2 = res.get("fresh"), res.get("tier3")
+    def drawn(b): return bool(b) and b["box"][2] > b["box"][0] and abs((b["fill"] - b["box"][0]) / (b["box"][2] - b["box"][0]) - b["v"]) < 0.01 and b["box"][2] <= 1e5
+    ks = [s for s in res.get("kills", []) if s]
+    conds = {"fresh_bar": bool(b0) and b0["head"].startswith("Tier 2 opens:") and b0["left"].endswith("to go"), "by_the_rule": bool(b0) and res["fresh_want"] is not None and abs(b0["v"] - min(res["fresh_want"], 0.995)) < 0.006,
+             "drawn": drawn(b0) and drawn(b2), "kills_by_rule": len(ks) == 3 and all(abs(s[0] - min(s[1], 0.995)) < 0.006 for s in ks), "grows": len(ks) == 3 and ks[-1][0] > b0["v"] and all(ks[i][0] <= ks[i + 1][0] + 1e-4 for i in range(2)),
+             "not_full_early": res.get("full_early") is False, "opened": bool(g.is_tier_open(2)), "next_tier": bool(b2) and b2["head"].startswith("Tier 3"), "off": res.get("off") is None}
+    res["failed"] = [k for k, v in conds.items() if not v]
+    step_result("tierbar33", not res["failed"], **res)
+
+STEPS.update({"menu33": step_menu33, "tierbar33": step_tierbar33})
 
 
 def run():
