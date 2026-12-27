@@ -296,7 +296,8 @@ void ARDDungeonGenerator::WildKnownPlaces(TArray<FRDWildPlace>& Out) const
 	{
 		if (Id >= FRDWildWorld::TownIdBase) continue;
 		FRDWildPlace P;
-		if (Wild->FindPlace(Id, P)) Out.Add(P);
+		// (the list of 2026-12-26: a place of the two new lands, found, is on no map with rd.Places33 0: RDList33b.cpp)
+		if (Wild->FindPlace(Id, P) && !(P.Scenery >= 0 && !Places33() && WildSceneryKinds.IsValidIndex(P.Scenery) && !WildSceneryKinds[P.Scenery].MapMark33.IsEmpty())) Out.Add(P);
 	}
 	// (the list of 2026-11-20's tenth phase: the places a lookout's top marked: seen, not found (half strength, no travel there))
 	if (WildMarkedCacheFor15 != WildMarked15.Num())

@@ -584,6 +584,22 @@ public:
 	static FString DifficultyName(int32 D);
 	/** (the list of 2026-12-26, PR 2: RDList33a.cpp) what a difficulty does, in a line of words for the Gameplay page */
 	static FString DifficultyWords33(int32 D);
+	/** PR 3 (RDList33b.cpp): the two lands' places on the maps and the console (rd.Places33) */
+	static bool Places33();
+	const FRDWildSceneryKind* MarkedKind33(const FRDWildPlace& P) const;
+	FName SymbolOf33(const FRDWildPlace& P) const;
+	void FindPlaces33(const FVector2D& AtM, TArray<FRDWildPlace>& Out);
+	/** the nearest Want (0: all) marked places whose kind the words name (empty: any), within MaxM of a point; how many */
+	int32 SearchPlace33(const FString& Words, const FVector2D& HerM, double MaxM, TArray<FRDWildPlace>& Out, int32 Want, bool bWhole = false) const;
+	/** rd.GoToPoi's: to the nearest place the words name; -1 none of them, 0 refused, 1 there */
+	int32 GoToPlace33(const FString& Words, bool bWhole);
+	float PlaceReach33(const FRDWildPlace& P) const;
+	void FacePlace33(const FRDWildPlace& P) const;
+	/** "name|title|mark|reach" of every marked kind; "id|kind|title|x|y|h|yaw|found" of the nearest */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List33") TArray<FString> GetPlaceKinds33() const;
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List33") TArray<FString> GetPlacesNear33(const FString& Words, float Km, int32 Want) const;
+	FIntPoint Places33Cell = FIntPoint(MIN_int32, MIN_int32);
+	TArray<FRDWildPlace> Places33Near;
 	/** a menu line's slider track on the screen as last drawn, "x0|y0|x1|y1"; empty: none */
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List33") FString GetMenuTrack33(int32 Line) const;
 	/** how near the next tier is to opening, 0 to 1 by the rule that opens it (1 only once it is open), its heading and what is still to do; under 0: no bar */

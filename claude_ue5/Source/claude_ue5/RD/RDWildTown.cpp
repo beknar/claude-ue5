@@ -239,6 +239,7 @@ void ARDDungeonGenerator::TickWildPlaces(const FVector2D& AtM)
 		}
 		Ps.Append(WildSiteNear);
 	}
+	FindPlaces33(AtM, Ps);          // (the list of 2026-12-26: the two new lands' places: RDList33b.cpp)
 	for (const FRDWildPlace& P : Ps)
 	{
 		if (WildFound.Contains(P.Id)) continue;
