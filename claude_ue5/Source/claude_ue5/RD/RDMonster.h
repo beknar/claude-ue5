@@ -429,6 +429,9 @@ public:
 	 *  it wanders, and its way out (a point just outside its opening), through which it goes after her and comes home */
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "RandomDungeon") float CoverR = 0.f;
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "RandomDungeon") FVector CoverExit = FVector::ZeroVector;
+	/** the list of 2026-12-26 (RDList33e.cpp): of a big fort: its yard and its gate, or a post it never leaves */
+	void TakePost33(const FVector2D& Mid, const FVector& Exit, float R, bool bHold);
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "RandomDungeon") bool bHold33 = false;
 	/** the cover's outer radius (cm: its farthest piece's reach), inside which it keeps to its opening */
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "RandomDungeon") float CoverOutR = 0.f;
 	/** the way round a lair's cover, outside its walls, from From's side to To's (none when they are on the same side) */

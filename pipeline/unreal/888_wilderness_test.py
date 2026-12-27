@@ -23711,6 +23711,7 @@ STEPS["herds32"] = step_herds32
 def place32(kind, off=(0.0, 0.0)):
     """she beside the nearest place of a scenery kind, at a point of its frame; (id, x, y, yaw) or None"""
     g = G["gen"]; f = str(g.find_wild_scenery(kind, 0.0, 0.0, 260.0))
+    if not f and kind == "w32_fort_raiders": f = str(g.find_wild_scenery("w33_fort", 0.0, 0.0, 260.0))          # (list 33: five times as large, where the cell has room)
     if not f: return None
     sid, cx, cy, yw, _ = f.split("|", 4); cx, cy, yw = float(cx), float(cy), float(yw); a = math.radians(yw); g.wild_put_her(cx + 26 * math.cos(a), cy + 26 * math.sin(a)); yield from wait_chunks(30, 50); yield from rwait(2.5)
     ground_put(cx + off[0] * math.cos(a) - off[1] * math.sin(a), cy + off[0] * math.sin(a) + off[1] * math.cos(a)); yield from rwait(1.0); return int(sid), cx, cy, yw
@@ -24060,6 +24061,183 @@ def step_windows33():
 
 
 STEPS["windows33"] = step_windows33
+G32 = ("shots", "pellets", "left", "reloads", "reloading_s", "state", "cover_s", "muzzle", "barrel", "from", "way", "cover")
+
+
+def g32_line(m):
+    o = dict(zip(G32, str(m.get_gun_line32()).split("|")))
+    for k, v in o.items(): o[k] = [float(x) for x in v.split()] if " " in v else float(v)
+    return o
+
+
+def step_survivors32():
+    """the list of 2026-12-25, PR 11 (985 survivors; RD/RDList32f.cpp): the wasteland's survivors in arms, the Warrior there at noon:
+    - each kind (its first body) stood 9 m before her: its size, its feet on the ground, the arm in its right hand (the grip's middle from the palm), a picture;
+    - each gunner at the distance it keeps, 25 s: it shoots; every shot leaves within 12 cm of the barrel's end as it stood that moment; the barrel within 25 degrees of
+      the shot's way; its pellets a shot; it hurts her; it empties its magazine and reloads; it never moves more than 3 m between two frames (no blink);
+    - a wall 5 m from a rifleman with an empty magazine: it goes behind it, hidden from her there, reloads, comes out and shoots again;
+    - she comes to 3 m of it: it backs away;
+    - the axe, the club and the machete strike her; survivors and hounds fight each other; the bands are on the map, none with rd.Herds32 0"""
+    res = {}; g = G["gen"]; hour0 = g.get_town_hour(); start = G["pawn"].get_actor_location(); extra = []; GUN = ["Raider_Rifle32", "Raider_Sniper32", "Raider_Shotgun32", "Raider_Pistol32"]; MEL = ["Raider_Axe32", "Raider_Club32", "Raider_Machete32"]
+    her = lambda: G["pawn"].get_actor_location()
+    def face(q): p = her(); G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-4, yaw=math.degrees(math.atan2(q.y - p.y, q.x - p.x))))
+    def rid():
+        g.clear_test_herds32()
+        for m in extra:
+            try: m.destroy_actor()
+            except Exception: pass
+        extra.clear()
+    def put(k, x, y, tier): m = g.spawn_wild_foe29(k, x, y, tier); assert m, (k, "not spawned"); extra.append(m); return m
+    def wall(at, yaw, size):
+        a = g.lay_test_wall32(at, yaw, size); extra.append(a); return a
+    try:
+        yield from wait_ready(90)
+        if str(g.get_editor_property("current_hero")) != "Warrior": g.switch_hero("Warrior"); yield from rwait(1.0); refresh(); g = G["gen"]
+        c = cb(); quiet(True); g.set_town_hour(12.0); g.set_weather(1, True); hx, hy, tier = yield from foes32(res, [k + "_1" for k in MEL], "wasteland", "raider", {k + "_1": (150, 215) for k in MEL})
+        D = {str(d.get_editor_property("name")): d for d in g.get_editor_property("monsters")}; res["bodies"] = sum(1 for k in D if k.startswith("Raider_")); shots = {}
+        for k in GUN:
+            kk = k + "_1"; d = D[kk]; gu = d.get_editor_property("gun32"); far = gu.get_editor_property("keep") / 100.0; quiet(True); ground_put(hx, hy); m = put(kk, hx + 8, hy, tier); yield from rwait(0.8); face(m.get_actor_location()); me = m.mesh
+            w = [x for x in m.get_components_by_class(unreal.StaticMeshComponent) if x.static_mesh == d.get_editor_property("weapon_mesh")]; fg = [me.get_socket_location(b) for b in ("middle_01_r", "middle_02_r", "middle_03_r", "ring_01_r", "ring_02_r", "ring_03_r", "index_01_r", "index_02_r", "index_03_r")]
+            pm = V(sum(v.x for v in fg) / 9, sum(v.y for v in fg) / 9, sum(v.z for v in fg) / 9); e = {"arm": bool(w), "grip_off_cm": round((w[0].get_world_location() - pm).length(), 1) if w else None, "feet_cm": round(min(me.get_socket_location(b).z for b in ("ball_l", "ball_r")) - g.wild_ground_z(m.get_actor_location()), 1)}
+            ground_put(hx + 5.2, hy - 1.5); face(m.get_actor_location()); yield from rwait(0.4); e["picture"] = bool((yield from shot_wait13("raider_" + k[7:-2].lower(), sec=8.0))); rid(); ground_put(hx - far * 0.4, hy); m = put(kk, hx + far * 0.6, hy, tier); quiet(False); t0 = now(); n = 0; off = []; ang = []; loss = 0.0; hop = 0.0; pr = m.get_actor_location(); last = c.get_health(); br = {}; l0 = g32_line(m); mz = [l0["muzzle"]]
+            while now() - t0 < 25.0:
+                h_ = c.get_health(); loss += max(0.0, last - h_); c.set_health(c.get_max_health()); last = c.get_health(); l = g32_line(m); q = m.get_actor_location(); hop = max(hop, (q - pr).length()); pr = q; b_ = b32_line(m)["branch"]; br[b_] = br.get(b_, 0) + 1; face(q); mz = (mz + [l["muzzle"]])[-4:]
+                if l["shots"] > n: n = l["shots"]; off.append(min(math.dist(l["from"], z_) for z_ in mz)); ang.append(math.degrees(math.acos(max(-1.0, min(1.0, sum(a * b for a, b in zip(l["barrel"], l["way"])))))))
+                yield
+            l = g32_line(m); e.update(shots=l["shots"], pellets=l["pellets"], reloads=l["reloads"], magazine=gu.get_editor_property("magazine"), pellets_each=gu.get_editor_property("pellets"), from_barrel_cm=round(max(off), 1) if off else None, barrel_deg=round(sorted(ang)[len(ang) // 2], 1) if ang else None, loss=round(loss, 1), farthest_step_cm=round(hop), branches=br); shots[k] = e; rid(); quiet(True); yield from rwait(0.3)
+        res["guns"] = shots
+        # ---- cover
+        ground_put(hx, hy); m = put("Raider_Rifle32_1", hx + 15, hy, tier); yield from rwait(0.6); q = m.get_actor_location(); wall(V(q.x + 350, q.y + 350, q.z + 40), 0.0, V(0.6, 3.0, 2.6)); face(q); quiet(False); t0 = now(); cv = {"to": None, "behind": None, "hidden": 0, "seen": 0, "again": None}; n0 = None; pic = False
+        while now() - t0 < 45.0 and cv["again"] is None:
+            c.set_health(c.get_max_health()); l = g32_line(m); q = m.get_actor_location(); b_ = b32_line(m)["branch"]; face(q)
+            if b_ == "to_cover32" and cv["to"] is None: cv["to"] = round(now() - t0, 1)
+            if b_ == "cover32":
+                if cv["behind"] is None: cv["behind"] = round(now() - t0, 1); n0 = l["shots"]
+                r_ = unreal.SystemLibrary.line_trace_single_for_objects(G["w"], her() + V(0, 0, 40), q + V(0, 0, 30), [unreal.ObjectTypeQuery.OBJECT_TYPE_QUERY1, unreal.ObjectTypeQuery.OBJECT_TYPE_QUERY2], False, [G["pawn"], m], unreal.DrawDebugTrace.NONE, True); cv["hidden" if r_ else "seen"] += 1
+                if not pic: pic = True; yield from shot_wait13("raider_cover", sec=8.0)
+            if n0 is not None and l["shots"] > n0: cv["again"] = round(now() - t0, 1)
+            yield
+        cv["reloads"] = g32_line(m)["reloads"]; res["cover"] = cv; rid(); quiet(True); yield from rwait(0.3); ground_put(hx, hy); m = put("Raider_Rifle32_1", hx + 4.5, hy, tier); quiet(False); d0 = b32_dist(her(), m.get_actor_location()); t0 = now(); d1 = d0
+        while now() - t0 < 6.0: c.set_health(c.get_max_health()); d1 = max(d1, b32_dist(her(), m.get_actor_location())); face(m.get_actor_location()); yield
+        res["backs_away_cm"] = [round(d0), round(d1)]; rid(); quiet(True); yield from rwait(0.3); ground_put(hx - 70, hy); quiet(False); A = [put("Raider_Rifle32_1", hx + 8, hy + 2 * i, tier) for i in range(2)]; B = [put("Waste_Dog32", hx + 22, hy + 2 * i, tier) for i in range(2)]; f0 = [m.get_health() for m in A + B]; t0 = now(); os0 = {str(k_): int(v_) for k_, v_ in g.get_editor_property("shot_stats").items()}.get("on_side", 0)
+        while now() - t0 < 15.0: yield
+        f1 = [m.get_health() if unreal.SystemLibrary.is_valid(m) else 0.0 for m in A + B]; res["shots_on_a_side"] = {str(k_): int(v_) for k_, v_ in g.get_editor_property("shot_stats").items()}.get("on_side", 0) - os0; res["sides"] = {"survivors_lost": round(sum(f0[:2]) - sum(f1[:2]), 1), "hounds_lost": round(sum(f0[2:]) - sum(f1[2:]), 1)}; rid(); n = {}
+        for sw in (1, 0): q27_cvar("rd.Herds32", sw); n[str(sw)] = sorted({str(l).split("|")[1] for l in g.get_herds32(hx, hy, 8000.0) if "Raider_" in str(l).split("|")[1]})
+        res["bands_8km"] = n
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-900:]
+    finally:
+        for f_ in (rid, lambda: q27_cvar("rd.Herds32", 1), lambda: q27_cvar("rd.Weather", "auto"), lambda: g.set_town_hour(hour0), lambda: cb().set_health(cb().get_max_health()), lambda: g.wild_put_her(start.x / 100, start.y / 100)):
+            try: f_()
+            except Exception: pass
+        quiet(False)
+    K = list(res.get("kinds", {}).values()); W = list(res.get("guns", {}).values()); cv = res.get("cover", {}); sd = res.get("sides", {}); ba = res.get("backs_away_cm", [0, 0]); n = res.get("bands_8km", {})
+    conds = {"no_error": "error" not in res, "all_bodies": res.get("bodies", 0) == 14, "melee_hurts": len(K) == 3 and all(e.get("hits", 0) >= 1 and e.get("dies") for e in K), "arm_in_hand": len(W) == 4 and all(e["arm"] and e["grip_off_cm"] < 6 for e in W), "feet_on_ground": len(W) == 4 and all(-6 < e["feet_cm"] < 14 for e in W),
+             "all_shoot": len(W) == 4 and all(e["shots"] >= 3 and e["loss"] > 0 for e in W), "from_the_barrel": len(W) == 4 and all(e["from_barrel_cm"] is not None and e["from_barrel_cm"] < 12 for e in W), "barrel_at_her": len(W) == 4 and all(e["barrel_deg"] is not None and e["barrel_deg"] < 25 for e in W), "pellets": bool(W) and all(e["pellets"] == e["shots"] * e["pellets_each"] for e in W),
+             "reloads": bool(W) and all(e["reloads"] >= 1 for e in W if e["shots"] >= e["magazine"]) and any(e["reloads"] for e in W), "no_blink": bool(W) and all(e["farthest_step_cm"] < 300 for e in W), "takes_cover": cv.get("behind") is not None and cv.get("hidden", 0) > 3 * cv.get("seen", 1), "shoots_again": cv.get("again") is not None, "backs_away": ba[1] > ba[0] + 150,
+             "sides_fight": sd.get("hounds_lost", 0) > 0, "shots_hurt_the_side": bool(res.get("shots_on_a_side")), "bands": len(n.get("1", [])) == 2 and not n.get("0", [1])}
+    res["conds"] = conds; res["failed"] = [k for k, v in conds.items() if v is not True]; step_result("survivors32", not res["failed"], **res)
+
+
+STEPS["survivors32"] = step_survivors32
+
+
+def step_forts33():
+    """the list of 2026-12-26, PR 6 (986 forts; RD/RDList33e.cpp): "five times as large with accompanying buildings and inhabitants" (forts33=fort or =camp one of them):
+    - of 40 forts and camps nearest, how many are big, how many small; the nearest big one gone to by rd.GoToPoi and its name;
+    - its pieces all standing, none missing, its yard five times the small one's (its gate 11 m from its middle); through its gate and to its middle on foot;
+    - the fort: 12 raiders or more, its chief by name, those at a post on its walk and towers 2 m or more over the ground and still there 12 s later, some of them shooting at her;
+    - the camp: a household to each home, 14 people or more, their work by day; asleep in their beds at 23:30; its guards at the gate; the store opens, the healer heals; nobody hurts her;
+    - she walks into two of the camp's homes by their doors; the frame rate in its middle; pictures"""
+    g = G["gen"]; res = {}; bad = {}; quiet(True); hour0 = g.get_town_hour(); c = cb(); arg = next((s.split("=", 1)[1] for s in PLAN if s.startswith("forts33=")), ""); full = c.get_max_health()
+    def fps(sec):
+        n = 0; t0 = time.time()
+        while time.time() - t0 < sec: yield; n += 1
+        return round(n / sec, 1)
+    try:
+        yield from wait_ready(90); g.set_weather(1, True); g.set_town_hour(11.0)
+        for tag, title, small, big in (("fort", "Raiders' fort", "w32_fort_raiders", "w33_fort"), ("camp", "Scavengers' camp", "w32_fort_camp", "w33_camp")):
+            if arg and arg != tag: continue
+            e = res[tag] = {}; w = bad[tag] = []; g.wild_put_her(0.0, 0.0); yield from rwait(0.5); t0 = time.time(); N = [str(l).split("|") for l in g.get_places_near33(title, 260.0, 40)]; e["search_ms"] = round((time.time() - t0) * 1000)
+            e["big"] = sum(1 for n in N if n[1] == big); e["small"] = sum(1 for n in N if n[1] == small); B = next((n for n in N if n[1] == big), None)
+            if not B: w.append("no big one"); continue
+            x, y = float(B[3]), float(B[4]); mtp29_ex(f'rd.GoToPoi "{title}"'); yield from wait_chunks(30, 50); yield from rwait(2.0); q = G["pawn"].get_actor_location(); e["gone_to_m"] = round(math.hypot(q.x / 100 - x, q.y / 100 - y), 1); e["first_is_big"] = N[0][1] == big
+            g.wild_put_her(x + 60.0, y); yield from wait_chunks(30, 60); yield from rwait(4.0); L = [str(l).split("|") for l in g.get_forts33()]; me = next((l for l in L if l[0] == B[0]), None); e["laid"] = me
+            if not me: w.append("not laid"); continue
+            yw = math.radians(float(me[4])); R = float(me[5]); P = lambda u, v: (x + math.cos(yw) * u - math.sin(yw) * v, y + math.sin(yw) * u + math.cos(yw) * v); mid = V(x * 100, y * 100, 0); mid.z = g.wild_ground_z(mid); wl = [math.hypot(float(l.split("|")[1]), float(l.split("|")[2])) for k in g.get_editor_property("wild_scenery_kinds") if str(k.get_editor_property("name")) == big for l in map(str, k.get_editor_property("kit33")) if l.startswith(("Fort_Wall", "VillageWall"))]; e["wall_m"] = round(min(wl or [0.0]), 1); e["area_times"] = round((e["wall_m"] / 11.0) ** 2, 1)          # (by its walls, not by the ground kept level for it)
+            if int(me[7]) or int(me[6]) < 12: w.append("pieces missing")
+            if e["area_times"] < 5.0: w.append("not five times as large")
+            for n_, a_, d_, u_, p_ in (("over", 35.0, 48.0, 26.0, -27.0), ("gate", 180.0, 44.0, 5.0, -4.0)): yield from village32_cam([mid.x, mid.y, mid.z], math.degrees(yw) + a_, d_, u_, p_, f"f33_{tag}_{n_}")
+            # ---- in by its gate, on foot (a fort's raiders held off her meanwhile)
+            if tag == "fort": c.set_health(full); quiet(True)
+            o = P(R + 9.0, 0.0); ground_put(*o); yield from rwait(1.0); e["walked_in"] = []
+            for p in (P(R + 1.0, 0.0), P(R - 6.0, 0.0), P(7.0, 0.0)): ok_ = yield from walk_to(V(p[0] * 100, p[1] * 100, 0), 14.0, 150.0); e["walked_in"].append(bool(ok_))
+            q = G["pawn"].get_actor_location(); e["from_middle_m"] = round(math.hypot(q.x / 100 - x, q.y / 100 - y), 1)
+            if e["from_middle_m"] > 10.0: w.append("not walked in by its gate")
+            e["fps"] = yield from fps(8.0); yield from village32_cam([mid.x, mid.y, mid.z], math.degrees(yw) + (165.0 if tag == "fort" else 0.0), 12.0, 3.0, -3.0, f"f33_{tag}_yard")
+            if tag == "fort":
+                M = [m for m in unreal.GameplayStatics.get_all_actors_of_class(G["w"], unreal.RDMonster) if not m.is_dead() and math.hypot(m.get_actor_location().x / 100 - x, m.get_actor_location().y / 100 - y) < R + 12.0]; at0 = {m.get_name(): m.get_actor_location() for m in M}
+                e["raiders"] = len(M); e["names"] = sorted({str(m.get_editor_property("monster_name")) for m in M}); hold = [m for m in M if m.get_editor_property("hold33")]; up = [round(m.get_actor_location().z - g.wild_ground_z(m.get_actor_location()) - m.capsule_component.get_scaled_capsule_half_height()) for m in hold]; e["posts_up_cm"] = up
+                named = {x.split("|")[6] for k in g.get_editor_property("wild_scenery_kinds") if str(k.get_editor_property("name")) == big for x in map(str, k.get_editor_property("posts33")) if len(x.split("|")) > 6 and x.split("|")[6]}
+                e["chief"] = [str(m.get_editor_property("title")) for m in M if str(m.get_editor_property("title")) in named]
+                if len(e["chief"]) != 1: w.append("not one chief with a name")
+                quiet(False); ground_put(*P(R * 0.35, 0.0)); s0 = {m.get_name(): 0 for m in M}; t0 = time.time(); low = full
+                while time.time() - t0 < 14.0: low = min(low, c.get_health()); c.set_health(full); yield from rwait(0.3)
+                quiet(True); e["hurt_her"] = round(full - low); e["holders_moved_cm"] = [round(dist2(m.get_actor_location(), at0[m.get_name()])) for m in hold if m and not m.is_dead()]
+                if len(M) < 12: w.append("fewer than 12 raiders")
+                if len(hold) < 4 or sum(1 for u in up if u > 200) < 4: w.append("fewer than 4 on its walk and towers")
+                if any(v > 60 for v in e["holders_moved_cm"]): w.append("one left its post")
+                if not e["hurt_her"]: w.append("nobody fought her")
+            else:
+                F = lambda: [{"title": f[0], "house": int(f[1]), "x": float(f[2]), "y": float(f[3]), "z": float(f[4]), "asleep": f[5] == "1", "inbed": f[6] == "1", "indoors": f[7] == "1"} for f in (str(l).split("|") for l in g.get_village_folk15(B[2]))]
+                T = [t for t in unreal.GameplayStatics.get_all_actors_of_class(G["w"], unreal.RDTownsfolk) if math.hypot(t.get_actor_location().x / 100 - x, t.get_actor_location().y / 100 - y) < R + 12.0]; fl = F(); e["people"] = len(T); e["household_people"] = len(fl); e["homes"] = int(me[8]); e["titles"] = sorted({f["title"].split(" of ")[0] for f in fl})
+                e["feet_cm"] = sorted(round(t.get_actor_location().z - 92 - g.wild_ground_z(t.get_actor_location())) for t in T); p0 = {t.get_name(): t.get_actor_location() for t in T}; yield from rwait(25.0); e["moved"] = sum(1 for t in T if dist2(t.get_actor_location(), p0[t.get_name()]) > 150)
+                hs, ds = wild_houses(); hs = [h for h in hs if math.hypot(h["x"] / 100.0 - x, h["y"] / 100.0 - y) < R]; e["rooms"] = len(hs); ins = []
+                for h in hs[:2]:
+                    d = min(ds, key=lambda d: math.hypot(d["x"] - h["x"], d["y"] - h["y"])); w_ = (d["x"] - h["x"], d["y"] - h["y"]); n_ = math.hypot(*w_) or 1.0; u_ = (w_[0] / n_, w_[1] / n_); q = None
+                    for _ in range(3):
+                        o = V(d["x"] + u_[0] * 260, d["y"] + u_[1] * 260, 0); put(o, yaw=math.degrees(math.atan2(-u_[1], -u_[0])), z=g.wild_ground_z(o) + 110.0); yield from rwait(0.8); yield from walk_to(V(d["x"] + u_[0] * 110, d["y"] + u_[1] * 110, 0), 6.0, 40.0)
+                        if "open the door" in str(g.describe_nearest(G["pawn"].get_actor_location())): yield from press("F")
+                        yield from rwait(1.6); yield from walk_to(V(h["x"], h["y"], 0), 6.0, 70.0); q = G["pawn"].get_actor_location()
+                        if in_house(h, q): break
+                    ins.append(bool(q and in_house(h, q)))
+                    if h is hs[0]: yield from village32_cam([q.x, q.y, q.z], math.degrees(math.atan2(-u_[1], -u_[0])), 1.2, 0.7, -8.0, "f33_camp_inside")
+                e["inside"] = ins; low = c.get_health(); K = next(k for k in g.get_editor_property("wild_scenery_kinds") if str(k.get_editor_property("name")) == big); U = [dict(s.split("=", 1) for s in str(u).split(";") if "=" in s) for u in k33uses(K)]
+                for u in U:
+                    if u.get("do") not in ("store", "heal"): continue
+                    ground_put(*P(float(u["x"]), float(u["y"]))); yield from rwait(0.8); c.set_health(full * 0.5); s = str(g.interact_nearest(G["pawn"].get_actor_location())); yield from rwait(1.5); e[u["do"]] = [s[:80], round(c.get_health() / full, 2), g.is_town_panel_open() if hasattr(g, "is_town_panel_open") else None]
+                    try: g.close_town_panel()
+                    except Exception: pass
+                    yield from rwait(0.5)
+                c.set_health(full); quiet(False); ground_put(*P(5.0, 3.0)); low = full; t0 = time.time()
+                while time.time() - t0 < 10.0: low = min(low, c.get_health()); yield from rwait(0.3)
+                quiet(True); e["hurt_her"] = round(full - low)
+                # ---- the night: walking home from 20:00, then half past eleven
+                q27_cvar("rd.TimeSpeed", 6); g.set_town_hour(20.0); t0 = time.time()
+                while time.time() - t0 < 150.0 and not all(f["indoors"] for f in F()): yield from rwait(2.0)
+                q27_cvar("rd.TimeSpeed", 1); g.set_town_hour(23.5); yield from rwait(12.0); fl = F(); e["night"] = {"asleep": sum(1 for f in fl if f["asleep"]), "in_bed": sum(1 for f in fl if f["inbed"]), "indoors": sum(1 for f in fl if f["indoors"]), "of": len(fl)}
+                yield from village32_cam([mid.x, mid.y, mid.z], math.degrees(yw) + 35.0, 48.0, 26.0, -27.0, "f33_camp_night"); g.set_town_hour(11.0)
+                if len(T) < 14: w.append("fewer than 14 people")
+                if e["homes"] < 5: w.append("fewer than 5 homes")
+                if e["moved"] < 3: w.append("nobody at work")
+                if not all(ins) or len(ins) < 2: w.append("a home not walked into")
+                if e["hurt_her"]: w.append("hurt in the camp")
+                if e["night"]["asleep"] < 0.8 * max(1, len(fl)): w.append("not asleep at night")
+                if e.get("heal", [0, 0])[1] < 0.6: w.append("the healer does not heal")
+                if "store" not in e: w.append("no store")
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-1200:]
+    finally:
+        for f_ in (lambda: c.set_health(full), lambda: q27_cvar("rd.TimeSpeed", 1), lambda: q27_cvar("rd.Weather", "auto"), lambda: g.set_town_hour(hour0), lambda: g.wild_put_her(0.0, 0.0), lambda: G["pc"].set_view_target_with_blend(G["pawn"]), lambda: quiet(False)):
+            try: f_()
+            except Exception: pass
+    res["failed"] = {k: v for k, v in bad.items() if v}; step_result("forts33", "error" not in res and bool(bad) and not res["failed"], **res)
+
+
+k33uses = lambda K: K.get_editor_property("uses")
+STEPS["forts33"] = step_forts33
 G32 = ("shots", "pellets", "left", "reloads", "reloading_s", "state", "cover_s", "muzzle", "barrel", "from", "way", "cover")
 
 

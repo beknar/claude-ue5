@@ -33,11 +33,12 @@ void ARDDungeonGenerator::LayVillageHousehold15(ARDWildChunk* C, const FRDWildPl
 	ARDWildChunk::FHouse& Hs = C->Houses[HouseIdx];
 	if (!Hs.bDoor15) return;
 	const uint32 Hh = FRDWildWorld::Hash(P.Id, 640 + HouseK, Wild->Seed);
-	const int32 N = 2 + (int32)(Hh % 4u);
+	const bool bWaste33 = IsWasteFolk33(P);          // (the list of 2026-12-26: a scavengers' camp's or a wasteland village's, RDList33e.cpp; two to a camp's home)
+	const int32 N = P.Scenery >= 0 ? 2 : 2 + (int32)(Hh % 4u);
 	// ---- its beds: the house's own and as many more as the household needs, along the room's walls (30 cm apart, the head to the wall),
 	// clear of the door's way and of everything in the room (an overlap test from 30 cm over the floor, the farmhouses' way). The room
 	// round its own middle (PR #100's review: its mesh's origin is not the room's middle, and tries on one side stood in the wall)
-	if (const FRDPiece* Bp = Piece(TEXT("Bed")); Bp && Bp->Mesh)
+	if (const FRDPiece* Bp = WastePiece33(bWaste33, TEXT("Bed")); Bp && Bp->Mesh)
 	{
 		const float Bx = (float)Bp->Size.X, By = (float)Bp->Size.Y, Bz = (float)Bp->Size.Z;
 		const FRotator Rr(0.f, Hs.Yaw, 0.f);
@@ -70,6 +71,7 @@ void ARDDungeonGenerator::LayVillageHousehold15(ARDWildChunk* C, const FRDWildPl
 	// ---- its people: two grown-ups (a man and a woman), then children and grown-ups by the house's own hash
 	TArray<int32> Men, Women, Kids;
 	WildBodyPools15(Men, Women, Kids);
+	if (bWaste33) { TArray<int32> M33, W33, K33; WasteBodies33(M33, W33, K33); if (M33.Num() > 0) Men = M33; if (W33.Num() > 0) Women = W33; if (K33.Num() > 0) Kids = K33; }
 	const FVector2D Sq = P.At;
 	// (the list of 2026-12-17, PR 4: its walk point, past its flight's foot (DoorFoot29: the door point with no flight), RDList29c.cpp)
 	const FVector DoorOut = Hs.DoorFoot29.IsZero() ? Hs.DoorOut15 : Hs.DoorFoot29, Ow = (DoorOut - Hs.DoorIn15).GetSafeNormal2D();
@@ -115,7 +117,7 @@ void ARDDungeonGenerator::LayVillageHousehold15(ARDWildChunk* C, const FRDWildPl
 		T->SetTitle(FString::Printf(TEXT("%s of %s"), Body == 2 ? TEXT("a child") : TEXT("a villager"), *P.Name));
 		SetWildFolkHome15(T, Hs.Beds15, DoorOut, Hs.DoorIn15, K);
 		if (Work) T->SetStandWork(Work, Prop ? FName(Prop) : NAME_None);
-		for (const FString& L : WildVillageLines15)
+		for (const FString& L : bWaste33 && WasteLines33.Num() > 0 ? WasteLines33 : WildVillageLines15)
 		{
 			FString Who, Line;
 			if (!L.Split(TEXT("|"), &Who, &Line)) continue;

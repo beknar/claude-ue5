@@ -241,6 +241,17 @@ bool ARDDungeonGenerator::FitWildHouse(ARDWildChunk* C, UStaticMeshComponent* Sm
 		return false;
 	};
 	const float W = Mx.X - Mn.X;
+	// (the list of 2026-12-26: a house whose data says where its things stand (a container, a bus, a hull): the scrap kit's pieces, RDList33e.cpp)
+	for (const FString& Fl : H->Furn33)
+	{
+		TArray<FString> F; Fl.ParseIntoArray(F, TEXT("|"), false); if (F.Num() < 4) continue;
+		const FName Nm = F[0] == TEXT("Bed") || F[0] == TEXT("TableLong") || F[0] == TEXT("Bench") ? FName(*(TEXT("W33.") + F[0])) : FName(*F[0]);
+		const FName Use = Piece(Nm) ? Nm : FName(*F[0]); const float X = FCString::Atof(*F[1]) * Sc, Y = FCString::Atof(*F[2]) * Sc, Yl = FCString::Atof(*F[3]);
+		if (F.Num() > 4 && !F[4].IsEmpty()) PutBox(Use, X, Y, Yl, *F[4]);
+		else if (Put(Use, X, Y, Yl) && F[0] == TEXT("Bed")) Rec.Beds15.Add(FTransform(FRotator(0.f, Yaw + Yl, 0.f), RDW10At(O, Yaw, X, Y, 1.f)));
+	}
+	if (H->Furn33.Num() == 0)
+	{
 	if (const FRDPiece* Fp = Piece(TEXT("Fireplace")))
 	{
 		Put(TEXT("Fireplace"), Xb + Ds * (Fp->Size.X * 0.5f + 2.f), RoomC.Y, Face);
@@ -263,6 +274,7 @@ bool ARDDungeonGenerator::FitWildHouse(ARDWildChunk* C, UStaticMeshComponent* Sm
 	PutBox(TEXT("Barrel"), Xb + Ds * 45.f, Mn.Y + 45.f, R.FRandRange(0.f, 360.f), TEXT("barrel"));
 	PutBox(TEXT("Crate"), Xb + Ds * 45.f, Mn.Y + 125.f, Face, TEXT("crate"));
 	PutBox(TEXT("Wardrobe"), Xb + Ds * W * 0.62f, Mx.Y - 32.f, -90.f, TEXT("wardrobe"));
+	}
 	// ---- a lamp under its roof (the fire's glow is small)
 	{
 		UPointLightComponent* Lt = NewObject<UPointLightComponent>(C);
@@ -273,7 +285,7 @@ bool ARDDungeonGenerator::FitWildHouse(ARDWildChunk* C, UStaticMeshComponent* Sm
 		Lt->SetLightColor(FLinearColor(1.f, 0.72f, 0.45f));
 		Lt->SetCastShadows(false);
 		Lt->RegisterComponent();
-		Lt->SetWorldLocation(RDW10At(O, Yaw, RoomC.X, RoomC.Y, 290.f));
+		Lt->SetWorldLocation(RDW10At(O, Yaw, RoomC.X, RoomC.Y, H->Furn33.Num() > 0 ? 195.f : 290.f));
 		Rec.bLit = true;
 		if (TakeWildLamp17(Ri17, Lt)) Rec.bLit = false;          // (its light in the building level only)
 	}

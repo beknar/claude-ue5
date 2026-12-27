@@ -751,6 +751,11 @@ public:
 	void SceneryIn(FIntPoint Cell, TArray<FRDWildPlace>& Out) const;
 	TSharedPtr<FSiteCache> SceneryCache = MakeShared<FSiteCache>();
 	void SceneryInCell(FIntPoint Cell, TArray<FRDWildPlace>& Out) const;
+	/** the list of 2026-12-26, PR 7 (RDList33f.cpp): the wasteland's plain villages of their own kind, Style32 4 (set before Init from rd.Village33) */
+	bool bVillages33 = false;
+	/** the list of 2026-12-26, PR 6 (RDList33e.cpp): the big forts and camps (set before Init from rd.Forts33); room for one in a scenery's cell: the levellest of BigTries33 spots */
+	bool bForts33 = false; int32 BigTries33 = 160; float BigClear33 = 22.f, BigRiseX33 = 1.f; mutable TArray<int32> BigWhy33;          // (its search; RDWildProbe -Forts33 counts what refused a spot: ground, town, slope, places, taken)
+	bool BigSpot33(const FRDWildSceneryKind& K, FIntPoint Cell, int32 Land, TFunctionRef<bool(const FVector2D&, double)> Clear, FVector2D& At, FRDWSample& S) const;
 	/** the list of 2026-11-20's tenth phase (idea 2, RDList15i.cpp): a lookout in each region's cell (CellM), a watchtower on dry, gentle
 	 *  ground off the roads, fields and water, 1.5 km from a town and 150 m from every other place, structure, point of interest and
 	 *  scenery (so nothing else moves); places of kind "lookout", ids LookoutIdBase + (cell x << 10 | cell y), in the quests' range above

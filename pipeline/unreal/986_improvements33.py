@@ -4,6 +4,9 @@
            and after 887 symbols (wild_symbols.py's pictures in SourceArt/wilderness/symbols: its fort, scrapcamp, petrol, nest...)
   windows  on brokenspire (PR 5): the forge windows' own furnaces: blender_numpy/tex33_windows.py's four maps imported under /Game/RandomDungeon/List33/Windows, M_T33_Window
            made of them (its graph anew each run) and given to the generator (ForgeWindowMat33; the kits' meshes keep list 31's picture: rd.ForgeWindows33 0 shows it); then 869
+  folk     on brokenspire (PR 6): the people of the wasteland's camps and villages (waste33_ue.py; SourceArt/list33/waste33.json); after 985 survivors,waste and 961 vendors
+  forts    on brokenspire (PR 6): the scrap kit and the raiders' fort and the scavengers' camp five times as large (kit33_ue.py; forts33.json, forts33_places.json); then 951 windows, 869
+  villages on brokenspire (PR 7): the wasteland village's gate and pieces (kit33_ue.py); after 985 villages; then 951 windows, 869
 Nothing is deleted: a row already there is changed in place."""
 import gc, json, os, sys
 import unreal
@@ -116,7 +119,14 @@ def windows():
     les, gen = level("brokenspire"); gen.set_editor_property("forge_window_mat33", m); assert les.save_current_level(), "save"
 
 
-PARTS = {"places": places, "windows": windows}
+def _of(module, part):
+    import importlib
+    def run(v=""):
+        m = importlib.reload(importlib.import_module(module)); return getattr(m, part)(P, level, v) if part != "run" else m.run(P, level)
+    return run
+
+
+PARTS = {"places": places, "windows": windows, "folk": _of("waste33_ue", "run"), "forts": _of("kit33_ue", "forts"), "villages": _of("kit33_ue", "villages")}
 if __name__ == "__main__":
     want = [x for a in sys.argv[1:] for x in a.split(",") if x]
     assert want, "986_improvements33.py <part>: " + ", ".join(PARTS)

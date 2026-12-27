@@ -2524,6 +2524,27 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List10") TArray<FRDWildHouse> WildHouses;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List10") TObjectPtr<UMaterialInterface> WildPlinthMaterial = nullptr;
 	/** a house with its door, floor and furniture; false if the mesh is not a wild house's */
+	// ---- the list of 2026-12-26, PRs 6 and 7 (RDList33e.cpp, RDList33f.cpp): the wasteland's big forts, camps and villages
+	/** the scrap kit (986 forts: SourceArt/list33/forts33.json), "<piece>" its id; the camps' and villages' people's lines ("<role>|<line>", the villagers' roles) and the three
+	 *  on a village's square ("<0..2>|<line>") */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List33") TArray<FRDVillagePiece32> KitPieces33;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List33") TArray<FString> WasteLines33;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List33") TArray<FString> WasteKeeperLines33;
+	struct FFort33 { int32 Id = 0, Kind = -1, Homes0 = 0; FVector2D At = FVector2D::ZeroVector; float Yaw = 0.f, R = 0.f; FVector Out = FVector::ZeroVector; TWeakObjectPtr<ARDWildChunk> Chunk; TArray<TWeakObjectPtr<UPrimitiveComponent>> Comps; TArray<FString> Missing; };
+	struct FFortPost33 { int32 Def = -1; FVector At = FVector::ZeroVector; float Yaw = 0.f, Health = 1.f; bool bHold = false; FString Named; };
+	TArray<FFort33> Forts33;
+	const FRDVillagePiece32* KitPiece33(const FString& Id) const;
+	const FRDPiece* WastePiece33(bool bWaste, FName Name) const;
+	UStaticMeshComponent* LayKit33(ARDWildChunk* C, const FString& Id, const FVector2D& At, float Yaw, float Z, bool bFar);
+	struct FRuinLaid;
+	void LayFort33(ARDWildChunk* C, const FRDWildPlace& P, const FRDWildSceneryKind& K, FRuinLaid& Rec);
+	void LayCampWork33(ARDWildChunk* C, const FRDWildPlace& P, const FRDWildSceneryKind& K, int32 Homes);
+	bool FortPost33(const FRDWildPlace& P, int32 I, FFortPost33& Out) const;
+	bool IsWasteFolk33(const FRDWildPlace& P) const;
+	void WasteBodies33(TArray<int32>& Men, TArray<int32>& Women, TArray<int32>& Kids) const;
+	void MakeCampGuard33(class ARDTownsfolk* T, const FRDWildPlace& P, int32 I);
+	/** a test's: the big places laid, "id|kind|x|y|yaw|radius|pieces standing|pieces missing|homes|gate x|gate y" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List33") TArray<FString> GetForts33() const;
 	bool FitWildHouse(ARDWildChunk* C, UStaticMeshComponent* Sm, uint32 Salt);
 	// ---- the list of 2026-11-20's seventh phase (RDList15f.cpp): the villages' terraces
 	/** a village's houses and square on level pads cut into the slope, its retaining walls and buttresses; 8 to 15 houses (the

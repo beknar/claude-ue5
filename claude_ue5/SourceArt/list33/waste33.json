@@ -1,0 +1,31 @@
+{
+ "_note": "the people of the wasteland's big camps and its villages (986 folk; RD/RDList33e.cpp, RDList33f.cpp): townsfolk defs of the town Wild.Waste33 (no town deals them), each a copy of one of Heaven's kiosk keepers (961 vendors: their bodies, clothes and hair) with a villager's work clips where the keeper has none of a kind; the guards also a raider's rusted blade. The three always on a village's square are 985 waste's WasteFolk32_1 to 3. lines: '<role>|<line>' in the roles of SourceArt/wilderness/village15.json; keepers: 0 the trader, 1 the pump mender, 2 the oldest. {village} is the place's name.",
+ "town": "Wild.Waste33",
+ "folk": [
+  {"name": "Waste33Man_1", "like": "Stall20_1", "title": "scavenger", "role": "Villager"},
+  {"name": "Waste33Man_2", "like": "Stall20_0", "title": "scavenger", "role": "Villager"},
+  {"name": "Waste33Man_3", "like": "Stall20_2", "title": "scavenger", "role": "Villager"},
+  {"name": "Waste33Man_4", "like": "Stall20_10", "title": "scavenger", "role": "Villager"},
+  {"name": "Waste33Man_5", "like": "Stall20_5", "title": "scavenger", "role": "Villager"},
+  {"name": "Waste33Woman_1", "like": "Stall20_4", "title": "scavenger", "role": "VillageWoman"},
+  {"name": "Waste33Woman_2", "like": "Stall20_6", "title": "scavenger", "role": "VillageWoman"},
+  {"name": "Waste33Woman_3", "like": "Stall20_11", "title": "scavenger", "role": "VillageWoman"},
+  {"name": "Waste33Woman_4", "like": "Stall20_8", "title": "scavenger", "role": "VillageWoman"},
+  {"name": "Waste33Guard_1", "like": "Stall20_1", "title": "gate guard", "role": "Militia"},
+  {"name": "Waste33Guard_2", "like": "Stall20_10", "title": "gate guard", "role": "Militia"},
+  {"name": "Waste33Guard_3", "like": "Stall20_4", "title": "gate guard", "role": "Militia"}
+ ],
+ "guard_like": "Militia1",
+ "guard_weapon": "Raider_Axe32",
+ "lines": {
+  "villager": ["The pump gives us forty litres before it coughs. We count every one.", "That wall was three buses and a lorry once. Now it is {village}.", "Dust coming. You can taste it a day before you see it.", "I walk the old road at first light, before the heat and before the raiders are up.", "Copper for water, water for beans. That is the whole market.", "If you hear an engine out there, lie down and stay down.", "There were lights on that horizon once, all night long, and nobody thought to look at them.", "I remember rain you could drink.", "{village} has stood eleven summers. Out here that makes it a city.", "Every raider was somebody's neighbour. Remember it. Then shoot anyway."],
+  "villagewoman": ["We sleep in a shipping container. It held shoes. I still find one now and then.", "The still runs all night. If it stops, somebody wakes. Nobody has to be told.", "My garden is four tyres and a bathtub, and it feeds six.", "You can fill your flask. You cannot fill your friend's flask.", "The wind pump sings when it needs grease. Listen: it needs grease.", "I was born under that aircraft's wing. We have moved up in the world. We live inside it now."],
+  "child": ["I found a wheel! A whole one!", "Did you see the crawlers? How many heads?", "I can steer the bus. It does not go anywhere, but I can steer it.", "When I am big I am going to be the one on the tower."]
+ },
+ "keepers": [
+  ["Everything on this stall was thrown away by somebody who is not here any more.", "Tins, batteries, blades. The blades are cleaner than the tins.", "Trade fair in {village} and the gate opens for you again."],
+  ["One mast, one transmitter, no spare. So I am careful with it.", "Most nights there is only the hiss. Then somebody answers, and nobody here sleeps until morning.", "Copper is worth more to me than gold. I cannot wind a coil out of a crown."],
+  ["Sit. The barrel is warm and the stories are free.", "I drove that bus, you know. The number nine. It was always late.", "We painted the name of {village} on the wall so that people would know somebody lives here."]
+ ],
+ "camp_guards": ["Gate's open while the sun is up. Hands where I can see them.", "Two of us, one gate, no sleep. Do not make it interesting.", "Raiders come from the east. They always come from the east. We always watch the west as well."]
+}

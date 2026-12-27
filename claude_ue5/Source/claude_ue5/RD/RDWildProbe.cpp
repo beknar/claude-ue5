@@ -76,6 +76,7 @@ int32 URDWildProbeCommandlet::Main(const FString& Params)
 	W.bMarsh29 = !FParse::Param(*Params, TEXT("NoWorld29"));
 	// (the list of 2026-12-25, PR 2: the two biomes and the village kinds, as rd.Biomes32's default; -NoWorld32: the world before them (8))
 	W.bBiomes32 = !FParse::Param(*Params, TEXT("NoWorld32")) && !FParse::Param(*Params, TEXT("NoWorld28")) && !FParse::Param(*Params, TEXT("NoWorld29"));
+	W.bForts33 = !FParse::Param(*Params, TEXT("NoWorld33"));          // (the list of 2026-12-26)
 	W.bLava29 = !FParse::Param(*Params, TEXT("NoWorld28")) && !FParse::Param(*Params, TEXT("NoWorld29"));          // (the lava rivers and pools, as the game's world has them; the probe had left them out)
 	RDWildLandmarks28Set(W, Gen->WildLandmarkBiomes, Gen->RegionLandmarkLines15);          // (the list of 2026-12-14, PR 10: the landmarks' sites the world's own)
 	W.Init(Seed, Table);
@@ -456,6 +457,45 @@ int32 URDWildProbeCommandlet::Main(const FString& Params)
 			UE_LOG(LogRDWildProbe, Display, TEXT("RDWILDPROBE wrecks31 %s: %d of %d structures, km from the port:%s (%.1f s)"), Old ? TEXT("before") : TEXT("now"), Km.Num(), All, *Ks, FPlatformTime::Seconds() - T31);
 		}
 		bOk &= FFileHelper::SaveStringToFile(Txt, *(Out / TEXT("wrecks31.txt")));
+	}
+	// (the list of 2026-12-26, PR 6, -Forts33: how many of the cells that draw a small fort or camp take the big one, by the search's numbers (its tries, how much farther
+	// from the other places, how much fall), and what refused the rest's spots; forts33.txt)
+	if (FParse::Param(*Params, TEXT("Forts33")))
+	{
+		// (a world of its own with the places' kinds, which the grid's has not)
+		FRDWildWorld Wf;
+		Wf.bPortSea = W.bPortSea; Wf.ChannelRules = W.ChannelRules; Wf.bTerraces15 = W.bTerraces15; Wf.bMarsh29 = W.bMarsh29; Wf.bBiomes32 = W.bBiomes32; Wf.bLava29 = W.bLava29; Wf.bForts33 = Wf.bVillages33 = true;
+		Wf.PoiKinds = Gen->WildPoiKinds; Wf.PoiFill = Gen->WildPoiFill; Wf.SiteKinds = Gen->WildSiteKinds; Wf.SiteFill = Gen->WildSiteFill;
+		Wf.SceneryKinds = Gen->WildSceneryKinds; Wf.SceneryFill = Gen->WildSceneryFill;
+		RDWildLandmarks28Set(Wf, Gen->WildLandmarkBiomes, Gen->RegionLandmarkLines15);
+		Wf.Init(Seed, Table);
+		TSet<FString> Fine33; for (const FRDWildSceneryKind& K : Wf.SceneryKinds) if (!K.Big33.IsEmpty()) { Fine33.Add(K.Big33); Fine33.Add(K.Name.ToString()); }
+		FString Txt; struct FTry { int32 Tries; float Clear, Rise; };
+		const int32 Nx = FMath::CeilToInt((Wf.Xn - Wf.Xs) / FRDWildWorld::SceneryCellM), Ny = FMath::CeilToInt((Wf.Ye - Wf.Yw) / FRDWildWorld::SceneryCellM);
+		TArray<FIntPoint> Cells;
+		for (const FTry& Q : { FTry{ 160, 22.f, 1.f }, FTry{ 400, 22.f, 1.f }, FTry{ 160, 22.f, 1.4f }, FTry{ 160, 22.f, 2.f } })
+		{
+			Wf.BigTries33 = Q.Tries; Wf.BigClear33 = Q.Clear; Wf.BigRiseX33 = Q.Rise; Wf.BigWhy33.Init(0, 5);
+			TMap<FString, int32> Num; const double T33 = FPlatformTime::Seconds(); TArray<FIntPoint> Got;
+			auto One = [&](const FIntPoint& C)
+			{
+				TArray<FRDWildPlace> Ps; Wf.SceneryInCell(C, Ps);
+				for (const FRDWildPlace& P : Ps) if (Wf.SceneryKinds.IsValidIndex(P.Scenery)) { const FString Nm = Wf.SceneryKinds[P.Scenery].Name.ToString(); if (Fine33.Contains(Nm)) { ++Num.FindOrAdd(Nm); Got.Add(C); } }
+			};
+			if (Cells.Num() == 0)
+			{
+				// (the first time every cell of the wasteland's regions; then those that drew one)
+				for (int32 I = 0; I < Nx && Got.Num() < 240; ++I) for (int32 J = 0; J < Ny && Got.Num() < 240; ++J)
+					if (Wf.BiomeName(Wf.BiomeAt(Wf.Xs + (I + 0.5) * FRDWildWorld::SceneryCellM, Wf.Yw + (J + 0.5) * FRDWildWorld::SceneryCellM)) == TEXT("wasteland")) One(FIntPoint(I, J));
+				Cells = Got;
+			}
+			else for (const FIntPoint& C : Cells) One(C);
+			FString L = FString::Printf(TEXT("tries %d clear %.0f rise x%.1f:"), Q.Tries, Q.Clear, Q.Rise);
+			for (const TPair<FString, int32>& Nk : Num) L += FString::Printf(TEXT(" %s %d"), *Nk.Key, Nk.Value);
+			L += FString::Printf(TEXT(" | refused: ground %d town %d slope %d places %d; taken %d | %d cells, %.1f s"), Wf.BigWhy33[0], Wf.BigWhy33[1], Wf.BigWhy33[2], Wf.BigWhy33[3], Wf.BigWhy33[4], Cells.Num(), FPlatformTime::Seconds() - T33);
+			UE_LOG(LogRDWildProbe, Display, TEXT("RDWILDPROBE forts33 %s"), *L); Txt += L + TEXT("\n");
+		}
+		bOk &= FFileHelper::SaveStringToFile(Txt, *(Out / TEXT("forts33.txt")));
 	}
 	// (the list of 2026-12-14's PR 6, -Ground28Find=<layer>,<x>,<y>[;<layer>,<x>,<y>...]: 888 ground28's finder at each point (a layer's
 	// edge, a point well on it), why the points off it were refused, the jungles' share round it, into ground28find.txt)
