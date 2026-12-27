@@ -274,6 +274,7 @@ void ARDDungeonGenerator::TickBuilding17(float Dt)
 			};
 			Lay(R->Inner, false);
 			Lay(R->Shell, true);
+			DressBuildingWindows33(A, S);          // (the list of 2026-12-26: the same furnace in its windows as from the street, RDList33d.cpp)
 		}
 		// (the list of 2026-11-27: glass left as it is, every other window boarded on its inside; no street captured)
 		// (up there: every window boarded inside, glass too, nothing of the street captured (the user's choice of 2026-11-30); its windows' boxes

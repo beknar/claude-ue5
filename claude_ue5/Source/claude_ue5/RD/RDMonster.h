@@ -19,6 +19,7 @@
 #include "RDMonster.generated.h"
 
 class ARDSection;
+class ARDDungeonGenerator;
 class UMaterialInstanceDynamic;
 class UFXSystemComponent;
 class UStaticMesh;

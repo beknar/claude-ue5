@@ -60,6 +60,7 @@ UStaticMeshComponent* ARDDungeonGenerator::LayPiece32(ARDWildChunk* C, const FRD
 	if (!Sm) return nullptr;
 	if (Pitch != 0.f) Sm->SetRelativeRotation(FRotator(Pitch, Yaw, 0.f));
 	Sm->ComponentTags.Add(TEXT("RDVillage32"));
+	DressVillageWindow33(Sm);          // (the list of 2026-12-26: RDList33d.cpp)
 	const FTransform T = Sm->GetComponentTransform();
 	const uint32 Hk = HashCombine(GetTypeHash(FMath::RoundToInt(At.X * 10.0)), GetTypeHash(FMath::RoundToInt(At.Y * 10.0)));
 	for (const FRDVillageMove32& M : Pc.Moves)

@@ -584,6 +584,14 @@ public:
 	static FString DifficultyName(int32 D);
 	/** (the list of 2026-12-26, PR 2: RDList33a.cpp) what a difficulty does, in a line of words for the Gameplay page */
 	static FString DifficultyWords33(int32 D);
+	/** PR 5 (RDList33d.cpp): the forge windows' furnaces, one a building (rd.ForgeWindows33); GetWindows33 "building|number|piece's share|x|y|z|yaw|
+	 *  mesh|town or village|has its material" */
+	UPROPERTY(EditAnywhere, Category = "RandomDungeon|List33") TObjectPtr<UMaterialInterface> ForgeWindowMat33;
+	bool DressWindow33(class UStaticMeshComponent* C, TFunctionRef<float(const FVector&)> Building) const;
+	void DressBuildingWindows33(AActor* A, const ARDSection* S) const;
+	void DressVillageWindow33(class UStaticMeshComponent* C) const;
+	void RefreshWindows33();
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List33") TArray<FString> GetWindows33(int32 Most = 20000) const;
 	/** PR 4 (RDList33c.cpp): the game records itself (F9, rd.Record); "state|file|frames|left out|s|sound s|silence s|w|h|the card's|peak|
 	 *  error|button|its box on the viewport x0|y0|x1|y1" */
 	static bool IsRecording33();

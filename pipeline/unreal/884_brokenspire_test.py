@@ -31999,3 +31999,101 @@ def step_port31look():
 
 
 STEPS.update({"forge31": step_forge31, "rail31": step_rail31, "mage31": step_mage31, "port31look": step_port31look})
+
+
+# ==================================================================================================== the list of 2026-12-26
+SHOT33 = lambda name: shot_file16(name)
+PNG33 = lambda p, b: png_look31(p, b)
+
+
+def look33(at, out, name, d=330.0):
+    """the window whose glass has its middle at `at`, straight on from d cm before it (a camera of the test's own, 90 degrees): the picture's path"""
+    q = V(at.x + out.x * d, at.y + out.y * d, at.z); a = G["gen"].lay_test_camera32(q, unreal.MathLibrary.find_look_at_rotation(q, at)); G["pc"].set_view_target_with_blend(a); yield from rwait(2.0)
+    p = yield from SHOT33(name); G["pc"].set_view_target_with_blend(G["pawn"]); a.destroy_actor(); return p
+
+
+def grid33(path, w, h, d=330.0, nu=6, nv=8):
+    """the glass of a window w x h cm seen by look33, in nu x nv cells: each cell's brightness less its row's mean (every window brightens toward its sill), and the glass's mean colour"""
+    hu, hv = w / 2.0 / d / 2.0, h / 2.0 / d / 2.0 * 16.0 / 9.0; bx = {}
+    for j in range(nv):
+        for i in range(nu): bx[(i, j)] = (0.5 - hu + 2 * hu * i / nu, 0.5 - hv + 2 * hv * j / nv, 0.5 - hu + 2 * hu * (i + 1) / nu, 0.5 - hv + 2 * hv * (j + 1) / nv)
+    m = PNG33(path, bx); L = [[m[(i, j)]["luma"] for i in range(nu)] for j in range(nv)]; rgb = [sum(m[k]["rgb"][c] for k in m) / len(m) for c in range(3)]
+    return [v - sum(r) / nu for r in L for v in r], rgb
+
+
+def corr33(a, b):
+    s = math.sqrt(sum(x * x for x in a) * sum(y * y for y in b)); return round(sum(x * y for x, y in zip(a, b)) / s, 3) if s > 1e-6 else 0.0
+
+
+def judge33(res, failed, pics, w, h):
+    """pics: {"own": [paths, one a building], "again": the first's once more, "old": [paths with the switch at 0]}"""
+    g = {k: [grid33(p, w, h) for p in v if p] for k, v in pics.items()}; own, old = g["own"], g["old"]; pair = lambda q: [corr33(q[i][0], q[j][0]) for i in range(len(q)) for j in range(i)]
+    res["alike"] = {"own": pair(own), "own_most": max(pair(own), default=None), "old_least": min(pair(old), default=None), "same_window_again": corr33(own[0][0], g["again"][0][0]) if own and g["again"] else None}
+    mean = lambda q: [round(sum(x[1][c] for x in q) / max(len(q), 1)) for c in range(3)]; lum = lambda c: 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]
+    res["colour"] = {"own": [[round(v) for v in x[1]] for x in own], "own_mean": mean(own), "old_mean": mean(old), "ratio": round(lum(mean(own)) / max(lum(mean(old)), 1.0), 2)}
+    if len(own) < 4 or len(old) < 2 or not g["again"]: failed.append("too few pictures"); return
+    a = res["alike"]
+    if a["old_least"] < 0.8: failed.append("the measure does not see the old windows alike")
+    if a["same_window_again"] < 0.7: failed.append("the same window is not alike twice")
+    if a["own_most"] >= 0.6: failed.append(f"two buildings alike ({a['own_most']})")
+    if not 0.5 <= res["colour"]["ratio"] <= 1.6: failed.append("not as bright as the old")
+    if any(not (x[1][0] > x[1][1] > x[1][2]) for x in own): failed.append("a window that is no fire")
+
+
+def panes33(cs, ends, lo, hi):
+    """[(the glass's middle, the way it looks, w, h, the piece's place)] of the pieces whose mesh's name ends so: lo, hi its glass in the piece's frame (cm: x, half width, foot; top)"""
+    out = []
+    for c in cs:
+        m = c.get_editor_property("static_mesh")
+        if not m or not m.get_name().endswith(ends): continue
+        n = c.get_instance_count() if isinstance(c, unreal.InstancedStaticMeshComponent) else 1
+        for i in range(n):
+            t = c.get_world_transform() if n == 1 and not isinstance(c, unreal.InstancedStaticMeshComponent) else c.get_instance_transform(i, True)
+            if isinstance(t, tuple): t = t[-1]
+            P = lambda x, y, z: unreal.MathLibrary.transform_location(t, V(x, y, z)); a = P(lo[0], 0, (lo[2] + hi) / 2.0); o = P(lo[0] + 100.0, 0, (lo[2] + hi) / 2.0); d = V(o.x - a.x, o.y - a.y, 0); k = math.hypot(d.x, d.y) or 1.0
+            out.append((a, V(d.x / k, d.y / k, 0), math.dist(P(0, lo[1], 0).to_tuple(), P(0, -lo[1], 0).to_tuple()), P(0, 0, hi).z - P(0, 0, lo[2]).z, t.translation))
+    return out
+
+
+def clear33(at, out, d=330.0):
+    h = unreal.SystemLibrary.line_trace_single(UES.get_game_world(), V(at.x + out.x * d, at.y + out.y * d, at.z), V(at.x + out.x * 40.0, at.y + out.y * 40.0, at.z), unreal.TraceTypeQuery.ECC_VISIBILITY, False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
+    h = h.to_tuple() if h else None; return not (h and h[0])
+
+
+def step_windows33():
+    """the list of 2026-12-26, PR 5 (986 windows; RD/RDList33d.cpp): "vary this pattern for every building": Ashenreach's buildings each with a number of their own, next-door
+    ones never nearly the same; at 21:00 the works' windows (F_Wall) of up to eight buildings straight on: no two alike (their cells' brightness correlated under 0.6), one of them alike
+    to itself 6 s later, the old windows (rd.ForgeWindows33 0) alike with the same measure; as bright and as warm as the old; the time it takes"""
+    res = {}; failed = []; quiet(True); h0 = G["gen"].get_town_hour(); cv = lambda v: unreal.SystemLibrary.execute_console_command(UES.get_game_world(), v)
+    try:
+        yield from city31_in("Ashenreach"); g = G["gen"]; g.set_town_hour(21.0); cv("rd.Weather clear"); cv("rd.Hide25 7"); cv("DisableAllScreenMessages"); hud24(False); G["pawn"].set_actor_hidden_in_game(True); yield from rwait(5.0)
+        W = [str(l).split("|") for l in g.get_windows33()]; T = [w for w in W if w[8] == "town"]; num = {}
+        for w in T: num.setdefault(int(w[0]), set()).add(w[1])
+        res["pieces"] = len(T); res["buildings"] = len(num); one = {k: float(next(iter(v))) for k, v in num.items()}; ks = sorted(one)
+        res["not_dressed"] = sum(1 for w in T if w[9] != "1" or float(w[1]) < 0); res["two_numbers"] = sum(1 for v in num.values() if len(v) > 1); near = [abs(one[a] - one[b]) for a, b in zip(ks, ks[1:]) if b == a + 1]; res["next_door_least"] = round(min(near, default=1.0), 3)
+        if len(T) < 50 or res["not_dressed"] or res["two_numbers"]: failed.append("windows without their building's number")
+        if res["next_door_least"] < 0.05: failed.append("next-door buildings nearly the same")
+        by = {(round(float(w[3])), round(float(w[4])), round(float(w[5]))): int(w[0]) for w in T}; pick = {}
+        for p in panes33(isms(section()), "F_Wall", (10.0, 68.0, 56.0), 200.0):
+            b = by.get((round(p[4].x), round(p[4].y), round(p[4].z)))
+            if b is not None and b not in pick and clear33(p[0], p[1]): pick[b] = p
+        L = list(pick.items())[:8]; res["pictured"] = [b for b, _ in L]; pics = {"own": [], "again": [], "old": []}
+        if L:
+            for i_, (b, p) in enumerate(L):
+                put(V(p[0].x + p[1].x * 600.0, p[0].y + p[1].y * 600.0, 0), z=0.0); pics["own"].append((yield from look33(p[0], p[1], f"windows33_{b}")))
+                if i_ == 0: pics["again"].append((yield from look33(p[0], p[1], f"windows33_{b}_again")))          # (at once: the smoke drifts up to 4 cm/s)
+            cv("rd.ForgeWindows33 0"); yield from rwait(2.0)
+            for b, p in L[:3]: put(V(p[0].x + p[1].x * 600.0, p[0].y + p[1].y * 600.0, 0), z=0.0); pics["old"].append((yield from look33(p[0], p[1], f"windows33_{b}_old")))
+            cv("rd.ForgeWindows33 1"); yield from rwait(1.0); judge33(res, failed, pics, L[0][1][2], L[0][1][3])
+        else: failed.append("no window to picture")
+        sq = place("square"); put(V(sq.x, sq.y, 0), z=0.0); yield from rwait(2.0); res["street"] = os.path.basename((yield from cam31(V(sq.x - 900.0, sq.y, sq.z + 260.0), V(sq.x + 4000.0, sq.y + 300.0, sq.z + 900.0), "windows33_street")) or "")
+    except Exception as e_:
+        import traceback; res["error"] = str(e_) + traceback.format_exc()[-900:]; failed.append("error")
+    finally:
+        for f_ in (lambda: cv("rd.ForgeWindows33 1"), lambda: cv("rd.Hide25 0"), lambda: hud24(True), lambda: G["gen"].set_town_hour(h0), lambda: quiet(False), lambda: G["pawn"].set_actor_hidden_in_game(False)):
+            try: f_()
+            except Exception: pass
+    step_result("windows33", not failed, failed=failed, **res)
+
+
+STEPS["windows33"] = step_windows33
