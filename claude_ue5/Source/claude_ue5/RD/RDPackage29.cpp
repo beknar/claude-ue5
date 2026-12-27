@@ -28,7 +28,8 @@ bool ARDDungeonGenerator::TickGoBiome29(APawn* P, float Now, FString& Why)
 		GI->Go15Name.ReplaceInline(TEXT("_"), TEXT(" "));          // (a command line's argument holds no space)
 		// (the list of 2026-12-24: "biome:lava", "biome:lava river": on a lava's bank by rd.GoToLava's way, facing it)
 		// (the list of 2026-12-25: "biome:village forge" (holy, arcane): to the square of the nearest village of that kind)
-		const FString R = GI->Go15Name.StartsWith(TEXT("village")) ? ConsoleGoToVillage32(GI->Go15Name.Mid(7).TrimStartAndEnd()) : GI->Go15Name.StartsWith(TEXT("lava")) ? ConsoleGoToLava31(GI->Go15Name.Mid(4).TrimStartAndEnd()) : ConsoleGoToBiome(GI->Go15Name);
+		// (the list of 2026-12-26: "biome:place raiders' fort": by rd.GoToPoi's way, to the nearest of that kind)
+		const FString R = GI->Go15Name.StartsWith(TEXT("place ")) ? (ConsoleGoToPlace(GI->Go15Name.Mid(6)) ? FString(TEXT("ok|")) + GI->Go15Name : FString(TEXT("no|no such place"))) : GI->Go15Name.StartsWith(TEXT("village")) ? ConsoleGoToVillage32(GI->Go15Name.Mid(7).TrimStartAndEnd()) : GI->Go15Name.StartsWith(TEXT("lava")) ? ConsoleGoToLava31(GI->Go15Name.Mid(4).TrimStartAndEnd()) : ConsoleGoToBiome(GI->Go15Name);
 		UE_LOG(LogRDPackage29, Log, TEXT("RDGO29 biome %s: %s"), *GI->Go15Name, *R);
 		if (!R.StartsWith(TEXT("ok|")))
 		{
@@ -54,6 +55,16 @@ bool ARDDungeonGenerator::TickGoBiome29(APawn* P, float Now, FString& Why)
 		{
 			Where = TEXT("no village"); double Best = 25000.0;
 			for (const FVillage32& V : Villages32) if (const double D = FVector2D::Distance(V.MidM * 100.0, FVector2D(L)); D < Best) { Best = D; Where = FString::Printf(TEXT("village %s %d"), VillageKind32(V.Style), V.Pieces.Num()); }
+		}
+		if (GI->Go15Name.StartsWith(TEXT("place ")))
+		{
+			// (a fort or a camp: its kind and how many of its pieces stand)
+			Where = TEXT("place none"); double Best = 25000.0;
+			for (const FFort33& F : Forts33) if (const double D = FVector2D::Distance(F.At * 100.0, FVector2D(L)); F.Chunk.IsValid() && WildSceneryKinds.IsValidIndex(F.Kind) && D < Best)
+			{
+				int32 N = 0; for (const TWeakObjectPtr<UPrimitiveComponent>& C : F.Comps) N += C.IsValid() ? 1 : 0;
+				Best = D; Where = FString::Printf(TEXT("place %s %d"), *WildSceneryKinds[F.Kind].Name.ToString(), N);
+			}
 		}
 		const double Fps = GI->Go15Frames29 / FMath::Max(Dt, 0.001);
 		WriteTestMark(TEXT("biome"), FString::Printf(TEXT("%s|%.1f|%.0f"), *Where, Fps, Dt));

@@ -205,6 +205,7 @@ So plate turns swords, chain and scale turn arrows, and leather and padding soak
 - **Sets and the maps** (the list of 2026-12-09):
   - Each set of rooms is numbered within its tier ("Set 5 · Tier 2") and outlined on the minimap and the big map, hers brighter.
   - The tier panel's rows read "Set n · Tier t" and "Total Tier t".
+  - The bar under them shows how near the next tier is to opening, and the line under it what is still missing (rooms, monsters, chests). It is full only when the tier opens.
   - A room's name shows on the maps only once she has been in it.
 - **Fixes she may notice:**
   - The fountain room always has its fountain.
@@ -343,9 +344,13 @@ W / S, the arrows or the D-pad choose a line; A / D, the arrows or the D-pad cha
 
 - **Main page:** Resume, Save the game, Load a game, Options, Gameplay, (in a dungeon) Return to its town, Choose another hero (a new game), Quit.
 - **Options:** Overall volume, Action sounds, Environment sounds, Music, Controls hint, Quest window, Structures (Immersive Interiors / Closed Structures, `docs/game-modes.md`), Resolution, Display mode (fullscreen, windowed fullscreen, windowed), Upscaler (TSR, or with an NVIDIA RTX card DLAA and DLSS Quality, Balanced, Performance, Ultra Performance), Apply display settings, Back. Fullscreen offers the common sizes up to the screen's own (the desktop's size, whatever mode the game left the screen in); Windowed Fullscreen offers the screen's own and 720, 900, 1080 and 1440 lines at its aspect: the window covers the screen and the game draws at the size chosen, scaled up to fill it (the list of 2026-11-30, `RD/RDDisplay20.cpp`).
-- **Gameplay:** "When you die" (keep your items, or drop them where you fall); Difficulty: Easy, Fair (the default), Difficult, Hell. The monsters' hit points and blows are x 0.6, 1, 1.5 or 2.5; Hell also brings 1.25 times as many monsters and makes 20 % of them elites (x 1.6 hit points, x 1.25 blows). Her allies and summons are not scaled (`DifficultyScale`, `RDMistward4.cpp`, `RDMonster.cpp`).
+- **Gameplay:** "When you die" (keep your items, or drop them where you fall); Difficulty, a slider of four stops: Easy, Fair (the default), Difficult, Hell. The monsters' hit points and blows are x 0.6, 1, 1.5 or 2.5; Hell also brings 1.25 times as many monsters and makes 20 % of them elites (x 1.6 hit points, x 1.25 blows). Her allies and summons are not scaled (`DifficultyScale`, `RDMistward4.cpp`, `RDMonster.cpp`). Crowd (Low, Medium, High: 40, 60 or 80 people on a city's square by day). Record (starts and stops a recording, as F9 does) and Record button (shown or hidden on the screen).
 - **Save the game:** type a name (letters, digits, spaces, hyphens, apostrophes; 40 at most); Backspace deletes (held, it repeats), Delete clears; Up / Down choose a save to write over; Enter (A) saves.
 - **Load a game:** the autosave and the named saves as cards, newest first; Enter, Space or A loads one.
+
+### Recording the game
+
+F9 starts and stops a recording of the game, picture and sound, into your Videos folder, `claude_ue5\<date>_<time>.mp4`. The plate "F9 Record" beside the minimap does the same when clicked while the pointer shows, as do the Gameplay page's "Record" and `rd.Record`. "Record button" on the Gameplay page (or `rd.RecordButton 0`) takes the plate off the screen; F9 still works. While it records the plate is not drawn, so it is not in the video, and a recording goes on through a change of level. Only the game's own picture and sound are taken: never the desktop, never the microphone. It stops by itself with less than 2 GB free on the disk, and it does not record a screen in HDR (`RD/RDList33c.cpp`).
 
 ### The hero menu
 
@@ -363,13 +368,15 @@ The console key (`) opens and shuts it; no gamepad button opens it. Enter runs a
 | `rd.Weather <clear ... whiteout, dust, or 0-10> [light, moderate, strong, violent]`, `rd.Weather auto` | sets and holds the weather in the towns and wilds, or lets it go |
 | `rd.GoTo <brokenspire, velmorrath, ashenreach, graymourne, kethrys, heaven>` | travels to a city, found or not |
 | `rd.Pois [all, hide]` | shows every place on the map and lists the nearest 40 (or all); hide: only those found; towers, lookouts, waystones and landmarks by their whole names |
-| `rd.GoToPoi <number or name>` | goes to a listed place (the wilds only), a whole name taken too |
+| `rd.GoToPoi <number or name>` | goes to a listed place (the wilds only), a whole name taken too; the dinosaur steppes' and the wasteland's places from anywhere on the continent: `raiders' fort`, `scavengers' camp`, `petrol station`, `giants' nest`, `bunker`... |
 | `rd.Tier <1-30, 0>` | her growth tier for testing (0: the game's own) |
 | `rd.RevealMap [off]` | the whole map shown |
 | `rd.MapTeleport [off]` | with the map revealed, a click on the big map teleports her; in the wilds every mark the map draws is a target, revealed or not (a tower at its foot by its cave's mouth, lookouts, caves, waystones, quests' places, roamers, giants), named on the key's line, and she is put down clear of the thing |
 | `rd.RunSpeed <1, 2, 3, 5, 10, 15, 20, 30, 40>` | her running speed on every map (the cities, the castle, the dungeons, the wilds) |
 | `rd.GoToBiome <name or a part of it>` | puts her on the nearest dry ground of that biome (the wilds only); with no name or one it does not know, lists the biomes. `help rd.GoToBiome` in the console lists every biome the world has land of, wrapped to the console's width |
-| `rd.GoToVillage <forge, holy or arcane>` | puts her at the nearest village of that kind (the wilds only) |
+| `rd.GoToVillage <forge, holy, arcane or wasteland>` | puts her at the nearest village of that kind (the wilds only) |
+| `rd.Record [start or stop]` | records the game (with no word: the other of the two) |
+| `rd.RecordButton <0 or 1>` | the record plate off or on the screen, kept |
 | `rd.GoToLava [river, pool or gully]` | puts her at the edge of the nearest lava (the wilds only) |
 | `rd.SquareCount` | counts everyone in the town square of the city she is in, by kind |
 | `rd.SquareNPCs <0-130>`, `rd.SquareNPCs reset` | sets the number of people in this city's square by day (kept with the save), or gives the Crowd line back |
@@ -1913,17 +1920,20 @@ Two lands of the list of 2026-12-25 (`SourceArt/list32/`). Each took the place o
 - Mutants, the dead and raiders fight each other. She earns nothing for a kill between them.
 - **Gunmen** shoot from their barrels, have a magazine and reload it, mostly behind cover. No firearm is hers to take.
 - **A vehicle** is fought as any monster. Lightning hurts all four 35 % more and blunt weapons 20 to 25 %; piercing hurts them least. It smokes as it is hurt, then burns, blows up and leaves a solid wreck; some of its crew may climb out. A solid thing between her and it stops a charge.
-- **Places:** abandoned cars and a bus to search, a broken road, a dead power line, junk heaps, a petrol station, ruined houses, a bunker, a crashed cargo plane, billboards, a raiders' fort, and a scavengers' camp that buys, sells and gives rest.
+- **Places:** abandoned cars and a bus to search, a broken road, a dead power line, junk heaps, a petrol station, ruined houses, a bunker, a crashed cargo plane, billboards, raiders' forts, and scavengers' camps that buy, sell and give rest. Each is marked on her maps once found, and `rd.GoToPoi` goes to any of them.
+- **A big raiders' fort:** a ring of scrap wall with a walk on it, a gatehouse and three watchtowers to climb. Fifteen raiders: riflemen on the towers and the walk, who keep their posts, others in the yard, and a chief with a name.
+- **A big scavengers' camp:** the same ring with an open gate and two guards, homes to walk into, a healer's tent, a market stand, a kitchen, gardens and a radio mast. Its people work by day and sleep by night. Where the land has no room for the big ones, the small ones stand.
 - **Finds:** Scrap Metal (does for an Iron Ingot), Old Battery and Engine Part to sell, Spent Cartridges, Tin of Beans, and a Canteen of Water: the heat builds 50 % slower for 4 minutes.
 - **Rusty weapons**, 10 % stronger than their like and worn out in 60 % of its blows: Rusty Machete (as the Orc Cleaver), Saw-Blade Axe (Toothed Bone Sword), Rebar Club (Spiked Mace), Pipe Wrench (Scrap Club), Spiked Bat (Bone Club). They are found on raiders and in the wasteland's places, and nowhere else.
 
-### The forge, holy and arcane villages
+### The forge, holy, arcane and wasteland villages
 
 As big as the other villages: 8 houses or more to walk into, a wall and gates of their own, lamps from dusk to dawn, a symbol of their own on the maps.
 
 - **The forge village**, after Ashenreach: brick, brass and iron, a giant forge, a chimney, a water tower, steam and smoke. Small clankers walk its paths and wait for her to pass.
 - **The holy village**, after Vel Morrath: white marble and gold, a temple, a bell tower, a rotunda and an arch. Its priest makes her whole with F for half a town healer's price.
 - **The arcane village**, after Kethrys Spire: spires, a domed tower, houses banded with runes, stones that float and turn. Creatures of light walk it.
+- **The wasteland village**, in the wasteland only: homes made of containers, stacked cars, a bus and half an aeroplane, round a water tower with a wind pump; a radio mast, a scrap stall, solar panels, fires in barrels, and a scrap wall with its own gates.
 
 ### The structures' challenges
 

@@ -505,3 +505,10 @@ Every rule a switch on the generator ("Mistward2" category), on in Mistward and 
 
 - **Fired once is not played once**: 38 of the game's fired-and-forgotten effects (hits, muzzles, bursts, traps, the Blood Nova's dome, the horse's dust) could go on for ever, unseen but ticked and drawn: 41 were left running after the test's fight, none with the rule. `RDFxEnd31(component, life)` after a spawn tells it to end after 6 s (or its own life), and takes it away 4 s later if its particles never die (a shield's do not).
 - **Two hundred left-over systems cost 2.3 to 2.9 ms a frame in the editor**: a cost that grows with how long she has played shows in no fresh game's reading. Count what is alive at a test's end as well as its frame time.
+
+## The Gameplay page, the recorder (the list of 2026-12-26, PRs 2 and 4: `868 menu33,tierbar33,record33`)
+
+- **HighResShot takes the HUD's canvas and no Slate widget**: the recorder's plate was in no picture. `shot showui` takes both.
+- **A test that moves the mouse turns Slate's own moves off** (`Slate.EnableSyntheticCursorMoves 0`): with the window in the background Slate sent the real cursor's place between the test's press and its release, and the slider jumped.
+- **A game without the focus is mute**: the package's recording, drawn offscreen, was 89 s of silence (peak 0.0000) and the check, which asked only for the sound's length, had no word for it. The test's run sets `FApp::SetUnfocusedVolumeMultiplier(1)`, and the check asks for a peak.
+- **Media Foundation's writer holds a stream that is far ahead of the other**: over a long level load the recorder wrote the silence up to the next frame first, `WriteSample` waited for that frame, and the same thread was to bring it: the recording hung and its file was never closed. A short load (the castle's) passed. `MF_SINK_WRITER_DISABLE_THROTTLING`, and a bound of our own on the frames waiting. Record over the longest load there is, not the nearest.

@@ -8774,3 +8774,33 @@ Each new kind of village against the same village in plain buildings (`rd.Villag
 
 All three are over the plan's limit of 0.9 by their means. The arcane village costs about 7 % and the holy one about 5 %; the holy one's plain buildings read 39.9 to 43.2, so its share is the less certain.
 "no village" in the record's lines with the switch at 0 means that none of the new buildings were laid: the place is chosen from the world, whatever the switch.
+
+## List 33: the wasteland's forts, camps and villages, the forge windows (4K, DLSS Ultra Performance; 2026-12-27)
+
+The Shipping packages before (`builds\list32`) and after ([improvements33.txt](improvements33.txt), `builds\list33`), 3840 x 2160 on the RTX 3060, two games each, turn about
+(`perf_mistward.ps1 -Upscaler 5 -SquareDynRes 0`, the same places in the same world; `SourceArt/perf16/perf_L33_old_a`, `old_b`, `new_a`, `new_b`):
+
+| Place | Before (two games) | After | Change | GPU ms, before | after |
+|---|---|---|---|---|---|
+| Ashenreach, square, 12:00 | 37.0 / 37.3 | 35.3 / 38.1 | -1 % | 25.8 / 25.6 | 26.9 / 25.0 |
+| Graymourne, square, 12:00 | 40.2 / 41.2 | 39.7 / 37.8 | -5 % | 23.8 / 23.2 | 24.1 / 25.1 |
+| Vel Morrath, square, 12:00 | 35.2 / 35.9 | 35.1 / 36.1 | +0 % | 26.9 / 26.5 | 27.1 / 26.2 |
+| Kethrys Spire, square, 12:00 | 35.4 / 35.5 | 34.7 / 35.3 | -1 % | 26.7 / 26.8 | 27.4 / 26.8 |
+| grasslands, biome, 12:00 | 46.1 / 45.3 | 46.0 / 44.2 | -1 % | 20.7 / 21.2 | 20.7 / 21.6 |
+| marshes, biome, 12:00 | 43.3 / 43.8 | 43.3 / 44.2 | +0 % | 22.2 / 22.0 | 22.2 / 21.7 |
+| dinosaur steppes, biome, 12:00 | 43.6 / 44.4 | 43.6 / 44.4 | +0 % | 22.1 / 21.7 | 22.0 / 21.7 |
+| wasteland, biome, 12:00 | 45.6 / 45.9 | 45.5 / 46.5 | +1 % | 21.1 / 20.9 | 21.1 / 20.6 |
+| wasteland, run, 12:00 | 44.5 / 44.8 | 44.5 / 45.4 | +1 % | 21.5 / 21.5 | 21.6 / 21.1 |
+
+No change is claimed. Nothing of this list is in Graymourne, and the builds before it read 37.1 to 41.2 there over two days, so its -5 % is within what one place reads from game to game.
+
+The new places at the same 4K settings, each game counted for 15 seconds (`SourceArt/perf16/wasteland33_3840x2160.txt`):
+
+| Place | Frames a second (two games) | With its switch at 0 |
+|---|---|---|
+| before a raiders' fort | 45.8 / 45.7 | 37.4 / 35.3 (a small fort) |
+| before a scavengers' camp | 46.2 / 46.3 | 48.2 / 48.3 (a small camp) |
+| a wasteland village | 41.8 / 43.9 | not measured (the command finds no such village then) |
+| the wasteland while the game records itself | 40.7 / 40.7 | 43.3 / 43.2 (not recording): recording costs about 6 % |
+
+The switch at 0 puts her before the nearest small one, which may be another place with another view, so the two columns are not the cost of the size alone.

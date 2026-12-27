@@ -1,0 +1,136 @@
+{
+ "tag": "r33d",
+ "plan": [
+  "record33"
+ ],
+ "level": "mistward_castle",
+ "steps": [
+  {
+   "step": "record33",
+   "ok": true,
+   "before": {
+    "state": "off",
+    "file": "",
+    "frames": 0.0,
+    "dropped": 0.0,
+    "s": 0.0,
+    "sound_s": 0.0,
+    "silence_s": 0.0,
+    "w": 0.0,
+    "h": 0.0,
+    "hw": 0.0,
+    "peak": 0.0,
+    "error": "",
+    "button": 1.0,
+    "x0": 2392.0,
+    "y0": 23.0,
+    "x1": 2557.0,
+    "y1": 66.0
+   },
+   "plate_picture": [
+    "ScreenShot00002.png"
+   ],
+   "viewport": [
+    3104.0,
+    1790.0
+   ],
+   "fps_off": 28.3,
+   "key": "",
+   "starts": true,
+   "plate_while": 0.0,
+   "fps_on": 27.0,
+   "sound": "CompileFailed_Cue",
+   "stops": true,
+   "after": {
+    "state": "off",
+    "file": "E:\\code\\claude-ue5\\claude_ue5\\Saved\\Screenshots\\WindowsEditor\\rec33\\2026-12-27_01-54-07.mp4",
+    "frames": 232.0,
+    "dropped": 6.0,
+    "s": 8.554,
+    "sound_s": 8.555,
+    "silence_s": 0.0,
+    "w": 2498.0,
+    "h": 1440.0,
+    "hw": 1.0,
+    "peak": 0.1918,
+    "error": "",
+    "button": 1.0,
+    "x0": 1394.0,
+    "y0": 23.0,
+    "x1": 2557.0,
+    "y1": 66.0
+   },
+   "between_keys_s": 8.88,
+   "said": [
+    true
+   ],
+   "file": {
+    "bytes": 11318535,
+    "streams": [
+     "Stream #0:0[0x1](und): Video: h264 (High) (avc1 / 0x31637661), yuv420p(tv, bt709, progressive), 2498x1440 [SAR 1:1 DAR 1249:720], 10386 kb/s, 27.12 fp",
+     "Stream #0:1[0x2](und): Audio: aac (LC) (mp4a / 0x6134706D), 48000 Hz, stereo, fltp, 192 kb/s (default)"
+    ],
+    "duration": 8.58,
+    "frames": 232,
+    "luma": [
+     78,
+     88,
+     209
+    ],
+    "longest_gap_s": 0.264,
+    "backwards": 0,
+    "sound_s": 8.58,
+    "rms": [
+     532,
+     3052
+    ]
+   },
+   "flash_at": 6.852183,
+   "sound_at": 6.98,
+   "apart_ms": 128,
+   "hidden": [
+    0.0,
+    0.0
+   ],
+   "lines": [
+    "slider|Difficulty|Fair|1|4",
+    "note|Monsters as they were made: the game's own balance.",
+    "choice|When you die|drop your items where you fall",
+    "choice|Crowd|Medium",
+    "choice|Record the game|On  (F9 stops it)",
+    "choice|Record button|hidden",
+    "button|Back"
+   ],
+   "console": [
+    true,
+    true,
+    true,
+    2.808,
+    ""
+   ],
+   "conds": {
+    "no_error": true,
+    "plate_before": true,
+    "starts": true,
+    "no_plate_while": true,
+    "stops": true,
+    "h264_aac": true,
+    "shape": true,
+    "length": true,
+    "sound_as_long": true,
+    "every_frame": true,
+    "not_silent": true,
+    "not_black": true,
+    "in_step": true,
+    "hidden": true,
+    "page": true,
+    "console": true
+   },
+   "failed": []
+  }
+ ],
+ "windows_hidden": "Message Log",
+ "error": null,
+ "saves_put_back": 0,
+ "windows_shown_again": 1
+}

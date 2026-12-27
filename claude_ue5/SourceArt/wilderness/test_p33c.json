@@ -1,0 +1,1011 @@
+{
+ "tag": "p33c",
+ "plan": [
+  "places33",
+  "windows33",
+  "forts33",
+  "village33"
+ ],
+ "level": "brokenspire",
+ "steps": [
+  {
+   "step": "places33",
+   "ok": false,
+   "kinds": {
+    "Giants' nests": {
+     "kinds": [
+      "s32_nest"
+     ],
+     "search_ms": 86,
+     "km": 14.1,
+     "landing": {
+      "at_m": [
+       -9514.4,
+       10425.5
+      ],
+      "off_m": 17.0,
+      "water": 0,
+      "swimming": false,
+      "feet_over_ground_m": 0.02,
+      "feet_over_model_m": 0.02,
+      "rise_3m": 0.3
+     },
+     "bad": [],
+     "mark": 1,
+     "art": true,
+     "map": true,
+     "mark_off": 0,
+     "found": true
+    },
+    "Hunters' nest": {
+     "kinds": [
+      "s32_raptor_nest"
+     ],
+     "search_ms": 253,
+     "km": 18.1,
+     "landing": {
+      "at_m": [
+       -2222.8,
+       17965.7
+      ],
+      "off_m": 16.0,
+      "water": 0,
+      "swimming": false,
+      "feet_over_ground_m": 0.02,
+      "feet_over_model_m": 0.03,
+      "rise_3m": 0.34
+     },
+     "bad": [],
+     "mark": 1,
+     "art": true,
+     "map": true,
+     "mark_off": 0,
+     "found": true
+    },
+    "Tar pit": {
+     "kinds": [
+      "s32_tar_pit"
+     ],
+     "search_ms": 4,
+     "km": 15.2,
+     "landing": {
+      "at_m": [
+       -7226.0,
+       13336.5
+      ],
+      "off_m": 17.0,
+      "water": 0,
+      "swimming": false,
+      "feet_over_ground_m": 0.02,
+      "feet_over_model_m": 0.03,
+      "rise_3m": 0.19
+     },
+     "bad": [],
+     "mark": 1,
+     "art": true,
+     "mark_off": 0,
+     "found": true
+    },
+    "Boneyard": {
+     "kinds": [
+      "s32_boneyard"
+     ],
+     "search_ms": 3,
+     "km": 11.4,
+     "landing": {
+      "at_m": [
+       -5563.1,
+       9978.9
+      ],
+      "off_m": 21.0,
+      "water": 0,
+      "swimming": false,
+      "feet_over_ground_m": 0.03,
+      "feet_over_model_m": 0.04,
+      "rise_3m": 0.56
+     },
+     "bad": [],
+     "mark": 1,
+     "art": true,
+     "mark_off": 0,
+     "found": true
+    },
+    "Fern hollow": {
+     "kinds": [
+      "s32_fern_hollow"
+     ],
+     "search_ms": 5,
+     "km": 14.1,
+     "landing": {
+      "at_m": [
+       -9700.6,
+       10241.8
+      ],
+      "off_m": 17.0,
+      "water": 0,
+      "swimming": false,
+      "feet_over_ground_m": 0.02,
+      "feet_over_model_m": 0.02,
+      "rise_3m": 0.25
+     },
+     "bad": [],
+     "mark": 1,
+     "art": true,
+     "mark_off": 0,
+     "found": true
+    },
+    "Petrified grove": {
+     "kinds": [
+      "s32_petrified"
+     ],
+     "search_ms": 5,
+     "km": 16.8,
+     "landing": {
+      "at_m": [
+       -9313.2,
+       13985.1
+      ],
+      "off_m": 18.0,
+      "water": 0,
+      "swimming": false,
+      "feet_over_ground_m": 0.02,
+      "feet_over_model_m": 0.02,
+      "rise_3m": 0.11
+     },
+     "bad": [],
+     "mark": 1,
+     "art": true,
+     "mark_off": 0,
+     "found": true
+    },
+    "Trackway": {
+     "kinds": [
+      "s32_trackway"
+     ],
+     "search_ms": 2,
+     "km": 12.5,
+     "landing": {
+      "at_m": [
+       -7486.0,
+       9973.4
+      ],
+      "off_m": 16.7,
+      "water": 0,
+      "swimming": false,
+      "feet_over_ground_m": 0.16,
+      "feet_over_model_m": 0.76,
+      "rise_3m": 0.25
+     },
+     "bad": [],
+     "mark": 1,
+     "art": true,
+     "mark_off": 0,
+     "found": true
+    },
+    "Bone hunters' camp": {
+     "kinds": [
+      "s32_hunters_camp"
+     ],
+     "search_ms": 4,
+     "km": 15.5,
+     "landing": {
+      "at_m": [
+       -10544.4,
+       11359.5
+      ],
+      "off_m": 18.0,
+      "water": 0,
+      "swimming": false,
+      "feet_over_ground_m": 0.02,
+      "feet_over_model_m": 0.02,
+      "rise_3m": 0.23
+     },
+     "bad": [],
+     "mark": 1,
+     "art": true,
+     "mark_off": 0,
+     "found": true
+    },
+    "Fallen giant": {
+     "kinds": [
+      "s32_dead_giant"
+     ],
+     "search_ms": 5,
+     "km": 14.5,
+     "landing": {
+      "at_m": [
+       -10442.0,
+       10005.0
+      ],
+      "off_m": 18.0,
+      "water": 0,
+      "swimming": false,
+      "feet_over_ground_m": 0.02,
+      "feet_over_model_m": -0.01,
+      "rise_3m": 0.26
+     },
+     "bad": [],
+     "mark": 1,
+     "art": true,
+     "mark_off": 0,
+     "found": true
+    },
+    "Abandoned cars": {
+     "kinds": [
+      "w32_cars"
+     ],
+     "search_ms": 51,
+     "km": 11.8,
+     "landing": {
+      "at_m": [
+       2702.6,
+       -11444.7
+      ],
+      "off_m": 18.0,
+      "water": 0,
+      "swimming": false,
+      "feet_over_ground_m": 0.02,
+      "feet_over_model_m": 0.03,
+      "rise_3m": 0.19
+     },
+     "bad": [],
+     "mark": 1,
+     "art": true,
+     "mark_off": 0,
+     "found": true
+    },
+    "Broken road": {
+     "kinds": [
+      "w32_road"
+     ],
+     "search_ms": 2,
+     "km": 11.0,
+     "landing": {
+      "at_m": [
+       -1358.8,
+       -10925.6
+      ],
+      "off_m": 20.0,
+      "water": 0,
+      "swimming": false,
+      "feet_over_ground_m": 0.04,
+      "feet_over_model_m": 0.1,
+      "rise_3m": 0.26
+     },
+     "bad": [],
+     "mark": 1,
+     "art": true,
+     "mark_off": 0,
+     "found": true
+    },
+    "Dead line": {
+     "kinds": [
+      "w32_poles"
+     ],
+     "search_ms": 83,
+     "km": 13.7,
+     "landing": {
+      "at_m": [
+       11573.2,
+       -7451.9
+      ],
+      "off_m": 22.0,
+      "water": 0,
+      "swimming": false,
+      "feet_over_ground_m": 0.02,
+      "feet_over_model_m": 0.02,
+      "rise_3m": 0.12
+     },
+     "bad": [],
+     "mark": 1,
+     "art": true,
+     "mark_off": 0,
+     "found": true
+    },
+    "Junk heap": {
+     "kinds": [
+      "w32_junk"
+     ],
+     "search_ms": 3,
+     "km": 11.7,
+     "landing": {
+      "at_m": [
+       9954.5,
+       -6144.5
+      ],
+      "off_m": 17.0,
+      "water": 0,
+      "swimming": false,
+      "feet_over_ground_m": 0.02,
+      "feet_over_model_m": 0.02,
+      "rise_3m": 0.33
+     },
+     "bad": [],
+     "mark": 1,
+     "art": true,
+     "mark_off": 0,
+     "found": true
+    },
+    "Petrol station": {
+     "kinds": [
+      "w32_petrol"
+     ],
+     "search_ms": 5,
+     "km": 12.7,
+     "landing": {
+      "at_m": [
+       -1474.7,
+       -12636.2
+      ],
+      "off_m": 21.0,
+      "water": 0,
+      "swimming": false,
+      "feet_over_ground_m": 0.02,
+      "feet_over_model_m": 0.02,
+      "rise_3m": 0.22
+     },
+     "bad": [],
+     "mark": 1,
+     "art": true,
+     "map": true,
+     "mark_off": 0,
+     "found": true
+    },
+    "Ruined house": {
+     "kinds": [
+      "w32_house_a",
+      "w32_house_b"
+     ],
+     "search_ms": 4,
+     "km": 12.3,
+     "landing": {
+      "at_m": [
+       4519.9,
+       -11403.1
+      ],
+      "off_m": 17.0,
+      "water": 0,
+      "swimming": false,
+      "feet_over_ground_m": 0.02,
+      "feet_over_model_m": 0.02,
+      "rise_3m": 0.18
+     },
+     "bad": [],
+     "mark": 1,
+     "art": true,
+     "mark_off": 0,
+     "found": true
+    },
+    "Bunker": {
+     "kinds": [
+      "w32_bunker"
+     ],
+     "search_ms": 2,
+     "km": 10.6,
+     "landing": {
+      "at_m": [
+       -325.7,
+       -10538.9
+      ],
+      "off_m": 17.0,
+      "water": 0,
+      "swimming": false,
+      "feet_over_ground_m": 0.02,
+      "feet_over_model_m": 0.02,
+      "rise_3m": 0.18
+     },
+     "bad": [],
+     "mark": 1,
+     "art": true,
+     "mark_off": 0,
+     "found": true
+    },
+    "Crashed aircraft": {
+     "kinds": [
+      "w32_aircraft"
+     ],
+     "search_ms": 25,
+     "km": 15.5,
+     "landing": {
+      "at_m": [
+       3426.4,
+       -15114.1
+      ],
+      "off_m": 24.1,
+      "water": 0,
+      "swimming": false,
+      "feet_over_ground_m": 0.02,
+      "feet_over_model_m": 0.03,
+      "rise_3m": 0.05
+     },
+     "bad": [],
+     "mark": 1,
+     "art": true,
+     "mark_off": 0,
+     "found": true
+    },
+    "Raiders' fort": {
+     "kinds": [
+      "w32_fort_raiders",
+      "w33_fort"
+     ],
+     "search_ms": 3,
+     "km": 11.1,
+     "landing": {
+      "at_m": [
+       -1133.3,
+       -13109.2
+      ],
+      "off_m": 2508.0,
+      "water": 0,
+      "swimming": false,
+      "feet_over_ground_m": 0.02,
+      "feet_over_model_m": 0.03,
+      "rise_3m": 0.36
+     },
+     "bad": [],
+     "mark": 0,
+     "art": true,
+     "map": true,
+     "mark_off": 0,
+     "found": false
+    },
+    "Scavengers' camp": {
+     "kinds": [
+      "w32_fort_camp",
+      "w33_camp"
+     ],
+     "search_ms": 3,
+     "km": 11.5,
+     "landing": {
+      "at_m": [
+       666.3,
+       -13019.8
+      ],
+      "off_m": 2008.0,
+      "water": 0,
+      "swimming": false,
+      "feet_over_ground_m": 0.02,
+      "feet_over_model_m": 0.02,
+      "rise_3m": 0.35
+     },
+     "bad": [],
+     "mark": 0,
+     "art": true,
+     "map": true,
+     "mark_off": 0,
+     "found": false
+    },
+    "Billboard": {
+     "kinds": [
+      "w32_billboard"
+     ],
+     "search_ms": 3,
+     "km": 11.3,
+     "landing": {
+      "at_m": [
+       2511.8,
+       -10978.4
+      ],
+      "off_m": 14.0,
+      "water": 0,
+      "swimming": false,
+      "feet_over_ground_m": 0.02,
+      "feet_over_model_m": 0.02,
+      "rise_3m": 0.21
+     },
+     "bad": [],
+     "mark": 1,
+     "art": true,
+     "mark_off": 0,
+     "found": true
+    },
+    "The last bus": {
+     "kinds": [
+      "w32_bus"
+     ],
+     "search_ms": 3,
+     "km": 11.3,
+     "landing": {
+      "at_m": [
+       2707.4,
+       -10948.9
+      ],
+      "off_m": 17.0,
+      "water": 0,
+      "swimming": false,
+      "feet_over_ground_m": 0.02,
+      "feet_over_model_m": 0.02,
+      "rise_3m": 0.14
+     },
+     "bad": [],
+     "mark": 1,
+     "art": true,
+     "mark_off": 0,
+     "found": true
+    },
+    "Cracked flat": {
+     "kinds": [
+      "w32_cracked"
+     ],
+     "search_ms": 4,
+     "km": 13.1,
+     "landing": {
+      "at_m": [
+       1905.7,
+       -12941.2
+      ],
+      "off_m": 17.0,
+      "water": 0,
+      "swimming": false,
+      "feet_over_ground_m": 0.02,
+      "feet_over_model_m": 0.02,
+      "rise_3m": 0.13
+     },
+     "bad": [],
+     "mark": 1,
+     "art": true,
+     "mark_off": 0,
+     "found": true
+    }
+   },
+   "n_kinds": 25,
+   "part": "Raiders' fort",
+   "wrong_moved_m": 0.0,
+   "save": true,
+   "kept": true,
+   "failed": {
+    "Raiders' fort": [
+     "no mark on the map",
+     "not found by standing there"
+    ],
+    "Scavengers' camp": [
+     "no mark on the map",
+     "not found by standing there"
+    ]
+   }
+  },
+  {
+   "step": "windows33",
+   "ok": true,
+   "failed": [],
+   "pieces": 17,
+   "meshes": {
+    "SM_V32_Forge_House2": [
+     0.1105,
+     0.4367,
+     0.5269
+    ],
+    "SM_V32_Forge_House4": [
+     0.7285,
+     0.0548
+    ],
+    "SM_V32_Forge_House1": [
+     0.3466,
+     0.6728
+    ],
+    "SM_V32_Forge_House3": [
+     0.9646,
+     0.2007,
+     0.2908
+    ],
+    "SM_V32_Forge_House5": [
+     0.5826,
+     0.8187,
+     0.9089
+    ],
+    "SM_V32_Forge_Fountain": [
+     0.1449
+    ],
+    "SM_V32_Forge_ForgeGiant": [
+     0.763
+    ],
+    "SM_V32_Forge_ForgeSmall": [
+     0.381
+    ],
+    "SM_V32_Forge_Chimney": [
+     0.999
+    ]
+   },
+   "not_dressed": 0,
+   "close": [],
+   "pics": [
+    "windows33_0",
+    "windows33_1",
+    "windows33_2",
+    "windows33_3_old"
+   ]
+  },
+  {
+   "step": "forts33",
+   "ok": true,
+   "fort": {
+    "search_ms": 815,
+    "big": 25,
+    "small": 0,
+    "gone_to_m": 2508.0,
+    "first_is_big": true,
+    "laid": [
+     "67217576",
+     "w33_fort",
+     "343.2",
+     "-11081.9",
+     "233.9",
+     "27",
+     "57",
+     "0",
+     "4",
+     "32613",
+     "-1110535"
+    ],
+    "wall_m": 25.3,
+    "area_times": 5.3,
+    "walked_in": [
+     true,
+     true,
+     true
+    ],
+    "from_middle_m": 8.4,
+    "fps": 38.8,
+    "raiders": 15,
+    "names": [
+     "Raider_Axe32_1",
+     "Raider_Rifle32_1",
+     "Raider_Shotgun32_1"
+    ],
+    "posts_up_cm": [
+     363,
+     369,
+     516,
+     505,
+     512,
+     212,
+     213,
+     204
+    ],
+    "chief": [],
+    "hurt_her": 23,
+    "holders_moved_cm": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "camp": {
+    "search_ms": 108,
+    "big": 24,
+    "small": 1,
+    "gone_to_m": 2008.0,
+    "first_is_big": true,
+    "laid": [
+     "67214503",
+     "w33_camp",
+     "-599.1",
+     "-11460.7",
+     "309.1",
+     "27",
+     "64",
+     "0",
+     "7",
+     "-58087",
+     "-1148321"
+    ],
+    "wall_m": 25.3,
+    "area_times": 5.3,
+    "walked_in": [
+     true,
+     true,
+     true
+    ],
+    "from_middle_m": 8.5,
+    "fps": 30.2,
+    "people": 18,
+    "household_people": 12,
+    "homes": 7,
+    "titles": [
+     "a cook",
+     "a gardener",
+     "a scavenger",
+     "a scrapper",
+     "a water carrier",
+     "the elder",
+     "the mechanic"
+    ],
+    "feet_cm": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     3,
+     5
+    ],
+    "moved": 7,
+    "rooms": 7,
+    "inside": [
+     true,
+     true
+    ],
+    "store": [
+     "store",
+     0.5,
+     true
+    ],
+    "heal": [
+     "scenery",
+     1.0,
+     false
+    ],
+    "hurt_her": 0,
+    "night": {
+     "asleep": 12,
+     "in_bed": 6,
+     "indoors": 12,
+     "of": 12
+    }
+   },
+   "failed": {}
+  },
+  {
+   "step": "village33",
+   "ok": true,
+   "wasteland": {
+    "go": [
+     "ok",
+     "wasteland",
+     "Thornby",
+     "-916",
+     "-12194",
+     "12.23"
+    ],
+    "laid": true,
+    "village": {
+     "id": 311792,
+     "kind": "Waste",
+     "name": "Thornby",
+     "x": -915.5,
+     "y": -12193.8,
+     "pieces": 25,
+     "refused": 0,
+     "houses": 14,
+     "residents": 3,
+     "lanes": 0
+    },
+    "landmarks": [
+     "WaterTower",
+     "RadioMast",
+     "ScrapStall",
+     "SolarPanels"
+    ],
+    "middle": true,
+    "lamps": 4,
+    "paths": 0,
+    "off_ground_cm": [
+     0,
+     48
+    ],
+    "nearest_two_m": 7.8,
+    "movers": [
+     1,
+     1
+    ],
+    "walked_cm": {
+     "WaterTower": [
+      750,
+      175,
+      85,
+      0.0
+     ],
+     "RadioMast": [
+      750,
+      106,
+      85,
+      0.0
+     ],
+     "ScrapStall": [
+      750,
+      130,
+      85,
+      50.0
+     ],
+     "SolarPanels": [
+      750,
+      92,
+      145,
+      0.0
+     ]
+    },
+    "rooms": 14,
+    "inside": [
+     [
+      true,
+      -11,
+      [
+       "open the door",
+       [
+        true,
+        true,
+        true,
+        "",
+        "SM_W33_House_Container",
+        318
+       ]
+      ]
+     ],
+     [
+      true,
+      -12,
+      [
+       "open the door",
+       [
+        true,
+        true,
+        true,
+        "",
+        "SM_W33_House_Cars",
+        275
+       ]
+      ]
+     ],
+     [
+      true,
+      -11,
+      [
+       "open the door",
+       [
+        true,
+        true,
+        true,
+        "",
+        "SM_W33_House_Ruin",
+        305
+       ]
+      ]
+     ]
+    ],
+    "palisade": {
+     "id": 311792,
+     "name": "Thornby",
+     "x": -915.5,
+     "y": -12193.8,
+     "r": 102.4,
+     "terr_r": 99.4,
+     "pieces": 160,
+     "gates": 2,
+     "mesh": "SM_W33_VillageWall",
+     "len": 400.0,
+     "h": 400.0,
+     "militia": 4,
+     "open": 0
+    },
+    "gates": [
+     "Waste",
+     "Waste"
+    ],
+    "residents": [
+     [
+      "the trader of Thornby",
+      0
+     ],
+     [
+      "the mechanic of Thornby",
+      0
+     ],
+     [
+      "the oldest of Thornby",
+      0
+     ]
+    ],
+    "lit_day": 0,
+    "lit_night": 113,
+    "house_kinds": [
+     "House_Bus",
+     "House_Cars",
+     "House_Container",
+     "House_Plane",
+     "House_Ruin"
+    ],
+    "gates_of": [
+     "Waste",
+     "Waste"
+    ],
+    "people": 50,
+    "callings": [
+     "a child",
+     "a cook",
+     "a gardener",
+     "a scavenger",
+     "a scrapper",
+     "a water carrier",
+     "the elder",
+     "the mechanic"
+    ],
+    "conds": {
+     "houses": true,
+     "landmarks": true,
+     "middle": true,
+     "lamps": true,
+     "on_ground": true,
+     "apart": true,
+     "moves": true,
+     "reached": true,
+     "rooms": true,
+     "inside": true,
+     "palisade": true,
+     "residents": true,
+     "lit_by_night": true,
+     "symbol": true,
+     "five_homes": true,
+     "own_gate": true,
+     "people": true
+    }
+   },
+   "off": {
+    "laid": false,
+    "go": [
+     "ok",
+     "wasteland",
+     "Thornby"
+    ]
+   },
+   "failed": {}
+  }
+ ],
+ "windows_hidden": "claude_ue5 - Unreal Editor, Message Log",
+ "square_dyn_res_found": 1,
+ "shots": [
+  "wd_p33c_places33_nest_map.png",
+  "wd_p33c_places33_nest_map_off.png",
+  "wd_p33c_places33_nest_mini.png",
+  "wd_p33c_places33_nest_map.png",
+  "wd_p33c_places33_nest_map_off.png",
+  "wd_p33c_places33_nest_mini.png",
+  "wd_p33c_places33_petrol_map.png",
+  "wd_p33c_places33_petrol_map_off.png",
+  "wd_p33c_places33_petrol_mini.png",
+  "wd_p33c_places33_fort_map.png",
+  "wd_p33c_places33_fort_map_off.png",
+  "wd_p33c_places33_fort_mini.png",
+  "wd_p33c_places33_scrapcamp_map.png",
+  "wd_p33c_places33_scrapcamp_map_off.png",
+  "wd_p33c_places33_scrapcamp_mini.png",
+  "wd_p33c_windows33_0.png",
+  "wd_p33c_windows33_1.png",
+  "wd_p33c_windows33_2.png",
+  "wd_p33c_windows33_3_old.png",
+  "wd_p33c_f33_fort_over.png",
+  "wd_p33c_f33_fort_gate.png",
+  "wd_p33c_f33_fort_yard.png",
+  "wd_p33c_f33_camp_over.png",
+  "wd_p33c_f33_camp_gate.png",
+  "wd_p33c_f33_camp_yard.png",
+  "wd_p33c_f33_camp_inside.png",
+  "wd_p33c_f33_camp_night.png",
+  "wd_p33c_v32_wasteland_over.png",
+  "wd_p33c_v32_wasteland_square.png",
+  "wd_p33c_v32_wasteland_watertower.png",
+  "wd_p33c_v32_wasteland_scrapstall.png",
+  "wd_p33c_v32_wasteland_inside.png",
+  "wd_p33c_v32_wasteland_night.png",
+  "wd_p33c_v32_wasteland_night_over.png"
+ ],
+ "error": null,
+ "saves_put_back": 1,
+ "windows_shown_again": 2
+}

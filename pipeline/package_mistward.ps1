@@ -103,6 +103,7 @@ public static class RDWin {
     # (the castle writes a mark when it begins (-RDMarkFile): a run that stayed on the menu had passed as the castle's)
     $mark = Join-Path $env:TEMP "rd_package_mark.txt"
     $ctest = Join-Path $env:TEMP "rd_package_console.txt"
+    $rec = Join-Path $env:TEMP "rd_package_record"
     $wtest = Join-Path $env:TEMP "rd_package_wild.txt"
     $drep = Join-Path $env:TEMP "rd_package_display.txt"
     # (every run may autosave (a game started in Brokenspire does): the packaged game's saves (Shipping's in LocalAppData, a
@@ -159,6 +160,13 @@ public static class RDWin {
 # (the list of 2026-12-25: its two lands, and a village of each of its kinds)
 @{ name = "steppes"; args = @("-RDStartHero=Warrior", "-RDTownGo=biome:dinosaur_steppes", "-RDMarkFile=$mark"); secs = 210; castle = $true; want = "biome|dinosaur steppes|*" },
 @{ name = "wasteland"; args = @("-RDStartHero=Warrior", "-RDTownGo=biome:wasteland", "-RDMarkFile=$mark"); secs = 210; castle = $true; want = "biome|wasteland|*" },
+              # (the list of 2026-12-26: before a raiders' fort, before a scavengers' camp (rd.GoToPoi's way: "biome|place <kind> <its pieces laid>|<fps>|<s>"),
+              #  in a village of the wasteland; Ashenreach's windows by day; the game recording itself from the wilds and Heaven into a tower's level, with its sound)
+              @{ name = "fort"; args = @("-RDStartHero=Warrior", "-RDTownGo=biome:place_Raiders'_fort", "-RDMarkFile=$mark"); secs = 210; castle = $true; want = "biome|place w33_fort *|*" },
+              @{ name = "camp"; args = @("-RDStartHero=Warrior", "-RDTownGo=biome:place_Scavengers'_camp", "-RDMarkFile=$mark"); secs = 210; castle = $true; want = "biome|place w33_camp *|*" },
+              @{ name = "village_waste"; args = @("-RDStartHero=Warrior", "-RDTownGo=biome:village_waste", "-RDMarkFile=$mark"); secs = 210; castle = $true; want = "biome|village Waste *|*" },
+              @{ name = "forge_windows"; args = @("-RDStartHero=Warrior", "-RDTownGo=town:ashenreach", "-RDTownHour=12", "-RDMarkFile=$mark"); secs = 150; castle = $true; want = "town|Ashenreach|Warrior*" },
+              @{ name = "record"; args = @("-RDStartHero=Warrior", "-RDTownGo=tower", "-RDMarkFile=$mark", "-RDRecordTest=3x170", "-RDRecordDir=$rec"); secs = 240; castle = $true; want = "tower|*|Warrior*"; sound = $true; record = $true },
 @{ name = "village_forge"; args = @("-RDStartHero=Warrior", "-RDTownGo=biome:village_forge", "-RDMarkFile=$mark"); secs = 210; castle = $true; want = "biome|village Forge *|*" },
 @{ name = "village_holy"; args = @("-RDStartHero=Warrior", "-RDTownGo=biome:village_holy", "-RDMarkFile=$mark"); secs = 210; castle = $true; want = "biome|village Holy *|*" },
 @{ name = "village_arcane"; args = @("-RDStartHero=Warrior", "-RDTownGo=biome:village_arcane", "-RDMarkFile=$mark"); secs = 210; castle = $true; want = "biome|village Arcane *|*" },
@@ -218,6 +226,7 @@ public static class RDWin {
         # (the display run's "saved" must come from this run: the settings files are taken away first (put back at the end))
         if ($run.window -or $run.disp) { foreach ($g in $gus) { if (Test-Path $g) { Remove-Item $g -Force } } }
         if ($run.disp -and (Test-Path $drep)) { Remove-Item $drep -Force }
+        if ($run.record) { New-Item -ItemType Directory -Force $rec | Out-Null; $rl = Join-Path $rec "record_test.txt"; if (Test-Path $rl) { Remove-Item $rl -Force } }
         if ($run.console) { foreach ($f in @($ctest, [IO.Path]::ChangeExtension($ctest, "png"))) { if (Test-Path $f) { Remove-Item $f -Force } } }
         if ($run.wild -and (Test-Path $wtest)) { Remove-Item $wtest -Force }
         # (every run's saves are taken and put back, not only the wilds' (2026-12-23: the console run's autosave had been left as the player's))
@@ -238,7 +247,7 @@ public static class RDWin {
         #  (by the Shipping name the Development games were never found, nor stopped))
         $bin = (Join-Path $Out "Windows\claude_ue5\Binaries\Win64").ToLower()
         $t0 = Get-Date
-        $extra = if ($run.window -or $run.shown -or $run.disp) { @("-nosound") } else { @("-RenderOffScreen", "-ResX=1280", "-ResY=720", "-nosound") }
+        $extra = if ($run.window -or $run.shown -or $run.disp) { @("-nosound") } else { @("-RenderOffScreen", "-ResX=1280", "-ResY=720") + @($(if (-not $run.sound) { "-nosound" })) }
         $l = Start-Process -FilePath $exe -ArgumentList ($run.args + $extra) -PassThru
         $p = $null
         for ($s = 0; $s -lt 30 -and -not $p; $s++) { Start-Sleep 1; $p = Get-Process "claude_ue5*" -ErrorAction SilentlyContinue | Where-Object { $_.Path -and $_.Path.ToLower().StartsWith($bin) -and $_.StartTime -ge $t0.AddSeconds(-1) } | Select-Object -First 1 }
@@ -277,6 +286,11 @@ public static class RDWin {
         # (PR #110's review: a ride of 0 m mounted had passed: the horse's metres, "horse|<m>|<mounted>", at least minM)
         if ($run.minM) { $f = $where.Split('|'); $ok = $ok -and $f.Count -ge 3 -and [double]$f[1] -ge $run.minM }
         if (-not $run.wild -and $savesTaken) { & $putSaves; $savesTaken = $false; "    the game's saves put back as they were" }
+        if ($run.record) {
+            # (its line: enough frames for its seconds, its sound as long as its picture and not silent, two levels in one file, no error)
+            $rl = Join-Path $rec "record_test.txt"; $line = if (Test-Path $rl) { (Get-Content $rl -Raw -Encoding UTF8).Trim() } else { "no line" }; "    $line"; $f = $line.Split('|')
+            $ok = $ok -and $f.Count -ge 11 -and [int]$f[1] -ge 25 * [double]$f[3] -and [double]$f[3] -ge 60 -and [math]::Abs([double]$f[4] - [double]$f[3]) -le 1.0 -and [double]$f[7] -gt 0.005 -and $f[8].Contains("+") -and -not $f[9] -and (Test-Path $f[10])
+        }
         if ($run.console) {
             # (its self-test's lines: "check|<name>|ok/FAILED|<measured>", the last "result|ok")
             $lines = if (Test-Path $ctest) { @(Get-Content $ctest -Encoding UTF8) } else { @() }
