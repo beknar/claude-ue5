@@ -908,3 +908,13 @@ A continent of 150 x 150 km round Brokenspire (300 x 300 km until the list of 20
 - **Several shares multiplied together go lower than any of them**: a forge's window drawn from its own brightness, its own dimming and its own contrast came out nearly black where all three fell low together, and the seven pictured burned at 0.56 of the old. Look at the lowest of many, not at one that came out well (0.89 now).
 - **The same moving thing is pictured twice at once**: the window looked at again after seven others, 40 s later, was not like itself (its smoke drifts 4 cm a second).
 - **A far thing's stand-in is not for close by**: the camps' column of smoke, made to be seen from kilometres, was a pale cylinder over a chimney. Look at each effect from where she stands.
+
+## The steppes' 138 kinds more (the list of 2026-12-28, PR 16: `987 dinos`, `RD/RDList34g.cpp`, `888 dinos34,herds34`)
+
+- **Their rows are not in the generator's `Monsters`**: they stand in `DinoKinds34` with soft references, because a hard reference to each would load every mesh and clip with the map. Look a monster's row up by its name with `MonsterDef34`, never in `Monsters` alone: found there alone, a kind's hit points, blow and harvest would be the average monster's.
+- **A row out of the table has no mesh and no clips** (they are null until the kind is loaded): `RDL34gRow` makes the whole one. Nothing outside `RDList34g.cpp` may spawn from `DinoKinds34[i].Row`.
+- **A herd's kind is an index into the table, drawn from the world's seed**: the table keeps the json's order. A kind added in the middle changes who stands where, and a body she killed would be another's; add at the end.
+- **Id ranges**: list 32's herds are under `0x1FFFFFF`, its tests from `0x3000000`; these from `0x4000000` (two bits for the part of the company), their tests from `0x8000000`. The save's keys are `18 << 40`.
+- **What flies and swims is a component, not a monster**: it has no hit points and no collision, and is kept out of the ray tracing scene.
+- **The water is asked through one function** (`RDL34gSample`), which puts PR 15's pools on the world's sample when `RDList34h.h` is there. A new question about the steppes' water goes through it.
+- **`987 dinos` is run in pieces**: it saves each kind before the next, skips those whose files have not changed, and stops by itself under 5 GB of free memory.

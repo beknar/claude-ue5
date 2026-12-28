@@ -1836,3 +1836,13 @@ Its fifth PR (C++ `RD/RDList30c.cpp`), behind `rd.Houses30` (0: the houses as la
 
 - Every forge building's windows, in Ashenreach and in the forge villages, had the same flames and the same smoke. Each building now has a number that picks its fire (its picture, its height, its warmth, its speed, its flicker) and its smoke. The sheets are drawn by `blender_numpy/tex33_windows.py`; `986 windows`.
 - `rd.ForgeWindows33 0`: the windows of before. C++ `RD/RDList33d.cpp`; its tests `884 windows33 -Light`, `888 windows33 -Light`.
+
+## The steppes' 138 kinds more (the list of 2026-12-28, PR 16)
+
+- The dinosaur steppes hold 138 more kinds beside list 32's thirteen: 14 long-necks, 14 horned, 8 plated and 10 armoured ones, 13 duckbills, 5 boneheads, 5 bird mimics, 6 egg thieves, 5 scythe-claws, 9 raptors, 14 hunters, 8 sailbacks and spinosaurs, 13 small runners, 8 pterosaurs, 4 water birds, a lizard and a dragonfly. Each has a body, a coat and clips of its own, made in Blender at its true size (`blender_numpy/dino34.py`, `SourceArt/list34/dinos34.json`), and its name over it.
+- They stand in companies, by the place: long-necks and duckbills by the water with pterosaurs over them and birds on it, horned and armoured ones in the open, runners among the ferns, hunters by themselves. A cell of 330 m holds one 62 times in a hundred where the land allows it; list 32's herds keep their own cells of 420 m.
+- Herds walk a round, stand and graze, and some go down to drink. Hunters pass by the nearest herd one time in three. What is small or timid runs from her; the great ones mind nobody until they are struck.
+- Some pterosaurs stand on the shore and the rest circle over it by day; one that is frightened takes off and climbs to them. Three of the four water birds swim on lakes, ponds and pools and beat away over the water as she comes near. What flies or swims is drawn only: it cannot be struck. The largest pterosaur stands its ground and fights.
+- What each gives, its strength, its blows' types and its resistances follow the thirteen's rules (`blender_numpy/dinos34_game.py` writes `dinos34_game.json`).
+- A kind is loaded as a herd of it comes near and let go 20 s after the last one is gone. At most 40 bodies of both lists stand in the wilds at a time (`rd.DinoBodies34`) and 24 fly or swim (`rd.DinoAir34`).
+- `987 dinos <folder>` imports them and writes the table. `rd.Dinos34 0`: the thirteen alone. C++ `RD/RDList34g.cpp`; its tests `888 dinos34 -Light` (`dinos34=<Model>+<Model>` some, `dinos34=all` every one) and `888 herds34 -Light`.

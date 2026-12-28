@@ -50,7 +50,7 @@ def measure(mk, name, P, thr):
         m["legs_straight"] = round(float(P.over.max()), 3)
         if P.over.max() > 0.992 and name != "Death": bad.append(f"legs straight {P.over.max():.3f}")
     if not getattr(P, "air", False) and name != "Death":
-        m["knee_up_share"] = round(max(mk.knee_up(P, i) for i in rig.legs), 2)
+        m["knee_up_share"] = round(max((mk.knee_up(P, i) for i in rig.legs), default=0.0), 2)
         if m["knee_up_share"] > 0.45: bad.append(f"a knee at {m['knee_up_share']} of the thigh over its hip, in the body")
     sl = 0.0; v = P.info["speed"] / 30.0 if hasattr(P, "info") and "speed" in P.info else 0.0
     for id_, l in rig.legs.items():
