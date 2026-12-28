@@ -40,7 +40,11 @@ The cross compiler is Epic's `v26_clang-20.1.8-rockylinux8`, unpacked (not insta
 
 - **The same seed is the same fight**: 35 of 36 alike to the last number in two games on this machine (the other: a kill counted to the Summoner or to her ally).
 - **Linux is the same game**: 115 of the 180 alike to the last number; the others part on the last digits of a number and go their own way, their means at most 1.2 standard errors apart over 54 measures.
-- **Not measured yet**: the same fights drawn against not drawn; fights heroes lose (every one of the 180 was won, so the share of wins says nothing yet); tiers past 5; whole dungeons.
+- **Nothing drawn is the same game**: 14 of 14 of the Warrior's fights alike to the last number drawn (offscreen, 1280 x 720) and not; over 36 fights of all six heroes (a third against packs of eight) 25 alike, 34 with the same end (won 30 drawn, 32 not), the seconds 0.03 +- 0.18 apart and the damage she took 2.1 +- 2.8 of 213.
+- **Where heroes lose** (72 fights, packs of eight at tiers 4 and 5): won 41 here and 40 on the servers, 63 with the same end, from none of the Mage's six at tier 5 to all of the Warrior's at tier 4. Six fights a hero and tier say little of one hero: a share of wins from 6 is good to about 40 points, from 100 to about 10.
+- A pack of three, and a tier's boss alone (120 fights on the servers), are won every time with these kits: ask for a bigger pack to tell heroes apart.
+- Drawn, the uncooked game took 31 GB and played 1.8 times real time: draw a few fights to check, never a batch.
+- **Not measured**: tiers past 5; whole dungeons; more than one job a server at a time.
 
 ## What made the same seed another fight
 
