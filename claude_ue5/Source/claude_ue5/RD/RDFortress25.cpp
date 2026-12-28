@@ -27,7 +27,7 @@ void ARDMonster::SetupHeal(const FRDMonsterDef& Def)
 	HealClip = Def.HealClip ? Def.HealClip.Get() : (AttackAnims.Num() > 0 ? AttackAnims[0].Get() : nullptr);
 	HealFx = Def.HealFx; HealFxScale = Def.HealFxScale;
 	// (its first heal not at once: a hash of its kind and place, never a stream of the play)
-	const uint32 H = HashCombine(GetTypeHash(Def.Name), GetTypeHash(FIntPoint(FMath::RoundToInt(GetActorLocation().X), FMath::RoundToInt(GetActorLocation().Y))));
+	const uint32 H = HashCombine(RDNameHash(Def.Name), GetTypeHash(FIntPoint(FMath::RoundToInt(GetActorLocation().X), FMath::RoundToInt(GetActorLocation().Y))));
 	HealWaitLeft = 1.f + (float)(H % 1000u) / 1000.f;
 }
 

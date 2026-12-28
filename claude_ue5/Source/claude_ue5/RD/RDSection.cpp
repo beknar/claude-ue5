@@ -1310,9 +1310,11 @@ void ARDSection::LightRoom(FRandomStream& R, const FRoom& Rm, int32 RoomIndex)
 	if (TorchCd > 0.f)
 		for (int32 Side = 0; Side < 4; ++Side)
 			for (const FVector& W : WallSlots(Rm, Side, Spacing, 40.f, 140.f))
+			{
 				// (none on a stair and lift core's walls (PR #127's review: a wall lamp in a flight's steps); its two draws are taken all the same)
-			if (InCore20(W + FRotator(0, InwardYaw(Side), 0).RotateVector(FVector(60.f, 0, 0)))) { R.FRandRange(0.8f, 1.2f); R.FRand(); }
-			else AddTorch(W + FVector(0, 0, 250.f), InwardYaw(Side), TorchCd * R.FRandRange(0.8f, 1.2f), R.FRand() >= Unlit);
+				if (InCore20(W + FRotator(0, InwardYaw(Side), 0).RotateVector(FVector(60.f, 0, 0)))) { R.FRandRange(0.8f, 1.2f); R.FRand(); }
+				else AddTorch(W + FVector(0, 0, 250.f), InwardYaw(Side), TorchCd * R.FRandRange(0.8f, 1.2f), R.FRand() >= Unlit);
+			}
 	if (FillCd > 0.f) AddLight(Ctr + FVector(0, 0, Theme == FName(TEXT("Heaven")) ? 230.f : Generator->RoomHeight - 120.f), Fill, FillCd * Big / 900.f, Big * 0.9f, false, 0.f);
 }
 

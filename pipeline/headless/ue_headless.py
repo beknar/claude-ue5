@@ -1,0 +1,123 @@
+"""Headless jobs on the Linux servers, from this machine over ssh (key login; uejob.sh is each server's side).
+The servers are named in claude_ue5/Saved/headless/hosts.json (ignored: the repository is public), or the file in UE_HEADLESS_HOSTS:
+  [{"ip", "root", "runs", "slots", "mem_gb", "reserve_gb", "cpu_pct", "archive"}]   (root: the folder all of it lives in)
+  setup                       the folders, uejob and host.conf on every server; safe to run again, jobs and builds kept
+  status                      each server's room, builds and jobs
+  deploy <folder> <name>      a build copied to every server that runs jobs (never over a build of that name)
+  run <jobs.json> <out dir>   the list shared out, one job to whoever has room: [{"id", "build", "exe", "args", "timeout", "mem_gb"}];
+                              a job whose server fails goes back on the list (3 tries); its folder comes back to <out dir>/<id>,
+                              a copy goes to the archive server, and <out dir>/summary.json says where each ran and what it used
+python 3, no packages"""
+import io, json, os, shlex, subprocess, sys, tarfile, time
+from concurrent.futures import ThreadPoolExecutor
+HERE = os.path.dirname(os.path.abspath(__file__))
+HOSTS = os.environ.get("UE_HEADLESS_HOSTS") or os.path.join(HERE, "..", "..", "claude_ue5", "Saved", "headless", "hosts.json")
+SSH = ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=8", "-o", "ServerAliveInterval=10", "-o", "ServerAliveCountMax=3"]
+
+
+def ssh(h, cmd, data=None, timeout=60):
+    try:
+        p = subprocess.run(SSH + ["root@" + h["ip"], cmd], input=data if data is not None else b"", capture_output=True, timeout=timeout)
+        return p.returncode, p.stdout, p.stderr.decode("utf-8", "replace").strip()
+    except subprocess.TimeoutExpired:
+        return 255, b"", "no answer in time"
+
+
+def job(h, *a, **k): return ssh(h, shlex.join([h["root"] + "/bin/uejob", *map(str, a)]), **k)
+
+
+def setup(h):
+    r = shlex.quote(h["root"]); sh = open(os.path.join(HERE, "uejob.sh"), "rb").read().replace(b"\r\n", b"\n")
+    conf = "".join(f"{k.upper()}={int(h[k])}\n" for k in ("runs", "slots", "mem_gb", "reserve_gb", "cpu_pct"))
+    # (the folder's parent must be the file system named, mounted: never a folder on the system disk by mistake)
+    cmd = (f"set -e; mountpoint -q $(dirname {r}); umask 022; mkdir -p {r}/bin {r}/builds {r}/jobs {r}/archive; cat > {r}/bin/uejob.new; "
+           f"chmod 755 {r}/bin/uejob.new; mv {r}/bin/uejob.new {r}/bin/uejob; printf %s {shlex.quote(conf)} > {r}/host.conf; {r}/bin/uejob status")
+    return ssh(h, cmd, sh)
+
+
+def state(h):
+    c, o, e = job(h, "status")
+    if c: return None
+    s = {"builds": [], "jobs": {}}
+    for ln in o.decode().splitlines():
+        w = ln.split(" ", 3)
+        if w[0] == "host": s["line"] = ln
+        elif w[0] == "build": s["builds"].append(w[1])
+        elif w[0] == "job": s["jobs"][w[1]] = (w[2], json.loads(w[3]) if len(w) > 3 else None)
+    return s
+
+
+def deploy(h, folder, name):
+    r = f"{h['root']}/builds/{name}"; q = shlex.quote
+    c, _, e = ssh(h, f"test ! -e {q(r)} && rm -rf {q(r + '.part')} && mkdir {q(r + '.part')}")
+    if c: return c, b"", e or f"{name} is there already"
+    p = subprocess.Popen(SSH + ["root@" + h["ip"], f"tar -xf - -C {q(r + '.part')} --no-same-owner && mv {q(r + '.part')} {q(r)}"], stdin=subprocess.PIPE, stderr=subprocess.PIPE)
+
+    def mode(t):   # (Windows keeps no execute bit: every file may run, none may be written by a job)
+        t.mode = 0o755; t.uid = t.gid = 0; t.uname = t.gname = ""; return t
+    try:
+        with tarfile.open(fileobj=p.stdin, mode="w|") as t: t.add(folder, arcname=".", filter=mode)
+        p.stdin.close()
+    except OSError: pass
+    e = p.stderr.read().decode("utf-8", "replace").strip(); return p.wait(), b"", e
+
+
+def fetch(h, rid, out, archive):
+    c, o, e = ssh(h, f"tar -C {shlex.quote(h['root'] + '/jobs')} -czf - {shlex.quote(rid)}", timeout=600)
+    if c: return False
+    os.makedirs(out, exist_ok=True)
+    with tarfile.open(fileobj=io.BytesIO(o)) as t: t.extractall(out, filter="data")
+    if archive:
+        c, _, e = ssh(archive, f"cat > {shlex.quote(archive['root'] + '/archive/' + rid + '.tgz')}", o, timeout=600)
+        if c: print("  archive:", e)
+    return job(h, "clean", rid)[0] == 0
+
+
+def run(hosts, jobs, out):
+    ids = [j["id"] for j in jobs]; assert len(set(ids)) == len(ids), "two jobs of one id"
+    stamp = time.strftime("%m%d%H%M%S"); todo = [(j, 1) for j in jobs]; live = {}; done = {}; miss = {}; said = {}
+    arch = next((h for h in hosts if h.get("archive")), None); runs = [h for h in hosts if h["runs"]]
+    while todo or live:
+        with ThreadPoolExecutor(8) as ex: st = dict(zip([h["ip"] for h in runs], ex.map(state, runs)))
+        for rid, (h, j, n) in list(live.items()):
+            s = st[h["ip"]]; what, res = (s["jobs"].get(rid, ("lost", None)) if s else ("silent", None))
+            if what == "silent":
+                miss[rid] = miss.get(rid, 0) + 1
+                if miss[rid] < 6: continue
+            elif what == "running": miss[rid] = 0; continue
+            del live[rid]
+            if what == "done" and fetch(h, rid, os.path.join(out, j["id"]), arch):
+                done[j["id"]] = dict(res, ip=h["ip"], tries=n); print(f"{j['id']}: {res['status']} on {h['ip']}, {res['seconds']} s, {res['peak_mb']} MB"); continue
+            print(f"{j['id']}: {what} on {h['ip']}")
+            if s: fetch(h, rid, os.path.join(out, "lost"), None)   # (what it wrote, and its folder there cleaned)
+            if n < 3: todo.append((j, n + 1))
+            else: done[j["id"]] = {"status": "gave_up", "ip": h["ip"], "tries": n}
+        for h in runs:
+            s = st[h["ip"]]
+            if not s or sum(1 for x in live.values() if x[0] is h) >= h["slots"]: continue
+            k = next((i for i, (j, n) in enumerate(todo) if j["build"] in s["builds"] and j["mem_gb"] <= h["mem_gb"]), None)
+            if k is None: continue
+            j, n = todo[k]; rid = f"{j['id']}.{stamp}.{n}"
+            c, o, e = job(h, "start", rid, j["build"], j["timeout"], j["mem_gb"], j["exe"], *j.get("args", []))
+            if c == 0 or c == 255: todo.pop(k); live[rid] = (h, j, n)   # (255: the line broke; the next status tells whether it started)
+            elif said.get(h["ip"]) != e: said[h["ip"]] = e; print(f"  {h['ip']}: {e}")
+        if todo and not live and all(not s or not any(j["build"] in s["builds"] and j["mem_gb"] <= h["mem_gb"] for j, _ in todo) for h, s in ((h, st[h["ip"]]) for h in runs)):
+            for j, n in todo: done[j["id"]] = {"status": "no_server", "tries": n}
+            print("no server can take what is left"); break
+        time.sleep(3)
+    os.makedirs(out, exist_ok=True); json.dump(done, open(os.path.join(out, "summary.json"), "w"), indent=1)
+    return all(d["status"] == "ok" for d in done.values())
+
+
+def main():
+    hosts = json.load(open(HOSTS, encoding="utf-8")); a = sys.argv[1:]
+    if not a: print(__doc__); return 2
+    if a[0] == "run": return 0 if run(hosts, json.load(open(a[1], encoding="utf-8")), a[2]) else 1
+    f = {"setup": setup, "status": lambda h: job(h, "status"), "deploy": lambda h: deploy(h, a[1], a[2])}[a[0]]
+    use = [h for h in hosts if a[0] != "deploy" or h["runs"]]; bad = 0
+    with ThreadPoolExecutor(8) as ex:
+        for h, (c, o, e) in zip(use, ex.map(f, use)): bad += c != 0; print(f"{h['ip']} {'ok' if c == 0 else 'FAILED ' + e}\n" + o.decode("utf-8", "replace"), end="")
+    return 1 if bad else 0
+
+
+if __name__ == "__main__": sys.exit(main())

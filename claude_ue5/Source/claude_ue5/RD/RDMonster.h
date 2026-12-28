@@ -19,6 +19,9 @@
 #include "RDMonster.generated.h"
 
 class ARDSection;
+/** a name's hash by its letters (the user's of 2026-12-28): GetTypeHash(FName) is the name's place in this process's table, another number each
+ *  time the game starts, so what was drawn from it did not fall alike from one game of a seed to the next */
+inline uint32 RDNameHash(FName N) { return FCrc::StrCrc32(*N.ToString().ToLower()); }
 class ARDDungeonGenerator;
 class UMaterialInstanceDynamic;
 class UFXSystemComponent;
@@ -41,6 +44,12 @@ public:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "RandomDungeon") int32 SpawnIndex = -1;
 	/** the wilderness: its place id * 16 + its number in the group (-1 elsewhere), recorded when it dies */
 	int64 WildKey = -1;
+	/** the user's of 2026-12-28 (RDFightSim.cpp): a simulated fight's number for it, given in the order they are laid (0, every other game: the
+	 *  engine's own). Rules that ask GetUniqueID() (its side step, a stun's wait, the allies' spacing) fall alike each time the fight is played */
+	uint32 SimId = 0;
+	/** not 0: every monster made takes the next (from its making on: its first waits are drawn in Setup) */
+	static uint32 NextSimId;
+	uint32 GetUniqueID() const { return SimId ? SimId : Super::GetUniqueID(); }
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "RandomDungeon") int32 TripsDone = 0;
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "RandomDungeon") int32 Repaths = 0;
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "RandomDungeon") int32 AttacksMade = 0;

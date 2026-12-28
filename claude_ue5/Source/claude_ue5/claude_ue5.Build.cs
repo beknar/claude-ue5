@@ -25,6 +25,8 @@ public class claude_ue5 : ModuleRules
 			PublicSystemLibraries.AddRange(new string[] { "mfplat.lib", "mfreadwrite.lib", "mfuuid.lib", "mf.lib" });
 			PublicDelayLoadDLLs.AddRange(new string[] { "mfplat.dll", "mfreadwrite.dll" });
 		}
+		// (the user's of 2026-12-28: the headless fights' Linux game: clang calls a local named as a member, or code never reached, an error, which Windows' compiler never did)
+		if (Target.Platform == UnrealTargetPlatform.Linux) { CppCompileWarningSettings.ShadowVariableWarningLevel = WarningLevel.Off; CppCompileWarningSettings.UnreachableCodeWarningLevel = WarningLevel.Off; }
 		// (tests in the editor: play in a window of its own (RD/RDEditorPlay.cpp); never in a game)
 		if (Target.bBuildEditor) PrivateDependencyModuleNames.AddRange(new string[] { "UnrealEd", "MeshDescription", "SkeletalMeshDescription", "AnimationCore" });
 	}
