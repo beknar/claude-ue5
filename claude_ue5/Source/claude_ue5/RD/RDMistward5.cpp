@@ -54,7 +54,7 @@ void ARDMonster::SetupRanged(const FRDMonsterDef& Def)
 	RangedFx = Def.RangedFx; RangedMuzzleFx = Def.RangedMuzzleFx; RangedHitFx = Def.RangedHitFx; RangedTheme = Def.RangedTheme;
 	// (its wait scales as its blows' interval does with its tier: always longer than theirs by its kind's own ratio)
 	RangedWait = Def.RangedCooldown * (Def.AttackInterval > 0.f ? AttackInterval / Def.AttackInterval : 1.f);
-	const uint32 H = HashCombine(GetTypeHash(Def.Name), GetTypeHash(FIntPoint(FMath::RoundToInt(GetActorLocation().X), FMath::RoundToInt(GetActorLocation().Y))));
+	const uint32 H = HashCombine(RDNameHash(Def.Name), GetTypeHash(FIntPoint(FMath::RoundToInt(GetActorLocation().X), FMath::RoundToInt(GetActorLocation().Y))));
 	RangedWaitLeft = FMath::Max(RangedWaitLeft, 0.5f + (float)(H % 1000u) / 1000.f);
 }
 

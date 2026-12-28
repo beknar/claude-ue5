@@ -22,8 +22,11 @@
 #include "Kismet/GameplayStatics.h"
 #include "Camera/PlayerCameraManager.h"
 
+uint32 ARDMonster::NextSimId = 0;
+
 ARDMonster::ARDMonster()
 {
+	if (NextSimId && !HasAnyFlags(RF_ClassDefaultObject)) SimId = NextSimId++;
 	PrimaryActorTick.bCanEverTick = true;
 	AutoPossessAI = EAutoPossessAI::Disabled;
 	AIControllerClass = nullptr;
@@ -405,7 +408,7 @@ void ARDMonster::ApplyDifficulty()
 	const float K = G->DifficultyMul();
 	bool bElite = false;
 	if (G->Difficulty >= 3 && G->HellEliteShare > 0.f)
-		bElite = (float)(HashCombine(GetTypeHash(MonsterName), (uint32)GetUniqueID() * 2654435761u) % 10000u) / 10000.f < G->HellEliteShare;
+		bElite = (float)(HashCombine(RDNameHash(MonsterName), (uint32)GetUniqueID() * 2654435761u) % 10000u) / 10000.f < G->HellEliteShare;
 	DiffHealthMul = DiffDamageMul = 1.f;
 	if (K == 1.f && !bElite) return;
 	DiffHealthMul = K * (bElite ? G->EliteHealthMul : 1.f); DiffDamageMul = K * (bElite ? G->EliteDamageMul : 1.f);

@@ -777,17 +777,17 @@ void ARDSection::TickTraffic23(float Dt, const FVector& Her)
 			// line), at the line only: further back nothing is decided)
 			// (looked at from its braking distance on, so a blocked curve slows it, not stops it dead at the line (from 6 to 8 m/s to 0
 			// in a quarter second))
-				// (room for all of it in the next lane beyond the crossing, or it does not go in (PR #130's review: one waited inside it))
-				if (bMayGo && Lanes23.IsValidIndex(Nx))
-					if (const TArray<int32>* Qs = OnLane.Find(Nx); Qs && Qs->Num() > 0)
-					{
-						const FCar23& Q = Cars23[(*Qs)[0]];
-						if (Q.S - Q.Len * 0.5f < Cr.Len + RDH23Gap * 0.5f) { bMayGo = false; WhyStop = 8; }
-					}
-				for (int32 O = 0; O < Cars23.Num() && bMayGo; ++O)
-					if (O != I && Cars23[O].State == 1 && Cars23[O].Next == Nx && Lanes23.IsValidIndex(Nx)) { bMayGo = Lanes23[Nx].Len > Cars23[O].Len + Cr.Len + 2.f * RDH23Gap; if (!bMayGo) WhyStop = 8; }
-				if (bMayGo && Ln.Len - Cr.S < Cr.V * Cr.V / (2.f * RDH23Dec * 0.8f) + Cr.Len * 0.5f + 300.f && Lanes23.IsValidIndex(Nx))
+			// (room for all of it in the next lane beyond the crossing, or it does not go in (PR #130's review: one waited inside it))
+			if (bMayGo && Lanes23.IsValidIndex(Nx))
+				if (const TArray<int32>* Qs = OnLane.Find(Nx); Qs && Qs->Num() > 0)
 				{
+					const FCar23& Q = Cars23[(*Qs)[0]];
+					if (Q.S - Q.Len * 0.5f < Cr.Len + RDH23Gap * 0.5f) { bMayGo = false; WhyStop = 8; }
+				}
+			for (int32 O = 0; O < Cars23.Num() && bMayGo; ++O)
+				if (O != I && Cars23[O].State == 1 && Cars23[O].Next == Nx && Lanes23.IsValidIndex(Nx)) { bMayGo = Lanes23[Nx].Len > Cars23[O].Len + Cr.Len + 2.f * RDH23Gap; if (!bMayGo) WhyStop = 8; }
+			if (bMayGo && Ln.Len - Cr.S < Cr.V * Cr.V / (2.f * RDH23Dec * 0.8f) + Cr.Len * 0.5f + 300.f && Lanes23.IsValidIndex(Nx))
+			{
 				FVector Q0, Q1, Q2; CurveOf23(Cr.Lane, Nx, Q0, Q1, Q2);
 				// (held 20 s by that alone, it goes: its curve is still guarded step by step)
 				if (!CurveClear23(I, Q0, Q1, Q2, 0.05f, 1.f, 60.f) && !(Cr.Why == 7 && Cr.StillSince >= 0.f && Now - Cr.StillSince > 20.f)) { bMayGo = false; WhyStop = 7; }

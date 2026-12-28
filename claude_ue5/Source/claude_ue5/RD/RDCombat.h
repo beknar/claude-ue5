@@ -209,6 +209,8 @@ public:
 	/** tests: set her hit points / mana (clamped) */
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|Combat") void SetHealth(float Value) { Health = FMath::Clamp(Value, 0.f, MaxHealth); }
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|Combat") void SetMana(float Value) { Mana = FMath::Clamp(Value, 0.f, MaxMana); }
+	/** the user's of 2026-12-28 (RDFightSim.cpp): her spells' random numbers begun again from a seed (set once, as she is made, in play) */
+	void SeedSpells(int32 Seed) { SpellR.Initialize((int32)HashCombine((uint32)Seed, 0x5E11u)); }
 	/** what a blow or bolt of a weapon of the generator's list takes, with her bonus (melee or ranged) */
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|Combat") float GetDamageOf(int32 Index) const;
 	/** the share more that weapon does in her hands: her melee or ranged bonus, the ranged weapons' Dexterity ring, her
