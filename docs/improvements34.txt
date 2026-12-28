@@ -1,0 +1,34 @@
+
+
+in ashenreach, there are sparkles on the dungeon building when you're far away but as you approach, the sparkles disappear.  watch the video here: "E:\tmp\2026-12-27_17-51-32.mp4" for the far approach and here: "E:\tmp\2026-12-27_17-51-50.mp4" for when she approaches.
+
+in every town square, there are these grey discs as per: "E:\tmp\Screenshot 2026-12-27 180450.png"
+
+when the player teleports to kethrys, the FPS is low and her movement is slowed by 15% as per: "E:\tmp\2026-12-27_18-05-59.mp4"
+
+the arch in kethrys will often move chaotically as per: "E:\tmp\2026-12-27_18-08-36.mp4"
+
+the performance in kethrys town square has dropped to 20fps as per: "E:\tmp\2026-12-27_18-10-23.mp4"
+
+the vehicles in heaven are too large as per: "E:\tmp\Screenshot 2026-12-27 181253.png".  instead of scaling the cars up to fit everyone, scale the cars down to their proper size, and scale the riders dynamically to fit the cars.
+
+in heaven, after pressing escape and waiting a few minutes, the performance drops to below 20fps, when going back to the game: "E:\tmp\2026-12-27_18-24-00.mp4"
+
+use the as many different car bodies in the fab library cache on I and in the content folder in the city of heaven as possible.
+
+in heaven, in the bank, there are objects floating in the air with no support.  go through the code to find out what's causing this and remediate it for all cases.  this is the example: "E:\tmp\Screenshot 2026-12-27 183645.png"
+
+the lava river, gully and pool do not hurt the character.  they should do some damage.
+
+after defeating the guards and monsters at the bunker entrance, entering the bunker means you walk into a dungeon.  this dungeon should be an underground post apocalypse style complex with the same level of the surrounding biome that it's in, plus one more if the player manages to open the next level, just like the other dungeons and caves.  designate these as bunker dungeons.  they should have post apocalypse style monsters and enemies, as well modern and alien enemies.  some rooms should be big enough to hold hostile vehicles that the player can engage.  treasure types and rewards should be new ones that match the theme of the bunker.  this includes rusted melee weapons, rusted ranged weapons (including firearms).  look in the current asset directories for these, and if there aren't enough for variety, create new enemies in blender, rig them, animate them and give them melee/ranged attacks that are appropriate for the level they're in.
+
+at 12-16 seconds in this video, dinosaur movement stutters: "E:\tmp\2026-12-27_19-23-49.mp4"
+
+the dinosaur steppes should be more lush, looking like these examples: "E:\tmp\dino1.png" "E:\tmp\dino2.png" "E:\tmp\dino3.png"
+"E:\tmp\dino4.png".  there should be more different types of dinosaurs, about 10x more, and being found more often.  try to match the pictures in the amount of diverse flora and fauna found in the dinosaur steppes.
+
+i need a headless scripted run of the real game through all of the broken spire dungeon for all of the player characters.  this will need to use my Linux farm.  create the plan and code to do so.  this will test several things: whether every class can reach the final Tier and beat the Dungeon boss, the relative power levels of the class, whether all classes can construct all of the crafting items they are supposed to be able to make, and whether the classes have crafting options that are equal to what the other classes can craft.  other features must also be tested during these dungeon runs, such as effectiveness with different weapons, spells, abilities, magic items, scrolls, and any other feature which have been implemented for dungeon runs.  write the plan and code for these dungeon runs and then do a test run on the 6 Linux servers configured for these dungeon runs.
+
+break up these changes into appropriate pieces, formulate a plan to implement it, write that plan to an MD file in the docs directory, review the plan, then create a PR for reasonably sized portions of the plan and execute each PR in an order that would be most efficient and makes sense.  If there are opportunities to do parallel actions.  once the PR is merged, build the shipping binary.  do not stop until the last PR is finished in the plan MD file.
+
+
