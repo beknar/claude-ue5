@@ -15,6 +15,7 @@
 // Every draw is on a stream of its own: nothing else moves.
 #include "RD/RDDamage29.h"
 #include "RD/RDDungeonGenerator.h"
+#include "RD/RDList34h.h"          // (the list of 2026-12-28, PR 15: the dinosaur steppes' pools)
 #include "RD/RDCombat.h"
 #include "RD/RDGameInstance.h"
 #include "RD/RDTown.h"
@@ -233,7 +234,7 @@ bool ARDDungeonGenerator::PlaceLore29(FLoreEntry29& E, const FVector2D& Anchor) 
 	auto Good = [&](const FVector2D& Q, bool bBiome, bool bTownClear) -> bool
 	{
 		if (Q.X < Wild->Xs + 800.0 || Q.X > Wild->Xn - 800.0 || Q.Y < Wild->Yw + 800.0 || Q.Y > Wild->Ye - 800.0) return false;
-		FRDWSample S; Wild->Sample(Q.X, Q.Y, S, false);
+		FRDWSample S; Wild->Sample(Q.X, Q.Y, S, false); RDPool34Apply(*Wild, Q.X, Q.Y, S);
 		if (S.WaterKind != 0 || S.Road > 0.05f || S.Lava > 0.05f || S.Field > 0.05f) return false;
 		if (bBiome && Bs.Num() > 0 && !Bs.Contains(Wild->BiomeName(S.Biome))) return false;
 		if (bTownClear) { double Dt = 1e12; Wild->NearestTown(Q.X, Q.Y, Dt); if (Dt < TownClear) return false; }

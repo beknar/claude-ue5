@@ -8,6 +8,7 @@
 // coming to a point, killing what it sends, keeping someone alive on the way, at an hour, in a storm. Its state is in the game
 // instance's counters (saved): "wq12:<site>" the stage (1 the first; 90 done, 91 failed), ":p" its progress, ":c" a choice.
 #include "RD/RDDungeonGenerator.h"
+#include "RD/RDList34h.h"          // (the list of 2026-12-28, PR 15: the dinosaur steppes' pools)
 #include "RD/RDWild.h"
 #include "RD/RDGameInstance.h"
 #include "RD/RDCombat.h"
@@ -123,7 +124,7 @@ FVector2D ARDDungeonGenerator::QuestPoint(const FQuestRun& Run, const FString& S
 	const float A0 = (H & 0xFFFF) / 65536.f * 2.f * PI;
 	auto Gentle = [&](const FVector2D& Q)
 	{
-		FRDWSample S; Wild->Sample(Q.X, Q.Y, S, false);
+		FRDWSample S; Wild->Sample(Q.X, Q.Y, S, false); RDPool34Apply(*Wild, Q.X, Q.Y, S);
 		if (S.WaterKind != 0 || S.Road > 0.2f) return false;
 		return WildLairRelief(Q) < 3.f;
 	};
@@ -172,7 +173,7 @@ FVector2D ARDDungeonGenerator::QuestPoint(const FQuestRun& Run, const FString& S
 			for (int32 K = 0; K < 24; ++K)
 			{
 				const FVector2D Q = O + FVector2D(FMath::Cos(A0 + K * PI / 12.f), FMath::Sin(A0 + K * PI / 12.f)) * Rr;
-				FRDWSample S; Wild->Sample(Q.X, Q.Y, S, false);
+				FRDWSample S; Wild->Sample(Q.X, Q.Y, S, false); RDPool34Apply(*Wild, Q.X, Q.Y, S);
 				if (S.WaterKind != 0 && S.Water > S.H)
 				{
 					// (its edge: back toward the structure to the first dry ground)
@@ -540,7 +541,7 @@ void ARDDungeonGenerator::BeginWildQuestStage(FQuestRun& Run, const TMap<FString
 		FVector2D To = S + Way * 1500.f;
 		for (int32 K = 0; K < 12; ++K)
 		{
-			FRDWSample Sq; Wild->Sample(To.X, To.Y, Sq, false);
+			FRDWSample Sq; Wild->Sample(To.X, To.Y, Sq, false); RDPool34Apply(*Wild, To.X, To.Y, Sq);
 			if (Sq.WaterKind == 0 && WildLairRelief(To) < 3.f) break;
 			To = S + FVector2D(Way.X * FMath::Cos(K * 0.5f) - Way.Y * FMath::Sin(K * 0.5f), Way.X * FMath::Sin(K * 0.5f) + Way.Y * FMath::Cos(K * 0.5f)) * 1500.f;
 		}

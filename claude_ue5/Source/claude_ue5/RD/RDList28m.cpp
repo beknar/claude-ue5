@@ -127,7 +127,7 @@ TSharedPtr<const FRDWPcgCover28, ESPMode::ThreadSafe> RDWildPcg28MakeCover(const
 		for (int32 Fi = 0; Fi < Fo.Num(); ++Fi)
 		{
 			const FRDWildFoliage& F = Fo[Fi];
-			if (F.Crop >= 0) continue;
+			if (F.Crop >= 0 || F.Steppes34 != 0) continue;          // (the list of 2026-12-28, PR 15: the lush steppes' stay with the C++ scatter)
 			int32 Slot = INDEX_NONE;
 			for (int32 K = 0; K < Kinds.Num(); ++K) if (HasGraph.IsValidIndex(K) && HasGraph[K] && Kinds[K].Equals(F.Kind, ESearchCase::IgnoreCase)) { Slot = K; break; }
 			if (Slot == INDEX_NONE) continue;
@@ -173,7 +173,7 @@ void RDWildPcg28Field(const FRDWildWorld& W, FRDWChunkData& D, const TArray<FRDW
 	struct FKey { int32 Cx, Cy; uint32 Seed; int32 L, Jg, Sv, Fo, Tr, Rv, Sc, Th; float Jd; double Tx, Ty, Th2; int32 Lv, Cl; } K;
 	FMemory::Memzero(&K, sizeof(K));
 	K.Cx = D.Coord.X; K.Cy = D.Coord.Y; K.Seed = W.Seed; K.L = D.Layers28; K.Jg = D.Jungle28; K.Sv = D.Savannah28; K.Fo = D.Forests28; K.Tr = D.Trails28;
-	K.Rv = D.Rules28.IsValid() ? D.Rules28->Version : -1; K.Sc = RDScrub18On() ? 1 : 0; K.Th = D.bTownHole ? 1 : 0; K.Jd = D.Jungle28Density;
+	K.Rv = D.Rules28.IsValid() ? D.Rules28->Version : -1; K.Sc = (RDScrub18On() ? 1 : 0) + 2 * D.Pools34; K.Th = D.bTownHole ? 1 : 0; K.Jd = D.Jungle28Density;
 	K.Tx = D.bTownHole ? D.TownAt.X : 0.0; K.Ty = D.bTownHole ? D.TownAt.Y : 0.0; K.Th2 = D.bTownHole ? D.TownHalfM : 0.0;
 	K.Lv = D.Lava29 + 16 * D.LavaLook31; K.Cl = D.Clump31;
 	F->Key = FCrc::MemCrc32(&K, sizeof(K));
@@ -232,6 +232,7 @@ int32 RDWildPcg28Scatter(const FRDWildWorld& W, const FRDWPcgField28& Fd, int32 
 			if (F.bSavannahOnly28 && Fd.Savannah28 == 0) continue;
 			if (!RDWildJungle28Lays(F, Fd.Jungle28)) continue;
 			if (!RDWildLava29Lays(F, Fd.Lava29)) continue;
+			if (F.Steppes34 != 0) continue;
 			const float Dn28 = L28 ? L28->Density : F.Density;
 			if (Dn28 <= 0.f || F.Crop >= 0) continue;
 			double Sp; int32 Ng; RDWildCells28(Cm, Dn28, Fd.Layers28 != 0, Sp, Ng);

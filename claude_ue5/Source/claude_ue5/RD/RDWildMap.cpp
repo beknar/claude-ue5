@@ -6,6 +6,7 @@
 // from the 50 m cells she revealed; the minimap's picture made from the tiles of its level. Fast travel: from the map, to a
 // place she has found, not while a monster is after her (the user's choice of 2026-11-03).
 #include "RD/RDDungeonGenerator.h"
+#include "RD/RDList34h.h"
 #include "RD/RDWild.h"
 #include "RD/RDWildChunkData.h"
 #include "RD/RDSection.h"
@@ -40,11 +41,15 @@ namespace
 		TArray<FLinearColor> C; C.SetNumUninitialized(N * N);
 		TArray<float> Can; Can.SetNumZeroed(N * N);
 		TArray<uint8> Wet; Wet.SetNumZeroed(N * N);
+		// (the list of 2026-12-28, PR 15: the steppes' pools close in, where a pixel is under 8 m)
+		FRDWPoolsNear34 Pools34;
+		if (Pm < 8.0 && RDPools34Shown() != 0) RDPools34In(W, FBox2D(FVector2D(X1 - Span - Pm, Y0 - Pm), FVector2D(X1 + Pm, Y0 + Span + Pm)), Pools34.P);
 		for (int32 R = 0; R < Nb; ++R)
 			for (int32 Cc = 0; Cc < Nb; ++Cc)
 			{
 				const double X = X1 - (R - 0.5) * Pm, Y = Y0 + (Cc - 0.5) * Pm;
 				FRDWSample S; W.Sample(X, Y, S, bDetail, (float)Pm);
+				if (Pools34.P.Num() > 0) RDPool34Lay(&Pools34, X, Y, S);
 				H[R * Nb + Cc] = S.WaterKind ? S.Water : S.H;
 				if (R >= 1 && Cc >= 1 && R <= N && Cc <= N)
 				{

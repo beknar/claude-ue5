@@ -24,6 +24,7 @@
 #include "RD/RDDungeonGenerator.h"
 #include "RD/RDWild.h"
 #include "RD/RDWildChunkData.h"
+#include "RD/RDList34h.h"
 #include "ProceduralMeshComponent.h"
 #include "GameFramework/Pawn.h"
 #include "Kismet/GameplayStatics.h"
@@ -54,6 +55,7 @@ namespace
 		TArray<uint8> V;               // 0 not asked, 1 dry, 2 fresh water
 		TMap<FIntPoint, uint8> Far;
 		int32 Samples = 0;
+		const FRDWPoolsNear34* Near34 = nullptr;          // (the list of 2026-12-28, PR 15: the steppes' pools near a chunk's job; none: those shown now)
 
 		FRDL28dFresh(const FRDWildWorld& InW, double X0, double Y0, double X1, double Y1, TFunction<int32(int32, int32)> InOwn)
 			: W(InW), Own(MoveTemp(InOwn))
@@ -71,7 +73,7 @@ namespace
 			if (*P == 0)
 			{
 				int32 K = Own ? Own(Lx, Ly) : -1;
-				if (K < 0) { FRDWSample Q; W.Sample(Lx * RDL28dLatM, Ly * RDL28dLatM, Q, true); K = Q.WaterKind; ++Samples; }
+				if (K < 0) { FRDWSample Q; W.Sample(Lx * RDL28dLatM, Ly * RDL28dLatM, Q, true); if (Own) RDPool34Lay(Near34, Lx * RDL28dLatM, Ly * RDL28dLatM, Q); else RDPool34Apply(W, Lx * RDL28dLatM, Ly * RDL28dLatM, Q); K = Q.WaterKind; ++Samples; }
 				*P = RDL28dIsFresh(K) ? 2 : 1;
 			}
 			return *P == 2;
@@ -153,6 +155,7 @@ void RDWildGround28Chunk(const FRDWildWorld& W, FRDWChunkData& D, const TArray<F
 		return S[(I + 1) * Nb + (J + 1)].WaterKind;
 	};
 	FRDL28dFresh F(W, X0, Y0, X0 + (Nv - 1) * St, Y0 + (Nv - 1) * St, Own);
+	F.Near34 = D.PoolsNear34.Get();
 	Out.SetNum(Nv * Nv);
 	for (int32 I = 0; I < Nv; ++I)
 		for (int32 J = 0; J < Nv; ++J)
@@ -168,6 +171,7 @@ void ARDDungeonGenerator::StampWildGround28(FRDWChunkData& D)
 {
 	D.Ground28 = RDWildGround28Switch();
 	D.LavaLook31 = WildLavaLookOn31() ? 1 : 0;          // (the list of 2026-12-24, PR 4: every job comes by here, a ground's alone too)
+	StampSteppes34(D);                                  // (the list of 2026-12-28, PR 15, RDList34h.cpp: the steppes' pools and plants)
 }
 
 FRDWGroundLayers28 RDWildGround28At(const FRDWildWorld& W, const FRDWSample& Q, double X, double Y)
@@ -182,6 +186,7 @@ FString ARDDungeonGenerator::GetWildGround28At(float Xm, float Ym) const
 	if (!Wild.IsValid() || !IsWildReady()) return TEXT("-1");
 	const FRDWildWorld& W = *Wild;
 	FRDWSample Q; W.Sample(Xm, Ym, Q, true);
+	RDPool34Apply(W, Xm, Ym, Q);
 	FRDL28dFresh F(W, Xm, Ym, Xm, Ym, nullptr);
 	const float Fm = F.Dist(Xm, Ym);
 	const FRDWGroundLayers28 L = RDWildGround28Weights(W, Q, Xm, Ym, Fm);

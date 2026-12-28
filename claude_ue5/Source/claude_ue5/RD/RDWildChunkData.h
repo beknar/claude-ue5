@@ -235,6 +235,12 @@ struct FRDWChunkData
 	/** (the list of 2026-12-24's PR 3, RDList31b.cpp) rd.Clump31 as the job was asked (StampWildJob28, whatever the layers' switch): 0 (a job
 	 *  nobody stamped too: the probe's) the low plants laid as before; 1 the marked ones held to the drawn ground by their outline */
 	int32 Clump31 = 0;
+	/** (the list of 2026-12-28, PR 15, RDList34h.cpp) rd.Steppes34 as the job was asked (StampSteppes34, every job, a ground's alone too; 0: a job
+	 *  nobody stamped, the probe's): Pools34 the steppes' pools in its ground and water, PoolsNear34 those near it (found as the job starts),
+	 *  Steppes34 the appended plants laid, at Steppes34Density of them */
+	int32 Pools34 = 0, Steppes34 = 0;
+	float Steppes34Density = 1.f;
+	TSharedPtr<const struct FRDWPoolsNear34, ESPMode::ThreadSafe> PoolsNear34;
 	/** (PR 12, RDList28j.cpp) rd.Savannah28 as the job was asked (StampWildJob28; 0 with rd.WildLayers28 0): 0 (a job nobody stamped too)
 	 *  no savannah-only entry laid and the table Layer28's; 1 the savannahs' entries laid and Rules28 rd.Savannah28's table */
 	int32 Savannah28 = 0;
@@ -299,6 +305,13 @@ inline bool RDWildLava29Lays(const FRDWildFoliage& F, int32 Lava29)
 inline bool RDWildLava29Thinned(const FRDWildFoliage& F, int32 Lava29, int32 Wx, int32 Wy, uint32 Hs)
 {
 	return F.Lava29 == 2 && Lava29 != 0 && F.Lava29Keep < 1.f && FRDWildWorld::Rand01(Wx, Wy, Hs + 0x2914u) >= F.Lava29Keep;
+}
+/** (the list of 2026-12-28, PR 15, RDList34h.cpp) whether a job with that rd.Steppes34 lays the entry (the appended ones only on), and an appended
+ *  plant thinned by rd.Steppes34Density (its own draw at its cell). Every pass that asks RDWildLava29Lays asks them */
+inline bool RDWildSteppes34Lays(const FRDWildFoliage& F, int32 Steppes34) { return F.Steppes34 == 0 || Steppes34 != 0; }
+inline bool RDWildSteppes34Thinned(const FRDWildFoliage& F, float Density, int32 Wx, int32 Wy, uint32 Hs)
+{
+	return F.Steppes34 != 0 && Density < 1.f && FRDWildWorld::Rand01(Wx, Wy, Hs + 0x3415u) > Density;
 }
 
 /** (the list of 2026-12-24's PR 3, RDList31b.cpp) rd.Clump31 (1 by default) */

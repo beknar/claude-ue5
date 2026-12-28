@@ -6,6 +6,7 @@
 //     on, a click on any big map (the wilds', a town's, a dungeon's) teleports her to that point once rd.RevealMap shows it all
 // The HUD writes the map's screen frame as it draws it (MapXC, MapXVw, MapXK, MapXSheet, MapXKind).
 #include "RD/RDDungeonGenerator.h"
+#include "RD/RDList34h.h"          // (the list of 2026-12-28, PR 15: the dinosaur steppes' pools)
 #include "RD/RDCombat.h"
 #include "RD/RDWild.h"
 #include "GameFramework/Character.h"
@@ -38,14 +39,14 @@ bool ARDDungeonGenerator::WildStandableNear(FVector2D& Wm, double MaxM) const
 	if (!Wild) return false;
 	auto Standable = [this](const FVector2D& P)
 	{
-		FRDWSample S; Wild->Sample(P.X, P.Y, S, false);
+		FRDWSample S; Wild->Sample(P.X, P.Y, S, false); RDPool34Apply(*Wild, P.X, P.Y, S);
 		if (S.WaterKind != 0) return false;
 		for (int32 A = 0; A < 8; ++A)
 		{
 			const double Ang = A * PI / 4.0;
 			// (the ring's rise read on the same sample as the middle's (Height() leaves out what Sample() adds: g29a's Beacon Stone
 			// passed at 3.5 m by Height() and stood on 3.9 m by the samples), held to 3 m)
-			FRDWSample Sq; Wild->Sample(P.X + FMath::Cos(Ang) * 3.0, P.Y + FMath::Sin(Ang) * 3.0, Sq, false);
+			FRDWSample Sq; Wild->Sample(P.X + FMath::Cos(Ang) * 3.0, P.Y + FMath::Sin(Ang) * 3.0, Sq, false); RDPool34Apply(*Wild, P.X + FMath::Cos(Ang) * 3.0, P.Y + FMath::Sin(Ang) * 3.0, Sq);
 			if (Sq.WaterKind != 0 || FMath::Abs(Sq.H - S.H) > 3.0f) return false;
 		}
 		return true;

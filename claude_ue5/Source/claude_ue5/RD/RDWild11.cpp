@@ -10,6 +10,7 @@
 //     where she comes into water, the harbour's or the wilds', rings on its face round her and behind her; WaterFaceAt in
 //     RDPort.cpp, with the harbour open to the sea and its ramps).
 #include "RD/RDDungeonGenerator.h"
+#include "RD/RDList34h.h"          // (the list of 2026-12-28, PR 15: the dinosaur steppes' pools)
 #include "RD/RDWild.h"
 #include "RD/RDTown.h"
 #include "RD/RDCombat.h"
@@ -224,7 +225,7 @@ void ARDDungeonGenerator::TickWild11(float Dt, const FVector& Her)
 	if (WildLeavesClock <= 0.f)
 	{
 		WildLeavesClock = 0.5f;
-		FRDWSample S; Wild->Sample(Her.X / 100.0, Her.Y / 100.0, S, false);
+		FRDWSample S; Wild->Sample(Her.X / 100.0, Her.Y / 100.0, S, false); RDPool34Apply(*Wild, Her.X / 100.0, Her.Y / 100.0, S);
 		WildLeavesBiome = Wild->BiomeName(S.Biome);
 		const bool bWant = !IsInTownWalls(Her) && S.WaterKind == 0 && WildLeavesBiomes.Contains(WildLeavesBiome);
 		if (bWant && !WildLeavesComp)

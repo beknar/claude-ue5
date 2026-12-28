@@ -9,6 +9,7 @@
 // RDGBOwn: at its edge the neighbour's trees and ground still show: the steppes read as the pine forest beside them), and tried nearest first (a dry point she can
 // stand on within 200 m, of the biome where she would stand, 1.5 km clear of every town) until one is taken.
 #include "RD/RDDungeonGenerator.h"
+#include "RD/RDList34h.h"          // (the list of 2026-12-28, PR 15: the dinosaur steppes' pools)
 #include "RD/RDWild.h"
 #include "RD/RDCombat.h"
 #include "HAL/IConsoleManager.h"
@@ -93,7 +94,7 @@ FString ARDDungeonGenerator::ConsoleGoToBiome(const FString& Name)
 				if (++Tries > RDGBMaxTries) return false;
 				FVector2D P = C.P;
 				if (!WildStandableNear(P, 200.0)) continue;
-				FRDWSample S; Wild->Sample(P.X, P.Y, S, false);
+				FRDWSample S; Wild->Sample(P.X, P.Y, S, false); RDPool34Apply(*Wild, P.X, P.Y, S);
 				if (S.Biome != B || !ClearOfTowns(P)) continue;
 				if (!WildPutDownNear(P)) continue;
 				ShowCover16(TEXT("teleport"));
