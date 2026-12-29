@@ -406,7 +406,13 @@ def dinos():
     import importlib, dinos34_ue; importlib.reload(dinos34_ue); dinos34_ue.run(REPORT.append, [a for a in sys.argv[1:] if not a.startswith("-")][1:])
 
 
-PARTS = {"dinos": dinos, "texsize": texsize, "texsize_off": texsize_off, "walls": walls, "worktop": worktop, "starts": starts, "bodies": bodies, "bodies_lineup": bodies_lineup, "bodies_shoot": bodies_shoot, "foundry": foundry, "foundry_off": foundry_off, "cars": cars}
+def steppes34(what):
+    """PR 15: the lush steppes (steppes34_ue.py)"""
+    if HERE not in sys.path: sys.path.insert(0, HERE)
+    import importlib, steppes34_ue as m; importlib.reload(m); getattr(m, what)(REPORT.append, generator, sys.argv[2:])
+
+
+PARTS = {"steppes": lambda: steppes34("run"), "steppes_off": lambda: steppes34("off"), "dinos": dinos, "texsize": texsize, "texsize_off": texsize_off, "walls": walls, "worktop": worktop, "starts": starts, "bodies": bodies, "bodies_lineup": bodies_lineup, "bodies_shoot": bodies_shoot, "foundry": foundry, "foundry_off": foundry_off, "cars": cars}
 for p in ([a for a in sys.argv[1:] if not a.startswith("-")] or [""])[0].split(","):
     assert p in PARTS, f"987: no part {p!r} (of {', '.join(PARTS)})"
     PARTS[p]()

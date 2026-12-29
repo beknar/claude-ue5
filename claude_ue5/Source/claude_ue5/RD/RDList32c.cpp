@@ -11,6 +11,7 @@
 //   - The great ones' steps shake her view as the giants' do (ShakeGiants18).
 //   - rd.Herds32 0: none.
 #include "RD/RDDungeonGenerator.h"
+#include "RD/RDList34h.h"
 #include "RD/RDGameInstance.h"
 #include "RD/RDMonster.h"
 #include "RD/RDSection.h"
@@ -233,9 +234,9 @@ void ARDDungeonGenerator::TickHerds32(float Dt, const FVector& Her)
 				if (L->Down[K] || bLaid || Bodies >= CVarRDHerdBodies32.GetValueOnGameThread() || L->Gone.Contains(K)) continue;
 				// (not under her eyes nearer than 45 m; on dry ground)
 				if (FVector2D::Distance(Q, H2) < 45.0) continue;
-				FRDWSample S; Wild->Sample(Q.X, Q.Y, S, false);
+				FRDWSample S; Wild->Sample(Q.X, Q.Y, S, false); RDPool34Apply(*Wild, Q.X, Q.Y, S);
 				// (the list of 2026-12-28, PR 8: a place in the water is closer in, half way and then a quarter, or later, once the herd has moved on. It was given up for good: a herd met at its water was one body of five)
-				if (RDGait34On() && S.WaterKind != 0 && S.Lava <= 0.05f) for (const double F : { 0.5, 0.25 }) { const FVector2D Qi = P + (Q - P) * F; if (K == 0 || S.WaterKind == 0 || Rr * F < 3.0 || FVector2D::Distance(Qi, H2) < 45.0) break; FRDWSample Si; Wild->Sample(Qi.X, Qi.Y, Si, false); if (Si.WaterKind == 0 && Si.Lava <= 0.05f) { S = Si; Q = Qi; } }
+				if (RDGait34On() && S.WaterKind != 0 && S.Lava <= 0.05f) for (const double F : { 0.5, 0.25 }) { const FVector2D Qi = P + (Q - P) * F; if (K == 0 || S.WaterKind == 0 || Rr * F < 3.0 || FVector2D::Distance(Qi, H2) < 45.0) break; FRDWSample Si; Wild->Sample(Qi.X, Qi.Y, Si, false); RDPool34Apply(*Wild, Qi.X, Qi.Y, Si); if (Si.WaterKind == 0 && Si.Lava <= 0.05f) { S = Si; Q = Qi; } }
 				if (S.WaterKind != 0 || S.Lava > 0.05f) { if (!RDGait34On() || S.Lava > 0.05f) L->Gone.Add(K); continue; }
 				// (PR 12: a driven one only where its own length is clear, else a moment later farther along: one laid against a rock stood there: 888 junkcars32, h32b)
 				if (Kd.DriveCms > 0.f)
