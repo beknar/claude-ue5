@@ -13,6 +13,7 @@
 // No PCG: the places are a building's own (its face, its door, its windows' holes), which PCG's points could not carry.
 #include "RD/RDClutter26Streets.h"
 #include "RD/RDClutter26.h"
+#include "RD/RDList34b.h"
 #include "RD/RDDungeonGenerator.h"
 #include "RD/RDSection.h"
 #include "RD/RDTown.h"
@@ -788,7 +789,16 @@ namespace
 					const FBox Bx = RDCl26sBox(G, Pc);
 					if (!Bx.IsValid) continue;
 					const float Sc = FMath::Lerp(K.Scale.X, K.Scale.Y, RDCl26sU(Hh ^ 0x51CAu));
-					const FVector At = R0.At + FVector(0, 0, R0.Top + 0.5f - Bx.Min.Z * Sc);
+					FVector At = R0.At + FVector(0, 0, R0.Top + 0.5f - Bx.Min.Z * Sc);
+					// (the list of 2026-12-28, PR 3: an open crate's top is its rim; the jar hung in it, 23 cm over its goods: on what is under it, or none)
+					if (const FRDPiece* Cp = RDRest34On() ? G->Piece(R0.Piece) : nullptr; Cp && Cp->Mesh && Cp->Size.Z > 1.f)
+					{
+						FRDRest34 On34; On34.Note(Cp->Mesh, Cp->Adjust, Cp->Size, FTransform(FRotator(0.f, R0.Yaw, 0.f), R0.At, FVector(R0.Top / Cp->Size.Z)));
+						FTransform Ft(FRotator(0.f, R0.Yaw, 0.f), R0.At + FVector(0, 0, R0.Top));
+						const int32 Got = On34.Set(Ft, FVector2D(Bx.GetSize().X * Sc, Bx.GetSize().Y * Sc), TEXT("a crate's goods"));
+						if (Got == 2) continue;
+						if (Got == 1) At = Ft.GetLocation() - FVector(0, 0, Bx.Min.Z * Sc);
+					}
 					FRDClutterLaid26 Rec; Rec.Kind = K.Name; Rec.Piece = Pc; Rec.At = At; Rec.Yaw = R0.Yaw + RDCl26sU(Hh ^ 0x77u) * 360.f; Rec.bSmall = true; Rec.Backend = 2; Rec.Zone = R0.Zone;
 					Rec.Top = R0.Top + Bx.Max.Z * Sc;
 					const int32 Before = C.Laid.Num();

@@ -352,10 +352,11 @@ void ARDMonster::TickFar32(float Dt)
 	const APlayerCameraManager* Cm = UGameplayStatics::GetPlayerCameraManager(this, 0);
 	const float D = Cm ? FVector::Dist(Cm->GetCameraLocation(), GetMesh()->Bounds.Origin) - GetMesh()->Bounds.SphereRadius * 0.5f : 0.f;
 	const int32 Mode = CVarRDFarPose32.GetValueOnGameThread() == 0 || D < 3500.f ? 0 : D < 9000.f ? 1 : D < 20000.f ? 2 : 3;
-	if (Mode == FarMode32) return;
-	FarMode32 = Mode;
+	const bool bWalk34 = GetVelocity().Size2D() >= 10.f;          // (the list of 2026-12-28, PR 8: a walker's pose as often as it moves)
+	if (Mode == FarMode32 && bWalk34 == bFarWalk34) return;
+	FarMode32 = Mode; bFarWalk34 = bWalk34;
 	static const float Iv[4] = { 0.f, 1.f / 20.f, 1.f / 8.f, 1.f / 3.f };
-	GetMesh()->SetComponentTickInterval(Iv[Mode]);
+	GetMesh()->SetComponentTickInterval(FarInterval34(Mode, Iv[Mode]));
 	GetMesh()->VisibilityBasedAnimTickOption = Mode == 0 ? EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones : EVisibilityBasedAnimTickOption::OnlyTickPoseWhenRendered;
 }
 

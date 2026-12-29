@@ -11672,8 +11672,8 @@ def step_crusher26():
     are found unspent. The first set off with her on it (rd.Crusher26 1): its block lands, she is pushed out from under it (outside its box),
     the block laid with its box blocking (GetCrusher26Lines); pushed at it 2.5 s from 2.6 m she stops at its face, never inside its box. Its set
     built again: the spent crusher's block laid again with its box, and it stops her again. With rd.Crusher26 0 the set built again lays no
-    block (the fault), and the second crusher's block, set off, is walked through (the fault)"""
-    c = yield from restart("Warrior"); res = {}; quiet(True)
+    block (the fault), and the second crusher's block, set off, is walked through (the fault). (rd.WayOut34 0: a hallway's block stands as high as a room's)"""
+    c = yield from restart("Warrior"); res = {}; quiet(True); cvar24("rd.WayOut34", 0)
     try:
         cand = []
         for seed in SEEDS26:
@@ -11733,6 +11733,7 @@ def step_crusher26():
              "relaid": rl.get("state") == 2 and rl.get("block") and rl.get("col") and rl.get("from_trap_cm", 999) < 30,
              "relaid_stops": "error" not in wr and not wr.get("inside_box", True)}
     res["failed"] = [k for k, v in conds.items() if not v]
+    cvar24("rd.WayOut34", 1)
     step_result("crusher26", not res["failed"], **res)
 
 
@@ -14347,6 +14348,94 @@ def step_record33():
 
 
 STEPS["record33"] = step_record33
+
+def rests34():
+    """what stands on furniture and does not touch it (GetRests34): the counts, the faults by kind, the first of them"""
+    out = {"by": {}, "first": []}
+    for l in G["gen"].get_rests34(4.0, 60):
+        q = str(l).split("|")
+        if q[0] == "sum": out.update(dict(zip(("nodes", "on_furniture", "floating", "sunk", "no_faces", "set_down", "left_out"), (int(v) for v in q[1:8]))))
+        elif q[0] == "by": out["by"][q[1]] = int(q[2])
+        elif q[0] == "none": out.setdefault("none_by", {})[q[1]] = int(q[2])
+        else: out["first"].append(q)
+    out["first"] = out["first"][:12]; return out
+
+
+def step_rest34():
+    """the list of 2026-12-28, PR 3, in the dungeon: what stands on furniture (candles, food, weapons to take, a throne on its dais) in the first set and a set of each
+    ring round it, laid with rd.Rest34 0 (counted) and with it: no gap and no sinking over 4 cm. The first set is saved with the level: laid in play from seed here"""
+    g = G["gen"]; res = {}; failed = []; quiet(True); cv = lambda v: unreal.SystemLibrary.execute_console_command(UES.get_game_world(), v)
+    try:
+        for sw in (0, 1):
+            cv(f"rd.Rest34 {sw}"); g.restart_play(3411); yield from rwait(1.5); refresh(); g = G["gen"]; g.debug_open_tiers(5, False); yield from wait(0.5); tot = res["now" if sw else "before"] = {}
+            for S in (I2(0, 0), I2(1, 0), I2(0, 2), I2(3, 0)):
+                if not g.is_section_generated(S): g.generate_section_now(S); yield from built(S)
+                r = rests34(); tot[f"{S.x},{S.y}"] = {k: r.get(k) for k in ("on_furniture", "floating", "sunk", "no_faces", "none_by", "set_down", "left_out", "by", "first")}
+            if sw and any(r["floating"] or r["sunk"] for r in tot.values()): failed.append("something floats or is sunk")
+            if sw and any((r["no_faces"] or 0) > 0.05 * max(r["on_furniture"] or 0, 1) + 1 or (r["left_out"] or 0) > 0.1 * max(r["on_furniture"] or 0, 1) + 1 for r in tot.values()): failed.append("too many on pieces that cannot be asked, or left out")
+            if not sw and not any(r["floating"] for r in tot.values()): failed.append("the fault was not shown")
+        if not any(r["on_furniture"] for r in res["now"].values()): failed.append("nothing on any furniture")
+    except Exception as e_:
+        import traceback; res["error"] = str(e_) + traceback.format_exc()[-900:]; failed.append("error")
+    finally: cv("rd.Rest34 1"); quiet(False)
+    step_result("rest34", not failed, failed=failed, **res)
+
+
+STEPS["rest34"] = step_rest34
+
+
+def step_wayout34():
+    """the list of 2026-12-28, PR 9: a way out of every room, on this map. Every doorway of the first set and of eight sets round it, up to the last tier, measured with a body of her
+    size (GetDoorways34): none shut by a wall. A locked vault with her inside, no key: F by its door opens it (rd.WayOut34 0: it stays locked, the fault)"""
+    g = G["gen"]; res = {"ways": 0, "shut": 0, "by": {}, "sets": []}; failed = []; quiet(True); cv = lambda v: unreal.SystemLibrary.execute_console_command(UES.get_game_world(), v)
+    try:
+        cv("rd.WayOut34 1"); yield from restart("Warrior"); g = G["gen"]; g.restart_play(3411); yield from rwait(1.5); refresh(); g = G["gen"]; g.debug_open_tiers(5, False); yield from wait(0.5); vault = None; first = []
+        for S in (I2(0, 0), I2(1, 0), I2(0, 1), I2(0, 2), I2(-2, 0), I2(3, 0), I2(0, -3), I2(4, 0), I2(1, 1)):
+            if not g.is_section_generated(S): g.generate_section_now(S)
+            if not (yield from built(S)): failed.append(f"set {S.x},{S.y} not built"); continue
+            ls = [str(x).split("|") for x in g.get_section(S).get_doorways34()]; bad = [x for x in ls if x[3]]
+            res["ways"] += len(ls); res["shut"] += len(bad); res["sets"].append([S.x, S.y, len(ls), len(bad)]); first += [[S.x, S.y] + x[1:] for x in bad[:2]]
+            for x in bad: res["by"][x[3]] = res["by"].get(x[3], 0) + 1
+            if vault is None:
+                for x in g.get_special_room_lines():
+                    p = str(x).split("|")
+                    if p[3] == "Vault" and p[7] == "0": vault = p
+        res["first"] = first[:10]
+        if res["shut"]: failed.append(f"{res['shut']} of {res['ways']} doorways shut")
+        if res["ways"] < 100: failed.append("too few doorways")
+        # an armory's weapons lie in a room (in a round one they lay behind its wall, their table refused): two seeds' sets where the runs met it, as before and now
+        res["arms"] = {}
+        for sw in (0, 1):
+            cv(f"rd.WayOut34 {sw}"); n_, out_ = 0, []
+            for sd, S in ((2, I2(2, -1)), (1, I2(-1, 0))):
+                g.restart_play(sd); yield from rwait(1.5); refresh(); g = G["gen"]; g.debug_open_tiers(3, False); yield from wait(0.5)
+                if not g.is_section_generated(S): g.generate_section_now(S)
+                if not (yield from built(S)): failed.append(f"set {S.x},{S.y} not built ({sw})"); continue
+                sc = g.get_section(S)
+                for c_ in sc.get_components_by_tag(unreal.StaticMeshComponent, "RDPickup"):
+                    o_ = unreal.SystemLibrary.get_component_bounds(c_)[0]; n_ += 1
+                    if sc.room_at(o_) < 0: out_.append([sd, round(o_.x), round(o_.y), round(o_.z)])
+            res["arms"][str(sw)] = {"weapons": n_, "outside": len(out_), "first": out_[:6]}
+        if not res["arms"]["0"]["outside"]: failed.append("the armory's fault was not shown")
+        if res["arms"]["1"]["outside"] or not res["arms"]["1"]["weapons"]: failed.append("weapons behind a wall, or none")
+        if vault:
+            g.restart_play(3411); yield from rwait(1.5); refresh(); g = G["gen"]; g.debug_open_tiers(5, False); yield from wait(0.5); Vs = I2(int(vault[0]), int(vault[1]))
+            if not g.is_section_generated(Vs): g.generate_section_now(Vs)
+            yield from built(Vs)
+            sc = g.get_section(I2(int(vault[0]), int(vault[1]))); rm = int(vault[2]); d = min((i for i in range(sc.get_num_doors()) if not sc.is_door_cell(i)), key=lambda i: dist2(sc.get_door_location(i), sc.get_room_center(rm)))
+            dl, cm = sc.get_door_location(d), sc.get_room_center(rm); n = max(dist2(dl, cm), 1.0); at = V(dl.x + (cm.x - dl.x) / n * 130.0, dl.y + (cm.y - dl.y) / n * 130.0, cm.z); res["vault"] = {"set": vault[:2], "room": rm, "door": d}
+            for sw in (0, 1):
+                cv(f"rd.WayOut34 {sw}"); put(at, 0.0); yield from wait(0.5); yield from press("F"); yield from wait(1.6); res["vault"][f"open_{sw}"] = round(sc.get_door_open_alpha(d), 2)
+            if res["vault"]["open_0"] > 0.1: failed.append("the vault's fault was not shown")
+            if res["vault"]["open_1"] < 0.8: failed.append("the vault did not open from the inside")
+        else: res["vault"] = "none found"
+    except Exception as e_:
+        import traceback; res["error"] = str(e_) + traceback.format_exc()[-900:]; failed.append("error")
+    finally: cv("rd.WayOut34 1"); quiet(False)
+    step_result("wayout34", not failed, failed=failed, **res)
+
+
+STEPS["wayout34"] = step_wayout34
 
 
 def run():

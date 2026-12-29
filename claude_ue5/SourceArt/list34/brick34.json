@@ -1,0 +1,9 @@
+{
+ "_": "The list of 2026-12-28, PR 4: materials whose fine light lines sparkle from afar. Each is copied to /Game/RandomDungeon/List34/Brick with its maps' mips a plain average, one level softer (DLSS reads its maps 1 to 1.6 levels sharper than the screen shows), the normal's lost detail put into the roughness (red of the RAD map), and less shine. flat: the wall lit as its flat face (axis: its thin way, in the mesh) from to_m on, eased in from from_m. The game swaps it by rd.Brick34.",
+ "materials": [
+  {"name": "BrickTile05", "from": "/Game/DwarvenCitadel/Materials/MI_BrickTile_05",
+   "color": "DiffuseColor", "normal": "Normal", "rough": "RAD", "lod_bias": 1,
+   "scalars": {"Base Specular": 0.22, "Min Roughness": 0.35},
+   "flat": {"axis": [0, 1, 0], "from_m": 25, "to_m": 60}}
+ ]
+}

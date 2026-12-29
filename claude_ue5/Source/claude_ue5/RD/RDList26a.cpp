@@ -17,6 +17,7 @@
 #include "RD/RDSection.h"
 #include "RD/RDDungeonGenerator.h"
 #include "RD/RDCombat.h"
+#include "RD/RDList34.h"
 #include "Components/BoxComponent.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/InstancedStaticMeshComponent.h"
@@ -265,6 +266,7 @@ void ARDSection::CrusherSolid26(int32 I, UStaticMeshComponent* Block, bool bRela
 	UWorld* W = GetWorld();
 	if (!M || !W) return;
 	Block->ComponentTags.AddUnique(RDL26aBlock);
+	CrusherLow34(I, Block);          // (list 34: in a hallway it can be stepped over)
 	const FBox LB = M->GetBoundingBox();
 	const FTransform Xf = Block->GetComponentTransform();
 	const FVector Half = LB.GetExtent() * Xf.GetScale3D().GetAbs();
@@ -296,7 +298,7 @@ void ARDSection::CrusherSolid26(int32 I, UStaticMeshComponent* Block, bool bRela
 		bool bOut = false;
 		for (const FWay& Wy : Ways)
 		{
-			if (!IsWalkable(WorldToLocal(Wy.At))) continue;
+			if (const FIntPoint Wt = WorldToLocal(Wy.At); !IsWalkable(Wt) && !(RDWayOut34() && Wt == WorldToLocal(Mid))) continue;          // (its own tile, just marked as no way, still holds whoever stood under it)
 			if (W->OverlapBlockingTestByChannel(Wy.At, FQuat::Identity, ECC_Pawn, FCollisionShape::MakeCapsule(Rad, HH), Qp)) continue;
 			Ch->SetActorLocation(Wy.At, false, nullptr, ETeleportType::TeleportPhysics);
 			if (UCharacterMovementComponent* Mv = Ch->GetCharacterMovement()) Mv->StopMovementImmediately();

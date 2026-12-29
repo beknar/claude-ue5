@@ -10,6 +10,7 @@
 //   bSpecialRooms    shrines, healing / speed / mana fountains, arenas, trap gauntlets, vaults and their keys, throne rooms
 //   bBossSlashes         a boss gives the Warrior a slash (the Stylized Slashes pack): it goes on a weapon, comes off, goes on another
 #include "RD/RDCombat.h"
+#include "RDList34.h"
 #include "RD/RDDungeonGenerator.h"
 #include "RD/RDSection.h"
 #include "RD/RDMonster.h"
@@ -1264,6 +1265,7 @@ FString ARDDungeonGenerator::DescribeSpecialNear(const FVector& From) const
 					if (Rm < 0 || S->GetRoomKindEnum(Rm) != ERDRoomKind::Vault || FVector::Dist2D(S->GetDoorLocation(I), From) > 240.f) continue;
 					if (VaultsOpened.Contains(FIntVector(S->Coord.X, S->Coord.Y, Rm))) continue;
 					const URDCombatComponent* Pc = GetPlayerCombat();
+					if (RDWayOut34() && S->RoomAt(From) == Rm) return TEXT("open the vault from the inside");
 					return Pc && Pc->GetItemCount(VaultKeyItem) > 0 ? TEXT("unlock the vault (your key)") : TEXT("the vault is locked: its key lies in a chest of these rooms");
 				}
 			}
@@ -1337,6 +1339,7 @@ FString ARDDungeonGenerator::UseSpecialNear(const FVector& From)
 					if (Rm < 0 || S->GetRoomKindEnum(Rm) != ERDRoomKind::Vault || FVector::Dist2D(S->GetDoorLocation(I), From) > 240.f) continue;
 					const FIntVector Key(S->Coord.X, S->Coord.Y, Rm);
 					if (VaultsOpened.Contains(Key)) continue;
+					if (VaultFromInside34(S, Rm, From)) { S->ToggleDoor(I, From); Pc->ShowMessage(TEXT("The vault opens from the inside")); return TEXT("vault inside"); }          // (list 34)
 					if (Pc->GetItemCount(VaultKeyItem) <= 0) { Pc->ShowMessage(TEXT("The vault is locked: its key lies in a chest of these rooms")); PlaySoundAt(TEXT("Env.CellClose"), S->GetDoorLocation(I)); return TEXT("vault locked"); }
 					VaultsOpened.Add(Key);
 					Pc->RemoveItem(VaultKeyItem, 1);
@@ -1413,12 +1416,14 @@ void ARDSection::OutlineTrap(int32 Index)
 	UE_LOG(LogRDMistward2, Log, TEXT("RDTRAP outlined: %s (%d) in (%d,%d)"), *Generator->Traps[T.Def].Name.ToString(), Index, Coord.X, Coord.Y);
 }
 
-void ARDSection::AddPickup(FName Item, const FVector& P, float Yaw)
+void ARDSection::AddPickup(FName Item, const FVector& P0, float Yaw, bool bLaid)
 {
+	FTransform On34(P0); if (RDRest34On()) Rest34.Set(On34, FVector2D(12.0, 12.0), TEXT("a weapon to take"));          // (on the table's own faces: RDList34b.cpp)
+	const FVector P = On34.GetLocation();
 	FPickup Pk; Pk.Item = Item; Pk.At = P;
 	const int32 Index = Pickups.Num();
 	UStaticMesh* Mesh = Generator ? Generator->PickupMeshOf(Item) : nullptr;
-	if (Mesh && bBuildInteractive && !bCensus && !Generator->PickupTakenAt27(Coord, Index, P, Item))          // (the list of 2026-12-11, PR 4: by what and where, RDList27d.cpp)
+	if (bLaid && Mesh && bBuildInteractive && !bCensus && !Generator->PickupTakenAt27(Coord, Index, P, Item))          // (the list of 2026-12-11, PR 4: by what and where, RDList27d.cpp)
 	{
 		// (laid flat: its longest side across the table, its thinnest up; on the table's top, where the decoration lay)
 		const FBox Bx = Mesh->GetBoundingBox();

@@ -129,6 +129,9 @@ Measured first, in a Shipping and a Development package, because three causes we
 - **An end for every run:** after 40 deaths in a tier, or past a tier's cap of game time, or past the run's cap of the wall's, it ends as "not reached", with which of the three.
 - **Tests:** two runs of one seed on this machine, and where they first part, if they do; this machine against a server by means and spread, not by lines (single fights already part there: 115 of 180 alike); `868 autoplay` as before;
   one hero's first tier drawn, to see the pilot play.
+- **As written (2026-12-29):** the pilot, its live map on a dashboard and the runs' own faults were done in five rounds on the servers. The runs also found faults of the game that hold a player: a wall's collision 5 m too long over the
+  doorways, a vault with no way out from inside, an armory's weapons laid behind its wall, desks in doorways, a crusher's landed block on the paths, paths through locked vaults (`rd.WayOut34`, `987 walls`, `868 wayout34`). Dungeons of tier 4
+  on have about a thousand rooms a tier: a whole run takes many hours on a server, so the caps were raised.
 ## PR 10: crafting and every feature, then the servers' run (`run_jobs.py`, `docs/dungeon_runs.md`)
 
 - **`craft`:** for each hero every recipe of the game, tried through the crafting panel's own lines, two ways. **All granted** (parts, the recipe learned, its item looted, the tiers open, the station in reach): may she ever make it, does it

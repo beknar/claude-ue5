@@ -19,7 +19,8 @@
   "slots": [
    "T31_banner_crimson",
    "T31_gold_leaf"
-  ]
+  ],
+  "lifted": 0
  },
  "Banner": {
   "size_m": [
@@ -41,7 +42,8 @@
   "slots": [
    "T31_gold_leaf",
    "T31_banner_crimson"
-  ]
+  ],
+  "lifted": 0
  },
  "BannerPole": {
   "size_m": [
@@ -64,18 +66,19 @@
    "T31_marble_smooth",
    "T31_gold_leaf",
    "T31_banner_crimson"
-  ]
+  ],
+  "lifted": 0
  },
  "BellTower": {
   "size_m": [
    5.35,
    5.35,
-   25.156
+   25.162
   ],
   "min_m": [
    -2.675,
    -2.675,
-   0.0
+   -0.006
   ],
   "max_m": [
    2.675,
@@ -89,7 +92,8 @@
    "T31_marble_smooth",
    "T31_glow_amber",
    "T31_dome_crimson"
-  ]
+  ],
+  "lifted": 43
  },
  "C_Drape": {
   "size_m": [
@@ -111,18 +115,19 @@
   "slots": [
    "T31_cloth_white",
    "T31_gold_leaf"
-  ]
+  ],
+  "lifted": 0
  },
  "C_Front": {
   "size_m": [
    2.05,
    33.4,
-   12.7
+   12.706
   ],
   "min_m": [
    -1.05,
    -16.7,
-   0.0
+   -0.006
   ],
   "max_m": [
    1.0,
@@ -136,7 +141,8 @@
    "T31_gold_leaf",
    "T31_gold_frieze"
   ],
-  "wide": 33.0
+  "wide": 33.0,
+  "lifted": 4
  },
  "C_Porch": {
   "size_m": [
@@ -164,7 +170,8 @@
    "T31_cloth_white",
    "T31_banner_crimson"
   ],
-  "way": 5.0
+  "way": 5.0,
+  "lifted": 16
  },
  "C_Rose": {
   "size_m": [
@@ -187,7 +194,8 @@
    "T31_marble_smooth",
    "T31_gold_leaf",
    "T31_glass_amber"
-  ]
+  ],
+  "lifted": 0
  },
  "C_Spire": {
   "size_m": [
@@ -211,22 +219,23 @@
    "T31_gold_leaf",
    "T31_marble_block",
    "T31_glow_amber"
-  ]
+  ],
+  "lifted": 0
  },
  "C_WallOut": {
   "size_m": [
    1.18,
-   3.02,
-   5.99
+   3.024,
+   6.002
   ],
   "min_m": [
    -0.37,
-   -1.51,
-   0.0
+   -1.512,
+   -0.012
   ],
   "max_m": [
    0.81,
-   1.51,
+   1.512,
    5.99
   ],
   "tris": 464,
@@ -234,22 +243,23 @@
    "T31_marble_block",
    "T31_marble_smooth",
    "T31_gold_leaf"
-  ]
+  ],
+  "lifted": 15
  },
  "C_WindowOut": {
   "size_m": [
    1.18,
-   3.02,
-   5.99
+   3.024,
+   6.002
   ],
   "min_m": [
    -0.37,
-   -1.51,
-   0.0
+   -1.512,
+   -0.012
   ],
   "max_m": [
    0.81,
-   1.51,
+   1.512,
    5.99
   ],
   "tris": 776,
@@ -258,7 +268,8 @@
    "T31_marble_smooth",
    "T31_gold_leaf",
    "T31_glass_amber"
-  ]
+  ],
+  "lifted": 35
  },
  "DomeLarge": {
   "size_m": [
@@ -283,7 +294,8 @@
    "T31_glow_amber",
    "T31_dome_crimson"
   ],
-  "wide": 9.7
+  "wide": 9.7,
+  "lifted": 0
  },
  "DomeSmall": {
   "size_m": [
@@ -307,7 +319,8 @@
    "T31_gold_leaf",
    "T31_dome_crimson"
   ],
-  "wide": 3.3000000000000003
+  "wide": 3.3000000000000003,
+  "lifted": 0
  },
  "Drape": {
   "size_m": [
@@ -329,7 +342,8 @@
   "slots": [
    "T31_cloth_white",
    "T31_gold_leaf"
-  ]
+  ],
+  "lifted": 0
  },
  "H_Doorway": {
   "size_m": [
@@ -355,7 +369,8 @@
   "door": [
    1.16,
    2.18
-  ]
+  ],
+  "lifted": 0
  },
  "H_FlatRoof": {
   "size_m": [
@@ -376,7 +391,8 @@
   "tris": 12,
   "slots": [
    "T31_marble_floor"
-  ]
+  ],
+  "lifted": 0
  },
  "H_Parapet": {
   "size_m": [
@@ -398,7 +414,8 @@
   "slots": [
    "T31_stone_cream",
    "T31_marble_smooth"
-  ]
+  ],
+  "lifted": 0
  },
  "H_ParapetCorner": {
   "size_m": [
@@ -419,7 +436,8 @@
   "tris": 128,
   "slots": [
    "T31_marble_smooth"
-  ]
+  ],
+  "lifted": 0
  },
  "H_Pillar": {
   "size_m": [
@@ -440,7 +458,8 @@
   "tris": 44,
   "slots": [
    "T31_marble_smooth"
-  ]
+  ],
+  "lifted": 0
  },
  "H_Wall": {
   "size_m": [
@@ -462,7 +481,8 @@
   "slots": [
    "T31_stone_cream",
    "T31_marble_smooth"
-  ]
+  ],
+  "lifted": 0
  },
  "H_WallWindow": {
   "size_m": [
@@ -489,7 +509,8 @@
    0.85,
    0.95,
    2.3499999999999996
-  ]
+  ],
+  "lifted": 1
  },
  "H_WallWindow2": {
   "size_m": [
@@ -516,7 +537,8 @@
    0.95,
    0.85,
    2.5
-  ]
+  ],
+  "lifted": 1
  },
  "Pinnacle": {
   "size_m": [
@@ -538,7 +560,8 @@
   "slots": [
    "T31_marble_smooth",
    "T31_gold_leaf"
-  ]
+  ],
+  "lifted": 2
  },
  "Portal": {
   "size_m": [
@@ -561,7 +584,8 @@
    "T31_marble_smooth",
    "T31_gold_leaf",
    "T31_gold_frieze"
-  ]
+  ],
+  "lifted": 0
  },
  "Rotunda": {
   "size_m": [
@@ -586,18 +610,19 @@
    "T31_gold_leaf",
    "T31_dome_crimson",
    "T31_glow_amber"
-  ]
+  ],
+  "lifted": 0
  },
  "StreetArch": {
   "size_m": [
    2.9,
    17.7,
-   13.07
+   13.076
   ],
   "min_m": [
    -1.45,
    -8.85,
-   0.0
+   -0.006
   ],
   "max_m": [
    1.45,
@@ -612,13 +637,14 @@
    "T31_dome_crimson",
    "T31_banner_crimson"
   ],
-  "span": 15.0
+  "span": 15.0,
+  "lifted": 24
  },
  "T_Doorway": {
   "size_m": [
    0.56,
    3.08,
-   3.0
+   3.006
   ],
   "min_m": [
    -0.2,
@@ -628,7 +654,7 @@
   "max_m": [
    0.36,
    1.54,
-   3.0
+   3.006
   ],
   "tris": 228,
   "slots": [
@@ -639,7 +665,8 @@
   "door": [
    1.16,
    2.18
-  ]
+  ],
+  "lifted": 6
  },
  "T_FlatRoof": {
   "size_m": [
@@ -660,7 +687,8 @@
   "tris": 12,
   "slots": [
    "T31_marble_floor"
-  ]
+  ],
+  "lifted": 0
  },
  "T_Parapet": {
   "size_m": [
@@ -683,7 +711,8 @@
    "T31_marble_smooth",
    "T31_gold_frieze",
    "T31_gold_leaf"
-  ]
+  ],
+  "lifted": 0
  },
  "T_ParapetCorner": {
   "size_m": [
@@ -706,36 +735,38 @@
    "T31_marble_smooth",
    "T31_gold_leaf",
    "T31_dome_crimson"
-  ]
+  ],
+  "lifted": 0
  },
  "T_Pillar": {
   "size_m": [
    0.76,
    0.76,
-   3.0
+   3.012
   ],
   "min_m": [
    -0.38,
    -0.38,
-   0.0
+   -0.006
   ],
   "max_m": [
    0.38,
    0.38,
-   3.0
+   3.006
   ],
   "tris": 176,
   "slots": [
    "T31_marble_block",
    "T31_marble_smooth",
    "T31_gold_leaf"
-  ]
+  ],
+  "lifted": 2
  },
  "T_Wall": {
   "size_m": [
    0.56,
    3.08,
-   3.0
+   3.006
   ],
   "min_m": [
    -0.2,
@@ -745,20 +776,21 @@
   "max_m": [
    0.36,
    1.54,
-   3.0
+   3.006
   ],
   "tris": 316,
   "slots": [
    "T31_marble_block",
    "T31_marble_smooth",
    "T31_gold_leaf"
-  ]
+  ],
+  "lifted": 6
  },
  "T_WallWindow": {
   "size_m": [
    0.65,
    3.08,
-   3.0
+   3.006
   ],
   "min_m": [
    -0.2,
@@ -768,7 +800,7 @@
   "max_m": [
    0.45,
    1.54,
-   3.0
+   3.006
   ],
   "tris": 608,
   "slots": [
@@ -780,13 +812,14 @@
    0.95,
    0.85,
    2.6
-  ]
+  ],
+  "lifted": 23
  },
  "T_WallWindow2": {
   "size_m": [
    0.668,
    3.08,
-   3.0
+   3.006
   ],
   "min_m": [
    -0.2,
@@ -796,7 +829,7 @@
   "max_m": [
    0.468,
    1.54,
-   3.0
+   3.006
   ],
   "tris": 1168,
   "slots": [
@@ -808,6 +841,7 @@
    1.25,
    0.55,
    2.7
-  ]
+  ],
+  "lifted": 23
  }
 }

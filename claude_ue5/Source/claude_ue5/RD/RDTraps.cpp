@@ -10,6 +10,7 @@
 // The Rogue (the generator's TrapFinders) sees a trap within TrapSenseRange (the HUD marks it) and F disarms it (a moment
 // standing still; it may fail and go off). A spent or disarmed trap stays so (the generator's SpentTraps).
 #include "RD/RDSection.h"
+#include "RDList34.h"
 #include "RD/RDDungeonGenerator.h"
 #include "RD/RDCombat.h"
 #include "RD/RDMonster.h"
@@ -481,6 +482,7 @@ void ARDSection::TickTraps(float Dt, APawn* Her, URDCombatComponent* Pc)
 					for (int32 RI = 0; RI < S->GetNumRooms(); ++RI)
 					{
 						if (S == this && RI == T.Room) continue;
+						if (RDWayOut34() && Generator->IsRoomLocked(Sc, RI)) continue;          // (list 34: a locked vault has no way out)
 						const TArray<FVector> Fr = S->GetRoomFreeTiles(RI);
 						if (Fr.Num() >= 9 && S->GetRoomKind(RI) != ARDDungeonGenerator::KindName(ERDRoomKind::Junction)) Rooms_.Add({ S, Fr[Fr.Num() / 2] });
 					}

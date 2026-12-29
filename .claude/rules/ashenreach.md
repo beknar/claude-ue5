@@ -49,3 +49,10 @@ The city is a wilderness town on `brokenspire` with the forge plan (`FRDWildTown
 - **The engine holds a far body's pose for frames while the body goes on**: its feet slid 72 cm. The update-rate optimisation is off within 30 m of her.
 - **A rule read again each frame must not undo itself**: "too near to stop, take the next step" was asked again as it slowed, and at 8 frames a second a walker passed every place it could have stopped at. It is asked at full walk only.
 - **What moves a body and what poses it must run in that order**: the bodies ticked before the generator that steps them, so at every change of speed the clip was a frame behind and a planted foot slid 5 to 12 cm. `AddTickPrerequisiteActor`; and it stands until its walk has blended in.
+
+## The foundry's brick (the list of 2026-12-28, PR 4: `987 foundry`, `RD/RDList34f.cpp`, `884 brick34`)
+
+- **A light line thinner than a pixel sparkles**: softer maps, the lost normal in the roughness, less shine, and a wall far off lit as its flat face. All of it together took three dots in four away; what each does alone was not measured.
+- **Find a sparkle's cause in the user's own build, from the user's own place**: the packaged game off screen, one thing switched off at a time. Three guesses (lamps, the noon sun, bolts beside windows) were told as causes and were wrong; the bolts belonged to another building in the test's view.
+- **`-Light` is not the user's game**: it switches the virtual shadows off and draws a small window; a sparkle seen by the user may not be there at all.
+- **A stand point may be a door**: a view 25 m off stood in the Mistgate and the game travelled to The War Engine under the test. Keep test stands off a level's ways out.

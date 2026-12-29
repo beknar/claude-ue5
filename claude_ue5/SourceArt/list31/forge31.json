@@ -22,7 +22,8 @@
    "T31_copper_rivet",
    "T31_brass_worn"
   ],
-  "wide": 10.0
+  "wide": 10.0,
+  "lifted": 0
  },
  "BracketLamp": {
   "size_m": [
@@ -49,7 +50,8 @@
    0.92,
    0,
    -0.2
-  ]
+  ],
+  "lifted": 0
  },
  "Chimney": {
   "size_m": [
@@ -74,11 +76,12 @@
    "T31_glow_orange",
    "T31_copper_rivet",
    "T31_window_forge"
-  ]
+  ],
+  "lifted": 12
  },
  "CraneJib": {
   "size_m": [
-   10.99,
+   10.996,
    2.686,
    10.014
   ],
@@ -88,7 +91,7 @@
    -6.5
   ],
   "max_m": [
-   7.14,
+   7.146,
    0.936,
    3.514
   ],
@@ -100,7 +103,8 @@
    "T31_brass_worn",
    "T31_molten",
    "T31_glow_orange"
-  ]
+  ],
+  "lifted": 109
  },
  "CraneTower": {
   "size_m": [
@@ -123,22 +127,23 @@
    "T31_iron_rivet",
    "T31_brick_soot",
    "T31_copper_rivet"
-  ]
+  ],
+  "lifted": 20
  },
  "DoorHood": {
   "size_m": [
    1.441,
-   1.76,
+   1.772,
    0.846
   ],
   "min_m": [
    -0.215,
-   -0.88,
+   -0.886,
    -0.652
   ],
   "max_m": [
    1.226,
-   0.88,
+   0.886,
    0.195
   ],
   "tris": 200,
@@ -146,22 +151,23 @@
    "T31_roof_iron",
    "T31_iron_rivet",
    "T31_glow_amber"
-  ]
+  ],
+  "lifted": 2
  },
  "F_Doorway": {
   "size_m": [
    0.58,
-   3.0,
-   3.0
+   3.012,
+   3.006
   ],
   "min_m": [
    -0.2,
-   -1.5,
-   0.0
+   -1.506,
+   -0.006
   ],
   "max_m": [
    0.38,
-   1.5,
+   1.506,
    3.0
   ],
   "tris": 936,
@@ -173,22 +179,23 @@
   "door": [
    1.16,
    2.18
-  ]
+  ],
+  "lifted": 11
  },
  "F_FlatRoof": {
   "size_m": [
    3.074,
-   3.0,
+   3.012,
    1.924
   ],
   "min_m": [
    -1.514,
-   -1.5,
+   -1.506,
    0.0
   ],
   "max_m": [
    1.56,
-   1.5,
+   1.506,
    1.924
   ],
   "tris": 196,
@@ -196,22 +203,23 @@
    "T31_roof_iron",
    "T31_iron_rivet",
    "T31_window_forge"
-  ]
+  ],
+  "lifted": 5
  },
  "F_Parapet": {
   "size_m": [
    0.64,
-   3.0,
+   3.012,
    0.58
   ],
   "min_m": [
    -0.2,
-   -1.5,
+   -1.506,
    0.0
   ],
   "max_m": [
    0.44,
-   1.5,
+   1.506,
    0.58
   ],
   "tris": 120,
@@ -219,7 +227,8 @@
    "T31_brick_soot",
    "T31_iron_rivet",
    "T31_copper_rivet"
-  ]
+  ],
+  "lifted": 2
  },
  "F_ParapetCorner": {
   "size_m": [
@@ -241,7 +250,8 @@
   "slots": [
    "T31_iron_rivet",
    "T31_copper_rivet"
-  ]
+  ],
+  "lifted": 0
  },
  "F_Pillar": {
   "size_m": [
@@ -263,22 +273,23 @@
   "slots": [
    "T31_iron_rivet",
    "T31_copper_rivet"
-  ]
+  ],
+  "lifted": 0
  },
  "F_Wall": {
   "size_m": [
    0.58,
-   3.0,
+   3.012,
    3.0
   ],
   "min_m": [
    -0.2,
-   -1.5,
+   -1.506,
    0.0
   ],
   "max_m": [
    0.38,
-   1.5,
+   1.506,
    3.0
   ],
   "tris": 932,
@@ -286,22 +297,23 @@
    "T31_brick_soot",
    "T31_window_forge",
    "T31_iron_rivet"
-  ]
+  ],
+  "lifted": 17
  },
  "F_WallWindow": {
   "size_m": [
    0.61,
-   3.0,
+   3.012,
    3.0
   ],
   "min_m": [
    -0.2,
-   -1.5,
+   -1.506,
    0.0
   ],
   "max_m": [
    0.41,
-   1.5,
+   1.506,
    3.0
   ],
   "tris": 896,
@@ -313,22 +325,23 @@
    1.1,
    0.92,
    2.36
-  ]
+  ],
+  "lifted": 8
  },
  "F_WallWindow2": {
   "size_m": [
    0.61,
-   3.0,
+   3.012,
    3.0
   ],
   "min_m": [
    -0.2,
-   -1.5,
+   -1.506,
    0.0
   ],
   "max_m": [
    0.41,
-   1.5,
+   1.506,
    3.0
   ],
   "tris": 896,
@@ -340,7 +353,8 @@
    1.36,
    0.56,
    2.54
-  ]
+  ],
+  "lifted": 17
  },
  "Flywheel": {
   "size_m": [
@@ -364,7 +378,8 @@
    "T31_copper_rivet",
    "T31_brass_worn"
   ],
-  "crank": 0.6
+  "crank": 0.6,
+  "lifted": 12
  },
  "FootBridge": {
   "size_m": [
@@ -390,21 +405,22 @@
    "T31_roof_iron",
    "T31_glow_amber"
   ],
-  "span": 15.0
+  "span": 15.0,
+  "lifted": 186
  },
  "G_FlatRoof": {
   "size_m": [
-   3.0,
+   3.012,
    3.0,
    0.29
   ],
   "min_m": [
-   -1.5,
+   -1.506,
    -1.5,
    0.0
   ],
   "max_m": [
-   1.5,
+   1.506,
    1.5,
    0.29
   ],
@@ -412,7 +428,8 @@
   "slots": [
    "T31_roof_iron",
    "T31_iron_rivet"
-  ]
+  ],
+  "lifted": 12
  },
  "GearL": {
   "size_m": [
@@ -436,7 +453,8 @@
    "T31_brass_worn"
   ],
   "teeth": 32,
-  "radius": 2.1
+  "radius": 2.1,
+  "lifted": 12
  },
  "GearS": {
   "size_m": [
@@ -461,18 +479,19 @@
    "T31_iron_rivet"
   ],
   "teeth": 16,
-  "radius": 1.05
+  "radius": 1.05,
+  "lifted": 8
  },
  "GiantA": {
   "size_m": [
    20.8,
    17.8,
-   27.6
+   27.618
   ],
   "min_m": [
    -10.4,
    -8.9,
-   -0.6
+   -0.618
   ],
   "max_m": [
    10.4,
@@ -490,18 +509,19 @@
    "T31_window_forge",
    "T31_roof_iron",
    "T31_glow_amber"
-  ]
+  ],
+  "lifted": 265
  },
  "GiantB": {
   "size_m": [
    20.832,
    17.993,
-   26.6
+   26.612
   ],
   "min_m": [
    -10.432,
    -8.996,
-   -0.6
+   -0.612
   ],
   "max_m": [
    10.4,
@@ -519,18 +539,19 @@
    "T31_brass_worn",
    "T31_glow_amber",
    "T31_roof_iron"
-  ]
+  ],
+  "lifted": 82
  },
  "GiantC": {
   "size_m": [
    20.9,
    17.978,
-   28.6
+   28.612
   ],
   "min_m": [
    -10.5,
    -8.989,
-   -0.6
+   -0.612
   ],
   "max_m": [
    10.4,
@@ -548,18 +569,19 @@
    "T31_brass_worn",
    "T31_molten",
    "T31_glow_amber"
-  ]
+  ],
+  "lifted": 369
  },
  "GiantS": {
   "size_m": [
    14.8,
    11.8,
-   18.6
+   18.612
   ],
   "min_m": [
    -7.4,
    -5.9,
-   -0.6
+   -0.612
   ],
   "max_m": [
    7.4,
@@ -577,18 +599,19 @@
    "T31_brass_worn",
    "T31_roof_iron",
    "T31_glow_amber"
-  ]
+  ],
+  "lifted": 145
  },
  "H_Doorway": {
   "size_m": [
    0.52,
    3.0,
-   3.0
+   3.006
   ],
   "min_m": [
    -0.2,
    -1.5,
-   0.0
+   -0.006
   ],
   "max_m": [
    0.32,
@@ -603,7 +626,8 @@
   "door": [
    1.16,
    2.18
-  ]
+  ],
+  "lifted": 5
  },
  "H_GableNeg": {
   "size_m": [
@@ -624,7 +648,8 @@
   "tris": 8,
   "slots": [
    "T31_brick_soot"
-  ]
+  ],
+  "lifted": 0
  },
  "H_GablePos": {
   "size_m": [
@@ -645,7 +670,8 @@
   "tris": 8,
   "slots": [
    "T31_brick_soot"
-  ]
+  ],
+  "lifted": 0
  },
  "H_GableTop": {
   "size_m": [
@@ -666,18 +692,19 @@
   "tris": 8,
   "slots": [
    "T31_brick_soot"
-  ]
+  ],
+  "lifted": 0
  },
  "H_Pillar": {
   "size_m": [
    0.56,
    0.56,
-   3.0
+   3.006
   ],
   "min_m": [
    -0.28,
    -0.28,
-   0.0
+   -0.006
   ],
   "max_m": [
    0.28,
@@ -688,13 +715,14 @@
   "slots": [
    "T31_brick_soot",
    "T31_iron_rivet"
-  ]
+  ],
+  "lifted": 1
  },
  "H_Roof": {
   "size_m": [
-   3.099,
+   3.103,
    3.05,
-   3.099
+   3.103
   ],
   "min_m": [
    -1.493,
@@ -702,73 +730,76 @@
    0.007
   ],
   "max_m": [
-   1.606,
+   1.61,
    1.525,
-   3.106
+   3.11
   ],
   "tris": 96,
   "slots": [
    "T31_roof_iron",
    "T31_iron_rivet"
-  ]
+  ],
+  "lifted": 10
  },
  "H_RoofEndL": {
   "size_m": [
-   3.756,
+   3.761,
    0.516,
-   3.756
+   3.761
   ],
   "min_m": [
-   -1.648,
+   -1.653,
    -2.006,
    -0.678
   ],
   "max_m": [
    2.108,
    -1.49,
-   3.078
+   3.082
   ],
   "tris": 168,
   "slots": [
    "T31_roof_iron",
    "T31_iron_rivet"
-  ]
+  ],
+  "lifted": 1
  },
  "H_RoofEndR": {
   "size_m": [
-   3.756,
+   3.761,
    0.516,
-   3.756
+   3.761
   ],
   "min_m": [
-   -1.648,
+   -1.653,
    1.49,
    -0.678
   ],
   "max_m": [
    2.108,
    2.006,
-   3.078
+   3.082
   ],
   "tris": 168,
   "slots": [
    "T31_roof_iron",
    "T31_iron_rivet"
-  ]
+  ],
+  "lifted": 1
  },
  "H_RoofRidge": {
   "size_m": [
-   3.212,
+   3.221,
    3.05,
    1.693
   ],
   "min_m": [
-   -1.606,
+   -1.61,
    -1.525,
    0.007
   ],
   "max_m": [
-   1.606,
+   1.61,
    1.525,
    1.7
   ],
@@ -776,7 +807,8 @@
   "slots": [
    "T31_roof_iron",
    "T31_iron_rivet"
-  ]
+  ],
+  "lifted": 8
  },
  "H_RoofTrim": {
   "size_m": [
@@ -798,7 +830,8 @@
   "slots": [
    "T31_roof_iron",
    "T31_iron_rivet"
-  ]
+  ],
+  "lifted": 0
  },
  "H_Wall": {
   "size_m": [
@@ -822,7 +855,8 @@
    "T31_iron_rivet",
    "T31_brass_worn",
    "T31_window_forge"
-  ]
+  ],
+  "lifted": 2
  },
  "H_WallWindow": {
   "size_m": [
@@ -850,7 +884,8 @@
    0.86,
    0.95,
    2.3499999999999996
-  ]
+  ],
+  "lifted": 4
  },
  "H_WallWindow2": {
   "size_m": [
@@ -878,7 +913,8 @@
    0.98,
    0.85,
    2.51
-  ]
+  ],
+  "lifted": 13
  },
  "Hammer": {
   "size_m": [
@@ -902,7 +938,8 @@
    "T31_iron_rivet",
    "T31_copper_rivet"
   ],
-  "stroke": 1.1
+  "stroke": 1.1,
+  "lifted": 1
  },
  "Hoist": {
   "size_m": [
@@ -924,11 +961,12 @@
   "slots": [
    "T31_iron_rivet",
    "T31_brass_worn"
-  ]
+  ],
+  "lifted": 0
  },
  "Ladle": {
   "size_m": [
-   3.2,
+   3.206,
    3.9,
    2.57
   ],
@@ -938,7 +976,7 @@
    -1.55
   ],
   "max_m": [
-   1.76,
+   1.766,
    1.95,
    1.02
   ],
@@ -953,7 +991,8 @@
    1.75,
    0,
    0.8
-  ]
+  ],
+  "lifted": 15
  },
  "Loco": {
   "size_m": [
@@ -980,7 +1019,8 @@
    "T31_roof_iron",
    "T31_glow_orange",
    "T31_glow_amber"
-  ]
+  ],
+  "lifted": 143
  },
  "OreWagon": {
   "size_m": [
@@ -1004,7 +1044,8 @@
    "T31_brass_worn",
    "T31_copper_rivet",
    "T31_brick_soot"
-  ]
+  ],
+  "lifted": 52
  },
  "PipeBridge": {
   "size_m": [
@@ -1030,7 +1071,8 @@
    "T31_brass_worn",
    "T31_glow_amber"
   ],
-  "span": 15.0
+  "span": 15.0,
+  "lifted": 304
  },
  "PipeRun": {
   "size_m": [
@@ -1053,7 +1095,8 @@
    "T31_copper_rivet",
    "T31_iron_rivet",
    "T31_brass_worn"
-  ]
+  ],
+  "lifted": 2
  },
  "PistonV": {
   "size_m": [
@@ -1076,7 +1119,8 @@
    "T31_brass_worn",
    "T31_iron_rivet"
   ],
-  "stroke": 0.55
+  "stroke": 0.55,
+  "lifted": 0
  },
  "Plume": {
   "size_m": [
@@ -1097,7 +1141,8 @@
   "tris": 936,
   "slots": [
    "T31_smoke"
-  ]
+  ],
+  "lifted": 0
  },
  "Siding": {
   "size_m": [
@@ -1121,7 +1166,8 @@
    "T31_roof_iron",
    "T31_iron_rivet",
    "T31_glow_orange"
-  ]
+  ],
+  "lifted": 4
  },
  "Stack": {
   "size_m": [
@@ -1145,7 +1191,8 @@
    "T31_iron_rivet",
    "T31_copper_rivet",
    "T31_glow_orange"
-  ]
+  ],
+  "lifted": 0
  },
  "StackTwin": {
   "size_m": [
@@ -1169,7 +1216,8 @@
    "T31_iron_rivet",
    "T31_copper_rivet",
    "T31_glow_orange"
-  ]
+  ],
+  "lifted": 0
  },
  "StovePipe": {
   "size_m": [
@@ -1192,7 +1240,8 @@
    "T31_brick_soot",
    "T31_iron_rivet",
    "T31_copper_rivet"
-  ]
+  ],
+  "lifted": 0
  },
  "StreamA": {
   "size_m": [
@@ -1214,7 +1263,8 @@
   "slots": [
    "T31_molten"
   ],
-  "length": 2.83
+  "length": 2.83,
+  "lifted": 0
  },
  "StreamB": {
   "size_m": [
@@ -1236,7 +1286,8 @@
   "slots": [
    "T31_molten"
   ],
-  "length": 2.43
+  "length": 2.43,
+  "lifted": 0
  },
  "StreamC": {
   "size_m": [
@@ -1258,7 +1309,8 @@
   "slots": [
    "T31_molten"
   ],
-  "length": 2.73
+  "length": 2.73,
+  "lifted": 0
  },
  "StreamS": {
   "size_m": [
@@ -1280,7 +1332,8 @@
   "slots": [
    "T31_molten"
   ],
-  "length": 2.36
+  "length": 2.36,
+  "lifted": 0
  },
  "TallLamp": {
   "size_m": [
@@ -1303,7 +1356,8 @@
    "T31_iron_rivet",
    "T31_brass_worn",
    "T31_glow_amber"
-  ]
+  ],
+  "lifted": 0
  },
  "Vents": {
   "size_m": [
@@ -1325,7 +1379,8 @@
   "slots": [
    "T31_iron_rivet",
    "T31_copper_rivet"
-  ]
+  ],
+  "lifted": 0
  },
  "WallTank": {
   "size_m": [
@@ -1348,7 +1403,8 @@
    "T31_copper_rivet",
    "T31_iron_rivet",
    "T31_brass_worn"
-  ]
+  ],
+  "lifted": 0
  },
  "WaterTower": {
   "size_m": [
@@ -1373,11 +1429,12 @@
    "T31_copper_rivet",
    "T31_roof_iron",
    "T31_brass_worn"
-  ]
+  ],
+  "lifted": 12
  },
  "Yoke": {
   "size_m": [
-   3.6,
+   3.606,
    0.34,
    1.8
   ],
@@ -1387,7 +1444,7 @@
    -0.9
   ],
   "max_m": [
-   0.3,
+   0.306,
    0.17,
    0.9
   ],
@@ -1396,6 +1453,7 @@
    "T31_brass_worn",
    "T31_iron_rivet"
   ],
-  "stroke": 0.6
+  "stroke": 0.6,
+  "lifted": 8
  }
 }

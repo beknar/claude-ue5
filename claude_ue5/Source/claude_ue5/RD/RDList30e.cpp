@@ -32,6 +32,9 @@ static TAutoConsoleVariable<float> CVarRDBurst30Rel(TEXT("rd.Burst30Rel"), 0.4f,
 	TEXT("The list of 2026-12-19, PR 7: a spark is a pixel brighter than its own median over the burst by more than this share of the median (and rd.Burst30Abs)"));
 static TAutoConsoleVariable<float> CVarRDBurst30Dark(TEXT("rd.Burst30Dark"), 40.f,
 	TEXT("The list of 2026-12-19, PR 7: a pixel whose median over the burst is under this many grey levels is a dark one (an unlit surface)"));
+// (the list of 2026-12-28, PR 4: a sparkle seen as she runs, on a wall pale with haze: a still camera's upscaler settles it, and 0.4 of a pale median asked too much)
+static TAutoConsoleVariable<float> CVarRDBurst30Walk(TEXT("rd.Burst30Walk"), 0.f, TEXT("The burst's camera walks forward by this many cm a frame (0: it stands)"));
+static TAutoConsoleVariable<float> CVarRDBurst30Flash(TEXT("rd.Burst30Flash"), 12.f, TEXT("A flash is a pixel brighter than itself a frame before and a frame after by more than this many grey levels"));
 
 namespace
 {
@@ -123,6 +126,11 @@ FString RDB30Measure(FRDBurst30& P, float Fps)
 			}
 			if (bDark) NoiseD += Dev / N;
 		}
+	int64 Flash = 0; const int32 Ft = FMath::Max(1, FMath::RoundToInt32(CVarRDBurst30Flash.GetValueOnGameThread()));
+	for (int32 K = 1; K + 1 < N; ++K)
+		for (int32 Y = Mg; Y < H - Mg; ++Y)
+			for (int32 X = Mg; X < W - Mg; ++X) { const int32 I = Y * W + X; if (P.Lum[K][I] - FMath::Max(P.Lum[K - 1][I], P.Lum[K + 1][I]) > Ft) ++Flash; }
+	const double Pf = (double)FMath::Max<int64>(NA, 1) * FMath::Max(1, N - 2);
 	const double Pd = (double)FMath::Max<int64>(DarkPx, 1) * N, Pa = (double)FMath::Max<int64>(NA, 1) * N;
 	if (!P.Dir.IsEmpty())
 	{
@@ -140,8 +148,8 @@ FString RDB30Measure(FRDBurst30& P, float Fps)
 		}
 		RDB30SavePng(FPaths::Combine(P.Dir, P.File + TEXT("_map.png")), W, H, Img);
 	}
-	return FString::Printf(TEXT("done|%d|%d|%d|%.1f|%.2f|%.2f|%.4f|%.6f|%.6f|%.6f|%.6f|%.3f"), N, W, H, Fps, LumS / FMath::Max<int64>(NA, 1),
-		DarkPx ? LumD / DarkPx : 0.0, (double)DarkPx / FMath::Max<int64>(NA, 1), SparkD / Pd, SpeckD / Pd, SparkA / Pa, SpeckA / Pa, DarkPx ? NoiseD / DarkPx : 0.0);
+	return FString::Printf(TEXT("done|%d|%d|%d|%.1f|%.2f|%.2f|%.4f|%.6f|%.6f|%.6f|%.6f|%.3f|%.6f"), N, W, H, Fps, LumS / FMath::Max<int64>(NA, 1),
+		DarkPx ? LumD / DarkPx : 0.0, (double)DarkPx / FMath::Max<int64>(NA, 1), SparkD / Pd, SpeckD / Pd, SparkA / Pa, SpeckA / Pa, DarkPx ? NoiseD / DarkPx : 0.0, Flash / Pf);
 }
 
 void RDB30Frame(FViewport* Vp)
@@ -167,6 +175,7 @@ void RDB30Frame(FViewport* Vp)
 			return;
 		}
 	}
+	if (const float Wk = CVarRDBurst30Walk.GetValueOnGameThread(); Wk != 0.f) P.Cam->AddActorWorldOffset(FRotator(0.f, P.Rot.Yaw, 0.f).Vector() * Wk);
 	if (P.Rate != 0.f) { P.Rot.Yaw += P.Rate / 20.f; P.Cam->SetActorRotation(P.Rot); }
 }
 }

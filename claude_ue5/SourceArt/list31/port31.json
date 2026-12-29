@@ -3,12 +3,12 @@
   "size_m": [
    0.52,
    3.0,
-   3.0
+   3.006
   ],
   "min_m": [
    -0.2,
    -1.5,
-   0.0
+   -0.006
   ],
   "max_m": [
    0.32,
@@ -23,51 +23,54 @@
   "door": [
    1.16,
    2.18
-  ]
+  ],
+  "lifted": 4
  },
  "A_GableNeg": {
   "size_m": [
    0.73,
-   3.47,
-   3.55
+   3.488,
+   3.556
   ],
   "min_m": [
    -0.2,
-   -1.5,
+   -1.512,
    -0.55
   ],
   "max_m": [
    0.53,
-   1.97,
-   3.0
+   1.976,
+   3.006
   ],
   "tris": 564,
   "slots": [
    "T31_timber_plaster",
    "T31_wharf_plank"
-  ]
+  ],
+  "lifted": 13
  },
  "A_GablePos": {
   "size_m": [
    0.73,
-   3.47,
-   3.55
+   3.488,
+   3.556
   ],
   "min_m": [
    -0.2,
-   -1.97,
+   -1.976,
    -0.55
   ],
   "max_m": [
    0.53,
-   1.5,
-   3.0
+   1.512,
+   3.006
   ],
   "tris": 564,
   "slots": [
    "T31_timber_plaster",
    "T31_wharf_plank"
-  ]
+  ],
+  "lifted": 13
  },
  "A_Pillar": {
   "size_m": [
@@ -88,13 +91,14 @@
   "tris": 612,
   "slots": [
    "T31_harbour_stone"
-  ]
+  ],
+  "lifted": 0
  },
  "A_PillarUp": {
   "size_m": [
    1.06,
    1.06,
-   3.02
+   3.026
   ],
   "min_m": [
    -0.53,
@@ -104,13 +108,14 @@
   "max_m": [
    0.53,
    0.53,
-   3.0
+   3.006
   ],
   "tris": 496,
   "slots": [
    "T31_timber_plaster",
    "T31_wharf_plank"
-  ]
+  ],
+  "lifted": 4
  },
  "A_Roof": {
   "size_m": [
@@ -133,7 +138,8 @@
    "T31_clay_tile",
    "T31_timber_plaster",
    "T31_wharf_plank"
-  ]
+  ],
+  "lifted": 0
  },
  "A_RoofEndL": {
   "size_m": [
@@ -156,7 +162,8 @@
    "T31_clay_tile",
    "T31_timber_plaster",
    "T31_wharf_plank"
-  ]
+  ],
+  "lifted": 0
  },
  "A_RoofEndR": {
   "size_m": [
@@ -179,7 +186,8 @@
    "T31_clay_tile",
    "T31_timber_plaster",
    "T31_wharf_plank"
-  ]
+  ],
+  "lifted": 0
  },
  "A_RoofMid": {
   "size_m": [
@@ -202,7 +210,8 @@
    "T31_clay_tile",
    "T31_timber_plaster",
    "T31_wharf_plank"
-  ]
+  ],
+  "lifted": 0
  },
  "A_RoofMidEnd": {
   "size_m": [
@@ -225,7 +234,8 @@
    "T31_clay_tile",
    "T31_timber_plaster",
    "T31_wharf_plank"
-  ]
+  ],
+  "lifted": 12
  },
  "A_RoofRidge": {
   "size_m": [
@@ -246,7 +256,8 @@
   "tris": 170,
   "slots": [
    "T31_clay_tile"
-  ]
+  ],
+  "lifted": 0
  },
  "A_RoofRidgeEnd": {
   "size_m": [
@@ -268,7 +279,8 @@
   "slots": [
    "T31_clay_tile",
    "T31_timber_plaster"
-  ]
+  ],
+  "lifted": 0
  },
  "A_RoofTrim": {
   "size_m": [
@@ -291,7 +303,8 @@
    "T31_clay_tile",
    "T31_timber_plaster",
    "T31_wharf_plank"
-  ]
+  ],
+  "lifted": 0
  },
  "A_Wall": {
   "size_m": [
@@ -312,29 +325,31 @@
   "tris": 264,
   "slots": [
    "T31_harbour_stone"
-  ]
+  ],
+  "lifted": 0
  },
  "A_WallUp": {
   "size_m": [
    0.73,
-   3.0,
-   3.551
+   3.024,
+   3.557
   ],
   "min_m": [
    -0.2,
-   -1.5,
+   -1.512,
    -0.55
   ],
   "max_m": [
    0.53,
-   1.5,
-   3.001
+   1.512,
+   3.007
   ],
   "tris": 828,
   "slots": [
    "T31_timber_plaster",
    "T31_wharf_plank"
-  ]
+  ],
+  "lifted": 22
  },
  "A_WallWindow": {
   "size_m": [
@@ -363,7 +378,8 @@
    0.42,
    1.05,
    2.05
-  ]
+  ],
+  "lifted": 3
  },
  "A_WallWindow2": {
   "size_m": [
@@ -392,22 +408,23 @@
    0.62,
    1.0,
    2.1
-  ]
+  ],
+  "lifted": 2
  },
  "A_WallWindow2Up": {
   "size_m": [
    1.04,
-   3.0,
+   3.024,
    3.554
   ],
   "min_m": [
    -0.2,
-   -1.5,
+   -1.512,
    -0.55
   ],
   "max_m": [
    0.84,
-   1.5,
+   1.512,
    3.004
   ],
   "tris": 1980,
@@ -421,22 +438,23 @@
    0.95,
    0.92,
    2.25
-  ]
+  ],
+  "lifted": 12
  },
  "A_WallWindowUp": {
   "size_m": [
    0.81,
-   3.0,
+   3.024,
    3.552
   ],
   "min_m": [
    -0.2,
-   -1.5,
+   -1.512,
    -0.55
   ],
   "max_m": [
    0.61,
-   1.5,
+   1.512,
    3.002
   ],
   "tris": 820,
@@ -449,7 +467,8 @@
    0.5,
    0.98,
    2.2
-  ]
+  ],
+  "lifted": 15
  },
  "AwningCream": {
   "size_m": [
@@ -473,7 +492,8 @@
    "T31_sailcloth",
    "T31_iron_rivet",
    "T31_timber_plaster"
-  ]
+  ],
+  "lifted": 0
  },
  "AwningRed": {
   "size_m": [
@@ -497,7 +517,8 @@
    "T31_sailcloth",
    "T31_iron_rivet",
    "T31_timber_plaster"
-  ]
+  ],
+  "lifted": 0
  },
  "B_Doorway": {
   "size_m": [
@@ -522,51 +543,54 @@
   "door": [
    1.16,
    2.18
-  ]
+  ],
+  "lifted": 0
  },
  "B_GableNeg": {
   "size_m": [
    0.73,
-   3.47,
-   3.55
+   3.488,
+   3.556
   ],
   "min_m": [
    -0.2,
-   -1.5,
+   -1.512,
    -0.55
   ],
   "max_m": [
    0.53,
-   1.97,
-   3.0
+   1.976,
+   3.006
   ],
   "tris": 652,
   "slots": [
    "T31_timber_plaster",
    "T31_wharf_plank"
-  ]
+  ],
+  "lifted": 11
  },
  "B_GablePos": {
   "size_m": [
    0.73,
-   3.47,
-   3.55
+   3.488,
+   3.556
   ],
   "min_m": [
    -0.2,
-   -1.97,
+   -1.976,
    -0.55
   ],
   "max_m": [
    0.53,
-   1.5,
-   3.0
+   1.512,
+   3.006
   ],
   "tris": 652,
   "slots": [
    "T31_timber_plaster",
    "T31_wharf_plank"
-  ]
+  ],
+  "lifted": 11
  },
  "B_Pillar": {
   "size_m": [
@@ -587,13 +611,14 @@
   "tris": 612,
   "slots": [
    "T31_harbour_stone"
-  ]
+  ],
+  "lifted": 0
  },
  "B_PillarUp": {
   "size_m": [
    1.06,
    1.06,
-   3.02
+   3.026
   ],
   "min_m": [
    -0.53,
@@ -603,13 +628,14 @@
   "max_m": [
    0.53,
    0.53,
-   3.0
+   3.006
   ],
   "tris": 560,
   "slots": [
    "T31_timber_plaster",
    "T31_wharf_plank"
-  ]
+  ],
+  "lifted": 4
  },
  "B_Roof": {
   "size_m": [
@@ -632,7 +658,8 @@
    "T31_clay_tile",
    "T31_timber_plaster",
    "T31_wharf_plank"
-  ]
+  ],
+  "lifted": 0
  },
  "B_RoofEndL": {
   "size_m": [
@@ -655,7 +682,8 @@
    "T31_clay_tile",
    "T31_timber_plaster",
    "T31_wharf_plank"
-  ]
+  ],
+  "lifted": 0
  },
  "B_RoofEndR": {
   "size_m": [
@@ -678,7 +706,8 @@
    "T31_clay_tile",
    "T31_timber_plaster",
    "T31_wharf_plank"
-  ]
+  ],
+  "lifted": 0
  },
  "B_RoofMid": {
   "size_m": [
@@ -701,7 +730,8 @@
    "T31_clay_tile",
    "T31_timber_plaster",
    "T31_wharf_plank"
-  ]
+  ],
+  "lifted": 0
  },
  "B_RoofMidEnd": {
   "size_m": [
@@ -724,7 +754,8 @@
    "T31_clay_tile",
    "T31_timber_plaster",
    "T31_wharf_plank"
-  ]
+  ],
+  "lifted": 12
  },
  "B_RoofRidge": {
   "size_m": [
@@ -745,7 +776,8 @@
   "tris": 170,
   "slots": [
    "T31_clay_tile"
-  ]
+  ],
+  "lifted": 0
  },
  "B_RoofRidgeEnd": {
   "size_m": [
@@ -767,7 +799,8 @@
   "slots": [
    "T31_clay_tile",
    "T31_timber_plaster"
-  ]
+  ],
+  "lifted": 0
  },
  "B_RoofTrim": {
   "size_m": [
@@ -790,7 +823,8 @@
    "T31_clay_tile",
    "T31_timber_plaster",
    "T31_wharf_plank"
-  ]
+  ],
+  "lifted": 0
  },
  "B_Wall": {
   "size_m": [
@@ -811,29 +845,31 @@
   "tris": 264,
   "slots": [
    "T31_harbour_stone"
-  ]
+  ],
+  "lifted": 0
  },
  "B_WallUp": {
   "size_m": [
    0.73,
-   3.0,
-   3.555
+   3.024,
+   3.561
   ],
   "min_m": [
    -0.2,
-   -1.5,
+   -1.512,
    -0.55
   ],
   "max_m": [
    0.53,
-   1.5,
-   3.005
+   1.512,
+   3.011
   ],
   "tris": 848,
   "slots": [
    "T31_timber_plaster",
    "T31_wharf_plank"
-  ]
+  ],
+  "lifted": 20
  },
  "B_WallWindow": {
   "size_m": [
@@ -860,7 +896,8 @@
    0.45,
    0.95,
    2.1
-  ]
+  ],
+  "lifted": 0
  },
  "B_WallWindow2": {
   "size_m": [
@@ -888,22 +925,23 @@
    0.7,
    0.9,
    2.2
-  ]
+  ],
+  "lifted": 0
  },
  "B_WallWindow2Up": {
   "size_m": [
    0.81,
-   3.0,
+   3.024,
    3.554
   ],
   "min_m": [
    -0.2,
-   -1.5,
+   -1.512,
    -0.55
   ],
   "max_m": [
    0.61,
-   1.5,
+   1.512,
    3.004
   ],
   "tris": 752,
@@ -916,23 +954,24 @@
    0.95,
    0.92,
    2.25
-  ]
+  ],
+  "lifted": 11
  },
  "B_WallWindowUp": {
   "size_m": [
    1.025,
-   3.0,
-   3.55
+   3.024,
+   3.556
   ],
   "min_m": [
    -0.2,
-   -1.5,
+   -1.512,
    -0.55
   ],
   "max_m": [
    0.825,
-   1.5,
-   3.0
+   1.512,
+   3.006
   ],
   "tris": 1492,
   "slots": [
@@ -945,7 +984,8 @@
    0.5,
    0.98,
    2.2
-  ]
+  ],
+  "lifted": 16
  },
  "BarrelsA": {
   "size_m": [
@@ -968,7 +1008,8 @@
    "T31_wharf_plank",
    "T31_iron_rivet",
    "T31_sailcloth"
-  ]
+  ],
+  "lifted": 12
  },
  "BarrelsB": {
   "size_m": [
@@ -979,7 +1020,7 @@
   "min_m": [
    0.029,
    -0.879,
-   0.0
+   -0.0
   ],
   "max_m": [
    1.13,
@@ -991,7 +1032,8 @@
    "T31_wharf_plank",
    "T31_iron_rivet",
    "T31_geranium"
-  ]
+  ],
+  "lifted": 20
  },
  "BoatSlip": {
   "size_m": [
@@ -1015,7 +1057,8 @@
    "T31_timber_plaster",
    "T31_iron_rivet",
    "T31_sailcloth"
-  ]
+  ],
+  "lifted": 59
  },
  "C_Doorway": {
   "size_m": [
@@ -1040,51 +1083,54 @@
   "door": [
    1.16,
    2.18
-  ]
+  ],
+  "lifted": 0
  },
  "C_GableNeg": {
   "size_m": [
    0.73,
-   3.47,
-   3.55
+   3.488,
+   3.556
   ],
   "min_m": [
    -0.2,
-   -1.5,
+   -1.512,
    -0.55
   ],
   "max_m": [
    0.53,
-   1.97,
-   3.0
+   1.976,
+   3.006
   ],
   "tris": 660,
   "slots": [
    "T31_timber_plaster",
    "T31_wharf_plank"
-  ]
+  ],
+  "lifted": 9
  },
  "C_GablePos": {
   "size_m": [
    0.73,
-   3.47,
-   3.55
+   3.488,
+   3.556
   ],
   "min_m": [
    -0.2,
-   -1.97,
+   -1.976,
    -0.55
   ],
   "max_m": [
    0.53,
-   1.5,
-   3.0
+   1.512,
+   3.006
   ],
   "tris": 660,
   "slots": [
    "T31_timber_plaster",
    "T31_wharf_plank"
-  ]
+  ],
+  "lifted": 9
  },
  "C_Pillar": {
   "size_m": [
@@ -1105,13 +1151,14 @@
   "tris": 612,
   "slots": [
    "T31_harbour_stone"
-  ]
+  ],
+  "lifted": 0
  },
  "C_PillarUp": {
   "size_m": [
    1.06,
    1.06,
-   3.02
+   3.026
   ],
   "min_m": [
    -0.53,
@@ -1121,13 +1168,14 @@
   "max_m": [
    0.53,
    0.53,
-   3.0
+   3.006
   ],
   "tris": 560,
   "slots": [
    "T31_timber_plaster",
    "T31_wharf_plank"
-  ]
+  ],
+  "lifted": 4
  },
  "C_Roof": {
   "size_m": [
@@ -1150,7 +1198,8 @@
    "T31_slate_tile",
    "T31_timber_plaster",
    "T31_wharf_plank"
-  ]
+  ],
+  "lifted": 0
  },
  "C_RoofEndL": {
   "size_m": [
@@ -1173,7 +1222,8 @@
    "T31_slate_tile",
    "T31_timber_plaster",
    "T31_wharf_plank"
-  ]
+  ],
+  "lifted": 0
  },
  "C_RoofEndR": {
   "size_m": [
@@ -1196,7 +1246,8 @@
    "T31_slate_tile",
    "T31_timber_plaster",
    "T31_wharf_plank"
-  ]
+  ],
+  "lifted": 0
  },
  "C_RoofMid": {
   "size_m": [
@@ -1219,7 +1270,8 @@
    "T31_slate_tile",
    "T31_timber_plaster",
    "T31_wharf_plank"
-  ]
+  ],
+  "lifted": 0
  },
  "C_RoofMidEnd": {
   "size_m": [
@@ -1242,7 +1294,8 @@
    "T31_slate_tile",
    "T31_timber_plaster",
    "T31_wharf_plank"
-  ]
+  ],
+  "lifted": 12
  },
  "C_RoofRidge": {
   "size_m": [
@@ -1263,7 +1316,8 @@
   "tris": 170,
   "slots": [
    "T31_slate_tile"
-  ]
+  ],
+  "lifted": 0
  },
  "C_RoofRidgeEnd": {
   "size_m": [
@@ -1285,7 +1339,8 @@
   "slots": [
    "T31_slate_tile",
    "T31_timber_plaster"
-  ]
+  ],
+  "lifted": 0
  },
  "C_RoofTrim": {
   "size_m": [
@@ -1308,7 +1363,8 @@
    "T31_slate_tile",
    "T31_timber_plaster",
    "T31_wharf_plank"
-  ]
+  ],
+  "lifted": 0
  },
  "C_Wall": {
   "size_m": [
@@ -1329,29 +1385,31 @@
   "tris": 144,
   "slots": [
    "T31_harbour_stone"
-  ]
+  ],
+  "lifted": 0
  },
  "C_WallUp": {
   "size_m": [
    0.73,
-   3.0,
+   3.024,
    3.553
   ],
   "min_m": [
    -0.2,
-   -1.5,
+   -1.512,
    -0.55
   ],
   "max_m": [
    0.53,
-   1.5,
+   1.512,
    3.003
   ],
   "tris": 1116,
   "slots": [
    "T31_timber_plaster",
    "T31_wharf_plank"
-  ]
+  ],
+  "lifted": 23
  },
  "C_WallWindow": {
   "size_m": [
@@ -1378,7 +1436,8 @@
    0.4,
    1.1,
    2.1
-  ]
+  ],
+  "lifted": 0
  },
  "C_WallWindow2": {
   "size_m": [
@@ -1405,22 +1464,23 @@
    0.65,
    1.0,
    2.15
-  ]
+  ],
+  "lifted": 0
  },
  "C_WallWindow2Up": {
   "size_m": [
    0.81,
-   3.0,
+   3.024,
    3.552
   ],
   "min_m": [
    -0.2,
-   -1.5,
+   -1.512,
    -0.55
   ],
   "max_m": [
    0.61,
-   1.5,
+   1.512,
    3.002
   ],
   "tris": 844,
@@ -1433,22 +1493,23 @@
    0.95,
    0.92,
    2.25
-  ]
+  ],
+  "lifted": 12
  },
  "C_WallWindowUp": {
   "size_m": [
    0.81,
-   3.0,
+   3.024,
    3.554
   ],
   "min_m": [
    -0.2,
-   -1.5,
+   -1.512,
    -0.55
   ],
   "max_m": [
    0.61,
-   1.5,
+   1.512,
    3.004
   ],
   "tris": 904,
@@ -1461,7 +1522,8 @@
    0.5,
    0.98,
    2.2
-  ]
+  ],
+  "lifted": 12
  },
  "CargoStackA": {
   "size_m": [
@@ -1484,7 +1546,8 @@
    "T31_wharf_plank",
    "T31_iron_rivet",
    "T31_sailcloth"
-  ]
+  ],
+  "lifted": 76
  },
  "CargoStackB": {
   "size_m": [
@@ -1509,7 +1572,8 @@
    "T31_timber_plaster",
    "T31_geranium",
    "T31_sailcloth"
-  ]
+  ],
+  "lifted": 24
  },
  "Chimney": {
   "size_m": [
@@ -1531,11 +1595,12 @@
   "slots": [
    "T31_brick_soot",
    "T31_harbour_stone"
-  ]
+  ],
+  "lifted": 0
  },
  "DormerClay": {
   "size_m": [
-   2.36,
+   2.366,
    2.078,
    2.211
   ],
@@ -1545,7 +1610,7 @@
    -0.67
   ],
   "max_m": [
-   0.9,
+   0.906,
    1.039,
    1.541
   ],
@@ -1555,11 +1620,12 @@
    "T31_glow_amber",
    "T31_clay_tile",
    "T31_wharf_plank"
-  ]
+  ],
+  "lifted": 6
  },
  "DormerSlate": {
   "size_m": [
-   2.36,
+   2.366,
    2.006,
    2.211
   ],
@@ -1569,7 +1635,7 @@
    -0.67
   ],
   "max_m": [
-   0.9,
+   0.906,
    1.003,
    1.541
   ],
@@ -1579,7 +1645,8 @@
    "T31_glow_amber",
    "T31_slate_tile",
    "T31_wharf_plank"
-  ]
+  ],
+  "lifted": 6
  },
  "FlowerBox": {
   "size_m": [
@@ -1602,7 +1669,8 @@
    "T31_wharf_plank",
    "T31_timber_plaster",
    "T31_geranium"
-  ]
+  ],
+  "lifted": 0
  },
  "HarbourCrane": {
   "size_m": [
@@ -1627,18 +1695,19 @@
    "T31_wharf_plank",
    "T31_sailcloth",
    "T31_iron_rivet"
-  ]
+  ],
+  "lifted": 60
  },
  "HarbourLight": {
   "size_m": [
-   6.206,
+   6.212,
    8.734,
-   14.7
+   14.706
   ],
   "min_m": [
-   -3.035,
+   -3.041,
    -4.08,
-   -0.6
+   -0.606
   ],
   "max_m": [
    3.171,
@@ -1668,7 +1737,8 @@
     -1.9,
     10.6
    ]
-  ]
+  ],
+  "lifted": 84
  },
  "HoistBeam": {
   "size_m": [
@@ -1692,7 +1762,8 @@
    "T31_timber_plaster",
    "T31_iron_rivet",
    "T31_sailcloth"
-  ]
+  ],
+  "lifted": 0
  },
  "Lantern": {
   "size_m": [
@@ -1719,7 +1790,8 @@
    0.34,
    0,
    -0.34
-  ]
+  ],
+  "lifted": 0
  },
  "LanternBig": {
   "size_m": [
@@ -1746,7 +1818,8 @@
    0.62,
    0,
    -0.5
-  ]
+  ],
+  "lifted": 0
  },
  "LanternPost": {
   "size_m": [
@@ -1775,7 +1848,8 @@
    0.7,
    0,
    2.83
-  ]
+  ],
+  "lifted": 0
  },
  "NetRacks": {
   "size_m": [
@@ -1799,7 +1873,8 @@
    "T31_wharf_plank",
    "T31_sailcloth",
    "T31_iron_rivet"
-  ]
+  ],
+  "lifted": 4
  },
  "Nets": {
   "size_m": [
@@ -1822,7 +1897,8 @@
    "T31_timber_plaster",
    "T31_wharf_plank",
    "T31_sailcloth"
-  ]
+  ],
+  "lifted": 0
  },
  "Pergola": {
   "size_m": [
@@ -1854,17 +1930,18 @@
    0,
    0.92,
    2.54
-  ]
+  ],
+  "lifted": 16
  },
  "SignAnchor": {
   "size_m": [
    1.282,
-   0.095,
+   0.1,
    0.909
   ],
   "min_m": [
    -0.203,
-   -0.047,
+   -0.052,
    -0.791
   ],
   "max_m": [
@@ -1877,7 +1954,8 @@
    "T31_iron_rivet",
    "T31_wharf_plank",
    "T31_gold_leaf"
-  ]
+  ],
+  "lifted": 1
  },
  "SignFish": {
   "size_m": [
@@ -1900,7 +1978,8 @@
    "T31_iron_rivet",
    "T31_wharf_plank",
    "T31_gold_leaf"
-  ]
+  ],
+  "lifted": 0
  },
  "SignMug": {
   "size_m": [
@@ -1924,7 +2003,8 @@
    "T31_wharf_plank",
    "T31_gold_leaf",
    "T31_sailcloth"
-  ]
+  ],
+  "lifted": 0
  },
  "SignPearl": {
   "size_m": [
@@ -1948,7 +2028,8 @@
    "T31_wharf_plank",
    "T31_gold_leaf",
    "T31_sailcloth"
-  ]
+  ],
+  "lifted": 0
  },
  "SignRope": {
   "size_m": [
@@ -1971,22 +2052,23 @@
    "T31_iron_rivet",
    "T31_wharf_plank",
    "T31_sailcloth"
-  ]
+  ],
+  "lifted": 0
  },
  "StreetBridge": {
   "size_m": [
    4.388,
-   18.11,
-   11.851
+   18.122,
+   11.857
   ],
   "min_m": [
    -2.194,
-   -9.055,
-   -0.6
+   -9.061,
+   -0.606
   ],
   "max_m": [
    2.194,
-   9.055,
+   9.061,
    11.251
   ],
   "tris": 19837,
@@ -2005,7 +2087,8 @@
     0,
     4.5
    ]
-  ]
+  ],
+  "lifted": 68
  },
  "Tub": {
   "size_m": [
@@ -2028,7 +2111,8 @@
    "T31_wharf_plank",
    "T31_iron_rivet",
    "T31_geranium"
-  ]
+  ],
+  "lifted": 0
  },
  "Watchtower": {
   "size_m": [
@@ -2067,6 +2151,7 @@
     0,
     12.9
    ]
-  ]
+  ],
+  "lifted": 96
  }
 }

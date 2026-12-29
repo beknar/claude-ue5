@@ -40,6 +40,8 @@
 #include "RD/RDDamage29.h"
 #include "RD/RDMonster.h"
 #include "RD/RDProcMesh21.h"
+#include "RD/RDLava31.h"
+#include "RD/RDList34.h"
 #include "RD/RDSection.h"          // (RDLaySane23)
 #include "ProceduralMeshComponent.h"
 #include "Components/PointLightComponent.h"
@@ -835,9 +837,18 @@ void ARDDungeonGenerator::TickWildLava29(float Dt, const FVector2D& Her)
 	const FVector L = Ch->GetActorLocation();
 	const float Feet = L.Z - Ch->GetSimpleCollisionHalfHeight();
 	FRDWSample S; W.Sample(L.X / 100.0, L.Y / 100.0, S, false);
-	const bool bOnGround = Feet - W.ToZ(S.H) < 60.f && !IsRidingOrSwimming();
+	const bool bByEdge34 = RDLavaHurt34() && WildLavaLookOn31();
+	const bool bOnGround = Feet - W.ToZ(S.H) < 60.f && !(bByEdge34 ? bSwimming : IsRidingOrSwimming());
 	int32 St = 0;
-	if (bOnGround)
+	// (the list of 2026-12-28: "the lava river, gully and pool do not hurt the character": by the edge of what is drawn, every kind)
+	if (bOnGround && bByEdge34)
+	{
+		FRDWLavaAt31 La;
+		// (a road's bed is kept out of what is drawn (RDList31c.cpp): she crosses a river on it unhurt)
+		const float E = FMath::Max(RDWildLavaEdgeAt31(W, L.X / 100.0, L.Y / 100.0, &La), (S.Road - 0.05f) * 25.f);
+		if (La.Kind != 0) St = E <= 0.f ? 2 : E < Lava29HeatM ? 1 : 0;
+	}
+	else if (bOnGround)
 	{
 		// (the rivers' and pools' shares alone (PR #290's review): the cones' gullies' lava sheet, which burned no one before this PR and which
 		// the monsters are not kept out of, burns no one still)

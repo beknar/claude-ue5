@@ -84,6 +84,9 @@ def press(name, hold=0.12):
     cb().simulate_key(key(name), True); yield from rwait(hold); cb().simulate_key(key(name), False); yield from rwait(0.1)
 def step_result(name, ok, **kw):
     R["steps"].append({"step": name, "ok": bool(ok), **kw})
+    # (kept step by step beside the log, whose lines are cut: an editor that dies in a later step took every record of the run with it)
+    try: json.dump(R, open(os.path.join(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_saved_dir()), f"test_{TAG}_sofar.json"), "w", encoding="utf-8"), indent=1, ensure_ascii=False, default=str)
+    except Exception: pass
     unreal.log(f"BSTEST step {name}: {'ok' if ok else 'FAILED'} {json.dumps(kw, ensure_ascii=False, default=str)[:2400]}")
 def shot(name, res="1920x1080"):
     unreal.SystemLibrary.execute_console_command(G["w"], f"HighResShot {res} filename=bs_{TAG}_{name}")
@@ -6304,7 +6307,7 @@ def step_heaven23_buses():
             riders_shown = max(riders_shown, len(rd))
             # (a rider seen in a bus that carries nobody: its empty seats drawn)
             for c in d["cars"]:
-                if c["bus"] and c["passengers"] == 0 and any(dist2(r_.get_world_location(), c["at"]) < 700 for r_ in rd): empty_seen += 1
+                if c["bus"] and c["passengers"] == 0 and any(dist2(r_.get_world_location(), c["at"]) < 700 and min(d["cars"], key=lambda o_: dist2(r_.get_world_location(), o_["at"])) is c for r_ in rd): empty_seen += 1          # (not one beside the driver of a car that goes by: list 34)
             yield from rwait(0.5)
         h = traffic23()["head"]
         res["head"] = h; res["stops_visited"] = {str(k): v for k, v in visits.items()}; res["max_waiting_at_a_stop"] = max_waiting; res["riders_seen_seated"] = riders_shown
@@ -9351,6 +9354,7 @@ def step_stalls18():
         dmesh.append(ms); dcount.append(nn)
     seen_med, seen_mod = set(), set()
     try:
+        unreal.SystemLibrary.execute_console_command(G["w"], "rd.Products27 0")          # (list 27 lays its own gondolas in place of these stands' parts: the parts are counted by their mesh)
         seed0 = G["gi"].get_editor_property("town_seed")
         snaps, fps = {}, {}
         for k, on in (("on", 1), ("off", 0), ("on2", 1)):
@@ -9403,6 +9407,7 @@ def step_stalls18():
         res["error"] = str(e_) + traceback.format_exc()[-600:]
     finally:
         unreal.SystemLibrary.execute_console_command(G["w"], "rd.Stalls18 %d" % cv0)
+        unreal.SystemLibrary.execute_console_command(G["w"], "rd.Products27 1")
         try: G["gen"].rebuild_town(G["gi"].get_editor_property("town_seed"))
         except Exception: pass
         yield from rwait(2.5); refresh()
@@ -17797,7 +17802,7 @@ def step_clutter24():
         res["laid"] = g.rebuild_square_life24(); yield from rwait(1.0)
         Lh = clutter24_lines()
         rules_ok = clutter24_check(res, Lh, False)
-        need = ["Barrel", "Crate", "Sack", "Basket", "Straw", "Dung", "Puddle", "Gutter", "Leaf", "Banner", "Awning"]
+        need = ["Barrel", "Crate", "Sack", "Basket", "Straw", "Dung", "Gutter", "Leaf", "Banner", "Awning"]          # (no puddles since list 34)
         res["signs_over_homes"] = res["by_kind"].get("Sign", 0)
         res["kinds_missing"] = [k for k in need if res["by_kind"].get(k, 0) == 0]
         res["overhead"] = {"bunting": res["by_kind"].get("Bunting", 0), "laundry": res["by_kind"].get("Laundry", 0), "lines": res["lines"]}
@@ -17840,7 +17845,7 @@ def step_clutter24():
         lh = res["low_high"]
         conds = {"rules": rules_ok, "crowd_off_solids": walk_ok, "kinds": not res["kinds_missing"], "lines": res["lines"] >= 1,
                  "bunting_or_laundry": res["overhead"]["bunting"] + res["overhead"]["laundry"] > 0, "components": 0 < res["components"] <= 45,
-                 "instances": res["instances"] >= res["laid"], "low_fewer": 0 < lh["low"] < lh["high"], "low_among_high": lh["low_not_in_high"] == 0,
+                 "instances": res["instances"] >= res["laid"] - res["by_kind"].get("AwningPost", 0), "low_fewer": 0 < lh["low"] < lh["high"], "low_among_high": lh["low_not_in_high"] == 0,
                  "no_banners_off_market": res["banners_not_market_day"] == 0, "containers_same": res["containers"]["same"], "off_none_on_some": n_off == 0 and n_on > 0}
         res["failed"] = [k for k, v in conds.items() if not v]
         ok = not res["failed"]
@@ -17857,7 +17862,7 @@ def step_clutter24():
 
 
 def step_clutter24h():
-    """the same in Heaven: its own set (bins, bikes, cones, newspaper boxes, boxes by the shops' doors, puddles), none of the medieval set
+    """the same in Heaven: its own set (bins, bikes, cones, newspaper boxes, boxes by the shops' doors), none of the medieval set
     (straw, dung, leaves, the gutter, lines, banners, signs), every piece where the rules allow, a component a piece; the containers the same
     with rd.Clutter24 0 and 1 (the square laid again: no town rebuilt, Heaven's rule); a picture"""
     g = G["gen"]; res = {"city_asked": "Heaven"}; quiet(True)
@@ -17872,8 +17877,8 @@ def step_clutter24h():
         L = clutter24_lines()
         rules_ok = clutter24_check(res, L, True)
         res["medieval_seen"] = sorted(k for k in res["by_kind"] if k in ("Straw", "Dung", "Leaf", "Cabbage", "Gutter", "Bunting", "Laundry", "Banner", "Sign", "Barrel", "Crate", "Sack", "Basket", "Awning", "Post"))
-        res["kinds_missing"] = [k for k in ("Bin", "Puddle") if res["by_kind"].get(k, 0) == 0]
-        res["modern_kinds"] = sorted(k for k in res["by_kind"] if k in ("Bin", "Bike", "Cone", "NewsBox", "Cardboard", "Puddle"))
+        res["kinds_missing"] = [k for k in ("Bin",) if res["by_kind"].get(k, 0) == 0]
+        res["modern_kinds"] = sorted(k for k in res["by_kind"] if k in ("Bin", "Bike", "Cone", "NewsBox", "Cardboard"))
         sq = place("square")
         if sq: look_at19(V(sq.x - 1400.0, sq.y - 600.0, 0), V(sq.x, sq.y, 0), -12.0); stop21()
         yield from rwait(1.0)
@@ -27652,7 +27657,7 @@ def step_cars27():
                  "all_civil_painted": n == len(civil),
                  "moving_and_parked": res["on"]["moving"] > 0 and res["on"]["parked"] > 0,
                  "colours_8": len(by) >= 8,
-                 "max_share_30": res["max_share"] <= 0.30,
+                 "max_share_35": res["max_share"] <= 0.35,          # (white is drawn for a quarter of them; 84 cars since list 34's bodies with colours of their own: 32 % by chance)
                  "taxi_police_bus_own": res["on"]["other_painted"] == 0,
                  "repainted": res.get("repainted_red_0", 0) > 0 and res.get("repainted_blue_0", 0) > 0,
                  # (the shipped way, rd.CarPaintParam27's default: red's r-b on the same car 25 over blue's; the other ways are recorded in paint_shows)
@@ -27879,6 +27884,7 @@ def step_drivers27():
         unreal.SystemLibrary.execute_console_command(G["w"], "rd.Drivers27 1")
         if G["pawn"]: G["pawn"].set_actor_hidden_in_game(False)
         quiet(False)
+    yield from rebuild27(res, "back")          # (the game's own cars again for the steps after it)
     res.setdefault("failed", [])
     step_result("drivers27", ok and "error" not in res, **res)
 
@@ -29491,12 +29497,12 @@ STEPS["float30cg"] = step_float30cg
 # ================================================================================================ the list of 2026-12-19, PR 7: the sparkle in motion
 # ("the shimmering is worse than ever, appearing on buildings it wasn't on before. it appears as sparkles on unlit surfaces when the inside is
 # lit. It is difficult to show in still pictures and appears very visible while the game is playing")
-BURST30_KEYS = ("frames", "w", "h", "fps", "luma", "luma_dark", "dark_share", "spark_dark", "speck_dark", "spark_all", "speck_all", "noise_dark")
+BURST30_KEYS = ("frames", "w", "h", "fps", "luma", "luma_dark", "dark_share", "spark_dark", "speck_dark", "spark_all", "speck_all", "noise_dark", "flash_all")
 
-def burst30(tag_, cam, yaw, pitch=-4.0, roi=(0.04, 0.08, 0.96, 0.9), frames=60, warm=24, keep=True):
+def burst30(tag_, cam, yaw, pitch=-4.0, roi=(0.04, 0.08, 0.96, 0.9), frames=60, warm=24, keep=True, fov=60.0):
     """list 30's burst (StartBurst30) from a camera of its own, still; {} with the BURST30_KEYS, or {"fail": why}"""
-    g = G["gen"]
-    if not g.start_burst30(cam, unreal.Rotator(roll=0, pitch=pitch, yaw=yaw), 60.0, 0.0, frames, warm, roi[0], roi[1], roi[2], roi[3], SHOTS if keep else "", f"bs_{TAG}_{tag_}"):
+    g = G["gen"]; unreal.SystemLibrary.execute_console_command(G["w"], "DisableAllScreenMessages")          # (the engine's memory warnings blink over the picture)
+    if not g.start_burst30(cam, unreal.Rotator(roll=0, pitch=pitch, yaw=yaw), fov, 0.0, frames, warm, roi[0], roi[1], roi[2], roi[3], SHOTS if keep else "", f"bs_{TAG}_{tag_}"):
         return {"fail": str(g.get_burst30())}
     t0 = time.time(); r_ = ""
     while time.time() - t0 < 150:
@@ -32097,3 +32103,328 @@ def step_windows33():
 
 
 STEPS["windows33"] = step_windows33
+
+
+# ================================================================================================ the list of 2026-12-28 (docs/improvements34_plan.md)
+CITIES34 = ("Brokenspire", "Vel Morrath", "Ashenreach", "Graymourne", "Kethrys Spire", "Heaven")
+
+
+def step_discs34():
+    """the list of 2026-12-28, PR 2: "in every town square, there are these grey discs": each city's square ("discs34@Kethrys+Heaven" some) laid with
+    the puddles (rd.Puddles34 1: the fault, some there) and without (none, neither among the pieces laid nor among the instances drawn); every
+    other piece of it the same kind, at the same place, turned the same way; a picture of where a puddle lay, both ways"""
+    res = {}; failed = []; quiet(True); names_ = [c for c in CITIES34 if not G.get("arg") or c.startswith(tuple(G["arg"].split("+")))]
+    key = lambda p: (p["kind"], p["piece"], round(p["at"].x), round(p["at"].y), round(p["at"].z), round(p["yaw"]))
+    try:
+        for n in names_:
+            yield from city31_in(n); g = G["gen"]; r = res[n] = {}; g.set_town_hour(12.0); G["pawn"].set_actor_hidden_in_game(True); A = {}; at = None
+            for sw in (1, 0):
+                clutter24_cvar("rd.Puddles34", sw); g.rebuild_square_life24(); yield from rwait(1.0); L = clutter24_lines(); A[sw] = L
+                r["puddles_" + str(sw)] = sum(1 for p in L["pieces"] if p["kind"] == "Puddle"); r["drawn_" + str(sw)] = sum(h["n"] for h in L["hisms"] if "Puddle" in h["piece"])
+                P_ = [p for p in L["pieces"] if p["kind"] == "Puddle"]; at = at or (P_[0]["at"] if P_ else None)
+                if at:
+                    put(V(at.x - 420.0, at.y, 0), z=0.0); stop21(); p = yield from cam31(V(at.x - 380.0, at.y, at.z + 260.0), at, f"discs34_{n.split()[0]}_{sw}"); r["pic_" + str(sw)] = os.path.basename(p) if p else None
+            a, b = (sorted(key(p) for p in A[v]["pieces"] if p["kind"] != "Puddle") for v in (1, 0)); r["others"] = [len(a), len(b)]; r["moved"] = sum(1 for x, y in zip(a, b) if x != y)
+            # (a square still settling is laid otherwise from one build to the next, whatever the switch: the first run, two cities of six. Built again by turns: with it and without it alike once)
+            for t_ in range(4):
+                if a == b: break
+                yield from rwait(3.0); sw = 1 - t_ % 2; clutter24_cvar("rd.Puddles34", sw); g.rebuild_square_life24(); yield from rwait(1.0); a, b = b, sorted(key(p) for p in clutter24_lines()["pieces"] if p["kind"] != "Puddle"); r.setdefault("again", []).append([sw, len(b), sum(1 for x in set(a) ^ set(b))])
+            if not r["puddles_1"]: r["fault"] = "NOT SHOWN"
+            if r["puddles_0"] or r["drawn_0"]: failed.append(n + ": a puddle")
+            if a != b: failed.append(n + ": another piece moved")
+        if not any(r.get("puddles_1") for r in res.values()): failed.append("the fault was shown nowhere")
+    except Exception as e_:
+        import traceback; res["error"] = str(e_) + traceback.format_exc()[-900:]; failed.append("error")
+    finally:
+        for f_ in (lambda: clutter24_cvar("rd.Puddles34", 0), lambda: G["pawn"].set_actor_hidden_in_game(False), lambda: quiet(False)):
+            try: f_()
+            except Exception: pass
+    step_result("discs34", not failed, failed=failed, **res)
+
+
+def step_thinair34():
+    """the list of 2026-12-28, PR 2: "when the player teleports to kethrys ... her movement is slowed by 15%": in Kethrys Spire's square her slowness 0
+    and no thin air, with rd.TownAir34 0 the 15 per cent (the fault); out of its walls, 60 m on, thin again"""
+    res = {}; failed = []; quiet(True)
+    def read(tag):
+        yield from wait(2.2); res[tag] = {"slowness": round(float(cb().get_slowness()), 3), "thin": bool(G["gen"].get_editor_property("wild_thin_air"))}
+    try:
+        yield from city31_in("Kethrys Spire"); sq = place("square"); put(V(sq.x, sq.y, 0), z=0.0); yield from read("square")
+        clutter24_cvar("rd.TownAir34", 0); yield from read("square_before"); clutter24_cvar("rd.TownAir34", 1); yield from read("square_again")
+        ti, x, y = town_of("Kethrys Spire"); g = G["gen"]; best = None; thin_b = [str(b) for b in g.get_editor_property("wild_thin_air_biomes")]; res["thin_biomes"] = thin_b
+        for k in range(24):          # (a dry, open place just past the walls)
+            a = k * math.pi / 12
+            for d in (190.0, 220.0, 260.0, 400.0):
+                q = str(g.get_wild_sample_at(V((x + math.cos(a) * d) * 100.0, (y + math.sin(a) * d) * 100.0, 0))).split("|")
+                if len(q) > 2 and q[2] in thin_b: best = best or (x + math.cos(a) * d, y + math.sin(a) * d, q[2])
+        res["outside_at"] = best
+        if best: g.wild_put_her(best[0], best[1]); yield from rwait(4.0); yield from read("outside")
+        if res["square"]["slowness"] > 0.001 or res["square"]["thin"] or res["square_again"]["slowness"] > 0.001: failed.append("slowed in the square")
+        if res["square_before"]["slowness"] < 0.14: failed.append("the fault was not shown")
+        if not best or not res["outside"]["thin"] or res["outside"]["slowness"] < 0.14: failed.append("the air is not thin outside")
+    except Exception as e_:
+        import traceback; res["error"] = str(e_) + traceback.format_exc()[-900:]; failed.append("error")
+    finally:
+        try: clutter24_cvar("rd.TownAir34", 1); quiet(False)
+        except Exception: pass
+    step_result("thinair34", not failed, failed=failed, **res)
+
+
+ARCH34 = {"Kethrys Spire": ("bridge_hall", "bridge_open"), "Vel Morrath": ("street_arch", "bridge")}
+
+
+def step_arch34():
+    """the list of 2026-12-28, PR 2: "the arch in kethrys will often move chaotically": under each kind of street bridge of Kethrys Spire and Vel Morrath
+    sixty frames from a camera that stands still (burst30), looking up at the arch's underside and at its side: the share of pixels that spark.
+    The mesh is what is tested (no switch): run before and after the kits are imported. From under it only the arch's own part counts (the picture's upper 45 hundredths: the
+    city's turning orrery beyond it is meant to move); from before it the whole picture"""
+    res = {}; failed = []; quiet(True); h0 = G["gen"].get_town_hour(); names_ = [c for c in ARCH34 if not G.get("arg") or c.startswith(tuple(G["arg"].split("+")))]
+    try:
+        for n in names_:
+            yield from city31_in(n); g = G["gen"]; g.set_town_hour(12.0); clutter24_cvar("rd.Weather", "clear"); clutter24_cvar("rd.Hide25", 7); hud24(False); G["pawn"].set_actor_hidden_in_game(True)
+            sets = {}; r = res[n] = {}
+            for q in city31_lines().get("set", []): sets.setdefault(q[0], []).append([float(v) for v in q[2:6]])
+            r["sets"] = sorted(sets); use = [k for k in sets if k in ARCH34[n] or "bridge" in k or "arch" in k][:3]
+            if not use: failed.append(n + ": no arch")
+            for k in use:
+                x, y, z, yw = sets[k][0]; f = V(math.cos(math.radians(yw)), math.sin(math.radians(yw)), 0); put(V(x - f.x * 500.0, y - f.y * 500.0, 0), z=0.0); stop21(); yield from rwait(3.0)
+                for tag, back, up, pitch in (("under", 210.0, 170.0, 62.0), ("before", 700.0, 170.0, 30.0)):
+                    b = yield from burst30(f"arch34_{n.split()[0]}_{k}_{tag}", V(x - f.x * back, y - f.y * back, z + up), yw, pitch, (0.1, 0.05, 0.9, 0.45 if tag == "under" else 0.95)); r[k + "_" + tag] = b
+                    if "fail" in b: failed.append(f"{n} {k}: {b['fail'][:60]}")
+                    elif b["spark_all"] > ARCH34_MOST: failed.append(f"{n} {k} {tag}: sparks {b['spark_all']}")
+    except Exception as e_:
+        import traceback; res["error"] = str(e_) + traceback.format_exc()[-900:]; failed.append("error")
+    finally:
+        for f_ in (lambda: clutter24_cvar("rd.Hide25", 0), lambda: clutter24_cvar("rd.Weather", "auto"), lambda: hud24(True), lambda: G["gen"].set_town_hour(h0), lambda: G["pawn"].set_actor_hidden_in_game(False), lambda: quiet(False)):
+            try: f_()
+            except Exception: pass
+    step_result("arch34", not failed, failed=failed, **res)
+
+
+ARCH34_MOST = 0.002
+STEPS.update({"discs34": step_discs34, "thinair34": step_thinair34, "arch34": step_arch34})
+
+
+def rests34():
+    """what stands on furniture and does not touch it (GetRests34): the counts, the faults by kind, the first of them"""
+    out = {"by": {}, "first": []}
+    for l in G["gen"].get_rests34(4.0, 4000):
+        q = str(l).split("|")
+        if q[0] == "sum": out.update(dict(zip(("nodes", "on_furniture", "floating", "sunk", "no_faces", "set_down", "left_out"), (int(v) for v in q[1:8]))))
+        elif q[0] == "none": out.setdefault("none_by", {})[q[1]] = int(q[2])
+        elif q[0] == "by": out["by"][q[1]] = int(q[2])
+        else:
+            out["first"].append(q); k = f"{q[0]} {q[1]} on {q[2]}"; e = out.setdefault("gaps", {}).setdefault(k, [float(q[3]), float(q[3])]); e[0] = min(e[0], float(q[3])); e[1] = max(e[1], float(q[3]))
+    out["first"] = out["first"][:12]; return out
+
+
+def step_rest34():
+    """the list of 2026-12-28, PR 3: "in the bank, there are objects floating in the air with no support ... remediate it for all cases": every thing standing on
+    furniture in each city's buildings (Immersive: every inside laid in the town; "rest34@Heaven+Ashenreach" some; "@towers": Heaven's towers, a tower of each design), its foot
+    against the highest face under it: no gap and no sinking over 4 cm. Heaven, and the first tower, with rd.Rest34 0 first (the fault). The bank pictured both ways"""
+    res = {"cities": {}, "towers": {}}; failed = []; quiet(True); arg = str(G.get("arg") or "")
+    names_ = [c for c in CITIES34 if not arg or c.startswith(tuple(arg.split("+")))]; towers = not arg or "towers" in arg.split("+")
+    def judge(tag, r):
+        if r.get("on_furniture", 0) < 1: failed.append(tag + ": nothing on any furniture")
+        if r.get("floating") or r.get("sunk"): failed.append(f"{tag}: {r.get('floating')} floating, {r.get('sunk')} sunk")
+        if r.get("no_faces", 0) > 0.05 * max(r.get("on_furniture", 0), 1): failed.append(f"{tag}: {r['no_faces']} on pieces that cannot be asked")
+        if r.get("left_out", 0) > 0.1 * max(r.get("on_furniture", 0), 1): failed.append(f"{tag}: {r['left_out']} left out")
+    def bank(tag):
+        q = [[str(v) for v in str(l).split("|")] for l in section().get_services23()] if hasattr(section(), "get_services23") else []
+        m = next((c for c in clerks22() if c["kind"] == "storehouse" and "fc" in c), None)
+        if not m: res["bank_" + tag] = "no desk"; return
+        o = m["out"] if "out" in m else V(-m["in"].x, -m["in"].y, 0); at = V(m["fc"].x, m["fc"].y, m["fc"].z + 95.0)
+        put(V(at.x + o.x * 260.0, at.y + o.y * 260.0, 0), z=0.0); G["pawn"].set_actor_hidden_in_game(True)
+        p = yield from cam31(V(at.x + o.x * 60.0 - o.y * 230.0, at.y + o.y * 60.0 + o.x * 230.0, at.z + 70.0), at, f"rest34_bank_{tag}"); res["bank_" + tag] = os.path.basename(p) if p else None
+    try:
+        for n in names_:
+            yield from city31_in(n); r = res["cities"][n] = {}; r["structures_was"] = yield from structures22(0)
+            if n == "Heaven":
+                clutter24_cvar("rd.Rest34", 0); yield from rebuild27(r, "off"); r["before"] = rests34(); yield from bank("before")
+                if not r["before"].get("floating"): r["fault"] = "NOT SHOWN"; failed.append("the fault was not shown")
+            clutter24_cvar("rd.Rest34", 1); yield from rebuild27(r, "on"); r["now"] = rests34(); judge(n, r["now"])
+            if n == "Heaven": yield from bank("now")
+            G["pawn"].set_actor_hidden_in_game(False)
+        if towers:
+            seen = set()
+            yield from city31_in("Heaven"); picks = []
+            for q in [str(l).split("|") for l in G["gen"].get_tower_doors24()]:
+                if int(q[9]) not in seen: seen.add(int(q[9])); picks.append(q)
+            for i, (q, sw) in enumerate([(picks[0], 0)] + [(q, 1) for q in picks]):
+                if "heaven_tower" in G["w"].get_path_name(): yield from travel("brokenspire", via_menu)
+                S = yield from heaven16_in(); yield from wait(1.0); clutter24_cvar("rd.Rest34", sw); o = V(float(q[5]), float(q[6]), 0)
+                put(V(float(q[2]) + o.x * 150, float(q[3]) + o.y * 150, 0), yaw=math.degrees(math.atan2(-o.y, -o.x)), z=float(q[4])); yield from wait(1.0)
+                yield from travel("heaven_tower", lambda: G["gen"].interact_nearest(G["pawn"].get_actor_location())); yield from wait(2.0)
+                r = rests34(); res["towers"][f"{q[9]}_{'now' if sw else 'before'}"] = r
+                if sw: judge("tower " + q[9], r)
+                elif not r.get("floating"): r["fault"] = "NOT SHOWN"          # (what a tower's desk holds stood on it before too: said, not failed)
+    except Exception as e_:
+        import traceback; res["error"] = str(e_) + traceback.format_exc()[-900:]; failed.append("error")
+    finally:
+        was17 = next((c.get("structures_was") for c in res["cities"].values() if "structures_was" in c), None)
+        def structures_back():
+            if was17 is not None and "heaven_tower" not in G["w"].get_path_name() and G["gen"].get_structures17() != was17: G["gen"].set_structures17(int(was17), False)
+        for f_ in (lambda: clutter24_cvar("rd.Rest34", 1), structures_back, lambda: G["pawn"].set_actor_hidden_in_game(False), lambda: quiet(False)):
+            try: f_()
+            except Exception: pass
+    step_result("rest34", not failed, failed=failed, **res)
+
+
+STEPS["rest34"] = step_rest34
+
+
+def step_brick34():
+    """the list of 2026-12-28, PR 4 (RD/RDList34f.cpp, 987 foundry): "in ashenreach, there are sparkles on the dungeon building when you're far away": the foundry down each street that ends at it, from
+    80 to 150 m, as in the user's film: noon, clear weather, the city's own haze, DLSS Ultra Performance, its shaded sides too; the train, the automatons and the people away: sixty frames each of a camera running at it (rd.Burst30Walk 15 cm a frame:
+    a still one's upscaler settled the sparkle away), the flashes counted (a pixel over 12 grey levels brighter than a frame before and after), with rd.Brick34 0 and with it, twice each. The sparkle there was must be at least halved over all the views, and none made anywhere"""
+    res = {}; failed = []; quiet(True); h0 = G["gen"].get_town_hour(); up0 = int(str(G["gen"].get_upscaler31()).split("|")[0]); res["upscaler_before"] = up0
+    try:
+        yield from city31_in("Ashenreach"); G["travel_until"] = time.time() + 240; clutter24_cvar("rd.Upscaler", 5); yield from rwait(8.0); refresh()
+        # (the towns are built again for DLSS Ultra Performance, their glass seen through: waited for)
+        for _ in range(60):
+            if G.get("gen") and any(b_["kind"] == "foundry" for b_ in blds()): break
+            yield from rwait(3.0); refresh()
+        res["settled"] = yield from settle23(); refresh(); clutter24_cvar("rd.Walkers31", 0); clutter24_cvar("rd.CityMove31M", 0); g = G["gen"]; g.set_town_hour(12.0); clutter24_cvar("rd.Weather", "clear"); clutter24_cvar("rd.Hide25", 7); hud24(False); clutter24_cvar("rd.TimeSpeed", 0)
+        fd = next(b_ for b_ in blds() if b_["kind"] == "foundry"); at = V(fd["c"].x, fd["c"].y, 0); c = place("square"); res["foundry_at"] = [round(at.x), round(at.y)]; W = G["w"]
+        # (as in the user's film: down the streets that end at it, on its four sides, the whole front free: three rays to its walls, 11 m up, 14 m apart)
+        def met(a):          # (what the middle of the view is: its mesh and its first material)
+            h = unreal.SystemLibrary.line_trace_single(W, a, V(at.x, at.y, a.z + 600.0), unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, True, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
+            c_ = h.to_tuple()[10] if h else None
+            try: return [c_.static_mesh.get_name(), c_.get_material(0).get_name(), round(math.hypot(h.to_tuple()[4].x - at.x, h.to_tuple()[4].y - at.y) / 100.0, 1)]
+            except Exception: return [str(c_)]
+        def sees(b, d):
+            fw = V(math.cos(b), math.sin(b), 0); sd = V(-fw.y, fw.x, 0); a = V(at.x + fw.x * d, at.y + fw.y * d, 0); z = g.get_floor_z_at(a) if hasattr(g, "get_floor_z_at") else c.z; a = V(a.x, a.y, z + 170.0); far = []
+            for o in (-1400.0, 0.0, 1400.0):
+                h = unreal.SystemLibrary.line_trace_single(W, a, V(at.x + sd.x * o, at.y + sd.y * o, c.z + 1100.0), unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
+                far.append(math.hypot(h.to_tuple()[4].x - at.x, h.to_tuple()[4].y - at.y) if h else 0.0)          # (how far from its middle the ray ends: at its wall or short of it)
+            return a, max(far)
+        views = {}; mg_ = place("mistgate")
+        for d in (80, 95, 110, 125, 150):
+            for k in range(4):
+                best = None
+                for off in (0.0, 0.04, -0.04, 0.08, -0.08):
+                    a, left = sees(k * math.pi / 2 + off, d * 100.0 + 1200.0)
+                    if mg_ and math.hypot(a.x - mg_.x, a.y - mg_.y) < 1500.0: continue          # (its gate is walked into: The War Engine opened under the first round)
+                    if best is None or left < best[1] - 50.0: best = (a, left)
+                if best is None or best[1] > 4500.0: res.setdefault("no_view", []).append([d, k, round(best[1] / 100.0, 1) if best else None]); continue          # (something stands before it on that street)
+                views[(d, k)] = best; res[f"view_{d}_{k}"] = {"ray_ends_m": round(best[1] / 100.0, 1), "at": [round(best[0].x - at.x), round(best[0].y - at.y)], "met": met(best[0])}
+        if "sun" in str(G.get("arg") or ""):          # (brick34@sun: down the user's street, from the place on it that sparkles most; what could make the specks changed in turn)
+            G["pawn"].set_actor_hidden_in_game(True); clutter24_cvar("rd.Burst30Walk", 15); clutter24_cvar("rd.Brick34", 0); yield from rwait(3.0); res["sun"] = {}; res["spots"] = []
+            def shot(nm, d, side):
+                a = sees(3 * math.pi / 2, d * 100.0)[0]; a = V(a.x + side * 100.0, a.y, a.z); yw = math.degrees(math.atan2(at.y - a.y, at.x - a.x)); put(V(a.x, a.y, 0), z=a.z - 170.0, yaw=yw); stop21(); yield from rwait(1.5)
+                return (yield from burst30(f"sun34_{nm.replace(' ', '')}_{d}_{side}", a, yw, 5.0, (0.2, 0.1, 0.8, 0.52), frames=40)).get("flash_all") or 0.0
+            for d in (100, 118, 132):
+                for side in (-9, -3, 3, 9): res["spots"].append([(yield from shot("spot", d, side)), d, side])
+            best = sorted(res["spots"], reverse=True)[:3]
+            for nm, cv in (("as it is", {}), ("finer panels", {"r.Nanite.MaxPixelsPerEdge": (0.1, 1)}), ("coarser panels", {"r.Nanite.MaxPixelsPerEdge": (4, 1)}), ("no nanite", {"r.Nanite": (0, 1)}), ("no sun", {"ShowFlag.DirectionalLights": (0, 1)}), ("no sky", {"ShowFlag.Atmosphere": (0, 1), "ShowFlag.SkyLighting": (0, 1)}),
+                           ("finer shadow map", {"r.Shadow.Virtual.ResolutionLodBiasDirectional": (-2, 0)}), ("no specular", {"ShowFlag.Specular": (0, 1)}), ("no lights inside", {"ShowFlag.PointLights": (0, 1)}), ("brick34", {"rd.Brick34": (1, 0)}), ("as it is again", {})):
+                back = {c_: unreal.SystemLibrary.get_console_variable_string_value(c_) for c_ in cv}
+                for c_, (v_, _) in cv.items(): clutter24_cvar(c_, v_)
+                yield from rwait(3.0); got = []
+                for _, d, side in best: got.append((yield from shot(nm, d, side)))
+                for c_, o_ in back.items(): clutter24_cvar(c_, o_ if o_ != "" else cv[c_][1])
+                res["sun"][nm] = got + [round(1e6 * sum(got) / 3.0)]
+            step_result("brick34", True, **res); return
+        if "street" in str(G.get("arg") or ""):          # (brick34@street/keep=1: as in the user's game: virtual shadow maps on (-Light has them off), its shadows and light at High, the detail of 2560 x 1440 (half the field of view); places in the open street with the foundry before them (nothing about her head, seven metres free ahead), the sparkliest two with each suspect away; seen close through a long lens too)
+            G["pawn"].set_actor_hidden_in_game(True); clutter24_cvar("rd.Burst30Walk", 15); clutter24_cvar("rd.Brick34", 0); G["gen"].set_town_hour(12.08); [clutter24_cvar(n_, v_) for n_, v_ in (("r.Shadow.Virtual.Enable", 1), ("sg.ShadowQuality", 2), ("sg.GlobalIlluminationQuality", 2), ("sg.ReflectionQuality", 2))]; yield from rwait(8.0); spots = []; res["bursts"] = {}; L_ = unreal.SystemLibrary
+            def free(a, b_): return L_.sphere_trace_single(W, a, b_, 45.0, unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, True, [G["pawn"]], unreal.DrawDebugTrace.NONE, True) is None
+            for k in range(4):
+                fw = V(math.cos(k * math.pi / 2), math.sin(k * math.pi / 2), 0); sd = V(-fw.y, fw.x, 0)
+                for d in (13600, 12200, 10800):
+                    for o in (0, -400, 400, -800, 800, -1200, 1200):
+                        x, y = at.x + fw.x * d + sd.x * o, at.y + fw.y * d + sd.y * o; a = V(x, y, g.get_floor_z_at(V(x, y, 0)) + 170.0 if hasattr(g, "get_floor_z_at") else c.z + 170.0); ah = V(a.x - fw.x * 700, a.y - fw.y * 700, a.z)
+                        if not (free(a, ah) and free(ah, a) and free(a, V(a.x, a.y, a.z + 900.0))): continue
+                        n_ = 0
+                        for q in (-1500.0, -700.0, 0.0, 700.0, 1500.0):
+                            h = L_.line_trace_single(W, a, V(at.x + sd.x * q, at.y + sd.y * q, c.z + 1700.0), unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, True, [G["pawn"]], unreal.DrawDebugTrace.NONE, True); n_ += bool(h) and math.hypot(h.to_tuple()[4].x - at.x, h.to_tuple()[4].y - at.y) < 4500.0
+                        spots.append((n_, k, d, o, a, math.degrees(math.atan2(-fw.y, -fw.x))))
+            spots.sort(key=lambda x: -x[0]); res["found"] = [x[:4] for x in spots[:20]]; seen = []; pick = []
+            for x in spots:
+                if seen.count(x[1]) < 2 and x[0] >= 2 and len(pick) < 6 and not any(p_[1] == x[1] and p_[2] == x[2] for p_ in pick): pick.append(x); seen.append(x[1])
+            def one(nm, x, **kw):
+                put(V(x[4].x, x[4].y, 0), z=x[4].z - 170.0, yaw=x[5]); stop21(); yield from rwait(5.0)
+                b_ = yield from burst30("st34_" + nm.replace(" ", ""), x[4], x[5], 4.0, (0.06, 0.2, 0.94, 0.8), frames=40, warm=60, fov=32.0, **kw); return b_.get("flash_all", b_.get("fail"))
+            for x in pick: res["bursts"][f"{x[1]}_{x[2]}_{x[3]}"] = yield from one(f"spot_{x[1]}_{x[2]}_{x[3]}", x)
+            pick.sort(key=lambda x: -(res["bursts"][f"{x[1]}_{x[2]}_{x[3]}"] if isinstance(res["bursts"][f"{x[1]}_{x[2]}_{x[3]}"], float) else 0)); pick = pick[:2]; res["at"] = [x[:4] for x in pick]; res["suspects"] = {}
+            sun = [c_ for ac in unreal.GameplayStatics.get_all_actors_of_class(W, unreal.Actor) for c_ in ac.get_components_by_class(unreal.DirectionalLightComponent)]
+            def meshes(part): return [c_ for ac in unreal.GameplayStatics.get_all_actors_of_class(W, unreal.RDSection) for c_ in ac.get_components_by_class(unreal.InstancedStaticMeshComponent) if c_.static_mesh and part in c_.static_mesh.get_name()]
+            def hide(part):
+                l_ = [c_ for c_ in meshes(part) if c_.is_visible()]; [c_.set_hidden_in_game(True) for c_ in l_]; res.setdefault("hid", {})[part] = len(l_); return lambda: [c_.set_hidden_in_game(False) for c_ in l_]
+            def cv(**k_):
+                bk = {n_: L_.get_console_variable_string_value(n_.replace("__", ".")) for n_ in k_}; [clutter24_cvar(n_.replace("__", "."), v_) for n_, v_ in k_.items()]
+                return lambda: [clutter24_cvar(n_.replace("__", "."), v_ if v_ != "" else 1) for n_, v_ in bk.items()]
+            def nosun():
+                l_ = [(c_, c_.intensity) for c_ in sun]; [c_.set_intensity(0.0) for c_ in sun]; return lambda: [c_.set_intensity(i_) for c_, i_ in l_]
+            def nospec():
+                l_ = [(c_, c_.specular_scale) for c_ in sun]; [c_.set_editor_property("specular_scale", 0.0) for c_ in sun]; return lambda: [c_.set_editor_property("specular_scale", i_) for c_, i_ in l_]
+            def hour(h_): g.set_town_hour(h_); return lambda: g.set_town_hour(12.08)
+            for nm, f_ in (("as it is", None), ("no sun", nosun), ("sun no specular", nospec), ("no outer wall", lambda: hide("MainHall_BrickWall_06")), ("shadow maps off", lambda: cv(r__Shadow__Virtual__Enable=0)), ("shadows epic", lambda: cv(sg__ShadowQuality=3)), ("no specular", lambda: cv(ShowFlag__Specular=0)), ("no bounce", lambda: cv(r__Lumen__DiffuseIndirect__Allow=0)),
+                           ("no reflections", lambda: cv(r__Lumen__Reflections__Allow=0)), ("brick34", lambda: cv(rd__Brick34=1)), ("at 11", lambda: hour(11.0)), ("at 13", lambda: hour(13.0)), ("as it is 2", None)):
+                un = f_() if f_ else None; yield from rwait(3.0); res["suspects"][nm] = []
+                for x in pick: r_ = yield from one(f"{nm}_{pick.index(x)}", x); res["suspects"][nm].append(r_)
+                if nm in ("as it is", "no sun", "brick34", "at 13"):
+                    clutter24_cvar("rd.Burst30Walk", 0); r_ = yield from burst30("st34_lens_" + nm.replace(" ", ""), pick[0][4], pick[0][5], 7.0, (0.0, 0.0, 1.0, 1.0), frames=4, warm=60, fov=9.0); clutter24_cvar("rd.Burst30Walk", 15)
+                if un: un()
+                step_result("brick34", True, **res)
+            step_result("brick34", True, **res); return
+        if "film" in str(G.get("arg") or ""):          # (brick34@film/keep=1: the four streets as they are, whatever stands in them, as the user's film shows it: which one, and what each suspect does to it)
+            G["pawn"].set_actor_hidden_in_game(True); clutter24_cvar("rd.Burst30Walk", 15); clutter24_cvar("rd.Brick34", 0); yield from rwait(3.0); res["film"] = {}
+            for k in range(4):
+                for d in (90, 120):
+                    a = sees(k * math.pi / 2, d * 100.0)[0]; yw = math.degrees(math.atan2(at.y - a.y, at.x - a.x))
+                    if mg_ and math.hypot(a.x - mg_.x, a.y - mg_.y) < 1500.0: continue
+                    put(V(a.x, a.y, 0), z=a.z - 170.0, yaw=yw); stop21(); yield from rwait(4.0); res["film"][f"{k}_{d}"] = yield from burst30(f"film34_{k}_{d}", a, yw, 5.0, (0.2, 0.05, 0.8, 0.6), frames=40)
+            step_result("brick34", True, **res); return
+        if len(views) < 3: failed.append(f"{len(views)} views of it")
+        G["pawn"].set_actor_hidden_in_game(True)
+        clutter24_cvar("rd.Burst30Walk", 15)
+        for rd_, sw in ((0, 0), (0, 1), (1, 0), (1, 1)):
+            clutter24_cvar("rd.Brick34", sw); yield from rwait(5.0); res[f"given_{sw}"] = g.get_editor_property("brick_set34")
+            for (d, k), (a, seen) in views.items():
+                yw = math.degrees(math.atan2(at.y - a.y, at.x - a.x)); put(V(a.x, a.y, 0), z=a.z - 170.0, yaw=yw); stop21(); yield from rwait(4.0 if sw == 0 else 2.0)
+                b = yield from burst30(f"brick34_{d}_{k}_{sw}{rd_}", a, yw, 3.0, (max(0.05, 0.5 - 22.0 / d), max(0.05, 0.5 - 16.0 / d), min(0.95, 0.5 + 22.0 / d), 0.56)); res[f"view_{d}_{k}"].setdefault("now" if sw else "before", []).append(b)
+                if "fail" in b: failed.append(f"{d} m: {b['fail'][:60]}")
+        if "survey" in str(G.get("arg") or ""):          # (brick34@survey: each thing that could make it taken away in turn, the brick the pack's own)
+            clutter24_cvar("rd.Brick34", 0); yield from rwait(4.0); res["survey"] = {}; vs = list(views.items())[:3]
+            for nm, cv in (("as it is", {}), ("no reflections", {"r.Lumen.Reflections.Allow": (0, 1)}), ("no bounce", {"r.Lumen.DiffuseIndirect.Allow": (0, 1)}), ("no megalights", {"r.MegaLights.Allowed": (0, 1)}),
+                           ("no sun shadows", {"r.ShadowQuality": (0, 5)}), ("no haze", {"r.Fog": (0, 1)}), ("no volumetric haze", {"r.VolumetricFog": (0, 1)}), ("soft maps", {"r.MipMapLODBias": (2, 0)}), ("no bloom", {"r.BloomQuality": (0, 5)}),
+                           ("dlss preset L", {"rd.Shimmer30": (0, 1)}), ("brick34", {"rd.Brick34": (1, 0)}), ("as it is again", {})):
+                back = {c_: unreal.SystemLibrary.get_console_variable_string_value(c_) for c_ in cv}
+                for c_, (v_, _) in cv.items(): clutter24_cvar(c_, v_)
+                yield from rwait(3.0); got = []
+                for (d, k), (a, seen) in vs:
+                    yw = math.degrees(math.atan2(at.y - a.y, at.x - a.x)); put(V(a.x, a.y, 0), z=a.z - 170.0, yaw=yw); stop21(); yield from rwait(1.5)
+                    b = yield from burst30(f"brick34s_{d}_{k}", a, yw, 3.0, (max(0.05, 0.5 - 22.0 / d), max(0.05, 0.5 - 16.0 / d), min(0.95, 0.5 + 22.0 / d), 0.56), frames=40, keep=False); got.append(b.get("flash_all"))
+                for c_, o_ in back.items(): clutter24_cvar(c_, o_ if o_ != "" else cv[c_][1])
+                res["survey"][nm] = got
+            clutter24_cvar("rd.Brick34", 1)
+        fl = lambda v, q: [x["flash_all"] for x in v.get(q, []) if "flash_all" in x]
+        sh = [(sum(fl(v, "before")) / len(fl(v, "before")), sum(fl(v, "now")) / len(fl(v, "now")), k) for k, v in res.items() if k.startswith("view_") and isinstance(v, dict) and fl(v, "before") and fl(v, "now")]
+        was, now = sum(a for a, _, _ in sh) / max(1, len(sh)), sum(b for _, b, _ in sh) / max(1, len(sh)); res["flash_mean"] = [round(was, 6), round(now, 6)]
+        if was < 0.0004: failed.append(f"the fault was not shown: {was:.6f}")
+        elif now > was * 0.5: failed.append(f"flashes {was:.6f} before, {now:.6f} now")
+        for a, b, k in sh:
+            if b > max(a * 1.25, 0.0004): failed.append(f"{k}: flashes {a:.6f} before, {b:.6f} now")
+        if not res.get("given_1"): failed.append("no piece was given the new brick")
+    except Exception as e_:
+        import traceback; res["error"] = str(e_) + traceback.format_exc()[-900:]; failed.append("error")
+    finally:
+        for f_ in (lambda: clutter24_cvar("rd.Burst30Walk", 0), lambda: clutter24_cvar("rd.Brick34", 1), lambda: clutter24_cvar("rd.Walkers31", 1), lambda: clutter24_cvar("rd.CityMove31M", 90), lambda: clutter24_cvar("rd.Upscaler", up0), lambda: clutter24_cvar("rd.TimeSpeed", 1), lambda: clutter24_cvar("rd.Hide25", 0), lambda: clutter24_cvar("rd.Weather", "auto"), lambda: hud24(True), lambda: G["gen"].set_town_hour(h0),
+                   lambda: G["pawn"].set_actor_hidden_in_game(False), lambda: quiet(False)):
+            try: f_()
+            except Exception: pass
+    G["travel_until"] = time.time() + 240; yield from rwait(8.0); refresh()
+    for _ in range(60):
+        if G.get("gen") and any(b_["kind"] == "foundry" for b_ in blds()): break
+        yield from rwait(3.0); refresh()
+    step_result("brick34", not failed, failed=failed, **res)
+
+
+STEPS["brick34"] = step_brick34
+
+
+# (real cars, length by width in cm: what a class may measure)
+# (lengths and widths of real ones, the mirrors in the width: they are in the pieces' boxes)
+REAL34 = {"car": (340, 580, 145, 240), "taxi": (400, 560, 160, 225), "police": (430, 600, 170, 225), "van": (380, 720, 160, 275), "truck": (430, 1000, 170, 270), "bus": (700, 1300, 215, 295), "moto": (150, 300, 50, 160)}
+
+

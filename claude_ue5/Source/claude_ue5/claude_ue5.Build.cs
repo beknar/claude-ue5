@@ -17,6 +17,8 @@ public class claude_ue5 : ModuleRules
 		PublicDependencyModuleNames.Add("SignificanceManager");
 		// (the list of 2026-12-09, PR 5: the clutter's run-time PCG back-end (RDClutterPcg26.cpp) and the piles' json (RDClutter26.cpp))
 		PublicDependencyModuleNames.AddRange(new string[] { "PCG", "Json", "PhysicsCore" });
+		// (the list of 2026-12-28, PR 3: a table's own faces asked where a thing lies (RD/RDList34b.cpp))
+		PrivateDependencyModuleNames.Add("Chaos");
 		// (the user's of 2026-12-13: the drawn view's size read in a post-process callback (RD/RDSquareDynRes.cpp))
 		PrivateDependencyModuleNames.Add("Renderer");
 		// (the list of 2026-12-26: the recorder (RD/RDList33c.cpp): Windows' Media Foundation, loaded only when it is first called)

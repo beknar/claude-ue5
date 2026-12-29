@@ -758,3 +758,21 @@ The user's list of 2026-12-17 (`docs/improvements29.txt`, its plan `docs/improve
 - **Where a hit takes its type**: it is set round the call that makes the hit (her swing and bolts, a spell's hurt, a Rogue art, her secondary's blow, a monster's shot, the final boss's beam, the town guards' and the militia's swords, lightning); otherwise her blow (her slashes and their echoes) takes her weapon's, a monster's blow its kind's, a spell's element its type. Untyped: traps, a burn's tick, a slash's lingering area, a fall. Both receivers keep it (`LastHitType29`). Elemental Ruin targets the type of the last offense spell she cast as well as its element; Brittle Bones still takes every weapon type.
 - **The HUD**: a typed hit's number in its type's colour, on her and on a foe; the status panel's weapon rows and the inventory read "12 Fire damage", a tome's line its spell's type.
 - **Measured** (`868 types29`, round h29h, `test_h29h.json`, on the list's test build): nothing untyped on `mistward_castle` (`GetTypes29Missing`); her dagger on a Rat logged Pierce (14.3) and the Rat kept it; the Rat's bite on her Pierce; the Medic's dart Pierce; the Mage's fire spell Fire, Gale Wind and Mind Spike Psychic, learned from their tomes; the receivers fed directly Cold and Necrotic; with `rd.Types29 0` three hits on the Rat and one on her logged None and no typed line came. Rounds g29d and g29e had failed on 147 untyped item fits (132 shields', 5 torches', 5 road flares', 5 ankhs').
+
+## The list of 2026-12-28: things rest on their furniture (PR 3: `RD/RDList34b.cpp`, `987 starts`)
+
+The user's list (`docs/improvements34.txt`, its plan `docs/improvements34_plan.md`). What stood on a table, a shelf or a kitchen unit was laid at the top of that piece's box, and a box's top is not always a surface.
+
+- **The rule** (`rd.Rest34` 1; 0: as before): a thing laid on a piece of furniture is set on that piece's own faces. With no place on it the thing goes on the floor or is left out, and a candle's flame and light go with it.
+- **The saved first set:** a map keeps its first rooms as they were built, so a change of the furniture's rules needs `987 starts [<map>+<map>]` again (without a name: the castle, the five dungeons copied from it and Brokenspire). `rd.Rest34 0` in play does not put a saved first set back.
+- **Measured** by the stage on the saved maps: the castle's and Vel Morrath's first sets had 78 things floating each, and have none.
+- **Test:** `868 rest34`, which reads `GetRests34`: every thing on furniture against the faces under it, 4 cm allowed.
+
+## The list of 2026-12-28: a way out of every room (PR 9: `RD/RDList34i.cpp`, `987 walls`)
+
+Found by the headless dungeon runs (`docs/dungeon_runs.md`, "Ways she could not get through"), on this level and every dungeon copied from it.
+
+- **The dwarven halls' great wall** (`987 walls`): its collision ran 5 m past the stone and shut the doorways beside it. It is a box of the drawn wall now.
+- **Vaults** (`rd.WayOut34` 1; 0: as before): a teleport trap no longer carries her into a locked one, and from the inside F opens it, no key taken. From the outside it still wants its key.
+- **The crusher** (`rd.WayOut34`): in a hallway its fallen block stands 40 cm high, so that she steps over it; in a room 90 cm, as before.
+- **Test:** `868 wayout34`: every doorway of nine sets, up to the last tier, swept with a body of her size (`GetDoorways34`), and a vault opened from the inside. `868 crusher26` runs with `rd.WayOut34 0`.
