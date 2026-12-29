@@ -1,0 +1,612 @@
+{
+ "tag": "p34am",
+ "plan": [
+  "brick34"
+ ],
+ "level": "brokenspire",
+ "steps": [
+  {
+   "step": "brick34",
+   "ok": false,
+   "failed": [
+    "the fault was not shown: 0.000379",
+    "view_95_3: flashes 0.000295 before, 0.000425 now"
+   ],
+   "upscaler_before": 4,
+   "settled": true,
+   "foundry_at": [
+    3501650,
+    1350
+   ],
+   "no_view": [
+    [
+     80,
+     0,
+     85.7
+    ],
+    [
+     80,
+     1,
+     73.9
+    ],
+    [
+     80,
+     2,
+     70.9
+    ],
+    [
+     95,
+     0,
+     85.9
+    ],
+    [
+     95,
+     1,
+     74.0
+    ],
+    [
+     95,
+     2,
+     74.2
+    ],
+    [
+     110,
+     0,
+     85.9
+    ],
+    [
+     110,
+     1,
+     73.9
+    ],
+    [
+     110,
+     2,
+     83.6
+    ],
+    [
+     125,
+     0,
+     86.0
+    ],
+    [
+     125,
+     1,
+     74.0
+    ],
+    [
+     125,
+     2,
+     103.8
+    ],
+    [
+     150,
+     0,
+     79.9
+    ],
+    [
+     150,
+     2,
+     113.7
+    ]
+   ],
+   "view_80_3": {
+    "ray_ends_m": 38.8,
+    "at": [
+     0,
+     -9200
+    ],
+    "met": [
+     "SM_ST_MainHall_BrickWall_06",
+     "MI_BrickTile05_34",
+     37.9
+    ],
+    "before": [
+     {
+      "frames": 60,
+      "w": 704,
+      "h": 188,
+      "fps": 18.5,
+      "luma": 96.48,
+      "luma_dark": 0.0,
+      "dark_share": 0.0,
+      "spark_dark": 0.0,
+      "speck_dark": 0.0,
+      "spark_all": 0.009852,
+      "speck_all": 0.000847,
+      "noise_dark": 0.0,
+      "flash_all": 0.001419
+     },
+     {
+      "frames": 60,
+      "w": 704,
+      "h": 188,
+      "fps": 20.2,
+      "luma": 97.85,
+      "luma_dark": 0.0,
+      "dark_share": 0.0,
+      "spark_dark": 0.0,
+      "speck_dark": 0.0,
+      "spark_all": 0.010041,
+      "speck_all": 0.000781,
+      "noise_dark": 0.0,
+      "flash_all": 0.001417
+     }
+    ],
+    "now": [
+     {
+      "frames": 60,
+      "w": 704,
+      "h": 188,
+      "fps": 18.6,
+      "luma": 94.06,
+      "luma_dark": 0.0,
+      "dark_share": 0.0,
+      "spark_dark": 0.0,
+      "speck_dark": 0.0,
+      "spark_all": 0.009918,
+      "speck_all": 0.000871,
+      "noise_dark": 0.0,
+      "flash_all": 0.001346
+     },
+     {
+      "frames": 60,
+      "w": 704,
+      "h": 188,
+      "fps": 17.8,
+      "luma": 94.02,
+      "luma_dark": 0.0,
+      "dark_share": 0.0,
+      "spark_dark": 0.0,
+      "speck_dark": 0.0,
+      "spark_all": 0.010604,
+      "speck_all": 0.000905,
+      "noise_dark": 0.0,
+      "flash_all": 0.0014
+     }
+    ]
+   },
+   "view_95_3": {
+    "ray_ends_m": 39.0,
+    "at": [
+     0,
+     -10700
+    ],
+    "met": [
+     "SM_ST_MainHall_BrickWall_06",
+     "MI_BrickTile05_34",
+     37.9
+    ],
+    "before": [
+     {
+      "frames": 60,
+      "w": 592,
+      "h": 165,
+      "fps": 18.9,
+      "luma": 102.98,
+      "luma_dark": 0.0,
+      "dark_share": 0.0,
+      "spark_dark": 0.0,
+      "speck_dark": 0.0,
+      "spark_all": 0.000784,
+      "speck_all": 5.6e-05,
+      "noise_dark": 0.0,
+      "flash_all": 0.000306
+     },
+     {
+      "frames": 60,
+      "w": 592,
+      "h": 165,
+      "fps": 20.2,
+      "luma": 104.26,
+      "luma_dark": 0.0,
+      "dark_share": 0.0,
+      "spark_dark": 0.0,
+      "speck_dark": 0.0,
+      "spark_all": 0.000774,
+      "speck_all": 4.9e-05,
+      "noise_dark": 0.0,
+      "flash_all": 0.000283
+     }
+    ],
+    "now": [
+     {
+      "frames": 60,
+      "w": 592,
+      "h": 165,
+      "fps": 18.4,
+      "luma": 102.04,
+      "luma_dark": 0.0,
+      "dark_share": 0.0,
+      "spark_dark": 0.0,
+      "speck_dark": 0.0,
+      "spark_all": 0.000813,
+      "speck_all": 5.3e-05,
+      "noise_dark": 0.0,
+      "flash_all": 0.000308
+     },
+     {
+      "frames": 60,
+      "w": 592,
+      "h": 165,
+      "fps": 17.1,
+      "luma": 101.55,
+      "luma_dark": 0.0,
+      "dark_share": 0.0,
+      "spark_dark": 0.0,
+      "speck_dark": 0.0,
+      "spark_all": 0.000893,
+      "speck_all": 9.2e-05,
+      "noise_dark": 0.0,
+      "flash_all": 0.000541
+     }
+    ]
+   },
+   "view_110_3": {
+    "ray_ends_m": 39.1,
+    "at": [
+     0,
+     -12200
+    ],
+    "met": [
+     "SM_ST_MainHall_BrickWall_06",
+     "MI_BrickTile05_34",
+     37.9
+    ],
+    "before": [
+     {
+      "frames": 60,
+      "w": 512,
+      "h": 148,
+      "fps": 16.1,
+      "luma": 114.63,
+      "luma_dark": 0.0,
+      "dark_share": 0.0,
+      "spark_dark": 0.0,
+      "speck_dark": 0.0,
+      "spark_all": 0.001444,
+      "speck_all": 0.000196,
+      "noise_dark": 0.0,
+      "flash_all": 8.4e-05
+     },
+     {
+      "frames": 60,
+      "w": 512,
+      "h": 148,
+      "fps": 18.4,
+      "luma": 115.74,
+      "luma_dark": 0.0,
+      "dark_share": 0.0,
+      "spark_dark": 0.0,
+      "speck_dark": 0.0,
+      "spark_all": 0.001401,
+      "speck_all": 0.000186,
+      "noise_dark": 0.0,
+      "flash_all": 6.4e-05
+     }
+    ],
+    "now": [
+     {
+      "frames": 60,
+      "w": 512,
+      "h": 148,
+      "fps": 17.0,
+      "luma": 114.35,
+      "luma_dark": 0.0,
+      "dark_share": 0.0,
+      "spark_dark": 0.0,
+      "speck_dark": 0.0,
+      "spark_all": 0.001349,
+      "speck_all": 0.000195,
+      "noise_dark": 0.0,
+      "flash_all": 7.3e-05
+     },
+     {
+      "frames": 60,
+      "w": 512,
+      "h": 148,
+      "fps": 15.4,
+      "luma": 113.81,
+      "luma_dark": 0.0,
+      "dark_share": 0.0,
+      "spark_dark": 0.0,
+      "speck_dark": 0.0,
+      "spark_all": 0.001447,
+      "speck_all": 0.000199,
+      "noise_dark": 0.0,
+      "flash_all": 0.000231
+     }
+    ]
+   },
+   "view_125_3": {
+    "ray_ends_m": 39.2,
+    "at": [
+     0,
+     -13700
+    ],
+    "met": [
+     "SM_ST_MainHall_BrickWall_06",
+     "MI_BrickTile05_34",
+     37.9
+    ],
+    "before": [
+     {
+      "frames": 60,
+      "w": 450,
+      "h": 136,
+      "fps": 16.9,
+      "luma": 120.58,
+      "luma_dark": 0.0,
+      "dark_share": 0.0,
+      "spark_dark": 0.0,
+      "speck_dark": 0.0,
+      "spark_all": 0.019175,
+      "speck_all": 0.001798,
+      "noise_dark": 0.0,
+      "flash_all": 0.00034
+     },
+     {
+      "frames": 60,
+      "w": 450,
+      "h": 136,
+      "fps": 18.4,
+      "luma": 121.71,
+      "luma_dark": 0.0,
+      "dark_share": 0.0,
+      "spark_dark": 0.0,
+      "speck_dark": 0.0,
+      "spark_all": 0.019245,
+      "speck_all": 0.001792,
+      "noise_dark": 0.0,
+      "flash_all": 0.00046
+     }
+    ],
+    "now": [
+     {
+      "frames": 60,
+      "w": 450,
+      "h": 136,
+      "fps": 16.7,
+      "luma": 121.18,
+      "luma_dark": 0.0,
+      "dark_share": 0.0,
+      "spark_dark": 0.0,
+      "speck_dark": 0.0,
+      "spark_all": 0.018309,
+      "speck_all": 0.001657,
+      "noise_dark": 0.0,
+      "flash_all": 0.000333
+     },
+     {
+      "frames": 60,
+      "w": 450,
+      "h": 136,
+      "fps": 16.9,
+      "luma": 120.63,
+      "luma_dark": 0.0,
+      "dark_share": 0.0,
+      "spark_dark": 0.0,
+      "speck_dark": 0.0,
+      "spark_all": 0.019048,
+      "speck_all": 0.001724,
+      "noise_dark": 0.0,
+      "flash_all": 0.000481
+     }
+    ]
+   },
+   "view_150_1": {
+    "ray_ends_m": 39.8,
+    "at": [
+     648,
+     16187
+    ],
+    "met": [
+     "Cube",
+     "WorldGridMaterial",
+     73.9
+    ],
+    "before": [
+     {
+      "frames": 60,
+      "w": 376,
+      "h": 120,
+      "fps": 15.5,
+      "luma": 130.26,
+      "luma_dark": 0.0,
+      "dark_share": 0.0,
+      "spark_dark": 0.0,
+      "speck_dark": 0.0,
+      "spark_all": 5.2e-05,
+      "speck_all": 3e-06,
+      "noise_dark": 0.0,
+      "flash_all": 0.0
+     },
+     {
+      "frames": 60,
+      "w": 376,
+      "h": 120,
+      "fps": 18.0,
+      "luma": 130.7,
+      "luma_dark": 0.0,
+      "dark_share": 0.0,
+      "spark_dark": 0.0,
+      "speck_dark": 0.0,
+      "spark_all": 5.6e-05,
+      "speck_all": 0.0,
+      "noise_dark": 0.0,
+      "flash_all": 0.0
+     }
+    ],
+    "now": [
+     {
+      "frames": 60,
+      "w": 376,
+      "h": 120,
+      "fps": 15.9,
+      "luma": 131.21,
+      "luma_dark": 0.0,
+      "dark_share": 0.0,
+      "spark_dark": 0.0,
+      "speck_dark": 0.0,
+      "spark_all": 9e-05,
+      "speck_all": 1e-06,
+      "noise_dark": 0.0,
+      "flash_all": 0.0
+     },
+     {
+      "frames": 60,
+      "w": 376,
+      "h": 120,
+      "fps": 10.0,
+      "luma": 129.62,
+      "luma_dark": 0.0,
+      "dark_share": 0.0,
+      "spark_dark": 0.0,
+      "speck_dark": 0.0,
+      "spark_all": 6.4e-05,
+      "speck_all": 0.0,
+      "noise_dark": 0.0,
+      "flash_all": 0.0
+     }
+    ]
+   },
+   "view_150_3": {
+    "ray_ends_m": 39.4,
+    "at": [
+     0,
+     -16200
+    ],
+    "met": [
+     "SM_ST_MainHall_BrickWall_06",
+     "MI_BrickTile05_34",
+     37.9
+    ],
+    "before": [
+     {
+      "frames": 60,
+      "w": 376,
+      "h": 120,
+      "fps": 14.3,
+      "luma": 129.12,
+      "luma_dark": 0.0,
+      "dark_share": 0.0,
+      "spark_dark": 0.0,
+      "speck_dark": 0.0,
+      "spark_all": 0.006268,
+      "speck_all": 0.001066,
+      "noise_dark": 0.0,
+      "flash_all": 0.000113
+     },
+     {
+      "frames": 60,
+      "w": 376,
+      "h": 120,
+      "fps": 17.8,
+      "luma": 129.34,
+      "luma_dark": 0.0,
+      "dark_share": 0.0,
+      "spark_dark": 0.0,
+      "speck_dark": 0.0,
+      "spark_all": 0.005915,
+      "speck_all": 0.000968,
+      "noise_dark": 0.0,
+      "flash_all": 5.7e-05
+     }
+    ],
+    "now": [
+     {
+      "frames": 60,
+      "w": 376,
+      "h": 120,
+      "fps": 16.5,
+      "luma": 129.43,
+      "luma_dark": 0.0,
+      "dark_share": 0.0,
+      "spark_dark": 0.0,
+      "speck_dark": 0.0,
+      "spark_all": 0.005618,
+      "speck_all": 0.000867,
+      "noise_dark": 0.0,
+      "flash_all": 4.4e-05
+     },
+     {
+      "frames": 60,
+      "w": 376,
+      "h": 120,
+      "fps": 15.7,
+      "luma": 129.21,
+      "luma_dark": 0.0,
+      "dark_share": 0.0,
+      "spark_dark": 0.0,
+      "speck_dark": 0.0,
+      "spark_all": 0.00598,
+      "speck_all": 0.000999,
+      "noise_dark": 0.0,
+      "flash_all": 4.5e-05
+     }
+    ]
+   },
+   "given_0": 4,
+   "given_1": 4,
+   "flash_mean": [
+    0.000379,
+    0.0004
+   ]
+  }
+ ],
+ "windows_hidden": "claude_ue5 - Unreal Editor, Message Log",
+ "square_dyn_res_found": 1,
+ "shots": [
+  "bs_p34am_brick34_80_3_00_max.png",
+  "bs_p34am_brick34_80_3_00_map.png",
+  "bs_p34am_brick34_95_3_00_max.png",
+  "bs_p34am_brick34_95_3_00_map.png",
+  "bs_p34am_brick34_110_3_00_max.png",
+  "bs_p34am_brick34_110_3_00_map.png",
+  "bs_p34am_brick34_125_3_00_max.png",
+  "bs_p34am_brick34_125_3_00_map.png",
+  "bs_p34am_brick34_150_1_00_max.png",
+  "bs_p34am_brick34_150_1_00_map.png",
+  "bs_p34am_brick34_150_3_00_max.png",
+  "bs_p34am_brick34_150_3_00_map.png",
+  "bs_p34am_brick34_80_3_10_max.png",
+  "bs_p34am_brick34_80_3_10_map.png",
+  "bs_p34am_brick34_95_3_10_max.png",
+  "bs_p34am_brick34_95_3_10_map.png",
+  "bs_p34am_brick34_110_3_10_max.png",
+  "bs_p34am_brick34_110_3_10_map.png",
+  "bs_p34am_brick34_125_3_10_max.png",
+  "bs_p34am_brick34_125_3_10_map.png",
+  "bs_p34am_brick34_150_1_10_max.png",
+  "bs_p34am_brick34_150_1_10_map.png",
+  "bs_p34am_brick34_150_3_10_max.png",
+  "bs_p34am_brick34_150_3_10_map.png",
+  "bs_p34am_brick34_80_3_01_max.png",
+  "bs_p34am_brick34_80_3_01_map.png",
+  "bs_p34am_brick34_95_3_01_max.png",
+  "bs_p34am_brick34_95_3_01_map.png",
+  "bs_p34am_brick34_110_3_01_max.png",
+  "bs_p34am_brick34_110_3_01_map.png",
+  "bs_p34am_brick34_125_3_01_max.png",
+  "bs_p34am_brick34_125_3_01_map.png",
+  "bs_p34am_brick34_150_1_01_max.png",
+  "bs_p34am_brick34_150_1_01_map.png",
+  "bs_p34am_brick34_150_3_01_max.png",
+  "bs_p34am_brick34_150_3_01_map.png",
+  "bs_p34am_brick34_80_3_11_max.png",
+  "bs_p34am_brick34_80_3_11_map.png",
+  "bs_p34am_brick34_95_3_11_max.png",
+  "bs_p34am_brick34_95_3_11_map.png",
+  "bs_p34am_brick34_110_3_11_max.png",
+  "bs_p34am_brick34_110_3_11_map.png",
+  "bs_p34am_brick34_125_3_11_max.png",
+  "bs_p34am_brick34_125_3_11_map.png",
+  "bs_p34am_brick34_150_1_11_max.png",
+  "bs_p34am_brick34_150_1_11_map.png",
+  "bs_p34am_brick34_150_3_11_max.png",
+  "bs_p34am_brick34_150_3_11_map.png"
+ ],
+ "error": null,
+ "saves_put_back": 1,
+ "windows_shown_again": 2
+}

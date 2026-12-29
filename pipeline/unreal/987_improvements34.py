@@ -18,6 +18,9 @@
     987_improvements34.py worktop       PR 3: the kitchen unit of Heaven and the fortress with a worktop (its food hung in an open cupboard). Before `starts`.
     987_improvements34.py starts [<map>+<map>]   PR 3: the first set of every dungeon of the game and Brokenspire's town are saved with their levels: built again (BuildStartSection), so that what stands on
         furniture in them lies on it (rd.Rest34), what floated before and after said. After any stage that changes the rule or the furniture.
+    987_improvements34.py texsize [<how many>]   PR 5: the townsfolk's skins and coats were loaded 8192 and 4096 pixels wide (85 and 21 MB each: 660 MB of Kethrys Spire's graphics memory);
+        every texture of the NPC packs (NPC_*) wider than 2048 is held to 2048, its limit before written into SourceArt/list34/texsize34.json. So many at a time (30), run it again until it says
+        none is left; then the cook. `texsize_off` puts them back.
 Args: parts, comma separated."""
 import os, sys, json
 import unreal
@@ -367,7 +370,37 @@ def walls():
     REPORT.append(f"walls: {m.get_name()}: convex, simple {a} -> {sme.get_convex_collision_count(m), sme.get_simple_collision_count(m)}")
 
 
-PARTS = {"walls": walls, "worktop": worktop, "starts": starts, "bodies": bodies, "bodies_lineup": bodies_lineup, "bodies_shoot": bodies_shoot, "foundry": foundry, "foundry_off": foundry_off, "cars": cars}
+TEX = os.path.join(SRC, "texsize34.json")
+
+
+def texsize():
+    reg = unreal.AssetRegistryHelpers.get_asset_registry(); rec = json.load(open(TEX, encoding="utf-8")) if os.path.exists(TEX) else {}
+    most = int(sys.argv[2]) if len(sys.argv) > 2 else 30; todo = []
+    packs = sorted({str(x).strip("/").split("/")[1] for x in reg.get_sub_paths("/Game", False) if str(x).strip("/").split("/")[-1].startswith("NPC_")}); assert packs
+    for k in packs:
+        for d in reg.get_assets_by_path("/Game/" + k, True):
+            if str(d.asset_class_path.asset_name) != "Texture2D": continue
+            t = str(d.get_tag_value("Dimensions") or "0x0").split("x")
+            if max(int(t[0]), int(t[1])) > 2048 and (str(d.package_name) not in rec or 'again' in sys.argv): todo.append(str(d.package_name))          # (the registry goes on giving the old size)
+    done = 0
+    for n in todo[:most]:
+        t = unreal.load_asset(n); was = t.get_editor_property("max_texture_size")
+        if n not in rec: rec[n] = was
+        t.set_editor_property("max_texture_size", 2048); assert eal.save_loaded_asset(t, only_if_is_dirty=False), n
+        done += 1; del t
+        if done % 6 == 0: unreal.SystemLibrary.execute_console_command(None, "obj gc")
+    json.dump(dict(sorted(rec.items())), open(TEX, "w", encoding="utf-8", newline="\n"), indent=0)
+    REPORT.append(f"texsize: {len(packs)} packs, {done} held to 2048, {len(todo) - done} left")
+
+
+def texsize_off():
+    rec = json.load(open(TEX, encoding="utf-8"))
+    for n, was in rec.items():
+        t = unreal.load_asset(n); t.set_editor_property("max_texture_size", was); assert eal.save_loaded_asset(t, only_if_is_dirty=False), n
+    REPORT.append(f"texsize_off: {len(rec)} put back")
+
+
+PARTS = {"texsize": texsize, "texsize_off": texsize_off, "walls": walls, "worktop": worktop, "starts": starts, "bodies": bodies, "bodies_lineup": bodies_lineup, "bodies_shoot": bodies_shoot, "foundry": foundry, "foundry_off": foundry_off, "cars": cars}
 for p in ([a for a in sys.argv[1:] if not a.startswith("-")] or [""])[0].split(","):
     assert p in PARTS, f"987: no part {p!r} (of {', '.join(PARTS)})"
     PARTS[p]()

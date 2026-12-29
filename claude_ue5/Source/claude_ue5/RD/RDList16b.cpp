@@ -33,6 +33,10 @@ FString RDLoadingEnd17(int32 Which);
 namespace
 {
 	TAutoConsoleVariable<int32> CVarRDLoadingCover(TEXT("rd.LoadingCover"), 1, TEXT("The loading cover over the view after a level opens, a travel or a respawn: the moving one (1), the plain one (2) or none (0)"));
+TAutoConsoleVariable<int32> CVarRDCover34(TEXT("rd.Cover34"), 1, TEXT("The loading cover stays until the frame time has stopped falling (1), or lifts after ten frames under 100 ms as before (0); its longest time is the same"));
+/** the list of 2026-12-28, PR 5: "when the player teleports to kethrys, the FPS is low": the cover lifted at 70 to 90 ms a frame, seconds before the city had settled. Half seconds' means, the last three kept */
+struct FRDCover34 { double From = 0.0, Mean[3] = { 0.0, 0.0, 0.0 }; int32 Frames = 0, Halves = 0; };
+FRDCover34 GRDCover34;
 
 	// (the cover: a dark board with the word, over everything the game draws; since the list of 2026-11-26 the moving board of RDList17.cpp, the
 	// plain one under rd.LoadingCover 2)
@@ -206,8 +210,8 @@ void ARDDungeonGenerator::TickCover16(float Dt)
 		}
 	}
 	else bBuilt = bTower24 ? bTowerPlaced24 : (S && !S->IsBuilding());          // (the skyscrapers' level has no sets: the tower is built at play's start)
-	if (!bBuilt) { Cover16ReadyAt = -1.0; Cover16Steady = 0; Cover16Frames = 0; Cover16FrameSum = 0.0; return; }
-	if (Cover16ReadyAt < 0.0) { Cover16ReadyAt = Now; Cover16StallAtReady = Cover16Stall; }
+	if (!bBuilt) { GRDCover34 = FRDCover34(); Cover16ReadyAt = -1.0; Cover16Steady = 0; Cover16Frames = 0; Cover16FrameSum = 0.0; return; }
+	if (Cover16ReadyAt < 0.0) { GRDCover34 = FRDCover34(); Cover16ReadyAt = Now; Cover16StallAtReady = Cover16Stall; }
 	const double SinceReady = Now - Cover16ReadyAt - (Cover16Stall - Cover16StallAtReady);
 	++Cover16Frames; Cover16FrameSum += FApp::GetDeltaTime();
 	// (then the frames steadied (ten in a row under 100 ms: the first frames after a town is built took 400 ms, its lights and the
@@ -215,6 +219,15 @@ void ARDDungeonGenerator::TickCover16(float Dt)
 	// and the textures: the streamer wanting nothing more; or the cap)
 	Cover16Steady = FApp::GetDeltaTime() < 0.1 ? Cover16Steady + 1 : 0;
 	const int32 Want = IStreamingManager::Get().GetNumWantingResources();
-	if (SinceReady > 1.0 && Cover16Steady >= 10 && Want == 0) { HideCover16(TEXT("streamed")); return; }
+	bool bSettled34 = true;
+	if (CVarRDCover34.GetValueOnGameThread() != 0)
+	{
+		FRDCover34& Q = GRDCover34; if (Q.From <= 0.0) Q.From = Now;
+		++Q.Frames;
+		if (Now - Q.From >= 0.5) { Q.Mean[0] = Q.Mean[1]; Q.Mean[1] = Q.Mean[2]; Q.Mean[2] = (Now - Q.From) / Q.Frames; ++Q.Halves; Q.From = Now; Q.Frames = 0; }
+		// (35 frames a second is as good as settled; a slower machine or city has settled once a second has brought it no more than a tenth)
+		bSettled34 = Q.Halves > 0 && (Q.Mean[2] < 1.0 / 35.0 || (Q.Halves >= 3 && Q.Mean[2] > 0.9 * FMath::Max(Q.Mean[0], Q.Mean[1])));
+	}
+	if (SinceReady > 1.0 && Cover16Steady >= 10 && Want == 0 && bSettled34) { HideCover16(TEXT("streamed")); return; }
 	if (SinceReady > Cover16Cap) HideCover16(TEXT("cap"));
 }

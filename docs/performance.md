@@ -8804,3 +8804,38 @@ The new places at the same 4K settings, each game counted for 15 seconds (`Sourc
 | the wasteland while the game records itself | 40.7 / 40.7 | 43.3 / 43.2 (not recording): recording costs about 6 % |
 
 The switch at 0 puts her before the nearest small one, which may be another place with another view, so the two columns are not the cost of the size alone.
+
+## List 34: Kethrys Spire, Heaven and the graphics card's memory (4K, DLSS Ultra Performance; 2026-12-29)
+
+The user's: "the performance in kethrys town square has dropped to 20fps"; "in heaven, after pressing escape and waiting a few minutes, the performance drops to below 20fps, when going back to the game". Measured with a Shipping
+game off screen at 3840 x 2160 with the user's settings (RTX 3060, 12 GB; the desktop itself holds 1.4 GB of it), `-RDPauseTest`.
+
+| What | Frames a second |
+|---|---|
+| Kethrys Spire's square, a fresh game | 35 to 37 |
+| the same without one feature of the square at a time (performers, director, walkers, lights, list 31's looks, the crowd) | 34 to 39 |
+| Heaven before the Escape menu, in it for 300 s, after it | 50 to 51, 51 to 54, 48 to 50 |
+| three rounds of Ashenreach, Kethrys Spire and Heaven, 14 minutes | 42 to 47, 36 to 41, 46 to 53: no fall from round to round |
+| Kethrys Spire while another program holds 1 / 2 / 3 GB of the card | 35 / 34 / 32, then 21 to 22 |
+| Heaven while another program holds 1 / 2 / 3 GB | 48 / 49 / 43 |
+
+**What fills the card** (Kethrys Spire, `rhi.DumpResourceMemory`): 9.0 to 9.8 GB in all. Streamed textures 2.4 GB (the pool a town is given, `rd.HvPoolMB23`), the bodies' and pieces' meshes and skinned positions 2.1, ray tracing's
+structures 0.8, Nanite's pool 0.7, render targets and what DLSS keeps 0.7, textures that never leave 0.4, Lumen 0.4, shadows 0.35. Windows gives the game about 10.5 GB while nothing else wants any, 7.0 to 7.7 GB while another
+program holds 3.3.
+
+**The cure** (`rd.Vram34`), another program holding 3.3 GB, Kethrys Spire:
+
+| | Frames a second |
+|---|---|
+| before the other program came | 35.5 |
+| as it came: the pool 2400 to 900 MB within five seconds | 10, then 15 to 17 for a minute |
+| from 70 seconds on, the memory still held | 35 to 37 |
+| `rd.Vram34 0` (the pool 2400 again) | 27, then 19 |
+| `rd.Vram34 1` again | 18 to 22 for 50 seconds, 24 to 29 after that (the measure ended at 80) |
+
+In the package's checks (its own small window): Heaven 74.1 before two minutes of the Escape menu and 73.0 after; with the card counted as 4 GB smaller (`rd.Vram34Less 4000`) the pool gave up 1500 MB and had it all back 90 seconds after.
+
+The other program took its 3.3 GB at once, which is the worst that can happen. The textures are softer while the pool is small. `987 texsize` holds the townsfolk's 252 textures to 2048 pixels, so that less is asked for (its gain is measured
+in the list's package).
+
+**Arriving** (`rd.Cover34`; one journey each): 5 to 10 seconds after the cover lifts, before and after: Kethrys Spire 32 / 35, Ashenreach 28 / 27, Heaven 15 / 40.

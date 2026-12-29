@@ -3436,6 +3436,8 @@ public:
 	/** the list of 2026-12-28, PRs 6 and 7: every car body of Heaven's streets (stage 987 `cars`, `bodies`); the cars as they are now for the tests */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List34") TArray<FRDCar34> CarBodies34;
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List34") TArray<FString> GetCars34() const;
+	/** the list of 2026-12-28, PR 5 (RDList34c.cpp): the frame rate before, in and after the Escape menu, -RDPauseTest */
+	void TickPause34();
 	/** the list of 2026-12-01: the lift panel's lift (the home's lift index in the town section, or the tower's lift index) */
 	int32 LiftPanel21 = -1; bool bLiftPanelTower21 = false;
 	/** tests: two pictures of one view in base colour, the camera 0.5 cm apart: the pixels that change past Threshold (z-fighting flips

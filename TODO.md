@@ -67,6 +67,8 @@ Built and compiled, but no test has run it yet:
 
 ## The list of 2026-12-28 ([docs/improvements34.txt](docs/improvements34.txt), its plan [docs/improvements34_plan.md](docs/improvements34_plan.md))
 
+- [ ] **`884 brick34` fails: the editor does not show the foundry's sparkle** (2026-12-29, `test_p34am.json`: flashes 0.00038 without the cure, under the 0.0004 the step asks before it judges; 95 m read 0.00030 before and 0.00043 with it). `brick34@street`, with the user's settings, read no gain either (0.0040 / 0.0021 before, 0.0040 / 0.0027 with it). The gain (75 light dots a frame to 20) was read once, in the packaged game at the user's own place; it is to be read again in the list's last package.
+- [ ] **Heaven under 20 frames a second after minutes in the Escape menu** (the user's recording read 12): not seen again in five minutes of the menu at 4K (50 before, 48 to 50 after). The likely cause, the graphics card's memory taken by other programs, is cured by `rd.Vram34`; if it comes again, `rd.Vram34Show 1` writes what the card gives the game and what it uses into the log.
 - [ ] **A pickup without a driver and motorcycles without riders** in Heaven: no seat was found on the one, no clip exists for the others; they are only parked.
 
 ## The list of 2026-12-26 ([docs/improvements33.txt](docs/improvements33.txt), its plan [docs/improvements33_plan.md](docs/improvements33_plan.md))

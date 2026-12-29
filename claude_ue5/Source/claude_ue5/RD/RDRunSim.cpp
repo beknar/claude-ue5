@@ -1693,8 +1693,9 @@ void URDRunSim::TrialList()
 	Trials = { Plain, Plain, Plain, Dressed, Dressed };
 	for (int32 I = 0; I < L.Num(); ++I) { if (I > 0 && I % 30 == 0) Trials.Add(Plain); Trials.Add(L[I]); }
 	Trials.Add(Plain); Trials.Add(Dressed);
-	// (the foes: of the highest tier open, the kind named or the first by its name)
-	if (TrialFoe.IsNone()) { TArray<FString> N; for (const FRDMonsterDef& D : G->Monsters) if (D.Mesh && D.Tier == FMath::Clamp(Open, 1, 5) && D.Weight > 0.f && !D.bShoots && !D.bHeals && !D.bSkyBeam) N.Add(D.Name.ToString()); N.Sort(); if (N.Num() > 0) TrialFoe = FName(*N[0]); }
+	// (the foes: of the highest tier open that has a kind of its own (the castle has none at 5), the kind named or the first by its name)
+	if (TrialFoe.IsNone()) { TArray<FString> N; for (int32 Of = FMath::Clamp(Open, 1, 5); Of > 0 && N.Num() == 0; --Of) for (const FRDMonsterDef& D : G->Monsters) if (D.Mesh && D.Tier == Of && D.Weight > 0.f && !D.bShoots && !D.bHeals && !D.bSkyBeam) N.Add(D.Name.ToString()); N.Sort(); if (N.Num() > 0) TrialFoe = FName(*N[0]); }
+	else if (!G->Monsters.ContainsByPredicate([&](const FRDMonsterDef& D) { return D.Name == TrialFoe; })) { if (const FRDMonsterDef* D = G->Monsters.FindByPredicate([&](const FRDMonsterDef& X) { return X.Mesh && X.Title == TrialFoe.ToString(); })) TrialFoe = D->Name; }          // (named as the game shows it)
 	const TSharedRef<FJsonObject> O = RDRunLine(); O->SetNumberField(TEXT("trials"), Trials.Num()); O->SetStringField(TEXT("foe"), TrialFoe.ToString()); O->SetNumberField(TEXT("pack"), TrialPack); O->SetNumberField(TEXT("seconds"), TrialSecs); Emit(TEXT("trials"), O, true);
 	C->SetScriptedOnly(true); WatchThings(false); TrialI = 0; TrialStep = 0;
 }
@@ -1800,7 +1801,7 @@ void URDRunSim::TrialMode(double Now)
 			if (ARDMonster* M = G->SpawnMonsterNamed(TrialFoe, Feet + FRotator(0.f, (bCorpse ? 0.5f : (float)K) * 360.f / TrialPack, 0.f).Vector() * (bCorpse ? 220.f : 320.f), FMath::Clamp(Open, 1, 5), bCorpse ? 1.f : 2000.f, 1.f, 1.f))
 			{ if (bCorpse) M->ApplyDamage(1e9f, nullptr); else ++Laid; }
 		}
-		if (Laid == 0) TrialSays = TEXT("no foe was laid");
+		if (Laid == 0) { TrialSays = TEXT("no foe was laid"); if (TrialI == 0) { Finish(FString::Printf(TEXT("no foe could be laid: %s"), *TrialFoe.ToString()), false); return; } }
 		TrialStep = 2; TrialWait = Now + 0.7; return;
 	}
 	if (TrialStep == 2)
