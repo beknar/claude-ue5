@@ -257,6 +257,22 @@ struct FRDCrowdParts
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon") TArray<TObjectPtr<USkeletalMesh>> Parts;
 };
 
+/** the list of 2026-12-28, PR 6 (stage 987 `cars`, RDList34d.cpp): a car body of Heaven's streets: its piece at its true size, its class (car, taxi, police, van, truck, bus, moto), how often it
+ *  is met, where its driver and passenger sit (cm, the piece's frame: +X its front, +Z up from the road, the seated clip's root on the car's floor) and their bodies' scales, its roof over the driver */
+USTRUCT(BlueprintType)
+struct FRDCar34
+{
+	GENERATED_BODY()
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Car") FName Piece;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Car") FName Class = TEXT("car");
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Car") float Weight = 1.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Car") FVector Driver = FVector::ZeroVector;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Car") float DriverScale = 1.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Car") FVector Rider = FVector::ZeroVector;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Car") float RiderScale = 0.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Car") float Roof = 0.f;
+};
+
 /** The list of 2026-12-25, PR 11 (RDList32f.cpp): a firearm in its hand (FRDMonsterDef::WeaponMesh): its shot leaves the barrel's end */
 USTRUCT(BlueprintType)
 struct FRDGun32

@@ -11037,7 +11037,10 @@ def step_cars21():
     head's top inside the car's box; the cars' sizes against 954's record; pictures of three cars beside them"""
     g = G["gen"]; res = {"cars": []}; quiet(True)
     try:
-        S = yield from heaven16_in(); yield from wait(4.0)
+        S = yield from heaven16_in(); S = yield from rebuilt24({"rd.CarSize34": 0, "rd.Drivers27": 0}); yield from wait(4.0)          # (list 21's cars: list 27's grown ones are drivers27's, list 34's true sizes cars34's)
+        # (a body that is not drawn is not posed: its bones read as standing up)
+        for d_ in S.get_components_by_tag(unreal.SkeletalMeshComponent, "HeavenDriver23"): d_.set_editor_property("visibility_based_anim_tick_option", unreal.VisibilityBasedAnimTickOption.ALWAYS_TICK_POSE_AND_REFRESH_BONES)
+        yield from wait(1.5)
         cars = [c for c in S.get_components_by_tag(unreal.StaticMeshComponent, "HeavenCar")]
         drivers = [c for c in S.get_components_by_tag(unreal.SkeletalMeshComponent, "HeavenDriver23")]
         res["n_cars"] = len(cars); res["n_drivers"] = len(drivers)
@@ -11063,7 +11066,8 @@ def step_cars21():
         import traceback
         res["error"] = str(e_) + traceback.format_exc()[-600:]
     finally:
-        G["pawn"].set_actor_hidden_in_game(False); quiet(False)
+        clutter24_cvar("rd.CarSize34", 1); clutter24_cvar("rd.Drivers27", 1); G["pawn"].set_actor_hidden_in_game(False); quiet(False)
+    yield from rebuild27(res, "back")          # (the game's own cars again for the steps after it)
     cs = res["cars"]
     # (the head bone under the roof 954 measured over the seat (scaled), with the crown's 8 cm over the bone, and under the car's top:
     # the trace up from the head met nothing in the first run, the cars having no collision to trace)
@@ -27823,7 +27827,7 @@ def step_drivers27():
     another); the moving cars' lengths; pictures of two cars from beside"""
     g = G["gen"]; res = {}; quiet(True); ok = False
     try:
-        yield from rebuilt24({"rd.Drivers27": 0})
+        yield from rebuilt24({"rd.CarSize34": 0, "rd.Drivers27": 0})          # (list 27's cars: list 34's true sizes are cars34's)
         yield from paints27_wait()
         D0 = drivers27(); d0 = [d for d in D0["drivers"] if not d["bus"]]
         res["off"] = {"drivers": len(d0), "grown": sum(1 for d in d0 if d["kind"].endswith(".D27")),
@@ -27879,6 +27883,7 @@ def step_drivers27():
         import traceback
         res["error"] = str(e_) + traceback.format_exc()[-800:]
     finally:
+        clutter24_cvar("rd.CarSize34", 1)
         try: hold27(False)
         except Exception: pass
         unreal.SystemLibrary.execute_console_command(G["w"], "rd.Drivers27 1")
@@ -32428,3 +32433,58 @@ STEPS["brick34"] = step_brick34
 REAL34 = {"car": (340, 580, 145, 240), "taxi": (400, 560, 160, 225), "police": (430, 600, 170, 225), "van": (380, 720, 160, 275), "truck": (430, 1000, 170, 270), "bus": (700, 1300, 215, 295), "moto": (150, 300, 50, 160)}
 
 
+def cars34():
+    out = {"cars": [], "parked": []}
+    for l in G["gen"].get_cars34():
+        q = str(l).split("|")
+        if q[0] == "car": out["cars"].append({"i": int(q[1]), "piece": q[2], "class": q[3], "len": float(q[4]), "wid": float(q[5]), "high": float(q[6]), "head": float(q[7]), "roof": float(q[8]), "driver": float(q[9]), "rider": float(q[10]), "side": float(q[11]), "hand": float(q[12])})
+        elif q[0] == "parked": out["parked"].append({"piece": q[1], "len": float(q[2])})
+    return out
+
+
+def step_cars34():
+    """the list of 2026-12-28, PRs 6 and 7 (rd.CarSize34, RDList34d.cpp, 987 cars and bodies): "the vehicles in heaven are too large ... scale the cars down to their proper size, and scale the riders
+    dynamically to fit the cars" and "as many different car bodies ... as possible". rd.CarSize34 0 first (list 27's cars: the mean length and the drivers' scales read), then 1: every car driving or parked of
+    a real car's length and width for its class (REAL34), each driver's head under its roof and inside its side, no body under 0.7 of its size, larger than before on the mean; as many cars parked as two thirds
+    of before or more, none on another; how many bodies drive and park (cars34@<n>: at least n); pictures of four driven cars from beside and before"""
+    res = {}; failed = []; quiet(True); shots = []; want = int(str(G.get("arg") or "5").split("+")[0])
+    try:
+        yield from city31_in("Heaven")
+        for sw in (0, 1):
+            clutter24_cvar("rd.CarSize34", sw); yield from rebuild27(res, str(sw)); yield from paints27_wait(); yield from rwait(3.0); d = cars34(); cs = [c for c in d["cars"] if "Car_6" not in c["piece"] and c["class"] != "bus"]; dr = [c["driver"] for c in cs if c["driver"] > 0]
+            res["pass_%d" % sw] = {"driving": len(cs), "parked": len(d["parked"]), "length_mean": round(sum(c["len"] for c in cs) / max(1, len(cs))), "length_max": max([c["len"] for c in cs] or [0]), "drivers": len(dr), "driver_scale_mean": round(sum(dr) / max(1, len(dr)), 3),
+                                   "driver_scale_min": round(min(dr or [0]), 3), "riders": sum(1 for c in cs if c["rider"] > 0), "bodies_driving": sorted({c["piece"] for c in cs}), "bodies_parked": sorted({c["piece"] for c in d["parked"]})}
+        was, now = res["pass_0"], res["pass_1"]
+        for c in d["cars"]:
+            lim = REAL34.get(c["class"])
+            if not lim: failed.append(f"{c['piece']}: no class"); continue
+            if not (lim[0] <= c["len"] <= lim[1] and lim[2] <= c["wid"] <= lim[3]): failed.append(f"{c['piece']}: {c['len']:.0f} x {c['wid']:.0f} cm is no {c['class']}")
+            if c["class"] not in ("bus", "moto") and c["driver"] > 0:
+                if c["head"] + 8.0 > c["roof"]: failed.append(f"{c['piece']}: head bone {c['head']}, roof {c['roof']}")
+                if not -0.8 < c["side"] < -0.15: failed.append(f"{c['piece']}: the driver's head at {c['side']} of the half width")
+        if was["length_mean"] < now["length_mean"] * 1.12: failed.append("the cars were not larger before")
+        if now["driver_scale_min"] < 0.65: failed.append("the bodies")
+        if now["parked"] < was["parked"] * 0.66: failed.append("fewer parked")
+        if len(set(now["bodies_driving"]) | set(now["bodies_parked"])) < want: failed.append(f"bodies {len(set(now['bodies_driving']) | set(now['bodies_parked']))}")
+        pk = streets19()["cars"]; res["parked_overlapping"] = sum(1 for i, a_ in enumerate(pk) for b_ in pk[i + 1:] if dist2(a_["at"], b_["at"]) < 1000 and (any(inside27(p_, b_, 5) for p_ in corners27(a_)) or any(inside27(p_, a_, 5) for p_ in corners27(b_))))
+        if res["parked_overlapping"]: failed.append("parked in each other")
+        failed = sorted(set(failed)); hold27(True); yield from rwait(0.5); her = G["pawn"].get_actor_location(); seen = set(); G["pawn"].set_actor_hidden_in_game(True); hud24(False)
+        for b_ in sorted(section().get_components_by_tag(unreal.StaticMeshComponent, "HeavenCar"), key=lambda q: dist2(q.get_world_location(), her)):
+            m = b_.get_editor_property("static_mesh")
+            if not m or m.get_name() in seen or len(seen) >= 4: continue
+            seen.add(m.get_name()); par = b_.get_attach_parent(); at = par.get_world_location(); fw = par.get_forward_vector(); sd = V(-fw.y, fw.x, 0); put(V(at.x - sd.x * 700, at.y - sd.y * 700, 0), z=0.0)
+            hold27(False); yield from rwait(0.5); hold27(True); yield from rwait(0.7); at = par.get_world_location(); fw = par.get_forward_vector(); sd = V(-fw.y, fw.x, 0)          # (who is near enough to be drawn is asked as the traffic runs)
+            for nm, f_, s_, h_ in (("side", 40.0, -430.0, 130.0), ("front", 420.0, -170.0, 175.0)):
+                shots.append(bool((yield from cam31(V(at.x + fw.x * f_ + sd.x * s_, at.y + fw.y * f_ + sd.y * s_, at.z + h_), V(at.x, at.y, at.z + 80.0), f"cars34_{len(seen)}_{nm}", 1.5))))
+        res["shots"] = len(shots)
+        if len(shots) < 4 or not all(shots): failed.append("pictures")
+    except Exception as e_:
+        import traceback; res["error"] = str(e_) + traceback.format_exc()[-900:]; failed.append("error")
+    finally:
+        for f_ in (lambda: hold27(False), lambda: clutter24_cvar("rd.CarSize34", 1), lambda: hud24(True), lambda: G["pawn"].set_actor_hidden_in_game(False), lambda: quiet(False)):
+            try: f_()
+            except Exception: pass
+    step_result("cars34", not failed, failed=failed, **res)
+
+
+STEPS["cars34"] = step_cars34

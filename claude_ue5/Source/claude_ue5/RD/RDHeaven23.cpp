@@ -382,12 +382,13 @@ void ARDSection::HeavenTraffic23()
 	if (Lanes23.Num() == 0) return;
 	TArray<const FRDPiece*> Kinds; TArray<FName> KindNames;
 	// (the list of 2026-12-11, PR 5 (RDList27e.cpp): the kinds grown to their people with the grown bays (rd.Drivers27))
-	for (int32 K = 1; K <= 6; ++K) { const FName Nk = CarKind27(K); if (const FRDPiece* P = Generator->Piece(Nk)) if (P->Mesh) { Kinds.Add(P); KindNames.Add(Nk); } }
+	for (const FName& Nk : CarKinds34(0.f, true)) { Kinds.Add(Generator->Piece(Nk)); KindNames.Add(Nk); }
 	if (Kinds.Num() == 0) return;
 	CarPiece27.Reset(); CarColour27.Reset();
 	const FRDPiece* Bus = nullptr; TArray<const FRDPiece*> Small;
-	for (const FRDPiece* P : Kinds) { if (P->Size.X > 900.f) Bus = P; else Small.Add(P); }
-	if (Small.Num() == 0) Small = Kinds;
+	TArray<FName> SmallNames;          // (the list of 2026-12-28, PR 7: by their weights)
+	for (int32 K = 0; K < Kinds.Num(); ++K) { if (Kinds[K]->Size.X > 900.f) { if (!Bus || !bTrueCars34) Bus = Kinds[K]; } else { Small.Add(Kinds[K]); SmallNames.Add(KindNames[K]); } }
+	if (Small.Num() == 0) { Small = Kinds; SmallNames = KindNames; }
 	// (the drivers and passengers: the town's own townsfolk with a Drive clip)
 	const FString Here = Generator->TownName;
 	TArray<int32> Folk;
@@ -438,7 +439,14 @@ void ARDSection::HeavenTraffic23()
 		const FVector Seat = bBus_ ? FVector(Cr.Len * Generator->BusSeat23.X, Cr.Wid * Generator->BusSeat23.Y, Sz ? *Sz : Generator->BusSeat23.Z)
 		                           : FVector(Cr.Len * Generator->DriverSeat23.X, Cr.Wid * Generator->DriverSeat23.Y, Sz ? *Sz : Generator->DriverSeat23.Z);
 		const float Bk = BodyK.Contains(P) ? BodyK[P] : 1.f;
-		if (Folk.Num() > 0) { Cr.Driver = SeatPerson23(Pv, Folk[(Hh >> 5) % (uint32)Folk.Num()], Seat, TEXT("Drive"), true, Bk); Cr.DriverDef = Folk[(Hh >> 5) % (uint32)Folk.Num()]; }
+		// (the list of 2026-12-28, PR 6: low in a car of its true size, each body scaled to it; a passenger beside in one car of three)
+		if (const FRDCar34* Tc = bTrueCars34 && !bBus_ ? CarOf34(Kn) : nullptr; Tc && Folk.Num() > 0 && Tc->DriverScale > 0.f)
+		{
+			auto Sit = [&](int32 Def, const FVector& At, float K34, FName Clip, bool bDriver) { return SeatPerson23(Pv, Def, At, Generator->Townsfolk[Def].WorkClips.Contains(Clip) ? Clip : FName(TEXT("Drive")), bDriver, K34); };
+			Cr.DriverDef = Folk[(Hh >> 5) % (uint32)Folk.Num()]; Cr.Driver = Sit(Cr.DriverDef, Tc->Driver, Tc->DriverScale, TEXT("DriveCar"), true);
+			if (Tc->RiderScale > 0.f && (Hh >> 17) % 3u == 0) { Cr.Riders.Add(Sit(Folk[(Hh >> 9) % (uint32)Folk.Num()], Tc->Rider, Tc->RiderScale, TEXT("RideCar"), false)); Cr.Passengers = 1; }
+		}
+		else if (Folk.Num() > 0) { Cr.Driver = SeatPerson23(Pv, Folk[(Hh >> 5) % (uint32)Folk.Num()], Seat, TEXT("Drive"), true, Bk); Cr.DriverDef = Folk[(Hh >> 5) % (uint32)Folk.Num()]; }
 		if (USkeletalMeshComponent* Dk = Cr.Driver.Get()) Recline27(Dk, Kn);          // (the list of 2026-12-11, PR 5: a grown kind's driver leant back)
 		if (bBus_)
 			for (int32 K = 0; K < 6; ++K)
@@ -477,7 +485,7 @@ void ARDSection::HeavenTraffic23()
 			if (S > 600.f && S < Ln.Len - 600.f && Free(L, S))
 			{
 				const uint32 Hh = HashCombine(GetTypeHash(FIntPoint(Ln.Run, Ln.Dir)), (uint32)Made * 2654435761u);
-				const FRDPiece* P = Small[Hh % (uint32)Small.Num()];
+				const FRDPiece* P = Generator->Piece(PickCar34(SmallNames, Hh)); if (!P) P = Small[0];
 				const int32 Ci = Make(P, L, S, Hh, false);
 				if (Ci >= 0) { SetGoal23(Ci, Hour); ++Made; }
 			}
@@ -723,7 +731,7 @@ void ARDSection::TickTraffic23(float Dt, const FVector& Her)
 		// (its stop: the bus's stop, the car's bay, or the line before the crossing when it must stop there)
 		const bool bAtGoalLane = Cr.Lane == Cr.GoalLane;
 		float StopS = -1.f;
-		if (bAtGoalLane && Cr.GoalS >= Cr.S - 50.f && (Cr.bBus || Cr.Bay >= 0)) StopS = Cr.GoalS;
+		if (bAtGoalLane && Cr.GoalS >= Cr.S - 50.f && (Cr.bBus || Cr.Bay >= 0)) StopS = Ln.ToJ >= 0 ? FMath::Min(Cr.GoalS, Ln.Len - Cr.Len * 0.5f - 40.f) : Cr.GoalS;          // (a stop or a bay hard by the crossing: never with its front over the line)
 		bool bMayGo = true; uint8 WhyStop = 0;
 		// (once it has decided to go on a green or amber within its braking distance, still moving, the light turning red does not stop
 		// it dead at the line; held by anything (a car ahead), it decides again (committed while held, three went through red))
@@ -827,7 +835,8 @@ void ARDSection::TickTraffic23(float Dt, const FVector& Her)
 		Cr.Why = Room < 3000.f ? Why : 0;
 		if (Cr.V < 15.f) { if (Cr.StillSince < 0.f) Cr.StillSince = Now; } else Cr.StillSince = -1.f;
 		const float LineWas = Ln.Len - Cr.S - Cr.Len * 0.5f;
-		Cr.S = FMath::Min(Cr.S + Cr.V * Ddt, Ln.Len);
+		// (a long step (a car far from her takes few, a slow frame) carries it to where it must stop, not past it: three cars a run went over their line on red so)
+		Cr.S = FMath::Min(Cr.S + FMath::Min(Cr.V * Ddt, FMath::Max(Room, 0.f)), Ln.Len);
 		// (a red run: its front over the line while the light is red (counted where it happens, not at the curve's start))
 		if (Ln.Signal >= 0 && Signals19.IsValidIndex(Ln.Signal) && LineWas >= 0.f && Ln.Len - Cr.S - Cr.Len * 0.5f < 0.f
 			&& Generator->SignalPhase19(Now, Signals19[Ln.Signal].Offset, Ln.bAlongX) == 0)

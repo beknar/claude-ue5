@@ -50,6 +50,7 @@ void ARDDungeonGenerator::TickSignals19(float Dt)
 			TEXT("Heaven.Car_1"), TEXT("Heaven.Car_2"), TEXT("Heaven.Car_3"), TEXT("Heaven.Car_4"), TEXT("Heaven.Car_5"), TEXT("Heaven.Car_6") };
 		TSet<const UStaticMesh*> Ms;
 		for (const TCHAR* N : Names) if (const FRDPiece* P = Piece(N)) if (P->Mesh) Ms.Add(P->Mesh);
+		for (const FRDCar34& Cb : CarBodies34) if (const FRDPiece* P = Piece(Cb.Piece)) if (P->Mesh) Ms.Add(P->Mesh);
 		TArray<UActorComponent*> Cs; S->GetComponents(Cs);
 		int32 Set = 0;
 		for (UActorComponent* C : Cs)
@@ -246,7 +247,8 @@ void ARDSection::HeavenStreets19Plan()
 	// the kerb (two tiles from a crossing's end): free stretches of three tiles or more whose next row is free too are lots, nose in;
 	// the rest lay-bys of two tiles along the street. Asphalt under them. No random draws: the plan's streams stay as they were)
 	ParkTiles19.Reset(); Parks19.Reset();
-	bBays27 = Drivers27();          // (the list of 2026-12-11, PR 5: the grown cars' bays, decided once with the plan)
+	bTrueCars34 = TrueCars34();          // (the list of 2026-12-28, PR 6: true sizes, two-tile bays)
+	bBays27 = !bTrueCars34 && Drivers27();          // (the list of 2026-12-11, PR 5: the grown cars' bays, decided once with the plan)
 	if (!Generator->Piece(TEXT("Heaven.Mark"))) return;
 	HeavenRuns19();
 	int32 Lots = 0;
@@ -502,7 +504,7 @@ void ARDSection::HeavenStreets19Build()
 	// (only what fits a 6 m bay: the traffic's bus (12.4 m) parked nose in stood half across the street (the first pictures))
 	// (the list of 2026-12-11, PR 5 (RDList27e.cpp): the kinds grown to their people (rd.Drivers27), filtered by the widened bays' length; each
 	// parked car painted by its bay (rd.CarPaint27))
-	for (int32 K = 1; K <= 6; ++K) { const FName Nk = CarKind27(K); if (const FRDPiece* P = Generator->Piece(Nk)) if (P->Mesh && P->Size.X <= BayCap27()) Kinds.Add(Nk); }
+	Kinds = CarKinds34(BayCap27(), false);
 	Parked27.Reset();
 	if (bBays27)
 	{
@@ -556,7 +558,7 @@ void ARDSection::HeavenStreets19Build()
 			const uint32 Hh = HashCombine(GetTypeHash(Tile(Pk.A, Ck)), 0xCA75u);
 			if (Kinds.Num() && Hh % 100u < 75u)
 			{
-				const FName Nm = Kinds[(Hh >> 8) % (uint32)Kinds.Num()];
+				const FName Nm = PickCar34(Kinds, Hh >> 8);
 				const FRDPiece* P = Generator->Piece(Nm);
 				const int32 Col = ParkCar27(Nm, C, Hd.Rotation().Yaw, Hh);
 				MarkBlocked(C, Hd.Rotation().Yaw, FVector2D(P->Size.X + 20.f, P->Size.Y + 20.f), true);
@@ -578,7 +580,7 @@ void ARDSection::HeavenStreets19Build()
 				++Bays;
 				const uint32 Hh = HashCombine(GetTypeHash(Tile(A, Ck)), 0x7075u);
 				if (!Kinds.Num() || Hh % 100u >= 67u) continue;
-				const FName Nm = Kinds[(Hh >> 8) % (uint32)Kinds.Num()];
+				const FName Nm = PickCar34(Kinds, Hh >> 8);
 				const FRDPiece* P = Generator->Piece(Nm);
 				const int32 Col = ParkCar27(Nm, C, Out.Rotation().Yaw, Hh);
 				MarkBlocked(C, Out.Rotation().Yaw, FVector2D(P->Size.X + 20.f, P->Size.Y + 20.f), true);

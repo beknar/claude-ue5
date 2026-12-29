@@ -677,15 +677,17 @@ void ARDSection::FurnishHomeRole23(FRDPlanFurn23& Cx, int32 R)
 		const bool bAlongA = La >= Lb;
 		const float Len = (bAlongA ? La : Lb) * M - 80.f, Wid = (bAlongA ? Lb : La) * M - 80.f;
 		bool bCar = false;
-		for (int32 Kc = 1; Kc <= 5 && !bCar; ++Kc)
+		// (the list of 2026-12-28, PR 6: at its true size, whichever body fits the garage)
+		const bool bTrue34 = TrueCars34(); TArray<FName> Cars34; if (bTrue34) { for (const FRDCar34& Cb : Generator->CarBodies34) if (Cb.Class == TEXT("car")) Cars34.Add(Cb.Piece); }
+		for (int32 Kc = 1; Kc <= (Cars34.Num() > 0 ? Cars34.Num() : 5) && !bCar; ++Kc)
 		{
-			const FName Nm(*FString::Printf(TEXT("Heaven.Car_%d"), (int32)((B.Seed + Kc) % 5u) + 1));
+			const FName Nm = Cars34.Num() > 0 ? Cars34[(int32)((B.Seed + Kc * 7u) % (uint32)Cars34.Num())] : FName(*FString::Printf(TEXT("Heaven.Car_%d"), (int32)((B.Seed + Kc) % 5u) + 1));
 			FVector Cs;
 			if (!SizeOf(Nm, Cs)) continue;
 			// (Heaven's cars are 4.2 to 5.8 m long as their pieces are scaled for their seated people (954's cars21.json); a 2 x 2 garage's 5.2 m
 			// takes a longer one at down to 0.8 of its size (884 homes23's first run: no car fitted))
 			const float Sc = FMath::Min(1.f, FMath::Min(Len / Cs.X, (Wid - 60.f) / Cs.Y));
-			if (Sc < 0.8f) continue;
+			if (Sc < (Cars34.Num() > 0 ? 0.97f : 0.8f)) continue;
 			Cs *= Sc;
 			const float Th = bAlongA ? 0.f : (Rm.B1 >= Cx.W ? 90.f : -90.f);
 			const FVector2D H = bAlongA ? FVector2D(Cs.X, Cs.Y) * 0.5f : FVector2D(Cs.Y, Cs.X) * 0.5f;

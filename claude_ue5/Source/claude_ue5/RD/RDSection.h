@@ -1684,6 +1684,12 @@ public:
 	float BayCap27() const;
 	/** car kind K's piece: its grown one ("Heaven.Car_<K>.D27") with the grown bays, else the kind's own */
 	FName CarKind27(int32 K) const;
+	/** the list of 2026-12-28, PRs 6 and 7 (RDList34d.cpp): Heaven's cars at their true size (decided once with the plan), the bodies to choose from and one of them by its weight */
+	bool bTrueCars34 = false;
+	bool TrueCars34() const;
+	const struct FRDCar34* CarOf34(FName Piece) const;
+	TArray<FName> CarKinds34(float MaxLen, bool bBuses) const;
+	FName PickCar34(const TArray<FName>& From, uint32 Hash) const;
 	/** a bay of the grown plan: where it is, its axis (along the street), out across the pavement, its heading (its lane's), length and
 	 *  longest car, lot or lay-by, a car parked in it, its hash (19's), its run and lane's direction */
 	struct FParkBay27 { FVector At = FVector::ZeroVector, Av = FVector::ForwardVector, Out = FVector::RightVector; float Yaw = 0.f, Len = 0.f, Cap = 0.f; bool bLot = false, bTaken = false; uint32 Hash = 0; int32 Run = -1, Dir = 1; };
