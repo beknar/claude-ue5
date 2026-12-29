@@ -306,3 +306,14 @@ The city is a wilderness town on `brokenspire` with the modern plan (`FRDWildTow
 - **A stand's parts are pieces of their own, outside every shop path**: after both shop paths laid 976's gondolas, three of `946`'s still stood in the square (b27). They were the modern stands' parts (`Stall18.<design>.<n>` on `SM_HV_Gondola21_<k>`). A swap by the mesh, known through `Heaven.Gondola21_<k>`'s pieces, in `AddPiece` reaches every piece built on it.
 - **A test names where a stray mesh comes from**: "the old meshes are still there" gave nothing to fix. The step lists each instance of the other build's meshes: its component, its tags, whether it is shown, the shop and building it stands in, its height and place. The next round (c27) named three one-instance components outside every building, one of each kind 1.2 m apart: a stand.
 - **A new mesh is built in the old one's frame**: 976's gondolas are the same boxes about the same origin as 946's, so a part placed by another table's transform (the stands' `PartXf`, scaled 0.804) stands where it stood with the mesh swapped.
+
+## The list of 2026-12-28 (list 34: `987 cars,bodies,worktop`, `RD/RDList34b.cpp`, `RD/RDList34d.cpp`, `884 cars34,rest34`)
+
+- **A box's top is not a table's top**: twenty places laid a thing at `Size.Z` of the piece under it. Ask the piece's faces (its complex collision's triangles).
+- **A cupboard may have no top**: the kitchen unit is open, and its food hung in it; no place on it is an answer, and the caller must take it (`Set` said 2 and the food was laid all the same).
+- **The roof over a seat, asked from below, was the seat's own back**: leave out what is lower than a head's height over the cushion.
+- **A check with a list of what may be wrong finds thousands**: `GetRests34`'s first run read barrel lids (they rest on the rim), the land's strewn branches and the wall's stones as floating. Leave out by kind, say which, and read the gaps before believing the count.
+- **A body that is not drawn is not posed**: its bones read as standing up. A driver's head was "through the roof" in 28 cars of 38 that nobody saw. Pose it for the reading, or read only what is drawn.
+- **A long time step goes past a line**: a car far from her steps seldom, a slow frame is half a second: at 4 m/s it went 2 m on, over its stop line on red, though it was braking rightly. Move it by no more than the room it has.
+- **A new thing under an old tag is counted as the old one**: passengers beside car drivers wear the bus riders' tag, and a car passing an empty bus was "riders in an empty bus". Ask whose it is by the nearest vehicle.
+- **A mirror is part of a car's box**: a limit of 215 cm for a car's width was a body's, and every car measured with its mirrors failed it.

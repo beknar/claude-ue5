@@ -946,3 +946,10 @@ The user's list of 2026-12-11, PR 3 (`RD/RDList27c.cpp`, `RDHUD.cpp`; no stage):
 
 - **The hour runs in the tower** (`rd.DungeonClock27`): the tower level's hour starts where the street's was at the door (`TowerViewHour24`) and runs on at the town's rate, so the street she walks out to follows it. The tower level has no tactical maps: its plain minimap writes "day N · HH:MM" under it on the right.
 - Measured (`884 clock27 -Light`, round e27b, from Brokenspire into a Heaven tower): with the switch at 0 no clock and the hour still; with it at 1 "day 1 · 11:03", then "day 1 · 11:27" 60 s later (0.4 hours at a day of 3600 s), from the street's 11.02 at the door; out in the street the hour read 11.4649 against the tower's last 11.4648.
+
+## The list of 2026-12-28: the cars' true size, more bodies, the bank's desk (PRs 3, 6 and 7)
+
+- "instead of scaling the cars up to fit everyone, scale the cars down to their proper size, and scale the riders dynamically to fit the cars": list 21 grew each car by up to a quarter. `987 cars` lays the five cars and the bus at their packs' own size, finds each one's front seats on its own triangles, and the scale at which a body fits under the roof over them; in play each driver and passenger is scaled to that (0.7 at the least) and sits by clips of their own (`DriveCar`, `RideCar`). `rd.CarSize34` 0: list 27's cars (`RD/RDList34d.cpp`).
+- "use as many different car bodies ... as possible": `987 bodies` (`SourceArt/list34/bodies34.json`: each a pack's blueprint merged into one mesh, or a pack's mesh; `pack_closure.py` brings the packs in) adds 22 bodies that drive or stand parked and 9 wrecks. Two of 33 are left out, each with its reason in the json. The pickup has no seat that could be found and the motorcycles no rider's clip: they are only parked.
+- The bank's monitor, keyboard and computer stand on its desk and floor (PR 3; [Brokenspire](brokenspire.md)'s last section says the rule).
+- Test: `884 cars34 -Light` (`cars34@12`: at least twelve bodies seen).

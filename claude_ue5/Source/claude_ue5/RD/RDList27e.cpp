@@ -43,6 +43,7 @@ namespace
 	{
 		FString S = Kind.ToString();
 		S.RemoveFromEnd(TEXT(".D27"));
+		S.RemoveFromEnd(TEXT(".T34"));          // (the list of 2026-12-28, PR 6: its true size, the same paint)
 		return S;
 	}
 

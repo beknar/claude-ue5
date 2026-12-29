@@ -65,6 +65,10 @@ Built and compiled, but no test has run it yet:
 - **Not watched in motion** (these five): measured at 48 to 120 samples a second and judged in stills.
 - **Not watched in motion** (B29_Smash2H): measured at 120 samples a second and judged in stills. The left wrist's fastest turn is 14.8 degrees in 1/24 s; its twist stands at 75 degrees through the follow-through (the audit's bound is 80).
 
+## The list of 2026-12-28 ([docs/improvements34.txt](docs/improvements34.txt), its plan [docs/improvements34_plan.md](docs/improvements34_plan.md))
+
+- [ ] **A pickup without a driver and motorcycles without riders** in Heaven: no seat was found on the one, no clip exists for the others; they are only parked.
+
 ## The list of 2026-12-26 ([docs/improvements33.txt](docs/improvements33.txt), its plan [docs/improvements33_plan.md](docs/improvements33_plan.md))
 
 Its report ([docs/improvements33_report.md](docs/improvements33_report.md)) says what was shown and measured.

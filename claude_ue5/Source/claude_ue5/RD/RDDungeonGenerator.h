@@ -3432,6 +3432,9 @@ public:
 	/** tests: "driver|<car>|<kind>|<world scale>|<def scale>|<mesh>|<head z over road>|<roof z over road>|<recline>|<bus>" for every moving car's
 	 *  driver (the head bone's height read in play; then its recline and 1 for the bus), "folk|<mesh>|<world scale>" for the town's walking people */
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List27") TArray<FString> GetDrivers27() const;
+	/** the list of 2026-12-28, PRs 6 and 7: every car body of Heaven's streets (stage 987 `cars`, `bodies`); the cars as they are now for the tests */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List34") TArray<FRDCar34> CarBodies34;
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List34") TArray<FString> GetCars34() const;
 	/** the list of 2026-12-01: the lift panel's lift (the home's lift index in the town section, or the tower's lift index) */
 	int32 LiftPanel21 = -1; bool bLiftPanelTower21 = false;
 	/** tests: two pictures of one view in base colour, the camera 0.5 cm apart: the pixels that change past Threshold (z-fighting flips

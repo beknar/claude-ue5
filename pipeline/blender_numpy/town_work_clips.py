@@ -112,7 +112,11 @@ The list of 2026-12-07, PR 6 (the covered wagon's driver; imported by 969 wagon)
              team; a breath and a look round; socket_rein_hand_l / _r (the line through the fist, z toward the horses)
   ReinsDrive 4.0 s: the same, the hands giving and taking with the team's walk (five times a loop) and the lines shaken once (1.0 to 1.6 s)
   Blender: -b -P town_work_clips.py -- <src>/SKM_Manny.fbx <src>/Body_Character01.fbx <src>/MM_Idle.fbx <src>/MM_Walk_Fwd.fbx
-  SourceArt/list25/wagon25/driver only=Reins,ReinsDrive writefbx"""
+  SourceArt/list25/wagon25/driver only=Reins,ReinsDrive writefbx
+The list of 2026-12-28, PR 6 (Heaven's cars at their true size; imported by 987 cars), its own out_dir:
+  DriveCar   4 s: low in a car's seat (22 cm over the car's floor), the back leaned 22 degrees, the legs out to the pedals, both fists on the wheel
+  RideCar    4 s: a passenger beside, the palms on the thighs
+  SourceArt/list34/car_clips only=DriveCar,RideCar writefbx"""
 import json, math, os, sys
 import bpy
 import numpy as np
@@ -1448,16 +1452,75 @@ def ensure_seat(B):
     B.seat_z = z
 
 
-def make_drive(B):
-    """seated as at the table, both fists round a steering wheel's rim before her chest at ten to two (the rim along the fist's
+# (the list of 2026-12-28, PR 6: in a car of its true size: the seat 22 cm over the car's floor, the back leaned 22 degrees, the legs out to the pedals)
+CAR_SEAT_Z, CAR_LEAN, CAR_LEGS = 22.0, -22.0, 72.0
+CAR_WHEEL_C, CAR_WHEEL_TIP = (0.0, 40.0, 63.0), 25.0
+
+
+def seat_car(B, z, look=0.0, sway=0.0):
+    """seated low in a car: the pelvis at height z over the car's floor and tipped back, the back leaned on the seat's, the head kept up, the legs out before it with the heels on the floor"""
+    P = B.poser; h = B.h; Ph = h.pose.bones
+    P.start()
+    p0 = Ph["pelvis"].head.copy()
+    P.pelvis(move=from_her(0.0, 0.0, z) - p0, pitch=-26.0)
+    P.body(lean=CAR_LEAN + 26.0 + sway, look=look, keep_head=0.75)
+    for s, x in (("l", -11.0), ("r", 11.0)):
+        hip = Ph[f"thigh_{s}"].head
+        ankle = from_her(x, her(hip)[1] + CAR_LEGS, P.idle_feet[s][0].z + 3.0)
+        leg_ik(h, s, ankle, F * 0.35 + U, Quaternion(RT, math.radians(24.0)) @ Quaternion(U, math.radians(-7.0 if s == "r" else 7.0)) @ P.rest_foot[s])
+
+
+def ensure_car_seat(B):
+    """the height of the pelvis that puts the buttocks' lowest skin on the car's seat"""
+    if hasattr(B, "car_seat_z"): return
+    P = B.poser; m = B.meter; z = 33.0
+    for it in range(6):
+        seat_car(B, z); W = P.finish(); set_world(B.arm, W); co = m.coords()
+        low = float(co[seat_sel(W, co), 2].min())
+        if abs(low - CAR_SEAT_Z) < 0.1: break
+        z += CAR_SEAT_Z - low
+    B.car_seat_z = z
+
+
+def car_fit(B, W, co):
+    """how much of a car it takes: the crown's height, how far the knees and the toes reach forward, how high the knees stand, all from its root on the car's floor"""
+    lv = np.vstack([co[B.meter.legv[s]] for s in "lr"])
+    return {"crown": float(co[:, 2].max()), "toes": float((-co[:, 1]).max()), "back": float((-co[:, 1]).min()), "knees": float(lv[:, 2].max()), "low": float(co[:, 2].min()), "wide": float(np.abs(co[:, 0]).max())}
+
+
+def make_ride(B):
+    """a car's passenger: seated as its driver, both palms on the thighs, a slow look to the side and back"""
+    P = B.poser; ensure_car_seat(B); n = int(round(DRIVE_LEN * FPS)); Ph = B.h.pose.bones; m = B.meter
+    hands = {}; hands.update(fingers("r", 0.1, 0.1)); hands.update(fingers("l", 0.1, 0.1))
+    st = {s: {"v": None, "anchor": None, "lift": 0.3} for s in "lr"}; poles = {s: C.D(s, 1.0, -0.5, -0.2) for s in "lr"}; B.short = {}
+    def body(t): seat_car(B, B.car_seat_z, look=-2.0, sway=0.5 * math.sin(2.0 * math.pi * t / DRIVE_LEN)); P.hands(hands)
+    def spot(s):
+        a, b_ = Ph[f"thigh_{s}"].head, Ph[f"calf_{s}"].head; al = (b_ - a).normalized(); nn = (U - al * U.dot(al)).normalized()
+        return a.lerp(b_, 0.6) + nn * 16.0 + C.D(s, 1.0, 0.0, 0.0) * 3.0, nn, al          # (16 cm over the bone: the wide trousers; at 8.5 the hands sank 8 cm in them)
+    def make(t):
+        body(t)
+        for s in "rl":
+            q, nn, al = spot(s); B.short[s] = max(B.short.get(s, -99.0), short_of(B, s, q)); palm_on(B, s, q, nn, al, B.palm_loc[s], poles[s], st[s], spread=60)
+        return P.finish()
+    Ws = solve_frames(B, n, make)
+    log("ride: the arms %.1f / %.1f cm past their reach at worst" % (B.short["r"], B.short["l"]))
+    info = {"seat_z_cm": CAR_SEAT_Z, "pelvis_height_cm": round(B.car_seat_z, 1)}
+    def extra(i, W, co): return {"fit": car_fit(B, W, co)}
+    def summary(rows): return {"fit_cm": {k: round(max(r_["fit"][k] for r_ in rows) if k not in ("back", "low") else min(r_["fit"][k] for r_ in rows), 1) for k in rows[0]["fit"]}, "arms_past_reach_cm": rnd((B.short["r"], B.short["l"]), 1)}
+    return Ws, info, extra, summary, {}
+
+
+def make_drive(B, car=False):
+    """seated as at the table (car: low in a car's seat, seat_car), both fists round a steering wheel's rim before her chest at ten to two (the rim along the fist's
     hole), the wheel turning a little either way and back over the clip, a small lean and look; the legs as seated"""
     ctx = B.ctx; P = B.poser
-    ensure_seat(B)
+    ensure_car_seat(B) if car else ensure_seat(B)
+    wheel_c, wheel_tip = (CAR_WHEEL_C, CAR_WHEEL_TIP) if car else (WHEEL_C, WHEEL_TIP)
     loc_m, loc_h = {}, {}
     for s in "lr":
         loc_m[s], loc_h[s], d = calib_hole(B, s, STIR_CURL, 0.7)
     n = int(round(DRIVE_LEN * FPS))
-    C0 = from_her(*WHEEL_C); tip = math.radians(WHEEL_TIP)
+    C0 = from_her(*wheel_c); tip = math.radians(wheel_tip)
     up_w = (U * math.cos(tip) - F * math.sin(tip)).normalized()          # (the wheel's "up" in its plane, its top leaning toward her)
     hands = {}; hands.update(fingers("r", STIR_CURL, 0.7)); hands.update(fingers("l", STIR_CURL, 0.7))
     def rim(s, t):
@@ -1467,6 +1530,7 @@ def make_drive(B):
         tang = (RT * math.cos(a) - up_w * math.sin(a)).normalized()          # (the rim's way at the grip, clockwise seen by her)
         return p, tang
     def body(t):
+        if car: seat_car(B, B.car_seat_z, look=-2.0, sway=0.6 * math.sin(2.0 * math.pi * t / DRIVE_LEN)); P.hands(hands); return
         seat(B, B.seat_z, 4.0 + 0.8 * math.sin(2.0 * math.pi * t / DRIVE_LEN), look=-2.0); P.hands(hands)
     pole = {s: C.D(s, 1.0, 0.0, -0.6) for s in "lr"}
     # (the rim may run either way through the fist: held one way the right elbow rose over her shoulder (the first preview))
@@ -1490,16 +1554,17 @@ def make_drive(B):
             st[s] = P.hold_free(s, g, lambda c, s=s, tg=tang: grip_q(ctx, s, tg, c[0], c[1], c[2]), loc_h[s], pole[s], cands, st[s], anchor[s])
         return P.finish()
     Ws = solve_frames(B, n, make)
-    info = {"seat_z_cm": SEAT_Z, "pelvis_height_cm": round(B.seat_z, 1), "wheel": {"middle_her": list(WHEEL_C), "middle_ue": ue(C0), "radius_cm": WHEEL_R,
-            "tipped_back_deg": WHEEL_TIP, "grips_deg_from_top": DRIVE_GRIP_DEG, "turn_deg": DRIVE_TURN_DEG}}
+    info = {"seat_z_cm": CAR_SEAT_Z if car else SEAT_Z, "pelvis_height_cm": round(B.car_seat_z if car else B.seat_z, 1), "wheel": {"middle_her": list(wheel_c), "middle_ue": ue(C0), "radius_cm": WHEEL_R,
+            "tipped_back_deg": wheel_tip, "grips_deg_from_top": DRIVE_GRIP_DEG, "turn_deg": DRIVE_TURN_DEG}}
     def extra(i, W, co):
         r = {}
         for s in "rl":
             g, _ = rim(s, i / FPS); r[f"grip_{s}"] = ((W[f"hand_{s}"] @ loc_m[s]) - g).length
         sel = seat_sel(W, co); k = sel[int(np.argmin(co[sel, 2]))]; r["seat"] = Vector(co[k])
+        if car: r["fit"] = car_fit(B, W, co)
         return r
     def summary(rows):
-        return {"fists_off_the_rim_cm_max": round(max(max(r["grip_r"], r["grip_l"]) for r in rows), 2),
+        return {**({"fit_cm": {k_: round(max(r["fit"][k_] for r in rows) if k_ not in ("back", "low") else min(r["fit"][k_] for r in rows), 1) for k_ in rows[0]["fit"]}} if car else {}), "fists_off_the_rim_cm_max": round(max(max(r["grip_r"], r["grip_l"]) for r in rows), 2),
                 "seat_point_root": {"her": rnd(her(rows[0]["seat"])), "ue": ue(rows[0]["seat"]), "note": "the buttocks' lowest skin: the seat under it"}}
     return Ws, info, extra, summary, {"wheel": (C0, up_w)}
 
@@ -2671,7 +2736,7 @@ def previews(B, clips, props):
         for o in made.values(): o.hide_render = True
         pr = props.get(name, {}); paths = []
         L = len(frames) - 1; picks = [0, L // 4, L // 2, (3 * L) // 4]
-        seated = name in ("SitDrink", "SitTalk", "Tend", "Drive", "Write", "Beg", "Reins", "ReinsDrive")
+        seated = name in ("SitDrink", "SitTalk", "Tend", "Drive", "DriveCar", "RideCar", "Write", "Beg", "Reins", "ReinsDrive")
         for fi in picks:
             set_basis(B.arm, frames[fi]); W = world(B.arm)
             if "ladle" in pr:
@@ -2963,6 +3028,9 @@ def main():
             Ws, info, extra, summ, pr = make_sleep(B); legs = False
         elif name == "Drive":
             Ws, info, extra, summ, pr = make_drive(B)
+        # (the list of 2026-12-28, PR 6: Heaven's cars at their true size)
+        elif name == "DriveCar": Ws, info, extra, summ, pr = make_drive(B, True)
+        elif name == "RideCar": Ws, info, extra, summ, pr = make_ride(B)
         elif name == "Scrub": Ws, info, extra, summ, pr = make_scrub(B)
         elif name == "Chop": Ws, info, extra, summ, pr = make_chop(B)
         elif name == "CarryBoard":
