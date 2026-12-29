@@ -38,7 +38,7 @@ A new game starts in **Brokenspire**, the starting town, in a continent of wilds
 | The Black Tower | Kethrys Spire, the mage city | 21-25 | Celestial | Summon Tier 9, Storm Bolt, Comet Fist |
 | Kratos Aurorim Research | Heaven, the modern city | 26-30 | Divine | Summon Tier 10, Death's Kiss, Heaven's Gale |
 
-- **Opening a tier.** In a dungeon, tier 2 opens once the start set is cleared; each later tier once 50 % of the tier before is cleared (`TierOpenShare`): its rooms explored, its chests looted, its monsters killed. A tier's boss stands in an explored room of the tier before.
+- **Opening a tier.** In a dungeon each tier, the second too, opens once 50 % of the tier before is done (`TierOpenShare`): its rooms explored, its chests looted, its monsters killed. A tier's boss stands in an explored room of the tier before.
 - **The wilds** rise in tier along the roads from Brokenspire (tier 1) to Heaven (25 at its gate, 30 some 40 km beyond it). Their 32 lands each have their own plants, ground, weather, monsters and finds: the [dinosaur steppes and the wasteland](#the-dinosaur-steppes-and-the-wasteland) came with the list of 2026-12-25; the jungles (hot, wet country, never beside Brokenspire) came with the list of 2026-12-14; the marshes' pools, the peaks' wildlife and the volcanoes' lava and ash with the list of 2026-12-17 ([the wilds' lands](#the-wilds-lands)).
 - **The cities' looks** (the list of 2026-12-24):
   - **Vel Morrath:** temples, chapels and the cathedral in white marble with gold trim, a square of pale marble.

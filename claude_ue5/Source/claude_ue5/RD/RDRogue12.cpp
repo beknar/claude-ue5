@@ -28,6 +28,7 @@
 #include "RD/RDDungeonGenerator.h"
 #include "RD/RDMonster.h"
 #include "RD/RDGameInstance.h"
+#include "RD/RDRunSim.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/PoseableMeshComponent.h"
 #include "Components/PointLightComponent.h"
@@ -747,7 +748,7 @@ bool URDCombatComponent::UseRogueArt(const FRDSecondaryDef& D)
 			ArtCutsDmg = Dag * V2 * AmbushArtMul(); ArtCutsArt = D.Name;
 			ArtCutsDilationWas = UGameplayStatics::GetGlobalTimeDilation(W);
 			UGameplayStatics::SetGlobalTimeDilation(W, 0.3f);
-			ArtCutsRealStart = FPlatformTime::Seconds() + 0.45;
+			ArtCutsRealStart = RDRunSimClock() + 0.45;          // (the real clock; a simulated run's own)
 			ArtCutsNext = -1.f;
 			Reached = Seen.Num(); Number = ArtCutsDmg;
 		}
@@ -854,7 +855,7 @@ void URDCombatComponent::TickRogueArts(float Dt)
 	if (ArtCutsLeft.Num() > 0 || ArtCutsDilationWas > 0.f)
 	{
 		const FRDSecondaryDef* D = Generator->FindSecondary(ArtCutsArt);
-		const bool bTimeBack = FPlatformTime::Seconds() >= ArtCutsRealStart || bDead;
+		const bool bTimeBack = RDRunSimClock() >= ArtCutsRealStart || bDead;
 		if (bTimeBack && ArtCutsDilationWas > 0.f) { UGameplayStatics::SetGlobalTimeDilation(W, ArtCutsDilationWas); ArtCutsDilationWas = -1.f; ArtCutsNext = Now; }
 		if (bDead) ArtCutsLeft.Reset();
 		if (bTimeBack && ArtCutsLeft.Num() > 0 && Now >= ArtCutsNext && D)

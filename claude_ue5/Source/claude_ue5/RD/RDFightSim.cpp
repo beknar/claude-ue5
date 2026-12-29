@@ -26,6 +26,7 @@
 #include "HAL/PlatformMemory.h"
 #include "HAL/PlatformTime.h"
 #include "Kismet/GameplayStatics.h"
+#include "HAL/IConsoleManager.h"
 #include "Misc/App.h"
 #include "Misc/Base64.h"
 #include "Misc/CommandLine.h"
@@ -234,6 +235,8 @@ void URDFightSim::Tick(float Dt)
 	case SimBoot:
 		// (from here the clock goes in fixed steps, as many a second as the processor plays)
 		if (FixedDt > 0.f) { FApp::SetFixedDeltaTime(FixedDt); FApp::SetUseFixedTimeStep(true); }
+		// (nobody sees the prisoners' clothes move in a run without a picture: their cloth was most of its processor time)
+		if (!FApp::CanEverRender()) if (IConsoleVariable* V = IConsoleManager::Get().FindConsoleVariable(TEXT("p.ClothPhysics"))) V->Set(0, ECVF_SetByCode);
 		UE_LOG(LogRDFightSim, Log, TEXT("RDSIM ready on %s: %d kinds of fight, step %.4f s, graphics %d"), *W->GetMapName(), Fights.Num(), FixedDt, FApp::CanEverRender() ? 1 : 0);
 		Next(SimHero, 0.f); break;
 	case SimHero:

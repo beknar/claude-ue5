@@ -1,9 +1,11 @@
 """Headless jobs on the Linux servers, from this machine over ssh (key login; uejob.sh is each server's side).
 The servers are named in claude_ue5/Saved/headless/hosts.json (ignored: the repository is public), or the file in UE_HEADLESS_HOSTS:
-  [{"ip", "root", "runs", "slots", "mem_gb", "reserve_gb", "cpu_pct", "archive"}]   (root: the folder all of it lives in)
+  [{"ip", "root", "runs", "slots", "mem_gb", "reserve_gb", "cpu_pct", "swap_gb", "archive"}]   (root: the folder all of it lives in)
   setup                       the folders, uejob and host.conf on every server; safe to run again, jobs and builds kept
   status                      each server's room, builds and jobs
   deploy <folder> <name>      a build copied to every server that runs jobs (never over a build of that name)
+  program <folder> <from> <name>   a build <name> made on every server that has <from>: its files by links (no room taken), its program (Binaries/Linux) from
+                              <folder>. For a change to the C++ alone: what was cooked must still fit (no property added, taken away or renamed)
   run <jobs.json> <out dir>   the list shared out, one job to whoever has room: [{"id", "build", "exe", "args", "timeout", "mem_gb"}];
                               a job whose server fails goes back on the list (3 tries); its folder comes back to <out dir>/<id>,
                               a copy goes to the archive server, and <out dir>/summary.json says where each ran and what it used
@@ -28,7 +30,7 @@ def job(h, *a, **k): return ssh(h, shlex.join([h["root"] + "/bin/uejob", *map(st
 
 def setup(h):
     r = shlex.quote(h["root"]); sh = open(os.path.join(HERE, "uejob.sh"), "rb").read().replace(b"\r\n", b"\n")
-    conf = "".join(f"{k.upper()}={int(h[k])}\n" for k in ("runs", "slots", "mem_gb", "reserve_gb", "cpu_pct"))
+    conf = "".join(f"{k.upper()}={int(h.get(k, 0))}\n" for k in ("runs", "slots", "mem_gb", "reserve_gb", "cpu_pct", "swap_gb"))
     # (the folder's parent must be the file system named, mounted: never a folder on the system disk by mistake)
     cmd = (f"set -e; mountpoint -q $(dirname {r}); umask 022; mkdir -p {r}/bin {r}/builds {r}/jobs {r}/archive; cat > {r}/bin/uejob.new; "
            f"chmod 755 {r}/bin/uejob.new; mv {r}/bin/uejob.new {r}/bin/uejob; printf %s {shlex.quote(conf)} > {r}/host.conf; {r}/bin/uejob status")
@@ -47,16 +49,21 @@ def state(h):
     return s
 
 
-def deploy(h, folder, name):
+def deploy(h, folder, name, old=None):
+    """a build copied there; old: the cooked files of that build linked, folder's (the program's) laid in their place (their links taken away first: the old build keeps its own)"""
     r = f"{h['root']}/builds/{name}"; q = shlex.quote
-    c, _, e = ssh(h, f"test ! -e {q(r)} && rm -rf {q(r + '.part')} && mkdir {q(r + '.part')}")
+    c, _, e = ssh(h, f"test ! -e {q(r)} && rm -rf {q(r + '.part')} && " + (f"cp -al {q(h['root'] + '/builds/' + old)} {q(r + '.part')}" if old else f"mkdir {q(r + '.part')}"))
     if c: return c, b"", e or f"{name} is there already"
+    if old:
+        fs = [os.path.relpath(os.path.join(a, f), folder).replace(os.sep, "/") for a, _, b in os.walk(folder) for f in b]
+        c, _, e = ssh(h, f"cd {q(r + '.part/claude_ue5/Binaries/Linux')} && rm -f -- " + " ".join(q(f) for f in fs))
+        if c: return c, b"", e
     p = subprocess.Popen(SSH + ["root@" + h["ip"], f"tar -xf - -C {q(r + '.part')} --no-same-owner && mv {q(r + '.part')} {q(r)}"], stdin=subprocess.PIPE, stderr=subprocess.PIPE)
 
     def mode(t):   # (Windows keeps no execute bit: every file may run, none may be written by a job)
         t.mode = 0o755; t.uid = t.gid = 0; t.uname = t.gname = ""; return t
     try:
-        with tarfile.open(fileobj=p.stdin, mode="w|") as t: t.add(folder, arcname=".", filter=mode)
+        with tarfile.open(fileobj=p.stdin, mode="w|") as t: t.add(folder, arcname="claude_ue5/Binaries/Linux" if old else ".", filter=mode)
         p.stdin.close()
     except OSError: pass
     e = p.stderr.read().decode("utf-8", "replace").strip(); return p.wait(), b"", e
@@ -73,9 +80,14 @@ def fetch(h, rid, out, archive):
     return job(h, "clean", rid)[0] == 0
 
 
+ROUNDS = os.path.join(os.path.dirname(os.path.abspath(HOSTS)), "rounds")
+
+
 def run(hosts, jobs, out):
     ids = [j["id"] for j in jobs]; assert len(set(ids)) == len(ids), "two jobs of one id"
     stamp = time.strftime("%m%d%H%M%S"); todo = [(j, 1) for j in jobs]; live = {}; done = {}; miss = {}; said = {}
+    # (the round's name (its results folder's), its jobs and where they come back to: what dashboard.py shows)
+    os.makedirs(ROUNDS, exist_ok=True); json.dump({"name": os.path.basename(os.path.abspath(out)), "stamp": stamp, "began": time.time(), "jobs": ids, "out": os.path.abspath(out)}, open(os.path.join(ROUNDS, stamp + ".json"), "w"), indent=1)
     arch = next((h for h in hosts if h.get("archive")), None); runs = [h for h in hosts if h["runs"]]
     while todo or live:
         with ThreadPoolExecutor(8) as ex: st = dict(zip([h["ip"] for h in runs], ex.map(state, runs)))
@@ -113,8 +125,8 @@ def main():
     hosts = json.load(open(HOSTS, encoding="utf-8")); a = sys.argv[1:]
     if not a: print(__doc__); return 2
     if a[0] == "run": return 0 if run(hosts, json.load(open(a[1], encoding="utf-8")), a[2]) else 1
-    f = {"setup": setup, "status": lambda h: job(h, "status"), "deploy": lambda h: deploy(h, a[1], a[2])}[a[0]]
-    use = [h for h in hosts if a[0] != "deploy" or h["runs"]]; bad = 0
+    f = {"setup": setup, "status": lambda h: job(h, "status"), "deploy": lambda h: deploy(h, a[1], a[2]), "program": lambda h: deploy(h, a[1], a[3], a[2])}[a[0]]
+    use = [h for h in hosts if a[0] not in ("deploy", "program") or h["runs"]]; bad = 0
     with ThreadPoolExecutor(8) as ex:
         for h, (c, o, e) in zip(use, ex.map(f, use)): bad += c != 0; print(f"{h['ip']} {'ok' if c == 0 else 'FAILED ' + e}\n" + o.decode("utf-8", "replace"), end="")
     return 1 if bad else 0

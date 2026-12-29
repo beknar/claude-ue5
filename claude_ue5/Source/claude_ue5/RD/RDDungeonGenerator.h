@@ -55,6 +55,7 @@ UCLASS()
 class CLAUDE_UE5_API ARDDungeonGenerator : public AActor
 {
 	GENERATED_BODY()
+	friend class URDRunSim;          // (the list of 2026-12-28, PR 9: the pilot of a run with nothing drawn, RDRunSim.cpp)
 
 public:
 	ARDDungeonGenerator();
