@@ -20,6 +20,7 @@
 #include "RD/RDGameInstance.h"
 #include "RD/RDList25a.h"
 #include "RD/RDList27a.h"
+#include "RD/RDSquare24.h"
 #include "Kismet/GameplayStatics.h"
 #include "GameFramework/Character.h"
 #include "GameFramework/CharacterMovementComponent.h"
@@ -151,6 +152,10 @@ void ARDDungeonGenerator::TickPerf16(APawn* P)
 			}
 		}
 		else { FPerf16Place Pl; Pl.Kind = TEXT("hall"); Pl.Name = GetWorld()->GetName(); Perf16Places.Add(Pl); }
+		// (the list of 2026-12-28, PR 5: -RDPerfOnly=show:<city>: 9 m before the square's fire-breather (or its first performer), looking at it, at 16:00: where the user stood when Kethrys Spire read 20)
+		FString Show34;
+		if (bWild && FParse::Value(FCommandLine::Get(), TEXT("RDPerfOnly="), Show34, false) && Show34.Contains(TEXT("show:")))
+			for (const FRDWildTown& T : Wild->Towns) { FPerf16Place Ps; Ps.Kind = TEXT("show"); Ps.Name = T.Name; Ps.SiteM = T.Site; Ps.Hour = 16.f; Perf16Places.Add(Ps); }
 		PerfHours29();          // (the list of 2026-12-17, PR 9: -RDPerfHours=<h,...> the squares and streets at those hours: RDList29h.cpp)
 		for (FPerf16Place& Pl : Perf16Places) if (const FPerf16Place* R = Perf16Replay.Find(RDPerf16Key(Pl.Kind, Pl.Name, Pl.Hour))) { Pl.bFixed = true; Pl.At = R->At; Pl.Yaw = R->Yaw; }
 		// (the list of 2026-12-07, PR 1: -RDPerfOnly=<kind>:<name>[:<hour>],... some places alone (the squares' Insights traces))
@@ -185,7 +190,7 @@ void ARDDungeonGenerator::TickPerf16(APawn* P)
 	};
 	ARDSection* S = GetSection(FIntPoint::ZeroValue);
 	const bool bHome = Pl.Kind == TEXT("home");
-	const bool bCity = Pl.Kind == TEXT("square") || Pl.Kind == TEXT("street") || bHome;
+	const bool bCity = Pl.Kind == TEXT("square") || Pl.Kind == TEXT("street") || Pl.Kind == TEXT("show") || bHome;
 	const bool bRun = Pl.Kind == TEXT("run");
 	switch (Perf16Stage)
 	{
@@ -232,6 +237,18 @@ void ARDDungeonGenerator::TickPerf16(APawn* P)
 		if (Pl.bFixed && !bRun)
 		{
 			P->SetActorLocation(Pl.At, false, nullptr, ETeleportType::TeleportPhysics);
+		}
+		else if (Pl.Kind == TEXT("show"))
+		{
+			const FRDSqAct24* Act = nullptr;
+			if (Square24) { Act = Square24->Acts.FindByPredicate([](const FRDSqAct24& A) { return A.Kind == TEXT("fire"); }); if (!Act && Square24->Acts.Num() > 0) Act = &Square24->Acts[0]; }
+			if (!Act) { if (Perf16Ready > 60.f) Next(TEXT("no performer in its square")); return; }
+			const FVector Dir = FRotator(0.f, Act->Yaw, 0.f).Vector(); const FVector At = Act->At + Dir * 900.f;
+			P->SetActorLocation(FVector(At.X, At.Y, Act->At.Z + 100.f), false, nullptr, ETeleportType::TeleportPhysics);
+			if (ACharacter* Ch = Cast<ACharacter>(P)) Ch->GetCharacterMovement()->StopMovementImmediately();
+			P->SetActorRotation(FRotator(0.f, Act->Yaw + 180.f, 0.f)); if (PC) PC->SetControlRotation(FRotator(-5.f, Act->Yaw + 180.f, 0.f));
+			Perf16Stage = 2; Perf16T = 0.f;
+			return;
 		}
 		else if (bCity)
 		{

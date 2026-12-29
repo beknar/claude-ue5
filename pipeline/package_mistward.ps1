@@ -105,6 +105,7 @@ public static class RDWin {
     $ctest = Join-Path $env:TEMP "rd_package_console.txt"
     $rec = Join-Path $env:TEMP "rd_package_record"
     $wtest = Join-Path $env:TEMP "rd_package_wild.txt"
+    $ptest = Join-Path $Out "pause_test.txt"
     $drep = Join-Path $env:TEMP "rd_package_display.txt"
     # (every run may autosave (a game started in Brokenspire does): the packaged game's saves (Shipping's in LocalAppData, a
     #  Development game's beside it) are kept and put back round each run, so the player's own are as they were)
@@ -191,6 +192,10 @@ public static class RDWin {
               @{ name = "ashenreach_night"; args = @("-RDStartHero=Warrior", "-RDTownGo=town:ashenreach", "-RDTownHour=0", "-RDMarkFile=$mark"); secs = 150; castle = $true; want = "town|Ashenreach|Warrior*" },
               @{ name = "graymourne_night"; args = @("-RDStartHero=Warrior", "-RDTownGo=town:graymourne", "-RDTownHour=0", "-RDMarkFile=$mark"); secs = 150; castle = $true; want = "town|Graymourne|Warrior*" },
               @{ name = "kethrys_night"; args = @("-RDStartHero=Warrior", "-RDTownGo=town:kethrysspire", "-RDTownHour=0", "-RDMarkFile=$mark"); secs = 150; castle = $true; want = "town|Kethrys Spire|Warrior*" },
+              # (the list of 2026-12-28, PR 5 (RD/RDList34c.cpp, RDVram34.cpp): Heaven before, in and after two minutes of the Escape menu; the card counted as 4 GB smaller for a
+              #  while: the textures' pool smaller within 15 s and given back after)
+              @{ name = "pause"; args = @("-RDStartHero=Warrior", "-RDTownGo=town:heaven", "-RDTownHour=12", "-RDMarkFile=$mark", "-RDPauseTest=`"$ptest;120`""); secs = 420; castle = $true; want = "town|Heaven|Warrior*"; pause = "menu" },
+              @{ name = "vram34"; args = @("-RDStartHero=Warrior", "-RDTownGo=town:kethrysspire", "-RDTownHour=12", "-RDMarkFile=$mark", "-RDPauseTest=`"$ptest;5;rd.Vram34Less 4000|rd.LoadingCover 1|rd.Vram34Less 0|rd.LoadingCover 1|rd.LoadingCover 1|rd.LoadingCover 1|rd.LoadingCover 1|rd.LoadingCover 1`""); secs = 460; castle = $true; want = "town|Kethrys Spire|Warrior*"; pause = "vram" },
               @{ name = "tower"; args = @("-RDStartHero=Warrior", "-RDTownGo=tower", "-RDMarkFile=$mark"); secs = 210; castle = $true; want = "tower|*|Warrior*" },
 # (the list of 2026-11-26's ninth phase: Brokenspire built in Closed Structures, in by the general store's door (F), its level laid round her:
 #  "closed|<the building>|<pieces laid>|<panes>|<hero>")
@@ -226,6 +231,7 @@ public static class RDWin {
         # (the display run's "saved" must come from this run: the settings files are taken away first (put back at the end))
         if ($run.window -or $run.disp) { foreach ($g in $gus) { if (Test-Path $g) { Remove-Item $g -Force } } }
         if ($run.disp -and (Test-Path $drep)) { Remove-Item $drep -Force }
+        if ($run.pause -and (Test-Path $ptest)) { Remove-Item $ptest -Force }
         if ($run.record) { New-Item -ItemType Directory -Force $rec | Out-Null; $rl = Join-Path $rec "record_test.txt"; if (Test-Path $rl) { Remove-Item $rl -Force } }
         if ($run.console) { foreach ($f in @($ctest, [IO.Path]::ChangeExtension($ctest, "png"))) { if (Test-Path $f) { Remove-Item $f -Force } } }
         if ($run.wild -and (Test-Path $wtest)) { Remove-Item $wtest -Force }
@@ -255,6 +261,7 @@ public static class RDWin {
         if ($p) { for ($s = 0; $s -lt $run.secs -and -not $p.HasExited; $s += 5) { Start-Sleep 5; $p.Refresh(); if (-not $p.HasExited) { $peak = [math]::Max($peak, $p.WorkingSet64); if (-not $run.wild -or $s % 60 -eq 0) { $mem += [int]($p.WorkingSet64 / 1MB) } }
             # (the wild run is over when its result is written)
             if ($run.wild -and (Test-Path $wtest) -and (Select-String -Path $wtest -Pattern '^result\|' -Quiet)) { break }
+            if ($run.pause -and (Test-Path $ptest) -and (Select-String -Path $ptest -Pattern '^done' -Quiet)) { break }
             # (PR 15: a run over once its mark is written)
             if ($run.stopOnMark -and (Test-Path $mark) -and ((Get-Content $mark -Raw).Trim() -like $run.want)) { break } } }
         $alive = $p -and -not $p.HasExited
@@ -290,6 +297,15 @@ public static class RDWin {
             # (its line: enough frames for its seconds, its sound as long as its picture and not silent, two levels in one file, no error)
             $rl = Join-Path $rec "record_test.txt"; $line = if (Test-Path $rl) { (Get-Content $rl -Raw -Encoding UTF8).Trim() } else { "no line" }; "    $line"; $f = $line.Split('|')
             $ok = $ok -and $f.Count -ge 11 -and [int]$f[1] -ge 25 * [double]$f[3] -and [double]$f[3] -ge 60 -and [math]::Abs([double]$f[4] - [double]$f[3]) -le 1.0 -and [double]$f[7] -gt 0.005 -and $f[8].Contains("+") -and -not $f[9] -and (Test-Path $f[10])
+        }
+        if ($run.pause) {
+            # (its lines: "p|<part>|<s>|<fps>|...|<the pool>(10)|...|<taken off it>(19)", RD/RDList34c.cpp: part 0 before the menu, 2 after it, 3 on a command each; the first line of a part settles)
+            $pl = if (Test-Path $ptest) { @(Get-Content $ptest -Encoding UTF8 | Where-Object { $_ -like "p|*" } | ForEach-Object { , $_.Split('|') }) } else { @() }
+            $mean = { param($k) $v = @($pl | Where-Object { [int]$_[1] -eq $k } | Select-Object -Skip 1 | ForEach-Object { [double]$_[3] }); if ($v.Count) { ($v | Measure-Object -Average).Average } else { 0 } }
+            if ($run.pause -eq "menu") { $a = & $mean 0; $c = & $mean 2; "    frames a second before the menu $([math]::Round($a, 1)), after it $([math]::Round($c, 1))"; $ok = $ok -and $a -gt 0 -and $c -ge 0.95 * $a }
+            else {
+                $cut = { param($k) $v = @($pl | Where-Object { [int]$_[1] -eq $k } | Select-Object -Last 1); if ($v.Count -and $v[0].Count -gt 19) { [int]$v[0][19] } else { -1 } }
+                $q = @(2, 4, 10 | ForEach-Object { & $cut $_ }); "    taken off the textures' pool (MB): before $($q[0]), 4 GB short $($q[1]), 90 s after $($q[2])"; $ok = $ok -and $q[0] -eq 0 -and $q[1] -gt 500 -and $q[2] -ge 0 -and $q[2] -lt $q[1] }
         }
         if ($run.console) {
             # (its self-test's lines: "check|<name>|ok/FAILED|<measured>", the last "result|ok")

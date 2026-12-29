@@ -1,4 +1,5 @@
 #include "RD/RDDungeonGenerator.h"
+#include "RD/RDVram34.h"
 #include "RD/RDHorse.h"
 #include "Framework/Application/SlateApplication.h"
 #include "Framework/Application/IInputProcessor.h"
@@ -2008,6 +2009,8 @@ void ARDDungeonGenerator::Tick(float Dt)
 	// (the list of 2026-11-22: -RDPerf, the frame rate in every city and biome, and the castle's and a dungeon's first hall)
 	if (bTown || bTownLink) TickPerf16(UGameplayStatics::GetPlayerPawn(this, 0));
 	if (bTown) TickSquareMap(UGameplayStatics::GetPlayerPawn(this, 0));          // (the user's of 2026-12-13: -RDSquareMap, RDSquareFps.cpp)
+	TickPause34();          // (the list of 2026-12-28, PR 5: -RDPauseTest, RDList34c.cpp)
+	RDTickVram34();          // (its graphics memory: the textures' pool made smaller while other programs leave too little of the card)
 	TickProfile25(Dt);          // (the list of 2026-12-07, PR 1: a profile of where she stands, asked by 884 perf25)
 	TickCover16(Dt);
 	if (bTownLink && !bTown && !bTower24) Tick27d(Dt);          // (the list of 2026-12-11, PR 4: the kept sets' maps, her place after a load)

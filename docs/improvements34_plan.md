@@ -72,7 +72,7 @@ dinosaur steppes made lush with about 130 kinds of animal, the package. This fil
   city are read by the same measure and take the same where they blink.
 - **Measured** as list 30's shimmer: bursts of 60 still frames and a slow walk toward it, at 25, 45, 80 and 150 m, by day in the city's haze, before and after, in the game's own DLSS setting. `987 foundry_off`.
 - **Test:** `884 brick34 -Light`.
-- **As written (2026-12-29):** besides softer maps and less shine the wall is lit as its flat face from 25 to 60 m on (what each does alone was not measured). In the packaged game at the user's own place the light dots fell from 75 to 20 a frame, the bright ones from 28 to 8, at the same frame rate; near by the bricks look as before.
+- **As written (2026-12-29):** besides softer maps and less shine the wall is lit as its flat face from 25 to 60 m on (what each does alone was not measured). In the packaged game at the user's own place the light dots fell from 75 to 20 a frame, the bright ones from 28 to 8, at the same frame rate; near by the bricks look as before. The editor does not show the sparkle: `884 brick34` fails there with "the fault was not shown" and its street version reads no gain, so the packaged game is the only measure (once more in PR 17).
 
 ## PR 5: the frame rates of Kethrys Spire and Heaven (C++ `RDList34c.cpp`)
 
@@ -85,7 +85,14 @@ Measured first, in a Shipping and a Development package, because three causes we
 - **Heaven after the Escape menu (12 fps):** five minutes in the menu with and without the recorder, every ten seconds the threads', the GPU's milliseconds, the video memory against its budget, the streaming pool, the effects alive. The
   fountains are looked at first: the picture shows far more water than they should throw, as if minutes of it came at once.
 - **Aim:** the square within 10 % of what list 31 measured there; Heaven after ten minutes in the menu within 5 % of before it. A cause not found is said so.
-- **Tests:** `884 pause34 -Light` (what grows while paused), and the package's runs `pause` and `kethrys_square`.
+- **Found (2026-12-29):** the graphics card's memory. In Kethrys Spire the game fills 9 to 10 GB of the card's 12, and 36 frames a second fell to 10 to 22 once another program held 3 GB of it; Windows then
+  moves what the game has no room for into the computer's memory. No feature of the square, nor the menu left open for five minutes, nor three rounds of the cities cost it anything like that
+  ([performance.md](performance.md#list-34-kethrys-spire-heaven-and-the-graphics-cards-memory-4k-dlss-ultra-performance-2026-12-29)).
+- **Cured:** `rd.Vram34` (C++ `RDVram34.cpp`): once a second what Windows gives the game is read, and while it is over that the textures' pool shrinks until it fits (900 MB at the least), and grows back when there is
+  room. `987 texsize`: 252 textures of the townsfolk held to 2048 pixels (some were 8192, 85 MB each). `rd.Cover34`: the loading cover waits until the frame time has stopped falling.
+- **Not proven:** that this is what the user saw. The numbers fit Kethrys' square (20.5 in the user's recording, 19 to 22 measured with the memory held); Heaven's 12 was not reached (42 with the memory held).
+- **Tests:** the package's runs `pause` (Heaven before and after two minutes of the menu) and `vram34` (`rd.Vram34Less`: the card counted as 4 GB smaller for a while). `884 pause34` and `kethrys_square` were left out: the editor
+  holds its own memory, and a frame rate alone does not say whether the guard worked.
 
 ## PR 6: Heaven's cars their true size (`987 cars`, C++ `RDList34d.cpp`)
 

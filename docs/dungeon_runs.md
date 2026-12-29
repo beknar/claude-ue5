@@ -18,7 +18,7 @@ Unless said otherwise: `mistward_castle`, difficulty Fair, seed 1, things droppe
 
 | Asked | Answer |
 |---|---|
-| Who reaches tier 5 and beats Aurorim? | **Warrior, Mage, Warlock, Rogue and Summoner have beaten him** (the Summoner in both of her runs that ended). The Martial Artist has reached tier 5 without a death and not met him yet: her one ended run was stopped by a fault of the game, cured since ([below](#to-the-end-rounds-4-and-5)) |
+| Who reaches tier 5 and beats Aurorim? | **Warrior, Mage, Warlock, Rogue and Summoner have beaten him** (the Summoner in both of her runs that ended). The Martial Artist has reached tier 5 without a death and not met him yet: her one ended run was stopped by a fault of the game, cured since ([below](#to-the-end-rounds-4-to-6)) |
 | The heroes' strength against each other | From one or two wins each, so no more than a first look: the Summoner is the quickest (16.7 and 22.0 hours of game), the Warrior the slowest (28.5); the Mage alone died on her way (29 times, all in tier 5) |
 | Can each craft what she should? | Yes, by the documented rules, all six |
 | Are the heroes' crafts equal? | **No**: 107 usable things for the Mage, 86 for the Warlock and the Summoner, 82 for the Warrior, 77 for the Martial Artist, 56 for the Rogue ([below](#crafts)) |
@@ -90,18 +90,25 @@ All six have ended. Nobody died; nobody opened tier 4.
 - **A step cost two to three times as much once tier 2 opened, because of the prisoners' cloth.** The cloth of the prisoners in the cells was worked out every step for nobody to see: half of each step. With `p.ClothPhysics` 0 the Warrior with three tiers open played 8.9 to 9.0 times real time, with it 1.8 to 2.4 (two runs each, on two servers whose processors differ). The next build switches it off when nothing is drawn; on `runs34a` give `args=-dpcvars=p.ClothPhysics=0`.
 - An estimate, not a measure: at these rates the Mage opens tier 3 after about 110 minutes of game, the Warrior after about 160, the Rogue after 170 or more; the Rogue at 0.7 times real time may meet the 240 minutes of wall still in tier 2. Tier 3 has twice tier 2's new sets of rooms, so the cap of 240 game minutes a tier may be met there too. **As it stands no hero is likely to reach tier 5 within round 2's four hours**; that will say nothing of the hero.
 
-### To the end (rounds 4 and 5)
+### To the end (rounds 4 to 6)
 
-Round 4 is `runs34b` with seed 1, round 5 `runs34c` with seeds 2 and 3; the limits are set past what tier 5 needs. A run ends when Aurorim falls, at 40 deaths in a tier, or after two hours of game without any gain.
+Round 4 is `runs34b` with seed 1, round 5 `runs34c` with seeds 2 and 3, round 6 `runs34e`: the runs that faults had cut short, played again from the start; the limits are set past what tier 5 needs. A run ends when Aurorim falls, at 40 deaths in a tier, or after two hours of game without any gain.
 
 | Hero, seed | Ended | Hours of game | Tiers 2 / 3 / 4 / 5 opened at (hours) | Deaths | Put elsewhere | Fights | Aurorim: tries, the last one |
 |---|---|---|---|---|---|---|---|
 | Summoner 1 | **won** | 16.7 | 0.2 / 1.7 / 4.7 / 9.6 | 0 | 36 | 911 | 1, 38.8 s |
 | Mage 2 | **won** | 20.7 | 0.2 / 1.7 / 4.8 / 10.2 | 29, all in tier 5 | 72 | 936 | 8 |
 | Warlock 1 | **won** | 21.3 | 0.2 / 2.0 / 5.6 / 12.1 | 0 | 34 | 1000 | 1, 55.6 s |
-| Summoner 2 | **won** | 22.0 | 0.2 / 1.7 / 5.1 / 12.0 | 0 | 79 | to fill | 1, 42.8 s |
+| Summoner 2 | **won** | 22.0 | 0.2 / 1.7 / 5.1 / 12.0 | 0 | 79 | 991 | 1, 42.8 s |
 | Rogue 2 | **won** | 25.8 | 0.2 / 1.8 / 5.2 / 11.5 | 0 | 99 | 863 | 1, 31.3 s |
 | Warrior 1 | **won** | 28.5 | 0.2 / 2.3 / 6.9 / 15.9 | 0 | 46 | 1016 | 1, 35.7 s |
+| Mage 3 again (round 6) | **won** | 16.5 | 0.1 / 1.6 / 4.4 / 9.3 | 4, all in tier 5 | 5 | 916 | 1, 73.5 s |
+| Rogue 1 again (round 6) | **won** | 18.5 | 0.2 / 2.2 / 5.6 / 11.3 | 0 | 15 | 766 | 1, 31.4 s |
+| Warlock 2 again (round 6) | **won** | 20.6 | 0.2 / 1.9 / 6.0 / 11.9 | 0 | 17 | 968 | 1, 45.2 s |
+| Mage 1 (round 6) | **won** | 20.7 | 0.1 / 1.5 / 4.4 / 10.0 | 29: 4 in tier 4, 25 in tier 5 | 22 | 1050 | 10, the last 68.6 s |
+| Martial Artist 1 (round 6) | **40 deaths in tier 5** | 19.3 | 0.2 / 2.1 / 5.7 / 12.1 | 40, all in tier 5 (9 of them to one usurper, a Broodmother) | 7 | 797 | not met |
+| Warrior 2 | the run's limit of ten hours of wall, in tier 5 | 18.7 | 0.2 / 2.2 / 7.4 / 17.3 | 0 | 39 | 658 | not met |
+| Summoner 3 | stopped in tier 5: two hours without any gain | 13.8 | 0.2 / 1.8 / 5.4 / 10.2 | 0 | 36 | 633 | not met |
 | Warlock 2 | stopped in tier 5: a fault (a great wall, set 0,2 room 31) | 30.3 | 0.2 / 2.0 / 6.6 / 16.0 | 0 | 65 | 1027 | not met |
 | Martial Artist 3 | stopped in tier 5: a fault (a usurper with no floor, set 4,0 room 22) | 22.2 | 0.2 / 2.1 / 6.0 / 11.9 | 0 | 43 | 832 | not met |
 | Warlock 3, Rogue 3, Mage 3 | stopped in tier 5: the same fault, set -3,4 room 42 | 19.1, 14.9, 14.4 | tier 5 at 12.7, 10.6, 9.8 | 0, 0, 7 | 43, 47, 31 | 774, 548, 656 | not met |
@@ -110,8 +117,9 @@ Round 4 is `runs34b` with seed 1, round 5 `runs34c` with seeds 2 and 3; the limi
 
 What it says and does not say:
 
-- **Every hero who came to Aurorim beat him**, five at the first try, in 31 to 56 seconds. The Mage needed eight.
-- **Every stop in tier 4 and 5 was a fault of the game or the pilot, none a hero too weak.** The faults are in [the table below](#the-pilot-itself) and are cured in `runs34e`; the stopped runs are played again there (round 6).
+- **Every hero who came to Aurorim beat him**, most at the first try, in 31 to 74 seconds. The Mage needed eight and ten tries in two of her three runs.
+- **On `runs34e` the faults are gone**: of the runs played again there that have ended none was stopped by the game, and she is put elsewhere 5 to 22 times instead of 31 to 99.
+- **The Martial Artist is the one hero who failed for want of strength**: 40 deaths in tier 5 (seed 1). Her third seed had come through half of the same tier without one, so one run is not yet a verdict; her second is still being played.
 - **The hours are the pilot's**: it opens every chest it can reach and walks back to what it left. The tiers opened are the fairer measure: tier 5 opens after 9.6 to 16.0 hours, the Summoner and the Mage first, the Warrior and the Warlock last.
 - One dungeon a seed: two runs of different seeds differ by the dungeon as much as by the hero (the Summoner's two by a third).
 - The runs of one seed cut short when the servers ran out of memory or a build was changed are left out.
