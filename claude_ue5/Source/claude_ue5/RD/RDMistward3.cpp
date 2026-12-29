@@ -44,7 +44,7 @@ TArray<FName> ARDDungeonGenerator::HarvestOf(FName Kind, int32 Tier, bool bBig, 
 	// review's find, a Dog of tier 1 gave Mutant Ichor); a big harvest (a boss's, an arena's): its family's first, then parts
 	// of the tier it has not given yet (tier 1's are nearly all spiders: with its family alone the tier gave too little Mutant
 	// Ichor for its Medium Healing Potion, 868's harvest step), any part of the tier once each has been given)
-	const FRDMonsterDef* Def = Kind.IsNone() ? nullptr : Monsters.FindByPredicate([Kind](const FRDMonsterDef& D) { return D.Name == Kind; });
+	const FRDMonsterDef* Def = Kind.IsNone() ? nullptr : MonsterDef34(Kind);
 	TArray<FName> Fam, OfTier;
 	// (a tier past the parts' table's last (the roads' tiers run to 25 since the list of 2026-11-08b): that last tier's parts, until
 	// the rebalance gives the tiers their own (PR #31's review: a wild monster of tier 10 gave no part))

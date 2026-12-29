@@ -31,6 +31,7 @@
 #include "RDCity31.h"
 #include "RDWalkers31.h"
 #include "RDList34b.h"
+#include "RDList34g.h"
 #include "UObject/ObjectKey.h"
 #include "RDDungeonGenerator.generated.h"
 
@@ -5679,6 +5680,34 @@ public:
 	void TickGait34(float Dt, const FVector& Her);
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List34") void ArmGait34(bool bOn, float RadiusM);
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List34") TArray<FString> GetGait34() const { return Gait34; }
+	// ---- PR 16 (RDList34g.cpp, 987 dinos, SourceArt/list34/dinos34_game.json): the steppes' 138 kinds more (rd.Dinos34), loaded as their herds come near
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List34") TArray<FRDDinoKind34> DinoKinds34;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List34") TArray<FRDDinoCompany34> DinoCompanies34;
+	/** the share of its cells (330 m) that hold a company; how near a big kind's herd is laid and how far off it goes (metres) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List34") float DinoChance34 = 0.62f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List34") float DinoReachM34 = 260.f;
+	/** a monster's row by its name: Monsters', else one of DinoKinds34's (its numbers: no mesh, no clips) */
+	const FRDMonsterDef* MonsterDef34(FName Name) const;
+	void TickDinos34(float Dt, const FVector& Her);
+	bool OnDinoKilled34(ARDMonster* M, bool bHers);
+	ARDMonster* DinoShaker34(const FVector& Her, float& BestD) const;
+	/** tests: RDList34g.cpp says what each line holds */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List34") TArray<FString> GetDinos34(float Xm, float Ym, float HalfM) const;
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List34") TArray<FString> GetDinoAir34() const;
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List34") FString GetDinoState34(bool bReset = false);
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List34") FString CheckDino34(FName Kind);
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List34") ARDMonster* SpawnTestDino34(FName Kind, float Xm, float Ym, int32 Tier, float Yaw = 0.f);
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List34") int32 LayTestDinos34(FName Kind, float Xm, float Ym, int32 N, int32 Tier);
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List34") void ClearTestDinos34();
+	mutable TSharedPtr<FRDDinos34> DinosNow34;
+	FRDDinos34& Dinos34State() const;
+	void HerdsOf34(FIntPoint Cell, TArray<FRDDinos34::FHerd>& Out) const;
+	FVector2D HerdPoint34(const FRDDinos34::FHerd& H, double T) const;
+	bool DinoLoaded34(int32 Kind, bool bNow);
+	ARDMonster* LayDinoOne34(const FRDDinos34::FHerd& H, int32 N, const FVector2D& AtM);
+	bool LayDinoAir34(FRDDinos34::FLaid& L, int32 N, const FVector* From, const FVector& Her);
+	void MoveDinoAir34(float Dt, const FVector& Her);
+	void DropDino34(int32 Id);
 	// ---- PR 8 and 9 (RDList32g.cpp): the wasteland's tumbleweeds and heat haze (rd.Waste32), the scenery's decals
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List32") TObjectPtr<class UStaticMesh> TumbleweedMesh32;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List32") TObjectPtr<class UMaterialInterface> HeatHazeMaterial32;

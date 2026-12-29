@@ -424,7 +424,7 @@ void ARDMonster::Empower(int32 InTier, float HealthMul, float DamageMul, float S
 	ARDDungeonGenerator* G = Section ? Section->Generator.Get() : nullptr;
 	if (!G || !bCombat) return;
 	// (its kind's share of its tier's average, as Setup does for its own section's tier)
-	const FRDMonsterDef* Def = G->Monsters.FindByPredicate([this](const FRDMonsterDef& D) { return D.Name == MonsterName; });
+	const FRDMonsterDef* Def = G->MonsterDef34(MonsterName);
 	const float Hf = Def ? Def->HealthFactor : 1.f, Df = Def ? Def->DamageFactor : 1.f;
 	const float RefH = G->MonsterReferenceHealth > 0.f ? G->MonsterReferenceHealth : G->PlayerMaxHealth;
 	const float RefD = G->MonsterReferenceBlow > 0.f ? G->MonsterReferenceBlow : G->GetAverageWeaponDamage();
@@ -545,7 +545,7 @@ bool ARDMonster::SetStrength(int32 InTier, float InMaxHealth, float InDamage)
 	if (bTierChanges && G && G->MaxTier > 0)
 	{
 		Tier = InTier;
-		const FRDMonsterDef* Def = G->Monsters.FindByPredicate([this](const FRDMonsterDef& D) { return D.Name == MonsterName; });
+		const FRDMonsterDef* Def = G->MonsterDef34(MonsterName);
 		const float Sp = ARDDungeonGenerator::TierValue(G->TierSpeed, InTier, 1.f);
 		WalkSpeed = (Def ? Def->WalkSpeed : WalkSpeed / FMath::Max(SpeedScale, 0.01f)) * Sp; SpeedScale = Sp; MaxChaseScale = Sp;
 		GetCharacterMovement()->MaxWalkSpeed = WalkSpeed;
