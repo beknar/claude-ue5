@@ -24,7 +24,7 @@ if [ "${1:-}" = _exec ]; then   # (inside the unit, as the job's number)
   mv result.tmp result.json; exit 0
 fi
 
-. "$ROOT/host.conf"   # RUNS SLOTS MEM_GB RESERVE_GB CPU_PCT
+. "$ROOT/host.conf"   # RUNS SLOTS MEM_GB RESERVE_GB CPU_PCT SWAP_GB (what a job may put on the swap past its memory limit; 0: it is stopped there)
 case "${1:-}" in
 start)
   [ $# -ge 6 ] || die "start needs id, build, timeout, memory, program"
@@ -49,7 +49,7 @@ start)
   A=(); for X in "$@"; do A+=("${X//@JOB@/$J}"); done
   systemctl set-property --runtime $SLICE CPUWeight=10 IOWeight=10
   if ! systemd-run --quiet --collect --unit="uejob-$ID" --slice=$SLICE \
-    -p MemoryMax="${M}G" -p MemorySwapMax=0 -p OOMPolicy=continue -p CPUQuota="${CPU_PCT}%" -p Nice=10 -p TasksMax=512 \
+    -p MemoryMax="${M}G" -p MemorySwapMax="${SWAP_GB:-0}G" -p OOMPolicy=continue -p CPUQuota="${CPU_PCT}%" -p Nice=10 -p TasksMax=512 \
     -p RuntimeMaxSec=$((T+60)) -p LimitCORE=0 -p LimitNOFILE=65536 -p LimitFSIZE=2G -p NoNewPrivileges=yes -p PrivateTmp=yes \
     -p PrivateNetwork=yes -p ProtectHome=yes -p ProtectSystem=strict -p ReadWritePaths="$J" --setenv=HOME="$J" \
     setpriv --reuid=$JUID --regid=$JUID --clear-groups --inh-caps=-all --bounding-set=-all --no-new-privs "$SELF" _exec "$J" "$T" "$ROOT/builds/$B/$EXE" "${A[@]}" 9>&-; then rmdir "$J"; die "systemd did not take the job"; fi

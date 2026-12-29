@@ -93,6 +93,7 @@ The README's parts, each in a document of its own:
 - [docs/levels/starship_level.md](docs/levels/starship_level.md): the space fighter and its standalone package, and its rebuild order
 - [docs/controls.md](docs/controls.md): the keys and gamepad buttons of every level
 - [docs/headless.md](docs/headless.md): fights played without a picture, on this machine or Linux servers
+- [docs/dungeon_runs.md](docs/dungeon_runs.md): the castle played whole by each hero without a picture: how far each gets, what each can craft, what each weapon, spell and item is worth
 - [docs/pipeline.md](docs/pipeline.md): requirements, the repository's layout, running the scripts, the stage numbers and what each range builds, links to every rebuild order
 - [docs/reels.md](docs/reels.md): how the showcase reels are made (Movie Render Queue, and the packaged game recorded by Game Bar), the Tripo trio and quartet showcases, and the early results' stills
 

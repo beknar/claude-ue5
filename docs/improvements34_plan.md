@@ -1,6 +1,6 @@
 # The list of 2026-12-28: plan (`docs/improvements34.txt`)
 
-Seventeen PRs: the cities' faults, the frame rates of Kethrys Spire and Heaven, Heaven's cars, lava that burns, the headless runs of the castle, the bunker dungeons, the
+Eighteen PRs (PR 10b added by the user on 2026-12-28): the cities' faults, the frame rates of Kethrys Spire and Heaven, Heaven's cars, lava that burns, the headless runs of the castle, the bunker dungeons, the
 dinosaur steppes made lush with about 130 kinds of animal, the package. This file is the resume point: each PR's section says its state.
 
 - **Work:** a PR a piece, reviewed and merged by itself; one editor at a time, in the main tree. Blender, picture and server work goes beside the C++.
@@ -72,6 +72,7 @@ dinosaur steppes made lush with about 130 kinds of animal, the package. This fil
   city are read by the same measure and take the same where they blink.
 - **Measured** as list 30's shimmer: bursts of 60 still frames and a slow walk toward it, at 25, 45, 80 and 150 m, by day in the city's haze, before and after, in the game's own DLSS setting. `987 foundry_off`.
 - **Test:** `884 brick34 -Light`.
+- **As written (2026-12-29):** besides softer maps and less shine the wall is lit as its flat face from 25 to 60 m on (what each does alone was not measured). In the packaged game at the user's own place the light dots fell from 75 to 20 a frame, the bright ones from 28 to 8, at the same frame rate; near by the bricks look as before.
 
 ## PR 5: the frame rates of Kethrys Spire and Heaven (C++ `RDList34c.cpp`)
 
@@ -115,6 +116,9 @@ Measured first, in a Shipping and a Development package, because three causes we
   body is moved at its pose's own pace, so a foot and its body step together.
 - **One hand on the reins:** a herd member takes its way from the herd or from itself, not from both; its turn has a rate; walk and stand change over with a margin and a fade.
 - `rd.Gait34`. **Tests:** `888 gait34 -Light`: planted feet slip under 6 cm a step, no turn over its rate, no clip begun again within half a second; the frame rate no worse than 5 %.
+- **As written (2026-12-28):** four causes. The far poses (20, 8 or 3 a second under a body moved every frame): a walking body takes one every frame to 90 m, 30 a second to 200 m. The walk's one threshold: 25 cm/s to begin, 10 to end. The
+  herd's steering, a new way five times a second at full walk: the herd's own pace. And the input a far body's last thought gave, repeated from the engine's "last input", zero by then: kept on the body (`Repeat34`). A fifth fault beside them:
+  a herd met at its water had lost every member whose place lay in it for good; they come closer in now, or later. The test counts the bodies on the screen alone (behind her the engine poses none).
 
 ## PR 9: a whole dungeon played with nothing drawn (C++ `RD/RDRunSim.cpp`, `pipeline/headless/run_jobs.py`)
 
@@ -145,6 +149,23 @@ Measured first, in a Shipping and a Development package, because three causes we
   balance is not changed by this list: it was asked to be tested. The report ends with what I would change.
 - **`docs/dungeon_runs.md`:** the answers one by one: who reaches tier 5 and beats him, the heroes' strength against each other, whether each can craft what she should, whether their crafts are
   equal, what every feature is worth, what was never met, how far the pilot itself is to blame.
+- **Every recipe's parts and where they come from:** a table from the game's own data, no run needed; it says what the castle alone cannot give (see PR 10b).
+
+## PR 10b: gathering in the wilds, played with nothing drawn (added by the user on 2026-12-28; C++ `RD/RDRunWild.cpp`, `run_jobs.py mode=wild`)
+
+**Begun only once the dungeon runs work:** heroes go from the first room to tier 5 without being held anywhere, and PR 10's table stands. Before PR 17's package; the bunkers and the steppes do not wait for it.
+
+- **Why:** the castle's runs find only what the castle gives, and `mode=craft` is given every part by hand. The ward potions', runes' and glyphs' herbs, essences and recipes come from the wilds alone, the regions' herbs, meat and eggs too.
+- **First, without a run: every recipe's parts and where each comes from** (PR 10, from the game's own data: castle, caves, wilds by biome, farms, towns, which heroes may make it and use it). A part that comes from nowhere is a fault. This table is the runs' list of what to look for.
+- **The pilot out of doors** (`mode=wild`): a hero, a seed, a tier's land and a time of game. It goes to the nearest places the world itself lists (herb patches, veins, wood, caches, structures, farms, animals), gathers, opens the chests, breaks or picks a lock
+  as her class may, fights what comes, sleeps or eats by simple rules, and goes to a town's stations to craft. It walks the drawn ground round water, lava and steep slopes; a place not reached in its time is given up and counted, as in the dungeon.
+- **The map may be used to travel** between regions as a player may; every other way is walked, or the time a thing costs means nothing.
+- **What it writes:** each thing gathered, where and at what minute; each recipe found; what she could make by then and what she made; what no run found.
+- **The servers' game** gets `brokenspire` in its package (it holds only the castle now). To be measured first: its size against the servers' free disk, the memory of one run (the castle's is about 3 GB) and how much faster than the clock it plays, with the land made
+  but not drawn. If a run does not fit a server's place, it has the server to itself or plays on this machine.
+- **Runs:** six heroes, land of tiers 1 to 5 first (the castle's own), then one region of each climate; three seeds.
+- **Answers, in `docs/dungeon_runs.md`:** can each class find what her own crafts and her gear need, in how long, and does any class gain or lose by the wilds.
+- **Tests:** one hero's first hour on this machine beside the same hour drawn; two runs of a seed; the table's parts against what the runs found.
 
 ## PR 11: the bunker dungeons (`988_bunkers34.py`, level `bunkers`; C++ `RDBunker34.cpp`)
 
@@ -227,7 +248,7 @@ The C++ is built, and a package made, only while the editor is shut, and a packa
 | 5 | 15, 16 | their C++ | 10's report |
 | 6 | | 17 | |
 
-The runs come early on purpose: they need none of the rest, and hours of the servers. They play the castle as it is on `main` the day they start, and the report names the commit.
+The runs come early on purpose: they need none of the rest, and hours of the servers. The wilds' runs (PR 10b) come after them, and only once they work. They play the castle as it is on `main` the day they start, and the report names the commit.
 
 ## Rules kept
 

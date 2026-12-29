@@ -5,8 +5,9 @@
 #     A package without them cannot be played with a picture
 #   - the cross compiler (Epic's v26 clang, unpacked, nothing installed): -Toolchain, or LINUX_MULTIARCH_ROOT
 # DefaultEngine.ini is put back afterwards, whatever happens (a run killed from outside leaves it changed: git diff it).
-# Args: [-Out <directory>] [-Maps <name,...>] [-Toolchain <directory>] [-Shaders] [-SkipCook]
-param([string]$Out = "", [string]$Maps = "mistward_castle", [string]$Toolchain = "E:\UnrealToolchains\v26_clang-20.1.8-rockylinux8", [switch]$Shaders, [switch]$SkipCook)
+#   - -Symbols puts the program's .sym beside it (some 160 MB): without it a call stack in a log is addresses only
+# Args: [-Out <directory>] [-Maps <name,...>] [-Toolchain <directory>] [-Shaders] [-SkipCook] [-Symbols]
+param([string]$Out = "", [string]$Maps = "mistward_castle", [string]$Toolchain = "E:\UnrealToolchains\v26_clang-20.1.8-rockylinux8", [switch]$Shaders, [switch]$SkipCook, [switch]$Symbols)
 $KNOWN_BAD = 'LogAssetRegistry: Error: Package is unloadable: .*/Content/(Kitchen_Asset_Kit/|Favelas/Sequencers/(LS_)?OverViewLevelSequence\.uasset)'
 $repo = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 $ue = "E:\Program Files\Epic Games\UE_5.9"
@@ -36,6 +37,7 @@ if (-not $SkipCook) {
     if (-not ($log | Select-String "Packages Remain 0 ")) { "COOK FAILED: not every package was cooked"; exit 1 }
     if ($other.Count) { $other | Select-Object -First 20; "COOK FAILED: errors other than the known ones"; exit 1 }
 }
+if ($Symbols) { Copy-Item "$repo\claude_ue5\Binaries\Linux\claude_ue5.sym" "$Out\Linux\claude_ue5\Binaries\Linux\" -ErrorAction Stop }
 $files = Get-ChildItem "$Out\Linux" -Recurse -File
 "packaged: $Out\Linux ({0:N0} MB in {1} files)" -f (($files | Measure-Object Length -Sum).Sum / 1MB), $files.Count
 exit 0

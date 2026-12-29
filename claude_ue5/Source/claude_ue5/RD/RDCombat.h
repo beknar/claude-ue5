@@ -1057,6 +1057,7 @@ public:
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|Rogue12") int32 GetArtCutsLeft() const { return ArtCutsLeft.Num(); }
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|Rogue12") bool IsVanishLookOn() const { return bVanishLook; }
 	friend class ARDArtProp;
+	friend class URDRunSim;          // (the list of 2026-12-28, PR 9: RDRunSim.cpp's pilot reads what she carries)
 	friend class ARDDungeonGenerator;          // (the list of 2026-11-22's caves: a test's put-back of a forged weapon goes through DropWeaponAt)
 private:
 	int32 ArtLotusLeft = 0;

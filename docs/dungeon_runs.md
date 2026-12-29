@@ -1,0 +1,273 @@
+# Whole dungeons played without a picture: what the runs say
+
+The castle played from its first room by each hero, on servers, with nothing drawn: who gets how far, what each can craft, what each thing of the game is worth. The user's of 2026-12-28 (list 34, PR 9 and 10: [improvements34_plan.md](improvements34_plan.md)). How the headless game works is in [headless.md](headless.md).
+
+**Every number says its build and settings. "To fill" marks what no run has measured yet.** The game's balance is not changed by any of this.
+
+| Build | Code | What it has |
+|---|---|---|
+| `runs34a` | commit `5ba42973` and PR 9's files | rounds 1 to 3 |
+| `runs34b` | and PR 10's changes ([below](#changed-since-runs34a)) | round 4 (seed 1), the crafts, the first trials |
+| `runs34c` | and the ways round locked vaults, the pilot's own cures | round 5 (seeds 2 and 3) |
+| `runs34d` | and the crusher's block, a floor under the usurper | the places of the stopped runs again |
+| `runs34e` | the same and what those replays found | round 6, the trials again |
+
+Unless said otherwise: `mistward_castle`, difficulty Fair, seed 1, things dropped on death, half of a tier's rooms, monsters and chests to open the next (the game's own rule, `TierOpenShare`), Aurorim's band 6 to 10 (the game's), steps of 1/30 s.
+
+## The answers so far
+
+| Asked | Answer |
+|---|---|
+| Who reaches tier 5 and beats Aurorim? | **Warrior, Mage, Warlock, Rogue and Summoner have beaten him** (the Summoner in both of her runs that ended). The Martial Artist has reached tier 5 without a death and not met him yet: her one ended run was stopped by a fault of the game, cured since ([below](#to-the-end-rounds-4-and-5)) |
+| The heroes' strength against each other | From one or two wins each, so no more than a first look: the Summoner is the quickest (16.7 and 22.0 hours of game), the Warrior the slowest (28.5); the Mage alone died on her way (29 times, all in tier 5) |
+| Can each craft what she should? | Yes, by the documented rules, all six |
+| Are the heroes' crafts equal? | **No**: 107 usable things for the Mage, 86 for the Warlock and the Summoner, 82 for the Warrior, 77 for the Martial Artist, 56 for the Rogue ([below](#crafts)) |
+| What is each feature worth? | To fill (`mode=trial`) |
+| What was never met? | In whole dungeons too: every socket stone, the wards set, the librarian's table, most secondary abilities, slashes and high spells ([below](#what-no-run-has-used)) |
+| How far is the pilot to blame? | It was put on another tile 2 to 8 times a run, at least twice at the same places for every hero ([below](#the-pilot-itself)) |
+
+## How to run it
+
+```powershell
+# the game (editor closed); -Symbols: call stacks in its logs name their functions
+powershell -File pipeline\headless\package_fights.ps1 -Symbols
+python pipeline\headless\ue_headless.py deploy builds\headless_linux\Linux <build>
+# 1. every recipe by every hero: seconds of play a hero
+python pipeline\headless\run_jobs.py make craft.json <build> mode=craft
+# 2. each thing beside nothing given
+python pipeline\headless\run_jobs.py make trial1.json <build> mode=trial open_tiers=1 seeds=1+2+3
+python pipeline\headless\run_jobs.py make trial5.json <build> mode=trial open_tiers=5 seeds=1+2+3 trial_pack=8
+# 3. whole dungeons
+python pipeline\headless\run_jobs.py make runs.json <build> seeds=1+2+3
+# 4. the end alone: Aurorim as he is, then with fewer of his band
+python pipeline\headless\run_jobs.py make end.json <build> open_tiers=5 final_boss=1 kit=<kits.json> seeds=1+2+3
+python pipeline\headless\run_jobs.py make end2.json <build> open_tiers=5 final_boss=1 kit=<kits.json> boss_band=2-3 seeds=1+2+3
+# each list: played, then read
+python pipeline\headless\ue_headless.py run <list.json> <results folder>
+python pipeline\headless\run_jobs.py collect <results folder>
+```
+
+`run_jobs.py` alone lists every option. For the end alone she needs what she would carry at tier 5: without `kit` she meets him with her starting things. Two lists for one hero and seed have the same job names: give each its own results folder.
+
+## Tier 1 (round 1: `runs34a`, `max_tier=1`)
+
+| Hero | Minutes of game | Wall | Times real | Memory | Deaths | Put elsewhere | Fights | Crafts (kinds) | Rooms | Monsters | Chests |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Warrior | 15.0 | 200 s | 4.5 | 1.5 GB | 0 | 2 | 9 | 18 (18) | 24 of 46 | 9 of 14 | 37 of 74 |
+| Mage | 11.3 | 109 s | 6.2 | 1.6 GB | 0 | 2 | 10 | 4 (3) | 25 of 46 | 8 of 14 | 37 of 74 |
+
+(Tier 2 opens at half of the start set, as `docs/hero-balance.md` and the code say.)
+
+| Hero | Damage by weapon or spell (a blow) |
+|---|---|
+| Warrior | Primitive Shaman's Staff 74 % (38), Arming Sword 21 % (34), Longbow 5 % (15) |
+| Mage | Fire 47 % (27), Dark Fire 27 % (20), Frost Shard 26 % (25) |
+
+## Whole dungeons (round 2: `runs34a`, 240 minutes of wall at most)
+
+All six have ended. Nobody died; nobody opened tier 4.
+
+| Hero | Ended by | Game played | Wall | Times real | Tier reached | Tier 2: rooms of 343 | Monsters of 104 | Chests of some 702 | Bosses slain | Put elsewhere | Kinds crafted |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Warrior | wall time | 370 min | 240 min | 1.5 | 3 | 181 | 58 | 366 | 5 | 12 | 25 |
+| Mage | tier time | 345 min | 180 min | 1.9 | 3 | 213 | 69 | 411 | 4 | 12 | 11 |
+| Warlock | tier time | 252 min | 191 min | 1.3 | 2 | 126 | 38 | 231 | 1 | 18 | 4 |
+| Rogue | wall time | 170 min | 240 min | 0.7 | 3 | 215 | 69 | 400 | 4 | 14 | 8 |
+| Martial Artist | tier time | 255 min | 147 min | 1.7 | 2 | 46 | 17 | 62 | 1 | 41 | 7 |
+| Summoner | tier time | 252 min | 137 min | 1.8 | 2 | 53 | 16 | 94 | 1 | 5 | 3 |
+
+**This ranks the pilot, not the heroes**: autoplay counted itself stuck 414 (the Rogue) to 6233 times (the Mage) in a run, and at least one hero spent hours before ways she could not get through ([below](#the-pilot-itself)). One seed.
+
+### The time it takes
+
+| Hero | Times real time in tier 1 | As tier 2 begins | After some 20 to 40 minutes in it |
+|---|---|---|---|
+| Warrior | 4.4 to 5.1 | 2.4 | 1.4 |
+| Mage | 5.8 to 6.8 | 2.6 | 2.0 |
+| Rogue | 2.4 to 2.9 | 1.0 | 0.7 |
+
+- The servers differ, so only one hero's own column to column can be compared.
+- **A step cost two to three times as much once tier 2 opened, because of the prisoners' cloth.** The cloth of the prisoners in the cells was worked out every step for nobody to see: half of each step. With `p.ClothPhysics` 0 the Warrior with three tiers open played 8.9 to 9.0 times real time, with it 1.8 to 2.4 (two runs each, on two servers whose processors differ). The next build switches it off when nothing is drawn; on `runs34a` give `args=-dpcvars=p.ClothPhysics=0`.
+- An estimate, not a measure: at these rates the Mage opens tier 3 after about 110 minutes of game, the Warrior after about 160, the Rogue after 170 or more; the Rogue at 0.7 times real time may meet the 240 minutes of wall still in tier 2. Tier 3 has twice tier 2's new sets of rooms, so the cap of 240 game minutes a tier may be met there too. **As it stands no hero is likely to reach tier 5 within round 2's four hours**; that will say nothing of the hero.
+
+### To the end (rounds 4 and 5)
+
+Round 4 is `runs34b` with seed 1, round 5 `runs34c` with seeds 2 and 3; the limits are set past what tier 5 needs. A run ends when Aurorim falls, at 40 deaths in a tier, or after two hours of game without any gain.
+
+| Hero, seed | Ended | Hours of game | Tiers 2 / 3 / 4 / 5 opened at (hours) | Deaths | Put elsewhere | Fights | Aurorim: tries, the last one |
+|---|---|---|---|---|---|---|---|
+| Summoner 1 | **won** | 16.7 | 0.2 / 1.7 / 4.7 / 9.6 | 0 | 36 | 911 | 1, 38.8 s |
+| Mage 2 | **won** | 20.7 | 0.2 / 1.7 / 4.8 / 10.2 | 29, all in tier 5 | 72 | 936 | 8 |
+| Warlock 1 | **won** | 21.3 | 0.2 / 2.0 / 5.6 / 12.1 | 0 | 34 | 1000 | 1, 55.6 s |
+| Summoner 2 | **won** | 22.0 | 0.2 / 1.7 / 5.1 / 12.0 | 0 | 79 | to fill | 1, 42.8 s |
+| Rogue 2 | **won** | 25.8 | 0.2 / 1.8 / 5.2 / 11.5 | 0 | 99 | 863 | 1, 31.3 s |
+| Warrior 1 | **won** | 28.5 | 0.2 / 2.3 / 6.9 / 15.9 | 0 | 46 | 1016 | 1, 35.7 s |
+| Warlock 2 | stopped in tier 5: a fault (a great wall, set 0,2 room 31) | 30.3 | 0.2 / 2.0 / 6.6 / 16.0 | 0 | 65 | 1027 | not met |
+| Martial Artist 3 | stopped in tier 5: a fault (a usurper with no floor, set 4,0 room 22) | 22.2 | 0.2 / 2.1 / 6.0 / 11.9 | 0 | 43 | 832 | not met |
+| Warlock 3, Rogue 3, Mage 3 | stopped in tier 5: the same fault, set -3,4 room 42 | 19.1, 14.9, 14.4 | tier 5 at 12.7, 10.6, 9.8 | 0, 0, 7 | 43, 47, 31 | 774, 548, 656 | not met |
+| Rogue 1 | stopped in tier 4: a foe she struck at for two hours and never reached | 11.1 | 0.2 / 2.0 / 5.2 / - | 1 | 18 | 413 | not met |
+| Warrior 3 | stopped in tier 2: 40 deaths to one band, going back for her things with a dagger | 1.3 | 0.2 / - | 40 | 2 | 65 | not met |
+
+What it says and does not say:
+
+- **Every hero who came to Aurorim beat him**, five at the first try, in 31 to 56 seconds. The Mage needed eight.
+- **Every stop in tier 4 and 5 was a fault of the game or the pilot, none a hero too weak.** The faults are in [the table below](#the-pilot-itself) and are cured in `runs34e`; the stopped runs are played again there (round 6).
+- **The hours are the pilot's**: it opens every chest it can reach and walks back to what it left. The tiers opened are the fairer measure: tier 5 opens after 9.6 to 16.0 hours, the Summoner and the Mage first, the Warrior and the Warlock last.
+- One dungeon a seed: two runs of different seeds differ by the dungeon as much as by the hero (the Summoner's two by a third).
+- The runs of one seed cut short when the servers ran out of memory or a build was changed are left out.
+
+| Hero | What did her damage (share, a blow) |
+|---|---|
+| Warrior 1 | Alien Mace 58 % (137), Dwarf Crossbow 18 % (38), Knight's Flail 15 % (100), Crossbow 7 % (31) |
+| Mage 2 and 3 | Fire 32 % (34), Dark Fire 22 % (34), Bone Spear 14 % (53), Frost Shard 12 % (43), Gale 8 % (31), Ash Ward 6 % (29) |
+| Warlock 1 | Fire 34 % (37), Frost Shard 19 % (38), Bone Spear 10 % (60), Dwarf Crossbow 8 % (56), Curse of Rot 5 % (22) |
+| Warlock 2 and 3 | Fire 36 % (31), Frost Shard 23 % (38), Bone Spear 9 % (58), Dwarf Crossbow 9 % (52), Curse of Rot 7 % (26) |
+| Rogue 2 and 3 | Dwarf Crossbow 86 % (68), Crossbow 14 % (48) |
+| Martial Artist 3 | Fists 45 % (117), Straight Punch 13 % (32), Roundhouse Kick 11 % (108), Smashing Strike 11 % (85), Side Kick 10 % (59) |
+| Summoner 1 | Fire 50 % (46), Dark Fire 48 % (44); her summons 0 % |
+
+- **The Rogue never needed a dagger or a trap**: a crossbow did it all. **The Summoner's own summons did next to nothing**: either the pilot summons too seldom or they are weak; the trials are to say which.
+- Crafted by kinds: Martial Artist 37, Warrior 32, Mage 19, the others 15. The pilot makes what it can use at once, so this is less than each could have made (Mage 73 kinds, Warlock 40, Martial Artist 37, Rogue 16).
+
+## Crafts
+
+`mode=craft` on `runs34b` (2026-12-28, all six; `runs34a` gave the same numbers for five): each of the castle's 157 recipes tried through its station's own panel, with everything granted (parts, the recipe learned, its item looted, all five tiers open), then worn, wielded, drunk or read. On `runs34a` the Warrior's job reloaded the level without end ([below](#changed-since-runs34a)); a list takes 12 to 13 seconds of wall a hero now.
+
+| What she can make and use | Mage | Warlock | Rogue | Martial Artist | Summoner | Warrior | Of |
+|---|---|---|---|---|---|---|---|
+| **All** | **107** | **86** | **56** | **77** | **86** | **82** | 157 |
+| Potions (healing, mana, speed, elixirs) | 24 | 3 | 3 | 24 | 3 | 3 | 24 |
+| Draughts and resistance wards | 8 | 8 | 8 | 8 | 8 | 8 | 8 |
+| Scrolls | 36 | 24 | 0 | 0 | 36 | 0 | 36 |
+| Food | 19 | 19 | 19 | 19 | 19 | 19 | 19 |
+| Materials (ingots, inks) | 7 | 7 | 7 | 7 | 7 | 7 | 7 |
+| Repair | 7 | 7 | 7 | 7 | 7 | 7 | 7 |
+| Socket stones | 0 | 6 | 6 | 6 | 0 | 6 | 6 |
+| Runes (weapon, armour) | 0 | 3 | 3 | 3 | 0 | 3 | 3 |
+| Glyphs (a spell) | 3 | 3 | 0 | 0 | 3 | 0 | 3 |
+| Armour | 0 | 3 | 1 | 1 | 0 | 12 | 27 |
+| Shields | 0 | 0 | 0 | 0 | 0 | 5 | 5 |
+| Weapons | 0 | 0 | 0 | 0 | 0 | 9 | 9 |
+| Ring | 1 | 1 | 1 | 1 | 1 | 1 | 1 |
+| Angel Token | 1 | 1 | 0 | 1 | 1 | 1 | 1 |
+| Torch | 1 | 1 | 1 | 0 | 1 | 1 | 1 |
+
+| By the tier a recipe asks for | Mage | Warlock | Rogue | Martial Artist | Summoner | Warrior | Of |
+|---|---|---|---|---|---|---|---|
+| any | 46 | 55 | 51 | 51 | 46 | 52 | 55 |
+| 1 | 8 | 4 | 0 | 4 | 4 | 23 | 31 |
+| 2 | 15 | 10 | 4 | 9 | 10 | 5 | 17 |
+| 3 | 15 | 5 | 1 | 7 | 9 | 1 | 15 |
+| 4 | 10 | 6 | 0 | 2 | 8 | 1 | 11 |
+| 5 | 13 | 6 | 0 | 4 | 9 | 0 | 13 |
+| 7 to 29 (the deepiron grades) | 0 | 0 | 0 | 0 | 0 | 0 | 15 |
+
+- **"As she begins, 0 come out" is as it should be**: she starts with no material at all, so every recipe is refused for its parts. It says nothing else.
+- Nobody makes the 15 deepiron grades: the castle has five tiers.
+- **What each run could make with what it had found**, by tier, is written from `runs34b` on (`collect`: "could have made with what she found"): in whole dungeons the Mage 73 kinds, the Warlock 40, the Martial Artist 37, the Rogue 16.
+- The best of each kind by tier: the brewers' best healing or mana potion gives back 95 % at tier 5, everyone else's stays at 35 % from tier 2 on; the Warrior's best craft armour takes off 49 % of a blow (from tier 4), the Warlock's 29 %, the Rogue's and the Martial Artist's 24 %, the Mage's and the Summoner's none.
+
+**Where each part is found** is in [recipe_sources.md](recipe_sources.md): every recipe, its parts, who can use what comes out, and each part's place (dungeons, towns, caves, wilds, farms). The dungeons alone give the parts of 109 of the 157 recipes, with the towns 125, with the caves 146, with the wilds and farms all.
+
+### Against the rules as written
+
+`docs/game-guide.md` and `CLAUDE.md` give each class her own craft. The game does what they say:
+
+| Hero | Her own craft, as documented | Measured |
+|---|---|---|
+| Warrior | the forge: a tier-1 copy of a weapon, shield or armour she has looted | the forge's 22 are refused to the other five ("Only the Warrior works the forge"); she makes and can use all 22: 9 weapons, 5 shields, 8 sets of armour. In round 1 she forged 16 of them |
+| Mage | healing and mana potions; scrolls of every type | yes: 24 and 36 |
+| Warlock | scrolls of offense and curses | yes: 24 |
+| Rogue | none | none. The guide also lists Angel Tokens for her: she makes one but has no use for it (her arts rise by manuals) |
+| Martial Artist | healing and mana potions | yes: 24 |
+| Summoner | scrolls of every type | yes: 36 |
+
+### Are they equal?
+
+No. What sets them apart is each class's own craft; food, repairs, draughts and materials are everyone's.
+
+- **The Rogue has no craft of her own**, and from tier 3 up exactly one thing to make (a meal). She falls behind by tier: 4 things at tier 2, 1 at tier 3, none at 4 and 5.
+- **The Mage has two** (potions and scrolls) where every other class has one or none: 61 of the 87 things of tiers 1 to 5, against 40 (Summoner), 31 (Warlock), 30 (Warrior), 26 (Martial Artist), 5 (Rogue).
+- **The Warrior's stops at tier 1** by its rule: from tier 2 up nothing of the forge grows with her. Her list says so: 23 things at tier 1, 5 at tier 2, one each at tiers 3 and 4, none at 5.
+- **Things made that the maker cannot use**: socket stones and runes for the Mage and the Summoner ("Nothing to set it in": no weapon in hand, no armour), deepiron armour for both, the torch for the Martial Artist, the Angel Token for the Rogue.
+
+What I would change, for the user to decide: a craft of the Rogue's own that grows by tier (poisons and traps, by her arts); the forge's copies at the open tier instead of tier 1; the recipes a hero can never use hidden or marked on the panel.
+
+## What each thing is worth
+
+`mode=trial` (from `runs34b` on; to fill). For one hero, one thing at a time: every weapon, spell, scroll, ability, slash, socket stone, ring, armour, shield and used item she can have is given, used on a pack for some seconds, and set beside the same seconds with nothing given.
+
+| To fill, by hero and tier (`open_tiers`) | Damage dealt, times the plain | Damage taken, times the plain | Used, no effect seen | Never used |
+|---|---|---|---|---|
+| | | | | |
+
+What it can and cannot say:
+
+- The foes have 2000 times their health so that they last: whatever takes a **share** of their health counts far too much, and they may be counted as elites. Compare things of one kind.
+- She stands and strikes; she does not walk, dodge or run out of mana. A thing that helps by moving shows nothing here.
+- One seed is one trial: use three or more. A pack of three is always won with a kit; a pack of eight presses her.
+- This is not the plan's wording (pairs of whole fights to the end); it was chosen because it gives each thing the same time and needs no winner. `fight_jobs.py` still plays whole fights with a kit.
+
+## What no run has used
+
+**In whole dungeons (rounds 4 and 5), by nobody:** any socket stone, a ward set, the boss's teleporter, an Angel Token, a tome, the Charm, Echo and Lucky rings, the librarian's table. Only the Rogue drank a Speed potion, only the Warrior used a Shield item. **By kind:**
+
+| Kind | Used |
+|---|---|
+| Secondary abilities | the Rogue's 2 or 3 of 16; none by the other five |
+| Slashes | the Warrior 2 of some 30 |
+| Spells | Mage 8, Warlock 8; never Blizzard, Fireball, Meteor Storm, Soul Rend, Starfall, Void Rift, Apocalypse |
+| Scrolls | Mage 20, Warlock 30, Summoner 24; the highest never |
+| Stations | the anvil and the oven; the alchemist's by the Mage and the Martial Artist |
+
+Not used is not the same as not found: the pilot readies the spells it began with and spends no Angel Token. What these things are worth comes from the trials, which give each by hand.
+
+From round 1 (tier 1 only, one seed: most of these need a deeper tier to be found at all).
+
+| Kind | Warrior | Mage |
+|---|---|---|
+| Secondary abilities | none of 6 | none of 6 |
+| Slashes | none | not hers |
+| Scrolls | reads none | none |
+| Rings and charms | none | none |
+| Socket stones, wards | none | none |
+| Stations | not the alchemist's, librarian's, oven | not the librarian's, oven |
+| Weapons, spells | 3 families of weapon | 3 spells (Fire Bolt, Dark Fire, Frost Shard) |
+| Places | bookshelf, vault, prisoner, teleporter, usurper | the same |
+
+Round 2 has met a usurper. The full lists: `collect`. After the whole dungeons, what is still unused is given by hand (`kit=`) or measured by the trials.
+
+## The pilot itself
+
+- **Rooms with a pocket.** She was held at the same places in every hero's run of seed 1: set 0,0 rooms 34 and 0, set 0,-1 room 38, set -1,-1 room 41. Furniture cuts a few free tiles off from the rest of the room; no door, arena or cell had to do with it. She got in on the last straight steps to a chest, or by autoplay's jump, and no path over the tiles leads out. Each cost about two minutes of standing and two moves by hand.
+- **Ways she could not get through.** In rounds 2 and 3 every hero stood before some place for hours of game (the Mage in set 0,-1 from minute 21 to 170; all four who reached tier 3 in round 3 found next to nothing there). The places were played again on this machine with what stood in the way written down (`snag`: the mesh and where). Four causes, the first three faults of the game that hold a player too:
+
+  | What | Where | Cure |
+  |---|---|---|
+  | **A wall's collision 5 m longer than its stone.** `SM_ST_MainHall_LargeWall_02` (Dwarven Citadel; `Wall_Block` of the dwarven halls on every dungeon map) is drawn 3 m wide; its collision ran 5 m past it on one side, over the open doorways there. Of the castle's 90 meshes the only one whose collision reaches 15 cm or more past what is drawn | tier 3's dwarven sets | `987 walls`: a box of the drawn wall |
+  | **A teleport trap into a locked vault**, its key in another room: no way out | set 1,1, the Martial Artist | the trap chooses no locked room, and a vault opens from the inside (`rd.WayOut34`) |
+  | **A crusher's block across a hallway**: 90 cm high, 38 cm free beside it; it could only be jumped | set 0,-1, the Mage and the Martial Artist | in a hallway the block stands 40 cm high, under her step; in a room as before (`rd.WayOut34`) |
+  | **The pilot's own**: near a tile's middle it left that point out and cut the corner into the door's jamb; within 2.5 m of a goal it went straight on, through a wall too | all tiers | the straight way only where a body of her size has room; only within one room |
+  | **Weapons behind the wall.** In a round armory a table's place can lie outside the room: the table was refused, its four weapons were laid there all the same, 3 m behind the wall. A player never sees them; the pilot walked at the wall | sets -1,0 (seed 1), 2,-1, -2,-1, -3,0 (seed 2), 2,0 (seed 3) | the table nearer the room's middle, off its lanes; no table, no weapons (`rd.WayOut34`) |
+  | **A usurper with no floor under him.** In a round throne room the place before the throne can lie outside the floor: he was set there, fell out of the dungeon and was never seen | set -3,4 (seed 3) | such a monster is set on the room's nearest free tile (`rd.WayOut34`). The Mage of round 5, put down there by the pilot, fell for two hours and her run ended; the pilot puts her only on a floor now |
+  | **A crusher's landed block still a way.** Every hidden box that held her was one, 90 cm high: the paths went through it | rooms of every tier | its tile is no way any more; where that would cut a room, or before a door, it is sunk to 40 cm |
+  | **Ways through locked vaults.** 79 of 99 stops at a door were a vault's; F says "vault locked", as it should | all tiers | the paths go round a locked vault, the monsters' too; the pilot leaves what is behind one until it has the key |
+
+  Played again with the cures, 19 minutes of game at each place: all four went on (no move by hand at the three walls and doors; one in the Mage's, a foe not reached). `868 wayout34` measures every doorway of nine sets with a body of her size, and opens a vault from the inside.
+- **Would a player be held there too? Not known.** The next build finds out: it looks for a way out on foot in steps of 50 cm, then with a jump, and writes which it was (`walk`, `jump`, `none`). `none` would be a fault of the game's furniture.
+- **`TVector::Rotation(): ... contains NaN`** came once in the runs of the Warrior, Mage, Rogue and Martial Artist (the engine says it once a process). No harm was seen. The call stack was written by the next build: a monster's own step in a chase is no number. **Why is not known**; such a step is not taken any more, and is written down (`RDNAN34`).
+
+## Changed since `runs34a`
+
+In `runs34b` and later:
+
+- A pocket is walked or jumped out of; when she must be put elsewhere, only on a tile that leads on.
+- **The level can no longer be left.** The Warrior's recipe job stood beside the forge, which is near the castle's way back to the town. Her F took that way; the town is not in the package, the engine opened the castle again with no hero, and so 746 times in 35 minutes, each time deleting the lines written before. The way back is shut in a run, the file is never deleted by a later level, and a run whose level is left ends as an error. *Runs on `runs34a` can still meet this.*
+- **The stations' own F is tried again.** `runs34a` says no station opens with F: the check stood on the middles of the four nearest free tiles, out of F's reach. It proves nothing about the game; both heroes used the anvil in their runs. It stands close round each station now.
+- `doing` no longer keeps an old word when she has no goal.
+- `mode=trial`; the amounts, the slots and "could have made"; what a step costs.
+- `map` and `trail` lines: each set of rooms as she comes to it, and her way, a point a second of the game's clock with the place she is going to (the dashboard's maps); `mode=map` the whole dungeon of a seed.
+- F at a shut door autoplay left shut (three of round 4's first twenty rescues), and no more tries at an arena's or a throne room's marker, which has nothing to press F at (51 times in its first two hours of play).
+- `at=<x>,<y>` begins a run at a place of an earlier one (with `open_tiers`): a fault is tried again in minutes.
+- A foe her blows do not reach is given up after 150 seconds, being hurt by it or not (the Rogue of round 4 struck at one for over two hours, 6,686 blows, none landed); a set she has died in three times is left for half an hour (the Warrior of round 5 died 40 times to one band, going back for her things with a dagger).
+- A run ends itself after two hours of game without any gain ("not reached: two hours without any gain"); its other limits are set past what tier 5 needs.

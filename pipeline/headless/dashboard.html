@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dungeon runs</title>
+<style>
+:root{color-scheme:light;--page:#f9f9f9;--surface:#fff;--ink:#191919;--ink2:#666;--line:#e7e7e7;--accent:#257de0;--track:#cce3fd;--other:#b9b9b9;--good:#0aac23;--warn:#fbb315;--crit:#dc3c3d;--been:#b9d8fb;--room:#ececec;--hall:#f4f4f4;--edge:#d2d2d2}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--page:#0b0b0b;--surface:#191919;--ink:#efefef;--ink2:#9c9c9c;--line:#303030;--accent:#338ced;--track:#17324f;--other:#5c5c5c;--been:#2a5c91;--room:#272727;--hall:#202020;--edge:#3d3d3d}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:15px/1.45 system-ui,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1500px;margin:0 auto;padding:24px 24px 48px}
+header{display:flex;flex-wrap:wrap;gap:4px 32px;align-items:baseline;margin-bottom:20px}
+h1{font-size:24px;margin:0;font-weight:650}
+h2{font-size:19px;margin:32px 0 10px;font-weight:650}
+h2 .about{font-size:15px;font-weight:400;color:var(--ink2);margin-left:14px}
+.sum{font-size:17px}
+#fresh{margin-left:auto;color:var(--ink2)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:8px;overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th{font-weight:500;color:var(--ink2);text-align:left;padding:10px 14px;white-space:nowrap;border-bottom:1px solid var(--line)}
+td{padding:14px;vertical-align:top;border-bottom:1px solid var(--line)}
+tr:last-child td{border-bottom:0}
+.dim{color:var(--ink2)}
+.sub{color:var(--ink2);font-size:13px}
+.name{font-weight:650;font-size:16px}
+.nw{white-space:nowrap}
+.tiers{display:flex;gap:2px;width:150px;margin:7px 0 5px}
+.tiers i{flex:1;height:8px;background:var(--track);border-radius:2px;overflow:hidden}
+.tiers b{display:block;height:100%;background:var(--accent)}
+.need{display:grid;grid-template-columns:64px 96px auto;gap:3px 10px;align-items:center;white-space:nowrap;font-size:13px}
+.bar{height:6px;background:var(--track);border-radius:3px;overflow:hidden}
+.bar b{display:block;height:100%;background:var(--accent);border-radius:0 3px 3px 0}
+.flag{display:inline-flex;gap:6px;align-items:baseline;font-size:13px;white-space:nowrap}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+.slots{display:flex;gap:4px;margin:7px 0 5px}
+.slots i{width:22px;height:10px;border-radius:2px;border:1px solid var(--accent)}
+.slots i.on{background:var(--accent)}
+.val{font-size:17px;font-weight:600;white-space:nowrap}
+.stack{display:flex;gap:2px;height:8px;width:170px;margin:7px 0 4px;background:var(--track);border-radius:3px;overflow:hidden}
+.stack b{height:100%}
+svg{display:block;width:170px;height:34px;margin:4px 0 2px;cursor:crosshair}
+.key{display:flex;gap:18px;flex-wrap:wrap;color:var(--ink2);font-size:13px;margin:8px 2px 0}
+.key i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--page);padding:5px 9px;border-radius:5px;font-size:13px;white-space:nowrap;display:none;z-index:9}
+.empty{padding:22px 16px;color:var(--ink2)}
+.maps{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:12px}
+.map{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+.map.big{grid-column:1/-1}
+.map .top{display:flex;gap:4px 12px;align-items:baseline;flex-wrap:wrap}
+.map .top .sub{margin-right:auto}
+.map canvas{display:block;width:100%;height:320px;margin-top:8px;cursor:crosshair}
+.map.big canvas{height:min(76vh,1100px);cursor:grab}
+.map p{margin:6px 0 0;min-height:19px}
+button{font:inherit;font-size:13px;color:var(--ink);background:none;border:1px solid var(--line);border-radius:5px;padding:3px 10px;cursor:pointer}
+button:hover{border-color:var(--ink2)}
+button[aria-pressed=true]{background:var(--ink);color:var(--page);border-color:var(--ink)}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+h2 .pick{display:inline-flex;gap:4px;margin-left:14px;vertical-align:2px}
+@media (max-width:640px){main{padding:16px 12px 32px}.maps{grid-template-columns:1fr}#fresh{margin-left:0}}
+</style>
+</head>
+<body>
+<main>
+<header><h1>Dungeon runs</h1><span class="sum" id="sum">Connecting to the servers…</span><span id="fresh"></span></header>
+<div id="runs"></div>
+<section id="where" hidden>
+<h2>Where they are<span class="pick"><button id="near" aria-pressed="true">Around her</button><button id="all" aria-pressed="false">Everywhere she has been</button></span></h2>
+<div class="maps" id="maps"></div>
+<div class="key"><span><i style="background:var(--been)"></i>Rooms and hallways she has been in</span><span><i style="background:var(--room);outline:1px solid var(--edge)"></i>Not been in yet</span><span><i style="background:var(--accent);height:3px;margin-bottom:3px"></i>The way she went</span><span><i style="background:var(--accent);border-radius:50%"></i>Where she is</span><span><i style="border:2px solid var(--ink);border-radius:50%;width:11px;height:11px;margin-bottom:-1px"></i>Where she is going</span></div>
+</section>
+<h2>Servers</h2>
+<div class="panel" id="hosts"></div>
+<div class="key"><span><i style="background:var(--accent)"></i>Memory used by dungeon runs</span><span><i style="background:var(--other)"></i>Memory used by everything else</span><span>The small charts show the last 10 minutes.</span></div>
+<div id="over"></div>
+</main>
+<div id="tip"></div>
+<script>
+const $ = s => document.querySelector(s), tip = $('#tip');
+// (every value goes in as text, never as markup)
+function el(tag, cls, ...kids){ const e = document.createElement(tag); if(cls) e.className = cls; for(const k of kids) if(k !== null && k !== undefined) e.append(k); return e; }
+function table(heads, rows){ return el('table', '', el('thead', '', el('tr', '', ...heads.map(h => el('th', '', h)))), el('tbody', '', ...rows)); }
+const pct = x => Math.round(x) + ' %', gb = x => x.toFixed(1), mb = x => x < .1 ? Math.round(x * 1000) + ' KB/s' : (x < 10 ? x.toFixed(1) : Math.round(x)) + ' MB/s';
+const span = s => { s = Math.max(0, Math.round(s / 60)); return s < 60 ? s + ' min' : Math.floor(s / 60) + ' h ' + String(s % 60).padStart(2, '0') + ' min'; };
+const clock = t => new Date(t * 1000).toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'});
+const hero = h => (h || '').replace(/([a-z])([A-Z])/g, '$1 $2');
+const fill = (w, c) => { const b = el('b'); b.style.width = Math.max(0, Math.min(100, w)) + '%'; if(c) b.style.background = c; return b; };
+function flag(color, words){ const d = el('span', 'dot'); d.style.background = color; return el('span', 'flag', d, words); }
+function needs(j){          // ("53/343 16/104 94/703" and the share that opens the next tier)
+  const names = ['Rooms', 'Monsters', 'Chests'], share = j.tier_share || .5;
+  return (j.done || '').split(' ').map((p, i) => { const [a, b] = p.split('/').map(Number); return {name: names[i], have: a, need: Math.ceil(b * share), all: b}; }).filter(x => x.name && x.all > 0);
+}
+const TASKS = {room: 'exploring a new room', chest: 'going to a chest', kill: 'hunting a monster', boss: 'going to a boss', pile: 'fetching her things', pickup: 'picking something up', shrine: 'going to a shrine or fountain', fixture: 'going to a shrine or fountain', vault: 'opening the vault', shelf: 'searching the shelves', ring: 'taking a teleport ring', pad: 'going to a teleporter', portal: 'walking to the next set of rooms', out: 'getting out of a corner', station: 'going to craft'};
+// (what she is walking to; what autoplay said last may be an hour old, a fight is not)
+function task(j){ const g = (j.goal || '').split(' ')[0]; return /^fight/.test(j.doing || '') && (!TASKS[g] || g === 'kill' || g === 'boss') ? j.doing : TASKS[g] || j.doing || ''; }
+const stampOf = id => (id.match(/\.(\d{10})\.\d+$/) || [])[1] || '', roundName = r => /^round\d+$/i.test(r.name) ? 'Round ' + r.name.slice(5) : r.name;
+const ENDS = {'won': 'beat the final boss', 'not reached: tier time': 'time limit for one tier (game clock)', 'not reached: wall time': 'time limit for the round', 'not reached: deaths': 'too many deaths'};
+function place(j){
+  const n = needs(j), last = j.tiers || 5, part = n.length ? Math.min(...n.map(x => Math.min(1, x.have / x.need))) : 0, bar = el('div', 'tiers');
+  for(let i = 1; i <= last; ++i) bar.append(el('i', '', fill(i < j.tier ? 100 : i === j.tier ? part * 100 : 0)));
+  return el('td', 'nw', el('div', 'val', `Tier ${j.tier ?? '?'} of ${last}`), bar, el('div', 'sub', (j.bosses || []).length ? `${j.bosses.length} ${j.bosses.length === 1 ? 'boss' : 'bosses'} beaten` : 'no boss beaten yet'));
+}
+function runRow(j, h){
+  const n = el('div', 'need');
+  for(const x of needs(j)) n.append(el('span', 'dim', x.name), el('div', 'bar', fill(100 * x.have / x.need)), el('span', '', `${x.have} of ${x.need}`));
+  const still = (j.still_s || 0) > 600, left = j.wall_minutes ? j.wall_minutes * 60 - (j.wall_s || 0) - (j.quiet_s || 0) : null, took = (j.wall_s || 0) + (j.quiet_s || 0), speed = j.wall_s > 5 ? j.t / j.wall_s : null;
+  return el('tr', '',
+    el('td', 'nw', el('div', 'name', hero(j.hero) || j.id), el('div', 'sub', `${h.host}${j.mode && j.mode !== 'run' ? ', ' + j.mode : ''}${j.seed ? ', seed ' + j.seed : ''}`)),
+    j.hero ? place(j) : el('td', 'dim', 'no word from it yet'),
+    el('td', '', n),
+    el('td', '', el('div', '', j.room || ''), el('div', 'sub', task(j)), still ? flag('var(--warn)', `Stuck? No progress for ${span(j.still_s)}`) : null),
+    el('td', 'nw', el('div', '', j.hp === undefined ? '' : 'Health ' + pct(j.hp * 100)), el('div', 'sub', `${j.deaths || 0} deaths, ${j.rescues || 0} rescues`), el('div', 'sub', `${j.kills || 0} kills, ${j.crafts || 0} items made`)),
+    el('td', 'nw', el('div', 'val', span(took)), el('div', 'sub', left === null ? '' : left > 0 ? `stops after ${span(left)} more` : 'finishing'), el('div', 'sub', speed ? `game clock ${span(j.t || 0)}, ${speed.toFixed(1)} × speed` : '')));
+}
+function spark(hist, get, top, words){
+  const W = 170, H = 34, ns = 'http://www.w3.org/2000/svg', s = document.createElementNS(ns, 'svg'); s.setAttribute('viewBox', `0 0 ${W} ${H}`); s.setAttribute('role', 'img'); s.setAttribute('aria-label', 'last 10 minutes');
+  if(hist.length < 2) return s;
+  const t1 = hist[hist.length - 1][0], t0 = t1 - 600, X = t => (t - t0) / 600 * (W - 5) + 1, Y = v => H - 2 - Math.min(1, v / top) * (H - 7), pts = hist.filter(p => p[0] >= t0).map(p => [X(p[0]), Y(get(p)), p]);
+  const add = (n, a) => { const e = document.createElementNS(ns, n); for(const k in a) e.setAttribute(k, a[k]); s.append(e); return e; };
+  add('line', {x1: 0, x2: W, y1: H - 1.5, y2: H - 1.5, stroke: 'var(--line)'});
+  add('path', {d: 'M' + pts.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join('L'), fill: 'none', stroke: 'var(--accent)', 'stroke-width': 2, 'stroke-linejoin': 'round'});
+  const dot = add('circle', {r: 4, fill: 'var(--accent)', stroke: 'var(--surface)', 'stroke-width': 2, cx: pts[pts.length - 1][0], cy: pts[pts.length - 1][1]});
+  s.onmousemove = e => { const x = (e.clientX - s.getBoundingClientRect().left) / s.getBoundingClientRect().width * W, p = pts.reduce((a, b) => Math.abs(b[0] - x) < Math.abs(a[0] - x) ? b : a);
+    dot.setAttribute('cx', p[0]); dot.setAttribute('cy', p[1]); hold = true; tip.textContent = `${clock(p[2][0])}: ${words(p[2])}`; tip.style.display = 'block'; tip.style.left = Math.min(innerWidth - tip.offsetWidth - 8, e.clientX + 12) + 'px'; tip.style.top = e.clientY - 34 + 'px'; };
+  s.onmouseleave = () => { hold = false; tip.style.display = 'none'; dot.setAttribute('cx', pts[pts.length - 1][0]); dot.setAttribute('cy', pts[pts.length - 1][1]); };
+  return s;
+}
+let hold = false;
+// ---- the maps: a dungeon's rooms (the same for every hero of one seed), the rooms she entered, her way, a point a second of the game's clock
+const LAY = {}, MAPS = {}, view = {near: true}, get = async u => (await fetch(u)).json();
+const ink = () => { const c = getComputedStyle(document.documentElement), o = {}; for(const k of ['surface', 'ink', 'ink2', 'line', 'accent', 'been', 'room', 'hall', 'edge']) o[k] = c.getPropertyValue('--' + k).trim(); return o; };
+let INK = ink(); matchMedia('(prefers-color-scheme:dark)').addEventListener('change', () => { INK = ink(); for(const k in MAPS) MAPS[k].stale = true; });
+class HeroMap {
+  constructor(id){
+    this.id = id; this.path = []; this.rooms = []; this.been = new Map(); this.base = document.createElement('canvas'); this.clear(); this.stale = true; this.v = null; this.own = null;
+    this.name = el('span', 'name'); this.sub = el('span', 'sub'); this.more = el('button', '', 'Enlarge'); this.c = el('canvas'); this.c.setAttribute('role', 'img'); this.says = el('p', 'sub');
+    this.e = el('div', 'map', el('div', 'top', this.name, this.sub, this.more), this.c, this.says);
+    this.more.onclick = () => { const big = this.e.classList.toggle('big'); this.more.textContent = big ? 'Make small' : 'Enlarge'; this.own = null; this.stale = true; };
+    this.c.onwheel = e => { if(!this.e.classList.contains('big') || !this.v) return; e.preventDefault(); const f = Math.exp(-e.deltaY * .0015), [x, y] = this.at(e), v = this.v; this.own = {s: Math.max(.4, Math.min(40, v.s * f)), x: 0, y: 0}; const w = this.c.clientWidth / 2, h = this.c.clientHeight / 2; this.own.x = x - (e.offsetX - w) / this.own.s; this.own.y = y - (e.offsetY - h) / this.own.s; this.stale = true; };
+    this.c.onpointerdown = e => { if(this.e.classList.contains('big') && this.v){ this.drag = [e.clientX, e.clientY, this.v.x, this.v.y]; this.c.setPointerCapture(e.pointerId); } };
+    this.c.onpointerup = () => { this.drag = null; };
+    this.c.ondblclick = () => { this.own = null; this.stale = true; };
+    this.c.onpointermove = e => { if(this.drag){ this.own = {s: this.v.s, x: this.drag[2] - (e.clientX - this.drag[0]) / this.v.s, y: this.drag[3] - (e.clientY - this.drag[1]) / this.v.s}; this.stale = true; return; }
+      const r = this.v && this.under(...this.at(e)); if(!r){ hold = false; tip.style.display = 'none'; return; }
+      const t = this.been.get(r.set + ':' + r.i); tip.textContent = `${r.kind}, tier ${r.ring}: ` + (t === undefined ? 'not entered yet' : `entered at ${span(t)} of game time`);
+      hold = true; tip.style.display = 'block'; tip.style.left = Math.min(innerWidth - tip.offsetWidth - 8, e.clientX + 12) + 'px'; tip.style.top = e.clientY - 34 + 'px'; };
+    this.c.onpointerleave = () => { hold = false; tip.style.display = 'none'; };
+  }
+  at(e){ return [(e.offsetX - this.c.clientWidth / 2) / this.v.s + this.v.x, (e.offsetY - this.c.clientHeight / 2) / this.v.s + this.v.y]; }
+  under(x, y){ for(const r of (LAY[this.key] || {}).rooms || []) if(!r.hall && x >= r.x0 && x < r.x1 && y >= r.y0 && y < r.y1 && (!r.mask || r.mask[Math.floor(y - r.y0) * (r.x1 - r.x0) + Math.floor(x - r.x0)] === '1')) return r; }
+  tile(x, y){ const L = LAY[this.key]; return [(x - L.ox) / L.size + .5, (y - L.oy) / L.size + .5]; }
+  async look(j){
+    this.key = j.layout; const L = LAY[this.key] ||= {n: 0, rooms: [], by: {}}; this.name.textContent = hero(j.hero) || j.id; this.sub.textContent = `tier ${j.tier ?? '?'}${j.seed ? ', seed ' + j.seed : ''}`; this.to = j.to; this.goal = j.goal || ''; this.says.textContent = task(j) + (j.room ? `; last new room: ${j.room}` : '');
+    this.c.setAttribute('aria-label', `Map of ${hero(j.hero)}: ${this.says.textContent}`);
+    if(!L.busy){ L.busy = true; try{ const d = await get(`/layout?key=${encodeURIComponent(this.key)}&n=${L.n}`); if(d.sets) lay(L, d); }finally{ L.busy = false; } }
+    const d = await get(`/track?id=${encodeURIComponent(this.id)}&born=${this.born || ''}&p=${this.path.length}&r=${this.rooms.length}`); if(!d.born || !L.n){ this.stale = true; return; }
+    if(d.born !== this.born){ this.born = d.born; this.path = []; this.rooms = []; this.been.clear(); this.clear(); }
+    if(d.p !== this.path.length || d.r !== this.rooms.length) return;          // (an answer to an older question)
+    for(const n of d.path) this.path.push(n);
+    for(const r of d.rooms){ this.rooms.push(r); const k = r[0] + ':' + r[1]; if(!this.been.has(k)) this.been.set(k, r[2]); }
+    this.grow(L); this.stale = true;
+  }
+  // ---- her way: points in tiles; far[i]: no walk leads to point i (a teleport, a fall). She stands f along the piece from point k to the next; lit: the rooms and hallways the dot has passed
+  clear(){ this.way = []; this.far = []; this.k = 0; this.f = 0; this.left = 0; this.speed = 0; this.lit = new Set(); this.sets = 0; this.read = 0; this.known = new Set(); }
+  long(i){ const a = this.way[i - 1], b = this.way[i]; return this.far[i] ? 8 : Math.hypot(b[0] - a[0], b[1] - a[1]); }
+  add(p, far){ this.way.push(p); this.far.push(far || this.way.length < 2); if(this.way.length > 1) this.left += this.long(this.way.length - 1); }
+  grow(L){
+    const exact = this.path.length > 0, at = [this.k, this.f], first = !this.way.length;
+    if(this.sets !== L.n){ this.clear(); this.sets = L.n; }          // (more of the dungeon is known: her way is laid over it anew)
+    if(exact) for(; this.read < this.path.length; this.read += 2){ const p = this.tile(this.path[this.read], this.path[this.read + 1]), q = this.way[this.way.length - 1]; this.add(p, q && Math.hypot(p[0] - q[0], p[1] - q[1]) > 8); }
+    else for(; this.read < this.rooms.length; ++this.read){          // (a run that writes no way: the shortest walk to each new room, through hallways and the rooms she had been in; none, or one too long for its time, is a teleport)
+      const [set, n, t] = this.rooms[this.read], r = L.by[set + ':' + n]; if(!r) continue; this.known.add(r.key);
+      const a = this.way[this.way.length - 1], b = spot(L, r), w = a && route(L, this.known, a, b); let d = 0; if(w) for(let i = 1; i < w.length; ++i) d += Math.hypot(w[i][0] - w[i - 1][0], w[i][1] - w[i - 1][1]);
+      if(w && d * 3 < 15 * Math.max(1, t - this.time)) for(const q of w.slice(1)) this.add(q, false); else this.add(b, true); this.time = t;
+    }
+    if(this.k || this.f || !this.way.length || this.lit.size) return;
+    const n = this.way.length - 1, k = first || !exact ? n : Math.min(at[0], n); for(let i = 1; i <= k; ++i){ this.light(L, i); this.left -= this.long(i); } this.k = k; this.f = k < n ? at[1] : 0; this.touch(L, this.way[k]);
+  }
+  touch(L, p){ const r = under(L, p[0], p[1]); if(r) this.lit.add(r.key); }
+  light(L, i){ const a = this.way[i - 1], b = this.way[i]; if(this.far[i]) return this.touch(L, b); const n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / .4); for(let k = 0; k <= n; ++k) this.touch(L, n ? [a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n] : b); }
+  walk(L, dt){          // (she glides along her way, the faster the more of it is left: what came in is walked in about the time until the next word)
+    const n = this.way.length - 1; if(this.k >= n){ this.speed = 0; if(this.rest !== this.rooms.length + ':' + this.sets){ this.rest = this.rooms.length + ':' + this.sets; for(const k of this.been.keys()) if(L.by[k]) this.lit.add(k); this.stale = true; } return; }
+    this.speed += (Math.max(3, this.left / 2.5) - this.speed) * (1 - Math.exp(-dt / .3)); let d = STILL.matches ? Infinity : this.speed * dt; this.stale = true;
+    while(this.k < n){ const s = this.long(this.k + 1); if(this.f + d < s){ this.f += d; this.left -= d; break; } d -= s - this.f; this.left -= s - this.f; this.f = 0; this.light(L, ++this.k); }
+    const h = this.her(); if(!this.far[this.k + 1]) this.touch(L, h.p);
+  }
+  her(){ const a = this.way[this.k], b = this.way[this.k + 1]; if(!a) return null; const s = b ? this.long(this.k + 1) : 0, t = s ? this.f / s : 0; return {p: b ? [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t] : a, way: b && s > .1 && !this.far[this.k + 1] ? Math.atan2(b[1] - a[1], b[0] - a[0]) : null, sure: this.path.length > 0}; }
+  draw(dt){
+    const L = LAY[this.key]; if(L && L.n) this.walk(L, dt);
+    const box = this.c.getBoundingClientRect(), w = this.c.clientWidth, h = this.c.clientHeight, dpr = devicePixelRatio || 1; if(!w || box.bottom < 0 || box.top > innerHeight) return; if(this.c.width !== Math.round(w * dpr) || this.c.height !== Math.round(h * dpr)){ this.c.width = this.base.width = Math.round(w * dpr); this.c.height = this.base.height = Math.round(h * dpr); this.stale = true; }
+    if(!this.stale) return; this.stale = false;
+    const g = this.c.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h); if(!L || !L.n){ g.fillStyle = INK.ink2; g.font = '14px system-ui,"Segoe UI",sans-serif'; g.fillText('The rooms of this dungeon are not known yet.', 0, 24); this.v = null; return; }
+    const me = this.her(); let v = this.own;
+    if(!v){
+      if(view.near) v = me ? {x: me.p[0], y: me.p[1], s: Math.min(w, h * 1.3) / 74} : {x: 0, y: 0, s: h / 90};
+      else { let x0 = -20, y0 = -20, x1 = 20, y1 = 20; for(const k of this.been.keys()){ const r = L.by[k]; if(r){ x0 = Math.min(x0, r.x0); y0 = Math.min(y0, r.y0); x1 = Math.max(x1, r.x1); y1 = Math.max(y1, r.y1); } } v = {x: (x0 + x1) / 2, y: (y0 + y1) / 2, s: Math.min(w / (x1 - x0 + 8), h / (y1 - y0 + 8))}; }
+      const u = this.v, t = 1 - Math.exp(-dt / .18); if(u && !STILL.matches && Math.abs(u.x - v.x) * v.s + Math.abs(u.y - v.y) * v.s + 300 * Math.abs(u.s / v.s - 1) > .5){ v = {x: u.x + (v.x - u.x) * t, y: u.y + (v.y - u.y) * t, s: u.s + (v.s - u.s) * t}; this.stale = true; }          // (the view follows her, and widens, without a jump)
+    }
+    this.v = v; const X = x => (x - v.x) * v.s + w / 2, Y = y => (y - v.y) * v.s + h / 2, seen = r => X(r.x1) > 0 && X(r.x0) < w && Y(r.y1) > 0 && Y(r.y0) < h;
+    const as = [w, h, dpr, v.x, v.y, v.s, this.lit.size, L.n, INK.surface].join(); if(as !== this.as){ this.as = as; this.floor(this.base.getContext('2d'), L, v, w, h, dpr, X, Y, seen); }
+    g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(this.base, 0, 0); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    // ---- the way she went, where the run writes it: the last minute of it stronger
+    g.strokeStyle = INK.accent; g.lineJoin = 'round'; g.lineCap = 'round';
+    if(me && me.sure){ const line = (from, by, wide, a) => { g.globalAlpha = a; g.lineWidth = wide; g.beginPath(); let pen = false; for(let i = from; i <= this.k + by; i += by){ const e = i > this.k, q = e ? me.p : this.way[i], x = X(q[0]), y = Y(q[1]), on = x > -99 && x < w + 99 && y > -99 && y < h + 99; let cut = !on || !pen; for(let j = Math.max(1, i - by + 1); j <= Math.min(i, this.k + 1) && !cut; ++j) cut = this.far[j]; if(cut) g.moveTo(x, y); else g.lineTo(x, y); pen = on; if(e) break; } g.stroke(); g.globalAlpha = 1; };
+      line(Math.max(0, this.k - 20000), v.s < 4 ? 3 : 1, 1.25, .45); line(Math.max(0, this.k - 60), 1, 2.5, 1); }
+    const go = this.to ? this.tile(...this.to.split(',').map(Number)) : (m => { const r = m && L.by[m[1] + ':' + m[2]]; return r && [(r.x0 + r.x1) / 2, (r.y0 + r.y1) / 2]; })(this.goal.match(/^room room:(-?\d+,-?\d+):(\d+)/));
+    if(go){ g.beginPath(); g.arc(X(go[0]), Y(go[1]), 6, 0, 7); g.lineWidth = 4; g.strokeStyle = INK.surface; g.stroke(); g.lineWidth = 2; g.strokeStyle = INK.ink; g.stroke(); }
+    if(me){ const a = X(me.p[0]), b = Y(me.p[1]); g.beginPath(); g.arc(a, b, 6, 0, 7); g.lineWidth = 4; g.strokeStyle = INK.surface; g.stroke(); g.fillStyle = INK.accent; if(me.sure) g.fill(); else { g.globalAlpha = .35; g.fill(); g.globalAlpha = 1; g.lineWidth = 2; g.strokeStyle = INK.accent; g.stroke(); }
+      if(me.way !== null){ const t = me.way; g.beginPath(); g.moveTo(a + 15 * Math.cos(t), b + 15 * Math.sin(t)); g.lineTo(a + 8 * Math.cos(t + .6), b + 8 * Math.sin(t + .6)); g.lineTo(a + 8 * Math.cos(t - .6), b + 8 * Math.sin(t - .6)); g.fillStyle = INK.accent; g.fill(); } }
+  }
+  floor(g, L, v, w, h, dpr, X, Y, seen){          // (rooms, hallways, doors, the tiers' borders: kept as a picture until the view or what she has seen changes)
+    g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h); const on = L.rooms.filter(seen), edge = [];
+    for(const [hall, been, ink] of [[true, false, INK.hall], [true, true, INK.been], [false, false, INK.room], [false, true, INK.been]]){
+      g.fillStyle = ink; g.beginPath();
+      for(const r of on) if(r.hall === hall && this.lit.has(r.key) === been){ if(r.runs) for(const [a, b, c] of r.runs) g.rect(X(a), Y(c), (b - a) * v.s + .4, v.s + .4); else { g.rect(X(r.x0), Y(r.y0), (r.x1 - r.x0) * v.s, (r.y1 - r.y0) * v.s); if(!hall) edge.push(r); } }
+      g.fill();
+    }
+    if(v.s > 1.6){ g.strokeStyle = INK.edge; g.lineWidth = 1; g.beginPath(); for(const r of edge) g.rect(X(r.x0), Y(r.y0), (r.x1 - r.x0) * v.s, (r.y1 - r.y0) * v.s); g.stroke(); }
+    if(v.s > 3){ g.fillStyle = INK.edge; for(const [x, y] of L.doors){ const a = X(x), b = Y(y); if(a > 0 && a < w && b > 0 && b < h) g.fillRect(a - 2, b - 2, 4, 4); } }
+    g.strokeStyle = INK.edge; g.lineWidth = 1; g.setLineDash([4, 4]); g.fillStyle = INK.ink2; g.font = '12px system-ui,"Segoe UI",sans-serif';
+    for(let t = 1; t <= 5; ++t){          // (each ring's border, its name at its upper left corner or where its border comes into view)
+      const e = L.side * (t - .5), i = L.side * (t - 1.5), x = Math.max(4, X(-e) + 5), y = Math.max(14, Y(-e) + 14); g.strokeRect(X(-e), Y(-e), 2 * e * v.s, 2 * e * v.s);
+      if((X(-e) > 0 || Y(-e) > 0) && x < Math.min(w, X(e)) - 40 && y < Math.min(h, Y(e)) && !(t > 1 && x + 36 > X(-i) && x < X(i) && y > Y(-i) && y - 12 < Y(i))){ const c = g.fillStyle; g.fillStyle = INK.surface; g.fillRect(x - 2, y - 11, 38, 14); g.fillStyle = c; g.fillText(`Tier ${t}`, x, y); }
+    }
+    g.setLineDash([]);
+  }
+}
+const STILL = matchMedia('(prefers-reduced-motion:reduce)');
+// ---- the dungeon's floor as tiles: which room or hallway each belongs to. A room meets hallways alone, and always by a door, so a walk may cross from any tile to the next
+const under = (L, x, y) => { x = Math.floor(x) - L.gx; y = Math.floor(y) - L.gy; return x >= 0 && y >= 0 && x < L.gw && y < L.gh ? L.rooms[L.grid[y * L.gw + x] - 1] : undefined; };
+function spot(L, r){ const x = (r.x0 + r.x1) / 2, y = (r.y0 + r.y1) / 2; if(under(L, x, y) === r) return [x, y]; let best = [x, y], d = 1e9; for(const [a, b, c] of r.runs || []) for(let i = a; i < b; ++i){ const e = Math.hypot(i + .5 - x, c + .5 - y); if(e < d){ d = e; best = [i + .5, c + .5]; } } return best; }
+function route(L, known, a, b){          // (the shortest walk from a to b, its corners cut where the straight line stays on the floor)
+  const W = L.gw, cell = p => (Math.floor(p[1]) - L.gy) * W + Math.floor(p[0]) - L.gx, from = cell(a), to = cell(b), ok = i => { const r = L.rooms[L.grid[i] - 1]; return r && (r.hall || known.has(r.key)); };
+  const back = L.back ||= new Int32Array(L.grid.length), mark = L.mark ||= new Int32Array(L.grid.length), q = L.queue ||= new Int32Array(L.grid.length), run = L.run = (L.run || 0) + 1; let n = 0; q[n++] = to; mark[to] = run; back[to] = -1;
+  for(let i = 0; i < n && mark[from] !== run; ++i) for(const s of [1, -1, W, -W]){ const j = q[i] + s; if(j >= 0 && j < mark.length && mark[j] !== run && ok(j)){ mark[j] = run; back[j] = q[i]; q[n++] = j; } }
+  if(mark[from] !== run) return null;
+  const pts = [a]; for(let i = back[from]; i > 0 && i !== to; i = back[i]) pts.push([i % W + L.gx + .5, Math.floor(i / W) + L.gy + .5]); pts.push(b);
+  const clear = (p, r) => { const d = Math.hypot(r[0] - p[0], r[1] - p[1]), m = Math.ceil(d / .3), u = d ? [(p[1] - r[1]) / d * .3, (r[0] - p[0]) / d * .3] : [0, 0]; for(let k = 0; k <= m; ++k) for(const s of [-1, 1]){ const x = p[0] + (r[0] - p[0]) * k / m + s * u[0], y = p[1] + (r[1] - p[1]) * k / m + s * u[1], o = under(L, x, y); if(!o || !(o.hall || known.has(o.key))) return false; } return true; };
+  const out = [a]; let at = 0; for(let i = 2; i < pts.length; ++i) if(!clear(pts[at], pts[i])){ out.push(pts[i - 1]); at = i - 1; } out.push(b); return out;
+}
+function lay(L, d){
+  L.n = d.n; L.rooms = []; L.by = {}; L.doors = [];
+  for(const m of d.sets){ L.size = m.tile; [L.ox, L.oy] = m.tile0.split(',').map(Number);
+    m.rects.forEach(([x0, y0, x1, y1, kind, hall, mask], i) => { const r = {x0, y0, x1, y1, kind, hall: !!hall, mask, set: m.set, ring: m.ring, i, key: m.set + ':' + i}; if(mask){ r.runs = []; for(let y = 0; y < y1 - y0; ++y) for(let x = 0; x < x1 - x0; ++x) if(mask[y * (x1 - x0) + x] === '1'){ let e = x; while(e < x1 - x0 && mask[y * (x1 - x0) + e] === '1') ++e; r.runs.push([x0 + x, x0 + e, y0 + y]); x = e; } } L.rooms.push(r); L.by[m.set + ':' + i] = r; });
+    for(let i = 0; i < m.doors.length; i += 2) L.doors.push([(m.doors[i] - L.ox) / L.size + .5, (m.doors[i + 1] - L.oy) / L.size + .5]); }
+  L.side = 84; const R = L.rooms, lo = k => R.reduce((a, r) => Math.min(a, r[k]), 1e9), hi = k => R.reduce((a, r) => Math.max(a, r[k]), -1e9); L.gx = lo('x0') - 1; L.gy = lo('y0') - 1; L.gw = hi('x1') + 1 - L.gx; L.gh = hi('y1') + 1 - L.gy; L.grid = new Int32Array(L.gw * L.gh); L.back = L.mark = L.queue = null; L.run = 0;
+  R.forEach((r, n) => { for(const [a, b, y] of r.runs || Array.from({length: r.y1 - r.y0}, (_, k) => [r.x0, r.x1, r.y0 + k])) L.grid.fill(n + 1, (y - L.gy) * L.gw + a - L.gx, (y - L.gy) * L.gw + b - L.gx); });
+}
+function maps(runs){
+  const live = runs.map(r => r[0]).filter(j => j.hero && (j.mode || 'run') === 'run'); $('#where').hidden = !live.length; for(const id in MAPS) if(!live.some(j => j.id === id)){ MAPS[id].e.remove(); delete MAPS[id]; }
+  for(const j of live){ if(!MAPS[j.id]){ MAPS[j.id] = new HeroMap(j.id); $('#maps').append(MAPS[j.id].e); } MAPS[j.id].look(j).catch(() => {}); }
+}
+for(const [id, near] of [['near', true], ['all', false]]) $('#' + id).onclick = () => { view.near = near; $('#near').setAttribute('aria-pressed', near); $('#all').setAttribute('aria-pressed', !near); for(const k in MAPS){ MAPS[k].own = null; MAPS[k].stale = true; } };
+let before = 0; requestAnimationFrame(function step(now){ const dt = Math.min(.05, (now - before) / 1000); before = now; for(const k in MAPS) MAPS[k].draw(dt); requestAnimationFrame(step); });
+function hostRow(x){
+  const h = x.s, short = '.' + x.ip.split('.').pop(), first = el('td', 'nw', el('div', 'name', h ? h.host : short), el('div', 'sub', x.ip), x.ok ? null : flag('var(--crit)', h ? `No answer for ${span(x.age)}` : x.why === 'connecting' ? 'Connecting' : 'No answer'));
+  if(!h){ const r = el('td', 'dim', x.why || ''); r.colSpan = 5; return el('tr', '', first, r); }
+  const slots = h.conf.slots || 0, n = h.jobs.length, pips = el('div', 'slots'); for(let i = 0; i < Math.max(slots, n); ++i) pips.append(el('i', i < n ? 'on' : ''));
+  const mine = h.jobs.reduce((a, j) => a + j.ram, 0), kept = h.jobs.reduce((a, j) => a + (j.limit || 0), 0), peak = Math.max(1, ...x.hist.map(p => p[6] + p[7])), stack = el('div', 'stack', fill(100 * mine / h.mem), fill(100 * (h.used - mine) / h.mem, 'var(--other)'));
+  return el('tr', '', first,
+    x.storage ? el('td', '', el('div', 'val', 'Storage'), el('div', 'sub', 'keeps results, takes no runs')) :
+      el('td', 'nw', el('div', 'val', `${n} of ${slots}`), pips, el('div', 'sub', n ? h.jobs.map(j => hero(j.hero) || j.id).join(', ') : 'idle')),
+    el('td', 'nw', el('div', 'val', pct(h.cpu)), spark(x.hist, p => p[1], 100, p => pct(p[1])), el('div', 'sub', `load ${h.load[0].toFixed(1)} on ${h.threads} threads`), n ? el('div', 'sub', `runs use ${h.jobs.reduce((a, j) => a + j.cores, 0).toFixed(1)} of them`) : null),
+    el('td', 'nw', el('div', 'val', `${gb(h.used)} of ${gb(h.mem)} GB`), stack, el('div', 'sub', n ? `runs use ${gb(mine)} of the ${gb(kept)} GB set aside` : `${gb(h.mem - h.used)} GB free`), h.swap > 0 ? el('div', 'sub', `swap ${gb(h.swap_used)} of ${gb(h.swap)} GB`) : null),
+    el('td', 'nw', el('div', 'val', pct(h.disk_busy) + ' busy'), spark(x.hist, p => p[4], 100, p => `${pct(p[4])} busy, ${mb(p[5])}`), el('div', 'sub', `read ${mb(h.disk_r)}, write ${mb(h.disk_w)}`), el('div', 'sub', `${Math.round(h.disk_free)} GB free`)),
+    el('td', 'nw', el('div', 'val', mb(h.net_in + h.net_out)), spark(x.hist, p => p[6] + p[7], peak, p => `in ${mb(p[6])}, out ${mb(p[7])}`), el('div', 'sub', `in ${mb(h.net_in)}, out ${mb(h.net_out)}`)));
+}
+function draw(d){
+  const up = d.hosts.filter(x => x.s), runs = up.filter(x => x.ok).flatMap(x => x.s.jobs.map(j => [j, x.s])), slots = up.reduce((a, x) => a + (x.storage ? 0 : x.s.conf.slots || 0), 0), away = d.hosts.filter(x => !x.ok).length;
+  runs.sort((a, b) => (a[0].hero || a[0].id).localeCompare(b[0].hero || b[0].id) || a[0].id.localeCompare(b[0].id));
+  $('#sum').textContent = `${runs.length} playing, ${Math.max(0, slots - runs.length)} of ${slots} slots free` + (away ? `, ${away} ${away === 1 ? 'server' : 'servers'} not answering` : '');
+  document.title = `${runs.length} dungeon runs`;
+  const byStamp = {}; for(const r of runs) (byStamp[stampOf(r[0].id)] ||= []).push(r);
+  const known = Object.fromEntries(d.rounds.map(r => [r.stamp, r])), live = Object.keys(byStamp).sort().reverse();
+  $('#runs').replaceChildren(...(live.length ? live.flatMap(k => {
+    const r = known[k], n = byStamp[k], done = r ? r.done.length : 0, wait = r ? r.jobs.length - done - n.length : 0;
+    const about = r ? `started ${clock(r.began)}, ${span(d.now - r.began)} ago. ${done} of ${r.jobs.length} runs finished, ${n.length} playing${wait > 0 ? `, ${wait} waiting for a slot` : ''}` : `${n.length} playing`;
+    return [el('h2', '', r ? roundName(r) : 'Runs outside a named round', el('span', 'about', about)), el('div', 'panel', table(['Hero', 'Reached', 'Toward the next tier', 'Now', 'Condition', 'Time in this round'], n.map(x => runRow(...x))))];
+  }) : [el('h2', '', 'Heroes in the dungeon'), el('div', 'panel', el('div', 'empty', 'No dungeon runs are playing.'))]));
+  if(!hold) $('#hosts').replaceChildren(table(['Server', 'Runs in slots', 'Processor', 'Memory', 'Disk', 'Network'], d.hosts.map(hostRow)));
+  $('#over').replaceChildren(...d.rounds.filter(r => r.done.length).flatMap(r => [el('h2', '', `${roundName(r)} results`, el('span', 'about', `${r.done.length} of ${r.jobs.length} runs, started ${new Date(r.began * 1000).toLocaleDateString([], {month: 'short', day: 'numeric'})} ${clock(r.began)}`)),
+    el('div', 'panel', table(['Hero', 'Reached', 'Rooms, monsters, chests in that tier', 'Time in this round', 'Game clock', 'Deaths and rescues', 'Ended by'], r.done.map(j => el('tr', '', el('td', 'name nw', hero(j.hero) || j.id), el('td', 'nw', j.tier ? `Tier ${j.tier}, ${j.bosses} ${j.bosses === 1 ? 'boss' : 'bosses'} beaten` : ''), el('td', 'nw', (j.done || '').split(' ').map(x => x.replace('/', ' of ')).join(', ')), el('td', 'nw', j.wall_s ? span(j.wall_s) : ''), el('td', 'nw', j.t ? span(j.t) : ''), el('td', 'nw', j.hero ? `${j.deaths} deaths, ${j.rescues} rescues` : ''), el('td', '', ENDS[j.reason] || j.reason || j.why || 'left no last line')))))]));
+  maps(runs);
+  $('#fresh').textContent = 'Updated ' + new Date(d.now * 1000).toLocaleTimeString();
+}
+async function look(){
+  try{ const r = await fetch('/data'); draw(await r.json()); }
+  catch(e){ $('#fresh').textContent = 'The dashboard program is not running.'; }
+  setTimeout(look, 3000);
+}
+look();
+</script>
+</body>
+</html>
