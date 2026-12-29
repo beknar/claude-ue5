@@ -908,3 +908,15 @@ A continent of 150 x 150 km round Brokenspire (300 x 300 km until the list of 20
 - **Several shares multiplied together go lower than any of them**: a forge's window drawn from its own brightness, its own dimming and its own contrast came out nearly black where all three fell low together, and the seven pictured burned at 0.56 of the old. Look at the lowest of many, not at one that came out well (0.89 now).
 - **The same moving thing is pictured twice at once**: the window looked at again after seven others, 40 s later, was not like itself (its smoke drifts 4 cm a second).
 - **A far thing's stand-in is not for close by**: the camps' column of smoke, made to be seen from kilometres, was a pale cylinder over a chimney. Look at each effect from where she stands.
+
+## Lava and gait (the list of 2026-12-28: `RD/RDList34a.cpp`, `RD/RDList34e.cpp`, `888 lava34,gait34`)
+
+- **The engine's "last input" is zero once its movement has been asked for one**: a monster that thinks every third or fourth frame was given its last input again between (list 25), read
+  from `GetLastMovementInputVector`. Where its movement component came before the generator in the frame, that was the zero just consumed: it started and braked to a stand each time and
+  crept at 4 cm/s, or walked, by the order of the frame. Two runs of one test read 48 s and 1.2 s of walking. Keep what a thought asked for on the monster (`Repeat34`), and its movement after
+  the one who gives it. When a measure differs tenfold between two runs of the same build, look frame by frame (speed and step) before blaming the test.
+- **A look given an outline of its own leaves the rules behind**: list 31 redrew the lava, and the harm went on reading the old middle lines. When what is drawn moves, look for everything that asked the old place.
+- **A body off the screen is not posed**: seven triceratops behind her were "a quarter of the frames without a new pose", and the ones in view had 0 to 7 %. Record whether a body was drawn, and count those.
+- **"Gone" is for the dead**: a herd member whose place was in the water the moment it was to be laid was struck off for good, and a herd met drinking was one body of five. What cannot be laid now is asked again later.
+- **A slope's feet are not at its middle's height**: a tyrannosaur's foot was "99 cm over the ground" against the ground under its body, metres away. Trace under each foot.
+- **A stutter can have three causes at once**: the pose's rate, a clip's one threshold, and steering that gives the same way again. Record place, pose and clip by frame before choosing.

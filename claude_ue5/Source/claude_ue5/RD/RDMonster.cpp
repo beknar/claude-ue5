@@ -813,7 +813,7 @@ bool ARDMonster::FollowPlayer(float Dt, URDCombatComponent* Pc)
 		Path.Reset();
 		GetCharacterMovement()->MaxWalkSpeed = FMath::Max(WalkSpeed, 250.f) * SpeedMul();
 		AddMovementInput(Yd, 1.f);
-		SetWalkingAnim(GetVelocity().Size2D() > 25.f);
+		SetWalkingAnim(Walks34(GetVelocity().Size2D()));
 		return true;
 	}
 	// (by her: it waits; mistward4: stepping out of another ally, or out of her, first)
@@ -825,7 +825,7 @@ bool ARDMonster::FollowPlayer(float Dt, URDCombatComponent* Pc)
 		{
 			GetCharacterMovement()->MaxWalkSpeed = WalkSpeed * SpeedMul();
 			AddMovementInput(Push.GetSafeNormal(), FMath::Clamp(Push.Size() * 1.5f, 0.35f, 1.f));
-			SetWalkingAnim(GetVelocity().Size2D() > 25.f);
+			SetWalkingAnim(Walks34(GetVelocity().Size2D()));
 		}
 		else SetWalkingAnim(false);
 		return true;
@@ -849,7 +849,7 @@ bool ARDMonster::FollowPlayer(float Dt, URDCombatComponent* Pc)
 	if (Dir2.Size() < 70.f && Path.Num() > 1) { Path.RemoveAt(0); return true; }
 	AddMovementInput(AllySteer(Dir2), 1.f);
 	const float Speed = GetVelocity().Size2D();
-	SetWalkingAnim(Speed > 25.f);
+	SetWalkingAnim(Walks34(Speed));
 	if (bWalkingAnim) GaitRate32(Speed, 2.2f);
 	return true;
 }
@@ -1099,7 +1099,7 @@ bool ARDMonster::TickCombat(float Dt)
 		{
 			// (mistward4: her ally in another one at the foe: a step aside, round the foe, still facing it)
 			AddMovementInput(Push.GetSafeNormal(), 0.6f);
-			SetWalkingAnim(GetVelocity().Size2D() > 25.f);
+			SetWalkingAnim(Walks34(GetVelocity().Size2D()));
 		}
 		else SetWalkingAnim(false);
 		return true;
@@ -1177,7 +1177,7 @@ bool ARDMonster::TickCombat(float Dt)
 		AddMovementInput(Mv, 1.f);
 	}
 	const float Speed = GetVelocity().Size2D();
-	SetWalkingAnim(Speed > 25.f);
+	SetWalkingAnim(Walks34(Speed));
 	if (bWalkingAnim) GaitRate32(Speed, 2.2f);
 	StuckTime = FVector::Dist2D(L, LastPos) < 30.f * Dt ? StuckTime + Dt : FMath::Max(0.f, StuckTime - Dt);
 	LastPos = L;
@@ -1243,7 +1243,7 @@ void ARDMonster::Tick(float Dt)
 	const FVector L = GetActorLocation();
 	const FVector Target = Path[0];
 	const FVector Dir2 = FVector(Target.X - L.X, Target.Y - L.Y, 0);
-	GetCharacterMovement()->MaxWalkSpeed = WalkSpeed * SpeedMul();      // (level 5: a spell may slow it)
+	GetCharacterMovement()->MaxWalkSpeed = (HerdSpeed34 > 0.f ? HerdSpeed34 : WalkSpeed) * SpeedMul();      // (level 5: a spell may slow it; list 34: a herd's own pace)
 	// a closed door between here and the next waypoint: push it open and wait
 	if (WaitForDoor(L, Dir2)) return;
 	// the player ahead: step aside toward the wall away from her (hallways are 3 m wide), wait if she is right there
@@ -1256,7 +1256,7 @@ void ARDMonster::Tick(float Dt)
 		{
 			const FVector Rt(-Fw.Y, Fw.X, 0);
 			Side = Rt * (FVector::DotProduct(Dp, Rt) > 0.f ? -1.f : 1.f);
-			if (Dp.Size() < 170.f) { AddMovementInput(Side, 0.5f); SetWalkingAnim(GetVelocity().Size2D() > 25.f); StuckTime = 0.f; return; }
+			if (Dp.Size() < 170.f) { AddMovementInput(Side, 0.5f); SetWalkingAnim(Walks34(GetVelocity().Size2D())); StuckTime = 0.f; return; }
 		}
 	}
 	if (Dir2.Size() < 70.f)
@@ -1278,12 +1278,12 @@ void ARDMonster::Tick(float Dt)
 		AddMovementInput(Mv, Side.IsZero() ? 1.f : 0.7f);
 	}
 	const float Speed = GetVelocity().Size2D();
-	SetWalkingAnim(Speed > 25.f);
+	SetWalkingAnim(Walks34(Speed));
 	if (bWalkingAnim) GaitRate32(Speed, 1.6f);
 	// stuck (furniture corner, another monster): pick another trip
 	StuckTime = FVector::Dist2D(L, LastPos) < 30.f * Dt ? StuckTime + Dt : FMath::Max(0.f, StuckTime - Dt);
 	LastPos = L;
-	if (StuckTime > 2.5f) { ++Repaths; StuckTime = 0.f; Path.Reset(); WaitTime = R.FRandRange(0.5f, 2.f); }
+	if (StuckTime > 2.5f) { ++Repaths; StuckTime = 0.f; Path.Reset(); WaitTime = R.FRandRange(0.5f, 2.f); HoldUntil34 = GetWorld()->GetTimeSeconds() + WaitTime; }
 }
 
 // ------------------------------------------------------------------------------------------------ wounds

@@ -56,6 +56,8 @@
 #include "UObject/UObjectGlobals.h"
 #include "Misc/ScopeExit.h"
 
+bool RDGait34On();          // (RDList34e.cpp)
+
 DEFINE_LOG_CATEGORY_STATIC(LogRDList25c, Log, All);
 
 namespace
@@ -451,7 +453,8 @@ void ARDDungeonGenerator::Tick25c(float Dt)
 			ARDMonster* M = Cast<ARDMonster>(T);
 			if (M && !M->IsDead())
 			{
-				if (M->SigTicks25 == E->LastTicks) M->AddMovementInput(M->GetLastMovementInputVector(), 1.f);
+				if (RDGait34On()) M->Repeat34();          // (the list of 2026-12-28, PR 8: its own last input, whatever the order of the frame: RDList34e.cpp)
+				else if (M->SigTicks25 == E->LastTicks) M->AddMovementInput(M->GetLastMovementInputVector(), 1.f);
 				E->LastTicks = M->SigTicks25;
 			}
 		}

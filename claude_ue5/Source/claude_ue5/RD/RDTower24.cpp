@@ -666,8 +666,9 @@ void ARDDungeonGenerator::TowerBox24(const FVector& Min, const FVector& Max, UMa
 	++TowerBoxes24;
 }
 
-bool ARDDungeonGenerator::TowerPiece24(FName Name, const FVector& At, float Yaw, bool bCollide, float Sxy)
+bool ARDDungeonGenerator::TowerPiece24(FName Name, const FVector& At0, float Yaw, bool bCollide, float Sxy)
 {
+	FVector At = At0;
 	// (a pack's piece by its table entry: its Adjust turns its front to +X and stands it centred on z 0 (948))
 	const FRDPiece* P = TowerPieces24.Find(Name);
 	if (!P || !P->Mesh) { TowerMissing24.Add(Name); return false; }
@@ -677,6 +678,12 @@ bool ARDDungeonGenerator::TowerPiece24(FName Name, const FVector& At, float Yaw,
 	{
 		TowerKeep24.Add(FString::Printf(TEXT("refused24|%s|%.0f|%.0f|%.0f"), *Name.ToString(), At.X, At.Y, At.Z));
 		return false;
+	}
+	if (RDRest34On())          // (the list of 2026-12-28, PR 3 (RDList34b.cpp): on the desk's own faces, not its box's top)
+	{
+		FTransform T34(FRotator(0.f, Yaw, 0.f), At, FVector(Sxy));
+		if (TowerRest34.Set(T34, FVector2D(P->Size.X * Sxy, P->Size.Y * Sxy), *Name.ToString()) == 2) return false;
+		At = T34.GetLocation(); if (P->bCollision) TowerRest34.Note(P->Mesh, P->Adjust, P->Size, T34);
 	}
 	UInstancedStaticMeshComponent* C = TowerIsm24(P->Mesh, P->Material, bCollide && P->bCollision);
 	if (!C) return false;
@@ -701,7 +708,7 @@ void ARDDungeonGenerator::BuildTower24()
 {
 	const double T0 = FPlatformTime::Seconds();
 	for (TPair<FString, TObjectPtr<UInstancedStaticMeshComponent>>& Kv : TowerIsms24) if (Kv.Value) Kv.Value->DestroyComponent();
-	TowerIsms24.Reset(); TowerBoxes24 = 0; TowerProps24 = 0; TowerMissing24.Reset(); TowerLines24.Reset(); TowerFacadeBoxes22 = 0; TowerLobbyBoxes22.Reset(); TowerLobbyMats22.Reset(); TowerLobbyInset22.Reset();
+	TowerIsms24.Reset(); TowerBoxes24 = 0; TowerProps24 = 0; TowerRest34 = FRDRest34(); TowerMissing24.Reset(); TowerLines24.Reset(); TowerFacadeBoxes22 = 0; TowerLobbyBoxes22.Reset(); TowerLobbyMats22.Reset(); TowerLobbyInset22.Reset();
 	TowerLobbyRaw22.Reset(); TowerBoxRaw22.Reset(); TowerBoxStep22.Reset(); TowerBoxGrid22.Reset();
 	TowerKeep24.Reset(); TowerRacks24.Reset();          // (the list of 2026-12-05, PR 5)
 	PlanTower24();

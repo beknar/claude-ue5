@@ -254,9 +254,57 @@ def join(obs, name):
 def parts(): return [o for o in bpy.context.scene.objects if o.type == "MESH"]
 
 
+LIFT = 0.006          # (m)
+
+
+def lift(ob, dry=False):
+    """where two parts of a joined piece have a face in one plane, overlapping, the smaller face stands LIFT out (a third over it twice that):
+    at one depth the eye saw now the one, now the other, in patches from frame to frame (under Kethrys Spire's bridges, the user's video of
+    2026-12-27). Returns how many faces were lifted (dry: how many would be, nothing moved)."""
+    import numpy as np, coplanar34
+    me = ob.data; me.calc_loop_triangles(); tr = me.loop_triangles; uv = me.uv_layers.active.data if me.uv_layers else None
+    if len(tr) < 2: return 0
+    co = np.array([v.co[:] for v in me.vertices]); vi = np.array([t.vertices[:] for t in tr]); po = np.array([t.polygon_index for t in tr]); mt = np.array([t.material_index for t in tr])
+    U = np.array([[uv[l].uv[:] for l in t.loops] for t in tr]) if uv else np.zeros((len(tr), 3, 2))
+    # the parts (what hangs together by its corners) and the flat faces (polygons side by side in one plane)
+    def find(p, a):
+        while p[a] != a: p[a] = p[p[a]]; a = p[a]
+        return a
+    part = list(range(len(me.vertices))); flat = list(range(len(me.polygons))); by = {}
+    for e in me.edges: part[find(part, e.vertices[0])] = find(part, e.vertices[1])
+    for p in me.polygons:
+        for k in p.edge_keys: by.setdefault(k, []).append(p.index)
+    for ps in by.values():
+        for b in ps[1:]:
+            if me.polygons[ps[0]].normal.dot(me.polygons[b].normal) > 0.99999: flat[find(flat, ps[0])] = find(flat, b)
+    pr = {}
+    for i, j, s in coplanar34.overlaps(co[vi], U, mt):
+        if find(part, int(vi[i][0])) == find(part, int(vi[j][0])): continue
+        a, b = sorted((find(flat, int(po[i])), find(flat, int(po[j])))); pr[a, b] = pr.get((a, b), 0.0) + s
+    pr = [k for k, s in pr.items() if s > 5e-4 and k[0] != k[1]]
+    if not pr: return 0
+    area = {}; mem = {}
+    for p in me.polygons: f = find(flat, p.index); area[f] = area.get(f, 0.0) + p.area; mem.setdefault(f, []).append(p)
+    near = {}
+    for a, b in pr: near.setdefault(a, set()).add(b); near.setdefault(b, set()).add(a)
+    lev = {}
+    for f in sorted(near, key=lambda f: (-round(area[f], 5), f)): s = {lev[g] for g in near[f] if g in lev}; lev[f] = next(k for k in range(len(s) + 1) if k not in s)
+    if dry: return sum(1 for k in lev.values() if k)
+    want = {}
+    for f, k in lev.items():
+        if k:
+            for p in mem[f]:
+                for v in p.vertices: want.setdefault(v, []).append((p.normal.copy(), k * LIFT))
+    for v, w in want.items():
+        # (a corner of several lifted faces goes where all of them are out by their own)
+        d = np.linalg.lstsq(np.array([n[:] for n, _ in w]), np.array([q for _, q in w]), rcond=1e-3)[0]; m = 3 * max(q for _, q in w); d *= min(1.0, m / max(np.linalg.norm(d), 1e-9))
+        me.vertices[v].co = co[v] + d
+    me.update(); return sum(1 for k in lev.values() if k)
+
+
 def export(name, kit, obs=None, **numbers):
     """the current scene's parts as one piece: <OUT>/<name>.fbx and .glb, its record; the scene cleared of them"""
-    ob = join(obs or parts(), name); os.makedirs(OUT, exist_ok=True); me = ob.data; me.calc_loop_triangles()
+    ob = join(obs or parts(), name); os.makedirs(OUT, exist_ok=True); me = ob.data; numbers["lifted"] = lift(ob); me.calc_loop_triangles()
     lo = [min(v.co[k] for v in me.vertices) for k in range(3)]; hi = [max(v.co[k] for v in me.vertices) for k in range(3)]
     bpy.ops.object.select_all(action="DESELECT"); ob.select_set(True); bpy.context.view_layer.objects.active = ob
     bpy.ops.export_scene.fbx(filepath=os.path.join(OUT, name + ".fbx"), use_selection=True, object_types={"MESH"}, axis_forward="-Y", axis_up="Z", global_scale=1.0,

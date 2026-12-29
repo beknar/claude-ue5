@@ -30,6 +30,7 @@
 #include "RDClutter26.h"
 #include "RDCity31.h"
 #include "RDWalkers31.h"
+#include "RDList34b.h"
 #include "UObject/ObjectKey.h"
 #include "RDDungeonGenerator.generated.h"
 
@@ -1195,6 +1196,8 @@ public:
 	void TickArena(float Dt);
 	/** a room of a set is shut to her (an arena fighting, a vault she has no key for) */
 	bool IsRoomLocked(FIntPoint Section, int32 Room) const;
+	/** list 34 (RDList34i.cpp): she asks for a locked vault's door from inside it: open for good */
+	bool VaultFromInside34(class ARDSection* S, int32 Room, const FVector& From);
 	/** the special rooms of the generated sets: "<section x>|<y>|<room>|<kind>|<x>|<y>|<z>|<used / won / opened>" (tests, the reel) */
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|Mistward2") TArray<FString> GetSpecialRoomLines() const;
 	/** the pickups of the generated sets: "<section x>|<y>|<index>|<item>|<x>|<y>|<z>|<taken>" (tests, the reel) */
@@ -4343,6 +4346,11 @@ public:
 	 *  <groups>|<excused>|<far>|<base z>", then "uns|<group>|<its size>|<component>|<mesh>|<instance>|<x>|<y>|<z>|<foot z>|<ground z>|<sx>|<sy>|<sz>|
 	 *  <what is under it>|<its z>" for the unsupported, the largest groups first, and "exc|..." the excused */
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List30") TArray<FString> GetSupports30(float GapCm = 5.f, int32 MaxLines = 80) const;
+	/** the list of 2026-12-28, PR 3 (RDList34b.cpp): what stands on furniture in the sets built, the town's clutter and a tower, each foot against the highest
+	 *  face under it: "sum|<nodes>|<things on furniture>|<floating>|<sunk>|<on pieces without faces>|<set down by the rule>", then a line a fault
+	 *  "float|<mesh>|<its piece>|<gap cm>|x|y|z|<component>" / "sunk|..." and "by|<mesh> on <piece>|<count>" */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List34") TArray<FString> GetRests34(float TolCm = 3.f, int32 MaxLines = 80) const;
+	FRDRest34 TowerRest34;
 	/** The list of 2026-12-24, PR 2 (RDList31a.cpp), tests: every townsperson "night|<name>|<role>|<title>|<worker>|<homeless>|<away>|<fade25>|<hidden>|
 	 *  <least Fade of its slots (2: none faded)>|<faded slots>|<collides>|<x>|<y>|<z>|<cm from the camera>|<building>|<mesh>"; every drawn body of
 	 *  any actor with a faded slot "faded|<class>|<actor>|<mesh>|<least Fade>|<faded slots>|<slots>|<x>|<y>|<z>" */
@@ -5660,6 +5668,11 @@ public:
 	FVector2D HerdPoint32(const FHerd32& H, double T) const;
 	class ARDMonster* LayHerdOne32(const FHerd32& H, int32 N, const FVector2D& AtM);
 	void TickHerds32(float Dt, const FVector& Her);
+	/** the list of 2026-12-28, PR 8 (RDList34e.cpp): every monster within the radius written down each frame: time | dt | id | name | m from her | x | y | speed | walking | far mode | aggro | its pose */
+	float Gait34R = 0.f; TArray<FString> Gait34;
+	void TickGait34(float Dt, const FVector& Her);
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List34") void ArmGait34(bool bOn, float RadiusM);
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List34") TArray<FString> GetGait34() const { return Gait34; }
 	// ---- PR 8 and 9 (RDList32g.cpp): the wasteland's tumbleweeds and heat haze (rd.Waste32), the scenery's decals
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List32") TObjectPtr<class UStaticMesh> TumbleweedMesh32;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List32") TObjectPtr<class UMaterialInterface> HeatHazeMaterial32;
@@ -7518,6 +7531,12 @@ public:
 	/** round i26a: the thatch's own sparkle. rd.Thatch26 swaps House Forge's MI_Thatch for 974 thatch's MI_Thatch26 on the town's meshes
 	 *  (1) or puts it back (0, the default); applied from TickTownLights, again every 2 s while the section's meshes change */
 	void ThatchMat26(class ARDSection* S);
+	/** the list of 2026-12-28, PR 4 (RDList34f.cpp): the materials a town's pieces are given in place of the packs' that sparkle from afar (stage 987 `foundry`) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List34") TArray<TObjectPtr<UMaterialInterface>> BrickFrom34;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List34") TArray<TObjectPtr<UMaterialInterface>> BrickTo34;
+	TWeakObjectPtr<class ARDSection> BrickFor34; int32 BrickMode34 = 0, BrickComps34 = 0; double BrickNext34 = 0.0;
+	UPROPERTY(Transient, BlueprintReadOnly, Category = "RandomDungeon|List34") int32 BrickSet34 = 0;
+	void TickBrick34(class ARDSection* S);
 	/** tests: "<rd.Thatch26>|<both materials found>|<components changed by the last pass>|<slots on MI_Thatch>|<slots on MI_Thatch26>|
 	 *  <slots on a dynamic instance of either>" */
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List26") FString GetThatchMat26() const;

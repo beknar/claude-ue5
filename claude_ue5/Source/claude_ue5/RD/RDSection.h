@@ -8,6 +8,7 @@
 #include "GameFramework/Actor.h"
 #include "RDTypes.h"
 #include "RDList22.h"
+#include "RDList34b.h"
 #include "RDSection.generated.h"
 
 class ARDDungeonGenerator;
@@ -188,6 +189,9 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon") FVector GetDoorLocation(int32 Index) const;
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon") float GetDoorOpenAlpha(int32 Index) const;
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon") bool IsDoorCell(int32 Index) const;
+	/** list 34 (RDList34i.cpp): every doorway measured with a body of her size; a hallway's crusher block made low */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List34") TArray<FString> GetDoorways34() const;
+	void CrusherLow34(int32 I, UStaticMeshComponent* Block);
 	/** the list of 2026-12-05 (RDList24a.cpp), tests: the doorways' leaves, "<door>|<partner>|<floor x>|<y>|<z>|<normal x>|<y>|<open alpha>|
 	 *  <target>|<leaf mesh>|<leaf component's name>" */
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List24") TArray<FString> GetDoorLines24() const;
@@ -366,7 +370,7 @@ public:
 		return Out;
 	}
 	/** a weapon or shield laid flat on a table at P (its longest side across the table, turned Yaw) */
-	void AddPickup(FName Item, const FVector& P, float Yaw);
+	void AddPickup(FName Item, const FVector& P, float Yaw, bool bLaid = true);
 	ERDRoomKind GetRoomKindEnum(int32 Index) const { return Rooms.IsValidIndex(Index) ? Rooms[Index].Kind : ERDRoomKind::Junction; }
 	/** free tiles of a room in the order of their distance from its middle (the arena's spawns) */
 	TArray<FVector> GetRoomFreeTilesNear(int32 Index, const FVector& From) const;
@@ -474,7 +478,7 @@ public:
 	/** the bread ovens of the town's kitchens (world): F at one bakes the oven's recipes */
 	TArray<FVector> TownOvens;
 	/** food set out on a table (bread, cheese, apples): F takes it (its items), its meshes go */
-	struct FTownFood { FVector At = FVector::ZeroVector; TArray<FName> Items; TArray<TWeakObjectPtr<UStaticMeshComponent>> Comps; bool bTaken = false; };
+	struct FTownFood { FVector At = FVector::ZeroVector, Key34 = FVector::ZeroVector; TArray<FName> Items; TArray<TWeakObjectPtr<UStaticMeshComponent>> Comps; bool bTaken = false; };
 	TArray<FTownFood> TownFoods;
 	/** the gate's portcullis (a door that lifts) and the levers that raise it, the pens' gates (all indices into the doors) */
 	int32 TownPortcullis = -1;
@@ -953,6 +957,16 @@ private:
 	TArray<FFoot> TownFeet;
 	int32 FurnRoom = -1;
 	bool FootFree(const FVector& Loc, float Yaw, const FVector2D& Size, bool bAccess) const;
+	/** the list of 2026-12-28, PR 9: a piece that stands in a doorway's way in moved into the room until she can pass; false: there is no room for it */
+	bool ClearOfDoors34(const struct FRDPiece* P, FTransform& T, int32 RI) const;
+	void DoorWays34(int32 RI, TArray<FVector2D>& Mids, TArray<FVector>& Ins) const;
+	/** a vault nobody has opened yet: no way leads through it (RDList34i.cpp) */
+public:
+	bool VaultShut34(int32 Room) const;
+	FVector OnFloor34(int32 Room, const FVector& P, bool bInRoom, int32& Moved) const;
+private:
+	FVector Moved34 = FVector::ZeroVector;          // (how far the last piece laid was moved so: what stands on it or by it goes with it)
+	bool bRefused34 = false;          // (the last piece was refused by this rule alone: what is drawn after it is drawn all the same, or every later room of the set would be another)
 	/** on the room's own floor (every tile under it is the room's) */
 	bool OnRoomFloor(const FVector& Loc, float Yaw, const FVector2D& Size, int32 RI) const;
 	void AddFoot(const FVector& Loc, float Yaw, const FVector2D& Size, bool bAccess, FName Name);
@@ -1532,6 +1546,14 @@ private:
 	FVector TileWorld(FIntPoint Local, float Z = 0.f) const;
 	/** false: not placed (no such piece; mistward: it would overlap other furniture or stand where a container is opened) */
 	bool AddPiece(FName Name, const FTransform& T, bool bForceNoCollision = false);
+	/** the list of 2026-12-28, PR 3 (RDList34b.cpp): the furniture standing, and what is laid on it set down on its faces */
+	FRDRest34 Rest34;
+	/** a computer's tower on the floor at a desk's end (At, Fw, Rt: the desk's middle and ways; its half depth and width), whichever end is free */
+	bool PcOnFloor34(FName Name, const FVector& At, const FVector& Fw, const FVector& Rt, float HalfD, float HalfW, float Yaw);
+public:
+	int32 GetRestSet34() const { return Rest34.Set_; }
+	int32 GetRestLeft34() const { return Rest34.Left; }
+private:
 	bool AddPieceAt(FName Name, const FVector& Loc, float Yaw, float Scale = 1.f, bool bForceNoCollision = false);
 	UPointLightComponent* AddLight(const FVector& Loc, const FLinearColor& Color, float Candelas, float Radius, bool bShadows, float Flicker);
 	void AddEffect(FName Name, const FVector& Loc, float Scale = 1.f);

@@ -473,3 +473,9 @@ The starting town: a Save As copy of mistward_castle whose generator has `bTown`
 - **Ultra Performance builds the towns Immersive**: a step that reads Closed Structures puts the upscaler back first.
 - **A share of the dark pixels is read over other pixels once the light changes**: the light took a third of the picture out of the dark ones, and the same sparks over fewer read as more. Count them over the whole picture.
 - **Judge a rise against the level the fault had**: Brokenspire's sparks read 1.9 times in one run and 0.97 in the next, both a tenth of what was seen before. One run's ratio of two small numbers moved the default three times.
+
+## The list of 2026-12-28 (list 34: `RD/RDList34a.cpp`, `RD/RDList34b.cpp`, `884 discs34,rest34`)
+
+- **Ask what a check counts before believing its count**: `rest34`'s first round over the six cities said 144 to 257 floating things a city; all but a few were bones and branches strewn over the land and casks on Graymourne's piers, read as furniture. What was left was real: food over a kiosk's checkout, jars hung in Kethrys Spire's open crates.
+- **An open crate's top is its rim**: what is laid at the height of its box hangs in it. Ask the crate's own faces.
+- **A limit on where a rule looks hides what lies past it**: a stand's parts were set down only when laid 45 to 140 cm up, and the food at exactly 140 stayed in the air.

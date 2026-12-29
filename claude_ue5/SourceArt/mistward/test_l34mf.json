@@ -1,0 +1,677 @@
+{
+ "tag": "l34mf",
+ "plan": [
+  "wayout34",
+  "rest34",
+  "crusher26"
+ ],
+ "level": "mistward_castle",
+ "steps": [
+  {
+   "step": "wayout34",
+   "ok": true,
+   "failed": [],
+   "ways": 983,
+   "shut": 0,
+   "by": {},
+   "sets": [
+    [
+     0,
+     0,
+     122,
+     0
+    ],
+    [
+     1,
+     0,
+     106,
+     0
+    ],
+    [
+     0,
+     1,
+     119,
+     0
+    ],
+    [
+     0,
+     2,
+     117,
+     0
+    ],
+    [
+     -2,
+     0,
+     113,
+     0
+    ],
+    [
+     3,
+     0,
+     101,
+     0
+    ],
+    [
+     0,
+     -3,
+     97,
+     0
+    ],
+    [
+     4,
+     0,
+     106,
+     0
+    ],
+    [
+     1,
+     1,
+     102,
+     0
+    ]
+   ],
+   "first": [],
+   "arms": {
+    "0": {
+     "weapons": 88,
+     "outside": 26,
+     "first": [
+      [
+       2,
+       53326,
+       -29244,
+       80
+      ],
+      [
+       2,
+       53275,
+       -29257,
+       83
+      ],
+      [
+       2,
+       53225,
+       -29236,
+       80
+      ],
+      [
+       2,
+       53174,
+       -29254,
+       86
+      ],
+      [
+       2,
+       54440,
+       -29326,
+       83
+      ],
+      [
+       2,
+       54463,
+       -29275,
+       86
+      ]
+     ]
+    },
+    "1": {
+     "weapons": 72,
+     "outside": 0,
+     "first": []
+    }
+   },
+   "vault": {
+    "set": [
+     "0",
+     "0"
+    ],
+    "room": 12,
+    "door": 54,
+    "open_0": 0.0,
+    "open_1": 1.0
+   }
+  },
+  {
+   "step": "rest34",
+   "ok": true,
+   "failed": [],
+   "before": {
+    "0,0": {
+     "on_furniture": 140,
+     "floating": 0,
+     "sunk": 0,
+     "no_faces": 0,
+     "none_by": null,
+     "set_down": 0,
+     "left_out": 0,
+     "by": {},
+     "first": []
+    },
+    "1,0": {
+     "on_furniture": 396,
+     "floating": 6,
+     "sunk": 0,
+     "no_faces": 0,
+     "none_by": null,
+     "set_down": 0,
+     "left_out": 0,
+     "by": {
+      "SM_crate_01_body on SM_Stone_Floor_01b_NN": 3,
+      "SM_Candle_low_001 on SM_Stone_Floor_01b_NN": 2,
+      "SM_Kit_ChestBody on SM_Stone_Floor_01b_NN": 1
+     },
+     "first": [
+      [
+       "float",
+       "SM_Kit_ChestBody",
+       "SM_Stone_Floor_01b_NN",
+       "6.9",
+       "24059",
+       "-10188",
+       "0",
+       "StaticMeshComponent_280"
+      ],
+      [
+       "float",
+       "SM_Candle_low_001",
+       "SM_Stone_Floor_01b_NN",
+       "6.6",
+       "34350",
+       "10840",
+       "0",
+       "InstancedStaticMeshComponent_29"
+      ],
+      [
+       "float",
+       "SM_Candle_low_001",
+       "SM_Stone_Floor_01b_NN",
+       "6.6",
+       "18260",
+       "-12150",
+       "0",
+       "InstancedStaticMeshComponent_29"
+      ],
+      [
+       "float",
+       "SM_crate_01_body",
+       "SM_Stone_Floor_01b_NN",
+       "6.1",
+       "30238",
+       "-6544",
+       "-0",
+       "StaticMeshComponent_379"
+      ],
+      [
+       "float",
+       "SM_crate_01_body",
+       "SM_Stone_Floor_01b_NN",
+       "6.1",
+       "29456",
+       "-8338",
+       "-0",
+       "StaticMeshComponent_385"
+      ],
+      [
+       "float",
+       "SM_crate_01_body",
+       "SM_Stone_Floor_01b_NN",
+       "6.1",
+       "28444",
+       "-5762",
+       "-0",
+       "StaticMeshComponent_392"
+      ]
+     ]
+    },
+    "0,2": {
+     "on_furniture": 669,
+     "floating": 74,
+     "sunk": 0,
+     "no_faces": 0,
+     "none_by": null,
+     "set_down": 0,
+     "left_out": 0,
+     "by": {
+      "SM_ST_MainHall_ColumnBrick_01 on SM_ST_TreasureRoomFloor_02": 11,
+      "SM_ST_MainHall_ColumnBrick_01 on SM_ST_FloorTile_04_M01": 11,
+      "SM_Kit_ChestBody on SM_ST_TreasureRoomFloor_02": 8,
+      "SM_Kit_ChestBody on SM_ST_FloorTile_04_M01": 6,
+      "SM_Kit_ChestBody on SM_ST_TreasureRoomFloor_01": 5,
+      "SM_Kit_TrunkBody on SM_ST_FloorTile_04_M01": 4,
+      "SM_Kit_Stool on SM_ST_FloorTile_04_M02": 4,
+      "SM_ST_MainHall_ColumnBrick_01 on SM_ST_FloorTile_04_M02": 4,
+      "SM_Kit_Stool on SM_ST_TreasureRoomFloor_01": 3,
+      "SM_barrel_01_body on SM_ST_FloorTile_04_M01": 3,
+      "SM_crate_01_body on SM_Stone_Floor_01b_NN": 3,
+      "SM_Kit_Anvil on SM_ST_FloorTile_04_M01": 2,
+      "SM_crate_01_body on SM_ST_FloorTile_04_M01": 2,
+      "SM_Kit_QuenchTub on SM_ST_FloorTile_04_M01": 2,
+      "SM_Candle_low_001 on SM_Stone_Floor_01b_NN": 2,
+      "SM_Kit_ChestBody on SM_Stone_Floor_01b_NN": 1,
+      "SM_Floor_Stone_Square_Tiles_A on SM_ST_TreasureRoomFloor_01": 1,
+      "SM_ST_MainHall_ColumnBrick_01 on SM_ST_TreasureRoomFloor_01": 1,
+      "SM_Kit_PrepTableBare on SM_ST_FloorTile_04_M02": 1
+     },
+     "first": [
+      [
+       "float",
+       "SM_ST_MainHall_ColumnBrick_01",
+       "SM_ST_FloorTile_04_M01",
+       "9.2",
+       "1476",
+       "39007",
+       "0",
+       "InstancedStaticMeshComponent_11"
+      ],
+      [
+       "float",
+       "SM_ST_MainHall_ColumnBrick_01",
+       "SM_ST_TreasureRoomFloor_02",
+       "7.7",
+       "5076",
+       "40493",
+       "0",
+       "InstancedStaticMeshComponent_11"
+      ],
+      [
+       "float",
+       "SM_ST_MainHall_ColumnBrick_01",
+       "SM_ST_TreasureRoomFloor_02",
+       "7.9",
+       "2124",
+       "40493",
+       "0",
+       "InstancedStaticMeshComponent_11"
+      ],
+      [
+       "float",
+       "SM_ST_MainHall_ColumnBrick_01",
+       "SM_ST_FloorTile_04_M01",
+       "11.4",
+       "-4779",
+       "42314",
+       "0",
+       "InstancedStaticMeshComponent_11"
+      ],
+      [
+       "float",
+       "SM_ST_MainHall_ColumnBrick_01",
+       "SM_ST_FloorTile_04_M01",
+       "8.9",
+       "-2121",
+       "42314",
+       "0",
+       "InstancedStaticMeshComponent_11"
+      ],
+      [
+       "float",
+       "SM_ST_MainHall_ColumnBrick_01",
+       "SM_ST_FloorTile_04_M01",
+       "8.2",
+       "-2121",
+       "44086",
+       "0",
+       "InstancedStaticMeshComponent_11"
+      ],
+      [
+       "float",
+       "SM_ST_MainHall_ColumnBrick_01",
+       "SM_ST_FloorTile_04_M01",
+       "10.0",
+       "-4779",
+       "44086",
+       "0",
+       "InstancedStaticMeshComponent_11"
+      ],
+      [
+       "float",
+       "SM_ST_MainHall_ColumnBrick_01",
+       "SM_ST_FloorTile_04_M01",
+       "8.0",
+       "-3884",
+       "45319",
+       "0",
+       "InstancedStaticMeshComponent_11"
+      ],
+      [
+       "float",
+       "SM_ST_MainHall_ColumnBrick_01",
+       "SM_ST_FloorTile_04_M01",
+       "8.0",
+       "-2116",
+       "47381",
+       "0",
+       "InstancedStaticMeshComponent_11"
+      ],
+      [
+       "float",
+       "SM_ST_MainHall_ColumnBrick_01",
+       "SM_ST_FloorTile_04_M01",
+       "8.9",
+       "-3884",
+       "47381",
+       "0",
+       "InstancedStaticMeshComponent_11"
+      ],
+      [
+       "float",
+       "SM_ST_MainHall_ColumnBrick_01",
+       "SM_ST_FloorTile_04_M02",
+       "8.2",
+       "6019",
+       "45617",
+       "0",
+       "InstancedStaticMeshComponent_11"
+      ],
+      [
+       "float",
+       "SM_ST_MainHall_ColumnBrick_01",
+       "SM_ST_FloorTile_04_M01",
+       "8.4",
+       "-8677",
+       "50109",
+       "0",
+       "InstancedStaticMeshComponent_11"
+      ]
+     ]
+    },
+    "3,0": {
+     "on_furniture": 845,
+     "floating": 145,
+     "sunk": 0,
+     "no_faces": 0,
+     "none_by": null,
+     "set_down": 0,
+     "left_out": 0,
+     "by": {
+      "SM_Candle_low_001 on SM_FloorRandomBrick_C": 44,
+      "SM_ST_MainHall_ColumnBrick_01 on SM_ST_TreasureRoomFloor_02": 11,
+      "SM_ST_MainHall_ColumnBrick_01 on SM_ST_FloorTile_04_M01": 11,
+      "SM_Chapel_BonesAndSkillPile_Var3_SM_Chapel_BonesAndSkillPile_Var3 on SM_FloorRandomBrick_C": 9,
+      "SM_Kit_ChestBody on SM_ST_TreasureRoomFloor_02": 8,
+      "SM_Kit_ChestBody on SM_ST_FloorTile_04_M01": 6,
+      "SM_Kit_ChestBody on SM_ST_TreasureRoomFloor_01": 5,
+      "SM_Debris_01 on SM_FloorRandomBrick_C": 5,
+      "SM_barrel_01_body on SM_FloorRandomBrick_C": 4,
+      "SM_ST_MainHall_ColumnBrick_01 on SM_ST_FloorTile_04_M02": 4,
+      "SM_crate_01_body on SM_FloorRandomBrick_C": 4,
+      "SM_Kit_Stool on SM_ST_FloorTile_04_M02": 4,
+      "SM_Kit_TrunkBody on SM_ST_FloorTile_04_M01": 4,
+      "SM_Floor_Stone_Square_Tiles_A on SM_FloorRandomBrick_C": 3,
+      "SM_Kit_Stool on SM_ST_TreasureRoomFloor_01": 3,
+      "SM_crate_01_body on SM_Stone_Floor_01b_NN": 3,
+      "SM_barrel_01_body on SM_ST_FloorTile_04_M01": 3,
+      "SM_Kit_QuenchTub on SM_ST_FloorTile_04_M01": 2,
+      "SM_crate_01_body on SM_ST_FloorTile_04_M01": 2,
+      "SM_Kit_Anvil on SM_ST_FloorTile_04_M01": 2,
+      "SM_Candle_low_001 on SM_Stone_Floor_01b_NN": 2,
+      "SM_crate_02_body on SM_FloorRandomBrick_C": 1,
+      "SM_Floor_Stone_Square_Tiles_A on SM_ST_TreasureRoomFloor_01": 1,
+      "SM_Kit_ChestBody on SM_Stone_Floor_01b_NN": 1,
+      "SM_ST_MainHall_ColumnBrick_01 on SM_ST_TreasureRoomFloor_01": 1,
+      "SM_barrel_02_body on SM_FloorRandomBrick_C": 1,
+      "SM_Kit_PrepTableBare on SM_ST_FloorTile_04_M02": 1
+     },
+     "first": [
+      [
+       "float",
+       "SM_Debris_01",
+       "SM_FloorRandomBrick_C",
+       "8.4",
+       "84992",
+       "11850",
+       "0",
+       "InstancedStaticMeshComponent_22"
+      ],
+      [
+       "float",
+       "SM_Debris_01",
+       "SM_FloorRandomBrick_C",
+       "8.5",
+       "75150",
+       "-3550",
+       "0",
+       "InstancedStaticMeshComponent_22"
+      ],
+      [
+       "float",
+       "SM_Debris_01",
+       "SM_FloorRandomBrick_C",
+       "8.5",
+       "72050",
+       "-8850",
+       "0",
+       "InstancedStaticMeshComponent_22"
+      ],
+      [
+       "float",
+       "SM_Debris_01",
+       "SM_FloorRandomBrick_C",
+       "8.5",
+       "75650",
+       "1650",
+       "0",
+       "InstancedStaticMeshComponent_22"
+      ],
+      [
+       "float",
+       "SM_Debris_01",
+       "SM_FloorRandomBrick_C",
+       "8.5",
+       "82850",
+       "11850",
+       "0",
+       "InstancedStaticMeshComponent_22"
+      ],
+      [
+       "float",
+       "SM_Candle_low_001",
+       "SM_FloorRandomBrick_C",
+       "7.1",
+       "73050",
+       "3860",
+       "0",
+       "InstancedStaticMeshComponent_25"
+      ],
+      [
+       "float",
+       "SM_Candle_low_001",
+       "SM_FloorRandomBrick_C",
+       "7.1",
+       "73950",
+       "3640",
+       "0",
+       "InstancedStaticMeshComponent_25"
+      ],
+      [
+       "float",
+       "SM_Candle_low_001",
+       "SM_FloorRandomBrick_C",
+       "7.5",
+       "79460",
+       "8850",
+       "0",
+       "InstancedStaticMeshComponent_25"
+      ],
+      [
+       "float",
+       "SM_Candle_low_001",
+       "SM_FloorRandomBrick_C",
+       "7.2",
+       "79240",
+       "9750",
+       "0",
+       "InstancedStaticMeshComponent_25"
+      ],
+      [
+       "float",
+       "SM_Candle_low_001",
+       "SM_FloorRandomBrick_C",
+       "7.2",
+       "77250",
+       "3860",
+       "0",
+       "InstancedStaticMeshComponent_25"
+      ],
+      [
+       "float",
+       "SM_Candle_low_001",
+       "SM_FloorRandomBrick_C",
+       "7.6",
+       "78150",
+       "3640",
+       "0",
+       "InstancedStaticMeshComponent_25"
+      ],
+      [
+       "float",
+       "SM_Candle_low_001",
+       "SM_FloorRandomBrick_C",
+       "7.1",
+       "65060",
+       "4950",
+       "0",
+       "InstancedStaticMeshComponent_25"
+      ]
+     ]
+    }
+   },
+   "now": {
+    "0,0": {
+     "on_furniture": 140,
+     "floating": 0,
+     "sunk": 0,
+     "no_faces": 0,
+     "none_by": null,
+     "set_down": 9,
+     "left_out": 0,
+     "by": {},
+     "first": []
+    },
+    "1,0": {
+     "on_furniture": 396,
+     "floating": 0,
+     "sunk": 0,
+     "no_faces": 0,
+     "none_by": null,
+     "set_down": 270,
+     "left_out": 0,
+     "by": {},
+     "first": []
+    },
+    "0,2": {
+     "on_furniture": 667,
+     "floating": 0,
+     "sunk": 0,
+     "no_faces": 0,
+     "none_by": null,
+     "set_down": 907,
+     "left_out": 0,
+     "by": {},
+     "first": []
+    },
+    "3,0": {
+     "on_furniture": 843,
+     "floating": 0,
+     "sunk": 0,
+     "no_faces": 0,
+     "none_by": null,
+     "set_down": 925,
+     "left_out": 0,
+     "by": {},
+     "first": []
+    }
+   }
+  },
+  {
+   "step": "crusher26",
+   "ok": true,
+   "seed": 0,
+   "crushers": 18,
+   "first": {
+    "set": [
+     1,
+     -1
+    ],
+    "i": 9,
+    "at": [
+     28650,
+     -17550,
+     0
+    ]
+   },
+   "landed": {
+    "line": {
+     "i": 9,
+     "state": 2,
+     "at": "<Struct 'Vector' (0x00000266252D1FA8) {x: 28650.000000, y: -17550.000000, z: 0.000000}>",
+     "block": true,
+     "bp": "<Struct 'Vector' (0x00000266252D2048) {x: 28650.000000, y: -17550.000000, z: 45.100000}>",
+     "half": [
+      96.4,
+      96.4,
+      45.1
+     ],
+     "yaw": 39.7,
+     "col": true,
+     "pushed": "BP_RDM5_Warrior3Character_C_0:147"
+    },
+    "her_inside": false,
+    "her_pushed": true,
+    "her_from_middle_cm": 147
+   },
+   "walk": {
+    "side_deg": 0,
+    "moved_cm": 509,
+    "nearest_along_cm": -214,
+    "end_along_cm": -214,
+    "inside_box": false,
+    "line_hit": "BoxComponent_71"
+   },
+   "relaid": {
+    "state": 2,
+    "block": true,
+    "col": true,
+    "from_trap_cm": 0
+   },
+   "walk_relaid": {
+    "side_deg": 0,
+    "moved_cm": 127,
+    "nearest_along_cm": 133,
+    "end_along_cm": 133,
+    "inside_box": false,
+    "line_hit": "BoxComponent_0"
+   },
+   "old_relaid": {
+    "block": false,
+    "col": false
+   },
+   "old_walk": {
+    "side_deg": 0,
+    "moved_cm": 862,
+    "nearest_along_cm": -602,
+    "end_along_cm": -602,
+    "inside_box": true,
+    "line_hit": null,
+    "line": {
+     "block": false,
+     "col": false
+    }
+   },
+   "fault_shown": {
+    "not_relaid": true,
+    "walked_through": true
+   },
+   "failed": []
+  }
+ ],
+ "windows_hidden": "Message Log",
+ "shots": [
+  "mw_l34mf_landed_crusher26.png",
+  "mw_l34mf_relaid_crusher26.png",
+  "mw_l34mf_old_crusher26.png"
+ ],
+ "error": null,
+ "saves_put_back": 0,
+ "windows_shown_again": 1
+}

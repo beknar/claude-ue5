@@ -133,6 +133,8 @@ def mech29_kw(res):
 
 def step_result(name, ok, **kw):
     R["steps"].append({"step": name, "ok": bool(ok), **kw})
+    try: json.dump(R, open(os.path.join(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_saved_dir()), f"test_{TAG}_sofar.json"), "w", encoding="utf-8"), indent=1, ensure_ascii=False, default=str)          # (884's)
+    except Exception: pass
     unreal.log(f"WILDTEST step {name}: {'ok' if ok else 'FAILED'} {json.dumps(kw, ensure_ascii=False, default=str)[:2400]}")
 def shot(name, res="1920x1080"):
     unreal.SystemLibrary.execute_console_command(G["w"], f"HighResShot {res} filename=wd_{TAG}_{name}")
@@ -23541,12 +23543,12 @@ def foes32(res, ids, biome, tag, sizes):
         # (turned three quarters to the camera, she out of the picture; its size its mesh's own box at its scale: a frill, a crest or a back's plates have no bone at their top, w32a)
         m.set_actor_rotation(unreal.Rotator(roll=0, pitch=0, yaw=math.degrees(math.atan2(her().y - m.get_actor_location().y, her().x - m.get_actor_location().x)) + 50.0), True); G["pawn"].set_actor_hidden_in_game(True); yield from rwait(0.3)
         bx = m.mesh.get_skinned_asset().get_bounds().box_extent; tall_ = 2.0 * bx.z * abs(m.mesh.get_world_scale().z)
-        q = m.get_actor_location(); b = m.mesh.get_bone_names() if hasattr(m.mesh, "get_bone_names") else [m.mesh.get_bone_name(i) for i in range(m.mesh.get_num_bones())]; z = [m.mesh.get_socket_location(n).z for n in b if str(n).lower() not in ("root", "ik_foot_root", "ik_hand_root", "ik_hand_gun")]
-        e = {"height_cm": round(max(z) - g.wild_ground_z(q)), "mesh_cm": round(tall_), "low_bone_cm": round(min(z) - g.wild_ground_z(q), 1), "health": round(m.get_max_health()), "picture": bool((yield from shot_wait13(tag + "_" + k.replace("32", "").lower(), sec=8.0)))}
+        q = m.get_actor_location(); b = m.mesh.get_bone_names() if hasattr(m.mesh, "get_bone_names") else [m.mesh.get_bone_name(i) for i in range(m.mesh.get_num_bones())]; z = [m.mesh.get_socket_location(n).z for n in b if str(n).lower() not in ("root", "ik_foot_root", "ik_hand_root", "ik_hand_gun")]; low_ = sorted((m.mesh.get_socket_location(n) for n in b if str(n).lower() not in ("root", "ik_foot_root", "ik_hand_root", "ik_hand_gun")), key=lambda v_: v_.z)[:6]          # (its feet over the ground under them, not under its middle: 5 m off on a slope)
+        e = {"height_cm": round(max(z) - g.wild_ground_z(q)), "mesh_cm": round(tall_), "low_bone_cm": round(min(min(v_.z - g.wild_ground_z(v_) for v_ in low_), min(z) - g.wild_ground_z(q)), 1), "health": round(m.get_max_health()), "picture": bool((yield from shot_wait13(tag + "_" + k.replace("32", "").lower(), sec=8.0)))}
         G["pawn"].set_actor_hidden_in_game(False); quiet(False); hits = 0; loss = 0.0; far0 = b32_dist(her(), m.get_actor_location()); least = far0; c.set_health(c.get_max_health()); last = c.get_health(); t0 = now(); br = set(); moved = 0.0; prev = m.get_actor_location()
-        while now() - t0 < 12.0 and hits < 3:
+        while now() - t0 < 12.0 + max(0.0, far - 9.0) * 1.2 and hits < 3:          # (12 s from 9 m, and the time a giant's longer way takes)
             h_ = c.get_health()
-            if h_ < last - 0.01: hits += 1; loss += last - h_
+            if h_ < last - 0.01: hits += 1; loss += last - h_; e.setdefault("first_hit_s", round(now() - t0, 1))
             c.set_health(c.get_max_health()); last = c.get_health(); l = m.get_actor_location(); moved += b32_dist(prev, l); prev = l; least = min(least, b32_dist(her(), l)); br.add(b32_line(m)["branch"]); face(l); yield
         e.update(hits=hits, loss=round(loss, 1), least_cm=round(least), moved_cm=round(moved), branches=sorted(br)); quiet(True); h0 = m.get_health(); m.apply_damage(1e7, G["pawn"]); yield from rwait(3.2)
         e["dies"] = bool(m.is_dead()) if hasattr(m, "is_dead") else m.get_health() <= 0; z = [m.mesh.get_socket_location(n).z for n in b]; e["lies_cm"] = round(max(z) - g.wild_ground_z(m.get_actor_location())); m.destroy_actor(); out[k] = e; yield from rwait(0.2)
@@ -23653,7 +23655,7 @@ def step_herds32():
     res = {}; g = G["gen"]; hour0 = g.get_town_hour(); start = G["pawn"].get_actor_location(); mons = lambda pre: [m for m in unreal.GameplayStatics.get_all_actors_of_class(G["w"], unreal.RDMonster) if str(m.get_editor_property("monster_name")).startswith(pre) and not m.is_dead()]
     try:
         yield from wait_ready(90); quiet(True); hot0 = g.get_editor_property("heat_from15"); g.set_editor_property("heat_from15", 25.0);          # (the noon heat spares her: her loss is the beasts' alone)
-        g.set_town_hour(11.0); g.set_weather(1, True); res["goto"] = "|".join(gb_run("dinosaur steppes")); yield from wait_chunks(30, 50); yield from wait_cover16(40); p = G["pawn"].get_actor_location(); x, y = p.x / 100, p.y / 100; tier = max(1, int(g.get_wild_tier_at(x, y)))
+        g.set_town_hour(11.0); g.set_weather(1, True); q27_cvar("rd.HerdBodies32", 80); res["goto"] = "|".join(gb_run("dinosaur steppes")); yield from wait_chunks(30, 50); yield from wait_cover16(40); p = G["pawn"].get_actor_location(); x, y = p.x / 100, p.y / 100; tier = max(1, int(g.get_wild_tier_at(x, y)))          # (room for the test's herds beside the wilds' own)
         L = [str(l).split("|") for l in g.get_herds32(x, y, 14000.0)]; n = {}; drink = [l for l in L if l[-1] != "-"]; wet = []
         for l in L: n[l[1]] = n.get(l[1], 0) + 1
         for l in drink[:40]:
@@ -23672,7 +23674,11 @@ def step_herds32():
         g.set_town_hour(0.5); yield from rwait(3.0); res["flyers"]["at_night"] = len(F_()); g.set_town_hour(11.0); ground_put(x, y); yield from rwait(1.0)
         # ---- she by a herd, then a blow
         own = lambda pre: [m for m in mons(pre) if m.get_editor_property("herd_id32") >= 0x3000000]          # (never a herd of the wilds' own that happens by)
-        g.clear_test_herds32(); g.lay_test_herd32("Dino_Duckbills", x + 70, y, 5, tier); yield from laid32(lambda: len(own("Dino_Parasaurolophus")) >= 5, 25.0); H = own("Dino_Parasaurolophus"); res["herd"] = {"bodies": len(H)}; quiet(False)
+        H = []
+        for dx, dy in ((70, 0), (0, 70), (-70, 0), (0, -70)):          # (a herd that is at the water just then comes out of it in a minute: another side of her)
+            g.clear_test_herds32(); g.lay_test_herd32("Dino_Duckbills", x + dx, y + dy, 5, tier); yield from laid32(lambda: len(own("Dino_Parasaurolophus")) >= 5, 15.0); H = own("Dino_Parasaurolophus"); res.setdefault("herd_tries", []).append(len(H))
+            if len(H) >= 4: break
+        res["herd"] = {"bodies": len(H)}; quiet(False)
         q = H[0].get_actor_location(); ground_put(q.x / 100 - 12, q.y / 100); c = cb(); c.set_health(c.get_max_health()); h0 = c.get_health(); yield from rwait(6.0); res["herd"].update(minded=sum(1 for m in H if m.is_aggro()), hurt=round(h0 - c.get_health(), 1)); a0 = [m.get_actor_location() for m in H]
         H[0].apply_damage(5.0, G["pawn"]); t0 = now(); sp = 0.0
         while now() - t0 < 6.0: c.set_health(c.get_max_health()); sp = max([sp] + [m.get_velocity().length() for m in H if unreal.SystemLibrary.is_valid(m)]); yield
@@ -23697,7 +23703,7 @@ def step_herds32():
     finally:
         try: g.set_editor_property("heat_from15", hot0)
         except Exception: pass
-        rest32(hour0, start)
+        q27_cvar("rd.HerdBodies32", 24); rest32(hour0, start)
     h, k_ = res.get("herd", {}), res.get("hunt", {}); n = res.get("groups_14km", {})
     conds = {"no_error": "error" not in res, "every_group": len([k for k in n if k.startswith("Dino_")]) >= 11, "some_drink": res.get("drinking", 0) >= 3 and res.get("at_the_water") == res.get("asked"), "a_herd_minds_its_own": h.get("bodies", 0) >= 4 and h.get("minded") == 0 and h.get("hurt", 1) <= 0,
              "flyers": res.get("flyers", {}).get("n", 0) >= 2 and res["flyers"]["over_ground_m"][0] >= 8 and res["flyers"]["flown_cm"] > 300 and res["flyers"].get("at_night") == 0,
@@ -24305,3 +24311,173 @@ def step_survivors32():
 
 
 STEPS["survivors32"] = step_survivors32
+
+
+# ================================================================================================ the list of 2026-12-28 (docs/improvements34_plan.md)
+def step_lava34():
+    """the list of 2026-12-28, PR 2: "the lava river, gully and pool do not hurt the character": at the nearest river, pool and gully as they are drawn
+    ("lava34=gully" one): she walks in from her stand point by her own legs, and what she loses is read for 3.2 s of the game's time in the lava, then
+    1 m out of its edge (the heat, less), then 6 m out (nothing); on her horse in the lava; each again with rd.LavaHurt34 0 (the game before: what
+    the user met). Where a road's bed crosses the lava within 1500 m of a river: nothing on it, or "none found" """
+    g = G["gen"]; res = {"kinds": {}}; quiet(True); owned0 = G["gi"].get_editor_property("horse_owned"); failed = []
+    def edge(): p = G["pawn"].get_actor_location(); return float(str(g.get_lava_edge31(p.x / 100.0, p.y / 100.0)).split("|")[0])
+    def loss(sec=3.2):
+        c = cb(); m = c.get_max_health(); c.set_health(m); b0 = l29_lines(0.0, 0.0, 1.0); yield from wait(sec); b1 = l29_lines(0.0, 0.0, 1.0)
+        out = {"lost_pct": round((m - c.get_health()) / m * 100.0, 1), "burns": int(b1["burns"] - b0["burns"]), "heats": int(b1["heats"] - b0["heats"]), "state": b1["state"], "edge_m": round(edge(), 1), "said": str(c.message)}
+        c.set_health(m); return out
+    def out_of(lx, ly, sx, sy, d):
+        """a point d m out of the lava's edge on the way from the lava to her stand point"""
+        n = max(math.hypot(sx - lx, sy - ly), 0.01); t = 0.0
+        while t < 60.0:
+            x, y = lx + (sx - lx) / n * t, ly + (sy - ly) / n * t
+            if float(str(g.get_lava_edge31(x, y)).split("|")[0]) >= d: return x, y
+            t += 0.25
+        return sx, sy
+    try:
+        yield from wait_ready(90); q27_cvar("rd.LavaHurt34", 1); g.set_town_hour(12.0)
+        for kind in next((s.split("=", 1)[1].split("+") for s in PLAN if s.startswith("lava34=")), ["river", "pool", "gully"]):
+            f = str(g.find_lava31(kind, 0.0, 0.0, 300.0)).split("|"); k = res["kinds"][kind] = {"find": f}
+            if f[0] != "ok": failed.append(kind + ": none found"); continue
+            lx, ly, sx, sy = (float(v) for v in f[3:7]); g.wild_drop_all(); g.wild_put_her(sx, sy); yield from wait_chunks(40, 50); yield from rwait(1.5); l29_face(sx, sy, lx, ly); cb().set_health(cb().get_max_health())
+            k["pic"] = yield from shot_wait13(f"lava34_{kind}")
+            # ---- by her own legs, from the stand point toward the lava
+            d = V(lx - sx, ly - sy, 0.0); d = d * (1.0 / max(d.length(), 0.01)); t0 = time.time(); c = cb(); m = c.get_max_health(); b0 = l29_lines(0.0, 0.0, 1.0)
+            while time.time() - t0 < 14.0 and edge() > -1.0: G["pawn"].add_movement_input(d, 1.0); yield
+            k["walked"] = {"edge_m": round(edge(), 1), "s": round(time.time() - t0, 1), "lost_pct": round((m - c.get_health()) / m * 100.0, 1)}
+            for sw in (1, 0):
+                q27_cvar("rd.LavaHurt34", sw); r = k["on" if sw else "off"] = {}; ground_put(lx, ly); yield from wait(0.5); r["in"] = yield from loss()
+                x, y = out_of(lx, ly, sx, sy, 1.0); ground_put(x, y); yield from wait(2.3); r["bank"] = yield from loss()
+                x, y = out_of(lx, ly, sx, sy, 6.0); ground_put(x, y); yield from wait(2.3); r["out"] = yield from loss()
+                # ---- on the horse
+                G["gi"].set_editor_property("horse_owned", True); g.call_horse(); yield from rwait(1.0); yield from press("F"); yield from rwait(3.5); r["mounted"] = bool(g.is_mounted())
+                p = G["pawn"].get_actor_location(); G["pawn"].set_actor_location(V(lx * 100.0, ly * 100.0, g.wild_ground_z(V(lx * 100.0, ly * 100.0, 0.0)) + 100.0), False, True); yield from wait(0.7); r["horse"] = yield from loss()
+                g.dismount_horse(True); yield from rwait(0.5); l29_face(sx, sy, lx, ly); yield from rwait(0.5)
+            q27_cvar("rd.LavaHurt34", 1)
+            if k["walked"]["edge_m"] > 0.0 or k["walked"]["lost_pct"] <= 0.0: failed.append(kind + ": walked in unhurt")
+            on = k["on"]
+            if not (on["in"]["burns"] >= 3 and on["in"]["lost_pct"] >= 15.0): failed.append(kind + ": no burn in it")
+            if not (on["bank"]["heats"] >= 2 and 0.0 < on["bank"]["lost_pct"] < on["in"]["lost_pct"] / 2.0): failed.append(kind + ": no heat on its bank")
+            if on["out"]["lost_pct"] > 0.0: failed.append(kind + ": hurt 6 m out of it")
+            if not (on["mounted"] and on["horse"]["burns"] >= 2): failed.append(kind + ": unhurt on the horse")
+            k["fault"] = {q: ("shown" if k["off"][q]["burns"] == 0 else "NOT SHOWN") for q in ("in", "horse")}
+        # ---- a road over the lava
+        f = res["kinds"].get("river", {}).get("find") or ["none"]; road = None
+        if f[0] == "ok":
+            lx, ly = float(f[3]), float(f[4])
+            for sg in (1.0, -1.0):
+                x, y = lx, ly
+                for _ in range(300):
+                    q = str(g.get_lava_edge31(x, y)).split("|")
+                    if float(q[0]) > 2.0 or road: break
+                    if float(sample(x, y).get("road", 0.0)) > 0.6: road = (round(x, 1), round(y, 1)); break
+                    x += float(q[2]) * 5.0 * sg; y += float(q[3]) * 5.0 * sg
+        res["road"] = road or "none found"
+        if road:
+            g.wild_drop_all(); g.wild_put_her(*road); yield from wait_chunks(40, 50); ground_put(*road); yield from wait(2.3); res["on_road"] = yield from loss()
+            if res["on_road"]["lost_pct"] > 0.0: failed.append("hurt on a road")
+    except Exception as e_:
+        import traceback; res["error"] = str(e_) + traceback.format_exc()[-900:]; failed.append("error")
+    finally:
+        for f_ in (lambda: q27_cvar("rd.LavaHurt34", 1), lambda: g.dismount_horse(True), lambda: G["gi"].set_editor_property("horse_owned", owned0), lambda: cb().set_health(cb().get_max_health()), lambda: quiet(False)):
+            try: f_()
+            except Exception: pass
+    step_result("lava34", not failed, failed=failed, **res)
+
+
+STEPS["lava34"] = step_lava34
+
+
+def rests34():
+    """what stands on furniture and does not touch it (GetRests34): the counts, the faults by kind, the first of them"""
+    out = {"by": {}, "first": []}
+    for l in G["gen"].get_rests34(3.0, 60):
+        q = str(l).split("|")
+        if q[0] == "sum": out.update(dict(zip(("nodes", "on_furniture", "floating", "sunk", "no_faces", "set_down"), (int(v) for v in q[1:7]))))
+        elif q[0] == "by": out["by"][q[1]] = int(q[2])
+        else: out["first"].append(q)
+    out["first"] = out["first"][:12]; return out
+
+
+def step_rest34():
+    """the list of 2026-12-28, PR 3, in the wilds: what stands on furniture round a wild village and a farmstead: each foot against the face under it, no
+    gap and no sinking over 3 cm"""
+    res = {}; failed = []; quiet(True); g = G["gen"]
+    try:
+        yield from wait_ready(90)
+        for kind in ("village", "farm", "waystation"):
+            L = sorted([p for r_ in (9000.0, 1500.0) for p in places_near(0.0, 0.0, r_) if kind in p["kind"]], key=lambda p: math.hypot(p["x"], p["y"])); res[kind] = {"name": L[0]["name"] if L else None}
+            if not L: continue
+            x, y = L[0]["x"], L[0]["y"]; g.wild_drop_all(); g.wild_put_her(x, y); yield from wait_chunks(40, 50); yield from rwait(6.0); r = rests34(); res[kind].update(r)
+            if r.get("floating") or r.get("sunk"): failed.append(f"{kind}: {r.get('floating')} floating, {r.get('sunk')} sunk")
+        if not any((r or {}).get("on_furniture") for r in res.values()): failed.append("nothing on any furniture")
+    except Exception as e_:
+        import traceback; res["error"] = str(e_) + traceback.format_exc()[-900:]; failed.append("error")
+    finally: quiet(False)
+    step_result("rest34", not failed, failed=failed, **res)
+
+
+STEPS["rest34"] = step_rest34
+
+
+def gait34(lines):
+    """the recorder's frames (GetGait34) by body: of the frames a body walked in (over 30 cm/s, not after her) the share with no new pose, the farthest it moved between two poses,
+    how often its walk went on or off a minute, and how much its speed wandered; by how far off it was"""
+    by = {}
+    for l in lines:
+        q = str(l).split("|")
+        if not q[3].startswith("Dino_"): continue          # (chickens stop to peck, and run into one another)
+        by.setdefault(q[2], []).append((float(q[0]), float(q[1]), q[3], float(q[4]), float(q[5]), float(q[6]), float(q[7]), q[8] == "1", int(q[9]), q[10] == "1", float(q[11]), len(q) < 14 or q[13] == "1"))
+    out = {}
+    for rows in by.values():
+        for band, lo, hi in (("under_37m", 0, 37), ("37_90m", 37, 90), ("90_200m", 90, 200)):
+            r = [x for x in rows if lo <= x[3] < hi and not x[9]]
+            if len(r) < 30: continue
+            o = out.setdefault(band, {"bodies": 0, "walked_s": 0.0, "frames": 0, "still": 0, "slid_cm": 0.0, "flips": 0, "seen_s": 0.0, "stops": 0}); o["bodies"] += 1; run_ = 0.0
+            for a, c in zip(r, r[1:]):
+                if c[0] - a[0] > 0.5 or not (a[11] and c[11]): run_ = 0.0; continue          # (behind her no body is posed, and nobody sees it)
+                o["seen_s"] += c[1]; o["flips"] += a[7] != c[7]; o["stops"] += a[6] > 30 and c[6] <= 30
+                if c[6] <= 30: run_ = 0.0; continue
+                o["frames"] += 1; o["walked_s"] += c[1]; run_ += math.hypot(c[4] - a[4], c[5] - a[5])
+                if abs(c[10] - a[10]) < 1e-3: o["still"] += 1
+                else: run_ = 0.0
+                o["slid_cm"] = max(o["slid_cm"], run_)
+    for o in out.values():
+        m = max(o.pop("seen_s"), 0.1) / 60.0; o["pose_missing_share"] = round(o.pop("still") / max(o["frames"], 1), 3); o["slid_cm"] = round(o["slid_cm"], 1); o["flips_a_min"] = round(o.pop("flips") / m, 2)
+        o["stops_a_min"] = round(o.pop("stops") / m, 2); o["walked_s"] = round(o["walked_s"], 1)
+    return out
+
+
+def step_gait34():
+    """the list of 2026-12-28, PR 8 (RD/RDList34e.cpp): "dinosaur movement stutters": three herds laid at 25, 60 and 120 m from her and recorded each frame for 60 s, with rd.Gait34 0 and with it:
+    a walking body has a new pose in nearly every frame to 90 m and never moves a step between two poses, its walk goes on and off no more than a few times a minute"""
+    res = {}; failed = []; g = G["gen"]; hour0 = g.get_town_hour()
+    try:
+        yield from wait_ready(90); quiet(True); g.set_town_hour(11.0); g.set_weather(1, True); res["goto"] = "|".join(gb_run("dinosaur steppes")); yield from wait_chunks(30, 50); yield from wait_cover16(40)
+        p = G["pawn"].get_actor_location(); x, y = p.x / 100, p.y / 100; tier = max(1, int(g.get_wild_tier_at(x, y))); G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-4, yaw=0))
+        for sw in (0, 1):
+            q27_cvar("rd.HerdBodies32", 80); q27_cvar("rd.Gait34", sw); g.clear_test_herds32(); yield from rwait(1.0)
+            for kind, dx, dy, n in (("Dino_Duckbills", 52, 0, 5), ("Dino_Sauropods", 85, 30, 3), ("Dino_Duckbills", 130, -25, 5)): g.lay_test_herd32(kind, x + dx, y + dy, n, tier)
+            own = lambda: [m for m in unreal.GameplayStatics.get_all_actors_of_class(G["w"], unreal.RDMonster) if m.get_editor_property("herd_id32") >= 0x3000000]
+            t0 = now()
+            while now() - t0 < 30.0 and len(own()) < 12: yield
+            yield from rwait(4.0); g.arm_gait34(True, 200.0); t0 = now(); f0 = 0
+            while now() - t0 < 60.0: f0 += 1; yield
+            raw = [str(l_) for l_ in g.get_gait34()]; open(os.path.join(unreal.Paths.project_saved_dir(), f"gait34_{sw}.txt"), "w").write("\n".join(raw)); r = gait34(raw); r["laid"] = len(own()); r["fps"] = round(f0 / 60.0, 1); g.arm_gait34(False, 0.0); res["now" if sw else "before"] = r
+            if sw == 0: res["picture"] = bool((yield from shot_wait13("gait34", sec=6.0)))
+        a, b = res["before"], res["now"]; far = [k for k in ("37_90m", "90_200m") if k in a]
+        if not far or not any(a[k]["pose_missing_share"] > 0.2 for k in far): failed.append("the fault was not shown")
+        for k in ("under_37m", "37_90m"):
+            if k in b and b[k]["pose_missing_share"] > 0.05: failed.append(f"{k}: {b[k]['pose_missing_share']} of the walked frames without a new pose")
+        if not any(k in b and b[k]["walked_s"] > 10 for k in ("under_37m", "37_90m")): failed.append("too little walking was seen")
+        for k, o in b.items():
+            if isinstance(o, dict) and (o["slid_cm"] > (40.0 if k != "90_200m" else 60.0) or o["flips_a_min"] > 8.0): failed.append(f"{k}: slid {o['slid_cm']} cm, {o['flips_a_min']} flips a minute")
+    except Exception as e_:
+        import traceback; res["error"] = str(e_) + traceback.format_exc()[-900:]; failed.append("error")
+    finally:
+        for f_ in (lambda: q27_cvar("rd.Gait34", 1), lambda: q27_cvar("rd.HerdBodies32", 24), lambda: g.clear_test_herds32(), lambda: g.arm_gait34(False, 0.0), lambda: g.set_town_hour(hour0), lambda: quiet(False)):
+            try: f_()
+            except Exception: pass
+    step_result("gait34", not failed, failed=failed, **res)
+
+
+STEPS["gait34"] = step_gait34

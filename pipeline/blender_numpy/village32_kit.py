@@ -457,6 +457,7 @@ def save(name, d):
 def finish(kind, name, hs=None, budget=6000, **numbers):
     """the parts laid since the last piece joined, coloured, measured, exported as SM_V32_<kind>_<name>.fbx; the object is left in the scene, hidden"""
     full = f"SM_V32_{kind}_{name}"; ob = k.join([o for o in k.parts() if not o.name.startswith("SM_V32_")], full); me = ob.data
+    lifted = k.lift(ob); lifted = [lifted, k.lift(ob, dry=True)]          # (list 34: no two parts' faces in one plane; how many stood out, how many are left)
     bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.dissolve_degenerate(bm, dist=1e-5, edges=bm.edges); bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 4]); bm.to_mesh(me); bm.free(); dirt(ob, numbers.pop("dirt", 0.45)); me.calc_loop_triangles(); s = Solid(ob)
     lo = [min(v.co[i] for v in me.vertices) for i in range(3)]; hi = [max(v.co[i] for v in me.vertices) for i in range(3)]
     d = {"kind": kind, "tris": len(me.loop_triangles), "budget": budget, "size": [round((hi[i] - lo[i]) * 100, 1) for i in range(3)], "min": [round(lo[0] * 100, 1), round(-hi[1] * 100, 1), round(lo[2] * 100, 1)], "max": [round(hi[0] * 100, 1), round(-lo[1] * 100, 1), round(hi[2] * 100, 1)], "slots": [m.name for m in me.materials]}
@@ -467,7 +468,7 @@ def finish(kind, name, hs=None, budget=6000, **numbers):
         d["smoke"] = tops; d["lights"] = hs.lights
         if hs.boxes and "collision" not in d: d["collision"] = hs.boxes
         if hs.moving: d["moving"] = [dict(m, piece=f"SM_V32_{kind}_{m['piece']}", at=ue(m["at"])) for m in hs.moving]
-    d["seen_through"] = see_through(s, ob, hs); d.update(numbers); save(full, d)
+    d["seen_through"] = see_through(s, ob, hs); d["lifted"] = lifted; d.update(numbers); save(full, d)
     os.makedirs(OUT, exist_ok=True); bpy.ops.object.select_all(action="DESELECT"); ob.hide_set(False); ob.select_set(True); bpy.context.view_layer.objects.active = ob
     bpy.ops.export_scene.fbx(filepath=os.path.join(OUT, full + ".fbx"), use_selection=True, object_types={"MESH"}, axis_forward="-Y", axis_up="Z", global_scale=1.0, apply_unit_scale=True, mesh_smooth_type="FACE", use_tspace=True, add_leaf_bones=False, bake_anim=False, colors_type="LINEAR")
     ob.hide_render = True; ob.hide_set(True); note = {a: d.get(a) for a in ("tris", "size", "floor_z", "clear_height", "seen_through")}; w = d.get("walk"); print("V32", full, "OVER" if d["tris"] > budget else "ok", note, "" if not w else ("walk", w, d["walk_past_open_door"], d.get("walk_on_boxes"), d["doorway"], [r_["size"] for r_ in d["rooms"]], [(x["size"], x["glass"]) for x in d["windows"]], d.get("boxes_off_mesh_cm")), flush=True)

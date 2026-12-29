@@ -595,6 +595,8 @@ void ARDDungeonGenerator::RespawnEncounters(ARDSection* S)
 	for (FEncounter& E : Encounters)
 	{
 		if (E.Section != S->Coord) continue;
+		int32 Moved34 = 0; if (E.bBoss) E.At = S->OnFloor34(E.Room, E.At, true, Moved34);
+		for (FVector& Q : E.Spots) Q = S->OnFloor34(E.Room, Q, false, Moved34);
 		E.Live.SetNum(E.Kinds.Num());
 		for (int32 I = 0; I < E.Kinds.Num(); ++I)
 		{

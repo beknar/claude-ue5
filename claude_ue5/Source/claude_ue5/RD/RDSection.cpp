@@ -23,6 +23,7 @@
 #include "HAL/PlatformTime.h"
 #include "Misc/ScopeExit.h"
 #include "RD/RDMistward.h"
+#include "RD/RDList34.h"
 #include "RD/RDTown.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogRandomDungeon, Log, All);
@@ -458,6 +459,51 @@ void ARDSection::AddFoot(const FVector& Loc, float Yaw, const FVector2D& Size, b
 	if (Generator && Generator->bTown) TownFeet.Add(F);
 }
 
+/** a blueprint's own box (its colliding parts), measured once on one stood far below the level: its nominal size says little, and in play the saved set's are not spawned again */
+static FBox RDActorBox34(UWorld* W, UClass* C)
+{
+	static TMap<TWeakObjectPtr<UClass>, FBox> Known; if (const FBox* B = Known.Find(C)) return *B;
+	FBox Out(ForceInit); const FVector Far(0, 0, -200000.0); FActorSpawnParameters Sp; Sp.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn; Sp.ObjectFlags |= RF_Transient;
+	if (AActor* A = W ? W->SpawnActor<AActor>(C, FTransform(Far), Sp) : nullptr) { FVector Bc, Be; A->GetActorBounds(true, Bc, Be); Out = FBox(Bc - Be - Far, Bc + Be - Far); A->Destroy(); }
+	return Known.Add(C, Out);
+}
+
+bool ARDSection::ClearOfDoors34(const FRDPiece* P, FTransform& T, int32 RI) const
+{
+	if (!Generator || Generator->bTown || !Rooms.IsValidIndex(RI) || P->Size.Z * T.GetScale3D().Z < 40.f) return true;          // (she steps over what is lower)
+	TArray<FVector2D> Ways; TArray<FVector> Ins; DoorWays34(RI, Ways, Ins);
+	// (moved off one door's way it may stand in another's, near a corner: all of them again, until none is touched)
+	const FTransform T0 = T; const FBox Own = P->ActorClass ? RDActorBox34(GetWorld(), P->ActorClass) : FBox(ForceInit);
+	for (int32 Pass = 0; Pass < 4; ++Pass)
+	{
+		bool bMoved = false;
+		for (int32 I = 0; I < Ways.Num(); ++I)
+			for (int32 K = 0; ; ++K)
+			{
+				FVector Fc; FVector2D Sz; float Front, Yaw = T.Rotator().Yaw; FootOf(P, T, Fc, Sz, Front);
+				if (Own.IsValid) { const FTransform W = P->Adjust * T; Fc = W.TransformPosition(Own.GetCenter()); const FVector S2 = Own.GetSize() * W.GetScale3D().GetAbs(); Sz = FVector2D(S2.X, S2.Y); Yaw = W.Rotator().Yaw; }
+				if (!RDOverlap(RDObb(Ways[I], FVector2D(75.f, 45.f), Ins[I].Rotation().Yaw), RDObb(FVector2D(Fc.X, Fc.Y), Sz * 0.5f, Yaw))) break;
+				if (K >= 16) { T = T0; return false; }
+				T.AddToTranslation(Ins[I] * 10.f); bMoved = true;
+			}
+		if (!bMoved) return true;
+	}
+	T = T0; return false;
+}
+
+/** each of a room's doorways: from 35 cm behind its middle (a stand set in the wall itself shut one) to 115 cm into the room, 90 cm wide (the wall's half and her body), and the way in */
+void ARDSection::DoorWays34(int32 RI, TArray<FVector2D>& Mids, TArray<FVector>& Ins) const
+{
+	const FRoom& Rm = Rooms[RI]; static const FIntPoint Dirs[4] = { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } };
+	for (int32 X = Rm.Min.X; X < Rm.Max.X; ++X) for (int32 Y = Rm.Min.Y; Y < Rm.Max.Y; ++Y)
+		for (const FIntPoint& D : Dirs)
+		{
+			const FIntPoint A(X, Y), B = A + D; if (!DoorEdges.Contains(EdgeKey(A, B))) continue;
+			const FVector Pa = TileWorld(A), Pb = TileWorld(B), In34 = (Pa - Pb).GetSafeNormal2D(), Zc = (Pa + Pb) * 0.5f + In34 * 40.f;
+			Mids.Add(FVector2D(Zc.X, Zc.Y)); Ins.Add(In34);
+		}
+}
+
 bool ARDSection::OnRoomFloor(const FVector& Loc, float Yaw, const FVector2D& Size, int32 RI) const
 {
 	// the footprint's corners and middle stand on the room's tiles
@@ -508,8 +554,9 @@ TArray<FVector> ARDSection::GetRoomTiles(int32 I, TArray<float>& Heights) const
 }
 
 // ------------------------------------------------------------------------------------------------ instancing helpers
-bool ARDSection::AddPiece(FName Name, const FTransform& T, bool bForceNoCollision)
+bool ARDSection::AddPiece(FName Name, const FTransform& T0, bool bForceNoCollision)
 {
+	FTransform T = T0; Moved34 = FVector::ZeroVector; bRefused34 = false;
 	const FRDPiece* P = Pc(Name);
 	if (!P) return true;              // (false only for the castle's refusals below: callers go on as they did before)
 	if (const FRDPiece* Dim23 = HvLampSwap23(P)) P = Dim23;          // PR 7 (RDList23i.cpp): Heaven's ceiling panels and lamps dimmed
@@ -521,13 +568,30 @@ bool ARDSection::AddPiece(FName Name, const FTransform& T, bool bForceNoCollisio
 	if (FurnRoom >= 0 && T.GetLocation().Z - GetActorLocation().Z < 30.f && Rooms.IsValidIndex(FurnRoom))
 	{
 		FVector Fc; FVector2D Sz; float Front;
-		FootOf(P, T, Fc, Sz, Front);
-		const float Yaw = T.Rotator().Yaw;
-		if (Generator->bShapedRooms && Rooms[FurnRoom].Shape != 0 && !OnRoomFloor(Fc, Yaw, Sz, FurnRoom)) return false;
-		if (Generator->bTidyFurniture && P->bCollision && !bForceNoCollision)
+		// (the list of 2026-12-28, PR 9: a desk 30 cm inside a door shut the room)
+		const bool bFoot = Generator->bTidyFurniture && P->bCollision && !bForceNoCollision; const float Yaw = T.Rotator().Yaw;
+		auto Fits = [&]() { FootOf(P, T, Fc, Sz, Front); return !(Generator->bShapedRooms && Rooms[FurnRoom].Shape != 0 && !OnRoomFloor(Fc, Yaw, Sz, FurnRoom)) && !(bFoot && !FootFree(Fc, Yaw, Sz, false)); };
+		if (!Fits()) return false;          // (refused where it was meant to stand, as ever)
+		if (bFoot && RDWayOut34())
 		{
-			if (!FootFree(Fc, Yaw, Sz, false)) return false;
-			AddFoot(Fc, Yaw, Sz, false, Name);
+			// (its middle in the room at all: the altar's two stands, 260 cm to its sides, came to lie in a narrow chapel's wall)
+			if (const FIntPoint Mt = WorldToLocal(Fc); !Generator->bTown && (!In(Mt) || Owner[Idx(Mt)] != FurnRoom)) { bRefused34 = true; return false; }
+			if (!ClearOfDoors34(P, T, FurnRoom)) { bRefused34 = true; return false; }
+			if (T.GetLocation() != T0.GetLocation() && !Fits()) { bRefused34 = true; return false; }
+			Moved34 = T.GetLocation() - T0.GetLocation();
+		}
+		if (bFoot) AddFoot(Fc, Yaw, Sz, false, Name);
+	}
+	// (the list of 2026-12-28, PR 3 (RDList34b.cpp): a thing laid at the top of a piece's box is set down on the piece's own faces; with no place there, left out)
+	if (RDRest34On())
+	{
+		const FString Nm34 = Name.ToString();
+		if (Nm34.Contains(TEXT("Floor"))) T.AddToTranslation(FVector(0, 0, RDFloorLift34(P->Mesh, P->Adjust, P->Size) * T.GetScale3D().Z));
+		else if (Nm34.StartsWith(TEXT("Stall18."))) { if (!Nm34.StartsWith(TEXT("Stall18.Box.")) && !P->bHidden && !Rest34.Stand(T, P->Mesh, P->Adjust, *Nm34)) return false; }
+		else
+		{
+			if (Rest34.Set(T, FVector2D(P->Size.X * T.GetScale3D().X, P->Size.Y * T.GetScale3D().Y), *Nm34) == 2) return false;
+			if (P->bCollision && !P->bHidden) Rest34.Note(P->Mesh, P->Adjust, P->Size, T);
 		}
 	}
 	// (level 5: where the anvils stand, in play also for the saved start section, whose furniture is not built again)
@@ -548,7 +612,7 @@ bool ARDSection::AddPiece(FName Name, const FTransform& T, bool bForceNoCollisio
 			const uint32 Hh = HashCombine(GetTypeHash(FIntPoint(FMath::RoundToInt(T.GetLocation().X), FMath::RoundToInt(T.GetLocation().Y))), 0xF00Du);
 			FRandomStream Rf((int32)Hh);
 			// (the kit's prep table's top is at 80 cm; the town's is the bare one, its food set on it here)
-			TownFoodOn(Rf, T.TransformPosition(FVector(0, 0, 80.5f)), T.Rotator().Yaw);
+			TownFoodOn(Rf, T.TransformPosition(FVector(0, 0, RDRest34On() ? P->Size.Z + 0.5f : 80.5f)), T.Rotator().Yaw);          // (Heaven's unit is 90 cm: the list of 2026-12-28, PR 3)
 		}
 	}
 	FTransform W = P->Adjust * T;
@@ -718,9 +782,10 @@ void ARDSection::FlushInstances()
 	Pending.Reset(); PendingNoCol.Reset(); PendingHidden.Reset(); PendingMat.Reset(); PendingBld16.Reset(); PendingInner17.Reset();
 }
 
-UPointLightComponent* ARDSection::AddLight(const FVector& Loc, const FLinearColor& Color, float Candelas, float Radius, bool bShadows, float Flicker)
+UPointLightComponent* ARDSection::AddLight(const FVector& Loc0, const FLinearColor& Color, float Candelas, float Radius, bool bShadows, float Flicker)
 {
-	if (!bBuildStatic) return nullptr;
+	const FVector Loc = Rest34.Follow(Loc0);
+	if (!bBuildStatic || Rest34.Gone(Loc0, 45.0)) return nullptr;
 	Candelas *= HvLight23();          // PR 7 (RDList23i.cpp): the lights inside Heaven's buildings by rd.HvLight23
 	UPointLightComponent* L = NewObject<UPointLightComponent>(this, NAME_None, RF_Transactional);
 	L->SetMobility(EComponentMobility::Movable);
@@ -746,8 +811,10 @@ UPointLightComponent* ARDSection::AddLight(const FVector& Loc, const FLinearColo
 	return L;
 }
 
-void ARDSection::AddEffect(FName Name, const FVector& Loc, float Scale)
+void ARDSection::AddEffect(FName Name, const FVector& Loc0, float Scale)
 {
+	const FVector Loc = Rest34.Follow(Loc0);          // (over a thing just set down on its furniture: with it (RDList34b.cpp))
+	if (Rest34.Gone(Loc0, 45.0)) return;          // (no flame without its candle)
 	// (the list of 2026-11-22's phase 19: Heaven burns no torch, candle, brazier or hearth: its pieces are lamps (946 streets))
 	if (IsModernTheme26() && (Name == TEXT("TorchFire") || Name == TEXT("CandleFire") || Name == TEXT("BrazierFire") || Name == TEXT("HearthFire"))) return;
 	// in play the fires are heard: where they are (also when the effect itself was saved with the start section)
@@ -1275,7 +1342,7 @@ void ARDSection::FurnishWalls(FRandomStream& R, const FRoom& Rm, const TArray<FN
 			const FVector Pos = W + FRotator(0, Yaw, 0).RotateVector(FVector(P->Size.X * 0.5f + 32.f, 0, 0));
 			if (!LaneFree(Rm, Pos, FMath::Max(P->Size.X, P->Size.Y) * 0.5f)) continue;
 			if (bContainers && P->Moving) AddContainer(Nm, Pos, Yaw, Nm.ToString().ToLower());
-			else if (AddPieceAt(Nm, Pos, Yaw)) { MarkBlocked(Pos, Yaw, FVector2D(P->Size.X, P->Size.Y)); if (Placed) Placed->Add({ Pos, Yaw, FVector(P->Size) }); }
+			else if (AddPieceAt(Nm, Pos, Yaw)) { const FVector At34 = Pos + Moved34; MarkBlocked(At34, Yaw, FVector2D(P->Size.X, P->Size.Y)); if (Placed) Placed->Add({ At34, Yaw, FVector(P->Size) }); }
 		}
 }
 
@@ -1391,7 +1458,7 @@ void ARDSection::Furnish(FRandomStream& R, int32 RI)
 		const FRDPiece* Pc = this->Pc(Nm);
 		if (!Pc) return false;
 		if (!AddPieceAt(Nm, P, Yaw)) return false;
-		if (bBlock && Pc->bCollision) MarkBlocked(P, Yaw, FVector2D(Pc->Size.X, Pc->Size.Y), bLaneToo);
+		if (bBlock && Pc->bCollision) MarkBlocked(P + Moved34, Yaw, FVector2D(Pc->Size.X, Pc->Size.Y), bLaneToo);
 		return true;
 	};
 	auto Hang = [&](FName Nm, const FVector& P, float Yaw)   // from the ceiling (piece bottom at z 0: placed at ceiling - height)
@@ -1420,11 +1487,13 @@ void ARDSection::Furnish(FRandomStream& R, int32 RI)
 		AddEffect(TEXT("CandleFire"), P + FVector(0, 0, 18), 1.f);
 		AddLight(P + FVector(0, 0, 45), FLinearColor(1.f, 0.62f, 0.32f), Cd, 700.f, false, 0.12f);
 	};
-	auto TableSet = [&](const FVector& Q, float Yaw, FName Table, FName Seat, bool bCandles)
+	// (list 34: a fire or lamp whose stand found no place by a doorway is not lit in the air)
+	auto TableSet = [&](const FVector& Q0, float Yaw, FName Table, FName Seat, bool bCandles)
 	{
 		const FRDPiece* T = this->Pc(Table);
 		if (!T) return;
-		if (!Center(Table, Q, Yaw)) return;
+		if (!Center(Table, Q0, Yaw)) { if (bRefused34 && bCandles) R.FRandRange(0, 360); return; }
+		const FVector Q = Q0 + Moved34;
 		const FRotator Rt(0, Yaw, 0);
 		const FRDPiece* St = this->Pc(Seat);
 		if (St)
@@ -1464,7 +1533,7 @@ void ARDSection::Furnish(FRandomStream& R, int32 RI)
 		{
 			// the dais sits on the far wall; it is off the lane only when that wall has no door
 			const int32 Far = bX ? 1 : 3;
-			if (!Rm.bDoorSide[Far]) { Center(TEXT("Dais"), Dais, DaisYaw, true, true); const FRDPiece* D = this->Pc(TEXT("Dais")); Center(TEXT("Throne"), Dais + FVector(0, 0, D ? D->Size.Z : 0), DaisYaw, true, true); }
+			if (!Rm.bDoorSide[Far]) { Center(TEXT("Dais"), Dais, DaisYaw, true, true); const FVector Mv = Moved34; const FRDPiece* D = this->Pc(TEXT("Dais")); Center(TEXT("Throne"), Dais + Mv + FVector(0, 0, D ? D->Size.Z : 0), DaisYaw, true, true); }
 		}
 		for (int32 Side = 0; Side < 4 && !bCaveHall; ++Side)
 			for (const FVector& W : WallSlots(Rm, Side, 600.f, 120.f, 450.f))
@@ -1474,9 +1543,10 @@ void ARDSection::Furnish(FRandomStream& R, int32 RI)
 			if (!bCaveHall) Hang(TEXT("Chandelier"), Q, 0.f);
 			AddLight(Q + FVector(0, 0, Theme == FName(TEXT("Heaven")) ? FMath::Min(RH - 230.f, 230.f) : RH - 230.f), FLinearColor(1.f, 0.66f, 0.36f), 260.f, 2200.f, true, 0.06f);
 		}
-		for (const FVector& Cn : { FVector(B.Min.X + 150, B.Min.Y + 150, GetActorLocation().Z), FVector(B.Max.X - 150, B.Min.Y + 150, GetActorLocation().Z), FVector(B.Min.X + 150, B.Max.Y - 150, GetActorLocation().Z), FVector(B.Max.X - 150, B.Max.Y - 150, GetActorLocation().Z) })
+		for (const FVector& Cn0 : { FVector(B.Min.X + 150, B.Min.Y + 150, GetActorLocation().Z), FVector(B.Max.X - 150, B.Min.Y + 150, GetActorLocation().Z), FVector(B.Min.X + 150, B.Max.Y - 150, GetActorLocation().Z), FVector(B.Max.X - 150, B.Max.Y - 150, GetActorLocation().Z) })
 		{
-			Center(TEXT("Brazier"), Cn, 0.f);
+			Center(TEXT("Brazier"), Cn0, 0.f); if (bRefused34) continue;
+			const FVector Cn = Cn0 + Moved34;
 			const FRDPiece* Bz = this->Pc(TEXT("Brazier"));
 			const float Hz = Bz ? Bz->Size.Z : 110.f;
 			AddEffect(TEXT("BrazierFire"), Cn + FVector(0, 0, Hz + RDBrazierFlameUp), RDBrazierFlame);
@@ -1498,7 +1568,7 @@ void ARDSection::Furnish(FRandomStream& R, int32 RI)
 				if (!LaneFree(Rm, P, Bd->Size.Y * 0.5f) || R.FRand() < 0.15f) continue;
 				// (mistward: a bed that would lie in another (the corners, where two walls' rows meet) is not set, nor its chest)
 				const bool bBed = Center(TEXT("Bed"), P, Yaw);
-				if (!bBed && Generator->bTidyFurniture) continue;
+				if (!bBed && Generator->bTidyFurniture && !bRefused34) continue;
 				if (R.FRand() < 0.6f)
 				{
 					const FRDPiece* Ch = this->Pc(TEXT("Chest"));
@@ -1615,9 +1685,10 @@ void ARDSection::Furnish(FRandomStream& R, int32 RI)
 				if (R.FRand() < 0.5f) { AddPieceAt(TEXT("Shackles"), W + FVector(0, 0, 170.f), InwardYaw(Side), 1.f, true); AddPieceAt(TEXT("Shackles"), W + FVector(0, 0, 60.f), InwardYaw(Side), 1.f, true); }
 		for (const FVector& Q : Quads)
 		{
-			const FVector P = (Q + Lc) * 0.5f;
-			if (!LaneFree(Rm, P, 60.f)) continue;
-			Center(TEXT("Brazier"), P, 0.f);
+			const FVector P0 = (Q + Lc) * 0.5f;
+			if (!LaneFree(Rm, P0, 60.f)) continue;
+			Center(TEXT("Brazier"), P0, 0.f); if (bRefused34) break;
+			const FVector P = P0 + Moved34;
 			const FRDPiece* Bp = this->Pc(TEXT("Brazier"));
 			const float Hz = Bp ? Bp->Size.Z : 110.f;
 			AddEffect(TEXT("BrazierFire"), P + FVector(0, 0, Hz + RDBrazierFlameUp), RDBrazierFlame);
@@ -1667,12 +1738,21 @@ void ARDSection::Furnish(FRandomStream& R, int32 RI)
 		// weapon tables: blades, axes and spears laid out on long tables; a grinding / repair corner with the anvil
 		for (int32 I = 0; I < Quads.Num(); ++I)
 		{
-			const FVector Q = Quads[I];
+			FVector Q = Quads[I];
 			if (I == 1) { Center(TEXT("Anvil"), Q, R.FRandRange(0, 360)); Center(TEXT("QuenchTub"), Q + FVector(110, 0, 0), 0.f); continue; }
 			const float Yaw = QuadBoxes[I].GetSize().X >= QuadBoxes[I].GetSize().Y ? 90.f : 0.f;
-			Center(TEXT("TableLong"), Q, Yaw);
+			bool bLaid = Center(TEXT("TableLong"), Q, Yaw);
 			const FRDPiece* T = this->Pc(TEXT("TableLong"));
 			if (!T) continue;
+			// (the list of 2026-12-28, PR 9: in a round room a quadrant's middle can lie behind the wall: the table was refused and its four weapons
+			// laid there all the same, out of every reach. Nearer the lanes, never on them; and no table, no weapons. The draws stay as they were)
+			if (RDWayOut34() && !bLaid)
+			{
+				const FVector2D Hq = QuadBoxes[I].GetSize() * 0.5, Ht = Yaw > 45.f ? FVector2D(T->Size.Y, T->Size.X) * 0.5 : FVector2D(T->Size.X, T->Size.Y) * 0.5;
+				const FVector In34((Lc.X > Q.X ? 1.0 : -1.0) * FMath::Max(Hq.X - Ht.X, 0.0), (Lc.Y > Q.Y ? 1.0 : -1.0) * FMath::Max(Hq.Y - Ht.Y, 0.0), 0.0);
+				for (const double F : { 0.25, 0.5, 0.75, 1.0 }) if (Center(TEXT("TableLong"), Q + In34 * F, Yaw)) { Q += In34 * F; bLaid = true; break; }
+			}
+			if (bLaid) Q += Moved34;
 			const FRotator Rt(0, Yaw, 0);
 			for (int32 K = 0; K < 4; ++K)
 			{
@@ -1683,9 +1763,9 @@ void ARDSection::Furnish(FRandomStream& R, int32 RI)
 				if (Generator->bWeaponPickups)
 				{
 					const FName It = Generator->PickupItemFor(Coord, Pickups.Num());
-					if (!It.IsNone()) { AddPickup(It, P, Yaw); continue; }
+					if (!It.IsNone()) { AddPickup(It, P, Yaw, bLaid || !RDWayOut34()); continue; }
 				}
-				AddPieceAt(Wpn, P, PYaw, 1.f, true);
+				if (bLaid || !RDWayOut34()) AddPieceAt(Wpn, P, PYaw, 1.f, true);
 			}
 		}
 		break;
@@ -1706,13 +1786,17 @@ void ARDSection::Furnish(FRandomStream& R, int32 RI)
 			const FRDPiece* Fp = this->Pc(TEXT("Fireplace"));
 			if (Fp)
 			{
-				const FVector P = Wall + Rt.RotateVector(FVector(Fp->Size.X * 0.5f + 30.f, 0, 0));
-				Center(TEXT("Fireplace"), P, Yaw, true, true);      // (on the lane at a wall without a door: block it)
+				const FVector P0 = Wall + Rt.RotateVector(FVector(Fp->Size.X * 0.5f + 30.f, 0, 0));
+				Center(TEXT("Fireplace"), P0, Yaw, true, true);      // (on the lane at a wall without a door: block it)
+				const FVector P = P0 + Moved34;
+				if (!bRefused34)
+				{
 				AddEffect(TEXT("HearthFire"), P + Rt.RotateVector(FVector(0, 0, 0)) + FVector(0, 0, 42), RDHearthFlame);
 				if (Theme == FName(TEXT("Heaven")))
 					AddLight(P + Rt.RotateVector(FVector(160, 0, 0)) + FVector(0, 0, 170), FLinearColor(0.6f, 0.72f, 1.f), 25.f, 800.f, false, 0.f);          // (the list of 2026-11-22: a screen's glow, no fire)
 				else if (UPointLightComponent* Hl = AddLight(P + Rt.RotateVector(FVector(80, 0, 0)) + FVector(0, 0, 90), FLinearColor(1.f, 0.48f, 0.18f), 260.f, 1800.f, true, 0.25f))
 					Hl->ComponentTags.Add(TEXT("RDHearth15"));          // (the list of 2026-11-20: a hearth's glow burns with its fire)
+				}
 			}
 		}
 		FurnishWalls(R, Rm, { TEXT("PrepTable"), TEXT("BreadOven"), TEXT("ShelfRack"), TEXT("Barrel"), TEXT("Crate") }, 300.f, 0.7f, true);
@@ -1766,17 +1850,18 @@ void ARDSection::Furnish(FRandomStream& R, int32 RI)
 			FurnishWalls(R, Rm, { TEXT("Bookshelf"), TEXT("Bookshelf"), TEXT("Bookshelf2") }, 240.f, 0.9f, false, &Placed);
 			for (const FPlacedPiece& Pp : Placed) { FShelf Sh; Sh.At = Pp.At; Sh.Yaw = Pp.Yaw; Sh.Depth = Pp.Size.X; Sh.Room = RI; Shelves.Add(Sh); MakeShelfDoors15(Shelves.Num() - 1); }
 		}
-		for (const FVector& Q : Quads)
+		for (const FVector& Q0 : Quads)
 		{
 			const float Yaw = R.RandBool() ? 0.f : 90.f;
-			Center(TEXT("Desk"), Q, Yaw);
+			const bool bDesk34 = Center(TEXT("Desk"), Q0, Yaw); const FVector Q = Q0 + Moved34;
+			if (!bDesk34 && bRefused34) { for (int32 K = 0; K < 4; ++K) R.FRandRange(0, 360); continue; }          // (its books' and candles' draws)
 			const FRDPiece* D = this->Pc(TEXT("Desk"));
 			const float Hz = D ? D->Size.Z : 90.f;
 			Center(TEXT("Chair"), Q + FRotator(0, Yaw, 0).RotateVector(FVector(-(D ? D->Size.X * 0.5f + 45.f : 90.f), 0, 0)), Yaw, false);
 			AddPieceAt(TEXT("Books"), Q + FVector(R.FRandRange(-30, 30), R.FRandRange(-30, 30), Hz), R.FRandRange(0, 360), 1.f, true);
 			Candles(Q + FRotator(0, Yaw, 0).RotateVector(FVector(0, D ? D->Size.Y * 0.35f : 40.f, Hz)), 18.f);
 		}
-		for (const FVector& Q : Quads) { const FVector P = (Q + Lc) * 0.5f; if (LaneFree(Rm, P, 60.f)) { Center(TEXT("CandleStand"), P, 0.f); AddLight(P + FVector(0, 0, 200), FLinearColor(1.f, 0.66f, 0.38f), 50.f, 1200.f, false, 0.1f); } }
+		for (const FVector& Q : Quads) { const FVector P = (Q + Lc) * 0.5f; if (LaneFree(Rm, P, 60.f)) { Center(TEXT("CandleStand"), P, 0.f); const FVector Mv = Moved34; if (!bRefused34) AddLight(P + Mv + FVector(0, 0, 200), FLinearColor(1.f, 0.66f, 0.38f), 50.f, 1200.f, false, 0.1f); } }
 		break;
 	}
 	case ERDRoomKind::Chapel:
@@ -1790,14 +1875,14 @@ void ARDSection::Furnish(FRandomStream& R, int32 RI)
 		const FRotator Rt(0, Yaw, 0);
 		const FVector Wall = (AltarSide == 0 ? FVector(B.Min.X, Lc.Y, GetActorLocation().Z) : AltarSide == 1 ? FVector(B.Max.X, Lc.Y, GetActorLocation().Z) : AltarSide == 2 ? FVector(Lc.X, B.Min.Y, GetActorLocation().Z) : FVector(Lc.X, B.Max.Y, GetActorLocation().Z))
 			+ (bAltarOnDoor ? (AltarSide < 2 ? FVector(0, 1, 0) : FVector(1, 0, 0)) * 450.f : FVector::ZeroVector);
-		const FVector Altar = Wall + Rt.RotateVector(FVector(160.f, 0, 0));
+		FVector Altar = Wall + Rt.RotateVector(FVector(160.f, 0, 0));
 		// (the list of 2026-12-03 (the second), PR 1: the cathedral's nave is furnished by the cathedral's own pass (RDList23a.cpp); here its
 		// altar, pews and carpet are left out, the two draws the altar's candles make taken all the same, so every later container of the
 		// town keeps its place (the plan's stream))
 		if (RI == ChapelDry23) { R.FRandRange(0, 360); R.FRandRange(0, 360); }
 		else
 		{
-		Center(TEXT("Altar"), Altar, Yaw, true, true);
+		Center(TEXT("Altar"), Altar, Yaw, true, true); Altar += Moved34;
 		FChapel15 Ch15; Ch15.Room = RI; Ch15.Altar = Altar;
 		const FRDPiece* Al = this->Pc(TEXT("Altar"));
 		Candles(Altar + FVector(0, 0, Al ? Al->Size.Z : 100.f) + Rt.RotateVector(FVector(0, -50, 0)), 30.f);
@@ -1806,8 +1891,8 @@ void ARDSection::Furnish(FRandomStream& R, int32 RI)
 		for (int32 Sd = -1; Sd <= 1; Sd += 2)
 		{
 			const FVector Cs = Altar + Rt.RotateVector(FVector(40.f, Sd * 260.f, 0));
-			Center(TEXT("CandleStand"), Cs, Yaw);
-			AddLight(Cs + FVector(0, 0, 230), FLinearColor(1.f, 0.7f, 0.42f), 70.f, 1500.f, true, 0.08f);
+			Center(TEXT("CandleStand"), Cs, Yaw); if (bRefused34) continue;          // (no draw left out: none is made here)
+			AddLight(Cs + Moved34 + FVector(0, 0, 230), FLinearColor(1.f, 0.7f, 0.42f), 70.f, 1500.f, true, 0.08f);
 		}
 		// pews: rows across the room on both sides of the aisle
 		const float Len = (AltarSide < 2 ? Sz.X : Sz.Y);
@@ -1819,8 +1904,8 @@ void ARDSection::Furnish(FRandomStream& R, int32 RI)
 				// (the list of 2026-11-20 (item 11): 770 wrote the Pew's front as its backrest (-y), so this turn put every pew's back to
 				// the altar; its front is its seat's way now (770, and 934 pieces on the saved maps), and the turn faces the altar)
 				const float PewYaw = Yaw + 180.f;
-				Center(TEXT("Pew"), P, PewYaw);
-				Ch15.Pews.Add(FTransform(FRotator(0.f, PewYaw, 0.f), P));
+				Center(TEXT("Pew"), P, PewYaw); if (bRefused34) continue;
+				Ch15.Pews.Add(FTransform(FRotator(0.f, PewYaw, 0.f), P + Moved34));
 			}
 		Chapels15.Add(Ch15);
 		AddPieceAt(TEXT("CarpetLong"), (Altar + Ctr) * 0.5f + FVector(0, 0, 1), Yaw + 90.f, 1.f, true);
@@ -1838,8 +1923,8 @@ void ARDSection::Furnish(FRandomStream& R, int32 RI)
 			{
 				const FVector P = W + FRotator(0, InwardYaw(Side), 0).RotateVector(FVector(70.f, 0, 0));
 				if (!LaneFree(Rm, P, 50.f)) continue;
-				Center(TEXT("CandleStand"), P, InwardYaw(Side));
-				AddLight(P + FVector(0, 0, 210), FLinearColor(1.f, 0.68f, 0.4f), 35.f, 1000.f, false, 0.1f);
+				Center(TEXT("CandleStand"), P, InwardYaw(Side)); if (bRefused34) continue;
+				AddLight(P + Moved34 + FVector(0, 0, 210), FLinearColor(1.f, 0.68f, 0.4f), 35.f, 1000.f, false, 0.1f);
 			}
 		}
 		break;
@@ -1871,7 +1956,7 @@ void ARDSection::Furnish(FRandomStream& R, int32 RI)
 		TreasuryQuads26.Add(RI, Quads.Num());
 		for (const FVector& Q : Quads)
 		{
-			const bool bPed26 = Center(TEXT("Pedestal"), Q, 0.f);
+			const bool bPed26 = Center(TEXT("Pedestal"), Q, 0.f); const FVector Ped34 = Moved34;
 			// (the list of 2026-12-09, PR 1 (RDList26a.cpp): "the treasury's lanterns floating in the air": the crystal and its light only on a
 			// pedestal laid, at its own top; the crystal's turn drawn all the same (rd.Treasury26 0: laid at the nominal height whatever, as before))
 			extern bool RDTreasury26On();
@@ -1880,8 +1965,8 @@ void ARDSection::Furnish(FRandomStream& R, int32 RI)
 				const float Turn26 = R.FRandRange(0, 360);
 				if (!bPed26) continue;
 				const float Top26 = PieceTop26(TEXT("Pedestal"), 100.f);
-				AddPieceAt(TEXT("Crystal"), Q + FVector(0, 0, Top26), Turn26, 1.f, true);
-				AddLight(Q + FVector(0, 0, Top26 + 80.f), FLinearColor(0.55f, 0.6f, 1.f), 45.f, 900.f, false, 0.05f);
+				AddPieceAt(TEXT("Crystal"), Q + Ped34 + FVector(0, 0, Top26), Turn26, 1.f, true);
+				AddLight(Q + Ped34 + FVector(0, 0, Top26 + 80.f), FLinearColor(0.55f, 0.6f, 1.f), 45.f, 900.f, false, 0.05f);
 				continue;
 			}
 			const FRDPiece* Pd = this->Pc(TEXT("Pedestal"));
@@ -1914,10 +1999,11 @@ void ARDSection::Furnish(FRandomStream& R, int32 RI)
 		const FRDPiece* Fg = this->Pc(TEXT("Forge"));
 		if (Fg)
 		{
-			const FVector P = Wall + Rt.RotateVector(FVector(Fg->Size.X * 0.5f + 35.f, 0, 0));
-			Center(TEXT("Forge"), P, Yaw, true, true);
-			AddEffect(TEXT("BrazierFire"), P + FVector(0, 0, Fg->Size.Z * 0.55f), RDForgeFlame);
-			AddLight(P + Rt.RotateVector(FVector(90, 0, 0)) + FVector(0, 0, 120), FLinearColor(1.f, 0.42f, 0.12f), 300.f, 1800.f, true, 0.25f);
+			const FVector P0 = Wall + Rt.RotateVector(FVector(Fg->Size.X * 0.5f + 35.f, 0, 0));
+			Center(TEXT("Forge"), P0, Yaw, true, true);
+			const FVector P = P0 + Moved34;
+			if (!bRefused34) AddEffect(TEXT("BrazierFire"), P + FVector(0, 0, Fg->Size.Z * 0.55f), RDForgeFlame);
+			if (!bRefused34) AddLight(P + Rt.RotateVector(FVector(90, 0, 0)) + FVector(0, 0, 120), FLinearColor(1.f, 0.42f, 0.12f), 300.f, 1800.f, true, 0.25f);
 		}
 		for (int32 I = 0; I < Quads.Num(); ++I)
 		{
@@ -1936,7 +2022,7 @@ void ARDSection::Furnish(FRandomStream& R, int32 RI)
 		TArray<FVector> Spots = Quads;
 		Spots.Sort([&Ctr](const FVector& A, const FVector& Bq) { return FVector::DistSquared(A, Ctr) < FVector::DistSquared(Bq, Ctr); });
 		bool bLaid26 = false; FVector At26 = FVector::ZeroVector;          // (the list of 2026-12-09, PR 1: where it stands)
-		for (const FVector& Q : Spots)
+		for (FVector Q : Spots)
 		{
 			const float Yaw = ((Ctr - Q) * FVector(1, 1, 0)).Rotation().Yaw;
 			// (a statue on a plinth when there is one, else standing on the floor as the fountain does)
@@ -1944,9 +2030,11 @@ void ARDSection::Furnish(FRandomStream& R, int32 RI)
 			if (Pl)
 			{
 				if (!Center(TEXT("ShrinePlinth"), Q, Yaw)) continue;
+				Q += Moved34;
 				AddPieceAt(Main, Q + FVector(0, 0, Pl->Size.Z), Yaw, 1.f, true);
 			}
 			else if (!Center(Main, Q, Yaw)) continue;
+			else Q += Moved34;
 			const FRDPiece* Mp = this->Pc(Main);
 			FFixture Fx; Fx.Kind = Rm.Kind; Fx.At = Q; Fx.Room = RI;
 			Fixtures.Add(Fx);
@@ -1969,9 +2057,10 @@ void ARDSection::Furnish(FRandomStream& R, int32 RI)
 	case ERDRoomKind::Arena:
 	{
 		// (the floor kept clear for the fight: braziers in the corners, weapons and shields on the walls, banners)
-		for (const FVector& Cn : { FVector(B.Min.X + 150, B.Min.Y + 150, GetActorLocation().Z), FVector(B.Max.X - 150, B.Min.Y + 150, GetActorLocation().Z), FVector(B.Min.X + 150, B.Max.Y - 150, GetActorLocation().Z), FVector(B.Max.X - 150, B.Max.Y - 150, GetActorLocation().Z) })
+		for (const FVector& Cn0 : { FVector(B.Min.X + 150, B.Min.Y + 150, GetActorLocation().Z), FVector(B.Max.X - 150, B.Min.Y + 150, GetActorLocation().Z), FVector(B.Min.X + 150, B.Max.Y - 150, GetActorLocation().Z), FVector(B.Max.X - 150, B.Max.Y - 150, GetActorLocation().Z) })
 		{
-			if (!Center(TEXT("Brazier"), Cn, 0.f)) continue;
+			if (!Center(TEXT("Brazier"), Cn0, 0.f)) continue;
+			const FVector Cn = Cn0 + Moved34;
 			const FRDPiece* Bz = this->Pc(TEXT("Brazier"));
 			const float Hz = Bz ? Bz->Size.Z : 110.f;
 			AddEffect(TEXT("BrazierFire"), Cn + FVector(0, 0, Hz + RDBrazierFlameUp), RDBrazierFlame);
@@ -2018,11 +2107,12 @@ void ARDSection::Furnish(FRandomStream& R, int32 RI)
 		for (int32 I = Before; I < Containers.Num(); ++I) SpecialChests.AddUnique(ContainerKey(I));
 		for (const FVector& Q : Quads)
 		{
-			if (!Center(TEXT("Pedestal"), Q, 0.f)) continue;
+			if (!Center(TEXT("Pedestal"), Q, 0.f)) { if (bRefused34) R.FRandRange(0, 360); continue; }
+			const FVector Q1 = Q + Moved34;
 			const FRDPiece* Pd = this->Pc(TEXT("Pedestal"));
 			const float Hz = Pd ? Pd->Size.Z : 100.f;
-			AddPieceAt(TEXT("Crystal"), Q + FVector(0, 0, Hz), R.FRandRange(0, 360), 1.f, true);
-			AddLight(Q + FVector(0, 0, Hz + 80.f), FLinearColor(1.f, 0.82f, 0.4f), 60.f, 900.f, false, 0.05f);
+			AddPieceAt(TEXT("Crystal"), Q1 + FVector(0, 0, Hz), R.FRandRange(0, 360), 1.f, true);
+			AddLight(Q1 + FVector(0, 0, Hz + 80.f), FLinearColor(1.f, 0.82f, 0.4f), 60.f, 900.f, false, 0.05f);
 		}
 		FFixture Fx; Fx.Kind = Rm.Kind; Fx.At = Ctr; Fx.Room = RI; Fixtures.Add(Fx);
 		break;
@@ -2039,16 +2129,18 @@ void ARDSection::Furnish(FRandomStream& R, int32 RI)
 		const FRotator Rt(0, Yaw, 0);
 		const FVector Wall = (Far == 0 ? FVector(B.Min.X, Lc.Y, GetActorLocation().Z) : Far == 1 ? FVector(B.Max.X, Lc.Y, GetActorLocation().Z) : Far == 2 ? FVector(Lc.X, B.Min.Y, GetActorLocation().Z) : FVector(Lc.X, B.Max.Y, GetActorLocation().Z))
 			+ (bOnDoor ? (Far < 2 ? FVector(0, 1, 0) : FVector(1, 0, 0)) * 450.f : FVector::ZeroVector);
-		const FVector Dais = Wall + Rt.RotateVector(FVector(220.f, 0, 0));
+		FVector Dais = Wall + Rt.RotateVector(FVector(220.f, 0, 0));
 		const FRDPiece* D = this->Pc(TEXT("Dais"));
-		if (Center(TEXT("Dais"), Dais, Yaw, true, true))
+		const bool bDais34 = Center(TEXT("Dais"), Dais, Yaw, true, true); Dais += Moved34;
+		if (bDais34)
 			AddPieceAt(this->Pc(TEXT("ThroneRoyal")) ? TEXT("ThroneRoyal") : TEXT("Throne"), Dais + FVector(0, 0, D ? D->Size.Z : 0), Yaw, 1.f, false);
 		AddPieceAt(TEXT("CarpetLong"), (Dais + Ctr) * 0.5f + FVector(0, 0, 1), Yaw + 90.f, 1.f, true);
 		for (int32 Sd = -1; Sd <= 1; Sd += 2)
 		{
-			const FVector Bz = Dais + Rt.RotateVector(FVector(60.f, Sd * 260.f, 0));
+			FVector Bz = Dais + Rt.RotateVector(FVector(60.f, Sd * 260.f, 0));
 			if (Center(TEXT("Brazier"), Bz, 0.f))
 			{
+				Bz += Moved34;
 				const FRDPiece* Bp = this->Pc(TEXT("Brazier"));
 				const float Hz = Bp ? Bp->Size.Z : 110.f;
 				AddEffect(TEXT("BrazierFire"), Bz + FVector(0, 0, Hz + RDBrazierFlameUp), RDBrazierFlame);
@@ -2198,7 +2290,7 @@ void ARDSection::BeginGenerate(ARDDungeonGenerator* InGenerator, FIntPoint InCoo
 	GenStart = FPlatformTime::Seconds();
 	Generator = InGenerator; Coord = InCoord; Seed = InSeed; bEditorBuilt = bEditorBuild;
 	bBuildStatic = true; bBuildInteractive = true;
-	NumInstances = 0; NumLights = 0; NextRoom = 0; NextCorr = 0; GenTicks = 0; FurnishMs = 0.0; AnvilPoints.Reset(); AnvilRoom = -1; Shelves.Reset(); ShelfSwing15.Reset(); Chapels15.Reset(); ForgePoints.Reset(); AlchemistPoints.Reset(); LibrarianPoints.Reset(); if (!Generator || !Generator->bTown) TownOvens.Reset();
+	NumInstances = 0; NumLights = 0; NextRoom = 0; NextCorr = 0; GenTicks = 0; FurnishMs = 0.0; Rest34 = FRDRest34(); AnvilPoints.Reset(); AnvilRoom = -1; Shelves.Reset(); ShelfSwing15.Reset(); Chapels15.Reset(); ForgePoints.Reset(); AlchemistPoints.Reset(); LibrarianPoints.Reset(); if (!Generator || !Generator->bTown) TownOvens.Reset();
 	Theme = Generator->ThemeOf(Coord);
 	ThemeNames.Reset(); ThemeNamesOf = Theme;
 	AlienGround27N = AlienBlockers27N = AlienRocks27N = AlienClusters27N = AlienParts27N = AlienPartsPlaced27N = 0; AlienBlocking27.Reset();          // (PR #134's review)
@@ -2374,7 +2466,7 @@ void ARDSection::ActivateForPlay()
 	// same plan as the editor build (same seed); only the interactive part is instantiated
 	bBuildStatic = false; bBuildInteractive = true;
 	ClearInteractive();
-	FirePoints.Reset(); AnvilPoints.Reset(); AnvilRoom = -1; Shelves.Reset(); ShelfSwing15.Reset(); Chapels15.Reset(); ForgePoints.Reset(); AlchemistPoints.Reset(); LibrarianPoints.Reset();
+	Rest34 = FRDRest34(); FirePoints.Reset(); AnvilPoints.Reset(); AnvilRoom = -1; Shelves.Reset(); ShelfSwing15.Reset(); Chapels15.Reset(); ForgePoints.Reset(); AlchemistPoints.Reset(); LibrarianPoints.Reset();
 	HideHearthCards15();          // (the list of 2026-11-20: a saved section's fireplaces lose their flat flames)
 	if (!Generator->bTown) TownOvens.Reset();          // (PR #40's review: a dungeon's ovens are made again with its furniture; the town's plan resets its own)
 	Theme = Generator->ThemeOf(Coord);
@@ -2635,7 +2727,7 @@ void ARDSection::ToggleDoor(int32 I, const FVector& Opener, bool bByMonster)
 	if (Target > 0.5f && Generator && Generator->bSpecialRooms)
 	{
 		const int32 Rm = DoorRoom(I);
-		if (Rm >= 0 && Generator->IsRoomLocked(Coord, Rm)) return;
+		if (Rm >= 0 && Generator->IsRoomLocked(Coord, Rm) && (bByMonster || !Generator->VaultFromInside34(this, Rm, Opener))) return;          // (list 34: from inside a vault it opens)
 	}
 	Set(M, Target);
 	if (Doors.IsValidIndex(M.Partner)) Set(Doors[M.Partner], Target);
@@ -2833,8 +2925,13 @@ bool ARDSection::FindPath(FIntPoint From, FIntPoint To, TArray<FIntPoint>& Out) 
 		return false;
 	};
 	if (!Snap(From) || !Snap(To)) return false;
-	TArray<int32> Prev; Prev.Init(-1, N * N);
-	TArray<FIntPoint> Q; Q.Reserve(1024); Q.Add(From); Prev[Idx(From)] = Idx(From);
+	TArray<int32> Prev; TArray<FIntPoint> Q;
+	// (the list of 2026-12-28, PR 9: round a vault that is still locked, unless she or what she wants is in it; through it only when there is no other way)
+	const int16 Of34 = Owner[Idx(From)], Ot34 = Owner[Idx(To)]; TArray<int16, TInlineAllocator<4>> Shut34;
+	for (int32 I = 0; I < Rooms.Num(); ++I) if (I != Of34 && I != Ot34 && VaultShut34(I)) Shut34.Add((int16)I);
+	for (int32 Round34 = Shut34.Num() > 0 ? 0 : 1; Round34 < 2; ++Round34)
+	{
+	Prev.Init(-1, N * N); Q.Reset(1024); Q.Add(From); Prev[Idx(From)] = Idx(From);
 	for (int32 H = 0; H < Q.Num(); ++H)
 	{
 		const FIntPoint T = Q[H];
@@ -2849,10 +2946,13 @@ bool ARDSection::FindPath(FIntPoint From, FIntPoint To, TArray<FIntPoint>& Out) 
 			{
 				const bool bJunction = (Oa < 1000 && Rooms[Oa].Kind == ERDRoomKind::Junction) || (Ob < 1000 && Rooms[Ob].Kind == ERDRoomKind::Junction);
 				if (!bJunction && !DoorEdges.Contains(EdgeKey(T, Nb))) continue;
+				if (Round34 == 0 && Shut34.Contains(Ob)) continue;
 			}
 			Prev[Idx(Nb)] = Idx(T);
 			Q.Add(Nb);
 		}
+	}
+	if (Prev[Idx(To)] != -1) break;
 	}
 	if (Prev[Idx(To)] == -1) return false;
 	for (int32 C = Idx(To); ; C = Prev[C])

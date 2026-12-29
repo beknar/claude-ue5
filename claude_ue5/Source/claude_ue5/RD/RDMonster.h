@@ -432,6 +432,13 @@ public:
 	 *  height alone, chases her straight, and gives up beyond WildLeash of its home */
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "RandomDungeon") bool bOpenGround = false;
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "RandomDungeon") FVector HomeAt = FVector::ZeroVector;
+	/** the list of 2026-12-28, PR 8 (RDList34e.cpp): walking starts at 25 cm/s and ends at 10; a far walker's pose rate; a herd's pace */
+	bool Walks34(float Speed) const;
+	bool IsWalkingAnim34() const { return bWalkingAnim; }
+	float FarInterval34(int32 Mode, float Interval) const;
+	void HerdGo34(const FVector& Place, const FVector& Drift, bool bFar);
+	FString HerdSay34() const;
+	float HerdSpeed34 = 0.f, HoldUntil34 = -100.f; bool bFarWalk34 = false;
 	/** the list of 2026-11-20's eleventh phase: a roamer walked on to a point of its round (its trip there at once, no wait) */
 	void WalkTo15(const FVector& P) { Path.Reset(); Path.Add(P); Goal = P; StuckTime = 0.f; WaitTime = 0.f; }
 	/** the list of 2026-11-12's fourth phase (a lair hidden behind something): the cover's radius round HomeAt (cm; 0 none), in which
@@ -512,6 +519,14 @@ public:
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon") UMaterialInstanceDynamic* GetWoundMaterial() const { return WoundMID; }
 	/** the list of 2026-12-07, PR 3 (RDList25c.cpp): its own ticks counted (the significance manager's probe reads how often it ran) */
 	int32 SigTicks25 = 0;
+	/** the list of 2026-12-28, PR 8: what its last thought asked its movement for, kept by itself: in a frame it does not think the generator gives it again (Repeat34). The engine's "last
+	 *  input" was zero whenever its movement had come before the generator that frame: far monsters braked to a stand between two thoughts and crept at 4 cm/s, or walked, by the order */
+	virtual void AddMovementInput(FVector WorldDirection, float ScaleValue = 1.f, bool bForce = false) override;
+	void Repeat34();
+	FVector Given34 = FVector::ZeroVector;
+	int32 GivenAt34 = -1;
+	bool bNan34 = false;
+	TWeakObjectPtr<AActor> RepeatAfter34;
 
 protected:
 	virtual void Tick(float DeltaSeconds) override;

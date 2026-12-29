@@ -22,6 +22,7 @@
 #include "UObject/UObjectIterator.h"
 #include "GameFramework/Character.h"
 #include "RD/RDTown.h"
+#include "RD/RDList34.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogRDScen13, Log, All);
 
@@ -241,7 +242,7 @@ void ARDDungeonGenerator::TickWildScenery13(float Dt, const FVector& Her)
 	TickWildAurora13(Dt, Her);
 	TickWildLandmark13(Dt, Her);
 	// (the list of 2026-11-20's tenth phase: the lookouts, the regions' landmarks, the houses' lights by night: RDList15i.cpp)
-	TickLookouts15(Dt, Her); ApplyPaintings16(); TickCaveLinks16(Dt, Her); TickRegionLandmarks15(Dt, Her); TickHouseLights15(Dt, Her); TickRoamers15(Dt, Her); TickGiants18(Dt, Her); TickHerds32(Dt, Her); TickWaste32(Dt, Her); TickFlyers32(Dt, Her); TickShipLogs31(Dt, Her); TickRewards15(Dt, Her); TickContracts15(Dt, Her); TickLore29(Dt, Her); TickReclaim15(Dt, Her); TickStories15(Dt, Her); TickWaystones15(Dt, Her); TickCrossPosts15(Dt, Her);          // (the eleventh and twelfth phases: RDList15j.cpp, RDList15k.cpp)
+	TickLookouts15(Dt, Her); ApplyPaintings16(); TickCaveLinks16(Dt, Her); TickRegionLandmarks15(Dt, Her); TickHouseLights15(Dt, Her); TickRoamers15(Dt, Her); TickGiants18(Dt, Her); TickHerds32(Dt, Her); TickGait34(Dt, Her); TickWaste32(Dt, Her); TickFlyers32(Dt, Her); TickShipLogs31(Dt, Her); TickRewards15(Dt, Her); TickContracts15(Dt, Her); TickLore29(Dt, Her); TickReclaim15(Dt, Her); TickStories15(Dt, Her); TickWaystones15(Dt, Her); TickCrossPosts15(Dt, Her);          // (the eleventh and twelfth phases: RDList15j.cpp, RDList15k.cpp)
 	// (the ninth phase: the tide's skins at its level)
 	if (WildTideSkins.Num() > 0)
 	{
@@ -265,7 +266,10 @@ void ARDDungeonGenerator::TickWildScenery13(float Dt, const FVector& Her)
 		WildQuietScale = WildQuietBiomes.Contains(Wild->BiomeName(Qs.Biome)) ? FMath::Clamp(WildQuietNotice, 0.1f, 1.f) : 1.f;
 		// (the fifth phase: "thin air that drains stamina and makes the player dizzy": high on the peaks and the ice she is slowed while
 		// she stays, told once as she comes into it)
-		const bool bThin = WildThinAirBiomes.Contains(Wild->BiomeName(Qs.Biome)) && WildThinAirSlow > 0.f;
+		// (the list of 2026-12-28: not inside a town's walls: Kethrys Spire stands on the ice, and she was slowed in its square; a loaded town's
+		// land reaches far out of its gate, and there the air is thin still)
+		const bool bLandSlows = !(bInTownWalls && RDTownAir34());
+		const bool bThin = bLandSlows && WildThinAirBiomes.Contains(Wild->BiomeName(Qs.Biome)) && WildThinAirSlow > 0.f;
 		// (renewed only while no stronger slow holds her: SlowBy keeps the greater share while the old one runs, and renewing it each
 		// half second kept a scree's or a monster's slow on her for as long as she stayed on the peaks (PR #69's review))
 		if (bThin)
@@ -276,7 +280,7 @@ void ARDDungeonGenerator::TickWildScenery13(float Dt, const FVector& Her)
 		bWildThinAir = bThin;
 		// (the tenth phase: "footing: mud ... change speed": where the ground is mud in its regions she is slowed, renewed only while
 		// nothing stronger holds her (as thin air's, PR #69))
-		const bool bMud = WildMudSlow > 0.f && WildMudBiomes.Contains(Wild->BiomeName(Qs.Biome)) && Qs.Mud > 0.18f && Qs.WaterKind == 0 && Qs.Road < 0.1f && Qs.Field < 0.3f;      // (a marsh's dry ground measured 0.25 of mud, a grassland's 0)
+		const bool bMud = bLandSlows && WildMudSlow > 0.f && WildMudBiomes.Contains(Wild->BiomeName(Qs.Biome)) && Qs.Mud > 0.18f && Qs.WaterKind == 0 && Qs.Road < 0.1f && Qs.Field < 0.3f;      // (a marsh's dry ground measured 0.25 of mud, a grassland's 0)
 		if (bMud && PlayerCombat->GetSlowness() <= WildMudSlow + 1e-3f) PlayerCombat->SlowBy(WildMudSlow, 0.7f);
 		bWildMud = bMud;
 		// (the tenth phase: "survival gameplay: cold, food and shelter": in the cold regions, away from warmth, she grows cold; warm, she

@@ -69,3 +69,8 @@ The user's list of 2026-12-09 (`docs/improvements26.txt`, its plan `docs/improve
 
 - **Eight creatures of light** go round the main streets: three drifting jellyfish, two stags, two ravens and a small dragon, half seen through, cyan to violet, with a faint light of their own. They pass through everything, are passed through, and cannot be struck or aimed at.
 - **Measured** (`884 creatures31 -Light`): no part of theirs collides and she walked through a stag without its stopping; the stags' hooves hold the ground (90 % slide under 4 cm); none came or went in her sight; far off all eight stand still and are out of the ray tracing; 0.02 ms a frame.
+
+## The list of 2026-12-28: no thin air in the town, a still arch (PR 2)
+
+- "her movement is slowed by 15%": the thin air of the high mountains (list 29) reached into the towns, and Kethrys Spire stands in them. Inside a town's walls there is none (`rd.TownAir34`, 0 as before). Measured in the square: slowness 0, with the switch at 0 0.15; out in the glacial land 415 m from its middle 0.15 still (`884 thinair34 -Light`).
+- "the arch in kethrys will often move chaotically": faces of the kit's pieces lay on one another in one plane, and each frame drew another of them. Every face of the four cities' and the villages' kits stands 3 mm clear of the one it lay on (`kit31.py`'s `lift`; `coplanar34.py` measures: 573.6 square metres of such faces before, 0.02 to 0.08 a kit now). Test: `884 arch34 -Light`.

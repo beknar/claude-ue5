@@ -254,16 +254,18 @@ void ARDSection::RecordPortcullis(bool bUp)
 }
 
 // ------------------------------------------------------------------------------------------------ food, gardens, ovens
-void ARDSection::TownFoodOn(FRandomStream& Rf, const FVector& Top, float Yaw)
+void ARDSection::TownFoodOn(FRandomStream& Rf, const FVector& Top0, float Yaw)
 {
 	if (!bBuildInteractive || !Generator) return;
+	FTransform TrF(Top0); if (RDRest34On() && Rest34.Set(TrF, FVector2D(24.0, 24.0), TEXT("food")) == 2) return;          // (the list of 2026-12-28, PR 3; no place on it: no food)
+	const FVector Top = TrF.GetLocation();
 	static const TCHAR* Kinds[] = { TEXT("Town.FoodBread"), TEXT("Town.FoodBreadRound"), TEXT("Town.FoodCheese"), TEXT("Town.FoodApples") };
 	static const TCHAR* Gives[] = { TEXT("Bread"), TEXT("Bread"), TEXT("Cheese"), TEXT("Fruit") };
 	URDGameInstance* GI = URDGameInstance::Of(this);
-	FTownFood F; F.At = Top;
+	FTownFood F; F.At = Top; F.Key34 = Top0;          // (kept in a save by where it was laid, not where its table's faces put it: an older save's taken food stays taken)
 	const int32 Ix = TownFoods.Num();
 	// (the list of 2026-12-11, PR 4: by its set's seed and its place in the set with rd.KeepTaken27 (RDList27d.cpp), by its index without)
-	F.bTaken = GI && (RDKeepTaken27On() ? RDFoodTaken27(GI, Seed, Ix, Top - GetActorLocation()) : GI->FoodTaken.Contains(RD7Key(Seed, Ix)));
+	F.bTaken = GI && (RDKeepTaken27On() ? RDFoodTaken27(GI, Seed, Ix, F.Key34 - GetActorLocation()) : GI->FoodTaken.Contains(RD7Key(Seed, Ix)));
 	const FRotator Rt(0, Yaw, 0);
 	const int32 Count = Rf.RandRange(1, 3);
 	for (int32 K = 0; K < Count; ++K)
@@ -292,7 +294,7 @@ bool ARDSection::TakeTownFood(int32 Index)
 	{
 		GI->FoodTaken.AddUnique(RD7Key(Seed, Index));
 		// (the list of 2026-12-11, PR 4: the set's taken food by place too, those a save made before it had taken among them)
-		for (const FTownFood& Tf : TownFoods) if (Tf.bTaken) RDFoodTake27(GI, Seed, Tf.At - GetActorLocation());
+		for (const FTownFood& Tf : TownFoods) if (Tf.bTaken) RDFoodTake27(GI, Seed, Tf.Key34 - GetActorLocation());
 	}
 	return true;
 }

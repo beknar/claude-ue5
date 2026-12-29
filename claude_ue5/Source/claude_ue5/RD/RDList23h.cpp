@@ -681,7 +681,9 @@ void ARDSection::FurnishService23(int32 BI, int32 K, int32 R, const FRDPlanKit23
 					int32 NPut = 1;
 					NPut += AddPiece(TEXT("Heaven.Monitor22"), FTransform(FRotator(0.f, Ct.Yaw + 180.f, 0.f), Ct.At + Fw * 8.f + FVector(0, 0, Top))) ? 1 : 0;
 					NPut += AddPiece(TEXT("Heaven.Keyboard22"), FTransform(FRotator(0.f, Ct.Yaw + 180.f, 0.f), Ct.At - Fw * 18.f + FVector(0, 0, Top))) ? 1 : 0;
-					NPut += AddPiece(TEXT("Heaven.PcTower22"), FTransform(FRotator(0.f, Ct.Yaw + 180.f, 0.f), Ct.At + Rt * (Dp->Size.Y * 0.32f) + FVector(0, 0, Top))) ? 1 : 0;
+					// (the list of 2026-12-28, PR 3: the computer's 80 cm tower stands on the floor at the desk's end, as the towers' offices have it)
+					if (RDRest34On()) NPut += PcOnFloor34(TEXT("Heaven.PcTower22"), Ct.At, Fw, Rt, HalfD, HalfW, Ct.Yaw + 180.f) ? 1 : 0;
+					else NPut += AddPiece(TEXT("Heaven.PcTower22"), FTransform(FRotator(0.f, Ct.Yaw + 180.f, 0.f), Ct.At + Rt * (Dp->Size.Y * 0.32f) + FVector(0, 0, Top))) ? 1 : 0;
 					PostAt(ERDTownRole::Keeper, 0, Ct.KeeperAt, Ct.Yaw);
 					SpotAdd(TS_Stash, Ct.SpotAt, Ct.Yaw + 180.f);
 					CounterLine(TEXT("stash"), Ct, TEXT("Heaven.Reception22"));

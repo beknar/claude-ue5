@@ -28,3 +28,9 @@ The city is a wilderness town on `brokenspire` with the mage plan (`FRDWildTown:
 
 - **A stand 12 m before a thing can be inside a house**: two pictures showed an empty sea and a snowy horizon (m31a): she had been put in a home, and the test's camera with her. A small thing's stand is short of the first thing met before it.
 - **Dark stone under a dark sky is a black shape**: the kit's stone was raised from 0.25 to 0.34 of white and the air given a thin blue haze, so the towers stand behind one another.
+
+## The thin air and the arch (the list of 2026-12-28, PR 2: `RD/RDList34a.cpp`, `884 thinair34,arch34`)
+
+- **A rule of the land reaches into the towns that stand in it**: the high mountains' thin air slowed her in the square. Ask of each rule of a biome what it does inside a town's walls.
+- **Two faces in one plane flicker for good**: a kit's trim laid flush on its wall. `coplanar34.py` finds them in the kit; no picture of one frame shows them.
+- **A sparkle's measure counts whatever moves**: under the arch the city's turning orrery was in the picture, and the measure said the arch was worse. Look at the map of what changed before believing the number.

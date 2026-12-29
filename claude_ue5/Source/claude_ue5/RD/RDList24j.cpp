@@ -51,6 +51,7 @@
 #include "WorldCollision.h"
 #include "UObject/UObjectIterator.h"
 #include "RD/RDList25a.h"
+#include "RD/RDList34.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogRDList24j, Log, All);
 
@@ -910,6 +911,9 @@ void ARDSquareLife24::LayClutter()
 	{
 		const FWant& Wn = Want[I];
 		if (DropGroup.Contains(Wn.Group >= 0 ? Wn.Group : I)) continue;
+		// (the list of 2026-12-28: "in every town square, there are these grey discs": the puddles are drawn no more (RDList34a.cpp); kept off
+		// above as before, so nothing else in the square moves)
+		if (Wn.Kind == FName(TEXT("Puddle")) && !RDPuddles34()) continue;
 		ByPiece.FindOrAdd(Wn.Piece).Add(Wn.Xf);
 		Laid.Add(Wn.Rec);
 		if (Wn.Rec.bSolid && Wn.Rec.R > 0.f) S->AddClutter24Foot(Wn.Kind, Wn.Rec.At, Wn.Rec.R);

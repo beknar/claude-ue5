@@ -190,3 +190,11 @@ claude_ue5/SourceArt/list30/rogue30/
 claude_ue5/SourceArt/list32/kits/
 claude_ue5/SourceArt/list32/tex/
 claude_ue5/SourceArt/list32/audio_*/
+# the list of 2026-12-28: clips and meshes made in Blender, sounds and pictures of the packs
+claude_ue5/SourceArt/list34/car_clips/
+claude_ue5/SourceArt/list34/kits/
+claude_ue5/SourceArt/list34/dinos/
+claude_ue5/SourceArt/list34/audio_*/
+# whole pack projects unpacked beside ours
+claude_ue5/PostApocalypticDesert/
+claude_ue5/OldScandinaviaMedievalVil/

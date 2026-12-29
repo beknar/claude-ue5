@@ -170,6 +170,7 @@ ARDMonster* ARDDungeonGenerator::LayHerdOne32(const FHerd32& H, int32 N, const F
 	return M;
 }
 
+bool RDGait34On();          // (RDList34e.cpp)
 void ARDDungeonGenerator::DropHerds32()
 {
 	for (auto& Kv : Herds32) for (TWeakObjectPtr<ARDMonster>& M : Kv.Value.Ms) if (M.IsValid() && !M->IsDead()) M->Destroy();
@@ -214,10 +215,10 @@ void ARDDungeonGenerator::TickHerds32(float Dt, const FVector& Her)
 		if (!L) { FLaidHerd32 Nl; Nl.H = N.H; Nl.Ms.SetNum(N.H.N); Nl.Down.Init(false, N.H.N); L = &Herds32.Add(N.H.Id, Nl); for (int32 K = 0; K < N.H.N; ++K) L->Down[K] = HerdDown32.Contains(RDL32cKey(N.H.Id, K)) || (GI && GI->WildKilled.Contains(RDL32cKey(N.H.Id, K))); }
 		const FRDHerdKind32& Kd = HerdKinds32[N.H.Kind];
 		// ---- where the herd is now; a hunter's by the nearest herd one time in three
-		FVector2D P = N.P;
+		FVector2D P = N.P; bool bAtPrey34 = false;
 		if (Kd.bHunter && ((int64)(Now / 120.0) + N.H.Id) % 3 == 0)
 		{
-			double Bd = 220.0; for (const FNear& O : Ns) if (HerdKinds32[O.H.Kind].bPassive && Herds32.Contains(O.H.Id)) { const double D = FVector2D::Distance(O.P, N.P); if (D < Bd) { Bd = D; P = O.P; } }
+			double Bd = 220.0; for (const FNear& O : Ns) if (HerdKinds32[O.H.Kind].bPassive && Herds32.Contains(O.H.Id)) { const double D = FVector2D::Distance(O.P, N.P); if (D < Bd) { Bd = D; P = O.P; bAtPrey34 = true; } }
 		}
 		const double Sp = Kd.SpreadM; int32 Alive = 0;
 		for (int32 K = 0; K < L->H.N; ++K)
@@ -232,7 +233,10 @@ void ARDDungeonGenerator::TickHerds32(float Dt, const FVector& Her)
 				if (L->Down[K] || bLaid || Bodies >= CVarRDHerdBodies32.GetValueOnGameThread() || L->Gone.Contains(K)) continue;
 				// (not under her eyes nearer than 45 m; on dry ground)
 				if (FVector2D::Distance(Q, H2) < 45.0) continue;
-				FRDWSample S; Wild->Sample(Q.X, Q.Y, S, false); if (S.WaterKind != 0 || S.Lava > 0.05f) { L->Gone.Add(K); continue; }
+				FRDWSample S; Wild->Sample(Q.X, Q.Y, S, false);
+				// (the list of 2026-12-28, PR 8: a place in the water is closer in, half way and then a quarter, or later, once the herd has moved on. It was given up for good: a herd met at its water was one body of five)
+				if (RDGait34On() && S.WaterKind != 0 && S.Lava <= 0.05f) for (const double F : { 0.5, 0.25 }) { const FVector2D Qi = P + (Q - P) * F; if (K == 0 || S.WaterKind == 0 || Rr * F < 3.0 || FVector2D::Distance(Qi, H2) < 45.0) break; FRDWSample Si; Wild->Sample(Qi.X, Qi.Y, Si, false); if (Si.WaterKind == 0 && Si.Lava <= 0.05f) { S = Si; Q = Qi; } }
+				if (S.WaterKind != 0 || S.Lava > 0.05f) { if (!RDGait34On() || S.Lava > 0.05f) L->Gone.Add(K); continue; }
 				// (PR 12: a driven one only where its own length is clear, else a moment later farther along: one laid against a rock stood there: 888 junkcars32, h32b)
 				if (Kd.DriveCms > 0.f)
 				{
@@ -252,7 +256,9 @@ void ARDDungeonGenerator::TickHerds32(float Dt, const FVector& Her)
 			// (toward its place once it is far from it: it stands and grazes between)
 			const double D = FVector2D::Distance(FVector2D(M->GetActorLocation()) / 100.0, Q);
 			M->HomeAt = FVector(Q.X * 100.0, Q.Y * 100.0, WildGroundZ(FVector(Q.X * 100.0, Q.Y * 100.0, 0.0)) + 100.f);
-			if (D > FMath::Max(Sp * 0.6, 4.0)) M->WalkTo15(M->HomeAt);
+			const bool bFar34 = D > FMath::Max(Sp * 0.6, 4.0);
+			if (!RDGait34On()) { M->HerdSpeed34 = 0.f; if (bFar34) M->WalkTo15(M->HomeAt); }
+			else { const FVector2D Dr = bAtPrey34 ? FVector2D::ZeroVector : (HerdPoint32(L->H, Now + 1.0) - HerdPoint32(L->H, Now)) * 100.0; M->HerdGo34(M->HomeAt, FVector(Dr.X, Dr.Y, 0.0), bFar34); }          // (the list of 2026-12-28, PR 8)
 		}
 		L->Alive = Alive;
 	}
