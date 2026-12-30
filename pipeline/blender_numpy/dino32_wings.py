@@ -13,7 +13,7 @@ W = lambda *b: dict(bones=list(b))
 
 class Wings:
     def __init__(self, mk):
-        self.mk = mk; self.rig = r = mk.rig; self.h = mk.h; ix = r.ix; self.d0, self.n0 = {}, {}
+        self.mk = mk; self.rig = r = mk.rig; self.h = mk.h; self.g = getattr(mk.A, "grown", 1.0); ix = r.ix; self.d0, self.n0 = {}, {}
         for b in ARM + ["sheet_01", "sheet_02", "sheet_03", "sheet_04", "thigh", "shin", "meta", "foot"]:
             i = ix[b + "_l"]; d = nrm(r.T[i] - r.H[i]); n = np.array([0, 0, 1.0]) if b.startswith(("upper", "fore", "hand", "wing", "sheet")) else np.array([0, 1.0, 0]); self.d0[b] = d; self.n0[b] = nrm(n - d * (n @ d))
         H = lambda b: r.H[ix[b + "_l"]]; self.L1 = np.linalg.norm(H("forearm") - H("upperarm")); self.L2 = np.linalg.norm(H("hand") - H("forearm")); self.L3 = np.linalg.norm(H("wing_01") - H("hand"))
@@ -35,12 +35,12 @@ class Wings:
             s = p[r.ix["upperarm_" + sd]].copy(); s = s * [1, 1 if sd == "l" else -1, 1]; k = kn[sd]; mt = nrm(np.array([0.16, 0.10, 1.0])) * self.L3; wr = k + mt; v = wr - s; D = np.linalg.norm(v, axis=1); lim = (self.L1 + self.L2) * 0.985; over = np.maximum(D / (self.L1 + self.L2), 0); P.over = np.maximum(P.over, over); D2 = np.minimum(D, lim); u = v / D[:, None]
             pole = np.array([-0.80, 0.55, 0.12]); pole = nrm(pole - u * (u @ pole)[:, None]); x = (self.L1 ** 2 + D2 ** 2 - self.L2 ** 2) / (2 * D2); y = np.sqrt(np.maximum(self.L1 ** 2 - x ** 2, 0)); el = s + u * x[:, None] + pole * y[:, None]; out = np.array([0.15, 1.0, 0.15])
             d2 = nrm(wr - el); f1 = nrm(np.array([-0.60, 0.13, 0.79]) * (1 - o) + np.array([-0.30, 0.55, 0.78]) * o); f2 = nrm(np.array([-0.78, 0.02, 0.62]) * (1 - o) + np.array([-0.55, 0.50, 0.66]) * o); f3 = nrm(np.array([-0.93, -0.07, 0.36]) * (1 - o) + np.array([-0.86, 0.30, 0.42]) * o); nn = np.array([0.0, 1.0, 0.0]) + 0 * f1; lie = lambda d, n, a: nrm(d * math.cos(math.radians(a)) + np.cross(n, d) * math.sin(math.radians(a)))
-            hip = np.array([-20.0, 11.0, 62.0]); sides[sd] = {"upperarm": (nrm(el - s), out), "sheet_01": (nrm(hip - el), out), "forearm": (d2, out), "sheet_02": (nrm(k + f1 * 74.0 - (el + wr) / 2), out), "hand": (-nrm(mt), out), "wing_01": (f1, nn), "sheet_03": (lie(f1, nn, 7), nn), "wing_02": (f2, nn), "sheet_04": (lie(f2, nn, 6), nn), "wing_03": (f3, nn)}
+            hip = np.array([-20.0, 11.0, 62.0]) * self.g; sides[sd] = {"upperarm": (nrm(el - s), out), "sheet_01": (nrm(hip - el), out), "forearm": (d2, out), "sheet_02": (nrm(k + f1 * 74.0 * self.g - (el + wr) / 2), out), "hand": (-nrm(mt), out), "wing_01": (f1, nn), "sheet_03": (lie(f1, nn, 7), nn), "wing_02": (f2, nn), "sheet_04": (lie(f2, nn, 6), nn), "wing_03": (f3, nn)}
         P.elbow = sides; return self.aim(P, sides)
 
     def stand(self, F):
         """the knuckles' places at rest, as for the left side"""
-        return {sd: np.tile(np.array([0.43 * self.h, 0.31 * self.h, 6.9]), (F, 1)) for sd in "lr"}
+        return {sd: np.tile(np.array([0.43 * self.h, 0.31 * self.h, 6.9 * self.g]), (F, 1)) for sd in "lr"}
 
     def spread(self, P, roll=0.0, bend=0.0, tip=0.0, sweep=0.0, fold=0.0, twist=0.0, trail=0.0):
         """the wings out, turned from their rest in the chest's axes: roll up +, bend the forearm's more, tip the fingers', sweep back the arm, fold the fingers
@@ -110,7 +110,7 @@ def snap(WG, N=26, hit=13):
 
 def death(WG):
     """on the ground: the arms give, it goes down on its chest and lies with the neck out and the wings half open on the ground"""
-    mk = WG.mk; N = 60; F = N + 1; A0 = ground(WG, F, dict(pz=[(10, 0.02), (20, -0.10), (N, -0.10)], pp=[(8, -8), (20, 4), (N, 4)], np=[(8, -20), (18, 6), (N, 6)], hp=[(8, 14), (18, 6), (N, 6)], jaw=[(8, 24), (26, 18), (N, 8)], nw=[(20, 12), (N, 12)])); E = mk.body(1, dict(pp=6, sp=4, np=58, nc=-10, nw=16, hp=-44, hw=10, hr=16, tp=4)); E.off[0] = [0.10 * WG.h, 0.05 * WG.h, -0.7 * WG.h]
+    mk = WG.mk; N = 60; F = N + 1; A0 = ground(WG, F, dict(pz=[(10, 0.02), (20, -0.10), (N, -0.10)], pp=[(8, -8), (20, 4), (N, 4)], np=[(8, -20), (18, 6), (N, 6)], hp=[(8, 14), (18, 6), (N, 6)], jaw=[(8, 24), (26, 18), (N, 8)], nw=[(20, 12), (N, 12)])); E = mk.body(1, dict(dict(pp=6, sp=4, np=58, nc=-10, nw=16, hp=-44, hw=10, hr=16, tp=4), **getattr(mk.A, "limp", {}))); E.off[0] = [0.10 * WG.h, 0.05 * WG.h, -0.7 * WG.h]
     a = lambda *v: nrm(np.array(v, float)); up = np.array([0, 0, 1.0]); L = {"upperarm": (a(-0.45, 0.88, -0.06), up), "sheet_01": (a(-0.95, 0.20, -0.05), up), "forearm": (a(0.72, 0.69, -0.05), up), "sheet_02": (a(-0.90, 0.05, 0), up), "hand": (a(0.25, 0.97, 0), up), "wing_01": (a(-0.62, 0.78, 0), up), "sheet_03": (a(-0.97, 0.20, 0), up), "wing_02": (a(-0.86, 0.51, 0), up), "sheet_04": (a(-0.97, 0.10, 0), up), "wing_03": (a(-0.95, 0.30, 0), up)}
     R_ = dict(L); R_["upperarm"] = (a(-0.75, 0.62, 0.05), up); R_["forearm"] = (a(0.50, 0.86, -0.12), up); R_["hand"] = (a(-0.05, 1.0, 0), up); R_["wing_01"] = (a(-0.86, 0.5, 0), up); R_["wing_02"] = (a(-0.96, 0.27, 0), up); R_["wing_03"] = (a(-0.99, 0.14, 0), up); R_["sheet_03"] = (a(-0.98, -0.1, 0), up); R_["sheet_04"] = (a(-1, 0, 0), up)
     WG.aim(E, {"l": L, "r": R_}); lg = lambda k: {"thigh": (a(-0.35 * k, 0.92, -0.05), up), "shin": (a(-0.93, 0.35 * k, -0.04), up), "meta": (a(-0.98, 0.2, 0), up), "foot": (a(-0.95, 0.3, 0), up)}
@@ -119,6 +119,11 @@ def death(WG):
     # the neck and the head let down until they lie, the fingers' ends too
     lay(rig, E, [mk.nm["neck"] + ["head"], mk.nm["tail"], ["upperarm_l", "forearm_l", "hand_l", "wing_01_l", "wing_02_l", "wing_03_l"], ["upperarm_r", "forearm_r", "hand_r", "wing_01_r", "wing_02_r", "wing_03_r"], ["thigh_l", "shin_l", "meta_l", "foot_l"], ["thigh_r", "shin_r", "meta_r", "foot_r"]])
     for _ in range(3): lay(rig, E, [[f"sheet_0{k}_{sd}"] for sd in "lr" for k in (1, 2, 3, 4)])
+    if getattr(mk.A, "limp", None):                                        # a deep or a crested head is lower than its beak's end: the neck comes up until the head is out of the ground
+        hd = np.isin(rig.dom, [rig.ix[b] for b in ("head", "jaw") if b in rig.ix]); c, s = math.cos(math.radians(2)), math.sin(math.radians(2)); up2 = np.array([[c, 0, -s], [0, 1, 0], [s, 0, c]])
+        for _ in range(40):
+            if rig.skin(E)[0][hd, 2].min() > -0.01 * WG.h: break
+            for b in mk.nm["neck"][:2]: G, _p = rig.fk(E); i = rig.ix[b]; E.Q[b] = (G[rig.par[i]][0].T @ up2 @ G[i][0])[None]
     x = np.arange(F, dtype=float); out = Pose(F); f0, f1 = 13, 38
     for b in rig.names:
         if b == "root": continue

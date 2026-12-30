@@ -920,3 +920,13 @@ A continent of 150 x 150 km round Brokenspire (300 x 300 km until the list of 20
 - **"Gone" is for the dead**: a herd member whose place was in the water the moment it was to be laid was struck off for good, and a herd met drinking was one body of five. What cannot be laid now is asked again later.
 - **A slope's feet are not at its middle's height**: a tyrannosaur's foot was "99 cm over the ground" against the ground under its body, metres away. Trace under each foot.
 - **A stutter can have three causes at once**: the pose's rate, a clip's one threshold, and steering that gives the same way again. Record place, pose and clip by frame before choosing.
+
+## The steppes' 138 kinds more (the list of 2026-12-28, PR 16: `987 dinos`, `RD/RDList34g.cpp`, `888 dinos34,herds34`)
+
+- **Their rows are not in the generator's `Monsters`**: they stand in `DinoKinds34` with soft references, because a hard reference to each would load every mesh and clip with the map. Look a monster's row up by its name with `MonsterDef34`, never in `Monsters` alone: found there alone, a kind's hit points, blow and harvest would be the average monster's.
+- **A row out of the table has no mesh and no clips** (they are null until the kind is loaded): `RDL34gRow` makes the whole one. Nothing outside `RDList34g.cpp` may spawn from `DinoKinds34[i].Row`.
+- **A herd's kind is an index into the table, drawn from the world's seed**: the table keeps the json's order. A kind added in the middle changes who stands where, and a body she killed would be another's; add at the end.
+- **Id ranges**: list 32's herds are under `0x1FFFFFF`, its tests from `0x3000000`; these from `0x4000000` (two bits for the part of the company), their tests from `0x8000000`. The save's keys are `18 << 40`.
+- **What flies and swims is a component, not a monster**: it has no hit points and no collision, and is kept out of the ray tracing scene.
+- **The water is asked through one function** (`RDL34gSample`), which puts PR 15's pools on the world's sample when `RDList34h.h` is there. A new question about the steppes' water goes through it.
+- **`987 dinos` is run in pieces**: it saves each kind before the next, skips those whose files have not changed, and stops by itself under 5 GB of free memory.
