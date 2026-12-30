@@ -10,6 +10,7 @@
 //   - Named items tied to places: each kind of structure a ring of its own (PlaceItems15), in the first of its chests she opens, once.
 // Every one on a stream and ids of its own: nothing else moves.
 #include "RD/RDDungeonGenerator.h"
+#include "RD/RDList34h.h"          // (the list of 2026-12-28, PR 15: the dinosaur steppes' pools)
 #include "RD/RDWild.h"
 #include "RD/RDGameInstance.h"
 #include "RD/RDCombat.h"
@@ -190,7 +191,7 @@ const ARDDungeonGenerator::FTreasureSpot15* ARDDungeonGenerator::TreasureSpot15(
 			const float A = FRDWildWorld::Rand01(RuinId, 1813 + Try, Wild->Seed) * 2.f * PI;
 			const float D = 60.f + 60.f * FRDWildWorld::Rand01(RuinId, 1830 + Try, Wild->Seed);
 			const FVector2D Q = T.LmAt + FVector2D(FMath::Cos(A), FMath::Sin(A)) * D;
-			FRDWSample S; Wild->Sample(Q.X, Q.Y, S, false);
+			FRDWSample S; Wild->Sample(Q.X, Q.Y, S, false); RDPool34Apply(*Wild, Q.X, Q.Y, S);
 			if (S.WaterKind != 0 || S.Road > 0.05f || S.Lava > 0.05f) continue;
 			const double H0 = Wild->Height(Q.X, Q.Y);
 			bool bSteep = false;

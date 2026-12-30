@@ -1,0 +1,322 @@
+{
+ "tag": "f15lw",
+ "plan": [
+  "steppes34"
+ ],
+ "level": "brokenspire",
+ "steps": [
+  {
+   "step": "steppes34",
+   "ok": true,
+   "places": {
+    "lake": {
+     "at_m": [
+      -8012,
+      12090
+     ],
+     "tall_a_ha": 40.9,
+     "kinds_250_m": 47,
+     "plants_100_m": 26717,
+     "feet_cm": [
+      58,
+      -70.3,
+      -3.4
+     ]
+    },
+    "pool": {
+     "at_m": [
+      -8854,
+      10924
+     ],
+     "tall_a_ha": 60.2,
+     "kinds_250_m": 47,
+     "plants_100_m": 32207,
+     "feet_cm": [
+      58,
+      -32.7,
+      -4.9
+     ]
+    },
+    "wood": {
+     "at_m": [
+      -10199,
+      12105
+     ],
+     "tall_a_ha": 101.9,
+     "kinds_250_m": 47,
+     "plants_100_m": 49524,
+     "feet_cm": [
+      58,
+      -47.7,
+      -4.5
+     ]
+    },
+    "any0": {
+     "at_m": [
+      -8854,
+      11153
+     ],
+     "tall_a_ha": 69.2,
+     "kinds_250_m": 47,
+     "plants_100_m": 36709,
+     "feet_cm": [
+      60,
+      -32.7,
+      -4.4
+     ]
+    },
+    "any1": {
+     "at_m": [
+      -7282,
+      12718
+     ],
+     "tall_a_ha": 67.8,
+     "kinds_250_m": 47,
+     "plants_100_m": 42057,
+     "feet_cm": [
+      60,
+      -54.0,
+      -4.7
+     ]
+    },
+    "any2": {
+     "at_m": [
+      -7088,
+      10048
+     ],
+     "tall_a_ha": 34.5,
+     "kinds_250_m": 47,
+     "plants_100_m": 24445,
+     "feet_cm": [
+      60,
+      -49.1,
+      -3.3
+     ]
+    },
+    "any3": {
+     "at_m": [
+      -6755,
+      10345
+     ],
+     "tall_a_ha": 61.8,
+     "kinds_250_m": 39,
+     "plants_100_m": 28643,
+     "feet_cm": [
+      59,
+      -32.5,
+      -3.6
+     ]
+    },
+    "any4": {
+     "at_m": [
+      -10128,
+      11278
+     ],
+     "tall_a_ha": 55.7,
+     "kinds_250_m": 47,
+     "plants_100_m": 38025,
+     "feet_cm": [
+      58,
+      -32.7,
+      -5.0
+     ]
+    },
+    "any5": {
+     "at_m": [
+      -7617,
+      11988
+     ],
+     "tall_a_ha": 57.6,
+     "kinds_250_m": 47,
+     "plants_100_m": 42356,
+     "feet_cm": [
+      59,
+      -32.8,
+      -4.5
+     ]
+    }
+   },
+   "fps": {
+    "dino1_lake_1": 19.5,
+    "dino4_wood_1": 37.2,
+    "dino1_lake_0": 52.7,
+    "dino4_wood_0": 48.3
+   },
+   "row": {
+    "entries": 71,
+    "appended": 52,
+    "kinds": 47
+   },
+   "pools": {
+    "pools": 166,
+    "lakes": 6,
+    "a_km2": 6.08
+   },
+   "over_the_rim": [],
+   "on_a_road_or_place": [],
+   "water_in_view": {
+    "points": 100,
+    "in_view": 45,
+    "nearest_m": 8
+   },
+   "by_the_water": {
+    "pool -8773 11195 R28": {
+     "SM_P32_HorsetailGiant": 26,
+     "SM_P34_Reed": 57,
+     "SM_P34_Cattail": 52,
+     "SM_P34_LilyPads": 23,
+     "SM_Lotus_1": 9,
+     "SM_rock_02": 6
+    },
+    "pool -8573 11195 R20": {
+     "SM_P32_HorsetailGiant": 26,
+     "SM_P34_Reed": 64,
+     "SM_P34_Cattail": 23,
+     "SM_P34_LilyPads": 16,
+     "SM_Lotus_1": 4,
+     "SM_rock_02": 2
+    },
+    "pool -8261 11194 R28": {
+     "SM_P32_HorsetailGiant": 37,
+     "SM_P34_Reed": 66,
+     "SM_P34_Cattail": 48,
+     "SM_P34_LilyPads": 25,
+     "SM_Lotus_1": 14,
+     "SM_rock_02": 9
+    },
+    "pool -8290 11333 R28": {
+     "SM_P32_HorsetailGiant": 27,
+     "SM_P34_Reed": 80,
+     "SM_P34_Cattail": 41,
+     "SM_P34_LilyPads": 21,
+     "SM_Lotus_1": 10,
+     "SM_rock_02": 10
+    },
+    "pool -8123 11333 R20": {
+     "SM_P32_HorsetailGiant": 23,
+     "SM_P34_Reed": 40,
+     "SM_P34_Cattail": 27,
+     "SM_P34_LilyPads": 13,
+     "SM_Lotus_1": 11,
+     "SM_rock_02": 4
+    },
+    "pool -8379 11707 R38": {
+     "SM_P32_HorsetailGiant": 61,
+     "SM_P34_Reed": 93,
+     "SM_P34_Cattail": 60,
+     "SM_P34_LilyPads": 28,
+     "SM_Lotus_1": 22,
+     "SM_rock_02": 8
+    },
+    "pool -8844 11922 R38": {
+     "SM_P32_HorsetailGiant": 51,
+     "SM_P34_Reed": 104,
+     "SM_P34_Cattail": 67,
+     "SM_P34_LilyPads": 39,
+     "SM_Lotus_1": 28,
+     "SM_rock_02": 16
+    },
+    "pool -9029 11963 R28": {
+     "SM_P32_HorsetailGiant": 38,
+     "SM_P34_Reed": 71,
+     "SM_P34_Cattail": 47,
+     "SM_P34_LilyPads": 30,
+     "SM_Lotus_1": 12,
+     "SM_rock_02": 7
+    }
+   },
+   "kinds_seen": 47,
+   "not_seen": [],
+   "tall_a_ha": {
+    "lake": 40.9,
+    "pool": 60.2,
+    "wood": 101.9,
+    "any0": 69.2,
+    "any1": 67.8,
+    "any2": 34.5,
+    "any3": 61.8,
+    "any4": 55.7,
+    "any5": 57.6
+   },
+   "bad": [],
+   "water": {
+    "swims": true,
+    "wades": true,
+    "out_s": 3.2,
+    "at_depth_m": 0.77
+   },
+   "fall": {
+    "falls": 1.0,
+    "effects": 3,
+    "rock": "StaticMeshComponent_69",
+    "met_cm": 57
+   },
+   "flip_s_1": 12.0,
+   "mists_at_night": 12.0,
+   "flip_s_0": 10.0,
+   "off": {
+    "info": {
+     "switch": 0.0,
+     "state": 0.0,
+     "density": 1.0,
+     "entries": 52.0,
+     "meshes": 47.0,
+     "mists": 0.0,
+     "shafts": 0.0,
+     "falls": 0.0,
+     "wood": 0.0,
+     "asked": 968.0,
+     "ms_a_cell": 1.627,
+     "rock": "SM_P34_Outcrop"
+    },
+    "appended_plants": 0,
+    "water_at_the_lake": 0.0
+   },
+   "shots": {
+    "dino1_lake_1": true,
+    "dino2_shore_1": true,
+    "dino3_dusk_1": true,
+    "dino4_wood_1": true,
+    "dino1_lake_0": true,
+    "dino2_shore_0": true,
+    "dino3_dusk_0": true,
+    "dino4_wood_0": true
+   },
+   "conds": {
+    "on_the_row": true,
+    "pools_found": true,
+    "pools_level": true,
+    "nothing_flooded": true,
+    "water_in_view": true,
+    "reeds_round_the_pools": true,
+    "kinds_seen": true,
+    "tall_plants": true,
+    "open_enough": true,
+    "nothing_hanging_or_drowned": true,
+    "swims_and_wades": true,
+    "the_fall": true,
+    "mist_at_night": true,
+    "off_as_before": true,
+    "pictures": true,
+    "frame_rates_recorded": true,
+    "no_error": true
+   },
+   "failed": []
+  }
+ ],
+ "windows_hidden": "claude_ue5 - Unreal Editor, Message Log",
+ "square_dyn_res_found": 1,
+ "shots": [
+  "wd_f15lw_steppes34_dino1_lake_1.png",
+  "wd_f15lw_steppes34_dino2_shore_1.png",
+  "wd_f15lw_steppes34_dino3_dusk_1.png",
+  "wd_f15lw_steppes34_dino4_wood_1.png",
+  "wd_f15lw_steppes34_dino1_lake_0.png",
+  "wd_f15lw_steppes34_dino2_shore_0.png",
+  "wd_f15lw_steppes34_dino3_dusk_0.png",
+  "wd_f15lw_steppes34_dino4_wood_0.png"
+ ],
+ "error": null,
+ "saves_put_back": 1,
+ "windows_shown_again": 2
+}

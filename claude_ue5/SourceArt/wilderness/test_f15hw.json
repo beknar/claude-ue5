@@ -1,0 +1,868 @@
+{
+ "tag": "f15hw",
+ "plan": [
+  "world32",
+  "dinos32",
+  "herds34"
+ ],
+ "level": "brokenspire",
+ "steps": [
+  {
+   "step": "world32",
+   "ok": true,
+   "biomes": {
+    "dinosaur steppes": {
+     "goto": "ok|dinosaur steppes|-6532|10073|11.95|1",
+     "open_ground_after": 1,
+     "here": "dinosaur steppes",
+     "km": 11.95,
+     "ground": {
+      "ground": 32,
+      "pieces": 0,
+      "holes": [],
+      "off": []
+     },
+     "largest_step_2m": 0.77,
+     "shot": true,
+     "ground_rgb": [
+      97.9,
+      128.5,
+      76.4
+     ]
+    },
+    "wasteland": {
+     "goto": "ok|wasteland|-3585|-12026|22.35|1",
+     "open_ground_after": 1,
+     "here": "wasteland",
+     "km": 22.35,
+     "ground": {
+      "ground": 32,
+      "pieces": 0,
+      "holes": [],
+      "off": []
+     },
+     "largest_step_2m": 0.34,
+     "shot": true,
+     "ground_rgb": [
+      159.3,
+      158.0,
+      133.7
+     ]
+    }
+   },
+   "villages": {
+    "in_30_km": {
+     "forge": 85,
+     "arcane": 60,
+     "plain": 306,
+     "holy": 80,
+     "wasteland": 31
+    },
+    "nearest_km": {
+     "forge": 4.6,
+     "holy": 3.0,
+     "arcane": 3.1
+    },
+    "forge": {
+     "kind": "forge",
+     "name": "Mistwick",
+     "from_middle_m": 10.0,
+     "pads": [
+      0,
+      2,
+      2,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+     ],
+     "landmark_level_cm": [
+      [
+       9,
+       0.0
+      ],
+      [
+       9,
+       0.0
+      ]
+     ],
+     "house_on_landmark": 0
+    },
+    "holy": {
+     "kind": "holy",
+     "name": "Windwick",
+     "from_middle_m": 10.0,
+     "pads": [
+      0,
+      2,
+      2,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+     ],
+     "landmark_level_cm": [
+      [
+       9,
+       0.0
+      ],
+      [
+       9,
+       0.0
+      ]
+     ],
+     "house_on_landmark": 0
+    },
+    "arcane": {
+     "kind": "arcane",
+     "name": "Oakholt",
+     "from_middle_m": 10.1,
+     "pads": [
+      0,
+      2,
+      2,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+     ],
+     "landmark_level_cm": [
+      [
+       9,
+       0.0
+      ],
+      [
+       9,
+       0.0
+      ]
+     ],
+     "house_on_landmark": 0
+    }
+   },
+   "switch": [
+    "1",
+    "1",
+    "11"
+   ],
+   "cells": {
+    "grasslands": 7,
+    "meadows": 9,
+    "farms": 1,
+    "savannahs": 9,
+    "hills": 43,
+    "mountains": 24,
+    "tundras": 12,
+    "plains": 19,
+    "pine forests": 14,
+    "temperate autumn forests": 4,
+    "marshes": 1,
+    "wetlands": 1,
+    "mountains and peaks": 10,
+    "volcanoes": 1,
+    "coastal regions": 8,
+    "arctic regions": 1,
+    "canyons": 1,
+    "mesas": 1,
+    "canyon networks": 2,
+    "cold steppes": 4,
+    "highland moorland": 20,
+    "boreal pine forest": 6,
+    "temperate aspen": 14,
+    "volcanic tundra": 7,
+    "burned plain": 2,
+    "geothermal caldera": 5,
+    "glacial": 20,
+    "taigas": 4,
+    "rocky coastal": 42,
+    "jungles": 2,
+    "dinosaur steppes": 11,
+    "wasteland": 11
+   },
+   "took": {
+    "dinosaur steppes": [
+     [
+      3,
+      3,
+      "savannahs",
+      0.86,
+      0.43
+     ],
+     [
+      3,
+      4,
+      "plains",
+      0.84,
+      0.53
+     ],
+     [
+      3,
+      12,
+      "plains",
+      0.92,
+      0.45
+     ],
+     [
+      4,
+      3,
+      "savannahs",
+      0.8,
+      0.53
+     ],
+     [
+      4,
+      4,
+      "savannahs",
+      0.8,
+      0.44
+     ],
+     [
+      4,
+      5,
+      "savannahs",
+      0.81,
+      0.51
+     ],
+     [
+      4,
+      12,
+      "hills",
+      0.83,
+      0.58
+     ],
+     [
+      4,
+      13,
+      "plains",
+      0.85,
+      0.55
+     ],
+     [
+      4,
+      14,
+      "hills",
+      0.82,
+      0.56
+     ],
+     [
+      5,
+      13,
+      "hills",
+      0.78,
+      0.57
+     ],
+     [
+      5,
+      14,
+      "plains",
+      0.77,
+      0.53
+     ]
+    ],
+    "wasteland": [
+     [
+      5,
+      8,
+      "plains",
+      0.71,
+      0.34
+     ],
+     [
+      6,
+      7,
+      "plains",
+      0.66,
+      0.34
+     ],
+     [
+      6,
+      8,
+      "plains",
+      0.68,
+      0.24
+     ],
+     [
+      7,
+      8,
+      "plains",
+      0.61,
+      0.28
+     ],
+     [
+      7,
+      9,
+      "plains",
+      0.63,
+      0.23
+     ],
+     [
+      8,
+      8,
+      "plains",
+      0.57,
+      0.26
+     ],
+     [
+      11,
+      15,
+      "cold steppes",
+      0.47,
+      0.3
+     ],
+     [
+      11,
+      16,
+      "hills",
+      0.47,
+      0.31
+     ],
+     [
+      12,
+      15,
+      "cold steppes",
+      0.38,
+      0.24
+     ],
+     [
+      12,
+      16,
+      "cold steppes",
+      0.4,
+      0.22
+     ],
+     [
+      12,
+      17,
+      "cold steppes",
+      0.4,
+      0.22
+     ]
+    ]
+   },
+   "regions": {
+    "dinosaur steppes": [
+     6,
+     5
+    ],
+    "wasteland": [
+     6,
+     5
+    ]
+   },
+   "saved": true,
+   "slot": 11,
+   "saved8": true,
+   "load": true,
+   "back_off_m": 0.0,
+   "load8": true,
+   "old_at": [
+    "Brokenspire",
+    1.0,
+    80.4
+   ],
+   "old_carries": [
+    true,
+    true
+   ],
+   "saves_restored": 3,
+   "conds": {
+    "version_11": true,
+    "no_biome_lost": true,
+    "biomes_32": true,
+    "on_par": true,
+    "not_next_door": true,
+    "connected": true,
+    "she_in_each": true,
+    "ground_drawn": true,
+    "colours": true,
+    "one_of_each_near": true,
+    "houses_and_landmarks": true,
+    "goto_village": true,
+    "landmark_pads_level": true,
+    "save_11": true,
+    "save_8_in_brokenspire": true,
+    "no_error": true
+   },
+   "failed": []
+  },
+  {
+   "step": "dinos32",
+   "ok": true,
+   "height_blender_cm": {
+    "Dino_Brachiosaurus32": 1170,
+    "Dino_Triceratops32": 314,
+    "Dino_Stegosaurus32": 301,
+    "Dino_Ankylosaurus32": 151,
+    "Dino_Parasaurolophus32": 398,
+    "Dino_Gallimimus32": 196,
+    "Dino_Tyrannosaurus32": 456,
+    "Dino_Allosaurus32": 333,
+    "Dino_Spinosaurus32": 502,
+    "Dino_Dilophosaurus32": 247,
+    "Dino_Velociraptor32": 78,
+    "Dino_Compsognathus32": 36
+   },
+   "goto": "ok|dinosaur steppes|-6477|10001|11.85|1",
+   "slope_m": 1.0,
+   "tier": 1,
+   "at": [
+    -6357,
+    10061
+   ],
+   "kinds": {
+    "Dino_Brachiosaurus32": {
+     "bearing": 0,
+     "height_cm": 1105,
+     "mesh_cm": 1169,
+     "low_bone_cm": 31.2,
+     "health": 400,
+     "picture": true,
+     "first_hit_s": 9.1,
+     "hits": 3,
+     "loss": 63.0,
+     "least_cm": 518,
+     "moved_cm": 1609,
+     "branches": [
+      "chase",
+      "reach",
+      "swing",
+      "unseen"
+     ],
+     "dies": true,
+     "lies_cm": 193
+    },
+    "Dino_Triceratops32": {
+     "bearing": 0,
+     "height_cm": 198,
+     "mesh_cm": 313,
+     "low_bone_cm": 16.0,
+     "health": 180,
+     "picture": true,
+     "first_hit_s": 1.0,
+     "hits": 3,
+     "loss": 51.0,
+     "least_cm": 543,
+     "moved_cm": 57,
+     "branches": [
+      "chase",
+      "reach",
+      "swing",
+      "unseen"
+     ],
+     "dies": true,
+     "lies_cm": 142
+    },
+    "Dino_Stegosaurus32": {
+     "bearing": 20,
+     "height_cm": 172,
+     "mesh_cm": 301,
+     "low_bone_cm": 5.9,
+     "health": 150,
+     "picture": true,
+     "first_hit_s": 8.0,
+     "hits": 1,
+     "loss": 16.0,
+     "least_cm": 277,
+     "moved_cm": 350,
+     "branches": [
+      "chase",
+      "reach",
+      "swing",
+      "unseen"
+     ],
+     "dies": true,
+     "lies_cm": 106
+    },
+    "Dino_Ankylosaurus32": {
+     "bearing": 0,
+     "height_cm": 123,
+     "mesh_cm": 151,
+     "low_bone_cm": 26.5,
+     "health": 170,
+     "picture": true,
+     "first_hit_s": 7.4,
+     "hits": 1,
+     "loss": 18.0,
+     "least_cm": 240,
+     "moved_cm": 385,
+     "branches": [
+      "chase",
+      "reach",
+      "swing",
+      "unseen"
+     ],
+     "dies": true,
+     "lies_cm": 92
+    },
+    "Dino_Parasaurolophus32": {
+     "bearing": 0,
+     "height_cm": 244,
+     "mesh_cm": 398,
+     "low_bone_cm": 17.6,
+     "health": 100,
+     "picture": true,
+     "first_hit_s": 1.8,
+     "hits": 3,
+     "loss": 26.2,
+     "least_cm": 397,
+     "moved_cm": 328,
+     "branches": [
+      "chase",
+      "reach",
+      "swing",
+      "unseen"
+     ],
+     "dies": true,
+     "lies_cm": 100
+    },
+    "Dino_Gallimimus32": {
+     "bearing": 0,
+     "height_cm": 183,
+     "mesh_cm": 196,
+     "low_bone_cm": 10.1,
+     "health": 45,
+     "picture": true,
+     "first_hit_s": 1.5,
+     "hits": 3,
+     "loss": 24.0,
+     "least_cm": 209,
+     "moved_cm": 390,
+     "branches": [
+      "chase",
+      "reach",
+      "swing",
+      "unseen"
+     ],
+     "dies": true,
+     "lies_cm": 37
+    },
+    "Dino_Tyrannosaurus32": {
+     "bearing": 0,
+     "height_cm": 408,
+     "mesh_cm": 456,
+     "low_bone_cm": 21.6,
+     "health": 275,
+     "picture": true,
+     "first_hit_s": 4.3,
+     "hits": 3,
+     "loss": 52.2,
+     "least_cm": 629,
+     "moved_cm": 200,
+     "branches": [
+      "chase",
+      "reach",
+      "stun",
+      "swing",
+      "unseen"
+     ],
+     "dies": true,
+     "lies_cm": 142
+    },
+    "Dino_Allosaurus32": {
+     "bearing": 0,
+     "height_cm": 305,
+     "mesh_cm": 333,
+     "low_bone_cm": 16.2,
+     "health": 160,
+     "picture": true,
+     "first_hit_s": 3.5,
+     "hits": 3,
+     "loss": 40.2,
+     "least_cm": 472,
+     "moved_cm": 145,
+     "branches": [
+      "chase",
+      "reach",
+      "stun",
+      "swing",
+      "unseen"
+     ],
+     "dies": true,
+     "lies_cm": 94
+    },
+    "Dino_Spinosaurus32": {
+     "bearing": 0,
+     "height_cm": 379,
+     "mesh_cm": 502,
+     "low_bone_cm": 21.3,
+     "health": 250,
+     "picture": true,
+     "first_hit_s": 3.9,
+     "hits": 3,
+     "loss": 46.2,
+     "least_cm": 774,
+     "moved_cm": 148,
+     "branches": [
+      "chase",
+      "reach",
+      "stun",
+      "swing",
+      "unseen"
+     ],
+     "dies": true,
+     "lies_cm": 134
+    },
+    "Dino_Dilophosaurus32": {
+     "bearing": 0,
+     "height_cm": 221,
+     "mesh_cm": 247,
+     "low_bone_cm": 8.1,
+     "health": 80,
+     "picture": true,
+     "first_hit_s": 3.3,
+     "hits": 3,
+     "loss": 30.2,
+     "least_cm": 392,
+     "moved_cm": 208,
+     "branches": [
+      "chase",
+      "reach",
+      "stun",
+      "swing",
+      "unseen"
+     ],
+     "dies": true,
+     "lies_cm": 63
+    },
+    "Dino_Velociraptor32": {
+     "bearing": 0,
+     "height_cm": 73,
+     "mesh_cm": 78,
+     "low_bone_cm": 5.3,
+     "health": 40,
+     "picture": true,
+     "first_hit_s": 3.5,
+     "hits": 3,
+     "loss": 26.2,
+     "least_cm": 120,
+     "moved_cm": 484,
+     "branches": [
+      "chase",
+      "reach",
+      "stun",
+      "swing",
+      "unseen"
+     ],
+     "dies": true,
+     "lies_cm": 24
+    },
+    "Dino_Compsognathus32": {
+     "bearing": 0,
+     "height_cm": 37,
+     "mesh_cm": 36,
+     "low_bone_cm": 3.7,
+     "health": 13,
+     "picture": true,
+     "first_hit_s": 3.5,
+     "hits": 3,
+     "loss": 14.2,
+     "least_cm": 95,
+     "moved_cm": 506,
+     "branches": [
+      "chase",
+      "reach",
+      "stun",
+      "swing",
+      "unseen"
+     ],
+     "dies": true,
+     "lies_cm": 12
+    }
+   },
+   "second_looks": 12,
+   "conds": {
+    "no_error": true,
+    "all_there": true,
+    "their_size": true,
+    "on_the_ground": true,
+    "each_hurts_her": true,
+    "each_dies": true,
+    "each_lies_down": true,
+    "second_looks": true
+   },
+   "failed": []
+  },
+  {
+   "step": "herds34",
+   "ok": true,
+   "goto": "ok|dinosaur steppes|-6477|10001|11.85|1",
+   "count": {
+    "herds": 286,
+    "list32": 40,
+    "kinds": 113,
+    "families": {
+     "duckbills": 32,
+     "runners": 28,
+     "birds": 27,
+     "flyers": 25,
+     "longnecks": 25,
+     "horned": 18,
+     "sailbacks": 17,
+     "raptors": 16,
+     "hunters": 15,
+     "birdmimics": 15,
+     "lizard": 15,
+     "dragonfly": 13,
+     "armoured": 11,
+     "boneheads": 10,
+     "plated": 7,
+     "eggthieves": 7,
+     "scytheclaws": 5
+    },
+    "companies": {
+     "LongnecksAtTheWater": 39,
+     "Threehorns": 24,
+     "DuckbillsAtTheWater": 22,
+     "Rookery": 19,
+     "Hunter": 17,
+     "WaterBirds": 15,
+     "FernRunners": 14,
+     "Small": 14,
+     "Fishers": 12,
+     "Browsers": 11,
+     "Longnecks": 10,
+     "SmallAtTheShore": 9,
+     "Grazers": 9,
+     "Drinkers": 8,
+     "Fast": 8,
+     "Plains": 8,
+     "Reeds": 7,
+     "WoodRaptors": 6,
+     "WoodHunter": 6,
+     "Boneheads": 6,
+     "Raptors": 6,
+     "Giants": 6,
+     "OpenDuckbills": 5,
+     "Scytheclaws": 5
+    },
+    "places": {
+     "water": 131,
+     "open": 98,
+     "woods": 57
+    },
+    "in_the_water": 0,
+    "asked_s": 4.0
+   },
+   "way": {
+    "deg": 68,
+    "steppes_share": 1.0
+   },
+   "off": {
+    "herds_met": 1,
+    "kinds_met": 2,
+    "names": [
+     "Dino_Triceratops32",
+     "Dino_Triceratops32_B"
+    ],
+    "bodies_most": 8,
+    "bodies_mean": 3.3,
+    "new_bodies_most": 0,
+    "air_most": 0,
+    "frame_ms_median": 21.4,
+    "frame_ms_p95": 31.7,
+    "state": {
+     "kinds": 138,
+     "companies": 24,
+     "loaded": 0,
+     "bad": 0,
+     "herds": 0,
+     "bodies": 0,
+     "air": 0,
+     "theirs": 0,
+     "laid": 0,
+     "kinds_laid": 0,
+     "tick_ms": 0.0015,
+     "tick_most_ms": 0.143
+    },
+    "took_s": 207
+   },
+   "on": {
+    "herds_met": 5,
+    "kinds_met": 5,
+    "names": [
+     "Dino_Albertosaurus34",
+     "Dino_Giganotosaurus34",
+     "Dino_Leaellynasaura34",
+     "Dino_Majungasaurus34",
+     "Dino_Sinornithosaurus34"
+    ],
+    "bodies_most": 17,
+    "bodies_mean": 7.9,
+    "new_bodies_most": 10,
+    "air_most": 0,
+    "frame_ms_median": 21.2,
+    "frame_ms_p95": 34.0,
+    "state": {
+     "kinds": 138,
+     "companies": 24,
+     "loaded": 0,
+     "bad": 0,
+     "herds": 0,
+     "bodies": 0,
+     "air": 0,
+     "theirs": 0,
+     "laid": 21,
+     "kinds_laid": 5,
+     "tick_ms": 0.0132,
+     "tick_most_ms": 6.73
+    },
+    "took_s": 217
+   },
+   "conds": {
+    "no_error": true,
+    "found_more_often": true,
+    "many_kinds": true,
+    "most_families": true,
+    "none_in_the_water": true,
+    "more_met_on_the_way": true,
+    "kinds_met": true,
+    "none_with_0": true,
+    "bodies_capped": true,
+    "nothing_missing": true,
+    "its_own_time": true
+   },
+   "failed": []
+  }
+ ],
+ "windows_hidden": "claude_ue5 - Unreal Editor, Message Log",
+ "square_dyn_res_found": 1,
+ "shots": [
+  "wd_f15hw_world32_dinosaur.png",
+  "wd_f15hw_world32_wasteland.png",
+  "wd_f15hw_dino_dino_brachiosaurus.png",
+  "wd_f15hw_dino_dino_triceratops.png",
+  "wd_f15hw_dino_dino_stegosaurus.png",
+  "wd_f15hw_dino_dino_ankylosaurus.png",
+  "wd_f15hw_dino_dino_parasaurolophus.png",
+  "wd_f15hw_dino_dino_gallimimus.png",
+  "wd_f15hw_dino_dino_tyrannosaurus.png",
+  "wd_f15hw_dino_dino_allosaurus.png",
+  "wd_f15hw_dino_dino_spinosaurus.png",
+  "wd_f15hw_dino_dino_dilophosaurus.png",
+  "wd_f15hw_dino_dino_velociraptor.png",
+  "wd_f15hw_dino_dino_compsognathus.png",
+  "wd_f15hw_h34_400.png",
+  "wd_f15hw_h34_1000.png",
+  "wd_f15hw_h34_1600.png"
+ ],
+ "error": null,
+ "saves_put_back": 1,
+ "windows_shown_again": 2
+}

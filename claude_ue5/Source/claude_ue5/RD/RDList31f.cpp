@@ -5,6 +5,7 @@
 //   A log can be read anywhere; its wreck is looked for once she is under the open sky (a ring of the structures' cells after a ring, 2 ms a
 //   frame). The wrecks' ids are saved with the game (URDGameInstance::ShipLogs31); with none left the log is given back.
 #include "RD/RDDungeonGenerator.h"
+#include "RD/RDList34h.h"          // (the list of 2026-12-28, PR 15: the dinosaur steppes' pools)
 #include "RD/RDCombat.h"
 #include "RD/RDGameInstance.h"
 #include "HAL/PlatformTime.h"
@@ -35,7 +36,7 @@ bool ARDDungeonGenerator::WreckSpot31(const FRDWildPlace& P, FVector2D& Spot) co
 	{
 		const float Ang = FRDWildWorld::Rand01(P.Id, 3120 + Try, Wild->Seed) * 2.f * PI, Far = 18.f + 42.f * (Try / 64.f);
 		const FVector2D Q = P.At + FVector2D(FMath::Cos(Ang), FMath::Sin(Ang)) * Far;
-		FRDWSample Sm; Wild->Sample(Q.X, Q.Y, Sm, false);
+		FRDWSample Sm; Wild->Sample(Q.X, Q.Y, Sm, false); RDPool34Apply(*Wild, Q.X, Q.Y, Sm);
 		if (Sm.WaterKind != 0 || Sm.Lava > 0.05f || Sm.Road > 0.05f) continue;
 		const double H0 = Wild->Height(Q.X, Q.Y);
 		if (H0 < 0.5) continue;

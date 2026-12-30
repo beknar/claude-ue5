@@ -26,6 +26,35 @@
   "dinosaur steppes|13|/Game/RandomDungeon/List32/Plants/SM_P32_FernMid": [],
   "dinosaur steppes|14|/Game/RandomDungeon/List32/Plants/SM_P32_FernLow": [],
   "dinosaur steppes|15|/Game/RandomDungeon/List32/Plants/SM_P32_ClubMoss": [],
+  "dinosaur steppes|49|/Game/RandomDungeon/List32/Plants/SM_P32_FernMid": [],
+  "dinosaur steppes|50|/Game/RandomDungeon/List32/Plants/SM_P32_FernLow": [],
+  "dinosaur steppes|52|/Game/PureNature_AsianValley/Models/Plants/SM_CyrtomiumDark_1": [
+   "/Game/RandomDungeon/Wild/Wind28/MI_Cyrtomium_dark_W28p_6252.MI_Cyrtomium_dark_W28p_6252"
+  ],
+  "dinosaur steppes|53|/Game/RandomDungeon/List32/Plants/SM_P32_ClubMoss": [],
+  "dinosaur steppes|54|/Game/RandomDungeon/List32/Plants/SM_P32_HorsetailGiant": [
+   "/Game/RandomDungeon/Wild/Wind28/MI_P32_horsetail_stem_W28g_8c4a.MI_P32_horsetail_stem_W28g_8c4a",
+   "/Game/RandomDungeon/Wild/Wind28/MI_P32_horsetail_W28g_b2fc.MI_P32_horsetail_W28g_b2fc",
+   "/Game/RandomDungeon/Wild/Wind28/MI_P32_cone_scale_W28g_da3e.MI_P32_cone_scale_W28g_da3e"
+  ],
+  "dinosaur steppes|55|/Game/RandomDungeon/List32/Plants/SM_P32_HorsetailSmall": [
+   "/Game/RandomDungeon/Wild/Wind28/MI_P32_horsetail_stem_W28g_8c4a.MI_P32_horsetail_stem_W28g_8c4a",
+   "/Game/RandomDungeon/Wild/Wind28/MI_P32_horsetail_W28g_b2fc.MI_P32_horsetail_W28g_b2fc",
+   "/Game/RandomDungeon/Wild/Wind28/MI_P32_cone_scale_W28g_da3e.MI_P32_cone_scale_W28g_da3e"
+  ],
+  "dinosaur steppes|56|/Game/RandomDungeon/List34/Steppes/SM_P34_TorchLily": [],
+  "dinosaur steppes|57|/Game/RandomDungeon/List34/Steppes/SM_P34_TorchLily": [],
+  "dinosaur steppes|58|/Game/RandomDungeon/List34/Steppes/SM_P34_YellowSpike": [],
+  "dinosaur steppes|59|/Game/RandomDungeon/List34/Steppes/SM_P34_OrangeLily": [],
+  "dinosaur steppes|60|/Game/RandomDungeon/List34/Steppes/SM_P34_Umbel": [],
+  "dinosaur steppes|61|/Game/RandomDungeon/List34/Steppes/SM_P34_StarFlower": [],
+  "dinosaur steppes|62|/Game/RandomDungeon/List34/Steppes/SM_P34_Reed": [
+   "/Game/RandomDungeon/Wild/Wind28/MI_P34_waterleaf_W28g_85ed.MI_P34_waterleaf_W28g_85ed"
+  ],
+  "dinosaur steppes|63|/Game/RandomDungeon/List34/Steppes/SM_P34_Cattail": [
+   "/Game/RandomDungeon/Wild/Wind28/MI_P34_waterleaf_W28g_85ed.MI_P34_waterleaf_W28g_85ed",
+   "/Game/RandomDungeon/Wild/Wind28/MI_P34_cattail_head_W28g_a352.MI_P34_cattail_head_W28g_a352"
+  ],
   "farms|29|/Game/Hive_Sherwood/Meshes/SM_Grass_2": [],
   "farms|36|/Game/Wildlands/MESH/SM_Weed_1": [],
   "farms|37|/Game/Wildlands/MESH/SM_Weed_2": [],

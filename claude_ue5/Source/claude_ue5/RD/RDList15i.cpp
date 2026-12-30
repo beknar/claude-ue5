@@ -60,14 +60,14 @@ bool FRDWildWorld::LookoutOf(FIntPoint Cell, FRDWildPlace& Out) const
 	return L.Id != 0;
 }
 
-bool FRDWildWorld::ClearOfPlaces15(const FVector2D& S, double R, bool bLookouts) const
+bool FRDWildWorld::ClearOfPlaces15(const FVector2D& S, double R, bool bLookouts, bool bPois) const
 {
 	TArray<FRDWildPlace> Near;
 	auto Ring = [&](double CellSize) { return FMath::CeilToInt(R / CellSize); };
 	const FIntPoint Pc = PlaceCellOf(S.X, S.Y), Sc = SiteCellOf(S.X, S.Y), Qc = PoiCellOf(S.X, S.Y), Ec = SceneryCellOf(S.X, S.Y);
 	for (int32 N = Ring(PlaceCellM), I = -N; I <= N; ++I) for (int32 J = -N; J <= N; ++J) PlacesIn(Pc + FIntPoint(I, J), Near);
 	for (int32 N = Ring(SiteCellM), I = -N; I <= N; ++I) for (int32 J = -N; J <= N; ++J) SitesIn(Sc + FIntPoint(I, J), Near);
-	for (int32 N = Ring(PoiCellM), I = -N; I <= N; ++I) for (int32 J = -N; J <= N; ++J) PoisIn(Qc + FIntPoint(I, J), Near);
+	if (bPois) for (int32 N = Ring(PoiCellM), I = -N; I <= N; ++I) for (int32 J = -N; J <= N; ++J) PoisIn(Qc + FIntPoint(I, J), Near);
 	for (int32 N = Ring(SceneryCellM), I = -N; I <= N; ++I) for (int32 J = -N; J <= N; ++J) SceneryIn(Ec + FIntPoint(I, J), Near);
 	FarmsteadsIn(S.X - R - 60.0, S.Y - R - 60.0, S.X + R + 60.0, S.Y + R + 60.0, Near);
 	Near.Append(QuestPlaces);

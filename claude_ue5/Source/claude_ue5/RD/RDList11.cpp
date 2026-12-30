@@ -11,6 +11,7 @@
 #include "RD/RDSection.h"
 #include "RD/RDCombat.h"
 #include "RD/RDGameInstance.h"
+#include "RD/RDList34h.h"
 #include "Kismet/GameplayStatics.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/SkeletalMeshComponent.h"
@@ -393,7 +394,7 @@ int32 ARDDungeonGenerator::ConsoleShowPlaces(bool bShow)
 			for (int32 Dy = -Rc; Dy <= Rc; ++Dy)
 			{
 				Tmp.Reset(); Wild->PoisIn(Pc + FIntPoint(Dx, Dy), Tmp);
-				for (const FRDWildPlace& P : Tmp) if (FVector2D::Distance(P.At, Hm) <= ConsolePoiKm * 1000.0) Add(P);
+				for (const FRDWildPlace& P : Tmp) if (FVector2D::Distance(P.At, Hm) <= ConsolePoiKm * 1000.0 && !(RDPools34Shown() != 0 && RDPool34Drowns(*Wild, P.At))) Add(P);
 			}
 	}
 	// (the list of 2026-12-17, PR 5: the landmark towers and their caves, the lookouts, waystones and regions' landmarks (RDList29d.cpp))

@@ -15,6 +15,7 @@
 //   - the hooves heard where each lands (the pack's grass, dirt or hard-ground steps by the ground under it), dust thrown on dirt;
 //   - in deep water it swims (her too: the saddle stays above the face), slower, no jump.
 #include "RD/RDDungeonGenerator.h"
+#include "RD/RDList34h.h"          // (the list of 2026-12-28, PR 15: the dinosaur steppes' pools)
 #include "RD/RDHorse.h"
 #include "RD/RDHorseAnim.h"
 #include "RD/RDCombat.h"
@@ -89,7 +90,7 @@ FString ARDDungeonGenerator::HoofSurface15(const FVector& At) const
 	// sand, mud, snow and a field's earth dirt, the rest grass)
 	if (!bWild || IsInTownWalls(At)) return TEXT("Hard");
 	if (!IsWildReady()) return TEXT("Grass");
-	FRDWSample S; Wild->Sample(At.X / 100.0, At.Y / 100.0, S, false);
+	FRDWSample S; Wild->Sample(At.X / 100.0, At.Y / 100.0, S, false); RDPool34Apply(*Wild, At.X / 100.0, At.Y / 100.0, S);
 	if (S.Cobble > 0.4f || S.Rock > 0.55f) return TEXT("Hard");
 	if (S.Road > 0.35f || S.Sand > 0.4f || S.Mud > 0.25f || S.Snow > 0.4f || S.Field > 0.4f) return TEXT("Dirt");
 	return TEXT("Grass");

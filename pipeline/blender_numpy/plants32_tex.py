@@ -20,7 +20,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 if len(sys.argv) < 4: raise SystemExit(__doc__)
 CMD, DATA, OUT = sys.argv[1:4]; REST = sys.argv[4:]
 ONLY = REST[REST.index("--only") + 1].split(",") if "--only" in REST else []
-D = json.load(open(DATA, encoding="utf-8")); RAW = os.path.join(OUT, "raw"); N_ = 2048
+D = json.load(open(DATA, encoding="utf-8")); PRE = D.get("prefix", "P32"); ATLAS_FILE = D.get("atlas_file", "plants32_atlas.json")      # (list 34's plants: names of their own)
+RAW = os.path.join(OUT, "raw"); N_ = 2048
 
 if CMD in ("paint", "sheet"): raise SystemExit(subprocess.call([sys.executable, os.path.join(HERE, "tex31_paint.py"), CMD, DATA, OUT, *REST]))
 if CMD == "barks":
@@ -29,7 +30,7 @@ if CMD == "barks":
     for i in ids:
         for s in ("D", "N", "ORM"):
             p = os.path.join(OUT, "maps", f"T31_{i}_{s}.png")
-            if os.path.exists(p): shutil.move(p, os.path.join(OUT, f"P32_{i}_{s}.png"))
+            if os.path.exists(p): shutil.move(p, os.path.join(OUT, f"{PRE}_{i}_{s}.png"))
     raise SystemExit(r)
 
 import numpy as np
@@ -56,7 +57,7 @@ def cut_out(e):
     a = np.asarray(im, np.float32) / 255
     if e.get("crop"): x0, y0, x1, y1 = e["crop"]; H, W = a.shape[:2]; a = a[int(y0 * H):int(y1 * H), int(x0 * W):int(x1 * W)]
     paper = np.median(np.concatenate([a[:12].reshape(-1, 3), a[-12:].reshape(-1, 3), a[:, :12].reshape(-1, 3), a[:, -12:].reshape(-1, 3)]), 0)
-    d = (paper - a).max(2); c = e.get("cut", 0.3); m = smooth(d, c - 0.08, c + 0.08)
+    d = np.abs(a - paper).max(2) if e.get("any") else (paper - a).max(2); c = e.get("cut", 0.3); sf = e.get("soft", 0.08); m = smooth(d, c - sf, c + sf)          # ("any": a pale flower on a coloured paper)
     if e.get("sat"): m = np.maximum(m, smooth(a.max(2) - a.min(2), e["sat"] - 0.03, e["sat"] + 0.03))
     lab, n = ndi.label(m > 0.4)                                   # (specks of the paper left out: only pieces of some size stay)
     if n > 1:
@@ -82,6 +83,10 @@ def drawn(e):
         a = c[None, None, :] * (0.65 + 0.35 * n + 0.25 * f + 0.25 * fib)[..., None]
         if e.get("to"): t = np.linspace(1, 0, h)[:, None, None]; a = a * (1 - t) + np.array(e["to"], np.float32) * (0.65 + 0.35 * n + 0.25 * f + 0.25 * fib)[..., None] * t
         return a, np.ones((h, w), np.float32)
+    if e["draw"] == "blade":                                      # a rush's or lily's long leaf: ribs along it, a keel, its tip drawn out and yellowing
+        t = np.linspace(1, 0, h)[:, None]; x = np.linspace(-1, 1, w)[None, :]; W_ = np.clip(0.62 + 1.6 * t, 0, 1) * np.clip(1 - t ** 3.2, 0, 1) ** 0.75; q = x / np.maximum(W_, 0.02); n = noise(h, w, e.get("seed", 1), (5, 20, 60)); rib = 0.10 * np.cos(q * 26) + 0.05 * np.cos(q * 61 + 1)
+        g = (0.80 + 0.28 * n + rib - 0.30 * np.exp(-(q / 0.10) ** 2) + 0.10 * np.exp(-((np.abs(q) - 0.17) / 0.07) ** 2))[..., None]; k = (smooth(t, 0.72, 1.0) * (0.6 + 0.8 * n))[..., None]
+        a = (c * (1 - np.clip(k, 0, 1)) + np.array(e.get("to", e["colour"]), np.float32) * np.clip(k, 0, 1)) * g; return np.clip(a, 0, 1).astype(np.float32), smooth((W_ - np.abs(x)) * w / 2, -0.7, 0.9).astype(np.float32)
     im = Image.new("L", (w * S, h * S), 0); sh = Image.new("L", (w * S, h * S), 128); dm, ds = ImageDraw.Draw(im), ImageDraw.Draw(sh)
     if e["draw"] == "whorl":                                      # a fan of thin jointed branchlets from the foot's middle, each arching up and out
         k = e["count"]; order = list(range(k)); r.shuffle(order)
@@ -124,7 +129,7 @@ def surface(a, m, e):
 
 
 def leaves():
-    p_at = os.path.join(os.path.dirname(os.path.abspath(DATA)), "plants32_atlas.json"); at = json.load(open(p_at)) if os.path.exists(p_at) else {}
+    p_at = os.path.join(os.path.dirname(os.path.abspath(DATA)), ATLAS_FILE); at = json.load(open(p_at)) if os.path.exists(p_at) else {}
     for fam, els in D["atlas"].items():
         if ONLY and fam not in ONLY: continue
         C = np.zeros((N_, N_, 3), np.float32); M = np.zeros((N_, N_), np.float32); NR = np.tile(np.array([0.5, 0.5, 1.0], np.float32), (N_, N_, 1)); O = np.ones((N_, N_)); R = np.full((N_, N_), 0.7); T = np.zeros((N_, N_))
@@ -145,7 +150,7 @@ def leaves():
             x += w + 12; row = max(row, h)
         i = ndi.distance_transform_edt(~(own & ((M > 0.5))), return_distances=False, return_indices=True); far = M < 0.02; C[far] = C[i[0], i[1]][far]
         far3 = ndi.gaussian_filter(C, (6, 6, 0)); C[~own] = far3[~own]
-        q = lambda v: (np.clip(v, 0, 1) * 255 + 0.5).astype(np.uint8); base = os.path.join(OUT, f"P32_{fam}_")
+        q = lambda v: (np.clip(v, 0, 1) * 255 + 0.5).astype(np.uint8); base = os.path.join(OUT, f"{PRE}_{fam}_")
         Image.fromarray(np.dstack([q(C), q(M)])).save(base + "D.png"); Image.fromarray(q(NR)).save(base + "N.png"); Image.fromarray(np.dstack([q(O), q(R), q(np.zeros_like(O)), q(T * (M > 0.3))])).save(base + "ORM.png")
         chk = np.where((np.indices((N_, N_)).sum(0) // 32 % 2)[..., None] > 0, 0.55, 0.75) * np.array([1, 0.9, 1]); Image.fromarray(q(C * M[..., None] + chk * (1 - M[..., None]))).resize((1024, 1024), Image.LANCZOS).save(os.path.join(OUT, "sheets", f"atlas_{fam}.png"))
         at[fam] = rec; print(f"ATLAS {fam}: {len(rec)} elements, luma " + ", ".join(f"{k} {float((C[int((1 - v['rect'][3]) * N_):int((1 - v['rect'][1]) * N_), int(v['rect'][0] * N_):int(v['rect'][2] * N_)] @ LUM).mean()):.2f}/{v['cover']}" for k, v in rec.items()), flush=True)

@@ -10,6 +10,7 @@
 // - the tower's key: the cave's last boss leaves it; at the broken tower's foot it opens a lift to a platform at the top: the land
 //   round it marked and revealed, and a chest.
 #include "RD/RDDungeonGenerator.h"
+#include "RD/RDList34h.h"          // (the list of 2026-12-28, PR 15: the dinosaur steppes' pools)
 #include "RD/RDSection.h"
 #include "RD/RDCombat.h"
 #include "RD/RDGameInstance.h"
@@ -645,7 +646,7 @@ bool ARDDungeonGenerator::CaveMapSpot16(const FRDWildPlace& P, FVector2D& Spot) 
 	{
 		const float A = FRDWildWorld::Rand01(P.Id, 1960 + Try, Wild->Seed) * 2.f * PI, D = 22.f + 13.f * FRDWildWorld::Rand01(P.Id, 1980 + Try, Wild->Seed);
 		const FVector2D Q = P.At + FVector2D(FMath::Cos(A), FMath::Sin(A)) * D;
-		FRDWSample Sm; Wild->Sample(Q.X, Q.Y, Sm, false);
+		FRDWSample Sm; Wild->Sample(Q.X, Q.Y, Sm, false); RDPool34Apply(*Wild, Q.X, Q.Y, Sm);
 		if (Sm.WaterKind != 0 || Sm.Lava > 0.05f || Sm.Road > 0.05f) continue;
 		const double H0 = Wild->Height(Q.X, Q.Y);
 		bool bSteep = false;
