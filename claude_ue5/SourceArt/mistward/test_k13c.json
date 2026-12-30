@@ -1,0 +1,2994 @@
+{
+ "tag": "k13c",
+ "plan": [
+  "guns34",
+  "bunkerloot34",
+  "bunkercars34"
+ ],
+ "level": "bunkers",
+ "steps": [
+  {
+   "step": "guns34",
+   "ok": true,
+   "heroes": {
+    "Warrior": {
+     "guns": {
+      "Bolt Pistol": {
+       "start": {
+        "name": "Bolt Pistol",
+        "mag": 8,
+        "size": 8,
+        "shell": "Pistol Bolts",
+        "carried": 24,
+        "club": false,
+        "left": 0.0,
+        "shots": 0,
+        "reloads": 0,
+        "clubs": 0,
+        "heard": 0,
+        "folk": 0
+       },
+       "line": "8 / 24",
+       "mesh": "SM_Rust_BoltPistol",
+       "shot": {
+        "started": true,
+        "want": 30.03,
+        "barrel_off_deg": 2.5,
+        "grip_off_cm": 6.8,
+        "aim_off_deg": 0.0,
+        "muzzle_m": 0.57,
+        "pellets": 1,
+        "yaw_off": 2.3,
+        "pitch_barrel": 0.0,
+        "pitch_aim": -1.0,
+        "aim_in_gun": [
+         0.999,
+         -0.042,
+         -0.015
+        ],
+        "seconds": 0.98,
+        "lost": 30.03,
+        "fired": true
+       },
+       "types": [
+        "Pierce"
+       ],
+       "heard": 2,
+       "after_shot": 7,
+       "by_itself": {
+        "seconds": 2.24,
+        "mag": 8,
+        "used": 8,
+        "reloads": 1
+       },
+       "a_second": 25.56,
+       "x_starts": true,
+       "x_mag": 8,
+       "club": {
+        "is": true,
+        "line": "club",
+        "lost": 32.6,
+        "types": [
+         "Blunt"
+        ],
+        "fired": 0
+       },
+       "again": {
+        "club": false,
+        "mag": 8
+       },
+       "against_its_like": 1.01
+      },
+      "Pipe Rifle": {
+       "start": {
+        "name": "Pipe Rifle",
+        "mag": 6,
+        "size": 6,
+        "shell": "Rifle Rounds",
+        "carried": 18,
+        "club": false,
+        "left": 0.0,
+        "shots": 2,
+        "reloads": 3,
+        "clubs": 1,
+        "heard": 2,
+        "folk": 0
+       },
+       "line": "6 / 18",
+       "mesh": "SM_Rust_PipeRifle",
+       "shot": {
+        "started": true,
+        "want": 44.3,
+        "barrel_off_deg": 2.8,
+        "grip_off_cm": 6.8,
+        "aim_off_deg": 0.0,
+        "muzzle_m": 0.9,
+        "pellets": 1,
+        "yaw_off": 2.6,
+        "pitch_barrel": -0.1,
+        "pitch_aim": -1.1,
+        "aim_in_gun": [
+         0.999,
+         -0.046,
+         -0.014
+        ],
+        "seconds": 1.31,
+        "lost": 44.3,
+        "fired": true
+       },
+       "types": [
+        "Pierce"
+       ],
+       "heard": 1,
+       "after_shot": 5,
+       "by_itself": {
+        "seconds": 2.65,
+        "mag": 6,
+        "used": 6,
+        "reloads": 1
+       },
+       "a_second": 25.12,
+       "x_starts": true,
+       "x_mag": 6,
+       "club": {
+        "is": true,
+        "line": "club",
+        "lost": 32.6,
+        "types": [
+         "Blunt"
+        ],
+        "fired": 0
+       },
+       "again": {
+        "club": false,
+        "mag": 6
+       },
+       "against_its_like": 0.99
+      },
+      "Sawn-Off Shotgun": {
+       "start": {
+        "name": "Sawn-Off Shotgun",
+        "mag": 2,
+        "size": 2,
+        "shell": "Shot Shells",
+        "carried": 6,
+        "club": false,
+        "left": 0.0,
+        "shots": 4,
+        "reloads": 6,
+        "clubs": 2,
+        "heard": 1,
+        "folk": 0
+       },
+       "line": "2 / 6",
+       "mesh": "SM_Rust_SawnOff",
+       "shot": {
+        "started": true,
+        "want": 79.52,
+        "barrel_off_deg": 2.5,
+        "grip_off_cm": 6.8,
+        "aim_off_deg": 0.0,
+        "muzzle_m": 0.64,
+        "pellets": 6,
+        "yaw_off": 2.4,
+        "pitch_barrel": -0.1,
+        "pitch_aim": -0.8,
+        "aim_in_gun": [
+         0.999,
+         -0.043,
+         -0.009
+        ],
+        "seconds": 1.21,
+        "lost": 79.52,
+        "fired": true
+       },
+       "types": [
+        "Pierce"
+       ],
+       "heard": 1,
+       "after_shot": 1,
+       "by_itself": {
+        "seconds": 2.41,
+        "mag": 2,
+        "used": 2,
+        "reloads": 1
+       },
+       "a_second": 32.72,
+       "x_starts": true,
+       "x_mag": 2,
+       "club": {
+        "is": true,
+        "line": "club",
+        "lost": 32.6,
+        "types": [
+         "Blunt"
+        ],
+        "fired": 0
+       },
+       "again": {
+        "club": false,
+        "mag": 2
+       },
+       "against_its_like": 1.11
+      },
+      "Nail Gun": {
+       "start": {
+        "name": "Nail Gun",
+        "mag": 12,
+        "size": 12,
+        "shell": "Gun Nails",
+        "carried": 36,
+        "club": false,
+        "left": 0.0,
+        "shots": 6,
+        "reloads": 9,
+        "clubs": 3,
+        "heard": 1,
+        "folk": 0
+       },
+       "line": "12 / 36",
+       "mesh": "SM_Rust_NailGun",
+       "shot": {
+        "started": true,
+        "want": 37.86,
+        "barrel_off_deg": 2.5,
+        "grip_off_cm": 6.8,
+        "aim_off_deg": 0.0,
+        "muzzle_m": 0.55,
+        "pellets": 1,
+        "yaw_off": 2.2,
+        "pitch_barrel": 0.2,
+        "pitch_aim": -1.0,
+        "aim_in_gun": [
+         0.999,
+         -0.04,
+         -0.017
+        ],
+        "seconds": 0.72,
+        "lost": 37.86,
+        "fired": true
+       },
+       "types": [
+        "Pierce"
+       ],
+       "heard": 1,
+       "after_shot": 11,
+       "by_itself": {
+        "seconds": 2.45,
+        "mag": 12,
+        "used": 12,
+        "reloads": 1
+       },
+       "a_second": 41.15,
+       "x_starts": true,
+       "x_mag": 12,
+       "club": {
+        "is": true,
+        "line": "club",
+        "lost": 32.6,
+        "types": [
+         "Blunt"
+        ],
+        "fired": 0
+       },
+       "again": {
+        "club": false,
+        "mag": 12
+       },
+       "against_its_like": 1.08
+      },
+      "Scoped Rifle": {
+       "start": {
+        "name": "Scoped Rifle",
+        "mag": 4,
+        "size": 4,
+        "shell": "Rifle Rounds",
+        "carried": 12,
+        "club": false,
+        "left": 0.0,
+        "shots": 8,
+        "reloads": 12,
+        "clubs": 4,
+        "heard": 1,
+        "folk": 0
+       },
+       "line": "4 / 12",
+       "mesh": "SM_Rust_ScopedRifle",
+       "shot": {
+        "started": true,
+        "want": 128.6,
+        "barrel_off_deg": 2.9,
+        "grip_off_cm": 6.8,
+        "aim_off_deg": 0.0,
+        "muzzle_m": 1.13,
+        "pellets": 1,
+        "yaw_off": 2.7,
+        "pitch_barrel": -0.1,
+        "pitch_aim": -1.1,
+        "aim_in_gun": [
+         0.999,
+         -0.049,
+         -0.015
+        ],
+        "seconds": 2.03,
+        "lost": 128.6,
+        "fired": true
+       },
+       "types": [
+        "Pierce"
+       ],
+       "heard": 1,
+       "after_shot": 3,
+       "by_itself": {
+        "seconds": 3.03,
+        "mag": 4,
+        "used": 4,
+        "reloads": 1
+       },
+       "a_second": 46.43,
+       "x_starts": true,
+       "x_mag": 4,
+       "club": {
+        "is": true,
+        "line": "club",
+        "lost": 32.6,
+        "types": [
+         "Blunt"
+        ],
+        "fired": 0
+       },
+       "again": {
+        "club": false,
+        "mag": 4
+       },
+       "against_its_like": 1.01
+      },
+      "Flame Thrower": {
+       "start": {
+        "name": "Flame Thrower",
+        "mag": 10,
+        "size": 10,
+        "shell": "Fuel Canisters",
+        "carried": 30,
+        "club": false,
+        "left": 0.0,
+        "shots": 10,
+        "reloads": 15,
+        "clubs": 5,
+        "heard": 1,
+        "folk": 0
+       },
+       "line": "10 / 30",
+       "mesh": "SM_Rust_FlameThrower",
+       "shot": {
+        "started": true,
+        "want": 36.01,
+        "barrel_off_deg": 5.0,
+        "grip_off_cm": 6.8,
+        "aim_off_deg": 0.0,
+        "muzzle_m": 0.99,
+        "pellets": 4,
+        "yaw_off": 4.4,
+        "pitch_barrel": 0.2,
+        "pitch_aim": -2.1,
+        "aim_in_gun": [
+         0.996,
+         -0.079,
+         -0.035
+        ],
+        "seconds": 0.88,
+        "lost": 36.01,
+        "fired": true
+       },
+       "types": [
+        "Fire"
+       ],
+       "heard": 1,
+       "after_shot": 9,
+       "by_itself": {
+        "seconds": 3.01,
+        "mag": 10,
+        "used": 10,
+        "reloads": 1
+       },
+       "a_second": 32.44,
+       "x_starts": true,
+       "x_mag": 10,
+       "club": {
+        "is": true,
+        "line": "club",
+        "lost": 32.6,
+        "types": [
+         "Blunt"
+        ],
+        "fired": 0
+       },
+       "again": {
+        "club": false,
+        "mag": 10
+       },
+       "against_its_like": 1.01
+      },
+      "Warden's Shotgun": {
+       "start": {
+        "name": "Warden's Shotgun",
+        "mag": 2,
+        "size": 2,
+        "shell": "Shot Shells",
+        "carried": 6,
+        "club": false,
+        "left": 0.0,
+        "shots": 12,
+        "reloads": 18,
+        "clubs": 6,
+        "heard": 1,
+        "folk": 0
+       },
+       "line": "2 / 6",
+       "mesh": "SM_Rust_SawnOff",
+       "shot": {
+        "started": true,
+        "want": 89.06,
+        "barrel_off_deg": 2.5,
+        "grip_off_cm": 6.8,
+        "aim_off_deg": 0.0,
+        "muzzle_m": 0.64,
+        "pellets": 6,
+        "yaw_off": 2.4,
+        "pitch_barrel": -0.0,
+        "pitch_aim": -0.8,
+        "aim_in_gun": [
+         0.999,
+         -0.043,
+         -0.01
+        ],
+        "seconds": 1.23,
+        "lost": 89.06,
+        "fired": true
+       },
+       "types": [
+        "Pierce"
+       ],
+       "heard": 1,
+       "after_shot": 1,
+       "by_itself": {
+        "seconds": 2.42,
+        "mag": 2,
+        "used": 2,
+        "reloads": 1
+       },
+       "a_second": 36.65,
+       "x_starts": true,
+       "x_mag": 2,
+       "club": {
+        "is": true,
+        "line": "club",
+        "lost": 32.6,
+        "types": [
+         "Blunt"
+        ],
+        "fired": 0
+       },
+       "again": {
+        "club": false,
+        "mag": 2
+       },
+       "against_its_like": 1.11
+      }
+     },
+     "bows": {
+      "Crossbow": {
+       "started": true,
+       "want": 38.0,
+       "seconds": 1.25,
+       "lost": 38.0,
+       "fired": false,
+       "a_second": 30.4
+      },
+      "Dwarf Crossbow": {
+       "started": true,
+       "want": 53.0,
+       "seconds": 1.15,
+       "lost": 53.0,
+       "fired": false,
+       "a_second": 46.09
+      },
+      "Longbow": {
+       "started": true,
+       "want": 20.0,
+       "seconds": 0.9,
+       "lost": 20.0,
+       "fired": false,
+       "a_second": 22.22
+      },
+      "Viking Bow": {
+       "started": true,
+       "want": 26.0,
+       "seconds": 0.91,
+       "lost": 26.0,
+       "fired": false,
+       "a_second": 28.57
+      }
+     }
+    },
+    "Warlock": {
+     "guns": {
+      "Bolt Pistol": {
+       "start": {
+        "name": "Bolt Pistol",
+        "mag": 8,
+        "size": 8,
+        "shell": "Pistol Bolts",
+        "carried": 24,
+        "club": false,
+        "left": 0.0,
+        "shots": 0,
+        "reloads": 0,
+        "clubs": 0,
+        "heard": 1,
+        "folk": 0
+       },
+       "line": "8 / 24",
+       "mesh": "SM_Rust_BoltPistol",
+       "shot": {
+        "started": true,
+        "want": 30.03,
+        "barrel_off_deg": 3.3,
+        "grip_off_cm": 7.1,
+        "aim_off_deg": 0.0,
+        "muzzle_m": 0.65,
+        "pellets": 1,
+        "yaw_off": 2.4,
+        "pitch_barrel": 0.4,
+        "pitch_aim": -1.8,
+        "aim_in_gun": [
+         0.998,
+         -0.028,
+         -0.05
+        ],
+        "seconds": 0.93,
+        "lost": 30.03,
+        "fired": true
+       },
+       "types": [
+        "Pierce"
+       ],
+       "heard": 2,
+       "after_shot": 7,
+       "by_itself": {
+        "seconds": 2.22,
+        "mag": 8,
+        "used": 8,
+        "reloads": 1
+       },
+       "a_second": 25.13,
+       "x_starts": true,
+       "x_mag": 8,
+       "club": {
+        "is": true,
+        "line": "club",
+        "lost": 25.08,
+        "types": [
+         "Blunt"
+        ],
+        "fired": 0
+       },
+       "again": {
+        "club": false,
+        "mag": 8
+       },
+       "against_its_like": 1.0
+      },
+      "Pipe Rifle": {
+       "start": {
+        "name": "Pipe Rifle",
+        "mag": 6,
+        "size": 6,
+        "shell": "Rifle Rounds",
+        "carried": 18,
+        "club": false,
+        "left": 0.0,
+        "shots": 2,
+        "reloads": 3,
+        "clubs": 1,
+        "heard": 2,
+        "folk": 0
+       },
+       "line": "6 / 18",
+       "mesh": "SM_Rust_PipeRifle",
+       "shot": {
+        "started": true,
+        "want": 44.3,
+        "barrel_off_deg": 3.6,
+        "grip_off_cm": 7.1,
+        "aim_off_deg": 0.0,
+        "muzzle_m": 0.99,
+        "pellets": 1,
+        "yaw_off": 2.7,
+        "pitch_barrel": 0.4,
+        "pitch_aim": -2.1,
+        "aim_in_gun": [
+         0.998,
+         -0.03,
+         -0.055
+        ],
+        "seconds": 1.3,
+        "lost": 44.3,
+        "fired": true
+       },
+       "types": [
+        "Pierce"
+       ],
+       "heard": 1,
+       "after_shot": 5,
+       "by_itself": {
+        "seconds": 2.62,
+        "mag": 6,
+        "used": 6,
+        "reloads": 1
+       },
+       "a_second": 25.12,
+       "x_starts": true,
+       "x_mag": 6,
+       "club": {
+        "is": true,
+        "line": "club",
+        "lost": 25.08,
+        "types": [
+         "Blunt"
+        ],
+        "fired": 0
+       },
+       "again": {
+        "club": false,
+        "mag": 6
+       },
+       "against_its_like": 1.0
+      },
+      "Sawn-Off Shotgun": {
+       "start": {
+        "name": "Sawn-Off Shotgun",
+        "mag": 2,
+        "size": 2,
+        "shell": "Shot Shells",
+        "carried": 6,
+        "club": false,
+        "left": 0.0,
+        "shots": 4,
+        "reloads": 6,
+        "clubs": 2,
+        "heard": 1,
+        "folk": 0
+       },
+       "line": "2 / 6",
+       "mesh": "SM_Rust_SawnOff",
+       "shot": {
+        "started": true,
+        "want": 79.52,
+        "barrel_off_deg": 2.8,
+        "grip_off_cm": 7.1,
+        "aim_off_deg": 0.0,
+        "muzzle_m": 0.73,
+        "pellets": 6,
+        "yaw_off": 2.4,
+        "pitch_barrel": -0.3,
+        "pitch_aim": -1.6,
+        "aim_in_gun": [
+         0.999,
+         -0.032,
+         -0.036
+        ],
+        "seconds": 1.2,
+        "lost": 79.52,
+        "fired": true
+       },
+       "types": [
+        "Pierce"
+       ],
+       "heard": 1,
+       "after_shot": 1,
+       "by_itself": {
+        "seconds": 2.41,
+        "mag": 2,
+        "used": 2,
+        "reloads": 1
+       },
+       "a_second": 32.72,
+       "x_starts": true,
+       "x_mag": 2,
+       "club": {
+        "is": true,
+        "line": "club",
+        "lost": 25.08,
+        "types": [
+         "Blunt"
+        ],
+        "fired": 0
+       },
+       "again": {
+        "club": false,
+        "mag": 2
+       },
+       "against_its_like": 1.01
+      },
+      "Nail Gun": {
+       "start": {
+        "name": "Nail Gun",
+        "mag": 12,
+        "size": 12,
+        "shell": "Gun Nails",
+        "carried": 36,
+        "club": false,
+        "left": 0.0,
+        "shots": 6,
+        "reloads": 9,
+        "clubs": 3,
+        "heard": 1,
+        "folk": 0
+       },
+       "line": "12 / 36",
+       "mesh": "SM_Rust_NailGun",
+       "shot": {
+        "started": true,
+        "want": 37.86,
+        "barrel_off_deg": 3.1,
+        "grip_off_cm": 7.1,
+        "aim_off_deg": 0.0,
+        "muzzle_m": 0.63,
+        "pellets": 1,
+        "yaw_off": 2.4,
+        "pitch_barrel": 0.2,
+        "pitch_aim": -1.7,
+        "aim_in_gun": [
+         0.999,
+         -0.028,
+         -0.046
+        ],
+        "seconds": 0.7,
+        "lost": 37.86,
+        "fired": true
+       },
+       "types": [
+        "Pierce"
+       ],
+       "heard": 1,
+       "after_shot": 11,
+       "by_itself": {
+        "seconds": 2.43,
+        "mag": 12,
+        "used": 12,
+        "reloads": 1
+       },
+       "a_second": 40.71,
+       "x_starts": true,
+       "x_mag": 12,
+       "club": {
+        "is": true,
+        "line": "club",
+        "lost": 25.08,
+        "types": [
+         "Blunt"
+        ],
+        "fired": 0
+       },
+       "again": {
+        "club": false,
+        "mag": 12
+       },
+       "against_its_like": 0.99
+      },
+      "Scoped Rifle": {
+       "start": {
+        "name": "Scoped Rifle",
+        "mag": 4,
+        "size": 4,
+        "shell": "Rifle Rounds",
+        "carried": 12,
+        "club": false,
+        "left": 0.0,
+        "shots": 8,
+        "reloads": 12,
+        "clubs": 4,
+        "heard": 1,
+        "folk": 0
+       },
+       "line": "4 / 12",
+       "mesh": "SM_Rust_ScopedRifle",
+       "shot": {
+        "started": true,
+        "want": 128.6,
+        "barrel_off_deg": 3.8,
+        "grip_off_cm": 7.1,
+        "aim_off_deg": 0.0,
+        "muzzle_m": 1.22,
+        "pellets": 1,
+        "yaw_off": 2.8,
+        "pitch_barrel": 0.4,
+        "pitch_aim": -2.1,
+        "aim_in_gun": [
+         0.998,
+         -0.032,
+         -0.057
+        ],
+        "seconds": 2.01,
+        "lost": 128.6,
+        "fired": true
+       },
+       "types": [
+        "Pierce"
+       ],
+       "heard": 1,
+       "after_shot": 3,
+       "by_itself": {
+        "seconds": 3.03,
+        "mag": 4,
+        "used": 4,
+        "reloads": 1
+       },
+       "a_second": 46.59,
+       "x_starts": true,
+       "x_mag": 4,
+       "club": {
+        "is": true,
+        "line": "club",
+        "lost": 25.08,
+        "types": [
+         "Blunt"
+        ],
+        "fired": 0
+       },
+       "again": {
+        "club": false,
+        "mag": 4
+       },
+       "against_its_like": 1.01
+      },
+      "Flame Thrower": {
+       "start": {
+        "name": "Flame Thrower",
+        "mag": 10,
+        "size": 10,
+        "shell": "Fuel Canisters",
+        "carried": 30,
+        "club": false,
+        "left": 0.0,
+        "shots": 10,
+        "reloads": 15,
+        "clubs": 5,
+        "heard": 1,
+        "folk": 0
+       },
+       "line": "10 / 30",
+       "mesh": "SM_Rust_FlameThrower",
+       "shot": {
+        "started": true,
+        "want": 36.01,
+        "barrel_off_deg": 6.4,
+        "grip_off_cm": 7.1,
+        "aim_off_deg": 0.0,
+        "muzzle_m": 1.07,
+        "pellets": 4,
+        "yaw_off": 4.9,
+        "pitch_barrel": 0.5,
+        "pitch_aim": -3.6,
+        "aim_in_gun": [
+         0.994,
+         -0.058,
+         -0.096
+        ],
+        "seconds": 0.82,
+        "lost": 36.01,
+        "fired": true
+       },
+       "types": [
+        "Fire"
+       ],
+       "heard": 1,
+       "after_shot": 9,
+       "by_itself": {
+        "seconds": 3.02,
+        "mag": 10,
+        "used": 10,
+        "reloads": 1
+       },
+       "a_second": 32.44,
+       "x_starts": true,
+       "x_mag": 10,
+       "club": {
+        "is": true,
+        "line": "club",
+        "lost": 25.08,
+        "types": [
+         "Blunt"
+        ],
+        "fired": 0
+       },
+       "again": {
+        "club": false,
+        "mag": 10
+       },
+       "against_its_like": 1.01
+      },
+      "Warden's Shotgun": {
+       "start": {
+        "name": "Warden's Shotgun",
+        "mag": 2,
+        "size": 2,
+        "shell": "Shot Shells",
+        "carried": 6,
+        "club": false,
+        "left": 0.0,
+        "shots": 12,
+        "reloads": 18,
+        "clubs": 6,
+        "heard": 1,
+        "folk": 0
+       },
+       "line": "2 / 6",
+       "mesh": "SM_Rust_SawnOff",
+       "shot": {
+        "started": true,
+        "want": 89.06,
+        "barrel_off_deg": 3.2,
+        "grip_off_cm": 7.1,
+        "aim_off_deg": 0.0,
+        "muzzle_m": 0.73,
+        "pellets": 6,
+        "yaw_off": 2.4,
+        "pitch_barrel": 0.4,
+        "pitch_aim": -1.7,
+        "aim_in_gun": [
+         0.998,
+         -0.028,
+         -0.048
+        ],
+        "seconds": 1.2,
+        "lost": 89.06,
+        "fired": true
+       },
+       "types": [
+        "Pierce"
+       ],
+       "heard": 1,
+       "after_shot": 1,
+       "by_itself": {
+        "seconds": 2.43,
+        "mag": 2,
+        "used": 2,
+        "reloads": 1
+       },
+       "a_second": 36.8,
+       "x_starts": true,
+       "x_mag": 2,
+       "club": {
+        "is": true,
+        "line": "club",
+        "lost": 25.08,
+        "types": [
+         "Blunt"
+        ],
+        "fired": 0
+       },
+       "again": {
+        "club": false,
+        "mag": 2
+       },
+       "against_its_like": 1.01
+      }
+     },
+     "bows": {
+      "Crossbow": {
+       "started": true,
+       "want": 38.0,
+       "seconds": 1.05,
+       "lost": 38.0,
+       "fired": false,
+       "a_second": 36.19
+      },
+      "Dwarf Crossbow": {
+       "started": true,
+       "want": 53.0,
+       "seconds": 1.15,
+       "lost": 53.0,
+       "fired": false,
+       "a_second": 46.09
+      },
+      "Longbow": {
+       "started": true,
+       "want": 20.0,
+       "seconds": 0.92,
+       "lost": 20.0,
+       "fired": false,
+       "a_second": 21.74
+      },
+      "Viking Bow": {
+       "started": true,
+       "want": 26.0,
+       "seconds": 0.91,
+       "lost": 26.0,
+       "fired": false,
+       "a_second": 28.57
+      }
+     }
+    },
+    "Rogue": {
+     "guns": {
+      "Bolt Pistol": {
+       "start": {
+        "name": "Bolt Pistol",
+        "mag": 8,
+        "size": 8,
+        "shell": "Pistol Bolts",
+        "carried": 24,
+        "club": false,
+        "left": 0.0,
+        "shots": 0,
+        "reloads": 0,
+        "clubs": 0,
+        "heard": 1,
+        "folk": 0
+       },
+       "line": "8 / 24",
+       "mesh": "SM_Rust_BoltPistol",
+       "shot": {
+        "started": true,
+        "want": 39.04,
+        "barrel_off_deg": 5.4,
+        "grip_off_cm": 8.5,
+        "aim_off_deg": 0.0,
+        "muzzle_m": 0.97,
+        "pellets": 1,
+        "yaw_off": 1.8,
+        "pitch_barrel": -0.9,
+        "pitch_aim": -6.1,
+        "aim_in_gun": [
+         0.996,
+         -0.032,
+         -0.089
+        ],
+        "seconds": 0.91,
+        "lost": 39.04,
+        "fired": true
+       },
+       "types": [
+        "Pierce"
+       ],
+       "heard": 2,
+       "after_shot": 7,
+       "by_itself": {
+        "seconds": 2.22,
+        "mag": 8,
+        "used": 8,
+        "reloads": 1
+       },
+       "a_second": 32.4,
+       "x_starts": true,
+       "x_mag": 8,
+       "club": {
+        "is": true,
+        "line": "club",
+        "lost": 28.38,
+        "types": [
+         "Blunt"
+        ],
+        "fired": 0
+       },
+       "again": {
+        "club": false,
+        "mag": 8
+       },
+       "against_its_like": 1.0
+      },
+      "Pipe Rifle": {
+       "start": {
+        "name": "Pipe Rifle",
+        "mag": 6,
+        "size": 6,
+        "shell": "Rifle Rounds",
+        "carried": 18,
+        "club": false,
+        "left": 0.0,
+        "shots": 2,
+        "reloads": 3,
+        "clubs": 1,
+        "heard": 2,
+        "folk": 0
+       },
+       "line": "6 / 18",
+       "mesh": "SM_Rust_PipeRifle",
+       "shot": {
+        "started": true,
+        "want": 57.59,
+        "barrel_off_deg": 5.9,
+        "grip_off_cm": 8.5,
+        "aim_off_deg": 0.0,
+        "muzzle_m": 1.29,
+        "pellets": 1,
+        "yaw_off": 2.0,
+        "pitch_barrel": -1.1,
+        "pitch_aim": -6.7,
+        "aim_in_gun": [
+         0.995,
+         -0.036,
+         -0.097
+        ],
+        "seconds": 1.34,
+        "lost": 57.59,
+        "fired": true
+       },
+       "types": [
+        "Pierce"
+       ],
+       "heard": 1,
+       "after_shot": 5,
+       "by_itself": {
+        "seconds": 2.62,
+        "mag": 6,
+        "used": 6,
+        "reloads": 1
+       },
+       "a_second": 33.03,
+       "x_starts": true,
+       "x_mag": 6,
+       "club": {
+        "is": true,
+        "line": "club",
+        "lost": 28.38,
+        "types": [
+         "Blunt"
+        ],
+        "fired": 0
+       },
+       "again": {
+        "club": false,
+        "mag": 6
+       },
+       "against_its_like": 1.02
+      },
+      "Sawn-Off Shotgun": {
+       "start": {
+        "name": "Sawn-Off Shotgun",
+        "mag": 2,
+        "size": 2,
+        "shell": "Shot Shells",
+        "carried": 6,
+        "club": false,
+        "left": 0.0,
+        "shots": 4,
+        "reloads": 6,
+        "clubs": 2,
+        "heard": 1,
+        "folk": 0
+       },
+       "line": "2 / 6",
+       "mesh": "SM_Rust_SawnOff",
+       "shot": {
+        "started": true,
+        "want": 103.37,
+        "barrel_off_deg": 7.1,
+        "grip_off_cm": 8.5,
+        "aim_off_deg": 0.0,
+        "muzzle_m": 1.05,
+        "pellets": 6,
+        "yaw_off": 1.3,
+        "pitch_barrel": 0.7,
+        "pitch_aim": -6.3,
+        "aim_in_gun": [
+         0.992,
+         -0.017,
+         -0.122
+        ],
+        "seconds": 1.21,
+        "lost": 103.37,
+        "fired": true
+       },
+       "types": [
+        "Pierce"
+       ],
+       "heard": 1,
+       "after_shot": 1,
+       "by_itself": {
+        "seconds": 2.46,
+        "mag": 2,
+        "used": 2,
+        "reloads": 1
+       },
+       "a_second": 43.07,
+       "x_starts": true,
+       "x_mag": 2,
+       "club": {
+        "is": true,
+        "line": "club",
+        "lost": 28.38,
+        "types": [
+         "Blunt"
+        ],
+        "fired": 0
+       },
+       "again": {
+        "club": false,
+        "mag": 2
+       },
+       "against_its_like": 1.2
+      },
+      "Nail Gun": {
+       "start": {
+        "name": "Nail Gun",
+        "mag": 12,
+        "size": 12,
+        "shell": "Gun Nails",
+        "carried": 36,
+        "club": false,
+        "left": 0.0,
+        "shots": 6,
+        "reloads": 9,
+        "clubs": 3,
+        "heard": 1,
+        "folk": 0
+       },
+       "line": "12 / 36",
+       "mesh": "SM_Rust_NailGun",
+       "shot": {
+        "started": true,
+        "want": 49.22,
+        "barrel_off_deg": 7.6,
+        "grip_off_cm": 8.5,
+        "aim_off_deg": 0.0,
+        "muzzle_m": 0.96,
+        "pellets": 1,
+        "yaw_off": -0.4,
+        "pitch_barrel": 1.3,
+        "pitch_aim": -6.3,
+        "aim_in_gun": [
+         0.991,
+         0.005,
+         -0.131
+        ],
+        "seconds": 0.73,
+        "lost": 49.22,
+        "fired": true
+       },
+       "types": [
+        "Pierce"
+       ],
+       "heard": 1,
+       "after_shot": 11,
+       "by_itself": {
+        "seconds": 2.46,
+        "mag": 12,
+        "used": 12,
+        "reloads": 1
+       },
+       "a_second": 53.5,
+       "x_starts": true,
+       "x_mag": 12,
+       "club": {
+        "is": true,
+        "line": "club",
+        "lost": 28.38,
+        "types": [
+         "Blunt"
+        ],
+        "fired": 0
+       },
+       "again": {
+        "club": false,
+        "mag": 12
+       },
+       "against_its_like": 1.12
+      },
+      "Scoped Rifle": {
+       "start": {
+        "name": "Scoped Rifle",
+        "mag": 4,
+        "size": 4,
+        "shell": "Rifle Rounds",
+        "carried": 12,
+        "club": false,
+        "left": 0.0,
+        "shots": 8,
+        "reloads": 12,
+        "clubs": 4,
+        "heard": 1,
+        "folk": 0
+       },
+       "line": "4 / 12",
+       "mesh": "SM_Rust_ScopedRifle",
+       "shot": {
+        "started": true,
+        "want": 167.18,
+        "barrel_off_deg": 6.6,
+        "grip_off_cm": 8.5,
+        "aim_off_deg": 0.0,
+        "muzzle_m": 1.5,
+        "pellets": 1,
+        "yaw_off": 2.2,
+        "pitch_barrel": -0.8,
+        "pitch_aim": -7.1,
+        "aim_in_gun": [
+         0.993,
+         -0.037,
+         -0.109
+        ],
+        "seconds": 2.02,
+        "lost": 167.18,
+        "fired": true
+       },
+       "types": [
+        "Pierce"
+       ],
+       "heard": 1,
+       "after_shot": 3,
+       "by_itself": {
+        "seconds": 3.02,
+        "mag": 4,
+        "used": 4,
+        "reloads": 1
+       },
+       "a_second": 60.35,
+       "x_starts": true,
+       "x_mag": 4,
+       "club": {
+        "is": true,
+        "line": "club",
+        "lost": 28.38,
+        "types": [
+         "Blunt"
+        ],
+        "fired": 0
+       },
+       "again": {
+        "club": false,
+        "mag": 4
+       },
+       "against_its_like": 1.01
+      },
+      "Flame Thrower": {
+       "start": {
+        "name": "Flame Thrower",
+        "mag": 10,
+        "size": 10,
+        "shell": "Fuel Canisters",
+        "carried": 30,
+        "club": false,
+        "left": 0.0,
+        "shots": 10,
+        "reloads": 15,
+        "clubs": 5,
+        "heard": 1,
+        "folk": 0
+       },
+       "line": "10 / 30",
+       "mesh": "SM_Rust_FlameThrower",
+       "shot": {
+        "started": true,
+        "want": 46.81,
+        "barrel_off_deg": 11.3,
+        "grip_off_cm": 8.5,
+        "aim_off_deg": 0.0,
+        "muzzle_m": 1.36,
+        "pellets": 4,
+        "yaw_off": 3.7,
+        "pitch_barrel": -1.5,
+        "pitch_aim": -12.2,
+        "aim_in_gun": [
+         0.98,
+         -0.068,
+         -0.185
+        ],
+        "seconds": 0.81,
+        "lost": 46.81,
+        "fired": true
+       },
+       "types": [
+        "Fire"
+       ],
+       "heard": 1,
+       "after_shot": 9,
+       "by_itself": {
+        "seconds": 3.01,
+        "mag": 10,
+        "used": 10,
+        "reloads": 1
+       },
+       "a_second": 42.17,
+       "x_starts": true,
+       "x_mag": 10,
+       "club": {
+        "is": true,
+        "line": "club",
+        "lost": 28.38,
+        "types": [
+         "Blunt"
+        ],
+        "fired": 0
+       },
+       "again": {
+        "club": false,
+        "mag": 10
+       },
+       "against_its_like": 1.01
+      },
+      "Warden's Shotgun": {
+       "start": {
+        "name": "Warden's Shotgun",
+        "mag": 2,
+        "size": 2,
+        "shell": "Shot Shells",
+        "carried": 6,
+        "club": false,
+        "left": 0.0,
+        "shots": 12,
+        "reloads": 18,
+        "clubs": 6,
+        "heard": 1,
+        "folk": 0
+       },
+       "line": "2 / 6",
+       "mesh": "SM_Rust_SawnOff",
+       "shot": {
+        "started": true,
+        "want": 115.78,
+        "barrel_off_deg": 6.4,
+        "grip_off_cm": 8.5,
+        "aim_off_deg": 0.0,
+        "muzzle_m": 1.03,
+        "pellets": 6,
+        "yaw_off": 1.4,
+        "pitch_barrel": 0.5,
+        "pitch_aim": -5.7,
+        "aim_in_gun": [
+         0.994,
+         -0.02,
+         -0.11
+        ],
+        "seconds": 1.21,
+        "lost": 115.78,
+        "fired": true
+       },
+       "types": [
+        "Pierce"
+       ],
+       "heard": 1,
+       "after_shot": 1,
+       "by_itself": {
+        "seconds": 2.43,
+        "mag": 2,
+        "used": 2,
+        "reloads": 1
+       },
+       "a_second": 47.84,
+       "x_starts": true,
+       "x_mag": 2,
+       "club": {
+        "is": true,
+        "line": "club",
+        "lost": 28.38,
+        "types": [
+         "Blunt"
+        ],
+        "fired": 0
+       },
+       "again": {
+        "club": false,
+        "mag": 2
+       },
+       "against_its_like": 1.19
+      }
+     },
+     "bows": {
+      "Crossbow": {
+       "started": true,
+       "want": 33.8,
+       "seconds": 0.95,
+       "lost": 33.8,
+       "fired": false,
+       "a_second": 35.58
+      },
+      "Dwarf Crossbow": {
+       "started": true,
+       "want": 68.9,
+       "seconds": 1.15,
+       "lost": 68.9,
+       "fired": false,
+       "a_second": 59.91
+      },
+      "Longbow": {
+       "started": true,
+       "want": 26.0,
+       "seconds": 0.92,
+       "lost": 26.0,
+       "fired": false,
+       "a_second": 28.26
+      },
+      "Viking Bow": {
+       "started": true,
+       "want": 33.8,
+       "seconds": 0.93,
+       "lost": 33.8,
+       "fired": false,
+       "a_second": 36.34
+      }
+     }
+    }
+   },
+   "pictures": [
+    "guns34_Warrior_Bolt_Pistol",
+    "guns34_Warrior_Pipe_Rifle",
+    "guns34_Warrior_club",
+    "guns34_Warrior_Sawn-Off_Shotgun",
+    "guns34_Warrior_Nail_Gun",
+    "guns34_Warrior_Scoped_Rifle",
+    "guns34_Warrior_Flame_Thrower",
+    "guns34_Warrior_Wardens_Shotgun",
+    "guns34_Warlock_Bolt_Pistol",
+    "guns34_Warlock_Pipe_Rifle",
+    "guns34_Warlock_club",
+    "guns34_Warlock_Sawn-Off_Shotgun",
+    "guns34_Warlock_Nail_Gun",
+    "guns34_Warlock_Scoped_Rifle",
+    "guns34_Warlock_Flame_Thrower",
+    "guns34_Warlock_Wardens_Shotgun",
+    "guns34_Rogue_Bolt_Pistol",
+    "guns34_Rogue_Pipe_Rifle",
+    "guns34_Rogue_club",
+    "guns34_Rogue_Sawn-Off_Shotgun",
+    "guns34_Rogue_Nail_Gun",
+    "guns34_Rogue_Scoped_Rifle",
+    "guns34_Rogue_Flame_Thrower",
+    "guns34_Rogue_Wardens_Shotgun"
+   ],
+   "save": {
+    "before": {
+     "name": "Bolt Pistol",
+     "mag": 3,
+     "size": 8,
+     "shell": "Pistol Bolts",
+     "carried": 7,
+     "club": false,
+     "left": 0.0,
+     "shots": 14,
+     "reloads": 21,
+     "clubs": 7,
+     "heard": 1,
+     "folk": 0
+    },
+    "saved": true,
+    "reopened": true,
+    "after": {
+     "name": "Bolt Pistol",
+     "mag": 3,
+     "size": 8,
+     "shell": "Pistol Bolts",
+     "carried": 7,
+     "club": false,
+     "left": 0.0,
+     "shots": 0,
+     "reloads": 0,
+     "clubs": 0,
+     "heard": 0,
+     "folk": 0
+    }
+   },
+   "switch": {
+    "on": [
+     "Bolt Pistol",
+     "Fuel Canisters",
+     "Fuel Canisters Blueprint",
+     "Gun Nails",
+     "Pipe Rifle",
+     "Pipe Rifle Blueprint",
+     "Pistol Bolts",
+     "Rifle Rounds",
+     "Sawn-Off Shotgun",
+     "Shot Shells",
+     "Warden's Shotgun"
+    ],
+    "off": [],
+    "hers_shoots": true
+   },
+   "bad": {
+    "held": [],
+    "barrel_on_the_aim": [],
+    "at_the_monster": [],
+    "pellets": [],
+    "damage": [],
+    "type": [],
+    "comes_loaded": [],
+    "reloads_by_itself": [],
+    "x_reloads": [],
+    "club": [],
+    "a_gun_again": [],
+    "heard": [],
+    "as_strong_as_its_like": []
+   },
+   "conds": {
+    "no_error": true,
+    "all_there": true,
+    "held": true,
+    "barrel_on_the_aim": true,
+    "at_the_monster": true,
+    "pellets": true,
+    "damage": true,
+    "type": true,
+    "comes_loaded": true,
+    "reloads_by_itself": true,
+    "x_reloads": true,
+    "club": true,
+    "a_gun_again": true,
+    "heard": true,
+    "as_strong_as_its_like": true,
+    "kept_by_a_save": true,
+    "switch_off_none_drawn": true,
+    "hers_still_shoots": true
+   },
+   "failed": []
+  },
+  {
+   "step": "bunkerloot34",
+   "ok": true,
+   "depths": {
+    "1": {
+     "tier1": {
+      "drawn": {
+       "0": {
+        "Pipe Rifle": 149,
+        "Bolt Pistol": 171,
+        "Warden's Machete": 22,
+        "Warden's Shotgun": 21,
+        "Warden's Riot Plate": 25,
+        "Warden's Shield": 12
+       },
+       "1": {
+        "Pistol Bolts": 27,
+        "Dog Tags": 29,
+        "Ration Tin": 30,
+        "Drone's Control Box Blueprint": 4,
+        "Shot Shells": 35,
+        "Stimulant": 22,
+        "Pre-War Coin": 15,
+        "Circuit Board": 18,
+        "Warden's Mask": 1,
+        "Rifle Rounds": 29,
+        "Fuel Canisters": 16,
+        "Spent Cartridges": 32,
+        "Scrap Metal": 26,
+        "Old Battery": 9,
+        "Cracked Reactor Focus Blueprint": 3,
+        "Gun Nails": 25,
+        "Engine Part": 8,
+        "Canteen of Water": 11,
+        "Tin of Beans": 16,
+        "Pipe Rifle Blueprint": 4,
+        "Fuel Cell": 21,
+        "Gas Mask": 12,
+        "Cracked Reactor Focus": 2,
+        "Drone's Control Box": 3,
+        "Fuel Canisters Blueprint": 1,
+        "Gas Mask Blueprint": 1
+       },
+       "2": {
+        "Shot Shells": 98,
+        "Pistol Bolts": 104,
+        "Fuel Canisters": 45,
+        "Rifle Rounds": 87,
+        "Gun Nails": 66
+       },
+       "3": {
+        "Ration Tin": 81,
+        "Bolt Pistol": 45,
+        "Gas Mask": 37,
+        "Canteen of Water": 25,
+        "Stimulant": 53,
+        "Cracked Reactor Focus": 21,
+        "Warden's Shield": 4,
+        "Pipe Rifle": 37,
+        "Tin of Beans": 43,
+        "Drone's Control Box": 27,
+        "Warden's Riot Plate": 10,
+        "Warden's Shotgun": 3,
+        "Warden's Mask": 8,
+        "Warden's Signet": 4,
+        "Warden's Machete": 2
+       },
+       "4": {
+        "Pipe Rifle": 202,
+        "Bolt Pistol": 198
+       }
+      },
+      "not_ours": [],
+      "off_tier": [],
+      "containers": 335,
+      "gear": 116,
+      "gear_not_ours": [],
+      "things": 347,
+      "things_ours": 280,
+      "ours": 344
+     },
+     "tier2": {
+      "drawn": {
+       "0": {
+        "Sawn-Off Shotgun": 45,
+        "Rusty Machete": 53,
+        "Saw-Blade Axe": 48,
+        "Rebar Club": 51,
+        "Bolt Pistol": 43,
+        "Pipe Rifle": 36,
+        "Bolt-Cutter Glaive": 52,
+        "Spiked Bat": 44,
+        "Warden's Shotgun": 6,
+        "Warden's Machete": 8,
+        "Warden's Riot Plate": 5,
+        "Warden's Shield": 9
+       },
+       "1": {
+        "Pistol Bolts": 27,
+        "Dog Tags": 29,
+        "Ration Tin": 30,
+        "Drone's Control Box Blueprint": 4,
+        "Shot Shells": 35,
+        "Stimulant": 22,
+        "Pre-War Coin": 15,
+        "Circuit Board": 18,
+        "Warden's Mask": 1,
+        "Rifle Rounds": 29,
+        "Fuel Canisters": 16,
+        "Spent Cartridges": 32,
+        "Scrap Metal": 26,
+        "Old Battery": 9,
+        "Cracked Reactor Focus Blueprint": 3,
+        "Gun Nails": 25,
+        "Engine Part": 8,
+        "Canteen of Water": 11,
+        "Tin of Beans": 16,
+        "Pipe Rifle Blueprint": 4,
+        "Fuel Cell": 21,
+        "Gas Mask": 12,
+        "Cracked Reactor Focus": 2,
+        "Drone's Control Box": 3,
+        "Fuel Canisters Blueprint": 1,
+        "Gas Mask Blueprint": 1
+       },
+       "2": {
+        "Shot Shells": 98,
+        "Pistol Bolts": 104,
+        "Fuel Canisters": 45,
+        "Rifle Rounds": 87,
+        "Gun Nails": 66
+       },
+       "3": {
+        "Pipe Rifle": 23,
+        "Rebar Club": 28,
+        "Stimulant": 40,
+        "Rusty Machete": 19,
+        "Ration Tin": 55,
+        "Gas Mask": 16,
+        "Bolt Pistol": 21,
+        "Spiked Bat": 25,
+        "Sawn-Off Shotgun": 23,
+        "Cracked Reactor Focus": 22,
+        "Tin of Beans": 31,
+        "Warden's Shield": 2,
+        "Bolt-Cutter Glaive": 34,
+        "Drone's Control Box": 15,
+        "Saw-Blade Axe": 23,
+        "Warden's Shotgun": 3,
+        "Canteen of Water": 14,
+        "Warden's Signet": 2,
+        "Warden's Mask": 2,
+        "Warden's Riot Plate": 2
+       },
+       "4": {
+        "Pipe Rifle": 55,
+        "Bolt-Cutter Glaive": 55,
+        "Bolt Pistol": 43,
+        "Sawn-Off Shotgun": 49,
+        "Spiked Bat": 45,
+        "Rebar Club": 63,
+        "Saw-Blade Axe": 53,
+        "Rusty Machete": 37
+       }
+      },
+      "not_ours": [],
+      "off_tier": [],
+      "containers": 319,
+      "gear": 101,
+      "gear_not_ours": [],
+      "things": 277,
+      "things_ours": 221,
+      "ours": 246
+     },
+     "piece": "Warden's Shield",
+     "piece_no": 3,
+     "next": "Warden's Machete",
+     "next_no": 0
+    },
+    "12": {
+     "tier1": {
+      "drawn": {
+       "0": {
+        "Masterwork Rebar Club": 67,
+        "Masterwork Bolt Pistol": 58,
+        "Masterwork Bolt-Cutter Glaive": 51,
+        "Masterwork Saw-Blade Axe": 41,
+        "Masterwork Warden's Shield": 5,
+        "Masterwork Sawn-Off Shotgun": 43,
+        "Masterwork Rusty Machete": 41,
+        "Masterwork Warden's Riot Plate": 8,
+        "Masterwork Pipe Rifle": 38,
+        "Masterwork Warden's Shotgun": 5,
+        "Masterwork Spiked Bat": 39,
+        "Masterwork Warden's Machete": 4
+       },
+       "1": {
+        "Shot Shells": 28,
+        "Gun Nails": 31,
+        "Fuel Cell": 16,
+        "Pre-War Coin": 18,
+        "Fuel Canisters": 21,
+        "Scrap Metal": 35,
+        "Spent Cartridges": 38,
+        "Ration Tin": 30,
+        "Cracked Reactor Focus Blueprint": 4,
+        "Rifle Rounds": 22,
+        "Pistol Bolts": 25,
+        "Circuit Board": 18,
+        "Dog Tags": 24,
+        "Fuel Canisters Blueprint": 3,
+        "Gas Mask": 8,
+        "Stimulant": 17,
+        "Tin of Beans": 14,
+        "Drone's Control Box Blueprint": 4,
+        "Pipe Rifle Blueprint": 6,
+        "Canteen of Water": 7,
+        "Gas Mask Blueprint": 4,
+        "Drone's Control Box": 4,
+        "Old Battery": 5,
+        "Engine Part": 8,
+        "Cracked Reactor Focus": 8,
+        "Warden's Signet": 1,
+        "Warden's Mask": 1
+       },
+       "2": {
+        "Shot Shells": 82,
+        "Pistol Bolts": 87,
+        "Rifle Rounds": 100,
+        "Gun Nails": 74,
+        "Fuel Canisters": 57
+       },
+       "3": {
+        "Gas Mask": 22,
+        "Masterwork Spiked Bat": 21,
+        "Stimulant": 24,
+        "Ration Tin": 61,
+        "Masterwork Bolt Pistol": 23,
+        "Masterwork Saw-Blade Axe": 23,
+        "Tin of Beans": 33,
+        "Masterwork Bolt-Cutter Glaive": 22,
+        "Masterwork Sawn-Off Shotgun": 28,
+        "Masterwork Rusty Machete": 34,
+        "Masterwork Rebar Club": 28,
+        "Cracked Reactor Focus": 16,
+        "Warden's Mask": 1,
+        "Masterwork Warden's Shield": 2,
+        "Canteen of Water": 25,
+        "Masterwork Pipe Rifle": 15,
+        "Masterwork Warden's Machete": 3,
+        "Warden's Signet": 2,
+        "Drone's Control Box": 14,
+        "Masterwork Warden's Shotgun": 2,
+        "Masterwork Warden's Riot Plate": 1
+       },
+       "4": {
+        "Masterwork Sawn-Off Shotgun": 54,
+        "Masterwork Rusty Machete": 59,
+        "Masterwork Bolt-Cutter Glaive": 66,
+        "Masterwork Rebar Club": 50,
+        "Masterwork Spiked Bat": 40,
+        "Masterwork Bolt Pistol": 47,
+        "Masterwork Saw-Blade Axe": 46,
+        "Masterwork Pipe Rifle": 38
+       }
+      },
+      "not_ours": [],
+      "off_tier": [],
+      "containers": 335,
+      "gear": 122,
+      "gear_not_ours": [],
+      "things": 319,
+      "things_ours": 250,
+      "ours": 284
+     },
+     "tier2": {
+      "drawn": {
+       "0": {
+        "Masterwork Sawn-Off Shotgun": 108,
+        "Masterwork Nail Gun": 89,
+        "Masterwork Road-Sign Shield": 84,
+        "Masterwork Pipe Wrench": 84,
+        "Masterwork Warden's Riot Plate": 15,
+        "Masterwork Warden's Shield": 4,
+        "Masterwork Warden's Machete": 8,
+        "Masterwork Warden's Shotgun": 8
+       },
+       "1": {
+        "Shot Shells": 28,
+        "Gun Nails": 31,
+        "Fuel Cell": 16,
+        "Pre-War Coin": 18,
+        "Fuel Canisters": 21,
+        "Scrap Metal": 35,
+        "Spent Cartridges": 38,
+        "Ration Tin": 30,
+        "Cracked Reactor Focus Blueprint": 4,
+        "Rifle Rounds": 22,
+        "Pistol Bolts": 25,
+        "Circuit Board": 18,
+        "Dog Tags": 24,
+        "Fuel Canisters Blueprint": 3,
+        "Gas Mask": 8,
+        "Stimulant": 17,
+        "Tin of Beans": 14,
+        "Drone's Control Box Blueprint": 4,
+        "Pipe Rifle Blueprint": 6,
+        "Canteen of Water": 7,
+        "Gas Mask Blueprint": 4,
+        "Drone's Control Box": 4,
+        "Old Battery": 5,
+        "Engine Part": 8,
+        "Cracked Reactor Focus": 8,
+        "Warden's Signet": 1,
+        "Warden's Mask": 1
+       },
+       "2": {
+        "Shot Shells": 82,
+        "Pistol Bolts": 87,
+        "Rifle Rounds": 100,
+        "Gun Nails": 74,
+        "Fuel Canisters": 57
+       },
+       "3": {
+        "Gas Mask": 22,
+        "Masterwork Sawn-Off Shotgun": 33,
+        "Stimulant": 50,
+        "Masterwork Warden's Machete": 2,
+        "Masterwork Nail Gun": 29,
+        "Masterwork Pipe Wrench": 35,
+        "Tin of Beans": 45,
+        "Ration Tin": 69,
+        "Canteen of Water": 39,
+        "Masterwork Warden's Riot Plate": 6,
+        "Drone's Control Box": 23,
+        "Masterwork Warden's Shotgun": 5,
+        "Cracked Reactor Focus": 21,
+        "Warden's Signet": 3,
+        "Masterwork Road-Sign Shield": 15,
+        "Warden's Mask": 1,
+        "Masterwork Warden's Shield": 2
+       },
+       "4": {
+        "Masterwork Nail Gun": 83,
+        "Masterwork Pipe Wrench": 113,
+        "Masterwork Road-Sign Shield": 110,
+        "Masterwork Sawn-Off Shotgun": 94
+       }
+      },
+      "not_ours": [],
+      "off_tier": [],
+      "containers": 319,
+      "gear": 87,
+      "gear_not_ours": [],
+      "things": 293,
+      "things_ours": 235,
+      "ours": 269
+     },
+     "piece": "Masterwork Warden's Shield",
+     "piece_no": 3,
+     "next": "Masterwork Warden's Machete",
+     "next_no": 0
+    },
+    "30": {
+     "tier1": {
+      "drawn": {
+       "0": {
+        "Divine Scoped Rifle": 108,
+        "Divine Flame Thrower": 82,
+        "Divine Fire Axe": 139,
+        "Divine Warden's Shield": 18,
+        "Divine Warden's Machete": 10,
+        "Divine Warden's Riot Plate": 12,
+        "Divine Shock Wraps": 27,
+        "Divine Warden's Shotgun": 4
+       },
+       "1": {
+        "Pistol Bolts": 24,
+        "Rifle Rounds": 41,
+        "Tin of Beans": 12,
+        "Spent Cartridges": 31,
+        "Ration Tin": 26,
+        "Old Battery": 9,
+        "Dog Tags": 23,
+        "Scrap Metal": 41,
+        "Gun Nails": 27,
+        "Fuel Canisters": 15,
+        "Pre-War Coin": 20,
+        "Shot Shells": 23,
+        "Circuit Board": 18,
+        "Drone's Control Box Blueprint": 5,
+        "Warden's Mask": 2,
+        "Cracked Reactor Focus Blueprint": 6,
+        "Stimulant": 12,
+        "Fuel Cell": 16,
+        "Gas Mask": 11,
+        "Engine Part": 13,
+        "Drone's Control Box": 5,
+        "Canteen of Water": 5,
+        "Pipe Rifle Blueprint": 2,
+        "Warden's Signet": 1,
+        "Fuel Canisters Blueprint": 4,
+        "Gas Mask Blueprint": 3,
+        "Cracked Reactor Focus": 5
+       },
+       "2": {
+        "Rifle Rounds": 102,
+        "Pistol Bolts": 87,
+        "Gun Nails": 56,
+        "Fuel Canisters": 69,
+        "Shot Shells": 86
+       },
+       "3": {
+        "Tin of Beans": 44,
+        "Divine Fire Axe": 42,
+        "Drone's Control Box": 22,
+        "Divine Flame Thrower": 31,
+        "Stimulant": 41,
+        "Ration Tin": 78,
+        "Divine Scoped Rifle": 33,
+        "Divine Warden's Machete": 7,
+        "Gas Mask": 23,
+        "Canteen of Water": 26,
+        "Divine Shock Wraps": 8,
+        "Cracked Reactor Focus": 25,
+        "Divine Warden's Shield": 4,
+        "Warden's Mask": 3,
+        "Warden's Signet": 4,
+        "Divine Warden's Riot Plate": 5,
+        "Divine Warden's Shotgun": 4
+       },
+       "4": {
+        "Divine Scoped Rifle": 140,
+        "Divine Fire Axe": 152,
+        "Divine Flame Thrower": 108
+       }
+      },
+      "not_ours": [],
+      "off_tier": [],
+      "containers": 335,
+      "gear": 78,
+      "gear_not_ours": [],
+      "things": 341,
+      "things_ours": 266,
+      "ours": 311
+     },
+     "tier2": {
+      "drawn": {
+       "0": {
+        "Divine Scoped Rifle": 108,
+        "Divine Flame Thrower": 82,
+        "Divine Fire Axe": 139,
+        "Divine Warden's Shield": 18,
+        "Divine Warden's Machete": 10,
+        "Divine Warden's Riot Plate": 12,
+        "Divine Shock Wraps": 27,
+        "Divine Warden's Shotgun": 4
+       },
+       "1": {
+        "Pistol Bolts": 24,
+        "Rifle Rounds": 41,
+        "Tin of Beans": 12,
+        "Spent Cartridges": 31,
+        "Ration Tin": 26,
+        "Old Battery": 9,
+        "Dog Tags": 23,
+        "Scrap Metal": 41,
+        "Gun Nails": 27,
+        "Fuel Canisters": 15,
+        "Pre-War Coin": 20,
+        "Shot Shells": 23,
+        "Circuit Board": 18,
+        "Drone's Control Box Blueprint": 5,
+        "Warden's Mask": 2,
+        "Cracked Reactor Focus Blueprint": 6,
+        "Stimulant": 12,
+        "Fuel Cell": 16,
+        "Gas Mask": 11,
+        "Engine Part": 13,
+        "Drone's Control Box": 5,
+        "Canteen of Water": 5,
+        "Pipe Rifle Blueprint": 2,
+        "Warden's Signet": 1,
+        "Fuel Canisters Blueprint": 4,
+        "Gas Mask Blueprint": 3,
+        "Cracked Reactor Focus": 5
+       },
+       "2": {
+        "Rifle Rounds": 102,
+        "Pistol Bolts": 87,
+        "Gun Nails": 56,
+        "Fuel Canisters": 69,
+        "Shot Shells": 86
+       },
+       "3": {
+        "Tin of Beans": 44,
+        "Divine Fire Axe": 42,
+        "Drone's Control Box": 22,
+        "Divine Flame Thrower": 31,
+        "Stimulant": 41,
+        "Ration Tin": 78,
+        "Divine Scoped Rifle": 33,
+        "Divine Warden's Machete": 7,
+        "Gas Mask": 23,
+        "Canteen of Water": 26,
+        "Divine Shock Wraps": 8,
+        "Cracked Reactor Focus": 25,
+        "Divine Warden's Shield": 4,
+        "Warden's Mask": 3,
+        "Warden's Signet": 4,
+        "Divine Warden's Riot Plate": 5,
+        "Divine Warden's Shotgun": 4
+       },
+       "4": {
+        "Divine Scoped Rifle": 140,
+        "Divine Fire Axe": 152,
+        "Divine Flame Thrower": 108
+       }
+      },
+      "not_ours": [],
+      "off_tier": [],
+      "containers": 319,
+      "gear": 61,
+      "gear_not_ours": [],
+      "things": 283,
+      "things_ours": 229,
+      "ours": 254
+     },
+     "piece": "Divine Warden's Shield",
+     "piece_no": 3,
+     "next": "Divine Warden's Machete",
+     "next_no": 0
+    }
+   },
+   "pictures": [
+    "bunkerloot34_warden",
+    "bunkerloot34_fire_axe",
+    "bunkerloot34_spike",
+    "bunkerloot34_glaive"
+   ],
+   "boss": {
+    "there": true,
+    "want": "Warden's Shield",
+    "notice": "THE BOSS OF TIER 2 IS SLAIN  -  WARDEN'S SHIELD LIES WHERE IT FELL"
+   },
+   "set": {
+    "guard0": 0.0,
+    "damage0": 0.0,
+    "armour": true,
+    "shield": true,
+    "mask": true,
+    "signet": true,
+    "pieces": 6,
+    "six": 6,
+    "guard": 0.15,
+    "damage": 0.08,
+    "gas": 0.75
+   },
+   "blades": {
+    "Fire Axe": true,
+    "Trench Spike": true,
+    "Bolt-Cutter Glaive": true
+   },
+   "anvil": {
+    "made": true,
+    "bolts": 10,
+    "want": 10,
+    "fuel_before": false,
+    "read": true,
+    "fuel_after": true
+   },
+   "focus": {
+    "spell": "Fire",
+    "times": 1.12,
+    "gun_hero": false,
+    "shells_drawn": []
+   },
+   "box": 0.25,
+   "wraps": {
+    "there": true,
+    "lost": 83.53,
+    "want": 83.53,
+    "fists": 44.0,
+    "types": [
+     "Lightning"
+    ]
+   },
+   "start_room": [
+    "Gas Mask",
+    "Ration Tin",
+    "Stimulant",
+    "Pistol Bolts",
+    "Canteen of Water"
+   ],
+   "before": {
+    "tier1": {
+     "containers": 361,
+     "gear": 119,
+     "gear_not_ours": [
+      "Desert Hero’s Armour",
+      "Sherwood Sword",
+      "Primitive Shaman's Staff",
+      "Mace",
+      "Eastern Knight’s Armour",
+      "Orc Veteran’s Armour",
+      "Dagger",
+      "Orc Skirmisher’s Armour",
+      "Viking Shield (iron-bound)",
+      "Veteran's Sword",
+      "Viking Shield (iron-bound)",
+      "Eastern Sabre",
+      "Spiked Mace",
+      "Viking Shield (iron-bound)",
+      "Wizard's Staff",
+      "Orc Warrior’s Armour",
+      "Orc Bruiser’s Armour",
+      "Footman's Flail",
+      "Paladin's Sword",
+      "Mace",
+      "Viking Shield (iron-bound)",
+      "Bedvar’s Armour",
+      "Split Armour",
+      "Eastern Sabre",
+      "Demonic Armour",
+      "Viking Shortsword",
+      "Dagger",
+      "Painted Viking Shield",
+      "Tiefling’s Armour",
+      "Eastern Sabre",
+      "Sherwood Sword",
+      "Viking Sword",
+      "Dagger",
+      "Dagger",
+      "Templar’s Armour",
+      "Dagger",
+      "Viking Shield (green and white)",
+      "Longsword",
+      "Longbow",
+      "Longsword",
+      "Longsword",
+      "Sherwood Sword",
+      "Primitive Shaman's Staff",
+      "Sherwood Sword",
+      "Village Shield (green)",
+      "Orc Warrior’s Armour",
+      "Orc Veteran’s Armour",
+      "Eastern Sabre",
+      "Viking Shortsword",
+      "Longbow",
+      "Orc Veteran’s Armour",
+      "Leaf-Blade Knife",
+      "Orc Warrior’s Armour",
+      "Orme’s Armour",
+      "Primitive Shaman's Staff",
+      "Viking Shortsword",
+      "Viking Sword",
+      "Longsword",
+      "Orc Veteran’s Armour",
+      "Dagger",
+      "Viking Sword",
+      "Sherwood Sword",
+      "Viking Shortsword",
+      "Eastern Knight’s Armour",
+      "Longbow",
+      "Viking Shield (green and white)",
+      "Templar’s Armour",
+      "Dagger",
+      "Viking Club",
+      "Primitive Shaman's Staff",
+      "Longbow",
+      "Eastern Knight’s Armour",
+      "Eastern Sabre",
+      "Desert Hero’s Armour",
+      "Orc Warrior’s Armour",
+      "Orc Skirmisher’s Armour",
+      "Eastern Knight’s Armour",
+      "Templar’s Armour",
+      "Eastern Sabre",
+      "Eastern Sabre",
+      "Mace",
+      "Desert Hero’s Armour",
+      "Viking Shortsword",
+      "Village Shield (red)",
+      "Orc Warrior’s Armour",
+      "Viking Club",
+      "Desert Hero’s Armour",
+      "Desert Hero’s Armour",
+      "Arming Sword",
+      "Desert Hero’s Armour",
+      "Templar’s Armour",
+      "Viking Round Shield",
+      "Viking Sword",
+      "Village Shield (red)",
+      "Leaf-Blade Knife",
+      "Orc Warrior’s Armour",
+      "Orme’s Armour",
+      "Primitive Shaman's Staff",
+      "Viking Round Shield",
+      "Viking Sword",
+      "Orme’s Armour",
+      "Longbow",
+      "Leaf-Blade Knife",
+      "Desert Hero’s Armour",
+      "Arming Sword",
+      "Mace",
+      "Leaf-Blade Knife",
+      "Viking Shield (green and white)",
+      "Viking Shield (green and white)",
+      "Longsword",
+      "Templar’s Armour",
+      "Arming Sword",
+      "Arming Sword",
+      "Mace",
+      "Viking Club",
+      "Leaf-Blade Knife",
+      "Orme’s Armour",
+      "Eastern Knight’s Armour",
+      "Viking Round Shield"
+     ],
+     "things": 244,
+     "things_ours": 0,
+     "ours": 0
+    },
+    "tier2": {
+     "containers": 303,
+     "gear": 93,
+     "gear_not_ours": [
+      "Spiked Mace",
+      "Orc Cleaver",
+      "Bone Club",
+      "Toothed Bone Sword",
+      "Crocodile Warrior’s Armour",
+      "Bone Club",
+      "Bedvar’s Armour",
+      "Paladin's Sword",
+      "Katana",
+      "Plate Knight's Sword",
+      "Toothed Bone Sword",
+      "Dock Shield",
+      "Crocodile Warrior’s Armour",
+      "Toothed Bone Sword",
+      "Orc Bruiser’s Armour",
+      "Demonic Armour",
+      "Plate Knight's Sword",
+      "Plate Knight's Sword",
+      "Orc Cleaver",
+      "Templar Sword",
+      "Spiked Mace",
+      "Dock Shield",
+      "Footman's Flail",
+      "Plate Knight's Sword",
+      "Viking Bow",
+      "Footman's Flail",
+      "Spiked Mace",
+      "Toothed Bone Sword",
+      "Bedvar’s Armour",
+      "Paladin's Sword",
+      "Templar Sword",
+      "Toothed Bone Sword",
+      "Paladin's Sword",
+      "Village Shield (blue and white)",
+      "Toothed Bone Sword",
+      "Viking Bow",
+      "Veteran's Sword",
+      "Orc Raider’s Armour",
+      "Split Armour",
+      "Spiked Mace",
+      "Spiked Mace",
+      "Templar Sword",
+      "Plate Knight's Sword",
+      "Veteran's Sword",
+      "Spiked Mace",
+      "Katana",
+      "Heraldic Shield",
+      "Plate Knight's Sword",
+      "Bedvar’s Armour",
+      "Village Shield (blue and white)",
+      "Bone Club",
+      "Crocodile Warrior’s Armour",
+      "Bedvar’s Armour",
+      "Wizard's Staff",
+      "Orc Bruiser’s Armour",
+      "Orc Cleaver",
+      "Orc Raider’s Armour",
+      "Viking Bow",
+      "Templar Sword",
+      "Katana",
+      "Orc Cleaver",
+      "Obsidian Knife",
+      "Dock Shield",
+      "Obsidian Knife",
+      "Bone Club",
+      "Bone Blade",
+      "Spiked Mace",
+      "Orc Bruiser’s Armour",
+      "Crocodile Warrior’s Armour",
+      "Dock Shield",
+      "Katana",
+      "Spiked Mace",
+      "Plate Knight's Sword",
+      "Viking Bow",
+      "Veteran's Sword",
+      "Footman's Flail",
+      "Crocodile Warrior’s Armour",
+      "Toothed Bone Sword",
+      "Split Armour",
+      "Orc Raider’s Armour",
+      "Templar Sword",
+      "Spiked Mace",
+      "Footman's Flail",
+      "Paladin's Sword",
+      "Veteran's Sword",
+      "Katana",
+      "Plate Knight's Sword",
+      "Obsidian Knife",
+      "Templar Sword",
+      "Orc Raider’s Armour",
+      "Heraldic Shield",
+      "Paladin's Sword",
+      "Orc Raider’s Armour"
+     ],
+     "things": 188,
+     "things_ours": 0,
+     "ours": 0
+    }
+   },
+   "things_share": 0.8,
+   "conds": {
+    "no_error": true,
+    "drawn_ours": true,
+    "drawn_of_its_tier": true,
+    "gear_ours": true,
+    "things_mostly_ours": true,
+    "nowhere_else": true,
+    "a_piece_each_depth": true,
+    "boss_leaves_it": true,
+    "six_worn": true,
+    "set_guards": true,
+    "set_strikes": true,
+    "mask": true,
+    "blades_there": true,
+    "shells_by_the_batch": true,
+    "fuel_by_its_blueprint": true,
+    "focus": true,
+    "no_shells_for_the_mage": true,
+    "control_box": true,
+    "shock_wraps": true
+   },
+   "failed": []
+  },
+  {
+   "step": "bunkercars34",
+   "ok": false,
+   "depths": {
+    "2": {
+     "where": "-1|0|1|Bunker_Buggy34|0",
+     "size": [
+      3000.0,
+      3000.0
+     ],
+     "ceiling": 900.0,
+     "doors": 4,
+     "kind": "Vehicle hall",
+     "free": 80,
+     "traced": 317,
+     "rough_cm": [
+      0.0,
+      0.3
+     ],
+     "inside": [
+      "Bunker_Buggy34"
+     ],
+     "of_the_tier": true,
+     "path": 51,
+     "tier": 2
+    },
+    "12": {
+     "where": "-1|0|1|Bunker_ArmouredCar34|0",
+     "size": [
+      3000.0,
+      3000.0
+     ],
+     "ceiling": 900.0,
+     "doors": 4,
+     "kind": "Vehicle hall",
+     "free": 80,
+     "traced": 317,
+     "rough_cm": [
+      0.0,
+      0.3
+     ],
+     "inside": [
+      "Bunker_ArmouredCar34"
+     ],
+     "of_the_tier": true,
+     "path": 51,
+     "tier": 2
+    },
+    "29": {
+     "where": "-1|0|1|Bunker_Tank34|0",
+     "size": [
+      3000.0,
+      3000.0
+     ],
+     "ceiling": 900.0,
+     "doors": 4,
+     "kind": "Vehicle hall",
+     "free": 80,
+     "traced": 317,
+     "rough_cm": [
+      0.0,
+      0.3
+     ],
+     "inside": [
+      "Bunker_Tank34"
+     ],
+     "of_the_tier": true,
+     "path": 51,
+     "tier": 2
+    }
+   },
+   "cars": {
+    "Bunker_Buggy34": {
+     "laid": true,
+     "frames": 1052,
+     "in_something_cm": 0.0,
+     "own_worst": 0.0,
+     "driven_m": 84.7,
+     "top": 660,
+     "charges": 1.0,
+     "rams": 1.0,
+     "crashes": 0.0,
+     "shots": 20.0,
+     "pins": 0.0,
+     "warned_s": 0.9,
+     "held_s": 0.72,
+     "she_lost": 0.53,
+     "in_its_boxes_s": 0.0,
+     "jump_cm": 0.0,
+     "branches": [
+      "charge",
+      "home",
+      "past",
+      "place",
+      "rev"
+     ],
+     "refuge_rams": 0.0,
+     "refuge_in_cm": 0.0,
+     "refuge_left": true,
+     "blown_up": true,
+     "wreck_stands_cm": 144.1,
+     "kept_dead": true
+    },
+    "Bunker_GunTruck34": {
+     "laid": true,
+     "frames": 882,
+     "in_something_cm": 0.0,
+     "own_worst": 0.0,
+     "driven_m": 87.5,
+     "top": 380,
+     "charges": 0.0,
+     "rams": 0.0,
+     "crashes": 0.0,
+     "shots": 42.0,
+     "pins": 0.0,
+     "warned_s": 0.0,
+     "held_s": 0.82,
+     "she_lost": 0.43,
+     "in_its_boxes_s": 0.0,
+     "jump_cm": 0.0,
+     "branches": [
+      "home",
+      "stand off"
+     ],
+     "refuge_rams": 0.0,
+     "refuge_in_cm": 0.0,
+     "refuge_left": true,
+     "blown_up": true,
+     "wreck_stands_cm": 180.0,
+     "kept_dead": true
+    },
+    "Bunker_WarRig34": {
+     "laid": true,
+     "frames": 1028,
+     "in_something_cm": 0.0,
+     "own_worst": 0.0,
+     "driven_m": 79.0,
+     "top": 360,
+     "charges": 1.0,
+     "rams": 1.0,
+     "crashes": 0.0,
+     "shots": 6.0,
+     "pins": 0.0,
+     "warned_s": 1.21,
+     "held_s": 0.94,
+     "she_lost": 0.36,
+     "in_its_boxes_s": 0.0,
+     "jump_cm": 0.0,
+     "branches": [
+      "charge",
+      "home",
+      "past",
+      "place",
+      "rev"
+     ],
+     "refuge_rams": 0.0,
+     "refuge_in_cm": 0.0,
+     "refuge_left": true,
+     "blown_up": true,
+     "wreck_stands_cm": 278.7,
+     "kept_dead": true
+    },
+    "Bunker_ArmouredCar34": {
+     "laid": true,
+     "frames": 1002,
+     "in_something_cm": 0.0,
+     "own_worst": 0.0,
+     "driven_m": 109.2,
+     "top": 420,
+     "charges": 0.0,
+     "rams": 1.0,
+     "crashes": 0.0,
+     "shots": 48.0,
+     "pins": 0.0,
+     "warned_s": 0.0,
+     "held_s": 0.81,
+     "she_lost": 1.0,
+     "in_its_boxes_s": 0.0,
+     "jump_cm": 0.0,
+     "branches": [
+      "home",
+      "past",
+      "stand off"
+     ],
+     "refuge_rams": 0.0,
+     "refuge_in_cm": 0.0,
+     "refuge_left": true,
+     "blown_up": true,
+     "wreck_stands_cm": 208.0,
+     "kept_dead": true
+    },
+    "Bunker_Tank34": {
+     "laid": true,
+     "frames": 1049,
+     "in_something_cm": 0.0,
+     "own_worst": 0.0,
+     "driven_m": 71.2,
+     "top": 260,
+     "charges": 0.0,
+     "rams": 0.0,
+     "crashes": 0.0,
+     "shots": 6.0,
+     "pins": 0.0,
+     "warned_s": 0.0,
+     "held_s": 1.31,
+     "she_lost": 1.26,
+     "in_its_boxes_s": 0.0,
+     "jump_cm": 0.0,
+     "branches": [
+      "home",
+      "stand off"
+     ],
+     "refuge_rams": 0.0,
+     "refuge_in_cm": 0.0,
+     "refuge_left": true,
+     "blown_up": true,
+     "wreck_stands_cm": 185.0,
+     "kept_dead": true
+    }
+   },
+   "weak": {
+    "Bunker_Buggy34": {
+     "Wheel": {
+      "name": "wheel_fl",
+      "hits": 3,
+      "hurt": 26.0,
+      "lost": 25.7
+     },
+     "Engine": {
+      "name": "engine",
+      "hits": 0,
+      "hurt": 0.0,
+      "lost": 25.7
+     },
+     "Driver": {
+      "name": "driver",
+      "hits": 2,
+      "hurt": 24.0,
+      "lost": 32.6
+     }
+    },
+    "Bunker_GunTruck34": {
+     "Wheel": {
+      "name": "Wheel_RR",
+      "hits": 0,
+      "hurt": 0.0,
+      "lost": 25.7
+     },
+     "Engine": {
+      "name": "engine",
+      "hits": 0,
+      "hurt": 0.0,
+      "lost": 25.7
+     },
+     "Driver": {
+      "name": "driver",
+      "hits": 0,
+      "hurt": 0.0,
+      "lost": 25.7
+     }
+    },
+    "Bunker_WarRig34": {
+     "Wheel": {
+      "name": "wheel_rr",
+      "hits": 0,
+      "hurt": 0.0,
+      "lost": 27.1
+     },
+     "Engine": {
+      "name": "engine",
+      "hits": 0,
+      "hurt": 0.0,
+      "lost": 0.0
+     },
+     "Driver": {
+      "name": "driver",
+      "hits": 0,
+      "hurt": 0.0,
+      "lost": 27.1
+     }
+    },
+    "Bunker_ArmouredCar34": {
+     "Wheel": {
+      "name": "wheel_fl",
+      "hits": 3,
+      "hurt": 43.0,
+      "lost": 42.7
+     },
+     "Engine": {
+      "name": "engine",
+      "hits": 0,
+      "hurt": 0.0,
+      "lost": 42.7
+     },
+     "Driver": {
+      "name": "driver",
+      "hits": 0,
+      "hurt": 0.0,
+      "lost": 42.7
+     }
+    },
+    "Bunker_Tank34": {
+     "Engine": {
+      "name": "engine",
+      "hits": 3,
+      "hurt": 105.0,
+      "lost": 104.8
+     },
+     "Driver": {
+      "name": "driver",
+      "hits": 0,
+      "hurt": 0.0,
+      "lost": 65.5
+     }
+    }
+   },
+   "heroes": {
+    "Warrior": {
+     "weapon": "Dagger",
+     "lost_share": 0.0118
+    },
+    "Mage": {
+     "weapon": "Fire",
+     "lost_share": 0.0884
+    },
+    "Warlock": {
+     "weapon": "Sword",
+     "lost_share": 0.0578
+    },
+    "Rogue": {
+     "weapon": "Daggers",
+     "lost_share": 0.0142
+    },
+    "MartialArtist": {
+     "weapon": "Fists",
+     "lost_share": 0.0987
+    },
+    "Summoner": {
+     "weapon": "Fire",
+     "lost_share": 0.0955
+    }
+   },
+   "pictures": [
+    "bunkercar_hall0",
+    "bunkercar_hall1",
+    "bunkercar_Bunker_Buggy34_front",
+    "bunkercar_Bunker_Buggy34_side",
+    "bunkercar_Bunker_Buggy34_burning",
+    "bunkercar_Bunker_Buggy34_wreck",
+    "bunkercar_Bunker_GunTruck34_front",
+    "bunkercar_Bunker_GunTruck34_side",
+    "bunkercar_Bunker_GunTruck34_fight0",
+    "bunkercar_Bunker_GunTruck34_fight1",
+    "bunkercar_Bunker_GunTruck34_burning",
+    "bunkercar_Bunker_GunTruck34_wreck",
+    "bunkercar_Bunker_WarRig34_front",
+    "bunkercar_Bunker_WarRig34_side",
+    "bunkercar_Bunker_WarRig34_fight0",
+    "bunkercar_Bunker_WarRig34_fight1",
+    "bunkercar_Bunker_WarRig34_burning",
+    "bunkercar_Bunker_WarRig34_wreck",
+    "bunkercar_Bunker_ArmouredCar34_front",
+    "bunkercar_Bunker_ArmouredCar34_side",
+    "bunkercar_Bunker_ArmouredCar34_fight0",
+    "bunkercar_Bunker_ArmouredCar34_fight1",
+    "bunkercar_Bunker_ArmouredCar34_burning",
+    "bunkercar_Bunker_ArmouredCar34_wreck",
+    "bunkercar_Bunker_Tank34_front",
+    "bunkercar_Bunker_Tank34_side",
+    "bunkercar_Bunker_Tank34_fight0",
+    "bunkercar_Bunker_Tank34_fight1",
+    "bunkercar_Bunker_Tank34_burning",
+    "bunkercar_Bunker_Tank34_wreck",
+    "bunkercar_wheel"
+   ],
+   "rows": [
+    [
+     "Bunker_Buggy34",
+     "1",
+     "10",
+     "1.00"
+    ],
+    [
+     "Bunker_GunTruck34",
+     "4",
+     "16",
+     "1.00"
+    ],
+    [
+     "Bunker_WarRig34",
+     "8",
+     "22",
+     "0.80"
+    ],
+    [
+     "Bunker_ArmouredCar34",
+     "12",
+     "26",
+     "1.00"
+    ],
+    [
+     "Bunker_Tank34",
+     "18",
+     "31",
+     "1.00"
+    ]
+   ],
+   "wheel": {
+    "gone": 1.0,
+    "s": 58.2
+   },
+   "again": {
+    "laid": 1,
+    "blown": [
+     1.0
+    ],
+    "alive": 0
+   },
+   "off": {
+    "where": "none",
+    "halls": 0
+   },
+   "conds": {
+    "no_error": true,
+    "hall_at_each_depth": true,
+    "in_the_second_tier": true,
+    "thirty_metres": true,
+    "ceiling_raised": true,
+    "a_way_in": true,
+    "flat_floor": true,
+    "one_vehicle_and_nobody_else": true,
+    "each_laid": true,
+    "each_drives": true,
+    "never_in_a_wall": true,
+    "rammers_charge": true,
+    "they_shoot": true,
+    "she_is_hurt": true,
+    "she_gets_out": true,
+    "refuge_holds": true,
+    "no_jumps": true,
+    "weak_places_hit": false,
+    "a_wheel_goes": true,
+    "every_hero_hurts_it": true,
+    "blows_up": true,
+    "its_wreck_later": true,
+    "off": true
+   },
+   "failed": [
+    "weak_places_hit"
+   ]
+  }
+ ],
+ "windows_hidden": "Message Log",
+ "shots": [
+  "mw_k13c_guns34_Warrior_Bolt_Pistol.png",
+  "mw_k13c_guns34_Warrior_Pipe_Rifle.png",
+  "mw_k13c_guns34_Warrior_club.png",
+  "mw_k13c_guns34_Warrior_Sawn-Off_Shotgun.png",
+  "mw_k13c_guns34_Warrior_Nail_Gun.png",
+  "mw_k13c_guns34_Warrior_Scoped_Rifle.png",
+  "mw_k13c_guns34_Warrior_Flame_Thrower.png",
+  "mw_k13c_guns34_Warrior_Wardens_Shotgun.png",
+  "mw_k13c_guns34_Warlock_Bolt_Pistol.png",
+  "mw_k13c_guns34_Warlock_Pipe_Rifle.png",
+  "mw_k13c_guns34_Warlock_club.png",
+  "mw_k13c_guns34_Warlock_Sawn-Off_Shotgun.png",
+  "mw_k13c_guns34_Warlock_Nail_Gun.png",
+  "mw_k13c_guns34_Warlock_Scoped_Rifle.png",
+  "mw_k13c_guns34_Warlock_Flame_Thrower.png",
+  "mw_k13c_guns34_Warlock_Wardens_Shotgun.png",
+  "mw_k13c_guns34_Rogue_Bolt_Pistol.png",
+  "mw_k13c_guns34_Rogue_Pipe_Rifle.png",
+  "mw_k13c_guns34_Rogue_club.png",
+  "mw_k13c_guns34_Rogue_Sawn-Off_Shotgun.png",
+  "mw_k13c_guns34_Rogue_Nail_Gun.png",
+  "mw_k13c_guns34_Rogue_Scoped_Rifle.png",
+  "mw_k13c_guns34_Rogue_Flame_Thrower.png",
+  "mw_k13c_guns34_Rogue_Wardens_Shotgun.png",
+  "mw_k13c_bunkerloot34_warden.png",
+  "mw_k13c_bunkerloot34_fire_axe.png",
+  "mw_k13c_bunkerloot34_spike.png",
+  "mw_k13c_bunkerloot34_glaive.png",
+  "mw_k13c_bunkercar_hall0.png",
+  "mw_k13c_bunkercar_hall1.png",
+  "mw_k13c_bunkercar_Bunker_Buggy34_front.png",
+  "mw_k13c_bunkercar_Bunker_Buggy34_side.png",
+  "mw_k13c_bunkercar_Bunker_Buggy34_burning.png",
+  "mw_k13c_bunkercar_Bunker_Buggy34_wreck.png",
+  "mw_k13c_bunkercar_Bunker_GunTruck34_front.png",
+  "mw_k13c_bunkercar_Bunker_GunTruck34_side.png",
+  "mw_k13c_bunkercar_Bunker_GunTruck34_fight0.png",
+  "mw_k13c_bunkercar_Bunker_GunTruck34_fight1.png",
+  "mw_k13c_bunkercar_Bunker_GunTruck34_burning.png",
+  "mw_k13c_bunkercar_Bunker_GunTruck34_wreck.png",
+  "mw_k13c_bunkercar_Bunker_WarRig34_front.png",
+  "mw_k13c_bunkercar_Bunker_WarRig34_side.png",
+  "mw_k13c_bunkercar_Bunker_WarRig34_fight0.png",
+  "mw_k13c_bunkercar_Bunker_WarRig34_fight1.png",
+  "mw_k13c_bunkercar_Bunker_WarRig34_burning.png",
+  "mw_k13c_bunkercar_Bunker_WarRig34_wreck.png",
+  "mw_k13c_bunkercar_Bunker_ArmouredCar34_front.png",
+  "mw_k13c_bunkercar_Bunker_ArmouredCar34_side.png",
+  "mw_k13c_bunkercar_Bunker_ArmouredCar34_fight0.png",
+  "mw_k13c_bunkercar_Bunker_ArmouredCar34_fight1.png",
+  "mw_k13c_bunkercar_Bunker_ArmouredCar34_burning.png",
+  "mw_k13c_bunkercar_Bunker_ArmouredCar34_wreck.png",
+  "mw_k13c_bunkercar_Bunker_Tank34_front.png",
+  "mw_k13c_bunkercar_Bunker_Tank34_side.png",
+  "mw_k13c_bunkercar_Bunker_Tank34_fight0.png",
+  "mw_k13c_bunkercar_Bunker_Tank34_fight1.png",
+  "mw_k13c_bunkercar_Bunker_Tank34_burning.png",
+  "mw_k13c_bunkercar_Bunker_Tank34_wreck.png",
+  "mw_k13c_bunkercar_wheel.png"
+ ],
+ "error": null,
+ "saves_put_back": 0,
+ "windows_shown_again": 1
+}

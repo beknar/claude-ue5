@@ -204,7 +204,7 @@ void ARDHUD::DrawDungeon(const FVector2D& S0, const FVector2D& S1, TFunctionRef<
 				if (!Gen->IsRoomNamed25(KV.Key, (int32)(&R - KV.Value.Rects.GetData()))) continue;          // (the list of 2026-12-07: once she has been in it)
 				const FVector2D A = ToS(FVector2D(R.Min) * TS), B = ToS(FVector2D(R.Max) * TS);
 				const FVector2D Lo(FMath::Min(A.X, B.X), FMath::Min(A.Y, B.Y)), Hi(FMath::Max(A.X, B.X), FMath::Max(A.Y, B.Y));
-				FString N = ARDDungeonGenerator::KindName(R.Kind);
+				FString N = Gen->RoomName34(R.Kind);
 				float Tw, Th; UI.TextSize(N, Tw, Th, Small, Sc * 0.95f);
 				if (Tw >= Hi.X - Lo.X - 6.f) { N = KindCode(R.Kind); UI.TextSize(N, Tw, Th, Small, Sc * 0.95f); }
 				if (Tw >= Hi.X - Lo.X - 2.f || Th >= Hi.Y - Lo.Y) continue;
@@ -944,7 +944,7 @@ void ARDHUD::DrawHUD()
 				if (!R.bCorridor && R.Kind != ERDRoomKind::Junction && Gen->IsRoomNamed25(KV.Key, (int32)(&R - M.Rects.GetData())))          // (the list of 2026-12-07)
 				{
 					// full name when it fits, else a short code (legend below)
-					FString N = ARDDungeonGenerator::KindName(R.Kind);
+					FString N = Gen->RoomName34(R.Kind);
 					float Tw, Th; UI.TextSize(N, Tw, Th, Small, Sc * 0.9f);
 					if (Tw >= Hi.X - Lo.X - 4.f) { N = KindCode(R.Kind); UI.TextSize(N, Tw, Th, Small, Sc * 0.85f); }
 					if (Tw < Hi.X - Lo.X - 2.f && Th < Hi.Y - Lo.Y) UI.Text(N, FLinearColor(0.22f, 0.15f, 0.08f), (Lo.X + Hi.X - Tw) * 0.5f, (Lo.Y + Hi.Y - Th) * 0.5f, Small, Sc * 0.85f);
@@ -973,7 +973,7 @@ void ARDHUD::DrawHUD()
 		float Y = Canvas->ClipY - 64.f * Sc, X = 82.f * Sc;
 		for (int32 Kd = (int32)ERDRoomKind::Hall; Kd < (int32)ERDRoomKind::Junction; ++Kd)
 		{
-			const FString E = FString::Printf(TEXT("%s %s"), *KindCode((ERDRoomKind)Kd), *ARDDungeonGenerator::KindName((ERDRoomKind)Kd));
+			const FString E = FString::Printf(TEXT("%s %s"), *KindCode((ERDRoomKind)Kd), *Gen->RoomName34((ERDRoomKind)Kd));
 			float Tw, Th; UI.TextSize(E, Tw, Th, Small, Sc);
 			if (X + Tw > Canvas->ClipX - 80.f * Sc) { X = 82.f * Sc; Y += 22.f * Sc; }
 			if (bStyle) Box(FVector2D(X - 16.f * Sc, Y + 3.f * Sc), FVector2D(X - 4.f * Sc, Y + 15.f * Sc), RDFloor((ERDRoomKind)Kd, false));
@@ -1576,7 +1576,7 @@ void ARDHUD::DrawPaintedMap(float Sc, const FVector& L, float Yaw)
 				const FVector2D Lo(FMath::Min(Pa.X, Pb.X), FMath::Min(Pa.Y, Pb.Y)), Hi(FMath::Max(Pa.X, Pb.X), FMath::Max(Pa.Y, Pb.Y)), Mid = (Lo + Hi) * 0.5f;
 				const float Al = Fade(Mid);
 				if (!Inside(Mid) || Al < 0.25f) continue;
-				const FString Name = ARDDungeonGenerator::KindName(R.Kind);
+				const FString Name = Gen->RoomName34(R.Kind);
 				FString First = Name.ToUpper(), Second;
 				const float RoomW = Hi.X - Lo.X - 10.f * Sc, RoomH = Hi.Y - Lo.Y - 6.f * Sc;
 				// (level 5: a line under the name with the room's tier, a little smaller)

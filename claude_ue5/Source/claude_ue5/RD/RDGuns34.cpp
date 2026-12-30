@@ -265,6 +265,7 @@ void URDCombatComponent::ShootGun34()
 	LastGunFrom34 = LastBoltFrom = From; LastGunAim34 = Dir; LastPellets34.Reset();
 	const float Whole = GetDamageOf(AttackIndex);          // (an ambush's factor with it: the shot leaves now)
 	const int32 Shot = GunShots34;
+	Generator->GunNoise34(From, G.NoiseM * 100.f);          // (first: a flame burns in the same moment, and who burns has no need to hear)
 	if (G.bFlame) FlameGun34(*W, From, Dir, Whole);
 	else
 	{
@@ -305,7 +306,6 @@ void URDCombatComponent::ShootGun34()
 	if (G.MuzzleEffect) FireFx31(G.MuzzleEffect, From, Dir.Rotation(), G.MuzzleScale);
 	if (UPointLightComponent* L = MakeLight(From + Dir * 20.f, W->SpellLightColor, W->SpellLightIntensity, G.bFlame ? 1100.f : 700.f)) Flashes.Add({ L, 0.f, W->SpellLightIntensity });
 	Generator->PlaySoundAt(FName(*(TEXT("Player.Cast.") + WeaponSound(*W).ToString())), From);
-	Generator->GunNoise34(From, G.NoiseM * 100.f);
 	UE_LOG(LogRDGuns34, Verbose, TEXT("RDGUN %s shot %d: %.1f in all, %d left in it"), *W->Name.ToString(), Shot, Whole, Mag - 1);
 }
 

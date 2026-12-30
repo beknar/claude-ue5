@@ -535,7 +535,7 @@ bool ARDDungeonGenerator::PlaceBoss(int32 Tier)
 	if (bBossPorts) PlaceBossPort(Tier, S, Room, Free, E.Spots);
 	// ("in the armory", the room's kind; "see your map": the boss's mark is on it)
 	FString Where = TEXT("A ROOM YOU HAVE SEEN");
-	if (const FRDSectionMap* M = MapData.Find(S->Coord); M && M->Rects.IsValidIndex(Room)) Where = TEXT("THE ") + KindName(M->Rects[Room].Kind).ToUpper();
+	if (const FRDSectionMap* M = MapData.Find(S->Coord); M && M->Rects.IsValidIndex(Room)) Where = TEXT("THE ") + RoomName34(M->Rects[Room].Kind).ToUpper();
 	if (!TiersQuiet22.Contains(Tier)) TierNotice = FString::Printf(TEXT("TIER %d IS OPEN  -  A BOSS WAITS IN %s (SEE YOUR MAP)"), Tier, *Where);
 	UE_LOG(LogRDMistward, Log, TEXT("RDBOSS tier %d: %s and %d more in room %d of (%d,%d)"), Tier, *Monsters[Boss].Name.ToString(), E.Kinds.Num() - 1, Room, S->Coord.X, S->Coord.Y);
 	return true;

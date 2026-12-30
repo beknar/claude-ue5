@@ -209,6 +209,8 @@ Measured first, in a Shipping and a Development package, because three causes we
 - **Bunker things:** gas masks (against gas and spores), dog tags, ration tins, pre-war coins, stimulants, circuit boards, fuel cells, blueprints for the anvil, plate from riot gear, a set of six named pieces. Pictures as the
   other items'. The Mage, the Summoner and the Martial Artist, who hold no gun, get finds of their own: a cracked reactor focus, a drone's control box, shock wraps.
 - **Out of every other dungeon's draw.** `rd.Guns34`. **Tests:** `868 guns34` (each hero, each gun: held right, its shots where she aims, the reload, the damage), `868 bunkerloot34 -lv bunkers`.
+- **As built (2026-12-30):** as planned; both tests pass ([bunkers](levels/bunkers.md#measured)). Added on the way: each hero's hold of a gun turned onto her aim (it lay 7 to 30 degrees off), the start room's own list (the castle's armours stood
+  there), the noise told before the flame. The rooms' names on the maps are a bunker's. The allies' damage is counted in the headless runs (PR 10b's, in the same build).
 
 ## PR 14: vehicles in the bunkers (C++ `RDBunkerCar34.cpp`; `988 vehicles`)
 

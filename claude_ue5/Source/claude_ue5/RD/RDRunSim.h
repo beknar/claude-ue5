@@ -38,7 +38,7 @@ private:
 	struct FAside { double Until = 0.0; int32 Times = 0; };
 	struct FFight
 	{
-		bool bOn = false, bBoss = false; double T0 = 0.0, Last = 0.0, LastBlow = -1e9; float Hp0 = 0.f, Dealt0 = 0.f, Taken0 = 0.f; int32 Kills0 = 0, Att0 = 0, Hit0 = 0, Took0 = 0;
+		bool bOn = false, bBoss = false; double Ally0 = 0.0, T0 = 0.0, Last = 0.0, LastBlow = -1e9; float Hp0 = 0.f, Dealt0 = 0.f, Taken0 = 0.f; int32 Kills0 = 0, Att0 = 0, Hit0 = 0, Took0 = 0;
 		TSet<FString> Foes; TMap<FString, double> Dealt, Taken, Weapon; FIntPoint Sec = FIntPoint::ZeroValue; int32 Room = -1;
 	};
 	struct FWeaponTally { double Damage = 0.0; int32 Attacks = 0; };
@@ -186,7 +186,7 @@ private:
 
 	TArray<FTrial> Trials;
 	int32 TrialI = 0, TrialStep = 0, TrialWith = -1, TrialAtt0 = 0, TrialHit0 = 0, TrialTook0 = 0;
-	double TrialWait = 0.0, TrialT0 = 0.0, TrialNextUse = 0.0;
+	double TrialAlly0 = 0.0, TrialWait = 0.0, TrialT0 = 0.0, TrialNextUse = 0.0;
 	float TrialGain = 0.f, TrialGainMana = 0.f, TrialDealt0 = 0.f, TrialTaken0 = 0.f, TrialHp0 = 0.f, TrialSpent = 0.f, PrevMana = 0.f;
 	bool TrialOk = false, TrialUse = false, TrialUsed = false, TrialFell = false;
 	FString TrialSays;

@@ -537,7 +537,7 @@ void URDRunSim::WatchFight(double Now)
 	const bool bHurt = Now - C->LastHurtTime < 0.2, bAt = Foe && !Foe->IsDead() && FVector::Dist2D(Foe->GetActorLocation(), L) < 2600.f;
 	if (!Fight.bOn && (bAt || Did > 0.f || bHurt) && !C->IsDead())
 	{
-		Fight = FFight(); Fight.bOn = true; Fight.T0 = Now; Fight.Hp0 = C->GetHealth(); Fight.Dealt0 = PrevDealt; Fight.Taken0 = C->DamageTaken; Fight.Kills0 = C->Kills; Fight.Att0 = PrevAttacks; Fight.Hit0 = C->HitsLanded; Fight.Took0 = C->HitsTaken;
+		Fight = FFight(); Fight.bOn = true; Fight.T0 = Now; Fight.Hp0 = C->GetHealth(); Fight.Dealt0 = PrevDealt; Fight.Ally0 = G->AllyDealt34; Fight.Taken0 = C->DamageTaken; Fight.Kills0 = C->Kills; Fight.Att0 = PrevAttacks; Fight.Hit0 = C->HitsLanded; Fight.Took0 = C->HitsTaken;
 		Fight.Sec = G->WorldToSection(L); if (const ARDSection* S = G->GetSection(Fight.Sec)) Fight.Room = S->RoomAt(L);
 		BossDrunk.Reset();
 	}
@@ -566,7 +566,7 @@ void URDRunSim::EndFight(double Now, bool bFell)
 	RDRunStrings(O, TEXT("foes"), Fight.Foes.Array()); O->SetBoolField(TEXT("boss"), Fight.bBoss); O->SetBoolField(TEXT("fell"), bFell);
 	O->SetNumberField(TEXT("secs"), RDRunRound((bFell ? Now : Fight.Last) - Fight.T0)); O->SetNumberField(TEXT("blows"), C->AttacksMade - Fight.Att0); O->SetNumberField(TEXT("landed"), C->HitsLanded - Fight.Hit0);
 	O->SetNumberField(TEXT("hits_taken"), C->HitsTaken - Fight.Took0); O->SetNumberField(TEXT("kills"), C->Kills - Fight.Kills0);
-	O->SetNumberField(TEXT("dealt"), RDRunRound(C->DamageDealt - Fight.Dealt0)); O->SetNumberField(TEXT("taken"), RDRunRound(C->DamageTaken - Fight.Taken0));
+	O->SetNumberField(TEXT("dealt"), RDRunRound(C->DamageDealt - Fight.Dealt0)); O->SetNumberField(TEXT("allies_dealt"), RDRunRound(Gen.IsValid() ? Gen->AllyDealt34 - Fight.Ally0 : 0.0)); O->SetNumberField(TEXT("taken"), RDRunRound(C->DamageTaken - Fight.Taken0));
 	O->SetNumberField(TEXT("hp_before"), RDRunRound(Fight.Hp0)); O->SetNumberField(TEXT("hp_after"), RDRunRound(C->GetHealth())); O->SetNumberField(TEXT("max_hp"), RDRunRound(C->GetMaxHealth()));
 	RDRunTally(O, TEXT("dealt_by_type"), Fight.Dealt); RDRunTally(O, TEXT("taken_by_type"), Fight.Taken); RDRunTally(O, TEXT("by_weapon"), Fight.Weapon);
 	Emit(TEXT("fight"), O);
@@ -1718,6 +1718,8 @@ void URDRunSim::TrialList()
 		default: break;
 		}
 	}
+	// (her summonings past the first: a tier's boss teaches them, no tome)
+	for (const FRDSpellDef& Sp : G->Spells) if (Sp.Kind == ERDSpellKind::Summon && G->HeroCanLearnSpell(Sp) && Sp.Tier <= FMath::Max(G->MaxTier, 5)) Add(TEXT("summon"), Sp.Name, Sp.Tier);
 	for (const TPair<FName, FRDSocket16>& P : G->SocketStones16) Add(TEXT("socket"), P.Key);
 	for (const FRDSecondaryDef& D : G->Secondaries) if (D.Hero == G->CurrentHero) Add(TEXT("ability"), D.Name, D.Slot);
 	// (hurt and empty with nothing taken: what comes back by itself)
@@ -1757,10 +1759,10 @@ bool URDRunSim::TrialGive(const FTrial& T, FString& Says)
 		if (I < 0) { C->AddItem(T.Name, 1); I = ByItem(T.Name); }
 		bOk = I >= 0; if (bOk) TrialWith = I;
 	}
-	else if (T.Group == TEXT("spell"))
+	else if (T.Group == TEXT("spell") || T.Group == TEXT("summon"))
 	{
 		int32 I = BySpell(T.Name);
-		if (I < 0) { for (const FRDItemDef& It : G->Items) if (It.Kind == ERDItemKind::Tome && It.Spell == T.Name) { C->AddItem(It.Name, 1); if (BySpell(T.Name) < 0) C->UseItem(It.Name); break; } I = BySpell(T.Name); }
+		if (I < 0) { for (const FRDItemDef& It : G->Items) if (It.Kind == ERDItemKind::Tome && It.Spell == T.Name) { C->AddItem(It.Name, 1); if (BySpell(T.Name) < 0) C->UseItem(It.Name); break; } if (BySpell(T.Name) < 0) C->LearnSpell(T.Name); I = BySpell(T.Name); }
 		bOk = I >= 0; if (bOk) TrialWith = I;
 	}
 	else if (T.Group == TEXT("scroll")) { C->AddItem(T.Name, 1); TrialUse = true; }
@@ -1797,7 +1799,7 @@ void URDRunSim::TrialMode(double Now)
 	ARDDungeonGenerator* G = Gen.Get(); URDCombatComponent* C = Cb.Get(); ACharacter* Ch = Cast<ACharacter>(Her.Get()); if (!Ch || Now < TrialWait) return;
 	if (C->IsDead()) { TrialFell = true; return; }          // (she comes back by herself; the trial goes on)
 	const FVector Ctr = G->GetStartRoomCenter();
-	auto Clear = [&]() { for (ARDMonster* M : G->GetMonsters()) if (IsValid(M) && !M->IsDead() && FVector::Dist2D(M->GetActorLocation(), Ctr) < 30000.f) M->ApplyDamage(1e9f, nullptr); };
+	auto Clear = [&]() { for (ARDMonster* M : G->GetMonsters()) if (IsValid(M) && !M->IsDead() && FVector::Dist2D(M->GetActorLocation(), Ctr) < 30000.f) M->ApplyDamage(1e9f, nullptr); for (ARDMonster* A : G->GetAllies()) if (IsValid(A)) A->Destroy(); };
 	if (TrialStep == 0)
 	{
 		if (TrialI >= Trials.Num())
@@ -1839,7 +1841,7 @@ void URDRunSim::TrialMode(double Now)
 	}
 	if (TrialStep == 2)
 	{
-		TrialT0 = Now; TrialHp0 = RDRunFoesHp(G, G->GetStartRoomCenter()); TrialDealt0 = C->DamageDealt; TrialTaken0 = C->DamageTaken; TrialAtt0 = C->AttacksMade; TrialHit0 = C->HitsLanded; TrialTook0 = C->HitsTaken; TrialSpent = 0.f; PrevMana = C->GetMana(); LastSeen = Now; TrialTypes.Reset(); TrialStep = 3; TrialUsed = false; TrialNextUse = Now;
+		TrialT0 = Now; TrialAlly0 = G->AllyDealt34; TrialHp0 = RDRunFoesHp(G, G->GetStartRoomCenter()); TrialDealt0 = C->DamageDealt; TrialTaken0 = C->DamageTaken; TrialAtt0 = C->AttacksMade; TrialHit0 = C->HitsLanded; TrialTook0 = C->HitsTaken; TrialSpent = 0.f; PrevMana = C->GetMana(); LastSeen = Now; TrialTypes.Reset(); TrialStep = 3; TrialUsed = false; TrialNextUse = Now;
 	}
 	const FTrial& T = Trials[TrialI];
 	// ---- the fight: hurt but never felled, her mana counted and given back
@@ -1866,7 +1868,7 @@ void URDRunSim::TrialMode(double Now)
 	O->SetNumberField(TEXT("hits_taken"), C->HitsTaken - TrialTook0); O->SetNumberField(TEXT("taken"), RDRunRound(C->DamageTaken - TrialTaken0)); O->SetNumberField(TEXT("mana"), RDRunRound(TrialSpent)); RDRunTally(O, TEXT("types"), TrialTypes);
 	if (T.Group == TEXT("item")) { O->SetNumberField(TEXT("hp_back"), RDRunRound(TrialGain)); O->SetNumberField(TEXT("mana_back"), RDRunRound(TrialGainMana)); }
 	O->SetNumberField(TEXT("max_hp"), RDRunRound(C->GetMaxHealth())); O->SetNumberField(TEXT("max_mana"), RDRunRound(C->GetMaxMana())); O->SetNumberField(TEXT("speed"), RDRunRound(Ch->GetCharacterMovement()->GetMaxSpeed())); O->SetBoolField(TEXT("fell"), TrialFell);
-	int32 Allies = 0; for (const ARDMonster* M : G->GetMonsters()) if (IsValid(M) && !M->IsDead() && M->IsAlly()) ++Allies;
-	O->SetNumberField(TEXT("allies"), Allies);
+	int32 Allies = 0; for (const ARDMonster* M : G->GetAllies()) if (IsValid(M) && !M->IsDead()) ++Allies;
+	O->SetNumberField(TEXT("allies"), Allies); O->SetNumberField(TEXT("allies_dealt"), RDRunRound(G->AllyDealt34 - TrialAlly0));
 	Emit(TEXT("trial"), O); ++TrialI; TrialStep = 0;
 }

@@ -64,6 +64,9 @@ def copy(d): n = type(d)(); n.import_text(d.export_text()); return n
 def onto_hand(Fn, Fo, grip):
     """the new mesh held where the old one was: grip' = inverse(Fn) x Fo x grip (things32_ue.py's)"""
     return ML.compose_transforms(ML.compose_transforms(ML.invert_transform(Fn), Fo), grip)
+def turned(a, grip):
+    """the hold turned in her hand, about the grip, until the barrel (+X) lies along `a`"""
+    return ML.compose_transforms(unreal.Transform(location=V(0, 0, 0), rotation=ML.make_rot_from_xz(V(*a), V(0, 0, 1)), scale=V(1, 1, 1)), grip)
 def fit_of(hero, d): return put(unreal.RDWeaponFit(), hero=nm(hero), weapon=d)
 
 
@@ -113,7 +116,7 @@ class Map:
                 likes = sum(q.get_editor_property("damage") for q in bs) / len(bs); rating = sum(q.get_editor_property("damage_rating") for q in bs) / len(bs)
                 du = float(max(round(life / D), 12)); sr = max(1, min(10, round(1 + (1.6 - c) * 9 / 1.05))); dr = max(1, min(10, round(rating * D / max(likes, 1.0)))); dur.append(du); spd.append(sr); dmg.append(dr)
                 fl = J["fx"]["flame_flash" if flame else "flash"]
-                put(d, name=nm(name), item=nm(name), mesh=mesh, grip=onto_hand(Fn, Fo, d0.get_editor_property("grip")), damage=D, durability=du, play_rate=rate, reach=float(x["reach"]), speed_rating=sr, damage_rating=dr, weapon_type="ranged gun", sound_key=nm(x["sound"]),
+                put(d, name=nm(name), item=nm(name), mesh=mesh, grip=turned(J["aim_turn"][hero], onto_hand(Fn, Fo, d0.get_editor_property("grip"))), damage=D, durability=du, play_rate=rate, reach=float(x["reach"]), speed_rating=sr, damage_rating=dr, weapon_type="ranged gun", sound_key=nm(x["sound"]),
                     damage_type=unreal.RDDamageType.FIRE if flame else unreal.RDDamageType.PIERCE, bolt_speed=float(x["speed"]), bolt_turn_rate=0.0, bolt_splash=0.0, bolt_range=0.0, bolt_stick_seconds=3.0 if x["draw_bolt"] else 0.0, show_loaded_bolt=False,
                     bolt_from_weapon=True, bolt_muzzle=ue(mz), bolt_effect=None if x["draw_bolt"] or flame else fx["tracer"], bolt_effect_scale=float(J["fx"]["tracer_scale"]), bolt_core_effect=None, burst_effect=None if flame else fx["hit"], burst_effect_scale=float(J["fx"]["hit_scale"]),
                     spell_light_color=unreal.LinearColor(fl[0], fl[1], fl[2], 1.0), spell_light_intensity=float(J["fx"]["flame_flash_strength" if flame else "flash_strength"]))
@@ -230,7 +233,8 @@ def run(P, folder="", again=False):
     names = {x["icon"] for k in ("guns", "blades", "shields", "armour", "wraps", "things") for x in J[k]} | {J["set_gun"]["icon"], J["blueprint"]["icon"]}
     A = arms(J, again); tex = TH.pictures(names, folder); fx = {k: load(J["fx"][k]) for k in ("tracer", "muzzle", "hit", "flame", "flame_muzzle")}; template = {}
     les = unreal.get_editor_subsystem(unreal.LevelEditorSubsystem); ues = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem); rows = []
-    for m in J["maps"]:
+    only = [m for m in os.environ.get("RD_LOOT34_MAPS", "").split("+") if m]          # (one map alone, for a test)
+    for m in only or J["maps"]:
         if not EAL.does_asset_exist(MAPS + m): P(f"no map {m}"); continue
         gc.collect(); unreal.SystemLibrary.execute_console_command(None, "obj gc"); assert les.load_level(MAPS + m), m
         g = unreal.GameplayStatics.get_actor_of_class(ues.get_editor_world(), unreal.RDDungeonGenerator)
@@ -243,6 +247,8 @@ def run(P, folder="", again=False):
                     G = d.get_editor_property("gun34")
                     if G.get_editor_property("magazine") > 0: rows.append(dict(gun=n, hero=h, clip=[a.get_name() for a in d.get_editor_property("attacks")], damage=round(d.get_editor_property("damage"), 2), cycle=round(cycle_of(d), 3), play_rate=round(d.get_editor_property("play_rate"), 3), durability=d.get_editor_property("durability"),
                         club=[a.get_name() for a in G.get_editor_property("club_attacks")], club_damage=round(G.get_editor_property("club_damage"), 2)))
+        if m == "bunkers":          # (the castle's start room gives an armour of each weight: a bunker's its own things)
+            have = {str(i.name) for i in g.get_editor_property("items")}; assert set(J["start_room"]) <= have, sorted(set(J["start_room"]) - have); g.set_editor_property("start_room_items", [unreal.Name(n) for n in J["start_room"]])
         g.modify(); assert les.save_current_level(), m; lacks = M.lacks; M = g = None; P(f"loot {m}: {txt}" + (f"; NOT made: {', '.join(lacks)}" if lacks else ""))
     if rows: json.dump({"_note": "written by 988 loot: each gun's fit as the bunkers have it", "guns": rows}, open(os.path.join(L34, "guns34_measured.json"), "w", encoding="utf-8", newline="\n"), indent=1)
     left = sorted(names - set(tex)); P("pictures: " + (f"NOT DONE for {', '.join(left)}" if left else f"all {len(names)}"))
