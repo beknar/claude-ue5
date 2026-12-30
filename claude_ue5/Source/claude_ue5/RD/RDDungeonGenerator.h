@@ -5683,8 +5683,8 @@ public:
 	// ---- PR 16 (RDList34g.cpp, 987 dinos, SourceArt/list34/dinos34_game.json): the steppes' 138 kinds more (rd.Dinos34), loaded as their herds come near
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List34") TArray<FRDDinoKind34> DinoKinds34;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List34") TArray<FRDDinoCompany34> DinoCompanies34;
-	/** the share of its cells (330 m) that hold a company; how near a big kind's herd is laid and how far off it goes (metres) */
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List34") float DinoChance34 = 0.62f;
+	/** the share of its cells (250 m) that hold a company; how near a big kind's herd is laid and how far off it goes (metres) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List34") float DinoChance34 = 0.8f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List34") float DinoReachM34 = 260.f;
 	/** a monster's row by its name: Monsters', else one of DinoKinds34's (its numbers: no mesh, no clips) */
 	const FRDMonsterDef* MonsterDef34(FName Name) const;

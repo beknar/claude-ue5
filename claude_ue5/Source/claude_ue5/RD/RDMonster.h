@@ -439,6 +439,10 @@ public:
 	void HerdGo34(const FVector& Place, const FVector& Drift, bool bFar);
 	FString HerdSay34() const;
 	float HerdSpeed34 = 0.f, HoldUntil34 = -100.f; bool bFarWalk34 = false;
+	/** a body of balls (a dinosaur) laid along the ground it stands or lies on (list 34, PR 16: RDList34g.cpp): its mesh's turn, degrees up at the head and down on its right */
+	void TickLean34(float Dt);
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List34") FVector2D GetLean34() const { return FVector2D(Lean34); }
+	FVector2f Lean34 = FVector2f::ZeroVector, LeanTo34 = FVector2f::ZeroVector; float LeanNext34 = 0.f, LeanHalf34 = -1.f; float FeetFore34 = 0.f, FeetHind34 = 0.f; bool bFourFeet34 = false; FQuat LeanBase34 = FQuat::Identity;
 	/** the list of 2026-11-20's eleventh phase: a roamer walked on to a point of its round (its trip there at once, no wait) */
 	void WalkTo15(const FVector& P) { Path.Reset(); Path.Add(P); Goal = P; StuckTime = 0.f; WaitTime = 0.f; }
 	/** the list of 2026-11-12's fourth phase (a lair hidden behind something): the cover's radius round HomeAt (cm; 0 none), in which

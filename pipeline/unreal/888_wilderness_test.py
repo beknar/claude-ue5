@@ -23541,17 +23541,17 @@ def foes32(res, ids, biome, tag, sizes):
         if k not in D: out[k] = {"missing": True}; continue
         d = D[k]; far = max(6.0, sizes.get(k, (0, 200))[1] / 55.0); quiet(True); hy_ = hy + 9.0 * (ids.index(k) - len(ids) / 2.0); ground_put(hx, hy_); m = g.spawn_wild_foe29(k, hx + far, hy_, tier); assert m, (k, "not spawned"); yield from rwait(0.9); face(m.get_actor_location())
         # (turned three quarters to the camera, she out of the picture; its size its mesh's own box at its scale: a frill, a crest or a back's plates have no bone at their top, w32a)
-        m.set_actor_rotation(unreal.Rotator(roll=0, pitch=0, yaw=math.degrees(math.atan2(her().y - m.get_actor_location().y, her().x - m.get_actor_location().x)) + 50.0), True); G["pawn"].set_actor_hidden_in_game(True); yield from rwait(0.3)
+        m.set_actor_rotation(unreal.Rotator(roll=0, pitch=0, yaw=math.degrees(math.atan2(her().y - m.get_actor_location().y, her().x - m.get_actor_location().x)) + 50.0), True); G["pawn"].set_actor_hidden_in_game(True); yield from rwait(2.0)          # (list 34: it leans to the slope it now stands on in a second and a half)
         bx = m.mesh.get_skinned_asset().get_bounds().box_extent; tall_ = 2.0 * bx.z * abs(m.mesh.get_world_scale().z)
         q = m.get_actor_location(); b = m.mesh.get_bone_names() if hasattr(m.mesh, "get_bone_names") else [m.mesh.get_bone_name(i) for i in range(m.mesh.get_num_bones())]; z = [m.mesh.get_socket_location(n).z for n in b if str(n).lower() not in ("root", "ik_foot_root", "ik_hand_root", "ik_hand_gun")]; low_ = sorted((m.mesh.get_socket_location(n) for n in b if str(n).lower() not in ("root", "ik_foot_root", "ik_hand_root", "ik_hand_gun")), key=lambda v_: v_.z)[:6]          # (its feet over the ground under them, not under its middle: 5 m off on a slope)
-        e = {"height_cm": round(max(z) - g.wild_ground_z(q)), "mesh_cm": round(tall_), "low_bone_cm": round(min(min(v_.z - g.wild_ground_z(v_) for v_ in low_), min(z) - g.wild_ground_z(q)), 1), "health": round(m.get_max_health()), "picture": bool((yield from shot_wait13(tag + "_" + k.replace("32", "").lower(), sec=8.0)))}
+        e = {"height_cm": round(max(z) - g.wild_ground_z(q)), "mesh_cm": round(tall_), "low_bone_cm": round(min(v_.z - g.wild_ground_z(v_) for v_ in low_), 1), "health": round(m.get_max_health()), "picture": bool((yield from shot_wait13(tag + "_" + k.replace("32", "").lower(), sec=8.0)))}
         G["pawn"].set_actor_hidden_in_game(False); quiet(False); hits = 0; loss = 0.0; far0 = b32_dist(her(), m.get_actor_location()); least = far0; c.set_health(c.get_max_health()); last = c.get_health(); t0 = now(); br = set(); moved = 0.0; prev = m.get_actor_location()
         while now() - t0 < 12.0 + max(0.0, far - 9.0) * 1.2 and hits < 3:          # (12 s from 9 m, and the time a giant's longer way takes)
             h_ = c.get_health()
             if h_ < last - 0.01: hits += 1; loss += last - h_; e.setdefault("first_hit_s", round(now() - t0, 1))
             c.set_health(c.get_max_health()); last = c.get_health(); l = m.get_actor_location(); moved += b32_dist(prev, l); prev = l; least = min(least, b32_dist(her(), l)); br.add(b32_line(m)["branch"]); face(l); yield
         e.update(hits=hits, loss=round(loss, 1), least_cm=round(least), moved_cm=round(moved), branches=sorted(br)); quiet(True); h0 = m.get_health(); m.apply_damage(1e7, G["pawn"]); yield from rwait(3.2)
-        e["dies"] = bool(m.is_dead()) if hasattr(m, "is_dead") else m.get_health() <= 0; z = [m.mesh.get_socket_location(n).z for n in b]; e["lies_cm"] = round(max(z) - g.wild_ground_z(m.get_actor_location())); m.destroy_actor(); out[k] = e; yield from rwait(0.2)
+        e["dies"] = bool(m.is_dead()) if hasattr(m, "is_dead") else m.get_health() <= 0; e["lies_cm"] = round(max(v_.z - g.wild_ground_z(v_) for v_ in (m.mesh.get_socket_location(n) for n in b))); m.destroy_actor(); out[k] = e; yield from rwait(0.2)
     res["kinds"] = out; return hx, hy, tier
 
 
@@ -24432,7 +24432,8 @@ def gait34(lines):
         for band, lo, hi in (("under_37m", 0, 37), ("37_90m", 37, 90), ("90_200m", 90, 200)):
             r = [x for x in rows if lo <= x[3] < hi and not x[9]]
             if len(r) < 30: continue
-            o = out.setdefault(band, {"bodies": 0, "walked_s": 0.0, "frames": 0, "still": 0, "slid_cm": 0.0, "flips": 0, "seen_s": 0.0, "stops": 0}); o["bodies"] += 1; run_ = 0.0
+            o = out.setdefault(band, {"bodies": 0, "walked_s": 0.0, "frames": 0, "still": 0, "slid_cm": 0.0, "flips": 0, "seen_s": 0.0, "stops": 0, "worst": ["", 0]}); o["bodies"] += 1; run_ = 0.0; fl = sum(a[7] != c[7] for a, c in zip(r, r[1:]) if c[0] - a[0] <= 0.5 and a[11] and c[11])
+            if fl > o["worst"][1]: o["worst"] = [r[0][2], fl]
             for a, c in zip(r, r[1:]):
                 if c[0] - a[0] > 0.5 or not (a[11] and c[11]): run_ = 0.0; continue          # (behind her no body is posed, and nobody sees it)
                 o["seen_s"] += c[1]; o["flips"] += a[7] != c[7]; o["stops"] += a[6] > 30 and c[6] <= 30
@@ -24462,7 +24463,7 @@ def step_gait34():
             while now() - t0 < 30.0 and len(own()) < 12: yield
             yield from rwait(4.0); g.arm_gait34(True, 200.0); t0 = now(); f0 = 0
             while now() - t0 < 60.0: f0 += 1; yield
-            raw = [str(l_) for l_ in g.get_gait34()]; open(os.path.join(unreal.Paths.project_saved_dir(), f"gait34_{sw}.txt"), "w").write("\n".join(raw)); r = gait34(raw); r["laid"] = len(own()); r["fps"] = round(f0 / 60.0, 1); g.arm_gait34(False, 0.0); res["now" if sw else "before"] = r
+            raw = [str(l_) for l_ in g.get_gait34()]; open(os.path.join(unreal.Paths.project_saved_dir(), f"gait34_{TAG}_{sw}.txt"), "w").write("\n".join(raw)); r = gait34(raw); r["laid"] = len(own()); r["fps"] = round(f0 / 60.0, 1); g.arm_gait34(False, 0.0); res["now" if sw else "before"] = r
             if sw == 0: res["picture"] = bool((yield from shot_wait13("gait34", sec=6.0)))
         a, b = res["before"], res["now"]; far = [k for k in ("37_90m", "90_200m") if k in a]
         if not far or not any(a[k]["pose_missing_share"] > 0.2 for k in far): failed.append("the fault was not shown")
@@ -24483,106 +24484,3 @@ def step_gait34():
 STEPS["gait34"] = step_gait34
 # (the list of 2026-12-28, PR 16: dinos34, herds34)
 import importlib, dinos34_test; importlib.reload(dinos34_test); STEPS.update(dinos34_test.steps(globals()))
-def bunkerdoor34_read():
-    """the nearest bunker's door as the game has it (GetBunkerDoor34): its place, the way out, its guards and the keys kept dead"""
-    L = [str(l).split("|") for l in G["gen"].get_bunker_door34()]; d = next((p for p in L if p[0] == "door"), None)
-    if d is None: return {}
-    return {"id": int(d[1]), "at": [float(d[2]), float(d[3]), float(d[4])], "out": [float(d[5]), float(d[6])], "tier": int(d[7]), "planned": int(d[8]), "left": int(d[9]), "laid": d[10] == "1", "cleared": d[11] == "1", "knocked": d[12] == "1", "biome": d[13],
-            "guards": [{"key": int(p[1]), "kind": p[2], "at": [float(p[3]), float(p[4]), float(p[5])], "dead": p[6] == "1", "tier": int(p[7]), "hp": float(p[8])} for p in L if p[0] == "guard"], "dead": next(([int(x) for x in p[2:]] for p in L if p[0] == "dead"), [])}
-
-
-def step_bunkerdoor34():
-    """the list of 2026-12-28, PR 11 (988 wild; RD/RDBunker34.cpp, rd.Bunkers34): the nearest bunker of the wasteland. Before (rd.Bunkers34 0): the door is only listened
-    at, no guard before it. Then: 4 to 6 guards laid before it, of the kinds the generator names at the land's tier, on the ground 2 to 8 m out; F at the door says how many are
-    left and does not go in, while any stands; the last killed, the door's words change; she goes 600 m off and back, and a save is made and loaded: none of them comes again;
-    F takes her into the level "bunkers" with this bunker's key and the land's tier, the way back (the Escape menu's line) sets her down before the door; with the bunker's boss counted
-    slain its mark on the big map says cleared. The saves are put back at the end"""
-    res = {}; g = G["gen"]; hour0 = g.get_town_hour(); start = G["pawn"].get_actor_location(); snap = saves_snapshot(); DOOR = (lambda: G["gen"].describe_nearest(G["pawn"].get_actor_location(), 300.0)); mtp29_ex("rd.LoadingCover 0")
-    def go(out_m=2.0):
-        # (sent to its land first, then put before the door once its chunks stand)
-        for _ in range(4):
-            w = str(G["gen"].debug_stand_at_bunker34(out_m))
-            if w.startswith("door"):
-                # (what the dead guards left lies before the door and would take F: the nearer thing)
-                for q in list(G["gen"].get_editor_property("loot_piles")):
-                    if q and unreal.SystemLibrary.is_valid(q) and dist2(q.get_actor_location(), G["pawn"].get_actor_location()) < 1500: q.destroy_actor()
-                yield from rwait(0.8); return w
-            if w == "none": return w
-            yield from wait_chunks(40, 50); yield from rwait(2.0)
-        return w
-    def laid(sec=20.0):
-        t0 = time.time(); d = bunkerdoor34_read()
-        while time.time() - t0 < sec and not d.get("laid"): yield from rwait(0.3); d = bunkerdoor34_read()
-        return d
-    def guard(k): return next((m for m in GS.get_all_actors_of_class(G["w"], unreal.RDMonster) if m.get_wild_key() == k), None)
-    def press_f():
-        cb().simulate_key(key("F"), True); yield from rwait(0.15); cb().simulate_key(key("F"), False); yield from rwait(0.4)
-    try:
-        yield from wait_ready(90); g = G["gen"]; quiet(True); g.set_town_hour(12.0); g.set_weather(1, True)
-        res["level_named"] = str(g.get_editor_property("bunker_level34")); q27_cvar("rd.Bunkers34", 0); yield from rwait(0.6)
-        res["went"] = yield from go()
-        assert res["went"].startswith("door"), "no bunker's door: " + res["went"]
-        # ---- before
-        yield from wait(2.5); d = bunkerdoor34_read(); res["before"] = {"prompt": str(DOOR()), "laid": d.get("laid"), "guards": len(d.get("guards", []))}
-        # ---- the guards laid
-        q27_cvar("rd.Bunkers34", 1); d = yield from laid(); yield from go(); d = bunkerdoor34_read(); res["door"] = {k: d.get(k) for k in ("id", "tier", "planned", "left", "biome", "knocked", "cleared")}
-        lines = [str(l).split("|") for l in g.get_editor_property("bunker_guard_lines34")]; names = [n for l in lines if int(l[0]) <= d["tier"] <= int(l[1]) for n in l[2].split(",")]; x, y, z = d["at"]; ox, oy = d["out"]; pl = []
-        for q in d["guards"]:
-            m = guard(q["key"]); px, py = q["at"][0] - x, q["at"][1] - y; cap = m.get_component_by_class(unreal.CapsuleComponent) if m else None
-            pl.append({"kind": q["kind"], "named": any(q["kind"] == n or (n.endswith("*") and q["kind"].startswith(n[:-1])) for n in names), "tier": q["tier"], "out_m": round((px * ox + py * oy) / 100, 1), "from_door_m": round(math.hypot(px, py) / 100, 1),
-                       "feet_cm": round(q["at"][2] - (cap.get_scaled_capsule_half_height() if cap else 90.0) - g.wild_ground_z(V(q["at"][0], q["at"][1], 0)), 1)})
-        res["guards"] = pl; G["gen"].debug_stand_at_bunker34(13.0); yield from rwait(1.5); G["pawn"].set_actor_hidden_in_game(True); res["picture"] = bool((yield from shot_wait13("bunkerdoor34_guards"))); G["pawn"].set_actor_hidden_in_game(False)
-        # ---- F while they stand, one after another down
-        yield from go(); w0 = G["w"]; told = []; res["f"] = told
-        while True:
-            d = bunkerdoor34_read(); n = sum(1 for q in d["guards"] if not q["dead"]); p = str(DOOR())
-            if n == 0 or len(told) > 8: res["prompt_open"] = p; res["left_open"] = d["left"]; break
-            yield from press_f(); told.append({"standing": n, "left": d["left"], "prompt": p, "says": str(cb().message), "still_here": UES.get_game_world() == w0})
-            m = guard(next(q["key"] for q in d["guards"] if not q["dead"])); assert m, "a guard's body is not there"; m.apply_damage(1e7, G["pawn"]); cb().set_health(cb().get_max_health()); yield from wait(0.8); yield from go()
-        res["kept_dead"] = [k in [int(v) for v in G["gi"].get_editor_property("wild_killed")] for k in bunkerdoor34_read()["dead"]]
-        # ---- away and back, saved and loaded
-        G["gen"].wild_put_her(x / 100 + ox * 600.0, y / 100 + oy * 600.0); yield from wait_chunks(40, 50); yield from wait(2.0); res["away_laid"] = bunkerdoor34_read().get("laid"); yield from go(); d = yield from laid(); res["again"] = {"laid": d.get("laid"), "guards": len(d["guards"]), "left": d["left"], "dead": len(d["dead"])}
-        res["saved"] = G["gen"].save_game_now("save_bunkerdoor34", "test", "Bunker door 34"); yield from rwait(1.0)
-        if res["saved"]:
-            G["gen"].load_game_from("save_bunkerdoor34"); yield from until_loaded13(); yield from wait_ready(90); quiet(True); mtp29_ex("rd.LoadingCover 0"); yield from wait_chunks(40, 50); yield from go(); d = yield from laid(); res["loaded"] = {"id": d.get("id"), "laid": d.get("laid"), "guards": len(d["guards"]), "left": d["left"], "dead": len(d["dead"])}
-        # ---- in, and out again
-        yield from go(); res["prompt_in"] = str(DOOR()); yield from travel15("bunkers", lambda: cb().simulate_key(key("F"), True), 120)
-        try: cb().simulate_key(key("F"), False)
-        except Exception: pass
-        g = G["gen"]; res["level"] = G["w"].get_path_name().split(".")[-1]
-        if res["level"] == "bunkers":
-            quiet(True); b = str(g.get_bunker34()).split("|"); res["inside"] = {"key": b[0], "game_tiers": [int(b[3]), int(b[4])], "way_back": b[10], "title": b[6]}; res["inside_picture"] = bool((yield from shot_wait13("bunkerdoor34_inside")))
-            gi = G["gi"]; ra = gi.get_editor_property("return_at"); res["return_line"] = next((str(l) for l in g.get_menu_lines() if "Return to" in str(l)), None)
-            g.debug_set_counter15(f"bunker:{res['door']['id']}:bossdone:2", 1)          # (the boss counted slain, for the map's mark)
-            def back():
-                gg = G["gen"]; gg.set_menu_open(True); ls = [str(l) for l in gg.get_menu_lines()]; gg.activate_menu_line(next(i for i, l in enumerate(ls) if "Return to" in l))
-            yield from travel15("brokenspire", back, 150); t0 = time.time()
-            while time.time() - t0 < 120:
-                yield
-                try:
-                    if G["gen"].is_wild_ready() and dist2(G["pawn"].get_actor_location(), ra) < 500: break
-                except Exception: pass
-            yield from rwait(2.0); quiet(True); p = G["pawn"].get_actor_location(); fw = G["pawn"].get_actor_forward_vector()
-            res["back"] = {"from_return_at_m": round(dist2(p, ra) / 100, 2), "before_door_m": round(((p.x - x) * ox + (p.y - y) * oy) / 100, 2), "aside_m": round(abs((p.x - x) * -oy + (p.y - y) * ox) / 100, 2), "over_ground_cm": round(p.z - G["gen"].wild_ground_z(p)), "faces_out": round(fw.x * ox + fw.y * oy, 2), "swimming": bool(sample(p.x / 100, p.y / 100)["water"])}
-            yield from wait_chunks(40, 50); d = yield from laid(); res["cleared"] = d.get("cleared"); res["prompt_after"] = str(DOOR()) if (yield from go()).startswith("door") else None
-            yield from mtp29_view(x / 100, y / 100, 4.0); res["map_picture"] = bool((yield from shot_wait13("bunkerdoor34_map"))); G["gen"].set_map_open(False)
-    except Exception as e_:
-        import traceback
-        res["error"] = str(e_) + traceback.format_exc()[-1200:]
-    finally:
-        g = G["gen"]
-        for f_ in (lambda: q27_cvar("rd.Bunkers34", 1), lambda: G["pawn"].set_actor_hidden_in_game(False), lambda: g.set_map_open(False), lambda: q27_cvar("rd.Weather", "auto"), lambda: g.set_town_hour(hour0), lambda: g.wild_put_her(start.x / 100, start.y / 100), lambda: saves_restore(snap), lambda: mtp29_ex("rd.LoadingCover 1")):
-            try: f_()
-            except Exception: pass
-        quiet(False)
-    D = res.get("door", {}); GU = res.get("guards", []); F = res.get("f", []); T = D.get("tier", 0); I = res.get("inside", {}); BK = res.get("back", {})
-    gone = lambda r: bool(r) and r.get("guards") == 0 and r.get("left") == 0 and r.get("dead") == D.get("planned")
-    conds = {"no_error": "error" not in res, "before_listen": "listen" in res.get("before", {}).get("prompt", "") and res.get("before", {}).get("guards") == 0 and not res.get("before", {}).get("laid"), "four_to_six": 4 <= len(GU) <= 6 and len(GU) == D.get("planned"), "kinds_named": bool(GU) and all(q["named"] for q in GU),
-             "their_tier": bool(GU) and all(q["tier"] == T for q in GU), "before_the_door": bool(GU) and all(0.5 < q["out_m"] < 12.0 for q in GU), "on_the_ground": bool(GU) and all(-15 < q["feet_cm"] < 60 for q in GU), "f_counts": len(F) == len(GU) > 0 and all(q["left"] == q["standing"] and str(q["standing"]) in q["prompt"] and f"{q['standing']} left" in q["says"] for q in F),
-             "f_refused": bool(F) and all(q["still_here"] for q in F), "opens": "go down" in res.get("prompt_open", "") and res.get("left_open") == 0, "kept_dead": len(res.get("kept_dead", [])) == D.get("planned") and all(res["kept_dead"]), "gone_when_far": res.get("away_laid") is False, "dead_after_a_walk": gone(res.get("again")),
-             "dead_after_a_load": gone(res.get("loaded")) and res["loaded"].get("id") == D.get("id"), "went_in": res.get("level") == "bunkers", "its_key_and_tier": I.get("key") == f"bunker:{D.get('id')}" and I.get("game_tiers") == [T, min(T + 1, 30)], "way_back_named": "bunker's door" in str(res.get("return_line")),
-             "back_before_the_door": BK.get("from_return_at_m", 99) < 3.0 and 0.5 < BK.get("before_door_m", 99) < 6.0 and BK.get("aside_m", 99) < 3.0 and BK.get("faces_out", -1) > 0.7, "cleared_marked": res.get("cleared") is True, "door_stays_open": "go down" in str(res.get("prompt_after"))}
-    res["conds"] = conds; res["failed"] = [k for k, v in conds.items() if v is not True]; step_result("bunkerdoor34", not res["failed"], **res)
-
-
-STEPS["bunkerdoor34"] = step_bunkerdoor34

@@ -1,0 +1,202 @@
+{
+ "tag": "d16tw",
+ "plan": [
+  "matrix34",
+  "herds34"
+ ],
+ "level": "brokenspire",
+ "steps": [
+  {
+   "step": "matrix34",
+   "ok": true,
+   "runs": [
+    {
+     "full": 0,
+     "errors": 12,
+     "by": [
+      10,
+      0,
+      2
+     ]
+    },
+    {
+     "full": 1,
+     "errors": 0,
+     "by": [
+      0,
+      0,
+      0
+     ]
+    }
+   ],
+   "conds": {
+    "no_error": true,
+    "none_with_full_groups": true,
+    "shown_before": true
+   },
+   "failed": []
+  },
+  {
+   "step": "herds34",
+   "ok": true,
+   "goto": "ok|dinosaur steppes|1773|22659|1.35|1",
+   "count": {
+    "herds": 401,
+    "list32": 53,
+    "kinds": 119,
+    "families": {
+     "runners": 51,
+     "duckbills": 31,
+     "birds": 29,
+     "longnecks": 28,
+     "sailbacks": 27,
+     "flyers": 27,
+     "horned": 26,
+     "armoured": 24,
+     "dragonfly": 23,
+     "hunters": 23,
+     "birdmimics": 20,
+     "lizard": 20,
+     "raptors": 17,
+     "eggthieves": 17,
+     "scytheclaws": 16,
+     "plated": 14,
+     "boneheads": 8
+    },
+    "companies": {
+     "FernRunners": 41,
+     "Threehorns": 35,
+     "LongnecksAtTheWater": 30,
+     "WaterBirds": 25,
+     "DuckbillsAtTheWater": 25,
+     "Hunter": 23,
+     "Plains": 22,
+     "Reeds": 21,
+     "Longnecks": 20,
+     "Small": 19,
+     "Fishers": 18,
+     "Rookery": 14,
+     "Drinkers": 13,
+     "Scytheclaws": 13,
+     "Giants": 12,
+     "Grazers": 11,
+     "Browsers": 11,
+     "OpenDuckbills": 11,
+     "WoodHunter": 11,
+     "SmallAtTheShore": 8,
+     "Raptors": 8,
+     "Fast": 6,
+     "WoodRaptors": 3,
+     "Boneheads": 1
+    },
+    "places": {
+     "open": 156,
+     "water": 154,
+     "woods": 91
+    },
+    "in_the_water": 0,
+    "asked_s": 5.9
+   },
+   "way": {
+    "deg": 90,
+    "steppes_share": 1.0
+   },
+   "off": {
+    "herds_met": 2,
+    "kinds_met": 4,
+    "names": [
+     "Dino_Compsognathus32",
+     "Dino_Compsognathus32_B",
+     "Dino_Triceratops32",
+     "Dino_Triceratops32_B"
+    ],
+    "bodies_most": 21,
+    "bodies_mean": 7.9,
+    "new_bodies_most": 0,
+    "air_most": 0,
+    "frame_ms_median": 27.0,
+    "frame_ms_p95": 64.7,
+    "state": {
+     "kinds": 138,
+     "companies": 24,
+     "loaded": 0,
+     "bad": 0,
+     "herds": 0,
+     "bodies": 0,
+     "air": 0,
+     "theirs": 4,
+     "laid": 0,
+     "kinds_laid": 0,
+     "tick_ms": 0.0014,
+     "tick_most_ms": 0.199
+    },
+    "took_s": 215
+   },
+   "on": {
+    "herds_met": 13,
+    "kinds_met": 14,
+    "names": [
+     "Dino_Caudipteryx34",
+     "Dino_Coelophysis34",
+     "Dino_Compsognathus32",
+     "Dino_Compsognathus32_B",
+     "Dino_Deinocheirus34",
+     "Dino_Dicraeosaurus34",
+     "Dino_Dromaeosaurus34",
+     "Dino_Eoraptor34",
+     "Dino_Gigantspinosaurus34",
+     "Dino_Majungasaurus34",
+     "Dino_Polyglyphanodon34",
+     "Dino_Torosaurus34",
+     "Dino_Triceratops32",
+     "Dino_Triceratops32_B"
+    ],
+    "bodies_most": 39,
+    "bodies_mean": 15.6,
+    "new_bodies_most": 26,
+    "air_most": 3,
+    "frame_ms_median": 29.4,
+    "frame_ms_p95": 67.4,
+    "state": {
+     "kinds": 138,
+     "companies": 24,
+     "loaded": 8,
+     "bad": 0,
+     "herds": 6,
+     "bodies": 16,
+     "air": 0,
+     "theirs": 4,
+     "laid": 52,
+     "kinds_laid": 12,
+     "tick_ms": 0.0426,
+     "tick_most_ms": 5.099
+    },
+    "took_s": 218
+   },
+   "conds": {
+    "no_error": true,
+    "found_more_often": true,
+    "many_kinds": true,
+    "most_families": true,
+    "none_in_the_water": true,
+    "more_met_on_the_way": true,
+    "kinds_met": true,
+    "none_with_0": true,
+    "bodies_capped": true,
+    "nothing_missing": true,
+    "its_own_time": true
+   },
+   "failed": []
+  }
+ ],
+ "windows_hidden": "claude_ue5 - Unreal Editor, Message Log",
+ "square_dyn_res_found": 1,
+ "shots": [
+  "wd_d16tw_h34_400.png",
+  "wd_d16tw_h34_1000.png",
+  "wd_d16tw_h34_1600.png"
+ ],
+ "error": null,
+ "saves_put_back": 1,
+ "windows_shown_again": 2
+}

@@ -6,6 +6,8 @@
 // rd.Degen28 the seconds between scans (0, the default: none; round r12d found the blood's hidden drops with it).
 
 #include "CoreMinimal.h"
+#include "RDWild.h"
+#include "Components/HierarchicalInstancedStaticMeshComponent.h"
 #include "Engine/Engine.h"
 #include "Engine/World.h"
 #include "Engine/StaticMesh.h"
@@ -20,6 +22,26 @@
 #include "UObject/UObjectIterator.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogRDDegen28, Log, All);
+
+// The list of 2026-12-28: the lines "InverseFast(), trying to invert a non-invertible matrix" in the wilds, and the check they ended in now and then (LumenMeshCards.cpp's
+// WorldOBB, which stops the editor and a Development game), were the wilds' plants: a chunk's group was registered empty and given its plants in parts over frames, and the
+// renderer's distance fields read places of it that were not there yet. A group is registered when all its plants are in it (888 matrix34, three far places: 36 and 10 lines
+// the old way, 0 this way).
+static TAutoConsoleVariable<int32> CVarRDPlantsFull34(TEXT("rd.PlantsFull34"), 1, TEXT("The wilds' plant groups registered once a chunk's plants are all in them (1), or empty and filled after, as before (0)"));
+void RDPlantsHold34(UHierarchicalInstancedStaticMeshComponent* H)
+{
+	if (!H) return;
+	if (CVarRDPlantsFull34.GetValueOnGameThread() > 0) H->bAutoRebuildTreeOnInstanceChanges = false; else H->RegisterComponent();
+}
+void RDPlantsDone34(const TArray<TObjectPtr<UHierarchicalInstancedStaticMeshComponent>>& Hs)
+{
+	for (UHierarchicalInstancedStaticMeshComponent* H : Hs)
+		if (IsValid(H) && !H->bAutoRebuildTreeOnInstanceChanges)
+		{
+			H->bAutoRebuildTreeOnInstanceChanges = true; if (!H->IsRegistered()) H->RegisterComponent();
+			H->BuildTreeIfOutdated(true, false);
+		}
+}
 
 static TAutoConsoleVariable<float> CVarRDDegen28(TEXT("rd.Degen28"),
 0.0f,

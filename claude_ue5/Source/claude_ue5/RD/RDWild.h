@@ -1095,3 +1095,7 @@ public:
 	TArray<FStair29> Stairs29;
 	virtual void Destroyed() override;
 };
+
+/** the list of 2026-12-28: a chunk's plant groups registered when all its plants are in them (RDDegen28.cpp, rd.PlantsFull34): Hold instead of RegisterComponent, Done after the last */
+void RDPlantsHold34(UHierarchicalInstancedStaticMeshComponent* H);
+void RDPlantsDone34(const TArray<TObjectPtr<UHierarchicalInstancedStaticMeshComponent>>& Hs);

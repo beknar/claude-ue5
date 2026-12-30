@@ -1,0 +1,117 @@
+{
+ "tag": "d16dw",
+ "plan": [
+  "lean34"
+ ],
+ "level": "brokenspire",
+ "steps": [
+  {
+   "step": "lean34",
+   "ok": true,
+   "goto": "ok|dinosaur steppes|-6571|10022|12.05|1",
+   "slope_deg": 9.0,
+   "at": [
+    -7066,
+    9887
+   ],
+   "Shantungosaurus_0": {
+    "feet_cm": {
+     "hand_l": -25,
+     "hand_r": -23,
+     "foot_l": 28,
+     "foot_r": 29
+    },
+    "lean_alive": [
+     0.0,
+     0.0
+    ],
+    "lean_dead": [
+     0.0,
+     0.0
+    ],
+    "head_cm": -14,
+    "tail_cm": 116,
+    "picture": true
+   },
+   "Diplodocus_0": {
+    "feet_cm": {
+     "hand_l": -20,
+     "hand_r": -18,
+     "foot_l": 26,
+     "foot_r": 27
+    },
+    "lean_alive": [
+     0.0,
+     0.0
+    ],
+    "lean_dead": [
+     0.0,
+     0.0
+    ],
+    "head_cm": -131,
+    "tail_cm": 197,
+    "picture": true
+   },
+   "Shantungosaurus_1": {
+    "feet_cm": {
+     "hand_l": 23,
+     "hand_r": 25,
+     "foot_l": 31,
+     "foot_r": 31
+    },
+    "lean_alive": [
+     9.1,
+     0.2
+    ],
+    "lean_dead": [
+     9.1,
+     0.4
+    ],
+    "head_cm": 73,
+    "tail_cm": 20,
+    "picture": true
+   },
+   "Diplodocus_1": {
+    "feet_cm": {
+     "hand_l": 24,
+     "hand_r": 26,
+     "foot_l": 29,
+     "foot_r": 30
+    },
+    "lean_alive": [
+     9.2,
+     0.2
+    ],
+    "lean_dead": [
+     9.2,
+     0.4
+    ],
+    "head_cm": 36,
+    "tail_cm": 8,
+    "picture": true
+   },
+   "ends_apart_cm": {
+    "level": 328,
+    "leaning": 53
+   },
+   "conds": {
+    "no_error": true,
+    "level_before": true,
+    "leans": true,
+    "its_ends_nearer_the_ground": true
+   },
+   "failed": []
+  }
+ ],
+ "windows_hidden": "claude_ue5 - Unreal Editor, Message Log",
+ "square_dyn_res_found": 1,
+ "shots": [
+  "wd_d16dw_lean34_shantungosaurus_0.png",
+  "wd_d16dw_lean34_diplodocus_0.png",
+  "wd_d16dw_lean34_shantungosaurus_1.png",
+  "wd_d16dw_lean34_diplodocus_1.png"
+ ],
+ "error": null,
+ "saves_put_back": 1,
+ "windows_shown_again": 2
+}

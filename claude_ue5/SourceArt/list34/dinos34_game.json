@@ -1,6 +1,6 @@
 {
  "about": "Made by pipeline/blender_numpy/dinos34_game.py from dinos34.json and dinos34_measured.json: do not edit; 987 dinos puts it on brokenspire (docs/improvements34_plan.md, PR 16)",
- "grid": {"chance": 0.62, "reach_m": 260, "drop_m": 340},
+ "grid": {"chance": 0.8, "reach_m": 260, "drop_m": 340},
  "companies": [
   {"id": "LongnecksAtTheWater", "place": "water", "weight": 3.0, "parts": [{"families": ["longnecks"], "chance": 1, "share": 1, "off_m": 0}, {"families": ["duckbills"], "chance": 0.8, "share": 0.6, "off_m": 45}, {"families": ["flyers"], "chance": 0.6, "share": 1, "off_m": 0}, {"families": ["birds"], "chance": 0.5, "share": 0.8, "off_m": 0}]},
   {"id": "DuckbillsAtTheWater", "place": "water", "weight": 2.4, "parts": [{"families": ["duckbills"], "chance": 1, "share": 1, "off_m": 0}, {"families": ["horned", "armoured"], "chance": 0.45, "share": 0.6, "off_m": 50}, {"families": ["birds"], "chance": 0.6, "share": 0.8, "off_m": 0}, {"families": ["dragonfly"], "chance": 0.3, "share": 1, "off_m": 0}]},

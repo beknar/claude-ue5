@@ -1,6 +1,6 @@
 // The user's list of 2026-12-28, PR 16 (docs/improvements34_plan.md): "there should be over 130 kinds of dinosaurs ... they should be found more often": 138 kinds more on the
 // dinosaur steppes, beside list 32's thirteen (RDList32c.cpp), which stay as they are.
-//   - A second grid of cells (330 m) over list 32's: a cell holds a company or none (DinoChance34), a function of the world's seed alone. Its place is what the land is there:
+//   - A second grid of cells (250 m) over list 32's: a cell holds a company or none (DinoChance34), a function of the world's seed alone. Its place is what the land is there:
 //     by fresh water, in the woods, in the open; the company is drawn among those of that place (long-necks and duckbills by the water, runners in the ferns, hunters by
 //     themselves), each of its parts a herd of one kind of the families it asks for.
 //   - A kind's mesh and clips are loaded as a herd of it comes near and let go 20 s after the last one went (soft references: 138 kinds in memory would be some gigabytes).
@@ -26,6 +26,7 @@
 #define RDL34G_POOLS 0
 #endif
 #include "Animation/AnimationAsset.h"
+#include "AnimationRuntime.h"
 #include "Animation/Skeleton.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Engine/AssetManager.h"
@@ -47,7 +48,8 @@ namespace
 	TAutoConsoleVariable<int32> CVarRDDinos34(TEXT("rd.Dinos34"), 1, TEXT("The dinosaur steppes' 138 kinds more and their companies (1), or list 32's thirteen alone (0)"));
 	TAutoConsoleVariable<int32> CVarRDDinoBodies34(TEXT("rd.DinoBodies34"), 40, TEXT("The most bodies of both lists' herds in the wilds at a time (at least 16 of them for the new kinds)"));
 	TAutoConsoleVariable<int32> CVarRDDinoAir34(TEXT("rd.DinoAir34"), 24, TEXT("The most pterosaurs, water birds and dragonflies flying and swimming at a time"));
-	constexpr double RDL34gCell = 330.0;
+	TAutoConsoleVariable<int32> CVarRDLean34(TEXT("rd.Lean34"), 1, TEXT("The dinosaurs lie along the ground's slope when dead, and those on four feet stand along it (0: always level)"));
+	constexpr double RDL34gCell = 250.0;
 	constexpr int64 RDL34gKeys = 18LL << 40;
 	constexpr int32 RDL34gIds = 0x4000000, RDL34gTests = 0x8000000;
 	int64 RDL34gKey(int32 Id, int32 N) { return RDL34gKeys + (int64)(uint32)Id * 32 + (N & 31); }
@@ -274,7 +276,7 @@ bool ARDDungeonGenerator::LayDinoAir34(FRDDinos34::FLaid& L, int32 N, const FVec
 	else if (K.Way == RDL34gBird)
 	{
 		const double Rr = 2.2 * FMath::Sqrt((double)N), Aa = N * 2.39996 + H.Phase; if (Rr + 1.8 > H.PondR || !K.Swim.Get()) return false;
-		B.R = 90.f + 40.f * F0; B.Speed = 30.f + 15.f * F1; B.A = F1 * 2.f * PI; B.C = FVector((H.Pond.X + Rr * FMath::Cos(Aa)) * 100.0, (H.Pond.Y + Rr * FMath::Sin(Aa)) * 100.0, H.Surface); B.At = B.C + FVector(FMath::Cos(B.A), FMath::Sin(B.A), 0.0) * B.R;
+		B.R = 90.f + 40.f * F0; B.Speed = 30.f + 15.f * F1; B.A = F1 * 2.f * PI; B.C = FVector((H.Pond.X + Rr * FMath::Cos(Aa)) * 100.0, (H.Pond.Y + Rr * FMath::Sin(Aa)) * 100.0, H.Surface - K.WaterlineCm * K.Row.Scale); B.At = B.C + FVector(FMath::Cos(B.A), FMath::Sin(B.A), 0.0) * B.R;
 	}
 	else
 	{
@@ -589,4 +591,44 @@ void ARDDungeonGenerator::ClearTestDinos34()
 {
 	if (!DinosNow34.IsValid()) return;
 	TArray<int32> Ids; DinosNow34->Laid.GetKeys(Ids); for (const int32 Id : Ids) if (Id >= RDL34gTests) DropDino34(Id);
+}
+
+// ------------------------------------------------------------------------------------------------ a long body on a slope
+/** a body 15 m long laid level on a slope has its head or its tail in the air (d16a's picture of the dead Shantungosaurus): the ground's rise from half its length behind it to
+ *  half its length before it, and from side to side, asked every 0.25 s (every 0.1 s as it falls), its mesh turned toward it. One on two feet stands upright and lies along it. */
+void ARDMonster::TickLean34(float Dt)
+{
+	ARDDungeonGenerator* G = Section ? Section->Generator.Get() : nullptr; USkeletalMeshComponent* M = GetMesh();
+	if (!G || !M || !M->GetSkeletalMeshAsset()) return;
+	const bool bFirst = LeanHalf34 < 0.f;          // (as it is laid it stands along the slope at once)
+	if (bFirst)
+	{
+		const FBoxSphereBounds B = M->GetSkeletalMeshAsset()->GetBounds(); const float Sc = M->GetComponentScale().X;
+		LeanHalf34 = FMath::Clamp(0.45f * (float)FMath::Max(B.BoxExtent.X, B.BoxExtent.Y) * Sc, 40.f, 700.f); LeanBase34 = M->GetRelativeRotation().Quaternion();
+		const FReferenceSkeleton& Rs = M->GetSkeletalMeshAsset()->GetRefSkeleton(); const int32 Hand = Rs.FindBoneIndex(TEXT("hand_l"));
+		const int32 Foot = Rs.FindBoneIndex(TEXT("foot_l"));
+		bFourFeet34 = Hand != INDEX_NONE && Foot != INDEX_NONE && FAnimationRuntime::GetComponentSpaceTransformRefPose(Rs, Hand).GetLocation().Z < 0.24 * B.BoxExtent.Z;
+		if (bFourFeet34)
+		{
+			// (where its feet are along its body: alive it stands on them, whatever its neck and tail reach over: d16l's Brachiosaurus had a foot 36 cm in the ground)
+			FeetFore34 = LeanBase34.RotateVector(FAnimationRuntime::GetComponentSpaceTransformRefPose(Rs, Hand).GetLocation() * Sc).X; FeetHind34 = LeanBase34.RotateVector(FAnimationRuntime::GetComponentSpaceTransformRefPose(Rs, Foot).GetLocation() * Sc).X;
+			bFourFeet34 = FeetFore34 - FeetHind34 > 15.f;
+		}
+	}
+	if ((LeanNext34 -= Dt) <= 0.f)
+	{
+		LeanNext34 = bDead ? 0.1f : 0.25f; LeanTo34 = FVector2f::ZeroVector;
+		if (CVarRDLean34.GetValueOnGameThread() != 0 && (bDead || (bFourFeet34 && M->WasRecentlyRendered(0.5f))))
+		{
+			const FVector L = GetActorLocation(), F = GetActorForwardVector().GetSafeNormal2D(), S(-F.Y, F.X, 0.f); const float W = 0.45f * LeanHalf34;
+			const float Fore = bDead ? LeanHalf34 : FeetFore34, Hind = bDead ? -LeanHalf34 : FeetHind34;
+			const float Up = G->WildGroundZ(L + F * Fore) - G->WildGroundZ(L + F * Hind), Rt = G->WildGroundZ(L + S * W) - G->WildGroundZ(L - S * W);
+			LeanTo34 = FVector2f(FMath::Clamp(FMath::RadiansToDegrees(FMath::Atan2(Up, Fore - Hind)), -28.f, 28.f), FMath::Clamp(-FMath::RadiansToDegrees(FMath::Atan2(Rt, 2.f * W)), -28.f, 28.f));
+			if (!bDead) LeanTo34.Y *= 0.5f;          // (alive it stands half against a slope to its side)
+		}
+	}
+	if (bFirst) Lean34 = LeanTo34;
+	const FVector2f Was = bFirst ? FVector2f::ZeroVector : Lean34; Lean34 += (LeanTo34 - Lean34) * FMath::Clamp(Dt * (bDead ? 6.f : 2.5f), 0.f, 1.f);
+	if ((Lean34 - LeanTo34).Size() < 0.05f) Lean34 = LeanTo34;
+	if (Lean34 != Was) M->SetRelativeRotation(FRotator(Lean34.X, 0.f, Lean34.Y).Quaternion() * LeanBase34);
 }

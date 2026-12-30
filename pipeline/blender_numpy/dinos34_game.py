@@ -127,7 +127,7 @@ def main():
         a = [k for k in K if k["family"] == f]; r = lambda x: f"{min(k[x] for k in a):g}-{max(k[x] for k in a):g}"; lo = min(a, key=lambda k: S[k["model"]]); print(f"{f:12s} {len(a):4d}  {r('hp'):13s} {r('dmg'):12s} {r('radius'):12s} {r('half_height'):12s} {r('interval'):10s} {r('turn'):9s} {lo['model']} 1/{1 / S[lo['model']]:.0f}")
     if "check" in sys.argv[1:]: return
     out = {"about": "Made by pipeline/blender_numpy/dinos34_game.py from dinos34.json and dinos34_measured.json: do not edit; 987 dinos puts it on brokenspire (docs/improvements34_plan.md, PR 16)",
-           "grid": {"chance": 0.62, "reach_m": 260, "drop_m": 340}, "companies": [{"id": i, "place": p, "weight": w, "parts": [{"families": a, "chance": b, "share": c, "off_m": d} for a, b, c, d in q]} for i, p, w, q in COMPANIES], "kinds": K}
+           "grid": {"chance": 0.8, "reach_m": 260, "drop_m": 340}, "companies": [{"id": i, "place": p, "weight": w, "parts": [{"families": a, "chance": b, "share": c, "off_m": d} for a, b, c, d in q]} for i, p, w, q in COMPANIES], "kinds": K}
     p = os.path.join(L34, "dinos34_game.json")
     with open(p, "w", encoding="utf-8", newline="\n") as f:
         f.write('{\n "about": %s,\n "grid": %s,\n "companies": [\n  %s\n ],\n "kinds": [\n  %s\n ]\n}\n' % (json.dumps(out["about"]), json.dumps(out["grid"]), ",\n  ".join(json.dumps(c) for c in out["companies"]), ",\n  ".join(json.dumps(k) for k in K)))
