@@ -430,7 +430,7 @@ bool ARDDungeonGenerator::PlaceFinalBoss()
 	bFinalBossPlaced = true;
 	if (bTownLink) TownCountMax(TEXT("finalboss:placed"), 1);
 	FString Where = TEXT("A ROOM YOU HAVE SEEN");
-	if (const FRDSectionMap* M = MapData.Find(S->Coord); M && M->Rects.IsValidIndex(Room)) Where = TEXT("THE ") + KindName(M->Rects[Room].Kind).ToUpper();
+	if (const FRDSectionMap* M = MapData.Find(S->Coord); M && M->Rects.IsValidIndex(Room)) Where = TEXT("THE ") + RoomName34(M->Rects[Room].Kind).ToUpper();
 	TierNotice = FString::Printf(TEXT("TIER %d HALF CLEARED  -  %s WAITS IN %s (SEE YOUR MAP)"), E.Tier, *Name.ToUpper(), *Where); TierNoticeTime = GetWorld()->GetTimeSeconds();
 	if (const AActor* Who = GetTrackedActor()) PlaySoundAt(TEXT("Env.Generate"), Who->GetActorLocation());
 	UE_LOG(LogRDAurorim, Log, TEXT("RDFINAL %s and %d more in room %d of (%d,%d); the door %s"), *Name, E.Kinds.Num() - 1, Room, S->Coord.X, S->Coord.Y,

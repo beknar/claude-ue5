@@ -14642,7 +14642,7 @@ def g34_state(c, i):
     p = str(c.get_gun_state34(i)).split("|")
     return dict(name=p[0], mag=int(p[1]), size=int(p[2]), shell=p[3], carried=int(p[4]), club=p[5] == "1", left=float(p[6]), shots=int(p[7]), reloads=int(p[8]), clubs=int(p[9]), heard=int(p[10]), folk=int(p[11])) if len(p) > 11 else {}
 def g34_angle(a, b): return math.degrees(math.acos(max(-1.0, min(1.0, a.normal().dot(b.normal())))))
-def g34_shot(c, i, m, sec=6.0, gun=True):
+def g34_shot(c, i, m, sec=6.0, gun=True, pic=None):
     """one attack with weapon i at m, watched: what the monster lost, its seconds in the game's time, and for a gun the shot's place and aim, how far its barrel
     pointed from the aim as it fired, how far its grip was from her right hand"""
     g = G["gen"]; n0 = int(c.get_editor_property("gun_shots34")); h0 = hp(m); t0 = time.time(); a0 = now(); o = {"started": bool(c.start_attack_with(i)), "want": round(c.get_damage_of(i), 2)}; seen = False
@@ -14652,6 +14652,14 @@ def g34_shot(c, i, m, sec=6.0, gun=True):
             seen = True; w = c.get_weapon_mesh(); x = w.get_world_transform(); body = G["pawn"].get_editor_property("mesh"); f, d = c.get_editor_property("last_gun_from34"), c.get_editor_property("last_gun_aim34"); at = m.get_actor_location()
             o.update(barrel_off_deg=round(g34_angle(unreal.MathLibrary.transform_direction(x, V(1, 0, 0)), d), 1), grip_off_cm=round(dist3(x.translation, body.get_socket_location("hand_r")), 1), aim_off_deg=round(g34_angle(V(at.x - f.x, at.y - f.y, 0), V(d.x, d.y, 0)), 2),
                      muzzle_m=round(dist3(f, G["pawn"].get_actor_location()) / 100, 2), pellets=len(c.get_editor_property("last_pellets34")))
+            # (which way it is off: the barrel's way and the aim, each as a yaw and a pitch; the aim in the gun's own axes)
+            q = unreal.MathLibrary.transform_direction(x, V(1, 0, 0)); L_ = unreal.MathLibrary.inverse_transform_direction(x, d); ya = lambda v: math.degrees(math.atan2(v.y, v.x)); pi_ = lambda v: math.degrees(math.asin(max(-1.0, min(1.0, v.normal().z))))
+            o.update(yaw_off=round((ya(q) - ya(d) + 180) % 360 - 180, 1), pitch_barrel=round(pi_(q), 1), pitch_aim=round(pi_(d), 1), aim_in_gun=[round(v, 3) for v in (L_.x, L_.y, L_.z)])
+            if pic:
+                # (seen from her right, the moment held)
+                r_ = G["pc"].get_control_rotation(); unreal.GameplayStatics.set_global_time_dilation(G["w"], 0.02)
+                G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-6, yaw=ya(d) - 80)); yield from rwait(0.6); shot(pic); yield from rwait(1.0)
+                unreal.GameplayStatics.set_global_time_dilation(G["w"], 1.0); G["pc"].set_control_rotation(r_)
         if not c.is_attacking() and (seen or not gun or time.time() - t0 > 2.5): break
     o["seconds"] = round(now() - a0, 2); yield from wait(0.5); o["lost"] = round(h0 - hp(m), 2); o["fired"] = seen; return o
 
@@ -14666,7 +14674,13 @@ def step_guns34():
     J = json.load(open(os.path.join(SA, "list34", "bunker_loot34.json"), encoding="utf-8")); guns = {x["name"]: x for x in J["guns"]}; sg = J["set_gun"]; guns[sg["name"]] = dict(guns[sg["of"]], name=sg["name"], better=sg["damage"]); res = {"heroes": {}, "pictures": []}; ms = []; snap = saves_snapshot()
     TYPE = {"Flame Thrower": "Fire"}
     def fresh(cm):
-        drop(ms); ms.clear(); yield from wait(0.4); m = spawn_dummy(ahead(cm), 400.0); ms.append(m); yield from wait(0.5); return m
+        # (taken away, not slain: what each one left lay between her and the camera)
+        # (destroyed they stay in the generator's list, see drop: put under the floor, then slain)
+        for m in ms:
+            try: p_ = m.get_actor_location(); m.set_actor_location(V(p_.x, p_.y, p_.z - 1500), False, True)
+            except Exception: pass
+        drop(ms)
+        ms.clear(); yield from wait(0.4); m = spawn_dummy(ahead(cm), 400.0); ms.append(m); yield from wait(0.5); return m
     try:
         for hero in ("Warrior", "Warlock", "Rogue"):
             c = yield from restart(hero); g = G["gen"]; quiet(True); cvar27("rd.Guns34", 1); cvar27("rd.Types29Log", 1); H = res["heroes"].setdefault(hero, {"guns": {}, "bows": {}}); put(g.get_start_room_center(), yaw=0.0, z=g.section_floor_z(I2(0, 0))); yield from wait(0.5)
@@ -14679,8 +14693,8 @@ def step_guns34():
                 e = H["guns"][n] = {}; c.add_item(n, 1); c.add_item(x["shell"], 3 * x["magazine"]); yield from rwait(0.2); i = g34_find(g, n)
                 if i < 0: e["missing"] = True; continue
                 c.select_weapon(i); yield from wait(0.8); e["start"] = g34_state(c, i); e["line"] = str(c.gun_line34(i)); e["mesh"] = c.get_weapon_mesh().get_editor_property("static_mesh").get_name(); far = 300 if x.get("flame") else 450; m = yield from fresh(far)
-                nm = f"guns34_{hero}_{n.replace(' ', '_').replace(chr(39), '')}"; shot(nm); res["pictures"].append(nm); yield from rwait(1.0)
-                lp = t29_from(); e["shot"] = yield from g34_shot(c, i, m); e["types"] = sorted({t for w, t, a in t29_lines(lp) if w != "her" and a > 0}); e["heard"] = g34_state(c, i)["heard"]; e["after_shot"] = g34_state(c, i)["mag"]
+                nm = f"guns34_{hero}_{n.replace(' ', '_').replace(chr(39), '')}"; res["pictures"].append(nm)
+                lp = t29_from(); e["shot"] = yield from g34_shot(c, i, m, pic=nm); e["types"] = sorted({t for w, t, a in t29_lines(lp) if w != "her" and a > 0}); e["heard"] = g34_state(c, i)["heard"]; e["after_shot"] = g34_state(c, i)["mag"]
                 # ---- its last shot, then the reload by itself
                 c.set_gun_rounds34(i, 1); m = yield from fresh(far); b = g34_state(c, i); o = yield from g34_shot(c, i, m); t0 = now(); r0 = time.time()
                 while c.is_reloading34() and time.time() - r0 < 12: yield
@@ -14722,7 +14736,7 @@ def step_guns34():
         return out
     def ratio(h, n, e, x):
         b = [res["heroes"][h]["bows"].get(q) for q in x["basis"]]; b = [q["a_second"] for q in b if q]; r = e["a_second"] / (sum(b) / len(b)) / x["k"] / x.get("better", 1.0); e["against_its_like"] = round(r, 2); return r
-    res["bad"] = {"held": bad(lambda h, n, e, x: e["mesh"] == "SM_Rust_" + x["mesh"] and e["shot"]["grip_off_cm"] <= 14.0), "barrel_on_the_aim": bad(lambda h, n, e, x: e["shot"]["barrel_off_deg"] <= 25.0), "at_the_monster": bad(lambda h, n, e, x: e["shot"]["fired"] and e["shot"]["aim_off_deg"] <= 4.0),
+    res["bad"] = {"held": bad(lambda h, n, e, x: e["mesh"] == "SM_Rust_" + x["mesh"] and e["shot"]["grip_off_cm"] <= 14.0), "barrel_on_the_aim": bad(lambda h, n, e, x: e["shot"]["barrel_off_deg"] <= 15.0), "at_the_monster": bad(lambda h, n, e, x: e["shot"]["fired"] and e["shot"]["aim_off_deg"] <= 4.0),
                   "pellets": bad(lambda h, n, e, x: x.get("flame") or e["shot"]["pellets"] == x["pellets"]), "damage": bad(lambda h, n, e, x: e["shot"]["want"] * (0.3 if x.get("pellets", 1) > 1 else 0.7) <= e["shot"]["lost"] <= e["shot"]["want"] * 1.35), "type": bad(lambda h, n, e, x: e["types"] == [TYPE.get(n, "Pierce")]),
                   "comes_loaded": bad(lambda h, n, e, x: e["start"]["mag"] == x["magazine"] and e["after_shot"] == x["magazine"] - 1), "reloads_by_itself": bad(lambda h, n, e, x: e["by_itself"]["mag"] == x["magazine"] and e["by_itself"]["used"] == x["magazine"] and e["by_itself"]["reloads"] == 1),
                   "x_reloads": bad(lambda h, n, e, x: e["x_starts"] and e["x_mag"] == x["magazine"]), "club": bad(lambda h, n, e, x: e["club"]["is"] and e["club"]["line"] == "club" and e["club"]["lost"] > 0 and e["club"]["types"] == ["Blunt"] and e["club"]["fired"] == 0),
@@ -14802,9 +14816,9 @@ def step_bunkerloot34():
             c.select_weapon(i); yield from wait(0.6); m = spawn_dummy(ahead(130), 400.0); ms.append(m); yield from wait(0.5); cvar27("rd.Types29Log", 1); lp = t29_from(); o = yield from g34_shot(c, i, m, gun=False); w.update(lost=o["lost"], want=o["want"], fists=round(c.get_damage_of(g34_find(g, "Fists")), 1), types=sorted({t for a_, t, q in t29_lines(lp) if a_ != "her" and q > 0}))
         res["wraps"] = w
         # ---- before: the castle's own rules on the same level
-        g.set_editor_property("bunker34", False)
+        g.set_editor_property("bunker34", False); room = list(g.get_editor_property("start_room_items")); res["start_room"] = [str(n) for n in room]; g.set_editor_property("start_room_items", [])          # (988 loot puts the bunkers' own there)
         try: yield from restart("Warrior"); quiet(True); yield from opened(); TB = table(); res["before"] = {n: contents(si, TB) for n, si in (("tier1", S0), ("tier2", S2))}
-        finally: G["gen"].set_editor_property("bunker34", True)
+        finally: G["gen"].set_editor_property("bunker34", True); G["gen"].set_editor_property("start_room_items", room)
     except Exception as e_:
         import traceback
         res["error"] = str(e_) + traceback.format_exc()[-1200:]

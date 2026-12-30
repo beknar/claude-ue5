@@ -1,0 +1,2147 @@
+{
+ "_note": "written by 988 loot: each gun's fit as the bunkers have it",
+ "guns": [
+  {
+   "gun": "Bolt Pistol",
+   "hero": "Warrior",
+   "clip": [
+    "AS_Warrior3_W5_Shoot"
+   ],
+   "damage": 30.03,
+   "cycle": 0.9,
+   "play_rate": 1.056,
+   "durability": 44.0,
+   "club": [
+    "AS_Warrior3_B29_Smash",
+    "AS_Warrior3_B29_Swing",
+    "AS_Warrior3_B29_Thrust"
+   ],
+   "club_damage": 25.08
+  },
+  {
+   "gun": "Bolt Pistol",
+   "hero": "Warlock",
+   "clip": [
+    "AS_DarkCaster_W5_Shoot"
+   ],
+   "damage": 30.03,
+   "cycle": 0.9,
+   "play_rate": 1.056,
+   "durability": 44.0,
+   "club": [
+    "AS_DarkCaster_B29_Smash",
+    "AS_DarkCaster_B29_Swing",
+    "AS_DarkCaster_B29_Thrust"
+   ],
+   "club_damage": 25.08
+  },
+  {
+   "gun": "Bolt Pistol",
+   "hero": "Rogue",
+   "clip": [
+    "AS_Rogue_Shoot"
+   ],
+   "damage": 30.03,
+   "cycle": 0.9,
+   "play_rate": 1.056,
+   "durability": 44.0,
+   "club": [
+    "AS_Rogue_B29_Smash",
+    "AS_Rogue_B29_Swing",
+    "AS_Rogue_B29_Thrust"
+   ],
+   "club_damage": 28.38
+  },
+  {
+   "gun": "Fine Bolt Pistol",
+   "hero": "Warrior",
+   "clip": [
+    "AS_Warrior3_W5_Shoot"
+   ],
+   "damage": 77.68,
+   "cycle": 0.9,
+   "play_rate": 1.056,
+   "durability": 44.0,
+   "club": [
+    "AS_Warrior3_B29_Smash",
+    "AS_Warrior3_B29_Swing",
+    "AS_Warrior3_B29_Thrust"
+   ],
+   "club_damage": 60.06
+  },
+  {
+   "gun": "Fine Bolt Pistol",
+   "hero": "Warlock",
+   "clip": [
+    "AS_DarkCaster_W5_Shoot"
+   ],
+   "damage": 77.68,
+   "cycle": 0.9,
+   "play_rate": 1.056,
+   "durability": 44.0,
+   "club": [
+    "AS_DarkCaster_B29_Smash",
+    "AS_DarkCaster_B29_Swing",
+    "AS_DarkCaster_B29_Thrust"
+   ],
+   "club_damage": 60.06
+  },
+  {
+   "gun": "Fine Bolt Pistol",
+   "hero": "Rogue",
+   "clip": [
+    "AS_Rogue_Shoot"
+   ],
+   "damage": 77.68,
+   "cycle": 0.9,
+   "play_rate": 1.056,
+   "durability": 44.0,
+   "club": [
+    "AS_Rogue_B29_Smash",
+    "AS_Rogue_B29_Swing",
+    "AS_Rogue_B29_Thrust"
+   ],
+   "club_damage": 60.06
+  },
+  {
+   "gun": "Masterwork Bolt Pistol",
+   "hero": "Warrior",
+   "clip": [
+    "AS_Warrior3_W5_Shoot"
+   ],
+   "damage": 137.08,
+   "cycle": 0.9,
+   "play_rate": 1.056,
+   "durability": 44.0,
+   "club": [
+    "AS_Warrior3_B29_Smash",
+    "AS_Warrior3_B29_Swing",
+    "AS_Warrior3_B29_Thrust"
+   ],
+   "club_damage": 105.6
+  },
+  {
+   "gun": "Masterwork Bolt Pistol",
+   "hero": "Warlock",
+   "clip": [
+    "AS_DarkCaster_W5_Shoot"
+   ],
+   "damage": 137.08,
+   "cycle": 0.9,
+   "play_rate": 1.056,
+   "durability": 44.0,
+   "club": [
+    "AS_DarkCaster_B29_Smash",
+    "AS_DarkCaster_B29_Swing",
+    "AS_DarkCaster_B29_Thrust"
+   ],
+   "club_damage": 105.6
+  },
+  {
+   "gun": "Masterwork Bolt Pistol",
+   "hero": "Rogue",
+   "clip": [
+    "AS_Rogue_Shoot"
+   ],
+   "damage": 137.08,
+   "cycle": 0.9,
+   "play_rate": 1.056,
+   "durability": 44.0,
+   "club": [
+    "AS_Rogue_B29_Smash",
+    "AS_Rogue_B29_Swing",
+    "AS_Rogue_B29_Thrust"
+   ],
+   "club_damage": 106.26
+  },
+  {
+   "gun": "Exalted Bolt Pistol",
+   "hero": "Warrior",
+   "clip": [
+    "AS_Warrior3_W5_Shoot"
+   ],
+   "damage": 240.88,
+   "cycle": 0.9,
+   "play_rate": 1.056,
+   "durability": 44.0,
+   "club": [
+    "AS_Warrior3_B29_Smash",
+    "AS_Warrior3_B29_Swing",
+    "AS_Warrior3_B29_Thrust"
+   ],
+   "club_damage": 186.12
+  },
+  {
+   "gun": "Exalted Bolt Pistol",
+   "hero": "Warlock",
+   "clip": [
+    "AS_DarkCaster_W5_Shoot"
+   ],
+   "damage": 240.88,
+   "cycle": 0.9,
+   "play_rate": 1.056,
+   "durability": 44.0,
+   "club": [
+    "AS_DarkCaster_B29_Smash",
+    "AS_DarkCaster_B29_Swing",
+    "AS_DarkCaster_B29_Thrust"
+   ],
+   "club_damage": 186.12
+  },
+  {
+   "gun": "Exalted Bolt Pistol",
+   "hero": "Rogue",
+   "clip": [
+    "AS_Rogue_Shoot"
+   ],
+   "damage": 240.88,
+   "cycle": 0.9,
+   "play_rate": 1.056,
+   "durability": 44.0,
+   "club": [
+    "AS_Rogue_B29_Smash",
+    "AS_Rogue_B29_Swing",
+    "AS_Rogue_B29_Thrust"
+   ],
+   "club_damage": 187.44
+  },
+  {
+   "gun": "Celestial Bolt Pistol",
+   "hero": "Warrior",
+   "clip": [
+    "AS_Warrior3_W5_Shoot"
+   ],
+   "damage": 424.31,
+   "cycle": 0.9,
+   "play_rate": 1.056,
+   "durability": 44.0,
+   "club": [
+    "AS_Warrior3_B29_Smash",
+    "AS_Warrior3_B29_Swing",
+    "AS_Warrior3_B29_Thrust"
+   ],
+   "club_damage": 328.68
+  },
+  {
+   "gun": "Celestial Bolt Pistol",
+   "hero": "Warlock",
+   "clip": [
+    "AS_DarkCaster_W5_Shoot"
+   ],
+   "damage": 424.31,
+   "cycle": 0.9,
+   "play_rate": 1.056,
+   "durability": 44.0,
+   "club": [
+    "AS_DarkCaster_B29_Smash",
+    "AS_DarkCaster_B29_Swing",
+    "AS_DarkCaster_B29_Thrust"
+   ],
+   "club_damage": 328.68
+  },
+  {
+   "gun": "Celestial Bolt Pistol",
+   "hero": "Rogue",
+   "clip": [
+    "AS_Rogue_Shoot"
+   ],
+   "damage": 424.31,
+   "cycle": 0.9,
+   "play_rate": 1.056,
+   "durability": 44.0,
+   "club": [
+    "AS_Rogue_B29_Smash",
+    "AS_Rogue_B29_Swing",
+    "AS_Rogue_B29_Thrust"
+   ],
+   "club_damage": 330.0
+  },
+  {
+   "gun": "Divine Bolt Pistol",
+   "hero": "Warrior",
+   "clip": [
+    "AS_Warrior3_W5_Shoot"
+   ],
+   "damage": 747.43,
+   "cycle": 0.9,
+   "play_rate": 1.056,
+   "durability": 44.0,
+   "club": [
+    "AS_Warrior3_B29_Smash",
+    "AS_Warrior3_B29_Swing",
+    "AS_Warrior3_B29_Thrust"
+   ],
+   "club_damage": 578.82
+  },
+  {
+   "gun": "Divine Bolt Pistol",
+   "hero": "Warlock",
+   "clip": [
+    "AS_DarkCaster_W5_Shoot"
+   ],
+   "damage": 747.43,
+   "cycle": 0.9,
+   "play_rate": 1.056,
+   "durability": 44.0,
+   "club": [
+    "AS_DarkCaster_B29_Smash",
+    "AS_DarkCaster_B29_Swing",
+    "AS_DarkCaster_B29_Thrust"
+   ],
+   "club_damage": 578.82
+  },
+  {
+   "gun": "Divine Bolt Pistol",
+   "hero": "Rogue",
+   "clip": [
+    "AS_Rogue_Shoot"
+   ],
+   "damage": 747.43,
+   "cycle": 0.9,
+   "play_rate": 1.056,
+   "durability": 44.0,
+   "club": [
+    "AS_Rogue_B29_Smash",
+    "AS_Rogue_B29_Swing",
+    "AS_Rogue_B29_Thrust"
+   ],
+   "club_damage": 581.46
+  },
+  {
+   "gun": "Pipe Rifle",
+   "hero": "Warrior",
+   "clip": [
+    "AS_Warrior3_W5_Shoot"
+   ],
+   "damage": 44.3,
+   "cycle": 1.3,
+   "play_rate": 0.731,
+   "durability": 30.0,
+   "club": [
+    "AS_Warrior3_B29_Smash",
+    "AS_Warrior3_B29_Swing",
+    "AS_Warrior3_B29_Thrust"
+   ],
+   "club_damage": 25.08
+  },
+  {
+   "gun": "Pipe Rifle",
+   "hero": "Warlock",
+   "clip": [
+    "AS_DarkCaster_W5_Shoot"
+   ],
+   "damage": 44.3,
+   "cycle": 1.3,
+   "play_rate": 0.731,
+   "durability": 30.0,
+   "club": [
+    "AS_DarkCaster_B29_Smash",
+    "AS_DarkCaster_B29_Swing",
+    "AS_DarkCaster_B29_Thrust"
+   ],
+   "club_damage": 25.08
+  },
+  {
+   "gun": "Pipe Rifle",
+   "hero": "Rogue",
+   "clip": [
+    "AS_Rogue_Shoot"
+   ],
+   "damage": 44.3,
+   "cycle": 1.3,
+   "play_rate": 0.731,
+   "durability": 30.0,
+   "club": [
+    "AS_Rogue_B29_Smash",
+    "AS_Rogue_B29_Swing",
+    "AS_Rogue_B29_Thrust"
+   ],
+   "club_damage": 28.38
+  },
+  {
+   "gun": "Fine Pipe Rifle",
+   "hero": "Warrior",
+   "clip": [
+    "AS_Warrior3_W5_Shoot"
+   ],
+   "damage": 114.59,
+   "cycle": 1.3,
+   "play_rate": 0.731,
+   "durability": 30.0,
+   "club": [
+    "AS_Warrior3_B29_Smash",
+    "AS_Warrior3_B29_Swing",
+    "AS_Warrior3_B29_Thrust"
+   ],
+   "club_damage": 60.06
+  },
+  {
+   "gun": "Fine Pipe Rifle",
+   "hero": "Warlock",
+   "clip": [
+    "AS_DarkCaster_W5_Shoot"
+   ],
+   "damage": 114.59,
+   "cycle": 1.3,
+   "play_rate": 0.731,
+   "durability": 30.0,
+   "club": [
+    "AS_DarkCaster_B29_Smash",
+    "AS_DarkCaster_B29_Swing",
+    "AS_DarkCaster_B29_Thrust"
+   ],
+   "club_damage": 60.06
+  },
+  {
+   "gun": "Fine Pipe Rifle",
+   "hero": "Rogue",
+   "clip": [
+    "AS_Rogue_Shoot"
+   ],
+   "damage": 114.59,
+   "cycle": 1.3,
+   "play_rate": 0.731,
+   "durability": 30.0,
+   "club": [
+    "AS_Rogue_B29_Smash",
+    "AS_Rogue_B29_Swing",
+    "AS_Rogue_B29_Thrust"
+   ],
+   "club_damage": 60.06
+  },
+  {
+   "gun": "Masterwork Pipe Rifle",
+   "hero": "Warrior",
+   "clip": [
+    "AS_Warrior3_W5_Shoot"
+   ],
+   "damage": 202.22,
+   "cycle": 1.3,
+   "play_rate": 0.731,
+   "durability": 30.0,
+   "club": [
+    "AS_Warrior3_B29_Smash",
+    "AS_Warrior3_B29_Swing",
+    "AS_Warrior3_B29_Thrust"
+   ],
+   "club_damage": 105.6
+  },
+  {
+   "gun": "Masterwork Pipe Rifle",
+   "hero": "Warlock",
+   "clip": [
+    "AS_DarkCaster_W5_Shoot"
+   ],
+   "damage": 202.22,
+   "cycle": 1.3,
+   "play_rate": 0.731,
+   "durability": 30.0,
+   "club": [
+    "AS_DarkCaster_B29_Smash",
+    "AS_DarkCaster_B29_Swing",
+    "AS_DarkCaster_B29_Thrust"
+   ],
+   "club_damage": 105.6
+  },
+  {
+   "gun": "Masterwork Pipe Rifle",
+   "hero": "Rogue",
+   "clip": [
+    "AS_Rogue_Shoot"
+   ],
+   "damage": 202.22,
+   "cycle": 1.3,
+   "play_rate": 0.731,
+   "durability": 30.0,
+   "club": [
+    "AS_Rogue_B29_Smash",
+    "AS_Rogue_B29_Swing",
+    "AS_Rogue_B29_Thrust"
+   ],
+   "club_damage": 106.26
+  },
+  {
+   "gun": "Exalted Pipe Rifle",
+   "hero": "Warrior",
+   "clip": [
+    "AS_Warrior3_W5_Shoot"
+   ],
+   "damage": 355.33,
+   "cycle": 1.3,
+   "play_rate": 0.731,
+   "durability": 30.0,
+   "club": [
+    "AS_Warrior3_B29_Smash",
+    "AS_Warrior3_B29_Swing",
+    "AS_Warrior3_B29_Thrust"
+   ],
+   "club_damage": 186.12
+  },
+  {
+   "gun": "Exalted Pipe Rifle",
+   "hero": "Warlock",
+   "clip": [
+    "AS_DarkCaster_W5_Shoot"
+   ],
+   "damage": 355.33,
+   "cycle": 1.3,
+   "play_rate": 0.731,
+   "durability": 30.0,
+   "club": [
+    "AS_DarkCaster_B29_Smash",
+    "AS_DarkCaster_B29_Swing",
+    "AS_DarkCaster_B29_Thrust"
+   ],
+   "club_damage": 186.12
+  },
+  {
+   "gun": "Exalted Pipe Rifle",
+   "hero": "Rogue",
+   "clip": [
+    "AS_Rogue_Shoot"
+   ],
+   "damage": 355.33,
+   "cycle": 1.3,
+   "play_rate": 0.731,
+   "durability": 30.0,
+   "club": [
+    "AS_Rogue_B29_Smash",
+    "AS_Rogue_B29_Swing",
+    "AS_Rogue_B29_Thrust"
+   ],
+   "club_damage": 187.44
+  },
+  {
+   "gun": "Celestial Pipe Rifle",
+   "hero": "Warrior",
+   "clip": [
+    "AS_Warrior3_W5_Shoot"
+   ],
+   "damage": 625.93,
+   "cycle": 1.3,
+   "play_rate": 0.731,
+   "durability": 30.0,
+   "club": [
+    "AS_Warrior3_B29_Smash",
+    "AS_Warrior3_B29_Swing",
+    "AS_Warrior3_B29_Thrust"
+   ],
+   "club_damage": 328.68
+  },
+  {
+   "gun": "Celestial Pipe Rifle",
+   "hero": "Warlock",
+   "clip": [
+    "AS_DarkCaster_W5_Shoot"
+   ],
+   "damage": 625.93,
+   "cycle": 1.3,
+   "play_rate": 0.731,
+   "durability": 30.0,
+   "club": [
+    "AS_DarkCaster_B29_Smash",
+    "AS_DarkCaster_B29_Swing",
+    "AS_DarkCaster_B29_Thrust"
+   ],
+   "club_damage": 328.68
+  },
+  {
+   "gun": "Celestial Pipe Rifle",
+   "hero": "Rogue",
+   "clip": [
+    "AS_Rogue_Shoot"
+   ],
+   "damage": 625.93,
+   "cycle": 1.3,
+   "play_rate": 0.731,
+   "durability": 30.0,
+   "club": [
+    "AS_Rogue_B29_Smash",
+    "AS_Rogue_B29_Swing",
+    "AS_Rogue_B29_Thrust"
+   ],
+   "club_damage": 330.0
+  },
+  {
+   "gun": "Divine Pipe Rifle",
+   "hero": "Warrior",
+   "clip": [
+    "AS_Warrior3_W5_Shoot"
+   ],
+   "damage": 1102.59,
+   "cycle": 1.3,
+   "play_rate": 0.731,
+   "durability": 30.0,
+   "club": [
+    "AS_Warrior3_B29_Smash",
+    "AS_Warrior3_B29_Swing",
+    "AS_Warrior3_B29_Thrust"
+   ],
+   "club_damage": 578.82
+  },
+  {
+   "gun": "Divine Pipe Rifle",
+   "hero": "Warlock",
+   "clip": [
+    "AS_DarkCaster_W5_Shoot"
+   ],
+   "damage": 1102.59,
+   "cycle": 1.3,
+   "play_rate": 0.731,
+   "durability": 30.0,
+   "club": [
+    "AS_DarkCaster_B29_Smash",
+    "AS_DarkCaster_B29_Swing",
+    "AS_DarkCaster_B29_Thrust"
+   ],
+   "club_damage": 578.82
+  },
+  {
+   "gun": "Divine Pipe Rifle",
+   "hero": "Rogue",
+   "clip": [
+    "AS_Rogue_Shoot"
+   ],
+   "damage": 1102.59,
+   "cycle": 1.3,
+   "play_rate": 0.731,
+   "durability": 30.0,
+   "club": [
+    "AS_Rogue_B29_Smash",
+    "AS_Rogue_B29_Swing",
+    "AS_Rogue_B29_Thrust"
+   ],
+   "club_damage": 581.46
+  },
+  {
+   "gun": "Sawn-Off Shotgun",
+   "hero": "Warrior",
+   "clip": [
+    "AS_Warrior3_W5_Shoot"
+   ],
+   "damage": 79.52,
+   "cycle": 1.2,
+   "play_rate": 0.792,
+   "durability": 24.0,
+   "club": [
+    "AS_Warrior3_B29_Smash",
+    "AS_Warrior3_B29_Swing",
+    "AS_Warrior3_B29_Thrust"
+   ],
+   "club_damage": 25.08
+  },
+  {
+   "gun": "Sawn-Off Shotgun",
+   "hero": "Warlock",
+   "clip": [
+    "AS_DarkCaster_W5_Shoot"
+   ],
+   "damage": 79.52,
+   "cycle": 1.2,
+   "play_rate": 0.792,
+   "durability": 24.0,
+   "club": [
+    "AS_DarkCaster_B29_Smash",
+    "AS_DarkCaster_B29_Swing",
+    "AS_DarkCaster_B29_Thrust"
+   ],
+   "club_damage": 25.08
+  },
+  {
+   "gun": "Sawn-Off Shotgun",
+   "hero": "Rogue",
+   "clip": [
+    "AS_Rogue_Shoot"
+   ],
+   "damage": 79.52,
+   "cycle": 1.2,
+   "play_rate": 0.792,
+   "durability": 24.0,
+   "club": [
+    "AS_Rogue_B29_Smash",
+    "AS_Rogue_B29_Swing",
+    "AS_Rogue_B29_Thrust"
+   ],
+   "club_damage": 28.38
+  },
+  {
+   "gun": "Fine Sawn-Off Shotgun",
+   "hero": "Warrior",
+   "clip": [
+    "AS_Warrior3_W5_Shoot"
+   ],
+   "damage": 179.61,
+   "cycle": 1.2,
+   "play_rate": 0.792,
+   "durability": 24.0,
+   "club": [
+    "AS_Warrior3_B29_Smash",
+    "AS_Warrior3_B29_Swing",
+    "AS_Warrior3_B29_Thrust"
+   ],
+   "club_damage": 60.06
+  },
+  {
+   "gun": "Fine Sawn-Off Shotgun",
+   "hero": "Warlock",
+   "clip": [
+    "AS_DarkCaster_W5_Shoot"
+   ],
+   "damage": 179.61,
+   "cycle": 1.2,
+   "play_rate": 0.792,
+   "durability": 24.0,
+   "club": [
+    "AS_DarkCaster_B29_Smash",
+    "AS_DarkCaster_B29_Swing",
+    "AS_DarkCaster_B29_Thrust"
+   ],
+   "club_damage": 60.06
+  },
+  {
+   "gun": "Fine Sawn-Off Shotgun",
+   "hero": "Rogue",
+   "clip": [
+    "AS_Rogue_Shoot"
+   ],
+   "damage": 179.61,
+   "cycle": 1.2,
+   "play_rate": 0.792,
+   "durability": 24.0,
+   "club": [
+    "AS_Rogue_B29_Smash",
+    "AS_Rogue_B29_Swing",
+    "AS_Rogue_B29_Thrust"
+   ],
+   "club_damage": 60.06
+  },
+  {
+   "gun": "Masterwork Sawn-Off Shotgun",
+   "hero": "Warrior",
+   "clip": [
+    "AS_Warrior3_W5_Shoot"
+   ],
+   "damage": 315.61,
+   "cycle": 1.2,
+   "play_rate": 0.792,
+   "durability": 24.0,
+   "club": [
+    "AS_Warrior3_B29_Smash",
+    "AS_Warrior3_B29_Swing",
+    "AS_Warrior3_B29_Thrust"
+   ],
+   "club_damage": 105.6
+  },
+  {
+   "gun": "Masterwork Sawn-Off Shotgun",
+   "hero": "Warlock",
+   "clip": [
+    "AS_DarkCaster_W5_Shoot"
+   ],
+   "damage": 315.61,
+   "cycle": 1.2,
+   "play_rate": 0.792,
+   "durability": 24.0,
+   "club": [
+    "AS_DarkCaster_B29_Smash",
+    "AS_DarkCaster_B29_Swing",
+    "AS_DarkCaster_B29_Thrust"
+   ],
+   "club_damage": 105.6
+  },
+  {
+   "gun": "Masterwork Sawn-Off Shotgun",
+   "hero": "Rogue",
+   "clip": [
+    "AS_Rogue_Shoot"
+   ],
+   "damage": 315.61,
+   "cycle": 1.2,
+   "play_rate": 0.792,
+   "durability": 24.0,
+   "club": [
+    "AS_Rogue_B29_Smash",
+    "AS_Rogue_B29_Swing",
+    "AS_Rogue_B29_Thrust"
+   ],
+   "club_damage": 106.26
+  },
+  {
+   "gun": "Exalted Sawn-Off Shotgun",
+   "hero": "Warrior",
+   "clip": [
+    "AS_Warrior3_W5_Shoot"
+   ],
+   "damage": 556.26,
+   "cycle": 1.2,
+   "play_rate": 0.792,
+   "durability": 24.0,
+   "club": [
+    "AS_Warrior3_B29_Smash",
+    "AS_Warrior3_B29_Swing",
+    "AS_Warrior3_B29_Thrust"
+   ],
+   "club_damage": 186.12
+  },
+  {
+   "gun": "Exalted Sawn-Off Shotgun",
+   "hero": "Warlock",
+   "clip": [
+    "AS_DarkCaster_W5_Shoot"
+   ],
+   "damage": 556.26,
+   "cycle": 1.2,
+   "play_rate": 0.792,
+   "durability": 24.0,
+   "club": [
+    "AS_DarkCaster_B29_Smash",
+    "AS_DarkCaster_B29_Swing",
+    "AS_DarkCaster_B29_Thrust"
+   ],
+   "club_damage": 186.12
+  },
+  {
+   "gun": "Exalted Sawn-Off Shotgun",
+   "hero": "Rogue",
+   "clip": [
+    "AS_Rogue_Shoot"
+   ],
+   "damage": 556.26,
+   "cycle": 1.2,
+   "play_rate": 0.792,
+   "durability": 24.0,
+   "club": [
+    "AS_Rogue_B29_Smash",
+    "AS_Rogue_B29_Swing",
+    "AS_Rogue_B29_Thrust"
+   ],
+   "club_damage": 187.44
+  },
+  {
+   "gun": "Celestial Sawn-Off Shotgun",
+   "hero": "Warrior",
+   "clip": [
+    "AS_Warrior3_W5_Shoot"
+   ],
+   "damage": 979.04,
+   "cycle": 1.2,
+   "play_rate": 0.792,
+   "durability": 24.0,
+   "club": [
+    "AS_Warrior3_B29_Smash",
+    "AS_Warrior3_B29_Swing",
+    "AS_Warrior3_B29_Thrust"
+   ],
+   "club_damage": 328.68
+  },
+  {
+   "gun": "Celestial Sawn-Off Shotgun",
+   "hero": "Warlock",
+   "clip": [
+    "AS_DarkCaster_W5_Shoot"
+   ],
+   "damage": 979.04,
+   "cycle": 1.2,
+   "play_rate": 0.792,
+   "durability": 24.0,
+   "club": [
+    "AS_DarkCaster_B29_Smash",
+    "AS_DarkCaster_B29_Swing",
+    "AS_DarkCaster_B29_Thrust"
+   ],
+   "club_damage": 328.68
+  },
+  {
+   "gun": "Celestial Sawn-Off Shotgun",
+   "hero": "Rogue",
+   "clip": [
+    "AS_Rogue_Shoot"
+   ],
+   "damage": 979.04,
+   "cycle": 1.2,
+   "play_rate": 0.792,
+   "durability": 24.0,
+   "club": [
+    "AS_Rogue_B29_Smash",
+    "AS_Rogue_B29_Swing",
+    "AS_Rogue_B29_Thrust"
+   ],
+   "club_damage": 330.0
+  },
+  {
+   "gun": "Divine Sawn-Off Shotgun",
+   "hero": "Warrior",
+   "clip": [
+    "AS_Warrior3_W5_Shoot"
+   ],
+   "damage": 1726.14,
+   "cycle": 1.2,
+   "play_rate": 0.792,
+   "durability": 24.0,
+   "club": [
+    "AS_Warrior3_B29_Smash",
+    "AS_Warrior3_B29_Swing",
+    "AS_Warrior3_B29_Thrust"
+   ],
+   "club_damage": 578.82
+  },
+  {
+   "gun": "Divine Sawn-Off Shotgun",
+   "hero": "Warlock",
+   "clip": [
+    "AS_DarkCaster_W5_Shoot"
+   ],
+   "damage": 1726.14,
+   "cycle": 1.2,
+   "play_rate": 0.792,
+   "durability": 24.0,
+   "club": [
+    "AS_DarkCaster_B29_Smash",
+    "AS_DarkCaster_B29_Swing",
+    "AS_DarkCaster_B29_Thrust"
+   ],
+   "club_damage": 578.82
+  },
+  {
+   "gun": "Divine Sawn-Off Shotgun",
+   "hero": "Rogue",
+   "clip": [
+    "AS_Rogue_Shoot"
+   ],
+   "damage": 1726.14,
+   "cycle": 1.2,
+   "play_rate": 0.792,
+   "durability": 24.0,
+   "club": [
+    "AS_Rogue_B29_Smash",
+    "AS_Rogue_B29_Swing",
+    "AS_Rogue_B29_Thrust"
+   ],
+   "club_damage": 581.46
+  },
+  {
+   "gun": "Nail Gun",
+   "hero": "Warrior",
+   "clip": [
+    "AS_Warrior3_W5_Shoot"
+   ],
+   "damage": 37.86,
+   "cycle": 0.7,
+   "play_rate": 1.357,
+   "durability": 72.0,
+   "club": [
+    "AS_Warrior3_B29_Smash",
+    "AS_Warrior3_B29_Swing",
+    "AS_Warrior3_B29_Thrust"
+   ],
+   "club_damage": 25.08
+  },
+  {
+   "gun": "Nail Gun",
+   "hero": "Warlock",
+   "clip": [
+    "AS_DarkCaster_W5_Shoot"
+   ],
+   "damage": 37.86,
+   "cycle": 0.7,
+   "play_rate": 1.357,
+   "durability": 72.0,
+   "club": [
+    "AS_DarkCaster_B29_Smash",
+    "AS_DarkCaster_B29_Swing",
+    "AS_DarkCaster_B29_Thrust"
+   ],
+   "club_damage": 25.08
+  },
+  {
+   "gun": "Nail Gun",
+   "hero": "Rogue",
+   "clip": [
+    "AS_Rogue_Shoot"
+   ],
+   "damage": 37.86,
+   "cycle": 0.7,
+   "play_rate": 1.357,
+   "durability": 72.0,
+   "club": [
+    "AS_Rogue_B29_Smash",
+    "AS_Rogue_B29_Swing",
+    "AS_Rogue_B29_Thrust"
+   ],
+   "club_damage": 28.38
+  },
+  {
+   "gun": "Fine Nail Gun",
+   "hero": "Warrior",
+   "clip": [
+    "AS_Warrior3_W5_Shoot"
+   ],
+   "damage": 76.35,
+   "cycle": 0.7,
+   "play_rate": 1.357,
+   "durability": 71.0,
+   "club": [
+    "AS_Warrior3_B29_Smash",
+    "AS_Warrior3_B29_Swing",
+    "AS_Warrior3_B29_Thrust"
+   ],
+   "club_damage": 60.06
+  },
+  {
+   "gun": "Fine Nail Gun",
+   "hero": "Warlock",
+   "clip": [
+    "AS_DarkCaster_W5_Shoot"
+   ],
+   "damage": 76.35,
+   "cycle": 0.7,
+   "play_rate": 1.357,
+   "durability": 71.0,
+   "club": [
+    "AS_DarkCaster_B29_Smash",
+    "AS_DarkCaster_B29_Swing",
+    "AS_DarkCaster_B29_Thrust"
+   ],
+   "club_damage": 60.06
+  },
+  {
+   "gun": "Fine Nail Gun",
+   "hero": "Rogue",
+   "clip": [
+    "AS_Rogue_Shoot"
+   ],
+   "damage": 76.35,
+   "cycle": 0.7,
+   "play_rate": 1.357,
+   "durability": 71.0,
+   "club": [
+    "AS_Rogue_B29_Smash",
+    "AS_Rogue_B29_Swing",
+    "AS_Rogue_B29_Thrust"
+   ],
+   "club_damage": 60.06
+  },
+  {
+   "gun": "Masterwork Nail Gun",
+   "hero": "Warrior",
+   "clip": [
+    "AS_Warrior3_W5_Shoot"
+   ],
+   "damage": 134.32,
+   "cycle": 0.7,
+   "play_rate": 1.357,
+   "durability": 71.0,
+   "club": [
+    "AS_Warrior3_B29_Smash",
+    "AS_Warrior3_B29_Swing",
+    "AS_Warrior3_B29_Thrust"
+   ],
+   "club_damage": 105.6
+  },
+  {
+   "gun": "Masterwork Nail Gun",
+   "hero": "Warlock",
+   "clip": [
+    "AS_DarkCaster_W5_Shoot"
+   ],
+   "damage": 134.32,
+   "cycle": 0.7,
+   "play_rate": 1.357,
+   "durability": 71.0,
+   "club": [
+    "AS_DarkCaster_B29_Smash",
+    "AS_DarkCaster_B29_Swing",
+    "AS_DarkCaster_B29_Thrust"
+   ],
+   "club_damage": 105.6
+  },
+  {
+   "gun": "Masterwork Nail Gun",
+   "hero": "Rogue",
+   "clip": [
+    "AS_Rogue_Shoot"
+   ],
+   "damage": 134.32,
+   "cycle": 0.7,
+   "play_rate": 1.357,
+   "durability": 71.0,
+   "club": [
+    "AS_Rogue_B29_Smash",
+    "AS_Rogue_B29_Swing",
+    "AS_Rogue_B29_Thrust"
+   ],
+   "club_damage": 106.26
+  },
+  {
+   "gun": "Exalted Nail Gun",
+   "hero": "Warrior",
+   "clip": [
+    "AS_Warrior3_W5_Shoot"
+   ],
+   "damage": 237.36,
+   "cycle": 0.7,
+   "play_rate": 1.357,
+   "durability": 71.0,
+   "club": [
+    "AS_Warrior3_B29_Smash",
+    "AS_Warrior3_B29_Swing",
+    "AS_Warrior3_B29_Thrust"
+   ],
+   "club_damage": 186.12
+  },
+  {
+   "gun": "Exalted Nail Gun",
+   "hero": "Warlock",
+   "clip": [
+    "AS_DarkCaster_W5_Shoot"
+   ],
+   "damage": 237.36,
+   "cycle": 0.7,
+   "play_rate": 1.357,
+   "durability": 71.0,
+   "club": [
+    "AS_DarkCaster_B29_Smash",
+    "AS_DarkCaster_B29_Swing",
+    "AS_DarkCaster_B29_Thrust"
+   ],
+   "club_damage": 186.12
+  },
+  {
+   "gun": "Exalted Nail Gun",
+   "hero": "Rogue",
+   "clip": [
+    "AS_Rogue_Shoot"
+   ],
+   "damage": 237.36,
+   "cycle": 0.7,
+   "play_rate": 1.357,
+   "durability": 71.0,
+   "club": [
+    "AS_Rogue_B29_Smash",
+    "AS_Rogue_B29_Swing",
+    "AS_Rogue_B29_Thrust"
+   ],
+   "club_damage": 187.44
+  },
+  {
+   "gun": "Celestial Nail Gun",
+   "hero": "Warrior",
+   "clip": [
+    "AS_Warrior3_W5_Shoot"
+   ],
+   "damage": 417.99,
+   "cycle": 0.7,
+   "play_rate": 1.357,
+   "durability": 71.0,
+   "club": [
+    "AS_Warrior3_B29_Smash",
+    "AS_Warrior3_B29_Swing",
+    "AS_Warrior3_B29_Thrust"
+   ],
+   "club_damage": 328.68
+  },
+  {
+   "gun": "Celestial Nail Gun",
+   "hero": "Warlock",
+   "clip": [
+    "AS_DarkCaster_W5_Shoot"
+   ],
+   "damage": 417.99,
+   "cycle": 0.7,
+   "play_rate": 1.357,
+   "durability": 71.0,
+   "club": [
+    "AS_DarkCaster_B29_Smash",
+    "AS_DarkCaster_B29_Swing",
+    "AS_DarkCaster_B29_Thrust"
+   ],
+   "club_damage": 328.68
+  },
+  {
+   "gun": "Celestial Nail Gun",
+   "hero": "Rogue",
+   "clip": [
+    "AS_Rogue_Shoot"
+   ],
+   "damage": 417.99,
+   "cycle": 0.7,
+   "play_rate": 1.357,
+   "durability": 71.0,
+   "club": [
+    "AS_Rogue_B29_Smash",
+    "AS_Rogue_B29_Swing",
+    "AS_Rogue_B29_Thrust"
+   ],
+   "club_damage": 330.0
+  },
+  {
+   "gun": "Divine Nail Gun",
+   "hero": "Warrior",
+   "clip": [
+    "AS_Warrior3_W5_Shoot"
+   ],
+   "damage": 736.7,
+   "cycle": 0.7,
+   "play_rate": 1.357,
+   "durability": 71.0,
+   "club": [
+    "AS_Warrior3_B29_Smash",
+    "AS_Warrior3_B29_Swing",
+    "AS_Warrior3_B29_Thrust"
+   ],
+   "club_damage": 578.82
+  },
+  {
+   "gun": "Divine Nail Gun",
+   "hero": "Warlock",
+   "clip": [
+    "AS_DarkCaster_W5_Shoot"
+   ],
+   "damage": 736.7,
+   "cycle": 0.7,
+   "play_rate": 1.357,
+   "durability": 71.0,
+   "club": [
+    "AS_DarkCaster_B29_Smash",
+    "AS_DarkCaster_B29_Swing",
+    "AS_DarkCaster_B29_Thrust"
+   ],
+   "club_damage": 578.82
+  },
+  {
+   "gun": "Divine Nail Gun",
+   "hero": "Rogue",
+   "clip": [
+    "AS_Rogue_Shoot"
+   ],
+   "damage": 736.7,
+   "cycle": 0.7,
+   "play_rate": 1.357,
+   "durability": 71.0,
+   "club": [
+    "AS_Rogue_B29_Smash",
+    "AS_Rogue_B29_Swing",
+    "AS_Rogue_B29_Thrust"
+   ],
+   "club_damage": 581.46
+  },
+  {
+   "gun": "Scoped Rifle",
+   "hero": "Warrior",
+   "clip": [
+    "AS_Warrior3_W5_Shoot"
+   ],
+   "damage": 128.6,
+   "cycle": 2.0,
+   "play_rate": 0.475,
+   "durability": 25.0,
+   "club": [
+    "AS_Warrior3_B29_Smash",
+    "AS_Warrior3_B29_Swing",
+    "AS_Warrior3_B29_Thrust"
+   ],
+   "club_damage": 25.08
+  },
+  {
+   "gun": "Scoped Rifle",
+   "hero": "Warlock",
+   "clip": [
+    "AS_DarkCaster_W5_Shoot"
+   ],
+   "damage": 128.6,
+   "cycle": 2.0,
+   "play_rate": 0.475,
+   "durability": 25.0,
+   "club": [
+    "AS_DarkCaster_B29_Smash",
+    "AS_DarkCaster_B29_Swing",
+    "AS_DarkCaster_B29_Thrust"
+   ],
+   "club_damage": 25.08
+  },
+  {
+   "gun": "Scoped Rifle",
+   "hero": "Rogue",
+   "clip": [
+    "AS_Rogue_Shoot"
+   ],
+   "damage": 128.6,
+   "cycle": 2.0,
+   "play_rate": 0.475,
+   "durability": 25.0,
+   "club": [
+    "AS_Rogue_B29_Smash",
+    "AS_Rogue_B29_Swing",
+    "AS_Rogue_B29_Thrust"
+   ],
+   "club_damage": 28.38
+  },
+  {
+   "gun": "Fine Scoped Rifle",
+   "hero": "Warrior",
+   "clip": [
+    "AS_Warrior3_W5_Shoot"
+   ],
+   "damage": 247.5,
+   "cycle": 2.0,
+   "play_rate": 0.475,
+   "durability": 25.0,
+   "club": [
+    "AS_Warrior3_B29_Smash",
+    "AS_Warrior3_B29_Swing",
+    "AS_Warrior3_B29_Thrust"
+   ],
+   "club_damage": 60.06
+  },
+  {
+   "gun": "Fine Scoped Rifle",
+   "hero": "Warlock",
+   "clip": [
+    "AS_DarkCaster_W5_Shoot"
+   ],
+   "damage": 247.5,
+   "cycle": 2.0,
+   "play_rate": 0.475,
+   "durability": 25.0,
+   "club": [
+    "AS_DarkCaster_B29_Smash",
+    "AS_DarkCaster_B29_Swing",
+    "AS_DarkCaster_B29_Thrust"
+   ],
+   "club_damage": 60.06
+  },
+  {
+   "gun": "Fine Scoped Rifle",
+   "hero": "Rogue",
+   "clip": [
+    "AS_Rogue_Shoot"
+   ],
+   "damage": 247.5,
+   "cycle": 2.0,
+   "play_rate": 0.475,
+   "durability": 25.0,
+   "club": [
+    "AS_Rogue_B29_Smash",
+    "AS_Rogue_B29_Swing",
+    "AS_Rogue_B29_Thrust"
+   ],
+   "club_damage": 60.06
+  },
+  {
+   "gun": "Masterwork Scoped Rifle",
+   "hero": "Warrior",
+   "clip": [
+    "AS_Warrior3_W5_Shoot"
+   ],
+   "damage": 436.76,
+   "cycle": 2.0,
+   "play_rate": 0.475,
+   "durability": 25.0,
+   "club": [
+    "AS_Warrior3_B29_Smash",
+    "AS_Warrior3_B29_Swing",
+    "AS_Warrior3_B29_Thrust"
+   ],
+   "club_damage": 105.6
+  },
+  {
+   "gun": "Masterwork Scoped Rifle",
+   "hero": "Warlock",
+   "clip": [
+    "AS_DarkCaster_W5_Shoot"
+   ],
+   "damage": 436.76,
+   "cycle": 2.0,
+   "play_rate": 0.475,
+   "durability": 25.0,
+   "club": [
+    "AS_DarkCaster_B29_Smash",
+    "AS_DarkCaster_B29_Swing",
+    "AS_DarkCaster_B29_Thrust"
+   ],
+   "club_damage": 105.6
+  },
+  {
+   "gun": "Masterwork Scoped Rifle",
+   "hero": "Rogue",
+   "clip": [
+    "AS_Rogue_Shoot"
+   ],
+   "damage": 436.76,
+   "cycle": 2.0,
+   "play_rate": 0.475,
+   "durability": 25.0,
+   "club": [
+    "AS_Rogue_B29_Smash",
+    "AS_Rogue_B29_Swing",
+    "AS_Rogue_B29_Thrust"
+   ],
+   "club_damage": 106.26
+  },
+  {
+   "gun": "Exalted Scoped Rifle",
+   "hero": "Warrior",
+   "clip": [
+    "AS_Warrior3_W5_Shoot"
+   ],
+   "damage": 771.62,
+   "cycle": 2.0,
+   "play_rate": 0.475,
+   "durability": 25.0,
+   "club": [
+    "AS_Warrior3_B29_Smash",
+    "AS_Warrior3_B29_Swing",
+    "AS_Warrior3_B29_Thrust"
+   ],
+   "club_damage": 186.12
+  },
+  {
+   "gun": "Exalted Scoped Rifle",
+   "hero": "Warlock",
+   "clip": [
+    "AS_DarkCaster_W5_Shoot"
+   ],
+   "damage": 771.62,
+   "cycle": 2.0,
+   "play_rate": 0.475,
+   "durability": 25.0,
+   "club": [
+    "AS_DarkCaster_B29_Smash",
+    "AS_DarkCaster_B29_Swing",
+    "AS_DarkCaster_B29_Thrust"
+   ],
+   "club_damage": 186.12
+  },
+  {
+   "gun": "Exalted Scoped Rifle",
+   "hero": "Rogue",
+   "clip": [
+    "AS_Rogue_Shoot"
+   ],
+   "damage": 771.62,
+   "cycle": 2.0,
+   "play_rate": 0.475,
+   "durability": 25.0,
+   "club": [
+    "AS_Rogue_B29_Smash",
+    "AS_Rogue_B29_Swing",
+    "AS_Rogue_B29_Thrust"
+   ],
+   "club_damage": 187.44
+  },
+  {
+   "gun": "Celestial Scoped Rifle",
+   "hero": "Warrior",
+   "clip": [
+    "AS_Warrior3_W5_Shoot"
+   ],
+   "damage": 1358.82,
+   "cycle": 2.0,
+   "play_rate": 0.475,
+   "durability": 25.0,
+   "club": [
+    "AS_Warrior3_B29_Smash",
+    "AS_Warrior3_B29_Swing",
+    "AS_Warrior3_B29_Thrust"
+   ],
+   "club_damage": 328.68
+  },
+  {
+   "gun": "Celestial Scoped Rifle",
+   "hero": "Warlock",
+   "clip": [
+    "AS_DarkCaster_W5_Shoot"
+   ],
+   "damage": 1358.82,
+   "cycle": 2.0,
+   "play_rate": 0.475,
+   "durability": 25.0,
+   "club": [
+    "AS_DarkCaster_B29_Smash",
+    "AS_DarkCaster_B29_Swing",
+    "AS_DarkCaster_B29_Thrust"
+   ],
+   "club_damage": 328.68
+  },
+  {
+   "gun": "Celestial Scoped Rifle",
+   "hero": "Rogue",
+   "clip": [
+    "AS_Rogue_Shoot"
+   ],
+   "damage": 1358.82,
+   "cycle": 2.0,
+   "play_rate": 0.475,
+   "durability": 25.0,
+   "club": [
+    "AS_Rogue_B29_Smash",
+    "AS_Rogue_B29_Swing",
+    "AS_Rogue_B29_Thrust"
+   ],
+   "club_damage": 330.0
+  },
+  {
+   "gun": "Divine Scoped Rifle",
+   "hero": "Warrior",
+   "clip": [
+    "AS_Warrior3_W5_Shoot"
+   ],
+   "damage": 2394.93,
+   "cycle": 2.0,
+   "play_rate": 0.475,
+   "durability": 25.0,
+   "club": [
+    "AS_Warrior3_B29_Smash",
+    "AS_Warrior3_B29_Swing",
+    "AS_Warrior3_B29_Thrust"
+   ],
+   "club_damage": 578.82
+  },
+  {
+   "gun": "Divine Scoped Rifle",
+   "hero": "Warlock",
+   "clip": [
+    "AS_DarkCaster_W5_Shoot"
+   ],
+   "damage": 2394.93,
+   "cycle": 2.0,
+   "play_rate": 0.475,
+   "durability": 25.0,
+   "club": [
+    "AS_DarkCaster_B29_Smash",
+    "AS_DarkCaster_B29_Swing",
+    "AS_DarkCaster_B29_Thrust"
+   ],
+   "club_damage": 578.82
+  },
+  {
+   "gun": "Divine Scoped Rifle",
+   "hero": "Rogue",
+   "clip": [
+    "AS_Rogue_Shoot"
+   ],
+   "damage": 2394.93,
+   "cycle": 2.0,
+   "play_rate": 0.475,
+   "durability": 25.0,
+   "club": [
+    "AS_Rogue_B29_Smash",
+    "AS_Rogue_B29_Swing",
+    "AS_Rogue_B29_Thrust"
+   ],
+   "club_damage": 581.46
+  },
+  {
+   "gun": "Flame Thrower",
+   "hero": "Warrior",
+   "clip": [
+    "AS_Warrior3_W5_Shoot"
+   ],
+   "damage": 36.01,
+   "cycle": 0.8,
+   "play_rate": 1.188,
+   "durability": 88.0,
+   "club": [
+    "AS_Warrior3_B29_Smash",
+    "AS_Warrior3_B29_Swing",
+    "AS_Warrior3_B29_Thrust"
+   ],
+   "club_damage": 25.08
+  },
+  {
+   "gun": "Flame Thrower",
+   "hero": "Warlock",
+   "clip": [
+    "AS_DarkCaster_W5_Shoot"
+   ],
+   "damage": 36.01,
+   "cycle": 0.8,
+   "play_rate": 1.188,
+   "durability": 88.0,
+   "club": [
+    "AS_DarkCaster_B29_Smash",
+    "AS_DarkCaster_B29_Swing",
+    "AS_DarkCaster_B29_Thrust"
+   ],
+   "club_damage": 25.08
+  },
+  {
+   "gun": "Flame Thrower",
+   "hero": "Rogue",
+   "clip": [
+    "AS_Rogue_Shoot"
+   ],
+   "damage": 36.01,
+   "cycle": 0.8,
+   "play_rate": 1.188,
+   "durability": 88.0,
+   "club": [
+    "AS_Rogue_B29_Smash",
+    "AS_Rogue_B29_Swing",
+    "AS_Rogue_B29_Thrust"
+   ],
+   "club_damage": 28.38
+  },
+  {
+   "gun": "Fine Flame Thrower",
+   "hero": "Warrior",
+   "clip": [
+    "AS_Warrior3_W5_Shoot"
+   ],
+   "damage": 69.3,
+   "cycle": 0.8,
+   "play_rate": 1.188,
+   "durability": 88.0,
+   "club": [
+    "AS_Warrior3_B29_Smash",
+    "AS_Warrior3_B29_Swing",
+    "AS_Warrior3_B29_Thrust"
+   ],
+   "club_damage": 60.06
+  },
+  {
+   "gun": "Fine Flame Thrower",
+   "hero": "Warlock",
+   "clip": [
+    "AS_DarkCaster_W5_Shoot"
+   ],
+   "damage": 69.3,
+   "cycle": 0.8,
+   "play_rate": 1.188,
+   "durability": 88.0,
+   "club": [
+    "AS_DarkCaster_B29_Smash",
+    "AS_DarkCaster_B29_Swing",
+    "AS_DarkCaster_B29_Thrust"
+   ],
+   "club_damage": 60.06
+  },
+  {
+   "gun": "Fine Flame Thrower",
+   "hero": "Rogue",
+   "clip": [
+    "AS_Rogue_Shoot"
+   ],
+   "damage": 69.3,
+   "cycle": 0.8,
+   "play_rate": 1.188,
+   "durability": 88.0,
+   "club": [
+    "AS_Rogue_B29_Smash",
+    "AS_Rogue_B29_Swing",
+    "AS_Rogue_B29_Thrust"
+   ],
+   "club_damage": 60.06
+  },
+  {
+   "gun": "Masterwork Flame Thrower",
+   "hero": "Warrior",
+   "clip": [
+    "AS_Warrior3_W5_Shoot"
+   ],
+   "damage": 122.29,
+   "cycle": 0.8,
+   "play_rate": 1.188,
+   "durability": 88.0,
+   "club": [
+    "AS_Warrior3_B29_Smash",
+    "AS_Warrior3_B29_Swing",
+    "AS_Warrior3_B29_Thrust"
+   ],
+   "club_damage": 105.6
+  },
+  {
+   "gun": "Masterwork Flame Thrower",
+   "hero": "Warlock",
+   "clip": [
+    "AS_DarkCaster_W5_Shoot"
+   ],
+   "damage": 122.29,
+   "cycle": 0.8,
+   "play_rate": 1.188,
+   "durability": 88.0,
+   "club": [
+    "AS_DarkCaster_B29_Smash",
+    "AS_DarkCaster_B29_Swing",
+    "AS_DarkCaster_B29_Thrust"
+   ],
+   "club_damage": 105.6
+  },
+  {
+   "gun": "Masterwork Flame Thrower",
+   "hero": "Rogue",
+   "clip": [
+    "AS_Rogue_Shoot"
+   ],
+   "damage": 122.29,
+   "cycle": 0.8,
+   "play_rate": 1.188,
+   "durability": 88.0,
+   "club": [
+    "AS_Rogue_B29_Smash",
+    "AS_Rogue_B29_Swing",
+    "AS_Rogue_B29_Thrust"
+   ],
+   "club_damage": 106.26
+  },
+  {
+   "gun": "Exalted Flame Thrower",
+   "hero": "Warrior",
+   "clip": [
+    "AS_Warrior3_W5_Shoot"
+   ],
+   "damage": 216.05,
+   "cycle": 0.8,
+   "play_rate": 1.188,
+   "durability": 88.0,
+   "club": [
+    "AS_Warrior3_B29_Smash",
+    "AS_Warrior3_B29_Swing",
+    "AS_Warrior3_B29_Thrust"
+   ],
+   "club_damage": 186.12
+  },
+  {
+   "gun": "Exalted Flame Thrower",
+   "hero": "Warlock",
+   "clip": [
+    "AS_DarkCaster_W5_Shoot"
+   ],
+   "damage": 216.05,
+   "cycle": 0.8,
+   "play_rate": 1.188,
+   "durability": 88.0,
+   "club": [
+    "AS_DarkCaster_B29_Smash",
+    "AS_DarkCaster_B29_Swing",
+    "AS_DarkCaster_B29_Thrust"
+   ],
+   "club_damage": 186.12
+  },
+  {
+   "gun": "Exalted Flame Thrower",
+   "hero": "Rogue",
+   "clip": [
+    "AS_Rogue_Shoot"
+   ],
+   "damage": 216.05,
+   "cycle": 0.8,
+   "play_rate": 1.188,
+   "durability": 88.0,
+   "club": [
+    "AS_Rogue_B29_Smash",
+    "AS_Rogue_B29_Swing",
+    "AS_Rogue_B29_Thrust"
+   ],
+   "club_damage": 187.44
+  },
+  {
+   "gun": "Celestial Flame Thrower",
+   "hero": "Warrior",
+   "clip": [
+    "AS_Warrior3_W5_Shoot"
+   ],
+   "damage": 380.47,
+   "cycle": 0.8,
+   "play_rate": 1.188,
+   "durability": 88.0,
+   "club": [
+    "AS_Warrior3_B29_Smash",
+    "AS_Warrior3_B29_Swing",
+    "AS_Warrior3_B29_Thrust"
+   ],
+   "club_damage": 328.68
+  },
+  {
+   "gun": "Celestial Flame Thrower",
+   "hero": "Warlock",
+   "clip": [
+    "AS_DarkCaster_W5_Shoot"
+   ],
+   "damage": 380.47,
+   "cycle": 0.8,
+   "play_rate": 1.188,
+   "durability": 88.0,
+   "club": [
+    "AS_DarkCaster_B29_Smash",
+    "AS_DarkCaster_B29_Swing",
+    "AS_DarkCaster_B29_Thrust"
+   ],
+   "club_damage": 328.68
+  },
+  {
+   "gun": "Celestial Flame Thrower",
+   "hero": "Rogue",
+   "clip": [
+    "AS_Rogue_Shoot"
+   ],
+   "damage": 380.47,
+   "cycle": 0.8,
+   "play_rate": 1.188,
+   "durability": 88.0,
+   "club": [
+    "AS_Rogue_B29_Smash",
+    "AS_Rogue_B29_Swing",
+    "AS_Rogue_B29_Thrust"
+   ],
+   "club_damage": 330.0
+  },
+  {
+   "gun": "Divine Flame Thrower",
+   "hero": "Warrior",
+   "clip": [
+    "AS_Warrior3_W5_Shoot"
+   ],
+   "damage": 670.58,
+   "cycle": 0.8,
+   "play_rate": 1.188,
+   "durability": 88.0,
+   "club": [
+    "AS_Warrior3_B29_Smash",
+    "AS_Warrior3_B29_Swing",
+    "AS_Warrior3_B29_Thrust"
+   ],
+   "club_damage": 578.82
+  },
+  {
+   "gun": "Divine Flame Thrower",
+   "hero": "Warlock",
+   "clip": [
+    "AS_DarkCaster_W5_Shoot"
+   ],
+   "damage": 670.58,
+   "cycle": 0.8,
+   "play_rate": 1.188,
+   "durability": 88.0,
+   "club": [
+    "AS_DarkCaster_B29_Smash",
+    "AS_DarkCaster_B29_Swing",
+    "AS_DarkCaster_B29_Thrust"
+   ],
+   "club_damage": 578.82
+  },
+  {
+   "gun": "Divine Flame Thrower",
+   "hero": "Rogue",
+   "clip": [
+    "AS_Rogue_Shoot"
+   ],
+   "damage": 670.58,
+   "cycle": 0.8,
+   "play_rate": 1.188,
+   "durability": 88.0,
+   "club": [
+    "AS_Rogue_B29_Smash",
+    "AS_Rogue_B29_Swing",
+    "AS_Rogue_B29_Thrust"
+   ],
+   "club_damage": 581.46
+  },
+  {
+   "gun": "Warden's Shotgun",
+   "hero": "Warrior",
+   "clip": [
+    "AS_Warrior3_W5_Shoot"
+   ],
+   "damage": 89.06,
+   "cycle": 1.2,
+   "play_rate": 0.792,
+   "durability": 34.0,
+   "club": [
+    "AS_Warrior3_B29_Smash",
+    "AS_Warrior3_B29_Swing",
+    "AS_Warrior3_B29_Thrust"
+   ],
+   "club_damage": 25.08
+  },
+  {
+   "gun": "Warden's Shotgun",
+   "hero": "Warlock",
+   "clip": [
+    "AS_DarkCaster_W5_Shoot"
+   ],
+   "damage": 89.06,
+   "cycle": 1.2,
+   "play_rate": 0.792,
+   "durability": 34.0,
+   "club": [
+    "AS_DarkCaster_B29_Smash",
+    "AS_DarkCaster_B29_Swing",
+    "AS_DarkCaster_B29_Thrust"
+   ],
+   "club_damage": 25.08
+  },
+  {
+   "gun": "Warden's Shotgun",
+   "hero": "Rogue",
+   "clip": [
+    "AS_Rogue_Shoot"
+   ],
+   "damage": 89.06,
+   "cycle": 1.2,
+   "play_rate": 0.792,
+   "durability": 34.0,
+   "club": [
+    "AS_Rogue_B29_Smash",
+    "AS_Rogue_B29_Swing",
+    "AS_Rogue_B29_Thrust"
+   ],
+   "club_damage": 28.38
+  },
+  {
+   "gun": "Fine Warden's Shotgun",
+   "hero": "Warrior",
+   "clip": [
+    "AS_Warrior3_W5_Shoot"
+   ],
+   "damage": 201.16,
+   "cycle": 1.2,
+   "play_rate": 0.792,
+   "durability": 34.0,
+   "club": [
+    "AS_Warrior3_B29_Smash",
+    "AS_Warrior3_B29_Swing",
+    "AS_Warrior3_B29_Thrust"
+   ],
+   "club_damage": 60.06
+  },
+  {
+   "gun": "Fine Warden's Shotgun",
+   "hero": "Warlock",
+   "clip": [
+    "AS_DarkCaster_W5_Shoot"
+   ],
+   "damage": 201.16,
+   "cycle": 1.2,
+   "play_rate": 0.792,
+   "durability": 34.0,
+   "club": [
+    "AS_DarkCaster_B29_Smash",
+    "AS_DarkCaster_B29_Swing",
+    "AS_DarkCaster_B29_Thrust"
+   ],
+   "club_damage": 60.06
+  },
+  {
+   "gun": "Fine Warden's Shotgun",
+   "hero": "Rogue",
+   "clip": [
+    "AS_Rogue_Shoot"
+   ],
+   "damage": 201.16,
+   "cycle": 1.2,
+   "play_rate": 0.792,
+   "durability": 34.0,
+   "club": [
+    "AS_Rogue_B29_Smash",
+    "AS_Rogue_B29_Swing",
+    "AS_Rogue_B29_Thrust"
+   ],
+   "club_damage": 60.06
+  },
+  {
+   "gun": "Masterwork Warden's Shotgun",
+   "hero": "Warrior",
+   "clip": [
+    "AS_Warrior3_W5_Shoot"
+   ],
+   "damage": 353.48,
+   "cycle": 1.2,
+   "play_rate": 0.792,
+   "durability": 34.0,
+   "club": [
+    "AS_Warrior3_B29_Smash",
+    "AS_Warrior3_B29_Swing",
+    "AS_Warrior3_B29_Thrust"
+   ],
+   "club_damage": 105.6
+  },
+  {
+   "gun": "Masterwork Warden's Shotgun",
+   "hero": "Warlock",
+   "clip": [
+    "AS_DarkCaster_W5_Shoot"
+   ],
+   "damage": 353.48,
+   "cycle": 1.2,
+   "play_rate": 0.792,
+   "durability": 34.0,
+   "club": [
+    "AS_DarkCaster_B29_Smash",
+    "AS_DarkCaster_B29_Swing",
+    "AS_DarkCaster_B29_Thrust"
+   ],
+   "club_damage": 105.6
+  },
+  {
+   "gun": "Masterwork Warden's Shotgun",
+   "hero": "Rogue",
+   "clip": [
+    "AS_Rogue_Shoot"
+   ],
+   "damage": 353.48,
+   "cycle": 1.2,
+   "play_rate": 0.792,
+   "durability": 34.0,
+   "club": [
+    "AS_Rogue_B29_Smash",
+    "AS_Rogue_B29_Swing",
+    "AS_Rogue_B29_Thrust"
+   ],
+   "club_damage": 106.26
+  },
+  {
+   "gun": "Exalted Warden's Shotgun",
+   "hero": "Warrior",
+   "clip": [
+    "AS_Warrior3_W5_Shoot"
+   ],
+   "damage": 623.01,
+   "cycle": 1.2,
+   "play_rate": 0.792,
+   "durability": 34.0,
+   "club": [
+    "AS_Warrior3_B29_Smash",
+    "AS_Warrior3_B29_Swing",
+    "AS_Warrior3_B29_Thrust"
+   ],
+   "club_damage": 186.12
+  },
+  {
+   "gun": "Exalted Warden's Shotgun",
+   "hero": "Warlock",
+   "clip": [
+    "AS_DarkCaster_W5_Shoot"
+   ],
+   "damage": 623.01,
+   "cycle": 1.2,
+   "play_rate": 0.792,
+   "durability": 34.0,
+   "club": [
+    "AS_DarkCaster_B29_Smash",
+    "AS_DarkCaster_B29_Swing",
+    "AS_DarkCaster_B29_Thrust"
+   ],
+   "club_damage": 186.12
+  },
+  {
+   "gun": "Exalted Warden's Shotgun",
+   "hero": "Rogue",
+   "clip": [
+    "AS_Rogue_Shoot"
+   ],
+   "damage": 623.01,
+   "cycle": 1.2,
+   "play_rate": 0.792,
+   "durability": 34.0,
+   "club": [
+    "AS_Rogue_B29_Smash",
+    "AS_Rogue_B29_Swing",
+    "AS_Rogue_B29_Thrust"
+   ],
+   "club_damage": 187.44
+  },
+  {
+   "gun": "Celestial Warden's Shotgun",
+   "hero": "Warrior",
+   "clip": [
+    "AS_Warrior3_W5_Shoot"
+   ],
+   "damage": 1096.52,
+   "cycle": 1.2,
+   "play_rate": 0.792,
+   "durability": 34.0,
+   "club": [
+    "AS_Warrior3_B29_Smash",
+    "AS_Warrior3_B29_Swing",
+    "AS_Warrior3_B29_Thrust"
+   ],
+   "club_damage": 328.68
+  },
+  {
+   "gun": "Celestial Warden's Shotgun",
+   "hero": "Warlock",
+   "clip": [
+    "AS_DarkCaster_W5_Shoot"
+   ],
+   "damage": 1096.52,
+   "cycle": 1.2,
+   "play_rate": 0.792,
+   "durability": 34.0,
+   "club": [
+    "AS_DarkCaster_B29_Smash",
+    "AS_DarkCaster_B29_Swing",
+    "AS_DarkCaster_B29_Thrust"
+   ],
+   "club_damage": 328.68
+  },
+  {
+   "gun": "Celestial Warden's Shotgun",
+   "hero": "Rogue",
+   "clip": [
+    "AS_Rogue_Shoot"
+   ],
+   "damage": 1096.52,
+   "cycle": 1.2,
+   "play_rate": 0.792,
+   "durability": 34.0,
+   "club": [
+    "AS_Rogue_B29_Smash",
+    "AS_Rogue_B29_Swing",
+    "AS_Rogue_B29_Thrust"
+   ],
+   "club_damage": 330.0
+  },
+  {
+   "gun": "Divine Warden's Shotgun",
+   "hero": "Warrior",
+   "clip": [
+    "AS_Warrior3_W5_Shoot"
+   ],
+   "damage": 1933.28,
+   "cycle": 1.2,
+   "play_rate": 0.792,
+   "durability": 34.0,
+   "club": [
+    "AS_Warrior3_B29_Smash",
+    "AS_Warrior3_B29_Swing",
+    "AS_Warrior3_B29_Thrust"
+   ],
+   "club_damage": 578.82
+  },
+  {
+   "gun": "Divine Warden's Shotgun",
+   "hero": "Warlock",
+   "clip": [
+    "AS_DarkCaster_W5_Shoot"
+   ],
+   "damage": 1933.28,
+   "cycle": 1.2,
+   "play_rate": 0.792,
+   "durability": 34.0,
+   "club": [
+    "AS_DarkCaster_B29_Smash",
+    "AS_DarkCaster_B29_Swing",
+    "AS_DarkCaster_B29_Thrust"
+   ],
+   "club_damage": 578.82
+  },
+  {
+   "gun": "Divine Warden's Shotgun",
+   "hero": "Rogue",
+   "clip": [
+    "AS_Rogue_Shoot"
+   ],
+   "damage": 1933.28,
+   "cycle": 1.2,
+   "play_rate": 0.792,
+   "durability": 34.0,
+   "club": [
+    "AS_Rogue_B29_Smash",
+    "AS_Rogue_B29_Swing",
+    "AS_Rogue_B29_Thrust"
+   ],
+   "club_damage": 581.46
+  }
+ ]
+}

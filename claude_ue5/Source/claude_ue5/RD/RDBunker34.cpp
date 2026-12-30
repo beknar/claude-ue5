@@ -351,3 +351,25 @@ namespace
 	FAutoConsoleCommandWithWorldAndArgs GRDB34GoCmd(TEXT("rd.GoToBunker"), TEXT("Into the nearest bunker of the wasteland, from anywhere in the wilds or a town, its guards or not: rd.GoToBunker [tier 1-30: that tier in place of its land's]"),
 		FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&RDB34GoCommand));
 }
+
+// ================================================================================================ the rooms' names
+FString ARDDungeonGenerator::RoomName34(ERDRoomKind K) const
+{
+	if (!bBunker34) return KindName(K);
+	switch (K)
+	{
+	case ERDRoomKind::Hall: return TEXT("Mess hall");
+	case ERDRoomKind::Prison: return TEXT("Holding cells");
+	case ERDRoomKind::Torture: return TEXT("Interrogation room");
+	case ERDRoomKind::Kitchen: return TEXT("Canteen");
+	case ERDRoomKind::Library: return TEXT("Archive");
+	case ERDRoomKind::Chapel: return TEXT("Assembly room");
+	case ERDRoomKind::Crypt: return TEXT("Morgue");
+	case ERDRoomKind::Treasury: return TEXT("Strongroom");
+	case ERDRoomKind::Forge: return TEXT("Workshop");
+	case ERDRoomKind::Shrine: return TEXT("Memorial");
+	case ERDRoomKind::HealFountain: return TEXT("Clean water");
+	case ERDRoomKind::TrapGauntlet: return TEXT("Security corridor");
+	default: return KindName(K);
+	}
+}

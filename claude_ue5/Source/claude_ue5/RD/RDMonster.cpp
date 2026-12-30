@@ -320,6 +320,7 @@ bool ARDMonster::ApplyDamageEx(float Amount, AActor* From, const FVector* At, bo
 	Amount = CurseDamageIn(Amount, From);       // (the list of 2026-11-11: the Warlock's curses, the Sunder slash)
 	const float Shield = Foe34.ShieldStop > 0.f && bWound ? Shield34(From, At) : 1.f;          // (the list of 2026-12-28, PR 12: the warden's shield)
 	Amount *= Shield;
+	if (!IsAlly() && Section && Section->Generator) if (const ARDMonster* By = Cast<ARDMonster>(From); By && By->IsAlly()) Section->Generator->AllyDealt34 += FMath::Min(Amount, Health);
 	Health = FMath::Max(0.f, Health - Amount);
 	CurseAfterHit(Amount);
 	LastHurtTime = GetWorld()->GetTimeSeconds();

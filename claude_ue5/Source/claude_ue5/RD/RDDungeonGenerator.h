@@ -793,6 +793,8 @@ public:
 
 	// ---- random_dungeonmagic_level5: her allies (raised corpses, the summoned champion): monsters that fight on her side
 	UPROPERTY(Transient, BlueprintReadOnly, Category = "RandomDungeon|Spells") TArray<TObjectPtr<ARDMonster>> Allies;
+	/** (the list of 2026-12-28, PR 10b) what her allies' blows have taken off her foes: her own count (DamageDealt) leaves them out */
+	double AllyDealt34 = 0.0;
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|Spells") TArray<ARDMonster*> GetAllies() const;
 	/** corpses (dead monsters of the generated sections) within Radius of At, nearest first */
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|Spells") TArray<ARDMonster*> GetCorpsesNear(FVector At, float Radius) const;
@@ -5015,6 +5017,8 @@ public:
 	/** discovered rooms / all rooms (generated) */
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon") void GetDiscoveryStats(int32& DiscoveredRooms, int32& GeneratedRooms) const;
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon") static FString KindName(ERDRoomKind Kind);
+	/** (the list of 2026-12-28, PR 14) the room's name as her maps write it: KindName, a bunker's own in a bunker */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List34") FString RoomName34(ERDRoomKind Kind) const;
 
 	bool IsStartSection(FIntPoint S) const { return S == FIntPoint::ZeroValue; }
 	int32 SectionSeed(FIntPoint S) const;

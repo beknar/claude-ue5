@@ -45,6 +45,11 @@ One level, `bunkers`, for every bunker: a Save As copy of the castle with `bBunk
 - **Out of every other draw** by `bBunker34` in `CaveItemAllowed16` and weight 0; the wasteland's rusty weapons have only a `BunkerWeight34`. A new draw of items asks both.
 - **`945 items` replaces `Charms16` and `WeaponLooks16`**, `910` and `905` the items: `988 loot` merges its own and runs after them, then `979 types,resist`.
 - **A name can say the wrong type**: `979 types` reads "fire" in Fire Axe and "bolt" in Bolt-Cutter Glaive; the bunkers' own types are the json's `types`, asked first (`OWN34`).
+- **Read where a thing in her hand points, in its own axes**: the crossbow's hold carries its bolt 7 to 24 degrees off the aim, unseen on a crossbow and plain on a long barrel. The test gives the aim in the gun's axes, and the json's `aim_turn` a hero turns the hold by it: 2.5 to 11 degrees, no limit loosened.
+- **Picture a held thing from the side at the moment of the shot**: from behind her back hides it, and slain targets' drops fill the view (put them under the floor first; destroyed, they stay in the generator's list).
+- **A noise is told before what it goes with**: asked after the flame, the flame thrower's noise found the monster already burning and hunting.
+- **A start room is laid from a list of its own** (`StartRoomItems`): a copy of the castle laid the castle's five armours there.
+- **A test that turns a rule off turns off what its stage laid too**: under "the castle's rules" the start room's list was still the bunkers'.
 - **The arms' records are Blender's**: a muzzle's y is turned for Unreal. A gun's frame has +Y across and +Z up, a blade's its edge along +Z: two different frames for one hold.
 
 ## The vehicle hall (PR 14: `988 vehicles`, `RD/RDBunkerCar34.cpp`, `rd.BunkerCars34`)
