@@ -1,6 +1,6 @@
 # Whole dungeons played without a picture: what the runs say
 
-The castle played from its first room by each hero, on servers, with nothing drawn: who gets how far, what each can craft, what each thing of the game is worth. The user's of 2026-12-28 (list 34, PR 9 and 10: [improvements34_plan.md](improvements34_plan.md)). How the headless game works is in [headless.md](headless.md).
+The castle played from its first room by each hero, on servers, with nothing drawn: who gets how far, what each can craft, what each thing of the game is worth. The user's of 2026-12-28 (list 34, PR 9 and 10: [improvements34_plan.md](improvements34_plan.md)). How the headless game works is in [headless.md](headless.md); what to take from it all in [combat_simulation_lessons.md](combat_simulation_lessons.md).
 
 **Every number says its build and settings. "To fill" marks what no run has measured yet.** The game's balance is not changed by any of this.
 
@@ -18,11 +18,11 @@ Unless said otherwise: `mistward_castle`, difficulty Fair, seed 1, things droppe
 
 | Asked | Answer |
 |---|---|
-| Who reaches tier 5 and beats Aurorim? | **Warrior, Mage, Warlock, Rogue and Summoner have beaten him** (the Summoner in both of her runs that ended). The Martial Artist has reached tier 5 without a death and not met him yet: her one ended run was stopped by a fault of the game, cured since ([below](#to-the-end-rounds-4-to-6)) |
-| The heroes' strength against each other | From one or two wins each, so no more than a first look: the Summoner is the quickest (16.7 and 22.0 hours of game), the Warrior the slowest (28.5); the Mage alone died on her way (29 times, all in tier 5) |
+| Who reaches tier 5 and beats Aurorim? | **All six heroes have beaten him in a whole dungeon**: the Warrior in 5 of 5 dungeons, the Mage, the Warlock, the Rogue and the Summoner in 3 of 3 (those a fault or the wall clock ended were played again). The Martial Artist did in one of five, and in the other four once she kept her things when she fell ([why](#why-the-martial-artist-does-not-get-through-tier-5)); [set before him with tier 5 things](#aurorim-alone) she beat him in 3 of 3, as every hero did |
+| The heroes' strength against each other | At the hardest difficulty, against Aurorim: Mage 3 of 3, Warlock 2, Warrior 1, Rogue, Martial Artist and Summoner none ([below](#aurorim-alone)). In whole dungeons the Mage dies the most among those who win (up to 29 times, nearly all in tier 5), the Warlock not at all, the Rogue and the Summoner once in three dungeons each; the Martial Artist takes nearly twice the damage of the others in the same fight |
 | Can each craft what she should? | Yes, by the documented rules, all six |
 | Are the heroes' crafts equal? | **No**: 107 usable things for the Mage, 86 for the Warlock and the Summoner, 82 for the Warrior, 77 for the Martial Artist, 56 for the Rogue ([below](#crafts)) |
-| What is each feature worth? | To fill (`mode=trial`) |
+| What is each feature worth? | [Measured one by one](#what-each-thing-is-worth) at tiers 1 and 5: Dark Fire is the best spell of the three who cast; of the Summoner's ten summoning spells only the first was tried, and it is worth less than her Fire; Dexterity Rings do nothing for the Rogue |
 | What was never met? | In whole dungeons too: every socket stone, the wards set, the librarian's table, most secondary abilities, slashes and high spells ([below](#what-no-run-has-used)) |
 | How far is the pilot to blame? | It was put on another tile 2 to 8 times a run, at least twice at the same places for every hero ([below](#the-pilot-itself)) |
 
@@ -39,9 +39,9 @@ python pipeline\headless\run_jobs.py make trial1.json <build> mode=trial open_ti
 python pipeline\headless\run_jobs.py make trial5.json <build> mode=trial open_tiers=5 seeds=1+2+3 trial_pack=8
 # 3. whole dungeons
 python pipeline\headless\run_jobs.py make runs.json <build> seeds=1+2+3
-# 4. the end alone: Aurorim as he is, then with fewer of his band
+# 4. the end alone: Aurorim as he is, then at the hardest difficulty
 python pipeline\headless\run_jobs.py make end.json <build> open_tiers=5 final_boss=1 kit=<kits.json> seeds=1+2+3
-python pipeline\headless\run_jobs.py make end2.json <build> open_tiers=5 final_boss=1 kit=<kits.json> boss_band=2-3 seeds=1+2+3
+python pipeline\headless\run_jobs.py make end3.json <build> open_tiers=5 final_boss=1 kit=<kits.json> difficulty=3 deaths=12 seeds=1+2+3
 # each list: played, then read
 python pipeline\headless\ue_headless.py run <list.json> <results folder>
 python pipeline\headless\run_jobs.py collect <results folder>
@@ -90,7 +90,7 @@ All six have ended. Nobody died; nobody opened tier 4.
 - **A step cost two to three times as much once tier 2 opened, because of the prisoners' cloth.** The cloth of the prisoners in the cells was worked out every step for nobody to see: half of each step. With `p.ClothPhysics` 0 the Warrior with three tiers open played 8.9 to 9.0 times real time, with it 1.8 to 2.4 (two runs each, on two servers whose processors differ). The next build switches it off when nothing is drawn; on `runs34a` give `args=-dpcvars=p.ClothPhysics=0`.
 - An estimate, not a measure: at these rates the Mage opens tier 3 after about 110 minutes of game, the Warrior after about 160, the Rogue after 170 or more; the Rogue at 0.7 times real time may meet the 240 minutes of wall still in tier 2. Tier 3 has twice tier 2's new sets of rooms, so the cap of 240 game minutes a tier may be met there too. **As it stands no hero is likely to reach tier 5 within round 2's four hours**; that will say nothing of the hero.
 
-### To the end (rounds 4 to 6)
+### To the end (rounds 4 to 8)
 
 Round 4 is `runs34b` with seed 1, round 5 `runs34c` with seeds 2 and 3, round 6 `runs34e`: the runs that faults had cut short, played again from the start; the limits are set past what tier 5 needs. A run ends when Aurorim falls, at 40 deaths in a tier, or after two hours of game without any gain.
 
@@ -107,6 +107,17 @@ Round 4 is `runs34b` with seed 1, round 5 `runs34c` with seeds 2 and 3, round 6 
 | Warlock 2 again (round 6) | **won** | 20.6 | 0.2 / 1.9 / 6.0 / 11.9 | 0 | 17 | 968 | 1, 45.2 s |
 | Mage 1 (round 6) | **won** | 20.7 | 0.1 / 1.5 / 4.4 / 10.0 | 29: 4 in tier 4, 25 in tier 5 | 22 | 1050 | 10, the last 68.6 s |
 | Martial Artist 1 (round 6) | **40 deaths in tier 5** | 19.3 | 0.2 / 2.1 / 5.7 / 12.1 | 40, all in tier 5 (9 of them to one usurper, a Broodmother) | 7 | 797 | not met |
+| Warlock 3 again (round 6) | **won** | 21.0 | 0.2 / 1.9 / 5.7 / 11.9 | 0 | 10 | 1011 | 1, 40.4 s |
+| Warrior 3 again (round 6) | **won** | 28.8 | 0.2 / 2.4 / 6.4 / 15.8 | 2: 1 in tier 2, 1 in tier 4 | 9 | 1045 | 1, 24.5 s |
+| Summoner 3 again (round 8) | **won** | 17.2 | 0.2 / 1.7 / 5.2 / 9.7 | 1, in tier 5 | 9 | 979 | 1 |
+| Warrior 2 again (round 8) | **won** | 27.9 | 0.2 / 2.0 / 6.8 / 16.5 | 0 | 17 | 1004 | 1, 24.5 s |
+| Warrior 4 again (round 10; in round 7 ten hours of wall ended it in tier 5, unbeaten) | **won** | 28.9 | 0.2 / 2.2 / 6.7 / 15.7 | 0 | 13 | 1005 | 1, 30.8 s |
+| Warrior 5 (round 7) | **won** | 29.1 | 0.2 / 2.6 / 7.6 / 16.2 | 0 | 12 | 998 | 1 |
+| Rogue 3 again (round 11; in round 8 ten hours of wall ended it in tier 5, unbeaten) | **won** | 18.7 | 0.2 / 1.8 / 5.2 / 10.6 | 1, to Aurorim | 13 | 854 | 2, the last 34.1 s |
+| Martial Artist 2 again (round 8) | **won** | 21.1 | 0.2 / 1.9 / 6.1 / 12.6 | 5: 3 in tier 3, 2 in tier 5 | 7 | 941 | 1, 33.9 s |
+| Martial Artist 3 again (round 8) | stopped in tier 5: two hours without any gain | 20.2 | 0.2 / 1.8 / 5.4 / 11.3 | 38: 1 in tier 4, 37 in tier 5 (29 in one set of rooms) | 11 | 871 | not met |
+| Martial Artist 4 (round 7) | stopped in tier 5: two hours without any gain | 22.1 | 0.2 / 1.8 / 5.1 / 11.2 | 33, all in tier 5 (28 in one set) | 8 | 950 | not met |
+| Martial Artist 5 (round 7) | stopped in tier 5: two hours without any gain | 23.6 | 0.2 / 2.1 / 5.7 / 12.6 | 32, all in tier 5 (26 in one set) | 8 | 951 | not met |
 | Warrior 2 | the run's limit of ten hours of wall, in tier 5 | 18.7 | 0.2 / 2.2 / 7.4 / 17.3 | 0 | 39 | 658 | not met |
 | Summoner 3 | stopped in tier 5: two hours without any gain | 13.8 | 0.2 / 1.8 / 5.4 / 10.2 | 0 | 36 | 633 | not met |
 | Warlock 2 | stopped in tier 5: a fault (a great wall, set 0,2 room 31) | 30.3 | 0.2 / 2.0 / 6.6 / 16.0 | 0 | 65 | 1027 | not met |
@@ -117,9 +128,9 @@ Round 4 is `runs34b` with seed 1, round 5 `runs34c` with seeds 2 and 3, round 6 
 
 What it says and does not say:
 
-- **Every hero who came to Aurorim beat him**, most at the first try, in 31 to 74 seconds. The Mage needed eight and ten tries in two of her three runs.
+- **Every hero who came to Aurorim beat him**, most at the first try, in 24 to 74 seconds. The Mage needed eight and ten tries in two of her three runs, the Rogue two in one of hers.
 - **On `runs34e` the faults are gone**: of the runs played again there that have ended none was stopped by the game, and she is put elsewhere 5 to 22 times instead of 31 to 99.
-- **The Martial Artist is the one hero who failed for want of strength**: 40 deaths in tier 5 (seed 1). Her third seed had come through half of the same tier without one, so one run is not yet a verdict; her second is still being played.
+- **The Martial Artist won one of her five dungeons** (the second, with 5 deaths); the four others ended in tier 5, after 32 to 40 deaths there, and were won, all four, once she kept her things when she fell ([why](#why-the-martial-artist-does-not-get-through-tier-5)). Every other hero won each dungeon that was played to its end.
 - **The hours are the pilot's**: it opens every chest it can reach and walks back to what it left. The tiers opened are the fairer measure: tier 5 opens after 9.6 to 16.0 hours, the Summoner and the Mage first, the Warrior and the Warlock last.
 - One dungeon a seed: two runs of different seeds differ by the dungeon as much as by the hero (the Summoner's two by a third).
 - The runs of one seed cut short when the servers ran out of memory or a build was changed are left out.
@@ -132,10 +143,37 @@ What it says and does not say:
 | Warlock 2 and 3 | Fire 36 % (31), Frost Shard 23 % (38), Bone Spear 9 % (58), Dwarf Crossbow 9 % (52), Curse of Rot 7 % (26) |
 | Rogue 2 and 3 | Dwarf Crossbow 86 % (68), Crossbow 14 % (48) |
 | Martial Artist 3 | Fists 45 % (117), Straight Punch 13 % (32), Roundhouse Kick 11 % (108), Smashing Strike 11 % (85), Side Kick 10 % (59) |
-| Summoner 1 | Fire 50 % (46), Dark Fire 48 % (44); her summons 0 % |
+| Summoner 1 | Fire 50 % (46), Dark Fire 48 % (44); **her summons' blows are not counted here** |
 
-- **The Rogue never needed a dagger or a trap**: a crossbow did it all. **The Summoner's own summons did next to nothing**: either the pilot summons too seldom or they are weak; the trials are to say which.
+- **The Rogue never needed a dagger or a trap**: a crossbow did it all. **What the Summoner's summons did is not known**: this count leaves out an ally's blows (corrected 2026-12-30: it said "next to nothing"). The pilot summoned some 60 times a dungeon, against 5,500 casts of Fire and Dark Fire.
 - Crafted by kinds: Martial Artist 37, Warrior 32, Mage 19, the others 15. The pilot makes what it can use at once, so this is less than each could have made (Mage 73 kinds, Warlock 40, Martial Artist 37, Rogue 16).
+
+### Why the Martial Artist does not get through tier 5
+
+Tier 5 alone, each run's fights there added up:
+
+| Hero, seed | Deals a minute of fight | Takes a minute | Hits taken | Her most hit points | Falls |
+|---|---|---|---|---|---|
+| Martial Artist 1, 3, 4, 5 | 2821, 2909, 2938, 3003 | 869, 616, 701, 684 | 666 to 1372 | 504 | 40, 36, 33, 32 |
+| Martial Artist 2 (won) | 2806 | 516 | 860 | 504 | 2 |
+| Warrior 3, 5 | 3162, 2838 | 294, 317 | 1430, 1385 | 482 | 0, 0 |
+| Warlock 2, 3 | 2875, 3186 | 188, 179 | 554, 650 | 400 | 0, 0 |
+| Mage 1, 3 | 2726, 3097 | 122, 97 | 543, 361 | 112 | 25, 4 |
+| Summoner 3 | 2914 | 81 | 283 | 170 | 1 |
+| Rogue 1 | 4759 | 71 | 145 | 180 | 0 |
+
+- **It is not her blows**: she deals what the others deal. **She takes two to three times the Warrior's damage** with as many hit points: she fights at arm's length as the Warrior does, without a shield and in armour that takes off 24 % where the Warrior's takes off 49 %.
+- **Then her first deaths make the next ones**: her things lie where she fell, her rings among them, and she comes back with 252 hit points or less where she had 474 to 504. In the last three runs nearly all the deaths after the first five to nine began so, in the same room, every five to seven minutes, until two hours had passed without a gain. The pilot shares the blame: it goes back at once, and into a fight with a tenth of her hit points left; a player would rest, or make another ring first.
+- **Told apart (round 9, 2026-12-29):** the same four dungeons again with the game's own option "When you die: keep your items" and nothing else changed. **She won all four**, with 13 deaths in all where the lost runs had 143:
+
+| Dungeon | Dropping her things | Keeping them | Hours of game | Takes a minute in tier 5 | Aurorim |
+|---|---|---|---|---|---|
+| 1 | lost, 40 deaths in tier 5 | **won**, 1 death | 20.0 | 604 | 131.9 s |
+| 3 | lost, 37 | **won**, 1 | 20.7 | 568 | 50.9 s |
+| 4 | lost, 33 | **won**, 9 | 20.6 | 633 | 55.9 s |
+| 5 | lost, 32 | **won**, 2 | 20.3 | 555 | 50.3 s |
+
+- So what stops her is the loss of her rings where she falls, not her strength: she still takes about twice the Warrior's damage a minute, and wins. Her numbers were left as they are.
 
 ## Crafts
 
@@ -201,13 +239,45 @@ No. What sets them apart is each class's own craft; food, repairs, draughts and 
 
 What I would change, for the user to decide: a craft of the Rogue's own that grows by tier (poisons and traps, by her arts); the forge's copies at the open tier instead of tier 1; the recipes a hero can never use hidden or marked on the panel.
 
+## Aurorim alone
+
+`runs34e`, 2026-12-29: all five tiers open and Aurorim set from the start, his band 6 to 10, three seeds a hero, twelve deaths at most. She carries what `SourceArt/mistward/balance6.json` calls a hero's kit of tier 5 (a weapon or tomes, armour, one ring) and six each of the Legendary healing, mana and speed potions.
+
+| Hero | Fair: won | Minutes of game | Deaths | Hell (the hardest): won | Minutes | Deaths |
+|---|---|---|---|---|---|---|
+| Mage | 3 of 3 | 7 to 15 | 1, 1, 0 | **3 of 3** | 21, 5, 4 | 6, 5, 7 |
+| Warlock | 3 of 3 | 4 to 6 | 0 | 2 of 3 | 12, 6 | 8, 3 (lost: 12) |
+| Warrior | 3 of 3 | 2 to 6 | 0 | 1 of 3 | 19 | 4 (lost: 12, 12) |
+| Rogue | 3 of 3 | 1 to 5 | 0 | 0 of 3 | | 12 each |
+| Martial Artist | 3 of 3 | 4 to 17 | 0 | 0 of 3 | | 12 each |
+| Summoner | 3 of 3 | 3 to 7 | 0 | 0 of 3 | | 12 each |
+
+- **Properly equipped, every hero beats him at the game's own difficulty.** What stopped a hero before him was the way there: the Martial Artist's 40 deaths were in tier 5's rooms, none of them his.
+- **At the hardest difficulty the heroes come apart**: the Mage wins every time, after five to seven deaths; the Rogue, the Martial Artist and the Summoner never.
+- Three seeds each: 3 of 3 against 0 of 3 says something, 1 of 3 against 2 of 3 does not. The pilot is no expert: of the secondary abilities it used one (the Rogue's caltrops, at the hardest).
+
 ## What each thing is worth
 
-`mode=trial` (from `runs34b` on; to fill). For one hero, one thing at a time: every weapon, spell, scroll, ability, slash, socket stone, ring, armour, shield and used item she can have is given, used on a pack for some seconds, and set beside the same seconds with nothing given.
+`mode=trial` on `runs34e` (2026-12-29, three seeds a hero and tier). For one hero, one thing at a time: every weapon, spell, scroll, ability, slash, socket stone, ring, armour, shield and used item she can have is given, used on a pack for eight seconds, and set beside the same seconds with nothing given. Tier 1: three foes. Tier 5: eight Bear Warriors (tier 4: the castle has no common kind of tier 5). Times the plain:
 
-| To fill, by hero and tier (`open_tiers`) | Damage dealt, times the plain | Damage taken, times the plain | Used, no effect seen | Never used |
-|---|---|---|---|---|
-| | | | | |
+| Hero (what she has with nothing given) | Tier 1: what adds most damage | Tier 5: what adds most damage | What keeps her best (damage taken; tier 5 unless said) |
+|---|---|---|---|
+| Warrior (Dagger) | Alien Mace 3.1, Wrist Blade 2.7, Orc Warhammer 2.6, Ursag's Horn Blade 2.5 | Wrist Blade 2.7, Troll's Maul 2.5, Ursag's Horn Blade 2.4, Kukri 2.3 | Epic Plate 0.37, White Socket Stone 0.39, Sweeping Push 0.5, Broddi's Shield 0.6 |
+| Mage (Fire) | Dark Fire 2.0, Bone Spear 1.7, Spell Boost 2 1.2 | Dark Fire 1.75, Spell Boost 1.2 | Recharge Shield 0.0, Black Candle 0.74 |
+| Warlock (Sword) | Bone Spear 2.8, Dark Fire 2.5, Alien Mace 2.4, Orc Warhammer 2.0 | Dark Fire 1.6, Bleeding Shield 1.3, Mana Blade 1.25; **no weapon beats her Sword** | Blinding Shield 0.0, Mana Shield 0.33, Dardan's Armour 0.49 |
+| Rogue (Daggers) | Dwarf Crossbow 2.3, Wrist Blade 2.0, Shadowstep 2.0, Thousand Cuts 1.8 | Acid Flask 1.6, Wrist Blade 1.5, Death Lotus 1.3 | Smoke Bomb 0.0, Shadowstep 0.08, Thousand Cuts 0.42 |
+| Martial Artist (Fists) | Wrist Blade 2.5, Side Kick 2.05, Dexterity Ring 10 2.0 | Dexterity Ring 10 2.0, Wrist Blade 1.7, Side Kick 1.4 | Flash Step 0.2, Deepiron Mail 0.6 |
+| Summoner (Fire) | Dark Fire 2.2, Wrist Blade 2.1 | Dark Fire 1.75, Wrist Blade 1.3 | Elixir of Iron Hide 0.75 |
+| Everyone | Elixir of Might 1.25, Bleeding Idol 1.25, Feast Pie 1.15, Black Candle 1.15 | the same | Thorned Crown 0.85, Elixir of Iron Hide 0.75 |
+
+What stands out:
+
+- **Dark Fire beats every later spell by hand**: against eight foes the Mage's Bone Spear dealt 0.41 of her Fire, Shadow Lash 0.56, and nothing but Dark Fire and Fire Bolt reached it.
+- **Her first summoning costs the Summoner more than it brings** (the nine later ones were not tried, and no summon stood at the end of the eight seconds): Summon Tier 1 gave 0.2 of what her Fire alone deals (tier 1) and 0.17 (tier 5), and she took 2.5 times the damage. Her four minion abilities made no difference here: with nothing summoned they have nothing to act on.
+- **The Martial Artist takes the most** with nothing given (719 at tier 5 against 392 for the Warrior, the Warlock and the Rogue, 196 for the Summoner, 176 for the Mage): the one hero who died her way out of a whole dungeon.
+- **Dexterity Rings do nothing for the Rogue's blows** (all ten alike) and double the Martial Artist's.
+- **The Wrist Blade is among the best weapons of everybody**, the Mage excepted.
+- No difference seen by anybody: Ring of the Echo, Miner's Lucky Stone, Glow-worm Amulet, Gilded Skull and the draughts against poison, cold, heat, fog and dark. They act outside a fight or on something this trial has not got.
 
 What it can and cannot say:
 
