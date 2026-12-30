@@ -23357,6 +23357,168 @@ def step_plants32():
 STEPS["plants32"] = step_plants32
 
 
+S34_POOL = ("what", "x", "y", "r", "face", "depth", "reach", "sx", "sy", "fall", "fx", "fy", "fyaw")
+S34_INFO = ("switch", "state", "density", "entries", "meshes", "mists", "shafts", "falls", "wood", "asked", "ms_a_cell", "rock")
+
+
+def s34_pools(x, y, r):
+    """the steppes' pools and lakes round a point (GetPools34), the nearest first; metres, the face in the game's cm"""
+    return [{k: (v if k == "what" else float(v)) for k, v in zip(S34_POOL, str(l).split("|"))} for l in G["gen"].get_pools34(x, y, r)]
+
+
+def s34_info(): return {k: (v if k == "rock" else float(v)) for k, v in zip(S34_INFO, str(G["gen"].get_steppes34_info()).split("|"))}
+
+
+def s34_plants(x, y, r):
+    """what stands round a point as laid (GetSteppes34Plants), by mesh"""
+    out = {}
+    for l in G["gen"].get_steppes34_plants(x, y, r):
+        p = str(l).split("|"); out[p[0]] = {"kind": p[1], "new": p[2] == "1", "n": int(p[3]), "wet": int(p[4]), "road": int(p[5]), "low": float(p[6]), "high": float(p[7]), "over": p[8] == "1"}
+    return out
+
+
+def s34_flip(on, pt):
+    """rd.Steppes34 set and shown (the chunks dropped and made again round her); the seconds it took"""
+    t0 = time.time(); q27_cvar("rd.Steppes34", on)
+    while time.time() - t0 < 60 and s34_info()["state"] != on: yield
+    yield from l28_put(pt); yield from wait_cover16(40); return round(time.time() - t0, 1)
+
+
+def s34_fps(sec=5.0):
+    fs = []; t0 = time.time()
+    while time.time() - t0 < sec:
+        f = G["gen"].get_fps()
+        if f > 0: fs.append(f)
+        yield
+    return round(sum(fs) / max(1, len(fs)), 1)
+
+
+def s34_view(at, to, name, eye=170.0, pitch=None):
+    """a picture from her eye at a place (metres), looking at another (metres and the game's cm of height), she hidden"""
+    z = sample(*at)["z"]; q = V(at[0] * 100.0, at[1] * 100.0, z + eye); w = V(to[0] * 100.0, to[1] * 100.0, to[2]); r = unreal.MathLibrary.find_look_at_rotation(q, w); a = G["gen"].lay_test_camera32(q, unreal.Rotator(roll=0, pitch=r.pitch if pitch is None else pitch, yaw=r.yaw))
+    G["pawn"].set_actor_hidden_in_game(True); G["pc"].set_view_target_with_blend(a)
+    try: yield from rwait(4.0); ok = yield from shot_wait13(name, "1920x1080", 60.0)
+    finally: G["pc"].set_view_target_with_blend(G["pawn"]); G["pawn"].set_actor_hidden_in_game(False); a.destroy_actor()
+    return bool(ok)
+
+
+def step_steppes34():
+    """the list of 2026-12-28, PR 15 (987 steppes, RD/RDList34h.cpp, rd.Steppes34): "the dinosaur steppes should be more lush, looking like these
+    examples" (docs/improvements34.txt, item 13). At noon, dry weather, round the biggest steppe's middle:
+    - the table: the json's entries on the biome's row, 60 or more in all, of 48 kinds of mesh or more, the rock and its fall set;
+    - the pools of 3 km round: each one's face level and under the ground 2 to 10 m past its edge all round (nothing runs over), none on a road,
+      a field or a terrace, none within 40 m of a place; of the nearest eight the reeds, cattails, horsetails or pads round them counted;
+    - of 20 points of the steppe drawn by chance: water in view of her eye within 250 m (the land between read every 8 m) from ten or more;
+    - tall plants a hectare within 100 m of six points by chance and in a wood, and the kinds seen over every place;
+    - no plant on a road or drowned (but those that stand in water), and of 60 at each place no foot over the drawn ground, none sunk by a third;
+    - in a lake's middle she swims; from a metre of water she wades out onto the land;
+    - a lake's fall stands: its rock blocks, its water runs; the mist is laid at night;
+    - the frame rate at the lake and in the wood, rd.Steppes34 1 and 0, in this same session (recorded; the package's 4K is the judge), and with 0 no
+      pool, no appended plant, no mist: the steppes as before;
+    - pictures from her eye for the user's four: the lake with its fall, the shore, the sunset over the lake, the wood; the same places with 0"""
+    g = G["gen"]; res = {"places": {}, "fps": {}}; conds = {}; shots = {}; quiet(True); start = G["pawn"].get_actor_location(); hour0 = g.get_town_hour(); rnd = random.Random(34)
+    try:
+        yield from wait_ready(90); g.set_weather(1, True); g.set_town_hour(12.0); q27_cvar("rd.Steppes34", 1); J = json.load(open(os.path.join(SA, "list34", "steppes34.json"), encoding="utf-8"))
+        row = next(b for b in g.get_editor_property("wild_biomes") if str(b.get_editor_property("name")) == "dinosaur steppes"); fol = list(row.get_editor_property("foliage")); new = [f for f in fol if int(f.get_editor_property("steppes34")) == 1]; ks = {f.get_editor_property("mesh").get_name() for f in fol if f.get_editor_property("mesh")}
+        res["row"] = {"entries": len(fol), "appended": len(new), "kinds": len(ks)}; conds["on_the_row"] = len(new) == len(J["entries"]) and len(fol) >= 60 and len(ks) >= 48; box = {f.get_editor_property("mesh").get_name(): f.get_editor_property("mesh").get_bounding_box() for f in fol if f.get_editor_property("mesh")}
+        heart = find_biome_point("dinosaur steppes"); assert heart, "no steppes"; yield from l28_put(heart); t0 = time.time()
+        while time.time() - t0 < 60 and s34_info()["state"] != 1: yield
+        # ---- the pools as the world has them
+        ps = s34_pools(heart[0], heart[1], 3000.0); lakes = [p for p in ps if p["what"] == "lake"]; res["pools"] = {"pools": len(ps) - len(lakes), "lakes": len(lakes), "a_km2": round(len(ps) / 28.3, 2)}; over, onroad = [], []
+        for k, p in enumerate(ps):
+            for a in [n * math.pi / 8 for n in range(16)]:
+                ca, sa = math.cos(a), math.sin(a); e = next((r for r in range(4, int(p["reach"]) + 2, 2) if not sample(p["x"] + ca * r, p["y"] + sa * r)["water"]), None)
+                if e is None: over.append([p["what"], round(p["x"]), round(p["y"]), "no shore"]); continue
+                for d in (2, 5, 10):
+                    s = sample(p["x"] + ca * (e + d), p["y"] + sa * (e + d))
+                    if not s["water"] and s["z"] < p["face"]: over.append([p["what"], round(p["x"]), round(p["y"]), round(s["z"] - p["face"], 1)])
+                for f in (0.3, 0.7, 0.98):
+                    s = sample(p["x"] + ca * e * f, p["y"] + sa * e * f)
+                    if s["road"] > 0.05 or s["field"] > 0.05 or s["cobble"] > 0.05: onroad.append([round(p["x"]), round(p["y"])])
+            near_p = [str(l).split("|")[1] for l in g.get_wild_places_near(V(p["x"] * 100.0, p["y"] * 100.0, 0), p["r"] + 40.0)]
+            if near_p: onroad.append([round(p["x"]), round(p["y"]), near_p])
+            if k % 4 == 0: yield
+        res["over_the_rim"] = over[:20]; res["on_a_road_or_place"] = onroad[:20]; conds["pools_found"] = len(ps) >= 40 and len(lakes) >= 3; conds["pools_level"] = bool(ps) and not over; conds["nothing_flooded"] = bool(ps) and not onroad
+        # ---- water in view
+        pts = []
+        while len(pts) < 20:
+            q = (heart[0] + rnd.uniform(-2500, 2500), heart[1] + rnd.uniform(-2500, 2500)); s = sample(*q)
+            if s["biome"] == "dinosaur steppes" and not s["water"]: pts.append(q)
+        def seen_water(q):
+            eye = sample(*q)["z"] + 170.0
+            for a in [n * math.pi / 24 for n in range(48)]:
+                top = -9.0
+                for r in range(8, 256, 8):
+                    s = sample(q[0] + r * math.cos(a), q[1] + r * math.sin(a)); up = (s["z"] + (max(0.0, s["water_m"] - s["h"]) * 100.0 if s["water"] else 0.0) - eye) / (r * 100.0)
+                    if s["water"] and up >= top - 0.002: return r
+                    top = max(top, up)
+            return None
+        sw = []
+        for q in pts: sw.append(seen_water(q)); yield
+        res["water_in_view_m"] = sw; conds["water_in_view"] = sum(1 for r in sw if r) >= 10
+        # ---- the places: a lake with its fall, a pool, a wood, open steppe
+        lake = next((p for p in lakes if p["fall"] and math.hypot(p["x"] - heart[0], p["y"] - heart[1]) < 3000), lakes[0] if lakes else None); assert lake, "no lake"; pool = next((p for p in ps if p["what"] == "pool" and p["r"] >= 38), None) or next(p for p in ps if p["what"] == "pool")
+        wood = max(((heart[0] + i * 60.0, heart[1] + j * 60.0) for i in range(-25, 26) for j in range(-25, 26)), key=lambda q: sum(g.get_wood34(q[0] + dx, q[1] + dy) for dx, dy in ((0, 0), (30, 0), (-30, 0), (0, 30), (0, -30))) - (9 if sample(*q)["water"] or sample(*q)["biome"] != "dinosaur steppes" else 0)); yield
+        stand = lambda p: (p["sx"], p["sy"]); kinds, bad, tall, wet_kinds = set(), [], {}, {}; spots = [("lake", stand(lake)), ("pool", stand(pool)), ("wood", wood)] + [(f"any{k}", q) for k, q in enumerate(pts[:6])]
+        for nm, q in spots:
+            yield from l28_put(q); yield from wait_cover16(40); P = s34_plants(q[0], q[1], 250.0); H = s34_plants(q[0], q[1], 100.0); yield; kinds |= set(P); land = sum(1 for k in range(400) if not sample(q[0] + 100.0 * math.sqrt((k + 0.5) / 400) * math.cos(k * 2.39996), q[1] + 100.0 * math.sqrt((k + 0.5) / 400) * math.sin(k * 2.39996))["water"]) / 400.0
+            tall[nm] = round(sum(v["n"] for v in H.values() if v["kind"] == "tree") / (math.pi * max(0.05, land)), 1); d = {"at_m": [round(q[0]), round(q[1])], "tall_a_ha": tall[nm], "kinds_250_m": len(P), "plants_100_m": sum(v["n"] for v in H.values())}; res["places"][nm] = d
+            bad += [[nm, m, "on a road", v["road"]] for m, v in P.items() if v["new"] and v["road"]] + [[nm, m, "drowned", v["wet"]] for m, v in P.items() if v["new"] and v["wet"] and not v["over"]]
+            L = [(m, v) for (m, _, _), v in l28_lines("", q, 110.0).items() if m in box and m not in ("SM_P34_LilyPads", "SM_Lotus_1") and "rock" not in m.lower()]; off = []
+            for m, v in random.Random(7).sample(L, min(60, len(L))):
+                z = l28_ground(v["x"], v["y"], v["z"])
+                if z is None: continue
+                s = sample(v["x"] / 100.0, v["y"] / 100.0)
+                if s["water"]: continue          # (on a bed: the trace may meet the water's face first; what may stand there is asked above)
+                foot = v["z"] + box[m].min.z * v["s"]; off.append(round(foot - z, 1))
+                if foot > z + 1.5 or v["z"] + box[m].max.z * v["s"] * 0.67 < z: bad.append([nm, m, "foot", round(foot - z, 1), round(v["x"]), round(v["y"])])
+            d["feet_cm"] = [len(off), min(off), max(off)] if off else None
+        for p in [p for p in ps if math.hypot(p["x"] - lake["x"], p["y"] - lake["y"]) < 1200][:8]:
+            yield from l28_put(stand(p)); W = s34_plants(p["x"], p["y"], p["reach"]); wet_kinds[f"{p['what']} {round(p['x'])} {round(p['y'])} R{round(p['r'])}"] = {m: v["n"] for m, v in W.items() if v["over"]}
+        res["by_the_water"] = wet_kinds; conds["reeds_round_the_pools"] = bool(wet_kinds) and sum(1 for w in wet_kinds.values() if sum(w.values()) >= 12) >= 0.75 * len(wet_kinds) and all(any(m in w for w in wet_kinds.values()) for m in ("SM_P34_Reed", "SM_P34_Cattail", "SM_P34_LilyPads"))
+        res["kinds_seen"] = len(kinds); res["not_seen"] = sorted(ks - kinds); conds["kinds_seen"] = len(kinds) >= 40; anyw = [tall[k] for k in tall if k.startswith("any")]; res["tall_a_ha"] = tall; conds["tall_plants"] = tall["wood"] >= 70 and sum(anyw) / max(1, len(anyw)) >= 15
+        conds["open_enough"] = sum(anyw) / max(1, len(anyw)) <= 110; res["bad"] = bad[:25]; conds["nothing_hanging_or_drowned"] = not bad
+        # ---- the water taken: swum in the middle, waded out of by the shore
+        g.wild_put_her(lake["x"], lake["y"]); yield from wait_chunks(30, 50); yield from rwait(3.0); swims = bool(g.is_swimming()); a = math.atan2(lake["sy"] - lake["y"], lake["sx"] - lake["x"]); dep = lambda r: (lambda s: s["water_m"] - s["h"] if s["water"] else -1.0)(sample(lake["x"] + r * math.cos(a), lake["y"] + r * math.sin(a)))
+        r1 = next((r for r in range(2, 400) if dep(r) < 0.8), None); ground_put(lake["x"] + r1 * math.cos(a), lake["y"] + r1 * math.sin(a), from_m=1.0); yield from rwait(1.5); q = G["pawn"].get_actor_location(); sm = sample(q.x / 100.0, q.y / 100.0); wading = bool(sm["water"]) and not g.is_swimming(); t0 = time.time()
+        while time.time() - t0 < 25.0:
+            G["pawn"].add_movement_input(unreal.Vector(math.cos(a), math.sin(a), 0), 1.0, True); q = G["pawn"].get_actor_location()
+            if not sample(q.x / 100.0, q.y / 100.0)["water"]: break
+            yield
+        res["water"] = {"swims": swims, "wades": wading, "out_s": round(time.time() - t0, 1), "at_depth_m": round(dep(r1), 2)}; conds["swims_and_wades"] = swims and wading and time.time() - t0 < 24.0
+        # ---- the fall
+        if lake["fall"]:
+            yield from l28_put(stand(lake)); yield from rwait(4.0); i = s34_info(); fx = [c for c in g.get_components_by_class(unreal.NiagaraComponent) if c.component_has_tag("RDSteppes34") and c.is_active()]; w = V(lake["fx"] * 100.0, lake["fy"] * 100.0, lake["face"] + 250.0); ay = math.radians(lake["fyaw"])
+            hit = unreal.SystemLibrary.line_trace_single(G["w"], w + V(math.cos(ay) * 1500.0, math.sin(ay) * 1500.0, 0), w - V(math.cos(ay) * 1200.0, math.sin(ay) * 1200.0, 0), unreal.TraceTypeQuery.ECC_VISIBILITY, False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True); ht = hit.to_tuple() if hit else None
+            res["fall"] = {"falls": i["falls"], "effects": len(fx), "rock": ht[10].get_name() if ht and ht[0] and ht[10] else None, "met_cm": round((ht[4] - w).length()) if ht and ht[0] else None}; conds["the_fall"] = i["falls"] >= 1 and len(fx) >= 1 and bool(ht and ht[0]) and res["fall"]["met_cm"] < 900
+        # ---- pictures and frame rates, on and off in one session
+        zl = lake["face"]; to_lake = (lake["fx"], lake["fy"], zl + 350.0) if lake["fall"] else (lake["x"], lake["y"], zl); side = math.atan2(lake["y"] - lake["sy"], lake["x"] - lake["sx"]) + 0.9; st = stand(lake); la = math.atan2(st[1] - lake["y"], st[0] - lake["x"]) + 0.55; r2 = next((r for r in range(4, 500, 2) if not sample(lake["x"] + r * math.cos(la), lake["y"] + r * math.sin(la))["water"]), 20)
+        views = [("dino1_lake", 12.0, st, to_lake), ("dino2_shore", 12.0, st, (st[0] + 60 * math.cos(side), st[1] + 60 * math.sin(side), zl + 200.0)), ("dino3_dusk", 17.6, (lake["x"] + (r2 + 5) * math.cos(la), lake["y"] + (r2 + 5) * math.sin(la)), to_lake), ("dino4_wood", 12.0, wood, (wood[0] + 40.0, wood[1] + 15.0, sample(*wood)["z"] + 400.0))]
+        for on in (1, 0):
+            res["flip_s_" + str(on)] = yield from s34_flip(on, st)
+            for nm, hr, at, to in views:
+                g.set_town_hour(hr); yield from l28_put(at); yield from wait_cover16(40); shots[f"{nm}_{on}"] = yield from s34_view(at, to, f"steppes34_{nm}_{on}")
+                if nm in ("dino1_lake", "dino4_wood"): G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-6, yaw=math.degrees(math.atan2(to[1] - at[1], to[0] - at[0])))); yield from rwait(3.0); res["fps"][f"{nm}_{on}"] = yield from s34_fps()
+            if on: g.set_town_hour(23.0); yield from l28_put(st); yield from rwait(6.0); res["mists_at_night"] = s34_info()["mists"]; conds["mist_at_night"] = res["mists_at_night"] >= 2; g.set_town_hour(12.0)
+            else:
+                i = s34_info(); P = s34_plants(st[0], st[1], 250.0); wet = sample(lake["x"], lake["y"])["water"]; res["off"] = {"info": i, "appended_plants": 0, "water_at_the_lake": wet}; names32 = {f.get_editor_property("mesh").get_name() for f in fol if int(f.get_editor_property("steppes34")) != 1}; res["off"]["appended_plants"] = sum(v["n"] for m, v in P.items() if m not in names32)
+                conds["off_as_before"] = i["state"] == 0 and res["off"]["appended_plants"] == 0 and not wet and i["mists"] == 0 and i["falls"] == 0
+        res["shots"] = shots; conds["pictures"] = len(shots) == 8 and all(shots.values()); conds["frame_rates_recorded"] = len(res["fps"]) == 4 and all(v > 0 for v in res["fps"].values())
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-900:]
+    finally:
+        for f_ in (lambda: q27_cvar("rd.Steppes34", 1), lambda: G["pc"].set_view_target_with_blend(G["pawn"]), lambda: G["pawn"].set_actor_hidden_in_game(False), lambda: g.set_town_hour(hour0), lambda: q27_cvar("rd.Weather", "auto"), lambda: cb().set_health(cb().get_max_health()), lambda: g.wild_put_her(start.x / 100.0, start.y / 100.0)):
+            try: f_()
+            except Exception: pass
+        quiet(False)
+    conds["no_error"] = "error" not in res; res["conds"] = conds; res["failed"] = [k for k, v in conds.items() if v is not True]
+    step_result("steppes34", not res["failed"], **res)
+
+
+STEPS["steppes34"] = step_steppes34
+
+
 C32 = ("speed", "steer", "yaw", "state", "driven_m", "crashes", "rams", "shots", "gun_yaw", "gun_pitch", "pitch", "roll", "wheel_deg", "dead_s", "wreck")
 
 

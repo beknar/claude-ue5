@@ -235,6 +235,16 @@ struct FRDWildFoliage
 	 *  with rd.Clump31 on, and that outline: the low vertices of its mesh farthest out (cm in the mesh's frame at scale 1), read by the stage */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) bool bClump31 = false;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) TArray<FVector> Foot31;
+	/** the list of 2026-12-28, PR 15 (RDList34h.cpp, 987 steppes, SourceArt/list34/steppes34.json): an entry appended to the dinosaur steppes, laid
+	 *  only with rd.Steppes34 on (1; 0 every other entry). How far it keeps to the woods (1 only there, 0 anywhere, -1 only in the open:
+	 *  RDSteppes34Wood), its range from a pool's edge (metres, negative over the water; X and Y alike: anywhere), and whether it stands on the
+	 *  bed in the shallows as well as on the bank (reeds, cattails) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) int32 Steppes34 = 0;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float Wood34 = 0.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) FVector2D Shore34 = FVector2D::ZeroVector;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) bool bWade34 = false;
+	/** (PR 15) its group in the json ("canopy", "understorey", "fern", "flower", "water", "log", "rock", ...): the test's counts */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) FName Group34;
 	/** the list of 2026-11-27 (RDList18.cpp): its mesh's box across and up (cm at scale 1), read on the game thread when the world is asked
 	 *  for (the chunks are made on workers, which read no mesh) */
 	float Radius18 = 0.f, Height18 = 0.f;
@@ -775,6 +785,10 @@ public:
 	static constexpr double TrailCellM28 = 4000.0;
 	TSharedPtr<struct FRDWTrailCache28> TrailCache28;
 	static TSharedPtr<struct FRDWTrailCache28> NewTrailCache28();
+	/** the list of 2026-12-28, PR 15 (RDList34h.cpp): the dinosaur steppes' pools and lakes, a late layer Sample does not know, worked out once a
+	 *  cell behind a lock (emptied at Init) */
+	TSharedPtr<struct FRDWPools34Cache> Pools34Cache = NewPools34Cache();
+	static TSharedPtr<struct FRDWPools34Cache> NewPools34Cache();
 	TSharedPtr<FLookoutCache> LookoutCache = MakeShared<FLookoutCache>();
 	/** the list of 2026-12-14, PR 10 (RDList28h.cpp): the landmarks' sites as the world's own functions, so a chunk's worker reads them (the
 	 *  generator's WildTowerSite13 and RegionLandmarkOf15 ask these): the open lands' broken tower of a LandmarkCellM28 square (on dry

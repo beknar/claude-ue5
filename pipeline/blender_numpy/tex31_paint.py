@@ -160,6 +160,7 @@ def maps():
             f = t.get("flatten", 0.7); low = blur(g, max(8, w // 8)); a = a * (1 - f + f * float(g.mean()) / np.maximum(low, 0.02))[..., None]; g = a @ np.array([0.299, 0.587, 0.114], np.float32)
         if t.get("tint"):          # (its own shades of a colour given: "tint" [r, g, b] sRGB, "tint_share")
             c_ = np.array(t["tint"], np.float32); sh = t.get("tint_share", 1.0); a = a * (1 - sh) + sh * g[..., None] * c_ / max(1e-3, float(c_ @ np.array([0.299, 0.587, 0.114], np.float32))); g = a @ np.array([0.299, 0.587, 0.114], np.float32)
+        if t.get("contrast"): m_ = a.mean((0, 1)); a = np.clip(m_ + (a - m_) * t["contrast"], 0, 1); g = a @ np.array([0.299, 0.587, 0.114], np.float32)          # (the list of 2026-12-28, PR 15: a velvet out of bristles)
         if t.get("luma"): a = a * (t["luma"] / max(1e-3, float(g.mean()))); g = np.clip(g * (t["luma"] / max(1e-3, float(g.mean()))), 0, 1)
         d = blur(g, 1) - blur(g, 24); d = d / max(1e-3, float(np.abs(d).mean()) * 4)
         s = t.get("bump", 1.0) * w / 1024 * 1.6; nx = -(np.roll(d, -1, 1) - np.roll(d, 1, 1)) * s; ny = (np.roll(d, -1, 0) - np.roll(d, 1, 0)) * s

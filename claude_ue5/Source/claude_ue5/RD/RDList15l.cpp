@@ -8,6 +8,7 @@
 //     that posted it (gold by its tier).
 // Every one on a stream and ids of its own: nothing else moves.
 #include "RD/RDDungeonGenerator.h"
+#include "RD/RDList34h.h"          // (the list of 2026-12-28, PR 15: the dinosaur steppes' pools)
 #include "RD/RDWild.h"
 #include "RD/RDGameInstance.h"
 #include "RD/RDCombat.h"
@@ -70,7 +71,7 @@ bool ARDDungeonGenerator::ContractOf15(int32 Id, FContract15& Out) const
 		auto Dry = [this](const FVector2D& Q, bool bGentle) -> bool
 		{
 			if (Q.X < Wild->Xs + 500.0 || Q.X > Wild->Xn - 500.0 || Q.Y < Wild->Yw + 500.0 || Q.Y > Wild->Ye - 500.0) return false;
-			FRDWSample S; Wild->Sample(Q.X, Q.Y, S, false);
+			FRDWSample S; Wild->Sample(Q.X, Q.Y, S, false); RDPool34Apply(*Wild, Q.X, Q.Y, S);
 			if (S.WaterKind != 0 || S.Road > 0.05f || S.Lava > 0.05f) return false;
 			if (!bGentle) return true;
 			const double H0 = Wild->Height(Q.X, Q.Y);

@@ -7,6 +7,7 @@
 // her way with an encounter (an ambush, a lost satchel) whenever 25 s go by with nothing to do near her: no fight, no
 // point of interest still to use, pile, monster or animal within 45 m.
 #include "RD/RDDungeonGenerator.h"
+#include "RD/RDList34h.h"          // (the list of 2026-12-28, PR 15: the dinosaur steppes' pools)
 #include "RD/RDWild.h"
 #include "RD/RDMonster.h"
 #include "RD/RDMistward.h"
@@ -265,13 +266,13 @@ void ARDDungeonGenerator::TickWildEncounters(float Dt, const FVector& Her)
 		const float A = FMath::DegreesToRadians(Rs.FRandRange(-35.f, 35.f)), D = Rs.FRandRange(4500.f, 7000.f);
 		const FVector W = Dir.RotateAngleAxis(FMath::RadiansToDegrees(A), FVector::UpVector);
 		const FVector Q = Her + W * D;
-		FRDWSample S; Wild->Sample(Q.X / 100.0, Q.Y / 100.0, S, false);
+		FRDWSample S; Wild->Sample(Q.X / 100.0, Q.Y / 100.0, S, false); RDPool34Apply(*Wild, Q.X / 100.0, Q.Y / 100.0, S);
 		if (S.WaterKind != 0 || S.Lava > 0.3f || IsInTownWalls(Q)) continue;
 		At = FVector2D(Q.X, Q.Y); bOk = true;
 	}
 	if (!bOk) return;
 	// (a roaming kind of the region)
-	FRDWSample S; Wild->Sample(At.X / 100.0, At.Y / 100.0, S, false);
+	FRDWSample S; Wild->Sample(At.X / 100.0, At.Y / 100.0, S, false); RDPool34Apply(*Wild, At.X / 100.0, At.Y / 100.0, S);
 	const FString Bn = Wild->BiomeName(S.Biome);
 	TArray<int32> Ks; TArray<float> Ws; float Sum = 0.f;
 	for (int32 I = 0; I < WildPoiKinds.Num(); ++I)

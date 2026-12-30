@@ -8,6 +8,7 @@
 #include "RD/RDSave.h"
 #include "RD/RDWild.h"
 #include "RD/RDWildChunkData.h"
+#include "RD/RDList34h.h"
 #include "RD/RDSection.h"
 #include "RD/RDCombat.h"
 #include "RD/RDGameInstance.h"
@@ -168,7 +169,8 @@ void ARDDungeonGenerator::TickWild(float Dt, APlayerController* PC)
 	// ---- the missing ones asked for, nearest first; none while the marshes' flip waits for the jobs in flight (the list of 2026-12-17, PR 11's
 	// review: TryFlipMarsh29, which drops every chunk and makes those round her again once it is done)
 	const bool bFlip31 = TryFlipLava31();          // (the list of 2026-12-24, PR 4: rd.LavaLook31 changed, the same way)
-	const bool bAsk29 = TryFlipMarsh29() && bFlip31;
+	const bool bFlip34 = TryFlipSteppes34();       // (the list of 2026-12-28, PR 15: rd.Steppes34 changed, the same way)
+	const bool bAsk29 = TryFlipMarsh29() && bFlip31 && bFlip34;
 	auto Making = [this](const FIntPoint& C) { for (const FWildBuild& B : WildBuilding) if (B.D.IsValid() && B.D->Coord == C) return true; return false; };
 	TTuple<double, FIntPoint> Want[256]; int32 Nw = 0;
 	const int32 I0 = FMath::FloorToInt((Xm - WildActiveM) / Cm), I1 = FMath::FloorToInt((Xm + WildActiveM) / Cm);
@@ -244,6 +246,7 @@ void ARDDungeonGenerator::TickWild(float Dt, APlayerController* PC)
 	TickWildTrails28(Dt, FVector2D(Xm, Ym));          // (the list of 2026-12-14, PR 5: the trails' ribbons on the chunks near her)
 	TickWildDecals28(Dt, FVector2D(Xm, Ym));          // (the list of 2026-12-14, PR 7: the decals on the ground round her (RDList28e.cpp))
 	TickWildJungle28(Dt, FVector2D(Xm, Ym));          // (the list of 2026-12-14, PR 13: the jungle's mist and light shafts round her (RDList28k.cpp))
+	TickSteppes34(Dt, FVector2D(Xm, Ym));          // (the list of 2026-12-28, PR 15: the steppes' mist, shafts and falls round her (RDList34h.cpp))
 	TickWildPcg28(Dt);          // (the list of 2026-12-14, PR 15: the chunks' PCG graphs started, watched and their fallbacks laid (RDList28m.cpp))
 	TickWildLava29(Dt, FVector2D(Xm, Ym));          // (the list of 2026-12-17, PR 13a: the lava rivers' ribbons, the lava's lights and its harm round her (RDList29l.cpp))
 	TickWildLavaLook31(Dt, FVector2D(Xm, Ym));          // (the list of 2026-12-24, PR 4: the lava's surfaces, its banks' rocks and smoke (RDList31c.cpp))
@@ -608,6 +611,7 @@ bool ARDDungeonGenerator::WildWaterZAt(FVector At, float& OutZ) const
 {
 	if (!IsWildReady() || IsInLoadedTown(At)) return false;
 	FRDWSample S; Wild->Sample(At.X / 100.0, At.Y / 100.0, S, true);
+	RDPool34Apply(*Wild, At.X / 100.0, At.Y / 100.0, S);          // (the list of 2026-12-28, PR 15: the steppes' pools)
 	if (!S.WaterKind || S.Lava > 0.5f || S.Water <= S.H + 0.15f) return false;
 	OutZ = Wild->ToZ(S.Water);
 	return true;
@@ -617,7 +621,7 @@ float ARDDungeonGenerator::WildGroundZ(FVector At) const
 {
 	if (!IsWildReady()) return 0.f;
 	if (IsInLoadedTown(At)) return 0.f;
-	return Wild->ToZ(Wild->Height(At.X / 100.0, At.Y / 100.0));
+	return Wild->ToZ(RDPool34Height(*Wild, At.X / 100.0, At.Y / 100.0));          // (PR 15 of 2026-12-28: a pool's bed under its water)
 }
 
 // ------------------------------------------------------------------------------------------------ for tests and the docs
@@ -643,6 +647,7 @@ FString ARDDungeonGenerator::GetWildSampleAt(FVector At) const
 {
 	if (!IsWildReady()) return FString();
 	FRDWSample S; Wild->Sample(At.X / 100.0, At.Y / 100.0, S, true);
+	RDPool34Apply(*Wild, At.X / 100.0, At.Y / 100.0, S);
 	// (the list of 2026-11-08b: and the field's crop, "" outside a field)
 	const FString Crop = Wild->CropName(S);
 	// (the tenth phase: and the mud's share at the end (the footing's rule reads it))

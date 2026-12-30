@@ -14,6 +14,7 @@
 #include "RD/RDWild.h"
 #include "RD/RDWildChunkData.h"
 #include "RD/RDLava31.h"
+#include "RD/RDList34h.h"
 #include "Components/HierarchicalInstancedStaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
 #include "GameFramework/Pawn.h"
@@ -748,6 +749,7 @@ struct FRDWScatter28::FImpl
 		if (const FRDWSample* Q = Cache.Find(FIntPoint(Ix, Iy))) return *Q;
 		FRDWSample& Q = Cache.Add(FIntPoint(Ix, Iy));
 		W.Sample(Ix * St, Iy * St, Q, true);
+		RDPool34Lay(D.PoolsNear34.Get(), Ix * St, Iy * St, Q);          // (the list of 2026-12-28, PR 15: the steppes' pools, as the chunk's own samples)
 		return Q;
 	}
 
@@ -956,7 +958,9 @@ struct FRDWScatter28::FImpl
 		if (Clears.Num() > 0 && InClear(Xc0 + Lx, Yc0 + Ly)) return false;
 		if (Q.Field > 0.3f && !Fl.bRock) return false;
 		if (Q.FarmKind == 4 && !Fl.bGrassy) return false;
-		if (F.NearWater < 0.f) { if (!Q.WaterKind || Q.WaterKind == 1) return false; }
+		// (the list of 2026-12-28, PR 15: the wading reeds; the steppes' woods, open sides and shores, as the chunk's own loop takes them)
+		if (F.bWade34) { if (!RDSteppes34Wades(Q, Q.WaterKind == 0 && WaterDist(Xc0 + Lx, Yc0 + Ly, 10.f) < 10.f)) return false; }
+		else if (F.NearWater < 0.f) { if (!Q.WaterKind || Q.WaterKind == 1) return false; }
 		else if (Q.WaterKind) return false;
 		else if (F.NearWater > 0.f && WaterDist(Xc0 + Lx, Yc0 + Ly, 10.f) > 10.f) return false;
 		const float Sl = SlopeAt(Ix, Iy);
@@ -978,6 +982,11 @@ struct FRDWScatter28::FImpl
 		if (L28 && L28->bOpen)
 		{
 			Wb *= RDWildForest28Keep(*L28, Open28(Xc0 + Lx, Yc0 + Ly));
+			if (Wb <= 0.f) return false;
+		}
+		if (F.Steppes34 != 0 || D.PoolsNear34.IsValid())
+		{
+			Wb *= RDSteppes34Share(F, W, Xc0 + Lx, Yc0 + Ly, D.PoolsNear34.Get());
 			if (Wb <= 0.f) return false;
 		}
 		const float Dr = FRDWildWorld::Rand01(Wx, Wy, Hs + 4u);
@@ -1036,6 +1045,7 @@ struct FRDWScatter28::FImpl
 		}
 		if (RDWildJungle28Thinned(F, D.Jungle28Density, Wx, Wy, Hs)) return false;          // (PR 13: as the chunk's own loop thins it)
 		if (RDWildLava29Thinned(F, D.Lava29, Wx, Wy, Hs)) return false;          // (the list of 2026-12-17's PR 13b: as the chunk's own loop thins it)
+		if (RDWildSteppes34Thinned(F, D.Steppes34Density, Wx, Wy, Hs)) return false;          // (the list of 2026-12-28, PR 15)
 		if (D.Lava31.IsValid() && RDWildLava31Off(W, D.Lava31.Get(), F, Xc0 + Lx, Yc0 + Ly, Wx, Wy, Hs)) return false;          // (the list of 2026-12-24, PR 4)
 		Out.X = Xc0 + Lx; Out.Y = Yc0 + Ly; Out.Wx = Wx; Out.Wy = Wy; Out.E = E;
 		Out.Pri = FRDWildWorld::Rand01(Wx, Wy, Hs + 0x28B1u);
@@ -1054,6 +1064,7 @@ struct FRDWScatter28::FImpl
 		if (F.bSavannahOnly28 && D.Savannah28 == 0) return;          // (PR 12: not laid without rd.Savannah28, as the chunk's own loop)
 		if (!RDWildJungle28Lays(F, D.Jungle28)) return;          // (PR 13: an entry the job does not lay is no neighbour either)
 		if (!RDWildLava29Lays(F, D.Lava29)) return;          // (the list of 2026-12-17's PR 13b: as the chunk's own loop)
+		if (!RDWildSteppes34Lays(F, D.Steppes34)) return;          // (the list of 2026-12-28, PR 15: as the chunk's own loop)
 		const float Dn = L28 ? L28->Density : F.Density;          // (PR 11: the forests' table's density)
 		if (Dn <= 0.f || F.Crop >= 0) return;
 		double Sp; int32 Ng; RDWildCells28(Cm, Dn, true, Sp, Ng);        // (made only with rd.WildLayers28 on: whole cells)
@@ -1156,7 +1167,7 @@ struct FRDWScatter28::FImpl
 			{
 				const FRDWildFoliage& F = W.Biomes[Bi].Foliage[Fi];
 				const FRDWLayers28::FEntry* Et = EntryOf(Bi, Fi);
-				if (F.Kind != TEXT("tree") || (Et ? Et->Density : F.Density) <= 0.f || F.Crop >= 0 || !RDWildJungle28Lays(F, D.Jungle28) || !RDWildLava29Lays(F, D.Lava29)) continue;
+				if (F.Kind != TEXT("tree") || (Et ? Et->Density : F.Density) <= 0.f || F.Crop >= 0 || !RDWildJungle28Lays(F, D.Jungle28) || !RDWildLava29Lays(F, D.Lava29) || !RDWildSteppes34Lays(F, D.Steppes34)) continue;
 				TArray<FCand> Cs;
 				const float Lt = GatherGroup(Bi, Fi, FBox2D(Tb.Min, Tb.Max), 0.0, false, Cs);
 				D.Neigh28Cands += Cs.Num();

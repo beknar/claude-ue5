@@ -1557,6 +1557,7 @@ void FRDWildWorld::Init(uint32 InSeed, const TArray<FRDWildBiome>& InBiomes)
 	{ FScopeLock Lk(&LookoutCache->Lock); LookoutCache->Cells.Reset(); }          // (the list of 2026-11-20's tenth phase)
 	TrailCache28 = NewTrailCache28();          // (the list of 2026-12-14, PR 5: the trails made again as they are asked)
 	LandmarkCache28 = NewLandmarkCache28();          // (PR 10, RDList28h.cpp: the landmarks' sites worked out again)
+	Pools34Cache = NewPools34Cache();          // (the list of 2026-12-28, PR 15, RDList34h.cpp: the steppes' pools worked out again)
 	BiomeIndex.Reset();
 	for (int32 I = 0; I < Biomes.Num(); ++I) BiomeIndex.Add(Biomes[I].Name, I);
 	if (Biomes.Num() == 0) { FRDWildBiome B; B.Name = TEXT("grasslands"); Biomes.Add(B); BiomeIndex.Add(B.Name, 0); }

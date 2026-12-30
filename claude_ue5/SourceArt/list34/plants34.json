@@ -1,0 +1,474 @@
+{
+ "RedwoodOld": {
+  "height_cm": 4175.9,
+  "spread_cm": [
+   1036.1,
+   991.3
+  ],
+  "triangles": 41985,
+  "vertices": 42932,
+  "slots": [
+   "P34_redwood_bark",
+   "P32_conifer",
+   "P34_hangmoss"
+  ],
+  "lowest_cm": -20.0,
+  "ground_sway0_share": 1.0,
+  "sway_max": 0.894,
+  "ao": [
+   0.37,
+   0.6,
+   0.87
+  ],
+  "loose_vertices": 0,
+  "trunk_radius_cm": 133.4,
+  "trunk_radius_max_cm": 165.8,
+  "trunk_radius_1m3_cm": 111.5
+ },
+ "AraucariaUmbrella": {
+  "height_cm": 2970.8,
+  "spread_cm": [
+   1625.1,
+   1550.7
+  ],
+  "triangles": 37330,
+  "vertices": 48693,
+  "slots": [
+   "P32_araucaria_bark",
+   "P32_araucaria"
+  ],
+  "lowest_cm": -20.0,
+  "ground_sway0_share": 1.0,
+  "sway_max": 1.0,
+  "ao": [
+   0.36,
+   0.64,
+   0.97
+  ],
+  "loose_vertices": 0,
+  "trunk_radius_cm": 58.8,
+  "trunk_radius_max_cm": 72.3,
+  "trunk_radius_1m3_cm": 46.7
+ },
+ "MossTree": {
+  "height_cm": 1851.9,
+  "spread_cm": [
+   1709.8,
+   1706.6
+  ],
+  "triangles": 44989,
+  "vertices": 45653,
+  "slots": [
+   "P34_moss_bark",
+   "P32_conifer",
+   "P34_hangmoss"
+  ],
+  "lowest_cm": -20.0,
+  "ground_sway0_share": 1.0,
+  "sway_max": 0.932,
+  "ao": [
+   0.45,
+   0.68,
+   0.95
+  ],
+  "loose_vertices": 0,
+  "trunk_radius_cm": 116.6,
+  "trunk_radius_max_cm": 160.4,
+  "trunk_radius_1m3_cm": 92.2,
+  "twigs": 3824
+ },
+ "FanPalm": {
+  "height_cm": 1155.9,
+  "spread_cm": [
+   494.5,
+   487.9
+  ],
+  "triangles": 3758,
+  "vertices": 2756,
+  "slots": [
+   "P34_palm_trunk",
+   "P34_palmfan"
+  ],
+  "lowest_cm": -20.0,
+  "ground_sway0_share": 1.0,
+  "sway_max": 0.885,
+  "ao": [
+   0.35,
+   0.73,
+   0.98
+  ],
+  "loose_vertices": 0,
+  "trunk_radius_cm": 27.8,
+  "trunk_radius_max_cm": 32.5,
+  "trunk_radius_1m3_cm": 22.4
+ },
+ "LeaningFern": {
+  "height_cm": 800.7,
+  "spread_cm": [
+   560.0,
+   589.1
+  ],
+  "triangles": 16772,
+  "vertices": 15882,
+  "slots": [
+   "P32_fern_trunk",
+   "P32_fern",
+   "P34_hangmoss"
+  ],
+  "lowest_cm": -22.7,
+  "ground_sway0_share": 1.0,
+  "sway_max": 1.0,
+  "ao": [
+   0.52,
+   0.82,
+   1.0
+  ],
+  "loose_vertices": 0,
+  "trunk_radius_cm": 28.9,
+  "trunk_radius_max_cm": 36.0,
+  "trunk_radius_1m3_cm": 19.9
+ },
+ "FanPalmetto": {
+  "height_cm": 170.7,
+  "spread_cm": [
+   243.0,
+   255.1
+  ],
+  "triangles": 1628,
+  "vertices": 1172,
+  "slots": [
+   "P34_palm_trunk",
+   "P34_palmfan"
+  ],
+  "lowest_cm": -20.0,
+  "ground_sway0_share": 1.0,
+  "sway_max": 0.903,
+  "ao": [
+   0.35,
+   0.74,
+   1.0
+  ],
+  "loose_vertices": 0,
+  "trunk_radius_cm": 12.0,
+  "trunk_radius_max_cm": 12.0
+ },
+ "BigLeaf": {
+  "height_cm": 151.6,
+  "spread_cm": [
+   216.0,
+   212.3
+  ],
+  "triangles": 1368,
+  "vertices": 893,
+  "slots": [
+   "P34_bigleaf"
+  ],
+  "lowest_cm": -10.0,
+  "ground_sway0_share": 1.0,
+  "sway_max": 0.778,
+  "ao": [
+   0.47,
+   0.76,
+   0.98
+  ],
+  "loose_vertices": 0
+ },
+ "PaddleLeaf": {
+  "height_cm": 331.4,
+  "spread_cm": [
+   437.1,
+   378.2
+  ],
+  "triangles": 1902,
+  "vertices": 1386,
+  "slots": [
+   "P34_bigleaf"
+  ],
+  "lowest_cm": -31.0,
+  "ground_sway0_share": 1.0,
+  "sway_max": 1.0,
+  "ao": [
+   0.45,
+   0.76,
+   1.0
+  ],
+  "loose_vertices": 0,
+  "trunk_radius_cm": 12.0,
+  "trunk_radius_max_cm": 12.0,
+  "trunk_radius_1m3_cm": 5.5
+ },
+ "Agave": {
+  "height_cm": 76.1,
+  "spread_cm": [
+   156.9,
+   169.6
+  ],
+  "triangles": 760,
+  "vertices": 684,
+  "slots": [
+   "P34_agave"
+  ],
+  "lowest_cm": -4.8,
+  "ground_sway0_share": 1.0,
+  "sway_max": 0.13,
+  "ao": [
+   0.28,
+   0.82,
+   1.0
+  ],
+  "loose_vertices": 0
+ },
+ "SilverShrub": {
+  "height_cm": 127.8,
+  "spread_cm": [
+   176.7,
+   211.1
+  ],
+  "triangles": 2142,
+  "vertices": 2142,
+  "slots": [
+   "P34_agave"
+  ],
+  "lowest_cm": -12.0,
+  "ground_sway0_share": 1.0,
+  "sway_max": 0.808,
+  "ao": [
+   0.56,
+   0.8,
+   1.0
+  ],
+  "loose_vertices": 0
+ },
+ "TorchLily": {
+  "height_cm": 127.3,
+  "spread_cm": [
+   151.2,
+   161.7
+  ],
+  "triangles": 960,
+  "vertices": 885,
+  "slots": [
+   "P34_waterleaf",
+   "P34_bloom"
+  ],
+  "lowest_cm": -1.2,
+  "ground_sway0_share": 1.0,
+  "sway_max": 0.81,
+  "ao": [
+   0.75,
+   0.97,
+   1.0
+  ],
+  "loose_vertices": 0
+ },
+ "YellowSpike": {
+  "height_cm": 94.2,
+  "spread_cm": [
+   76.6,
+   89.8
+  ],
+  "triangles": 640,
+  "vertices": 600,
+  "slots": [
+   "P34_waterleaf",
+   "P34_bloom"
+  ],
+  "lowest_cm": -0.2,
+  "ground_sway0_share": 1.0,
+  "sway_max": 0.81,
+  "ao": [
+   0.65,
+   0.92,
+   1.0
+  ],
+  "loose_vertices": 0
+ },
+ "OrangeLily": {
+  "height_cm": 86.9,
+  "spread_cm": [
+   107.1,
+   101.1
+  ],
+  "triangles": 1408,
+  "vertices": 1260,
+  "slots": [
+   "P34_waterleaf",
+   "P34_bloom"
+  ],
+  "lowest_cm": -0.2,
+  "ground_sway0_share": 1.0,
+  "sway_max": 0.81,
+  "ao": [
+   0.8,
+   0.98,
+   1.0
+  ],
+  "loose_vertices": 0
+ },
+ "Umbel": {
+  "height_cm": 103.5,
+  "spread_cm": [
+   92.2,
+   94.6
+  ],
+  "triangles": 528,
+  "vertices": 459,
+  "slots": [
+   "P34_waterleaf",
+   "P34_bloom",
+   "P32_fern"
+  ],
+  "lowest_cm": -3.0,
+  "ground_sway0_share": 1.0,
+  "sway_max": 0.81,
+  "ao": [
+   0.85,
+   0.95,
+   1.0
+  ],
+  "loose_vertices": 0
+ },
+ "StarFlower": {
+  "height_cm": 33.5,
+  "spread_cm": [
+   75.5,
+   76.8
+  ],
+  "triangles": 780,
+  "vertices": 702,
+  "slots": [
+   "P34_waterleaf",
+   "P34_bloom"
+  ],
+  "lowest_cm": -2.1,
+  "ground_sway0_share": 1.0,
+  "sway_max": 0.81,
+  "ao": [
+   0.98,
+   1.0,
+   1.0
+  ],
+  "loose_vertices": 0
+ },
+ "Reed": {
+  "height_cm": 252.3,
+  "spread_cm": [
+   180.1,
+   167.9
+  ],
+  "triangles": 228,
+  "vertices": 228,
+  "slots": [
+   "P34_waterleaf"
+  ],
+  "lowest_cm": -15.0,
+  "ground_sway0_share": 1.0,
+  "sway_max": 0.918,
+  "ao": [
+   0.77,
+   0.9,
+   1.0
+  ],
+  "loose_vertices": 0
+ },
+ "Cattail": {
+  "height_cm": 206.7,
+  "spread_cm": [
+   181.5,
+   178.0
+  ],
+  "triangles": 1638,
+  "vertices": 1188,
+  "slots": [
+   "P34_waterleaf",
+   "P34_cattail_head"
+  ],
+  "lowest_cm": -12.1,
+  "ground_sway0_share": 1.0,
+  "sway_max": 0.864,
+  "ao": [
+   0.86,
+   1.0,
+   1.0
+  ],
+  "loose_vertices": 0
+ },
+ "LilyPads": {
+  "height_cm": 9.2,
+  "spread_cm": [
+   334.6,
+   286.2
+  ],
+  "triangles": 2116,
+  "vertices": 2055,
+  "slots": [
+   "P34_waterleaf"
+  ],
+  "lowest_cm": 0.4,
+  "ground_sway0_share": 1.0,
+  "sway_max": 0.052,
+  "ao": [
+   0.85,
+   0.97,
+   1.0
+  ],
+  "loose_vertices": 0
+ },
+ "MossLog": {
+  "height_cm": 155.1,
+  "spread_cm": [
+   558.0,
+   194.5
+  ],
+  "triangles": 1985,
+  "vertices": 1923,
+  "slots": [
+   "P34_moss_bark",
+   "P32_log_rot",
+   "P34_hangmoss",
+   "P32_fern"
+  ],
+  "lowest_cm": -15.8,
+  "ground_sway0_share": 1.0,
+  "sway_max": 0.756,
+  "ao": [
+   0.54,
+   0.73,
+   1.0
+  ],
+  "loose_vertices": 0,
+  "radius_m": [
+   0.44,
+   0.3
+  ],
+  "length_m": 5.3
+ },
+ "Outcrop": {
+  "height_cm": 1119.3,
+  "spread_cm": [
+   1923.1,
+   3028.4
+  ],
+  "triangles": 40960,
+  "vertices": 30246,
+  "slots": [
+   "P34_cliff_moss",
+   "P34_hangmoss",
+   "P32_fern"
+  ],
+  "lowest_cm": -400.0,
+  "ground_sway0_share": 1.0,
+  "sway_max": 0.648,
+  "ao": [
+   0.58,
+   0.74,
+   0.96
+  ],
+  "loose_vertices": 0,
+  "lip_cm": [
+   -154.2,
+   0.0,
+   649.3
+  ]
+ }
+}

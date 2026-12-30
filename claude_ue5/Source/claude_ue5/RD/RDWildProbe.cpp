@@ -3,6 +3,7 @@
 #include "RD/RDWild.h"
 #include "RD/RDDungeonGenerator.h"
 #include "RD/RDWildChunkData.h"
+#include "RD/RDList34h.h"
 #include "Engine/World.h"
 #include "Engine/Level.h"
 #include "UObject/Package.h"
@@ -496,6 +497,20 @@ int32 URDWildProbeCommandlet::Main(const FString& Params)
 			UE_LOG(LogRDWildProbe, Display, TEXT("RDWILDPROBE forts33 %s"), *L); Txt += L + TEXT("\n");
 		}
 		bOk &= FFileHelper::SaveStringToFile(Txt, *(Out / TEXT("forts33.txt")));
+	}
+	// (the list of 2026-12-28, PR 15, -Pools34: the dinosaur steppes' pools and lakes in each of their cells, off the places a world with all its kinds
+	// has, and whether any stands on a road or runs over; pools34.txt)
+	if (FParse::Param(*Params, TEXT("Pools34")))
+	{
+		FRDWildWorld Wp;
+		Wp.bPortSea = W.bPortSea; Wp.ChannelRules = W.ChannelRules; Wp.bTerraces15 = W.bTerraces15; Wp.bMarsh29 = W.bMarsh29; Wp.bBiomes32 = W.bBiomes32; Wp.bLava29 = W.bLava29; Wp.bForts33 = Wp.bVillages33 = true;
+		Wp.PoiKinds = Gen->WildPoiKinds; Wp.PoiFill = Gen->WildPoiFill; Wp.SiteKinds = Gen->WildSiteKinds; Wp.SiteFill = Gen->WildSiteFill;
+		Wp.SceneryKinds = Gen->WildSceneryKinds; Wp.SceneryFill = Gen->WildSceneryFill;
+		RDWildLandmarks28Set(Wp, Gen->WildLandmarkBiomes, Gen->RegionLandmarkLines15);
+		Wp.Init(Seed, Table);
+		FString Txt; const bool bGood34 = RDPools34Probe(Wp, Txt);
+		UE_LOG(LogRDWildProbe, Display, TEXT("RDWILDPROBE pools34 %s\n%s"), bGood34 ? TEXT("ok") : TEXT("BAD"), *Txt);
+		bOk &= bGood34 && FFileHelper::SaveStringToFile(Txt, *(Out / TEXT("pools34.txt")));
 	}
 	// (the list of 2026-12-14's PR 6, -Ground28Find=<layer>,<x>,<y>[;<layer>,<x>,<y>...]: 888 ground28's finder at each point (a layer's
 	// edge, a point well on it), why the points off it were refused, the jungles' share round it, into ground28find.txt)

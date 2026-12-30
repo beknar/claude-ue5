@@ -6892,6 +6892,42 @@ public:
 	 *  6 % of its ground or more and SteepDeg slopes on 6 % or more: "ok|<x>|<y>|<near water share>|<steep share>", or "best|..." / "none" */
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List28") FString FindWildJungle28(float Xm, float Ym, float MaxKm, float SteepDeg) const;
 
+	// ---- the list of 2026-12-28, PR 15 (RDList34h.cpp, 987 steppes; behind rd.Steppes34, 0: the steppes as before): the dinosaur steppes lush
+	/** a lake's outcrop (its front +X at the water's edge, its foot at z 0) and the lip its spring falls from (cm, in its frame) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|Wild") TObjectPtr<UStaticMesh> SteppesRock34 = nullptr;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|Wild") FVector SteppesLip34 = FVector(0.0, 0.0, 800.0);
+	/** the falling water, the foam at its foot, the low mist (none: the jungle's) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|Wild") TObjectPtr<UNiagaraSystem> SteppesFall34 = nullptr;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|Wild") TObjectPtr<UNiagaraSystem> SteppesFoam34 = nullptr;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|Wild") TObjectPtr<UNiagaraSystem> SteppesMist34 = nullptr;
+	/** the effects' numbers, "<name>=<value>" (steppes34.json's "effects"; RDList34h.cpp names them) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|Wild") TArray<FString> SteppesFx34;
+	UPROPERTY(Transient) TArray<TObjectPtr<class UNiagaraComponent>> SteppesMistPool34;
+	UPROPERTY(Transient) TArray<TObjectPtr<class UStaticMeshComponent>> SteppesShaftPool34;
+	UPROPERTY(Transient) TArray<TObjectPtr<class UStaticMeshComponent>> SteppesRocks34;
+	UPROPERTY(Transient) TArray<TObjectPtr<class UNiagaraComponent>> SteppesFalls34;
+	TSharedPtr<struct FRDSteppesRt34, ESPMode::ThreadSafe> SteppesRt34;
+	/** a change of rd.Steppes34: true when there is none to make; else the chunks dropped and made again once no job is in flight (no regrid asked
+	 *  meanwhile: TickWildLod16) */
+	bool TryFlipSteppes34();
+	bool bSteppesFlipWaits34 = false;
+	void StampSteppes34(struct FRDWChunkData& D);
+	void TickSteppes34(float Dt, const FVector2D& Her);
+	void ReleaseSteppes34();
+	/** tests: the pools and lakes near a point (m), nearest first: "<pool or lake>|<x>|<y>|<radius>|<face z cm>|<depth m>|<reach>|<a stand on its
+	 *  open side x>|<y>|<fall 0/1>|<fall x>|<y>|<yaw>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List34") TArray<FString> GetPools34(float Xm, float Ym, float RadiusM) const;
+	/** tests: RDPool34At and RDPool34Near (600 m): "<in 0/1>|<face z cm>|<near 0/1>|<middle x>|<y>|<shore x>|<y>|<face z cm>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List34") FString GetPool34At(float Xm, float Ym) const;
+	/** tests: how much of a wood stands there, 0 to 1 */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List34") float GetWood34(float Xm, float Ym) const;
+	/** tests: "<switch>|<chunks made with it 0/1>|<density>|<appended entries>|<meshes in the steppes' table>|<mists>|<shafts>|<falls>|<wood
+	 *  here>|<cells asked>|<ms a cell>|<rock's mesh>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List34") FString GetSteppes34Info() const;
+	/** tests: the steppes' plants laid within RadiusM of a point (m), a line a mesh: "<mesh>|<kind>|<appended 0/1>|<n>|<in water over 20 cm
+	 *  deep>|<on a road>|<lowest over its ground cm>|<highest>|<may stand in water 0/1>" */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List34") TArray<FString> GetSteppes34Plants(float Xm, float Ym, float RadiusM) const;
+
 	// ---- the list of 2026-12-14's PR 14 (RDList28l.cpp, 977 blend, rd.Blend28): the grass's colour from the ground. The marked entries
 	// (FRDWildFoliage::bBlend28) carry the ground's colour at each instance's root in its custom data (FRDWChunkData::FInst::Root28, filled on
 	// the chunk's worker); their materials (977 blend's copies) blend their foot toward it

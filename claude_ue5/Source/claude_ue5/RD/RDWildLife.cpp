@@ -9,6 +9,7 @@
 //     12 to 45 m by the time of day and the biome (Brokenspire's walls count as "town"), birds 60 to 220 m off and tens of
 //     metres up by day; dropped when far or out of their hour or place.
 #include "RD/RDDungeonGenerator.h"
+#include "RD/RDList34h.h"          // (the list of 2026-12-28, PR 15: the dinosaur steppes' pools)
 #include "RD/RDWild.h"
 #include "RD/RDWildChunkData.h"          // (RDWildJungle28Switch: the list of 2026-12-14's PR 13)
 #include "RD/RDSection.h"
@@ -179,8 +180,8 @@ void ARDWildAnimal::Tick(float Dt)
 			const float Sp = State == 3 ? F.RunSpeed : F.WalkSpeed;
 			const FVector Nx = L + GetActorForwardVector() * FMath::Min(Sp * Dt, D.Size());
 			// (on dry ground: water or a steep rise ahead turns it)
-			FRDWSample S; Gen->Wild->Sample(Nx.X / 100.0, Nx.Y / 100.0, S, false);
-			const float Zn = Gen->Wild->ToZ(Gen->Wild->Height(Nx.X / 100.0, Nx.Y / 100.0));
+			FRDWSample S; Gen->Wild->Sample(Nx.X / 100.0, Nx.Y / 100.0, S, false); RDPool34Apply(*Gen->Wild, Nx.X / 100.0, Nx.Y / 100.0, S);
+			const float Zn = Gen->Wild->ToZ(RDPool34Height(*Gen->Wild, Nx.X / 100.0, Nx.Y / 100.0));
 			if (S.WaterKind != 0 || FMath::Abs(Zn - L.Z) > Sp * Dt * 1.2f + 30.f || Gen->IsInTownWalls(Nx)) { To = L - (To - L); return; }
 			L = FVector(Nx.X, Nx.Y, Zn);
 			SetActorLocation(L);
@@ -188,7 +189,7 @@ void ARDWildAnimal::Tick(float Dt)
 		return;
 	}
 	// (standing or grazing: kept on the ground)
-	const float Z = Gen->Wild->ToZ(Gen->Wild->Height(L.X / 100.0, L.Y / 100.0));
+	const float Z = Gen->Wild->ToZ(RDPool34Height(*Gen->Wild, L.X / 100.0, L.Y / 100.0));
 	if (FMath::Abs(Z - L.Z) > 2.f) SetActorLocation(FVector(L.X, L.Y, Z));
 	if (Now >= Until) SetState(R.FRand() < 0.4f ? 2 : State == 1 ? 0 : 1, Now);
 }
@@ -200,7 +201,7 @@ ARDWildAnimal* ARDDungeonGenerator::SpawnWildAnimalAt(FName Kind, FVector At)
 	for (int32 I = 0; I < WildFauna.Num(); ++I) if (WildFauna[I].Name == Kind) { Def = I; break; }
 	if (Def < 0 || !WildFauna[Def].Mesh || !IsWildReady()) return nullptr;
 	FActorSpawnParameters Sp; Sp.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
-	const float Z = Wild->ToZ(Wild->Height(At.X / 100.0, At.Y / 100.0));
+	const float Z = Wild->ToZ(RDPool34Height(*Wild, At.X / 100.0, At.Y / 100.0));
 	ARDWildAnimal* A = GetWorld()->SpawnActor<ARDWildAnimal>(ARDWildAnimal::StaticClass(), FTransform(FRotator(0, (float)(HashCombine((uint32)At.X, (uint32)At.Y) % 360u), 0), FVector(At.X, At.Y, Z)), Sp);
 	if (!A) return nullptr;
 	A->Init(this, Def, HashCombine((uint32)SessionSeed, (uint32)AnimalsSpawned * 2654435761u));
@@ -295,7 +296,7 @@ void ARDDungeonGenerator::TickWildLife(float Dt, const FVector& Her)
 		// (a try a half second: a point 60 to 150 m off, its biome's kinds weighed by how many live there a km²)
 		const float Ang = Rr.FRandRange(0.f, 2.f * PI), Dd = Rr.FRandRange(6000.f, 15000.f);
 		const FVector P = Her + FVector(FMath::Cos(Ang), FMath::Sin(Ang), 0.f) * Dd;
-		FRDWSample S; Wild->Sample(P.X / 100.0, P.Y / 100.0, S, false);
+		FRDWSample S; Wild->Sample(P.X / 100.0, P.Y / 100.0, S, false); RDPool34Apply(*Wild, P.X / 100.0, P.Y / 100.0, S);
 		const FString Bn = Wild->BiomeName(S.Biome);
 		TArray<int32> Ks; TArray<float> Ws; float Sum = 0.f;
 		for (int32 K = 0; K < WildFauna.Num(); ++K)
@@ -352,7 +353,7 @@ void ARDDungeonGenerator::TickWildLife(float Dt, const FVector& Her)
 		float Zg = 0.f;
 		if (bReady && !(bInTown && Sw.Biomes.Contains(TEXT("town"))))
 		{
-			FRDWSample S; Wild->Sample(P.X / 100.0, P.Y / 100.0, S, false);
+			FRDWSample S; Wild->Sample(P.X / 100.0, P.Y / 100.0, S, false); RDPool34Apply(*Wild, P.X / 100.0, P.Y / 100.0, S);
 			const FString Bn = Wild->BiomeName(S.Biome);
 			if (!bBird && !(Sw.Biomes.Contains(Bn) || Sw.Biomes.Contains(TEXT("*")))) continue;
 			// (PR 13: with the switch on the jungle's insects are its own rows; the rows of every biome give way there)

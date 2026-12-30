@@ -937,3 +937,14 @@ A continent of 150 x 150 km round Brokenspire (300 x 300 km until the list of 20
   walked, 1.5 m gained, no blow). The step looks for ground with no wild place on it, and traces the way from the beast to her. Look at the picture before blaming the beast.
 - **Import from an editor started on the empty level**: brokenspire open holds some 40 GB and keeps it after another level is loaded; the import stopped before its first kind.
 - **`987 dinos` is run in pieces**: it saves each kind before the next, skips those whose files have not changed, and stops by itself under 5 GB of free memory.
+
+## The lush steppes (the list of 2026-12-28, PR 15: `987 steppes`, `RD/RDList34h.cpp`, `blender_numpy/plants34.py`, `888 steppes34`)
+
+- **Water added to a world that remembers is a late layer**: `Sample` places the places and a save remembers them, so the pools are not in it. Whoever must see them calls `RDPool34Apply` (a sample) or `RDPool34Height` (a height) after the world's own; a new reader of the wilds' ground or water does the same, or its thing stands in a pool. What places places, roads and towns must NOT call it.
+- **A job reads the switch once** (`StampSteppes34`): the chunk's ground, water, plants and decals are all made with the pools or all without. The probe's jobs are not stamped and have none.
+- **A pool's face is one level, under its lowest rim**: the rim is asked all round before the pool is given; a hollow that has none is refused.
+- **`985 biomes=foliage` and `887 data` write the steppes' row anew and drop the new entries**: `987 steppes` again after either, then `977 blend_off`, `977 wind`, `977 blend`, `981 sway`, `983 plants`, `944 nanite_wild`, `927 collide fix`, `869`.
+- **The blend tints the foot of a grass, flower or reed with the ground's colour**: over water that is the bed's, so the lily pads are of the kind "bush".
+- **The far forms of the plants are not imported**: Nanite has them. `plants34.py --nofar`.
+- **Look at a rock from the far side of the lake, not only at its face**: near by the first outcrop was good stone; from 60 m its beds were level tiers of 3 m with a moss line on each, under a dome. The beds dip and the skyline is broken now, and a ledge takes its picture from above (from the wall's side it was drawn out in bands).
+- **A long hanging vine is several lengths of its picture**: one length stretched over 8 m had leaves as long as her arm. `hang()` in `plants34.py` lays a length every 1.5 m.

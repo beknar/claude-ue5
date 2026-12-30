@@ -16,6 +16,7 @@
 // frame on pooled procedural mesh components (no collision, no shadow) in 977 trails' worn-earth material. RDWildTrails28Probe is
 // RDWildProbe's -Trails28: each biome's trail share and what the trails cross, offline.
 #include "RD/RDDungeonGenerator.h"
+#include "RD/RDList34h.h"
 #include "RD/RDWild.h"
 #include "RD/RDWildChunkData.h"
 #include "RD/RDProcMesh21.h"
@@ -1314,7 +1315,7 @@ bool ARDDungeonGenerator::ViewFromAbove28(float Xm, float Ym, float UpM, float Y
 		WildTrailCam28 = Cam;
 	}
 	// (the drawn ground under the point, else the world's model)
-	float Gz = Wild->ToZ(Wild->Height(Xm, Ym));
+	float Gz = Wild->ToZ(RDPool34Height(*Wild, Xm, Ym));
 	const FIntPoint Co(FMath::FloorToInt(Xm / WildChunkM), FMath::FloorToInt(Ym / WildChunkM));
 	if (const TObjectPtr<ARDWildChunk>* Cp = WildChunks.Find(Co))
 	{

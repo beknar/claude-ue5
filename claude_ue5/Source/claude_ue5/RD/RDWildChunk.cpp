@@ -3,6 +3,7 @@
 #include "RD/RDWild.h"
 #include "RD/RDWildChunkData.h"
 #include "RD/RDLava31.h"
+#include "RD/RDList34h.h"
 #include "ProceduralMeshComponent.h"
 #include "Components/HierarchicalInstancedStaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
@@ -170,6 +171,12 @@ void RDWildComputeChunk(const FRDWildWorld& W, FRDWChunkData& D)
 	for (int32 I = 0; I < Nb; ++I)
 		for (int32 J = 0; J < Nb; ++J)
 			W.Sample(X0 + (I - 1) * St, Y0 + (J - 1) * St, S[I * Nb + J], true);
+	// (the list of 2026-12-28, PR 15 (RDList34h.cpp): the dinosaur steppes' pools, a late layer on the samples: all below reads them)
+	D.PoolsNear34 = RDPools34ForJob(W, D);
+	if (const FRDWPoolsNear34* Pn34 = D.PoolsNear34.Get())
+		for (int32 I = 0; I < Nb; ++I)
+			for (int32 J = 0; J < Nb; ++J)
+				RDPool34Lay(Pn34, X0 + (I - 1) * St, Y0 + (J - 1) * St, S[I * Nb + J]);
 	// (a loaded town's section: the ground there is the town's own, drawn over this one: sink it under, rising to the town's
 	// z 0 at the section's edge)
 	TArray<float> Z; Z.SetNum(Nb * Nb);
@@ -411,6 +418,7 @@ void RDWildComputeChunk(const FRDWildWorld& W, FRDWChunkData& D)
 			if (F.bSavannahOnly28 && D.Savannah28 == 0) continue;   // (the list of 2026-12-14's PR 12, RDList28j.cpp: laid only with rd.Savannah28)
 			if (!RDWildJungle28Lays(F, D.Jungle28)) continue;       // (the list of 2026-12-14's PR 13: the jungle's dressing or PR 4's stand-ins, by rd.Jungle28 as the job was asked)
 			if (!RDWildLava29Lays(F, D.Lava29)) continue;           // (the list of 2026-12-17's PR 13b: the burned land's, by rd.Lava29 as the job was asked)
+			if (!RDWildSteppes34Lays(F, D.Steppes34)) continue;     // (the list of 2026-12-28, PR 15: the lush steppes', by rd.Steppes34 as the job was asked)
 			// (PR 11 (RDList28i.cpp): the table's density, the entry's own but in the forests' table (rd.Forests28 1), where 977 forests'
 			// entries (their own 0) take theirs)
 			const float Dn28 = L28 ? L28->Density : F.Density;
@@ -465,7 +473,8 @@ void RDWildComputeChunk(const FRDWildWorld& W, FRDWChunkData& D)
 						if (bCrop ? Q.Field < 0.5f : (Q.Field > 0.3f && F.Kind != TEXT("rock"))) continue;
 						// (a farmstead's yard: its grass only (its house, barn and paddock stand there))
 						if (Q.FarmKind == 4 && F.Kind != TEXT("grass") && F.Kind != TEXT("flower")) continue;
-						if (F.NearWater < 0.f) { if (!Q.WaterKind || Q.WaterKind == 1) continue; }
+						if (F.bWade34) { if (!RDSteppes34Wades(Q, Wet[I * Nv + J] != 0)) continue; }          // (the list of 2026-12-28, PR 15: reeds in the shallows)
+						else if (F.NearWater < 0.f) { if (!Q.WaterKind || Q.WaterKind == 1) continue; }
 						else if (Q.WaterKind) continue;
 						else if (F.NearWater > 0.f && !Wet[I * Nv + J]) continue;
 						if (FineSlope[I * Nv + J] > F.SlopeMax) continue;
@@ -488,12 +497,19 @@ void RDWildComputeChunk(const FRDWildWorld& W, FRDWChunkData& D)
 							Wb *= RDWildForest28Keep(*L28, RDWildForestOpen28(W, X0 + Lx, Y0 + Ly, Tr28Clear));
 							if (Wb <= 0.f) continue;
 						}
+						// (the list of 2026-12-28, PR 15: the woods, the open side and the shores; none on an outcrop's rock)
+						if (F.Steppes34 != 0 || D.PoolsNear34.IsValid())
+						{
+							Wb *= RDSteppes34Share(F, W, X0 + Lx, Y0 + Ly, D.PoolsNear34.Get());
+							if (Wb <= 0.f) continue;
+						}
 						if (FRDWildWorld::Rand01(Wx, Wy, Hs + 4u) > Wb) continue;
 					}
 					// (PR 10: near the landmarks, a draw of the point's own after its other rules, whichever way they were decided)
 					if (R28 && R28->bUseLandmark && FRDWildWorld::Rand01(Wx, Wy, Hs + 0x2810u) > RDWildLandmark28Factor(*R28, Lm28, X0 + Lx, Y0 + Ly)) continue;
 					if (RDWildJungle28Thinned(F, D.Jungle28Density, Wx, Wy, Hs)) continue;          // (PR 13: rd.Jungle28Density, the dressing's cost measured)
 					if (RDWildLava29Thinned(F, D.Lava29, Wx, Wy, Hs)) continue;          // (the list of 2026-12-17's PR 13b: the volcanoes' green plants thinned)
+					if (RDWildSteppes34Thinned(F, D.Steppes34Density, Wx, Wy, Hs)) continue;          // (the list of 2026-12-28, PR 15: rd.Steppes34Density, their cost measured)
 					if (D.Lava31.IsValid() && RDWildLava31Off(W, D.Lava31.Get(), F, X0 + Lx, Y0 + Ly, Wx, Wy, Hs)) continue;          // (the list of 2026-12-24, PR 4: none on the lava)
 					if (bTr28)
 					{

@@ -24,6 +24,7 @@
 // are made not to (RDWildGame.cpp, RDList28a.cpp), and every other primitive of the chunks near her and of the characters near her is
 // swept to bReceivesDecals false once a second. rd.WildDecals28 0: none.
 #include "RD/RDDungeonGenerator.h"
+#include "RD/RDList34h.h"
 #include "RD/RDWild.h"
 #include "RD/RDWildChunkData.h"
 #include "RD/RDLava31.h"
@@ -106,6 +107,7 @@ namespace
 	{
 		TArray<FRDL28eKind> Kinds; uint32 Seed = 0; int32 Version = 0; float Mul = 1.f;
 		bool bMarsh29 = false;          // (the list of 2026-12-17, PR 11: the world's marsh pools as the version was made (the test's SetMarsh29World))
+		int32 Pools34 = 0;          // (the list of 2026-12-28, PR 15: the steppes' pools shown as the version was made: none on their water)
 		bool bLavaLook31 = false;          // (the list of 2026-12-24, PR 4: rd.LavaLook31 as the version was made: none within 3 m of the lava)
 		bool bTrails = true;          // (rd.Trails28 as the version was made: with it 0 no trail is drawn and none takes a decal (PR #268's review))
 		/** a farmstead's id -> its own minor road (its first point the yard's gate) */
@@ -126,7 +128,7 @@ namespace
 		{
 			const FIntPoint K(I, J);
 			if (const float* F = H.Find(K)) return *F;
-			FRDWSample S; W.Sample(I * 2.0, J * 2.0, S, true);
+			FRDWSample S; W.Sample(I * 2.0, J * 2.0, S, true); RDPool34Apply(W, I * 2.0, J * 2.0, S);
 			H.Add(K, S.H);
 			return S.H;
 		}
@@ -346,6 +348,7 @@ namespace
 				if (!K.bAllBiomes && !K.Biomes.Contains(S.Biome)) continue;
 				if (S.Water > -1e8f || S.Lava > 0.05f || S.Snow > 0.6f || S.Terrace > 0.02f) continue;
 				if (Sh.bLavaLook31 && RDWildLavaEdgeAt31(W, X, Y) < 3.f) continue;
+				if (Sh.Pools34 != 0 && RDPool34Wet(W, X, Y)) continue;
 				if (!bLine && K.At != ERDL28eAt::Gate && S.Road > 0.05f) continue;
 				if (K.At != ERDL28eAt::FieldEdge && !bLine && S.Field > 0.3f) continue;
 				if (K.At != ERDL28eAt::Gate && S.FarmKind == 4) continue;
@@ -440,7 +443,7 @@ namespace
 	TSharedPtr<const FRDL28eShared, ESPMode::ThreadSafe> RDL28eBuild(const TArray<FRDWildDecal28>& Defs, const FRDWildWorld& W, float Mul, int32 Version, bool bTrails)
 	{
 		TSharedPtr<FRDL28eShared, ESPMode::ThreadSafe> S = MakeShared<FRDL28eShared, ESPMode::ThreadSafe>();
-		S->Seed = W.Seed; S->Version = Version; S->Mul = FMath::Max(0.01f, Mul); S->bTrails = bTrails; S->bMarsh29 = W.bMarsh29; S->bLavaLook31 = RDLavaLook31Switch() != 0;
+		S->Seed = W.Seed; S->Version = Version; S->Mul = FMath::Max(0.01f, Mul); S->bTrails = bTrails; S->bMarsh29 = W.bMarsh29; S->bLavaLook31 = RDLavaLook31Switch() != 0; S->Pools34 = RDPools34Shown();
 		for (const FRDWildDecal28& D : Defs)
 		{
 			FRDL28eKind K;
@@ -509,7 +512,7 @@ void ARDDungeonGenerator::TickWildDecals28(float Dt, const FVector2D& AtM)
 	// ---- the kinds' version: made again when the world's seed or the test's density changed (the cells worked out again)
 	const float Mul = FMath::Max(0.01f, CVarRDWildDecals28Density.GetValueOnGameThread());
 	const bool bTrails = RDWildTrails28Switch() != 0;
-	if (!St.Sh.IsValid() || St.Sh->Seed != Wild->Seed || !FMath::IsNearlyEqual(St.Sh->Mul, Mul) || St.Sh->Kinds.Num() != WildDecals28.Num() || St.Sh->bTrails != bTrails || St.Sh->bMarsh29 != Wild->bMarsh29 || St.Sh->bLavaLook31 != (RDLavaLook31Switch() != 0))
+	if (!St.Sh.IsValid() || St.Sh->Seed != Wild->Seed || !FMath::IsNearlyEqual(St.Sh->Mul, Mul) || St.Sh->Kinds.Num() != WildDecals28.Num() || St.Sh->bTrails != bTrails || St.Sh->bMarsh29 != Wild->bMarsh29 || St.Sh->bLavaLook31 != (RDLavaLook31Switch() != 0) || St.Sh->Pools34 != RDPools34Shown())
 	{
 		const int32 V = ++St.VersionSeq;
 		ReleaseWildDecals28();

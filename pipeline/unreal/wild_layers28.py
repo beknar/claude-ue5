@@ -47,7 +47,11 @@ rd.Forests28 on) and appends the forests' debris and clearings' grass (977 fores
 
 The list of 2026-12-14's PR 13: load() with no path merges SourceArt/wilderness/jungle28.json's "rules" (the jungle's dressing's,
 keyed by its own meshes' paths) after layers28.json's, so every apply keeps them; their keys are listed in "_optional": they name
-entries only once 977 jungle has appended the dressing, so a strict apply (977 layers) passes over them while none is there."""
+entries only once 977 jungle has appended the dressing, so a strict apply (977 layers) passes over them while none is there.
+
+The list of 2026-12-28's PR 15: the entries 987 steppes appended to the dinosaur steppes (FRDWildFoliage.Steppes34 1) have rules of their own in
+SourceArt/list34/steppes34.json; some are a second entry of a mesh the biome had. apply() passes them over (a key names the biome's own entry of
+that mesh) and apply_steppes34() puts theirs."""
 import json, os, math
 import unreal
 
@@ -157,6 +161,7 @@ def apply(g, rules, report=None, strict=True, gated=None, optional=()):
         bn = B.get_editor_property("name").lower()
         fol = list(B.get_editor_property("foliage"))
         for fi, F in enumerate(fol):
+            if steppes34(F): continue          # (the list of 2026-12-28, PR 15: its own rule, below)
             L = unreal.RDWildLayer28(); Lg = unreal.RDWildLayer28()
             for k, (bs, mesh), r in keys:
                 if bn in bs and _mesh_is(F.get_editor_property("mesh"), mesh):
@@ -174,6 +179,7 @@ def apply(g, rules, report=None, strict=True, gated=None, optional=()):
             if gate: n_gated += 1
             fol[fi] = F
         B.set_editor_property("foliage", fol)
+        want += apply_steppes34(B)
         biomes[bi] = B
     g.set_editor_property("wild_biomes", biomes)
     # (read back from the generator: copies written nowhere would read 0 here)
@@ -193,6 +199,30 @@ def apply(g, rules, report=None, strict=True, gated=None, optional=()):
 
 
 # ================================================================================================ PR 11: the forests
+STEPPES_JSON = os.path.join(REPO, "claude_ue5", "SourceArt", "list34", "steppes34.json")          # (the list of 2026-12-28, PR 15)
+
+
+def steppes34(F):
+    return int(F.get_editor_property("steppes34")) == 1
+
+
+def apply_steppes34(biome, cfg=None):
+    """987 steppes' entries of the biome (their order the json's) given their own rules; how many have one"""
+    if cfg is None:
+        if not os.path.exists(STEPPES_JSON): return 0
+        with open(STEPPES_JSON, encoding="utf-8") as f: cfg = json.load(f)
+    fol = list(biome.get_editor_property("foliage")); at = [i for i, F in enumerate(fol) if steppes34(F)]
+    if not at: return 0
+    if len(at) != len(cfg["entries"]): raise RuntimeError(f"steppes34: {len(at)} entries on the generator, {len(cfg['entries'])} in the json: run 987 steppes")
+    n = 0
+    for i, e in zip(at, cfg["entries"]):
+        F = fol[i]
+        if not _mesh_is(F.get_editor_property("mesh"), e["path"]): raise RuntimeError(f"steppes34: entry {i} is {F.get_editor_property('mesh').get_name()}, the json has {e['path']}: run 987 steppes")
+        F.set_editor_property("layer28", make_layer(e.get("rule", {}))); n += 1 if e.get("rule") else 0; fol[i] = F
+    biome.set_editor_property("foliage", fol)
+    return n
+
+
 FOREST_JSON = os.path.join(REPO, "claude_ue5", "SourceArt", "wilderness", "forests28.json")
 
 
