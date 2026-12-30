@@ -162,6 +162,7 @@ void RDWildGround28Chunk(const FRDWildWorld& W, FRDWChunkData& D, const TArray<F
 		{
 			const double X = X0 + I * St, Y = Y0 + J * St;
 			Out[I * Nv + J] = RDWildGround28Weights(W, S[(I + 1) * Nb + (J + 1)], X, Y, F.Dist(X, Y));
+			if (D.Steppes34 != 0) Out[I * Nv + J].Litter = FMath::Max(Out[I * Nv + J].Litter, RDSteppes34Litter(W, S[(I + 1) * Nb + (J + 1)], X, Y, F.Near34));          // (the list of 2026-12-28, PR 15: under the steppes' woods)
 		}
 	D.Ground28Samples = F.Samples;
 	D.Ground28Ms = (FPlatformTime::Seconds() - T0) * 1000.0;

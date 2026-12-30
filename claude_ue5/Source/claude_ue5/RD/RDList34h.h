@@ -67,3 +67,5 @@ inline bool RDSteppes34Wades(const FRDWSample& Q, bool bNearWater)
 {
 	return Q.WaterKind != 0 ? (Q.WaterKind != 1 && Q.WaterKind != 6 && Q.Water - Q.H < 0.9f) : bNearWater;
 }
+/** the leaf litter on the steppes' ground there (0 to 0.8): under their woods, eased off at roads and fields; none in the water */
+float RDSteppes34Litter(const FRDWildWorld& W, const FRDWSample& Q, double X, double Y, const FRDWPoolsNear34* Near);

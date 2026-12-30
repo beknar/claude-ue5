@@ -711,6 +711,7 @@ TArray<FString> ARDDungeonGenerator::GetWildPlacesNear(FVector At, float RadiusM
 	{
 		const FIntPoint Q0 = Wild->PoiCellOf(X - RadiusM, Y - RadiusM), Q1 = Wild->PoiCellOf(X + RadiusM, Y + RadiusM);
 		for (int32 I = Q0.X; I <= Q1.X; ++I) for (int32 J = Q0.Y; J <= Q1.Y; ++J) Wild->PoisIn(FIntPoint(I, J), Ps);
+		if (RDPools34Shown() != 0) Ps.RemoveAll([this](const FRDWildPlace& P) { return P.Poi >= 0 && RDPool34Drowns(*Wild, P.At); });
 	}
 	for (const FRDWildPlace& P : Ps)
 		if (FVector2D::Distance(P.At, FVector2D(X, Y)) <= RadiusM)

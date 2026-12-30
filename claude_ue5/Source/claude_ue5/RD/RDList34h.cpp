@@ -2,7 +2,7 @@
 // lush, looking like these examples ... try to match the pictures in the amount of diverse flora and fauna found in the dinosaur steppes". The pictures
 // are a lakeside land of araucarias, redwoods, tree ferns, cycads and palms over ferns, horsetails, reeds and lily pads, with mossed logs, hanging moss,
 // mist and water falling from the rocks. All of it behind rd.Steppes34 (0: the steppes as list 32 left them):
-//   the pools    still water in the steppes' own hollows: one try in each 320 m cell and a lake in most 1280 m cells, walked down the bare land to a
+//   the pools    still water in the steppes' own hollows: one in most 256 m cells and a lake in most 1280 m cells, walked down the bare land to a
 //                hollow, as large as stays inside its cell and off everything that is there (roads, trails, places, terraces, landmarks, waystones,
 //                towns, dry channels, other water), its face 30 cm under the lowest ground round it, so it never runs over. A LATE LAYER: a pure
 //                function of the seed and the cell that FRDWildWorld::Sample does not know, so no save, place, road or number of the world changes.
@@ -25,10 +25,13 @@
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
 #include "GameFramework/Pawn.h"
+#include "EngineUtils.h"
 #include "Kismet/GameplayStatics.h"
 #include "NiagaraComponent.h"
 #include "NiagaraSystem.h"
 #include "HAL/IConsoleManager.h"
+#include "Misc/CommandLine.h"
+#include "Misc/Parse.h"
 #include "HAL/PlatformTime.h"
 #include "Async/ParallelFor.h"
 #include <atomic>
@@ -46,11 +49,27 @@ namespace
 	/** whether the pools are shown now (the flip's state, set on the game thread; the map's and the decals' workers read it) */
 	std::atomic<int32> GRDS34hShown{ 0 };
 
-	constexpr double RDS34hPoolCell = 320.0, RDS34hLakeCell = 1280.0;
+	constexpr double RDS34hPoolCell = 256.0, RDS34hLakeCell = 1280.0;
+	// (a pool's cell lies whole in one lake's cell: RDPools34In asks that lake alone; else a pool by a lake would be laid by one chunk and not by the next)
+	static_assert(RDS34hLakeCell == 5.0 * RDS34hPoolCell, "the lakes' cell is a whole number of the pools'");
 	constexpr float RDS34hBankM = 24.f;          // (past the water's edge: the bank eased into the land)
 	constexpr float RDS34hShoreM = 75.f;         // (the farthest a wood's gallery or an entry's shore range looks for a pool)
 	constexpr float RDS34hRockM = 15.f;          // (an outcrop's half width, no plant there)
 	const FName RDS34hTag(TEXT("RDSteppes34"));
+
+	/** what decides how many pools there are (RDWildProbe -Pools34 -PoolsTune=<nine numbers>;<nine>... measures others: the game never changes them) */
+	struct FRDS34hTune
+	{
+		float Pool = 6.f, Lake = 12.f;          // (the most the ground round a pool's and a lake's edge rises, m)
+		float Fill = 0.3f, FillMax = 1.5f;        // (its face over the lowest ground of its edge: this share of that rise, at most so much; the bank there raised round it)
+		float Trail = 4.f, Whole = 0.5f, Mound = 6.f;
+		float Place = 45.f;          // (past its edge to a structure's, a scenery's, a farmstead's or a lookout's middle; the small finds give way: RDPool34Drowns)
+		int32 Tries = 8;          // (the spots of its cell tried)
+	};
+	FRDS34hTune GRDS34hTune;
+	/** the probe's: why a place was refused, counted (null in the game) */
+	TMap<FString, int32>* GRDS34hWhy = nullptr;
+	bool RDS34hNo(const TCHAR* Why) { if (GRDS34hWhy) ++GRDS34hWhy->FindOrAdd(Why); return false; }
 
 	float RDS34hSm(float A, float B, float X) { const float T = FMath::Clamp((X - A) / (B - A), 0.f, 1.f); return T * T * (3.f - 2.f * T); }
 
@@ -122,47 +141,44 @@ namespace
 		{
 			const FVector2D Q = K == 16 ? P.C : RDS34hRim(P, K * UE_DOUBLE_PI / 8.0, 1.12);
 			FRDWSample S; W.Sample(Q.X, Q.Y, S, true);
-			if (S.Biome != Steppe || S.W1 < 0.8f || S.WaterKind != 0 || S.Road > 0.01f || S.Field > 0.01f || S.Terrace > 0.f || S.Lava > 0.01f || S.Chan > 0.01f) return false;
+			if (S.Biome != Steppe || S.W1 < GRDS34hTune.Whole) return RDS34hNo(TEXT("not whole steppe"));
+			if (S.WaterKind != 0) return RDS34hNo(TEXT("wet"));
+			if (S.Road > 0.01f || S.Field > 0.01f || S.Terrace > 0.f || S.Lava > 0.01f || S.Chan > 0.01f) return RDS34hNo(TEXT("road, field, terrace or channel under it"));
 		}
 		// (30 m off every road's bed: the signs, the waystones (12 m off it, their veto asked on the game thread alone) and the travellers' camps)
-		if (RDWildPathDist28(W, P.C.X, P.C.Y, Ext + 32.f, false) < Ext + 30.f) return false;
-		if (RDWildTrailDist28(W, P.C.X, P.C.Y, Ext + 5.f) < Ext + 4.f) return false;
+		if (RDWildPathDist28(W, P.C.X, P.C.Y, Ext + 32.f, false) < Ext + 30.f) return RDS34hNo(TEXT("road near"));
+		if (RDWildTrailDist28(W, P.C.X, P.C.Y, Ext + 5.f) < Ext + GRDS34hTune.Trail) return RDS34hNo(TEXT("trail"));
 		double Dt = 0.0; int32 Along = -1;
-		if (W.NearestTown(P.C.X, P.C.Y, Dt) >= 0 && Dt < 900.0 + Ext) return false;
+		if (W.NearestTown(P.C.X, P.C.Y, Dt) >= 0 && Dt < 900.0 + Ext) return RDS34hNo(TEXT("town"));
 		double Dc = 0.0, Al = 0.0; Along = W.NearestChannel(P.C.X, P.C.Y, Dc, Al);
-		if (Along >= 0 && Dc < Ext + 20.0) return false;
-		if (W.NearWater29(P.C, Ext + 25.0)) return false;
+		if (Along >= 0 && Dc < Ext + 20.0) return RDS34hNo(TEXT("channel near"));
+		if (W.NearWater29(P.C, Ext + 25.0)) return RDS34hNo(TEXT("water near"));
 		// (the places: a village's houses reach 80 m, the others' ground 40 and less)
 		TArray<FRDWildPlace> Ps;
 		const FIntPoint Pc = W.PlaceCellOf(P.C.X, P.C.Y);
 		for (int32 I = -1; I <= 1; ++I) for (int32 J = -1; J <= 1; ++J) W.PlacesIn(Pc + FIntPoint(I, J), Ps);
 		for (const FRDWildPlace& Q : Ps)
-			if (FVector2D::Distance(Q.At, P.C) < Ext + (Q.Kind == TEXT("village") ? 130.0 : 60.0)) return false;
-		if (!W.ClearOfPlaces15(P.C, Ext + 45.0, true)) return false;
+			if (FVector2D::Distance(Q.At, P.C) < Ext + (Q.Kind == TEXT("village") ? 130.0 : 60.0)) return RDS34hNo(TEXT("a place"));
+		if (!W.ClearOfPlaces15(P.C, Ext + GRDS34hTune.Place, true, false)) return RDS34hNo(TEXT("a tower or lookout"));
 		{
 			TArray<FVector2D> Lm; const double Rl = Ext + 45.0;
 			W.LandmarksIn28(FBox2D(P.C - FVector2D(Rl), P.C + FVector2D(Rl)), Lm);
-			if (Lm.Num() > 0) return false;
+			if (Lm.Num() > 0) return RDS34hNo(TEXT("a landmark"));
 		}
 		return true;
 	}
 
 	/** a cell's pool (bLake: a lake cell's); R 0: none */
-	FRDWPool34 RDS34hMake(const FRDWildWorld& W, FIntPoint Cell, bool bLake, int32 Steppe)
+	FRDWPool34 RDS34hMakeAt(const FRDWildWorld& W, FIntPoint Cell, bool bLake, int32 Steppe, int32 Try)
 	{
 		FRDWPool34 P;
 		const double Cs = bLake ? RDS34hLakeCell : RDS34hPoolCell;
 		const uint32 Sd = W.Seed + (bLake ? 0x3420u : 0x3410u);
 		const FVector2D Lo(Cell.X * Cs, Cell.Y * Cs), Hi = Lo + FVector2D(Cs);
-		{
-			// (far from any steppe: one question)
-			FRDWSample S; W.Sample((Lo.X + Hi.X) * 0.5, (Lo.Y + Hi.Y) * 0.5, S, false);
-			if (S.Biome != Steppe && S.Biome2 != Steppe) return P;
-		}
-		if (FRDWildWorld::Rand01(Cell.X, Cell.Y, Sd) >= (bLake ? 0.75f : 0.72f)) return P;
+		const uint32 St = Sd + (uint32)Try * 101u;
 		// ---- its middle: a point of the cell by its hash, then down the bare land to a hollow
 		const double In = bLake ? 0.38 : 0.30, Kp = (bLake ? 0.35 : 0.27) * Cs, StepD = bLake ? 60.0 : 24.0;
-		FVector2D C(Lo.X + (In + (1.0 - 2.0 * In) * FRDWildWorld::Rand01(Cell.X, Cell.Y, Sd + 1u)) * Cs, Lo.Y + (In + (1.0 - 2.0 * In) * FRDWildWorld::Rand01(Cell.X, Cell.Y, Sd + 2u)) * Cs);
+		FVector2D C(Lo.X + (In + (1.0 - 2.0 * In) * FRDWildWorld::Rand01(Cell.X, Cell.Y, St + 1u)) * Cs, Lo.Y + (In + (1.0 - 2.0 * In) * FRDWildWorld::Rand01(Cell.X, Cell.Y, St + 2u)) * Cs);
 		float Hc = W.BareHeight(C.X, C.Y);
 		for (int32 It = 0; It < 8; ++It)
 		{
@@ -184,6 +200,12 @@ namespace
 		P.Sx = 1.f + 0.35f * FRDWildWorld::Rand01(Cell.X, Cell.Y, Sd + 4u); P.Sy = 1.f / P.Sx;
 		P.OpenAng = FRDWildWorld::Rand01(Cell.X, Cell.Y, Sd + 6u) * UE_TWO_PI;
 		// (as large as fits, from a size its hash picks: not every hollow is filled to its cell's edge)
+		{
+			// (a middle on another land, on water or by its border: no size of it can be laid; one question instead of seventy)
+			FRDWSample S; W.Sample(C.X, C.Y, S, true);
+			if (S.Biome != Steppe || S.W1 < GRDS34hTune.Whole) { RDS34hNo(TEXT("not whole steppe")); return P; }
+			if (S.WaterKind != 0) { RDS34hNo(TEXT("wet")); return P; }
+		}
 		static const float LakeR[4] = { 190.f, 150.f, 115.f, 90.f }, PoolR[6] = { 80.f, 64.f, 50.f, 38.f, 28.f, 20.f };
 		const int32 Num = bLake ? 4 : 6;
 		const double Side = FMath::Min(FMath::Min(C.X - Lo.X, Hi.X - C.X), FMath::Min(C.Y - Lo.Y, Hi.Y - C.Y));
@@ -193,22 +215,25 @@ namespace
 			float Ext = 0.f;
 			for (int32 K = 0; K < 32; ++K) Ext = FMath::Max(Ext, (float)FVector2D::Distance(RDS34hRim(P, K * UE_DOUBLE_PI / 16.0, 1.0), P.C));
 			P.Reach = Ext * 1.03f + RDS34hBankM * P.Sx + 1.f;
-			if (P.Reach > Side) continue;
+			if (P.Reach > Side) { RDS34hNo(TEXT("past its cell")); continue; }
 			// (its face 30 cm under the lowest ground round it: it never runs over)
 			float Low = 1e9f, High = -1e9f, HighAt = -1e9f; double AngHigh = 0.0;
-			for (int32 K = 0; K < 24; ++K)
+			// (round it by leaps of seven of the 24 ways, and no farther than it takes to see that it rises too much)
+			const float Most = bLake ? GRDS34hTune.Lake : GRDS34hTune.Pool; float Ah = -1e9f; int32 Ka = 0;
+			for (int32 Kn = 0; Kn < 24 && High - Low <= Most; ++Kn)
 				for (const double F : { 1.0, 1.12, 1.25 })
 				{
+					const int32 K = (Kn * 7) % 24;
 					const FVector2D Q = RDS34hRim(P, K * UE_DOUBLE_PI / 12.0, F);
 					FRDWSample S; W.Sample(Q.X, Q.Y, S, true);
 					Low = FMath::Min(Low, S.H); High = FMath::Max(High, S.H);
-					if (F > 1.05 && F < 1.2 && S.H > HighAt) { HighAt = S.H; AngHigh = K * UE_DOUBLE_PI / 12.0; }
+					if (F > 1.05 && F < 1.2 && (S.H > Ah || (S.H == Ah && K < Ka))) { Ah = S.H; Ka = K; HighAt = S.H; AngHigh = K * UE_DOUBLE_PI / 12.0; }
 				}
-			P.Level = Low - 0.3f;
-			if (High - Low > (bLake ? 7.f : 3.5f)) continue;
+			P.Level = Low - 0.3f + FMath::Min(GRDS34hTune.FillMax, GRDS34hTune.Fill * (High - Low));
+			if (High - Low > Most) { RDS34hNo(TEXT("too steep")); continue; }
 			float Top = W.BareHeight(C.X, C.Y);
 			for (int32 K = 0; K < 12; ++K) { const FVector2D Q = RDS34hRim(P, K * UE_DOUBLE_PI / 6.0, 0.5); Top = FMath::Max(Top, W.BareHeight(Q.X, Q.Y)); }
-			if (Top - P.Level > 4.f) continue;          // (a mound in the middle: no hollow)
+			if (Top - P.Level > GRDS34hTune.Mound) { RDS34hNo(TEXT("a mound")); continue; }          // (a mound in the middle: no hollow)
 			if (!RDS34hClear(W, P, Steppe, Ext)) continue;
 			P.Depth = bLake ? 3.6f : FMath::Clamp(P.R * 0.04f, 1.f, 2.4f);
 			if (bLake)
@@ -223,6 +248,20 @@ namespace
 			return P;
 		}
 		P.R = 0.f;
+		return P;
+	}
+
+	FRDWPool34 RDS34hMake(const FRDWildWorld& W, FIntPoint Cell, bool bLake, int32 Steppe)
+	{
+		const double Cs = bLake ? RDS34hLakeCell : RDS34hPoolCell;
+		FRDWPool34 P;
+		{
+			// (far from any steppe: one question)
+			FRDWSample S; W.Sample((Cell.X + 0.5) * Cs, (Cell.Y + 0.5) * Cs, S, false);
+			if (S.Biome != Steppe && S.Biome2 != Steppe) return P;
+		}
+		if (FRDWildWorld::Rand01(Cell.X, Cell.Y, W.Seed + (bLake ? 0x3420u : 0x3410u)) >= (bLake ? 0.75f : 0.72f)) return P;
+		for (int32 Try = 0; Try < GRDS34hTune.Tries && P.R <= 0.f; ++Try) P = RDS34hMakeAt(W, Cell, bLake, Steppe, Try);
 		return P;
 	}
 
@@ -337,6 +376,24 @@ bool RDPool34Wet(const FRDWildWorld& W, double X, double Y)
 	return false;
 }
 
+bool RDPool34Drowns(const FRDWildWorld& W, const FVector2D& M)
+{
+	if (RDS34hSteppe(W) < 0) return false;
+	TArray<FRDWPool34> Ps; RDPools34In(W, FBox2D(M - FVector2D(12.0), M + FVector2D(12.0)), Ps);
+	for (const FRDWPool34& P : Ps)
+	{
+		if (!RDS34hNear(P, M.X, M.Y, 12.0)) continue;
+		// (metres of the land, asked of points round it: the pool's own frame is stretched, and its 10 m were 7 along a long pool's narrow way)
+		for (int32 K = 0; K <= 24; ++K)
+		{
+			const double A = K * UE_DOUBLE_PI / 6.0, Rk = K == 0 ? 0.0 : (K <= 12 ? 5.0 : 10.0);
+			float D, Rr; RDS34hFrom(P, M.X + Rk * FMath::Cos(A), M.Y + Rk * FMath::Sin(A), D, Rr);
+			if (D < Rr + 1.5f) return true;
+		}
+	}
+	return false;
+}
+
 float RDPool34Height(const FRDWildWorld& W, double X, double Y)
 {
 	const float H = W.Height(X, Y);
@@ -402,9 +459,27 @@ float RDSteppes34Wood(const FRDWildWorld& W, double X, double Y, const FRDWPools
 	return FMath::Clamp(Wd, 0.f, 1.f);
 }
 
+float RDSteppes34Litter(const FRDWildWorld& W, const FRDWSample& Q, double X, double Y, const FRDWPoolsNear34* Near)
+{
+	const int32 Steppe = RDS34hSteppe(W);
+	if (Steppe < 0 || Q.WaterKind != 0 || (Q.Biome != Steppe && Q.Biome2 != Steppe)) return 0.f;
+	const float Wb = Q.Biome == Steppe ? Q.W1 : 1.f - Q.W1;
+	const float N = FMath::Clamp(0.5f + 0.5f * FRDWildWorld::Fbm(X, Y, 1.0 / 17.0, 2, W.Seed + 0x3437u), 0.f, 1.f);
+	return Wb * RDS34hSm(0.35f, 0.9f, RDSteppes34Wood(W, X, Y, Near)) * FMath::Lerp(0.35f, 0.8f, N)
+		* (1.f - RDS34hSm(0.f, 0.2f, Q.Road)) * (1.f - RDS34hSm(0.f, 0.2f, Q.Field));
+}
+
 float RDSteppes34Share(const FRDWildFoliage& F, const FRDWildWorld& W, double X, double Y, const FRDWPoolsNear34* Near)
 {
 	if (Near) for (const FRDWPool34& P : Near->P) if (P.bFall && F.Kind != TEXT("grass") && RDS34hOnRock(P, X, Y, F.Kind == TEXT("tree") ? 3.f : 0.5f)) return 0.f;
+	// (a plant of the land asked at its own point: the chunk's 2 m grid point nearest to it may be dry where it stands in the water)
+	if (Near && !F.bWade34 && F.NearWater >= 0.f)
+		for (const FRDWPool34& P : Near->P)
+		{
+			if (!RDS34hNear(P, X, Y, 0.0)) continue;
+			float D, Rr; RDS34hFrom(P, X, Y, D, Rr);
+			if (D < Rr + 1.f) return 0.f;
+		}
 	if (F.Steppes34 == 0) return 1.f;
 	float K = 1.f;
 	if (F.Shore34.Y > F.Shore34.X)
@@ -646,7 +721,7 @@ void ARDDungeonGenerator::TickSteppes34(float Dt, const FVector2D& Her)
 					Mn->SetUsingAbsoluteLocation(true); Mn->SetUsingAbsoluteRotation(true); Mn->SetUsingAbsoluteScale(true);
 					Mn->SetCollisionEnabled(ECollisionEnabled::NoCollision); Mn->SetCastShadow(false); Mn->bReceivesDecals = false;
 					Mn->ComponentTags.Add(RDS34hTag); Mn->SetStaticMesh(JungleShaftMesh28);
-					if (JungleShaftMaterial28) for (int32 Im = 0; Im < Mn->GetNumMaterials(); ++Im) Mn->SetMaterial(Im, JungleShaftMaterial28);
+					if (UMaterialInterface* Ms = SteppesShaft34 ? SteppesShaft34.Get() : JungleShaftMaterial28.Get()) for (int32 Im = 0; Im < Mn->GetNumMaterials(); ++Im) Mn->SetMaterial(Im, Ms);
 					Mn->RegisterComponent();
 					SteppesShaftPool34.Add(Mn); Slot = R.ShaftKey.Add(0);
 				}
@@ -829,7 +904,7 @@ TArray<FString> ARDDungeonGenerator::GetSteppes34Plants(float Xm, float Ym, floa
 }
 
 // ================================================================================================ offline (RDWildProbe -Pools34)
-bool RDPools34Probe(const FRDWildWorld& W, FString& Txt)
+static bool RDS34hProbe(const FRDWildWorld& W, FString& Txt)
 {
 	const int32 Steppe = RDS34hSteppe(W);
 	if (Steppe < 0) { Txt += TEXT("no dinosaur steppes in this world\n"); return false; }
@@ -887,3 +962,93 @@ bool RDPools34Probe(const FRDWildWorld& W, FString& Txt)
 		(Pools + Lakes) / FMath::Max(0.01, Km2), 100.0 * WaterM2 / FMath::Max(1.0, Km2 * 1e6), 100.0 * SeenN / FMath::Max(1.0, SeenAll), Dry, Bad, Hang, Ca.Made > 0 ? Ca.Ms / Ca.Made : 0.0, FPlatformTime::Seconds() - T0);
 	return Bad == 0 && Hang == 0;
 }
+
+bool RDPools34Probe(const FRDWildWorld& W, FString& Txt)
+{
+	TMap<FString, int32> Why; GRDS34hWhy = &Why; const FRDS34hTune Own = GRDS34hTune; bool bOk = true;
+	auto One = [&]()
+	{
+		Why.Reset(); FRDWPools34Cache& Ca = *W.Pools34Cache; Ca.Pool.Reset(); Ca.Lake.Reset(); Ca.Ms = 0.0; Ca.Made = 0;
+		bOk &= RDS34hProbe(W, Txt); Why.ValueSort([](int32 A, int32 B) { return A > B; });
+		FString L; for (const TPair<FString, int32>& P : Why) L += FString::Printf(TEXT(" %s %d,"), *P.Key, P.Value);
+		Txt += TEXT("refused (tries, each size its own):") + L + TEXT("\n");
+	};
+	One();
+	FString Tunes;
+	if (FParse::Value(FCommandLine::Get(), TEXT("PoolsTune="), Tunes, false))
+	{
+		TArray<FString> Ts; Tunes.ParseIntoArray(Ts, TEXT(";"));
+		for (const FString& T : Ts)
+		{
+			TArray<FString> V; T.ParseIntoArray(V, TEXT(",")); if (V.Num() != 9) continue;
+			auto N = [&V](int32 I) { return FCString::Atof(*V[I]); };
+			GRDS34hTune.Pool = N(0); GRDS34hTune.Lake = N(1); GRDS34hTune.Fill = N(2); GRDS34hTune.FillMax = N(3); GRDS34hTune.Trail = N(4); GRDS34hTune.Whole = N(5); GRDS34hTune.Mound = N(6); GRDS34hTune.Place = N(7); GRDS34hTune.Tries = FMath::RoundToInt(N(8));
+			Txt += TEXT("tune|") + T + TEXT("\n"); One();
+		}
+	}
+	GRDS34hTune = Own; GRDS34hWhy = nullptr;
+	// (what the pools add to a chunk's job where she stands: -PoolsAt=<x>,<y>: the first asking of each chunk of 700 m round it)
+	FString Ats;
+	if (FParse::Value(FCommandLine::Get(), TEXT("PoolsAt="), Ats, false))
+	{
+		TArray<FString> V; Ats.ParseIntoArray(V, TEXT(","));
+		if (V.Num() == 2)
+		{
+			const double X = FCString::Atod(*V[0]), Y = FCString::Atod(*V[1]); FRDWPools34Cache& Ca = *W.Pools34Cache; Ca.Pool.Reset(); Ca.Lake.Reset(); Ca.Ms = 0.0; Ca.Made = 0;
+			double All = 0.0, Worst = 0.0, Again = 0.0, Drown = 0.0; int32 N = 0, Found = 0; constexpr double Cm = 128.0;
+			for (int32 Pass = 0; Pass < 2; ++Pass)
+				for (int32 I = -5; I <= 5; ++I) for (int32 J = -5; J <= 5; ++J)
+				{
+					const FVector2D A(X + I * Cm, Y + J * Cm); const double M = 90.0 + RDS34hShoreM, T0 = FPlatformTime::Seconds();
+					TArray<FRDWPool34> Ps; RDPools34In(W, FBox2D(A - FVector2D(M), A + FVector2D(Cm + M)), Ps);
+					const double Ms = (FPlatformTime::Seconds() - T0) * 1000.0;
+					if (Pass == 0) { All += Ms; Worst = FMath::Max(Worst, Ms); ++N; Found += Ps.Num(); } else Again += Ms;
+					const double T1 = FPlatformTime::Seconds(); for (int32 K = 0; K < 4; ++K) RDPool34Drowns(W, A + FVector2D(K * 30.0, K * 20.0)); Drown += (FPlatformTime::Seconds() - T1) * 1000.0;
+				}
+			Txt += FString::Printf(TEXT("at|%s|%s|%d chunks|%.2f ms a chunk at first, %.2f the most|%.3f ms asked again|%.3f ms its finds|%d pools met|%d cells made\n"), *Ats, *W.BiomeName(W.BiomeAt(X, Y)), N, All / N, Worst, Again / N, Drown / (2 * N), Found, Ca.Made);
+		}
+	}
+	return bOk;
+}
+
+// ---- rd.WildTime34 <x> <y> <half> <rounds> <settings>: what a chunk's job costs, by setting: the same chunks round a point (metres) made one
+// after another on this thread, each setting in turn and the turns repeated, its least and its median told. The running average the wilds keep
+// (compute_ms) is the workers' clock time of every chunk so far: other programs and the chunks before are in it (888 layers28's readings of one
+// setting ran from 220 to 399 ms). Settings: "rd.A=0+rd.B=1;rd.A=1"; every switch is put back as it was.
+static void RDS34hTime(const TArray<FString>& Args, UWorld* World)
+{
+	ARDDungeonGenerator* G = nullptr;
+	if (World) for (TActorIterator<ARDDungeonGenerator> It(World); It; ++It) if (It->Wild.IsValid() && It->IsWildReady()) { G = *It; break; }
+	if (!G || Args.Num() < 5) { UE_LOG(LogTemp, Warning, TEXT("RDWILDTIME34 no wilds here, or not <x> <y> <half> <rounds> <settings>")); return; }
+	const double X = FCString::Atod(*Args[0]), Y = FCString::Atod(*Args[1]); const int32 Half = FMath::Clamp(FCString::Atoi(*Args[2]), 0, 4), Rounds = FMath::Clamp(FCString::Atoi(*Args[3]), 1, 12);
+	TArray<FString> Sets; Args[4].ParseIntoArray(Sets, TEXT(";"));
+	TMap<FString, FString> Was; TArray<TArray<double>> Ms; Ms.SetNum(Sets.Num()); TArray<int64> Laid; Laid.SetNumZeroed(Sets.Num());
+	const int32 Shown = GRDS34hShown.load();          // (the pools are asked by what the wilds were last made with, not by the switch: run it with no chunk in the making)
+	const FIntPoint C0(FMath::FloorToInt(X / G->WildChunkM), FMath::FloorToInt(Y / G->WildChunkM)); const int32 Side = 2 * Half + 1;
+	for (int32 R = -1; R < Rounds; ++R)          // (the first turn fills the world's caches and is not counted)
+		for (int32 Q = 0; Q < Sets.Num(); ++Q)
+		{
+			for (const TPair<FString, FString>& P : Was) if (IConsoleVariable* V = IConsoleManager::Get().FindConsoleVariable(*P.Key)) V->SetWithCurrentPriority(*P.Value);
+			TArray<FString> Ones; Sets[Q].ParseIntoArray(Ones, TEXT("+"));
+			for (const FString& One : Ones)
+			{
+				FString N, To; if (!One.Split(TEXT("="), &N, &To)) continue;
+				if (IConsoleVariable* V = IConsoleManager::Get().FindConsoleVariable(*N)) { if (!Was.Contains(N)) Was.Add(N, V->GetString()); V->SetWithCurrentPriority(*To); }
+				else UE_LOG(LogTemp, Warning, TEXT("RDWILDTIME34 no such switch: %s"), *N);
+			}
+			GRDS34hShown = RDSteppes34Switch(); double Sum = 0.0; int64 Ni = 0;
+			for (int32 I = 0; I < Side * Side; ++I)
+			{
+				FRDWChunkData D; D.Coord = FIntPoint(C0.X - Half + I / Side, C0.Y - Half + I % Side); D.ChunkM = G->WildChunkM; D.StepM = G->WildStepM; D.bCollision = false;
+				G->WildTownHole(D); G->StampWildJob28(D); G->StampWildGround28(D);
+				const double T0 = FPlatformTime::Seconds(); RDWildComputeChunk(*G->Wild, D); Sum += (FPlatformTime::Seconds() - T0) * 1000.0;
+				for (const FRDWChunkData::FInst& In : D.Inst) Ni += In.X.Num();
+			}
+			if (R >= 0) { Ms[Q].Add(Sum / (Side * Side)); Laid[Q] = Ni; }
+		}
+	for (const TPair<FString, FString>& P : Was) if (IConsoleVariable* V = IConsoleManager::Get().FindConsoleVariable(*P.Key)) V->SetWithCurrentPriority(*P.Value);
+	GRDS34hShown = Shown;
+	for (int32 Q = 0; Q < Sets.Num(); ++Q) { Ms[Q].Sort(); UE_LOG(LogTemp, Display, TEXT("RDWILDTIME34 %s|%.0f,%.0f|%d chunks|%d turns|least %.1f ms a chunk|median %.1f|%lld plants"), *Sets[Q], X, Y, Side * Side, Rounds, Ms[Q][0], Ms[Q][Rounds / 2], Laid[Q]); }
+}
+static FAutoConsoleCommandWithWorldAndArgs GRDS34hTimeCmd(TEXT("rd.WildTime34"), TEXT("What a chunk of the wilds costs to make, by setting: rd.WildTime34 <x m> <y m> <half> <rounds> <rd.A=0+rd.B=1;rd.A=1> (the log's RDWILDTIME34 lines; the game stands still meanwhile)"),
+	FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&RDS34hTime));

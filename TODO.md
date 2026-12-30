@@ -83,6 +83,7 @@ Its report ([docs/improvements33_report.md](docs/improvements33_report.md)) says
 ## The list of 2026-12-25 ([docs/improvements32.txt](docs/improvements32.txt), its plan [docs/improvements32_plan.md](docs/improvements32_plan.md))
 
 - [ ] **Not watched in motion** (the dinosaurs, mutants, vehicles, walkers in the villages): judged in stills and by their numbers. A pass by eye over the thirteen dinosaurs' and four mutants' clips is worth an hour.
+- [ ] **The steppes' pools (list 34, PR 15)** are not on the far land past about 1.5 km nor on map tiles drawn before them.
 - [ ] **Dead dinosaurs do not lie quite down**: Tyrannosaurus and Spinosaurus rest with their lowest bones 25 to 27 cm up, the Ankylosaurus's tail 17 to 27 cm; 6 % of the Triceratops's limbs go through its body in its fall.
 - [ ] **Some shapes are plain close up**: the Pteranodon's folded wing is a broad sheet, the Velociraptor's plumage mostly painted, the frill's studs separate cones; the mutants' facets show, the Brute's belt sinks behind.
 - [ ] **The wasteland's bigger pieces are over their triangle budget** (15k: the bus 18.3k, the crushed heap 15.8k, the van 15.2k, a ruined house 15.05k) and have no levels of detail but Nanite's; the fort's gate stands open and cannot be shut; the tar pit mirrors the sky like water.

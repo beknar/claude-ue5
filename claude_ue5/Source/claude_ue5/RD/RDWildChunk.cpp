@@ -477,6 +477,12 @@ void RDWildComputeChunk(const FRDWildWorld& W, FRDWChunkData& D)
 						else if (F.NearWater < 0.f) { if (!Q.WaterKind || Q.WaterKind == 1) continue; }
 						else if (Q.WaterKind) continue;
 						else if (F.NearWater > 0.f && !Wet[I * Nv + J]) continue;
+						// (PR 15 of 2026-12-28: a steppe's plant of the land only where its whole quad is dry: its nearest corner may be, and it a metre into a stream)
+						if ((F.Steppes34 != 0 || D.PoolsNear34.IsValid()) && !F.bWade34 && F.NearWater >= 0.f)
+						{
+							const int32 Iq = FMath::Clamp(FMath::FloorToInt(Lx / St), 0, Nv - 2), Jq = FMath::Clamp(FMath::FloorToInt(Ly / St), 0, Nv - 2);
+							if (Sat(Iq, Jq).WaterKind || Sat(Iq + 1, Jq).WaterKind || Sat(Iq, Jq + 1).WaterKind || Sat(Iq + 1, Jq + 1).WaterKind) continue;
+						}
 						if (FineSlope[I * Nv + J] > F.SlopeMax) continue;
 						if (D.bTownHole && FMath::Abs(X0 + Lx - D.TownAt.X) < D.TownHalfM + 6.0 && FMath::Abs(Y0 + Ly - D.TownAt.Y) < D.TownHalfM + 6.0) continue;
 						// (the list of 2026-12-14: the entry's rules at the point, the ground's height from its quad's corners (as the plant's own
@@ -685,7 +691,7 @@ void RDWildComputeChunk(const FRDWildWorld& W, FRDWChunkData& D)
 		TArray<FRDWildPlace> Pois;
 		const FIntPoint Q0 = W.PoiCellOf(X0, Y0), Q1 = W.PoiCellOf(X0 + Cm, Y0 + Cm);
 		for (int32 Ci = Q0.X; Ci <= Q1.X; ++Ci) for (int32 Cj = Q0.Y; Cj <= Q1.Y; ++Cj) W.PoisIn(FIntPoint(Ci, Cj), Pois);
-		for (const FRDWildPlace& P : Pois) if (P.At.X >= X0 && P.At.X < X0 + Cm && P.At.Y >= Y0 && P.At.Y < Y0 + Cm) D.Places.Add(P);
+		for (const FRDWildPlace& P : Pois) if (P.At.X >= X0 && P.At.X < X0 + Cm && P.At.Y >= Y0 && P.At.Y < Y0 + Cm && !(D.Pools34 != 0 && RDPool34Drowns(W, P.At))) D.Places.Add(P);
 		// (the list of 2026-11-12: the structures whose point is in it)
 		TArray<FRDWildPlace> Sites;
 		// (and the cells round them: a water kind is moved to its shore, out of its own cell by up to 1.3 km)

@@ -212,7 +212,7 @@ Measured first, in a Shipping and a Development package, because three causes we
   (16 m/s, rings of 19 m): here the ground is traced, and the speeds, distances and turns are the hall's own, as data. They ram, shoot, and keep to the hall; each has weak places (wheels, engine, driver) and burns out when done.
 - **Tests:** `868 bunkercars34 -lv bunkers`: each fought by each hero's kit, none leaves the hall or drives through a pillar, she can always get out of the way.
 
-## PR 15: the lush steppes (Blender `plants34.py`; `987 steppes`; C++ `RDList34f.cpp`)
+## PR 15: the lush steppes (Blender `plants34.py`; `987 steppes`; C++ `RDList34h.cpp`)
 
 - **Read off the four pictures:** groves and gallery woods of araucaria, redwood and ginkgo, tree ferns and cycads under them, a floor of ferns and horsetails, red spikes and white flowers, mossy logs, hanging moss; lakes with
   reeds and lilies on every other view; mist, falls off the cliffs.
@@ -222,7 +222,10 @@ Measured first, in a Shipping and a Development package, because three causes we
   drinking, the monsters' and the horse's ground. The probe counts the hollows first; if they are too few, the report says how much water the steppes got.
 - **Kept open enough** for herds to be seen: woods along water and in hollows, meadows between.
 - **Cost:** the steppes run at 43 fps at 4K with the user's settings. The GPU's passes are read first. Not under 35 at any measured place, or it is thinned until it is.
-- `rd.Steppes34`. **Tests:** `888 lush34 -Light` (plants a hectare by kind, water in view from 20 random places, nothing hanging or drowned, pictures beside the four), the frame rate at list 32's places.
+- `rd.Steppes34`. **Tests:** `888 steppes34 -Light` (plants a hectare by kind, water in view from 20 random places, nothing hanging or drowned, pictures beside the four), the frame rate at list 32's places.
+- **As written (2026-12-30):** C++ `RDList34h.cpp`, `987 steppes`, 52 entries more (71 in all, 47 meshes, twenty-one of them new). The pools are the late layer: 927 pools and 48 lakes in 97.8 km2 of steppes, 4.69 % of it water, water within 150 m of
+  69.3 % of it (`RDWildProbe -Pools34`: 0 run over, 0 on a road or a place); a chunk of another land costs the same with and without them (107.5 against 106.9 ms). The frame rate at 4K with the user's settings, the uncooked game off screen: the wood 38.7 fps (44.3 with `rd.Steppes34 0`), the lake 38.5 and 36.6, list 32's place 40.3 and 40.4 (43.6 before the list), the wood's and one of the lake's read before the new palm. A first run at list 32's place read 10.6, single frames over a second: the uncooked game loading that place's things for the first time (37 ms a frame in the town's tick against 0.2 in the two runs after it). PR 17 reads them again in the package.
+  Two of a pack's plants were flat grey (their materials pointed nowhere) and gave way to our own, as did two packs' palms (567 and 1,139 triangles: a bare black pole beside the lake at 4K); the pack's light shafts were hard white bars and have a material of their own.
 
 ## PR 16: a hundred and thirty kinds of animal (Blender `dino34.py`; `987 dinos`; C++ `RDList34g.cpp`)
 

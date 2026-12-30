@@ -776,7 +776,7 @@ public:
 	void LookoutsIn(double X0, double Y0, double X1, double Y1, TArray<FRDWildPlace>& Out) const;
 	/** a point R metres from every place, structure, point of interest, scenery, farmstead and quest's place (and, asked, every lookout):
 	 *  the layers of the list of 2026-11-20's tenth phase stand clear of all of them (PR #102's review) */
-	bool ClearOfPlaces15(const FVector2D& S, double R, bool bLookouts) const;
+	bool ClearOfPlaces15(const FVector2D& S, double R, bool bLookouts, bool bPois = true) const;
 	struct FLookoutCache { FCriticalSection Lock; TMap<FIntPoint, FRDWildPlace> Cells; };
 	/** the list of 2026-12-14, PR 5 (RDList28c.cpp): the trails (a farmstead's footpaths to its plots' gates, the animal trails between
 	 *  cover and water, the forest paths and their clearings), no height of their own and on no map: each farmstead's made when first asked
@@ -1113,3 +1113,5 @@ public:
 /** the list of 2026-12-28: a chunk's plant groups registered when all its plants are in them (RDDegen28.cpp, rd.PlantsFull34): Hold instead of RegisterComponent, Done after the last */
 void RDPlantsHold34(UHierarchicalInstancedStaticMeshComponent* H);
 void RDPlantsDone34(const TArray<TObjectPtr<UHierarchicalInstancedStaticMeshComponent>>& Hs);
+/** the list of 2026-12-28, PR 15: a small point of interest whose spot a steppe pool took (its props within 10 m of the water): not laid, not listed (RDList34h.cpp) */
+bool RDPool34Drowns(const FRDWildWorld& W, const FVector2D& M);

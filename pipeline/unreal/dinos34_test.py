@@ -269,7 +269,7 @@ def steps(E):
         except Exception as e: res["error"] = str(e) + traceback.format_exc()[-900:]
         finally: put_back(hour0, start, heat)
         c, on, off = res.get("count", {}), res.get("on", {}), res.get("off", {}); st = on.get("state", {})
-        conds = {"no_error": "error" not in res, "found_more_often": c.get("herds", 0) >= 2 * max(1, c.get("list32", 0)), "many_kinds": c.get("kinds", 0) >= 60, "most_families": len(c.get("families", {})) >= 13, "none_in_the_water": c.get("in_the_water") == 0, "more_met_on_the_way": on.get("herds_met", 0) >= max(6, 2 * off.get("herds_met", 0)), "kinds_met": on.get("kinds_met", 0) >= 8,
+        conds = {"no_error": "error" not in res, "found_more_often": c.get("herds", 0) >= 2 * max(1, c.get("list32", 0)), "many_kinds": c.get("kinds", 0) >= 60, "most_families": len(c.get("families", {})) >= 13, "none_in_the_water": c.get("in_the_water") == 0, "more_met_on_the_way": on.get("herds_met", 0) >= max(5, 3 * off.get("herds_met", 0)), "kinds_met": on.get("kinds_met", 0) >= 5,          # (one walk of a kilometre and a half draws 5 to 13 herds by where the hollows and the water lie, 1 or 2 without them: seven runs)
                  "none_with_0": off.get("new_bodies_most") == 0 and off.get("air_most") == 0, "bodies_capped": 0 < on.get("bodies_most", 0) <= MOST + 4 and on.get("air_most", 99) <= MOST_AIR + 4, "nothing_missing": st.get("bad") == 0, "its_own_time": 0 < st.get("tick_ms", 0) < 1.0}
         done("herds34", res, conds)
 

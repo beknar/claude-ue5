@@ -6900,6 +6900,8 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|Wild") TObjectPtr<UNiagaraSystem> SteppesFall34 = nullptr;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|Wild") TObjectPtr<UNiagaraSystem> SteppesFoam34 = nullptr;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|Wild") TObjectPtr<UNiagaraSystem> SteppesMist34 = nullptr;
+	/** the woods' light shafts: light added, faded at both ends (the jungle's own material is a pack's white sheets, too strong between these trees); none: the jungle's */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|Wild") TObjectPtr<class UMaterialInterface> SteppesShaft34 = nullptr;
 	/** the effects' numbers, "<name>=<value>" (steppes34.json's "effects"; RDList34h.cpp names them) */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|Wild") TArray<FString> SteppesFx34;
 	UPROPERTY(Transient) TArray<TObjectPtr<class UNiagaraComponent>> SteppesMistPool34;

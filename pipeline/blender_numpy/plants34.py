@@ -1,5 +1,5 @@
 """plants34.py: the lush steppes' new plants (the list of 2026-12-28, PR 15, item 13's four pictures), on plants32.py's own model: an old redwood,
-an umbrella araucaria, a swamp giant hung with moss and vines, a fan palm in its skirt of dead leaves, a leaning tree fern, a palmetto,
+an umbrella araucaria, a swamp giant hung with moss and vines, a fan palm in its skirt of dead leaves, a feather palm of the shores, a leaning tree fern, a palmetto,
 elephant ears, paddle leaves, an agave, a silver shrub, torch lilies, yellow spikes, orange lilies, white umbels, star flowers, reeds,
 cattails, lily pads with their blossoms, a mossed log, and the rock outcrop a lake's spring falls from.
 
@@ -142,6 +142,23 @@ def FanPalm():
     for i in range(58):                                           # (its skirt: old leaves folded down against the trunk)
         t = (i + 0.5) / 58; az = i * GOLD + g.uniform(-0.3, 0.3); q = H - 0.25 - 2.9 * t; r_ = float(np.interp(q, z, R)); d = V(math.cos(az), math.sin(az), 0); b = at(q) + d * r_ * 0.9; o_ = lerp(0.5, 0.2, t) * g.uniform(0.7, 1.3); Q = np.array([b, b + d * o_ * 0.8 - UP * 0.25, b + d * o_ - UP * g.uniform(0.7, 0.9), b + d * o_ * 0.95 - UP * g.uniform(1.25, 1.6)]); p.leaf("palmfan", g.choice(["dead1", "dead2"]), Q, V(-d[1], d[0], 0), (s0 * 0.9, s0 + 0.15), g.random(), 0.25, wide=1.15, mirror=g.random() < 0.5)
     return p, dict(k=0.45, bend=0.15)
+
+
+def WaterPalm():
+    """the shores' feather palm: a slim ringed trunk that leans out and rises again, its leaves arching, every leaflet a strip of its own"""
+    H = 11.0; p = Plant("WaterPalm", 331, ((2.6, 0, H + 0.1), (3.6, 3.6, 2.6))); g = p.rng; z = np.concatenate([[-0.25, 0, 0.12, 0.3, 0.6], np.linspace(1.0, H, 26)]); lean = lambda q: 2.7 * (1 - (1 - max(q, 0) / H) ** 1.75); P = np.array([(lean(q), 0.16 * math.sin(q * 0.42) * min(1, max(q, 0)), q) for q in z]); R = np.array([0.105 + 0.075 * (1 - max(q, 0) / H) ** 1.5 for q in z]); sway = [0.28 * (max(0, q) / H) ** 1.8 for q in z]; f0 = flare_of(g, 0.28, 0.6, 7, 0.03)
+    p.tube(P, R, "palm_trunk", 16, sway, 0.5, shape=lambda i, q, c: (f0(i, q, c)[0] * (1 + 0.05 * (i % 2)), 0.0), trunk=True, cap="point"); top = P[-1]; s0 = sway[-1]; n = 27
+    for i in range(n):
+        t = (i + 0.5) / n; az = i * GOLD + g.uniform(-0.2, 0.2); L = lerp(2.7, 3.7, step(t, 0, 0.4)) * g.uniform(0.9, 1.08); ph = g.random(); old = t > 0.9; m = 9; B = p.curve(top + V(math.cos(az), math.sin(az), 0) * 0.07 + V(0, 0, 0.12 - 0.3 * t), az, lerp(1.38, -0.2, t ** 0.9) + g.uniform(-0.1, 0.1), L, lerp(0.75, 1.5, t) * g.uniform(0.85, 1.15), m, 0.3); S = p.side(B, g.uniform(-0.35, 0.35)); T = np.gradient(B, axis=0); t_ = np.linspace(0, 1, m + 1); sw = lambda x: s0 + (0.9 - s0) * x ** 1.4; at = lambda A, x: np.array([np.interp(x, t_, A[:, c]) for c in range(3)])
+        p.tube(B, np.linspace(0.030, 0.005, m + 1), "palmfan", 4, [sw(x) for x in t_], ph, el="stem_dead" if old else "stem"); k = 34
+        for j in range(k):
+            for sd in (-1, 1):
+                if old and g.random() < 0.3: continue
+                x = lerp(0.17, 0.985, (j + g.uniform(0.2, 0.8)) / k); u = (x - 0.17) / 0.83; ln = L * 0.215 * (0.5 + 0.5 * step(u, 0, 0.25)) * (1 - 0.62 * step(u, 0.5, 1.05)) * g.uniform(0.88, 1.1); a = math.radians(lerp(66, 28, u) + g.uniform(-5, 5)); Ti, Si = U(at(T, x)), U(at(S, x)); N = np.cross(Si, Ti); d = U(Ti * math.cos(a) + Si * sd * math.sin(a) + N * g.uniform(0.12, 0.38)); b = at(B, x); Q = [b]
+                for e in (0.16, 0.55): d = U(d - UP * e * g.uniform(0.7, 1.3)); Q.append(Q[-1] + d * ln / 2)
+                Q = np.array(Q); p.leaf("palmfan" if old else "waterleaf", "stem_dead" if old else g.choice(["blade1", "blade2"]), Q, np.cross(d, N), (sw(x), min(1.0, sw(x) + 0.18)), ph + g.uniform(-0.04, 0.04), 0.3, across=1, wide=0.6 if old else 1.55, mirror=g.random() < 0.5)
+    for i in range(9): az = i * GOLD; b = top + V(math.cos(az), math.sin(az), 0) * 0.17 - UP * g.uniform(0.18, 0.42); r = g.uniform(0.07, 0.10); p.tube(np.array([b + UP * r * q for q in (1.0, 0.8, 0.3, -0.3, -0.8, -1.0)]), [r * q for q in (0.1, 0.6, 0.95, 0.95, 0.6, 0.1)], "cattail_head", 8, s0, 0.5, cap="point")          # (its fruit under the leaves)
+    return p, dict(k=0.45, bend=0.2)
 
 
 def LeaningFern():
@@ -340,7 +357,7 @@ def Outcrop():
     return p, dict(k=0.5)
 
 
-PLANTS34 = [RedwoodOld, AraucariaUmbrella, MossTree, FanPalm, LeaningFern, FanPalmetto, BigLeaf, PaddleLeaf, Agave, SilverShrub, TorchLily, YellowSpike, OrangeLily, Umbel, StarFlower, Reed, Cattail, LilyPads, MossLog, Outcrop]
+PLANTS34 = [RedwoodOld, AraucariaUmbrella, MossTree, FanPalm, WaterPalm, LeaningFern, FanPalmetto, BigLeaf, PaddleLeaf, Agave, SilverShrub, TorchLily, YellowSpike, OrangeLily, Umbel, StarFlower, Reed, Cattail, LilyPads, MossLog, Outcrop]
 FAR34 = {"RedwoodOld", "AraucariaUmbrella", "MossTree", "FanPalm"}
 
 

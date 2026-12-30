@@ -963,6 +963,12 @@ struct FRDWScatter28::FImpl
 		else if (F.NearWater < 0.f) { if (!Q.WaterKind || Q.WaterKind == 1) return false; }
 		else if (Q.WaterKind) return false;
 		else if (F.NearWater > 0.f && WaterDist(Xc0 + Lx, Yc0 + Ly, 10.f) > 10.f) return false;
+		// (PR 15 of 2026-12-28: a steppe's plant of the land only where its whole quad is dry, as the chunk's own loop)
+		if ((F.Steppes34 != 0 || D.PoolsNear34.IsValid()) && !F.bWade34 && F.NearWater >= 0.f)
+		{
+			const int32 Iq = Cx * Steps + FMath::Clamp(FMath::FloorToInt(Lx / St), 0, Nv - 2), Jq = Cy * Steps + FMath::Clamp(FMath::FloorToInt(Ly / St), 0, Nv - 2);
+			if (Vtx(Iq, Jq).WaterKind || Vtx(Iq + 1, Jq).WaterKind || Vtx(Iq, Jq + 1).WaterKind || Vtx(Iq + 1, Jq + 1).WaterKind) return false;
+		}
 		const float Sl = SlopeAt(Ix, Iy);
 		if (Sl > F.SlopeMax) return false;
 		if (D.bTownHole && FMath::Abs(Xc0 + Lx - D.TownAt.X) < D.TownHalfM + 6.0 && FMath::Abs(Yc0 + Ly - D.TownAt.Y) < D.TownHalfM + 6.0) return false;

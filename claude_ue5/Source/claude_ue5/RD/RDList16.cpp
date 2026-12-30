@@ -236,7 +236,8 @@ void ARDDungeonGenerator::TickPerf16(APawn* P)
 		}
 		if (Pl.bFixed && !bRun)
 		{
-			P->SetActorLocation(Pl.At, false, nullptr, ETeleportType::TeleportPhysics);
+			// (a height of 0 in the file: a place chosen by hand on a map, she stood on its ground)
+			P->SetActorLocation(Pl.At.Z != 0.0 || !bWild ? Pl.At : FVector(Pl.At.X, Pl.At.Y, WildGroundZ(Pl.At) + 100.f), false, nullptr, ETeleportType::TeleportPhysics);
 		}
 		else if (Pl.Kind == TEXT("show"))
 		{
