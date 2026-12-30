@@ -248,7 +248,7 @@ def part_rogue():
 # ---------------------------------------------------------------- the Warlock's swords the Warrior's (PR 13)
 # (heaven_tower, the skyscrapers' level, was missed at first: its Warlock and 216 fits stayed on her old slashes; the hero menu's heroes
 # are its RDHeroSelect's, not a generator's (PR 14's export found both still cooking the old clips))
-WL_MAPS = ["brokenspire", "mistward_castle", "vel_morrath", "war_engine", "sewers", "kethrys_spire", "heaven_fortress", "caves", "martial_arts",
+WL_MAPS = ["brokenspire", "mistward_castle", "vel_morrath", "war_engine", "sewers", "kethrys_spire", "heaven_fortress", "caves", "bunkers", "martial_arts",
            "random_dungeonmagic_level5", "heaven_tower", "mistward_castle_select"]
 WL_ANIMS = "/Game/RandomDungeon/List30/Anims"; WL_RIGS = "/Game/RandomDungeon/List30/Rigs"
 # (the clips the Warrior's Sword plays: her own copies, the exact swings; the pack's Attack_03 and _08 are not in Content)

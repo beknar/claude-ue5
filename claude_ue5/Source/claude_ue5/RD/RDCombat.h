@@ -902,6 +902,51 @@ public:
 	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List24") float LastGuardWear24 = 0.f;
 	/** what she blocks with, for her lines: "shield" or "guard" */
 	FString BlockWord24() const { return bBlocking && bGuard2H24 ? FString(TEXT("guard")) : FString(TEXT("shield")); }
+	// ---- the list of 2026-12-28, PR 13 (RDGuns34.cpp): her guns
+	/** what each gun holds, by its item (none: full, as it is found); carried and saved (FRDCarry::GunMags34) */
+	UPROPERTY() TMap<FName, int32> GunMags34;
+	/** weapon Index is a gun with something to shoot (not one that is a club now) */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List34") bool IsGun34(int32 Index) const;
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List34") int32 GetGunRounds34(int32 Index) const;
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List34") int32 GetGunShells34(int32 Index) const;
+	/** load the drawn gun (X, the left stick pressed in; by itself once it is empty); false: nothing to do */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List34") bool Reload34();
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List34") bool IsReloading34() const { return ReloadLeft34 > 0.f; }
+	/** the weapon's slot: "6 / 24", "reloading", "club" (empty: no gun); the inventory's words */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List34") FString GunLine34(int32 Index) const;
+	FString GunWords34(int32 Index) const;
+	/** tests: "<name>|<in it>|<magazine>|<shell>|<carried>|<a club 0/1>|<reload s left>|<shots>|<reloads>|<times a club>|<monsters that heard the last>|<people>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List34") FString GetGunState34(int32 Index) const;
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List34") void SetGunRounds34(int32 Index, int32 N);
+	/** tests: the last shot's muzzle, its aim and each pellet's way (a flame's puffs) */
+	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List34") FVector LastGunFrom34 = FVector::ZeroVector;
+	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List34") FVector LastGunAim34 = FVector::ForwardVector;
+	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List34") TArray<FVector> LastPellets34;
+	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List34") int32 GunShots34 = 0;
+	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List34") int32 GunReloads34 = 0;
+	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List34") int32 GunClubs34 = 0;
+	/** the named set: its different pieces in her weapons, on her body, arm and fingers; its bonus to a charm's stat */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List34") int32 SetPieces34() const;
+	float SetBonus34(FName Stat) const;
+	/** the share of a gas's hurt a mask takes (0 to 0.9) */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List34") float GasGuard34() const;
+	/** the last of a gun gone (broken, sold): its magazine forgotten */
+	void GunGone34(FName Item);
+private:
+	bool bGun34On = false, bReloadClip34 = false;
+	float ReloadLeft34 = -1.f, MinionSeen34 = 0.f;
+	int32 WornShot34 = 0, SlashShot34 = 0;          // (the shots whose wear and slash are done: once a shot, however many pellets land)
+	struct FPuff34 { TWeakObjectPtr<UFXSystemComponent> Fx; FVector Vel = FVector::ZeroVector; float Left = 0.f; };
+	TArray<FPuff34> Puffs34;
+	bool SetGunMode34(int32 Index, bool bClub);
+	void GunDrawn34(int32 Index);
+	bool GunReady34(int32 Index);
+	void StopReload34();
+	void FinishReload34();
+	void TickGun34(float Dt);
+	void TickGunInput34(const APlayerController* PC);
+	void ShootGun34();
+	void FlameGun34(const FRDWeaponDef& W, const FVector& From, const FVector& Dir, float Dmg);
 private:
 	bool bGuard2H24 = false;
 	float GuardWearCarry24 = 0.f;
@@ -1455,6 +1500,9 @@ private:
 		TWeakObjectPtr<class ARDWildAnimal> Animal;
 		/** the list of 2026-11-11: a chi attack made at no mana (no monster in range): it pays when it meets one (PayFreeBolt) */
 		bool bFree = false;
+		/** the list of 2026-12-28, PR 13: a gun's: its shot's number (its pellets share it; 0: no gun's) and the whole shot's damage */
+		int32 Shot34 = 0;
+		float Whole34 = 0.f;
 	};
 	/** a free chi bolt meeting a monster (struck, or in its burst's Reach): its mana taken now, or false: it does no harm */
 	bool PayFreeBolt(FBolt& B, const FVector& At, ARDMonster* Direct, float Reach);

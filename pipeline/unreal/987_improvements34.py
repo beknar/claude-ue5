@@ -370,6 +370,18 @@ def walls():
     REPORT.append(f"walls: {m.get_name()}: convex, simple {a} -> {sme.get_convex_collision_count(m), sme.get_simple_collision_count(m)}")
 
 
+def dinos():
+    """PR 16: the steppes' 138 kinds more (dinos34_ue.py says what follows the word)"""
+    if HERE not in sys.path: sys.path.insert(0, HERE)
+    import importlib, dinos34_ue; importlib.reload(dinos34_ue); dinos34_ue.run(REPORT.append, [a for a in sys.argv[1:] if not a.startswith("-")][1:])
+
+
+def steppes34(what):
+    """PR 15: the lush steppes (steppes34_ue.py)"""
+    if HERE not in sys.path: sys.path.insert(0, HERE)
+    import importlib, steppes34_ue as m; importlib.reload(m); getattr(m, what)(REPORT.append, generator, sys.argv[2:])
+
+
 TEX = os.path.join(SRC, "texsize34.json")
 
 
@@ -400,19 +412,7 @@ def texsize_off():
     REPORT.append(f"texsize_off: {len(rec)} put back")
 
 
-def dinos():
-    """PR 16: the steppes' 138 kinds more (dinos34_ue.py says what follows the word)"""
-    if HERE not in sys.path: sys.path.insert(0, HERE)
-    import importlib, dinos34_ue; importlib.reload(dinos34_ue); dinos34_ue.run(REPORT.append, [a for a in sys.argv[1:] if not a.startswith("-")][1:])
-
-
-def steppes34(what):
-    """PR 15: the lush steppes (steppes34_ue.py)"""
-    if HERE not in sys.path: sys.path.insert(0, HERE)
-    import importlib, steppes34_ue as m; importlib.reload(m); getattr(m, what)(REPORT.append, generator, sys.argv[2:])
-
-
-PARTS = {"steppes": lambda: steppes34("run"), "steppes_off": lambda: steppes34("off"), "dinos": dinos, "texsize": texsize, "texsize_off": texsize_off, "walls": walls, "worktop": worktop, "starts": starts, "bodies": bodies, "bodies_lineup": bodies_lineup, "bodies_shoot": bodies_shoot, "foundry": foundry, "foundry_off": foundry_off, "cars": cars}
+PARTS = {"texsize": texsize, "texsize_off": texsize_off, "steppes": lambda: steppes34("run"), "steppes_off": lambda: steppes34("off"), "dinos": dinos, "walls": walls, "worktop": worktop, "starts": starts, "bodies": bodies, "bodies_lineup": bodies_lineup, "bodies_shoot": bodies_shoot, "foundry": foundry, "foundry_off": foundry_off, "cars": cars}
 for p in ([a for a in sys.argv[1:] if not a.startswith("-")] or [""])[0].split(","):
     assert p in PARTS, f"987: no part {p!r} (of {', '.join(PARTS)})"
     PARTS[p]()

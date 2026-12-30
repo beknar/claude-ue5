@@ -28,6 +28,8 @@ TEX = os.path.abspath(ARGS[1]) if len(ARGS) > 1 and not ARGS[1].startswith("-") 
 RENDER = opt("--render"); SIZE = int(opt("--size", "2048")); DRAFT = "--draft" in ARGS; NOBAKE = "--nobake" in ARGS; rad = math.radians; PI = math.pi
 TILES = F.Tiles(os.path.join(TEX, "src", "maps")); TILES.stand_in = DRAFT
 MOST = 6000
+# (what a second set of arms, rustarms34.py, names its own: its atlas and slot, its record, the word of its folders under its ROOT)
+ATLAS = "Rust_Arms"; RECORD = "rustarms32.json"; WHERE = "foes"
 
 
 # ================================================================================================ hard parts
@@ -247,6 +249,7 @@ def road_shield():
 
 
 MAKE = [pipe_rifle, sawn_off, bolt_pistol, scoped_rifle, rebar_club, saw_axe, machete, pipe_wrench, spiked_bat, road_shield]
+DENSITY = {"PipeRifle": 1.0, "SawnOff": 1.35, "BoltPistol": 1.35, "ScopedRifle": 0.95, "RebarClub": 0.9, "SawAxe": 1.0, "Machete": 1.35, "PipeWrench": 1.15, "SpikedBat": 1.05, "RoadShield": 0.62}
 
 
 # ================================================================================================ painted together
@@ -304,15 +307,15 @@ def main():
     for w, a in enumerate(arms):
         for p in a.parts:
             t = p.ob.data.attributes.new("part", "INT", "FACE"); t.data.foreach_set("value", np.full(len(p.ob.data.polygons), len(parts), np.int32)); t = p.ob.data.attributes.new("arm", "INT", "FACE"); t.data.foreach_set("value", np.full(len(p.ob.data.polygons), w, np.int32)); parts.append(p)
-    ob = F.merge([p.ob for p in parts]); ob.modifiers.clear(); ob.modifiers.new("t", "TRIANGULATE"); F.applied(ob); me = ob.data; me.materials.clear(); me.materials.append(bpy.data.materials.new("M_Rust_Arms")); me.polygons.foreach_set("material_index", np.zeros(len(me.polygons), np.int32)); n = len(me.polygons); fp = np.empty(n, np.int32); fa = np.empty(n, np.int32); me.attributes["part"].data.foreach_get("value", fp); me.attributes["arm"].data.foreach_get("value", fa)
+    ob = F.merge([p.ob for p in parts]); ob.modifiers.clear(); ob.modifiers.new("t", "TRIANGULATE"); F.applied(ob); me = ob.data; me.materials.clear(); me.materials.append(bpy.data.materials.new("M_" + ATLAS)); me.polygons.foreach_set("material_index", np.zeros(len(me.polygons), np.int32)); n = len(me.polygons); fp = np.empty(n, np.int32); fa = np.empty(n, np.int32); me.attributes["part"].data.foreach_get("value", fp); me.attributes["arm"].data.foreach_get("value", fa)
     # (the small and near things finer on the atlas; the shield's back coarser)
-    k = {"PipeRifle": 1.0, "SawnOff": 1.35, "BoltPistol": 1.35, "ScopedRifle": 0.95, "RebarClub": 0.9, "SawAxe": 1.0, "Machete": 1.35, "PipeWrench": 1.15, "SpikedBat": 1.05, "RoadShield": 0.62}; big = np.array([k[arms[w].name] for w in fa], F32); N = np.empty(n * 3, F32); me.polygons.foreach_get("normal", N); sh = [i for i, a in enumerate(arms) if a.name == "RoadShield"]
+    k = DENSITY; big = np.array([k[arms[w].name] for w in fa], F32); N = np.empty(n * 3, F32); me.polygons.foreach_get("normal", N); sh = [i for i, a in enumerate(arms) if a.name == "RoadShield"]
     if sh: big[(fa == sh[0]) & (N.reshape(-1, 3)[:, 0] < -0.5)] *= 0.6
-    F.unwrap(ob, 60, 0.0011, big); base = os.path.join(TEX, "T_Rust_Arms" + ("_part" if only else "")); painters = {q: (local(h), local(l)) for q, (h, l) in {**F.PAINT, "sign": (F.rust_h, sign_look), "glass": (F.eye_h, glass_look)}.items()}
+    F.unwrap(ob, 60, 0.0011, big); base = os.path.join(TEX, "T_" + ATLAS + ("_part" if only else "")); painters = {q: (local(h), local(l)) for q, (h, l) in {**F.PAINT, "sign": (F.rust_h, sign_look), "glass": (F.eye_h, glass_look)}.items()}
     if NOBAKE: files = {q: f"{base}_{q}.png" for q in ("D", "N", "ORM")}; share = None
     else: os.makedirs(TEX, exist_ok=True); files, share = F.bake(ob, fp, parts, painters, SIZE, base, TILES, 1024)
     # ---- taken apart again, each at its own pivot
-    mat = F.look_material("M_Rust_Arms", files); made = []; bad = []
+    mat = F.look_material("M_" + ATLAS, files); made = []; bad = []
     for w, a in enumerate(arms):
         o = ob.copy(); o.data = ob.data.copy(); o.name = o.data.name = "SM_Rust_" + a.name; bpy.context.scene.collection.objects.link(o); bm = bmesh.new(); bm.from_mesh(o.data); l = bm.faces.layers.int["arm"]; bmesh.ops.delete(bm, geom=[f for f in bm.faces if f[l] != w], context="FACES"); bm.to_mesh(o.data); bm.free(); o.data.transform(Matrix.Translation(-a.off))
         for q in ("part", "arm"): o.data.attributes.remove(o.data.attributes[q])
@@ -325,13 +328,13 @@ def main():
     if RENDER: pictures(arms, made)
     for b in bad: F.log("PAST A LIMIT", b)
     if bad or only or DRAFT: F.log("NOT WRITTEN"); return
-    os.makedirs(KITS, exist_ok=True); bpy.context.scene.unit_settings.scale_length = 0.01; D = {"_": {"units": "cm", "frame": "the pivot in the middle of the right hand's grip; +X the way of the barrel, the haft or the shield's face; +Z up, or the way the edge faces; in Unreal (x, -y, z)", "slot": "M_Rust_Arms", "maps": sorted("tex/foes/" + os.path.basename(p) for p in files.values()), "normal": "OpenGL's green: flip it in Unreal", "limits": {"triangles": MOST}, "atlas_covered": round(share, 3) if share else None}}
+    os.makedirs(KITS, exist_ok=True); bpy.context.scene.unit_settings.scale_length = 0.01; D = {"_": {"units": "cm", "frame": "the pivot in the middle of the right hand's grip; +X the way of the barrel, the haft or the shield's face; +Z up, or the way the edge faces; in Unreal (x, -y, z)", "slot": "M_" + ATLAS, "maps": sorted(f"tex/{WHERE}/" + os.path.basename(p) for p in files.values()), "normal": "OpenGL's green: flip it in Unreal", "limits": {"triangles": MOST}, "atlas_covered": round(share, 3) if share else None}}
     for a, o in zip(arms, made):
         for x in made: x.hide_set(False)
-        o.data.transform(Matrix.Scale(100, 4)); o.location = (0, 0, 0); bpy.ops.object.select_all(action="DESELECT"); o.select_set(True); bpy.context.view_layer.objects.active = o; fbx = os.path.join(KITS, f"SM_Rust_{a.name}.fbx"); bpy.ops.export_scene.fbx(filepath=fbx, use_selection=True, object_types={"MESH"}, apply_unit_scale=True, apply_scale_options="FBX_SCALE_NONE", mesh_smooth_type="FACE", use_tspace=False, path_mode="STRIP", bake_anim=False); D[a.name] = dict(fbx="kits/foes/" + os.path.basename(fbx), **a.rec)
+        o.data.transform(Matrix.Scale(100, 4)); o.location = (0, 0, 0); bpy.ops.object.select_all(action="DESELECT"); o.select_set(True); bpy.context.view_layer.objects.active = o; fbx = os.path.join(KITS, f"SM_Rust_{a.name}.fbx"); bpy.ops.export_scene.fbx(filepath=fbx, use_selection=True, object_types={"MESH"}, apply_unit_scale=True, apply_scale_options="FBX_SCALE_NONE", mesh_smooth_type="FACE", use_tspace=False, path_mode="STRIP", bake_anim=False); D[a.name] = dict(fbx=f"kits/{WHERE}/" + os.path.basename(fbx), **a.rec)
     for a in arms:          # (read back as another program reads it)
         bpy.ops.wm.read_factory_settings(use_empty=True); bpy.ops.import_scene.fbx(filepath=os.path.join(KITS, f"SM_Rust_{a.name}.fbx")); q = [o for o in bpy.context.scene.objects if o.type == "MESH"]; P = np.concatenate([np.array([(o.matrix_world @ v.co)[:] for v in o.data.vertices]) for o in q]) * bpy.context.scene.unit_settings.scale_length * 100; D[a.name]["read_back"] = {"triangles": sum(len(p.vertices) - 2 for o in q for p in o.data.polygons), "slots": sorted({m.name for o in q for m in o.data.materials}), "box_cm": [[round(float(x), 1) for x in P.min(0)], [round(float(x), 1) for x in P.max(0)]]}
-    json.dump(D, open(os.path.join(ROOT, "rustarms32.json"), "w", encoding="utf-8", newline="\n"), indent=1); F.log("ARMS written", len(arms))
+    json.dump(D, open(os.path.join(ROOT, RECORD), "w", encoding="utf-8", newline="\n"), indent=1); F.log("ARMS written", len(arms))
 
 
 def pictures(arms, made):
@@ -346,4 +349,4 @@ def pictures(arms, made):
     for o in made: o.hide_render = False
 
 
-main()
+if __name__ == "__main__": main()

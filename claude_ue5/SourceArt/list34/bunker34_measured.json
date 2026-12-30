@@ -1,0 +1,1709 @@
+{
+ "_doc": "Written by 988 level: each mesh's own size, the box of the castle's piece it stands for, the scale and the front it was given (cm).",
+ "pieces": {
+  "Bunker.Bed": {
+   "mesh": "/Game/MC_Environment/Assets/SM_BunkBed",
+   "size": [
+    282.3,
+    131.9,
+    201.8
+   ],
+   "box": [
+    240.0,
+    115.0,
+    175.0
+   ],
+   "front": "+x",
+   "front_guessed": false,
+   "scale": 0.85,
+   "laid": [
+    240.0,
+    112.1,
+    171.6
+   ]
+  },
+  "Bunker.Bookshelf": {
+   "mesh": "/Game/UndergroundBunker/Meshes/SM_MetalRack",
+   "size": [
+    166.0,
+    73.8,
+    284.8
+   ],
+   "box": [
+    75.0,
+    170.0,
+    290.0
+   ],
+   "front": "+y",
+   "front_guessed": false,
+   "scale": 1.016,
+   "laid": [
+    75.0,
+    168.6,
+    289.2
+   ]
+  },
+  "Bunker.Bookshelf2": {
+   "mesh": "/Game/MC_Environment/Assets/SM_ClothesCabinet",
+   "size": [
+    106.3,
+    159.4,
+    241.0
+   ],
+   "box": [
+    80.0,
+    125.0,
+    185.0
+   ],
+   "front": "-x",
+   "front_guessed": false,
+   "scale": 0.753,
+   "laid": [
+    80.0,
+    120.0,
+    181.4
+   ]
+  },
+  "Bunker.Desk": {
+   "mesh": "/Game/UndergroundBunker/Meshes/SM_Table_2",
+   "size": [
+    199.6,
+    91.4,
+    91.4
+   ],
+   "box": [
+    92.0,
+    200.0,
+    92.0
+   ],
+   "front": "-y",
+   "front_guessed": false,
+   "scale": 1.002,
+   "laid": [
+    91.5,
+    200.0,
+    91.5
+   ]
+  },
+  "Bunker.Chair": {
+   "mesh": "/Game/UndergroundBunker/Meshes/SM_OfficeChair",
+   "size": [
+    60.0,
+    68.1,
+    114.4
+   ],
+   "box": [
+    79.0,
+    87.5,
+    182.3
+   ],
+   "front": "+y",
+   "front_guessed": false,
+   "scale": 1.16,
+   "laid": [
+    79.0,
+    69.6,
+    132.7
+   ]
+  },
+  "Bunker.Stool": {
+   "mesh": "/Game/UndergroundBunker/Meshes/SM_Chair",
+   "size": [
+    55.4,
+    65.8,
+    124.4
+   ],
+   "box": [
+    60.0,
+    60.0,
+    100.0
+   ],
+   "front": "+y",
+   "front_guessed": false,
+   "scale": 0.804,
+   "laid": [
+    52.9,
+    44.5,
+    100.0
+   ]
+  },
+  "Bunker.TableLong": {
+   "mesh": "/Game/UndergroundBunker/Meshes/SM_Table",
+   "size": [
+    415.6,
+    130.0,
+    93.2
+   ],
+   "box": [
+    108.0,
+    340.0,
+    78.0
+   ],
+   "front": "+y",
+   "front_guessed": true,
+   "scale": 0.818,
+   "laid": [
+    106.4,
+    340.0,
+    76.2
+   ]
+  },
+  "Bunker.TableSmall": {
+   "mesh": "/Game/MC_Environment/Assets/SM_Table",
+   "size": [
+    87.6,
+    139.9,
+    94.3
+   ],
+   "box": [
+    90.0,
+    142.0,
+    76.0
+   ],
+   "front": "+x",
+   "front_guessed": true,
+   "scale": 0.806,
+   "laid": [
+    70.6,
+    112.7,
+    76.0
+   ]
+  },
+  "Bunker.PrepTable": {
+   "mesh": "/Game/UndergroundBunker/Meshes/SM_Kitchen_box_1",
+   "size": [
+    80.0,
+    63.3,
+    91.2
+   ],
+   "box": [
+    64.0,
+    82.0,
+    92.0
+   ],
+   "front": "+y",
+   "front_guessed": false,
+   "scale": 1.009,
+   "laid": [
+    63.9,
+    80.7,
+    92.0
+   ]
+  },
+  "Bunker.BreadOven": {
+   "mesh": "/Game/UndergroundBunker/Meshes/SM_Stove",
+   "size": [
+    80.0,
+    68.0,
+    99.6
+   ],
+   "box": [
+    70.0,
+    82.0,
+    102.0
+   ],
+   "front": "-y",
+   "front_guessed": false,
+   "scale": 1.024,
+   "laid": [
+    69.6,
+    81.9,
+    102.0
+   ]
+  },
+  "Bunker.QuenchTub": {
+   "mesh": "/Game/UndergroundBunker/Meshes/SM_Sink",
+   "size": [
+    80.0,
+    63.3,
+    125.3
+   ],
+   "box": [
+    65.0,
+    82.0,
+    126.0
+   ],
+   "front": "+y",
+   "front_guessed": false,
+   "scale": 1.006,
+   "laid": [
+    63.7,
+    80.5,
+    126.0
+   ]
+  },
+  "Bunker.ToolBoard": {
+   "mesh": "/Game/MC_Environment/Assets/SM_ToolRack",
+   "size": [
+    98.4,
+    1.5,
+    57.0
+   ],
+   "box": [
+    8.9,
+    150.0,
+    90.0
+   ],
+   "front": "+y",
+   "front_guessed": false,
+   "scale": 1.25,
+   "laid": [
+    1.9,
+    123.0,
+    71.3
+   ]
+  },
+  "Bunker.ShelfRack": {
+   "mesh": "/Game/MC_Environment/Assets/SM_MetalShelves",
+   "size": [
+    104.4,
+    317.1,
+    295.8
+   ],
+   "box": [
+    70.0,
+    215.0,
+    200.0
+   ],
+   "front": "+x",
+   "front_guessed": false,
+   "scale": 0.67,
+   "laid": [
+    70.0,
+    212.5,
+    198.2
+   ]
+  },
+  "Bunker.Firewood": {
+   "mesh": "/Game/Bunker_07/Meshes/SM_radiator",
+   "size": [
+    248.4,
+    30.3,
+    110.5
+   ],
+   "box": [
+    40.0,
+    200.0,
+    110.0
+   ],
+   "front": "+y",
+   "front_guessed": false,
+   "scale": 0.805,
+   "laid": [
+    24.4,
+    200.0,
+    89.0
+   ]
+  },
+  "Bunker.Altar": {
+   "mesh": "/Game/UndergroundBunker/Meshes/SM_Generator",
+   "size": [
+    252.5,
+    112.1,
+    179.0
+   ],
+   "box": [
+    92.0,
+    205.0,
+    146.0
+   ],
+   "front": "-y",
+   "front_guessed": false,
+   "scale": 0.812,
+   "laid": [
+    91.0,
+    205.0,
+    145.4
+   ]
+  },
+  "Bunker.Painting": {
+   "mesh": "/Game/UndergroundBunker/Meshes/SM_Board",
+   "size": [
+    134.7,
+    3.1,
+    89.7
+   ],
+   "box": [
+    12.8,
+    222.6,
+    284.1
+   ],
+   "front": "+y",
+   "front_guessed": false,
+   "scale": 1.25,
+   "laid": [
+    3.9,
+    168.4,
+    112.1
+   ]
+  },
+  "Bunker.ShrineStatue": {
+   "mesh": "/Game/UndergroundBunker/Meshes/SM_Radio",
+   "size": [
+    61.2,
+    58.7,
+    28.3
+   ],
+   "box": [
+    80.0,
+    85.0,
+    60.0
+   ],
+   "front": "+y",
+   "front_guessed": false,
+   "scale": 1.25,
+   "laid": [
+    73.4,
+    76.5,
+    35.4
+   ]
+  },
+  "Bunker.Gibbet": {
+   "mesh": "/Game/Bunker/Meshes/Control_device/SM_control_device_03",
+   "size": [
+    111.1,
+    192.0,
+    302.7
+   ],
+   "box": [
+    261.1,
+    159.1,
+    362.1
+   ],
+   "front": "+y",
+   "front_guessed": false,
+   "scale": 1.196,
+   "laid": [
+    229.7,
+    132.9,
+    362.1
+   ]
+  },
+  "Bunker.CageLarge": {
+   "mesh": "/Game/Bunker/Meshes/Control_device/SM_control_device_07",
+   "size": [
+    183.5,
+    192.0,
+    302.7
+   ],
+   "box": [
+    164.4,
+    234.3,
+    423.4
+   ],
+   "front": "+y",
+   "front_guessed": false,
+   "scale": 0.856,
+   "laid": [
+    164.4,
+    157.1,
+    259.2
+   ]
+  },
+  "Bunker.BonePile": {
+   "mesh": "/Game/UndergroundBunker/Meshes/SM_GasTank",
+   "size": [
+    31.9,
+    31.9,
+    50.6
+   ],
+   "box": [
+    90.0,
+    160.0,
+    190.0
+   ],
+   "front": "+y",
+   "front_guessed": false,
+   "scale": 1.25,
+   "laid": [
+    39.9,
+    39.9,
+    63.2
+   ]
+  },
+  "Bunker.BonePile2": {
+   "mesh": "/Game/Bunker/Meshes/Crate/SM_crate_02",
+   "size": [
+    146.1,
+    124.0,
+    66.5
+   ],
+   "box": [
+    110.0,
+    160.0,
+    130.0
+   ],
+   "front": "+x",
+   "front_guessed": false,
+   "scale": 0.753,
+   "laid": [
+    110.0,
+    93.4,
+    50.1
+   ]
+  },
+  "Bunker.Tomb1": {
+   "mesh": "/Game/MC_Environment/Assets/SM_ArmyCot",
+   "size": [
+    96.4,
+    204.0,
+    62.6
+   ],
+   "box": [
+    206.0,
+    98.0,
+    65.0
+   ],
+   "front": "+y",
+   "front_guessed": true,
+   "scale": 1.01,
+   "laid": [
+    206.0,
+    97.4,
+    63.2
+   ]
+  },
+  "Bunker.Tomb2": {
+   "mesh": "/Game/UndergroundBunker/Meshes/SM_WeaponBox",
+   "size": [
+    112.9,
+    55.9,
+    34.7
+   ],
+   "box": [
+    216.0,
+    111.0,
+    55.7
+   ],
+   "front": "+x",
+   "front_guessed": true,
+   "scale": 1.25,
+   "laid": [
+    141.1,
+    69.9,
+    43.4
+   ]
+  },
+  "Bunker.Tomb3": {
+   "mesh": "/Game/Bunker/Meshes/Crate/SM_crate_01",
+   "size": [
+    146.1,
+    203.2,
+    111.7
+   ],
+   "box": [
+    152.0,
+    110.0,
+    86.0
+   ],
+   "front": "+y",
+   "front_guessed": true,
+   "scale": 0.748,
+   "laid": [
+    152.0,
+    109.3,
+    83.6
+   ]
+  },
+  "Bunker.Tomb4": {
+   "mesh": "/Game/MC_Environment/Assets/SM_Generator_01",
+   "size": [
+    280.1,
+    106.0,
+    155.3
+   ],
+   "box": [
+    245.0,
+    95.0,
+    138.0
+   ],
+   "front": "+x",
+   "front_guessed": true,
+   "scale": 0.875,
+   "laid": [
+    245.0,
+    92.7,
+    135.9
+   ]
+  },
+  "Bunker.Chest": {
+   "mesh": "/Game/MC_Environment/Assets/SM_MilitaryCrate_01_base",
+   "size": [
+    90.1,
+    62.9,
+    42.4
+   ],
+   "box": [
+    55.1,
+    90.0,
+    45.7
+   ],
+   "front": "+y",
+   "front_guessed": false,
+   "scale": 0.876,
+   "part": {
+    "mesh": "SM_MilitaryCrate_01_top",
+    "sat": false,
+    "moved": [
+     -26.4,
+     -0.0,
+     38.2
+    ],
+    "hinge": [
+     -27.1,
+     0.0,
+     37.2
+    ]
+   },
+   "laid": [
+    55.1,
+    79.0,
+    48.6
+   ]
+  },
+  "Bunker.Trunk": {
+   "mesh": "/Game/MC_Environment/Assets/SM_MilitaryCrate_03_base",
+   "size": [
+    123.7,
+    50.2,
+    17.1
+   ],
+   "box": [
+    65.0,
+    108.1,
+    51.4
+   ],
+   "front": "+y",
+   "front_guessed": false,
+   "scale": 0.874,
+   "part": {
+    "mesh": "SM_MilitaryCrate_03_top",
+    "sat": false,
+    "moved": [
+     -21.7,
+     0.1,
+     13.0
+    ],
+    "hinge": [
+     -22.0,
+     0.0,
+     15.0
+    ]
+   },
+   "laid": [
+    43.9,
+    108.1,
+    21.2
+   ]
+  },
+  "Bunker.Crate": {
+   "mesh": "/Game/MC_Environment/Assets/SM_MilitaryCrate_02_base",
+   "size": [
+    74.1,
+    110.5,
+    58.8
+   ],
+   "box": [
+    74.0,
+    112.0,
+    62.0
+   ],
+   "front": "-x",
+   "front_guessed": false,
+   "scale": 0.999,
+   "part": {
+    "mesh": "SM_MilitaryCrate_02_top",
+    "sat": false,
+    "moved": [
+     -29.2,
+     -0.1,
+     64.3
+    ],
+    "hinge": [
+     -33.9,
+     0.0,
+     58.8
+    ]
+   },
+   "laid": [
+    74.0,
+    110.4,
+    74.4
+   ]
+  },
+  "Bunker.Crate2": {
+   "mesh": "/Game/MC_Environment/Assets/SM_MilitaryCrate_01_base",
+   "size": [
+    90.1,
+    62.9,
+    42.4
+   ],
+   "box": [
+    63.0,
+    92.0,
+    60.0
+   ],
+   "front": "+y",
+   "front_guessed": false,
+   "scale": 1.002,
+   "part": {
+    "mesh": "SM_MilitaryCrate_01_top",
+    "sat": false,
+    "moved": [
+     -30.2,
+     -0.0,
+     43.7
+    ],
+    "hinge": [
+     -31.0,
+     0.0,
+     42.5
+    ]
+   },
+   "laid": [
+    63.0,
+    90.3,
+    55.5
+   ]
+  },
+  "Bunker.Barrel": {
+   "mesh": "/Game/MC_Environment/Assets/SM_Barrel_01",
+   "size": [
+    64.1,
+    61.3,
+    100.9
+   ],
+   "box": [
+    66.0,
+    66.0,
+    94.0
+   ],
+   "front": "+x",
+   "front_guessed": false,
+   "scale": 0.931,
+   "part": "a lid of its own",
+   "laid": [
+    59.7,
+    57.1,
+    97.0
+   ]
+  },
+  "Bunker.Barrel2": {
+   "mesh": "/Game/MC_Environment/Assets/SM_Barrel_02",
+   "size": [
+    59.5,
+    62.4,
+    99.4
+   ],
+   "box": [
+    64.0,
+    64.0,
+    94.0
+   ],
+   "front": "+x",
+   "front_guessed": false,
+   "scale": 0.945,
+   "part": "a lid of its own",
+   "laid": [
+    56.3,
+    59.0,
+    97.0
+   ]
+  },
+  "Bunker.Pedestal": {
+   "own": "plinth",
+   "box": [
+    177.1,
+    177.1,
+    114.1
+   ]
+  },
+  "Bunker.Brazier": {
+   "own": "lamp",
+   "box": [
+    82.1,
+    82.5,
+    158.7
+   ]
+  },
+  "Bunker.Banner": {
+   "own": "sign",
+   "box": [
+    39.4,
+    190.2,
+    531.1
+   ]
+  },
+  "Bunker.Shield": {
+   "own": "sign",
+   "box": [
+    13.5,
+    59.9,
+    76.5
+   ]
+  },
+  "Bunker.Bunk.Rack": {
+   "mesh": "/Game/UndergroundBunker/Meshes/SM_Locker",
+   "size": [
+    150.8,
+    56.2,
+    193.9
+   ],
+   "box": [
+    110.0,
+    220.0,
+    260.0
+   ],
+   "front": "+y",
+   "front_guessed": false,
+   "scale": 1.25,
+   "laid": [
+    70.2,
+    188.5,
+    242.4
+   ]
+  },
+  "Bunker.Bunk.Server": {
+   "mesh": "/Game/UndergroundBunker/Meshes/SM_Server_1",
+   "size": [
+    78.7,
+    67.1,
+    229.3
+   ],
+   "box": [
+    110.0,
+    160.0,
+    230.0
+   ],
+   "front": "-y",
+   "front_guessed": false,
+   "scale": 1.003,
+   "laid": [
+    67.3,
+    79.0,
+    230.0
+   ]
+  },
+  "Bunker.Bunk.Generator": {
+   "mesh": "/Game/MC_Environment/Assets/SM_Generator_01",
+   "size": [
+    280.1,
+    106.0,
+    155.3
+   ],
+   "box": [
+    130.0,
+    240.0,
+    200.0
+   ],
+   "front": "+y",
+   "front_guessed": false,
+   "scale": 0.857,
+   "laid": [
+    90.8,
+    240.0,
+    133.1
+   ]
+  },
+  "Bunker.Bunk.PowerBox": {
+   "mesh": "/Game/UndergroundBunker/Meshes/SM_PowerBox1",
+   "size": [
+    46.5,
+    19.0,
+    74.2
+   ],
+   "box": [
+    60.0,
+    160.0,
+    200.0
+   ],
+   "front": "+y",
+   "front_guessed": false,
+   "scale": 1.25,
+   "laid": [
+    23.8,
+    58.1,
+    92.8
+   ]
+  },
+  "Bunker.Bunk.Files": {
+   "mesh": "/Game/UndergroundBunker/Meshes/SM_FileCabinet",
+   "size": [
+    109.9,
+    49.6,
+    150.6
+   ],
+   "box": [
+    90.0,
+    140.0,
+    170.0
+   ],
+   "front": "+y",
+   "front_guessed": false,
+   "scale": 1.129,
+   "laid": [
+    56.0,
+    124.1,
+    170.0
+   ]
+  },
+  "Bunker.Bunk.Device": {
+   "mesh": "/Game/Bunker/Meshes/Control_device/SM_control_device_07",
+   "size": [
+    183.5,
+    192.0,
+    302.7
+   ],
+   "box": [
+    120.0,
+    200.0,
+    200.0
+   ],
+   "front": "+y",
+   "front_guessed": false,
+   "scale": 0.625,
+   "laid": [
+    120.0,
+    114.7,
+    189.1
+   ]
+  },
+  "Bunker.Bunk.Crate": {
+   "mesh": "/Game/Bunker/Meshes/Crate/SM_crate_01",
+   "size": [
+    146.1,
+    203.2,
+    111.7
+   ],
+   "box": [
+    110.0,
+    180.0,
+    150.0
+   ],
+   "front": "+x",
+   "front_guessed": false,
+   "scale": 0.753,
+   "laid": [
+    110.0,
+    153.0,
+    84.1
+   ]
+  },
+  "Bunker.Bunk.Tank": {
+   "mesh": "/Game/UndergroundBunker/Meshes/SM_GasTank",
+   "size": [
+    31.9,
+    31.9,
+    50.6
+   ],
+   "box": [
+    110.0,
+    200.0,
+    220.0
+   ],
+   "front": "+y",
+   "front_guessed": false,
+   "scale": 1.25,
+   "laid": [
+    39.9,
+    39.9,
+    63.2
+   ]
+  },
+  "BunkerDeep.Bed": {
+   "mesh": "/Game/MC_Environment/Assets/SM_BunkBed",
+   "size": [
+    282.3,
+    131.9,
+    201.8
+   ],
+   "box": [
+    240.0,
+    115.0,
+    175.0
+   ],
+   "front": "+x",
+   "front_guessed": false,
+   "scale": 0.85,
+   "laid": [
+    240.0,
+    112.1,
+    171.6
+   ]
+  },
+  "BunkerDeep.Bookshelf": {
+   "mesh": "/Game/UndergroundBunker/Meshes/SM_MetalRack",
+   "size": [
+    166.0,
+    73.8,
+    284.8
+   ],
+   "box": [
+    75.0,
+    170.0,
+    290.0
+   ],
+   "front": "+y",
+   "front_guessed": false,
+   "scale": 1.016,
+   "laid": [
+    75.0,
+    168.6,
+    289.2
+   ]
+  },
+  "BunkerDeep.Bookshelf2": {
+   "mesh": "/Game/MC_Environment/Assets/SM_ClothesCabinet",
+   "size": [
+    106.3,
+    159.4,
+    241.0
+   ],
+   "box": [
+    80.0,
+    125.0,
+    185.0
+   ],
+   "front": "-x",
+   "front_guessed": false,
+   "scale": 0.753,
+   "laid": [
+    80.0,
+    120.0,
+    181.4
+   ]
+  },
+  "BunkerDeep.Desk": {
+   "mesh": "/Game/UndergroundBunker/Meshes/SM_Table_2",
+   "size": [
+    199.6,
+    91.4,
+    91.4
+   ],
+   "box": [
+    92.0,
+    200.0,
+    92.0
+   ],
+   "front": "-y",
+   "front_guessed": false,
+   "scale": 1.002,
+   "laid": [
+    91.5,
+    200.0,
+    91.5
+   ]
+  },
+  "BunkerDeep.Chair": {
+   "mesh": "/Game/UndergroundBunker/Meshes/SM_OfficeChair",
+   "size": [
+    60.0,
+    68.1,
+    114.4
+   ],
+   "box": [
+    79.0,
+    87.5,
+    182.3
+   ],
+   "front": "+y",
+   "front_guessed": false,
+   "scale": 1.16,
+   "laid": [
+    79.0,
+    69.6,
+    132.7
+   ]
+  },
+  "BunkerDeep.Stool": {
+   "mesh": "/Game/UndergroundBunker/Meshes/SM_Chair",
+   "size": [
+    55.4,
+    65.8,
+    124.4
+   ],
+   "box": [
+    60.0,
+    60.0,
+    100.0
+   ],
+   "front": "+y",
+   "front_guessed": false,
+   "scale": 0.804,
+   "laid": [
+    52.9,
+    44.5,
+    100.0
+   ]
+  },
+  "BunkerDeep.TableLong": {
+   "mesh": "/Game/UndergroundBunker/Meshes/SM_Table",
+   "size": [
+    415.6,
+    130.0,
+    93.2
+   ],
+   "box": [
+    108.0,
+    340.0,
+    78.0
+   ],
+   "front": "+y",
+   "front_guessed": true,
+   "scale": 0.818,
+   "laid": [
+    106.4,
+    340.0,
+    76.2
+   ]
+  },
+  "BunkerDeep.TableSmall": {
+   "mesh": "/Game/MC_Environment/Assets/SM_Table",
+   "size": [
+    87.6,
+    139.9,
+    94.3
+   ],
+   "box": [
+    90.0,
+    142.0,
+    76.0
+   ],
+   "front": "+x",
+   "front_guessed": true,
+   "scale": 0.806,
+   "laid": [
+    70.6,
+    112.7,
+    76.0
+   ]
+  },
+  "BunkerDeep.PrepTable": {
+   "mesh": "/Game/UndergroundBunker/Meshes/SM_Kitchen_box_1",
+   "size": [
+    80.0,
+    63.3,
+    91.2
+   ],
+   "box": [
+    64.0,
+    82.0,
+    92.0
+   ],
+   "front": "+y",
+   "front_guessed": false,
+   "scale": 1.009,
+   "laid": [
+    63.9,
+    80.7,
+    92.0
+   ]
+  },
+  "BunkerDeep.BreadOven": {
+   "mesh": "/Game/UndergroundBunker/Meshes/SM_Stove",
+   "size": [
+    80.0,
+    68.0,
+    99.6
+   ],
+   "box": [
+    70.0,
+    82.0,
+    102.0
+   ],
+   "front": "-y",
+   "front_guessed": false,
+   "scale": 1.024,
+   "laid": [
+    69.6,
+    81.9,
+    102.0
+   ]
+  },
+  "BunkerDeep.QuenchTub": {
+   "mesh": "/Game/UndergroundBunker/Meshes/SM_Sink",
+   "size": [
+    80.0,
+    63.3,
+    125.3
+   ],
+   "box": [
+    65.0,
+    82.0,
+    126.0
+   ],
+   "front": "+y",
+   "front_guessed": false,
+   "scale": 1.006,
+   "laid": [
+    63.7,
+    80.5,
+    126.0
+   ]
+  },
+  "BunkerDeep.ToolBoard": {
+   "mesh": "/Game/MC_Environment/Assets/SM_ToolRack",
+   "size": [
+    98.4,
+    1.5,
+    57.0
+   ],
+   "box": [
+    8.9,
+    150.0,
+    90.0
+   ],
+   "front": "+y",
+   "front_guessed": false,
+   "scale": 1.25,
+   "laid": [
+    1.9,
+    123.0,
+    71.3
+   ]
+  },
+  "BunkerDeep.ShelfRack": {
+   "mesh": "/Game/MC_Environment/Assets/SM_MetalShelves",
+   "size": [
+    104.4,
+    317.1,
+    295.8
+   ],
+   "box": [
+    70.0,
+    215.0,
+    200.0
+   ],
+   "front": "+x",
+   "front_guessed": false,
+   "scale": 0.67,
+   "laid": [
+    70.0,
+    212.5,
+    198.2
+   ]
+  },
+  "BunkerDeep.Firewood": {
+   "mesh": "/Game/Bunker/Meshes/Machines/SM_machine_13",
+   "size": [
+    480.0,
+    259.9,
+    275.4
+   ],
+   "box": [
+    110.0,
+    200.0,
+    200.0
+   ],
+   "front": "+y",
+   "front_guessed": false,
+   "scale": 0.417,
+   "laid": [
+    108.3,
+    200.0,
+    114.7
+   ]
+  },
+  "BunkerDeep.Altar": {
+   "mesh": "/Game/Bunker/Meshes/Control_device/SM_control_device_09",
+   "size": [
+    322.0,
+    192.0,
+    302.7
+   ],
+   "box": [
+    77.1,
+    184.4,
+    104.4
+   ],
+   "front": "+y",
+   "front_guessed": false,
+   "scale": 0.345,
+   "laid": [
+    66.3,
+    111.1,
+    104.4
+   ]
+  },
+  "BunkerDeep.Painting": {
+   "mesh": "/Game/UndergroundBunker/Meshes/SM_Board",
+   "size": [
+    134.7,
+    3.1,
+    89.7
+   ],
+   "box": [
+    12.8,
+    222.6,
+    284.1
+   ],
+   "front": "+y",
+   "front_guessed": false,
+   "scale": 1.25,
+   "laid": [
+    3.9,
+    168.4,
+    112.1
+   ]
+  },
+  "BunkerDeep.ShrineStatue": {
+   "own": "tank",
+   "box": [
+    140.7,
+    134.2,
+    328.7
+   ]
+  },
+  "BunkerDeep.Gibbet": {
+   "own": "tank",
+   "box": [
+    261.1,
+    159.1,
+    362.1
+   ]
+  },
+  "BunkerDeep.CageLarge": {
+   "own": "tank",
+   "box": [
+    170.0,
+    170.0,
+    300.0
+   ]
+  },
+  "BunkerDeep.BonePile": {
+   "own": "spikes",
+   "box": [
+    120.0,
+    160.0,
+    150.0
+   ]
+  },
+  "BunkerDeep.BonePile2": {
+   "own": "spikes",
+   "box": [
+    100.0,
+    120.0,
+    90.0
+   ]
+  },
+  "BunkerDeep.Tomb1": {
+   "own": "pod",
+   "box": [
+    214.8,
+    98.2,
+    55.7
+   ]
+  },
+  "BunkerDeep.Tomb2": {
+   "own": "pod",
+   "box": [
+    216.0,
+    111.0,
+    55.7
+   ]
+  },
+  "BunkerDeep.Tomb3": {
+   "own": "pod",
+   "box": [
+    152.5,
+    97.0,
+    55.5
+   ]
+  },
+  "BunkerDeep.Tomb4": {
+   "own": "pod",
+   "box": [
+    214.5,
+    98.3,
+    54.2
+   ]
+  },
+  "BunkerDeep.Chest": {
+   "mesh": "/Game/MC_Environment/Assets/SM_MilitaryCrate_01_base",
+   "size": [
+    90.1,
+    62.9,
+    42.4
+   ],
+   "box": [
+    55.1,
+    90.0,
+    45.7
+   ],
+   "front": "+y",
+   "front_guessed": false,
+   "scale": 0.876,
+   "part": {
+    "mesh": "SM_MilitaryCrate_01_top",
+    "sat": false,
+    "moved": [
+     -26.4,
+     -0.0,
+     38.2
+    ],
+    "hinge": [
+     -27.1,
+     0.0,
+     37.2
+    ]
+   },
+   "laid": [
+    55.1,
+    79.0,
+    48.6
+   ]
+  },
+  "BunkerDeep.Trunk": {
+   "mesh": "/Game/MC_Environment/Assets/SM_MilitaryCrate_03_base",
+   "size": [
+    123.7,
+    50.2,
+    17.1
+   ],
+   "box": [
+    65.0,
+    108.1,
+    51.4
+   ],
+   "front": "+y",
+   "front_guessed": false,
+   "scale": 0.874,
+   "part": {
+    "mesh": "SM_MilitaryCrate_03_top",
+    "sat": false,
+    "moved": [
+     -21.7,
+     0.1,
+     13.0
+    ],
+    "hinge": [
+     -22.0,
+     0.0,
+     15.0
+    ]
+   },
+   "laid": [
+    43.9,
+    108.1,
+    21.2
+   ]
+  },
+  "BunkerDeep.Crate": {
+   "mesh": "/Game/MC_Environment/Assets/SM_MilitaryCrate_02_base",
+   "size": [
+    74.1,
+    110.5,
+    58.8
+   ],
+   "box": [
+    74.0,
+    112.0,
+    62.0
+   ],
+   "front": "-x",
+   "front_guessed": false,
+   "scale": 0.999,
+   "part": {
+    "mesh": "SM_MilitaryCrate_02_top",
+    "sat": false,
+    "moved": [
+     -29.2,
+     -0.1,
+     64.3
+    ],
+    "hinge": [
+     -33.9,
+     0.0,
+     58.8
+    ]
+   },
+   "laid": [
+    74.0,
+    110.4,
+    74.4
+   ]
+  },
+  "BunkerDeep.Crate2": {
+   "mesh": "/Game/MC_Environment/Assets/SM_MilitaryCrate_01_base",
+   "size": [
+    90.1,
+    62.9,
+    42.4
+   ],
+   "box": [
+    63.0,
+    92.0,
+    60.0
+   ],
+   "front": "+y",
+   "front_guessed": false,
+   "scale": 1.002,
+   "part": {
+    "mesh": "SM_MilitaryCrate_01_top",
+    "sat": false,
+    "moved": [
+     -30.2,
+     -0.0,
+     43.7
+    ],
+    "hinge": [
+     -31.0,
+     0.0,
+     42.5
+    ]
+   },
+   "laid": [
+    63.0,
+    90.3,
+    55.5
+   ]
+  },
+  "BunkerDeep.Barrel": {
+   "mesh": "/Game/MC_Environment/Assets/SM_Barrel_01",
+   "size": [
+    64.1,
+    61.3,
+    100.9
+   ],
+   "box": [
+    66.0,
+    66.0,
+    94.0
+   ],
+   "front": "+x",
+   "front_guessed": false,
+   "scale": 0.931,
+   "part": "a lid of its own",
+   "laid": [
+    59.7,
+    57.1,
+    97.0
+   ]
+  },
+  "BunkerDeep.Barrel2": {
+   "mesh": "/Game/MC_Environment/Assets/SM_Barrel_02",
+   "size": [
+    59.5,
+    62.4,
+    99.4
+   ],
+   "box": [
+    64.0,
+    64.0,
+    94.0
+   ],
+   "front": "+x",
+   "front_guessed": false,
+   "scale": 0.945,
+   "part": "a lid of its own",
+   "laid": [
+    56.3,
+    59.0,
+    97.0
+   ]
+  },
+  "BunkerDeep.Pedestal": {
+   "own": "plinth",
+   "box": [
+    177.1,
+    177.1,
+    114.1
+   ]
+  },
+  "BunkerDeep.Brazier": {
+   "own": "lamp",
+   "box": [
+    82.1,
+    82.5,
+    158.7
+   ]
+  },
+  "BunkerDeep.Banner": {
+   "own": "sign",
+   "box": [
+    39.4,
+    190.2,
+    531.1
+   ]
+  },
+  "BunkerDeep.Shield": {
+   "own": "sign",
+   "box": [
+    13.5,
+    59.9,
+    76.5
+   ]
+  },
+  "BunkerDeep.Bunk.Rack": {
+   "own": "tank",
+   "box": [
+    110.0,
+    110.0,
+    250.0
+   ]
+  },
+  "BunkerDeep.Bunk.Server": {
+   "mesh": "/Game/UndergroundBunker/Meshes/SM_Server_1",
+   "size": [
+    78.7,
+    67.1,
+    229.3
+   ],
+   "box": [
+    110.0,
+    160.0,
+    230.0
+   ],
+   "front": "-y",
+   "front_guessed": false,
+   "scale": 1.003,
+   "laid": [
+    67.3,
+    79.0,
+    230.0
+   ]
+  },
+  "BunkerDeep.Bunk.Generator": {
+   "mesh": "/Game/Bunker/Meshes/Machines/SM_machine_02",
+   "size": [
+    513.0,
+    259.9,
+    275.4
+   ],
+   "box": [
+    130.0,
+    240.0,
+    240.0
+   ],
+   "front": "-y",
+   "front_guessed": false,
+   "scale": 0.468,
+   "laid": [
+    121.6,
+    240.0,
+    128.8
+   ]
+  },
+  "BunkerDeep.Bunk.PowerBox": {
+   "mesh": "/Game/UndergroundBunker/Meshes/SM_PowerBox1",
+   "size": [
+    46.5,
+    19.0,
+    74.2
+   ],
+   "box": [
+    60.0,
+    160.0,
+    200.0
+   ],
+   "front": "+y",
+   "front_guessed": false,
+   "scale": 1.25,
+   "laid": [
+    23.8,
+    58.1,
+    92.8
+   ]
+  },
+  "BunkerDeep.Bunk.Files": {
+   "mesh": "/Game/Bunker/Meshes/Machines/SM_machine_03",
+   "size": [
+    227.2,
+    259.9,
+    275.4
+   ],
+   "box": [
+    110.0,
+    200.0,
+    220.0
+   ],
+   "front": "+y",
+   "front_guessed": false,
+   "scale": 0.423,
+   "laid": [
+    110.0,
+    96.1,
+    116.5
+   ]
+  },
+  "BunkerDeep.Bunk.Device": {
+   "mesh": "/Game/Bunker/Meshes/Control_device/SM_control_device_07",
+   "size": [
+    183.5,
+    192.0,
+    302.7
+   ],
+   "box": [
+    120.0,
+    200.0,
+    200.0
+   ],
+   "front": "+y",
+   "front_guessed": false,
+   "scale": 0.625,
+   "laid": [
+    120.0,
+    114.7,
+    189.1
+   ]
+  },
+  "BunkerDeep.Bunk.Crate": {
+   "mesh": "/Game/Bunker/Meshes/Control_device/SM_control_device_05",
+   "size": [
+    265.8,
+    192.0,
+    302.7
+   ],
+   "box": [
+    110.0,
+    200.0,
+    180.0
+   ],
+   "front": "+y",
+   "front_guessed": false,
+   "scale": 0.573,
+   "laid": [
+    110.0,
+    152.2,
+    173.4
+   ]
+  },
+  "BunkerDeep.Bunk.Tank": {
+   "own": "spikes",
+   "box": [
+    110.0,
+    200.0,
+    190.0
+   ]
+  },
+  "BunkerDeep.Crystal": {
+   "mesh": "/Game/AlienPlanet/Meshes/Foliage/SM_IceCrystal02",
+   "size": [
+    81.5,
+    104.5,
+    115.6
+   ],
+   "box": [
+    48.6,
+    53.5,
+    43.7
+   ],
+   "front": "+x",
+   "front_guessed": false,
+   "scale": 0.379,
+   "laid": [
+    30.9,
+    39.6,
+    43.7
+   ]
+  }
+ },
+ "left_out": [
+  "Bunker.ShrinePlinth: the castle has no such piece and the json no box: left out",
+  "BunkerDeep.ShrinePlinth: the castle has no such piece and the json no box: left out"
+ ],
+ "castle_names_without_a_bunker_piece": [
+  "Wall_Rough_Seal"
+ ],
+ "kinds_not_found": []
+}

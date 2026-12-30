@@ -67,8 +67,8 @@ void ARDDungeonGenerator::SummonStrength(FName Spell, float& OutHealth, float& O
 	const float Ref = MonsterReferenceHealth > 0.f ? MonsterReferenceHealth : PlayerMaxHealth;
 	const float Blow = MonsterReferenceBlow > 0.f ? MonsterReferenceBlow : GetAverageWeaponDamage();
 	// (the sixth phase: her minions' health and damage (1 when not learned))
-	OutHealth = FMath::Max(1.f, FMath::RoundToFloat(Ref * TierValue(TierHealth, T, 1.f) * K * SecondaryMul(TEXT("MinionHealth"))));
-	OutDamage = FMath::Max(1.f, FMath::RoundToFloat(Blow * TierValue(TierDamage, T, 1.f) * K * SecondaryMul(TEXT("MinionDamage"))));
+	OutHealth = FMath::Max(1.f, FMath::RoundToFloat(Ref * TierValue(TierHealth, T, 1.f) * K * SecondaryMul(TEXT("MinionHealth")) * MinionCharm34()));          // (the list of 2026-12-28, PR 13: the drone's control box)
+	OutDamage = FMath::Max(1.f, FMath::RoundToFloat(Blow * TierValue(TierDamage, T, 1.f) * K * SecondaryMul(TEXT("MinionDamage")) * MinionCharm34()));
 }
 
 float ARDDungeonGenerator::TierPowerOf(const FRDWeaponDef& W) const

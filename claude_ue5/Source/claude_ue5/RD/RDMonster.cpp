@@ -111,6 +111,7 @@ void ARDMonster::Setup(ARDSection* InSection, const FRDMonsterDef& Def, int32 In
 		SetupBoss(Def);            // (the final boss: levitating, the beam from above, the lance, wind round its fists)
 		SetupTypes29(Def);         // (the list of 2026-12-17, PR 14: its blow's, shot's and beam's damage types)
 		SetupResist29(Def);        // (the list of 2026-12-17, PR 15 (RDList29n.cpp): its resistances and weaknesses)
+		SetupFoe34(Def);           // (the list of 2026-12-28, PR 12 (RDBunkerFoes34.cpp): a bunker's own kind)
 	}
 	// (level 5: parts made on its skeleton follow its body; a weapon in its hand)
 	for (USkeletalMesh* PartMesh : Def.Parts)
@@ -213,7 +214,7 @@ void ARDMonster::PickTrip()
 {
 	Path.Reset();
 	if (!Section) return;
-	if (bHold33) { Goal = GetActorLocation(); WaitTime = 5.f; return; }          // (the list of 2026-12-26: at its post)
+	if (bHold33 || Foe34.bFixed) { Goal = GetActorLocation(); WaitTime = 5.f; return; }          // (the list of 2026-12-26: at its post)
 	// (the wilderness: a point round its home, straight there)
 	if (bOpenGround)
 	{
@@ -278,6 +279,7 @@ bool ARDMonster::WaitForDoor(const FVector& L, const FVector& Dir2)
 void ARDMonster::Face(const FVector& Dir, float Dt)
 {
 	if (Dir.IsNearlyZero(1.f)) return;
+	if (Foe34.bFixed) { TurnTo34(Dir, Dt); return; }          // (the list of 2026-12-28, PR 12: its gun turns, its feet stay)
 	SetActorRotation(FMath::RInterpConstantTo(GetActorRotation(), FRotator(0.f, Dir.Rotation().Yaw, 0.f), Dt, TurnRate32 > 0.f ? TurnRate32 : 420.f));
 }
 
@@ -316,6 +318,8 @@ bool ARDMonster::ApplyDamageEx(float Amount, AActor* From, const FVector* At, bo
 	// (the list of 2026-11-20's thirteenth phase: a contract's beast, its weakness known; the list of 2026-12-17, PR 15: of its words' type)
 	if (WeakShare15 > 0.f && bFromHer && ContractWeakHits29(LastHitType29)) Amount *= 1.f + WeakShare15;
 	Amount = CurseDamageIn(Amount, From);       // (the list of 2026-11-11: the Warlock's curses, the Sunder slash)
+	const float Shield = Foe34.ShieldStop > 0.f && bWound ? Shield34(From, At) : 1.f;          // (the list of 2026-12-28, PR 12: the warden's shield)
+	Amount *= Shield;
 	Health = FMath::Max(0.f, Health - Amount);
 	CurseAfterHit(Amount);
 	LastHurtTime = GetWorld()->GetTimeSeconds();
@@ -333,8 +337,15 @@ bool ARDMonster::ApplyDamageEx(float Amount, AActor* From, const FVector* At, bo
 	{
 		HitMachine32(At ? *At : FVector::ZeroVector);
 		if (Health <= 0.f) { Die(); return true; }
+		// (the list of 2026-12-28, PR 12: a drone or a gun of the bunkers is jolted by a blow, as a body flinches)
+		if (Foe34.bMachine && bFlinch && TakeFlinch34())
+		{
+			AttackTime = -1.f; AttackCooldown = FMath::Max(AttackCooldown, 0.45f); Stun = 0.3f;
+			if (GetHitAnim) { Clip32(GetHitAnim, false, 0.08f); Stun = FMath::Clamp(RDClipLength(GetHitAnim) * 0.6f, 0.25f, 0.55f); }
+		}
 		return false;
 	}
+	if (Shield < 1.f && Health > 0.f) return false;          // (stopped by its shield: no wound, no flinch)
 	// the wound: where the weapon is nearest to it, on the attacker's side
 	ARDDungeonGenerator* G = Section ? Section->Generator.Get() : nullptr;
 	const FVector Center = GetActorLocation();
@@ -364,6 +375,7 @@ bool ARDMonster::ApplyDamageEx(float Amount, AActor* From, const FVector* At, bo
 	}
 	if (Health <= 0.f) { Die(); return true; }
 	if (!bFlinch) return false;
+	if (Foe34.FlinchGap > 0.f && !TakeFlinch34()) return false;          // (the list of 2026-12-28, PR 12)
 	// (the final boss's poise: one flinch in FinalBossPoise seconds; her blows every second kept a rehearsal's boss flinching,
 	// his punches lost in their wind-up and him rooted, 8 blows landed in 30 s)
 	if (bFinalBoss && G && G->FinalBossPoise > 0.f)
@@ -394,7 +406,7 @@ void ARDMonster::Die()
 	if (bNew32) { GetMesh()->SetComponentTickInterval(0.f); FarMode32 = 0; }          // (the list of 2026-12-25, PR 6: its fall at every frame)
 	ARDDungeonGenerator* G = Section ? Section->Generator.Get() : nullptr;
 	// (level 5: the dead stay; one of her allies falls and is gone, its death long counted)
-	bCorpse = G && G->bKeepCorpses && !bAlly && !bMachine32;
+	bCorpse = G && G->bKeepCorpses && !bAlly && (!bMachine32 || Foe34.bMachine);
 	if (G && !bAlly) G->OnMonsterKilled(this);
 }
 
@@ -511,7 +523,7 @@ float ARDMonster::GetDrawnBottom(float Percentile, bool bBodyOnly) const
 // ------------------------------------------------------------------------------------------------ level 5: corpses, allies, the spells' hold
 void ARDMonster::LayDead()
 {
-	bDead = true; bCorpse = true; bBodyDown = true; bAggro = false; Health = 0.f;
+	bDead = true; bCorpse = true; bBodyDown = true; bAggro = false; Health = 0.f; bBurst34 = true;
 	GetCharacterMovement()->StopMovementImmediately();
 	GetCharacterMovement()->DisableMovement();
 	GetCapsuleComponent()->SetCollisionEnabled(ECollisionEnabled::NoCollision);
@@ -863,13 +875,14 @@ bool ARDMonster::TickCombat(float Dt)
 	{
 		// the body lies a while, then sinks into the floor and is gone (level 5: it stays; an ally of hers is gone)
 		DeadTime += Dt;
+		if (!bBurst34 && DeadTime >= Foe34.BurstAfter) Burst34();          // (the list of 2026-12-28, PR 12: one full of spores)
 		if (!bBodyDown && DeadTime > 0.8f)
 		{
 			// it is down: the thud, and a pool spreads under it
 			bBodyDown = true;
 			const FVector Body = GetMesh()->Bounds.Origin;
 			G->PlaySoundAt(TEXT("Env.BodyFall"), Body);
-			if (URDBloodComponent* B = G->GetBlood()) B->Pool(Body, 150.f + 2.f * GetCapsuleComponent()->GetScaledCapsuleRadius());
+			if (URDBloodComponent* B = Foe34.bMachine ? nullptr : G->GetBlood()) B->Pool(Body, 150.f + 2.f * GetCapsuleComponent()->GetScaledCapsuleRadius());
 		}
 		if (bAlly) { if (DeadTime > 2.5f) G->ConsumeCorpse(this); return true; }
 		if (bCorpse)
@@ -971,7 +984,7 @@ bool ARDMonster::TickCombat(float Dt)
 				// (the sixth phase: the Summoner's soul harvest on her summons' blows a while)
 				if (bAlly && GetWorld()->GetTimeSeconds() < AllyBoostUntil) Dmg *= AllyBoost;
 				// (mistward6: a blow that passes a hidden Rogue by carries no poison, weakness or slowness either)
-				if (bFoePlayer) { const bool bHerHidden = Pc->IsStealthed(); Pc->ApplyDamage(Dmg, this); if (Pc->bLastBlowLanded29) ++B29.HerLanded; if (Ability != ERDMonsterAbility::None && !IsSilenced() && !bHerHidden && !Pc->bLastBlowAbsorbed) Pc->ApplyMonsterAbility(Ability, AbilityPower, Dmg); }
+				if (bFoePlayer) { const bool bHerHidden = Pc->IsStealthed(); Pc->ApplyDamage(Dmg, this); if (Pc->bLastBlowLanded29) ++B29.HerLanded; if (Foe34.Knock >= 0 && SwingK32 == Foe34.Knock && Pc->bLastBlowLanded29 && !Pc->bLastBlowAbsorbed) { ++Knocks34; G->Knock29(this, Pc); } if (Ability != ERDMonsterAbility::None && !IsSilenced() && !bHerHidden && !Pc->bLastBlowAbsorbed) Pc->ApplyMonsterAbility(Ability, AbilityPower, Dmg); }
 				else if (ARDMonster* Fs = Cast<ARDMonster>(P); Fs && !bAlly && !Fs->IsAlly())
 				{
 					// (the list of 2026-12-25, PR 6: two sides: a death that is no doing of hers pays her nothing)
@@ -989,6 +1002,7 @@ bool ARDMonster::TickCombat(float Dt)
 				++HitsLanded;
 			}
 		}
+		TickVolley34(P);          // (the list of 2026-12-28, PR 12: the rounds after the first)
 		if (AttackTime >= AttackLen)
 		{
 			// (a shot: its own longer wait; its blows may follow at once when its foe closes in)
@@ -1073,6 +1087,7 @@ bool ARDMonster::TickCombat(float Dt)
 	if (B29.Kind != 0 && bOpenGround && !bAlly && TickBehave29(P, bFoePlayer, D, Dist, Dz, Gap, Dt)) return true;
 	// (the list of 2026-12-25, PR 11: a gunner keeps its distance and goes behind what stands near to reload (RDList32f.cpp))
 	if (HasGun32() && Gun32.Keep > 0.f && !bAlly && CellExit.IsZero() && TickGunner32(P, D, Dist, Dz, Gap, Dt)) return true;
+	if (Foe34.bFixed && TickFixed34(P, D, Dist, Dz, Gap, Dt)) return true;          // (the list of 2026-12-28, PR 12: a gun on its feet)
 	if (Gap <= Reach * 0.7f)
 	{
 		CombatBranch = TEXT("reach");
@@ -1226,6 +1241,7 @@ void ARDMonster::Tick(float Dt)
 	TickHover(Dt);             // (the final boss: it floats)
 	if (bNew32) { TickFar32(Dt); PushHer32(Dt); }          // (the list of 2026-12-25, PR 6)
 	if (bOpenGround && Body32.Num() > 0) TickLean34(Dt);          // (the list of 2026-12-28, PR 16: a long body along the ground's slope)
+	if (Foe34.bFixed) TickFoe34(Dt);          // (the list of 2026-12-28, PR 12: its gun's turn)
 	if (B29.Kind != 0) TickBehaveBody29(Dt);          // (the list of 2026-12-17, PR 21b: its kind looked up, its body's lift (RDList29y.cpp))
 	bCircling = false;
 	const bool bFought = bCombat && TickCombat(Dt);

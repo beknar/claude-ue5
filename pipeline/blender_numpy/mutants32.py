@@ -34,13 +34,14 @@ ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)),
 KITS = os.path.abspath(ARGS[0]) if ARGS and not ARGS[0].startswith("-") else os.path.join(ROOT, "kits", "foes")
 TEX = os.path.abspath(ARGS[1]) if len(ARGS) > 1 and not ARGS[1].startswith("-") else os.path.join(ROOT, "tex", "foes")
 ONLY = opt("--only", "Brute,Crawler,Bloater,Dog").split(","); RENDER = opt("--render"); SIZE = int(opt("--size", "2048")); CLAY = "--clay" in ARGS; DRAFT = "--draft" in ARGS; NOBAKE = "--nobake" in ARGS; NOCLIPS = "--noclips" in ARGS; NOVIEWS = "--noviews" in ARGS
+PRE = "Mutant_"          # (what its files, its material and its rig are named by; bunkerfoes34.py builds on this file with another)
 PI = math.pi; SIDES = (("l", 1), ("r", -1)); rad = math.radians
 TILES = F.Tiles(os.path.join(TEX, "src", "maps")); TILES.stand_in = DRAFT
 
 
 class Foe:
     """one design: its field, its bones, its parts beside the body, its skin's painter, its clips"""
-    def __init__(s, name): s.name = name; s.f = Field(); s.rig = R31.Rig("Mutant_" + name); s.rig.moving = {"pelvis"}; s.parts = []; s.veins = F.Lines(); s.scars = F.Lines(); s.j = {}
+    def __init__(s, name): s.name = name; s.f = Field(); s.rig = R31.Rig(PRE + name); s.rig.moving = {"pelvis"}; s.parts = []; s.veins = F.Lines(); s.scars = F.Lines(); s.j = {}
 
     def bones(s, table):
         for n, p, at in table: s.rig.bone(n, p, at)
@@ -534,9 +535,11 @@ def assemble(d):
         import bmesh
         bm = bmesh.new(); bm.from_mesh(body.ob.data); bm.verts.ensure_lookup_table(); fs = [f for f in bm.faces if all(hid[v.index] for v in f.verts)]; bmesh.ops.delete(bm, geom=fs, context="FACES"); bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context="VERTS"); bm.to_mesh(body.ob.data); bm.free(); F.log("hidden", len(fs), "faces taken away")
     d.parts.insert(0, body); bones = d.rig.order; par = d.rig.parent; ix = {b: i for i, b in enumerate(bones)}; Wb = F.skin_weights(body, bones, par, SPREAD[d.name], 0.012 if d.name in ("Dog", "Crawler") else 0.03)
+    if getattr(d, "hard", False): Wb = np.eye(len(bones), dtype=F32)[Wb.argmax(1)]          # (a machine: nothing of it bends)
     for i, p in enumerate(d.parts):
         n = len(p.ob.data.vertices); p.foe = d
         if i == 0: W = Wb
+        elif callable(p.hold): W = p.hold(F.verts(p.ob), ix)          # (a hose: its hold by its own rule)
         elif p.hold in ("follow", "field"): W = F.follow(p, body.ob, Wb) if not covers or p.hold == "follow" else F.skin_weights(p, bones, par, SPREAD[d.name], 0.03)
         else: W = np.zeros((n, len(bones)), F32); W[:, ix[p.hold]] = 1
         if p.info.get("rigid"): W = np.repeat(W.mean(0, keepdims=True), n, 0); W = F.top_few(W)
@@ -547,11 +550,11 @@ def assemble(d):
         if p.paint in ("rust", "steel", "leather"): p.info["edges"] = F.sharp_edges(p.ob)
     tris = {p.paint: 0 for p in d.parts}
     for p in d.parts: p.ob.data.calc_loop_triangles(); tris[p.paint] += len(p.ob.data.loop_triangles)
-    ob = F.merge([p.ob for p in d.parts]); ob.modifiers.clear(); ob.modifiers.new("t", "TRIANGULATE"); F.applied(ob); ob.name = ob.data.name = "SK_Mutant_" + d.name
+    ob = F.merge([p.ob for p in d.parts]); ob.modifiers.clear(); ob.modifiers.new("t", "TRIANGULATE"); F.applied(ob); ob.name = ob.data.name = "SK_" + PRE + d.name
     for m in list(ob.modifiers): ob.modifiers.remove(m)
-    me = ob.data; me.materials.clear(); me.materials.append(bpy.data.materials.new("M_Mutant_" + d.name)); me.polygons.foreach_set("material_index", np.zeros(len(me.polygons), np.int32)); fp = np.empty(len(me.polygons), np.int32); me.attributes["part"].data.foreach_get("value", fp); d.face_part = fp
+    me = ob.data; me.materials.clear(); me.materials.append(bpy.data.materials.new("M_" + PRE + d.name)); me.polygons.foreach_set("material_index", np.zeros(len(me.polygons), np.int32)); fp = np.empty(len(me.polygons), np.int32); me.attributes["part"].data.foreach_get("value", fp); d.face_part = fp
     # ---- the face and the hands larger on the map, what is seldom seen smaller
-    C = np.empty(len(me.polygons) * 3, F32); me.polygons.foreach_get("center", C); C = C.reshape(-1, 3); N = np.empty(len(me.polygons) * 3, F32); me.polygons.foreach_get("normal", N); N = N.reshape(-1, 3); H = np.array(getattr(d, "head_at", getattr(d, "H", (0, 0, 9))), F32); s = {"Brute": 0.26, "Crawler": 0.20, "Bloater": 0.22, "Dog": 0.24}[d.name]; big = np.ones(len(C), F32) + 0.9 * sstep(s * 1.25, s * 0.9, np.linalg.norm(C - H, axis=1)); big *= 1 - 0.35 * sstep(-0.6, -0.95, N[:, 2]) * (C[:, 2] < 0.05); F.unwrap(ob, 62, 0.0012, big)
+    C = np.empty(len(me.polygons) * 3, F32); me.polygons.foreach_get("center", C); C = C.reshape(-1, 3); N = np.empty(len(me.polygons) * 3, F32); me.polygons.foreach_get("normal", N); N = N.reshape(-1, 3); H = np.array(getattr(d, "head_at", getattr(d, "H", (0, 0, 9))), F32); s = {"Brute": 0.26, "Crawler": 0.20, "Bloater": 0.22, "Dog": 0.24}.get(d.name, getattr(d, "face_r", 0.2)); big = np.ones(len(C), F32) + 0.9 * sstep(s * 1.25, s * 0.9, np.linalg.norm(C - H, axis=1)); big *= 1 - 0.35 * sstep(-0.6, -0.95, N[:, 2]) * (C[:, 2] < 0.05); F.unwrap(ob, 62, 0.0012, big)
     arm = bpy.data.objects.new("Armature", bpy.data.armatures.new("Armature")); bpy.context.scene.collection.objects.link(arm); bpy.context.view_layer.objects.active = arm; bpy.ops.object.mode_set(mode="EDIT")
     for n in bones:
         e = arm.data.edit_bones.new(n); e.head = d.rig.head[n]; e.tail = d.rig.head[n] + V((0, 0.08, 0)); e.roll = 0.0
@@ -565,7 +568,7 @@ def assemble(d):
 
 
 def paint(d):
-    painters = dict(F.PAINT); painters.update(skin=SKIN[d.name], tuft=(F.bone_h, tuft_look), flesh=(F.bone_h, flesh_look)); os.makedirs(TEX, exist_ok=True); return F.bake(d.rig.ob, d.face_part, d.parts, painters, SIZE, os.path.join(TEX, "T_Mutant_" + d.name), TILES, 1024 if SIZE > 1024 else 512)
+    painters = dict(F.PAINT); painters.update(skin=SKIN[d.name], tuft=(F.bone_h, tuft_look), flesh=(F.bone_h, flesh_look)); os.makedirs(TEX, exist_ok=True); return F.bake(d.rig.ob, d.face_part, d.parts, painters, SIZE, os.path.join(TEX, "T_" + PRE + d.name), TILES, 1024 if SIZE > 1024 else 512)
 
 
 # ================================================================================================ how they move
@@ -687,14 +690,14 @@ def animate(d):
 
 
 def views(d, out, files):
-    m = F.look_material("M_Mutant_" + d.name, files); F.studio(); z, dist, _ = VIEW[d.name]; r = (720, 800); n = d.name
+    m = F.look_material("M_" + PRE + d.name, files); F.studio(); z, dist, _ = VIEW[d.name]; r = (720, 800); n = d.name
     fs = [F.shoot(os.path.join(out, f"_v{n}{i}.png"), (0.05, 0, z), a, dist, h_, r) for i, (a, h_) in enumerate(((0, .08), (90, .08), (38, .18), (180, .15)))]; F.sheet(os.path.join(out, f"{n}_views.png"), fs, 4); H = getattr(d, "head_at", getattr(d, "H", None)); q = {"Brute": 1.9, "Bloater": 1.5}.get(n, 1.2)
     fs = [F.shoot(os.path.join(out, f"_f{n}0.png"), H, 30, q, 0.05, r), F.shoot(os.path.join(out, f"_f{n}1.png"), H, 88, q, 0.05, r), F.shoot(os.path.join(out, f"_f{n}2.png"), (0, 0, z * 1.15), -38, dist * 0.62, 0.15, r), F.shoot(os.path.join(out, f"_f{n}3.png"), (0, 0, z * 1.15), 145, dist * 0.62, 0.35, r)]; F.sheet(os.path.join(out, f"{n}_close.png"), fs, 4)
 
 
 def clip_sheets(d, out, ps):
     """six frames of every clip, from the front quarter (the gaits from the side)"""
-    F.studio(); z, dist, _ = VIEW[d.name]; rows = []; r = (520, 420) if d.name in ("Dog", "Crawler") else (440, 460)
+    F.studio(); z, dist, _ = VIEW[d.name]; rows = []; r = (520, 420) if d.name in ("Dog", "Crawler") or getattr(d, "wide", False) else (440, 460)
     for a in list(bpy.data.actions): bpy.data.actions.remove(a)
     sel = opt("--clips")
     for n, p in ps.items():
@@ -719,7 +722,7 @@ def lineup(out):
     bpy.ops.wm.read_factory_settings(use_empty=True); F.studio(); F.figure((0.0, 0.0)); y = {"Brute": 2.55, "Bloater": -1.45, "Dog": -2.85, "Crawler": -4.55}
     for n in y:
         was = set(bpy.data.objects); acts = set(bpy.data.actions); bpy.ops.import_scene.fbx(filepath=os.path.join(KITS, f"SK_Mutant_{n}.fbx")); new = [o for o in bpy.data.objects if o not in was]; arm = next(o for o in new if o.type == "ARMATURE"); act = next(a for a in bpy.data.actions if a not in acts and "Idle" in a.name); R31.use(arm, act); e = bpy.data.objects.new("at_" + n, None); bpy.context.collection.objects.link(e); e.location.y = y[n]; arm.parent = e          # (the take keys the armature's own place: it is moved by a parent)
-        files = {k: os.path.join(TEX, f"T_Mutant_{n}_{k}.png") for k in ("D", "N", "ORM", "E")}; m = F.look_material("look_" + n, {k: p for k, p in files.items() if os.path.exists(p)})
+        files = {k: os.path.join(TEX, f"T_{PRE}{n}_{k}.png") for k in ("D", "N", "ORM", "E")}; m = F.look_material("look_" + n, {k: p for k, p in files.items() if os.path.exists(p)})
         for o in new:
             if o.type == "MESH": o.data.materials.clear(); o.data.materials.append(m)
     bpy.context.scene.frame_set(0); F.shoot(os.path.join(out, "lineup.png"), (0, -0.85, 1.45), 4, 23.0, 0.05, (2400, 800)); F.log("lineup")
@@ -731,12 +734,12 @@ def main():
         bpy.ops.wm.read_factory_settings(use_empty=True); d = MAKE[n]()
         if CLAY: clay(d, RENDER); continue
         assemble(d)
-        if NOBAKE: files = {k: os.path.join(TEX, f"T_Mutant_{n}_{k}.png") for k in ("D", "N", "ORM", "E")}; files = {k: p for k, p in files.items() if os.path.exists(p)}
+        if NOBAKE: files = {k: os.path.join(TEX, f"T_{PRE}{n}_{k}.png") for k in ("D", "N", "ORM", "E")}; files = {k: p for k, p in files.items() if os.path.exists(p)}
         else: files, share = paint(d)
         if RENDER and not NOVIEWS: views(d, RENDER, files)
         if NOCLIPS: continue
         if n == "Bloater": grow(d, 1.035); d.mouth = d.H + V((0.15, 0, -0.076)) * 1.035
-        if not (RENDER and not NOVIEWS): F.look_material("M_Mutant_" + n, files)
+        if not (RENDER and not NOVIEWS): F.look_material("M_" + PRE + n, files)
         ps, rec, bad = animate(d)
         if RENDER: clip_sheets(d, RENDER, ps)
         for b in bad: F.log("PAST A LIMIT", n, b)
@@ -744,4 +747,4 @@ def main():
         write_foe(d, ps, rec, files)
 
 
-main()
+if __name__ == "__main__": main()

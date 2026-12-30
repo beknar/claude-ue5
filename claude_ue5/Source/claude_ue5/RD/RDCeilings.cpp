@@ -29,6 +29,7 @@ void ARDSection::StyleCeilings()
 		FRandomStream RS((int32)HashCombine((uint32)Seed ^ 0x7C3E11u, (uint32)RI * 2654435761u));
 		const float U = RS.FRand(), V = RS.FRand(), Rk = RS.FRand();
 		Rm.Ceil = 0; Rm.CeilRise = 0.f;
+		if (Rm.Kind == ERDRoomKind::VehicleHall) { RaiseHall34(Rm); continue; }          // (the list of 2026-12-28, PR 14: the vehicle hall, three metres higher)
 		if (Rm.Kind == ERDRoomKind::Junction || Rm.Shape != 0 || U >= Generator->CeilingStyleShare) continue;
 		float X = V * Sum; uint8 Style = 1;
 		for (const FW& K : Kinds) { X -= K.W; if (X <= 0.f) { Style = K.Style; break; } }

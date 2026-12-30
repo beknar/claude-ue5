@@ -25,5 +25,5 @@
     ["titan", "Titanbone Band", "Health", 1.6], ["beastback", "Beastrider's Ring", "Dexterity", 1.6], ["floating", "Skyshard Ring", "Magic", 1.6],
     ["rift", "Riftborn Signet", "Magic", 1.6]
   ],
-  "maps": ["brokenspire", "mistward_castle", "vel_morrath", "war_engine", "sewers", "kethrys_spire", "heaven_fortress", "caves", "martial_arts"]
+  "maps": ["brokenspire", "mistward_castle", "vel_morrath", "war_engine", "sewers", "kethrys_spire", "heaven_fortress", "caves", "bunkers", "martial_arts"]
 }

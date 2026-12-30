@@ -243,6 +243,7 @@ void ARDDungeonGenerator::TickWildScenery13(float Dt, const FVector& Her)
 	TickWildLandmark13(Dt, Her);
 	// (the list of 2026-11-20's tenth phase: the lookouts, the regions' landmarks, the houses' lights by night: RDList15i.cpp)
 	TickLookouts15(Dt, Her); ApplyPaintings16(); TickCaveLinks16(Dt, Her); TickRegionLandmarks15(Dt, Her); TickHouseLights15(Dt, Her); TickRoamers15(Dt, Her); TickGiants18(Dt, Her); TickHerds32(Dt, Her); TickDinos34(Dt, Her); TickGait34(Dt, Her); TickWaste32(Dt, Her); TickFlyers32(Dt, Her); TickShipLogs31(Dt, Her); TickRewards15(Dt, Her); TickContracts15(Dt, Her); TickLore29(Dt, Her); TickReclaim15(Dt, Her); TickStories15(Dt, Her); TickWaystones15(Dt, Her); TickCrossPosts15(Dt, Her);          // (the eleventh and twelfth phases: RDList15j.cpp, RDList15k.cpp)
+	TickBunkers34(Dt, Her);          // (the list of 2026-12-28, PR 11: the bunkers' guards: RDBunker34.cpp)
 	// (the ninth phase: the tide's skins at its level)
 	if (WildTideSkins.Num() > 0)
 	{
@@ -425,7 +426,7 @@ void ARDDungeonGenerator::TickWildScenery13(float Dt, const FVector& Her)
 				if (Hz.In < 1.5f || Now < Hz.ReadyAt) continue;
 				Hz.ReadyAt = Now + 1.f;
 				if (Hz.Start < 0.f) { Hz.Start = Now; ++Hz.Sprung; ++WildHazardsSprung; }
-				PlayerCombat->HurtByTrap(0.04f * Hz.P, 0.f, 0.f, RDS13Msg(Hz.Msg, TEXT("Your head pounds and your breath will not come: the air in the hollow is bad")));
+				PlayerCombat->HurtByTrap(0.04f * Hz.P * (1.f - PlayerCombat->GasGuard34()), 0.f, 0.f, RDS13Msg(Hz.Msg, TEXT("Your head pounds and your breath will not come: the air in the hollow is bad")));
 			}
 			// (the seventh phase: "thin crust where the ground looks solid but has boiling water underneath": once a play it breaks under her, a
 			// scald and her legs slowed)
@@ -942,6 +943,7 @@ bool ARDDungeonGenerator::WildSceneryFirst(const FVector& From) const
 bool ARDDungeonGenerator::IsWildSceneryUsed(const FSceneryUse& U) const
 {
 	if (!WildSceneryKinds.IsValidIndex(U.Kind) || !WildSceneryKinds[U.Kind].Uses.IsValidIndex(U.Use)) return true;
+	if (IsBunkerDoor34(U)) return false;          // (a door that leads down is never used up)
 	const int64 Key = RDS13UseKeys + (int64)(uint32)U.Id * 8 + U.Use;
 	if (U.Reuse > 0.f) { const float* R = WildSceneryReadyAt.Find((int32)(Key & 0x7FFFFFFF)); return R && GetWorld() && GetWorld()->GetTimeSeconds() < *R; }
 	const URDGameInstance* GI = URDGameInstance::Of(this);
@@ -965,6 +967,7 @@ FString ARDDungeonGenerator::WildSceneryDescribe(const FVector& From) const
 {
 	const FSceneryUse* U = WildSceneryUseNear(From);
 	if (!U) return FString();
+	if (IsBunkerDoor34(*U)) return BunkerDoorSay34(*U);
 	const TMap<FString, FString> M = RDS13Parse(WildSceneryKinds[U->Kind].Uses[U->Use]);
 	const FString Do = M.FindRef(TEXT("do"));
 	FString Verb = M.FindRef(TEXT("verb"));
@@ -982,6 +985,7 @@ FString ARDDungeonGenerator::WildSceneryInteract(const FVector& From)
 	const FSceneryUse* Up = WildSceneryUseNear(From);
 	if (!Up || !PlayerCombat || !IsWildReady()) return FString();
 	const FSceneryUse U = *Up;
+	if (IsBunkerDoor34(U)) return BunkerDoorF34(U);          // (the list of 2026-12-28, PR 11: RDBunker34.cpp)
 	const FRDWildSceneryKind& K = WildSceneryKinds[U.Kind];
 	const TMap<FString, FString> M = RDS13Parse(K.Uses[U.Use]);
 	const FString Do = M.FindRef(TEXT("do"));

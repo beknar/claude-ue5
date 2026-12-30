@@ -229,6 +229,7 @@ void URDFightSim::Tick(float Dt)
 	}
 	if (W->GetTimeSeconds() < Until || !bReady) return;
 	URDCombatComponent* C = Cb.Get(); const FRDSimFight& F = Fights[FMath::Min(At, Fights.Num() - 1)]; const int32 Lt = F.Tier - G->DungeonTierBase;
+	const bool bFar = Lt > 5 || (G->bBunker34 && F.Tier > 5);          // (a bunker begins at its own depth (-RDBunkerTier34=): she is of that tier all the same)
 	const FVector Ctr = G->GetStartRoomCenter();
 	switch (Stage)
 	{
@@ -260,7 +261,7 @@ void URDFightSim::Tick(float Dt)
 		Next(SimTiers, 0.3f); break;
 	case SimTiers:
 		if (Lt > 1) G->DebugOpenTiers(FMath::Min(Lt, 5), false);
-		if (Lt > 5) G->ConsoleSetTier(F.Tier);
+		if (bFar) G->ConsoleSetTier(F.Tier);
 		Next(SimPlace, 0.3f); break;
 	case SimPlace:
 		Ch->SetActorLocation(Ctr + FVector(0, 0, 100), false, nullptr, ETeleportType::TeleportPhysics); Ch->GetCharacterMovement()->StopMovementImmediately();
@@ -284,7 +285,7 @@ void URDFightSim::Tick(float Dt)
 		for (const FName T : F.Tomes) { C->AddItem(FName(*(TEXT("Tome of ") + T.ToString())), 1); if (!C->KnowsSpell(T)) Notes.Add(TEXT("spell not learned: ") + T.ToString()); }
 		const FRDHeroDef* H = G->Heroes.FindByPredicate([&F](const FRDHeroDef& X) { return X.Name == F.Hero; });
 		if (Lt > 1 && Lt <= 5 && H && H->LockedWeapons.Num() > 0) G->UnlockHeroWeapons(H->UnlockPerBoss * (Lt - 1));
-		if (Lt > 5 && !F.Armour.IsNone())
+		if (bFar && !F.Armour.IsNone())
 		{
 			// (the gear of that tier: her worn armour's kind taken at it, as 868's b29_fight)
 			TArray<FString> P; G->GetArmourResistLine29(F.Armour).ParseIntoArray(P, TEXT("|"), false); if (P.Num() > 1) G->SetTestArmour29(FName(*P[1]), F.Tier);

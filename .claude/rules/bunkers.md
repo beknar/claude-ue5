@@ -1,0 +1,64 @@
+---
+paths:
+  - "claude_ue5/Source/claude_ue5/RD/RDBunker34.cpp"
+  - "claude_ue5/Source/claude_ue5/RD/RDGuns34.cpp"
+  - "pipeline/unreal/988_bunkers34.py"
+  - "pipeline/unreal/loot34_ue.py"
+  - "pipeline/blender_numpy/rustarms34.py"
+  - "claude_ue5/SourceArt/list34/bunker_loot34.json"
+  - "claude_ue5/SourceArt/list34/bunker34.json"
+  - "claude_ue5/Source/claude_ue5/RD/RDBunkerCar34.cpp"
+  - "claude_ue5/Source/claude_ue5/RD/RDBunkerFoes34.cpp"
+  - "pipeline/unreal/bunkercars34_ue.py"
+  - "pipeline/unreal/bunkerfoes34_ue.py"
+  - "pipeline/blender_numpy/bunkerfoes34.py"
+  - "claude_ue5/SourceArt/list34/bunker_cars34.json"
+  - "claude_ue5/SourceArt/list34/bunker_foes34.json"
+---
+# The bunkers under the wasteland (`988`, `RD/RDBunker34.cpp`; the list of 2026-12-28, `docs/improvements34.txt`, PR 11; `docs/levels/bunkers.md`)
+
+One level, `bunkers`, for every bunker: a Save As copy of the castle with `bBunker34`. Its key and tier come from the game instance (`BunkerKey34`, `BunkerTier34`, beside the caves' own), read by `ApplyBunker34` as play begins. Every rule is behind `bBunker34`, the `Bunker` / `BunkerDeep` themes, or `rd.Bunkers34` at the door.
+
+- **What the castle does by default a copy does too**: each of its systems is turned off by name (`NoCastle34`, `bCave15 || bBunker34`). A new system of the castle's asks it too.
+- **`RestartPlay` does not read the bunker's tier again**: only `BeginPlay` calls `ApplyBunker34`. A test at another depth calls `DebugBunkerTier34(T)` before its restart.
+- **The boss belongs to the tier that opens**: `OnTierOpened(2)` sets the one boss of a bunker, in a room of tier 1, and counts it as `bossdone:2`. There is no `bossdone:1`.
+- **The ranges of `WildKilled`**: a bunker's guards are 17 << 40; the next feature takes 18.
+- **A guard gone by no blow of hers is not waited for**, or the door could never open; the whole band gone so is laid again.
+- **What a dead guard leaves can lie nearer than the door** and takes F first: the test clears it away.
+- **The look is laid over a full set**: a name of the castle's with no piece in a theme shows the castle's piece, so the bunkers start from the fortress's `Office` pieces and lay their own over them. A piece added to the castle needs one there too.
+
+### From its tests (2026-12-30)
+
+- **A piece allowed on a lane can shut a room, and with it the set**: a hearth, altar, forge or dais lies on the lane at a wall without a door; where the lane runs along that wall it lay on the lane's crossing. Up to 47 of a set's 49 rooms had no path from the first, in the castle as in the bunkers. `CutsRoom34` asks the lanes alone (a way round an altar is closed by the pews laid after it) and `Center` moves the piece a tile or two along its wall. `868 ways34` counts over 45 sets; one layout says nothing.
+- **Name the tile that shuts the way, not the furniture of the room behind it**: the first report listed what stood in each cut-off room; the block was three rooms away. `GetUnreachable34` takes the way that crosses the fewest blocked tiles.
+- **A trace for a ceiling goes as high as the vault's crown**: 700 cm over the floor it ended below the high rooms' vaults, and 607 "gaps" were the test's.
+- **A lamp that is drawn needs its light**: the deep halls read 8 of 255 under lit strips.
+- **Furniture fitted into the castle's boxes shrinks to toys**: give the box a mesh needs; a mesh chosen by its name alone was a plank, and a table 4 m long. Look at every piece from four sides.
+- **A pack's first pictures are black** until its shaders are in: take them again.
+
+## Her guns and the treasure (PR 13: `988 loot`, `loot34_ue.py`, `RD/RDGuns34.cpp`, `rd.Guns34`)
+
+- **A gun is a crossbow with `Gun34.Magazine` over 0**: `bSpell` and a `BoltMesh` make it a ranged weapon to every other rule (rings, balance, who wields it), so the bolt's mesh stays set even where it is not drawn (`bDrawBolt` false). `BoltRange` stays 0: over 0 it is a chi attack.
+- **The club stands in the live def**: `SetGunMode34` swaps clips, blow, hold, sound and type between the item's fit and its `Club*` values, never while an attack runs or a shot flies (both read the live def).
+- **Wear, slash and ambush once a shot**, not once a pellet (`FBolt::Shot34`).
+- **What a pellet does is drawn from the item's name and the shot's number** (`RDNameHash`), so a headless fight repeats.
+- **Out of every other draw** by `bBunker34` in `CaveItemAllowed16` and weight 0; the wasteland's rusty weapons have only a `BunkerWeight34`. A new draw of items asks both.
+- **`945 items` replaces `Charms16` and `WeaponLooks16`**, `910` and `905` the items: `988 loot` merges its own and runs after them, then `979 types,resist`.
+- **A name can say the wrong type**: `979 types` reads "fire" in Fire Axe and "bolt" in Bolt-Cutter Glaive; the bunkers' own types are the json's `types`, asked first (`OWN34`).
+- **The arms' records are Blender's**: a muzzle's y is turned for Unreal. A gun's frame has +Y across and +Z up, a blade's its edge along +Z: two different frames for one hold.
+
+## The vehicle hall (PR 14: `988 vehicles`, `RD/RDBunkerCar34.cpp`, `rd.BunkerCars34`)
+
+- **A bunker's vehicle is a wasteland's vehicle with the hall for its ground** (`ARDBunkerCar34 : ARDJunkCar32`): what differs is virtual or data. Change list 32's class only so that the wasteland's cars do what they did.
+- **Ask the whole footprint, not the middle**: a step is taken only if the rectangle at its end is clear of walls, pillars and low walls. `868 bunkercars34` reads it again by points of its own, apart from the game's rule.
+- **`988 level` lays the monsters' table anew**: `988 vehicles` and `988 foes` after it.
+
+## The bunkers' own monsters (PR 12: `bunkerfoes34.py`, `988 foes`, `RD/RDBunkerFoes34.cpp`)
+
+- **A lathe whose profile turns back into itself is twisted shut by a tube's turning frame** (`foekit32.lathe` through `tube`): a lens' rim and a barrel's mouth came out as rusty discs. Lay the rings in one frame.
+- **A thing hidden in another is seen by nobody**: the drone's eyes stood 2 cm inside its head and its shins ended 9 cm above its feet, with every number good. Look at the close picture of each kind.
+- **On its side, a limb's elbow goes through the floor and lifts the whole body** (the death's `fall` puts the lowest point on the floor): give the lower limbs a pole along the floor, and what the body carries on its back (an aerial) lies flat.
+- **A shot's release is a share of its clip**, the record's `release_s` over its `seconds`.
+- **A muzzle and a turned bone's axis are measured on the imported skeleton**: Blender's bones have other axes than the import's.
+- **A new body is looked at bent and enlarged, at its full detail**: every number passed and the small sheets looked right while a knee plate held by the shin alone hung clear of a bent knee, and the skin left under torn trousers stood up through the cloth as black shards. A hard piece by a joint follows the skin under it; under cloth with a torn hem nothing of the body is taken away.
+- **A draft's numbers are not the kit's**: the brute's soles passed at half detail (2.9 cm under the floor) and failed at full (3.3). Correct the stance, not the limit.

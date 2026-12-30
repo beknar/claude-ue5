@@ -371,7 +371,12 @@ public:
 	bool bNew32 = false;
 	/** PR 12: a machine (ARDJunkCar32): sparks for blood, no wound, no flinch, no corpse */
 	bool bMachine32 = false;
-	virtual void HitMachine32(const FVector& At) {}
+	virtual void HitMachine32(const FVector& At);
+	// ---- the list of 2026-12-28, PR 12 (RDBunkerFoes34.cpp): a bunker's own kinds
+	/** tests: "<bursts>|<blows its shield stopped>|<machine>|<fixed>|<its aim's yaw, world>|<rounds of its last shot>|<flinches held off>|<she knocked down>|<muzzle x y z>|
+	 *  <the way it aims x y z>|<burst's hits on her>|<burst's hits on others>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List34") FString GetFoeLine34() const;
+	FName ShotSound34() const { return Foe34.ShotSound; }
 	/** PR 11 (RDList32f.cpp): tests: "shots|pellets|left|reloads|reloading s|state|in cover s|muzzle x y z|barrel x y z|last shot from x y z|its way x y z|cover x y z" */
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List32") FString GetGunLine32() const;
 	bool HasGun32() const { return !Gun32.Muzzle.IsZero() && GunMesh32 != nullptr; }
@@ -386,6 +391,23 @@ private:
 	bool FindCover32(const FVector& Foe, FVector& Behind, FVector& Peek, bool& bRound) const;
 	/** its cover reached round the thing, by the side it looks out from */
 	bool bCoverRound32 = false;
+	/** the list of 2026-12-28, PR 12 (RDBunkerFoes34.cpp) */
+	void SetupFoe34(const FRDMonsterDef& Def);
+	void TickFoe34(float Dt);
+	/** what is left of a hit once its shield has taken its share (1: all of it) */
+	float Shield34(const AActor* From, const FVector* At);
+	bool TakeFlinch34();
+	void Burst34();
+	/** the rounds of its shot after the first */
+	void TickVolley34(AActor* P);
+	/** it stands and turns what it aims with; true: the frame is taken */
+	bool TickFixed34(AActor* P, const FVector& D, float Dist, float Dz, float Gap, float Dt);
+	void TurnTo34(const FVector& Dir, float Dt);
+	FVector AimWay34() const;
+	UPROPERTY(Transient) FRDFoe34 Foe34;
+	float AimYaw34 = 0.f, BlockedAt34 = -100.f, FlinchAt34 = -100.f;
+	int32 Volley34 = 0, Bursts34 = 0, Blocks34 = 0, Poise34 = 0, Knocks34 = 0, BurstHer34 = 0, BurstOthers34 = 0;
+	bool bBurst34 = false;
 	UPROPERTY(Transient) FRDGun32 Gun32;
 	UPROPERTY(Transient) TObjectPtr<UStaticMeshComponent> GunMesh32;
 	int32 GunLeft32 = 0, GunShots32 = 0, GunPellets32 = 0, Reloads32 = 0, CoverState32 = 0;
@@ -403,6 +425,7 @@ private:
 	mutable float SideNext32 = -100.f;
 	friend class ARDDungeonGenerator;
 	friend class ARDJunkCar32;
+	friend class ARDBunkerCar34;
 	float C11Until[(int32)ERDCurseEffect::Count] = {};
 	float C11Amount[(int32)ERDCurseEffect::Count] = {};
 	FName RuinElement = NAME_None;

@@ -68,7 +68,7 @@ void ARDSection::PlaceTraps()
 		const FRoom& Rm = Rooms[RI];
 		const float U = R.FRand(), K = R.FRand(), Where = R.FRand();
 		const int32 Pick = R.RandRange(0, 1 << 20);
-		if (Rm.Kind == ERDRoomKind::Junction || RI == StartRoom || U >= Generator->TrapRoomShare) continue;
+		if (Rm.Kind == ERDRoomKind::Junction || Rm.Kind == ERDRoomKind::VehicleHall || RI == StartRoom || U >= Generator->TrapRoomShare) continue;
 		// (on the way through: the lane tiles between the doors, not the doorway itself; else a free tile)
 		TArray<FIntPoint> Lane, Free;
 		for (int32 X = Rm.Min.X + 1; X < Rm.Max.X - 1; ++X)
@@ -134,7 +134,7 @@ void ARDSection::PlaceTraps()
 		{
 			const FRoom& Rm = Rooms[RI];
 			const float U = RB.FRand(); const int32 Pick = RB.RandRange(0, 1 << 20);
-			if (Rm.Kind == ERDRoomKind::Junction || RI == StartRoom || U >= Generator->BlessedShare15) continue;
+			if (Rm.Kind == ERDRoomKind::Junction || Rm.Kind == ERDRoomKind::VehicleHall || RI == StartRoom || U >= Generator->BlessedShare15) continue;
 			TArray<FIntPoint> Free;
 			for (int32 X = Rm.Min.X + 1; X < Rm.Max.X - 1; ++X)
 				for (int32 Y = Rm.Min.Y + 1; Y < Rm.Max.Y - 1; ++Y)
@@ -398,7 +398,7 @@ void ARDSection::TickTraps(float Dt, APawn* Her, URDCombatComponent* Pc)
 				T.Next = T.Time + 0.5f;
 				if (bNear && Dist < D.Radius * 2.f && Pc && !Pc->IsDead())
 				{
-					Pc->ApplyDamage(FMath::Max(1.f, Pc->GetMaxHealth() * Share * 0.12f), nullptr); ++Generator->TrapHits;
+					Pc->ApplyDamage(FMath::Max(1.f, Pc->GetMaxHealth() * Share * 0.12f * (1.f - Pc->GasGuard34())), nullptr); ++Generator->TrapHits;
 					Pc->ApplyMonsterAbility(ERDMonsterAbility::Slow, 2.f, 0.f);
 				}
 			}

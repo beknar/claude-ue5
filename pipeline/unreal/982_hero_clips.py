@@ -28,7 +28,7 @@ ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)),
 FIX = os.path.join(ROOT, "renders", "HeroViewer", "blender_fix")
 OUT = "/Game/RandomDungeon/HeroClips"
 TAGS = {"Warrior": "Warrior3", "Warlock": "DarkCaster", "Rogue": "Rogue", "Mage": "Caster", "Summoner": "Summoner4", "MartialArtist": "MartialArtist"}
-MAPS = ["brokenspire", "mistward_castle", "vel_morrath", "war_engine", "sewers", "kethrys_spire", "heaven_fortress", "caves", "martial_arts",
+MAPS = ["brokenspire", "mistward_castle", "vel_morrath", "war_engine", "sewers", "kethrys_spire", "heaven_fortress", "caves", "bunkers", "martial_arts",
         "heaven_tower", "mistward_castle_select", "random_dungeonmagic_level5", "random_dungeonmagic_level5_select", "random_dungeonmagic_level4",
         "random_dungeonmagic_level4_select", "random_dungeonmagic_level3"]
 BOWS = {"SM_Bow": "/Game/Medieval_Weapons/Meshes/VOL2/SM_Bow",

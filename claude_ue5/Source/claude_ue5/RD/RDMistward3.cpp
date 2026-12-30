@@ -234,6 +234,7 @@ void URDCombatComponent::DropWeaponAt(int32 Index)
 		}
 	// (the list of 2026-12-17, PR 23: its ward too, as its stone)
 	if (!Gear16.IsNone() && GearWards29.Contains(Gear16) && !WardPieceIsHers29(Gear16, false)) ReturnWard29(Gear16);
+	GunGone34(Gear16);          // (the list of 2026-12-28, PR 13)
 	if (Wear.IsValidIndex(Index)) Wear.RemoveAt(Index);
 	if (NextOf.IsValidIndex(Index)) NextOf.RemoveAt(Index);
 	Bolts.RemoveAll([Index](const FBolt& B) { return B.Weapon == Index; });
@@ -275,7 +276,7 @@ ARDMonster* ARDDungeonGenerator::SummonKindAlly(FName Kind, FVector At, FName Sp
 	// (hers: out of its set's monsters (her blows and spells pass it by), among her allies until it falls)
 	if (M->Section) M->Section->SpawnedMonsters.Remove(M);
 	// (PR #35's review: her minions' health and damage on summons that do not grow too)
-	if (!bGrow) { Hp = M->GetMaxHealth() * SecondaryMul(TEXT("MinionHealth")); Dm = M->GetDamage() * SecondaryMul(TEXT("MinionDamage")); }
+	if (!bGrow) { Hp = M->GetMaxHealth() * SecondaryMul(TEXT("MinionHealth")) * MinionCharm34(); Dm = M->GetDamage() * SecondaryMul(TEXT("MinionDamage")) * MinionCharm34(); }          // (MinionCharm34: the drone's control box)
 	M->BecomeAlly(0.f, Hp, Dm);
 	M->SummonSpell = Spell;
 	M->AllyPace = SecondaryMul(TEXT("Frenzy"));          // (the sixth phase: her frenzy)

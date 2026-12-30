@@ -17,7 +17,7 @@ les = unreal.get_editor_subsystem(unreal.LevelEditorSubsystem); ues = unreal.get
 eas = unreal.get_editor_subsystem(unreal.EditorActorSubsystem); eal = unreal.EditorAssetLibrary
 MAPS = "/Game/RandomDungeon/Maps/"
 # (every map that may have the block: the castle and its copies, the town, the menu's copy, level 5; checked by bShieldBlock)
-CANDIDATES = ("mistward_castle", "brokenspire", "vel_morrath", "war_engine", "sewers", "kethrys_spire", "heaven_fortress", "caves",
+CANDIDATES = ("mistward_castle", "brokenspire", "vel_morrath", "war_engine", "sewers", "kethrys_spire", "heaven_fortress", "caves", "bunkers",
               "heaven_tower", "martial_arts", "mistward_castle_select", "random_dungeonmagic_level5")
 ARGS = sys.argv[1:]
 SRC = next((a[4:] for a in ARGS if a.startswith("src=")), r"E:\code\claude-ue5\claude_ue5\SourceArt\list24\block2h")

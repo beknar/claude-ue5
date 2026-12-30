@@ -160,7 +160,7 @@ Args: [spells,types,resist,blunt,bluntclips,potions,potions_icons <dir>,wards,wa
 lore, rewards and balance only when named; blunt's and bluntclips' maps: random_dungeonmagic_level5 and the game's)"""
 import os, sys, json, re, gc, unreal
 MAPS = "/Game/RandomDungeon/Maps/"
-GAME_MAPS = ["brokenspire", "mistward_castle", "vel_morrath", "war_engine", "sewers", "kethrys_spire", "heaven_fortress", "caves", "martial_arts"]
+GAME_MAPS = ["brokenspire", "mistward_castle", "vel_morrath", "war_engine", "sewers", "kethrys_spire", "heaven_fortress", "caves", "bunkers", "martial_arts"]
 MENU = "mistward_castle_select"
 SA = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "claude_ue5", "SourceArt"))
 les = unreal.get_editor_subsystem(unreal.LevelEditorSubsystem); eas = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
@@ -272,12 +272,25 @@ def spell_type(s):
     return None, "no rule"
 
 
+def own34():
+    """the bunkers' weapons whose name would say another type (SourceArt/list34/bunker_loot34.json's types: a Fire Axe slashes)"""
+    f = os.path.join(SA, "list34", "bunker_loot34.json")
+    return json.load(open(f, encoding="utf-8")).get("types", {}) if os.path.exists(f) else {}
+
+
+OWN34 = own34()
+
+
 def weapon_type(w, spell_types):
     """(type name or None, why) of a weapon def; spell_types: the map's spells' types by index"""
     if w.get_editor_property("spell") and 0 <= int(w.get_editor_property("spell_index")) < len(spell_types):
         t = spell_types[int(w.get_editor_property("spell_index"))]
         if t: return t, "its spell"
         if w.get_editor_property("bolt_mesh") is None: return None, "its spell hurts nothing"
+    n34 = str(w.get_editor_property("name"))
+    for q in QUALITIES:
+        if n34.startswith(q): n34 = n34[len(q):]; break
+    if n34 in OWN34: return OWN34[n34], "the bunkers' own"
     ws = words(w.get_editor_property("name"))
     for w_ in ws:
         if w_ in NAME_ELEM: return NAME_ELEM[w_], "name (element)"
@@ -307,6 +320,12 @@ def own32():
         if f.endswith("_game.json"):
             j = json.load(open(os.path.join(d, f), encoding="utf-8"))
             for k in j.get("kinds", []): out[k["name"]] = (k["blow"], (k.get("shot") or (j.get("shot") if k.get("car") else None) or {}).get("type"), k.get("resists", []))
+    # (the list of 2026-12-28: the bunkers' own, 988 vehicles and foes)
+    for f in ("bunker_cars34.json", "bunker_foes34.json"):
+        p = os.path.join(SA, "list34", f)
+        if not os.path.exists(p): continue
+        j = json.load(open(p, encoding="utf-8"))
+        for k in j.get("kinds", []): out[k["name"]] = (k["blow"], (k.get("shot") or (j.get("shot") if k.get("car") else None) or {}).get("type"), k.get("resists", []))
     return out
 
 

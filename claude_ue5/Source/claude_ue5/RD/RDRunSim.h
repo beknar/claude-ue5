@@ -3,7 +3,7 @@
 
 #include "CoreMinimal.h"
 #include "Subsystems/WorldSubsystem.h"
-#include "RD/RDTypes.h"
+#include "RD/RDWild.h"
 #include "RDRunSim.generated.h"
 
 class ARDDungeonGenerator;
@@ -191,4 +191,65 @@ private:
 	bool TrialOk = false, TrialUse = false, TrialUsed = false, TrialFell = false;
 	FString TrialSays;
 	TMap<FString, double> TrialTypes;
+
+	// ---- PR 10b: gathering out in the wilds ("mode": "wild", RDRunWild.cpp)
+	bool IsWildRun() const { return Mode == TEXT("wild"); }
+	/** a thing or a place she goes to (ERDWildGoal); Src: its name in the tallies; Left: the seconds it may still take, not counted in a fight */
+	struct FWildGoal
+	{
+		int32 Kind = 0, Door = -1, Tries = 0, Stuck = 0; FString Key, Src, Place; FVector At = FVector::ZeroVector; float Near = 0.f; double Left = 0.0, NextTry = 0.0, NextWay = 0.0;
+		TWeakObjectPtr<AActor> Thing; TWeakObjectPtr<class ARDWildChunk> Chunk; FName Station;
+	};
+	void ReadWild(const TSharedRef<FJsonObject>& O);
+	const TArray<struct FRDWildPlace>& WildCell(int32 Of, FIntPoint C);
+	float WildWorth(const struct FRDWildPlace& P, FString& Src) const;
+	bool WildInLand(const FVector2D& P) const;
+	bool WildSeek(FVector2D& At);
+	bool WildBegin(FString& Why);
+	int32 WildTierHere() const;
+	void WildWhere(const TSharedRef<FJsonObject>& O, const FVector& L) const;
+	void WildStart(const TSharedRef<FJsonObject>& O) const;
+	bool WildMove(double Now, const FString& Why, const FVector2D* To = nullptr);
+	void WildLanded(double Now);
+	void WildFound(const TMap<FName, int32>& Got, const TSharedRef<FJsonObject>& O);
+	void WildFrom(const FString& Src, double Now);
+	FString WildPileSrc(const class ARDLootPile* P) const;
+	void WildWatch(double Now);
+	void WildEnd();
+	void WildPlay(double Now, float Dt);
+	void WildDrop(double Now, const TCHAR* Why, double AsideFor);
+	void WildRescue(double Now, const FString& Why, const FVector* At);
+	bool WildGroundIn(const FVector& P) const;
+	bool WildClear(const FVector& From, const FVector& Dir, float Far) const;
+	bool WildPath(const FVector& L, const FVector& To, TArray<FVector>& Out, double& Left) const;
+	void WildIndoors(const FVector& To, const FVector& L, TArray<FVector>& Out) const;
+	void WildSteer(double Now, float Dt);
+	bool WildDoorAhead(double Now, const FVector& L, const FVector& Dir);
+	void WildPick(double Now, const FVector& L);
+	FString WildPress(double Now, const FVector& L, const FString& Src);
+	void WildWork(double Now, const FVector& L);
+	void WildCraft(double Now, FName Station);
+	void WildHunt(double Now, const FVector& L);
+	bool WildToTown(double Now);
+	void WildTowns(double Now);
+	// (shared with the dungeon's pilot, RDRunSim.cpp)
+	void WatchDeath(double Now, const FVector& L, FIntPoint Sc);
+	void WatchFoe(double Now, ARDMonster* Foe, const FVector& L);
+	bool RestForMana(double Now, const FVector& L);
+
+	int32 WildLand = 1, WildBiomeIx = -1; FString WildBiome; double WildMinutes = 60.0; bool bWildSteal = false, bWildTowns = true;
+	FWildGoal WGoal;
+	TMap<FIntVector, TArray<FRDWildPlace>> WildCells;          // (the world's lists asked once a cell: x, y, 0 points of interest, 1 scenery, 2 structures, 3 places)
+	TArray<FVector2D> WildSpots, WildWas; TSet<FString> WildDone;
+	TMap<FString, TMap<FString, int32>> WildGot;          // (item -> from what -> how many)
+	TMap<FString, int32> WildVisits, WildMissed, WildPressed, WildBoxes, WildSecs;
+	FString WildSrc, WildPlace, WildNear, WildStPut; FVector WildPlaceAt = FVector::ZeroVector, WildLast = FVector::ZeroVector, WildFellAt = FVector::ZeroVector; FVector2D WildBackTo = FVector2D::ZeroVector;
+	double WildT0 = 0.0, WildSrcT = -1e9, WildGainT = 0.0, WildWalked = 0.0, WildLowT = 0.0, WildNoneT = 0.0, WildDetour = 0.0, WildHold = 0.0, WildNextLook = 0.0, WildDoorT = 0.0, WildWait = 0.0, WildNextTown = 1e18, WildTownT = 0.0, WildStT = 0.0;
+	int32 WildFinds = 0, WildF = 0, WildMoves = 0, WildDry = 0, WildOpened = 0, WildKnown = 0, WildBack = 0, WildTown = 0; float WildSide = 1.f;
+	TArray<TPair<FName, FVector>> WildSt;          // (the town's stations still to be used)
 };
+
+/** the run's json as the command line gives it (-RDRunB64= or -RDRun=<file>); false: none */
+bool RDRunText(FString& Text);
+/** the world's seed of a wild run (0: this game is none) */
+int32 RDRunWildSeed();

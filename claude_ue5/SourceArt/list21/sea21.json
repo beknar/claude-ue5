@@ -1,6 +1,6 @@
 {
  "_note": "the list of 2026-12-01 (docs/improvements21.txt): 'in the city of graymourne, there should be vendors selling fish and other products of the sea. make new food items and new assets if necessary'. 954 sea: each item a copy of its 'like' on every map of the game, weight 0 (never drawn in a chest: sold at Graymourne's fishmonger's stand and cooked at the oven), its own amount, picture and words; the cooked ones' recipes at the oven. The stand's table shows 'show' meshes (the docks' packs' fish, crabs, lobster cages).",
- "maps": ["brokenspire", "mistward_castle", "vel_morrath", "war_engine", "sewers", "kethrys_spire", "heaven_fortress", "caves", "heaven_tower", "martial_arts"],
+ "maps": ["brokenspire", "mistward_castle", "vel_morrath", "war_engine", "sewers", "kethrys_spire", "heaven_fortress", "caves", "bunkers", "heaven_tower", "martial_arts"],
  "items": [
   {"name": "Fresh Mackerel", "like": "Fish", "amount": 0.022, "icon": "food_fresh_mackerel", "looks": "A mackerel off this morning's boat, striped blue and silver. Eat it raw if you must; grilled is better."},
   {"name": "Smoked Herring", "like": "Fish", "amount": 0.026, "icon": "food_smoked_herring", "looks": "Herring hung in the smokehouse until golden. Keeps for weeks."},

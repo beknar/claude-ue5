@@ -94,6 +94,7 @@ FString ARDDungeonGenerator::KindName(ERDRoomKind K)
 	case ERDRoomKind::TrapGauntlet: return TEXT("Trap gauntlet");
 	case ERDRoomKind::Vault: return TEXT("Vault");
 	case ERDRoomKind::ThroneRoom: return TEXT("Throne room");
+	case ERDRoomKind::VehicleHall: return TEXT("Vehicle hall");
 	default: return TEXT("Hallway junction");
 	}
 }
@@ -578,6 +579,7 @@ TArray<FName> ARDDungeonGenerator::LootListOf(FIntPoint Section, int32 Index) co
 	// (the caves' cache behind rubble or water always holds something: it took the pick or the dive to reach (PR #119's review))
 	const ARDSection* Cs = GetSection(Section);
 	const bool bCache = Cs && Cs->GetContainerKind(Index) == TEXT("cache");
+	const int32 Fixed34 = Out.Num();
 	if (!bCache && !ContainerHoldsLoot(Section, Index)) return Out;
 	float Sum = 0.f;
 	for (const FRDItemDef& It : Items) if (InTier(It)) Sum += FMath::Max(It.Weight, 0.f);
@@ -629,7 +631,8 @@ TArray<FName> ARDDungeonGenerator::LootListOf(FIntPoint Section, int32 Index) co
 		if (bCave16)
 			if (const FName Lk = CaveLinkThing16(Section, Index); !Lk.IsNone()) Out.Add(Lk);
 		CaveBesidesOf16(Section, Index, Out);          // (phase 17: raw gems, old coins, dragonglass, blackstone, each on a stream of its own)
-		return Out;
+		if (bBunker34) BunkerLootOf34(Section, Index, Fixed34, Out);          // (the list of 2026-12-28, PR 13: a bunker's own things in their place)
+	return Out;
 		}
 
 bool ARDDungeonGenerator::ContainerHoldsLoot(FIntPoint Section, int32 Index) const
@@ -655,7 +658,7 @@ FName ARDDungeonGenerator::TomeSpellOf(FIntPoint Section, int32 Index, int32 Pic
 	{
 		// (the list of 2026-11-20's ninth phase (PR #101's review): a cave is in no chain, its place is its game tier's (ChainIndexHere's
 		// -1 gave every cave the castle's tiers 1 to 3))
-		const int32 Want = bCave15 ? GlobalTier(Tier) : FMath::Max(ChainIndexHere(), 0) * 5 + Tier;
+		const int32 Want = NoCastle34() ? GlobalTier(Tier) : FMath::Max(ChainIndexHere(), 0) * 5 + Tier;
 		// (the list of 2026-11-12's seventh phase: for the Rogue, the art of the place until she knows it: its manual)
 		for (const FRDSecondaryDef& D : Secondaries)
 			if (D.Slot == Want && D.Hero == CurrentHero && !(PlayerCombat && PlayerCombat->GetSecondaryRank(D.Name) > 0)) return D.Name;
@@ -749,6 +752,7 @@ void ARDDungeonGenerator::MonsterKindsFor(FIntPoint Section, TArray<int32>& Out)
 	const int32 Tier = TierOf(Section);
 	// (the list of 2026-11-20's ninth phase: a cave's beasts are the wilds' kinds of its game tier)
 	if (bCave15) { CaveKinds15(GlobalTier(Tier), Out); if (Out.Num() > 0) return; }
+	if (bBunker34) { BunkerKinds34(GlobalTier(Tier), Out, Tier >= 2); if (Out.Num() > 0) return; }          // (the list of 2026-12-28, PR 11: a bunker's own: RDBunker34.cpp)
 	const bool bTiers = MaxTier > 0 && Monsters.ContainsByPredicate([](const FRDMonsterDef& D) { return D.Tier > 0; });
 	for (int32 I = 0; I < Monsters.Num(); ++I)
 		if (Monsters[I].Mesh && Monsters[I].Weight > 0.f && (!bTiers || Monsters[I].Tier == Tier)) Out.Add(I);
@@ -1530,7 +1534,7 @@ void ARDDungeonGenerator::OnMonsterKilled(ARDMonster* Monster)
 				// (a dungeon with no final boss: its last tier's boss is the dungeon's, and drops the next dungeon's key and map (the
 				// list of 2026-11-08b))
 				// (the list of 2026-11-20's ninth phase: a cave's boss gives the tier's loot and gold, none of the castle's unique rewards)
-				if (E.bBoss && I == 0 && !E.bFinal && !E.bThrone && MaxTier > 0 && E.Tier == MaxTier && !bFinalBossOn && Monster && !bCave15)
+				if (E.bBoss && I == 0 && !E.bFinal && !E.bThrone && MaxTier > 0 && E.Tier == MaxTier && !bFinalBossOn && Monster && !NoCastle34())
 				{
 					DropNextDungeonKey(Monster->GetActorLocation());
 					// (the rebalance to tier 25: this dungeon's ability for the Summoner, the Rogue and the Martial Artist is hers now:
@@ -1550,13 +1554,21 @@ void ARDDungeonGenerator::OnMonsterKilled(ARDMonster* Monster)
 						++CaveTokens16;
 						CaveBossKey16();          // (phase 16: and the broken tower's key)
 					}
+					// (the list of 2026-12-28, PR 13: a bunker's boss leaves a piece of the Warden's set)
+					if (bBunker34 && !E.bThrone)
+						if (const FName Pc34 = BunkerSetPiece34(GlobalTier(E.Tier)); !Pc34.IsNone())
+						{
+							TArray<float> Wr; Wr.Init(-1.f, 1);
+							DropLoot(Monster ? Monster->GetActorLocation() : E.At, { Pc34 }, Wr);
+							TierNotice += FString::Printf(TEXT("  -  %s LIES WHERE IT FELL"), *Pc34.ToString().ToUpper());
+						}
 					if (E.bThrone) RoomUses.FindOrAdd(TEXT("usurper"))++;
 					// (the third list: a slash of its tier for her weapons, when her hero takes slashes)
 					// (the list of 2026-12-05: the usurper is no tier's boss: no slash)
-					const FName Sl = (bCave15 || (E.bThrone && RDOneBoss24On())) ? NAME_None : GiveBossSlash(E.Tier, Monster ? Monster->GetActorLocation() : E.At);
+					const FName Sl = (NoCastle34() || (E.bThrone && RDOneBoss24On())) ? NAME_None : GiveBossSlash(E.Tier, Monster ? Monster->GetActorLocation() : E.At);
 					if (!Sl.IsNone()) TierNotice += FString::Printf(TEXT("  -  THE %s IS YOURS"), *Sl.ToString().ToUpper());
 					// (the Martial Artist: a tier's boss (not a usurper) teaches her the next of her locked weapons, her chi attacks)
-					if (!E.bThrone && !bCave15)
+					if (!E.bThrone && !NoCastle34())
 						if (const FRDHeroDef* H = FindHero(CurrentHero); H && H->LockedWeapons.Num() > 0)
 						{
 							const int32 Before = WeaponsUnlocked;
@@ -1913,6 +1925,7 @@ void ARDDungeonGenerator::BeginPlay()
 	ApplyBorderless20();                            // (the list of 2026-11-30: windowed fullscreen's chosen size, every level)
 	SessionSeed = FixedSessionSeed != 0 ? FixedSessionSeed : (int32)(FDateTime::Now().GetTicks() & 0x7fffffff);
 	ApplyBlunt29();          // (the list of 2026-12-17, PR 17: rd.Blunt29 0 draws none of the blunt weapons)
+	if (bBunker34) ApplyBunker34();          // (the list of 2026-12-28, PR 11: the bunker's key and tiers: RDBunker34.cpp)
 	if (bCave15) ApplyCave15();         // (the list of 2026-11-20's ninth phase: the tower's key and tier, before anything reads them)
 	if (bTower24) ApplyTower24();          // (the list of 2026-11-22's phase 24: the skyscraper's seed, floors and name)
 	if (bRevealEffect && RevealPostMaterial)

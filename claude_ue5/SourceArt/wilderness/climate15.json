@@ -21,5 +21,5 @@
     {"name": "Sandroot Cooler", "like": "Travel Cake", "icon": "sandroot_cooler", "looks": "Cool water steeped with sandroot and berries: the heat comes on far more slowly for five minutes.", "amount": 0.02, "seconds": 10, "buff": ["cool", 0.6, 300],
      "parts": [["sandroot", ["Sandroot"], 2], ["berries", ["Wild Berries", "Wild Plums", "Grapes"], 1]]}
   ],
-  "maps": ["brokenspire", "mistward_castle", "vel_morrath", "war_engine", "sewers", "kethrys_spire", "heaven_fortress", "caves", "martial_arts"]
+  "maps": ["brokenspire", "mistward_castle", "vel_morrath", "war_engine", "sewers", "kethrys_spire", "heaven_fortress", "caves", "bunkers", "martial_arts"]
 }

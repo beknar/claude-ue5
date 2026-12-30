@@ -44,7 +44,7 @@ void ARDMonster::Setup32(const FRDMonsterDef& Def)
 		for (int32 I = 0; I < Def.Attacks.Num(); ++I)
 			if (Def.Attacks[I]) Arcs32.Add(FVector2f(Def.AttackYaws.IsValidIndex(I) ? Def.AttackYaws[I] : 0.f, Def.AttackArcs.IsValidIndex(I) ? Def.AttackArcs[I] : 120.f));
 	bNew32 = RunAnim32 || Body32.Num() > 0 || Side32 != NAME_None;
-	bBlend32 = RunAnim32 != nullptr;
+	bBlend32 = RunAnim32 != nullptr || Def.Foe34.bFixed;          // (the list of 2026-12-28, PR 12: a gun on its feet turns a bone of its own)
 	if (bBlend32) GetMesh()->SetAnimInstanceClass(URDHorseAnimInstance::StaticClass());
 	if (Def.Leash > 0.f) WildLeash = Def.Leash;
 	if (TurnRate32 > 0.f) GetCharacterMovement()->RotationRate = FRotator(0, TurnRate32, 0);
@@ -219,7 +219,7 @@ bool ARDMonster::FightsSide32(const ARDMonster* Other) const
 AActor* ARDMonster::SideFoe32(float BestD) const
 {
 	const ARDDungeonGenerator* G = Section ? Section->Generator.Get() : nullptr;
-	const bool bSides = CVarRDSideFights32.GetValueOnGameThread() > 0;
+	const bool bSides = CVarRDSideFights32.GetValueOnGameThread() > 0 && !(G && G->bBunker34);          // (list 34, PR 12: who shares a bunker does not fight before she comes)
 	if (!G) return nullptr;
 	const FVector L = GetActorLocation(); const float Now = GetWorld()->GetTimeSeconds();
 	// (the one that struck it or its herd, for 20 s, while it is not too far)

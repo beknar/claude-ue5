@@ -46,6 +46,7 @@ bool ARDDungeonGenerator::SaveGameNow(const FString& Slot, const FString& Why, c
 	URDGameInstance* GI = URDGameInstance::Of(this);
 	APawn* Her = UGameplayStatics::GetPlayerPawn(this, 0);
 	if (!GI || !Her || !(bTown || bTownLink)) return false;
+	{ extern int32 RDRunWildSeed(); if (RDRunWildSeed() > 0) return false; }          // (the list of 2026-12-28, PR 10b: a run writes none of the player's saves, from its first frame on, RDRunWild.cpp)
 	if (PlayerCombat && PlayerCombat->IsDead()) return false;
 	const double T0 = FPlatformTime::Seconds();
 	// what the level keeps goes into the game instance (as before the Mistgate), on a copy of the fields it touches: the game

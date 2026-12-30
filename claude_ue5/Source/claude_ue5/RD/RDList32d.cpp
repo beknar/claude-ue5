@@ -37,10 +37,21 @@ const FRDCarKind32* ARDJunkCar32::Kind() const
 
 URDHorseAnimInstance* ARDJunkCar32::Anim() const { return Cast<URDHorseAnimInstance>(GetMesh()->GetAnimInstance()); }
 
+int32 ARDJunkCar32::FindKind32() const { return Section->Generator->CarKinds32.IndexOfByPredicate([this](const FRDCarKind32& K) { return K.Def == MonsterName; }); }
+
+float ARDJunkCar32::GroundZ32(const FVector& P) const { return Section->Generator->WildGroundZ(P); }
+
+ARDMonster* ARDJunkCar32::SpawnCrew32(const FRDMonsterDef& Def, const FVector& P, float AtYaw, int32 CrewSeed)
+{
+	ARDDungeonGenerator* G = Section->Generator; ARDMonster* M = G->SpawnWildMonsterAt(Def, P, AtYaw, CrewSeed, Tier, 1.f, FString());
+	if (M) { M->bAggro = true; G->WildRoamers.Add(M); }
+	return M;
+}
+
 void ARDJunkCar32::Init()
 {
 	const ARDDungeonGenerator* G = Section->Generator;
-	KindIx = G->CarKinds32.IndexOfByPredicate([this](const FRDCarKind32& K) { return K.Def == MonsterName; });
+	KindIx = FindKind32();
 	const FRDCarKind32* K = Kind(); if (!K) return;
 	USkeletalMeshComponent* M = GetMesh();
 	bBlend32 = true; bMachine32 = true;
@@ -227,9 +238,9 @@ void ARDJunkCar32::Move(float Dt)
 void ARDJunkCar32::Ground(float Dt)
 {
 	// (its wheels' ground: its height, its pitch and its roll from the four of them)
-	const FRDCarKind32& K = *Kind(); ARDDungeonGenerator* G = Section->Generator; const FVector L = GetActorLocation(); const FRotationMatrix Rm(FRotator(0, Yaw, 0));
+	const FRDCarKind32& K = *Kind(); const FVector L = GetActorLocation(); const FRotationMatrix Rm(FRotator(0, Yaw, 0));
 	const FVector X = Rm.GetUnitAxis(EAxis::X), Y = Rm.GetUnitAxis(EAxis::Y); float H[4];
-	for (int32 I = 0; I < 4; ++I) H[I] = G->WildGroundZ(L + X * (I < 2 ? K.AxleF : K.AxleR) + Y * (I & 1 ? 1.f : -1.f) * K.HalfTrack);
+	for (int32 I = 0; I < 4; ++I) H[I] = GroundZ32(L + X * (I < 2 ? K.AxleF : K.AxleR) + Y * (I & 1 ? 1.f : -1.f) * K.HalfTrack);
 	const float Zf = (H[0] + H[1]) * 0.5f, Zr = (H[2] + H[3]) * 0.5f, Wb = FMath::Max(K.AxleF - K.AxleR, 50.f);
 	const float P1 = FMath::RadiansToDegrees(FMath::Atan2(Zf - Zr, Wb)), R1 = -FMath::RadiansToDegrees(FMath::Atan2((H[1] + H[3] - H[0] - H[2]) * 0.5f, K.HalfTrack * 2.f));
 	const float Sm = FMath::Abs(Speed) < 1.f && Rise == 0.f ? 1.f : FMath::Clamp(Dt * 9.f, 0.f, 1.f);
@@ -393,7 +404,7 @@ void ARDJunkCar32::Boom()
 	Wreck = Lay(K.Wreck, GetMesh()->GetComponentTransform(), true);
 	for (int32 I = 0; I < K.Debris.Num(); ++I)
 	{
-		const float A = SR.FRandRange(0.f, 2.f * PI), D = K.HalfLength + SR.FRandRange(60.f, 380.f); FVector P = GetActorLocation() + FVector(FMath::Cos(A), FMath::Sin(A), 0.f) * D; P.Z = G->WildGroundZ(P);
+		const float A = SR.FRandRange(0.f, 2.f * PI), D = K.HalfLength + SR.FRandRange(60.f, 380.f); FVector P = GetActorLocation() + FVector(FMath::Cos(A), FMath::Sin(A), 0.f) * D; P = Near32(P); P.Z = GroundZ32(P);
 		Lay(K.Debris[I], FTransform(FRotator(0, SR.FRandRange(0.f, 360.f), 0), P), false);
 	}
 	// ---- her standing in it: out of it
@@ -405,8 +416,8 @@ void ARDJunkCar32::Boom()
 		if (K.CrewDefs.Num() == 0 || SR.FRand() > K.CrewShare) continue;
 		const FName Dn = K.CrewDefs[SR.RandRange(0, K.CrewDefs.Num() - 1)]; const FRDMonsterDef* Md = G->Monsters.FindByPredicate([&](const FRDMonsterDef& X) { return X.Name == Dn; });
 		if (!Md) continue;
-		FVector P = GetActorLocation() + FRotator(0, Yaw + (I & 1 ? 90.f : -90.f), 0).Vector() * (K.HalfWidth + 120.f + 40.f * I); P.Z = G->WildGroundZ(P);
-		if (ARDMonster* M = G->SpawnWildMonsterAt(*Md, P, Yaw, (int32)GetUniqueID() + I * 31, Tier, 1.f, FString())) { M->bAggro = true; G->WildRoamers.Add(M); }
+		FVector P = GetActorLocation() + FRotator(0, Yaw + (I & 1 ? 90.f : -90.f), 0).Vector() * (K.HalfWidth + 120.f + 40.f * I); P = Near32(P); P.Z = GroundZ32(P);
+		SpawnCrew32(*Md, P, Yaw, (int32)GetUniqueID() + I * 31);
 	}
 	UE_LOG(LogRDList32d, Log, TEXT("RDCAR32 %s blew up at (%.0f, %.0f) after %.0f m, %d rams, %d shots, %d crashes"), *MonsterName.ToString(), C.X, C.Y, Driven, Rams, Shots, Crashes);
 }

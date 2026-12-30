@@ -44,10 +44,12 @@ class Run:          # (what a job's run.jsonl has said so far: read on from wher
             try: e = json.loads(l)
             except ValueError: continue
             k = e.get("ev"); s.n[k] += 1; d["t"], d["tier"] = e.get("t"), e.get("tier")
-            if k == "start": d.update({q: e.get(q) for q in ("hero", "seed", "mode", "map", "difficulty", "tiers", "tier_share", "wall_minutes", "open_tiers", "deaths_cap")})
+            if k == "start": d.update({q: e.get(q) for q in ("hero", "seed", "mode", "map", "difficulty", "tiers", "tier_share", "wall_minutes", "open_tiers", "deaths_cap", "land", "biome", "minutes")})
             elif k == "at":
                 d.update({q: e.get(q) for q in ("hp", "deaths", "done", "goal", "doing", "wall_s")})
-                if e.get("done") != s.done: s.done, s.since = e.get("done"), e.get("wall_s") or 0
+                if d.get("mode") == "wild": d.update({q: e.get(q) for q in ("biome", "finds", "materials", "walked_m")})          # (out of doors: no rooms; a find is what goes on)
+                went = e.get("done") or e.get("finds")
+                if went != s.done: s.done, s.since = went, e.get("wall_s") or 0
                 d["still_s"] = (e.get("wall_s") or 0) - s.since; s.heard = time.monotonic()
             elif k == "room": d["room"] = e.get("kind"); s.go(e)
             elif k == "map": s.maps.append({q: e.get(q) for q in ("set", "ring", "tile", "tile0", "rects", "doors")})
