@@ -23541,17 +23541,17 @@ def foes32(res, ids, biome, tag, sizes):
         if k not in D: out[k] = {"missing": True}; continue
         d = D[k]; far = max(6.0, sizes.get(k, (0, 200))[1] / 55.0); quiet(True); hy_ = hy + 9.0 * (ids.index(k) - len(ids) / 2.0); ground_put(hx, hy_); m = g.spawn_wild_foe29(k, hx + far, hy_, tier); assert m, (k, "not spawned"); yield from rwait(0.9); face(m.get_actor_location())
         # (turned three quarters to the camera, she out of the picture; its size its mesh's own box at its scale: a frill, a crest or a back's plates have no bone at their top, w32a)
-        m.set_actor_rotation(unreal.Rotator(roll=0, pitch=0, yaw=math.degrees(math.atan2(her().y - m.get_actor_location().y, her().x - m.get_actor_location().x)) + 50.0), True); G["pawn"].set_actor_hidden_in_game(True); yield from rwait(0.3)
+        m.set_actor_rotation(unreal.Rotator(roll=0, pitch=0, yaw=math.degrees(math.atan2(her().y - m.get_actor_location().y, her().x - m.get_actor_location().x)) + 50.0), True); G["pawn"].set_actor_hidden_in_game(True); yield from rwait(2.0)          # (list 34: it leans to the slope it now stands on in a second and a half)
         bx = m.mesh.get_skinned_asset().get_bounds().box_extent; tall_ = 2.0 * bx.z * abs(m.mesh.get_world_scale().z)
         q = m.get_actor_location(); b = m.mesh.get_bone_names() if hasattr(m.mesh, "get_bone_names") else [m.mesh.get_bone_name(i) for i in range(m.mesh.get_num_bones())]; z = [m.mesh.get_socket_location(n).z for n in b if str(n).lower() not in ("root", "ik_foot_root", "ik_hand_root", "ik_hand_gun")]; low_ = sorted((m.mesh.get_socket_location(n) for n in b if str(n).lower() not in ("root", "ik_foot_root", "ik_hand_root", "ik_hand_gun")), key=lambda v_: v_.z)[:6]          # (its feet over the ground under them, not under its middle: 5 m off on a slope)
-        e = {"height_cm": round(max(z) - g.wild_ground_z(q)), "mesh_cm": round(tall_), "low_bone_cm": round(min(min(v_.z - g.wild_ground_z(v_) for v_ in low_), min(z) - g.wild_ground_z(q)), 1), "health": round(m.get_max_health()), "picture": bool((yield from shot_wait13(tag + "_" + k.replace("32", "").lower(), sec=8.0)))}
+        e = {"height_cm": round(max(z) - g.wild_ground_z(q)), "mesh_cm": round(tall_), "low_bone_cm": round(min(v_.z - g.wild_ground_z(v_) for v_ in low_), 1), "health": round(m.get_max_health()), "picture": bool((yield from shot_wait13(tag + "_" + k.replace("32", "").lower(), sec=8.0)))}
         G["pawn"].set_actor_hidden_in_game(False); quiet(False); hits = 0; loss = 0.0; far0 = b32_dist(her(), m.get_actor_location()); least = far0; c.set_health(c.get_max_health()); last = c.get_health(); t0 = now(); br = set(); moved = 0.0; prev = m.get_actor_location()
         while now() - t0 < 12.0 + max(0.0, far - 9.0) * 1.2 and hits < 3:          # (12 s from 9 m, and the time a giant's longer way takes)
             h_ = c.get_health()
             if h_ < last - 0.01: hits += 1; loss += last - h_; e.setdefault("first_hit_s", round(now() - t0, 1))
             c.set_health(c.get_max_health()); last = c.get_health(); l = m.get_actor_location(); moved += b32_dist(prev, l); prev = l; least = min(least, b32_dist(her(), l)); br.add(b32_line(m)["branch"]); face(l); yield
         e.update(hits=hits, loss=round(loss, 1), least_cm=round(least), moved_cm=round(moved), branches=sorted(br)); quiet(True); h0 = m.get_health(); m.apply_damage(1e7, G["pawn"]); yield from rwait(3.2)
-        e["dies"] = bool(m.is_dead()) if hasattr(m, "is_dead") else m.get_health() <= 0; z = [m.mesh.get_socket_location(n).z for n in b]; e["lies_cm"] = round(max(z) - g.wild_ground_z(m.get_actor_location())); m.destroy_actor(); out[k] = e; yield from rwait(0.2)
+        e["dies"] = bool(m.is_dead()) if hasattr(m, "is_dead") else m.get_health() <= 0; e["lies_cm"] = round(max(v_.z - g.wild_ground_z(v_) for v_ in (m.mesh.get_socket_location(n) for n in b))); m.destroy_actor(); out[k] = e; yield from rwait(0.2)
     res["kinds"] = out; return hx, hy, tier
 
 
@@ -24432,7 +24432,8 @@ def gait34(lines):
         for band, lo, hi in (("under_37m", 0, 37), ("37_90m", 37, 90), ("90_200m", 90, 200)):
             r = [x for x in rows if lo <= x[3] < hi and not x[9]]
             if len(r) < 30: continue
-            o = out.setdefault(band, {"bodies": 0, "walked_s": 0.0, "frames": 0, "still": 0, "slid_cm": 0.0, "flips": 0, "seen_s": 0.0, "stops": 0}); o["bodies"] += 1; run_ = 0.0
+            o = out.setdefault(band, {"bodies": 0, "walked_s": 0.0, "frames": 0, "still": 0, "slid_cm": 0.0, "flips": 0, "seen_s": 0.0, "stops": 0, "worst": ["", 0]}); o["bodies"] += 1; run_ = 0.0; fl = sum(a[7] != c[7] for a, c in zip(r, r[1:]) if c[0] - a[0] <= 0.5 and a[11] and c[11])
+            if fl > o["worst"][1]: o["worst"] = [r[0][2], fl]
             for a, c in zip(r, r[1:]):
                 if c[0] - a[0] > 0.5 or not (a[11] and c[11]): run_ = 0.0; continue          # (behind her no body is posed, and nobody sees it)
                 o["seen_s"] += c[1]; o["flips"] += a[7] != c[7]; o["stops"] += a[6] > 30 and c[6] <= 30
@@ -24462,7 +24463,7 @@ def step_gait34():
             while now() - t0 < 30.0 and len(own()) < 12: yield
             yield from rwait(4.0); g.arm_gait34(True, 200.0); t0 = now(); f0 = 0
             while now() - t0 < 60.0: f0 += 1; yield
-            raw = [str(l_) for l_ in g.get_gait34()]; open(os.path.join(unreal.Paths.project_saved_dir(), f"gait34_{sw}.txt"), "w").write("\n".join(raw)); r = gait34(raw); r["laid"] = len(own()); r["fps"] = round(f0 / 60.0, 1); g.arm_gait34(False, 0.0); res["now" if sw else "before"] = r
+            raw = [str(l_) for l_ in g.get_gait34()]; open(os.path.join(unreal.Paths.project_saved_dir(), f"gait34_{TAG}_{sw}.txt"), "w").write("\n".join(raw)); r = gait34(raw); r["laid"] = len(own()); r["fps"] = round(f0 / 60.0, 1); g.arm_gait34(False, 0.0); res["now" if sw else "before"] = r
             if sw == 0: res["picture"] = bool((yield from shot_wait13("gait34", sec=6.0)))
         a, b = res["before"], res["now"]; far = [k for k in ("37_90m", "90_200m") if k in a]
         if not far or not any(a[k]["pose_missing_share"] > 0.2 for k in far): failed.append("the fault was not shown")
@@ -24481,3 +24482,5 @@ def step_gait34():
 
 
 STEPS["gait34"] = step_gait34
+# (the list of 2026-12-28, PR 16: dinos34, herds34)
+import importlib, dinos34_test; importlib.reload(dinos34_test); STEPS.update(dinos34_test.steps(globals()))

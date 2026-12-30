@@ -424,7 +424,7 @@ void ARDMonster::Empower(int32 InTier, float HealthMul, float DamageMul, float S
 	ARDDungeonGenerator* G = Section ? Section->Generator.Get() : nullptr;
 	if (!G || !bCombat) return;
 	// (its kind's share of its tier's average, as Setup does for its own section's tier)
-	const FRDMonsterDef* Def = G->Monsters.FindByPredicate([this](const FRDMonsterDef& D) { return D.Name == MonsterName; });
+	const FRDMonsterDef* Def = G->MonsterDef34(MonsterName);
 	const float Hf = Def ? Def->HealthFactor : 1.f, Df = Def ? Def->DamageFactor : 1.f;
 	const float RefH = G->MonsterReferenceHealth > 0.f ? G->MonsterReferenceHealth : G->PlayerMaxHealth;
 	const float RefD = G->MonsterReferenceBlow > 0.f ? G->MonsterReferenceBlow : G->GetAverageWeaponDamage();
@@ -545,7 +545,7 @@ bool ARDMonster::SetStrength(int32 InTier, float InMaxHealth, float InDamage)
 	if (bTierChanges && G && G->MaxTier > 0)
 	{
 		Tier = InTier;
-		const FRDMonsterDef* Def = G->Monsters.FindByPredicate([this](const FRDMonsterDef& D) { return D.Name == MonsterName; });
+		const FRDMonsterDef* Def = G->MonsterDef34(MonsterName);
 		const float Sp = ARDDungeonGenerator::TierValue(G->TierSpeed, InTier, 1.f);
 		WalkSpeed = (Def ? Def->WalkSpeed : WalkSpeed / FMath::Max(SpeedScale, 0.01f)) * Sp; SpeedScale = Sp; MaxChaseScale = Sp;
 		GetCharacterMovement()->MaxWalkSpeed = WalkSpeed;
@@ -1225,6 +1225,7 @@ void ARDMonster::Tick(float Dt)
 	TickSounds(Dt);
 	TickHover(Dt);             // (the final boss: it floats)
 	if (bNew32) { TickFar32(Dt); PushHer32(Dt); }          // (the list of 2026-12-25, PR 6)
+	if (bOpenGround && Body32.Num() > 0) TickLean34(Dt);          // (the list of 2026-12-28, PR 16: a long body along the ground's slope)
 	if (B29.Kind != 0) TickBehaveBody29(Dt);          // (the list of 2026-12-17, PR 21b: its kind looked up, its body's lift (RDList29y.cpp))
 	bCircling = false;
 	const bool bFought = bCombat && TickCombat(Dt);
@@ -1278,12 +1279,15 @@ void ARDMonster::Tick(float Dt)
 		AddMovementInput(Mv, Side.IsZero() ? 1.f : 0.7f);
 	}
 	const float Speed = GetVelocity().Size2D();
-	SetWalkingAnim(Walks34(Speed));
+	// (the list of 2026-12-28: pressed against another out in the open it lurched between 0 and 38 cm/s, never slow for long enough to be held up, and its walk went on and off
+	// twice a second (888 gait34's record): slow is by its own pace there, and while it is slow its walk goes on; then a longer rest)
+	extern bool RDGait34On(); const bool bOpen34 = bOpenGround && RDGait34On();
+	if (!bOpen34 || !bWalkingAnim || StuckTime < 0.2f) SetWalkingAnim(Walks34(Speed));
 	if (bWalkingAnim) GaitRate32(Speed, 1.6f);
 	// stuck (furniture corner, another monster): pick another trip
-	StuckTime = FVector::Dist2D(L, LastPos) < 30.f * Dt ? StuckTime + Dt : FMath::Max(0.f, StuckTime - Dt);
+	StuckTime = FVector::Dist2D(L, LastPos) < (bOpen34 ? FMath::Max(30.f, 0.45f * GetCharacterMovement()->MaxWalkSpeed) : 30.f) * Dt ? StuckTime + Dt : FMath::Max(0.f, StuckTime - Dt * (bOpen34 ? 0.5f : 1.f));
 	LastPos = L;
-	if (StuckTime > 2.5f) { ++Repaths; StuckTime = 0.f; Path.Reset(); WaitTime = R.FRandRange(0.5f, 2.f); HoldUntil34 = GetWorld()->GetTimeSeconds() + WaitTime; }
+	if (StuckTime > 2.5f) { ++Repaths; StuckTime = 0.f; Path.Reset(); WaitTime = R.FRandRange(0.5f, 2.f) * (bOpen34 ? 6.f : 1.f); if (bOpen34) SetWalkingAnim(false); HoldUntil34 = GetWorld()->GetTimeSeconds() + WaitTime; }
 }
 
 // ------------------------------------------------------------------------------------------------ wounds

@@ -414,7 +414,7 @@ bool ARDDungeonGenerator::StepWildBuild(FWildBuild& B)
 				if (F.bCollision) Hm->ComponentTags.Add(TEXT("rdw_col"));
 				for (int32 Sl = 0; Sl < F.Materials.Num(); ++Sl) if (F.Materials[Sl]) Hm->SetMaterial(Sl, F.Materials[Sl]);
 				WildWindComp28(Hm);          // (the list of 2026-12-14, PR 8: a swaying plant's offset distance and shadow rule, RDList28f.cpp)
-				Hm->RegisterComponent();
+				RDPlantsHold34(Hm);          // (the list of 2026-12-28: registered when its plants are in it, RDDegen28.cpp)
 				C->Foliage.Add(Hm);
 			}
 			H = Hm;
@@ -467,6 +467,7 @@ bool ARDDungeonGenerator::StepWildBuild(FWildBuild& B)
 					true, false);
 			}
 		C->bMaking = false;
+		ON_SCOPE_EXIT { RDPlantsDone34(C->Foliage); };
 		SeatWildPlants29(C, D->bPutOn);          // (the list of 2026-12-17, PR 3 (RDList29b.cpp): made far, its plants on its coarse ground; queued, at once where she is put)
 		++WildBuilt;
 		bDone = true;
@@ -526,7 +527,7 @@ void ARDDungeonGenerator::SetWildNear(ARDWildChunk* C, bool bNear)
 		return;
 	}
 	// (PR 3: its logs and big branches solid near her, the near plants' too once they are made below)
-	ON_SCOPE_EXIT { WildLogs29(C, true); };
+	ON_SCOPE_EXIT { RDPlantsDone34(C->NearFoliage); WildLogs29(C, true); };
 	const TSharedPtr<FRDWChunkData, ESPMode::ThreadSafe>* K = WildKept.Find(C->Coord);
 	if (!K || !K->IsValid()) return;
 	TMap<UStaticMesh*, UHierarchicalInstancedStaticMeshComponent*> ByMesh;
@@ -556,7 +557,7 @@ void ARDDungeonGenerator::SetWildNear(ARDWildChunk* C, bool bNear)
 			H->bReceivesDecals = false;          // (the list of 2026-12-14, PR 7 (RDList28e.cpp): only the ground takes the wilds' decals)
 			for (int32 Sl = 0; Sl < F.Materials.Num(); ++Sl) if (F.Materials[Sl]) H->SetMaterial(Sl, F.Materials[Sl]);
 			WildWindComp28(H);          // (the list of 2026-12-14, PR 8: RDList28f.cpp)
-			H->RegisterComponent();
+			RDPlantsHold34(H);
 			C->NearFoliage.Add(H);
 		}
 			// (the list of 2026-11-10: none in a house's room)

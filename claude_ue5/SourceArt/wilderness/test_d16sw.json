@@ -1,0 +1,382 @@
+{
+ "tag": "d16sw",
+ "plan": [
+  "dinos32",
+  "gait34"
+ ],
+ "level": "brokenspire",
+ "steps": [
+  {
+   "step": "dinos32",
+   "ok": true,
+   "height_blender_cm": {
+    "Dino_Brachiosaurus32": 1170,
+    "Dino_Triceratops32": 314,
+    "Dino_Stegosaurus32": 301,
+    "Dino_Ankylosaurus32": 151,
+    "Dino_Parasaurolophus32": 398,
+    "Dino_Gallimimus32": 196,
+    "Dino_Tyrannosaurus32": 456,
+    "Dino_Allosaurus32": 333,
+    "Dino_Spinosaurus32": 502,
+    "Dino_Dilophosaurus32": 247,
+    "Dino_Velociraptor32": 78,
+    "Dino_Compsognathus32": 36
+   },
+   "goto": "ok|dinosaur steppes|-6470|10012|11.95|1",
+   "slope_m": 1.4,
+   "tier": 1,
+   "at": [
+    -6350,
+    10072
+   ],
+   "kinds": {
+    "Dino_Brachiosaurus32": {
+     "height_cm": 1174,
+     "mesh_cm": 1169,
+     "low_bone_cm": 30.6,
+     "health": 400,
+     "picture": true,
+     "first_hit_s": 9.1,
+     "hits": 3,
+     "loss": 63.0,
+     "least_cm": 507,
+     "moved_cm": 1620,
+     "branches": [
+      "chase",
+      "reach",
+      "swing",
+      "unseen"
+     ],
+     "dies": true,
+     "lies_cm": 345
+    },
+    "Dino_Triceratops32": {
+     "height_cm": 198,
+     "mesh_cm": 313,
+     "low_bone_cm": 14.8,
+     "health": 180,
+     "picture": true,
+     "first_hit_s": 1.0,
+     "hits": 3,
+     "loss": 51.0,
+     "least_cm": 550,
+     "moved_cm": 50,
+     "branches": [
+      "chase",
+      "reach",
+      "swing",
+      "unseen"
+     ],
+     "dies": true,
+     "lies_cm": 142
+    },
+    "Dino_Stegosaurus32": {
+     "height_cm": 176,
+     "mesh_cm": 301,
+     "low_bone_cm": 13.2,
+     "health": 150,
+     "picture": true,
+     "first_hit_s": 10.0,
+     "hits": 1,
+     "loss": 16.0,
+     "least_cm": 277,
+     "moved_cm": 346,
+     "branches": [
+      "chase",
+      "reach",
+      "swing",
+      "unseen"
+     ],
+     "dies": true,
+     "lies_cm": 107
+    },
+    "Dino_Ankylosaurus32": {
+     "height_cm": 123,
+     "mesh_cm": 151,
+     "low_bone_cm": 26.4,
+     "health": 170,
+     "picture": true,
+     "first_hit_s": 8.7,
+     "hits": 1,
+     "loss": 18.0,
+     "least_cm": 244,
+     "moved_cm": 376,
+     "branches": [
+      "chase",
+      "reach",
+      "swing",
+      "unseen"
+     ],
+     "dies": true,
+     "lies_cm": 92
+    },
+    "Dino_Parasaurolophus32": {
+     "height_cm": 246,
+     "mesh_cm": 398,
+     "low_bone_cm": 13.9,
+     "health": 100,
+     "picture": true,
+     "first_hit_s": 1.8,
+     "hits": 3,
+     "loss": 33.0,
+     "least_cm": 403,
+     "moved_cm": 321,
+     "branches": [
+      "chase",
+      "reach",
+      "swing",
+      "unseen"
+     ],
+     "dies": true,
+     "lies_cm": 101
+    },
+    "Dino_Gallimimus32": {
+     "height_cm": 183,
+     "mesh_cm": 196,
+     "low_bone_cm": 9.6,
+     "health": 45,
+     "picture": true,
+     "first_hit_s": 1.5,
+     "hits": 3,
+     "loss": 24.0,
+     "least_cm": 210,
+     "moved_cm": 389,
+     "branches": [
+      "chase",
+      "reach",
+      "swing",
+      "unseen"
+     ],
+     "dies": true,
+     "lies_cm": 36
+    },
+    "Dino_Tyrannosaurus32": {
+     "height_cm": 408,
+     "mesh_cm": 456,
+     "low_bone_cm": 19.9,
+     "health": 275,
+     "picture": true,
+     "first_hit_s": 4.3,
+     "hits": 2,
+     "loss": 48.0,
+     "least_cm": 643,
+     "moved_cm": 185,
+     "branches": [
+      "chase",
+      "reach",
+      "stun",
+      "swing",
+      "unseen"
+     ],
+     "dies": true,
+     "lies_cm": 141
+    },
+    "Dino_Allosaurus32": {
+     "height_cm": 304,
+     "mesh_cm": 333,
+     "low_bone_cm": 14.5,
+     "health": 160,
+     "picture": true,
+     "first_hit_s": 3.6,
+     "hits": 3,
+     "loss": 40.2,
+     "least_cm": 501,
+     "moved_cm": 104,
+     "branches": [
+      "chase",
+      "reach",
+      "stun",
+      "swing",
+      "unseen"
+     ],
+     "dies": true,
+     "lies_cm": 93
+    },
+    "Dino_Spinosaurus32": {
+     "height_cm": 376,
+     "mesh_cm": 502,
+     "low_bone_cm": 15.8,
+     "health": 250,
+     "picture": true,
+     "first_hit_s": 4.0,
+     "hits": 3,
+     "loss": 46.2,
+     "least_cm": 759,
+     "moved_cm": 163,
+     "branches": [
+      "chase",
+      "reach",
+      "stun",
+      "swing",
+      "unseen"
+     ],
+     "dies": true,
+     "lies_cm": 132
+    },
+    "Dino_Dilophosaurus32": {
+     "height_cm": 222,
+     "mesh_cm": 247,
+     "low_bone_cm": 11.2,
+     "health": 80,
+     "picture": true,
+     "first_hit_s": 3.3,
+     "hits": 3,
+     "loss": 30.2,
+     "least_cm": 398,
+     "moved_cm": 202,
+     "branches": [
+      "chase",
+      "reach",
+      "stun",
+      "swing",
+      "unseen"
+     ],
+     "dies": true,
+     "lies_cm": 62
+    },
+    "Dino_Velociraptor32": {
+     "height_cm": 72,
+     "mesh_cm": 78,
+     "low_bone_cm": 5.1,
+     "health": 40,
+     "picture": true,
+     "first_hit_s": 3.5,
+     "hits": 3,
+     "loss": 26.2,
+     "least_cm": 116,
+     "moved_cm": 484,
+     "branches": [
+      "chase",
+      "reach",
+      "stun",
+      "swing",
+      "unseen"
+     ],
+     "dies": true,
+     "lies_cm": 20
+    },
+    "Dino_Compsognathus32": {
+     "height_cm": 37,
+     "mesh_cm": 36,
+     "low_bone_cm": 4.0,
+     "health": 13,
+     "picture": true,
+     "first_hit_s": 3.6,
+     "hits": 3,
+     "loss": 14.2,
+     "least_cm": 95,
+     "moved_cm": 544,
+     "branches": [
+      "chase",
+      "reach",
+      "stun",
+      "swing",
+      "unseen"
+     ],
+     "dies": true,
+     "lies_cm": 10
+    }
+   },
+   "second_looks": 12,
+   "conds": {
+    "no_error": true,
+    "all_there": true,
+    "their_size": true,
+    "on_the_ground": true,
+    "each_hurts_her": true,
+    "each_dies": true,
+    "each_lies_down": true,
+    "second_looks": true
+   },
+   "failed": []
+  },
+  {
+   "step": "gait34",
+   "ok": true,
+   "failed": [],
+   "goto": "ok|dinosaur steppes|-6470|10012|11.95|1",
+   "before": {
+    "90_200m": {
+     "bodies": 7,
+     "walked_s": 0.0,
+     "frames": 0,
+     "slid_cm": 0.0,
+     "worst": [
+      "",
+      0
+     ],
+     "pose_missing_share": 0.0,
+     "flips_a_min": 0.0,
+     "stops_a_min": 0.0
+    },
+    "37_90m": {
+     "bodies": 8,
+     "walked_s": 20.7,
+     "frames": 770,
+     "slid_cm": 1.7,
+     "worst": [
+      "Dino_Parasaurolophus32",
+      12
+     ],
+     "pose_missing_share": 0.465,
+     "flips_a_min": 2.86,
+     "stops_a_min": 4.14
+    },
+    "laid": 7,
+    "fps": 38.0
+   },
+   "picture": true,
+   "now": {
+    "90_200m": {
+     "bodies": 13,
+     "walked_s": 130.2,
+     "frames": 4818,
+     "slid_cm": 20.9,
+     "worst": [
+      "Dino_Parasaurolophus32",
+      9
+     ],
+     "pose_missing_share": 0.171,
+     "flips_a_min": 7.14,
+     "stops_a_min": 3.73
+    },
+    "37_90m": {
+     "bodies": 8,
+     "walked_s": 143.3,
+     "frames": 5306,
+     "slid_cm": 5.0,
+     "worst": [
+      "Dino_Parasaurolophus32_B",
+      7
+     ],
+     "pose_missing_share": 0.012,
+     "flips_a_min": 5.47,
+     "stops_a_min": 5.47
+    },
+    "laid": 9,
+    "fps": 37.1
+   }
+  }
+ ],
+ "windows_hidden": "claude_ue5 - Unreal Editor, Message Log",
+ "square_dyn_res_found": 1,
+ "shots": [
+  "wd_d16sw_dino_dino_brachiosaurus.png",
+  "wd_d16sw_dino_dino_triceratops.png",
+  "wd_d16sw_dino_dino_stegosaurus.png",
+  "wd_d16sw_dino_dino_ankylosaurus.png",
+  "wd_d16sw_dino_dino_parasaurolophus.png",
+  "wd_d16sw_dino_dino_gallimimus.png",
+  "wd_d16sw_dino_dino_tyrannosaurus.png",
+  "wd_d16sw_dino_dino_allosaurus.png",
+  "wd_d16sw_dino_dino_spinosaurus.png",
+  "wd_d16sw_dino_dino_dilophosaurus.png",
+  "wd_d16sw_dino_dino_velociraptor.png",
+  "wd_d16sw_dino_dino_compsognathus.png",
+  "wd_d16sw_gait34.png"
+ ],
+ "error": null,
+ "saves_put_back": 1,
+ "windows_shown_again": 2
+}

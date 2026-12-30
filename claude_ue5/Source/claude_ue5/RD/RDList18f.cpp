@@ -231,7 +231,7 @@ void ARDDungeonGenerator::ShakeGiants18(float Dt, const FVector& Her)
 {
 	// (the nearest walking giant within GiantShakeM18 shakes her camera: its footfall's rhythm, stronger the nearer; put back at once past it)
 	// (PR #152's review: nothing done with no giant laid and no shake left on the camera; a shake set is cleared only by this)
-	if (Giants18.Num() == 0 && Herds32.Num() == 0 && !bGiantShakeOn18) return;
+	if (Giants18.Num() == 0 && Herds32.Num() == 0 && DinoKinds34.Num() == 0 && !bGiantShakeOn18) return;
 	APawn* P = UGameplayStatics::GetPlayerPawn(this, 0);
 	UCameraComponent* Cam = P ? P->FindComponentByClass<UCameraComponent>() : nullptr;
 	if (!Cam) return;
@@ -244,6 +244,7 @@ void ARDDungeonGenerator::ShakeGiants18(float Dt, const FVector& Her)
 		if (D < Best) { Best = D; Near = M; }
 	}
 	if (const ARDMonster* Hs = HerdShaker32(Her, Best)) Near = Hs;          // (the list of 2026-12-25, PR 7: the great beasts of the herds)
+	if (const ARDMonster* Ds = DinoShaker34(Her, Best)) Near = Ds;          // (the list of 2026-12-28, PR 16)
 	if (bGiantShakeOn18) { Cam->ClearAdditiveOffset(); bGiantShakeOn18 = false; }
 	if (!Near) { GiantShake18 = 0.f; return; }
 	GiantShakeT18 += Dt;

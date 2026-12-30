@@ -400,7 +400,13 @@ def texsize_off():
     REPORT.append(f"texsize_off: {len(rec)} put back")
 
 
-PARTS = {"texsize": texsize, "texsize_off": texsize_off, "walls": walls, "worktop": worktop, "starts": starts, "bodies": bodies, "bodies_lineup": bodies_lineup, "bodies_shoot": bodies_shoot, "foundry": foundry, "foundry_off": foundry_off, "cars": cars}
+def dinos():
+    """PR 16: the steppes' 138 kinds more (dinos34_ue.py says what follows the word)"""
+    if HERE not in sys.path: sys.path.insert(0, HERE)
+    import importlib, dinos34_ue; importlib.reload(dinos34_ue); dinos34_ue.run(REPORT.append, [a for a in sys.argv[1:] if not a.startswith("-")][1:])
+
+
+PARTS = {"dinos": dinos, "texsize": texsize, "texsize_off": texsize_off, "walls": walls, "worktop": worktop, "starts": starts, "bodies": bodies, "bodies_lineup": bodies_lineup, "bodies_shoot": bodies_shoot, "foundry": foundry, "foundry_off": foundry_off, "cars": cars}
 for p in ([a for a in sys.argv[1:] if not a.startswith("-")] or [""])[0].split(","):
     assert p in PARTS, f"987: no part {p!r} (of {', '.join(PARTS)})"
     PARTS[p]()

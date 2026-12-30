@@ -243,7 +243,7 @@ UHierarchicalInstancedStaticMeshComponent* ARDDungeonGenerator::WildInstComp28(A
 	if (bTint) H->ComponentTags.Add(TEXT("rdw_tint28"));          // (float 0 a tint: PR #275's review, a blend's untinted 0 is none)
 	for (int32 Sl = 0; Sl < F.Materials.Num(); ++Sl) if (F.Materials[Sl]) H->SetMaterial(Sl, F.Materials[Sl]);
 	WildWindComp28(H);          // (PR 8: a swaying plant's offset distance and shadow rule, RDList28f.cpp)
-	H->RegisterComponent();
+	RDPlantsHold34(H);
 	(bNearSet ? C->NearFoliage : C->Foliage).Add(H);
 	return H;
 }

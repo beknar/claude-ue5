@@ -237,6 +237,11 @@ Measured first, in a Shipping and a Development package, because three causes we
 - `rd.Dinos34`. **Tests:** `888 dinos34 -Light` in batches (each kind stands, walks, runs, strikes or flees, dies; feet and heads where they belong), `888 herds34 -Light` (a 3 km walk: herds met, kinds met, against
   before), the frame rate.
 
+- **As written (2026-12-29):** 138 kinds (117 of them ground animals, the rest flyers, water birds, reptiles and dragonflies), 151 with list 32's thirteen, in 24 companies laid from a second grid of 250 m cells, eight in ten of them filled where the land suits. On the test's 3 km walk
+  8 herds of 9 kinds were met against 1 of 2 with `rd.Dinos34 0`, the median frame 21.3 ms against 21.1 (the editor's; before PR 15's pools). Found on the way: a long body laid level on a slope hung at one end (`rd.Lean34`, the living one's slope asked at its feet); an animal held up in the open lurched
+  (it rests now); and the engine's "InverseFast ... non-invertible" lines and the now and then stop in `LumenMeshCards.cpp`, open since 2026-11-29: the wilds' plant groups were registered empty and filled in parts (`rd.PlantsFull34`: registered when full; `888 matrix34` 12 lines to 0 over three far places).
+  Its tests: `888 dinos34,herds34,lean34,matrix34`. Not run: `dinos34=all`.
+
 ## PR 17: the package and the report
 
 `869`, the full cook, `package_mistward.ps1 -Test` into `builds\list34` (Shipping) with the new runs `bunker`, `pause`, `kethrys_square`, `lava_gully`, `steppes_lake`; frame rates against list 33's;
