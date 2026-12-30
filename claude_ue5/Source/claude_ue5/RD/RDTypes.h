@@ -294,6 +294,45 @@ struct FRDGun32
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) bool bCover = false;
 };
 
+/** The list of 2026-12-28, PR 12 (RDBunkerFoes34.cpp): what a bunker's own kinds do besides a blow and a shot; every field off by default */
+USTRUCT(BlueprintType)
+struct FRDFoe34
+{
+	GENERATED_BODY()
+	/** it bursts BurstAfter seconds after it is killed: within BurstCm, BurstShare of its blow, less the farther off, of the type BurstType (an effect and no
+	 *  BurstCm: only seen and heard) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float BurstCm = 0.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float BurstAfter = 0.9f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float BurstShare = 1.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) ERDDamageType BurstType = ERDDamageType::None;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) TObjectPtr<UFXSystemAsset> BurstFx = nullptr;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float BurstFxScale = 1.f;
+	/** a shield held before it: the share of a hit it stops from within ShieldArc degrees of its front, but while it is stunned or its attack ShieldDown
+	 *  (which of its attacks; -1 none) is under way */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float ShieldStop = 0.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float ShieldArc = 60.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) int32 ShieldDown = -1;
+	/** a machine: sparks and no blood */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) bool bMachine = false;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) TObjectPtr<UFXSystemAsset> SparkFx = nullptr;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float SparkScale = 1.f;
+	/** it stands where it was set: TurnBone turned at its foe about TurnAxis (up, in the frame of the bone's parent) in the place of its body; its Walk is the clip it
+	 *  plays while it aims */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) bool bFixed = false;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) FName TurnBone = NAME_None;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) FVector TurnAxis = FVector::UpVector;
+	/** a shot of so many rounds, ShotGap seconds apart, the shot's damage shared by them; it leaves MuzzleBone at Muzzle (cm, the bone's frame) with ShotSound (one of
+	 *  the generator's Sounds) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) int32 Shots = 1;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float ShotGap = 0.12f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) FName MuzzleBone = NAME_None;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) FVector Muzzle = FVector::ZeroVector;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) FName ShotSound = NAME_None;
+	/** at least so long from one flinch to the next (0: at every blow); which of its attacks knocks her down (-1: none) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float FlinchGap = 0.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) int32 Knock = -1;
+};
+
 /** A wandering monster type: its own skeletal mesh and idle / walk clips (played directly, no AnimBP). */
 USTRUCT(BlueprintType)
 struct FRDMonsterDef
@@ -465,6 +504,8 @@ struct FRDMonsterDef
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) TObjectPtr<UAnimationAsset> RoarClip = nullptr;
 	/** PR 11: the firearm in its hand */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) FRDGun32 Gun32;
+	/** the list of 2026-12-28, PR 12: a bunker's own kind */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) FRDFoe34 Foe34;
 };
 
 /** Sounds for one occasion ("Player.Hurt", "Env.DoorOpen", "Monster.Troll.Roar"...): one of them is played each time,
@@ -501,6 +542,46 @@ struct FRDLimbFx
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) float StopAt = 0.f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) float Life = 0.4f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) bool bUserScale = true;
+};
+
+/** the list of 2026-12-28, PR 13 (988 loot, RDGuns34.cpp): what makes a weapon a gun. The rest of it is a crossbow's (bSpell with a BoltMesh: hold,
+ *  clip, muzzle, speed, range); Magazine 0: no gun */
+USTRUCT(BlueprintType)
+struct FRDGun34
+{
+	GENERATED_BODY()
+	/** shots it holds; seconds a reload takes; what it is loaded with (an item) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) int32 Magazine = 0;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float ReloadSeconds = 2.4f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) FName Shell = NAME_None;
+	/** pellets a shot (its damage shared among them), each within Spread degrees of the aim */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) int32 Pellets = 1;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float Spread = 0.f;
+	/** a flame thrower: nothing flies: everyone within FlameAngle degrees either side of the aim and the weapon's Reach burns */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) bool bFlame = false;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float FlameAngle = 22.f;
+	/** the weapon's BoltMesh is drawn as it flies (a bolt pistol's, a nail gun's); a bullet's is not: its tracer is the BoltEffect */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) bool bDrawBolt = false;
+	/** a shot is heard this far (m): a wall between halves it, two stop it */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float NoiseM = 30.f;
+	/** a sound set of the generator's, and a clip (none: her arms stay as they are) for the reload */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) FName ReloadSound = NAME_None;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) TObjectPtr<UAnimSequenceBase> ReloadClip = nullptr;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) TObjectPtr<UFXSystemAsset> MuzzleEffect = nullptr;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float MuzzleScale = 1.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) TObjectPtr<UFXSystemAsset> FlameEffect = nullptr;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float FlameScale = 1.f;
+	/** with no shell left it strikes: a club's clips, blow, hold and sound in the place of its own */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) TArray<TObjectPtr<UAnimSequenceBase>> ClubAttacks;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) TArray<float> ClubStarts;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) TArray<float> ClubEnds;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) TArray<float> ClubHits;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float ClubRate = 1.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float ClubReach = 170.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float ClubArc = 120.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float ClubDamage = 10.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) FTransform ClubGrip;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) FName ClubSound = NAME_None;
 };
 
 /** One of the player's melee weapons: the mesh in her hand (and a shield on her other arm), what it does, and the
@@ -636,6 +717,9 @@ struct FRDWeaponDef
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) int32 FlailLinks29 = 0;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) float FlailPitch29 = 0.f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) FVector FlailTip29 = FVector::ZeroVector;
+	/** the list of 2026-12-28, PR 13: a gun (Gun34.Magazine 0: none); bClub34 while it is a club for want of shells (in play, not in the data) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) FRDGun34 Gun34;
+	UPROPERTY(Transient, BlueprintReadOnly) bool bClub34 = false;
 };
 
 /** mistward_castle (docs/improvements2.txt): what a slash does with a hit, besides its bonus damage */
@@ -1316,6 +1400,84 @@ struct FRDCarKind32
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) float CrewShare = 0.5f;
 };
 
+/** the list of 2026-12-28, PR 14 (RDBunkerCar34.cpp; 988 vehicles): a pack's vehicle is laid of its parts over a hidden rig of list 32's: one static part, where it
+ *  is in the vehicle's own frame (front +X, the ground at 0), and what moves it: Body (nothing), Wheel (rolls about its middle), Steer (rolls, and turns with
+ *  the steering), Yaw (turns with the gun about GunAt), Pitch (and rises with it) */
+USTRUCT(BlueprintType)
+struct FRDCarPart34
+{
+	GENERATED_BODY()
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) FName Name;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) TObjectPtr<UStaticMesh> Mesh = nullptr;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) FTransform At;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) FName Role = TEXT("Body");
+	/** a wheel's middle and radius */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) FVector Pivot = FVector::ZeroVector;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float Radius = 50.f;
+};
+
+/** a bone of the vehicle's own skeletal model that the game turns: the same roles */
+USTRUCT(BlueprintType)
+struct FRDCarBone34
+{
+	GENERATED_BODY()
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) FName Bone;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) FName Role;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float Radius = 50.f;
+};
+
+/** a weak place: Kind Wheel, Engine or Driver; At in the vehicle's frame; a hit nearer to it than Radius (and than to any other) is a hit on it, worth Mul. A wheel
+ *  names what goes with it: a part, a bone of the model or of the rig */
+USTRUCT(BlueprintType)
+struct FRDCarWeak34
+{
+	GENERATED_BODY()
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) FName Name;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) FName Kind;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) FVector At = FVector::ZeroVector;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float Radius = 80.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float Mul = 1.5f;
+};
+
+/** a vehicle of the bunkers' halls: list 32's kind with the hall's own speeds, turns and distances (Car), and what the hall asks besides (cm, seconds, degrees) */
+USTRUCT(BlueprintType)
+struct FRDBunkerCarDef34
+{
+	GENERATED_BODY()
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) FRDCarKind32 Car;
+	/** the tiers of the game it is met at, how often against the others of the tier */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) int32 TierMin = 1;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) int32 TierMax = 30;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float Weight = 1.f;
+	/** its middle ahead of its origin (its footprint is Car.HalfLength by Car.HalfWidth round it) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float MidX = 0.f;
+	/** it turns on the spot at PivotRate degrees a second (tracks, a hover skirt) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) bool bPivot = false;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float PivotRate = 50.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float ReverseSpeed = 260.f;
+	/** a charge: from how near to how far; it stands and revs so long first (her warning); a charge that ends in a wall or a pillar leaves it standing so long */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float ChargeMin = 650.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float ChargeMax = 1700.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float RevSeconds = 0.9f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float ChargeWait = 2.5f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float CrashStun = 1.6f;
+	/** its gun holds on her so long before it fires (her warning) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float AimHold = 0.8f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float GunTurn = 80.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) FName GunSound = TEXT("Car.Gun");
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) TArray<FRDCarWeak34> Weak;
+	/** a wheel goes once it has taken this share of the vehicle's hit points */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float WheelShare = 0.12f;
+	/** its own look over a rig that is not drawn: parts, or a skeletal model (its place in the vehicle's frame), or both; none: the rig itself is what is seen */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) TArray<FRDCarPart34> Parts;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) TObjectPtr<USkeletalMesh> Model = nullptr;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) FTransform ModelAt;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) TArray<FRDCarBone34> Bones;
+	/** what its own look is painted with once it has burnt */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) TObjectPtr<UMaterialInterface> Burnt = nullptr;
+	bool OwnLook() const { return Model != nullptr || Parts.Num() > 0; }
+};
+
 /** the list of 2026-12-25, PR 7 (RDList32c.cpp; 985 dinofoes, wastefoes, survivors): a kind of group in the wilds: a herd, a pack, a horde, a band */
 USTRUCT(BlueprintType)
 struct FRDHerdKind32
@@ -1707,6 +1869,12 @@ struct FRDItemDef
 	/** the list of 2026-12-17, PR 17 (979 blunt): one of the blunt weapons the list added (and its quality bands' copies): with
 	 *  rd.Blunt29 0 its weight is 0 in every draw (ARDDungeonGenerator::ApplyBlunt29) */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) bool bBlunt29 = false;
+	/** the list of 2026-12-28, PR 13 (988 loot): found in a bunker alone (ARDDungeonGenerator::CaveItemAllowed16: in no other draw, store or
+	 *  armory); its weight in a bunker's own draws (0: not in them; the wasteland's rusty weapons have one and are not bBunker34); a gun, its
+	 *  shells or its blueprint (in no draw with rd.Guns34 0) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) bool bBunker34 = false;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) float BunkerWeight34 = 0.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) bool bGun34 = false;
 };
 
 /** mistward_castle: the kinds of trap */
@@ -1822,6 +1990,8 @@ struct FRDRecipe
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) int32 Tier = 0;
 	/** the list of 2026-11-04: where it is made: none an anvil, "Oven" a town kitchen's bread oven (the gardens' ingredients) */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) FName Station;
+	/** the list of 2026-12-28, PR 13: how many one making gives (shells: a handful) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) int32 Makes34 = 1;
 };
 
 /** random_dungeonmagic_level4: one of the characters to choose from (the menu level's ARDHeroSelect shows them; the
@@ -1914,7 +2084,9 @@ enum class ERDRoomKind : uint8
 	/** mistward_castle (docs/improvements2.txt, the generator's bSpecialRooms): a statue's blessing; fountains that heal, give
 	 *  speed, give mana; an arena of waves; a hall of traps with a chest at its end; a vault its key opens; a throne room and
 	 *  its usurper */
-	Shrine, HealFountain, SpeedFountain, ManaFountain, Arena, TrapGauntlet, Vault, ThroneRoom
+	Shrine, HealFountain, SpeedFountain, ManaFountain, Arena, TrapGauntlet, Vault, ThroneRoom,
+	/** the list of 2026-12-28, PR 14: the bunkers' vehicle hall (RDBunkerCar34.cpp) */
+	VehicleHall
 };
 
 /** map data of one room or corridor (tile rectangle, global tile coords, max exclusive) */

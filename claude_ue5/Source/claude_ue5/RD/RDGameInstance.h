@@ -64,6 +64,8 @@ struct FRDCarry
 	 *  name -> the rolled ward); empty in a save made before them, which loads */
 	UPROPERTY(SaveGame, BlueprintReadOnly) TMap<FName, FName> GearWards29;
 	UPROPERTY(SaveGame, BlueprintReadOnly) TMap<FName, FName> SpellWards29;
+	/** the list of 2026-12-28, PR 13: what each of her guns holds, by its item (none: full) */
+	UPROPERTY(SaveGame, BlueprintReadOnly) TMap<FName, int32> GunMags34;
 	/** the slashes on her found weapons, each with its weapon's item: Things carries a slash as a thing of its own beside the
 	 *  weapon (as it drops at a death), so it goes back on a weapon of that item (by name: a weapon the level cannot give back
 	 *  must not move the others' slashes) */
@@ -211,6 +213,10 @@ public:
 	UPROPERTY(SaveGame, BlueprintReadWrite, Category = "RandomDungeon|List15") int32 CaveTier15 = 0;
 	/** the list of 2026-11-22's caves: the biome at the cave's tower (its region: a geode's colour, the cold's or the heat's ores) */
 	UPROPERTY(SaveGame, BlueprintReadWrite, Category = "RandomDungeon|Cave16") FString CaveBiome16;
+	/** the list of 2026-12-28, PR 11 (RDBunker34.cpp): the bunker she is in: its key ("bunker:<its place's id>"), its first tier, its land's name */
+	UPROPERTY(SaveGame, BlueprintReadWrite, Category = "RandomDungeon|List34") FString BunkerKey34;
+	UPROPERTY(SaveGame, BlueprintReadWrite, Category = "RandomDungeon|List34") int32 BunkerTier34 = 0;
+	UPROPERTY(SaveGame, BlueprintReadWrite, Category = "RandomDungeon|List34") FString BunkerBiome34;
 	// ---- the list of 2026-11-22's twenty-fourth phase: the tower she went into (RDTower24.cpp): its seed, floors and name, where it
 	// stands in Heaven, and the city round it in three cube pictures (low, middle and high floors) at the hour she went in (not saved:
 	// a game loaded in the tower level builds it from its default seed with no pictures)

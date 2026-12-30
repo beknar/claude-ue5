@@ -1,7 +1,7 @@
 // The user's list of 2026-12-28 (docs/improvements34.txt, its plan docs/improvements34_plan.md), PR 9: "i need a headless scripted run of the real
 // game through all of the broken spire dungeon for all of the player characters". A game started on a dungeon's map with one run to play:
 //   <map>?Hero=<name> -nullrhi -nosound -unattended -RDNoCover -RDRun=<json file> | -RDRunB64=<the json, base64>  -RDRunOut=<file>
-//   {"hero", "seed", "difficulty": 0 Easy | 1 Fair | 2 Difficult | 3 Hell, "mode": "run" | "craft" | "trial", "max_tier": 99, "tier_minutes": 240 (of game time in
+//   {"hero", "seed", "difficulty": 0 Easy | 1 Fair | 2 Difficult | 3 Hell, "mode": "run" | "craft" | "trial" | "wild", "max_tier": 99, "tier_minutes": 240 (of game time in
 //    a tier; the final boss has as many of his own), "wall_minutes": 0 (none), "deaths": 40 (in a tier), "boss_band": [6, 10] (left out: the game's),
 //    "keep_items": false, "tier_share": 0.5 (go on once the next tier is open), "dt": 0.0333, "commit": "...",
 //    "open_tiers": 0 (tiers opened at the start: a test of the last ones), "final_boss": false (he is set in the first set of rooms at the start, for a
@@ -16,6 +16,7 @@
 //   - "trial": every weapon, spell, scroll, ability, slash, socket stone, ring, armour, shield and potion her hero can have, one at a time: given,
 //     put on or used, then "trial_seconds" (8) of blows at "trial_pack" (3) monsters that do not fall, beside the same with nothing given ("plain").
 //     "open_tiers" says at which tier; "only": ["weapon", ...] some groups.
+//   - "wild": out of doors on the map brokenspire, gathering: RDRunWild.cpp's head.
 //   - time goes in fixed steps (dt), as fast as the processor plays it; the sets of rooms are built whole, whatever the clock says; the engine's
 //     random numbers, the monsters' numbers and the level's clock begin alike (RDFightSim.cpp's head says why each).
 //   - a line of json an event, each with "ev", "t" (game seconds from the run's start) and "tier" (the highest open): start, feature, room, item,
@@ -113,13 +114,19 @@ bool URDRunSim::ShouldCreateSubsystem(UObject* Outer) const
 }
 
 // ================================================================================================ the list, the lines
+bool RDRunText(FString& Text)
+{
+	const TCHAR* Cmd = FCommandLine::Get(); FString B64, File;
+	if (FParse::Value(Cmd, TEXT("-RDRunB64="), B64, false)) { TArray<uint8> Raw; if (!FBase64::Decode(B64, Raw)) return false; Raw.Add(0); Text = UTF8_TO_TCHAR((const char*)Raw.GetData()); return true; }
+	return FParse::Value(Cmd, TEXT("-RDRun="), File) && FFileHelper::LoadFileToString(Text, *File);
+}
+
 bool URDRunSim::ReadList()
 {
-	const TCHAR* Cmd = FCommandLine::Get(); FString Text, B64, File;
+	const TCHAR* Cmd = FCommandLine::Get(); FString Text;
 	if (!FParse::Value(Cmd, TEXT("-RDRunOut="), OutFile) || OutFile.IsEmpty()) { UE_LOG(LogRDRunSim, Error, TEXT("RDRUN no -RDRunOut=<file>")); return false; }
 	if (!GRDRunBegun) IFileManager::Get().Delete(*OutFile, false, true, true);          // (a job tried again begins its file again)
-	if (FParse::Value(Cmd, TEXT("-RDRunB64="), B64, false)) { TArray<uint8> Raw; if (!FBase64::Decode(B64, Raw)) return false; Raw.Add(0); Text = UTF8_TO_TCHAR((const char*)Raw.GetData()); }
-	else if (!FParse::Value(Cmd, TEXT("-RDRun="), File) || !FFileHelper::LoadFileToString(Text, *File)) return false;
+	if (!RDRunText(Text)) return false;
 	TSharedPtr<FJsonObject> O; if (!FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Text), O) || !O.IsValid()) return false;
 	FString S; double N = 0.0;
 	if (O->TryGetStringField(TEXT("hero"), S)) Hero = FName(*S);
@@ -140,7 +147,8 @@ bool URDRunSim::ReadList()
 	if (O->TryGetStringField(TEXT("foe"), S)) TrialFoe = FName(*S);
 	const TSharedPtr<FJsonObject>* K = nullptr;
 	if (O->TryGetObjectField(TEXT("kit"), K)) for (const auto& P : (*K)->Values) Kit.Add({ FName(*FString(P.Key)), FMath::Max(1, (int32)P.Value->AsNumber()) });
-	return !Hero.IsNone() && (Mode == TEXT("run") || Mode == TEXT("craft") || Mode == TEXT("trial") || Mode == TEXT("map")) && FixedDt >= 0.f;
+	if (IsWildRun()) ReadWild(O.ToSharedRef());
+	return !Hero.IsNone() && (IsWildRun() || Mode == TEXT("run") || Mode == TEXT("craft") || Mode == TEXT("trial") || Mode == TEXT("map")) && FixedDt >= 0.f;
 }
 
 void URDRunSim::Write(const FString& Line)
@@ -287,6 +295,7 @@ void URDRunSim::EndRun(const FString& Reason)
 {
 	ARDDungeonGenerator* G = Gen.Get(); const URDCombatComponent* C = Cb.Get();
 	if (Fight.bOn) EndFight(LastNow, C && C->IsDead());
+	if (IsWildRun()) WildEnd();
 	const TSharedRef<FJsonObject> O = RDRunLine();
 	O->SetStringField(TEXT("reason"), Reason); O->SetStringField(TEXT("hero"), Hero.ToString()); O->SetNumberField(TEXT("seed"), Seed);
 	O->SetNumberField(TEXT("minutes"), RDRunRound((LastNow - RunT0) / 60.0)); O->SetNumberField(TEXT("deaths"), AllDeaths); O->SetNumberField(TEXT("rescues"), Rescues);
@@ -352,19 +361,19 @@ void URDRunSim::Tick(float Dt)
 	if (Ch) if (USkeletalMeshComponent* M = Ch->GetMesh()) M->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones;
 	if (Stage < RDRunPlay && Wall - StageWall > 300.0) { Finish(FString::Printf(TEXT("the dungeon was never ready (stage %d)"), Stage), false); return; }
 	const bool bHers = G && Ch && Cb.IsValid() && Cb->GetOwner() == Ch;
-	if (G && Stage >= RDRunRestart) ShutWays();
+	if (G && (Stage >= RDRunRestart || IsWildRun())) ShutWays();
 	if (Stage >= RDRunPlay)
 	{
 		if (WallMinutes > 0.0 && Wall - StartWall > WallMinutes * 60.0) { if (Stage == RDRunPlay) EndRun(TEXT("not reached: wall time")); else Finish(TEXT("wall time"), false); return; }
 		if (!bHers) { if (Wall - StageWall > 120.0) Finish(TEXT("she is gone"), false); return; }
 		StageWall = Wall; LastNow = Now;
-		if (Stage == RDRunPlay) Play(Now, Dt); else if (Stage == RDRunTrial) TrialMode(Now); else CraftMode(Now);
+		if (Stage == RDRunPlay) { if (IsWildRun()) WildPlay(Now, Dt); else Play(Now, Dt); } else if (Stage == RDRunTrial) TrialMode(Now); else CraftMode(Now);
 		if (!bFinished && Now >= NextNan) { NextNan = Now + 1.0; WatchNan(); }
 		OwnWall += FPlatformTime::Seconds() - Wall;
 		return;
 	}
 	const ARDSection* S0 = G ? G->GetSection(FIntPoint::ZeroValue) : nullptr;
-	if (Now < Until || !bHers || !S0 || S0->IsBuilding() || G->IsCoverUp16()) return;
+	if (Now < Until || !bHers || !S0 || S0->IsBuilding() || G->IsCoverUp16() || (IsWildRun() && !G->IsWildReady())) return;
 	URDCombatComponent* C = Cb.Get();
 	switch (Stage)
 	{
@@ -383,7 +392,7 @@ void URDRunSim::Tick(float Dt)
 		W->TimeSeconds = 1024.0 * (FMath::FloorToDouble(W->TimeSeconds / 1024.0) + 1.0); W->UnpausedTimeSeconds = W->TimeSeconds;
 		ARDMonster::NextSimId = 1; FMath::RandInit(Seed); FMath::SRandInit(Seed); R.Initialize(Seed);
 		// (every set of rooms built whole in the frame it is asked for: 6 ms of it a frame was another number of frames on each machine)
-		G->SetFrameBudget(1e9f);
+		G->SetFrameBudget(1e9f); if (IsWildRun()) G->WildBuildBudgetMs = 1e9f;          // (a chunk of the wilds made whole too)
 		// (the two settings of the Gameplay page set here and never through their setters, which write the player's own file)
 		G->Difficulty = FMath::Clamp(Difficulty, 0, 3); G->bKeepItemsOnDeath = bKeep;
 		if (BossBand.X >= 0) G->FinalBossMinions = FIntPoint(BossBand.X, FMath::Max(BossBand.X, BossBand.Y));
@@ -404,7 +413,7 @@ void URDRunSim::Tick(float Dt)
 			if (Big < 0 || !G->DebugPlaceFinalBoss(FIntPoint::ZeroValue, Big)) { Finish(TEXT("the final boss was not set"), false); break; }
 		}
 		for (const TPair<FName, int32>& K : Kit) C->AddItem(K.Key, K.Value);
-		if (StartAt.IsSet())
+		if (StartAt.IsSet() && !IsWildRun())
 		{
 			const FVector To(StartAt->X, StartAt->Y, G->GetStartRoomCenter().Z); G->GenerateSectionNow(G->WorldToSection(To));
 			Ch->SetActorLocation(To + FVector(0, 0, 100), false, nullptr, ETeleportType::TeleportPhysics); Ch->GetCharacterMovement()->StopMovementImmediately();
@@ -413,6 +422,7 @@ void URDRunSim::Tick(float Dt)
 	case RDRunGo:
 	{
 		RunT0 = LastNow = TierT0 = Now; Open = G->GetHighestOpenTier();
+		if (FString No; IsWildRun() && !WildBegin(No)) { Finish(No, false); break; }
 		// (an open list stops the game: in a run nothing does)
 		C->bInventoryPausesGame = false;
 		Map = W->GetMapName();
@@ -425,6 +435,7 @@ void URDRunSim::Tick(float Dt)
 		O->SetNumberField(TEXT("max_hp"), RDRunRound(C->GetMaxHealth())); O->SetNumberField(TEXT("max_mana"), RDRunRound(C->GetMaxMana()));
 		TArray<FString> Ws, Is; for (const FRDWeaponDef& X : G->Weapons) Ws.Add(X.Name.ToString()); for (const FName& N : C->CarriedOrder) Is.Add(N.ToString());
 		RDRunStrings(O, TEXT("weapons"), Ws); RDRunStrings(O, TEXT("items"), Is);
+		if (IsWildRun()) WildStart(O);
 		Emit(TEXT("start"), O, true);
 		if (Mode == TEXT("map"))
 		{
@@ -449,7 +460,10 @@ void URDRunSim::Tick(float Dt)
 /** no way out of this level: F by the way back to the town (its spot beside the start hall's forge) opened a map the servers' package has not */
 void URDRunSim::ShutWays()
 {
-	ARDDungeonGenerator* G = Gen.Get(); if (!G || !G->bTownLink || G->bTown) return;
+	ARDDungeonGenerator* G = Gen.Get(); if (!G) return;
+	// (out in the wilds: no save written, no dungeon entered; a cave's mouth is left alone by the pilot)
+	if (IsWildRun()) { G->bAutosave = false; G->bTravelDryRun = true; return; }
+	if (!G->bTownLink || G->bTown) return;
 	G->CastleWayBack = FVector::ZeroVector; G->bTravelDryRun = true;          // (ReturnToTown then only says so: a boss's teleporter asks it too)
 }
 
@@ -482,9 +496,9 @@ void URDRunSim::WatchThings(bool bSay)
 	for (const FRDWeaponDef& W : G->Weapons) if (!W.Item.IsNone() && !W.bScroll) Have.FindOrAdd(W.Item)++;
 	if (bSay)
 	{
-		const TSharedRef<FJsonObject> Got = RDRunLine(); int32 N = 0;
-		for (const TPair<FName, int32>& P : Have) if (const int32 D = P.Value - Things.FindRef(P.Key); D > 0) { Got->SetNumberField(P.Key.ToString(), D); ++N; }
-		if (N > 0) { const TSharedRef<FJsonObject> O = RDRunLine(); O->SetObjectField(TEXT("got"), Got); Emit(TEXT("item"), O); }
+		const TSharedRef<FJsonObject> Got = RDRunLine(); TMap<FName, int32> New;
+		for (const TPair<FName, int32>& P : Have) if (const int32 D = P.Value - Things.FindRef(P.Key); D > 0) { Got->SetNumberField(P.Key.ToString(), D); New.Add(P.Key, D); }
+		if (New.Num() > 0) { const TSharedRef<FJsonObject> O = RDRunLine(); O->SetObjectField(TEXT("got"), Got); if (IsWildRun()) WildFound(New, O); Emit(TEXT("item"), O); }
 		if (C->ItemsUsed != PrevUsed)
 			for (const TPair<FName, int32>& P : Things) if (P.Value > Have.FindRef(P.Key)) if (const int32 Ix = G->FindItem(P.Key); Ix >= 0 && G->Items[Ix].Kind != ERDItemKind::Component) Feature(TEXT("item"), RDRunKindName(G->Items[Ix].Kind));
 	}
@@ -558,11 +572,10 @@ void URDRunSim::EndFight(double Now, bool bFell)
 	Emit(TEXT("fight"), O);
 }
 
-void URDRunSim::Watch(double Now)
+/** her death, her coming back */
+void URDRunSim::WatchDeath(double Now, const FVector& L, FIntPoint Sc)
 {
-	ARDDungeonGenerator* G = Gen.Get(); URDCombatComponent* C = Cb.Get(); const FVector L = Her->GetActorLocation(); const FIntPoint Sc = G->WorldToSection(L);
-	WatchFight(Now);
-	// ---- her death, her coming back
+	ARDDungeonGenerator* G = Gen.Get(); URDCombatComponent* C = Cb.Get();
 	if (C->IsDead() && !bWasDead)
 	{
 		EndFight(Now, true);
@@ -585,6 +598,13 @@ void URDRunSim::Watch(double Now)
 	}
 	if (!C->IsDead() && bWasDead) { Goal = FGoal(); bRepath = true; MovedAt = L; MovedT = Now; NextGoal = 0.0; NextUpkeep = Now + 1.0; if (!C->IsRunMode()) C->SetRunMode(true); C->SetScriptedOnly(false); WatchThings(false); }
 	bWasDead = C->IsDead();
+}
+
+void URDRunSim::Watch(double Now)
+{
+	ARDDungeonGenerator* G = Gen.Get(); URDCombatComponent* C = Cb.Get(); const FVector L = Her->GetActorLocation(); const FIntPoint Sc = G->WorldToSection(L);
+	WatchFight(Now);
+	WatchDeath(Now, L, Sc);
 	// ---- rooms as she comes into them
 	if (const ARDSection* S = G->GetSection(Sc))
 		if (const int32 Rm = S->RoomAt(L); Rm >= 0 && !RoomsIn.Contains(FIntVector(Sc.X, Sc.Y, Rm)))
@@ -1224,6 +1244,38 @@ bool URDRunSim::WorkGoal(double Now, ARDSection* S, const FVector& L)
 	}
 }
 
+/** a fight that comes to nothing */
+void URDRunSim::WatchFoe(double Now, ARDMonster* Foe, const FVector& L)
+{
+	ARDDungeonGenerator* G = Gen.Get(); URDCombatComponent* C = Cb.Get();
+	// ---- a foe neither of them reaches: beside it, then (the third time) it is taken away; both are said
+	// (being hurt is a fight, but not for ever: the Rogue struck at one that shot her from where no blow of hers reached, two hours on, her potions and her rest keeping her up)
+	if (!bWasFoe || C->DamageDealt > FoeGain || (FoeWatched == Foe && Foe->GetHealth() < FoeHp)) { FoeGain = C->DamageDealt; FoeGainT = Now; }
+	if (Now - FoeGainT < 150.0 && (FoeWatched != Foe || C->DamageDealt > FoeDealt || Foe->GetHealth() < FoeHp || Now - C->LastHurtTime < 1.0)) { if (FoeWatched != Foe) FoeRow = 0; FoeWatched = Foe; FoeT = Now; FoeDealt = C->DamageDealt; FoeHp = Foe->GetHealth(); }
+	else if (Now - FoeT > 45.0)
+	{
+		FoeT = Now; FoeWatched = Foe; FoeGainT = Now - 100.0;
+		if (++FoeRow < 3) { const FVector At = Foe->GetActorLocation(); Rescue(Now, FString::Printf(TEXT("a foe not reached: %s"), *Foe->MonsterName.ToString()), &At); }
+		else { const TSharedRef<FJsonObject> O = RDRunLine(); O->SetStringField(TEXT("why"), FString::Printf(TEXT("a foe nobody reaches taken away: %s"), *Foe->MonsterName.ToString())); RDRunSec(O, G->WorldToSection(L)); Emit(TEXT("rescue"), O, true); ++Rescues; ++TierRescues; Foe->ApplyDamage(1e7f, nullptr); }
+		return;
+	}
+	// (autoplay has the path in a fight; the goal's time stands)
+	bWasFoe = true;
+}
+
+/** a caster out of mana stands until she has some of it */
+bool URDRunSim::RestForMana(double Now, const FVector& L)
+{
+	ARDDungeonGenerator* G = Gen.Get(); URDCombatComponent* C = Cb.Get();
+	if (C->GetMaxMana() > 0.f && !G->IsArenaHolding())
+	{
+		const float Mp = C->GetMana() / C->GetMaxMana();
+		if (Now < RestUntil) { if (Mp < 0.7f && !FoeNear(1500.f)) { G->AutoplayPath = { L }; bRepath = true; return true; } RestUntil = 0.0; }
+		else if (Mp < 0.3f && Now - RestT > 60.0 && !FoeNear(1500.f)) { RestT = Now; RestUntil = Now + 25.0; return true; }
+	}
+	return false;
+}
+
 void URDRunSim::Steer(double Now, float Dt)
 {
 	ARDDungeonGenerator* G = Gen.Get(); URDCombatComponent* C = Cb.Get(); const FVector L = Her->GetActorLocation(); ARDSection* S = G->GetSection(G->WorldToSection(L));
@@ -1234,22 +1286,7 @@ void URDRunSim::Steer(double Now, float Dt)
 	// ---- a minute in one place (not in a fight that goes on, not resting): put on a free tile, and that is said
 	if (FVector::Dist2D(L, MovedAt) > 150.f || Now < RestUntil) { MovedAt = L; MovedT = Now; }
 	if (Now - MovedT > 60.0 && Now - C->LastHurtTime > 30.0 && Now - Fight.LastBlow > 30.0) { Rescue(Now, TEXT("has not moved for a minute")); return; }
-	if (Foe)
-	{
-		// ---- a foe neither of them reaches: beside it, then (the third time) it is taken away; both are said
-		// (being hurt is a fight, but not for ever: the Rogue struck at one that shot her from where no blow of hers reached, two hours on, her potions and her rest keeping her up)
-		if (!bWasFoe || C->DamageDealt > FoeGain || (FoeWatched == Foe && Foe->GetHealth() < FoeHp)) { FoeGain = C->DamageDealt; FoeGainT = Now; }
-		if (Now - FoeGainT < 150.0 && (FoeWatched != Foe || C->DamageDealt > FoeDealt || Foe->GetHealth() < FoeHp || Now - C->LastHurtTime < 1.0)) { if (FoeWatched != Foe) FoeRow = 0; FoeWatched = Foe; FoeT = Now; FoeDealt = C->DamageDealt; FoeHp = Foe->GetHealth(); }
-		else if (Now - FoeT > 45.0)
-		{
-			FoeT = Now; FoeWatched = Foe; FoeGainT = Now - 100.0;
-			if (++FoeRow < 3) { const FVector At = Foe->GetActorLocation(); Rescue(Now, FString::Printf(TEXT("a foe not reached: %s"), *Foe->MonsterName.ToString()), &At); }
-			else { const TSharedRef<FJsonObject> O = RDRunLine(); O->SetStringField(TEXT("why"), FString::Printf(TEXT("a foe nobody reaches taken away: %s"), *Foe->MonsterName.ToString())); RDRunSec(O, S->Coord); Emit(TEXT("rescue"), O, true); ++Rescues; ++TierRescues; Foe->ApplyDamage(1e7f, nullptr); }
-			return;
-		}
-		// (autoplay has the path in a fight; the goal's time stands)
-		bWasFoe = true; return;
-	}
+	if (Foe) { WatchFoe(Now, Foe, L); return; }
 	if (bWasFoe) { bWasFoe = false; bRepath = true; G->AutoplayGoal = RDRunFar; }          // (what it gave up in the fight was not this goal)
 	G->AutoplayDoing.Reset();          // (its words of a while ago are no news: what stands in it at the next line was said since)
 	// ---- autoplay gave its goal up: its feet are stuck
@@ -1260,12 +1297,7 @@ void URDRunSim::Steer(double Now, float Dt)
 	else if (Now - ProgressT > 1200.0) { ProgressT = Now; bCarry = true; }
 	G->AutoplayGoal = RDRunFar; G->bAutoplayHunting = false; G->AutoplayGoalKind = 0; G->AutoplayPrey = nullptr;
 	// ---- a caster out of mana waits for some of it
-	if (C->GetMaxMana() > 0.f && !G->IsArenaHolding())
-	{
-		const float Mp = C->GetMana() / C->GetMaxMana();
-		if (Now < RestUntil) { if (Mp < 0.7f && !FoeNear(1500.f)) { G->AutoplayPath = { L }; bRepath = true; return; } RestUntil = 0.0; }
-		else if (Mp < 0.3f && Now - RestT > 60.0 && !FoeNear(1500.f)) { RestT = Now; RestUntil = Now + 25.0; return; }
-	}
+	if (RestForMana(Now, L)) return;
 	if (Goal.Kind != RDGoNone)
 	{
 		Goal.Left -= Dt;
@@ -1431,6 +1463,7 @@ bool URDRunSim::Snag(double Now, ARDSection* S, const FVector& L)
 /** put somewhere she could have walked to: the nearest free tile (each time in a row one farther), the start hall after three; or beside At */
 void URDRunSim::Rescue(double Now, const FString& Why, const FVector* At, bool bExact)
 {
+	if (IsWildRun()) { WildRescue(Now, Why, At); return; }
 	ARDDungeonGenerator* G = Gen.Get(); ACharacter* Ch = Cast<ACharacter>(Her.Get()); if (!Ch) return;
 	const FVector L = Ch->GetActorLocation(), Near = At ? *At : L; FVector To = G->GetStartRoomCenter(); FString Where = TEXT("the start hall");
 	if (!At && RescueRow < 3) RescueRow = Now - LastRescueT < 240.0 && FVector::Dist2D(L, LastRescueAt) < 1500.f ? RescueRow + 1 : 0;

@@ -4,7 +4,7 @@
 #   run_round.ps1 -Tag a28 -Out <dir> [-NoBuild] -Stages "887_wilderness.py|data;975_clutter26.py|level" `
 #                 -Runs "888|scrub18,lod16|a28w;884|town|a28t;868|fountain26|a28m;868c|cave16|a28c;868s|menu25|a28s"
 #
-# A run is "<kind>|<steps>|<tag>": 884 (brokenspire -Light), 888 (the wilds -Light), 868 (mistward_castle), 868c (caves),
+# A run is "<kind>|<steps>|<tag>": 884 (brokenspire -Light), 888 (the wilds -Light), 868 (mistward_castle), 868c (caves), 868k (bunkers),
 # 868s (mistward_castle_select). Each run's output is <Out>\<tag>.txt; <Out>\<Tag>_summary.txt gets its last line;
 # <Out>\<Tag>_done.txt is written at the end ("done", or why it stopped). The records are
 # claude_ue5\SourceArt\<area>\test_<tag>.json: read their `failed` lists.
@@ -51,6 +51,7 @@ foreach ($r in ($Runs -split ';' | Where-Object { $_ })) {
             '884' { & .\pipeline\unreal\884_brokenspire_test.ps1 $steps $t $Max884 -Light *> "$Out\$t.txt" }
             '888' { & .\pipeline\unreal\888_wilderness_test.ps1 $steps $t $Max888 -Light *> "$Out\$t.txt" }
             '868c' { & .\pipeline\unreal\868_mistward_test.ps1 $steps $t 5400 caves *> "$Out\$t.txt" }
+            '868k' { & .\pipeline\unreal\868_mistward_test.ps1 $steps $t 5400 bunkers *> "$Out\$t.txt" }
             '868s' { & .\pipeline\unreal\868_mistward_test.ps1 $steps $t $Max868 mistward_castle_select *> "$Out\$t.txt" }
             default { & .\pipeline\unreal\868_mistward_test.ps1 $steps $t $Max868 mistward_castle *> "$Out\$t.txt" }
         }

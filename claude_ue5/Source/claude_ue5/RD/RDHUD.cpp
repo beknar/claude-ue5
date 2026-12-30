@@ -38,6 +38,7 @@ static FLinearColor RDFloor(ERDRoomKind K, bool bCorridor)
 	case ERDRoomKind::SpeedFountain: return FLinearColor(0.42f, 0.58f, 0.40f); case ERDRoomKind::ManaFountain: return FLinearColor(0.36f, 0.44f, 0.66f);
 	case ERDRoomKind::Arena: return FLinearColor(0.60f, 0.40f, 0.24f); case ERDRoomKind::TrapGauntlet: return FLinearColor(0.52f, 0.30f, 0.34f);
 	case ERDRoomKind::Vault: return FLinearColor(0.70f, 0.60f, 0.30f); case ERDRoomKind::ThroneRoom: return FLinearColor(0.58f, 0.32f, 0.46f);
+	case ERDRoomKind::VehicleHall: return FLinearColor(0.60f, 0.47f, 0.20f);
 	default: return FLinearColor(0.40f, 0.38f, 0.35f);
 	}
 }
@@ -496,7 +497,8 @@ void ARDHUD::DrawCombat(float Sc)
 			const bool bOn = Wp.bAlongside ? Cb->GetAttackIndex() == I : I == Cb->GetWeaponIndex();
 			const FVector2D S0(A.X + Pd + J * (Sw + Gp), A.Y + 76.f * Sc + Mb + Hx), S1 = S0 + FVector2D(Sw, 66.f * Sc);
 			// (a found weapon: what is left of its durability)
-			const FString Dur = Wp.Durability > 0.f ? FString::Printf(TEXT("%.0f / %.0f"), Cb->GetWeaponWear(I), Wp.Durability) : FString();
+			// (the list of 2026-12-28, PR 13: a gun: what is in it and the shells carried)
+			const FString Dur = Wp.Gun34.Magazine > 0 ? Cb->GunLine34(I) : Wp.Durability > 0.f ? FString::Printf(TEXT("%.0f / %.0f"), Cb->GetWeaponWear(I), Wp.Durability) : FString();
 			// (painted: the slot's stone and iron, lit when it is the one in use, the weapon's picture on its left)
 			const FName Ic = WeaponIcon(I);
 			// (the picture only where the name and damage still have room beside it: not in three slots)
@@ -2622,6 +2624,8 @@ void ARDHUD::DrawInventory(float Sc)
 				if (!Num.IsEmpty()) Para(Num, Dim, Sc * 1.0f);
 				if (Cb->GetCooldownLeft(Wi) > 0.f) Para(FString::Printf(TEXT("Ready in %.0f s"), FMath::CeilToFloat(Cb->GetCooldownLeft(Wi))), FLinearColor(1.f, 0.6f, 0.4f), Sc);
 			}
+			else
+			if (Wp.Gun34.Magazine > 0) Para(Cb->GunWords34(Wi), RDInk, Sc * 1.05f);          // (the list of 2026-12-28, PR 13)
 			else
 			Para(bMagic ? TEXT("A spell: a bolt flies after the monster you face") : bRanged ? TEXT("A ranged weapon: its bolts fly straight at the monster you face") : TEXT("A melee weapon"), Dim, Sc * 1.05f);
 			// (level 5: a found weapon's type, its ratings out of 10, what is left of it)

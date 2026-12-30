@@ -191,6 +191,11 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon") bool IsDoorCell(int32 Index) const;
 	/** list 34 (RDList34i.cpp): every doorway measured with a body of her size; a hallway's crusher block made low */
 	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List34") TArray<FString> GetDoorways34() const;
+	/** the rooms no path reaches (CountReachableRooms' question), a line a group of them: "<rooms cut off>|<one room>|<kind>|<w>x<h>|<the blocked tiles on the shortest way to it, each: x y (room, kind, shape, size, its lane; or hallway): what stands there>" */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List34") TArray<FString> GetUnreachable34() const;
+	/** a piece allowed on a room's lanes (hearth, altar, forge, dais): laid there, would it shut a doorway off from another or from the room's lane tile? */
+	bool CutsRoom34(int32 RI, const FVector& Loc, float Yaw, const FVector2D& Size) const;
+	bool bLane34 = false;
 	void CrusherLow34(int32 I, UStaticMeshComponent* Block);
 	/** the list of 2026-12-05 (RDList24a.cpp), tests: the doorways' leaves, "<door>|<partner>|<floor x>|<y>|<z>|<normal x>|<y>|<open alpha>|
 	 *  <target>|<leaf mesh>|<leaf component's name>" */
@@ -922,7 +927,9 @@ private:
 	FName PcName(FName Name) const;
 	/** Heaven's theme, or the fortress's Office (the list of 2026-11-22's phase 26): modern lamps, no fires, upright locker doors, the containers' words */
 public:
-	bool IsModernTheme26() const { return Theme == FName(TEXT("Heaven")) || Theme == FName(TEXT("Office")); }
+	bool IsModernTheme26() const { return Theme == FName(TEXT("Heaven")) || Theme == FName(TEXT("Office")) || IsBunkerTheme34(); }
+	/** the list of 2026-12-28, PR 11: a bunker's halls (988): lamps, no fires, upright locker doors, the containers' words, as the offices' */
+	bool IsBunkerTheme34() const { return Theme == FName(TEXT("Bunker")) || Theme == FName(TEXT("BunkerDeep")); }
 public:
 	// ---- the list of 2026-11-22's phase 27: an open theme (the fortress's alien tiers; RDAlien27.cpp)
 	bool IsOpenTheme27() const;
@@ -1509,7 +1516,32 @@ private:
 public:
 	TArray<FString> CaveDressing16() const;
 	float CaveRoomFloor16(int32 RI) const { return CavePlaced16.IsValidIndex(RI) && CavePlaced16[RI].Kit >= 0 ? CavePlaced16[RI].Z : 0.f; }
+public:
+	// ---- the list of 2026-12-28, PR 14 (RDBunkerCar34.cpp): the bunkers' vehicle hall
+	/** a thing no vehicle drives through: a box in plan, turned; its height over the floor (0: nothing stands there, a vehicle keeps off all the same) */
+	struct FBlock34 { FVector2D C = FVector2D::ZeroVector, H = FVector2D::ZeroVector; float Yaw = 0.f, Tall = 0.f; };
+	struct FHall34
+	{
+		int32 Room = -1;
+		FBox2D Floor;          // (its walls' line, world)
+		float Z = 0.f;
+		TArray<FBlock34> Blocks;
+		FVector Gate = FVector::ZeroVector, Chest = FVector::ZeroVector;
+		float GateYaw = 0.f;          // (into the hall)
+	};
+	FHall34 Hall34;
+	/** its vehicle put at the gate (burnt out already: the one she killed before) */
+	class ARDBunkerCar34* LayHallCar34(FName Def, int32 AtTier, bool bWrecked);
+	class ARDBunkerCar34* GetHallCar34() const;
+	/** the block of this set that is its hall (-1: it has none) */
+	int32 HallBlock34() const;
+	/** tests: "room|min x|min y|max x|max y|floor z|ceiling cm|gate x|gate y|gate yaw|doors", then a line a block "x|y|half x|half y|yaw|tall" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List34") TArray<FString> GetHall34() const;
 private:
+	void PlanHall34(int32 RI);
+	void FurnishHall34(int32 RI);
+	void PlaceHallCar34();
+	void RaiseHall34(FRoom& Rm);
 	static int64 EdgeKey(FIntPoint A, FIntPoint B);
 
 	void Plan(FRandomStream& R);

@@ -237,6 +237,7 @@ void URDCombatComponent::SelectWeapon(int32 Index)
 	Hold(WeaponComp, W.Mesh, W.HandBone, W.Grip);
 	Hold(OffHandComp, W.OffHandMesh, W.OffHandBone, W.OffHandGrip);
 	UpdateFlail29(W);          // (the list of 2026-12-17, PR 17: a flail's chain and head swung, else none)
+	GunDrawn34(Index);          // (the list of 2026-12-28, PR 13: a gun drawn: its magazine, a club with no shells; the last one's reload let go)
 	UpdateLeftHand();          // (mistward: a shield or a torch in her left hand instead)
 	UpdateWalkSpeed();
 	for (int32 I = 0; I < HolsterComps.Num(); ++I)
@@ -332,7 +333,8 @@ float URDCombatComponent::GetDamageOf(int32 Index) const
 		* Generator->TierPowerOf(W) * AmbushMul(Index) * SpellBoostMul(W)          // (the sixth phase: the Mage's spell boosts)
 		* (1.f + GetMightBuff14())          // (the list of 2026-11-16's sixth phase: an elixir's or a meal's might)
 		* (1.f + GetSocketDamage16(Index))          // (the list of 2026-11-22's caves: a red stone in this weapon or her armour)
-		* (1.f + GetCharm16(TEXT("damage")));          // (phase 14: a charm's)
+		* (1.f + GetCharm16(TEXT("damage")))          // (phase 14: a charm's)
+		* (W.bSpell && !W.BoltMesh ? 1.f + GetCharm16(TEXT("spells")) : 1.f);          // (the list of 2026-12-28, PR 13: the reactor focus)
 }
 
 float URDCombatComponent::GetBonusOf(int32 Index) const
@@ -370,6 +372,7 @@ bool URDCombatComponent::StartAttackWith(int32 Index)
 	const FRDWeaponDef* W = Generator && Generator->Weapons.IsValidIndex(Index) ? &Generator->Weapons[Index] : nullptr;
 	USkeletalMeshComponent* M = Body();
 	if (!W || !M || bDead || AttackTime >= 0.f || RollTime >= 0.f || W->Attacks.Num() == 0 || bInventoryOpen || bCraftOpen || bBlocking) return false;
+	if (!GunReady34(Index)) return false;          // (the list of 2026-12-28, PR 13: a gun being loaded, or empty: it loads; none left: a club's blow)
 	// (the list of 2026-11-11: "martial artist should be able to do all of her chi moves even without a monster around, but if
 	// there's not a monster around, it should not take any mana": a chi attack (a bolt spell with a range of its own) with no
 	// monster within its range that she can see is made at no mana)
@@ -878,6 +881,7 @@ void URDCombatComponent::TickComponent(float Dt, ELevelTick TickType, FActorComp
 	TickBreath16(Dt);          // (phase 13: under a flooded tunnel's water)
 	TickCharms16(Dt);          // (phase 14: a relic's bleeding, a charm's speed)
 	TickFogCough31(Dt);          // (the list of 2026-12-24, PR 13: the port's fog on her lungs)
+	if (bGun34On) TickGun34(Dt);          // (the list of 2026-12-28, PR 13: the drawn gun's reload)
 	// (the third list: the slashes' burning ground and pulls; quick slots for weapons found or spells learned)
 	if (SlashAreas.Num() > 0 || Echoes.Num() > 0) TickSlashAreas(Dt);          // (the Echo slash's hits too: they waited for an area that never came)
 	if (Generator->Secondaries.Num() > 0) TickSecondary(Dt);          // (the sixth phase's abilities)
@@ -967,6 +971,7 @@ void URDCombatComponent::TickComponent(float Dt, ELevelTick TickType, FActorComp
 			// with it) or a spell that is no bolt (counted here))
 			bAmbushApplying = bAmbushArmed;
 			if (S && S->Kind != ERDSpellKind::Bolt) { ReleaseSpell(AttackIndex); if (bAmbushArmed) ++Ambushes; }
+			else if (IsGun34(AttackIndex)) ShootGun34();          // (the list of 2026-12-28, PR 13)
 			else if (bSpell) LaunchBolt();
 			else Strike();
 			bAmbushApplying = false; bAmbushArmed = false;
@@ -1055,6 +1060,7 @@ void URDCombatComponent::ClearItems()
 	TakeOffArmour();
 	WornRings.Reset(); UpdateMaxima();
 	Sockets16.Reset();          // (the list of 2026-11-22's caves: a new game's gear holds no stones; RestoreCarry gives hers back after)
+	GunMags34.Reset();          // (the list of 2026-12-28, PR 13: a new game's guns come loaded)
 	GearWards29.Reset(); SpellWards29.Reset(); WardsSet29 = WardsRefused29 = 0;          // (the list of 2026-12-17, PR 23: nor wards)
 	ReadyAt.Reset(); SpellsLearned = WeaponsBrokenDown = 0;
 	Carried.Reset(); CarriedOrder.Reset(); ArmourWear.Reset();
@@ -1849,7 +1855,7 @@ bool URDCombatComponent::Craft(FName Item)
 		return false;
 	}
 	for (const TPair<FName, int32>& T : Take) RemoveCarried(T.Key, T.Value);
-	AddItem(Generator->BrewName29(Rc, Take), 1);          // (the list of 2026-12-17, PR 22: a ward's roll from the components taken; any other its item)
+	AddItem(Generator->BrewName29(Rc, Take), FMath::Max(Rc.Makes34, 1));          // (the list of 2026-12-17, PR 22: a ward's roll from the components taken; any other its item)
 	++ItemsCrafted;
 	{
 		const FName St = Generator->RecipeStation(Rc);
@@ -2832,7 +2838,8 @@ void URDCombatComponent::Burst(FBolt& B, const FVector& At, ARDMonster* Direct)
 	if (Direct && !Direct->IsDead())
 	{
 		Hurt(Direct, Dmg, At);
-		if (const FRDSlashDef* Sl = SlashOf(B.Weapon)) SlashHit(*Sl, Direct, Dmg, At, true);      // (the third list: the slash lands with the bolt)
+		// (the list of 2026-12-28, PR 13: once a gun's shot, with the whole shot's damage, however many of its pellets land)
+		if (const FRDSlashDef* Sl = SlashOf(B.Weapon); Sl && (B.Shot34 == 0 || B.Shot34 != SlashShot34)) { SlashShot34 = B.Shot34; SlashHit(*Sl, Direct, B.Shot34 > 0 ? B.Whole34 : Dmg, At, true); }      // (the third list: the slash lands with the bolt)
 	}
 	for (ARDMonster* Mo : Generator->GetMonsters())
 	{
@@ -2842,7 +2849,7 @@ void URDCombatComponent::Burst(FBolt& B, const FVector& At, ARDMonster* Direct)
 		if (Gap > W.BoltSplash || FMath::Abs(C.Z - At.Z) > Mo->GetCapsuleComponent()->GetScaledCapsuleHalfHeight() + 80.f) continue;
 		Hurt(Mo, Dmg * 0.5f, C + ((At - C) * FVector(1, 1, 0)).GetSafeNormal() * Mo->GetCapsuleComponent()->GetScaledCapsuleRadius() * 0.8f);
 	}
-	if (bAny) { LastHitTime = GetWorld()->GetTimeSeconds(); WearOut(B.Weapon); }       // (a bolt that hit wears its weapon)
+	if (bAny) { LastHitTime = GetWorld()->GetTimeSeconds(); if (B.Shot34 == 0 || B.Shot34 != WornShot34) WearOut(B.Weapon); WornShot34 = B.Shot34; }       // (a bolt that hit wears its weapon; a gun's shot once)
 	(Direct ? BoltsOnMonsters : BoltsElsewhere)++;
 	LastBurstAt = At; LastBoltFlown = B.Flown;
 }

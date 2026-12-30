@@ -1,0 +1,190 @@
+{
+ "tag": "k34fw",
+ "plan": [
+  "bunkerdoor34"
+ ],
+ "level": "brokenspire",
+ "steps": [
+  {
+   "step": "bunkerdoor34",
+   "ok": true,
+   "level_named": "/Game/RandomDungeon/Maps/bunkers",
+   "went": "door|67215529",
+   "before": {
+    "prompt": "listen at the bunker door",
+    "laid": false,
+    "guards": 0
+   },
+   "door": {
+    "id": 67215529,
+    "tier": 1,
+    "planned": 5,
+    "left": 5,
+    "biome": "wasteland",
+    "knocked": false,
+    "cleared": false
+   },
+   "guards": [
+    {
+     "kind": "Raider_Shotgun32_1",
+     "named": true,
+     "tier": 1,
+     "out_m": 3.7,
+     "from_door_m": 5.9,
+     "feet_cm": 1.6
+    },
+    {
+     "kind": "Raider_Axe32_2",
+     "named": true,
+     "tier": 1,
+     "out_m": 5.3,
+     "from_door_m": 6.0,
+     "feet_cm": 1.4
+    },
+    {
+     "kind": "Raider_Axe32_2",
+     "named": true,
+     "tier": 1,
+     "out_m": 2.8,
+     "from_door_m": 2.9,
+     "feet_cm": 2.3
+    },
+    {
+     "kind": "Raider_Pistol32_1",
+     "named": true,
+     "tier": 1,
+     "out_m": 5.2,
+     "from_door_m": 5.8,
+     "feet_cm": 2.3
+    },
+    {
+     "kind": "Raider_Pistol32_2",
+     "named": true,
+     "tier": 1,
+     "out_m": 2.6,
+     "from_door_m": 5.2,
+     "feet_cm": 3.0
+    }
+   ],
+   "picture": true,
+   "f": [
+    {
+     "standing": 5,
+     "left": 5,
+     "prompt": "the bunker's door is held: 5 guards left",
+     "says": "The door does not open while its guards stand: 5 left.",
+     "still_here": true
+    },
+    {
+     "standing": 4,
+     "left": 4,
+     "prompt": "the bunker's door is held: 4 guards left",
+     "says": "The door does not open while its guards stand: 4 left.",
+     "still_here": true
+    },
+    {
+     "standing": 3,
+     "left": 3,
+     "prompt": "the bunker's door is held: 3 guards left",
+     "says": "The door does not open while its guards stand: 3 left.",
+     "still_here": true
+    },
+    {
+     "standing": 2,
+     "left": 2,
+     "prompt": "the bunker's door is held: 2 guards left",
+     "says": "The door does not open while its guards stand: 2 left.",
+     "still_here": true
+    },
+    {
+     "standing": 1,
+     "left": 1,
+     "prompt": "the bunker's door is held: 1 guard left",
+     "says": "The door does not open while its guards stand: 1 left.",
+     "still_here": true
+    }
+   ],
+   "prompt_open": "go down into the bunker",
+   "left_open": 0,
+   "kept_dead": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "away_laid": false,
+   "again": {
+    "laid": true,
+    "guards": 0,
+    "left": 0,
+    "dead": 5
+   },
+   "saved": true,
+   "loaded": {
+    "id": 67215529,
+    "laid": true,
+    "guards": 0,
+    "left": 0,
+    "dead": 5
+   },
+   "prompt_in": "go down into the bunker",
+   "level": "bunkers",
+   "inside": {
+    "key": "bunker:67215529",
+    "game_tiers": [
+     1,
+     2
+    ],
+    "way_back": "the bunker's door",
+    "title": "The Bunker"
+   },
+   "inside_picture": true,
+   "return_line": "button|Return to the bunker's door",
+   "back": {
+    "from_return_at_m": 0.0,
+    "before_door_m": 3.0,
+    "aside_m": 0.0,
+    "over_ground_cm": 84,
+    "faces_out": 1.0,
+    "swimming": false
+   },
+   "cleared": true,
+   "prompt_after": "go down into the bunker",
+   "map_picture": true,
+   "conds": {
+    "no_error": true,
+    "before_listen": true,
+    "four_to_six": true,
+    "kinds_named": true,
+    "their_tier": true,
+    "before_the_door": true,
+    "on_the_ground": true,
+    "f_counts": true,
+    "f_refused": true,
+    "opens": true,
+    "kept_dead": true,
+    "gone_when_far": true,
+    "dead_after_a_walk": true,
+    "dead_after_a_load": true,
+    "went_in": true,
+    "its_key_and_tier": true,
+    "way_back_named": true,
+    "back_before_the_door": true,
+    "cleared_marked": true,
+    "door_stays_open": true
+   },
+   "failed": []
+  }
+ ],
+ "windows_hidden": "claude_ue5 - Unreal Editor, Message Log",
+ "square_dyn_res_found": 1,
+ "shots": [
+  "wd_k34fw_bunkerdoor34_guards.png",
+  "wd_k34fw_bunkerdoor34_inside.png",
+  "wd_k34fw_bunkerdoor34_map.png"
+ ],
+ "error": null,
+ "saves_put_back": 0,
+ "windows_shown_again": 2
+}

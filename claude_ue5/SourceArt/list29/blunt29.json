@@ -11,7 +11,7 @@
  "sound_key": "Blunt",
  "dest": "/Game/RandomDungeon/Blunt29",
  "audio_dest": "/Game/RandomDungeon/Audio/Blunt29",
- "maps": ["random_dungeonmagic_level5", "brokenspire", "mistward_castle", "vel_morrath", "war_engine", "sewers", "kethrys_spire", "heaven_fortress", "caves", "martial_arts"],
+ "maps": ["random_dungeonmagic_level5", "brokenspire", "mistward_castle", "vel_morrath", "war_engine", "sewers", "kethrys_spire", "heaven_fortress", "caves", "bunkers", "martial_arts"],
  "one_handed": ["mace", "hammer", "flail"],
  "two_handed": ["maul", "staff"],
  "likes": {

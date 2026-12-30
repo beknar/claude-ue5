@@ -173,6 +173,9 @@ Measured first, in a Shipping and a Development package, because three causes we
 - **Runs:** six heroes, land of tiers 1 to 5 first (the castle's own), then one region of each climate; three seeds.
 - **Answers, in `docs/dungeon_runs.md`:** can each class find what her own crafts and her gear need, in how long, and does any class gain or lose by the wilds.
 - **Tests:** one hero's first hour on this machine beside the same hour drawn; two runs of a seed; the table's parts against what the runs found.
+- **As written (2026-12-29; checked by the compiler for types only, not built or run):** `RDRunWild.cpp` are methods of the dungeon's pilot class, which shares its fights, deaths, potions, gear and crafting. She is put in the land asked for at the start, then walks by A* over the world's own ground.
+  She takes what the world lists and the game lays near her, and makes recipes at the wilds' tables and, by the map, at a town's stations half way and at the end. Another place of the land by the map comes when nothing is left or ten minutes gave nothing.
+  Left out: caves, the structures' levers, climbs and wards, trade, riding, swimming, and locks where someone would notice (`steal=1` takes them). She does not sleep. A run's continent comes from its seed. No property was added, so the servers' program can be built without a new cook once a package holds `brokenspire`. How to ask for it: `docs/headless.md`, "Gathering in the wilds".
 
 ## PR 11: the bunker dungeons (`988_bunkers34.py`, level `bunkers`; C++ `RDBunker34.cpp`)
 
@@ -187,6 +190,8 @@ Measured first, in a Shipping and a Development package, because three causes we
 - **Every list of maps** a stage or the package goes by takes `bunkers`: the survey found twelve.
 - `rd.Bunkers34`. **Tests:** `888 bunkerdoor34 -Light` (guards, the door shut and open, in and out where she came from), `868 bunker34 -lv bunkers` (two tiers of the right number at three depths, every room reached,
   nothing of the castle left, no gap in the walls, saved and loaded), the package's run `bunker`.
+- **As built (2026-12-30):** as planned, and measured in [bunkers](levels/bunkers.md#measured). The code of PRs 12 to 14 came with it (one interlocking piece); their stages, data on the maps and tests follow in their own PRs. Found on the way: in every dungeon a hearth, altar, forge or dais
+  laid on a lane could shut a room off (60 of the castle's 2,205 rooms in 45 sets had no path); it stands along its wall now (`CutsRoom34`, `868 ways34`). The package's run `bunker` waits for PR 17's cook.
 
 ## PR 12: who lives in the bunkers (Blender `bunkerfoes34.py`; `988 foes`)
 

@@ -29,7 +29,7 @@ $KNOWN_BAD = 'LogAssetRegistry: Error: Package is unloadable: .*/Content/(Kitche
 $repo = Split-Path -Parent $PSScriptRoot
 $ue = "E:\Program Files\Epic Games\UE_5.9"
 $proj = "$repo\claude_ue5\claude_ue5.uproject"
-$maps = "/Game/RandomDungeon/Maps/mistward_castle_select", "/Game/RandomDungeon/Maps/brokenspire", "/Game/RandomDungeon/Maps/mistward_castle", "/Game/RandomDungeon/Maps/vel_morrath", "/Game/RandomDungeon/Maps/war_engine", "/Game/RandomDungeon/Maps/sewers", "/Game/RandomDungeon/Maps/kethrys_spire", "/Game/RandomDungeon/Maps/heaven_fortress", "/Game/RandomDungeon/Maps/caves", "/Game/RandomDungeon/Maps/heaven_tower", "/Game/RandomDungeon/Maps/town_building"
+$maps = "/Game/RandomDungeon/Maps/mistward_castle_select", "/Game/RandomDungeon/Maps/brokenspire", "/Game/RandomDungeon/Maps/mistward_castle", "/Game/RandomDungeon/Maps/vel_morrath", "/Game/RandomDungeon/Maps/war_engine", "/Game/RandomDungeon/Maps/sewers", "/Game/RandomDungeon/Maps/kethrys_spire", "/Game/RandomDungeon/Maps/heaven_fortress", "/Game/RandomDungeon/Maps/caves", "/Game/RandomDungeon/Maps/bunkers", "/Game/RandomDungeon/Maps/heaven_tower", "/Game/RandomDungeon/Maps/town_building"
 if (-not $Out) { $Out = "$repo\builds\mistward_castle" }
 # (a relative -Out is the caller's folder: handed on as it is, UnrealAutomationTool archived it under the engine's own folder)
 elseif (-not [IO.Path]::IsPathRooted($Out)) { $Out = Join-Path (Get-Location).Path $Out }
@@ -144,6 +144,8 @@ public static class RDWin {
 @{ name = "fortress_open"; args = @("-RDStartHero=Warrior", "-RDTownGo=dungeon:heaven", "-RDAllKeys", "-RDOpen27", "-RDMarkFile=$mark"); secs = 150; castle = $true; want = "open27|open=1*sky=*|Warrior*" },          # (the mark is written once the sky is 0.99 or more (RDAlien27.cpp): 0.99 read as a failure in the list of 2026-11-26's package)
     # (2026-11-21: the caves under the landmark towers (935): down into the cave level at tier 12 from where she stands)
     @{ name = "caves"; args = @("-RDStartHero=Warrior", "-RDTownGo=cave:12", "-RDMarkFile=$mark"); secs = 90; castle = $true; map = "caves" },
+    # (2026-12-28, the list's PR 11: the wasteland's bunkers (988): down into the bunkers' level at tier 12 from where she stands)
+    @{ name = "bunker"; args = @("-RDStartHero=Warrior", "-RDTownGo=bunker:12", "-RDMarkFile=$mark"); secs = 90; castle = $true; map = "bunkers" },
 # (2026-11-22, the list of 2026-11-20's eighteenth phase: the wilds' runs (RD/RDList15q.cpp): her horse called, mounted and ridden 15 s
 # 3 km out ("horse|<metres>|<still mounted>"); the nearest village reached by the map's travel, its households standing ("village|<name>|
 # <people>"); the nearest broken tower, into its cave by its mouth as F takes her (the caves level's own mark))

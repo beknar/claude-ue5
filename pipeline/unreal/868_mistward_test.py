@@ -179,6 +179,16 @@ The list of 2026-12-09, PR 1 (RD/RDList26a.cpp; each a "failed" list, the old ru
            type; none with rd.Cards29 0 or rd.Types29 0
   lore29   (the list of 2026-12-17, PR 24: 979 lore, RD/RDList29u.cpp, rd.Lore29) the dungeon's books: 400 shelves' draws at the json's
            share (none with rd.Lore29 0), a book given and read: recorded, not placed, no mark, kept, on the recipes' tab
+  bunker34 (the list of 2026-12-28, PR 11: 988, RD/RDBunker34.cpp; -lv bunkers) the bunkers' level at three depths: two tiers of the right
+           numbers and kinds, the castle's systems and pieces gone, every room reached, no gap in the shell, saved and loaded
+  guns34   (the list of 2026-12-28, PR 13: 988 loot, RD/RDGuns34.cpp, rd.Guns34) three heroes with each of the bunkers' guns: held, its shot, the
+           reload, a club without shells, its damage against its tier's crossbow, heard, saved
+  bunkerloot34 (the same; -lv bunkers) the bunkers' own treasure in its containers and draws at three depths and nowhere else, the Warden's set, the
+           charms, the shock wraps, the shells at the anvil
+  bunkercars34 (the list of 2026-12-28, PR 14: 988 vehicles, RD/RDBunkerCar34.cpp, rd.BunkerCars34; -lv bunkers) the vehicle hall, and each of its
+           vehicles: it drives, charges, shoots, never in a wall or a pillar, she always gets out; its weak places; every hero hurts it; its wreck kept
+  bunkerfoes34 (the list of 2026-12-28, PR 12: 988 foes, RD/RDBunkerFoes34.cpp; -lv bunkers) who lives in the bunkers: the kinds and the boss of every
+           tier; each of the eight new ones seen, on its feet, walking, striking or shooting, hurt, dead; a shield, a burst, a turning gun
 Writes SourceArt/mistward/test_<tag>.json and logs "MWTEST done | <tag> | ok / FAILED | ...". Args: plan tag"""
 import unreal, sys, json, math, os, time
 __keep__ = True
@@ -14416,7 +14426,7 @@ def step_wayout34():
                     o_ = unreal.SystemLibrary.get_component_bounds(c_)[0]; n_ += 1
                     if sc.room_at(o_) < 0: out_.append([sd, round(o_.x), round(o_.y), round(o_.z)])
             res["arms"][str(sw)] = {"weapons": n_, "outside": len(out_), "first": out_[:6]}
-        if not res["arms"]["0"]["outside"]: failed.append("the armory's fault was not shown")
+        if not res["arms"]["0"]["outside"] and not g.get_editor_property("bunker34"): failed.append("the armory's fault was not shown")          # (the seeds are the castle's: a bunker's armories have no such table)
         if res["arms"]["1"]["outside"] or not res["arms"]["1"]["weapons"]: failed.append("weapons behind a wall, or none")
         if vault:
             g.restart_play(3411); yield from rwait(1.5); refresh(); g = G["gen"]; g.debug_open_tiers(5, False); yield from wait(0.5); Vs = I2(int(vault[0]), int(vault[1]))
@@ -14436,6 +14446,667 @@ def step_wayout34():
 
 
 STEPS["wayout34"] = step_wayout34
+
+
+def step_ways34():
+    """the list of 2026-12-28, PR 11: every room of nine sets over five seeds has a path from its set's first room (GetUnreachable34 names those without, and what stands on the
+    tiles that shut them in), on this map"""
+    g = G["gen"]; res = {"rooms": 0, "sets": 0, "no_way": []}; failed = []; quiet(True)
+    try:
+        for sd in (3411, 12, 77, 905, 41):
+            yield from restart("Warrior"); g = G["gen"]; g.restart_play(sd); yield from rwait(1.5); refresh(); g = G["gen"]; g.debug_open_tiers(5, False); yield from wait(0.5)
+            for S in (I2(0, 0), I2(1, 0), I2(-1, 0), I2(0, 1), I2(0, -1), I2(1, 1), I2(-1, 1), I2(1, -1), I2(-1, -1)):
+                if not g.is_section_generated(S): g.generate_section_now(S)
+                if not (yield from built(S)): failed.append(f"seed {sd} set {S.x},{S.y} not built"); continue
+                sc = g.get_section(S); res["sets"] += 1; res["rooms"] += sc.get_num_rooms(); res["no_way"] += [f"{sd} ({S.x},{S.y}) {x}" for x in sc.get_unreachable34()]
+        if res["no_way"]: failed.append(f"{len(res['no_way'])} rooms without a way")
+        if res["sets"] < 40: failed.append("too few sets")
+    except Exception as e_:
+        import traceback; res["error"] = str(e_) + traceback.format_exc()[-900:]; failed.append("error")
+    finally: quiet(False)
+    step_result("ways34", not failed, failed=failed, **res)
+
+
+STEPS["ways34"] = step_ways34
+
+
+def bunker34_set(g, si, res, shots):
+    """one set of a bunker's rooms: its theme, floor, rooms by kind, how many a path reaches, the castle's meshes left, the walls, the floor and
+    the ceiling of every room traced from the tiles beside them (a miss is a gap), pictures of some rooms"""
+    S = g.get_section(si); e = {"theme": str(S.get_editor_property("theme")), "floor": round(S.get_actor_location().z), "rooms": S.get_num_rooms(), "reached": S.count_reachable_rooms(), "no_way": [str(x) for x in S.get_unreachable34()], "kinds": {}}
+    P_ = g.get_editor_property("pieces"); ours = set(); castle = set()
+    for k in P_.keys():
+        n = str(k); ms = {x.get_name() for x in (P_[k].mesh, P_[k].moving) if x}
+        if n.startswith("Bunker"): ours |= ms
+        elif "." not in n: castle |= ms
+    castle -= ours | {"Cube"}
+    # (the traps' own meshes and the weapons to find are the game's, the same in every theme: left out, as fortress26 does)
+    for li, fs in (("traps", ("mesh", "missile")), ("weapons", ("mesh",))):
+        for d_ in g.get_editor_property(li):
+            for f_ in fs:
+                try:
+                    m_ = d_.get_editor_property(f_)
+                    if m_: castle.discard(m_.get_name())
+                except Exception: pass
+    n = {}
+    for comp in S.get_components_by_class(unreal.StaticMeshComponent):
+        m = comp.get_editor_property("static_mesh")
+        if not m or not comp.is_visible() or is_pickup(comp): continue
+        n[m.get_name()] = n.get(m.get_name(), 0) + (comp.get_instance_count() if isinstance(comp, unreal.InstancedStaticMeshComponent) else 1)
+    e["ours"] = sum(v for k, v in n.items() if k in ours); e["castle_left"] = {k: v for k, v in n.items() if k in castle}
+    ts = g.get_editor_property("tile_size"); fl = S.get_actor_location().z; gaps = []; tried = {"wall": 0, "floor": 0, "ceiling": 0}
+    def hit(a, b):
+        h_ = unreal.SystemLibrary.line_trace_single(G["w"], a, b, unreal.TraceTypeQuery.ECC_VISIBILITY, False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
+        t_ = h_.to_tuple() if h_ else None
+        return bool(t_ and t_[0])
+    for ri in range(S.get_num_rooms()):
+        kn = str(S.get_room_kind(ri)); e["kinds"][kn] = e["kinds"].get(kn, 0) + 1; r_ = S.get_room_tiles(ri); tl, he = r_ if isinstance(r_, tuple) else (r_, [])
+        st_, spring, rise = S.get_room_ceiling(ri); g0 = len(gaps)
+        for i, p in enumerate(tl):
+            # (as high as the ceiling is said to be there: a vault springs from its walls' measured top and rises over it)
+            top = max(he[i] if i < len(he) else 400.0, S.get_ceiling_height_at(V(p.x + 20, p.y + 20, fl + 100)), spring + rise)
+            for what, a, b in (("floor", V(p.x + 20, p.y + 20, fl + 100), V(p.x + 20, p.y + 20, fl - 80)), ("ceiling", V(p.x + 20, p.y + 20, fl + 100), V(p.x + 20, p.y + 20, fl + max(top, 300.0) + 700.0))):
+                tried[what] += 1
+                if not hit(a, b): gaps.append([what, ri, kn, round(p.x), round(p.y)])
+            for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                q = V(p.x + dx * ts, p.y + dy * ts, p.z)
+                if S.room_at(q) >= 0 or S.is_walkable_at27(q) or S.is_tile_blocked27(q): continue
+                # (from the tile's middle to the next tile's: a wall stands between them, at her chest and over her head)
+                for h in (110.0, 240.0):
+                    tried["wall"] += 1
+                    if not hit(V(p.x, p.y, fl + h), V(q.x, q.y, fl + h)): gaps.append(["wall", ri, kn, round(p.x), round(p.y), dx, dy, h])
+        cs = e.setdefault("ceilings", {}).setdefault(str(st_) or "none", [0, 0]); cs[0] += 1; cs[1] += len(gaps) > g0
+        if len(gaps) > g0: e.setdefault("gap_rooms", []).append([ri, kn, str(st_), round(spring), round(rise), round(max(he) if he else 0), len(tl), len(gaps) - g0])
+        if ri % 4 == 3: yield
+    e["traced"] = tried; e["gaps"] = len(gaps); e["gaps_at"] = gaps[:12]
+    # (pictures: her eyes at a room's edge toward its middle, one a kind)
+    seen = set()
+    for ri in range(S.get_num_rooms()):
+        kn = str(S.get_room_kind(ri))
+        if kn in seen or len(seen) >= shots: continue
+        fr = list(S.get_room_free_tiles(ri)); c_ = S.get_room_center(ri)
+        if len(fr) < 4: continue
+        seen.add(kn); a = max(fr, key=lambda p: dist2(p, c_)); put(V(a.x, a.y, fl), yaw=math.degrees(math.atan2(c_.y - a.y, c_.x - a.x))); G["pawn"].set_actor_hidden_in_game(True); yield from wait(1.2)
+        nm = f"bunker34_{e['theme'].lower()}_{kn.lower().replace(' ', '_')}"; shot(nm); res["pictures"].append(nm); yield from rwait(1.3)
+    G["pawn"].set_actor_hidden_in_game(False)
+    return e
+
+
+def bunker34_walk(g, si, most):
+    """she walks to the rooms of a set along the game's paths, each time to the nearest room not yet gone to, the doors on the way pushed open: the rooms
+    reached, those not (with the way's length), any fall. Her time for a way is its length at a slow walk and half a minute"""
+    S = g.get_section(si); pw = G["pawn"]; out = {"reached": 0, "not": [], "fell": 0}; fl = S.get_actor_location().z
+    left = [ri for ri in range(S.get_num_rooms()) if len(S.get_room_free_tiles(ri))]; out["walked_m"] = 0
+    while left:
+        if out["reached"] + len(out["not"]) >= most: break
+        here = pw.get_actor_location(); ri = min(left, key=lambda i: dist2(S.get_room_center(i), here)); left.remove(ri)
+        fr = list(S.get_room_free_tiles(ri)); c_ = S.get_room_center(ri)
+        tgt = min(fr, key=lambda p: dist2(p, c_)); path = list(S.find_path_world(here, tgt)); k = 0; t0 = now(); push = 0.0
+        way = sum(dist2(a_, b_) for a_, b_ in zip([here] + path, path)) / 100.0; sec = way / 1.2 + 30.0; out["walked_m"] += round(way)
+        if not path: out["not"].append([ri, str(S.get_room_kind(ri)), "no path"]); continue
+        while now() - t0 < sec and dist2(pw.get_actor_location(), tgt) > 120.0:
+            at = pw.get_actor_location(); cb().set_health(cb().get_max_health())
+            while k < len(path) - 1 and dist2(at, path[k]) < 110.0: k += 1
+            d = V(path[k].x - at.x, path[k].y - at.y, 0); n_ = math.hypot(d.x, d.y) or 1.0; pw.add_movement_input(V(d.x / n_, d.y / n_, 0), 1.0)
+            if time.time() - push > 0.5:
+                push = time.time()
+                for di in range(S.get_num_doors()):
+                    if dist2(S.get_door_location(di), at) < 260.0 and not S.is_target_open(True, di): S.push_door(di, at)
+            if at.z < fl - 600.0: out["fell"] += 1; put(tgt, z=fl); break
+            yield
+        if dist2(pw.get_actor_location(), tgt) <= 120.0: out["reached"] += 1
+        else: out["not"].append([ri, str(S.get_room_kind(ri)), round(dist2(pw.get_actor_location(), tgt) / 100, 1), round(way, 1), [round(pw.get_actor_location().x), round(pw.get_actor_location().y)], [round(path[k].x), round(path[k].y)]]); put(tgt, z=fl); yield from wait(0.3)
+    return out
+
+
+def step_bunker34():
+    """the list of 2026-12-28, PR 11 (988 level; RD/RDBunker34.cpp, rd.Bunkers34), on the bunkers' level (-lv bunkers): at three depths (the land's tier 1, 12 and
+    30) two tiers of the right numbers (T and T + 1, 30 and 30), the monsters of each the bunkers' kinds of its tier; the castle's systems off by name (no cells,
+    arena or throne room, no final boss; the sets of rooms with the switch bBunker34 taken away counted beside it: what the castle's rules lay); each tier's own
+    theme, the second a floor lower; nothing of the castle's pieces left; every room on a path and walked to; no gap in a wall, floor or ceiling; a save made in
+    the second tier loaded there with the bunker's key and tier; rd.GoToBunker refused with rd.Bunkers34 0; pictures of the rooms"""
+    res = {"depths": {}, "sets": {}, "walks": {}, "pictures": []}; S0, S2 = I2(0, 0), I2(1, 0); snap = saves_snapshot()
+    BAD = ("Prison cells", "Arena", "Throne room"); gi_ = lambda: GS.get_game_instance(G["w"])
+    k0, t0_ = str(gi_().get_editor_property("bunker_key34")), int(gi_().get_editor_property("bunker_tier34"))
+    def state():
+        p = str(G["gen"].get_bunker34()).split("|")
+        return {"key": p[0], "is": p[1] == "1", "tiers": int(p[2]), "game_tiers": [int(p[3]), int(p[4])], "cap": int(p[5]), "title": p[6], "final": p[7] == "1", "boss_dead": int(p[8]), "open2": p[9] == "1"}
+    def opened():
+        g = G["gen"]; g.debug_clear_section(S0, 0, g.get_start_room_center()); yield from wait(0.4); g.debug_open_tiers(2, False); yield from wait(0.4)
+        if not g.is_section_generated(S2): g.generate_section_now(S2)
+        yield from built(S2); yield from wait(1.0)
+    def kinds():
+        g = G["gen"]; o = {}
+        for m in g.get_monsters():
+            if alive(m): o.setdefault(int(g.tier_of(g.world_to_section(m.get_actor_location()))), set()).add(str(m.monster_name))
+        return o
+    try:
+        yield from restart("Warrior"); g = G["gen"]; quiet(True)
+        assert g.get_editor_property("bunker34"), "not the bunkers' level (988 level; -lv bunkers)"
+        # ---- the console's word with the switch at 0 (the door itself: 888 bunkerdoor34)
+        cvar27("rd.Bunkers34", 0); yield from rwait(0.2); res["refused_off"] = str(g.go_to_bunker34(0)); cvar27("rd.Bunkers34", 1); yield from rwait(0.2)
+        # ---- three depths
+        for T in (1, 12, 30):
+            g = G["gen"]; g.debug_bunker_tier34(T); yield from restart("Warrior"); g = G["gen"]; quiet(True); e = {"state": state()}; k1 = kinds().get(1, set()); yield from opened(); k2 = kinds().get(2, set())
+            for n, ks, t in (("tier1", k1, T), ("tier2", k2, min(T + 1, 30))):
+                a = {str(x) for x in g.get_bunker_kinds34(t)}; e[n] = {"kinds": sorted(ks), "allowed": len(a), "off": sorted(ks - a)}
+            res["depths"][T] = e
+            if T != 12: continue
+            # ---- the rooms, once
+            for n, si in (("tier1", S0), ("tier2", S2)): res["sets"][n] = yield from bunker34_set(g, si, res, 6)
+            put(g.get_start_room_center(), z=g.section_floor_z(S0)); yield from wait(0.5); res["walks"]["tier1"] = yield from bunker34_walk(g, S0, 8)
+            S = g.get_section(S2); r_ = next((i for i in range(S.get_num_rooms()) if len(S.get_room_free_tiles(i)) > 8), 0); p = list(S.get_room_free_tiles(r_))[0]; put(p, z=g.section_floor_z(S2)); yield from wait(0.5)
+            res["walks"]["tier2"] = yield from bunker34_walk(g, S2, 8)
+            # ---- saved in the second tier, loaded
+            b = state(); at = G["pawn"].get_actor_location(); sv = {"saved": g.save_game_now("save_bunker34", "test", "Bunker 34"), "before": b}; yield from rwait(1.0); L = yield from load27("save_bunker34"); g = G["gen"]; quiet(True)
+            sv.update(reopened=L.get("reopened"), after=state(), off_m=round(dist3(G["pawn"].get_actor_location(), at) / 100, 2), level=G["w"].get_path_name().split(".")[-1]); res["save"] = sv
+        # ---- before: the castle's own rules on the same level (the switch bBunker34 taken away)
+        g = G["gen"]; g.set_editor_property("bunker34", False)
+        try:
+            yield from restart("Warrior"); g = G["gen"]; quiet(True); yield from opened(); n = {}
+            for si in (S2, I2(-1, 0), I2(0, 1), I2(0, -1)):
+                if not g.is_section_generated(si): g.generate_section_now(si); yield from built(si)
+                S = g.get_section(si)
+                for i in range(S.get_num_rooms() if S else 0): k = str(S.get_room_kind(i)); n[k] = n.get(k, 0) + 1
+            res["before"] = {k: n.get(k, 0) for k in BAD}
+        finally: G["gen"].set_editor_property("bunker34", True)
+        yield from restart("Warrior"); g = G["gen"]; quiet(True); yield from opened(); n = {}
+        for si in (S0, S2, I2(-1, 0), I2(0, 1), I2(0, -1)):
+            if not g.is_section_generated(si): g.generate_section_now(si); yield from built(si)
+            S = g.get_section(si)
+            for i in range(S.get_num_rooms() if S else 0): k = str(S.get_room_kind(i)); n[k] = n.get(k, 0) + 1
+        res["kinds_now"] = n
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-1200:]
+    finally:
+        cvar27("rd.Bunkers34", 1)
+        try: G["pawn"].set_actor_hidden_in_game(False); quiet(False); gi_().set_editor_property("bunker_key34", k0); gi_().set_editor_property("bunker_tier34", t0_)
+        except Exception: pass
+        saves_restore(snap)
+    D = res["depths"]; ST = res["sets"]; W = res["walks"]; sv = res.get("save", {}); a, b = sv.get("after", {}), sv.get("before", {}); two = len(ST) == 2
+    conds = {"no_error": "error" not in res, "game_tiers": all(D.get(T, {}).get("state", {}).get("game_tiers") == [T, min(T + 1, 30)] for T in (1, 12, 30)), "two_tiers": len(D) == 3 and all(e["state"]["tiers"] == 2 for e in D.values()),
+             "no_final_boss": len(D) == 3 and not any(e["state"]["final"] for e in D.values()), "monsters_there": len(D) == 3 and all(e[t]["kinds"] for e in D.values() for t in ("tier1", "tier2")), "kinds_right": len(D) == 3 and all(e[t]["allowed"] and not e[t]["off"] for e in D.values() for t in ("tier1", "tier2")),
+             "no_castle_rooms": bool(res.get("kinds_now")) and not any(res["kinds_now"].get(k) for k in BAD), "themes": two and [ST["tier1"]["theme"], ST["tier2"]["theme"]] == ["Bunker", "BunkerDeep"], "second_lower": two and ST["tier2"]["floor"] < ST["tier1"]["floor"] - 100,
+             "bunker_pieces": two and all(e["ours"] > 50 for e in ST.values()), "nothing_of_the_castle": two and not any(e["castle_left"] for e in ST.values()), "rooms_on_a_path": two and all(e["rooms"] and e["reached"] == e["rooms"] for e in ST.values()),
+             "no_gaps": two and all(e["traced"]["wall"] > 50 and not e["gaps"] for e in ST.values()), "walked": len(W) == 2 and all(w["reached"] >= 5 and not w["not"] and not w["fell"] for w in W.values()),
+             "saved_and_loaded": bool(sv.get("saved")) and bool(sv.get("reopened")) and sv.get("level") == "bunkers" and bool(a) and all(a.get(k) == b.get(k) for k in ("key", "game_tiers", "open2")) and sv.get("off_m", 99) < 3.0, "refused_off": "rd.Bunkers34 is 0" in res.get("refused_off", "")}
+    res["conds"] = conds; res["failed"] = [k for k, v in conds.items() if v is not True]; step_result("bunker34", not res["failed"], **res)
+
+
+STEPS["bunker34"] = step_bunker34
+
+
+def g34_find(g, n): return next((k for k, d in enumerate(g.get_editor_property("weapons")) if str(d.name) == n), -1)
+def g34_state(c, i):
+    p = str(c.get_gun_state34(i)).split("|")
+    return dict(name=p[0], mag=int(p[1]), size=int(p[2]), shell=p[3], carried=int(p[4]), club=p[5] == "1", left=float(p[6]), shots=int(p[7]), reloads=int(p[8]), clubs=int(p[9]), heard=int(p[10]), folk=int(p[11])) if len(p) > 11 else {}
+def g34_angle(a, b): return math.degrees(math.acos(max(-1.0, min(1.0, a.normal().dot(b.normal())))))
+def g34_shot(c, i, m, sec=6.0, gun=True):
+    """one attack with weapon i at m, watched: what the monster lost, its seconds in the game's time, and for a gun the shot's place and aim, how far its barrel
+    pointed from the aim as it fired, how far its grip was from her right hand"""
+    g = G["gen"]; n0 = int(c.get_editor_property("gun_shots34")); h0 = hp(m); t0 = time.time(); a0 = now(); o = {"started": bool(c.start_attack_with(i)), "want": round(c.get_damage_of(i), 2)}; seen = False
+    while time.time() - t0 < sec:
+        yield
+        if gun and not seen and int(c.get_editor_property("gun_shots34")) > n0:
+            seen = True; w = c.get_weapon_mesh(); x = w.get_world_transform(); body = G["pawn"].get_editor_property("mesh"); f, d = c.get_editor_property("last_gun_from34"), c.get_editor_property("last_gun_aim34"); at = m.get_actor_location()
+            o.update(barrel_off_deg=round(g34_angle(unreal.MathLibrary.transform_direction(x, V(1, 0, 0)), d), 1), grip_off_cm=round(dist3(x.translation, body.get_socket_location("hand_r")), 1), aim_off_deg=round(g34_angle(V(at.x - f.x, at.y - f.y, 0), V(d.x, d.y, 0)), 2),
+                     muzzle_m=round(dist3(f, G["pawn"].get_actor_location()) / 100, 2), pellets=len(c.get_editor_property("last_pellets34")))
+        if not c.is_attacking() and (seen or not gun or time.time() - t0 > 2.5): break
+    o["seconds"] = round(now() - a0, 2); yield from wait(0.5); o["lost"] = round(h0 - hp(m), 2); o["fired"] = seen; return o
+
+
+def step_guns34():
+    """the list of 2026-12-28, PR 13 (988 loot; RD/RDGuns34.cpp, rd.Guns34): the Warrior, the Warlock and the Rogue with each of the six guns and the set's: its
+    mesh in her right hand, the barrel along her aim as it fires; the shot at the monster she faces, its pellets, what the monster lost against get_damage_of, the
+    damage's type (rd.Types29Log); emptied, it reloads by itself in its time from the shells she carries; X reloads it too; with none left it is a club (blunt,
+    another hold) and with shells found a gun again; its damage a second over a magazine and its reload against her bow or crossbow of the same tier, both
+    timed here; a monster near by hears the shot; what is in it kept by a save. With rd.Guns34 0 no gun, shell or gun's blueprint in a bunker's draws, and hers
+    still shoots. A picture of each held"""
+    J = json.load(open(os.path.join(SA, "list34", "bunker_loot34.json"), encoding="utf-8")); guns = {x["name"]: x for x in J["guns"]}; sg = J["set_gun"]; guns[sg["name"]] = dict(guns[sg["of"]], name=sg["name"], better=sg["damage"]); res = {"heroes": {}, "pictures": []}; ms = []; snap = saves_snapshot()
+    TYPE = {"Flame Thrower": "Fire"}
+    def fresh(cm):
+        drop(ms); ms.clear(); yield from wait(0.4); m = spawn_dummy(ahead(cm), 400.0); ms.append(m); yield from wait(0.5); return m
+    try:
+        for hero in ("Warrior", "Warlock", "Rogue"):
+            c = yield from restart(hero); g = G["gen"]; quiet(True); cvar27("rd.Guns34", 1); cvar27("rd.Types29Log", 1); H = res["heroes"].setdefault(hero, {"guns": {}, "bows": {}}); put(g.get_start_room_center(), yaw=0.0, z=g.section_floor_z(I2(0, 0))); yield from wait(0.5)
+            # ---- what the same tiers' ranged weapons do
+            for n in sorted({b for x in guns.values() for b in x["basis"]}):
+                c.add_item(n, 1); yield from rwait(0.2); i = g34_find(g, n)
+                if i < 0: H["bows"][n] = None; continue
+                c.select_weapon(i); yield from wait(0.7); m = yield from fresh(450); o = yield from g34_shot(c, i, m, gun=False); H["bows"][n] = dict(o, a_second=round(o["want"] / max(o["seconds"], 0.2), 2)); c.remove_item(n, 1); yield from rwait(0.2)
+            for n, x in guns.items():
+                e = H["guns"][n] = {}; c.add_item(n, 1); c.add_item(x["shell"], 3 * x["magazine"]); yield from rwait(0.2); i = g34_find(g, n)
+                if i < 0: e["missing"] = True; continue
+                c.select_weapon(i); yield from wait(0.8); e["start"] = g34_state(c, i); e["line"] = str(c.gun_line34(i)); e["mesh"] = c.get_weapon_mesh().get_editor_property("static_mesh").get_name(); far = 300 if x.get("flame") else 450; m = yield from fresh(far)
+                nm = f"guns34_{hero}_{n.replace(' ', '_').replace(chr(39), '')}"; shot(nm); res["pictures"].append(nm); yield from rwait(1.0)
+                lp = t29_from(); e["shot"] = yield from g34_shot(c, i, m); e["types"] = sorted({t for w, t, a in t29_lines(lp) if w != "her" and a > 0}); e["heard"] = g34_state(c, i)["heard"]; e["after_shot"] = g34_state(c, i)["mag"]
+                # ---- its last shot, then the reload by itself
+                c.set_gun_rounds34(i, 1); m = yield from fresh(far); b = g34_state(c, i); o = yield from g34_shot(c, i, m); t0 = now(); r0 = time.time()
+                while c.is_reloading34() and time.time() - r0 < 12: yield
+                q = g34_state(c, i); e["by_itself"] = {"seconds": round(now() - t0 + 0.5, 2), "mag": q["mag"], "used": b["carried"] - q["carried"], "reloads": q["reloads"] - b["reloads"]}
+                e["a_second"] = round(e["shot"]["want"] * x["magazine"] / (x["magazine"] * max(o["seconds"], 0.2) + x["reload"]), 2)
+                # ---- X
+                c.set_gun_rounds34(i, x["magazine"] - 1); yield from wait(0.3); yield from press("X"); e["x_starts"] = bool(c.is_reloading34()); r0 = time.time()
+                while c.is_reloading34() and time.time() - r0 < 12: yield
+                e["x_mag"] = g34_state(c, i)["mag"]
+                # ---- none left: a club; found again: a gun
+                c.remove_item(x["shell"], 999); c.set_gun_rounds34(i, 0); yield from wait(0.5); k = g34_state(c, i); m = yield from fresh(130); lp = t29_from(); o = yield from g34_shot(c, i, m, gun=False)
+                e["club"] = {"is": k["club"], "line": str(c.gun_line34(i)), "lost": o["lost"], "types": sorted({t for w, t, a in t29_lines(lp) if w != "her" and a > 0}), "fired": g34_state(c, i)["shots"] - k["shots"]}
+                if n == "Pipe Rifle": nm = f"guns34_{hero}_club"; shot(nm); res["pictures"].append(nm); yield from rwait(1.0)
+                c.add_item(x["shell"], x["magazine"]); r0 = time.time()
+                while g34_state(c, i)["mag"] < 1 and time.time() - r0 < 12: yield
+                q = g34_state(c, i); e["again"] = {"club": q["club"], "mag": q["mag"]}; c.remove_item(x["shell"], 999); c.remove_item(n, 1); yield from rwait(0.3)
+            drop(ms); ms.clear()
+        # ---- kept by a save
+        c = cb(); g = G["gen"]; c.add_item("Bolt Pistol", 1); c.add_item("Pistol Bolts", 7); yield from rwait(0.3); i = g34_find(g, "Bolt Pistol"); c.select_weapon(i); c.set_gun_rounds34(i, 3); yield from wait(0.5); b = g34_state(c, i)
+        sv = {"before": b, "saved": bool(g.save_game_now("save_guns34", "test", "Guns 34"))}; yield from rwait(1.0); c.set_gun_rounds34(i, 8); L = yield from load27("save_guns34"); g = G["gen"]; c = cb(); quiet(True); i = g34_find(g, "Bolt Pistol"); sv.update(reopened=L.get("reopened"), after=g34_state(c, i) if i >= 0 else {}); res["save"] = sv
+        # ---- the switch
+        mine = {str(it.name) for it in g.get_editor_property("items") if it.gun34}; draw = lambda: sorted({str(l).split("|")[1] for t in (1, 2) for l in g.test_draw_bunker34(t, 600, 34)} & mine)
+        on = draw(); cvar27("rd.Guns34", 0); yield from rwait(0.3); off = draw(); m = yield from fresh(400); c.select_weapon(i); yield from wait(0.6); o = yield from g34_shot(c, i, m); res["switch"] = {"on": on, "off": off, "hers_shoots": o["fired"]}; cvar27("rd.Guns34", 1)
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-1200:]
+    finally:
+        cvar27("rd.Guns34", 1); cvar27("rd.Types29Log", 0)
+        try: drop(ms); quiet(False)
+        except Exception: pass
+        saves_restore(snap)
+    E = [(h, n, e) for h, H in res["heroes"].items() for n, e in H["guns"].items()]; there = [t for t in E if not t[2].get("missing") and "again" in t[2]]
+    def bad(f):
+        out = []
+        for h, n, e in there:
+            try: ok = f(h, n, e, guns[n])
+            except Exception as x_: ok = False
+            if not ok: out.append(f"{h}: {n}")
+        return out
+    def ratio(h, n, e, x):
+        b = [res["heroes"][h]["bows"].get(q) for q in x["basis"]]; b = [q["a_second"] for q in b if q]; r = e["a_second"] / (sum(b) / len(b)) / x["k"] / x.get("better", 1.0); e["against_its_like"] = round(r, 2); return r
+    res["bad"] = {"held": bad(lambda h, n, e, x: e["mesh"] == "SM_Rust_" + x["mesh"] and e["shot"]["grip_off_cm"] <= 14.0), "barrel_on_the_aim": bad(lambda h, n, e, x: e["shot"]["barrel_off_deg"] <= 25.0), "at_the_monster": bad(lambda h, n, e, x: e["shot"]["fired"] and e["shot"]["aim_off_deg"] <= 4.0),
+                  "pellets": bad(lambda h, n, e, x: x.get("flame") or e["shot"]["pellets"] == x["pellets"]), "damage": bad(lambda h, n, e, x: e["shot"]["want"] * (0.3 if x.get("pellets", 1) > 1 else 0.7) <= e["shot"]["lost"] <= e["shot"]["want"] * 1.35), "type": bad(lambda h, n, e, x: e["types"] == [TYPE.get(n, "Pierce")]),
+                  "comes_loaded": bad(lambda h, n, e, x: e["start"]["mag"] == x["magazine"] and e["after_shot"] == x["magazine"] - 1), "reloads_by_itself": bad(lambda h, n, e, x: e["by_itself"]["mag"] == x["magazine"] and e["by_itself"]["used"] == x["magazine"] and e["by_itself"]["reloads"] == 1),
+                  "x_reloads": bad(lambda h, n, e, x: e["x_starts"] and e["x_mag"] == x["magazine"]), "club": bad(lambda h, n, e, x: e["club"]["is"] and e["club"]["line"] == "club" and e["club"]["lost"] > 0 and e["club"]["types"] == ["Blunt"] and e["club"]["fired"] == 0),
+                  "a_gun_again": bad(lambda h, n, e, x: not e["again"]["club"] and e["again"]["mag"] == x["magazine"]), "heard": bad(lambda h, n, e, x: e["heard"] >= 1), "as_strong_as_its_like": bad(lambda h, n, e, x: 0.65 <= ratio(h, n, e, x) <= 1.45)}
+    sv = res.get("save", {}); sw = res.get("switch", {}); conds = {"no_error": "error" not in res, "all_there": len(there) == 3 * len(guns), **{k: bool(there) and not v for k, v in res["bad"].items()},
+             "kept_by_a_save": bool(sv.get("reopened")) and sv.get("after", {}).get("mag") == 3 and sv.get("after", {}).get("carried") == 7, "switch_off_none_drawn": bool(sw.get("on")) and sw.get("off") == [], "hers_still_shoots": bool(sw.get("hers_shoots"))}
+    res["conds"] = conds; res["failed"] = [k for k, v in conds.items() if v is not True]; step_result("guns34", not res["failed"], **res)
+
+
+STEPS["guns34"] = step_guns34
+
+
+def b34_boss():
+    """a bunker's one boss: set as its second tier opens, in a room of the first she has been in (PlaceBoss)"""
+    g = G["gen"]; yield from visit_rooms24(); g.debug_open_tiers(2, True); yield from wait(2.5)
+    return next((m for m in g.get_monsters() if alive(m) and m.boss), None)
+
+
+def step_bunkerloot34():
+    """the list of 2026-12-28, PR 13 (988 loot; RD/RDGuns34.cpp), on the bunkers' level (-lv bunkers): at the land's tier 1, 12 and 30 the draws of both its tiers
+    hold only things of the bunkers', each of its tier, and every container's gear is the bunkers' own, the other things most of the time; with bBunker34 taken
+    away (the castle's rules on the same level) not one of them in any container. Its boss leaves a piece of the Warden's set, and the next piece is another; the
+    six worn count six and guard and strike for her; the masks against gas; the reactor focus in a spell's damage, the control box, the shock wraps' blow
+    (lightning); shells made at the anvil by the batch, fuel only once its blueprint is read"""
+    J = json.load(open(os.path.join(SA, "list34", "bunker_loot34.json"), encoding="utf-8")); res = {"depths": {}, "pictures": []}; ms = []; S0, S2 = I2(0, 0), I2(1, 0); gi_ = lambda: GS.get_game_instance(G["w"]); k0, t0_ = str(gi_().get_editor_property("bunker_key34")), int(gi_().get_editor_property("bunker_tier34"))
+    GEAR = (unreal.RDItemKind.WEAPON, unreal.RDItemKind.SHIELD, unreal.RDItemKind.ARMOUR)
+    def table():
+        g = G["gen"]; return {str(i.name): (i.kind, float(i.bunker_weight34), bool(i.bunker34), [int(t) for t in i.tiers]) for i in g.get_editor_property("items")}
+    def contents(si, T):
+        g = G["gen"]; S = g.get_section(si); o = {"containers": 0, "gear": 0, "gear_not_ours": [], "things": 0, "things_ours": 0, "ours": 0}
+        for i in range(S.get_num_containers() if S else 0):
+            o["containers"] += 1
+            for n in (str(x) for x in g.loot_list_of(si, i)):
+                if n not in T: continue
+                k, w, own, t = T[n]; o["ours"] += own
+                if k in GEAR: o["gear"] += 1; o["gear_not_ours"] += [] if w > 0 else [n]
+                elif k in (unreal.RDItemKind.COMPONENT, unreal.RDItemKind.FOOD, unreal.RDItemKind.HEALING): o["things"] += 1; o["things_ours"] += w > 0
+        return o
+    def opened():
+        g = G["gen"]; g.debug_open_tiers(2, False); yield from wait(0.4)
+        if not g.is_section_generated(S2): g.generate_section_now(S2)
+        yield from built(S2); yield from wait(1.0)
+    try:
+        yield from restart("Warrior"); g = G["gen"]; assert g.get_editor_property("bunker34"), "not the bunkers' level (988 level; -lv bunkers)"
+        for T in (1, 12, 30):
+            g = G["gen"]; g.debug_bunker_tier34(T); c = yield from restart("Warrior"); g = G["gen"]; quiet(True); yield from opened(); TB = table(); e = res["depths"][T] = {}
+            for lt, gt, si in ((1, T, S0), (2, min(T + 1, 30), S2)):
+                D = {}
+                for l in g.test_draw_bunker34(lt, 400, 100 + T):
+                    p, n, k = str(l).rsplit("|", 2) if str(l).count("|") == 2 else str(l).split("|"); D.setdefault(p, {})[n] = int(k)
+                e[f"tier{lt}"] = {"drawn": D, "not_ours": sorted({n for d in D.values() for n in d if TB.get(n, (0, 0))[1] <= 0}), "off_tier": sorted({n for d in D.values() for n in d if n in TB and TB[n][3] and gt not in TB[n][3]}), **contents(si, TB)}
+            e["piece"] = str(g.bunker_set_piece34(T)); set_ = md(g.get_editor_property("set34")); e["piece_no"] = set_.get(e["piece"]); c.add_item(e["piece"], 1); yield from rwait(0.3); e["next"] = str(g.bunker_set_piece34(T)); e["next_no"] = set_.get(e["next"])
+        # ---- the boss of the first tier killed: what its notice says
+        g = G["gen"]; g.debug_bunker_tier34(1); c = yield from restart("Warrior"); g = G["gen"]; quiet(True); want = str(g.bunker_set_piece34(2)); boss = yield from b34_boss()
+        if boss: drop([boss]); yield from wait(1.5)
+        res["boss"] = {"there": boss is not None, "want": want, "notice": str(g.get_editor_property("tier_notice"))}
+        # ---- the set worn
+        W = {"guard0": round(c.get_charm16("guard"), 3), "damage0": round(c.get_charm16("damage"), 3)}; P = {n: k for n, k in md(g.get_editor_property("set34")).items() if n.startswith("Warden's")}
+        for n in sorted(P, key=lambda n: P[n]): c.add_item(n, 1)
+        yield from rwait(0.4); W["armour"] = bool(c.wear_armour("Warden's Riot Plate")); W["shield"] = bool(c.wear_shield("Warden's Shield")); W["mask"] = bool(c.wear_ring("Warden's Mask")); W["signet"] = bool(c.wear_ring("Warden's Signet")); yield from wait(0.4)
+        i = g34_find(g, "Warden's Machete"); c.select_weapon(i); yield from wait(0.8); W.update(pieces=int(c.set_pieces34()), six=len(P), guard=round(c.get_charm16("guard"), 3), damage=round(c.get_charm16("damage"), 3), gas=round(c.gas_guard34(), 3)); nm = "bunkerloot34_warden"; shot(nm); res["pictures"].append(nm); yield from rwait(1.0); res["set"] = W
+        for n, w in (("Fire Axe", "fire_axe"), ("Trench Spike", "spike"), ("Bolt-Cutter Glaive", "glaive")):
+            c.add_item(n, 1); yield from rwait(0.2); i = g34_find(g, n)
+            if i >= 0: c.select_weapon(i); yield from wait(0.8); shot(f"bunkerloot34_{w}"); res["pictures"].append(f"bunkerloot34_{w}"); yield from rwait(1.0)
+            res.setdefault("blades", {})[n] = i >= 0
+        # ---- the anvil
+        A = {}
+        for n, k in (("Scrap Metal", 6), ("Spent Cartridges", 6), ("Fuel Cell", 3)): c.add_item(n, k)
+        yield from rwait(0.2); b0 = c.get_item_count("Pistol Bolts"); A["made"] = bool(c.craft("Pistol Bolts")); A["bolts"] = c.get_item_count("Pistol Bolts") - b0; A["want"] = next(x["recipe"][1] for x in J["things"] if x["name"] == "Pistol Bolts")
+        A["fuel_before"] = bool(c.can_craft("Fuel Canisters")); c.add_item("Fuel Canisters Blueprint", 1); A["read"] = bool(c.use_item("Fuel Canisters Blueprint")); yield from rwait(0.3); A["fuel_after"] = bool(c.can_craft("Fuel Canisters")); res["anvil"] = A
+        # ---- the three who hold no gun
+        c = yield from restart("Mage"); g = G["gen"]; quiet(True); i = next(k for k, d in enumerate(g.get_editor_property("weapons")) if d.spell and not d.bolt_mesh and d.damage > 0); d0 = c.get_damage_of(i); c.add_item("Cracked Reactor Focus", 1); c.wear_ring("Cracked Reactor Focus"); yield from rwait(0.3)
+        res["focus"] = {"spell": str(g.get_editor_property("weapons")[i].name), "times": round(c.get_damage_of(i) / max(d0, 1e-3), 3), "gun_hero": bool(g.gun_hero34()), "shells_drawn": sorted({str(l).split("|")[1] for l in g.test_draw_bunker34(1, 400, 5)} & {x["name"] for x in J["things"] if x.get("gun")})}
+        c = yield from restart("Summoner"); quiet(True); c.add_item("Drone's Control Box", 1); c.wear_ring("Drone's Control Box"); yield from rwait(0.3); res["box"] = round(c.get_charm16("minions"), 3)
+        c = yield from restart("MartialArtist"); g = G["gen"]; quiet(True); c.add_item("Shock Wraps", 1); yield from rwait(0.3); i = g34_find(g, "Shock Wraps"); w = {"there": i >= 0}
+        if i >= 0:
+            c.select_weapon(i); yield from wait(0.6); m = spawn_dummy(ahead(130), 400.0); ms.append(m); yield from wait(0.5); cvar27("rd.Types29Log", 1); lp = t29_from(); o = yield from g34_shot(c, i, m, gun=False); w.update(lost=o["lost"], want=o["want"], fists=round(c.get_damage_of(g34_find(g, "Fists")), 1), types=sorted({t for a_, t, q in t29_lines(lp) if a_ != "her" and q > 0}))
+        res["wraps"] = w
+        # ---- before: the castle's own rules on the same level
+        g.set_editor_property("bunker34", False)
+        try: yield from restart("Warrior"); quiet(True); yield from opened(); TB = table(); res["before"] = {n: contents(si, TB) for n, si in (("tier1", S0), ("tier2", S2))}
+        finally: G["gen"].set_editor_property("bunker34", True)
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-1200:]
+    finally:
+        cvar27("rd.Types29Log", 0)
+        try: drop(ms); quiet(False); gi_().set_editor_property("bunker_key34", k0); gi_().set_editor_property("bunker_tier34", t0_); yield from restart("Warrior")
+        except Exception: pass
+    D = [e[t] for e in res["depths"].values() for t in ("tier1", "tier2") if t in e]; P = list(res["depths"].values()); W, A, w, B = res.get("set", {}), res.get("anvil", {}), res.get("wraps", {}), res.get("before", {}); n_, k_ = sum(e["things"] for e in D), sum(e["things_ours"] for e in D); res["things_share"] = round(k_ / max(n_, 1), 2)
+    conds = {"no_error": "error" not in res, "drawn_ours": len(D) == 6 and all(e["drawn"].get("0") and e["drawn"].get("1") and not e["not_ours"] for e in D), "drawn_of_its_tier": len(D) == 6 and not any(e["off_tier"] for e in D), "gear_ours": sum(e["gear"] for e in D) > 10 and not any(e["gear_not_ours"] for e in D),
+             "things_mostly_ours": n_ > 20 and 0.5 <= res["things_share"] <= 0.95, "nowhere_else": len(B) == 2 and all(e["containers"] > 3 and e["ours"] == 0 for e in B.values()), "a_piece_each_depth": len(P) == 3 and all(e.get("piece_no") is not None and e.get("next_no") != e.get("piece_no") for e in P),
+             "boss_leaves_it": bool(res.get("boss", {}).get("there")) and res["boss"]["want"].upper() in res["boss"]["notice"], "six_worn": W.get("pieces") == 6 and W.get("six") == 6, "set_guards": round(W.get("guard", 0) - W.get("guard0", 0), 3) == 0.15, "set_strikes": round(W.get("damage", 0) - W.get("damage0", 0), 3) == 0.08, "mask": W.get("gas") == 0.75,
+             "blades_there": all(res.get("blades", {"": False}).values()), "shells_by_the_batch": bool(A.get("made")) and A.get("bolts") == A.get("want"), "fuel_by_its_blueprint": A.get("fuel_before") is False and bool(A.get("read")) and bool(A.get("fuel_after")), "focus": res.get("focus", {}).get("times") == 1.12, "no_shells_for_the_mage": res.get("focus", {}).get("shells_drawn") == [] and res.get("focus", {}).get("gun_hero") is False,
+             "control_box": res.get("box") == 0.25, "shock_wraps": w.get("types") == ["Lightning"] and w.get("lost", 0) > 0 and w.get("want", 0) > w.get("fists", 1e9)}
+    res["conds"] = conds; res["failed"] = [k for k, v in conds.items() if v is not True]; step_result("bunkerloot34", not res["failed"], **res)
+
+
+STEPS["bunkerloot34"] = step_bunkerloot34
+
+
+# ------------------------------------------------------------------------------------------------ the list of 2026-12-28, PR 14: the bunkers' vehicles
+def h34_hall(g):
+    """(its set, the section, the hall as numbers) of the open bunker, built if it is not"""
+    q = str(g.get_hall_where34()).split("|")
+    if len(q) < 5: return None, None, None
+    si = I2(int(q[0]), int(q[1]))
+    if not g.is_section_generated(si): g.generate_section_now(si)
+    yield from built(si); yield from wait(0.6); S = g.get_section(si); L = [[float(x) for x in str(l).split("|")] for l in S.get_hall34()]
+    if not L: return si, S, None
+    h = L[0]; return si, S, {"room": int(h[0]), "lo": (h[1], h[2]), "hi": (h[3], h[4]), "z": h[5], "ceil": h[6], "gate": (h[7], h[8]), "gate_yaw": h[9], "doors": int(h[10]), "blocks": L[1:], "name": q[3], "dead": q[4] == "1"}
+def h34_line(m):
+    k = ("x", "y", "yaw", "speed", "state", "branch", "crashes", "rams", "shots", "charges", "pins", "stalls", "wheels_gone", "worst", "hl", "hw", "mid", "gun_yaw", "boomed", "foe", "driven", "health", "max", "warned", "held")
+    return {a: (b if a in ("branch", "foe") else float(b)) for a, b in zip(k, str(m.get_car_line34()).split("|"))}
+def h34_in(H, l):
+    """how deep the vehicle's footprint, by its own line's place, stands in a wall or in what stands in the hall: read here, apart from the game's own rule: points every
+    40 cm over its footprint against the walls and the blocks (the closed squares, the middle and the corners, too)"""
+    a = math.radians(l["yaw"]); ca, sa = math.cos(a), math.sin(a); worst = 0.0; nx, ny = int(l["hl"] * 2 / 40) + 1, int(l["hw"] * 2 / 40) + 1
+    for i in range(nx + 1):
+        for j in range(ny + 1):
+            u = l["mid"] - l["hl"] + 2 * l["hl"] * i / nx; v = -l["hw"] + 2 * l["hw"] * j / ny; x, y = l["x"] + ca * u - sa * v, l["y"] + sa * u + ca * v
+            worst = max(worst, H["lo"][0] - x, x - H["hi"][0], H["lo"][1] - y, y - H["hi"][1])
+            for bx, by, hx, hy, yw, tall in H["blocks"]:
+                b = math.radians(yw); p, q = (x - bx) * math.cos(b) + (y - by) * math.sin(b), -(x - bx) * math.sin(b) + (y - by) * math.cos(b); worst = max(worst, min(hx - abs(p), hy - abs(q)))
+    return worst
+def h34_walk(H, at, goal):
+    """an input toward a point round the hall's middle; true once there"""
+    d = V(goal[0] - at.x, goal[1] - at.y, 0); n = math.hypot(d.x, d.y)
+    if n < 90.0: return True
+    G["pawn"].add_movement_input(V(d.x / n, d.y / n, 0), 1.0); return False
+
+
+def step_bunkercars34():
+    """the list of 2026-12-28, PR 14 (988 vehicles; RD/RDBunkerCar34.cpp, rd.BunkerCars34), on the bunkers' level (-lv bunkers):
+    - THE HALL at three depths: in the second tier, 30 by 30 m, its ceiling over 8.8 m, a doorway or more on a path, its floor flat (traced every 1.5 m), a vehicle of the
+      tier's in it and no other monster, a chest;
+    - EACH VEHICLE, she walking round the hall for 40 s with her health kept: it drives, it goes for her (a rammer charges after its warning, a gunner fires after its hold);
+      read here at every frame, its footprint is in no wall, pillar, low wall or closed square; she is never held inside its boxes for a second;
+    - HER WAY OUT: behind a corner's low wall for 10 s no vehicle rams her; from there she walks out to the hall's side;
+    - ITS WEAK PLACES: held still, her blade at a wheel, the engine and the cab: each is hit; a wheel goes, and its top speed with it;
+    - EVERY HERO's first weapon hurts it;
+    - ITS END: killed it burns, blows up and leaves something solid; it stays dead when the bunker is laid again (its wreck there at once, no fight);
+    - rd.BunkerCars34 0: no hall. Pictures of the hall and of each vehicle from two sides"""
+    res = {"depths": {}, "cars": {}, "weak": {}, "heroes": {}, "pictures": []}; key_ = lambda g: str(g.get_editor_property("dungeon_key"))
+    def fresh(hero, T=None, dead=0):
+        g = G["gen"]
+        if T: g.debug_bunker_tier34(T)
+        g.debug_set_counter15(key_(g) + ":hallcar", dead); yield from restart(hero); g = G["gen"]; quiet(True); g.debug_clear_section(I2(0, 0), 0, g.get_start_room_center()); yield from wait(0.4); g.debug_open_tiers(2, False); yield from wait(0.4); return g
+    def lone(S, m):
+        # (nobody else of the set comes to the noise)
+        for x in G["gen"].get_monsters():
+            if alive(x) and x != m: x.destroy_actor()
+    def side_view(H, m, name):
+        l = h34_line(m); a = math.radians(l["yaw"]); pw = G["pawn"]; pw.set_actor_hidden_in_game(True); cx, cy = (H["lo"][0] + H["hi"][0]) / 2, (H["lo"][1] + H["hi"][1]) / 2
+        for k, off in (("front", 35.0), ("side", 80.0)):
+            # (the side toward the hall's middle)
+            best = max((1, -1), key=lambda s: -math.hypot(l["x"] + math.cos(a + math.radians(off * s)) * 900 - cx, l["y"] + math.sin(a + math.radians(off * s)) * 900 - cy)); b = a + math.radians(off * best); at = V(l["x"] + math.cos(b) * 800, l["y"] + math.sin(b) * 800, H["z"])
+            put(at, math.degrees(b) + 180.0); yield from rwait(0.8); nm = f"bunkercar_{name}_{k}"; shot(nm); res["pictures"].append(nm); yield from rwait(1.2)
+        pw.set_actor_hidden_in_game(False)
+    heroes = ["Warrior", "Mage", "Warlock", "Rogue", "MartialArtist", "Summoner"]
+    try:
+        g = G["gen"]; assert g.get_editor_property("bunker34"), "not the bunkers' level (988 level; -lv bunkers)"
+        rows = [str(x).split("|") for x in g.get_bunker_cars34()]; res["rows"] = rows; assert rows, "no vehicles: 988 vehicles first"; cvar27("rd.BunkerCars34", 1); H = None
+        # ---- the hall at three depths
+        for T in (2, 12, 29):
+            g = yield from fresh("Warrior", T); si, S, H = yield from h34_hall(g); e = {"where": str(g.get_hall_where34())}; res["depths"][T] = e
+            if not H: e["none"] = True; continue
+            free = list(S.get_room_free_tiles(H["room"])); zs = []; hits = lambda x, y, z0, z1: unreal.SystemLibrary.line_trace_single(G["w"], V(x, y, z0), V(x, y, z1), unreal.TraceTypeQuery.ECC_VISIBILITY, True, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
+            for i in range(1, 20):
+                for j in range(1, 20):
+                    x, y = H["lo"][0] + 150 * i, H["lo"][1] + 150 * j
+                    if any(math.hypot(x - b[0], y - b[1]) < math.hypot(b[2], b[3]) + 30 for b in H["blocks"] if b[5] > 0): continue
+                    h = hits(x, y, H["z"] + 80, H["z"] - 80); zs.append(h.to_tuple()[4].z - H["z"] if h else -99.0)
+            inside = [str(m.monster_name) for m in g.get_monsters() if alive(m) and H["lo"][0] < m.get_actor_location().x < H["hi"][0] and H["lo"][1] < m.get_actor_location().y < H["hi"][1]]
+            path = list(S.find_path_world(S.get_room_center(next(i for i in range(S.get_num_rooms()) if i != H["room"] and S.get_room_free_tiles(i))), free[0])) if free else []; ok_ = {r[0] for r in rows if int(r[1]) <= T + 1 <= int(r[2])}
+            e.update(size=[H["hi"][0] - H["lo"][0], H["hi"][1] - H["lo"][1]], ceiling=H["ceil"], doors=H["doors"], kind=str(S.get_room_kind(H["room"])), free=len(free), traced=len(zs), rough_cm=[round(min(zs), 1), round(max(zs), 1)], inside=inside, of_the_tier=H["name"] in ok_, path=len(path), tier=int(g.tier_of(si)))
+            if T == 12:
+                cx, cy = (H["lo"][0] + H["hi"][0]) / 2, (H["lo"][1] + H["hi"][1]) / 2
+                for k, (px, py) in enumerate(((H["lo"][0] + 500, H["lo"][1] + 700), (H["hi"][0] - 700, H["hi"][1] - 500))): put(V(px, py, H["z"]), math.degrees(math.atan2(cy - py, cx - px))); yield from rwait(1.2); nm = f"bunkercar_hall{k}"; shot(nm); res["pictures"].append(nm); yield from rwait(1.2)
+        assert H, "no hall at the last depth"
+        # ---- each vehicle against her on foot
+        ring = lambda: [(H["lo"][0] + 1500 + dx * 100, H["lo"][1] + 1500 + dy * 100) for dx, dy in ((-7.5, -7), (0, -8.5), (7.5, -7), (8.5, 0), (7.5, 7), (0, 8.5), (-7.5, 7), (-8.5, 0))]
+        for r in rows:
+            n = r[0]; T = max(int(r[1]) - 1, 1); g = yield from fresh("Warrior", T); si, S, H = yield from h34_hall(g); c = cb(); m = g.debug_hall_car34(n, 2)
+            if not H or not m: res["cars"][n] = {"laid": False}; continue
+            yield from wait(0.5); lone(S, m); yield from side_view(H, m, n); pts = ring(); pts = sorted(pts, key=lambda p: -math.hypot(p[0] - H["gate"][0], p[1] - H["gate"][1])); start = pts[0]; pts = ring(); k = pts.index(start); put(V(start[0], start[1], H["z"])); yield from wait(0.3); quiet(False)
+            t0 = now(); worst = 0.0; frames = 0; hurt = 0.0; held = 0.0; most = 0.0; jump = 0.0; last = None; h0 = c.get_max_health(); boxes = [b for x in g.get_editor_property("bunker_cars34") if str(x.car.get_editor_property("def")) == n for b in x.car.boxes]; tl = now(); shots_ = 0; branches = set(); fast = 0.0
+            while now() - t0 < 40.0 and alive(m):
+                hurt += max(0.0, h0 - c.get_health()); c.set_health(h0); at = G["pawn"].get_actor_location()
+                if h34_walk(H, at, pts[k % 8]): k += 1
+                l = h34_line(m); worst = max(worst, h34_in(H, l)); frames += 1; branches.add(l["branch"]); fast = max(fast, abs(l["speed"])); dt = now() - tl; tl = now()
+                q = unreal.MathLibrary.inverse_transform_location(m.mesh.get_world_transform(), at); on = any(b.min.x - 20 < q.x < b.max.x + 20 and b.min.y - 20 < q.y < b.max.y + 20 and q.z - 80 < b.max.z for b in boxes); held = held + dt if on else 0.0; most = max(most, held)
+                if last: jump = max(jump, math.hypot(l["x"] - last[0], l["y"] - last[1]) - abs(fast) * max(dt, 0.02) - 12.0)
+                last = (l["x"], l["y"])
+                if shots_ < 2 and l["branch"] in ("rev", "charge", "stand off") and now() - t0 > 6 + 12 * shots_: nm = f"bunkercar_{n}_fight{shots_}"; shot(nm); res["pictures"].append(nm); shots_ += 1
+                yield
+            l = h34_line(m); e = {"laid": True, "frames": frames, "in_something_cm": round(worst, 1), "own_worst": l["worst"], "driven_m": round(l["driven"], 1), "top": round(fast), "charges": l["charges"], "rams": l["rams"], "crashes": l["crashes"], "shots": l["shots"], "pins": l["pins"], "warned_s": l["warned"], "held_s": l["held"], "she_lost": round(hurt / h0, 2), "in_its_boxes_s": round(most, 2), "jump_cm": round(jump, 1), "branches": sorted(branches)}
+            # ---- behind a corner's wall, and out of it
+            K = max(((x, y) for x in (H["lo"][0], H["hi"][0]) for y in (H["lo"][1], H["hi"][1])), key=lambda p: math.hypot(p[0] - l["x"], p[1] - l["y"])); sx, sy = (1 if K[0] == H["lo"][0] else -1), (1 if K[1] == H["lo"][1] else -1); put(V(K[0] + sx * 130, K[1] + sy * 130, H["z"])); ram0 = l["rams"]; t0 = now(); worst = 0.0
+            while now() - t0 < 10.0 and alive(m): c.set_health(h0); worst = max(worst, h34_in(H, h34_line(m))); yield
+            e["refuge_rams"] = h34_line(m)["rams"] - ram0; e["refuge_in_cm"] = round(worst, 1); t0 = now(); out = [(K[0] + sx * 100, K[1] + sy * 560), (K[0] + sx * 500, K[1] + sy * 700)]; j = 0
+            while now() - t0 < 12.0 and j < 2:
+                c.set_health(h0); j += 1 if h34_walk(H, G["pawn"].get_actor_location(), out[j]) else 0; yield
+            e["refuge_left"] = j == 2; res["cars"][n] = e; quiet(True)
+            # ---- its weak places, it held still, her blade
+            m.debug_hold34(True); yield from wait(2.5); wi = c.get_weapon_index(); W = {}
+            for i, w0 in enumerate(str(x).split("|") for x in m.get_weak34()):
+                kind = w0[0]
+                if kind in W and W[kind]["hits"] > 0: continue
+                l = h34_line(m); x, y = float(w0[2]), float(w0[3]); a = math.atan2(y - l["y"], x - l["x"]); a = a if kind != "Driver" else math.radians(l["yaw"] + 90.0)
+                # (beside it, outside its boxes, facing it)
+                for s in range(8):
+                    d = 90.0 + 25.0 * s; px, py = x + math.cos(a) * d, y + math.sin(a) * d; q = unreal.MathLibrary.inverse_transform_location(m.mesh.get_world_transform(), V(px, py, H["z"] + 90))
+                    if not any(b.min.x - 45 < q.x < b.max.x + 45 and b.min.y - 45 < q.y < b.max.y + 45 for b in boxes): break
+                put(V(px, py, H["z"]), math.degrees(math.atan2(y - py, x - px))); yield from wait(0.4); hp0 = hp(m)
+                for _ in range(3): c.start_attack_with(wi); yield from rwait(1.5)
+                v = str(m.get_weak34()[i]).split("|"); W[kind] = {"name": v[1], "hits": int(v[6]), "hurt": float(v[7]), "lost": round(hp0 - hp(m), 1)}
+            res["weak"][n] = W
+            # ---- its end
+            if alive(m):
+                m.apply_damage(1e9, None); t0 = now(); yield from wait(1.0); nm = f"bunkercar_{n}_burning"; put(V(start[0], start[1], H["z"])); q = m.get_actor_location(); a = face(V(start[0], start[1], 0), q); G["pc"].set_control_rotation(unreal.Rotator(roll=0, pitch=-10, yaw=math.degrees(math.atan2(q.y - start[1], q.x - start[0])))); yield from rwait(0.5); shot(nm); res["pictures"].append(nm)
+                while now() - t0 < 12.0 and h34_line(m)["boomed"] < 1: c.set_health(h0); yield
+                yield from wait(0.5); l = h34_line(m); hit = unreal.SystemLibrary.line_trace_single(G["w"], V(l["x"], l["y"], H["z"] + 420), V(l["x"], l["y"], H["z"] + 5), unreal.TraceTypeQuery.ECC_VISIBILITY, False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
+                e["blown_up"] = l["boomed"] == 1; e["wreck_stands_cm"] = round(hit.to_tuple()[4].z - H["z"], 1) if hit else 0.0; e["kept_dead"] = str(g.get_hall_where34()).split("|")[4] == "1"; nm = f"bunkercar_{n}_wreck"; shot(nm); res["pictures"].append(nm); yield from rwait(1.0)
+        # ---- a wheel lost slows it
+        g = yield from fresh("Warrior", 11); si, S, H = yield from h34_hall(g); m = g.debug_hall_car34("Bunker_ArmouredCar34", 2); yield from wait(0.5); lone(S, m); m.debug_hold34(True); c = cb(); wi = c.get_weapon_index(); w0 = str(m.get_weak34()[0]).split("|"); l = h34_line(m); a = math.radians(l["yaw"] - 90.0); px, py = float(w0[2]) + math.cos(a) * 110, float(w0[3]) + math.sin(a) * 110
+        put(V(px, py, H["z"]), math.degrees(a) + 180.0); yield from wait(0.4); t0 = time.time()
+        while time.time() - t0 < 90.0 and alive(m) and h34_line(m)["wheels_gone"] < 1: c.start_attack_with(wi); yield from rwait(1.4)
+        res["wheel"] = {"gone": h34_line(m)["wheels_gone"], "s": round(time.time() - t0, 1)}; nm = "bunkercar_wheel"; shot(nm); res["pictures"].append(nm); yield from rwait(1.0)
+        # ---- every hero
+        for h in heroes:
+            g = yield from fresh(h, 11); si, S, H = yield from h34_hall(g); m = g.debug_hall_car34("Bunker_ArmouredCar34", 2); yield from wait(0.5); lone(S, m); m.debug_hold34(True); c = cb(); wi = c.get_weapon_index(); l = h34_line(m); a = math.radians(l["yaw"] + 90.0); put(V(l["x"] + math.cos(a) * 200, l["y"] + math.sin(a) * 200, H["z"]), l["yaw"] - 90.0); yield from wait(0.5); hp0 = hp(m)
+            for _ in range(4): c.start_attack_with(wi); yield from rwait(1.5)
+            res["heroes"][h] = {"weapon": str(g.get_editor_property("weapons")[wi].name), "lost_share": round((hp0 - hp(m)) / max(hp0, 1.0), 4)}
+        # ---- the bunker laid again with it killed: its wreck; and with the switch at 0
+        g = yield from fresh("Warrior", 11, 1); si, S, H = yield from h34_hall(g); L = [m for m in GS.get_all_actors_of_class(G["w"], unreal.RDBunkerCar34)]; res["again"] = {"laid": len(L), "blown": [h34_line(m)["boomed"] for m in L], "alive": sum(1 for m in L if alive(m))}
+        cvar27("rd.BunkerCars34", 0); yield from rwait(0.2); g = yield from fresh("Warrior", 11); res["off"] = {"where": str(g.get_hall_where34()), "halls": 0}
+        for s_ in (I2(1, 0), I2(0, 1), I2(-1, 0), I2(0, -1)):
+            if not g.is_section_generated(s_): g.generate_section_now(s_)
+            yield from built(s_); S = g.get_section(s_); res["off"]["halls"] += sum(1 for i in range(S.get_num_rooms()) if "ehicle" in str(S.get_room_kind(i)))
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-1200:]
+    finally:
+        cvar27("rd.BunkerCars34", 1)
+        try: G["pawn"].set_actor_hidden_in_game(False); quiet(False); G["gen"].debug_set_counter15(key_(G["gen"]) + ":hallcar", 0)
+        except Exception: pass
+    D = [e for e in res["depths"].values() if "none" not in e]; C = res["cars"]; ok5 = len(C) == len(res.get("rows", [])) >= 5 and all(e.get("laid") for e in C.values()); ram = ("Bunker_Buggy34", "Bunker_WarRig34"); of = lambda f: ok5 and all(f(e) for e in C.values())
+    conds = {"no_error": "error" not in res, "hall_at_each_depth": len(D) == 3, "in_the_second_tier": len(D) == 3 and all(e["tier"] == 2 for e in D), "thirty_metres": len(D) == 3 and all(abs(a - 3000) < 5 for e in D for a in e["size"]), "ceiling_raised": len(D) == 3 and all(e["ceiling"] >= 880 for e in D), "a_way_in": len(D) == 3 and all(e["doors"] >= 1 and e["path"] > 0 for e in D),
+             "flat_floor": len(D) == 3 and all(e["traced"] > 150 and e["rough_cm"][0] > -3 and e["rough_cm"][1] < 3 for e in D), "one_vehicle_and_nobody_else": len(D) == 3 and all(len(e["inside"]) == 1 and e["of_the_tier"] for e in D), "each_laid": ok5, "each_drives": of(lambda e: e["driven_m"] > 25), "never_in_a_wall": of(lambda e: e["in_something_cm"] <= 1.0 and e["refuge_in_cm"] <= 1.0 and e["frames"] > 200),
+             "rammers_charge": ok5 and all(C[n]["charges"] >= 1 and C[n]["warned_s"] >= 0.85 for n in ram), "they_shoot": ok5 and all(e["shots"] > 0 and e["held_s"] >= 0.65 for n, e in C.items() if n not in ram), "she_is_hurt": of(lambda e: e["she_lost"] > 0), "she_gets_out": of(lambda e: e["in_its_boxes_s"] < 1.0), "refuge_holds": of(lambda e: e["refuge_rams"] == 0 and e["refuge_left"]),
+             "no_jumps": of(lambda e: e["jump_cm"] < 60), "weak_places_hit": len(res["weak"]) == len(C) and all(any(w["hits"] > 0 for w in W.values()) for W in res["weak"].values()), "a_wheel_goes": res.get("wheel", {}).get("gone", 0) >= 1, "every_hero_hurts_it": len(res["heroes"]) == 6 and all(h["lost_share"] > 0 for h in res["heroes"].values()),
+             "blows_up": of(lambda e: e.get("blown_up") and e.get("wreck_stands_cm", 0) > 40 and e.get("kept_dead")), "its_wreck_later": res.get("again", {}).get("laid") == 1 and res["again"]["blown"] == [1.0] and res["again"]["alive"] == 0, "off": res.get("off", {}).get("where") == "none" and res["off"]["halls"] == 0}
+    res["conds"] = conds; res["failed"] = [k for k, v in conds.items() if v is not True]; step_result("bunkercars34", not res["failed"], **res)
+
+
+STEPS["bunkercars34"] = step_bunkercars34
+
+
+# ------------------------------------------------------------------------------------------------ the list of 2026-12-28, PR 12: who lives in the bunkers
+def f34_line(m):
+    q = str(m.get_foe_line34()).split("|"); n = [int(q[i]) if i != 4 else float(q[i]) for i in range(8)]; v = lambda s: tuple(float(x) for x in s.split())
+    return dict(zip(("bursts", "blocks", "machine", "fixed", "yaw", "rounds", "held_off", "knocks"), n), muzzle=v(q[8]), way=v(q[9]), burst_her=int(q[10]), burst_others=int(q[11]))
+def step_bunkerfoes34():
+    """the list of 2026-12-28, PR 12 (988 foes; RD/RDBunkerFoes34.cpp), on the bunkers' level (-lv bunkers):
+    - THE TABLES: at each of the 30 tiers kinds for both tiers of a bunker and a boss, every one of them on the level; at three depths its boss (set in a room of the first tier she has seen, as the second opens; of the second's
+      level) stands there under its own name;
+    - EACH OF THE EIGHT, pictured alone from two sides: its clip playing, its feet within 4 cm of the floor in its idle; it walks to her (its lowest point read at every
+      frame of the way); it strikes her; a shooter shoots her from afar, its rounds counted; it is hurt; it dies, its body on the floor;
+    - WHAT EACH DOES OF ITS OWN: the warden's shield stops most of a blow from before it and none from behind; the spore carrier bursts after its death and hurts her and
+      another by it; the sentry gun never takes a step, its barrels turned to her on every side, its muzzle at its barrels' end; the brute's flinches held off, his chains
+      knock her down"""
+    SA34 = os.path.join(os.path.dirname(OUT), "list34"); J = json.load(open(os.path.join(SA34, "bunker_foes34.json"), encoding="utf-8")); rows = J["kinds"]; res = {"tiers": {}, "bosses": {}, "kinds": {}, "pictures": []}; ms = []; mcs = None; agg0 = G["aggro"][0] if "aggro" in G else G["gen"].get_editor_property("aggro_distance"); lose0 = G["aggro"][1] if "aggro" in G else G["gen"].get_editor_property("lose_distance")
+    def feet(m):
+        try: return m.get_drawn_bottom(0.01, True)
+        except Exception: return None
+    def clear_way(at, far=900.0):
+        """the way of the room with the longest clear run from its middle, and the run"""
+        best = (0.0, 0.0)
+        for k in range(24):
+            a = math.radians(k * 15); r = lambda s_: hit_of24(V(at.x - math.sin(a) * s_, at.y + math.cos(a) * s_, at.z + 60), V(at.x - math.sin(a) * s_ + math.cos(a) * far, at.y + math.cos(a) * s_ + math.sin(a) * far, at.z + 60)); h = min(q[2] if q else far for q in (r(-60), r(0), r(60)))
+            if h > best[1]: best = (k * 15.0, h)
+        return best
+    try:
+        g = G["gen"]; assert g.get_editor_property("bunker34"), "not the bunkers' level (988 level; -lv bunkers)"
+        have = {str(m.name): m for m in g.get_editor_property("monsters")}; res["missing"] = [e["name"] for e in rows if e["name"] not in have]; assert not res["missing"], "988 foes first"
+        # ---- the tables
+        for T in range(1, 31):
+            a, b, q = [str(x) for x in g.get_bunker_kinds34(T)], [str(x) for x in g.get_bunker_kinds34(T, True)], str(g.get_bunker_boss34(T)).split("|"); res["tiers"][T] = {"first": len(a), "deep": len(b), "boss": q[:2], "not_there": [k for k in a + b + q[:1] if k not in have or not have[k].get_editor_property("mesh")]}
+        for T in (1, 12, 30):
+            g = G["gen"]; g.debug_bunker_tier34(T); yield from restart("Warrior"); g = G["gen"]; quiet(True); m = yield from b34_boss(); q = str(g.get_bunker_boss34(min(T + 1, 30))).split("|")
+            res["bosses"][T] = {"there": m is not None, "kind": str(m.monster_name) if m else "", "title": next((str(x).split("|")[6] for x in g.get_bosses24() if str(x).split("|")[0] == "2"), ""), "want": q[:2]}
+            if m:
+                at = m.get_actor_location(); y = m.get_actor_rotation().yaw; a = math.radians(y); put(V(at.x + math.cos(a) * 420, at.y + math.sin(a) * 420, g.section_floor_z(g.world_to_section(at))), y + 180.0); G["pawn"].set_actor_hidden_in_game(True); yield from rwait(1.0); nm = f"bunkerfoe_boss{T}"; shot(nm); res["pictures"].append(nm); yield from rwait(1.2); G["pawn"].set_actor_hidden_in_game(False)
+        # ---- each of the eight
+        g = G["gen"]; g.debug_bunker_tier34(12); c = yield from restart("Warrior"); g = G["gen"]; quiet(True); g.debug_clear_section(I2(0, 0), 0, g.get_start_room_center()); yield from wait(0.6); ctr = g.get_start_room_center(); floor = g.section_floor_z(I2(0, 0)); yw, run = clear_way(V(ctr.x, ctr.y, floor)); res["room"] = {"way": yw, "clear_cm": round(run)}; a = math.radians(yw)
+        spot = lambda d, s=0.0: V(ctr.x + math.cos(a) * d - math.sin(a) * s, ctr.y + math.sin(a) * d + math.cos(a) * s, floor)
+        def one(k, d, hm=50.0, dm=0.0, tier=1, s=0.0, face_her=True):
+            m = g.spawn_monster_named(k, spot(d, s), tier, hm, dm, 1.0); assert m, ("not spawned", k); ms.append(m); m.set_actor_rotation(unreal.Rotator(roll=0, pitch=0, yaw=yw + (180.0 if face_her else 0.0)), False); return m
+        mcs = g.get_editor_property("max_chase_speed")
+        for e in rows:
+            n = e["name"]; d = have[n]; r = res["kinds"][n] = {}; g.set_editor_property("max_chase_speed", mcs); quiet(True); shoots = bool(d.shoots); fixed = bool(e.get("foe34", {}).get("fixed")); near = 60.0 + e["radius"] + 60.0
+            # ---- seen: from before and from its side
+            put(spot(0), yw); m = one(n, 380.0); yield from wait(1.2); p0 = fort25_pose(m); b = []
+            for _ in range(8): b.append(feet(m)); yield from wait(0.2)
+            p1 = fort25_pose(m); r["idle_moves_cm"] = round(max(math.dist(x, y) for x, y in zip(p0, p1)), 2); r["idle_feet_cm"] = [round(min(b), 1), round(max(b), 1)]; r["slots_dressed"] = all("Bunker" in (x.get_name() if x else "") for x in m.get_component_by_class(unreal.SkeletalMeshComponent).get_materials()); G["pawn"].set_actor_hidden_in_game(True)
+            for v, tn in (("front", 150.0), ("side", 80.0)): m.set_actor_rotation(unreal.Rotator(roll=0, pitch=0, yaw=yw + tn), False); yield from rwait(0.6); nm = f"bunkerfoe_{e['model']}_{v}"; shot(nm); res["pictures"].append(nm); yield from rwait(1.2)
+            G["pawn"].set_actor_hidden_in_game(False); drop([m]); yield from wait(0.3)
+            # ---- it comes to her and strikes (the gun: it stays, and turns)
+            quiet(False); g.set_editor_property("aggro_distance", 3000.0); put(spot(0), yw); h0 = c.get_max_health(); c.set_health(h0); far = min(run - 150.0, 800.0); m = one(n, far, 50.0, 0.3); at0 = m.get_actor_location(); s0, a0 = m.shots_fired, m.attacks_made; m.apply_damage(0.01, G["pawn"]); t0 = now(); lo, hi, lost, moved, rounds, kn = 99.0, -99.0, 0.0, 0.0, 0, 0; pic = False; stood = 0.0; lp = now()
+            while now() - t0 < 24.0 and alive(m):
+                lost += max(0.0, h0 - c.get_health()); c.set_health(h0); q = m.get_actor_location(); moved = max(moved, dist2(q, at0)); L = f34_line(m); rounds = max(rounds, L["rounds"]); kn = L["knocks"]; z = feet(m)
+                if z is not None and not m.is_attacking(): lo, hi = min(lo, z), max(hi, z)
+                if not pic and m.is_attacking() and now() - t0 > 1.0: pic = True; nm = f"bunkerfoe_{e['model']}_attack"; shot(nm); res["pictures"].append(nm)
+                if shoots and not fixed and moved > 100.0 and m.shots_fired - s0 >= 1 and m.attacks_made - a0 >= 2 and now() - t0 > 8.0: break
+                if (fixed or not shoots) and now() - t0 > 14.0 and m.attacks_made - a0 >= 3: break
+                yield
+            r.update(moved_cm=round(moved), feet_on_the_way_cm=[round(lo, 1), round(hi, 1)], attacks=m.attacks_made - a0, shots=m.shots_fired - s0, rounds=rounds, she_lost=round(lost / h0, 3), knocks=kn, shoots=shoots)
+            # ---- a shooter held afar: its rounds from its own muzzle
+            if shoots:
+                drop([m]); yield from wait(0.4); g.set_editor_property("max_chase_speed", 1.0); put(spot(0), yw); m = one(n, min(run - 150.0, 650.0), 50.0, 0.3); m.apply_damage(0.01, G["pawn"]); s0 = m.shots_fired; lost = 0.0; rounds = 0; t0 = now(); off = 999.0
+                while now() - t0 < 16.0 and alive(m):
+                    lost += max(0.0, h0 - c.get_health()); c.set_health(h0); L = f34_line(m); rounds = max(rounds, L["rounds"]); q = m.get_actor_location(); off = min(off, abs(math.hypot(L["muzzle"][0] - q.x, L["muzzle"][1] - q.y))); yield
+                    if m.shots_fired - s0 >= 2 * max(e["foe34"].get("shots", 1), 1): break
+                r["afar"] = {"shots": m.shots_fired - s0, "rounds": rounds, "want": e["foe34"].get("shots", 1), "she_lost": round(lost / h0, 3), "muzzle_off_its_middle_cm": round(off, 1), "muzzle_up_cm": round(L["muzzle"][2] - floor, 1)}; g.set_editor_property("max_chase_speed", mcs)
+            # ---- hurt; dead, its body on the floor
+            quiet(True); hp0 = m.get_health(); m.apply_damage(hp0 * 0.2, None); yield from wait(0.35); r["hit_lost"] = round((hp0 - m.get_health()) / hp0, 3); pz = fort25_pose(m); put(spot(-450 if run > 0 else 0), yw); m.apply_damage(1e9, None); yield from wait(3.4); pd = fort25_pose(m); z = feet(m); r["dead"] = bool(m.is_dead()); r["death_moved_cm"] = round(max(math.dist(x, y) for x, y in zip(pz, pd)), 1); r["dead_lowest_cm"] = None if z is None else round(z, 1); r["bursts"] = f34_line(m)["bursts"]
+            q = m.get_actor_location(); G["pawn"].set_actor_hidden_in_game(True); w = math.radians(yw + 90); put(V(q.x - math.cos(a) * 330, q.y - math.sin(a) * 330, floor), yw); yield from rwait(0.8); nm = f"bunkerfoe_{e['model']}_dead"; shot(nm); res["pictures"].append(nm); yield from rwait(1.2); G["pawn"].set_actor_hidden_in_game(False)
+            try: m.destroy_actor()
+            except Exception: pass
+            yield from wait(0.3)
+        # ---- the warden's shield: the same blow from before it and from behind it
+        put(spot(0), yw); W = {}
+        for w, f in (("before", True), ("behind", False)):
+            m = one("Bunker_Warden34", 200.0, face_her=f); yield from wait(0.5); m.set_actor_rotation(unreal.Rotator(roll=0, pitch=0, yaw=yw + (180.0 if f else 0.0)), False); h1 = m.get_health(); b0 = f34_line(m)["blocks"]; m.apply_damage(100.0, G["pawn"]); W[w] = {"lost": round(h1 - m.get_health(), 2), "blocks": f34_line(m)["blocks"] - b0}
+            if f: nm = "bunkerfoe_shield"; shot(nm); res["pictures"].append(nm); yield from rwait(1.0)
+            m.destroy_actor(); yield from wait(0.3)
+        res["shield"] = W
+        # ---- the burst: she and another beside it, then she a long way off
+        B = {}
+        for w, d_ in (("near", 200.0), ("afar", 620.0)):
+            put(spot(0), yw); c.set_health(h0); m = one("Bunker_Spore34", d_, 1.0, 1.0, 12); o = one("Bunker_Dweller34", d_, 50.0, 0.0, 12, 160.0); yield from wait(0.5); o0 = o.get_health(); m.apply_damage(1e9, None); t0 = now(); L0 = f34_line(m)["bursts"]; first = None
+            while now() - t0 < 2.5:
+                if first is None and f34_line(m)["bursts"] > L0: first = round(now() - t0, 2); nm = f"bunkerfoe_burst_{w}"; shot(nm); res["pictures"].append(nm)
+                yield
+            L = f34_line(m); B[w] = {"after_s": first, "her": L["burst_her"], "others": L["burst_others"], "she_lost": round((h0 - c.get_health()) / h0, 3), "it_lost": round(o0 - o.get_health(), 1)}; o.destroy_actor(); c.set_health(h0); yield from wait(0.5)
+        res["burst"] = B
+        # ---- the sentry gun: she walks round it, held; its barrels follow, its feet stay
+        quiet(False); g.set_editor_property("aggro_distance", 3000.0); m = one("Bunker_Sentry34", 0.0, 50.0, 0.0); q0 = m.get_actor_location(); y0 = m.get_actor_rotation().yaw; m.apply_damage(0.01, G["pawn"]); T_ = []
+        for k in range(4):
+            w = a + k * math.pi / 2; far = 300.0; put(V(q0.x + math.cos(w) * far, q0.y + math.sin(w) * far, floor)); t0 = now(); best = 180.0
+            while now() - t0 < 6.0:
+                c.set_health(h0); p = G["pawn"].get_actor_location(); mz = f34_line(m)["muzzle"]; want = math.degrees(math.atan2(p.y - q0.y, p.x - q0.x)); got = math.degrees(math.atan2(mz[1] - q0.y, mz[0] - q0.x)); best = abs((want - got + 180) % 360 - 180)
+                if best < 6.0 and now() - t0 > 1.0: break
+                yield
+            T_.append(round(best, 1))
+            if k in (1, 2): nm = f"bunkerfoe_sentry_turn{k}"; shot(nm); res["pictures"].append(nm); yield from rwait(1.0)
+        res["sentry"] = {"off_deg": T_, "moved_cm": round(dist2(m.get_actor_location(), q0), 1), "body_turned": round(abs((m.get_actor_rotation().yaw - y0 + 180) % 360 - 180), 1), "machine": f34_line(m)["machine"], "fixed": f34_line(m)["fixed"]}; quiet(True); drop([m]); yield from wait(0.5)
+        # ---- the brute: blow after blow, his flinches held off
+        put(spot(0), yw); m = one("Bunker_Chained34", 260.0); yield from wait(0.4)
+        for _ in range(5): m.apply_damage(5.0, G["pawn"]); yield from wait(0.25)
+        res["poise"] = f34_line(m)["held_off"]; drop([m])
+    except Exception as e_:
+        import traceback
+        res["error"] = str(e_) + traceback.format_exc()[-1200:]
+    finally:
+        try:
+            G["pawn"].set_actor_hidden_in_game(False); g = G["gen"]
+            if mcs is not None: g.set_editor_property("max_chase_speed", mcs)
+            quiet(False)
+            if agg0 is not None: g.set_editor_property("aggro_distance", agg0); g.set_editor_property("lose_distance", lose0)
+            drop(ms); g.debug_bunker_tier34(1); yield from restart("Warrior")
+        except Exception: pass
+    K = res["kinds"]; ok8 = len(K) == 8 and all("dead" in r for r in K.values()); of = lambda f: ok8 and all(f(n, r) for n, r in K.items()); Tt = res["tiers"]; W, B, sn = res.get("shield", {}), res.get("burst", {}), res.get("sentry", {}); FX = {e["name"]: e.get("foe34", {}) for e in rows}; still = lambda n: bool(FX[n].get("fixed"))
+    conds = {"no_error": "error" not in res, "every_tier_has_kinds": len(Tt) == 30 and all(t["first"] >= 5 and t["deep"] >= 5 and not t["not_there"] and t["boss"][0] != "none" for t in Tt.values()), "bosses_stand": len(res["bosses"]) == 3 and all(b["there"] and b["kind"] == b["want"][0] and b["want"][1].upper() in b["title"].upper() for b in res["bosses"].values()),
+             "idles_play": of(lambda n, r: r["idle_moves_cm"] > 0.2), "dressed": of(lambda n, r: r["slots_dressed"]), "idle_on_its_feet": of(lambda n, r: r["idle_feet_cm"][0] > -4 and r["idle_feet_cm"][1] < 4), "walks_to_her": of(lambda n, r: r["moved_cm"] < 5 if still(n) else r["moved_cm"] > 200 or (r["shoots"] and r["moved_cm"] > 60)), "feet_on_the_way": of(lambda n, r: r["feet_on_the_way_cm"][0] > -8 and r["feet_on_the_way_cm"][1] < 12),
+             "each_attacks": of(lambda n, r: r["attacks"] + r["shots"] >= 2 and r["she_lost"] > 0), "shooters_shoot": ok8 and all(r["afar"]["shots"] >= 1 and r["afar"]["rounds"] == r["afar"]["want"] for r in K.values() if r["shoots"]), "three_shoot": ok8 and sum(1 for r in K.values() if r["shoots"]) == 3, "hurt": of(lambda n, r: r["hit_lost"] > 0.05), "dies": of(lambda n, r: r["dead"] and r["death_moved_cm"] > 5), "lies_on_the_floor": of(lambda n, r: r["dead_lowest_cm"] is not None and -8 < r["dead_lowest_cm"] < 8),
+             "shield_before": W.get("before", {}).get("blocks") == 1 and W.get("behind", {}).get("blocks") == 0 and 0.12 < W["before"]["lost"] / max(W["behind"]["lost"], 1e-3) < 0.3, "burst_near": B.get("near", {}).get("her") == 1 and B["near"]["others"] >= 1 and B["near"]["she_lost"] > 0 and B["near"]["it_lost"] > 0 and 0.6 < (B["near"]["after_s"] or 0) < 1.4, "burst_not_afar": B.get("afar", {}).get("her") == 0 and B["afar"]["she_lost"] == 0,
+             "sentry_turns": len(sn.get("off_deg", [])) == 4 and max(sn["off_deg"]) < 6.0, "sentry_stays": sn.get("moved_cm", 99) < 3 and sn.get("body_turned", 99) < 3 and sn.get("fixed") == 1 and sn.get("machine") == 1, "brute_holds": res.get("poise", 0) >= 3, "chains_knock_her_down": K.get("Bunker_Chained34", {}).get("knocks", 0) >= 1}
+    res["conds"] = conds; res["failed"] = [k for k, v in conds.items() if v is not True]; step_result("bunkerfoes34", not res["failed"], **res)
+
+
+STEPS["bunkerfoes34"] = step_bunkerfoes34
+
 
 
 def run():

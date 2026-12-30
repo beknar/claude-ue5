@@ -1,6 +1,6 @@
 {
  "_note": "The list of 2026-11-22 (docs/improvements16.txt: the caves' treasures), its plan's phases 10 to 17 (docs/improvements16_plan.md). 945 items writes them on every map of the game ('maps'): each item copied from its 'like' with its own kind, numbers, buff [kind, amount, seconds], picture ('icon': icons16/icon_<icon>.png), tiers ([]: every tier) and weight in the containers' draws (0: only where it is put or made); 'cave': drawn only in a cave (a cave's gear, rings, tomes and scrolls come from these alone); 'repairs': a repair item's armour weight ('light', 'medium': it mends only that). Recipes: [station, [[label, [any of], count], ...]] (station '' the anvil, 'Alchemist', 'Librarian', 'Oven'). 'regions': a region's biomes (its caves' towers') and the items found only in its caves. 'nodes': veins and growths laid in a cave's rooms, their harvest pile's item and count.",
- "maps": ["brokenspire", "mistward_castle", "vel_morrath", "war_engine", "sewers", "kethrys_spire", "heaven_fortress", "caves", "martial_arts"],
+ "maps": ["brokenspire", "mistward_castle", "vel_morrath", "war_engine", "sewers", "kethrys_spire", "heaven_fortress", "caves", "bunkers", "martial_arts"],
  "phase10": {
   "items": [
    {"name": "Deepiron Ore", "like": "Herbs", "kind": "COMPONENT", "icon": "cave_deepiron_ore", "weight": 0, "cave": true, "looks": "A lump of dark ore hacked from a cave's wall: deepiron, found nowhere above ground. Three make an ingot at an anvil."},

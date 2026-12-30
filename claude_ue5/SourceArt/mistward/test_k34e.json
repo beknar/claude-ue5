@@ -1,0 +1,506 @@
+{
+ "tag": "k34e",
+ "plan": [
+  "ways34",
+  "bunker34",
+  "wayout34"
+ ],
+ "level": "bunkers",
+ "steps": [
+  {
+   "step": "ways34",
+   "ok": true,
+   "failed": [],
+   "rooms": 2205,
+   "sets": 45,
+   "no_way": []
+  },
+  {
+   "step": "bunker34",
+   "ok": true,
+   "depths": {
+    "1": {
+     "state": {
+      "key": "bunker:test",
+      "is": true,
+      "tiers": 2,
+      "game_tiers": [
+       1,
+       2
+      ],
+      "cap": 2,
+      "title": "The Bunker",
+      "final": false,
+      "boss_dead": 0,
+      "open2": false
+     },
+     "tier1": {
+      "kinds": [
+       "Raider_Axe32_1",
+       "Raider_Axe32_2",
+       "Raider_Rifle32_1",
+       "Raider_Rifle32_3",
+       "Waste_Crawler32",
+       "Waste_DeadMask32",
+       "Waste_Dog32"
+      ],
+      "allowed": 12,
+      "off": []
+     },
+     "tier2": {
+      "kinds": [
+       "Raider_Axe32_2",
+       "Raider_Club32_1",
+       "Raider_Pistol32_1",
+       "Raider_Pistol32_2",
+       "Raider_Rifle32_3",
+       "Waste_Crawler32"
+      ],
+      "allowed": 12,
+      "off": []
+     }
+    },
+    "12": {
+     "state": {
+      "key": "bunker:test",
+      "is": true,
+      "tiers": 2,
+      "game_tiers": [
+       12,
+       13
+      ],
+      "cap": 13,
+      "title": "The Bunker",
+      "final": false,
+      "boss_dead": 0,
+      "open2": false
+     },
+     "tier1": {
+      "kinds": [
+       "Raider_Machete32_1",
+       "Raider_Machete32_2",
+       "Raider_Shotgun32_1",
+       "Raider_Shotgun32_2",
+       "Raider_Sniper32_2",
+       "Waste_Bloater32",
+       "Waste_DeadFat32",
+       "Waste_ZombieWoman32"
+      ],
+      "allowed": 14,
+      "off": []
+     },
+     "tier2": {
+      "kinds": [
+       "Raider_Machete32_1",
+       "Raider_Rifle32_1",
+       "Raider_Rifle32_2",
+       "Raider_Rifle32_3",
+       "Raider_Shotgun32_1",
+       "Raider_Sniper32_2",
+       "Waste_DeadFat32"
+      ],
+      "allowed": 14,
+      "off": []
+     }
+    },
+    "30": {
+     "state": {
+      "key": "bunker:test",
+      "is": true,
+      "tiers": 2,
+      "game_tiers": [
+       30,
+       30
+      ],
+      "cap": 30,
+      "title": "The Bunker",
+      "final": false,
+      "boss_dead": 0,
+      "open2": false
+     },
+     "tier1": {
+      "kinds": [
+       "Alien_Brute",
+       "Alien_Exterminator",
+       "Alien_Sniper",
+       "Alien_Stalker",
+       "Alien_Warlord",
+       "Alien_Warrior",
+       "Kratos_Chief_Medic"
+      ],
+      "allowed": 10,
+      "off": []
+     },
+     "tier2": {
+      "kinds": [
+       "Alien_Sniper",
+       "Alien_Warlord",
+       "Alien_Warrior",
+       "Kratos_Bomber_Drone",
+       "Kratos_Chief_Medic",
+       "Kratos_Mech"
+      ],
+      "allowed": 10,
+      "off": []
+     }
+    }
+   },
+   "sets": {
+    "tier1": {
+     "theme": "Bunker",
+     "floor": 0,
+     "rooms": 49,
+     "reached": 49,
+     "no_way": [],
+     "kinds": {
+      "Guard room": 6,
+      "Trap gauntlet": 1,
+      "Library": 3,
+      "Hallway junction": 8,
+      "Storeroom": 7,
+      "Forge": 2,
+      "Treasury": 2,
+      "Fountain of speed": 1,
+      "Barracks": 3,
+      "Vault": 1,
+      "Kitchen": 3,
+      "Fountain of mana": 1,
+      "Crypt": 3,
+      "Armory": 1,
+      "Great hall": 1,
+      "Chapel": 2,
+      "Shrine": 1,
+      "Torture chamber": 2,
+      "Healing fountain": 1
+     },
+     "ours": 8914,
+     "castle_left": {},
+     "ceilings": {
+      "flat": [
+       18,
+       0
+      ],
+      "raised": [
+       3,
+       0
+      ],
+      "barrel vault": [
+       8,
+       0
+      ],
+      "cloister vault": [
+       3,
+       0
+      ],
+      "sail dome": [
+       6,
+       0
+      ],
+      "groin vault": [
+       5,
+       0
+      ],
+      "beamed": [
+       5,
+       0
+      ],
+      "hipped": [
+       1,
+       0
+      ]
+     },
+     "traced": {
+      "wall": 2298,
+      "floor": 2136,
+      "ceiling": 2136
+     },
+     "gaps": 0,
+     "gaps_at": []
+    },
+    "tier2": {
+     "theme": "BunkerDeep",
+     "floor": -450,
+     "rooms": 49,
+     "reached": 49,
+     "no_way": [],
+     "kinds": {
+      "Shrine": 1,
+      "Barracks": 6,
+      "Storeroom": 7,
+      "Chapel": 2,
+      "Forge": 2,
+      "Hallway junction": 10,
+      "Library": 3,
+      "Kitchen": 2,
+      "Guard room": 5,
+      "Great hall": 1,
+      "Crypt": 2,
+      "Trap gauntlet": 1,
+      "Armory": 4,
+      "Healing fountain": 1,
+      "Torture chamber": 1,
+      "Treasury": 1
+     },
+     "ours": 8482,
+     "castle_left": {},
+     "ceilings": {
+      "sail dome": [
+       5,
+       0
+      ],
+      "flat": [
+       29,
+       0
+      ],
+      "barrel vault": [
+       2,
+       0
+      ],
+      "cloister vault": [
+       1,
+       0
+      ],
+      "beamed": [
+       3,
+       0
+      ],
+      "hipped": [
+       3,
+       0
+      ],
+      "groin vault": [
+       3,
+       0
+      ],
+      "raised": [
+       3,
+       0
+      ]
+     },
+     "traced": {
+      "wall": 2150,
+      "floor": 1850,
+      "ceiling": 1850
+     },
+     "gaps": 0,
+     "gaps_at": []
+    }
+   },
+   "walks": {
+    "tier1": {
+     "reached": 8,
+     "not": [],
+     "fell": 0,
+     "walked_m": 729
+    },
+    "tier2": {
+     "reached": 8,
+     "not": [],
+     "fell": 0,
+     "walked_m": 362
+    }
+   },
+   "pictures": [
+    "bunker34_bunker_guard_room",
+    "bunker34_bunker_trap_gauntlet",
+    "bunker34_bunker_library",
+    "bunker34_bunker_hallway_junction",
+    "bunker34_bunker_storeroom",
+    "bunker34_bunker_forge",
+    "bunker34_bunkerdeep_shrine",
+    "bunker34_bunkerdeep_barracks",
+    "bunker34_bunkerdeep_storeroom",
+    "bunker34_bunkerdeep_chapel",
+    "bunker34_bunkerdeep_forge",
+    "bunker34_bunkerdeep_hallway_junction"
+   ],
+   "refused_off": "rd.Bunkers34 is 0: the bunkers are not dungeons",
+   "save": {
+    "saved": true,
+    "before": {
+     "key": "bunker:test",
+     "is": true,
+     "tiers": 2,
+     "game_tiers": [
+      12,
+      13
+     ],
+     "cap": 13,
+     "title": "The Bunker",
+     "final": false,
+     "boss_dead": 0,
+     "open2": true
+    },
+    "reopened": true,
+    "after": {
+     "key": "bunker:test",
+     "is": true,
+     "tiers": 2,
+     "game_tiers": [
+      12,
+      13
+     ],
+     "cap": 13,
+     "title": "The Bunker",
+     "final": false,
+     "boss_dead": 0,
+     "open2": true
+    },
+    "off_m": 0.0,
+    "level": "bunkers"
+   },
+   "before": {
+    "Prison cells": 13,
+    "Arena": 0,
+    "Throne room": 2
+   },
+   "kinds_now": {
+    "Guard room": 26,
+    "Trap gauntlet": 4,
+    "Library": 15,
+    "Hallway junction": 46,
+    "Storeroom": 31,
+    "Forge": 9,
+    "Treasury": 8,
+    "Fountain of speed": 3,
+    "Barracks": 24,
+    "Vault": 3,
+    "Kitchen": 14,
+    "Fountain of mana": 2,
+    "Crypt": 14,
+    "Armory": 13,
+    "Great hall": 5,
+    "Chapel": 10,
+    "Shrine": 3,
+    "Torture chamber": 10,
+    "Healing fountain": 5
+   },
+   "conds": {
+    "no_error": true,
+    "game_tiers": true,
+    "two_tiers": true,
+    "no_final_boss": true,
+    "monsters_there": true,
+    "kinds_right": true,
+    "no_castle_rooms": true,
+    "themes": true,
+    "second_lower": true,
+    "bunker_pieces": true,
+    "nothing_of_the_castle": true,
+    "rooms_on_a_path": true,
+    "no_gaps": true,
+    "walked": true,
+    "saved_and_loaded": true,
+    "refused_off": true
+   },
+   "failed": []
+  },
+  {
+   "step": "wayout34",
+   "ok": false,
+   "failed": [
+    "the armory's fault was not shown"
+   ],
+   "ways": 929,
+   "shut": 0,
+   "by": {},
+   "sets": [
+    [
+     0,
+     0,
+     105,
+     0
+    ],
+    [
+     1,
+     0,
+     97,
+     0
+    ],
+    [
+     0,
+     1,
+     110,
+     0
+    ],
+    [
+     0,
+     2,
+     101,
+     0
+    ],
+    [
+     -2,
+     0,
+     113,
+     0
+    ],
+    [
+     3,
+     0,
+     101,
+     0
+    ],
+    [
+     0,
+     -3,
+     94,
+     0
+    ],
+    [
+     4,
+     0,
+     106,
+     0
+    ],
+    [
+     1,
+     1,
+     102,
+     0
+    ]
+   ],
+   "first": [],
+   "arms": {
+    "0": {
+     "weapons": 64,
+     "outside": 0,
+     "first": []
+    },
+    "1": {
+     "weapons": 64,
+     "outside": 0,
+     "first": []
+    }
+   },
+   "vault": {
+    "set": [
+     "0",
+     "0"
+    ],
+    "room": 12,
+    "door": 54,
+    "open_0": 0.0,
+    "open_1": 1.0
+   }
+  }
+ ],
+ "windows_hidden": "Message Log",
+ "shots": [
+  "mw_k34e_bunker34_bunker_guard_room.png",
+  "mw_k34e_bunker34_bunker_trap_gauntlet.png",
+  "mw_k34e_bunker34_bunker_library.png",
+  "mw_k34e_bunker34_bunker_hallway_junction.png",
+  "mw_k34e_bunker34_bunker_storeroom.png",
+  "mw_k34e_bunker34_bunker_forge.png",
+  "mw_k34e_bunker34_bunkerdeep_shrine.png",
+  "mw_k34e_bunker34_bunkerdeep_barracks.png",
+  "mw_k34e_bunker34_bunkerdeep_storeroom.png",
+  "mw_k34e_bunker34_bunkerdeep_chapel.png",
+  "mw_k34e_bunker34_bunkerdeep_forge.png",
+  "mw_k34e_bunker34_bunkerdeep_hallway_junction.png"
+ ],
+ "error": null,
+ "saves_put_back": 0,
+ "windows_shown_again": 1
+}

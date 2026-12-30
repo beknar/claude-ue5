@@ -801,7 +801,8 @@ void ARDDungeonGenerator::BeginTownPlay()
 			//  every game, its first pass and its recheck had measured two towns, the square 70 m apart; the wild cities' plans do not follow it)
 			FString RDSqm;
 			const bool bFixedTown = URDGameInstance::IsPerfRun16() || (FParse::Value(FCommandLine::Get(), TEXT("RDSquareMap="), RDSqm) && !RDSqm.IsEmpty());
-			if (GI->TownSeed == 0) GI->TownSeed = bFixedTown ? URDGameInstance::PerfSeed16 : bTownNewSeed && FixedSessionSeed == 0 ? (int32)(FDateTime::Now().GetTicks() % 2000000000) + 1 : StartSeed;
+			extern int32 RDRunWildSeed();
+			if (GI->TownSeed == 0) GI->TownSeed = RDRunWildSeed() > 0 ? StartSeed : bFixedTown ? URDGameInstance::PerfSeed16 : bTownNewSeed && FixedSessionSeed == 0 ? (int32)(FDateTime::Now().GetTicks() % 2000000000) + 1 : StartSeed;
 			Want = GI->TownSeed;
 			for (const int32 K : GI->TownLooted) LootedContainers.Add(FIntVector(0, 0, K));
 			for (const int32 T : GI->CastleTiers) TiersOpened.AddUnique(T);
@@ -1136,6 +1137,14 @@ void ARDDungeonGenerator::TickTown(float Dt, APlayerController* PC)
 				for (const auto& Kv : TownDungeons) if (Kv.Key.Replace(TEXT(" "), TEXT("")).ToLower() == Want.Replace(TEXT(" "), TEXT("")).ToLower()) Level = Kv.Value;
 				if (!Level.IsEmpty() && DescendToCatacombs(P->GetActorLocation(), P->GetActorRotation().Yaw, Level)) return;
 				UE_LOG(LogRDTownGame, Warning, TEXT("RDTOWN -RDTownGo=%s refused: %s"), *Go, Level.IsEmpty() ? TEXT("no such town's dungeon") : bTownTraveling ? TEXT("already travelling") : TEXT("the way down refused it"));
+			}
+			// (-RDTownGo=bunker[:<tier>]: the list of 2026-12-28, PR 11: straight into a bunker of that tier, its key "bunker:go", no door's of the wasteland)
+			else if (Go.StartsWith(TEXT("bunker")))
+			{
+				GI->BunkerKey34 = TEXT("bunker:go"); GI->BunkerTier34 = Go.Contains(TEXT(":")) ? FMath::Clamp(FCString::Atoi(*Go.Mid(7)), 1, GameTierMax) : 1;
+				GI->BunkerBiome34 = TEXT("wasteland");
+				if (!BunkerLevel34.IsEmpty() && DescendToCatacombs(P->GetActorLocation(), P->GetActorRotation().Yaw, BunkerLevel34)) { GI->ReturnTown = TEXT("the bunker's door"); return; }
+				UE_LOG(LogRDTownGame, Warning, TEXT("RDTOWN -RDTownGo=%s refused: %s"), *Go, BunkerLevel34.IsEmpty() ? TEXT("no bunker level") : TEXT("the way down refused it"));
 			}
 			// (-RDTownGo=cave[:<tier>]: the list of 2026-11-20's ninth phase, the packaged game's test of the cave level: down into it
 			// from where she stands, as a tower's mouth takes her (its key "cave:go", its tier given or 1); she comes back where she stood)

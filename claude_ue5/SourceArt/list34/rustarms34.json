@@ -1,0 +1,404 @@
+{
+ "_": {
+  "units": "cm",
+  "frame": "the pivot in the middle of the right hand's grip; +X the way of the barrel, the haft or the shield's face; +Z up, or the way the edge faces; in Unreal (x, -y, z)",
+  "slot": "M_Rust_Arms34",
+  "maps": [
+   "tex/arms/T_Rust_Arms34_D.png",
+   "tex/arms/T_Rust_Arms34_N.png",
+   "tex/arms/T_Rust_Arms34_ORM.png"
+  ],
+  "normal": "OpenGL's green: flip it in Unreal",
+  "limits": {
+   "triangles": 6000
+  },
+  "atlas_covered": 0.534
+ },
+ "NailGun": {
+  "fbx": "kits/arms/SM_Rust_NailGun.fbx",
+  "kind": "gun, one hand",
+  "barrel_axis": [
+   1,
+   0,
+   0
+  ],
+  "up": [
+   0,
+   0,
+   1
+  ],
+  "grip": {
+   "middle_cm": [
+    0,
+    0,
+    0
+   ],
+   "axis": [
+    0.215,
+    0.0,
+    0.977
+   ],
+   "radius_cm": 1.85,
+   "length_cm": 11.2
+  },
+  "muzzle_cm": [
+   23.6,
+   0,
+   8.8
+  ],
+  "left_hand_cm": [
+   1.0,
+   2.5,
+   -1.0
+  ],
+  "left_hand_note": "over the right hand when two are used",
+  "triangles": 2900,
+  "size_cm": [
+   40.8,
+   6.3,
+   23.2
+  ],
+  "box_cm": [
+   [
+    -17.2,
+    -2.9,
+    -7.0
+   ],
+   [
+    23.6,
+    3.4,
+    16.2
+   ]
+  ],
+  "read_back": {
+   "triangles": 2900,
+   "slots": [
+    "M_Rust_Arms34"
+   ],
+   "box_cm": [
+    [
+     -17.2,
+     -2.9,
+     -7.0
+    ],
+    [
+     23.6,
+     3.4,
+     16.2
+    ]
+   ]
+  }
+ },
+ "FlameThrower": {
+  "fbx": "kits/arms/SM_Rust_FlameThrower.fbx",
+  "kind": "gun, two hands",
+  "barrel_axis": [
+   1,
+   0,
+   0
+  ],
+  "up": [
+   0,
+   0,
+   1
+  ],
+  "grip": {
+   "middle_cm": [
+    0,
+    0,
+    0
+   ],
+   "axis": [
+    0.287,
+    0.0,
+    0.958
+   ],
+   "radius_cm": 1.78,
+   "length_cm": 10.8
+  },
+  "muzzle_cm": [
+   72.4,
+   0,
+   9.2
+  ],
+  "left_hand_cm": [
+   36.0,
+   0,
+   7.0
+  ],
+  "triangles": 3524,
+  "size_cm": [
+   100.0,
+   14.0,
+   18.1
+  ],
+  "box_cm": [
+   [
+    -27.6,
+    -7.0,
+    -5.8
+   ],
+   [
+    72.4,
+    7.0,
+    12.3
+   ]
+  ],
+  "read_back": {
+   "triangles": 3524,
+   "slots": [
+    "M_Rust_Arms34"
+   ],
+   "box_cm": [
+    [
+     -27.6,
+     -7.0,
+     -5.8
+    ],
+    [
+     72.4,
+     7.0,
+     12.3
+    ]
+   ]
+  }
+ },
+ "FireAxe": {
+  "fbx": "kits/arms/SM_Rust_FireAxe.fbx",
+  "kind": "edge, two hands",
+  "haft_axis": [
+   1,
+   0,
+   0
+  ],
+  "edge_faces": [
+   0,
+   0,
+   1
+  ],
+  "grip": {
+   "middle_cm": [
+    0,
+    0,
+    0
+   ],
+   "axis": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "radius_cm": 1.95,
+   "length_cm": 22.0
+  },
+  "left_hand_cm": [
+   20.0,
+   0,
+   0
+  ],
+  "triangles": 2400,
+  "size_cm": [
+   87.4,
+   4.9,
+   25.9
+  ],
+  "box_cm": [
+   [
+    -22.4,
+    -2.4,
+    -11.7
+   ],
+   [
+    65.0,
+    2.4,
+    14.2
+   ]
+  ],
+  "head_box_cm": [
+   [
+    50.0,
+    -2.4,
+    -11.7
+   ],
+   [
+    65.0,
+    2.4,
+    14.2
+   ]
+  ],
+  "read_back": {
+   "triangles": 2400,
+   "slots": [
+    "M_Rust_Arms34"
+   ],
+   "box_cm": [
+    [
+     -22.4,
+     -2.4,
+     -11.7
+    ],
+    [
+     65.0,
+     2.4,
+     14.2
+    ]
+   ]
+  }
+ },
+ "TrenchSpike": {
+  "fbx": "kits/arms/SM_Rust_TrenchSpike.fbx",
+  "kind": "edge, one hand",
+  "blade_axis": [
+   1,
+   0,
+   0
+  ],
+  "edge_faces": [
+   0,
+   0,
+   1
+  ],
+  "grip": {
+   "middle_cm": [
+    0,
+    0,
+    0
+   ],
+   "axis": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "radius_cm": 1.75,
+   "length_cm": 12.0
+  },
+  "triangles": 1304,
+  "size_cm": [
+   50.8,
+   3.3,
+   11.0
+  ],
+  "box_cm": [
+   [
+    -8.6,
+    -1.7,
+    -3.2
+   ],
+   [
+    42.2,
+    1.7,
+    7.8
+   ]
+  ],
+  "head_box_cm": [
+   [
+    10.0,
+    -1.2,
+    -1.2
+   ],
+   [
+    42.2,
+    1.2,
+    1.2
+   ]
+  ],
+  "read_back": {
+   "triangles": 1304,
+   "slots": [
+    "M_Rust_Arms34"
+   ],
+   "box_cm": [
+    [
+     -8.6,
+     -1.7,
+     -3.2
+    ],
+    [
+     42.2,
+     1.7,
+     7.8
+    ]
+   ]
+  }
+ },
+ "BoltCutterGlaive": {
+  "fbx": "kits/arms/SM_Rust_BoltCutterGlaive.fbx",
+  "kind": "edge, two hands",
+  "haft_axis": [
+   1,
+   0,
+   0
+  ],
+  "edge_faces": [
+   0,
+   0,
+   1
+  ],
+  "grip": {
+   "middle_cm": [
+    0,
+    0,
+    0
+   ],
+   "axis": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "radius_cm": 2.0,
+   "length_cm": 25.0
+  },
+  "left_hand_cm": [
+   24.0,
+   0,
+   0
+  ],
+  "triangles": 3462,
+  "size_cm": [
+   153.6,
+   5.4,
+   15.4
+  ],
+  "box_cm": [
+   [
+    -41.6,
+    -2.7,
+    -4.2
+   ],
+   [
+    112.0,
+    2.7,
+    11.2
+   ]
+  ],
+  "head_box_cm": [
+   [
+    66.0,
+    -2.7,
+    -4.2
+   ],
+   [
+    112.0,
+    2.7,
+    11.2
+   ]
+  ],
+  "read_back": {
+   "triangles": 3462,
+   "slots": [
+    "M_Rust_Arms34"
+   ],
+   "box_cm": [
+    [
+     -41.6,
+     -2.7,
+     -4.2
+    ],
+    [
+     112.0,
+     2.7,
+     11.2
+    ]
+   ]
+  }
+ }
+}

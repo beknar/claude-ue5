@@ -31,7 +31,7 @@ What that means:
 | 10 | Marble temple of the gods | Fantasy | Thin | Olympus, Artemis Temple |
 | 11 | Sewers | Modern | Workable | Sewer, Subway Tunnel |
 | 12 | Prison and asylum | Modern horror | Strong | Prison, Abandoned Hospital |
-| 13 | Military bunker | Modern | Strong | Underground Bunker, Bunker Constructor |
+| 13 | Military bunker (built: [bunkers](levels/bunkers.md)) | Modern | Strong | Underground Bunker, Bunker Constructor, MC Environment |
 | 14 | Derelict spaceship or station | Sci-fi | Workable | Space Colony 2086, Cargo Ship, Spaceship Kit |
 | 15 | Exclusion-zone ruins | Modern | Workable | Silent Zone, SnowTown, Post-Soviet World |
 | 16 | Steampunk works | Steampunk | Thin | Steampunk Zeppelin Station |
@@ -245,6 +245,8 @@ These would suit another game's tone. They are listed because their kits are goo
 | MC Environment | `Military047fcd641de6V1` | 292 | Military crates with tops, lockers, cabinets |
 
 **Enemies.** Soldier Future 1 to 3 (`SoldierFc34a3b65960cV1`, `SoldierF7a1edcef15cbV1`, `SoldierFb1b6c59c7cacV1`).
+
+**Built** (the list of 2026-12-28, PR 11): the bunkers under the wasteland, the level `bunkers` in the themes `Bunker` and `BunkerDeep` ([bunkers](levels/bunkers.md)). Underground Bunker gives the furniture and shelves, MC Environment the crates with tops, the lockers and the bunk beds; Bunker Constructor's walls were not taken: the shell is the castle's own grid in boxes, pipes and trays.
 
 ### 14. Derelict spaceship or station
 

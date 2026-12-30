@@ -673,6 +673,7 @@ void URDCombatComponent::TickThirdListInput(const APlayerController* PC)
 	}
 	if (Generator->bHelmetToggle && PC->WasInputKeyJustPressed(EKeys::H)) ToggleHelmet();
 	TickList14Input(PC);
+	TickGunInput34(PC);          // (the list of 2026-12-28, PR 13: X, the left stick pressed in: the drawn gun loaded)
 }
 
 // ================================================================================================ slashes
@@ -1059,6 +1060,7 @@ UStaticMesh* ARDDungeonGenerator::PickupMeshOf(FName Item) const
 
 FName ARDDungeonGenerator::PickupItemFor(FIntPoint Section, int32 Index) const
 {
+	if (bBunker34) if (const FName Bk = BunkerPickup34(Section, Index); !Bk.IsNone()) return Bk;          // (the list of 2026-12-28, PR 13: a bunker's armory)
 	// (weapons, three in four, and shields of the set's tier that have a mesh to lay down)
 	const int32 Tier = TierOf(Section);
 	TArray<FName> Wpn, Shd;
@@ -1121,6 +1123,7 @@ int32 ARDDungeonGenerator::GetArenaLeft() const
 /** Count items of a tier (not slashes, keys, teleport rings or components), by a hash: the rewards of the special rooms */
 static TArray<FName> RDM2TierItems(const ARDDungeonGenerator* G, int32 Tier, uint32 Salt, int32 Count)
 {
+	if (G->bBunker34) if (TArray<FName> Bk = G->BunkerPrizes34(Tier, Salt, Count); Bk.Num() > 0) return Bk;          // (the list of 2026-12-28, PR 13)
 	TArray<FName> Pool;
 	for (const FRDItemDef& It : G->Items)
 		if (It.Weight > 0.f && G->ItemOfTier(It, Tier) && It.Kind != ERDItemKind::Slash && It.Kind != ERDItemKind::Key && It.Kind != ERDItemKind::Teleport
@@ -1461,13 +1464,13 @@ void ARDSection::AssignSpecialRooms()
 	{
 		FRoom& Rm = Rooms[RI];
 		const float U = RS.FRand(), V = RS.FRand();
-		if (Rm.Kind == ERDRoomKind::Hall || Rm.Kind == ERDRoomKind::Prison || Rm.Kind == ERDRoomKind::Junction || U >= Generator->SpecialRoomShare) continue;
+		if (Rm.Kind == ERDRoomKind::Hall || Rm.Kind == ERDRoomKind::Prison || Rm.Kind == ERDRoomKind::Junction || Rm.Kind == ERDRoomKind::VehicleHall || U >= Generator->SpecialRoomShare) continue;
 		const int32 Side = FMath::Min(Rm.Max.X - Rm.Min.X, Rm.Max.Y - Rm.Min.Y);
 		// (the great hall's set keeps its first room: she starts beside it)
 		if (bStart && FVector::Dist2D(TileWorld(Rm.Lane), Generator->GetStartRoomCenter()) < 1500.f) continue;
 		float Sum = 0.f;
 		// (the list of 2026-11-20's ninth phase: a cave has no arena (the castle's))
-		auto Off = [this](ERDRoomKind K) { return Generator->bCave15 && K == ERDRoomKind::Arena; };
+		auto Off = [this](ERDRoomKind K) { return (Generator->NoCastle34() && K == ERDRoomKind::Arena) || (Generator->bBunker34 && K == ERDRoomKind::ThroneRoom); };          // (a bunker: no throne room, so no usurper)
 		for (const FW& K : Kinds) if (!Used.Contains(K.K) && Side >= K.MinSide && !Off(K.K)) Sum += K.W;
 		if (Sum <= 0.f) continue;
 		float X = V * Sum;

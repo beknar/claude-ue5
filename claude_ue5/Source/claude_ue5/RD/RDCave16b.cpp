@@ -45,6 +45,7 @@ bool ARDDungeonGenerator::CaveItemAllowed16(const FRDItemDef& It) const
 	if (It.bBlunt29 && !Blunt29On()) return false;
 	// (the list of 2026-12-17, PR 19 (PR #295's review): the place things come from their places' chests alone, never sold or drawn)
 	if (PlaceItems29.Contains(It.Name)) return false;
+	if (It.bBunker34) return false;          // (the list of 2026-12-28, PR 13: the bunkers' things come from the bunkers' own draws (RDGuns34.cpp))
 	if (Things32.Contains(It.Name)) return false;          // (the list of 2026-12-25: the steppes' and the wasteland's things and rusty weapons)
 	// (the list of 2026-12-17, PR 22: the resistance potions, their components and recipes are the wilds' alone, whatever rd.Potions29)
 	if (IsPotionDef29(It.Name)) return false;

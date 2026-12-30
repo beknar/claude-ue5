@@ -20,8 +20,8 @@ float URDCombatComponent::GetCharm16(FName Stat) const
 	if (!Generator || Stat.IsNone()) return 0.f;
 	const FName C = GetWornRing(ERDRingKind::Charm);
 	const FRDCharm16* Ch = C.IsNone() ? nullptr : Generator->Charms16.Find(C);
-	if (!Ch) return 0.f;
-	float V = 0.f;
+	float V = SetBonus34(Stat);          // (the list of 2026-12-28, PR 13: the bunkers' named set, charm or none)
+	if (!Ch) return V;
 	if (Ch->Good == Stat) V += Ch->GoodAmount;
 	if (Ch->Cost == Stat && !Generator->IsRelicLifted16(C)) V += Ch->CostAmount;
 	return V;
@@ -34,6 +34,8 @@ void URDCombatComponent::TickCharms16(float Dt)
 	// crown taken off left her slowed, and put back on it slowed her no more))
 	const float Sp = GetCharm16(TEXT("speed"));
 	if (!FMath::IsNearlyEqual(Sp, CharmSpeedSeen16)) { CharmSpeedSeen16 = Sp; UpdateWalkSpeed(); }
+	// (the list of 2026-12-28, PR 13: the drone's control box put on or off: her summons standing made as strong as they are now)
+	if (const float Mn = GetCharm16(TEXT("minions")); !FMath::IsNearlyEqual(Mn, MinionSeen34)) { MinionSeen34 = Mn; Generator->RefreshSummonsSecondary(); }
 	if (GetWornRing(ERDRingKind::Charm).IsNone()) return;
 	// (a bleeding relic: a share of her hit points a second, never her last one; a hurt as any (the damage counted, regeneration waits))
 	const float B = GetCharm16(TEXT("bleed"));
@@ -62,6 +64,9 @@ FString URDCombatComponent::CharmWords16(const FRDItemDef& It) const
 		if (S == TEXT("maxhp")) return FString::Printf(TEXT("%.0f%% %s hit points"), P, A >= 0.f ? TEXT("more") : TEXT("fewer"));
 		if (S == TEXT("bleed")) return FString::Printf(TEXT("you bleed %.1f%% of your hit points a second (never your last)"), P);
 		if (S == TEXT("light")) return FString::Printf(TEXT("a faint light of %.0f m round you, no torch needed"), A);
+		if (S == TEXT("gas")) return FString::Printf(TEXT("gas, spores and poison hurt you %.0f%% less"), P);          // (the list of 2026-12-28, PR 13)
+		if (S == TEXT("spells")) return FString::Printf(TEXT("your spells %.0f%% %s"), P, A >= 0.f ? TEXT("stronger") : TEXT("weaker"));
+		if (S == TEXT("minions")) return FString::Printf(TEXT("those you summon %.0f%% %s"), P, A >= 0.f ? TEXT("stronger and harder to kill") : TEXT("weaker"));
 		return S.ToString();
 	};
 	if (It.RingKind == ERDRingKind::Echo) return FString::Printf(TEXT("While you wear it, monsters within %.0f m show on your maps as dim pings, seen or not."), It.Amount);

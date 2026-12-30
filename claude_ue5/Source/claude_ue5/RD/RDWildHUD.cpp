@@ -162,12 +162,13 @@ void ARDHUD::DrawWildMap(float Sc, const FVector& L, float Yaw)
 		const float Ic = (bTown ? 19.f : 13.f) * Sc;
 		if (P.Id == Pick) UI.Fit(TEXT("wmap_select"), S - FVector2D(Ic * 1.9f), S + FVector2D(Ic * 1.9f), FLinearColor(1.f, 1.f, 1.f, 0.95f));
 		if (!(P.Style32 > 0 && UI.Fit(RDWVillageSymbol32(P.Style32), S - FVector2D(Ic), S + FVector2D(Ic), FLinearColor(1.f, 1.f, 1.f, bFound ? 1.f : 0.55f))) && !UI.Fit(Gen->SymbolOf33(P), S - FVector2D(Ic), S + FVector2D(Ic), FLinearColor(1.f, 1.f, 1.f, bFound ? 1.f : 0.55f))) SoftDot(S, 6.f * Sc, FLinearColor(0.95f, 0.9f, 0.78f, 1.f));
+		if (Gen->IsBunkerCleared34(P)) { SoftDot(S + FVector2D(Ic * 0.7f), 6.f * Sc, FLinearColor(0.f, 0.f, 0.f, 0.8f)); SoftDot(S + FVector2D(Ic * 0.7f), 4.5f * Sc, FLinearColor(0.35f, 0.95f, 0.4f, 1.f)); }          // (a bunker cleared: a green light on it)
 		// (a taken quest's place is named at every zoom: it is where she is sent)
 		// (the list of 2026-11-11: rd.Pois' small points of interest are named only close in (a 3 km view of them was all names))
 		const bool bSmall = P.Id >= FRDWildWorld::PoiIdBase && P.Id < FRDWildWorld::FarmIdBase;
 		if (bTown || (Mpp < (bSmall ? 3.0 : 18.0)) || P.Id == Pick || Gen->IsWildQuestShown(P.Id))
 		{
-			const FString Nm = bTown ? P.Name.ToUpper() : P.Name;
+			const FString Nm = bTown ? P.Name.ToUpper() : Gen->IsBunkerCleared34(P) ? P.Name + TEXT(" (cleared)") : P.Name;
 			const float Ts = Sc * (bTown ? 1.15f : 0.9f);
 			float Tw, Th; UI.TextSize(Nm, Tw, Th, Small, Ts, bTown ? ERDType::Title : ERDType::Label);
 			const FVector2D Tp(S.X - Tw * 0.5f, S.Y + Ic + 2.f * Sc);
@@ -367,6 +368,7 @@ void ARDHUD::DrawWildMinimap(float Sc, const FVector& L, float Yaw)
 		// (a small point of interest (rd.Pois) has no symbol: a dot)
 		if (!(P.Style32 > 0 && UI.Fit(RDWVillageSymbol32(P.Style32), S - FVector2D(Ic), S + FVector2D(Ic), FLinearColor(1.f, 1.f, 1.f, Gen->WildFound.Contains(P.Id) ? 1.f : 0.6f))) && !UI.Fit(Gen->SymbolOf33(P), S - FVector2D(Ic), S + FVector2D(Ic), FLinearColor(1.f, 1.f, 1.f, Gen->WildFound.Contains(P.Id) ? 1.f : 0.6f)))
 			SoftDot(S, 4.5f * Sc, FLinearColor(0.95f, 0.9f, 0.78f, 0.9f));
+		if (Gen->IsBunkerCleared34(P)) SoftDot(S + FVector2D(Ic * 0.7f), 4.f * Sc, FLinearColor(0.35f, 0.95f, 0.4f, 1.f));          // (a bunker cleared)
 	}
 	// (the list of 2026-12-03, item 9: the landmark towers she has reached)
 	MiniTowersDrawn22 = 0;

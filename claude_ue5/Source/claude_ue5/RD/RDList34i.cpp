@@ -11,6 +11,7 @@
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
+#include "Engine/OverlapResult.h"
 #include "EngineUtils.h"
 #include "GameFramework/Character.h"
 #include "HAL/IConsoleManager.h"
@@ -96,6 +97,85 @@ TArray<FString> ARDSection::GetDoorways34() const
 		const bool bHit = W->SweepSingleByChannel(H, Mid - D * 60.f + Up, Mid + D * 60.f + Up, FQuat::Identity, ECC_Pawn, FCollisionShape::MakeCapsule(35.f, 66.f), Q);
 		const UStaticMeshComponent* Sm = bHit ? Cast<UStaticMeshComponent>(H.GetComponent()) : nullptr;
 		Out.Add(FString::Printf(TEXT("way|%.0f|%.0f|%s|%.0f|%.0f|%.0f"), Mid.X, Mid.Y, !bHit ? TEXT("") : Sm && Sm->GetStaticMesh() ? *Sm->GetStaticMesh()->GetName() : *GetNameSafe(H.GetComponent()), H.ImpactPoint.X, H.ImpactPoint.Y, H.ImpactPoint.Z));
+	}
+	return Out;
+}
+
+/** a piece allowed on a room's lanes (the list of 2026-12-28, PR 11): the hearth of a 3-tile kitchen lay on the lane's own tile, and up to 47 of a set's 49 rooms had no way to the first */
+bool ARDSection::CutsRoom34(int32 RI, const FVector& Loc, float Yaw, const FVector2D& Size) const
+{
+	if (!Rooms.IsValidIndex(RI)) return false;
+	const FRoom& Rm = Rooms[RI]; const FVector2D H = Size * 0.5f - FVector2D(15.f); if (H.X <= 0.f || H.Y <= 0.f) return false;
+	FBox2D Bx(ForceInit); const FRotator Rt(0, Yaw, 0);
+	for (const FVector2D& C : { FVector2D(-H.X, -H.Y), FVector2D(H.X, -H.Y), FVector2D(H.X, H.Y), FVector2D(-H.X, H.Y) }) { const FVector P = Loc + Rt.RotateVector(FVector(C.X, C.Y, 0)); Bx += FVector2D(P.X, P.Y); }
+	const FIntPoint A = WorldToLocal(FVector(Bx.Min, 0)), B = WorldToLocal(FVector(Bx.Max, 0));
+	// (the lanes' own tiles alone: a way round an altar was shut by the pews laid after it, and nothing else is ever laid on a lane)
+	auto Open = [&](const FIntPoint& T, bool bWith) { return IsWalkable(T) && RoomAtLocal(T) == RI && (T.X == Rm.Lane.X || T.Y == Rm.Lane.Y) && !(bWith && T.X >= A.X && T.X <= B.X && T.Y >= A.Y && T.Y <= B.Y); };
+	TArray<FIntPoint> Gates; if (Open(Rm.Lane, false)) Gates.Add(Rm.Lane);
+	for (int32 Side = 0; Side < 4; ++Side)
+	{
+		if (!Rm.bDoorSide[Side]) continue;
+		const FIntPoint In_ = Side == 0 ? FIntPoint(Rm.Min.X, Rm.Lane.Y) : Side == 1 ? FIntPoint(Rm.Max.X - 1, Rm.Lane.Y) : Side == 2 ? FIntPoint(Rm.Lane.X, Rm.Min.Y) : FIntPoint(Rm.Lane.X, Rm.Max.Y - 1);
+		if (Open(In_, false)) Gates.AddUnique(In_);
+	}
+	auto Flood = [&](bool bWith)
+	{
+		TSet<FIntPoint> Seen; TArray<FIntPoint> Q; if (Gates.Num() == 0 || !Open(Gates[0], bWith)) return Seen;
+		Q.Add(Gates[0]); Seen.Add(Gates[0]);
+		for (int32 K = 0; K < Q.Num(); ++K) for (const FIntPoint& D : { FIntPoint(-1, 0), FIntPoint(1, 0), FIntPoint(0, -1), FIntPoint(0, 1) }) { const FIntPoint T = Q[K] + D; if (!Seen.Contains(T) && Open(T, bWith)) { Seen.Add(T); Q.Add(T); } }
+		return Seen;
+	};
+	const TSet<FIntPoint> Was = Flood(false), Is = Flood(true);
+	for (const FIntPoint& G : Gates) if (Was.Contains(G) && !Is.Contains(G)) return true;
+	return false;
+}
+
+/** the rooms no path reaches, and the blocked tiles on the shortest way to each group of them */
+TArray<FString> ARDSection::GetUnreachable34() const
+{
+	TArray<FString> Out; const UWorld* W = GetWorld(); if (!W || !Generator || Rooms.Num() == 0) return Out;
+	TArray<int32> Cost, Prev; Cost.Init(MAX_int32, N * N); Prev.Init(-1, N * N); TArray<FIntPoint> Path;
+	FIntPoint From = Rooms[0].Lane; TArray<int32> Now, Next;
+	if (FindPath(From, From, Path) && Path.Num() > 0) From = Path[0];
+	Cost[Idx(From)] = 0; Now.Add(Idx(From));
+	// (a step over a blocked tile costs one, any other nothing: the way that crosses the fewest)
+	for (int32 Level = 0; Now.Num() > 0; ++Level)
+	{
+		for (int32 K = 0; K < Now.Num(); ++K)
+		{
+			const FIntPoint T(Now[K] % N, Now[K] / N); if (Cost[Now[K]] != Level) continue;
+			for (const FIntPoint& D : { FIntPoint(-1, 0), FIntPoint(1, 0), FIntPoint(0, -1), FIntPoint(0, 1) })
+			{
+				const FIntPoint Nb = T + D; if (!In(Nb) || Type[Idx(Nb)] == 0) continue;
+				const int16 Oa = Owner[Idx(T)], Ob = Owner[Idx(Nb)];
+				if (Oa != Ob && !((Oa >= 0 && Oa < 1000 && Rooms[Oa].Kind == ERDRoomKind::Junction) || (Ob >= 0 && Ob < 1000 && Rooms[Ob].Kind == ERDRoomKind::Junction)) && !DoorEdges.Contains(EdgeKey(T, Nb))) continue;
+				const int32 C = Level + (IsWalkable(Nb) ? 0 : 1); if (C >= Cost[Idx(Nb)]) continue;
+				Cost[Idx(Nb)] = C; Prev[Idx(Nb)] = Now[K]; (C == Level ? Now : Next).Add(Idx(Nb));
+			}
+		}
+		Now = MoveTemp(Next); Next.Reset();
+	}
+	FCollisionQueryParams Q(SCENE_QUERY_STAT(RDUnreach34), false); for (TActorIterator<ACharacter> It(W); It; ++It) Q.AddIgnoredActor(*It);
+	TMap<FString, TArray<int32>> Groups;
+	for (int32 I = 0; I < Rooms.Num(); ++I)
+	{
+		if (FindPath(Rooms[0].Lane, Rooms[I].Lane, Path)) continue;
+		FString Why; if (Cost[Idx(Rooms[I].Lane)] == MAX_int32) Why = TEXT("no way at all, not over a blocked tile either");
+		for (int32 C = Idx(Rooms[I].Lane), K = 0; C >= 0 && K < N * N && Why.Len() < 700; C = Prev[C], ++K)
+		{
+			const FIntPoint T(C % N, C / N); if (IsWalkable(T)) continue;
+			TArray<FOverlapResult> Hs; TSet<FString> Nm; const float S = Generator->TileSize;
+			W->OverlapMultiByChannel(Hs, TileWorld(T) + FVector(0, 0, 130.f), FQuat::Identity, ECC_Pawn, FCollisionShape::MakeBox(FVector(S * 0.44f, S * 0.44f, 90.f)), Q);
+			for (const FOverlapResult& H : Hs) { const UStaticMeshComponent* Sm = Cast<UStaticMeshComponent>(H.GetComponent()); Nm.Add(Sm && Sm->GetStaticMesh() ? Sm->GetStaticMesh()->GetName() : GetNameSafe(H.GetComponent())); }
+			const int32 Rr = RoomAtLocal(T);
+			Why += FString::Printf(TEXT("[%d %d (%s): %s] "), T.X, T.Y, Rr < 0 ? TEXT("hallway") : *FString::Printf(TEXT("room %d, %s, shape %d, %d %d to %d %d, lane %d %d"), Rr, *GetRoomKind(Rr), (int32)Rooms[Rr].Shape, Rooms[Rr].Min.X, Rooms[Rr].Min.Y, Rooms[Rr].Max.X, Rooms[Rr].Max.Y, Rooms[Rr].Lane.X, Rooms[Rr].Lane.Y), *FString::Join(Nm.Array(), TEXT(", ")));
+		}
+		Groups.FindOrAdd(Why).Add(I);
+	}
+	for (const TPair<FString, TArray<int32>>& G : Groups)
+	{
+		const FRoom& Rm = Rooms[G.Value[0]];
+		Out.Add(FString::Printf(TEXT("%d|%d|%s|%dx%d|%s"), G.Value.Num(), G.Value[0], *GetRoomKind(G.Value[0]), Rm.Max.X - Rm.Min.X, Rm.Max.Y - Rm.Min.Y, *G.Key));
 	}
 	return Out;
 }

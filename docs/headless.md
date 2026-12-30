@@ -28,6 +28,8 @@ python pipeline\headless\ue_headless.py run jobs.json <results folder>
 python pipeline\headless\fight_jobs.py table <results folder>
 ```
 
+`kinds=A+B` lays a fight against each named kind alone (`pack` of them). `map=bunkers` starts each game at its fights' own depth (`-RDBunkerTier34=<tier>`): one tier a list; the servers' game holds the castle alone until `package_fights.ps1` cooks that map too.
+
 On this machine, with the editor closed: `fight_jobs.py list fights.json ...`, then `UnrealEditor.exe claude_ue5.uproject /Game/RandomDungeon/Maps/mistward_castle?Hero=Warrior -game -nullrhi -nosound -unattended -RDNoCover -RDSim=<fights.json> -RDSimOut=<file>` (full paths). It uses the project's own `Saved`.
 
 The cross compiler is Epic's `v26_clang-20.1.8-rockylinux8`, unpacked (not installed) in `E:\UnrealToolchains`; `LINUX_MULTIARCH_ROOT` is set for the build only.
@@ -82,6 +84,36 @@ On this machine: `run_jobs.py one run.json heroes=Warrior`, then the game as abo
 **Where a step's time goes**: `args=-csvCaptureFrames=9000` hands the engine's own profiler to a run; its .csv is meant to land in the job's folder (*not tried*).
 
 **What is pinned** besides the fights' list below: the sets of rooms are built whole in the step they are asked for (6 ms a frame of building was another number of frames on each machine), and the Rogue's slowed time is counted in the run's steps. Whether the same seed is the same run has not been measured.
+
+## Gathering in the wilds
+
+`mode=wild` (C++ `RD/RDRunWild.cpp`) plays a hero out of doors on `brokenspire`, to learn which crafting materials each class finds there. **Written, not yet run** (2026-12-29): nothing below is measured.
+
+    python pipeline\headless\run_jobs.py make <jobs.json> <build> mode=wild heroes=Warrior+Mage seeds=1+2+3 land=1+2+3+4+5 minutes=60 wall_minutes=240
+    python pipeline\headless\run_jobs.py make <jobs.json> <build> mode=wild land=0 biomes=marshes+arctic_regions+volcanoes
+
+A job is a hero, a seed, a tier's land and, if asked, a biome. The seed is the world's too: another seed is another continent. The game's package must hold `brokenspire`.
+
+**What the pilot does.** She is put down in the land asked for (the `start` line says where), then walks, by a way found over the world's own ground: no deep water, no lava, no steep slope, no town. She goes to what the world's lists hold near her (herbs, veins, wood, caches, scenery with something to gather, structures, farmsteads, ruins, camps, houses, villages) and takes what the game laid there with F, when F names it. She hunts animals, fights by autoplay, opens containers, picks or breaks locks as her class may (not where someone would notice, unless `steal=1`), and makes recipes at the tables and ovens she passes. Half way and at the end, if a town's station would make something, she goes there by the map (`towns=0`: never).
+
+**What is not walked is written:** `travel` (the map: a town and back; another place of the same land when nothing is left near her or ten minutes gave nothing) and `rescue` (stuck for a minute, under the ground, back from the town after her death). After four such places in a row without a find the run ends.
+
+**What she does not do:** go into caves, use the structures' levers, climbs and wards (their chests are counted as `held by a mechanism`), trade, talk, ride or swim.
+
+**Its log** has the dungeon's lines and these (places in metres):
+
+| Line | What it says |
+|---|---|
+| `start` | also `land`, `asked_biome`, `biome`, `x`, `y`, `minutes`, `world` (the continent's seed), the nearest town |
+| `item` | `got`, `kinds` (the game's kind of each), `from` (`poi:<kind>`, `scenery:<kind>`, `box:<kind>`, `animal:<kind>`, `kill`, `pile`, `a body`, `collectible`, `her own`, `not known`), `place`, `biome`, `x`, `y`; `tier` is the land's |
+| `learned`, `could` | a recipe learned; a recipe whose parts she has for the first time, with its station |
+| `aside` | a place or thing given up: `goal`, `src`, `why` (`time`, `no way over the land`, `stuck`, `does not answer`, `rescued`) |
+| `town` | the stations found in the town she came to |
+| `wild` | before `end`: every thing found by source, places come to and given up, containers and locks, every F, seconds by biome and tier, metres walked, the climate's bites |
+
+`run_jobs.py collect` writes the wild runs as markdown tables: the runs, the materials by hero and land, the recipes that could be made and when, and the parts of [recipe_sources.md](recipe_sources.md) no run found.
+
+The land is made on other threads by the real clock, so two runs of one seed walk the same world but need not walk it alike.
 
 ## What made the same seed another fight
 

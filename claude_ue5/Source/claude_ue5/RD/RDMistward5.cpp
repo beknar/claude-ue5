@@ -68,6 +68,7 @@ FVector ARDMonster::ShotMuzzle() const
 	// (the list of 2026-12-25, PR 11: a gun's shot leaves its barrel's end)
 	FVector GunAt, GunWay;
 	if (GunMuzzle32(GunAt, GunWay)) return GunAt;
+	if (!Foe34.MuzzleBone.IsNone()) return GetMesh()->GetSocketTransform(Foe34.MuzzleBone).TransformPosition(Foe34.Muzzle);          // (the list of 2026-12-28, PR 12)
 	const UCapsuleComponent* Cap = GetCapsuleComponent();
 	return GetActorLocation() + GetActorForwardVector() * (Cap->GetScaledCapsuleRadius() + 20.f) + FVector(0, 0, Cap->GetScaledCapsuleHalfHeight() * 0.45f);
 }
@@ -77,7 +78,7 @@ bool ARDMonster::TryShoot(AActor* P, const FVector& D, float Dist, float Dz, flo
 	if (IsSilenced()) { ++SilencedRefusals; return false; }          // (the list of 2026-11-11: Curse of Silence)
 	if (!P || RangedWaitLeft > 0.f || AttackCooldown > 0.f || !RangedClip || ReloadLeft32 > 0.f) return false;
 	// (out of its blows' reach, in its range, not far above or below)
-	if (Gap <= Reach * 1.5f || Dist < RangedMin || Dist > RangedRange || Dz > 250.f) return false;
+	if ((!Foe34.bFixed && Gap <= Reach * 1.5f) || Dist < RangedMin || Dist > RangedRange || Dz > 250.f) return false;
 	// (a sight line from its hand to its foe's chest: walls, doors and furniture stop it; pawns do not)
 	const FVector From = ShotMuzzle();
 	const FVector To = P->GetActorLocation() + FVector(0, 0, 20.f);
@@ -85,12 +86,12 @@ bool ARDMonster::TryShoot(AActor* P, const FVector& D, float Dist, float Dz, flo
 	FCollisionObjectQueryParams O; O.AddObjectTypesToQuery(ECC_WorldStatic); O.AddObjectTypesToQuery(ECC_WorldDynamic);
 	if (GetWorld()->LineTraceTestByObjectType(From, To, O, Q)) return false;
 	Face(D, Dt);
-	if (FVector::DotProduct(D.GetSafeNormal(), GetActorForwardVector()) < 0.9f) { SetWalkingAnim(false); return true; }      // (turning to aim)
+	if (FVector::DotProduct(D.GetSafeNormal(), AimWay34()) < (Foe34.bFixed ? 0.995f : 0.9f)) { SetWalkingAnim(Foe34.bFixed); return true; }      // (turning to aim)
 	Clip32(RangedClip, false);
 	AttackLen = RDClipLength(RangedClip); AttackHit = AttackLen * RangedRelease; AttackTime = 0.f; bHitDone = false; bRangedSwing = true; bBeamSwing = false;
 	bHealSwing = false; HealTarget = nullptr;          // (a heal cut short by a flinch must not make this shot a heal (PR #132's review))
 	ShotAim = To;
-	if (ARDDungeonGenerator* G = Section ? Section->Generator.Get() : nullptr; G && !HasGun32()) G->PlaySoundAt(SndAttack, GetActorLocation());
+	if (ARDDungeonGenerator* G = Section ? Section->Generator.Get() : nullptr; G && !HasGun32() && Foe34.ShotSound.IsNone()) G->PlaySoundAt(SndAttack, GetActorLocation());
 	VoiceTimer = FMath::Max(VoiceTimer, 2.f);
 	return true;
 }
@@ -112,7 +113,7 @@ void ARDMonster::ReleaseShot(AActor* P)
 	}
 	if (RangedMuzzleFx) RDMSpawnFx(this, RangedMuzzleFx, From, (Aim - From).Rotation(), RangedFxScale, nullptr, true, true);
 	if (HasGun32()) FireGun32(G, From, Aim);
-	else G->FireMonsterShot(this, From, Aim, RangedSpeed, GetShotDamage(), RangedRange * 1.3f, RangedFx, RangedHitFx, RangedFxScale, RangedTheme);
+	else G->FireMonsterShot(this, From, Aim, RangedSpeed, GetShotDamage() / FMath::Max(1, Foe34.Shots), RangedRange * 1.3f, RangedFx, RangedHitFx, RangedFxScale, RangedTheme);
 	// (the final boss: its shot is a lance that flies, laid along the way (RangedMeshRot), its middle on the shot's point)
 	if (RangedMesh && G->MonsterShots.Num() > 0)
 	{
@@ -141,7 +142,7 @@ void ARDDungeonGenerator::FireMonsterShot(ARDMonster* From, const FVector& Muzzl
 	if (Fx) S.Fx = RDMSpawnFx(this, Fx, Muzzle, S.Vel.Rotation(), FxScale, nullptr, true, false);
 	MonsterShots.Add(S);
 	ShotStats.FindOrAdd(TEXT("fired"))++;
-	PlaySoundAt(TEXT("Monster.Shot"), Muzzle);
+	PlaySoundAt(From && !From->ShotSound34().IsNone() ? From->ShotSound34() : FName(TEXT("Monster.Shot")), Muzzle);
 	UE_LOG(LogRDMistward5, Verbose, TEXT("RDSHOT %s fired %s: %.0f damage at %.0f cm/s"), *S.Kind.ToString(), *Theme, Damage, Speed);
 }
 

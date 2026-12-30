@@ -441,7 +441,7 @@ void ARDDungeonGenerator::ExploredRooms(int32 Tier, TArray<FExploredRoom>& Cands
 		{
 			const FRDMapRect& R = M->Rects[RI];
 			if (R.bCorridor || !R.bDiscovered || (S == HerS && RI == HerRoom)) continue;
-			if (S->GetRoomFreeTiles(RI).Num() < 6) continue;
+			if (S->GetRoomFreeTiles(RI).Num() < 6 || S->GetRoomKindEnum(RI) == ERDRoomKind::VehicleHall) continue;          // (the list of 2026-12-28, PR 14: no boss, no guards where the vehicle drives)
 			Cands.Add({ S, RI, (float)FVector::Dist2D(S->GetRoomCenter(RI), L), (float)(S->GetActorLocation().Z + S->CaveRoomFloor16(RI)) });
 		}
 	}
@@ -488,7 +488,7 @@ ARDMonster* ARDDungeonGenerator::SpawnMonsterKind(int32 Kind, const FVector& At,
 	// (its facing from the session seed and the spot, as its setup: the global random made a reel's summons face otherwise
 	// each run (the PR review's find))
 	const float Yaw = (float)(HashCombine((uint32)SessionSeed ^ 0x51D3u, GetTypeHash(At.X * 13.0 + At.Y * 7.0)) % 360u);
-	ARDMonster* M = GetWorld()->SpawnActor<ARDMonster>(ARDMonster::StaticClass(), FTransform(FRotator(0, Yaw, 0), AtG + FVector(0, 0, Def.CapsuleHalfHeight + 5.f)), Sp);
+	ARDMonster* M = GetWorld()->SpawnActor<ARDMonster>(MonsterClass34(Def), FTransform(FRotator(0, Yaw, 0), AtG + FVector(0, 0, Def.CapsuleHalfHeight + 5.f)), Sp);
 	if (!M) return nullptr;
 	M->SpawnIndex = -1;           // (not one of its set's planned monsters: the tiers do not count it)
 	M->Setup(Sec, Def, (int32)HashCombine((uint32)SessionSeed, GetTypeHash(At.X * 13.0 + At.Y * 7.0)));
@@ -519,6 +519,8 @@ bool ARDDungeonGenerator::PlaceBoss(int32 Tier)
 	// (the boss: the strongest kind of the tier; its band: 3 to 6 of the tier's)
 	int32 Boss = Kinds[0];
 	for (const int32 K : Kinds) if (Monsters[K].HealthFactor > Monsters[Boss].HealthFactor) Boss = K;
+	// (the list of 2026-12-28, PR 12: a bunker's boss is one of its own people, by the game's tier)
+	if (bBunker34) if (const int32 Own = BunkerBoss34(GlobalTier(Tier), E.Name34, E.Mul34); Own >= 0) Boss = Own;
 	const int32 Band = R.RandRange(BossMinions.X, BossMinions.Y);
 	TArray<FVector> Free = S->GetRoomFreeTiles(Room);
 	Free.Sort([&E](const FVector& A, const FVector& B) { return FVector::DistSquared(A, E.At) < FVector::DistSquared(B, E.At); });
@@ -526,7 +528,7 @@ bool ARDDungeonGenerator::PlaceBoss(int32 Tier)
 	E.Kinds.Add(Boss); E.Spots.Add(Free[0]);
 	for (int32 I = 0; I < Band && I + 1 < Free.Num(); ++I) { E.Kinds.Add(Kinds[R.RandRange(0, Kinds.Num() - 1)]); E.Spots.Add(Free[FMath::Min(Free.Num() - 1, 1 + I * 2)]); }
 	E.Dead.Init(false, E.Kinds.Num());
-	E.Label = FString::Printf(TEXT("TIER %d BOSS: %s"), Tier, *(Monsters[Boss].Title.IsEmpty() ? Monsters[Boss].Name.ToString() : Monsters[Boss].Title).ToUpper());
+	E.Label = FString::Printf(TEXT("TIER %d BOSS: %s"), Tier, *(!E.Name34.IsEmpty() ? E.Name34 : Monsters[Boss].Title.IsEmpty() ? Monsters[Boss].Name.ToString() : Monsters[Boss].Title).ToUpper());
 	ApplyKeptEncounter22(E); Encounters.Add(E);
 	RespawnEncounters(S);
 	// (the list of 2026-11-10: a teleporter beside him, back to the first room or to the town)
@@ -605,11 +607,11 @@ void ARDDungeonGenerator::RespawnEncounters(ARDSection* S)
 			// (the final boss: above the tier's boss in its health and blows (FinalBossHealth, FinalBossDamage), its lance and light
 			// sooner, its size its own)
 			const bool bFinalOne = bBoss && E.bFinal;
-			const FString Nm = Monsters[E.Kinds[I]].Title.IsEmpty() ? Monsters[E.Kinds[I]].Name.ToString() : Monsters[E.Kinds[I]].Title;
-			const float Hm = bBoss ? BossHealth * (bFinalOne ? FinalBossHealth : 1.f) : 1.f, Dm = bBoss ? BossDamage * (bFinalOne ? FinalBossDamage : 1.f) : 1.f;
+			const FString Nm = bBoss && !E.Name34.IsEmpty() ? E.Name34 : Monsters[E.Kinds[I]].Title.IsEmpty() ? Monsters[E.Kinds[I]].Name.ToString() : Monsters[E.Kinds[I]].Title;
+			const float Hm = bBoss ? BossHealth * (bFinalOne ? FinalBossHealth : 1.f) * E.Mul34.X : 1.f, Dm = bBoss ? BossDamage * (bFinalOne ? FinalBossDamage : 1.f) * E.Mul34.Y : 1.f;
 			// (the list of 2026-12-05: a throne room's usurper is titled as one, no tier's boss)
 			const bool bUsurper = bBoss && E.bThrone && RDOneBoss24On();
-			ARDMonster* M = SpawnMonsterKind(E.Kinds[I], E.Spots[I], E.Tier, Hm, Dm, bFinalOne ? FinalBossScale : (bBoss ? BossScale : 1.f),
+			ARDMonster* M = SpawnMonsterKind(E.Kinds[I], E.Spots[I], E.Tier, Hm, Dm, bFinalOne ? FinalBossScale : (bBoss ? BossScale * E.Mul34.Z : 1.f),
 				bFinalOne ? FString::Printf(TEXT("FINAL BOSS  %s"), *Nm) : bUsurper ? FString::Printf(TEXT("USURPER  %s"), *Nm) : (bBoss ? FString::Printf(TEXT("BOSS  %s"), *Nm) : FString()));
 			if (M) { M->bBoss = bBoss; M->bUsurper24 = bUsurper; if (bFinalOne) M->MakeFinalBoss(FinalBossWaitScale); E.Live[I] = M; }
 		}
@@ -944,7 +946,7 @@ void ARDSection::PlacePad()
 	{
 		TArray<int32> Order;
 		const int32 Start = Generator->IsStartSection(Coord) ? RoomAt(FVector(Generator->TileSize * 0.5f, Generator->TileSize * 0.5f, 0.f)) : -1;
-		for (int32 RI = 0; RI < Rooms.Num(); ++RI) if (Rooms[RI].Kind != ERDRoomKind::Junction && Rooms[RI].Kind != ERDRoomKind::Prison && (Start < 0 || RI == Start)) Order.Add(RI);
+		for (int32 RI = 0; RI < Rooms.Num(); ++RI) if (Rooms[RI].Kind != ERDRoomKind::Junction && Rooms[RI].Kind != ERDRoomKind::Prison && Rooms[RI].Kind != ERDRoomKind::VehicleHall && (Start < 0 || RI == Start)) Order.Add(RI);
 		auto Area = [this](int32 RI) { const FRoom& Rm = Rooms[RI]; return (Rm.Max.X - Rm.Min.X) * (Rm.Max.Y - Rm.Min.Y); };
 		Order.Sort([&](int32 A, int32 B) { return Area(A) != Area(B) ? Area(A) > Area(B) : A < B; });
 		FIntPoint Pick(-1, -1);

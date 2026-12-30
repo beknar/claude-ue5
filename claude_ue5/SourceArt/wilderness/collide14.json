@@ -2670,12 +2670,12 @@
    "trace": "CTF_USE_COMPLEX_AS_SIMPLE",
    "name": "p32_Spine#1"
   },
-  "/Game/RandomDungeon/List32/Places/SM_S32_TarPit.SM_S32_TarPit": {
-   "rays": 31,
-   "misses": 31,
-   "inside_m": 0.0,
+  "/Game/RandomDungeon/Wild/Solid/SM_S32_TarPit_Solid14.SM_S32_TarPit_Solid14": {
+   "rays": 32,
+   "misses": 0,
+   "inside_m": 0.09,
    "h_m": 0.6,
-   "convex": 0,
+   "convex": 8,
    "simple": 0,
    "trace": "CTF_USE_DEFAULT",
    "name": "p32_TarPit#1"
@@ -2940,12 +2940,12 @@
    "trace": "CTF_USE_COMPLEX_AS_SIMPLE",
    "name": "p32_Pole_A#1"
   },
-  "/Game/RandomDungeon/List32/Places/SM_W32_Pole_Down.SM_W32_Pole_Down": {
+  "/Game/RandomDungeon/Wild/Solid/SM_W32_Pole_Down_Solid14.SM_W32_Pole_Down_Solid14": {
    "rays": 6,
-   "misses": 6,
-   "inside_m": 0.0,
-   "h_m": 2.1,
-   "convex": 0,
+   "misses": 1,
+   "inside_m": 0.19,
+   "h_m": 2.2,
+   "convex": 8,
    "simple": 0,
    "trace": "CTF_USE_DEFAULT",
    "name": "p32_Pole_Down#1"
@@ -3099,38 +3099,10 @@
    "simple": 0,
    "trace": "CTF_USE_DEFAULT",
    "name": "kit:SM_N13_StormCell"
-  },
-  "/Game/RandomDungeon/Wild/Solid/SM_S32_TarPit_Solid14.SM_S32_TarPit_Solid14": {
-   "rays": 32,
-   "misses": 0,
-   "inside_m": 0.09,
-   "h_m": 0.6,
-   "convex": 8,
-   "simple": 0,
-   "trace": "CTF_USE_DEFAULT",
-   "name": "p32_TarPit#1",
-   "after_fix": true
-  },
-  "/Game/RandomDungeon/Wild/Solid/SM_W32_Pole_Down_Solid14.SM_W32_Pole_Down_Solid14": {
-   "rays": 6,
-   "misses": 1,
-   "inside_m": 0.19,
-   "h_m": 2.2,
-   "convex": 8,
-   "simple": 0,
-   "trace": "CTF_USE_DEFAULT",
-   "name": "p32_Pole_Down#1",
-   "after_fix": true
   }
  },
- "failed": [
-  "p32_TarPit#1",
-  "p32_Pole_Down#1"
- ],
- "fixed": [
-  "p32_TarPit#1",
-  "p32_Pole_Down#1"
- ],
+ "failed": [],
+ "fixed": [],
  "still_failing": [],
  "not_measured": [
   "tent4",

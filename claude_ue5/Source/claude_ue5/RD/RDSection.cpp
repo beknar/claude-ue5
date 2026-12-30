@@ -111,6 +111,7 @@ void ARDSection::Plan(FRandomStream& R)
 	N = Generator->SectionTiles;
 	const int32 B = Generator->BlockTiles, NB = N / B;
 	Rooms.Reset(); Corrs.Reset(); DoorEdges.Reset(); Portals.Reset(); Cells.Reset();
+	Hall34 = FHall34();
 	Fixtures.Reset(); SpecialChests.Reset();          // (the third list's: furnishing makes them again)
 	Fountain26.Reset(); TreasuryQuads26.Reset();          // (the list of 2026-12-09, PR 1: the same)
 	for (FPickup& Pk : Pickups) if (Pk.Mesh.IsValid()) Pk.Mesh->DestroyComponent();
@@ -160,7 +161,7 @@ void ARDSection::Plan(FRandomStream& R)
 			{
 				float Sum = 0.f;
 				// (the list of 2026-11-20's ninth phase: a cave has no prison cells; the draw is made all the same)
-				const bool bNoCells = Generator->bCave15;
+				const bool bNoCells = Generator->NoCastle34();
 				for (const FW& K : Kinds) if (Used.FindRef(K.K) < K.Cap && !(bStart && K.K == ERDRoomKind::Hall) && !(bNoCells && K.K == ERDRoomKind::Prison)) Sum += K.W;
 				float U = R.FRand() * Sum; const FW* Pick = &Kinds[0];
 				for (const FW& K : Kinds)
@@ -171,6 +172,8 @@ void ARDSection::Plan(FRandomStream& R)
 				Rm.Kind = Pick->K; MinS = Pick->MinSize; MaxS = Pick->MaxSize;
 			}
 			Used.FindOrAdd(Rm.Kind)++;
+			// (the list of 2026-12-28, PR 14: a bunker's vehicle hall takes this block: its draws made as they were, so every other room is where it was)
+			const bool bHall34 = HallBlock34() == Rm.Block;
 			if (Rm.Kind == ERDRoomKind::Junction)
 			{
 				Rm.Min = Rm.Lane - FIntPoint(1, 1); Rm.Max = Rm.Lane + FIntPoint(2, 2);
@@ -201,6 +204,7 @@ void ARDSection::Plan(FRandomStream& R)
 				if (StairSides[3] && By == NB - 1 && ARDDungeonGenerator::IsPortalBlock(Bx)) { Y0 = FMath::Min(Y0, B - StairL - 3); H = FMath::Max(3, FMath::Min(H, B - StairL - Y0)); }
 				Rm.Min = FIntPoint(Bx * B + X0, By * B + Y0); Rm.Max = Rm.Min + FIntPoint(W, H);
 			}
+			if (bHall34) { Rm.Kind = ERDRoomKind::VehicleHall; Rm.Min = FIntPoint(Bx * B + 1, By * B + 1); Rm.Max = Rm.Min + FIntPoint(B - 2, B - 2); }
 			const int32 RI = Rooms.Add(Rm);
 			for (int32 X = Rm.Min.X; X < Rm.Max.X; ++X)
 				for (int32 Y = Rm.Min.Y; Y < Rm.Max.Y; ++Y) { Type[Idx(FIntPoint(X, Y))] = 1; Owner[Idx(FIntPoint(X, Y))] = (int16)RI; }
@@ -222,7 +226,7 @@ void ARDSection::Plan(FRandomStream& R)
 	{
 		const int32 A = Find(E.A), Bb = Find(E.Bk);
 		if (A != Bb) { Parent[A] = Bb; Keep.Add(E); }
-		else if (R.FRand() < 0.3f) Keep.Add(E);
+		else if (R.FRand() < 0.3f || (HallBlock34() >= 0 && (E.A == HallBlock34() || E.Bk == HallBlock34()))) Keep.Add(E);          // (the hall: a way out on every side)
 	}
 	auto AddCorr = [this, &R](FIntPoint A, FIntPoint Bt, bool bHoriz)
 	{
@@ -330,7 +334,7 @@ void ARDSection::ShapeRoom(FRandomStream& R, int32 RI)
 	const float Pick = R.FRand();                      // (drawn for every room: one room's choice never moves another's)
 	const int32 Which = R.RandRange(1, 12);
 	const float Tall = R.FRandRange(0.f, 1.f);
-	if (Rm.Kind == ERDRoomKind::Junction || Rm.Kind == ERDRoomKind::Prison) return;
+	if (Rm.Kind == ERDRoomKind::Junction || Rm.Kind == ERDRoomKind::Prison || Rm.Kind == ERDRoomKind::VehicleHall) return;
 	if (Generator->IsStartSection(Coord) && Rm.Kind == ERDRoomKind::Hall) return;
 	const int32 W = Rm.Max.X - Rm.Min.X, H = Rm.Max.Y - Rm.Min.Y;
 	if (W < 6 || H < 6 || Pick >= Generator->ShapedRoomShare) return;
@@ -578,6 +582,7 @@ bool ARDSection::AddPiece(FName Name, const FTransform& T0, bool bForceNoCollisi
 			if (const FIntPoint Mt = WorldToLocal(Fc); !Generator->bTown && (!In(Mt) || Owner[Idx(Mt)] != FurnRoom)) { bRefused34 = true; return false; }
 			if (!ClearOfDoors34(P, T, FurnRoom)) { bRefused34 = true; return false; }
 			if (T.GetLocation() != T0.GetLocation() && !Fits()) { bRefused34 = true; return false; }
+			if (bLane34 && !Generator->bTown && CutsRoom34(FurnRoom, T.GetLocation(), Yaw, FVector2D(P->Size.X, P->Size.Y))) { bRefused34 = true; return false; }
 			Moved34 = T.GetLocation() - T0.GetLocation();
 		}
 		if (bFoot) AddFoot(Fc, Yaw, Sz, false, Name);
@@ -1014,7 +1019,7 @@ bool ARDSection::AddContainer(FName Name, const FVector& Loc, float Yaw, const F
 	// (the list of 2026-11-22's phase 21: Heaven's containers: a part taller than it is deep is a door on an upright hinge (a fridge's,
 	// a safe's), a flat one a lid; and her word for it)
 	// (a modern piece's own parts only: a castle container left in an office keeps its lid (PR #133's review))
-	const bool bModernPiece = PcName(Name).ToString().StartsWith(TEXT("Heaven.")) || PcName(Name).ToString().StartsWith(TEXT("Office."));
+	const bool bModernPiece = PcName(Name).ToString().StartsWith(TEXT("Heaven.")) || PcName(Name).ToString().StartsWith(TEXT("Office.")) || PcName(Name).ToString().StartsWith(TEXT("Bunker"));
 	auto Upright = [&](UStaticMesh* Mm) { if (bWardrobe) return true; if (!IsModernTheme26() || !bModernPiece || !Mm) return false; const FBox Bb = Mm->GetBoundingBox(); return Bb.GetSize().Z > 2.f * Bb.GetSize().X; };
 	const FString* Wd = IsModernTheme26() || Name.ToString().StartsWith(TEXT("Heaven.")) ? Generator->ContainerWords21.Find(PcName(Name)) : nullptr;
 	const int32 I0 = AddMoving(P->Moving, P->Hinge, Upright(P->Moving), -1);
@@ -1382,6 +1387,9 @@ void ARDSection::LightRoom(FRandomStream& R, const FRoom& Rm, int32 RoomIndex)
 				if (InCore20(W + FRotator(0, InwardYaw(Side), 0).RotateVector(FVector(60.f, 0, 0)))) { R.FRandRange(0.8f, 1.2f); R.FRand(); }
 				else AddTorch(W + FVector(0, 0, 250.f), InwardYaw(Side), TorchCd * R.FRandRange(0.8f, 1.2f), R.FRand() >= Unlit);
 			}
+	// (the list of 2026-12-28, PR 11: a bunker's ceilings carry lit lamps in every room; without a light of their own a crypt and a junction of the deep tier read
+	// 16 and 8 of 255 in the test's pictures. The lamps' light, pale, in place of the kind's fill; no draw of the stream)
+	if (IsBunkerTheme34()) { Fill = Theme == FName(TEXT("BunkerDeep")) ? FLinearColor(0.78f, 0.95f, 0.92f) : FLinearColor(1.f, 0.95f, 0.86f); FillCd = FMath::Max(FillCd, 30.f); }
 	if (FillCd > 0.f) AddLight(Ctr + FVector(0, 0, Theme == FName(TEXT("Heaven")) ? 230.f : Generator->RoomHeight - 120.f), Fill, FillCd * Big / 900.f, Big * 0.9f, false, 0.f);
 }
 
@@ -1398,7 +1406,7 @@ void ARDSection::EnsureAnvil()
 	const int32 Start = Generator->IsStartSection(Coord) ? RoomAt(FVector(Generator->TileSize * 0.5f, Generator->TileSize * 0.5f, 0.f)) : -1;
 	if (Start >= 0 ? AnvilPoints.ContainsByPredicate([&](const FVector& A) { return RoomAt(A) == Start; }) : AnvilPoints.Num() > 0) return;
 	TArray<int32> Order;
-	for (int32 RI = 0; RI < Rooms.Num(); ++RI) if (Rooms[RI].Kind != ERDRoomKind::Junction && (Start < 0 || RI == Start || AnvilPoints.Num() == 0)) Order.Add(RI);
+	for (int32 RI = 0; RI < Rooms.Num(); ++RI) if (Rooms[RI].Kind != ERDRoomKind::Junction && Rooms[RI].Kind != ERDRoomKind::VehicleHall && (Start < 0 || RI == Start || AnvilPoints.Num() == 0)) Order.Add(RI);
 	auto Area = [this](int32 RI) { const FRoom& Rm = Rooms[RI]; return (Rm.Max.X - Rm.Min.X) * (Rm.Max.Y - Rm.Min.Y); };
 	Order.Sort([&](int32 A, int32 B) { if ((A == Start) != (B == Start)) return A == Start; return Area(A) != Area(B) ? Area(A) > Area(B) : A < B; });
 	for (const int32 RI : Order)
@@ -1432,6 +1440,7 @@ void ARDSection::EnsureAnvil()
 void ARDSection::Furnish(FRandomStream& R, int32 RI)
 {
 	if (Generator->bCave16) { CaveFurnish16(R, RI); return; }          // (the caves: RDCave16.cpp)
+	if (Rooms[RI].Kind == ERDRoomKind::VehicleHall) { FurnishHall34(RI); return; }          // (the bunkers' vehicle hall: RDBunkerCar34.cpp)
 	const FRoom& Rm = Rooms[RI];
 	const float S = Generator->TileSize, RH = Generator->RoomHeight;
 	const FBox2D B = RoomBox(Rm);
@@ -1457,7 +1466,15 @@ void ARDSection::Furnish(FRandomStream& R, int32 RI)
 	{
 		const FRDPiece* Pc = this->Pc(Nm);
 		if (!Pc) return false;
-		if (!AddPieceAt(Nm, P, Yaw)) return false;
+		// (the list of 2026-12-28, PR 11: one allowed on the lanes that would shut the room there stands a tile or two along its wall, or is left out)
+		TGuardValue<bool> Lg(bLane34, bLaneToo && bBlock && Pc->bCollision);
+		if (!AddPieceAt(Nm, P, Yaw))
+		{
+			if (!bLane34 || !bRefused34) return false;
+			bool bPut = false; const FVector Al = FRotator(0, Yaw, 0).RotateVector(FVector(0, 1, 0));
+			for (const float Along : { 1.f, -1.f, 2.f, -2.f }) if (AddPieceAt(Nm, P + Al * (Along * S), Yaw)) { Moved34 += Al * (Along * S); bPut = true; break; }
+			if (!bPut) { Moved34 = FVector::ZeroVector; bRefused34 = true; return false; }
+		}
 		if (bBlock && Pc->bCollision) MarkBlocked(P + Moved34, Yaw, FVector2D(Pc->Size.X, Pc->Size.Y), bLaneToo);
 		return true;
 	};
@@ -1525,7 +1542,7 @@ void ARDSection::Furnish(FRandomStream& R, int32 RI)
 			}
 		// (the list of 2026-11-20's ninth phase: a cave's first hall is a cavern: no carpet, dais, throne, banners or chandeliers, their
 		// lights kept)
-		const bool bCaveHall = Generator && Generator->bCave15;
+		const bool bCaveHall = Generator && Generator->NoCastle34();
 		if (!bCaveHall) AddPieceAt(TEXT("Carpet"), Ctr, Ax, 1.f, true);
 		const FVector Dais = Ctr + (bX ? FVector(Sz.X * 0.5f - 260.f, 0, 0) : FVector(0, Sz.Y * 0.5f - 260.f, 0));
 		const float DaisYaw = bX ? 180.f : -90.f;
@@ -1533,7 +1550,7 @@ void ARDSection::Furnish(FRandomStream& R, int32 RI)
 		{
 			// the dais sits on the far wall; it is off the lane only when that wall has no door
 			const int32 Far = bX ? 1 : 3;
-			if (!Rm.bDoorSide[Far]) { Center(TEXT("Dais"), Dais, DaisYaw, true, true); const FVector Mv = Moved34; const FRDPiece* D = this->Pc(TEXT("Dais")); Center(TEXT("Throne"), Dais + Mv + FVector(0, 0, D ? D->Size.Z : 0), DaisYaw, true, true); }
+			if (!Rm.bDoorSide[Far]) { Center(TEXT("Dais"), Dais, DaisYaw, true, true); const FVector Mv = Moved34; const FRDPiece* D = this->Pc(TEXT("Dais")); if (!bRefused34) Center(TEXT("Throne"), Dais + Mv + FVector(0, 0, D ? D->Size.Z : 0), DaisYaw, true, true); }
 		}
 		for (int32 Side = 0; Side < 4 && !bCaveHall; ++Side)
 			for (const FVector& W : WallSlots(Rm, Side, 600.f, 120.f, 450.f))
@@ -2403,7 +2420,7 @@ bool ARDSection::ContinueGenerate(double Budget)
 	{
 		FRandomStream RM(Seed ^ 0x5f3759df);
 		SpawnMonsters(RM);
-		PlaceTraps(); PlaceCellOccupants(); PlacePad(); PlaceSpecial();          // (mistward; PlaceSpecial: the third list's rooms)
+		PlaceTraps(); PlaceCellOccupants(); PlacePad(); PlaceSpecial(); PlaceHallCar34();          // (mistward; PlaceSpecial: the third list's rooms)
 		CollectFlicker();
 		RegisterMap();          // (again: the containers and lights are there now)
 		ApplySlabs23();          // (the list of 2026-12-03 (the second): the laid Debris collides, RDList23b.cpp)
@@ -2514,7 +2531,7 @@ void ARDSection::ActivateForPlay()
 	}
 	FRandomStream RM(Seed ^ 0x5f3759df);
 	SpawnMonsters(RM);
-	PlaceTraps(); PlaceCellOccupants(); PlacePad(); PlaceSpecial();          // (mistward; PlaceSpecial: the third list's rooms)
+	PlaceTraps(); PlaceCellOccupants(); PlacePad(); PlaceSpecial(); PlaceHallCar34();          // (mistward; PlaceSpecial: the third list's rooms)
 	RegisterMap();
 	CollectFlicker();
 	ApplySlabs23();          // (the list of 2026-12-03 (the second): the saved set's Debris collides, RDList23b.cpp)
@@ -2536,7 +2553,7 @@ void ARDSection::SpawnMonsters(FRandomStream& R)
 	// which rooms get a monster: a coin for each room, or (the combat dungeon) exactly the wanted share of the rooms,
 	// taken in a shuffled order (a room without a free tile or next to the player's start is passed over for the next)
 	TArray<int32> Order; int32 Want = MAX_int32;
-	for (int32 RI = 0; RI < Rooms.Num(); ++RI) if (Rooms[RI].Kind != ERDRoomKind::Junction) Order.Add(RI);
+	for (int32 RI = 0; RI < Rooms.Num(); ++RI) if (Rooms[RI].Kind != ERDRoomKind::Junction && Rooms[RI].Kind != ERDRoomKind::VehicleHall) Order.Add(RI);
 	if (Generator->bCombat)
 	{
 		// (the list of 2026-11-11: hell's quarter more; a section made again at another difficulty keeps its kills by their place

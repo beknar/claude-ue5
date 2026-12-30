@@ -2724,6 +2724,97 @@ public:
 	 *  (a cylinder stood on its side across the mouth: pitch 90) */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List15") bool bCaveMouthMirror15 = false;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List15") FRotator CaveDarkTurn15 = FRotator::ZeroRotator;
+	// ---- the list of 2026-12-28, PR 11 (docs/improvements34_plan.md; RDBunker34.cpp, 988): the wasteland's bunkers are dungeons (rd.Bunkers34)
+	/** the bunkers' level: every bunker is this one level, its key ("bunker:<its place's id>") and its land's tier T read from the game instance as
+	 *  play begins; two tiers, T and T + 1 of the game; no key chain, final boss, arena, throne room, cells or bosses' unique rewards */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List34") bool bBunker34 = false;
+	/** its monsters by the game's tier: "<from tier>|<to tier>|<kind>,<kind>*,..." (*: every kind whose name begins so); none for a tier: the wilds' kinds */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List34") TArray<FString> BunkerKindLines34;
+	/** PR 12 (988 foes): the same lines for its second tier (none: the first's), and its boss: "<from tier>|<to tier>|<kind>|<its name>|<hit points>|<blow>|<size>"
+	 *  (times every boss's own) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List34") TArray<FString> BunkerDeepLines34;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List34") TArray<FString> BunkerBossLines34;
+	/** its boss at the game's tier (-1: none of its own: the tier's strongest kind) */
+	int32 BunkerBoss34(int32 GameTier, FString& Name, FVector& Mul) const;
+	/** tests: "<kind>|<name>|<hit points>|<blow>|<size>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List34") FString GetBunkerBoss34(int32 GameTier) const;
+	/** a test's or a play from the editor's: the tier when no door sent her */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List34") int32 BunkerDefaultTier34 = 1;
+	/** the wilds (brokenspire): the bunkers' level (empty: the doors are only knocked at), the guards before a door: the same lines with a title after the
+	 *  kinds, and how many (least, most) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List34") FString BunkerLevel34;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List34") TArray<FString> BunkerGuardLines34;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List34") FIntPoint BunkerGuardCount34 = FIntPoint(4, 6);
+	/** the castle's own systems off by name (a cave under a tower, a bunker) */
+	bool NoCastle34() const { return bCave15 || bBunker34; }
+	static bool Bunkers34On();
+	void KindsOfLines34(const TArray<FString>& Lines, int32 GameTier, bool bWeighed, TArray<int32>& Out, FString* Title = nullptr) const;
+	void BunkerKinds34(int32 GameTier, TArray<int32>& Out, bool bDeep = false) const;
+	mutable TMap<int32, TArray<int32>> BunkerKindsCache34;
+	void ApplyBunker34();
+	/** a bunker's door in the wilds: before it (the way out), its land's tier, its guards */
+	struct FBunker34 { int32 Id = 0, Tier = 1, Planned = 0; bool bLaid = false; FVector Door = FVector::ZeroVector, Out = FVector(1.f, 0.f, 0.f); FString Biome; TArray<TWeakObjectPtr<ARDMonster>> Guards; };
+	TMap<int32, FBunker34> Bunkers34;
+	float BunkersAt34 = 0.f;
+	bool FindBunker34(int32 Id, FBunker34& B) const;
+	int32 BunkerGuardsLeft34(const FBunker34& B) const;
+	void LayBunkerGuards34(FBunker34& B);
+	void TickBunkers34(float Dt, const FVector& Her);
+	bool EnterBunker34(int32 Id, int32 AtTier);
+	int32 NearestBunker34(bool& bLaid) const;
+	/** its boss is dead (a bunker has one, set as its second tier opens): marked on the wilds' maps */
+	bool IsBunkerCleared34(const FRDWildPlace& P) const;
+	/** rd.GoToBunker: into the nearest bunker (AtTier 0: its land's tier); what came of it */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List34") FString GoToBunker34(int32 AtTier = 0);
+	/** tests: she put down before the nearest bunker's door ("door|<id>"), or sent to its land ("tp|<id>"), or "none" */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List34") FString DebugStandAtBunker34(float OutM = 2.f);
+	/** tests: the nearest bunker's door, its guards, the keys kept dead (the lines' fields: RDBunker34.cpp) */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List34") TArray<FString> GetBunkerDoor34() const;
+	/** tests, in the level: "<key>|<is one 0/1>|<tiers>|<first's game tier>|<second's>|<cap>|<title>|<final boss on>|<its boss dead>|<second tier open>|<way back's name>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List34") FString GetBunker34() const;
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List34") TArray<FString> GetBunkerKinds34(int32 GameTier, bool bDeep = false) const;
+	/** tests, in the level: the test's own bunker ("bunker:test") at another depth; RestartPlay after it lays it */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List34") FString DebugBunkerTier34(int32 T);
+	// ---- the list of 2026-12-28, PR 14 (RDBunkerCar34.cpp, 988 vehicles): the vehicle hall of a bunker's second tier (rd.BunkerCars34)
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List34") TArray<FRDBunkerCarDef34> BunkerCars34;
+	static bool BunkerCars34On();
+	/** the set the hall is in (X INT32_MIN: this level has none), its vehicle at the game's tier (-1: none) */
+	FIntPoint HallSection34() const;
+	int32 HallCarOf34(int32 GameTier) const;
+	/** the class a monster of this kind is laid as: a vehicle, or a monster */
+	UClass* MonsterClass34(const FRDMonsterDef& Def) const;
+	/** tests: "<set x>|<set y>|<built 0/1>|<vehicle's name>|<killed before 0/1>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List34") FString GetHallWhere34() const;
+	/** tests: the vehicles of the level, "<def>|<from>|<to>|<weight>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List34") TArray<FString> GetBunkerCars34() const;
+	/** tests: the hall's vehicle taken away and another laid at the gate (Tier the level's); null: no hall built yet */
+	UFUNCTION(BlueprintCallable, Category = "RandomDungeon|List34") ARDMonster* DebugHallCar34(FName Def, int32 AtTier = 2);
+	// ---- the list of 2026-12-28, PR 13 (RDGuns34.cpp, 988 loot): her guns and the bunkers' treasure (rd.Guns34)
+	/** how often a container's thing that is no gear is one of the bunkers' (gear always is), and how often shells lie besides */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List34") float BunkerLootShare34 = 0.7f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List34") float BunkerShellShare34 = 0.35f;
+	/** the named set: each piece's item (every quality of it) -> which of the six it is; what so many different pieces give (a charm's Good) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List34") TMap<FName, int32> Set34;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RandomDungeon|List34") TMap<int32, FRDCharm16> SetBonus34;
+	static bool Guns34On();
+	/** her hero has a gun she can wield */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List34") bool GunHero34() const;
+	float BunkerWeightOf34(const FRDItemDef& It, int32 Tier, bool bGunHero) const;
+	void BunkerPool34(int32 Tier, int32 What, TArray<FName>& Names, TArray<float>& Weights) const;
+	FName BunkerDraw34(const TArray<FName>& Names, const TArray<float>& Weights, float U01) const;
+	void BunkerLootOf34(FIntPoint Section, int32 Index, int32 Fixed, TArray<FName>& Out) const;
+	FName BunkerPickup34(FIntPoint Section, int32 Index) const;
+	TArray<FName> BunkerPrizes34(int32 Tier, uint32 Salt, int32 Count) const;
+	/** what the bunker's boss leaves: a piece of the set she has none of and can use */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List34") FName BunkerSetPiece34(int32 GameTier) const;
+	/** tests: N draws of each pool of one of this level's tiers: "<pool: 0 gear, 1 things, 2 shells, 3 prizes, 4 an armory's>|<item>|<times>" */
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "RandomDungeon|List34") TArray<FString> TestDrawBunker34(int32 Tier, int32 N, int32 Seed) const;
+	/** a shot at At heard as far as Reach (cm): monsters hunt her, the wilds' people as at a lock broken; the last shot's hearers */
+	int32 GunNoise34(const FVector& At, float Reach);
+	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List34") int32 GunHeard34 = 0;
+	UPROPERTY(BlueprintReadOnly, Category = "RandomDungeon|List34") int32 GunHeardFolk34 = 0;
+	/** what the drone's control box makes of her summons' health and blows (1: none worn) */
+	float MinionCharm34() const;
 	// ---- the list of 2026-11-22's caves (RDCave16.cpp, 945): laid by a planner of their own and drawn with the Hyper kit
 	/** the cave level: every set a cave of the kit's rooms joined by winding tunnels on the tile grid, not the dungeon's rooms and
 	 *  hallways (Plan, the shell, the furnishing and the seals take the cave's ways) */
@@ -4950,6 +5041,8 @@ public:
 		bool bThrone = false;
 		/** the castle's final boss (RDAurorim.cpp): tier 5 at its share, the door to Brokenspire beside it */
 		bool bFinal = false;
+		/** the list of 2026-12-28, PR 12: a bunker's boss has a name of its own, and its hit points, blow and size besides the bosses' */
+		FString Name34; FVector Mul34 = FVector::OneVector;
 	};
 	TArray<FEncounter> Encounters;
 	/** the list of 2026-12-03 (item 7, PR 3's run): a kept dungeon's encounters laid with their dead as she left them (RDList22.cpp); called
@@ -6013,6 +6106,10 @@ public:
 	/** (PR #66's review) set while a scenery's predator kills a herd beast: no kill of hers (not counted, not kept, nothing dropped) */
 	bool bWildPredatorKill = false;
 	bool IsWildSceneryUsed(const FSceneryUse& U) const;
+	/** the list of 2026-12-28, PR 11 (RDBunker34.cpp): this use is a bunker's door that leads down; what it says; F at it */
+	bool IsBunkerDoor34(const FSceneryUse& U) const;
+	FString BunkerDoorSay34(const FSceneryUse& U) const;
+	FString BunkerDoorF34(const FSceneryUse& U);
 	/** monsters of a scenery's own (a hazard's, a use's): N of the kinds whose name has one of Who's parts in it ("Rat+Pangolin", case
 	 *  kept: "Rat" is not "Pirate"; else the tier's), round At (1 to 3.5 m for several; Ring cm out, facing it, when given), hunting her
 	 *  for Hunt seconds, gone with the chunk */

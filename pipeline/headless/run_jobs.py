@@ -3,14 +3,18 @@
   make <jobs.json> <build> [options]    ue_headless.py's jobs, one a hero and seed (its result: <out dir>/<id>/run.jsonl)
   collect <results...>                  a line a run: how it ended, tier reached, minutes a tier, deaths, rescues, bosses, crafts; then each
                                         hero's crafts, weapons and what no run of hers ever used; craft lists by hero: what does not come out;
-                                        the heroes' crafts side by side; the trials: what each thing is worth beside nothing given
+                                        the heroes' crafts side by side; the trials: what each thing is worth beside nothing given;
+                                        the wild runs as markdown tables (materials by hero, by land, what no run found)
   tail <run.jsonl> [n]                  the last n events of a run (40), a line each
-options: heroes=Warrior+Mage seeds=1+2 mode=run|craft|trial|map difficulty=0..3 max_tier=99 tier_minutes=240 wall_minutes=600 deaths=40 keep_items=0|1
+options: heroes=Warrior+Mage seeds=1+2 mode=run|craft|trial|map|wild difficulty=0..3 max_tier=99 tier_minutes=240 wall_minutes=600 deaths=40 keep_items=0|1
          boss_band=6-10 (left out: the game's) tier_share=0.5 open_tiers=0 final_boss=0|1 (he is set at the start: a test of the end)
          trial_seconds=8 trial_pack=3 only=weapon+spell+... foe=<monster kind> (mode=trial; its tier: open_tiers)
          args=<more switches for the game, "+" between> (args=-csvCaptureFrames=9000: where a step's time goes, a .csv in the job's folder)
          mode=map: nobody plays; the whole dungeon of the seed built once and its rooms written ("map" lines): dashboard.py's maps
          at=<x>,<y> (begun there: a place of an earlier run of this seed tried again, with its tier by open_tiers)
+         mode=wild: gathering out of doors (C++ RD/RDRunWild.cpp), a job a hero, seed and land; map=brokenspire and mem=12 unless given (12: not measured):
+           land=1+2+3+4+5 (the tier's land; 0: any) biomes=<name+name> (left out: any; "_" for a space) minutes=60 (of game time) steal=0|1 (a lock
+           opened though someone would notice) towns=0|1 (her recipes made at a town's stations half way and at the end); the seed is the world's too
          kit=<file.json: {"<hero>" or "all": {"<item>": count}}> dt=0.0333333 mem=6 map=mistward_castle commit=<hash>
 (a job's time is wall_minutes and a quarter of an hour: the game ends itself first and says so. results: .jsonl files or folders, searched whole)"""
 import base64, json, os, re, subprocess, sys
@@ -22,10 +26,11 @@ EXE = "claude_ue5/Binaries/Linux/claude_ue5"
 def options(a):
     o = {"heroes": "+".join(HEROES), "seeds": "1", "mode": "run", "difficulty": "1", "max_tier": "99", "tier_minutes": "240", "wall_minutes": "600", "deaths": "40", "keep_items": "0", "boss_band": "",
          "tier_share": "0.5", "open_tiers": "0", "final_boss": "0", "kit": "", "dt": "0.0333333", "mem": "6", "map": "mistward_castle", "commit": "",
-         "at": "", "trial_seconds": "8", "trial_pack": "3", "only": "", "foe": "", "args": ""}
+         "at": "", "trial_seconds": "8", "trial_pack": "3", "only": "", "foe": "", "args": "", "land": "1", "biomes": "", "minutes": "60", "steal": "0", "towns": "1"}
+    if "mode=wild" in a: o.update(map="brokenspire", mem="12")
     for x in a:
         k, eq, v = x.partition("="); assert eq and k in o, f"no such option: {x}"; o[k] = v
-    assert o["mode"] in ("run", "craft", "trial", "map"), o["mode"]
+    assert o["mode"] in ("run", "craft", "trial", "map", "wild"), o["mode"]
     if not o["commit"]:
         try: o["commit"] = subprocess.run(["git", "-C", HERE, "rev-parse", "--short", "HEAD"], capture_output=True, text=True, check=True).stdout.strip()
         except (OSError, subprocess.CalledProcessError): o["commit"] = "unknown"
@@ -46,8 +51,15 @@ def runs(o):
                 r.update(trial_seconds=float(o["trial_seconds"]), trial_pack=int(o["trial_pack"]))
                 if o["only"]: r["only"] = o["only"].split("+")
                 if o["foe"]: r["foe"] = o["foe"]
+            if o["mode"] == "wild":
+                for t in map(int, o["land"].split("+")):
+                    for b in o["biomes"].split("+"): out.append({**r, "land": t, "biome": b.replace("_", " "), "minutes": float(o["minutes"]), "steal": o["steal"] == "1", "towns": o["towns"] == "1"})
+                continue
             out.append(r)
     return out
+
+
+def job_id(r): return f"{r['mode']}_{r['hero']}" + (f"_t{r['land']}" + (f"_{re.sub(r'[^A-Za-z0-9]+', '-', r['biome'])}" if r["biome"] else "") if r["mode"] == "wild" else "") + f"_s{r['seed']}"
 
 
 def read(paths):
@@ -186,10 +198,75 @@ def trials(ts):
         table([h for h in HEROES if h in top], rows, 10, 12)
 
 
+def doc_parts():
+    """the things docs/recipe_sources.md says recipes ask for -> (where in the wilds, on the farms)"""
+    out = {}; f = os.path.join(HERE, "..", "..", "docs", "recipe_sources.md")
+    if not os.path.isfile(f): return out
+    here = False
+    for ln in open(f, encoding="utf-8"):
+        c = [x.strip() for x in ln.strip().strip("|").split("|")] if ln.startswith("|") else []
+        if ln.startswith("| Thing |"): here = True; continue
+        if here and not c: break
+        if here and len(c) >= 6 and not c[0].startswith("---"): out[c[0]] = (c[4], c[5])
+    return out
+
+
+def wilds(ws):
+    """the wild runs: markdown, to be pasted into docs/dungeon_runs.md"""
+    row = lambda c: print("| " + " | ".join(str(x) for x in c) + " |")
+    def head(c): print(); row(c); print("|" + "---|" * len(c))
+    rs = []
+    for f, ev in ws:
+        s = of(ev, "start")[0]; w, e, d = of(ev, "wild"), of(ev, "end"), of(ev, "done"); got = {}; kinds = {}
+        for x in of(ev, "item"):          # (from the events, so that a run cut short counts too; her own things taken up again are no find)
+            kinds.update(x.get("kinds", {}))
+            if x.get("from") == "her own": continue
+            for n, c in x["got"].items(): t = got.setdefault(n, {}); t[x.get("from", "?")] = t.get(x.get("from", "?"), 0) + c
+        rs.append({"f": f, "ev": ev, "s": s, "w": w[0] if w else {}, "got": got, "kinds": kinds, "could": {x["item"]: x for x in of(ev, "could")}, "made": {x["item"] for x in of(ev, "craft") if x["does"] == "recipe" and x["made"]},
+                   "learned": [x["item"] for x in of(ev, "learned")], "why": e[0]["reason"] if e else d[0]["why"] if d else "cut short", "t": ev[-1]["t"] / 60, "land": f"tier {s['land']}" + (f", {s['asked_biome']}" if s.get("asked_biome") else "")})
+    rs.sort(key=lambda r: (r["s"]["land"], r["s"].get("asked_biome", ""), HEROES.index(r["s"]["hero"]) if r["s"]["hero"] in HEROES else 99, r["s"]["seed"]))
+    hs = [h for h in HEROES if any(r["s"]["hero"] == h for r in rs)]; lands = list(dict.fromkeys(r["land"] for r in rs)); mats = lambda r: {n for n in r["got"] if r["kinds"].get(n) == "Component"}
+    print("## Gathering in the wilds: the runs"); head(["Land asked for", "Hero", "Seed", "Put in", "Ended", "Minutes", "km walked", "Finds", "Materials", "Recipes learned", "could be made", "made", "Deaths", "Rescues", "Travels", "Given up"])
+    for r in rs:
+        ev = r["ev"]; at = of(ev, "at"); m = r["w"].get("walked_m", at[-1]["walked_m"] if at else 0)
+        row([r["land"], r["s"]["hero"], r["s"]["seed"], r["s"].get("biome", "?"), r["why"], f"{r['t']:.0f}", f"{m / 1000:.1f}", len(of(ev, "item")), len(mats(r)), len(r["learned"]), len(r["could"]), len(r["made"]), len(of(ev, "death")), len(of(ev, "rescue")), len(of(ev, "travel")), len(of(ev, "aside"))])
+    print("\n### Kinds of material found, by hero and land (the number of different ones, all seeds together)"); head(["Land"] + hs + ["any hero"])
+    for l in lands:
+        by = {h: set().union(*[mats(r) for r in rs if r["land"] == l and r["s"]["hero"] == h]) if any(r["land"] == l and r["s"]["hero"] == h for r in rs) else None for h in hs}
+        row([l] + ["-" if by[h] is None else len(by[h]) for h in hs] + [len(set().union(*[v for v in by.values() if v]))])
+    allm = sorted(set().union(*[mats(r) for r in rs])); print("\n### Each material: how many, by hero, and from what"); head(["Material"] + hs + ["Lands", "From"])
+    for n in allm:
+        src = {}
+        for r in rs:
+            for k, c in r["got"].get(n, {}).items(): src[k] = src.get(k, 0) + c
+        row([n] + [sum(sum(r["got"].get(n, {}).values()) for r in rs if r["s"]["hero"] == h) or "" for h in hs] + ["; ".join(l for l in lands if any(r["land"] == l and n in r["got"] for r in rs)), ", ".join(f"{k} {c}" for k, c in sorted(src.items(), key=lambda i: -i[1])[:5])])
+    print("\n### Recipes that could be made with what she had, at what minute first (every recipe she knew counts; made ones with *)"); head(["Recipe", "Station"] + hs)
+    for n in sorted({n for r in rs for n in r["could"]}):
+        c = [min([r["could"][n]["t"] / 60 for r in rs if r["s"]["hero"] == h and n in r["could"]] or [-1]) for h in hs]; st = next(r["could"][n]["station"] for r in rs if n in r["could"])
+        row([n, st] + ["" if v < 0 else f"{v:.0f}" + ("*" if any(n in r["made"] for r in rs if r["s"]["hero"] == h) else "") for h, v in zip(hs, c)])
+    found = {n for r in rs for n in r["got"]}; parts = doc_parts()
+    if parts:
+        print("\n### Parts of recipes (docs/recipe_sources.md) no run found"); head(["Thing", "Said to be in the wilds", "On the farms"]); miss = [n for n in parts if n not in found and any(parts[n])]
+        for n in miss: row([n, *parts[n]])
+        print(f"\n{len(miss)} of the {sum(any(v) for v in parts.values())} parts the table gives the wilds or the farms were not found; found though the table gives them neither: {', '.join(sorted(n for n in found if n in parts and not any(parts[n]))) or 'none'}.")
+        for h in hs:
+            if len(hs) > 1: print(f"\n{h} did not find, another did: {', '.join(sorted(n for n in found if n in parts and not any(n in r['got'] for r in rs if r['s']['hero'] == h))) or 'nothing'}.")
+    for t, k in (("Boxes", "boxes"), ("Places come to", "places"), ("Given up", "given_up"), ("What F did", "f")):
+        n = {}
+        for r in rs:
+            for a, c in r["w"].get(k, {}).items(): n[a] = n.get(a, 0) + c
+        if n: print(f"\n{t}: {', '.join(f'{a} {c}' for a, c in sorted(n.items(), key=lambda i: -i[1]))}.")
+    for t, k in (("Rescues", "rescue"), ("Asides", "aside"), ("Travels", "travel")):
+        n = {}
+        for r in rs:
+            for x in of(r["ev"], k): n[x["why"]] = n.get(x["why"], 0) + 1
+        if n: print(f"\n{t}, why: {', '.join(f'{a} {c}' for a, c in sorted(n.items(), key=lambda i: -i[1]))}.")
+
+
 def collect(paths):
-    all_ = read(paths); rs, cs, ts = [], [], []
+    all_ = read(paths); rs, cs, ts, ws = [], [], [], []
     for f, ev in all_:
-        m = of(ev, "start")[0].get("mode") if of(ev, "start") else "run"; (cs if m == "craft" else ts if m == "trial" else rs if m == "run" else []).append((f, ev))
+        m = of(ev, "start")[0].get("mode") if of(ev, "start") else "run"; (cs if m == "craft" else ts if m == "trial" else ws if m == "wild" else rs if m == "run" else []).append((f, ev))
     if rs:
         ls = sorted((run_line(f, ev) for f, ev in rs), key=lambda x: (HEROES.index(x["hero"]) if x["hero"] in HEROES else 99, x["seed"]))
         for st in sorted({x["settings"] for x in ls}): print("settings: difficulty %s, keep items %s, boss's band %s, share a tier %s, commit %s, %s" % st)
@@ -237,6 +314,7 @@ def collect(paths):
         if short: print("  parts the test could not give:", "; ".join(f"{x['item']}: {', '.join(x['parts_not_given'])}" for x in short))
     if cs: side_by_side(cs)
     if ts: trials(ts)
+    if ws: wilds(ws)
     left = [f for f, ev in all_ if of(ev, "done") and "level was left" in of(ev, "done")[0]["why"]]
     if left: print("\nTHE LEVEL WAS LEFT:", ", ".join(left))
     if not all_: print("no runs there"); return 1
@@ -260,9 +338,9 @@ def main():
     jobs = []
     for r in rs:
         b = base64.b64encode(json.dumps(r, ensure_ascii=False, separators=(",", ":")).encode()).decode()
-        jobs.append({"id": f"{r['mode']}_{r['hero']}_s{r['seed']}", "build": a[2], "exe": EXE, "timeout": int(r["wall_minutes"] * 60) + 900, "mem_gb": int(o["mem"]),
+        jobs.append({"id": job_id(r), "build": a[2], "exe": EXE, "timeout": int(r["wall_minutes"] * 60) + 900, "mem_gb": int(o["mem"]),
                      "args": ["claude_ue5", f"/Game/RandomDungeon/Maps/{o['map']}?Hero={r['hero']}", "-nullrhi", "-nosound", "-unattended", "-RDNoCover", "-SaveToUserDir",
-                              "-abslog=@JOB@/game.log", f"-RDRunB64={b}", "-RDRunOut=@JOB@/run.jsonl", *(o["args"].split("+") if o["args"] else [])]})
+                              "-abslog=@JOB@/game.log", f"-RDRunB64={b}", "-RDRunOut=@JOB@/run.jsonl", *(["-RDStructures=immersive"] if r["mode"] == "wild" else []), *(o["args"].split("+") if o["args"] else [])]})
     json.dump(jobs, open(a[1], "w", encoding="utf-8"), indent=1); print(f"{len(jobs)} jobs"); return 0
 
 

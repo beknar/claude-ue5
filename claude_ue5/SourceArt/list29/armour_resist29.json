@@ -47,6 +47,8 @@
     "Deepiron Mail":           {"kind": "chain",   "why": "mail of deepiron"},
     "Deepiron Scale":          {"kind": "scale",   "why": "scale of deepiron"},
     "Deepiron Plate":          {"kind": "plate",   "why": "plate of deepiron"},
-    "Blackstone Plate":        {"kind": "plate",   "why": "plate of blackstone"}
+    "Blackstone Plate":        {"kind": "plate",   "why": "plate of blackstone"},
+    "Riot Plate":              {"kind": "plate",   "why": "the bunkers' riot gear (list 34): black plates"},
+    "Warden's Riot Plate":     {"kind": "plate",   "why": "the same, the last warden's"}
   }
 }
