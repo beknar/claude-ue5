@@ -958,3 +958,5 @@ A continent of 150 x 150 km round Brokenspire (300 x 300 km until the list of 20
 - **A pack's light shafts are white sheets**: translucent and lit, in a dark wood they are hard bars. The steppes' are additive, unlit, faded at both ends, where they meet a thing and near the eye (`M_ST34_Shaft`).
 - **The uncooked game can fall over while it compiles meshes** (the renderer's own shader bindings, on the 19th frame of brokenspire, seen once): run it again before looking for a fault of the change's.
 - **A long hanging vine is several lengths of its picture**: one length stretched over 8 m had leaves as long as her arm. `hang()` in `plants34.py` lays a length every 1.5 m.
+
+- **A test's open ground is asked for what stands on it** (the list of 2026-12-28, `888 junkcars32`): picked by its slope alone, the flattest spot had rocks on it: a war rig ran into them and two vehicles never saw her, and it read as a fault of the vehicles. The step traces the ground's lanes, names what it meets and takes the flattest free one.

@@ -23606,15 +23606,30 @@ def step_junkcars32():
         yield from wait_ready(90)
         if str(g.get_editor_property("current_hero")) != "Warrior": g.switch_hero("Warrior"); yield from rwait(1.0); refresh(); g = G["gen"]
         quiet(True); g.set_town_hour(12.0); g.set_weather(1, True); c = cb(); r = gb_run("wasteland"); res["goto"] = "|".join(r); yield from wait_chunks(30, 50); yield from wait_cover16(40); yield from rwait(1.0)
-        p0 = her(); best = None
+        p0 = her(); spots = []
         for i in range(-3, 4):
             for j in range(-3, 4):
                 x, y = p0.x / 100 + 70 * i, p0.y / 100 + 70 * j; q = [sample(x + 45 * a, y + 45 * b) for a in (-1, 0, 1) for b in (-1, 0, 1)]
                 if any(s["water"] or s["biome"] != "wasteland" for s in q): continue
-                s = max(k["h"] for k in q) - min(k["h"] for k in q)
-                if best is None or s < best[0]: best = (s, x, y)
-        assert best, "no open ground in the wasteland near her"
-        hx, hy = best[1], best[2]; res["slope_m"] = round(best[0], 1); tier = max(1, min(30, int(g.get_wild_tier_at(hx, hy)))); res["tier"] = tier; stand(hx - 25, hy); yield from wait_chunks(20, 50); yield from rwait(1.5); drop()
+                spots.append((max(k["h"] for k in q) - min(k["h"] for k in q), x, y))
+        assert spots, "no open ground in the wasteland near her"
+        # (the flattest with nothing on it: list 33's forts stand where it was open, and two vehicles never saw her past one)
+        def on_it(hx, hy):
+            out = {}
+            for u0, v0, u1, v1 in [(-50, d, 50, d) for d in (-40, -25, -12, 0, 12, 25, 40)] + [(d, -50, d, 50) for d in (-40, -20, 0, 20, 40)]:
+                for z in (70.0, 160.0):
+                    n_ = 10; L_ = [V((hx + u0 + (u1 - u0) * k / n_) * 100, (hy + v0 + (v1 - v0) * k / n_) * 100, 0) for k in range(n_ + 1)]
+                    for w in L_: w.z = g.wild_ground_z(w) + z
+                    for w0, w1 in zip(L_, L_[1:]):
+                        h = unreal.SystemLibrary.line_trace_single(G["w"], w0, w1, unreal.TraceTypeQuery.ECC_VISIBILITY, False, [G["pawn"]], unreal.DrawDebugTrace.NONE, True)
+                        if h: q_ = h.to_tuple(); c_ = q_[10]; ms_ = c_.get_editor_property("static_mesh") if isinstance(c_, unreal.StaticMeshComponent) else None; k_ = ms_.get_name() if ms_ else "ground " + (c_.get_class().get_name() if c_ else "?"); out[k_] = out.get(k_, 0) + 1
+            return out
+        spots.sort(); tried = []
+        for s_, x, y in spots[:12]:
+            stand(x - 25, y); yield from wait_chunks(20, 50); yield from rwait(2.0); drop(); o_ = on_it(x, y); tried.append([round(s_, 1), round(x), round(y), o_])
+            if not any(not k_.startswith("ground") for k_ in o_) and sum(o_.values()) < 8: break          # (a fold of the ground counts for little)
+        else: s_, x, y = min(((sum(e[3].values()), e) for e in tried), key=lambda e: e[0])[1][:3]
+        hx, hy = x, y; res["tried"] = tried; res["slope_m"] = round(s_, 1); tier = max(1, min(30, int(g.get_wild_tier_at(hx, hy)))); res["tier"] = tier; stand(hx - 25, hy); yield from wait_chunks(20, 50); yield from rwait(1.5); drop()
         res["kinds"] = sorted(KI); res["herd_kinds"] = [str(h.get_editor_property("id")) for h in g.get_editor_property("herd_kinds32")]
         # ---- a convoy on its way
         stand(hx, hy - 45, 90.0); G["pawn"].set_actor_hidden_in_game(True); res["laid"] = g.lay_test_herd32("Junk_Convoy", hx, hy, 5, tier); yield from laid32(lambda: len(cars()) >= 5, 20.0); L = cars(); T = {m: [] for m in L}; t0 = now(); shots_ = 0; name = {m: str(m.get_editor_property("monster_name")) for m in L}

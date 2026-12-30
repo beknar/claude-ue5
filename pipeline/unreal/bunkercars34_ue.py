@@ -121,6 +121,8 @@ def run(P, K):
             C("seats", seats); m0, m1 = float(L["mid_x"]) - hl, float(L["mid_x"]) + hl
             rec[n] = {"seen_cm": [[K.r1(a) for a in lo], [K.r1(a) for a in hi]], "footprint_cm": [[m0, -hw], [m1, hw]], "gun_at_cm": [K.r1(gun.x), K.r1(gun.y), K.r1(gun.z)], "muzzle_cm": [K.r1(mz.x), K.r1(mz.y), K.r1(mz.z)]}
             assert lo[0] > m0 - 25 and hi[0] < m1 + 25 and lo[1] > -hw - 25 and hi[1] < hw + 25 and -25 < lo[2] < 25, (n, "what is seen is not where its footprint is", rec[n])
+            # (the tank was drawn at half its size inside a footprint that held it)
+            assert hi[0] - lo[0] > 1.7 * hl and hi[1] - lo[1] > 1.7 * hw, (n, "what is seen is far smaller than its footprint", rec[n])
         W("car", c); cars.append(w)
     P(f"monsters (replaced, new) {F.upsert(gen, 'monsters', defs, 'name')}"); gen.set_editor_property("bunker_cars34", cars)
     back = [(str(c.get_editor_property("car").get_editor_property("def")), c.get_editor_property("tier_min"), c.get_editor_property("tier_max"), len(c.get_editor_property("parts")), len(c.get_editor_property("weak")), len(c.get_editor_property("car").get_editor_property("boxes"))) for c in gen.get_editor_property("bunker_cars34")]

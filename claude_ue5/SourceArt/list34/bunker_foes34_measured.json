@@ -1,0 +1,134 @@
+{
+ "_doc": "Written by 988 foes: what it took from the record and measured on the imported skeletons (cm, seconds; the muzzle in its bone's frame, the axis in the turned bone's parent's).",
+ "kinds": {
+  "Bunker_Dweller34": {
+   "reach": 100.8,
+   "walk_cm_s": 105.4,
+   "run_cm_s": 351.7,
+   "hits_s": {
+    "Attack1": 0.567,
+    "Attack2": 0.6
+   },
+   "release_share": null,
+   "bones_off_cm": [
+    0.06,
+    "forearm_r"
+   ]
+  },
+  "Bunker_Nailer34": {
+   "reach": 80.6,
+   "walk_cm_s": 95.4,
+   "run_cm_s": 301.3,
+   "hits_s": {
+    "Attack1": 0.533
+   },
+   "release_share": 0.352,
+   "bones_off_cm": [
+    0.06,
+    "neck"
+   ],
+   "muzzle": [
+    24.08,
+    13.02,
+    -52.33
+   ]
+  },
+  "Bunker_Warden34": {
+   "reach": 72.6,
+   "walk_cm_s": 95.3,
+   "run_cm_s": 291.0,
+   "hits_s": {
+    "Attack1": 0.633,
+    "Attack2": 0.6
+   },
+   "release_share": null,
+   "bones_off_cm": [
+    0.08,
+    "thigh_r"
+   ]
+  },
+  "Bunker_Chained34": {
+   "reach": 155.6,
+   "walk_cm_s": 120.5,
+   "run_cm_s": 331.3,
+   "hits_s": {
+    "Attack1": 0.933,
+    "Attack2": 0.833
+   },
+   "release_share": null,
+   "bones_off_cm": [
+    0.07,
+    "fingers_r"
+   ]
+  },
+  "Bunker_Blind34": {
+   "reach": 90.9,
+   "walk_cm_s": 95.2,
+   "run_cm_s": 420.6,
+   "hits_s": {
+    "Attack1": 0.567,
+    "Attack2": 0.633
+   },
+   "release_share": null,
+   "bones_off_cm": [
+    0.06,
+    "spine_02"
+   ]
+  },
+  "Bunker_Spore34": {
+   "reach": 70.3,
+   "walk_cm_s": 72.3,
+   "run_cm_s": 231.0,
+   "hits_s": {
+    "Attack1": 0.6
+   },
+   "release_share": 0.633,
+   "bones_off_cm": [
+    0.05,
+    "hand_r"
+   ],
+   "muzzle": [
+    27.18,
+    -0.0,
+    1.01
+   ]
+  },
+  "Bunker_Sentry34": {
+   "reach": 60,
+   "walk_cm_s": 60.0,
+   "run_cm_s": null,
+   "hits_s": {
+    "Attack1": 0.2
+   },
+   "release_share": 0.25,
+   "bones_off_cm": [
+    0.0,
+    "tripod"
+   ],
+   "muzzle": [
+    47.5,
+    0.0,
+    0.0
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  "Bunker_Spider34": {
+   "reach": 53.5,
+   "walk_cm_s": 90.0,
+   "run_cm_s": 360.0,
+   "hits_s": {
+    "Attack1": 0.5,
+    "Attack2": 0.567
+   },
+   "release_share": null,
+   "bones_off_cm": [
+    0.03,
+    "shin_fr"
+   ]
+  }
+ }
+}
