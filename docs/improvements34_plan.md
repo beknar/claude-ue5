@@ -218,6 +218,8 @@ Measured first, in a Shipping and a Development package, because three causes we
 - **What drives in it:** list 32's buggy and war rig, and three from the military packs made hostile: an armoured car, a tank that turns its turret, a truck with a gun on its bed. List 32's cars read the wilds' ground and are made for open land
   (16 m/s, rings of 19 m): here the ground is traced, and the speeds, distances and turns are the hall's own, as data. They ram, shoot, and keep to the hall; each has weak places (wheels, engine, driver) and burns out when done.
 - **Tests:** `868 bunkercars34 -lv bunkers`: each fought by each hero's kit, none leaves the hall or drives through a pillar, she can always get out of the way.
+- **As built (2026-12-30), with PR 12 in one pull request:** as planned; `868 bunkercars34`, `bunkerfoes34` and `888 junkcars32` pass ([bunkers](levels/bunkers.md#measured)). The tests found: her blows never counted for a vehicle's weak place (what the camera looks at decides now), and the tank drawn at half its
+  size. The fights of the farm against each kind come with PR 10b.
 
 ## PR 15: the lush steppes (Blender `plants34.py`; `987 steppes`; C++ `RDList34h.cpp`)
 

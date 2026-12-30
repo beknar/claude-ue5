@@ -42,10 +42,10 @@
    "drive": {"top": 380, "cruise": 260, "accel": 260, "turn_radius": 500, "steer_deg": 0, "sight": 4500, "keep_off": 1350, "ram": 1.6, "reverse": 220, "charge": [650, 1700], "rev_s": 1.2, "wait_s": 3.0, "crash_s": 1.6, "aim_s": 1.3, "gun_turn": 42, "burst": 1, "gap": 0.2, "spread": 0.012, "boom_cm": 650, "pivot": 48, "gun_sound": "Car.Cannon34"},
    "shot": {"range": 4200, "min": 250, "share": 1.1, "cooldown": 4.2, "speed": 4200, "scale": 1.0, "theme": "a tank's shell", "type": "Fire", "fx": "/Game/SciFi_Impacts/FX/NS_Tracer_Orange", "muzzle": "/Game/MuzzleFlash3D/FX/Modern/NS_MuzzleFlash_4X", "hit": "/Game/Feather/Demo/StarterContent/Particles/P_Explosion"},
    "weak": [["engine", "Engine", [-190, 0, 95], 95, 1.6], ["driver", "Driver", [60, 0, 110], 60, 1.3]],
-   "look": {"model": "/Game/Dystopia_Pack/Tank/Mesh/Mesh_UE4/Full/SK_Tank_Full", "yaw": -90, "scale": 0.42, "lift": 7, "mid_x": 34, "half": [290, 134], "axles": [120, -130], "half_track": 90, "wheel_radius": 50,
+   "look": {"model": "/Game/Dystopia_Pack/Tank/Mesh/Mesh_UE4/Full/SK_Tank_Full", "yaw": -90, "scale": 0.84, "lift": 7, "mid_x": 68, "half": [290, 134], "axles": [120, -130], "half_track": 90, "wheel_radius": 50,
     "bones": [["P_Tower_Tank", "Yaw", 50], ["P_Tank's_Muzzle", "Pitch", 50]], "parts": [],
-    "gun_at": [0, -92.2, 206.7], "muzzle_at": [0, 765, 206.7], "pitch": [-8, 25],
-    "boxes": [[-40, 0, 62, 215, 130, 48], [-40, 0, 145, 130, 90, 40]],
+    "gun_at": [0, -92.2, 206.7], "muzzle_at": [0, 424, 206.7], "pitch": [-8, 25],
+    "boxes": [[-10, 0, 72, 212, 130, 58], [-70, 0, 180, 130, 90, 50]],
     "engine": [-190, 0, 100], "exhausts": [[-235, 45, 80], [-235, -45, 80]]}}
  ],
  "shot": {"range": 3600, "min": 250, "share": 0.4, "cooldown": 3.4, "speed": 5200, "scale": 1.0, "theme": "a heavy machine gun's round", "type": "Pierce", "fx": "/Game/SciFi_Impacts/FX/NS_Tracer_Orange", "muzzle": "/Game/MuzzleFlash3D/FX/Modern/NS_MuzzleFlash_4X", "hit": "/Game/Bullet_ImpactFX/FX/NS_Impact_Metal"},

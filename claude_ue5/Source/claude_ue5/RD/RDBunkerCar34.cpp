@@ -605,16 +605,29 @@ void ARDBunkerCar34::HitMachine32(const FVector& At)
 	Super::HitMachine32(At);
 	const FRDBunkerCarDef34* S = Spec34(); if (!S || bDead || KindIx < 0) return;
 	const float Took = HealthSeen - Health; HealthSeen = Health; if (Took <= 0.f || Health <= 0.f) return;
-	// ---- where: the point of the hit, or her weapon's nearest to it
-	ARDDungeonGenerator* G = Section->Generator; FVector W = At;
-	if (W.IsNearlyZero())
+	// ---- where: struck from her arm's reach, what she looks at, then what stands before her; else, or if nothing does, the point of the hit
+	// (a blow's point is the nearest of the balls of its body to her, and the attack has turned her to that one: a truck's wheel or bonnet, whatever
+	// she struck at. Where she meant to strike is the camera's way)
+	ARDDungeonGenerator* G = Section->Generator; FVector W = At; int32 B = -1; float Near = MAX_flt; const FTransform Tm = GetMesh()->GetComponentTransform();
+	const URDCombatComponent* Pc = G->GetPlayerCombat(); const AActor* Her = Pc ? Pc->GetOwner() : nullptr;
+	if (Her && (W.IsNearlyZero() || FVector::Dist2D(W, Her->GetActorLocation()) < 260.f))
 	{
-		const URDCombatComponent* Pc = G->GetPlayerCombat(); if (!Pc || !Pc->GetOwner()) return;
-		const UStaticMeshComponent* Wm = Pc->GetWeaponMesh(); const FVector H = Pc->GetOwner()->GetActorLocation(), Mid = GetMesh()->GetComponentTransform().TransformPosition(FVector(S->MidX, 0, 80.f));
-		W = Wm && Wm->GetStaticMesh() ? Wm->Bounds.GetBox().GetClosestPointTo(Mid) : H + (Mid - H).GetSafeNormal() * 70.f;
+		const FVector H = Her->GetActorLocation() + FVector(0, 0, 20.f); const APawn* Pn = Cast<APawn>(Her);
+		for (const FVector& Way : { Pn ? FRotator(0, Pn->GetControlRotation().Yaw, 0).Vector() : FVector::ZeroVector, Her->GetActorForwardVector().GetSafeNormal2D() })
+		for (int32 I = 0; I < S->Weak.Num() && !Way.IsNearlyZero(); ++I)
+		{
+			if (I == 0 && B >= 0) break;          // (what she looks at was found)
+			if (WeakGone[I]) continue;
+			const FVector P = Tm.TransformPosition(S->Weak[I].At); const float D = (float)FVector::Dist2D(P, FMath::ClosestPointOnSegment(FVector(P.X, P.Y, H.Z), H, H + Way * 230.f));
+			// (the one she faces most nearly: beside a wheel she looks at the cab over it)
+			if (D < S->Weak[I].Radius && FMath::Abs(P.Z - H.Z) < 125.f && D < Near) { Near = D; B = I; W = P; }
+		}
 	}
-	const FVector Q = GetMesh()->GetComponentTransform().InverseTransformPosition(W); int32 B = -1; float Near = MAX_flt;
-	for (int32 I = 0; I < S->Weak.Num(); ++I) { const float D = (float)FVector::Dist(Q, S->Weak[I].At); if (!WeakGone[I] && D < S->Weak[I].Radius && D < Near) { Near = D; B = I; } }
+	if (B < 0 && !At.IsNearlyZero())
+	{
+		const FVector Q = Tm.InverseTransformPosition(At); Near = MAX_flt;
+		for (int32 I = 0; I < S->Weak.Num(); ++I) { const float D = (float)FVector::Dist(Q, S->Weak[I].At); if (!WeakGone[I] && D < S->Weak[I].Radius && D < Near) { Near = D; B = I; } }
+	}
 	if (B < 0) return;
 	const FRDCarWeak34& Wk = S->Weak[B]; const float Extra = Took * FMath::Max(Wk.Mul - 1.f, 0.f), Was = WeakHurt[B];
 	++WeakHits[B]; WeakHurt[B] += Took + Extra; Health = FMath::Max(0.f, Health - Extra); HealthSeen = Health; if (Extra >= 1.f) G->AddHitText(W + FVector(0, 0, 45.f), Extra, false);

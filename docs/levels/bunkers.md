@@ -2,7 +2,7 @@
 
 The dungeon under every bunker of the wasteland: the user's list of 2026-12-28 ([improvements34.txt](../improvements34.txt)), its plan's PR 11 ([improvements34_plan.md](../improvements34_plan.md)). A bunker of the wilds (the scenery kind `w32_bunker`: a round steel door in a bank of earth) was a door she could only knock at, and three of the dead came up. It leads down now.
 
-**The door, the guards, the level and its rooms are built and tested (2026-12-30; "Measured" below).** So are the treasure and her guns (PR 13). The vehicles and the eight kinds of its own (PRs 14 and 12) are written, and wait for their stages: until then a bunker holds the wasteland's, the fortress's and the aliens' kinds.
+**The door, the guards, the level and its rooms are built and tested (2026-12-30; "Measured" below).** So are the treasure and her guns (PR 13), the vehicles (PR 14) and the eight kinds of its own (PR 12).
 
 ## What it is
 
@@ -113,6 +113,10 @@ C++: `RD/RDGuns34.cpp` the guns and the treasure's draws (its hooks: the attack 
 | Their strength | 0.99 to 1.20 of the same tier's bow or crossbow a second, the reload counted | the same |
 | The treasure | at depths 1, 12 and 30: every piece of gear in the containers the bunkers' own, 79 % of the things too; none of them drawn by the castle's rules; the boss leaves a piece of the Warden's; the set's guard and blow, the charms, the wraps' lightning, the shells by the batch and a blueprint read | the same |
 
+| The vehicle hall | at depths 2, 12 and 29: 30 x 30 m, four doorways, a way to it, a floor flat within 3 mm, one vehicle of the tier and nobody else | `mistward/test_k14d.json` |
+| Its vehicles | each 40 s against her on foot: 70 to 119 m driven, never in a wall, pillar or low wall, never past her refuge's corner, she never held in one for a second; a ram told 1.2 s before, a shot 0.7 to 1.3 s; a blade's blow at a wheel, engine or cab counts for it on all five (not the war rig's engine and cab, nor the buggy's engine); every hero's first weapon hurts one; burnt, blown up, its wreck there after the bunker is laid again | the same |
+| Its own kinds | at all 30 tiers every name is on the level, the boss of depths 1, 12 and 30 stands in its room; each of the eight: feet within 4 cm of the floor standing and 8 cm walking, comes to her, strikes or shoots with its rounds counted, dies on the floor; the shield lets 20 of 100 through from before and 100 from behind; the burst 0.9 s after the death hurts within 4 m only; the gun turns to within 2.4 degrees and never moves | the same |
+
 **Not checked**: the package (its run `bunker` comes with the list's last PR); the green light on a cleared bunker's mark in a picture (her own arrow lies over it; its state is right); the frame rate in a packaged game.
 
 In Blender, over every frame of every clip of the eight kinds: `SourceArt/list34/bunkerfoes34.json`.
@@ -121,6 +125,9 @@ In Blender, over every frame of every clip of the eight kinds: `SourceArt/list34
 
 - Two of the same gun share one magazine, and a gun sold or broken forgets what was in it.
 - The left stick pressed in is also the run's button on a pad: whether the two get in each other's way has not been looked at.
+- A short blade does not reach the war rig's engine past its plough, nor its cab; on the buggy, the driver sits before the engine. Its wheels it reaches; a shot reaches the others by the point it hits (not tried here).
+- The strength of its kinds and vehicles against each hero has been set by the tiers' rule and not yet by fights of the headless farm (PR 10b).
+- The voices of its kinds were chosen by name and measure: nobody has listened to them.
 - The Shock Wraps have no mesh of their own: they are seen in the inventory only.
 - The maps and the notices name the rooms as a bunker's ("Mess hall", "Interrogation room", "Morgue"; `RoomName34`); not looked at in a picture.
 - `heaven_tower`, the `caves` and `martial_arts` hold fewer of the guns' copies: they lack the crossbows or bands those copy. Nothing is drawn there; a gun carried into the caves of a band they lack has not been tried.

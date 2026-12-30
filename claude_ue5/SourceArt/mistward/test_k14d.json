@@ -1,0 +1,1326 @@
+{
+ "tag": "k14d",
+ "plan": [
+  "bunkercars34",
+  "bunkerfoes34"
+ ],
+ "level": "bunkers",
+ "steps": [
+  {
+   "step": "bunkercars34",
+   "ok": true,
+   "depths": {
+    "2": {
+     "where": "-1|0|1|Bunker_Buggy34|0",
+     "size": [
+      3000.0,
+      3000.0
+     ],
+     "ceiling": 900.0,
+     "doors": 4,
+     "kind": "Vehicle hall",
+     "free": 80,
+     "traced": 317,
+     "rough_cm": [
+      0.0,
+      0.7
+     ],
+     "inside": [
+      "Bunker_Buggy34"
+     ],
+     "of_the_tier": true,
+     "path": 50,
+     "tier": 2
+    },
+    "12": {
+     "where": "-1|0|1|Bunker_ArmouredCar34|0",
+     "size": [
+      3000.0,
+      3000.0
+     ],
+     "ceiling": 900.0,
+     "doors": 4,
+     "kind": "Vehicle hall",
+     "free": 80,
+     "traced": 317,
+     "rough_cm": [
+      0.0,
+      0.7
+     ],
+     "inside": [
+      "Bunker_ArmouredCar34"
+     ],
+     "of_the_tier": true,
+     "path": 50,
+     "tier": 2
+    },
+    "29": {
+     "where": "-1|0|1|Bunker_Tank34|0",
+     "size": [
+      3000.0,
+      3000.0
+     ],
+     "ceiling": 900.0,
+     "doors": 4,
+     "kind": "Vehicle hall",
+     "free": 80,
+     "traced": 317,
+     "rough_cm": [
+      0.0,
+      0.7
+     ],
+     "inside": [
+      "Bunker_Tank34"
+     ],
+     "of_the_tier": true,
+     "path": 50,
+     "tier": 2
+    }
+   },
+   "cars": {
+    "Bunker_Buggy34": {
+     "laid": true,
+     "frames": 879,
+     "in_something_cm": 0.0,
+     "own_worst": 0.0,
+     "driven_m": 81.4,
+     "top": 449,
+     "charges": 1.0,
+     "rams": 1.0,
+     "crashes": 0.0,
+     "shots": 20.0,
+     "pins": 0.0,
+     "warned_s": 1.2,
+     "held_s": 0.7,
+     "she_lost": 0.43,
+     "in_its_boxes_s": 0.0,
+     "jump_cm": 0.0,
+     "branches": [
+      "charge",
+      "home",
+      "past",
+      "place",
+      "rev"
+     ],
+     "refuge_rams": 0.0,
+     "refuge_in_cm": 0.0,
+     "refuge_left": true,
+     "blown_up": true,
+     "wreck_stands_cm": 144.1,
+     "kept_dead": true
+    },
+    "Bunker_GunTruck34": {
+     "laid": true,
+     "frames": 927,
+     "in_something_cm": 0.0,
+     "own_worst": 0.0,
+     "driven_m": 83.6,
+     "top": 380,
+     "charges": 0.0,
+     "rams": 0.0,
+     "crashes": 0.0,
+     "shots": 48.0,
+     "pins": 0.0,
+     "warned_s": 0.0,
+     "held_s": 0.81,
+     "she_lost": 0.61,
+     "in_its_boxes_s": 0.0,
+     "jump_cm": 0.0,
+     "branches": [
+      "home",
+      "stand off"
+     ],
+     "refuge_rams": 0.0,
+     "refuge_in_cm": 0.0,
+     "refuge_left": true,
+     "blown_up": true,
+     "wreck_stands_cm": 180.0,
+     "kept_dead": true
+    },
+    "Bunker_WarRig34": {
+     "laid": true,
+     "frames": 998,
+     "in_something_cm": 0.0,
+     "own_worst": 0.0,
+     "driven_m": 70.4,
+     "top": 360,
+     "charges": 1.0,
+     "rams": 1.0,
+     "crashes": 0.0,
+     "shots": 0.0,
+     "pins": 0.0,
+     "warned_s": 1.22,
+     "held_s": 0.0,
+     "she_lost": 0.35,
+     "in_its_boxes_s": 0.0,
+     "jump_cm": 0.0,
+     "branches": [
+      "charge",
+      "home",
+      "past",
+      "place",
+      "rev"
+     ],
+     "refuge_rams": 0.0,
+     "refuge_in_cm": 0.0,
+     "refuge_left": true,
+     "blown_up": true,
+     "wreck_stands_cm": 278.7,
+     "kept_dead": true
+    },
+    "Bunker_ArmouredCar34": {
+     "laid": true,
+     "frames": 936,
+     "in_something_cm": 0.0,
+     "own_worst": 0.0,
+     "driven_m": 118.5,
+     "top": 420,
+     "charges": 0.0,
+     "rams": 0.0,
+     "crashes": 0.0,
+     "shots": 48.0,
+     "pins": 0.0,
+     "warned_s": 0.0,
+     "held_s": 0.83,
+     "she_lost": 0.45,
+     "in_its_boxes_s": 0.0,
+     "jump_cm": 0.0,
+     "branches": [
+      "home",
+      "stand off"
+     ],
+     "refuge_rams": 0.0,
+     "refuge_in_cm": 0.0,
+     "refuge_left": true,
+     "blown_up": true,
+     "wreck_stands_cm": 208.0,
+     "kept_dead": true
+    },
+    "Bunker_Tank34": {
+     "laid": true,
+     "frames": 1001,
+     "in_something_cm": 0.0,
+     "own_worst": 0.0,
+     "driven_m": 72.7,
+     "top": 260,
+     "charges": 0.0,
+     "rams": 0.0,
+     "crashes": 0.0,
+     "shots": 5.0,
+     "pins": 0.0,
+     "warned_s": 0.0,
+     "held_s": 1.32,
+     "she_lost": 0.97,
+     "in_its_boxes_s": 0.0,
+     "jump_cm": 0.0,
+     "branches": [
+      "home",
+      "stand off"
+     ],
+     "refuge_rams": 0.0,
+     "refuge_in_cm": 0.0,
+     "refuge_left": true,
+     "blown_up": true,
+     "wreck_stands_cm": 230.0,
+     "kept_dead": true
+    }
+   },
+   "weak": {
+    "Bunker_Buggy34": {
+     "Wheel": {
+      "name": "wheel_fl",
+      "hits": 3,
+      "hurt": 26.0,
+      "lost": 25.7
+     },
+     "Engine": {
+      "name": "engine",
+      "hits": 0,
+      "hurt": 0.0,
+      "lost": 36.0
+     },
+     "Driver": {
+      "name": "driver",
+      "hits": 6,
+      "hurt": 72.0,
+      "lost": 36.0
+     }
+    },
+    "Bunker_GunTruck34": {
+     "Wheel": {
+      "name": "Wheel_FL",
+      "hits": 3,
+      "hurt": 26.0,
+      "lost": 25.7
+     },
+     "Engine": {
+      "name": "engine",
+      "hits": 3,
+      "hurt": 41.0,
+      "lost": 41.2
+     },
+     "Driver": {
+      "name": "driver",
+      "hits": 3,
+      "hurt": 36.0,
+      "lost": 36.0
+     }
+    },
+    "Bunker_WarRig34": {
+     "Wheel": {
+      "name": "wheel_ml",
+      "hits": 3,
+      "hurt": 27.0,
+      "lost": 27.1
+     },
+     "Engine": {
+      "name": "engine",
+      "hits": 0,
+      "hurt": 0.0,
+      "lost": 0.0
+     },
+     "Driver": {
+      "name": "driver",
+      "hits": 0,
+      "hurt": 0.0,
+      "lost": 27.1
+     }
+    },
+    "Bunker_ArmouredCar34": {
+     "Wheel": {
+      "name": "wheel_fl",
+      "hits": 3,
+      "hurt": 43.0,
+      "lost": 42.7
+     },
+     "Engine": {
+      "name": "engine",
+      "hits": 3,
+      "hurt": 68.0,
+      "lost": 68.3
+     },
+     "Driver": {
+      "name": "driver",
+      "hits": 3,
+      "hurt": 60.0,
+      "lost": 59.7
+     }
+    },
+    "Bunker_Tank34": {
+     "Engine": {
+      "name": "engine",
+      "hits": 3,
+      "hurt": 105.0,
+      "lost": 104.8
+     },
+     "Driver": {
+      "name": "driver",
+      "hits": 3,
+      "hurt": 85.0,
+      "lost": 85.2
+     }
+    }
+   },
+   "heroes": {
+    "Warrior": {
+     "weapon": "Dagger",
+     "lost_share": 0.015
+    },
+    "Mage": {
+     "weapon": "Fire",
+     "lost_share": 0.0862
+    },
+    "Warlock": {
+     "weapon": "Sword",
+     "lost_share": 0.0733
+    },
+    "Rogue": {
+     "weapon": "Daggers",
+     "lost_share": 0.018
+    },
+    "MartialArtist": {
+     "weapon": "Fists",
+     "lost_share": 0.1251
+    },
+    "Summoner": {
+     "weapon": "Fire",
+     "lost_share": 0.0932
+    }
+   },
+   "pictures": [
+    "bunkercar_hall0",
+    "bunkercar_hall1",
+    "bunkercar_Bunker_Buggy34_front",
+    "bunkercar_Bunker_Buggy34_side",
+    "bunkercar_Bunker_Buggy34_burning",
+    "bunkercar_Bunker_Buggy34_wreck",
+    "bunkercar_Bunker_GunTruck34_front",
+    "bunkercar_Bunker_GunTruck34_side",
+    "bunkercar_Bunker_GunTruck34_fight0",
+    "bunkercar_Bunker_GunTruck34_fight1",
+    "bunkercar_Bunker_GunTruck34_burning",
+    "bunkercar_Bunker_GunTruck34_wreck",
+    "bunkercar_Bunker_WarRig34_front",
+    "bunkercar_Bunker_WarRig34_side",
+    "bunkercar_Bunker_WarRig34_fight0",
+    "bunkercar_Bunker_WarRig34_burning",
+    "bunkercar_Bunker_WarRig34_wreck",
+    "bunkercar_Bunker_ArmouredCar34_front",
+    "bunkercar_Bunker_ArmouredCar34_side",
+    "bunkercar_Bunker_ArmouredCar34_fight0",
+    "bunkercar_Bunker_ArmouredCar34_fight1",
+    "bunkercar_Bunker_ArmouredCar34_burning",
+    "bunkercar_Bunker_ArmouredCar34_wreck",
+    "bunkercar_Bunker_Tank34_front",
+    "bunkercar_Bunker_Tank34_side",
+    "bunkercar_Bunker_Tank34_fight0",
+    "bunkercar_Bunker_Tank34_fight1",
+    "bunkercar_Bunker_Tank34_burning",
+    "bunkercar_Bunker_Tank34_wreck",
+    "bunkercar_wheel"
+   ],
+   "rows": [
+    [
+     "Bunker_Buggy34",
+     "1",
+     "10",
+     "1.00"
+    ],
+    [
+     "Bunker_GunTruck34",
+     "4",
+     "16",
+     "1.00"
+    ],
+    [
+     "Bunker_WarRig34",
+     "8",
+     "22",
+     "0.80"
+    ],
+    [
+     "Bunker_ArmouredCar34",
+     "12",
+     "26",
+     "1.00"
+    ],
+    [
+     "Bunker_Tank34",
+     "18",
+     "31",
+     "1.00"
+    ]
+   ],
+   "wheel": {
+    "gone": 1.0,
+    "s": 63.8
+   },
+   "again": {
+    "laid": 1,
+    "blown": [
+     1.0
+    ],
+    "alive": 0
+   },
+   "off": {
+    "where": "none",
+    "halls": 0
+   },
+   "conds": {
+    "no_error": true,
+    "hall_at_each_depth": true,
+    "in_the_second_tier": true,
+    "thirty_metres": true,
+    "ceiling_raised": true,
+    "a_way_in": true,
+    "flat_floor": true,
+    "one_vehicle_and_nobody_else": true,
+    "each_laid": true,
+    "each_drives": true,
+    "never_in_a_wall": true,
+    "rammers_charge": true,
+    "they_shoot": true,
+    "she_is_hurt": true,
+    "she_gets_out": true,
+    "refuge_holds": true,
+    "no_jumps": true,
+    "weak_places_hit": true,
+    "a_wheel_goes": true,
+    "every_hero_hurts_it": true,
+    "blows_up": true,
+    "its_wreck_later": true,
+    "off": true
+   },
+   "failed": []
+  },
+  {
+   "step": "bunkerfoes34",
+   "ok": true,
+   "tiers": {
+    "1": {
+     "first": 15,
+     "deep": 11,
+     "boss": [
+      "Bunker_Dweller34",
+      "The Foreman"
+     ],
+     "not_there": []
+    },
+    "2": {
+     "first": 15,
+     "deep": 11,
+     "boss": [
+      "Bunker_Dweller34",
+      "The Foreman"
+     ],
+     "not_there": []
+    },
+    "3": {
+     "first": 15,
+     "deep": 11,
+     "boss": [
+      "Bunker_Dweller34",
+      "The Foreman"
+     ],
+     "not_there": []
+    },
+    "4": {
+     "first": 15,
+     "deep": 11,
+     "boss": [
+      "Bunker_Warden34",
+      "The Last Warden"
+     ],
+     "not_there": []
+    },
+    "5": {
+     "first": 15,
+     "deep": 11,
+     "boss": [
+      "Bunker_Warden34",
+      "The Last Warden"
+     ],
+     "not_there": []
+    },
+    "6": {
+     "first": 15,
+     "deep": 11,
+     "boss": [
+      "Bunker_Warden34",
+      "The Last Warden"
+     ],
+     "not_there": []
+    },
+    "7": {
+     "first": 16,
+     "deep": 10,
+     "boss": [
+      "Bunker_Nailer34",
+      "The Carpenter"
+     ],
+     "not_there": []
+    },
+    "8": {
+     "first": 16,
+     "deep": 10,
+     "boss": [
+      "Bunker_Nailer34",
+      "The Carpenter"
+     ],
+     "not_there": []
+    },
+    "9": {
+     "first": 16,
+     "deep": 10,
+     "boss": [
+      "Bunker_Nailer34",
+      "The Carpenter"
+     ],
+     "not_there": []
+    },
+    "10": {
+     "first": 16,
+     "deep": 10,
+     "boss": [
+      "Bunker_Nailer34",
+      "The Carpenter"
+     ],
+     "not_there": []
+    },
+    "11": {
+     "first": 16,
+     "deep": 10,
+     "boss": [
+      "Bunker_Nailer34",
+      "The Carpenter"
+     ],
+     "not_there": []
+    },
+    "12": {
+     "first": 16,
+     "deep": 10,
+     "boss": [
+      "Bunker_Nailer34",
+      "The Carpenter"
+     ],
+     "not_there": []
+    },
+    "13": {
+     "first": 16,
+     "deep": 10,
+     "boss": [
+      "Bunker_Nailer34",
+      "The Carpenter"
+     ],
+     "not_there": []
+    },
+    "14": {
+     "first": 12,
+     "deep": 11,
+     "boss": [
+      "Bunker_Chained34",
+      "The Chained One"
+     ],
+     "not_there": []
+    },
+    "15": {
+     "first": 12,
+     "deep": 11,
+     "boss": [
+      "Bunker_Chained34",
+      "The Chained One"
+     ],
+     "not_there": []
+    },
+    "16": {
+     "first": 12,
+     "deep": 11,
+     "boss": [
+      "Bunker_Chained34",
+      "The Chained One"
+     ],
+     "not_there": []
+    },
+    "17": {
+     "first": 12,
+     "deep": 11,
+     "boss": [
+      "Bunker_Chained34",
+      "The Chained One"
+     ],
+     "not_there": []
+    },
+    "18": {
+     "first": 12,
+     "deep": 11,
+     "boss": [
+      "Bunker_Chained34",
+      "The Chained One"
+     ],
+     "not_there": []
+    },
+    "19": {
+     "first": 12,
+     "deep": 11,
+     "boss": [
+      "Bunker_Chained34",
+      "The Chained One"
+     ],
+     "not_there": []
+    },
+    "20": {
+     "first": 12,
+     "deep": 11,
+     "boss": [
+      "Bunker_Chained34",
+      "The Chained One"
+     ],
+     "not_there": []
+    },
+    "21": {
+     "first": 10,
+     "deep": 11,
+     "boss": [
+      "Bunker_Spore34",
+      "The Gardener"
+     ],
+     "not_there": []
+    },
+    "22": {
+     "first": 10,
+     "deep": 11,
+     "boss": [
+      "Bunker_Spore34",
+      "The Gardener"
+     ],
+     "not_there": []
+    },
+    "23": {
+     "first": 10,
+     "deep": 11,
+     "boss": [
+      "Bunker_Spore34",
+      "The Gardener"
+     ],
+     "not_there": []
+    },
+    "24": {
+     "first": 10,
+     "deep": 11,
+     "boss": [
+      "Bunker_Spore34",
+      "The Gardener"
+     ],
+     "not_there": []
+    },
+    "25": {
+     "first": 10,
+     "deep": 11,
+     "boss": [
+      "Bunker_Spore34",
+      "The Gardener"
+     ],
+     "not_there": []
+    },
+    "26": {
+     "first": 10,
+     "deep": 12,
+     "boss": [
+      "Bunker_Blind34",
+      "The Vent Mother"
+     ],
+     "not_there": []
+    },
+    "27": {
+     "first": 10,
+     "deep": 12,
+     "boss": [
+      "Bunker_Blind34",
+      "The Vent Mother"
+     ],
+     "not_there": []
+    },
+    "28": {
+     "first": 10,
+     "deep": 12,
+     "boss": [
+      "Bunker_Blind34",
+      "The Vent Mother"
+     ],
+     "not_there": []
+    },
+    "29": {
+     "first": 10,
+     "deep": 12,
+     "boss": [
+      "Bunker_Blind34",
+      "The Vent Mother"
+     ],
+     "not_there": []
+    },
+    "30": {
+     "first": 10,
+     "deep": 12,
+     "boss": [
+      "Bunker_Blind34",
+      "The Vent Mother"
+     ],
+     "not_there": []
+    }
+   },
+   "bosses": {
+    "1": {
+     "there": true,
+     "kind": "Bunker_Dweller34",
+     "title": "BOSS  The Foreman",
+     "want": [
+      "Bunker_Dweller34",
+      "The Foreman"
+     ]
+    },
+    "12": {
+     "there": true,
+     "kind": "Bunker_Nailer34",
+     "title": "BOSS  The Carpenter",
+     "want": [
+      "Bunker_Nailer34",
+      "The Carpenter"
+     ]
+    },
+    "30": {
+     "there": true,
+     "kind": "Bunker_Blind34",
+     "title": "BOSS  The Vent Mother",
+     "want": [
+      "Bunker_Blind34",
+      "The Vent Mother"
+     ]
+    }
+   },
+   "kinds": {
+    "Bunker_Dweller34": {
+     "idle_speeds": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "idle_feet_each": [
+      -0.1,
+      -0.1,
+      -0.1,
+      -0.1,
+      -0.1,
+      -0.1,
+      -0.1,
+      -0.1
+     ],
+     "idle_moves_cm": 5.47,
+     "idle_feet_cm": [
+      -0.1,
+      -0.1
+     ],
+     "slots_dressed": true,
+     "moved_cm": 623,
+     "feet_on_the_way_cm": [
+      -1.2,
+      2.4
+     ],
+     "attacks": 5,
+     "shots": 0,
+     "rounds": 0,
+     "she_lost": 0.344,
+     "knocks": 0,
+     "shoots": false,
+     "hit_lost": 0.2,
+     "dead": true,
+     "death_moved_cm": 171.5,
+     "dead_lowest_cm": 4.4,
+     "bursts": 0
+    },
+    "Bunker_Nailer34": {
+     "idle_speeds": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "idle_feet_each": [
+      -0.1,
+      -0.1,
+      -0.1,
+      -0.1,
+      -0.1,
+      -0.1,
+      -0.1,
+      -0.1
+     ],
+     "idle_moves_cm": 3.82,
+     "idle_feet_cm": [
+      -0.1,
+      -0.1
+     ],
+     "slots_dressed": true,
+     "moved_cm": 631,
+     "feet_on_the_way_cm": [
+      -1.1,
+      2.2
+     ],
+     "attacks": 5,
+     "shots": 3,
+     "rounds": 3,
+     "she_lost": 0.178,
+     "knocks": 0,
+     "shoots": true,
+     "afar": {
+      "shots": 3,
+      "rounds": 3,
+      "want": 3,
+      "she_lost": 0.359,
+      "muzzle_off_its_middle_cm": 34.8,
+      "muzzle_up_cm": 107.7
+     },
+     "hit_lost": 0.2,
+     "dead": true,
+     "death_moved_cm": 183.7,
+     "dead_lowest_cm": 1.0,
+     "bursts": 0
+    },
+    "Bunker_Warden34": {
+     "idle_speeds": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "idle_feet_each": [
+      -0.1,
+      -0.1,
+      -0.1,
+      -0.1,
+      -0.1,
+      -0.1,
+      -0.1,
+      -0.1
+     ],
+     "idle_moves_cm": 5.05,
+     "idle_feet_cm": [
+      -0.1,
+      -0.1
+     ],
+     "slots_dressed": true,
+     "moved_cm": 632,
+     "feet_on_the_way_cm": [
+      -1.0,
+      3.0
+     ],
+     "attacks": 5,
+     "shots": 0,
+     "rounds": 0,
+     "she_lost": 0.317,
+     "knocks": 0,
+     "shoots": false,
+     "hit_lost": 0.2,
+     "dead": true,
+     "death_moved_cm": 209.9,
+     "dead_lowest_cm": 1.7,
+     "bursts": 0
+    },
+    "Bunker_Chained34": {
+     "idle_speeds": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "idle_feet_each": [
+      2.8,
+      2.9,
+      2.9,
+      2.9,
+      2.9,
+      2.9,
+      2.9,
+      2.8
+     ],
+     "idle_moves_cm": 7.98,
+     "idle_feet_cm": [
+      2.8,
+      2.9
+     ],
+     "slots_dressed": true,
+     "moved_cm": 720,
+     "feet_on_the_way_cm": [
+      0.4,
+      5.9
+     ],
+     "attacks": 4,
+     "shots": 0,
+     "rounds": 0,
+     "she_lost": 0.306,
+     "knocks": 1,
+     "shoots": false,
+     "hit_lost": 0.2,
+     "dead": true,
+     "death_moved_cm": 241.9,
+     "dead_lowest_cm": 6.9,
+     "bursts": 0
+    },
+    "Bunker_Blind34": {
+     "idle_speeds": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "idle_feet_each": [
+      -1.6,
+      -1.6,
+      -1.6,
+      -1.6,
+      -1.6,
+      -1.6,
+      -1.6,
+      -1.6
+     ],
+     "idle_moves_cm": 7.64,
+     "idle_feet_cm": [
+      -1.6,
+      -1.6
+     ],
+     "slots_dressed": true,
+     "moved_cm": 624,
+     "feet_on_the_way_cm": [
+      -2.8,
+      2.2
+     ],
+     "attacks": 6,
+     "shots": 0,
+     "rounds": 0,
+     "she_lost": 0.388,
+     "knocks": 0,
+     "shoots": false,
+     "hit_lost": 0.2,
+     "dead": true,
+     "death_moved_cm": 54.8,
+     "dead_lowest_cm": 0.3,
+     "bursts": 0
+    },
+    "Bunker_Spore34": {
+     "idle_speeds": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "idle_feet_each": [
+      0.1,
+      0.0,
+      0.1,
+      0.1,
+      0.1,
+      0.1,
+      0.1,
+      0.1
+     ],
+     "idle_moves_cm": 6.92,
+     "idle_feet_cm": [
+      0.0,
+      0.1
+     ],
+     "slots_dressed": true,
+     "moved_cm": 649,
+     "feet_on_the_way_cm": [
+      -0.6,
+      3.5
+     ],
+     "attacks": 2,
+     "shots": 1,
+     "rounds": 0,
+     "she_lost": 0.069,
+     "knocks": 0,
+     "shoots": true,
+     "afar": {
+      "shots": 1,
+      "rounds": 0,
+      "want": 1,
+      "she_lost": 0.33,
+      "muzzle_off_its_middle_cm": 10.1,
+      "muzzle_up_cm": 122.5
+     },
+     "hit_lost": 0.2,
+     "dead": true,
+     "death_moved_cm": 179.7,
+     "dead_lowest_cm": 2.0,
+     "bursts": 1
+    },
+    "Bunker_Sentry34": {
+     "idle_speeds": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "idle_feet_each": [
+      0.4,
+      0.4,
+      0.4,
+      0.4,
+      0.4,
+      0.4,
+      0.4,
+      0.4
+     ],
+     "idle_moves_cm": 8.46,
+     "idle_feet_cm": [
+      0.4,
+      0.4
+     ],
+     "slots_dressed": true,
+     "moved_cm": 0,
+     "feet_on_the_way_cm": [
+      0.4,
+      0.4
+     ],
+     "attacks": 28,
+     "shots": 28,
+     "rounds": 7,
+     "she_lost": 0.338,
+     "knocks": 0,
+     "shoots": true,
+     "afar": {
+      "shots": 14,
+      "rounds": 7,
+      "want": 7,
+      "she_lost": 0.145,
+      "muzzle_off_its_middle_cm": 70.0,
+      "muzzle_up_cm": 111.2
+     },
+     "hit_lost": 0.2,
+     "dead": true,
+     "death_moved_cm": 20.5,
+     "dead_lowest_cm": 0.4,
+     "bursts": 1
+    },
+    "Bunker_Spider34": {
+     "idle_speeds": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "idle_feet_each": [
+      0.0,
+      0.0,
+      -0.0,
+      0.0,
+      -0.0,
+      0.0,
+      0.0,
+      -0.0
+     ],
+     "idle_moves_cm": 1.52,
+     "idle_feet_cm": [
+      -0.0,
+      0.0
+     ],
+     "slots_dressed": true,
+     "moved_cm": 641,
+     "feet_on_the_way_cm": [
+      -0.1,
+      7.8
+     ],
+     "attacks": 6,
+     "shots": 0,
+     "rounds": 0,
+     "she_lost": 0.325,
+     "knocks": 0,
+     "shoots": false,
+     "hit_lost": 0.2,
+     "dead": true,
+     "death_moved_cm": 119.4,
+     "dead_lowest_cm": 7.0,
+     "bursts": 1
+    }
+   },
+   "pictures": [
+    "bunkerfoe_boss1",
+    "bunkerfoe_boss12",
+    "bunkerfoe_boss30",
+    "bunkerfoe_Dweller_front",
+    "bunkerfoe_Dweller_side",
+    "bunkerfoe_Dweller_attack",
+    "bunkerfoe_Dweller_dead",
+    "bunkerfoe_Nailer_front",
+    "bunkerfoe_Nailer_side",
+    "bunkerfoe_Nailer_attack",
+    "bunkerfoe_Nailer_dead",
+    "bunkerfoe_Warden_front",
+    "bunkerfoe_Warden_side",
+    "bunkerfoe_Warden_attack",
+    "bunkerfoe_Warden_dead",
+    "bunkerfoe_Chained_front",
+    "bunkerfoe_Chained_side",
+    "bunkerfoe_Chained_attack",
+    "bunkerfoe_Chained_dead",
+    "bunkerfoe_Blind_front",
+    "bunkerfoe_Blind_side",
+    "bunkerfoe_Blind_attack",
+    "bunkerfoe_Blind_dead",
+    "bunkerfoe_Spore_front",
+    "bunkerfoe_Spore_side",
+    "bunkerfoe_Spore_attack",
+    "bunkerfoe_Spore_dead",
+    "bunkerfoe_Sentry_front",
+    "bunkerfoe_Sentry_side",
+    "bunkerfoe_Sentry_attack",
+    "bunkerfoe_Sentry_dead",
+    "bunkerfoe_Spider_front",
+    "bunkerfoe_Spider_side",
+    "bunkerfoe_Spider_attack",
+    "bunkerfoe_Spider_dead",
+    "bunkerfoe_shield",
+    "bunkerfoe_burst_near",
+    "bunkerfoe_burst_afar",
+    "bunkerfoe_sentry_turn1",
+    "bunkerfoe_sentry_turn2"
+   ],
+   "missing": [],
+   "room": {
+    "way": 0.0,
+    "clear_cm": 900
+   },
+   "shield": {
+    "before": {
+     "lost": 20.0,
+     "blocks": 1
+    },
+    "behind": {
+     "lost": 100.0,
+     "blocks": 0
+    }
+   },
+   "burst": {
+    "near": {
+     "after_s": 0.9,
+     "her": 1,
+     "others": 3,
+     "she_lost": 0.182,
+     "it_lost": 76.1
+    },
+    "afar": {
+     "after_s": 0.93,
+     "her": 0,
+     "others": 1,
+     "she_lost": 0.0,
+     "it_lost": 76.1
+    }
+   },
+   "sentry": {
+    "off_deg": [
+     2.4,
+     0.0,
+     0.7,
+     0.0
+    ],
+    "moved_cm": 0.0,
+    "body_turned": 0.0,
+    "machine": 1,
+    "fixed": 1
+   },
+   "poise": 4,
+   "conds": {
+    "no_error": true,
+    "every_tier_has_kinds": true,
+    "bosses_stand": true,
+    "idles_play": true,
+    "dressed": true,
+    "idle_on_its_feet": true,
+    "walks_to_her": true,
+    "feet_on_the_way": true,
+    "each_attacks": true,
+    "shooters_shoot": true,
+    "three_shoot": true,
+    "hurt": true,
+    "dies": true,
+    "lies_on_the_floor": true,
+    "shield_before": true,
+    "burst_near": true,
+    "burst_not_afar": true,
+    "sentry_turns": true,
+    "sentry_stays": true,
+    "brute_holds": true,
+    "chains_knock_her_down": true
+   },
+   "failed": []
+  }
+ ],
+ "windows_hidden": "Message Log",
+ "shots": [
+  "mw_k14d_bunkercar_hall0.png",
+  "mw_k14d_bunkercar_hall1.png",
+  "mw_k14d_bunkercar_Bunker_Buggy34_front.png",
+  "mw_k14d_bunkercar_Bunker_Buggy34_side.png",
+  "mw_k14d_bunkercar_Bunker_Buggy34_burning.png",
+  "mw_k14d_bunkercar_Bunker_Buggy34_wreck.png",
+  "mw_k14d_bunkercar_Bunker_GunTruck34_front.png",
+  "mw_k14d_bunkercar_Bunker_GunTruck34_side.png",
+  "mw_k14d_bunkercar_Bunker_GunTruck34_fight0.png",
+  "mw_k14d_bunkercar_Bunker_GunTruck34_fight1.png",
+  "mw_k14d_bunkercar_Bunker_GunTruck34_burning.png",
+  "mw_k14d_bunkercar_Bunker_GunTruck34_wreck.png",
+  "mw_k14d_bunkercar_Bunker_WarRig34_front.png",
+  "mw_k14d_bunkercar_Bunker_WarRig34_side.png",
+  "mw_k14d_bunkercar_Bunker_WarRig34_fight0.png",
+  "mw_k14d_bunkercar_Bunker_WarRig34_burning.png",
+  "mw_k14d_bunkercar_Bunker_WarRig34_wreck.png",
+  "mw_k14d_bunkercar_Bunker_ArmouredCar34_front.png",
+  "mw_k14d_bunkercar_Bunker_ArmouredCar34_side.png",
+  "mw_k14d_bunkercar_Bunker_ArmouredCar34_fight0.png",
+  "mw_k14d_bunkercar_Bunker_ArmouredCar34_fight1.png",
+  "mw_k14d_bunkercar_Bunker_ArmouredCar34_burning.png",
+  "mw_k14d_bunkercar_Bunker_ArmouredCar34_wreck.png",
+  "mw_k14d_bunkercar_Bunker_Tank34_front.png",
+  "mw_k14d_bunkercar_Bunker_Tank34_side.png",
+  "mw_k14d_bunkercar_Bunker_Tank34_fight0.png",
+  "mw_k14d_bunkercar_Bunker_Tank34_fight1.png",
+  "mw_k14d_bunkercar_Bunker_Tank34_burning.png",
+  "mw_k14d_bunkercar_Bunker_Tank34_wreck.png",
+  "mw_k14d_bunkercar_wheel.png",
+  "mw_k14d_bunkerfoe_boss1.png",
+  "mw_k14d_bunkerfoe_boss12.png",
+  "mw_k14d_bunkerfoe_boss30.png",
+  "mw_k14d_bunkerfoe_Dweller_front.png",
+  "mw_k14d_bunkerfoe_Dweller_side.png",
+  "mw_k14d_bunkerfoe_Dweller_attack.png",
+  "mw_k14d_bunkerfoe_Dweller_dead.png",
+  "mw_k14d_bunkerfoe_Nailer_front.png",
+  "mw_k14d_bunkerfoe_Nailer_side.png",
+  "mw_k14d_bunkerfoe_Nailer_attack.png",
+  "mw_k14d_bunkerfoe_Nailer_dead.png",
+  "mw_k14d_bunkerfoe_Warden_front.png",
+  "mw_k14d_bunkerfoe_Warden_side.png",
+  "mw_k14d_bunkerfoe_Warden_attack.png",
+  "mw_k14d_bunkerfoe_Warden_dead.png",
+  "mw_k14d_bunkerfoe_Chained_front.png",
+  "mw_k14d_bunkerfoe_Chained_side.png",
+  "mw_k14d_bunkerfoe_Chained_attack.png",
+  "mw_k14d_bunkerfoe_Chained_dead.png",
+  "mw_k14d_bunkerfoe_Blind_front.png",
+  "mw_k14d_bunkerfoe_Blind_side.png",
+  "mw_k14d_bunkerfoe_Blind_attack.png",
+  "mw_k14d_bunkerfoe_Blind_dead.png",
+  "mw_k14d_bunkerfoe_Spore_front.png",
+  "mw_k14d_bunkerfoe_Spore_side.png",
+  "mw_k14d_bunkerfoe_Spore_attack.png",
+  "mw_k14d_bunkerfoe_Spore_dead.png",
+  "mw_k14d_bunkerfoe_Sentry_front.png",
+  "mw_k14d_bunkerfoe_Sentry_side.png",
+  "mw_k14d_bunkerfoe_Sentry_attack.png",
+  "mw_k14d_bunkerfoe_Sentry_dead.png",
+  "mw_k14d_bunkerfoe_Spider_front.png",
+  "mw_k14d_bunkerfoe_Spider_side.png",
+  "mw_k14d_bunkerfoe_Spider_attack.png",
+  "mw_k14d_bunkerfoe_Spider_dead.png",
+  "mw_k14d_bunkerfoe_shield.png",
+  "mw_k14d_bunkerfoe_burst_near.png",
+  "mw_k14d_bunkerfoe_burst_afar.png",
+  "mw_k14d_bunkerfoe_sentry_turn1.png",
+  "mw_k14d_bunkerfoe_sentry_turn2.png"
+ ],
+ "error": null,
+ "saves_put_back": 0,
+ "windows_shown_again": 1
+}

@@ -56,6 +56,8 @@ One level, `bunkers`, for every bunker: a Save As copy of the castle with `bBunk
 
 - **A bunker's vehicle is a wasteland's vehicle with the hall for its ground** (`ARDBunkerCar34 : ARDJunkCar32`): what differs is virtual or data. Change list 32's class only so that the wasteland's cars do what they did.
 - **Ask the whole footprint, not the middle**: a step is taken only if the rectangle at its end is clear of walls, pillars and low walls. `868 bunkercars34` reads it again by points of its own, apart from the game's rule.
+- **A blow's point is the nearest ball of the body, not what she struck at**: at a truck's wheel it was the bonnet, and no weak place ever counted; and the attack has turned her to that ball, so her own facing is not the player's either. Within her reach the camera's way decides.
+- **What is seen is held against its footprint both ways**: the tank was drawn at half its size inside a footprint that held it, with every number of the test good; the side picture showed it. `988 vehicles` refuses one far smaller too.
 - **`988 level` lays the monsters' table anew**: `988 vehicles` and `988 foes` after it.
 
 ## The bunkers' own monsters (PR 12: `bunkerfoes34.py`, `988 foes`, `RD/RDBunkerFoes34.cpp`)
@@ -64,6 +66,8 @@ One level, `bunkers`, for every bunker: a Save As copy of the castle with `bBunk
 - **A thing hidden in another is seen by nobody**: the drone's eyes stood 2 cm inside its head and its shins ended 9 cm above its feet, with every number good. Look at the close picture of each kind.
 - **On its side, a limb's elbow goes through the floor and lifts the whole body** (the death's `fall` puts the lowest point on the floor): give the lower limbs a pole along the floor, and what the body carries on its back (an aerial) lies flat.
 - **A shot's release is a share of its clip**, the record's `release_s` over its `seconds`.
+- **Clear what the slain left before the next picture** (`sweep` in `868 bunkerfoes34`): bottles and pots filled half the first run's pictures. Loot piles are actors (`RDLootPile`); a slain monster is put under the floor, not destroyed.
+- **A counter of a burst's rounds says nothing of a single shot**: the spore carrier's one throw hit her and read 0 rounds.
 - **A muzzle and a turned bone's axis are measured on the imported skeleton**: Blender's bones have other axes than the import's.
 - **A new body is looked at bent and enlarged, at its full detail**: every number passed and the small sheets looked right while a knee plate held by the shin alone hung clear of a bent knee, and the skin left under torn trousers stood up through the cloth as black shards. A hard piece by a joint follows the skin under it; under cloth with a torn hem nothing of the body is taken away.
 - **A draft's numbers are not the kit's**: the brute's soles passed at half detail (2.9 cm under the floor) and failed at full (3.3). Correct the stance, not the limit.

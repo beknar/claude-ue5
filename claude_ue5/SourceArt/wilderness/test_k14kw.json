@@ -1,0 +1,437 @@
+{
+ "tag": "k14kw",
+ "plan": [
+  "junkcars32"
+ ],
+ "level": "brokenspire",
+ "steps": [
+  {
+   "step": "junkcars32",
+   "ok": true,
+   "goto": "ok|wasteland|948|-11254|11.35|1",
+   "tried": [
+    [
+     1.5,
+     738,
+     -11044,
+     {
+      "SM_Small_Rock_B": 10
+     }
+    ],
+    [
+     1.8,
+     1018,
+     -11184,
+     {
+      "SM_JungleWall_01B": 2,
+      "SM_Ruin_01": 1
+     }
+    ],
+    [
+     2.0,
+     878,
+     -11394,
+     {
+      "SM_Cliff01_S31": 2,
+      "SM_Small_Rock_B": 1
+     }
+    ],
+    [
+     2.4,
+     878,
+     -11464,
+     {
+      "SM_DEAD_Tree_1": 2,
+      "SM_Large_Rock_C": 2,
+      "SM_Small_Rock_B": 1
+     }
+    ],
+    [
+     2.5,
+     948,
+     -11184,
+     {
+      "SM_Boulder_01": 2,
+      "SM_Small_Rock_B": 1,
+      "SM_Large_Rock_C": 2
+     }
+    ],
+    [
+     2.6,
+     1158,
+     -11464,
+     {
+      "SM_JungleWall_01B": 2,
+      "SM_Ruin_01": 5,
+      "SM_Small_Rock_B": 3
+     }
+    ],
+    [
+     2.6,
+     948,
+     -11464,
+     {
+      "SM_DEAD_Tree_1": 2,
+      "SM_Small_Rock_B": 4
+     }
+    ],
+    [
+     2.6,
+     948,
+     -11394,
+     {
+      "SM_Small_Rock_B": 3
+     }
+    ],
+    [
+     2.9,
+     738,
+     -11464,
+     {}
+    ]
+   ],
+   "slope_m": 2.9,
+   "tier": 1,
+   "kinds": [
+    "Junk_Buggy32",
+    "Junk_Pickup32",
+    "Junk_Sidecar32",
+    "Junk_WarRig32"
+   ],
+   "herd_kinds": [
+    "Waste_Brutes",
+    "Waste_Bloaters",
+    "Waste_Crawlers",
+    "Waste_Hounds",
+    "Waste_Horde",
+    "Junk_Raiders",
+    "Junk_Convoy",
+    "Raider_Band",
+    "Raider_Lookouts",
+    "Dino_Sauropods",
+    "Dino_Threehorns",
+    "Dino_Plated",
+    "Dino_Armoured",
+    "Dino_Duckbills",
+    "Dino_Runners",
+    "Dino_Tyrant",
+    "Dino_Allosaurs",
+    "Dino_Sailback",
+    "Dino_Crested",
+    "Dino_Raptors",
+    "Dino_Swarm"
+   ],
+   "laid": 50331648,
+   "way": {
+    "Junk_WarRig32#0": {
+     "way_m": 124.3,
+     "own_count_m": 124.3,
+     "wheels_m": 128.2,
+     "in_those_frames_m": 118.4,
+     "tightest_m": 10.1,
+     "turning_circle_m": 10.2,
+     "off_ground_cm": 5.2,
+     "pitch_off_deg": 0.2,
+     "crashes": 0.0,
+     "crew": 2,
+     "crew_heads_cm": [
+      231,
+      373
+     ]
+    },
+    "Junk_Buggy32#1": {
+     "way_m": 151.8,
+     "own_count_m": 151.9,
+     "wheels_m": 148.4,
+     "in_those_frames_m": 141.2,
+     "tightest_m": 4.7,
+     "turning_circle_m": 4.7,
+     "off_ground_cm": 2.6,
+     "pitch_off_deg": 0.2,
+     "crashes": 0.0,
+     "crew": 2,
+     "crew_heads_cm": [
+      136,
+      130
+     ]
+    },
+    "Junk_Sidecar32#2": {
+     "way_m": 147.7,
+     "own_count_m": 147.8,
+     "wheels_m": 135.7,
+     "in_those_frames_m": 136.8,
+     "tightest_m": 2.9,
+     "turning_circle_m": 1.7,
+     "off_ground_cm": 1.8,
+     "pitch_off_deg": 0.3,
+     "crashes": 0.0,
+     "crew": 2,
+     "crew_heads_cm": [
+      161,
+      119
+     ]
+    },
+    "Junk_Sidecar32#3": {
+     "way_m": 150.7,
+     "own_count_m": 150.7,
+     "wheels_m": 137.5,
+     "in_those_frames_m": 136.7,
+     "tightest_m": 3.2,
+     "turning_circle_m": 1.7,
+     "off_ground_cm": 1.4,
+     "pitch_off_deg": 0.4,
+     "crashes": 0.0,
+     "crew": 2,
+     "crew_heads_cm": [
+      164,
+      124
+     ]
+    },
+    "Junk_Pickup32#4": {
+     "way_m": 140.1,
+     "own_count_m": 140.1,
+     "wheels_m": 130.3,
+     "in_those_frames_m": 127.5,
+     "tightest_m": 5.0,
+     "turning_circle_m": 4.1,
+     "off_ground_cm": 1.4,
+     "pitch_off_deg": 0.1,
+     "crashes": 0.0,
+     "crew": 2,
+     "crew_heads_cm": [
+      162,
+      213
+     ]
+    }
+   },
+   "wall": {
+    "Junk_Pickup32": {
+     "past_s": 6.2,
+     "least_cm": 141,
+     "half_width_cm": 104,
+     "crashes": 0.0,
+     "branch": "way",
+     "asked": 1,
+     "way": [
+      [
+       -45,
+       0,
+       11.2
+      ],
+      [
+       -37,
+       0,
+       12.9
+      ],
+      [
+       -26,
+       0,
+       11.8
+      ],
+      [
+       -17,
+       0,
+       8.1
+      ],
+      [
+       -13,
+       4,
+       7.8
+      ],
+      [
+       -5,
+       8,
+       7.8
+      ],
+      [
+       1,
+       8,
+       7.7
+      ]
+     ]
+    },
+    "Junk_WarRig32": {
+     "past_s": 7.0,
+     "least_cm": 1430,
+     "half_width_cm": 142,
+     "crashes": 2.0,
+     "branch": "way",
+     "asked": 2,
+     "way": [
+      [
+       -45,
+       0,
+       5.0
+      ],
+      [
+       -42,
+       0,
+       4.5
+      ],
+      [
+       -39,
+       -1,
+       5.6
+      ],
+      [
+       -34,
+       -3,
+       6.9
+      ],
+      [
+       -28,
+       -7,
+       9.2
+      ],
+      [
+       -18,
+       -14,
+       11.3
+      ],
+      [
+       -8,
+       -20,
+       11.2
+      ],
+      [
+       2,
+       -25,
+       11.3
+      ]
+     ]
+    }
+   },
+   "fight": {
+    "Junk_Buggy32": {
+     "her_loss": 73.3,
+     "her_most": 140.0,
+     "rams": 4.0,
+     "shots": 12.0,
+     "crashes": 0.0,
+     "least_m": 0.1,
+     "driven_m": 197.7,
+     "branches": [
+      "None",
+      "past",
+      "ram"
+     ]
+    },
+    "Junk_Pickup32": {
+     "her_loss": 14.8,
+     "her_most": 140.0,
+     "rams": 0.0,
+     "shots": 24.0,
+     "crashes": 0.0,
+     "least_m": 12.7,
+     "driven_m": 131.9,
+     "branches": [
+      "None",
+      "round"
+     ]
+    },
+    "Junk_WarRig32": {
+     "her_loss": 149.8,
+     "her_most": 140.0,
+     "rams": 4.0,
+     "shots": 8.0,
+     "crashes": 0.0,
+     "least_m": 5.8,
+     "driven_m": 137.3,
+     "branches": [
+      "None",
+      "past",
+      "ram"
+     ]
+    },
+    "Junk_Sidecar32": {
+     "her_loss": 16.3,
+     "her_most": 140.0,
+     "rams": 0.0,
+     "shots": 15.0,
+     "crashes": 0.0,
+     "least_m": 8.7,
+     "driven_m": 166.0,
+     "branches": [
+      "None",
+      "round"
+     ]
+    }
+   },
+   "sword": {
+    "from_cm": 210,
+    "taken": 22.9
+   },
+   "resists": {
+    "PIERCE": 0.2,
+    "LIGHTNING": -0.35,
+    "BLUNT": -0.25
+   },
+   "end": {
+    "boom_s": 2.3,
+    "wreck": "SM_Junk_Buggy_Wreck",
+    "pieces": 3,
+    "frame_hidden": true,
+    "wreck_low_cm": -11.8,
+    "picture": true,
+    "crew_out": 1,
+    "prompts": [
+     "harvest the parts (2)"
+    ],
+    "salvage": [
+     "component|Cured Leather Strip|1",
+     "component|Engine Part|1",
+     "component|Faint Essence|1",
+     "repair|Leather Strips|1"
+    ],
+    "crew_out_of_4_more": 4,
+    "crew_kinds": [
+     "Raider_Pistol32_2"
+    ]
+   },
+   "laid_6km": {
+    "1": {
+     "groups": 196,
+     "convoys": 32
+    },
+    "0": {
+     "groups": 164,
+     "convoys": 0
+    }
+   },
+   "conds": {
+    "no_error": true,
+    "four_kinds": true,
+    "drives": true,
+    "wheels_turn_as_it_goes": true,
+    "no_tighter_than_its_circle": true,
+    "on_the_ground": true,
+    "crew_in_it": true,
+    "round_the_wall": true,
+    "fights": true,
+    "rams": true,
+    "sword_reaches": true,
+    "weak_and_strong": true,
+    "blows_up": true,
+    "salvage": true,
+    "crew_climbs_out": true,
+    "some_cross": true
+   },
+   "failed": []
+  }
+ ],
+ "windows_hidden": "claude_ue5 - Unreal Editor, Message Log",
+ "square_dyn_res_found": 1,
+ "shots": [
+  "wd_k14kw_junk_way0.png",
+  "wd_k14kw_junk_way1.png",
+  "wd_k14kw_junk_way2.png",
+  "wd_k14kw_junk_buggy.png",
+  "wd_k14kw_junk_pickup.png",
+  "wd_k14kw_junk_warrig.png",
+  "wd_k14kw_junk_sidecar.png",
+  "wd_k14kw_junk_wreck.png"
+ ],
+ "error": null,
+ "saves_put_back": 1,
+ "windows_shown_again": 2
+}
