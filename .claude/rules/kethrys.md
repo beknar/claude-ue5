@@ -35,5 +35,7 @@ The city is a wilderness town on `brokenspire` with the mage plan (`FRDWildTown:
 - **Two faces in one plane flicker for good**: a kit's trim laid flush on its wall. `coplanar34.py` finds them in the kit; no picture of one frame shows them.
 - **A frame rate that falls for no feature of the scene is the card's memory** (PR 5, `RD/RDVram34.cpp`): nine switches one at a time gave 34 to 39 frames against the user's 20; a small program that held 3 GB of the card gave 21
   at once. Hold memory with a program of one's own and read the game's share from Windows (`QueryVideoMemoryInfo`) before looking for a slow thing.
+- **A card nearly full is a fault before Windows says so** (`rd.Vram34HeadMB`, 2026-12-31): at 9.3 GB of the 10.4 given, one city of six fell to 10 to 25 frames in seven long games of eight, and no fresh game showed it. Play the
+  whole round in one game, several times, before calling a frame rate good; keep room on the card for the moment one city goes and the next comes.
 - **Measure at the user's own resolution and settings, off screen**, and remember that their screen has other programs on it, which the measure has not.
 - **A sparkle's measure counts whatever moves**: under the arch the city's turning orrery was in the picture, and the measure said the arch was worse. Look at the map of what changed before believing the number.

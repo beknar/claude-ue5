@@ -322,23 +322,24 @@ Round 2 has met a usurper. The full lists: `collect`. After the whole dungeons, 
 
 ## Gathering in the wilds
 
-The first of three rounds (2026-12-30, build `wild34b`, `mode=wild`): the six heroes, half an hour of game each, in the land of tiers 1 to 5 and in five regions of any tier (arctic, canyons, jungles, marshes, volcanoes), one continent. 60 runs, all ended by their time. How it is played: [headless.md](headless.md#gathering-in-the-wilds).
+Three rounds (2026-12-30 and 31, build `wild34b`, `mode=wild`): the six heroes, half an hour of game each, in the land of tiers 1 to 5 and in eight regions of any tier (arctic, canyons, jungles, marshes, volcanoes, mountains, dinosaur steppes, wasteland), three continents. 234 runs, 39 a hero, all ended by their time. How it is played: [headless.md](headless.md#gathering-in-the-wilds).
 
-| Hero, on average of ten runs | Finds | Deaths | Damage taken | Places given up |
+| Hero, on average of 39 runs | Finds | Deaths | Damage taken | Places given up |
 |---|---|---|---|---|
-| Warrior | 51 | 0.6 | 169 | 6.9 |
-| Mage | 50 | 0 | 7 | 7.5 |
-| Warlock | 52 | 0.3 | 52 | 7.9 |
-| Rogue | 49 | 0.9 | 142 | 8.4 |
-| Martial Artist | 48 | 1.3 | 296 | 9.2 |
-| Summoner | 48 | 0.1 | 10 | 7.0 |
+| Warrior | 56 | 0.8 | 233 | 5.8 |
+| Mage | 55 | 0.4 | 93 | 5.6 |
+| Warlock | 56 | 0.6 | 119 | 6.1 |
+| Rogue | 52 | 0.7 | 126 | 6.9 |
+| Martial Artist | 53 | 1.6 | 351 | 7.3 |
+| Summoner | 53 | 0.5 | 109 | 5.9 |
 
-- **The wilds favour no class**: every hero finds as much, and what one lacked another found is a matter of one or two things of a rare kind. They differ in what it costs them, as in the dungeon: the Martial Artist is hurt the most, the Mage and the Summoner hardly at all.
-- **Four things are most of it**: Copper Ingots (1,149), Straw Rope (879), Iron Ingots (820) and Seraph Feathers (502, in the land of every tier, though only the Angel Token and four recipes of tier 5 ask for them). Herbs and essences come by ones and twos: a potion a class can brew needs a hunt of its own.
-- **What a region gives is its own**: Sandroot and Sunpetal in the canyons, Bog Lily in the marshes, Ash Root and Sulfur Bloom by the volcanoes, Shadecap in the jungles, Frost Lichen and Coarse Hide in the arctic, as the game's tables say.
-- **Little could be made on the way**: the brewers their small and medium potions, the scroll classes the first scrolls (after 13 to 19 minutes), wards whose recipe was found, bread and travel cake. Nobody had the parts of a repair kit, for want of wood and leather.
-- **Thirty-five of the 87 parts the recipes take from the wilds or the farms were not found**: wood, timber and hardwood, light leather, fur, honey, plums and berries, the sea's food, cave things. Most lie in structures and ruins, which the pilot gave up more often than it reached (great ruins 13 reached, 68 given up; ore veins 60 and 93), or in lands this round did not go to (mountains, steppes, wasteland). So this is a limit of the pilot and the round, **not a fault shown in the game**.
-- Of the wilds' boxes 193 were locked and not hers to open; the runs left alone those someone would notice.
+- **The wilds favour no class**: every hero finds as much, and what one lacked another found is five or six things of a rare kind each. They differ in what it costs them, as in the dungeon: the Martial Artist is hurt the most, the Mage the least.
+- **Four things come most**: Iron Ingots (4,109), Copper Ingots (3,853), Straw Rope (3,079) and Seraph Feathers (2,241, in the land of every tier, though only the Angel Token and four recipes of tier 5 ask for them). Herbs and essences come by ones and twos: a potion a class can brew needs a hunt of its own.
+- **What a region gives is its own**: Sandroot and Sunpetal in the canyons, Bog Lily in the marshes, Ash Root and Sulfur Bloom by the volcanoes, Shadecap in the jungles, Frost Lichen and Coarse Hide in the arctic, as the game's tables say. The steppes and the wasteland give the most kinds (52 and 49 over their runs), the mountains the fewest (28).
+- **Little could be made on the way**: the brewers their small and medium potions, the scroll classes the first scrolls, wards whose recipe was found, bread and travel cake, and shells for the bunkers' guns. No run had all the parts of a repair kit at once.
+- **Twenty-five of the 87 parts the recipes take from the wilds or the farms were found by no run** (35 after the first round; the later ones found wood, timber and hardwood, light leather, raw meat, scrap metal, honey, plums, dinosaur eggs and Stormglass Essence). Twenty-one of the 25 lie in structures and ruins, which the pilot gave up far more often than it reached (great ruins 39 reached, 219 given up): fur, frost quartz, the sea's food, the caves' mushrooms. So most of this is a limit of the pilot, **not a fault shown in the game**.
+- **Frostleaf is one of them for a reason in the game**: a region's herb lies only at its ore veins, herb patches and woodcutters' clearings, and `poi.json` puts none of the three in the arctic regions, the glaciers, the tundras or the cold steppes. The herb that keeps the cold off is left to the high peaks, the taigas and the chest of one kind of structure, not the lands she needs it in. Not changed.
+- Of the wilds' boxes 702 were locked and not hers to open; the runs left alone those someone would notice.
 
 ## The pilot itself
 
